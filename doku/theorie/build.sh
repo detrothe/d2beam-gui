@@ -27,6 +27,9 @@ GEMEINSAM=(--number-sections --toc --toc-depth=2 -M toc-title="Inhalt")
   --default-image-extension=svg -o "../../public/$NAME.html"
 # canonical erst nachträglich einfügen, sonst versucht --embed-resources die Seite zu laden
 sed -i "s#</title>#</title>\n  <link rel=\"canonical\" href=\"https://d2beam-gui.statikverstehen.de/$NAME.html\">#" "../../public/$NAME.html"
+# Mathe-Schrift mit OpenType-MATH-Tabelle (public/fonts/), sonst wachsen Klammern von Matrizen auf Android
+# und iPadOS nicht mit. Ebenfalls nachträglich, damit die Schrift nicht in die HTML-Datei eingebettet wird.
+sed -i "s#</title>#</title>\n  <style>@font-face { font-family: \"DejaVu Math TeX Gyre\"; src: local(\"DejaVu Math TeX Gyre\"), url(\"fonts/DejaVuMathTeXGyre.ttf\") format(\"truetype\"); font-display: swap; }\n  math { font-family: \"DejaVu Math TeX Gyre\", math; }</style>#" "../../public/$NAME.html"
 
 # Bildpfade für DOCX/PDF umbiegen: bilder/x -> bilder/png/x bzw. bilder/pdf/x
 sed 's#](bilder/\([a-z0-9_]*\))#](bilder/png/\1)#' "$QUELLE" > ausgabe/_docx.md

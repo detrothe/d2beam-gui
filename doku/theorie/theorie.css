@@ -38,3 +38,11 @@ span.header-section-number { margin-right: 0.4em; }
   text-indent: -2.2em;
   margin: 0.3em 0;
 }
+
+/* Schmale Bildschirme (Handy): weniger Rand, Formeln etwas kleiner. Breite Formeln (Matrizen) bleiben
+   waagerecht verschiebbar, die Bildlaufleiste darunter wird schmal und hell gehalten. */
+math[display="block"] { scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; padding-bottom: 2px; }
+@media (max-width: 600px) {
+  body { padding: 0.8em 0.8em 3em 0.8em; }
+  math[display="block"] { font-size: 0.85em; }
+}

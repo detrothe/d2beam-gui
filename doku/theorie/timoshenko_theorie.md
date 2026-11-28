@@ -1392,7 +1392,10 @@ eine davon mit Druck. Nichtlinear fällt die gedrückte Diagonale aus, und es er
 Fachwerk mit
 
 $$
-N_{\text{Diag}} = \sqrt{2}\,H = 141{,}4\ \mathrm{kN}, \qquad N_{\text{Riegel}} = N_{\text{Stütze, rechts}} = -100\ \mathrm{kN} .
+\begin{aligned}
+N_{\text{Diag}} &= \sqrt{2}\,H = 141{,}4\ \mathrm{kN}, \\
+N_{\text{Riegel}} = N_{\text{Stütze, rechts}} &= -100\ \mathrm{kN} .
+\end{aligned}
 $$
 
 d2beam erreicht die Lösung nach zwei Iterationsschritten.

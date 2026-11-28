@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Prof. Dr.-Ing. Detlef Rothe" />
   <title>d2beam – Theorie-Handbuch</title>
+  <style>@font-face { font-family: "DejaVu Math TeX Gyre"; src: local("DejaVu Math TeX Gyre"), url("fonts/DejaVuMathTeXGyre.ttf") format("truetype"); font-display: swap; }
+  math { font-family: "DejaVu Math TeX Gyre", math; }</style>
   <link rel="canonical" href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html">
   <style>
 code{white-space: pre-wrap;}
@@ -60,6 +62,12 @@ h1, h2, h3 { break-after: avoid; }
 padding-left: 2.2em;
 text-indent: -2.2em;
 margin: 0.3em 0;
+}
+
+math[display="block"] { scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; padding-bottom: 2px; }
+@media (max-width: 600px) {
+body { padding: 0.8em 0.8em 3em 0.8em; }
+math[display="block"] { font-size: 0.85em; }
 }
 </style>
   <meta name="description" content="Theorie-Handbuch zu d2beam: der Timoshenko-Balken im Weggrößenverfahren mit Transformationen, starren Enden, Gelenken, Elementlasten, Bettung, Theorie II. Ordnung, Knickeigenwerten, Dynamik und nichtlinearer Berechnung.">
@@ -2404,8 +2412,11 @@ kN belastet (Bild 14.1, App-Test <code>t11</code>). Linear gerechnet
 würden sich beide Diagonalen die Last teilen, eine davon mit Druck.
 Nichtlinear fällt die gedrückte Diagonale aus, und es ergibt sich das
 statisch bestimmte Fachwerk mit</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext mathvariant="normal">Diag</mtext></msub><mo>=</mo><msqrt><mn>2</mn></msqrt><mspace width="0.167em"></mspace><mi>H</mi><mo>=</mo><mn>141</mn><mo>,</mo><mn>4</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>N</mi><mtext mathvariant="normal">Riegel</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext mathvariant="normal">Stütze, rechts</mtext></msub><mo>=</mo><mi>−</mi><mn>100</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
-N_{\text{Diag}} = \sqrt{2}\,H = 141{,}4\ \mathrm{kN}, \qquad N_{\text{Riegel}} = N_{\text{Stütze, rechts}} = -100\ \mathrm{kN} .
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>N</mi><mtext mathvariant="normal">Diag</mtext></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msqrt><mn>2</mn></msqrt><mspace width="0.167em"></mspace><mi>H</mi><mo>=</mo><mn>141</mn><mo>,</mo><mn>4</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>N</mi><mtext mathvariant="normal">Riegel</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext mathvariant="normal">Stütze, rechts</mtext></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>−</mi><mn>100</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+N_{\text{Diag}} &amp;= \sqrt{2}\,H = 141{,}4\ \mathrm{kN}, \\
+N_{\text{Riegel}} = N_{\text{Stütze, rechts}} &amp;= -100\ \mathrm{kN} .
+\end{aligned}
 </annotation></semantics></math></p>
 <p>d2beam erreicht die Lösung nach zwei Iterationsschritten.</p>
 <h2 data-number="14.6" id="im-rechenkern-vorbereitet"><span class="header-section-number">14.6</span> Im Rechenkern vorbereitet</h2>
