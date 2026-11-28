@@ -332,10 +332,12 @@ def bild_verformungsanteile():
     h = (bot - top) / 2
     b0 = math.radians(24)                   # beta am linken Ufer (überhöht)
     db = math.radians(-14)                  # dbeta (überhöht, negativ)
-    R = L / abs(db)                         # Krümmungsradius, Mittelpunkt oberhalb
+    # Krümmungsradius so, dass die Achse waagerecht genau die Länge dx überspannt (kleine Verformungen:
+    # der rechte Achspunkt liegt senkrecht über dem rechten Rand des unverformten Elements)
+    R = L / (math.sin(b0) - math.sin(b0 + db))
     y0 = ym
     def tang(sv):
-        return b0 + db * sv / L             # Neigung der Achse, im Bild nach unten positiv
+        return b0 + db * sv / L             # Neigung der Achse, im Bild nach unten positiv (sv = 0 … L)
     def punkt(sv, z=0.0):
         th = tang(sv)
         x = xl + R * (math.sin(b0) - math.sin(th))
