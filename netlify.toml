@@ -15,3 +15,8 @@
   [headers.values]
     cache-control = "no-cache, no-store, must-revalidate"
     expires = "0"
+
+# Keine "Pretty URLs": Netlify leitet sonst /Theorie_Timoshenko_deutsch.html auf /theorie_timoshenko_deutsch
+# um. Diese Adresse ohne Dateiendung fängt der Service Worker der App ab und startet die App statt des Handbuchs.
+[build.processing.html]
+  pretty_urls = false
