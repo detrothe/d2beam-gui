@@ -146,7 +146,10 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 4000000,
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        navigateFallback: "/index.html"
+        navigateFallback: "/index.html",
+        // Aufrufe von Dateien (Pfad mit Endung, z. B. Theorie_Timoshenko_deutsch.pdf) nicht auf die App
+        // umbiegen, sondern vom Server holen. Sonst startet in der installierten App statt der Datei die App neu.
+        navigateFallbackDenylist: [/^[^?]*\.[a-z0-9]+(\?.*)?$/i]
       },
       devOptions: {
         enabled: true,
