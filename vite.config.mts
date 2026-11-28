@@ -11,7 +11,7 @@ const removeClaudeDir = () => ({
   name: 'remove-claude-dir',
   apply: 'build' as const,
   closeBundle() {
-    rmSync(resolve(__dirname, 'dist/.claude'), { recursive: true, force: true });
+    rmSync(resolve(import.meta.dirname, 'dist/.claude'), { recursive: true, force: true });
   }
 });
 
