@@ -37,7 +37,7 @@ export function stab_teilen(L_el: number, nTeil: number, tol: number,
     const hinzu = (x: number) => {
         if (x <= 0.0 || x >= L_el) return
         const f = fange_punkt(x, feste, tol)
-        if (f !== x) {
+        if (feste.includes(f)) {     // auch exakt gleiche Punkte (z. B. Ende einer und Anfang der nächsten Teilstreckenlast) nur einmal
             if (Math.abs(f - x) > 1e-9 * Math.max(1.0, L_el)) hinweise.push(`x=${x} -> ${f}`)
             return
         }
