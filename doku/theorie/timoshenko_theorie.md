@@ -166,8 +166,9 @@ $$
 - **Schub:** Die Querkraft $V$ verzerrt das Element zum Parallelogramm. Die Querschnitte bleiben dabei
   senkrecht, sie drehen sich nicht. Das rechte Ufer verschiebt sich gegenüber dem linken um
   $dw_v = \gamma_m\,dx$, also ist $dw_v/dx = \gamma_m$.
-- **Biegung:** Der Querschnitt dreht sich um $\beta$ und bleibt senkrecht zur Biegelinie $w_b$, also ist
-  $dw_b/dx = \beta$.
+- **Biegung:** Der Querschnitt dreht sich um $\beta$ und bleibt senkrecht zur Biegelinie $w_b$. Das rechte Ufer
+  liegt deshalb um $dw_b = \beta\,dx$ tiefer als das linke, also ist $dw_b/dx = \beta$. Die Gleitung $\gamma_m$
+  beim Schub und die Querschnittsdrehung $\beta$ bei der Biegung spielen damit dieselbe Rolle.
 
 Ableiten von $w$ nach $x$ ergibt
 
@@ -185,9 +186,10 @@ $$
 \gamma_m = \frac{V}{G A_s} .
 $$
 
-Zum Minuszeichen in der mittleren Gleichung: Bei einem positiven Moment $M$ (Zug unten) dreht sich das rechte
-Ufer des Elements gegenüber dem linken entgegen dem Uhrzeigersinn, das Stabende hebt sich (Bild 3.2, rechts).
-Die Änderung $d\beta$ der Querschnittsdrehung ist also negativ, deshalb wird ein Minuszeichen eingeführt.
+Zum Minuszeichen in der mittleren Gleichung: Ein positives Moment $M$ (Zug unten) krümmt das Element so, dass
+das rechte Ufer weniger stark im Uhrzeigersinn gedreht ist als das linke: links $\beta$, rechts $\beta + d\beta$
+mit $d\beta < 0$ (Bild 3.2, rechts). Die Änderung $d\beta$ der Querschnittsdrehung ist also negativ, deshalb
+wird ein Minuszeichen eingeführt.
 
 Dabei ist
 

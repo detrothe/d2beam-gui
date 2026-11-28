@@ -294,7 +294,7 @@ def bild_kinematik():
 
 def bild_verformungsanteile():
     """Zerlegung w = w_b + w_v: links Schubverformung, rechts Biegeverformung am Element dx."""
-    s = Svg(1000, 360)
+    s = Svg(1150, 360)
     top, bot = 100, 200
     ym = (top + bot) / 2
     # ---------------------------------------------------------------- Schub
@@ -325,47 +325,61 @@ def bild_verformungsanteile():
           f'<tspan dy="5" font-size="12" font-style="normal">m</tspan><tspan dy="-5"> dx</tspan></text>')
     s.dim(xl, xr, 290, 'dx', ext_from=bot + 4)
     # ---------------------------------------------------------------- Biegung
-    xl = 560
+    # Element dx: linkes Ufer um beta gedreht (Achse fällt mit der Neigung beta), durch das positive
+    # Moment gekrümmt, rechtes Ufer um beta + dbeta mit dbeta < 0. Querschnitte bleiben senkrecht zur Achse.
+    xl = 680
     L = 170
-    R = 420.0                                # Krümmungsradius (überhöht), Mittelpunkt oben
-    th = L / R
-    cy = ym - R
-    def p(t, z):
-        return xl + (R + z) * math.sin(t), cy + (R + z) * math.cos(t)
     h = (bot - top) / 2
+    b0 = math.radians(24)                   # beta am linken Ufer (überhöht)
+    db = math.radians(-14)                  # dbeta (überhöht, negativ)
+    R = L / abs(db)                         # Krümmungsradius, Mittelpunkt oberhalb
+    y0 = ym
+    def tang(sv):
+        return b0 + db * sv / L             # Neigung der Achse, im Bild nach unten positiv
+    def punkt(sv, z=0.0):
+        th = tang(sv)
+        x = xl + R * (math.sin(b0) - math.sin(th))
+        y = y0 + R * (math.cos(th) - math.cos(b0))
+        # Faser im Abstand z (nach unten positiv) senkrecht zur Achse
+        return x - z * math.sin(th), y + z * math.cos(th)
     s.text(xl + L / 2, 40, 'Biegung', 18, weight='bold')
     s.add(f'<rect x="{xl}" y="{top}" width="{L}" height="{bot - top}" fill="none" stroke="{GRAU}" '
           f'stroke-width="1.2" stroke-dasharray="6,4"/>')
-    def bogen(z):
-        x1, y1 = p(0, z)
-        x2, y2 = p(th, z)
-        return x1, y1, x2, y2, R + z
-    xa, ya, xb, yb, ro = bogen(-h)
-    xc, yc, xd2, yd2, ru = bogen(h)
-    s.path(f'M {xa:.1f} {ya:.1f} A {ro:.1f} {ro:.1f} 0 0 0 {xb:.1f} {yb:.1f} L {xd2:.1f} {yd2:.1f} '
-           f'A {ru:.1f} {ru:.1f} 0 0 1 {xc:.1f} {yc:.1f} Z', SCHWARZ, 3, fill='#eeeeee')
-    x1, y1, x2, y2, rm = bogen(0)
-    s.path(f'M {x1:.1f} {y1:.1f} A {rm:.1f} {rm:.1f} 0 0 0 {x2:.1f} {y2:.1f}', SCHWARZ, 1, dash='6,4')
-    # Momente
-    s.arc_arrow(xl - 4, ym, 50, 240, 120, ROT, 3, head=14)
-    s.sym(xl - 56, ym - 50, 'M', color=ROT)
-    gd = math.degrees(th)
-    s.arc_arrow(x2 + 4 * math.cos(th), y2 - 4 * math.sin(th), 50, -60 + gd, 60 + gd, ROT, 3, head=14)
-    s.sym(x2 + 30, y2 - 62, 'M', color=ROT, anchor='start')
-    # Tangente am rechten Ende und Horizontale
-    s.line(x2 + 60, ym, x2 + 200, ym, GRAU, 1.2)
-    tx, ty = math.cos(th), -math.sin(th)
-    s.line(x2 + 60 * tx, y2 + 60 * ty, x2 + 220 * tx, y2 + 220 * ty, SCHWARZ, 1.2)
-    # Winkel dβ zwischen Horizontaler (durch Endpunkt) und Tangente
-    s.line(x2 + 60, y2, x2 + 210, y2, GRAU, 1.2, dash='3,3')
-    s.arc(x2, y2, 190, 0, gd, SCHWARZ, 1.5)
-    s.text(x2 + 196, y2 - 30, 'dβ &lt; 0', 17, anchor='start', italic=True)
-    # dw_b (Hebung)
-    xd = x2 + 110
-    s.arrow(xd, ym - 0.5 * (ym - y2) , xd, ym, GRAU, 1.0, head=7)
-    s.arrow(xd, ym - 0.5 * (ym - y2), xd, y2, GRAU, 1.0, head=7)
-    s.sym(xd + 10, ym + 22, 'dw', 'b', 17, anchor='start')
-    s.text(xd + 48, ym + 22, '&lt; 0', 17, anchor='start', italic=True)
+    n = 24
+    oben = [punkt(L * i / n, -h) for i in range(n + 1)]
+    unten = [punkt(L * i / n, h) for i in range(n + 1)]
+    d = 'M ' + ' L '.join(f'{x:.1f} {y:.1f}' for x, y in oben + unten[::-1]) + ' Z'
+    s.path(d, SCHWARZ, 3, fill='#eeeeee')
+    achse = [punkt(L * i / n) for i in range(n + 1)]
+    s.path('M ' + ' L '.join(f'{x:.1f} {y:.1f}' for x, y in achse), SCHWARZ, 1, dash='6,4')
+    x0, z0 = achse[0]
+    x1, z1 = achse[-1]
+    t1 = tang(L)
+    # Momente (Konvention I: links entgegen, rechts im Uhrzeigersinn)
+    g0, g1 = math.degrees(b0), math.degrees(t1)
+    s.arc_arrow(x0 - 4 * math.cos(b0), z0 - 4 * math.sin(b0), 50, 240 - g0, 120 - g0, ROT, 3, head=14)
+    s.sym(x0 - 70, z0 - 40, 'M', color=ROT)
+    s.arc_arrow(x1 + 4 * math.cos(t1), z1 + 4 * math.sin(t1), 50, -60 - g1, 60 - g1, ROT, 3, head=14)
+    s.sym(x1 + 34, z1 - 52, 'M', color=ROT, anchor='start')
+    # Winkel beta am linken Ufer: Horizontale und Tangente nach links verlängert
+    s.line(x0 - 125, z0, x0 - 60, z0, GRAU, 1.2, dash='3,3')
+    s.line(x0 - 60 * math.cos(b0), z0 - 60 * math.sin(b0), x0 - 125 * math.cos(b0), z0 - 125 * math.sin(b0), SCHWARZ, 1.2)
+    s.arc(x0, z0, 110, 180, 180 - g0, SCHWARZ, 1.5)
+    s.text(x0 - 118, z0 - 16, 'β', 18, italic=True, anchor='end')
+    # Winkel beta + dbeta am rechten Ufer
+    s.line(x1 + 70, z1, x1 + 215, z1, GRAU, 1.2, dash='3,3')
+    s.line(x1 + 70 * math.cos(t1), z1 + 70 * math.sin(t1), x1 + 215 * math.cos(t1), z1 + 215 * math.sin(t1), SCHWARZ, 1.2)
+    s.arc(x1, z1, 190, 0, -g1, SCHWARZ, 1.5)
+    s.text(x1 + 222, z1 + 26, 'β + dβ', 17, italic=True, anchor='start')
+    s.text(x1 + 222, z1 + 46, '(dβ &lt; 0)', 14, anchor='start')
+    # dw_b zwischen der Höhe des linken und des rechten Achspunktes
+    xd = x1 + 120
+    s.line(x0 + 4, z0, xd + 10, z0, GRAU, 0.8, dash='3,3')
+    s.arrow(xd, (z0 + z1) / 2, xd, z0, GRAU, 1.0, head=7)
+    s.arrow(xd, (z0 + z1) / 2, xd, z1, GRAU, 1.0, head=7)
+    s.add(f'<text x="{xd + 10}" y="{(z0 + z1) / 2 + 6}" font-family="{FONT}" font-size="17" font-style="italic" '
+          f'text-anchor="start">dw<tspan dy="5" font-size="12" font-style="normal">b</tspan>'
+          f'<tspan dy="-5"> = β dx</tspan></text>')
     s.dim(xl, xl + L, 290, 'dx', ext_from=bot + 4)
     # Achsen
     s.arrow(30, 320, 90, 320, BLAU, 2)
