@@ -865,7 +865,9 @@ direkt im Lösungsvektor. Die Rückrechnung $\boldsymbol{\delta} = \mathbf{T}_U\
 $\mathbf{f} = \mathbf{k}\,\boldsymbol{\delta} + \mathbf{p}$ ist für alle Stäbe gleich (Abschnitt 5.6).
 
 **2. Knickeigenwerte bleiben ein lineares Eigenwertproblem.** Für $\alpha_{cr}$ (Kapitel 12) gehört zu jedem
-Element die Matrix $\mathbf{k} + \alpha\,N\,\mathbf{k}_\sigma$. Streng genommen müsste man diese ganze Matrix
+Element die Matrix $\mathbf{k} + \alpha\,N\,\mathbf{k}_\sigma$. Dabei ist $\mathbf{k}_\sigma$ die geometrische
+Steifigkeitsmatrix eines Elements für $N = 1$ (Abschnitt 11.2). Aus ihr entsteht die Gesamtmatrix
+$\mathbf{K}_G$ des Systems (Kapitel 12). Streng genommen müsste man diese ganze Matrix
 kondensieren:
 
 $$
