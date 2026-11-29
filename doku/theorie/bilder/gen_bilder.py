@@ -393,30 +393,56 @@ def bild_verformungsanteile():
 
 
 def bild_drehung():
-    """Gedrehter Stab im globalen System."""
-    s = Svg(620, 330)
-    ox, oy = 50, 45
-    s.arrow(ox, oy, 590, oy, BLAU, 2)
-    s.sym(598, oy + 6, 'x', color=BLAU, anchor='start')
-    s.arrow(ox, oy, ox, 315, BLAU, 2)
-    s.sym(ox + 12, 318, 'z', color=BLAU, anchor='start')
+    """Gedrehter Stab: Stabendkräfte in lokalen (links) und globalen Richtungen (rechts)."""
+    s = Svg(1140, 400)
     a = math.radians(25)
-    xa, ya = 140, 110
-    L = 340
-    xe, ye = xa + L * math.cos(a), ya + L * math.sin(a)
-    s.line(xa, ya, xe, ye, SCHWARZ, 5)
-    s.knoten(xa - 5, ya - 35, 'K', 'a')
-    s.knoten(xe + 5, ye - 35, 'K', 'e')
-    s.line(xa, ya, xa + 160, ya, SCHWARZ, 1)
-    s.arc_arrow(xa, ya, 130, 0, -25, SCHWARZ, 1.5, head=10)
-    s.sym(xa + 145, ya + 32, 'α')
-    # lokale Achsen
-    bx, by = xa + 200 * math.cos(a) + 45 * math.sin(a), ya + 200 * math.sin(a) - 45 * math.cos(a)
-    s.arrow(bx, by, bx + 90 * math.cos(a), by + 90 * math.sin(a), BLAU, 2)
-    s.sym(bx + 100 * math.cos(a) + 6, by + 100 * math.sin(a) - 4, 'x', 'L', color=BLAU, anchor='start')
-    s.arrow(xa - 10, ya + 30, xa - 10 - 70 * math.sin(a), ya + 30 + 70 * math.cos(a), BLAU, 2)
-    s.sym(xa - 10 - 80 * math.sin(a) - 14, ya + 30 + 80 * math.cos(a) + 10, 'z', 'L', color=BLAU)
-    s.text(80, 300, 'α > 0 im Uhrzeigersinn (z nach unten)', 13, GRAU, anchor='start')
+    ca, sa = math.cos(a), math.sin(a)
+    ex, ez = (ca, sa), (-sa, ca)
+    L = 300
+    for panel in (0, 1):
+        dx = panel * 560
+        ox, oy = 30 + dx, 45
+        s.arrow(ox, oy, ox + 500, oy, BLAU, 2)
+        s.sym(ox + 500, oy - 10, 'x', color=BLAU, size=24)
+        s.arrow(ox, oy, ox, 385, BLAU, 2)
+        s.sym(ox + 12, 385, 'z', color=BLAU, anchor='start', size=24)
+        xa, ya = 150 + dx, 130
+        xe, ye = xa + L * ca, ya + L * sa
+        s.line(xa, ya, xe, ye, SCHWARZ, 5)
+        s.sym(xa + 20 * ez[0] - 8, ya + 20 * ez[1] + 10, 'a', size=24)
+        s.sym(xe + 20 * ez[0] - 4, ye + 20 * ez[1] + 12, 'e', size=24)
+        s.text(ox + 490, 375, 'lokale Richtungen' if panel == 0 else 'globale Richtungen', 20, GRAU,
+               anchor='end', weight='bold')
+        if panel == 0:
+            # Stabwinkel und lokale Achsen
+            s.line(xa, ya, xa + 150, ya, SCHWARZ, 1)
+            s.arc_arrow(xa, ya, 125, 0, -25, SCHWARZ, 1.5, head=10)
+            s.sym(xa + 135, ya + 28, 'α', anchor='start', size=24)
+            mx, my = xa + 0.5 * L * ca, ya + 0.5 * L * sa
+            s.arrow(mx + 60 * ez[0], my + 60 * ez[1], mx + 60 * ez[0] + 70 * ca, my + 60 * ez[1] + 70 * sa, BLAU, 2)
+            s.sym(mx + 60 * ez[0] + 80 * ca + 4, my + 60 * ez[1] + 80 * sa + 8, 'x', 'L', color=BLAU, anchor='start', size=24)
+            s.arrow(mx + 60 * ez[0], my + 60 * ez[1], mx + 130 * ez[0], my + 130 * ez[1], BLAU, 2)
+            s.sym(mx + 140 * ez[0] - 4, my + 140 * ez[1] + 8, 'z', 'L', color=BLAU, anchor='end', size=24)
+            # F in Richtung x_L, V in Richtung z_L (Konvention II, an beiden Enden)
+            g = 6
+            s.arrow(xa - 90 * ca, ya - 90 * sa, xa - g * ca, ya - g * sa, ROT, 3.5, head=14)
+            s.sym(xa - 95 * ca - 6, ya - 95 * sa - 6, 'F', 'a', color=ROT, anchor='end', size=24)
+            s.arrow(xa - 75 * ez[0], ya - 75 * ez[1], xa - g * ez[0], ya - g * ez[1], ROT, 3.5, head=14)
+            s.sym(xa - 80 * ez[0] + 6, ya - 80 * ez[1] - 2, 'V', 'a', color=ROT, anchor='start', size=24)
+            s.arrow(xe + g * ca, ye + g * sa, xe + 90 * ca, ye + 90 * sa, ROT, 3.5, head=14)
+            s.sym(xe + 95 * ca + 4, ye + 95 * sa + 6, 'F', 'e', color=ROT, anchor='start', size=24)
+            s.arrow(xe - 75 * ez[0], ye - 75 * ez[1], xe - g * ez[0], ye - g * ez[1], ROT, 3.5, head=14)
+            s.sym(xe - 80 * ez[0] + 6, ye - 80 * ez[1] - 2, 'V', 'e', color=ROT, anchor='start', size=24)
+        else:
+            g = 6
+            s.arrow(xa - 90, ya, xa - g, ya, ROT, 3.5, head=14)
+            s.sym(xa - 92, ya - 10, 'F', 'xa', color=ROT, anchor='end', size=24)
+            s.arrow(xa, ya - 80, xa, ya - g, ROT, 3.5, head=14)
+            s.sym(xa + 8, ya - 66, 'F', 'za', color=ROT, anchor='start', size=24)
+            s.arrow(xe + g, ye, xe + 90, ye, ROT, 3.5, head=14)
+            s.sym(xe + 94, ye + 6, 'F', 'xe', color=ROT, anchor='start', size=24)
+            s.arrow(xe, ye - 80, xe, ye - g, ROT, 3.5, head=14)
+            s.sym(xe - 8, ye - 66, 'F', 'ze', color=ROT, anchor='end', size=24)
     s.save('drehung')
 
 

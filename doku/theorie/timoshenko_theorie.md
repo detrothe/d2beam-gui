@@ -6,6 +6,192 @@ date: "Stand 29.11.2026"
 lang: de
 ---
 
+# Bezeichnungen {-}
+
+Hier stehen die Formelzeichen dieses Handbuchs zum schnellen Nachschlagen, geordnet nach Themen in der
+Reihenfolge der Kapitel. Die letzte Spalte nennt den Abschnitt, in dem das Zeichen eingeführt oder vor allem
+gebraucht wird.
+
+**Schreibweise**
+
+- **Fett** gedruckt sind Vektoren und Matrizen ($\mathbf{k}$, $\boldsymbol{\delta}$), normal gedruckt ihre
+  Komponenten und alle skalaren Größen.
+- Kleinbuchstaben ($\mathbf{f}$, $\boldsymbol{\delta}$, $\mathbf{k}$, $\mathbf{p}$) beziehen sich auf das
+  lokale System des elastischen Stabes, Großbuchstaben ($\mathbf{F}$, $\boldsymbol{\Delta}$, $\mathbf{K}$,
+  $\mathbf{P}$) auf die Knotenfreiheitsgrade.
+- Der Index $a$ steht für den Stabanfang, $e$ für das Stabende des elastischen Stabes, $K$ für den Knoten.
+- Ein Strich bedeutet die Ableitung nach $x$: $w' = dw/dx$.
+- Einheiten: kN, m, s und t ($1\ \mathrm{t} = 1\ \mathrm{kN\,s^2/m}$).
+
+## Geometrie und Koordinaten {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $x$, $z$ | globales Koordinatensystem, $z$ nach unten | 2.1 |
+| $x_L$, $z_L$ | lokales Koordinatensystem des Stabes, $x_L$ von $a$ nach $e$ | 2.1 |
+| $x'$, $z'$ | Knotensystem eines gedrehten Lagers | 5.2 |
+| $\alpha$ | Stabwinkel zwischen $x$ und $x_L$, positiv im Uhrzeigersinn | 2.1 |
+| $\vartheta$ | Drehwinkel eines gedrehten Lagers, positiv entgegen dem Uhrzeigersinn | 5.2 |
+| $K_a$, $K_e$ | Anfangs- und Endknoten des Stabes | 1.3 |
+| $a$, $e$ | Anfang und Ende des elastischen Stabes | 1.3 |
+| $L_0$ | Abstand der Knoten (Gesamtlänge) | 1.3 |
+| $L$ | elastische Länge, $L = L_0 - \ell_a - \ell_e$ | 1.3 |
+| $\ell_a$, $\ell_e$ | Längen der starren Enden | 1.3 |
+| $\xi$ | bezogene Koordinate $x/L$ | 4.4 |
+
+## Querschnitt und Werkstoff {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $E$, $G$ | Elastizitätsmodul, Schubmodul $G = E/(2(1+\nu))$ | 3.3 |
+| $\nu$ | Querdehnzahl | 3.3 |
+| $A$, $I_y$ | Querschnittsfläche, Flächenträgheitsmoment | 3.3 |
+| $A_s$, $\kappa_s$ | Schubfläche $A_s = \kappa_s A$, Schubfaktor | 3.3 |
+| $EA$, $EI_y$, $GA_s$ | Dehn-, Biege- und Schubsteifigkeit | 3.3 |
+| $\eta$ | Schubverformungsparameter $EI_y/(GA_s)$ in m² | 3.3 |
+| $\psi$ | Schubparameter $1/(1 + 12\eta/L^2)$, schubstarr $\psi = 1$ | 4.1 |
+| $\lambda$ | Abkürzung $12\eta/L^2$ | 4.4 |
+| $h$, $z_{so}$ | Querschnittshöhe, Abstand des Schwerpunkts vom oberen Rand | 7.5 |
+| $\alpha_T$ | Temperaturdehnzahl | 7.5 |
+| $\gamma$ | Wichte | 7.2 |
+
+## Schnittgrößen, Verformungen und Verzerrungen {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $N$, $V$, $M$ | Normalkraft, Querkraft, Moment (Konvention I) | 2.2 |
+| $u$, $w$ | Verschiebung in Richtung $x_L$ bzw. $z_L$ | 3.2 |
+| $w_b$, $w_v$ | Biege- und Schubanteil von $w$ | 3.2 |
+| $\beta$ | Querschnittsdrehung, positiv im Uhrzeigersinn (wird ausgegeben) | 2.4 |
+| $\varphi$ | Drehwinkel (Freiheitsgrad), positiv entgegen dem Uhrzeigersinn, $\varphi = -\beta$ | 2.4 |
+| $\gamma_m$ | mittlere Gleitung | 3.2 |
+| $\sigma$ | Normalspannung | 4.2 |
+| $\varepsilon_t$ | Dehnung aus der Berechnung, $\varepsilon_t = u'$ | 4.2 |
+| $\varepsilon_0$ | spannungsfreie Dehnung (Temperatur, Schwinden, …) | 4.2 |
+| $\sigma_V$, $\varepsilon_V$ | Vorspannung und zugehörige Vordehnung $\sigma_V/E$ | 7.7 |
+| $\varepsilon_g$ | spannungswirksame Dehnung vom spannungslosen Zustand aus | 7.7 |
+| $\kappa_T$ | Krümmung aus Temperaturunterschied | 3.3 |
+| $T_o$, $T_u$, $T_s$ | Temperatur oben, unten, in der Schwerachse | 7.5 |
+
+## Stabendgrößen und Elementmatrizen {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $F_a$, $V_a$, $M_a$, … | Stabendgrößen in Konvention II (Längskraft, Querkraft, Moment) | 2.3 |
+| $u_a$, $w_a$, $\varphi_a$, … | Stabendverformungen in Konvention II | 2.3 |
+| $\mathbf{f}$, $\boldsymbol{\delta}$ | Vektoren der Stabendgrößen und Stabendverformungen | 2.3 |
+| $\boldsymbol{\delta}_b$ | Biegeanteil $[w_a, \varphi_a, w_e, \varphi_e]^T$ | 4.1 |
+| $\mathbf{k}$ | Elementsteifigkeitsmatrix im lokalen System | 4.3 |
+| $\mathbf{p}$ | Volleinspanngrößen der Elementlasten (lokal, Konvention II) | 7.1 |
+| $C_1 \ldots C_4$ | Integrationskonstanten | 3.4 |
+| $\mathbf{N}_w$, $\mathbf{N}_\varphi$ | Ansatzfunktionen für $w$ und $\varphi$ | 4.4 |
+
+## Transformation und Gesamtsystem {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $U$, $W$, $\Phi$ | Knotenverschiebungen und -verdrehung im globalen System | 5.1 |
+| $U'$, $W'$ | Knotenverschiebungen im Knotensystem eines gedrehten Lagers | 5.2 |
+| $\mathbf{T}_P$, $\mathbf{T}(\alpha)$ | Drehmatrix für einen Punkt bzw. ein Stabende | 5.1 |
+| $\mathbf{T}_a$, $\mathbf{T}_e$ | Drehmatrizen am Stabanfang und -ende, Winkel $\alpha + \vartheta$ | 5.2 |
+| $\mathbf{S}_a$, $\mathbf{S}_e$ | Transformation über die starren Enden | 5.3 |
+| $\mathbf{G}$ | Einbau der Gelenke | 5.4 |
+| $\mathbf{T}_U$ | gesamte Transformation $\boldsymbol{\delta} = \mathbf{T}_U\boldsymbol{\Delta}$ (`transU`) | 5.4 |
+| $\mathbf{T}_F$ | Rücktransformation der Kräfte (`TfG2L`) | 5.6 |
+| $n_G$, $\Delta_G$ | Anzahl der Gelenke eines Stabes, Gelenkfreiheitsgrad | 5.4 |
+| $\boldsymbol{\Delta}$, $\mathbf{F}$ | Freiheitsgrade und Stabendkräfte eines Stabes im Knotensystem | 5.5 |
+| $\mathbf{K}_e$, $\mathbf{P}_e$ | Elementsteifigkeitsmatrix und Elementlasten im Knotensystem | 5.5 |
+| $\mathbf{K}_g$, $\mathbf{R}_g$, $\boldsymbol{\Delta}_g$ | Gesamtsteifigkeitsmatrix, Lastvektor, Unbekannte | 6.3 |
+| `lm` | Zuordnungsvektor (Inzidenzvektor) eines Stabes | 6.1 |
+| $\mathbf{A}_e$ | Boolesche Zuordnungsmatrix, ausgeschrieben statt `lm` | 6.2 |
+| $\mathbf{P}$, $\mathbf{A}_j$ | Knotenlasten, Lagerkräfte | 6.3 |
+| $\mathbf{k}^*$, $\mathbf{p}^*$ | kondensierte Steifigkeitsmatrix und Lasten (nur zum Vergleich) | 5.7 |
+
+## Elementlasten {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $p_a$, $p_e$ | Streckenlast am Stabanfang und -ende, Lastart 0 bis 4 | 7.2 |
+| $q_a$, $q_e$, $m_q$ | Querlast (Richtung $z_L$), Steigung $m_q = (q_e - q_a)/L$ | 7.3 |
+| $n$, $n_a$, $n_e$ | Längslast (Richtung $x_L$) | 7.4 |
+| $L_x$, $L_z$ | Projektionslängen | 7.2 |
+| $P$, $M$, $x_P$ | Einzellast, Einzelmoment und ihr Angriffspunkt | 7.6 |
+| $\alpha_P$ | Abkürzung $L^3 + 12\eta L$ | 7.6 |
+| $N_0$ | Normalkraft aus Vorspannung oder Spannschloss im festgehaltenen Stab | 7.7 |
+| $\delta_s$ | Verkürzung durch ein Spannschloss | 7.7 |
+| $\boldsymbol{\delta}_0$ | vorgegebene Knotenverformungen bzw. Vorverformungen, lokal | 7.8, 11.4 |
+| $u_p$, $w_p$, $\beta_p$ | Partikulärlösung im eingespannten Stab | 7.3, 7.4 |
+
+## Elementteilung und Zustandslinien {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $n_{Teil}$ | Zielteilung eines Stabes | 8.1 |
+| $N_L$, $V_L$, $M_L$ | Schnittgrößen am Stabanfang in Konvention I | 9.1 |
+| $M_{K_a}$, $M_{K_e}$ | Momente an den Knoten über die starren Enden | 9.3 |
+
+## Elastische Bettung {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $k_0$ | Bettung je m Stablänge in kN/m² ($k_s \cdot b$) | 10.1 |
+| $k_s$, $b$ | Bettungsmodul, Breite | 10.1 |
+| $\mathbf{k}_B$ | Bettungsmatrix | 10.2 |
+| $p_B$ | Bettungspressung | 10.3 |
+| $L_c$, $\ell_{el}$ | charakteristische Länge, Elementlänge | 10.4 |
+
+## Theorie II. Ordnung und Knickeigenwerte {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $\mathbf{k}_\sigma$ | geometrische Steifigkeitsmatrix (für $N = 1$) | 11.2 |
+| $\mathbf{k}_{II}$ | $\mathbf{k} + N\,\mathbf{k}_\sigma$ | 11.2 |
+| $N_E$, $N_{cr}$ | Euler-Knicklast, Knicklast mit Schubverformung | 11.2 |
+| $\varepsilon_u$, $\varepsilon_F$ | Abbruchkriterien der Iteration | 11.3 |
+| $\mathbf{R}_{int}$ | Vektor der inneren Kräfte | 11.3 |
+| $\boldsymbol{\Delta}_0$, $u_{max}$ | Knotenvorverformungen aus der Eigenform, ihr Größtwert | 11.4 |
+| $w_0$, $w_{0a}$, $w_{0e}$, $w_{0m}$ | Stabvorverformung, Werte an den Enden, Stich | 11.4 |
+| $\mathbf{p}_0$ | Ersatzlasten aus Vorverformungen | 11.4 |
+| $w_G$, $\beta_G$ | Gesamtverformung und -drehung einschließlich Vorverformung | 11.5 |
+| $T$ | Transversalkraft senkrecht zur unverformten Achse | 11.5 |
+| $N_b$, $V_b$ | Bemessungsschnittgrößen bezogen auf die verformte Achse | 11.5 |
+| $\alpha_{cr}$ | Knickeigenwert (Laststeigerungsfaktor) | 12.1 |
+| $\mathbf{K}_G$ | geometrische Gesamtmatrix mit den Normalkräften der Kombination | 12.1 |
+
+## Dynamik {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $\mathbf{M}$, $\mathbf{m}$ | Massenmatrix des Gesamtsystems bzw. eines Elements | 13.1, 13.2 |
+| $\mu$ | Masse je m, $\mu = \gamma A/g$ | 13.2 |
+| $g$ | Erdbeschleunigung, im Bauwesen $10\ \mathrm{m/s^2}$ | 13.2 |
+| $\rho$, $J$ | Dichte, Drehmasse je m $J = \rho I_y$ | 13.2 |
+| $\mathbf{m}_\varphi$ | Massenmatrix der Drehträgheit | 13.2 |
+| $\omega$, $f$, $T$ | Kreisfrequenz, Eigenfrequenz, Periode | 13.1 |
+| $\boldsymbol{\phi}_j$ | $j$-te Eigenform (auch Knickeigenform in 12.1) | 13.1 |
+| $m$, $\theta_y$ | Knotenmasse, Massenträgheitsmoment am Knoten | 13.4 |
+| $\Gamma_j$, $m_{eff,j}$ | Beteiligungsfaktor, effektive Masse | 13.6 |
+
+## Nichtlineare Berechnung {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $E_t$ | Tangentenmodul ($E$ oder $0$) | 14.2 |
+| $\Delta L$, $u_0$ | Längenänderung, Ersatzverlängerung aus Vorspannung | 14.3 |
+| $\mathbf{K}_T$ | Tangentensteifigkeitsmatrix | 14.4 |
+
+**Doppelte Belegungen.** Einige Buchstaben sind in der Literatur so fest vergeben, dass sie hier je nach Kapitel
+etwas anderes bedeuten. Der Zusammenhang macht es eindeutig:
+
+- $\alpha$: Stabwinkel; mit Index $\alpha_T$, $\alpha_P$, $\alpha_{cr}$ siehe oben.
+- $T$: Temperatur ($T_o$, $T_u$, $T_s$), Transversalkraft (11.5), Periode (13.1); fett $\mathbf{T}$ für
+  Transformationsmatrizen.
+- $n$: Längslast; in 6.2 die Nummer einer Gleichung.
+- $M$: Moment und Einzelmoment; fett $\mathbf{M}$ für die Massenmatrix.
+- $N$: Normalkraft; fett $\mathbf{N}_w$, $\mathbf{N}_\varphi$ für die Ansatzfunktionen.
+- $A$: Querschnittsfläche; fett $\mathbf{A}$ für die Matrix in 4.1 und $\mathbf{A}_j$ für Lagerkräfte.
+- $m$: Knotenmasse; fett $\mathbf{m}$ für die Elementmassenmatrix.
+
 # Einleitung
 
 ## Worum es geht
@@ -393,9 +579,13 @@ brauchen wir sie für die Knotenfreiheitsgrade. Dazu sind bis zu vier Schritte n
 
 ## Drehung um den Stabwinkel $\alpha$
 
-![Bild 5.1: Gedrehter Stab im globalen Koordinatensystem](bilder/drehung){width=80%}
+![Bild 5.1: Gedrehter Stab: Stabendkräfte in lokalen Richtungen (links) und in globalen Richtungen (rechts)](bilder/drehung){width=100%}
 
-Eine Kraft mit den globalen Komponenten $F_x$, $F_z$ hat in Stabrichtung und quer dazu die Komponenten
+Um die Gleichgewichtsbedingungen an einem Knoten aufzustellen, müssen die Stabendkräfte aller dort
+angeschlossenen Stäbe in dieselben Richtungen zerlegt werden, und ebenso die Stabendverformungen. Bild 5.1
+zeigt dieselben Stabendkräfte einmal in Stabrichtung und quer dazu ($F$, $V$) und einmal in globalen
+Richtungen ($F_x$, $F_z$). Eine Kraft mit den globalen Komponenten $F_x$, $F_z$ hat in Stabrichtung und quer
+dazu die Komponenten
 
 $$
 \begin{bmatrix} F \\ V \end{bmatrix} =
@@ -1199,18 +1389,18 @@ $$
 \mathbf{k}_B = k_0 \int_0^L \mathbf{N}_w^T\,\mathbf{N}_w\,dx ,
 $$
 
-die zur Biegesteifigkeitsmatrix addiert wird. Mit den Timoshenko-Ansatzfunktionen und
-$n = (1 + 12\eta/L^2)^2$ erhält man für die Freiheitsgrade $w_a, \varphi_a, w_e, \varphi_e$ (Indizes 1 bis 4,
+die zur Biegesteifigkeitsmatrix addiert wird. Mit den Timoshenko-Ansatzfunktionen und dem
+Schubparameter $\psi$ aus Abschnitt 4.1 erhält man für die Freiheitsgrade $w_a, \varphi_a, w_e, \varphi_e$ (Indizes 1 bis 4,
 die Matrix ist symmetrisch):
 
 $$
 \begin{aligned}
-k_{B,11} = k_{B,33} &= k_0\,\frac{13L^4 + 294\,\eta L^2 + 1680\,\eta^2}{35\,n\,L^3} , \\
-k_{B,12} = -k_{B,34} &= -k_0\,\frac{11L^4 + 231\,\eta L^2 + 1260\,\eta^2}{210\,n\,L^2} , \\
-k_{B,13} &= k_0\,\frac{9L^4 + 252\,\eta L^2 + 1680\,\eta^2}{70\,n\,L^3} , \\
-k_{B,14} = -k_{B,23} &= k_0\,\frac{13L^4 + 378\,\eta L^2 + 2520\,\eta^2}{420\,n\,L^2} , \\
-k_{B,22} = k_{B,44} &= k_0\,\frac{L^4 + 21\,\eta L^2 + 126\,\eta^2}{105\,n\,L} , \\
-k_{B,24} &= -k_0\,\frac{L^4 + 28\,\eta L^2 + 168\,\eta^2}{140\,n\,L} .
+k_{B,11} = k_{B,33} &= k_0\,\psi^2\,\frac{13L^4 + 294\,\eta L^2 + 1680\,\eta^2}{35\,L^3} , \\
+k_{B,12} = -k_{B,34} &= -k_0\,\psi^2\,\frac{11L^4 + 231\,\eta L^2 + 1260\,\eta^2}{210\,L^2} , \\
+k_{B,13} &= k_0\,\psi^2\,\frac{9L^4 + 252\,\eta L^2 + 1680\,\eta^2}{70\,L^3} , \\
+k_{B,14} = -k_{B,23} &= k_0\,\psi^2\,\frac{13L^4 + 378\,\eta L^2 + 2520\,\eta^2}{420\,L^2} , \\
+k_{B,22} = k_{B,44} &= k_0\,\psi^2\,\frac{L^4 + 21\,\eta L^2 + 126\,\eta^2}{105\,L} , \\
+k_{B,24} &= -k_0\,\psi^2\,\frac{L^4 + 28\,\eta L^2 + 168\,\eta^2}{140\,L} .
 \end{aligned}
 $$
 
@@ -1601,7 +1791,7 @@ vorhandenen Matrizen auf:
   Überlagerung mit SRSS oder CQC.
 - **Zeitverlaufsberechnung** mit Dämpfung (z. B. Rayleigh-Dämpfung
   $\mathbf{C} = a_0\mathbf{M} + a_1\mathbf{K}$) und einem Zeitintegrationsverfahren wie Newmark.
-- **Einfluss der Normalkraft auf die Eigenfrequenzen** mit $\mathbf{K} + \mathbf{K}_{\sigma}$ aus Kapitel 11.
+- **Einfluss der Normalkraft auf die Eigenfrequenzen** mit $\mathbf{K} - \mathbf{K}_G$ (Kapitel 12).
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 
