@@ -8,6 +8,7 @@ z zeigt nach unten, Drehungen und Momente (Konvention II) positiv entgegen dem U
 """
 import math
 import os
+import re
 
 ROT = '#c00000'
 BLAU = '#2f5597'
@@ -797,6 +798,283 @@ def bild_nur_zug():
     s.save('nur_zug')
 
 
+def bild_inzidenz():
+    """Einbau der Elementsteifigkeitsmatrix eines Fachwerkstabes über den Inzidenzvektor lm."""
+    s = Svg(900, 440)
+    HELL = '#eef2f8'
+    # ------------------------------------------------ Stab mit Stabenden und Knoten
+    A, E = (120, 290), (280, 130)
+    s.line(*A, *E, BLAU, 7, cap='round')
+    # Stabendverschiebungen (blau) am Stab
+    s.arrow(A[0], A[1], A[0] + 50, A[1], BLAU, 2)
+    s.sym(A[0] + 56, A[1] + 6, 'U', 'a', 16, BLAU, anchor='start')
+    s.arrow(A[0], A[1], A[0], A[1] + 48, BLAU, 2)
+    s.sym(A[0] - 8, A[1] + 44, 'W', 'a', 16, BLAU, anchor='end')
+    s.arrow(E[0], E[1], E[0] + 50, E[1], BLAU, 2)
+    s.sym(E[0] + 2, E[1] - 12, 'U', 'e', 16, BLAU, anchor='middle')
+    s.arrow(E[0], E[1], E[0], E[1] + 48, BLAU, 2)
+    s.sym(E[0] - 8, E[1] + 44, 'W', 'e', 16, BLAU, anchor='end')
+
+    # Knoten daneben (rot: Knotenverschiebungen = Gleichungsnummern)
+    def knoten_box(x, y):
+        s.add(f'<rect x="{x - 9}" y="{y - 9}" width="18" height="18" fill="{GRAU}" stroke="{BLAU}" stroke-width="1.5"/>')
+    ka = (A[0], A[1] + 95)
+    knoten_box(*ka)
+    s.arrow(ka[0] + 12, ka[1], ka[0] + 62, ka[1], ROT, 2)
+    s.text(ka[0] + 68, ka[1] + 6, 'Δ<tspan dy="5" font-size="12">6</tspan>', 16, ROT, anchor='start')
+    s.arrow(ka[0], ka[1] + 12, ka[0], ka[1] + 40, ROT, 2)
+    s.text(ka[0] - 10, ka[1] + 40, 'Δ<tspan dy="5" font-size="12">7</tspan>', 16, ROT, anchor='end')
+    s.text(ka[0] - 16, ka[1] + 5, 'Knoten frei', 12, GRAU, anchor='end')
+    ke = (355, 130)
+    knoten_box(*ke)
+    s.path(f'M {ke[0] - 9} {ke[1] + 22} L {ke[0]} {ke[1] + 10} L {ke[0] + 9} {ke[1] + 22} Z', SCHWARZ, 1.2)
+    s.line(ke[0] - 12, ke[1] + 26, ke[0] + 12, ke[1] + 26, SCHWARZ, 1.2)
+    s.arrow(ke[0] + 12, ke[1], ke[0] + 60, ke[1], ROT, 2)
+    s.text(ke[0] + 66, ke[1] + 6, 'Δ<tspan dy="5" font-size="12">9</tspan>', 16, ROT, anchor='start')
+    s.text(ke[0], ke[1] + 44, 'vertikal gehalten', 12, GRAU)
+    s.text(40, 40, 'lm = [ 6, 7, 9, 0 ]', 17, SCHWARZ, anchor='start')
+    s.text(40, 62, '(0: gehalten)', 12, GRAU, anchor='start')
+
+    # ------------------------------------------------ Tabelle
+    x0, y0 = 480, 62
+    cw, ch = 76, 44             # Zellen
+    wl, wn = 56, 44             # Spalte Kraft, Spalte lm
+    namen = [('U', 'a'), ('W', 'a'), ('U', 'e'), ('W', 'e')]
+    kraefte = [('F', 'xa'), ('F', 'za'), ('F', 'xe'), ('F', 'ze')]
+    lm = [6, 7, 9, 0]
+    xc = x0 + wl + wn           # erste Zellspalte
+    yc = y0 + 2 * ch            # erste Zellzeile
+
+    def rect(x, y, w, h, fill):
+        s.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="white" stroke-width="2"/>')
+    # Kopf: Stabendverschiebungen und lm
+    for j in range(4):
+        rect(xc + j * cw, y0, cw, ch, HELL)
+        s.sym(xc + j * cw + cw / 2, y0 + ch / 2 + 6, *namen[j], 17, BLAU)
+        rect(xc + j * cw, y0 + ch, cw, ch, KNOTEN)
+        s.text(xc + j * cw + cw / 2, y0 + ch + ch / 2 + 7, str(lm[j]), 19, ROT if lm[j] else GRAU)
+    s.text(xc - 6, y0 + ch + ch / 2 + 6, 'lm', 15, SCHWARZ, anchor='end', italic=True)
+    for k in range(4):
+        s.text(xc + k * cw + cw / 2, y0 - 8, f'j = {k + 1}', 12, GRAU)
+        s.text(x0 - 6, yc + k * ch + ch / 2 + 5, f'i = {k + 1}', 12, GRAU, anchor='end')
+    # Zeilen: Stabendkräfte und lm
+    for i in range(4):
+        y = yc + i * ch
+        rect(x0, y, wl, ch, HELL)
+        s.sym(x0 + wl / 2, y + ch / 2 + 6, *kraefte[i], 17, SCHWARZ)
+        rect(x0 + wl, y, wn, ch, KNOTEN)
+        s.text(x0 + wl + wn / 2, y + ch / 2 + 7, str(lm[i]), 19, ROT if lm[i] else GRAU)
+        for j in range(4):
+            aktiv = lm[i] > 0 and lm[j] > 0
+            rect(xc + j * cw, y, cw, ch, HELL)
+            s.text(xc + j * cw + cw / 2, y + ch / 2 + 7, f'{lm[i]},{lm[j]}', 18,
+                   SCHWARZ if aktiv else '#b0b0b0', weight='bold' if aktiv else 'normal')
+    # Rahmen um die Elementmatrix
+    s.add(f'<rect x="{xc}" y="{yc}" width="{4 * cw}" height="{4 * ch}" fill="none" stroke="{SCHWARZ}" stroke-width="1.5"/>')
+    # Hinweise: Zeile = Gleichgewicht, Spalte = Verträglichkeit
+    yb = yc + 4 * ch + 30
+    s.text(x0, yb, 'Zeile i → Gleichung lm[i]: Gleichgewicht', 14, SCHWARZ, anchor='start')
+    s.text(x0, yb + 22, 'Spalte j → Unbekannte lm[j]: Verträglichkeit', 14, SCHWARZ, anchor='start')
+    s.text(x0, yb + 44, 'K<tspan dy="4" font-size="10">e</tspan><tspan dy="-4">(i, j) wird zu K(lm[i], lm[j]) addiert</tspan>', 14, SCHWARZ, anchor='start')
+    s.save('inzidenz')
+
+GRUEN = '#00a050'
+
+
+def bild_laengsstab():
+    """Längsstab mit Streckenlast n: Stabendkräfte, Stabendverschiebungen und Element dx."""
+    s = Svg(760, 360)
+    y = 100
+    xa, xe = 190, 530
+    s.line(xa, y, xe, y, SCHWARZ, 6)
+    s.sym(xa - 6, y + 32, 'a', size=17)
+    s.sym(xe + 6, y + 32, 'e', size=17)
+    # Streckenlast n (blau) über dem Stab
+    for k in range(5):
+        x1 = xa + 15 + k * 66
+        s.arrow(x1, y - 16, x1 + 46, y - 16, BLAU, 1.6, head=8)
+    s.sym((xa + xe) / 2, y - 26, 'n', color=BLAU)
+    # Stabendkräfte (rot), beide positiv in x-Richtung
+    s.arrow(xa - 120, y, xa - 14, y, ROT, 4, head=16)
+    s.sym(xa - 110, y - 14, 'F', 'a', color=ROT)
+    s.arrow(xe + 14, y, xe + 120, y, ROT, 4, head=16)
+    s.sym(xe + 100, y - 14, 'F', 'e', color=ROT)
+    # Stabendverschiebungen (schwarz)
+    s.line(xa, y - 62, xa, y - 44, SCHWARZ, 1)
+    s.arrow(xa, y - 53, xa + 42, y - 53, SCHWARZ, 1.5, head=9)
+    s.sym(xa + 52, y - 47, 'u', 'a', anchor='start')
+    s.line(xe, y - 62, xe, y - 44, SCHWARZ, 1)
+    s.arrow(xe, y - 53, xe + 42, y - 53, SCHWARZ, 1.5, head=9)
+    s.sym(xe + 52, y - 47, 'u', 'e', anchor='start')
+    s.dim(xa, xe, y + 52, 'L', ext_from=y + 8)
+    s.arrow(640, y + 52, 710, y + 52, BLAU, 2)
+    s.sym(718, y + 58, 'x', anchor='start', color=BLAU)
+    # Element dx
+    yd = 270
+    xl, xr = 330, 410
+    s.add(f'<rect x="{xl}" y="{yd - 24}" width="{xr - xl}" height="48" fill="#dfe6f2" stroke="{BLAU}" stroke-width="1.5"/>')
+    s.arrow(xl - 6, yd, xl - 120, yd, ROT, 3.5, head=14)
+    s.sym(xl - 135, yd + 6, 'N', anchor='end', color=ROT)
+    s.arrow(xr + 6, yd, xr + 120, yd, ROT, 3.5, head=14)
+    s.text(xr + 132, yd + 6, '<tspan font-style="italic">N</tspan> + d<tspan font-style="italic">N</tspan>', 18, ROT, anchor='start')
+    s.arrow(xl + 12, yd - 36, xr - 12, yd - 36, BLAU, 1.6, head=8)
+    s.text((xl + xr) / 2, yd - 46, '<tspan font-style="italic">n</tspan> d<tspan font-style="italic">x</tspan>', 17, BLAU)
+    s.dim(xl, xr, yd + 52, 'dx', ext_from=yd + 26)
+    s.save('laengsstab')
+
+
+def bild_transformation_punkt():
+    """Verschiebung eines Stabendes: globale Komponenten U, W und lokale Komponenten u, w."""
+    s = Svg(760, 470)
+    a = math.radians(22)
+    ca, sa = math.cos(a), math.sin(a)
+    ex, ez = (ca, sa), (-sa, ca)                     # Richtungen x_L und z_L (Bildschirm, z nach unten)
+    ox, oy = 40, 40
+    s.arrow(ox, oy, 730, oy, BLAU, 2)
+    s.sym(722, oy - 10, 'x', color=BLAU)
+    s.arrow(ox, oy, ox, 455, BLAU, 2)
+    s.sym(ox + 14, 455, 'z', color=BLAU, anchor='start')
+    A = (330, 160)
+    U, W = 170, 190
+    C = (A[0] + U, A[1])
+    B = (C[0], C[1] + W)
+    u = ca * U + sa * W
+    w = -sa * U + ca * W
+    P = (A[0] + u * ex[0], A[1] + u * ex[1])
+    # Stab (unverformt) bis zum Stabende A
+    S0 = (A[0] - 260 * ca, A[1] - 260 * sa)
+    s.line(*S0, *A, BLAU, 6, cap='round')
+    s.text(S0[0] + 190 * ca + 12 * ez[0], S0[1] + 190 * sa + 12 * ez[1] + 10, 'Stab unverformt', 13, BLAU,
+           rotate=math.degrees(a))
+    s.line(*S0, S0[0] + 120, S0[1], SCHWARZ, 1)
+    s.arc_arrow(*S0, 100, 0, -22, SCHWARZ, 1.3, head=8)
+    s.sym(S0[0] + 112, S0[1] + 26, 'α', anchor='start')
+    s.text(A[0] - 6, A[1] - 12, 'A', 15, SCHWARZ, anchor='end')
+    s.text(B[0] - 10, B[1] + 18, 'B', 15, SCHWARZ, anchor='end')
+    # lokale Achse x_L verlängert (dünn)
+    s.line(*A, A[0] + (u + 90) * ex[0], A[1] + (u + 90) * ex[1], BLAU, 0.8, dash='5,4')
+    s.arrow(A[0] + (u + 90) * ex[0], A[1] + (u + 90) * ex[1], A[0] + (u + 130) * ex[0], A[1] + (u + 130) * ex[1], BLAU, 1.5, head=9)
+    s.sym(A[0] + (u + 140) * ex[0] + 4, A[1] + (u + 140) * ex[1] + 6, 'x', 'L', color=BLAU, anchor='start')
+    zl0 = (S0[0] + 40 * ca, S0[1] + 40 * sa)
+    s.arrow(*zl0, zl0[0] + 90 * ez[0], zl0[1] + 90 * ez[1], BLAU, 1.5, head=9)
+    s.sym(zl0[0] + 100 * ez[0] - 6, zl0[1] + 100 * ez[1] + 8, 'z', 'L', color=BLAU, anchor='end')
+    # Projektionen (Hilfslinien)
+    Q = (A[0] + ca * U * ex[0], A[1] + ca * U * ex[1])        # Fußpunkt von C auf x_L
+    R = (A[0] - sa * U * ez[0], A[1] - sa * U * ez[1])        # Fußpunkt von C auf z_L durch A
+    S = (A[0] + w * ez[0], A[1] + w * ez[1])                  # Fußpunkt von B auf z_L durch A
+    s.line(*C, *Q, GRAU, 1, dash='3,3')
+    s.line(*C, *R, GRAU, 1, dash='3,3')
+    s.line(*B, *S, GRAU, 1, dash='3,3')
+    # globale Komponenten (grün)
+    s.arrow(*A, *C, GRUEN, 3, head=13)
+    s.sym((A[0] + C[0]) / 2, A[1] - 12, 'U', color=GRUEN)
+    s.arrow(*C, *B, GRUEN, 3, head=13)
+    s.sym(C[0] - 12, C[1] + 0.8 * W, 'W', color=GRUEN, anchor='end')
+    # lokale Komponenten (rot)
+    s.arrow(*A, *P, ROT, 3, head=13)
+    s.sym(P[0] + 10, P[1] - 8, 'u', color=ROT, anchor='start')
+    s.arrow(*P, *B, ROT, 3, head=13)
+    s.sym((P[0] + B[0]) / 2 + 14, (P[1] + B[1]) / 2 + 4, 'w', color=ROT, anchor='start')
+    # Anteile auf den lokalen Achsen
+    off = 8
+    s.text(A[0] + ca * U / 2 * ex[0] - off * ez[0] + 30, A[1] + ca * U / 2 * ex[1] + 26, 'cos α · U', 13, SCHWARZ, rotate=math.degrees(a))
+    mq = (Q[0] + sa * W / 2 * ex[0] - 12 * ez[0], Q[1] + sa * W / 2 * ex[1] - 12 * ez[1])
+    s.text(*mq, 'sin α · W', 13, SCHWARZ, rotate=math.degrees(a), halo=True)
+    s.line(*A, *R, SCHWARZ, 1.2)
+    s.line(*R, *S, SCHWARZ, 1.2)
+    for X in (Q, P):
+        s.line(X[0] - 6 * ez[0], X[1] - 6 * ez[1], X[0] + 6 * ez[0], X[1] + 6 * ez[1], SCHWARZ, 1.2)
+    s.text(R[0] - 10, R[1] + 4, 'sin α · U', 13, SCHWARZ, anchor='end')
+    s.text((R[0] + S[0]) / 2 - 12, (R[1] + S[1]) / 2 + 30, 'cos α · W', 13, SCHWARZ, anchor='end')
+    # Formeln
+    s.text(60, 400, '<tspan fill="#c00000" font-style="italic">u</tspan> = cos α · <tspan fill="#00a050" font-style="italic">U</tspan> + sin α · <tspan fill="#00a050" font-style="italic">W</tspan>', 17, SCHWARZ, anchor='start')
+    s.text(60, 430, '<tspan fill="#c00000" font-style="italic">w</tspan> = −sin α · <tspan fill="#00a050" font-style="italic">U</tspan> + cos α · <tspan fill="#00a050" font-style="italic">W</tspan>', 17, SCHWARZ, anchor='start')
+    s.save('transformation_punkt')
+
+
+def fmt(txt, size):
+    """Kurzschreibweise für Indizes: 'σ_v' -> σ mit tiefgestelltem v; '<' wird maskiert."""
+    txt = txt.replace('<', '&lt;')
+    k = 0.7 * size
+    d = 0.25 * size
+    return re.sub(r'(\S)_(\w+)', lambda m: f'{m.group(1)}<tspan dy="{d:.0f}" font-size="{k:.0f}">{m.group(2)}</tspan>'
+                  f'<tspan dy="-{d:.0f}"> </tspan>', txt)
+
+
+def bild_vorspannung_zustaende():
+    """Drei Zustände eines vorgespannten Stabes: spannungslos, vorgedehnt angeschlossen, im System."""
+    s = Svg(820, 330)
+    L0 = 300
+    x0 = 200
+    zeilen = [
+        (60, 0, 0, '1  spannungslos', 'σ = 0', GRAU),
+        (160, 70, 0, '2  vorgedehnt und angeschlossen', 'σ = σ_V,  ε_t = 0', SCHWARZ),
+        (260, 70, -28, '3  im System', 'ε_t < 0,  σ < σ_V', SCHWARZ),
+    ]
+    for y, dv, dt, titel, txt, col in zeilen:
+        s.text(20, y - 30, titel, 14, SCHWARZ, anchor='start', weight='bold')
+        xe = x0 + L0 + dv + dt
+        s.line(x0, y, xe, y, BLAU if dv else GRAU, 6)
+        if dv:
+            for xk in (x0, xe):
+                s.add(f'<rect x="{xk - 9}" y="{y - 9}" width="18" height="18" fill="{GRAU}" stroke="{BLAU}" stroke-width="1.5"/>')
+            s.arrow(x0 - 12, y, x0 - 70, y, ROT, 3, head=12)
+            s.arrow(xe + 12, y, xe + 70, y, ROT, 3, head=12)
+        s.text(xe + 88 if dv else xe + 20, y + 6, fmt(txt, 15), 15, col, anchor='start')
+    s.text(620, 186, '(Berechnungsbeginn)', 13, GRAU, anchor='start')
+    # Hilfslinien für die Längen
+    s.line(x0, 45, x0, 285, GRAU, 0.8, dash='4,3')
+    s.line(x0 + L0, 45, x0 + L0, 185, GRAU, 0.8, dash='4,3')
+    s.line(x0 + L0 + 70, 145, x0 + L0 + 70, 285, GRAU, 0.8, dash='4,3')
+    s.arrow(x0 + L0 + 35, 128, x0 + L0, 128, GRAU, 1, head=7)
+    s.arrow(x0 + L0 + 35, 128, x0 + L0 + 70, 128, GRAU, 1, head=7)
+    s.text(x0 + L0 + 35, 120, fmt('ε_V L', 13), 13, GRAU)
+    s.arrow(x0 + L0 + 56, 232, x0 + L0 + 42, 232, GRAU, 1, head=7)
+    s.arrow(x0 + L0 + 56, 232, x0 + L0 + 70, 232, GRAU, 1, head=7)
+    s.text(x0 + L0 + 82, 226, fmt('|ε_t| L', 13), 13, GRAU, anchor='start')
+    s.save('vorspannung_zustaende')
+
+
+def bild_sigma_epsilon():
+    """Werkstoffgesetz mit Vorspannung: verschobenes Achsenkreuz im Punkt (ε_v, σ_v)."""
+    s = Svg(720, 440)
+    ox, oy = 110, 370
+    sk = 0.62                                   # Steigung der Geraden im Bild
+    s.arrow(ox - 20, oy, 680, oy, SCHWARZ, 1.5)
+    s.arrow(ox, oy + 20, ox, 40, SCHWARZ, 1.5)
+    s.text(ox - 8, 34, 'σ', 18, SCHWARZ, anchor='end', italic=True)
+    s.text(675, oy + 32, fmt('ε_g = ε_V + ε_t − ε_0', 16), 16, SCHWARZ, anchor='end', italic=True)
+    # Werkstoffgerade
+    x2 = 600
+    s.line(ox, oy, x2, oy - sk * (x2 - ox), ROT, 3)
+    s.arc(ox, oy, 60, 0, math.degrees(math.atan(sk)), SCHWARZ, 1)
+    s.text(ox + 72, oy - 16, 'E', 15, SCHWARZ, italic=True, anchor='start')
+    s.text(x2 - 30, oy - sk * (x2 - ox) - 18, fmt('σ = σ_V + E (ε_t − ε_0)', 15), 15, ROT, anchor='end', italic=True)
+    # Punkt 2: Berechnungsbeginn
+    xv = 330
+    yv = oy - sk * (xv - ox)
+    s.line(xv, oy - 6, xv, oy + 6, SCHWARZ, 1.5)
+    s.text(xv, oy + 26, fmt('ε_V', 16), 16, SCHWARZ, italic=True)
+    s.line(ox - 6, yv, ox + 6, yv, SCHWARZ, 1.5)
+    s.text(ox - 12, yv + 6, fmt('σ_V', 16), 16, SCHWARZ, anchor='end', italic=True)
+    s.line(ox, yv, xv, yv, GRAU, 0.8, dash='4,3')
+    # verschobenes Achsenkreuz
+    s.arrow(xv - 130, yv, 680, yv, BLAU, 1.5)
+    s.arrow(xv, yv + 100, xv, 50, BLAU, 1.5)
+    s.text(xv + 10, 60, fmt('σ − σ_V', 16), 16, BLAU, anchor='start', italic=True)
+    s.text(675, yv - 12, fmt('ε_t − ε_0', 16), 16, BLAU, anchor='end', italic=True)
+    s.circle(xv, yv, 6, fill=SCHWARZ, stroke=SCHWARZ)
+    s.text(xv + 14, yv + 26, fmt('2: Berechnungsbeginn, ε_t = 0', 13), 13, SCHWARZ, anchor='start')
+    # Punkt 3: im System
+    x3 = 255
+    y3 = oy - sk * (x3 - ox)
+    s.circle(x3, y3, 6, fill='white', stroke=SCHWARZ, width=2)
+    s.text(x3 - 14, y3 - 18, fmt('3: im System, ε_t − ε_0 < 0', 13), 13, SCHWARZ, anchor='end', halo=True)
+    s.circle(ox, oy, 6, fill='white', stroke=SCHWARZ, width=2)
+    s.text(ox + 16, oy + 24, '1: spannungslos', 13, SCHWARZ, anchor='start')
+    s.save('sigma_epsilon')
+
+
 if __name__ == '__main__':
     bild_stab_uebersicht()
     bild_stabendgroessen()
@@ -816,4 +1094,9 @@ if __name__ == '__main__':
     bild_imperfektionen()
     bild_eigenformen()
     bild_nur_zug()
+    bild_inzidenz()
+    bild_laengsstab()
+    bild_transformation_punkt()
+    bild_vorspannung_zustaende()
+    bild_sigma_epsilon()
     print('SVG geschrieben')

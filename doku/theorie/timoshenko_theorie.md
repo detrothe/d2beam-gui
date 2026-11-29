@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 28.11.2026"
+date: "Stand 29.11.2026"
 lang: de
 ---
 
@@ -273,7 +273,60 @@ $$
 
 ## Längsanteil
 
-Aus $u' = N/EA$ folgt $N = EA\,(u_e - u_a)/L$ und damit $F_a = -N$, $F_e = N$.
+Der Längsanteil ist zugleich der Fachwerkstab (Kapitel 14). An ihm lässt sich der ganze Weg von der
+Differentialgleichung zur Steifigkeitsbeziehung in wenigen Zeilen zeigen. Wir nehmen gleich die Lasten mit, die
+in Längsrichtung wirken: eine konstante Längslast $n$, eine spannungsfreie Dehnung $\varepsilon_0$ (Temperatur,
+Schwinden, …) und eine Vorspannung $\sigma_V$ (Abschnitt 7.7). Alle drei seien im Element konstant.
+
+![Bild 4.1: Längsstab mit Stabendkräften und Stabendverschiebungen (oben) und herausgeschnittenes Element $dx$ (unten)](bilder/laengsstab){width=85%}
+
+**Werkstoffgesetz.** Die gesamte Dehnung $\varepsilon_t = du/dx$ setzt sich aus der Dehnung infolge Spannung und
+der spannungsfreien Dehnung zusammen, $\varepsilon_t = (\sigma - \sigma_V)/E + \varepsilon_0$. Nach der Normalkraft
+aufgelöst:
+
+$$
+N = \sigma A = EA\,\big(u' - \varepsilon_0\big) + \sigma_V A .
+$$
+
+**Gleichgewicht** am Element $dx$ (Bild 4.1, unten): $-N + (N + dN) + n\,dx = 0$, also $N' = -n$. Mit dem
+Werkstoffgesetz und konstantem $EA$, $\varepsilon_0$, $\sigma_V$ folgt die Differentialgleichung
+
+$$
+EA\,u'' = -n .
+$$
+
+**Integration** zweimal nach $x$:
+
+$$
+u(x) = -\frac{n}{EA}\,\frac{x^2}{2} + C_1\,x + C_2 .
+$$
+
+**Randbedingungen** $u(0) = u_a$ und $u(L) = u_e$ liefern $C_2 = u_a$ und
+$C_1 = (u_e - u_a)/L + nL/(2EA)$, also
+
+$$
+\begin{aligned}
+u(x) &= \Big(1 - \frac{x}{L}\Big)\,u_a + \frac{x}{L}\,u_e + \frac{n\,x\,(L - x)}{2\,EA}, \\
+N(x) &= EA\,\frac{u_e - u_a}{L} + n\,\Big(\frac{L}{2} - x\Big) - EA\,\varepsilon_0 + \sigma_V A .
+\end{aligned}
+$$
+
+**Stabendkräfte.** Schneidet man die Stabenden frei, gilt am Anfang $F_a + N(0) = 0$ und am Ende
+$F_e - N(L) = 0$ (Konvention II, beide Kräfte positiv in $x$-Richtung). Damit:
+
+$$
+\begin{bmatrix} F_a \\ F_e \end{bmatrix} =
+\frac{EA}{L}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}
+\begin{bmatrix} u_a \\ u_e \end{bmatrix}
++ EA\,\varepsilon_0 \begin{bmatrix} 1 \\ -1 \end{bmatrix}
++ \sigma_V A \begin{bmatrix} -1 \\ 1 \end{bmatrix}
++ \frac{nL}{2} \begin{bmatrix} -1 \\ -1 \end{bmatrix} .
+$$
+
+Der erste Term ist die Steifigkeitsmatrix des Längsanteils, die übrigen sind die Volleinspanngrößen der Lasten.
+Sie kommen in Kapitel 7 wieder: Längslast (Abschnitt 7.4, dort auch trapezförmig), Temperatur mit
+$\varepsilon_0 = \alpha_T T_s$ (Abschnitt 7.5) und Vorspannung (Abschnitt 7.7). Die konstanten Größen
+$\varepsilon_0$ und $\sigma_V$ ändern den Verlauf von $u(x)$ nicht, nur die Normalkraft.
 
 ## Die Steifigkeitsbeziehung
 
@@ -351,7 +404,23 @@ $$
 = \mathbf{T}_P \begin{bmatrix} F_x \\ F_z \end{bmatrix} .
 $$
 
-Verschiebungen sind ebenfalls Vektoren und werden genauso transformiert. Moment und Drehwinkel bleiben bei der
+Verschiebungen sind ebenfalls Vektoren und werden genauso transformiert. Bild 5.2 zeigt das anschaulich: Ein
+Stabende verschiebt sich vom Punkt A in den Punkt B, global um $U$ nach rechts und $W$ nach unten. Projiziert
+man beide Anteile auf die Stabachse $x_L$, liefert $U$ den Anteil $\cos\alpha\cdot U$ und $W$ den Anteil
+$\sin\alpha\cdot W$. Auf die Querrichtung $z_L$ liefert $W$ den Anteil $\cos\alpha\cdot W$, und $U$ zeigt mit
+$\sin\alpha\cdot U$ gegen die positive $z_L$-Richtung:
+
+![Bild 5.2: Globale Verschiebungen $U$, $W$ und lokale Verschiebungen $u$, $w$ eines Stabendes](bilder/transformation_punkt){width=85%}
+
+$$
+u = \cos\alpha\cdot U + \sin\alpha\cdot W, \qquad w = -\sin\alpha\cdot U + \cos\alpha\cdot W
+\qquad\Leftrightarrow\qquad
+\begin{bmatrix} u \\ w \end{bmatrix} = \mathbf{T}_P \begin{bmatrix} U \\ W \end{bmatrix} .
+$$
+
+Umgekehrt zerlegt man $u$ und $w$ in die globalen Richtungen und erhält
+$U = \cos\alpha\cdot u - \sin\alpha\cdot w$ und $W = \sin\alpha\cdot u + \cos\alpha\cdot w$. Das ist die
+transponierte Matrix $\mathbf{T}_P^T$, die hier zugleich die Inverse ist. Moment und Drehwinkel bleiben bei der
 Drehung um die $y$-Achse unverändert. Für ein Stabende gilt also
 
 $$
@@ -365,14 +434,14 @@ Transformation in Abschnitt 5.5 allgemein her.
 
 ## Gedrehte Lager
 
-![Bild 5.2: Knotensystem eines gedrehten Lagers](bilder/gedrehtes_lager){width=60%}
+![Bild 5.3: Knotensystem eines gedrehten Lagers](bilder/gedrehtes_lager){width=60%}
 
 An einem Knoten mit gedrehtem Lager beziehen sich die Knotenfreiheitsgrade $U'$, $W'$ und die Lagerkräfte auf
 ein Knotensystem $x'$, $z'$, das um den Winkel $\vartheta$ **entgegen** dem Uhrzeigersinn gegen das globale
 System gedreht ist (in der App heißt dieser Winkel $\varphi$; hier nennen wir ihn $\vartheta$, um ihn vom
 Drehfreiheitsgrad zu unterscheiden). Das gilt für **alle** Stäbe, die an diesem Knoten angeschlossen sind.
 
-Vom Knotensystem zum lokalen Stabsystem ist dann um den Winkel $\alpha + \vartheta$ zu drehen (Bild 5.2):
+Vom Knotensystem zum lokalen Stabsystem ist dann um den Winkel $\alpha + \vartheta$ zu drehen (Bild 5.3):
 
 $$
 \mathbf{T}_a = \mathbf{T}(\alpha + \vartheta_a), \qquad \mathbf{T}_e = \mathbf{T}(\alpha + \vartheta_e),
@@ -396,11 +465,11 @@ $$
 
 ## Starre Enden
 
-![Bild 5.3: Kinematik des starren Endes am Stabanfang](bilder/starres_ende){width=70%}
+![Bild 5.4: Kinematik des starren Endes am Stabanfang](bilder/starres_ende){width=70%}
 
 Das starre Ende ist ein Stück Stab ohne Verformung. Der Punkt $a$ macht deshalb die Starrkörperbewegung des
 Knotens mit. Dreht sich der Knoten um $\varphi_K$ (entgegen dem Uhrzeigersinn), hebt sich der Punkt $a$ im
-Abstand $\ell_a$ um $\ell_a\,\varphi_K$, also entgegen der positiven $w$-Richtung (Bild 5.3):
+Abstand $\ell_a$ um $\ell_a\,\varphi_K$, also entgegen der positiven $w$-Richtung (Bild 5.4):
 
 $$
 u_a = u_K, \qquad w_a = w_K - \ell_a\,\varphi_K, \qquad \varphi_a = \varphi_K .
@@ -430,7 +499,7 @@ die Richtung des Stabes.
 
 ## Gelenke
 
-![Bild 5.4: Momentengelenk am Übergang vom starren Ende zum elastischen Stab](bilder/gelenk_starr){width=80%}
+![Bild 5.5: Momentengelenk am Übergang vom starren Ende zum elastischen Stab](bilder/gelenk_starr){width=80%}
 
 Ein Gelenk entkoppelt eine Stabendverformung von der Knotenbewegung. In d2beam erhält jede gelenkige
 Stabendverformung einen **zusätzlichen Freiheitsgrad** $\Delta_{G}$, der nur zu diesem Stab gehört. Er wird
@@ -457,7 +526,7 @@ $\mathbf{G}$ hat $6$ Zeilen und $6 + n_G$ Spalten. Zeile $i$ ist der Einheitsvek
 Stabendverformung $i$ kein Gelenk hat, sonst der Einheitsvektor auf den zugehörigen Gelenkfreiheitsgrad.
 
 **Wo sitzt das Gelenk?** Weil $\mathbf{G}$ links von $\mathbf{S}$ steht, sitzt das Gelenk **zwischen starrem
-Ende und elastischem Stab**, also im Punkt $a$ bzw. $e$, nicht im Knoten (Bild 5.4). Bei einem Momentengelenk am
+Ende und elastischem Stab**, also im Punkt $a$ bzw. $e$, nicht im Knoten (Bild 5.5). Bei einem Momentengelenk am
 Stabanfang bleibt deshalb in der Zeile für $w_a$ der Term $-\ell_a$ stehen: Das starre Ende dreht sich mit dem
 Knoten ($\varphi_K$), nur der elastische Stab hat seine eigene Drehung $\varphi_a = \Delta_G$. Das entspricht
 der baupraktischen Vorstellung eines biegesteifen Anschlussbereichs mit einem Gelenk an dessen Rand.
@@ -510,7 +579,7 @@ $\mathbf{K}_e = \mathbf{T}^T\mathbf{k}\,\mathbf{T}$. Sie gilt aber auch mit star
 
 Im Programm: `berechneElementsteifigkeitsmatrix` (Matrix `estiffG`) und für die Lasten
 `berechneElementlasten`. Die Gelenkfreiheitsgrade werden ganz normal mit in das Gesamtgleichungssystem
-eingebaut, eine statische Kondensation findet nicht statt.
+eingebaut, eine statische Kondensation findet nicht statt (Begründung in Abschnitt 5.7).
 
 **Wie wirkt das Gelenk im Gleichungssystem?** Die Zeile des Gleichungssystems für einen Gelenkfreiheitsgrad lautet
 $F_G = 0$ (keine äußere Last). $F_G$ ist nach $\mathbf{F} = \mathbf{T}_U^T\mathbf{f}$ genau die zugehörige
@@ -530,12 +599,12 @@ und transformiert die sechs Knotenanteile dann in die lokalen Stabendgrößen am
 $\mathbf{F} = \mathbf{T}_U^T\mathbf{f}$ lässt sich dafür nicht einfach umkehren. Stattdessen nutzen wir das
 Gleichgewicht am starren Ende.
 
-![Bild 5.5: Links das starre Ende, rechts der Anfang des elastischen Stabes, jeweils mit den Kräften in lokalen Richtungen (Konvention II)](bilder/kraefte_starr){width=100%}
+![Bild 5.6: Links das starre Ende, rechts der Anfang des elastischen Stabes, jeweils mit den Kräften in lokalen Richtungen (Konvention II)](bilder/kraefte_starr){width=100%}
 
 Zuerst werden die Knotenkräfte mit der orthogonalen Matrix $\mathbf{T}_a$ in die lokale Richtung gedreht. Am
-starren Ende (Bild 5.5, links) greifen am Knoten die Kräfte $F_K$, $V_K$, $M_K$ an. Im Punkt $a$ ist das starre
+starren Ende (Bild 5.6, links) greifen am Knoten die Kräfte $F_K$, $V_K$, $M_K$ an. Im Punkt $a$ ist das starre
 Ende mit dem elastischen Stab verbunden. Auf den elastischen Stab wirken dort seine Stabendgrößen $F_a$,
-$V_a$, $M_a$ in Konvention II (Bild 5.5, rechts), auf das starre Ende nach dem Prinzip actio = reactio dieselben
+$V_a$, $M_a$ in Konvention II (Bild 5.6, rechts), auf das starre Ende nach dem Prinzip actio = reactio dieselben
 Kräfte mit umgekehrter Richtung. Kräftegleichgewicht und Momentengleichgewicht um den Punkt $a$
 liefern
 
@@ -575,6 +644,87 @@ $M_a = M_K + \ell_a V_a = 0$, wie es sein muss.
 Zum Schluss werden die Vorzeichen am Stabanfang umgedreht (Konvention II → I, Abschnitt 2.3). Die Ergebnisse
 stehen in `FL` und als Anfangswerte $N_L$, $V_L$, $M_L$ für die Zustandslinien zur Verfügung.
 
+## Warum keine statische Kondensation?
+
+In vielen Lehrbüchern und Programmen werden Gelenke anders behandelt: Die gelenkigen Stabendverformungen werden
+auf Elementebene durch **statische Kondensation** eliminiert. Dazu teilt man die Stabendverformungen in die
+verbleibenden ($r$) und die gelenkigen ($c$) auf. Aus der Gelenkbedingung $\mathbf{f}_c = \mathbf{0}$ folgt
+
+$$
+\mathbf{k}_{cr}\,\boldsymbol{\delta}_r + \mathbf{k}_{cc}\,\boldsymbol{\delta}_c + \mathbf{p}_c = \mathbf{0}
+\quad\Rightarrow\quad
+\boldsymbol{\delta}_c = -\mathbf{k}_{cc}^{-1}\left(\mathbf{k}_{cr}\,\boldsymbol{\delta}_r + \mathbf{p}_c\right)
+$$
+
+und damit die kondensierte Steifigkeitsmatrix und die kondensierten Lasten
+
+$$
+\mathbf{k}^* = \mathbf{k}_{rr} - \mathbf{k}_{rc}\,\mathbf{k}_{cc}^{-1}\,\mathbf{k}_{cr}, \qquad
+\mathbf{p}^* = \mathbf{p}_r - \mathbf{k}_{rc}\,\mathbf{k}_{cc}^{-1}\,\mathbf{p}_c .
+$$
+
+Für Stäbe ohne starre Enden, nach Theorie I. Ordnung und linear gerechnet, liefern beide Wege dieselben
+Ergebnisse. d2beam verwendet trotzdem die zusätzlichen Freiheitsgrade aus Abschnitt 5.4. Dafür gibt es vier
+Gründe.
+
+**1. Einfache Rückrechnung.** Bei der Kondensation fehlen nach dem Lösen die gelenkigen Stabendverformungen.
+Sie müssen mit der obigen Formel für jeden Stab wiederhergestellt werden. Dafür muss jedes Element seine
+Teilmatrizen $\mathbf{k}_{cc}$, $\mathbf{k}_{cr}$ und Lastanteile $\mathbf{p}_c$ aufbewahren, und je nach
+Gelenkkombination ist die Aufteilung eine andere. Mit zusätzlichen Freiheitsgraden steht der Gelenkknick
+direkt im Lösungsvektor. Die Rückrechnung $\boldsymbol{\delta} = \mathbf{T}_U\boldsymbol{\Delta}$,
+$\mathbf{f} = \mathbf{k}\,\boldsymbol{\delta} + \mathbf{p}$ ist für alle Stäbe gleich (Abschnitt 5.6).
+
+**2. Knickeigenwerte bleiben ein lineares Eigenwertproblem.** Für $\alpha_{cr}$ (Kapitel 12) gehört zu jedem
+Element die Matrix $\mathbf{k} + \alpha\,N\,\mathbf{k}_\sigma$. Streng genommen müsste man diese ganze Matrix
+kondensieren:
+
+$$
+\mathbf{k}^*(\alpha) = \left(\mathbf{k}_{rr} + \alpha N \mathbf{k}_{\sigma,rr}\right)
+- \left(\mathbf{k}_{rc} + \alpha N \mathbf{k}_{\sigma,rc}\right)
+\left(\mathbf{k}_{cc} + \alpha N \mathbf{k}_{\sigma,cc}\right)^{-1}
+\left(\mathbf{k}_{cr} + \alpha N \mathbf{k}_{\sigma,cr}\right) .
+$$
+
+Wegen der Inversen hängt $\mathbf{k}^*$ nicht mehr linear von $\alpha$ ab, das Eigenwertproblem ist nicht mehr
+von der Form $(\mathbf{K} - \alpha\,\mathbf{K}_G)\,\boldsymbol{\phi} = \mathbf{0}$. Die übliche Abhilfe ist,
+$\mathbf{k}_\sigma$ mit derselben Transformation wie $\mathbf{k}$ zu reduzieren. Damit wird für die gelenkigen
+Verformungen der Zusammenhang aus Theorie I. Ordnung erzwungen. Das ist eine Ritz-Näherung: Der Knickeigenwert
+wird **überschätzt**, also auf der unsicheren Seite. Mit zusätzlichen Freiheitsgraden werden $\mathbf{k}$ und
+$\mathbf{k}_\sigma$ mit demselben $\mathbf{T}_U$ transformiert, und die Gelenkverdrehungen sind beim Knicken
+frei. Das Eigenwertproblem bleibt linear und ist im Rahmen der Elementansätze exakt.
+
+**Beispiel:** Eine Pendelstütze (Momentengelenke an beiden Enden, schubstarr) mit einem Element. Kondensiert
+bleibt vom Biegeanteil nur die Starrkörperdrehung übrig. Die Pendelstütze kann dann selbst nicht knicken,
+erfasst wird nur ihre abtreibende Wirkung auf das übrige System. Mit zusätzlichen Freiheitsgraden ergibt sich
+mit einem Element $N_{cr} = 12\,EI/L^2$, also 22 % über der Eulerlast $\pi^2 EI/L^2$. Mit zwei Elementen
+liegt der Wert noch 0,8 % darüber, mit vier Elementen 0,05 %.
+
+**3. Massenmatrix in der Dynamik.** Für die Eigenfrequenzen (Kapitel 13) gilt dasselbe: Eine Massenmatrix lässt
+sich nicht exakt kondensieren. Die Reduktion mit der Transformation der Steifigkeitsmatrix heißt
+Guyan-Reduktion [6]. Sie überschätzt die Eigenfrequenzen. Mit zusätzlichen Freiheitsgraden geht die
+konsistente Massenmatrix unverändert über $\mathbf{T}_U^T\,\mathbf{m}\,\mathbf{T}_U$ in das Gesamtsystem ein.
+
+**4. Nichtlineare Berechnungen.** Bei Theorie II. Ordnung (Kapitel 11) ändert sich die Normalkraft $N$ in
+jedem Iterationsschritt und damit auch $\mathbf{k} + N\,\mathbf{k}_\sigma$. Kondensierte Matrizen müssten in
+jedem Schritt neu gebildet werden, und die Rückrechnung muss genau mit den Matrizen desselben Schritts
+erfolgen. Sonst ist die Gelenkbedingung nicht mehr genau erfüllt, und das Gleichgewicht zwischen äußeren und
+inneren Kräften im Abbruchkriterium (Abschnitt 11.3) passt nicht mehr zusammen. Mit zusätzlichen
+Freiheitsgraden ist die Gelenkbedingung $F_G = 0$ eine gewöhnliche Zeile des Gesamtgleichungssystems und wird in
+jedem Schritt mit erfüllt. Ein Gelenk, das erst während der Berechnung entsteht, oder eine Drehfeder statt
+eines Gelenks ließe sich ebenso einfach einbauen: Die Feder verbindet dann nur den Gelenkfreiheitsgrad
+$\Delta_G$ mit der Knotendrehung $\Phi_K$ (in d2beam derzeit nicht vorgesehen).
+
+**Was kostet das?** Das Gesamtgleichungssystem wird um einen Freiheitsgrad je Gelenk größer, und die
+Bandbreite wächst (Abschnitt 6.1). Für die Systemgrößen, für die d2beam gedacht ist, spielt beides keine
+Rolle. Sind an einem Knoten alle Stäbe gelenkig angeschlossen und ist seine Drehung nicht gehalten, wird die
+Steifigkeitsmatrix singulär. Das ist bei der Kondensation genauso und kein Nachteil der zusätzlichen
+Freiheitsgrade.
+
+Die einzelnen Bausteine dieses Kapitels sind bekannt: die Drehung, die kinematische Transformation der starren
+Enden und die Kongruenztransformation $\mathbf{T}_U^T\,\mathbf{k}\,\mathbf{T}_U$ [1, 3, 7]. Die Gelenke als
+zusätzliche Freiheitsgrade ohne Kondensation entsprechen mechanisch einer Knotenverdopplung. Der zweite Knoten
+wird dabei aber nicht angelegt, sondern steckt in einer Zeile der Transformationsmatrix.
+
 # Gesamtsystem und Ablauf der Berechnung
 
 ## Zuordnung der Freiheitsgrade
@@ -590,16 +740,107 @@ Gesamtsteifigkeitsmatrix stehen sie deshalb in den letzten Zeilen und Spalten. I
 Knotenfreiheitsgraden des Stabes liegen dadurch zum Teil weit von der Hauptdiagonalen entfernt, die Matrix hat
 also keine kleine Bandbreite mehr. Das spielt in d2beam keine Rolle: Das Gleichungssystem wird immer mit der
 vollständigen Matrix mit dem Cholesky-Verfahren gelöst. Für Systeme in der Größe, für die die App gedacht ist,
-ist das weder ein Zeit- noch ein Speicherproblem. Ein Programm, das nur das Band oder das Profil der Matrix
-speichert, müsste die Gleichungen dagegen umnummerieren, damit die Gelenkfreiheitsgrade neben den
-Freiheitsgraden ihres Knotens liegen.
+ist das weder ein Zeit- noch ein Speicherproblem. Ein Programm, das nur das Band der Matrix speichert,
+müsste die Gleichungen dagegen umnummerieren, damit die Gelenkfreiheitsgrade neben den
+Freiheitsgraden ihres Knotens liegen. Ein Skyline-Löser (Profilspeicherung) mildert das Problem schon ohne
+Umnummerierung: Lang werden nur die Spalten der Gelenkfreiheitsgrade, die übrigen Spalten bleiben kurz. Die
+langen Gelenkspalten kosten bei der Zerlegung aber weiterhin Rechenzeit. Beseitigt ist das Problem erst, wenn
+jeder Gelenkfreiheitsgrad seine Gleichungsnummer direkt nach den Freiheitsgraden seines Knotens erhält oder
+alle Gleichungen automatisch umnummeriert werden (z. B. mit dem Reverse-Cuthill-McKee-Verfahren).
+
+## Zusammenbau der Gesamtsteifigkeitsmatrix
+
+Die Stäbe sind über die Knoten miteinander verbunden. Für den Zusammenbau braucht man nur zwei Dinge:
+
+- **Gleichgewicht:** An jedem Knoten gelten $\Sigma H = 0$, $\Sigma V = 0$ und $\Sigma M = 0$ (im
+  Knotensystem), für jeden Gelenkfreiheitsgrad außerdem $F_G = 0$.
+- **Verträglichkeit:** Jedes Stabende macht die Verschiebungen seines Knotens mit.
+
+Virtuelle Arbeit oder Inzidenzmatrizen führen zum selben Ergebnis, machen es aber umständlicher.
+
+**Gleichgewicht.** Schneidet man einen Knoten frei, wirken auf ihn die Knotenlast und von jedem
+angeschlossenen Stab dessen Stabendkraft mit umgekehrtem Vorzeichen (actio = reactio). Die Gleichung mit der
+Nummer $n$ lautet deshalb
+
+$$
+\sum_e F^e_i = P_n .
+$$
+
+Summiert wird über alle Stäbe $e$ und deren Stabendkräfte $i$ mit $\mathrm{lm}_e[i] = n$.
+
+**Verträglichkeit.** Die Stabendverschiebung $j$ des Stabes $e$ ist die Knotenverschiebung mit der Nummer
+$\mathrm{lm}_e[j]$: $\Delta^e_j = \Delta_{\mathrm{lm}_e[j]}$.
+
+**Einsetzen.** Mit der Steifigkeitsbeziehung des Stabes
+$F^e_i = \sum_j K_e[i][j]\,\Delta^e_j + P_e[i]$ (Abschnitt 5.5) wird aus dem Gleichgewicht
+
+$$
+\sum_e \sum_j K_e[i][j]\;\Delta_{\mathrm{lm}_e[j]} \;=\; P_n - \sum_e P_e[i] .
+$$
+
+Daran lässt sich der Einbau direkt ablesen: Der Eintrag $K_e[i][j]$ steht in der Gesamtsteifigkeitsmatrix
+in **Zeile** $\mathrm{lm}[i]$ und **Spalte** $\mathrm{lm}[j]$. Die Elementlast $P_e[i]$ wird in Zeile
+$\mathrm{lm}[i]$ vom Lastvektor abgezogen. Der eine Vektor `lm` beantwortet also zwei Fragen:
+
+- **Zeile = Gleichgewicht:** In welche Gleichgewichtsbedingung gehört die Stabendkraft $i$? In Gleichung
+  $\mathrm{lm}[i]$.
+- **Spalte = Verträglichkeit:** Welche Knotenverschiebung ist die Stabendverschiebung $j$? Die Unbekannte
+  $\mathrm{lm}[j]$.
+
+Dass für beides dieselbe Zahl gilt, ist kein Zufall: Stabendkraft $i$ und Stabendverschiebung $i$ gehören
+zur selben Richtung am selben Knoten.
+
+![Bild 6.1: Einbau der Elementsteifigkeitsmatrix eines Fachwerkstabes über den Inzidenzvektor `lm`](bilder/inzidenz){width=100%}
+
+**Beispiel (Bild 6.1).** Ein Fachwerkstab verbindet einen freien Knoten mit den Gleichungsnummern 6 und 7
+mit einem vertikal gehaltenen Knoten, der nur die Gleichungsnummer 9 hat. Zum Rechnen von Hand zählen wir die
+Gleichungen hier ab 1 und geben einem gehaltenen Freiheitsgrad die 0. Im Programm beginnt die Zählung bei 0,
+gehaltene Freiheitsgrade erhalten −1 (Abschnitt 6.1). Mit $\mathrm{lm} = [6, 7, 9, 0]$ landet zum Beispiel
+der Eintrag $K_e[1][3]$ (Zeile $F_{xa}$, Spalte $U_e$) auf dem Platz $(6, 9)$ der Gesamtsteifigkeitsmatrix.
+
+- Zeile 4 ($F_{ze}$) entfällt. Für den gehaltenen Freiheitsgrad gibt es keine Gleichung. Die Kraft geht in
+  das Lager und wird nach dem Lösen als Auflagerkraft berechnet (Abschnitt 6.3, Schritt 7).
+- Spalte 4 ($W_e$) entfällt, weil $W_e = 0$ ist und nichts beiträgt. Vorgegebene Lagerverschiebungen
+  werden als Elementlasten berücksichtigt (Abschnitt 7.8).
+- Stoßen an einem Knoten mehrere Stäbe zusammen, schreiben alle in dieselben Zeilen. Das „+=“ in der
+  Schleife unten ist genau die Summe im Knotengleichgewicht.
+
+**Im Programm** ist der Zusammenbau deshalb eine doppelte Schleife über die Zeilen und Spalten der
+Elementmatrix (`addiereElementsteifigkeitmatrix` in `timoshenko_beam.ts`, die Lasten in `rechnen.ts`):
+
+```typescript
+for (let i = 0; i < neqe; i++) {          // Zeilen von Ke: Gleichgewicht
+    const lmi = lm[i]
+    if (lmi < 0) continue                 // gehalten: keine Gleichung
+    R[lmi] -= Pe[i]                       // Elementlasten
+    for (let j = 0; j < neqe; j++) {      // Spalten von Ke: Verträglichkeit
+        const lmj = lm[j]
+        if (lmj >= 0) K[lmi][lmj] += Ke[i][j]
+    }
+}
+```
+
+Dazu noch einige Hinweise:
+
+- **Gelenke** brauchen keine Sonderbehandlung. Der Vektor `lm` hat dann $6 + n_G$ Einträge, und die
+  Zeile eines Gelenkfreiheitsgrades ist einfach eine weitere Gleichgewichtsbedingung.
+- Weil Zeilen und Spalten mit demselben `lm` einsortiert werden, bleibt die Gesamtsteifigkeitsmatrix
+  **symmetrisch**, wenn die Elementmatrizen symmetrisch sind.
+- Dieselbe Schleife baut auch die geometrische Matrix $\mathbf{K}_G$ (Kapitel 12) und die Massenmatrix
+  $\mathbf{M}$ (Kapitel 13) zusammen.
+- **Formal** schreibt man den Zusammenbau oft als
+  $\mathbf{K} = \sum_e \mathbf{A}_e^T\,\mathbf{K}_e\,\mathbf{A}_e$. Dabei ist $\mathbf{A}_e$ eine Boolesche
+  Matrix, die in Zeile $j$ genau eine 1 in Spalte $\mathrm{lm}[j]$ hat. $\mathbf{A}_e$ beschreibt die
+  Verträglichkeit, $\mathbf{A}_e^T$ das Gleichgewicht, wie $\mathbf{T}_U$ und $\mathbf{T}_U^T$ in
+  Abschnitt 5.5. Der Vektor `lm` ist nur die kompakte Form von $\mathbf{A}_e$. Im Programm wird
+  $\mathbf{A}_e$ nie aufgebaut.
 
 ## Ablauf
 
 1. Daten einlesen (Knoten, Stäbe, Lager, Lasten).
 2. Für jeden Stab: $\mathbf{k}$ im lokalen System, $\mathbf{T}_U$ und $\mathbf{T}_F$ aufbauen,
    $\mathbf{K}_e = \mathbf{T}_U^T\mathbf{k}\,\mathbf{T}_U$ und $\mathbf{P}_e = \mathbf{T}_U^T\mathbf{p}$.
-3. Gesamtsteifigkeitsmatrix $\mathbf{K}_g = \sum \mathbf{K}_e$ (Einbau über `lm`).
+3. Gesamtsteifigkeitsmatrix $\mathbf{K}_g = \sum \mathbf{K}_e$ (Einbau über `lm`, Abschnitt 6.2).
 4. Lastvektor $\mathbf{R}_g = \sum \mathbf{P} - \sum \mathbf{P}_e$ (Knotenlasten minus Elementlasten).
 5. Gleichungssystem $\mathbf{K}_g\,\boldsymbol{\Delta}_g = \mathbf{R}_g$ lösen.
 6. Für jeden Stab: $\mathbf{F} = \mathbf{K}_e\,\boldsymbol{\Delta} + \mathbf{P}_e$, lokale Stabendgrößen
@@ -781,6 +1022,48 @@ Damit ist
 $$
 F_a = -N_0, \qquad F_e = N_0 .
 $$
+
+**Was bedeutet $\sigma_V$?** Bild 7.3 zeigt drei Zustände eines vorgespannten Stahlstabes, z. B. einer
+Zugstange:
+
+1. Der Stab ist spannungslos.
+2. Er wird um $\varepsilon_V = \sigma_V/E$ vorgedehnt und in diesem Zustand an die Knoten angeschlossen. Hier
+   beginnt die Berechnung, die Dehnung aus der Berechnung ist $\varepsilon_t = 0$.
+3. Im System geben die Knoten nach. Der Stab verkürzt sich ($\varepsilon_t < 0$), und die Spannung fällt unter
+   $\sigma_V$.
+
+![Bild 7.3: Drei Zustände eines vorgespannten Stabes](bilder/vorspannung_zustaende){width=90%}
+
+Bild 7.4 zeigt dieselben drei Zustände im $\sigma$-$\varepsilon$-Diagramm. Die rote Gerade ist das
+Werkstoffgesetz vom spannungslosen Zustand aus. Auf der Abszisse steht die **spannungswirksame** Dehnung
+$\varepsilon_g = \varepsilon_V + \varepsilon_t - \varepsilon_0$. Eine spannungsfreie Dehnung $\varepsilon_0$, z. B.
+aus Temperatur, gehört nicht dazu. Die Berechnung arbeitet im verschobenen Achsenkreuz mit dem Ursprung im
+Punkt 2:
+
+$$
+\sigma - \sigma_V = E\,\big(\varepsilon_t - \varepsilon_0\big) .
+$$
+
+Das ist das Werkstoffgesetz aus Abschnitt 4.2.
+
+![Bild 7.4: Werkstoffgesetz mit Vorspannung. Die Berechnung beginnt im Punkt 2.](bilder/sigma_epsilon){width=85%}
+
+Zwei Grenzfälle machen das anschaulich:
+
+- **Starre Umgebung:** Die Knoten bewegen sich nicht, also $\varepsilon_t = 0$ und $\sigma = \sigma_V$. Das ist
+  genau die Volleinspanngröße $N_0 = \sigma_V A$ von oben.
+- **Frei verschieblicher Stab** (statisch bestimmt gelagert, ohne $\varepsilon_0$): Die Normalkraft ist null,
+  der Stab verkürzt sich um $\varepsilon_t = -\varepsilon_V$, und der Zustand liegt wieder im Punkt 1.
+
+Jedes reale System liegt dazwischen. Der Unterschied $\sigma_V - \sigma$ ist der elastische Spannkraftverlust.
+$\sigma_V$ ist also die Spannung zu Beginn der Berechnung, nicht das Ergebnis. Für das Spannschloss gilt
+dasselbe mit $\varepsilon_V = \delta_s/L$.
+
+**Spannbett.** Ein Spannstahl, der im Spannbett gegen die Widerlager vorgespannt ist, befindet sich im
+Zustand 2. Bei einem Spannbetonfertigteil ist aber nur der Spannstahl vorgedehnt, nach dem Lösen der
+Verankerung wird der Beton gedrückt. Ein einzelner Stab mit $\sigma_V$ auf dem ganzen Querschnitt und nur einem
+E-Modul beschreibt das nur vereinfacht. Das Bild des vorgespannten Stahlstabes trifft dagegen genau, was
+d2beam rechnet.
 
 ## Vorgegebene Knotenverformungen
 
@@ -1446,4 +1729,9 @@ Aufruf jeweils mit `python3 <skript>.py` (benötigt das Paket `sympy`).
 \[5\] Knothe, K.; Wessels, H.: Finite Elemente – Eine Einführung für Ingenieure. 5. Auflage, Springer Vieweg, 2017.
 Enthält die Steifigkeitsmatrizen des Timoshenko-Balkens einschließlich Theorie II. Ordnung sowie die
 Massenmatrizen.
+
+\[6\] Guyan, R. J.: Reduction of Stiffness and Mass Matrices. AIAA Journal 3 (1965), Nr. 2, S. 380.
+
+\[7\] McGuire, W.; Gallagher, R. H.; Ziemian, R. D.: Matrix Structural Analysis. 2. Auflage, Wiley, 2000.
+Behandelt starre Enden und Gelenke (über Kondensation).
 :::
