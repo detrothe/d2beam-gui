@@ -1009,10 +1009,6 @@
   <source>Eingabe Knotenmassen</source>
   <target>input nodal masses</target>
 </trans-unit>
-<trans-unit id="se29e08d15abe94a4">
-  <source>Reset Screen</source>
-  <target>reset screen</target>
-</trans-unit>
 <trans-unit id="s19991f9668db8bb8">
   <source>Kurzanleitung &amp; Information</source>
   <target>quick guide; information</target>
@@ -2215,6 +2211,14 @@ The file is saved in the default download folder</target>
 <trans-unit id="s8b2f21fa9bdd100a">
   <source>berücksichtigen</source>
   <target>consider</target>
+</trans-unit>
+<trans-unit id="s4ecc340e6fd03d71">
+  <source>Ansicht zurücksetzen</source>
+  <target>reset view</target>
+</trans-unit>
+<trans-unit id="s9e757a9a1e6c8354">
+  <source>Zoom und Verschiebung zurücksetzen, das ganze System wird wieder vollständig angezeigt</source>
+  <target>Reset zoom and panning, the whole system is shown completely again</target>
 </trans-unit>
 </body>
 </file>

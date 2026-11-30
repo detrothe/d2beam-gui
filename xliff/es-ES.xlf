@@ -1010,10 +1010,6 @@
   <source>Eingabe Knotenmassen</source>
   <target>introducción de masas de nudos</target>
 </trans-unit>
-<trans-unit id="se29e08d15abe94a4">
-  <source>Reset Screen</source>
-  <target>restablecer pantalla</target>
-</trans-unit>
 <trans-unit id="s19991f9668db8bb8">
   <source>Kurzanleitung &amp; Information</source>
   <target>guía rápida e información</target>
@@ -2216,6 +2212,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s8b2f21fa9bdd100a">
   <source>berücksichtigen</source>
   <target>considerar</target>
+</trans-unit>
+<trans-unit id="s4ecc340e6fd03d71">
+  <source>Ansicht zurücksetzen</source>
+  <target>restablecer vista</target>
+</trans-unit>
+<trans-unit id="s9e757a9a1e6c8354">
+  <source>Zoom und Verschiebung zurücksetzen, das ganze System wird wieder vollständig angezeigt</source>
+  <target>Restablecer zoom y desplazamiento, se vuelve a mostrar el sistema completo</target>
 </trans-unit>
 </body>
 </file>

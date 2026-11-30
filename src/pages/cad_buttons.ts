@@ -737,11 +737,12 @@ export function cad_buttons() {
 
     refresh_button.value = "refresh";
     refresh_button.className = "btn_cad";
-    refresh_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17 9a1 1 0 01-1-1c0-.551-.448-1-1-1H5.414l1.293 1.293a.999.999 0 11-1.414 1.414l-3-3a.999.999 0 010-1.414l3-3a.997.997 0 011.414 0 .999.999 0 010 1.414L5.414 5H15c1.654 0 3 1.346 3 3a1 1 0 01-1 1zM3 11a1 1 0 011 1c0 .551.448 1 1 1h9.586l-1.293-1.293a.999.999 0 111.414-1.414l3 3a.999.999 0 010 1.414l-3 3a.999.999 0 11-1.414-1.414L14.586 15H5c-1.654 0-3-1.346-3-3a1 1 0 011-1z" fill="#ffffff"/></svg>`;
+    refresh_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/><path d="M6 13l3-5 2 3 3-4" stroke-width="1.6"/></svg>`;
     // refresh_button.innerHTML = '<i class = "fa fa-refresh"></i>';
     refresh_button.addEventListener("click", reset_cad);
     // stab_button.addEventListener('keydown', keydown);
-    refresh_button.title = msg('Reset Screen');
+    refresh_button.title = msg('Ansicht zurücksetzen');
+    refresh_button.dataset.hint = msg('Zoom und Verschiebung zurücksetzen, das ganze System wird wieder vollständig angezeigt');
     refresh_button.id = "id_cad_refresh_button";
 
     info_button = document.createElement("button");
@@ -893,7 +894,8 @@ export function update_button_language() {
   knotmass_button.title = msg('Eingabe Knotenmassen');
 
   cog_button.title = msg('Einstellungen');
-  refresh_button.title = msg('Reset Screen');
+  refresh_button.title = msg('Ansicht zurücksetzen');
+  refresh_button.dataset.hint = msg('Zoom und Verschiebung zurücksetzen, das ganze System wird wieder vollständig angezeigt');
   info_button.title = msg('Kurzanleitung & Information');
   drawer_button.title = msg('Mehr Aktivitäten');
   rechnen_button.title = msg('Rechnen');

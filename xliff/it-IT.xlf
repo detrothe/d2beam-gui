@@ -1089,10 +1089,6 @@
   <source>Einstellungen</source>
   <target>Impostazioni</target>
 </trans-unit>
-<trans-unit id="se29e08d15abe94a4">
-  <source>Reset Screen</source>
-  <target>Reimposta la vista</target>
-</trans-unit>
 <trans-unit id="s19991f9668db8bb8">
   <source>Kurzanleitung &amp; Information</source>
   <target>Guida rapida &amp; informazioni</target>
@@ -2215,6 +2211,14 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s8b2f21fa9bdd100a">
   <source>berücksichtigen</source>
   <target>considerare</target>
+</trans-unit>
+<trans-unit id="s4ecc340e6fd03d71">
+  <source>Ansicht zurücksetzen</source>
+  <target>Reimposta la vista</target>
+</trans-unit>
+<trans-unit id="s9e757a9a1e6c8354">
+  <source>Zoom und Verschiebung zurücksetzen, das ganze System wird wieder vollständig angezeigt</source>
+  <target>Reimposta zoom e spostamento, l’intero sistema viene di nuovo visualizzato completamente</target>
 </trans-unit>
 </body>
 </file>
