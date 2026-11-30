@@ -2,19 +2,19 @@ import { msg } from '@lit/localize';
 
 //---------------------------------------------------------------------------------------------------------------
 // Dokumente (z. B. Theorie-Handbuch), die aus der Kurzdokumentation im Tab Info mit target="_blank" verlinkt
-// sind, in der installierten App (display-mode standalone) in einem Overlay mit iframe anzeigen.
+// sind, in der installierten App unter iOS/iPadOS in einem Overlay mit iframe anzeigen.
 //
 // Grund: Liegt das Ziel im Bereich (scope) der installierten App, öffnet iOS/iPadOS es trotz target="_blank"
 // im selben App-Fenster. Es gibt dort keinen Zurück-Knopf und keine Wischgeste zurück, beim Zurückkommen wird
 // die App neu gestartet (Startdialog, Eingaben weg). Im Overlay bleibt die App einfach darunter stehen.
-// Im normalen Browser bleibt alles wie bisher (neuer Tab).
+// Im normalen Browser und unter Android bleibt alles wie bisher (neuer Tab).
 //---------------------------------------------------------------------------------------------------------------
 
-function ist_standalone(): boolean {
-  return (window.navigator as any).standalone === true ||
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.matchMedia('(display-mode: fullscreen)').matches ||
-    window.matchMedia('(display-mode: minimal-ui)').matches;
+function ist_apple_standalone(): boolean {
+  // navigator.standalone gibt es nur unter iOS/iPadOS und ist dort in der installierten App true.
+  // Android braucht das Overlay nicht: Dort öffnet die installierte App solche Links in einer eigenen
+  // Browseransicht mit Schließen-Knopf, und PDFs lassen sich in einem iframe gar nicht anzeigen.
+  return (window.navigator as any).standalone === true;
 }
 
 let overlay: HTMLDivElement | null = null;
@@ -98,7 +98,7 @@ function fange_links_ab(iframe: HTMLIFrameElement, oeffne: (url: string) => void
   if (!doc) return;    // z. B. PDF-Anzeige
 
   doc.addEventListener('click', (e: MouseEvent) => {
-    if (!ist_standalone()) return;
+    if (!ist_apple_standalone()) return;
     const a = (e.target as Element | null)?.closest?.('a');
     if (!a || a.target !== '_blank') return;
     const url = new URL(a.href, doc!.baseURI);
