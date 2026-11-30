@@ -3301,9 +3301,29 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
             }
         }
 
-        // for (i = 0; i < neq; i++) {
-        //     console.log("stiff_sig", stiff_sig[i])
-        // }
+        // Freiheitsgrade mit vorgegebener Knotenverformung (aus Lastfällen dieser Kombination) sind in der
+        // statischen Rechnung festgehalten, also auch hier: sonst wären Knickfigur, alpha_cr und die daraus
+        // bestimmte Schiefstellung die eines anderen Systems
+        {
+            const fest = new Set<number>()
+            for (let ieload = 0; ieload < neloads; ieload++) {
+                if (eload[ieload].art !== 8) continue
+                if (kombiTabelle[iKomb - 1][eload[ieload].lf - 1] === 0.0) continue
+                for (let k = 0; k < 3; k++) if (eload[ieload].ieq0[k] >= 0) fest.add(eload[ieload].ieq0[k])
+            }
+            if (fest.size > 0) {
+                let diag = 0.0
+                for (i = 0; i < neq; i++) diag += Math.abs(stiff[i][i])
+                diag = diag / neq || 1.0          // Größenordnung der Steifigkeiten, gut konditioniert
+                for (const ieq of fest) {
+                    for (i = 0; i < neq; i++) {
+                        stiff[i][ieq] = stiff[ieq][i] = 0.0
+                        stiff_sig[i][ieq] = stiff_sig[ieq][i] = 0.0
+                    }
+                    stiff[ieq][ieq] = diag
+                }
+            }
+        }
 
         let kstiff_array = new Float64Array(neq * neq);
         let k = 0

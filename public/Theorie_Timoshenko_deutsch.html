@@ -138,8 +138,8 @@ math[display="block"] { font-size: 0.85em; }
   <meta name="description" content="Theorie-Handbuch zu d2beam: der Timoshenko-Balken im Weggrößenverfahren mit Transformationen, starren Enden, Gelenken, Elementlasten, Bettung, Theorie II. Ordnung, Knickeigenwerten, Dynamik und nichtlinearer Berechnung.">
 </head>
 <body>
-<!-- Link zur App nur, wenn die Seite direkt und nicht in der App geöffnet ist -->
 <!-- Link zur App nur, wenn die Seite direkt (z. B. aus einer Suchmaschine) und nicht aus der App heraus geöffnet ist -->
+<p id="app_link" hidden><a href="/"><b>▶ d2beam öffnen – ebene Stabwerke und Fachwerke berechnen</b></a></p>
 <script>if (window.self === window.top && document.referrer.indexOf(location.origin + '/') !== 0) document.getElementById('app_link').hidden = false;</script>
 <p class="pdf_link"><a href="Theorie_Timoshenko_deutsch.pdf" target="_blank">Handbuch als PDF (zum Ausdrucken)</a></p>
 <header id="title-block-header">
@@ -3032,6 +3032,11 @@ gebildet, und es ist</p>
 geometrischen Anteils. In den Zustandslinien wird
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝛅</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\boldsymbol{\delta}_0</annotation></semantics></math>
 zu den Stabendverformungen addiert.</p>
+<p>Im Gleichungssystem wird der vorgegebene Freiheitsgrad festgehalten
+(Zeile und Spalte gestrichen). Die Kraft, die nötig ist, um ihn auf dem
+vorgegebenen Wert zu halten, gibt d2beam als „erforderliche Knotenkraft“
+aus. Eine Vorgabe darf auch an einem Knoten ohne Lager stehen; sie gilt
+nur in Kombinationen, die ihren Lastfall enthalten.</p>
 <h1 data-number="8" id="elementteilung"><span class="header-section-number">8</span> Elementteilung</h1>
 <h2 data-number="8.1" id="warum-teilen"><span class="header-section-number">8.1</span> Warum teilen?</h2>
 <p>Ein Timoshenko-Element mit den Ansatzfunktionen aus Abschnitt 4.4
@@ -3620,6 +3625,13 @@ die Schiefstellung) und</li>
 <p>Für die Lösung stehen drei Verfahren zur Wahl: die QR-Methode der GNU
 Scientific Library, die simultane Vektoriteration und die
 Lanczos-Iteration von ARPACK (Vorgabe).</p>
+<p>Freiheitsgrade mit einer vorgegebenen Knotenverformung (Abschnitt
+7.8) aus einem Lastfall der Kombination sind im Eigenwertproblem genauso
+festgehalten wie in der statischen Rechnung. Das ist vor allem bei einer
+Vorgabe an einem sonst freien Freiheitsgrad wichtig: Er wirkt in dieser
+Kombination wie ein Lager, und Knickfigur,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{cr}</annotation></semantics></math>
+und Schiefstellung gehören dann zum so gehaltenen System.</p>
 <h2 data-number="12.2" id="bedeutung-von-alpha_cr"><span class="header-section-number">12.2</span> Bedeutung von
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{cr}</annotation></semantics></math></h2>
 <ul>

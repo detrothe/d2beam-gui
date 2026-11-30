@@ -7,16 +7,16 @@ Eigenes FE-Programm (numpy), Theorie nach d2beam-Theoriehandbuch:
 - linearisierte Th. II. O.: k_II = k + N k_sigma, N je Element = Mittelwert, Zug -> 0, Iteration
 - Schiefstellung: 1. Knickeigenform mit N aus Th. I. O., größter Betrag aller Freiheitsgrade = 10 mm bzw. mrad,
   Vorzeichen wie Th.-I.-O.-Verschiebung an dieser Stelle; Ersatzlast N k_sigma delta0 ab Schritt 1
-- K2: ux(Knoten 3) = 20 mm vorgegeben (Freiheitsgrad festgehalten)
-Aufruf: python3 t12_nachrechnung.py [n] [fix]
+- K2: ux(Knoten 3) = 20 mm vorgegeben (Freiheitsgrad festgehalten, auch in der Knickeigenform)
+Aufruf: python3 t12_nachrechnung.py [n] [frei]
   n   = Elemente je Stababschnitt (1 = wie App, 8 oder mehr = praktisch exakt)
-  fix = Knickeigenform in K2 mit festgehaltener Vorgabe (zum Vergleich, die App rechnet ohne)
+  frei = Knickeigenform in K2 ohne festgehaltene Vorgabe (Verhalten der App bis V3.1.1)
 """
 import sys
 import numpy as np
 
 n_teil = int(sys.argv[1]) if len(sys.argv) > 1 else 1
-FIX_EIG = (sys.argv[2] == 'fix') if len(sys.argv) > 2 else False
+FIX_EIG = not (len(sys.argv) > 2 and sys.argv[2] == 'frei')   # ab V3.1.2 wie die App: Vorgabe auch in der Knickeigenform festgehalten
 
 # Querschnitte: E [kN/m2], I [m4], A [m2], As [m2] (0 = schubstarr), nu
 qs = {

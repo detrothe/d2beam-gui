@@ -168,6 +168,12 @@ for _el, _soll in ((4, 141.42), (5, 0.0), (3, -100.0), (2, -100.0), (1, 0.0)):
 
 # T12: Rahmen, Th. II. O. mit Schiefstellung und vorgegebener Verschiebung ux = 20 mm an Knoten 3 (nur LF 2).
 # Sollwerte: nachrechnung/t12_nachrechnung.py (unabhängiges FE-Programm, gleiche Elementteilung).
+# K2: die Vorgabe ist auch in der Knickeigenform festgehalten (alpha_cr 3,46 statt 2,14 bis V3.1.1).
+# t12b/t12c: dieselben Werte mit den Eigenwertlösern GSL bzw. Simultane Vektoriteration.
+T12_MODELLE = ('t12_th2_schiefstellung_knotenverf', 't12b_th2_schiefstellung_knotenverf_gsl',
+               't12c_th2_schiefstellung_knotenverf_simvek')
+
+
 def kombination(zeilen, k):
     """Zeilen ab '## Kombination k' (Ergebnisteil)"""
     for i, z in enumerate(zeilen):
@@ -198,18 +204,20 @@ for _k, _titel, _zeile, _spalte, _text, _soll, _tol in (
         (1, 'Lagerreaktionen', '1', 1, 'K1: Ax Lager 1 [kN]', 72.99, 0.02),
         (1, 'Lagerreaktionen', '4', 2, 'K1: Az Lager 4 [kN]', 1056.12, 0.02),
         (2, 'Knotenverformungen', '3', 1, 'K2: ux Knoten 3 = Vorgabe [mm]', 20.00, 0.005),
-        (2, 'Knotenverformungen', '5', 1, 'K2: ux Knoten 5 [mm]', 34.96, 0.02),
-        (2, 'Stabendkräfte', '2.1', 6, 'K2: M Ende Element 2.1 [kNm]', -73.18, 0.02),
-        (2, 'Lagerreaktionen', '1', 1, 'K2: Ax Lager 1 [kN]', 8.43, 0.02),
-        (2, 'erforderliche Knotenkräfte', '1', 2, 'K2: erforderliche Kraft Fx Knoten 3 [kN]', -45.90, 0.02)):
+        (2, 'Knotenverformungen', '5', 1, 'K2: ux Knoten 5 [mm]', 37.90, 0.02),
+        (2, 'Stabendkräfte', '2.1', 6, 'K2: M Ende Element 2.1 [kNm]', -80.04, 0.02),
+        (2, 'Lagerreaktionen', '1', 1, 'K2: Ax Lager 1 [kN]', 7.84, 0.02),
+        (2, 'erforderliche Knotenkräfte', '1', 2, 'K2: erforderliche Kraft Fx Knoten 3 [kN]', -45.69, 0.02)):
     def _f(z, k=_k, titel=_titel, zeile=_zeile, spalte=_spalte):
         return tabellenwert(z, k, titel, zeile, spalte)
-    PRUEFUNGEN.append(('t12_th2_schiefstellung_knotenverf', _text, _soll, _tol, _f))
+    for _m in T12_MODELLE:
+        PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
-for _k, _soll in ((1, 2.033), (2, 2.140)):
+for _k, _soll in ((1, 2.033), (2, 3.463)):
     def _f(z, k=_k):
         return alpha_cr_k(z, k)
-    PRUEFUNGEN.append(('t12_th2_schiefstellung_knotenverf', f'K{_k}: alpha_cr', _soll, 0.006, _f))
+    for _m in T12_MODELLE:
+        PRUEFUNGEN.append((_m, f'K{_k}: alpha_cr', _soll, 0.006, _f))
 
 
 

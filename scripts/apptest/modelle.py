@@ -123,4 +123,8 @@ m.save("t11_nichtlinear_nur_zug.d2beam")
 # einem freien Knoten (nur LF 2); in der App erstelltes Modell, Sollwerte aus nachrechnung/t12_nachrechnung.py
 import shutil
 shutil.copy(os.path.join("..", "feste_modelle", "t12_th2_schiefstellung_knotenverf.d2beam"), "t12_th2_schiefstellung_knotenverf.d2beam")
+# dieselbe Rechnung mit den anderen Eigenwertlösern (Vorlage: 2 = ARPACK; 0 = GSL, 1 = Simultane Vektoriteration)
+for _solver, _name in (("0", "t12b_th2_schiefstellung_knotenverf_gsl"), ("1", "t12c_th2_schiefstellung_knotenverf_simvek")):
+    _d = json.load(open("t12_th2_schiefstellung_knotenverf.d2beam")); _d["eig_solver"] = _solver
+    json.dump(_d, open(_name + ".d2beam", "w"))
 print("Modelle geschrieben")

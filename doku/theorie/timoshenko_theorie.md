@@ -1270,6 +1270,10 @@ $$
 Bei Theorie II. Ordnung steht hier die Matrix einschließlich des geometrischen Anteils. In den
 Zustandslinien wird $\boldsymbol{\delta}_0$ zu den Stabendverformungen addiert.
 
+Im Gleichungssystem wird der vorgegebene Freiheitsgrad festgehalten (Zeile und Spalte gestrichen). Die Kraft, die
+nötig ist, um ihn auf dem vorgegebenen Wert zu halten, gibt d2beam als „erforderliche Knotenkraft“ aus. Eine
+Vorgabe darf auch an einem Knoten ohne Lager stehen; sie gilt nur in Kombinationen, die ihren Lastfall enthalten.
+
 # Elementteilung
 
 ## Warum teilen?
@@ -1640,6 +1644,11 @@ d2beam berechnet die gewünschte Anzahl der kleinsten Eigenwerte
 
 Für die Lösung stehen drei Verfahren zur Wahl: die QR-Methode der GNU Scientific Library, die simultane
 Vektoriteration und die Lanczos-Iteration von ARPACK (Vorgabe).
+
+Freiheitsgrade mit einer vorgegebenen Knotenverformung (Abschnitt 7.8) aus einem Lastfall der Kombination sind
+im Eigenwertproblem genauso festgehalten wie in der statischen Rechnung. Das ist vor allem bei einer Vorgabe an
+einem sonst freien Freiheitsgrad wichtig: Er wirkt in dieser Kombination wie ein Lager, und Knickfigur,
+$\alpha_{cr}$ und Schiefstellung gehören dann zum so gehaltenen System.
 
 ## Bedeutung von $\alpha_{cr}$
 
