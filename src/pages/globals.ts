@@ -15,8 +15,13 @@ export function berechnungErfolgreich(wert: boolean) {
         shadow.getElementById("id_cad_rechnen_button")?.classList.remove("btn_cad_rechnen_aktiv")
     }
 }
+// wird bei jeder Änderung aufgerufen (Undo/Redo-Verlauf, siehe verlauf.ts)
+let aenderungs_hook: (() => void) | null = null;
+export function set_aenderungs_hook(f: () => void) { aenderungs_hook = f; }
+
 export function berechnungErforderlich(ev: boolean = true) { // ev:any
     berechnung_erforderlich = ev;
+    if (ev) aenderungs_hook?.();
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (shadow) {
         shadow.getElementById("rechnen")?.setAttribute("variant", "primary")   //style.color = "#dd0000"

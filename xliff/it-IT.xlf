@@ -1029,14 +1029,6 @@
   <source>aktiver Querschnitt</source>
   <target>Sezione attiva</target>
 </trans-unit>
-<trans-unit id="s64bde8e4857adf2f">
-  <source>undo</source>
-  <target>annulla</target>
-</trans-unit>
-<trans-unit id="s4cf0781fbfe66969">
-  <source>redo</source>
-  <target>ripristina</target>
-</trans-unit>
 <trans-unit id="s05265fbf99932950">
   <source>Element löschen</source>
   <target>Elimina elemento</target>
@@ -1779,14 +1771,6 @@ Elaborato da: Alex Esempio</target>
   <source>Diese Elemente werden mit entfernt. Fortfahren?</source>
   <target>Anche questi elementi verranno rimossi. Continuare?</target>
 </trans-unit>
-<trans-unit id="s87d35b36686fcd59">
-  <source>Wiederherstellen nicht möglich:</source>
-  <target>Ripristino non possibile:</target>
-</trans-unit>
-<trans-unit id="s468a32581b1af31b">
-  <source>Bitte zuerst das vorhandene Element löschen.</source>
-  <target>Eliminare prima l'elemento esistente.</target>
-</trans-unit>
 <trans-unit id="s5e26cdb111c801fd">
   <source>Mindestens ein Stab wurde nicht kopiert, weil zwischen den Zielknoten bereits ein Stab vorhanden ist.</source>
   <target>Almeno un'asta non è stata copiata perché tra i nodi di destinazione esiste già un'asta.</target>
@@ -1814,18 +1798,6 @@ Elaborato da: Alex Esempio</target>
 <trans-unit id="s3d90fb6abd9302b2">
   <source>An folgenden Knoten hängt nach dem Löschen kein Stab mehr:</source>
   <target>Dopo l'eliminazione nessuna asta sarà più collegata ai seguenti nodi:</target>
-</trans-unit>
-<trans-unit id="s300df406f4c1d3e3">
-  <source>Am Knoten (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) ist bereits ein Lager vorhanden.</source>
-  <target>Il nodo (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) ha già un vincolo.</target>
-</trans-unit>
-<trans-unit id="s7db0e79109be8975">
-  <source>Am Knoten (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) ist bereits eine Knotenmasse vorhanden.</source>
-  <target>Il nodo (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) ha già una massa nodale.</target>
-</trans-unit>
-<trans-unit id="sabc9c8c96d0bc318">
-  <source>Zwischen (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) und (x=<x id="2" equiv-text="${get_cad_node_X(o.index2)}"/>, z=<x id="3" equiv-text="${get_cad_node_Z(o.index2)}"/>) ist bereits ein Stab vorhanden.</source>
-  <target>Esiste già un'asta tra (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) e (x=<x id="2" equiv-text="${get_cad_node_X(o.index2)}"/>, z=<x id="3" equiv-text="${get_cad_node_Z(o.index2)}"/>).</target>
 </trans-unit>
 <trans-unit id="s428f13e0ff7102bb">
   <source>An der Stelle (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) liegt bereits ein Knoten. Knoten können nicht aufeinander geschoben werden.</source>
@@ -2347,6 +2319,18 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sb76f9f2aa1297197">
   <source>Anzahl der Kopien muss eine ganze Zahl größer 0 sein</source>
   <target>Il numero di copie deve essere un intero maggiore di 0</target>
+</trans-unit>
+<trans-unit id="sd8d6c267c9387b72">
+  <source>Rückgängig: letzten Schritt zurücknehmen (Strg+Z)</source>
+  <target>Annulla: annulla l’ultimo passo (Ctrl+Z)</target>
+</trans-unit>
+<trans-unit id="s5953f1b2cdc222b9">
+  <source>Wiederholen: zurückgenommenen Schritt wiederholen (Strg+Y)</source>
+  <target>Ripristina: ripeti il passo annullato (Ctrl+Y)</target>
+</trans-unit>
+<trans-unit id="s094e8e4c6db3fe1e">
+  <source>Folgende Querschnitte gibt es nicht mehr: <x id="0" equiv-text="${liste}"/>. Bitte den betroffenen Stäben einen vorhandenen Querschnitt zuweisen.</source>
+  <target>Le seguenti sezioni non esistono più: <x id="0" equiv-text="${liste}"/>. Assegna una sezione esistente alle aste interessate.</target>
 </trans-unit>
 </body>
 </file>

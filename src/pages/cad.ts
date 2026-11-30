@@ -1,3 +1,4 @@
+import { verlauf_zuruecksetzen } from './verlauf';
 import { msg } from '@lit/localize';
 import Two from 'two.js';
 
@@ -311,7 +312,6 @@ export const select_color = '#ff7f50'  //'#ffa000'
 export const multiselect_color = '#84b56e'
 
 export let list: LinkedList = new LinkedList(); // Empty list
-export let undoList: LinkedList = new LinkedList(); // Empty undo list
 
 window.addEventListener('draw_cad_knoten', draw_cad_knoten);
 
@@ -338,11 +338,10 @@ export function two_cad_clear() {
    // }
 
    list.clear();
-   undoList.clear();
    selected_element.group = null;     // gehört zur alten Zeichnung, two.clear() in init_cad entfernt sie
-   console.log("list...", list.size, undoList.size)
 
    CADNodes.length = 0
+   verlauf_zuruecksetzen();           // neue Eingabe: Undo/Redo beginnt hier
 
    buttons_control.reset();
    input_active = false;

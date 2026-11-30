@@ -1,6 +1,6 @@
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten";
 import { drDialogStabEigenschaften } from "../components/dr-dialog_stab_eigenschaften";
-import { CAD_ELLAST, init_cad, keydown, list, reset_pointer_length, selected_element, set_zoomIsActive, tr, two, undoList } from "./cad";
+import { CAD_ELLAST, init_cad, keydown, list, reset_pointer_length, selected_element, set_zoomIsActive, tr, two } from "./cad";
 import { buttons_control, index_stab, picked_obj } from "./cad_buttons";
 import { draw_stab_gelenke, drawStab } from "./cad_draw_elemente";
 import { find_max_Lastfall, find_maxValues_eloads, max_value_lasten, set_max_lastfall } from "./cad_draw_elementlasten";
@@ -281,7 +281,6 @@ export function delete_element_dialog() {
         remove_element_nodes((obj as TCAD_Stab).index1)
         remove_element_nodes((obj as TCAD_Stab).index2)
 
-        undoList.append(obj);          // Elementlasten bleiben am Stab hängen und kommen mit Redo zurück
         find_max_Lastfall();
         find_maxValues_eloads();
 

@@ -978,14 +978,6 @@
   <source>aktuelle Aktion beenden</source>
   <target>finalizar actividad actual</target>
 </trans-unit>
-<trans-unit id="s64bde8e4857adf2f">
-  <source>undo</source>
-  <target>deshacer</target>
-</trans-unit>
-<trans-unit id="s4cf0781fbfe66969">
-  <source>redo</source>
-  <target>repetir</target>
-</trans-unit>
 <trans-unit id="s05265fbf99932950">
   <source>Element löschen</source>
   <target>eliminar elemento</target>
@@ -1780,14 +1772,6 @@ Elaborado por: Alex Ejemplo</target>
   <source>Diese Elemente werden mit entfernt. Fortfahren?</source>
   <target>Estos elementos también se eliminarán. ¿Continuar?</target>
 </trans-unit>
-<trans-unit id="s87d35b36686fcd59">
-  <source>Wiederherstellen nicht möglich:</source>
-  <target>No es posible restaurar:</target>
-</trans-unit>
-<trans-unit id="s468a32581b1af31b">
-  <source>Bitte zuerst das vorhandene Element löschen.</source>
-  <target>Elimine primero el elemento existente.</target>
-</trans-unit>
 <trans-unit id="s5e26cdb111c801fd">
   <source>Mindestens ein Stab wurde nicht kopiert, weil zwischen den Zielknoten bereits ein Stab vorhanden ist.</source>
   <target>Al menos una barra no se copió porque ya existe una barra entre los nudos de destino.</target>
@@ -1815,18 +1799,6 @@ Elaborado por: Alex Ejemplo</target>
 <trans-unit id="s3d90fb6abd9302b2">
   <source>An folgenden Knoten hängt nach dem Löschen kein Stab mehr:</source>
   <target>Después de eliminar, ninguna barra quedará conectada a los siguientes nudos:</target>
-</trans-unit>
-<trans-unit id="s300df406f4c1d3e3">
-  <source>Am Knoten (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) ist bereits ein Lager vorhanden.</source>
-  <target>El nudo (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) ya tiene un apoyo.</target>
-</trans-unit>
-<trans-unit id="s7db0e79109be8975">
-  <source>Am Knoten (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) ist bereits eine Knotenmasse vorhanden.</source>
-  <target>El nudo (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) ya tiene una masa nodal.</target>
-</trans-unit>
-<trans-unit id="sabc9c8c96d0bc318">
-  <source>Zwischen (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) und (x=<x id="2" equiv-text="${get_cad_node_X(o.index2)}"/>, z=<x id="3" equiv-text="${get_cad_node_Z(o.index2)}"/>) ist bereits ein Stab vorhanden.</source>
-  <target>Ya existe una barra entre (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) y (x=<x id="2" equiv-text="${get_cad_node_X(o.index2)}"/>, z=<x id="3" equiv-text="${get_cad_node_Z(o.index2)}"/>).</target>
 </trans-unit>
 <trans-unit id="s428f13e0ff7102bb">
   <source>An der Stelle (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) liegt bereits ein Knoten. Knoten können nicht aufeinander geschoben werden.</source>
@@ -2348,6 +2320,18 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sb76f9f2aa1297197">
   <source>Anzahl der Kopien muss eine ganze Zahl größer 0 sein</source>
   <target>El número de copias debe ser un número entero mayor que 0</target>
+</trans-unit>
+<trans-unit id="sd8d6c267c9387b72">
+  <source>Rückgängig: letzten Schritt zurücknehmen (Strg+Z)</source>
+  <target>Deshacer: deshacer el último paso (Ctrl+Z)</target>
+</trans-unit>
+<trans-unit id="s5953f1b2cdc222b9">
+  <source>Wiederholen: zurückgenommenen Schritt wiederholen (Strg+Y)</source>
+  <target>Rehacer: repetir el paso deshecho (Ctrl+Y)</target>
+</trans-unit>
+<trans-unit id="s094e8e4c6db3fe1e">
+  <source>Folgende Querschnitte gibt es nicht mehr: <x id="0" equiv-text="${liste}"/>. Bitte den betroffenen Stäben einen vorhandenen Querschnitt zuweisen.</source>
+  <target>Las siguientes secciones ya no existen: <x id="0" equiv-text="${liste}"/>. Asigna una sección existente a las barras afectadas.</target>
 </trans-unit>
 </body>
 </file>

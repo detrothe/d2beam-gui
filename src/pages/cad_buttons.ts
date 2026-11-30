@@ -6,7 +6,7 @@ import { rechnen } from './rechnen';
 
 import {
   check_doppeltes_Lager, check_doppelte_Masse, check_doppelter_Stab,
-  list, undoList, Stab_button, lager_eingabe_beenden, CAD_KNOTEN, CAD_KNLAST,
+  list, Stab_button, lager_eingabe_beenden, CAD_KNOTEN, CAD_KNLAST,
   keydown, cad_aktion_beenden, CAD_STAB, CAD_LAGER, selected_element, CAD_ELLAST,
   click_zurueck_cad,
   redraw_stab,
@@ -89,6 +89,7 @@ import { drDialogBemassung } from "../components/dr-dialog_bemassung";
 // import { drDialogKnotenverformung } from "../components/dr-dialog_knotenverformung";
 import { draw_knotenverformung, Knotenverformung_button, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung";
 import { drDrawer_1 } from "../components/dr-drawer_1";
+import { set_verlauf_buttons, verlauf_aenderung, verlauf_redo, verlauf_undo } from "./verlauf";
 import { mode_multi_selected_elementlast_aendern, mode_multi_selected_knotenlast_aendern, mode_multi_selected_knotenmasse_aendern, mode_multi_selected_lager_aendern, reset_multi_selected_modes, update_multi_selected_elementlast, update_multi_selected_lager, update_multi_selected_knotenlast, update_multi_selected_knotenmasse } from "./cad_select";
 // import { LitElement } from "lit";
 // import { drMyDrawer } from "../components/dr-my_drawer";
@@ -314,26 +315,13 @@ class Cbuttons_control {
   }
 }
 
-class CDelElLast {
-  ellast = true;
-  obj_element: TCAD_Stab;
-  obj_elast: TCAD_ElLast
-  index: number                  // ursprüngliche Position in obj_element.elast[]
-  constructor(obj_element: TCAD_Stab, obj_elast: TCAD_ElLast, index: number) {
-    this.obj_element = obj_element
-    this.obj_elast = obj_elast
-    this.index = index
-  }
-}
-
 //--------------------------------------------------------------------------------------------------------
 function remove_elementlast(stab: TCAD_Stab, index: number) {
   //----------------------------------------------------------------------------------------------------
-  // entfernt eine Elementlast vom Stab, zeichnet den Stab neu und merkt sie für Redo vor
+  // entfernt eine Elementlast vom Stab und zeichnet den Stab neu
 
-  const elast = stab.elast[index];
   stab.elast.splice(index, 1);
-  undoList.append(new CDelElLast(stab, elast, index));
+  berechnungErforderlich(true);   // Elementlasten gehen nicht über LinkedList.remove
 
   two.remove(stab.getTwoObj());
   const group = drawStab(stab, tr);
@@ -345,31 +333,7 @@ function remove_elementlast(stab: TCAD_Stab, index: number) {
   find_maxValues_eloads();
 }
 
-//--------------------------------------------------------------------------------------------------------
-function find_newest_elementlast(): { stab: TCAD_Stab, index: number, seq: number } | null {
-  //----------------------------------------------------------------------------------------------------
-  let newest: { stab: TCAD_Stab, index: number, seq: number } | null = null;
-  for (const obj of list) {
-    if (obj.elTyp !== CAD_STAB) continue;
-    const stab = obj as TCAD_Stab;
-    for (let j = 0; j < stab.elast.length; j++) {
-      if (newest === null || stab.elast[j].seq > newest.seq) newest = { stab: stab, index: j, seq: stab.elast[j].seq };
-    }
-  }
-  return newest;
-}
-
-//--------------------------------------------------------------------------------------------------------
-// Stab + Knotenelemente, die gemeinsam entfernt wurden; Redo bringt sie in einem Schritt zurück
-class CDelGruppe {
-  gruppe = true;
-  objs: TCAD_Element[];       // Knotenelemente zuerst, der Stab zuletzt (wird beim Redo das jüngste Element)
-  constructor(objs: TCAD_Element[]) {
-    this.objs = objs;
-  }
-}
-
-let undo_redo_laeuft = false;   // verhindert erneutes Auslösen, während die Rückfrage offen ist
+let undo_redo_laeuft = false;   // Rückfrage beim Löschen ist offen: Undo/Redo und weiteres Löschen sperren
 
 //--------------------------------------------------------------------------------------------------------
 function knotenelement_name(obj: TCAD_Element): string {
@@ -525,7 +489,7 @@ export function cad_buttons() {
 </svg>`;
     // undo_button.innerHTML = '<i class = "fa fa-undo"></i>';
     undo_button.addEventListener("click", unDo_button);
-    undo_button.title = msg('undo');
+    undo_button.title = msg('Rückgängig: letzten Schritt zurücknehmen (Strg+Z)');
 
     redo_button = document.createElement("button");
 
@@ -539,7 +503,7 @@ export function cad_buttons() {
 </svg>`;
     // redo_button.innerHTML = '<i class = "fa fa-repeat"></i>';
     redo_button.addEventListener("click", reDo_button);
-    redo_button.title = msg('redo');
+    redo_button.title = msg('Wiederholen: zurückgenommenen Schritt wiederholen (Strg+Y)');
 
     trash_button = document.createElement("button");
 
@@ -833,6 +797,14 @@ export function cad_buttons() {
     div.appendChild(drawer_button);
     div.appendChild(rechnen_button);
 
+    // Undo/Redo nur anklickbar, wenn es einen Schritt gibt
+    set_verlauf_buttons((undo_moeglich, redo_moeglich) => {
+      undo_button.disabled = !undo_moeglich;
+      redo_button.disabled = !redo_moeglich;
+      undo_button.style.opacity = undo_moeglich ? '' : '0.4';
+      redo_button.style.opacity = redo_moeglich ? '' : '0.4';
+    });
+
     enableTouchHints(div);   // Hilfetext bei langem Drücken (Touch/Stift) für alle Buttons mit title/data-hint
 
     let h = div!.getBoundingClientRect()
@@ -898,8 +870,8 @@ export function update_button_language() {
   zurueck_button.title = msg('zurück');
 
 
-  undo_button.title = msg('undo');
-  redo_button.title = msg('redo');
+  undo_button.title = msg('Rückgängig: letzten Schritt zurücknehmen (Strg+Z)');
+  redo_button.title = msg('Wiederholen: zurückgenommenen Schritt wiederholen (Strg+Y)');
   trash_button.title = msg('Element löschen');
   select_button.title = msg('Element auswählen und danach editieren');
   select_button.dataset.hint = msg('Element auswählen durch Klick und danach editieren');
@@ -1033,217 +1005,44 @@ export function delete_help_text() {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export async function unDo_button() {
+export function unDo_button() {
   //----------------------------------------------------------------------------------------------------
-  console.log("unDo", list.size)
-
-  if (undo_redo_laeuft) return;
-  undo_redo_laeuft = true;
-  try {
-    await unDo_ausfuehren();
-  } finally {
-    undo_redo_laeuft = false;
-  }
+  // letzten Schritt zurücknehmen (siehe verlauf.ts)
+  if (undo_redo_laeuft) return;     // Rückfrage beim Löschen ist noch offen
+  buttons_control.reset();          // laufende Eingabe beenden, sie bezieht sich auf die bisherigen Elemente
+  verlauf_undo();
 }
 
 //--------------------------------------------------------------------------------------------------------
-async function unDo_ausfuehren() {
+function undo_redo_taste(ev: KeyboardEvent) {
   //----------------------------------------------------------------------------------------------------
-  if (list.size > 0) {
-    let obj = list.getTail();
-    console.log("obj eltyp", obj.elTyp);
+  // Strg+Z = Undo, Strg+Y bzw. Strg+Umschalt+Z = Redo (Mac: Cmd), nur im Tab System
+  if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
+  const taste = ev.key.toLowerCase();
+  const ist_undo = taste === 'z' && !ev.shiftKey;
+  const ist_redo = taste === 'y' || (taste === 'z' && ev.shiftKey);
+  if (!ist_undo && !ist_redo) return;
 
-    // Ist eine Elementlast jünger als das letzte Element, wird zuerst sie zurückgenommen.
-    // Eine Elementlast ist immer jünger als ihr Stab, daher bleibt die Chronologie erhalten.
-    const newest = find_newest_elementlast();
-    if (newest && newest.seq > (obj as TCAD_Element).seq) {
-      remove_elementlast(newest.stab, newest.index);
-      init_cad(2);
-      return;
-    }
-
-    let undo_eintrag: any = obj;
-
-    if ((obj as TCAD_Element).elTyp === CAD_STAB) {
-      // hängen danach Lager/Lasten/Massen an einem Knoten ohne Stab: nachfragen und mit entfernen
-      const knotenelemente = knotenelemente_ohne_stab(obj as TCAD_Stab);
-      if (!(await rueckfrage_knotenelemente(knotenelemente))) return;
-      for (const k of knotenelemente) entferne_knotenelement(k);
-      if (knotenelemente.length > 0) undo_eintrag = new CDelGruppe([...knotenelemente, obj]);
-
-      remove_element_nodes((obj as TCAD_Stab).index1)
-      remove_element_nodes((obj as TCAD_Stab).index2)
-    }
-    else if ((obj as TCAD_Element).elTyp === CAD_LAGER) {
-      remove_element_nodes((obj as TCAD_Lager).index1)
-    }
-    else if ((obj as TCAD_Element).elTyp === CAD_KNLAST) {
-      remove_element_nodes((obj as TCAD_Knotenlast).index1)
-    }
-    else if ((obj as TCAD_Element).elTyp === CAD_KNOTVERFORMUNG) {
-      remove_element_nodes((obj as TCAD_Knotenverformung).index1)
-    }
-    else if ((obj as TCAD_Element).elTyp === CAD_KNMASSE) {
-      remove_element_nodes((obj as TCAD_Knotenmasse).index1)
-    }
-    else if ((obj as TCAD_Element).elTyp === CAD_KNOTEN) {
-      // Das Knoten-Element ist nur die Markierung. Andere Elemente hängen am Knotenindex, nicht an ihm;
-      // hängt noch ein Stab am Knoten, bleibt der Knoten erhalten. Eine Sperre ließ Undo hier hängen.
-      remove_element_nodes((obj as TCAD_Knoten).index1)
-    }
-    else if ((obj as TCAD_Element).elTyp === CAD_BEMASSUNG) {
-      console.log("obj", obj)
-      console.log("undo", (obj as TCAD_Bemassung).index1, (obj as TCAD_Bemassung).index3, (obj as TCAD_Bemassung).index4)
-      remove_element_nodes((obj as TCAD_Bemassung).index1)
-      remove_element_nodes((obj as TCAD_Bemassung).index2)
-      remove_element_nodes((obj as TCAD_Bemassung).index3)
-      remove_element_nodes((obj as TCAD_Bemassung).index4)
-    }
-
-    two.remove(obj.two_obj);
-    two.update();
-
-    obj = list.removeTail();
-
-    undoList.append(undo_eintrag);
-
-    // erst nach dem Entfernen neu bestimmen, ein Stab nimmt seine Elementlasten mit
-    find_max_Lastfall();
-    find_maxValues_eloads();
+  const shadow = document.getElementById('id_haupt')?.shadowRoot;
+  if (!shadow?.getElementById('id_panel_CAD')?.hasAttribute('active')) return;
+  for (const el of ev.composedPath()) {
+    if (el instanceof HTMLDialogElement) return;                        // im Dialog: Undo des Eingabefeldes
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return;
+    if (el instanceof HTMLElement && el.isContentEditable) return;
   }
+  ev.preventDefault();
+  if (ist_undo) unDo_button();
+  else reDo_button();
 }
+document.addEventListener('keydown', undo_redo_taste);
 
 //--------------------------------------------------------------------------------------------------------
 export function reDo_button() {
   //----------------------------------------------------------------------------------------------------
-  console.log("reDo", undoList.size)
-
-  if (undo_redo_laeuft) return;     // Rückfrage von Undo/Löschen ist noch offen
-
-  if (undoList.size > 0) {
-    let obj = undoList.removeTail();
-    console.log("redo", obj);
-
-    let group: any
-
-    if (obj.ellast) {
-      console.log("Es handelt sich um eine Elementlast", obj.obj_elast)
-      if (list.indexOf(obj.obj_element) < 0) {
-        // darf wegen LIFO nicht vorkommen, Last würde sonst ohne Stab dastehen
-        console.warn("reDo: Stab der Elementlast ist nicht mehr vorhanden, Last wird verworfen");
-        return;
-      }
-      obj.obj_elast.seq = next_cad_seq();
-      obj.obj_element.elast.splice(Math.min(obj.index, obj.obj_element.elast.length), 0, obj.obj_elast)
-      berechnungErforderlich(true);
-      //obj.obj_element.nStreckenlasten++;
-
-      // vor dem Zeichnen neu bestimmen, drawStab braucht max_value_lasten für alle Lastfälle
-      find_max_Lastfall();
-      find_maxValues_eloads();
-
-      two.remove(obj.obj_element.two_obj);
-      group = drawStab(obj.obj_element, tr);
-      two.add(group);
-      obj.obj_element.setTwoObj(group); // alte line zuvor am Anfang dieser Funktion gelöscht
-    }
-    else {
-      // eine Gruppe (Knotenelemente + Stab) kommt in einem Schritt zurück, der Stab zuletzt
-      const objs: any[] = obj.gruppe ? obj.objs : [obj];
-
-      // Inzwischen ein neues Lager / eine neue Masse / ein neuer Stab an derselben Stelle?
-      // Dann nicht doppelt einfügen, Eintrag bleibt für ein späteres Redo erhalten.
-      const konflikt = redo_konflikt(objs);
-      if (konflikt) {
-        undoList.append(obj);
-        alertdialog('ok', msg('Wiederherstellen nicht möglich:') + '<br>' + konflikt + '<br>' +
-          msg('Bitte zuerst das vorhandene Element löschen.'));
-        return;
-      }
-      for (const o of objs) {
-        o.seq = next_cad_seq();   // wieder eingefügt = jüngstes Element, nimmt seine Elementlasten mit
-        list.append(o);
-      }
-
-      // vor dem Zeichnen neu bestimmen, ein Stab bringt seine Elementlasten wieder mit
-      find_max_Lastfall();
-      find_maxValues_eloads();
-
-      for (const o of objs) redo_zeichnen(o);
-    }
-
-    init_cad(2);
-    //two.update();
-  }
-}
-
-//--------------------------------------------------------------------------------------------------------
-function redo_konflikt(objs: any[]): string {
-  //----------------------------------------------------------------------------------------------------
-  // Text der ersten Doppelung, die ein Redo erzeugen würde, sonst ''
-  for (const o of objs) {
-    const x = get_cad_node_X(o.index1), z = get_cad_node_Z(o.index1);
-    if (o.elTyp === CAD_LAGER && check_doppeltes_Lager(o.index1))
-      return msg(str`Am Knoten (x=${x}, z=${z}) ist bereits ein Lager vorhanden.`);
-    if (o.elTyp === CAD_KNMASSE && check_doppelte_Masse(o.index1))
-      return msg(str`Am Knoten (x=${x}, z=${z}) ist bereits eine Knotenmasse vorhanden.`);
-    if (o.elTyp === CAD_STAB && check_doppelter_Stab(o.index1, o.index2))
-      return msg(str`Zwischen (x=${x}, z=${z}) und (x=${get_cad_node_X(o.index2)}, z=${get_cad_node_Z(o.index2)}) ist bereits ein Stab vorhanden.`);
-  }
-  return '';
-}
-
-//--------------------------------------------------------------------------------------------------------
-function redo_zeichnen(obj: any) {
-  //----------------------------------------------------------------------------------------------------
-  let group: any
-  if (obj.elTyp === CAD_STAB) {
-    group = drawStab(obj, tr);
-    two.add(group);
-    add_element_nodes(obj.index1);
-    add_element_nodes(obj.index2);
-  }
-  else if (obj.elTyp === CAD_LAGER) {
-
-    group = draw_lager(tr, obj)
-    two.add(group);
-    add_element_nodes(obj.index1);
-  }
-  else if (obj.elTyp === CAD_KNLAST) {
-    let index1 = obj.index1
-    group = draw_knotenlast(tr, obj, index1, 1.0, 0)
-    two.add(group);
-    add_element_nodes(obj.index1);
-  }
-  else if (obj.elTyp === CAD_KNOTVERFORMUNG) {
-    group = draw_knotenverformung(tr, obj, 1.0, 0)
-    two.add(group);
-    add_element_nodes(obj.index1);
-  }
-  else if (obj.elTyp === CAD_KNOTEN) {
-    //console.log("KNOTEN reDo", obj.x1, obj.z1)
-    add_element_nodes(obj.index1);
-    group = draw_knoten(obj, tr)
-    two.add(group);
-  }
-  else if (obj.elTyp === CAD_KNMASSE) {
-    //console.log("KNOTEN reDo", obj.x1, obj.z1)
-
-    let index1 = obj.index1
-    group = draw_knotenmasse(tr, obj, get_cad_node_X(index1), get_cad_node_Z(index1))
-    two.add(group);
-    add_element_nodes(index1);
-  }
-  else if (obj.elTyp === CAD_BEMASSUNG) {
-    group = drawBemassung(obj, tr);
-    two.add(group);
-    add_element_nodes(obj.index1);
-    add_element_nodes(obj.index2);
-    add_element_nodes(obj.index3);
-    add_element_nodes(obj.index4);
-  }
-
-  obj.setTwoObj(group); // alte line zuvor am Anfang dieser Funktion gelöscht
+  // zurückgenommenen Schritt wiederholen
+  if (undo_redo_laeuft) return;
+  buttons_control.reset();
+  verlauf_redo();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1563,7 +1362,6 @@ export async function delete_element(xc: number, zc: number) {
     two.remove(obj.two_obj);
     two.update();
     remove_element_nodes((obj as TCAD_Lager).index1)
-    undoList.append(obj);
     // buttons_control.reset();
     gefunden = true;
   }
@@ -1572,7 +1370,6 @@ export async function delete_element(xc: number, zc: number) {
     let obj = list.removeAt(index_knoten);
     two.remove(obj.two_obj);
     two.update();
-    undoList.append(obj);
     remove_element_nodes((obj as TCAD_Knoten).index1)
     //buttons_control.reset();
     gefunden = true;
@@ -1582,7 +1379,6 @@ export async function delete_element(xc: number, zc: number) {
     two.remove(obj.two_obj);
     two.update();
     remove_element_nodes((obj as TCAD_Knotenlast).index1)
-    undoList.append(obj);
     //buttons_control.reset();
 
     find_max_Lastfall();
@@ -1593,7 +1389,6 @@ export async function delete_element(xc: number, zc: number) {
     two.remove(obj.two_obj);
     two.update();
     remove_element_nodes((obj as TCAD_Knotenverformung).index1)
-    undoList.append(obj);
 
     find_max_Lastfall();
     gefunden = true;
@@ -1603,7 +1398,6 @@ export async function delete_element(xc: number, zc: number) {
     two.remove(obj.two_obj);
     two.update();
     remove_element_nodes((obj as TCAD_Knotenmasse).index1)
-    undoList.append(obj);
     //buttons_control.reset();
     gefunden = true;
   }
@@ -1628,8 +1422,6 @@ export async function delete_element(xc: number, zc: number) {
         remove_element_nodes(obj.index1)
         remove_element_nodes(obj.index2)
 
-        // Elementlasten bleiben am Stab hängen und kommen mit Redo zurück, Knotenelemente über die Gruppe
-        undoList.append(knotenelemente.length > 0 ? new CDelGruppe([...knotenelemente, obj]) : obj);
         find_max_Lastfall();
         find_maxValues_eloads();
         //buttons_control.reset();
@@ -1648,7 +1440,6 @@ export async function delete_element(xc: number, zc: number) {
       remove_element_nodes((obj as TCAD_Bemassung).index3)
       remove_element_nodes((obj as TCAD_Bemassung).index4)
 
-      undoList.append(obj);
       gefunden = true;
     }
   }
@@ -2507,6 +2298,7 @@ function dialog_bemassung_closed(this: any, _e: any) {
       const el = shadow.getElementById("id_dialog_bemassung") as drDialogBemassung;
       let hl = el.get_art_hilfslinie();
       obj_bemassung.set_hilfsline(hl);
+      verlauf_aenderung();
       init_cad(2);
 
     } else {

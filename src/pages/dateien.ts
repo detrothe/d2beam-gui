@@ -53,7 +53,6 @@ import {
     init_cad,
     init_two_cad,
     list,
-    undoList,
     raster_dx,
     raster_dz,
     raster_xmax,
@@ -84,7 +83,8 @@ import {
 } from './cad_draw_elementlasten';
 import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
 import { drDialogKnotenmasse } from '../components/dr-dialog_knotenmasse';
-import { TCAD_Bemassung } from './cad_bemassung';
+import { elemente_aufbauen } from './cad_elemente_laden';
+import { verlauf_zuruecksetzen } from './verlauf';
 import { drHaupt } from '../components/dr-haupt';
 import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-tabelle';
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
@@ -498,163 +498,7 @@ export function read_daten(eingabedaten: string): boolean {
         reset_ID_counter();
 
         list.clear();          // ist nach clearTables() schon leer, zur Sicherheit
-        undoList.clear();      // Redo darf nicht auf Objekte des alten Projekts zugreifen
-        const mit_seq = version >= 4;     // ab Version 4 ist die Eingabereihenfolge gespeichert
-        for (let i = 0; i < jobj.elements.length; i++) {
-            let element = jobj.elements[i] as TCAD_Element;
-            const anzahl_vorher = list.size;
-            if (element.className === 'TCAD_Stab') {
-                const obj = new TCAD_Stab(
-                    null,
-                    jobj.elements[i].index1,
-                    jobj.elements[i].index2,
-                    jobj.elements[i].name_querschnitt,
-                    jobj.elements[i].elTyp
-                );
-                obj.k_0 = jobj.elements[i].k_0;
-                obj.nTeil = jobj.elements[i].nTeil ?? 1;      // ab Version 6
-                obj.aL = jobj.elements[i].aL;
-                obj.aR = jobj.elements[i].aR;
-                obj.nGelenke = jobj.elements[i].nGelenke;
-                obj.gelenk = jobj.elements[i].gelenk;
-                obj.sinus = jobj.elements[i].sinus;
-                obj.cosinus = jobj.elements[i].cosinus;
-                obj.alpha = jobj.elements[i].alpha;
-                if (jobj.elements[i].stabTyp === undefined) {
-                    if (System === 0) obj.stabTyp = 0;
-                    else obj.stabTyp = 1;
-                } else obj.stabTyp = jobj.elements[i].stabTyp;
-
-                list.append(obj);
-                let neloads = jobj.elements[i].elast.length;
-                for (let j = 0; j < neloads; j++) {
-                    const nlasten_vorher = obj.elast.length;
-                    if (jobj.elements[i].elast[j].className === 'TCAD_Streckenlast') {
-                        obj.add_streckenlast(
-                            jobj.elements[i].elast[j].lastfall,
-                            jobj.elements[i].elast[j].art,
-                            jobj.elements[i].elast[j].pL,
-                            jobj.elements[i].elast[j].pR,
-                            jobj.elements[i].elast[j].xa ?? 0.0,     // ab Version 6, vorher immer ganze Stablänge
-                            jobj.elements[i].elast[j].xb ?? -1.0
-                        );
-                    } else if (
-                        jobj.elements[i].elast[j].className === 'TCAD_Einzellast'
-                    ) {
-                        obj.add_einzellast(
-                            jobj.elements[i].elast[j].lastfall,
-                            jobj.elements[i].elast[j].xe,
-                            jobj.elements[i].elast[j].Pz ?? jobj.elements[i].elast[j].P,   // bis Version 5 nur P senkrecht zum Stab
-                            jobj.elements[i].elast[j].M,
-                            jobj.elements[i].elast[j].Px ?? 0.0,
-                            jobj.elements[i].elast[j].alpha ?? 0.0,
-                            jobj.elements[i].elast[j].stabbezug ?? true
-                        );
-                    } else if (
-                        jobj.elements[i].elast[j].className === 'TCAD_Temperaturlast'
-                    ) {
-                        obj.add_temperaturlast(
-                            jobj.elements[i].elast[j].lastfall,
-                            jobj.elements[i].elast[j].To,
-                            jobj.elements[i].elast[j].Tu
-                        );
-                    } else if (
-                        jobj.elements[i].elast[j].className === 'TCAD_Vorspannung'
-                    ) {
-                        obj.add_vorspannung(
-                            jobj.elements[i].elast[j].lastfall,
-                            jobj.elements[i].elast[j].sigmaV
-                        );
-                    } else if (
-                        jobj.elements[i].elast[j].className === 'TCAD_Spannschloss'
-                    ) {
-                        obj.add_spannschloss(
-                            jobj.elements[i].elast[j].lastfall,
-                            jobj.elements[i].elast[j].ds
-                        );
-                    } else if (
-                        jobj.elements[i].elast[j].className === 'TCAD_Stabvorverformung'
-                    ) {
-                        obj.add_stabvorverformung(
-                            jobj.elements[i].elast[j].lastfall,
-                            jobj.elements[i].elast[j].w0a,
-                            jobj.elements[i].elast[j].w0m,
-                            jobj.elements[i].elast[j].w0e,
-                            jobj.elements[i].elast[j].eingabeart ?? 0     // ab Version 6
-                        );
-                    }
-                    // Eingabereihenfolge (für Undo) aus der Datei übernehmen, falls gespeichert
-                    if (mit_seq && obj.elast.length > nlasten_vorher) take_cad_seq(obj.elast[obj.elast.length - 1], jobj.elements[i].elast[j].seq);
-                }
-            } else if (element.className === 'TCAD_Lager') {
-                const obj = new TCAD_Lager(
-                    null,
-                    jobj.elements[i].index1,
-                    jobj.elements[i].node,
-                    jobj.elements[i].elTyp
-                );
-                list.append(obj);
-            } else if (element.className === 'TCAD_Knotenlast') {
-                if (jobj.elements[i].knlast.alpha === undefined) {
-                    let knlast = new TLoads();
-                    knlast.Px_org = knlast.Px = jobj.elements[i].knlast.Px;
-                    knlast.Pz_org = knlast.Pz = jobj.elements[i].knlast.Pz;
-                    knlast.node = jobj.elements[i].knlast.node;
-                    knlast.lf = jobj.elements[i].knlast.lf;
-                    knlast.p[2] = jobj.elements[i].knlast.p[2];
-                    knlast.alpha = 0.0;
-
-                    const obj = new TCAD_Knotenlast(
-                        null,
-                        jobj.elements[i].index1,
-                        knlast,
-                        jobj.elements[i].elTyp
-                    );
-                    list.append(obj);
-                } else {
-                    const obj = new TCAD_Knotenlast(
-                        null,
-                        jobj.elements[i].index1,
-                        jobj.elements[i].knlast,
-                        jobj.elements[i].elTyp
-                    );
-                    list.append(obj);
-                }
-            } else if (element.className === 'TCAD_Knotenmasse') {
-                const obj = new TCAD_Knotenmasse(
-                    null,
-                    jobj.elements[i].index1,
-                    jobj.elements[i].masse,
-                    jobj.elements[i].elTyp
-                );
-                list.append(obj);
-            } else if (element.className === 'TCAD_Bemassung') {
-                console.log('jobj.elements[i].b', jobj.elements[i].b);
-                const obj = new TCAD_Bemassung(
-                    null,
-                    jobj.elements[i].index1,
-                    jobj.elements[i].index2,
-                    jobj.elements[i].b,
-                    jobj.elements[i].elTyp
-                );
-                obj.set_art(jobj.elements[i].art);
-                obj.set_index3(jobj.elements[i].index3);
-                obj.set_index4(jobj.elements[i].index4);
-                if (jobj.elements[i].hilfslinie === undefined) obj.set_hilfsline(1);
-                else obj.set_hilfsline(jobj.elements[i].hilfslinie);
-                list.append(obj);
-            } else if (element.className === 'TCAD_Knotenverformung') {
-                const obj = new TCAD_Knotenverformung(
-                    null,
-                    jobj.elements[i].index1,
-                    jobj.elements[i].nodeDisp,
-                    jobj.elements[i].elTyp
-                );
-                list.append(obj);
-            }
-            // Eingabereihenfolge (für Undo) aus der Datei übernehmen, falls gespeichert
-            if (mit_seq && list.size > anzahl_vorher) take_cad_seq(list.getTail(), jobj.elements[i].seq);
-        }
+        elemente_aufbauen(jobj.elements, version >= 4);     // ab Version 4 ist die Eingabereihenfolge gespeichert
 
         // for (let i = 0; i < list.size; i++) {
         //     let obj = list.getNext(i);
@@ -690,6 +534,7 @@ export function read_daten(eingabedaten: string): boolean {
     else {
         return false;
     }
+    verlauf_zuruecksetzen();       // geöffnete Datei ist der Anfang des Undo/Redo-Verlaufs
     endTime = performance.now();
     write('done read_daten: ' + myFormat(endTime - startTime, 2, 3) + ' msec');
     return true;

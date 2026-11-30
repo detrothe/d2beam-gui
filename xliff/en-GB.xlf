@@ -977,14 +977,6 @@
   <source>aktuelle Aktion beenden</source>
   <target>end current activity</target>
 </trans-unit>
-<trans-unit id="s64bde8e4857adf2f">
-  <source>undo</source>
-  <target>undo</target>
-</trans-unit>
-<trans-unit id="s4cf0781fbfe66969">
-  <source>redo</source>
-  <target>redo</target>
-</trans-unit>
 <trans-unit id="s05265fbf99932950">
   <source>Element löschen</source>
   <target>delete element</target>
@@ -1779,14 +1771,6 @@ Prepared by: Alex Example</target>
   <source>Diese Elemente werden mit entfernt. Fortfahren?</source>
   <target>These elements will be removed as well. Continue?</target>
 </trans-unit>
-<trans-unit id="s87d35b36686fcd59">
-  <source>Wiederherstellen nicht möglich:</source>
-  <target>Restoring is not possible:</target>
-</trans-unit>
-<trans-unit id="s468a32581b1af31b">
-  <source>Bitte zuerst das vorhandene Element löschen.</source>
-  <target>Please delete the existing element first.</target>
-</trans-unit>
 <trans-unit id="s5e26cdb111c801fd">
   <source>Mindestens ein Stab wurde nicht kopiert, weil zwischen den Zielknoten bereits ein Stab vorhanden ist.</source>
   <target>At least one member was not copied because there is already a member between the target nodes.</target>
@@ -1814,18 +1798,6 @@ Prepared by: Alex Example</target>
 <trans-unit id="s3d90fb6abd9302b2">
   <source>An folgenden Knoten hängt nach dem Löschen kein Stab mehr:</source>
   <target>After deletion, no member will be connected to the following nodes:</target>
-</trans-unit>
-<trans-unit id="s300df406f4c1d3e3">
-  <source>Am Knoten (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) ist bereits ein Lager vorhanden.</source>
-  <target>Node (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) already has a support.</target>
-</trans-unit>
-<trans-unit id="s7db0e79109be8975">
-  <source>Am Knoten (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) ist bereits eine Knotenmasse vorhanden.</source>
-  <target>Node (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) already has a nodal mass.</target>
-</trans-unit>
-<trans-unit id="sabc9c8c96d0bc318">
-  <source>Zwischen (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) und (x=<x id="2" equiv-text="${get_cad_node_X(o.index2)}"/>, z=<x id="3" equiv-text="${get_cad_node_Z(o.index2)}"/>) ist bereits ein Stab vorhanden.</source>
-  <target>There is already a member between (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) and (x=<x id="2" equiv-text="${get_cad_node_X(o.index2)}"/>, z=<x id="3" equiv-text="${get_cad_node_Z(o.index2)}"/>).</target>
 </trans-unit>
 <trans-unit id="s428f13e0ff7102bb">
   <source>An der Stelle (x=<x id="0" equiv-text="${x}"/>, z=<x id="1" equiv-text="${z}"/>) liegt bereits ein Knoten. Knoten können nicht aufeinander geschoben werden.</source>
@@ -2347,6 +2319,18 @@ The file is saved in the default download folder</target>
 <trans-unit id="sb76f9f2aa1297197">
   <source>Anzahl der Kopien muss eine ganze Zahl größer 0 sein</source>
   <target>Number of copies must be an integer greater than 0</target>
+</trans-unit>
+<trans-unit id="sd8d6c267c9387b72">
+  <source>Rückgängig: letzten Schritt zurücknehmen (Strg+Z)</source>
+  <target>Undo: revert the last step (Ctrl+Z)</target>
+</trans-unit>
+<trans-unit id="s5953f1b2cdc222b9">
+  <source>Wiederholen: zurückgenommenen Schritt wiederholen (Strg+Y)</source>
+  <target>Redo: repeat the reverted step (Ctrl+Y)</target>
+</trans-unit>
+<trans-unit id="s094e8e4c6db3fe1e">
+  <source>Folgende Querschnitte gibt es nicht mehr: <x id="0" equiv-text="${liste}"/>. Bitte den betroffenen Stäben einen vorhandenen Querschnitt zuweisen.</source>
+  <target>The following cross-sections no longer exist: <x id="0" equiv-text="${liste}"/>. Please assign an existing cross-section to the affected members.</target>
 </trans-unit>
 </body>
 </file>

@@ -1,3 +1,4 @@
+import { verlauf_querschnitt_umbenannt } from './verlauf';
 import { msg } from '@lit/localize';
 
 import { SlButton } from "@shoelace-style/shoelace"
@@ -692,6 +693,7 @@ export function dialog_querschnitt_closed(e: any) {
                 }
             }
             two_cad_update();
+            verlauf_querschnitt_umbenannt(old_name, qname);   // auch in den gemerkten Ständen für Undo/Redo
         }
 
         // const el = shadow.getElementById(dialog_querschnitt_item_id) as HTMLElement;
