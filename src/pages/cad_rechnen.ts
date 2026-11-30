@@ -394,6 +394,8 @@ export function cad_rechnen() {
                 const erstes = k === 0, letztes = k === n - 1
 
                 element[ielem].qname = obj.name_querschnitt.trim();
+                // Ausgabeteilung: Abstand dx = L_Stab / Voreinstellung gilt auch für die Teilelemente
+                element[ielem].teil_anteil = (n > 1 && plan.L_el > 0.0) ? (plan.xs[k + 1] - plan.xs[k]) / plan.L_el : 1.0
                 element[ielem].nod[0] = nod1
                 element[ielem].nod[1] = nod2
 

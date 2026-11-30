@@ -2149,7 +2149,7 @@ The file is saved in the default download folder</target>
   <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: a point load with an axial component at a bar end with a normal force hinge is not possible</target>
 </trans-unit>
 <trans-unit id="see1cd0a231e0038c">
-  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Elemente <x id="1" equiv-text="${plan.elem0 + 1}"/> bis <x id="2" equiv-text="${plan.elem0 + n}"/></source>
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Elemente <x id="1" equiv-text="${el_name(plan.elem0)}"/> bis <x id="2" equiv-text="${el_name(plan.elem0 + n - 1)}"/></source>
   <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: elements <x id="1" equiv-text="${plan.elem0 + 1}"/> to <x id="2" equiv-text="${plan.elem0 + n}"/></target>
 </trans-unit>
 <trans-unit id="sd539c9a13e136727">
@@ -2331,6 +2331,10 @@ The file is saved in the default download folder</target>
 <trans-unit id="s094e8e4c6db3fe1e">
   <source>Folgende Querschnitte gibt es nicht mehr: <x id="0" equiv-text="${liste}"/>. Bitte den betroffenen Stäben einen vorhandenen Querschnitt zuweisen.</source>
   <target>The following cross-sections no longer exist: <x id="0" equiv-text="${liste}"/>. Please assign an existing cross-section to the affected members.</target>
+</trans-unit>
+<trans-unit id="se7f730a4897531f5">
+  <source>lokales Maximum bzw. Minimum der Schnittgröße entlang des Stabes (Wert fett)</source>
+  <target>local maximum or minimum of the internal force along the member (value in bold)</target>
 </trans-unit>
 </body>
 </file>

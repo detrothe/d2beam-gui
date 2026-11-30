@@ -60,8 +60,46 @@ def schnittgroessen(zeilen):
     for el in namen:
         t = tabelle(zeilen, None, element=el)
         for r in t:
+            if r and not ist_zahl(r[-1]):
+                r = r[:-1]          # Spalte "Extremwert" (max M, min V, ...)
             try:
                 erg.append([zahl(v) for v in r if v.strip() != ''])
+            except ValueError:
+                pass
+    return erg
+
+
+def ist_zahl(s):
+    try:
+        zahl(s)
+        return True
+    except ValueError:
+        return s.strip() == ''
+
+
+def extremwerte(zeilen, abschnitt):
+    """markierte Zeilen der Schnittgrößentabellen im Abschnitt '## <abschnitt>' (z. B. 'Lastfall 1'):
+    [(element, x, N, V, M, text)], text z. B. 'max M'"""
+    start = None
+    for i, z in enumerate(zeilen):
+        if z.strip() == '## ' + abschnitt:
+            start = i
+    if start is None:
+        return []
+    erg, el = [], None
+    for z in zeilen[start + 1:]:
+        if z.startswith('## Lastfall') or z.startswith('## Kombination') or z.startswith('## Ergebnisse'):
+            break
+        if z.startswith('## Element '):
+            el = z.strip()[len('## Element '):].split(' ,')[0].strip()     # bei Kombinationen Th. I. O.: 'Element 1.2 ,  Kombination 1'
+            continue
+        if z.startswith('##'):
+            el = None
+            continue
+        c = z.split('\t')
+        if el and len(c) > 4 and ('max' in c[-1] or 'min' in c[-1]):
+            try:
+                erg.append((el, zahl(c[0]), zahl(c[1]), zahl(c[2]), zahl(c[3]), c[-1].strip()))
             except ValueError:
                 pass
     return erg
@@ -219,6 +257,56 @@ for _k, _soll in ((1, 2.033), (2, 3.463)):
     for _m in T12_MODELLE:
         PRUEFUNGEN.append((_m, f'K{_k}: alpha_cr', _soll, 0.006, _f))
 
+
+
+# T13: Extremwerte Th. I. O. (Einfeldträger 10 m, Stab durch die Einzellasten in 1.1, 1.2, 1.3 geteilt)
+# LF 1: max M = q L²/8 = 125 kNm bei x = 5 m (Element 1.2, x = 3 m), als Zeile eingefügt
+# LF 2: max M = 82,25 kNm unter der Einzellast bei 6,5 m (Ende 1.2 und Anfang 1.3), sonst keine Extremwerte
+# K1:   V = 0 bei x = 77,25 / 13,5 = 5,7222 m (Element 1.2, x = 3,7222 m), max M = 77,25² / 27 + 60 = 281,02 kNm
+def _ex(z, abschnitt):
+    return extremwerte(z, abschnitt)
+
+
+PRUEFUNGEN.append(('t13_extremwerte_th1', 'LF 1: Anzahl markierter Zeilen', 1, 0, lambda z: len(_ex(z, 'Lastfall 1'))))
+PRUEFUNGEN.append(('t13_extremwerte_th1', 'LF 1: max M [kNm]', 125.0, 0.005,
+                   lambda z: [e[4] for e in _ex(z, 'Lastfall 1') if e[0] == '1.2' and e[5] == 'max M'][0]))
+PRUEFUNGEN.append(('t13_extremwerte_th1', 'LF 1: x von max M in Element 1.2 [m]', 3.0, 0.0005,
+                   lambda z: [e[1] for e in _ex(z, 'Lastfall 1') if e[0] == '1.2' and e[5] == 'max M'][0]))
+PRUEFUNGEN.append(('t13_extremwerte_th1', 'LF 2: Anzahl markierter Zeilen (Knoten bei 6,5 m, beide Teile)', 2, 0,
+                   lambda z: len(_ex(z, 'Lastfall 2'))))
+PRUEFUNGEN.append(('t13_extremwerte_th1', 'LF 2: max M am Ende von Element 1.2 [kNm]', 82.25, 0.005,
+                   lambda z: [e[4] for e in _ex(z, 'Lastfall 2') if e[0] == '1.2' and e[5] == 'max M'][0]))
+PRUEFUNGEN.append(('t13_extremwerte_th1', 'LF 2: max M am Anfang von Element 1.3 [kNm]', 82.25, 0.005,
+                   lambda z: [e[4] for e in _ex(z, 'Lastfall 2') if e[0] == '1.3' and e[5] == 'max M'][0]))
+PRUEFUNGEN.append(('t13_extremwerte_th1', 'K1: Anzahl markierter Zeilen', 1, 0, lambda z: len(_ex(z, 'Kombination 1'))))
+PRUEFUNGEN.append(('t13_extremwerte_th1', 'K1: max M [kNm]', 281.021, 0.005,
+                   lambda z: [e[4] for e in _ex(z, 'Kombination 1') if e[0] == '1.2' and e[5] == 'max M'][0]))
+PRUEFUNGEN.append(('t13_extremwerte_th1', 'K1: x von max M in Element 1.2 [m]', 3.722, 0.0005,
+                   lambda z: [e[1] for e in _ex(z, 'Kombination 1') if e[0] == '1.2' and e[5] == 'max M'][0]))
+PRUEFUNGEN.append(('t13_extremwerte_th1', 'K1: V an der Stelle von max M [kN]', 0.0, 0.005,
+                   lambda z: [e[3] for e in _ex(z, 'Kombination 1') if e[0] == '1.2' and e[5] == 'max M'][0]))
+
+# T14: Extremwerte Th. II. O., Einfeldträger 5 m, Dreieckslast 0 bis 20 kN/m, Druck P = 1000 kN, 8 Elemente.
+# Exakt: M(x) = q/k² (sin kx / sin kL - x/L), k² = P/EI; max bei cos kx = sin kL / (kL):
+# x = 2,8699 m (Element 1.5, x = 0,3699 m), max M = 33,840 kNm (Th. I. O.: 32,075 kNm bei 2,887 m)
+PRUEFUNGEN.append(('t14_extremwerte_th2', 'K1: Anzahl markierter Zeilen', 1, 0, lambda z: len(_ex(z, 'Kombination 1'))))
+PRUEFUNGEN.append(('t14_extremwerte_th2', 'K1: max M [kNm]', 33.840, 0.02,
+                   lambda z: [e[4] for e in _ex(z, 'Kombination 1') if e[5] == 'max M'][0]))
+PRUEFUNGEN.append(('t14_extremwerte_th2', 'K1: x von max M in Element 1.5 [m]', 0.370, 0.005,
+                   lambda z: [e[1] for e in _ex(z, 'Kombination 1') if e[0] == '1.5' and e[5] == 'max M'][0]))
+
+
+# T15: Bettung, unendlich langer Balken (Hetényi): M(x) = P/(4 lambda) e^(-lambda x) (cos lambda x - sin lambda x)
+# max M = 25 kNm unter der Last (Knoten, Ende 1.20 / Anfang 1.21), min M = -25 e^(-pi/2) = -5,197 kNm
+# bei x = pi/2 = 1,5708 m neben der Last: links in Element 1.17 bei x = 0,4292 m, rechts in 1.24 bei 0,0708 m
+PRUEFUNGEN.append(('t15_extremwerte_bettung', 'max M unter der Last [kNm]', 25.0, 0.25,
+                   lambda z: [e[4] for e in _ex(z, 'Lastfall 1') if e[0] == '1.20' and 'max M' in e[5]][0]))
+PRUEFUNGEN.append(('t15_extremwerte_bettung', 'min M links neben der Last [kNm]', -5.197, 0.08,
+                   lambda z: [e[4] for e in _ex(z, 'Lastfall 1') if e[0] == '1.17' and 'min M' in e[5]][0]))
+PRUEFUNGEN.append(('t15_extremwerte_bettung', 'x von min M in Element 1.17 [m]', 0.429, 0.02,
+                   lambda z: [e[1] for e in _ex(z, 'Lastfall 1') if e[0] == '1.17' and 'min M' in e[5]][0]))
+PRUEFUNGEN.append(('t15_extremwerte_bettung', 'min M rechts neben der Last [kNm]', -5.197, 0.08,
+                   lambda z: [e[4] for e in _ex(z, 'Lastfall 1') if e[0] == '1.24' and 'min M' in e[5]][0]))
 
 
 def main():

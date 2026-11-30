@@ -2149,7 +2149,7 @@ Il file viene salvato nella cartella di download predefinita</target>
   <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: un carico concentrato con componente assiale all'estremità di un'asta con cerniera di sforzo normale non è possibile</target>
 </trans-unit>
 <trans-unit id="see1cd0a231e0038c">
-  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Elemente <x id="1" equiv-text="${plan.elem0 + 1}"/> bis <x id="2" equiv-text="${plan.elem0 + n}"/></source>
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Elemente <x id="1" equiv-text="${el_name(plan.elem0)}"/> bis <x id="2" equiv-text="${el_name(plan.elem0 + n - 1)}"/></source>
   <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: elementi da <x id="1" equiv-text="${plan.elem0 + 1}"/> a <x id="2" equiv-text="${plan.elem0 + n}"/></target>
 </trans-unit>
 <trans-unit id="sd539c9a13e136727">
@@ -2331,6 +2331,10 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s094e8e4c6db3fe1e">
   <source>Folgende Querschnitte gibt es nicht mehr: <x id="0" equiv-text="${liste}"/>. Bitte den betroffenen Stäben einen vorhandenen Querschnitt zuweisen.</source>
   <target>Le seguenti sezioni non esistono più: <x id="0" equiv-text="${liste}"/>. Assegna una sezione esistente alle aste interessate.</target>
+</trans-unit>
+<trans-unit id="se7f730a4897531f5">
+  <source>lokales Maximum bzw. Minimum der Schnittgröße entlang des Stabes (Wert fett)</source>
+  <target>massimo o minimo locale della sollecitazione lungo l’asta (valore in grassetto)</target>
 </trans-unit>
 </body>
 </file>
