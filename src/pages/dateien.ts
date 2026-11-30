@@ -582,14 +582,19 @@ function hat_ungespeicherte_aenderungen(): boolean {
 }
 
 // true = die aktuelle Eingabe darf ersetzt werden (andere Datei öffnen bzw. neue Eingabe)
-export async function verwerfen_bestaetigt(neue_eingabe = false): Promise<boolean> {
-    if (!hat_ungespeicherte_aenderungen()) return true;
+// beiJa wird synchron im Klick auf den Ja-Button ausgeführt (bzw. sofort, wenn nichts zu fragen ist).
+export async function verwerfen_bestaetigt(neue_eingabe = false, beiJa?: () => void): Promise<boolean> {
+    if (!hat_ungespeicherte_aenderungen()) {
+        beiJa?.();
+        return true;
+    }
     return (await confirmdialog(
         neue_eingabe ? msg('Trotzdem neu beginnen') : msg('Trotzdem öffnen'),
         msg('Abbrechen'),
         neue_eingabe
             ? msg('Die aktuelle Eingabe hat Änderungen, die noch nicht in einer Datei gespeichert sind. Sie gehen bei einer neuen Eingabe verloren.')
-            : msg('Die aktuelle Eingabe hat Änderungen, die noch nicht in einer Datei gespeichert sind. Sie gehen beim Öffnen einer anderen Datei verloren.')
+            : msg('Die aktuelle Eingabe hat Änderungen, die noch nicht in einer Datei gespeichert sind. Sie gehen beim Öffnen einer anderen Datei verloren.'),
+        beiJa
     )) as boolean;
 }
 
@@ -654,8 +659,6 @@ function datei_einlesen(f: File) {
 async function filedialog_read() {
     //--------------------------------------------------------------------------------------------
 
-    if (!(await verwerfen_bestaetigt())) return;
-
     const input = document.createElement('input');
     input.type = 'file';
     input.onchange = () => {
@@ -663,8 +666,9 @@ async function filedialog_read() {
         if (f) datei_einlesen(f);
     };
 
-    input.click();
-    console.log('nach click in filedialog_read');
+    // input.click() muss direkt in einer Nutzergeste laufen (Klick auf den Button bzw. auf
+    // "Trotzdem öffnen"), sonst öffnet iPadOS/Safari die Dateiauswahl nicht. Daher kein await davor.
+    await verwerfen_bestaetigt(false, () => input.click());
 }
 
 //------------------------------------------------------------------------------------------------

@@ -23,7 +23,9 @@ export class ConfirmDialog {
         this._appendDialog();
     }
 
-    confirm() {
+    // beiJa läuft synchron im Klick auf den Ja-Button (Nutzergeste), z.B. für input.click()
+    // einer Dateiauswahl: iPadOS/Safari blockiert das nach einem await stillschweigend.
+    confirm(beiJa?: () => void) {
         return new Promise((resolve, reject) => {
             const somethingWentWrongUponCreation =
                 !this.dialog || !this.trueButton || !this.falseButton;
@@ -41,7 +43,16 @@ export class ConfirmDialog {
             this.dialog.showModal();
             //this.trueButton.focus();
 
-            this.trueButton.addEventListener("click", () => this.dialog.close('true'));
+            this.trueButton.addEventListener("click", () => {
+                if (beiJa) {
+                    try {
+                        beiJa();
+                    } catch (error) {
+                        console.error('ConfirmDialog: beiJa fehlgeschlagen', error);
+                    }
+                }
+                this.dialog.close('true');
+            });
             this.falseButton.addEventListener("click", () => this.dialog.close('false'));
         });
     }
@@ -200,7 +211,7 @@ export async function alertdialog(trueButton_text: string, question_text: string
 
 
 //---------------------------------------------------------------------------------------------------------------
-export async function confirmdialog(trueButton_text: string, falseButton_text: string, question_text: string) {
+export async function confirmdialog(trueButton_text: string, falseButton_text: string, question_text: string, beiJa?: () => void) {
     //-----------------------------------------------------------------------------------------------------------
 
     const dialogConfirm = new ConfirmDialog({
@@ -208,7 +219,7 @@ export async function confirmdialog(trueButton_text: string, falseButton_text: s
         falseButton_Text: falseButton_text,
         question_Text: question_text,
     });
-    return await dialogConfirm.confirm();
+    return await dialogConfirm.confirm(beiJa);
 
     // return 1;
 
