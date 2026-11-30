@@ -1,3 +1,4 @@
+import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import { jsPDF, jsPDFAPI } from "jspdf";
 //import autoTable from "jspdf-autotable";
@@ -522,7 +523,7 @@ export async function my_jspdf() {
       yy = neueZeile(yy, fs, 1);
 
       for (let i = 0; i < nzeilen; i++) {
-        el_table.htmlText(String(+i + 1), 0, "center", yy);
+        el_table.htmlText(el_name(i), 0, "center", yy);
         el_table.htmlText(String(stab[i].qname), 1, "center", yy);
         el_table.htmlText(String(+stab[i].nod[0] + 1), 2, "center", yy);
         el_table.htmlText(String(+stab[i].nod[1] + 1), 3, "center", yy);
@@ -747,7 +748,7 @@ export async function my_jspdf() {
         for (let j = 0; j < nstreckenlasten; j++) {
           let i = j + nelem_Balken     // Eigengewicht nicht ausgeben
           el_table_nodes.htmlText(String(+j + 1), 0, "center", yy);
-          el_table_nodes.htmlText(String(+eload[i].element + 1), 1, "center", yy);
+          el_table_nodes.htmlText(el_name(eload[i].element), 1, "center", yy);
           el_table_nodes.htmlText(String(eload[i].lf), 2, "center", yy);
           el_table_nodes.htmlText(String(eload[i].art), 3, "center", yy);
 
@@ -788,7 +789,7 @@ export async function my_jspdf() {
           //console.log("  PDF ", index, nstreckenlasten, eload[index])
 
           el_table_nodes.htmlText(String(+i + 1), 0, "center", yy);
-          el_table_nodes.htmlText(String(+eload[index].element + 1), 1, "center", yy);
+          el_table_nodes.htmlText(el_name(eload[index].element), 1, "center", yy);
           el_table_nodes.htmlText(String(eload[index].lf), 2, "center", yy);
 
           str = myFormat(eload[index].x, 1, 3);
@@ -829,7 +830,7 @@ export async function my_jspdf() {
           let index = i + nstreckenlasten + neinzellasten + nelem_Balken
 
           el_table_nodes.htmlText(String(+i + 1), 0, "center", yy);
-          el_table_nodes.htmlText(String(+eload[index].element + 1), 1, "center", yy);
+          el_table_nodes.htmlText(el_name(eload[index].element), 1, "center", yy);
           el_table_nodes.htmlText(String(eload[index].lf), 2, "center", yy);
 
           str = myFormat(eload[index].Tu, 1, 3);
@@ -865,7 +866,7 @@ export async function my_jspdf() {
           let index = i + nstreckenlasten + neinzellasten + ntemperaturlasten + nelem_Balken
 
           el_table_nodes.htmlText(String(+i + 1), 0, "center", yy);
-          el_table_nodes.htmlText(String(+eload[index].element + 1), 1, "center", yy);
+          el_table_nodes.htmlText(el_name(eload[index].element), 1, "center", yy);
           el_table_nodes.htmlText(String(eload[index].lf), 2, "center", yy);
 
           str = myFormat(eload[index].sigmaV / 1000., 1, 3);
@@ -899,7 +900,7 @@ export async function my_jspdf() {
           let index = i + nstreckenlasten + neinzellasten + ntemperaturlasten + nvorspannungen + nelem_Balken
 
           el_table_nodes.htmlText(String(+i + 1), 0, "center", yy);
-          el_table_nodes.htmlText(String(+eload[index].element + 1), 1, "center", yy);
+          el_table_nodes.htmlText(el_name(eload[index].element), 1, "center", yy);
           el_table_nodes.htmlText(String(eload[index].lf), 2, "center", yy);
 
           str = myFormat(eload[index].delta_s * 1000., 1, 3);
@@ -1129,7 +1130,7 @@ export async function my_jspdf() {
 
             yy = neueZeile(yy, fs, 1);
             doc.setFont("freesans_bold");
-            doc.text("Element " + (+ielem + 1), links, yy);
+            doc.text("Element " + el_name(ielem), links, yy);
             yy = neueZeile(yy, fs, 1);
 
             let el_table = new pdf_table(doc, links, [20, 20, 20, 20, 20, 20, 20, 25]);
@@ -1382,7 +1383,7 @@ export async function my_jspdf() {
 
               yy = neueZeile(yy, fs, 1);
               doc.setFont("freesans_bold");
-              doc.text("Element " + (+ielem + 1), links, yy);
+              doc.text("Element " + el_name(ielem), links, yy);
               yy = neueZeile(yy, fs, 1);
 
               let el_table = new pdf_table(doc, links, [20, 20, 20, 20, 20, 20, 20, 25]);

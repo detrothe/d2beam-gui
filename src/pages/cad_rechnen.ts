@@ -1,3 +1,4 @@
+import { el_name, set_elementnamen } from './elementnamen';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
 
@@ -268,6 +269,17 @@ export function cad_rechnen() {
             }
         }
 
+        // Bezeichnungen der generierten Elemente: Stabnummer bzw. Stabnummer.Teilnummer
+        const namen: string[] = [], gruppe: number[] = []
+        for (const plan of plaene) {
+            const n = plan.xs.length - 1
+            for (let k = 0; k < n; k++) {
+                namen[plan.elem0 + k] = n > 1 ? plan.obj.elNo + '.' + (k + 1) : String(plan.obj.elNo)
+                gruppe[plan.elem0 + k] = plan.obj.elNo
+            }
+        }
+        set_elementnamen(namen, gruppe)
+
         set_nnodesTotal(nnodes)
         set_nelem(ielem)
         set_nelem_Balken(ielem)
@@ -449,7 +461,7 @@ export function cad_rechnen() {
                 child.value = String(obj.k_0)
             }
 
-            if (n > 1) write(msg(str`Stab ${obj.elNo}: Elemente ${plan.elem0 + 1} bis ${plan.elem0 + n}`))
+            if (n > 1) write(msg(str`Stab ${obj.elNo}: Elemente ${el_name(plan.elem0)} bis ${el_name(plan.elem0 + n - 1)}`))
         }
 
         set_nelem_Balken_Bettung(nelem_Balken_Bettung);

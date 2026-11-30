@@ -1,3 +1,4 @@
+import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 //import { app } from "./haupt"
 import { myFormat } from './utility'
@@ -298,7 +299,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                 let newCell, newText
                 newCell = newRow.insertCell(0);  // Insert a cell in the row at index 0
 
-                newText = document.createTextNode(String(i + 1));  // Append a text node to the cell
+                newText = document.createTextNode(el_name(i));  // Append a text node to the cell
                 newCell.appendChild(newText);
                 newCell.setAttribute("class", "table_cell_center");
 
@@ -509,7 +510,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                 tag = document.createElement("p"); // <p></p>
                 text = document.createTextNode("xxx");
                 tag.appendChild(text);
-                tag.innerHTML = "<b>Element " + (+ielem + 1) + "</b>"
+                tag.innerHTML = "<b>Element " + el_name(ielem) + "</b>"
 
                 newDiv?.appendChild(tag);
 
@@ -1035,7 +1036,7 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
                 tag = document.createElement("p"); // <p></p>
                 text = document.createTextNode("xxx");
                 tag.appendChild(text);
-                tag.innerHTML = "<b>" + msg('Element') + " " + (+ielem + 1) + "</b>" + " ,  " + msg('Kombination') + " " + iKomb
+                tag.innerHTML = "<b>" + msg('Element') + " " + el_name(ielem) + "</b>" + " ,  " + msg('Kombination') + " " + iKomb
 
                 newDiv?.appendChild(tag);
 

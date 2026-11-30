@@ -1,5 +1,6 @@
 
 //console.log("in grafik 0")
+import { el_gruppe, el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import Two from 'two.js'
 
@@ -17,7 +18,7 @@ import { maxValue_dyn_eigenform, eigenform_dyn, dyn_neigv, nnodalMass, nodalmass
 import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen } from '../components/dr-control-panel'
 import { app } from "./haupt";
 import { saveAs } from 'file-saver';
-import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, init_cad, init_two_cad, unit_force, unit_moment } from './cad';
+import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, init_cad, init_two_cad, unit_force, unit_moment } from './cad';
 
 export let svg_pdf_ratio = 1.0
 
@@ -83,6 +84,8 @@ let tr: CTrans
 let cursorLineh: any = null;
 let cursorLinev: any = null;
 let cursorWert: any = null;
+let hover_markierung: any = null;   // hervorgehobene Gruppe generierter Elemente eines Stabes
+let hover_stab = -1;                // Nummer dieses Stabes (elNo), -1 = keine
 
 let drawPanel = 0
 let draw_lastfall = 1
@@ -963,6 +966,7 @@ function mousemove(ev: MouseEvent) {
         drawsystem()
     }
     else {
+        stabgruppe_hervorheben(ev.offsetX, ev.offsetY);
         if (werte.length > 0) {
             let x0 = ev.offsetX
             let y0 = ev.offsetY
@@ -1017,6 +1021,58 @@ function mouseup(ev: any) {
 
 }
 
+
+//--------------------------------------------------------------------------------------------------------
+function stabgruppe_hervorheben(x0: number, z0: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Liegt ein geteilter Stab innerhalb der Cursorfangweite, werden alle aus ihm generierten
+    // Elemente (z. B. 3.1 bis 3.4) farbig hervorgehoben
+
+    let stab_nr = -1
+    let min_abstand2 = get_fangweite_cursor_org() ** 2
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        if (!element[ielem]?.isActive) continue
+        const ax = tr.xPix(element[ielem].x1), az = tr.zPix(element[ielem].z1)
+        const bx = tr.xPix(element[ielem].x2), bz = tr.zPix(element[ielem].z2)
+        const dx = bx - ax, dz = bz - az
+        const l2 = dx * dx + dz * dz
+        const t = l2 > 0 ? Math.max(0, Math.min(1, ((x0 - ax) * dx + (z0 - az) * dz) / l2)) : 0
+        const ex = ax + t * dx - x0, ez = az + t * dz - z0
+        const d2 = ex * ex + ez * ez
+        if (d2 < min_abstand2) {
+            min_abstand2 = d2
+            stab_nr = el_gruppe(ielem)
+        }
+    }
+
+    // nur geteilte Stäbe, ein einzelnes Element braucht keine Gruppenmarkierung
+    if (stab_nr >= 0) {
+        let anzahl = 0
+        for (let ielem = 0; ielem < nelem; ielem++) if (el_gruppe(ielem) === stab_nr) anzahl++
+        if (anzahl < 2) stab_nr = -1
+    }
+
+    if (stab_nr === hover_stab) return
+    if (hover_markierung) {
+        two.remove(hover_markierung)
+        hover_markierung = null
+    }
+    hover_stab = stab_nr
+    if (stab_nr >= 0) {
+        const group = new Two.Group()
+        for (let ielem = 0; ielem < nelem; ielem++) {
+            if (el_gruppe(ielem) !== stab_nr || !element[ielem]?.isActive) continue
+            const line = new Two.Line(tr.xPix(element[ielem].x1), tr.zPix(element[ielem].z1), tr.xPix(element[ielem].x2), tr.zPix(element[ielem].z2))
+            line.stroke = 'rgba(255, 140, 0, 0.55)'
+            line.linewidth = 10
+            line.cap = 'round'
+            group.add(line)
+        }
+        two.add(group)
+        hover_markierung = group
+    }
+    two.update()
+}
 
 //--------------------------------------------------------------------------------------------------------
 function draw_werte(x0: number, z0: number) {
@@ -1141,6 +1197,8 @@ export function drawsystem(svg_id = 'artboard') {
     let height = 0
 
     if (two) two.clear();
+    hover_markierung = null;   // two.clear() hat sie entfernt
+    hover_stab = -1;
 
     // if (mouseMoveIsActive) {
     //     domElement.removeEventListener('mousemove', mousemove, false);
@@ -2542,7 +2600,7 @@ export function drawsystem(svg_id = 'artboard') {
                 let circle = two.makeCircle(xm, zm, 14, 20)
                 circle.fill = '#ffffff'
 
-                let str = String(+ielem + 1)
+                let str = el_name(ielem)
                 const txt = two.makeText(str, xm, zm, style_txt)
                 txt.fill = '#000000'
                 //txt.alignment = 'left'
