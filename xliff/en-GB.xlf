@@ -2292,10 +2292,6 @@ The file is saved in the default download folder</target>
   <source>Im folgenden Dialog werden alle Werte (Querschnitt, Art des Stabes, Gelenke, starre Enden, Bettung, Teilung) für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.</source>
   <target>All values in the following dialog (cross-section, member type, hinges, rigid ends, elastic foundation, division) are applied to all selected members. It is prefilled with the values of the first selected member.</target>
 </trans-unit>
-<trans-unit id="sc1c9c31fae7a2821">
-  <source>Selektierte Lager können nicht gemeinsam editiert werden. Bitte einzeln mit dem Button Element auswählen ändern.</source>
-  <target>Selected supports cannot be edited together. Please change them one by one with the select element button.</target>
-</trans-unit>
 <trans-unit id="s7985fd4d5128f4c8">
   <source>Es sind keine Elemente selektiert.</source>
   <target>No elements are selected.</target>

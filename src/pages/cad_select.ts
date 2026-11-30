@@ -9,7 +9,7 @@ import { drDialogKopieren } from "../components/dr-dialog_kopieren"
 import { drDialogSelektTyp } from "../components/dr-dialog_selekt_typ"
 import { drDialogStabEigenschaften } from "../components/dr-dialog_stab_eigenschaften"
 import { CAD_COPY_SELECTED, CAD_KNLAST, CAD_KNMASSE, CAD_KNOTVERFORMUNG, CAD_LAGER, CAD_SELECT_MULTI, CAD_STAB, CAD_UNSELECT_MULTI, check_doppelte_Masse, check_doppeltes_Lager, check_doppelter_Stab, init_cad, list, tr, two } from "./cad"
-import { buttons_control, drawer_1_control, set_help_text, showDialog_elementlast, showDialog_knotenlast, showDialog_knotenmasse, write_elementlast_dialog, write_knotenlast_dialog, write_knotenmasse_dialog } from "./cad_buttons"
+import { buttons_control, drawer_1_control, set_help_text, showDialog_elementlast, showDialog_knotenlast, showDialog_knotenmasse, showDialog_lager, read_lager_dialog, uebernimm_lagerwerte, write_elementlast_dialog, write_knotenlast_dialog, write_knotenmasse_dialog, write_lager_dialog } from "./cad_buttons"
 import { draw_knotenlast, draw_knotenmasse, draw_lager, drawStab } from "./cad_draw_elemente"
 import { find_max_Lastfall, find_maxValues_eloads, set_max_lastfall } from "./cad_draw_elementlasten"
 import { showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung"
@@ -32,6 +32,7 @@ export let mode_multi_selected_elementlast_aendern = false;
 export let mode_multi_selected_knotenlast_aendern = false;
 export let mode_multi_selected_knotenmasse_aendern = false;
 export let mode_multi_selected_knotenverformung_aendern = false;
+export let mode_multi_selected_lager_aendern = false;
 
 //------------------------------------------------------------------------------------------------------
 export function select_multi_button(art: number) {
@@ -465,6 +466,7 @@ export function reset_multi_selected_modes() {
     mode_multi_selected_knotenlast_aendern = false;
     mode_multi_selected_knotenmasse_aendern = false;
     mode_multi_selected_knotenverformung_aendern = false;
+    mode_multi_selected_lager_aendern = false;
 }
 
 // Dialoge beim Editieren selektierter Elemente werden nacheinander gezeigt, nicht übereinander
@@ -569,6 +571,13 @@ export function edit_selected_button() {
 
     if (nStablasten_edit_selected > 0) edit_schritte.push(() => showDialog_edit_selected_stablasten());
 
+    if (nLager_edit_selected > 0) edit_schritte.push(() => {
+        const erstes = erstes_selektiertes(CAD_LAGER) as TCAD_Lager | null;
+        if (erstes) write_lager_dialog(erstes.node);
+        mode_multi_selected_lager_aendern = true;
+        showDialog_lager();
+        return dialog_von('id_dialog_lager', 'dialog_lager');
+    });
     if (nKnLast_edit_selected > 0) edit_schritte.push(() => {
         const erstes = erstes_selektiertes(CAD_KNLAST) as TCAD_Knotenlast | null;
         if (erstes) write_knotenlast_dialog(erstes.knlast);
@@ -592,8 +601,7 @@ export function edit_selected_button() {
     });
 
     if (edit_schritte.length === 0) {
-        if (nLager_edit_selected > 0) alertdialog('ok', msg('Selektierte Lager können nicht gemeinsam editiert werden. Bitte einzeln mit dem Button Element auswählen ändern.'));
-        else alertdialog('ok', msg('Es sind keine Elemente selektiert.'));
+        alertdialog('ok', msg('Es sind keine Elemente selektiert.'));
         return;
     }
 
@@ -1027,6 +1035,28 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
     } else {
         buttons_control.reset();
     }
+}
+
+
+//------------------------------------------------------------------------------------------------------
+export function update_multi_selected_lager() {
+    //--------------------------------------------------------------------------------------------------
+
+    mode_multi_selected_lager_aendern = false;
+
+    const neu = new TNode();
+    if (read_lager_dialog(neu) === 1) {
+        alertdialog(msg('ok'), msg('keine Lagerbedingungen eingegeben'));
+        return;
+    }
+
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Element;
+        if (obj.multiSelected && obj.elTyp === CAD_LAGER) uebernimm_lagerwerte(neu, (obj as TCAD_Lager).node);
+    }
+
+    berechnungErforderlich(true);
+    init_cad(2);
 }
 
 

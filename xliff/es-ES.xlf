@@ -2293,10 +2293,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Im folgenden Dialog werden alle Werte (Querschnitt, Art des Stabes, Gelenke, starre Enden, Bettung, Teilung) für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.</source>
   <target>Todos los valores del siguiente diálogo (sección, tipo de barra, articulaciones, extremos rígidos, lecho elástico, división) se aplican a todas las barras seleccionadas. Viene precargado con los valores de la primera barra seleccionada.</target>
 </trans-unit>
-<trans-unit id="sc1c9c31fae7a2821">
-  <source>Selektierte Lager können nicht gemeinsam editiert werden. Bitte einzeln mit dem Button Element auswählen ändern.</source>
-  <target>Los apoyos seleccionados no se pueden editar juntos. Cámbialos uno a uno con el botón Seleccionar elemento.</target>
-</trans-unit>
 <trans-unit id="s7985fd4d5128f4c8">
   <source>Es sind keine Elemente selektiert.</source>
   <target>No hay elementos seleccionados.</target>

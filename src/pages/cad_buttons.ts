@@ -89,7 +89,7 @@ import { drDialogBemassung } from "../components/dr-dialog_bemassung";
 // import { drDialogKnotenverformung } from "../components/dr-dialog_knotenverformung";
 import { draw_knotenverformung, Knotenverformung_button, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung";
 import { drDrawer_1 } from "../components/dr-drawer_1";
-import { mode_multi_selected_elementlast_aendern, mode_multi_selected_knotenlast_aendern, mode_multi_selected_knotenmasse_aendern, reset_multi_selected_modes, update_multi_selected_elementlast, update_multi_selected_knotenlast, update_multi_selected_knotenmasse } from "./cad_select";
+import { mode_multi_selected_elementlast_aendern, mode_multi_selected_knotenlast_aendern, mode_multi_selected_knotenmasse_aendern, mode_multi_selected_lager_aendern, reset_multi_selected_modes, update_multi_selected_elementlast, update_multi_selected_lager, update_multi_selected_knotenlast, update_multi_selected_knotenmasse } from "./cad_select";
 // import { LitElement } from "lit";
 // import { drMyDrawer } from "../components/dr-my_drawer";
 // import { AlertDialog } from "./confirm_dialog";
@@ -2360,6 +2360,7 @@ function dialog_lager_closed(this: any, e: any) {
       //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus", mode_knotenlager_aendern);
       if (mode_knotenlager_aendern) update_knotenlager();
+      else if (mode_multi_selected_lager_aendern) update_multi_selected_lager();
 
     } else {
       // Abbruch
@@ -3584,6 +3585,17 @@ function update_knotenlast() {
 
 
 //---------------------------------------------------------------------------------------------------------------
+export function uebernimm_lagerwerte(von: TNode, nach: TNode) {
+  //-------------------------------------------------------------------------------------------------------------
+  // genau die Werte, die read_lager_dialog() setzt
+  nach.L_org = [...von.L_org];
+  nach.kx = von.kx;
+  nach.kz = von.kz;
+  nach.kphi = von.kphi;
+  nach.phi = von.phi;
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function update_knotenlager() {
   //-------------------------------------------------------------------------------------------------------------
 
@@ -3591,11 +3603,15 @@ function update_knotenlager() {
 
   //const ele = document.getElementById("id_dialog_lager") as drDialogElementlasten;
 
-  let error = read_lager_dialog((obj_knlager as TCAD_Lager).node)
+  // erst in einen Hilfsknoten lesen: bei fehlenden Lagerbedingungen bleibt das Lager unverändert
+  const neu = new TNode();
+  let error = read_lager_dialog(neu)
   if (error === 1) {
     alertdialog(msg('ok'), msg('keine Lagerbedingungen eingegeben'));
   }
   else {
+    uebernimm_lagerwerte(neu, (obj_knlager as TCAD_Lager).node);
+
     let group = obj_knlager.getTwoObj();
     two.remove(group)
     group = draw_lager(tr, obj_knlager as TCAD_Lager)

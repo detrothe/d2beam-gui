@@ -2292,10 +2292,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Im folgenden Dialog werden alle Werte (Querschnitt, Art des Stabes, Gelenke, starre Enden, Bettung, Teilung) für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.</source>
   <target>Tutti i valori del dialogo successivo (sezione, tipo di asta, cerniere, estremità rigide, suolo elastico, suddivisione) vengono applicati a tutte le aste selezionate. È precompilato con i valori della prima asta selezionata.</target>
 </trans-unit>
-<trans-unit id="sc1c9c31fae7a2821">
-  <source>Selektierte Lager können nicht gemeinsam editiert werden. Bitte einzeln mit dem Button Element auswählen ändern.</source>
-  <target>I vincoli selezionati non possono essere modificati insieme. Modificali uno alla volta con il pulsante Seleziona elemento.</target>
-</trans-unit>
 <trans-unit id="s7985fd4d5128f4c8">
   <source>Es sind keine Elemente selektiert.</source>
   <target>Nessun elemento selezionato.</target>

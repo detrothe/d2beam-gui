@@ -2292,10 +2292,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Im folgenden Dialog werden alle Werte (Querschnitt, Art des Stabes, Gelenke, starre Enden, Bettung, Teilung) für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.</source>
   <target>Toutes les valeurs de la boîte de dialogue suivante (section, type de barre, articulations, extrémités rigides, appui élastique, subdivision) sont reprises pour toutes les barres sélectionnées. Elle est préremplie avec les valeurs de la première barre sélectionnée.</target>
 </trans-unit>
-<trans-unit id="sc1c9c31fae7a2821">
-  <source>Selektierte Lager können nicht gemeinsam editiert werden. Bitte einzeln mit dem Button Element auswählen ändern.</source>
-  <target>Les appuis sélectionnés ne peuvent pas être modifiés ensemble. Modifie-les un par un avec le bouton Sélectionner un élément.</target>
-</trans-unit>
 <trans-unit id="s7985fd4d5128f4c8">
   <source>Es sind keine Elemente selektiert.</source>
   <target>Aucun élément n’est sélectionné.</target>
