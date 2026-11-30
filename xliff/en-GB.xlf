@@ -2220,6 +2220,14 @@ The file is saved in the default download folder</target>
   <source>Zoom und Verschiebung zurücksetzen, das ganze System wird wieder vollständig angezeigt</source>
   <target>Reset zoom and panning, the whole system is shown completely again</target>
 </trans-unit>
+<trans-unit id="sc75feefeb783a42c">
+  <source>‹ zurück zum Programm</source>
+  <target>‹ back to the program</target>
+</trans-unit>
+<trans-unit id="sd29573e3bc5f4409">
+  <source>‹ zurück</source>
+  <target>‹ back</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

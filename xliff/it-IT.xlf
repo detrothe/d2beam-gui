@@ -2220,6 +2220,14 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Zoom und Verschiebung zurücksetzen, das ganze System wird wieder vollständig angezeigt</source>
   <target>Reimposta zoom e spostamento, l’intero sistema viene di nuovo visualizzato completamente</target>
 </trans-unit>
+<trans-unit id="sc75feefeb783a42c">
+  <source>‹ zurück zum Programm</source>
+  <target>‹ torna al programma</target>
+</trans-unit>
+<trans-unit id="sd29573e3bc5f4409">
+  <source>‹ zurück</source>
+  <target>‹ indietro</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

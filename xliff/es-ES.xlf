@@ -2221,6 +2221,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Zoom und Verschiebung zurücksetzen, das ganze System wird wieder vollständig angezeigt</source>
   <target>Restablecer zoom y desplazamiento, se vuelve a mostrar el sistema completo</target>
 </trans-unit>
+<trans-unit id="sc75feefeb783a42c">
+  <source>‹ zurück zum Programm</source>
+  <target>‹ volver al programa</target>
+</trans-unit>
+<trans-unit id="sd29573e3bc5f4409">
+  <source>‹ zurück</source>
+  <target>‹ volver</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

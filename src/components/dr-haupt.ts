@@ -62,6 +62,7 @@ import { click_neuer_querschnitt_rechteck } from '../pages/querschnitte'
 import '../pages/locale-picker'
 import { init_haupt3 } from '../pages/haupt3';
 import { enableTouchHints } from '../pages/touch_hint';
+import { verbinde_doku_iframe } from '../pages/dokument_overlay';
 import { alertdialog } from '../pages/confirm_dialog';
 import { global_css } from '../styles/global-css';
 import { willkommen_ist_ausgeblendet, willkommen_ausblenden, drDialogWillkommen } from './dr-dialog_willkommen';
@@ -114,7 +115,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.0.2, 28-Nov-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.0.3, 30-Nov-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -1257,6 +1258,7 @@ export class drHaupt extends LitElement {
           <div id="id_doc_frame" style="width: min(760px, 100%); margin: 0 auto;">   <!-- zentriert per CSS, auch beim Drehen -->
             <iframe
               id="id_doc_de"
+              @load=${verbinde_doku_iframe}
               src="Kurzdokumentation_deutsch.html"
               width="100%"
               height="1500px"
@@ -1265,6 +1267,7 @@ export class drHaupt extends LitElement {
             </iframe>
             <iframe
               id="id_doc_en"
+              @load=${verbinde_doku_iframe}
               src="Kurzdokumentation_english.html"
               width="100%"
               height="1500px"
@@ -1273,6 +1276,7 @@ export class drHaupt extends LitElement {
             </iframe>
             <iframe
               id="id_doc_es"
+              @load=${verbinde_doku_iframe}
               src="Kurzdokumentation_spanish.html"
               width="100%"
               height="1500px"
@@ -1281,6 +1285,7 @@ export class drHaupt extends LitElement {
             </iframe>
             <iframe
               id="id_doc_fr"
+              @load=${verbinde_doku_iframe}
               src="Kurzdokumentation_french.html"
               width="100%"
               height="1500px"
@@ -1289,6 +1294,7 @@ export class drHaupt extends LitElement {
             </iframe>
             <iframe
               id="id_doc_it"
+              @load=${verbinde_doku_iframe}
               src="Kurzdokumentation_italian.html"
               width="100%"
               height="1500px"
