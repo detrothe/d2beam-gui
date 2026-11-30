@@ -1,3 +1,4 @@
+import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import {
     el,
@@ -388,7 +389,7 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
             let newCell, newText;
             newCell = newRow.insertCell(0); // Insert a cell in the row at index 0
 
-            newText = document.createTextNode(String(i + 1)); // Append a text node to the cell
+            newText = document.createTextNode(el_name(i)); // Append a text node to the cell
             newCell.appendChild(newText);
             newCell.setAttribute("class", "table_ein_cell_center");
 

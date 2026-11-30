@@ -2866,27 +2866,25 @@ async function calculate() {
                                     if (Math.abs(disp[j]) > maxValue_komb[iKomb - 1].disp) maxValue_komb[iKomb - 1].disp = Math.abs(disp[j])
                                 }
 
-                                // Knotenverformungen wieder einarbeiten
+                                // Knotenverformungen wieder einarbeiten: nur die Vorgaben aus Lastfällen dieser
+                                // Kombination, mit deren Faktor (mehrere Vorgaben am selben Freiheitsgrad addieren sich)
 
-                                for (j = 0; j < nNodeDisps; j++) {
-                                    for (let ieload = 0; ieload < neloads; ieload++) {
-                                        const index = eload[ieload].lf - 1
-                                        if (kombiTabelle[iKomb - 1][index] !== 0.0) {
-                                            if (nodeDisp0[j].node === i) {
-                                                //console.log("<<<<<<<<<<<<<<< nNodeDisps >>>>>>>>>>>>>", i, nodeDisp0[j].lf, iKomb)
-                                                if (nodeDisp0[j].dispx0 !== 0) {
-                                                    disp[0] = nodeDisp0[j].dispx0 * kombiTabelle[iKomb - 1][index]
-                                                }
-                                                if (nodeDisp0[j].dispz0 !== 0) {
-                                                    disp[1] = nodeDisp0[j].dispz0 * kombiTabelle[iKomb - 1][index]
-                                                }
-                                                if (nodeDisp0[j].phi0 !== 0) {
-                                                    disp[2] = nodeDisp0[j].phi0 * kombiTabelle[iKomb - 1][index]
-                                                }
-
+                                {
+                                    const vorgabe = [0.0, 0.0, 0.0]
+                                    const vorhanden = [false, false, false]
+                                    for (j = 0; j < nNodeDisps; j++) {
+                                        if (nodeDisp0[j].node !== i) continue
+                                        const faktor = kombiTabelle[iKomb - 1][nodeDisp0[j].lf - 1]
+                                        if (faktor === 0.0) continue
+                                        const werte = [nodeDisp0[j].dispx0, nodeDisp0[j].dispz0, nodeDisp0[j].phi0]
+                                        for (let k = 0; k < 3; k++) {
+                                            if (werte[k] !== 0) {
+                                                vorgabe[k] += werte[k] * faktor
+                                                vorhanden[k] = true
                                             }
                                         }
                                     }
+                                    for (let k = 0; k < 3; k++) if (vorhanden[k]) disp[k] = vorgabe[k]
                                 }
                                 for (j = 0; j < 3; j++) disp_print.set(i + 1, j + 1, iKomb, disp[j])
 
