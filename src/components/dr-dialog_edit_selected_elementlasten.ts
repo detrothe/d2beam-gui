@@ -219,6 +219,12 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
       return this._wert_oder_null('id_pe');
    }
 
+   /** p-Felder leeren: leer heißt beim Übernehmen „unverändert“ */
+   leere_p_felder() {
+      (this.shadowRoot?.getElementById('id_pa') as HTMLInputElement).value = '';
+      (this.shadowRoot?.getElementById('id_pe') as HTMLInputElement).value = '';
+   }
+
    set_pa(wert: number) {
       let el = this.shadowRoot?.getElementById("id_pa") as HTMLInputElement;
       el.value = String(wert);

@@ -9,12 +9,12 @@ import { drDialogKopieren } from "../components/dr-dialog_kopieren"
 import { drDialogSelektTyp } from "../components/dr-dialog_selekt_typ"
 import { drDialogStabEigenschaften } from "../components/dr-dialog_stab_eigenschaften"
 import { CAD_COPY_SELECTED, CAD_KNLAST, CAD_KNMASSE, CAD_KNOTVERFORMUNG, CAD_LAGER, CAD_SELECT_MULTI, CAD_STAB, CAD_UNSELECT_MULTI, check_doppelte_Masse, check_doppeltes_Lager, check_doppelter_Stab, init_cad, list, tr, two } from "./cad"
-import { buttons_control, drawer_1_control, set_help_text, showDialog_elementlast, showDialog_knotenlast, showDialog_knotenmasse } from "./cad_buttons"
+import { buttons_control, drawer_1_control, set_help_text, showDialog_elementlast, showDialog_knotenlast, showDialog_knotenmasse, write_elementlast_dialog, write_knotenlast_dialog, write_knotenmasse_dialog } from "./cad_buttons"
 import { draw_knotenlast, draw_knotenmasse, draw_lager, drawStab } from "./cad_draw_elemente"
 import { find_max_Lastfall, find_maxValues_eloads, set_max_lastfall } from "./cad_draw_elementlasten"
-import { showDialog_knotenverformung } from "./cad_knotenverformung"
+import { showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung"
 import { add_cad_node, add_element_nodes, find_nearest_stab_node, get_cad_node_X, get_cad_node_Z } from "./cad_node"
-import { TCAD_Element, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"
+import { TCAD_Element, TCAD_ElLast, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"
 import { berechnungErforderlich } from "./globals"
 import { querschnittset } from "./querschnitte"
 import { System, TLoads, TMass, TNode } from "./rechnen"
@@ -512,6 +512,28 @@ function dialog_von(id: string, dlg_id: string): HTMLDialogElement | null {
 }
 
 //------------------------------------------------------------------------------------------------------
+function erstes_selektiertes(elTyp: number): TCAD_Element | null {
+    //----------------------------------------------------------------------------------------------------
+    // Dialoge beim gemeinsamen Ändern werden mit den Werten des ersten selektierten Elements vorbelegt
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Element;
+        if (obj.elTyp === elTyp && obj.multiSelected) return obj;
+    }
+    return null;
+}
+
+//------------------------------------------------------------------------------------------------------
+function erste_selektierte_stablast(): TCAD_ElLast | null {
+    //----------------------------------------------------------------------------------------------------
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Element;
+        if (obj.elTyp !== CAD_STAB) continue;
+        for (const elast of (obj as TCAD_Stab).elast) if (elast.multiSelected) return elast;
+    }
+    return null;
+}
+
+//------------------------------------------------------------------------------------------------------
 export function edit_selected_button() {
     //----------------------------------------------------------------------------------------------------
 
@@ -548,16 +570,22 @@ export function edit_selected_button() {
     if (nStablasten_edit_selected > 0) edit_schritte.push(() => showDialog_edit_selected_stablasten());
 
     if (nKnLast_edit_selected > 0) edit_schritte.push(() => {
+        const erstes = erstes_selektiertes(CAD_KNLAST) as TCAD_Knotenlast | null;
+        if (erstes) write_knotenlast_dialog(erstes.knlast);
         mode_multi_selected_knotenlast_aendern = true;
         showDialog_knotenlast(true);
         return dialog_von('id_dialog_knotenlast', 'dialog_knotenlast');
     });
     if (nMassen_edit_selected > 0) edit_schritte.push(() => {
+        const erstes = erstes_selektiertes(CAD_KNMASSE) as TCAD_Knotenmasse | null;
+        if (erstes) write_knotenmasse_dialog(erstes.masse);
         mode_multi_selected_knotenmasse_aendern = true;
         showDialog_knotenmasse();
         return dialog_von('id_dialog_knotenmasse', 'dialog_knotenmasse');
     });
     if (nKnVerformung_edit_selected > 0) edit_schritte.push(() => {
+        const erstes = erstes_selektiertes(CAD_KNOTVERFORMUNG) as TCAD_Knotenverformung | null;
+        if (erstes) write_knotenverformung_dialog(erstes.nodeDisp);
         mode_multi_selected_knotenverformung_aendern = true;
         showDialog_knotenverformung();
         return dialog_von('id_dialog_knotenverformung', 'dialog_knotenverformung');
@@ -579,6 +607,10 @@ export function showDialog_edit_selected_stablasten(): HTMLDialogElement | null 
     //------------------------------------------------------------------------------------------------------------
 
     const dlg = dialog_von("id_dialog_edit_selected_elementlasten_typ", "dialog_edit_selected_elementloads");
+    const el = document.getElementById('id_haupt')?.shadowRoot?.getElementById("id_dialog_edit_selected_elementlasten_typ") as drDialogEdit_selected_elementlasten | null;
+    const erste = erste_selektierte_stablast();
+    if (el && erste) el.set_lastfall(erste.lastfall);
+    el?.leere_p_felder();
     if (dlg) {
         dlg.addEventListener("close", dialog_edit_selected_stablasten_closed);
         dlg.showModal();
@@ -653,6 +685,10 @@ function dialog_edit_selected_stablasten_closed(this: any, _e: any) {
                 init_cad(2);
             }
             else if (option === 2) {
+                const erste = erste_selektierte_stablast();
+                if (erste) write_elementlast_dialog(erste);
+                // Lasttyp wählbar (nach Abbruch einer Einzeländerung könnte die Auswahl noch ausgeblendet sein)
+                (shadow.getElementById("id_dialog_elementlast") as drDialogElementlasten).set_display_group_typ(true);
                 mode_multi_selected_elementlast_aendern = true;
                 showDialog_elementlast();
             }

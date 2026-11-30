@@ -2014,20 +2014,7 @@ export function select_element(xc: number, zc: number) {
 
       else if (element_einzellast_gefunden) {
 
-        const ele = shadow.getElementById("id_dialog_elementlast") as drDialogElementlasten;
-
-        let lf = (obj_eleinzellast.elast[index_eleinzellast] as TCAD_Einzellast).lastfall
-        ele.set_lastfall(lf)
-        let x = (obj_eleinzellast.elast[index_eleinzellast] as TCAD_Einzellast).xe
-        let P = (obj_eleinzellast.elast[index_eleinzellast] as TCAD_Einzellast).Pz
-        let M = (obj_eleinzellast.elast[index_eleinzellast] as TCAD_Einzellast).M
-        ele.set_x(x)
-        ele.set_P(P)
-        ele.set_M(M)
-        ele.set_Px((obj_eleinzellast.elast[index_eleinzellast] as TCAD_Einzellast).Px)
-        ele.set_alpha((obj_eleinzellast.elast[index_eleinzellast] as TCAD_Einzellast).alpha)
-        ele.set_stabbezug((obj_eleinzellast.elast[index_eleinzellast] as TCAD_Einzellast).stabbezug)
-        ele.set_typ('1')
+        write_elementlast_dialog(obj_eleinzellast.elast[index_eleinzellast])
         mode_elementlast_aendern = true
 
         obj_ellast = obj_eleinzellast
@@ -2041,47 +2028,7 @@ export function select_element(xc: number, zc: number) {
 
       else if (elementlast_gefunden) {
 
-        const ele = shadow.getElementById("id_dialog_elementlast") as drDialogElementlasten;
-
-        let lf = (obj_ellast.elast[index_ellast] as TCAD_Streckenlast).lastfall
-        ele.set_lastfall(lf)
-
-        let typ = (obj_ellast.elast[index_ellast] as TCAD_ElLast).typ
-        ele.set_typ(String(typ))
-
-        if (typ === 0) {
-          let art = (obj_ellast.elast[index_ellast] as TCAD_Streckenlast).art
-          let pa = (obj_ellast.elast[index_ellast] as TCAD_Streckenlast).pL
-          let pe = (obj_ellast.elast[index_ellast] as TCAD_Streckenlast).pR
-          ele.set_pa(pa)
-          ele.set_pe(pe)
-          ele.set_art(art)
-          ele.set_xa((obj_ellast.elast[index_ellast] as TCAD_Streckenlast).xa)
-          ele.set_xb((obj_ellast.elast[index_ellast] as TCAD_Streckenlast).xb)
-        }
-        else if (typ === 2) {
-          let To = (obj_ellast.elast[index_ellast] as TCAD_Temperaturlast).To
-          let Tu = (obj_ellast.elast[index_ellast] as TCAD_Temperaturlast).Tu
-          ele.set_To(To)
-          ele.set_Tu(Tu)
-        }
-        else if (typ === 3) {
-          let sigmaV = (obj_ellast.elast[index_ellast] as TCAD_Vorspannung).sigmaV
-          ele.set_sigmaV(sigmaV)
-        }
-        else if (typ === 4) {
-          let ds = (obj_ellast.elast[index_ellast] as TCAD_Spannschloss).ds
-          ele.set_ds(ds)
-        }
-        else if (typ === 5) {
-          let w0a = (obj_ellast.elast[index_ellast] as TCAD_Stabvorverformung).w0a
-          let w0m = (obj_ellast.elast[index_ellast] as TCAD_Stabvorverformung).w0m
-          let w0e = (obj_ellast.elast[index_ellast] as TCAD_Stabvorverformung).w0e
-          ele.set_w0a(w0a)
-          ele.set_w0m(w0m)
-          ele.set_w0e(w0e)
-          ele.set_w0_eingabeart((obj_ellast.elast[index_ellast] as TCAD_Stabvorverformung).eingabeart)
-        }
+        write_elementlast_dialog(obj_ellast.elast[index_ellast])
 
         mode_elementlast_aendern = true;
 
@@ -3238,6 +3185,54 @@ export function read_knotenlast_dialog(knlast: TLoads): boolean {
 
 
 //---------------------------------------------------------------------------------------------------------------
+export function write_elementlast_dialog(elast: TCAD_ElLast) {
+  //-------------------------------------------------------------------------------------------------------------
+  // Dialog Elementlast mit den Werten einer vorhandenen Stablast vorbelegen
+
+  const ele = document.getElementById('id_haupt')?.shadowRoot?.getElementById("id_dialog_elementlast") as drDialogElementlasten | null;
+  if (!ele) return;
+
+  ele.set_lastfall(elast.lastfall)
+  ele.set_typ(String(elast.typ))
+
+  if (elast.typ === 0) {
+    const last = elast as TCAD_Streckenlast
+    ele.set_pa(last.pL)
+    ele.set_pe(last.pR)
+    ele.set_art(last.art)
+    ele.set_xa(last.xa)
+    ele.set_xb(last.xb)
+  }
+  else if (elast.typ === 1) {
+    const last = elast as TCAD_Einzellast
+    ele.set_x(last.xe)
+    ele.set_P(last.Pz)
+    ele.set_M(last.M)
+    ele.set_Px(last.Px)
+    ele.set_alpha(last.alpha)
+    ele.set_stabbezug(last.stabbezug)
+  }
+  else if (elast.typ === 2) {
+    const last = elast as TCAD_Temperaturlast
+    ele.set_To(last.To)
+    ele.set_Tu(last.Tu)
+  }
+  else if (elast.typ === 3) {
+    ele.set_sigmaV((elast as TCAD_Vorspannung).sigmaV)
+  }
+  else if (elast.typ === 4) {
+    ele.set_ds((elast as TCAD_Spannschloss).ds)
+  }
+  else if (elast.typ === 5) {
+    const last = elast as TCAD_Stabvorverformung
+    ele.set_w0a(last.w0a)
+    ele.set_w0m(last.w0m)
+    ele.set_w0e(last.w0e)
+    ele.set_w0_eingabeart(last.eingabeart)
+  }
+}
+
+//---------------------------------------------------------------------------------------------------------------
 export function write_knotenlast_dialog(knlast: TLoads) {
   //-----------------------------------------------------------------------------------------------------------
 
@@ -3275,7 +3270,9 @@ export function read_knotenmasse_dialog(masse: TMass) {
 export function write_knotenmasse_dialog(masse: TMass) {
   //-----------------------------------------------------------------------------------------------------------
 
-  const el = document.getElementById("id_dialog_knotenmasse") as drDialogKnotenmasse;
+  // Dialog liegt im Shadow-DOM von dr-haupt
+  const el = document.getElementById('id_haupt')?.shadowRoot?.getElementById("id_dialog_knotenmasse") as drDialogKnotenmasse | null;
+  if (!el) return;
 
   el.set_mass(masse.mass)
   el.set_theta_y(masse.theta)
