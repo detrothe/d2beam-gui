@@ -36,7 +36,6 @@
 's09194207b5af2717': `lc`,
 's09351f07b5c76656': `TQ`,
 's094e8e4c6db3fe1e': str`The following cross-sections no longer exist: ${0}. Please assign an existing cross-section to the affected members.`,
-'s0987cdda6b0bafde': `Extreme value`,
 's09c57b7d0f77b4c8': `&lt;b&gt;Assignment A1, summer term 2025&lt;/b&gt;
 Prepared by: Alex Example`,
 's09ecc08d27ceeb1d': `Show button in the Main tab`,

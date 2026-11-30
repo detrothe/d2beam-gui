@@ -243,6 +243,42 @@ export function berechne_extremwerte(el: any[], nelem: number, lf_index: number,
         if (g < 0 || g !== el_gruppe(ielem + 1) || a.nod2 !== b.nod1) continue
         extrema_knoten(a, b, lf_index, groessen, tol)
     }
+
+    // je Eingabestab zusätzlich das größte und das kleinste Moment, auch am Stabende (Stützmoment);
+    // für die Bemessung (Stahlbeton) werden beide Seiten gebraucht. Werte ≈ 0 werden nicht markiert.
+    if (tol['M'] > 0.0) {
+        let i0 = 0
+        while (i0 < nelem) {
+            if (!elemente[i0]) { i0++; continue }
+            let i1 = i0
+            const g = el_gruppe(i0)
+            while (g >= 0 && i1 + 1 < nelem && elemente[i1 + 1] && el_gruppe(i1 + 1) === g && elemente[i1]!.nod2 === elemente[i1 + 1]!.nod1) i1++
+            stab_max_min_M(elemente.slice(i0, i1 + 1) as IExtremElement[], lf_index, tol['M'])
+            i0 = i1 + 1
+        }
+    }
+}
+
+//---------------------------------------------------------------------------------------------
+function stab_max_min_M(teile: IExtremElement[], lf_index: number, t: number) {
+
+    // alle Stellen des Stabes: Stützstellen und eingefügte Punkte
+    const stellen: { v: number; liste: TMarke[] }[] = []
+    for (const e of teile) {
+        const ex = e.extrema[lf_index]!
+        for (let i = 0; i < e.nTeilungen; i++) stellen.push({ v: e.sg_stuetzstelle(lf_index, i).M, liste: ex.marken[i] })
+        for (const q of ex.punkte) stellen.push({ v: q.p.M, liste: q.marken })
+    }
+    if (stellen.length === 0) return
+    let vmax = -Infinity, vmin = Infinity
+    for (const st of stellen) { vmax = Math.max(vmax, st.v); vmin = Math.min(vmin, st.v) }
+
+    for (const [wert, max] of [[vmax, true], [vmin, false]] as [number, boolean][]) {
+        if (Math.abs(wert) <= REL_GESAMT * t / REL_TOL) continue      // praktisch 0 (z. B. gelenkiges Stabende)
+        for (const st of stellen) {
+            if (Math.abs(st.v - wert) <= t) marke_dazu(st.liste, { g: 'M', max })
+        }
+    }
 }
 
 

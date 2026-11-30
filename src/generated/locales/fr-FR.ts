@@ -36,7 +36,6 @@
 's09194207b5af2717': `CC`,
 's09351f07b5c76656': `Sec. T`,
 's094e8e4c6db3fe1e': str`Les sections suivantes n’existent plus : ${0}. Attribue une section existante aux barres concernées.`,
-'s0987cdda6b0bafde': `Valeur extrême`,
 's09c57b7d0f77b4c8': `&lt;b&gt;Exercice A1, semestre d'été 2025&lt;/b&gt;
 Réalisé par : Alex Exemple`,
 's09ecc08d27ceeb1d': `Afficher le bouton dans l'onglet Principal`,

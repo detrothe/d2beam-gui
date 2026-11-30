@@ -2333,10 +2333,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Folgende Querschnitte gibt es nicht mehr: <x id="0" equiv-text="${liste}"/>. Bitte den betroffenen Stäben einen vorhandenen Querschnitt zuweisen.</source>
   <target>Las siguientes secciones ya no existen: <x id="0" equiv-text="${liste}"/>. Asigna una sección existente a las barras afectadas.</target>
 </trans-unit>
-<trans-unit id="s0987cdda6b0bafde">
-  <source>Extremwert</source>
-  <target>Valor extremo</target>
-</trans-unit>
 <trans-unit id="se7f730a4897531f5">
   <source>lokales Maximum bzw. Minimum der Schnittgröße entlang des Stabes (Wert fett)</source>
   <target>máximo o mínimo local del esfuerzo a lo largo de la barra (valor en negrita)</target>

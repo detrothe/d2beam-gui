@@ -368,7 +368,9 @@ export class CTimoshenko_beam extends CElement {
         this.TfG2L[5][5] = 1.0
 
         {   // auch gebettete Balken mit voller Ausgabeteilung (früher nur Anfang und Ende)
-            this.nTeilungen = nelTeilungen    // übernahme der Voreinstellung
+            // Voreinstellung gilt für den ganzen Eingabestab: Teilelemente erhalten anteilig weniger
+            // Ausgabestellen (Abstand höchstens dx = L_Stab / nelTeilungen, mindestens ein Intervall)
+            this.nTeilungen = Math.max(1, Math.ceil(nelTeilungen * element[ielem].teil_anteil - 1e-6))
 
             this.x_ = Array(this.nTeilungen + 1)
 

@@ -2332,10 +2332,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Folgende Querschnitte gibt es nicht mehr: <x id="0" equiv-text="${liste}"/>. Bitte den betroffenen Stäben einen vorhandenen Querschnitt zuweisen.</source>
   <target>Le seguenti sezioni non esistono più: <x id="0" equiv-text="${liste}"/>. Assegna una sezione esistente alle aste interessate.</target>
 </trans-unit>
-<trans-unit id="s0987cdda6b0bafde">
-  <source>Extremwert</source>
-  <target>Valore estremo</target>
-</trans-unit>
 <trans-unit id="se7f730a4897531f5">
   <source>lokales Maximum bzw. Minimum der Schnittgröße entlang des Stabes (Wert fett)</source>
   <target>massimo o minimo locale della sollecitazione lungo l’asta (valore in grassetto)</target>

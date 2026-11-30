@@ -36,7 +36,6 @@
 's09194207b5af2717': `cc`,
 's09351f07b5c76656': `TQ`,
 's094e8e4c6db3fe1e': str`Las siguientes secciones ya no existen: ${0}. Asigna una sección existente a las barras afectadas.`,
-'s0987cdda6b0bafde': `Valor extremo`,
 's09c57b7d0f77b4c8': `&lt;b&gt;Ejercicio A1, semestre de verano 2025&lt;/b&gt;
 Elaborado por: Alex Ejemplo`,
 's09ecc08d27ceeb1d': `Mostrar el botón en la pestaña Principal`,

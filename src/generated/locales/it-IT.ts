@@ -36,7 +36,6 @@
 's09194207b5af2717': `CC`,
 's09351f07b5c76656': `Sez. T`,
 's094e8e4c6db3fe1e': str`Le seguenti sezioni non esistono più: ${0}. Assegna una sezione esistente alle aste interessate.`,
-'s0987cdda6b0bafde': `Valore estremo`,
 's09c57b7d0f77b4c8': `&lt;b&gt;Esercitazione A1, semestre estivo 2025&lt;/b&gt;
 Elaborato da: Alex Esempio`,
 's09ecc08d27ceeb1d': `Mostra il pulsante nella scheda Principale`,

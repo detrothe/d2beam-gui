@@ -1583,7 +1583,7 @@ function pdf_sg_tabelle(ielem: number, lf_index: number, str_Vz: string, theorie
   const mitPress = nelem_Balken_Bettung > 0
   const iExtrem = mitPress ? 8 : 7
   let el_table = System === 0
-    ? new pdf_table(doc, links, mitPress ? [18, 19, 19, 19, 19, 19, 19, 22, 26] : [18, 19, 19, 19, 19, 19, 19, 26])
+    ? new pdf_table(doc, links, mitPress ? [18, 19, 19, 19, 19, 19, 19, 22, 24] : [18, 19, 19, 19, 19, 19, 19, 24])
     : new pdf_table(doc, links, [20, 20, 20, 20, 20, 20, 20, 25]);
   if (System === 0) {
     el_table.htmlText("x [m]", 0, "center", yy);
@@ -1596,7 +1596,6 @@ function pdf_sg_tabelle(ielem: number, lf_index: number, str_Vz: string, theorie
     if (mitPress) {
       el_table.htmlText("press [kN/m]", 7, "center", yy);
     }
-    el_table.htmlText(msg('Extremwert'), iExtrem, "center", yy);
   } else {
     el_table.htmlText("x [m]", 0, "center", yy);
     el_table.htmlText("N [kN]", 1, "center", yy);

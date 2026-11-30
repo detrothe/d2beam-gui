@@ -41,10 +41,22 @@ import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
 // Spalte „Extremwert“ im Tabellenkopf der Schnittgrößen
 function spalte_extremwert(table: HTMLTableElement, row: HTMLTableRowElement, klasse: string) {
     const th = table.tHead!.appendChild(document.createElement("th"));
-    th.innerHTML = msg('Extremwert');
+    th.innerHTML = '';
     th.title = msg('lokales Maximum bzw. Minimum der Schnittgröße entlang des Stabes (Wert fett)')
     th.setAttribute("class", klasse);
+    th.style.width = 'auto'
     row.appendChild(th);
+}
+
+// Zelle mit dem Text der Spalte „Extremwert“ (max M, min V, ...)
+function zelle_extremwert(newRow: HTMLTableRowElement, index: number, text: string) {
+    const cell = newRow.insertCell(index);
+    cell.appendChild(document.createTextNode(text));
+    cell.setAttribute("class", "table_cell_mitte");
+    cell.style.width = 'auto'
+    cell.style.whiteSpace = 'nowrap'
+    cell.style.paddingLeft = '0.5rem'
+    cell.style.paddingRight = '0.5rem'
 }
 
 // Spalte j (1 = N, 2 = V, 3 = M) ist an dieser Stelle ein Extremwert
@@ -665,9 +677,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                             if (ist_extrem(z, j)) newCell.style.fontWeight = 'bold'
                         }
 
-                        newCell = newRow.insertCell(n + 1);
-                        newCell.appendChild(document.createTextNode(marken_text(z, symbolV)));
-                        newCell.setAttribute("class", "table_cell_center");
+                        zelle_extremwert(newRow, n + 1, marken_text(z, symbolV))
                     }
                     else {
                         newCell = newRow.insertCell(1);
@@ -1161,9 +1171,7 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
                             if (ist_extrem(z, j)) newCell.style.fontWeight = 'bold'
                         }
 
-                        newCell = newRow.insertCell(n + 1);
-                        newCell.appendChild(document.createTextNode(marken_text(z)));
-                        newCell.setAttribute("class", "table_cell_center_kombi");
+                        zelle_extremwert(newRow, n + 1, marken_text(z))
                     }
                     else {
                         newCell = newRow.insertCell(1);

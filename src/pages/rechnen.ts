@@ -282,6 +282,7 @@ export class TElement {
     dicke: number = 0.0
     faktor_dehn = 1.0
     k_0 = 0.0                          // Bettungsmodul nach Winkler
+    teil_anteil = 1.0                  // Länge des Teilelements / Länge des elastischen Eingabestabes (Ausgabeteilung)
     x1: number = 0.0
     x2: number = 0.0
     z1: number = 0.0
