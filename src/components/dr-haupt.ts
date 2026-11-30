@@ -490,6 +490,7 @@ export class drHaupt extends LitElement {
         <dr-dialog_kopieren id="id_dialog_kopieren"></dr-dialog_kopieren>
         <dr-dialog_selekt_typ id="id_dialog_selekt_typ"></dr-dialog_selekt_typ>
         <dr-dialog_edit_selected_elementlasten id="id_dialog_edit_selected_elementlasten_typ"></dr-dialog_edit_selected_elementlasten>
+        <dr-dialog_edit_selected_staebe id="id_dialog_edit_selected_staebe"></dr-dialog_edit_selected_staebe>
 
       </sl-tab-panel>
 

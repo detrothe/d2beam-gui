@@ -89,7 +89,7 @@ import { drDialogBemassung } from "../components/dr-dialog_bemassung";
 // import { drDialogKnotenverformung } from "../components/dr-dialog_knotenverformung";
 import { draw_knotenverformung, Knotenverformung_button, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung";
 import { drDrawer_1 } from "../components/dr-drawer_1";
-import { mode_multi_selected_elementlast_aendern, mode_multi_selected_knotenlast_aendern, mode_multi_selected_knotenmasse_aendern, update_multi_selected_elementlast, update_multi_selected_knotenlast, update_multi_selected_knotenmasse } from "./cad_select";
+import { mode_multi_selected_elementlast_aendern, mode_multi_selected_knotenlast_aendern, mode_multi_selected_knotenmasse_aendern, reset_multi_selected_modes, update_multi_selected_elementlast, update_multi_selected_knotenlast, update_multi_selected_knotenmasse } from "./cad_select";
 // import { LitElement } from "lit";
 // import { drMyDrawer } from "../components/dr-my_drawer";
 // import { AlertDialog } from "./confirm_dialog";
@@ -251,6 +251,8 @@ class Cbuttons_control {
     this.unselect_all_aktiv = false;
     this.copy_selected_aktiv = false;
     this.edit_selected_aktiv = false;
+
+    reset_multi_selected_modes();
 
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;

@@ -1,5 +1,6 @@
 import { msg } from '@lit/localize';
 import { drDialogEdit_selected_elementlasten } from "../components/dr-dialog_edit_selected_elementlasten"
+import { drDialogEdit_selected_staebe } from "../components/dr-dialog_edit_selected_staebe"
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten"
 import { drDialogKnotenlast } from "../components/dr-dialog_knotenlast"
 import { drDialogKnotenmasse } from "../components/dr-dialog_knotenmasse"
@@ -16,7 +17,7 @@ import { add_cad_node, add_element_nodes, find_nearest_stab_node, get_cad_node_X
 import { TCAD_Element, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"
 import { berechnungErforderlich } from "./globals"
 import { querschnittset } from "./querschnitte"
-import { TLoads, TMass, TNode } from "./rechnen"
+import { System, TLoads, TMass, TNode } from "./rechnen"
 import { alertdialog } from "./confirm_dialog"
 
 
@@ -456,6 +457,61 @@ function dialog_selekt_typ_closed(this: any, e: any) {
 
 
 //------------------------------------------------------------------------------------------------------
+export function reset_multi_selected_modes() {
+    //----------------------------------------------------------------------------------------------------
+    // wird von buttons_control.reset() aufgerufen: nach Abbruch eines Dialogs darf kein Änderungsmodus
+    // stehen bleiben, sonst würde die nächste normale Eingabe die selektierten Elemente überschreiben
+    mode_multi_selected_elementlast_aendern = false;
+    mode_multi_selected_knotenlast_aendern = false;
+    mode_multi_selected_knotenmasse_aendern = false;
+    mode_multi_selected_knotenverformung_aendern = false;
+}
+
+// Dialoge beim Editieren selektierter Elemente werden nacheinander gezeigt, nicht übereinander
+let edit_schritte: (() => HTMLDialogElement | null)[] = [];
+
+//------------------------------------------------------------------------------------------------------
+function naechster_edit_schritt() {
+    //----------------------------------------------------------------------------------------------------
+    const schritt = edit_schritte.shift();
+    if (!schritt) return;
+    const dlg = schritt();
+    if (dlg) warte_auf_dialogende(dlg);
+    else naechster_edit_schritt();
+}
+
+//------------------------------------------------------------------------------------------------------
+function warte_auf_dialogende(dlg: HTMLDialogElement) {
+    //----------------------------------------------------------------------------------------------------
+    dlg.addEventListener('close', () => {
+        // erst nach den eigentlichen close-Handlern weitermachen; hat der Vordialog einen
+        // Folgedialog geöffnet (Option „alles ändern“), dann auf dessen Ende warten
+        setTimeout(() => {
+            const folge = folge_dialog_offen();
+            if (folge) warte_auf_dialogende(folge);
+            else naechster_edit_schritt();
+        }, 0);
+    }, { once: true });
+}
+
+//------------------------------------------------------------------------------------------------------
+function folge_dialog_offen(): HTMLDialogElement | null {
+    //----------------------------------------------------------------------------------------------------
+    const shadow = document.getElementById('id_haupt')?.shadowRoot;
+    for (const [id, dlg_id] of [['id_dialog_stab_eigenschaften', 'dialog_stabeigenschaften'], ['id_dialog_elementlast', 'dialog_elementlast']]) {
+        const dlg = shadow?.getElementById(id)?.shadowRoot?.getElementById(dlg_id) as HTMLDialogElement | null;
+        if (dlg?.open) return dlg;
+    }
+    return null;
+}
+
+//------------------------------------------------------------------------------------------------------
+function dialog_von(id: string, dlg_id: string): HTMLDialogElement | null {
+    //----------------------------------------------------------------------------------------------------
+    return document.getElementById('id_haupt')?.shadowRoot?.getElementById(id)?.shadowRoot?.getElementById(dlg_id) as HTMLDialogElement | null;
+}
+
+//------------------------------------------------------------------------------------------------------
 export function edit_selected_button() {
     //----------------------------------------------------------------------------------------------------
 
@@ -470,85 +526,89 @@ export function edit_selected_button() {
 
     for (let i = 0; i < list.size; i++) {
         let obj = list.getNext(i) as TCAD_Element;
-        //console.log("obj.elTyp, obj.multiSelected", obj.elTyp, obj.multiSelected)
-        if (obj.elTyp === CAD_STAB && obj.multiSelected) nStaebe_edit_selected++;
-        else if (obj.elTyp === CAD_KNLAST && obj.multiSelected) nKnLast_edit_selected++;
-        else if (obj.elTyp === CAD_LAGER && obj.multiSelected) nLager_edit_selected++;
-        else if (obj.elTyp === CAD_KNMASSE && obj.multiSelected) nMassen_edit_selected++;
-        else if (obj.elTyp === CAD_KNOTVERFORMUNG && obj.multiSelected) nKnVerformung_edit_selected++;
-
-        else if (obj.elTyp === CAD_STAB) {
+        if (obj.multiSelected) {
+            if (obj.elTyp === CAD_STAB) nStaebe_edit_selected++;
+            else if (obj.elTyp === CAD_KNLAST) nKnLast_edit_selected++;
+            else if (obj.elTyp === CAD_LAGER) nLager_edit_selected++;
+            else if (obj.elTyp === CAD_KNMASSE) nMassen_edit_selected++;
+            else if (obj.elTyp === CAD_KNOTVERFORMUNG) nKnVerformung_edit_selected++;
+        }
+        // Stablasten unabhängig davon, ob der Stab selbst selektiert ist
+        if (obj.elTyp === CAD_STAB) {
             for (let j = 0; j < (obj as TCAD_Stab).elast.length; j++) {
                 if ((obj as TCAD_Stab).elast[j].multiSelected) nStablasten_edit_selected++;
             }
         }
     }
 
-    console.log("NSTAEBE...", nMassen_edit_selected)
+    edit_schritte = [];
 
-    if (nStaebe_edit_selected > 0) showDialog_edit_selected_staebe();
+    if (nStaebe_edit_selected > 0) edit_schritte.push(() => showDialog_edit_selected_staebe(nStaebe_edit_selected));
 
-    if (nStablasten_edit_selected > 0) showDialog_edit_selected_stablasten();
+    if (nStablasten_edit_selected > 0) edit_schritte.push(() => showDialog_edit_selected_stablasten());
 
-    if (nKnLast_edit_selected > 0) {
+    if (nKnLast_edit_selected > 0) edit_schritte.push(() => {
         mode_multi_selected_knotenlast_aendern = true;
         showDialog_knotenlast(true);
-    }
-    if (nMassen_edit_selected > 0) {
+        return dialog_von('id_dialog_knotenlast', 'dialog_knotenlast');
+    });
+    if (nMassen_edit_selected > 0) edit_schritte.push(() => {
         mode_multi_selected_knotenmasse_aendern = true;
         showDialog_knotenmasse();
-    }
-    if (nKnVerformung_edit_selected > 0) {
+        return dialog_von('id_dialog_knotenmasse', 'dialog_knotenmasse');
+    });
+    if (nKnVerformung_edit_selected > 0) edit_schritte.push(() => {
         mode_multi_selected_knotenverformung_aendern = true;
-        showDialog_knotenverformung(/* true */);
-    }
-    berechnungErforderlich(true);
+        showDialog_knotenverformung();
+        return dialog_von('id_dialog_knotenverformung', 'dialog_knotenverformung');
+    });
 
+    if (edit_schritte.length === 0) {
+        if (nLager_edit_selected > 0) alertdialog('ok', msg('Selektierte Lager können nicht gemeinsam editiert werden. Bitte einzeln mit dem Button Element auswählen ändern.'));
+        else alertdialog('ok', msg('Es sind keine Elemente selektiert.'));
+        return;
+    }
+
+    naechster_edit_schritt();
 }
 
 
 
 //---------------------------------------------------------------------------------------------------------------
-export function showDialog_edit_selected_stablasten() {
+export function showDialog_edit_selected_stablasten(): HTMLDialogElement | null {
     //------------------------------------------------------------------------------------------------------------
 
-    console.log("showDialog_edit_selected()");
-    let shadow = document.getElementById('id_haupt')?.shadowRoot;
-    if (shadow) {
-        const el = shadow.getElementById("id_dialog_edit_selected_elementlasten_typ");
-
-        (el?.shadowRoot?.getElementById("dialog_edit_selected_elementloads") as HTMLDialogElement).addEventListener("close", dialog_edit_selected_stablasten_closed);
-
-        (el?.shadowRoot?.getElementById("dialog_edit_selected_elementloads") as HTMLDialogElement).showModal();
+    const dlg = dialog_von("id_dialog_edit_selected_elementlasten_typ", "dialog_edit_selected_elementloads");
+    if (dlg) {
+        dlg.addEventListener("close", dialog_edit_selected_stablasten_closed);
+        dlg.showModal();
     }
+    return dlg;
 }
 
 
 //---------------------------------------------------------------------------------------------------------------
 function dialog_edit_selected_stablasten_closed(this: any, _e: any) {
     //------------------------------------------------------------------------------------------------------------
-    //console.log("Event dialog_edit_selected_closed", e);
-    //console.log("this", this);
     let shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (shadow) {
-        const ele = shadow.getElementById("id_dialog_edit_selected_elementlasten_typ") as HTMLDialogElement;
+        const el = shadow.getElementById("id_dialog_edit_selected_elementlasten_typ") as drDialogEdit_selected_elementlasten;
 
-        // ts-ignore
         const returnValue = this.returnValue;
 
-        (ele?.shadowRoot?.getElementById("dialog_edit_selected_elementloads") as HTMLDialogElement).removeEventListener("close", dialog_edit_selected_stablasten_closed);
+        (el?.shadowRoot?.getElementById("dialog_edit_selected_elementloads") as HTMLDialogElement).removeEventListener("close", dialog_edit_selected_stablasten_closed);
+
+        // vor einem evtl. Folgedialog, reset() setzt auch die Änderungsmodi zurück
+        buttons_control.reset();
+        drawer_1_control.reset();
 
         if (returnValue === "ok") {
-            console.log("sieht gut aus");
-
-            const el = shadow.getElementById("id_dialog_edit_selected_elementlasten_typ") as drDialogEdit_selected_elementlasten;
 
             let option = el.get_option();
-            //console.log("dialog_edit_selected_closed, option", option)
 
             if (option === 0) {
                 let lastfall = el.get_lastfall();
-                if (lastfall > 0) {
+                if (lastfall > 0 && Number.isInteger(lastfall)) {
                     for (let i = 0; i < list.size; i++) {
                         let obj = list.getNext(i) as TCAD_Element;
 
@@ -562,9 +622,14 @@ function dialog_edit_selected_stablasten_closed(this: any, _e: any) {
                     }
                     find_max_Lastfall();
                     find_maxValues_eloads();
+                    berechnungErforderlich(true);
+                    init_cad(2);
+                } else {
+                    alertdialog('ok', msg('Lastfall muss eine ganze Zahl größer 0 sein'));
                 }
             }
             else if (option === 1) {
+                // leeres Feld: Wert bleibt unverändert
                 let pa = el.get_pa();
                 let pe = el.get_pe();
 
@@ -575,8 +640,8 @@ function dialog_edit_selected_stablasten_closed(this: any, _e: any) {
                         for (let j = 0; j < (obj as TCAD_Stab).elast.length; j++) {
                             if ((obj as TCAD_Stab).elast[j].multiSelected) {
                                 if ((obj as TCAD_Stab).elast[j].typ === 0) {
-                                    ((obj as TCAD_Stab).elast[j] as TCAD_Streckenlast).pL = pa;
-                                    ((obj as TCAD_Stab).elast[j] as TCAD_Streckenlast).pR = pe;
+                                    if (pa !== null) ((obj as TCAD_Stab).elast[j] as TCAD_Streckenlast).pL = pa;
+                                    if (pe !== null) ((obj as TCAD_Stab).elast[j] as TCAD_Streckenlast).pR = pe;
                                 }
                             }
                         }
@@ -584,17 +649,14 @@ function dialog_edit_selected_stablasten_closed(this: any, _e: any) {
                 }
                 find_max_Lastfall();
                 find_maxValues_eloads();
-
+                berechnungErforderlich(true);
+                init_cad(2);
             }
             else if (option === 2) {
                 mode_multi_selected_elementlast_aendern = true;
                 showDialog_elementlast();
             }
-
         }
-
-        buttons_control.reset();
-        drawer_1_control.reset();
     }
 }
 
@@ -798,99 +860,136 @@ export function update_multi_selected_knotenlast() {
     }
 }
 
-function showDialog_edit_selected_staebe() {
+//------------------------------------------------------------------------------------------------------
+function erster_selektierter_stab(): TCAD_Stab | null {
     //----------------------------------------------------------------------------------------------------
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Element;
+        if (obj.elTyp === CAD_STAB && obj.multiSelected) return obj as TCAD_Stab;
+    }
+    return null;
+}
 
-    let shadow = document.getElementById('id_haupt')?.shadowRoot;
-    if (shadow) {
-        const el = shadow.getElementById("id_dialog_stab_eigenschaften") as drDialogStabEigenschaften;
+//------------------------------------------------------------------------------------------------------
+function fuer_selektierte_staebe(aktion: (stab: TCAD_Stab) => void) {
+    //----------------------------------------------------------------------------------------------------
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Element;
+        if (obj.elTyp === CAD_STAB && obj.multiSelected) aktion(obj as TCAD_Stab);
+    }
+}
 
-        let names = [] as string[]
-        for (let i = 0; i < querschnittset.length; i++) {
-            names.push(querschnittset[i].name)
+//------------------------------------------------------------------------------------------------------
+function showDialog_edit_selected_staebe(nStaebe: number): HTMLDialogElement | null {
+    //----------------------------------------------------------------------------------------------------
+    // Vordialog: nur Teilung, nur Querschnitt oder alles ändern
+
+    const shadow = document.getElementById('id_haupt')?.shadowRoot;
+    const el = shadow?.getElementById("id_dialog_edit_selected_staebe") as drDialogEdit_selected_staebe | null;
+    const dlg = dialog_von("id_dialog_edit_selected_staebe", "dialog_edit_selected_staebe");
+    const stab = erster_selektierter_stab();
+    if (!el || !dlg || !stab) return null;
+
+    const names = querschnittset.map((q) => q.name);
+    el.init(nStaebe, System === 0, stab.nTeil, names, stab.get_name_querschnitt()).then(() => {
+        dlg.addEventListener("close", dialog_edit_selected_staebe_closed, { once: true });
+        el.show();
+    });
+    return dlg;
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function dialog_edit_selected_staebe_closed(this: HTMLDialogElement) {
+    //------------------------------------------------------------------------------------------------------------
+
+    const shadow = document.getElementById('id_haupt')?.shadowRoot;
+    const el = shadow?.getElementById("id_dialog_edit_selected_staebe") as drDialogEdit_selected_staebe | null;
+
+    buttons_control.reset();
+    drawer_1_control.reset();
+
+    if (!el || this.returnValue !== "ok") return;
+
+    const option = el.get_option();
+
+    if (option === 0) {
+        const nTeil = el.get_nteil();
+        if (nTeil === null) {
+            alertdialog('ok', msg('Anzahl Elemente muss eine ganze Zahl größer 0 sein'));
+            return;
         }
-
-        el.setQuerschnittNames(names);
-        let gelenke: boolean[] = Array(6).fill(false)
-        el.setGelenke(gelenke);
-
-        el.setStarrA(0.0)
-        el.setStarrE(0.0)
-        el.setBettung(0.0)
-        el.setNTeil(1)
-
-        //el.set_stabtyp((picked_obj as TCAD_Stab).get_stabtyp())
-
-        console.log("shadow", el?.shadowRoot?.getElementById("dialog_stabeigenschaften")),
-            (el?.shadowRoot?.getElementById("dialog_stabeigenschaften") as HTMLDialogElement).addEventListener("close", dialog_stab_eigenschaften_closed);
-
-        (el?.shadowRoot?.getElementById("dialog_stabeigenschaften") as HTMLDialogElement).showModal();
+        fuer_selektierte_staebe((stab) => { stab.nTeil = nTeil; });
+        berechnungErforderlich(true);
+        init_cad(2);
+    }
+    else if (option === 1) {
+        const name = el.get_querschnitt();
+        if (name === '') return;
+        fuer_selektierte_staebe((stab) => { stab.set_name_querschnitt(name); });
+        berechnungErforderlich(true);
+        init_cad(2);
+    }
+    else if (option === 2) {
+        showDialog_stab_eigenschaften_selektiert();
     }
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function dialog_stab_eigenschaften_closed(this: any, _e: any) {
+function showDialog_stab_eigenschaften_selektiert() {
     //------------------------------------------------------------------------------------------------------------
-    //console.log("Event dialog_stab_eigenschaften_closed", e);
-    //console.log("this", this);
-    //const ele = document.getElementById("id_dialog_stab_eigenschaften") as HTMLDialogElement;
+    // Dialog Stab-Eigenschaften, vorbelegt mit den Werten des ersten selektierten Stabes
 
-    let shadow = document.getElementById('id_haupt')?.shadowRoot;
-    if (shadow) {
-        const el = shadow.getElementById("id_dialog_stab_eigenschaften") as drDialogStabEigenschaften;
-        //console.log("id_dialog_stab_eigenschaften", el);
+    const shadow = document.getElementById('id_haupt')?.shadowRoot;
+    const el = shadow?.getElementById("id_dialog_stab_eigenschaften") as drDialogStabEigenschaften | null;
+    const stab = erster_selektierter_stab();
+    if (!el || !stab) return;
 
-        // ts-ignore
-        const returnValue = this.returnValue;
+    el.setQuerschnittNames(querschnittset.map((q) => q.name));
+    el.selectOptionByName(stab.get_name_querschnitt());
+    el.setGelenke(stab.get_gelenke());
+    el.setStarrA(stab.get_starrA());
+    el.setStarrE(stab.get_starrE());
+    el.setBettung(stab.get_bettung());
+    el.setNTeil(stab.nTeil);
+    el.set_stabtyp(stab.get_stabtyp());
 
-        (el?.shadowRoot?.getElementById("dialog_stabeigenschaften") as HTMLDialogElement).removeEventListener("close", dialog_stab_eigenschaften_closed);
+    const dlg = el.shadowRoot?.getElementById("dialog_stabeigenschaften") as HTMLDialogElement;
+    dlg.addEventListener("close", dialog_stab_eigenschaften_closed, { once: true });
+    dlg.showModal();
+}
 
-        if (returnValue === "ok") {
-            //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
-            console.log("dialog_stab_eigenschaften_closed sieht gut aus");
+//---------------------------------------------------------------------------------------------------------------
+function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
+    //------------------------------------------------------------------------------------------------------------
 
-            const el = shadow.getElementById("id_dialog_stab_eigenschaften") as drDialogStabEigenschaften;
-            //console.log("Querschnitt : ", el.getSelectedOptionByName());
+    const shadow = document.getElementById('id_haupt')?.shadowRoot;
+    const el = shadow?.getElementById("id_dialog_stab_eigenschaften") as drDialogStabEigenschaften | null;
 
-            // Daten eintragen in Objekt
-            const name_querschnitt = el.getSelectedOptionByName();
-            //let gelenke = Array(6)
-            const gelenke = el.getGelenke();
+    if (el && this.returnValue === "ok") {
 
-            // (picked_obj as TCAD_Stab).set_gelenke(gelenke);
+        const name_querschnitt = el.getSelectedOptionByName();
+        const gelenke = el.getGelenke();
+        const starr_a = el.getStarrA();
+        const starr_e = el.getStarrE();
+        const bettung = el.getBettung();
+        const nTeil = el.getNTeil();
+        const stab_typ = el.get_stabtyp();
 
-            const starr_a = el.getStarrA();
-            const starr_e = el.getStarrE();
-            const bettung = el.getBettung();
-            const nTeil = el.getNTeil();
+        fuer_selektierte_staebe((stab) => {
+            stab.set_bettung(bettung);
+            stab.nTeil = nTeil;
+            stab.set_name_querschnitt(name_querschnitt);
+            stab.set_starrA(starr_a);
+            stab.set_starrE(starr_e);
+            stab.set_stabtyp(stab_typ);
+            stab.set_gelenke([...gelenke]);
+        });
 
-            const stab_typ = el.get_stabtyp();
+        berechnungErforderlich(true);
+        init_cad(2);
 
-
-            for (let i = 0; i < list.size; i++) {
-                let obj = list.getNext(i) as TCAD_Stab;
-
-                if (obj.multiSelected) {
-
-                    obj.set_bettung(bettung);
-                    obj.nTeil = nTeil;
-                    obj.set_name_querschnitt(name_querschnitt);
-                    obj.set_starrA(starr_a);
-                    obj.set_starrE(starr_e);
-                    obj.set_stabtyp(stab_typ);
-                    obj.set_gelenke(gelenke);
-                }
-            }
-
-            berechnungErforderlich(true);
-            init_cad(2);
-
-        } else {
-            // Abbruch
-
-            buttons_control.reset();
-            //el.removeEventListener('keydown', keydown);
-        }
+    } else {
+        buttons_control.reset();
     }
 }
 

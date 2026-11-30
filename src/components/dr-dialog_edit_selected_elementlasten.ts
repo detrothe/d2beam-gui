@@ -130,22 +130,23 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
 
    render() {
       return html` <dialog id="dialog_edit_selected_elementloads">
-         <h2>editiere selektierte Elementlasten</h2>
+         <h2>${msg('Selektierte Elementlasten editieren')}</h2>
 
-         <sl-radio-group id="id_option" label="Wähle eine Option" name="a" value="0" @sl-change="${this._handleChange}">
-            <sl-radio value="0">nur Lastfall ändern</sl-radio>
-            <sl-radio value="1">Streckenlasten ändern</sl-radio>
-            <sl-radio value="2">alles ändern</sl-radio>
+         <sl-radio-group id="id_option" label=${msg('Was soll geändert werden?')} name="a" value="0" @sl-change="${this._handleChange}">
+            <sl-radio value="0">${msg('nur Lastfall')}</sl-radio>
+            <sl-radio value="1">${msg('nur Werte der Streckenlasten')}</sl-radio>
+            <sl-radio value="2">${msg('alles')}</sl-radio>
          </sl-radio-group>
 
-         <div id="id_div" style="display: none;">
+         <div id="id_div">
             <p>
-               neuer Lastfall :
+               ${msg('neuer Lastfall:')}
                <input type="number" id="id_lf" name="lf" pattern="[0-9]*" value="1" /> &nbsp;
             </p>
          </div>
 
          <div id="id_div_p" style="display: none;">
+            <p>${msg('Leeres Feld: Wert bleibt unverändert.')}</p>
             <p>
                p<sub>a</sub>
                <input type="number" step="any" id="id_pa" name="pa" pattern="[0-9.,eE+-]*" value="" />
@@ -155,11 +156,15 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
                [kN/m]
             </p>
          </div>
+
+         <p id="id_div_alles" style="display: none;">
+            ${msg('Im folgenden Dialog Elementlast wird der Lasttyp gewählt. Geändert werden nur die selektierten Lasten dieses Typs, alle Werte werden übernommen.')}
+         </p>
          <br />
 
          <form method="dialog">
-            <sl-button id="Anmeldung" value="ok" @click="${this._dialog_ok}">ok</sl-button>
-            <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">Abbrechen</sl-button>
+            <sl-button id="Anmeldung" value="ok" @click="${this._dialog_ok}">${msg('ok')}</sl-button>
+            <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">${msg('Abbrechen')}</sl-button>
          </form>
       </dialog>`;
    }
@@ -199,16 +204,19 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
    }
 
 
-   get_pa() {
-      const shadow = this.shadowRoot;
-      //console.log("id_x", (shadow?.getElementById("id_x") as HTMLInputElement).value);
-      let wert = Number((shadow?.getElementById("id_pa") as HTMLInputElement).value.replace(/,/g, "."));
-      return wert;
+   // null: Feld leer (oder ungültig), Wert soll unverändert bleiben
+   private _wert_oder_null(id: string): number | null {
+      const text = (this.shadowRoot?.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.').trim();
+      if (text === '') return null;
+      const wert = Number(text);
+      return isFinite(wert) ? wert : null;
    }
-   get_pe() {
-      const shadow = this.shadowRoot;
-      let wert = Number((shadow?.getElementById("id_pe") as HTMLInputElement).value.replace(/,/g, "."));
-      return wert;
+
+   get_pa(): number | null {
+      return this._wert_oder_null('id_pa');
+   }
+   get_pe(): number | null {
+      return this._wert_oder_null('id_pe');
    }
 
    set_pa(wert: number) {
@@ -230,6 +238,8 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
       el.style.display = 'none';
       el = this.shadowRoot?.getElementById('id_div_p') as HTMLDivElement;
       el.style.display = 'none';
+      el = this.shadowRoot?.getElementById('id_div_alles') as HTMLDivElement;
+      el.style.display = 'none';
 
       if (wert === '0') {
          let el = this.shadowRoot?.getElementById('id_div') as HTMLDivElement;
@@ -237,8 +247,9 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
       } else if (wert === '1') {
          let el = this.shadowRoot?.getElementById('id_div_p') as HTMLDivElement;
          el.style.display = 'block';
+      } else if (wert === '2') {
+         let el = this.shadowRoot?.getElementById('id_div_alles') as HTMLElement;
+         el.style.display = 'block';
       }
-
-      this.shadowRoot?.getElementById('OK')?.focus();
    }
 }

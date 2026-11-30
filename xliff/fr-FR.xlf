@@ -2236,6 +2236,78 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten</source>
   <target>Saisie de déplacements imposés (translations, rotation) sur des nœuds existants</target>
 </trans-unit>
+<trans-unit id="sd5b16a1993991254">
+  <source>Selektierte Elementlasten editieren</source>
+  <target>Modifier les charges d’élément sélectionnées</target>
+</trans-unit>
+<trans-unit id="sda7f6c0ef591862d">
+  <source>Was soll geändert werden?</source>
+  <target>Que faut-il modifier ?</target>
+</trans-unit>
+<trans-unit id="s03940a1a5ef94b17">
+  <source>nur Lastfall</source>
+  <target>cas de charge uniquement</target>
+</trans-unit>
+<trans-unit id="s76e14b5ca17b788c">
+  <source>nur Werte der Streckenlasten</source>
+  <target>valeurs des charges réparties uniquement</target>
+</trans-unit>
+<trans-unit id="s69ad83bb739e6880">
+  <source>alles</source>
+  <target>tout</target>
+</trans-unit>
+<trans-unit id="sdab91270143d40a1">
+  <source>neuer Lastfall:</source>
+  <target>nouveau cas de charge :</target>
+</trans-unit>
+<trans-unit id="s5c0a712a009487bb">
+  <source>Leeres Feld: Wert bleibt unverändert.</source>
+  <target>Champ vide : la valeur reste inchangée.</target>
+</trans-unit>
+<trans-unit id="sf359137ce86cc101">
+  <source>Im folgenden Dialog Elementlast wird der Lasttyp gewählt. Geändert werden nur die selektierten Lasten dieses Typs, alle Werte werden übernommen.</source>
+  <target>Le type de charge est choisi dans la boîte de dialogue Charge d’élément qui suit. Seules les charges sélectionnées de ce type sont modifiées, toutes les valeurs sont reprises.</target>
+</trans-unit>
+<trans-unit id="se76d7213963fa51b">
+  <source>Selektierte Stäbe editieren</source>
+  <target>Modifier les barres sélectionnées</target>
+</trans-unit>
+<trans-unit id="s62f26397145e5cee">
+  <source>Anzahl selektierter Stäbe: <x id="0" equiv-text="${this.nStaebe}"/></source>
+  <target>Nombre de barres sélectionnées : <x id="0" equiv-text="${this.nStaebe}"/></target>
+</trans-unit>
+<trans-unit id="s41c707759884c3e0">
+  <source>nur FE-Elementteilung</source>
+  <target>subdivision en éléments finis uniquement</target>
+</trans-unit>
+<trans-unit id="s7403178e54879d16">
+  <source>nur Querschnitt</source>
+  <target>section uniquement</target>
+</trans-unit>
+<trans-unit id="sb7952b4979ef011c">
+  <source>alle Stab-Eigenschaften</source>
+  <target>toutes les propriétés de barre</target>
+</trans-unit>
+<trans-unit id="s0d0f30d48650df9d">
+  <source>Im folgenden Dialog werden alle Werte (Querschnitt, Art des Stabes, Gelenke, starre Enden, Bettung, Teilung) für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.</source>
+  <target>Toutes les valeurs de la boîte de dialogue suivante (section, type de barre, articulations, extrémités rigides, appui élastique, subdivision) sont reprises pour toutes les barres sélectionnées. Elle est préremplie avec les valeurs de la première barre sélectionnée.</target>
+</trans-unit>
+<trans-unit id="sc1c9c31fae7a2821">
+  <source>Selektierte Lager können nicht gemeinsam editiert werden. Bitte einzeln mit dem Button Element auswählen ändern.</source>
+  <target>Les appuis sélectionnés ne peuvent pas être modifiés ensemble. Modifie-les un par un avec le bouton Sélectionner un élément.</target>
+</trans-unit>
+<trans-unit id="s7985fd4d5128f4c8">
+  <source>Es sind keine Elemente selektiert.</source>
+  <target>Aucun élément n’est sélectionné.</target>
+</trans-unit>
+<trans-unit id="s8583e070afa24169">
+  <source>Lastfall muss eine ganze Zahl größer 0 sein</source>
+  <target>Le cas de charge doit être un entier supérieur à 0</target>
+</trans-unit>
+<trans-unit id="s33bd447991458fab">
+  <source>Anzahl Elemente muss eine ganze Zahl größer 0 sein</source>
+  <target>Le nombre d’éléments doit être un entier supérieur à 0</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

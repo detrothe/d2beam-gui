@@ -2237,6 +2237,78 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten</source>
   <target>Introducción de deformaciones impuestas en nudos existentes (desplazamientos, giro)</target>
 </trans-unit>
+<trans-unit id="sd5b16a1993991254">
+  <source>Selektierte Elementlasten editieren</source>
+  <target>Editar cargas de elemento seleccionadas</target>
+</trans-unit>
+<trans-unit id="sda7f6c0ef591862d">
+  <source>Was soll geändert werden?</source>
+  <target>¿Qué se debe cambiar?</target>
+</trans-unit>
+<trans-unit id="s03940a1a5ef94b17">
+  <source>nur Lastfall</source>
+  <target>solo caso de carga</target>
+</trans-unit>
+<trans-unit id="s76e14b5ca17b788c">
+  <source>nur Werte der Streckenlasten</source>
+  <target>solo valores de las cargas repartidas</target>
+</trans-unit>
+<trans-unit id="s69ad83bb739e6880">
+  <source>alles</source>
+  <target>todo</target>
+</trans-unit>
+<trans-unit id="sdab91270143d40a1">
+  <source>neuer Lastfall:</source>
+  <target>nuevo caso de carga:</target>
+</trans-unit>
+<trans-unit id="s5c0a712a009487bb">
+  <source>Leeres Feld: Wert bleibt unverändert.</source>
+  <target>Campo vacío: el valor no cambia.</target>
+</trans-unit>
+<trans-unit id="sf359137ce86cc101">
+  <source>Im folgenden Dialog Elementlast wird der Lasttyp gewählt. Geändert werden nur die selektierten Lasten dieses Typs, alle Werte werden übernommen.</source>
+  <target>En el siguiente diálogo de carga de elemento se elige el tipo de carga. Solo se modifican las cargas seleccionadas de este tipo; se aplican todos los valores.</target>
+</trans-unit>
+<trans-unit id="se76d7213963fa51b">
+  <source>Selektierte Stäbe editieren</source>
+  <target>Editar barras seleccionadas</target>
+</trans-unit>
+<trans-unit id="s62f26397145e5cee">
+  <source>Anzahl selektierter Stäbe: <x id="0" equiv-text="${this.nStaebe}"/></source>
+  <target>Número de barras seleccionadas: <x id="0" equiv-text="${this.nStaebe}"/></target>
+</trans-unit>
+<trans-unit id="s41c707759884c3e0">
+  <source>nur FE-Elementteilung</source>
+  <target>solo división en elementos finitos</target>
+</trans-unit>
+<trans-unit id="s7403178e54879d16">
+  <source>nur Querschnitt</source>
+  <target>solo sección</target>
+</trans-unit>
+<trans-unit id="sb7952b4979ef011c">
+  <source>alle Stab-Eigenschaften</source>
+  <target>todas las propiedades de barra</target>
+</trans-unit>
+<trans-unit id="s0d0f30d48650df9d">
+  <source>Im folgenden Dialog werden alle Werte (Querschnitt, Art des Stabes, Gelenke, starre Enden, Bettung, Teilung) für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.</source>
+  <target>Todos los valores del siguiente diálogo (sección, tipo de barra, articulaciones, extremos rígidos, lecho elástico, división) se aplican a todas las barras seleccionadas. Viene precargado con los valores de la primera barra seleccionada.</target>
+</trans-unit>
+<trans-unit id="sc1c9c31fae7a2821">
+  <source>Selektierte Lager können nicht gemeinsam editiert werden. Bitte einzeln mit dem Button Element auswählen ändern.</source>
+  <target>Los apoyos seleccionados no se pueden editar juntos. Cámbialos uno a uno con el botón Seleccionar elemento.</target>
+</trans-unit>
+<trans-unit id="s7985fd4d5128f4c8">
+  <source>Es sind keine Elemente selektiert.</source>
+  <target>No hay elementos seleccionados.</target>
+</trans-unit>
+<trans-unit id="s8583e070afa24169">
+  <source>Lastfall muss eine ganze Zahl größer 0 sein</source>
+  <target>El caso de carga debe ser un número entero mayor que 0</target>
+</trans-unit>
+<trans-unit id="s33bd447991458fab">
+  <source>Anzahl Elemente muss eine ganze Zahl größer 0 sein</source>
+  <target>El número de elementos debe ser un número entero mayor que 0</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
