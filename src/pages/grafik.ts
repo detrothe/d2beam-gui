@@ -1023,6 +1023,15 @@ function mouseup(ev: any) {
 
 
 //--------------------------------------------------------------------------------------------------------
+function ergebnislinien_angezeigt(): boolean {
+    //----------------------------------------------------------------------------------------------------
+    // Verformungen, Zustandslinien, Eigenformen usw. sichtbar? (dann keine Hervorhebung der Stabgruppe)
+    return show_verformungen || show_eigenformen || show_momentenlinien || show_querkraftlinien ||
+        show_normalkraftlinien || show_schiefstellung || show_stabvorverformung || show_gesamtverformung ||
+        show_bodenpressung || show_dyn_eigenformen || show_dyn_animate_eigenformen || werte.length > 0
+}
+
+//--------------------------------------------------------------------------------------------------------
 function stabgruppe_hervorheben(x0: number, z0: number) {
     //----------------------------------------------------------------------------------------------------
     // Liegt ein geteilter Stab innerhalb der Cursorfangweite, werden alle aus ihm generierten
@@ -1030,6 +1039,7 @@ function stabgruppe_hervorheben(x0: number, z0: number) {
 
     let stab_nr = -1
     let min_abstand2 = get_fangweite_cursor_org() ** 2
+    if (ergebnislinien_angezeigt()) min_abstand2 = -1   // nur beim reinen System, sonst zu unruhig
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!element[ielem]?.isActive) continue
         const ax = tr.xPix(element[ielem].x1), az = tr.zPix(element[ielem].z1)
