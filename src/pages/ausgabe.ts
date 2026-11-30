@@ -38,13 +38,14 @@ import { prot_eingabe } from "./prot_eingabe"
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
 
 //---------------------------------------------------------------------------------------------------------------
-// Spalte „Extremwert“ im Tabellenkopf der Schnittgrößen
-function spalte_extremwert(table: HTMLTableElement, row: HTMLTableRowElement, klasse: string) {
+// Spalte „Extremwert“ im Tabellenkopf der Schnittgrößen: ohne Überschrift und ohne eigene Hintergrundfarbe
+// (passt so auch zum Dark Mode), feste Breite, damit alle Tabellen gleich aussehen
+function spalte_extremwert(table: HTMLTableElement, row: HTMLTableRowElement, _klasse: string) {
     const th = table.tHead!.appendChild(document.createElement("th"));
     th.innerHTML = '';
     th.title = msg('lokales Maximum bzw. Minimum der Schnittgröße entlang des Stabes (Wert fett)')
-    th.setAttribute("class", klasse);
-    th.style.width = 'auto'
+    th.style.width = '7.5rem'
+    th.style.backgroundColor = 'transparent'
     row.appendChild(th);
 }
 
@@ -52,11 +53,11 @@ function spalte_extremwert(table: HTMLTableElement, row: HTMLTableRowElement, kl
 function zelle_extremwert(newRow: HTMLTableRowElement, index: number, text: string) {
     const cell = newRow.insertCell(index);
     cell.appendChild(document.createTextNode(text));
-    cell.setAttribute("class", "table_cell_mitte");
-    cell.style.width = 'auto'
+    cell.style.width = '7.5rem'
+    cell.style.textAlign = 'left'
     cell.style.whiteSpace = 'nowrap'
     cell.style.paddingLeft = '0.5rem'
-    cell.style.paddingRight = '0.5rem'
+    cell.style.backgroundColor = 'transparent'
 }
 
 // Spalte j (1 = N, 2 = V, 3 = M) ist an dieser Stelle ein Extremwert
