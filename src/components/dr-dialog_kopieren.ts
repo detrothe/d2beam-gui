@@ -4,7 +4,6 @@ import {msg, localized} from '@lit/localize';
 
 import { SlCheckbox, SlRadioGroup, SlSelect } from '@shoelace-style/shoelace';
 
-import '../components/dr-dialog_kopieren';
 
 @localized()
 @customElement('dr-dialog_kopieren')
@@ -132,16 +131,16 @@ export class drDialogKopieren extends LitElement {
 
   render() {
     return html` <dialog id="dialog_kopieren">
-         <h2>selektierte Elemente kopieren</h2>
+         <h2>${msg('Selektierte Elemente kopieren')}</h2>
 
          <p>
-            Anzahl der Kopien :
+            ${msg('Anzahl der Kopien:')}
             <input type="number" id="id_ncopies" name="copy" pattern="[0-9.,eE+-]*" value="1" />
          </p>
 
-         <sl-radio-group id="id_typ" label="Wähle eine Option für Kopiervektor" name="a" value="1" @sl-change="${this._handleChange}">
-            <sl-radio value="0">Eingabe von dx,dz</sl-radio>
-            <sl-radio id="id_typ_einzellasten" value="1">grafische Eingabe des Vektors</sl-radio>
+         <sl-radio-group id="id_typ" label=${msg('Kopiervektor')} name="a" value="1" @sl-change="${this._handleChange}">
+            <sl-radio value="0">${msg('Eingabe von dx, dz')}</sl-radio>
+            <sl-radio id="id_typ_einzellasten" value="1">${msg('grafisch: Anfangs- und Endpunkt picken')}</sl-radio>
          </sl-radio-group>
 
          <div id="id_div" style="display: none;">
@@ -155,14 +154,14 @@ export class drDialogKopieren extends LitElement {
             </p>
          </div>
          <p>
-            <sl-checkbox id="id_copy_eload">Elementlasten mitkopieren</sl-checkbox>
+            <sl-checkbox id="id_copy_eload">${msg('Elementlasten der Stäbe mitkopieren')}</sl-checkbox>
          </p>
 
          <br />
 
          <form method="dialog">
-            <sl-button id="Anmeldung" value="ok" @click="${this._dialog_ok}">ok</sl-button>
-            <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">Abbrechen</sl-button>
+            <sl-button id="Anmeldung" value="ok" @click="${this._dialog_ok}">${msg('ok')}</sl-button>
+            <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">${msg('Abbrechen')}</sl-button>
          </form>
       </dialog>`;
   }
@@ -191,9 +190,11 @@ export class drDialogKopieren extends LitElement {
     el.checked = wert;
   }
 
+  /** Anzahl der Kopien, ganze Zahl >= 1; 0 bei ungültiger Eingabe */
   get_ncopies() {
     let el = this.shadowRoot?.getElementById('id_ncopies') as HTMLInputElement;
-    return Number(el.value);
+    const wert = Number(el.value.replace(/,/g, '.'));
+    return Number.isInteger(wert) && wert >= 1 ? wert : 0;
   }
 
   set_ncopies(wert: number) {
@@ -203,7 +204,8 @@ export class drDialogKopieren extends LitElement {
 
   get_dx() {
     let el = this.shadowRoot?.getElementById('id_dx') as HTMLInputElement;
-    return Number(el.value);
+    const wert = Number(el.value.replace(/,/g, '.'));
+    return isFinite(wert) ? wert : 0;
   }
 
   set_dx(wert: number) {
@@ -213,7 +215,8 @@ export class drDialogKopieren extends LitElement {
 
   get_dz() {
     let el = this.shadowRoot?.getElementById('id_dz') as HTMLInputElement;
-    return Number(el.value);
+    const wert = Number(el.value.replace(/,/g, '.'));
+    return isFinite(wert) ? wert : 0;
   }
 
   set_dz(wert: number) {
@@ -244,7 +247,5 @@ export class drDialogKopieren extends LitElement {
       let el = this.shadowRoot?.getElementById('id_div') as HTMLDivElement;
       el.style.display = 'none';
     }
-
-    this.shadowRoot?.getElementById('OK')?.focus();
   }
 }

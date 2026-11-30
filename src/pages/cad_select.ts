@@ -12,7 +12,7 @@ import { CAD_COPY_SELECTED, CAD_KNLAST, CAD_KNMASSE, CAD_KNOTVERFORMUNG, CAD_LAG
 import { buttons_control, drawer_1_control, set_help_text, showDialog_elementlast, showDialog_knotenlast, showDialog_knotenmasse, showDialog_lager, read_lager_dialog, uebernimm_lagerwerte, write_elementlast_dialog, write_knotenlast_dialog, write_knotenmasse_dialog, write_lager_dialog } from "./cad_buttons"
 import { draw_knotenlast, draw_knotenmasse, draw_lager, drawStab } from "./cad_draw_elemente"
 import { find_max_Lastfall, find_maxValues_eloads, set_max_lastfall } from "./cad_draw_elementlasten"
-import { showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung"
+import { CNodeDisp, draw_knotenverformung, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung"
 import { add_cad_node, add_element_nodes, find_nearest_stab_node, get_cad_node_X, get_cad_node_Z } from "./cad_node"
 import { TCAD_Element, TCAD_ElLast, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"
 import { berechnungErforderlich } from "./globals"
@@ -101,13 +101,23 @@ export function unselect_all_button() {
 
 
 //------------------------------------------------------------------------------------------------------
+function kopierbares_selektiert(): boolean {
+    //----------------------------------------------------------------------------------------------------
+    for (const o of list) {
+        if (o.multiSelected && [CAD_STAB, CAD_LAGER, CAD_KNLAST, CAD_KNMASSE, CAD_KNOTVERFORMUNG].includes(o.elTyp)) return true;
+    }
+    return false;
+}
+
+//------------------------------------------------------------------------------------------------------
 export function copy_selected_button() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in unselect_all_button")
-
-    if (buttons_control.select_multi_aktiv) {
+    if (buttons_control.copy_selected_aktiv) {
         buttons_control.reset(0)
+    } else if (!kopierbares_selektiert()) {
+        buttons_control.reset()
+        alertdialog('ok', msg('Es sind keine Elemente zum Kopieren selektiert (Stäbe, Lager, Knotenlasten, Knotenmassen, Knotenverformungen).'));
     } else {
         buttons_control.reset(0)
         buttons_control.copy_selected_aktiv = true
@@ -139,10 +149,14 @@ export function copy_selected(dx0: number, dz0: number) {
 
     let fehler_stab = false;
 
-    //console.log("in copy_selected", dx0, dz0)
     if (ncopies < 1) return;
+    if (dx0 * dx0 + dz0 * dz0 < 0.01 * 0.01) {
+        alertdialog('ok', msg('Der Kopiervektor ist null, es wurde nichts kopiert.'));
+        return;
+    }
 
     let lsize = list.size
+    const lsize_vorher = lsize;
 
     for (let i = 0; i < lsize; i++) {
         let obj = list.getNext(i) as TCAD_Element;
@@ -155,7 +169,7 @@ export function copy_selected(dx0: number, dz0: number) {
                 let z2 = get_cad_node_Z((obj as TCAD_Stab).index2)
 
                 let dx = dx0, dz = dz0;
-                for (let i = 0; i < ncopies; i++) {
+                for (let k = 0; k < ncopies; k++) {
                     let index1 = add_cad_node(x1 + dx, z1 + dz, 1);
                     let index2 = add_cad_node(x2 + dx, z2 + dz, 1);
                     if (check_doppelter_Stab(index1, index2)) {
@@ -219,116 +233,127 @@ export function copy_selected(dx0: number, dz0: number) {
         }
     }
 
+    // Knotenelemente: jede Kopie bekommt eigene Datenobjekte (sonst ändert Editieren einer Kopie alle)
     let fehler_masse = false;
     let fehler_lager = false;
+    let fehler_doppelt = false;      // gleiche Knotenlast/-verformung lag dort schon
+    let fehler_kein_knoten = false;  // am Zielort kein Knoten mit Stab
     lsize = list.size
     for (let i = 0; i < lsize; i++) {
         let obj = list.getAt(i) as TCAD_Element;  // wegen innerer Schleife kein getNext möglich
-        if (obj.multiSelected) {
+        if (!obj.multiSelected) continue;
+        if (obj.elTyp !== CAD_KNMASSE && obj.elTyp !== CAD_LAGER && obj.elTyp !== CAD_KNLAST && obj.elTyp !== CAD_KNOTVERFORMUNG) continue;
+
+        const x1 = get_cad_node_X(obj.index1)
+        const z1 = get_cad_node_Z(obj.index1)
+
+        let dx = dx0, dz = dz0;
+        for (let k = 0; k < ncopies; k++) {
+            const index = stabknoten_an(x1 + dx, z1 + dz);
+            dx += dx0;
+            dz += dz0;
+            if (index < 0) { fehler_kein_knoten = true; continue; }
+
+            let el: TCAD_Element | null = null;
+            let group: any = null;
+
             if (obj.elTyp === CAD_KNMASSE) {
-                let x1 = get_cad_node_X((obj as TCAD_Knotenmasse).index1)
-                let z1 = get_cad_node_Z((obj as TCAD_Knotenmasse).index1)
-                let masse = new TMass();
+                if (check_doppelte_Masse(index)) { fehler_masse = true; continue; }
+                const masse = new TMass();
                 masse.mass = (obj as TCAD_Knotenmasse).masse.mass;
                 masse.theta = (obj as TCAD_Knotenmasse).masse.theta;
-
-                let dx = dx0, dz = dz0;
-                for (let i = 0; i < ncopies; i++) {
-                    let index = find_nearest_stab_node(x1 + dx, z1 + dz);
-                    let vorhanden = check_doppelte_Masse(index);
-
-                    if (index > -1) {
-                        if (vorhanden) {
-                            fehler_masse = true;
-                        } else {
-                            let group = null;
-                            const el = new TCAD_Knotenmasse(group, index, masse, CAD_KNMASSE);
-                            list.append(el);
-                            add_element_nodes(index);
-
-                            group = draw_knotenmasse(tr, el, get_cad_node_X(index), get_cad_node_Z(index));
-                            two.add(group);
-                            el.setTwoObj(group);
-                        }
-                    }
-                    dx += dx0;
-                    dz += dz0;
-                }
+                el = new TCAD_Knotenmasse(null, index, masse, CAD_KNMASSE);
+                group = draw_knotenmasse(tr, el as TCAD_Knotenmasse, get_cad_node_X(index), get_cad_node_Z(index));
             }
             else if (obj.elTyp === CAD_LAGER) {
-                let x1 = get_cad_node_X((obj as TCAD_Lager).index1)
-                let z1 = get_cad_node_Z((obj as TCAD_Lager).index1)
-                let node = new TNode();
-                for (let j = 0; j < 3; j++) node.L_org[j] = (obj as TCAD_Lager).node.L_org[j];
-                node.kx = (obj as TCAD_Lager).node.kx;
-                node.kz = (obj as TCAD_Lager).node.kz;
-                node.kphi = (obj as TCAD_Lager).node.kphi;
-                node.phi = (obj as TCAD_Lager).node.phi;
-
-                let dx = dx0, dz = dz0;
-                for (let i = 0; i < ncopies; i++) {
-                    let index = find_nearest_stab_node(x1 + dx, z1 + dz);
-                    if (index > -1) {
-                        let vorhanden = check_doppeltes_Lager(index)
-                        if (vorhanden) {
-                            fehler_lager = true;
-                        } else {
-                            let group = null;
-                            const el = new TCAD_Lager(group, index, node, CAD_LAGER);
-                            list.append(el);
-                            add_element_nodes(index);
-
-                            group = draw_lager(tr, el);
-                            two.add(group);
-                            el.setTwoObj(group);
-                        }
-                    }
-                    dx += dx0;
-                    dz += dz0;
-                }
+                if (check_doppeltes_Lager(index)) { fehler_lager = true; continue; }
+                const node = new TNode();
+                uebernimm_lagerwerte((obj as TCAD_Lager).node, node);
+                el = new TCAD_Lager(null, index, node, CAD_LAGER);
+                group = draw_lager(tr, el as TCAD_Lager);
             }
             else if (obj.elTyp === CAD_KNLAST) {
-                let x1 = get_cad_node_X((obj as TCAD_Knotenlast).index1)
-                let z1 = get_cad_node_Z((obj as TCAD_Knotenlast).index1)
-                let knlast = new TLoads();
-                for (let j = 0; j < 3; j++) knlast.p[j] = (obj as TCAD_Knotenlast).knlast.p[j];
-                knlast.lf = (obj as TCAD_Knotenlast).knlast.lf;
-                knlast.Px_org = (obj as TCAD_Knotenlast).knlast.Px_org;
-                knlast.Pz_org = (obj as TCAD_Knotenlast).knlast.Pz_org;
-                knlast.alpha = (obj as TCAD_Knotenlast).knlast.alpha;
-                knlast.Px = (obj as TCAD_Knotenlast).knlast.Px;
-                knlast.Pz = (obj as TCAD_Knotenlast).knlast.Pz;
-
-                let dx = dx0, dz = dz0;
-                for (let i = 0; i < ncopies; i++) {
-                    let index = find_nearest_stab_node(x1 + dx, z1 + dz);
-                    if (index > -1) {
-                        let group = null;
-                        const el = new TCAD_Knotenlast(group, index, knlast, CAD_KNLAST);
-                        list.append(el);
-                        add_element_nodes(index);
-
-                        group = draw_knotenlast(tr, el, index, 1, 0, true);
-                        two.add(group);
-                        el.setTwoObj(group);
-                    }
-                    dx += dx0;
-                    dz += dz0;
-                }
+                const org = (obj as TCAD_Knotenlast).knlast;
+                if (gleiche_knotenlast_vorhanden(index, org)) { fehler_doppelt = true; continue; }
+                const knlast = new TLoads();
+                for (let j = 0; j < 3; j++) knlast.p[j] = org.p[j];
+                knlast.lf = org.lf;
+                knlast.Px_org = org.Px_org;
+                knlast.Pz_org = org.Pz_org;
+                knlast.alpha = org.alpha;
+                knlast.Px = org.Px;
+                knlast.Pz = org.Pz;
+                el = new TCAD_Knotenlast(null, index, knlast, CAD_KNLAST);
+                group = draw_knotenlast(tr, el as TCAD_Knotenlast, index, 1, 0, true);
             }
+            else {   // CAD_KNOTVERFORMUNG
+                const org = (obj as TCAD_Knotenverformung).nodeDisp;
+                if (gleiche_knotenverformung_vorhanden(index, org)) { fehler_doppelt = true; continue; }
+                const nodeDisp = new CNodeDisp();
+                nodeDisp.lf = org.lf;
+                nodeDisp.dispx0 = org.dispx0;
+                nodeDisp.dispz0 = org.dispz0;
+                nodeDisp.phi0 = org.phi0;
+                el = new TCAD_Knotenverformung(null, index, nodeDisp, CAD_KNOTVERFORMUNG);
+                group = draw_knotenverformung(tr, el as TCAD_Knotenverformung, 1, 0, true);
+            }
+
+            list.append(el);
+            add_element_nodes(index);
+            two.add(group);
+            el.setTwoObj(group);
         }
     }
-    if (fehler_stab) {
-        alertdialog('ok', msg('Mindestens ein Stab wurde nicht kopiert, weil zwischen den Zielknoten bereits ein Stab vorhanden ist.'));
-    }
-    if (fehler_masse) {
-        alertdialog('ok', msg('einer oder mehrere Knoten hat(haben) schon eine Knotenmasse, nur eine Masse pro Knoten ist zulässig, es erfolgte keine Änderung bei den betroffenen Knoten.'));
-    }
-    if (fehler_lager) {
-        alertdialog('ok', msg('einer oder mehrere Knoten hat(haben) schon eine Lagerung, nur ein Lager pro Knoten ist zulässig, es erfolgte keine Änderung bei den betroffenen Knoten.'));
+
+    // alle Hinweise in einer Meldung, nicht mehrere Dialoge übereinander
+    const hinweise: string[] = [];
+    if (fehler_stab) hinweise.push(msg('Mindestens ein Stab wurde nicht kopiert, weil zwischen den Zielknoten bereits ein Stab vorhanden ist.'));
+    if (fehler_masse) hinweise.push(msg('einer oder mehrere Knoten hat(haben) schon eine Knotenmasse, nur eine Masse pro Knoten ist zulässig, es erfolgte keine Änderung bei den betroffenen Knoten.'));
+    if (fehler_lager) hinweise.push(msg('einer oder mehrere Knoten hat(haben) schon eine Lagerung, nur ein Lager pro Knoten ist zulässig, es erfolgte keine Änderung bei den betroffenen Knoten.'));
+    if (fehler_doppelt) hinweise.push(msg('Mindestens eine Knotenlast oder Knotenverformung wurde nicht kopiert, weil am Zielknoten bereits eine gleiche vorhanden ist.'));
+    if (fehler_kein_knoten) hinweise.push(msg('Mindestens ein Lager, eine Knotenlast, Knotenmasse oder Knotenverformung wurde nicht kopiert, weil am Zielort kein Knoten mit Stab liegt.'));
+    if (hinweise.length > 0) alertdialog('ok', hinweise.join('<br><br>'));
+
+    if (list.size > lsize_vorher) {
+        find_max_Lastfall();
+        find_maxValues_eloads();
+        berechnungErforderlich(true);
     }
     two.update();
 
+}
+
+//------------------------------------------------------------------------------------------------------
+function stabknoten_an(x: number, z: number): number {
+    //----------------------------------------------------------------------------------------------------
+    // Knoten mit Stab genau an (x, z), gleiche Toleranz wie add_cad_node (1 cm);
+    // nicht die Fangweite des Cursors, sonst würde je nach Zoom ein Nachbarknoten getroffen
+    const index = find_nearest_stab_node(x, z);
+    if (index < 0) return -1;
+    const ddx = get_cad_node_X(index) - x, ddz = get_cad_node_Z(index) - z;
+    return ddx * ddx + ddz * ddz < 0.01 * 0.01 ? index : -1;
+}
+
+//------------------------------------------------------------------------------------------------------
+function gleiche_knotenlast_vorhanden(index: number, last: TLoads): boolean {
+    //----------------------------------------------------------------------------------------------------
+    for (const o of list) {
+        if (o.elTyp !== CAD_KNLAST || o.index1 !== index) continue;
+        const k = (o as TCAD_Knotenlast).knlast;
+        if (k.lf === last.lf && k.Px_org === last.Px_org && k.Pz_org === last.Pz_org && k.p[2] === last.p[2] && k.alpha === last.alpha) return true;
+    }
+    return false;
+}
+
+//------------------------------------------------------------------------------------------------------
+function gleiche_knotenverformung_vorhanden(index: number, v: CNodeDisp): boolean {
+    //----------------------------------------------------------------------------------------------------
+    for (const o of list) {
+        if (o.elTyp !== CAD_KNOTVERFORMUNG || o.index1 !== index) continue;
+        const d = (o as TCAD_Knotenverformung).nodeDisp;
+        if (d.lf === v.lf && d.dispx0 === v.dispx0 && d.dispz0 === v.dispz0 && d.phi0 === v.phi0) return true;
+    }
+    return false;
 }
 
 
@@ -377,7 +402,12 @@ function dialog_kopieren_closed(this: any, e: any) {
 
             copy_option = el.get_option();
 
-            if (copy_option === 0) {
+            if (ncopies < 1) {
+                alertdialog('ok', msg('Anzahl der Kopien muss eine ganze Zahl größer 0 sein'));
+                buttons_control.reset();
+                drawer_1_control.reset();
+            }
+            else if (copy_option === 0) {
                 dx_copy = el.get_dx();
                 dz_copy = el.get_dz();
                 copy_selected(dx_copy, dz_copy);

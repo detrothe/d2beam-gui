@@ -2304,6 +2304,50 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Anzahl Elemente muss eine ganze Zahl größer 0 sein</source>
   <target>Le nombre d’éléments doit être un entier supérieur à 0</target>
 </trans-unit>
+<trans-unit id="se29d22386b23685c">
+  <source>Selektierte Elemente kopieren</source>
+  <target>Copier les éléments sélectionnés</target>
+</trans-unit>
+<trans-unit id="sf43998d4a49dd7dc">
+  <source>Anzahl der Kopien:</source>
+  <target>Nombre de copies :</target>
+</trans-unit>
+<trans-unit id="sd49e11a230cfff30">
+  <source>Kopiervektor</source>
+  <target>Vecteur de copie</target>
+</trans-unit>
+<trans-unit id="s7366d76f9ee9ed3d">
+  <source>Eingabe von dx, dz</source>
+  <target>saisie de dx, dz</target>
+</trans-unit>
+<trans-unit id="sce7ccd08fd34d45d">
+  <source>grafisch: Anfangs- und Endpunkt picken</source>
+  <target>graphiquement : choisir le point de départ et le point d’arrivée</target>
+</trans-unit>
+<trans-unit id="sd3952cb3e7475d68">
+  <source>Elementlasten der Stäbe mitkopieren</source>
+  <target>copier aussi les charges d’élément des barres</target>
+</trans-unit>
+<trans-unit id="s359c693b4263cada">
+  <source>Es sind keine Elemente zum Kopieren selektiert (Stäbe, Lager, Knotenlasten, Knotenmassen, Knotenverformungen).</source>
+  <target>Aucun élément à copier n’est sélectionné (barres, appuis, charges nodales, masses nodales, déplacements imposés des nœuds).</target>
+</trans-unit>
+<trans-unit id="s8117fb676f0ee136">
+  <source>Der Kopiervektor ist null, es wurde nichts kopiert.</source>
+  <target>Le vecteur de copie est nul, rien n’a été copié.</target>
+</trans-unit>
+<trans-unit id="scaa529efe71c7d37">
+  <source>Mindestens eine Knotenlast oder Knotenverformung wurde nicht kopiert, weil am Zielknoten bereits eine gleiche vorhanden ist.</source>
+  <target>Au moins une charge nodale ou un déplacement imposé n’a pas été copié, car un élément identique existe déjà au nœud cible.</target>
+</trans-unit>
+<trans-unit id="s8102d242dea7923c">
+  <source>Mindestens ein Lager, eine Knotenlast, Knotenmasse oder Knotenverformung wurde nicht kopiert, weil am Zielort kein Knoten mit Stab liegt.</source>
+  <target>Au moins un appui, une charge nodale, une masse nodale ou un déplacement imposé n’a pas été copié, car il n’y a pas de nœud avec barre à l’emplacement cible.</target>
+</trans-unit>
+<trans-unit id="sb76f9f2aa1297197">
+  <source>Anzahl der Kopien muss eine ganze Zahl größer 0 sein</source>
+  <target>Le nombre de copies doit être un entier supérieur à 0</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

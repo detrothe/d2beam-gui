@@ -2304,6 +2304,50 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Anzahl Elemente muss eine ganze Zahl größer 0 sein</source>
   <target>Il numero di elementi deve essere un intero maggiore di 0</target>
 </trans-unit>
+<trans-unit id="se29d22386b23685c">
+  <source>Selektierte Elemente kopieren</source>
+  <target>Copia elementi selezionati</target>
+</trans-unit>
+<trans-unit id="sf43998d4a49dd7dc">
+  <source>Anzahl der Kopien:</source>
+  <target>Numero di copie:</target>
+</trans-unit>
+<trans-unit id="sd49e11a230cfff30">
+  <source>Kopiervektor</source>
+  <target>Vettore di copia</target>
+</trans-unit>
+<trans-unit id="s7366d76f9ee9ed3d">
+  <source>Eingabe von dx, dz</source>
+  <target>inserimento di dx, dz</target>
+</trans-unit>
+<trans-unit id="sce7ccd08fd34d45d">
+  <source>grafisch: Anfangs- und Endpunkt picken</source>
+  <target>graficamente: selezionare punto iniziale e finale</target>
+</trans-unit>
+<trans-unit id="sd3952cb3e7475d68">
+  <source>Elementlasten der Stäbe mitkopieren</source>
+  <target>copia anche i carichi sugli elementi delle aste</target>
+</trans-unit>
+<trans-unit id="s359c693b4263cada">
+  <source>Es sind keine Elemente zum Kopieren selektiert (Stäbe, Lager, Knotenlasten, Knotenmassen, Knotenverformungen).</source>
+  <target>Nessun elemento da copiare è selezionato (aste, vincoli, carichi nodali, masse nodali, spostamenti impressi dei nodi).</target>
+</trans-unit>
+<trans-unit id="s8117fb676f0ee136">
+  <source>Der Kopiervektor ist null, es wurde nichts kopiert.</source>
+  <target>Il vettore di copia è nullo, non è stato copiato nulla.</target>
+</trans-unit>
+<trans-unit id="scaa529efe71c7d37">
+  <source>Mindestens eine Knotenlast oder Knotenverformung wurde nicht kopiert, weil am Zielknoten bereits eine gleiche vorhanden ist.</source>
+  <target>Almeno un carico nodale o spostamento impresso non è stato copiato perché nel nodo di destinazione ne esiste già uno uguale.</target>
+</trans-unit>
+<trans-unit id="s8102d242dea7923c">
+  <source>Mindestens ein Lager, eine Knotenlast, Knotenmasse oder Knotenverformung wurde nicht kopiert, weil am Zielort kein Knoten mit Stab liegt.</source>
+  <target>Almeno un vincolo, carico nodale, massa nodale o spostamento impresso non è stato copiato perché nella posizione di destinazione non c’è alcun nodo con un’asta.</target>
+</trans-unit>
+<trans-unit id="sb76f9f2aa1297197">
+  <source>Anzahl der Kopien muss eine ganze Zahl größer 0 sein</source>
+  <target>Il numero di copie deve essere un intero maggiore di 0</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -2305,6 +2305,50 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Anzahl Elemente muss eine ganze Zahl größer 0 sein</source>
   <target>El número de elementos debe ser un número entero mayor que 0</target>
 </trans-unit>
+<trans-unit id="se29d22386b23685c">
+  <source>Selektierte Elemente kopieren</source>
+  <target>Copiar elementos seleccionados</target>
+</trans-unit>
+<trans-unit id="sf43998d4a49dd7dc">
+  <source>Anzahl der Kopien:</source>
+  <target>Número de copias:</target>
+</trans-unit>
+<trans-unit id="sd49e11a230cfff30">
+  <source>Kopiervektor</source>
+  <target>Vector de copia</target>
+</trans-unit>
+<trans-unit id="s7366d76f9ee9ed3d">
+  <source>Eingabe von dx, dz</source>
+  <target>introducir dx, dz</target>
+</trans-unit>
+<trans-unit id="sce7ccd08fd34d45d">
+  <source>grafisch: Anfangs- und Endpunkt picken</source>
+  <target>gráficamente: seleccionar punto inicial y final</target>
+</trans-unit>
+<trans-unit id="sd3952cb3e7475d68">
+  <source>Elementlasten der Stäbe mitkopieren</source>
+  <target>copiar también las cargas de elemento de las barras</target>
+</trans-unit>
+<trans-unit id="s359c693b4263cada">
+  <source>Es sind keine Elemente zum Kopieren selektiert (Stäbe, Lager, Knotenlasten, Knotenmassen, Knotenverformungen).</source>
+  <target>No hay elementos seleccionados para copiar (barras, apoyos, cargas en nudos, masas de nudos, deformaciones de nudos).</target>
+</trans-unit>
+<trans-unit id="s8117fb676f0ee136">
+  <source>Der Kopiervektor ist null, es wurde nichts kopiert.</source>
+  <target>El vector de copia es nulo, no se ha copiado nada.</target>
+</trans-unit>
+<trans-unit id="scaa529efe71c7d37">
+  <source>Mindestens eine Knotenlast oder Knotenverformung wurde nicht kopiert, weil am Zielknoten bereits eine gleiche vorhanden ist.</source>
+  <target>Al menos una carga en nudo o deformación de nudo no se ha copiado porque ya existe una igual en el nudo de destino.</target>
+</trans-unit>
+<trans-unit id="s8102d242dea7923c">
+  <source>Mindestens ein Lager, eine Knotenlast, Knotenmasse oder Knotenverformung wurde nicht kopiert, weil am Zielort kein Knoten mit Stab liegt.</source>
+  <target>Al menos un apoyo, carga en nudo, masa de nudo o deformación de nudo no se ha copiado porque en el destino no hay ningún nudo con barra.</target>
+</trans-unit>
+<trans-unit id="sb76f9f2aa1297197">
+  <source>Anzahl der Kopien muss eine ganze Zahl größer 0 sein</source>
+  <target>El número de copias debe ser un número entero mayor que 0</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
