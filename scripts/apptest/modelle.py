@@ -119,4 +119,8 @@ for (i, j, typ) in ((A, C, 1), (B, D, 1), (C, D, 1), (A, D, 2), (C, B, 2)):
     st = m.stab(i, j); st["stabTyp"] = typ
 m.knotenlast(C, 1, 100.0, 0.0); m.lager(A, (1, 1, 0)); m.lager(B, (1, 1, 0))
 m.save("t11_nichtlinear_nur_zug.d2beam")
+# T12: Rahmen mit Th. II. O., Schiefstellung aus 1. Eigenform (10 mm), vorgegebene Verschiebung 20 mm an
+# einem freien Knoten (nur LF 2); in der App erstelltes Modell, Sollwerte aus nachrechnung/t12_nachrechnung.py
+import shutil
+shutil.copy(os.path.join("..", "feste_modelle", "t12_th2_schiefstellung_knotenverf.d2beam"), "t12_th2_schiefstellung_knotenverf.d2beam")
 print("Modelle geschrieben")

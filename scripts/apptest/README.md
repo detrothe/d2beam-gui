@@ -28,3 +28,9 @@ python3 scripts/apptest/pruefen.py neu      # Soll/Ist-Vergleich
 | t9 | Knickeigenwerte mit GSL- und ARPACK-Löser |
 | t10 | Eigenfrequenzen ohne/mit Drehträgheit |
 | t11 | nichtlineare Berechnung: Fachwerk mit Diagonalen „nur Zug“ |
+| t12 | Rahmen mit Th. II. O., Schiefstellung aus 1. Eigenform, vorgegebene Verschiebung an einem freien Knoten (nur LF 2): Knotentabelle, Stabendgrößen, Lagerkräfte, erforderliche Knotenkraft, α_cr |
+
+Die meisten Modelle erzeugt `modelle.py`. In der App erstellte Modelle liegen in `feste_modelle/` und werden von
+`modelle.py` nach `modelle/` kopiert. Für t12 stammen die Sollwerte aus einem unabhängigen FE-Programm nach den
+Formeln des Theorie-Handbuchs: `python3 nachrechnung/t12_nachrechnung.py [n] [fix]` (n = Elemente je Stababschnitt,
+1 wie in der App; mit 8 oder mehr praktisch exakt).

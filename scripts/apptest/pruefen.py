@@ -166,6 +166,53 @@ for _el, _soll in ((4, 141.42), (5, 0.0), (3, -100.0), (2, -100.0), (1, 0.0)):
     PRUEFUNGEN.append(('t11_nichtlinear_nur_zug', f'Normalkraft Stab {_el} [kN]', _soll, 0.01, _f))
 
 
+# T12: Rahmen, Th. II. O. mit Schiefstellung und vorgegebener Verschiebung ux = 20 mm an Knoten 3 (nur LF 2).
+# Sollwerte: nachrechnung/t12_nachrechnung.py (unabhängiges FE-Programm, gleiche Elementteilung).
+def kombination(zeilen, k):
+    """Zeilen ab '## Kombination k' (Ergebnisteil)"""
+    for i, z in enumerate(zeilen):
+        if z.strip() == f'## Kombination {k}':
+            return zeilen[i:]
+    return []
+
+
+def tabellenwert(zeilen, k, titel, zeile, spalte):
+    t = tabelle(kombination(zeilen, k), titel)
+    return zahl([r for r in t if r[0].strip() == zeile][0][spalte])
+
+
+def alpha_cr_k(zeilen, k):
+    for z in kombination(zeilen, k):
+        if 'αcr[Eigenwert 1]' in z:
+            return zahl(re.findall(r'=\s*([-\d.,]+)', z)[0])
+    return float('nan')
+
+
+for _k, _titel, _zeile, _spalte, _text, _soll, _tol in (
+        (1, 'Knotenverformungen', '3', 1, 'K1: ux Knoten 3 [mm] (Vorgabe aus LF 2 gilt hier nicht)', 241.05, 0.02),
+        (1, 'Knotenverformungen', '2', 1, 'K1: ux Knoten 2 [mm]', 240.57, 0.02),
+        (1, 'Knotenverformungen', '1', 3, 'K1: phi Knoten 1 [mrad]', -88.25, 0.02),
+        (1, 'Stabendkräfte', '1', 6, 'K1: M Ende Element 1 [kNm]', 196.46, 0.02),
+        (1, 'Stabendkräfte', '2.1', 6, 'K1: M Ende Element 2.1 [kNm]', -189.36, 0.02),
+        (1, 'Stabendkräfte', '2.1', 1, 'K1: N Element 2.1 [kN]', -1056.12, 0.02),
+        (1, 'Lagerreaktionen', '1', 1, 'K1: Ax Lager 1 [kN]', 72.99, 0.02),
+        (1, 'Lagerreaktionen', '4', 2, 'K1: Az Lager 4 [kN]', 1056.12, 0.02),
+        (2, 'Knotenverformungen', '3', 1, 'K2: ux Knoten 3 = Vorgabe [mm]', 20.00, 0.005),
+        (2, 'Knotenverformungen', '5', 1, 'K2: ux Knoten 5 [mm]', 34.96, 0.02),
+        (2, 'Stabendkräfte', '2.1', 6, 'K2: M Ende Element 2.1 [kNm]', -73.18, 0.02),
+        (2, 'Lagerreaktionen', '1', 1, 'K2: Ax Lager 1 [kN]', 8.43, 0.02),
+        (2, 'erforderliche Knotenkräfte', '1', 2, 'K2: erforderliche Kraft Fx Knoten 3 [kN]', -45.90, 0.02)):
+    def _f(z, k=_k, titel=_titel, zeile=_zeile, spalte=_spalte):
+        return tabellenwert(z, k, titel, zeile, spalte)
+    PRUEFUNGEN.append(('t12_th2_schiefstellung_knotenverf', _text, _soll, _tol, _f))
+
+for _k, _soll in ((1, 2.033), (2, 2.140)):
+    def _f(z, k=_k):
+        return alpha_cr_k(z, k)
+    PRUEFUNGEN.append(('t12_th2_schiefstellung_knotenverf', f'K{_k}: alpha_cr', _soll, 0.006, _f))
+
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     fehler = 0
