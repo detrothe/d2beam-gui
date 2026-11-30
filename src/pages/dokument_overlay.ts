@@ -7,6 +7,7 @@ import { msg } from '@lit/localize';
 // Grund: Liegt das Ziel im Bereich (scope) der installierten App, öffnet iOS/iPadOS es trotz target="_blank"
 // im selben App-Fenster. Es gibt dort keinen Zurück-Knopf und keine Wischgeste zurück, beim Zurückkommen wird
 // die App neu gestartet (Startdialog, Eingaben weg). Im Overlay bleibt die App einfach darunter stehen.
+// PDFs werden vom anderen Server in einer eigenen Browseransicht geöffnet (siehe fange_links_ab).
 // Im normalen Browser und unter Android bleibt alles wie bisher (neuer Tab).
 //---------------------------------------------------------------------------------------------------------------
 
@@ -104,6 +105,15 @@ function fange_links_ab(iframe: HTMLIFrameElement, oeffne: (url: string) => void
     const url = new URL(a.href, doc!.baseURI);
     if (url.origin !== window.location.origin) return;   // fremde Seiten öffnet iOS ohnehin in einer eigenen Ansicht
     e.preventDefault();
+    if (/\.pdf$/i.test(url.pathname)) {
+      // PDFs zeigt iOS/iPadOS in einem iframe nur mit der ersten Seite an. Deshalb das PDF vom jeweils anderen
+      // Server holen: Diese Adresse liegt außerhalb der installierten App, iOS öffnet sie in einer eigenen
+      // Browseransicht (alle Seiten, mit „Fertig“ zurück zur App). Beide Server haben dasselbe dist/.
+      const anderer_server = window.location.hostname.includes('fea-apps.de')
+        ? 'https://d2beam-gui.statikverstehen.de' : 'https://d2beam.fea-apps.de';
+      window.open(anderer_server + url.pathname, '_blank', 'noopener');
+      return;
+    }
     oeffne(url.href);
   });
 }
