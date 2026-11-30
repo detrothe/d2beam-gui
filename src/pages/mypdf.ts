@@ -1675,8 +1675,8 @@ export async function my_jspdf() {
         await fileStream.close();
 
       } catch (error: any) {
-        //alert(error.name);
-        alert(error.message);
+        // Abbrechen im Speichern-Dialog ist kein Fehler
+        if (error?.name !== 'AbortError') alert(error.message);
       }
 
       return

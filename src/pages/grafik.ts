@@ -5630,8 +5630,8 @@ export async function copy_svg() {
                     await fileStream.close();
 
                 } catch (error: any) {
-                    //alert(error.name);
-                    alert(error.message);
+                    // Abbrechen im Speichern-Dialog ist kein Fehler
+                    if (error?.name !== 'AbortError') alert(error.message);
                 }
 
                 // Zeichnung auf Bildschirm wieder herstellen
@@ -5727,8 +5727,8 @@ export async function copy_svg_cad() {
                     await fileStream.close();
 
                 } catch (error: any) {
-                    //alert(error.name);
-                    alert(error.message);
+                    // Abbrechen im Speichern-Dialog ist kein Fehler
+                    if (error?.name !== 'AbortError') alert(error.message);
                 }
 
                 // Zeichnung auf Bildschirm wieder herstellen
