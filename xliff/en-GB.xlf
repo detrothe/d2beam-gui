@@ -2228,6 +2228,14 @@ The file is saved in the default download folder</target>
   <source>‹ zurück</source>
   <target>‹ back</target>
 </trans-unit>
+<trans-unit id="s52f682c73bf93941">
+  <source>Eingabe Knotenverformungen</source>
+  <target>input node deformations</target>
+</trans-unit>
+<trans-unit id="s2ddb8f6e669493bd">
+  <source>Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten</source>
+  <target>Input of prescribed node deformations (displacements, rotation) at existing nodes</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

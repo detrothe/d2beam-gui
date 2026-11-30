@@ -2228,6 +2228,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>‹ zurück</source>
   <target>‹ retour</target>
 </trans-unit>
+<trans-unit id="s52f682c73bf93941">
+  <source>Eingabe Knotenverformungen</source>
+  <target>Saisir des déplacements imposés des nœuds</target>
+</trans-unit>
+<trans-unit id="s2ddb8f6e669493bd">
+  <source>Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten</source>
+  <target>Saisie de déplacements imposés (translations, rotation) sur des nœuds existants</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -45,6 +45,7 @@ const ZIELE = [
   ['knotenlast', `${SH}.getElementById('id_cad_knotenlast_button')`],
   ['elementlast', `${SH}.getElementById('id_cad_elementlast_button')`],
   ['knotenmasse', `${SH}.getElementById('id_cad_knotenmasse_button')`],
+  ['knotenverformung', `${SH}.getElementById('id_cad_knotenverformung_button')`],
   ['einstellungen', `${SH}.getElementById('id_cad_einstellungen_button')`],
   ['reset', `${SH}.getElementById('id_cad_refresh_button')`],
   ['info', `${SH}.getElementById('id_cad_info_button')`],
@@ -90,6 +91,8 @@ try {
   // clipPath muss sichtbar bleiben, sonst schneiden Clip-Pfade in SVGs alles weg
   await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
   await ev(`(() => {
+    // offene Dialoge (z. B. Willkommensdialog im frischen Profil) schließen, sonst liegt der Backdrop über den Buttons
+    for (const e of ${SH}.querySelectorAll('*')) e.shadowRoot?.querySelectorAll('dialog[open]').forEach(d => d.close());
     const st = document.createElement('style');
     st.textContent = 'html,body{background:transparent!important} body *{visibility:hidden!important}';
     document.head.appendChild(st);

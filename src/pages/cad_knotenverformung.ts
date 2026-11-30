@@ -2,7 +2,7 @@ import { msg } from '@lit/localize';
 import Two from "two.js";
 import { drDialogKnotenverformung } from "../components/dr-dialog_knotenverformung";
 import { CAD_KNOTVERFORMUNG, init_cad, multiselect_color, reset_pointer_length, select_color, set_zoomIsActive, show_lastfall, slmax_cad, timer, tr, two } from "./cad";
-import { buttons_control, mode_knotenverformung_aendern, obj_knotverform, set_help_text, set_mode_knotenverformung_aendern } from "./cad_buttons";
+import { buttons_control, drawer_1_control, mode_knotenverformung_aendern, obj_knotverform, set_help_text, set_mode_knotenverformung_aendern } from "./cad_buttons";
 import { find_max_Lastfall, max_Lastfall, set_max_lastfall } from "./cad_draw_elementlasten";
 import { TCAD_Knotenverformung } from "./CCAD_element";
 import { CTrans } from "./trans";
@@ -40,23 +40,19 @@ export class CNodeDisp {                                   // Knotenzwangsverfor
 export function Knotenverformung_button() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in Knotenlast_button", buttons_control.knotenlast_eingabe_aktiv,ev)
-
-    //let el = document.getElementById("id_cad_knotenlast_button") as HTMLButtonElement
+    const shadow = document.getElementById('id_haupt')?.shadowRoot;
+    if (!shadow) return;
+    const el = shadow.getElementById("id_cad_knotenverformung_button") as HTMLButtonElement;
 
     if (buttons_control.knotenverformung_eingabe_aktiv) {
-        buttons_control.reset(0)
-
-        // let el = document.getElementById("id_cad_knotenlast_button") as HTMLButtonElement
-        // el.removeEventListener('keydown', keydown);
+        buttons_control.reset()
     } else {
-        buttons_control.reset(0);
-        //drawer_1_control.reset();
-        //el.style.backgroundColor = 'darkRed'
+        buttons_control.reset();
+        drawer_1_control.reset();
+        el.style.backgroundColor = 'darkRed'
         buttons_control.knotenverformung_eingabe_aktiv = true
         buttons_control.cad_eingabe_aktiv = true
         buttons_control.typ_cad_element = CAD_KNOTVERFORMUNG
-        //el.addEventListener('keydown', keydown);
         buttons_control.n_input_points = 1
         buttons_control.button_pressed = true;
         set_zoomIsActive(false);
@@ -65,9 +61,7 @@ export function Knotenverformung_button() {
         showDialog_knotenverformung();
 
         // jetzt auf Pointer eingabe warten
-
     }
-
 }
 
 //--------------------------------------------------------------------------------------------------------------

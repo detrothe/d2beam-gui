@@ -87,7 +87,7 @@ import { berechnungErforderlich } from "./globals";
 import { drawBemassung, TCAD_Bemassung } from "./cad_bemassung";
 import { drDialogBemassung } from "../components/dr-dialog_bemassung";
 // import { drDialogKnotenverformung } from "../components/dr-dialog_knotenverformung";
-import { draw_knotenverformung, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung";
+import { draw_knotenverformung, Knotenverformung_button, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung";
 import { drDrawer_1 } from "../components/dr-drawer_1";
 import { mode_multi_selected_elementlast_aendern, mode_multi_selected_knotenlast_aendern, mode_multi_selected_knotenmasse_aendern, update_multi_selected_elementlast, update_multi_selected_knotenlast, update_multi_selected_knotenmasse } from "./cad_select";
 // import { LitElement } from "lit";
@@ -129,6 +129,7 @@ let knotlast_button: HTMLButtonElement;
 let ellast_button: HTMLButtonElement;
 let lager_button: HTMLButtonElement;
 let knotmass_button: HTMLButtonElement;
+let knotverform_button: HTMLButtonElement;
 
 let cog_button: HTMLButtonElement;
 let refresh_button: HTMLButtonElement;
@@ -280,6 +281,8 @@ class Cbuttons_control {
       el = shadow.getElementById("id_cad_knotenmasse_button") as HTMLButtonElement;
       el.style.backgroundColor = backgroundColor;
       el = shadow.getElementById("id_cad_elementlast_button") as HTMLButtonElement;
+      el.style.backgroundColor = backgroundColor;
+      el = shadow.getElementById("id_cad_knotenverformung_button") as HTMLButtonElement;
       el.style.backgroundColor = backgroundColor;
       el = shadow.getElementById("id_cad_einstellungen_button") as HTMLButtonElement;
       el.style.backgroundColor = backgroundColor;
@@ -601,8 +604,10 @@ export function cad_buttons() {
 
     edit_knoten_button.value = "Knoten bearbeiten";
     edit_knoten_button.className = "btn_cad";
+    // Knoten (wie Button Eingabe Knoten) mit Stift
     edit_knoten_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M8 8H13M8 12H16M8 16H11M7.2 4H16.8C17.9201 4 18.4802 4 18.908 4.21799C19.2843 4.40973 19.5903 4.71569 19.782 5.09202C20 5.51984 20 6.0799 20 7.2V16.8C20 17.9201 20 18.4802 19.782 18.908C19.5903 19.2843 19.2843 19.5903 18.908 19.782C18.4802 20 17.9201 20 16.8 20H7.2C6.0799 20 5.51984 20 5.09202 19.782C4.71569 19.5903 4.40973 19.2843 4.21799 18.908C4 18.4802 4 17.9201 4 16.8V7.2C4 6.0799 4 5.51984 4.21799 5.09202C4.40973 4.71569 4.71569 4.40973 5.09202 4.21799C5.51984 4 6.0799 4 7.2 4Z" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.5 9H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10 14l0.8-3.2L18.5 3.1a1.6 1.6 0 0 1 2.3 2.3L13.2 13.2Z" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
 </svg>`;
     // edit_knoten_button.innerHTML = '<i class = "fa fa-file-text-o"></i>';
     edit_knoten_button.addEventListener("click", Edit_Knoten_button);
@@ -706,6 +711,23 @@ export function cad_buttons() {
     knotmass_button.style.display = 'none'
 
 
+    knotverform_button = document.createElement("button");
+
+    knotverform_button.value = "Knotenverformung";
+    knotverform_button.className = "btn_cad";
+    // Knoten (wie Button Eingabe Knoten), Pfeil zum verschobenen Knoten (gelb gestrichelt)
+    knotverform_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="2" y="15" width="7" height="7" rx="1.5" stroke="#ffffff" stroke-width="2"/>
+<rect x="15" y="2" width="7" height="7" rx="1.5" stroke="#ffff00" stroke-width="2" stroke-dasharray="2.5 1.5"/>
+<path d="M9.5 14.5L12.5 11.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+<path d="M14.5 9.5V14.2L9.8 9.5Z" fill="#ffffff" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>
+</svg>`;
+    knotverform_button.addEventListener("click", Knotenverformung_button);
+    knotverform_button.title = msg('Eingabe Knotenverformungen');
+    knotverform_button.dataset.hint = msg('Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten');
+    knotverform_button.id = "id_cad_knotenverformung_button";
+
+
     cog_button = document.createElement("button");
 
     cog_button.value = "Einstellungen";
@@ -802,6 +824,7 @@ export function cad_buttons() {
     div.appendChild(knotlast_button);
     div.appendChild(ellast_button);
     div.appendChild(knotmass_button);
+    div.appendChild(knotverform_button);
     div.appendChild(cog_button);
     div.appendChild(refresh_button);
     div.appendChild(info_button);
@@ -892,6 +915,8 @@ export function update_button_language() {
   //set_help_text(msg('Knotenlager eingeben'), button_color_help_text);
   lager_button.title = msg('Knotenlager eingeben');
   knotmass_button.title = msg('Eingabe Knotenmassen');
+  knotverform_button.title = msg('Eingabe Knotenverformungen');
+  knotverform_button.dataset.hint = msg('Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten');
 
   cog_button.title = msg('Einstellungen');
   refresh_button.title = msg('Ansicht zurücksetzen');

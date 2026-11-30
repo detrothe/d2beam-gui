@@ -19,7 +19,6 @@ import {
    set_show_stab_qname,
 } from '../pages/cad';
 import { copy_svg_cad } from '../pages/grafik';
-import { Knotenverformung_button } from '../pages/cad_knotenverformung';
 import {
    copy_selected_button,
    edit_selected_button,
@@ -38,7 +37,6 @@ interface Tool {
 }
 
 const TOOLS: Tool[] = [
-   { id: 'knotverform', label: () => msg('Knotenverformung'), run: () => Knotenverformung_button(), modal: true },
    { id: 'select_multi', label: () => msg('selektiere mehrere Elemente'), run: () => select_multi_button(1), modal: true },
    { id: 'select_typ', label: () => msg('selektiere nach Element-Typ'), run: () => select_typ_button(), modal: false },
    { id: 'unselect_all', label: () => msg('deselektiere alle Elemente'), run: () => unselect_all_button(), modal: false },

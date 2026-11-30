@@ -2228,6 +2228,14 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>‹ zurück</source>
   <target>‹ indietro</target>
 </trans-unit>
+<trans-unit id="s52f682c73bf93941">
+  <source>Eingabe Knotenverformungen</source>
+  <target>Inserisci spostamenti impressi dei nodi</target>
+</trans-unit>
+<trans-unit id="s2ddb8f6e669493bd">
+  <source>Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten</source>
+  <target>Inserimento di spostamenti impressi (traslazioni, rotazione) in nodi esistenti</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

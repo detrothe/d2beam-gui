@@ -2229,6 +2229,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>‹ zurück</source>
   <target>‹ volver</target>
 </trans-unit>
+<trans-unit id="s52f682c73bf93941">
+  <source>Eingabe Knotenverformungen</source>
+  <target>introducción de deformaciones de nudos</target>
+</trans-unit>
+<trans-unit id="s2ddb8f6e669493bd">
+  <source>Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten</source>
+  <target>Introducción de deformaciones impuestas en nudos existentes (desplazamientos, giro)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
