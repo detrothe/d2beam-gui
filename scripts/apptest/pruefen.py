@@ -47,12 +47,18 @@ def tabelle(zeilen, titel, element=None):
 
 
 def schnittgroessen(zeilen):
-    """alle Zeilen aller Elemente: [x, N, V, M, u, w, beta, ...] als Zahlen"""
+    """alle Zeilen aller Elemente: [x, N, V, M, u, w, beta, ...] als Zahlen.
+    Elemente heißen '1', '2', ... bzw. bei geteilten Stäben '1.1', '1.2', ... (erste Kombination/erster Lastfall)"""
     erg = []
-    for el in range(1, 50):
+    namen = []
+    for z in zeilen:
+        if z.startswith('## Element '):
+            name = z.strip()[len('## Element '):]
+            if name in namen:
+                break           # nächste Kombination beginnt
+            namen.append(name)
+    for el in namen:
         t = tabelle(zeilen, None, element=el)
-        if not t:
-            break
         for r in t:
             try:
                 erg.append([zahl(v) for v in r if v.strip() != ''])
