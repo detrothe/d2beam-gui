@@ -1,4 +1,5 @@
 declare let Module: any;
+import { berechne_extremwerte } from "./extremwerte";
 import { msg, str } from '@lit/localize';
 
 //import { app, nlastfaelle_init} from "./haupt"
@@ -2531,6 +2532,7 @@ async function calculate() {
                     for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
                         if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iLastfall - 1);
                     }
+                    berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iLastfall - 1, false)
 
 
                     ausgabe(iLastfall, newDiv)
@@ -2541,6 +2543,7 @@ async function calculate() {
                     lagerkraefte_kombi = new TFArray3D(0, nnodes - 1, 0, 2, 0, nkombinationen - 1);
                     disp_print_kombi = new TFArray3D(1, nnodesTotal, 1, 3, 1, nkombinationen);
                     berechne_kombinationen();
+                    for (let k = 0; k < nkombinationen; k++) berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, nlastfaelle + k, false)
                     ausgabe_kombinationen_Th_I_O(newDiv);
                 }
             }
@@ -2957,6 +2960,7 @@ async function calculate() {
                     for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
                         if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iKomb - 1);
                     }
+                    berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iKomb - 1, true)
 
 
                     for (i = 0; i < nloads; i++) {                          // Knotenlasten am Knoten abziehen
@@ -4651,6 +4655,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
             if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iKomb - 1);
         }
+        berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iKomb - 1, true)
 
 
         for (i = 0; i < nloads; i++) {                          // Knotenlasten am Knoten abziehen

@@ -1,3 +1,4 @@
+import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import { jsPDF, jsPDFAPI } from "jspdf";
@@ -1133,71 +1134,9 @@ export async function my_jspdf() {
             doc.text("Element " + el_name(ielem), links, yy);
             yy = neueZeile(yy, fs, 1);
 
-            let el_table = new pdf_table(doc, links, [20, 20, 20, 20, 20, 20, 20, 25]);
-            if (System === 0) {
-              el_table.htmlText("x [m]", 0, "center", yy);
-              el_table.htmlText("N [kN]", 1, "center", yy);
-              el_table.htmlText(str_Vz + " [kN]", 2, "center", yy);
-              el_table.htmlText("M<sub>y</sub> [kNm]", 3, "center", yy);
-              el_table.htmlText("u<sub>xL</sub> [mm]", 4, "center", yy);
-              el_table.htmlText("w<sub>zL</sub> [mm]", 5, "center", yy);
-              el_table.htmlText("ß [mrad]", 6, "center", yy);
-              if (nelem_Balken_Bettung > 0) {
-                el_table.htmlText("press [kN/m]", 7, "center", yy);
-              }
-            } else {
-              el_table.htmlText("x [m]", 0, "center", yy);
-              el_table.htmlText("N [kN]", 1, "center", yy);
-              // el_table.htmlText(str_Vz + " [kN]", 2, "center", yy);
-              el_table.htmlText("u<sub>xL</sub> [mm]", 2, "center", yy);
-              el_table.htmlText("w<sub>zL</sub> [mm]", 3, "center", yy);
-
-            }
-            doc.setFontSize(fs);
-            doc.setFont("freesans_normal");
-            yy = neueZeile(yy, fs, 1);
-
-            const nelTeilungen = el[ielem].nTeilungen;
-            let sg_M: number[] = new Array(nelTeilungen);
-            let sg_V: number[] = new Array(nelTeilungen);
-            let sg_N: number[] = new Array(nelTeilungen);
-
-            let uL: number[] = new Array(nelTeilungen); // L = Verformung lokal
-            let wL: number[] = new Array(nelTeilungen);
-            let phiL: number[] = new Array(nelTeilungen);
-            let press: number[] = new Array(nelTeilungen);
-
-            const lf_index = iLastfall - 1;
-            el[ielem].get_elementSchnittgroesse_Moment(sg_M, lf_index);
-            el[ielem].get_elementSchnittgroesse_Querkraft(sg_V, lf_index, ausgabe_gleichgewichtSG);
-            el[ielem].get_elementSchnittgroesse_Normalkraft(sg_N, lf_index, ausgabe_gleichgewichtSG);
-            el[ielem].get_elementSchnittgroesse_u_w_phi(uL, wL, phiL, lf_index, false);
-            el[ielem].get_elementSchnittgroesse_bettung(press, lf_index);
-
-            for (let i = 0; i < nelTeilungen; i++) {
-              if (System === 0) {
-                el_table.htmlText(myFormat(el[ielem].x_[i], 2, 2), 0, "center", yy);
-                el_table.htmlText(myFormat(sg_N[i], 2, 2), 1, "right", yy, 5);
-                el_table.htmlText(myFormat(sg_V[i], 2, 2), 2, "right", yy, 5);
-                el_table.htmlText(myFormat(sg_M[i], 2, 2), 3, "right", yy, 5);
-                el_table.htmlText(myFormat(uL[i] * 1000, 3, 3), 4, "right", yy, 5);
-                el_table.htmlText(myFormat(wL[i] * 1000, 3, 3), 5, "right", yy, 5);
-                el_table.htmlText(myFormat(phiL[i] * 1000, 3, 3), 6, "right", yy, 5);
-                if (nelem_Balken_Bettung > 0) {
-                  el_table.htmlText(myFormat(press[i], 3, 3), 7, "right", yy, 5);
-                }
-              } else {
-                el_table.htmlText(myFormat(el[ielem].x_[i], 2, 2), 0, "center", yy);
-                el_table.htmlText(myFormat(sg_N[i], 2, 2), 1, "right", yy, 5);
-                //el_table.htmlText(myFormat(sg_V[i], 2, 2), 2, "right", yy, 5);
-                el_table.htmlText(myFormat(uL[i] * 1000, 3, 3), 2, "right", yy, 5);
-                el_table.htmlText(myFormat(wL[i] * 1000, 3, 3), 3, "right", yy, 5);
-              }
-              yy = neueZeile(yy, fs, 1);
-            }
+            yy = pdf_sg_tabelle(ielem, iLastfall - 1, str_Vz, !(THIIO_flag === 0 && matprop_flag === 0), yy, links, fs);
           }
         }
-
 
         //   Schnittgrößen Koppelfedern
 
@@ -1386,68 +1325,7 @@ export async function my_jspdf() {
               doc.text("Element " + el_name(ielem), links, yy);
               yy = neueZeile(yy, fs, 1);
 
-              let el_table = new pdf_table(doc, links, [20, 20, 20, 20, 20, 20, 20, 25]);
-              if (System === 0) {
-                el_table.htmlText("x [m]", 0, "center", yy);
-                el_table.htmlText("N [kN]", 1, "center", yy);
-                el_table.htmlText(str_Vz + " [kN]", 2, "center", yy);
-                el_table.htmlText("M<sub>y</sub> [kNm]", 3, "center", yy);
-                el_table.htmlText("u<sub>xL</sub> [mm]", 4, "center", yy);
-                el_table.htmlText("w<sub>zL</sub> [mm]", 5, "center", yy);
-                el_table.htmlText("ß [mrad]", 6, "center", yy);
-                if (nelem_Balken_Bettung > 0) {
-                  el_table.htmlText("press [kN/m]", 7, "center", yy);
-                }
-              } else {
-                el_table.htmlText("x [m]", 0, "center", yy);
-                el_table.htmlText("N [kN]", 1, "center", yy);
-                // el_table.htmlText(str_Vz + " [kN]", 2, "center", yy);
-                el_table.htmlText("u<sub>xL</sub> [mm]", 2, "center", yy);
-                el_table.htmlText("w<sub>zL</sub> [mm]", 3, "center", yy);
-
-              }
-              doc.setFontSize(fs);
-              doc.setFont("freesans_normal");
-              yy = neueZeile(yy, fs, 1);
-
-              const nelTeilungen = el[ielem].nTeilungen;
-              let sg_M: number[] = new Array(nelTeilungen);
-              let sg_V: number[] = new Array(nelTeilungen);
-              let sg_N: number[] = new Array(nelTeilungen);
-
-              let uL: number[] = new Array(nelTeilungen); // L = Verformung lokal
-              let wL: number[] = new Array(nelTeilungen);
-              let phiL: number[] = new Array(nelTeilungen);
-              let press: number[] = new Array(nelTeilungen);
-
-              const lf_index = iKomb - 1 + nlastfaelle;
-              el[ielem].get_elementSchnittgroesse_Moment(sg_M, lf_index);
-              el[ielem].get_elementSchnittgroesse_Querkraft(sg_V, lf_index, ausgabe_gleichgewichtSG);
-              el[ielem].get_elementSchnittgroesse_Normalkraft(sg_N, lf_index, ausgabe_gleichgewichtSG);
-              el[ielem].get_elementSchnittgroesse_u_w_phi(uL, wL, phiL, lf_index, false);
-              el[ielem].get_elementSchnittgroesse_bettung(press, lf_index);
-
-              for (let i = 0; i < nelTeilungen; i++) {
-                if (System === 0) {
-                  el_table.htmlText(myFormat(el[ielem].x_[i], 2, 2), 0, "center", yy);
-                  el_table.htmlText(myFormat(sg_N[i], 2, 2), 1, "right", yy, 5);
-                  el_table.htmlText(myFormat(sg_V[i], 2, 2), 2, "right", yy, 5);
-                  el_table.htmlText(myFormat(sg_M[i], 2, 2), 3, "right", yy, 5);
-                  el_table.htmlText(myFormat(uL[i] * 1000, 3, 3), 4, "right", yy, 5);
-                  el_table.htmlText(myFormat(wL[i] * 1000, 3, 3), 5, "right", yy, 5);
-                  el_table.htmlText(myFormat(phiL[i] * 1000, 3, 3), 6, "right", yy, 5);
-                  if (nelem_Balken_Bettung > 0) {
-                    el_table.htmlText(myFormat(press[i], 3, 3), 7, "right", yy, 5);
-                  }
-                } else {
-                  el_table.htmlText(myFormat(el[ielem].x_[i], 2, 2), 0, "center", yy);
-                  el_table.htmlText(myFormat(sg_N[i], 2, 2), 1, "right", yy, 5);
-                  // el_table.htmlText(myFormat(sg_V[i], 2, 2), 2, "right", yy, 5);
-                  el_table.htmlText(myFormat(uL[i] * 1000, 3, 3), 2, "right", yy, 5);
-                  el_table.htmlText(myFormat(wL[i] * 1000, 3, 3), 3, "right", yy, 5);
-                }
-                yy = neueZeile(yy, fs, 1);
-              }
+              yy = pdf_sg_tabelle(ielem, iKomb - 1 + nlastfaelle, str_Vz, false, yy, links, fs);
             }
           }
 
@@ -1693,4 +1571,78 @@ export async function my_jspdf() {
 
     // }
   }
+}
+
+
+//----------------------------------------------------------------------------------------------
+// Tabelle der Schnittgrößen und lokalen Verformungen eines Elements mit eingefügten Extremstellen
+function pdf_sg_tabelle(ielem: number, lf_index: number, str_Vz: string, theorie2: boolean, yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+
+  // Spalte „Extremwert“ am Ende; dafür etwas schmalere Spalten als früher
+  const mitPress = nelem_Balken_Bettung > 0
+  const iExtrem = mitPress ? 8 : 7
+  let el_table = System === 0
+    ? new pdf_table(doc, links, mitPress ? [18, 19, 19, 19, 19, 19, 19, 22, 26] : [18, 19, 19, 19, 19, 19, 19, 26])
+    : new pdf_table(doc, links, [20, 20, 20, 20, 20, 20, 20, 25]);
+  if (System === 0) {
+    el_table.htmlText("x [m]", 0, "center", yy);
+    el_table.htmlText("N [kN]", 1, "center", yy);
+    el_table.htmlText(str_Vz + " [kN]", 2, "center", yy);
+    el_table.htmlText("M<sub>y</sub> [kNm]", 3, "center", yy);
+    el_table.htmlText("u<sub>xL</sub> [mm]", 4, "center", yy);
+    el_table.htmlText("w<sub>zL</sub> [mm]", 5, "center", yy);
+    el_table.htmlText("ß [mrad]", 6, "center", yy);
+    if (mitPress) {
+      el_table.htmlText("press [kN/m]", 7, "center", yy);
+    }
+    el_table.htmlText(msg('Extremwert'), iExtrem, "center", yy);
+  } else {
+    el_table.htmlText("x [m]", 0, "center", yy);
+    el_table.htmlText("N [kN]", 1, "center", yy);
+    // el_table.htmlText(str_Vz + " [kN]", 2, "center", yy);
+    el_table.htmlText("u<sub>xL</sub> [mm]", 2, "center", yy);
+    el_table.htmlText("w<sub>zL</sub> [mm]", 3, "center", yy);
+
+  }
+  doc.setFontSize(fs);
+  doc.setFont("freesans_normal");
+  yy = neueZeile(yy, fs, 1);
+
+    const zeilen = sg_zeilen(el[ielem], lf_index, ausgabe_gleichgewichtSG, theorie2)
+  const symbolV = (THIIO_flag === 1 && ausgabe_gleichgewichtSG) ? 'T' : 'V'
+
+  // Wert fett, wenn an dieser Stelle ein Extremwert der Schnittgröße g liegt
+  const wert = (z: TZeile, g: string, text: string, spalte: number) => {
+    const fett = z.max.has(g) || z.min.has(g)
+    if (fett) doc.setFont("freesans_bold");
+    el_table.htmlText(text, spalte, "right", yy, 5);
+    if (fett) doc.setFont("freesans_normal");
+  }
+
+  for (const z of zeilen) {
+    const xtext = z.neu ? myFormat(z.x, 3, 3) : myFormat(z.x, 2, 2)
+    if (System === 0) {
+      el_table.htmlText(xtext, 0, "center", yy);
+      wert(z, 'N', myFormat(z.N, 2, 2), 1);
+      wert(z, 'V', myFormat(z.V, 2, 2), 2);
+      wert(z, 'M', myFormat(z.M, 2, 2), 3);
+      el_table.htmlText(myFormat(z.u * 1000, 3, 3), 4, "right", yy, 5);
+      el_table.htmlText(myFormat(z.w * 1000, 3, 3), 5, "right", yy, 5);
+      el_table.htmlText(myFormat(z.phi * 1000, 3, 3), 6, "right", yy, 5);
+      if (mitPress) {
+        el_table.htmlText(myFormat(z.press, 3, 3), 7, "right", yy, 5);
+      }
+      const mt = marken_text(z, symbolV)
+      if (mt !== '') el_table.htmlText(mt, iExtrem, "left", yy, 2);
+    } else {
+      el_table.htmlText(xtext, 0, "center", yy);
+      el_table.htmlText(myFormat(z.N, 2, 2), 1, "right", yy, 5);
+      el_table.htmlText(myFormat(z.u * 1000, 3, 3), 2, "right", yy, 5);
+      el_table.htmlText(myFormat(z.w * 1000, 3, 3), 3, "right", yy, 5);
+    }
+    yy = neueZeile(yy, fs, 1);
+  }
+
+  return yy;
 }

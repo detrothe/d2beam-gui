@@ -1,5 +1,6 @@
 
 //console.log("in grafik 0")
+import { sg_zeilen } from "./extremwerte";
 import { el_gruppe, el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import Two from 'two.js'
@@ -2213,9 +2214,12 @@ export function drawsystem(svg_id = 'artboard') {
 
                     if (scalefactor === Infinity || scalefactor > 1.e10) break;
 
-                    const nelTeilungen = element[ielem].nTeilungen
                     const sg_starr = sg_starre_enden(ielem, lf_index, show_momentenlinien ? 0 : (show_querkraftlinien ? 1 : 2))
-                    let sg: number[] = new Array(nelTeilungen)
+                    let sg: number[] = []
+                    let xs: number[] = []                 // Stellen: Stützstellen und eingefügte Extremstellen
+                    let nelTeilungen = 0
+                    const g_sg = show_momentenlinien ? 'M' : (show_querkraftlinien ? 'V' : 'N')
+                    const extremLabels: { x: number, z: number, wert: number }[] = []
 
 
                     aL = stab[ielem].aL
@@ -2249,9 +2253,10 @@ export function drawsystem(svg_id = 'artboard') {
 
                     for (let loop = 0; loop < nLoop; loop++) {
 
-                        if (show_momentenlinien) element[ielem].get_elementSchnittgroesse_Moment(sg, lf_index + loop);
-                        else if (show_querkraftlinien) element[ielem].get_elementSchnittgroesse_Querkraft(sg, lf_index + loop, show_gleichgewichtSG);
-                        else if (show_normalkraftlinien) element[ielem].get_elementSchnittgroesse_Normalkraft(sg, lf_index + loop, show_gleichgewichtSG);
+                        const zeilen = sg_zeilen(element[ielem], lf_index + loop, show_gleichgewichtSG, !(THIIO_flag === 0 && matprop_flag === 0))
+                        nelTeilungen = zeilen.length
+                        xs = zeilen.map(z => z.x)
+                        sg = zeilen.map(z => z[g_sg])
                         //console.log("GRAFIK  Mx,Vx or N", nelTeilungen, sg)
 
 
@@ -2346,8 +2351,8 @@ export function drawsystem(svg_id = 'artboard') {
 
                         for (let i = 1; i < nelTeilungen; i++) {
 
-                            x = element[ielem].x_[i]
-                            xL = element[ielem].x_[i - 1]
+                            x = xs[i]
+                            xL = xs[i - 1]
                             dx = x - xL
                             sgR = sg[i]
                             //console.log("ielem, sigL und R", ielem,i, nelTeilungen, sgL, sgR)
@@ -2422,6 +2427,12 @@ export function drawsystem(svg_id = 'artboard') {
                             werte[index_werte].wert = myFormat(sgR * faktor_einheit_kraft, 1, 2) + ' ' + unit
                             index_werte++
 
+                            // Extremwert im Inneren des Elements (Enden werden ohnehin beschriftet)
+                            if (nLoop === 1 && i < nelTeilungen - 1) {
+                                const z = zeilen[i]
+                                if (z.max.has(g_sg) || z.min.has(g_sg)) extremLabels.push({ x: xx2, z: zz2, wert: sgR })
+                            }
+
                             xx1 = xx2
                             zz1 = zz2
                             sgL = sgR
@@ -2450,15 +2461,25 @@ export function drawsystem(svg_id = 'artboard') {
                             txt.alignment = 'center'
                             txt.baseline = 'middle'
                             txt.rotation = element[ielem].alpha
-                        } else {
-                            if (foundPos && (Math.abs(maxValuePos) > 0.00001) && (maxValuePos > valueRightPos)) {
+                        } else if (nLoop === 1) {
+                            // alle Extremwerte im Inneren (siehe extremwerte.ts)
+                            for (const lab of extremLabels) {
+                                if (Math.abs(lab.wert) <= 0.00001) continue
+                                const str = myFormat(Math.abs(lab.wert * faktor_einheit_kraft), 1, 2) + unit
+                                const txt = two.makeText(str, lab.x, lab.z, style_txt)
+                                txt.alignment = 'left'
+                                txt.baseline = 'top'
+                            }
+                        }
+                        if (!(!foundNeg && !foundPos && Math.abs(valueLeftPos - valueRightPos) < 0.0001)) {
+                            if (nLoop > 1 && foundPos && (Math.abs(maxValuePos) > 0.00001) && (maxValuePos > valueRightPos)) {
                                 const str = myFormat(Math.abs(maxValuePos * faktor_einheit_kraft), 1, 2) + unit
                                 //if (maxValuePos > 0.0) zp = 14; else zp = 0.0;
                                 const txt = two.makeText(str, x_max, z_max + zp, style_txt)
                                 txt.alignment = 'left'
                                 txt.baseline = 'top'
                             }
-                            if (foundNeg && (Math.abs(maxValueNeg) > 0.00001) && (maxValueNeg < valueRightNeg)) {
+                            if (nLoop > 1 && foundNeg && (Math.abs(maxValueNeg) > 0.00001) && (maxValueNeg < valueRightNeg)) {
                                 const str = myFormat(Math.abs(maxValueNeg * faktor_einheit_kraft), 1, 2) + unit
                                 //if (maxValuePos > 0.0) zp = 14; else zp = 0.0;
                                 const txt = two.makeText(str, x_min, z_min + zp, style_txt)

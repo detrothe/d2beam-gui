@@ -10,6 +10,16 @@ import {
 } from "./rechnen"
 
 import { BubbleSort } from "./lib"
+import { TExtremaElement, TSGPunkt } from "./extremwerte"
+
+// Daten eines Lastfalls bzw. einer Kombination für die Auswertung der Schnittgrößen entlang des Stabes
+interface TSGKontext {
+    ielem: number; iLastf: number
+    edisp: number[]; edispG: number[]; wL: number; wLG: number; bw: number[]
+    NL: number; VL: number; ML: number; normalkraft: number
+}
+
+interface TSGWert extends TSGPunkt { disp: number }
 
 export class CTimoshenko_beam extends CElement {
 
@@ -118,6 +128,10 @@ export class CTimoshenko_beam extends CElement {
     phi_komb_starr = [] as number[][]         // Verformungen entlang Stab, lokale Richtung
     phiG_komb_starr = [] as number[][]         // Verformungen entlang Stab, lokale Richtung
 
+
+    sg_kontext_lf: (TSGKontext | undefined)[] = []      // je Lastfall (Th. I. O.), für sg_punkt()
+    sg_kontext_komb: (TSGKontext | undefined)[] = []    // je Kombination (Th. II. O. bzw. nichtlinear)
+    extrema: (TExtremaElement | undefined)[] = []      // Extremwerte je lf_index, siehe extremwerte.ts
 
     Nb_komb = [] as number[][]         // Bemessungs(Nachweis)-Schnittgrößen entlang Stab, lokal, aus Kombinationen
     Vb_komb = [] as number[][]
@@ -1577,16 +1591,6 @@ export class CTimoshenko_beam extends CElement {
     berechneElementSchnittgroessen(ielem: number, iLastf: number) {
         //-----------------------------------------------------------------------------------------
 
-        let Mx: number, Vx: number, Nx: number, ux: number, wx: number, phix: number, phixG: number
-        let Nu: number[] = new Array(2), Nw: number[] = new Array(4), Nphi: number[] = new Array(4)
-        let u: number, wL: number = 0.0, wLG = 0.0, disp = 0.0, dwx = 0.0, wxG = 0.0, uxG = 0.0, dwxG = 0.0
-        let Nm = 0.0, press = 0.0
-        let edisp: number[] = Array(6)
-        let edispG: number[] = Array(6).fill(0.0)
-
-        let EI = this.emodul * this.Iy
-        let EA = this.emodul * this.area * this.faktor_dehn
-
         //console.log("________________________________________________________________")
         //console.log("class element: berechneElementSchnittgroessen von ", ielem, iLastf)
 
@@ -1595,13 +1599,84 @@ export class CTimoshenko_beam extends CElement {
         if (THIIO_flag === 0 && matprop_flag === 0) this.FL_lf[iLastf] = this.FL.slice()
         else this.FL_komb[iLastf] = this.FL.slice()
 
+
+        const ctx = this.sg_kontext(ielem, iLastf)
+        const theorie1 = THIIO_flag === 0 && matprop_flag === 0
+        if (theorie1) this.sg_kontext_lf[iLastf] = ctx
+        else this.sg_kontext_komb[iLastf] = ctx
+
+        this.starre_enden_verformungen(ielem, iLastf)
+
+        for (let iteil = 0; iteil < this.nTeilungen; iteil++) {
+
+            const x = this.x_[iteil]
+            const p = this.sg_wert(ctx, x, iteil, iteil > 0 ? this.x_[iteil - 1] : NaN)
+
+            if (theorie1) {
+
+                if (this.k_0 > 0.0) {
+                    if (Math.abs(p.press) > maxValue_lf[iLastf].press) maxValue_lf[iLastf].press = Math.abs(p.press)
+                }
+                if (Math.abs(p.N) > maxValue_lf[iLastf].N) maxValue_lf[iLastf].N = Math.abs(p.N)
+                if (Math.abs(p.V) > maxValue_lf[iLastf].Vz) maxValue_lf[iLastf].Vz = Math.abs(p.V)
+                if (Math.abs(p.M) > maxValue_lf[iLastf].My) maxValue_lf[iLastf].My = Math.abs(p.M)
+                if (p.disp > maxValue_lf[iLastf].disp) maxValue_lf[iLastf].disp = p.disp
+
+                this.M_[iLastf][iteil] = p.M
+                this.V_[iLastf][iteil] = p.V
+                this.N_[iLastf][iteil] = p.N
+                this.u_[iLastf][iteil] = p.u
+                this.w_[iLastf][iteil] = p.w
+                this.phi_[iLastf][iteil] = p.phi
+                this.bettung_[iLastf][iteil] = p.press
+
+            } else {
+
+                if (this.k_0 > 0.0) {
+                    if (Math.abs(p.press) > maxValue_komb[iLastf].press) maxValue_komb[iLastf].press = Math.abs(p.press)
+                }
+                if (Math.abs(p.N) > maxValue_komb[iLastf].N) maxValue_komb[iLastf].N = Math.abs(p.N)
+                if (Math.abs(p.V) > maxValue_komb[iLastf].Vz) maxValue_komb[iLastf].Vz = Math.abs(p.V)
+                if (Math.abs(p.M) > maxValue_komb[iLastf].My) maxValue_komb[iLastf].My = Math.abs(p.M)
+                if (p.disp > maxValue_komb[iLastf].disp) maxValue_komb[iLastf].disp = p.disp
+
+                this.M_komb[iLastf][iteil] = p.M
+                this.V_komb[iLastf][iteil] = p.V
+                this.N_komb[iLastf][iteil] = p.N
+                this.u_komb[iLastf][iteil] = p.u
+                this.uG_komb[iLastf][iteil] = p.uG
+                this.w_komb[iLastf][iteil] = p.w
+                this.wG_komb[iLastf][iteil] = p.wG
+                this.phi_komb[iLastf][iteil] = p.phi
+                this.phiG_komb[iLastf][iteil] = p.phiG
+                this.bettung_komb[iLastf][iteil] = p.press
+
+                this.Vb_komb[iLastf][iteil] = p.Vb
+                this.Nb_komb[iLastf][iteil] = p.Nb
+                if (ctx.normalkraft < 0.0) {
+                    if (Math.abs(p.Vb) > maxValue_komb[iLastf].Vz) maxValue_komb[iLastf].Vz = Math.abs(p.Vb)
+                    if (Math.abs(p.Nb) > maxValue_komb[iLastf].N) maxValue_komb[iLastf].N = Math.abs(p.Nb)
+                }
+            }
+        }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Daten, die die Schnittgrößen entlang des Stabes in einem Lastfall bzw. einer Kombination festlegen
+    // (Stabendgrößen, Endverformungen); gespeichert, damit sg_wert() auch später an beliebiger Stelle
+    // ausgewertet werden kann (Extremwerte)
+    sg_kontext(ielem: number, iLastf: number): TSGKontext {
+
+        let wL: number = 0.0, wLG = 0.0
+        let edisp: number[] = Array(6)
+        let edispG: number[] = Array(6).fill(0.0)
+
         const eta = this.eta
         const sl = this.sl
         const sl2 = sl * sl
         const sl3 = sl2 * sl
         const nenner = sl3 + 12. * eta * sl
 
-        //console.log("ETA", eta)
 
         if (THIIO_flag === 0 && matprop_flag === 0) {      // Theorie I. Ordnung
             for (let i = 0; i < 6; i++) edisp[i] = this.edispL[i]
@@ -1614,8 +1689,6 @@ export class CTimoshenko_beam extends CElement {
 
             wL = this.wL
             wLG = this.wL + this.edisp0[1]
-            Nm = (this.NL + this.NR) / 2
-
             for (let ieload = 0; ieload < neloads; ieload++) {
 
                 if (eload[ieload].element === ielem) {
@@ -1638,691 +1711,728 @@ export class CTimoshenko_beam extends CElement {
             // console.log("edisp0", this.edisp0)
         }
 
-
-        {
-            // Bettung nach Winkler: Bettungskraft -k·w exakt über die Formfunktionen integriert, mit
-            // derselben kubischen Biegelinie w_h(x) wie die konsistente Bettungsmatrix. Damit schließen
-            // V und M am Stabende genau mit den Stabendgrößen ab.
-            // w_h(x) = b[0] + b[1] x + b[2] x² + b[3] x³ aus den Endverformungen (inkl. Knotenverformungen)
-            const bw = [0.0, 0.0, 0.0, 0.0]
-            if (this.k_0 > 0.0) {
-                const ed = edisp.slice()
-                if (THIIO_flag === 0 && matprop_flag === 0) {    // Th. II enthält die Knotenverformungen schon
-                    for (let ieload = 0; ieload < neloads; ieload++) {
-                        if (eload[ieload].element === ielem && eload[ieload].lf - 1 === iLastf && eload[ieload].art === 8) {
-                            for (let i = 0; i < 6; i++) ed[i] += eload[ieload].dispL0[i]
-                        }
+        const bw = [0.0, 0.0, 0.0, 0.0]
+        if (this.k_0 > 0.0) {
+            const ed = edisp.slice()
+            if (THIIO_flag === 0 && matprop_flag === 0) {    // Th. II enthält die Knotenverformungen schon
+                for (let ieload = 0; ieload < neloads; ieload++) {
+                    if (eload[ieload].element === ielem && eload[ieload].lf - 1 === iLastf && eload[ieload].art === 8) {
+                        for (let i = 0; i < 6; i++) ed[i] += eload[ieload].dispL0[i]
                     }
                 }
-                const cN = [   // Koeffizienten von Nw[0..3] (Potenzen x^0..x^3), siehe Nw unten
-                    [(sl3 + 12. * eta * sl) / nenner, -12. * eta / nenner, -3. * sl / nenner, 2. / nenner],
-                    [0.0, -(sl3 + 6. * eta * sl) / nenner, (2. * sl2 + 6. * eta) / nenner, -sl / nenner],
-                    [0.0, 12. * eta / nenner, 3. * sl / nenner, -2. / nenner],
-                    [0.0, 6. * eta * sl / nenner, (sl2 - 6. * eta) / nenner, -sl / nenner]
-                ]
-                const d = [ed[1], ed[2], ed[4], ed[5]]
-                for (let k = 0; k < 4; k++) bw[k] = cN[0][k] * d[0] + cN[1][k] * d[1] + cN[2][k] * d[2] + cN[3][k] * d[3]
             }
-            const k0 = this.k_0
-            // ∫0^x k·w ds  und  ∫0^x k·w(s)·(x - s) ds
-            const bett_V = (x: number) => k0 * (bw[0] * x + bw[1] * x ** 2 / 2. + bw[2] * x ** 3 / 3. + bw[3] * x ** 4 / 4.)
-            const bett_M = (x: number) => k0 * (bw[0] * x ** 2 / 2. + bw[1] * x ** 3 / 6. + bw[2] * x ** 4 / 12. + bw[3] * x ** 5 / 20.)
+            const cN = [   // Koeffizienten von Nw[0..3] (Potenzen x^0..x^3), siehe Nw unten
+                [(sl3 + 12. * eta * sl) / nenner, -12. * eta / nenner, -3. * sl / nenner, 2. / nenner],
+                [0.0, -(sl3 + 6. * eta * sl) / nenner, (2. * sl2 + 6. * eta) / nenner, -sl / nenner],
+                [0.0, 12. * eta / nenner, 3. * sl / nenner, -2. / nenner],
+                [0.0, 6. * eta * sl / nenner, (sl2 - 6. * eta) / nenner, -sl / nenner]
+            ]
+            const d = [ed[1], ed[2], ed[4], ed[5]]
+            for (let k = 0; k < 4; k++) bw[k] = cN[0][k] * d[0] + cN[1][k] * d[1] + cN[2][k] * d[2] + cN[3][k] * d[3]
+        }
 
+        return {
+            ielem, iLastf, edisp, edispG, wL, wLG, bw,
+            NL: this.NL, VL: this.VL, ML: this.ML, normalkraft: this.normalkraft
+        }
+    }
 
-            //let d_x = this.sl / (nelTeilungen)
+    //---------------------------------------------------------------------------------------------
+    // Verformungen der starren Enden (Knotenverformung direkt, wie this.u im Knotensystem)
+    starre_enden_verformungen(ielem: number, iLastf: number) {
 
-            let x = 0.0
-            let dV = 0.0, dM = 0.0
+        if (THIIO_flag === 0 && matprop_flag === 0) {
 
-            for (let iteil = 0; iteil < this.nTeilungen; iteil++) {
-                x = this.x_[iteil]
-                const x2 = x * x
-                const x3 = x2 * x
-                Vx = this.VL
-                Mx = this.ML + Vx * x
-                Nx = this.NL
-                //ux = 0.0
-                //wx = 0.0
-
-                Nu[0] = (1.0 - x / sl);
-                Nu[1] = x / sl
-                Nw[0] = (2. * x3 - 3. * sl * x2 - 12. * eta * x + sl3 + 12. * eta * sl) / nenner;
-                Nw[1] = -((sl * x3 + (-2. * sl2 - 6. * eta) * x2 + (sl3 + 6. * eta * sl) * x) / nenner);
-                Nw[2] = -((2. * x3 - 3. * sl * x2 - 12. * eta * x) / nenner);
-                Nw[3] = -((sl * x3 + (6. * eta - sl2) * x2 - 6. * eta * sl * x) / nenner);
-                Nphi[0] = 6.0 * (sl * x - x2) / nenner
-                Nphi[1] = (3 * sl * x2 + (-12 * eta - 4 * sl2) * x + 12 * sl * eta + sl3) / nenner
-                Nphi[2] = -6.0 * (sl * x - x2) / nenner
-                Nphi[3] = (3 * sl * x2 + (12 * eta - 2 * sl2) * x) / nenner
-                ux = Nu[0] * edisp[0] + Nu[1] * edisp[3]
-                wx = Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
-                uxG = Nu[0] * edispG[0] + Nu[1] * edispG[3]
-                wxG = Nw[0] * edispG[1] + Nw[1] * edispG[2] + Nw[2] * edispG[4] + Nw[3] * edispG[5];
-                phix = -(Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5]);  // im Uhrzeigersinn
-                phixG = -(Nphi[0] * edispG[1] + Nphi[1] * edispG[2] + Nphi[2] * edispG[4] + Nphi[3] * edispG[5]);  // im Uhrzeigersinn
-                //console.log("phix", x, phix)
-
-
-                if (THIIO_flag === 1) {
-
-                    dwx = wxG - wLG
-                    dwxG = wxG - wLG
-                    if (this.NL < 0.0) Mx = Mx - this.NL * (wxG - wLG)  //?
-                    //if (Nm < 0.0) Mx = Mx - Nm * (wxG - wLG)  //?
-
-                    for (let i = 0; i < nstabvorverfomungen; i++) {
-                        if (stabvorverformung[i].element === this.ielem) {
-                            const index = stabvorverformung[i].lf - 1
-                            const fact = kombiTabelle[iLastf][index]
-                            //console.log("Element ", +i + 1, ' hat Stabvorverformungen')
-                            let w0a = stabvorverformung[i].p[0] * fact
-                            let w0e = stabvorverformung[i].p[1] * fact
-                            let v0m = stabvorverformung[i].p[2] * fact
-                            let w0x = (w0e - w0a) * x / sl + 4.0 * v0m * x / sl * (1.0 - x / sl)
-                            let phi0x = (w0e - w0a) / sl + 4.0 * v0m / sl * (1.0 - 2 * x / sl)
-                            if (this.NL < 0.0) Mx = Mx - this.NL * w0x
-                            wxG += w0x + w0a;
-                            phixG += phi0x;
-                        }
-
+            if (this.aL > 0.0) {
+                this.u_starr[iLastf][0] = this.u[0]
+                this.w_starr[iLastf][0] = this.u[1]
+                this.phi_starr[iLastf][0] = this.u[2]
+            }
+            if (this.aR > 0.0) {
+                this.u_starr[iLastf][1] = this.u[3]
+                this.w_starr[iLastf][1] = this.u[4]
+                this.phi_starr[iLastf][1] = this.u[5]
+            }
+            for (let ieload = 0; ieload < neloads; ieload++) {
+                if ((eload[ieload].element === ielem) && (eload[ieload].lf - 1 === iLastf) && eload[ieload].art === 8) {
+                    const iEnde = (eload[ieload].node0 === this.nod1) ? 0 : 1
+                    if ((iEnde === 0 && this.aL > 0.0) || (iEnde === 1 && this.aR > 0.0)) {
+                        this.u_starr[iLastf][iEnde] += eload[ieload].dispx0
+                        this.w_starr[iLastf][iEnde] += eload[ieload].dispz0
+                        this.phi_starr[iLastf][iEnde] += eload[ieload].phi0
                     }
+                }
+            }
 
+        } else {
+
+            if (this.aL > 0.0) {
+                this.u_komb_starr[iLastf][0] = this.uG_komb_starr[iLastf][0] = this.u[0]
+                this.w_komb_starr[iLastf][0] = this.wG_komb_starr[iLastf][0] = this.u[1]
+                this.phi_komb_starr[iLastf][0] = this.phiG_komb_starr[iLastf][0] = this.u[2]
+            }
+            if (this.aR > 0.0) {
+                this.u_komb_starr[iLastf][1] = this.uG_komb_starr[iLastf][1] = this.u[3]
+                this.w_komb_starr[iLastf][1] = this.wG_komb_starr[iLastf][1] = this.u[4]
+                this.phi_komb_starr[iLastf][1] = this.phiG_komb_starr[iLastf][1] = this.u[5]
+            }
+            for (let ieload = 0; ieload < neloads; ieload++) {
+                if (eload[ieload].element === ielem && eload[ieload].art === 8) {
+                    const index = eload[ieload].lf - 1
+                    const fact = kombiTabelle[iLastf][index]
+                    if (fact === 0.0) continue
+                    const iEnde = (eload[ieload].node0 === this.nod1) ? 0 : 1
+                    if ((iEnde === 0 && this.aL > 0.0) || (iEnde === 1 && this.aR > 0.0)) {
+                        const ux0 = eload[ieload].dispx0 * fact, wz0 = eload[ieload].dispz0 * fact
+                        const p0 = eload[ieload].phi0 * fact
+                        this.u_komb_starr[iLastf][iEnde] += ux0
+                        this.w_komb_starr[iLastf][iEnde] += wz0
+                        this.phi_komb_starr[iLastf][iEnde] += p0
+                        this.uG_komb_starr[iLastf][iEnde] += ux0
+                        this.wG_komb_starr[iLastf][iEnde] += wz0
+                        this.phiG_komb_starr[iLastf][iEnde] += p0
+                    }
+                }
+            }
+        }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Schnittgrößen und Verformungen an der Stelle x (0 <= x <= sl) für den Kontext eines Lastfalls bzw.
+    // einer Kombination. iteil/xPrev: nur für Einzellasten (art 6) an einer Stützstelle (linker/rechter Wert);
+    // für Stellen zwischen den Stützstellen iteil = 1, xPrev = NaN.
+    sg_wert(ctx: TSGKontext, x: number, iteil: number, xPrev: number): TSGWert {
+
+        let Mx: number, Vx: number, Nx: number, ux: number, wx: number, phix: number, phixG: number
+        let Nu: number[] = new Array(2), Nw: number[] = new Array(4), Nphi: number[] = new Array(4)
+        let dwx = 0.0, wxG = 0.0, uxG = 0.0, dwxG = 0.0
+        let disp = 0.0, press = 0.0
+
+        const ielem = ctx.ielem, iLastf = ctx.iLastf
+        const edisp = ctx.edisp, edispG = ctx.edispG, wLG = ctx.wLG, bw = ctx.bw
+        const NL = ctx.NL, VL = ctx.VL, ML = ctx.ML
+
+        let EI = this.emodul * this.Iy
+        let EA = this.emodul * this.area * this.faktor_dehn
+
+        const eta = this.eta
+        const sl = this.sl
+        const sl2 = sl * sl
+        const sl3 = sl2 * sl
+        const nenner = sl3 + 12. * eta * sl
+
+        const k0 = this.k_0
+        // ∫0^x k·w ds  und  ∫0^x k·w(s)·(x - s) ds
+        const bett_V = (x: number) => k0 * (bw[0] * x + bw[1] * x ** 2 / 2. + bw[2] * x ** 3 / 3. + bw[3] * x ** 4 / 4.)
+        const bett_M = (x: number) => k0 * (bw[0] * x ** 2 / 2. + bw[1] * x ** 3 / 6. + bw[2] * x ** 4 / 12. + bw[3] * x ** 5 / 20.)
+
+
+        const x2 = x * x
+        const x3 = x2 * x
+        Vx = VL
+        Mx = ML + Vx * x
+        Nx = NL
+        //ux = 0.0
+        //wx = 0.0
+
+        Nu[0] = (1.0 - x / sl);
+        Nu[1] = x / sl
+        Nw[0] = (2. * x3 - 3. * sl * x2 - 12. * eta * x + sl3 + 12. * eta * sl) / nenner;
+        Nw[1] = -((sl * x3 + (-2. * sl2 - 6. * eta) * x2 + (sl3 + 6. * eta * sl) * x) / nenner);
+        Nw[2] = -((2. * x3 - 3. * sl * x2 - 12. * eta * x) / nenner);
+        Nw[3] = -((sl * x3 + (6. * eta - sl2) * x2 - 6. * eta * sl * x) / nenner);
+        Nphi[0] = 6.0 * (sl * x - x2) / nenner
+        Nphi[1] = (3 * sl * x2 + (-12 * eta - 4 * sl2) * x + 12 * sl * eta + sl3) / nenner
+        Nphi[2] = -6.0 * (sl * x - x2) / nenner
+        Nphi[3] = (3 * sl * x2 + (12 * eta - 2 * sl2) * x) / nenner
+        ux = Nu[0] * edisp[0] + Nu[1] * edisp[3]
+        wx = Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
+        uxG = Nu[0] * edispG[0] + Nu[1] * edispG[3]
+        wxG = Nw[0] * edispG[1] + Nw[1] * edispG[2] + Nw[2] * edispG[4] + Nw[3] * edispG[5];
+        phix = -(Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5]);  // im Uhrzeigersinn
+        phixG = -(Nphi[0] * edispG[1] + Nphi[1] * edispG[2] + Nphi[2] * edispG[4] + Nphi[3] * edispG[5]);  // im Uhrzeigersinn
+        //console.log("phix", x, phix)
+
+
+        if (THIIO_flag === 1) {
+
+            dwx = wxG - wLG
+            dwxG = wxG - wLG
+            if (NL < 0.0) Mx = Mx - NL * (wxG - wLG)  //?
+            //if (Nm < 0.0) Mx = Mx - Nm * (wxG - wLG)  //?
+
+            for (let i = 0; i < nstabvorverfomungen; i++) {
+                if (stabvorverformung[i].element === this.ielem) {
+                    const index = stabvorverformung[i].lf - 1
+                    const fact = kombiTabelle[iLastf][index]
+                    //console.log("Element ", +i + 1, ' hat Stabvorverformungen')
+                    let w0a = stabvorverformung[i].p[0] * fact
+                    let w0e = stabvorverformung[i].p[1] * fact
+                    let v0m = stabvorverformung[i].p[2] * fact
+                    let w0x = (w0e - w0a) * x / sl + 4.0 * v0m * x / sl * (1.0 - x / sl)
+                    let phi0x = (w0e - w0a) / sl + 4.0 * v0m / sl * (1.0 - 2 * x / sl)
+                    if (NL < 0.0) Mx = Mx - NL * w0x
+                    wxG += w0x + w0a;
+                    phixG += phi0x;
                 }
 
-                // normale Elementlasten hinzufügen
+            }
 
-                if (THIIO_flag === 0 && matprop_flag === 0) {
+        }
 
-                    if (this.aL > 0.0) {
-                        console.log("u_starr", this.u_starr, this.u)
-                        this.u_starr[iLastf][0] = this.u[0]
-                        this.w_starr[iLastf][0] = this.u[1]
-                        this.phi_starr[iLastf][0] = this.u[2]
+        if (THIIO_flag === 0 && matprop_flag === 0) {
+
+            for (let ieload = 0; ieload < neloads; ieload++) {
+                if ((eload[ieload].element === ielem) && (eload[ieload].lf - 1 === iLastf)) {
+
+                    if (eload[ieload].art === 0) {                            // Trapezstreckenlast senkrecht auf Stab
+
+                        const pL = eload[ieload].pL
+                        const pR = eload[ieload].pR
+                        const dp = pR - pL
+
+                        Vx = Vx - pL * x - dp * x * x / sl / 2.
+                        Mx = Mx - pL * x * x / 2. - dp * x * x * x / sl / 6.
+
+                        //wx += pL / 24.0 * (x ** 4 - 2 * sl * x ** 3 + sl * sl * x * x) / EI
+                        let temp = pL / 24.0 * x ** 4 + dp / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
+                        temp += this.eta * (-pL / 2 * x * x - dp / sl / 6 * x ** 3 + eload[ieload].C1 * x)
+                        wx = wx + temp / EI
+                        temp = pL / 6.0 * x ** 3 + dp / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x ** 2 - eload[ieload].C2 * x
+                        phix = phix + temp / EI
                     }
-                    if (this.aR > 0.0) {
-                        this.u_starr[iLastf][1] = this.u[3]
-                        this.w_starr[iLastf][1] = this.u[4]
-                        this.phi_starr[iLastf][1] = this.u[5]
+                    else if (eload[ieload].art === 1) {                       // Trapezstreckenlast z-Richtung
+
+                        const pL = eload[ieload].pL
+                        const pR = eload[ieload].pR
+
+                        let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
+                        let pzR = this.cosinus * pR
+                        let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
+                        let pxR = this.sinus * pR
+
+                        const dpx = pxR - pxL
+                        const dpz = pzR - pzL
+
+                        Nx = Nx - pxL * x - dpx * x * x / sl / 2.
+                        Vx = Vx - pzL * x - dpz * x * x / sl / 2.
+                        Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
+
+                        ux += x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
+
+                        let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
+                        wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
+                        //console.log("wl",THIIO_flag,ielem,ieload,wl,- NL * wl)
+                        // if (THIIO_flag === 1) Mx = Mx - NL * wl
+
+                        wx += wl
+                        phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
+
+                    }
+                    else if (eload[ieload].art === 2) {                       // Trapezstreckenlast z-Richtung, Projektion
+
+                        //console.log("Projektion",this.dx, sl)
+                        const pL = eload[ieload].pL * this.dx / this.sl0
+                        const pR = eload[ieload].pR * this.dx / this.sl0
+
+                        let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
+                        let pzR = this.cosinus * pR
+                        let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
+                        let pxR = this.sinus * pR
+
+                        const dpx = pxR - pxL
+                        const dpz = pzR - pzL
+
+                        Nx = Nx - pxL * x - dpx * x * x / sl / 2.
+                        Vx = Vx - pzL * x - dpz * x * x / sl / 2.
+                        Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
+
+                        ux += x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
+
+                        let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
+                        wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
+                        wx += wl
+                        phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
+
+                    }
+                    else if (eload[ieload].art === 3) {                         // Trapezstreckenlast x-Richtung
+
+                        const pL = eload[ieload].pL
+                        const pR = eload[ieload].pR
+
+                        let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
+                        let pzR = -this.sinus * pR
+                        let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
+                        let pxR = this.cosinus * pR
+
+                        const dpx = pxR - pxL
+                        const dpz = pzR - pzL
+
+                        Nx = Nx - pxL * x - dpx * x * x / sl / 2.
+                        Vx = Vx - pzL * x - dpz * x * x / sl / 2.
+                        Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
+
+                        ux += x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
+
+                        let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
+                        wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
+                        //console.log("wl",THIIO_flag,ielem,ieload,wl,- NL * wl)
+                        // if (THIIO_flag === 1) Mx = Mx - NL * wl
+
+                        wx += wl
+                        phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
+
+                    }
+                    else if (eload[ieload].art === 4) {                         // Trapezstreckenlast x-Richtung, Projektion
+
+                        //console.log("Projektion",this.dx, sl)
+                        const pL = eload[ieload].pL * this.dz / this.sl0
+                        const pR = eload[ieload].pR * this.dz / this.sl0
+
+                        let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
+                        let pzR = -this.sinus * pR
+                        let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
+                        let pxR = this.cosinus * pR
+
+                        const dpx = pxR - pxL
+                        const dpz = pzR - pzL
+
+                        Nx = Nx - pxL * x - dpx * x * x / sl / 2.
+                        Vx = Vx - pzL * x - dpz * x * x / sl / 2.
+                        Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
+
+                        ux += x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
+
+                        let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
+                        wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
+                        wx += wl
+                        phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
+
                     }
 
-                    for (let ieload = 0; ieload < neloads; ieload++) {
-                        if ((eload[ieload].element === ielem) && (eload[ieload].lf - 1 === iLastf)) {
+                    else if (eload[ieload].art === 6) {         // Einzellast oder Moment
 
-                            if (eload[ieload].art === 0) {                            // Trapezstreckenlast senkrecht auf Stab
+                        const xP = eload[ieload].x
+                        const P = eload[ieload].P
+                        const M = eload[ieload].M
+                        let edisp = Array(6).fill(0.0);
 
-                                const pL = eload[ieload].pL
-                                const pR = eload[ieload].pR
-                                const dp = pR - pL
+                        if (iteil > 0) {
+                            let xxx = Math.abs(x - xPrev)
+                            let xxxx = Math.abs(x - eload[ieload].x)
+                            //If (x > eload(ieload).xP) Or (x = x_(j - 1) And x = eload(ieload).xP) Then
+                            if ((x > xP) || (xxx < 0.000000000001 && xxxx < 0.000000000001)) {
 
-                                Vx = Vx - pL * x - dp * x * x / sl / 2.
-                                Mx = Mx - pL * x * x / 2. - dp * x * x * x / sl / 6.
+                                Vx = Vx - P
+                                Mx = Mx - M - P * (x - xP)
+                                edisp[1] = eload[ieload].CwP + eload[ieload].CwM; edisp[2] = eload[ieload].CphiP + eload[ieload].CphiM;
 
-                                //wx += pL / 24.0 * (x ** 4 - 2 * sl * x ** 3 + sl * sl * x * x) / EI
-                                let temp = pL / 24.0 * x ** 4 + dp / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
-                                temp += this.eta * (-pL / 2 * x * x - dp / sl / 6 * x ** 3 + eload[ieload].C1 * x)
-                                wx = wx + temp / EI
-                                temp = pL / 6.0 * x ** 3 + dp / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x ** 2 - eload[ieload].C2 * x
-                                phix = phix + temp / EI
-                            }
-                            else if (eload[ieload].art === 1) {                       // Trapezstreckenlast z-Richtung
+                                const xx = x - xP;
+                                const xx2 = xx * xx
+                                const sl = this.sl - xP
+                                const nenner = sl ** 3 + 12. * eta * sl
+                                Nw[0] = (2. * xx ** 3 - 3. * sl * xx ** 2 - 12. * eta * xx + sl ** 3 + 12. * eta * sl) / nenner;
+                                Nw[1] = -((sl * xx ** 3 + (-2. * sl ** 2 - 6. * eta) * xx ** 2 + (sl ** 3 + 6. * eta * sl) * xx) / nenner);
+                                Nw[2] = -((2. * xx ** 3 - 3. * sl * xx ** 2 - 12. * eta * xx) / nenner);
+                                Nw[3] = -((sl * xx ** 3 + (6. * eta - sl ** 2) * xx ** 2 - 6. * eta * sl * xx) / nenner);
+                                wx += Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
+                                Nphi[0] = 6.0 * (sl * xx - xx2) / nenner
+                                Nphi[1] = (3 * sl * xx2 + (-12 * eta - 4 * sl ** 2) * xx + 12 * sl * eta + sl ** 3) / nenner
+                                Nphi[2] = -6.0 * (sl * xx - xx2) / nenner
+                                Nphi[3] = (3 * sl * xx2 + (12 * eta - 2 * sl ** 2) * xx) / nenner
+                                phix -= Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5];  // im Uhrzeigersinn
 
-                                const pL = eload[ieload].pL
-                                const pR = eload[ieload].pR
-
-                                let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
-                                let pzR = this.cosinus * pR
-                                let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
-                                let pxR = this.sinus * pR
-
-                                const dpx = pxR - pxL
-                                const dpz = pzR - pzL
-
-                                Nx = Nx - pxL * x - dpx * x * x / sl / 2.
-                                Vx = Vx - pzL * x - dpz * x * x / sl / 2.
-                                Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
-
-                                ux += x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
-
-                                let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
-                                wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
-                                //console.log("wl",THIIO_flag,ielem,ieload,wl,- this.NL * wl)
-                                // if (THIIO_flag === 1) Mx = Mx - this.NL * wl
-
-                                wx += wl
-                                phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
-
-                            }
-                            else if (eload[ieload].art === 2) {                       // Trapezstreckenlast z-Richtung, Projektion
-
-                                //console.log("Projektion",this.dx, sl)
-                                const pL = eload[ieload].pL * this.dx / this.sl0
-                                const pR = eload[ieload].pR * this.dx / this.sl0
-
-                                let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
-                                let pzR = this.cosinus * pR
-                                let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
-                                let pxR = this.sinus * pR
-
-                                const dpx = pxR - pxL
-                                const dpz = pzR - pzL
-
-                                Nx = Nx - pxL * x - dpx * x * x / sl / 2.
-                                Vx = Vx - pzL * x - dpz * x * x / sl / 2.
-                                Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
-
-                                ux += x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
-
-                                let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
-                                wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
-                                wx += wl
-                                phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
-
-                            }
-                            else if (eload[ieload].art === 3) {                         // Trapezstreckenlast x-Richtung
-
-                                const pL = eload[ieload].pL
-                                const pR = eload[ieload].pR
-
-                                let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
-                                let pzR = -this.sinus * pR
-                                let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
-                                let pxR = this.cosinus * pR
-
-                                const dpx = pxR - pxL
-                                const dpz = pzR - pzL
-
-                                Nx = Nx - pxL * x - dpx * x * x / sl / 2.
-                                Vx = Vx - pzL * x - dpz * x * x / sl / 2.
-                                Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
-
-                                ux += x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
-
-                                let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
-                                wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
-                                //console.log("wl",THIIO_flag,ielem,ieload,wl,- this.NL * wl)
-                                // if (THIIO_flag === 1) Mx = Mx - this.NL * wl
-
-                                wx += wl
-                                phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
-
-                            }
-                            else if (eload[ieload].art === 4) {                         // Trapezstreckenlast x-Richtung, Projektion
-
-                                //console.log("Projektion",this.dx, sl)
-                                const pL = eload[ieload].pL * this.dz / this.sl0
-                                const pR = eload[ieload].pR * this.dz / this.sl0
-
-                                let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
-                                let pzR = -this.sinus * pR
-                                let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
-                                let pxR = this.cosinus * pR
-
-                                const dpx = pxR - pxL
-                                const dpz = pzR - pzL
-
-                                Nx = Nx - pxL * x - dpx * x * x / sl / 2.
-                                Vx = Vx - pzL * x - dpz * x * x / sl / 2.
-                                Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
-
-                                ux += x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
-
-                                let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
-                                wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
-                                wx += wl
-                                phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
-
-                            }
-
-                            else if (eload[ieload].art === 6) {         // Einzellast oder Moment
-
-                                const xP = eload[ieload].x
-                                const P = eload[ieload].P
-                                const M = eload[ieload].M
-                                let edisp = Array(6).fill(0.0);
-
-                                if (iteil > 0) {
-                                    let xxx = Math.abs(x - this.x_[iteil - 1])
-                                    let xxxx = Math.abs(x - eload[ieload].x)
-                                    //If (x > eload(ieload).xP) Or (x = x_(j - 1) And x = eload(ieload).xP) Then
-                                    if ((x > xP) || (xxx < 0.000000000001 && xxxx < 0.000000000001)) {
-
-                                        Vx = Vx - P
-                                        Mx = Mx - M - P * (x - xP)
-                                        edisp[1] = eload[ieload].CwP + eload[ieload].CwM; edisp[2] = eload[ieload].CphiP + eload[ieload].CphiM;
-
-                                        const xx = x - xP;
-                                        const xx2 = xx * xx
-                                        const sl = this.sl - xP
-                                        const nenner = sl ** 3 + 12. * eta * sl
-                                        Nw[0] = (2. * xx ** 3 - 3. * sl * xx ** 2 - 12. * eta * xx + sl ** 3 + 12. * eta * sl) / nenner;
-                                        Nw[1] = -((sl * xx ** 3 + (-2. * sl ** 2 - 6. * eta) * xx ** 2 + (sl ** 3 + 6. * eta * sl) * xx) / nenner);
-                                        Nw[2] = -((2. * xx ** 3 - 3. * sl * xx ** 2 - 12. * eta * xx) / nenner);
-                                        Nw[3] = -((sl * xx ** 3 + (6. * eta - sl ** 2) * xx ** 2 - 6. * eta * sl * xx) / nenner);
-                                        wx += Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
-                                        Nphi[0] = 6.0 * (sl * xx - xx2) / nenner
-                                        Nphi[1] = (3 * sl * xx2 + (-12 * eta - 4 * sl ** 2) * xx + 12 * sl * eta + sl ** 3) / nenner
-                                        Nphi[2] = -6.0 * (sl * xx - xx2) / nenner
-                                        Nphi[3] = (3 * sl * xx2 + (12 * eta - 2 * sl ** 2) * xx) / nenner
-                                        phix -= Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5];  // im Uhrzeigersinn
-
-                                        //console.log("Nw,edisp", wx, edisp, Nw)
-                                    } else {
-                                        edisp[4] = eload[ieload].CwP + eload[ieload].CwM; edisp[5] = eload[ieload].CphiP + eload[ieload].CphiM;
-                                        const sl = xP
-                                        const sl2 = sl * sl
-                                        const nenner = sl ** 3 + 12. * eta * sl
-                                        Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
-                                        Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
-                                        Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
-                                        Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
-                                        wx += Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
-                                        //console.log("Nw,edisp", wx, edisp, Nw)
-                                        Nphi[0] = 6.0 * (sl * x - x2) / nenner
-                                        Nphi[1] = (3 * sl * x2 + (-12 * eta - 4 * sl2) * x + 12 * sl * eta + sl2 * sl) / nenner
-                                        Nphi[2] = -6.0 * (sl * x - x2) / nenner
-                                        Nphi[3] = (3 * sl * x2 + (12 * eta - 2 * sl2) * x) / nenner
-                                        phix -= Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5];  // im Uhrzeigersinn
-
-                                    }
-
-                                }
-                                else {
-                                    if (Math.abs(x - xP) < 0.000000000001) {
-                                        Vx = Vx - P
-                                        Mx = Mx - M
-                                    }
-                                }
-                            }
-                            else if (eload[ieload].art === 8) {         // Knotenverformung
-
-                                let edisp0 = Array(6)
-                                for (let i = 0; i < 6; i++) edisp0[i] = eload[ieload].dispL0[i];
-
-                                Nu[0] = (1.0 - x / sl);
-                                Nu[1] = x / sl
+                                //console.log("Nw,edisp", wx, edisp, Nw)
+                            } else {
+                                edisp[4] = eload[ieload].CwP + eload[ieload].CwM; edisp[5] = eload[ieload].CphiP + eload[ieload].CphiM;
+                                const sl = xP
+                                const sl2 = sl * sl
+                                const nenner = sl ** 3 + 12. * eta * sl
                                 Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
                                 Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
                                 Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
                                 Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
-                                ux += Nu[0] * edisp0[0] + Nu[1] * edisp0[3]
-                                wx += Nw[0] * edisp0[1] + Nw[1] * edisp0[2] + Nw[2] * edisp0[4] + Nw[3] * edisp0[5];
-
+                                wx += Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
+                                //console.log("Nw,edisp", wx, edisp, Nw)
                                 Nphi[0] = 6.0 * (sl * x - x2) / nenner
-                                Nphi[1] = (3 * sl * x2 + (-12 * eta - 4 * sl2) * x + 12 * sl * eta + sl3) / nenner
+                                Nphi[1] = (3 * sl * x2 + (-12 * eta - 4 * sl2) * x + 12 * sl * eta + sl2 * sl) / nenner
                                 Nphi[2] = -6.0 * (sl * x - x2) / nenner
                                 Nphi[3] = (3 * sl * x2 + (12 * eta - 2 * sl2) * x) / nenner
-                                phix -= Nphi[0] * edisp0[1] + Nphi[1] * edisp0[2] + Nphi[2] * edisp0[4] + Nphi[3] * edisp0[5];  // im Uhrzeigersinn
+                                phix -= Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5];  // im Uhrzeigersinn
 
-                                // starre Enden: Knotenverformung direkt (wie this.u im Knotensystem)
-                                const iEnde = (eload[ieload].node0 === this.nod1) ? 0 : 1
-                                if ((iEnde === 0 && this.aL > 0.0) || (iEnde === 1 && this.aR > 0.0)) {
-                                    this.u_starr[iLastf][iEnde] += eload[ieload].dispx0
-                                    this.w_starr[iLastf][iEnde] += eload[ieload].dispz0
-                                    this.phi_starr[iLastf][iEnde] += eload[ieload].phi0
-                                }
+                            }
+
+                        }
+                        else {
+                            if (Math.abs(x - xP) < 0.000000000001) {
+                                Vx = Vx - P
+                                Mx = Mx - M
                             }
                         }
                     }
+                    else if (eload[ieload].art === 8) {         // Knotenverformung
 
-                    disp = Math.sqrt(ux * ux + wx * wx) * 1000.0      // in mm
+                        let edisp0 = Array(6)
+                        for (let i = 0; i < 6; i++) edisp0[i] = eload[ieload].dispL0[i];
 
-                    // Bettung berücksichtigen
+                        Nu[0] = (1.0 - x / sl);
+                        Nu[1] = x / sl
+                        Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
+                        Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
+                        Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
+                        Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
+                        ux += Nu[0] * edisp0[0] + Nu[1] * edisp0[3]
+                        wx += Nw[0] * edisp0[1] + Nw[1] * edisp0[2] + Nw[2] * edisp0[4] + Nw[3] * edisp0[5];
 
-                    if (this.k_0 > 0.0) {
-                        Vx += bett_V(x)
-                        Mx += bett_M(x)
-                        press = -wx * this.k_0
-                        if (Math.abs(press) > maxValue_lf[iLastf].press) maxValue_lf[iLastf].press = Math.abs(press)
-                    } else press = 0.0
+                        Nphi[0] = 6.0 * (sl * x - x2) / nenner
+                        Nphi[1] = (3 * sl * x2 + (-12 * eta - 4 * sl2) * x + 12 * sl * eta + sl3) / nenner
+                        Nphi[2] = -6.0 * (sl * x - x2) / nenner
+                        Nphi[3] = (3 * sl * x2 + (12 * eta - 2 * sl2) * x) / nenner
+                        phix -= Nphi[0] * edisp0[1] + Nphi[1] * edisp0[2] + Nphi[2] * edisp0[4] + Nphi[3] * edisp0[5];  // im Uhrzeigersinn
 
-                    if (Math.abs(Nx) > maxValue_lf[iLastf].N) maxValue_lf[iLastf].N = Math.abs(Nx)
-                    if (Math.abs(Vx) > maxValue_lf[iLastf].Vz) maxValue_lf[iLastf].Vz = Math.abs(Vx)
-                    if (Math.abs(Mx) > maxValue_lf[iLastf].My) maxValue_lf[iLastf].My = Math.abs(Mx)
-                    if (disp > maxValue_lf[iLastf].disp) maxValue_lf[iLastf].disp = disp
-
-                    this.M_[iLastf][iteil] = Mx
-                    this.V_[iLastf][iteil] = Vx
-                    this.N_[iLastf][iteil] = Nx
-                    this.u_[iLastf][iteil] = ux
-                    this.w_[iLastf][iteil] = wx
-                    this.phi_[iLastf][iteil] = phix
-                    this.bettung_[iLastf][iteil] = press
-
+                    }
                 }
-                else if (THIIO_flag === 1 || matprop_flag > 0) { // ikomb=iLastf
+            }
 
-                    if (this.aL > 0.0) {
-                        //console.log("u_starr", this.u_starr, this.u)
-                        this.u_komb_starr[iLastf][0] = this.uG_komb_starr[iLastf][0] = this.u[0]
-                        this.w_komb_starr[iLastf][0] = this.wG_komb_starr[iLastf][0] = this.u[1]
-                        this.phi_komb_starr[iLastf][0] = this.phiG_komb_starr[iLastf][0] = this.u[2]
-                    }
-                    if (this.aR > 0.0) {
-                        this.u_komb_starr[iLastf][1] = this.uG_komb_starr[iLastf][1] = this.u[3]
-                        this.w_komb_starr[iLastf][1] = this.wG_komb_starr[iLastf][1] = this.u[4]
-                        this.phi_komb_starr[iLastf][1] = this.phiG_komb_starr[iLastf][1] = this.u[5]
-                    }
+            disp = Math.sqrt(ux * ux + wx * wx) * 1000.0      // in mm
 
-                    for (let ieload = 0; ieload < neloads; ieload++) {
+        }
+        else {      // Th. II. O. bzw. nichtlinear, iLastf = Kombination
 
-                        if (eload[ieload].element === ielem) {
-                            const index = eload[ieload].lf - 1
-                            //console.log("elem kombi index", index, kombiTabelle[iLastf][index])
-                            if (kombiTabelle[iLastf][index] !== 0.0) {
+            for (let ieload = 0; ieload < neloads; ieload++) {
 
-                                let fact = kombiTabelle[iLastf][index]
+                if (eload[ieload].element === ielem) {
+                    const index = eload[ieload].lf - 1
+                    //console.log("elem kombi index", index, kombiTabelle[iLastf][index])
+                    if (kombiTabelle[iLastf][index] !== 0.0) {
 
-                                if (eload[ieload].art === 0) {              // Trapezstreckenlast senkrecht auf Stab
+                        let fact = kombiTabelle[iLastf][index]
 
-                                    const pL = eload[ieload].pL * kombiTabelle[iLastf][index]
-                                    const pR = eload[ieload].pR * kombiTabelle[iLastf][index]
-                                    const dp = pR - pL
+                        if (eload[ieload].art === 0) {              // Trapezstreckenlast senkrecht auf Stab
 
-                                    Vx = Vx - pL * x - dp * x * x / sl / 2.
-                                    Mx = Mx - pL * x * x / 2 - dp * x * x * x / sl / 6.
+                            const pL = eload[ieload].pL * kombiTabelle[iLastf][index]
+                            const pR = eload[ieload].pR * kombiTabelle[iLastf][index]
+                            const dp = pR - pL
 
-                                    let wl = pL / 24.0 * x ** 4 + dp / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
-                                    wl = (wl + this.eta * (-pL / 2 * x * x - dp / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                                    //console.log("wl0", THIIO_flag, ielem, ieload, wl, - this.NL * wl, Mx, Mx - this.NL * wl)
-                                    if (this.NL < 0.0) Mx = Mx - this.NL * wl
+                            Vx = Vx - pL * x - dp * x * x / sl / 2.
+                            Mx = Mx - pL * x * x / 2 - dp * x * x * x / sl / 6.
 
-                                    wx += wl
-                                    wxG += wl
+                            let wl = pL / 24.0 * x ** 4 + dp / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
+                            wl = (wl + this.eta * (-pL / 2 * x * x - dp / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
+                            //console.log("wl0", THIIO_flag, ielem, ieload, wl, - NL * wl, Mx, Mx - NL * wl)
+                            if (NL < 0.0) Mx = Mx - NL * wl
 
-                                    const dphi = (pL / 6.0 * x ** 3 + dp / 24 / sl * x ** 4 - eload[ieload].C1 * fact / 2 * x ** 2 - eload[ieload].C2 * fact * x) / EI
-                                    phix += dphi
-                                    phixG += dphi
+                            wx += wl
+                            wxG += wl
+
+                            const dphi = (pL / 6.0 * x ** 3 + dp / 24 / sl * x ** 4 - eload[ieload].C1 * fact / 2 * x ** 2 - eload[ieload].C2 * fact * x) / EI
+                            phix += dphi
+                            phixG += dphi
+
+                        }
+                        else if (eload[ieload].art === 1) {         // Trapezstreckenlast z-Richtung
+
+                            const pL = eload[ieload].pL * kombiTabelle[iLastf][index]
+                            const pR = eload[ieload].pR * kombiTabelle[iLastf][index]
+
+                            let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
+                            let pzR = this.cosinus * pR
+                            let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
+                            let pxR = this.sinus * pR
+
+                            const dpx = pxR - pxL
+                            const dpz = pzR - pzL
+
+                            Nx = Nx - pxL * x - dpx * x * x / sl / 2.
+                            Vx = Vx - pzL * x - dpz * x * x / sl / 2.
+                            Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
+
+
+                            let ul = x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
+                            ux += ul
+                            uxG += ul
+
+                            let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
+                            wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
+                            if (NL < 0.0) Mx = Mx - NL * wl + (pxL + pxR) * x / 4 * dwx
+                            //console.log("wl1", ielem, x, ieload, wl, - NL * wl, Mx)
+
+                            wx += wl
+                            wxG += wl
+
+                            const dphi = (pzL / 6.0 * x ** 3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 * fact / 2 * x ** 2 - eload[ieload].C2 * fact * x) / EI
+                            phix += dphi
+                            phixG += dphi
+
+                        }
+                        else if (eload[ieload].art === 2) {         // Trapezstreckenlast z-Richtung, Projektion
+
+                            const pL = eload[ieload].pL * this.dx / this.sl0 * kombiTabelle[iLastf][index]
+                            const pR = eload[ieload].pR * this.dx / this.sl0 * kombiTabelle[iLastf][index]
+
+                            let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
+                            let pzR = this.cosinus * pR
+                            let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
+                            let pxR = this.sinus * pR
+
+                            const dpx = pxR - pxL
+                            const dpz = pzR - pzL
+
+                            //console.log("2 p---", pxL, pxR, pzL, pzR, dpx, dpz)
+                            Nx = Nx - pxL * x - dpx * x * x / sl / 2.
+                            Vx = Vx - pzL * x - dpz * x * x / sl / 2.
+                            Mx = Mx - pzL * x * x / 2. - dpz * x * x * x / sl / 6.
+
+                            let ul = x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
+                            ux += ul
+                            uxG += ul
+
+                            let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
+                            wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
+                            //console.log("wl2", THIIO_flag, ielem, ieload, wl, - NL * wl, Mx, Mx - Nx * wl)
+                            if (NL < 0.0) Mx = Mx - NL * wl + (pxL + pxR) * x / 4 * dwx
+                            //if (Nm < 0.0) Mx = Mx - Nm * wl + (pxL + pxR) * x / 4 * dwx
+
+                            wx += wl
+                            wxG += wl
+
+                            const dphi = (pzL / 6.0 * x ** 3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 * fact / 2 * x ** 2 - eload[ieload].C2 * fact * x) / EI
+                            phix += dphi
+                            phixG += dphi
+
+                        }
+                        else if (eload[ieload].art === 3) {                         // Trapezstreckenlast x-Richtung
+
+                            const pL = eload[ieload].pL * kombiTabelle[iLastf][index]
+                            const pR = eload[ieload].pR * kombiTabelle[iLastf][index]
+
+                            let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
+                            let pzR = -this.sinus * pR
+                            let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
+                            let pxR = this.cosinus * pR
+
+                            const dpx = pxR - pxL
+                            const dpz = pzR - pzL
+
+                            Nx = Nx - pxL * x - dpx * x * x / sl / 2.
+                            Vx = Vx - pzL * x - dpz * x * x / sl / 2.
+                            Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
+
+                            let ul = x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
+                            ux += ul
+                            uxG += ul
+
+                            let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
+                            wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
+                            //console.log("wl",THIIO_flag,ielem,ieload,wl,- NL * wl)
+                            if (NL < 0.0) Mx = Mx - NL * wl + (pxL + pxR) * x / 4 * dwxG
+                            //console.log("Mx3", ielem, x, Mx)
+
+                            wx += wl
+                            wxG += wl
+
+                            const dphi = (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 * fact / 2 * x2 - eload[ieload].C2 * fact * x) / EI
+                            phix += dphi
+                            phixG += dphi
+
+                        }
+                        else if (eload[ieload].art === 4) {                         // Trapezstreckenlast x-Richtung, Projektion
+
+                            //console.log("Projektion",this.dx, sl)
+                            const pL = eload[ieload].pL * this.dz / this.sl0 * kombiTabelle[iLastf][index]
+                            const pR = eload[ieload].pR * this.dz / this.sl0 * kombiTabelle[iLastf][index]
+
+                            let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
+                            let pzR = -this.sinus * pR
+                            let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
+                            let pxR = this.cosinus * pR
+
+                            const dpx = pxR - pxL
+                            const dpz = pzR - pzL
+
+                            Nx = Nx - pxL * x - dpx * x * x / sl / 2.
+                            Vx = Vx - pzL * x - dpz * x * x / sl / 2.
+                            Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
+
+                            let ul = x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
+                            ux += ul
+                            uxG += ul
+
+                            let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
+                            wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
+                            wx += wl
+                            wxG += wl
+
+                            const dphi = (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 * fact / 2 * x2 - eload[ieload].C2 * fact * x) / EI
+                            phix += dphi
+                            phixG += dphi
+
+                            if (NL < 0.0) Mx = Mx - NL * wl + (pxL + pxR) * x / 4 * dwx
+                        }
+                        else if (eload[ieload].art === 6) {         // Einzellast oder Moment
+
+                            const xP = eload[ieload].x
+                            const P = eload[ieload].P * fact
+                            const M = eload[ieload].M * fact
+                            let edisp = Array(6).fill(0.0);
+                            let wl = 0.0
+
+                            if (iteil > 0) {
+                                let xxx = Math.abs(x - xPrev)
+                                let xxxx = Math.abs(x - eload[ieload].x)
+                                //If (x > eload(ieload).xP) Or (x = x_(j - 1) And x = eload(ieload).xP) Then
+                                if ((x > xP) || (xxx < 0.000000000001 && xxxx < 0.000000000001)) {
+
+                                    Vx = Vx - P
+                                    Mx = Mx - M - P * (x - xP)
+                                    edisp[1] = fact * (eload[ieload].CwP + eload[ieload].CwM); edisp[2] = fact * (eload[ieload].CphiP + eload[ieload].CphiM);
+
+                                    const xx = x - xP;
+                                    const xx2 = xx * xx
+                                    const sl = this.sl - xP
+                                    const nenner = sl ** 3 + 12. * eta * sl
+                                    Nw[0] = (2. * xx ** 3 - 3. * sl * xx ** 2 - 12. * eta * xx + sl ** 3 + 12. * eta * sl) / nenner;
+                                    Nw[1] = -((sl * xx ** 3 + (-2. * sl ** 2 - 6. * eta) * xx ** 2 + (sl ** 3 + 6. * eta * sl) * xx) / nenner);
+                                    Nw[2] = -((2. * xx ** 3 - 3. * sl * xx ** 2 - 12. * eta * xx) / nenner);
+                                    Nw[3] = -((sl * xx ** 3 + (6. * eta - sl ** 2) * xx ** 2 - 6. * eta * sl * xx) / nenner);
+                                    wx += wl = Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
+                                    Nphi[0] = 6.0 * (sl * xx - xx2) / nenner
+                                    Nphi[1] = (3 * sl * xx2 + (-12 * eta - 4 * sl ** 2) * xx + 12 * sl * eta + sl ** 3) / nenner
+                                    Nphi[2] = -6.0 * (sl * xx - xx2) / nenner
+                                    Nphi[3] = (3 * sl * xx2 + (12 * eta - 2 * sl ** 2) * xx) / nenner
+                                    const dphi = Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5]
+                                    phix -= dphi  // im Uhrzeigersinn
+                                    phixG -= dphi
+
+                                    //console.log("Nw,edisp", wx, edisp, Nw)
+                                } else {
+                                    edisp[4] = fact * (eload[ieload].CwP + eload[ieload].CwM); edisp[5] = fact * (eload[ieload].CphiP + eload[ieload].CphiM);
+                                    const sl = xP
+                                    const sl2 = sl * sl
+                                    const nenner = sl ** 3 + 12. * eta * sl
+                                    Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
+                                    Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
+                                    Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
+                                    Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
+                                    wx += wl = Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
+                                    //console.log("Nw,edisp", wx, edisp, Nw)
+                                    Nphi[0] = 6.0 * (sl * x - x2) / nenner
+                                    Nphi[1] = (3 * sl * x2 + (-12 * eta - 4 * sl2) * x + 12 * sl * eta + sl2 * sl) / nenner
+                                    Nphi[2] = -6.0 * (sl * x - x2) / nenner
+                                    Nphi[3] = (3 * sl * x2 + (12 * eta - 2 * sl2) * x) / nenner
+                                    const dphi = Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5]
+                                    phix -= dphi  // im Uhrzeigersinn
+                                    phixG -= dphi
 
                                 }
-                                else if (eload[ieload].art === 1) {         // Trapezstreckenlast z-Richtung
+                                if (NL < 0.0) Mx = Mx - NL * wl
+                                wxG += wl
 
-                                    const pL = eload[ieload].pL * kombiTabelle[iLastf][index]
-                                    const pR = eload[ieload].pR * kombiTabelle[iLastf][index]
-
-                                    let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
-                                    let pzR = this.cosinus * pR
-                                    let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
-                                    let pxR = this.sinus * pR
-
-                                    const dpx = pxR - pxL
-                                    const dpz = pzR - pzL
-
-                                    Nx = Nx - pxL * x - dpx * x * x / sl / 2.
-                                    Vx = Vx - pzL * x - dpz * x * x / sl / 2.
-                                    Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
-
-
-                                    let ul = x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
-                                    ux += ul
-                                    uxG += ul
-
-                                    let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
-                                    wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                                    if (this.NL < 0.0) Mx = Mx - this.NL * wl + (pxL + pxR) * x / 4 * dwx
-                                    //console.log("wl1", ielem, x, ieload, wl, - this.NL * wl, Mx)
-
-                                    wx += wl
-                                    wxG += wl
-
-                                    const dphi = (pzL / 6.0 * x ** 3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 * fact / 2 * x ** 2 - eload[ieload].C2 * fact * x) / EI
-                                    phix += dphi
-                                    phixG += dphi
-
-                                }
-                                else if (eload[ieload].art === 2) {         // Trapezstreckenlast z-Richtung, Projektion
-
-                                    const pL = eload[ieload].pL * this.dx / this.sl0 * kombiTabelle[iLastf][index]
-                                    const pR = eload[ieload].pR * this.dx / this.sl0 * kombiTabelle[iLastf][index]
-
-                                    let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
-                                    let pzR = this.cosinus * pR
-                                    let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
-                                    let pxR = this.sinus * pR
-
-                                    const dpx = pxR - pxL
-                                    const dpz = pzR - pzL
-
-                                    //console.log("2 p---", pxL, pxR, pzL, pzR, dpx, dpz)
-                                    Nx = Nx - pxL * x - dpx * x * x / sl / 2.
-                                    Vx = Vx - pzL * x - dpz * x * x / sl / 2.
-                                    Mx = Mx - pzL * x * x / 2. - dpz * x * x * x / sl / 6.
-
-                                    let ul = x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
-                                    ux += ul
-                                    uxG += ul
-
-                                    let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
-                                    wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                                    //console.log("wl2", THIIO_flag, ielem, ieload, wl, - this.NL * wl, Mx, Mx - Nx * wl)
-                                    if (this.NL < 0.0) Mx = Mx - this.NL * wl + (pxL + pxR) * x / 4 * dwx
-                                    //if (Nm < 0.0) Mx = Mx - Nm * wl + (pxL + pxR) * x / 4 * dwx
-
-                                    wx += wl
-                                    wxG += wl
-
-                                    const dphi = (pzL / 6.0 * x ** 3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 * fact / 2 * x ** 2 - eload[ieload].C2 * fact * x) / EI
-                                    phix += dphi
-                                    phixG += dphi
-
-                                }
-                                else if (eload[ieload].art === 3) {                         // Trapezstreckenlast x-Richtung
-
-                                    const pL = eload[ieload].pL * kombiTabelle[iLastf][index]
-                                    const pR = eload[ieload].pR * kombiTabelle[iLastf][index]
-
-                                    let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
-                                    let pzR = -this.sinus * pR
-                                    let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
-                                    let pxR = this.cosinus * pR
-
-                                    const dpx = pxR - pxL
-                                    const dpz = pzR - pzL
-
-                                    Nx = Nx - pxL * x - dpx * x * x / sl / 2.
-                                    Vx = Vx - pzL * x - dpz * x * x / sl / 2.
-                                    Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
-
-                                    let ul = x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
-                                    ux += ul
-                                    uxG += ul
-
-                                    let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
-                                    wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                                    //console.log("wl",THIIO_flag,ielem,ieload,wl,- this.NL * wl)
-                                    if (this.NL < 0.0) Mx = Mx - this.NL * wl + (pxL + pxR) * x / 4 * dwxG
-                                    //console.log("Mx3", ielem, x, Mx)
-
-                                    wx += wl
-                                    wxG += wl
-
-                                    const dphi = (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 * fact / 2 * x2 - eload[ieload].C2 * fact * x) / EI
-                                    phix += dphi
-                                    phixG += dphi
-
-                                }
-                                else if (eload[ieload].art === 4) {                         // Trapezstreckenlast x-Richtung, Projektion
-
-                                    //console.log("Projektion",this.dx, sl)
-                                    const pL = eload[ieload].pL * this.dz / this.sl0 * kombiTabelle[iLastf][index]
-                                    const pR = eload[ieload].pR * this.dz / this.sl0 * kombiTabelle[iLastf][index]
-
-                                    let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
-                                    let pzR = -this.sinus * pR
-                                    let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
-                                    let pxR = this.cosinus * pR
-
-                                    const dpx = pxR - pxL
-                                    const dpz = pzR - pzL
-
-                                    Nx = Nx - pxL * x - dpx * x * x / sl / 2.
-                                    Vx = Vx - pzL * x - dpz * x * x / sl / 2.
-                                    Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
-
-                                    let ul = x * (sl - x) * ((2.0 * sl - x) * pxL + (sl + x) * pxR) / (6.0 * sl * EA)
-                                    ux += ul
-                                    uxG += ul
-
-                                    let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
-                                    wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                                    wx += wl
-                                    wxG += wl
-
-                                    const dphi = (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 * fact / 2 * x2 - eload[ieload].C2 * fact * x) / EI
-                                    phix += dphi
-                                    phixG += dphi
-
-                                    if (this.NL < 0.0) Mx = Mx - this.NL * wl + (pxL + pxR) * x / 4 * dwx
-                                }
-                                else if (eload[ieload].art === 6) {         // Einzellast oder Moment
-
-                                    const xP = eload[ieload].x
-                                    const P = eload[ieload].P * fact
-                                    const M = eload[ieload].M * fact
-                                    let edisp = Array(6).fill(0.0);
-                                    let wl = 0.0
-
-                                    if (iteil > 0) {
-                                        let xxx = Math.abs(x - this.x_[iteil - 1])
-                                        let xxxx = Math.abs(x - eload[ieload].x)
-                                        //If (x > eload(ieload).xP) Or (x = x_(j - 1) And x = eload(ieload).xP) Then
-                                        if ((x > xP) || (xxx < 0.000000000001 && xxxx < 0.000000000001)) {
-
-                                            Vx = Vx - P
-                                            Mx = Mx - M - P * (x - xP)
-                                            edisp[1] = fact * (eload[ieload].CwP + eload[ieload].CwM); edisp[2] = fact * (eload[ieload].CphiP + eload[ieload].CphiM);
-
-                                            const xx = x - xP;
-                                            const xx2 = xx * xx
-                                            const sl = this.sl - xP
-                                            const nenner = sl ** 3 + 12. * eta * sl
-                                            Nw[0] = (2. * xx ** 3 - 3. * sl * xx ** 2 - 12. * eta * xx + sl ** 3 + 12. * eta * sl) / nenner;
-                                            Nw[1] = -((sl * xx ** 3 + (-2. * sl ** 2 - 6. * eta) * xx ** 2 + (sl ** 3 + 6. * eta * sl) * xx) / nenner);
-                                            Nw[2] = -((2. * xx ** 3 - 3. * sl * xx ** 2 - 12. * eta * xx) / nenner);
-                                            Nw[3] = -((sl * xx ** 3 + (6. * eta - sl ** 2) * xx ** 2 - 6. * eta * sl * xx) / nenner);
-                                            wx += wl = Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
-                                            Nphi[0] = 6.0 * (sl * xx - xx2) / nenner
-                                            Nphi[1] = (3 * sl * xx2 + (-12 * eta - 4 * sl ** 2) * xx + 12 * sl * eta + sl ** 3) / nenner
-                                            Nphi[2] = -6.0 * (sl * xx - xx2) / nenner
-                                            Nphi[3] = (3 * sl * xx2 + (12 * eta - 2 * sl ** 2) * xx) / nenner
-                                            const dphi = Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5]
-                                            phix -= dphi  // im Uhrzeigersinn
-                                            phixG -= dphi
-
-                                            //console.log("Nw,edisp", wx, edisp, Nw)
-                                        } else {
-                                            edisp[4] = fact * (eload[ieload].CwP + eload[ieload].CwM); edisp[5] = fact * (eload[ieload].CphiP + eload[ieload].CphiM);
-                                            const sl = xP
-                                            const sl2 = sl * sl
-                                            const nenner = sl ** 3 + 12. * eta * sl
-                                            Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
-                                            Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
-                                            Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
-                                            Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
-                                            wx += wl = Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
-                                            //console.log("Nw,edisp", wx, edisp, Nw)
-                                            Nphi[0] = 6.0 * (sl * x - x2) / nenner
-                                            Nphi[1] = (3 * sl * x2 + (-12 * eta - 4 * sl2) * x + 12 * sl * eta + sl2 * sl) / nenner
-                                            Nphi[2] = -6.0 * (sl * x - x2) / nenner
-                                            Nphi[3] = (3 * sl * x2 + (12 * eta - 2 * sl2) * x) / nenner
-                                            const dphi = Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5]
-                                            phix -= dphi  // im Uhrzeigersinn
-                                            phixG -= dphi
-
-                                        }
-                                        if (this.NL < 0.0) Mx = Mx - this.NL * wl
-                                        wxG += wl
-
-                                    }
-                                    else {
-                                        if (Math.abs(x - xP) < 0.000000000001) {
-                                            Vx = Vx - P
-                                            Mx = Mx - M
-                                        }
-                                    }
-                                }
-                                else if (eload[ieload].art === 8) {         // Knotenverformung
-
-                                    // wL += eload[ieload].dispL0[1] * kombiTabelle[iLastf][index];
-                                    // for (let i = 0; i < 6; i++)  edisp[i] += eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
-                                    // wLG += eload[ieload].dispL0[1] * kombiTabelle[iLastf][index];
-                                    // for (let i = 0; i < 6; i++)  edispG[i] += eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
-
-                                    // starre Enden: Knotenverformung direkt (wie this.u im Knotensystem)
-                                    const iEnde = (eload[ieload].node0 === this.nod1) ? 0 : 1
-                                    if ((iEnde === 0 && this.aL > 0.0) || (iEnde === 1 && this.aR > 0.0)) {
-                                        const ux0 = eload[ieload].dispx0 * fact, wz0 = eload[ieload].dispz0 * fact
-                                        const p0 = eload[ieload].phi0 * fact
-                                        this.u_komb_starr[iLastf][iEnde] += ux0
-                                        this.w_komb_starr[iLastf][iEnde] += wz0
-                                        this.phi_komb_starr[iLastf][iEnde] += p0
-                                        this.uG_komb_starr[iLastf][iEnde] += ux0
-                                        this.wG_komb_starr[iLastf][iEnde] += wz0
-                                        this.phiG_komb_starr[iLastf][iEnde] += p0
-                                    }
-                                    //     let edisp0 = Array(6)
-                                    //     for (let i = 0; i < 6; i++) edisp0[i] = eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
-                                    //     //console.log("ART=8,edisp0", edisp0)
-
-                                    //     Nu[0] = (1.0 - x / sl);
-                                    //     Nu[1] = x / sl
-                                    //     Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
-                                    //     Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
-                                    //     Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
-                                    //     Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
-                                    //     ux += Nu[0] * edisp0[0] + Nu[1] * edisp0[3]
-                                    //     let wx0 = Nw[0] * edisp0[1] + Nw[1] * edisp0[2] + Nw[2] * edisp0[4] + Nw[3] * edisp0[5];
-                                    //     //Mx = Mx - this.NL * (wx0 - wL)
-                                    //     wx += wx0
+                            }
+                            else {
+                                if (Math.abs(x - xP) < 0.000000000001) {
+                                    Vx = Vx - P
+                                    Mx = Mx - M
                                 }
                             }
                         }
+                        else if (eload[ieload].art === 8) {         // Knotenverformung
+
+                            // wL += eload[ieload].dispL0[1] * kombiTabelle[iLastf][index];
+                            // for (let i = 0; i < 6; i++)  edisp[i] += eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
+                            // wLG += eload[ieload].dispL0[1] * kombiTabelle[iLastf][index];
+                            // for (let i = 0; i < 6; i++)  edispG[i] += eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
+
+                            //     let edisp0 = Array(6)
+                            //     for (let i = 0; i < 6; i++) edisp0[i] = eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
+                            //     //console.log("ART=8,edisp0", edisp0)
+
+                            //     Nu[0] = (1.0 - x / sl);
+                            //     Nu[1] = x / sl
+                            //     Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
+                            //     Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
+                            //     Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
+                            //     Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
+                            //     ux += Nu[0] * edisp0[0] + Nu[1] * edisp0[3]
+                            //     let wx0 = Nw[0] * edisp0[1] + Nw[1] * edisp0[2] + Nw[2] * edisp0[4] + Nw[3] * edisp0[5];
+                            //     //Mx = Mx - NL * (wx0 - wL)
+                            //     wx += wx0
+                        }
                     }
-
-                    disp = Math.sqrt(ux * ux + wx * wx) * 1000.0
-
-                    // Bettung berücksichtigen
-                    if (this.k_0 > 0.0) {
-                        Vx += bett_V(x)
-                        Mx += bett_M(x)
-                        press = -wx * this.k_0
-                        if (Math.abs(press) > maxValue_komb[iLastf].press) maxValue_komb[iLastf].press = Math.abs(press)
-                    } else press = 0.0
-
-                    if (Math.abs(Nx) > maxValue_komb[iLastf].N) maxValue_komb[iLastf].N = Math.abs(Nx)
-                    if (Math.abs(Vx) > maxValue_komb[iLastf].Vz) maxValue_komb[iLastf].Vz = Math.abs(Vx)
-                    if (Math.abs(Mx) > maxValue_komb[iLastf].My) maxValue_komb[iLastf].My = Math.abs(Mx)
-                    if (disp > maxValue_komb[iLastf].disp) maxValue_komb[iLastf].disp = disp
-
-                    this.M_komb[iLastf][iteil] = Mx
-                    this.V_komb[iLastf][iteil] = Vx
-                    this.N_komb[iLastf][iteil] = Nx
-                    this.u_komb[iLastf][iteil] = ux
-                    this.uG_komb[iLastf][iteil] = uxG
-                    this.w_komb[iLastf][iteil] = wx
-                    this.wG_komb[iLastf][iteil] = wxG
-                    this.phi_komb[iLastf][iteil] = phix
-                    this.phiG_komb[iLastf][iteil] = phixG
-                    this.bettung_komb[iLastf][iteil] = press
-
-                    if (this.normalkraft >= 0.0) {
-                        this.Vb_komb[iLastf][iteil] = Vx
-                        this.Nb_komb[iLastf][iteil] = Nx
-                    } else {
-                        let Nb = Nx + Vx * phixG
-                        let Vb = Vx - Nx * phixG
-                        this.Vb_komb[iLastf][iteil] = Vb
-                        this.Nb_komb[iLastf][iteil] = Nb
-                        if (Math.abs(Vb) > maxValue_komb[iLastf].Vz) maxValue_komb[iLastf].Vz = Math.abs(Vb)
-                        if (Math.abs(Nb) > maxValue_komb[iLastf].N) maxValue_komb[iLastf].N = Math.abs(Nb)
-                    }
-                }  // ende TH II Ordnung
-
-                // console.log("x, Vx, Mx", x, Vx, Mx, wx, phix)
-                //x += d_x
+                }
             }
+
+            disp = Math.sqrt(ux * ux + wx * wx) * 1000.0
         }
 
+
+        // Bettung berücksichtigen
+        if (this.k_0 > 0.0) {
+            Vx += bett_V(x)
+            Mx += bett_M(x)
+            press = -wx * this.k_0
+        } else press = 0.0
+
+        let Vb = Vx, Nb = Nx
+        if (!(THIIO_flag === 0 && matprop_flag === 0) && ctx.normalkraft < 0.0) {
+            Nb = Nx + Vx * phixG
+            Vb = Vx - Nx * phixG
+        }
+
+        return { M: Mx, V: Vx, N: Nx, Vb, Nb, u: ux, w: wx, phi: phix, uG: uxG, wG: wxG, phiG: phixG, press, disp }
     }
+
+    //---------------------------------------------------------------------------------------------
+    // Extremwerte: Auswertung an beliebiger Stelle (lf_index wie get_elementSchnittgroesse_*)
+    hat_sg_punkt(lf_index: number): boolean {
+        if (THIIO_flag === 0 && matprop_flag === 0) {
+            if (lf_index < nlastfaelle) return this.sg_kontext_lf[lf_index] !== undefined
+            for (let i = 0; i < nlastfaelle; i++) if (this.sg_kontext_lf[i] === undefined) return false
+            return true
+        }
+        return this.sg_kontext_komb[lf_index] !== undefined
+    }
+
+    sg_punkt(lf_index: number, x: number): TSGPunkt {
+        if (THIIO_flag === 0 && matprop_flag === 0) {
+            if (lf_index < nlastfaelle) return this.sg_wert(this.sg_kontext_lf[lf_index]!, x, 1, NaN)
+            // Kombination Th. I. O.: Überlagerung der Lastfälle wie in berechne_kombinationen()
+            const ikomb = lf_index - nlastfaelle
+            const s: TSGPunkt = { N: 0, V: 0, M: 0, Nb: 0, Vb: 0, u: 0, w: 0, phi: 0, uG: 0, wG: 0, phiG: 0, press: 0 }
+            for (let ilf = 0; ilf < nlastfaelle; ilf++) {
+                const f = kombiTabelle[ikomb][ilf]
+                if (f === 0.0) continue
+                const p = this.sg_wert(this.sg_kontext_lf[ilf]!, x, 1, NaN)
+                s.N += f * p.N; s.V += f * p.V; s.M += f * p.M
+                s.u += f * p.u; s.w += f * p.w; s.phi += f * p.phi; s.press += f * p.press
+            }
+            s.Nb = s.N; s.Vb = s.V; s.uG = s.u; s.wG = s.w; s.phiG = s.phi
+            return s
+        }
+        return this.sg_wert(this.sg_kontext_komb[lf_index]!, x, 1, NaN)
+    }
+
+    sg_stuetzstelle(lf_index: number, i: number): TSGPunkt {
+        if (THIIO_flag === 0 && matprop_flag === 0) {
+            const lf = lf_index < nlastfaelle
+            const k = lf ? lf_index : lf_index - nlastfaelle
+            const N = lf ? this.N_[k][i] : this.N_komb[k][i]
+            const V = lf ? this.V_[k][i] : this.V_komb[k][i]
+            const M = lf ? this.M_[k][i] : this.M_komb[k][i]
+            const u = lf ? this.u_[k][i] : this.u_komb[k][i]
+            const w = lf ? this.w_[k][i] : this.w_komb[k][i]
+            const phi = lf ? this.phi_[k][i] : this.phi_komb[k][i]
+            const press = lf ? this.bettung_[k][i] : this.bettung_komb[k][i]
+            return { N, V, M, Nb: N, Vb: V, u, w, phi, uG: u, wG: w, phiG: phi, press }
+        }
+        const k = lf_index
+        return {
+            N: this.N_komb[k][i], V: this.V_komb[k][i], M: this.M_komb[k][i], Nb: this.Nb_komb[k][i], Vb: this.Vb_komb[k][i],
+            u: this.u_komb[k][i], w: this.w_komb[k][i], phi: this.phi_komb[k][i],
+            uG: this.uG_komb[k][i], wG: this.wG_komb[k][i], phiG: this.phiG_komb[k][i], press: this.bettung_komb[k][i]
+        }
+    }
+
 
     //---------------------------------------------------------------------------------------------
     get_elementSchnittgroesse_Moment(Mx: number[], iLastf: number) {

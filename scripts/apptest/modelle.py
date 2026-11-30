@@ -41,6 +41,10 @@ class M:
         st["elast"].append({"seq": self.s(), "className": "TCAD_Streckenlast", "lastfall": lf, "isActive": True,
                             "isSelected": False, "multiSelected": False, "typ": 0, "art": art, "pL": pL, "pR": pR,
                             "xa": 0.0, "xb": -1.0})
+    def einzellast(self, st, lf, xe, Pz, Px=0.0, My=0.0):
+        st["elast"].append({"seq": self.s(), "className": "TCAD_Einzellast", "lastfall": lf, "isActive": True,
+                            "isSelected": False, "multiSelected": False, "typ": 1, "xe": xe, "Pz": Pz, "Px": Px,
+                            "M": My, "alpha": 0.0, "stabbezug": True})
     def vorverformung(self, st, lf, w0a, w0m, w0e):
         st["elast"].append({"seq": self.s(), "className": "TCAD_Stabvorverformung", "lastfall": lf, "isActive": True,
                             "isSelected": False, "multiSelected": False, "typ": 5, "w0a": w0a, "w0m": w0m, "w0e": w0e,
@@ -127,4 +131,20 @@ shutil.copy(os.path.join("..", "feste_modelle", "t12_th2_schiefstellung_knotenve
 for _solver, _name in (("0", "t12b_th2_schiefstellung_knotenverf_gsl"), ("1", "t12c_th2_schiefstellung_knotenverf_simvek")):
     _d = json.load(open("t12_th2_schiefstellung_knotenverf.d2beam")); _d["eig_solver"] = _solver
     json.dump(_d, open(_name + ".d2beam", "w"))
+
+# T13: Extremwerte Th. I. O., Einfeldträger L = 10 m; LF 1 Gleichlast 10 kN/m, LF 2 Einzellasten 20 kN bei
+# x = 2 m und 30 kN bei x = 6,5 m (Stab wird in 1.1, 1.2, 1.3 geteilt); K1 = 1,35 LF 1 + 1,5 LF 2
+m = M("t13", nlf=2, kombis=[["K1", "1.35", "1.5"]]); a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b)
+m.streckenlast(st, 1, 1, 10.0, 10.0); m.einzellast(st, 2, 2.0, 20.0); m.einzellast(st, 2, 6.5, 30.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t13_extremwerte_th1.d2beam")
+
+# T14: Extremwerte Th. II. O., Einfeldträger L = 5 m, Dreieckslast 0 bis 20 kN/m, Druck 1000 kN, 8 Elemente
+m = M("t14", th2=True, nlf=1, kombis=[["K1", "1"]]); a = m.knoten(0, 0); b = m.knoten(5, 0); st = m.stab(a, b, nTeil=8)
+m.streckenlast(st, 1, 0, 0.0, 20.0); m.knotenlast(b, 1, -1000.0, 0.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t14_extremwerte_th2.d2beam")
+
+# T15: Extremwerte mit Bettung: Balken L = 20 m auf elastischer Bettung k = 192000 kN/m² (lambda = 1/m),
+# Einzellast 100 kN in der Mitte, 40 Elemente (praktisch unendlich langer Balken)
+m = M("t15", nlf=1); a = m.knoten(0, 0); b = m.knoten(20, 0); st = m.stab(a, b, nTeil=40, k0=192000.0)
+m.einzellast(st, 1, 10.0, 100.0); m.lager(a, (1, 0, 0)); m.save("t15_extremwerte_bettung.d2beam")
 print("Modelle geschrieben")

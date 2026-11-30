@@ -35,6 +35,23 @@ import {
 } from "./rechnen";
 
 import { prot_eingabe } from "./prot_eingabe"
+import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
+
+//---------------------------------------------------------------------------------------------------------------
+// Spalte „Extremwert“ im Tabellenkopf der Schnittgrößen
+function spalte_extremwert(table: HTMLTableElement, row: HTMLTableRowElement, klasse: string) {
+    const th = table.tHead!.appendChild(document.createElement("th"));
+    th.innerHTML = msg('Extremwert');
+    th.title = msg('lokales Maximum bzw. Minimum der Schnittgröße entlang des Stabes (Wert fett)')
+    th.setAttribute("class", klasse);
+    row.appendChild(th);
+}
+
+// Spalte j (1 = N, 2 = V, 3 = M) ist an dieser Stelle ein Extremwert
+function ist_extrem(z: TZeile, j: number): boolean {
+    const g = j === 1 ? 'N' : (j === 2 ? 'V' : (j === 3 ? 'M' : ''))
+    return g !== '' && (z.max.has(g) || z.min.has(g))
+}
 
 
 //--------------------------------------------------------------------------------------------
@@ -592,31 +609,19 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                     row.appendChild(th7);
                 }
 
-                const nelTeilungen = el[ielem].nTeilungen
-                let sg_M: number[] = new Array(nelTeilungen)
-                let sg_V: number[] = new Array(nelTeilungen)
-                let sg_N: number[] = new Array(nelTeilungen)
+                if (System === 0) spalte_extremwert(table, row, "table_cell_center")
 
-                let uL: number[] = new Array(nelTeilungen)   // L = Verformung lokal
-                let wL: number[] = new Array(nelTeilungen)
-                let phiL: number[] = new Array(nelTeilungen)
-                let press: number[] = new Array(nelTeilungen)
+                const theorie2 = !(THIIO_flag === 0 && matprop_flag === 0)
+                const zeilen = sg_zeilen(el[ielem], iLastfall - 1, ausgabe_gleichgewichtSG, theorie2)
+                const symbolV = (THIIO_flag === 1 && ausgabe_gleichgewichtSG) ? 'T' : 'V'
 
-                const lf_index = iLastfall - 1
-                el[ielem].get_elementSchnittgroesse_Moment(sg_M, lf_index);
-                el[ielem].get_elementSchnittgroesse_Querkraft(sg_V, lf_index, ausgabe_gleichgewichtSG);
-                el[ielem].get_elementSchnittgroesse_Normalkraft(sg_N, lf_index, ausgabe_gleichgewichtSG);
-                el[ielem].get_elementSchnittgroesse_u_w_phi(uL, wL, phiL, lf_index);
-                el[ielem].get_elementSchnittgroesse_u_w_phi(uL, wL, phiL, lf_index);
-                el[ielem].get_elementSchnittgroesse_bettung(press, lf_index);
-
-                for (i = 0; i < nelTeilungen; i++) {
+                for (const z of zeilen) {
 
                     let newRow = table.insertRow(-1);
                     let newCell, newText
                     newCell = newRow.insertCell(0);  // Insert a cell in the row at index 0
 
-                    newText = document.createTextNode(myFormat(el[ielem].x_[i], 2, 2));  // Append a text node to the cell
+                    newText = document.createTextNode(z.neu ? myFormat(z.x, 3, 3) : myFormat(z.x, 2, 2));  // eingefügte Extremstelle genauer
                     newCell.appendChild(newText);
                     newCell.setAttribute("class", "table_cell_center");
 
@@ -626,18 +631,18 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 
                         for (j = 1; j <= n; j++) {
                             newCell = newRow.insertCell(j);
-                            if (j === 1) newText = document.createTextNode(myFormat(sg_N[i] * faktor_einheit_kraft, 2, 2));
-                            else if (j === 2) newText = document.createTextNode(myFormat(sg_V[i] * faktor_einheit_kraft, 2, 2));
-                            else if (j === 3) newText = document.createTextNode(myFormat(sg_M[i] * faktor_einheit_kraft, 2, 2));
-                            else if (j === 4) newText = document.createTextNode(myFormat(uL[i] * 1000., 3, 3));
-                            else if (j === 5) newText = document.createTextNode(myFormat(wL[i] * 1000., 3, 3));
-                            else if (j === 6) newText = document.createTextNode(myFormat(phiL[i] * 1000., 3, 3));
+                            if (j === 1) newText = document.createTextNode(myFormat(z.N * faktor_einheit_kraft, 2, 2));
+                            else if (j === 2) newText = document.createTextNode(myFormat(z.V * faktor_einheit_kraft, 2, 2));
+                            else if (j === 3) newText = document.createTextNode(myFormat(z.M * faktor_einheit_kraft, 2, 2));
+                            else if (j === 4) newText = document.createTextNode(myFormat(z.u * 1000., 3, 3));
+                            else if (j === 5) newText = document.createTextNode(myFormat(z.w * 1000., 3, 3));
+                            else if (j === 6) newText = document.createTextNode(myFormat(z.phi * 1000., 3, 3));
                             else if (j === 7) {
                                 if (nelem_Balken_Bettung > 0) {
-                                    newText = document.createTextNode(myFormat(press[i] * faktor_einheit_kraft, 3, 3));
+                                    newText = document.createTextNode(myFormat(z.press * faktor_einheit_kraft, 3, 3));
                                 } else if ((THIIO_flag === 1)) {
-                                    if (sg_N[i] < 0.0) {
-                                        const eps = el[ielem].sl * Math.sqrt(Math.abs(sg_N[i]) / el[ielem].emodul / el[ielem].Iy)
+                                    if (z.N < 0.0) {
+                                        const eps = el[ielem].sl * Math.sqrt(Math.abs(z.N) / el[ielem].emodul / el[ielem].Iy)
                                         newText = document.createTextNode(myFormat(eps, 3, 3));
                                     } else {
                                         newText = document.createTextNode("");
@@ -646,8 +651,8 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                             }
                             else if (j === 8) {
                                 if ((THIIO_flag === 1)) {
-                                    if (sg_N[i] < 0.0) {
-                                        const eps = el[ielem].sl * Math.sqrt(Math.abs(sg_N[i]) / el[ielem].emodul / el[ielem].Iy)
+                                    if (z.N < 0.0) {
+                                        const eps = el[ielem].sl * Math.sqrt(Math.abs(z.N) / el[ielem].emodul / el[ielem].Iy)
                                         newText = document.createTextNode(myFormat(eps, 3, 3));
                                     } else {
                                         newText = document.createTextNode("");
@@ -657,27 +662,32 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 
                             newCell.appendChild(newText);
                             newCell.setAttribute("class", "table_cell_right");
+                            if (ist_extrem(z, j)) newCell.style.fontWeight = 'bold'
                         }
+
+                        newCell = newRow.insertCell(n + 1);
+                        newCell.appendChild(document.createTextNode(marken_text(z, symbolV)));
+                        newCell.setAttribute("class", "table_cell_center");
                     }
                     else {
                         newCell = newRow.insertCell(1);
-                        newText = document.createTextNode(myFormat(sg_N[i] * faktor_einheit_kraft, 2, 2));
+                        newText = document.createTextNode(myFormat(z.N * faktor_einheit_kraft, 2, 2));
                         newCell.appendChild(newText);
                         newCell.setAttribute("class", "table_cell_right");
 
                         newCell = newRow.insertCell(2);
-                        newText = document.createTextNode(myFormat(uL[i] * 1000., 3, 3));
+                        newText = document.createTextNode(myFormat(z.u * 1000., 3, 3));
                         newCell.appendChild(newText);
                         newCell.setAttribute("class", "table_cell_right");
 
                         newCell = newRow.insertCell(3);
-                        newText = document.createTextNode(myFormat(wL[i] * 1000., 3, 3));
+                        newText = document.createTextNode(myFormat(z.w * 1000., 3, 3));
                         newCell.appendChild(newText);
                         newCell.setAttribute("class", "table_cell_right");
 
-                        if ((THIIO_flag === 1) && (sg_N[i] < 0.0)) {
+                        if ((THIIO_flag === 1) && (z.N < 0.0)) {
                             newCell = newRow.insertCell(4);
-                            const eps = el[ielem].sl * Math.sqrt(Math.abs(sg_N[i]) / el[ielem].emodul / el[ielem].Iy)
+                            const eps = el[ielem].sl * Math.sqrt(Math.abs(z.N) / el[ielem].emodul / el[ielem].Iy)
                             newText = document.createTextNode(myFormat(eps, 3, 3));
                             newCell.appendChild(newText);
                             newCell.setAttribute("class", "table_cell_right");
@@ -1118,30 +1128,17 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
                 //     row.appendChild(th7);
                 // }
 
-                const nelTeilungen = el[ielem].nTeilungen
-                let sg_M: number[] = new Array(nelTeilungen)
-                let sg_V: number[] = new Array(nelTeilungen)
-                let sg_N: number[] = new Array(nelTeilungen)
+                spalte_extremwert(table, row, "table_cell_center_kombi")
 
-                let uL: number[] = new Array(nelTeilungen)   // L = Verformung lokal
-                let wL: number[] = new Array(nelTeilungen)
-                let phiL: number[] = new Array(nelTeilungen)
-                let press: number[] = new Array(nelTeilungen)
+                const zeilen = sg_zeilen(el[ielem], iKomb - 1 + nlastfaelle, ausgabe_gleichgewichtSG, false)
 
-                const lf_index = iKomb - 1 + nlastfaelle;
-                el[ielem].get_elementSchnittgroesse_Moment(sg_M, lf_index);
-                el[ielem].get_elementSchnittgroesse_Querkraft(sg_V, lf_index, ausgabe_gleichgewichtSG);
-                el[ielem].get_elementSchnittgroesse_Normalkraft(sg_N, lf_index, ausgabe_gleichgewichtSG);
-                el[ielem].get_elementSchnittgroesse_u_w_phi(uL, wL, phiL, lf_index);
-                el[ielem].get_elementSchnittgroesse_bettung(press, lf_index);
-
-                for (i = 0; i < nelTeilungen; i++) {
+                for (const z of zeilen) {
 
                     let newRow = table.insertRow(-1);
                     let newCell, newText
                     newCell = newRow.insertCell(0);  // Insert a cell in the row at index 0
 
-                    newText = document.createTextNode(myFormat(el[ielem].x_[i], 2, 2));  // Append a text node to the cell
+                    newText = document.createTextNode(z.neu ? myFormat(z.x, 3, 3) : myFormat(z.x, 2, 2));  // eingefügte Extremstelle genauer
                     newCell.appendChild(newText);
                     newCell.setAttribute("class", "table_cell_center_kombi");
 
@@ -1151,35 +1148,38 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
 
                         for (j = 1; j <= n; j++) {
                             newCell = newRow.insertCell(j);
-                            if (j === 1) newText = document.createTextNode(myFormat(sg_N[i] * faktor_einheit_kraft, 2, 2));
-                            else if (j === 2) newText = document.createTextNode(myFormat(sg_V[i] * faktor_einheit_kraft, 2, 2));
-                            else if (j === 3) newText = document.createTextNode(myFormat(sg_M[i] * faktor_einheit_kraft, 2, 2));
-                            else if (j === 4) newText = document.createTextNode(myFormat(uL[i] * 1000., 3, 3));
-                            else if (j === 5) newText = document.createTextNode(myFormat(wL[i] * 1000., 3, 3));
-                            else if (j === 6) newText = document.createTextNode(myFormat(phiL[i] * 1000., 3, 3));
-                            else if (j === 7) newText = document.createTextNode(myFormat(press[i] * faktor_einheit_kraft, 3, 3));
+                            if (j === 1) newText = document.createTextNode(myFormat(z.N * faktor_einheit_kraft, 2, 2));
+                            else if (j === 2) newText = document.createTextNode(myFormat(z.V * faktor_einheit_kraft, 2, 2));
+                            else if (j === 3) newText = document.createTextNode(myFormat(z.M * faktor_einheit_kraft, 2, 2));
+                            else if (j === 4) newText = document.createTextNode(myFormat(z.u * 1000., 3, 3));
+                            else if (j === 5) newText = document.createTextNode(myFormat(z.w * 1000., 3, 3));
+                            else if (j === 6) newText = document.createTextNode(myFormat(z.phi * 1000., 3, 3));
+                            else if (j === 7) newText = document.createTextNode(myFormat(z.press * faktor_einheit_kraft, 3, 3));
 
                             newCell.appendChild(newText);
                             newCell.setAttribute("class", "table_cell_right");
+                            if (ist_extrem(z, j)) newCell.style.fontWeight = 'bold'
                         }
+
+                        newCell = newRow.insertCell(n + 1);
+                        newCell.appendChild(document.createTextNode(marken_text(z)));
+                        newCell.setAttribute("class", "table_cell_center_kombi");
                     }
                     else {
                         newCell = newRow.insertCell(1);
-                        newText = document.createTextNode(myFormat(sg_N[i] * faktor_einheit_kraft, 2, 2));
+                        newText = document.createTextNode(myFormat(z.N * faktor_einheit_kraft, 2, 2));
                         newCell.appendChild(newText);
                         newCell.setAttribute("class", "table_cell_right");
 
                         newCell = newRow.insertCell(2);
-                        newText = document.createTextNode(myFormat(uL[i] * 1000., 3, 3));
+                        newText = document.createTextNode(myFormat(z.u * 1000., 3, 3));
                         newCell.appendChild(newText);
                         newCell.setAttribute("class", "table_cell_right");
 
                         newCell = newRow.insertCell(3);
-                        newText = document.createTextNode(myFormat(wL[i] * 1000., 3, 3));
+                        newText = document.createTextNode(myFormat(z.w * 1000., 3, 3));
                         newCell.appendChild(newText);
                         newCell.setAttribute("class", "table_cell_right");
-
-
                     }
                 }
             }
