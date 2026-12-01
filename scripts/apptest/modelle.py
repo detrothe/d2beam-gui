@@ -147,4 +147,8 @@ m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t14_extremwerte_th2.d2beam
 # Einzellast 100 kN in der Mitte, 40 Elemente (praktisch unendlich langer Balken)
 m = M("t15", nlf=1); a = m.knoten(0, 0); b = m.knoten(20, 0); st = m.stab(a, b, nTeil=40, k0=192000.0)
 m.einzellast(st, 1, 10.0, 100.0); m.lager(a, (1, 0, 0)); m.save("t15_extremwerte_bettung.d2beam")
+# T16: geneigter Rahmen (Satteldach) mit Th. II. O., K1 Strecken- und Einzellasten, K2 Horizontallast 500 kN
+# und Stabvorverformung (Anfang 0, Stich 3, Ende 5 mm) auf dem in 4 Teile geteilten Stab 1; in der App
+# erstelltes Modell, Sollwerte aus nachrechnung/t16_nachrechnung.py
+shutil.copy(os.path.join("..", "feste_modelle", "t16_th2_vorverformung_rahmen.d2beam"), "t16_th2_vorverformung_rahmen.d2beam")
 print("Modelle geschrieben")

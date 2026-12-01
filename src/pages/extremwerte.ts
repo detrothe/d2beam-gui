@@ -59,6 +59,10 @@ const REL_NACHBAR = 1e-3      // Abstand der Vergleichsstelle neben einem Knoten
 // V·φ veränderliche Normalkraft der Nachweisschnittgrößen, Ausklingen der Biegelinie bei Bettung)
 const REL_ELEM = 1e-3
 const REL_GESAMT = 1e-4
+// Ein Sprung an einem Zwischenknoten (z. B. Einzelmoment) muss größer sein als REL_SPRUNG * (Größtwert im
+// Lastfall). Bei Th. II. O. passen die Endwerte benachbarter Elemente wegen der Gleichgewichtsiteration nur
+// auf etwa 1e-8 relativ zusammen; das ist kein Sprung und darf keine Extremwerte am Knoten erzeugen.
+const REL_SPRUNG = 1e-4
 
 
 function ist_extrem_element(e: any): e is IExtremElement {
@@ -188,7 +192,7 @@ function extrema_knoten(links: IExtremElement, rechts: IExtremElement, lf_index:
         const t = tol[g]
         if (!(t > 0.0)) continue
         const vL = pL[g], vR = pR[g], aL = qL[g], aR = qR[g]
-        const sprung = Math.abs(vL - vR) > t
+        const sprung = Math.abs(vL - vR) > t * (REL_SPRUNG / REL_TOL)
         if (exL.flach.has(g) && exR.flach.has(g) &&
             Math.abs(vL - vR) < Math.max(REL_ELEM * Math.max(Math.abs(vL), Math.abs(vR)), REL_GESAMT * t / REL_TOL)) continue
         // Wert v mit Nachbarwert a auf der eigenen Seite und Wert o auf der anderen Seite:

@@ -309,6 +309,37 @@ PRUEFUNGEN.append(('t15_extremwerte_bettung', 'min M rechts neben der Last [kNm]
                    lambda z: [e[4] for e in _ex(z, 'Lastfall 1') if e[0] == '1.24' and 'min M' in e[5]][0]))
 
 
+# T16: geneigter Rahmen Th. II. O. mit Stabvorverformung auf einem geteilten Stab (Beispiel aus der Praxis).
+# Sollwerte aus nachrechnung/t16_nachrechnung.py (n = 1 wie in der App, Lagerkräfte dort mit umgekehrtem
+# Vorzeichen); max M in K2 mit n = 40: 2,225 kNm bei s = 5,23 m (Element 1.4, x = 1,235 m).
+# K1 prüft außerdem, dass am Zwischenknoten bei 1,9 m (Beginn einer Streckenlast, kein Extremwert) nichts
+# markiert wird: bis V3.2.3 wurde die winzige Abweichung der Endmomente aus der Th.-II.-O.-Iteration als
+# Sprung gewertet (max M am Ende von 1.1, min M am Anfang von 1.2).
+T16 = 't16_th2_vorverformung_rahmen'
+for _k, _titel, _zeile, _spalte, _text, _soll, _tol in (
+        (1, 'Lagerreaktionen', '1', 1, 'K1: Ax Lager 1 [kN]', -38.65, 0.02),
+        (1, 'Lagerreaktionen', '3', 2, 'K1: Az Lager 3 [kN]', 12.04, 0.02),
+        (1, 'Stabendkräfte', '1.2', 6, 'K1: M unter der Einzellast (Ende 1.2) [kNm]', 96.99, 0.02),
+        (1, 'Stabendkräfte', '1.4', 6, 'K1: M Ende Stab 1 [kNm]', -55.41, 0.02),
+        (1, 'Stabendkräfte', '2', 1, 'K1: N Stab 2 [kN]', -74.08, 0.02),
+        (2, 'Lagerreaktionen', '1', 1, 'K2: Ax Lager 1 [kN]', -317.56, 0.02),
+        (2, 'Lagerreaktionen', '3', 2, 'K2: Az Lager 3 [kN]', -90.75, 0.02),
+        (2, 'Stabendkräfte', '1.1', 1, 'K2: N Stab 1 [kN]', -330.27, 0.02),
+        (2, 'Stabendkräfte', '1.3', 6, 'K2: M bei s = 4 m (Ende 1.3) [kNm]', 2.10, 0.02),
+        (2, 'Stabendkräfte', '1.4', 6, 'K2: M Ende Stab 1 [kNm]', 1.88, 0.02)):
+    def _f(z, k=_k, titel=_titel, zeile=_zeile, spalte=_spalte):
+        return tabellenwert(z, k, titel, zeile, spalte)
+    PRUEFUNGEN.append((T16, _text, _soll, _tol, _f))
+PRUEFUNGEN.append((T16, 'K1: Anzahl markierter Zeilen (Einzellast 1.2/1.3, Ende Stab 1, Anfang Stab 2)', 4, 0,
+                   lambda z: len(_ex(z, 'Kombination 1'))))
+PRUEFUNGEN.append((T16, 'K1: keine Marke am Knoten bei 1,9 m (Ende 1.1, Anfang 1.2)', 0, 0,
+                   lambda z: len([e for e in _ex(z, 'Kombination 1') if e[0] == '1.1' or (e[0] == '1.2' and e[1] == 0.0)])))
+PRUEFUNGEN.append((T16, 'K2: max M aus der Vorverformung [kNm]', 2.225, 0.01,
+                   lambda z: [e[4] for e in _ex(z, 'Kombination 2') if e[0] == '1.4' and e[5] == 'max M'][0]))
+PRUEFUNGEN.append((T16, 'K2: x von max M in Element 1.4 [m]', 1.235, 0.01,
+                   lambda z: [e[1] for e in _ex(z, 'Kombination 2') if e[0] == '1.4' and e[5] == 'max M'][0]))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     fehler = 0

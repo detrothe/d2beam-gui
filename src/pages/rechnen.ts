@@ -655,9 +655,8 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         console.log("== id_eig_solver_option =", eig_solver)
 
         el = shadow.getElementById('id_ausgabe_SG_option') as any;
-        if (el.value === '0') ausgabe_gleichgewichtSG = true;
-        else ausgabe_gleichgewichtSG = false;
-        console.log("== ausgabe_gleichgewichtSG =", eig_solver)
+        // Optionswerte 'true' (Gleichgewichtsschnittgrößen) / 'false' (Nachweisschnittgrößen)
+        ausgabe_gleichgewichtSG = el.value !== 'false';
 
         el = shadow.getElementById('id_P_delta_option') as any;
         if (el.value === 'true') P_delta = true;
