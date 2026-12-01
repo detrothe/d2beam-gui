@@ -929,17 +929,9 @@
   <source>Standardwerte im Speicher des Browsers löschen</source>
   <target>Elimina i valori predefiniti dalla memoria del browser</target>
 </trans-unit>
-<trans-unit id="s8db89619f41917b4">
-  <source>Pin</source>
-  <target>Fissa</target>
-</trans-unit>
 <trans-unit id="sb2246a8686ca9805">
   <source>Schließen</source>
   <target>Chiudi</target>
-</trans-unit>
-<trans-unit id="se772e5c544d8fb9b">
-  <source>Weitere Aktivitäten</source>
-  <target>Altre attività</target>
 </trans-unit>
 <trans-unit id="s6750e087f400b3eb">
   <source>isAndroid =</source>
@@ -1084,10 +1076,6 @@
 <trans-unit id="s19991f9668db8bb8">
   <source>Kurzanleitung &amp; Information</source>
   <target>Guida rapida &amp; informazioni</target>
-</trans-unit>
-<trans-unit id="s9a350e6f2e8a1f84">
-  <source>Mehr Aktivitäten</source>
-  <target>Altre attività</target>
 </trans-unit>
 <trans-unit id="s09194207b5af2717">
   <source>Lf</source>
@@ -2335,6 +2323,22 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="se7f730a4897531f5">
   <source>lokales Maximum bzw. Minimum der Schnittgröße entlang des Stabes (Wert fett)</source>
   <target>massimo o minimo locale della sollecitazione lungo l’asta (valore in grassetto)</target>
+</trans-unit>
+<trans-unit id="s81de35c9b691e231">
+  <source>Menü nach der Auswahl eines Werkzeugs offen halten, sinnvoll bei großen Bildschirmen</source>
+  <target>Tieni aperto il menu dopo la scelta di uno strumento, utile sugli schermi grandi</target>
+</trans-unit>
+<trans-unit id="s3a6d1d337814c231">
+  <source>bleibt offen</source>
+  <target>resta aperto</target>
+</trans-unit>
+<trans-unit id="se897e9ba94f42cdb">
+  <source>offen halten</source>
+  <target>tieni aperto</target>
+</trans-unit>
+<trans-unit id="sf7fa5d320943c8db">
+  <source>Weitere Werkzeuge</source>
+  <target>Altri strumenti</target>
 </trans-unit>
 </body>
 </file>

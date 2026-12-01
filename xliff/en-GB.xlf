@@ -609,14 +609,6 @@
   <source>alle Lastfälle</source>
   <target>all load cases</target>
 </trans-unit>
-<trans-unit id="s8db89619f41917b4">
-  <source>Pin</source>
-  <target>pin</target>
-</trans-unit>
-<trans-unit id="se772e5c544d8fb9b">
-  <source>Weitere Aktivitäten</source>
-  <target>Additional activities</target>
-</trans-unit>
 <trans-unit id="sb2246a8686ca9805">
   <source>Schließen</source>
   <target>close</target>
@@ -1004,10 +996,6 @@
 <trans-unit id="s19991f9668db8bb8">
   <source>Kurzanleitung &amp; Information</source>
   <target>quick guide; information</target>
-</trans-unit>
-<trans-unit id="s9a350e6f2e8a1f84">
-  <source>Mehr Aktivitäten</source>
-  <target>more activities</target>
 </trans-unit>
 <trans-unit id="s938b55f81f0d53cc">
   <source>zurück</source>
@@ -2335,6 +2323,22 @@ The file is saved in the default download folder</target>
 <trans-unit id="se7f730a4897531f5">
   <source>lokales Maximum bzw. Minimum der Schnittgröße entlang des Stabes (Wert fett)</source>
   <target>local maximum or minimum of the internal force along the member (value in bold)</target>
+</trans-unit>
+<trans-unit id="s81de35c9b691e231">
+  <source>Menü nach der Auswahl eines Werkzeugs offen halten, sinnvoll bei großen Bildschirmen</source>
+  <target>Keep the menu open after choosing a tool, useful on large screens</target>
+</trans-unit>
+<trans-unit id="s3a6d1d337814c231">
+  <source>bleibt offen</source>
+  <target>stays open</target>
+</trans-unit>
+<trans-unit id="se897e9ba94f42cdb">
+  <source>offen halten</source>
+  <target>keep open</target>
+</trans-unit>
+<trans-unit id="sf7fa5d320943c8db">
+  <source>Weitere Werkzeuge</source>
+  <target>More tools</target>
 </trans-unit>
 </body>
 </file>

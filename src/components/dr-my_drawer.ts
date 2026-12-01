@@ -26,6 +26,7 @@ export class drMyDrawer extends LitElement {
       header {
          display: flex;
          justify-content: space-between;
+         align-items: center;
          margin: 0.3rem;
       }
 
@@ -53,8 +54,30 @@ export class drMyDrawer extends LitElement {
          display: block;
       }
 
-      svg.sticky {
-         fill: #ffc000;
+      /* Pin-Schalter: mit Text, damit man ihn findet; angeheftet gelb hinterlegt */
+      button.pin {
+         display: flex;
+         align-items: center;
+         gap: 0.3rem;
+         padding: 0.3rem 0.6rem 0.3rem 0.3rem;
+         color: white;
+         border: 1px solid #b6b6be;
+      }
+
+      button.pin.sticky {
+         background-color: #ffc000;
+         border-color: #ffc000;
+         color: black;
+      }
+
+      button.pin.sticky svg {
+         fill: black;
+      }
+
+      @media (hover: hover) {
+         button.pin:hover {
+            border-color: #ffc000;
+         }
       }
 
       .class_div_drawer {
@@ -65,12 +88,15 @@ export class drMyDrawer extends LitElement {
    render() {
       return html`
          <header>
-            <button title=${msg('Pin')} aria-label=${msg('Pin')} aria-pressed=${String(this.sticky)} @click=${this._sticky}>
-               <svg class=${this.sticky ? 'sticky' : ''} width="1.5rem" height="1.5rem" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+            <button class=${this.sticky ? 'pin sticky' : 'pin'}
+               title=${msg('Menü nach der Auswahl eines Werkzeugs offen halten, sinnvoll bei großen Bildschirmen')}
+               aria-pressed=${String(this.sticky)} @click=${this._sticky}>
+               <svg width="1.5rem" height="1.5rem" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <path
                      d="M 706.38024,191.18987 600.16641,280.8547 V 424.34178 A 212.42765,179.32966 0 0 1 706.38024,579.62072 H 529.35719 v 179.32966 l -35.4046,29.88827 -35.40461,-29.88827 V 579.62072 H 281.52493 A 212.24786,179.17788 0 0 1 387.73876,424.34178 V 280.8547 L 281.52493,191.18987"
                   />
                </svg>
+               <span>${this.sticky ? msg('bleibt offen') : msg('offen halten')}</span>
             </button>
             <button aria-label=${msg('Schließen')} @click=${this._div_ok}>
                <svg width="1rem" height="1rem" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
@@ -81,7 +107,7 @@ export class drMyDrawer extends LitElement {
             </button>
          </header>
 
-         <p><b>${msg('Weitere Aktivitäten')}</b></p>
+         <p><b>${msg('Weitere Werkzeuge')}</b></p>
          <div class="class_div_drawer" @hide-drawer=${this._onHideDrawer}>
             <dr-drawer_1 id="id_drawer_1"></dr-drawer_1>
          </div>

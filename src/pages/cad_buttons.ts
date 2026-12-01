@@ -749,10 +749,11 @@ export function cad_buttons() {
 
     drawer_button.value = "drawer";
     drawer_button.className = "btn_cad";
-    drawer_button.innerHTML = 'A';
+    // Menü-Symbol ☰ als SVG (das Unicode-Zeichen sieht je nach Schrift unterschiedlich aus)
+    drawer_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg>`;
     drawer_button.addEventListener("click", Drawer_button);
     // stab_button.addEventListener('keydown', keydown);
-    drawer_button.title = msg('Mehr Aktivitäten');
+    drawer_button.title = msg('Weitere Werkzeuge');
     drawer_button.id = "id_cad_drawer_button";
 
 
@@ -896,7 +897,7 @@ export function update_button_language() {
   refresh_button.title = msg('Ansicht zurücksetzen');
   refresh_button.dataset.hint = msg('Zoom und Verschiebung zurücksetzen, das ganze System wird wieder vollständig angezeigt');
   info_button.title = msg('Kurzanleitung & Information');
-  drawer_button.title = msg('Mehr Aktivitäten');
+  drawer_button.title = msg('Weitere Werkzeuge');
   rechnen_button.title = msg('Rechnen');
 
   querschnitt_default_select.title = msg('aktiver Querschnitt');

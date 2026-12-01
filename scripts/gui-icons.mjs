@@ -104,6 +104,8 @@ try {
     const sel = ${SH}.getElementById('id_querschnitt_default');
     const o = document.createElement('option'); o.text = 'R 40x30'; sel.add(o); sel.value = 'R 40x30';
     ${SH}.getElementById('id_cad_rechnen_button').classList.remove('btn_cad_rechnen_aktiv');
+    // Undo/Redo sind ohne Verlauf ausgegraut (opacity 0.4), für die Icons normal darstellen
+    for (const v of ['undo', 'redo']) ${SH}.querySelector('#id_cad_group button[value="' + v + '"]').style.opacity = '';
     document.activeElement?.blur();
   })()`);
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1390, y: 890 });   // kein Hover-Effekt
