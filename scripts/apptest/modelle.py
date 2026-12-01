@@ -10,7 +10,7 @@ def basis(name, th2=False, nlf=1, kombis=None):
     return {"created_by": "d2beam-gui", "version": 6, "system": 0, "dateiname": name,
             "nloadcases": nlf, "ncombinations": len(kombis or []), "nquerschnittsets": 1, "nelteilungen": 10,
             "einheit_kraft": "kN", "einheit_bemassung": "m", "n_iter": 20, "THIIO_flag": "1" if th2 else "0",
-            "matprop_flag": "0", "maxU_node_ID": "", "maxU_dir": "1", "maxU_schief": "0", "neigv": 0 if not th2 else 1,
+            "matprop_flag": "0", "maxU_node_ID": "", "maxU_dir": "1", "maxU_schief": "0", "neigv": 1,
             "P_delta": "false", "ausgabe_SG": "true", "epsDisp_tol": "1e-9", "epsForce_tol": "1e-12", "stadyn": "0",
             "dyn_neigv": 1, "eig_solver": "2", "niter_neigv": "500", "freetxt": "", "max_Lastfall": nlf,
             "raster_dx": 1, "raster_dz": 1, "raster_offset_x": 0, "raster_offset_z": 0, "raster_xmin": -1,

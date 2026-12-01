@@ -14,7 +14,9 @@ NAME=${1:-neu}
 MUSTER=${2:-'t*.d2beam'}
 OUT=$HIER/ergebnisse/$NAME; mkdir -p "$OUT"
 cd "$REPO"
-npx vite --port 5199 --strictPort > "$OUT/vite.log" 2>&1 &
+# vite direkt starten (nicht über npx), damit kill am Ende den Server selbst trifft;
+# --bypass-lock: läuft parallel zu einem eigenen „npm run dev“
+"$REPO/node_modules/.bin/vite" --port 5199 --strictPort --bypass-lock > "$OUT/vite.log" 2>&1 &
 VPID=$!
 google-chrome --headless=new --remote-debugging-port=9333 --user-data-dir="$HIER/ergebnisse/chrome-profil" \
   --no-first-run about:blank > "$OUT/chrome.log" 2>&1 &
