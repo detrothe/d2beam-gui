@@ -507,12 +507,14 @@ export function click_zurueck_cad() {
          //console.log("HEIGHT id_tab_group boundingRect", ele1.getBoundingClientRect(), '|', ele1);
 
          ele.style.position = 'relative';
+         ele.style.zIndex = '';
          fullscreen = false;
 
          elb.innerHTML = 'Fullscreen';
       } else {
          console.log('fullscreen');
          ele.style.position = 'absolute';
+         ele.style.zIndex = '200';   // über der fixierten Tab-Leiste (z-index 100)
          fullscreen = true;
 
          elb.innerHTML = msg('zurück');
@@ -680,6 +682,7 @@ export function init_cad(flag: number) {
       if (fullscreen) {
          grafik_top = 0;
          ele.style.position = 'absolute';
+         ele.style.zIndex = '200';   // über der fixierten Tab-Leiste (z-index 100)
          height = document.documentElement.clientHeight - 4 - body_padding_vertikal().oben - body_padding_vertikal().unten;
       } else {
 

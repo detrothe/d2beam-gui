@@ -115,7 +115,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.2, 01-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.2.1, 01-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -314,9 +314,31 @@ export class drHaupt extends LitElement {
   async firstUpdated() {
     console.log("fertig drHaupt")
     init_haupt3();
+    this._tab_leiste_fixieren();
     // Hilfetexte (Hover/langes Drücken) für Neu/Einlesen/Speichern
     const el_toolbar = this.shadowRoot?.getElementById('id_file_toolbar');
     if (el_toolbar) enableTouchHints(el_toolbar);
+  }
+
+  // Tab-Leiste der Haupt-Tab-Gruppe bleibt beim Scrollen des Tab-Inhalts oben sichtbar.
+  // Der Nav-Container hat in Shoelace kein eigenes ::part, deshalb Style direkt in den Shadow Root.
+  private _tab_leiste_fixieren() {
+    const gruppe = this.shadowRoot?.getElementById('id_sl_tab_group');
+    const root = gruppe?.shadowRoot;
+    if (!root) return;
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(`
+      .tab-group--top .tab-group__nav-container {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background-color: #f5f5f5;
+      }
+      @media (prefers-color-scheme: dark) {
+        .tab-group--top .tab-group__nav-container { background-color: rgb(64, 64, 64); }
+      }
+    `);
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
   }
 
   render() {

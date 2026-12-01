@@ -10,7 +10,7 @@ import SlTabPanel from '@shoelace-style/shoelace/dist/components/tab-panel/tab-p
 import SlTabGroup from '@shoelace-style/shoelace/dist/components/tab-group/tab-group.js';
 import { set_touch_support_table } from './globals';
 import { click_pan_button_cad, init_cad, init_two_cad } from './cad';
-import { click_pan_button_grafik, click_zurueck_grafik, copy_svg, init_panel, select_dyn_eigenvalue_changed, select_eigenvalue_changed, select_loadcase_changed } from './grafik';
+import { click_pan_button_grafik, click_zurueck_grafik, copy_svg, init_panel, set_artboard_hoehe, select_dyn_eigenvalue_changed, select_eigenvalue_changed, select_loadcase_changed } from './grafik';
 import { drHaupt } from '../components/dr-haupt';
 import { set_unterdrueckeKontextmenue } from '..';
 
@@ -182,6 +182,8 @@ export function init_haupt3() {
                     set_unterdrueckeKontextmenue(false);
                 }
            
+                if (aktiverTabName === 'tab-grafik') requestAnimationFrame(() => set_artboard_hoehe());
+
                 // Tab Info: nur das iframe der Kurzdokumentation scrollt, die Seite selbst nie
                 document.documentElement.style.overflow = (aktiverTabName === 'tab-info') ? 'hidden' : '';
                 if (aktiverTabName === 'tab-info') requestAnimationFrame(() => set_info());   // erst nach dem Einblenden messbar
@@ -189,9 +191,9 @@ export function init_haupt3() {
             // nach dem neuen Layout messen; iPadOS meldet beim Drehen die neue Größe teils verspätet
             let timer_info: number | undefined;
             window.addEventListener('resize', () => {
-                requestAnimationFrame(() => set_info());
+                requestAnimationFrame(() => { set_info(); set_artboard_hoehe(); });
                 clearTimeout(timer_info);
-                timer_info = window.setTimeout(() => set_info(), 300);
+                timer_info = window.setTimeout(() => { set_info(); set_artboard_hoehe(); }, 300);
             });
         }
 

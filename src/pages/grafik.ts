@@ -355,6 +355,9 @@ export function click_zurueck_grafik() {
             //console.log("click_zurueck_grafik")
             let ele1 = shadow.getElementById("id_tab_group") as any
             ele.style.position = 'relative'
+            ele.style.zIndex = ''
+            ele.style.inset = ''
+            ele.style.top = '0'
             fullscreen = false
 
             elb.innerHTML = "Fullscreen"
@@ -362,6 +365,8 @@ export function click_zurueck_grafik() {
         else {
             //console.log("fullscreen")
             ele.style.position = 'absolute'
+            ele.style.zIndex = '200'   // über der fixierten Tab-Leiste (z-index 100)
+            ele.style.inset = '0'      // ganzer Bildschirm, auch vor dem ersten Rechnen (leere Grafik hätte sonst Breite 0)
             fullscreen = true
 
             elb.innerHTML = msg('zurück');
@@ -1197,8 +1202,28 @@ function sg_starre_enden(ielem: number, iLastf: number, art: number): number[] |
     return [f[0], f[0], f[3], f[3]]
 }
 
+// Grafikfläche im Tab Ergebnisse von Anfang an (auch vor dem ersten Rechnen) bis zum unteren Rand;
+// gleiche Höhe wie die gezeichnete Grafik in drawsystem()
+export function set_artboard_hoehe() {
+    const shadow = document.getElementById('id_haupt')?.shadowRoot;
+    if (!shadow) return;
+    const artboard = shadow.getElementById('artboard') as HTMLDivElement | null;
+    const tab = shadow.getElementById('id_panel_grafik');
+    if (!artboard || !tab) return;
+    const pad = body_padding_vertikal();
+    let h: number;
+    if (fullscreen) {
+        h = document.documentElement.clientHeight - 4 - pad.oben - pad.unten;
+    } else {
+        h = document.documentElement.clientHeight - tab.getBoundingClientRect().bottom - 8 - pad.unten;
+    }
+    artboard.style.minHeight = Math.max(h, 100) + 'px';
+}
+
+//--------------------------------------------------------------------------------------------------------
 export function drawsystem(svg_id = 'artboard') {
 
+    if (svg_id === 'artboard') set_artboard_hoehe();
     if (two === null) return;
     if (svg_id === 'artboard' && !grafik_hat_inhalt) return;
 
@@ -1328,6 +1353,8 @@ export function drawsystem(svg_id = 'artboard') {
         if (fullscreen) {
             grafik_top = 0
             ele.style.position = 'absolute'
+            ele.style.zIndex = '200'   // über der fixierten Tab-Leiste (z-index 100)
+            ele.style.inset = '0'      // ganzer Bildschirm, auch vor dem ersten Rechnen (leere Grafik hätte sonst Breite 0)
             height = document.documentElement.clientHeight - 4 - body_padding_vertikal().oben - body_padding_vertikal().unten;
         } else {
             grafik_top = shadow.getElementById("id_panel_grafik")!.getBoundingClientRect().bottom;
