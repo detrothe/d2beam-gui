@@ -2340,6 +2340,26 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Weitere Werkzeuge</source>
   <target>Autres outils</target>
 </trans-unit>
+<trans-unit id="se751e798bf49195b">
+  <source>Abstand zweier Punkte</source>
+  <target>Distance entre deux points</target>
+</trans-unit>
+<trans-unit id="s91e17429b4738b3e">
+  <source>Abstand</source>
+  <target>Distance</target>
+</trans-unit>
+<trans-unit id="s352e76a9457b8ad4">
+  <source>selektieren nach CAD-Elementtyp</source>
+  <target>Sélectionner par type d'élément</target>
+</trans-unit>
+<trans-unit id="s837aa8ce6779c4ea">
+  <source>Wähle einen Element-Typ</source>
+  <target>Choisir un type d'élément</target>
+</trans-unit>
+<trans-unit id="s84b9f41aae17e0f5">
+  <source>Stablast</source>
+  <target>Charge sur élément</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

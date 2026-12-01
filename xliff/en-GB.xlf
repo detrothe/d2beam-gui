@@ -2340,6 +2340,26 @@ The file is saved in the default download folder</target>
   <source>Weitere Werkzeuge</source>
   <target>More tools</target>
 </trans-unit>
+<trans-unit id="se751e798bf49195b">
+  <source>Abstand zweier Punkte</source>
+  <target>Distance between two points</target>
+</trans-unit>
+<trans-unit id="s91e17429b4738b3e">
+  <source>Abstand</source>
+  <target>Distance</target>
+</trans-unit>
+<trans-unit id="s352e76a9457b8ad4">
+  <source>selektieren nach CAD-Elementtyp</source>
+  <target>Select by element type</target>
+</trans-unit>
+<trans-unit id="s837aa8ce6779c4ea">
+  <source>Wähle einen Element-Typ</source>
+  <target>Choose an element type</target>
+</trans-unit>
+<trans-unit id="s84b9f41aae17e0f5">
+  <source>Stablast</source>
+  <target>Element load</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

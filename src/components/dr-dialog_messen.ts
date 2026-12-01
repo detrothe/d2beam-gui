@@ -132,7 +132,7 @@ export class drDialogMessen extends LitElement {
   render() {
     return html` <dialog id="dialog_messen">
       <p>
-        <b>Abstand zweier Punkte</b>
+        <b>${msg('Abstand zweier Punkte')}</b>
       </p>
 
       <table>
@@ -157,7 +157,7 @@ export class drDialogMessen extends LitElement {
           </tr>
           <tr>
             <td>
-              Abstand =
+              ${msg('Abstand')} =
             </td>
             <td>
               <span id="id_sl"></span>
@@ -166,7 +166,7 @@ export class drDialogMessen extends LitElement {
           </tr>
            <tr>
             <td>
-              Winkel α =
+              ${msg('Winkel')} α =
             </td>
             <td>
               <span id="id_alpha"></span>
@@ -182,10 +182,10 @@ export class drDialogMessen extends LitElement {
           <tbody>
             <tr>
               <td>
-                <sl-button id="ok" value="weiter" @click="${this._dialog_ok}">ok</sl-button>
+                <sl-button id="ok" value="weiter" @click="${this._dialog_ok}">${msg('ok')}</sl-button>
               </td>
               <td>
-                <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">Abbrechen</sl-button>
+                <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">${msg('Abbrechen')}</sl-button>
               </td>
             </tr>
           </tbody>

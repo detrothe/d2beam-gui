@@ -2340,6 +2340,26 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Weitere Werkzeuge</source>
   <target>Altri strumenti</target>
 </trans-unit>
+<trans-unit id="se751e798bf49195b">
+  <source>Abstand zweier Punkte</source>
+  <target>Distanza tra due punti</target>
+</trans-unit>
+<trans-unit id="s91e17429b4738b3e">
+  <source>Abstand</source>
+  <target>Distanza</target>
+</trans-unit>
+<trans-unit id="s352e76a9457b8ad4">
+  <source>selektieren nach CAD-Elementtyp</source>
+  <target>Seleziona per tipo di elemento</target>
+</trans-unit>
+<trans-unit id="s837aa8ce6779c4ea">
+  <source>Wähle einen Element-Typ</source>
+  <target>Scegli un tipo di elemento</target>
+</trans-unit>
+<trans-unit id="s84b9f41aae17e0f5">
+  <source>Stablast</source>
+  <target>Carico sull'elemento</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

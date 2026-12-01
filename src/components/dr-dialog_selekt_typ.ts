@@ -130,25 +130,25 @@ export class drDialogSelektTyp extends LitElement {
 
   render() {
     return html` <dialog id="dialog_selekt_typ">
-         <h2>selektieren nach CAD-Elementtyp</h2>
+         <h2>${msg('selektieren nach CAD-Elementtyp')}</h2>
 
 
 
-         <sl-radio-group id="id_typ" label="Wähle einen Element-Typ" name="a" value="0" >
-            <sl-radio value="0">Stab</sl-radio>
-            <sl-radio value="1">Stablast</sl-radio>
-            <sl-radio value="2">Knotenlast</sl-radio>
-            <sl-radio value="3">Lager</sl-radio>
-            <sl-radio value="4">Knotenmasse</sl-radio>
-            <sl-radio value="5">Knotenverformung</sl-radio>
+         <sl-radio-group id="id_typ" label=${msg('Wähle einen Element-Typ')} name="a" value="0" >
+            <sl-radio value="0">${msg('Stab')}</sl-radio>
+            <sl-radio value="1">${msg('Stablast')}</sl-radio>
+            <sl-radio value="2">${msg('Knotenlast')}</sl-radio>
+            <sl-radio value="3">${msg('Lager')}</sl-radio>
+            <sl-radio value="4">${msg('Knotenmasse')}</sl-radio>
+            <sl-radio value="5">${msg('Knotenverformung')}</sl-radio>
             <!-- <sl-radio value="5">Bemassung</sl-radio> -->
          </sl-radio-group>
 
          <br />
 
          <form method="dialog">
-            <sl-button id="OK" value="ok" @click="${this._dialog_ok}">ok</sl-button>
-            <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">Abbrechen</sl-button>
+            <sl-button id="OK" value="ok" @click="${this._dialog_ok}">${msg('ok')}</sl-button>
+            <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">${msg('Abbrechen')}</sl-button>
          </form>
       </dialog>`;
   }
