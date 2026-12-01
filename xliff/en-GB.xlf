@@ -4,7 +4,7 @@
 <body>
 <trans-unit id="s6750e087f400b3eb">
   <source>isAndroid =</source>
-  <target>ist Android</target>
+  <target>isAndroid =</target>
 </trans-unit>
 <trans-unit id="s9fba2bcfd7807411">
   <source>Haupt</source>
@@ -16,7 +16,7 @@
 </trans-unit>
 <trans-unit id="s2b41d1fba90e38cb">
   <source>Beschriftung</source>
-  <target>labeling</target>
+  <target>labels</target>
 </trans-unit>
 <trans-unit id="se3f50870e34f1521">
   <source>Systemlinien</source>
@@ -24,11 +24,11 @@
 </trans-unit>
 <trans-unit id="s4208b8c9f9ba4783">
   <source>Verformungen</source>
-  <target>deflection</target>
+  <target>deformations</target>
 </trans-unit>
 <trans-unit id="s3d1362f3061410b4">
   <source>Normalkraft</source>
-  <target>normal force</target>
+  <target>axial force</target>
 </trans-unit>
 <trans-unit id="s51ac13fc60ec8d42">
   <source>Querkraft</source>
@@ -40,15 +40,15 @@
 </trans-unit>
 <trans-unit id="sc9383464bcc002fe">
   <source>Knickfigur</source>
-  <target>buckled shape</target>
+  <target>buckling mode</target>
 </trans-unit>
 <trans-unit id="sc9ffcae4af440f51">
   <source>Schiefstellung</source>
-  <target>imperfection</target>
+  <target>sway imperfection</target>
 </trans-unit>
 <trans-unit id="s59afc2d10f246311">
   <source>Stabvorverformung</source>
-  <target>local imperfection</target>
+  <target>member imperfection</target>
 </trans-unit>
 <trans-unit id="s8d3551f00a88687e">
   <source>Skalierung</source>
@@ -60,7 +60,7 @@
 </trans-unit>
 <trans-unit id="sd0d2dfe921d156c5">
   <source>Lagerkräfte anzeigen</source>
-  <target>show supports</target>
+  <target>show support reactions</target>
 </trans-unit>
 <trans-unit id="s56d117dffa5a0f36">
   <source>Dynamik</source>
@@ -68,11 +68,11 @@
 </trans-unit>
 <trans-unit id="scfc306ddc5333ba2">
   <source>Eigenformen</source>
-  <target>eigenmode</target>
+  <target>mode shapes</target>
 </trans-unit>
 <trans-unit id="s0641fdf7c4cc8625">
   <source>animate Eigenformen</source>
-  <target>animate eigenmode</target>
+  <target>animate mode shapes</target>
 </trans-unit>
 <trans-unit id="s65ada9f53688cb8f">
   <source>Massen anzeigen</source>
@@ -92,15 +92,15 @@
 </trans-unit>
 <trans-unit id="s0a9a66a4199b4e6a">
   <source>Gleichgewicht SG</source>
-  <target>equilibrium of forces</target>
+  <target>equilibrium internal forces</target>
 </trans-unit>
 <trans-unit id="s0c6f4bc0ae2a0d3b">
   <source>Schriftgröße:</source>
-  <target>font size</target>
+  <target>Font size:</target>
 </trans-unit>
 <trans-unit id="s2153b0c36b61fda8">
   <source>nur für Touchscreens:</source>
-  <target>only for touch screens</target>
+  <target>Touch screens only:</target>
 </trans-unit>
 <trans-unit id="s2ad271c4bf69a58d">
   <source>Selektion von Zellen mit Finger erlauben</source>
@@ -112,23 +112,23 @@
 </trans-unit>
 <trans-unit id="sdb44853a9a24fec0">
   <source>Standardwerte im Speicher des Browsers löschen</source>
-  <target>Delete default values in the browser's memory</target>
+  <target>Delete default values from the browser storage</target>
 </trans-unit>
 <trans-unit id="sd98b69251f066fa1">
   <source>Stab</source>
-  <target>Rod</target>
+  <target>Member</target>
 </trans-unit>
 <trans-unit id="s2c9170533952c430">
   <source>Knotenlager eingeben</source>
-  <target>input nodal support</target>
+  <target>Enter supports</target>
 </trans-unit>
 <trans-unit id="s97cb3fe71c6686b4">
   <source>Eingabe Knotenlasten</source>
-  <target>input nodal loads</target>
+  <target>Enter nodal loads</target>
 </trans-unit>
 <trans-unit id="s0bf516a8f909ff39">
   <source>Eingabe Elementlasten</source>
-  <target>input of element loads</target>
+  <target>Enter element loads</target>
 </trans-unit>
 <trans-unit id="sa81e2cdaf6921adc">
   <source>System</source>
@@ -144,7 +144,7 @@
 </trans-unit>
 <trans-unit id="s9a0c3a9a16547042">
   <source>Vorverformungen</source>
-  <target>Imperfection</target>
+  <target>Imperfections</target>
 </trans-unit>
 <trans-unit id="s763d87fc3b6b3f5b">
   <source>Kombinationen</source>
@@ -196,15 +196,15 @@
 </trans-unit>
   <trans-unit id="sa340e0670e759df0">
   <source>Berechnung nach:</source>
-  <target>Calculation based on:</target>
+  <target>Analysis according to:</target>
 </trans-unit>
 <trans-unit id="sbe7f22a0e58f9911">
   <source>Th. I. Ordnung</source>
-  <target>Theory first-order</target>
+  <target>First-order theory</target>
 </trans-unit>
 <trans-unit id="sab2e8866b3e797d4">
   <source>Th. II. Ordnung</source>
-  <target>Theory second-order (P-Δ)</target>
+  <target>Second-order theory</target>
 </trans-unit>
 <trans-unit id="sf06dab1ce58009f2">
   <source>Materialeigenschaften:</source>
@@ -220,7 +220,7 @@
 </trans-unit>
 <trans-unit id="se9f528070d8cf418">
   <source>Rechnen</source>
-  <target>Calculation</target>
+  <target>Calculate</target>
 </trans-unit>
 <trans-unit id="s3b2332f82896832c">
   <source>aktueller Dateiname:</source>
@@ -228,7 +228,7 @@
 </trans-unit>
 <trans-unit id="sf2b3ecba8ce0ddf7">
   <source>neue Eingabe</source>
-  <target>Start a new entry</target>
+  <target>New project</target>
 </trans-unit>
 <trans-unit id="s8d5fcddffb49d365">
   <source>Hinweis: Alle Eingaben werden gelöscht !</source>
@@ -236,7 +236,7 @@
 </trans-unit>
 <trans-unit id="s1802ab88151d5b76">
   <source>Art des Systems :</source>
-  <target>Type of system</target>
+  <target>Type of system:</target>
 </trans-unit>
 <trans-unit id="s83c549670e2c85da">
   <source>Stabwerk</source>
@@ -256,11 +256,11 @@
 </trans-unit>
 <trans-unit id="s8f411426731b6d29">
   <source>Abbrechen</source>
-  <target>cancel</target>
+  <target>Cancel</target>
 </trans-unit>
 <trans-unit id="s6e0487907409b2ab">
   <source>Eingabe des Querschnitts</source>
-  <target>Enter the cross section</target>
+  <target>Cross-section input</target>
 </trans-unit>
 <trans-unit id="s9d1fbad1be94c6eb">
   <source>Name (eindeutig):</source>
@@ -268,15 +268,15 @@
 </trans-unit>
 <trans-unit id="sd9ced2484d57c5f6">
   <source>Rechteck</source>
-  <target>rectangle</target>
+  <target>Rectangle</target>
 </trans-unit>
 <trans-unit id="se01b5e871f140405">
   <source>Querschnittswerte</source>
-  <target>cross-sectional values</target>
+  <target>Cross-sectional values</target>
 </trans-unit>
 <trans-unit id="sa02d94fa5282edbf">
   <source>Profil</source>
-  <target>profile</target>
+  <target>Profile</target>
 </trans-unit>
 <trans-unit id="s09351f07b5c76656">
   <source>TQ</source>
@@ -292,23 +292,23 @@
 </trans-unit>
 <trans-unit id="s2f66686ba092753a">
   <source>E-Modul:</source>
-  <target>E-module</target>
+  <target>Young’s modulus:</target>
 </trans-unit>
 <trans-unit id="sc2d13cc512db2d69">
   <source>Wichte:</source>
-  <target>specific weight</target>
+  <target>Specific weight:</target>
 </trans-unit>
 <trans-unit id="sd9a9e869e96dea5d">
   <source>Schubfaktor:</source>
-  <target>Shear coefficient</target>
+  <target>Shear coefficient:</target>
 </trans-unit>
 <trans-unit id="s2e71c3c8995c98ce">
   <source>Querdehnzahl:</source>
-  <target>Poisson's ratio</target>
+  <target>Poisson’s ratio:</target>
 </trans-unit>
 <trans-unit id="sbd63df02a0b7c518">
   <source>Temp-Koeffizient</source>
-  <target>Thermal-coefficient</target>
+  <target>Thermal coefficient</target>
 </trans-unit>
 <trans-unit id="s5c2cea4a0d9a497d">
   <source>Faktor Dehnsteifigkeit:</source>
@@ -320,7 +320,7 @@
 </trans-unit>
 <trans-unit id="s1ad39a021f0b54c6">
   <source>Linear elastisch Querschnittswerte</source>
-  <target>Linear elastic cross-sectional values</target>
+  <target>Linear elastic cross-sections</target>
 </trans-unit>
 <trans-unit id="s660fdf5d11e3304d">
   <source>Definition des Querschnitts</source>
@@ -328,11 +328,11 @@
 </trans-unit>
 <trans-unit id="s684d7269ec02e919">
   <source>Kurzinformationen GUI</source>
-  <target>Brief information GUI</target>
+  <target>Brief information on the GUI</target>
 </trans-unit>
 <trans-unit id="s6672f37e4875d9be">
   <source>Eingabe mit dem Finger bei einem Touchscreen</source>
-  <target>Inputting with your finger on a touchscreen</target>
+  <target>Input with a finger on a touch screen</target>
 </trans-unit>
 <trans-unit id="s46e0e618bf2299ec">
   <source>Knoteneingabe und Rasterlinien</source>
@@ -363,7 +363,7 @@
             angezeigt. Andernfalls werden die Koordinaten des Cursors genommen.
             Der Abstand der Rasterlinien kann unter
             Einstellungen GUI geändert werden.</source>
-  <target>It is not necessary to enter nodes via the dialog box. When entering the start and end points of a bar, the program first searches for an existing node within the snap range (the line lengths of the cursor indicate the snap window). If no node is found, the nearest grid point (intersection of the grid lines) is selected, provided it is within the snap window of the cursor. A grid point that is found is displayed as a blue rectangle. Otherwise, the coordinates of the cursor are used. The distance between the grid lines can be changed under Settings GUI.</target>
+  <target>It is not necessary to enter nodes via the dialog box. When entering the start and end points of a member, the program first searches for an existing node within the snap range (the line lengths of the cursor indicate the snap window). If no node is found, the nearest grid point (intersection of the grid lines) is selected, provided it is within the snap window of the cursor. A grid point that is found is displayed as a blue rectangle. Otherwise, the coordinates of the cursor are used. The distance between the grid lines can be changed under Settings GUI.</target>
 </trans-unit>
 <trans-unit id="s2b7c0ebed1d5f1a8">
   <source>Knotenkoordinaten</source>
@@ -371,7 +371,7 @@
 </trans-unit>
 <trans-unit id="sd82c3dbc52e9abee">
   <source>Die ID wird bei TH.II.O. im Tab Vorverformungen benötigt</source>
-  <target>The ID is required in TH.II.O. in the Pre-deformations tab.</target>
+  <target>The ID is required for second-order theory in the Imperfections tab.</target>
 </trans-unit>
 <trans-unit id="sc376f0e2470cb265">
   <source>Knoten ID</source>
@@ -407,11 +407,11 @@
 </trans-unit>
 <trans-unit id="sefe2e947928bba8c">
   <source>Lagerbedingungen</source>
-  <target>support conditions</target>
+  <target>Support conditions</target>
 </trans-unit>
 <trans-unit id="s6a83752762ead46e">
   <source>Lager starr</source>
-  <target>support rigid</target>
+  <target>rigid support</target>
 </trans-unit>
 <trans-unit id="s5d9967b49bd47559">
   <source>oder</source>
@@ -431,15 +431,15 @@
 </trans-unit>
 <trans-unit id="s02a67a5e0d12eb12">
   <source>keine Einheiten anzeigen in Grafik</source>
-  <target>Do not display units in graph</target>
+  <target>Do not show units in the graphics</target>
 </trans-unit>
 <trans-unit id="s2c8573c23edad989">
   <source>Stifteingabe wie Fingereingabe</source>
-  <target>Pen input like finger input</target>
+  <target>Stylus input like finger input</target>
 </trans-unit>
 <trans-unit id="s567a79132ce99d3d">
   <source>Fangweite Cursor:</source>
-  <target>Cursor capture width:</target>
+  <target>Cursor snap range:</target>
 </trans-unit>
 <trans-unit id="s5c4d149a121ec91a">
   <source>Faktor für Lagersymbole:</source>
@@ -463,31 +463,31 @@
 </trans-unit>
 <trans-unit id="s521b400e2fa70dc8">
   <source>Raster</source>
-  <target>grid</target>
+  <target>Grid</target>
 </trans-unit>
 <trans-unit id="s51967beda3ece227">
   <source>Offset Raster</source>
-  <target>offset grid</target>
+  <target>Grid offset</target>
 </trans-unit>
 <trans-unit id="sef2a8e389cc8bc15">
   <source>Streckenlasten</source>
-  <target>distributed load</target>
+  <target>Line loads</target>
 </trans-unit>
 <trans-unit id="s852c56c86f4f4449">
   <source>Einzellasten</source>
-  <target>point loads</target>
+  <target>Point loads</target>
 </trans-unit>
 <trans-unit id="sa28084132e46d192">
   <source>Temperatur</source>
-  <target>temperature</target>
+  <target>Temperature</target>
 </trans-unit>
 <trans-unit id="s0d1bad2ed40c305a">
   <source>Vorspannung</source>
-  <target>prestress</target>
+  <target>Prestress</target>
 </trans-unit>
 <trans-unit id="sde5e53bd97d6062e">
   <source>Spannschloss</source>
-  <target>turnbuckle</target>
+  <target>Turnbuckle</target>
 </trans-unit>
 <trans-unit id="s2b34a0f5704c95c2">
   <source>Art der Trapezstreckenlast :</source>
@@ -495,7 +495,7 @@
 </trans-unit>
 <trans-unit id="sfb0478b32732aa30">
   <source>senkrecht auf Stab</source>
-  <target>perpendicular to element</target>
+  <target>perpendicular to the member</target>
 </trans-unit>
 <trans-unit id="sdfe48192defca7bd">
   <source>in globaler z-Richtung</source>
@@ -515,15 +515,15 @@
 </trans-unit>
 <trans-unit id="s07276530e6884c15">
   <source>Temperatur an Unter- und Oberseite</source>
-  <target>temperature at bottom and top</target>
+  <target>Temperature at bottom and top</target>
 </trans-unit>
 <trans-unit id="sd3ac07153a11e41f">
   <source>Zentrische Vorspannung</source>
-  <target>Centric pretension</target>
+  <target>Concentric prestressing</target>
 </trans-unit>
 <trans-unit id="sc00669f0970fdc31">
   <source>Stabvorverformungen (nur bei Th.II.O.)</source>
-  <target>Beam pre-deformations (only for th.II.o.)</target>
+  <target>Member imperfections (second-order theory only)</target>
 </trans-unit>
 <trans-unit id="sb60d0d6316ed7878">
   <source>Elementlasten</source>
@@ -535,7 +535,7 @@
 </trans-unit>
 <trans-unit id="s43416e6180c07e85">
   <source>Knotenverformung</source>
-  <target>node deformation</target>
+  <target>nodal displacement</target>
 </trans-unit>
 <trans-unit id="sbb33101f6d46481f">
   <source>selektiere mehrere Elemente</source>
@@ -563,7 +563,7 @@
 </trans-unit>
 <trans-unit id="s566b0c00d97da6b2">
   <source>Messen</source>
-  <target>measuring lengths</target>
+  <target>Measure</target>
 </trans-unit>
 <trans-unit id="s8868c976698b6e74">
   <source>Ausblenden</source>
@@ -575,11 +575,11 @@
 </trans-unit>
 <trans-unit id="s650d928168a2cc45">
   <source>Stab Querschnittsname</source>
-  <target>cross-sectional name</target>
+  <target>cross-section names</target>
 </trans-unit>
 <trans-unit id="s391b70f7d352f798">
   <source>Lager</source>
-  <target>support</target>
+  <target>supports</target>
 </trans-unit>
 <trans-unit id="sc729044b272a9ffb">
   <source>Knotenlasten</source>
@@ -591,15 +591,15 @@
 </trans-unit>
 <trans-unit id="sd64b92494d15400a">
   <source>Knotenverformungen</source>
-  <target>node deformations</target>
+  <target>nodal displacements</target>
 </trans-unit>
 <trans-unit id="s149a0a21f95cfb5d">
   <source>Bemaßung</source>
-  <target>dimensioning</target>
+  <target>dimensions</target>
 </trans-unit>
 <trans-unit id="s4cd219280214a6b1">
   <source>Zeige :</source>
-  <target>Show :</target>
+  <target>Show:</target>
 </trans-unit>
 <trans-unit id="s42a8fafacf7d0fa7">
   <source>System als svg-Datei speichern</source>
@@ -611,7 +611,7 @@
 </trans-unit>
 <trans-unit id="sb2246a8686ca9805">
   <source>Schließen</source>
-  <target>close</target>
+  <target>Close</target>
 </trans-unit>
 <trans-unit id="s08395b5ece17be10">
   <source>Bemaßung parallel</source>
@@ -627,7 +627,7 @@
 </trans-unit>
 <trans-unit id="sa5a52c4169e1e648">
   <source>Stab-Eigenschaften</source>
-  <target>Element properties</target>
+  <target>Member properties</target>
 </trans-unit>
 <trans-unit id="sfaadd489dfa358bf">
   <source>Querschnitt</source>
@@ -635,31 +635,31 @@
 </trans-unit>
 <trans-unit id="s5bfa8df7ff3f340a">
   <source>Art des Stabes</source>
-  <target>Type of element</target>
+  <target>Member type</target>
 </trans-unit>
 <trans-unit id="sd64c04f6cc0ee34c">
   <source>Biegestab d2beam</source>
-  <target>Bending bar d2beam</target>
+  <target>Beam d2beam</target>
 </trans-unit>
 <trans-unit id="s293d1a977716f4a1">
   <source>FW-Stab Zug + Druck</source>
-  <target>truss tension + compression</target>
+  <target>Truss member (tension + compression)</target>
 </trans-unit>
 <trans-unit id="sb51fce4a6488bd2e">
   <source>FW-Stab nur Zug</source>
-  <target>truss only tensile</target>
+  <target>Truss member (tension only)</target>
 </trans-unit>
 <trans-unit id="see27cf5ab63de49f">
   <source>FW-Stab nur Druck</source>
-  <target>truss only pressure</target>
+  <target>Truss member (compression only)</target>
 </trans-unit>
 <trans-unit id="s2bcf54e43d1edf0c">
   <source>Gelenke</source>
-  <target>joints</target>
+  <target>Hinges</target>
 </trans-unit>
 <trans-unit id="s2c0dccac51d58d5e">
   <source>Starre Stabenden</source>
-  <target>Rigid element ends</target>
+  <target>Rigid member ends</target>
 </trans-unit>
 <trans-unit id="sfb513c9f05f2007c">
   <source>starr a:</source>
@@ -671,7 +671,7 @@
 </trans-unit>
 <trans-unit id="se67a90c06f82c248">
   <source>Stabbettung</source>
-  <target>Element bedding</target>
+  <target>Elastic foundation</target>
 </trans-unit>
 <trans-unit id="sc1d21b56736029e4">
   <source>Eingabe der Lastfälle</source>
@@ -679,7 +679,7 @@
 </trans-unit>
 <trans-unit id="s078637e8ea734ef8">
   <source>Anzahl Lastfälle :</source>
-  <target>Number of load cases :</target>
+  <target>Number of load cases:</target>
 </trans-unit>
 <trans-unit id="s3ee5664c49a38eff">
   <source>Tabelle anpassen</source>
@@ -695,7 +695,7 @@
 </trans-unit>
 <trans-unit id="sf3f260df2cc0cf33">
   <source>Eine leere Zelle oder null bedeutet, dass der Lastfall nicht an der Kombination beteiligt ist.</source>
-  <target>An empty cell or zero means that the load case is not involved in the combination.</target>
+  <target>An empty cell or zero means that the load case is not included in the combination.</target>
 </trans-unit>
 <trans-unit id="s6431d4f0541960d3">
   <source>Ein Kommentar ist optional.</source>
@@ -719,15 +719,15 @@
 </trans-unit>
 <trans-unit id="s3e8ad165ae2213f8">
   <source>Knoten-ID:</source>
-  <target>node ID:</target>
+  <target>Node ID:</target>
 </trans-unit>
 <trans-unit id="s8c9b6040d2e5f671">
   <source>Richtung :</source>
-  <target>direction:</target>
+  <target>Direction:</target>
 </trans-unit>
 <trans-unit id="s8c55f55aab69a063">
   <source>Vorverformung am Knoten in gewählter Richtung</source>
-  <target>pre-deformation at the node in the selected direction</target>
+  <target>imperfection at the node in the selected direction</target>
 </trans-unit>
 <trans-unit id="s060500f0260f3e8b">
   <source>erstelle pdf-Datei</source>
@@ -747,11 +747,11 @@
 </trans-unit>
 <trans-unit id="s9e749bbf5b0e64b0">
   <source>Wenn das Eingabefeld für Knoten-ID leer ist, wird der Freiheitsgrad mit dem größten Wert aus der Knickfigur-Berechnung mit dem Wert von Δ skaliert.</source>
-  <target>If the input field for node ID is empty, the degree of freedom with the largest value from the buckling figure calculation is scaled by the value of Δ.</target>
+  <target>If the input field for the node ID is empty, the degree of freedom with the largest value of the buckling mode is scaled to the value of Δ.</target>
 </trans-unit>
 <trans-unit id="s66f1b01569c36879">
   <source>Schiefstellung des gesamten Systems mithilfe der ersten Eigenform</source>
-  <target>Imperfection of the entire system using the first eigenmode</target>
+  <target>Sway imperfection of the entire system using the first buckling mode</target>
 </trans-unit>
 <trans-unit id="s8c35b76b6f2c60c2">
   <source>Hier nichts eintragen, Änderungen werden nicht berücksichtigt, nur zur Info</source>
@@ -759,7 +759,7 @@
 </trans-unit>
 <trans-unit id="s02c3c22410854873">
   <source>Die Knoten-ID wird im Knotendialog im Tab System angezeigt, wenn du den Button &lt;Knoten bearbeiten&gt; wählst und danach einen Knoten anklickst.</source>
-  <target>The node ID is displayed in the node dialog in the System tab when you select the 'Edit Node' button and then click on a node.</target>
+  <target>The node ID is displayed in the node dialog in the System tab when you select the “edit node” button and then click on a node.</target>
 </trans-unit>
 <trans-unit id="s9d05f95c9b651f6b">
   <source>edit-knoten button</source>
@@ -775,7 +775,7 @@
 </trans-unit>
 <trans-unit id="s405ad46ccb89bcf3">
   <source>Beanspruchung um Querschnittsachse</source>
-  <target>stress around cross-sectional axis</target>
+  <target>bending about the cross-section axis</target>
 </trans-unit>
 <trans-unit id="s261612b31bf5a144">
   <source>Profilname für Name des Querschnitts übernehmen</source>
@@ -783,7 +783,7 @@
 </trans-unit>
 <trans-unit id="sf1d1814712830712">
   <source>T-Querschnitt</source>
-  <target>T-cross section</target>
+  <target>T-section</target>
 </trans-unit>
 <trans-unit id="sd789dfa5d904d857">
   <source>Flanschbreite</source>
@@ -807,27 +807,27 @@
 </trans-unit>
 <trans-unit id="s511b90c4aedcd781">
   <source>Stabteilungen für Ausgabe der Schnittgrößen</source>
-  <target>bar divisions for output of internal forces</target>
+  <target>Member divisions for the output of internal forces</target>
 </trans-unit>
 <trans-unit id="se26058465f7402fe">
   <source>Stabteilungen Ausgabe:</source>
-  <target>bar divisions for output:</target>
+  <target>Member divisions for output:</target>
 </trans-unit>
 <trans-unit id="s12f5eaaf5e8e8e14">
   <source>Einheit für Kraft in Ausgabe</source>
-  <target>unit for force in output</target>
+  <target>Unit of force in the output</target>
 </trans-unit>
 <trans-unit id="sc66bf5fdac3b982a">
   <source>Einheit für Kraft in Ausgabe:</source>
-  <target>unit for force in output:</target>
+  <target>Unit of force in the output:</target>
 </trans-unit>
 <trans-unit id="s1b33c217a3161e77">
   <source>Einheit für Bemaßung</source>
-  <target>unit for dimensioning</target>
+  <target>Unit for dimensions</target>
 </trans-unit>
 <trans-unit id="s4f111b2a1e957cd7">
   <source>Einheit für Bemaßung:</source>
-  <target>unit for dimensioning</target>
+  <target>Unit for dimensions:</target>
 </trans-unit>
 <trans-unit id="sf64e65dc8874622d">
   <source>Allgemein:</source>
@@ -859,27 +859,27 @@
 </trans-unit>
 <trans-unit id="sa886a246793b8bd4">
   <source>max. Anzahl Gleichgewichts-Iterationen:</source>
-  <target>max. number of equilibrium iterations:</target>
+  <target>Max. number of equilibrium iterations:</target>
 </trans-unit>
 <trans-unit id="s978e7cb7f7e53f40">
   <source>Anzahl der zu berechnenden Eigenwerte, für die Schiefstellung wird immer die erste Eigenform verwendet</source>
-  <target>Number of eigenvalues to be calculated; the first eigenmode is always used for imperfection</target>
+  <target>Number of buckling modes to be calculated; the first buckling mode is always used for the sway imperfection</target>
 </trans-unit>
 <trans-unit id="s4f57bf6f517adce3">
   <source>Anzahl Knickfiguren :</source>
-  <target>number of buckling modes:</target>
+  <target>Number of buckling modes:</target>
 </trans-unit>
 <trans-unit id="sbc19aa5c50f0b65c">
   <source>Art der geometrischen Steifigkeitsmatrix</source>
-  <target>type of geometric stiffness matrix</target>
+  <target>Type of geometric stiffness matrix</target>
 </trans-unit>
 <trans-unit id="se8d84cd92bdac9a7">
   <source>Geom. Steifigkeitsmatrix:</source>
-  <target>geometric stiffness matrix:</target>
+  <target>Geometric stiffness matrix:</target>
 </trans-unit>
 <trans-unit id="s95de9ae6bc7dc2c7">
   <source>vollständiger Ansatz</source>
-  <target>complete approach</target>
+  <target>full formulation</target>
 </trans-unit>
 <trans-unit id="s6b427fe9afbad9f8">
   <source>nur P-Δ Effekt</source>
@@ -887,7 +887,7 @@
 </trans-unit>
 <trans-unit id="sc812a78cf4984cef">
   <source>Ausgabe Schnittgrößen in Tab Ergebnisse und pdf-Datei, Neuberechnung erforderlich</source>
-  <target>output of internal forces in tab results and PDF file, recalculation required</target>
+  <target>Output of internal forces in the result tables and the PDF file, recalculation required</target>
 </trans-unit>
 <trans-unit id="seb6990c94d13b2fb">
   <source>Ausgabe Schnittgrößen:</source>
@@ -907,19 +907,19 @@
 </trans-unit>
 <trans-unit id="s87e3a94c399ad324">
   <source>Auswahl des Eigenwert solvers, Neuberechnung erforderlich</source>
-  <target>selection of eigenvalue solver, recalculation required</target>
+  <target>Selection of the eigenvalue solver, recalculation required</target>
 </trans-unit>
 <trans-unit id="sfff66c1f8228ab1a">
   <source>Eigenwertberechnung:</source>
-  <target>eigenvalue calculation:</target>
+  <target>Eigenvalue solver:</target>
 </trans-unit>
 <trans-unit id="sd86f00c775d79ea5">
   <source>max. Anzahl der Iterationen für die Vektoriterationen</source>
-  <target>max. number of iterations for vector iteration</target>
+  <target>Max. number of iterations for the vector iteration</target>
 </trans-unit>
 <trans-unit id="s2016e03373773b29">
   <source>max. Anzahl Iterationen für Vektoriteration :</source>
-  <target>max. number of iterations for vector iterations :</target>
+  <target>Max. number of iterations for the vector iteration:</target>
 </trans-unit>
 <trans-unit id="see364b206e44f2b9">
   <source>Gleichungssystem darstellen</source>
@@ -967,19 +967,19 @@
 </trans-unit>
 <trans-unit id="s40c7f83f01e8702b">
   <source>aktuelle Aktion beenden</source>
-  <target>end current activity</target>
+  <target>End the current action</target>
 </trans-unit>
 <trans-unit id="s05265fbf99932950">
   <source>Element löschen</source>
-  <target>delete element</target>
+  <target>Delete element</target>
 </trans-unit>
 <trans-unit id="s7982ab7959568ab9">
   <source>Element auswählen und danach editieren</source>
-  <target>select an element and then edit it</target>
+  <target>Select an element and then edit it</target>
 </trans-unit>
 <trans-unit id="s7a2c2a63fbd9e7a3">
   <source>Eingabe Knoten</source>
-  <target>input node</target>
+  <target>Enter node</target>
 </trans-unit>
 <trans-unit id="se59e12933d763e65">
   <source>Knoten bearbeiten</source>
@@ -987,15 +987,15 @@
 </trans-unit>
 <trans-unit id="s917ea53ba1ad9f9e">
   <source>Eingabe Stab</source>
-  <target>input bar element</target>
+  <target>Enter member</target>
 </trans-unit>
 <trans-unit id="sdbea3d97e0950350">
   <source>Eingabe Knotenmassen</source>
-  <target>input nodal masses</target>
+  <target>Enter nodal masses</target>
 </trans-unit>
 <trans-unit id="s19991f9668db8bb8">
   <source>Kurzanleitung &amp; Information</source>
-  <target>quick guide; information</target>
+  <target>Quick guide &amp; information</target>
 </trans-unit>
 <trans-unit id="s938b55f81f0d53cc">
   <source>zurück</source>
@@ -1015,7 +1015,7 @@
 </trans-unit>
 <trans-unit id="s678b94e997eed396">
   <source>++++ geforderte Genauigkeit bei den Kräften nicht erreicht, das System auf mögliche Kinematiken überprüfen</source>
-  <target>++++ Required force accuracy not achieved; check the system for possible kinematics.</target>
+  <target>++++ Required force accuracy not achieved; check the system for possible mechanisms</target>
 </trans-unit>
 <trans-unit id="s3458010cbd46deee">
   <source>Es muss mindestens eine Kombination definiert sein</source>
@@ -1047,7 +1047,7 @@
 </trans-unit>
 <trans-unit id="sf53ac660804801a1">
   <source>Mögliche Ursache: das System ist vermutlich kinematisch.</source>
-  <target>Possible cause: the system is probably kinematic.</target>
+  <target>Possible cause: the system is probably unstable (mechanism).</target>
 </trans-unit>
 <trans-unit id="s3229ddf751598ad2">
   <source>Steifigkeitsmatrix nicht positiv definit in Kombination</source>
@@ -1055,11 +1055,11 @@
 </trans-unit>
 <trans-unit id="s8dd82a7653b2754b">
   <source>Mögliche Ursachen: Lasten zu hoch in dieser Kombination. Tritt die Meldung auch bei einer Berechnung nach Th. I. Ordnung auf, dann ist das System kinematisch.</source>
-  <target>Possible causes: Loads too high in this combination. If the message also appears in a linear elastic calculation, then the system is kinematic.</target>
+  <target>Possible causes: loads too high in this combination. If the message also appears in a first-order calculation, the system is unstable (mechanism).</target>
 </trans-unit>
 <trans-unit id="sbad21220dd5ef4aa">
   <source>Ꚛ FEHLER - In mindestens einem Lastfall wurde die Krafttoleranz nicht eingehalten</source>
-  <target>Ꚛ ERROR - The force tolerance was not achieved in at least one load case.</target>
+  <target>Ꚛ ERROR - The force tolerance was not met in at least one load case.</target>
 </trans-unit>
 <trans-unit id="sa9b1f339d01156e0">
   <source>Ꚛ FEHLER - Es gab in mindestens einer Kombination keine Konvergenz der Eigenwerte</source>
@@ -1107,11 +1107,11 @@
 </trans-unit>
 <trans-unit id="s147ea22dc2e6281c">
   <source>Lagerreaktionen</source>
-  <target>Reactions of support</target>
+  <target>Support reactions</target>
 </trans-unit>
 <trans-unit id="s5b181c0144d4e645">
   <source>Stabendkräfte/-momente</source>
-  <target>Element forces/moments</target>
+  <target>Member end forces/moments</target>
 </trans-unit>
 <trans-unit id="sef2b3c73b1c4629a">
   <source>(Gleichgewichtsschnittgrößen)</source>
@@ -1123,7 +1123,7 @@
 </trans-unit>
 <trans-unit id="sc73caa6ce42c140b">
   <source>erforderliche Knotenkräfte/-momente für vorgegebene Knotenverformungen</source>
-  <target>Required nodal forces/moments for specified nodal deformations</target>
+  <target>Required nodal forces/moments for prescribed nodal displacements</target>
 </trans-unit>
 <trans-unit id="s310f53d4e287b7e9">
   <source>Eigenwert</source>
@@ -1135,7 +1135,7 @@
 </trans-unit>
 <trans-unit id="s79ca317bf315602e">
   <source>Nachweisschnittgrößen und lokale Verformungen</source>
-  <target>Internal design forces/moments and local deformations</target>
+  <target>Design internal forces and local deformations</target>
 </trans-unit>
 <trans-unit id="se4c2febcec9ce2e4">
   <source>Eigenwerte</source>
@@ -1151,7 +1151,7 @@
 </trans-unit>
 <trans-unit id="sf47f0457e968c00d">
   <source>Eigenform</source>
-  <target>Normal mode</target>
+  <target>Mode shape</target>
 </trans-unit>
 <trans-unit id="s190747c04bd639f7">
   <source>Element</source>
@@ -1187,7 +1187,7 @@
 </trans-unit>
 <trans-unit id="s7ec9a790330ec265">
   <source>Summe der Massenträgheitsmomente</source>
-  <target>Sum of the moments of inertia</target>
+  <target>Sum of the mass moments of inertia</target>
 </trans-unit>
 <trans-unit id="sb8025bd7145eb802">
   <source>Summe der Elementmassen</source>
@@ -1227,7 +1227,7 @@
 </trans-unit>
 <trans-unit id="se2fb2b9a1f52a30a">
   <source>Lastfälle</source>
-  <target>load cases</target>
+  <target>Load cases</target>
 </trans-unit>
 <trans-unit id="sa09badfa322f689e">
   <source>Arten der Trapezstreckenlasten</source>
@@ -1255,19 +1255,19 @@
 </trans-unit>
 <trans-unit id="sf9f8d719a044edca">
   <source>Art</source>
-  <target>typ</target>
+  <target>Type</target>
 </trans-unit>
 <trans-unit id="s09194207b5af2717">
   <source>Lf</source>
-  <target>lc</target>
+  <target>LC</target>
 </trans-unit>
 <trans-unit id="s9278a256ab573265">
   <source>Bezeichnung</source>
-  <target>designation</target>
+  <target>Designation</target>
 </trans-unit>
 <trans-unit id="s20765a8467f7fd60">
   <source>Erläuterung</source>
-  <target>explanation</target>
+  <target>Explanation</target>
 </trans-unit>
 <trans-unit id="sa889c8c779c7bee1">
   <source>Kombinationen und Last-Multiplikatoren</source>
@@ -1279,7 +1279,7 @@
 </trans-unit>
 <trans-unit id="s805e18010aa2ee49">
   <source>Wichte</source>
-  <target>sp.weight</target>
+  <target>Spec. weight</target>
 </trans-unit>
 <trans-unit id="sfea6f3a7cfc9e79f">
   <source>Winkel</source>
@@ -1291,19 +1291,19 @@
 </trans-unit>
 <trans-unit id="s5439c2772db668d2">
   <source>Lösche Querschnitt</source>
-  <target>Delete cross section</target>
+  <target>Delete cross-section</target>
 </trans-unit>
 <trans-unit id="saee0655be78ad4e8">
   <source>Es gibt mindestens ein Element, das den Querschnitt verwendet</source>
-  <target>There is at least one element that uses the cross section.</target>
+  <target>There is at least one member that uses this cross-section.</target>
 </trans-unit>
 <trans-unit id="s81cf40be8b8b8d45">
   <source>In mindestens einem Lastfall wurde die Krafttoleranz nicht eingehalten.</source>
-  <target>The force tolerance was not maintained in at least one load case.</target>
+  <target>The force tolerance was not met in at least one load case.</target>
 </trans-unit>
 <trans-unit id="sdd624efda3f25db6">
   <source>Mögliche Ursache: Das System ist kinematisch.</source>
-  <target>Possible cause: The system is kinematic.</target>
+  <target>Possible cause: the system is unstable (mechanism).</target>
 </trans-unit>
 <trans-unit id="s892405389a3a5dbd">
   <source>Die Ergebnisse sind wahrscheinlich nicht brauchbar!</source>
@@ -1315,7 +1315,7 @@
 </trans-unit>
 <trans-unit id="s8ac46269880e846d">
   <source>Mögliche Lösungen: Iterationen erhöhen oder Lasten reduzieren oder Querschnitte vergrößern. Kinematiken überprüfen.</source>
-  <target>Possible solutions: Increase iterations, reduce loads, or increase cross-sections. Check kinematics.</target>
+  <target>Possible solutions: increase the number of iterations, reduce the loads or enlarge the cross-sections. Check the system for mechanisms.</target>
 </trans-unit>
 <trans-unit id="s5e5f2629828806eb">
   <source>In mindestens einer Kombination keine Konvergenz der Eigenwerte erreicht.</source>
@@ -1343,7 +1343,7 @@
 </trans-unit>
 <trans-unit id="s4829aafde5473623">
   <source>Tritt die Meldung auch bei einer Berechnung nach Th. I. Ordnung auf, dann ist das System kinematisch.</source>
-  <target>If the message also appears in a linearly elastic calculation, then the system is kinematic.</target>
+  <target>If the message also appears in a first-order calculation, the system is unstable (mechanism).</target>
 </trans-unit>
 <trans-unit id="s8ac4f010f5d4bb4f">
   <source>Eingabefehler bitte erst beheben</source>
@@ -1387,7 +1387,7 @@
 </trans-unit>
 <trans-unit id="sb35dba047ce53a93">
   <source>Stablänge zu klein</source>
-  <target>element length too small</target>
+  <target>Member length too small</target>
 </trans-unit>
 <trans-unit id="s7d0cb3c2effc8ec2">
   <source>Angriffspunkt x muss größer gleich null sein</source>
@@ -1443,11 +1443,11 @@
 </trans-unit>
 <trans-unit id="s26d9b7fbfaa42c4e">
   <source>Spannweg ds muss ungleich null sein</source>
-  <target>The distance ds must be non-zero</target>
+  <target>The turnbuckle displacement ds must be non-zero</target>
 </trans-unit>
 <trans-unit id="s19afcf0b0dfe1028">
   <source>mind. eine Stabverformung muss ungleich null sein</source>
-  <target>At least one element deformation must be non-zero</target>
+  <target>At least one imperfection value must be non-zero</target>
 </trans-unit>
 <trans-unit id="s42dee0a9650c7116">
   <source>Knoten picken</source>
@@ -1463,7 +1463,7 @@
 </trans-unit>
 <trans-unit id="s743caaab8a3b30c6">
   <source>Stabende eingeben</source>
-  <target>Enter element end</target>
+  <target>Enter member end</target>
 </trans-unit>
 <trans-unit id="scd88c6c749958373">
   <source>zweiten Punkt picken</source>
@@ -1475,19 +1475,19 @@
 </trans-unit>
 <trans-unit id="s0edfd76b37e30722">
   <source>Pfeilspitze picken</source>
-  <target>pick at an arrowhead</target>
+  <target>pick the arrowhead</target>
 </trans-unit>
 <trans-unit id="s655dacda54bf73f1">
   <source>Knoten hat schon ein Lager</source>
-  <target>The node already has support</target>
+  <target>The node already has a support</target>
 </trans-unit>
 <trans-unit id="s8a7299b02b0cdded">
   <source>Knoten hat schon eine Knotenmasse</source>
-  <target>node already has a nodal mass</target>
+  <target>The node already has a nodal mass</target>
 </trans-unit>
 <trans-unit id="sd5073c88655e8a55">
   <source>Stabanfang eingeben</source>
-  <target>Enter element start</target>
+  <target>Enter member start</target>
 </trans-unit>
 <trans-unit id="s32b6b574fc24ee40">
   <source>ersten Punkt picken</source>
@@ -1495,7 +1495,7 @@
 </trans-unit>
 <trans-unit id="sa855ac92fbe2586a">
   <source>Masslinienpunkt picken</source>
-  <target>Pick dimension line point</target>
+  <target>Pick the position of the dimension line</target>
 </trans-unit>
 <trans-unit id="s6f05d8235e842502">
   <source>Maßlänge zu klein</source>
@@ -1515,7 +1515,7 @@
 </trans-unit>
 <trans-unit id="sb5cba5aac7e66bcf">
   <source>Kombi</source>
-  <target>Combi</target>
+  <target>Comb.</target>
 </trans-unit>
 <trans-unit id="s8d213b8465f934a5">
   <source>Kommentar</source>
@@ -1523,7 +1523,7 @@
 </trans-unit>
 <trans-unit id="sd207de3949fd3751">
   <source>Lf = Lastfall</source>
-  <target>lc = load case</target>
+  <target>LC = load case</target>
 </trans-unit>
 <trans-unit id="sf526b80172d34180">
   <source>Bezeichnung (optional)</source>
@@ -1555,11 +1555,11 @@
 </trans-unit>
 <trans-unit id="sc53a7f3e79fdf193">
   <source>Verschieben der Ansicht (Pan) ein-/ausschalten</source>
-  <target>Switch view panning (pan) on/off</target>
+  <target>Toggle panning of the view</target>
 </trans-unit>
 <trans-unit id="sdafd6ac4a928a349">
   <source>Verschieben der Ansicht (Pan) ein-/ausschalten, Text 123 bedeutet, dass Werte der Schnittgrößen/Verformungen mit Cursor angezeigt werden können</source>
-  <target>Switch view panning (pan) on/off; the text 123 means that values of internal forces/deflections can be displayed with the cursor</target>
+  <target>Toggle panning of the view; the text 123 means that values of internal forces/deformations can be displayed with the cursor</target>
 </trans-unit>
 <trans-unit id="s062bb2601193f751">
   <source>Die gewählte Datei hat kein gültiges Format und kann nicht gelesen werden.</source>
@@ -1629,7 +1629,7 @@ Prepared by: Alex Example</target>
 </trans-unit>
 <trans-unit id="s91a5dac1744b0720">
   <source>Streckenlast <x id="0" equiv-text="${+i + 1}"/>: Lastart muss zwischen 0 und 4 sein</source>
-  <target>Distributed load <x id="0" equiv-text="${+i + 1}"/>: load type must be between 0 and 4</target>
+  <target>Line load <x id="0" equiv-text="${+i + 1}"/>: load type must be between 0 and 4</target>
 </trans-unit>
 <trans-unit id="s3545d1a8d3e5e023">
   <source>Elementlast <x id="0" equiv-text="${+i + 1}"/>: Elementnummer muss größer 0 sein</source>
@@ -1649,43 +1649,43 @@ Prepared by: Alex Example</target>
 </trans-unit>
 <trans-unit id="s23857ed4e4d77fe6">
   <source>Tab Vorverformungen, Schiefstellung: Knotennummer muss &gt;= 0 sein</source>
-  <target>Imperfection tab, global imperfection: node number must be &gt;= 0</target>
+  <target>Imperfection tab, sway imperfection: node number must be &gt;= 0</target>
 </trans-unit>
 <trans-unit id="s98b4502ea20f2055">
   <source>Tab Vorverformungen, Schiefstellung: Knotennummer muss &lt;= Anzahl Knoten sein</source>
-  <target>Imperfection tab, global imperfection: node number must be &lt;= number of nodes</target>
+  <target>Imperfection tab, sway imperfection: node number must be &lt;= number of nodes</target>
 </trans-unit>
 <trans-unit id="s85aff991348b9465">
   <source>Stabvorverformung <x id="0" equiv-text="${+i + 1}"/>: Nummer des Lastfalls muss größer 0 sein</source>
-  <target>Local imperfection <x id="0" equiv-text="${+i + 1}"/>: load case number must be greater than 0</target>
+  <target>Member imperfection <x id="0" equiv-text="${+i + 1}"/>: load case number must be greater than 0</target>
 </trans-unit>
 <trans-unit id="sfffa83ef073db03e">
   <source>Stabvorverformung <x id="0" equiv-text="${+i + 1}"/>: Nummer des Lastfalls muss &lt;= Anzahl Lastfälle sein</source>
-  <target>Local imperfection <x id="0" equiv-text="${+i + 1}"/>: load case number must be &lt;= number of load cases</target>
+  <target>Member imperfection <x id="0" equiv-text="${+i + 1}"/>: load case number must be &lt;= number of load cases</target>
 </trans-unit>
 <trans-unit id="s1a4761aa80a2befd">
   <source>Stabvorverformung <x id="0" equiv-text="${+i + 1}"/>: Elementnummer muss größer 0 sein</source>
-  <target>Local imperfection <x id="0" equiv-text="${+i + 1}"/>: element number must be greater than 0</target>
+  <target>Member imperfection <x id="0" equiv-text="${+i + 1}"/>: element number must be greater than 0</target>
 </trans-unit>
 <trans-unit id="sc857bb51e1ad687c">
   <source>Stabvorverformung <x id="0" equiv-text="${+i + 1}"/>: Elementnummer muss &lt;= Anzahl Elemente sein</source>
-  <target>Local imperfection <x id="0" equiv-text="${+i + 1}"/>: element number must be &lt;= number of elements</target>
+  <target>Member imperfection <x id="0" equiv-text="${+i + 1}"/>: element number must be &lt;= number of elements</target>
 </trans-unit>
 <trans-unit id="se41e336dbd813f25">
   <source>(Tab Knoten) Knotenverformung <x id="0" equiv-text="${+i + 1}"/>: Knotennummer muss größer 0 sein</source>
-  <target>(Nodes table) node displacement <x id="0" equiv-text="${+i + 1}"/>: node number must be greater than 0</target>
+  <target>(Nodes table) nodal displacement <x id="0" equiv-text="${+i + 1}"/>: node number must be greater than 0</target>
 </trans-unit>
 <trans-unit id="sb65e20cb0483bfda">
   <source>(Tab Knoten) Knotenverformung <x id="0" equiv-text="${+i + 1}"/>: Knotennummer muss &lt;= Anzahl Knoten sein</source>
-  <target>(Nodes table) node displacement <x id="0" equiv-text="${+i + 1}"/>: node number must be &lt;= number of nodes</target>
+  <target>(Nodes table) nodal displacement <x id="0" equiv-text="${+i + 1}"/>: node number must be &lt;= number of nodes</target>
 </trans-unit>
 <trans-unit id="s4eede8ccefe38a58">
   <source>(Tab Knoten) Knotenverformung <x id="0" equiv-text="${+i + 1}"/>: Nummer des Lastfalls muss größer 0 sein</source>
-  <target>(Nodes table) node displacement <x id="0" equiv-text="${+i + 1}"/>: load case number must be greater than 0</target>
+  <target>(Nodes table) nodal displacement <x id="0" equiv-text="${+i + 1}"/>: load case number must be greater than 0</target>
 </trans-unit>
 <trans-unit id="s07f25eb0b9f84359">
   <source>(Tab Knoten) Knotenverformung <x id="0" equiv-text="${+i + 1}"/>: Nummer des Lastfalls muss &lt;= Anzahl Lastfälle sein</source>
-  <target>(Nodes table) node displacement <x id="0" equiv-text="${+i + 1}"/>: load case number must be &lt;= number of load cases</target>
+  <target>(Nodes table) nodal displacement <x id="0" equiv-text="${+i + 1}"/>: load case number must be &lt;= number of load cases</target>
 </trans-unit>
 <trans-unit id="s439287ec9acf9687">
   <source>Warnung: An Knoten <x id="0" equiv-text="${+i + 1}"/> hängt kein Element</source>
@@ -1813,7 +1813,7 @@ Prepared by: Alex Example</target>
 </trans-unit>
 <trans-unit id="seda1187a8e92a392">
   <source>Bitte alle Maße des T-Querschnitts mit Werten größer 0 eingeben.</source>
-  <target>Please enter all dimensions of the T-cross section with values greater than 0.</target>
+  <target>Please enter all dimensions of the T-section with values greater than 0.</target>
 </trans-unit>
 <trans-unit id="s9ae72fe07cfa84d9">
   <source>Die Grafik wird angezeigt, sobald alle Maße mit Werten größer 0 eingegeben sind.</source>
@@ -1928,7 +1928,7 @@ The file is saved in the default download folder</target>
             die gewünschte Stelle zu bewegen. Das erneute Anheben beendet die
             Eingabe. Den Abstand und die Lage (Vorzeichen) des Cursors vom
             Finger kannst du unter Einstellungen GUI ändern.</source>
-  <target>To enable precise input, the input cursor is located next to your finger. Place your input finger on the screen and move the <x id="0" equiv-text="&lt;b&gt;"/>cursor<x id="1" equiv-text="&lt;/b&gt;"/> to the desired location, then lift your finger from the screen. Lifting your finger has the same function as pressing the left mouse button. If, as when entering the end of the bar, further input is required, place your finger back on the screen and move the cursor to the desired location. Lifting your finger again ends the input. You can change the distance and position (sign) of the cursor from your finger under Settings GUI.</target>
+  <target>To enable precise input, the input cursor is located next to your finger. Place your input finger on the screen and move the <x id="0" equiv-text="&lt;b&gt;"/>cursor<x id="1" equiv-text="&lt;/b&gt;"/> to the desired location, then lift your finger from the screen. Lifting your finger has the same function as pressing the left mouse button. If, as when entering the end of the member, further input is required, place your finger back on the screen and move the cursor to the desired location. Lifting your finger again ends the input. You can change the distance and position (sign) of the cursor from your finger under Settings GUI.</target>
 </trans-unit>
 <trans-unit id="s57d9500cadfb07d1">
   <source>Dort weitermachen, wo du aufgehört hast.</source>
@@ -2066,7 +2066,7 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="sf5cb2f05e46ebacb">
   <source>Lastanfang und -ende ab Beginn des elastischen Stabteils, xe = −1: bis Stabende</source>
-  <target>Load start and end measured from the start of the elastic part of the bar, xe = −1: to the end of the bar</target>
+  <target>Load start and end measured from the start of the elastic part of the member, xe = −1: to the end of the member</target>
 </trans-unit>
 <trans-unit id="sfd3978c5345ed032">
   <source>Bezug</source>
@@ -2074,7 +2074,7 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="s8859f34d22bd7def">
   <source>Stabachse</source>
-  <target>bar axis</target>
+  <target>member axis</target>
 </trans-unit>
 <trans-unit id="s8d77fc6635d1c6f0">
   <source>global x, z</source>
@@ -2082,7 +2082,7 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="s2bfbc21255e74f49">
   <source>x ab Beginn des elastischen Stabteils. Bezug Stabachse mit α = 0: Px längs, Pz senkrecht zum Stab.</source>
-  <target>x from the start of the elastic part of the bar. Reference bar axis with α = 0: Px along, Pz perpendicular to the bar.</target>
+  <target>x from the start of the elastic part of the member. Reference member axis with α = 0: Px along, Pz perpendicular to the member.</target>
 </trans-unit>
 <trans-unit id="s1f7a88a0a643f409">
   <source>Anfang, Stich, Ende</source>
@@ -2102,7 +2102,7 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="s5f6d2fa9c59b1e57">
   <source>Lastanfang xa muss &gt;= 0 sein und Lastende xe größer als xa (oder −1 für bis Stabende)</source>
-  <target>Load start xa must be &gt;= 0 and load end xe greater than xa (or −1 for to the end of the bar)</target>
+  <target>Load start xa must be &gt;= 0 and load end xe greater than xa (or −1 for up to the end of the member)</target>
 </trans-unit>
 <trans-unit id="s8118b37ab6378cb5">
   <source>FE-Elementteilung</source>
@@ -2110,7 +2110,7 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="see2c27d2b0f06107">
   <source>Der elastische Teil des Stabes wird für die Berechnung in so viele finite Elemente geteilt. Bei Theorie II. Ordnung und Bettung werden die Ergebnisse mit mehr Elementen genauer.</source>
-  <target>For the analysis, the elastic part of the bar is divided into this number of finite elements. With second-order theory and elastic bedding, the results become more accurate with more elements.</target>
+  <target>For the analysis, the elastic part of the member is divided into this number of finite elements. With second-order theory and elastic foundation, the results become more accurate with more elements.</target>
 </trans-unit>
 <trans-unit id="s61e37fab0a038628">
   <source>Anzahl Elemente:</source>
@@ -2118,43 +2118,43 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="s2441b418ce2d144d">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: die starren Enden sind zusammen nicht kürzer als der Stab</source>
-  <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: the rigid ends together are not shorter than the bar</target>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: the rigid ends together are not shorter than the member</target>
 </trans-unit>
 <trans-unit id="s652970bb52a4d6a9">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Lastpunkt zusammengefasst (Abstand kleiner <x id="1" equiv-text="${myFormat(tol, 1, 4)}"/> m): <x id="2" equiv-text="${h}"/></source>
-  <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: load point merged (distance less than <x id="1" equiv-text="${myFormat(tol, 1, 4)}"/> m): <x id="2" equiv-text="${h}"/></target>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: load point merged (distance less than <x id="1" equiv-text="${myFormat(tol, 1, 4)}"/> m): <x id="2" equiv-text="${h}"/></target>
 </trans-unit>
 <trans-unit id="sf14cfbb2d3dc1f16">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Einzellasten sind auf Fachwerkstäben nicht möglich</source>
-  <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: point loads are not possible on truss bars</target>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: point loads are not possible on truss members</target>
 </trans-unit>
 <trans-unit id="sb10cb4189c885566">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Angriffspunkt der Einzellast x=<x id="1" equiv-text="${el_last.xe}"/> liegt nicht im elastischen Stabteil (0 bis <x id="2" equiv-text="${myFormat(L_el, 1, 3)}"/> m)</source>
-  <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: the point of application of the point load x=<x id="1" equiv-text="${el_last.xe}"/> is not within the elastic part of the bar (0 to <x id="2" equiv-text="${myFormat(L_el, 1, 3)}"/> m)</target>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: the point of application of the point load x=<x id="1" equiv-text="${el_last.xe}"/> is not within the elastic part of the member (0 to <x id="2" equiv-text="${myFormat(L_el, 1, 3)}"/> m)</target>
 </trans-unit>
 <trans-unit id="s43e36dd8136ae690">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Einzellast mit Längsanteil am Stabende mit Normalkraftgelenk ist nicht möglich</source>
-  <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: a point load with an axial component at a bar end with a normal force hinge is not possible</target>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: a point load with an axial component at a member end with a axial force hinge is not possible</target>
 </trans-unit>
 <trans-unit id="see1cd0a231e0038c">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Elemente <x id="1" equiv-text="${el_name(plan.elem0)}"/> bis <x id="2" equiv-text="${el_name(plan.elem0 + n - 1)}"/></source>
-  <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: elements <x id="1" equiv-text="${plan.elem0 + 1}"/> to <x id="2" equiv-text="${plan.elem0 + n}"/></target>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: elements <x id="1" equiv-text="${plan.elem0 + 1}"/> to <x id="2" equiv-text="${plan.elem0 + n}"/></target>
 </trans-unit>
 <trans-unit id="sd539c9a13e136727">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Streckenlast von xa=<x id="1" equiv-text="${xa}"/> bis xe=<x id="2" equiv-text="${sl.xb}"/> liegt nicht im elastischen Stabteil (0 bis <x id="3" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</source>
-  <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: distributed load from xa=<x id="1" equiv-text="${xa}"/> to xe=<x id="2" equiv-text="${sl.xb}"/> is not within the elastic part of the bar (0 to <x id="3" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: distributed load from xa=<x id="1" equiv-text="${xa}"/> to xe=<x id="2" equiv-text="${sl.xb}"/> is not within the elastic part of the member (0 to <x id="3" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
 </trans-unit>
 <trans-unit id="sd571d1dd0604b2b0">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Teilstreckenlasten sind auf Fachwerkstäben nicht möglich</source>
-  <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: partial distributed loads are not possible on truss bars</target>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: partial line loads are not possible on truss members</target>
 </trans-unit>
 <trans-unit id="s93f5663f0af4f216">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Teilstreckenlast ist kürzer als die Fangtoleranz und wird nicht berücksichtigt</source>
-  <target>Bar <x id="0" equiv-text="${obj.elNo}"/>: partial distributed load is shorter than the snapping tolerance and is ignored</target>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: partial line load is shorter than the snapping tolerance and is ignored</target>
 </trans-unit>
 <trans-unit id="sca8db0b1190f39d4">
   <source>Die Datei wurde mit einer neueren Programmversion erstellt. Neue Eingaben (z. B. Teilstreckenlasten) können fehlen oder falsch gelesen werden. Bitte die App aktualisieren.</source>
-  <target>The file was created with a newer version of the program. New input (e.g. partial distributed loads) may be missing or read incorrectly. Please update the app.</target>
+  <target>The file was created with a newer version of the program. New input (e.g. partial line loads) may be missing or read incorrectly. Please update the app.</target>
 </trans-unit>
 <trans-unit id="sa04280051a9561c3">
   <source>Massenträgheit der Querschnitte bei Drehung (rho·I), wichtig bei gedrungenen Stäben und höheren Eigenformen, Neuberechnung erforderlich</source>
@@ -2190,11 +2190,11 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="s52f682c73bf93941">
   <source>Eingabe Knotenverformungen</source>
-  <target>input node deformations</target>
+  <target>Enter nodal displacements</target>
 </trans-unit>
 <trans-unit id="s2ddb8f6e669493bd">
   <source>Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten</source>
-  <target>Input of prescribed node deformations (displacements, rotation) at existing nodes</target>
+  <target>Enter prescribed nodal displacements (displacements, rotation) at existing nodes</target>
 </trans-unit>
 <trans-unit id="sd5b16a1993991254">
   <source>Selektierte Elementlasten editieren</source>
@@ -2238,7 +2238,7 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="s41c707759884c3e0">
   <source>nur FE-Elementteilung</source>
-  <target>FE element division only</target>
+  <target>FE subdivision only</target>
 </trans-unit>
 <trans-unit id="s7403178e54879d16">
   <source>nur Querschnitt</source>
@@ -2290,7 +2290,7 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="s359c693b4263cada">
   <source>Es sind keine Elemente zum Kopieren selektiert (Stäbe, Lager, Knotenlasten, Knotenmassen, Knotenverformungen).</source>
-  <target>No elements to copy are selected (members, supports, nodal loads, nodal masses, node deformations).</target>
+  <target>No elements to copy are selected (members, supports, nodal loads, nodal masses, nodal displacements).</target>
 </trans-unit>
 <trans-unit id="s8117fb676f0ee136">
   <source>Der Kopiervektor ist null, es wurde nichts kopiert.</source>
@@ -2298,11 +2298,11 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="scaa529efe71c7d37">
   <source>Mindestens eine Knotenlast oder Knotenverformung wurde nicht kopiert, weil am Zielknoten bereits eine gleiche vorhanden ist.</source>
-  <target>At least one nodal load or node deformation was not copied because an identical one already exists at the target node.</target>
+  <target>At least one nodal load or nodal displacement was not copied because an identical one already exists at the target node.</target>
 </trans-unit>
 <trans-unit id="s8102d242dea7923c">
   <source>Mindestens ein Lager, eine Knotenlast, Knotenmasse oder Knotenverformung wurde nicht kopiert, weil am Zielort kein Knoten mit Stab liegt.</source>
-  <target>At least one support, nodal load, nodal mass or node deformation was not copied because there is no node with a member at the target location.</target>
+  <target>At least one support, nodal load, nodal mass or nodal displacement was not copied because there is no node with a member at the target location.</target>
 </trans-unit>
 <trans-unit id="sb76f9f2aa1297197">
   <source>Anzahl der Kopien muss eine ganze Zahl größer 0 sein</source>
@@ -2358,7 +2358,7 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="s84b9f41aae17e0f5">
   <source>Stablast</source>
-  <target>Element load</target>
+  <target>Member load</target>
 </trans-unit>
 </body>
 </file>
