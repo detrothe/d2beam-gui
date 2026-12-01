@@ -115,7 +115,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.2.4, 01-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.2.5, 01-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -1025,7 +1025,7 @@ export class drHaupt extends LitElement {
             <tr>
               <td>${msg('Richtung :')}</td>
               <td>
-                <select name="maxu_dir" id="id_maxu_dir" style="min-width: 100%;" >
+                <select name="maxu_dir" id="id_maxu_dir" style="min-width: 100%;" @change=${() => berechnungErforderlich()}>
                   <option value="0">x (u)</option>
                   <option value="1" selected>z (w)</option>
                   <option value="2">φ</option>
@@ -1169,18 +1169,18 @@ export class drHaupt extends LitElement {
             <tr>
               <td id="id_P_delta" title=${msg('Art der geometrischen Steifigkeitsmatrix')}>&nbsp;${msg('Geom. Steifigkeitsmatrix:')}</td>
               <td>
-              <select  id="id_P_delta_option" style="min-width:100%;">
-                 <option value='false' @click=${berechnungErforderlich} selected >${msg('vollständiger Ansatz')}</option>
-                 <option value='true' @click=${berechnungErforderlich} >${msg('nur P-Δ Effekt')}</option>
+              <select  id="id_P_delta_option" style="min-width:100%;" @change=${() => berechnungErforderlich()}>
+                 <option value='false' selected >${msg('vollständiger Ansatz')}</option>
+                 <option value='true' >${msg('nur P-Δ Effekt')}</option>
               </select>
               </td>
             </tr>
             <tr>
               <td id="id_ausgabe_SG" title=${msg('Ausgabe Schnittgrößen in Tab Ergebnisse und pdf-Datei, Neuberechnung erforderlich')}>&nbsp;${msg('Ausgabe Schnittgrößen:')}</td>
               <td>
-              <select  id="id_ausgabe_SG_option" style="min-width:100%;">
-                 <option value='true' @click=${berechnungErforderlich} selected >${msg('Gleichgewichtsschnittgrößen')}</option>
-                 <option value='false' @click=${berechnungErforderlich} >${msg('Nachweisschnittgrößen')}</option>
+              <select  id="id_ausgabe_SG_option" style="min-width:100%;" @change=${() => berechnungErforderlich()}>
+                 <option value='true' selected >${msg('Gleichgewichtsschnittgrößen')}</option>
+                 <option value='false' >${msg('Nachweisschnittgrößen')}</option>
               </select>
               </td>
             </tr>
@@ -1193,10 +1193,10 @@ export class drHaupt extends LitElement {
             <tr>
               <td id="id_eig_solver" title=${msg('Auswahl des Eigenwert solvers, Neuberechnung erforderlich')}>&nbsp;${msg('Eigenwertberechnung:')}</td>
               <td>
-              <select  id="id_eig_solver_option" style="min-width:100%;">
-                 <option value='0' @click=${berechnungErforderlich} >${msg('GNU GSL QR Methode')}</option>
-                 <option value='1' @click=${berechnungErforderlich} >${msg('simultane Vektoriteration')}</option>
-                 <option value='2' @click=${berechnungErforderlich} selected >${msg('ARPACK Lanczos Iteration')}</option>
+              <select  id="id_eig_solver_option" style="min-width:100%;" @change=${() => berechnungErforderlich()}>
+                 <option value='0' >${msg('GNU GSL QR Methode')}</option>
+                 <option value='1' >${msg('simultane Vektoriteration')}</option>
+                 <option value='2' selected >${msg('ARPACK Lanczos Iteration')}</option>
               </select>
               </td>
               <td>
@@ -1255,18 +1255,18 @@ export class drHaupt extends LitElement {
         <p>
           ${msg('Anzahl Eigenwerte:')}
 
-          <dr-button-pm id="id_button_dyn_neigv" nel="${dyn_neigv_init}" inputid="dyn_neigv"></dr-button-pm>
+          <dr-button-pm id="id_button_dyn_neigv" nel="${dyn_neigv_init}" inputid="dyn_neigv" @change=${() => berechnungErforderlich()}></dr-button-pm>
           <br /><br />
         </p>
         <p>${msg('Zur Verbesserung der Konvergenz bei der Iteration der Eigenwerte:')}<br>
            ${msg('Mindestwert auf der Diagonalen der Massenmatrix :')}
-           <input type="number" step="any" id="id_minMass" name="minmass" class="input_tab" pattern="[0-9.,eE+-]*" value="0.0" /> kg
+           <input type="number" step="any" id="id_minMass" name="minmass" class="input_tab" pattern="[0-9.,eE+-]*" value="0.0" @change=${() => berechnungErforderlich()} /> kg
         </p>
         <p title=${msg('Massenträgheit der Querschnitte bei Drehung (rho·I), wichtig bei gedrungenen Stäben und höheren Eigenformen, Neuberechnung erforderlich')}>
            ${msg('Drehträgheit der Querschnitte:')}
-           <select id="id_drehmasse_option">
-              <option value='false' @click=${berechnungErforderlich} selected >${msg('nicht berücksichtigen')}</option>
-              <option value='true' @click=${berechnungErforderlich} >${msg('berücksichtigen')}</option>
+           <select id="id_drehmasse_option" @change=${() => berechnungErforderlich()}>
+              <option value='false' selected >${msg('nicht berücksichtigen')}</option>
+              <option value='true' >${msg('berücksichtigen')}</option>
            </select>
         </p>
 
