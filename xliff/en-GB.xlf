@@ -2360,6 +2360,10 @@ The file is saved in the default download folder</target>
   <source>Stablast</source>
   <target>Member load</target>
 </trans-unit>
+<trans-unit id="sfd8f31c0b05514e4">
+  <source>E-Modul</source>
+  <target>E-modulus</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

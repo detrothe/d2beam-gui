@@ -428,7 +428,7 @@ export async function my_jspdf() {
       el_table_nodes.htmlText("", 1, "center", yy);
       el_table_nodes.htmlText("A", 2, "center", yy);
       el_table_nodes.htmlText("I<sub>y</sub>", 3, "center", yy);
-      el_table_nodes.htmlText("E-Modul", 4, "center", yy);
+      el_table_nodes.htmlText(msg('E-Modul'), 4, "center", yy);
       el_table_nodes.htmlText("ν", 5, "center", yy);
       el_table_nodes.htmlText("κ<sub>τ</sub>", 6, "center", yy);
       el_table_nodes.htmlText("α<sub>T</sub>", 7, "center", yy);

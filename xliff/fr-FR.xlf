@@ -2360,6 +2360,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stablast</source>
   <target>Charge sur élément</target>
 </trans-unit>
+<trans-unit id="sfd8f31c0b05514e4">
+  <source>E-Modul</source>
+  <target>Module E</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

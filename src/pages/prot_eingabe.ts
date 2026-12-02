@@ -147,7 +147,7 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
             "Name",
             "A <br> [cm<sup>2</sup>]",
             "I<sub>y</sub> <br> [cm<sup>4</sup>]",
-            "E-Modul <br> [N/mm<sup>2</sup>]",
+            msg('E-Modul') + " <br> [N/mm<sup>2</sup>]",
             "&nu; <br> -",
             "&kappa;<sub>&tau;</sub> <br> -",
             "&alpha;<sub>T</sub> <br> [1/K]",
