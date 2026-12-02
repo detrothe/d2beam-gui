@@ -40,16 +40,16 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         ];
         //const kopf2 = ['', '', '[cm²]', '[cm<sup>4</sup>]', '[N/mm²]', '-', '-', '[1/K]', '[kN/m³]'];
         const kopf_text = [
-            "Nummer",
-            "Koordinate x",
-            "Koordinate z",
-            "Lagerung in x-Richtung",
-            "Lagerung in z-Richtung",
-            "Lagerung gegen Verdrehung",
-            "Lagerdrehung",
-            "Gleichungsnummer in x-Richtung",
-            "Gleichungsnummer in z-Richtung",
-            "Gleichungsnummer in phi-Richtung",
+            msg("Nummer"),
+            msg("Koordinate x"),
+            msg("Koordinate z"),
+            msg("Lagerung in x-Richtung"),
+            msg("Lagerung in z-Richtung"),
+            msg("Lagerung gegen Verdrehung"),
+            msg("Lagerdrehung"),
+            msg("Gleichungsnummer in x-Richtung"),
+            msg("Gleichungsnummer in z-Richtung"),
+            msg("Gleichungsnummer in phi-Richtung"),
         ];
 
         let tag = document.createElement("p"); // <p></p>
@@ -78,7 +78,7 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         // @ts-ignore
         th0 = table.tHead.appendChild(document.createElement("th"));
         th0.innerHTML = msg('Freihheitsgrade');
-        th0.title = "Nummern der Gleichungen";
+        th0.title = msg("Nummern der Gleichungen");
         th0.setAttribute("class", "table_ein_cell_center");
         th0.colSpan = 3;
         row0.appendChild(th0);
@@ -155,15 +155,15 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         ];
         //const kopf2 = ['', '', '[cm²]', '[cm<sup>4</sup>]', '[N/mm²]', '-', '-', '[1/K]', '[kN/m³]'];
         const kopf_text = [
-            "Nummer",
-            "Querschnittsname",
-            "Querschnittsfläche",
-            "Trägheitsmoment",
-            "Elastizitätsmodul",
-            "Querdehnzahl",
-            "Schubmodul",
-            "Wärmeausdehnungskoeffizient",
-            "Wichte",
+            msg("Nummer"),
+            msg("Querschnittsname"),
+            msg("Querschnittsfläche"),
+            msg("Trägheitsmoment"),
+            msg("Elastizitätsmodul"),
+            msg("Querdehnzahl"),
+            msg("Schubkorrekturfaktor"),
+            msg("Wärmeausdehnungskoeffizient"),
+            msg("Wichte"),
         ];
 
         let tag = document.createElement("p"); // <p></p>
@@ -271,7 +271,7 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         // @ts-ignore
         let th0 = table.tHead.appendChild(document.createElement("th"));
         th0.innerHTML = "";
-        th0.title = "Stabnummer";
+        th0.title = msg("Stabnummer");
         //th0.setAttribute("class", "table_ein_cell_center");
         th0.colSpan = 4;
         row0.appendChild(th0);
@@ -294,7 +294,7 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         // @ts-ignore
         th0 = table.tHead.appendChild(document.createElement("th"));
         th0.innerHTML = msg('Inzidenzvektor');
-        th0.title = "zeigt an, an welchen globalen Freigeitsgraden die 6 Elementfreiheitsgrade liegen, 0=starre Lagerung";
+        th0.title = msg("zeigt an, an welchen globalen Freiheitsgraden die 6 Elementfreiheitsgrade liegen, 0=starre Lagerung");
         th0.setAttribute("class", "table_ein_cell_center");
         th0.colSpan = ne;
         row0.appendChild(th0);
@@ -304,25 +304,25 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         // @ts-ignore
         th0 = table.tHead.appendChild(document.createElement("th"));
         th0.innerHTML = "El No";
-        th0.title = "Stabnummer";
+        th0.title = msg("Stabnummer");
         th0.setAttribute("class", "table_ein_cell_center");
         row.appendChild(th0);
         // @ts-ignore
         const th1 = table.tHead.appendChild(document.createElement("th"));
         th1.innerHTML = msg('Querschnitt');
-        th1.title = "Querschnittsname";
+        th1.title = msg("Querschnittsname");
         th1.setAttribute("class", "table_ein_cell_center");
         row.appendChild(th1);
         // @ts-ignore
         const th2 = table.tHead.appendChild(document.createElement("th"));
         th2.innerHTML = "nod a";
-        th2.title = "globale Knotennummer am Elementanfang";
+        th2.title = msg("globale Knotennummer am Elementanfang");
         th2.setAttribute("class", "table_ein_cell_center");
         row.appendChild(th2);
         // @ts-ignore
         const th3 = table.tHead.appendChild(document.createElement("th"));
         th3.innerHTML = "nod e";
-        th3.title = "globale Knotennummer am Elementende";
+        th3.title = msg("globale Knotennummer am Elementende");
         th3.setAttribute("class", "table_ein_cell_center");
         row.appendChild(th3);
 
@@ -330,38 +330,38 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
             // @ts-ignore
             let th4 = table.tHead.appendChild(document.createElement("th"));
             th4.innerHTML = "N<sub>a</sub>";
-            th4.title = "Normalkraftgelenk am Stabanfang";
+            th4.title = msg("Normalkraftgelenk am Stabanfang");
             th4.setAttribute("class", "table_ein_cell_center");
             row.appendChild(th4);
             // @ts-ignore
             let th5 = table.tHead.appendChild(document.createElement("th"));
             th5.innerHTML = "V<sub>a</sub>";
-            th5.title = "Querkraftgelenk am Stabanfang";
+            th5.title = msg("Querkraftgelenk am Stabanfang");
             th5.setAttribute("class", "table_ein_cell_center");
             row.appendChild(th5);
             // @ts-ignore
             let th6 = table.tHead.appendChild(document.createElement("th"));
             th6.innerHTML = "M<sub>a</sub>";
-            th6.title = "Biegemomentgelenk am stabanfang";
+            th6.title = msg("Biegemomentgelenk am Stabanfang");
             th6.setAttribute("class", "table_ein_cell_center");
             row.appendChild(th6);
 
             // @ts-ignore
             th4 = table.tHead.appendChild(document.createElement("th"));
             th4.innerHTML = "N<sub>e</sub>";
-            th4.title = "Normalkraftgelenk am Stabende";
+            th4.title = msg("Normalkraftgelenk am Stabende");
             th4.setAttribute("class", "table_ein_cell_center");
             row.appendChild(th4);
             // @ts-ignore
             th5 = table.tHead.appendChild(document.createElement("th"));
             th5.innerHTML = "V<sub>e</sub>";
-            th5.title = "Querkraftgelenk am Stabende";
+            th5.title = msg("Querkraftgelenk am Stabende");
             th5.setAttribute("class", "table_ein_cell_center");
             row.appendChild(th5);
             // @ts-ignore
             th6 = table.tHead.appendChild(document.createElement("th"));
             th6.innerHTML = "M<sub>e</sub>";
-            th6.title = "Biegemomentgelenk am Stabende";
+            th6.title = msg("Biegemomentgelenk am Stabende");
             th6.setAttribute("class", "table_ein_cell_center");
             row.appendChild(th6);
         }
@@ -369,7 +369,7 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         // @ts-ignore
         let th6 = table.tHead.appendChild(document.createElement("th"));
         th6.innerHTML = msg('Länge') + " [m]";
-        th6.title = "Stablänge";
+        th6.title = msg("Stablänge");
         th6.setAttribute("class", "table_ein_cell_center");
         row.appendChild(th6);
 
@@ -379,7 +379,7 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
             // @ts-ignore
             th6 = table.tHead.appendChild(document.createElement("th"));
             th6.innerHTML = "lm(" + i + ")";
-            th6.title = "Gleichungsnummer";
+            th6.title = msg("Gleichungsnummer");
             th6.setAttribute("class", "table_ein_cell_center");
             row.appendChild(th6);
         }
@@ -465,21 +465,21 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
             // @ts-ignore
             let th0 = table.tHead.appendChild(document.createElement("th"));
             th0.innerHTML = msg('Knoten');
-            th0.title = "Knotennummer";
+            th0.title = msg("Knotennummer");
             th0.setAttribute("class", "table_ein_cell_center");
             row0.appendChild(th0);
 
             // @ts-ignore
             let th1 = table.tHead.appendChild(document.createElement("th"));
             th1.innerHTML = msg('Masse') + " [t]";
-            th1.title = "Translationsmasse in Tonnen";
+            th1.title = msg("Translationsmasse in Tonnen");
             th1.setAttribute("class", "table_ein_cell_center");
             row0.appendChild(th1);
 
             // @ts-ignore
             th1 = table.tHead.appendChild(document.createElement("th"));
             th1.innerHTML = "Theta [tm²]";
-            th1.title = "Massenträgheitsmoment um y-Achse in t*m²";
+            th1.title = msg("Massenträgheitsmoment um y-Achse in t*m²");
             th1.setAttribute("class", "table_ein_cell_center");
             row0.appendChild(th1);
 

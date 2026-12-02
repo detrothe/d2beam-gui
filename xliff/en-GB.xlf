@@ -2364,6 +2364,310 @@ The file is saved in the default download folder</target>
   <source>E-Modul</source>
   <target>E-modulus</target>
 </trans-unit>
+<trans-unit id="se2002d2233a6d1cc">
+  <source>Verschiebung u, positiv in positiver x-Richtung</source>
+  <target>Displacement u, positive in the positive x-direction</target>
+</trans-unit>
+<trans-unit id="s05274096612bed8c">
+  <source>Verschiebung w, positiv in positiver z-Richtung</source>
+  <target>Displacement w, positive in the positive z-direction</target>
+</trans-unit>
+<trans-unit id="sb8a8c6bb6ae5a848">
+  <source>Verdrehung φ, positiv im Gegenuhrzeigersinn</source>
+  <target>Rotation φ, positive anticlockwise</target>
+</trans-unit>
+<trans-unit id="se5f39a7b03357baa">
+  <source>Auflagerkraft Ax, positiv in negativer x-Richtung</source>
+  <target>Support reaction Ax, positive in the negative x-direction</target>
+</trans-unit>
+<trans-unit id="s3b90bb158a12325a">
+  <source>Auflagerkraft Az, positiv in negativer z-Richtung</source>
+  <target>Support reaction Az, positive in the negative z-direction</target>
+</trans-unit>
+<trans-unit id="s6bf1e85055c694ca">
+  <source>Einspannmoment, positiv im Uhrzeigersinn</source>
+  <target>Fixed-end moment, positive clockwise</target>
+</trans-unit>
+<trans-unit id="s8fcdb933aa2d2e2f">
+  <source>Normalkraft N am Stabanfang, positiv als Zugkraft</source>
+  <target>Axial force N at the member start, tension positive</target>
+</trans-unit>
+<trans-unit id="s2a76196d82dcd6b5">
+  <source>Biegemoment am Stabanfang, positiv im Uhrzeigersinn am negativen Schnittufer</source>
+  <target>Bending moment at the member start, positive clockwise at the negative cut face</target>
+</trans-unit>
+<trans-unit id="se22a8493c8c04d8a">
+  <source>Normalkraft N am Stabende, positiv als Zugkraft</source>
+  <target>Axial force N at the member end, tension positive</target>
+</trans-unit>
+<trans-unit id="s52bd671b5b55c7c2">
+  <source>Biegemoment am Stabende, positiv im Gegenuhrzeigersinn am positiven Schnittufer</source>
+  <target>Bending moment at the member end, positive anticlockwise at the positive cut face</target>
+</trans-unit>
+<trans-unit id="s20665222772a60ee">
+  <source>Knoten, an dem die Feder befestigt ist</source>
+  <target>Node to which the spring is attached</target>
+</trans-unit>
+<trans-unit id="s410bf5d336d2e059">
+  <source>Federkraft Fx, positiv als Zugkraft</source>
+  <target>Spring force Fx, tension positive</target>
+</trans-unit>
+<trans-unit id="s52da7df2de5b7d7b">
+  <source>Federkraft Fz, positiv als Zugkraft</source>
+  <target>Spring force Fz, tension positive</target>
+</trans-unit>
+<trans-unit id="sc9fbfe0c99cc94d2">
+  <source>Federmoment, positiv im Uhrzeigersinn</source>
+  <target>Spring moment, positive clockwise</target>
+</trans-unit>
+<trans-unit id="s4cdc51a31a72f476">
+  <source>Nummer der definierten Verformung</source>
+  <target>Number of the prescribed displacement</target>
+</trans-unit>
+<trans-unit id="s56c14e8fc4c4b229">
+  <source>Knoten, für den die Verformungen definiert sind</source>
+  <target>Node for which the displacements are prescribed</target>
+</trans-unit>
+<trans-unit id="s6f57d1d378571172">
+  <source>erforderliche Kraft, positiv in positiver x-Richtung</source>
+  <target>Required force, positive in the positive x-direction</target>
+</trans-unit>
+<trans-unit id="s0310e0d0e49a2320">
+  <source>erforderliche Kraft, positiv in positiver z-Richtung</source>
+  <target>Required force, positive in the positive z-direction</target>
+</trans-unit>
+<trans-unit id="sa478fef3f936cf7f">
+  <source>erforderliches Moment, positiv im Gegenuhrzeigersinn</source>
+  <target>Required moment, positive anticlockwise</target>
+</trans-unit>
+<trans-unit id="s4abe1947d4a031bd">
+  <source>Querkraft Vz, positiv in positiver z-Richtung am positiven Schnittufer</source>
+  <target>Shear force Vz, positive in the positive z-direction at the positive cut face</target>
+</trans-unit>
+<trans-unit id="sd9c5b73707922435">
+  <source>Transversalkraft Tz, positiv in positiver z-Richtung am positiven Schnittufer</source>
+  <target>Transverse force Tz, positive in the positive z-direction at the positive cut face</target>
+</trans-unit>
+<trans-unit id="s3da97ad33a63b6a2">
+  <source>Nachweisschnittgrößen berücksichtigen die Rotation des Querschnitts und sind für die Bemessung zu verwenden</source>
+  <target>Design internal forces take the rotation of the cross-section into account and are to be used for design</target>
+</trans-unit>
+<trans-unit id="s13ee15f234e9235c">
+  <source>Querkraft Vz, positiv in positiver z(φ)-Richtung am positiven Schnittufer</source>
+  <target>Shear force Vz, positive in the positive z(φ)-direction at the positive cut face</target>
+</trans-unit>
+<trans-unit id="sf2caef28e90bc548">
+  <source>Stelle x</source>
+  <target>Position x</target>
+</trans-unit>
+<trans-unit id="sd938ff9f935bf1d8">
+  <source>Normalkraft N, positiv als Zugkraft</source>
+  <target>Axial force N, tension positive</target>
+</trans-unit>
+<trans-unit id="s64827b4da9afd89c">
+  <source>Biegemoment, positiv im Uhrzeigersinn am negativen Schnittufer</source>
+  <target>Bending moment, positive clockwise at the negative cut face</target>
+</trans-unit>
+<trans-unit id="sa644fbcb892ebf89">
+  <source>lokale Verschiebung in Stabrichtung, positiv in lokaler x-Richtung</source>
+  <target>Local displacement along the member, positive in the local x-direction</target>
+</trans-unit>
+<trans-unit id="sf5df4f0a58fa3d66">
+  <source>lokale Verschiebung senkrecht zur Stabrichtung, positiv in lokaler z-Richtung</source>
+  <target>Local displacement perpendicular to the member, positive in the local z-direction</target>
+</trans-unit>
+<trans-unit id="sf05c30efc9bd928a">
+  <source>Rotation der Querschnittsebene, positiv im Uhrzeigersinn, bei schubstarr: ß = w'</source>
+  <target>Rotation of the cross-section plane, positive clockwise; shear-rigid: β = w'</target>
+</trans-unit>
+<trans-unit id="s0ae50042e5e7ced8">
+  <source>Bodenpressung</source>
+  <target>Soil pressure</target>
+</trans-unit>
+<trans-unit id="s2c372fae2e39927e">
+  <source>Stabkennzahl epsilon</source>
+  <target>Member characteristic ε</target>
+</trans-unit>
+<trans-unit id="s6bb2ef26d0dbfaeb">
+  <source>Kraft Fz, Zug positiv</source>
+  <target>Force Fz, tension positive</target>
+</trans-unit>
+<trans-unit id="s6b11b49767186631">
+  <source>Kraft Fx, Zug positiv</source>
+  <target>Force Fx, tension positive</target>
+</trans-unit>
+<trans-unit id="s03869fb8c33d64f7">
+  <source>Nummer des Eigenwertes</source>
+  <target>Number of the eigenvalue</target>
+</trans-unit>
+<trans-unit id="sbd62bfe0577e0102">
+  <source>Frequenz in Schwingungen pro Sekunde</source>
+  <target>Frequency in cycles per second</target>
+</trans-unit>
+<trans-unit id="sff6af91888308ef3">
+  <source>Periode T in Sekunden</source>
+  <target>Period T in seconds</target>
+</trans-unit>
+<trans-unit id="saf5e6d6a696ec5ac">
+  <source>Verschiebung ψu, positiv in positiver x-Richtung</source>
+  <target>Displacement ψu, positive in the positive x-direction</target>
+</trans-unit>
+<trans-unit id="sf758d7102b39bb6c">
+  <source>Verschiebung ψw, positiv in positiver z-Richtung</source>
+  <target>Displacement ψw, positive in the positive z-direction</target>
+</trans-unit>
+<trans-unit id="s2c5baa1ca31e6fed">
+  <source>Nummer</source>
+  <target>Number</target>
+</trans-unit>
+<trans-unit id="sdb37c1adf9d03503">
+  <source>Koordinate x</source>
+  <target>Coordinate x</target>
+</trans-unit>
+<trans-unit id="sdb37c3adf9d03869">
+  <source>Koordinate z</source>
+  <target>Coordinate z</target>
+</trans-unit>
+<trans-unit id="sa57aea6fb9e39b00">
+  <source>Lagerung in x-Richtung</source>
+  <target>Support in the x-direction</target>
+</trans-unit>
+<trans-unit id="s5ae2a8fbb3d67e52">
+  <source>Lagerung in z-Richtung</source>
+  <target>Support in the z-direction</target>
+</trans-unit>
+<trans-unit id="s5b6a53ed96b63e1c">
+  <source>Lagerung gegen Verdrehung</source>
+  <target>Rotational restraint</target>
+</trans-unit>
+<trans-unit id="s252229e88dc765fd">
+  <source>Lagerdrehung</source>
+  <target>Rotation angle of the support</target>
+</trans-unit>
+<trans-unit id="s842681e6040d5172">
+  <source>Gleichungsnummer in x-Richtung</source>
+  <target>Equation number in the x-direction</target>
+</trans-unit>
+<trans-unit id="s17df90e370506320">
+  <source>Gleichungsnummer in z-Richtung</source>
+  <target>Equation number in the z-direction</target>
+</trans-unit>
+<trans-unit id="sc4b07192b9a70167">
+  <source>Gleichungsnummer in phi-Richtung</source>
+  <target>Equation number for the rotation φ</target>
+</trans-unit>
+<trans-unit id="s640ba29a50ef8913">
+  <source>Nummern der Gleichungen</source>
+  <target>Equation numbers</target>
+</trans-unit>
+<trans-unit id="s22c6de648e8b939f">
+  <source>Querschnittsname</source>
+  <target>Cross-section name</target>
+</trans-unit>
+<trans-unit id="s27a6051d3b3bf278">
+  <source>Querschnittsfläche</source>
+  <target>Cross-sectional area</target>
+</trans-unit>
+<trans-unit id="sb3c0d2fce59d46e9">
+  <source>Trägheitsmoment</source>
+  <target>Second moment of area</target>
+</trans-unit>
+<trans-unit id="s991f34f2c58ead04">
+  <source>Elastizitätsmodul</source>
+  <target>Young’s modulus</target>
+</trans-unit>
+<trans-unit id="s2622cc163c6150c0">
+  <source>Querdehnzahl</source>
+  <target>Poisson’s ratio</target>
+</trans-unit>
+<trans-unit id="s6f4a869c77cdfc08">
+  <source>Schubkorrekturfaktor</source>
+  <target>Shear correction factor</target>
+</trans-unit>
+<trans-unit id="s34a995b73ac7a4dd">
+  <source>Wärmeausdehnungskoeffizient</source>
+  <target>Coefficient of thermal expansion</target>
+</trans-unit>
+<trans-unit id="s13ae3af3f91cff71">
+  <source>Stabnummer</source>
+  <target>Member number</target>
+</trans-unit>
+<trans-unit id="sa305cbd856344991">
+  <source>zeigt an, an welchen globalen Freiheitsgraden die 6 Elementfreiheitsgrade liegen, 0=starre Lagerung</source>
+  <target>Shows the global degrees of freedom to which the 6 element degrees of freedom belong, 0 = rigid support</target>
+</trans-unit>
+<trans-unit id="s25a4c13194d88625">
+  <source>globale Knotennummer am Elementanfang</source>
+  <target>Global node number at the element start</target>
+</trans-unit>
+<trans-unit id="s135bf040ad1a2af8">
+  <source>globale Knotennummer am Elementende</source>
+  <target>Global node number at the element end</target>
+</trans-unit>
+<trans-unit id="sb7fc9c7f08ad90cb">
+  <source>Normalkraftgelenk am Stabanfang</source>
+  <target>Axial force hinge at the member start</target>
+</trans-unit>
+<trans-unit id="s7b54e38990e3d57d">
+  <source>Querkraftgelenk am Stabanfang</source>
+  <target>Shear force hinge at the member start</target>
+</trans-unit>
+<trans-unit id="s4ce201366a5b137c">
+  <source>Biegemomentgelenk am Stabanfang</source>
+  <target>Moment hinge at the member start</target>
+</trans-unit>
+<trans-unit id="s7c51af41c917556a">
+  <source>Normalkraftgelenk am Stabende</source>
+  <target>Axial force hinge at the member end</target>
+</trans-unit>
+<trans-unit id="s9a062d3db27366a0">
+  <source>Querkraftgelenk am Stabende</source>
+  <target>Shear force hinge at the member end</target>
+</trans-unit>
+<trans-unit id="s8408f8aed57280a9">
+  <source>Biegemomentgelenk am Stabende</source>
+  <target>Moment hinge at the member end</target>
+</trans-unit>
+<trans-unit id="s54e9c668d1dea759">
+  <source>Stablänge</source>
+  <target>Member length</target>
+</trans-unit>
+<trans-unit id="s0665637d88793642">
+  <source>Gleichungsnummer</source>
+  <target>Equation number</target>
+</trans-unit>
+<trans-unit id="s54da70de7bf46aa4">
+  <source>Knotennummer</source>
+  <target>Node number</target>
+</trans-unit>
+<trans-unit id="s87ac7e7715df6197">
+  <source>Translationsmasse in Tonnen</source>
+  <target>Translational mass in tonnes</target>
+</trans-unit>
+<trans-unit id="s561b8ae78ba100f4">
+  <source>Massenträgheitsmoment um y-Achse in t*m²</source>
+  <target>Mass moment of inertia about the y-axis in t·m²</target>
+</trans-unit>
+<trans-unit id="s95b6704bed3dfc52">
+  <source>Querkraft am Stabanfang, positiv in negativer z-Richtung am negativen Schnittufer</source>
+  <target>Shear force at the member start, positive in the negative z-direction at the negative cut face</target>
+</trans-unit>
+<trans-unit id="sd01bad109fd133c8">
+  <source>Querkraft am Stabende, positiv in z-Richtung am positiven Schnittufer</source>
+  <target>Shear force at the member end, positive in the z-direction at the positive cut face</target>
+</trans-unit>
+<trans-unit id="s60b3865f23d434e4">
+  <source>Transversalkraft am Stabanfang, positiv in negativer z-Richtung am negativen Schnittufer</source>
+  <target>Transverse force at the member start, positive in the negative z-direction at the negative cut face</target>
+</trans-unit>
+<trans-unit id="s43fa6883e5dac5c6">
+  <source>Transversalkraft am Stabende, positiv in z-Richtung am positiven Schnittufer</source>
+  <target>Transverse force at the member end, positive in the z-direction at the positive cut face</target>
+</trans-unit>
+<trans-unit id="sfae40a5f03d03fea">
+  <source>Koppelfedern-Schnittgrößen und lokale Verformungen</source>
+  <target>Coupling spring internal forces and local deformations</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

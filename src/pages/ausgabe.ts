@@ -116,26 +116,26 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
         // @ts-ignore
         const th0 = table.tHead.appendChild(document.createElement("th"));
         th0.innerHTML = "Node No";
-        th0.title = "Knotennummer"
+        th0.title = msg("Knotennummer")
         th0.setAttribute("class", "table_cell_center");
         row.appendChild(th0);
         // @ts-ignore
         const th1 = table.tHead.appendChild(document.createElement("th"));
         th1.innerHTML = "u' &nbsp; [mm]";
-        th1.title = "Verschiebung u, positiv in positiver x-Richtung"
+        th1.title = msg("Verschiebung u, positiv in positiver x-Richtung")
         th1.setAttribute("class", "table_cell_center");
         row.appendChild(th1);
         // @ts-ignore
         const th2 = table.tHead.appendChild(document.createElement("th"));
         th2.innerHTML = "w' &nbsp; [mm]";
-        th2.title = "Verschiebung w, positiv in positiver z-Richtung"
+        th2.title = msg("Verschiebung w, positiv in positiver z-Richtung")
         th2.setAttribute("class", "table_cell_center");
         row.appendChild(th2);
         if (System === 0) {
             // @ts-ignore
             const th3 = table.tHead.appendChild(document.createElement("th"));
             th3.innerHTML = "φ &nbsp;[mrad]";
-            th3.title = "Verdrehung φ, positiv im Gegenuhrzeigersinn"
+            th3.title = msg("Verdrehung φ, positiv im Gegenuhrzeigersinn")
             th3.setAttribute("class", "table_cell_center");
             row.appendChild(th3);
         }
@@ -191,26 +191,26 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
         // @ts-ignore
         const th0 = table.tHead.appendChild(document.createElement("th"));
         th0.innerHTML = "Node No";
-        th0.title = "Knotennummer"
+        th0.title = msg("Knotennummer")
         th0.setAttribute("class", "table_cell_center");
         row.appendChild(th0);
         // @ts-ignore
         const th1 = table.tHead.appendChild(document.createElement("th"));
         th1.innerHTML = "A<sub>x'</sub>&nbsp;[" + einheit_kraft + "]";
-        th1.title = "Auflagerkraft Ax, positiv in negativer x-Richtung"
+        th1.title = msg("Auflagerkraft Ax, positiv in negativer x-Richtung")
         th1.setAttribute("class", "table_cell_center");
         row.appendChild(th1);
         // @ts-ignore
         const th2 = table.tHead.appendChild(document.createElement("th"));
         th2.innerHTML = "A<sub>z'</sub>&nbsp;[" + einheit_kraft + "]";
-        th2.title = "Auflagerkraft Az, positiv in negativer z-Richtung"
+        th2.title = msg("Auflagerkraft Az, positiv in negativer z-Richtung")
         th2.setAttribute("class", "table_cell_center");
         row.appendChild(th2);
         if (System === 0) {
             // @ts-ignore
             const th3 = table.tHead.appendChild(document.createElement("th"));
             th3.innerHTML = "M<sub>y</sub>&nbsp;[" + einheit_kraft + "m]";
-            th3.title = "Einspannmoment, positiv im Uhrzeigersinn"
+            th3.title = msg("Einspannmoment, positiv im Uhrzeigersinn")
             th3.setAttribute("class", "table_cell_center");
             row.appendChild(th3);
         }
@@ -248,13 +248,13 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
     {
         let str_Vz_a = "V<sub>az</sub>&nbsp;[" + einheit_kraft + "]"
         let str_Vz_e = "V<sub>ez</sub>&nbsp;[" + einheit_kraft + "]"
-        let str_Vz_title_a = "Querkraft am Stabanfang, positiv in negativer z-Richtung am negativen Schnittufer"
-        let str_Vz_title_e = "Querkraft am Stabende, positiv in z-Richtung am positiven Schnittufer"
+        let str_Vz_title_a = msg("Querkraft am Stabanfang, positiv in negativer z-Richtung am negativen Schnittufer")
+        let str_Vz_title_e = msg("Querkraft am Stabende, positiv in z-Richtung am positiven Schnittufer")
         if (THIIO_flag === 1) {
             str_Vz_a = "T<sub>az</sub>&nbsp;[" + einheit_kraft + "]"
             str_Vz_e = "T<sub>ez</sub>&nbsp;[" + einheit_kraft + "]"
-            str_Vz_title_a = "Transversalkraft am Stabanfang, positiv in negativer z-Richtung am negativen Schnittufer"
-            str_Vz_title_e = "Transversalkraft am Stabende, positiv in z-Richtung am positiven Schnittufer"
+            str_Vz_title_a = msg("Transversalkraft am Stabanfang, positiv in negativer z-Richtung am negativen Schnittufer")
+            str_Vz_title_e = msg("Transversalkraft am Stabende, positiv in z-Richtung am positiven Schnittufer")
         }
 
         tag = document.createElement("p"); // <p></p>
@@ -277,13 +277,13 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
         // @ts-ignore
         const th0 = table.tHead.appendChild(document.createElement("th"));
         th0.innerHTML = "El No";
-        th0.title = "Stabnummer"
+        th0.title = msg("Stabnummer")
         th0.setAttribute("class", "table_cell_center");
         row.appendChild(th0);
         // @ts-ignore
         const th1 = table.tHead.appendChild(document.createElement("th"));
         th1.innerHTML = "N<sub>a</sub> &nbsp;[" + einheit_kraft + "]";
-        th1.title = "Normalkraft N am Stabanfang, positiv als Zugkraft"
+        th1.title = msg("Normalkraft N am Stabanfang, positiv als Zugkraft")
         th1.setAttribute("class", "table_cell_center");
         row.appendChild(th1);
         // @ts-ignore
@@ -296,14 +296,14 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
             // @ts-ignore
             const th3 = table.tHead.appendChild(document.createElement("th"));
             th3.innerHTML = "M<sub>ay</sub>&nbsp;[" + einheit_kraft + "m]";
-            th3.title = "Biegemoment am Stabanfang, positiv im Uhrzeigersinn am negativen Schnittufer"
+            th3.title = msg("Biegemoment am Stabanfang, positiv im Uhrzeigersinn am negativen Schnittufer")
             th3.setAttribute("class", "table_cell_center");
             row.appendChild(th3);
         }
         // @ts-ignore
         const th4 = table.tHead.appendChild(document.createElement("th"));
         th4.innerHTML = "N<sub>e</sub> &nbsp;[" + einheit_kraft + "]";
-        th4.title = "Normalkraft N am Stabende, positiv als Zugkraft"
+        th4.title = msg("Normalkraft N am Stabende, positiv als Zugkraft")
         th4.setAttribute("class", "table_cell_center");
         row.appendChild(th4);
         // @ts-ignore
@@ -316,7 +316,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
             // @ts-ignore
             const th6 = table.tHead.appendChild(document.createElement("th"));
             th6.innerHTML = "M<sub>ey</sub>&nbsp;[" + einheit_kraft + "m]";
-            th6.title = "Biegemoment am Stabende, positiv im Gegenuhrzeigersinn am positiven Schnittufer"
+            th6.title = msg("Biegemoment am Stabende, positiv im Gegenuhrzeigersinn am positiven Schnittufer")
             th6.setAttribute("class", "table_cell_center");
             row.appendChild(th6);
         }
@@ -368,25 +368,25 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
         // @ts-ignore
         const th0 = table.tHead.appendChild(document.createElement("th"));
         th0.innerHTML = "Node";
-        th0.title = "Knoten, an dem die Feder befeestigt ist"
+        th0.title = msg("Knoten, an dem die Feder befestigt ist")
         th0.setAttribute("class", "table_cell_center");
         row.appendChild(th0);
         // @ts-ignore
         const th1 = table.tHead.appendChild(document.createElement("th"));
         th1.innerHTML = "F<sub>x</sub> &nbsp;[" + einheit_kraft + "]";
-        th1.title = "Federktaft Fx, positiv als Zugkraft"
+        th1.title = msg("Federkraft Fx, positiv als Zugkraft")
         th1.setAttribute("class", "table_cell_center");
         row.appendChild(th1);
         // @ts-ignore
         const th2 = table.tHead.appendChild(document.createElement("th"));
         th2.innerHTML = "F<sub>z</sub>&nbsp;[" + einheit_kraft + "]";
-        th2.title = "Federkraft Fz, positiv als Zugkraft "
+        th2.title = msg("Federkraft Fz, positiv als Zugkraft")
         th2.setAttribute("class", "table_cell_center");
         row.appendChild(th2);
         // @ts-ignore
         const th3 = table.tHead.appendChild(document.createElement("th"));
         th3.innerHTML = "M<sub>φ</sub>&nbsp;[" + einheit_kraft + "m]";
-        th3.title = "Federmoment, positiv im Uhrzeigersinn"
+        th3.title = msg("Federmoment, positiv im Uhrzeigersinn")
         th3.setAttribute("class", "table_cell_center");
         row.appendChild(th3);
 
@@ -439,33 +439,33 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
         // @ts-ignore
         const th = table.tHead.appendChild(document.createElement("th"));
         th.innerHTML = "No";
-        th.title = "Nummer der definierten Verformung"
+        th.title = msg("Nummer der definierten Verformung")
         th.setAttribute("class", "table_cell_center");
         row.appendChild(th);
 
         // @ts-ignore
         const th0 = table.tHead.appendChild(document.createElement("th"));
         th0.innerHTML = "Node";
-        th0.title = "Knoten, für den die Verformungen definiert sind"
+        th0.title = msg("Knoten, für den die Verformungen definiert sind")
         th0.setAttribute("class", "table_cell_center");
         row.appendChild(th0);
 
         // @ts-ignore
         const th1 = table.tHead.appendChild(document.createElement("th"));
         th1.innerHTML = "F<sub>x</sub> &nbsp;[" + einheit_kraft + "]";
-        th1.title = "erforderliche Kraft, positiv in positiver x-Richtung"
+        th1.title = msg("erforderliche Kraft, positiv in positiver x-Richtung")
         th1.setAttribute("class", "table_cell_center");
         row.appendChild(th1);
         // @ts-ignore
         const th2 = table.tHead.appendChild(document.createElement("th"));
         th2.innerHTML = "F<sub>z</sub>&nbsp;[" + einheit_kraft + "]";
-        th2.title = "erforderliche Kraft, positiv in positiver z-Richtung "
+        th2.title = msg("erforderliche Kraft, positiv in positiver z-Richtung")
         th2.setAttribute("class", "table_cell_center");
         row.appendChild(th2);
         // @ts-ignore
         const th3 = table.tHead.appendChild(document.createElement("th"));
         th3.innerHTML = "M<sub>φ</sub>&nbsp;[" + einheit_kraft + "m]";
-        th3.title = "erforderliches Moment, positiv im Gegenuhrzeigersinn"
+        th3.title = msg("erforderliches Moment, positiv im Gegenuhrzeigersinn")
         th3.setAttribute("class", "table_cell_center");
         row.appendChild(th3);
 
@@ -512,7 +512,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
     // Schnittgrößen und Verformungen entlang Stabachse
     {
         let str_Vz = "V<sub>z</sub>&nbsp;[" + einheit_kraft + "]"
-        let str_Vz_title = "Querkraft Vz, positiv in positiver z-Richtung am positiven Schnittufer"
+        let str_Vz_title = msg("Querkraft Vz, positiv in positiver z-Richtung am positiven Schnittufer")
 
         tag = document.createElement("p"); // <p></p>
         text = document.createTextNode("xxx");
@@ -523,11 +523,11 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
             if (ausgabe_gleichgewichtSG) {
                 tag.innerHTML = "<b>" + msg('Stabschnittgrößen und lokale Verformungen') + "</b>"
                 str_Vz = "T<sub>z</sub>&nbsp;[" + einheit_kraft + "]"
-                str_Vz_title = "Transversalkraft Tz, positiv in positiver z-Richtung am positiven Schnittufer"
+                str_Vz_title = msg("Transversalkraft Tz, positiv in positiver z-Richtung am positiven Schnittufer")
             } else {
                 tag.innerHTML = "<b>" + msg('Nachweisschnittgrößen und lokale Verformungen') + "</b>"
-                tag.title = "Nachweisschnittgrößen berücksichtigen die Rotation des Querschnitts und sind für die Bemessung zu verwenden"
-                str_Vz_title = "Querkraft Vz, positiv in positiver z(φ)-Richtung am positiven Schnittufer"
+                tag.title = msg("Nachweisschnittgrößen berücksichtigen die Rotation des Querschnitts und sind für die Bemessung zu verwenden")
+                str_Vz_title = msg("Querkraft Vz, positiv in positiver z(φ)-Richtung am positiven Schnittufer")
             }
         }
         newDiv?.appendChild(tag);
@@ -557,14 +557,14 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 
                 const th0 = table!.tHead!.appendChild(document.createElement("th"));
                 th0.innerHTML = "x &nbsp;[m]";
-                th0.title = "Stelle x"
+                th0.title = msg("Stelle x")
                 th0.setAttribute("class", "table_cell_center");
                 row.appendChild(th0);
 
                 // @ts-ignore
                 const th1 = table.tHead.appendChild(document.createElement("th"));
                 th1.innerHTML = "N &nbsp;[" + einheit_kraft + "]";
-                th1.title = "Normalkraft N, positiv als Zugkraft"
+                th1.title = msg("Normalkraft N, positiv als Zugkraft")
                 th1.setAttribute("class", "table_cell_center");
                 row.appendChild(th1);
 
@@ -578,7 +578,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                     // @ts-ignore
                     const th3 = table.tHead.appendChild(document.createElement("th"));
                     th3.innerHTML = "M<sub>y</sub>&nbsp;[" + einheit_kraft + "m]";
-                    th3.title = "Biegemoment, positiv im Uhrzeigersinn am negativen Schnittufer"
+                    th3.title = msg("Biegemoment, positiv im Uhrzeigersinn am negativen Schnittufer")
                     th3.setAttribute("class", "table_cell_center");
                     row.appendChild(th3);
                 }
@@ -586,20 +586,20 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                 // @ts-ignore
                 const th4 = table.tHead.appendChild(document.createElement("th"));
                 th4.innerHTML = "u<sub>xL</sub> &nbsp;[mm]";
-                th4.title = "lokale Verschiebung in Stabrichtung, positiv in lokaler x-Richtung"
+                th4.title = msg("lokale Verschiebung in Stabrichtung, positiv in lokaler x-Richtung")
                 th4.setAttribute("class", "table_cell_center");
                 row.appendChild(th4);
                 // @ts-ignore
                 const th5 = table.tHead.appendChild(document.createElement("th"));
                 th5.innerHTML = "w<sub>zL</sub>&nbsp;[mm]";
-                th5.title = "lokale Verschiebung in senkrecht zur Stabrichtung, positiv in lokaler z-Richtung"
+                th5.title = msg("lokale Verschiebung senkrecht zur Stabrichtung, positiv in lokaler z-Richtung")
                 th5.setAttribute("class", "table_cell_center");
                 row.appendChild(th5);
                 if (System === 0) {
                     // @ts-ignore
                     const th6 = table.tHead.appendChild(document.createElement("th"));
                     th6.innerHTML = "&beta; &nbsp;[mrad]";
-                    th6.title = "Rotation der Querschnittsebene, positiv im Uhrzeigersinn, bei schubstarr: ß = w'"
+                    th6.title = msg("Rotation der Querschnittsebene, positiv im Uhrzeigersinn, bei schubstarr: ß = w'")
                     th6.setAttribute("class", "table_cell_center");
                     row.appendChild(th6);
 
@@ -607,7 +607,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                         // @ts-ignore
                         const th7 = table.tHead.appendChild(document.createElement("th"));
                         th7.innerHTML = "press [" + einheit_kraft + "/m]";
-                        th7.title = "Bodenpressung"
+                        th7.title = msg("Bodenpressung")
                         th7.setAttribute("class", "table_cell_center");
                         row.appendChild(th7);
                     }
@@ -617,7 +617,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                     // @ts-ignore
                     const th7 = table.tHead.appendChild(document.createElement("th"));
                     th7.innerHTML = "&epsilon;";
-                    th7.title = "Stabkennzahl epsilon"
+                    th7.title = msg("Stabkennzahl epsilon")
                     th7.setAttribute("class", "table_cell_center");
                     row.appendChild(th7);
                 }
@@ -713,22 +713,22 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 
     if (nelem_koppelfedern > 0) {
         let str_Vz = "F<sub>z</sub>&nbsp;[" + einheit_kraft + "]"
-        let str_Vz_title = "Kraft Fz, Zug positiv"
+        let str_Vz_title = msg("Kraft Fz, Zug positiv")
 
         tag = document.createElement("p"); // <p></p>
         text = document.createTextNode("xxx");
         tag.appendChild(text);
         if (THIIO_flag === 0) {
-            tag.innerHTML = "<b>Koppelfedern-Schnittgrößen und lokale Verformungen</b>"
+            tag.innerHTML = "<b>" + msg("Koppelfedern-Schnittgrößen und lokale Verformungen") + "</b>"
         } else {
             if (ausgabe_gleichgewichtSG) {
-                tag.innerHTML = "<b>Stabschnittgrößen und lokale Verformungen</b>"
+                tag.innerHTML = "<b>" + msg("Stabschnittgrößen und lokale Verformungen") + "</b>"
                 str_Vz = "T<sub>z</sub>&nbsp;[" + einheit_kraft + "]"
-                str_Vz_title = "Transversalkraft Tz, positiv in positiver z-Richtung am positiven Schnittufer"
+                str_Vz_title = msg("Transversalkraft Tz, positiv in positiver z-Richtung am positiven Schnittufer")
             } else {
-                tag.innerHTML = "<b>Nachweisschnittgrößen und lokale Verformungen</b>"
-                tag.title = "Nachweisschnittgrößen berücksichtigen die Rotation des Querschnitts und sind für die Bemessung zu verwenden"
-                str_Vz_title = "Querkraft Vz, positiv in positiver z(φ)-Richtung am positiven Schnittufer"
+                tag.innerHTML = "<b>" + msg("Nachweisschnittgrößen und lokale Verformungen") + "</b>"
+                tag.title = msg("Nachweisschnittgrößen berücksichtigen die Rotation des Querschnitts und sind für die Bemessung zu verwenden")
+                str_Vz_title = msg("Querkraft Vz, positiv in positiver z(φ)-Richtung am positiven Schnittufer")
             }
         }
         newDiv?.appendChild(tag);
@@ -761,14 +761,14 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 
                 const th0 = table!.tHead!.appendChild(document.createElement("th"));
                 th0.innerHTML = "x &nbsp;[m]";
-                th0.title = "Stelle x"
+                th0.title = msg("Stelle x")
                 th0.setAttribute("class", "table_cell_center");
                 row.appendChild(th0);
 
                 // @ts-ignore
                 const th1 = table.tHead.appendChild(document.createElement("th"));
                 th1.innerHTML = "F<sub>x</sub>&nbsp;[" + einheit_kraft + "]";
-                th1.title = "Kraft Fx, Zug positiv"
+                th1.title = msg("Kraft Fx, Zug positiv")
                 th1.setAttribute("class", "table_cell_center");
                 row.appendChild(th1);
 
@@ -782,7 +782,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                     // @ts-ignore
                     const th3 = table.tHead.appendChild(document.createElement("th"));
                     th3.innerHTML = "M<sub>y</sub>&nbsp;[" + einheit_kraft + "m]";
-                    th3.title = "Biegemoment, positiv im Uhrzeigersinn am negativen Schnittufer"
+                    th3.title = msg("Biegemoment, positiv im Uhrzeigersinn am negativen Schnittufer")
                     th3.setAttribute("class", "table_cell_center");
                     row.appendChild(th3);
                 }
@@ -790,20 +790,20 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                 // @ts-ignore
                 const th4 = table.tHead.appendChild(document.createElement("th"));
                 th4.innerHTML = "&Delta;u<sub>xL</sub> &nbsp;[mm]";
-                th4.title = "lokale Verschiebung in Stabrichtung, positiv in lokaler x-Richtung"
+                th4.title = msg("lokale Verschiebung in Stabrichtung, positiv in lokaler x-Richtung")
                 th4.setAttribute("class", "table_cell_center");
                 row.appendChild(th4);
                 // @ts-ignore
                 const th5 = table.tHead.appendChild(document.createElement("th"));
                 th5.innerHTML = "&Delta;w<sub>zL</sub>&nbsp;[mm]";
-                th5.title = "lokale Verschiebung in senkrecht zur Stabrichtung, positiv in lokaler z-Richtung"
+                th5.title = msg("lokale Verschiebung senkrecht zur Stabrichtung, positiv in lokaler z-Richtung")
                 th5.setAttribute("class", "table_cell_center");
                 row.appendChild(th5);
                 if (System === 0) {
                     // @ts-ignore
                     const th6 = table.tHead.appendChild(document.createElement("th"));
                     th6.innerHTML = "&Delta;&phi; &nbsp;[mrad]";
-                    th6.title = "Rotation der Querschnittsebene, positiv im Uhrzeigersinn, bei schubstarr: ß = w'"
+                    th6.title = msg("Rotation der Querschnittsebene, positiv im Uhrzeigersinn, bei schubstarr: ß = w'")
                     th6.setAttribute("class", "table_cell_center");
                     row.appendChild(th6);
                 }
@@ -907,26 +907,26 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
             // @ts-ignore
             const th0 = table.tHead.appendChild(document.createElement("th"));
             th0.innerHTML = "Node No";
-            th0.title = "Knotennummer"
+            th0.title = msg("Knotennummer")
             th0.setAttribute("class", "table_cell_center_kombi");
             row.appendChild(th0);
             // @ts-ignore
             const th1 = table.tHead.appendChild(document.createElement("th"));
             th1.innerHTML = "u' &nbsp; [mm]";
-            th1.title = "Verschiebung u, positiv in positiver x-Richtung"
+            th1.title = msg("Verschiebung u, positiv in positiver x-Richtung")
             th1.setAttribute("class", "table_cell_center_kombi");
             row.appendChild(th1);
             // @ts-ignore
             const th2 = table.tHead.appendChild(document.createElement("th"));
             th2.innerHTML = "w' &nbsp; [mm]";
-            th2.title = "Verschiebung w, positiv in positiver z-Richtung"
+            th2.title = msg("Verschiebung w, positiv in positiver z-Richtung")
             th2.setAttribute("class", "table_cell_center_kombi");
             row.appendChild(th2);
             if (System === 0) {
                 // @ts-ignore
                 const th3 = table.tHead.appendChild(document.createElement("th"));
                 th3.innerHTML = "φ &nbsp;[mrad]";
-                th3.title = "Verdrehung φ, positiv im Gegenuhrzeigersinn"
+                th3.title = msg("Verdrehung φ, positiv im Gegenuhrzeigersinn")
                 th3.setAttribute("class", "table_cell_center_kombi");
                 row.appendChild(th3);
             }
@@ -984,26 +984,26 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
             // @ts-ignore
             const th0 = table.tHead.appendChild(document.createElement("th"));
             th0.innerHTML = "Node No";
-            th0.title = "Knotennummer"
+            th0.title = msg("Knotennummer")
             th0.setAttribute("class", "table_cell_center_kombi");
             row.appendChild(th0);
             // @ts-ignore
             const th1 = table.tHead.appendChild(document.createElement("th"));
             th1.innerHTML = "A<sub>x'</sub>&nbsp;[" + einheit_kraft + "]";
-            th1.title = "Auflagerkraft Ax, positiv in negativer x-Richtung"
+            th1.title = msg("Auflagerkraft Ax, positiv in negativer x-Richtung")
             th1.setAttribute("class", "table_cell_center_kombi");
             row.appendChild(th1);
             // @ts-ignore
             const th2 = table.tHead.appendChild(document.createElement("th"));
             th2.innerHTML = "A<sub>z'</sub>&nbsp;[" + einheit_kraft + "]";
-            th2.title = "Auflagerkraft Az, positiv in negativer z-Richtung"
+            th2.title = msg("Auflagerkraft Az, positiv in negativer z-Richtung")
             th2.setAttribute("class", "table_cell_center_kombi");
             row.appendChild(th2);
             if (System === 0) {
                 // @ts-ignore
                 const th3 = table.tHead.appendChild(document.createElement("th"));
                 th3.innerHTML = "M<sub>y</sub>&nbsp;[" + einheit_kraft + "m]";
-                th3.title = "Einspannmoment, positiv im Uhrzeigersinn"
+                th3.title = msg("Einspannmoment, positiv im Uhrzeigersinn")
                 th3.setAttribute("class", "table_cell_center_kombi");
                 row.appendChild(th3);
             }
@@ -1040,7 +1040,7 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
 
 
         let str_Vz = "V<sub>z</sub>&nbsp;[" + einheit_kraft + "]"
-        let str_Vz_title = "Querkraft Vz, positiv in positiver z-Richtung am positiven Schnittufer"
+        let str_Vz_title = msg("Querkraft Vz, positiv in positiver z-Richtung am positiven Schnittufer")
 
         tag = document.createElement("p"); // <p></p>
         text = document.createTextNode("xxx");
@@ -1074,14 +1074,14 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
 
                 const th0 = table!.tHead!.appendChild(document.createElement("th"));
                 th0.innerHTML = "x &nbsp;[m]";
-                th0.title = "Stelle x"
+                th0.title = msg("Stelle x")
                 th0.setAttribute("class", "table_cell_center_kombi");
                 row.appendChild(th0);
 
                 // @ts-ignore
                 const th1 = table.tHead.appendChild(document.createElement("th"));
                 th1.innerHTML = "N &nbsp;[" + einheit_kraft + "]";
-                th1.title = "Normalkraft N, positiv als Zugkraft"
+                th1.title = msg("Normalkraft N, positiv als Zugkraft")
                 th1.setAttribute("class", "table_cell_center_kombi");
                 row.appendChild(th1);
 
@@ -1095,7 +1095,7 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
                     // @ts-ignore
                     const th3 = table.tHead.appendChild(document.createElement("th"));
                     th3.innerHTML = "M<sub>y</sub>&nbsp;[" + einheit_kraft + "m]";
-                    th3.title = "Biegemoment, positiv im Uhrzeigersinn am negativen Schnittufer"
+                    th3.title = msg("Biegemoment, positiv im Uhrzeigersinn am negativen Schnittufer")
                     th3.setAttribute("class", "table_cell_center_kombi");
                     row.appendChild(th3);
                 }
@@ -1103,20 +1103,20 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
                 // @ts-ignore
                 const th4 = table.tHead.appendChild(document.createElement("th"));
                 th4.innerHTML = "u<sub>xL</sub> &nbsp;[mm]";
-                th4.title = "lokale Verschiebung in Stabrichtung, positiv in lokaler x-Richtung"
+                th4.title = msg("lokale Verschiebung in Stabrichtung, positiv in lokaler x-Richtung")
                 th4.setAttribute("class", "table_cell_center_kombi");
                 row.appendChild(th4);
                 // @ts-ignore
                 const th5 = table.tHead.appendChild(document.createElement("th"));
                 th5.innerHTML = "w<sub>zL</sub>&nbsp;[mm]";
-                th5.title = "lokale Verschiebung in senkrecht zur Stabrichtung, positiv in lokaler z-Richtung"
+                th5.title = msg("lokale Verschiebung senkrecht zur Stabrichtung, positiv in lokaler z-Richtung")
                 th5.setAttribute("class", "table_cell_center_kombi");
                 row.appendChild(th5);
                 if (System === 0) {
                     // @ts-ignore
                     const th6 = table.tHead.appendChild(document.createElement("th"));
                     th6.innerHTML = "&beta; &nbsp;[mrad]";
-                    th6.title = "Rotation der Querschnittsebene, positiv im Uhrzeigersinn, bei schubstarr: ß = w'"
+                    th6.title = msg("Rotation der Querschnittsebene, positiv im Uhrzeigersinn, bei schubstarr: ß = w'")
                     th6.setAttribute("class", "table_cell_center_kombi");
                     row.appendChild(th6);
 
@@ -1124,7 +1124,7 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
                         // @ts-ignore
                         const th7 = table.tHead.appendChild(document.createElement("th"));
                         th7.innerHTML = "press [" + einheit_kraft + "/m]";
-                        th7.title = "Bodenpressung"
+                        th7.title = msg("Bodenpressung")
                         th7.setAttribute("class", "table_cell_center_kombi");
                         row.appendChild(th7);
                     }
@@ -1199,22 +1199,22 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
 
         if (nelem_koppelfedern > 0) {
             let str_Vz = "F<sub>z</sub>&nbsp;[" + einheit_kraft + "]"
-            let str_Vz_title = "Kraft Fz, Zug positiv"
+            let str_Vz_title = msg("Kraft Fz, Zug positiv")
 
             tag = document.createElement("p"); // <p></p>
             text = document.createTextNode("xxx");
             tag.appendChild(text);
             if (THIIO_flag === 0) {
-                tag.innerHTML = "<b>Koppelfedern-Schnittgrößen und lokale Verformungen</b>"
+                tag.innerHTML = "<b>" + msg("Koppelfedern-Schnittgrößen und lokale Verformungen") + "</b>"
             } else {
                 if (ausgabe_gleichgewichtSG) {
-                    tag.innerHTML = "<b>Stabschnittgrößen und lokale Verformungen</b>"
+                    tag.innerHTML = "<b>" + msg("Stabschnittgrößen und lokale Verformungen") + "</b>"
                     str_Vz = "T<sub>z</sub>&nbsp;[" + einheit_kraft + "]"
-                    str_Vz_title = "Transversalkraft Tz, positiv in positiver z-Richtung am positiven Schnittufer"
+                    str_Vz_title = msg("Transversalkraft Tz, positiv in positiver z-Richtung am positiven Schnittufer")
                 } else {
-                    tag.innerHTML = "<b>Nachweisschnittgrößen und lokale Verformungen</b>"
-                    tag.title = "Nachweisschnittgrößen berücksichtigen die Rotation des Querschnitts und sind für die Bemessung zu verwenden"
-                    str_Vz_title = "Querkraft Vz, positiv in positiver z(φ)-Richtung am positiven Schnittufer"
+                    tag.innerHTML = "<b>" + msg("Nachweisschnittgrößen und lokale Verformungen") + "</b>"
+                    tag.title = msg("Nachweisschnittgrößen berücksichtigen die Rotation des Querschnitts und sind für die Bemessung zu verwenden")
+                    str_Vz_title = msg("Querkraft Vz, positiv in positiver z(φ)-Richtung am positiven Schnittufer")
                 }
             }
             newDiv?.appendChild(tag);
@@ -1247,14 +1247,14 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
 
                     const th0 = table!.tHead!.appendChild(document.createElement("th"));
                     th0.innerHTML = "x &nbsp;[m]";
-                    th0.title = "Stelle x"
+                    th0.title = msg("Stelle x")
                     th0.setAttribute("class", "table_cell_center_kombi");
                     row.appendChild(th0);
 
                     // @ts-ignore
                     const th1 = table.tHead.appendChild(document.createElement("th"));
                     th1.innerHTML = "F<sub>x</sub>&nbsp;[" + einheit_kraft + "]";
-                    th1.title = "Kraft Fx, Zug positiv"
+                    th1.title = msg("Kraft Fx, Zug positiv")
                     th1.setAttribute("class", "table_cell_center_kombi");
                     row.appendChild(th1);
 
@@ -1268,7 +1268,7 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
                         // @ts-ignore
                         const th3 = table.tHead.appendChild(document.createElement("th"));
                         th3.innerHTML = "M<sub>y</sub>&nbsp;[" + einheit_kraft + "m]";
-                        th3.title = "Biegemoment, positiv im Uhrzeigersinn am negativen Schnittufer"
+                        th3.title = msg("Biegemoment, positiv im Uhrzeigersinn am negativen Schnittufer")
                         th3.setAttribute("class", "table_cell_center_kombi");
                         row.appendChild(th3);
                     }
@@ -1276,20 +1276,20 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
                     // @ts-ignore
                     const th4 = table.tHead.appendChild(document.createElement("th"));
                     th4.innerHTML = "&Delta;u<sub>xL</sub> &nbsp;[mm]";
-                    th4.title = "lokale Verschiebung in Stabrichtung, positiv in lokaler x-Richtung"
+                    th4.title = msg("lokale Verschiebung in Stabrichtung, positiv in lokaler x-Richtung")
                     th4.setAttribute("class", "table_cell_center_kombi");
                     row.appendChild(th4);
                     // @ts-ignore
                     const th5 = table.tHead.appendChild(document.createElement("th"));
                     th5.innerHTML = "&Delta;w<sub>zL</sub>&nbsp;[mm]";
-                    th5.title = "lokale Verschiebung in senkrecht zur Stabrichtung, positiv in lokaler z-Richtung"
+                    th5.title = msg("lokale Verschiebung senkrecht zur Stabrichtung, positiv in lokaler z-Richtung")
                     th5.setAttribute("class", "table_cell_center_kombi");
                     row.appendChild(th5);
                     if (System === 0) {
                         // @ts-ignore
                         const th6 = table.tHead.appendChild(document.createElement("th"));
                         th6.innerHTML = "&Delta;&phi; &nbsp;[mrad]";
-                        th6.title = "Rotation der Querschnittsebene, positiv im Uhrzeigersinn, bei schubstarr: ß = w'"
+                        th6.title = msg("Rotation der Querschnittsebene, positiv im Uhrzeigersinn, bei schubstarr: ß = w'")
                         th6.setAttribute("class", "table_cell_center_kombi");
                         row.appendChild(th6);
                     }
@@ -1384,21 +1384,21 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
     // @ts-ignore
     const th = table.tHead.appendChild(document.createElement("th"));
     th.innerHTML = "No";
-    th.title = "Nummer des Eigenwertes"
+    th.title = msg("Nummer des Eigenwertes")
     th.setAttribute("class", "table_cell_center");
     row.appendChild(th);
 
     // @ts-ignore
     const th0 = table.tHead.appendChild(document.createElement("th"));
     th0.innerHTML = msg('Frequenz') + " [Hz]";
-    th0.title = "Frequenz in Schwingungen pro Sekunde"
+    th0.title = msg("Frequenz in Schwingungen pro Sekunde")
     th0.setAttribute("class", "table_cell_center");
     row.appendChild(th0);
 
     // @ts-ignore
     const th1 = table.tHead.appendChild(document.createElement("th"));
     th1.innerHTML = msg('Periode') + " [sec]";
-    th1.title = "Periode T in Sekunden"
+    th1.title = msg("Periode T in Sekunden")
     th1.setAttribute("class", "table_cell_center");
     row.appendChild(th1);
 
@@ -1450,26 +1450,26 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
             // @ts-ignore
             const th0 = table.tHead.appendChild(document.createElement("th"));
             th0.innerHTML = "Node No";
-            th0.title = "Knotennummer"
+            th0.title = msg("Knotennummer")
             th0.setAttribute("class", "table_cell_center");
             row.appendChild(th0);
             // @ts-ignore
             const th1 = table.tHead.appendChild(document.createElement("th"));
             th1.innerHTML = "ψ<sub>u</sub>";
-            th1.title = "Verschiebung ψu, positiv in positiver x-Richtung"
+            th1.title = msg("Verschiebung ψu, positiv in positiver x-Richtung")
             th1.setAttribute("class", "table_cell_center");
             row.appendChild(th1);
             // @ts-ignore
             const th2 = table.tHead.appendChild(document.createElement("th"));
             th2.innerHTML = "ψ<sub>w</sub>";
-            th2.title = "Verschiebung ψw, positiv in positiver z-Richtung"
+            th2.title = msg("Verschiebung ψw, positiv in positiver z-Richtung")
             th2.setAttribute("class", "table_cell_center");
             row.appendChild(th2);
             if (System === 0) {
                 // @ts-ignore
                 const th3 = table.tHead.appendChild(document.createElement("th"));
                 th3.innerHTML = "ψ<sub>φ</sub>";
-                th3.title = "Verdrehung φ, positiv im Gegenuhrzeigersinn"
+                th3.title = msg("Verdrehung φ, positiv im Gegenuhrzeigersinn")
                 th3.setAttribute("class", "table_cell_center");
                 row.appendChild(th3);
             }
