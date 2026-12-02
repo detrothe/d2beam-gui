@@ -1865,6 +1865,12 @@ export function drawsystem(svg_id = 'artboard') {
                         zmem = tr.zPix(element[ielem].z1 + x * si)
                     }
 
+                    werte.push(new TWerte())     // Wert unter dem Cursor (normierte Knickfigur, ohne Einheit)
+                    werte[index_werte].x = xx2
+                    werte[index_werte].z = zz2
+                    werte[index_werte].wert = myFormat(dispG, 1, 3) + '|' + myFormat(uG, 1, 3) + '|' + myFormat(wG, 1, 3)
+                    index_werte++
+
                     x = x + dx
                 }
 
@@ -2115,6 +2121,12 @@ export function drawsystem(svg_id = 'artboard') {
                         zmem = tr.zPix(element[ielem].z1 + x * element[ielem].sinus)
 
                     }
+
+                    werte.push(new TWerte())     // Wert unter dem Cursor (Schiefstellung)
+                    werte[index_werte].x = xx2
+                    werte[index_werte].z = zz2
+                    werte[index_werte].wert = myFormat(dispG * 1000, 1, 1) + '|' + myFormat(uG * 1000, 1, 1) + '|' + myFormat(wG * 1000, 1, 1) + 'mm'
+                    index_werte++
 
                     x = x + dx
                 }
@@ -5067,6 +5079,11 @@ function draw_stabvorverformung(two: Two) {
                     zmem = tr.zPix(element[ielem].z1 + x * element[ielem].sinus)
 
                 }
+                werte.push(new TWerte())     // Wert unter dem Cursor (Stabvorverformung w0 senkrecht zum Stab)
+                werte[index_werte].x = xx2
+                werte[index_werte].z = zz2
+                werte[index_werte].wert = 'w0 = ' + myFormat(w0x * 1000, 1, 1) + 'mm'
+                index_werte++
                 x = x + dx
             }
 
