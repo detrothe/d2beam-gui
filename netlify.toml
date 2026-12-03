@@ -1,6 +1,9 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Kein Build, wenn sich seit dem letzten Deploy nur Nachrechnungsskripte des Theorie-Handbuchs geändert haben
+  # (git diff --quiet liefert dann 0 = Build überspringen). Ohne vorherigen Deploy schlägt git diff fehl -> Build.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':!doku/theorie/sympy'"
 
 # Zwingt Netlify dazu, den Service Worker niemals zwischenzuspeichern (Wichtig für iOS-Updates)
 [[headers]]
