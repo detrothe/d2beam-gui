@@ -99,7 +99,8 @@ gebraucht wird.
 | $\mathbf{T}_U$ | gesamte Transformation $\boldsymbol{\delta} = \mathbf{T}_U\boldsymbol{\Delta}$ (`transU`) | 5.4 |
 | $\mathbf{T}_F$ | Rücktransformation der Kräfte (`TfG2L`) | 5.6 |
 | $n_G$, $\Delta_G$ | Anzahl der Gelenke eines Stabes, Gelenkfreiheitsgrad | 5.4 |
-| $\boldsymbol{\Delta}$, $\mathbf{F}$ | Freiheitsgrade und Stabendkräfte eines Stabes im Knotensystem | 5.5 |
+| $\boldsymbol{\Delta}$, $\mathbf{F}$ | Freiheitsgrade und Stabendkräfte eines Stabes im Knotensystem | 5.1 |
+| $F_{xa}$, $F_{za}$, $M_{ya}$, … | Stabendkräfte im globalen System bzw. Knotensystem (Komponenten von $\mathbf{F}$) | 5.1 |
 | $\mathbf{K}_e$, $\mathbf{P}_e$ | Elementsteifigkeitsmatrix und Elementlasten im Knotensystem | 5.5 |
 | $\mathbf{K}_g$, $\mathbf{R}_g$, $\boldsymbol{\Delta}_g$ | Gesamtsteifigkeitsmatrix, Lastvektor, Unbekannte | 6.3 |
 | `lm` | Zuordnungsvektor (Inzidenzvektor) eines Stabes | 6.1 |
@@ -622,6 +623,32 @@ $$
 Die Drehmatrix ist **orthogonal**. Das gilt für die folgenden Matrizen nicht mehr, deshalb leiten wir die
 Transformation in Abschnitt 5.5 allgemein her.
 
+Wie die lokalen Größen in Abschnitt 2.3 fassen wir die Knotenfreiheitsgrade eines Stabes und die zugehörigen
+Stabendkräfte im globalen System zu Vektoren zusammen:
+
+$$
+\mathbf{F} = \begin{bmatrix} F_{xa} \\ F_{za} \\ M_{ya} \\ F_{xe} \\ F_{ze} \\ M_{ye} \end{bmatrix}, \qquad
+\boldsymbol{\Delta} = \begin{bmatrix} U_a \\ W_a \\ \Phi_a \\ U_e \\ W_e \\ \Phi_e \end{bmatrix} .
+$$
+
+Kräfte und Verschiebungen sind positiv in Richtung der globalen Achsen $x$ und $z$, Momente und Drehungen
+positiv entgegen dem Uhrzeigersinn, und zwar an beiden Stabenden gleich, wie bei Konvention II. $U_a$, $W_a$,
+$\Phi_a$ sind die Freiheitsgrade des Knotens $K_a$, an dem der Stab beginnt, und $F_{xa}$, $F_{za}$, $M_{ya}$
+die Kräfte, die dort zwischen Knoten und Stab wirken. Solange der Stab weder starre Enden noch Gelenke hat,
+ist der Knoten zugleich das Stabende $a$, und es gilt mit der Drehmatrix von oben
+
+$$
+\boldsymbol{\delta} = \begin{bmatrix} \mathbf{T} & \mathbf{0} \\ \mathbf{0} & \mathbf{T} \end{bmatrix}
+\boldsymbol{\Delta}, \qquad
+\mathbf{f} = \begin{bmatrix} \mathbf{T} & \mathbf{0} \\ \mathbf{0} & \mathbf{T} \end{bmatrix} \mathbf{F} .
+$$
+
+Die Momente sind dann gleich, $M_a = M_{ya}$ und $M_e = M_{ye}$. Mit einem starren Ende gilt das nicht mehr:
+$M_{ya}$ ist das Moment am Knoten, $M_a$ das Moment am Anfang des elastischen Stabes (Abschnitt 5.6). Bei einem
+gedrehten Lager beziehen sich die Komponenten am betreffenden Stabende auf das Knotensystem $x'$, $z'$
+(Abschnitt 5.2). Hat der Stab Gelenke, wird an $\boldsymbol{\Delta}$ für jedes Gelenk ein Freiheitsgrad
+$\Delta_G$ angehängt und an $\mathbf{F}$ die zugehörige Kraftgröße $F_G$ (Abschnitt 5.4).
+
 ## Gedrehte Lager
 
 ![Bild 5.3: Knotensystem eines gedrehten Lagers](bilder/gedrehtes_lager){width=60%}
@@ -792,7 +819,8 @@ Gleichgewicht am starren Ende.
 ![Bild 5.6: Links das starre Ende, rechts der Anfang des elastischen Stabes, jeweils mit den Kräften in lokalen Richtungen (Konvention II)](bilder/kraefte_starr){width=100%}
 
 Zuerst werden die Knotenkräfte mit der orthogonalen Matrix $\mathbf{T}_a$ in die lokale Richtung gedreht. Am
-starren Ende (Bild 5.6, links) greifen am Knoten die Kräfte $F_K$, $V_K$, $M_K$ an. Im Punkt $a$ ist das starre
+starren Ende (Bild 5.6, links) greifen am Knoten die Kräfte $F_K$, $V_K$, $M_K$ an. $F_K$ und $V_K$ sind
+die Knotenkräfte $F_{xa}$, $F_{za}$ aus Abschnitt 5.1, gedreht in Stabrichtung und quer dazu, und $M_K = M_{ya}$. Im Punkt $a$ ist das starre
 Ende mit dem elastischen Stab verbunden. Auf den elastischen Stab wirken dort seine Stabendgrößen $F_a$,
 $V_a$, $M_a$ in Konvention II (Bild 5.6, rechts), auf das starre Ende nach dem Prinzip actio = reactio dieselben
 Kräfte mit umgekehrter Richtung. Kräftegleichgewicht und Momentengleichgewicht um den Punkt $a$

@@ -792,7 +792,17 @@ Gelenkfreiheitsgrad</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐅</mi><annotation encoding="application/x-tex">\mathbf{F}</annotation></semantics></math></td>
 <td style="text-align: left;">Freiheitsgrade und Stabendkräfte eines
 Stabes im Knotensystem</td>
-<td style="text-align: center;">5.5</td>
+<td style="text-align: center;">5.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>x</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">F_{xa}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>z</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">F_{za}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>y</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">M_{ya}</annotation></semantics></math>,
+…</td>
+<td style="text-align: left;">Stabendkräfte im globalen System bzw.
+Knotensystem (Komponenten von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐅</mi><annotation encoding="application/x-tex">\mathbf{F}</annotation></semantics></math>)</td>
+<td style="text-align: center;">5.1</td>
 </tr>
 <tr>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_e</annotation></semantics></math>,
@@ -1932,6 +1942,61 @@ unverändert. Für ein Stabende gilt also</p>
 <p>Die Drehmatrix ist <strong>orthogonal</strong>. Das gilt für die
 folgenden Matrizen nicht mehr, deshalb leiten wir die Transformation in
 Abschnitt 5.5 allgemein her.</p>
+<p>Wie die lokalen Größen in Abschnitt 2.3 fassen wir die
+Knotenfreiheitsgrade eines Stabes und die zugehörigen Stabendkräfte im
+globalen System zu Vektoren zusammen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐅</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>F</mi><mrow><mi>x</mi><mi>a</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>F</mi><mrow><mi>z</mi><mi>a</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>M</mi><mrow><mi>y</mi><mi>a</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>F</mi><mrow><mi>x</mi><mi>e</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>F</mi><mrow><mi>z</mi><mi>e</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>M</mi><mrow><mi>y</mi><mi>e</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝚫</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>U</mi><mi>a</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>W</mi><mi>a</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi mathvariant="normal">Φ</mi><mi>a</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>U</mi><mi>e</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>W</mi><mi>e</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi mathvariant="normal">Φ</mi><mi>e</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{F} = \begin{bmatrix} F_{xa} \\ F_{za} \\ M_{ya} \\ F_{xe} \\ F_{ze} \\ M_{ye} \end{bmatrix}, \qquad
+\boldsymbol{\Delta} = \begin{bmatrix} U_a \\ W_a \\ \Phi_a \\ U_e \\ W_e \\ \Phi_e \end{bmatrix} .
+</annotation></semantics></math></p>
+<p>Kräfte und Verschiebungen sind positiv in Richtung der globalen
+Achsen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+Momente und Drehungen positiv entgegen dem Uhrzeigersinn, und zwar an
+beiden Stabenden gleich, wie bei Konvention II.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mi>a</mi></msub><annotation encoding="application/x-tex">U_a</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>a</mi></msub><annotation encoding="application/x-tex">W_a</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mi>a</mi></msub><annotation encoding="application/x-tex">\Phi_a</annotation></semantics></math>
+sind die Freiheitsgrade des Knotens
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>a</mi></msub><annotation encoding="application/x-tex">K_a</annotation></semantics></math>,
+an dem der Stab beginnt, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>x</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">F_{xa}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>z</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">F_{za}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>y</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">M_{ya}</annotation></semantics></math>
+die Kräfte, die dort zwischen Knoten und Stab wirken. Solange der Stab
+weder starre Enden noch Gelenke hat, ist der Knoten zugleich das
+Stabende
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>,
+und es gilt mit der Drehmatrix von oben</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛅</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐓</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>𝟎</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>𝟎</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>𝐓</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>𝚫</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>𝐟</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐓</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>𝟎</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>𝟎</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>𝐓</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>𝐅</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\boldsymbol{\delta} = \begin{bmatrix} \mathbf{T} &amp; \mathbf{0} \\ \mathbf{0} &amp; \mathbf{T} \end{bmatrix}
+\boldsymbol{\Delta}, \qquad
+\mathbf{f} = \begin{bmatrix} \mathbf{T} &amp; \mathbf{0} \\ \mathbf{0} &amp; \mathbf{T} \end{bmatrix} \mathbf{F} .
+</annotation></semantics></math></p>
+<p>Die Momente sind dann gleich,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>a</mi></msub><mo>=</mo><msub><mi>M</mi><mrow><mi>y</mi><mi>a</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M_a = M_{ya}</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>e</mi></msub><mo>=</mo><msub><mi>M</mi><mrow><mi>y</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M_e = M_{ye}</annotation></semantics></math>.
+Mit einem starren Ende gilt das nicht mehr:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>y</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">M_{ya}</annotation></semantics></math>
+ist das Moment am Knoten,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>a</mi></msub><annotation encoding="application/x-tex">M_a</annotation></semantics></math>
+das Moment am Anfang des elastischen Stabes (Abschnitt 5.6). Bei einem
+gedrehten Lager beziehen sich die Komponenten am betreffenden Stabende
+auf das Knotensystem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mo>′</mo></msup><annotation encoding="application/x-tex">x&#39;</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mo>′</mo></msup><annotation encoding="application/x-tex">z&#39;</annotation></semantics></math>
+(Abschnitt 5.2). Hat der Stab Gelenke, wird an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝚫</mi><annotation encoding="application/x-tex">\boldsymbol{\Delta}</annotation></semantics></math>
+für jedes Gelenk ein Freiheitsgrad
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\Delta_G</annotation></semantics></math>
+angehängt und an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐅</mi><annotation encoding="application/x-tex">\mathbf{F}</annotation></semantics></math>
+die zugehörige Kraftgröße
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>G</mi></msub><annotation encoding="application/x-tex">F_G</annotation></semantics></math>
+(Abschnitt 5.4).</p>
 <h2 data-number="5.2" id="gedrehte-lager"><span class="header-section-number">5.2</span> Gedrehte Lager</h2>
 <figure>
 <img role="img" aria-label="Bild 5.3: Knotensystem eines gedrehten Lagers" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MjAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNTIwIDM2MCI+CjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IndoaXRlIi8+CjxsaW5lIHgxPSIxNTAuMCIgeTE9IjIwMC4wIiB4Mj0iMzQwLjAiIHkyPSIyMDAuMCIgc3Ryb2tlPSIjMmY1NTk3IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+Cjxwb2x5Z29uIHBvaW50cz0iMzUwLjAsMjAwLjAgMzQwLjAsMTk1LjggMzQwLjAsMjA0LjIiIGZpbGw9IiMyZjU1OTciLz4KPHRleHQgeD0iMzYwLjAiIHk9IjIwNi4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiMyZjU1OTciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zdHlsZT0iaXRhbGljIj54PC90ZXh0Pgo8bGluZSB4MT0iMTUwLjAiIHkxPSIyMDAuMCIgeDI9IjE1MC4wIiB5Mj0iMzMwLjAiIHN0cm9rZT0iIzJmNTU5NyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8cG9seWdvbiBwb2ludHM9IjE1MC4wLDM0MC4wIDE1NC4yLDMzMC4wIDE0NS44LDMzMC4wIiBmaWxsPSIjMmY1NTk3Ii8+Cjx0ZXh0IHg9IjE2Mi4wIiB5PSIzNDguMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjMmY1NTk3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc3R5bGU9Iml0YWxpYyI+ejwvdGV4dD4KPGxpbmUgeDE9IjE1MC4wIiB5MT0iMjAwLjAiIHgyPSIyOTcuNCIgeTI9Ijk2LjgiIHN0cm9rZT0iI2MwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8cG9seWdvbiBwb2ludHM9IjMwNS42LDkxLjAgMjk1LjAsOTMuMyAyOTkuOSwxMDAuMiIgZmlsbD0iI2MwMDAwMCIvPgo8dGV4dCB4PSIzMTkuOCIgeT0iODUuMyIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjYzAwMDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc3R5bGU9Iml0YWxpYyI+eOKAsjwvdGV4dD4KPGxpbmUgeDE9IjE1MC4wIiB5MT0iMjAwLjAiIHgyPSIyMjQuNiIgeTI9IjMwNi41IiBzdHJva2U9IiNjMDAwMDAiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBvbHlnb24gcG9pbnRzPSIyMzAuMywzMTQuNyAyMjguMCwzMDQuMSAyMjEuMSwzMDguOSIgZmlsbD0iI2MwMDAwMCIvPgo8dGV4dCB4PSIyNDQuMCIgeT0iMzI4LjkiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2MwMDAwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXN0eWxlPSJpdGFsaWMiPnrigLI8L3RleHQ+CjxwYXRoIGQ9Ik0gMjcwLjAgMjAwLjAgQSAxMjAgMTIwIDAgMCAwIDI1My43IDEzOS42IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+Cjxwb2x5Z29uIHBvaW50cz0iMjQ4LjMsMTMxLjIgMjUwLjEsMTQxLjkgMjU3LjIsMTM3LjMiIGZpbGw9IiMwMDAwMDAiLz4KPHRleHQgeD0iMjgyLjAiIHk9IjE2Ni4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zdHlsZT0iaXRhbGljIj7PkTwvdGV4dD4KPGxpbmUgeDE9IjE1MC4wIiB5MT0iMjAwLjAiIHgyPSIzNjYuMSIgeTI9IjI3OC43IiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHRleHQgeD0iMzc5LjUiIHk9IjI5OC4xIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zdHlsZT0iaXRhbGljIj54PHRzcGFuIGR5PSI1IiBmb250LXNpemU9IjEzIiBmb250LXN0eWxlPSJub3JtYWwiPkw8L3RzcGFuPjwvdGV4dD4KPHBhdGggZD0iTSAyMjUuMCAyMDAuMCBBIDc1IDc1IDAgMCAxIDIyMy4wIDIxNy4wIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+Cjxwb2x5Z29uIHBvaW50cz0iMjIwLjUsMjI1LjcgMjI2LjcsMjE4LjEgMjE5LjQsMjE2LjAiIGZpbGw9IiMwMDAwMDAiLz4KPHRleHQgeD0iMjM0LjAiIHk9IjIyMi4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zdHlsZT0iaXRhbGljIj7OsTwvdGV4dD4KPHBhdGggZD0iTSAyODUuMiAxMDUuNCBBIDE2NSAxNjUgMCAwIDEgMzA4LjIgMjQ2LjkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzgwODA4MCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KPHBvbHlnb24gcG9pbnRzPSIzMDUuMCwyNTYuNCAzMTIuMiwyNDguMyAzMDQuMiwyNDUuNiIgZmlsbD0iIzgwODA4MCIvPgo8dGV4dCB4PSIzMjIuMCIgeT0iMTU2LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzgwODA4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIiBmb250LXN0eWxlPSJpdGFsaWMiPs6xICsgz5E8L3RleHQ+CjxjaXJjbGUgY3g9IjExOC4wIiBjeT0iMTc0LjAiIHI9IjE1IiBmaWxsPSIjZGRkOWMzIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMS4yIi8+Cjx0ZXh0IHg9IjExOC4wIiB5PSIxODAuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPks8L3RleHQ+Cjwvc3ZnPgo=" style="width:60.0%" alt="Bild 5.3: Knotensystem eines gedrehten Lagers" />
@@ -2203,7 +2268,16 @@ greifen am Knoten die Kräfte
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>K</mi></msub><annotation encoding="application/x-tex">F_K</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>K</mi></msub><annotation encoding="application/x-tex">V_K</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>K</mi></msub><annotation encoding="application/x-tex">M_K</annotation></semantics></math>
-an. Im Punkt
+an.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>K</mi></msub><annotation encoding="application/x-tex">F_K</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>K</mi></msub><annotation encoding="application/x-tex">V_K</annotation></semantics></math>
+sind die Knotenkräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>x</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">F_{xa}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>z</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">F_{za}</annotation></semantics></math>
+aus Abschnitt 5.1, gedreht in Stabrichtung und quer dazu, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>K</mi></msub><mo>=</mo><msub><mi>M</mi><mrow><mi>y</mi><mi>a</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M_K = M_{ya}</annotation></semantics></math>.
+Im Punkt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
 ist das starre Ende mit dem elastischen Stab verbunden. Auf den
 elastischen Stab wirken dort seine Stabendgrößen
