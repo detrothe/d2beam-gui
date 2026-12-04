@@ -91,6 +91,22 @@ Bewehrung oben und unten. Im Element wird das mit $\sigma = +1$ (Anfang) bzw. $-
 $F = \sigma\,F_K(\sigma s)$, $c_T = F_K'(\sigma s)$. Die Ausgabe zeigt $F_F$ und $s$ ebenfalls in diesem Sinn
 (am Stabende hat sich das Vorzeichen gegenüber der ersten Fassung von Stufe 1 umgedreht).
 
+**Umsetzung Stufe 4:** `kombination_nl.ts` (Daten je Kombination, Kette, Abgleich beim Löschen/Einfügen von
+Zeilen der Kombinationstabelle), `dr-kombination-nl.ts` (Liste unter der Kombinationstabelle, je Kombination ein
+Knopf mit Dialog: Ausgangszustand, voll in $n$ Schritten oder steigern mit $\Delta\lambda$, $\lambda_{max}$,
+Kontrollknoten-ID, Richtung). In `nonlinear()` (`rechnen.ts`) ist die Newton-Iteration eine eigene Funktion
+`iteriere()`; die Zeile `kombiTabelle[iKomb - 1]` enthält dabei die wirksamen Faktoren des Schritts
+($\mathbf f_{fest} + \lambda\,\mathbf f_{eigen}$), so rechnen Elemente und Lastvektor unverändert. Nach der Rechnung
+bleiben dort die wirksamen Faktoren des Endzustands stehen (für Grafik und Ausgabe), die Eingabe steht in
+`kombiTabelle_eingabe`. `laststeigerung_rechnen()` führt die Schritte, ruft nach jedem konvergierten Schritt
+`bestaetigen_schritt()` aller Elemente, halbiert $\Delta\lambda$ bis $\Delta\lambda/64$ und stellt bei Abbruch den
+letzten konvergierten Stand wieder her. Ereignisse = geänderte Zustände der nichtlinearen Federn
+(`feder_zustaende()`). Th. II. O.: Schiefstellung im ersten Iterationsschritt bei der Gesamtlast der Kette, danach
+unbelastet neu beginnen; Stabvorverformungen ebenfalls mit den Faktoren der Gesamtlast. Polygon: Versagen wird mit
+`bestaetigen()` festgehalten. Kombinationen ohne Angaben (unbelastet, voll, 1 Schritt) rechnen wie bisher.
+Ausgabe: Tabelle „Laststeigerung“ (Schritt, Kombination, $\lambda$, Kontrollverschiebung, Ereignisse),
+Traglastfaktor und Last-Verformungs-Kurve (SVG im Protokoll, Linien im PDF). App-Test t23.
+
 **Umsetzung Stufe 3a:** Knotenfedern (`CSpring`, `feder.ts`) haben je Richtung $x'$, $z'$, $\varphi$ ein
 Federgesetz. Eingabe im Lagerdialog: wahlweise eine Kennlinie (für $x'$, $z'$ Art N oder V, für $\varphi$ Art M; deren
 $c$ ersetzt $k$) und die Richtung, in der die Feder ausfällt (wirkt immer, $u < 0$, $u > 0$; für $z'$ heißt $w < 0$
@@ -253,10 +269,9 @@ Fall „alles gleichmäßig steigern“ ist eine Kombination mit Ausgangszustand
 einzelne Lastfälle steigern“ ist K1 = ständige Lasten, voll, und K2 = veränderliche Lasten, Ausgangszustand K1,
 steigern. In K2 stehen dann nur die veränderlichen Lastfälle mit ihren Faktoren.
 
-Im Tab Kombinationen sind das zwei zusätzliche Spalten je Kombination (nur bei „Materialeigenschaften
-nichtlinear“ sichtbar): Auswahl „Ausgangszustand“ und ein Knopf „Steigerung …“, der einen kleinen Dialog mit den
-Parametern öffnet ($\Delta\lambda$, $\lambda_{max}$, $n$, Kontrollknoten, Richtung). Die genaue Form wird bei der
-Umsetzung festgelegt.
+Im Tab Kombinationen steht unter der Tabelle je Kombination ein Knopf, der einen kleinen Dialog öffnet
+(Ausgangszustand, Aufbringen, $n$, $\Delta\lambda$, $\lambda_{max}$, Kontrollknoten, Richtung), entschieden am
+4. Dezember 2026. Die Kombinationstabelle selbst (`dr-tabelle`, eigenes Projekt) bleibt unverändert.
 
 **Rechnung:** Lastvektor im Schritt $\mathbf R = \mathbf R_{\text{fest}} + \lambda\,\mathbf R_{\text{eigen}}$ mit
 $\mathbf R_{\text{fest}}$ = Gesamtlast am Ende der Ausgangskombination. Je Schritt Newton-Iteration wie heute, danach
@@ -276,8 +291,8 @@ letzten Polygonpunkt festgehalten (ausgefallen bleibt ausgefallen). Der Ausfall 
 umkehrbar: Die Feder wirkt wieder, wenn der Knoten zurückkommt.
 
 **Theorie II. Ordnung:** Die Schiefstellung aus der Eigenform wird einmal am Anfang der Kette bestimmt und bleibt
-über alle Schritte fest (genaue Regel bei der Umsetzung klären: aus der Last der ersten Kombination oder aus
-$\mathbf R_{\text{fest}} + \mathbf R_{\text{eigen}}$).
+über alle Schritte fest, bestimmt bei der Gesamtlast der Kette $\mathbf R_{\text{fest}} + \mathbf R_{\text{eigen}}$
+(entschieden am 4. Dezember 2026).
 
 **Wegsteuerung (Stufe 4a):** Zusätzliche Unbekannte $\lambda$ mit der Nebenbedingung $u_{\text{Kontroll}} =$ Vorgabe,
 gelöst wie bei Batoz-Dhatt mit zwei Lösungen je Iteration ($\mathbf K_T\,\delta\mathbf u_R = \mathbf R_{\text{eigen}}$,
@@ -391,7 +406,7 @@ Neue Version 7:
 | 2a | M-N-Interaktion (Rechteck, I-Profil; Polygon $\eta(N)$ später) – umgesetzt, App-Test t20 | Stütze mit Normalkraft, Handrechnung $M_{pl,N}$ |
 | 3 | `FederPolygon` ohne Hysterese, waagerechter Anfangsast, Verhalten nach letztem Punkt, Polygon $\eta(N)$ – umgesetzt, App-Test t21 | Handrechnung mit zwei Knicken, Spiel am Anfang, Versagen |
 | 3a | Knotenfedern auf Federgesetze umstellen, Zugausfall – umgesetzt, App-Test t22 | Lager mit Zugausfall, Vergleich mit Handrechnung |
-| 4 | Kombinationen mit Ausgangszustand, Laststeuerung mit `bestaetigen()`, Schrittweitenhalbierung, Traglastfaktor, Schritttabelle und Last-Verformungs-Kurve | `fliessgelenk.py` ($\lambda_u = 9$ und $16$); Rahmen mit fester Vertikallast und gesteigerter Horizontallast (Handrechnung Mechanismus); Kette „voll“ mit linearen Federn = Summe der Kombinationen |
+| 4 | Kombinationen mit Ausgangszustand, Laststeuerung mit `bestaetigen()`, Schrittweitenhalbierung, Traglastfaktor, Schritttabelle und Last-Verformungs-Kurve – umgesetzt, App-Test t23 | `fliessgelenk.py` ($\lambda_u = 9$ und $16$); Rahmen mit fester Vertikallast und gesteigerter Horizontallast (Handrechnung Mechanismus); Kette „voll“ mit linearen Federn = Summe der Kombinationen |
 | 4a | Wegsteuerung (Kontrollknoten), fallende Äste | Polygon mit fallendem Ast, Kurve über das Maximum |
 | 5 | Hysterese, zyklischer Pushover, FNA | später |
 | – | Bauzustände (Systemänderung in der Kette) | später |
@@ -423,5 +438,4 @@ Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
 - Hysteresemodelle für Stufe 5 (Masing, Takeda, …).
 - Weg- oder Bogenlängensteuerung für fallende Äste: Wegsteuerung in Stufe 4a, Bogenlänge nur bei Bedarf
   (Snap-back).
-- Schiefstellung bei Th. II. O. in einer Kette (siehe Stufe 4).
-- Form der Eingabe im Tab Kombinationen (Spalten oder Dialog).
+- Last-Verformungs-Kurve auch als Grafik im Tab Ergebnisse (bisher im Protokoll und im PDF).

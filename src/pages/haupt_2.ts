@@ -2,6 +2,7 @@
 console.log("Anfang haupt_2.ts")
 
 import { federkennlinien_anzeige_aktualisieren, federkennlinien_loeschen } from './federkennlinien';
+import { kombination_nl_anzeige_aktualisieren, kombination_nl_loeschen } from './kombination_nl';
 import SlSelect from '@shoelace-style/shoelace/dist/components/select/select.js';
 
 import './globals';
@@ -138,6 +139,7 @@ export function resizeTables(mitUndo = false) {
 
   if (System === 1) hideColumnsForFachwerk();
 
+  kombination_nl_anzeige_aktualisieren();
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -329,6 +331,8 @@ export function clearTables() {
 
     federkennlinien_loeschen();
     federkennlinien_anzeige_aktualisieren();
+    kombination_nl_loeschen();
+    kombination_nl_anzeige_aktualisieren();
 
     two_cad_clear();
   }

@@ -535,6 +535,45 @@ PRUEFUNGEN.append((_T22c, 'linear gerechnet: Feder auf Zug, Lagerkraft [kN]', -2
                    lambda z: wert(z, 'Lagerreaktionen', '3', 2, '## Kombination 1')))
 
 
+
+# T23: Laststeigerung (Stufe 4), Sollwerte aus nachrechnung/t23_nachrechnung.py und fliessgelenk.py
+def traglast(zeilen, ue='## Kombination 1'):
+    for z in ab_ueberschrift(zeilen, ue):
+        m = re.search(r'Traglastfaktor λu = ([0-9.,]+)', z)
+        if m:
+            return zahl(m.group(1))
+    return float('nan')
+
+
+def ereignis(zeilen, ue, text):
+    t = tabelle(ab_ueberschrift(zeilen, ue), 'Laststeigerung')
+    return 1.0 if any(text in r[4] for r in t if len(r) > 4) else 0.0
+
+
+for _m, _ue, _lu, _kn, _sp, _w, _text in (
+        ('t23a_traglast_einzellast', '## Kombination 1', 9.0, '2', 2, 5.596, 'Einzellast bei L/3'),
+        ('t23b_traglast_gleichlast', '## Kombination 1', 16.0, '2', 2, 6.265, 'Gleichlast'),
+        ('t23c_rahmen_kette', '## Kombination 2', 7.5, '2', 1, 11.151, 'Rahmen, P fest, H gesteigert')):
+    PRUEFUNGEN.append((_m, f'{_text}: Traglastfaktor λu', _lu, 0.005, lambda z, ue=_ue: traglast(z, ue)))
+    PRUEFUNGEN.append((_m, f'{_text}: Verschiebung beim letzten Schritt [mm]', _w, 0.006,
+                       lambda z, ue=_ue, k=_kn, sp=_sp: wert(z, 'Knotenverformungen', k, sp, ue)))
+for _m, _ue, _st in (('t23a_traglast_einzellast', '## Kombination 1', 'Stab 1 Ma: plastisch'),
+                     ('t23a_traglast_einzellast', '## Kombination 1', 'Stab 1 Me: plastisch'),
+                     ('t23c_rahmen_kette', '## Kombination 2', 'Stab 1 Ma: plastisch'),
+                     ('t23c_rahmen_kette', '## Kombination 2', 'Stab 2 Me: plastisch'),
+                     ('t23c_rahmen_kette', '## Kombination 2', 'Stab 3 Me: plastisch'),
+                     ('t23c_rahmen_kette', '## Kombination 2', 'Stab 4 Ma: plastisch')):
+    PRUEFUNGEN.append((_m, f'Ereignis „{_st}“', 1.0, 0.0, lambda z, ue=_ue, st=_st: ereignis(z, ue, st)))
+PRUEFUNGEN.append(('t23d_rahmen_kette_th2', 'Rahmen Th. II. O.: λu etwas unter 7,5 (plausibel)', 7.3, 0.2,
+                   lambda z: traglast(z, '## Kombination 2')))
+for _kn, _sp, _text in (('2', 1, 'u Knoten 2'), ('3', 2, 'w Knoten 3'), ('5', 3, 'phi Knoten 5')):
+    PRUEFUNGEN.append(('t23e_kette_superposition', f'Kette in 4 Schritten = Summe: {_text}, K2 - K3', 0.0, 0.0051,
+                       lambda z, k=_kn, sp=_sp: wert(z, 'Knotenverformungen', k, sp, '## Kombination 2')
+                       - wert(z, 'Knotenverformungen', k, sp, '## Kombination 3')))
+PRUEFUNGEN.append(('t23e_kette_superposition', 'Kette = Summe: Lagerkraft Az Knoten 1, K2 - K3', 0.0, 0.0051,
+                   lambda z: wert(z, 'Lagerreaktionen', '1', 2, '## Kombination 2') - wert(z, 'Lagerreaktionen', '1', 2, '## Kombination 3')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

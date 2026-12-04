@@ -8,6 +8,7 @@ import {
 } from "./rechnen"
 
 import { BubbleSort } from "./lib"
+import { msg } from "@lit/localize"
 import { Federgesetz, FederAusfall, FederLinear, erzeuge_federgesetz, get_federkennlinie } from "./federkennlinien"
 
 export class CSpring extends CElement {
@@ -99,6 +100,21 @@ export class CSpring extends CElement {
     reset_element(): void {   // zu Beginn jeder Kombination
         for (const g of this.gesetz) g.anfangszustand()
         this.s.fill(0.0)
+    }
+
+    //---------------------------------------------------------------------------------------------
+    bestaetigen_schritt() {
+        for (let j = 0; j < 3; j++) if (!this.gesetz[j].ist_linear()) this.gesetz[j].bestaetigen(this.s[j])
+    }
+
+    //---------------------------------------------------------------------------------------------
+    feder_zustaende() {
+        const erg: { stelle: string, zustand: string }[] = []
+        for (let j = 0; j < 3; j++) {
+            if (this.gesetz[j].ist_linear()) continue
+            erg.push({ stelle: msg('Knoten') + ' ' + (this.nod + 1) + ' ' + ["x'", "z'", 'φ'][j], zustand: this.gesetz[j].zustand?.() ?? '' })
+        }
+        return erg
     }
 
     //---------------------------------------------------------------------------------------------

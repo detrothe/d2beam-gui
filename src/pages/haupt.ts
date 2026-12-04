@@ -26,6 +26,7 @@ import '../components/dr-dialog_selekt_typ';
 import '../components/dr-dialog_edit_selected_elementlasten';
 import '../components/dr-dialog_edit_selected_staebe';
 import '../components/dr-federkennlinien';
+import '../components/dr-kombination-nl';
 import '../components/dr-my_drawer';
 import '../components/dr-control-panel'
 import '../components/tastatur_hinweis'

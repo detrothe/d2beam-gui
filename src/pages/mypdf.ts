@@ -1,4 +1,4 @@
-import { ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen } from "./ausgabe";
+import { ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung } from "./ausgabe";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -32,6 +32,8 @@ import {
   lastfall_bezeichnung,
   kombiTabelle,
   kombiTabelle_txt,
+  kombiTabelle_eingabe,
+  laststeigerung,
   nloads,
   load,
   nstreckenlasten, ntemperaturlasten, neinzellasten, nvorspannungen, nspannschloesser,
@@ -1056,7 +1058,7 @@ export async function my_jspdf() {
           el_table.htmlText(kombiTabelle_txt[i], 1, "left", yy);
           for (let j = 0; j < nlastfaelle; j++) {
             //console.log("kombitabelle", i, j, kombiTabelle[i][j]);
-            el_table.htmlText(myFormat(kombiTabelle[i][j], 1, 2), j + 2, "center", yy);
+            el_table.htmlText(myFormat((kombiTabelle_eingabe[i] ?? kombiTabelle[i])[j], 1, 2), j + 2, "center", yy);
           }
           yy = neueZeile(yy, fs, 1);
         }
@@ -1115,6 +1117,8 @@ export async function my_jspdf() {
         yy = testSeite(yy, fs, 1, 8);
         doc.text(text, links, yy);
         yy = neueZeile(yy, fs, 1);
+
+        if (!(THIIO_flag === 0 && matprop_flag === 0)) yy = pdf_laststeigerung(iLastfall - 1, yy, links, fs);
 
         //   Verformungen
         {
@@ -1716,6 +1720,77 @@ function pdf_gelenkfedern(index: number, kombi: boolean, yy: number, links: numb
   }
   if (mit_plastisch) {
     doc.text(msg('F_F, F_y in kN bzw. kNm, s, s_pl in mm bzw. mrad'), links, yy);
+    yy = neueZeile(yy, fs, 1);
+  }
+  return yy;
+}
+
+//----------------------------------------------------------------------------------------------
+// Laststeigerung (Stufe 4): Schritte, Traglastfaktor, Last-Verformungs-Kurve, wie ausgabe_laststeigerung
+function pdf_laststeigerung(index: number, yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+  const ls = laststeigerung[index];
+  if (!ls) return yy;
+  const einheit = ls.kontroll_richtung === 2 ? 'mrad' : 'mm';
+
+  yy = neueZeile(yy, fs, 1);
+  yy = testSeite(yy, fs, 1, 4 + Math.min(ls.schritte.length, 10));
+  doc.setFontSize(fs);
+  doc.setFont("freesans_bold");
+  doc.text(msg('Laststeigerung'), links, yy);
+  yy = neueZeile(yy, fs, 1);
+
+  const el_table = new pdf_table(doc, links, [18, 26, 20, 35, 85]);
+  el_table.htmlText(msg('Schritt'), 0, "center", yy);
+  el_table.htmlText(msg('Kombination'), 1, "center", yy);
+  el_table.htmlText("λ", 2, "center", yy);
+  el_table.htmlText(kontroll_text(ls) + " [" + einheit + "]", 3, "center", yy);
+  el_table.htmlText(msg('Ereignisse'), 4, "left", yy);
+  doc.setFont("freesans_normal");
+  yy = neueZeile(yy, fs, 1);
+
+  ls.schritte.forEach((sch, i) => {
+    el_table.htmlText(String(i + 1), 0, "center", yy);
+    el_table.htmlText('K' + sch.kombi, 1, "center", yy);
+    el_table.htmlText(myFormat(sch.lambda, 3, 4), 2, "right", yy, 5);
+    el_table.htmlText(myFormat(sch.u * 1000.0, 3, 3), 3, "right", yy, 5);
+    el_table.htmlText(sch.ereignisse.join('; '), 4, "left", yy);
+    yy = neueZeile(yy, fs, 1);
+  });
+
+  let text: string;
+  if (ls.gesteigert) {
+    text = ls.abbruch !== '' ? msg('Traglastfaktor') + ' λu = ' + myFormat(ls.lambda_ende, 3, 4) + ' (' + ls.abbruch + ' ' + msg('beim nächsten Schritt') + ')'
+      : msg('λmax erreicht') + ': λ = ' + myFormat(ls.lambda_ende, 3, 4);
+  } else {
+    text = ls.abbruch !== '' ? msg('Last nicht voll aufgebracht') + ': λ = ' + myFormat(ls.lambda_ende, 3, 4) + ' (' + ls.abbruch + ')' : msg('Last voll aufgebracht');
+  }
+  doc.text(text, links, yy);
+  yy = neueZeile(yy, fs, 1);
+
+  // Last-Verformungs-Kurve
+  const kurve = kurve_laststeigerung(ls);
+  if (ls.gesteigert && kurve.length > 2) {
+    const B = 100, H = 55;                      // mm
+    yy = testSeite(yy, fs, 1, 18);
+    const x0 = links + 15, y0 = yy + H + 4;
+    const umin = Math.min(...kurve.map((k) => k.u), 0), umax = Math.max(...kurve.map((k) => k.u), 0);
+    const lmax = Math.max(...kurve.map((k) => k.lambda)) || 1.0;
+    const du = (umax - umin) || 1.0;
+    const X = (u: number) => x0 + (u - umin) / du * B;
+    const Y = (l: number) => y0 - l / lmax * H;
+    doc.setDrawColor(140);
+    doc.line(x0, Y(0), x0 + B, Y(0), "S");
+    doc.line(X(0), y0, X(0), y0 - H, "S");
+    doc.setDrawColor(31, 95, 191);
+    for (let i = 1; i < kurve.length; i++) doc.line(X(kurve[i - 1].u), Y(kurve[i - 1].lambda), X(kurve[i].u), Y(kurve[i].lambda), "S");
+    doc.setDrawColor(0);
+    doc.text(myFormat(lmax, 2, 3), x0 - 2, Y(lmax) + 1, { align: 'right' });
+    doc.text('λ', X(0), y0 - H - 2, { align: 'center' });
+    doc.text(myFormat(umin, 2, 2), X(umin), y0 + 5, { align: 'center' });
+    doc.text(myFormat(umax, 2, 2), X(umax), y0 + 5, { align: 'center' });
+    doc.text(kontroll_text(ls) + ' [' + einheit + ']', x0 + B / 2, y0 + 10, { align: 'center' });
+    yy = y0 + 12;
     yy = neueZeile(yy, fs, 1);
   }
   return yy;

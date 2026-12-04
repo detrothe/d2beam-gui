@@ -989,6 +989,8 @@ export class drHaupt extends LitElement {
           allow_insert_row
           @rows-changed=${tabelleZeilenGeaendert}
         ></dr-tabelle>
+
+        <dr-kombination-nl id="id_kombination_nl"></dr-kombination-nl>
       </sl-tab-panel>
 
       <!--------------------------------------------------------------------------------------->

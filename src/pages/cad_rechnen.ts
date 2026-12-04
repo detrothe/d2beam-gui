@@ -1,4 +1,5 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
+import { ist_standard, kombination_nl, kontrollknoten_index } from './kombination_nl';
 import { el_name, set_elementnamen } from './elementnamen';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
@@ -12,7 +13,7 @@ import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_draw_ele
 import { CADNodes } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knoten, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
 import {
-    element, eload, FACHWERK, matprop_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
+    element, eload, FACHWERK, matprop_flag, THIIO_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
     nodeDisp0,
     nstreckenlasten, ntemperaturlasten, set_maxBettung, set_maxU_node, set_neinzellasten, set_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nelemTotal, set_neloads, set_nkombinationen,
     set_nlastfaelle, set_nloads, set_nnodalMass, set_nNodeDisps, set_nnodes, set_nnodesTotal, set_nspannschloesser, set_nstabvorverfomungen, set_nstreckenlasten, set_ntemperaturlasten, set_ntotalEloads, set_nvorspannungen, stabvorverformung, System, TElement, TElLoads, TLoads, TMass, TNode,
@@ -798,6 +799,26 @@ export function cad_rechnen() {
         }
         else {
             set_maxU_node(0);
+        }
+    }
+
+    //                  K o n t r o l l k n o t e n   der Laststeigerung (Stufe 4)
+    {
+        kontrollknoten_index.length = 0
+        for (let i = 0; i < kombination_nl.length; i++) {
+            const id = kombination_nl[i].kontrollknoten
+            let index = -1
+            if (id !== '') {
+                const cad = CADNodes.find((k) => k.ID === Number(id))
+                if (!cad || cad.index_FE < 0) {
+                    write(msg(str`Kombination ${i + 1}: den Kontrollknoten mit der ID ${id} gibt es nicht`))
+                    fatal_error = true; anzahl_fehler_cad++;
+                } else index = cad.index_FE
+            }
+            kontrollknoten_index.push(index)
+        }
+        if (THIIO_flag === 0 && matprop_flag === 0 && kombination_nl.some((k) => !ist_standard(k))) {
+            write(msg('Hinweis: Ausgangszustand und Laststeigerung der Kombinationen gelten nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften, die Kombinationen werden hier überlagert.'))
         }
     }
 

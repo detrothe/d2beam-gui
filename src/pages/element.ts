@@ -43,6 +43,12 @@ export class CElement {
 
     reset_element() { }
 
+    // Laststeigerung: Zustand der Federgesetze nach einem konvergierten Schritt übernehmen
+    bestaetigen_schritt() { }
+
+    // Laststeigerung: aktueller Zustand der nichtlinearen Federn für die Ereignisliste
+    feder_zustaende(): { stelle: string, zustand: string }[] { return [] }
+
     berechneElementlasten(ieload: number) {
         console.log("class element: berechneElementlasten von ", ieload)
     }

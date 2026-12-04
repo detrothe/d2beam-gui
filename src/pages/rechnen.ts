@@ -1,5 +1,7 @@
 declare let Module: any;
 import { berechne_extremwerte } from "./extremwerte";
+import { get_kombination_nl, ist_standard, kette, kontrollknoten_index } from "./kombination_nl";
+import { el_name } from "./elementnamen";
 import { msg, str } from '@lit/localize';
 
 //import { app, nlastfaelle_init} from "./haupt"
@@ -1658,6 +1660,7 @@ function read_kombinationen() {
 
             console.log("kombiTabelle", izeile, kombiTabelle[izeile - 1])
         }
+        kombiTabelle_eingabe = kombiTabelle.map((z) => [...z])
 
         lastfall_bezeichnung = new Array(nlastfaelle);
 
@@ -3491,7 +3494,7 @@ function cholesky_solve_equation(stiff: number[][], R: number[]) {
             error = cholesky(stiff, R, neq, 1);
             if (error === 0) {
                 let det = det_cholesky(stiff, neq)
-                write(msg('Determinante =') + ' ' + det)
+                if (det_melden) write(msg('Determinante =') + ' ' + det)
                 error = cholesky(stiff, R, neq, 2);
             }
         }
@@ -4174,6 +4177,168 @@ export function show_gleichungssystem(checked: boolean) {
 //---------------------------------------------------------------------------------------------------------------
 //-------------------- N  O  N  L  I  N  E  A  R  ---------------------------------------------------------------
 //---------------------------------------------------------------------------------------------------------------
+// Laststeigerung (Stufe 4): Kombinationen mit Ausgangszustand, Schritte mit Laststeuerung
+//---------------------------------------------------------------------------------------------------------------
+
+export interface TLastschritt {
+    kombi: number                // Nummer der Kombination der Kette, deren Lasten gesteigert werden (1-basiert)
+    lambda: number               // Faktor auf deren Lasten
+    u: number                    // Kontrollverschiebung in m bzw. rad
+    ereignisse: string[]
+}
+
+export interface TLaststeigerung {
+    schritte: TLastschritt[]
+    lambda_ende: number          // erreichter Faktor der letzten Kombination der Kette
+    gesteigert: boolean          // letzte Kombination mit „steigern“
+    lambda_max: number
+    abbruch: string              // '' = λmax bzw. volle Last erreicht, sonst Grund
+    kontroll_knoten: number      // FE-Knotenindex (-1: keiner)
+    kontroll_richtung: number
+}
+
+export let laststeigerung: (TLaststeigerung | null)[] = []
+let det_melden = true                                   // Determinante ins Protokoll (nicht bei Laststeigerung)
+export let kombiTabelle_eingabe: number[][] = []        // Faktoren wie eingegeben (kombiTabelle enthält nach der
+                                                        // nichtlinearen Rechnung die wirksamen Faktoren)
+
+// Zustände, die keine Meldung wert sind
+function neutraler_zustand(z: string): boolean {
+    return z === '' || z === msg('elastisch') || z === msg('wirksam') || z === msg('Ast') + ' 1' || z === msg('Ast') + ' -1'
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function feder_zustaende_alle(): Map<string, string> {
+    //-----------------------------------------------------------------------------------------------------------
+    const m = new Map<string, string>()
+    for (let ie = 0; ie < nelemTotal; ie++) {
+        if (!el[ie].isActive) continue
+        const prefix = ie < nelem_Balken ? msg('Stab') + ' ' + el_name(ie) + ' ' : ''
+        for (const z of el[ie].feder_zustaende()) m.set(prefix + z.stelle, z.zustand)
+    }
+    return m
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function stabvorverformung_komb_berechnen(ikomb: number, faktoren: number[]) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Stabvorverformungen einer Kombination mit den Faktoren der Gesamtlast der Kette
+    if (!stabvorverformung_komb[0]?.[ikomb]) return
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        const v = stabvorverformung_komb[ielem][ikomb]
+        v.w0a = 0.0; v.w0e = 0.0; v.w0m = 0.0
+        for (let i = 0; i < nstabvorverfomungen; i++) {
+            if (stabvorverformung[i].element !== ielem) continue
+            const f = faktoren[stabvorverformung[i].lf - 1] ?? 0.0
+            v.w0a += stabvorverformung[i].p[0] * f
+            v.w0e += stabvorverformung[i].p[1] * f
+            v.w0m += stabvorverformung[i].p[2] * f
+        }
+        v.defined = v.w0a !== 0.0 || v.w0e !== 0.0 || v.w0m !== 0.0
+    }
+    maxValue_w0[ikomb] = 0.0
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        const v = stabvorverformung_komb[ielem][ikomb]
+        const wm = (v.w0a + v.w0e) / 2.0 + v.w0m
+        maxValue_w0[ikomb] = Math.max(maxValue_w0[ikomb], Math.abs(v.w0a), Math.abs(v.w0e), Math.abs(wm))
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe: number[][], setze: (f: number[]) => void,
+    iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean) => { konvergiert: boolean, singulaer: boolean },
+    innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[]): { ergebnis: TLaststeigerung, abbruch_text: string } {
+    //-----------------------------------------------------------------------------------------------------------
+    // Rechnet die Kette glieder (0-basierte Kombinationen) nacheinander: Lasten der vorherigen Glieder fest, die des
+    // aktuellen Glieds mit λ (voll: λ = 1/n, 2/n, …, 1; steigern: Δλ, 2Δλ, … bis λmax). Nach jedem konvergierten
+    // Schritt bestaetigen_schritt() für alle Elemente. Konvergiert ein Schritt nicht, Δλ halbieren (bis Δλ/64).
+    // Am Ende steht der letzte konvergierte Stand in u, R_internal, Stabend- und Lagerkräften und kombiTabelle.
+
+    const f_fest = new Array(nlastfaelle).fill(0.0)
+    const faktoren = (k: number, lam: number) => f_fest.map((f, j) => f + lam * kombi_eingabe[k][j])
+    U_total.fill(0.0)
+    const u_konv = [...u], ug_konv = [...u_gesamt], ut_konv = [...U_total]
+
+    const p_letzt = get_kombination_nl(iKomb - 1)
+    let kn = kontrollknoten_index[iKomb - 1] ?? -1
+    let kr = p_letzt.richtung
+    let ieq_k = kn >= 0 ? node[kn].L[kr] : -1
+    if (kn >= 0 && ieq_k < 0) { kn = -1 }       // Richtung gehalten: wie ohne Kontrollknoten
+
+    const erg: TLaststeigerung = {
+        schritte: [], lambda_ende: 0.0, gesteigert: p_letzt.aufbringen === 'steigern', lambda_max: p_letzt.lambda_max,
+        abbruch: '', kontroll_knoten: kn, kontroll_richtung: kr
+    }
+    let abbruch_text = ''
+    let zustaende = feder_zustaende_alle()
+
+    for (let gi = 0; gi < glieder.length; gi++) {
+        const k = glieder[gi]
+        const p = get_kombination_nl(k)
+        const letztes = gi === glieder.length - 1
+        const steigern = p.aufbringen === 'steigern'
+        let dlam = steigern ? p.dlambda : 1.0 / Math.max(1, p.n_schritte)
+        const lam_max = steigern ? p.lambda_max : 1.0
+        const dlam_min = dlam / 64.0
+        let lam = 0.0
+        let grund = ''
+
+        while (lam < lam_max - 1e-12 * lam_max) {
+            const lam_neu = Math.min(lam + dlam, lam_max)
+            setze(faktoren(k, lam_neu))
+            const r = iteriere(iKomb, false, false)
+            if (r.konvergiert) {
+                lam = lam_neu
+                for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].bestaetigen_schritt()
+                for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
+                if (ieq_k < 0) {
+                    // ohne Kontrollknoten: Freiheitsgrad mit der größten Verschiebung im ersten Schritt
+                    let umax = -1.0
+                    for (let i = 0; i < neq; i++) if (Math.abs(U_total[i]) > umax) { umax = Math.abs(U_total[i]); ieq_k = i }
+                    for (let n = 0; n < nnodes && kn < 0; n++) for (let j = 0; j < 3; j++) if (node[n].L[j] === ieq_k) { kn = n; kr = j }
+                    erg.kontroll_knoten = kn; erg.kontroll_richtung = kr
+                }
+                const neu = feder_zustaende_alle()
+                const ereignisse: string[] = []
+                for (const [stelle, z] of neu) {
+                    const alt = zustaende.get(stelle) ?? ''
+                    if (z !== alt && !(neutraler_zustand(z) && neutraler_zustand(alt))) ereignisse.push(stelle + ': ' + z)
+                }
+                zustaende = neu
+                erg.schritte.push({ kombi: k + 1, lambda: lam, u: ieq_k >= 0 ? U_total[ieq_k] : 0.0, ereignisse: ereignisse })
+            } else {
+                // zurück zum letzten konvergierten Stand
+                for (let i = 0; i < neq; i++) { u[i] = u_konv[i]; u_gesamt[i] = ug_konv[i]; U_total[i] = ut_konv[i] }
+                setze(faktoren(k, lam))
+                innere_kraefte(iKomb)
+                if (dlam / 2.0 >= dlam_min * (1.0 - 1e-12)) { dlam /= 2.0; continue }
+                grund = r.singulaer ? msg('Steifigkeitsmatrix nicht positiv definit') : msg('keine Konvergenz')
+                break
+            }
+        }
+
+        for (let j = 0; j < nlastfaelle; j++) f_fest[j] += lam * kombi_eingabe[k][j]
+        if (letztes) {
+            erg.lambda_ende = lam
+            erg.abbruch = grund
+            if (grund !== '' && !steigern) {
+                abbruch_text = '++++ ' + msg(str`Kombination ${k + 1}: die Last konnte nicht voll aufgebracht werden, erreicht λ = ${myFormat(lam, 3, 4)} (${grund})`) + ' ++++'
+                keineKonvergenzErreicht = true
+            } else if (grund !== '') {
+                abbruch_text = msg(str`Traglastfaktor λu = ${myFormat(lam, 3, 4)} (${grund} beim nächsten Schritt)`)
+            }
+        } else if (grund !== '') {
+            abbruch_text = '++++ ' + msg(str`Ausgangszustand Kombination ${k + 1} nicht erreicht (λ = ${myFormat(lam, 3, 4)}, ${grund}), Kombination ${iKomb} nicht gerechnet`) + ' ++++'
+            erg.abbruch = grund
+            keineKonvergenzErreicht = true
+            break
+        }
+    }
+    setze(f_fest)
+    return { ergebnis: erg, abbruch_text: abbruch_text }
+}
+
+//---------------------------------------------------------------------------------------------------------------
 //---------------------------------------------------------------------------------------------------------------
 
 function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivElement) {
@@ -4241,23 +4406,29 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     U_total = new Array(neq).fill(0.0)
 
 
-    for (let iKomb = 1; iKomb <= nkombinationen; iKomb++) {
+    const kombi_eingabe = kombiTabelle.map((z) => [...z])       // Faktoren aus der Eingabe (Zeilen werden überschrieben)
+    kombiTabelle_eingabe = kombi_eingabe
+    laststeigerung = Array(nkombinationen).fill(null)
+    let it_global = 0                   // Iterationen seit Beginn der Kombination (0: lineare Steifigkeit, Schiefstellung)
+    let ausgabe_iterationen = true
 
-        pg.fill(0.0)
-        u_last.fill(0.0);
+    // interne Kräfte, Stabendkräfte und Lagerkräfte zum Stand u
+    const innere_kraefte = (iKomb: number) => {
         R_internal.fill(0.0)
-        u.fill(0.0);
-        R_last.fill(0.0)
-        u_gesamt.fill(0.0)
-
-        for (ielem = 0; ielem < nelemTotal; ielem++) {
-            if (el[ielem].isActive) {
-                el[ielem].reset_element();
+        for (let inode = 0; inode < nnodesTotal; inode++) lagerkraft[inode].fill(0.0)
+        for (let ie = 0; ie < nelemTotal; ie++) {
+            if (el[ie].isActive) {
+                const force = el[ie].berechneInterneKraefte(ie, iKomb, it_global, u);
+                for (let k = 0; k < 6; k++) stabendkraefte.set(k + 1, ie + 1, iKomb, force[k]);
+                el[ie].berechneLagerkraefte();
             }
         }
+    }
 
-        console.log("\n***************  K O M B I N A T I O N ", iKomb, "\n\n")
-        write("\n***************  " + msg("Kombination").toUpperCase().split("").join(" ") + "   " + iKomb + "\n")
+    // Newton-Iteration für den Lastvektor mit den Faktoren in kombiTabelle[iKomb - 1] (Stufe 4: diese Zeile enthält
+    // die wirksamen Faktoren des Schritts). Ausgangspunkt ist der aktuelle Stand u, u_gesamt, R_internal.
+    // nur_schiefstellung: nur der erste Iterationsschritt (Schiefstellung aus der Eigenform bei der Gesamtlast).
+    const iteriere = (iKomb: number, nur_schiefstellung: boolean, melden: boolean): { konvergiert: boolean, singulaer: boolean } => {
 
         for (iter = 0; iter < n_iterationen; iter++) {
 
@@ -4274,7 +4445,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
                 if (el[ielem].isActive) {
 
-                    el[ielem].berechneElementsteifigkeitsmatrix(iter);
+                    el[ielem].berechneElementsteifigkeitsmatrix(it_global);
                     el[ielem].addiereElementsteifigkeitmatrix(stiff)
                     /*
                                         for (let ieload = 0; ieload < neloads; ieload++) {
@@ -4337,7 +4508,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
             //for (i = 0; i < neq; i++) R[i] -= pg[i]   // Schiefstellung
 
-            if (iter > 0) {
+            if (it_global > 0) {
 
                 let pel = new Array(10).fill(0.0)
                 //let FeStabvor = new Array(10).fill(0.0)   // Stabvorverformungen
@@ -4416,9 +4587,9 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                     "<br>" + msg('Mögliche Ursachen: Lasten zu hoch in dieser Kombination.') +
                     "<br>" + msg('Tritt die Meldung auch bei einer Berechnung nach Th. I. Ordnung auf, dann ist das System kinematisch.')
 
-                alertdialog('ok', question_Text);
+                if (melden) alertdialog('ok', question_Text);
 
-                return 1;
+                return { konvergiert: false, singulaer: true };
             }
 
 
@@ -4437,7 +4608,6 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             // console.log("dU[]", U_)
             // Rückrechnung
 
-            let force: number[] = Array(6)
             R_internal.fill(0.0)
 
             // Addiere Knotenverformungen, sofern vorhanden
@@ -4492,15 +4662,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
             //console.log("U_TOTAL", u, U_total)
 
-            for (ielem = 0; ielem < nelemTotal; ielem++) {
-                if (el[ielem].isActive) {
-                    force = el[ielem].berechneInterneKraefte(ielem, iKomb, iter, u);
-                    //console.log("force", force)
-                    for (i = 0; i < 6; i++) stabendkraefte.set(i + 1, ielem + 1, iKomb, force[i]);
-
-                    el[ielem].berechneLagerkraefte();
-                }
-            }
+            innere_kraefte(iKomb);
 
 
             // Überprüfe Konvergenz der Verformungen und Kräfte
@@ -4544,56 +4706,13 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 eps_force = 0.0
                 if (nenner !== 0.0) eps_force = zaehler / nenner;
 
-                write(msg(str`Toleranz in Iterationsschritt ${iter}`) + ', eps_disp = ' + myFormat(eps_disp, 5, 5, 1) + ', eps_force = ' + myFormat(eps_force, 5, 5, 1))
+                if (ausgabe_iterationen) write(msg(str`Toleranz in Iterationsschritt ${iter}`) + ', eps_disp = ' + myFormat(eps_disp, 5, 5, 1) + ', eps_force = ' + myFormat(eps_force, 5, 5, 1))
 
                 //for (let i = 0; i < neq; i++) R_internal[i] = R_[i];
 
             }
 
-            if ((iter === n_iterationen - 1) || (eps_disp < epsDisp_tol)) {
-                let disp = [3]
-                for (i = 0; i < nnodes; i++) {                      // Ausgabe der Verschiebungen der einzelnen Knoten im gedrehten Koordinatensystem
-                    for (j = 0; j < 3; j++) {
-                        let ieq = node[i].L[j]
-                        if (ieq === -1) {
-                            disp[j] = 0
-                        } else {
-                            // ?? disp[j] = u[ieq] * 1000     // Umrechnung in mm und mrad
-                            disp[j] = U_total[ieq] * 1000     // Umrechnung in mm und mrad
-                        }
-                    }
-
-                    for (j = 0; j < 3; j++) {
-                        disp_lf.set(i + 1, j + 1, iKomb, disp[j])
-                        if (Math.abs(disp[j]) > maxValue_komb[iKomb - 1].disp) maxValue_komb[iKomb - 1].disp = Math.abs(disp[j])
-                    }
-
-                    // Knotenverformungen wieder einarbeiten
-
-                    // for (j = 0; j < nNodeDisps; j++) {
-                    //     for (let ieload = 0; ieload < neloads; ieload++) {
-                    //         const index = eload[ieload].lf - 1
-                    //         if (kombiTabelle[iKomb - 1][index] !== 0.0) {
-                    //             if (nodeDisp0[j].node === i) {
-                    //                 //console.log("<<<<<<<<<<<<<<< nNodeDisps >>>>>>>>>>>>>", i, nodeDisp0[j].lf, iKomb)
-                    //                 if (nodeDisp0[j].dispx0 !== 0) {
-                    //                     disp[0] = nodeDisp0[j].dispx0 * kombiTabelle[iKomb - 1][index]
-                    //                 }
-                    //                 if (nodeDisp0[j].dispz0 !== 0) {
-                    //                     disp[1] = nodeDisp0[j].dispz0 * kombiTabelle[iKomb - 1][index]
-                    //                 }
-                    //                 if (nodeDisp0[j].phi0 !== 0) {
-                    //                     disp[2] = nodeDisp0[j].phi0 * kombiTabelle[iKomb - 1][index]
-                    //                 }
-                    //             }
-                    //         }
-                    //     }
-                    // }
-                    for (j = 0; j < 3; j++) disp_print.set(i + 1, j + 1, iKomb, disp[j])
-
-                }
-            }
-            if (iter === 0) {     // Schiefstellung
+            if (it_global === 0) {     // Schiefstellung
 
                 if (THIIO_flag === 0) {
                     pg.fill(0.0)
@@ -4650,13 +4769,116 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 }
             }
 
-            if (eps_disp < epsDisp_tol && eps_force < epsForce_tol) break;
+            it_global++
+
+            if (nur_schiefstellung) return { konvergiert: true, singulaer: false };
+            if (eps_disp < epsDisp_tol && eps_force < epsForce_tol) return { konvergiert: true, singulaer: false };
 
         }  // ende iter
+        return { konvergiert: false, singulaer: false };
+    }
 
-        // if (maxValue_u0[iKomb - 1].ieq >= 0) {
-        //     console.log("==== pg_max", maxValue_u0[iKomb - 1].ieq, maxValue_u0[iKomb - 1].u0, u0_komb[maxValue_u0[iKomb - 1].ieq][iKomb - 1])
-        // }
+    const knotenverformungen_speichern = (iKomb: number) => {
+            let disp = [3]
+            for (i = 0; i < nnodes; i++) {                      // Ausgabe der Verschiebungen der einzelnen Knoten im gedrehten Koordinatensystem
+                for (j = 0; j < 3; j++) {
+                    let ieq = node[i].L[j]
+                    if (ieq === -1) {
+                        disp[j] = 0
+                    } else {
+                        // ?? disp[j] = u[ieq] * 1000     // Umrechnung in mm und mrad
+                        disp[j] = U_total[ieq] * 1000     // Umrechnung in mm und mrad
+                    }
+                }
+
+                for (j = 0; j < 3; j++) {
+                    disp_lf.set(i + 1, j + 1, iKomb, disp[j])
+                    if (Math.abs(disp[j]) > maxValue_komb[iKomb - 1].disp) maxValue_komb[iKomb - 1].disp = Math.abs(disp[j])
+                }
+
+                // Knotenverformungen wieder einarbeiten
+
+                // for (j = 0; j < nNodeDisps; j++) {
+                //     for (let ieload = 0; ieload < neloads; ieload++) {
+                //         const index = eload[ieload].lf - 1
+                //         if (kombiTabelle[iKomb - 1][index] !== 0.0) {
+                //             if (nodeDisp0[j].node === i) {
+                //                 //console.log("<<<<<<<<<<<<<<< nNodeDisps >>>>>>>>>>>>>", i, nodeDisp0[j].lf, iKomb)
+                //                 if (nodeDisp0[j].dispx0 !== 0) {
+                //                     disp[0] = nodeDisp0[j].dispx0 * kombiTabelle[iKomb - 1][index]
+                //                 }
+                //                 if (nodeDisp0[j].dispz0 !== 0) {
+                //                     disp[1] = nodeDisp0[j].dispz0 * kombiTabelle[iKomb - 1][index]
+                //                 }
+                //                 if (nodeDisp0[j].phi0 !== 0) {
+                //                     disp[2] = nodeDisp0[j].phi0 * kombiTabelle[iKomb - 1][index]
+                //                 }
+                //             }
+                //         }
+                //     }
+                // }
+                for (j = 0; j < 3; j++) disp_print.set(i + 1, j + 1, iKomb, disp[j])
+
+            }
+        }
+
+    for (let iKomb = 1; iKomb <= nkombinationen; iKomb++) {
+
+        pg.fill(0.0)
+        u_last.fill(0.0);
+        R_internal.fill(0.0)
+        u.fill(0.0);
+        R_last.fill(0.0)
+        u_gesamt.fill(0.0)
+
+        for (ielem = 0; ielem < nelemTotal; ielem++) {
+            if (el[ielem].isActive) {
+                el[ielem].reset_element();
+            }
+        }
+
+        console.log("\n***************  K O M B I N A T I O N ", iKomb, "\n\n")
+        write("\n***************  " + msg("Kombination").toUpperCase().split("").join(" ") + "   " + iKomb + "\n")
+
+        // Kette der Kombinationen (Ausgangszustände) bis iKomb, Faktoren der Gesamtlast (alle λ = 1)
+        const glieder = kette(iKomb - 1, nkombinationen)
+        const trivial = glieder.length === 1 && ist_standard(get_kombination_nl(iKomb - 1))
+        const zeile = kombiTabelle[iKomb - 1]
+        const setze = (f: number[]) => { for (let j = 0; j < nlastfaelle; j++) zeile[j] = f[j] }
+        const f_ges = new Array(nlastfaelle).fill(0.0)
+        for (const k of glieder) for (let j = 0; j < nlastfaelle; j++) f_ges[j] += kombi_eingabe[k][j]
+        stabvorverformung_komb_berechnen(iKomb - 1, f_ges)
+
+        it_global = 0
+        ausgabe_iterationen = trivial
+        det_melden = trivial
+        let abbruch_text = ''
+
+        if (trivial) {
+
+            setze(f_ges)
+            const r = iteriere(iKomb, false, true)
+            if (r.singulaer) return 1;
+
+        } else {
+
+            if (THIIO_flag === 1) {
+                // Schiefstellung aus der Eigenform bei der Gesamtlast der Kette, danach wieder unbelastet
+                setze(f_ges)
+                const r = iteriere(iKomb, true, true)
+                if (r.singulaer) { det_melden = true; return 1; }
+                u.fill(0.0); u_gesamt.fill(0.0); u_last.fill(0.0)
+                for (ielem = 0; ielem < nelemTotal; ielem++) if (el[ielem].isActive) el[ielem].reset_element();
+                innere_kraefte(iKomb)
+            }
+
+            const erg = laststeigerung_rechnen(iKomb, glieder, kombi_eingabe, setze, iteriere, innere_kraefte, u, u_gesamt)
+            abbruch_text = erg.abbruch_text
+            laststeigerung[iKomb - 1] = erg.ergebnis
+            eps_disp = 0.0; eps_force = 0.0     // Meldungen stehen in der Schritttabelle
+        }
+
+        knotenverformungen_speichern(iKomb)
 
         for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
             if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iKomb - 1);
@@ -4716,18 +4938,24 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
         // Berechnung alpha_cr, Knickformen
 
-        if (THIIO_flag > 0 && neigv > 0) eigenwertberechnung(iKomb, stiff, stiff_sig, u, 1)
+        if (THIIO_flag > 0 && neigv > 0 && abbruch_text === '') eigenwertberechnung(iKomb, stiff, stiff_sig, u, 1)
 
         ausgabe(iKomb, newDiv)
 
-        if (eps_disp < epsDisp_tol) {
+        if (!trivial) {
+            const ls = laststeigerung[iKomb - 1]
+            if (ls) write(msg('Laststeigerung') + ': ' + ls.schritte.length + ' ' + msg('Schritte') + ', λ = ' + myFormat(ls.lambda_ende, 3, 4))
+            if (abbruch_text !== '') write(abbruch_text)
+        } else if (eps_disp < epsDisp_tol) {
             write(msg('Konvergenz bei den Verformungen erreicht, iter =') + ' ' + iter)
         } else {
             write('++++ ' + msg('keine Konvergenz bei den Verformungen erreicht, Anzahl der Iterationen erhöhen') + ' ++++')
             keineKonvergenzErreicht = true
         }
 
-        if (eps_force < epsForce_tol) {
+        if (!trivial) {
+            // Meldung steht oben
+        } else if (eps_force < epsForce_tol) {
             write(msg('Konvergenz bei den Kräften erreicht, iter =') + ' ' + iter)
         } else {
             write('++++ ' + msg('keine Konvergenz bei den Kräften erreicht, Anzahl der Iterationen erhöhen') + ' ++++')
@@ -4738,6 +4966,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
     }   //ende iKomb
 
+    det_melden = true
     return 0;
 }
 

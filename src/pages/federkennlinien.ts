@@ -270,6 +270,7 @@ export class FederPolygon implements Federgesetz {
     private pts: number[][] = []             // sortiert, mit Ursprung
     private hat_negativ = false
     private letzter = ''                     // Zustand beim letzten Aufruf
+    private gebrochen = false                // bestätigtes Versagen (Laststeigerung): bleibt ausgefallen
 
     constructor(punkte: number[][], spiegeln: boolean, private nach_plus: NachLetztemPunkt, private nach_minus: NachLetztemPunkt) {
         const pos = punkte.filter((p) => p[0] > 0.0).sort((a, b) => a[0] - b[0])
@@ -283,6 +284,7 @@ export class FederPolygon implements Federgesetz {
     }
 
     private auswerten(s: number): { F: number, cT: number, zustand: string } {
+        if (this.gebrochen) return { F: 0.0, cT: 0.0, zustand: msg('ausgefallen') }
         const p = this.pts, n = p.length
         const i0 = p.findIndex((q) => q[0] === 0.0)
         if (s > p[n - 1][0]) return this.danach(s, n - 1, n - 2, this.nach_plus, +1)
@@ -323,9 +325,9 @@ export class FederPolygon implements Federgesetz {
 
     kraft(s: number) { const v = this.auswerten(s); this.letzter = v.zustand; return v.F; }
     tangente(s: number) { const v = this.auswerten(s); this.letzter = v.zustand; return v.cT; }
-    bestaetigen(_s: number) { }
+    bestaetigen(s: number) { if (this.auswerten(s).zustand === msg('ausgefallen')) this.gebrochen = true; }
     zuruecksetzen() { }
-    anfangszustand() { this.letzter = ''; }
+    anfangszustand() { this.letzter = ''; this.gebrochen = false; }
     ist_plastisch() { return false; }
     ist_ausgefallen() { return this.letzter === msg('ausgefallen'); }
     ist_linear() { return false; }

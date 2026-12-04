@@ -314,4 +314,54 @@ a = m.knoten(0, 0); mi = m.knoten(4, 0); b = m.knoten(8, 0)
 for st in (m.stab(a, mi), m.stab(mi, b)): m.streckenlast(st, 1, 0, 10.0, 10.0)
 m.lager(a, (1, 1, 0)); m.lager(mi, (0, 0, 0), kz=1.0e5, feder=(None, "Pfahl", None), ausfall=(0, -1, 0))
 m.lager(b, (0, 1, 0)); m.save("t22b_lagerfeder_kennlinie.d2beam")
+
+# T23: Laststeigerung (Stufe 4), Sollwerte aus doku/theorie/sympy/fliessgelenk.py und nachrechnung/t23_nachrechnung.py
+def knl(ausgang=0, aufbringen="voll", n=1, dl=0.1, lmax=10.0, kk="", r=1):
+    return {"ausgangszustand": ausgang, "aufbringen": aufbringen, "n_schritte": n, "dlambda": dl, "lambda_max": lmax,
+            "kontrollknoten": kk, "richtung": r}
+# t23a: beidseitig eingespannter Träger L = 6 m, Fließgelenke M_pl = 100 kNm an A, C (bei L/3) und B,
+#       LF 1 Einzellast P = M_pl / L bei L/3, gesteigert -> lambda_u = 9 (Gelenke bei 6,75 / 8,68 / 9)
+m = M("t23a", nlf=1, kombis=[["K1", "1"]]); m.d["matprop_flag"] = "1"
+m.federkennlinie("Mpl", "M", 1.0e7, 100.0, -100.0)
+a = m.knoten(0, 0); c = m.knoten(2, 0); b = m.knoten(6, 0)
+m.stab(a, c, gelenk=(0, 0, 1, 0, 0, 1), feder=(None, None, "Mpl", None, None, "Mpl"))
+m.stab(c, b, gelenk=(0, 0, 0, 0, 0, 1), feder=(None, None, None, None, None, "Mpl"))
+m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1)); m.knotenlast(c, 1, 0.0, 100.0 / 6.0)
+m.d["kombination_nl"] = [knl(aufbringen="steigern", dl=0.25, lmax=20.0, kk="2", r=1)]
+m.save("t23a_traglast_einzellast.d2beam")
+# t23b: wie t23a mit Gleichlast q = M_pl / L² -> lambda_u = 16
+m = M("t23b", nlf=1, kombis=[["K1", "1"]]); m.d["matprop_flag"] = "1"
+m.federkennlinie("Mpl", "M", 1.0e7, 100.0, -100.0)
+a = m.knoten(0, 0); c = m.knoten(3, 0); b = m.knoten(6, 0)
+s1 = m.stab(a, c, gelenk=(0, 0, 1, 0, 0, 1), feder=(None, None, "Mpl", None, None, "Mpl"))
+s2 = m.stab(c, b, gelenk=(0, 0, 0, 0, 0, 1), feder=(None, None, None, None, None, "Mpl"))
+for st in (s1, s2): m.streckenlast(st, 1, 0, 100.0 / 36.0, 100.0 / 36.0)
+m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1))
+m.d["kombination_nl"] = [knl(aufbringen="steigern", dl=0.5, lmax=30.0, kk="2", r=1)]
+m.save("t23b_traglast_gleichlast.d2beam")
+# t23c/d: eingespannter Rahmen h = 4 m, L = 6 m, Fließgelenke M_pl = 100 kNm an beiden Fußpunkten, beiden Riegelenden
+#       und in Riegelmitte; LF 1 P = 100 kN in Riegelmitte (fest, K1 voll), LF 2 H = 10 kN am linken Rahmeneck,
+#       K2 = LF 2 mit Ausgangszustand K1 gesteigert -> kombinierter Mechanismus lambda_u = 7,5 (Th. I. O.);
+#       t23d dasselbe nach Th. II. O.
+for name, th2 in (("t23c_rahmen_kette", False), ("t23d_rahmen_kette_th2", True)):
+    m = M(name[:4], th2=th2, nlf=2, kombis=[["K1 fest", "1", ""], ["K2 Wind", "", "1"]]); m.d["matprop_flag"] = "1"
+    m.federkennlinie("Mpl", "M", 1.0e7, 100.0, -100.0)
+    A = m.knoten(0, 0); B = m.knoten(0, -4); C = m.knoten(3, -4); D = m.knoten(6, -4); E = m.knoten(6, 0)
+    m.stab(A, B, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Mpl", None, None, None))
+    m.stab(B, C, gelenk=(0, 0, 1, 0, 0, 1), feder=(None, None, "Mpl", None, None, "Mpl"))
+    m.stab(C, D, gelenk=(0, 0, 0, 0, 0, 1), feder=(None, None, None, None, None, "Mpl"))
+    m.stab(E, D, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Mpl", None, None, None))
+    m.lager(A, (1, 1, 1)); m.lager(E, (1, 1, 1))
+    m.knotenlast(C, 1, 0.0, 100.0); m.knotenlast(B, 2, 10.0, 0.0)
+    m.d["kombination_nl"] = [knl(), knl(ausgang=1, aufbringen="steigern", dl=0.5, lmax=20.0, kk="2", r=0)]
+    m.save(name + ".d2beam")
+# t23e: Kette mit linearem Verhalten = Superposition: Rahmen ohne Gelenke, K1 = LF 1 voll, K2 = LF 2 mit
+#       Ausgangszustand K1 in 4 Schritten, K3 = LF 1 + LF 2 in einem Schritt -> K2 und K3 gleich
+m = M("t23e", nlf=2, kombis=[["K1", "1", ""], ["K2", "", "1"], ["K3", "1", "1"]]); m.d["matprop_flag"] = "1"
+A = m.knoten(0, 0); B = m.knoten(0, -4); C = m.knoten(3, -4); D = m.knoten(6, -4); E = m.knoten(6, 0)
+m.stab(A, B); m.stab(B, C); m.stab(C, D); m.stab(E, D)
+m.lager(A, (1, 1, 1)); m.lager(E, (1, 1, 0))
+m.knotenlast(C, 1, 0.0, 100.0); m.knotenlast(B, 2, 10.0, 0.0)
+m.d["kombination_nl"] = [knl(), knl(ausgang=1, n=4), knl()]
+m.save("t23e_kette_superposition.d2beam")
 print("Modelle geschrieben")

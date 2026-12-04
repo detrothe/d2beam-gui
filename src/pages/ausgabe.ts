@@ -8,7 +8,7 @@ import {
     neigv,
     nodeDisp0Force,
     nelem,
-    nnodes, node,
+    nnodes, node, laststeigerung, type TLaststeigerung,
     THIIO_flag,
     disp_print,
     lagerkraft,
@@ -94,6 +94,8 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
     else tag.innerHTML = "<b>" + msg('Kombination') + " " + iLastfall + '</b>';
 
     newDiv?.appendChild(tag);
+
+    if (!(THIIO_flag === 0 && matprop_flag === 0)) ausgabe_laststeigerung(newDiv, iLastfall - 1)
 
     tag = document.createElement("p"); // <p></p>
     text = document.createTextNode("xxx");
@@ -941,6 +943,107 @@ function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: bool
             zelle(Number.isFinite(z.Fy) ? myFormat(z.Fy * faktor_einheit_kraft, 2, 2) : '-', "table_cell_right")
             if (mit_interaktion) zelle(z.interaktion ? myFormat(z.N * faktor_einheit_kraft, 2, 2) : '-', "table_cell_right")
         }
+    }
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function kurve_laststeigerung(ls: TLaststeigerung): { u: number, lambda: number }[] {
+    //-------------------------------------------------------------------------------------------------------
+    // Last-Verformungs-Kurve der letzten Kombination der Kette: Start bei λ = 0 mit der Verschiebung am Ende des
+    // Ausgangszustands, u in mm bzw. mrad
+    const letzte = ls.schritte.length > 0 ? ls.schritte[ls.schritte.length - 1].kombi : 0
+    const eigene = ls.schritte.filter((s) => s.kombi === letzte)
+    const vorher = ls.schritte.filter((s) => s.kombi !== letzte)
+    const u0 = vorher.length > 0 ? vorher[vorher.length - 1].u : 0.0
+    return [{ u: u0 * 1000.0, lambda: 0.0 }, ...eigene.map((s) => ({ u: s.u * 1000.0, lambda: s.lambda }))]
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function kontroll_text(ls: TLaststeigerung): string {
+    //-------------------------------------------------------------------------------------------------------
+    if (ls.kontroll_knoten < 0) return '-'
+    return ['u', 'w', 'φ'][ls.kontroll_richtung] + ' ' + msg('Knoten') + ' ' + (ls.kontroll_knoten + 1)
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function ausgabe_laststeigerung(newDiv: HTMLDivElement, index: number) {
+    //-------------------------------------------------------------------------------------------------------
+    // Schritte der Laststeigerung (Stufe 4), Traglastfaktor und Last-Verformungs-Kurve
+    const ls = laststeigerung[index]
+    if (!ls) return
+
+    const tag = document.createElement("p");
+    tag.innerHTML = "<b>" + msg('Laststeigerung') + "</b>"
+    newDiv?.appendChild(tag);
+
+    const table = document.createElement("TABLE") as HTMLTableElement;
+    table.setAttribute("class", "output_table");
+    table.style.border = 'none';
+    newDiv?.appendChild(table);
+    const row = table.createTHead().insertRow();
+    const kopf = (text: string, title: string) => {
+        const th = document.createElement("th");
+        th.innerHTML = text;
+        th.title = title;
+        th.setAttribute("class", "table_cell_center");
+        row.appendChild(th);
+    }
+    const einheit = ls.kontroll_richtung === 2 ? 'mrad' : 'mm'
+    kopf(msg("Schritt"), msg("Nummer des Lastschritts"))
+    kopf(msg("Kombination"), msg("Kombination der Kette, deren Lasten in diesem Schritt aufgebracht werden"))
+    kopf("λ", msg("Faktor auf die Lasten dieser Kombination; die Lasten der Ausgangszustände bleiben fest"))
+    kopf(kontroll_text(ls) + "&nbsp;[" + einheit + "]", msg("Verschiebung bzw. Verdrehung am Kontrollknoten"))
+    kopf(msg("Ereignisse"), msg("Federn, deren Zustand sich in diesem Schritt geändert hat"))
+
+    ls.schritte.forEach((sch, i) => {
+        const newRow = table.insertRow(-1);
+        const zelle = (text: string, klasse: string) => {
+            const cell = newRow.insertCell(-1);
+            cell.appendChild(document.createTextNode(text));
+            cell.setAttribute("class", klasse);
+        }
+        zelle(String(i + 1), "table_cell_center")
+        zelle('K' + sch.kombi, "table_cell_center")
+        zelle(myFormat(sch.lambda, 3, 4), "table_cell_right")
+        zelle(myFormat(sch.u * 1000.0, 3, 3), "table_cell_right")
+        zelle(sch.ereignisse.join('; '), "table_cell_center")
+        newRow.cells[4].style.whiteSpace = 'nowrap'
+    })
+
+    const p = document.createElement("p");
+    if (ls.gesteigert) {
+        if (ls.abbruch !== '') p.textContent = msg('Traglastfaktor') + ' λu = ' + myFormat(ls.lambda_ende, 3, 4) + ' (' + ls.abbruch + ' ' + msg('beim nächsten Schritt') + ')'
+        else p.textContent = msg('λmax erreicht') + ': λ = ' + myFormat(ls.lambda_ende, 3, 4)
+    } else {
+        p.textContent = ls.abbruch !== '' ? msg('Last nicht voll aufgebracht') + ': λ = ' + myFormat(ls.lambda_ende, 3, 4) + ' (' + ls.abbruch + ')'
+            : msg('Last voll aufgebracht')
+    }
+    newDiv?.appendChild(p);
+
+    // Last-Verformungs-Kurve als SVG
+    const kurve = kurve_laststeigerung(ls)
+    if (ls.gesteigert && kurve.length > 2) {
+        const B = 420, H = 270, rl = 50, rr = 15, ro = 28, ru = 40
+        const umin = Math.min(...kurve.map((k) => k.u), 0), umax = Math.max(...kurve.map((k) => k.u), 0)
+        const lmax = Math.max(...kurve.map((k) => k.lambda)) || 1.0
+        const du = (umax - umin) || 1.0
+        const X = (u: number) => rl + (u - umin) / du * (B - rl - rr)
+        const Y = (l: number) => H - ru - l / lmax * (H - ro - ru)
+        const pts = kurve.map((k) => X(k.u).toFixed(1) + ',' + Y(k.lambda).toFixed(1)).join(' ')
+        const div = document.createElement("div");
+        div.innerHTML = `<svg width="${B}" height="${H}" style="background:white;border:1px solid #ccc">
+            <line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
+            <line x1="${X(0)}" y1="${ro}" x2="${X(0)}" y2="${H - ru}" stroke="#888"/>
+            <polyline points="${pts}" fill="none" stroke="#1f5fbf" stroke-width="2"/>
+            ${kurve.map((k) => `<circle cx="${X(k.u).toFixed(1)}" cy="${Y(k.lambda).toFixed(1)}" r="2.5" fill="#1f5fbf"/>`).join('')}
+            <text x="${rl - 6}" y="${Y(lmax) + 4}" text-anchor="end" font-size="12">${myFormat(lmax, 2, 3)}</text>
+            <text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>
+            <text x="${rl}" y="16" text-anchor="middle" font-size="13">λ</text>
+            <text x="${X(umin)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(umin, 2, 2)}</text>
+            <text x="${X(umax)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(umax, 2, 2)}</text>
+            <text x="${(B + rl) / 2}" y="${H - 6}" text-anchor="middle" font-size="13">${kontroll_text(ls)} [${einheit}]</text>
+        </svg>`;
+        newDiv?.appendChild(div);
     }
 }
 

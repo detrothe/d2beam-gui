@@ -1,0 +1,269 @@
+// Kombinationen mit Ausgangszustand und Laststeigerung (Stufe 4): je Kombination eine Zeile mit Knopf, der den
+// Dialog öffnet. Steht im Tab Kombinationen unter der Tabelle (Daten in pages/kombination_nl.ts).
+
+import { LitElement, css, html } from 'lit';
+import { customElement, state } from 'lit/decorators.js';
+import { msg, localized } from '@lit/localize';
+
+import {
+   TKombinationNL,
+   get_kombination_nl,
+   ist_standard,
+   kombination_nl_text,
+   kombination_nl_zeilen_verschieben,
+} from '../pages/kombination_nl';
+import { berechnungErforderlich } from '../pages/globals';
+import { alertdialog } from '../pages/confirm_dialog';
+import { global_css } from '../styles/global-css';
+
+@localized()
+@customElement('dr-kombination-nl')
+export class drKombinationNL extends LitElement {
+   @state() private version = 0;
+   @state() private aufbringen: 'voll' | 'steigern' = 'voll';
+   @state() private index = 0;                   // Kombination im Dialog (0-basiert)
+
+   private zeilen_alt: string[][] = [];          // Inhalt der Kombinationstabelle beim letzten Abgleich
+
+   static get styles() {
+      return [global_css, css`
+         input,
+         select {
+            font-size: 1rem;
+         }
+
+         input {
+            width: 7rem;
+         }
+
+         select {
+            border-radius: 4px;
+            border-width: 1px;
+            padding: 0.3rem;
+         }
+
+         .liste {
+            margin-left: 0.5rem;
+         }
+
+         .zeile {
+            display: flex;
+            align-items: center;
+            margin: 2px 0;
+         }
+
+         .zeile sl-button {
+            min-width: 4rem;
+         }
+
+         .info {
+            margin-left: 0.75rem;
+            font-size: 0.875rem;
+         }
+
+         .hinweis {
+            font-size: 0.875rem;
+         }
+
+         td {
+            padding: 2px 4px;
+         }
+
+         dialog:not([open]) {
+            display: none;
+         }
+
+         dialog[open] {
+            width: 26rem;
+            background: light-dark(var(--dialog-open-light), var(--dialog-open-dark));
+            border: thin solid #e7c157;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            max-height: 90vh;
+            overflow-y: auto;
+         }
+
+         dialog::backdrop {
+            background: hsl(201 50% 40% /0.5);
+         }
+      `];
+   }
+
+   connectedCallback() {
+      super.connectedCallback();
+      // Zeilen der Kombinationstabelle gelöscht/eingefügt oder Texte geändert: Liste nachziehen
+      const root = this.getRootNode() as ShadowRoot;
+      setTimeout(() => {
+         const tab = root.getElementById?.('id_kombinationen_tabelle');
+         tab?.addEventListener('rows-changed', () => this.abgleichen());
+         tab?.addEventListener('input', () => { this.zeilen_alt = this.tabellenzeilen(); this.version++; });
+         this.zeilen_alt = this.tabellenzeilen();
+         this.version++;
+      }, 0);
+   }
+
+   private tabellenzeilen(): string[][] {
+      const root = this.getRootNode() as ShadowRoot;
+      const table = root.getElementById?.('id_kombinationen_tabelle')?.shadowRoot?.getElementById('mytable') as HTMLTableElement | null;
+      const zeilen: string[][] = [];
+      if (!table) return zeilen;
+      for (let i = 1; i < table.rows.length; i++) {
+         const z: string[] = [];
+         for (let j = 1; j < table.rows[i].cells.length; j++) {
+            z.push((table.rows[i].cells[j].firstElementChild as HTMLInputElement | null)?.value ?? '');
+         }
+         zeilen.push(z);
+      }
+      return zeilen;
+   }
+
+   private abgleichen() {
+      const neu = this.tabellenzeilen();
+      kombination_nl_zeilen_verschieben(this.zeilen_alt, neu);
+      this.zeilen_alt = neu;
+      this.version++;
+   }
+
+   /** nach Einlesen einer Datei, neuer Eingabe, Ändern der Zeilenzahl */
+   aktualisieren() {
+      setTimeout(() => {
+         this.zeilen_alt = this.tabellenzeilen();
+         this.version++;
+      }, 0);
+   }
+
+   render() {
+      void this.version;
+      const zeilen = this.tabellenzeilen();
+      return html`
+         <p><b>${msg('Ausgangszustand und Laststeigerung')}</b></p>
+         <p class="hinweis">
+            ${msg('Nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften. Eine Kombination kann vom Ende einer vorherigen Kombination ausgehen (deren Lasten bleiben stehen) und ihre eigenen Lasten voll aufbringen oder schrittweise steigern, bis λmax oder bis zum Versagen (Traglastfaktor).')}
+         </p>
+         <div class="liste">
+            ${zeilen.map((z, i) => {
+               const k = get_kombination_nl(i);
+               const name = z[0] ? ' (' + z[0] + ')' : '';
+               return html`<div class="zeile">
+                  <sl-button size="small" title=${msg('Ausgangszustand und Laststeigerung ändern')}
+                     @click=${() => this._aendern(i)}>K${i + 1}</sl-button>
+                  <span class="info">${name} ${ist_standard(k) && k.kontrollknoten === '' ? msg('unbelastet, voll') : kombination_nl_text(k)}</span>
+               </div>`;
+            })}
+         </div>
+
+         <dialog id="dialog_kombination_nl">
+            <h2>${msg('Kombination')} ${this.index + 1}</h2>
+            <table>
+               <tr>
+                  <td>${msg('Ausgangszustand')}</td>
+                  <td>
+                     <select id="id_ausgang">
+                        <option value="0">${msg('unbelastet')}</option>
+                        ${Array.from({ length: this.index }, (_, j) => html`<option value=${j + 1}>${msg('Ende von')} K${j + 1}</option>`)}
+                     </select>
+                  </td>
+               </tr>
+               <tr>
+                  <td>${msg('Lasten aufbringen')}</td>
+                  <td>
+                     <select id="id_aufbringen" @change=${this._aufbringen_geaendert}>
+                        <option value="voll">${msg('voll')}</option>
+                        <option value="steigern">${msg('steigern (Traglast)')}</option>
+                     </select>
+                  </td>
+               </tr>
+               <tr ?hidden=${this.aufbringen !== 'voll'}>
+                  <td>${msg('Anzahl Schritte')}</td>
+                  <td><input type="number" step="1" min="1" id="id_n" /></td>
+               </tr>
+               <tr ?hidden=${this.aufbringen !== 'steigern'}>
+                  <td>Δλ</td>
+                  <td><input type="number" step="any" id="id_dlambda" /></td>
+               </tr>
+               <tr ?hidden=${this.aufbringen !== 'steigern'}>
+                  <td>λ<sub>max</sub></td>
+                  <td><input type="number" step="any" id="id_lambda_max" /></td>
+               </tr>
+               <tr>
+                  <td>${msg('Kontrollknoten (ID)')}</td>
+                  <td><input type="text" id="id_kontrollknoten" /></td>
+               </tr>
+               <tr>
+                  <td>${msg('Richtung')}</td>
+                  <td>
+                     <select id="id_richtung">
+                        <option value="0">u (x)</option>
+                        <option value="1">w (z)</option>
+                        <option value="2">φ</option>
+                     </select>
+                  </td>
+               </tr>
+            </table>
+            <p class="hinweis">
+               ${msg('Beim Steigern werden die Lasten dieser Kombination mit λ = Δλ, 2Δλ, … multipliziert, die Lasten des Ausgangszustands bleiben fest. Konvergiert ein Schritt nicht, wird Δλ halbiert. Kontrollknoten: Verschiebung für die Last-Verformungs-Kurve (Knoten-ID aus dem Knotendialog); leer = größte Verschiebung.')}
+            </p>
+            <form method="dialog">
+               <sl-button @click=${this._ok}>${msg('ok')}</sl-button>
+               <sl-button @click=${this._abbruch}>${msg('Abbrechen')}</sl-button>
+            </form>
+         </dialog>
+      `;
+   }
+
+   private _el<T extends HTMLElement>(id: string): T {
+      return this.shadowRoot?.getElementById(id) as T;
+   }
+
+   private _dialog(): HTMLDialogElement {
+      return this._el<HTMLDialogElement>('dialog_kombination_nl');
+   }
+
+   private async _aendern(i: number) {
+      this.index = i;
+      const k = get_kombination_nl(i);
+      this.aufbringen = k.aufbringen;
+      await this.updateComplete;
+      this._el<HTMLSelectElement>('id_ausgang').value = String(k.ausgangszustand < i + 1 ? k.ausgangszustand : 0);
+      this._el<HTMLSelectElement>('id_aufbringen').value = k.aufbringen;
+      this._el<HTMLInputElement>('id_n').value = String(k.n_schritte);
+      this._el<HTMLInputElement>('id_dlambda').value = String(k.dlambda);
+      this._el<HTMLInputElement>('id_lambda_max').value = String(k.lambda_max);
+      this._el<HTMLInputElement>('id_kontrollknoten').value = k.kontrollknoten;
+      this._el<HTMLSelectElement>('id_richtung').value = String(k.richtung);
+      this._dialog().showModal();
+   }
+
+   private _aufbringen_geaendert() {
+      this.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as 'voll' | 'steigern';
+   }
+
+   private _ok() {
+      const zahl = (id: string) => Number(this._el<HTMLInputElement>(id).value.replace(/,/g, '.'));
+      const neu = new TKombinationNL();
+      neu.ausgangszustand = Number(this._el<HTMLSelectElement>('id_ausgang').value);
+      neu.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as 'voll' | 'steigern';
+      neu.n_schritte = Math.round(zahl('id_n'));
+      neu.dlambda = zahl('id_dlambda');
+      neu.lambda_max = zahl('id_lambda_max');
+      neu.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
+      neu.richtung = Number(this._el<HTMLSelectElement>('id_richtung').value);
+
+      if (!(neu.n_schritte >= 1)) { alertdialog('ok', msg('Die Anzahl der Schritte muss mindestens 1 sein.')); return; }
+      if (neu.aufbringen === 'steigern') {
+         if (!(neu.dlambda > 0)) { alertdialog('ok', msg('Δλ muss größer als null sein.')); return; }
+         if (!(neu.lambda_max >= neu.dlambda)) { alertdialog('ok', msg('λmax muss mindestens Δλ sein.')); return; }
+      }
+      if (neu.kontrollknoten !== '' && !(Number(neu.kontrollknoten) > 0)) {
+         alertdialog('ok', msg('Der Kontrollknoten ist die Knoten-ID (Zahl größer null) oder bleibt leer.')); return;
+      }
+      Object.assign(get_kombination_nl(this.index), neu);
+      berechnungErforderlich(true);
+      this.version++;
+      this._dialog().close('ok');
+   }
+
+   private _abbruch() {
+      this._dialog().close('cancel');
+   }
+}

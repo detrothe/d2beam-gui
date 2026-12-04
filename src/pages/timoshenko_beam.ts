@@ -176,6 +176,22 @@ export class CTimoshenko_beam extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
+    bestaetigen_schritt(): void {
+        for (const f of this.gelenkfedern) {
+            if (f.gesetz.ist_linear()) continue
+            f.gesetz.setze_normalkraft?.(f.N)
+            f.gesetz.bestaetigen(f.sigma * f.s)
+        }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    feder_zustaende(): { stelle: string, zustand: string }[] {
+        // Stelle ohne Elementnamen (setzt der Aufrufer davor): Na, Va, Ma, Ne, Ve, Me
+        return this.gelenkfedern.filter((f) => !f.gesetz.ist_linear())
+            .map((f) => ({ stelle: ['Na', 'Va', 'Ma', 'Ne', 'Ve', 'Me'][f.i], zustand: f.gesetz.zustand?.() ?? '' }))
+    }
+
+    //---------------------------------------------------------------------------------------------
     // Federgesetz im Elementsinn: F = sigma·F_K(sigma·s), c_T = F_K'(sigma·s)
     // Normalkraft N (Konvention I, Zug positiv) für die M-N-Interaktion vorher setzen
     private feder_kraft(f: { gesetz: Federgesetz, sigma: number, N: number }, s: number): number {
