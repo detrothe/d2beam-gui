@@ -198,7 +198,7 @@ e 0$ nehmen,
   nicht konvergiert.
 - *Fallende Äste* (negative Tangente): Bei reiner Laststeuerung ist der Gipfel der Kennlinie zugleich die Grenze
   der Rechnung. Lässt sich das System über den Gipfel hinaus verfolgen, braucht es später Weg- oder
-  Bogenlängensteuerung (Stufe 4 oder 5). Bis dahin: Meldung „Gipfel der Kennlinie überschritten“.
+  Bogenlängensteuerung (Wegsteuerung Stufe 4a). Bis dahin: Meldung „Gipfel der Kennlinie überschritten“.
 
 ### Iterationsstand und bestätigter Zustand
 
@@ -217,10 +217,7 @@ weitere Änderungen.
 $\mathbf R - \mathbf R_{\text{innen}}$ mit Tangentensteifigkeit. Das Federelement trägt $F_F(s)\,\mathbf b$ in
 `R_internal` und $c_T\,\mathbf b\mathbf b^T$ in die Steifigkeitsmatrix ein.
 
-**Laststeigerung (Stufe 4):** Eine Schleife über Lastschritte $\lambda_1 < \lambda_2 < \dots$ um die heutige
-Iteration herum. Nach jedem konvergierten Schritt `bestaetigen()` für alle Federn. Die Laststufen speichern. Wenn
-die Matrix singulär wird: Kette, Traglastfaktor ausgeben. Bei Polygonen kann der Schritt an der nächsten Ecke
-geteilt werden (event-to-event, exakt), sonst feste Schritte mit Iteration.
+**Laststeigerung (Stufe 4):** über Kombinationen mit Ausgangszustand, siehe nächsten Abschnitt.
 
 **Theorie II. Ordnung:** Die vorhandene Iteration über $N$ und die Iteration über die Federn laufen in derselben
 Schleife.
@@ -228,6 +225,73 @@ Schleife.
 **Knickeigenwerte:** mit der Tangentensteifigkeit $c_T$ im aktuellen Zustand.
 
 **Dynamik:** linear mit $c$ in $\mathbf K$. Nichtlinear später (FNA, siehe Ausbauziele).
+
+## Laststeigerung: Kombinationen mit Ausgangszustand (Stufe 4)
+
+Entschieden am 4. Dezember 2026, Vorbild sind die nichtlinearen statischen Lastfälle in ETABS/SAP2000
+(*Nonlinear Static* mit *Initial Conditions: Continue from State at End of Nonlinear Case*), in OpenSees dasselbe
+mit `loadConst` und neuem Lastmuster.
+
+**Warum:** Nicht jede Last soll gesteigert werden. Eigengewicht und Ausbaulasten stehen fest, veränderlich ist z. B.
+die Erdbebenlast. Weil plastische Federn vom Lastweg abhängen, gehört die feste Last zuerst aufgebracht und danach
+nur die veränderliche gesteigert (Pushover nach EC 8: erst Schwerelasten, dann horizontale Lastverteilung).
+
+**Eingabe:** Jede Kombination bekommt für die nichtlineare Rechnung zusätzlich
+
+- **Ausgangszustand:** „unbelastet“ (wie heute) oder „Ende von Kombination $k$“. Übernommen werden die Lasten von
+  $k$ (bleiben stehen), die Verformungen und die bestätigten Zustände aller Federgesetze. Erlaubt sind nur
+  Kombinationen mit kleinerer Nummer: Dann gibt es keine Kreise, und die Rechenreihenfolge ist die Nummernfolge.
+- **Aufbringen:**
+  - „voll“: die eigenen Lasten der Kombination in einem Schritt (wie heute), wahlweise in $n$ gleichen Schritten,
+  - „steigern“ (Laststeuerung): die eigenen Lasten mal $\lambda$, $\lambda = \Delta\lambda, 2\Delta\lambda, \dots$ bis
+    $\lambda_{max}$ oder bis zum Versagen,
+  - „Wegsteuerung“ (Stufe 4a): Kontrollknoten, Richtung und Zielverschiebung, $\lambda$ ergibt sich.
+- für die Last-Verformungs-Kurve: Kontrollknoten und Richtung (auch bei Laststeuerung).
+
+Ohne diese Angaben (unbelastet, voll) rechnet jede Kombination wie bisher, ältere Dateien ändern sich nicht.
+Fall „alles gleichmäßig steigern“ ist eine Kombination mit Ausgangszustand „unbelastet“ und „steigern“; Fall „nur
+einzelne Lastfälle steigern“ ist K1 = ständige Lasten, voll, und K2 = veränderliche Lasten, Ausgangszustand K1,
+steigern. In K2 stehen dann nur die veränderlichen Lastfälle mit ihren Faktoren.
+
+Im Tab Kombinationen sind das zwei zusätzliche Spalten je Kombination (nur bei „Materialeigenschaften
+nichtlinear“ sichtbar): Auswahl „Ausgangszustand“ und ein Knopf „Steigerung …“, der einen kleinen Dialog mit den
+Parametern öffnet ($\Delta\lambda$, $\lambda_{max}$, $n$, Kontrollknoten, Richtung). Die genaue Form wird bei der
+Umsetzung festgelegt.
+
+**Rechnung:** Lastvektor im Schritt $\mathbf R = \mathbf R_{\text{fest}} + \lambda\,\mathbf R_{\text{eigen}}$ mit
+$\mathbf R_{\text{fest}}$ = Gesamtlast am Ende der Ausgangskombination. Je Schritt Newton-Iteration wie heute, danach
+`bestaetigen()` für alle Federgesetze und den Schritt speichern. Konvergiert ein Schritt nicht, wird
+$\Delta\lambda$ halbiert (bis zu einer Mindestschrittweite). Abbruch bei $\lambda_{max}$, bei nicht positiv
+definiter Steifigkeitsmatrix oder ohne Konvergenz bei der Mindestschrittweite: $\lambda_u$ = letzter konvergierter
+Schritt. Optional später event-to-event: den Schritt an der nächsten Ecke eines Polygons bzw. am nächsten Fließen
+teilen, dann ist $\lambda_u$ exakt.
+
+Der Ausgangszustand wird zunächst nicht gespeichert und geladen, sondern die Kette wird neu gerechnet (für K2 mit
+Ausgangszustand K1 läuft erst K1). Das ist bei ebenen Stabwerken billig und braucht keine Schnittstelle zum Sichern
+der Zustände. Wird das später zu langsam (lange Ketten, Bauzustände), bekommen die Federgesetze
+`zustand_sichern()`/`zustand_laden()`.
+
+**Festhalten des Zustands:** Mit `bestaetigen()` werden plastische Verformungen ($s_{pl}$) und das Versagen nach dem
+letzten Polygonpunkt festgehalten (ausgefallen bleibt ausgefallen). Der Ausfall einer Knotenfeder (Abheben) bleibt
+umkehrbar: Die Feder wirkt wieder, wenn der Knoten zurückkommt.
+
+**Theorie II. Ordnung:** Die Schiefstellung aus der Eigenform wird einmal am Anfang der Kette bestimmt und bleibt
+über alle Schritte fest (genaue Regel bei der Umsetzung klären: aus der Last der ersten Kombination oder aus
+$\mathbf R_{\text{fest}} + \mathbf R_{\text{eigen}}$).
+
+**Wegsteuerung (Stufe 4a):** Zusätzliche Unbekannte $\lambda$ mit der Nebenbedingung $u_{\text{Kontroll}} =$ Vorgabe,
+gelöst wie bei Batoz-Dhatt mit zwei Lösungen je Iteration ($\mathbf K_T\,\delta\mathbf u_R = \mathbf R_{\text{eigen}}$,
+$\mathbf K_T\,\delta\mathbf u_r = \mathbf R - \mathbf R_{\text{innen}}$). Damit lassen sich fallende Äste verfolgen,
+die Pushover-Kurve läuft über das Maximum hinaus.
+
+**Ausgabe:** je Kombination wie heute der Endzustand (letzter konvergierter Schritt, mit allen Lasten der Kette),
+dazu bei Steigerung eine Tabelle der Schritte ($\lambda$, Kontrollverschiebung, Ereignisse: welche Feder fließt,
+fällt aus oder versagt), $\lambda_u$ und die Last-Verformungs-Kurve $\lambda$ über der Kontrollverschiebung
+(Pushover-Kurve) als Grafik im Tab Ergebnisse.
+
+**Später Bauzustände:** Dieselbe Kette, nur dass sich zwischen zwei Kombinationen das System ändern darf (Stäbe,
+Lager, Gelenke kommen hinzu oder fallen weg). Auch die nichtlineare Zeitverlaufsrechnung (FNA) startet von einem
+solchen Ausgangszustand (Schwerelast).
 
 ## Vorgegebene Knotenverformungen
 
@@ -305,11 +369,17 @@ Neue Version 7:
   `Npl_druck`, ggf. Punkte $\eta(N)$), Platz für Hysteresemodell,
 - je Stab zusätzlich `feder: (string | null)[6]` mit dem Namen der Kennlinie je Freigabe. `gelenk[i] = 1` bleibt
   gesetzt, damit ältere Programmversionen die Datei wenigstens mit Gelenken lesen.
+- je Lager zusätzlich `node.feder[3]`, `node.ausfall[3]` (Stufe 3a),
+- Stufe 4: eigene Liste `kombination_nl` parallel zu `combination` (nicht an die Zeilen von `combination` anhängen,
+  ältere Versionen lesen die Faktoren nach Spalten): je Kombination `ausgangszustand` (0 = unbelastet, sonst
+  Nummer), `aufbringen` (`voll` / `steigern` / `weg`), `n_schritte`, `dlambda`, `lambda_max`, `kontrollknoten`,
+  `richtung`, `u_ziel`. Fehlt die Liste: unbelastet, voll. Solange Version 7 nicht veröffentlicht ist, bleibt es bei 7.
 
 # Ausgabe
 
 - je Federgelenk und Kombination bzw. Laststufe: $s$, $F_F$, Zustand (elastisch / plastisch), $s_{pl}$,
-- bei Laststeigerung: Lastfaktor je Stufe, Reihenfolge der Fließgelenke, Traglastfaktor,
+- bei Laststeigerung: Lastfaktor je Stufe, Reihenfolge der Fließgelenke und Ausfälle, Traglastfaktor $\lambda_u$,
+  Last-Verformungs-Kurve (Pushover-Kurve) am Kontrollknoten,
 - Federn in der PDF-Ausgabe und im Tab Ausdruck.
 
 # Stufenplan
@@ -321,8 +391,10 @@ Neue Version 7:
 | 2a | M-N-Interaktion (Rechteck, I-Profil; Polygon $\eta(N)$ später) – umgesetzt, App-Test t20 | Stütze mit Normalkraft, Handrechnung $M_{pl,N}$ |
 | 3 | `FederPolygon` ohne Hysterese, waagerechter Anfangsast, Verhalten nach letztem Punkt, Polygon $\eta(N)$ – umgesetzt, App-Test t21 | Handrechnung mit zwei Knicken, Spiel am Anfang, Versagen |
 | 3a | Knotenfedern auf Federgesetze umstellen, Zugausfall – umgesetzt, App-Test t22 | Lager mit Zugausfall, Vergleich mit Handrechnung |
-| 4 | Laststeigerung mit `bestaetigen()`, Traglastfaktor | `fliessgelenk.py`, Laststeigerung ($\lambda_u = 9$ und $16$) |
-| 5 | Hysterese, Pushover, FNA | später |
+| 4 | Kombinationen mit Ausgangszustand, Laststeuerung mit `bestaetigen()`, Schrittweitenhalbierung, Traglastfaktor, Schritttabelle und Last-Verformungs-Kurve | `fliessgelenk.py` ($\lambda_u = 9$ und $16$); Rahmen mit fester Vertikallast und gesteigerter Horizontallast (Handrechnung Mechanismus); Kette „voll“ mit linearen Federn = Summe der Kombinationen |
+| 4a | Wegsteuerung (Kontrollknoten), fallende Äste | Polygon mit fallendem Ast, Kurve über das Maximum |
+| 5 | Hysterese, zyklischer Pushover, FNA | später |
+| – | Bauzustände (Systemänderung in der Kette) | später |
 
 Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
 
@@ -342,8 +414,14 @@ Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
    wird die Richtung, in der die Feder ausfällt, im Dialog ausgewählt (z. B. „fällt aus bei Abheben nach oben“),
    entschieden am 4. Dezember 2026.
 7. **Koppelfedern** (`koppelfeder.ts`) sind ein Relikt des Vorgängerprogramms und werden nicht berücksichtigt.
+8. **Laststeigerung über Kombinationen mit Ausgangszustand** (wie ETABS: nichtlinearer Lastfall setzt einen
+   anderen fort), nicht über Häkchen „steigern“ je Lastfall. Damit sind beide Fälle abgedeckt (alles steigern; feste
+   Lasten zuerst, dann nur veränderliche steigern), und Bauzustände sowie FNA können später darauf aufbauen.
 
 # Noch offen
 
 - Hysteresemodelle für Stufe 5 (Masing, Takeda, …).
-- Weg- oder Bogenlängensteuerung für fallende Äste.
+- Weg- oder Bogenlängensteuerung für fallende Äste: Wegsteuerung in Stufe 4a, Bogenlänge nur bei Bedarf
+  (Snap-back).
+- Schiefstellung bei Th. II. O. in einer Kette (siehe Stufe 4).
+- Form der Eingabe im Tab Kombinationen (Spalten oder Dialog).
