@@ -3163,7 +3163,7 @@ function draw_elementlasten(two: Two) {
 
     const color_load = '#9ba4d0';
 
-    if (THIIO_flag === 0) {
+    if (THIIO_flag === 0 && matprop_flag === 0) {     // lineare Rechnung: Lastfälle, dann Kombinationen
         if (iLastfall <= nlastfaelle) {
             //lf_index = iLastfall - 1
             nLoop = 1
@@ -3190,7 +3190,7 @@ function draw_elementlasten(two: Two) {
             nLoop = 0
         }
     }
-    else if (THIIO_flag === 1) {
+    else if (THIIO_flag === 1 || matprop_flag > 0) {   // Th. II. O. oder nichtlinear: nur Kombinationen
 
         if (iLastfall <= nkombinationen) {
             //lf_index = iLastfall - 1
@@ -3857,7 +3857,7 @@ function draw_knotenverformungen(two: Two) {
 
     let iLastfall = draw_lastfall
 
-    if (THIIO_flag === 0) {
+    if (THIIO_flag === 0 && matprop_flag === 0) {     // lineare Rechnung: Lastfälle, dann Kombinationen
         if (iLastfall <= nlastfaelle) {
             //lf_index = iLastfall - 1
             nLoop = 1
@@ -3884,7 +3884,7 @@ function draw_knotenverformungen(two: Two) {
             nLoop = 0
         }
     }
-    else if (THIIO_flag === 1) {
+    else if (THIIO_flag === 1 || matprop_flag > 0) {   // Th. II. O. oder nichtlinear: nur Kombinationen
 
         if (iLastfall <= nkombinationen) {
             //lf_index = iLastfall - 1
