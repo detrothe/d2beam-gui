@@ -10,6 +10,7 @@ import {
 } from "./rechnen"
 
 import { BubbleSort } from "./lib"
+import { Federgesetz, erzeuge_federgesetz, get_federkennlinie } from "./federkennlinien"
 import { TExtremaElement, TSGPunkt } from "./extremwerte"
 
 // Daten eines Lastfalls bzw. einer Kombination für die Auswertung der Schnittgrößen entlang des Stabes
@@ -63,6 +64,8 @@ export class CTimoshenko_beam extends CElement {
     lm: number[] = Array(10).fill(-2)
     gelenk: number[] = [0, 0, 0, 0, 0, 0]
     nGelenke = 0
+    // Federgelenke: Feder zwischen Gelenkfreiheitsgrad und Knoten, s = b^T u (u: Freiheitsgrade des Elements)
+    gelenkfedern: { i: number, name: string, b: number[], gesetz: Federgesetz, s: number }[] = []
     cosinus = 0.0
     sinus = 0.0
     alpha = 0.0
@@ -366,6 +369,26 @@ export class CTimoshenko_beam extends CElement {
         this.TfG2L[5][3] = -this.aR * t43
         this.TfG2L[5][4] = -this.aR * t44
         this.TfG2L[5][5] = 1.0
+
+        // Federgelenke: b = e_G - r_i, r_i = ursprüngliche Zeile i von S·T (vor dem Ersetzen durch das Gelenk)
+        this.gelenkfedern = []
+        {
+            const r: number[][] = [
+                [t00, t01, 0.0], [t10, t11, -this.aL], [0.0, 0.0, 1.0],
+                [t33, t34, 0.0], [t43, t44, this.aR], [0.0, 0.0, 1.0]]
+            let indG = 5
+            for (let i = 0; i < 6; i++) {
+                if (this.gelenk[i] <= 0) continue
+                indG++
+                const kennlinie = get_federkennlinie(element[ielem].feder[i])
+                if (!kennlinie) continue
+                const b = new Array(this.neqeG).fill(0.0)
+                const off = i < 3 ? 0 : 3
+                for (let j = 0; j < 3; j++) b[off + j] = -r[i][j]
+                b[indG] = 1.0
+                this.gelenkfedern.push({ i: i, name: kennlinie.name, b: b, gesetz: erzeuge_federgesetz(kennlinie), s: 0.0 })
+            }
+        }
 
         {   // auch gebettete Balken mit voller Ausgabeteilung (früher nur Anfang und Ende)
             // Voreinstellung gilt für den ganzen Eingabestab: Teilelemente erhalten anteilig weniger
@@ -757,6 +780,15 @@ export class CTimoshenko_beam extends CElement {
                 }
                 // this.estiff[j][k] = sum
                 this.estiffG[j][k] = sum
+            }
+        }
+
+        // Federgelenke: c_T · b · b^T
+        for (const f of this.gelenkfedern) {
+            const cT = f.gesetz.tangente(f.s)
+            for (j = 0; j < this.neqeG; j++) {
+                if (f.b[j] === 0.0) continue
+                for (k = 0; k < this.neqeG; k++) this.estiffG[j][k] += cT * f.b[j] * f.b[k]
             }
         }
 
@@ -1319,6 +1351,21 @@ export class CTimoshenko_beam extends CElement {
                 sum += this.transU[k][j] * eload[ieload].re[k]
             }
             eload[ieload].el_r[j] = sum
+        }
+
+        // vorgegebene Knotenverformung spannt die Federgelenke: Anteil c·b·(b^T d0), d0 nur in den Knotenspalten
+        if (eload[ieload].art === 8 && this.gelenkfedern.length > 0) {
+            const d0 = new Array(this.neqeG).fill(0.0)
+            const off = (eload[ieload].node0 === this.nod1) ? 0 : 3
+            d0[off] = eload[ieload].dispx0
+            d0[off + 1] = eload[ieload].dispz0
+            d0[off + 2] = eload[ieload].phi0
+            for (const f of this.gelenkfedern) {
+                let sb = 0.0
+                for (let j = 0; j < this.neqeG; j++) sb += f.b[j] * d0[j]
+                const c = f.gesetz.tangente(f.s)
+                for (let j = 0; j < this.neqeG; j++) eload[ieload].el_r[j] += c * f.b[j] * sb
+            }
         }
 
         //console.log("elementload global ", eload[ieload].el_r)
@@ -2469,6 +2516,28 @@ export class CTimoshenko_beam extends CElement {
                 for (let i = 0; i < this.nTeilungen; i++) Vx[i] = this.Vb_komb[iLastf][i]
             }
         }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    get_gelenkfeder_werte(index: number, kombi: boolean) {
+        // Federkraft F und Federverformung s je Federgelenk. Aus dem Gleichgewicht am Gelenkfreiheitsgrad ist
+        // F = -f_i (Stabendgröße, Konvention II), also am Stabanfang F = Schnittgröße(0), am Stabende F = -Schnittgröße(L)
+        // (Konvention I, Gleichgewichtsschnittgrößen). s = F / c (linear).
+        const werte: { i: number, name: string, c: number, F: number, s: number }[] = []
+        if (this.gelenkfedern.length === 0) return werte
+        const linear = THIIO_flag === 0 && matprop_flag === 0
+        const N = linear && !kombi ? this.N_[index] : this.N_komb[index]
+        const V = linear && !kombi ? this.V_[index] : this.V_komb[index]
+        const M = linear && !kombi ? this.M_[index] : this.M_komb[index]
+        if (!N || !V || !M) return werte
+        const last = this.nTeilungen - 1
+        for (const f of this.gelenkfedern) {
+            const sg = [N, V, M][f.i % 3]
+            const F = f.i < 3 ? sg[0] : -sg[last]
+            const c = f.gesetz.tangente(f.s)
+            werte.push({ i: f.i, name: f.name, c: c, F: F, s: c !== 0.0 ? F / c : 0.0 })
+        }
+        return werte
     }
 
     //---------------------------------------------------------------------------------------------

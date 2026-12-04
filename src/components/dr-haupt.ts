@@ -259,6 +259,10 @@ export class drHaupt extends LitElement {
 
   //static styles = [global_css];
   static styles = [global_css, css`
+  h3.abschnitt {
+    margin: 1.5rem 0 0.5rem 0.75rem;
+    font-size: 1.15rem;
+  }
   :host {
     display: block;
     height: 100dvh;
@@ -553,8 +557,9 @@ export class drHaupt extends LitElement {
       <sl-tab-panel id="id_tab_querschnitt" name="tab-querschnitte">
 
 
+        <h3 class="abschnitt">${msg('Querschnitte')}</h3>
         <p>
-          <br />&nbsp;&nbsp;
+          &nbsp;&nbsp;
           <sl-button id="open-dialog_rechteck" @click="${click_neuer_querschnitt_rechteck}">${msg('neuer Querschnitt')}</sl-button>
           <br /><br />
         </p>
@@ -565,6 +570,9 @@ export class drHaupt extends LitElement {
           </sl-tree-item>
 
         </sl-tree>
+
+        <h3 class="abschnitt">${msg('Federn')}</h3>
+        <dr-federkennlinien id="id_federkennlinien"></dr-federkennlinien>
 
         <!-- <dr-layerquerschnitt id="id_dialog"></dr-layerquerschnitt> -->
         <dr-rechteckquerschnitt id="id_dialog_rechteck"></dr-rechteckquerschnitt>

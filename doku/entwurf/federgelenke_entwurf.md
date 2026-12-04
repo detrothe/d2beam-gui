@@ -72,6 +72,18 @@ Vorteile:
   `reset_element`, `berechneElementlasten`).
 - Für FNA später sind die nichtlinearen Teile sauber getrennt: Es sind genau die Federelemente.
 
+**Umsetzung in Stufe 1 (abweichend vom Vorschlag):** Die Feder steckt im Stabelement selbst. `CTimoshenko_beam`
+hat eine Liste `gelenkfedern` mit je Federgelenk der Freigabe $i$, dem Namen der Kennlinie, dem Vektor $\mathbf b$
+(Länge `neqeG`, im globalen System), dem Federgesetz und der Federverformung $s$. Der Stab addiert
+$c_T\,\mathbf b\,\mathbf b^T$ zu `estiffG` und bei vorgegebener Knotenverformung (Lastart 8) $c\,\mathbf b\,
+(\mathbf b^T\mathbf d_0)$ zu `el_r`. Ausgabe über `get_gelenkfeder_werte()`.
+
+Grund: kein Eingriff in die Elementzählung und in `el[]` (Indizes für Ausgabe, Grafik, Elementnamen, Knotenfedern,
+Koppelfedern). Damit funktionieren Th. II. O., Knicken und Dynamik ohne weitere Änderungen, weil die Feder in
+`estiffG` enthalten ist. Die Schnittstelle `Federgesetz` ist dieselbe; für Stufe 2 (Kraft $F(s)\,\mathbf b$ in
+den inneren Kräften) und für FNA lassen sich die Federn über `gelenkfedern` aller Stäbe genauso einsammeln. Ein
+späteres Element mit inneren Knoten bekommt dieselbe Liste.
+
 ## Federgesetz als austauschbares Objekt mit Zustand
 
 Das Federelement rechnet nur mit $s$. Kraft und Tangente liefert ein Federgesetz. Skizze der Schnittstelle (kein
@@ -262,7 +274,7 @@ Neue Version 7:
 
 | Stufe | Inhalt | Prüfung |
 |---|---|---|
-| 1 | `CGelenkfeder` mit `FederLinear`, Eingabe, Dateiformat, Ausgabe | `federgelenk_kontrolle_*.py`, $\mathbf K_e$ aus `federgelenk_Ke_*.py` |
+| 1 | `FederLinear` im Stabelement (`gelenkfedern`), Eingabe, Dateiformat 7, Ausgabe – umgesetzt, App-Test t17 | `federgelenk_kontrolle_*.py`, $\mathbf K_e$ aus `federgelenk_Ke_*.py` |
 | 2 | `FederElastoPlastisch` in `nonlinear()` (feste Last, Newton) | `fliessgelenk.py`, Zustandsiteration |
 | 2a | M-N-Interaktion | Stütze mit Normalkraft, Handrechnung $M_{pl,N}$ |
 | 3 | `FederPolygon` ohne Hysterese, waagerechter Anfangsast, Verhalten nach letztem Punkt | Handrechnung mit zwei Knicken, Spiel am Anfang, Versagen |

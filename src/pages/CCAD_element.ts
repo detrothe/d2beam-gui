@@ -75,6 +75,7 @@ export class TCAD_Stab extends TCAD_Element {
     name_querschnitt = ''
     nGelenke = 0
     gelenk = [0, 0, 0, 0, 0, 0]
+    feder: (string | null)[] = [null, null, null, null, null, null]   // Name der Federkennlinie je Gelenk (nur mit gelenk[i] = 1)
     sinus = 0.0
     cosinus = 1.0
     alpha = 0.0
@@ -114,9 +115,23 @@ export class TCAD_Stab extends TCAD_Element {
                 this.gelenk[i] = 1;
                 this.nGelenke++;
             }
-            else this.gelenk[i] = 0;
+            else {
+                this.gelenk[i] = 0;
+                this.feder[i] = null;           // Feder nur an Gelenken
+            }
         }
 
+    }
+
+    //―――――――――――――――――――――――――――――――――――――――――――――
+    set_federn(feder: (string | null)[]) {
+        // feder[i] = Name der Kennlinie oder null; nur wirksam, wenn gelenk[i] = 1
+        for (let i = 0; i < 6; i++) this.feder[i] = this.gelenk[i] === 1 ? (feder[i] || null) : null;
+    }
+
+    //―――――――――――――――――――――――――――――――――――――――――――――
+    get_federn(): (string | null)[] {
+        return [...this.feder];
     }
 
     //―――――――――――――――――――――――――――――――――――――――――――――

@@ -1,3 +1,4 @@
+import { art_der_freigabe, get_federkennlinie } from './federkennlinien';
 import { el_name, set_elementnamen } from './elementnamen';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
@@ -185,6 +186,23 @@ export function cad_rechnen() {
             if (L > 1e-12 && L_el <= 1e-9) {
                 write(msg(str`Stab ${obj.elNo}: die starren Enden sind zusammen nicht kürzer als der Stab`))
                 fatal_error = true; anzahl_fehler_cad++;
+            }
+
+            // Federgelenke: Kennlinie muss existieren und zur Freigabe (N, V, M) passen
+            if (System !== FACHWERK && obj.get_stabtyp() === 0) {
+                for (let i = 0; i < 6; i++) {
+                    const name = obj.gelenk[i] === 1 ? obj.feder?.[i] : null
+                    if (!name) continue
+                    const kennlinie = get_federkennlinie(name)
+                    const freigabe = ['Na', 'Va', 'Ma', 'Ne', 'Ve', 'Me'][i]
+                    if (!kennlinie) {
+                        write(msg(str`Stab ${obj.elNo}: die Federkennlinie ${name} am Gelenk ${freigabe} gibt es nicht`))
+                        fatal_error = true; anzahl_fehler_cad++;
+                    } else if (kennlinie.art !== art_der_freigabe(i)) {
+                        write(msg(str`Stab ${obj.elNo}: die Federkennlinie ${name} (${kennlinie.art}) passt nicht zum Gelenk ${freigabe}`))
+                        fatal_error = true; anzahl_fehler_cad++;
+                    }
+                }
             }
 
             let teilung = { xs: [0.0, Math.max(L_el, 0.0)], feste: [0.0, Math.max(L_el, 0.0)], hinweise: [] as string[] }
@@ -425,6 +443,7 @@ export function cad_rechnen() {
                 for (let i = 0; i < 6; i++) {
                     const am_ende = i < 3 ? erstes : letztes
                     element[ielem].gelenk[i] = am_ende ? obj.gelenk[i] : 0
+                    element[ielem].feder[i] = (am_ende && obj.gelenk[i] === 1) ? (obj.feder?.[i] ?? null) : null
                     if (element[ielem].gelenk[i] === 1) nGelenke++
                 }
                 element[ielem].nGelenke = nGelenke;

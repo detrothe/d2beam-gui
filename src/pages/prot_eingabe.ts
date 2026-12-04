@@ -14,6 +14,7 @@ import {
 } from "./rechnen";
 
 import { nQuerschnittSets, querschnittset } from "./querschnitte"
+import { federkennlinien, einheit_federsteifigkeit } from "./federkennlinien";
 
 import { testNumber, myFormat, write } from "./utility";
 
@@ -244,6 +245,38 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
             }
         }
     }
+
+    if (System === 0 && federkennlinien.length > 0) {
+        // Federkennlinien der Federgelenke
+        let tag = document.createElement("p");
+        tag.innerHTML = "<b>" + msg('Federkennlinien') + "</b>";
+        newDiv?.appendChild(tag);
+
+        const table = document.createElement("TABLE") as HTMLTableElement;
+        table.setAttribute("id", "id_table_ein_federkennlinien");
+        table.setAttribute("class", "output_table_ein");
+        table.style.border = "none";
+        newDiv?.appendChild(table);
+
+        const kopf = ["Name", msg('Art'), msg('Kennlinie'), "c"];
+        const row = table.createTHead().insertRow();
+        for (const k of kopf) {
+            const th = document.createElement("th");
+            th.innerHTML = k;
+            th.setAttribute("class", "table_ein_cell_center");
+            row.appendChild(th);
+        }
+        for (const k of federkennlinien) {
+            const newRow = table.insertRow(-1);
+            const zellen = [k.name, k.art, msg('linear elastisch'), myFormat(k.c, 0, 6) + " " + einheit_federsteifigkeit(k.art)];
+            zellen.forEach((z, i) => {
+                const cell = newRow.insertCell(i);
+                cell.appendChild(document.createTextNode(z));
+                cell.setAttribute("class", i === 3 ? "table_cell_right" : "table_ein_cell_center");
+            });
+        }
+    }
+
     let ne = 6
     if (System === 0) {
         for (let i = 0; i < nelem_Balken; i++) {
@@ -412,6 +445,8 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
                     newCell = newRow.insertCell(j + 3); // Insert a cell in the row at index 1
                     if (stab[i].gelenk[j - 1] === 0) {
                         newText = document.createTextNode("-");
+                    } else if (stab[i].feder?.[j - 1]) {
+                        newText = document.createTextNode(String(stab[i].feder[j - 1]));   // Federgelenk: Kennlinie
                     } else {
                         newText = document.createTextNode("ʘ");
                     }

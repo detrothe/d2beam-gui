@@ -1,6 +1,7 @@
 
 console.log("Anfang haupt_2.ts")
 
+import { federkennlinien_anzeige_aktualisieren, federkennlinien_loeschen } from './federkennlinien';
 import SlSelect from '@shoelace-style/shoelace/dist/components/select/select.js';
 
 import './globals';
@@ -325,6 +326,9 @@ export function clearTables() {
 
     removeAll_def_querschnitt(); // lösche Querschnitte in Button in Tab System
     set_querschnitts_zaehler(0);
+
+    federkennlinien_loeschen();
+    federkennlinien_anzeige_aktualisieren();
 
     two_cad_clear();
   }

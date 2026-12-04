@@ -1,5 +1,6 @@
 //import './listener.js';
 
+import { federkennlinien_anzeige_aktualisieren, federkennlinien_aus_datei, federkennlinien_fuer_datei } from './federkennlinien';
 import '@shoelace-style/shoelace/dist/components/select/select.js';
 
 import { alertdialog, confirmdialog } from "./confirm_dialog"
@@ -90,7 +91,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 6;
+const DATEI_VERSION = 7;
 
 // import { capabilities, isAbortError } from './saveFile'
 
@@ -432,6 +433,9 @@ export function read_daten(eingabedaten: string): boolean {
             }
         }
         get_max_querschnittszaehler();
+
+        federkennlinien_aus_datei(jobj.federkennlinien);    // ab Version 7
+        federkennlinien_anzeige_aktualisieren();
 
         // {
         //     let el = document.getElementById('id_nnodedisps_tabelle_gui') as HTMLElement;
@@ -1091,6 +1095,7 @@ export function str_inputToJSON() {
                                     //    Einzellast.Px/Pz/alpha/stabbezug statt P
                                     //    Stabvorverformung.eingabeart (0: Stich, 1: drei Ordinaten)
                                     //    drehmasse ('true'/'false', Drehträgheit in der Massenmatrix; fehlt = 'false')
+                                    // 7: federkennlinien (Liste), Stab.feder[6] (Name der Kennlinie je Gelenk oder null)
 
             system: system,
             dateiname: currentFilename,
@@ -1138,6 +1143,7 @@ export function str_inputToJSON() {
             combination: kombination,
             qsclassname: qsClassName,
             qswerte: qsWerte,
+            federkennlinien: federkennlinien_fuer_datei(),
             cadNodes: CADNodes,
             elements: elements,
             max_value_lasten: max_value_lasten,

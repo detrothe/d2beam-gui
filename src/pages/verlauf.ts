@@ -17,6 +17,8 @@ import { berechnungErforderlich, set_aenderungs_hook } from './globals';
 import { querschnittset } from './querschnitte';
 import { alertdialog } from './confirm_dialog';
 import { CAD_STAB } from './cad';
+import { set_federkennlinien_hooks } from './federkennlinien';
+import type { TCAD_Stab } from './CCAD_element';
 
 const MAX_SCHRITTE = 200;
 
@@ -214,3 +216,29 @@ export function verlauf_querschnitt_umbenannt(alt: string, neu: string) {
         }
     }
 }
+
+//------------------------------------------------------------------------------------------------
+export function verlauf_federkennlinie_umbenannt(alt: string, neu: string) {
+    //--------------------------------------------------------------------------------------------
+    // wie beim Querschnitt: Umbenennen gilt für alle gemerkten Stände
+    for (let i = 0; i < staende.length; i++) {
+        const z = JSON.parse(staende[i]);
+        let geaendert = false;
+        for (const e of z.elements) {
+            if (e.className === 'TCAD_Stab' && Array.isArray(e.feder)) {
+                for (let j = 0; j < e.feder.length; j++) {
+                    if (e.feder[j] === alt) { e.feder[j] = neu; geaendert = true; }
+                }
+            }
+        }
+        if (geaendert) {
+            staende[i] = JSON.stringify(z);
+            schluessel[i] = JSON.stringify(z, ersetzer_schluessel);
+        }
+    }
+}
+
+// Zugriff der Federkennlinien auf die Stäbe und den Verlauf (federkennlinien.ts importiert nichts aus cad)
+set_federkennlinien_hooks(
+    () => { const s: TCAD_Stab[] = []; for (const obj of list) if (obj.elTyp === CAD_STAB) s.push(obj as TCAD_Stab); return s; },
+    verlauf_federkennlinie_umbenannt);

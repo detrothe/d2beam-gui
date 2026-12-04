@@ -33,6 +33,7 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
             obj.aR = elements[i].aR;
             obj.nGelenke = elements[i].nGelenke;
             obj.gelenk = elements[i].gelenk;
+            obj.feder = Array.isArray(elements[i].feder) ? [...elements[i].feder] : [null, null, null, null, null, null];   // ab Version 7
             obj.sinus = elements[i].sinus;
             obj.cosinus = elements[i].cosinus;
             obj.alpha = elements[i].alpha;

@@ -1,4 +1,4 @@
-import { msg } from '@lit/localize';
+import { msg, str } from '@lit/localize';
 import { drDialogEdit_selected_elementlasten } from "../components/dr-dialog_edit_selected_elementlasten"
 import { drDialogEdit_selected_staebe } from "../components/dr-dialog_edit_selected_staebe"
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten"
@@ -17,6 +17,7 @@ import { add_cad_node, add_element_nodes, find_nearest_stab_node, get_cad_node_X
 import { TCAD_Element, TCAD_ElLast, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"
 import { berechnungErforderlich } from "./globals"
 import { querschnittset } from "./querschnitte"
+import { federkennlinie_in_staeben_ersetzen, federkennlinien, get_federkennlinie } from "./federkennlinien"
 import { System, TLoads, TMass, TNode } from "./rechnen"
 import { alertdialog } from "./confirm_dialog"
 
@@ -193,6 +194,7 @@ export function copy_selected(dx0: number, dz0: number) {
                         stab_obj.aR = (obj as TCAD_Stab).aR;
                         stab_obj.nGelenke = (obj as TCAD_Stab).nGelenke;
                         for (let j = 0; j < 6; j++)  stab_obj.gelenk[j] = (obj as TCAD_Stab).gelenk[j];
+                        for (let j = 0; j < 6; j++)  stab_obj.feder[j] = (obj as TCAD_Stab).feder[j];
                         stab_obj.sinus = (obj as TCAD_Stab).sinus;
                         stab_obj.cosinus = (obj as TCAD_Stab).cosinus;
                         stab_obj.alpha = (obj as TCAD_Stab).alpha;
@@ -965,7 +967,7 @@ function showDialog_edit_selected_staebe(nStaebe: number): HTMLDialogElement | n
     if (!el || !dlg || !stab) return null;
 
     const names = querschnittset.map((q) => q.name);
-    el.init(nStaebe, System === 0, stab.nTeil, names, stab.get_name_querschnitt()).then(() => {
+    el.init(nStaebe, System === 0, stab.nTeil, names, stab.get_name_querschnitt(), federkennlinien.map((k) => k.name)).then(() => {
         dlg.addEventListener("close", dialog_edit_selected_staebe_closed, { once: true });
         el.show();
     });
@@ -1006,12 +1008,33 @@ function dialog_edit_selected_staebe_closed(this: HTMLDialogElement) {
     else if (option === 2) {
         showDialog_stab_eigenschaften_selektiert();
     }
+    else if (option === 3) {
+        showDialog_stab_eigenschaften_selektiert(true);
+    }
+    else if (option === 4) {
+        const { alt, neu } = el.get_federtausch();
+        if (alt === '' || alt === neu) return;
+        if (get_federkennlinie(alt)?.art !== get_federkennlinie(neu)?.art) {
+            alertdialog('ok', msg('Die beiden Kennlinien gehören zu verschiedenen Arten (N, V, M) und können nicht ausgetauscht werden.'));
+            return;
+        }
+        const anzahl = federkennlinie_in_staeben_ersetzen(alt, neu, true);
+        if (anzahl === 0) {
+            alertdialog('ok', msg(str`Die Kennlinie ${alt} wird an den selektierten Stäben nicht verwendet.`));
+            return;
+        }
+        berechnungErforderlich(true);
+        init_cad(2);
+    }
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function showDialog_stab_eigenschaften_selektiert() {
+let nur_gelenke_aendern = false;   // Dialog Stab-Eigenschaften: nur Gelenke und Federn übernehmen
+
+function showDialog_stab_eigenschaften_selektiert(nur_gelenke = false) {
     //------------------------------------------------------------------------------------------------------------
     // Dialog Stab-Eigenschaften, vorbelegt mit den Werten des ersten selektierten Stabes
+    nur_gelenke_aendern = nur_gelenke;
 
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
     const el = shadow?.getElementById("id_dialog_stab_eigenschaften") as drDialogStabEigenschaften | null;
@@ -1021,6 +1044,7 @@ function showDialog_stab_eigenschaften_selektiert() {
     el.setQuerschnittNames(querschnittset.map((q) => q.name));
     el.selectOptionByName(stab.get_name_querschnitt());
     el.setGelenke(stab.get_gelenke());
+    el.setFedern(stab.get_federn());
     el.setStarrA(stab.get_starrA());
     el.setStarrE(stab.get_starrE());
     el.setBettung(stab.get_bettung());
@@ -1043,11 +1067,22 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
 
         const name_querschnitt = el.getSelectedOptionByName();
         const gelenke = el.getGelenke();
+        const federn = el.getFedern();
         const starr_a = el.getStarrA();
         const starr_e = el.getStarrE();
         const bettung = el.getBettung();
         const nTeil = el.getNTeil();
         const stab_typ = el.get_stabtyp();
+
+        if (nur_gelenke_aendern) {
+            fuer_selektierte_staebe((stab) => {
+                stab.set_gelenke([...gelenke]);
+                stab.set_federn([...federn]);
+            });
+            berechnungErforderlich(true);
+            init_cad(2);
+            return;
+        }
 
         fuer_selektierte_staebe((stab) => {
             stab.set_bettung(bettung);
@@ -1057,6 +1092,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
             stab.set_starrE(starr_e);
             stab.set_stabtyp(stab_typ);
             stab.set_gelenke([...gelenke]);
+            stab.set_federn([...federn]);
         });
 
         berechnungErforderlich(true);

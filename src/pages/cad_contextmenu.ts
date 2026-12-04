@@ -69,6 +69,7 @@ export function show_property_dialog() {
         let gelenke: boolean[] = Array(6)
         gelenke = (picked_obj as TCAD_Stab).get_gelenke()
         el.setGelenke(gelenke);
+        el.setFedern((picked_obj as TCAD_Stab).get_federn());
 
         el.setStarrA((picked_obj as TCAD_Stab).get_starrA())
         el.setStarrE((picked_obj as TCAD_Stab).get_starrE())
@@ -115,6 +116,7 @@ function dialog_stab_eigenschaften_closed(this: any, _e: any) {
             gelenke = el.getGelenke();
 
             (picked_obj as TCAD_Stab).set_gelenke(gelenke);
+            (picked_obj as TCAD_Stab).set_federn(el.getFedern());
 
             (picked_obj as TCAD_Stab).set_starrA(el.getStarrA());
             (picked_obj as TCAD_Stab).set_starrE(el.getStarrE());

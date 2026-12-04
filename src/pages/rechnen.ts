@@ -293,6 +293,7 @@ export class TElement {
     nod = [0, 0, 0, 0]                  // globale Knotennummer der Stabenden
     lm: number[] = []
     gelenk = [0, 0, 0, 0, 0, 0]
+    feder: (string | null)[] = [null, null, null, null, null, null]   // Federkennlinie je Gelenk (Federgelenk)
     nGelenke = 0
     estiff: number[][] = []
     estm: number[][] = []

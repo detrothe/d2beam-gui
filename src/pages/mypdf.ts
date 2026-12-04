@@ -41,6 +41,7 @@ import {
 import { nQuerschnittSets, querschnittset } from "./querschnitte.js"
 
 import { myFormat } from "./utility";
+import { federkennlinien, einheit_federsteifigkeit } from "./federkennlinien";
 import { app } from "./haupt";
 import { unit_length_factor, current_unit_length } from "./einstellungen";
 import { svg_pdf_ratio } from "./grafik.js";
@@ -478,6 +479,31 @@ export async function my_jspdf() {
       }
     }
 
+    // Federkennlinien
+
+    if (System === 0 && federkennlinien.length > 0) {
+      yy = testSeite(yy, fs1, 1, 4 + federkennlinien.length);
+      doc.text(msg('Federkennlinien'), links, yy);
+
+      doc.setFontSize(fs);
+      doc.setFont("freesans_bold");
+      yy = neueZeile(yy, fs, 2);
+      const tab = new pdf_table(doc, links, [40, 15, 35, 40]);
+      tab.htmlText("Name", 0, "center", yy);
+      tab.htmlText(msg('Art'), 1, "center", yy);
+      tab.htmlText(msg('Kennlinie'), 2, "center", yy);
+      tab.htmlText("c", 3, "center", yy);
+      doc.setFont("freesans_normal");
+      yy = neueZeile(yy, fs1, 1);
+      for (const k of federkennlinien) {
+        tab.htmlText(k.name, 0, "center", yy);
+        tab.htmlText(k.art, 1, "center", yy);
+        tab.htmlText(msg('linear elastisch'), 2, "center", yy);
+        tab.htmlText(myFormat(k.c, 0, 6) + " " + einheit_federsteifigkeit(k.art), 3, "right", yy, 5);
+        yy = neueZeile(yy, fs1, 1);
+      }
+    }
+
     // Elemente
 
     {
@@ -533,6 +559,8 @@ export async function my_jspdf() {
           for (let j = 0; j < 6; j++) {
             if (stab[i].gelenk[j] === 0) {
               el_table.htmlText("-", j + 4, "center", yy);
+            } else if (stab[i].feder?.[j]) {
+              el_table.htmlText("ʘF", j + 4, "center", yy);      // Federgelenk, Kennlinie in der Liste darunter
             } else {
               el_table.htmlText("ʘ", j + 4, "center", yy);
             }
@@ -543,6 +571,26 @@ export async function my_jspdf() {
         }
 
         yy = neueZeile(yy, fs1, 1);
+      }
+
+      // Federgelenke: Kennlinie je Gelenk (passt nicht in die schmalen Gelenkspalten)
+      if (System === 0) {
+        const liste: string[] = [];
+        for (let i = 0; i < nzeilen; i++) {
+          for (let j = 0; j < 6; j++) {
+            const name = stab[i].feder?.[j];
+            if (stab[i].gelenk[j] !== 0 && name) liste.push(el_name(i) + " " + ['Na', 'Va', 'Ma', 'Ne', 'Ve', 'Me'][j] + ": " + name);
+          }
+        }
+        if (liste.length > 0) {
+          doc.setFont("freesans_normal");
+          doc.setFontSize(fs);
+          const zeilen = doc.splitTextToSize(msg('ʘF = Federgelenk') + ";  " + liste.join(",  "), 180) as string[];
+          for (const z of zeilen) {
+            doc.text(z, links, yy);
+            yy = neueZeile(yy, fs, 1);
+          }
+        }
       }
 
     }
@@ -1107,6 +1155,10 @@ export async function my_jspdf() {
           }
         }
 
+        //   Federgelenke
+        yy = neueZeile(yy, fs, 1);
+        yy = pdf_gelenkfedern(iLastfall - 1, !(THIIO_flag === 0 && matprop_flag === 0), yy, links, fs);
+
         //   Schnittgrößen Stäbe
         {
           let str_Vz = "V<sub>z</sub>"
@@ -1297,6 +1349,10 @@ export async function my_jspdf() {
             }
           }
 
+
+          //   Federgelenke
+          yy = neueZeile(yy, fs, 1);
+          yy = pdf_gelenkfedern(iKomb - 1, true, yy, links, fs);
 
           //   Schnittgrößen Stäbe
           {
@@ -1573,6 +1629,45 @@ export async function my_jspdf() {
   }
 }
 
+
+//----------------------------------------------------------------------------------------------
+// Tabelle der Federgelenke (Federkraft F, Federverformung s), wie ausgabe_gelenkfedern in ausgabe.ts
+function pdf_gelenkfedern(index: number, kombi: boolean, yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+  const zeilen: { ielem: number, i: number, name: string, c: number, F: number, s: number }[] = [];
+  for (let ielem = 0; ielem < nelem; ielem++) {
+    if (!el[ielem].isActive || typeof el[ielem].get_gelenkfeder_werte !== 'function') continue;
+    for (const w of el[ielem].get_gelenkfeder_werte(index, kombi)) zeilen.push({ ielem: ielem, ...w });
+  }
+  if (zeilen.length === 0) return yy;
+
+  yy = testSeite(yy, fs, 1, 3 + zeilen.length);
+  doc.setFontSize(fs);
+  doc.setFont("freesans_bold");
+  doc.text(msg('Federgelenke'), links, yy);
+  yy = neueZeile(yy, fs, 1);
+
+  const el_table = new pdf_table(doc, links, [15, 15, 35, 25, 30, 25]);
+  el_table.htmlText("El No", 0, "center", yy);
+  el_table.htmlText(msg('Gelenk'), 1, "center", yy);
+  el_table.htmlText(msg('Kennlinie'), 2, "center", yy);
+  el_table.htmlText("c", 3, "center", yy);
+  el_table.htmlText("F<sub>F</sub> [kN, kNm]", 4, "center", yy);
+  el_table.htmlText("s [mm, mrad]", 5, "center", yy);
+  doc.setFont("freesans_normal");
+  yy = neueZeile(yy, fs, 1);
+
+  for (const z of zeilen) {
+    el_table.htmlText(el_name(z.ielem), 0, "center", yy);
+    el_table.htmlText(['N', 'V', 'M'][z.i % 3] + (z.i < 3 ? 'a' : 'e'), 1, "center", yy);
+    el_table.htmlText(z.name, 2, "center", yy);
+    el_table.htmlText(myFormat(z.c, 0, 6), 3, "right", yy, 5);
+    el_table.htmlText(myFormat(z.F, 2, 2), 4, "right", yy, 5);
+    el_table.htmlText(myFormat(z.s * 1000.0, 2, 3), 5, "right", yy, 5);
+    yy = neueZeile(yy, fs, 1);
+  }
+  return yy;
+}
 
 //----------------------------------------------------------------------------------------------
 // Tabelle der Schnittgrößen und lokalen Verformungen eines Elements mit eingefügten Extremstellen

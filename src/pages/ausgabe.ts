@@ -344,6 +344,10 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 
     }
 
+    // Federgelenke
+
+    ausgabe_gelenkfedern(newDiv, iLastfall - 1, !(THIIO_flag === 0 && matprop_flag === 0))
+
     // Federkräfte
 
     if (nelem_Federn > 0) {
@@ -870,6 +874,60 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 //-------------------------------  A U S G A B E   K O M B I N A T I O N E N   Theorie I. Ordnung  --------------
 //---------------------------------------------------------------------------------------------------------------
 
+//-----------------------------------------------------------------------------------------------------------
+function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: boolean) {
+    //-------------------------------------------------------------------------------------------------------
+    // Tabelle der Federgelenke: Kennlinie, Federkraft bzw. -moment, Federverformung s
+
+    const zeilen: { ielem: number, i: number, name: string, c: number, F: number, s: number }[] = []
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        if (!el[ielem].isActive || typeof el[ielem].get_gelenkfeder_werte !== 'function') continue
+        for (const w of el[ielem].get_gelenkfeder_werte(index, kombi)) zeilen.push({ ielem: ielem, ...w })
+    }
+    if (zeilen.length === 0) return
+
+    const tag = document.createElement("p");
+    tag.innerHTML = "<b>" + msg('Federgelenke') + "</b>"
+    newDiv?.appendChild(tag);
+
+    const table = document.createElement("TABLE") as HTMLTableElement;
+    table.setAttribute("class", "output_table");
+    table.style.border = 'none';
+    newDiv?.appendChild(table);
+
+    const row = table.createTHead().insertRow();
+    const kopf = (text: string, title: string) => {
+        const th = document.createElement("th");
+        th.innerHTML = text;
+        th.title = title;
+        th.setAttribute("class", "table_cell_center");
+        row.appendChild(th);
+    }
+    kopf("El No", msg("Elementnummer"))
+    kopf(msg("Gelenk"), msg("Freigabe am Stabanfang (a) oder Stabende (e)"))
+    kopf(msg("Kennlinie"), msg("Name der Federkennlinie"))
+    kopf("c", msg("Federsteifigkeit in kN/m bzw. kNm/rad"))
+    kopf("F<sub>F</sub>&nbsp;[" + einheit_kraft + ", " + einheit_kraft + "m]",
+        msg("Federkraft bzw. Federmoment: am Stabanfang gleich der Schnittgröße, am Stabende gleich der negativen Schnittgröße (Konvention I)"))
+    kopf("s&nbsp;[mm, mrad]",
+        msg("Federverformung s = F / c: Verschiebung bzw. Verdrehung des elastischen Stabendes gegenüber dem Knoten in lokaler Richtung"))
+
+    for (const z of zeilen) {
+        const newRow = table.insertRow(-1);
+        const zelle = (text: string, klasse: string) => {
+            const cell = newRow.insertCell(-1);
+            cell.appendChild(document.createTextNode(text));
+            cell.setAttribute("class", klasse);
+        }
+        zelle(el_name(z.ielem), "table_cell_center")
+        zelle(['N', 'V', 'M'][z.i % 3] + (z.i < 3 ? 'a' : 'e'), "table_cell_center")
+        zelle(z.name, "table_cell_center")
+        zelle(myFormat(z.c, 0, 6), "table_cell_right")
+        zelle(myFormat(z.F * faktor_einheit_kraft, 2, 2), "table_cell_right")
+        zelle(myFormat(z.s * 1000.0, 2, 3), "table_cell_right")
+    }
+}
+
 //---------------------------------------------------------------------------------------------------------------
 export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
     //-----------------------------------------------------------------------------------------------------------
@@ -1038,6 +1096,8 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
         }
 
 
+
+        ausgabe_gelenkfedern(newDiv, iKomb - 1, true)
 
         let str_Vz = "V<sub>z</sub>&nbsp;[" + einheit_kraft + "]"
         let str_Vz_title = msg("Querkraft Vz, positiv in positiver z-Richtung am positiven Schnittufer")

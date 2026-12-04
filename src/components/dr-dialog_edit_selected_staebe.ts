@@ -5,7 +5,8 @@ import { msg, str, localized } from '@lit/localize';
 import { SlRadioGroup } from '@shoelace-style/shoelace';
 
 // Vordialog beim Editieren selektierter Stäbe (Seitenmenü): was soll für alle selektierten Stäbe geändert werden?
-//   0 = nur FE-Elementteilung, 1 = nur Querschnitt, 2 = alles (danach Dialog Stab-Eigenschaften)
+//   0 = nur FE-Elementteilung, 1 = nur Querschnitt, 2 = alles (danach Dialog Stab-Eigenschaften),
+//   3 = nur Gelenke und Federn (danach Dialog Stab-Eigenschaften), 4 = Federkennlinie A durch B ersetzen
 
 @localized()
 @customElement('dr-dialog_edit_selected_staebe')
@@ -13,6 +14,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
    @state() private option = '0';
    @state() private nStaebe = 0;
    @state() private mitTeilung = true;   // Fachwerk: Elementteilung ohne Bedeutung, Option ausblenden
+   @state() private nKennlinien = 0;
 
    static get styles() {
       return css`
@@ -80,6 +82,8 @@ export class drDialogEdit_selected_staebe extends LitElement {
             ${this.mitTeilung ? html`<sl-radio value="0">${msg('nur FE-Elementteilung')}</sl-radio>` : ''}
             <sl-radio value="1">${msg('nur Querschnitt')}</sl-radio>
             <sl-radio value="2">${msg('alle Stab-Eigenschaften')}</sl-radio>
+            ${this.mitTeilung ? html`<sl-radio value="3">${msg('nur Gelenke und Federn')}</sl-radio>` : ''}
+            ${this.mitTeilung && this.nKennlinien > 0 ? html`<sl-radio value="4">${msg('Federkennlinie austauschen')}</sl-radio>` : ''}
          </sl-radio-group>
 
          <p ?hidden=${this.option !== '0'}>
@@ -94,6 +98,16 @@ export class drDialogEdit_selected_staebe extends LitElement {
          <p class="hinweis" ?hidden=${this.option !== '2'}>
             ${msg('Im folgenden Dialog werden alle Werte (Querschnitt, Art des Stabes, Gelenke, starre Enden, Bettung, Teilung) für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.')}
          </p>
+
+         <p class="hinweis" ?hidden=${this.option !== '3'}>
+            ${msg('Im folgenden Dialog werden nur die Gelenke und Federn für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.')}
+         </p>
+
+         <div ?hidden=${this.option !== '4'}>
+            <p class="hinweis">${msg('An allen selektierten Stäben wird jede Verwendung der ersten Kennlinie durch die zweite ersetzt.')}</p>
+            <p>${msg('ersetze')} <select id="id_feder_alt"></select></p>
+            <p>${msg('durch')} <select id="id_feder_neu"></select></p>
+         </div>
 
          <form method="dialog">
             <sl-button value="ok" @click=${this._dialog_ok}>${msg('ok')}</sl-button>
@@ -119,11 +133,18 @@ export class drDialogEdit_selected_staebe extends LitElement {
    }
 
    /** vor showModal aufrufen */
-   async init(nStaebe: number, mitTeilung: boolean, nTeil: number, querschnitte: string[], querschnitt: string) {
+   async init(nStaebe: number, mitTeilung: boolean, nTeil: number, querschnitte: string[], querschnitt: string, kennlinien: string[] = []) {
       this.nStaebe = nStaebe;
       this.mitTeilung = mitTeilung;
-      if (!mitTeilung && this.option === '0') this.option = '1';
+      this.nKennlinien = kennlinien.length;
+      if (!mitTeilung && (this.option === '0' || this.option === '3')) this.option = '1';
+      if (this.option === '4' && (kennlinien.length === 0 || !mitTeilung)) this.option = '1';
       await this.updateComplete;
+
+      const alt = this.shadowRoot?.getElementById('id_feder_alt') as HTMLSelectElement;
+      alt.replaceChildren(...kennlinien.map((name) => new Option(name, name)));
+      const neu = this.shadowRoot?.getElementById('id_feder_neu') as HTMLSelectElement;
+      neu.replaceChildren(...kennlinien.map((name) => new Option(name, name)));
 
       (this.shadowRoot?.getElementById('id_nteil') as HTMLInputElement).value = String(nTeil);
 
@@ -141,6 +162,13 @@ export class drDialogEdit_selected_staebe extends LitElement {
       const wert = Number((this.shadowRoot?.getElementById('id_nteil') as HTMLInputElement).value.replace(/,/g, '.'));
       if (!Number.isInteger(wert) || wert < 1) return null;
       return wert;
+   }
+
+   get_federtausch(): { alt: string; neu: string } {
+      return {
+         alt: (this.shadowRoot?.getElementById('id_feder_alt') as HTMLSelectElement).value,
+         neu: (this.shadowRoot?.getElementById('id_feder_neu') as HTMLSelectElement).value,
+      };
    }
 
    get_querschnitt(): string {

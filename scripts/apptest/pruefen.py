@@ -340,6 +340,50 @@ PRUEFUNGEN.append((T16, 'K2: x von max M in Element 1.4 [m]', 1.235, 0.01,
                    lambda z: [e[1] for e in _ex(z, 'Kombination 2') if e[0] == '1.4' and e[5] == 'max M'][0]))
 
 
+# T17: Federgelenke (Stufe 1, linear), Sollwerte aus nachrechnung/t17_nachrechnung.py
+
+
+def ab_ueberschrift(zeilen, ueberschrift):
+    """Zeilen ab '## Lastfall k' bzw. '## Kombination k'"""
+    for i, z in enumerate(zeilen):
+        if z.strip() == ueberschrift:
+            return zeilen[i:]
+    return []
+
+
+def federgelenk(zeilen, ueberschrift, gelenk, spalte):
+    t = tabelle(ab_ueberschrift(zeilen, ueberschrift), 'Federgelenke')
+    return zahl([r for r in t if r[1].strip() == gelenk][0][spalte])
+
+
+for _m, _ue, _titel, _zeile, _spalte, _text, _soll, _tol in (
+        ('t17a_federgelenk_kragarm', '## Lastfall 1', 'Knotenverformungen', '2', 2, 'Drehfeder: w Kragarmende [mm]', 11.11, 0.005),
+        ('t17b_federgelenk_schraeg', '## Lastfall 1', 'Knotenverformungen', '2', 1, 'LF 1: ux Knoten 2 [mm]', 0.98, 0.005),
+        ('t17b_federgelenk_schraeg', '## Lastfall 1', 'Knotenverformungen', '2', 3, 'LF 1: phi Knoten 2 [mrad]', -3.23, 0.005),
+        ('t17b_federgelenk_schraeg', '## Lastfall 1', 'Lagerreaktionen', '2', 2, 'LF 1: Az Knoten 2 [kN]', -61.72, 0.005),
+        ('t17b_federgelenk_schraeg', '## Lastfall 2', 'Lagerreaktionen', '2', 2, 'LF 2: Az Knoten 2 [kN]', -7.01, 0.005),
+        ('t17b_federgelenk_schraeg', '## Kombination 1', 'Knotenverformungen', '2', 1, 'K1: ux Knoten 2 [mm]', 1.46, 0.005),
+        ('t17b_federgelenk_schraeg', '## Kombination 1', 'Lagerreaktionen', '2', 2, 'K1: Az Knoten 2 [kN]', -72.24, 0.005)):
+    def _f(z, ue=_ue, titel=_titel, zeile=_zeile, spalte=_spalte):
+        t = tabelle(ab_ueberschrift(z, ue), titel)
+        return zahl([r for r in t if r[0].strip() == zeile][0][spalte])
+    PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
+
+for _m, _ue, _gelenk, _spalte, _text, _soll, _tol in (
+        ('t17a_federgelenk_kragarm', '## Lastfall 1', 'Ma', 4, 'Drehfeder: Federmoment [kNm]', -40.00, 0.005),
+        ('t17a_federgelenk_kragarm', '## Lastfall 1', 'Ma', 5, 'Drehfeder: Verdrehung s [mrad]', -1.667, 0.0005),
+        ('t17b_federgelenk_schraeg', '## Lastfall 1', 'Va', 4, 'LF 1 (Vorgabe 5 mrad, starres Ende): Querkraftfeder F [kN]', 49.38, 0.005),
+        ('t17b_federgelenk_schraeg', '## Lastfall 1', 'Ne', 4, 'LF 1: Normalkraftfeder F [kN]', -37.03, 0.005),
+        ('t17b_federgelenk_schraeg', '## Lastfall 2', 'Va', 4, 'LF 2: Querkraftfeder F [kN]', -0.39, 0.005),
+        ('t17b_federgelenk_schraeg', '## Lastfall 2', 'Ne', 4, 'LF 2: Normalkraftfeder F [kN]', -12.21, 0.005),
+        ('t17b_federgelenk_schraeg', '## Kombination 1', 'Va', 4, 'K1: Querkraftfeder F [kN]', 48.79, 0.005),
+        ('t17b_federgelenk_schraeg', '## Kombination 1', 'Ne', 4, 'K1: Normalkraftfeder F [kN]', -55.34, 0.005),
+        ('t17b_federgelenk_schraeg', '## Kombination 1', 'Ne', 5, 'K1: Normalkraftfeder s [mm]', -1.107, 0.0005)):
+    def _f(z, ue=_ue, gelenk=_gelenk, spalte=_spalte):
+        return federgelenk(z, ue, gelenk, spalte)
+    PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     fehler = 0

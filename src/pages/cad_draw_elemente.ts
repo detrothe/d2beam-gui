@@ -1276,6 +1276,27 @@ export function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
         group.add(line3)
     }
 
+    // Federgelenke: Zickzack neben dem Stab am jeweiligen Ende
+    for (let ende = 0; ende < 2; ende++) {
+        const hat_feder = [0, 1, 2].some((j) => obj.gelenk[3 * ende + j] > 0 && !!obj.feder?.[3 * ende + j])
+        if (!hat_feder) continue
+        const xs = ende === 0 ? x1 : x2, zs = ende === 0 ? z1 : z2
+        const richtung = ende === 0 ? 1 : -1              // vom Ende zur Stabmitte
+        const versatz = 16 / devicePixelRatio, hoehe = 5 / devicePixelRatio
+        const start = 6 / devicePixelRatio, laenge = 30 / devicePixelRatio, nZacken = 6
+        const punkte: any[] = []
+        for (let k = 0; k <= nZacken; k++) {
+            const t_ = start + laenge * k / nZacken
+            const q = versatz + (k === 0 || k === nZacken ? 0 : (k % 2 === 1 ? hoehe : -hoehe))
+            punkte.push(new Two.Anchor(xs + richtung * co * t_ + q * si, zs + richtung * si * t_ - q * co))
+        }
+        const zickzack = new Two.Path(punkte, false, false)
+        zickzack.noFill()
+        zickzack.stroke = '#d35400'
+        zickzack.linewidth = 2 / devicePixelRatio
+        group.add(zickzack)
+    }
+
     return group;
 }
 

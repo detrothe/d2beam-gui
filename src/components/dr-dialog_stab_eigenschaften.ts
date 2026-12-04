@@ -2,6 +2,7 @@ import { SlCheckbox, SlSelect } from '@shoelace-style/shoelace';
 import { LitElement, css, html } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
 import {msg, localized} from '@lit/localize';
+import { art_der_freigabe, federkennlinien_namen } from '../pages/federkennlinien';
 
 
 @localized()
@@ -181,79 +182,24 @@ export class drDialogStabEigenschaften extends LitElement {
                <thead>
                   <tr>
                      <td>${msg('Gelenke')}</td>
-                     <td colspan="2" style="text-align: center;">
-                        ${msg('Federkonstante')}
+                     <td title=${msg('Wird eine Federkennlinie gewählt, ist das Gelenk elastisch: eine Feder verbindet das Stabende mit dem Knoten. Kennlinien werden im Tab Querschnitte definiert.')}>
+                        ${msg('Feder (Kennlinie)')}
                      </td>
                   </tr>
                </thead>
                <tbody>
-                  <tr>
-                     <td>
-                        <sl-checkbox id="id_Na">N<sub>a</sub></sl-checkbox>
-                     </td>
-
-                     <td>k<sub>x,a</sub>:</td>
-                     <td>
-                        <input type="number" step="any" id="id_kxa" name="kxa" pattern="[0-9.,eE+-]*" value="" disabled />
-                     </td>
-                     <td>kN/m</td>
-                  </tr>
-
-                  <tr>
-                     <td>
-                        <sl-checkbox id="id_Va">V<sub>a</sub></sl-checkbox>
-                     </td>
-                     <td>k<sub>z,a</sub>:</td>
-                     <td>
-                        <input type="number" step="any" id="id_kza" name="kza" pattern="[0-9.,eE+-]*" value="" disabled />
-                     </td>
-                     <td>kN/m</td>
-                  </tr>
-                  <tr>
-                     <td>
-                        <sl-checkbox id="id_Ma">M<sub>a</sub></sl-checkbox>
-                     </td>
-
-                     <td>k<sub>&phi;,a</sub>:</td>
-                     <td>
-                        <input type="number" step="any" id="id_kphi_a" name="kphi_a" pattern="[0-9.,eE+-]*" value="" disabled />
-                     </td>
-                     <td>kNm/rad</td>
-                  </tr>
-
-                  <tr>
-                     <td>
-                        <sl-checkbox id="id_Ne">N<sub>e</sub></sl-checkbox>
-                     </td>
-
-                     <td>k<sub>x,e</sub>:</td>
-                     <td>
-                        <input type="number" step="any" id="id_kxe" name="kxe" pattern="[0-9.,eE+-]*" value="" disabled />
-                     </td>
-                     <td>kN/m</td>
-                  </tr>
-
-                  <tr>
-                     <td>
-                        <sl-checkbox id="id_Ve">V<sub>e</sub></sl-checkbox>
-                     </td>
-                     <td>k<sub>z,e</sub>:</td>
-                     <td>
-                        <input type="number" step="any" id="id_kze" name="kze" pattern="[0-9.,eE+-]*" value="" disabled />
-                     </td>
-                     <td>kN/m</td>
-                  </tr>
-                  <tr>
-                     <td>
-                        <sl-checkbox id="id_Me">M<sub>e</sub></sl-checkbox>
-                     </td>
-
-                     <td>k<sub>&phi;,e</sub>:</td>
-                     <td>
-                        <input type="number" step="any" id="id_kphi_e" name="kphi_e" pattern="[0-9.,eE+-]*" value="" disabled />
-                     </td>
-                     <td>kNm/rad</td>
-                  </tr>
+                  ${[0, 1, 2, 3, 4, 5].map(
+                     (i) => html`<tr>
+                        <td>
+                           <sl-checkbox id=${['id_Na', 'id_Va', 'id_Ma', 'id_Ne', 'id_Ve', 'id_Me'][i]} @sl-change=${this._gelenk_geaendert}
+                              >${['N', 'V', 'M'][i % 3]}<sub>${i < 3 ? 'a' : 'e'}</sub></sl-checkbox
+                           >
+                        </td>
+                        <td>
+                           <select id=${'id_feder_' + i} disabled></select>
+                        </td>
+                     </tr>`
+                  )}
                </tbody>
             </table>
 
@@ -486,6 +432,45 @@ export class drDialogStabEigenschaften extends LitElement {
     el.checked = gelenke[4];
     el = shadow?.getElementById('id_Me') as SlCheckbox;
     el.checked = gelenke[5];
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  _gelenk_geaendert() {
+    //-------------------------------------------------------------------------------------------------------------
+    // Federauswahl nur an Gelenken
+    for (let i = 0; i < 6; i++) {
+      const cb = this.shadowRoot?.getElementById(['id_Na', 'id_Va', 'id_Ma', 'id_Ne', 'id_Ve', 'id_Me'][i]) as SlCheckbox;
+      const sel = this.shadowRoot?.getElementById('id_feder_' + i) as HTMLSelectElement;
+      if (cb && sel) sel.disabled = !cb.checked;
+    }
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  setFedern(feder: (string | null)[]) {
+    //-------------------------------------------------------------------------------------------------------------
+    // nach setGelenke aufrufen; Auswahl je Gelenk: keine Feder oder eine Kennlinie passender Art (N, V, M)
+    for (let i = 0; i < 6; i++) {
+      const sel = this.shadowRoot?.getElementById('id_feder_' + i) as HTMLSelectElement;
+      if (!sel) continue;
+      const namen = federkennlinien_namen(art_der_freigabe(i));
+      const wert = feder[i] ?? '';
+      if (wert !== '' && !namen.includes(wert)) namen.push(wert);   // Verweis auf fehlende Kennlinie sichtbar lassen
+      sel.replaceChildren(new Option(msg('keine Feder'), ''), ...namen.map((n) => new Option(n, n)));
+      sel.value = wert;
+    }
+    this._gelenk_geaendert();
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  getFedern(): (string | null)[] {
+    //-------------------------------------------------------------------------------------------------------------
+    const gelenke = this.getGelenke();
+    const feder: (string | null)[] = Array(6).fill(null);
+    for (let i = 0; i < 6; i++) {
+      const sel = this.shadowRoot?.getElementById('id_feder_' + i) as HTMLSelectElement;
+      if (gelenke[i] && sel && sel.value !== '') feder[i] = sel.value;
+    }
+    return feder;
   }
 
   //---------------------------------------------------------------------------------------------------------------

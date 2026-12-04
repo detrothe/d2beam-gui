@@ -1,4 +1,4 @@
-# Erzeugt die Testmodelle (.d2beam, Version 6) im Ordner modelle/.
+# Erzeugt die Testmodelle (.d2beam, Version 6, t17 Version 7) im Ordner modelle/.
 # Aufruf: python3 modelle.py
 # Die Sollwerte stehen in pruefen.py.
 import json, os
@@ -29,11 +29,12 @@ class M:
         self.d["cadNodes"].append({"qname": "", "isActive": True, "ID": i + 1, "x": x, "z": z, "nel": 0,
                                    "index_FE": -1, "offset_Px": 0, "offset_Pz": 0, "offset_My": 0})
         return i
-    def stab(self, i1, i2, aL=0, aR=0, gelenk=(0,)*6, nTeil=1, k0=0):
+    def stab(self, i1, i2, aL=0, aR=0, gelenk=(0,)*6, nTeil=1, k0=0, feder=(None,)*6):
         e = {"seq": self.s(), "qname": "", "className": "TCAD_Stab", "isActive": True, "isSelected": False,
              "multiSelected": False, "elTyp": 2, "index1": i1, "two_obj": None, "elNo": 1, "stabTyp": 0,
              "index2": i2, "name_querschnitt": "t", "nGelenke": sum(1 for g in gelenk if g), "gelenk": list(gelenk),
-             "sinus": 0, "cosinus": 1, "alpha": 0, "aL": aL, "aR": aR, "k_0": k0, "nTeil": nTeil, "elast": []}
+             "sinus": 0, "cosinus": 1, "alpha": 0, "aL": aL, "aR": aR, "k_0": k0, "nTeil": nTeil, "elast": [],
+             "feder": list(feder)}
         self.d["elements"].append(e)
         for i in (i1, i2): self.d["cadNodes"][i]["nel"] += 1
         return e
@@ -66,6 +67,9 @@ class M:
             "isSelected": False, "multiSelected": False, "elTyp": 12, "index1": i, "two_obj": None,
             "nodeDisp": {"node": i, "lf": lf, "dispx0": ux, "dispz0": uz, "phi0": phi}})
         self.d["cadNodes"][i]["nel"] += 1
+    def federkennlinie(self, name, art, c):
+        self.d["version"] = 7
+        self.d.setdefault("federkennlinien", []).append({"name": name, "art": art, "typ": "linear", "c": c})
     def save(self, f):
         json.dump(self.d, open(f, "w"), indent=1)
 
@@ -151,4 +155,18 @@ m.einzellast(st, 1, 10.0, 100.0); m.lager(a, (1, 0, 0)); m.save("t15_extremwerte
 # und Stabvorverformung (Anfang 0, Stich 3, Ende 5 mm) auf dem in 4 Teile geteilten Stab 1; in der App
 # erstelltes Modell, Sollwerte aus nachrechnung/t16_nachrechnung.py
 shutil.copy(os.path.join("..", "feste_modelle", "t16_th2_vorverformung_rahmen.d2beam"), "t16_th2_vorverformung_rahmen.d2beam")
+
+# T17: Federgelenke (Stufe 1, linear), Sollwerte aus nachrechnung/t17_nachrechnung.py
+# t17a: Kragarm L = 4 m, Drehfeder am eingespannten Anfang c = 24000 kNm/rad, Pz = 10 kN am Ende
+m = M("t17a"); m.federkennlinie("Dreh", "M", 24000.0); a = m.knoten(0, 0); b = m.knoten(4, 0)
+st = m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Dreh", None, None, None))
+m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 10.0); m.save("t17a_federgelenk_kragarm.d2beam")
+# t17b: schräger Stab (0,0)-(4,3), starres Ende 1 m, Querkraftfeder am Anfang 20000 kN/m, Normalkraftfeder am
+# Ende 50000 kN/m; a eingespannt, b in z gehalten; LF 1 Verdrehung 5 mrad an a, LF 2 Px = 10 kN an b,
+# K1 = 1,0 LF 1 + 1,5 LF 2
+m = M("t17b", nlf=2, kombis=[["K1", "1", "1.5"]]); m.federkennlinie("Quer", "V", 20000.0)
+m.federkennlinie("Laengs", "N", 50000.0); a = m.knoten(0, 0); b = m.knoten(4, 3)
+st = m.stab(a, b, aL=1.0, gelenk=(0, 1, 0, 1, 0, 0), feder=(None, "Quer", None, "Laengs", None, None))
+m.lager(a, (1, 1, 1)); m.lager(b, (0, 1, 0)); m.knotenverformung(a, 1, phi="5"); m.knotenlast(b, 2, 10.0, 0.0)
+m.save("t17b_federgelenk_schraeg.d2beam")
 print("Modelle geschrieben")

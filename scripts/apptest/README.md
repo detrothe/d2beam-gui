@@ -34,6 +34,7 @@ python3 scripts/apptest/pruefen.py neu      # Soll/Ist-Vergleich
 | t14 | Extremwerte Th. II. O.: max M bei Dreieckslast und Druckkraft gegen die exakte Lösung |
 | t15 | Extremwerte bei Bettung: unendlich langer Balken mit Einzellast (max M unter der Last, min M daneben) |
 | t16 | geneigter Rahmen Th. II. O. mit Stabvorverformung (Anfang, Stich, Ende) auf einem geteilten Stab; keine falschen Extremwert-Marken an Zwischenknoten durch die Iterationsrestfehler; Sollwerte aus `nachrechnung/t16_nachrechnung.py` |
+| t17 | Federgelenke (Stufe 1, linear): a) Kragarm mit Drehfeder an der Einspannung, b) schräger Stab mit starrem Ende, Querkraftfeder am Anfang und Normalkraftfeder am Ende, vorgegebene Verdrehung, Lastfälle und Kombination; Sollwerte aus `nachrechnung/t17_nachrechnung.py` |
 
 Die meisten Modelle erzeugt `modelle.py`. In der App erstellte Modelle liegen in `feste_modelle/` und werden von
 `modelle.py` nach `modelle/` kopiert. Für t12 stammen die Sollwerte aus einem unabhängigen FE-Programm nach den
