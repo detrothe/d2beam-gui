@@ -1,0 +1,295 @@
+---
+title: "Entwurf: Federgelenke in d2beam"
+subtitle: "Stand 4. Dezember 2026 – Entscheidungen eingearbeitet, noch nichts gecodet"
+lang: de
+---
+
+# Ziel und Randbedingungen
+
+An jedem Stabende soll jede der drei Freigaben (N, V, M) nicht nur „starr“ oder „Gelenk“ sein, sondern auch eine
+**Feder** mit einer Kennlinie. Die Kennlinie soll sein können:
+
+1. linear elastisch ($c$),
+2. elastisch-ideal-plastisch ($c$, Fließgrenze, ggf. unterschiedlich für $+$ und $-$),
+3. polygonal nach Eingabe des Nutzers,
+4. später mit Hysterese (nichtlineare Dynamik).
+
+Dabei im Auge behalten (siehe Memory „Ausbauziele“):
+
+- inkrementelle Laststeigerung, Traglastfaktor, später Pushover nach EC 8,
+- später Bauzustände (Ergebnisse und Federzustände werden an die nächste Phase weitergegeben),
+- weitere Elemente mit höherwertigen Ansätzen und inneren Knoten,
+- Zeitverlauf linear modal (Nigam-Jennings), nichtlinear später als Fast Nonlinear Analysis (FNA).
+
+Die Theorie steht im Chat vom 3. Dezember 2026
+(`doku/theorie/ausgabe/Chat_Federgelenke_Fliessgelenke_2026-12-03.pdf`), die Nachrechnungen in
+`doku/theorie/sympy/federgelenk_*.py` und `fliessgelenk.py`.
+
+# Mechanik in einem Satz
+
+Ein Federgelenk ist ein **Gelenk wie heute** (zusätzlicher Freiheitsgrad $\Delta_G$, Zeile von $\mathbf T_U$
+ersetzt) **plus eine Feder** zwischen $\Delta_G$ und der ursprünglichen Zeile $\mathbf r_i^T$ von
+$\mathbf S\mathbf T$:
+
+$$
+s = \Delta_G - \mathbf r_i^T\boldsymbol\Delta = \mathbf b^T\boldsymbol\Delta_{\text{Stab}}, \qquad
+\text{Beitrag zu } \mathbf K:\; c_T\,\mathbf b\,\mathbf b^T, \qquad
+\text{Beitrag zu } \mathbf R_{\text{innen}}:\; F_F(s)\,\mathbf b .
+$$
+
+$\mathbf r_i$ je Freigabe am Stabanfang (am Stabende entsprechend mit $\vartheta_e$ und $+\ell_e$):
+
+| Freigabe | $\mathbf r_i^T$ (Spalten $U_a, W_a, \Phi_a$) |
+|---|---|
+| N | $[\cos(\alpha+\vartheta_a),\ \sin(\alpha+\vartheta_a),\ 0]$ |
+| V | $[-\sin(\alpha+\vartheta_a),\ \cos(\alpha+\vartheta_a),\ -\ell_a]$ |
+| M | $[0,\ 0,\ 1]$ |
+
+Unverändert bleiben: $\mathbf T_U$ (`transU`), `TfG2L`, die Zustandslinien, $\mathbf k_\sigma$ und die
+Massenmatrix des Stabes. Die Feder hat keine Länge und keine Masse.
+
+# Architektur
+
+## Die Feder als eigenes Element
+
+**Vorschlag:** Jede Feder wird ein eigenes, kleines Element `CGelenkfeder` in der Liste `el[]`, so wie heute
+`CSpring` (Knotenfeder) und `CKoppelfeder`. Der Stab selbst ändert sich nicht: Er hat an dieser Stelle einfach ein
+Gelenk.
+
+Das Federelement kennt:
+
+- die Gleichungsnummern der drei Knotenfreiheitsgrade des Stabendes und des Gelenkfreiheitsgrades
+  (`lm` mit 4 Einträgen, aus dem `lm` des Stabes übernommen),
+- den Vektor $\mathbf b$ (4 Einträge: $-\mathbf r_i$ und $1$),
+- ein Federgesetz (nächster Abschnitt).
+
+Vorteile:
+
+- `timoshenko_beam.ts` bleibt bis auf das Anlegen der Federn unberührt. Ein späteres Element mit inneren Knoten
+  bekommt seine Federn genauso, es muss nur $\mathbf r_i$ und die Nummer von $\Delta_G$ liefern.
+- Zusammenbau, Iteration und Ausgabe laufen über dieselben Methoden wie bei allen Elementen
+  (`berechneElementsteifigkeitsmatrix`, `addiereElementsteifigkeitmatrix`, `berechneInterneKraefte`,
+  `reset_element`, `berechneElementlasten`).
+- Für FNA später sind die nichtlinearen Teile sauber getrennt: Es sind genau die Federelemente.
+
+## Federgesetz als austauschbares Objekt mit Zustand
+
+Das Federelement rechnet nur mit $s$. Kraft und Tangente liefert ein Federgesetz. Skizze der Schnittstelle (kein
+fertiger Code):
+
+```typescript
+interface Federgesetz {
+    kraft(s: number): number          // F_F(s) beim aktuellen Iterationsstand
+    tangente(s: number): number       // c_T(s) für K
+    bestaetigen(s: number): void      // Ende eines Last- oder Zeitschritts: Zustand übernehmen
+    zuruecksetzen(): void             // Iteration verwerfen: zum letzten bestätigten Zustand
+    anfangszustand(): void            // neue Kombination / neue Rechnung
+    ist_plastisch(): boolean          // für Ausgabe und Grafik
+    ist_ausgefallen(): boolean        // Bruch nach dem letzten Polygonpunkt, Zugausfall
+    knickstellen?(): number[]         // optional: s-Werte der Ecken (Schrittteilung bei Polygonen)
+    setze_normalkraft?(N: number): void  // optional: M-N-Interaktion, vor kraft()/tangente() gerufen
+}
+```
+
+Geplante Klassen:
+
+| Klasse | Parameter | Zustand |
+|---|---|---|
+| `FederLinear` | $c$ | keiner |
+| `FederElastoPlastisch` | $c$, $F_{y+}$, $F_{y-}$ (unsymmetrisch), optional M-N-Interaktion | plastische Verformung $s_{pl}$ |
+| `FederPolygon` | Punkte $(s_k, F_k)$, Spiegelung, Verhalten nach dem letzten Punkt, bei Entlastung | je nach Hysteresemodell |
+| später `FederHysterese…` | z. B. Masing, Takeda | Umkehrpunkte |
+
+### Elastisch-plastisch: unsymmetrisch
+
+Fließgrenzen für positive und negative Richtung getrennt, $F_{y+} > 0$ und $F_{y-} < 0$ (z. B. Stahlbeton mit
+unterschiedlicher Bewehrung oben und unten). Die symmetrische Feder ist der Sonderfall $F_{y-} = -F_{y+}$ und wird im
+Dialog mit einem Haken „symmetrisch“ eingegeben.
+
+### M-N-Interaktion
+
+Für Momentenfedern ist vorgesehen, dass die Fließmomente von der Normalkraft im Stab abhängen:
+$M_{y\pm} = M_{y\pm}^0 \cdot \eta(N)$. Das Federelement holt dazu vor jeder Iteration die Normalkraft $N$ des
+angeschlossenen Stabes an diesem Ende (aus dem letzten Iterationsstand, explizit, ohne Ableitung nach $N$ in der
+Tangente) und gibt sie mit `setze_normalkraft` an das Federgesetz. Auswahl für $\eta(N)$:
+
+- keine Interaktion ($\eta = 1$),
+- Rechteckquerschnitt: $\eta = 1 - (N/N_{pl})^2$,
+- I-Querschnitt (Näherung): $\eta = \min\{1;\ 1{,}11\,(1 - |N|/N_{pl})\}$,
+- Polygon $\eta(N)$ nach Eingabe, mit getrennten $N_{pl}$ für Zug und Druck (Stahlbeton).
+
+Ist $|N| \ge N_{pl}$, ist $\eta = 0$. Die Interaktion betrifft nur die Fließgrenze, die elastische Steigung $c$ bleibt.
+Bei Entlastung (fallendes $\eta$ bei bereits plastischem Gelenk) wird die Kraft auf die neue Fließgrenze
+zurückgesetzt. In der ersten Stufe wird die Interaktion nur vorgesehen (Parameter im Dateiformat, Schnittstelle),
+eingebaut wird sie mit Stufe 2 oder danach.
+
+### Polygon
+
+- **Beliebige Punkte** $(s_k, F_k)$, nach $s$ sortiert. Das Polygon muss nicht monoton sein (Entfestigung) und darf
+  mit einem waagerechten Ast beginnen, also $F = 0$ für kleine $s$ (Spiel, Lose, Schlupf). Der Ursprung $(0, 0)$
+  gehört immer dazu.
+- **Negativer Ast:** entweder eigene Punkte mit $s < 0$ oder „am Ursprung spiegeln“ ($F(-s) = -F(s)$).
+- **Nach dem letzten Punkt** (je Richtung) wird im Dialog abgefragt:
+  - waagerecht weiter ($F$ konstant),
+  - letzte Steigung weiter (lineare Verlängerung),
+  - Versagen: Feder fällt aus ($F = 0$, $c_T = 0$, `ist_ausgefallen()`, Meldung in der Ausgabe).
+- **Entlastung:** in Stufe 3 elastisch nichtlinear (zurück auf demselben Polygon). Hysterese folgt in Stufe 5.
+
+**Folgen für die Rechnung:**
+
+- *Tangente null am Anfang* (waagerechter Ast, Spiel): Mit $c_T = 0$ wird die Gesamtsteifigkeitsmatrix im ersten
+  Iterationsschritt evtl. singulär. Abhilfe: Im ersten Schritt die Steigung des ersten Astes mit $F 
+e 0$ nehmen,
+  danach die Tangente bzw. bei $c_T = 0$ eine kleine Ersatzsteifigkeit, und die Sekante als Rückfall, wenn Newton
+  nicht konvergiert.
+- *Fallende Äste* (negative Tangente): Bei reiner Laststeuerung ist der Gipfel der Kennlinie zugleich die Grenze
+  der Rechnung. Lässt sich das System über den Gipfel hinaus verfolgen, braucht es später Weg- oder
+  Bogenlängensteuerung (Stufe 4 oder 5). Bis dahin: Meldung „Gipfel der Kennlinie überschritten“.
+
+### Iterationsstand und bestätigter Zustand
+
+Wichtig für Hysterese und Laststeigerung ist die Trennung **Iterationsstand** (`kraft`, `tangente` dürfen beliebig
+oft mit verschiedenen $s$ gerufen werden) und **bestätigter Zustand** (`bestaetigen`). Ohne diese Trennung lässt
+sich keine Belastungsgeschichte abbilden.
+
+## Ablauf der Berechnung
+
+**Nur lineare Federn:** Die Federn gehen mit $c\,\mathbf b\mathbf b^T$ in $\mathbf K$ ein. Es bleibt eine lineare
+Rechnung, Superposition der Lastfälle gilt weiter, Theorie II. Ordnung, Knicken und Dynamik funktionieren ohne
+weitere Änderungen.
+
+**Nichtlineare Federn:** wie heute bei „Materialeigenschaften nichtlinear“ (`matprop_flag = 1`, Funktion
+`nonlinear()` in `rechnen.ts`): nur Kombinationen, je Kombination Newton-Iteration über
+$\mathbf R - \mathbf R_{\text{innen}}$ mit Tangentensteifigkeit. Das Federelement trägt $F_F(s)\,\mathbf b$ in
+`R_internal` und $c_T\,\mathbf b\mathbf b^T$ in die Steifigkeitsmatrix ein.
+
+**Laststeigerung (Stufe 4):** Eine Schleife über Lastschritte $\lambda_1 < \lambda_2 < \dots$ um die heutige
+Iteration herum. Nach jedem konvergierten Schritt `bestaetigen()` für alle Federn. Die Laststufen speichern. Wenn
+die Matrix singulär wird: Kette, Traglastfaktor ausgeben. Bei Polygonen kann der Schritt an der nächsten Ecke
+geteilt werden (event-to-event, exakt), sonst feste Schritte mit Iteration.
+
+**Theorie II. Ordnung:** Die vorhandene Iteration über $N$ und die Iteration über die Federn laufen in derselben
+Schleife.
+
+**Knickeigenwerte:** mit der Tangentensteifigkeit $c_T$ im aktuellen Zustand.
+
+**Dynamik:** linear mit $c$ in $\mathbf K$. Nichtlinear später (FNA, siehe Ausbauziele).
+
+## Vorgegebene Knotenverformungen
+
+Hier braucht die Feder einen eigenen Lastanteil: Die vorgegebene Verformung $\mathbf d_0$ des Knotens spannt die
+Feder um $-\mathbf r_i^T\mathbf d_0$. Linear: Last $-c\,\mathbf r_i^T\mathbf d_0$ in der Zeile von $\Delta_G$.
+Nichtlinear: $\mathbf r_i^T\mathbf d_0$ geht in $s$ ein. Das übernimmt `CGelenkfeder.berechneElementlasten` für
+Lasten der Art 8 an seinem Knoten.
+
+## Elementteilung
+
+Wie die Gelenke heute nur an den beiden äußeren Enden des Eingabestabes (`cad_rechnen.ts`, `am_ende`). Ein Fließgelenk
+im Feld braucht einen Knoten, also zwei Eingabestäbe (wie im Beispiel `fliessgelenk.py`).
+
+## Starr
+
+Eine Feder mit $c = \infty$ wird nicht angelegt. Für „starr bis zur Fließgrenze“ wird ein großes, aber endliches
+$c$ verwendet, Vorschlag $c = 10^4 \cdot EI/L$ (bzw. $EA/L$, $GA_s/L$), automatisch gesetzt, wenn der Nutzer kein
+$c$ angibt. Die Nachrechnung zeigt Abweichungen unter $0{,}1\,\%$ in den Zwischenzuständen und keine bei der
+Traglast.
+
+# Eingabe
+
+## Kennlinien als eigene Liste
+
+**Entschieden:** wie die Querschnitte. Kennlinien werden einmal mit Namen definiert und dann an Stabenden
+ausgewählt. Neuer Eingabebereich „Federkennlinien“ mit:
+
+- Name,
+- Art (für N, V oder M – für Einheiten und Plausibilität),
+- Typ: linear / elastisch-plastisch / Polygon,
+- Parameter je Typ: $c$; $F_{y+}$, $F_{y-}$ bzw. „symmetrisch“; Tabelle der Polygonpunkte, „negativ spiegeln“,
+  Verhalten nach dem letzten Punkt; bei M zusätzlich die M-N-Interaktion,
+- kleine Grafik der Kennlinie zur Kontrolle.
+
+Eine Kennlinie, die noch an Stäben verwendet wird, kann nicht gelöscht werden (wie bei Querschnitten). Wird sie
+geändert, gilt die Änderung für alle Stäbe, die sie verwenden.
+
+## Stabeigenschaften
+
+Im Dialog Stabeigenschaften wird jede der sechs Gelenk-Checkboxen zu einer Auswahl:
+
+- starr (wie heute nicht angehakt),
+- Gelenk (wie heute angehakt),
+- Feder: `<Name der Kennlinie>`.
+
+In der Tabelle „Stäbe“ zeigen die Gelenkspalten statt `1` den Namen der Kennlinie bzw. ein Kürzel.
+
+## Federmodelle an selektierten Stäben austauschen
+
+Mehrere Stäbe werden wie heute selektiert und über das Seitenmenü bearbeitet. Der Vordialog
+`dr-dialog_edit_selected_staebe` (heute: nur Elementteilung / nur Querschnitt / alles) bekommt eine weitere Option
+**„nur Gelenke und Federn“**. Danach ein Dialog mit den sechs Freigaben (Anfang N, V, M; Ende N, V, M), je Freigabe:
+
+- „unverändert lassen“ (Vorgabe),
+- starr,
+- Gelenk,
+- Feder: Kennlinie.
+
+Zusätzlich ein Austausch „Kennlinie A → Kennlinie B“: In allen selektierten Stäben wird jede Verwendung von A durch B
+ersetzt, unabhängig davon, an welchem Ende sie sitzt. So lässt sich z. B. für eine Variantenrechnung schnell das
+Federmodell wechseln. Beides geht über den Undo-Verlauf.
+
+## Grafik
+
+Federgelenk mit eigenem Symbol (Spirale für M, Wegfeder für N/V). Im Ergebnis: offene (plastische) Gelenke
+farbig wie bei den Koppelfedern (`grafik.ts`, `kphi_is_plastic`).
+
+## Dateiformat
+
+Neue Version 7:
+
+- `federkennlinien`: Liste der Kennlinien (Name, Typ, Parameter, Punkte),
+- Kennlinie: `name`, `art` (N/V/M), `typ`, `c`, `Fy_plus`, `Fy_minus`, `punkte: [s, F][]`, `spiegeln`,
+  `nach_letztem_punkt` (`konstant` / `verlaengern` / `versagen`, je Richtung), `interaktion` (Typ, `Npl_zug`,
+  `Npl_druck`, ggf. Punkte $\eta(N)$), Platz für Hysteresemodell,
+- je Stab zusätzlich `feder: (string | null)[6]` mit dem Namen der Kennlinie je Freigabe. `gelenk[i] = 1` bleibt
+  gesetzt, damit ältere Programmversionen die Datei wenigstens mit Gelenken lesen.
+
+# Ausgabe
+
+- je Federgelenk und Kombination bzw. Laststufe: $s$, $F_F$, Zustand (elastisch / plastisch), $s_{pl}$,
+- bei Laststeigerung: Lastfaktor je Stufe, Reihenfolge der Fließgelenke, Traglastfaktor,
+- Federn in der PDF-Ausgabe und im Tab Ausdruck.
+
+# Stufenplan
+
+| Stufe | Inhalt | Prüfung |
+|---|---|---|
+| 1 | `CGelenkfeder` mit `FederLinear`, Eingabe, Dateiformat, Ausgabe | `federgelenk_kontrolle_*.py`, $\mathbf K_e$ aus `federgelenk_Ke_*.py` |
+| 2 | `FederElastoPlastisch` in `nonlinear()` (feste Last, Newton) | `fliessgelenk.py`, Zustandsiteration |
+| 2a | M-N-Interaktion | Stütze mit Normalkraft, Handrechnung $M_{pl,N}$ |
+| 3 | `FederPolygon` ohne Hysterese, waagerechter Anfangsast, Verhalten nach letztem Punkt | Handrechnung mit zwei Knicken, Spiel am Anfang, Versagen |
+| 3a | Knotenfedern auf Federgesetze umstellen, Zugausfall | Lager mit Zugausfall, Vergleich mit Handrechnung |
+| 4 | Laststeigerung mit `bestaetigen()`, Traglastfaktor | `fliessgelenk.py`, Laststeigerung ($\lambda_u = 9$ und $16$) |
+| 5 | Hysterese, Pushover, FNA | später |
+
+Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
+
+# Entscheidungen (4. Dezember 2026)
+
+1. **Kennlinien als Liste** wie die Querschnitte. An selektierten Stäben sollen Federmodelle ausgetauscht werden
+   können (Abschnitt „Federmodelle an selektierten Stäben austauschen“).
+2. **Fließgrenzen unsymmetrisch** ($F_{y+}$, $F_{y-}$), symmetrisch als Sonderfall.
+3. **M-N-Interaktion vorsehen**: in Schnittstelle und Dateiformat von Anfang an, Einbau ab Stufe 2.
+4. **Polygon beliebig**, auch mit waagerechtem Anfangsast und fallenden Ästen, negativer Ast durch Spiegeln möglich.
+   Das Verhalten nach dem letzten Punkt wird im Dialog abgefragt (konstant, verlängern, Versagen).
+5. **Lineare Federn** in der normalen Rechnung mit Lastfällen, **nichtlineare** nur bei „Materialeigenschaften
+   nichtlinear“ (Kombinationen).
+6. **Knotenfedern** (`CSpring`, `feder.ts`) sollen in Zukunft mindestens auf Zug ausfallen können. Das wird über
+   dieselben Federgesetze gelöst: Eine Kennlinie „nur Druck“ ist ein Polygon mit $F = 0$ auf der Zugseite. Die
+   Knotenfeder bekommt dazu je Richtung ($k_x$, $k_z$, $k_\varphi$) wahlweise eine Kennlinie (Stufe 3a). Dabei
+   wird die Richtung, in der die Feder ausfällt, im Dialog ausgewählt (z. B. „fällt aus bei Abheben nach oben“),
+   entschieden am 4. Dezember 2026.
+7. **Koppelfedern** (`koppelfeder.ts`) sind ein Relikt des Vorgängerprogramms und werden nicht berücksichtigt.
+
+# Noch offen
+
+- Hysteresemodelle für Stufe 5 (Masing, Takeda, …).
+- Weg- oder Bogenlängensteuerung für fallende Äste.
