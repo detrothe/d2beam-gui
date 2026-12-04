@@ -46,7 +46,8 @@ export class TFederkennlinie {
     spiegeln = true;
     nach_letztem_punkt_plus: NachLetztemPunkt = 'konstant';
     nach_letztem_punkt_minus: NachLetztemPunkt = 'konstant';
-    // M-N-Interaktion (ab Stufe 2): 'keine' | 'rechteck' | 'i_profil' | 'polygon'
+    // M-N-Interaktion (Stufe 2a, nur Momentenfedern): 'keine' | 'rechteck' | 'i_profil' (später 'polygon'),
+    // Npl_zug, Npl_druck > 0
     interaktion = 'keine';
     Npl_zug = 0.0;
     Npl_druck = 0.0;
@@ -166,6 +167,25 @@ export interface Federgesetz {
     ist_plastisch(): boolean;
     ist_ausgefallen(): boolean;
     ist_linear(): boolean;
+    setze_normalkraft?(N: number): void;     // nur bei M-N-Interaktion, vor kraft()/tangente() gerufen
+    fliessgrenze?(F: number): number;        // wirksame Fließgrenze in Richtung von F (für die Ausgabe)
+}
+
+//------------------------------------------------------------------------------------------------
+export type Interaktion = 'keine' | 'rechteck' | 'i_profil';
+
+//------------------------------------------------------------------------------------------------
+export function eta_interaktion(art: Interaktion, N: number, Npl_zug: number, Npl_druck: number): number {
+    //--------------------------------------------------------------------------------------------
+    // Abminderung der Fließgrenze einer Momentenfeder durch die Normalkraft N (Zug positiv):
+    // Rechteck eta = 1 - n², I-Profil (Näherung) eta = min(1; 1,11 (1 - n)), n = N / Npl_zug bzw. |N| / Npl_druck
+    if (art === 'keine') return 1.0
+    const Npl = N >= 0.0 ? Npl_zug : Npl_druck
+    if (!(Npl > 0.0)) return 1.0
+    const n = Math.abs(N) / Npl
+    if (n >= 1.0) return 0.0
+    if (art === 'rechteck') return 1.0 - n * n
+    return Math.min(1.0, 1.11 * (1.0 - n))
 }
 
 //------------------------------------------------------------------------------------------------
@@ -188,22 +208,35 @@ export class FederElastoPlastisch implements Federgesetz {
     // linear elastisch - ideal plastisch, unsymmetrisch: Fy_plus > 0, Fy_minus < 0.
     // Zustand: plastische Verformung s_pl. kraft()/tangente() rechnen vom bestätigten s_pl aus
     // (Rückprojektion auf die Fließgrenze), bestaetigen() übernimmt das neue s_pl.
+    // Mit M-N-Interaktion werden beide Fließgrenzen mit eta(N) abgemindert; N kommt explizit aus dem
+    // Iterationsstand (setze_normalkraft), ohne Ableitung nach N in der Tangente.
     private s_pl = 0.0                       // bestätigt
     private plastisch = false                // beim letzten Aufruf von kraft()/tangente()
+    private eta = 1.0
 
-    constructor(public c: number, public Fy_plus: number, public Fy_minus: number) { }
+    constructor(public c: number, public Fy_plus: number, public Fy_minus: number,
+        private interaktion: Interaktion = 'keine', private Npl_zug = 0.0, private Npl_druck = 0.0) {
+        if (interaktion !== 'keine') this.setze_normalkraft = (N: number) => {
+            this.eta = eta_interaktion(this.interaktion, N, this.Npl_zug, this.Npl_druck)
+        }
+    }
+
+    setze_normalkraft?: (N: number) => void
+
+    fliessgrenze(F: number) { return (F >= 0.0 ? this.Fy_plus : this.Fy_minus) * this.eta; }
 
     private versuch(s: number): { F: number, cT: number, s_pl: number } {
         const F = this.c * (s - this.s_pl)
-        if (F > this.Fy_plus) return { F: this.Fy_plus, cT: 0.0, s_pl: s - this.Fy_plus / this.c }
-        if (F < this.Fy_minus) return { F: this.Fy_minus, cT: 0.0, s_pl: s - this.Fy_minus / this.c }
+        const Fp = this.Fy_plus * this.eta, Fm = this.Fy_minus * this.eta
+        if (F > Fp) return { F: Fp, cT: 0.0, s_pl: s - Fp / this.c }
+        if (F < Fm) return { F: Fm, cT: 0.0, s_pl: s - Fm / this.c }
         return { F: F, cT: this.c, s_pl: this.s_pl }
     }
     kraft(s: number) { const v = this.versuch(s); this.plastisch = v.cT === 0.0; return v.F; }
     tangente(s: number) { const v = this.versuch(s); this.plastisch = v.cT === 0.0; return v.cT; }
     bestaetigen(s: number) { this.s_pl = this.versuch(s).s_pl; }
     zuruecksetzen() { }
-    anfangszustand() { this.s_pl = 0.0; this.plastisch = false; }
+    anfangszustand() { this.s_pl = 0.0; this.plastisch = false; this.eta = 1.0; }
     ist_plastisch() { return this.plastisch; }
     ist_ausgefallen() { return false; }
     ist_linear() { return false; }
@@ -216,7 +249,8 @@ export function erzeuge_federgesetz(k: TFederkennlinie, nichtlinear: boolean): F
     // Sonst wird mit der elastischen Steigung c gerechnet (Hinweis in cad_rechnen).
     if (nichtlinear && k.typ === 'elastoplastisch') {
         const Fy_minus = k.symmetrisch ? -k.Fy_plus : k.Fy_minus
-        return new FederElastoPlastisch(k.c, k.Fy_plus, Fy_minus)
+        const ia = (k.art === 'M' ? k.interaktion : 'keine') as Interaktion
+        return new FederElastoPlastisch(k.c, k.Fy_plus, Fy_minus, ia === 'rechteck' || ia === 'i_profil' ? ia : 'keine', k.Npl_zug, k.Npl_druck)
     }
     return new FederLinear(k.c)
 }
@@ -243,8 +277,25 @@ export function kennlinie_beschreibung(k: TFederkennlinie, format: (x: number) =
     if (k.typ === 'elastoplastisch') {
         const e = einheit_federkraft(k.art)
         t += ', Fy+ = ' + format(k.Fy_plus) + ' ' + e + ', Fy- = ' + format(fy_minus(k)) + ' ' + e
+        const ia = interaktion_text(k)
+        if (ia) t += ', ' + ia
     }
     return t
+}
+
+//------------------------------------------------------------------------------------------------
+export function hat_interaktion(k: TFederkennlinie): boolean {
+    //--------------------------------------------------------------------------------------------
+    return k.typ === 'elastoplastisch' && k.art === 'M' && (k.interaktion === 'rechteck' || k.interaktion === 'i_profil')
+}
+
+//------------------------------------------------------------------------------------------------
+export function interaktion_text(k: TFederkennlinie): string {
+    //--------------------------------------------------------------------------------------------
+    // z. B. "M-N: Rechteck, Npl Zug = 3000 kN, Npl Druck = 3000 kN", leer ohne Interaktion
+    if (!hat_interaktion(k)) return ''
+    const art = k.interaktion === 'rechteck' ? msg('Rechteckquerschnitt') : msg('I-Querschnitt')
+    return 'M-N: ' + art + ', Npl ' + msg('Zug') + ' = ' + k.Npl_zug + ' kN, Npl ' + msg('Druck') + ' = ' + k.Npl_druck + ' kN'
 }
 
 //------------------------------------------------------------------------------------------------

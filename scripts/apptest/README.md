@@ -37,6 +37,7 @@ python3 scripts/apptest/pruefen.py neu      # Soll/Ist-Vergleich
 | t17 | Federgelenke (Stufe 1, linear): a) Kragarm mit Drehfeder an der Einspannung, b) schräger Stab mit starrem Ende, Querkraftfeder am Anfang und Normalkraftfeder am Ende, vorgegebene Verdrehung, Lastfälle und Kombination; Sollwerte aus `nachrechnung/t17_nachrechnung.py` |
 | t18 | Federgelenke mit Th. II. O., Knicken und Dynamik: a) Kragstütze mit Drehfeder am Fuß (Th. II. O. und Knickeigenwert, geschlossene Lösung), b) Stütze mit Querkraftfeder am Fuß (Vergleich mit Zwilling), c) Eigenfrequenzen Kragarm mit Drehfeder; jeweils Zwilling `_lager` mit Lagerfeder statt Federgelenk; Sollwerte aus `nachrechnung/t18_nachrechnung.py` |
 | t19 | Fließgelenke (Stufe 2): beidseitig eingespannter Träger mit elastisch-plastischen Drehfedern, unsymmetrische Fließgrenzen (+25/−20 kNm), Last nach unten und oben; b) dasselbe Modell linear gerechnet (Hinweis, Rechnung mit c); Sollwerte aus `nachrechnung/t19_nachrechnung.py` |
+| t20 | M-N-Interaktion (Stufe 2a): Träger links eingespannt mit elastisch-plastischer Drehfeder, rechts verschieblich gelenkig, Gleichlast und Längskraft; a) I-Querschnitt mit N_pl,Zug ≠ N_pl,Druck (Druck, Zug, kleine Normalkraft elastisch), b) Rechteckquerschnitt; Sollwerte aus `nachrechnung/t20_nachrechnung.py` |
 
 Die meisten Modelle erzeugt `modelle.py`. In der App erstellte Modelle liegen in `feste_modelle/` und werden von
 `modelle.py` nach `modelle/` kopiert. Für t12 stammen die Sollwerte aus einem unabhängigen FE-Programm nach den

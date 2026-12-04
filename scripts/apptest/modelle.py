@@ -68,12 +68,14 @@ class M:
             "isSelected": False, "multiSelected": False, "elTyp": 12, "index1": i, "two_obj": None,
             "nodeDisp": {"node": i, "lf": lf, "dispx0": ux, "dispz0": uz, "phi0": phi}})
         self.d["cadNodes"][i]["nel"] += 1
-    def federkennlinie(self, name, art, c, Fy_plus=None, Fy_minus=None):
-        """linear, oder elastisch-plastisch mit Fy_plus > 0, Fy_minus < 0"""
+    def federkennlinie(self, name, art, c, Fy_plus=None, Fy_minus=None, interaktion=None, Npl_zug=0.0, Npl_druck=0.0):
+        """linear, oder elastisch-plastisch mit Fy_plus > 0, Fy_minus < 0, optional M-N-Interaktion"""
         self.d["version"] = 7
         k = {"name": name, "art": art, "typ": "linear", "c": c}
         if Fy_plus is not None:
             k.update({"typ": "elastoplastisch", "Fy_plus": Fy_plus, "Fy_minus": Fy_minus, "symmetrisch": Fy_minus == -Fy_plus})
+        if interaktion:
+            k.update({"interaktion": interaktion, "Npl_zug": Npl_zug, "Npl_druck": Npl_druck})
         self.d.setdefault("federkennlinien", []).append(k)
     def save(self, f):
         # Maxima der Streckenlasten je Lastfall: die App skaliert damit die Darstellung (0 = nicht sichtbar)
@@ -235,4 +237,17 @@ for nl in (True, False):
     for st in (s1, s2): m.streckenlast(st, 1, 0, 10.0, 10.0)
     m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1))
     m.save("t19a_fliessgelenk_eingespannt.d2beam" if nl else "t19b_fliessgelenk_linear_gerechnet.d2beam")
+
+# T20: M-N-Interaktion (Stufe 2a): Träger L = 6 m, links eingespannt mit Drehfeder c = 1e6, M_pl = ±50 kNm,
+#      rechts verschieblich gelenkig; LF 1 Gleichlast 10 kN/m, LF 2 Px = -100 kN am rechten Ende;
+#      t20a I-Querschnitt (Npl Zug 1500, Druck 1000): K1 = LF1 + 6 LF2, K2 = LF1 - 6 LF2, K3 = LF1 + LF2
+#      t20b Rechteckquerschnitt (Npl 1000): K1 = LF1 + 6 LF2
+for name, ia, nz, nd, kombis in (("t20a_mn_interaktion_i_profil", "i_profil", 1500.0, 1000.0, [["K1", "1", "6"], ["K2", "1", "-6"], ["K3", "1", "1"]]),
+                                 ("t20b_mn_interaktion_rechteck", "rechteck", 1000.0, 1000.0, [["K1", "1", "6"]])):
+    m = M(name[:4], nlf=2, kombis=kombis); m.d["matprop_flag"] = "1"
+    m.federkennlinie("MN", "M", 1.0e6, 50.0, -50.0, ia, nz, nd)
+    a = m.knoten(0, 0); b = m.knoten(6, 0)
+    st = m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "MN", None, None, None))
+    m.streckenlast(st, 1, 0, 10.0, 10.0); m.knotenlast(b, 2, -100.0, 0.0)
+    m.lager(a, (1, 1, 1)); m.lager(b, (0, 1, 0)); m.save(name + ".d2beam")
 print("Modelle geschrieben")

@@ -71,7 +71,8 @@ export class CTimoshenko_beam extends CElement {
     // benutzte Tangente, d0 = b^T d0 je vorgegebener Knotenverformung (ieload), s_komb/plast_komb für die Ausgabe
     gelenkfedern: {
         i: number, name: string, b: number[], gesetz: Federgesetz, s: number, sigma: number, c: number, cT: number,
-        d0: Map<number, number>, s_komb: number[], plast_komb: boolean[]
+        d0: Map<number, number>, s_komb: number[], plast_komb: boolean[],
+        N: number, N_komb: number[], Fy_komb: number[]        // M-N-Interaktion: Normalkraft am Gelenk, wirksame Fließgrenze
     }[] = []
     cosinus = 0.0
     sinus = 0.0
@@ -169,15 +170,19 @@ export class CTimoshenko_beam extends CElement {
         for (const f of this.gelenkfedern) {
             f.gesetz.anfangszustand()
             f.s = 0.0
+            f.N = 0.0
         }
     }
 
     //---------------------------------------------------------------------------------------------
     // Federgesetz im Elementsinn: F = sigma·F_K(sigma·s), c_T = F_K'(sigma·s)
-    private feder_kraft(f: { gesetz: Federgesetz, sigma: number }, s: number): number {
+    // Normalkraft N (Konvention I, Zug positiv) für die M-N-Interaktion vorher setzen
+    private feder_kraft(f: { gesetz: Federgesetz, sigma: number, N: number }, s: number): number {
+        f.gesetz.setze_normalkraft?.(f.N)
         return f.sigma * f.gesetz.kraft(f.sigma * s)
     }
-    private feder_tangente(f: { gesetz: Federgesetz, sigma: number }, s: number): number {
+    private feder_tangente(f: { gesetz: Federgesetz, sigma: number, N: number }, s: number): number {
+        f.gesetz.setze_normalkraft?.(f.N)
         return f.gesetz.tangente(f.sigma * s)
     }
 
@@ -408,7 +413,8 @@ export class CTimoshenko_beam extends CElement {
                 b[indG] = 1.0
                 this.gelenkfedern.push({
                     i: i, name: kennlinie.name, b: b, gesetz: erzeuge_federgesetz(kennlinie, matprop_flag > 0), s: 0.0,
-                    sigma: i < 3 ? 1.0 : -1.0, c: kennlinie.c, cT: kennlinie.c, d0: new Map(), s_komb: [], plast_komb: []
+                    sigma: i < 3 ? 1.0 : -1.0, c: kennlinie.c, cT: kennlinie.c, d0: new Map(), s_komb: [], plast_komb: [],
+                    N: 0.0, N_komb: [], Fy_komb: []
                 })
             }
         }
@@ -992,27 +998,6 @@ export class CTimoshenko_beam extends CElement {
             this.F[j] = sum
         }
 
-        // Federgelenke: estiffG enthält c_T·b·b^T; bei nichtlinearen Federn durch die Federkraft F(s)·b ersetzen,
-        // s = b^T u + Anteil der vorgegebenen Knotenverformungen der Kombination
-        for (const f of this.gelenkfedern) {
-            let s_u = 0.0
-            for (j = 0; j < this.neqeG; j++) s_u += f.b[j] * this.u[j]
-            if (f.gesetz.ist_linear()) {
-                f.s = s_u
-                continue
-            }
-            let s = s_u
-            for (const [ieload, sb] of f.d0) {
-                const faktor = kombiTabelle[iLastf - 1]?.[eload[ieload].lf - 1] ?? 0.0
-                s += faktor * sb
-            }
-            const dF = this.feder_kraft(f, s) - f.cT * s_u
-            for (j = 0; j < this.neqeG; j++) this.F[j] += dF * f.b[j]
-            f.s = s
-            f.s_komb[iLastf - 1] = f.sigma * s
-            f.plast_komb[iLastf - 1] = f.gesetz.ist_plastisch()
-        }
-
         //console.log("this.F[]", this.F)
 
 
@@ -1064,6 +1049,44 @@ export class CTimoshenko_beam extends CElement {
 
         //console.log("element F global ", this.F)
 
+
+        // Federgelenke: estiffG enthält c_T·b·b^T; bei nichtlinearen Federn durch die Federkraft F(s)·b ersetzen,
+        // s = b^T u + Anteil der vorgegebenen Knotenverformungen der Kombination. Erst hier (nach den
+        // Elementlasten), damit die Normalkraft für die M-N-Interaktion aus demselben Schritt stammt; die
+        // Korrektur dF·b ändert bei Momenten- und Querkraftfedern die Normalkraft nicht.
+        if (this.gelenkfedern.length > 0) {
+            let Na = 0.0, Ne = 0.0
+            for (j = 0; j < this.neqe; j++) {
+                Na -= this.TfG2L[0][j] * this.F[j]
+                Ne += this.TfG2L[3][j] * this.F[j]
+            }
+            for (const f of this.gelenkfedern) {
+                let s_u = 0.0
+                for (j = 0; j < this.neqeG; j++) s_u += f.b[j] * this.u[j]
+                if (f.gesetz.ist_linear()) {
+                    f.s = s_u
+                    continue
+                }
+                f.N = f.i < 3 ? Na : Ne
+                let s = s_u
+                for (const [ieload, sb] of f.d0) {
+                    const faktor = kombiTabelle[iLastf - 1]?.[eload[ieload].lf - 1] ?? 0.0
+                    s += faktor * sb
+                }
+                const F_feder = this.feder_kraft(f, s)
+                const dF = F_feder - f.cT * s_u
+                for (j = 0; j < this.neqeG; j++) {
+                    this.F[j] += dF * f.b[j]
+                    ieq = this.lm[j]
+                    if (ieq >= 0) R_internal[ieq] += dF * f.b[j]
+                }
+                f.s = s
+                f.s_komb[iLastf - 1] = f.sigma * s
+                f.plast_komb[iLastf - 1] = f.gesetz.ist_plastisch()
+                f.N_komb[iLastf - 1] = f.N
+                f.Fy_komb[iLastf - 1] = f.gesetz.fliessgrenze ? f.gesetz.fliessgrenze(f.sigma * F_feder) : 0.0
+            }
+        }
 
         // TODO ?? Bei gedrehten Lagern erst ins x,z Koordinatensystem zurückdrehen, siehe Excel ab Zeile 434
 
@@ -2570,7 +2593,8 @@ export class CTimoshenko_beam extends CElement {
         // Federkraft F und Federverformung s je Federgelenk, beide nach Konvention I wie die Schnittgröße am
         // Gelenk (an Stabanfang und Stabende gleich): F = Schnittgröße(0) bzw. Schnittgröße(L).
         // Linear s = F / c, nichtlinear s aus der Iteration, s_pl = s - F / c.
-        const werte: { i: number, name: string, c: number, F: number, s: number, s_pl: number, nichtlinear: boolean, plastisch: boolean }[] = []
+        const werte: { i: number, name: string, c: number, F: number, s: number, s_pl: number, nichtlinear: boolean, plastisch: boolean,
+            Fy: number, N: number, interaktion: boolean }[] = []
         if (this.gelenkfedern.length === 0) return werte
         const linear = THIIO_flag === 0 && matprop_flag === 0
         const N = linear && !kombi ? this.N_[index] : this.N_komb[index]
@@ -2584,7 +2608,10 @@ export class CTimoshenko_beam extends CElement {
             const nichtlinear = !f.gesetz.ist_linear()
             const s = nichtlinear && f.s_komb[index] !== undefined ? f.s_komb[index] : (f.c !== 0.0 ? F / f.c : 0.0)
             const s_pl = nichtlinear ? s - F / f.c : 0.0
-            werte.push({ i: f.i, name: f.name, c: f.c, F: F, s: s, s_pl: s_pl, nichtlinear: nichtlinear, plastisch: nichtlinear && !!f.plast_komb[index] })
+            werte.push({
+                i: f.i, name: f.name, c: f.c, F: F, s: s, s_pl: s_pl, nichtlinear: nichtlinear, plastisch: nichtlinear && !!f.plast_komb[index],
+                Fy: f.Fy_komb[index] ?? 0.0, N: f.N_komb[index] ?? 0.0, interaktion: !!f.gesetz.setze_normalkraft
+            })
         }
         return werte
     }

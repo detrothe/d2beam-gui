@@ -34,6 +34,7 @@ export class drFederkennlinien extends LitElement {
    @state() private art_gesperrt = false;
    @state() private typ: FederTyp = 'linear';
    @state() private symmetrisch = true;
+   @state() private interaktion = 'keine';
 
    private alter_name: string | null = null;  // null: neue Kennlinie
 
@@ -99,7 +100,7 @@ export class drFederkennlinien extends LitElement {
          }
 
          dialog[open] {
-            width: 22rem;
+            width: 24rem;
             background: light-dark(var(--dialog-open-light), var(--dialog-open-dark));
             border: thin solid #e7c157;
             border-radius: 0.375rem;
@@ -188,9 +189,30 @@ export class drFederkennlinien extends LitElement {
                      ${einheit_federkraft(this.art)}
                   </td>
                </tr>
+               <tr ?hidden=${!this._mit_interaktion_feldern()}>
+                  <td>${msg('M-N')}</td>
+                  <td>
+                     <select id="id_interaktion" @change=${this._interaktion_geaendert}>
+                        <option value="keine">${msg('keine Interaktion')}</option>
+                        <option value="rechteck">${msg('Rechteck: η = 1 − n²')}</option>
+                        <option value="i_profil">${msg('I-Profil: η = 1,11 (1 − n)')}</option>
+                     </select>
+                  </td>
+               </tr>
+               <tr ?hidden=${!this._mit_interaktion_feldern() || this.interaktion === 'keine'}>
+                  <td>N<sub>pl,${msg('Zug')}</sub></td>
+                  <td><input type="number" step="any" id="id_npl_zug" pattern="[0-9.,eE+-]*" /> kN</td>
+               </tr>
+               <tr ?hidden=${!this._mit_interaktion_feldern() || this.interaktion === 'keine'}>
+                  <td>N<sub>pl,${msg('Druck')}</sub></td>
+                  <td><input type="number" step="any" id="id_npl_druck" pattern="[0-9.,eE+-]*" /> kN</td>
+               </tr>
             </table>
             <p class="hinweis" ?hidden=${this.typ !== 'elastoplastisch'}>
                ${msg('Fließgrenzen mit dem Vorzeichen der Schnittgröße am Gelenk (Konvention I, an beiden Stabenden gleich): F_y+ > 0 für positive, F_y- < 0 für negative Schnittgrößen. Fließen wird nur bei „Materialeigenschaften nichtlinear“ berechnet, sonst linear mit c.')}
+            </p>
+            <p class="hinweis" ?hidden=${!this._mit_interaktion_feldern() || this.interaktion === 'keine'}>
+               ${msg('Beide Fließmomente werden mit η(n) abgemindert, n = N / N_pl,Zug bzw. |N| / N_pl,Druck mit der Normalkraft N am Gelenk aus der Iteration. Ab n ≥ 1 ist η = 0.')}
             </p>
             <p class="hinweis" ?hidden=${!this.art_gesperrt}>
                ${msg('Die Art kann nicht geändert werden, solange die Kennlinie an Stäben verwendet wird.')}
@@ -224,6 +246,14 @@ export class drFederkennlinien extends LitElement {
       this.typ = (this.shadowRoot?.getElementById('id_typ') as HTMLSelectElement).value as FederTyp;
    }
 
+   private _mit_interaktion_feldern(): boolean {
+      return this.typ === 'elastoplastisch' && this.art === 'M';
+   }
+
+   private _interaktion_geaendert() {
+      this.interaktion = (this.shadowRoot?.getElementById('id_interaktion') as HTMLSelectElement).value;
+   }
+
    private _symmetrisch_geaendert() {
       this.symmetrisch = (this.shadowRoot?.getElementById('id_symmetrisch') as HTMLInputElement).checked;
    }
@@ -233,6 +263,7 @@ export class drFederkennlinien extends LitElement {
       this.art = k.art;
       this.typ = k.typ === 'polygon' ? 'linear' : k.typ;
       this.symmetrisch = k.symmetrisch;
+      this.interaktion = k.interaktion === 'rechteck' || k.interaktion === 'i_profil' ? k.interaktion : 'keine';
       this.art_gesperrt = alter_name !== null && federkennlinie_verwendet(alter_name);
       await this.updateComplete;
       this._feld('id_name').value = k.name;
@@ -241,6 +272,9 @@ export class drFederkennlinien extends LitElement {
       this._feld('id_c').value = alter_name === null ? '' : String(k.c);
       this._feld('id_fy_plus').value = k.Fy_plus > 0 ? String(k.Fy_plus) : '';
       this._feld('id_fy_minus').value = fy_minus(k) < 0 ? String(fy_minus(k)) : '';
+      (this.shadowRoot?.getElementById('id_interaktion') as HTMLSelectElement).value = this.interaktion;
+      this._feld('id_npl_zug').value = k.Npl_zug > 0 ? String(k.Npl_zug) : '';
+      this._feld('id_npl_druck').value = k.Npl_druck > 0 ? String(k.Npl_druck) : '';
       this._dialog().showModal();
    }
 
@@ -294,6 +328,12 @@ export class drFederkennlinien extends LitElement {
             return;
          }
       }
+      const mit_ia = this._mit_interaktion_feldern() && this.interaktion !== 'keine';
+      const npl_zug = zahl('id_npl_zug'), npl_druck = zahl('id_npl_druck');
+      if (mit_ia && (!(npl_zug > 0) || !(npl_druck > 0) || !Number.isFinite(npl_zug) || !Number.isFinite(npl_druck))) {
+         alertdialog('ok', msg('Für die M-N-Interaktion müssen N_pl,Zug und N_pl,Druck größer als null sein (Beträge).'));
+         return;
+      }
       const alt = this.alter_name === null ? null : get_federkennlinie(this.alter_name);
       const k = new TFederkennlinie();
       if (alt) Object.assign(k, alt);        // Felder späterer Stufen erhalten
@@ -305,6 +345,11 @@ export class drFederkennlinien extends LitElement {
          k.symmetrisch = this.symmetrisch;
          k.Fy_plus = fy_plus;
          k.Fy_minus = fy_minus_wert;
+         k.interaktion = mit_ia ? this.interaktion : 'keine';
+         if (mit_ia) {
+            k.Npl_zug = npl_zug;
+            k.Npl_druck = npl_druck;
+         }
       }
       federkennlinie_setzen(k, this.alter_name);
       this._dialog().close('ok');

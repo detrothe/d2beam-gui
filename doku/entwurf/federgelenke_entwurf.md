@@ -91,6 +91,12 @@ Bewehrung oben und unten. Im Element wird das mit $\sigma = +1$ (Anfang) bzw. $-
 $F = \sigma\,F_K(\sigma s)$, $c_T = F_K'(\sigma s)$. Die Ausgabe zeigt $F_F$ und $s$ ebenfalls in diesem Sinn
 (am Stabende hat sich das Vorzeichen gegenüber der ersten Fassung von Stufe 1 umgedreht).
 
+**Umsetzung Stufe 2a:** `eta_interaktion()` und `setze_normalkraft()` in `FederElastoPlastisch` (nur Momentenfedern,
+Rechteck und I-Profil, $N_{pl}$ für Zug und Druck getrennt). Die Normalkraft am Gelenk wird in
+`berechneInterneKraefte` vor der Federkraft aus demselben Iterationsschritt bestimmt (die Korrektur $dF\,\mathbf b$
+einer Momenten- oder Querkraftfeder ändert $N$ nicht); in der Tangente bleibt $N$ fest. Ausgabe zusätzlich die
+wirksame Fließgrenze $F_y$ und $N$. Polygon $\eta(N)$ für Stahlbeton folgt mit dem Polygon-Editor (Stufe 3).
+
 **Umsetzung Stufe 2:** `FederElastoPlastisch` in `federkennlinien.ts`. In `berechneInterneKraefte` wird bei
 nichtlinearen Federn der Anteil $c_T\,\mathbf b\,\mathbf b^T\mathbf u$ aus `estiffG` durch $F(s)\,\mathbf b$
 ersetzt, mit $s = \mathbf b^T\mathbf u + \sum \text{Faktor}\cdot\mathbf b^T\mathbf d_0$ (vorgegebene
@@ -289,7 +295,7 @@ Neue Version 7:
 |---|---|---|
 | 1 | `FederLinear` im Stabelement (`gelenkfedern`), Eingabe, Dateiformat 7, Ausgabe – umgesetzt, App-Test t17, t18 (Th. II. O., Knicken, Dynamik) | `federgelenk_kontrolle_*.py`, $\mathbf K_e$ aus `federgelenk_Ke_*.py` |
 | 2 | `FederElastoPlastisch` in `nonlinear()` (feste Last, Newton) – umgesetzt, App-Test t19 | `fliessgelenk.py`, Zustandsiteration |
-| 2a | M-N-Interaktion | Stütze mit Normalkraft, Handrechnung $M_{pl,N}$ |
+| 2a | M-N-Interaktion (Rechteck, I-Profil; Polygon $\eta(N)$ später) – umgesetzt, App-Test t20 | Stütze mit Normalkraft, Handrechnung $M_{pl,N}$ |
 | 3 | `FederPolygon` ohne Hysterese, waagerechter Anfangsast, Verhalten nach letztem Punkt | Handrechnung mit zwei Knicken, Spiel am Anfang, Versagen |
 | 3a | Knotenfedern auf Federgesetze umstellen, Zugausfall | Lager mit Zugausfall, Vergleich mit Handrechnung |
 | 4 | Laststeigerung mit `bestaetigen()`, Traglastfaktor | `fliessgelenk.py`, Laststeigerung ($\lambda_u = 9$ und $16$) |

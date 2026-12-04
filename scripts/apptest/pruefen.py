@@ -455,6 +455,20 @@ PRUEFUNGEN.append((_T19b, 'linear gerechnet: Durchbiegung Feldmitte [mm]', 0.747
                    lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1')))
 
 
+# T20: M-N-Interaktion (Stufe 2a), Sollwerte aus nachrechnung/t20_nachrechnung.py
+for _m, _ue, _k, _F, _pl, _N, _B in (
+        ('t20a_mn_interaktion_i_profil', '## Kombination 1', 'I-Profil, N = -600', -22.20, 1.0, -600.0, 26.30),
+        ('t20a_mn_interaktion_i_profil', '## Kombination 2', 'I-Profil, N = +600 (Zug)', -33.30, 1.0, 600.0, 24.45),
+        ('t20a_mn_interaktion_i_profil', '## Kombination 3', 'I-Profil, N = -100 (elastisch)', -43.945, 0.0, -100.0, 22.676),
+        ('t20b_mn_interaktion_rechteck', '## Kombination 1', 'Rechteck, N = -600', -32.00, 1.0, -600.0, 24.667)):
+    PRUEFUNGEN.append((_m, f'{_k}: Einspannmoment = Feder [kNm]', _F, 0.006, lambda z, ue=_ue: federgelenk(z, ue, 'Ma', 4)))
+    PRUEFUNGEN.append((_m, f'{_k}: Zustand plastisch', _pl, 0.0, lambda z, ue=_ue: zustand_plastisch(z, ue, 'Ma')))
+    PRUEFUNGEN.append((_m, f'{_k}: Normalkraft am Gelenk [kN]', _N, 0.006, lambda z, ue=_ue: federgelenk(z, ue, 'Ma', 9)))
+    PRUEFUNGEN.append((_m, f'{_k}: Lagerkraft rechts [kN]', _B, 0.006, lambda z, ue=_ue: wert(z, 'Lagerreaktionen', '2', 2, ue)))
+PRUEFUNGEN.append(('t20a_mn_interaktion_i_profil', 'I-Profil, N = -100: wirksame Fließgrenze [kNm]', -49.95, 0.006,
+                   lambda z: federgelenk(z, '## Kombination 3', 'Ma', 8)))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

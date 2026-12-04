@@ -880,13 +880,14 @@ function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: bool
     // Tabelle der Federgelenke: Kennlinie, Federkraft bzw. -moment, Federverformung s, bei nichtlinearen
     // Kennlinien zusätzlich plastischer Anteil s_pl und Zustand
 
-    const zeilen: { ielem: number, i: number, name: string, c: number, F: number, s: number, s_pl: number, nichtlinear: boolean, plastisch: boolean }[] = []
+    const zeilen: { ielem: number, i: number, name: string, c: number, F: number, s: number, s_pl: number, nichtlinear: boolean, plastisch: boolean, Fy: number, N: number, interaktion: boolean }[] = []
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!el[ielem].isActive || typeof el[ielem].get_gelenkfeder_werte !== 'function') continue
         for (const w of el[ielem].get_gelenkfeder_werte(index, kombi)) zeilen.push({ ielem: ielem, ...w })
     }
     if (zeilen.length === 0) return
     const mit_plastisch = zeilen.some((z) => z.nichtlinear)
+    const mit_interaktion = zeilen.some((z) => z.interaktion)
 
     const tag = document.createElement("p");
     tag.innerHTML = "<b>" + msg('Federgelenke') + "</b>"
@@ -916,6 +917,8 @@ function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: bool
     if (mit_plastisch) {
         kopf("s<sub>pl</sub>&nbsp;[mm, mrad]", msg("plastischer Anteil der Federverformung, s_pl = s - F / c"))
         kopf(msg("Zustand"), msg("elastisch oder plastisch (Fließgrenze erreicht)"))
+        kopf("F<sub>y</sub>&nbsp;[" + einheit_kraft + ", " + einheit_kraft + "m]", msg("wirksame Fließgrenze in Richtung von F, bei M-N-Interaktion abgemindert"))
+        if (mit_interaktion) kopf("N&nbsp;[" + einheit_kraft + "]", msg("Normalkraft am Gelenk für die M-N-Interaktion"))
     }
 
     for (const z of zeilen) {
@@ -934,6 +937,8 @@ function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: bool
         if (mit_plastisch) {
             zelle(z.nichtlinear ? myFormat(z.s_pl * 1000.0, 2, 3) : '-', "table_cell_right")
             zelle(z.nichtlinear ? (z.plastisch ? msg('plastisch') : msg('elastisch')) : '-', "table_cell_center")
+            zelle(z.nichtlinear ? myFormat(z.Fy * faktor_einheit_kraft, 2, 2) : '-', "table_cell_right")
+            if (mit_interaktion) zelle(z.interaktion ? myFormat(z.N * faktor_einheit_kraft, 2, 2) : '-', "table_cell_right")
         }
     }
 }
