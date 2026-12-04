@@ -77,6 +77,16 @@ class M:
         if interaktion:
             k.update({"interaktion": interaktion, "Npl_zug": Npl_zug, "Npl_druck": Npl_druck})
         self.d.setdefault("federkennlinien", []).append(k)
+        return k
+
+    def polygon(self, name, art, punkte, spiegeln=True, nach_plus="konstant", nach_minus="konstant"):
+        """Polygon-Kennlinie, punkte [(s [m bzw. rad], F)], ohne Ursprung"""
+        k = self.federkennlinie(name, art, 1.0)
+        k.update({"typ": "polygon", "punkte": [list(p) for p in punkte], "spiegeln": spiegeln,
+                  "nach_letztem_punkt_plus": nach_plus, "nach_letztem_punkt_minus": nach_minus})
+        q = sorted([p for p in punkte if p[0] > 0])
+        k["c"] = next(p[1] / p[0] for p in q if p[1] != 0)    # Sekante zum ersten Punkt mit F != 0
+        return k
     def save(self, f):
         # Maxima der Streckenlasten je Lastfall: die App skaliert damit die Darstellung (0 = nicht sichtbar)
         mx = [0.0] * self.d["nloadcases"]
@@ -250,4 +260,36 @@ for name, ia, nz, nd, kombis in (("t20a_mn_interaktion_i_profil", "i_profil", 15
     st = m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "MN", None, None, None))
     m.streckenlast(st, 1, 0, 10.0, 10.0); m.knotenlast(b, 2, -100.0, 0.0)
     m.lager(a, (1, 1, 1)); m.lager(b, (0, 1, 0)); m.save(name + ".d2beam")
+
+# T21: Polygon-Kennlinien (Stufe 3), Sollwerte aus nachrechnung/t21_nachrechnung.py
+# t21a: Kragarm L = 4 m, Drehfeder mit Spiel (1 mrad; 0) (3; 40) (5; 50), gespiegelt; K1 Pz = 11,25 kN, K2 nach oben
+m = M("t21a", nlf=1, kombis=[["K1", "1"], ["K2", "-1"]]); m.d["matprop_flag"] = "1"
+m.polygon("Spiel", "M", [(0.001, 0.0), (0.003, 40.0), (0.005, 50.0)])
+a = m.knoten(0, 0); b = m.knoten(4, 0)
+m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Spiel", None, None, None))
+m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 11.25); m.save("t21a_polygon_spiel_kragarm.d2beam")
+# t21b/c: eingespannter Träger L = 6 m wie t19, Drehfedern als Polygon; c: danach Versagen
+for name, pts, nach in (("t21b_polygon_eingespannt", [(0.0002, 20.0), (0.001, 24.0)], "konstant"),
+                        ("t21c_polygon_versagen", [(0.0002, 10.0), (0.0005, 12.0)], "versagen")):
+    m = M(name[:4], nlf=1, kombis=[["K1", "1"]]); m.d["matprop_flag"] = "1"
+    m.polygon("Poly", "M", pts, nach_plus=nach)
+    a = m.knoten(0, 0); mi = m.knoten(3, 0); b = m.knoten(6, 0)
+    s1 = m.stab(a, mi, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Poly", None, None, None))
+    s2 = m.stab(mi, b, gelenk=(0, 0, 0, 0, 0, 1), feder=(None, None, None, None, None, "Poly"))
+    for st in (s1, s2): m.streckenlast(st, 1, 0, 10.0, 10.0)
+    m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1)); m.save(name + ".d2beam")
+# t21d: Stäbe a-m-b in Reihe, Normalkraftfeder am Ende b nur auf Zug (kein negativer Ast); K1 Px = +10, K2 Px = -10
+m = M("t21d", nlf=1, kombis=[["K1", "1"], ["K2", "-1"]]); m.d["matprop_flag"] = "1"
+m.polygon("nurZug", "N", [(0.001, 1800.0)], spiegeln=False)
+a = m.knoten(0, 0); mi = m.knoten(2, 0); b = m.knoten(4, 0)
+m.stab(a, mi); m.stab(mi, b, gelenk=(0, 0, 0, 1, 0, 0), feder=(None, None, None, "nurZug", None, None))
+m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 0)); m.knotenlast(mi, 1, 10.0, 0.0); m.save("t21d_polygon_nur_zug.d2beam")
+# t21e: wie t20 mit M-N-Interaktion als Polygon eta(N)
+m = M("t21e", nlf=2, kombis=[["K1", "1", "6"], ["K2", "1", "-6"], ["K3", "1", "1"]]); m.d["matprop_flag"] = "1"
+k = m.federkennlinie("MN", "M", 1.0e6, 50.0, -50.0, "polygon")
+k["interaktion_punkte"] = [[-1000, 0], [-500, 0.5], [0, 1], [1000, 0.6], [1500, 0]]
+a = m.knoten(0, 0); b = m.knoten(6, 0)
+st = m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "MN", None, None, None))
+m.streckenlast(st, 1, 0, 10.0, 10.0); m.knotenlast(b, 2, -100.0, 0.0)
+m.lager(a, (1, 1, 1)); m.lager(b, (0, 1, 0)); m.save("t21e_mn_interaktion_polygon.d2beam")
 print("Modelle geschrieben")

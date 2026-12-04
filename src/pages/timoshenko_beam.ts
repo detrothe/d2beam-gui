@@ -72,7 +72,8 @@ export class CTimoshenko_beam extends CElement {
     gelenkfedern: {
         i: number, name: string, b: number[], gesetz: Federgesetz, s: number, sigma: number, c: number, cT: number,
         d0: Map<number, number>, s_komb: number[], plast_komb: boolean[],
-        N: number, N_komb: number[], Fy_komb: number[]        // M-N-Interaktion: Normalkraft am Gelenk, wirksame Fließgrenze
+        N: number, N_komb: number[], Fy_komb: number[],       // M-N-Interaktion: Normalkraft am Gelenk, wirksame Fließgrenze
+        zustand_komb: string[]
     }[] = []
     cosinus = 0.0
     sinus = 0.0
@@ -414,7 +415,7 @@ export class CTimoshenko_beam extends CElement {
                 this.gelenkfedern.push({
                     i: i, name: kennlinie.name, b: b, gesetz: erzeuge_federgesetz(kennlinie, matprop_flag > 0), s: 0.0,
                     sigma: i < 3 ? 1.0 : -1.0, c: kennlinie.c, cT: kennlinie.c, d0: new Map(), s_komb: [], plast_komb: [],
-                    N: 0.0, N_komb: [], Fy_komb: []
+                    N: 0.0, N_komb: [], Fy_komb: [], zustand_komb: []
                 })
             }
         }
@@ -1084,7 +1085,8 @@ export class CTimoshenko_beam extends CElement {
                 f.s_komb[iLastf - 1] = f.sigma * s
                 f.plast_komb[iLastf - 1] = f.gesetz.ist_plastisch()
                 f.N_komb[iLastf - 1] = f.N
-                f.Fy_komb[iLastf - 1] = f.gesetz.fliessgrenze ? f.gesetz.fliessgrenze(f.sigma * F_feder) : 0.0
+                f.Fy_komb[iLastf - 1] = f.gesetz.fliessgrenze ? f.gesetz.fliessgrenze(f.sigma * F_feder) : NaN
+                f.zustand_komb[iLastf - 1] = f.gesetz.zustand?.() ?? ''
             }
         }
 
@@ -2594,7 +2596,7 @@ export class CTimoshenko_beam extends CElement {
         // Gelenk (an Stabanfang und Stabende gleich): F = Schnittgröße(0) bzw. Schnittgröße(L).
         // Linear s = F / c, nichtlinear s aus der Iteration, s_pl = s - F / c.
         const werte: { i: number, name: string, c: number, F: number, s: number, s_pl: number, nichtlinear: boolean, plastisch: boolean,
-            Fy: number, N: number, interaktion: boolean }[] = []
+            Fy: number, N: number, interaktion: boolean, zustand: string }[] = []
         if (this.gelenkfedern.length === 0) return werte
         const linear = THIIO_flag === 0 && matprop_flag === 0
         const N = linear && !kombi ? this.N_[index] : this.N_komb[index]
@@ -2607,10 +2609,11 @@ export class CTimoshenko_beam extends CElement {
             const F = f.i < 3 ? sg[0] : sg[last]
             const nichtlinear = !f.gesetz.ist_linear()
             const s = nichtlinear && f.s_komb[index] !== undefined ? f.s_komb[index] : (f.c !== 0.0 ? F / f.c : 0.0)
-            const s_pl = nichtlinear ? s - F / f.c : 0.0
+            const s_pl = nichtlinear && f.gesetz.fliessgrenze ? s - F / f.c : NaN      // nur elastisch-plastisch
             werte.push({
                 i: f.i, name: f.name, c: f.c, F: F, s: s, s_pl: s_pl, nichtlinear: nichtlinear, plastisch: nichtlinear && !!f.plast_komb[index],
-                Fy: f.Fy_komb[index] ?? 0.0, N: f.N_komb[index] ?? 0.0, interaktion: !!f.gesetz.setze_normalkraft
+                Fy: f.Fy_komb[index] ?? NaN, N: f.N_komb[index] ?? 0.0, interaktion: !!f.gesetz.setze_normalkraft,
+                zustand: f.zustand_komb[index] ?? ''
             })
         }
         return werte

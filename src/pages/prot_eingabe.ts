@@ -14,7 +14,7 @@ import {
 } from "./rechnen";
 
 import { nQuerschnittSets, querschnittset } from "./querschnitte"
-import { federkennlinien, einheit_federsteifigkeit, einheit_federkraft, fy_minus, kennlinie_typ_text, hat_interaktion, interaktion_text } from "./federkennlinien";
+import { federkennlinien, einheit_federsteifigkeit, einheit_federkraft, fy_minus, kennlinie_typ_text, hat_interaktion, interaktion_text, polygon_text, TFederkennlinie } from "./federkennlinien";
 
 import { testNumber, myFormat, write } from "./utility";
 
@@ -259,7 +259,9 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         newDiv?.appendChild(table);
 
         const kopf = ["Name", msg('Art'), msg('Kennlinie'), "c", "F<sub>y+</sub>", "F<sub>y-</sub>"];
-        if (federkennlinien.some((k) => hat_interaktion(k))) kopf.push(msg('M-N-Interaktion'));
+        const details = (k: TFederkennlinie) => k.typ === 'polygon' ? polygon_text(k, (x) => myFormat(x, 0, 4))
+            : hat_interaktion(k) ? interaktion_text(k) : '';
+        if (federkennlinien.some((k) => details(k) !== '')) kopf.push(msg('Polygon, M-N-Interaktion'));
         const row = table.createTHead().insertRow();
         for (const k of kopf) {
             const th = document.createElement("th");
@@ -270,10 +272,10 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         for (const k of federkennlinien) {
             const newRow = table.insertRow(-1);
             const ep = k.typ === 'elastoplastisch'
-            const zellen = [k.name, k.art, kennlinie_typ_text(k), myFormat(k.c, 0, 6) + " " + einheit_federsteifigkeit(k.art),
+            const zellen = [k.name, k.art, kennlinie_typ_text(k), myFormat(k.c, 0, 2) + " " + einheit_federsteifigkeit(k.art),
                 ep ? myFormat(k.Fy_plus, 0, 3) + " " + einheit_federkraft(k.art) : "-",
                 ep ? myFormat(fy_minus(k), 0, 3) + " " + einheit_federkraft(k.art) : "-"];
-            if (kopf.length > 6) zellen.push(hat_interaktion(k) ? interaktion_text(k).replace('M-N: ', '') : "-");
+            if (kopf.length > 6) zellen.push(details(k) || "-");
             zellen.forEach((z, i) => {
                 const cell = newRow.insertCell(i);
                 cell.appendChild(document.createTextNode(z));

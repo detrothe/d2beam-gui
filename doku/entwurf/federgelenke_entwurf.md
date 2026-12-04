@@ -91,6 +91,16 @@ Bewehrung oben und unten. Im Element wird das mit $\sigma = +1$ (Anfang) bzw. $-
 $F = \sigma\,F_K(\sigma s)$, $c_T = F_K'(\sigma s)$. Die Ausgabe zeigt $F_F$ und $s$ ebenfalls in diesem Sinn
 (am Stabende hat sich das Vorzeichen gegenüber der ersten Fassung von Stufe 1 umgedreht).
 
+**Umsetzung Stufe 3:** `FederPolygon` in `federkennlinien.ts`, Punkte $(s, F)$ in m bzw. rad (Dialog in mm bzw.
+mrad), Ursprung immer dabei, Spiegeln oder eigener negativer Ast, ohne negativen Ast $F = 0$ für $s < 0$ (Feder nur
+in einer Richtung). Nach dem letzten Punkt: konstant, letzte Steigung weiter, Versagen. Entlastung auf derselben
+Kurve, Versagen wird noch nicht festgehalten (erst mit `bestaetigen()` in Stufe 4). Tangente für Newton: Steigung,
+wenn positiv; im Spiel ($F = 0$ vor dem ersten Punkt mit $F \ne 0$) die Sekante zu diesem Punkt; bei fallenden Ästen
+die Sekante $F/s$; waagerechte Äste mit $F \ne 0$, Versagen und fehlender Ast 0. $c$ für die lineare Rechnung ist
+die Sekante zum ersten Punkt mit $F \ne 0$. Zustand in der Ausgabe: Ast $k$ (negativ: Ast $-k$), nach letztem
+Punkt, ausgefallen, ohne Ast. M-N-Interaktion zusätzlich als Polygon $(N, \eta)$, außerhalb $\eta = 0$. Dialog mit
+Punkttabelle und Vorschau der Kennlinie.
+
 **Umsetzung Stufe 2a:** `eta_interaktion()` und `setze_normalkraft()` in `FederElastoPlastisch` (nur Momentenfedern,
 Rechteck und I-Profil, $N_{pl}$ für Zug und Druck getrennt). Die Normalkraft am Gelenk wird in
 `berechneInterneKraefte` vor der Federkraft aus demselben Iterationsschritt bestimmt (die Korrektur $dF\,\mathbf b$
@@ -296,7 +306,7 @@ Neue Version 7:
 | 1 | `FederLinear` im Stabelement (`gelenkfedern`), Eingabe, Dateiformat 7, Ausgabe – umgesetzt, App-Test t17, t18 (Th. II. O., Knicken, Dynamik) | `federgelenk_kontrolle_*.py`, $\mathbf K_e$ aus `federgelenk_Ke_*.py` |
 | 2 | `FederElastoPlastisch` in `nonlinear()` (feste Last, Newton) – umgesetzt, App-Test t19 | `fliessgelenk.py`, Zustandsiteration |
 | 2a | M-N-Interaktion (Rechteck, I-Profil; Polygon $\eta(N)$ später) – umgesetzt, App-Test t20 | Stütze mit Normalkraft, Handrechnung $M_{pl,N}$ |
-| 3 | `FederPolygon` ohne Hysterese, waagerechter Anfangsast, Verhalten nach letztem Punkt | Handrechnung mit zwei Knicken, Spiel am Anfang, Versagen |
+| 3 | `FederPolygon` ohne Hysterese, waagerechter Anfangsast, Verhalten nach letztem Punkt, Polygon $\eta(N)$ – umgesetzt, App-Test t21 | Handrechnung mit zwei Knicken, Spiel am Anfang, Versagen |
 | 3a | Knotenfedern auf Federgesetze umstellen, Zugausfall | Lager mit Zugausfall, Vergleich mit Handrechnung |
 | 4 | Laststeigerung mit `bestaetigen()`, Traglastfaktor | `fliessgelenk.py`, Laststeigerung ($\lambda_u = 9$ und $16$) |
 | 5 | Hysterese, Pushover, FNA | später |

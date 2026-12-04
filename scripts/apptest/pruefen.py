@@ -469,6 +469,42 @@ PRUEFUNGEN.append(('t20a_mn_interaktion_i_profil', 'I-Profil, N = -100: wirksame
                    lambda z: federgelenk(z, '## Kombination 3', 'Ma', 8)))
 
 
+# T21: Polygon-Kennlinien (Stufe 3), Sollwerte aus nachrechnung/t21_nachrechnung.py
+def zustand_text(zeilen, ue, gelenk):
+    t = tabelle(ab_ueberschrift(zeilen, ue), 'Federgelenke')
+    return [r for r in t if r[1].strip() == gelenk][0][7].strip()
+
+
+def ist_text(f, soll):
+    return lambda z: 1.0 if f(z) == soll else 0.0
+
+
+for _m, _ue, _g, _text, _F, _s, _zst in (
+        ('t21a_polygon_spiel_kragarm', '## Kombination 1', 'Ma', 'Spiel, Last nach unten', -45.0, -4.0, 'Ast -3'),
+        ('t21a_polygon_spiel_kragarm', '## Kombination 2', 'Ma', 'Spiel, Last nach oben', 45.0, 4.0, 'Ast 3'),
+        ('t21b_polygon_eingespannt', '## Kombination 1', 'Me', 'eingespannt, zweiter Ast', -21.619, -0.5238, 'Ast -2'),
+        ('t21c_polygon_versagen', '## Kombination 1', 'Ma', 'Versagen nach letztem Punkt', 0.0, -1.875, 'ausgefallen'),
+        ('t21d_polygon_nur_zug', '## Kombination 1', 'Ne', 'nur Zug, gedrückt', 0.0, None, 'ohne Ast'),
+        ('t21d_polygon_nur_zug', '## Kombination 2', 'Ne', 'nur Zug, gezogen', 3.3333, None, 'Ast 1')):
+    PRUEFUNGEN.append((_m, f'{_text}: Federkraft [kN, kNm]', _F, 0.006, lambda z, ue=_ue, g=_g: federgelenk(z, ue, g, 4)))
+    if _s is not None:
+        PRUEFUNGEN.append((_m, f'{_text}: Federverformung s [mrad]', _s, 0.0006, lambda z, ue=_ue, g=_g: federgelenk(z, ue, g, 5)))
+    PRUEFUNGEN.append((_m, f'{_text}: Zustand „{_zst}“', 1.0, 0.0, ist_text(lambda z, ue=_ue, g=_g: zustand_text(z, ue, g), _zst)))
+for _m, _ue, _knoten, _text, _w in (('t21a_polygon_spiel_kragarm', '## Kombination 1', '2', 'Spiel: w Kragarmende [mm]', 21.0),
+                                     ('t21a_polygon_spiel_kragarm', '## Kombination 2', '2', 'Spiel, nach oben: w Kragarmende [mm]', -21.0),
+                                     ('t21b_polygon_eingespannt', '## Kombination 1', '2', 'eingespannt: w Feldmitte [mm]', 1.4888),
+                                     ('t21c_polygon_versagen', '## Kombination 1', '2', 'Versagen: w Feldmitte (gelenkig) [mm]', 3.5156)):
+    PRUEFUNGEN.append((_m, _text, _w, 0.006, lambda z, ue=_ue, k=_knoten: wert(z, 'Knotenverformungen', k, 2, ue)))
+PRUEFUNGEN.append(('t21d_polygon_nur_zug', 'nur Zug, gezogen: N im Stab a-m [kN]', -6.6667, 0.006,
+                   lambda z: [zahl(r[1]) for r in tabelle(ab_ueberschrift(z, '## Kombination 2'), None, element='1')][0]))
+for _ue, _text, _F, _pl, _B in (('## Kombination 1', 'N = -600', -20.0, 1.0, 26.667), ('## Kombination 2', 'N = +600', -38.0, 1.0, 23.667),
+                                ('## Kombination 3', 'N = -100 (elastisch)', -43.945, 0.0, 22.676)):
+    _m = 't21e_mn_interaktion_polygon'
+    PRUEFUNGEN.append((_m, f'Polygon eta(N), {_text}: Einspannmoment [kNm]', _F, 0.006, lambda z, ue=_ue: federgelenk(z, ue, 'Ma', 4)))
+    PRUEFUNGEN.append((_m, f'Polygon eta(N), {_text}: Zustand plastisch', _pl, 0.0, lambda z, ue=_ue: zustand_plastisch(z, ue, 'Ma')))
+    PRUEFUNGEN.append((_m, f'Polygon eta(N), {_text}: Lagerkraft rechts [kN]', _B, 0.006, lambda z, ue=_ue: wert(z, 'Lagerreaktionen', '2', 2, ue)))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

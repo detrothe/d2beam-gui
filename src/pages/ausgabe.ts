@@ -880,7 +880,7 @@ function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: bool
     // Tabelle der Federgelenke: Kennlinie, Federkraft bzw. -moment, Federverformung s, bei nichtlinearen
     // Kennlinien zusätzlich plastischer Anteil s_pl und Zustand
 
-    const zeilen: { ielem: number, i: number, name: string, c: number, F: number, s: number, s_pl: number, nichtlinear: boolean, plastisch: boolean, Fy: number, N: number, interaktion: boolean }[] = []
+    const zeilen: { ielem: number, i: number, name: string, c: number, F: number, s: number, s_pl: number, nichtlinear: boolean, plastisch: boolean, Fy: number, N: number, interaktion: boolean, zustand: string }[] = []
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!el[ielem].isActive || typeof el[ielem].get_gelenkfeder_werte !== 'function') continue
         for (const w of el[ielem].get_gelenkfeder_werte(index, kombi)) zeilen.push({ ielem: ielem, ...w })
@@ -916,7 +916,7 @@ function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: bool
         msg("Federverformung s mit dem Vorzeichen der Schnittgröße: Verlängerung, Verschiebung bzw. Verdrehung des Stabendes gegenüber dem Knoten"))
     if (mit_plastisch) {
         kopf("s<sub>pl</sub>&nbsp;[mm, mrad]", msg("plastischer Anteil der Federverformung, s_pl = s - F / c"))
-        kopf(msg("Zustand"), msg("elastisch oder plastisch (Fließgrenze erreicht)"))
+        kopf(msg("Zustand"), msg("elastisch oder plastisch (Fließgrenze erreicht); Polygon: Ast der Kennlinie, nach letztem Punkt oder ausgefallen"))
         kopf("F<sub>y</sub>&nbsp;[" + einheit_kraft + ", " + einheit_kraft + "m]", msg("wirksame Fließgrenze in Richtung von F, bei M-N-Interaktion abgemindert"))
         if (mit_interaktion) kopf("N&nbsp;[" + einheit_kraft + "]", msg("Normalkraft am Gelenk für die M-N-Interaktion"))
     }
@@ -931,13 +931,13 @@ function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: bool
         zelle(el_name(z.ielem), "table_cell_center")
         zelle(['N', 'V', 'M'][z.i % 3] + (z.i < 3 ? 'a' : 'e'), "table_cell_center")
         zelle(z.name, "table_cell_center")
-        zelle(myFormat(z.c, 0, 6), "table_cell_right")
+        zelle(myFormat(z.c, 0, 2), "table_cell_right")
         zelle(myFormat(z.F * faktor_einheit_kraft, 2, 2), "table_cell_right")
         zelle(myFormat(z.s * 1000.0, 2, 3), "table_cell_right")
         if (mit_plastisch) {
-            zelle(z.nichtlinear ? myFormat(z.s_pl * 1000.0, 2, 3) : '-', "table_cell_right")
-            zelle(z.nichtlinear ? (z.plastisch ? msg('plastisch') : msg('elastisch')) : '-', "table_cell_center")
-            zelle(z.nichtlinear ? myFormat(z.Fy * faktor_einheit_kraft, 2, 2) : '-', "table_cell_right")
+            zelle(Number.isFinite(z.s_pl) ? myFormat(z.s_pl * 1000.0, 2, 3) : '-', "table_cell_right")
+            zelle(z.nichtlinear ? z.zustand : '-', "table_cell_center")
+            zelle(Number.isFinite(z.Fy) ? myFormat(z.Fy * faktor_einheit_kraft, 2, 2) : '-', "table_cell_right")
             if (mit_interaktion) zelle(z.interaktion ? myFormat(z.N * faktor_einheit_kraft, 2, 2) : '-', "table_cell_right")
         }
     }

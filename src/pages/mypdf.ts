@@ -41,7 +41,7 @@ import {
 import { nQuerschnittSets, querschnittset } from "./querschnitte.js"
 
 import { myFormat } from "./utility";
-import { federkennlinien, einheit_federsteifigkeit, einheit_federkraft, fy_minus, kennlinie_typ_text, hat_interaktion, interaktion_text } from "./federkennlinien";
+import { federkennlinien, einheit_federsteifigkeit, einheit_federkraft, fy_minus, kennlinie_typ_text, hat_interaktion, interaktion_text, polygon_text } from "./federkennlinien";
 import { app } from "./haupt";
 import { unit_length_factor, current_unit_length } from "./einstellungen";
 import { svg_pdf_ratio } from "./grafik.js";
@@ -501,7 +501,7 @@ export async function my_jspdf() {
         tab.htmlText(k.name, 0, "center", yy);
         tab.htmlText(k.art, 1, "center", yy);
         tab.htmlText(kennlinie_typ_text(k), 2, "center", yy);
-        tab.htmlText(myFormat(k.c, 0, 6) + " " + einheit_federsteifigkeit(k.art), 3, "right", yy, 5);
+        tab.htmlText(myFormat(k.c, 0, 2) + " " + einheit_federsteifigkeit(k.art), 3, "right", yy, 5);
         if (k.typ === 'elastoplastisch') {
           tab.htmlText(myFormat(k.Fy_plus, 0, 3) + " " + einheit_federkraft(k.art), 4, "right", yy, 5);
           tab.htmlText(myFormat(fy_minus(k), 0, 3) + " " + einheit_federkraft(k.art), 5, "right", yy, 5);
@@ -510,9 +510,13 @@ export async function my_jspdf() {
       }
       // M-N-Interaktion je Kennlinie als Zeile unter der Tabelle
       for (const k of federkennlinien) {
-        if (!hat_interaktion(k)) continue;
-        doc.text(k.name + ": " + interaktion_text(k).replace("M-N: ", msg("M-N-Interaktion") + " "), links, yy);
-        yy = neueZeile(yy, fs1, 1);
+        const t = k.typ === 'polygon' ? polygon_text(k, (x) => myFormat(x, 0, 4))
+          : hat_interaktion(k) ? interaktion_text(k).replace("M-N: ", msg("M-N-Interaktion") + " ") : '';
+        if (!t) continue;
+        for (const z of doc.splitTextToSize(k.name + ": " + t, 175) as string[]) {
+          doc.text(z, links, yy);
+          yy = neueZeile(yy, fs, 1);
+        }
       }
     }
 
@@ -1646,7 +1650,7 @@ export async function my_jspdf() {
 // Tabelle der Federgelenke (Federkraft F, Federverformung s), wie ausgabe_gelenkfedern in ausgabe.ts
 function pdf_gelenkfedern(index: number, kombi: boolean, yy: number, links: number, fs: number): number {
   //--------------------------------------------------------------------------------------------
-  const zeilen: { ielem: number, i: number, name: string, c: number, F: number, s: number, s_pl: number, nichtlinear: boolean, plastisch: boolean, Fy: number, N: number, interaktion: boolean }[] = [];
+  const zeilen: { ielem: number, i: number, name: string, c: number, F: number, s: number, s_pl: number, nichtlinear: boolean, plastisch: boolean, Fy: number, N: number, interaktion: boolean, zustand: string }[] = [];
   for (let ielem = 0; ielem < nelem; ielem++) {
     if (!el[ielem].isActive || typeof el[ielem].get_gelenkfeder_werte !== 'function') continue;
     for (const w of el[ielem].get_gelenkfeder_werte(index, kombi)) zeilen.push({ ielem: ielem, ...w });
@@ -1662,9 +1666,9 @@ function pdf_gelenkfedern(index: number, kombi: boolean, yy: number, links: numb
   yy = neueZeile(yy, fs, 1);
 
   const breiten = !mit_plastisch ? [15, 15, 35, 25, 30, 25]
-    : mit_interaktion ? [12, 14, 17, 19, 18, 17, 17, 18, 17, 19] : [11, 12, 21, 22, 22, 22, 22, 18, 20];
+    : mit_interaktion ? [12, 14, 17, 19, 18, 17, 17, 18, 17, 19] : [13, 15, 20, 22, 21, 20, 20, 20, 19];
   const el_table = new pdf_table(doc, links, breiten);
-  const kurz = mit_interaktion ? "" : " [mm, mrad]";
+  const kurz = "";                                  // Einheiten in der Zeile unter der Tabelle
   el_table.htmlText("El No", 0, "center", yy);
   el_table.htmlText(msg('Gelenk'), 1, "center", yy);
   el_table.htmlText(msg('Kennlinie'), 2, "center", yy);
@@ -1684,15 +1688,19 @@ function pdf_gelenkfedern(index: number, kombi: boolean, yy: number, links: numb
     el_table.htmlText(el_name(z.ielem), 0, "center", yy);
     el_table.htmlText(['N', 'V', 'M'][z.i % 3] + (z.i < 3 ? 'a' : 'e'), 1, "center", yy);
     el_table.htmlText(z.name, 2, "center", yy);
-    el_table.htmlText(myFormat(z.c, 0, 6), 3, "right", yy, 5);
+    el_table.htmlText(myFormat(z.c, 0, 2), 3, "right", yy, 5);
     el_table.htmlText(myFormat(z.F, 2, 2), 4, "right", yy, 5);
     el_table.htmlText(myFormat(z.s * 1000.0, 2, 3), 5, "right", yy, 5);
     if (mit_plastisch) {
-      el_table.htmlText(z.nichtlinear ? myFormat(z.s_pl * 1000.0, 2, 3) : '-', 6, "right", yy, 5);
-      el_table.htmlText(z.nichtlinear ? (z.plastisch ? msg('plastisch') : msg('elastisch')) : '-', 7, "center", yy);
-      el_table.htmlText(z.nichtlinear ? myFormat(z.Fy, 2, 2) : '-', 8, "right", yy, 3);
+      el_table.htmlText(Number.isFinite(z.s_pl) ? myFormat(z.s_pl * 1000.0, 2, 3) : '-', 6, "right", yy, 5);
+      el_table.htmlText(z.nichtlinear ? z.zustand : '-', 7, "center", yy);
+      el_table.htmlText(Number.isFinite(z.Fy) ? myFormat(z.Fy, 2, 2) : '-', 8, "right", yy, 3);
       if (mit_interaktion) el_table.htmlText(z.interaktion ? myFormat(z.N, 2, 2) : '-', 9, "right", yy, 3);
     }
+    yy = neueZeile(yy, fs, 1);
+  }
+  if (mit_plastisch) {
+    doc.text(msg('F_F, F_y in kN bzw. kNm, s, s_pl in mm bzw. mrad'), links, yy);
     yy = neueZeile(yy, fs, 1);
   }
   return yy;
