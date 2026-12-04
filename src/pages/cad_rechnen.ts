@@ -364,7 +364,7 @@ export function cad_rechnen() {
                                 child.value = String(node[ind].kphi)
                                 node[ind].L_org[j] = node[ind].L[j] = obj.node.kphi
                                 node[ind].kphi = obj.node.kphi
-                                if (obj.node.phi > 0.0) anzahl_festhaltungen++;
+                                if (obj.node.kphi > 0.0) anzahl_festhaltungen++;
 
                             }
                         }
