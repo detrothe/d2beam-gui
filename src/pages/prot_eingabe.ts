@@ -1,4 +1,5 @@
 import { el_name } from './elementnamen';
+import { knotenfeder_eingabe_zeilen } from './ausgabe';
 import { msg } from '@lit/localize';
 import {
     el,
@@ -139,6 +140,13 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
                 newCell.appendChild(newText);
                 newCell.setAttribute("class", "table_cell_right");
             }
+        }
+
+        const federn = knotenfeder_eingabe_zeilen();
+        if (federn.length > 0) {
+            const p = document.createElement("p");
+            p.innerHTML = '<b>' + msg('Lagerfedern nichtlinear') + '</b> (' + msg('nur bei „Materialeigenschaften nichtlinear“') + ')<br>' + federn.join('<br>');
+            newDiv?.appendChild(p);
         }
     }
 

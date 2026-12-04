@@ -62,6 +62,8 @@ import SlCheckbox from "@shoelace-style/shoelace/dist/components/checkbox/checkb
 import "@shoelace-style/shoelace/dist/components/drawer/drawer.js";
 
 import "../components/dr-dialog_lager";
+import type { drDialogLager } from "../components/dr-dialog_lager";
+import { federkennlinien, get_federkennlinie, knotenfeder_passt } from "./federkennlinien";
 import "../components/dr-dialog_knoten";
 import "../components/dr-dialog_knotenlast";
 import "../components/dr-dialog_elementlasten";
@@ -2128,6 +2130,13 @@ export function showDialog_lager() {
 
     set_help_text(msg('Knoten picken'));
 
+    // Kennlinien-Auswahl der Knotenfedern mit der aktuellen Liste füllen, bisherige Auswahl behalten
+    const dlg = el as unknown as drDialogLager;
+    const bisher = dlg.get_federn();
+    dlg.set_federn(bisher.feder, bisher.ausfall,
+      federkennlinien.filter((k) => knotenfeder_passt(k.art, 0)).map((k) => k.name),
+      federkennlinien.filter((k) => knotenfeder_passt(k.art, 2)).map((k) => k.name));
+
     (el?.shadowRoot?.getElementById("dialog_lager") as HTMLDialogElement).showModal();
   }
 }
@@ -2200,6 +2209,18 @@ export function read_lager_dialog(node: TNode): number {
     let elemi = el?.shadowRoot?.getElementById("id_alpha") as HTMLInputElement;
     node.phi = +elemi.value
 
+    // Knotenfedern nichtlinear: Kennlinie (deren c ersetzt k, auch für die Zeichnung) und Ausfall
+    const nl = (el as unknown as drDialogLager).get_federn();
+    node.feder = nl.feder;
+    node.ausfall = nl.ausfall;
+    for (let j = 0; j < 3; j++) {
+      const kennlinie = get_federkennlinie(node.feder[j]);
+      if (!kennlinie) continue;
+      if (j === 0) node.kx = kennlinie.c;
+      else if (j === 1) node.kz = kennlinie.c;
+      else node.kphi = kennlinie.c;
+    }
+
     if (node.L_org[0] !== 0 || node.L_org[1] !== 0 || node.L_org[2] !== 0 || node.kx !== 0 || node.kz !== 0 || node.kphi !== 0) error = 0;
   }
   return error;
@@ -2255,6 +2276,10 @@ export function write_lager_dialog(node: TNode) {
 
     let elemi = el?.shadowRoot?.getElementById("id_alpha") as HTMLInputElement;
     elemi.value = String(node.phi)
+
+    const kraft = federkennlinien.filter((k) => knotenfeder_passt(k.art, 0)).map((k) => k.name);
+    const moment = federkennlinien.filter((k) => knotenfeder_passt(k.art, 2)).map((k) => k.name);
+    (el as unknown as drDialogLager).set_federn(node.feder ?? [null, null, null], node.ausfall ?? [0, 0, 0], kraft, moment);
   }
 }
 
@@ -3386,6 +3411,8 @@ export function uebernimm_lagerwerte(von: TNode, nach: TNode) {
   nach.kz = von.kz;
   nach.kphi = von.kphi;
   nach.phi = von.phi;
+  nach.feder = [...von.feder];
+  nach.ausfall = [...von.ausfall];
 }
 
 //---------------------------------------------------------------------------------------------------------------

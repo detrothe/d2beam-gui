@@ -8,6 +8,7 @@ import {
 } from "./rechnen"
 
 import { BubbleSort } from "./lib"
+import { Federgesetz, FederAusfall, FederLinear, erzeuge_federgesetz, get_federkennlinie } from "./federkennlinien"
 
 export class CSpring extends CElement {
 
@@ -26,6 +27,17 @@ export class CSpring extends CElement {
     edisp: number[] = [0.0, 0.0, 0.0]
 
     estm: number[][] = []
+
+    // Federgesetze je Richtung (x', z', phi), Stufe 3a. Nichtlinear (Kennlinie, Ausfall) nur bei
+    // „Materialeigenschaften nichtlinear“, sonst FederLinear mit k.
+    gesetz: Federgesetz[] = []
+    s: number[] = [0.0, 0.0, 0.0]                            // Federverformung inkl. vorgegebener Knotenverformungen
+    kennlinie: string[] = ['', '', '']
+    ausfall: number[] = [0, 0, 0]
+    s_komb: number[][] = [[], [], []]
+    zustand_komb: string[][] = [[], [], []]
+    aus_komb: boolean[][] = [[], [], []]
+    F_komb: number[][] = [[], [], []]
     //Fx()
     //Fz()
     //M_phi()
@@ -62,7 +74,40 @@ export class CSpring extends CElement {
         this.lm[1] = node[this.nod].L[1];
         this.lm[2] = node[this.nod].L[2];
 
+        const k = [this.kx, this.kz, this.kphi]
+        const nichtlinear = matprop_flag > 0
+        this.gesetz = []
+        for (let j = 0; j < 3; j++) {
+            const kl = get_federkennlinie(node[this.nod].feder?.[j])
+            let g: Federgesetz = kl ? erzeuge_federgesetz(kl, nichtlinear) : new FederLinear(k[j])
+            const aus = node[this.nod].ausfall?.[j] ?? 0
+            if (nichtlinear && aus !== 0) g = new FederAusfall(g, aus)
+            this.gesetz.push(g)
+            this.kennlinie[j] = kl ? kl.name : ''
+            this.ausfall[j] = aus
+        }
+
         this.berechneLokaleElementsteifigkeitmatrix()
+    }
+
+    //---------------------------------------------------------------------------------------------
+    ist_nichtlinear(): boolean {
+        return this.gesetz.some((g) => !g.ist_linear())
+    }
+
+    //---------------------------------------------------------------------------------------------
+    reset_element(): void {   // zu Beginn jeder Kombination
+        for (const g of this.gesetz) g.anfangszustand()
+        this.s.fill(0.0)
+    }
+
+    //---------------------------------------------------------------------------------------------
+    berechneElementsteifigkeitsmatrix(_iter: number) {
+        // Tangente der nichtlinearen Federgesetze am Stand der letzten Iteration
+        this.berechneLokaleElementsteifigkeitmatrix()
+        for (let j = 0; j < 3; j++) {
+            if (!this.gesetz[j].ist_linear()) this.estm[j][j] = this.gesetz[j].tangente(this.s[j])
+        }
     }
 
 
@@ -86,7 +131,6 @@ export class CSpring extends CElement {
         let i: number, j: number
         let lmi: number, lmj: number
 
-        console.log("addiereElementsteifigkeitmatrix FEDER", this.estm)
 
         for (i = 0; i < 3; i++) {
             lmi = this.lm[i];
@@ -119,8 +163,6 @@ export class CSpring extends CElement {
             }
         }
 
-        console.log("FEDER, u",u)
-        console.log("edisp",this.edisp)
 
         for (j = 0; j < 3; j++) {
             sum = 0.0
@@ -128,6 +170,26 @@ export class CSpring extends CElement {
                 sum += this.estm[j][k] * this.edisp[k]
             }
             this.Fi[j] = sum
+        }
+
+        // nichtlineare Federgesetze: Federkraft F(s), s mit den vorgegebenen Knotenverformungen der Kombination
+        // (deren Anteil steckt dann nicht in el_r, siehe unten)
+        const nl = this.gesetz.map((g) => !g.ist_linear())
+        for (j = 0; j < 3; j++) {
+            if (!nl[j]) continue
+            let s = this.edisp[j]
+            for (let ieload = 0; ieload < neloads; ieload++) {
+                if (eload[ieload].element === ielem && eload[ieload].art === 8) {
+                    const faktor = kombiTabelle[iLastf - 1]?.[eload[ieload].lf - 1] ?? 0.0
+                    s += faktor * eload[ieload].dispL0[j]
+                }
+            }
+            this.s[j] = s
+            this.Fi[j] = this.gesetz[j].kraft(s)
+            this.s_komb[j][iLastf - 1] = s
+            this.F_komb[j][iLastf - 1] = this.Fi[j]
+            this.zustand_komb[j][iLastf - 1] = this.gesetz[j].zustand?.() ?? ''
+            this.aus_komb[j][iLastf - 1] = this.gesetz[j].ist_ausgefallen()
         }
 
         // internen Kraftvektor berechnen für Iterationen
@@ -160,6 +222,7 @@ export class CSpring extends CElement {
                     if (kombiTabelle[iLastf - 1][index] !== 0.0) {
 
                         for (i = 0; i < 3; i++) {
+                            if (nl[i]) continue
                             this.Fi[i] = this.Fi[i] + eload[ieload].el_r[i] * kombiTabelle[iLastf - 1][index]
                         }
                     }
@@ -173,12 +236,26 @@ export class CSpring extends CElement {
             // }
 
         }
-        console.log("INTERNE KRAFT FEDER", this.Fi)
 
         return this.Fi;
 
     }
 
+
+    //---------------------------------------------------------------------------------------------
+    get_knotenfeder_werte(index: number) {
+        // je nichtlinearer Richtung: Kennlinie, Ausfall, s und Zustand der Kombination index
+        const werte: { nod: number, richtung: number, kennlinie: string, ausfall: number, c: number, F: number, s: number, zustand: string, ausgefallen: boolean }[] = []
+        for (let j = 0; j < 3; j++) {
+            if (this.gesetz[j]?.ist_linear() ?? true) continue
+            werte.push({
+                nod: this.nod, richtung: j, kennlinie: this.kennlinie[j], ausfall: this.ausfall[j], c: [this.kx, this.kz, this.kphi][j],
+                F: this.F_komb[j][index] ?? 0.0, s: this.s_komb[j][index] ?? 0.0,
+                zustand: this.zustand_komb[j][index] ?? '', ausgefallen: !!this.aus_komb[j][index]
+            })
+        }
+        return werte
+    }
 
     //---------------------------------------------------------------------------------------------
     berechneLagerkraefte() {

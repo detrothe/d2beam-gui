@@ -1096,6 +1096,7 @@ export function str_inputToJSON() {
                                     //    Stabvorverformung.eingabeart (0: Stich, 1: drei Ordinaten)
                                     //    drehmasse ('true'/'false', Drehträgheit in der Massenmatrix; fehlt = 'false')
                                     // 7: federkennlinien (Liste), Stab.feder[6] (Name der Kennlinie je Gelenk oder null)
+                                    //    Lager.node.feder[3], Lager.node.ausfall[3] (Knotenfedern nichtlinear, fehlt = linear)
 
             system: system,
             dateiname: currentFilename,

@@ -1,3 +1,4 @@
+import { ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen } from "./ausgabe";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -410,6 +411,19 @@ export async function my_jspdf() {
 
         }
         yy = neueZeile(yy, fs1, 1);
+      }
+
+      const federn = knotenfeder_eingabe_zeilen();
+      if (federn.length > 0) {
+        yy = testSeite(yy, fs1, 1, 2 + federn.length);
+        doc.setFont("freesans_bold");
+        doc.text(msg('Lagerfedern nichtlinear') + ' (' + msg('nur bei „Materialeigenschaften nichtlinear“') + ')', links, yy);
+        doc.setFont("freesans_normal");
+        yy = neueZeile(yy, fs1, 1);
+        for (const z of federn) {
+          doc.text(z, links, yy);
+          yy = neueZeile(yy, fs1, 1);
+        }
       }
     }
 
@@ -1174,6 +1188,7 @@ export async function my_jspdf() {
         //   Federgelenke
         yy = neueZeile(yy, fs, 1);
         yy = pdf_gelenkfedern(iLastfall - 1, !(THIIO_flag === 0 && matprop_flag === 0), yy, links, fs);
+        if (matprop_flag > 0) yy = pdf_knotenfedern(iLastfall - 1, yy, links, fs);
 
         //   Schnittgrößen Stäbe
         {
@@ -1703,6 +1718,48 @@ function pdf_gelenkfedern(index: number, kombi: boolean, yy: number, links: numb
     doc.text(msg('F_F, F_y in kN bzw. kNm, s, s_pl in mm bzw. mrad'), links, yy);
     yy = neueZeile(yy, fs, 1);
   }
+  return yy;
+}
+
+//----------------------------------------------------------------------------------------------
+// Tabelle der nichtlinearen Knotenfedern, wie ausgabe_knotenfedern in ausgabe.ts
+function pdf_knotenfedern(index: number, yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+  const zeilen = knotenfeder_zeilen(index);
+  if (zeilen.length === 0) return yy;
+
+  yy = neueZeile(yy, fs, 1);
+  yy = testSeite(yy, fs, 1, 4 + zeilen.length);
+  doc.setFontSize(fs);
+  doc.setFont("freesans_bold");
+  doc.text(msg('Knotenfedern nichtlinear'), links, yy);
+  yy = neueZeile(yy, fs, 1);
+
+  const el_table = new pdf_table(doc, links, [15, 17, 22, 22, 22, 22, 20, 30]);
+  el_table.htmlText(msg('Knoten'), 0, "center", yy);
+  el_table.htmlText(msg('Richtung'), 1, "center", yy);
+  el_table.htmlText(msg('Kennlinie'), 2, "center", yy);
+  el_table.htmlText(msg('Ausfall bei'), 3, "center", yy);
+  el_table.htmlText("c", 4, "center", yy);
+  el_table.htmlText("F<sub>F</sub>", 5, "center", yy);
+  el_table.htmlText("s", 6, "center", yy);
+  el_table.htmlText(msg('Zustand'), 7, "center", yy);
+  doc.setFont("freesans_normal");
+  yy = neueZeile(yy, fs, 1);
+
+  for (const z of zeilen) {
+    el_table.htmlText(String(z.nod + 1), 0, "center", yy);
+    el_table.htmlText(["x'", "z'", 'φ'][z.richtung], 1, "center", yy);
+    el_table.htmlText(z.kennlinie || '-', 2, "center", yy);
+    el_table.htmlText(ausfall_text(z.richtung, z.ausfall), 3, "center", yy);
+    el_table.htmlText(myFormat(z.c, 0, 2), 4, "right", yy, 5);
+    el_table.htmlText(myFormat(z.F, 2, 2), 5, "right", yy, 5);
+    el_table.htmlText(myFormat(z.s * 1000.0, 2, 3), 6, "right", yy, 5);
+    el_table.htmlText(z.zustand, 7, "center", yy);
+    yy = neueZeile(yy, fs, 1);
+  }
+  doc.text(msg('F_F in kN bzw. kNm, s in mm bzw. mrad'), links, yy);
+  yy = neueZeile(yy, fs, 1);
   return yy;
 }
 

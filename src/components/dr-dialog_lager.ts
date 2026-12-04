@@ -195,6 +195,55 @@ export class drDialogLager extends LitElement {
         </tbody>
       </table>
 
+      <p>
+        <b>${msg('Federn nichtlinear')}</b><br />
+        <small>${msg('nur bei „Materialeigenschaften nichtlinear“; mit Kennlinie gilt deren Steifigkeit c statt k')}</small>
+      </p>
+      <table id="federn_nichtlinear">
+        <thead>
+          <tr>
+            <td></td>
+            <td>${msg('Kennlinie')}</td>
+            <td>${msg('fällt aus bei')}</td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>x'</td>
+            <td><select id="id_kenn_0" @change="${this._sperren}"></select></td>
+            <td>
+              <select id="id_ausfall_0">
+                <option value="0">${msg('wirkt immer')}</option>
+                <option value="-1">u &lt; 0</option>
+                <option value="1">u &gt; 0</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td>z'</td>
+            <td><select id="id_kenn_1" @change="${this._sperren}"></select></td>
+            <td>
+              <select id="id_ausfall_1">
+                <option value="0">${msg('wirkt immer')}</option>
+                <option value="-1">w &lt; 0 (${msg('Abheben nach oben')})</option>
+                <option value="1">w &gt; 0</option>
+              </select>
+            </td>
+          </tr>
+          <tr id="id_phi_nl">
+            <td>&phi;</td>
+            <td><select id="id_kenn_2" @change="${this._sperren}"></select></td>
+            <td>
+              <select id="id_ausfall_2">
+                <option value="0">${msg('wirkt immer')}</option>
+                <option value="-1">&phi; &lt; 0</option>
+                <option value="1">&phi; &gt; 0</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
       <form method="dialog">
         <sl-button id="Anmeldung" value="ok" @click="${this._dialog_ok}">${msg('ok')}</sl-button>
         <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">${msg('Abbrechen')}</sl-button>
@@ -221,7 +270,9 @@ export class drDialogLager extends LitElement {
     eli = this.shadowRoot?.getElementById("id_kphi") as HTMLInputElement;
     if (eli.value !== '') kphi = +eli.value.replace(/,/g, '.');
 
-    if (Lx || Lz || Lphi || kx !== 0 || kz !== 0 || kphi !== 0) {
+    const kennlinie = [0, 1, 2].some((j) => (this.shadowRoot?.getElementById("id_kenn_" + j) as HTMLSelectElement).value !== '');
+
+    if (Lx || Lz || Lphi || kx !== 0 || kz !== 0 || kphi !== 0 || kennlinie) {
 
       const shadow = this.shadowRoot;
       if (shadow) {
@@ -239,38 +290,76 @@ export class drDialogLager extends LitElement {
   set_system(system: number) {
     const shadow = this.shadowRoot;
     let el = shadow?.getElementById("id_phi") as HTMLTableRowElement;
+    let el_nl = shadow?.getElementById("id_phi_nl") as HTMLTableRowElement;
 
     if (system === 0) {
       el.style.display = "table-row";
+      el_nl.style.display = "table-row";
     } else {
       el.style.display = "none";
+      el_nl.style.display = "none";
+    }
+  }
+
+  //----------------------------------------------------------------------------------------------
+  // Knotenfedern nichtlinear (Stufe 3a): Kennlinie und Ausfallrichtung je Richtung x', z', phi
+  set_federn(feder: (string | null)[], ausfall: number[], namen_kraft: string[], namen_moment: string[]) {
+    for (let j = 0; j < 3; j++) {
+      const sel = this.shadowRoot?.getElementById("id_kenn_" + j) as HTMLSelectElement;
+      const namen = [...(j < 2 ? namen_kraft : namen_moment)];
+      const name = feder?.[j] ?? '';
+      if (name && !namen.includes(name)) namen.push(name);
+      sel.replaceChildren();
+      const leer = document.createElement('option');
+      leer.value = '';
+      leer.textContent = msg('– (linear mit k)');
+      sel.append(leer);
+      for (const n of namen) {
+        const o = document.createElement('option');
+        o.value = n;
+        o.textContent = n;
+        sel.append(o);
+      }
+      sel.value = name;
+      (this.shadowRoot?.getElementById("id_ausfall_" + j) as HTMLSelectElement).value = String(ausfall?.[j] ?? 0);
+    }
+    this._sperren();
+  }
+
+  get_federn(): { feder: (string | null)[], ausfall: number[] } {
+    const feder: (string | null)[] = [], ausfall: number[] = [];
+    const starr = ["id_Lx", "id_Lz", "id_Lphi"];
+    for (let j = 0; j < 3; j++) {
+      const fest = (this.shadowRoot?.getElementById(starr[j]) as SlCheckbox).checked;
+      const name = (this.shadowRoot?.getElementById("id_kenn_" + j) as HTMLSelectElement).value;
+      const aus = +(this.shadowRoot?.getElementById("id_ausfall_" + j) as HTMLSelectElement).value;
+      feder.push(fest || name === '' ? null : name);
+      ausfall.push(fest ? 0 : aus);
+    }
+    return { feder, ausfall };
+  }
+
+  _sperren() {
+    // starres Lager: weder k noch Kennlinie noch Ausfall; mit Kennlinie gilt deren c statt k
+    const starr = ["id_Lx", "id_Lz", "id_Lphi"], k = ["id_kx", "id_kz", "id_kphi"];
+    for (let j = 0; j < 3; j++) {
+      const fest = (this.shadowRoot?.getElementById(starr[j]) as SlCheckbox).checked;
+      const sel = this.shadowRoot?.getElementById("id_kenn_" + j) as HTMLSelectElement;
+      (this.shadowRoot?.getElementById(k[j]) as HTMLInputElement).disabled = fest || sel.value !== '';
+      sel.disabled = fest;
+      (this.shadowRoot?.getElementById("id_ausfall_" + j) as HTMLSelectElement).disabled = fest;
     }
   }
 
   _checkbox_Lx() {
-    let el = this.shadowRoot?.getElementById("id_Lx") as SlCheckbox;
-    if (el.checked) {
-      (this.shadowRoot?.getElementById("id_kx") as HTMLInputElement).disabled = true;
-    } else {
-      (this.shadowRoot?.getElementById("id_kx") as HTMLInputElement).disabled = false;
-    }
+    this._sperren();
   }
 
   _checkbox_Lz() {
-    let el = this.shadowRoot?.getElementById("id_Lz") as SlCheckbox;
-    if (el.checked) {
-      (this.shadowRoot?.getElementById("id_kz") as HTMLInputElement).disabled = true;
-    } else {
-      (this.shadowRoot?.getElementById("id_kz") as HTMLInputElement).disabled = false;
-    }
+    this._sperren();
   }
 
   _checkbox_Lphi() {
-    let el = this.shadowRoot?.getElementById("id_Lphi") as SlCheckbox;
-    if (el.checked) {
-      (this.shadowRoot?.getElementById("id_kphi") as HTMLInputElement).disabled = true;
-    } else {
-      (this.shadowRoot?.getElementById("id_kphi") as HTMLInputElement).disabled = false;
-    }
+    this._sperren();
   }
 }

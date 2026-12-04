@@ -333,6 +333,35 @@ export class FederPolygon implements Federgesetz {
 }
 
 //------------------------------------------------------------------------------------------------
+export class FederAusfall implements Federgesetz {
+    //--------------------------------------------------------------------------------------------
+    // Knotenfeder, die in einer Richtung ausfällt (Stufe 3a): richtung = -1 fällt bei s < 0 aus, +1 bei s > 0.
+    // Auf der wirksamen Seite gilt das innere Federgesetz (linear oder Kennlinie). Bei s = 0 wirksam, damit die
+    // erste Iteration die lineare Lösung ist.
+    private aus = false
+
+    constructor(private innen: Federgesetz, private richtung: number) { }
+
+    private faellt_aus(s: number) { return this.richtung * s > 0.0; }
+    kraft(s: number) { this.aus = this.faellt_aus(s); return this.aus ? 0.0 : this.innen.kraft(s); }
+    tangente(s: number) { this.aus = this.faellt_aus(s); return this.aus ? 0.0 : this.innen.tangente(s); }
+    bestaetigen(s: number) { if (!this.faellt_aus(s)) this.innen.bestaetigen(s); }
+    zuruecksetzen() { this.innen.zuruecksetzen(); }
+    anfangszustand() { this.aus = false; this.innen.anfangszustand(); }
+    ist_plastisch() { return !this.aus && this.innen.ist_plastisch(); }
+    ist_ausgefallen() { return this.aus || this.innen.ist_ausgefallen(); }
+    ist_linear() { return false; }
+    zustand() { return this.aus ? msg('ausgefallen') : (this.innen.zustand?.() || msg('wirksam')); }
+}
+
+//------------------------------------------------------------------------------------------------
+export function knotenfeder_passt(art: FederArt, richtung: number): boolean {
+    //--------------------------------------------------------------------------------------------
+    // Knotenfeder: x' und z' brauchen eine Kraftkennlinie (N oder V), phi eine Momentenkennlinie
+    return richtung === 2 ? art === 'M' : art !== 'M';
+}
+
+//------------------------------------------------------------------------------------------------
 export function steigung_erster_ast(punkte: number[][]): number {
     //--------------------------------------------------------------------------------------------
     // c einer Polygon-Kennlinie für die lineare Rechnung: Sekante zum ersten Punkt mit F ≠ 0 (s > 0)

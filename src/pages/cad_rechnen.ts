@@ -1,4 +1,4 @@
-import { art_der_freigabe, get_federkennlinie } from './federkennlinien';
+import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
 import { el_name, set_elementnamen } from './elementnamen';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
@@ -347,6 +347,43 @@ export function cad_rechnen() {
                     let ind = CADNodes[index].index_FE
                     //console.log("ind", ind)
                     if (ind < 0) continue;   // Knoten ohne Stab, bereits oben gemeldet
+                    // Knotenfedern mit Kennlinie (Steifigkeit c der Kennlinie statt k) oder Ausfall (Stufe 3a)
+                    const k_lager = [obj.node.kx, obj.node.kz, obj.node.kphi]
+                    node[ind].feder = [null, null, null]
+                    node[ind].ausfall = [0, 0, 0]
+                    for (let j = 0; j < ndof; j++) {
+                        if (obj.node.L_org[j] === 1) continue
+                        const name = obj.node.feder?.[j] ?? null
+                        const aus = obj.node.ausfall?.[j] ?? 0
+                        const richtung = ["x'", "z'", 'φ'][j]
+                        if (name) {
+                            const kennlinie = get_federkennlinie(name)
+                            if (!kennlinie) {
+                                write(msg(str`Lager an Knoten ${ind + 1}: die Federkennlinie ${name} in Richtung ${richtung} gibt es nicht`))
+                                fatal_error = true; anzahl_fehler_cad++;
+                                continue
+                            }
+                            if (!knotenfeder_passt(kennlinie.art, j)) {
+                                write(msg(str`Lager an Knoten ${ind + 1}: die Federkennlinie ${name} (${kennlinie.art}) passt nicht zur Richtung ${richtung}`))
+                                fatal_error = true; anzahl_fehler_cad++;
+                                continue
+                            }
+                            k_lager[j] = kennlinie.c
+                            node[ind].feder[j] = name
+                            if (kennlinie.typ !== 'linear' && matprop_flag === 0 && !kennlinien_hinweis.has(name)) {
+                                kennlinien_hinweis.add(name)
+                                write(msg(str`Hinweis: die Federkennlinie ${name} ist nichtlinear, wird aber mit der Steigung c linear gerechnet. Für Fließen „Materialeigenschaften nichtlinear“ wählen.`))
+                            }
+                        }
+                        if (aus !== 0 && k_lager[j] > 0.0) {
+                            node[ind].ausfall[j] = aus
+                            if (matprop_flag === 0 && !kennlinien_hinweis.has('#ausfall')) {
+                                kennlinien_hinweis.add('#ausfall')
+                                write(msg('Hinweis: der Ausfall von Lagerfedern wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst wirken die Federn in beiden Richtungen.'))
+                            }
+                        }
+                    }
+
                     for (let j = 0; j < ndof; j++) {
                         let child = tabelle.rows[ind + 1].cells[j + 3].firstElementChild as HTMLInputElement;
                         if (obj.node.L_org[j] === 1) {
@@ -357,21 +394,21 @@ export function cad_rechnen() {
                         else {
                             if (j === 0) {
                                 child.value = String(node[ind].kx)
-                                node[ind].L_org[j] = node[ind].L[j] = obj.node.kx
-                                node[ind].kx = obj.node.kx
-                                if (obj.node.kx > 0.0) anzahl_festhaltungen++;
+                                node[ind].L_org[j] = node[ind].L[j] = k_lager[0]
+                                node[ind].kx = k_lager[0]
+                                if (k_lager[0] > 0.0) anzahl_festhaltungen++;
                             }
                             else if (j === 1) {
                                 child.value = String(node[ind].kz)
-                                node[ind].L_org[j] = node[ind].L[j] = obj.node.kz
-                                node[ind].kz = obj.node.kz
-                                if (obj.node.kz > 0.0) anzahl_festhaltungen++;
+                                node[ind].L_org[j] = node[ind].L[j] = k_lager[1]
+                                node[ind].kz = k_lager[1]
+                                if (k_lager[1] > 0.0) anzahl_festhaltungen++;
                             }
                             else if (j === 2) {
                                 child.value = String(node[ind].kphi)
-                                node[ind].L_org[j] = node[ind].L[j] = obj.node.kphi
-                                node[ind].kphi = obj.node.kphi
-                                if (obj.node.kphi > 0.0) anzahl_festhaltungen++;
+                                node[ind].L_org[j] = node[ind].L[j] = k_lager[2]
+                                node[ind].kphi = k_lager[2]
+                                if (k_lager[2] > 0.0) anzahl_festhaltungen++;
 
                             }
                         }

@@ -8,7 +8,7 @@ import {
     neigv,
     nodeDisp0Force,
     nelem,
-    nnodes,
+    nnodes, node,
     THIIO_flag,
     disp_print,
     lagerkraft,
@@ -347,6 +347,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
     // Federgelenke
 
     ausgabe_gelenkfedern(newDiv, iLastfall - 1, !(THIIO_flag === 0 && matprop_flag === 0))
+    if (matprop_flag > 0) ausgabe_knotenfedern(newDiv, iLastfall - 1)
 
     // Federkräfte
 
@@ -940,6 +941,97 @@ function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: bool
             zelle(Number.isFinite(z.Fy) ? myFormat(z.Fy * faktor_einheit_kraft, 2, 2) : '-', "table_cell_right")
             if (mit_interaktion) zelle(z.interaktion ? myFormat(z.N * faktor_einheit_kraft, 2, 2) : '-', "table_cell_right")
         }
+    }
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function knotenfeder_zeilen(index: number) {
+    //-------------------------------------------------------------------------------------------------------
+    const zeilen: { nod: number, richtung: number, kennlinie: string, ausfall: number, c: number, F: number, s: number, zustand: string, ausgefallen: boolean }[] = []
+    for (const e of el) {
+        if (e.isActive && typeof e.get_knotenfeder_werte === 'function') zeilen.push(...e.get_knotenfeder_werte(index))
+    }
+    return zeilen
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function ausfall_text(richtung: number, ausfall: number): string {
+    //-------------------------------------------------------------------------------------------------------
+    if (ausfall === 0) return '-'
+    return ['u', 'w', 'φ'][richtung] + (ausfall < 0 ? ' < 0' : ' > 0')
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function knotenfeder_eingabe_zeilen(): string[] {
+    //-------------------------------------------------------------------------------------------------------
+    // für die Eingabeprotokolle: Lagerfedern mit Kennlinie oder Ausfall, je Knoten eine Zeile
+    const zeilen: string[] = []
+    for (let i = 0; i < nnodes; i++) {
+        const teile: string[] = []
+        for (let j = 0; j < 3; j++) {
+            const name = node[i].feder?.[j], aus = node[i].ausfall?.[j] ?? 0
+            if (!name && aus === 0) continue
+            let t = ["x'", "z'", 'φ'][j] + ': '
+            if (name) t += msg('Kennlinie') + ' ' + name
+            if (name && aus !== 0) t += ', '
+            if (aus !== 0) t += msg('fällt aus bei') + ' ' + ausfall_text(j, aus)
+            teile.push(t)
+        }
+        if (teile.length > 0) zeilen.push(msg('Knoten') + ' ' + (i + 1) + ': ' + teile.join('; '))
+    }
+    return zeilen
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function ausgabe_knotenfedern(newDiv: HTMLDivElement, index: number) {
+    //-------------------------------------------------------------------------------------------------------
+    // nichtlineare Knotenfedern (Kennlinie oder Ausfall, Stufe 3a): Federkraft, Federweg, Zustand
+
+    const zeilen = knotenfeder_zeilen(index)
+    if (zeilen.length === 0) return
+
+    const tag = document.createElement("p");
+    tag.innerHTML = "<b>" + msg('Knotenfedern nichtlinear') + "</b>"
+    newDiv?.appendChild(tag);
+
+    const table = document.createElement("TABLE") as HTMLTableElement;
+    table.setAttribute("class", "output_table");
+    table.style.border = 'none';
+    newDiv?.appendChild(table);
+
+    const row = table.createTHead().insertRow();
+    const kopf = (text: string, title: string) => {
+        const th = document.createElement("th");
+        th.innerHTML = text;
+        th.title = title;
+        th.setAttribute("class", "table_cell_center");
+        row.appendChild(th);
+    }
+    kopf(msg("Knoten"), msg("Knotennummer"))
+    kopf(msg("Richtung"), msg("Richtung im (gedrehten) Lagerkoordinatensystem"))
+    kopf(msg("Kennlinie"), msg("Name der Federkennlinie, sonst linear mit k"))
+    kopf(msg("fällt aus bei"), msg("Richtung der Verschiebung, in der die Feder ausfällt"))
+    kopf("c", msg("Federsteifigkeit in kN/m bzw. kNm/rad"))
+    kopf("F<sub>F</sub>&nbsp;[" + einheit_kraft + ", " + einheit_kraft + "m]",
+        msg("Federkraft bzw. Federmoment, positiv bei positiver Verschiebung bzw. Verdrehung des Knotens"))
+    kopf("s&nbsp;[mm, mrad]", msg("Federweg = Verschiebung bzw. Verdrehung des Knotens"))
+    kopf(msg("Zustand"), msg("wirksam oder ausgefallen; Kennlinie: elastisch, plastisch bzw. Ast des Polygons"))
+
+    for (const z of zeilen) {
+        const newRow = table.insertRow(-1);
+        const zelle = (text: string, klasse: string) => {
+            const cell = newRow.insertCell(-1);
+            cell.appendChild(document.createTextNode(text));
+            cell.setAttribute("class", klasse);
+        }
+        zelle(String(z.nod + 1), "table_cell_center")
+        zelle(["x'", "z'", 'φ'][z.richtung], "table_cell_center")
+        zelle(z.kennlinie || '-', "table_cell_center")
+        zelle(ausfall_text(z.richtung, z.ausfall), "table_cell_center")
+        zelle(myFormat(z.c, 0, 2), "table_cell_right")
+        zelle(myFormat(z.F * faktor_einheit_kraft, 2, 2), "table_cell_right")
+        zelle(myFormat(z.s * 1000.0, 2, 3), "table_cell_right")
+        zelle(z.zustand, "table_cell_center")
     }
 }
 

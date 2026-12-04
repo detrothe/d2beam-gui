@@ -50,13 +50,15 @@ class M:
         st["elast"].append({"seq": self.s(), "className": "TCAD_Stabvorverformung", "lastfall": lf, "isActive": True,
                             "isSelected": False, "multiSelected": False, "typ": 5, "w0a": w0a, "w0m": w0m, "w0e": w0e,
                             "eingabeart": 0})
-    def lager(self, i, Lorg, kx=0, kz=0, kphi=0):
-        """Lorg[j] = 1 starr, 0 frei bzw. Feder kx, kz, kphi"""
+    def lager(self, i, Lorg, kx=0, kz=0, kphi=0, feder=(None,) * 3, ausfall=(0, 0, 0)):
+        """Lorg[j] = 1 starr, 0 frei bzw. Feder kx, kz, kphi; feder: Kennlinie je Richtung, ausfall: -1/+1 fällt bei
+        negativer/positiver Verschiebung aus (Stufe 3a)"""
         n = self.d["cadNodes"][i]
         self.d["elements"].append({"seq": self.s(), "qname": "", "className": "TCAD_Lager", "isActive": True,
             "isSelected": False, "multiSelected": False, "elTyp": 4, "index1": i, "two_obj": None, "nel": 0,
             "node": {"x": n["x"], "z": n["z"], "L": [0, 0, 0], "L_org": list(Lorg), "kx": kx, "kz": kz, "kphi": kphi,
-                     "nel": 0, "is_used": False, "phi": 0, "co": 1, "si": 0, "show_phi": True, "spring_index": -1}})
+                     "nel": 0, "is_used": False, "phi": 0, "co": 1, "si": 0, "show_phi": True, "spring_index": -1,
+                     "feder": list(feder), "ausfall": list(ausfall)}})
         n["nel"] += 1
     def knotenlast(self, i, lf, Px, Pz, My=0):
         self.d["elements"].append({"seq": self.s(), "qname": "", "className": "TCAD_Knotenlast", "isActive": True,
@@ -292,4 +294,24 @@ a = m.knoten(0, 0); b = m.knoten(6, 0)
 st = m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "MN", None, None, None))
 m.streckenlast(st, 1, 0, 10.0, 10.0); m.knotenlast(b, 2, -100.0, 0.0)
 m.lager(a, (1, 1, 1)); m.lager(b, (0, 1, 0)); m.save("t21e_mn_interaktion_polygon.d2beam")
+
+# T22: Knotenfedern mit Ausfall und Kennlinie (Stufe 3a), Sollwerte aus nachrechnung/t22_nachrechnung.py
+# t22a: Zweifeldträger 2 x 4 m, a gelenkig, m in z gehalten, b Feder kz = 1e5 kN/m, fällt bei w < 0 (Abheben) aus;
+#       LF 1 Gleichlast 10 kN/m nur im ersten Feld; K1 = 1,0 LF 1 (b hebt ab), K2 = -1,0 LF 1 (b drückt)
+# t22c: wie t22a, aber linear gerechnet (Hinweis, Feder wirkt in beiden Richtungen)
+for nl in (True, False):
+    m = M("t22", nlf=1, kombis=[["K1", "1"], ["K2", "-1"]]); m.d["matprop_flag"] = "1" if nl else "0"
+    a = m.knoten(0, 0); mi = m.knoten(4, 0); b = m.knoten(8, 0)
+    s1 = m.stab(a, mi); m.stab(mi, b)
+    m.streckenlast(s1, 1, 0, 10.0, 10.0)
+    m.lager(a, (1, 1, 0)); m.lager(mi, (0, 1, 0)); m.lager(b, (0, 0, 0), kz=1.0e5, ausfall=(0, -1, 0))
+    m.save("t22a_lagerfeder_abheben.d2beam" if nl else "t22c_lagerfeder_ausfall_linear.d2beam")
+# t22b: Einfeldträger 8 m mit Mittenstütze als Federkennlinie elastisch-plastisch (Pfahl, c = 1e5 kN/m,
+#       F_y+ = 30 kN Druck), fällt bei Abheben aus; Gleichlast 10 kN/m, K1 = 1,0 LF 1, K2 = -1,0 LF 1
+m = M("t22b", nlf=1, kombis=[["K1", "1"], ["K2", "-1"]]); m.d["matprop_flag"] = "1"
+m.federkennlinie("Pfahl", "V", 1.0e5, 30.0, -30.0)
+a = m.knoten(0, 0); mi = m.knoten(4, 0); b = m.knoten(8, 0)
+for st in (m.stab(a, mi), m.stab(mi, b)): m.streckenlast(st, 1, 0, 10.0, 10.0)
+m.lager(a, (1, 1, 0)); m.lager(mi, (0, 0, 0), kz=1.0e5, feder=(None, "Pfahl", None), ausfall=(0, -1, 0))
+m.lager(b, (0, 1, 0)); m.save("t22b_lagerfeder_kennlinie.d2beam")
 print("Modelle geschrieben")

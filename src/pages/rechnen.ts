@@ -244,6 +244,11 @@ export class TNode {
     kx = 0.0
     kz = 0.0
     kphi = 0.0
+    // Knotenfedern nichtlinear (Stufe 3a, nur bei „Materialeigenschaften nichtlinear“), je Richtung x', z', phi:
+    // Name einer Federkennlinie (sonst linear mit k) und Ausfall: 0 = wirkt immer, -1 = fällt bei negativer,
+    // +1 = bei positiver Verschiebung aus (z nach unten positiv: Abheben nach oben = -1)
+    feder: (string | null)[] = [null, null, null]
+    ausfall = [0, 0, 0]
     nel: number = 0                                 // Anzahl der Elemente, die an dem Knoten hängen
 
     is_used = false

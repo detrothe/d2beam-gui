@@ -16,9 +16,9 @@ import { find_max_Lastfall, find_maxValues_eloads } from './cad_draw_elementlast
 import { berechnungErforderlich, set_aenderungs_hook } from './globals';
 import { querschnittset } from './querschnitte';
 import { alertdialog } from './confirm_dialog';
-import { CAD_STAB } from './cad';
+import { CAD_LAGER, CAD_STAB } from './cad';
 import { set_federkennlinien_hooks } from './federkennlinien';
-import type { TCAD_Stab } from './CCAD_element';
+import type { TCAD_Lager, TCAD_Stab } from './CCAD_element';
 
 const MAX_SCHRITTE = 200;
 
@@ -225,9 +225,10 @@ export function verlauf_federkennlinie_umbenannt(alt: string, neu: string) {
         const z = JSON.parse(staende[i]);
         let geaendert = false;
         for (const e of z.elements) {
-            if (e.className === 'TCAD_Stab' && Array.isArray(e.feder)) {
-                for (let j = 0; j < e.feder.length; j++) {
-                    if (e.feder[j] === alt) { e.feder[j] = neu; geaendert = true; }
+            const feder = e.className === 'TCAD_Stab' ? e.feder : e.className === 'TCAD_Lager' ? e.node?.feder : null;
+            if (Array.isArray(feder)) {
+                for (let j = 0; j < feder.length; j++) {
+                    if (feder[j] === alt) { feder[j] = neu; geaendert = true; }
                 }
             }
         }
@@ -240,5 +241,13 @@ export function verlauf_federkennlinie_umbenannt(alt: string, neu: string) {
 
 // Zugriff der Federkennlinien auf die Stäbe und den Verlauf (federkennlinien.ts importiert nichts aus cad)
 set_federkennlinien_hooks(
-    () => { const s: TCAD_Stab[] = []; for (const obj of list) if (obj.elTyp === CAD_STAB) s.push(obj as TCAD_Stab); return s; },
+    () => {
+        // Stäbe (Federgelenke) und Lager (Knotenfedern, feder[0..2] in node)
+        const s: { feder: (string | null)[], multiSelected: boolean }[] = [];
+        for (const obj of list) {
+            if (obj.elTyp === CAD_STAB) s.push(obj as TCAD_Stab);
+            else if (obj.elTyp === CAD_LAGER) s.push({ feder: (obj as TCAD_Lager).node.feder, multiSelected: obj.multiSelected });
+        }
+        return s;
+    },
     verlauf_federkennlinie_umbenannt);

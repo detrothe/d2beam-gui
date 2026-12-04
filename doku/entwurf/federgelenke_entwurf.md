@@ -91,6 +91,19 @@ Bewehrung oben und unten. Im Element wird das mit $\sigma = +1$ (Anfang) bzw. $-
 $F = \sigma\,F_K(\sigma s)$, $c_T = F_K'(\sigma s)$. Die Ausgabe zeigt $F_F$ und $s$ ebenfalls in diesem Sinn
 (am Stabende hat sich das Vorzeichen gegenüber der ersten Fassung von Stufe 1 umgedreht).
 
+**Umsetzung Stufe 3a:** Knotenfedern (`CSpring`, `feder.ts`) haben je Richtung $x'$, $z'$, $\varphi$ ein
+Federgesetz. Eingabe im Lagerdialog: wahlweise eine Kennlinie (für $x'$, $z'$ Art N oder V, für $\varphi$ Art M; deren
+$c$ ersetzt $k$) und die Richtung, in der die Feder ausfällt (wirkt immer, $u < 0$, $u > 0$; für $z'$ heißt $w < 0$
+Abheben nach oben). Gespeichert in `TCAD_Lager.node.feder[3]` und `node.ausfall[3]` (fehlt in älteren Dateien =
+linear, wirkt immer). Der Ausfall ist ein Wrapper `FederAusfall` um das innere Federgesetz: auf der Ausfallseite
+$F = 0$ und $c_T = 0$, bei $s = 0$ wirksam (erste Iteration = lineare Lösung). Vorzeichen: $s$ = Verschiebung bzw.
+Verdrehung des Knotens im Lagerkoordinatensystem, $F$ = Kraft in der Feder mit demselben Vorzeichen (bei einem
+Auflager von unten ist $w > 0$ Druck). Nichtlinear nur bei „Materialeigenschaften nichtlinear“, sonst linear mit
+Hinweis. `CSpring` rechnet die Tangente in `berechneElementsteifigkeitsmatrix(iter)` und die Kraft $F(s)$ in
+`berechneInterneKraefte`, $s$ mit den vorgegebenen Knotenverformungen der Kombination. Ausgabe: Tabelle
+„Knotenfedern nichtlinear“ (Richtung, Kennlinie, Ausfall, $c$, $F_F$, $s$, Zustand), im Eingabeprotokoll eine Zeile je
+Knoten. Starre Lager können (noch) nicht ausfallen; dafür eine steife Feder mit Ausfall nehmen. App-Test t22.
+
 **Umsetzung Stufe 3:** `FederPolygon` in `federkennlinien.ts`, Punkte $(s, F)$ in m bzw. rad (Dialog in mm bzw.
 mrad), Ursprung immer dabei, Spiegeln oder eigener negativer Ast, ohne negativen Ast $F = 0$ für $s < 0$ (Feder nur
 in einer Richtung). Nach dem letzten Punkt: konstant, letzte Steigung weiter, Versagen. Entlastung auf derselben
@@ -307,7 +320,7 @@ Neue Version 7:
 | 2 | `FederElastoPlastisch` in `nonlinear()` (feste Last, Newton) – umgesetzt, App-Test t19 | `fliessgelenk.py`, Zustandsiteration |
 | 2a | M-N-Interaktion (Rechteck, I-Profil; Polygon $\eta(N)$ später) – umgesetzt, App-Test t20 | Stütze mit Normalkraft, Handrechnung $M_{pl,N}$ |
 | 3 | `FederPolygon` ohne Hysterese, waagerechter Anfangsast, Verhalten nach letztem Punkt, Polygon $\eta(N)$ – umgesetzt, App-Test t21 | Handrechnung mit zwei Knicken, Spiel am Anfang, Versagen |
-| 3a | Knotenfedern auf Federgesetze umstellen, Zugausfall | Lager mit Zugausfall, Vergleich mit Handrechnung |
+| 3a | Knotenfedern auf Federgesetze umstellen, Zugausfall – umgesetzt, App-Test t22 | Lager mit Zugausfall, Vergleich mit Handrechnung |
 | 4 | Laststeigerung mit `bestaetigen()`, Traglastfaktor | `fliessgelenk.py`, Laststeigerung ($\lambda_u = 9$ und $16$) |
 | 5 | Hysterese, Pushover, FNA | später |
 

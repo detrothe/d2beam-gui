@@ -505,6 +505,36 @@ for _ue, _text, _F, _pl, _B in (('## Kombination 1', 'N = -600', -20.0, 1.0, 26.
     PRUEFUNGEN.append((_m, f'Polygon eta(N), {_text}: Lagerkraft rechts [kN]', _B, 0.006, lambda z, ue=_ue: wert(z, 'Lagerreaktionen', '2', 2, ue)))
 
 
+
+# T22: Knotenfedern mit Ausfall und Kennlinie (Stufe 3a), Sollwerte aus nachrechnung/t22_nachrechnung.py
+def knotenfeder(zeilen, ue, knoten, spalte):
+    t = tabelle(ab_ueberschrift(zeilen, ue), 'Knotenfedern nichtlinear')
+    r = [r for r in t if r[0].strip() == knoten][0]
+    return r[spalte].strip() if spalte == 7 else zahl(r[spalte])
+
+
+for _m, _ue, _kn, _text, _F, _s, _zst in (
+        ('t22a_lagerfeder_abheben', '## Kombination 1', '3', 'Lagerfeder hebt ab', 0.0, -2.2222, 'ausgefallen'),
+        ('t22a_lagerfeder_abheben', '## Kombination 2', '3', 'Lagerfeder gedrückt', 2.4722, 0.0247, 'wirksam'),
+        ('t22b_lagerfeder_kennlinie', '## Kombination 1', '2', 'Pfahl plastisch', 30.0, 4.4444, 'plastisch'),
+        ('t22b_lagerfeder_kennlinie', '## Kombination 2', '2', 'Pfahl hebt ab', 0.0, -11.1111, 'ausgefallen')):
+    PRUEFUNGEN.append((_m, f'{_text}: Federkraft [kN]', _F, 0.006, lambda z, ue=_ue, k=_kn: knotenfeder(z, ue, k, 5)))
+    PRUEFUNGEN.append((_m, f'{_text}: Federweg s [mm]', _s, 0.0006, lambda z, ue=_ue, k=_kn: knotenfeder(z, ue, k, 6)))
+    PRUEFUNGEN.append((_m, f'{_text}: Zustand „{_zst}“', 1.0, 0.0, ist_text(lambda z, ue=_ue, k=_kn: knotenfeder(z, ue, k, 7), _zst)))
+    PRUEFUNGEN.append((_m, f'{_text}: w am Federknoten [mm]', _s, 0.006, lambda z, ue=_ue, k=_kn: wert(z, 'Knotenverformungen', k, 2, ue)))
+for _m, _ue, _kn, _text, _A in (('t22a_lagerfeder_abheben', '## Kombination 1', '2', 'Lagerfeder hebt ab: Lagerkraft Mittelstütze [kN]', 20.0),
+                                ('t22a_lagerfeder_abheben', '## Kombination 2', '2', 'Lagerfeder gedrückt: Lagerkraft Mittelstütze [kN]', -24.944),
+                                ('t22a_lagerfeder_abheben', '## Kombination 2', '3', 'Lagerfeder gedrückt: Lagerkraft Feder [kN]', 2.4722),
+                                ('t22b_lagerfeder_kennlinie', '## Kombination 1', '1', 'Pfahl plastisch: Lagerkraft A [kN]', 25.0),
+                                ('t22b_lagerfeder_kennlinie', '## Kombination 2', '1', 'Pfahl hebt ab: Lagerkraft A [kN]', -40.0)):
+    PRUEFUNGEN.append((_m, _text, _A, 0.006, lambda z, ue=_ue, k=_kn: wert(z, 'Lagerreaktionen', k, 2, ue)))
+_T22c = 't22c_lagerfeder_ausfall_linear'
+PRUEFUNGEN.append((_T22c, 'linear gerechnet: Hinweis auf Ausfall', 1.0, 0.0,
+                   lambda z: 1.0 if any('Ausfall von Lagerfedern wird nur bei' in r for r in z) else 0.0))
+PRUEFUNGEN.append((_T22c, 'linear gerechnet: Feder auf Zug, Lagerkraft [kN]', -2.4722, 0.006,
+                   lambda z: wert(z, 'Lagerreaktionen', '3', 2, '## Kombination 1')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

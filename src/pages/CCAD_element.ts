@@ -249,6 +249,9 @@ export class TCAD_Lager extends TCAD_Element {
         super(obj, index1, elTyp);
 
         this.node = node;
+        // ältere Dateien ohne Knotenfeder-Kennlinien und Ausfall (Stufe 3a)
+        if (!Array.isArray(node.feder)) node.feder = [null, null, null];
+        if (!Array.isArray(node.ausfall)) node.ausfall = [0, 0, 0];
         this.className = 'TCAD_Lager'
     }
 }

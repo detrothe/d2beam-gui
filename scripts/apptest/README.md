@@ -39,6 +39,7 @@ python3 scripts/apptest/pruefen.py neu      # Soll/Ist-Vergleich
 | t19 | Fließgelenke (Stufe 2): beidseitig eingespannter Träger mit elastisch-plastischen Drehfedern, unsymmetrische Fließgrenzen (+25/−20 kNm), Last nach unten und oben; b) dasselbe Modell linear gerechnet (Hinweis, Rechnung mit c); Sollwerte aus `nachrechnung/t19_nachrechnung.py` |
 | t20 | M-N-Interaktion (Stufe 2a): Träger links eingespannt mit elastisch-plastischer Drehfeder, rechts verschieblich gelenkig, Gleichlast und Längskraft; a) I-Querschnitt mit N_pl,Zug ≠ N_pl,Druck (Druck, Zug, kleine Normalkraft elastisch), b) Rechteckquerschnitt; Sollwerte aus `nachrechnung/t20_nachrechnung.py` |
 | t21 | Polygon-Kennlinien (Stufe 3): a) Kragarm mit Drehfeder mit Spiel (statisch bestimmt, Umkehrung des Polygons), b) eingespannter Träger, Lösung auf dem zweiten Ast, c) Versagen nach dem letzten Punkt, d) Normalkraftfeder nur auf Zug, e) M-N-Interaktion als Polygon η(N); Sollwerte aus `nachrechnung/t21_nachrechnung.py` |
+| t22 | Knotenfedern nichtlinear (Stufe 3a): a) Zweifeldträger, Endauflager als Feder, die beim Abheben ausfällt (hebt ab bzw. wird gedrückt), b) Mittenstütze als elastisch-plastische Kennlinie mit Ausfall (Fließen bzw. Abheben), c) wie a linear gerechnet (Hinweis, Feder wirkt in beiden Richtungen); Sollwerte aus `nachrechnung/t22_nachrechnung.py` |
 
 Die meisten Modelle erzeugt `modelle.py`. In der App erstellte Modelle liegen in `feste_modelle/` und werden von
 `modelle.py` nach `modelle/` kopiert. Für t12 stammen die Sollwerte aus einem unabhängigen FE-Programm nach den
