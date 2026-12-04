@@ -341,6 +341,7 @@ PRUEFUNGEN.append((T16, 'K2: x von max M in Element 1.4 [m]', 1.235, 0.01,
 
 
 # T17: Federgelenke (Stufe 1, linear), Sollwerte aus nachrechnung/t17_nachrechnung.py
+# (Ausgabe F, s mit dem Vorzeichen der Schnittgröße am Gelenk, am Stabende also F = N(L) = -F_Skript)
 
 
 def ab_ueberschrift(zeilen, ueberschrift):
@@ -373,19 +374,90 @@ for _m, _ue, _gelenk, _spalte, _text, _soll, _tol in (
         ('t17a_federgelenk_kragarm', '## Lastfall 1', 'Ma', 4, 'Drehfeder: Federmoment [kNm]', -40.00, 0.005),
         ('t17a_federgelenk_kragarm', '## Lastfall 1', 'Ma', 5, 'Drehfeder: Verdrehung s [mrad]', -1.667, 0.0005),
         ('t17b_federgelenk_schraeg', '## Lastfall 1', 'Va', 4, 'LF 1 (Vorgabe 5 mrad, starres Ende): Querkraftfeder F [kN]', 49.38, 0.005),
-        ('t17b_federgelenk_schraeg', '## Lastfall 1', 'Ne', 4, 'LF 1: Normalkraftfeder F [kN]', -37.03, 0.005),
+        ('t17b_federgelenk_schraeg', '## Lastfall 1', 'Ne', 4, 'LF 1: Normalkraftfeder F [kN]', 37.03, 0.005),
         ('t17b_federgelenk_schraeg', '## Lastfall 2', 'Va', 4, 'LF 2: Querkraftfeder F [kN]', -0.39, 0.005),
-        ('t17b_federgelenk_schraeg', '## Lastfall 2', 'Ne', 4, 'LF 2: Normalkraftfeder F [kN]', -12.21, 0.005),
+        ('t17b_federgelenk_schraeg', '## Lastfall 2', 'Ne', 4, 'LF 2: Normalkraftfeder F [kN]', 12.21, 0.005),
         ('t17b_federgelenk_schraeg', '## Kombination 1', 'Va', 4, 'K1: Querkraftfeder F [kN]', 48.79, 0.005),
-        ('t17b_federgelenk_schraeg', '## Kombination 1', 'Ne', 4, 'K1: Normalkraftfeder F [kN]', -55.34, 0.005),
-        ('t17b_federgelenk_schraeg', '## Kombination 1', 'Ne', 5, 'K1: Normalkraftfeder s [mm]', -1.107, 0.0005)):
+        ('t17b_federgelenk_schraeg', '## Kombination 1', 'Ne', 4, 'K1: Normalkraftfeder F [kN]', 55.34, 0.005),
+        ('t17b_federgelenk_schraeg', '## Kombination 1', 'Ne', 5, 'K1: Normalkraftfeder s [mm]', 1.107, 0.0005)):
     def _f(z, ue=_ue, gelenk=_gelenk, spalte=_spalte):
         return federgelenk(z, ue, gelenk, spalte)
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
 
+# T18: Federgelenke mit Th. II. O., Knicken und Dynamik, Sollwerte aus nachrechnung/t18_nachrechnung.py;
+# t18b ohne geschlossene Lösung: Vergleich mit dem Zwilling, bei dem die Feder als Lagerfeder am Knoten sitzt
+ORDNER = ['neu']
+
+
+def wert(zeilen, titel, zeile, spalte, ue='## Kombination 1'):
+    t = tabelle(ab_ueberschrift(zeilen, ue), titel)
+    return zahl([r for r in t if r[0].strip() == zeile][0][spalte])
+
+
+def zwilling(name):
+    return lies(name, ORDNER[0]) or []
+
+
+for _m in ('t18a_federgelenk_th2_knicken', 't18a_federgelenk_th2_knicken_lager'):
+    PRUEFUNGEN.append((_m, 'Th. II. O.: w Stützenkopf [mm]', 39.345, 0.006, lambda z: wert(z, 'Knotenverformungen', '2', 2)))
+    PRUEFUNGEN.append((_m, 'Th. II. O.: Einspannmoment (Lager) [kNm]', -89.345, 0.006, lambda z: wert(z, 'Lagerreaktionen', '1', 3)))
+    PRUEFUNGEN.append((_m, 'Knickeigenwert (kL tan kL = cL/EI)', 2.2265, 0.005, lambda z: alpha_cr(z)[0]))
+PRUEFUNGEN.append(('t18a_federgelenk_th2_knicken', 'Th. II. O.: Federmoment [kNm]', -89.345, 0.006,
+                   lambda z: federgelenk(z, '## Kombination 1', 'Ma', 4)))
+PRUEFUNGEN.append(('t18a_federgelenk_th2_knicken', 'Th. II. O.: Federverdrehung s [mrad]', -4.6534, 0.0006,
+                   lambda z: federgelenk(z, '## Kombination 1', 'Ma', 5)))
+PRUEFUNGEN.append(('t18a_federgelenk_th2_knicken_lager', 'Th. II. O.: Lagerverdrehung [mrad]', -4.6534, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '1', 3)))
+
+_Z = 't18b_federgelenk_quer_th2_lager'
+for _text, _f, _g, _tol in (
+        ('Querkraftfeder F = Lagerkraft Az des Zwillings [kN]',
+         lambda z: federgelenk(z, '## Kombination 1', 'Va', 4), lambda z: wert(z, 'Lagerreaktionen', '1', 2), 0.006),
+        ('Federweg s = Lagerverschiebung w des Zwillings [mm]',
+         lambda z: federgelenk(z, '## Kombination 1', 'Va', 5), lambda z: wert(z, 'Knotenverformungen', '1', 2), 0.006),
+        ('Lagerkraft Az Kopf wie Zwilling [kN]',
+         lambda z: wert(z, 'Lagerreaktionen', '2', 2), lambda z: wert(z, 'Lagerreaktionen', '2', 2), 0.006),
+        ('Knickeigenwert wie Zwilling', lambda z: alpha_cr(z)[0], lambda z: alpha_cr(z)[0], 0.006)):
+    PRUEFUNGEN.append(('t18b_federgelenk_quer_th2', _text + ': Differenz', 0.0, _tol,
+                       lambda z, f=_f, g=_g: f(z) - g(zwilling(_Z))))
+
+for _m in ('t18c_federgelenk_dynamik', 't18c_federgelenk_dynamik_lager'):
+    for _i, _soll in ((0, 9.914), (1, 103.451)):
+        PRUEFUNGEN.append((_m, f'Kragarm mit Drehfeder: Eigenfrequenz {_i + 1} [Hz]', _soll, 0.006 * _soll,
+                           lambda z, i=_i: frequenzen(z)[i]))
+
+
+# T19: Fließgelenke (Stufe 2), Sollwerte aus nachrechnung/t19_nachrechnung.py
+def zustand_plastisch(zeilen, ue, gelenk):
+    t = tabelle(ab_ueberschrift(zeilen, ue), 'Federgelenke')
+    return 1.0 if [r for r in t if r[1].strip() == gelenk][0][7].strip() == 'plastisch' else 0.0
+
+
+_T19 = 't19a_fliessgelenk_eingespannt'
+for _ue, _k, _F, _s, _spl, _w, _Mf in (('## Kombination 1', 'K1 (q nach unten)', -20.0, -0.625, -0.605, 1.6406, 25.0),
+                                       ('## Kombination 2', 'K2 (q nach oben)', 25.0, 0.3125, 0.2875, -1.1719, -20.0)):
+    for _g in ('Ma', 'Me'):
+        PRUEFUNGEN.append((_T19, f'{_k}: Federmoment {_g} = Fließgrenze [kNm]', _F, 0.006,
+                           lambda z, ue=_ue, g=_g: federgelenk(z, ue, g, 4)))
+        PRUEFUNGEN.append((_T19, f'{_k}: Zustand {_g} plastisch', 1.0, 0.0,
+                           lambda z, ue=_ue, g=_g: zustand_plastisch(z, ue, g)))
+    PRUEFUNGEN.append((_T19, f'{_k}: Verdrehung s Ma [mrad]', _s, 0.0006, lambda z, ue=_ue: federgelenk(z, ue, 'Ma', 5)))
+    PRUEFUNGEN.append((_T19, f'{_k}: plastische Verdrehung s_pl Me [mrad]', _spl, 0.0006, lambda z, ue=_ue: federgelenk(z, ue, 'Me', 6)))
+    PRUEFUNGEN.append((_T19, f'{_k}: Durchbiegung Feldmitte [mm]', _w, 0.006, lambda z, ue=_ue: wert(z, 'Knotenverformungen', '2', 2, ue)))
+    PRUEFUNGEN.append((_T19, f'{_k}: Feldmoment [kNm]', _Mf, 0.006,
+                       lambda z, ue=_ue: [zahl(r[3]) for r in tabelle(ab_ueberschrift(z, ue), None, element='2')][0]))
+_T19b = 't19b_fliessgelenk_linear_gerechnet'
+PRUEFUNGEN.append((_T19b, 'linear gerechnet: Hinweis auf nichtlineare Kennlinie', 1.0, 0.0,
+                   lambda z: 1.0 if any('wird aber mit der Steigung c linear gerechnet' in r for r in z) else 0.0))
+PRUEFUNGEN.append((_T19b, 'linear gerechnet: Federmoment Ma [kNm]', -29.528, 0.006, lambda z: federgelenk(z, '## Lastfall 1', 'Ma', 4)))
+PRUEFUNGEN.append((_T19b, 'linear gerechnet: Durchbiegung Feldmitte [mm]', 0.7474, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
+    ORDNER[0] = ordner
     fehler = 0
     for name, text, soll, tol, f in PRUEFUNGEN:
         z = lies(name, ordner)

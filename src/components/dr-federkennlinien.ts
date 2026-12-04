@@ -7,8 +7,12 @@ import { msg, str, localized } from '@lit/localize';
 
 import {
    FederArt,
+   FederTyp,
    TFederkennlinie,
+   einheit_federkraft,
    einheit_federsteifigkeit,
+   fy_minus,
+   kennlinie_beschreibung,
    federkennlinie_loeschen,
    federkennlinie_setzen,
    federkennlinie_verwendet,
@@ -28,6 +32,8 @@ export class drFederkennlinien extends LitElement {
    @state() private version = 0;              // zum Neuzeichnen der Liste
    @state() private art: FederArt = 'M';
    @state() private art_gesperrt = false;
+   @state() private typ: FederTyp = 'linear';
+   @state() private symmetrisch = true;
 
    private alter_name: string | null = null;  // null: neue Kennlinie
 
@@ -122,7 +128,7 @@ export class drFederkennlinien extends LitElement {
                     (k) => html`<div class="zeile">
                        <sl-button title=${msg('ändern')} @click=${() => this._aendern(k.name)}>${k.name}</sl-button>
                        <button class="btn" title=${msg('Federkennlinie löschen')} @click=${() => this._loeschen(k.name)}>${unsafeHTML(ICON_LOESCHEN)}</button>
-                       <span class="info">${k.art}, ${msg('linear')}, c = ${myFormat(k.c, 0, 6)} ${einheit_federsteifigkeit(k.art)}</span>
+                       <span class="info">${k.art}, ${kennlinie_beschreibung(k, (x) => myFormat(x, 0, 6))}</span>
                     </div>`
                  )}
          </div>
@@ -147,9 +153,9 @@ export class drFederkennlinien extends LitElement {
                <tr>
                   <td>${msg('Kennlinie')}</td>
                   <td>
-                     <select id="id_typ">
+                     <select id="id_typ" @change=${this._typ_geaendert}>
                         <option value="linear">${msg('linear elastisch')}</option>
-                        <option value="elastoplastisch" disabled>${msg('elastisch-plastisch (folgt)')}</option>
+                        <option value="elastoplastisch">${msg('elastisch-plastisch')}</option>
                         <option value="polygon" disabled>${msg('Polygon (folgt)')}</option>
                      </select>
                   </td>
@@ -161,7 +167,31 @@ export class drFederkennlinien extends LitElement {
                      ${einheit_federsteifigkeit(this.art)}
                   </td>
                </tr>
+               <tr ?hidden=${this.typ !== 'elastoplastisch'}>
+                  <td></td>
+                  <td>
+                     <label><input type="checkbox" id="id_symmetrisch" style="width:auto" .checked=${this.symmetrisch}
+                        @change=${this._symmetrisch_geaendert} /> ${msg('symmetrisch')}</label>
+                  </td>
+               </tr>
+               <tr ?hidden=${this.typ !== 'elastoplastisch'}>
+                  <td>F<sub>y+</sub></td>
+                  <td>
+                     <input type="number" step="any" id="id_fy_plus" pattern="[0-9.,eE+-]*" />
+                     ${einheit_federkraft(this.art)}
+                  </td>
+               </tr>
+               <tr ?hidden=${this.typ !== 'elastoplastisch' || this.symmetrisch}>
+                  <td>F<sub>y-</sub></td>
+                  <td>
+                     <input type="number" step="any" id="id_fy_minus" pattern="[0-9.,eE+-]*" />
+                     ${einheit_federkraft(this.art)}
+                  </td>
+               </tr>
             </table>
+            <p class="hinweis" ?hidden=${this.typ !== 'elastoplastisch'}>
+               ${msg('Fließgrenzen mit dem Vorzeichen der Schnittgröße am Gelenk (Konvention I, an beiden Stabenden gleich): F_y+ > 0 für positive, F_y- < 0 für negative Schnittgrößen. Fließen wird nur bei „Materialeigenschaften nichtlinear“ berechnet, sonst linear mit c.')}
+            </p>
             <p class="hinweis" ?hidden=${!this.art_gesperrt}>
                ${msg('Die Art kann nicht geändert werden, solange die Kennlinie an Stäben verwendet wird.')}
             </p>
@@ -190,15 +220,27 @@ export class drFederkennlinien extends LitElement {
       this.art = (this.shadowRoot?.getElementById('id_art') as HTMLSelectElement).value as FederArt;
    }
 
+   private _typ_geaendert() {
+      this.typ = (this.shadowRoot?.getElementById('id_typ') as HTMLSelectElement).value as FederTyp;
+   }
+
+   private _symmetrisch_geaendert() {
+      this.symmetrisch = (this.shadowRoot?.getElementById('id_symmetrisch') as HTMLInputElement).checked;
+   }
+
    private async _oeffnen(k: TFederkennlinie, alter_name: string | null) {
       this.alter_name = alter_name;
       this.art = k.art;
+      this.typ = k.typ === 'polygon' ? 'linear' : k.typ;
+      this.symmetrisch = k.symmetrisch;
       this.art_gesperrt = alter_name !== null && federkennlinie_verwendet(alter_name);
       await this.updateComplete;
       this._feld('id_name').value = k.name;
       (this.shadowRoot?.getElementById('id_art') as HTMLSelectElement).value = k.art;
-      (this.shadowRoot?.getElementById('id_typ') as HTMLSelectElement).value = 'linear';
+      (this.shadowRoot?.getElementById('id_typ') as HTMLSelectElement).value = this.typ;
       this._feld('id_c').value = alter_name === null ? '' : String(k.c);
+      this._feld('id_fy_plus').value = k.Fy_plus > 0 ? String(k.Fy_plus) : '';
+      this._feld('id_fy_minus').value = fy_minus(k) < 0 ? String(fy_minus(k)) : '';
       this._dialog().showModal();
    }
 
@@ -239,13 +281,31 @@ export class drFederkennlinien extends LitElement {
          alertdialog('ok', msg('Die Federsteifigkeit c muss größer als null sein. Für ein Gelenk ohne Feder keine Kennlinie wählen.'));
          return;
       }
+      const zahl = (id: string) => Number(this._feld(id).value.replace(/,/g, '.'));
+      const fy_plus = zahl('id_fy_plus');
+      const fy_minus_wert = this.symmetrisch ? -fy_plus : zahl('id_fy_minus');
+      if (this.typ === 'elastoplastisch') {
+         if (!(fy_plus > 0) || !Number.isFinite(fy_plus)) {
+            alertdialog('ok', msg('Die Fließgrenze F_y+ muss größer als null sein.'));
+            return;
+         }
+         if (!(fy_minus_wert < 0) || !Number.isFinite(fy_minus_wert)) {
+            alertdialog('ok', msg('Die Fließgrenze F_y- muss kleiner als null sein (Vorzeichen der Schnittgröße).'));
+            return;
+         }
+      }
       const alt = this.alter_name === null ? null : get_federkennlinie(this.alter_name);
       const k = new TFederkennlinie();
       if (alt) Object.assign(k, alt);        // Felder späterer Stufen erhalten
       k.name = name;
       k.art = this.art_gesperrt && alt ? alt.art : this.art;
-      k.typ = 'linear';
+      k.typ = this.typ;
       k.c = c;
+      if (this.typ === 'elastoplastisch') {
+         k.symmetrisch = this.symmetrisch;
+         k.Fy_plus = fy_plus;
+         k.Fy_minus = fy_minus_wert;
+      }
       federkennlinie_setzen(k, this.alter_name);
       this._dialog().close('ok');
       this.aktualisieren();

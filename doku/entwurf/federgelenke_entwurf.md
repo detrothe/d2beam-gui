@@ -84,6 +84,19 @@ Koppelfedern). Damit funktionieren Th. II. O., Knicken und Dynamik ohne weitere 
 den inneren Kräften) und für FNA lassen sich die Federn über `gelenkfedern` aller Stäbe genauso einsammeln. Ein
 späteres Element mit inneren Knoten bekommt dieselbe Liste.
 
+**Vorzeichen (festgelegt mit Stufe 2):** Die Kennlinie beschreibt die Schnittgröße am Gelenk nach Konvention I
+(wie in den Zustandslinien) über der Federverformung mit demselben Vorzeichen, an Stabanfang und Stabende gleich.
+$F_{y+}$ gilt also für positive, $F_{y-}$ für negative Schnittgrößen, z. B. Stahlbeton mit unterschiedlicher
+Bewehrung oben und unten. Im Element wird das mit $\sigma = +1$ (Anfang) bzw. $-1$ (Ende) umgesetzt:
+$F = \sigma\,F_K(\sigma s)$, $c_T = F_K'(\sigma s)$. Die Ausgabe zeigt $F_F$ und $s$ ebenfalls in diesem Sinn
+(am Stabende hat sich das Vorzeichen gegenüber der ersten Fassung von Stufe 1 umgedreht).
+
+**Umsetzung Stufe 2:** `FederElastoPlastisch` in `federkennlinien.ts`. In `berechneInterneKraefte` wird bei
+nichtlinearen Federn der Anteil $c_T\,\mathbf b\,\mathbf b^T\mathbf u$ aus `estiffG` durch $F(s)\,\mathbf b$
+ersetzt, mit $s = \mathbf b^T\mathbf u + \sum \text{Faktor}\cdot\mathbf b^T\mathbf d_0$ (vorgegebene
+Knotenverformungen der Kombination; bei nichtlinearen Federn nicht in `el_r`). Bei „Materialeigenschaften linear“
+wird jede Kennlinie mit $c$ gerechnet, mit Hinweis im Protokoll. Ausgabe zusätzlich $s_{pl}$ und Zustand.
+
 ## Federgesetz als austauschbares Objekt mit Zustand
 
 Das Federelement rechnet nur mit $s$. Kraft und Tangente liefert ein Federgesetz. Skizze der Schnittstelle (kein
@@ -274,8 +287,8 @@ Neue Version 7:
 
 | Stufe | Inhalt | Prüfung |
 |---|---|---|
-| 1 | `FederLinear` im Stabelement (`gelenkfedern`), Eingabe, Dateiformat 7, Ausgabe – umgesetzt, App-Test t17 | `federgelenk_kontrolle_*.py`, $\mathbf K_e$ aus `federgelenk_Ke_*.py` |
-| 2 | `FederElastoPlastisch` in `nonlinear()` (feste Last, Newton) | `fliessgelenk.py`, Zustandsiteration |
+| 1 | `FederLinear` im Stabelement (`gelenkfedern`), Eingabe, Dateiformat 7, Ausgabe – umgesetzt, App-Test t17, t18 (Th. II. O., Knicken, Dynamik) | `federgelenk_kontrolle_*.py`, $\mathbf K_e$ aus `federgelenk_Ke_*.py` |
+| 2 | `FederElastoPlastisch` in `nonlinear()` (feste Last, Newton) – umgesetzt, App-Test t19 | `fliessgelenk.py`, Zustandsiteration |
 | 2a | M-N-Interaktion | Stütze mit Normalkraft, Handrechnung $M_{pl,N}$ |
 | 3 | `FederPolygon` ohne Hysterese, waagerechter Anfangsast, Verhalten nach letztem Punkt | Handrechnung mit zwei Knicken, Spiel am Anfang, Versagen |
 | 3a | Knotenfedern auf Federgesetze umstellen, Zugausfall | Lager mit Zugausfall, Vergleich mit Handrechnung |

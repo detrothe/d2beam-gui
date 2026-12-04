@@ -12,7 +12,7 @@ import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_draw_ele
 import { CADNodes } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knoten, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
 import {
-    element, eload, FACHWERK, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
+    element, eload, FACHWERK, matprop_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
     nodeDisp0,
     nstreckenlasten, ntemperaturlasten, set_maxBettung, set_maxU_node, set_neinzellasten, set_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nelemTotal, set_neloads, set_nkombinationen,
     set_nlastfaelle, set_nloads, set_nnodalMass, set_nNodeDisps, set_nnodes, set_nnodesTotal, set_nspannschloesser, set_nstabvorverfomungen, set_nstreckenlasten, set_ntemperaturlasten, set_ntotalEloads, set_nvorspannungen, stabvorverformung, System, TElement, TElLoads, TLoads, TMass, TNode,
@@ -43,7 +43,10 @@ interface TTeilPlan {
 let anzahl_fehler_cad = 0;
 export function get_anzahl_fehler_cad() { return anzahl_fehler_cad; }
 
+const kennlinien_hinweis = new Set<string>()
+
 export function cad_rechnen() {
+    kennlinien_hinweis.clear()
 
     console.log("in cad_rechnen")
     let fatal_error = true;
@@ -189,6 +192,7 @@ export function cad_rechnen() {
             }
 
             // Federgelenke: Kennlinie muss existieren und zur Freigabe (N, V, M) passen
+            // (Hinweis auf nichtlineare Kennlinie in linearer Rechnung je Kennlinie nur einmal)
             if (System !== FACHWERK && obj.get_stabtyp() === 0) {
                 for (let i = 0; i < 6; i++) {
                     const name = obj.gelenk[i] === 1 ? obj.feder?.[i] : null
@@ -201,6 +205,9 @@ export function cad_rechnen() {
                     } else if (kennlinie.art !== art_der_freigabe(i)) {
                         write(msg(str`Stab ${obj.elNo}: die Federkennlinie ${name} (${kennlinie.art}) passt nicht zum Gelenk ${freigabe}`))
                         fatal_error = true; anzahl_fehler_cad++;
+                    } else if (kennlinie.typ !== 'linear' && matprop_flag === 0 && !kennlinien_hinweis.has(name)) {
+                        kennlinien_hinweis.add(name)
+                        write(msg(str`Hinweis: die Federkennlinie ${name} ist nichtlinear, wird aber mit der Steigung c linear gerechnet. Für Fließen „Materialeigenschaften nichtlinear“ wählen.`))
                     }
                 }
             }

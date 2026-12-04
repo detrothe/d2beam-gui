@@ -50,11 +50,12 @@ class M:
         st["elast"].append({"seq": self.s(), "className": "TCAD_Stabvorverformung", "lastfall": lf, "isActive": True,
                             "isSelected": False, "multiSelected": False, "typ": 5, "w0a": w0a, "w0m": w0m, "w0e": w0e,
                             "eingabeart": 0})
-    def lager(self, i, Lorg):
+    def lager(self, i, Lorg, kx=0, kz=0, kphi=0):
+        """Lorg[j] = 1 starr, 0 frei bzw. Feder kx, kz, kphi"""
         n = self.d["cadNodes"][i]
         self.d["elements"].append({"seq": self.s(), "qname": "", "className": "TCAD_Lager", "isActive": True,
             "isSelected": False, "multiSelected": False, "elTyp": 4, "index1": i, "two_obj": None, "nel": 0,
-            "node": {"x": n["x"], "z": n["z"], "L": [0, 0, 0], "L_org": list(Lorg), "kx": 0, "kz": 0, "kphi": 0,
+            "node": {"x": n["x"], "z": n["z"], "L": [0, 0, 0], "L_org": list(Lorg), "kx": kx, "kz": kz, "kphi": kphi,
                      "nel": 0, "is_used": False, "phi": 0, "co": 1, "si": 0, "show_phi": True, "spring_index": -1}})
         n["nel"] += 1
     def knotenlast(self, i, lf, Px, Pz, My=0):
@@ -67,10 +68,21 @@ class M:
             "isSelected": False, "multiSelected": False, "elTyp": 12, "index1": i, "two_obj": None,
             "nodeDisp": {"node": i, "lf": lf, "dispx0": ux, "dispz0": uz, "phi0": phi}})
         self.d["cadNodes"][i]["nel"] += 1
-    def federkennlinie(self, name, art, c):
+    def federkennlinie(self, name, art, c, Fy_plus=None, Fy_minus=None):
+        """linear, oder elastisch-plastisch mit Fy_plus > 0, Fy_minus < 0"""
         self.d["version"] = 7
-        self.d.setdefault("federkennlinien", []).append({"name": name, "art": art, "typ": "linear", "c": c})
+        k = {"name": name, "art": art, "typ": "linear", "c": c}
+        if Fy_plus is not None:
+            k.update({"typ": "elastoplastisch", "Fy_plus": Fy_plus, "Fy_minus": Fy_minus, "symmetrisch": Fy_minus == -Fy_plus})
+        self.d.setdefault("federkennlinien", []).append(k)
     def save(self, f):
+        # Maxima der Streckenlasten je Lastfall: die App skaliert damit die Darstellung (0 = nicht sichtbar)
+        mx = [0.0] * self.d["nloadcases"]
+        for e in self.d["elements"]:
+            for l in e.get("elast", []):
+                if l.get("typ") == 0 and 1 <= l["lastfall"] <= len(mx):
+                    mx[l["lastfall"] - 1] = max(mx[l["lastfall"] - 1], abs(l["pL"]), abs(l["pR"]))
+        self.d["max_value_lasten"] = [{"eload": v} for v in mx]
         json.dump(self.d, open(f, "w"), indent=1)
 
 # T1: Längslast trapezförmig (Art 3, global x längs Stab), beidseitig in x gehalten
@@ -169,4 +181,58 @@ m.federkennlinie("Laengs", "N", 50000.0); a = m.knoten(0, 0); b = m.knoten(4, 3)
 st = m.stab(a, b, aL=1.0, gelenk=(0, 1, 0, 1, 0, 0), feder=(None, "Quer", None, "Laengs", None, None))
 m.lager(a, (1, 1, 1)); m.lager(b, (0, 1, 0)); m.knotenverformung(a, 1, phi="5"); m.knotenlast(b, 2, 10.0, 0.0)
 m.save("t17b_federgelenk_schraeg.d2beam")
+
+# T18: Federgelenke mit Th. II. O., Knicken und Dynamik; Sollwerte aus nachrechnung/t18_nachrechnung.py.
+# Jedes Modell zusätzlich als Zwilling „_lager“, bei dem die Feder als Lagerfeder am Knoten sitzt (gleiche Mechanik).
+# t18a: Kragstütze L = 5 m (waagerecht gezeichnet), Drehfeder am Fuß c = 19200 kNm/rad, Kopf: P = 1000 kN Druck,
+#       H = 10 kN; Th. II. O. mit Knickeigenwert, 8 Elemente
+for zwilling in (False, True):
+    m = M("t18a", th2=True, nlf=1, kombis=[["K1", "1"]]); a = m.knoten(0, 0); b = m.knoten(5, 0)
+    if zwilling:
+        st = m.stab(a, b, nTeil=8); m.lager(a, (1, 1, 0), kphi=19200.0)
+    else:
+        m.federkennlinie("Fuss", "M", 19200.0)
+        st = m.stab(a, b, nTeil=8, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss", None, None, None))
+        m.lager(a, (1, 1, 1))
+    m.knotenlast(b, 1, -1000.0, 10.0)
+    m.save("t18a_federgelenk_th2_knicken" + ("_lager" if zwilling else "") + ".d2beam")
+# t18b: Stütze L = 5 m, am Fuß eingespannt mit Querkraftfeder c = 5000 kN/m, Kopf gelenkig verschieblich in
+#       Längsrichtung; P = 1000 kN Druck, Einzellast 10 kN in der Mitte; Th. II. O. mit Knickeigenwert.
+#       Zwilling: Lagerfeder kz = 5000 kN/m
+for zwilling in (False, True):
+    m = M("t18b", th2=True, nlf=1, kombis=[["K1", "1"]]); a = m.knoten(0, 0); b = m.knoten(5, 0)
+    if zwilling:
+        st = m.stab(a, b, nTeil=8); m.lager(a, (1, 0, 1), kz=5000.0)
+    else:
+        m.federkennlinie("Quer", "V", 5000.0)
+        st = m.stab(a, b, nTeil=8, gelenk=(0, 1, 0, 0, 0, 0), feder=(None, "Quer", None, None, None, None))
+        m.lager(a, (1, 1, 1))
+    m.lager(b, (0, 1, 0)); m.knotenlast(b, 1, -1000.0, 0.0); m.einzellast(st, 1, 2.5, 10.0)
+    m.save("t18b_federgelenk_quer_th2" + ("_lager" if zwilling else "") + ".d2beam")
+# t18c: Eigenfrequenzen Kragarm L = 5 m (QS h = 1 m wie t10), Drehfeder am Fuß c = EI/L = 150000 kNm/rad,
+#       16 Elemente, ohne Drehträgheit
+for zwilling in (False, True):
+    m = M("t18c", nlf=1); m.d["qswerte"] = [QS10]; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 3; m.d["drehmasse"] = "false"
+    a = m.knoten(0, 0); b = m.knoten(5, 0)
+    if zwilling:
+        st = m.stab(a, b, nTeil=16); m.lager(a, (1, 1, 0), kphi=150000.0)
+    else:
+        m.federkennlinie("Fuss", "M", 150000.0)
+        st = m.stab(a, b, nTeil=16, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss", None, None, None))
+        m.lager(a, (1, 1, 1))
+    st["name_querschnitt"] = "d"
+    m.save("t18c_federgelenk_dynamik" + ("_lager" if zwilling else "") + ".d2beam")
+
+# T19: Fließgelenke (Stufe 2): beidseitig eingespannter Träger L = 6 m (Zwischenknoten in der Mitte), Drehfedern
+#      an beiden Einspannungen c = 1e6 kNm/rad, F_y+ = 25 kNm, F_y- = -20 kNm, Gleichlast 10 kN/m;
+#      t19a nichtlinear K1 = 1,0 LF 1, K2 = -1,0 LF 1; t19b dasselbe linear (Hinweis, Rechnung mit c)
+for nl in (True, False):
+    m = M("t19", nlf=1, kombis=[["K1", "1"], ["K2", "-1"]]); m.d["matprop_flag"] = "1" if nl else "0"
+    m.federkennlinie("Fliess", "M", 1.0e6, 25.0, -20.0)
+    a = m.knoten(0, 0); mi = m.knoten(3, 0); b = m.knoten(6, 0)
+    s1 = m.stab(a, mi, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fliess", None, None, None))
+    s2 = m.stab(mi, b, gelenk=(0, 0, 0, 0, 0, 1), feder=(None, None, None, None, None, "Fliess"))
+    for st in (s1, s2): m.streckenlast(st, 1, 0, 10.0, 10.0)
+    m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1))
+    m.save("t19a_fliessgelenk_eingespannt.d2beam" if nl else "t19b_fliessgelenk_linear_gerechnet.d2beam")
 print("Modelle geschrieben")

@@ -4,11 +4,17 @@
 // (TCAD_Stab.feder[i], i = 0..5 wie gelenk[i]). Für die Berechnung erzeugt jede Kennlinie ein
 // Federgesetz (Objekt mit Zustand), das Kraft und Tangente zur Federverformung s liefert.
 //
-// Stufe 1: nur lineare Federn. Die Felder für elastisch-plastisch, Polygon und M-N-Interaktion sind im
-// Datenmodell schon vorgesehen, damit das Dateiformat nicht wieder geändert werden muss.
+// Stufe 1: lineare Federn, Stufe 2: elastisch-plastisch (unsymmetrisch). Die Felder für Polygon und
+// M-N-Interaktion sind im Datenmodell schon vorgesehen, damit das Dateiformat nicht wieder geändert werden muss.
+//
+// Vorzeichen: Die Kennlinie beschreibt die Schnittgröße am Gelenk nach Konvention I (wie in den Zustandslinien)
+// über der Federverformung s mit demselben Vorzeichen, an beiden Stabenden gleich. Positive Fließgrenze F_y+
+// gilt also z. B. für ein positives Moment (Zug unten), F_y- für ein negatives Moment.
 
 // Keine Importe aus cad/CCAD_element/verlauf: dieses Modul wird von Dialogen früh geladen (Reihenfolge der
 // Modulinitialisierung). Zugriff auf die Stäbe und den Undo-Verlauf über Hooks, die verlauf.ts setzt.
+
+import { msg } from '@lit/localize';
 
 interface StabMitFedern { feder: (string | null)[]; multiSelected: boolean }
 
@@ -31,7 +37,7 @@ export class TFederkennlinie {
     art: FederArt = 'M';
     typ: FederTyp = 'linear';
     c = 0.0;                                  // Steifigkeit in kN/m bzw. kNm/rad
-    // elastisch-plastisch (ab Stufe 2), Fy_minus < 0
+    // elastisch-plastisch (Stufe 2), Fy_plus > 0, Fy_minus < 0 (bei symmetrisch: Fy_minus = -Fy_plus)
     Fy_plus = 0.0;
     Fy_minus = 0.0;
     symmetrisch = true;
@@ -177,10 +183,74 @@ export class FederLinear implements Federgesetz {
 }
 
 //------------------------------------------------------------------------------------------------
-export function erzeuge_federgesetz(k: TFederkennlinie): Federgesetz {
+export class FederElastoPlastisch implements Federgesetz {
     //--------------------------------------------------------------------------------------------
-    // Stufe 1: alle Typen werden mit ihrer elastischen Steigung c gerechnet (siehe Prüfung in cad_rechnen)
-    return new FederLinear(k.c);
+    // linear elastisch - ideal plastisch, unsymmetrisch: Fy_plus > 0, Fy_minus < 0.
+    // Zustand: plastische Verformung s_pl. kraft()/tangente() rechnen vom bestätigten s_pl aus
+    // (Rückprojektion auf die Fließgrenze), bestaetigen() übernimmt das neue s_pl.
+    private s_pl = 0.0                       // bestätigt
+    private plastisch = false                // beim letzten Aufruf von kraft()/tangente()
+
+    constructor(public c: number, public Fy_plus: number, public Fy_minus: number) { }
+
+    private versuch(s: number): { F: number, cT: number, s_pl: number } {
+        const F = this.c * (s - this.s_pl)
+        if (F > this.Fy_plus) return { F: this.Fy_plus, cT: 0.0, s_pl: s - this.Fy_plus / this.c }
+        if (F < this.Fy_minus) return { F: this.Fy_minus, cT: 0.0, s_pl: s - this.Fy_minus / this.c }
+        return { F: F, cT: this.c, s_pl: this.s_pl }
+    }
+    kraft(s: number) { const v = this.versuch(s); this.plastisch = v.cT === 0.0; return v.F; }
+    tangente(s: number) { const v = this.versuch(s); this.plastisch = v.cT === 0.0; return v.cT; }
+    bestaetigen(s: number) { this.s_pl = this.versuch(s).s_pl; }
+    zuruecksetzen() { }
+    anfangszustand() { this.s_pl = 0.0; this.plastisch = false; }
+    ist_plastisch() { return this.plastisch; }
+    ist_ausgefallen() { return false; }
+    ist_linear() { return false; }
+}
+
+//------------------------------------------------------------------------------------------------
+export function erzeuge_federgesetz(k: TFederkennlinie, nichtlinear: boolean): Federgesetz {
+    //--------------------------------------------------------------------------------------------
+    // Nichtlineare Kennlinien nur bei „Materialeigenschaften nichtlinear“ (Kombinationen, Newton-Iteration).
+    // Sonst wird mit der elastischen Steigung c gerechnet (Hinweis in cad_rechnen).
+    if (nichtlinear && k.typ === 'elastoplastisch') {
+        const Fy_minus = k.symmetrisch ? -k.Fy_plus : k.Fy_minus
+        return new FederElastoPlastisch(k.c, k.Fy_plus, Fy_minus)
+    }
+    return new FederLinear(k.c)
+}
+
+//------------------------------------------------------------------------------------------------
+export function einheit_federkraft(art: FederArt): string {
+    //--------------------------------------------------------------------------------------------
+    return art === 'M' ? 'kNm' : 'kN';
+}
+
+//------------------------------------------------------------------------------------------------
+export function kennlinie_typ_text(k: TFederkennlinie): string {
+    //--------------------------------------------------------------------------------------------
+    if (k.typ === 'elastoplastisch') return msg('elastisch-plastisch');
+    if (k.typ === 'polygon') return msg('Polygon');
+    return msg('linear elastisch');
+}
+
+//------------------------------------------------------------------------------------------------
+export function kennlinie_beschreibung(k: TFederkennlinie, format: (x: number) => string): string {
+    //--------------------------------------------------------------------------------------------
+    // z. B. "elastisch-plastisch, c = 24.000 kNm/rad, Fy+ = 50 kNm, Fy- = -40 kNm"
+    let t = kennlinie_typ_text(k) + ', c = ' + format(k.c) + ' ' + einheit_federsteifigkeit(k.art)
+    if (k.typ === 'elastoplastisch') {
+        const e = einheit_federkraft(k.art)
+        t += ', Fy+ = ' + format(k.Fy_plus) + ' ' + e + ', Fy- = ' + format(fy_minus(k)) + ' ' + e
+    }
+    return t
+}
+
+//------------------------------------------------------------------------------------------------
+export function fy_minus(k: TFederkennlinie): number {
+    //--------------------------------------------------------------------------------------------
+    return k.symmetrisch ? -k.Fy_plus : k.Fy_minus;
 }
 
 //------------------------------------------------------------------------------------------------

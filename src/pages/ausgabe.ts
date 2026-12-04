@@ -877,14 +877,16 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 //-----------------------------------------------------------------------------------------------------------
 function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: boolean) {
     //-------------------------------------------------------------------------------------------------------
-    // Tabelle der Federgelenke: Kennlinie, Federkraft bzw. -moment, Federverformung s
+    // Tabelle der Federgelenke: Kennlinie, Federkraft bzw. -moment, Federverformung s, bei nichtlinearen
+    // Kennlinien zusätzlich plastischer Anteil s_pl und Zustand
 
-    const zeilen: { ielem: number, i: number, name: string, c: number, F: number, s: number }[] = []
+    const zeilen: { ielem: number, i: number, name: string, c: number, F: number, s: number, s_pl: number, nichtlinear: boolean, plastisch: boolean }[] = []
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!el[ielem].isActive || typeof el[ielem].get_gelenkfeder_werte !== 'function') continue
         for (const w of el[ielem].get_gelenkfeder_werte(index, kombi)) zeilen.push({ ielem: ielem, ...w })
     }
     if (zeilen.length === 0) return
+    const mit_plastisch = zeilen.some((z) => z.nichtlinear)
 
     const tag = document.createElement("p");
     tag.innerHTML = "<b>" + msg('Federgelenke') + "</b>"
@@ -908,9 +910,13 @@ function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: bool
     kopf(msg("Kennlinie"), msg("Name der Federkennlinie"))
     kopf("c", msg("Federsteifigkeit in kN/m bzw. kNm/rad"))
     kopf("F<sub>F</sub>&nbsp;[" + einheit_kraft + ", " + einheit_kraft + "m]",
-        msg("Federkraft bzw. Federmoment: am Stabanfang gleich der Schnittgröße, am Stabende gleich der negativen Schnittgröße (Konvention I)"))
+        msg("Federkraft bzw. Federmoment = Schnittgröße am Gelenk (Konvention I)"))
     kopf("s&nbsp;[mm, mrad]",
-        msg("Federverformung s = F / c: Verschiebung bzw. Verdrehung des elastischen Stabendes gegenüber dem Knoten in lokaler Richtung"))
+        msg("Federverformung s mit dem Vorzeichen der Schnittgröße: Verlängerung, Verschiebung bzw. Verdrehung des Stabendes gegenüber dem Knoten"))
+    if (mit_plastisch) {
+        kopf("s<sub>pl</sub>&nbsp;[mm, mrad]", msg("plastischer Anteil der Federverformung, s_pl = s - F / c"))
+        kopf(msg("Zustand"), msg("elastisch oder plastisch (Fließgrenze erreicht)"))
+    }
 
     for (const z of zeilen) {
         const newRow = table.insertRow(-1);
@@ -925,6 +931,10 @@ function ausgabe_gelenkfedern(newDiv: HTMLDivElement, index: number, kombi: bool
         zelle(myFormat(z.c, 0, 6), "table_cell_right")
         zelle(myFormat(z.F * faktor_einheit_kraft, 2, 2), "table_cell_right")
         zelle(myFormat(z.s * 1000.0, 2, 3), "table_cell_right")
+        if (mit_plastisch) {
+            zelle(z.nichtlinear ? myFormat(z.s_pl * 1000.0, 2, 3) : '-', "table_cell_right")
+            zelle(z.nichtlinear ? (z.plastisch ? msg('plastisch') : msg('elastisch')) : '-', "table_cell_center")
+        }
     }
 }
 
