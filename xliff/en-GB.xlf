@@ -2668,6 +2668,702 @@ The file is saved in the default download folder</target>
   <source>Koppelfedern-Schnittgrößen und lokale Verformungen</source>
   <target>Coupling spring internal forces and local deformations</target>
 </trans-unit>
+<trans-unit id="se659b92df8196200">
+  <source>Last-Verformungs-Kurve</source>
+  <target>Load-deformation curve</target>
+</trans-unit>
+<trans-unit id="s75dedd08b1c1109a">
+  <source>nur Gelenke und Federn</source>
+  <target>hinges and springs only</target>
+</trans-unit>
+<trans-unit id="s3cba27c389e627bc">
+  <source>Federkennlinie austauschen</source>
+  <target>Replace spring characteristic</target>
+</trans-unit>
+<trans-unit id="s5c212fc451389790">
+  <source>Im folgenden Dialog werden nur die Gelenke und Federn für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.</source>
+  <target>In the following dialog only the hinges and springs are applied to all selected members. It is pre-filled with the values of the first selected member.</target>
+</trans-unit>
+<trans-unit id="sf8bf8ae4428e921a">
+  <source>An allen selektierten Stäben wird jede Verwendung der ersten Kennlinie durch die zweite ersetzt.</source>
+  <target>On all selected members, every use of the first characteristic is replaced by the second one.</target>
+</trans-unit>
+<trans-unit id="sfbdb66d7d83fb67b">
+  <source>ersetze</source>
+  <target>replace</target>
+</trans-unit>
+<trans-unit id="sa303acf26955c363">
+  <source>durch</source>
+  <target>with</target>
+</trans-unit>
+<trans-unit id="sfa78c3a3299cdcf4">
+  <source>Federn nichtlinear</source>
+  <target>Nonlinear springs</target>
+</trans-unit>
+<trans-unit id="s8bede8774be50688">
+  <source>nur bei „Materialeigenschaften nichtlinear“; mit Kennlinie gilt deren Steifigkeit c statt k</source>
+  <target>only with “Material properties: nonlinear”; with a characteristic its stiffness c applies instead of k</target>
+</trans-unit>
+<trans-unit id="s0e73eec3d662ad92">
+  <source>Kennlinie</source>
+  <target>Characteristic</target>
+</trans-unit>
+<trans-unit id="s14e91f0de1898952">
+  <source>fällt aus bei</source>
+  <target>fails at</target>
+</trans-unit>
+<trans-unit id="sfc14e0789a06a3ac">
+  <source>wirkt immer</source>
+  <target>always active</target>
+</trans-unit>
+<trans-unit id="s9a917756ca22cb46">
+  <source>Abheben nach oben</source>
+  <target>lift-off upwards</target>
+</trans-unit>
+<trans-unit id="s71e834e406001efb">
+  <source>– (linear mit k)</source>
+  <target>– (linear with k)</target>
+</trans-unit>
+<trans-unit id="s859becb8885a66bb">
+  <source>Wird eine Federkennlinie gewählt, ist das Gelenk elastisch: eine Feder verbindet das Stabende mit dem Knoten. Kennlinien werden im Tab Querschnitte definiert.</source>
+  <target>If a spring characteristic is selected, the hinge is elastic: a spring connects the member end to the node. Characteristics are defined in the Cross-sections tab.</target>
+</trans-unit>
+<trans-unit id="s0e1fd40dcfcb936b">
+  <source>Feder (Kennlinie)</source>
+  <target>Spring (characteristic)</target>
+</trans-unit>
+<trans-unit id="sa943d2b106a5e8c1">
+  <source>keine Feder</source>
+  <target>no spring</target>
+</trans-unit>
+<trans-unit id="scb20fb1cb908d2e7">
+  <source>neue Federkennlinie</source>
+  <target>new spring characteristic</target>
+</trans-unit>
+<trans-unit id="s70d1a1907df7218a">
+  <source>noch keine Kennlinie definiert</source>
+  <target>no characteristic defined yet</target>
+</trans-unit>
+<trans-unit id="s5d0e718f295b13f4">
+  <source>ändern</source>
+  <target>edit</target>
+</trans-unit>
+<trans-unit id="sefc4bfc9c7785407">
+  <source>Federkennlinie löschen</source>
+  <target>Delete spring characteristic</target>
+</trans-unit>
+<trans-unit id="s4eb87b05e54d4610">
+  <source>Federkennlinie</source>
+  <target>Spring characteristic</target>
+</trans-unit>
+<trans-unit id="sef49aec68fd1dc66">
+  <source>Name</source>
+  <target>Name</target>
+</trans-unit>
+<trans-unit id="sefccf2f09e0e2cd5">
+  <source>Normalkraftfeder (N)</source>
+  <target>Axial spring (N)</target>
+</trans-unit>
+<trans-unit id="s2adfec04834db1bb">
+  <source>Querkraftfeder (V)</source>
+  <target>Shear spring (V)</target>
+</trans-unit>
+<trans-unit id="s16971a40a2af9ea4">
+  <source>Drehfeder (M)</source>
+  <target>Rotational spring (M)</target>
+</trans-unit>
+<trans-unit id="s502c9884670d1af3">
+  <source>symmetrisch</source>
+  <target>symmetric</target>
+</trans-unit>
+<trans-unit id="s1d318319b4621cd3">
+  <source>M-N</source>
+  <target>M-N</target>
+</trans-unit>
+<trans-unit id="s09f98ba6a8fdb809">
+  <source>keine Interaktion</source>
+  <target>no interaction</target>
+</trans-unit>
+<trans-unit id="sc7c58a79321d6dc1">
+  <source>Rechteck: η = 1 − n²</source>
+  <target>Rectangle: η = 1 − n²</target>
+</trans-unit>
+<trans-unit id="s143004b3d10c8854">
+  <source>I-Profil: η = 1,11 (1 − n)</source>
+  <target>I-section: η = 1.11 (1 − n)</target>
+</trans-unit>
+<trans-unit id="s2acbe764161adf85">
+  <source>Polygon η(N)</source>
+  <target>Polygon η(N)</target>
+</trans-unit>
+<trans-unit id="sabe9b983f8832045">
+  <source>Punkte (N; η), N in kN mit Zug positiv, nach N sortiert; außerhalb des ersten und letzten Punktes ist η = 0.</source>
+  <target>Points (N; η), N in kN with tension positive, sorted by N; outside the first and last point η = 0.</target>
+</trans-unit>
+<trans-unit id="saf267a1cdc468b70">
+  <source>Fließgrenzen mit dem Vorzeichen der Schnittgröße am Gelenk (Konvention I, an beiden Stabenden gleich): F_y+ &gt; 0 für positive, F_y- &lt; 0 für negative Schnittgrößen. Fließen wird nur bei „Materialeigenschaften nichtlinear“ berechnet, sonst linear mit c.</source>
+  <target>Yield limits with the sign of the internal force at the hinge (convention I, the same at both member ends): F_y+ &gt; 0 for positive, F_y- &lt; 0 for negative internal forces. Yielding is only calculated with “Material properties: nonlinear”, otherwise linear with c.</target>
+</trans-unit>
+<trans-unit id="s6c0cbd162018d944">
+  <source>Beide Fließmomente werden mit η(n) abgemindert, n = N / N_pl,Zug bzw. |N| / N_pl,Druck mit der Normalkraft N am Gelenk aus der Iteration. Ab n ≥ 1 ist η = 0.</source>
+  <target>Both plastic moments are reduced by η(n), n = N / N_pl,tension or |N| / N_pl,compression with the axial force N at the hinge from the iteration. From n ≥ 1, η = 0.</target>
+</trans-unit>
+<trans-unit id="sfab8598d1f5c34e1">
+  <source>Die Art kann nicht geändert werden, solange die Kennlinie an Stäben verwendet wird.</source>
+  <target>The type cannot be changed while the characteristic is used on members.</target>
+</trans-unit>
+<trans-unit id="sdf1a983596d5f948">
+  <source>Punkt löschen</source>
+  <target>Delete point</target>
+</trans-unit>
+<trans-unit id="s82ae4c72ce5fb37f">
+  <source>Punkt</source>
+  <target>Point</target>
+</trans-unit>
+<trans-unit id="s403895de1e7b921c">
+  <source>Versagen (F = 0)</source>
+  <target>Failure (F = 0)</target>
+</trans-unit>
+<trans-unit id="se0dcaeabac93cd77">
+  <source>Punkte (s; F) ohne den Ursprung, der immer dazugehört. Vorzeichen wie die Schnittgröße am Gelenk (Konvention I). Ein waagerechter Anfangsast (Spiel) ist möglich, z. B. (1; 0).</source>
+  <target>Points (s; F) without the origin, which always belongs to it. Signs as the internal force at the hinge (convention I). An initial horizontal branch (gap) is possible, e.g. (1; 0).</target>
+</trans-unit>
+<trans-unit id="sf7b362921e2fccd7">
+  <source>negativen Ast spiegeln</source>
+  <target>mirror negative branch</target>
+</trans-unit>
+<trans-unit id="sfa1f18d3424589a9">
+  <source>nach dem letzten Punkt</source>
+  <target>after the last point</target>
+</trans-unit>
+<trans-unit id="s5c6294714f791c75">
+  <source>Ohne Punkte mit s &lt; 0 und ohne Spiegeln ist F = 0 für s &lt; 0 (Feder nur in einer Richtung wirksam).</source>
+  <target>Without points with s &lt; 0 and without mirroring, F = 0 for s &lt; 0 (spring acts in one direction only).</target>
+</trans-unit>
+<trans-unit id="s50b531910b226db4">
+  <source>Für die lineare Rechnung gilt c = Sekante zum ersten Punkt mit F ≠ 0. Das Polygon wird nur bei „Materialeigenschaften nichtlinear“ berechnet.</source>
+  <target>For the linear analysis c = secant to the first point with F ≠ 0. The polygon is only used with “Material properties: nonlinear”.</target>
+</trans-unit>
+<trans-unit id="s30d29fbd6fc5f427">
+  <source>Die Kennlinie <x id="0" equiv-text="${name}"/> wird an Stäben verwendet und kann nicht gelöscht werden.</source>
+  <target>The characteristic <x id="0" equiv-text="${name}"/> is used on members and cannot be deleted.</target>
+</trans-unit>
+<trans-unit id="s7b56386ab32be0d6">
+  <source>Bitte einen Namen eingeben.</source>
+  <target>Please enter a name.</target>
+</trans-unit>
+<trans-unit id="s0df63f1a18015cc7">
+  <source>Eine Kennlinie mit dem Namen <x id="0" equiv-text="${name}"/> gibt es schon.</source>
+  <target>A characteristic named <x id="0" equiv-text="${name}"/> already exists.</target>
+</trans-unit>
+<trans-unit id="s94b54e836acc21ca">
+  <source>Die Federsteifigkeit c muss größer als null sein. Für ein Gelenk ohne Feder keine Kennlinie wählen.</source>
+  <target>The spring stiffness c must be greater than zero. For a hinge without a spring, do not select a characteristic.</target>
+</trans-unit>
+<trans-unit id="s6a2b4790634893b6">
+  <source>Bitte alle Punkte des Polygons mit Zahlen ausfüllen oder leere Zeilen löschen.</source>
+  <target>Please fill in all points of the polygon with numbers or delete empty rows.</target>
+</trans-unit>
+<trans-unit id="s85aa4878e309bd45">
+  <source>Der Ursprung (0; 0) gehört immer dazu und wird nicht eingegeben; kein weiterer Punkt bei s = 0.</source>
+  <target>The origin (0; 0) always belongs to it and is not entered; no other point at s = 0.</target>
+</trans-unit>
+<trans-unit id="sf33d3c2054ab5797">
+  <source>Beim Spiegeln nur Punkte mit s &gt; 0 eingeben.</source>
+  <target>When mirroring, enter only points with s &gt; 0.</target>
+</trans-unit>
+<trans-unit id="s219edf43fc3a036d">
+  <source>Zwei Punkte haben dasselbe s.</source>
+  <target>Two points have the same s.</target>
+</trans-unit>
+<trans-unit id="sf9ee7b25ef576438">
+  <source>F muss dasselbe Vorzeichen wie s haben (oder null sein).</source>
+  <target>F must have the same sign as s (or be zero).</target>
+</trans-unit>
+<trans-unit id="s0951bf1fa1b66b1d">
+  <source>Das Polygon braucht mindestens einen Punkt mit s &gt; 0 und F &gt; 0.</source>
+  <target>The polygon needs at least one point with s &gt; 0 and F &gt; 0.</target>
+</trans-unit>
+<trans-unit id="sfc2652867c4b07a1">
+  <source>Das Polygon η(N) braucht mindestens zwei Punkte mit verschiedenem N und η ≥ 0.</source>
+  <target>The polygon η(N) needs at least two points with different N and η ≥ 0.</target>
+</trans-unit>
+<trans-unit id="sa49efc367aa218d5">
+  <source>Die Fließgrenze F_y+ muss größer als null sein.</source>
+  <target>The yield limit F_y+ must be greater than zero.</target>
+</trans-unit>
+<trans-unit id="s8a8e145a65fcb3cd">
+  <source>Die Fließgrenze F_y- muss kleiner als null sein (Vorzeichen der Schnittgröße).</source>
+  <target>The yield limit F_y- must be less than zero (sign of the internal force).</target>
+</trans-unit>
+<trans-unit id="se3c9088c416d8333">
+  <source>Für die M-N-Interaktion müssen N_pl,Zug und N_pl,Druck größer als null sein (Beträge).</source>
+  <target>For the M-N interaction, N_pl,tension and N_pl,compression must be greater than zero (absolute values).</target>
+</trans-unit>
+<trans-unit id="seb9a9bf4bbcc348b">
+  <source>Federn</source>
+  <target>Springs</target>
+</trans-unit>
+<trans-unit id="s251fd16d061999a9">
+  <source>Ausgangszustand und Laststeigerung</source>
+  <target>Initial state and load incrementation</target>
+</trans-unit>
+<trans-unit id="s5740c08acab063a1">
+  <source>Nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften. Eine Kombination kann vom Ende einer vorherigen Kombination ausgehen (deren Lasten bleiben stehen) und ihre eigenen Lasten voll aufbringen oder schrittweise steigern, bis λmax oder bis zum Versagen (Traglastfaktor). Mit Wegsteuerung lässt sich die Last-Verformungs-Kurve auch über den Höchstwert hinaus verfolgen.</source>
+  <target>Only with second-order theory or nonlinear material properties. A combination can start from the end of a previous combination (whose loads remain applied) and apply its own loads in full or increase them step by step, up to λmax or up to failure (ultimate load factor). With displacement control, the load-deformation curve can also be followed beyond the maximum.</target>
+</trans-unit>
+<trans-unit id="se628cef6f724c146">
+  <source>Ausgangszustand und Laststeigerung ändern</source>
+  <target>Edit initial state and load incrementation</target>
+</trans-unit>
+<trans-unit id="sde9c5a43716354c1">
+  <source>unbelastet, voll</source>
+  <target>unloaded, full</target>
+</trans-unit>
+<trans-unit id="s823716e40b0e899e">
+  <source>Ende von</source>
+  <target>End of</target>
+</trans-unit>
+<trans-unit id="sb3c6e2d8577c25ed">
+  <source>Lasten aufbringen</source>
+  <target>Apply loads</target>
+</trans-unit>
+<trans-unit id="s8f04aafab66ecbc1">
+  <source>steigern (Traglast)</source>
+  <target>increase (ultimate load)</target>
+</trans-unit>
+<trans-unit id="s3e16435605a730ab">
+  <source>Anzahl Schritte</source>
+  <target>Number of steps</target>
+</trans-unit>
+<trans-unit id="s093dd7930e1ee515">
+  <source>Zielverschiebung [mm bzw. mrad]</source>
+  <target>Target displacement [mm or mrad]</target>
+</trans-unit>
+<trans-unit id="sb2e262ee745fb8f5">
+  <source>Kontrollknoten (ID)</source>
+  <target>Control node (ID)</target>
+</trans-unit>
+<trans-unit id="s68519494ff810882">
+  <source>Beim Steigern werden die Lasten dieser Kombination mit λ = Δλ, 2Δλ, … multipliziert, die Lasten des Ausgangszustands bleiben fest. Konvergiert ein Schritt nicht, wird Δλ halbiert. Kontrollknoten: Verschiebung für die Last-Verformungs-Kurve (Knoten-ID aus dem Knotendialog); leer = größte Verschiebung.</source>
+  <target>When increasing, the loads of this combination are multiplied by λ = Δλ, 2Δλ, …, the loads of the initial state remain fixed. If a step does not converge, Δλ is halved. Control node: displacement for the load-deformation curve (node ID from the node dialog); empty = largest displacement.</target>
+</trans-unit>
+<trans-unit id="seb7a0e5f27503947">
+  <source>Wegsteuerung: die Verschiebung des Kontrollknotens in der gewählten Richtung wird in gleichen Schritten auf die Zielverschiebung (Gesamtwert) gebracht, der Lastfaktor λ ergibt sich dabei. So lässt sich die Kurve auch über den Höchstwert hinaus auf fallenden Ästen verfolgen. Der Kontrollknoten muss angegeben werden.</source>
+  <target>Displacement control: the displacement of the control node in the selected direction is brought to the target displacement (total value) in equal steps; the load factor λ results from this. This allows the curve to be followed beyond the maximum on descending branches. The control node must be specified.</target>
+</trans-unit>
+<trans-unit id="s27a9eb3a1901a408">
+  <source>Die Anzahl der Schritte muss mindestens 1 sein.</source>
+  <target>The number of steps must be at least 1.</target>
+</trans-unit>
+<trans-unit id="s160eb175d67e7da3">
+  <source>Δλ muss größer als null sein.</source>
+  <target>Δλ must be greater than zero.</target>
+</trans-unit>
+<trans-unit id="sa03127714de45a9a">
+  <source>λmax muss mindestens Δλ sein.</source>
+  <target>λmax must be at least Δλ.</target>
+</trans-unit>
+<trans-unit id="s78df80faf4c562ab">
+  <source>Die Zielverschiebung muss eine Zahl ungleich null sein.</source>
+  <target>The target displacement must be a non-zero number.</target>
+</trans-unit>
+<trans-unit id="se503825e058fdcca">
+  <source>Bei Wegsteuerung muss der Kontrollknoten angegeben werden.</source>
+  <target>With displacement control, the control node must be specified.</target>
+</trans-unit>
+<trans-unit id="s78301e6c956e47d5">
+  <source>Der Kontrollknoten ist die Knoten-ID (Zahl größer null) oder bleibt leer.</source>
+  <target>The control node is the node ID (number greater than zero) or remains empty.</target>
+</trans-unit>
+<trans-unit id="s3e32ef1dbdd05d8f">
+  <source>Elementnummer</source>
+  <target>Element number</target>
+</trans-unit>
+<trans-unit id="s0e4217daebf71ee1">
+  <source>Freigabe am Stabanfang (a) oder Stabende (e)</source>
+  <target>Release at member start (a) or member end (e)</target>
+</trans-unit>
+<trans-unit id="sf7d7a622f728222a">
+  <source>Name der Federkennlinie</source>
+  <target>Name of the spring characteristic</target>
+</trans-unit>
+<trans-unit id="se142f76fcfa0b896">
+  <source>Federsteifigkeit in kN/m bzw. kNm/rad</source>
+  <target>Spring stiffness in kN/m or kNm/rad</target>
+</trans-unit>
+<trans-unit id="s7a8bd977f23321aa">
+  <source>Federkraft bzw. Federmoment = Schnittgröße am Gelenk (Konvention I)</source>
+  <target>Spring force or spring moment = internal force at the hinge (convention I)</target>
+</trans-unit>
+<trans-unit id="sdb5aa001fcaf42e9">
+  <source>Federverformung s mit dem Vorzeichen der Schnittgröße: Verlängerung, Verschiebung bzw. Verdrehung des Stabendes gegenüber dem Knoten</source>
+  <target>Spring deformation s with the sign of the internal force: elongation, displacement or rotation of the member end relative to the node</target>
+</trans-unit>
+<trans-unit id="sa01d1639422c1d8b">
+  <source>plastischer Anteil der Federverformung, s_pl = s - F / c</source>
+  <target>Plastic part of the spring deformation, s_pl = s - F / c</target>
+</trans-unit>
+<trans-unit id="sf96a0de6b54382b8">
+  <source>elastisch oder plastisch (Fließgrenze erreicht); Polygon: Ast der Kennlinie, nach letztem Punkt oder ausgefallen</source>
+  <target>elastic or plastic (yield limit reached); polygon: branch of the characteristic, after last point or failed</target>
+</trans-unit>
+<trans-unit id="sc3630b1d86e3cc11">
+  <source>wirksame Fließgrenze in Richtung von F, bei M-N-Interaktion abgemindert</source>
+  <target>Effective yield limit in the direction of F, reduced for M-N interaction</target>
+</trans-unit>
+<trans-unit id="s7fb0bd2b3b1aa8a5">
+  <source>Normalkraft am Gelenk für die M-N-Interaktion</source>
+  <target>Axial force at the hinge for the M-N interaction</target>
+</trans-unit>
+<trans-unit id="sedfddc04b29fc24a">
+  <source>Zielverschiebung erreicht</source>
+  <target>Target displacement reached</target>
+</trans-unit>
+<trans-unit id="s581c0b3608172b44">
+  <source>Zielverschiebung nicht erreicht</source>
+  <target>Target displacement not reached</target>
+</trans-unit>
+<trans-unit id="s609bcebb5b53e991">
+  <source>Höchstwert</source>
+  <target>Maximum</target>
+</trans-unit>
+<trans-unit id="s002b1319132cd0ab">
+  <source>bei</source>
+  <target>at</target>
+</trans-unit>
+<trans-unit id="s880a8011847849c4">
+  <source>Traglastfaktor</source>
+  <target>Ultimate load factor</target>
+</trans-unit>
+<trans-unit id="sb8ddb2f3a3f2a21c">
+  <source>beim nächsten Schritt</source>
+  <target>at the next step</target>
+</trans-unit>
+<trans-unit id="s4625a2d66dbe01aa">
+  <source>λmax erreicht</source>
+  <target>λmax reached</target>
+</trans-unit>
+<trans-unit id="s4a914d46049d689a">
+  <source>Last nicht voll aufgebracht</source>
+  <target>Load not fully applied</target>
+</trans-unit>
+<trans-unit id="se3ef4c38a2fc5f0c">
+  <source>Last voll aufgebracht</source>
+  <target>Load fully applied</target>
+</trans-unit>
+<trans-unit id="s5fc6ef57503a7593">
+  <source>Nummer des Lastschritts</source>
+  <target>Number of the load step</target>
+</trans-unit>
+<trans-unit id="s2d577a379c85d781">
+  <source>Kombination der Kette, deren Lasten in diesem Schritt aufgebracht werden</source>
+  <target>Combination of the chain whose loads are applied in this step</target>
+</trans-unit>
+<trans-unit id="s43290772f3571d04">
+  <source>Faktor auf die Lasten dieser Kombination; die Lasten der Ausgangszustände bleiben fest</source>
+  <target>Factor on the loads of this combination; the loads of the initial states remain fixed</target>
+</trans-unit>
+<trans-unit id="sd13ed7676445c815">
+  <source>Verschiebung bzw. Verdrehung am Kontrollknoten</source>
+  <target>Displacement or rotation at the control node</target>
+</trans-unit>
+<trans-unit id="s13a0449e64b21094">
+  <source>Federn, deren Zustand sich in diesem Schritt geändert hat</source>
+  <target>Springs whose state changed in this step</target>
+</trans-unit>
+<trans-unit id="sc3e5ed3a7405f0d6">
+  <source>Richtung im (gedrehten) Lagerkoordinatensystem</source>
+  <target>Direction in the (rotated) support coordinate system</target>
+</trans-unit>
+<trans-unit id="sd732525dbce0135d">
+  <source>Name der Federkennlinie, sonst linear mit k</source>
+  <target>Name of the spring characteristic, otherwise linear with k</target>
+</trans-unit>
+<trans-unit id="s772684f505184882">
+  <source>Richtung der Verschiebung, in der die Feder ausfällt</source>
+  <target>Direction of displacement in which the spring fails</target>
+</trans-unit>
+<trans-unit id="seab784a8b764fa4b">
+  <source>Federkraft bzw. Federmoment, positiv bei positiver Verschiebung bzw. Verdrehung des Knotens</source>
+  <target>Spring force or spring moment, positive for positive displacement or rotation of the node</target>
+</trans-unit>
+<trans-unit id="s6a39332518577427">
+  <source>Federweg = Verschiebung bzw. Verdrehung des Knotens</source>
+  <target>Spring travel = displacement or rotation of the node</target>
+</trans-unit>
+<trans-unit id="s88b9d013cb7d3deb">
+  <source>wirksam oder ausgefallen; Kennlinie: elastisch, plastisch bzw. Ast des Polygons</source>
+  <target>active or failed; characteristic: elastic, plastic or branch of the polygon</target>
+</trans-unit>
+<trans-unit id="sa6b6956eaa7b92a0">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: die Federkennlinie <x id="1" equiv-text="${name}"/> am Gelenk <x id="2" equiv-text="${freigabe}"/> gibt es nicht</source>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: the spring characteristic <x id="1" equiv-text="${name}"/> at hinge <x id="2" equiv-text="${freigabe}"/> does not exist</target>
+</trans-unit>
+<trans-unit id="s01ea92a44c33c9fe">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: die Federkennlinie <x id="1" equiv-text="${name}"/> (<x id="2" equiv-text="${kennlinie.art}"/>) passt nicht zum Gelenk <x id="3" equiv-text="${freigabe}"/></source>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: the spring characteristic <x id="1" equiv-text="${name}"/> (<x id="2" equiv-text="${kennlinie.art}"/>) does not match hinge <x id="3" equiv-text="${freigabe}"/></target>
+</trans-unit>
+<trans-unit id="s6a6dc20c4814d9be">
+  <source>Hinweis: die Federkennlinie <x id="0" equiv-text="${name}"/> ist nichtlinear, wird aber mit der Steigung c linear gerechnet. Für Fließen „Materialeigenschaften nichtlinear“ wählen.</source>
+  <target>Note: the spring characteristic <x id="0" equiv-text="${name}"/> is nonlinear but is calculated linearly with slope c. For yielding, choose “Material properties: nonlinear”.</target>
+</trans-unit>
+<trans-unit id="s14f19b921a6b1d98">
+  <source>Lager an Knoten <x id="0" equiv-text="${ind + 1}"/>: die Federkennlinie <x id="1" equiv-text="${name}"/> in Richtung <x id="2" equiv-text="${richtung}"/> gibt es nicht</source>
+  <target>Support at node <x id="0" equiv-text="${ind + 1}"/>: the spring characteristic <x id="1" equiv-text="${name}"/> in direction <x id="2" equiv-text="${richtung}"/> does not exist</target>
+</trans-unit>
+<trans-unit id="secbdbff6be1d2438">
+  <source>Lager an Knoten <x id="0" equiv-text="${ind + 1}"/>: die Federkennlinie <x id="1" equiv-text="${name}"/> (<x id="2" equiv-text="${kennlinie.art}"/>) passt nicht zur Richtung <x id="3" equiv-text="${richtung}"/></source>
+  <target>Support at node <x id="0" equiv-text="${ind + 1}"/>: the spring characteristic <x id="1" equiv-text="${name}"/> (<x id="2" equiv-text="${kennlinie.art}"/>) does not match direction <x id="3" equiv-text="${richtung}"/></target>
+</trans-unit>
+<trans-unit id="s49c7cd6366fc1d18">
+  <source>Hinweis: der Ausfall von Lagerfedern wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst wirken die Federn in beiden Richtungen.</source>
+  <target>Note: failure of support springs is only taken into account with “Material properties: nonlinear”; otherwise the springs act in both directions.</target>
+</trans-unit>
+<trans-unit id="s445e42bd134c7a39">
+  <source>Kombination <x id="0" equiv-text="${i + 1}"/>: den Kontrollknoten mit der ID <x id="1" equiv-text="${id}"/> gibt es nicht</source>
+  <target>Combination <x id="0" equiv-text="${i + 1}"/>: the control node with ID <x id="1" equiv-text="${id}"/> does not exist</target>
+</trans-unit>
+<trans-unit id="s71f5dc6e46c1f6f7">
+  <source>Kombination <x id="0" equiv-text="${i + 1}"/>: bei Wegsteuerung muss der Kontrollknoten angegeben werden</source>
+  <target>Combination <x id="0" equiv-text="${i + 1}"/>: with displacement control the control node must be specified</target>
+</trans-unit>
+<trans-unit id="s87e198c2b92bbf82">
+  <source>Hinweis: Ausgangszustand und Laststeigerung der Kombinationen gelten nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften, die Kombinationen werden hier überlagert.</source>
+  <target>Note: initial state and load incrementation of the combinations only apply to second-order theory or nonlinear material properties; here the combinations are superimposed.</target>
+</trans-unit>
+<trans-unit id="s140e391b8b08e107">
+  <source>Die beiden Kennlinien gehören zu verschiedenen Arten (N, V, M) und können nicht ausgetauscht werden.</source>
+  <target>The two characteristics belong to different types (N, V, M) and cannot be exchanged.</target>
+</trans-unit>
+<trans-unit id="sa830662823fd43d3">
+  <source>Die Kennlinie <x id="0" equiv-text="${alt}"/> wird an den selektierten Stäben nicht verwendet.</source>
+  <target>The characteristic <x id="0" equiv-text="${alt}"/> is not used on the selected members.</target>
+</trans-unit>
+<trans-unit id="s21b5301891b9bfc8">
+  <source>plastisch</source>
+  <target>plastic</target>
+</trans-unit>
+<trans-unit id="s6b48f399b268410b">
+  <source>elastisch</source>
+  <target>elastic</target>
+</trans-unit>
+<trans-unit id="scb2a21445e710b86">
+  <source>ausgefallen</source>
+  <target>failed</target>
+</trans-unit>
+<trans-unit id="s6505a79a1214021f">
+  <source>ohne Ast</source>
+  <target>no branch</target>
+</trans-unit>
+<trans-unit id="sf9fcd519a048d33b">
+  <source>Ast</source>
+  <target>Branch</target>
+</trans-unit>
+<trans-unit id="se14019b837086012">
+  <source>nach letztem Punkt</source>
+  <target>after last point</target>
+</trans-unit>
+<trans-unit id="s48153879e67005e1">
+  <source>wirksam</source>
+  <target>active</target>
+</trans-unit>
+<trans-unit id="s00172f9846e21dbd">
+  <source>elastisch-plastisch</source>
+  <target>elastic-plastic</target>
+</trans-unit>
+<trans-unit id="sc6e7a2b2d21d55c9">
+  <source>Polygon</source>
+  <target>Polygon</target>
+</trans-unit>
+<trans-unit id="s78d39c3826de22d8">
+  <source>linear elastisch</source>
+  <target>linear elastic</target>
+</trans-unit>
+<trans-unit id="s23103333da6e84bb">
+  <source>letzte Steigung weiter</source>
+  <target>continue last slope</target>
+</trans-unit>
+<trans-unit id="s28afb99303c59124">
+  <source>Versagen</source>
+  <target>Failure</target>
+</trans-unit>
+<trans-unit id="s7043bdc9614f58dd">
+  <source>konstant</source>
+  <target>constant</target>
+</trans-unit>
+<trans-unit id="sb96417334e99fee4">
+  <source>gespiegelt</source>
+  <target>mirrored</target>
+</trans-unit>
+<trans-unit id="s30adbba1e30cbeb0">
+  <source>danach</source>
+  <target>then</target>
+</trans-unit>
+<trans-unit id="s36fbfe891d0641d9">
+  <source>kein negativer Ast (F = 0)</source>
+  <target>no negative branch (F = 0)</target>
+</trans-unit>
+<trans-unit id="s66078c66c697009e">
+  <source>Rechteckquerschnitt</source>
+  <target>rectangular cross-section</target>
+</trans-unit>
+<trans-unit id="s9263ee1ae36d2b89">
+  <source>I-Querschnitt</source>
+  <target>I-section</target>
+</trans-unit>
+<trans-unit id="se49b191a256257bd">
+  <source>Zug</source>
+  <target>tension</target>
+</trans-unit>
+<trans-unit id="s6d46942f44221f78">
+  <source>Druck</source>
+  <target>compression</target>
+</trans-unit>
+<trans-unit id="se049deb30bb6d976">
+  <source>unbelastet</source>
+  <target>unloaded</target>
+</trans-unit>
+<trans-unit id="s09b1db4ac3a89b57">
+  <source>Ausgangszustand</source>
+  <target>Initial state</target>
+</trans-unit>
+<trans-unit id="s317df300e3837dc2">
+  <source>voll</source>
+  <target>full</target>
+</trans-unit>
+<trans-unit id="s08b73807b55c4bbe">
+  <source>in</source>
+  <target>in</target>
+</trans-unit>
+<trans-unit id="s5a184ddcc0c6f72b">
+  <source>Schritten</source>
+  <target>steps</target>
+</trans-unit>
+<trans-unit id="sd4b4b45fcf6219e8">
+  <source>Wegsteuerung</source>
+  <target>Displacement control</target>
+</trans-unit>
+<trans-unit id="s00542519134ff455">
+  <source>bis</source>
+  <target>to</target>
+</trans-unit>
+<trans-unit id="sde9c7bdd3af5c1d4">
+  <source>steigern</source>
+  <target>increase</target>
+</trans-unit>
+<trans-unit id="s28a36ec331586633">
+  <source>Kontrollknoten</source>
+  <target>Control node</target>
+</trans-unit>
+<trans-unit id="sf91e14bf4ba2b295">
+  <source>Lagerfedern nichtlinear</source>
+  <target>Nonlinear support springs</target>
+</trans-unit>
+<trans-unit id="s2e99f60c8c0768e0">
+  <source>nur bei „Materialeigenschaften nichtlinear“</source>
+  <target>only with “Material properties: nonlinear”</target>
+</trans-unit>
+<trans-unit id="s10bf8904a24ec81a">
+  <source>Federkennlinien</source>
+  <target>Spring characteristics</target>
+</trans-unit>
+<trans-unit id="s8dc4dda5034c84a2">
+  <source>M-N-Interaktion</source>
+  <target>M-N interaction</target>
+</trans-unit>
+<trans-unit id="sb5b64ffb56b8cc28">
+  <source>ʘF = Federgelenk</source>
+  <target>ʘF = spring hinge</target>
+</trans-unit>
+<trans-unit id="se4110160e867ec7e">
+  <source>Federgelenke</source>
+  <target>Spring hinges</target>
+</trans-unit>
+<trans-unit id="s165b0473df2f26a1">
+  <source>Gelenk</source>
+  <target>Hinge</target>
+</trans-unit>
+<trans-unit id="s7b3de0ae9391c0d8">
+  <source>Zustand</source>
+  <target>State</target>
+</trans-unit>
+<trans-unit id="sa6a293ddf4321154">
+  <source>F_F, F_y in kN bzw. kNm, s, s_pl in mm bzw. mrad</source>
+  <target>F_F, F_y in kN or kNm, s, s_pl in mm or mrad</target>
+</trans-unit>
+<trans-unit id="s5e6e8d0458a60f3e">
+  <source>Laststeigerung</source>
+  <target>Load incrementation</target>
+</trans-unit>
+<trans-unit id="s9969bc4ee1984af8">
+  <source>Schritt</source>
+  <target>Step</target>
+</trans-unit>
+<trans-unit id="s4e287322844a54e9">
+  <source>Ereignisse</source>
+  <target>Events</target>
+</trans-unit>
+<trans-unit id="sa4dc802e39f55a25">
+  <source>Knotenfedern nichtlinear</source>
+  <target>Nonlinear nodal springs</target>
+</trans-unit>
+<trans-unit id="s855b2a24560f9a6b">
+  <source>Richtung</source>
+  <target>Direction</target>
+</trans-unit>
+<trans-unit id="s890ab42e030969e1">
+  <source>Ausfall bei</source>
+  <target>Fails at</target>
+</trans-unit>
+<trans-unit id="s0855576adb1f1af4">
+  <source>F_F in kN bzw. kNm, s in mm bzw. mrad</source>
+  <target>F_F in kN or kNm, s in mm or mrad</target>
+</trans-unit>
+<trans-unit id="s88b49e2ea410a0fa">
+  <source>Polygon, M-N-Interaktion</source>
+  <target>Polygon, M-N interaction</target>
+</trans-unit>
+<trans-unit id="s2d96aaeb87f94c86">
+  <source>Wegsteuerung: Kontrollknoten fehlt oder ist in dieser Richtung gehalten</source>
+  <target>Displacement control: control node missing or restrained in this direction</target>
+</trans-unit>
+<trans-unit id="sa1e1ec5679d2fd41">
+  <source>Gleichungssystem singulär</source>
+  <target>system of equations singular</target>
+</trans-unit>
+<trans-unit id="s754db306176b35b2">
+  <source>keine Konvergenz</source>
+  <target>no convergence</target>
+</trans-unit>
+<trans-unit id="s26c5b90f39156652">
+  <source>Steifigkeitsmatrix nicht positiv definit</source>
+  <target>stiffness matrix not positive definite</target>
+</trans-unit>
+<trans-unit id="s156ecc06dbd99cfb">
+  <source>Kombination <x id="0" equiv-text="${k + 1}"/>: Zielverschiebung nicht erreicht, u = <x id="1" equiv-text="${myFormat(uk, 2, 3)}"/> mm bzw. mrad, λ = <x id="2" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="3" equiv-text="${grund}"/>)</source>
+  <target>Combination <x id="0" equiv-text="${k + 1}"/>: target displacement not reached, u = <x id="1" equiv-text="${myFormat(uk, 2, 3)}"/> mm or mrad, λ = <x id="2" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="3" equiv-text="${grund}"/>)</target>
+</trans-unit>
+<trans-unit id="s6d87b35dee7a58b2">
+  <source>Kombination <x id="0" equiv-text="${k + 1}"/>: die Last konnte nicht voll aufgebracht werden, erreicht λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="2" equiv-text="${grund}"/>)</source>
+  <target>Combination <x id="0" equiv-text="${k + 1}"/>: the load could not be fully applied, reached λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="2" equiv-text="${grund}"/>)</target>
+</trans-unit>
+<trans-unit id="s811488d3fb315c71">
+  <source>Traglastfaktor λu = <x id="0" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="1" equiv-text="${grund}"/> beim nächsten Schritt)</source>
+  <target>Ultimate load factor λu = <x id="0" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="1" equiv-text="${grund}"/> at the next step)</target>
+</trans-unit>
+<trans-unit id="s85c2d39eee92c4df">
+  <source>Ausgangszustand Kombination <x id="0" equiv-text="${k + 1}"/> nicht erreicht (λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/>, <x id="2" equiv-text="${grund}"/>), Kombination <x id="3" equiv-text="${iKomb}"/> nicht gerechnet</source>
+  <target>Initial state combination <x id="0" equiv-text="${k + 1}"/> not reached (λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/>, <x id="2" equiv-text="${grund}"/>), combination <x id="3" equiv-text="${iKomb}"/> not calculated</target>
+</trans-unit>
+<trans-unit id="s46f5970955c6c8c7">
+  <source>Schritte</source>
+  <target>Steps</target>
+</trans-unit>
+<trans-unit id="s3699c98bfefcd9d2">
+  <source>Knoten <x id="0" equiv-text="${this.nod + 1}"/></source>
+  <target>node <x id="0" equiv-text="${this.nod + 1}"/></target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -1,5 +1,5 @@
 import { el_name } from './elementnamen';
-import { msg } from '@lit/localize';
+import { msg, str } from '@lit/localize';
 //import { app } from "./haupt"
 import { myFormat } from './utility'
 
@@ -962,7 +962,7 @@ export function kurve_laststeigerung(ls: TLaststeigerung): { u: number, lambda: 
 export function kontroll_text(ls: TLaststeigerung): string {
     //-------------------------------------------------------------------------------------------------------
     if (ls.kontroll_knoten < 0) return '-'
-    return ['u', 'w', 'φ'][ls.kontroll_richtung] + ' ' + msg('Knoten') + ' ' + (ls.kontroll_knoten + 1)
+    return ['u', 'w', 'φ'][ls.kontroll_richtung] + ' ' + msg(str`Knoten ${ls.kontroll_knoten + 1}`)
 }
 
 //-----------------------------------------------------------------------------------------------------------
@@ -1136,7 +1136,7 @@ export function knotenfeder_eingabe_zeilen(): string[] {
             if (aus !== 0) t += msg('fällt aus bei') + ' ' + ausfall_text(j, aus)
             teile.push(t)
         }
-        if (teile.length > 0) zeilen.push(msg('Knoten') + ' ' + (i + 1) + ': ' + teile.join('; '))
+        if (teile.length > 0) zeilen.push(msg(str`Knoten ${i + 1}`) + ': ' + teile.join('; '))
     }
     return zeilen
 }
