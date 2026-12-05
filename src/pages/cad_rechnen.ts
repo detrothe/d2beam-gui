@@ -353,7 +353,18 @@ export function cad_rechnen() {
                     node[ind].feder = [null, null, null]
                     node[ind].ausfall = [0, 0, 0]
                     for (let j = 0; j < ndof; j++) {
-                        if (obj.node.L_org[j] === 1) continue
+                        if (obj.node.L_org[j] === 1) {
+                            // starre Richtung mit Ausfall: nichtlinear als sehr steife Feder mit Ausfall (rechnen.ts)
+                            const aus = obj.node.ausfall?.[j] ?? 0
+                            if (aus !== 0) {
+                                node[ind].ausfall[j] = aus
+                                if (matprop_flag === 0 && !kennlinien_hinweis.has('#ausfall_starr')) {
+                                    kennlinien_hinweis.add('#ausfall_starr')
+                                    write(msg('Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.'))
+                                }
+                            }
+                            continue
+                        }
                         const name = obj.node.feder?.[j] ?? null
                         const aus = obj.node.ausfall?.[j] ?? 0
                         const richtung = ["x'", "z'", 'φ'][j]

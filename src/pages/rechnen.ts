@@ -252,6 +252,7 @@ export class TNode {
     // +1 = bei positiver Verschiebung aus (z nach unten positiv: Abheben nach oben = -1)
     feder: (string | null)[] = [null, null, null]
     ausfall = [0, 0, 0]
+    starr_aus = [false, false, false]               // starre Richtung mit Ausfall, nichtlinear als steife Feder (calc_neq_and_springs)
     nel: number = 0                                 // Anzahl der Elemente, die an dem Knoten hängen
 
     is_used = false
@@ -1850,8 +1851,20 @@ function calc_neq_and_springs() {
         node[i].co = Math.cos(phi)
         node[i].si = Math.sin(phi)
 
+        // starre Richtung mit Ausfall (Abheben): bei „Materialeigenschaften nichtlinear“ wird sie frei und bekommt
+        // eine sehr steife Feder mit Ausfall (Steifigkeit in CSpring.setze_starr_steifigkeit). Eine vorgegebene
+        // Knotenverformung in dieser Richtung verschiebt dann den Fußpunkt der Feder, nicht den Knoten.
+        node[i].starr_aus = [false, false, false]
+        if (matprop_flag > 0) {
+            for (j = 0; j < 3; j++) {
+                if (node[i].L[j] === 1 && (node[i].ausfall?.[j] ?? 0) !== 0) {
+                    node[i].starr_aus[j] = true
+                    node[i].L[j] = 0
+                }
+            }
+        }
 
-        if (kx > 1.0 || kz > 1.0 || kphi > 1.0) {
+        if (kx > 1.0 || kz > 1.0 || kphi > 1.0 || node[i].starr_aus.some((b) => b)) {
             // neue feder einführen
             console.log("neue Feder gefunden", i, node[i].L, kx, kz, kphi)
 
@@ -1977,19 +1990,22 @@ async function calculate() {
         for (i = 0; i < nNodeDisps; i++) {
             for (j = 0; j < nelem_Balken + nelem_koppelfedern; j++) {
                 if (nodeDisp0[i].node === element[j].nod[0] || nodeDisp0[i].node === element[j].nod[1]) {
+                    // starre Richtung mit Ausfall (steife Feder): die Verformung verschiebt den Federfußpunkt, der
+                    // Knoten ist frei, also nicht an den Stab
+                    const sa = node[nodeDisp0[i].node].starr_aus
                     nElNodeDisps = nElNodeDisps + 1
                     eload.push(new TElLoads())
                     eload[ntotalEloads].art = 8
                     eload[ntotalEloads].element = j
-                    eload[ntotalEloads].dispx0 = nodeDisp0[i].dispx0 / 1000.0   // von mm in m
-                    eload[ntotalEloads].dispz0 = nodeDisp0[i].dispz0 / 1000.0
-                    eload[ntotalEloads].phi0 = nodeDisp0[i].phi0 / 1000.0       // von mrad in rad
+                    eload[ntotalEloads].dispx0 = sa[0] ? 0.0 : nodeDisp0[i].dispx0 / 1000.0   // von mm in m
+                    eload[ntotalEloads].dispz0 = sa[1] ? 0.0 : nodeDisp0[i].dispz0 / 1000.0
+                    eload[ntotalEloads].phi0 = sa[2] ? 0.0 : nodeDisp0[i].phi0 / 1000.0       // von mrad in rad
                     eload[ntotalEloads].node0 = nodeDisp0[i].node
                     eload[ntotalEloads].lf = nodeDisp0[i].lf
 
-                    if (nodeDisp0[i].dispx0 !== 0) eload[ntotalEloads].ieq0[0] = node[nodeDisp0[i].node].L[0];
-                    if (nodeDisp0[i].dispz0 !== 0) eload[ntotalEloads].ieq0[1] = node[nodeDisp0[i].node].L[1];
-                    if (nodeDisp0[i].phi0 !== 0) eload[ntotalEloads].ieq0[2] = node[nodeDisp0[i].node].L[2];
+                    if (eload[ntotalEloads].dispx0 !== 0) eload[ntotalEloads].ieq0[0] = node[nodeDisp0[i].node].L[0];
+                    if (eload[ntotalEloads].dispz0 !== 0) eload[ntotalEloads].ieq0[1] = node[nodeDisp0[i].node].L[1];
+                    if (eload[ntotalEloads].phi0 !== 0) eload[ntotalEloads].ieq0[2] = node[nodeDisp0[i].node].L[2];
 
                     ntotalEloads++;
                 }
@@ -2008,9 +2024,11 @@ async function calculate() {
                     eload[ntotalEloads].node0 = nodeDisp0[i].node
                     eload[ntotalEloads].lf = nodeDisp0[i].lf
 
-                    if (nodeDisp0[i].dispx0 !== 0) eload[ntotalEloads].ieq0[0] = node[nodeDisp0[i].node].L[0];
-                    if (nodeDisp0[i].dispz0 !== 0) eload[ntotalEloads].ieq0[1] = node[nodeDisp0[i].node].L[1];
-                    if (nodeDisp0[i].phi0 !== 0) eload[ntotalEloads].ieq0[2] = node[nodeDisp0[i].node].L[2];
+                    // starre Richtung mit Ausfall: Fußpunktverschiebung der Feder, Knoten nicht festhalten
+                    const sa = node[nodeDisp0[i].node].starr_aus
+                    if (nodeDisp0[i].dispx0 !== 0 && !sa[0]) eload[ntotalEloads].ieq0[0] = node[nodeDisp0[i].node].L[0];
+                    if (nodeDisp0[i].dispz0 !== 0 && !sa[1]) eload[ntotalEloads].ieq0[1] = node[nodeDisp0[i].node].L[1];
+                    if (nodeDisp0[i].phi0 !== 0 && !sa[2]) eload[ntotalEloads].ieq0[2] = node[nodeDisp0[i].node].L[2];
 
                     ntotalEloads++;
                 }
@@ -2203,6 +2221,18 @@ async function calculate() {
         for (let ifeder = 0; ifeder < nelem_Federn; ifeder++) {
             el.push(new CSpring(feder[ifeder].getNode(), feder[ifeder].getKx(), feder[ifeder].getKz(), feder[ifeder].getKphi()))
             el[ifeder + nelem_Balken + nelem_koppelfedern].initialisiereElementdaten(ielem)
+        }
+
+        // starre Lager mit Ausfall (nichtlinear): Federsteifigkeit 10^6-mal die größte Diagonale der Elementsteifigkeiten
+        if (nelem_Federn > 0 && matprop_flag > 0) {
+            let kmax = 0.0
+            for (let ie = 0; ie < nelem_Balken + nelem_koppelfedern; ie++) {
+                const estm = el[ie].estm
+                if (!estm) continue
+                for (let k = 0; k < estm.length; k++) if (Number.isFinite(estm[k]?.[k])) kmax = Math.max(kmax, Math.abs(estm[k][k]))
+            }
+            const c_starr = 1.0e6 * (kmax > 0.0 ? kmax : 1.0)
+            for (let ifeder = 0; ifeder < nelem_Federn; ifeder++) el[ifeder + nelem_Balken + nelem_koppelfedern].setze_starr_steifigkeit(c_starr)
         }
 
         console.log("TOTALS,nelemTotal,nnodesTotal ", nelemTotal, nnodesTotal)
@@ -4768,15 +4798,15 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 let index = nodeDisp0[j].lf - 1
                 if (kombiTabelle[iKomb - 1][index] !== 0.0) {
                     //console.log("<<<<<<<<<<<<<<< nNodeDisps >>>>>>>>>>>>>", i, nodeDisp0[j].lf, iKomb)
-                    if (nodeDisp0[j].dispL[0]) {
+                    if (nodeDisp0[j].dispL[0] && !node[nodeDisp0[j].node].starr_aus[0]) {   // starr mit Ausfall: Fußpunkt
                         let ieq = node[nodeDisp0[j].node].L[0]
                         U_total[ieq] += nodeDisp0[j].dispx0 * kombiTabelle[iKomb - 1][index] / 1000
                     }
-                    if (nodeDisp0[j].dispL[1]) {
+                    if (nodeDisp0[j].dispL[1] && !node[nodeDisp0[j].node].starr_aus[1]) {   // starr mit Ausfall: Fußpunkt
                         let ieq = node[nodeDisp0[j].node].L[1]
                         U_total[ieq] += nodeDisp0[j].dispz0 * kombiTabelle[iKomb - 1][index] / 1000
                     }
-                    if (nodeDisp0[j].dispL[2]) {
+                    if (nodeDisp0[j].dispL[2] && !node[nodeDisp0[j].node].starr_aus[2]) {   // starr mit Ausfall: Fußpunkt
                         let ieq = node[nodeDisp0[j].node].L[2]
                         U_total[ieq] += nodeDisp0[j].phi0 * kombiTabelle[iKomb - 1][index] / 1000
                     }

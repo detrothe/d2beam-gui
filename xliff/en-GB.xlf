@@ -3376,6 +3376,14 @@ The file is saved in the default download folder</target>
   <source>Größe ändern</source>
   <target>Resize</target>
 </trans-unit>
+<trans-unit id="s8633dd166b99f821">
+  <source>Federsteifigkeit in kN/m bzw. kNm/rad; starr: starres Lager mit Ausfall (intern sehr steife Feder)</source>
+  <target>Spring stiffness in kN/m or kNm/rad; rigid: rigid support with failure (internally a very stiff spring)</target>
+</trans-unit>
+<trans-unit id="sab174daaefd7b058">
+  <source>Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.</source>
+  <target>Note: failure of rigid supports is only taken into account with “Material properties: nonlinear”, otherwise they remain rigid in both directions.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

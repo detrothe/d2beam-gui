@@ -148,7 +148,16 @@ Auflager von unten ist $w > 0$ Druck). Nichtlinear nur bei „Materialeigenschaf
 Hinweis. `CSpring` rechnet die Tangente in `berechneElementsteifigkeitsmatrix(iter)` und die Kraft $F(s)$ in
 `berechneInterneKraefte`, $s$ mit den vorgegebenen Knotenverformungen der Kombination. Ausgabe: Tabelle
 „Knotenfedern nichtlinear“ (Richtung, Kennlinie, Ausfall, $c$, $F_F$, $s$, Zustand), im Eingabeprotokoll eine Zeile je
-Knoten. Starre Lager können (noch) nicht ausfallen; dafür eine steife Feder mit Ausfall nehmen. App-Test t22.
+Knoten. App-Test t22.
+
+**Starre Lager mit Ausfall** (5. Dezember 2026): Im Lagerdialog lässt sich auch für eine starre Richtung „fällt aus
+bei“ wählen. Bei „Materialeigenschaften nichtlinear“ wird diese Richtung frei und bekommt intern eine lineare Feder
+mit Ausfall (`node.starr_aus`, `calc_neq_and_springs`). Ihre Steifigkeit ist $10^6$-mal die größte Diagonale der
+Elementsteifigkeiten (`CSpring.setze_starr_steifigkeit`), die Verschiebung im wirksamen Lager ist damit praktisch
+null. Eine vorgegebene Knotenverformung in dieser Richtung verschiebt den Fußpunkt der Feder ($s = u - u_0$), nicht
+den Knoten: Der Träger kann vom gesetzten Lager abheben. Die Kraft erscheint als Lagerreaktion (nicht bei den
+Federkräften), in „Knotenfedern nichtlinear“ steht „starr“ statt $c$. Linear, Knicken und Dynamik: starr wie
+bisher, mit Hinweis. App-Test t26 (Abheben, Setzung, Laststeigerung, linear).
 
 **Umsetzung Stufe 3:** `FederPolygon` in `federkennlinien.ts`, Punkte $(s, F)$ in m bzw. rad (Dialog in mm bzw.
 mrad), Ursprung immer dabei, Spiegeln oder eigener negativer Ast, ohne negativen Ast $F = 0$ für $s < 0$ (Feder nur

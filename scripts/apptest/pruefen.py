@@ -624,6 +624,37 @@ for _m, _aus, _werte in (('t25a_fw_last_nur_zug', 5, ((1, -8.49), (2, -108.49), 
                        lambda z, el=_aus: zahl(tabelle(z, '', el)[5][1])))
 
 
+# T26: starre Lager mit Ausfall (intern sehr steife Feder), Handrechnung Zweifeldträger 2 x 4 m, EI = 48000 kNm²:
+# Kragende abgehoben w = -q l³/(24 EI) * l = -2,222 mm; gedrückt R = q l / 16 = 2,5 kN; Setzung d: R - 1,5 EI d / l³
+for _m, _ue, _text, _A, _M, _B, _w, _zst in (
+        ('t26a_starr_abheben', '## Kombination 1', 'hebt ab', 20.0, 20.0, 0.0, -2.2222, 'ausgefallen'),
+        ('t26a_starr_abheben', '## Kombination 2', 'gedrückt', -17.5, -25.0, 2.5, 0.0, 'wirksam'),
+        ('t26b_starr_setzung', '## Kombination 1', 'Setzung 1 mm, trägt', -18.625, -22.75, 1.375, 1.0, 'wirksam'),
+        ('t26b_starr_setzung', '## Kombination 2', 'Setzung 5 mm, hebt vom gesetzten Lager ab', -20.0, -20.0, 0.0, 2.2222, 'ausgefallen')):
+    for _kn, _soll, _wo in (('1', _A, 'a'), ('2', _M, 'Mittelstütze'), ('3', _B, 'b')):
+        PRUEFUNGEN.append((_m, f'{_text}: Lagerkraft {_wo} [kN]', _soll, 0.006, lambda z, ue=_ue, k=_kn: wert(z, 'Lagerreaktionen', k, 2, ue)))
+    PRUEFUNGEN.append((_m, f'{_text}: w an b [mm]', _w, 0.006, lambda z, ue=_ue: wert(z, 'Knotenverformungen', '3', 2, ue)))
+    PRUEFUNGEN.append((_m, f'{_text}: Zustand „{_zst}“', 1.0, 0.0, ist_text(lambda z, ue=_ue: knotenfeder(z, ue, '3', 7), _zst)))
+    PRUEFUNGEN.append((_m, f'{_text}: Tabelle Knotenfedern zeigt „starr“', 1.0, 0.0, ist_text(lambda z, ue=_ue: [r for r in tabelle(ab_ueberschrift(z, ue), 'Knotenfedern nichtlinear') if r[0].strip() == '3'][0][4].strip(), 'starr')))
+PRUEFUNGEN.append(('t26b_starr_setzung', 'Setzung 5 mm: Abstand zum Lager s [mm]', -2.7778, 0.0006,
+                   lambda z: knotenfeder(z, '## Kombination 2', '3', 6)))
+# t26c: q2 = 10 im zweiten Feld fest, q1 = 10 lambda gesteigert: b hebt bei lambda = 7 ab (7/16 = lambda/16)
+_T26C = 't26c_starr_laststeigerung'
+def _ls_zeile(z, nr):
+    t = tabelle(ab_ueberschrift(z, '## Kombination 2'), 'Laststeigerung')
+    return [r for r in t if r[0].strip() == str(nr)][0]
+PRUEFUNGEN.append((_T26C, 'Schritt 8 (λ = 7): b trägt noch, w = 0', 0.0, 0.0006, lambda z: zahl(_ls_zeile(z, 8)[3])))
+PRUEFUNGEN.append((_T26C, 'Schritt 9 (λ = 8): Ereignis „Knoten 3 z\': ausgefallen“', 1.0, 0.0,
+                   ist_text(lambda z: _ls_zeile(z, 9)[4].strip(), "Knoten 3 z': ausgefallen")))
+for _kn, _soll, _wo in (('1', 180.0, 'a'), ('2', 260.0, 'Mittelstütze'), ('3', 0.0, 'b')):
+    PRUEFUNGEN.append((_T26C, f'λ = 10: Lagerkraft {_wo} [kN]', _soll, 0.006, lambda z, k=_kn: wert(z, 'Lagerreaktionen', k, 2, '## Kombination 2')))
+PRUEFUNGEN.append((_T26C, 'λ = 10: w an b [mm]', -6.6667, 0.006, lambda z: wert(z, 'Knotenverformungen', '3', 2, '## Kombination 2')))
+_T26D = 't26d_starr_ausfall_linear'
+PRUEFUNGEN.append((_T26D, 'linear gerechnet: Hinweis auf Ausfall starrer Lager', 1.0, 0.0,
+                   lambda z: 1.0 if any('Ausfall starrer Lager wird nur bei' in r for r in z) else 0.0))
+PRUEFUNGEN.append((_T26D, 'linear gerechnet: b starr auf Zug [kN]', -2.5, 0.006, lambda z: wert(z, 'Lagerreaktionen', '3', 2, '## Kombination 1')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

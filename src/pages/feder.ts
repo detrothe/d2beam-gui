@@ -35,6 +35,7 @@ export class CSpring extends CElement {
     s: number[] = [0.0, 0.0, 0.0]                            // Federverformung inkl. vorgegebener Knotenverformungen
     kennlinie: string[] = ['', '', '']
     ausfall: number[] = [0, 0, 0]
+    starr: boolean[] = [false, false, false]                // starre Richtung mit Ausfall (sehr steife Feder)
     s_komb: number[][] = [[], [], []]
     zustand_komb: string[][] = [[], [], []]
     aus_komb: boolean[][] = [[], [], []]
@@ -79,6 +80,7 @@ export class CSpring extends CElement {
         const nichtlinear = matprop_flag > 0
         this.gesetz = []
         for (let j = 0; j < 3; j++) {
+            this.starr[j] = !!node[this.nod].starr_aus?.[j]
             const kl = get_federkennlinie(node[this.nod].feder?.[j])
             let g: Federgesetz = kl ? erzeuge_federgesetz(kl, nichtlinear) : new FederLinear(k[j])
             const aus = node[this.nod].ausfall?.[j] ?? 0
@@ -88,6 +90,20 @@ export class CSpring extends CElement {
             this.ausfall[j] = aus
         }
 
+        this.berechneLokaleElementsteifigkeitmatrix()
+    }
+
+    //---------------------------------------------------------------------------------------------
+    setze_starr_steifigkeit(c: number) {
+        // starre Richtungen mit Ausfall: lineare Feder mit sehr großem c (aus rechnen.ts, relativ zu den
+        // Elementsteifigkeiten), umhüllt vom Ausfall
+        if (!this.starr.some((b) => b)) return
+        for (let j = 0; j < 3; j++) {
+            if (!this.starr[j]) continue
+            if (j === 0) this.kx = c; else if (j === 1) this.kz = c; else this.kphi = c
+            this.gesetz[j] = new FederAusfall(new FederLinear(c), this.ausfall[j])
+            this.kennlinie[j] = ''
+        }
         this.berechneLokaleElementsteifigkeitmatrix()
     }
 
@@ -189,7 +205,8 @@ export class CSpring extends CElement {
         }
 
         // nichtlineare Federgesetze: Federkraft F(s), s mit den vorgegebenen Knotenverformungen der Kombination
-        // (deren Anteil steckt dann nicht in el_r, siehe unten)
+        // (deren Anteil steckt dann nicht in el_r, siehe unten). Starre Richtung mit Ausfall: der Knoten ist frei,
+        // die Verformung verschiebt den Fußpunkt der Feder, s = u - u0.
         const nl = this.gesetz.map((g) => !g.ist_linear())
         for (j = 0; j < 3; j++) {
             if (!nl[j]) continue
@@ -197,7 +214,8 @@ export class CSpring extends CElement {
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if (eload[ieload].element === ielem && eload[ieload].art === 8) {
                     const faktor = kombiTabelle[iLastf - 1]?.[eload[ieload].lf - 1] ?? 0.0
-                    s += faktor * eload[ieload].dispL0[j]
+                    if (faktor === 0.0) continue        // dispL0 erst gesetzt, wenn der Lastfall einmal vorkam
+                    s += (this.starr[j] ? -faktor : faktor) * eload[ieload].dispL0[j]
                 }
             }
             this.s[j] = s
@@ -261,11 +279,11 @@ export class CSpring extends CElement {
     //---------------------------------------------------------------------------------------------
     get_knotenfeder_werte(index: number) {
         // je nichtlinearer Richtung: Kennlinie, Ausfall, s und Zustand der Kombination index
-        const werte: { nod: number, richtung: number, kennlinie: string, ausfall: number, c: number, F: number, s: number, zustand: string, ausgefallen: boolean }[] = []
+        const werte: { nod: number, richtung: number, kennlinie: string, ausfall: number, c: number, starr: boolean, F: number, s: number, zustand: string, ausgefallen: boolean }[] = []
         for (let j = 0; j < 3; j++) {
             if (this.gesetz[j]?.ist_linear() ?? true) continue
             werte.push({
-                nod: this.nod, richtung: j, kennlinie: this.kennlinie[j], ausfall: this.ausfall[j], c: [this.kx, this.kz, this.kphi][j],
+                nod: this.nod, richtung: j, kennlinie: this.kennlinie[j], ausfall: this.ausfall[j], c: [this.kx, this.kz, this.kphi][j], starr: this.starr[j],
                 F: this.F_komb[j][index] ?? 0.0, s: this.s_komb[j][index] ?? 0.0,
                 zustand: this.zustand_komb[j][index] ?? '', ausgefallen: !!this.aus_komb[j][index]
             })
@@ -279,9 +297,8 @@ export class CSpring extends CElement {
         let nodi: number
 
         nodi = this.nod
-        lagerkraft[nodi][0] = lagerkraft[nodi][0] - this.Fi[0]
-        lagerkraft[nodi][1] = lagerkraft[nodi][1] - this.Fi[1]
-        lagerkraft[nodi][2] = lagerkraft[nodi][2] - this.Fi[2]
+        // starre Richtung mit Ausfall: die Federkraft ist die Lagerkraft (Summe der Stabendkräfte am Knoten)
+        for (let j = 0; j < 3; j++) if (!this.starr[j]) lagerkraft[nodi][j] = lagerkraft[nodi][j] - this.Fi[j]
 
     }
 
@@ -304,7 +321,7 @@ export class CSpring extends CElement {
                 for (let k = 0; k < 3; k++) {
                     sum += this.estm[j][k] * eload[ieload].dispL0[k]
                 }
-                eload[ieload].el_r[j] = sum
+                eload[ieload].el_r[j] = this.starr[j] ? 0.0 : sum     // starr mit Ausfall: steckt in s = u - u0
             }
             console.log("FEDER LASTVEKTOR 8 ", eload[ieload].el_r)
         }

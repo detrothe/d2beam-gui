@@ -3377,6 +3377,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Größe ändern</source>
   <target>Cambiar tamaño</target>
 </trans-unit>
+<trans-unit id="s8633dd166b99f821">
+  <source>Federsteifigkeit in kN/m bzw. kNm/rad; starr: starres Lager mit Ausfall (intern sehr steife Feder)</source>
+  <target>Rigidez del resorte en kN/m o kNm/rad; rígido: apoyo rígido con fallo (internamente un resorte muy rígido)</target>
+</trans-unit>
+<trans-unit id="sab174daaefd7b058">
+  <source>Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.</source>
+  <target>Nota: el fallo de apoyos rígidos solo se tiene en cuenta con «Propiedades del material: no lineal»; en caso contrario siguen siendo rígidos en ambas direcciones.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -1822,7 +1822,8 @@ function pdf_knotenfedern(index: number, yy: number, links: number, fs: number):
     el_table.htmlText(["x'", "z'", 'φ'][z.richtung], 1, "center", yy);
     el_table.htmlText(z.kennlinie || '-', 2, "center", yy);
     el_table.htmlText(ausfall_text(z.richtung, z.ausfall), 3, "center", yy);
-    el_table.htmlText(myFormat(z.c, 0, 2), 4, "right", yy, 5);
+    if (z.starr) el_table.htmlText(msg('starr'), 4, "center", yy);
+    else el_table.htmlText(myFormat(z.c, 0, 2), 4, "right", yy, 5);
     el_table.htmlText(myFormat(z.F, 2, 2), 5, "right", yy, 5);
     el_table.htmlText(myFormat(z.s * 1000.0, 2, 3), 6, "right", yy, 5);
     el_table.htmlText(z.zustand, 7, "center", yy);

@@ -334,20 +334,20 @@ export class drDialogLager extends LitElement {
       const name = (this.shadowRoot?.getElementById("id_kenn_" + j) as HTMLSelectElement).value;
       const aus = +(this.shadowRoot?.getElementById("id_ausfall_" + j) as HTMLSelectElement).value;
       feder.push(fest || name === '' ? null : name);
-      ausfall.push(fest ? 0 : aus);
+      ausfall.push(aus);                     // auch starr: nichtlinear als sehr steife Feder mit Ausfall
     }
     return { feder, ausfall };
   }
 
   _sperren() {
-    // starres Lager: weder k noch Kennlinie noch Ausfall; mit Kennlinie gilt deren c statt k
+    // starres Lager: weder k noch Kennlinie, aber Ausfall möglich (nichtlinear eine sehr steife Feder mit Ausfall);
+    // mit Kennlinie gilt deren c statt k
     const starr = ["id_Lx", "id_Lz", "id_Lphi"], k = ["id_kx", "id_kz", "id_kphi"];
     for (let j = 0; j < 3; j++) {
       const fest = (this.shadowRoot?.getElementById(starr[j]) as SlCheckbox).checked;
       const sel = this.shadowRoot?.getElementById("id_kenn_" + j) as HTMLSelectElement;
       (this.shadowRoot?.getElementById(k[j]) as HTMLInputElement).disabled = fest || sel.value !== '';
       sel.disabled = fest;
-      (this.shadowRoot?.getElementById("id_ausfall_" + j) as HTMLSelectElement).disabled = fest;
     }
   }
 

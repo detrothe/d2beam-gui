@@ -7,7 +7,16 @@ const ver = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, 
 const ws = new WebSocket(ver.webSocketDebuggerUrl);
 await new Promise(r => ws.onopen = r);
 let id = 0; const pend = new Map();
-ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } };
+ws.onmessage = ev => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  // Ausnahmen in der App melden (sonst bleibt nur eine leere Ergebnisdatei)
+  if (m.method === 'Runtime.consoleAPICalled' && String(m.params.args?.[0]?.value ?? '').startsWith('DBG')) console.log(m.params.args.map(a => a.value).join(' '));
+  if (m.method === 'Runtime.exceptionThrown') {
+    const d = m.params.exceptionDetails;
+    console.log('  Ausnahme:', d.exception?.description?.split('\n').slice(0, 4).join(' | ') ?? d.text);
+  }
+};
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) return 'EXC: ' + JSON.stringify(r.result.exceptionDetails).slice(0, 500); return r.result?.result?.value; };
 await send('Page.enable'); await send('Runtime.enable');

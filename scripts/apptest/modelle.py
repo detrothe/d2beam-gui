@@ -408,4 +408,27 @@ for _typ, _name in ((2, "t25a_fw_last_nur_zug"), (3, "t25b_fw_last_nur_druck")):
         if typ == _typ: m.streckenlast(st, 1, 1, 2.0, 2.0)
     m.knotenlast(C, 1, 100.0, 0.0); m.lager(A, (1, 1, 0)); m.lager(B, (1, 1, 0))
     m.save(_name + ".d2beam")
+# T26: starre Lager mit Ausfall (nichtlinear intern eine sehr steife Feder mit Ausfall), Handrechnung
+# Zweifeldträger 2 x 4 m wie t22a, a gelenkig, m in z gehalten, b starr in z, fällt bei w < 0 (Abheben) aus
+# t26a: LF 1 Gleichlast 10 kN/m im ersten Feld; K1 = 1,0 LF 1 (b hebt ab), K2 = -1,0 LF 1 (b drückt, 1/16 q l)
+# t26b: Setzung von b (LF 2: 1 mm, LF 3: 5 mm nach unten) verschiebt den Fußpunkt: K1 = -LF 1 + LF 2 (b trägt
+#       weniger, Zwang 1,5 EI d / l³), K2 = -LF 1 + LF 3 (b hebt vom gesetzten Lager ab)
+# t26c: Laststeigerung: K1 = LF 2 (10 kN/m im zweiten Feld) fest, K2 = LF 1 mit Ausgangszustand K1 gesteigert bis
+#       lambda = 10, b hebt bei lambda = 7 ab (7/16 q l = 1/16 lambda q l)
+# t26d: wie t26a linear gerechnet (Hinweis, b bleibt starr in beiden Richtungen)
+def t26(name, nlf, kombis, nl=True):
+    m = M("t26", nlf=nlf, kombis=kombis); m.d["matprop_flag"] = "1" if nl else "0"
+    a = m.knoten(0, 0); mi = m.knoten(4, 0); b = m.knoten(8, 0)
+    s1 = m.stab(a, mi); s2 = m.stab(mi, b)
+    m.streckenlast(s1, 1, 0, 10.0, 10.0)
+    m.lager(a, (1, 1, 0)); m.lager(mi, (0, 1, 0)); m.lager(b, (0, 1, 0), ausfall=(0, -1, 0))
+    return m, b, s2
+m, b, s2 = t26("t26a", 1, [["K1", "1"], ["K2", "-1"]]); m.save("t26a_starr_abheben.d2beam")
+m, b, s2 = t26("t26b", 3, [["K1", "-1", "1", ""], ["K2", "-1", "", "1"]])
+m.knotenverformung(b, 2, uz="1"); m.knotenverformung(b, 3, uz="5"); m.save("t26b_starr_setzung.d2beam")
+m, b, s2 = t26("t26c", 2, [["K1 fest", "", "1"], ["K2", "1", ""]])
+m.streckenlast(s2, 2, 0, 10.0, 10.0)
+m.d["kombination_nl"] = [knl(), knl(ausgang=1, aufbringen="steigern", dl=1.0, lmax=10.0, kk="3", r=1)]
+m.save("t26c_starr_laststeigerung.d2beam")
+m, b, s2 = t26("t26d", 1, [["K1", "1"], ["K2", "-1"]], nl=False); m.save("t26d_starr_ausfall_linear.d2beam")
 print("Modelle geschrieben")

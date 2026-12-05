@@ -353,7 +353,10 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 
     // Federkräfte
 
-    if (nelem_Federn > 0) {
+    // starre Lager mit Ausfall sind intern Federn, ihre Kraft steht aber bei den Lagerreaktionen: nur echte Federn
+    const federn_echt = Array.from({ length: nelem_Federn }, (_, i) => i + nelem_Balken + nelem_koppelfedern)
+        .filter((ie) => [el[ie].kx, el[ie].kz, el[ie].kphi].some((k: number, j: number) => k > 0.0 && !el[ie].starr?.[j]))
+    if (federn_echt.length > 0) {
 
         tag = document.createElement("p"); // <p></p>
         text = document.createTextNode("xxx");
@@ -398,9 +401,8 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
         row.appendChild(th3);
 
 
-        for (i = 0; i < nelem_Federn; i++) {
+        for (const iFeder of federn_echt) {
 
-            let iFeder = i + nelem_Balken + nelem_koppelfedern
             let newRow = table.insertRow(-1);
             let newCell, newText
             newCell = newRow.insertCell(0);  // Insert a cell in the row at index 0
@@ -411,7 +413,8 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 
             for (j = 1; j <= el[iFeder].neqe; j++) {
                 newCell = newRow.insertCell(j);  // Insert a cell in the row at index 1
-                newText = document.createTextNode(myFormat(stabendkraefte._(j, iFeder + 1, iLastfall) * faktor_einheit_kraft, 2, 2));  // Append a text node to the cell
+                newText = document.createTextNode(el[iFeder].starr?.[j - 1] ? '-'
+                    : myFormat(stabendkraefte._(j, iFeder + 1, iLastfall) * faktor_einheit_kraft, 2, 2));  // Append a text node to the cell
                 newCell.appendChild(newText);
                 newCell.setAttribute("class", "table_cell_right");
             }
@@ -1106,7 +1109,7 @@ function ausgabe_laststeigerung(newDiv: HTMLDivElement, index: number) {
 //-----------------------------------------------------------------------------------------------------------
 export function knotenfeder_zeilen(index: number) {
     //-------------------------------------------------------------------------------------------------------
-    const zeilen: { nod: number, richtung: number, kennlinie: string, ausfall: number, c: number, F: number, s: number, zustand: string, ausgefallen: boolean }[] = []
+    const zeilen: { nod: number, richtung: number, kennlinie: string, ausfall: number, c: number, starr: boolean, F: number, s: number, zustand: string, ausgefallen: boolean }[] = []
     for (const e of el) {
         if (e.isActive && typeof e.get_knotenfeder_werte === 'function') zeilen.push(...e.get_knotenfeder_werte(index))
     }
@@ -1132,6 +1135,7 @@ export function knotenfeder_eingabe_zeilen(): string[] {
             if (!name && aus === 0) continue
             let t = ["x'", "z'", 'φ'][j] + ': '
             if (name) t += msg('Kennlinie') + ' ' + name
+            else if (node[i].L_org[j] === 1) t += msg('starr') + ', '
             if (name && aus !== 0) t += ', '
             if (aus !== 0) t += msg('fällt aus bei') + ' ' + ausfall_text(j, aus)
             teile.push(t)
@@ -1170,7 +1174,7 @@ function ausgabe_knotenfedern(newDiv: HTMLDivElement, index: number) {
     kopf(msg("Richtung"), msg("Richtung im (gedrehten) Lagerkoordinatensystem"))
     kopf(msg("Kennlinie"), msg("Name der Federkennlinie, sonst linear mit k"))
     kopf(msg("fällt aus bei"), msg("Richtung der Verschiebung, in der die Feder ausfällt"))
-    kopf("c", msg("Federsteifigkeit in kN/m bzw. kNm/rad"))
+    kopf("c", msg("Federsteifigkeit in kN/m bzw. kNm/rad; starr: starres Lager mit Ausfall (intern sehr steife Feder)"))
     kopf("F<sub>F</sub>&nbsp;[" + einheit_kraft + ", " + einheit_kraft + "m]",
         msg("Federkraft bzw. Federmoment, positiv bei positiver Verschiebung bzw. Verdrehung des Knotens"))
     kopf("s&nbsp;[mm, mrad]", msg("Federweg = Verschiebung bzw. Verdrehung des Knotens"))
@@ -1187,7 +1191,7 @@ function ausgabe_knotenfedern(newDiv: HTMLDivElement, index: number) {
         zelle(["x'", "z'", 'φ'][z.richtung], "table_cell_center")
         zelle(z.kennlinie || '-', "table_cell_center")
         zelle(ausfall_text(z.richtung, z.ausfall), "table_cell_center")
-        zelle(myFormat(z.c, 0, 2), "table_cell_right")
+        zelle(z.starr ? msg('starr') : myFormat(z.c, 0, 2), z.starr ? "table_cell_center" : "table_cell_right")
         zelle(myFormat(z.F * faktor_einheit_kraft, 2, 2), "table_cell_right")
         zelle(myFormat(z.s * 1000.0, 2, 3), "table_cell_right")
         zelle(z.zustand, "table_cell_center")

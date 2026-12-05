@@ -3376,6 +3376,14 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Größe ändern</source>
   <target>Ridimensiona</target>
 </trans-unit>
+<trans-unit id="s8633dd166b99f821">
+  <source>Federsteifigkeit in kN/m bzw. kNm/rad; starr: starres Lager mit Ausfall (intern sehr steife Feder)</source>
+  <target>Rigidezza della molla in kN/m o kNm/rad; rigido: vincolo rigido con cedimento (internamente una molla molto rigida)</target>
+</trans-unit>
+<trans-unit id="sab174daaefd7b058">
+  <source>Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.</source>
+  <target>Nota: il cedimento dei vincoli rigidi viene considerato solo con «Proprietà dei materiali: non lineare», altrimenti restano rigidi in entrambe le direzioni.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
