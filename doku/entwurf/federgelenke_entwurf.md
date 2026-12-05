@@ -124,6 +124,15 @@ konvergierten Schritten wieder verdoppelt (höchstens bis zum Eingabewert). Ausg
 mit $\lambda$ am Ende und Höchstwert $\lambda$ der Schritte mit Kontrollverschiebung; Kurve wie bei Steigerung.
 App-Test t24 (fallender Ast am Kragarm, Plateau beim eingespannten Träger und beim Rahmen in der Kette).
 
+**Kurve im Tab Ergebnisse:** Für die gewählte Kombination steht die Last-Verformungs-Kurve in einem Kasten unten
+rechts über der Grafik (mit den Ergebniszeilen), abschaltbar im Bedienfeld („Last-Verformungs-Kurve“, nur bei
+nichtlinearer Rechnung sichtbar). Der Kasten lässt sich an der Kopfzeile verschieben (die Lage bleibt beim Wechsel der Kombination).
+Die Punkte zeigen beim Darüberfahren sofort (eigener Tooltip, Fangweite 16 px) Schritt, $\lambda$,
+Kontrollverschiebung und Ereignisse; der Endzustand ist rot, der Höchstwert ist an beiden Achsen gestrichelt
+markiert und an der Verschiebungsachse beschriftet. Das SVG erzeugt `kurve_svg()` in
+`ausgabe.ts` für Ausdruck und Grafik gemeinsam; gezeigt wird die Kurve, sobald die letzte Kombination der Kette
+mehr als einen Schritt hat (auch „voll in $n$ Schritten“).
+
 **Umsetzung Stufe 3a:** Knotenfedern (`CSpring`, `feder.ts`) haben je Richtung $x'$, $z'$, $\varphi$ ein
 Federgesetz. Eingabe im Lagerdialog: wahlweise eine Kennlinie (für $x'$, $z'$ Art N oder V, für $\varphi$ Art M; deren
 $c$ ersetzt $k$) und die Richtung, in der die Feder ausfällt (wirkt immer, $u < 0$, $u > 0$; für $z'$ heißt $w < 0$
@@ -455,4 +464,3 @@ Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
 - Hysteresemodelle für Stufe 5 (Masing, Takeda, …).
 - Bogenlängensteuerung nur bei Bedarf (Snap-back, wenn auch die Kontrollverschiebung zurückläuft); Wegsteuerung
   ist mit Stufe 4a umgesetzt.
-- Last-Verformungs-Kurve auch als Grafik im Tab Ergebnisse (bisher im Protokoll und im PDF).

@@ -966,6 +966,65 @@ export function kontroll_text(ls: TLaststeigerung): string {
 }
 
 //-----------------------------------------------------------------------------------------------------------
+export function kurve_zeigen(ls: TLaststeigerung | null | undefined): ls is TLaststeigerung {
+    //-------------------------------------------------------------------------------------------------------
+    // Kurve nur, wenn die letzte Kombination der Kette mehr als einen Schritt hat
+    return !!ls && kurve_laststeigerung(ls).length > 2
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_attribute: string, mit_title = true): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Last-Verformungs-Kurve als SVG-Text (Ausdruck und Tab Ergebnisse): Schritte als Punkte mit Tooltip
+    // (λ, Kontrollverschiebung, Ereignisse), Endzustand rot, Höchstwert an beiden Achsen markiert.
+    // mit_title = false: kein <title> (Tab Ergebnisse, eigener Tooltip über data-tip der Punkte)
+    const kurve = kurve_laststeigerung(ls)
+    const einheit = ls.kontroll_richtung === 2 ? 'mrad' : 'mm'
+    const rl = 50, rr = 15, ro = 28, ru = 40
+    const umin = Math.min(...kurve.map((k) => k.u), 0), umax = Math.max(...kurve.map((k) => k.u), 0)
+    const lmax = Math.max(...kurve.map((k) => k.lambda)) || 1.0
+    const lmin = Math.min(...kurve.map((k) => k.lambda), 0)
+    const du = (umax - umin) || 1.0, dl = (lmax - lmin) || 1.0
+    const X = (u: number) => rl + (u - umin) / du * (B - rl - rr)
+    const Y = (l: number) => H - ru - (l - lmin) / dl * (H - ro - ru)
+    const pts = kurve.map((k) => X(k.u).toFixed(1) + ',' + Y(k.lambda).toFixed(1)).join(' ')
+    // Schritte der letzten Kombination (der erste Kurvenpunkt ist der Ausgangszustand mit λ = 0)
+    const letzte = ls.schritte.length > 0 ? ls.schritte[ls.schritte.length - 1].kombi : 0
+    const nr0 = ls.schritte.findIndex((s) => s.kombi === letzte)
+    const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    const tooltip = (i: number) => {
+        if (i === 0) return msg('Ausgangszustand') + ', λ = 0'
+        const sch = ls.schritte[nr0 + i - 1]
+        let t = msg('Schritt') + ' ' + (nr0 + i) + ': λ = ' + myFormat(sch.lambda, 3, 4) + ', ' + kontroll_text(ls) + ' = '
+            + myFormat(sch.u * 1000.0, 3, 3) + ' ' + einheit
+        if (sch.ereignisse.length > 0) t += '\n' + sch.ereignisse.join('\n')
+        return esc(t)
+    }
+    const ende = kurve[kurve.length - 1]
+    const ihoechst = kurve.reduce((im, k, i) => k.lambda > kurve[im].lambda + 1e-9 * Math.abs(k.lambda) ? i : im, 0)
+    const hoechst = kurve[ihoechst]
+    return `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
+        <line x1="${X(0)}" y1="${ro}" x2="${X(0)}" y2="${H - ru}" stroke="#888"/>
+        <polyline points="${pts}" fill="none" stroke="#1f5fbf" stroke-width="2"/>
+        ${kurve.map((k, i) => `<circle class="kurvenpunkt" data-tip="${tooltip(i)}" cx="${X(k.u).toFixed(1)}" cy="${Y(k.lambda).toFixed(1)}" r="${i === kurve.length - 1 ? 4 : 2.5}"
+            fill="${i === kurve.length - 1 ? '#d02020' : '#1f5fbf'}">${mit_title ? `<title>${tooltip(i)}</title>` : ''}</circle>
+            ${mit_title ? `<circle cx="${X(k.u).toFixed(1)}" cy="${Y(k.lambda).toFixed(1)}" r="8" fill="transparent"><title>${tooltip(i)}</title></circle>` : ''}`).join('')}
+        ${ihoechst !== kurve.length - 1 && ihoechst > 0 ? `<line x1="${rl}" y1="${Y(hoechst.lambda)}" x2="${X(hoechst.u)}" y2="${Y(hoechst.lambda)}" stroke="#888" stroke-dasharray="4 3"/>` : ''}
+        ${ihoechst > 0 ? `<line x1="${X(hoechst.u)}" y1="${Y(hoechst.lambda)}" x2="${X(hoechst.u)}" y2="${Y(0) + 4}" stroke="#888" stroke-dasharray="4 3"/>` : ''}
+        ${ihoechst > 0 && Math.abs(X(hoechst.u) - X(umin)) > 34 && Math.abs(X(hoechst.u) - X(umax)) > 34 && Math.abs(X(hoechst.u) - X(0)) > 34
+            ? `<text x="${X(hoechst.u)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(hoechst.u, 2, 3)}</text>` : ''}
+        <text x="${rl - 6}" y="${Y(lmax) + 4}" text-anchor="end" font-size="12">${myFormat(lmax, 2, 3)}</text>
+        ${Math.abs(Y(ende.lambda) - Y(lmax)) > 14 && Math.abs(Y(ende.lambda) - Y(0)) > 14 ? `<text x="${rl - 6}" y="${Y(ende.lambda) + 4}" text-anchor="end" font-size="12" fill="#d02020">${myFormat(ende.lambda, 2, 3)}</text>` : ''}
+        <text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>
+        <text x="${rl}" y="16" text-anchor="middle" font-size="13">λ</text>
+        <text x="${X(umin)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(umin, 2, 2)}</text>
+        <text x="${X(umax)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(umax, 2, 2)}</text>
+        <text x="${(B + rl) / 2}" y="${H - 6}" text-anchor="middle" font-size="13">${kontroll_text(ls)} [${einheit}]</text>
+    </svg>`
+}
+
+//-----------------------------------------------------------------------------------------------------------
 export function laststeigerung_ergebnistext(ls: TLaststeigerung): string[] {
     //-------------------------------------------------------------------------------------------------------
     // Ergebniszeilen unter der Schritttabelle (Ausgabe und PDF)
@@ -1037,28 +1096,9 @@ function ausgabe_laststeigerung(newDiv: HTMLDivElement, index: number) {
     }
 
     // Last-Verformungs-Kurve als SVG
-    const kurve = kurve_laststeigerung(ls)
-    if ((ls.gesteigert || ls.weg) && kurve.length > 2) {
-        const B = 420, H = 270, rl = 50, rr = 15, ro = 28, ru = 40
-        const umin = Math.min(...kurve.map((k) => k.u), 0), umax = Math.max(...kurve.map((k) => k.u), 0)
-        const lmax = Math.max(...kurve.map((k) => k.lambda)) || 1.0
-        const du = (umax - umin) || 1.0
-        const X = (u: number) => rl + (u - umin) / du * (B - rl - rr)
-        const Y = (l: number) => H - ru - l / lmax * (H - ro - ru)
-        const pts = kurve.map((k) => X(k.u).toFixed(1) + ',' + Y(k.lambda).toFixed(1)).join(' ')
+    if (kurve_zeigen(ls)) {
         const div = document.createElement("div");
-        div.innerHTML = `<svg width="${B}" height="${H}" style="background:white;border:1px solid #ccc">
-            <line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
-            <line x1="${X(0)}" y1="${ro}" x2="${X(0)}" y2="${H - ru}" stroke="#888"/>
-            <polyline points="${pts}" fill="none" stroke="#1f5fbf" stroke-width="2"/>
-            ${kurve.map((k) => `<circle cx="${X(k.u).toFixed(1)}" cy="${Y(k.lambda).toFixed(1)}" r="2.5" fill="#1f5fbf"/>`).join('')}
-            <text x="${rl - 6}" y="${Y(lmax) + 4}" text-anchor="end" font-size="12">${myFormat(lmax, 2, 3)}</text>
-            <text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>
-            <text x="${rl}" y="16" text-anchor="middle" font-size="13">λ</text>
-            <text x="${X(umin)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(umin, 2, 2)}</text>
-            <text x="${X(umax)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(umax, 2, 2)}</text>
-            <text x="${(B + rl) / 2}" y="${H - 6}" text-anchor="middle" font-size="13">${kontroll_text(ls)} [${einheit}]</text>
-        </svg>`;
+        div.innerHTML = kurve_svg(ls, 420, 270, `width="420" height="270" style="background:white;border:1px solid #ccc"`)
         newDiv?.appendChild(div);
     }
 }

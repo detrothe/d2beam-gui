@@ -1765,7 +1765,7 @@ function pdf_laststeigerung(index: number, yy: number, links: number, fs: number
 
   // Last-Verformungs-Kurve
   const kurve = kurve_laststeigerung(ls);
-  if ((ls.gesteigert || ls.weg) && kurve.length > 2) {
+  if (kurve.length > 2) {
     const B = 100, H = 55;                      // mm
     yy = testSeite(yy, fs, 1, 18);
     const x0 = links + 15, y0 = yy + H + 4;

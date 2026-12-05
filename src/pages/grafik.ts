@@ -1,6 +1,8 @@
 
 //console.log("in grafik 0")
 import { sg_zeilen } from "./extremwerte";
+import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext } from "./ausgabe";
+import { laststeigerung } from "./rechnen";
 import { el_gruppe, el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import Two from 'two.js'
@@ -90,6 +92,7 @@ let hover_stab = -1;                // Nummer dieses Stabes (elNo), -1 = keine
 
 let drawPanel = 0
 let draw_lastfall = 1
+let show_kurve = true                    // Last-Verformungs-Kurve (Bedienfeld)
 let draw_eigenform = 1
 let draw_dyn_eigenform = 1
 
@@ -294,6 +297,7 @@ export function reset_controlpanel_grafik() {
     animate_scale_dx = 0.04;
     start_animation = false;
     show_knotenmassen = false;
+    show_kurve = true;
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -557,6 +561,7 @@ export function ergebnisse_grafik_loeschen() {
     // Tab Ergebnisse leeren und Auswahllisten/Export-Button ausblenden (wie beim Programmstart)
 
     grafik_hat_inhalt = false;
+    kurve_grafik_aktualisieren();
 
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (!shadow) return;
@@ -1204,6 +1209,107 @@ function sg_starre_enden(ielem: number, iLastf: number, art: number): number[] |
 
 // Grafikfläche im Tab Ergebnisse von Anfang an (auch vor dem ersten Rechnen) bis zum unteren Rand;
 // gleiche Höhe wie die gezeichnete Grafik in drawsystem()
+//--------------------------------------------------------------------------------------------------------
+function kurve_grafik_aktualisieren() {
+    //----------------------------------------------------------------------------------------------------
+    // Last-Verformungs-Kurve der gewählten Kombination über der Grafik (nur nichtlinear mit Laststeigerung,
+    // abschaltbar im Bedienfeld). Der Kasten lässt sich an der Kopfzeile verschieben, die Lage bleibt erhalten.
+    const box = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kurve_grafik') as HTMLDivElement | null
+    if (!box) return
+    const ls = (THIIO_flag !== 0 || matprop_flag > 0) && grafik_hat_inhalt && draw_lastfall >= 1 ? laststeigerung[draw_lastfall - 1] : null
+    if (!show_kurve || !kurve_zeigen(ls)) {
+        box.style.display = 'none'
+        box.replaceChildren()
+        return
+    }
+    box.innerHTML = `<div class="kurve_kopf"><b>${msg('Last-Verformungs-Kurve')}</b> ${msg('Kombination')} ${draw_lastfall}</div>`
+        + laststeigerung_ergebnistext(ls).map((t) => `<div class="kurve_text">${t}</div>`).join('')
+        + kurve_svg(ls, 420, 270, '', false)
+        + `<div class="kurve_tip" style="display:none"></div>`
+    box.style.display = 'block'
+    kurve_box_einrichten(box)
+    kurve_box_begrenzen(box)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function kurve_box_begrenzen(box: HTMLDivElement) {
+    //----------------------------------------------------------------------------------------------------
+    // verschobenen Kasten innerhalb der Grafik halten
+    if (box.style.left === '') return
+    const parent = box.parentElement
+    if (!parent) return
+    const maxL = Math.max(0, parent.clientWidth - box.offsetWidth)
+    const maxT = Math.max(0, parent.clientHeight - box.offsetHeight)
+    box.style.left = Math.min(Math.max(0, parseFloat(box.style.left)), maxL) + 'px'
+    box.style.top = Math.min(Math.max(0, parseFloat(box.style.top)), maxT) + 'px'
+}
+
+//--------------------------------------------------------------------------------------------------------
+function kurve_box_einrichten(box: HTMLDivElement) {
+    //----------------------------------------------------------------------------------------------------
+    // Ziehen an der Kopfzeile, Tooltip an den Kurvenpunkten (sofort, Fangweite 16 px)
+    const kopf = box.querySelector('.kurve_kopf') as HTMLDivElement | null
+    const svg = box.querySelector('svg') as SVGSVGElement | null
+    const tip = box.querySelector('.kurve_tip') as HTMLDivElement | null
+
+    if (kopf) {
+        let x0 = 0, y0 = 0, l0 = 0, t0 = 0, ziehen = false
+        kopf.addEventListener('pointerdown', (ev) => {
+            ev.preventDefault(); ev.stopPropagation()
+            const parent = box.parentElement!
+            const rb = box.getBoundingClientRect(), rp = parent.getBoundingClientRect()
+            // von bottom/right auf left/top umstellen
+            l0 = rb.left - rp.left; t0 = rb.top - rp.top
+            box.style.left = l0 + 'px'; box.style.top = t0 + 'px'; box.style.right = 'auto'; box.style.bottom = 'auto'
+            x0 = ev.clientX; y0 = ev.clientY; ziehen = true
+            kopf.setPointerCapture(ev.pointerId)
+        })
+        kopf.addEventListener('pointermove', (ev) => {
+            if (!ziehen) return
+            box.style.left = (l0 + ev.clientX - x0) + 'px'
+            box.style.top = (t0 + ev.clientY - y0) + 'px'
+            kurve_box_begrenzen(box)
+        })
+        const ende = (ev: PointerEvent) => { ziehen = false; if (kopf.hasPointerCapture(ev.pointerId)) kopf.releasePointerCapture(ev.pointerId) }
+        kopf.addEventListener('pointerup', ende)
+        kopf.addEventListener('pointercancel', ende)
+    }
+
+    if (svg && tip) {
+        const punkte = Array.from(svg.querySelectorAll('.kurvenpunkt')) as SVGCircleElement[]
+        let aktiv: SVGCircleElement | null = null
+        const zeigen = (ev: PointerEvent) => {
+            let best: SVGCircleElement | null = null, dmin = 16.0
+            for (const p of punkte) {
+                const r = p.getBoundingClientRect()
+                const d = Math.hypot(ev.clientX - (r.left + r.width / 2), ev.clientY - (r.top + r.height / 2))
+                if (d < dmin) { dmin = d; best = p }
+            }
+            if (aktiv && aktiv !== best) aktiv.setAttribute('stroke', 'none')
+            aktiv = best
+            if (!best) { tip.style.display = 'none'; return }
+            best.setAttribute('stroke', 'black'); best.setAttribute('stroke-width', '1.5')
+            tip.textContent = best.dataset.tip ?? ''
+            tip.style.display = 'block'
+            const rb = box.getBoundingClientRect(), rp = best.getBoundingClientRect()
+            let x = rp.left + rp.width / 2 - rb.left + 10, y = rp.top - rb.top - tip.offsetHeight - 6
+            if (x + tip.offsetWidth > box.clientWidth) x = Math.max(0, rp.left - rb.left - tip.offsetWidth - 6)
+            if (y < 0) y = rp.bottom - rb.top + 6
+            tip.style.left = x + 'px'; tip.style.top = y + 'px'
+        }
+        svg.addEventListener('pointermove', zeigen)
+        svg.addEventListener('pointerdown', zeigen)
+        svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; if (aktiv) aktiv.setAttribute('stroke', 'none'); aktiv = null })
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_kurve_grafik() {
+    //----------------------------------------------------------------------------------------------------
+    show_kurve = !show_kurve
+    kurve_grafik_aktualisieren()
+}
+
 export function set_artboard_hoehe() {
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (!shadow) return;
@@ -1225,6 +1331,7 @@ export function drawsystem(svg_id = 'artboard') {
 
     if (svg_id === 'artboard') set_artboard_hoehe();
     if (two === null) return;
+    if (svg_id === 'artboard') kurve_grafik_aktualisieren();
     if (svg_id === 'artboard' && !grafik_hat_inhalt) return;
 
     let show_selection = true;
@@ -5692,6 +5799,7 @@ window.addEventListener('draw_bodenpressung_grafik', draw_bodenpressung_grafik);
 window.addEventListener('draw_dyn_eigenformen_grafik', draw_dyn_eigenformen_grafik);
 window.addEventListener('draw_dyn_animate_eigenformen_grafik', draw_dyn_animate_eigenformen_grafik);
 window.addEventListener('draw_knotenmassen_grafik', draw_knotenmassen_grafik);
+window.addEventListener('draw_kurve_grafik', draw_kurve_grafik);
 
 window.addEventListener('scale_factor', scale_factor);
 window.addEventListener('reset_webgl', reset_grafik);

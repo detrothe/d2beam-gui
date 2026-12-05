@@ -3,7 +3,7 @@ import { property, customElement } from 'lit/decorators.js';
 import { msg, localized, updateWhenLocaleChanges } from '@lit/localize';
 
 import { SlCheckbox, SlRange } from '@shoelace-style/shoelace';
-import { stadyn, System, THIIO_flag } from '../pages/rechnen';
+import { stadyn, System, THIIO_flag, matprop_flag } from '../pages/rechnen';
 import { reset_dyn_eigenformen } from '../pages/grafik';
 
 
@@ -275,6 +275,11 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_stabvorverformung" @sl-change="${this._checkbox_stabvorverformung}"></sl-checkbox>
             </div>
 
+            <div class="item1 zeile zeile_kurve">${msg('Last-Verformungs-Kurve')}</div>
+            <div class="zeile zeile_kurve">
+               <sl-checkbox id="id_kurve" checked @sl-change="${this._checkbox_kurve}"></sl-checkbox>
+            </div>
+
             <div class="item1 zeile zeile_basics">${msg('Skalierung')}</div>
             <div class="zeile zeile_basics">
                <sl-range min="0.1" max="2.5" step="0.1" value="1.0" id="id_skalierung" @sl-change="${this._range_skalierung}"></sl-range>
@@ -381,6 +386,7 @@ export class drControlPanel extends LitElement {
             if (THIIO_flag !== 0 && !this.show_main) {
                 this.showController_thiio(true);
             }
+            this.showController(!this.show_main && (THIIO_flag !== 0 || matprop_flag > 0), 'kurve');
 
             if (System !== 0) {   // Fachwerk: keine Querkraft und kein Moment
                 this.showController(false, 'V');
@@ -505,6 +511,9 @@ export class drControlPanel extends LitElement {
 
     }
 
+    _checkbox_kurve() {
+        window.dispatchEvent(new Event("draw_kurve_grafik"));
+    }
     _checkbox_lasten() {
         let el = this.shadowRoot?.getElementById('id_lasten') as SlCheckbox;
         if (el) {
@@ -797,6 +806,8 @@ export class drControlPanel extends LitElement {
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_systemlinien') as SlCheckbox;
         el.checked = true;
+        el = this.shadowRoot?.getElementById('id_kurve') as SlCheckbox;
+        el.checked = true;
 
         this.onlyHeader();
         this.showHeader_optionen(false);
@@ -856,6 +867,7 @@ export function show_controller_results(wert: boolean) {
 
             if (THIIO_flag === 0) (shad).showController_thiio(false);
             else (shad).showController_thiio(true);
+            (shad).showController(wert && (THIIO_flag !== 0 || matprop_flag > 0), 'kurve');
 
         }
     }

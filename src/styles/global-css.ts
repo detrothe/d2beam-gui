@@ -345,6 +345,49 @@ export const global_css = css`
       color: #f1f1f1;
    }
 
+   #id_kurve_grafik {
+      position: absolute;
+      bottom: 1rem;
+      right: 0.5rem;
+      z-index: 5;
+      width: min(26rem, 55%);
+      background: white;
+      color: black;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      padding: 0.25rem;
+      font-size: 0.875rem;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+   }
+   #id_kurve_grafik svg {
+      display: block;
+      width: 100%;
+      height: auto;
+   }
+   #id_kurve_grafik .kurve_kopf {
+      padding: 0.125rem 0.25rem;
+      cursor: move;
+      touch-action: none;
+      user-select: none;
+      background: #eee;
+      border-radius: 3px;
+   }
+   #id_kurve_grafik .kurve_text {
+      padding: 0 0.25rem;
+   }
+   #id_kurve_grafik .kurve_tip {
+      position: absolute;
+      z-index: 6;
+      max-width: 18rem;
+      padding: 0.25rem 0.4rem;
+      background: #333;
+      color: #fff;
+      border-radius: 3px;
+      font-size: 0.8125rem;
+      white-space: pre-line;
+      pointer-events: none;
+   }
+
    #id_button_pan_grafik {
       position: absolute;
       bottom: 1rem;
