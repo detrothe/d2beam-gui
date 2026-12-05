@@ -544,6 +544,8 @@ export class drHaupt extends LitElement {
           <button id="id_button_pan_grafik">Pan</button>
           <!-- Last-Verformungs-Kurve der gewählten Kombination (Laststeigerung), grafik.ts kurve_grafik_aktualisieren() -->
           <div id="id_kurve_grafik" style="display:none"></div>
+          <!-- Legende der Federzustände (plastisch, nichtlinearer Ast, ausgefallen), grafik.ts draw_federzustaende() -->
+          <div id="id_legende_federn" style="display:none"></div>
 
           <div id="artboard" style="margin:0;padding:0;background-color:#ffffff;min-height:80vh;overflow:hidden;"></div>
           <div id="svg_artboard" style="margin:0;padding:0;display:none"></div>

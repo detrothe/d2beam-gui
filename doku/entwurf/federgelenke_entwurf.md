@@ -400,6 +400,13 @@ Federmodell wechseln. Beides geht über den Undo-Verlauf.
 Federgelenk mit eigenem Symbol (Spirale für M, Wegfeder für N/V). Im Ergebnis: offene (plastische) Gelenke
 farbig wie bei den Koppelfedern (`grafik.ts`, `kphi_is_plastic`).
 
+**Umsetzung:** Im Tab Ergebnisse zeigt `draw_federzustaende()` (`grafik.ts`) bei nichtlinearen
+Materialeigenschaften den Zustand der Federn in der gewählten Kombination: M-Gelenk als gefärbter Gelenkkreis,
+N- und V-Gelenk sowie Knotenfedern als kleine Marke daneben. Rot = plastisch, orange = Polygon nach dem ersten Ast
+(Ast ±2, … oder nach dem letzten Punkt), weißer Kreis mit rotem Kreuz = ausgefallen bzw. unwirksam (F = 0, auch
+„ohne Ast“ und abgehobene Lagerfedern). Oben rechts steht eine Legende mit den vorkommenden Zuständen. Die Zustände
+kommen aus `get_gelenkfeder_werte()` bzw. `get_knotenfeder_werte()`, also je Kombination wie in den Tabellen.
+
 ## Dateiformat
 
 Neue Version 7:

@@ -3364,6 +3364,18 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Knoten <x id="0" equiv-text="${this.nod + 1}"/></source>
   <target>nœud <x id="0" equiv-text="${this.nod + 1}"/></target>
 </trans-unit>
+<trans-unit id="s28423892ea31a8ed">
+  <source>Kennlinie nach dem ersten Ast</source>
+  <target>courbe caractéristique au-delà de la première branche</target>
+</trans-unit>
+<trans-unit id="sa7a7d9bf8cabf5d0">
+  <source>ausgefallen bzw. unwirksam (F = 0)</source>
+  <target>hors service ou inactif (F = 0)</target>
+</trans-unit>
+<trans-unit id="s809ef2d5238d3b97">
+  <source>Größe ändern</source>
+  <target>Redimensionner</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

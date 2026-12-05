@@ -3364,6 +3364,18 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Knoten <x id="0" equiv-text="${this.nod + 1}"/></source>
   <target>nodo <x id="0" equiv-text="${this.nod + 1}"/></target>
 </trans-unit>
+<trans-unit id="s28423892ea31a8ed">
+  <source>Kennlinie nach dem ersten Ast</source>
+  <target>curva caratteristica oltre il primo ramo</target>
+</trans-unit>
+<trans-unit id="sa7a7d9bf8cabf5d0">
+  <source>ausgefallen bzw. unwirksam (F = 0)</source>
+  <target>fuori servizio o inattiva (F = 0)</target>
+</trans-unit>
+<trans-unit id="s809ef2d5238d3b97">
+  <source>Größe ändern</source>
+  <target>Ridimensiona</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

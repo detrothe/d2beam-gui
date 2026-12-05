@@ -361,8 +361,16 @@ export const global_css = css`
    }
    #id_kurve_grafik svg {
       display: block;
-      width: 100%;
-      height: auto;
+   }
+   #id_kurve_grafik .kurve_groesse {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 16px;
+      height: 16px;
+      cursor: nwse-resize;
+      touch-action: none;
+      background: linear-gradient(135deg, transparent 0 50%, #999 50% 58%, transparent 58% 70%, #999 70% 78%, transparent 78%);
    }
    #id_kurve_grafik .kurve_kopf {
       padding: 0.125rem 0.25rem;
@@ -386,6 +394,25 @@ export const global_css = css`
       font-size: 0.8125rem;
       white-space: pre-line;
       pointer-events: none;
+   }
+
+   #id_legende_federn {
+      position: absolute;
+      top: 3.2rem;
+      right: 0.5rem;
+      z-index: 5;
+      background: rgb(255 255 255 / 0.85);
+      color: black;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 0.2rem 0.4rem;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      pointer-events: none;
+   }
+   #id_legende_federn svg {
+      vertical-align: middle;
+      margin-right: 0.3rem;
    }
 
    #id_button_pan_grafik {

@@ -2,7 +2,7 @@
 //console.log("in grafik 0")
 import { sg_zeilen } from "./extremwerte";
 import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext } from "./ausgabe";
-import { laststeigerung } from "./rechnen";
+import { laststeigerung, type TLaststeigerung } from "./rechnen";
 import { el_gruppe, el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import Two from 'two.js'
@@ -93,6 +93,7 @@ let hover_stab = -1;                // Nummer dieses Stabes (elNo), -1 = keine
 let drawPanel = 0
 let draw_lastfall = 1
 let show_kurve = true                    // Last-Verformungs-Kurve (Bedienfeld)
+const kurve_groesse = { b: 0, h: 0 }     // vom Anwender gewählte Breite des Kastens und Höhe der Kurve in px (0 = Standard)
 let draw_eigenform = 1
 let draw_dyn_eigenform = 1
 
@@ -562,6 +563,8 @@ export function ergebnisse_grafik_loeschen() {
 
     grafik_hat_inhalt = false;
     kurve_grafik_aktualisieren();
+    const leg = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_legende_federn') as HTMLDivElement | null
+    if (leg) leg.style.display = 'none'
 
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (!shadow) return;
@@ -1210,10 +1213,104 @@ function sg_starre_enden(ielem: number, iLastf: number, art: number): number[] |
 // Grafikfläche im Tab Ergebnisse von Anfang an (auch vor dem ersten Rechnen) bis zum unteren Rand;
 // gleiche Höhe wie die gezeichnete Grafik in drawsystem()
 //--------------------------------------------------------------------------------------------------------
+type TFederKlasse = '' | 'plastisch' | 'nichtlinear' | 'aus'
+
+const FARBE_PLASTISCH = '#d00000', FARBE_NICHTLINEAR = '#ff8c00'
+
+function feder_klasse(zustand: string, ausgefallen = false): TFederKlasse {
+    //----------------------------------------------------------------------------------------------------
+    // Zustand einer nichtlinearen Feder (Federgelenk oder Knotenfeder) für die Ergebnisgrafik
+    if (ausgefallen || zustand === msg('ausgefallen') || zustand === msg('ohne Ast')) return 'aus'
+    if (zustand === msg('plastisch')) return 'plastisch'
+    if (zustand === msg('nach letztem Punkt')) return 'nichtlinear'
+    const ast = zustand.startsWith(msg('Ast') + ' ') ? Number(zustand.slice(msg('Ast').length + 1)) : NaN
+    if (Number.isFinite(ast) && Math.abs(ast) >= 2) return 'nichtlinear'
+    return ''
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_federmarke(two: Two, x: number, z: number, radius: number, klasse: TFederKlasse) {
+    //----------------------------------------------------------------------------------------------------
+    // gefüllter Kreis (rot plastisch, orange nichtlinearer Ast), ausgefallen: weißer Kreis mit rotem Kreuz
+    const kreis = two.makeCircle(x, z, radius, 16)
+    kreis.fill = klasse === 'plastisch' ? FARBE_PLASTISCH : klasse === 'nichtlinear' ? FARBE_NICHTLINEAR : '#ffffff'
+    kreis.stroke = '#000000'
+    kreis.linewidth = 2 / devicePixelRatio
+    if (klasse === 'aus') {
+        const d = radius * 0.75
+        for (const [a, b] of [[1, 1], [1, -1]]) {
+            const l = two.makeLine(x - a * d, z - b * d, x + a * d, z + b * d)
+            l.stroke = FARBE_PLASTISCH
+            l.linewidth = 2.5 / devicePixelRatio
+        }
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_federzustaende(two: Two) {
+    //----------------------------------------------------------------------------------------------------
+    // Zustand der nichtlinearen Federgelenke und Knotenfedern in der gewählten Kombination (nur nichtlineare
+    // Materialeigenschaften): M-Gelenk als gefärbter Gelenkkreis, N/V-Gelenk und Knotenfeder als Marke daneben.
+    // Dazu eine Legende oben rechts (HTML), wenn mindestens eine Marke gezeichnet wurde.
+    const legende = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_legende_federn') as HTMLDivElement | null
+    const gefunden = new Set<TFederKlasse>()
+    if (flag_eingabe !== 0 && matprop_flag > 0 && draw_lastfall >= 1 && draw_lastfall <= nkombinationen) {
+        const index = draw_lastfall - 1
+        const radius = 8 / devicePixelRatio, a = 10 / devicePixelRatio, r_klein = 6 / devicePixelRatio
+        for (let ielem = 0; ielem < nelem; ielem++) {
+            if (!stab[ielem].isActive || typeof element[ielem].get_gelenkfeder_werte !== 'function') continue
+            const werte = element[ielem].get_gelenkfeder_werte(index, true)
+            if (werte.length === 0) continue
+            const si = stab[ielem].sinus, co = stab[ielem].cosinus
+            const aL = stab[ielem].aL, aR = stab[ielem].aR
+            for (const w of werte) {
+                if (!w.nichtlinear) continue
+                const klasse = feder_klasse(w.zustand)
+                if (klasse === '') continue
+                gefunden.add(klasse)
+                const anfang = w.i < 3
+                const xe = anfang ? stab[ielem].x1 + co * aL : stab[ielem].x2 - co * aR
+                const ze = anfang ? stab[ielem].z1 + si * aL : stab[ielem].z2 - si * aR
+                const dist = ((anfang ? aL : aR) > 0.0 ? radius : a + radius) * (anfang ? 1 : -1)
+                const x = tr.xPix(xe) + co * dist, z = tr.zPix(ze) + si * dist
+                if (w.i % 3 === 2) draw_federmarke(two, x, z, radius, klasse)
+                else {
+                    const q = (w.i % 3 === 1 ? 1 : -1) * 18 / devicePixelRatio     // V auf der einen, N auf der anderen Seite
+                    draw_federmarke(two, x - si * q, z + co * q, r_klein, klasse)
+                }
+            }
+        }
+        const versatz = [[-20, -12], [12, 20], [16, -16]]
+        for (let ie = 0; ie < element.length; ie++) {
+            if (!element[ie]?.isActive || typeof element[ie].get_knotenfeder_werte !== 'function') continue
+            for (const w of element[ie].get_knotenfeder_werte(index)) {
+                const klasse = feder_klasse(w.zustand, w.ausgefallen)
+                if (klasse === '') continue
+                gefunden.add(klasse)
+                const [dx, dz] = versatz[w.richtung]
+                draw_federmarke(two, tr.xPix(node[w.nod].x) + dx / devicePixelRatio, tr.zPix(node[w.nod].z) + dz / devicePixelRatio, r_klein, klasse)
+            }
+        }
+    }
+    if (!legende) return
+    if (gefunden.size === 0) { legende.style.display = 'none'; legende.replaceChildren(); return }
+    const marke = (fill: string, kreuz: boolean) => `<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="${fill}" stroke="black" stroke-width="1.2"/>`
+        + (kreuz ? `<path d="M4 4 L10 10 M10 4 L4 10" stroke="${FARBE_PLASTISCH}" stroke-width="1.8"/>` : '') + `</svg>`
+    const zeilen: string[] = []
+    if (gefunden.has('plastisch')) zeilen.push(marke(FARBE_PLASTISCH, false) + msg('plastisch'))
+    if (gefunden.has('nichtlinear')) zeilen.push(marke(FARBE_NICHTLINEAR, false) + msg('Kennlinie nach dem ersten Ast'))
+    if (gefunden.has('aus')) zeilen.push(marke('#ffffff', true) + msg('ausgefallen bzw. unwirksam (F = 0)'))
+    legende.innerHTML = zeilen.map((t) => `<div>${t}</div>`).join('')
+    legende.style.display = 'block'
+}
+
+//--------------------------------------------------------------------------------------------------------
 function kurve_grafik_aktualisieren() {
     //----------------------------------------------------------------------------------------------------
     // Last-Verformungs-Kurve der gewählten Kombination über der Grafik (nur nichtlinear mit Laststeigerung,
-    // abschaltbar im Bedienfeld). Der Kasten lässt sich an der Kopfzeile verschieben, die Lage bleibt erhalten.
+    // abschaltbar im Bedienfeld). Der Kasten lässt sich an der Kopfzeile verschieben und an der Ecke unten rechts
+    // in der Größe ändern; Lage und Größe bleiben erhalten. Das SVG wird in Pixelgröße neu erzeugt, damit die
+    // Schrift beim Vergrößern gleich groß bleibt.
     const box = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kurve_grafik') as HTMLDivElement | null
     if (!box) return
     const ls = (THIIO_flag !== 0 || matprop_flag > 0) && grafik_hat_inhalt && draw_lastfall >= 1 ? laststeigerung[draw_lastfall - 1] : null
@@ -1224,11 +1321,26 @@ function kurve_grafik_aktualisieren() {
     }
     box.innerHTML = `<div class="kurve_kopf"><b>${msg('Last-Verformungs-Kurve')}</b> ${msg('Kombination')} ${draw_lastfall}</div>`
         + laststeigerung_ergebnistext(ls).map((t) => `<div class="kurve_text">${t}</div>`).join('')
-        + kurve_svg(ls, 420, 270, '', false)
+        + `<div class="kurve_bild"></div>`
         + `<div class="kurve_tip" style="display:none"></div>`
+        + `<div class="kurve_groesse" title="${msg('Größe ändern')}"></div>`
     box.style.display = 'block'
-    kurve_box_einrichten(box)
+    if (kurve_groesse.b > 0) box.style.width = kurve_groesse.b + 'px'
+    kurve_svg_zeichnen(box, ls)
+    kurve_box_einrichten(box, ls)
     kurve_box_begrenzen(box)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function kurve_svg_zeichnen(box: HTMLDivElement, ls: TLaststeigerung) {
+    //----------------------------------------------------------------------------------------------------
+    // SVG so breit wie der Kasten, Höhe vom Anwender (sonst Seitenverhältnis 420 : 270), Tooltip neu anbinden
+    const bild = box.querySelector('.kurve_bild') as HTMLDivElement | null
+    if (!bild) return
+    const B = Math.max(200, Math.round(bild.clientWidth || 420))
+    const H = kurve_groesse.h > 0 ? kurve_groesse.h : Math.round(B * 270 / 420)
+    bild.innerHTML = kurve_svg(ls, B, H, `width="${B}" height="${H}"`, false)
+    kurve_tooltip_einrichten(box)
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1245,22 +1357,28 @@ function kurve_box_begrenzen(box: HTMLDivElement) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-function kurve_box_einrichten(box: HTMLDivElement) {
+function kurve_box_links_oben(box: HTMLDivElement) {
     //----------------------------------------------------------------------------------------------------
-    // Ziehen an der Kopfzeile, Tooltip an den Kurvenpunkten (sofort, Fangweite 16 px)
+    // Lage von bottom/right auf left/top umstellen (vor dem Ziehen oder Vergrößern)
+    const parent = box.parentElement!
+    const rb = box.getBoundingClientRect(), rp = parent.getBoundingClientRect()
+    box.style.left = (rb.left - rp.left) + 'px'; box.style.top = (rb.top - rp.top) + 'px'
+    box.style.right = 'auto'; box.style.bottom = 'auto'
+}
+
+//--------------------------------------------------------------------------------------------------------
+function kurve_box_einrichten(box: HTMLDivElement, ls: TLaststeigerung) {
+    //----------------------------------------------------------------------------------------------------
+    // Ziehen an der Kopfzeile, Größe ändern an der Ecke unten rechts (Maus, Stift und Finger)
     const kopf = box.querySelector('.kurve_kopf') as HTMLDivElement | null
-    const svg = box.querySelector('svg') as SVGSVGElement | null
-    const tip = box.querySelector('.kurve_tip') as HTMLDivElement | null
+    const ecke = box.querySelector('.kurve_groesse') as HTMLDivElement | null
 
     if (kopf) {
         let x0 = 0, y0 = 0, l0 = 0, t0 = 0, ziehen = false
         kopf.addEventListener('pointerdown', (ev) => {
             ev.preventDefault(); ev.stopPropagation()
-            const parent = box.parentElement!
-            const rb = box.getBoundingClientRect(), rp = parent.getBoundingClientRect()
-            // von bottom/right auf left/top umstellen
-            l0 = rb.left - rp.left; t0 = rb.top - rp.top
-            box.style.left = l0 + 'px'; box.style.top = t0 + 'px'; box.style.right = 'auto'; box.style.bottom = 'auto'
+            kurve_box_links_oben(box)
+            l0 = parseFloat(box.style.left); t0 = parseFloat(box.style.top)
             x0 = ev.clientX; y0 = ev.clientY; ziehen = true
             kopf.setPointerCapture(ev.pointerId)
         })
@@ -1275,6 +1393,39 @@ function kurve_box_einrichten(box: HTMLDivElement) {
         kopf.addEventListener('pointercancel', ende)
     }
 
+    if (ecke) {
+        let x0 = 0, y0 = 0, b0 = 0, h0 = 0, aendern = false
+        ecke.addEventListener('pointerdown', (ev) => {
+            ev.preventDefault(); ev.stopPropagation()
+            kurve_box_links_oben(box)
+            const svg = box.querySelector('.kurve_bild svg') as SVGSVGElement | null
+            b0 = box.offsetWidth; h0 = svg ? Number(svg.getAttribute('height')) : 270
+            x0 = ev.clientX; y0 = ev.clientY; aendern = true
+            ecke.setPointerCapture(ev.pointerId)
+        })
+        ecke.addEventListener('pointermove', (ev) => {
+            if (!aendern) return
+            const parent = box.parentElement!
+            const l = parseFloat(box.style.left), t = parseFloat(box.style.top)
+            const b = Math.min(Math.max(240, b0 + ev.clientX - x0), parent.clientWidth - l)
+            box.style.width = b + 'px'
+            const rest = box.offsetHeight - (Number((box.querySelector('.kurve_bild svg') as SVGSVGElement | null)?.getAttribute('height')) || 0)
+            const h = Math.min(Math.max(140, h0 + ev.clientY - y0), parent.clientHeight - t - rest)
+            kurve_groesse.b = b; kurve_groesse.h = Math.round(h)
+            kurve_svg_zeichnen(box, ls)
+        })
+        const ende = (ev: PointerEvent) => { aendern = false; if (ecke.hasPointerCapture(ev.pointerId)) ecke.releasePointerCapture(ev.pointerId) }
+        ecke.addEventListener('pointerup', ende)
+        ecke.addEventListener('pointercancel', ende)
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function kurve_tooltip_einrichten(box: HTMLDivElement) {
+    //----------------------------------------------------------------------------------------------------
+    // Tooltip an den Kurvenpunkten (sofort, Fangweite 16 px)
+    const svg = box.querySelector('.kurve_bild svg') as SVGSVGElement | null
+    const tip = box.querySelector('.kurve_tip') as HTMLDivElement | null
     if (svg && tip) {
         const punkte = Array.from(svg.querySelectorAll('.kurvenpunkt')) as SVGCircleElement[]
         let aktiv: SVGCircleElement | null = null
@@ -2944,6 +3095,8 @@ export function drawsystem(svg_id = 'artboard') {
         draw_gelenke(two);
         draw_FW_gelenke(two);
     }
+
+    if (show_selection) draw_federzustaende(two);
 
     // Koppelfedern darstellen
 

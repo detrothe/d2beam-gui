@@ -3365,6 +3365,18 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Knoten <x id="0" equiv-text="${this.nod + 1}"/></source>
   <target>nudo <x id="0" equiv-text="${this.nod + 1}"/></target>
 </trans-unit>
+<trans-unit id="s28423892ea31a8ed">
+  <source>Kennlinie nach dem ersten Ast</source>
+  <target>curva característica más allá de la primera rama</target>
+</trans-unit>
+<trans-unit id="sa7a7d9bf8cabf5d0">
+  <source>ausgefallen bzw. unwirksam (F = 0)</source>
+  <target>fuera de servicio o inactivo (F = 0)</target>
+</trans-unit>
+<trans-unit id="s809ef2d5238d3b97">
+  <source>Größe ändern</source>
+  <target>Cambiar tamaño</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
