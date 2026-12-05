@@ -126,9 +126,13 @@ App-Test t24 (fallender Ast am Kragarm, Plateau beim eingespannten Träger und b
 
 **Kurve im Tab Ergebnisse:** Für die gewählte Kombination steht die Last-Verformungs-Kurve in einem Kasten unten
 rechts über der Grafik (mit den Ergebniszeilen), abschaltbar im Bedienfeld („Last-Verformungs-Kurve“, nur bei
-nichtlinearer Rechnung sichtbar). Der Kasten lässt sich an der Kopfzeile verschieben (die Lage bleibt beim Wechsel der Kombination).
-Die Punkte zeigen beim Darüberfahren sofort (eigener Tooltip, Fangweite 16 px) Schritt, $\lambda$,
-Kontrollverschiebung und Ereignisse; der Endzustand ist rot, der Höchstwert ist an beiden Achsen gestrichelt
+nichtlinearer Rechnung sichtbar). Der Kasten liegt über Bedienfeld und Knöpfen und lässt sich überall außer auf der
+Kurve verschieben (Kopfzeile und Ergebniszeilen). Die Lage wird relativ zum freien Platz gespeichert, sie bleibt beim
+Wechsel der Kombination und beim Drehen des Geräts erhalten. Mit der Maus zeigen die Punkte beim Darüberfahren sofort
+(eigener Tooltip, Fangweite 16 px) Schritt, $\lambda$, Kontrollverschiebung und Ereignisse. Mit Finger oder Stift
+gibt es stattdessen einen Schiebe-Cursor: Eine senkrechte Linie steht auf einem Kurvenpunkt, Wischen irgendwo über
+der Kurve schiebt sie um den Fingerweg (wie ein Touchpad, auch am Rand erreicht man alle Punkte), Antippen setzt sie
+auf den nächsten Punkt; die Werte stehen über der Kurve, nicht unter dem Finger. Der Endzustand ist rot, der Höchstwert ist an beiden Achsen gestrichelt
 markiert und an der Verschiebungsachse beschriftet. Das SVG erzeugt `kurve_svg()` in
 `ausgabe.ts` für Ausdruck und Grafik gemeinsam; gezeigt wird die Kurve, sobald die letzte Kombination der Kette
 mehr als einen Schritt hat (auch „voll in $n$ Schritten“).
@@ -465,6 +469,13 @@ Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
 8. **Laststeigerung über Kombinationen mit Ausgangszustand** (wie ETABS: nichtlinearer Lastfall setzt einen
    anderen fort), nicht über Häkchen „steigern“ je Lastfall. Damit sind beide Fälle abgedeckt (alles steigern; feste
    Lasten zuerst, dann nur veränderliche steigern), und Bauzustände sowie FNA können später darauf aufbauen.
+9. **Lasten auf ausgefallenen Fachwerkstäben** („nur Zug“, „nur Druck“; entschieden am 5. Dezember 2026): Der
+   Stab trägt nichts mehr, seine Elementlasten gehen trotzdem ins System. Der Queranteil geht wie beim
+   Einfeldträger auf beide Knoten. Der Längsanteil geht ganz an den Knoten, an dem der Stab hängt („nur Zug“,
+   $N \ge 0$) bzw. auf dem er steht („nur Druck“, $N \le 0$). Der Stab zeigt diesen Verlauf von $N$ und $V$, am
+   anderen Ende ist $N = 0$. Temperatur, Vorspannung, Spannschloss und Knotenverformung des Stabes entfallen.
+   Umgesetzt in `truss.ts` (`lasten_ausgefallen`, `stabendkraefte_ausgefallen`) und `lasten_addieren` in
+   `rechnen.ts`, App-Test t25.
 
 # Noch offen
 

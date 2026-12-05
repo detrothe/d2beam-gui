@@ -608,6 +608,22 @@ PRUEFUNGEN.append(('t24c_weg_rahmen_kette', 'Rahmen-Kette: Lagermoment Fuß link
                    lambda z: wert(z, 'Lagerreaktionen', '1', 3, '## Kombination 2')))
 
 
+# T25: Lasten auf ausgefallenen Stäben "nur Zug"/"nur Druck" (Handrechnung: Momente um A, Knotengleichgewicht);
+# quer 4 kN je Ende, längs 8 kN ganz an den Knoten, an dem der Stab hängt (nur Zug) bzw. steht (nur Druck)
+for _m, _aus, _werte in (('t25a_fw_last_nur_zug', 5, ((1, -8.49), (2, -108.49), (3, -102.83), (4, 141.42))),
+                         ('t25b_fw_last_nur_druck', 4, ((1, 97.17), (2, -2.83), (3, 2.83), (5, -141.42)))):
+    for _kn, _sp, _soll in (('3', 2, -88.69), ('4', 2, 111.31)):
+        PRUEFUNGEN.append((_m, f'Lagerkraft Az Knoten {_kn} [kN]', _soll, 0.006, lambda z, k=_kn, sp=_sp: wert(z, 'Lagerreaktionen', k, sp)))
+    for _el, _soll in _werte:
+        PRUEFUNGEN.append((_m, f'Normalkraft Stab {_el} [kN]', _soll, 0.006, lambda z, el=_el: zahl(tabelle(z, 'Stabendkräfte')[el - 1][1])))
+    _vz = 1.0 if _aus == 5 else -1.0
+    PRUEFUNGEN.append((_m, f'ausgefallener Stab {_aus}: Na [kN]', 8.0 * _vz, 0.006, lambda z, el=_aus: zahl(tabelle(z, 'Stabendkräfte')[el - 1][1])))
+    PRUEFUNGEN.append((_m, f'ausgefallener Stab {_aus}: Ne [kN]', 0.0, 0.006, lambda z, el=_aus: zahl(tabelle(z, 'Stabendkräfte')[el - 1][3])))
+    PRUEFUNGEN.append((_m, f'ausgefallener Stab {_aus}: Va [kN]', 4.0, 0.006, lambda z, el=_aus: zahl(tabelle(z, 'Stabendkräfte')[el - 1][2])))
+    PRUEFUNGEN.append((_m, f'ausgefallener Stab {_aus}: N in Stabmitte [kN]', 4.0 * _vz, 0.006,
+                       lambda z, el=_aus: zahl(tabelle(z, '', el)[5][1])))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

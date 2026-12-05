@@ -4534,6 +4534,16 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
         for (ielem = 0; ielem < nelemTotal; ielem++) {
 
+            if (el[ielem].isActive && el[ielem].is_plastic) {
+                // ausgefallener FW-Stab „nur Zug“/„nur Druck“: Streckenlasten als Ersatzlasten an die Knoten
+                const r = el[ielem].lasten_ausgefallen(kombiTabelle[iKomb - 1])
+                for (j = 0; j < el[ielem].neqeG; j++) {
+                    lmj = el[ielem].lm[j]
+                    if (lmj >= 0) Rv[lmj] = Rv[lmj] - r[j]
+                }
+                continue
+            }
+
             if (el[ielem].isActive && !el[ielem].is_plastic) {
 
                 //console.log("ELEMENTLASTEN,ielem", ielem)

@@ -345,12 +345,18 @@ export const global_css = css`
       color: #f1f1f1;
    }
 
+   /* Kurvenkasten über Bedienfeld und Knöpfen (z-index 90), damit er beim Verschieben erreichbar bleibt;
+      verschiebbar überall außer auf der Kurve (grafik.ts kurve_box_einrichten) */
    #id_kurve_grafik {
       position: absolute;
       bottom: 1rem;
       right: 0.5rem;
-      z-index: 5;
-      width: min(26rem, 55%);
+      z-index: 95;
+      cursor: move;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      width: min(26rem, max(55%, 18rem));
       background: white;
       color: black;
       border: 1px solid #aaa;
@@ -361,6 +367,8 @@ export const global_css = css`
    }
    #id_kurve_grafik svg {
       display: block;
+      cursor: default;
+      touch-action: none;
    }
    #id_kurve_grafik .kurve_groesse {
       position: absolute;
@@ -385,7 +393,7 @@ export const global_css = css`
    }
    #id_kurve_grafik .kurve_tip {
       position: absolute;
-      z-index: 6;
+      z-index: 96;
       max-width: 18rem;
       padding: 0.25rem 0.4rem;
       background: #333;

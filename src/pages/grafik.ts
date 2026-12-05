@@ -94,6 +94,8 @@ let drawPanel = 0
 let draw_lastfall = 1
 let show_kurve = true                    // Last-Verformungs-Kurve (Bedienfeld)
 const kurve_groesse = { b: 0, h: 0 }     // vom Anwender gewählte Breite des Kastens und Höhe der Kurve in px (0 = Standard)
+let kurve_lage: { fx: number, fy: number } | null = null   // relative Lage des verschobenen Kastens (null = unten rechts)
+let kurve_ls: TLaststeigerung | null = null                 // angezeigte Laststeigerung
 let draw_eigenform = 1
 let draw_dyn_eigenform = 1
 
@@ -1308,27 +1310,45 @@ function draw_federzustaende(two: Two) {
 function kurve_grafik_aktualisieren() {
     //----------------------------------------------------------------------------------------------------
     // Last-Verformungs-Kurve der gewählten Kombination über der Grafik (nur nichtlinear mit Laststeigerung,
-    // abschaltbar im Bedienfeld). Der Kasten lässt sich an der Kopfzeile verschieben und an der Ecke unten rechts
-    // in der Größe ändern; Lage und Größe bleiben erhalten. Das SVG wird in Pixelgröße neu erzeugt, damit die
-    // Schrift beim Vergrößern gleich groß bleibt.
+    // abschaltbar im Bedienfeld). Der Kasten lässt sich überall außerhalb der Kurve verschieben (Kopfzeile und
+    // Text) und an der Ecke unten rechts in der Größe ändern; Lage und Größe bleiben erhalten. Das SVG wird in
+    // Pixelgröße neu erzeugt, damit die Schrift beim Vergrößern gleich groß bleibt.
     const box = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kurve_grafik') as HTMLDivElement | null
     if (!box) return
     const ls = (THIIO_flag !== 0 || matprop_flag > 0) && grafik_hat_inhalt && draw_lastfall >= 1 ? laststeigerung[draw_lastfall - 1] : null
     if (!show_kurve || !kurve_zeigen(ls)) {
         box.style.display = 'none'
         box.replaceChildren()
+        kurve_ls = null
         return
     }
+    kurve_ls = ls
     box.innerHTML = `<div class="kurve_kopf"><b>${msg('Last-Verformungs-Kurve')}</b> ${msg('Kombination')} ${draw_lastfall}</div>`
         + laststeigerung_ergebnistext(ls).map((t) => `<div class="kurve_text">${t}</div>`).join('')
         + `<div class="kurve_bild"></div>`
         + `<div class="kurve_tip" style="display:none"></div>`
         + `<div class="kurve_groesse" title="${msg('Größe ändern')}"></div>`
     box.style.display = 'block'
-    if (kurve_groesse.b > 0) box.style.width = kurve_groesse.b + 'px'
+    kurve_box_platzieren(box)
     kurve_svg_zeichnen(box, ls)
     kurve_box_einrichten(box, ls)
-    kurve_box_begrenzen(box)
+    kurve_box_platzieren(box)
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function kurve_box_anpassen() {
+    //----------------------------------------------------------------------------------------------------
+    // nach einer Größenänderung des Fensters (Drehen des Geräts): Kasten wieder an seine relative Lage setzen,
+    // Kurve neu zeichnen, wenn sich die Breite geändert hat
+    const box = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kurve_grafik') as HTMLDivElement | null
+    if (!box || box.style.display === 'none' || !kurve_ls) return
+    kurve_box_platzieren(box)
+    const bild = box.querySelector('.kurve_bild') as HTMLDivElement | null
+    const svg = box.querySelector('.kurve_bild svg') as SVGSVGElement | null
+    if (bild && svg && Math.abs(Number(svg.getAttribute('width')) - Math.max(200, Math.round(bild.clientWidth))) > 1) {
+        kurve_svg_zeichnen(box, kurve_ls)
+        kurve_box_platzieren(box)
+    }
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1344,16 +1364,39 @@ function kurve_svg_zeichnen(box: HTMLDivElement, ls: TLaststeigerung) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-function kurve_box_begrenzen(box: HTMLDivElement) {
+function kurve_box_platzieren(box: HTMLDivElement) {
     //----------------------------------------------------------------------------------------------------
-    // verschobenen Kasten innerhalb der Grafik halten
-    if (box.style.left === '') return
+    // Breite (höchstens so breit wie die Grafik) und Lage des Kastens setzen. Die Lage wird relativ zum freien
+    // Platz gespeichert (0 = links/oben, 1 = rechts/unten), damit der Kasten nach dem Drehen des Geräts wieder an
+    // der entsprechenden Stelle steht und nicht am Rand hängen bleibt, an den ihn eine kurzzeitig kleine Grafik
+    // geschoben hat. Ohne Verschieben bleibt er unten rechts (CSS).
+    const parent = box.parentElement
+    if (!parent) return
+    if (kurve_groesse.b > 0) box.style.width = Math.min(kurve_groesse.b, parent.clientWidth) + 'px'
+    if (!kurve_lage) {
+        box.style.left = ''; box.style.top = ''; box.style.right = ''; box.style.bottom = ''
+        return
+    }
+    const maxL = Math.max(0, parent.clientWidth - box.offsetWidth)
+    const maxT = Math.max(0, parent.clientHeight - box.offsetHeight)
+    box.style.left = Math.round(kurve_lage.fx * maxL) + 'px'
+    box.style.top = Math.round(kurve_lage.fy * maxT) + 'px'
+    box.style.right = 'auto'; box.style.bottom = 'auto'
+}
+
+//--------------------------------------------------------------------------------------------------------
+function kurve_lage_merken(box: HTMLDivElement, l: number, t: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Lage left/top in px als relative Lage speichern (begrenzt auf die Grafik) und setzen
     const parent = box.parentElement
     if (!parent) return
     const maxL = Math.max(0, parent.clientWidth - box.offsetWidth)
     const maxT = Math.max(0, parent.clientHeight - box.offsetHeight)
-    box.style.left = Math.min(Math.max(0, parseFloat(box.style.left)), maxL) + 'px'
-    box.style.top = Math.min(Math.max(0, parseFloat(box.style.top)), maxT) + 'px'
+    kurve_lage = {
+        fx: maxL > 0 ? Math.min(Math.max(0, l), maxL) / maxL : 0,
+        fy: maxT > 0 ? Math.min(Math.max(0, t), maxT) / maxT : 0
+    }
+    kurve_box_platzieren(box)
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1369,30 +1412,34 @@ function kurve_box_links_oben(box: HTMLDivElement) {
 //--------------------------------------------------------------------------------------------------------
 function kurve_box_einrichten(box: HTMLDivElement, ls: TLaststeigerung) {
     //----------------------------------------------------------------------------------------------------
-    // Ziehen an der Kopfzeile, Größe ändern an der Ecke unten rechts (Maus, Stift und Finger)
-    const kopf = box.querySelector('.kurve_kopf') as HTMLDivElement | null
-    const ecke = box.querySelector('.kurve_groesse') as HTMLDivElement | null
-
-    if (kopf) {
+    // Ziehen am ganzen Kasten außer Kurve und Ecke (Kopfzeile und Text), Größe ändern an der Ecke unten rechts
+    // (Maus, Stift und Finger). Der Kasten selbst bleibt beim Neuzeichnen erhalten: Ziehen nur einmal anbinden.
+    if (!box.dataset.ziehen) {
+        box.dataset.ziehen = '1'
         let x0 = 0, y0 = 0, l0 = 0, t0 = 0, ziehen = false
-        kopf.addEventListener('pointerdown', (ev) => {
+        box.addEventListener('pointerdown', (ev) => {
+            const ziel = ev.target as HTMLElement
+            if (ziel.closest('.kurve_bild') || ziel.closest('.kurve_groesse')) return
             ev.preventDefault(); ev.stopPropagation()
             kurve_box_links_oben(box)
             l0 = parseFloat(box.style.left); t0 = parseFloat(box.style.top)
             x0 = ev.clientX; y0 = ev.clientY; ziehen = true
-            kopf.setPointerCapture(ev.pointerId)
+            box.setPointerCapture(ev.pointerId)
         })
-        kopf.addEventListener('pointermove', (ev) => {
+        box.addEventListener('pointermove', (ev) => {
             if (!ziehen) return
-            box.style.left = (l0 + ev.clientX - x0) + 'px'
-            box.style.top = (t0 + ev.clientY - y0) + 'px'
-            kurve_box_begrenzen(box)
+            kurve_lage_merken(box, l0 + ev.clientX - x0, t0 + ev.clientY - y0)
         })
-        const ende = (ev: PointerEvent) => { ziehen = false; if (kopf.hasPointerCapture(ev.pointerId)) kopf.releasePointerCapture(ev.pointerId) }
-        kopf.addEventListener('pointerup', ende)
-        kopf.addEventListener('pointercancel', ende)
+        const ende = (ev: PointerEvent) => {
+            if (!ziehen) return
+            ziehen = false
+            if (box.hasPointerCapture(ev.pointerId)) box.releasePointerCapture(ev.pointerId)
+        }
+        box.addEventListener('pointerup', ende)
+        box.addEventListener('pointercancel', ende)
     }
 
+    const ecke = box.querySelector('.kurve_groesse') as HTMLDivElement | null
     if (ecke) {
         let x0 = 0, y0 = 0, b0 = 0, h0 = 0, aendern = false
         ecke.addEventListener('pointerdown', (ev) => {
@@ -1414,7 +1461,12 @@ function kurve_box_einrichten(box: HTMLDivElement, ls: TLaststeigerung) {
             kurve_groesse.b = b; kurve_groesse.h = Math.round(h)
             kurve_svg_zeichnen(box, ls)
         })
-        const ende = (ev: PointerEvent) => { aendern = false; if (ecke.hasPointerCapture(ev.pointerId)) ecke.releasePointerCapture(ev.pointerId) }
+        const ende = (ev: PointerEvent) => {
+            if (!aendern) return
+            aendern = false
+            if (ecke.hasPointerCapture(ev.pointerId)) ecke.releasePointerCapture(ev.pointerId)
+            kurve_lage_merken(box, parseFloat(box.style.left), parseFloat(box.style.top))
+        }
         ecke.addEventListener('pointerup', ende)
         ecke.addEventListener('pointercancel', ende)
     }
@@ -1423,35 +1475,98 @@ function kurve_box_einrichten(box: HTMLDivElement, ls: TLaststeigerung) {
 //--------------------------------------------------------------------------------------------------------
 function kurve_tooltip_einrichten(box: HTMLDivElement) {
     //----------------------------------------------------------------------------------------------------
-    // Tooltip an den Kurvenpunkten (sofort, Fangweite 16 px)
+    // Werte an den Kurvenpunkten.
+    // Maus: Tooltip sofort am Punkt unter dem Zeiger (Fangweite 16 px).
+    // Finger und Stift: Schiebe-Cursor. Eine senkrechte Linie steht auf einem Kurvenpunkt; Wischen irgendwo über
+    // der Kurve schiebt sie um den Fingerweg nach links oder rechts (wie auf einem Touchpad, der Finger muss also
+    // nicht auf dem Punkt liegen und kann nachgesetzt werden). Antippen setzt sie auf den nächsten Punkt. Die
+    // Werte stehen über der Kurve (auf Kopf- und Textzeilen), also weder unter dem Finger noch auf der Kurve.
     const svg = box.querySelector('.kurve_bild svg') as SVGSVGElement | null
     const tip = box.querySelector('.kurve_tip') as HTMLDivElement | null
-    if (svg && tip) {
-        const punkte = Array.from(svg.querySelectorAll('.kurvenpunkt')) as SVGCircleElement[]
-        let aktiv: SVGCircleElement | null = null
-        const zeigen = (ev: PointerEvent) => {
-            let best: SVGCircleElement | null = null, dmin = 16.0
-            for (const p of punkte) {
-                const r = p.getBoundingClientRect()
-                const d = Math.hypot(ev.clientX - (r.left + r.width / 2), ev.clientY - (r.top + r.height / 2))
-                if (d < dmin) { dmin = d; best = p }
-            }
-            if (aktiv && aktiv !== best) aktiv.setAttribute('stroke', 'none')
-            aktiv = best
-            if (!best) { tip.style.display = 'none'; return }
-            best.setAttribute('stroke', 'black'); best.setAttribute('stroke-width', '1.5')
-            tip.textContent = best.dataset.tip ?? ''
-            tip.style.display = 'block'
-            const rb = box.getBoundingClientRect(), rp = best.getBoundingClientRect()
-            let x = rp.left + rp.width / 2 - rb.left + 10, y = rp.top - rb.top - tip.offsetHeight - 6
-            if (x + tip.offsetWidth > box.clientWidth) x = Math.max(0, rp.left - rb.left - tip.offsetWidth - 6)
-            if (y < 0) y = rp.bottom - rb.top + 6
-            tip.style.left = x + 'px'; tip.style.top = y + 'px'
-        }
-        svg.addEventListener('pointermove', zeigen)
-        svg.addEventListener('pointerdown', zeigen)
-        svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; if (aktiv) aktiv.setAttribute('stroke', 'none'); aktiv = null })
+    if (!svg || !tip) return
+    const punkte = Array.from(svg.querySelectorAll('.kurvenpunkt')) as SVGCircleElement[]
+    if (punkte.length === 0) return
+    const px = punkte.map((p) => Number(p.getAttribute('cx')))
+    const xmin = Math.min(...px), xmax = Math.max(...px)
+    let aktiv: SVGCircleElement | null = null
+
+    const markieren = (p: SVGCircleElement | null) => {
+        if (aktiv && aktiv !== p) aktiv.setAttribute('stroke', 'none')
+        aktiv = p
+        if (p) { p.setAttribute('stroke', 'black'); p.setAttribute('stroke-width', '1.5') }
     }
+    const verbergen = () => { tip.style.display = 'none'; markieren(null); linie.style.display = 'none' }
+    const tip_text = (p: SVGCircleElement) => { tip.textContent = p.dataset.tip ?? ''; tip.style.display = 'block' }
+
+    // Maus: Tooltip am Punkt
+    const zeigen_maus = (ev: PointerEvent) => {
+        let best: SVGCircleElement | null = null, dmin = 16.0
+        for (const p of punkte) {
+            const r = p.getBoundingClientRect()
+            const d = Math.hypot(ev.clientX - (r.left + r.width / 2), ev.clientY - (r.top + r.height / 2))
+            if (d < dmin) { dmin = d; best = p }
+        }
+        markieren(best)
+        if (!best) { tip.style.display = 'none'; return }
+        tip_text(best)
+        const rb = box.getBoundingClientRect(), rp = best.getBoundingClientRect()
+        let x = rp.left + rp.width / 2 - rb.left + 10, y = rp.top - rb.top - tip.offsetHeight - 6
+        if (x + tip.offsetWidth > box.clientWidth) x = Math.max(0, rp.left - rb.left - tip.offsetWidth - 6)
+        if (y < 0) y = rp.bottom - rb.top + 6
+        tip.style.left = x + 'px'; tip.style.top = y + 'px'
+    }
+
+    // Finger/Stift: Schiebe-Cursor
+    const H = Number(svg.getAttribute('height'))
+    const linie = document.createElementNS('http://www.w3.org/2000/svg', 'line')
+    linie.setAttribute('y1', '28'); linie.setAttribute('y2', String(H - 40))      // Kurvenbereich wie in kurve_svg()
+    linie.setAttribute('stroke', '#d02020'); linie.setAttribute('stroke-width', '1')
+    linie.style.display = 'none'
+    svg.insertBefore(linie, svg.firstChild)
+    let cx = px[px.length - 1]               // Cursor in SVG-Pixeln, anfangs am Endzustand
+    let x_start = 0, cx_start = 0, weg = 0, finger = false
+
+    const cursor_setzen = () => {
+        cx = Math.min(Math.max(cx, xmin), xmax)
+        let best = 0
+        for (let i = 1; i < px.length; i++) if (Math.abs(px[i] - cx) < Math.abs(px[best] - cx)) best = i
+        const p = punkte[best]
+        markieren(p)
+        linie.setAttribute('x1', String(px[best])); linie.setAttribute('x2', String(px[best]))
+        linie.style.display = ''
+        tip_text(p)
+        const rb = box.getBoundingClientRect(), rs = svg.getBoundingClientRect(), rp = p.getBoundingClientRect()
+        let x = rp.left + rp.width / 2 - rb.left - tip.offsetWidth / 2
+        x = Math.min(Math.max(0, x), box.clientWidth - tip.offsetWidth)
+        // über der Kurve; wenn dort kein Platz mehr im Fenster ist, unter der Kurve
+        const y = rs.top - tip.offsetHeight - 2 >= 0 ? rs.top - rb.top - tip.offsetHeight - 2 : rs.bottom - rb.top + 2
+        tip.style.left = x + 'px'; tip.style.top = y + 'px'
+    }
+    const svg_x = (client_x: number) => (client_x - svg.getBoundingClientRect().left) * (svg.viewBox.baseVal.width / svg.getBoundingClientRect().width || 1)
+
+    svg.addEventListener('pointerdown', (ev) => {
+        if (ev.pointerType === 'mouse') { zeigen_maus(ev); return }
+        ev.preventDefault(); ev.stopPropagation()
+        finger = true; x_start = ev.clientX; cx_start = cx; weg = 0
+        svg.setPointerCapture(ev.pointerId)
+        cursor_setzen()
+    })
+    svg.addEventListener('pointermove', (ev) => {
+        if (ev.pointerType === 'mouse') { zeigen_maus(ev); return }
+        if (!finger) return
+        weg = Math.max(weg, Math.abs(ev.clientX - x_start))
+        cx = cx_start + (ev.clientX - x_start)
+        cursor_setzen()
+    })
+    const finger_ende = (ev: PointerEvent) => {
+        if (!finger) return
+        finger = false
+        if (svg.hasPointerCapture(ev.pointerId)) svg.releasePointerCapture(ev.pointerId)
+        if (ev.type === 'pointerup' && weg < 6) { cx = svg_x(ev.clientX); cursor_setzen() }   // angetippt
+    }
+    svg.addEventListener('pointerup', finger_ende)
+    svg.addEventListener('pointercancel', finger_ende)
+    svg.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') verbergen() })
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1475,6 +1590,7 @@ export function set_artboard_hoehe() {
         h = document.documentElement.clientHeight - tab.getBoundingClientRect().bottom - 8 - pad.unten;
     }
     artboard.style.minHeight = Math.max(h, 100) + 'px';
+    kurve_box_anpassen();
 }
 
 //--------------------------------------------------------------------------------------------------------

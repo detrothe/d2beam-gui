@@ -777,10 +777,7 @@ export class CTruss extends CElement {
             if (this.stabtyp === 2) {   // nur Zug
                 //console.log("in nur Zugstab", ielem, iter, du*1000, this.FL[0], this.FL[2], this.edispL)
                 if (du < 0.0) {
-                    for (i = 0; i < 4; i++) {
-                        this.FL[i] = 0.0;
-                        this.F[i] = 0.0;
-                    }
+                    this.stabendkraefte_ausgefallen(kombiTabelle[iLastf - 1])
                     this.e_tang = 0.0
                     this.is_plastic = true
                     this.normalkraft = 0.0
@@ -800,10 +797,7 @@ export class CTruss extends CElement {
             if (this.stabtyp === 3) {   // nur Druck
                 //console.log("in nur Druckstab", ielem, iter, du*1000, this.FL[0], this.FL[2], this.edispL)
                 if (du > 0.0) {
-                    for (i = 0; i < 4; i++) {
-                        this.FL[i] = 0.0;
-                        this.F[i] = 0.0;
-                    }
+                    this.stabendkraefte_ausgefallen(kombiTabelle[iLastf - 1])
                     this.e_tang = 0.0
                     this.is_plastic = true
                     this.normalkraft = 0.0
@@ -833,6 +827,48 @@ export class CTruss extends CElement {
 
         //console.log("--- Bemessungsquerkraft",(ielem+1),this.VL,this.FL[0] * this.phiL, this.phiL)
         return this.FL;
+    }
+
+    //---------------------------------------------------------------------------------------------
+    lasten_ausgefallen(faktoren: number[]): number[] {
+        //-----------------------------------------------------------------------------------------
+        // Ersatzlasten eines ausgefallenen FW-Stabes „nur Zug“ bzw. „nur Druck“ (global, wie el_r mit den Faktoren
+        // der Kombination). Streckenlasten (art 0 bis 4) bleiben im System: der Queranteil geht wie beim
+        // Einfeldträger an beide Knoten, der Längsanteil ganz an den Knoten, an dem der Stab hängt (nur Zug, N >= 0)
+        // bzw. steht (nur Druck, N <= 0). Temperatur, Vorspannung, Spannschloss und vorgegebene Knotenverformungen
+        // erzeugen nur Normalkraft und entfallen.
+        const re = [0.0, 0.0, 0.0, 0.0]
+        for (let ieload = 0; ieload < neloads; ieload++) {
+            if (eload[ieload].element !== this.ielem || eload[ieload].art > 4) continue
+            const f = faktoren[eload[ieload].lf - 1] ?? 0.0
+            if (f === 0.0) continue
+            for (let i = 0; i < 4; i++) re[i] += eload[ieload].re[i] * f
+        }
+        const S = re[0] + re[2]            // = - Summe der Längslast (re sind Festeinspannkräfte)
+        const an_a = (this.stabtyp === 2) === (S < 0.0)      // nur Zug, Last Richtung e: am Anfang aufgehängt
+        re[0] = an_a ? S : 0.0
+        re[2] = an_a ? 0.0 : S
+        const r = [0.0, 0.0, 0.0, 0.0]
+        for (let j = 0; j < this.neqeG; j++) {
+            let sum = 0.0
+            for (let k = 0; k < 4; k++) sum += this.transU[k][j] * re[k]
+            r[j] = sum
+        }
+        return r
+    }
+
+    //---------------------------------------------------------------------------------------------
+    stabendkraefte_ausgefallen(faktoren: number[]) {
+        //-----------------------------------------------------------------------------------------
+        // Stabendkräfte eines ausgefallenen FW-Stabes: nur aus den Ersatzlasten, keine Steifigkeit
+        const r = this.lasten_ausgefallen(faktoren)
+        for (let i = 0; i < 4; i++) this.F[i] = r[i]
+        for (let i = 0; i < 4; i++) {
+            let sum = 0.0
+            for (let j = 0; j < this.neqe; j++) sum += this.transU[i][j] * this.F[j]
+            this.FL[i] = sum
+        }
+        for (let i = 0; i < 2; i++) this.FL[i] = -this.FL[i];     // Linke Seite Vorzeichen nach KGV
     }
 
     //---------------------------------------------------------------------------------------------

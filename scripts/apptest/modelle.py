@@ -397,4 +397,15 @@ m.lager(A, (1, 1, 1)); m.lager(E, (1, 1, 1))
 m.knotenlast(C, 1, 0.0, 100.0); m.knotenlast(B, 2, 10.0, 0.0)
 m.d["kombination_nl"] = [knl(), knl(ausgang=1, aufbringen="weg", n=10, kk="2", r=0, uz=40.0)]
 m.save("t24c_weg_rahmen_kette.d2beam")
+# T25: Lasten auf ausgefallenen Stäben "nur Zug"/"nur Druck" (wie t11, Streckenlast 2 kN/m global z auf beiden
+# Diagonalen): quer wie Einfeldträger auf beide Knoten, längs ganz an den Knoten, an dem der Stab hängt (nur Zug)
+# bzw. auf dem er steht (nur Druck); a) nur Zug, Stab 5 fällt aus, b) nur Druck, Stab 4 fällt aus
+for _typ, _name in ((2, "t25a_fw_last_nur_zug"), (3, "t25b_fw_last_nur_druck")):
+    m = M("t25", nlf=1, kombis=[["K1", "1"]]); m.d["matprop_flag"] = "1"; m.d["system"] = 1
+    C = m.knoten(0, 0); D = m.knoten(4, 0); A = m.knoten(0, 4); B = m.knoten(4, 4)
+    for (i, j, typ) in ((A, C, 1), (B, D, 1), (C, D, 1), (A, D, _typ), (C, B, _typ)):
+        st = m.stab(i, j); st["stabTyp"] = typ
+        if typ == _typ: m.streckenlast(st, 1, 1, 2.0, 2.0)
+    m.knotenlast(C, 1, 100.0, 0.0); m.lager(A, (1, 1, 0)); m.lager(B, (1, 1, 0))
+    m.save(_name + ".d2beam")
 print("Modelle geschrieben")
