@@ -1,6 +1,7 @@
 declare let Module: any;
 import { berechne_extremwerte } from "./extremwerte";
 import { get_kombination_nl, ist_standard, kette, kontrollknoten_index } from "./kombination_nl";
+import { set_wegsteuerung } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import { msg, str } from '@lit/localize';
 
@@ -4195,6 +4196,20 @@ export interface TLaststeigerung {
     abbruch: string              // '' = λmax bzw. volle Last erreicht, sonst Grund
     kontroll_knoten: number      // FE-Knotenindex (-1: keiner)
     kontroll_richtung: number
+    weg: boolean                 // letzte Kombination mit Wegsteuerung
+    u_ziel: number               // Zielverschiebung in m bzw. rad (nur weg)
+    ziel_erreicht: boolean
+    lambda_hoechst: number       // größter λ der letzten Kombination
+    u_hoechst: number            // Kontrollverschiebung dabei
+}
+
+// Wegsteuerung (Stufe 4a): Freiheitsgrad ieq soll den Wert ziel annehmen, λ wird mitbestimmt
+export interface TWegsteuerung {
+    ieq: number
+    ziel: number
+    f_fest: number[]
+    f_eigen: number[]
+    lam: number
 }
 
 export let laststeigerung: (TLaststeigerung | null)[] = []
@@ -4246,12 +4261,15 @@ function stabvorverformung_komb_berechnen(ikomb: number, faktoren: number[]) {
 
 //---------------------------------------------------------------------------------------------------------------
 function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe: number[][], setze: (f: number[]) => void,
-    iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean) => { konvergiert: boolean, singulaer: boolean },
+    iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => { konvergiert: boolean, singulaer: boolean },
     innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[]): { ergebnis: TLaststeigerung, abbruch_text: string } {
     //-----------------------------------------------------------------------------------------------------------
     // Rechnet die Kette glieder (0-basierte Kombinationen) nacheinander: Lasten der vorherigen Glieder fest, die des
     // aktuellen Glieds mit λ (voll: λ = 1/n, 2/n, …, 1; steigern: Δλ, 2Δλ, … bis λmax). Nach jedem konvergierten
-    // Schritt bestaetigen_schritt() für alle Elemente. Konvergiert ein Schritt nicht, Δλ halbieren (bis Δλ/64).
+    // Schritt bestaetigen_schritt() für alle Elemente. Konvergiert ein Schritt nicht, Δλ halbieren (bis Δλ/64),
+    // nach zwei konvergierten Schritten wieder verdoppeln (höchstens bis Δλ).
+    // Wegsteuerung (Stufe 4a): die Kontrollverschiebung geht in n Schritten auf den Zielwert, λ ergibt sich aus dem
+    // erweiterten Gleichungssystem (auch fallende Äste nach dem Höchstwert und Plateaus); Halbieren wie oben.
     // Am Ende steht der letzte konvergierte Stand in u, R_internal, Stabend- und Lagerkräften und kombiTabelle.
 
     const f_fest = new Array(nlastfaelle).fill(0.0)
@@ -4267,7 +4285,9 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
 
     const erg: TLaststeigerung = {
         schritte: [], lambda_ende: 0.0, gesteigert: p_letzt.aufbringen === 'steigern', lambda_max: p_letzt.lambda_max,
-        abbruch: '', kontroll_knoten: kn, kontroll_richtung: kr
+        abbruch: '', kontroll_knoten: kn, kontroll_richtung: kr,
+        weg: p_letzt.aufbringen === 'weg', u_ziel: p_letzt.u_ziel / 1000.0, ziel_erreicht: false,
+        lambda_hoechst: 0.0, u_hoechst: 0.0
     }
     let abbruch_text = ''
     let zustaende = feder_zustaende_alle()
@@ -4277,43 +4297,103 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
         const p = get_kombination_nl(k)
         const letztes = gi === glieder.length - 1
         const steigern = p.aufbringen === 'steigern'
-        let dlam = steigern ? p.dlambda : 1.0 / Math.max(1, p.n_schritte)
+        const ist_weg = p.aufbringen === 'weg'
+        let dlam = steigern ? p.dlambda : 1.0 / Math.max(1, p.n_schritte)     // bei weg: Schrittweite in t
         const lam_max = steigern ? p.lambda_max : 1.0
-        const dlam_min = dlam / 64.0
+        const dlam0 = dlam, dlam_min = dlam / 64.0
         let lam = 0.0
         let grund = ''
+        let in_folge = 0                                        // konvergierte Schritte seit dem letzten Halbieren
+        const vergroessern = () => {
+            // nach zwei konvergierten Schritten die Schrittweite wieder verdoppeln (höchstens bis zum Eingabewert)
+            in_folge++
+            if (in_folge >= 2 && dlam < dlam0 * (1.0 - 1e-12)) { dlam = Math.min(2.0 * dlam, dlam0); in_folge = 0 }
+        }
 
-        while (lam < lam_max - 1e-12 * lam_max) {
-            const lam_neu = Math.min(lam + dlam, lam_max)
-            setze(faktoren(k, lam_neu))
-            const r = iteriere(iKomb, false, false)
-            if (r.konvergiert) {
-                lam = lam_neu
-                for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].bestaetigen_schritt()
-                for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
-                if (ieq_k < 0) {
-                    // ohne Kontrollknoten: Freiheitsgrad mit der größten Verschiebung im ersten Schritt
-                    let umax = -1.0
-                    for (let i = 0; i < neq; i++) if (Math.abs(U_total[i]) > umax) { umax = Math.abs(U_total[i]); ieq_k = i }
-                    for (let n = 0; n < nnodes && kn < 0; n++) for (let j = 0; j < 3; j++) if (node[n].L[j] === ieq_k) { kn = n; kr = j }
-                    erg.kontroll_knoten = kn; erg.kontroll_richtung = kr
-                }
-                const neu = feder_zustaende_alle()
-                const ereignisse: string[] = []
-                for (const [stelle, z] of neu) {
-                    const alt = zustaende.get(stelle) ?? ''
-                    if (z !== alt && !(neutraler_zustand(z) && neutraler_zustand(alt))) ereignisse.push(stelle + ': ' + z)
-                }
-                zustaende = neu
-                erg.schritte.push({ kombi: k + 1, lambda: lam, u: ieq_k >= 0 ? U_total[ieq_k] : 0.0, ereignisse: ereignisse })
+        // Wegsteuerung: Freiheitsgrad des Kontrollknotens dieser Kombination
+        let weg: TWegsteuerung | undefined
+        let u0 = 0.0
+        if (ist_weg) {
+            const knw = kontrollknoten_index[k] ?? -1
+            const ieq_w = knw >= 0 ? node[knw].L[p.richtung] : -1
+            if (ieq_w < 0) {
+                grund = msg('Wegsteuerung: Kontrollknoten fehlt oder ist in dieser Richtung gehalten')
             } else {
-                // zurück zum letzten konvergierten Stand
-                for (let i = 0; i < neq; i++) { u[i] = u_konv[i]; u_gesamt[i] = ug_konv[i]; U_total[i] = ut_konv[i] }
+                u0 = u[ieq_w]
+                weg = { ieq: ieq_w, ziel: u0, f_fest: [...f_fest], f_eigen: kombi_eingabe[k], lam: 0.0 }
+            }
+        }
+        let t = 0.0                                             // Fortschritt der Wegsteuerung 0 … 1
+        let hoechst_gesetzt = false
+
+        const schritt_bestaetigen = () => {
+            for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].bestaetigen_schritt()
+            for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
+            if (ieq_k < 0) {
+                // ohne Kontrollknoten: Freiheitsgrad mit der größten Verschiebung im ersten Schritt
+                let umax = -1.0
+                for (let i = 0; i < neq; i++) if (Math.abs(U_total[i]) > umax) { umax = Math.abs(U_total[i]); ieq_k = i }
+                for (let n = 0; n < nnodes && kn < 0; n++) for (let j = 0; j < 3; j++) if (node[n].L[j] === ieq_k) { kn = n; kr = j }
+                erg.kontroll_knoten = kn; erg.kontroll_richtung = kr
+            }
+            const neu = feder_zustaende_alle()
+            const ereignisse: string[] = []
+            for (const [stelle, z] of neu) {
+                const alt = zustaende.get(stelle) ?? ''
+                if (z !== alt && !(neutraler_zustand(z) && neutraler_zustand(alt))) ereignisse.push(stelle + ': ' + z)
+            }
+            zustaende = neu
+            const uk = ieq_k >= 0 ? U_total[ieq_k] : 0.0
+            erg.schritte.push({ kombi: k + 1, lambda: lam, u: uk, ereignisse: ereignisse })
+            if (letztes && (!hoechst_gesetzt || lam > erg.lambda_hoechst + 1e-6 * Math.abs(lam))) { erg.lambda_hoechst = lam; erg.u_hoechst = uk; hoechst_gesetzt = true }
+        }
+
+        const zurueck = () => {
+            // zurück zum letzten konvergierten Stand
+            for (let i = 0; i < neq; i++) { u[i] = u_konv[i]; u_gesamt[i] = ug_konv[i]; U_total[i] = ut_konv[i] }
+            setze(faktoren(k, lam))
+            innere_kraefte(iKomb)
+        }
+
+        if (weg) {
+            set_wegsteuerung(true)
+            while (t < 1.0 - 1e-12) {
+                const t_neu = Math.min(t + dlam, 1.0)
+                weg.ziel = u0 + t_neu * (p.u_ziel / 1000.0 - u0)
+                weg.lam = lam
                 setze(faktoren(k, lam))
-                innere_kraefte(iKomb)
-                if (dlam / 2.0 >= dlam_min * (1.0 - 1e-12)) { dlam /= 2.0; continue }
-                grund = r.singulaer ? msg('Steifigkeitsmatrix nicht positiv definit') : msg('keine Konvergenz')
-                break
+                const r = iteriere(iKomb, false, false, weg)
+                if (r.konvergiert) {
+                    t = t_neu
+                    lam = weg.lam
+                    schritt_bestaetigen()
+                    vergroessern()
+                } else {
+                    zurueck()
+                    in_folge = 0
+                    if (dlam / 2.0 >= dlam_min * (1.0 - 1e-12)) { dlam /= 2.0; continue }
+                    grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz')
+                    break
+                }
+            }
+            set_wegsteuerung(false)
+            if (letztes) erg.ziel_erreicht = grund === ''
+        } else if (!ist_weg) {
+            while (lam < lam_max - 1e-12 * lam_max) {
+                const lam_neu = Math.min(lam + dlam, lam_max)
+                setze(faktoren(k, lam_neu))
+                const r = iteriere(iKomb, false, false)
+                if (r.konvergiert) {
+                    lam = lam_neu
+                    schritt_bestaetigen()
+                    vergroessern()
+                } else {
+                    zurueck()
+                    in_folge = 0
+                    if (dlam / 2.0 >= dlam_min * (1.0 - 1e-12)) { dlam /= 2.0; continue }
+                    grund = r.singulaer ? msg('Steifigkeitsmatrix nicht positiv definit') : msg('keine Konvergenz')
+                    break
+                }
             }
         }
 
@@ -4321,7 +4401,12 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
         if (letztes) {
             erg.lambda_ende = lam
             erg.abbruch = grund
-            if (grund !== '' && !steigern) {
+            if (ist_weg) {
+                if (grund !== '') {
+                    const uk = ieq_k >= 0 ? U_total[ieq_k] * 1000.0 : 0.0
+                    abbruch_text = '++++ ' + msg(str`Kombination ${k + 1}: Zielverschiebung nicht erreicht, u = ${myFormat(uk, 2, 3)} mm bzw. mrad, λ = ${myFormat(lam, 3, 4)} (${grund})`) + ' ++++'
+                }
+            } else if (grund !== '' && !steigern) {
                 abbruch_text = '++++ ' + msg(str`Kombination ${k + 1}: die Last konnte nicht voll aufgebracht werden, erreicht λ = ${myFormat(lam, 3, 4)} (${grund})`) + ' ++++'
                 keineKonvergenzErreicht = true
             } else if (grund !== '') {
@@ -4409,6 +4494,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     const kombi_eingabe = kombiTabelle.map((z) => [...z])       // Faktoren aus der Eingabe (Zeilen werden überschrieben)
     kombiTabelle_eingabe = kombi_eingabe
     laststeigerung = Array(nkombinationen).fill(null)
+    const R_ref = new Array(neq).fill(0.0)   // Referenzlastvektor der Wegsteuerung
     let it_global = 0                   // Iterationen seit Beginn der Kombination (0: lineare Steifigkeit, Schiefstellung)
     let ausgabe_iterationen = true
 
@@ -4428,7 +4514,54 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     // Newton-Iteration für den Lastvektor mit den Faktoren in kombiTabelle[iKomb - 1] (Stufe 4: diese Zeile enthält
     // die wirksamen Faktoren des Schritts). Ausgangspunkt ist der aktuelle Stand u, u_gesamt, R_internal.
     // nur_schiefstellung: nur der erste Iterationsschritt (Schiefstellung aus der Eigenform bei der Gesamtlast).
-    const iteriere = (iKomb: number, nur_schiefstellung: boolean, melden: boolean): { konvergiert: boolean, singulaer: boolean } => {
+    // Einzellasten und Elementlasten mit den Faktoren in kombiTabelle[iKomb - 1] auf Rv addieren
+    const lasten_addieren = (iKomb: number, Rv: number[]) => {
+        for (i = 0; i < nloads; i++) {
+            const index = load[i].lf - 1
+            if (kombiTabelle[iKomb - 1][index] !== 0.0) {
+                nod1 = load[i].node
+                for (j = 0; j < 3; j++) {
+                    lmj = node[nod1].L[j]
+                    if (lmj >= 0) {
+                        Rv[lmj] = Rv[lmj] + load[i].p[j] * kombiTabelle[iKomb - 1][index]
+                    }
+                }
+            }
+        }
+        // console.log("R Einzellasten", R)
+
+        //  und jetzt noch die normalen Elementlasten
+
+        for (ielem = 0; ielem < nelemTotal; ielem++) {
+
+            if (el[ielem].isActive && !el[ielem].is_plastic) {
+
+                //console.log("ELEMENTLASTEN,ielem", ielem)
+                for (let ieload = 0; ieload < neloads; ieload++) {
+                    if (eload[ieload].element === ielem) {
+                        const index = eload[ieload].lf - 1
+                        //console.log("elem kombi index,art", index, kombiTabelle[iKomb - 1][index], eload[ieload].art)
+                        if (kombiTabelle[iKomb - 1][index] !== 0.0) {
+
+                            if (eload[ieload].art === 8) el[ielem].berechneElementlasten(ieload)
+
+                            for (j = 0; j < el[ielem].neqeG; j++) {
+                                lmj = el[ielem].lm[j]
+                                if (lmj >= 0) {
+                                    Rv[lmj] = Rv[lmj] - eload[ieload].el_r[j] * kombiTabelle[iKomb - 1][index]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // console.log("R mit Elementlasten", R)
+
+        //for (i = 0; i < neq; i++) R[i] -= pg[i]   // Schiefstellung
+    }
+
+    const iteriere = (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung): { konvergiert: boolean, singulaer: boolean } => {
 
         for (iter = 0; iter < n_iterationen; iter++) {
 
@@ -4464,49 +4597,16 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             // Aufstellen der rechte Seite, Einzellasten
 
 
-            for (i = 0; i < nloads; i++) {
-                const index = load[i].lf - 1
-                if (kombiTabelle[iKomb - 1][index] !== 0.0) {
-                    nod1 = load[i].node
-                    for (j = 0; j < 3; j++) {
-                        lmj = node[nod1].L[j]
-                        if (lmj >= 0) {
-                            R[lmj] = R[lmj] + load[i].p[j] * kombiTabelle[iKomb - 1][index]
-                        }
-                    }
-                }
+            lasten_addieren(iKomb, R)
+
+            // Wegsteuerung: Referenzlastvektor der gesteigerten Lasten (Faktoren f_eigen, ohne Vorverformung)
+            if (weg) {
+                const zeile_k = kombiTabelle[iKomb - 1], gesichert = [...zeile_k]
+                for (let jj = 0; jj < nlastfaelle; jj++) zeile_k[jj] = weg.f_eigen[jj]
+                R_ref.fill(0.0)
+                lasten_addieren(iKomb, R_ref)
+                for (let jj = 0; jj < nlastfaelle; jj++) zeile_k[jj] = gesichert[jj]
             }
-            // console.log("R Einzellasten", R)
-
-            //  und jetzt noch die normalen Elementlasten
-
-            for (ielem = 0; ielem < nelemTotal; ielem++) {
-
-                if (el[ielem].isActive && !el[ielem].is_plastic) {
-
-                    //console.log("ELEMENTLASTEN,ielem", ielem)
-                    for (let ieload = 0; ieload < neloads; ieload++) {
-                        if (eload[ieload].element === ielem) {
-                            const index = eload[ieload].lf - 1
-                            //console.log("elem kombi index,art", index, kombiTabelle[iKomb - 1][index], eload[ieload].art)
-                            if (kombiTabelle[iKomb - 1][index] !== 0.0) {
-
-                                if (eload[ieload].art === 8) el[ielem].berechneElementlasten(ieload)
-
-                                for (j = 0; j < el[ielem].neqeG; j++) {
-                                    lmj = el[ielem].lm[j]
-                                    if (lmj >= 0) {
-                                        R[lmj] = R[lmj] - eload[ieload].el_r[j] * kombiTabelle[iKomb - 1][index]
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            // console.log("R mit Elementlasten", R)
-
-            //for (i = 0; i < neq; i++) R[i] -= pg[i]   // Schiefstellung
 
             if (it_global > 0) {
 
@@ -4549,6 +4649,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                                 }
                                 stiff[ieq][ieq] = 1000.0
                                 R[ieq] = 0.0
+                                R_ref[ieq] = 0.0
                             }
                         }
                     }
@@ -4575,7 +4676,21 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             // Gleichungssystem lösen
 
             let error = -1
-            if (equation_solver === 1) {
+            if (weg) {
+                // Wegsteuerung: erweitertes System [K  -R_ref; e_k^T  0] [du; dλ] = [R - R_innen; u_ziel - u_k]
+                const A = Array.from(Array(neq + 1), (_, ii) => ii < neq ? [...stiff[ii], -R_ref[ii]] : new Array(neq + 1).fill(0.0))
+                A[neq][weg.ieq] = 1.0
+                const b = [...dR, weg.ziel - u[weg.ieq]]
+                error = gauss(neq + 1, A, b)
+                if (error === 0) {
+                    for (i = 0; i < neq; i++) dR[i] = b[i]
+                    const dlam = b[neq]
+                    weg.lam += dlam
+                    const zeile_k = kombiTabelle[iKomb - 1]
+                    for (let jj = 0; jj < nlastfaelle; jj++) zeile_k[jj] = weg.f_fest[jj] + weg.lam * weg.f_eigen[jj]
+                    for (i = 0; i < neq; i++) R_[i] += dlam * R_ref[i]
+                }
+            } else if (equation_solver === 1) {
                 error = gauss(neq, stiff, dR);
             } else {
                 error = cholesky_solve_equation(stiff, dR);

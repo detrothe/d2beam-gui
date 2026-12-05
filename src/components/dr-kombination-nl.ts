@@ -7,6 +7,7 @@ import { msg, localized } from '@lit/localize';
 
 import {
    TKombinationNL,
+   type Aufbringen,
    get_kombination_nl,
    ist_standard,
    kombination_nl_text,
@@ -20,7 +21,7 @@ import { global_css } from '../styles/global-css';
 @customElement('dr-kombination-nl')
 export class drKombinationNL extends LitElement {
    @state() private version = 0;
-   @state() private aufbringen: 'voll' | 'steigern' = 'voll';
+   @state() private aufbringen: Aufbringen = 'voll';
    @state() private index = 0;                   // Kombination im Dialog (0-basiert)
 
    private zeilen_alt: string[][] = [];          // Inhalt der Kombinationstabelle beim letzten Abgleich
@@ -138,7 +139,7 @@ export class drKombinationNL extends LitElement {
       return html`
          <p><b>${msg('Ausgangszustand und Laststeigerung')}</b></p>
          <p class="hinweis">
-            ${msg('Nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften. Eine Kombination kann vom Ende einer vorherigen Kombination ausgehen (deren Lasten bleiben stehen) und ihre eigenen Lasten voll aufbringen oder schrittweise steigern, bis λmax oder bis zum Versagen (Traglastfaktor).')}
+            ${msg('Nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften. Eine Kombination kann vom Ende einer vorherigen Kombination ausgehen (deren Lasten bleiben stehen) und ihre eigenen Lasten voll aufbringen oder schrittweise steigern, bis λmax oder bis zum Versagen (Traglastfaktor). Mit Wegsteuerung lässt sich die Last-Verformungs-Kurve auch über den Höchstwert hinaus verfolgen.')}
          </p>
          <div class="liste">
             ${zeilen.map((z, i) => {
@@ -170,10 +171,11 @@ export class drKombinationNL extends LitElement {
                      <select id="id_aufbringen" @change=${this._aufbringen_geaendert}>
                         <option value="voll">${msg('voll')}</option>
                         <option value="steigern">${msg('steigern (Traglast)')}</option>
+                        <option value="weg">${msg('Wegsteuerung')}</option>
                      </select>
                   </td>
                </tr>
-               <tr ?hidden=${this.aufbringen !== 'voll'}>
+               <tr ?hidden=${this.aufbringen === 'steigern'}>
                   <td>${msg('Anzahl Schritte')}</td>
                   <td><input type="number" step="1" min="1" id="id_n" /></td>
                </tr>
@@ -184,6 +186,10 @@ export class drKombinationNL extends LitElement {
                <tr ?hidden=${this.aufbringen !== 'steigern'}>
                   <td>λ<sub>max</sub></td>
                   <td><input type="number" step="any" id="id_lambda_max" /></td>
+               </tr>
+               <tr ?hidden=${this.aufbringen !== 'weg'}>
+                  <td>${msg('Zielverschiebung [mm bzw. mrad]')}</td>
+                  <td><input type="number" step="any" id="id_u_ziel" /></td>
                </tr>
                <tr>
                   <td>${msg('Kontrollknoten (ID)')}</td>
@@ -200,8 +206,11 @@ export class drKombinationNL extends LitElement {
                   </td>
                </tr>
             </table>
-            <p class="hinweis">
+            <p class="hinweis" ?hidden=${this.aufbringen === 'weg'}>
                ${msg('Beim Steigern werden die Lasten dieser Kombination mit λ = Δλ, 2Δλ, … multipliziert, die Lasten des Ausgangszustands bleiben fest. Konvergiert ein Schritt nicht, wird Δλ halbiert. Kontrollknoten: Verschiebung für die Last-Verformungs-Kurve (Knoten-ID aus dem Knotendialog); leer = größte Verschiebung.')}
+            </p>
+            <p class="hinweis" ?hidden=${this.aufbringen !== 'weg'}>
+               ${msg('Wegsteuerung: die Verschiebung des Kontrollknotens in der gewählten Richtung wird in gleichen Schritten auf die Zielverschiebung (Gesamtwert) gebracht, der Lastfaktor λ ergibt sich dabei. So lässt sich die Kurve auch über den Höchstwert hinaus auf fallenden Ästen verfolgen. Der Kontrollknoten muss angegeben werden.')}
             </p>
             <form method="dialog">
                <sl-button @click=${this._ok}>${msg('ok')}</sl-button>
@@ -229,23 +238,25 @@ export class drKombinationNL extends LitElement {
       this._el<HTMLInputElement>('id_n').value = String(k.n_schritte);
       this._el<HTMLInputElement>('id_dlambda').value = String(k.dlambda);
       this._el<HTMLInputElement>('id_lambda_max').value = String(k.lambda_max);
+      this._el<HTMLInputElement>('id_u_ziel').value = String(k.u_ziel);
       this._el<HTMLInputElement>('id_kontrollknoten').value = k.kontrollknoten;
       this._el<HTMLSelectElement>('id_richtung').value = String(k.richtung);
       this._dialog().showModal();
    }
 
    private _aufbringen_geaendert() {
-      this.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as 'voll' | 'steigern';
+      this.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as Aufbringen;
    }
 
    private _ok() {
       const zahl = (id: string) => Number(this._el<HTMLInputElement>(id).value.replace(/,/g, '.'));
       const neu = new TKombinationNL();
       neu.ausgangszustand = Number(this._el<HTMLSelectElement>('id_ausgang').value);
-      neu.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as 'voll' | 'steigern';
+      neu.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as Aufbringen;
       neu.n_schritte = Math.round(zahl('id_n'));
       neu.dlambda = zahl('id_dlambda');
       neu.lambda_max = zahl('id_lambda_max');
+      neu.u_ziel = zahl('id_u_ziel');
       neu.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
       neu.richtung = Number(this._el<HTMLSelectElement>('id_richtung').value);
 
@@ -253,6 +264,10 @@ export class drKombinationNL extends LitElement {
       if (neu.aufbringen === 'steigern') {
          if (!(neu.dlambda > 0)) { alertdialog('ok', msg('Δλ muss größer als null sein.')); return; }
          if (!(neu.lambda_max >= neu.dlambda)) { alertdialog('ok', msg('λmax muss mindestens Δλ sein.')); return; }
+      }
+      if (neu.aufbringen === 'weg') {
+         if (!Number.isFinite(neu.u_ziel) || neu.u_ziel === 0) { alertdialog('ok', msg('Die Zielverschiebung muss eine Zahl ungleich null sein.')); return; }
+         if (neu.kontrollknoten === '') { alertdialog('ok', msg('Bei Wegsteuerung muss der Kontrollknoten angegeben werden.')); return; }
       }
       if (neu.kontrollknoten !== '' && !(Number(neu.kontrollknoten) > 0)) {
          alertdialog('ok', msg('Der Kontrollknoten ist die Knoten-ID (Zahl größer null) oder bleibt leer.')); return;

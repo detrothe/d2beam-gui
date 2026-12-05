@@ -316,9 +316,9 @@ m.lager(a, (1, 1, 0)); m.lager(mi, (0, 0, 0), kz=1.0e5, feder=(None, "Pfahl", No
 m.lager(b, (0, 1, 0)); m.save("t22b_lagerfeder_kennlinie.d2beam")
 
 # T23: Laststeigerung (Stufe 4), Sollwerte aus doku/theorie/sympy/fliessgelenk.py und nachrechnung/t23_nachrechnung.py
-def knl(ausgang=0, aufbringen="voll", n=1, dl=0.1, lmax=10.0, kk="", r=1):
+def knl(ausgang=0, aufbringen="voll", n=1, dl=0.1, lmax=10.0, kk="", r=1, uz=0.0):
     return {"ausgangszustand": ausgang, "aufbringen": aufbringen, "n_schritte": n, "dlambda": dl, "lambda_max": lmax,
-            "kontrollknoten": kk, "richtung": r}
+            "kontrollknoten": kk, "richtung": r, "u_ziel": uz}
 # t23a: beidseitig eingespannter Träger L = 6 m, Fließgelenke M_pl = 100 kNm an A, C (bei L/3) und B,
 #       LF 1 Einzellast P = M_pl / L bei L/3, gesteigert -> lambda_u = 9 (Gelenke bei 6,75 / 8,68 / 9)
 m = M("t23a", nlf=1, kombis=[["K1", "1"]]); m.d["matprop_flag"] = "1"
@@ -364,4 +364,37 @@ m.lager(A, (1, 1, 1)); m.lager(E, (1, 1, 0))
 m.knotenlast(C, 1, 0.0, 100.0); m.knotenlast(B, 2, 10.0, 0.0)
 m.d["kombination_nl"] = [knl(), knl(ausgang=1, n=4), knl()]
 m.save("t23e_kette_superposition.d2beam")
+# T24: Wegsteuerung (Stufe 4a), Sollwerte aus nachrechnung/t24_nachrechnung.py
+# t24a: Kragarm L = 4 m, Drehfeder an der Einspannung als Polygon (2 mrad; 50) (6 mrad; 30) mit fallendem Ast,
+#       LF 1 P = 1 kN an der Spitze, Wegsteuerung w Spitze bis 25 mm in 10 Schritten:
+#       Höchstwert lambda = 12,5 bei w = 13,556 mm, am Ende lambda = 8,347
+m = M("t24a", nlf=1, kombis=[["K1", "1"]]); m.d["matprop_flag"] = "1"
+m.polygon("Abfall", "M", [(0.002, 50.0), (0.006, 30.0)])
+a = m.knoten(0, 0); b = m.knoten(4, 0)
+m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Abfall", None, None, None))
+m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 1.0)
+m.d["kombination_nl"] = [knl(aufbringen="weg", n=10, kk="2", r=1, uz=25.0)]
+m.save("t24a_weg_fallender_ast.d2beam")
+# t24b: wie t23a (Fließgelenke, lambda_u = 9), Wegsteuerung w Knoten 2 bis 20 mm in 10 Schritten: Plateau lambda = 9
+m = M("t24b", nlf=1, kombis=[["K1", "1"]]); m.d["matprop_flag"] = "1"
+m.federkennlinie("Mpl", "M", 1.0e7, 100.0, -100.0)
+a = m.knoten(0, 0); c = m.knoten(2, 0); b = m.knoten(6, 0)
+m.stab(a, c, gelenk=(0, 0, 1, 0, 0, 1), feder=(None, None, "Mpl", None, None, "Mpl"))
+m.stab(c, b, gelenk=(0, 0, 0, 0, 0, 1), feder=(None, None, None, None, None, "Mpl"))
+m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1)); m.knotenlast(c, 1, 0.0, 100.0 / 6.0)
+m.d["kombination_nl"] = [knl(aufbringen="weg", n=10, kk="2", r=1, uz=20.0)]
+m.save("t24b_weg_plateau.d2beam")
+# t24c: wie t23c (Rahmen, P fest in K1), K2 = H mit Ausgangszustand K1 und Wegsteuerung u Knoten 2 bis 40 mm:
+#       Plateau lambda = 7,5 (kombinierter Mechanismus)
+m = M("t24c", nlf=2, kombis=[["K1 fest", "1", ""], ["K2 Wind", "", "1"]]); m.d["matprop_flag"] = "1"
+m.federkennlinie("Mpl", "M", 1.0e7, 100.0, -100.0)
+A = m.knoten(0, 0); B = m.knoten(0, -4); C = m.knoten(3, -4); D = m.knoten(6, -4); E = m.knoten(6, 0)
+m.stab(A, B, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Mpl", None, None, None))
+m.stab(B, C, gelenk=(0, 0, 1, 0, 0, 1), feder=(None, None, "Mpl", None, None, "Mpl"))
+m.stab(C, D, gelenk=(0, 0, 0, 0, 0, 1), feder=(None, None, None, None, None, "Mpl"))
+m.stab(E, D, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Mpl", None, None, None))
+m.lager(A, (1, 1, 1)); m.lager(E, (1, 1, 1))
+m.knotenlast(C, 1, 0.0, 100.0); m.knotenlast(B, 2, 10.0, 0.0)
+m.d["kombination_nl"] = [knl(), knl(ausgang=1, aufbringen="weg", n=10, kk="2", r=0, uz=40.0)]
+m.save("t24c_weg_rahmen_kette.d2beam")
 print("Modelle geschrieben")

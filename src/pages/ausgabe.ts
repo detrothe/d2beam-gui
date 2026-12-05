@@ -966,6 +966,26 @@ export function kontroll_text(ls: TLaststeigerung): string {
 }
 
 //-----------------------------------------------------------------------------------------------------------
+export function laststeigerung_ergebnistext(ls: TLaststeigerung): string[] {
+    //-------------------------------------------------------------------------------------------------------
+    // Ergebniszeilen unter der Schritttabelle (Ausgabe und PDF)
+    const f = (x: number) => myFormat(x, 3, 4)
+    const einheit = ls.kontroll_richtung === 2 ? ' mrad' : ' mm'
+    if (ls.weg) {
+        const t = [ls.ziel_erreicht
+            ? msg('Zielverschiebung erreicht') + ': u = ' + myFormat(ls.u_ziel * 1000.0, 2, 3) + einheit + ', λ = ' + f(ls.lambda_ende)
+            : msg('Zielverschiebung nicht erreicht') + ' (' + ls.abbruch + '): λ = ' + f(ls.lambda_ende)]
+        t.push(msg('Höchstwert') + ' λ = ' + f(ls.lambda_hoechst) + ' ' + msg('bei') + ' u = ' + myFormat(ls.u_hoechst * 1000.0, 2, 3) + einheit)
+        return t
+    }
+    if (ls.gesteigert) {
+        return [ls.abbruch !== '' ? msg('Traglastfaktor') + ' λu = ' + f(ls.lambda_ende) + ' (' + ls.abbruch + ' ' + msg('beim nächsten Schritt') + ')'
+            : msg('λmax erreicht') + ': λ = ' + f(ls.lambda_ende)]
+    }
+    return [ls.abbruch !== '' ? msg('Last nicht voll aufgebracht') + ': λ = ' + f(ls.lambda_ende) + ' (' + ls.abbruch + ')' : msg('Last voll aufgebracht')]
+}
+
+//-----------------------------------------------------------------------------------------------------------
 function ausgabe_laststeigerung(newDiv: HTMLDivElement, index: number) {
     //-------------------------------------------------------------------------------------------------------
     // Schritte der Laststeigerung (Stufe 4), Traglastfaktor und Last-Verformungs-Kurve
@@ -1010,19 +1030,15 @@ function ausgabe_laststeigerung(newDiv: HTMLDivElement, index: number) {
         newRow.cells[4].style.whiteSpace = 'nowrap'
     })
 
-    const p = document.createElement("p");
-    if (ls.gesteigert) {
-        if (ls.abbruch !== '') p.textContent = msg('Traglastfaktor') + ' λu = ' + myFormat(ls.lambda_ende, 3, 4) + ' (' + ls.abbruch + ' ' + msg('beim nächsten Schritt') + ')'
-        else p.textContent = msg('λmax erreicht') + ': λ = ' + myFormat(ls.lambda_ende, 3, 4)
-    } else {
-        p.textContent = ls.abbruch !== '' ? msg('Last nicht voll aufgebracht') + ': λ = ' + myFormat(ls.lambda_ende, 3, 4) + ' (' + ls.abbruch + ')'
-            : msg('Last voll aufgebracht')
+    for (const t of laststeigerung_ergebnistext(ls)) {
+        const p = document.createElement("p");
+        p.textContent = t
+        newDiv?.appendChild(p);
     }
-    newDiv?.appendChild(p);
 
     // Last-Verformungs-Kurve als SVG
     const kurve = kurve_laststeigerung(ls)
-    if (ls.gesteigert && kurve.length > 2) {
+    if ((ls.gesteigert || ls.weg) && kurve.length > 2) {
         const B = 420, H = 270, rl = 50, rr = 15, ro = 28, ru = 40
         const umin = Math.min(...kurve.map((k) => k.u), 0), umax = Math.max(...kurve.map((k) => k.u), 0)
         const lmax = Math.max(...kurve.map((k) => k.lambda)) || 1.0

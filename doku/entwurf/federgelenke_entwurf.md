@@ -107,6 +107,23 @@ unbelastet neu beginnen; Stabvorverformungen ebenfalls mit den Faktoren der Gesa
 Ausgabe: Tabelle „Laststeigerung“ (Schritt, Kombination, $\lambda$, Kontrollverschiebung, Ereignisse),
 Traglastfaktor und Last-Verformungs-Kurve (SVG im Protokoll, Linien im PDF). App-Test t23.
 
+**Umsetzung Stufe 4a:** Aufbringen „Wegsteuerung“ im Dialog mit Zielverschiebung (Gesamtwert in mm bzw. mrad),
+Anzahl Schritte und Pflichtangabe Kontrollknoten. Statt der zwei Lösungen nach Batoz-Dhatt wird das erweiterte
+System
+$\begin{bmatrix}\mathbf K_T & -\mathbf R_{\text{eigen}}\\ \mathbf e_k^T & 0\end{bmatrix}
+\begin{bmatrix}\delta\mathbf u\\ \delta\lambda\end{bmatrix} =
+\begin{bmatrix}\mathbf R - \mathbf R_{\text{innen}}\\ u_{\text{Ziel}} - u_k\end{bmatrix}$
+mit `gauss()` (Pivotsuche) gelöst; es bleibt auch dann regulär, wenn $\mathbf K_T$ auf einem Plateau (kinematische
+Kette) singulär ist, solange sich die Kontrollverschiebung im Mechanismus bewegt. $\mathbf R_{\text{eigen}}$ ist der
+Lastvektor mit den Faktoren der Kombination (ohne Vorverformung, vorgegebene Verschiebungen gestrichen), die Zeile
+`kombiTabelle[iKomb - 1]` wird nach jeder Iteration auf $\mathbf f_{fest} + \lambda\,\mathbf f_{eigen}$ gesetzt.
+Die Kontrollverschiebung geht in $n$ gleichen Schritten vom Wert am Ende des Ausgangszustands auf das Ziel.
+Bei Wegsteuerung nimmt `FederPolygon` auf fallenden Ästen die echte (negative) Tangente statt der Sekante
+(`set_wegsteuerung()`). Für Last- und Wegsteuerung gilt jetzt: nach dem Halbieren wird die Schrittweite nach zwei
+konvergierten Schritten wieder verdoppelt (höchstens bis zum Eingabewert). Ausgabe: „Zielverschiebung erreicht“
+mit $\lambda$ am Ende und Höchstwert $\lambda$ der Schritte mit Kontrollverschiebung; Kurve wie bei Steigerung.
+App-Test t24 (fallender Ast am Kragarm, Plateau beim eingespannten Träger und beim Rahmen in der Kette).
+
 **Umsetzung Stufe 3a:** Knotenfedern (`CSpring`, `feder.ts`) haben je Richtung $x'$, $z'$, $\varphi$ ein
 Federgesetz. Eingabe im Lagerdialog: wahlweise eine Kennlinie (für $x'$, $z'$ Art N oder V, für $\varphi$ Art M; deren
 $c$ ersetzt $k$) und die Richtung, in der die Feder ausfällt (wirkt immer, $u < 0$, $u > 0$; für $z'$ heißt $w < 0$
@@ -214,7 +231,7 @@ e 0$ nehmen,
   nicht konvergiert.
 - *Fallende Äste* (negative Tangente): Bei reiner Laststeuerung ist der Gipfel der Kennlinie zugleich die Grenze
   der Rechnung. Lässt sich das System über den Gipfel hinaus verfolgen, braucht es später Weg- oder
-  Bogenlängensteuerung (Wegsteuerung Stufe 4a). Bis dahin: Meldung „Gipfel der Kennlinie überschritten“.
+  Bogenlängensteuerung (Wegsteuerung Stufe 4a, umgesetzt). Bei Laststeuerung ist der Gipfel die Grenze.
 
 ### Iterationsstand und bestätigter Zustand
 
@@ -407,7 +424,7 @@ Neue Version 7:
 | 3 | `FederPolygon` ohne Hysterese, waagerechter Anfangsast, Verhalten nach letztem Punkt, Polygon $\eta(N)$ – umgesetzt, App-Test t21 | Handrechnung mit zwei Knicken, Spiel am Anfang, Versagen |
 | 3a | Knotenfedern auf Federgesetze umstellen, Zugausfall – umgesetzt, App-Test t22 | Lager mit Zugausfall, Vergleich mit Handrechnung |
 | 4 | Kombinationen mit Ausgangszustand, Laststeuerung mit `bestaetigen()`, Schrittweitenhalbierung, Traglastfaktor, Schritttabelle und Last-Verformungs-Kurve – umgesetzt, App-Test t23 | `fliessgelenk.py` ($\lambda_u = 9$ und $16$); Rahmen mit fester Vertikallast und gesteigerter Horizontallast (Handrechnung Mechanismus); Kette „voll“ mit linearen Federn = Summe der Kombinationen |
-| 4a | Wegsteuerung (Kontrollknoten), fallende Äste | Polygon mit fallendem Ast, Kurve über das Maximum |
+| 4a | Wegsteuerung (Kontrollknoten), fallende Äste – umgesetzt, App-Test t24 | Polygon mit fallendem Ast, Kurve über das Maximum |
 | 5 | Hysterese, zyklischer Pushover, FNA | später |
 | – | Bauzustände (Systemänderung in der Kette) | später |
 
@@ -436,6 +453,6 @@ Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
 # Noch offen
 
 - Hysteresemodelle für Stufe 5 (Masing, Takeda, …).
-- Weg- oder Bogenlängensteuerung für fallende Äste: Wegsteuerung in Stufe 4a, Bogenlänge nur bei Bedarf
-  (Snap-back).
+- Bogenlängensteuerung nur bei Bedarf (Snap-back, wenn auch die Kontrollverschiebung zurückläuft); Wegsteuerung
+  ist mit Stufe 4a umgesetzt.
 - Last-Verformungs-Kurve auch als Grafik im Tab Ergebnisse (bisher im Protokoll und im PDF).

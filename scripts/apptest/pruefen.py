@@ -574,6 +574,40 @@ PRUEFUNGEN.append(('t23e_kette_superposition', 'Kette = Summe: Lagerkraft Az Kno
                    lambda z: wert(z, 'Lagerreaktionen', '1', 2, '## Kombination 2') - wert(z, 'Lagerreaktionen', '1', 2, '## Kombination 3')))
 
 
+# T24: Wegsteuerung (Stufe 4a), Sollwerte aus nachrechnung/t24_nachrechnung.py
+def weg_ergebnis(zeilen, ue, muster):
+    for z in ab_ueberschrift(zeilen, ue):
+        m = re.search(muster, z)
+        if m:
+            return zahl(m.group(1))
+    return float('nan')
+
+
+def schritt_lambda(zeilen, ue, nr):
+    t = tabelle(ab_ueberschrift(zeilen, ue), 'Laststeigerung')
+    return zahl([r for r in t if r[0].strip() == str(nr)][0][2])
+
+
+_ZIEL = r'Zielverschiebung erreicht: u = [-0-9.,]+ m(?:m|rad), λ = ([-0-9.,]+)'
+_HOECHST_L = r'Höchstwert λ = ([-0-9.,]+)'
+_HOECHST_U = r'Höchstwert λ = [-0-9.,]+ bei u = ([-0-9.,]+)'
+_T24A = 't24a_weg_fallender_ast'
+for _nr, _lam in ((5, 11.5266), (6, 11.9758), (8, 10.1613)):
+    PRUEFUNGEN.append((_T24A, f'fallender Ast: λ in Schritt {_nr}', _lam, 0.0005, lambda z, n=_nr: schritt_lambda(z, '## Kombination 1', n)))
+PRUEFUNGEN.append((_T24A, 'Zielverschiebung 25 mm erreicht: λ', 8.3468, 0.0005, lambda z: weg_ergebnis(z, '## Kombination 1', _ZIEL)))
+PRUEFUNGEN.append((_T24A, 'Höchstwert der Schritte λ', 11.9758, 0.0005, lambda z: weg_ergebnis(z, '## Kombination 1', _HOECHST_L)))
+PRUEFUNGEN.append((_T24A, 'w Spitze am Ende [mm]', 25.0, 0.006, lambda z: wert(z, 'Knotenverformungen', '2', 2)))
+PRUEFUNGEN.append((_T24A, 'Einspannmoment am Ende [kNm]', -33.387, 0.006, lambda z: wert(z, 'Lagerreaktionen', '1', 3)))
+for _m, _ue, _lu, _kn, _sp, _uz, _text in (('t24b_weg_plateau', '## Kombination 1', 9.0, '2', 2, 20.0, 'Träger'),
+                                           ('t24c_weg_rahmen_kette', '## Kombination 2', 7.5, '2', 1, 40.0, 'Rahmen-Kette')):
+    PRUEFUNGEN.append((_m, f'{_text}: Plateau, λ am Ziel = λu', _lu, 0.0005, lambda z, ue=_ue: weg_ergebnis(z, ue, _ZIEL)))
+    PRUEFUNGEN.append((_m, f'{_text}: Höchstwert λ = λu', _lu, 0.0005, lambda z, ue=_ue: weg_ergebnis(z, ue, _HOECHST_L)))
+    PRUEFUNGEN.append((_m, f'{_text}: Kontrollverschiebung am Ende [mm]', _uz, 0.006,
+                       lambda z, ue=_ue, k=_kn, sp=_sp: wert(z, 'Knotenverformungen', k, sp, ue)))
+PRUEFUNGEN.append(('t24c_weg_rahmen_kette', 'Rahmen-Kette: Lagermoment Fuß links = -Mpl [kNm]', -100.0, 0.006,
+                   lambda z: wert(z, 'Lagerreaktionen', '1', 3, '## Kombination 2')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

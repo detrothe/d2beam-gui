@@ -256,6 +256,10 @@ export class FederElastoPlastisch implements Federgesetz {
     ist_linear() { return false; }
 }
 
+// Wegsteuerung aktiv (Stufe 4a): fallende Äste mit ihrer echten (negativen) Tangente, sonst Sekante
+let wegsteuerung = false
+export function set_wegsteuerung(an: boolean) { wegsteuerung = an }
+
 //------------------------------------------------------------------------------------------------
 export class FederPolygon implements Federgesetz {
     //--------------------------------------------------------------------------------------------
@@ -319,6 +323,7 @@ export class FederPolygon implements Federgesetz {
             const q = seite.find((q) => q[1] !== 0.0)
             return q ? q[1] / q[0] : 0.0
         }
+        if (m < 0.0 && wegsteuerung) return m     // Wegsteuerung: echte Tangente auf fallenden Ästen
         if (m < 0.0 && s !== 0.0 && F / s > 0.0) return F / s
         return 0.0
     }

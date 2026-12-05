@@ -2,23 +2,25 @@
 //
 // Je Kombination (Index wie in der Kombinationstabelle): Ausgangszustand (0 = unbelastet, k = Ende von
 // Kombination k, nur k kleiner als die eigene Nummer), Aufbringen voll (in n Schritten) oder steigern
-// (Laststeuerung mit Δλ bis λ_max), Kontrollknoten und Richtung für die Last-Verformungs-Kurve.
+// (Laststeuerung mit Δλ bis λ_max) oder Wegsteuerung (Stufe 4a: Kontrollverschiebung in n Schritten auf u_ziel,
+// λ wird mitbestimmt), Kontrollknoten und Richtung für die Last-Verformungs-Kurve.
 // Gilt nur für die nichtlineare Rechnung (Th. II. O. oder Materialeigenschaften nichtlinear).
 //
 // Keine Importe aus cad: wird von Dialogen früh geladen.
 
 import { msg } from '@lit/localize';
 
-export type Aufbringen = 'voll' | 'steigern';
+export type Aufbringen = 'voll' | 'steigern' | 'weg';
 
 //------------------------------------------------------------------------------------------------
 export class TKombinationNL {
     //--------------------------------------------------------------------------------------------
     ausgangszustand = 0;                     // 0 = unbelastet, sonst Nummer der Kombination (1-basiert)
     aufbringen: Aufbringen = 'voll';
-    n_schritte = 1;                          // bei voll
+    n_schritte = 1;                          // bei voll und weg
     dlambda = 0.1;                           // bei steigern
     lambda_max = 10.0;
+    u_ziel = 0.0;                            // bei weg: Zielverschiebung des Kontrollknotens in mm bzw. mrad (gesamt)
     kontrollknoten = '';                     // Knoten-ID wie im Knotendialog, leer = größte Verschiebung
     richtung = 1;                            // 0 = x, 1 = z, 2 = phi
 }
@@ -49,10 +51,14 @@ export function kombination_nl_text(k: TKombinationNL): string {
     if (k.aufbringen === 'voll') {
         t += ', ' + msg('voll');
         if (k.n_schritte > 1) t += ' ' + msg('in') + ' ' + k.n_schritte + ' ' + msg('Schritten');
+    } else if (k.aufbringen === 'weg') {
+        t += ', ' + msg('Wegsteuerung') + ' ' + msg('bis') + ' ' + ['u', 'w', 'φ'][k.richtung] + ' = ' + k.u_ziel + (k.richtung === 2 ? ' mrad' : ' mm')
+            + ' ' + msg('in') + ' ' + k.n_schritte + ' ' + msg('Schritten');
     } else {
         t += ', ' + msg('steigern') + ' Δλ = ' + k.dlambda + ', λmax = ' + k.lambda_max;
     }
-    if (k.kontrollknoten !== '') t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten + ' ' + ['u', 'w', 'φ'][k.richtung];
+    if (k.kontrollknoten !== '' && k.aufbringen === 'weg') t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten;
+    else if (k.kontrollknoten !== '') t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten + ' ' + ['u', 'w', 'φ'][k.richtung];
     return t;
 }
 

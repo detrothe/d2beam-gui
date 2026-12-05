@@ -815,6 +815,10 @@ export function cad_rechnen() {
                     fatal_error = true; anzahl_fehler_cad++;
                 } else index = cad.index_FE
             }
+            if (kombination_nl[i].aufbringen === 'weg' && id === '') {
+                write(msg(str`Kombination ${i + 1}: bei Wegsteuerung muss der Kontrollknoten angegeben werden`))
+                fatal_error = true; anzahl_fehler_cad++;
+            }
             kontrollknoten_index.push(index)
         }
         if (THIIO_flag === 0 && matprop_flag === 0 && kombination_nl.some((k) => !ist_standard(k))) {

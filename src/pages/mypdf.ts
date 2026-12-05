@@ -1,4 +1,4 @@
-import { ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung } from "./ausgabe";
+import { ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, laststeigerung_ergebnistext } from "./ausgabe";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -1758,19 +1758,14 @@ function pdf_laststeigerung(index: number, yy: number, links: number, fs: number
     yy = neueZeile(yy, fs, 1);
   });
 
-  let text: string;
-  if (ls.gesteigert) {
-    text = ls.abbruch !== '' ? msg('Traglastfaktor') + ' λu = ' + myFormat(ls.lambda_ende, 3, 4) + ' (' + ls.abbruch + ' ' + msg('beim nächsten Schritt') + ')'
-      : msg('λmax erreicht') + ': λ = ' + myFormat(ls.lambda_ende, 3, 4);
-  } else {
-    text = ls.abbruch !== '' ? msg('Last nicht voll aufgebracht') + ': λ = ' + myFormat(ls.lambda_ende, 3, 4) + ' (' + ls.abbruch + ')' : msg('Last voll aufgebracht');
+  for (const text of laststeigerung_ergebnistext(ls)) {
+    doc.text(text, links, yy);
+    yy = neueZeile(yy, fs, 1);
   }
-  doc.text(text, links, yy);
-  yy = neueZeile(yy, fs, 1);
 
   // Last-Verformungs-Kurve
   const kurve = kurve_laststeigerung(ls);
-  if (ls.gesteigert && kurve.length > 2) {
+  if ((ls.gesteigert || ls.weg) && kurve.length > 2) {
     const B = 100, H = 55;                      // mm
     yy = testSeite(yy, fs, 1, 18);
     const x0 = links + 15, y0 = yy + H + 4;
