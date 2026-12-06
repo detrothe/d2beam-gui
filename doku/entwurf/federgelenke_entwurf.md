@@ -124,6 +124,26 @@ konvergierten Schritten wieder verdoppelt (höchstens bis zum Eingabewert). Ausg
 mit $\lambda$ am Ende und Höchstwert $\lambda$ der Schritte mit Kontrollverschiebung; Kurve wie bei Steigerung.
 App-Test t24 (fallender Ast am Kragarm, Plateau beim eingespannten Träger und beim Rahmen in der Kette).
 
+**Umsetzung Stufe 5a (Hysterese):** Polygon-Kennlinien haben die Auswahl „Entlastung“ (`hysterese`, fehlt = elastisch):
+- *elastisch*: wie bisher auf derselben Kurve zurück, keine Energiedissipation.
+- *Masing* (`FederMasing`): Nach einer Umkehr bei $(s_r, F_r)$ gilt $F = F_r + 2\,F_R\big((s - s_r)/2\big)$ mit der
+  Erstbelastungskurve $F_R$ (für $s < s_r$ deren negativer Ast). Gedächtnis: Erreicht ein Ast den Umkehrpunkt, an dem
+  der vorige Ast begann, ist die innere Schleife geschlossen, es geht auf dem älteren Ast weiter. Der erste Ast geht auf
+  der Gegenseite wieder ins Rückgrat über, frühestens beim Spiegelpunkt des Umkehrpunkts bzw. bei der bisher größten
+  Verformung dieser Seite (bei unsymmetrischem Polygon näherungsweise). Braucht einen negativen Ast. Ein elastisch-ideal
+  plastisches Polygon ergibt genau die Schleife des Typs elastisch-plastisch.
+- *Takeda* (`FederTakeda`, vereinfacht): Entlastung geradlinig mit $k_u = k_0\,(s_y/s_{max})^\alpha$ ($k_0$, $s_y$: erster
+  Punkt mit $F \ne 0$ dieser Seite; $s_{max}$ bisher größte Verformung dieser Seite auf dem Rückgrat) bis $F = 0$, dann
+  geradlinig zum größten bisher erreichten Rückgratpunkt der Gegenseite (anfangs deren erster Punkt), dahinter auf dem
+  Rückgrat. Umkehr während der Entlastung: auf der Entlastungsgeraden zurück, am Umkehrpunkt auf dem vorherigen Ast
+  weiter. Ohne Ast auf einer Seite bleibt die Feder dort schlaff. $\alpha$ im Dialog (Standard 0,4).
+Der Zustand ändert sich nur in `bestaetigen()`; Zustände „Entlastung“ und „Wiederbelastung“ erscheinen als Ereignisse.
+
+**Umsetzung Stufe 5b (zyklischer Pushover):** Aufbringen „zyklisch“ mit einer Liste von Zielverschiebungen (Gesamtwerte,
+durch ; getrennt, `zyklus`), jeder Abschnitt in $n$ Schritten mit der Wegsteuerung aus 4a; $\lambda$ läuft weiter und darf
+negativ werden. Ausgabe wie bei der Wegsteuerung, dazu der Kleinstwert von $\lambda$. Die Kurve zeigt die
+Hystereseschleifen; der Schiebe-Cursor läuft entlang der Kurve (Bogenlänge), also auch durch die Schleifen.
+
 **Kurve im Tab Ergebnisse:** Für die gewählte Kombination steht die Last-Verformungs-Kurve in einem Kasten unten
 rechts über der Grafik (mit den Ergebniszeilen), abschaltbar im Bedienfeld („Last-Verformungs-Kurve“, nur bei
 nichtlinearer Rechnung sichtbar). Der Kasten liegt über Bedienfeld und Knöpfen und lässt sich überall außer auf der
@@ -454,7 +474,10 @@ Neue Version 7:
 | 3a | Knotenfedern auf Federgesetze umstellen, Zugausfall – umgesetzt, App-Test t22 | Lager mit Zugausfall, Vergleich mit Handrechnung |
 | 4 | Kombinationen mit Ausgangszustand, Laststeuerung mit `bestaetigen()`, Schrittweitenhalbierung, Traglastfaktor, Schritttabelle und Last-Verformungs-Kurve – umgesetzt, App-Test t23 | `fliessgelenk.py` ($\lambda_u = 9$ und $16$); Rahmen mit fester Vertikallast und gesteigerter Horizontallast (Handrechnung Mechanismus); Kette „voll“ mit linearen Federn = Summe der Kombinationen |
 | 4a | Wegsteuerung (Kontrollknoten), fallende Äste – umgesetzt, App-Test t24 | Polygon mit fallendem Ast, Kurve über das Maximum |
-| 5 | Hysterese, zyklischer Pushover, FNA | später |
+| 5a | Hysterese für Polygon-Kennlinien: Masing (kinematisch, mit Gedächtnis) und Takeda (Steifigkeitsabbau) – umgesetzt, App-Test t27 | eigene Nachrechnung der Regeln, elastisch-plastisches Polygon mit Masing = Typ elastisch-plastisch |
+| 5b | Zyklischer Pushover: Wegsteuerung auf eine Liste von Zielverschiebungen – umgesetzt, App-Test t27 | Kragarm zyklisch, Handrechnung der Schleife |
+| 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings) | später |
+| 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Ritz-Vektoren, Federkräfte als Pseudolasten) | später |
 | – | Bauzustände (Systemänderung in der Kette) | später |
 
 Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
@@ -488,6 +511,7 @@ Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
 
 # Noch offen
 
-- Hysteresemodelle für Stufe 5 (Masing, Takeda, …).
+- weitere Hysteresemodelle bei Bedarf (Pinching, kinematische Verfestigung beim Typ elastisch-plastisch).
+- dissipierte Energie je Zyklus in der Ausgabe.
 - Bogenlängensteuerung nur bei Bedarf (Snap-back, wenn auch die Kontrollverschiebung zurückläuft); Wegsteuerung
   ist mit Stufe 4a umgesetzt.

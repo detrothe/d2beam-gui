@@ -12,6 +12,7 @@ import {
    ist_standard,
    kombination_nl_text,
    kombination_nl_zeilen_verschieben,
+   zyklus_ziele,
 } from '../pages/kombination_nl';
 import { berechnungErforderlich } from '../pages/globals';
 import { alertdialog } from '../pages/confirm_dialog';
@@ -172,11 +173,12 @@ export class drKombinationNL extends LitElement {
                         <option value="voll">${msg('voll')}</option>
                         <option value="steigern">${msg('steigern (Traglast)')}</option>
                         <option value="weg">${msg('Wegsteuerung')}</option>
+                        <option value="zyklisch">${msg('zyklisch (Wegsteuerung)')}</option>
                      </select>
                   </td>
                </tr>
                <tr ?hidden=${this.aufbringen === 'steigern'}>
-                  <td>${msg('Anzahl Schritte')}</td>
+                  <td>${this.aufbringen === 'zyklisch' ? msg('Schritte je Abschnitt') : msg('Anzahl Schritte')}</td>
                   <td><input type="number" step="1" min="1" id="id_n" /></td>
                </tr>
                <tr ?hidden=${this.aufbringen !== 'steigern'}>
@@ -190,6 +192,10 @@ export class drKombinationNL extends LitElement {
                <tr ?hidden=${this.aufbringen !== 'weg'}>
                   <td>${msg('Zielverschiebung [mm bzw. mrad]')}</td>
                   <td><input type="number" step="any" id="id_u_ziel" /></td>
+               </tr>
+               <tr ?hidden=${this.aufbringen !== 'zyklisch'}>
+                  <td>${msg('Zielverschiebungen [mm bzw. mrad]')}</td>
+                  <td><input type="text" id="id_zyklus" style="width: 12rem" placeholder="10; -10; 20; -20" /></td>
                </tr>
                <tr>
                   <td>${msg('Kontrollknoten (ID)')}</td>
@@ -206,11 +212,14 @@ export class drKombinationNL extends LitElement {
                   </td>
                </tr>
             </table>
-            <p class="hinweis" ?hidden=${this.aufbringen === 'weg'}>
+            <p class="hinweis" ?hidden=${this.aufbringen === 'weg' || this.aufbringen === 'zyklisch'}>
                ${msg('Beim Steigern werden die Lasten dieser Kombination mit λ = Δλ, 2Δλ, … multipliziert, die Lasten des Ausgangszustands bleiben fest. Konvergiert ein Schritt nicht, wird Δλ halbiert. Kontrollknoten: Verschiebung für die Last-Verformungs-Kurve (Knoten-ID aus dem Knotendialog); leer = größte Verschiebung.')}
             </p>
             <p class="hinweis" ?hidden=${this.aufbringen !== 'weg'}>
                ${msg('Wegsteuerung: die Verschiebung des Kontrollknotens in der gewählten Richtung wird in gleichen Schritten auf die Zielverschiebung (Gesamtwert) gebracht, der Lastfaktor λ ergibt sich dabei. So lässt sich die Kurve auch über den Höchstwert hinaus auf fallenden Ästen verfolgen. Der Kontrollknoten muss angegeben werden.')}
+            </p>
+            <p class="hinweis" ?hidden=${this.aufbringen !== 'zyklisch'}>
+               ${msg('Zyklisch: die Verschiebung des Kontrollknotens fährt nacheinander die Zielverschiebungen an (Gesamtwerte, durch ; getrennt, z. B. 10; -10; 20; -20), jeden Abschnitt in n gleichen Schritten. λ ergibt sich und darf negativ werden. Die Last-Verformungs-Kurve zeigt dann die Hystereseschleifen. Der Kontrollknoten muss angegeben werden.')}
             </p>
             <form method="dialog">
                <sl-button @click=${this._ok}>${msg('ok')}</sl-button>
@@ -239,6 +248,7 @@ export class drKombinationNL extends LitElement {
       this._el<HTMLInputElement>('id_dlambda').value = String(k.dlambda);
       this._el<HTMLInputElement>('id_lambda_max').value = String(k.lambda_max);
       this._el<HTMLInputElement>('id_u_ziel').value = String(k.u_ziel);
+      this._el<HTMLInputElement>('id_zyklus').value = k.zyklus;
       this._el<HTMLInputElement>('id_kontrollknoten').value = k.kontrollknoten;
       this._el<HTMLSelectElement>('id_richtung').value = String(k.richtung);
       this._dialog().showModal();
@@ -257,6 +267,7 @@ export class drKombinationNL extends LitElement {
       neu.dlambda = zahl('id_dlambda');
       neu.lambda_max = zahl('id_lambda_max');
       neu.u_ziel = zahl('id_u_ziel');
+      neu.zyklus = this._el<HTMLInputElement>('id_zyklus').value.trim();
       neu.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
       neu.richtung = Number(this._el<HTMLSelectElement>('id_richtung').value);
 
@@ -267,6 +278,16 @@ export class drKombinationNL extends LitElement {
       }
       if (neu.aufbringen === 'weg') {
          if (!Number.isFinite(neu.u_ziel) || neu.u_ziel === 0) { alertdialog('ok', msg('Die Zielverschiebung muss eine Zahl ungleich null sein.')); return; }
+         if (neu.kontrollknoten === '') { alertdialog('ok', msg('Bei Wegsteuerung muss der Kontrollknoten angegeben werden.')); return; }
+      }
+      if (neu.aufbringen === 'zyklisch') {
+         const ziele = zyklus_ziele(neu.zyklus);
+         if (ziele.length === 0 || ziele.some((z) => !Number.isFinite(z))) {
+            alertdialog('ok', msg('Bitte die Zielverschiebungen als Zahlen eingeben, durch ; getrennt (z. B. 10; -10; 20; -20).')); return;
+         }
+         if (ziele.some((z, j) => z === (j > 0 ? ziele[j - 1] : 0))) {
+            alertdialog('ok', msg('Zwei aufeinanderfolgende Zielverschiebungen sind gleich (die erste darf nicht null sein).')); return;
+         }
          if (neu.kontrollknoten === '') { alertdialog('ok', msg('Bei Wegsteuerung muss der Kontrollknoten angegeben werden.')); return; }
       }
       if (neu.kontrollknoten !== '' && !(Number(neu.kontrollknoten) > 0)) {

@@ -9,6 +9,7 @@ import {
    FederArt,
    FederTyp,
    NachLetztemPunkt,
+   type Hysterese,
    TFederkennlinie,
    steigung_erster_ast,
    einheit_federkraft,
@@ -42,6 +43,8 @@ export class drFederkennlinien extends LitElement {
    @state() private spiegeln = true;
    @state() private nach_plus: NachLetztemPunkt = 'konstant';
    @state() private nach_minus: NachLetztemPunkt = 'konstant';
+   @state() private hysterese: Hysterese = 'elastisch';
+   private takeda_alpha = 0.4;
    @state() private eta_punkte: { a: string, b: string }[] = [];
 
    private alter_name: string | null = null;  // null: neue Kennlinie
@@ -309,6 +312,19 @@ export class drFederkennlinien extends LitElement {
             ${!this.spiegeln && hat_negativ ? html`<tr><td>${msg('nach dem letzten Punkt')} (−)</td><td>${auswahl(this.nach_minus, (w) => (this.nach_minus = w))}</td></tr>` : ''}
          </table>
          ${!this.spiegeln && !hat_negativ ? html`<p class="hinweis">${msg('Ohne Punkte mit s < 0 und ohne Spiegeln ist F = 0 für s < 0 (Feder nur in einer Richtung wirksam).')}</p>` : ''}
+         <table>
+            <tr><td>${msg('Entlastung (Hysterese)')}</td><td>
+               <select id="id_hysterese" @change=${(e: Event) => (this.hysterese = (e.target as HTMLSelectElement).value as Hysterese)}>
+                  <option value="elastisch" ?selected=${this.hysterese === 'elastisch'}>${msg('elastisch (auf der Kurve zurück)')}</option>
+                  <option value="masing" ?selected=${this.hysterese === 'masing'}>${msg('Masing (kinematisch)')}</option>
+                  <option value="takeda" ?selected=${this.hysterese === 'takeda'}>${msg('Takeda (Steifigkeitsabbau)')}</option>
+               </select></td></tr>
+            <tr ?hidden=${this.hysterese !== 'takeda'}><td>${msg('Exponent α der Entlastungssteifigkeit')}</td>
+               <td><input type="number" step="any" id="id_takeda_alpha" .value=${String(this.takeda_alpha)} /></td></tr>
+         </table>
+         <p class="hinweis" ?hidden=${this.hysterese === 'elastisch'}>${this.hysterese === 'masing'
+            ? msg('Masing: Nach einer Umkehr folgt die Feder der doppelt gestreckten Erstbelastungskurve ab dem Umkehrpunkt (kinematische Verfestigung, z. B. Stahl). Braucht einen negativen Ast.')
+            : msg('Takeda: Entlastung mit k0·(s_y/s_max)^α, danach Wiederbelastung zum größten bisher erreichten Punkt der Gegenseite (Steifigkeitsabbau, z. B. Stahlbeton). k0 und s_y gehören zum ersten Punkt mit F ≠ 0.')}</p>
          ${this._vorschau()}
          <p class="hinweis">${msg('Für die lineare Rechnung gilt c = Sekante zum ersten Punkt mit F ≠ 0. Das Polygon wird nur bei „Materialeigenschaften nichtlinear“ berechnet.')}</p>`;
    }
@@ -380,6 +396,8 @@ export class drFederkennlinien extends LitElement {
       this.spiegeln = k.spiegeln;
       this.nach_plus = k.nach_letztem_punkt_plus;
       this.nach_minus = k.nach_letztem_punkt_minus;
+      this.hysterese = k.hysterese ?? 'elastisch';
+      this.takeda_alpha = k.takeda_alpha ?? 0.4;
       this.eta_punkte = k.interaktion_punkte.map((p) => ({ a: String(p[0]), b: String(p[1]) }));
       if (this.eta_punkte.length === 0) this.eta_punkte = [{ a: '', b: '' }, { a: '', b: '' }];
       this.art_gesperrt = alter_name !== null && federkennlinie_verwendet(alter_name);
@@ -460,6 +478,17 @@ export class drFederkennlinien extends LitElement {
             return;
          }
          punkte_si = sortiert.map((p) => [p[0] / 1000.0, p[1]]);
+         if (this.hysterese === 'masing' && !this.spiegeln && !roh.some((p) => p[0] < 0)) {
+            alertdialog('ok', msg('Masing braucht einen negativen Ast: Spiegeln wählen oder Punkte mit s < 0 eingeben.'));
+            return;
+         }
+         if (this.hysterese === 'takeda') {
+            this.takeda_alpha = Number((this.shadowRoot?.getElementById('id_takeda_alpha') as HTMLInputElement).value.replace(/,/g, '.'));
+            if (!(this.takeda_alpha >= 0) || !Number.isFinite(this.takeda_alpha)) {
+               alertdialog('ok', msg('Der Exponent α muss eine Zahl ≥ 0 sein.'));
+               return;
+            }
+         }
          if (!(steigung_erster_ast(punkte_si) > 0)) {
             alertdialog('ok', msg('Das Polygon braucht mindestens einen Punkt mit s > 0 und F > 0.'));
             return;
@@ -507,6 +536,8 @@ export class drFederkennlinien extends LitElement {
          k.spiegeln = this.spiegeln;
          k.nach_letztem_punkt_plus = this.nach_plus;
          k.nach_letztem_punkt_minus = this.spiegeln ? this.nach_plus : this.nach_minus;
+         k.hysterese = this.hysterese;
+         k.takeda_alpha = this.takeda_alpha;
       }
       if (this.typ === 'elastoplastisch') {
          k.symmetrisch = this.symmetrisch;

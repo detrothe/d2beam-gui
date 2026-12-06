@@ -3384,6 +3384,94 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.</source>
   <target>Remarque : la défaillance des appuis rigides n’est prise en compte qu’avec « Propriétés des matériaux : non linéaire », sinon ils restent rigides dans les deux directions.</target>
 </trans-unit>
+<trans-unit id="s1df26217abb0269b">
+  <source>Entlastung (Hysterese)</source>
+  <target>Déchargement (hystérésis)</target>
+</trans-unit>
+<trans-unit id="s0359adc6e6201eb9">
+  <source>elastisch (auf der Kurve zurück)</source>
+  <target>élastique (retour sur la courbe)</target>
+</trans-unit>
+<trans-unit id="s1f98124ed692f6d5">
+  <source>Masing (kinematisch)</source>
+  <target>Masing (cinématique)</target>
+</trans-unit>
+<trans-unit id="s04b4d7f1c6950120">
+  <source>Takeda (Steifigkeitsabbau)</source>
+  <target>Takeda (dégradation de raideur)</target>
+</trans-unit>
+<trans-unit id="s58f19e4c777d74b6">
+  <source>Exponent α der Entlastungssteifigkeit</source>
+  <target>Exposant α de la raideur de déchargement</target>
+</trans-unit>
+<trans-unit id="s3ff0ee9cbd786e93">
+  <source>Masing: Nach einer Umkehr folgt die Feder der doppelt gestreckten Erstbelastungskurve ab dem Umkehrpunkt (kinematische Verfestigung, z. B. Stahl). Braucht einen negativen Ast.</source>
+  <target>Masing : après une inversion, le ressort suit la courbe de premier chargement étirée d’un facteur deux à partir du point d’inversion (écrouissage cinématique, p. ex. acier). Nécessite une branche négative.</target>
+</trans-unit>
+<trans-unit id="sd11a979f777341fc">
+  <source>Takeda: Entlastung mit k0·(s_y/s_max)^α, danach Wiederbelastung zum größten bisher erreichten Punkt der Gegenseite (Steifigkeitsabbau, z. B. Stahlbeton). k0 und s_y gehören zum ersten Punkt mit F ≠ 0.</source>
+  <target>Takeda : déchargement avec k0·(s_y/s_max)^α, puis rechargement vers le plus grand point atteint jusqu’ici du côté opposé (dégradation de raideur, p. ex. béton armé). k0 et s_y correspondent au premier point avec F ≠ 0.</target>
+</trans-unit>
+<trans-unit id="s752abd60b7428467">
+  <source>Masing braucht einen negativen Ast: Spiegeln wählen oder Punkte mit s &lt; 0 eingeben.</source>
+  <target>Masing nécessite une branche négative : choisir la symétrie ou saisir des points avec s &lt; 0.</target>
+</trans-unit>
+<trans-unit id="sc1e0d3292b1b0dac">
+  <source>Der Exponent α muss eine Zahl ≥ 0 sein.</source>
+  <target>L’exposant α doit être un nombre ≥ 0.</target>
+</trans-unit>
+<trans-unit id="s2075afa269f78860">
+  <source>zyklisch (Wegsteuerung)</source>
+  <target>cyclique (pilotage en déplacement)</target>
+</trans-unit>
+<trans-unit id="s45f95537d6621d3c">
+  <source>Zielverschiebungen [mm bzw. mrad]</source>
+  <target>Déplacements cibles [mm ou mrad]</target>
+</trans-unit>
+<trans-unit id="s41dd0f422026d6c1">
+  <source>Zyklisch: die Verschiebung des Kontrollknotens fährt nacheinander die Zielverschiebungen an (Gesamtwerte, durch ; getrennt, z. B. 10; -10; 20; -20), jeden Abschnitt in n gleichen Schritten. λ ergibt sich und darf negativ werden. Die Last-Verformungs-Kurve zeigt dann die Hystereseschleifen. Der Kontrollknoten muss angegeben werden.</source>
+  <target>Cyclique : le déplacement du nœud de contrôle atteint successivement les déplacements cibles (valeurs totales, séparées par ;, p. ex. 10; -10; 20; -20), chaque tronçon en n pas égaux. λ en résulte et peut devenir négatif. La courbe charge-déformation montre alors les boucles d’hystérésis. Le nœud de contrôle doit être indiqué.</target>
+</trans-unit>
+<trans-unit id="sa5df5b4b837c8014">
+  <source>Bitte die Zielverschiebungen als Zahlen eingeben, durch ; getrennt (z. B. 10; -10; 20; -20).</source>
+  <target>Veuillez saisir les déplacements cibles sous forme de nombres séparés par ; (p. ex. 10; -10; 20; -20).</target>
+</trans-unit>
+<trans-unit id="s3d2c1ffc7af9b69f">
+  <source>Zwei aufeinanderfolgende Zielverschiebungen sind gleich (die erste darf nicht null sein).</source>
+  <target>Deux déplacements cibles consécutifs sont égaux (le premier ne doit pas être nul).</target>
+</trans-unit>
+<trans-unit id="sa056dceefa17878f">
+  <source>alle Zielverschiebungen erreicht</source>
+  <target>tous les déplacements cibles atteints</target>
+</trans-unit>
+<trans-unit id="sdd2203155f25fffb">
+  <source>Kleinstwert</source>
+  <target>Valeur minimale</target>
+</trans-unit>
+<trans-unit id="s13f648fd8a62f216">
+  <source>Wiederbelastung</source>
+  <target>rechargement</target>
+</trans-unit>
+<trans-unit id="se4215dbd3916cb3e">
+  <source>Entlastung</source>
+  <target>déchargement</target>
+</trans-unit>
+<trans-unit id="s04575378056189f2">
+  <source>Hysterese Masing</source>
+  <target>hystérésis Masing</target>
+</trans-unit>
+<trans-unit id="sdd2e2e94def5234f">
+  <source>Hysterese Takeda</source>
+  <target>hystérésis Takeda</target>
+</trans-unit>
+<trans-unit id="se168737ed87da574">
+  <source>zyklisch</source>
+  <target>cyclique</target>
+</trans-unit>
+<trans-unit id="s0c958f7458d32f62">
+  <source>Schritte je Abschnitt</source>
+  <target>pas par tronçon</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

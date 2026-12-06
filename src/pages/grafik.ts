@@ -1478,8 +1478,9 @@ function kurve_tooltip_einrichten(box: HTMLDivElement) {
     // Werte an den Kurvenpunkten.
     // Maus: Tooltip sofort am Punkt unter dem Zeiger (Fangweite 16 px).
     // Finger und Stift: Schiebe-Cursor. Eine senkrechte Linie steht auf einem Kurvenpunkt; Wischen irgendwo über
-    // der Kurve schiebt sie um den Fingerweg nach links oder rechts (wie auf einem Touchpad, der Finger muss also
-    // nicht auf dem Punkt liegen und kann nachgesetzt werden). Antippen setzt sie auf den nächsten Punkt. Die
+    // der Kurve schiebt sie um den Fingerweg entlang der Kurve, nach rechts vorwärts in der Schrittfolge (wie auf
+    // einem Touchpad, der Finger muss also nicht auf dem Punkt liegen und kann nachgesetzt werden; bei
+    // Hystereseschleifen läuft der Cursor die Schleifen ab). Antippen setzt sie auf den nächsten Punkt. Die
     // Werte stehen über der Kurve (auf Kopf- und Textzeilen), also weder unter dem Finger noch auf der Kurve.
     const svg = box.querySelector('.kurve_bild svg') as SVGSVGElement | null
     const tip = box.querySelector('.kurve_tip') as HTMLDivElement | null
@@ -1487,7 +1488,11 @@ function kurve_tooltip_einrichten(box: HTMLDivElement) {
     const punkte = Array.from(svg.querySelectorAll('.kurvenpunkt')) as SVGCircleElement[]
     if (punkte.length === 0) return
     const px = punkte.map((p) => Number(p.getAttribute('cx')))
-    const xmin = Math.min(...px), xmax = Math.max(...px)
+    const py = punkte.map((p) => Number(p.getAttribute('cy')))
+    // Bogenlänge entlang der Kurve bis zu jedem Punkt (SVG-Pixel)
+    const bogen = [0.0]
+    for (let i = 1; i < px.length; i++) bogen.push(bogen[i - 1] + Math.hypot(px[i] - px[i - 1], py[i] - py[i - 1]))
+    const lges = bogen[bogen.length - 1]
     let aktiv: SVGCircleElement | null = null
 
     const markieren = (p: SVGCircleElement | null) => {
@@ -1523,13 +1528,13 @@ function kurve_tooltip_einrichten(box: HTMLDivElement) {
     linie.setAttribute('stroke', '#d02020'); linie.setAttribute('stroke-width', '1')
     linie.style.display = 'none'
     svg.insertBefore(linie, svg.firstChild)
-    let cx = px[px.length - 1]               // Cursor in SVG-Pixeln, anfangs am Endzustand
-    let x_start = 0, cx_start = 0, weg = 0, finger = false
+    let pc = lges                            // Cursor als Bogenlänge, anfangs am Endzustand
+    let x_start = 0, pc_start = 0, weg = 0, finger = false
 
     const cursor_setzen = () => {
-        cx = Math.min(Math.max(cx, xmin), xmax)
+        pc = Math.min(Math.max(pc, 0.0), lges)
         let best = 0
-        for (let i = 1; i < px.length; i++) if (Math.abs(px[i] - cx) < Math.abs(px[best] - cx)) best = i
+        for (let i = 1; i < px.length; i++) if (Math.abs(bogen[i] - pc) < Math.abs(bogen[best] - pc)) best = i
         const p = punkte[best]
         markieren(p)
         linie.setAttribute('x1', String(px[best])); linie.setAttribute('x2', String(px[best]))
@@ -1542,12 +1547,21 @@ function kurve_tooltip_einrichten(box: HTMLDivElement) {
         const y = rs.top - tip.offsetHeight - 2 >= 0 ? rs.top - rb.top - tip.offsetHeight - 2 : rs.bottom - rb.top + 2
         tip.style.left = x + 'px'; tip.style.top = y + 'px'
     }
-    const svg_x = (client_x: number) => (client_x - svg.getBoundingClientRect().left) * (svg.viewBox.baseVal.width / svg.getBoundingClientRect().width || 1)
+    const naechster = (client_x: number, client_y: number) => {
+        // Bogenlänge des Punkts, der dem Finger am nächsten liegt (Antippen)
+        let best = 0, dmin = Infinity
+        punkte.forEach((p, i) => {
+            const r = p.getBoundingClientRect()
+            const d = Math.hypot(client_x - (r.left + r.width / 2), client_y - (r.top + r.height / 2))
+            if (d < dmin) { dmin = d; best = i }
+        })
+        return bogen[best]
+    }
 
     svg.addEventListener('pointerdown', (ev) => {
         if (ev.pointerType === 'mouse') { zeigen_maus(ev); return }
         ev.preventDefault(); ev.stopPropagation()
-        finger = true; x_start = ev.clientX; cx_start = cx; weg = 0
+        finger = true; x_start = ev.clientX; pc_start = pc; weg = 0
         svg.setPointerCapture(ev.pointerId)
         cursor_setzen()
     })
@@ -1555,14 +1569,14 @@ function kurve_tooltip_einrichten(box: HTMLDivElement) {
         if (ev.pointerType === 'mouse') { zeigen_maus(ev); return }
         if (!finger) return
         weg = Math.max(weg, Math.abs(ev.clientX - x_start))
-        cx = cx_start + (ev.clientX - x_start)
+        pc = pc_start + (ev.clientX - x_start)
         cursor_setzen()
     })
     const finger_ende = (ev: PointerEvent) => {
         if (!finger) return
         finger = false
         if (svg.hasPointerCapture(ev.pointerId)) svg.releasePointerCapture(ev.pointerId)
-        if (ev.type === 'pointerup' && weg < 6) { cx = svg_x(ev.clientX); cursor_setzen() }   // angetippt
+        if (ev.type === 'pointerup' && weg < 6) { pc = naechster(ev.clientX, ev.clientY); cursor_setzen() }   // angetippt
     }
     svg.addEventListener('pointerup', finger_ende)
     svg.addEventListener('pointercancel', finger_ende)

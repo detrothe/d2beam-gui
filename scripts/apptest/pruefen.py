@@ -655,6 +655,22 @@ PRUEFUNGEN.append((_T26D, 'linear gerechnet: Hinweis auf Ausfall starrer Lager',
 PRUEFUNGEN.append((_T26D, 'linear gerechnet: b starr auf Zug [kN]', -2.5, 0.006, lambda z: wert(z, 'Lagerreaktionen', '3', 2, '## Kombination 1')))
 
 
+# T27: Hysterese (Stufe 5a) und zyklischer Pushover (Stufe 5b), Sollwerte aus nachrechnung/t27_nachrechnung.py
+# t27a/b: lambda = Federmoment der Lagerfeder (Masing bzw. Takeda alpha = 0,5); t27c/d: Kragarm, elastisch-plastische
+# Drehfeder als Typ elastisch-plastisch bzw. als Polygon mit Masing (gleiche Schleife)
+_T27 = (('t27a_hysterese_masing', 'Masing', ((7, 8.0000), (8, -42.0000), (9, -46.0000), (13, 17.0000), (14, 46.0000), (19, 36.6667), (21, -30.0000), (24, -38.0000), (25, 3.6667), (27, 64.0000), (29, 70.0000), (30, 70.0000))),
+        ('t27b_hysterese_takeda', 'Takeda', ((7, 29.1325), (8, 0.2650), (9, -24.8847), (13, -14.6987), (14, 14.3999), (15, 36.2000), (19, 56.3917), (24, -5.9420), (25, 11.5769), (28, 57.7004), (29, 70.0000))),
+        ('t27c_zyklisch_elastoplastisch', 'elastisch-plastisch', ((9, 7.8893), (11, -1.3320), (13, -10.5533), (14, -12.5000), (17, -6.7367), (19, 4.7900), (21, 12.5000), (24, 12.5000))),
+        ('t27d_zyklisch_polygon_masing', 'Polygon Masing', ((9, 7.8893), (11, -1.3320), (13, -10.5533), (14, -12.5000), (17, -6.7367), (19, 4.7900), (21, 12.5000), (24, 12.5000))))
+for _m, _text, _werte in _T27:
+    for _nr, _lam in _werte:
+        PRUEFUNGEN.append((_m, f'{_text}: λ in Schritt {_nr}', _lam, 0.0006 * max(1.0, abs(_lam)),
+                           lambda z, n=_nr: schritt_lambda(z, '## Kombination 1', n)))
+    PRUEFUNGEN.append((_m, f'{_text}: alle Zielverschiebungen erreicht', 1.0, 0.0,
+                       lambda z: 1.0 if any(r.startswith('## alle Zielverschiebungen erreicht') for r in z) else 0.0))
+PRUEFUNGEN.append(('t27a_hysterese_masing', 'Masing: Kleinstwert λ', -58.0, 0.0006, lambda z: weg_ergebnis(z, '## Kombination 1', r'Kleinstwert λ = ([-0-9.,]+)')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

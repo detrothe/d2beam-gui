@@ -431,4 +431,28 @@ m.streckenlast(s2, 2, 0, 10.0, 10.0)
 m.d["kombination_nl"] = [knl(), knl(ausgang=1, aufbringen="steigern", dl=1.0, lmax=10.0, kk="3", r=1)]
 m.save("t26c_starr_laststeigerung.d2beam")
 m, b, s2 = t26("t26d", 1, [["K1", "1"], ["K2", "-1"]], nl=False); m.save("t26d_starr_ausfall_linear.d2beam")
+# T27: Hysterese (Stufe 5a) und zyklischer Pushover (Stufe 5b), Sollwerte aus nachrechnung/t27_nachrechnung.py
+# t27a/b: Drehfeder als Lagerfeder an A (Polygon (2 mrad; 50) (12 mrad; 70), gespiegelt, konstant), freier Stab A-B,
+#         Knotenmoment 1 kNm an A, zyklisch phi(A) = 6; -6; 12; 4; 14 mrad je 6 Schritte: lambda = Federmoment;
+#         a) Masing, b) Takeda alpha = 0,5
+for _h, _name in (("masing", "t27a_hysterese_masing"), ("takeda", "t27b_hysterese_takeda")):
+    m = M("t27", nlf=1, kombis=[["K1", "1"]]); m.d["matprop_flag"] = "1"
+    k = m.polygon("Hyst", "M", [(0.002, 50.0), (0.012, 70.0)]); k["hysterese"] = _h; k["takeda_alpha"] = 0.5
+    a = m.knoten(0, 0); b = m.knoten(4, 0)
+    m.stab(a, b)
+    m.lager(a, (1, 1, 0), kphi=k["c"], feder=(None, None, "Hyst"))
+    m.knotenlast(a, 1, 0.0, 0.0, 1.0)
+    m.d["kombination_nl"] = [dict(knl(aufbringen="zyklisch", n=6, kk="1", r=2), zyklus="6; -6; 12; 4; 14")]
+    m.save(_name + ".d2beam")
+# t27c/d: Kragarm L = 4 m, Drehfeder an der Einspannung elastisch-plastisch c = 25000, M_y = 50 (c: Typ
+#         elastisch-plastisch, d: Polygon mit Masing), P = 1 kN an der Spitze, zyklisch w = 20; -20; 30 mm je 8 Schritte
+for _name in ("t27c_zyklisch_elastoplastisch", "t27d_zyklisch_polygon_masing"):
+    m = M("t27", nlf=1, kombis=[["K1", "1"]]); m.d["matprop_flag"] = "1"
+    if _name.startswith("t27c"): m.federkennlinie("EP", "M", 25000.0, 50.0, -50.0)
+    else: k = m.polygon("EP", "M", [(0.002, 50.0)]); k["hysterese"] = "masing"
+    a = m.knoten(0, 0); b = m.knoten(4, 0)
+    m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "EP", None, None, None))
+    m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 1.0)
+    m.d["kombination_nl"] = [dict(knl(aufbringen="zyklisch", n=8, kk="2", r=1), zyklus="20; -20; 30")]
+    m.save(_name + ".d2beam")
 print("Modelle geschrieben")

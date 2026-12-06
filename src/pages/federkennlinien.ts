@@ -29,6 +29,7 @@ export function set_federkennlinien_hooks(staebe: () => StabMitFedern[], umbenan
 export type FederArt = 'N' | 'V' | 'M';
 export type FederTyp = 'linear' | 'elastoplastisch' | 'polygon';
 export type NachLetztemPunkt = 'konstant' | 'verlaengern' | 'versagen';
+export type Hysterese = 'elastisch' | 'masing' | 'takeda';
 
 //------------------------------------------------------------------------------------------------
 export class TFederkennlinie {
@@ -46,6 +47,12 @@ export class TFederkennlinie {
     spiegeln = true;
     nach_letztem_punkt_plus: NachLetztemPunkt = 'konstant';
     nach_letztem_punkt_minus: NachLetztemPunkt = 'konstant';
+    // Entlastung beim Polygon (Stufe 5a): elastisch = auf derselben Kurve zurück (keine Energiedissipation),
+    // Masing = kinematisch (Äste = doppelt gestreckte Erstbelastungskurve ab dem Umkehrpunkt, mit Gedächtnis),
+    // Takeda = Steifigkeitsabbau (Entlastung mit k0·(s_y/s_max)^alpha, Wiederbelastung zum größten Punkt der
+    // Gegenseite). Fehlt in älteren Dateien = elastisch.
+    hysterese: Hysterese = 'elastisch';
+    takeda_alpha = 0.4;
     // M-N-Interaktion (Stufe 2a, nur Momentenfedern): 'keine' | 'rechteck' | 'i_profil' (später 'polygon'),
     // Npl_zug, Npl_druck > 0
     interaktion = 'keine';
@@ -271,10 +278,10 @@ export class FederPolygon implements Federgesetz {
     // Tangente für Newton: Steigung, wenn positiv. Im Bereich F = 0 vor dem ersten Punkt mit F ≠ 0 (Spiel) die
     // Sekante zu diesem Punkt, damit die Matrix nicht singulär wird; bei fallenden Ästen die Sekante F/s;
     // waagerechte Äste mit F ≠ 0, Versagen und fehlender Ast: 0.
-    private pts: number[][] = []             // sortiert, mit Ursprung
-    private hat_negativ = false
-    private letzter = ''                     // Zustand beim letzten Aufruf
-    private gebrochen = false                // bestätigtes Versagen (Laststeigerung): bleibt ausgefallen
+    protected pts: number[][] = []           // sortiert, mit Ursprung
+    protected hat_negativ = false
+    protected letzter = ''                   // Zustand beim letzten Aufruf
+    protected gebrochen = false              // bestätigtes Versagen (Laststeigerung): bleibt ausgefallen
 
     constructor(punkte: number[][], spiegeln: boolean, private nach_plus: NachLetztemPunkt, private nach_minus: NachLetztemPunkt) {
         const pos = punkte.filter((p) => p[0] > 0.0).sort((a, b) => a[0] - b[0])
@@ -287,7 +294,8 @@ export class FederPolygon implements Federgesetz {
         this.pts = [...neg, [0.0, 0.0], ...pos]
     }
 
-    private auswerten(s: number): { F: number, cT: number, zustand: string } {
+    // Erstbelastungskurve (Rückgrat) an der Stelle s
+    rueckgrat(s: number): { F: number, cT: number, zustand: string } {
         if (this.gebrochen) return { F: 0.0, cT: 0.0, zustand: msg('ausgefallen') }
         const p = this.pts, n = p.length
         const i0 = p.findIndex((q) => q[0] === 0.0)
@@ -328,15 +336,174 @@ export class FederPolygon implements Federgesetz {
         return 0.0
     }
 
-    kraft(s: number) { const v = this.auswerten(s); this.letzter = v.zustand; return v.F; }
-    tangente(s: number) { const v = this.auswerten(s); this.letzter = v.zustand; return v.cT; }
-    bestaetigen(s: number) { if (this.auswerten(s).zustand === msg('ausgefallen')) this.gebrochen = true; }
+    kraft(s: number) { const v = this.rueckgrat(s); this.letzter = v.zustand; return v.F; }
+    tangente(s: number) { const v = this.rueckgrat(s); this.letzter = v.zustand; return v.cT; }
+    bestaetigen(s: number) { if (this.rueckgrat(s).zustand === msg('ausgefallen')) this.gebrochen = true; }
     zuruecksetzen() { }
     anfangszustand() { this.letzter = ''; this.gebrochen = false; }
     ist_plastisch() { return false; }
     ist_ausgefallen() { return this.letzter === msg('ausgefallen'); }
     ist_linear() { return false; }
     zustand() { return this.letzter; }
+}
+
+//------------------------------------------------------------------------------------------------
+export class FederMasing extends FederPolygon {
+    //--------------------------------------------------------------------------------------------
+    // Polygon mit Hysterese nach Masing (kinematisch, Stufe 5a). Erstbelastung auf dem Polygon (Rückgrat). Nach
+    // einer Umkehr bei (s_r, F_r) gilt F = F_r + 2·F_R((s - s_r)/2): die doppelt gestreckte Erstbelastungskurve
+    // (für s < s_r deren negativer Ast). Gedächtnis: erreicht ein Ast den Umkehrpunkt, an dem der vorige Ast begann,
+    // ist die innere Schleife geschlossen und es geht auf dem älteren Ast weiter. Der erste Ast nach dem Verlassen
+    // des Rückgrats geht auf der Gegenseite wieder ins Rückgrat über, sobald er es erreicht, frühestens beim
+    // Spiegelpunkt des Umkehrpunkts bzw. bei der bisher größten Verformung dieser Seite (bei symmetrischem Polygon
+    // genau dort, bei unsymmetrischem näherungsweise).
+    // Bei elastisch-ideal-plastischem Polygon ergibt sich genau die Schleife von FederElastoPlastisch.
+    private stapel: { s: number, F: number }[] = []      // bestätigte Umkehrpunkte
+    private d = 0                                        // bestätigte Laufrichtung (+1, -1, 0 = noch keine)
+    private sc = 0.0
+    private Fc = 0.0
+    private smax = [0.0, 0.0]                            // bisher größte Verformung auf dem Rückgrat: [+, -]
+
+    private bahn(s: number): { F: number, cT: number, zustand: string, st: { s: number, F: number }[], d: number } {
+        const st = this.stapel.slice()
+        let d = this.d
+        if (this.gebrochen) return { F: 0.0, cT: 0.0, zustand: msg('ausgefallen'), st, d }
+        const ds = s - this.sc
+        if (ds !== 0.0) {
+            const r = Math.sign(ds)
+            if (d !== 0 && r !== d) st.push({ s: this.sc, F: this.Fc })
+            d = r
+        }
+        for (; ;) {
+            if (st.length === 0) return { ...this.rueckgrat(s), st, d }
+            if (st.length >= 2 && (s - st[st.length - 2].s) * d > 0.0) { st.length -= 2; continue }   // Schleife geschlossen
+            const top = st[st.length - 1]
+            const h = this.rueckgrat((s - top.s) / 2.0)
+            const F = top.F + 2.0 * h.F
+            if (st.length === 1 && s * d >= Math.max(Math.abs(top.s), Math.abs(this.smax[d > 0 ? 0 : 1]))) {
+                const b = this.rueckgrat(s)
+                if (d * (F - b.F) >= 0.0) { st.length = 0; return { ...b, st, d } }
+            }
+            return { F, cT: h.cT, zustand: F === 0.0 || Math.sign(F) === d ? msg('Wiederbelastung') : msg('Entlastung'), st, d }
+        }
+    }
+
+    kraft(s: number) { const v = this.bahn(s); this.letzter = v.zustand; return v.F; }
+    tangente(s: number) { const v = this.bahn(s); this.letzter = v.zustand; return v.cT; }
+    bestaetigen(s: number) {
+        const v = this.bahn(s)
+        if (v.zustand === msg('ausgefallen')) this.gebrochen = true
+        if (v.st.length === 0 && s !== 0.0) {
+            const i = s > 0.0 ? 0 : 1
+            if (Math.abs(s) > Math.abs(this.smax[i])) this.smax[i] = s
+        }
+        this.stapel = v.st; this.d = v.d; this.sc = s; this.Fc = v.F
+    }
+    anfangszustand() { super.anfangszustand(); this.stapel = []; this.d = 0; this.sc = 0.0; this.Fc = 0.0; this.smax = [0.0, 0.0]; }
+}
+
+//------------------------------------------------------------------------------------------------
+type TakedaModus =
+    { art: 'r' } |                                                       // auf dem Rückgrat
+    { art: 'e', sr: number, Fr: number, ku: number, vorher: TakedaModus } |   // Entlastung ab (sr, Fr)
+    { art: 'w', s0: number, seite: number }                              // Wiederbelastung ab (s0, 0) zur Seite ±1
+
+export class FederTakeda extends FederPolygon {
+    //--------------------------------------------------------------------------------------------
+    // Polygon mit Hysterese nach Takeda (Steifigkeitsabbau, vereinfacht, Stufe 5a). Erstbelastung auf dem Polygon.
+    // Entlastung geradlinig mit k_u = k0·(s_y/s_max)^alpha (k0, s_y: Sekante zum ersten Punkt mit F ≠ 0 dieser
+    // Seite, s_max: bisher größte Verformung dieser Seite auf dem Rückgrat; k_u = k0, solange s_max <= s_y) bis
+    // F = 0. Danach Wiederbelastung geradlinig zum größten bisher erreichten Rückgratpunkt der Gegenseite (anfangs
+    // deren erster Punkt), dahinter auf dem Rückgrat weiter. Kehrt die Verformung während der Entlastung um, geht
+    // es auf der Entlastungsgeraden zurück und am Umkehrpunkt auf dem vorherigen Ast weiter. Ohne Ast auf einer
+    // Seite (F = 0) bleibt die Feder dort schlaff.
+    private modus: TakedaModus = { art: 'r' }
+    private d = 0
+    private sc = 0.0
+    private Fc = 0.0
+    private smax = [0.0, 0.0]                // bisher größte Verformung auf dem Rückgrat: [+, -]
+    private fliess: ({ s: number, F: number } | null)[] = [null, null]   // erster Punkt mit F ≠ 0 je Seite
+
+    constructor(punkte: number[][], spiegeln: boolean, nach_plus: NachLetztemPunkt, nach_minus: NachLetztemPunkt, private alpha: number) {
+        super(punkte, spiegeln, nach_plus, nach_minus)
+        const pos = this.pts.find((q) => q[0] > 0.0 && q[1] !== 0.0)
+        const neg = [...this.pts].reverse().find((q) => q[0] < 0.0 && q[1] !== 0.0)
+        this.fliess = [pos ? { s: pos[0], F: pos[1] } : null, neg ? { s: neg[0], F: neg[1] } : null]
+    }
+
+    private idx(seite: number) { return seite > 0 ? 0 : 1 }
+
+    private ku(seite: number): number {
+        const f = this.fliess[this.idx(seite)]
+        if (!f) return 0.0
+        const k0 = f.F / f.s
+        const sm = Math.abs(this.smax[this.idx(seite)])
+        return sm > Math.abs(f.s) ? k0 * Math.pow(Math.abs(f.s) / sm, this.alpha) : k0
+    }
+
+    private ziel(seite: number): { s: number, F: number } | null {
+        const f = this.fliess[this.idx(seite)]
+        if (!f) return null
+        const sm = this.smax[this.idx(seite)]
+        if (Math.abs(sm) > Math.abs(f.s)) return { s: sm, F: this.rueckgrat(sm).F }
+        return f
+    }
+
+    private bahn(s: number): { F: number, cT: number, zustand: string, modus: TakedaModus, d: number } {
+        let modus = this.modus
+        let d = this.d
+        if (this.gebrochen) return { F: 0.0, cT: 0.0, zustand: msg('ausgefallen'), modus, d }
+        const r = Math.sign(s - this.sc)
+        if (r !== 0) {
+            if (d !== 0 && r !== d) {
+                // Umkehr am bestätigten Punkt
+                if (this.Fc === 0.0) {
+                    if (modus.art !== 'r') modus = { art: 'w', s0: this.sc, seite: r }
+                } else if (Math.sign(this.Fc) === -r && modus.art !== 'e') {
+                    modus = { art: 'e', sr: this.sc, Fr: this.Fc, ku: this.ku(Math.sign(this.Fc)), vorher: modus }
+                }
+            }
+            d = r
+        }
+        for (let schutz = 0; schutz < 20; schutz++) {
+            if (modus.art === 'r') {
+                const b = this.rueckgrat(s)
+                return { ...b, modus, d }
+            }
+            if (modus.art === 'e') {
+                const F = modus.Fr + modus.ku * (s - modus.sr)
+                if ((s - modus.sr) * Math.sign(modus.Fr) > 0.0) { modus = modus.vorher; continue }   // zurück über den Umkehrpunkt
+                if (modus.ku > 0.0 && Math.sign(F) === -Math.sign(modus.Fr)) {                           // durch null: Wiederbelastung
+                    modus = { art: 'w', s0: modus.sr - modus.Fr / modus.ku, seite: -Math.sign(modus.Fr) }
+                    continue
+                }
+                if (modus.ku === 0.0) return { F: modus.Fr, cT: 0.0, zustand: msg('Entlastung'), modus, d }
+                return { F, cT: modus.ku, zustand: msg('Entlastung'), modus, d }
+            }
+            // Wiederbelastung zum Zielpunkt der Seite
+            const z = this.ziel(modus.seite)
+            if (!z || (s - modus.s0) * modus.seite <= 0.0) return { F: 0.0, cT: 0.0, zustand: msg('Wiederbelastung'), modus, d }
+            if ((s - z.s) * modus.seite >= 0.0 || (z.s - modus.s0) * modus.seite <= 0.0) { modus = { art: 'r' }; continue }
+            const m = z.F / (z.s - modus.s0)
+            return { F: m * (s - modus.s0), cT: m, zustand: msg('Wiederbelastung'), modus, d }
+        }
+        return { ...this.rueckgrat(s), modus: { art: 'r' }, d }
+    }
+
+    kraft(s: number) { const v = this.bahn(s); this.letzter = v.zustand; return v.F; }
+    tangente(s: number) { const v = this.bahn(s); this.letzter = v.zustand; return v.cT; }
+    bestaetigen(s: number) {
+        const v = this.bahn(s)
+        if (v.zustand === msg('ausgefallen')) this.gebrochen = true
+        if (v.modus.art === 'r' && s !== 0.0) {
+            const i = this.idx(Math.sign(s))
+            if (Math.abs(s) > Math.abs(this.smax[i])) this.smax[i] = s
+        }
+        this.modus = v.modus; this.d = v.d; this.sc = s; this.Fc = v.F
+    }
+    anfangszustand() {
+        super.anfangszustand(); this.modus = { art: 'r' }; this.d = 0; this.sc = 0.0; this.Fc = 0.0; this.smax = [0.0, 0.0]
+    }
 }
 
 //------------------------------------------------------------------------------------------------
@@ -387,6 +554,8 @@ export function erzeuge_federgesetz(k: TFederkennlinie, nichtlinear: boolean): F
         return new FederElastoPlastisch(k.c, k.Fy_plus, Fy_minus, ia, k.Npl_zug, k.Npl_druck, k.interaktion_punkte)
     }
     if (nichtlinear && k.typ === 'polygon') {
+        if (k.hysterese === 'masing') return new FederMasing(k.punkte, k.spiegeln, k.nach_letztem_punkt_plus, k.nach_letztem_punkt_minus)
+        if (k.hysterese === 'takeda') return new FederTakeda(k.punkte, k.spiegeln, k.nach_letztem_punkt_plus, k.nach_letztem_punkt_minus, k.takeda_alpha)
         return new FederPolygon(k.punkte, k.spiegeln, k.nach_letztem_punkt_plus, k.nach_letztem_punkt_minus)
     }
     return new FederLinear(k.c)
@@ -442,6 +611,8 @@ export function polygon_text(k: TFederkennlinie, format: (x: number) => string =
         if (k.punkte.some((p) => p[0] < 0.0)) t += ', − ' + nach_letztem_punkt_text(k.nach_letztem_punkt_minus)
         else t += ', ' + msg('kein negativer Ast (F = 0)')
     }
+    if (k.hysterese === 'masing') t += ', ' + msg('Hysterese Masing')
+    else if (k.hysterese === 'takeda') t += ', ' + msg('Hysterese Takeda') + ' α = ' + format(k.takeda_alpha)
     return t
 }
 

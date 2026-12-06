@@ -1,6 +1,6 @@
 declare let Module: any;
 import { berechne_extremwerte } from "./extremwerte";
-import { get_kombination_nl, ist_standard, kette, kontrollknoten_index } from "./kombination_nl";
+import { get_kombination_nl, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
 import { set_wegsteuerung } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import { msg, str } from '@lit/localize';
@@ -4226,8 +4226,9 @@ export interface TLaststeigerung {
     abbruch: string              // '' = λmax bzw. volle Last erreicht, sonst Grund
     kontroll_knoten: number      // FE-Knotenindex (-1: keiner)
     kontroll_richtung: number
-    weg: boolean                 // letzte Kombination mit Wegsteuerung
-    u_ziel: number               // Zielverschiebung in m bzw. rad (nur weg)
+    weg: boolean                 // letzte Kombination mit Wegsteuerung (auch zyklisch)
+    zyklisch: boolean            // letzte Kombination zyklisch (Stufe 5b)
+    u_ziel: number               // Zielverschiebung in m bzw. rad (nur weg; zyklisch: letzte)
     ziel_erreicht: boolean
     lambda_hoechst: number       // größter λ der letzten Kombination
     u_hoechst: number            // Kontrollverschiebung dabei
@@ -4316,7 +4317,8 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
     const erg: TLaststeigerung = {
         schritte: [], lambda_ende: 0.0, gesteigert: p_letzt.aufbringen === 'steigern', lambda_max: p_letzt.lambda_max,
         abbruch: '', kontroll_knoten: kn, kontroll_richtung: kr,
-        weg: p_letzt.aufbringen === 'weg', u_ziel: p_letzt.u_ziel / 1000.0, ziel_erreicht: false,
+        weg: ist_wegsteuerung(p_letzt), zyklisch: p_letzt.aufbringen === 'zyklisch',
+        u_ziel: (p_letzt.aufbringen === 'zyklisch' ? (zyklus_ziele(p_letzt.zyklus).at(-1) ?? 0.0) : p_letzt.u_ziel) / 1000.0, ziel_erreicht: false,
         lambda_hoechst: 0.0, u_hoechst: 0.0
     }
     let abbruch_text = ''
@@ -4327,7 +4329,9 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
         const p = get_kombination_nl(k)
         const letztes = gi === glieder.length - 1
         const steigern = p.aufbringen === 'steigern'
-        const ist_weg = p.aufbringen === 'weg'
+        const ist_weg = ist_wegsteuerung(p)
+        // Zielverschiebungen in m bzw. rad: Wegsteuerung ein Ziel, zyklisch (Stufe 5b) mehrere nacheinander
+        const ziele = p.aufbringen === 'zyklisch' ? zyklus_ziele(p.zyklus).map((z) => z / 1000.0) : [p.u_ziel / 1000.0]
         let dlam = steigern ? p.dlambda : 1.0 / Math.max(1, p.n_schritte)     // bei weg: Schrittweite in t
         const lam_max = steigern ? p.lambda_max : 1.0
         const dlam0 = dlam, dlam_min = dlam / 64.0
@@ -4387,23 +4391,27 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
 
         if (weg) {
             set_wegsteuerung(true)
-            while (t < 1.0 - 1e-12) {
-                const t_neu = Math.min(t + dlam, 1.0)
-                weg.ziel = u0 + t_neu * (p.u_ziel / 1000.0 - u0)
-                weg.lam = lam
-                setze(faktoren(k, lam))
-                const r = iteriere(iKomb, false, false, weg)
-                if (r.konvergiert) {
-                    t = t_neu
-                    lam = weg.lam
-                    schritt_bestaetigen()
-                    vergroessern()
-                } else {
-                    zurueck()
-                    in_folge = 0
-                    if (dlam / 2.0 >= dlam_min * (1.0 - 1e-12)) { dlam /= 2.0; continue }
-                    grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz')
-                    break
+            for (let iz = 0; iz < ziele.length && grund === ''; iz++) {
+                // Abschnitt: vom erreichten Wert u0 in n Schritten auf das Ziel
+                if (iz > 0) { u0 = u[weg.ieq]; t = 0.0; dlam = dlam0; in_folge = 0 }
+                while (t < 1.0 - 1e-12) {
+                    const t_neu = Math.min(t + dlam, 1.0)
+                    weg.ziel = u0 + t_neu * (ziele[iz] - u0)
+                    weg.lam = lam
+                    setze(faktoren(k, lam))
+                    const r = iteriere(iKomb, false, false, weg)
+                    if (r.konvergiert) {
+                        t = t_neu
+                        lam = weg.lam
+                        schritt_bestaetigen()
+                        vergroessern()
+                    } else {
+                        zurueck()
+                        in_folge = 0
+                        if (dlam / 2.0 >= dlam_min * (1.0 - 1e-12)) { dlam /= 2.0; continue }
+                        grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz')
+                        break
+                    }
                 }
             }
             set_wegsteuerung(false)

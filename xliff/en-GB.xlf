@@ -3384,6 +3384,94 @@ The file is saved in the default download folder</target>
   <source>Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.</source>
   <target>Note: failure of rigid supports is only taken into account with “Material properties: nonlinear”, otherwise they remain rigid in both directions.</target>
 </trans-unit>
+<trans-unit id="s1df26217abb0269b">
+  <source>Entlastung (Hysterese)</source>
+  <target>Unloading (hysteresis)</target>
+</trans-unit>
+<trans-unit id="s0359adc6e6201eb9">
+  <source>elastisch (auf der Kurve zurück)</source>
+  <target>elastic (back along the curve)</target>
+</trans-unit>
+<trans-unit id="s1f98124ed692f6d5">
+  <source>Masing (kinematisch)</source>
+  <target>Masing (kinematic)</target>
+</trans-unit>
+<trans-unit id="s04b4d7f1c6950120">
+  <source>Takeda (Steifigkeitsabbau)</source>
+  <target>Takeda (stiffness degradation)</target>
+</trans-unit>
+<trans-unit id="s58f19e4c777d74b6">
+  <source>Exponent α der Entlastungssteifigkeit</source>
+  <target>Exponent α of the unloading stiffness</target>
+</trans-unit>
+<trans-unit id="s3ff0ee9cbd786e93">
+  <source>Masing: Nach einer Umkehr folgt die Feder der doppelt gestreckten Erstbelastungskurve ab dem Umkehrpunkt (kinematische Verfestigung, z. B. Stahl). Braucht einen negativen Ast.</source>
+  <target>Masing: after a reversal the spring follows the initial loading curve stretched by a factor of two from the reversal point (kinematic hardening, e.g. steel). Requires a negative branch.</target>
+</trans-unit>
+<trans-unit id="sd11a979f777341fc">
+  <source>Takeda: Entlastung mit k0·(s_y/s_max)^α, danach Wiederbelastung zum größten bisher erreichten Punkt der Gegenseite (Steifigkeitsabbau, z. B. Stahlbeton). k0 und s_y gehören zum ersten Punkt mit F ≠ 0.</source>
+  <target>Takeda: unloading with k0·(s_y/s_max)^α, then reloading towards the largest point reached so far on the opposite side (stiffness degradation, e.g. reinforced concrete). k0 and s_y belong to the first point with F ≠ 0.</target>
+</trans-unit>
+<trans-unit id="s752abd60b7428467">
+  <source>Masing braucht einen negativen Ast: Spiegeln wählen oder Punkte mit s &lt; 0 eingeben.</source>
+  <target>Masing requires a negative branch: choose mirroring or enter points with s &lt; 0.</target>
+</trans-unit>
+<trans-unit id="sc1e0d3292b1b0dac">
+  <source>Der Exponent α muss eine Zahl ≥ 0 sein.</source>
+  <target>The exponent α must be a number ≥ 0.</target>
+</trans-unit>
+<trans-unit id="s2075afa269f78860">
+  <source>zyklisch (Wegsteuerung)</source>
+  <target>cyclic (displacement control)</target>
+</trans-unit>
+<trans-unit id="s45f95537d6621d3c">
+  <source>Zielverschiebungen [mm bzw. mrad]</source>
+  <target>Target displacements [mm or mrad]</target>
+</trans-unit>
+<trans-unit id="s41dd0f422026d6c1">
+  <source>Zyklisch: die Verschiebung des Kontrollknotens fährt nacheinander die Zielverschiebungen an (Gesamtwerte, durch ; getrennt, z. B. 10; -10; 20; -20), jeden Abschnitt in n gleichen Schritten. λ ergibt sich und darf negativ werden. Die Last-Verformungs-Kurve zeigt dann die Hystereseschleifen. Der Kontrollknoten muss angegeben werden.</source>
+  <target>Cyclic: the displacement of the control node moves to the target displacements one after another (total values, separated by ;, e.g. 10; -10; 20; -20), each section in n equal steps. λ results from this and may become negative. The load-deformation curve then shows the hysteresis loops. The control node must be specified.</target>
+</trans-unit>
+<trans-unit id="sa5df5b4b837c8014">
+  <source>Bitte die Zielverschiebungen als Zahlen eingeben, durch ; getrennt (z. B. 10; -10; 20; -20).</source>
+  <target>Please enter the target displacements as numbers separated by ; (e.g. 10; -10; 20; -20).</target>
+</trans-unit>
+<trans-unit id="s3d2c1ffc7af9b69f">
+  <source>Zwei aufeinanderfolgende Zielverschiebungen sind gleich (die erste darf nicht null sein).</source>
+  <target>Two consecutive target displacements are equal (the first must not be zero).</target>
+</trans-unit>
+<trans-unit id="sa056dceefa17878f">
+  <source>alle Zielverschiebungen erreicht</source>
+  <target>all target displacements reached</target>
+</trans-unit>
+<trans-unit id="sdd2203155f25fffb">
+  <source>Kleinstwert</source>
+  <target>Minimum</target>
+</trans-unit>
+<trans-unit id="s13f648fd8a62f216">
+  <source>Wiederbelastung</source>
+  <target>reloading</target>
+</trans-unit>
+<trans-unit id="se4215dbd3916cb3e">
+  <source>Entlastung</source>
+  <target>unloading</target>
+</trans-unit>
+<trans-unit id="s04575378056189f2">
+  <source>Hysterese Masing</source>
+  <target>hysteresis Masing</target>
+</trans-unit>
+<trans-unit id="sdd2e2e94def5234f">
+  <source>Hysterese Takeda</source>
+  <target>hysteresis Takeda</target>
+</trans-unit>
+<trans-unit id="se168737ed87da574">
+  <source>zyklisch</source>
+  <target>cyclic</target>
+</trans-unit>
+<trans-unit id="s0c958f7458d32f62">
+  <source>Schritte je Abschnitt</source>
+  <target>steps per section</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

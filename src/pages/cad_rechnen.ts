@@ -826,7 +826,7 @@ export function cad_rechnen() {
                     fatal_error = true; anzahl_fehler_cad++;
                 } else index = cad.index_FE
             }
-            if (kombination_nl[i].aufbringen === 'weg' && id === '') {
+            if ((kombination_nl[i].aufbringen === 'weg' || kombination_nl[i].aufbringen === 'zyklisch') && id === '') {
                 write(msg(str`Kombination ${i + 1}: bei Wegsteuerung muss der Kontrollknoten angegeben werden`))
                 fatal_error = true; anzahl_fehler_cad++;
             }

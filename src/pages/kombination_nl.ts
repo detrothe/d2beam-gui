@@ -3,14 +3,15 @@
 // Je Kombination (Index wie in der Kombinationstabelle): Ausgangszustand (0 = unbelastet, k = Ende von
 // Kombination k, nur k kleiner als die eigene Nummer), Aufbringen voll (in n Schritten) oder steigern
 // (Laststeuerung mit Δλ bis λ_max) oder Wegsteuerung (Stufe 4a: Kontrollverschiebung in n Schritten auf u_ziel,
-// λ wird mitbestimmt), Kontrollknoten und Richtung für die Last-Verformungs-Kurve.
+// λ wird mitbestimmt) oder zyklisch (Stufe 5b: Wegsteuerung nacheinander auf eine Liste von Zielverschiebungen,
+// je Abschnitt n Schritte), Kontrollknoten und Richtung für die Last-Verformungs-Kurve.
 // Gilt nur für die nichtlineare Rechnung (Th. II. O. oder Materialeigenschaften nichtlinear).
 //
 // Keine Importe aus cad: wird von Dialogen früh geladen.
 
 import { msg } from '@lit/localize';
 
-export type Aufbringen = 'voll' | 'steigern' | 'weg';
+export type Aufbringen = 'voll' | 'steigern' | 'weg' | 'zyklisch';
 
 //------------------------------------------------------------------------------------------------
 export class TKombinationNL {
@@ -21,6 +22,7 @@ export class TKombinationNL {
     dlambda = 0.1;                           // bei steigern
     lambda_max = 10.0;
     u_ziel = 0.0;                            // bei weg: Zielverschiebung des Kontrollknotens in mm bzw. mrad (gesamt)
+    zyklus = '';                             // bei zyklisch: Zielverschiebungen (gesamt) in mm bzw. mrad, durch ; getrennt
     kontrollknoten = '';                     // Knoten-ID wie im Knotendialog, leer = größte Verschiebung
     richtung = 1;                            // 0 = x, 1 = z, 2 = phi
 }
@@ -39,6 +41,19 @@ export function get_kombination_nl(i: number): TKombinationNL {
 }
 
 //------------------------------------------------------------------------------------------------
+export function zyklus_ziele(text: string): number[] {
+    //--------------------------------------------------------------------------------------------
+    // "10; -10; 20; -20" (Dezimalkomma erlaubt) -> [10, -10, 20, -20]; ungültige Einträge ergeben NaN
+    return text.split(';').map((t) => t.trim()).filter((t) => t !== '').map((t) => Number(t.replace(/,/g, '.')));
+}
+
+//------------------------------------------------------------------------------------------------
+export function ist_wegsteuerung(k: TKombinationNL): boolean {
+    //--------------------------------------------------------------------------------------------
+    return k.aufbringen === 'weg' || k.aufbringen === 'zyklisch';
+}
+
+//------------------------------------------------------------------------------------------------
 export function ist_standard(k: TKombinationNL): boolean {
     //--------------------------------------------------------------------------------------------
     return k.ausgangszustand === 0 && k.aufbringen === 'voll' && k.n_schritte <= 1;
@@ -54,10 +69,13 @@ export function kombination_nl_text(k: TKombinationNL): string {
     } else if (k.aufbringen === 'weg') {
         t += ', ' + msg('Wegsteuerung') + ' ' + msg('bis') + ' ' + ['u', 'w', 'φ'][k.richtung] + ' = ' + k.u_ziel + (k.richtung === 2 ? ' mrad' : ' mm')
             + ' ' + msg('in') + ' ' + k.n_schritte + ' ' + msg('Schritten');
+    } else if (k.aufbringen === 'zyklisch') {
+        t += ', ' + msg('zyklisch') + ' ' + ['u', 'w', 'φ'][k.richtung] + ' = ' + zyklus_ziele(k.zyklus).join('; ') + (k.richtung === 2 ? ' mrad' : ' mm')
+            + ', ' + k.n_schritte + ' ' + msg('Schritte je Abschnitt');
     } else {
         t += ', ' + msg('steigern') + ' Δλ = ' + k.dlambda + ', λmax = ' + k.lambda_max;
     }
-    if (k.kontrollknoten !== '' && k.aufbringen === 'weg') t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten;
+    if (k.kontrollknoten !== '' && ist_wegsteuerung(k)) t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten;
     else if (k.kontrollknoten !== '') t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten + ' ' + ['u', 'w', 'φ'][k.richtung];
     return t;
 }

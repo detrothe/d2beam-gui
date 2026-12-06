@@ -3384,6 +3384,94 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.</source>
   <target>Nota: il cedimento dei vincoli rigidi viene considerato solo con «Proprietà dei materiali: non lineare», altrimenti restano rigidi in entrambe le direzioni.</target>
 </trans-unit>
+<trans-unit id="s1df26217abb0269b">
+  <source>Entlastung (Hysterese)</source>
+  <target>Scarico (isteresi)</target>
+</trans-unit>
+<trans-unit id="s0359adc6e6201eb9">
+  <source>elastisch (auf der Kurve zurück)</source>
+  <target>elastico (indietro lungo la curva)</target>
+</trans-unit>
+<trans-unit id="s1f98124ed692f6d5">
+  <source>Masing (kinematisch)</source>
+  <target>Masing (cinematico)</target>
+</trans-unit>
+<trans-unit id="s04b4d7f1c6950120">
+  <source>Takeda (Steifigkeitsabbau)</source>
+  <target>Takeda (degrado di rigidezza)</target>
+</trans-unit>
+<trans-unit id="s58f19e4c777d74b6">
+  <source>Exponent α der Entlastungssteifigkeit</source>
+  <target>Esponente α della rigidezza di scarico</target>
+</trans-unit>
+<trans-unit id="s3ff0ee9cbd786e93">
+  <source>Masing: Nach einer Umkehr folgt die Feder der doppelt gestreckten Erstbelastungskurve ab dem Umkehrpunkt (kinematische Verfestigung, z. B. Stahl). Braucht einen negativen Ast.</source>
+  <target>Masing: dopo un’inversione la molla segue la curva di primo carico allungata di un fattore due dal punto di inversione (incrudimento cinematico, ad es. acciaio). Richiede un ramo negativo.</target>
+</trans-unit>
+<trans-unit id="sd11a979f777341fc">
+  <source>Takeda: Entlastung mit k0·(s_y/s_max)^α, danach Wiederbelastung zum größten bisher erreichten Punkt der Gegenseite (Steifigkeitsabbau, z. B. Stahlbeton). k0 und s_y gehören zum ersten Punkt mit F ≠ 0.</source>
+  <target>Takeda: scarico con k0·(s_y/s_max)^α, poi ricarico verso il punto più grande raggiunto finora sul lato opposto (degrado di rigidezza, ad es. cemento armato). k0 e s_y si riferiscono al primo punto con F ≠ 0.</target>
+</trans-unit>
+<trans-unit id="s752abd60b7428467">
+  <source>Masing braucht einen negativen Ast: Spiegeln wählen oder Punkte mit s &lt; 0 eingeben.</source>
+  <target>Masing richiede un ramo negativo: scegliere la simmetria o inserire punti con s &lt; 0.</target>
+</trans-unit>
+<trans-unit id="sc1e0d3292b1b0dac">
+  <source>Der Exponent α muss eine Zahl ≥ 0 sein.</source>
+  <target>L’esponente α deve essere un numero ≥ 0.</target>
+</trans-unit>
+<trans-unit id="s2075afa269f78860">
+  <source>zyklisch (Wegsteuerung)</source>
+  <target>ciclico (controllo di spostamento)</target>
+</trans-unit>
+<trans-unit id="s45f95537d6621d3c">
+  <source>Zielverschiebungen [mm bzw. mrad]</source>
+  <target>Spostamenti obiettivo [mm o mrad]</target>
+</trans-unit>
+<trans-unit id="s41dd0f422026d6c1">
+  <source>Zyklisch: die Verschiebung des Kontrollknotens fährt nacheinander die Zielverschiebungen an (Gesamtwerte, durch ; getrennt, z. B. 10; -10; 20; -20), jeden Abschnitt in n gleichen Schritten. λ ergibt sich und darf negativ werden. Die Last-Verformungs-Kurve zeigt dann die Hystereseschleifen. Der Kontrollknoten muss angegeben werden.</source>
+  <target>Ciclico: lo spostamento del nodo di controllo raggiunge uno dopo l’altro gli spostamenti obiettivo (valori totali, separati da ;, ad es. 10; -10; 20; -20), ogni tratto in n passi uguali. λ ne risulta e può diventare negativo. La curva carico-deformazione mostra allora i cicli di isteresi. Il nodo di controllo deve essere indicato.</target>
+</trans-unit>
+<trans-unit id="sa5df5b4b837c8014">
+  <source>Bitte die Zielverschiebungen als Zahlen eingeben, durch ; getrennt (z. B. 10; -10; 20; -20).</source>
+  <target>Inserire gli spostamenti obiettivo come numeri separati da ; (ad es. 10; -10; 20; -20).</target>
+</trans-unit>
+<trans-unit id="s3d2c1ffc7af9b69f">
+  <source>Zwei aufeinanderfolgende Zielverschiebungen sind gleich (die erste darf nicht null sein).</source>
+  <target>Due spostamenti obiettivo consecutivi sono uguali (il primo non può essere zero).</target>
+</trans-unit>
+<trans-unit id="sa056dceefa17878f">
+  <source>alle Zielverschiebungen erreicht</source>
+  <target>tutti gli spostamenti obiettivo raggiunti</target>
+</trans-unit>
+<trans-unit id="sdd2203155f25fffb">
+  <source>Kleinstwert</source>
+  <target>Valore minimo</target>
+</trans-unit>
+<trans-unit id="s13f648fd8a62f216">
+  <source>Wiederbelastung</source>
+  <target>ricarico</target>
+</trans-unit>
+<trans-unit id="se4215dbd3916cb3e">
+  <source>Entlastung</source>
+  <target>scarico</target>
+</trans-unit>
+<trans-unit id="s04575378056189f2">
+  <source>Hysterese Masing</source>
+  <target>isteresi Masing</target>
+</trans-unit>
+<trans-unit id="sdd2e2e94def5234f">
+  <source>Hysterese Takeda</source>
+  <target>isteresi Takeda</target>
+</trans-unit>
+<trans-unit id="se168737ed87da574">
+  <source>zyklisch</source>
+  <target>ciclico</target>
+</trans-unit>
+<trans-unit id="s0c958f7458d32f62">
+  <source>Schritte je Abschnitt</source>
+  <target>passi per tratto</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -1035,9 +1035,15 @@ export function laststeigerung_ergebnistext(ls: TLaststeigerung): string[] {
     const einheit = ls.kontroll_richtung === 2 ? ' mrad' : ' mm'
     if (ls.weg) {
         const t = [ls.ziel_erreicht
-            ? msg('Zielverschiebung erreicht') + ': u = ' + myFormat(ls.u_ziel * 1000.0, 2, 3) + einheit + ', λ = ' + f(ls.lambda_ende)
+            ? (ls.zyklisch ? msg('alle Zielverschiebungen erreicht') : msg('Zielverschiebung erreicht')) + ': u = ' + myFormat(ls.u_ziel * 1000.0, 2, 3) + einheit + ', λ = ' + f(ls.lambda_ende)
             : msg('Zielverschiebung nicht erreicht') + ' (' + ls.abbruch + '): λ = ' + f(ls.lambda_ende)]
         t.push(msg('Höchstwert') + ' λ = ' + f(ls.lambda_hoechst) + ' ' + msg('bei') + ' u = ' + myFormat(ls.u_hoechst * 1000.0, 2, 3) + einheit)
+        if (ls.zyklisch && ls.schritte.length > 0) {
+            // zyklisch: auch der kleinste Lastfaktor (Gegenrichtung)
+            const letzte = ls.schritte[ls.schritte.length - 1].kombi
+            const min = ls.schritte.filter((s) => s.kombi === letzte).reduce((a, b) => (b.lambda < a.lambda ? b : a))
+            t.push(msg('Kleinstwert') + ' λ = ' + f(min.lambda) + ' ' + msg('bei') + ' u = ' + myFormat(min.u * 1000.0, 2, 3) + einheit)
+        }
         return t
     }
     if (ls.gesteigert) {
