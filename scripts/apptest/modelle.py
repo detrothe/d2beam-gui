@@ -472,16 +472,22 @@ def zv(**kw):
     z.update(kw); return z
 # t28a-c: Einmassenschwinger, Kragarm L = 4 m (masselos, EI = 48000) mit Kopfmasse 10 t: k = 3EI/L^3 = 2250 kN/m,
 #         omega = 15 rad/s; Lf 1: P = 10 kN in z an der Spitze (u_stat = 4,444 mm)
-def sdof(name):
+def sdof(name, last=True):
     m = M(name, nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
     a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1))
-    knotenmasse(m, b, 10.0, 1.0e-6); m.knotenlast(b, 1, 0.0, 10.0)
+    knotenmasse(m, b, 10.0, 1.0e-6)
+    if last: m.knotenlast(b, 1, 0.0, 10.0)
     return m
 m = sdof("t28a"); m.d["zeitverlauf"] = zv(kraft_lf=1, dt=0.01, dauer=1.0, tabelle_k=5, kontrollknoten="2", kontroll_richtung=1)
 m.save("t28a_zv_sprung.d2beam")
 m = sdof("t28b"); m.d["zeitverlauf"] = zv(anfang_lf=1, anfang_knoten="2", anfang_richtung=1, anfang_wert=10.0, xi=2.0,
                                           dt=0.01, dauer=1.0, tabelle_k=5, kontrollknoten="2", kontroll_richtung=1)
 m.save("t28b_zv_ausschwingen.d2beam")
+# t28h: wie t28b, aber ohne Lastfall (Einheitskraft am Knoten, skaliert auf 10 mm); Lastfall 1 bleibt leer
+m = sdof("t28h", last=False)
+m.d["zeitverlauf"] = zv(anfang_lf=0, anfang_knoten="2", anfang_richtung=1, anfang_wert=10.0, xi=2.0,
+                        dt=0.01, dauer=1.0, tabelle_k=5, kontrollknoten="2", kontroll_richtung=1)
+m.save("t28h_zv_ausschwingen_ohne_lastfall.d2beam")
 m = sdof("t28c"); m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1,
     boden_f={"form": "halbsinus", "amplitude": 2.0, "td": 0.2, "perioden": 1, "tabelle": ""}, dt=0.005, dauer=1.0,
     tabelle_k=10, kontrollknoten="2", kontroll_richtung=1)
@@ -505,4 +511,11 @@ m = stuetze("t28e"); m.d["zeitverlauf"] = zv(normierung="max", kraft_lf=1, daemp
     kraft_f={"form": "sinus", "amplitude": 1.0, "td": 0.5, "perioden": 3, "tabelle": ""}, dt=0.01, dauer=3.0,
     tabelle_k=20, kontrollknoten="3", kontroll_richtung=0)
 m.save("t28e_zv_stuetze_kraft_normierung_max.d2beam")
+# t28g: wie t28d, Bodenverschiebung endet nicht bei null (wird nach dem Ende gehalten); Zustand zu einzelnen
+#       Zeitpunkten wie in der Grafik (runner.mjs: apptest.zv_zeiten)
+m = stuetze("t28g"); a = akz_t28d(); a["ux"] = [round(-0.01 * math.sin(math.pi * x / 4.0) ** 2, 6) for x in a["t"]]
+m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=a, faktor=1.5, daempfung="rayleigh",
+    rayleigh_alpha=0.3, rayleigh_beta=0.002, dt=0.01, dauer=4.0, tabelle_k=20, kontrollknoten="3", kontroll_richtung=0)
+m.d["apptest"] = {"zv_zeiten": [1.54, 3.0]}
+m.save("t28g_zv_zustand_zeitpunkt.d2beam")
 print("Modelle geschrieben")

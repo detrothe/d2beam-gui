@@ -182,15 +182,17 @@ export function zeitfunktion_werte(f: TZeitfunktion, t: Float64Array): Float64Ar
 }
 
 //------------------------------------------------------------------------------------------------
-export function interpolieren(tw: number[], w: number[], t: Float64Array, faktor: number): Float64Array {
+export function interpolieren(tw: number[], w: number[], t: Float64Array, faktor: number, halten = false): Float64Array {
     //--------------------------------------------------------------------------------------------
-    // Aufzeichnung (tw, w) linear an den Zeitpunkten t, außerhalb der Aufzeichnung 0
+    // Aufzeichnung (tw, w) linear an den Zeitpunkten t, außerhalb der Aufzeichnung 0; halten: nach dem Ende
+    // bleibt der letzte Wert stehen (Bodenverschiebung)
     const erg = new Float64Array(t.length);
     if (tw.length === 0 || w.length === 0) return erg;
     const n = Math.min(tw.length, w.length);
     let j = 0;
     for (let i = 0; i < t.length; i++) {
         const ti = t[i];
+        if (halten && ti > tw[n - 1]) { erg[i] = faktor * w[n - 1]; continue; }
         if (ti < tw[0] || ti > tw[n - 1]) continue;
         while (j < n - 2 && ti > tw[j + 1]) j++;
         if (n === 1) { erg[i] = faktor * w[0]; continue; }
@@ -321,6 +323,7 @@ export interface TZVErgebnis {
     ugz: Float64Array | null;
     f: Float64Array | null;              // Zeitfunktion der Kraftanregung
     u_k: Float64Array;                   // Verschiebung des Kontrollknotens (m bzw. rad)
+    ug_k: Float64Array | null;           // Bodenverschiebung in Richtung des Kontrollfreiheitsgrads (m)
     Vx: Float64Array;                    // Summe der Lagerkräfte in globaler x- bzw. z-Richtung
     Vz: Float64Array;
     kontroll_knoten: number;             // FE-Knotenindex
@@ -331,12 +334,34 @@ export interface TZVErgebnis {
     stab: TExtrem[][];                   // [Element][Na, Va, Ma, Ne, Ve, Me]
     anfang: { stat: number, modal: number, knoten: number, richtung: number } | null;   // Anfangsverformung
     tabelle_k: number;
+    q: Float64Array[];                   // modale Koordinaten q_n(t) (Zustand zu einem Zeitpunkt, Grafik)
+    stab_modal: number[][][];            // [n][Element][6] Stabendgrößen der Eigenform n für q_n = 1
+    lager_modal: number[][][];           // [n][Knoten][3] Lagerkräfte der Eigenform n für q_n = 1
 }
 
 export let zv_erg: TZVErgebnis | null = null;
 export let dyn_modal: TModal | null = null;
 
-export function set_zv_erg(e: TZVErgebnis | null) { zv_erg = e; }
+//------------------------------------------------------------------------------------------------
+export function ausschwingen_aktiv(z: TZeitverlauf): boolean {
+    //--------------------------------------------------------------------------------------------
+    // Ausschwingen aus einem Lastfall oder, ohne Lastfall, aus der Verformung durch eine Einheitskraft am
+    // angegebenen Knoten (skaliert auf den angegebenen Wert)
+    return z.anfang_lf > 0 || (z.anfang_knoten !== '' && z.anfang_wert !== 0.0)
+}
+
+// in der Grafik gewählter Zeitschritt (Kurvenkasten, Abspielen); nach jeder Rechnung der Zeitpunkt des
+// betragsgrößten Werts am Kontrollknoten
+export const zv_zeit = { i: 0 };
+
+export function set_zv_erg(e: TZVErgebnis | null) {
+    zv_erg = e;
+    zv_zeit.i = 0;
+    if (e) {
+        let best = 0.0
+        for (let i = 0; i < e.u_k.length; i++) if (Math.abs(e.u_k[i]) > best) { best = Math.abs(e.u_k[i]); zv_zeit.i = i }
+    }
+}
 export function set_dyn_modal(m: TModal | null) { dyn_modal = m; }
 
 //------------------------------------------------------------------------------------------------

@@ -3612,10 +3612,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Ausschwingen aus einer Anfangsverformung</source>
   <target>Oscillazione libera da una deformazione iniziale</target>
 </trans-unit>
-<trans-unit id="s31ca27aadb4e8a94">
-  <source>Knoten (ID, optional)</source>
-  <target>Nodo (ID, opzionale)</target>
-</trans-unit>
 <trans-unit id="s02ea0cf8ced5307c">
   <source>Verformung dort [mm bzw. mrad]</source>
   <target>Deformazione lì [mm o mrad]</target>
@@ -3995,6 +3991,66 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sf3b746657cc02955">
   <source>Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung null bzw. gehalten, sie lässt sich nicht skalieren</source>
   <target>Storia temporale: nel nodo scelto la deformazione iniziale in questa direzione è nulla o impedita, non può essere scalata</target>
+</trans-unit>
+<trans-unit id="sb8097a50e4241bc4">
+  <source>Zeitverlauf mit Bodenverschiebung aus der Aufzeichnung: System um u_g(t) verschoben zeichnen</source>
+  <target>Storia temporale con spostamento del terreno dalla registrazione: disegnare il sistema traslato di u_g(t)</target>
+</trans-unit>
+<trans-unit id="s6c6e7318f01e2d41">
+  <source>Bewegung absolut</source>
+  <target>Moto assoluto</target>
+</trans-unit>
+<trans-unit id="s8de624e986558605">
+  <source>Echtzeit</source>
+  <target>Tempo reale</target>
+</trans-unit>
+<trans-unit id="s343526f92bc4a686">
+  <source>Abspielen bzw. anhalten</source>
+  <target>Riproduci o metti in pausa</target>
+</trans-unit>
+<trans-unit id="scc0241fdb62d7060">
+  <source>Geschwindigkeit beim Abspielen</source>
+  <target>Velocità di riproduzione</target>
+</trans-unit>
+<trans-unit id="sde83d6441d81dbb7">
+  <source>unteres Diagramm</source>
+  <target>Diagramma inferiore</target>
+</trans-unit>
+<trans-unit id="s74e7adbc88afc5b4">
+  <source>absolute Bewegung (System um u_g verschoben)</source>
+  <target>moto assoluto (sistema traslato di u_g)</target>
+</trans-unit>
+<trans-unit id="sebbd1783dc0abd8f">
+  <source>keine Bodenverschiebung in der Aufzeichnung</source>
+  <target>nessuno spostamento del terreno nella registrazione</target>
+</trans-unit>
+<trans-unit id="s544984994570aee5">
+  <source>Ausschwingen aus</source>
+  <target>Oscillazione libera da</target>
+</trans-unit>
+<trans-unit id="saa744dc10fdbe25e">
+  <source>Lastfall (0 = Einheitskraft am Knoten)</source>
+  <target>Caso di carico (0 = forza unitaria nel nodo)</target>
+</trans-unit>
+<trans-unit id="s578b3059905e6ccc">
+  <source>Knoten (ID)</source>
+  <target>Nodo (ID)</target>
+</trans-unit>
+<trans-unit id="s3c46652a32673563">
+  <source>Ohne Lastfall (0) braucht es Knoten und Verformung: dann wird eine Einheitskraft (bei φ ein Einheitsmoment) am Knoten in dieser Richtung statisch gerechnet und so skaliert, dass der Knoten die angegebene Verformung hat. Ohne Knoten und Verformung gibt es kein Ausschwingen.</source>
+  <target>Senza caso di carico (0) servono nodo e deformazione: una forza unitaria (un momento unitario per φ) viene calcolata staticamente nel nodo in questa direzione e scalata in modo che il nodo abbia la deformazione indicata. Senza nodo e deformazione non c’è oscillazione libera.</target>
+</trans-unit>
+<trans-unit id="sb236318355b399b0">
+  <source>Für das Ausschwingen ohne Lastfall bitte Knoten und Verformung (ungleich 0) angeben, sonst beides leer bzw. 0 lassen.</source>
+  <target>Per l’oscillazione libera senza caso di carico inserisci nodo e deformazione (diversa da 0); altrimenti lascia entrambi vuoti o a 0.</target>
+</trans-unit>
+<trans-unit id="s6d8bf95b12ec6b3e">
+  <source>Hinweis: für das Ausschwingen ohne Lastfall braucht der Zeitverlauf Knoten und Verformung (ungleich 0)</source>
+  <target>Nota: l’oscillazione libera senza caso di carico richiede nodo e deformazione (diversa da 0) nella storia temporale</target>
+</trans-unit>
+<trans-unit id="s3b6ddcc195aa559f">
+  <source>Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung gehalten</source>
+  <target>Storia temporale: la deformazione iniziale è impedita in questa direzione nel nodo scelto</target>
 </trans-unit>
 </body>
 </file>

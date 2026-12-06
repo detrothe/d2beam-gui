@@ -470,8 +470,35 @@ Kraftanregung mit Sprungfunktion gegen $u_{stat}(1-\cos\omega t)$.
 - App-Test t28 a–e, Sollwerte aus `scripts/apptest/nachrechnung/t28_nachrechnung.py` (geschlossene Lösungen und
   Runge-Kutta am vollen System, ohne modale Zerlegung).
 
-Offen für Schritt 2: Schieberegler für Verformung und Schnittgrößen zu einem Zeitpunkt, absolute Bewegung mit $u_g$
-in der Grafik, Überlagerung mit einer Kombination (Eigengewicht), Zeitverlauf im PDF-Ausdruck.
+**Umsetzung Stufe 5c, Schritt 2, Teil 1 und 2 (6. Dezember 2026):** Zustand zu einem Zeitpunkt und absolute Bewegung.
+
+- Gespeichert werden zusätzlich die modalen Verläufe $q_n(t)$ sowie Stabendgrößen und Lagerkräfte je Eigenform
+  (für $q_n = 1$). Der Zustand zu einem Zeitpunkt ist dann die Summe über die Eigenformen, er wird beim Zeichnen
+  zusammengesetzt (`zv_summe`, `zv_zustand_werte` in grafik.ts).
+- Kurvenkasten: zwei Diagramme über derselben Zeitachse, oben schmal $a_g$, unten die Verschiebung des
+  Kontrollknotens relativ zum Boden (blau), mit Bodenverschiebung aus der Aufzeichnung auch $u_g$ (grau) und
+  $u + u_g$ (rot); wahlweise unten $\Sigma A_x$ bzw. $\Sigma A_z$. Kein doppeltes Integrieren von $a_g$.
+- Der Zeit-Cursor geht durch beide Diagramme, die Werte zum Zeitpunkt stehen über der Kurve. Maus: Klicken bzw.
+  Ziehen; Finger: Wischen wie auf einem Touchpad, Antippen setzt.
+- Abspielen ▶/⏸ mit Echtzeit, ½, ¼, 1/10; je Bild wird nur die Grafik neu gezeichnet (`zv_nur_bild`). Wird vom
+  Zustand nichts gezeigt, schaltet ▶ die Verformungen ein. Nach einer neuen Rechnung hält das Abspielen an.
+- In der Dynamik mit Zeitverlauf zeigen die Schalter Verformungen, N, V, M und Lagerkräfte des Bedienfelds den
+  Zustand zum gewählten Zeitpunkt. Die Maßstäbe gelten für den ganzen Zeitverlauf (beim Abspielen springt nichts).
+  M, V, N verlaufen zwischen den Knoten linear (Massen in den Knoten, keine Elementlasten).
+- Bedienfeld „Bewegung absolut“: System und Lager um $u_g(t)$ verschoben, im selben Maßstab wie die
+  Relativverformung; die unverschobene Lage bleibt blass stehen. Nach dem Ende der Aufzeichnung bleibt $u_g$ auf dem
+  letzten Wert stehen (die Beschleunigung ist dann 0).
+- Test t28g: Zustand zu zwei Zeitpunkten (Knotenverschiebungen, Stabendgrößen, Fußmoment, Anzeige im
+  Kurvenkasten mit gehaltener Bodenverschiebung) gegen Runge-Kutta; der App-Test liest dazu das Modell-Feld
+  `apptest.zv_zeiten` (runner.mjs).
+
+**Ausschwingen ohne Lastfall (6. Dezember 2026):** Ist beim Ausschwingen kein Lastfall gewählt (0), aber Knoten und
+Verformung (ungleich 0), wird eine Einheitskraft (bei φ ein Einheitsmoment) am Knoten in dieser Richtung statisch
+gerechnet und auf die Verformung skaliert (`ausschwingen_aktiv` in zeitverlauf.ts). Nur Knoten oder nur Verformung
+ohne Lastfall: Fehlermeldung im Dialog bzw. Hinweis beim Rechnen. Test t28h (wie t28b, ohne Lastfall).
+
+Offen für Schritt 2: Überlagerung mit einer Kombination (Eigengewicht) mit Hüllkurven entlang der Stäbe (Teil 3),
+Zeitverlauf im PDF-Ausdruck (Teil 4).
 
 # Eingabe
 
@@ -563,7 +590,7 @@ Neue Version 7:
 | 4a | Wegsteuerung (Kontrollknoten), fallende Äste – umgesetzt, App-Test t24 | Polygon mit fallendem Ast, Kurve über das Maximum |
 | 5a | Hysterese für Polygon-Kennlinien: Masing (kinematisch, mit Gedächtnis) und Takeda (Steifigkeitsabbau) – umgesetzt, App-Test t27 | eigene Nachrechnung der Regeln, elastisch-plastisches Polygon mit Masing = Typ elastisch-plastisch |
 | 5b | Zyklischer Pushover: Wegsteuerung auf eine Liste von Zielverschiebungen – umgesetzt, App-Test t27 | Kragarm zyklisch, Handrechnung der Schleife |
-| 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1 umgesetzt (Abschnitt „Zeitverlauf linear modal“), Schritt 2 offen | App-Test t28 |
+| 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1 und Schritt 2 Teil 1/2 (Zeitpunkt, Abspielen, absolute Bewegung) umgesetzt (Abschnitt „Zeitverlauf linear modal“), Teil 3/4 offen | App-Test t28 |
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Ritz-Vektoren, Federkräfte als Pseudolasten) | später |
 | – | Bauzustände (Systemänderung in der Kette) | später |
 

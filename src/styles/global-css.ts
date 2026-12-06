@@ -391,6 +391,30 @@ export const global_css = css`
    #id_kurve_grafik .kurve_text {
       padding: 0 0.25rem;
    }
+   /* Zeitverlauf: Abspielen, Tempo, Auswahl des unteren Diagramms (grafik.ts zv_steuerung_einrichten) */
+   #id_kurve_grafik .kurve_steuer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      align-items: center;
+      padding: 0.2rem 0.25rem 0.1rem;
+      cursor: default;
+   }
+   #id_kurve_grafik .kurve_steuer button {
+      min-width: 2.2rem;
+      font-size: 1rem;
+      line-height: 1.2;
+      padding: 0.1rem 0.4rem;
+      cursor: pointer;
+   }
+   #id_kurve_grafik .kurve_steuer select {
+      font-size: 0.8125rem;
+      padding: 0.1rem;
+   }
+   #id_kurve_grafik .zv_wert {
+      min-height: 1.2em;
+      font-variant-numeric: tabular-nums;
+   }
    #id_kurve_grafik .kurve_tip {
       position: absolute;
       z-index: 96;

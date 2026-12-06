@@ -50,6 +50,25 @@ for (const f of files) {
       if (node.tagName === 'P') txt += '## ' + node.innerText + nl;
       else for (const row of node.rows) txt += Array.from(row.cells).map(c => c.innerText.trim()).join(tab) + nl;
     }
+    // Zeitverlauf: Zustand zu einzelnen Zeitpunkten wie in der Grafik (Modell-Feld apptest.zv_zeiten)
+    const zeiten = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).zv_zeiten ?? [])};
+    if (zeiten.length > 0) {
+      haupt.shadowRoot.getElementById('id_panel_grafik').click();
+      await sleep(1500);
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/grafik.ts'));
+      const g = await import(url);
+      const f = (x) => x.toFixed(6);
+      for (const t of zeiten) {
+        g.zv_zeitpunkt_setzen(t);
+        await sleep(300);
+        const w = g.zv_zustand_werte();
+        const kasten = haupt.shadowRoot.querySelector('#id_kurve_grafik .zv_wert')?.textContent ?? '-';
+        txt += '##ZV t = ' + f(w.t) + nl + '##ZV Kasten: ' + kasten + nl;
+        w.knoten.forEach((k, i) => { txt += 'ZVK' + tab + (i + 1) + tab + k.map(f).join(tab) + nl; });
+        w.stab.forEach((st, i) => { txt += 'ZVS' + tab + (i + 1) + tab + st.map(f).join(tab) + nl; });
+        w.lager.forEach((l, i) => { txt += 'ZVL' + tab + (i + 1) + tab + l.map(f).join(tab) + nl; });
+      }
+    }
     return out + nl + '=====RESULTS=====' + nl + txt;
   })()`);
   const name = f.split('/').pop().replace('.d2beam', '.txt');

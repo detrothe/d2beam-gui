@@ -1902,67 +1902,149 @@ export function zv_kontroll_text(): string {
 }
 
 //-----------------------------------------------------------------------------------------------------------
-export function zeitverlauf_svg(B: number, H: number, svg_attribute: string, mit_title = true): string {
+export type TZVUnten = 'u' | 'Vx' | 'Vz';
+
+export interface TZVReihe {
+    werte: Float64Array;                 // in Anzeigeeinheit (mm, mrad, kN, m/s²)
+    Y: (w: number) => number;
+    farbe: string;
+    name: string;
+    einheit: string;
+}
+
+export interface TZVDiagramme {
+    svg: string;
+    X: (t: number) => number;
+    T: (x: number) => number;            // Umkehrung von X (Zeit zu einer SVG-x-Koordinate)
+    y_oben: number;                      // senkrechter Bereich des Zeit-Cursors
+    y_unten: number;
+    sek_pro_px: number;                  // Zeit je SVG-Pixel
+    reihen: TZVReihe[];
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: string, unten: TZVUnten = 'u'): TZVDiagramme {
     //-------------------------------------------------------------------------------------------------------
-    // Verschiebung des Kontrollknotens über t (Tab Ergebnisse und Ausdruck). Die Linie hat je Pixelspalte
-    // höchstens Minimum und Maximum (Spitzen bleiben erhalten), Punkte mit Tooltip in gleichen Abständen sowie
-    // an Größt- und Kleinstwert.
+    // Zeitverlauf (Stufe 5c) über gemeinsamer Zeitachse: oben schmal die Bodenbeschleunigung (falls vorhanden),
+    // unten die Verschiebung des Kontrollknotens relativ zum Boden (blau), mit Bodenverschiebung aus der
+    // Aufzeichnung auch u_g (grau) und absolut u + u_g (rot); wahlweise unten die Summe der Lagerkräfte.
+    // Die Linien haben je Pixelspalte höchstens Minimum und Maximum (Spitzen bleiben erhalten).
     const z = zv_erg
-    if (!z) return ''
+    const leer: TZVDiagramme = { svg: '', X: (t) => t, T: (x) => x, y_oben: 0, y_unten: 0, sek_pro_px: 0, reihen: [] }
+    if (!z) return leer
     const nt = z.t.length
-    const f = 1000.0
-    const einheit = z.kontroll_richtung === 2 ? 'mrad' : 'mm'
-    let imax = 0, imin = 0
-    for (let i = 1; i < nt; i++) { if (z.u_k[i] > z.u_k[imax]) imax = i; if (z.u_k[i] < z.u_k[imin]) imin = i }
-    const umax = Math.max(z.u_k[imax] * f, 0), umin = Math.min(z.u_k[imin] * f, 0)
-    // linker Rand so breit wie die längste Achsbeschriftung (Schrift 12 px, etwa 7 px je Zeichen)
-    const rl = Math.max(50, 12 + 7 * Math.max(myFormat(umax, 2, 3).length, myFormat(umin, 2, 3).length)), rr = 15, ro = 28, ru = 40
     const tend = z.t[nt - 1] || 1.0
-    const du = (umax - umin) || 1.0
-    const X = (t: number) => rl + t / tend * (B - rl - rr)
-    const Y = (u: number) => H - ru - (u - umin) / du * (H - ro - ru)
-    // Linie
-    const pts: string[] = []
-    const breite = B - rl - rr
-    if (nt <= 4 * breite) {
-        for (let i = 0; i < nt; i++) pts.push(X(z.t[i]).toFixed(1) + ',' + Y(z.u_k[i] * f).toFixed(1))
+    const fk = faktor_einheit_kraft
+
+    // Reihen der beiden Diagramme
+    const skaliert = (w: Float64Array, f: number) => { const r = new Float64Array(w.length); for (let i = 0; i < w.length; i++) r[i] = w[i] * f; return r }
+    const oben: { werte: Float64Array, farbe: string, name: string, einheit: string }[] = []
+    if (z.agx) oben.push({ werte: z.agx, farbe: '#7a4fb0', name: 'a<tspan font-size="9" dy="3">gx</tspan>', einheit: 'm/s²' })
+    if (z.agz) oben.push({ werte: z.agz, farbe: z.agx ? '#c07a00' : '#7a4fb0', name: 'a<tspan font-size="9" dy="3">gz</tspan>', einheit: 'm/s²' })
+    const untere: { werte: Float64Array, farbe: string, name: string, einheit: string }[] = []
+    if (unten === 'u') {
+        const e = z.kontroll_richtung === 2 ? 'mrad' : 'mm'
+        const r = ['u', 'w', 'φ'][z.kontroll_richtung]
+        untere.push({ werte: skaliert(z.u_k, 1000.0), farbe: '#1f5fbf', name: r, einheit: e })
+        if (z.ug_k) {
+            const ug = skaliert(z.ug_k, 1000.0)
+            const abs = new Float64Array(nt)
+            for (let i = 0; i < nt; i++) abs[i] = untere[0].werte[i] + ug[i]
+            untere.push({ werte: ug, farbe: '#909090', name: r + '<tspan font-size="9" dy="3">g</tspan>', einheit: e })
+            untere.push({ werte: abs, farbe: '#d02020', name: r + ' + ' + r + '<tspan font-size="9" dy="3">g</tspan>', einheit: e })
+        }
     } else {
-        let spalte = -1, lo = 0, hi = 0, ilo = 0, ihi = 0
-        const raus = () => {
-            if (spalte < 0) return
-            const [a, b] = ilo < ihi ? [lo, hi] : [hi, lo]
-            pts.push((rl + spalte + 0.5).toFixed(1) + ',' + Y(a).toFixed(1), (rl + spalte + 0.5).toFixed(1) + ',' + Y(b).toFixed(1))
-        }
-        for (let i = 0; i < nt; i++) {
-            const s = Math.min(breite - 1, Math.floor(z.t[i] / tend * breite))
-            const w = z.u_k[i] * f
-            if (s !== spalte) { raus(); spalte = s; lo = hi = w; ilo = ihi = i }
-            else { if (w < lo) { lo = w; ilo = i } if (w > hi) { hi = w; ihi = i } }
-        }
-        raus()
+        untere.push({ werte: skaliert(unten === 'Vx' ? z.Vx : z.Vz, fk), farbe: '#1f5fbf', name: unten === 'Vx' ? 'ΣA<tspan font-size="9" dy="3">x</tspan>' : 'ΣA<tspan font-size="9" dy="3">z</tspan>', einheit: einheit_kraft })
     }
-    // Punkte mit Tooltip
-    const schritt = Math.max(1, Math.ceil(nt / 300))
-    const idx = new Set<number>()
-    for (let i = 0; i < nt; i += schritt) idx.add(i)
-    idx.add(nt - 1); idx.add(imax); idx.add(imin)
-    const liste = Array.from(idx).sort((a, b) => a - b)
-    const tip = (i: number) => 't = ' + myFormat(z.t[i], 3, 4) + ' s, ' + zv_kontroll_text() + ' = ' + myFormat(z.u_k[i] * f, 3, 3) + ' ' + einheit
-    const r_punkt = liste.length > 120 ? 1.2 : 2.0
-    return `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">
-        <line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
-        <line x1="${rl}" y1="${ro}" x2="${rl}" y2="${H - ru}" stroke="#888"/>
-        <polyline points="${pts.join(' ')}" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
-        ${liste.map((i) => `<circle class="kurvenpunkt" data-tip="${tip(i)}" cx="${X(z.t[i]).toFixed(1)}" cy="${Y(z.u_k[i] * f).toFixed(1)}" r="${i === imax || i === imin ? 3.5 : r_punkt}"
-            fill="${i === imax || i === imin ? '#d02020' : '#1f5fbf'}">${mit_title ? `<title>${tip(i)}</title>` : ''}</circle>`).join('')}
-        <text x="${rl - 6}" y="${Y(umax) + 4}" text-anchor="end" font-size="12">${myFormat(umax, 2, 3)}</text>
-        ${Math.abs(Y(umin) - Y(0)) > 14 ? `<text x="${rl - 6}" y="${Y(umin) + 4}" text-anchor="end" font-size="12">${myFormat(umin, 2, 3)}</text>` : ''}
-        ${Math.abs(Y(umax) - Y(0)) > 14 && Math.abs(Y(umin) - Y(0)) > 14 ? `<text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>` : ''}
-        <text x="${rl + 4}" y="16" text-anchor="start" font-size="13">${zv_kontroll_text()} [${einheit}]</text>
-        <text x="${X(0)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">0</text>
-        <text x="${X(tend)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(tend, 0, 3)}</text>
-        <text x="${(B + rl) / 2}" y="${H - 6}" text-anchor="middle" font-size="13">t [s]</text>
+
+    const bereich = (reihen: { werte: Float64Array }[]) => {
+        let lo = 0.0, hi = 0.0
+        for (const r of reihen) for (let i = 0; i < r.werte.length; i++) { if (r.werte[i] < lo) lo = r.werte[i]; if (r.werte[i] > hi) hi = r.werte[i] }
+        return [lo, hi]
+    }
+    const [lo_u, hi_u] = bereich(untere)
+    const [lo_a, hi_a] = bereich(oben)
+    // linker Rand so breit wie die längste Achsbeschriftung (Schrift 12 px, etwa 7 px je Zeichen)
+    const laenge = Math.max(...[lo_u, hi_u, lo_a, hi_a].map((w) => myFormat(w, 2, 3).length))
+    const rl = Math.max(50, 12 + 7 * laenge), rr = 15, ru = 36
+    const kopf = 20                       // Platz für die Beschriftung über einem Diagramm
+    const netto = H - ru - kopf - (oben.length > 0 ? kopf : 0)
+    const h_a = oben.length > 0 ? Math.max(40, Math.round(0.3 * netto)) : 0
+    const y0_a = kopf, y1_a = y0_a + h_a
+    const y0_u = oben.length > 0 ? y1_a + kopf : kopf, y1_u = H - ru
+    const breite = B - rl - rr
+    const X = (t: number) => rl + t / tend * breite
+    const T = (x: number) => Math.min(Math.max((x - rl) / breite, 0.0), 1.0) * tend
+    const Yf = (lo: number, hi: number, y0: number, y1: number) => {
+        const d = (hi - lo) || 1.0
+        return (w: number) => y1 - (w - lo) / d * (y1 - y0)
+    }
+    const Y_a = Yf(lo_a, hi_a, y0_a, y1_a), Y_u = Yf(lo_u, hi_u, y0_u, y1_u)
+
+    const linie = (w: Float64Array, Y: (w: number) => number) => {
+        const pts: string[] = []
+        if (nt <= 4 * breite) {
+            for (let i = 0; i < nt; i++) pts.push(X(z.t[i]).toFixed(1) + ',' + Y(w[i]).toFixed(1))
+        } else {
+            let spalte = -1, lo = 0, hi = 0, ilo = 0, ihi = 0
+            const raus = () => {
+                if (spalte < 0) return
+                const [a, b] = ilo < ihi ? [lo, hi] : [hi, lo]
+                pts.push((rl + spalte + 0.5).toFixed(1) + ',' + Y(a).toFixed(1), (rl + spalte + 0.5).toFixed(1) + ',' + Y(b).toFixed(1))
+            }
+            for (let i = 0; i < nt; i++) {
+                const s = Math.min(breite - 1, Math.floor(z.t[i] / tend * breite))
+                if (s !== spalte) { raus(); spalte = s; lo = hi = w[i]; ilo = ihi = i }
+                else { if (w[i] < lo) { lo = w[i]; ilo = i } if (w[i] > hi) { hi = w[i]; ihi = i } }
+            }
+            raus()
+        }
+        return pts.join(' ')
+    }
+    const achse = (lo: number, hi: number, y0: number, y1: number, Y: (w: number) => number) => {
+        let s = `<line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
+        <line x1="${rl}" y1="${y0}" x2="${rl}" y2="${y1}" stroke="#888"/>
+        <text x="${rl - 6}" y="${Y(hi) + 4}" text-anchor="end" font-size="12">${myFormat(hi, 2, 3)}</text>`
+        if (Math.abs(Y(lo) - Y(0)) > 14) s += `<text x="${rl - 6}" y="${Y(lo) + 4}" text-anchor="end" font-size="12">${myFormat(lo, 2, 3)}</text>`
+        if (Math.abs(Y(hi) - Y(0)) > 14 && Math.abs(Y(lo) - Y(0)) > 14) s += `<text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>`
+        return s
+    }
+    const legende = (reihen: { farbe: string, name: string, einheit: string }[], y: number) => {
+        let x = rl + 4
+        let s = ''
+        for (const r of reihen) {
+            s += `<text x="${x}" y="${y}" text-anchor="start" font-size="13" fill="${r.farbe}">${r.name}</text>`
+            x += 16 + 7.5 * r.name.replace(/<[^>]*>/g, '').length
+        }
+        return s + `<text x="${x}" y="${y}" text-anchor="start" font-size="13">[${reihen[0].einheit}]</text>`
+    }
+
+    let svg = `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">`
+    const reihen: TZVReihe[] = []
+    if (oben.length > 0) {
+        svg += achse(lo_a, hi_a, y0_a, y1_a, Y_a) + legende(oben, y0_a - 6)
+        for (const r of oben) {
+            svg += `<polyline points="${linie(r.werte, Y_a)}" fill="none" stroke="${r.farbe}" stroke-width="1.2"/>`
+            reihen.push({ ...r, Y: Y_a })
+        }
+    }
+    svg += achse(lo_u, hi_u, y0_u, y1_u, Y_u) + legende(untere, y0_u - 6)
+    for (const r of untere.slice().reverse()) {        // relative Verschiebung zuletzt, also obenauf
+        svg += `<polyline points="${linie(r.werte, Y_u)}" fill="none" stroke="${r.farbe}" stroke-width="${r === untere[0] ? 1.5 : 1.2}"/>`
+    }
+    for (const r of untere) reihen.push({ ...r, Y: Y_u })
+    // Größt- und Kleinstwert der ersten unteren Reihe
+    {
+        const w = untere[0].werte
+        let imax = 0, imin = 0
+        for (let i = 1; i < nt; i++) { if (w[i] > w[imax]) imax = i; if (w[i] < w[imin]) imin = i }
+        for (const i of [imax, imin]) svg += `<circle cx="${X(z.t[i]).toFixed(1)}" cy="${Y_u(w[i]).toFixed(1)}" r="3" fill="#d02020"/>`
+    }
+    svg += `<text x="${X(0)}" y="${H - ru + 15}" text-anchor="middle" font-size="12">0</text>
+        <text x="${X(tend)}" y="${H - ru + 15}" text-anchor="middle" font-size="12">${myFormat(tend, 0, 3)}</text>
+        <text x="${(B + rl) / 2}" y="${H - 5}" text-anchor="middle" font-size="13">t [s]</text>
     </svg>`
+    return { svg: svg, X: X, T: T, y_oben: oben.length > 0 ? y0_a : y0_u, y_unten: y1_u, sek_pro_px: tend / breite, reihen: reihen }
 }
 
 //-----------------------------------------------------------------------------------------------------------

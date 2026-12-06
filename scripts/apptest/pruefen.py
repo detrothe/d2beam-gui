@@ -728,8 +728,27 @@ def zv_lager(z, knoten, j):
     return zahl(next(r for r in rows if r[0] == str(knoten))[j])
 
 
+def zv_zustand(z, t, art, nr, j):
+    """Zustand zum Zeitpunkt t wie in der Grafik (runner.mjs, apptest.zv_zeiten): art ZVK/ZVS/ZVL, Nummer, Spalte"""
+    i = next(i for i, r in enumerate(z) if r.startswith('##ZV t = ') and abs(float(r.split('=')[1]) - t) < 1e-6)
+    for r in z[i + 1:]:
+        if r.startswith('##ZV t = '):
+            break
+        f = r.split('\t')
+        if f[0] == art and f[1] == str(nr):
+            return float(f[2 + j])
+    raise ValueError(f'{art} {nr} fehlt')
+
+
+def zv_kasten(z, t, muster):
+    """Wert aus der Anzeige über der Kurve im Kurvenkasten zum Zeitpunkt t"""
+    i = next(i for i, r in enumerate(z) if r.startswith('##ZV t = ') and abs(float(r.split('=')[1]) - t) < 1e-6)
+    return zv_text([z[i + 1]], muster)
+
+
 _T28_U = (('t28a_zv_sprung', 'w Knoten 2', ((0.05, 1.1635), (0.2, 8.2017), (0.65, 7.0835), (1.0, 5.9436))),
           ('t28b_zv_ausschwingen', 'w Knoten 2', ((0.0, 10.0), (0.05, 7.3433), (0.3, -2.1132), (1.0, -5.5167))),
+          ('t28h_zv_ausschwingen_ohne_lastfall', 'w Knoten 2', ((0.0, 10.0), (0.05, 7.3433), (0.3, -2.1132), (1.0, -5.5167))),
           ('t28c_zv_halbsinus', 'w Knoten 2', ((0.05, -0.6050), (0.2, -12.6117), (0.4, 10.5902), (1.0, -5.4210))),
           ('t28d_zv_stuetze_aufzeichnung', 'u Knoten 3', ((0.8, 156.3920), (2.0, -407.5261), (4.0, 166.8304))),
           ('t28e_zv_stuetze_kraft_normierung_max', 'u Knoten 3', ((0.6, -9.8131), (2.0, 7.1867), (3.0, 3.8657))))
@@ -745,6 +764,9 @@ for _m, _muster, _soll, _tol in (
         ('t28b_zv_ausschwingen', r'statisch ([-0-9.,]+) mm', 10.0, 1e-6),
         ('t28b_zv_ausschwingen', r'mit den Eigenformen [-0-9.,]+ mm \(([-0-9.,]+) %\)', 100.0, 1e-6),
         ('t28b_zv_ausschwingen', r'min w Knoten 2 = ([-0-9.,]+) mm', -9.3906, 0.0015),
+        ('t28h_zv_ausschwingen_ohne_lastfall', r'statisch ([-0-9.,]+) mm', 10.0, 1e-6),
+        ('t28h_zv_ausschwingen_ohne_lastfall', r'mit den Eigenformen [-0-9.,]+ mm \(([-0-9.,]+) %\)', 100.0, 1e-6),
+        ('t28h_zv_ausschwingen_ohne_lastfall', r'min w Knoten 2 = ([-0-9.,]+) mm', -9.3906, 0.0015),
         ('t28c_zv_halbsinus', r'max w Knoten 2 = ([-0-9.,]+) mm', 10.7811, 0.0015),
         ('t28c_zv_halbsinus', r'max w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s', 0.415, 1e-6),
         ('t28c_zv_halbsinus', r'min w Knoten 2 = ([-0-9.,]+) mm', -12.6191, 0.0015),
@@ -770,6 +792,20 @@ for _m, _nr, _sp, _soll in (('t28a_zv_sprung', 1, 'ΣM*z [%]', 100.0),
                             ('t28e_zv_stuetze_kraft_normierung_max', 1, 'mn', 12.1433), ('t28e_zv_stuetze_kraft_normierung_max', 2, 'mn', 24.2866),
                             ('t28e_zv_stuetze_kraft_normierung_max', 1, 'Γx', 1.3627), ('t28e_zv_stuetze_kraft_normierung_max', 2, 'Γx', 0.5539)):
     PRUEFUNGEN.append((_m, f'Eigenform {_nr}: {_sp}', _soll, 0.0011 if _soll < 50 else 0.006, lambda z, nr=_nr, sp=_sp: eigenwert_spalte(z, nr, sp)))
+# t28g: Zustand zu einem Zeitpunkt (Grafik), Sollwerte aus RK4 wie t28d
+for _t, _werte in ((1.54, (('ZVK', 3, 0, 345.5746e-3, 'u Kopf [m]'), ('ZVK', 2, 0, 114.1021e-3, 'u Mitte [m]'),
+                            ('ZVL', 1, 2, -1549.8870, 'My Fuß = -Σ F_i x_i [kNm]'), ('ZVS', 1, 1, 332.7983, 'Va Stab 1 [kN]'),
+                            ('ZVS', 2, 2, -551.4921, 'Ma Stab 2 = -3 F_2 [kNm]'), ('ZVS', 2, 1, 183.8307, 'Va Stab 2 [kN]'))),
+                   (3.0, (('ZVK', 3, 0, -156.6118e-3, 'u Kopf [m]'), ('ZVK', 2, 0, -51.2541e-3, 'u Mitte [m]'),
+                          ('ZVL', 1, 2, 689.8868, 'My Fuß = -Σ F_i x_i [kNm]'), ('ZVS', 1, 1, -143.1765, 'Va Stab 1 [kN]'),
+                          ('ZVS', 2, 2, 260.3572, 'Ma Stab 2 = -3 F_2 [kNm]'), ('ZVS', 2, 1, -86.7857, 'Va Stab 2 [kN]')))):
+    for _art, _nr, _j, _soll, _text in _werte:
+        PRUEFUNGEN.append(('t28g_zv_zustand_zeitpunkt', f'Zustand t = {_t} s: {_text}', _soll, 2e-6 if _art == 'ZVK' else 0.002,
+                           lambda z, t=_t, a=_art, nr=_nr, j=_j: zv_zustand(z, t, a, nr, j)))
+for _t, _muster, _soll in ((1.54, r'ug = ([-0-9.,]+) mm', -13.127), (3.0, r'ug = ([-0-9.,]+) mm', -15.0),
+                           (3.0, r'u \+ ug = ([-0-9.,]+) mm', -171.612)):
+    PRUEFUNGEN.append(('t28g_zv_zustand_zeitpunkt', f'Kurvenkasten t = {_t} s: {_muster}', _soll, 0.002,
+                       lambda z, t=_t, mu=_muster: zv_kasten(z, t, mu)))
 for _knoten, _nr, _soll in ((3, 1, 1.0), (2, 1, 0.327), (2, 2, 1.0), (3, 2, -0.655)):
     PRUEFUNGEN.append(('t28e_zv_stuetze_kraft_normierung_max', f'Normierung max: Eigenform {_nr}, ψu Knoten {_knoten}', _soll, 0.0006,
                        lambda z, k=_knoten, nr=_nr: eigenform_wert(z, nr, k, 1)))

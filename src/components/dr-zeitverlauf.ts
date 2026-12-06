@@ -4,7 +4,7 @@
 
 import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { msg, localized } from '@lit/localize';
+import { msg, str, localized } from '@lit/localize';
 
 import {
    TAkzelerogramm,
@@ -106,6 +106,8 @@ export class drZeitverlauf extends LitElement {
       else if (z.boden === 'datei') teile.push(msg('Bodenbeschleunigung') + ' ' + (z.akzelerogramm.name || msg('Datei')));
       if (z.kraft_lf > 0) teile.push(msg('Kraft') + ' Lf ' + z.kraft_lf + ' × ' + this._form_name(z.kraft_f.form));
       if (z.anfang_lf > 0) teile.push(msg('Ausschwingen aus Lf') + ' ' + z.anfang_lf);
+      else if (z.anfang_knoten !== '' && z.anfang_wert !== 0) teile.push(msg('Ausschwingen aus') + ' ' + ['u', 'w', 'φ'][z.anfang_richtung] + ' '
+         + msg(str`Knoten ${z.anfang_knoten}`) + ' = ' + String(z.anfang_wert).replace('.', ',') + (z.anfang_richtung === 2 ? ' mrad' : ' mm'));
       return teile.length > 0 ? teile.join(', ') : msg('keine Anregung');
    }
 
@@ -194,13 +196,14 @@ export class drZeitverlauf extends LitElement {
 
             <h3>${msg('Ausschwingen aus einer Anfangsverformung')}</h3>
             <table>
-               <tr><td>${msg('Lastfall (0 = keine)')}</td><td><input type="number" step="1" min="0" id="id_anfang_lf" /></td></tr>
-               <tr><td>${msg('Knoten (ID, optional)')}</td><td><input type="text" id="id_anfang_knoten" /></td></tr>
+               <tr><td>${msg('Lastfall (0 = Einheitskraft am Knoten)')}</td><td><input type="number" step="1" min="0" id="id_anfang_lf" /></td></tr>
+               <tr><td>${msg('Knoten (ID)')}</td><td><input type="text" id="id_anfang_knoten" /></td></tr>
                <tr><td>${msg('Richtung')}</td><td>
                   <select id="id_anfang_richtung"><option value="0">u (x')</option><option value="1">w (z')</option><option value="2">φ</option></select></td></tr>
                <tr><td>${msg('Verformung dort [mm bzw. mrad]')}</td><td><input type="text" id="id_anfang_wert" /></td></tr>
             </table>
             <p class="hinweis">${msg('Ausschwingversuch: der Lastfall wird statisch gerechnet, die Verformung aller Knoten ist der Anfangszustand, bei t = 0 wird die Last weggenommen. Mit Knoten und Verformung (ungleich 0) wird die Anfangsverformung so skaliert, dass der Knoten diese Verformung hat. Die Ausgabe zeigt, wie gut die gewählten Eigenformen die Anfangsverformung wiedergeben.')}</p>
+            <p class="hinweis">${msg('Ohne Lastfall (0) braucht es Knoten und Verformung: dann wird eine Einheitskraft (bei φ ein Einheitsmoment) am Knoten in dieser Richtung statisch gerechnet und so skaliert, dass der Knoten die angegebene Verformung hat. Ohne Knoten und Verformung gibt es kein Ausschwingen.')}</p>
 
             <h3>${msg('Ausgabe')}</h3>
             <table>
@@ -486,6 +489,9 @@ export class drZeitverlauf extends LitElement {
       if (z.kraft_lf > 0) {
          const t = this._funktion_fehler(z.kraft_f);
          if (t) return fehler(t);
+      }
+      if (z.anfang_lf === 0 && (z.anfang_knoten !== '') !== (z.anfang_wert !== 0)) {
+         return fehler(msg('Für das Ausschwingen ohne Lastfall bitte Knoten und Verformung (ungleich 0) angeben, sonst beides leer bzw. 0 lassen.'));
       }
       for (const id of [z.anfang_knoten, z.kontrollknoten]) {
          if (id !== '' && !(Number(id) > 0)) return fehler(msg('Die Knoten-ID ist eine Zahl größer null oder bleibt leer.'));

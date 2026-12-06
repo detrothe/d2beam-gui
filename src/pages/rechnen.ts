@@ -5,7 +5,7 @@ import { set_wegsteuerung } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import {
     zeitverlauf, zv_index, daempfung_werte, zeitfunktion_werte, interpolieren, nj_antwort, extrem_neu, extrem_dazu,
-    set_zv_erg, set_dyn_modal, dyn_modal, type TExtrem
+    set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, type TExtrem
 } from "./zeitverlauf";
 import { msg, str } from '@lit/localize';
 
@@ -3480,8 +3480,8 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][]) {
         const a = z.akzelerogramm
         if (a.ax.length > 0) agx = interpolieren(a.t, a.ax, t, z.faktor)
         if (a.az.length > 0) agz = interpolieren(a.t, a.az, t, z.faktor)
-        if (a.ux.length > 0) ugx = interpolieren(a.t, a.ux, t, z.faktor)
-        if (a.uz.length > 0) ugz = interpolieren(a.t, a.uz, t, z.faktor)
+        if (a.ux.length > 0) ugx = interpolieren(a.t, a.ux, t, z.faktor, true)
+        if (a.uz.length > 0) ugz = interpolieren(a.t, a.uz, t, z.faktor, true)
         if (a.t.length >= 2) {
             let dt_min = Infinity
             for (let i = 1; i < a.t.length; i++) dt_min = Math.min(dt_min, a.t[i] - a.t[i - 1])
@@ -3502,10 +3502,22 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][]) {
     // Anfangsverformung (Ausschwingen)
     const q0 = new Array(nm).fill(0.0)
     let anfang: { stat: number, modal: number, knoten: number, richtung: number } | null = null
-    if (z.anfang_lf > 0) {
-        const lv = lastvektor_lastfall(z.anfang_lf)
-        if (lv.mit_verformung) write(msg(str`Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall ${z.anfang_lf} werden nicht berücksichtigt`))
-        const u0 = lv.R
+    if (ausschwingen_aktiv(z)) {
+        let u0: number[]
+        if (z.anfang_lf > 0) {
+            const lv = lastvektor_lastfall(z.anfang_lf)
+            if (lv.mit_verformung) write(msg(str`Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall ${z.anfang_lf} werden nicht berücksichtigt`))
+            u0 = lv.R
+        } else {
+            // ohne Lastfall: Einheitskraft (bzw. -moment) am Knoten in der gewählten Richtung, unten skaliert
+            const ieq = zv_index.anfang >= 0 ? node[zv_index.anfang].L[z.anfang_richtung] : -1
+            if (ieq < 0) {
+                write(msg('Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung gehalten'))
+                return
+            }
+            u0 = new Array(neq).fill(0.0)
+            u0[ieq] = 1.0
+        }
         const K = stiff.map((zeile) => zeile.slice())
         if (gauss(neq, K, u0) !== 0) {
             write(msg('Zeitverlauf: die Anfangsverformung lässt sich nicht berechnen (Steifigkeitsmatrix singulär)'))
@@ -3655,10 +3667,20 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][]) {
         }
     }
 
+    // Bodenverschiebung in Richtung des Kontrollfreiheitsgrads (wie die Einflussvektoren r_x, r_z)
+    let ug_k: Float64Array | null = null
+    if (kk >= 0 && kr < 2 && (ugx || ugz)) {
+        const co = node[kk].co, si = node[kk].si
+        const cx = kr === 0 ? co : si, cz = kr === 0 ? -si : co
+        ug_k = new Float64Array(nt)
+        for (let i = 0; i < nt; i++) ug_k[i] = cx * (ugx ? ugx[i] : 0.0) + cz * (ugz ? ugz[i] : 0.0)
+    }
+
     set_zv_erg({
-        t: t, agx: agx, agz: agz, ugx: ugx, ugz: ugz, f: f, u_k: u_k, Vx: Vx, Vz: Vz,
+        t: t, agx: agx, agz: agz, ugx: ugx, ugz: ugz, f: f, u_k: u_k, ug_k: ug_k, Vx: Vx, Vz: Vz,
         kontroll_knoten: kk, kontroll_richtung: kr, xi: xi, knoten: knoten, lager: lager, stab: stab,
-        anfang: anfang, tabelle_k: Math.max(1, Math.round(z.tabelle_k))
+        anfang: anfang, tabelle_k: Math.max(1, Math.round(z.tabelle_k)),
+        q: q, stab_modal: FLm, lager_modal: RLm
     })
 }
 

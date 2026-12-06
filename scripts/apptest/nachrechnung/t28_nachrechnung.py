@@ -13,6 +13,7 @@
 #   d) Aufzeichnung a_x (synthetisch, wie modelle.py) mal 1,5, Rayleigh alpha = 0,3, beta = 0,002, dt = 0,01 s
 #   e) P = 5 kN am Kopf mal sin(2 pi t / 0,5) für 3 Perioden, modale Dämpfung 2 % und 4 %, Normierung größte
 #      Verschiebung = 1
+#   g) wie d, Zustand zu den Zeitpunkten 1,54 s und 3,0 s (Grafik des Zeitverlaufs)
 # Aufruf: python3 t28_nachrechnung.py
 import math
 
@@ -140,6 +141,14 @@ Mb = [x[0] * f[0] + x[1] * f[1] for f in F]
 print(f'  Fußmoment sum F_i x_i: max {mx:.3f} bei {tmx:.3f}, min {mn:.3f} bei {tmn:.3f}')
 (mx, tmx), (mn, tmn) = extrem(t, [1000 * q[0] for q in u])
 print(f'  Mitte u: max {mx:.4f} bei {tmx:.3f}, min {mn:.4f} bei {tmn:.3f}')
+
+# g) wie d, Zustand zu einzelnen Zeitpunkten (Grafik): Verschiebungen, Fußmoment, Querkräfte der beiden Stäbe
+for ti in (1.54, 3.0):
+    i = round(ti / dt); q = u[i]
+    F = [K[0][0] * q[0] + K[0][1] * q[1], K[1][0] * q[0] + K[1][1] * q[1]]
+    print(f't28g t = {ti}: u Mitte {1000 * q[0]:.4f} mm, u Kopf {1000 * q[1]:.4f} mm, Fußmoment sum F_i x_i '
+          f'{x[0] * F[0] + x[1] * F[1]:.4f} kNm, Moment Mitte F_2 * 3 = {3 * F[1]:.4f} kNm, '
+          f'Querkraft unten {F[0] + F[1]:.4f} kN, oben {F[1]:.4f} kN')
 
 # e) Kraft am Kopf, modale Dämpfung 2 % / 4 %: C = sum 2 xi w / m_n (M phi)(M phi)^T
 xis = [0.02, 0.04]

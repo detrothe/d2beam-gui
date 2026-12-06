@@ -1,6 +1,6 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
 import { ist_standard, kombination_nl, kontrollknoten_index } from './kombination_nl';
-import { zeitverlauf, zv_index } from './zeitverlauf';
+import { zeitverlauf, zv_index, ausschwingen_aktiv } from './zeitverlauf';
 import { el_name, set_elementnamen } from './elementnamen';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
@@ -1074,7 +1074,10 @@ export function cad_rechnen() {
                 write(msg('Zeitverlauf: es ist keine Aufzeichnung der Bodenbeschleunigung eingelesen'))
                 fatal_error = true; anzahl_fehler_cad++;
             }
-            if (z.boden === 'keine' && z.kraft_lf === 0 && z.anfang_lf === 0) {
+            if (z.anfang_lf === 0 && (z.anfang_knoten !== '') !== (z.anfang_wert !== 0.0)) {
+                write(msg('Hinweis: für das Ausschwingen ohne Lastfall braucht der Zeitverlauf Knoten und Verformung (ungleich 0)'))
+            }
+            if (z.boden === 'keine' && z.kraft_lf === 0 && !ausschwingen_aktiv(z)) {
                 write(msg('Hinweis: im Zeitverlauf ist keine Anregung gewählt (Bodenbeschleunigung, Kraft oder Anfangsverformung)'))
             }
         }

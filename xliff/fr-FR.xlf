@@ -3612,10 +3612,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Ausschwingen aus einer Anfangsverformung</source>
   <target>Oscillation libre à partir d’une déformation initiale</target>
 </trans-unit>
-<trans-unit id="s31ca27aadb4e8a94">
-  <source>Knoten (ID, optional)</source>
-  <target>Nœud (ID, facultatif)</target>
-</trans-unit>
 <trans-unit id="s02ea0cf8ced5307c">
   <source>Verformung dort [mm bzw. mrad]</source>
   <target>Déformation à cet endroit [mm ou mrad]</target>
@@ -3995,6 +3991,66 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sf3b746657cc02955">
   <source>Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung null bzw. gehalten, sie lässt sich nicht skalieren</source>
   <target>Analyse temporelle : au nœud choisi la déformation initiale dans cette direction est nulle ou bloquée, elle ne peut pas être mise à l’échelle</target>
+</trans-unit>
+<trans-unit id="sb8097a50e4241bc4">
+  <source>Zeitverlauf mit Bodenverschiebung aus der Aufzeichnung: System um u_g(t) verschoben zeichnen</source>
+  <target>Historique temporel avec déplacement du sol de l’enregistrement : dessiner la structure décalée de u_g(t)</target>
+</trans-unit>
+<trans-unit id="s6c6e7318f01e2d41">
+  <source>Bewegung absolut</source>
+  <target>Mouvement absolu</target>
+</trans-unit>
+<trans-unit id="s8de624e986558605">
+  <source>Echtzeit</source>
+  <target>Temps réel</target>
+</trans-unit>
+<trans-unit id="s343526f92bc4a686">
+  <source>Abspielen bzw. anhalten</source>
+  <target>Lire ou mettre en pause</target>
+</trans-unit>
+<trans-unit id="scc0241fdb62d7060">
+  <source>Geschwindigkeit beim Abspielen</source>
+  <target>Vitesse de lecture</target>
+</trans-unit>
+<trans-unit id="sde83d6441d81dbb7">
+  <source>unteres Diagramm</source>
+  <target>Diagramme inférieur</target>
+</trans-unit>
+<trans-unit id="s74e7adbc88afc5b4">
+  <source>absolute Bewegung (System um u_g verschoben)</source>
+  <target>mouvement absolu (structure décalée de u_g)</target>
+</trans-unit>
+<trans-unit id="sebbd1783dc0abd8f">
+  <source>keine Bodenverschiebung in der Aufzeichnung</source>
+  <target>pas de déplacement du sol dans l’enregistrement</target>
+</trans-unit>
+<trans-unit id="s544984994570aee5">
+  <source>Ausschwingen aus</source>
+  <target>Oscillation libre depuis</target>
+</trans-unit>
+<trans-unit id="saa744dc10fdbe25e">
+  <source>Lastfall (0 = Einheitskraft am Knoten)</source>
+  <target>Cas de charge (0 = force unitaire au nœud)</target>
+</trans-unit>
+<trans-unit id="s578b3059905e6ccc">
+  <source>Knoten (ID)</source>
+  <target>Nœud (ID)</target>
+</trans-unit>
+<trans-unit id="s3c46652a32673563">
+  <source>Ohne Lastfall (0) braucht es Knoten und Verformung: dann wird eine Einheitskraft (bei φ ein Einheitsmoment) am Knoten in dieser Richtung statisch gerechnet und so skaliert, dass der Knoten die angegebene Verformung hat. Ohne Knoten und Verformung gibt es kein Ausschwingen.</source>
+  <target>Sans cas de charge (0), il faut un nœud et une déformation : une force unitaire (un moment unitaire pour φ) est calculée statiquement au nœud dans cette direction et mise à l’échelle pour que le nœud ait la déformation indiquée. Sans nœud ni déformation, il n’y a pas d’oscillation libre.</target>
+</trans-unit>
+<trans-unit id="sb236318355b399b0">
+  <source>Für das Ausschwingen ohne Lastfall bitte Knoten und Verformung (ungleich 0) angeben, sonst beides leer bzw. 0 lassen.</source>
+  <target>Pour l’oscillation libre sans cas de charge, indique un nœud et une déformation (non nulle) ; sinon laisse les deux vides ou à 0.</target>
+</trans-unit>
+<trans-unit id="s6d8bf95b12ec6b3e">
+  <source>Hinweis: für das Ausschwingen ohne Lastfall braucht der Zeitverlauf Knoten und Verformung (ungleich 0)</source>
+  <target>Remarque : l’oscillation libre sans cas de charge nécessite un nœud et une déformation (non nulle) dans l’historique temporel</target>
+</trans-unit>
+<trans-unit id="s3b6ddcc195aa559f">
+  <source>Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung gehalten</source>
+  <target>Historique temporel : la déformation initiale est bloquée dans cette direction au nœud choisi</target>
 </trans-unit>
 </body>
 </file>

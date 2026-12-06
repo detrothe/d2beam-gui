@@ -316,6 +316,11 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_animate_eigenformen" @sl-change="${this._checkbox_animate_eigenformen}"></sl-checkbox>
             </div>
 
+            <div class="item1 zeile_dynamik" title="${msg('Zeitverlauf mit Bodenverschiebung aus der Aufzeichnung: System um u_g(t) verschoben zeichnen')}">${msg('Bewegung absolut')}</div>
+            <div class="zeile_dynamik">
+               <sl-checkbox id="id_zv_absolut" @sl-change="${this._checkbox_zv_absolut}"></sl-checkbox>
+            </div>
+
             <div class="item1 zeile_dynamik">${msg('Massen anzeigen')}</div>
             <div class="zeile_dynamik">
                <sl-checkbox id="id_knotenmassen" @sl-change="${this._checkbox_knotenmassen}"></sl-checkbox>
@@ -516,6 +521,19 @@ export class drControlPanel extends LitElement {
     kurve_label() {
         const el = this.shadowRoot?.getElementById('id_kurve_label');
         if (el) el.textContent = stadyn > 0 ? msg('Zeitverlaufskurve') : msg('Last-Verformungs-Kurve');
+    }
+
+    _checkbox_zv_absolut() {
+        window.dispatchEvent(new Event("draw_zv_absolut_grafik"));
+    }
+
+    /** Zeitverlauf abspielen: Verformungen einschalten, falls nichts vom Zustand gezeigt wird */
+    verformungen_einschalten() {
+        const el = this.shadowRoot?.getElementById('id_verformungen') as SlCheckbox;
+        if (el && !el.checked) {
+            el.checked = true;
+            window.dispatchEvent(new Event('draw_verformungen_grafik'));
+        }
     }
 
     _checkbox_kurve() {
@@ -799,6 +817,8 @@ export class drControlPanel extends LitElement {
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_knotenmassen') as SlCheckbox;
         el.checked = false;
+        el = this.shadowRoot?.getElementById('id_zv_absolut') as SlCheckbox;
+        el.checked = false;
         el = this.shadowRoot?.getElementById('id_gesamtverformung') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_umriss') as SlCheckbox;
@@ -961,4 +981,11 @@ export function reset_panel_dyn_eigenformen() {
             (shad).resetController_dyn_eigenform();
         }
     }
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function verformungen_einschalten() {
+    //----------------------------------------------------------------------------------------------------
+    const shad = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_control_panel') as drControlPanel | null;
+    shad?.verformungen_einschalten();
 }

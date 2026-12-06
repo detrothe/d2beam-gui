@@ -1,8 +1,8 @@
 
 //console.log("in grafik 0")
 import { sg_zeilen } from "./extremwerte";
-import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_svg, zeitverlauf_ergebnistext, zv_kontroll_text } from "./ausgabe";
-import { zv_erg } from "./zeitverlauf";
+import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zv_kontroll_text, type TZVDiagramme, type TZVUnten } from "./ausgabe";
+import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
 import { laststeigerung, type TLaststeigerung } from "./rechnen";
 import { el_gruppe, el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -19,7 +19,7 @@ import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all,
 import { maxValue_dyn_eigenform, eigenform_dyn, dyn_neigv, nnodalMass, nodalmass, stabvorverformung_komb } from "./rechnen";
 
 //import { myPanel } from './mypanelgui'
-import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen } from '../components/dr-control-panel'
+import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, verformungen_einschalten } from '../components/dr-control-panel'
 import { app } from "./haupt";
 import { saveAs } from 'file-saver';
 import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, init_cad, init_two_cad, unit_force, unit_moment } from './cad';
@@ -98,6 +98,18 @@ const kurve_groesse = { b: 0, h: 0 }     // vom Anwender gewählte Breite des Ka
 let kurve_lage: { fx: number, fy: number } | null = null   // relative Lage des verschobenen Kastens (null = unten rechts)
 let kurve_ls: TLaststeigerung | null = null                 // angezeigte Laststeigerung
 let kurve_zv = false                                        // angezeigt: Zeitverlauf (Stufe 5c) statt Laststeigerung
+
+// Zeitverlauf (Stufe 5c, Schritt 2): Zustand zum gewählten Zeitpunkt zv_zeit.i, Abspielen, absolute Bewegung
+let zv_absolut = false                    // System um die Bodenverschiebung u_g(t) verschoben zeichnen (Bedienfeld)
+let zv_spielt = false
+let zv_tempo = 1.0                        // 1 = Echtzeit
+let zv_unten: TZVUnten = 'u'              // unteres Diagramm im Kurvenkasten
+let zv_anim_t0 = 0.0, zv_anim_tstart = 0.0
+let zv_spiel_erg: TZVErgebnis | null = null   // abgespieltes Ergebnis (nach neuer Rechnung anhalten)
+let zv_nur_bild = false                   // drawsystem() ohne Kurvenkasten und Höhenberechnung (je Bild beim Abspielen)
+let zv_diag: TZVDiagramme | null = null   // Geometrie der Diagramme im Kurvenkasten (Zeit-Cursor)
+let zv_bild_angefordert = false
+const zv_cache: { erg: TZVErgebnis | null, edispL: number[][][] } = { erg: null, edispL: [] }   // [Element][n][6]
 let draw_eigenform = 1
 let draw_dyn_eigenform = 1
 
@@ -303,6 +315,8 @@ export function reset_controlpanel_grafik() {
     start_animation = false;
     show_knotenmassen = false;
     show_kurve = true;
+    zv_absolut = false;
+    zv_spielt = false;
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1324,14 +1338,26 @@ function kurve_grafik_aktualisieren() {
         box.replaceChildren()
         kurve_ls = null
         kurve_zv = false
+        zv_diag = null
+        zv_spielt = false
         return
     }
     kurve_ls = zv ? null : ls
     kurve_zv = zv
     const kopf = zv ? `<b>${msg('Zeitverlauf')}</b> ${zv_kontroll_text()}` : `<b>${msg('Last-Verformungs-Kurve')}</b> ${msg('Kombination')} ${draw_lastfall}`
     const texte = zv ? zeitverlauf_ergebnistext() : laststeigerung_ergebnistext(ls!)
+    const tempo = [[1, msg('Echtzeit')], [0.5, '½'], [0.25, '¼'], [0.1, '1/10']] as [number, string][]
+    const unten = [['u', zv_kontroll_text()], ['Vx', 'ΣA<sub>x</sub>'], ['Vz', 'ΣA<sub>z</sub>']] as [TZVUnten, string][]
+    const steuer = !zv ? '' : `<div class="kurve_steuer">`
+        + `<button class="zv_spielen" title="${msg('Abspielen bzw. anhalten')}">${zv_spielt ? '⏸' : '▶'}</button>`
+        + `<select class="zv_tempo" title="${msg('Geschwindigkeit beim Abspielen')}">`
+        + tempo.map(([w, t]) => `<option value="${w}"${w === zv_tempo ? ' selected' : ''}>${t}</option>`).join('') + `</select>`
+        + `<select class="zv_unten" title="${msg('unteres Diagramm')}">`
+        + unten.map(([w, t]) => `<option value="${w}"${w === zv_unten ? ' selected' : ''}>${t}</option>`).join('') + `</select>`
+        + `</div><div class="kurve_text zv_wert"></div>`
     box.innerHTML = `<div class="kurve_kopf">${kopf}</div>`
         + texte.map((t) => `<div class="kurve_text">${t}</div>`).join('')
+        + steuer
         + `<div class="kurve_bild"></div>`
         + `<div class="kurve_tip" style="display:none"></div>`
         + `<div class="kurve_groesse" title="${msg('Größe ändern')}"></div>`
@@ -1339,6 +1365,7 @@ function kurve_grafik_aktualisieren() {
     kurve_box_platzieren(box)
     kurve_svg_zeichnen(box)
     kurve_box_einrichten(box)
+    if (zv) zv_steuerung_einrichten(box)
     kurve_box_platzieren(box)
 }
 
@@ -1365,11 +1392,209 @@ function kurve_svg_zeichnen(box: HTMLDivElement) {
     const bild = box.querySelector('.kurve_bild') as HTMLDivElement | null
     if (!bild) return
     const B = Math.max(200, Math.round(bild.clientWidth || 420))
-    const H = kurve_groesse.h > 0 ? kurve_groesse.h : Math.round(B * 270 / 420)
-    if (kurve_zv) bild.innerHTML = zeitverlauf_svg(B, H, `width="${B}" height="${H}"`, false)
+    const zwei = kurve_zv && zv_erg !== null && (zv_erg.agx !== null || zv_erg.agz !== null)   // zwei Diagramme
+    const H = kurve_groesse.h > 0 ? kurve_groesse.h : Math.round(B * (zwei ? 330 : 270) / 420)
+    if (kurve_zv) {
+        zv_diag = zeitverlauf_diagramme(B, H, `width="${B}" height="${H}"`, zv_unten)
+        bild.innerHTML = zv_diag.svg
+        zv_cursor_einrichten(box)
+        return
+    }
     else if (kurve_ls) bild.innerHTML = kurve_svg(kurve_ls, B, H, `width="${B}" height="${H}"`, false)
     else return
     kurve_tooltip_einrichten(box)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_steuerung_einrichten(box: HTMLDivElement) {
+    //----------------------------------------------------------------------------------------------------
+    // Knopf Abspielen/Anhalten, Geschwindigkeit, Auswahl des unteren Diagramms
+    const knopf = box.querySelector('.zv_spielen') as HTMLButtonElement | null
+    knopf?.addEventListener('click', () => zv_spielen_umschalten())
+    const tempo = box.querySelector('.zv_tempo') as HTMLSelectElement | null
+    tempo?.addEventListener('change', () => {
+        zv_basis_setzen()
+        zv_tempo = Number(tempo.value) || 1.0
+    })
+    const unten = box.querySelector('.zv_unten') as HTMLSelectElement | null
+    unten?.addEventListener('change', () => {
+        zv_unten = unten.value as TZVUnten
+        kurve_svg_zeichnen(box)
+    })
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_box(): HTMLDivElement | null {
+    //----------------------------------------------------------------------------------------------------
+    const box = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kurve_grafik') as HTMLDivElement | null
+    return box && box.style.display !== 'none' && kurve_zv ? box : null
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_cursor_einrichten(box: HTMLDivElement) {
+    //----------------------------------------------------------------------------------------------------
+    // Zeit-Cursor: senkrechte Linie durch beide Diagramme mit Marken auf den Kurven; die Werte stehen über der
+    // Kurve. Maus: Klicken bzw. Ziehen setzt den Zeitpunkt. Finger und Stift: Wischen schiebt den Cursor um den
+    // Fingerweg (wie auf einem Touchpad, der Finger verdeckt ihn also nicht), Antippen setzt ihn an die Stelle.
+    const svg = box.querySelector('.kurve_bild svg') as SVGSVGElement | null
+    const d = zv_diag
+    if (!svg || !d || !zv_erg) return
+    const ns = 'http://www.w3.org/2000/svg'
+    const linie = document.createElementNS(ns, 'line')
+    linie.setAttribute('class', 'zv_cursor')
+    linie.setAttribute('y1', String(d.y_oben)); linie.setAttribute('y2', String(d.y_unten))
+    linie.setAttribute('stroke', '#202020'); linie.setAttribute('stroke-width', '1'); linie.setAttribute('stroke-dasharray', '3 2')
+    svg.appendChild(linie)
+    for (const r of d.reihen) {
+        const c = document.createElementNS(ns, 'circle')
+        c.setAttribute('class', 'zv_marke'); c.setAttribute('r', '3.5')
+        c.setAttribute('fill', 'white'); c.setAttribute('stroke', r.farbe); c.setAttribute('stroke-width', '1.5')
+        svg.appendChild(c)
+    }
+    zv_cursor_aktualisieren()
+
+    const index_bei = (client_x: number) => {
+        const rs = svg.getBoundingClientRect()
+        const x = (client_x - rs.left) * Number(svg.getAttribute('width')) / (rs.width || 1)
+        return zv_index_zu_zeit(d.T(x))
+    }
+    let finger = false, maus = false, x_start = 0, i_start = 0, weg = 0
+    svg.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault(); ev.stopPropagation()
+        svg.setPointerCapture(ev.pointerId)
+        if (ev.pointerType === 'mouse') { maus = true; zv_zeit_setzen(index_bei(ev.clientX)); return }
+        finger = true; x_start = ev.clientX; i_start = zv_zeit.i; weg = 0
+    })
+    svg.addEventListener('pointermove', (ev) => {
+        if (maus) { zv_zeit_setzen(index_bei(ev.clientX)); return }
+        if (!finger || !zv_erg) return
+        weg = Math.max(weg, Math.abs(ev.clientX - x_start))
+        const rs = svg.getBoundingClientRect()
+        const sek_pro_px = d.sek_pro_px * Number(svg.getAttribute('width')) / (rs.width || 1)
+        zv_zeit_setzen(zv_index_zu_zeit(zv_erg.t[i_start] + sek_pro_px * (ev.clientX - x_start)))
+    })
+    const ende = (ev: PointerEvent) => {
+        if (svg.hasPointerCapture(ev.pointerId)) svg.releasePointerCapture(ev.pointerId)
+        if (finger && ev.type === 'pointerup' && weg < 6) zv_zeit_setzen(index_bei(ev.clientX))   // angetippt
+        finger = false; maus = false
+    }
+    svg.addEventListener('pointerup', ende)
+    svg.addEventListener('pointercancel', ende)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_index_zu_zeit(t: number): number {
+    //----------------------------------------------------------------------------------------------------
+    const z = zv_erg
+    if (!z || z.t.length < 2) return 0
+    const dt = z.t[1] - z.t[0]
+    return Math.min(Math.max(Math.round(t / dt), 0), z.t.length - 1)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_cursor_aktualisieren() {
+    //----------------------------------------------------------------------------------------------------
+    // Cursorlinie, Marken und Werte zum Zeitschritt zv_zeit.i
+    const box = zv_box(), d = zv_diag, z = zv_erg
+    if (!box || !d || !z) return
+    const i = Math.min(zv_zeit.i, z.t.length - 1)
+    const x = d.X(z.t[i]).toFixed(1)
+    const linie = box.querySelector('.zv_cursor')
+    linie?.setAttribute('x1', x); linie?.setAttribute('x2', x)
+    box.querySelectorAll('.zv_marke').forEach((c, k) => {
+        const r = d.reihen[k]
+        if (!r) return
+        c.setAttribute('cx', x); c.setAttribute('cy', r.Y(r.werte[i]).toFixed(1))
+    })
+    const wert = box.querySelector('.zv_wert')
+    if (wert) {
+        const name = (r: { name: string }) => r.name.replace(/<tspan[^>]*>/g, '<sub>').replace(/<\/tspan>/g, '</sub>')
+        wert.innerHTML = 't = ' + myFormat(z.t[i], 3, 3) + ' s: ' + d.reihen.map((r) =>
+            `<span style="color:${r.farbe}">${name(r)}</span> = ${myFormat(r.werte[i], 2, 3)} ${r.einheit}`).join(', ')
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_zeit_setzen(i: number) {
+    //----------------------------------------------------------------------------------------------------
+    if (i === zv_zeit.i) return
+    zv_zeit.i = i
+    zv_basis_setzen()
+    zv_zeit_anzeigen()
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_basis_setzen() {
+    //----------------------------------------------------------------------------------------------------
+    // beim Abspielen: ab dem aktuellen Zeitpunkt weiterlaufen (nach Ziehen des Cursors, neuem Tempo)
+    if (!zv_erg) return
+    zv_anim_t0 = performance.now()
+    zv_anim_tstart = zv_erg.t[Math.min(zv_zeit.i, zv_erg.t.length - 1)]
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_zeit_anzeigen() {
+    //----------------------------------------------------------------------------------------------------
+    // Cursor sofort, Grafik höchstens einmal je Bild neu zeichnen
+    zv_cursor_aktualisieren()
+    if (zv_bild_angefordert) return
+    zv_bild_angefordert = true
+    requestAnimationFrame(() => {
+        zv_bild_angefordert = false
+        if (!zv_zustand_sichtbar()) return
+        zv_nur_bild = true
+        try { drawsystem() } finally { zv_nur_bild = false }
+    })
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_zustand_aktiv(): boolean {
+    //----------------------------------------------------------------------------------------------------
+    // Ergebnisse der Dynamik mit Zeitverlauf: Verformungen, Zustandslinien und Lagerkräfte zeigen den Zustand
+    // zum gewählten Zeitpunkt
+    return stadyn === 1 && zv_erg !== null && flag_eingabe !== 0 && zv_erg.q.length > 0
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_zustand_sichtbar(): boolean {
+    //----------------------------------------------------------------------------------------------------
+    return zv_zustand_aktiv() && (show_verformungen || show_momentenlinien || show_querkraftlinien || show_normalkraftlinien)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_spielen_umschalten() {
+    //----------------------------------------------------------------------------------------------------
+    const z = zv_erg
+    if (zv_spielt || !z) { zv_spielt = false; zv_knopf_aktualisieren(); return }
+    if (!zv_zustand_sichtbar()) verformungen_einschalten()       // sonst bewegt sich in der Grafik nichts
+    if (zv_zeit.i >= z.t.length - 1) zv_zeit.i = 0
+    zv_spielt = true
+    zv_spiel_erg = z
+    zv_basis_setzen()
+    zv_knopf_aktualisieren()
+    zv_zeit_anzeigen()
+    requestAnimationFrame(zv_bild)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_bild(jetzt: number) {
+    //----------------------------------------------------------------------------------------------------
+    if (!zv_spielt) return
+    const z = zv_erg
+    if (!z || z !== zv_spiel_erg || !zv_box()) { zv_spielt = false; zv_knopf_aktualisieren(); return }
+    const nt = z.t.length
+    let i = zv_index_zu_zeit(zv_anim_tstart + Math.max(0.0, jetzt - zv_anim_t0) / 1000.0 * zv_tempo)
+    if (i >= nt - 1) { i = nt - 1; zv_spielt = false }
+    if (i !== zv_zeit.i) { zv_zeit.i = i; zv_zeit_anzeigen() }
+    if (zv_spielt) requestAnimationFrame(zv_bild)
+    else zv_knopf_aktualisieren()
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_knopf_aktualisieren() {
+    //----------------------------------------------------------------------------------------------------
+    const knopf = zv_box()?.querySelector('.zv_spielen')
+    if (knopf) knopf.textContent = zv_spielt ? '⏸' : '▶'
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1428,7 +1653,7 @@ function kurve_box_einrichten(box: HTMLDivElement) {
         let x0 = 0, y0 = 0, l0 = 0, t0 = 0, ziehen = false
         box.addEventListener('pointerdown', (ev) => {
             const ziel = ev.target as HTMLElement
-            if (ziel.closest('.kurve_bild') || ziel.closest('.kurve_groesse')) return
+            if (ziel.closest('.kurve_bild') || ziel.closest('.kurve_groesse') || ziel.closest('.kurve_steuer')) return
             ev.preventDefault(); ev.stopPropagation()
             kurve_box_links_oben(box)
             l0 = parseFloat(box.style.left); t0 = parseFloat(box.style.top)
@@ -1619,9 +1844,9 @@ export function set_artboard_hoehe() {
 //--------------------------------------------------------------------------------------------------------
 export function drawsystem(svg_id = 'artboard') {
 
-    if (svg_id === 'artboard') set_artboard_hoehe();
+    if (svg_id === 'artboard' && !zv_nur_bild) set_artboard_hoehe();
     if (two === null) return;
-    if (svg_id === 'artboard') kurve_grafik_aktualisieren();
+    if (svg_id === 'artboard' && !zv_nur_bild) kurve_grafik_aktualisieren();
     if (svg_id === 'artboard' && !grafik_hat_inhalt) return;
 
     let show_selection = true;
@@ -1694,7 +1919,7 @@ export function drawsystem(svg_id = 'artboard') {
     // //     Two.Utils.dispose(child);
     // // }
 
-    console.log("__________________________________  G R A F I K  ___________")
+    if (!zv_nur_bild) console.log("__________________________________  G R A F I K  ___________")
     // const elem = document.getElementById(svg_id) as any; //HTMLDivElement;
     // console.log("childElementCount", elem.childElementCount)
 
@@ -1737,14 +1962,16 @@ export function drawsystem(svg_id = 'artboard') {
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
 
-        console.log("id_sl_tab_group", shadow.getElementById("id_sl_tab_group")!.getBoundingClientRect().top)
-        console.log("id_sl_tab_group", shadow.getElementById("id_sl_tab_group")!.getBoundingClientRect().height)
-        console.log("id_panel_grafik", shadow.getElementById("id_panel_grafik")!.getBoundingClientRect().top)
-        console.log("id_panel_grafik", shadow.getElementById("id_panel_grafik")!.getBoundingClientRect().height)
-        console.log("id_panel_grafik", shadow.getElementById("id_panel_grafik")!.getBoundingClientRect().bottom)
-        console.log("id_tab-grafik", shadow.getElementById("id_tab-grafik")!.getBoundingClientRect().top)
-        console.log("id_tab-grafik", shadow.getElementById("id_tab-grafik")!.getBoundingClientRect().height)
-        console.log("clientheight", document.documentElement.clientHeight)
+        if (!zv_nur_bild) {
+            console.log("id_sl_tab_group", shadow.getElementById("id_sl_tab_group")!.getBoundingClientRect().top)
+            console.log("id_sl_tab_group", shadow.getElementById("id_sl_tab_group")!.getBoundingClientRect().height)
+            console.log("id_panel_grafik", shadow.getElementById("id_panel_grafik")!.getBoundingClientRect().top)
+            console.log("id_panel_grafik", shadow.getElementById("id_panel_grafik")!.getBoundingClientRect().height)
+            console.log("id_panel_grafik", shadow.getElementById("id_panel_grafik")!.getBoundingClientRect().bottom)
+            console.log("id_tab-grafik", shadow.getElementById("id_tab-grafik")!.getBoundingClientRect().top)
+            console.log("id_tab-grafik", shadow.getElementById("id_tab-grafik")!.getBoundingClientRect().height)
+            console.log("clientheight", document.documentElement.clientHeight)
+        }
 
         let ele = shadow.getElementById("id_grafik") as any
         if (fullscreen) {
@@ -1755,12 +1982,12 @@ export function drawsystem(svg_id = 'artboard') {
             height = document.documentElement.clientHeight - 4 - body_padding_vertikal().oben - body_padding_vertikal().unten;
         } else {
             grafik_top = shadow.getElementById("id_panel_grafik")!.getBoundingClientRect().bottom;
-            console.log("grafik_top", grafik_top)
+            if (!zv_nur_bild) console.log("grafik_top", grafik_top)
             //console.log("HEIGHT id_grafik boundingRect", ele.getBoundingClientRect(), '|', ele);
             //write("grafik top: " + grafik_top)
             // if (grafik_top === 0) grafik_top = 69
             height = document.documentElement.clientHeight - grafik_top - 8 - body_padding_vertikal().unten //- 17 //- el?.getBoundingClientRect()?.height;
-            console.log("height", height)
+            if (!zv_nur_bild) console.log("height", height)
         }
     }
 
@@ -1902,6 +2129,11 @@ export function drawsystem(svg_id = 'artboard') {
 
     let x1: number, x2: number, z1: number, z2: number
 
+    // Dynamik mit Zeitverlauf: Verformungen, Zustandslinien und Lagerkräfte zum gewählten Zeitpunkt
+    const zv_aktiv = zv_zustand_aktiv() && show_selection
+    const zv_sichtbar = zv_aktiv && zv_zustand_sichtbar()
+    const zv_versatz = zv_sichtbar && zv_absolut ? zv_bodenversatz() : null
+
     //                              B o d e n p r e s s u n g     B o d e n p r e s s u n g     B o d e n p r e s s u n g
 
     if (show_bodenpressung && show_selection && (flag_eingabe != 0)) {
@@ -1911,7 +2143,7 @@ export function drawsystem(svg_id = 'artboard') {
 
     //                              Verformungen   Verformungen   Verformungen   Verformungen
 
-    if (show_verformungen && show_selection && (flag_eingabe != 0)) {
+    if (show_verformungen && show_selection && (flag_eingabe != 0) && !zv_aktiv) {
 
         let xx1, xx2, zz1, zz2, xp1, xp2, zp1, zp2
         let dx: number, x: number, eta: number, sl: number, nenner: number
@@ -2557,7 +2789,7 @@ export function drawsystem(svg_id = 'artboard') {
         // Zustandslinien   Zustandslinien   Zustandslinien   Zustandslinien
         // -----------------------------------------------------------------
 
-        if (show_selection) {
+        if (show_selection && !zv_aktiv) {
             if (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien) {
 
                 show_lasten_temp = false
@@ -2964,6 +3196,8 @@ export function drawsystem(svg_id = 'artboard') {
     }
 
 
+    if (zv_sichtbar) mit_versatz(zv_versatz, () => draw_zv_zustand(two))
+
     // ---------------------------  S Y S T E M L I N I E N  --------------------------
     // ---------------------------  S Y S T E M L I N I E N  --------------------------
     // ---------------------------  S Y S T E M L I N I E N  --------------------------
@@ -3037,6 +3271,7 @@ export function drawsystem(svg_id = 'artboard') {
                     if (onlyLabels) line.linewidth = 8 / devicePixelRatio;
                     else if (show_verformungen || show_eigenformen || show_dyn_eigenformen || show_schiefstellung || show_stabvorverformung) line.linewidth = 2 / devicePixelRatio;
                     else line.linewidth = 5 / devicePixelRatio;
+                    if (zv_versatz) line.stroke = '#b0b0b0'     // unverschobene Lage blass
 
                     // gestrichelte Faser
 
@@ -3227,7 +3462,7 @@ export function drawsystem(svg_id = 'artboard') {
 
     if (show_knotenmassen && show_selection) draw_knotenmassen(two);
 
-    draw_lager(two, onlyLabels);
+    mit_versatz(zv_versatz, () => draw_lager(two, onlyLabels));
 
     if (show_systemlinien || !show_selection) {
         //if (flag_eingabe != 0 || nur_eingabe_ueberpruefen)
@@ -3286,6 +3521,11 @@ export function drawsystem(svg_id = 'artboard') {
     }
 
     //console.log("++++ show_lasten_temp", show_lasten_temp)
+
+    if (zv_sichtbar && show_lagerkraefte && !(show_labels && onlyLabels)) {
+        const z = zv_erg!, i = zv_zeit.i
+        mit_versatz(zv_versatz, () => draw_lagerkraefte(two, (k, j) => zv_summe(z.lager_modal, k, j, i)))
+    }
 
     if (stadyn === 0) {
         if (show_lasten_temp && show_selection) {
@@ -3529,6 +3769,234 @@ function draw_dyn_eigenformen(_frameCount: any, _timeDelta: any) {
 
 }
 
+
+//--------------------------------------------------------------------------------------------------------
+function zv_massstab_u(): number {
+    //----------------------------------------------------------------------------------------------------
+    // fester Maßstab der Verformungen über den ganzen Zeitverlauf (beim Abspielen springt nichts); bei
+    // absoluter Bewegung gilt er auch für die Bodenverschiebung, damit beide zusammenpassen
+    const z = zv_erg
+    if (!z) return 0.0
+    let umax = 0.0
+    for (const k of z.knoten) for (let j = 0; j < 2; j++) umax = Math.max(umax, Math.abs(k[j].max), Math.abs(k[j].min))
+    if (zv_absolut) {
+        let ug = 0.0
+        for (let i = 0; i < z.t.length; i++) ug = Math.max(ug, Math.hypot(z.ugx ? z.ugx[i] : 0.0, z.ugz ? z.ugz[i] : 0.0))
+        umax += ug
+    }
+    return umax > 0.0 ? 0.1 * slmax / umax * scaleFactor_panel : 0.0
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_bodenversatz(): [number, number] | null {
+    //----------------------------------------------------------------------------------------------------
+    // Verschiebung des ganzen Systems um u_g(t) im Maßstab der Verformungen (Welt-Koordinaten)
+    const z = zv_erg
+    if (!z || (!z.ugx && !z.ugz)) return null
+    const i = zv_zeit.i, f = zv_massstab_u()
+    return [(z.ugx ? z.ugx[i] : 0.0) * f, (z.ugz ? z.ugz[i] : 0.0) * f]
+}
+
+//--------------------------------------------------------------------------------------------------------
+function mit_versatz(versatz: [number, number] | null, zeichnen: () => void) {
+    //----------------------------------------------------------------------------------------------------
+    // zeichnen() mit um versatz verschobener Transformation (absolute Bewegung bei Bodenverschiebung)
+    if (!versatz) { zeichnen(); return }
+    const [dx, dz] = versatz
+    tr.xmin -= dx; tr.xmax -= dx; tr.zmin -= dz; tr.zmax -= dz
+    try { zeichnen() } finally { tr.xmin += dx; tr.xmax += dx; tr.zmin += dz; tr.zmax += dz }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_edispL(ielem: number): number[][] {
+    //----------------------------------------------------------------------------------------------------
+    // lokale Elementverschiebungen je Eigenform (für q_n = 1), einmal je Rechnung
+    const z = zv_erg!
+    if (zv_cache.erg !== z) { zv_cache.erg = z; zv_cache.edispL = [] }
+    let e = zv_cache.edispL[ielem]
+    if (!e) {
+        e = []
+        for (let n = 0; n < z.q.length; n++) {
+            const d = new Array(6).fill(0.0)
+            element[ielem].get_edispL_dyn_eigenform(d, n)
+            e.push(d)
+        }
+        zv_cache.edispL[ielem] = e
+    }
+    return e
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_summe(modal: number[][][], a: number, b: number, i: number): number {
+    //----------------------------------------------------------------------------------------------------
+    // Summe über die Eigenformen von modal[n][a][b] * q_n(t_i) (Stabendgrößen, Lagerkräfte)
+    const z = zv_erg!
+    let s = 0.0
+    for (let n = 0; n < z.q.length; n++) s += modal[n][a][b] * z.q[n][i]
+    return s
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function zv_zeitpunkt_setzen(t: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Zeitpunkt von außen setzen (App-Test); wie Klicken in den Kurvenkasten
+    zv_zeit_setzen(zv_index_zu_zeit(t))
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function zv_zustand_werte(): { t: number, knoten: number[][], stab: number[][], lager: number[][] } | null {
+    //----------------------------------------------------------------------------------------------------
+    // Zustand zum gewählten Zeitpunkt, wie er gezeichnet wird (App-Test): Knotenverschiebungen u, w, phi,
+    // Stabendgrößen Na, Va, Ma, Ne, Ve, Me, Lagerkräfte
+    const z = zv_erg
+    if (!z) return null
+    const i = Math.min(zv_zeit.i, z.t.length - 1)
+    const knoten = node.slice(0, nnodes).map((k) => [0, 1, 2].map((j) => {
+        const ieq = k.L[j]
+        let s = 0.0
+        if (ieq >= 0) for (let n = 0; n < z.q.length; n++) s += eigenform_dyn[n][ieq] * z.q[n][i]
+        return s
+    }))
+    const stab_w = z.stab.map((_, e) => [0, 1, 2, 3, 4, 5].map((c) => zv_summe(z.stab_modal, e, c, i)))
+    const lager = z.lager.map((_, k) => [0, 1, 2].map((j) => zv_summe(z.lager_modal, k, j, i)))
+    return { t: z.t[i], knoten: knoten, stab: stab_w, lager: lager }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_zv_zustand(two: Two) {
+    //----------------------------------------------------------------------------------------------------
+    // Stufe 5c: Verformung und Zustandslinien zum gewählten Zeitpunkt t_i als Summe der Eigenformen mal q_n(t_i).
+    // Die Maßstäbe gelten für den ganzen Zeitverlauf. Zwischen den Knoten verlaufen M, V und N linear (Massen in
+    // den Knoten, keine Elementlasten).
+    const z = zv_erg
+    if (!z) return
+    const i = Math.min(zv_zeit.i, z.t.length - 1)
+    const nm = z.q.length
+    const qi = z.q.map((q) => q[i])
+    let x1: number, z1: number, x2: number, z2: number
+
+    if (show_verformungen) {
+        needMouseMoveForInfo = true
+        const sf = zv_massstab_u()
+        const edispL = new Array(6)
+        const Nu = new Array(2), Nw = new Array(4)
+        for (let ielem = 0; ielem < nelem; ielem++) {
+            if (!stab[ielem].isActive) continue
+            const modal = zv_edispL(ielem)
+            for (let k = 0; k < 6; k++) {
+                let s = 0.0
+                for (let n = 0; n < nm; n++) s += modal[n][k] * qi[n]
+                edispL[k] = s
+            }
+            const el = element[ielem]
+            const sl = el.sl, eta = el.eta, nenner = sl ** 3 + 12 * eta * sl
+            const balken = System === 0 && stab[ielem].elTyp === 0
+            const nt = el.nTeilungen || nelTeilungen
+            let xx1 = 0.0, zz1 = 0.0, xx2 = 0.0, zz2 = 0.0, maxU = 0.0, x_max = 0.0, z_max = 0.0, xmem = 0.0, zmem = 0.0
+            for (let k = 0; k <= nt; k++) {
+                const x = sl * k / nt
+                let u: number, w: number
+                if (balken) {
+                    Nu[0] = 1.0 - x / sl; Nu[1] = x / sl
+                    Nw[0] = (2 * x ** 3 - 3 * sl * x ** 2 - 12 * eta * x + sl ** 3 + 12 * eta * sl) / nenner;
+                    Nw[1] = -((sl * x ** 3 + (-2 * sl ** 2 - 6 * eta) * x ** 2 + (sl ** 3 + 6 * eta * sl) * x) / nenner);
+                    Nw[2] = -((2 * x ** 3 - 3 * sl * x ** 2 - 12 * eta * x) / nenner);
+                    Nw[3] = -((sl * x ** 3 + (6 * eta - sl ** 2) * x ** 2 - 6 * eta * sl * x) / nenner);
+                    u = Nu[0] * edispL[0] + Nu[1] * edispL[3]
+                    w = Nw[0] * edispL[1] + Nw[1] * edispL[2] + Nw[2] * edispL[4] + Nw[3] * edispL[5]
+                } else {
+                    u = (1.0 - x / sl) * edispL[0] + x / sl * edispL[2]
+                    w = (1.0 - x / sl) * edispL[1] + x / sl * edispL[3]
+                }
+                const uG = el.cosinus * u - el.sinus * w
+                const wG = el.sinus * u + el.cosinus * w
+                xx1 = xx2; zz1 = zz2
+                xx2 = tr.xPix(el.x1 + x * el.cosinus + uG * sf)
+                zz2 = tr.zPix(el.z1 + x * el.sinus + wG * sf)
+                if (k > 0) {
+                    const line = two.makeLine(xx1, zz1, xx2, zz2)
+                    line.linewidth = 3 / devicePixelRatio
+                }
+                const d = Math.hypot(uG, wG)
+                if (d > maxU) {
+                    maxU = d; x_max = xx2; z_max = zz2
+                    xmem = tr.xPix(el.x1 + x * el.cosinus); zmem = tr.zPix(el.z1 + x * el.sinus)
+                }
+                werte.push(new TWerte())
+                werte[index_werte].x = xx2
+                werte[index_werte].z = zz2
+                werte[index_werte].wert = myFormat(d * 1000.0, 2, 3) + ' mm'
+                index_werte++
+            }
+            if (show_labels && maxU > 0.0) {
+                const pfeil = two.makeArrow(xmem, zmem, x_max, z_max, 10)
+                pfeil.stroke = '#D3D3D3'
+                const txt = two.makeText(myFormat(maxU * 1000.0, 2, 3) + ' mm', x_max, z_max, style_txt)
+                txt.alignment = 'left'
+                txt.baseline = 'top'
+            }
+        }
+    }
+
+    if (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien) {
+        show_lasten_temp = false
+        needMouseMoveForInfo = true
+        const c = show_momentenlinien ? 2 : (show_querkraftlinien ? 1 : 0)     // Na, Va, Ma; am Ende + 3
+        let smax = 0.0
+        for (const st of z.stab) for (const e of [st[c], st[c + 3]]) if (Number.isFinite(e.max)) smax = Math.max(smax, Math.abs(e.max), Math.abs(e.min))
+        const sf = smax > 0.0 ? 0.05 * slmax / smax * scaleFactor_panel : 0.0
+        const fk = faktor_einheit_kraft
+        const unit = unit_force === '' ? '' : (show_momentenlinien ? unit_moment_grafik : unit_force_grafik)
+        const wert = (ielem: number, k: number) => zv_summe(z.stab_modal, ielem, k, i)
+        for (let ielem = 0; ielem < nelem; ielem++) {
+            if (!stab[ielem].isActive || ielem >= z.stab.length || sf === 0.0) continue
+            const si = stab[ielem].sinus, co = stab[ielem].cosinus
+            const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
+            const xs2 = stab[ielem].x2 - co * stab[ielem].aR, zs2 = stab[ielem].z2 - si * stab[ielem].aR
+            const a = wert(ielem, c), b = wert(ielem, c + 3)
+            const P = (xw: number, zw: number, s: number) => new Two.Anchor(tr.xPix(xw - si * s * sf), tr.zPix(zw + co * s * sf))
+            const flaeche = (pts: InstanceType<typeof Two.Anchor>[], s: number) => {
+                const f = two.makePath(pts)
+                f.fill = s > 0.0 ? '#00AEFF' : '#FF0000'
+                f.opacity = opacity
+            }
+            x1 = tr.xPix(xs1); z1 = tr.zPix(zs1); x2 = tr.xPix(xs2); z2 = tr.zPix(zs2)
+            if (a * b < 0.0) {             // Vorzeichenwechsel
+                const r = a / (a - b)
+                const xn = xs1 + r * (xs2 - xs1), zn = zs1 + r * (zs2 - zs1)
+                flaeche([new Two.Anchor(x1, z1), P(xs1, zs1, a), new Two.Anchor(tr.xPix(xn), tr.zPix(zn))], a)
+                flaeche([new Two.Anchor(tr.xPix(xn), tr.zPix(zn)), P(xs2, zs2, b), new Two.Anchor(x2, z2)], b)
+            } else if (a !== 0.0 || b !== 0.0) {
+                flaeche([new Two.Anchor(x1, z1), P(xs1, zs1, a), P(xs2, zs2, b), new Two.Anchor(x2, z2)], a + b)
+            }
+            for (const [xw, zw, s] of [[xs1, zs1, a], [xs2, zs2, b]]) {
+                const p = P(xw, zw, s)
+                werte.push(new TWerte())
+                werte[index_werte].x = p.x
+                werte[index_werte].z = p.y
+                werte[index_werte].wert = myFormat(s * fk, 1, 2) + ' ' + unit
+                index_werte++
+                if (show_labels && Math.abs(s) > 1e-6 * smax) {
+                    const txt = two.makeText(myFormat(Math.abs(s * fk), 1, 2) + ' ' + unit, p.x, p.y, style_txt)
+                    txt.alignment = 'left'
+                    txt.baseline = 'top'
+                }
+            }
+        }
+    }
+
+    // Zeitpunkt unten links (wie die Frequenz bei den Eigenformen)
+    {
+        const [x_min, , , z_max] = tr.getMinMax()
+        const rand = tr.World0(30)
+        let text = 't = ' + myFormat(z.t[i], 3, 3) + ' s'
+        if (zv_absolut) text += zv_bodenversatz() ? ', ' + msg('absolute Bewegung (System um u_g verschoben)') : ', ' + msg('keine Bodenverschiebung in der Aufzeichnung')
+        const txt = two.makeText(text, tr.xPix(x_min + 2 * rand), tr.zPix(z_max - rand / devicePixelRatio), style_txt)
+        txt.fill = '#000000'
+        txt.baseline = 'bottom'
+        txt.alignment = 'left'
+    }
+}
 
 //--------------------------------------------------------------------------------------------------------
 function draw_knotenmassen(two: Two) {
@@ -4372,12 +4840,15 @@ function draw_knotenverformungen(two: Two) {
     }
 }
 //--------------------------------------------------------------------------------------------------------
-function draw_lagerkraefte(two: Two) {
+function draw_lagerkraefte(two: Two, wert_zv: ((k: number, j: number) => number) | null = null) {
     //----------------------------------------------------------------------------------------------------
+    // wert_zv: Lagerkraft zum gewählten Zeitpunkt des Zeitverlaufs (Dynamik) statt Lastfall/Kombination
 
     //console.log("draw_lastfall,nlastfaelle,nkombinationen", draw_lastfall, nlastfaelle, nkombinationen)
-    if (THIIO_flag === 0 && matprop_flag === 0) if (draw_lastfall > nlastfaelle + nkombinationen) return;
-    if (THIIO_flag === 1 || matprop_flag > 0) if (draw_lastfall > nkombinationen) return;
+    if (!wert_zv) {
+        if (THIIO_flag === 0 && matprop_flag === 0) if (draw_lastfall > nlastfaelle + nkombinationen) return;
+        if (THIIO_flag === 1 || matprop_flag > 0) if (draw_lastfall > nkombinationen) return;
+    }
 
     let plength = 35, delta = 30
     let xpix: number, zpix: number
@@ -4393,7 +4864,9 @@ function draw_lagerkraefte(two: Two) {
         let wert = 0.0
         if (node[i].L_org[0] === 1 || node[i].kx > 0.0) {      // horizontales Lager
 
-            if (THIIO_flag === 0 && matprop_flag === 0) {
+            if (wert_zv) {
+                wert = wert_zv(i, 0)
+            } else if (THIIO_flag === 0 && matprop_flag === 0) {
                 if (draw_lastfall <= nlastfaelle) {
                     wert = lagerkraefte._(i, 0, draw_lastfall - 1)
                 } else if (draw_lastfall <= nlastfaelle + nkombinationen) {
@@ -4421,7 +4894,9 @@ function draw_lagerkraefte(two: Two) {
         }
 
         if (node[i].L_org[1] === 1 || node[i].kz > 0.0) {      // vertikales Lager
-            if (THIIO_flag === 0 && matprop_flag === 0) {
+            if (wert_zv) {
+                wert = wert_zv(i, 1)
+            } else if (THIIO_flag === 0 && matprop_flag === 0) {
                 if (draw_lastfall <= nlastfaelle) {
                     wert = lagerkraefte._(i, 1, draw_lastfall - 1)
                 } else if (draw_lastfall <= nlastfaelle + nkombinationen) {
@@ -4451,7 +4926,9 @@ function draw_lagerkraefte(two: Two) {
         if (System === STABWERK) {
             if (node[i].L_org[2] === 1 || node[i].kphi > 0.0) {      // Einspannung
 
-                if (THIIO_flag === 0 && matprop_flag === 0) {
+                if (wert_zv) {
+                    wert = wert_zv(i, 2)
+                } else if (THIIO_flag === 0 && matprop_flag === 0) {
                     if (draw_lastfall <= nlastfaelle) {
                         wert = lagerkraefte._(i, 2, draw_lastfall - 1)
                     } else if (draw_lastfall <= nlastfaelle + nkombinationen) {
@@ -6043,6 +6520,13 @@ function draw_dyn_animate_eigenformen_grafik() {
 }
 
 //--------------------------------------------------------------------------------------------------------
+function draw_zv_absolut_grafik() {
+    //----------------------------------------------------------------------------------------------------
+    zv_absolut = !zv_absolut
+    if (!show_dyn_animate_eigenformen) drawsystem();
+}
+
+//--------------------------------------------------------------------------------------------------------
 function draw_knotenmassen_grafik() {
     //----------------------------------------------------------------------------------------------------
 
@@ -6092,6 +6576,7 @@ window.addEventListener('draw_dyn_eigenformen_grafik', draw_dyn_eigenformen_graf
 window.addEventListener('draw_dyn_animate_eigenformen_grafik', draw_dyn_animate_eigenformen_grafik);
 window.addEventListener('draw_knotenmassen_grafik', draw_knotenmassen_grafik);
 window.addEventListener('draw_kurve_grafik', draw_kurve_grafik);
+window.addEventListener('draw_zv_absolut_grafik', draw_zv_absolut_grafik);
 
 window.addEventListener('scale_factor', scale_factor);
 window.addEventListener('reset_webgl', reset_grafik);
