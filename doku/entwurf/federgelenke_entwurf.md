@@ -364,8 +364,8 @@ fällt aus oder versagt), $\lambda_u$ und die Last-Verformungs-Kurve $\lambda$ �
 (Pushover-Kurve) als Grafik im Tab Ergebnisse.
 
 **Später Bauzustände:** Dieselbe Kette, nur dass sich zwischen zwei Kombinationen das System ändern darf (Stäbe,
-Lager, Gelenke kommen hinzu oder fallen weg). Auch die nichtlineare Zeitverlaufsrechnung (FNA) startet von einem
-solchen Ausgangszustand (Schwerelast).
+Lager, Gelenke kommen hinzu oder fallen weg), ausgearbeitet im Abschnitt „Bauzustände (Stufe 6)“. Auch die
+nichtlineare Zeitverlaufsrechnung (FNA) startet von einem solchen Ausgangszustand (Schwerelast).
 
 ## Vorgegebene Knotenverformungen
 
@@ -637,6 +637,179 @@ elastisch, ist $r_j = 0$ und das Ergebnis gleich dem linearen.
 - Tests: t29a mit `apptest.zv_zeiten` (Zustände, Federwerte, Kurvenkasten) und `apptest.pdf`; $E_{hyst}$ für a, d–g
   gegen die Nachrechnung; Ereignisse wie die Nachrechnung (plastisch ab 0,100 s, elastisch ab 0,400 s).
 
+## Bauzustände (Stufe 6, Plan vom 6. Dezember 2026)
+
+**Grundlagen:** Masterarbeit Martin N. „Bauzustände“ (Erweiterung des Excel-Programms V1.3 von D. Rothe, Kapitel 4
+Rechenverfahren, Kapitel 5 Vergleiche mit SOFiSTiK), Poster Rahmig 2015 (Uni Stuttgart, IBB, Programm StaR²),
+ETABS/SAP2000 *Nonlinear Staged Construction*, SOFiSTiK *Construction Stage Manager* (Parameter
+„Schalungsposition“). Alle drei Programme und die Masterarbeit rechnen im Kern gleich: Residuum mit den inneren
+Kräften, jedes Element sieht nur die Verschiebungen seit seinem Einbau, neue Elemente sind beim Einbau spannungslos.
+
+Zwei Teile:
+
+- **Teil A** (Stufe 6a): Bauzustände ohne Zeiteffekte – Stäbe, Lager, Gelenke und Lasten ändern sich von Phase zu
+  Phase, Verformungsausgleich, Exzentrizität, Sprießen.
+- **Teil B** (Stufe 6b): Kriechen und Schwinden in Zeitschritten, Betonalter je Stab, wahlweise $E(t)$.
+
+### Teil A: Rechenverfahren
+
+Die Phasen sind die Kette „Kombination mit Ausgangszustand“ aus Stufe 4. Neu ist, dass sich zwischen zwei Gliedern
+das System ändern darf. Gleichgewicht wie bisher in `nonlinear()`:
+
+$$\mathbf K_T\,\Delta\mathbf u = \mathbf R_{ext} - \mathbf R_{innen}, \qquad
+\mathbf R_{innen} = \sum_{\text{aktive Elemente}} \mathbf F_{el}$$
+
+**Stabzustand statt $\mathbf K\mathbf u_{gesamt}$:** Heute rechnet `berechneInterneKraefte` $\mathbf F = \mathbf K\,\mathbf u$
+aus den Gesamtverschiebungen. Ein später eingebauter Stab wäre damit nicht spannungslos. Jeder Stab bekommt deshalb
+einen bestätigten Zustand wie die Federgesetze (Masterarbeit Gl. 4.5, Rahmig „differenzieller Ansatz“):
+
+$$\mathbf F_{el} = \mathbf F_{el,best} + \mathbf K_{el}\,(\mathbf u_{el} - \mathbf u_{el,best}) - \Delta\mathbf P_{\varepsilon,el}$$
+
+mit `bestaetigen()` am Ende jeder Phase bzw. jedes Schritts ($\mathbf F_{el,best} \leftarrow \mathbf F_{el}$,
+$\mathbf u_{el,best} \leftarrow \mathbf u_{el}$). $\Delta\mathbf P_\varepsilon$ ist der Anteil aus Vordehnung und
+Vorkrümmung (Teil B, sonst null). Beim Einbau ist $\mathbf F_{el,best} = 0$ und $\mathbf u_{el,best} = \mathbf u_{akt}$
+(Verschiebungen der Knoten beim Einbau). Ohne Bauphasen und ohne Zeiteffekte ist das dasselbe wie heute. Die gespeicherte
+Form (statt $\mathbf K(\mathbf u - \mathbf u_{akt})$) ist nötig, sobald sich $\mathbf K_{el}$ ändert ($E(t)$, Th. II. O. mit
+neuem $N$) und für das Kriechen. Elementlasten (Volleinspannkräfte) gehören zum Stab und kommen mit ihm bzw. gehen mit
+ihm. Federgelenke in einem neuen Stab starten im Nullzustand.
+
+**Ausbau ohne eigenen Mechanismus:** Fällt ein Stab weg, fehlt sein $\mathbf F_{el}$ in $\mathbf R_{innen}$; das
+Residuum bringt seine Kräfte als Gegenlast auf das Restsystem (Sprießen, Hilfsstützen, Rüstung). Ebenso beim
+Wegfall eines Lagers: Die Lagerkraft wird zur Last. Ein Lager, das in einer Phase hinzukommt, hält den Knoten dort
+fest, wo er gerade ist: vorgegebene Verschiebung $= u_{akt}$ in dieser Richtung (nicht $u = 0$; Beispiel
+Relaxation, Masterarbeit 4.5.2). Knotenfedern sinngemäß mit Federweg ab $u_{akt}$.
+
+**Gelenke schließen und öffnen** über den Gelenkfreiheitsgrad $\Delta_G$ wie bei den Federgelenken:
+
+- *schließen*: $\Delta_G$ bleibt auf dem Wert beim Schließen stehen, danach ist der Stab dort biegesteif
+  (Zweifeldträger aus zwei Einfeldträgern, Masterarbeit 5.1 – dort nur mit einem Trick über einen 1 mm langen Stab).
+  Umsetzung als Federgesetz „starr ab $s_{akt}$“ bzw. als Zwangsbedingung.
+- *öffnen*: das Moment im Gelenk wird über das Residuum zur Last. Damit lassen sich auch Pendelstützen abbilden,
+  die vor der Decke stehen (im Zwischenzustand sonst verschieblich, Masterarbeit Kapitel 6).
+
+### Teil A: Einbau neuer Stäbe (Verformungsausgleich)
+
+**Einheitliche Regel:** Ein Stab wird zwischen den Lagen $\mathbf X + \mathbf u_{akt}$ seiner Knoten eingebaut
+(Sollkoordinate plus Verschiebung beim Einbau), spannungslos. Länge und Richtung des Stabs ergeben sich aus diesen
+Lagen. Da das Gleichgewicht nach Th. I. O. an den Sollknoten $\mathbf X$ gebildet wird, hat das Stabende gegenüber
+dem Knoten den Versatz $\mathbf e = (u_{x,akt}, u_{z,akt})$. Er geht über die Transformation
+$\mathbf K = (\mathbf T\mathbf T_u)^T\,\mathbf K_{lok}\,(\mathbf T\mathbf T_u)$ ein (Masterarbeit Gl. 4.6 bis 4.18). Die vorhandene
+Transformation der starren Enden ($\mathbf S$ in `timoshenko_beam.ts`, heute nur $a_L$, $a_R$ in Stabrichtung) wird dazu
+auf einen beliebigen Versatzvektor $(e_x, e_z)$ je Ende erweitert. Ohne Versatz wäre die Lage aus früheren Phasen
+„vergessen“ (Beispiel Stiel und Riegel, Masterarbeit 4.5.5: 678,8 statt 700 kNm). Bei Th. II. O. bezieht sich auch
+die geometrische Steifigkeit auf die tatsächliche Lage. Der Versatz ist abschaltbar (Schalter in den Einstellungen
+ der Rechnung, Standard: an), dann wird der Stab zwischen den Sollknoten eingebaut, nur spannungslos.
+
+**Altknoten** (schon an einem aktiven Stab) haben ihr $\mathbf u_{akt}$ aus der Rechnung. **Neue Knoten** (bisher an
+keinem aktiven Stab, Freiheitsgrade bis dahin stillgelegt) bekommen ihr $\mathbf u_{akt}$ aus dem **Einbau-Modus**
+des Stabs:
+
+| Modus | neue Knoten | entspricht | Anwendung |
+|---|---|---|---|
+| **Soll** | $u_{akt} = 0$ in x und z | SOFiSTiK „Anbau in Systemlage“, ETABS-Standard, Excel-Programm, Rahmig | Ortbeton bei kleinen Seitenverschiebungen |
+| **Lage folgt, Höhe Soll** (Standard) | $u_{x,akt}$ vom Bezugsknoten, $u_{z,akt} = 0$ | – | Ortbeton im Hochbau: Höhe vom Meterriss neu eingemessen, Stütze steht auf den Anschlusseisen der unteren |
+| **folgt** | $u_{x,akt}$ und $u_{z,akt}$ vom Bezugsknoten | SOFiSTiK „in Ausgangslage“ | Fertigteile und Stahlbau mit fester Werkstattlänge |
+
+Bezugsknoten ist der Altknoten am selben Eingabestab (bei Elementteilung folgen alle inneren Knoten mit). Hat ein
+neuer Knoten keinen Altknoten am Eingabestab, gilt Soll. Ausgegeben wird bei allen Knoten die Verschiebung gegenüber
+der Sollgeometrie, also einschließlich $\mathbf u_{akt}$.
+
+Folgen, die man kennen muss (Masterarbeit 5.3 und 5.4): Mit „Soll“ entsteht je Geschoss ein Knick in den
+Horizontalverschiebungen, weil immer auf die Sollachse zurückgebaut wird; wird die Decke später als die Stützen
+betoniert, entstehen kleine Knicke in der Decke über den Stützen. Mit „folgt“ summiert sich die Schiefstellung
+(9-Geschosser: größte Horizontalverschiebung 18,5 statt 28 mm). Je größer die Seitenverschiebung, desto wichtiger
+die Wahl.
+
+Später als Option: **Einbau mit Zwang** (Fertigteil mit Solllänge zwischen verschobene Knoten gezwängt, Pressen):
+Vordehnung bzw. Vorkrümmung aus $\mathbf u_{akt}$. **Iterative Überhöhung** (wie ETABS „Modify Undeformed Geometry“):
+Sollkoordinaten so verschieben, dass am Ende der Bauphasen die Sollgeometrie erreicht wird.
+
+### Teil A: Eingabe
+
+- Eine Kombination mit Ausgangszustand wird zur **Bauphase**, wenn sie eine Systemänderung hat. Im Dialog der
+  nichtlinearen Kombination (Stufe 4) kommt ein Bereich „Systemänderung“ dazu: Stäbe einbauen/ausbauen, Lager setzen/
+  entfernen, Gelenke schließen/öffnen, Einbau-Modus. Die Lasten der Phase sind wie bisher die Lastfälle der
+  Kombination (nur das, was in dieser Phase dazukommt).
+- Je Stab, Lager und Gelenk wird gespeichert, in welcher Kombination es eingebaut bzw. ausgebaut wird (`ein`, `aus`;
+  fehlt der Eintrag: von Anfang an vorhanden und bleibt). Auswahl über die Grafik: Phase wählen, Stäbe selektieren,
+  „in dieser Phase einbauen“ bzw. „ausbauen“. In der Grafik zur gewählten Phase sind noch nicht eingebaute Teile
+  grau gestrichelt, ausgebaute fehlen.
+- Das System einer Kombination ist das System ihres Ausgangszustands plus ihre eigenen Änderungen. Lastfälle und
+  Kombinationen ohne Ausgangszustand rechnen am **Endsystem** (ohne Teile mit `aus`, also ohne Sprießen).
+- Verkehrslast auf das fertige Bauwerk: Kombination mit Ausgangszustand „Ende letzte Phase“ (bei SOFiSTiK
+  „Primärlastfall“), schon mit Stufe 4 möglich.
+
+### Teil A: Ausgabe
+
+- je Phase der Gesamtzustand und wahlweise der Zuwachs der Phase (Verformung, Schnittgrößen, Lagerkräfte),
+- Umhüllende max/min über alle Phasen („Im einzelnen Bauzustand kann es zu höheren Beanspruchungen kommen als im
+  Gesamtsystem“, Masterarbeit 4.3),
+- Zuwächse als Bausteine für Kombinationen mit eigenen Teilsicherheitsbeiwerten (SOFiSTiK-Differenzlastfälle:
+  Eigengewicht 1,35, Kriechen 1,0 oder 0) nur, solange alles linear bleibt; bei nichtlinearen Federn gesperrt.
+
+### Teil B: Kriechen und Schwinden
+
+**Verfahren** (Masterarbeit 4.3/4.4, „Method of Initial Strains“ nach Kraus): Zeitschritte, je Schritt
+Kriechdehnung und -krümmung aus der gespeicherten Spannungsgeschichte (Boltzmann), angesetzt als Vordehnung und
+Vorkrümmung ($\Delta\mathbf P_\varepsilon$ im Stabzustand). Je Stab werden die Zuwächse der Schnittgrößen je Schritt
+gespeichert ($t_i$, $\Delta N_i$, $\Delta M_i$ an mehreren Stellen):
+
+$$\Delta\varepsilon_{cc}(t_n \to t_{n+1}) = \sum_i \frac{\Delta N_i}{E A}\,\big[\varphi(t_{n+1},t_i) - \varphi(t_n,t_i)\big],
+\qquad \Delta\kappa_{cc}(x) = \sum_i \frac{\Delta M_i(x)}{E I}\,\big[\dots\big]$$
+
+dazu $\Delta\varepsilon_{cs} = \varepsilon_{cs}(t_{n+1},t_s) - \varepsilon_{cs}(t_n,t_s)$. Kriechzahl und Schwindmaß nach
+EC 2 Anhang B (Kriechzahl auf $E_c = 1{,}05\,E_{cm}$ bezogen).
+
+**Abweichungen von der Masterarbeit:**
+
+- *Spannungszuwachs des laufenden Schritts mitnehmen*: Die Masterarbeit setzt die Spannung im Schritt konstant
+  (explizit). Bei veränderlichen Spannungen ist das von der Schrittweite abhängig ($\Delta\varphi$ bis 1,18 in 5.3);
+  im langen Endintervall weichen Excel und SOFiSTiK stark voneinander ab (Kern: $\Delta N$ = 44 statt 23 kN). Hier:
+  der Zuwachs $\Delta N_{n+1}$ wirkt ab Schrittmitte mit (Trapezregel, Bažant), gelöst in der vorhandenen
+  Newton-Schleife.
+- *Schritte nach $\Delta\varphi$*: Zeitschritte logarithmisch geteilt, so dass $\Delta\varphi$ je Schritt eine Grenze
+  (z. B. 0,1) nicht überschreitet, statt gleich langer Schritte. Testkriterium: Ergebnis unabhängig von der Schrittzahl.
+- *Krümmungsverlauf*: Die Masterarbeit nimmt $\kappa$ linear zwischen den Stabenden an. Mit Elementlasten ist $M$
+  parabelförmig; deshalb $\Delta M$ an Anfang, Mitte, Ende speichern und $\kappa_0(x)$ quadratisch ansetzen
+  (Elementlasten der Vorkrümmung wie bei der Temperatur, nur veränderlich). Schubverformung beim Timoshenko-Balken
+  sinngemäß mit $\gamma_0 = \Delta V/(G A_s)\cdot\Delta\varphi$.
+- Der Vergleichswert 780 kN der Relaxation (Masterarbeit 4.5.2) ist $N_0\,e^{-\varphi}$ nach Dischinger und keine
+  exakte Lösung für die EC-2-Kriechfunktion; als Referenz dient eine eigene Nachrechnung in Python mit sehr feinen
+  Schritten.
+
+**Eingabe Teil B:** je Phase Zeitpunkt bzw. Dauer, reine Kriechphasen ohne Last mit Anzahl Schritte (oder
+$\Delta\varphi$-Grenze); je Stab bzw. Material Betonparameter (Festigkeitsklasse, Zementklasse, relative
+Luftfeuchte, $h_0$ aus dem Querschnitt, Herstellzeitpunkt = Phase des Einbaus, Betonalter beim Einbau),
+Schalter: Kriechen, Schwinden, $E(t)$, „Schwinden vor dem Einbau ansetzen“ (SOFiSTiK: nein; in der Masterarbeit nur
+global, hier je Stab, damit Fertigteile und Ortbeton gemischt werden können). Stahl und Holz ohne Kriechen.
+
+**Später:** Kelvin- oder Dirichlet-Ketten statt voller Spannungsgeschichte (wenige Zustandsgrößen je Stab), Bewehrung
+und Rissbildung nicht vorgesehen.
+
+### Tests
+
+| Test | Inhalt | Vergleichswert |
+|---|---|---|
+| t30a | Stiel und Riegel (Masterarbeit 4.5.5, eigene Zahlen): Stiel mit Horizontallast, dann Riegel mit Vertikallast | Einspannmoment aus Handrechnung an der verformten Lage; ohne Versatz der kleinere Wert |
+| t30b | 9-geschossiger Rahmen nach Rahmig: Geschosshöhe 3,00 m, Kern – 2,00 m – Mittelstütze – 6,00 m – Außenstütze, Füße eingespannt, Ecken biegesteif; Kern $b = h = 1{,}0$ m, Stützen $b = h = 0{,}2$ m, Riegel $b = 1{,}0$ m, $h = 0{,}2$ m; C25/30; je Phase ein Geschoss mit $g = 10$ kN/m auf 8 m, kein Eigengewicht | Auflagerkräfte 96 / 365 / 259 kN (Excel = SOFiSTiK, Summe 720 kN); Verschiebung der rechten Ecke über die Geschosse wie im Poster (Maximum etwa 4,4 mm bei Geschoss 7, oben etwa 2,3 mm; Gesamtsystem oben etwa 12,5 mm) |
+| t30c | Gelenk schließen: zwei Einfeldträger, dann durchlaufend mit Zusatzlast | Handrechnung (Superposition der Systeme) |
+| t30d | Sprieße ein- und ausbauen | Handrechnung, Kraft der Sprieße als Gegenlast |
+| t30e | Lager in verschobener Lage setzen | Lagerkraft null bis zur nächsten Last |
+| t31a | Einfeldträger mit Einzellast, Kriechen bei konstanter Spannung (Masterarbeit 4.5.3) | 11,4 mm elastisch, 50,7 mm nach 50 Jahren, unabhängig von der Schrittzahl |
+| t31b | Stütze mit Kriechen und Schwinden (4.5.4) | 3,98 mm |
+| t31c | Rückkriechen und Relaxation (4.5.1/4.5.2) | Python-Nachrechnung mit feinen Schritten |
+| t31d | Zweifeldträger mit Systemwechsel nach 30 Tagen (5.1, InfoCAD-Handbuch S. 161–162) | Werte aus dem InfoCAD-Handbuch, falls beschaffbar |
+| t31e | Zweifeld-Rahmen mit Stahl-Außenstützen und Betonmittelstütze (5.2) | Normalkräfte am Fuß 951,9 / 2938 kN (SOFiSTiK) bzw. 949 / 2932 kN (Excel) |
+
+### Entscheidungen (6. Dezember 2026)
+
+1. **Standard-Einbau-Modus** ist „Lage folgt, Höhe Soll“; „Soll“ und „folgt“ wählbar je Stab.
+2. **Versatz (Exzentrizität)** wird standardmäßig angesetzt, ist aber abschaltbar (zum Vergleich, z. B. mit
+   Programmen ohne Versatz).
+3. **Eingabe der Systemänderung im Dialog der nichtlinearen Kombination** (Bereich „Systemänderung“), keine eigene
+   Liste „Bauablauf“.
+4. **Teil B nur nach EC 2** (Anhang B); MC 2010 entfällt.
+
 ## Kennlinien als eigene Liste
 
 **Entschieden:** wie die Querschnitte. Kennlinien werden einmal mit Namen definiert und dann an Stabenden
@@ -727,7 +900,8 @@ Neue Version 7:
 | 5b | Zyklischer Pushover: Wegsteuerung auf eine Liste von Zielverschiebungen – umgesetzt, App-Test t27 | Kragarm zyklisch, Handrechnung der Schleife |
 | 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1, Schritt 2 Teil 1/2 (Zeitpunkt, Abspielen, absolute Bewegung) Teil 3 (Ausgangszustand, Hüllkurven, Grafik) und Teil 4 (PDF) umgesetzt (Abschnitt „Zeitverlauf linear modal“) | App-Test t28 |
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 bis 3 umgesetzt (t29) |
-| – | Bauzustände (Systemänderung in der Kette) | später |
+| 6a | Bauzustände ohne Zeiteffekte: Stabzustand mit gespeicherten Kräften, Ein-/Ausbau von Stäben, Lagern, Gelenken, Einbau-Modi mit Versatz (Abschnitt „Bauzustände“) | t30a–e, Rahmen nach Rahmig |
+| 6b | Kriechen und Schwinden in Zeitschritten (EC 2, Trapezregel, Schritte nach $\Delta\varphi$), wahlweise $E(t)$ | t31a–e, Beispiele der Masterarbeit |
 
 Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
 
