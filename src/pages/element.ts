@@ -35,7 +35,8 @@ export class CElement {
         console.log("class element: addiereElementmassmatrix not defined", mass_matrix[0][0])
     }
 
-    berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[]) {
+    // nur_steifigkeit: nur K·u ohne Elementlasten und ohne nichtlineare Federkräfte (Formen im Zeitverlauf)
+    berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[], _nur_steifigkeit = false) {
         console.log("class element: berechneInterneKraefte", ielem, iLastf, iter, u[0])
     }
 

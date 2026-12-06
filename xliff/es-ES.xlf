@@ -4169,6 +4169,82 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Lagerreaktion</source>
   <target>reacción de apoyo</target>
 </trans-unit>
+<trans-unit id="sf7cb55e960a2a13f">
+  <source>Nichtlinear (FNA, Federkräfte als Pseudolasten)</source>
+  <target>No lineal (FNA, fuerzas de muelle como pseudocargas)</target>
+</trans-unit>
+<trans-unit id="s9960489a4a9e3802">
+  <source>Verfahren</source>
+  <target>método</target>
+</trans-unit>
+<trans-unit id="sf0b9603b20a14c66">
+  <source><x id="0" equiv-text="${f.n_ansatz}"/> Ansatzvektoren aus <x id="1" equiv-text="${f.n_eigen}"/> Eigenformen und den Federn</source>
+  <target><x id="0" equiv-text="${f.n_ansatz}"/> vectores de Ritz a partir de <x id="1" equiv-text="${f.n_eigen}"/> modos propios y los muelles</target>
+</trans-unit>
+<trans-unit id="s5d57cdc546a01043">
+  <source>davon <x id="0" equiv-text="${f.n_statisch}"/> quasistatisch</source>
+  <target>de ellos <x id="0" equiv-text="${f.n_statisch}"/> cuasiestáticos</target>
+</trans-unit>
+<trans-unit id="s5da6db3c124cd2b7">
+  <source><x id="0" equiv-text="${f.teilschritte}"/> Zeitschritte geteilt</source>
+  <target><x id="0" equiv-text="${f.teilschritte}"/> pasos de tiempo subdivididos</target>
+</trans-unit>
+<trans-unit id="s1932386d207b8c0d">
+  <source>Hinweis: bei steifen Ansatzvektoren wurde der Dämpfungsgrad auf 99 % begrenzt</source>
+  <target>Nota: para vectores de Ritz rígidos el amortiguamiento se limitó al 99 %</target>
+</trans-unit>
+<trans-unit id="sedfcb659c54fed66">
+  <source>Nichtlineare Federn im Zeitverlauf</source>
+  <target>Muelles no lineales en la historia temporal</target>
+</trans-unit>
+<trans-unit id="s0144f83e16235914">
+  <source>(Verformung und Kraft im Sinn der Kennlinie)</source>
+  <target>(deformación y fuerza en el sentido de la curva característica)</target>
+</trans-unit>
+<trans-unit id="se17f4ea427cad680">
+  <source>Stelle</source>
+  <target>Posición</target>
+</trans-unit>
+<trans-unit id="s19622de5f34d64a4">
+  <source>Federgelenk (Stab, Schnittgröße) bzw. Knotenfeder</source>
+  <target>articulación elástica (barra, esfuerzo) o muelle nodal</target>
+</trans-unit>
+<trans-unit id="s9780763d79eef578">
+  <source>Name der Kennlinie</source>
+  <target>nombre de la curva característica</target>
+</trans-unit>
+<trans-unit id="se75bf8d84ce3e89c">
+  <source>Federverformung s bzw. Federkraft F</source>
+  <target>deformación del muelle s o fuerza del muelle F</target>
+</trans-unit>
+<trans-unit id="sbbb2b36c5f006d7d">
+  <source>Ende</source>
+  <target>Final</target>
+</trans-unit>
+<trans-unit id="sa7926b51e93bc674">
+  <source>Wert am Ende der Rechnung (bleibende Verformung)</source>
+  <target>valor al final del cálculo (deformación permanente)</target>
+</trans-unit>
+<trans-unit id="sfa20b4eeeae9af62">
+  <source>Zustand am Ende</source>
+  <target>Estado al final</target>
+</trans-unit>
+<trans-unit id="s3fd7274fb7513a2d">
+  <source>(<x id="0" equiv-text="${ev.length - n}"/> weitere)</source>
+  <target>(<x id="0" equiv-text="${ev.length - n}"/> más)</target>
+</trans-unit>
+<trans-unit id="s6003529aa8ddb688">
+  <source>Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; für Abheben eine Knotenfeder mit Kennlinie und Ausfall verwenden</source>
+  <target>Nota historia temporal: los apoyos rígidos con fallo se calculan en la historia temporal como apoyos rígidos sin fallo; para el levantamiento use un muelle nodal con curva característica y fallo</target>
+</trans-unit>
+<trans-unit id="s9109463e84bf7111">
+  <source>Zeitverlauf nichtlinear: der statische Ausgangszustand ist noch nicht möglich (folgt)</source>
+  <target>Historia temporal no lineal: el estado inicial estático aún no es posible (próximamente)</target>
+</trans-unit>
+<trans-unit id="sb355227a5b0ba6bb">
+  <source>Zeitverlauf: nicht gerechnet</source>
+  <target>Historia temporal: no calculada</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

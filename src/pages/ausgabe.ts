@@ -2231,6 +2231,14 @@ export function zeitverlauf_bericht(): TZVBlock[] {
     if (z.statik) {
         absatz(msg('Ausgangszustand') + ': ' + z.statik.name + ' ' + msg('(statisch, Th. I. O.), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil'))
     }
+    if (z.fna) {
+        const f = z.fna
+        absatz(msg('Nichtlinear (FNA, Federkräfte als Pseudolasten)') + ', ' + msg('Verfahren') + ' ' + f.verfahren + ': '
+            + msg(str`${f.n_ansatz} Ansatzvektoren aus ${f.n_eigen} Eigenformen und den Federn`)
+            + (f.n_statisch > 0 ? ', ' + msg(str`davon ${f.n_statisch} quasistatisch`) : '')
+            + (f.teilschritte > 0 ? '; ' + msg(str`${f.teilschritte} Zeitschritte geteilt`) : ''))
+        if (f.xi_gekappt) absatz(msg('Hinweis: bei steifen Ansatzvektoren wurde der Dämpfungsgrad auf 99 % begrenzt'))
+    }
     for (const t of zeitverlauf_ergebnistext()) absatz(t)
     {
         const summe = (w: Float64Array) => {
@@ -2278,6 +2286,31 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             zeilen.push(r)
         }
         tabelle(kopf, zeilen)
+    }
+
+    // nichtlineare Federn (FNA): Verformung und Kraft im Sinn der Kennlinie, Zustand am Ende, Ereignisse
+    if (z.federn.length > 0) {
+        titel = "<b>" + msg('Nichtlineare Federn im Zeitverlauf') + "</b> " + msg('(Verformung und Kraft im Sinn der Kennlinie)')
+        const kopf: [string, string][] = [[msg('Stelle'), msg('Federgelenk (Stab, Schnittgröße) bzw. Knotenfeder')], [msg('Kennlinie'), msg('Name der Kennlinie')],
+            [msg('Größe'), msg('Federverformung s bzw. Federkraft F')], ['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
+            ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], [msg('Ende'), msg('Wert am Ende der Rechnung (bleibende Verformung)')]]
+        const zeilen: string[][] = []
+        for (const fe of z.federn) {
+            const m = fe.art === 'M'
+            const fs = (x: number) => myFormat(x * 1000.0, 3, 3)
+            const ff = (x: number) => myFormat(x * fk, 2, 3)
+            const ende = fe.s.length - 1
+            zeilen.push([fe.name, fe.kennlinie, 's [' + (m ? 'mrad' : 'mm') + ']', fs(fe.s_ext.max), fmt_t(fe.s_ext.tmax), fs(fe.s_ext.min), fmt_t(fe.s_ext.tmin), fs(fe.s[ende])])
+            zeilen.push([fe.name, fe.kennlinie, 'F [' + (m ? einheit_kraft + 'm' : einheit_kraft) + ']', ff(fe.F_ext.max), fmt_t(fe.F_ext.tmax), ff(fe.F_ext.min), fmt_t(fe.F_ext.tmin), ff(fe.F[ende])])
+        }
+        tabelle(kopf, zeilen)
+        absatz(msg('Zustand am Ende') + ': ' + z.federn.map((fe) => fe.name + ' ' + (fe.zustand_ende || '-')).join('; '))
+        if (z.fna && z.fna.ereignisse.length > 0) {
+            const ev = z.fna.ereignisse
+            const n = Math.min(ev.length, 40)
+            absatz(msg('Ereignisse') + ': ' + ev.slice(0, n).map((e) => 't = ' + fmt_t(e.t) + ' s ' + e.stelle + ' ' + e.zustand).join('; ')
+                + (ev.length > n ? ' … ' + msg(str`(${ev.length - n} weitere)`) : ''))
+        }
     }
 
     // Extremwerte der Knotenverschiebungen, eine Zeile je Knoten und Größe

@@ -353,9 +353,35 @@ export interface TZVErgebnis {
     tabelle_k: number;
     statik: TZVStatik | null;            // statischer Ausgangszustand (in allen Werten oben schon enthalten)
     huelle: TZVHuelle[];                 // je Element (Balken): max/min über t an den Teilungspunkten
-    q: Float64Array[];                   // modale Koordinaten q_n(t) (Zustand zu einem Zeitpunkt, Grafik)
-    stab_modal: number[][][];            // [n][Element][6] Stabendgrößen der Eigenform n für q_n = 1
-    lager_modal: number[][][];           // [n][Knoten][3] Lagerkräfte der Eigenform n für q_n = 1
+    // Darstellung „Koordinaten mal Formen“: Zustand(t_i) = statik + Σ_n q_n(t_i) · Form n. Formen: Ansatzvektoren
+    // (Eigenformen bzw. Ritz-Vektoren), bei FNA dazu je nichtlinearer Feder die Pseudokraft (ohne Verschiebung)
+    q: Float64Array[];                   // Koordinaten q_n(t)
+    formen: number[][];                  // [n][Gleichung] Verschiebungsform
+    stab_modal: number[][][];            // [n][Element][6] Stabendgrößen für q_n = 1
+    lager_modal: number[][][];           // [n][Knoten][3] Lagerkräfte für q_n = 1
+    federn: TZVFeder[];                  // nichtlineare Federn (FNA), sonst leer
+    fna: TZVFNA | null;                  // Angaben zum nichtlinearen Verfahren
+}
+
+export interface TZVFeder {
+    name: string;                        // Stelle, z. B. „1 Ma“, „Knoten 2 φ“
+    art: 'N' | 'V' | 'M';
+    kennlinie: string;
+    s: Float64Array;                     // Federverformung (Kennliniensinn) in m bzw. rad
+    F: Float64Array;                     // Federkraft (Kennliniensinn)
+    s_ext: TExtrem;
+    F_ext: TExtrem;
+    zustand_ende: string;
+}
+
+export interface TZVFNA {
+    verfahren: string;
+    n_eigen: number;                     // Eigenformen
+    n_ansatz: number;                    // Ansatzvektoren insgesamt (Eigenformen + Federvektoren, ohne abhängige)
+    n_statisch: number;                  // davon quasistatisch
+    teilschritte: number;                // Zeitschritte, die geteilt werden mussten
+    ereignisse: { t: number, stelle: string, zustand: string }[];
+    xi_gekappt: boolean;
 }
 
 export let zv_erg: TZVErgebnis | null = null;

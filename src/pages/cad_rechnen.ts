@@ -14,7 +14,7 @@ import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_draw_ele
 import { CADNodes } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knoten, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
 import {
-    element, eload, FACHWERK, matprop_flag, THIIO_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
+    element, eload, FACHWERK, matprop_flag, matprop_zv, THIIO_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
     nodeDisp0,
     nstreckenlasten, ntemperaturlasten, set_maxBettung, set_maxU_node, set_neinzellasten, set_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nelemTotal, set_neloads, set_nkombinationen,
     set_nlastfaelle, set_nloads, set_nnodalMass, set_nNodeDisps, set_nnodes, set_nnodesTotal, set_nspannschloesser, set_nstabvorverfomungen, set_nstreckenlasten, set_ntemperaturlasten, set_ntotalEloads, set_nvorspannungen, stabvorverformung, System, TElement, TElLoads, TLoads, TMass, TNode,
@@ -207,7 +207,7 @@ export function cad_rechnen() {
                     } else if (kennlinie.art !== art_der_freigabe(i)) {
                         write(msg(str`Stab ${obj.elNo}: die Federkennlinie ${name} (${kennlinie.art}) passt nicht zum Gelenk ${freigabe}`))
                         fatal_error = true; anzahl_fehler_cad++;
-                    } else if (kennlinie.typ !== 'linear' && matprop_flag === 0 && !kennlinien_hinweis.has(name)) {
+                    } else if (kennlinie.typ !== 'linear' && matprop_flag === 0 && matprop_zv === 0 && !kennlinien_hinweis.has(name)) {
                         kennlinien_hinweis.add(name)
                         write(msg(str`Hinweis: die Federkennlinie ${name} ist nichtlinear, wird aber mit der Steigung c linear gerechnet. Für Fließen „Materialeigenschaften nichtlinear“ wählen.`))
                     }
@@ -359,7 +359,10 @@ export function cad_rechnen() {
                             const aus = obj.node.ausfall?.[j] ?? 0
                             if (aus !== 0) {
                                 node[ind].ausfall[j] = aus
-                                if (matprop_flag === 0 && !kennlinien_hinweis.has('#ausfall_starr')) {
+                                if (matprop_zv > 0 && !kennlinien_hinweis.has('#ausfall_starr')) {
+                                    kennlinien_hinweis.add('#ausfall_starr')
+                                    write(msg('Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; für Abheben eine Knotenfeder mit Kennlinie und Ausfall verwenden'))
+                                } else if (matprop_flag === 0 && !kennlinien_hinweis.has('#ausfall_starr')) {
                                     kennlinien_hinweis.add('#ausfall_starr')
                                     write(msg('Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.'))
                                 }
@@ -383,14 +386,14 @@ export function cad_rechnen() {
                             }
                             k_lager[j] = kennlinie.c
                             node[ind].feder[j] = name
-                            if (kennlinie.typ !== 'linear' && matprop_flag === 0 && !kennlinien_hinweis.has(name)) {
+                            if (kennlinie.typ !== 'linear' && matprop_flag === 0 && matprop_zv === 0 && !kennlinien_hinweis.has(name)) {
                                 kennlinien_hinweis.add(name)
                                 write(msg(str`Hinweis: die Federkennlinie ${name} ist nichtlinear, wird aber mit der Steigung c linear gerechnet. Für Fließen „Materialeigenschaften nichtlinear“ wählen.`))
                             }
                         }
                         if (aus !== 0 && k_lager[j] > 0.0) {
                             node[ind].ausfall[j] = aus
-                            if (matprop_flag === 0 && !kennlinien_hinweis.has('#ausfall')) {
+                            if (matprop_flag === 0 && matprop_zv === 0 && !kennlinien_hinweis.has('#ausfall')) {
                                 kennlinien_hinweis.add('#ausfall')
                                 write(msg('Hinweis: der Ausfall von Lagerfedern wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst wirken die Federn in beiden Richtungen.'))
                             }

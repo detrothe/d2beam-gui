@@ -179,7 +179,7 @@ export class CSpring extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
-    berechneInterneKraefte(ielem: number, iLastf: number, _iter: number, u: number[]) {
+    berechneInterneKraefte(ielem: number, iLastf: number, _iter: number, u: number[], nur_steifigkeit = false) {
 
         let ieq: number, i: number, j: number, k: number
         let sum: number
@@ -209,7 +209,7 @@ export class CSpring extends CElement {
         // die Verformung verschiebt den Fußpunkt der Feder, s = u - u0.
         const nl = this.gesetz.map((g) => !g.ist_linear())
         for (j = 0; j < 3; j++) {
-            if (!nl[j]) continue
+            if (!nl[j] || nur_steifigkeit) continue
             let s = this.edisp[j]
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if (eload[ieload].element === ielem && eload[ieload].art === 8) {
@@ -237,7 +237,9 @@ export class CSpring extends CElement {
 
         // normale Elementlasten hinzufügen
 
-        if (THIIO_flag === 0 && matprop_flag === 0) {
+        if (nur_steifigkeit) {
+            // nur K·u (Formen im Zeitverlauf)
+        } else if (THIIO_flag === 0 && matprop_flag === 0) {
 
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastf)) {

@@ -530,4 +530,33 @@ m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=a, faktor=1.5, daempfung="r
     rayleigh_alpha=0.3, rayleigh_beta=0.002, dt=0.01, dauer=4.0, tabelle_k=20, kontrollknoten="3", kontroll_richtung=0)
 m.d["apptest"] = {"zv_zeiten": [1.54, 3.0]}
 m.save("t28g_zv_zustand_zeitpunkt.d2beam")
+# T29: Zeitverlauf nichtlinear FNA (Stufe 5d), Sollwerte aus nachrechnung/t29_nachrechnung.py
+# Kragarm wie t28a-c mit Federgelenk am Fuß (Drehfeder c = 1e5 kNm/rad), „Materialeigenschaften nichtlinear“
+def sdof_feder(name, My, last=True, knotenfeder=False):
+    m = M(name, nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"; m.d["matprop_flag"] = "1"
+    m.federkennlinie("Fuss", "M", 1.0e5, My, -My)
+    a = m.knoten(0, 0); b = m.knoten(4, 0)
+    if knotenfeder:     # Drehfeder als Knotenfeder im Lager statt Federgelenk am Stab
+        m.stab(a, b); m.lager(a, (1, 1, 0), kphi=1.0e5, feder=(None, None, "Fuss"))
+    else:
+        m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss", None, None, None)); m.lager(a, (1, 1, 1))
+    knotenmasse(m, b, 10.0, 1.0e-6)
+    if last: m.knotenlast(b, 1, 0.0, 10.0)
+    return m
+# t29a: M_y = ±40 kNm (P_y = 10 kN), Bodenbeschleunigung Halbsinus in z 3 m/s², t_d = 0,2 s
+m = sdof_feder("t29a", 40.0, last=False)
+m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1,
+    boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""}, dt=0.005, dauer=2.0,
+    tabelle_k=20, kontrollknoten="2", kontroll_richtung=1)
+m.save("t29a_fna_elastoplastisch.d2beam")
+# t29b: M_y = ±1000 kNm (bleibt elastisch), Sprunglast 10 kN am Kopf: muss der linearen Lösung entsprechen
+m = sdof_feder("t29b", 1000.0)
+m.d["zeitverlauf"] = zv(kraft_lf=1, dt=0.01, dauer=1.0, tabelle_k=5, kontrollknoten="2", kontroll_richtung=1)
+m.save("t29b_fna_elastisch.d2beam")
+# t29c: wie t29a, aber die Drehfeder als Knotenfeder im Lager: dieselben Ergebnisse
+m = sdof_feder("t29c", 40.0, last=False, knotenfeder=True)
+m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1,
+    boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""}, dt=0.005, dauer=2.0,
+    tabelle_k=20, kontrollknoten="2", kontroll_richtung=1)
+m.save("t29c_fna_knotenfeder.d2beam")
 print("Modelle geschrieben")

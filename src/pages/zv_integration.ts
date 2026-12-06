@@ -1,0 +1,357 @@
+// Zeitverlauf: System, Integrationsverfahren, Lösung (Stufe 5c/5d, Entwurf doku/entwurf/federgelenke_entwurf.md,
+// Abschnitt „Zeitverlauf nichtlinear FNA“)
+//
+// Getrennt in
+//   - System (TDynSystem): Matrizen, Anregung, Anfangs- und Ausgangszustand, nichtlineare Federn – unabhängig
+//     vom Verfahren, aufgebaut in rechnen.ts;
+//   - Verfahren (Zeitintegrator): rechnet die Lösung;
+//   - Lösung (TDynLoesung): Koordinaten mal Formen, dazu die Pseudokräfte und Zustände der Federn. Daraus macht
+//     rechnen.ts Extremwerte, Hüllkurven und den Zustand zu einem Zeitpunkt.
+//
+// Erstes Verfahren: modal nach Nigam-Jennings. Ohne nichtlineare Federn mit den Eigenformen wie in 5c, mit
+// nichtlinearen Federn als Fast Nonlinear Analysis (Wilson): Ansatz aus Eigenformen und je Feder K⁻¹ b
+// (Rayleigh-Ritz), Federkräfte als Pseudolasten r = F(s) - c s, Newton je Zeitschritt in den Federverformungen.
+//
+// Keine Importe aus rechnen oder cad.
+
+import type { Federgesetz } from './federkennlinien';
+import { nj_koeffizienten } from './zeitverlauf';
+import { gauss } from './gauss';
+
+//------------------------------------------------------------------------------------------------
+export interface TNLFeder {
+    //--------------------------------------------------------------------------------------------
+    name: string;              // Stelle für die Ausgabe (z. B. „1 Ma“, „Knoten 2 φ“)
+    art: 'N' | 'V' | 'M';      // Kraft- oder Momentenfeder (Einheiten der Ausgabe)
+    ieq: number[];             // Federverformung s = Σ b[k] u[ieq[k]] (Elementsinn)
+    b: number[];
+    c: number;                 // Steifigkeit der Feder im linearen System K_L
+    gesetz: Federgesetz;
+    sigma: number;             // Federgelenke: Kennlinie im Sinn der Schnittgröße, F = σ F_K(σ s); Knotenfedern 1
+}
+
+//------------------------------------------------------------------------------------------------
+export interface TDynSystem {
+    //--------------------------------------------------------------------------------------------
+    neq: number;
+    M: number[][];
+    K: number[][];                                          // K_L, nichtlineare Federn mit c
+    eigen: { phi: number[][], omega: number[], m: number[] };   // gewählte Eigenformen (normiert)
+    daempfung: (omega: number[]) => number[];               // Dämpfungsgrad je Ansatzvektor (Bruch)
+    F: number[] | null;                                     // Kraftanregung F f(t)
+    f: Float64Array | null;
+    Mrx: number[] | null;                                   // M r_x, Bodenbeschleunigung a_gx(t)
+    agx: Float64Array | null;
+    Mrz: number[] | null;
+    agz: Float64Array | null;
+    u0: number[] | null;                                    // Anfangsverformung (Ausschwingen), relativ
+    u_stat: number[] | null;                                // statischer Ausgangszustand (Federn starten dort)
+    federn: TNLFeder[];                                     // nichtlineare Federn (leer = linear)
+}
+
+//------------------------------------------------------------------------------------------------
+export interface TDynLoesung {
+    //--------------------------------------------------------------------------------------------
+    formen: number[][];        // Verschiebungsform je Ansatzvektor (Länge neq)
+    q: Float64Array[];         // Koordinate je Ansatzvektor über t
+    r: Float64Array[];         // Pseudokraft je Feder über t (r - r_0, wirkt mit b als innere Kraft)
+    s: Float64Array[];         // Federverformung je Feder über t (Kennliniensinn, ohne Ausgangszustand nicht)
+    F: Float64Array[];         // Federkraft je Feder über t (Kennliniensinn)
+    omega: number[];           // Kreisfrequenz je Ansatzvektor (Infinity = quasistatisch)
+    xi: number[];
+    n_eigen: number;           // Anzahl der Eigenformen in der Eingabe
+    n_statisch: number;        // quasistatische Ansatzvektoren (fast ohne Masse)
+    teilschritte: number;      // Anzahl der Zeitschritte, die geteilt werden mussten
+    ereignisse: { t: number, feder: number, zustand: string }[];
+    hinweise: string[];
+}
+
+//------------------------------------------------------------------------------------------------
+export interface Zeitintegrator {
+    //--------------------------------------------------------------------------------------------
+    readonly name: string;
+    rechnen(sys: TDynSystem, t: Float64Array): TDynLoesung | string;     // Text = Fehlermeldung
+}
+
+//------------------------------------------------------------------------------------------------
+// kleine Hilfen
+//------------------------------------------------------------------------------------------------
+function matvec(A: number[][], v: number[]): number[] {
+    const n = v.length, w = new Array(n).fill(0.0);
+    for (let i = 0; i < n; i++) { let s = 0.0; const z = A[i]; for (let j = 0; j < n; j++) s += z[j] * v[j]; w[i] = s; }
+    return w;
+}
+function dot(a: number[], b: number[]): number { let s = 0.0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+
+//------------------------------------------------------------------------------------------------
+export function jacobi_eigen(A0: number[][]): { werte: number[], vektoren: number[][] } {
+    //--------------------------------------------------------------------------------------------
+    // symmetrische Matrix: A = Z diag(werte) Z^T, vektoren[i] = Spalte i von Z (zyklisches Jacobi-Verfahren)
+    const n = A0.length;
+    const A = A0.map((z) => z.slice());
+    const Z: number[][] = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1.0 : 0.0)));
+    let norm = 0.0;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) norm += A[i][j] * A[i][j];
+    norm = Math.sqrt(norm) || 1.0;
+    for (let sweep = 0; sweep < 100; sweep++) {
+        let off = 0.0;
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] * A[i][j];
+        if (Math.sqrt(off) <= 1e-15 * norm) break;
+        for (let p = 0; p < n; p++) {
+            for (let q = p + 1; q < n; q++) {
+                if (Math.abs(A[p][q]) <= 1e-300) continue;
+                const theta = (A[q][q] - A[p][p]) / (2.0 * A[p][q]);
+                const t = Math.sign(theta || 1.0) / (Math.abs(theta) + Math.sqrt(theta * theta + 1.0));
+                const c = 1.0 / Math.sqrt(t * t + 1.0), s = t * c;
+                for (let k = 0; k < n; k++) {
+                    const akp = A[k][p], akq = A[k][q];
+                    A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq;
+                }
+                for (let k = 0; k < n; k++) {
+                    const apk = A[p][k], aqk = A[q][k];
+                    A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk;
+                }
+                for (let k = 0; k < n; k++) {
+                    const zkp = Z[k][p], zkq = Z[k][q];
+                    Z[k][p] = c * zkp - s * zkq; Z[k][q] = s * zkp + c * zkq;
+                }
+            }
+        }
+    }
+    return { werte: A.map((z, i) => z[i]), vektoren: Array.from({ length: n }, (_, i) => Z.map((z) => z[i])) };
+}
+
+//------------------------------------------------------------------------------------------------
+export class ModalNJ implements Zeitintegrator {
+    //--------------------------------------------------------------------------------------------
+    readonly name = 'modal (Nigam-Jennings)';
+
+    rechnen(sys: TDynSystem, t: Float64Array): TDynLoesung | string {
+        const neq = sys.neq;
+        const ns = sys.federn.length;
+        const nt = t.length;
+        const dt = nt > 1 ? t[1] - t[0] : 0.0;
+        const hinweise: string[] = [];
+
+        // ---- Ansatzvektoren -------------------------------------------------------------------
+        let Y: number[][], m: number[], k: number[], omega: number[];
+        if (ns === 0) {
+            Y = sys.eigen.phi.map((p) => p.slice());
+            m = sys.eigen.m.slice();
+            omega = sys.eigen.omega.slice();
+            k = omega.map((w, n) => w * w * m[n]);
+        } else {
+            // Eigenformen und K⁻¹ b je Feder, K-orthonormal (Gram-Schmidt), dann M̃ = Yᵀ M Y diagonalisieren:
+            // Yᵀ K Y = I, Yᵀ M Y = diag(μ), ω² = 1/μ
+            const X: number[][] = sys.eigen.phi.map((p) => p.slice());
+            for (const fe of sys.federn) {
+                const K = sys.K.map((z) => z.slice());
+                const v = new Array(neq).fill(0.0);
+                fe.ieq.forEach((ieq, i) => { if (ieq >= 0) v[ieq] += fe.b[i]; });
+                if (gauss(neq, K, v) !== 0) return 'Steifigkeitsmatrix singulär';
+                X.push(v);
+            }
+            const B: number[][] = [], KB: number[][] = [];
+            for (const x0 of X) {
+                const x = x0.slice();
+                const n0 = Math.sqrt(Math.max(dot(x, matvec(sys.K, x)), 0.0));
+                for (let r = 0; r < 2; r++) {           // zweimal für die Genauigkeit
+                    for (let i = 0; i < B.length; i++) {
+                        const a = dot(KB[i], x);
+                        for (let e = 0; e < neq; e++) x[e] -= a * B[i][e];
+                    }
+                }
+                const Kx = matvec(sys.K, x);
+                const nn = Math.sqrt(Math.max(dot(x, Kx), 0.0));
+                if (!(nn > 1e-7 * n0) || !(nn > 0.0)) continue;        // linear abhängig
+                for (let e = 0; e < neq; e++) { x[e] /= nn; Kx[e] /= nn; }
+                B.push(x); KB.push(Kx);
+            }
+            const nb = B.length;
+            const MB = B.map((y) => matvec(sys.M, y));
+            const Mt = Array.from({ length: nb }, (_, i) => Array.from({ length: nb }, (_, j) => dot(B[i], MB[j])));
+            for (let i = 0; i < nb; i++) for (let j = 0; j < i; j++) { const a = 0.5 * (Mt[i][j] + Mt[j][i]); Mt[i][j] = a; Mt[j][i] = a; }
+            const eig = jacobi_eigen(Mt);
+            const mu_max = Math.max(...eig.werte, 0.0);
+            const liste = eig.werte.map((mu, i) => ({ mu: mu > 1e-12 * mu_max ? mu : 0.0, z: eig.vektoren[i] }))
+                .sort((a, b) => b.mu - a.mu);                       // größtes μ = kleinstes ω zuerst
+            Y = []; m = []; k = []; omega = [];
+            for (const { mu, z } of liste) {
+                const y = new Array(neq).fill(0.0);
+                for (let i = 0; i < nb; i++) { const zi = z[i]; if (zi !== 0.0) for (let e = 0; e < neq; e++) y[e] += zi * B[i][e]; }
+                Y.push(y); m.push(mu); k.push(1.0); omega.push(mu > 0.0 ? 1.0 / Math.sqrt(mu) : Infinity);
+            }
+        }
+        const nb = Y.length;
+        const statisch = omega.map((w) => !Number.isFinite(w));
+        const xi = sys.daempfung(omega.map((w) => (Number.isFinite(w) ? w : 0.0)));
+        let gekappt = false;
+        for (let n = 0; n < nb; n++) {
+            if (statisch[n]) { xi[n] = 0.0; continue; }
+            if (!(omega[n] > 0.0)) return 'Ansatzvektor ohne positive Eigenkreisfrequenz';
+            if (xi[n] >= 1.0) { xi[n] = 0.99; gekappt = true; }
+            if (!(xi[n] >= 0.0)) return 'Dämpfungsgrad negativ';
+        }
+        if (gekappt) hinweise.push('xi_gekappt');
+
+        // ---- Projektionen ---------------------------------------------------------------------
+        const gF = Y.map((y) => (sys.F ? dot(y, sys.F) : 0.0));
+        const gx = Y.map((y) => (sys.Mrx ? dot(y, sys.Mrx) : 0.0));
+        const gz = Y.map((y) => (sys.Mrz ? dot(y, sys.Mrz) : 0.0));
+        const G = Y.map((y) => sys.federn.map((fe) => { let s = 0.0; fe.ieq.forEach((ieq, i) => { if (ieq >= 0) s += fe.b[i] * y[ieq]; }); return s; }));
+        const g_an = (i: number, n: number) =>
+            gF[n] * (sys.f ? sys.f[i] : 0.0) - gx[n] * (sys.agx ? sys.agx[i] : 0.0) - gz[n] * (sys.agz ? sys.agz[i] : 0.0);
+
+        // ---- Federn: Verformung im Ausgangszustand, Pseudokraft r(s) = F(s) - c s - r_0 -------------------
+        const s0 = sys.federn.map((fe) => {
+            let s = 0.0;
+            if (sys.u_stat) fe.ieq.forEach((ieq, i) => { if (ieq >= 0) s += fe.b[i] * sys.u_stat![ieq]; });
+            return s;
+        });
+        const kraft = (j: number, s: number) => { const fe = sys.federn[j]; return fe.sigma * fe.gesetz.kraft(fe.sigma * s); };
+        const r0 = sys.federn.map((fe, j) => kraft(j, s0[j]) - fe.c * s0[j]);
+        const pseudo = (j: number, s: number) => kraft(j, s) - sys.federn[j].c * s - r0[j];
+        const tangente = (j: number, s: number) => { const fe = sys.federn[j]; return fe.gesetz.tangente(fe.sigma * s) - fe.c; };
+
+        // ---- Lösung im Ansatzraum: q = â - c ∘ (G r(s)), s = s0 + Gᵀ q; Newton in s ----------------------
+        let s_akt = s0.slice();
+        const loese = (a: number[], cf: number[]): { q: number[], s: number[], r: number[] } | null => {
+            const sh = s0.slice();
+            for (let j = 0; j < ns; j++) for (let n = 0; n < nb; n++) sh[j] += G[n][j] * a[n];
+            const H = Array.from({ length: ns }, (_, i) => Array.from({ length: ns }, (_, j) => {
+                let h = 0.0; for (let n = 0; n < nb; n++) h += G[n][i] * cf[n] * G[n][j]; return h;
+            }));
+            let s = s_akt.slice();
+            let r = s.map((x, j) => pseudo(j, x));
+            const resid = (s: number[], r: number[]) => s.map((x, i) => { let w = x - sh[i]; for (let j = 0; j < ns; j++) w += H[i][j] * r[j]; return w; });
+            let R = resid(s, r);
+            const norm = (v: number[]) => Math.max(0.0, ...v.map(Math.abs));
+            const skala = () => 1e-30 + Math.max(norm(s), norm(sh), norm(s0));
+            let ok = ns === 0 || norm(R) <= 1e-12 * skala();
+            for (let it = 0; it < 50 && !ok; it++) {
+                const J = Array.from({ length: ns }, (_, i) => Array.from({ length: ns }, (_, j) => (i === j ? 1.0 : 0.0) + H[i][j] * tangente(j, s[j])));
+                const d = R.map((x) => -x);
+                if (gauss(ns, J, d) !== 0) return null;
+                // Rückschritt, falls das Residuum wächst (Knicke der Kennlinien)
+                let lam = 1.0, s_neu = s, r_neu = r, R_neu = R;
+                for (let ls = 0; ls < 8; ls++) {
+                    s_neu = s.map((x, j) => x + lam * d[j]);
+                    r_neu = s_neu.map((x, j) => pseudo(j, x));
+                    R_neu = resid(s_neu, r_neu);
+                    if (norm(R_neu) < norm(R) || ls === 7) break;
+                    lam *= 0.5;
+                }
+                const ds = lam * norm(d);
+                s = s_neu; r = r_neu; R = R_neu;
+                if (norm(R) <= 1e-12 * skala() || ds <= 1e-14 * skala()) ok = norm(R) <= 1e-8 * skala();
+            }
+            if (!ok) return null;
+            const q = a.map((x, n) => { let w = 0.0; for (let j = 0; j < ns; j++) w += G[n][j] * r[j]; return x - cf[n] * w; });
+            return { q, s, r };
+        };
+
+        // ---- Anfangswerte ----------------------------------------------------------------------
+        const q = new Array(nb).fill(0.0), v = new Array(nb).fill(0.0);
+        if (sys.u0) {
+            if (ns === 0) {
+                const Mu0 = matvec(sys.M, sys.u0);
+                for (let n = 0; n < nb; n++) q[n] = dot(Y[n], Mu0) / m[n];
+            } else {
+                const Ku0 = matvec(sys.K, sys.u0);
+                for (let n = 0; n < nb; n++) q[n] = dot(Y[n], Ku0);       // Yᵀ K Y = I
+            }
+        }
+        const fe_gesetz = sys.federn.map((fe) => fe.gesetz);
+        const zustand = fe_gesetz.map((g) => g.zustand?.() ?? '');
+        const ereignisse: { t: number, feder: number, zustand: string }[] = [];
+        const bestaetigen = (s: number[], tz: number) => {
+            sys.federn.forEach((fe, j) => {
+                fe.gesetz.bestaetigen(fe.sigma * s[j]);
+                fe.gesetz.kraft(fe.sigma * s[j]);                  // Iterationsstand = bestätigter Stand (Ausfall)
+                const z = fe.gesetz.zustand?.() ?? '';
+                if (z !== zustand[j]) { zustand[j] = z; if (ereignisse.length < 500) ereignisse.push({ t: tz, feder: j, zustand: z }); }
+            });
+        };
+        let r_akt = new Array(ns).fill(0.0);
+        {
+            // t = 0: dynamische Koordinaten fest, quasistatische aus dem Gleichgewicht
+            const a = q.map((x, n) => (statisch[n] ? g_an(0, n) / k[n] : x));
+            const cf = statisch.map((st, n) => (st ? 1.0 / k[n] : 0.0));
+            const l = loese(a, cf);
+            if (!l) return 'keine Konvergenz bei t = 0';
+            for (let n = 0; n < nb; n++) q[n] = l.q[n];
+            s_akt = l.s; r_akt = l.r;
+            bestaetigen(s_akt, t[0]);
+        }
+        const p = q.map((_, n) => {
+            if (statisch[n]) return 0.0;
+            let w = g_an(0, n); for (let j = 0; j < ns; j++) w -= G[n][j] * r_akt[j];
+            return w / m[n];
+        });
+
+        // ---- Ergebnisfelder ---------------------------------------------------------------------
+        const Q = Y.map(() => new Float64Array(nt));
+        const Rr = sys.federn.map(() => new Float64Array(nt));
+        const Ss = sys.federn.map(() => new Float64Array(nt));
+        const Ff = sys.federn.map(() => new Float64Array(nt));
+        const speichern = (i: number) => {
+            for (let n = 0; n < nb; n++) Q[n][i] = q[n];
+            sys.federn.forEach((fe, j) => {
+                Rr[j][i] = r_akt[j];
+                Ss[j][i] = fe.sigma * s_akt[j];
+                Ff[j][i] = fe.gesetz.kraft(fe.sigma * s_akt[j]);
+            });
+        };
+        speichern(0);
+
+        // ---- Zeitschritte (bei Nichtkonvergenz halbiert, bis Δt/64) -----------------------------
+        const koeff = new Map<number, number[][]>();
+        const nj = (h: number) => {
+            let c = koeff.get(h);
+            if (!c) { c = omega.map((w, n) => (statisch[n] ? [] : nj_koeffizienten(w, xi[n], h))); koeff.set(h, c); }
+            return c;
+        };
+        let geteilt = 0;
+        const schritt = (gA: number[], gB: number[], tA: number, h: number, stufe: number): boolean => {
+            const c = nj(h);
+            const a = new Array(nb), cf = new Array(nb);
+            for (let n = 0; n < nb; n++) {
+                if (statisch[n]) { a[n] = gB[n] / k[n]; cf[n] = 1.0 / k[n]; continue; }
+                const [A, B, C, D] = c[n];
+                a[n] = A * q[n] + B * v[n] + C * p[n] + D * gB[n] / m[n];
+                cf[n] = D / m[n];
+            }
+            const l = loese(a, cf);
+            if (!l) {
+                if (stufe >= 6) return false;
+                if (stufe === 0) geteilt++;
+                const gM = gA.map((x, n) => 0.5 * (x + gB[n]));
+                return schritt(gA, gM, tA, 0.5 * h, stufe + 1) && schritt(gM, gB, tA + 0.5 * h, 0.5 * h, stufe + 1);
+            }
+            for (let n = 0; n < nb; n++) {
+                let pn = 0.0;
+                if (!statisch[n]) {
+                    pn = gB[n]; for (let j = 0; j < ns; j++) pn -= G[n][j] * l.r[j]; pn /= m[n];
+                    const [, , , , Ap, Bp, Cp, Dp] = c[n];
+                    v[n] = Ap * q[n] + Bp * v[n] + Cp * p[n] + Dp * pn;
+                }
+                q[n] = l.q[n]; p[n] = pn;
+            }
+            s_akt = l.s; r_akt = l.r;
+            bestaetigen(s_akt, tA + h);
+            return true;
+        };
+        let gA = Y.map((_, n) => g_an(0, n));
+        for (let i = 0; i < nt - 1; i++) {
+            const gB = Y.map((_, n) => g_an(i + 1, n));
+            if (!schritt(gA, gB, t[i], dt, 0)) return 'keine Konvergenz bei t = ' + t[i + 1].toFixed(4) + ' s';
+            speichern(i + 1);
+            gA = gB;
+        }
+
+        return {
+            formen: Y, q: Q, r: Rr, s: Ss, F: Ff, omega: omega, xi: xi, n_eigen: sys.eigen.phi.length,
+            n_statisch: statisch.filter((x) => x).length, teilschritte: geteilt, ereignisse: ereignisse, hinweise: hinweise
+        };
+    }
+}

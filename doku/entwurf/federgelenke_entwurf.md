@@ -544,6 +544,66 @@ ohne Lastfall: Fehlermeldung im Dialog bzw. Hinweis beim Rechnen. Test t28h (wie
 
 # Eingabe
 
+## Zeitverlauf nichtlinear FNA (Stufe 5d, Plan vom 6. Dezember 2026)
+
+**Idee (Wilson):** $\mathbf M\ddot{\mathbf u} + \mathbf C\dot{\mathbf u} + \mathbf K_L\mathbf u = \mathbf F(t) - \mathbf M\mathbf r\,a_g(t)
+- \sum_j \mathbf b_j\,r_j(t)$ mit $\mathbf K_L$ wie in 5c (jede Feder mit ihrer Anfangssteifigkeit $c_j$) und der
+Pseudokraft $r_j = F_j(s_j) - c_j s_j$ je nichtlinearer Feder, $s_j = \mathbf b_j^T\mathbf u$. Bleiben alle Federn
+elastisch, ist $r_j = 0$ und das Ergebnis gleich dem linearen.
+
+**Entscheidungen des Nutzers (6. Dezember 2026):**
+
+- Ansatz: die gewählten Eigenformen plus je nichtlinearer Feder ein Ritz-Vektor $\mathbf K_L^{-1}\mathbf b_j$, über eine
+  reduzierte Eigenwertrechnung (Rayleigh-Ritz) M- und K-orthogonal; Vektoren fast ohne Masse quasistatisch.
+- Je Zeitschritt Nigam-Jennings je Vektor, die Kopplung über die Pseudokräfte am Schrittende mit Newton in den
+  modalen Koordinaten (Tangente des Federgesetzes), bei Nichtkonvergenz Teilschritte bis $\Delta t/16$;
+  `bestaetigen()` nach jedem Schritt (Hysterese, Versagen, Ausfall mit Wiederaufsetzen).
+- Eingeschaltet über „Materialeigenschaften nichtlinear“, wenn es nichtlineare Federn gibt; sonst 5c.
+- Federgelenke und Knotenfedern mit allen Kennlinien, Ausfall von Knotenfedern, M-N-Interaktion mit $N(t)$.
+  **Starre Lager mit Ausfall nicht** (sehr steife Zusatzvektoren, schlecht konditioniert): Hinweis, im Zeitverlauf
+  eine Knotenfeder mit realistischem $c$ zu nehmen.
+- Th. II. O. (P-Δ) im Zeitverlauf erst später (geometrische Steifigkeit des Ausgangszustands in $\mathbf K_L$).
+- Ausgangszustand nichtlinear über dieselbe Newton-Iteration wie die Kombinationen; die Federn starten aus diesem
+  Zustand, die Pseudokräfte beziehen sich auf den Unterschied dazu.
+- **Später weitere Integrationsverfahren** (z. B. Newmark/HHT-α am vollen System mit Newton, zentrale Differenzen):
+  die Rechnung wird dafür in drei Teile getrennt:
+  1. *System* (`TDynSystem`): $\mathbf M$, $\mathbf K_L$, Dämpfung, Einflussvektoren, Lastvektor $\mathbf F$ mit
+     $f(t)$, Bodenbewegung, Liste der nichtlinearen Federn (Freiheitsgrade, $\mathbf b_j$, $c_j$, Federgesetz,
+     Element und Stelle), Ausgangszustand. Unabhängig vom Verfahren.
+  2. *Verfahren* (Schnittstelle `Zeitintegrator`: vorbereiten, Schritt von $t_i$ nach $t_{i+1}$ mit Rückmeldung
+     konvergiert/nicht, Teilschritte, bestätigen): zuerst „modal (Nigam-Jennings)“ – linear wie 5c bzw. mit
+     Pseudokräften = FNA. Auswahl später im Zeitverlaufsdialog.
+  3. *Ergebnis* (`TZVErgebnis`): Zustand zum Zeitschritt $i$ über eine Darstellung mit $u$, Stabend- und
+     Lagerkräften. Modal: Koordinaten mal Formen (Eigen-/Ritz-Vektoren, Pseudokräfte als „Moden“ ohne
+     Verschiebungsform); ein späteres Verfahren am vollen System speichert $\mathbf u(t)$ und die Federkräfte.
+     Extremwerte, Hüllkurven, Grafik zum Zeitpunkt, Abspielen, Tabellen und PDF lesen nur diese Darstellung.
+- Ausgabe zusätzlich: Tabelle der nichtlinearen Federn (max/min $s$, $F$ mit Zeitpunkt, Zustand am Ende, bleibende
+  Verformung), Hysteresekurve $F(s)$ im Kurvenkasten, Federzustände zum Zeitpunkt in der Grafik, Energiebilanz.
+- Tests t29: Einmassenschwinger mit elastisch-plastischer Fußfeder gegen Python (Newmark mit Newton, kleines
+  $\Delta t$), elastisch bleibend = t28, Masing/Takeda, Knotenfeder mit Ausfall, Stütze mit zwei Massen und
+  Gelenkfedern am vollen System. Reihenfolge: Rechnung, dann Ausgangszustand nichtlinear und M-N, dann Grafik/PDF.
+
+**Umsetzung Schritt 1 (6. Dezember 2026):**
+
+- `zv_integration.ts`: `TDynSystem`, `TNLFeder`, `TDynLoesung`, Schnittstelle `Zeitintegrator`, Verfahren
+  `ModalNJ` („modal (Nigam-Jennings)“). Basis: Eigenformen + $\mathbf K^{-1}\mathbf b_j$, zweimal K-orthonormiert
+  (Gram-Schmidt), $\tilde{\mathbf M}$ mit Jacobi diagonalisiert; Vektoren mit $\mu \le 10^{-12}\mu_{max}$
+  quasistatisch ($q = (g - \mathbf G^T r)/k$). Ohne nichtlineare Federn unverändert die Eigenformen (= 5c).
+  Newton in den Federverformungen $s$ (Größe = Anzahl Federn) mit Liniensuche, bei Nichtkonvergenz Halbierung
+  bis $\Delta t/64$; nach jedem Schritt `bestaetigen()`, Zustandswechsel als Ereignisse.
+- Ergebnis „Koordinaten mal Formen“: $q$ = Ritz-Koordinaten und Pseudokräfte, Formen = Ritz-Vektoren bzw.
+  Nullvektoren; Stabend- und Lagerkräfte je Koordinate (Pseudokraft: $-\mathbf b_j$ als Elementkraft bzw.
+  Lagerkraft der Knotenfeder). Elementkräfte aus $\mathbf K\mathbf u$ ohne Elementlasten
+  (`berechneInterneKraefte(…, nur_steifigkeit)`).
+- Das System bleibt in der Dynamik linear (`matprop_flag = 0`, Eigenwerte mit $c_j$); „nichtlinear“ wirkt über
+  `matprop_zv` nur auf den Zeitverlauf. Jede Feder bekommt dafür ein eigenes nichtlineares Federgesetz aus ihrer
+  Kennlinie (Knotenfedern mit Ausfall). Starre Lager mit Ausfall: Hinweis, bleiben starr.
+- Ausgabe: Zeile „Nichtlinear (FNA …)“, Tabelle der nichtlinearen Federn ($s$ und $F$ im Sinn der Kennlinie, max/min
+  mit Zeitpunkt, Ende), Zustand am Ende, Ereignisse. Nichtlinearer statischer Ausgangszustand noch gesperrt
+  (Meldung, folgt mit Schritt 2).
+- Tests t29a (elastisch-plastisch, Halbsinus; Abweichung zur direkten Integration etwa 0,02 %), t29b (elastisch
+  bleibend = geschlossene Lösung), t29c (Drehfeder als Knotenfeder, gleiche Werte wie a).
+
 ## Kennlinien als eigene Liste
 
 **Entschieden:** wie die Querschnitte. Kennlinien werden einmal mit Namen definiert und dann an Stabenden
@@ -633,7 +693,7 @@ Neue Version 7:
 | 5a | Hysterese für Polygon-Kennlinien: Masing (kinematisch, mit Gedächtnis) und Takeda (Steifigkeitsabbau) – umgesetzt, App-Test t27 | eigene Nachrechnung der Regeln, elastisch-plastisches Polygon mit Masing = Typ elastisch-plastisch |
 | 5b | Zyklischer Pushover: Wegsteuerung auf eine Liste von Zielverschiebungen – umgesetzt, App-Test t27 | Kragarm zyklisch, Handrechnung der Schleife |
 | 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1, Schritt 2 Teil 1/2 (Zeitpunkt, Abspielen, absolute Bewegung) Teil 3 (Ausgangszustand, Hüllkurven, Grafik) und Teil 4 (PDF) umgesetzt (Abschnitt „Zeitverlauf linear modal“) | App-Test t28 |
-| 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Ritz-Vektoren, Federkräfte als Pseudolasten) | später |
+| 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 umgesetzt (t29) |
 | – | Bauzustände (Systemänderung in der Kette) | später |
 
 Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.

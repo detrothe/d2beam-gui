@@ -1,12 +1,13 @@
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
 import { get_kombination_nl, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
-import { set_wegsteuerung } from "./federkennlinien";
+import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall, FederLinear, type Federgesetz } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import {
     zeitverlauf, zv_index, daempfung_werte, zeitfunktion_werte, interpolieren, nj_antwort, extrem_neu, extrem_dazu,
     set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, type TExtrem, type TZVStatik, type TZVHuelle
 } from "./zeitverlauf";
+import { ModalNJ, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
 import { msg, str } from '@lit/localize';
 
 //import { app, nlastfaelle_init} from "./haupt"
@@ -149,6 +150,7 @@ export let stadyn = 0;
 export function set_stadyn(wert: number) { stadyn = wert; };
 export let System = 0;             // Stabwerk = 0, Fachwerk = 1
 export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear
+export let matprop_zv = 0;         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
 
 export let el = [] as any
 
@@ -682,8 +684,10 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         else {
             stadyn = 1;
             THIIO_flag = 0;   // Dynamik ist immer Th.I. Ordnung
+            matprop_zv = zeitverlauf.aktiv ? matprop_flag : 0   // nichtlineare Federn nur im Zeitverlauf (FNA)
             matprop_flag = 0; // und linear (Federgelenke und Knotenfedern mit der Anfangssteifigkeit)
         }
+        if (stadyn === 0) matprop_zv = 0
         console.log("== stadyn =", stadyn)
 
 
@@ -2810,7 +2814,7 @@ async function calculate() {
             const Mphi = dyn_modal_rechnen(mass_matrix);
             if (zeitverlauf.aktiv && statik_ok) {
                 if (keineKonvergenzErreicht_eigv) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
-                else dyn_zeitverlauf(stiff, Mphi, statik);
+                else dyn_zeitverlauf(stiff, mass_matrix, Mphi, statik);
             }
             dyn_ausgabe(newDiv)
 
@@ -3496,7 +3500,53 @@ function lastvektor_lastfall(iLastfall: number): { R: number[], mit_verformung: 
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function dyn_zeitverlauf(stiff: number[][], Mphi: number[][], statik: TZVStatik | null) {
+function zv_nl_federn(): { federn: TNLFeder[], herkunft: { art: 'gelenk' | 'knoten', element: number, index: number, kennlinie: string }[] } {
+    //-----------------------------------------------------------------------------------------------------------
+    // Stufe 5d: nichtlineare Federn für den Zeitverlauf (nur bei „Materialeigenschaften nichtlinear“):
+    // Federgelenke der Stäbe und Knotenfedern. Das System (K, Eigenformen) ist in der Dynamik linear mit der
+    // Anfangssteigung c aufgestellt, die Elemente haben deshalb lineare Federgesetze. Für den Zeitverlauf
+    // bekommt jede Feder hier ein eigenes nichtlineares Gesetz aus ihrer Kennlinie (mit Ausfall bei Knotenfedern).
+    // Starre Lager mit Ausfall bleiben starr (Hinweis in cad_rechnen).
+    const federn: TNLFeder[] = []
+    const herkunft: { art: 'gelenk' | 'knoten', element: number, index: number, kennlinie: string }[] = []
+    if (matprop_zv === 0) return { federn, herkunft }
+    for (let ielem = 0; ielem < nelemTotal; ielem++) {
+        if (!el[ielem].isActive) continue
+        if (el[ielem] instanceof CTimoshenko_beam) {
+            const e = el[ielem] as CTimoshenko_beam
+            e.gelenkfedern.forEach((f, index) => {
+                const kl = get_federkennlinie(f.name)
+                if (!kl) return
+                const gesetz = erzeuge_federgesetz(kl, true)
+                if (gesetz.ist_linear()) return
+                federn.push({
+                    name: el_name(ielem) + ' ' + ['Na', 'Va', 'Ma', 'Ne', 'Ve', 'Me'][f.i], art: (['N', 'V', 'M'] as const)[f.i % 3],
+                    ieq: e.lm.slice(0, e.neqeG), b: f.b.slice(), c: f.c, gesetz: gesetz, sigma: f.sigma
+                })
+                herkunft.push({ art: 'gelenk', element: ielem, index: index, kennlinie: f.name })
+            })
+        } else if (el[ielem] instanceof CSpring) {
+            const e = el[ielem] as CSpring
+            const k = [e.kx, e.kz, e.kphi]
+            for (let j = 0; j < 3; j++) {
+                if (e.lm[j] < 0 || !(k[j] > 0.0)) continue
+                const kl = e.kennlinie[j] ? get_federkennlinie(e.kennlinie[j]) : null
+                let gesetz: Federgesetz = kl ? erzeuge_federgesetz(kl, true) : new FederLinear(k[j])
+                if (e.ausfall[j] !== 0) gesetz = new FederAusfall(gesetz, e.ausfall[j])
+                if (gesetz.ist_linear()) continue
+                federn.push({
+                    name: msg(str`Knoten ${e.nod + 1}`) + ' ' + ["x'", "z'", 'φ'][j], art: j === 2 ? 'M' : 'N',
+                    ieq: [e.lm[j]], b: [1.0], c: k[j], gesetz: gesetz, sigma: 1.0
+                })
+                herkunft.push({ art: 'knoten', element: ielem, index: j, kennlinie: e.kennlinie[j] })
+            }
+        }
+    }
+    return { federn, herkunft }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], statik: TZVStatik | null) {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5c: linearer Zeitverlauf durch modale Superposition. Je Eigenform
     //   q'' + 2 xi omega q' + omega² q = (phi^T P f(t) - L_x a_gx(t) - L_z a_gz(t)) / m_n
@@ -3557,6 +3607,7 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][], statik: TZVStatik 
     }
 
     // Anfangsverformung (Ausschwingen)
+    let u0_vek: number[] | null = null
     const q0 = new Array(nm).fill(0.0)
     let anfang: { stat: number, modal: number, knoten: number, richtung: number } | null = null
     if (ausschwingen_aktiv(z)) {
@@ -3612,48 +3663,88 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][], statik: TZVStatik 
             if (ieq >= 0) for (let n = 0; n < nm; n++) um += phi[n][ieq] * q0[n]
             anfang = { stat: ieq >= 0 ? u0[ieq] : 0.0, modal: um, knoten: k_ref, richtung: j_ref }
         }
+        u0_vek = u0
     }
 
-    // modale Antworten
-    const q: Float64Array[] = []
-    const p = new Float64Array(nt)
-    for (let n = 0; n < nm; n++) {
-        let fP = 0.0
-        if (P) for (let i = 0; i < neq; i++) fP += phi[n][i] * P[i]
-        for (let i = 0; i < nt; i++) {
-            let w = 0.0
-            if (f) w += fP * f[i]
-            if (agx) w -= modal.Lx[n] * agx[i]
-            if (agz) w -= modal.Lz[n] * agz[i]
-            p[i] = w / modal.m[n]
-        }
-        q.push(nj_antwort(omega[n], xi[n], dt, p, q0[n], 0.0))
+    // nichtlineare Federn (FNA, Stufe 5d): nur bei „Materialeigenschaften nichtlinear“
+    const nl = zv_nl_federn()
+    if (nl.federn.length > 0 && statik) {
+        write(msg('Zeitverlauf nichtlinear: der statische Ausgangszustand ist noch nicht möglich (folgt)'))
+        return
     }
 
-    // modale Stabendgrößen und Lagerkräfte aus K phi_n (ohne Elementlasten: Lastfall 0)
+    // System und Verfahren (Entwurf: System / Verfahren / Lösung getrennt, weitere Verfahren später)
+    const rx = new Array(neq).fill(0.0), rz = new Array(neq).fill(0.0)
+    for (let i = 0; i < nnodesTotal; i++) {
+        const L0 = node[i].L[0], L1 = node[i].L[1]
+        if (L0 >= 0) { rx[L0] = node[i].co; rz[L0] = -node[i].si }
+        if (L1 >= 0) { rx[L1] = node[i].si; rz[L1] = node[i].co }
+    }
+    const mv = (v: number[]) => mass.map((zeile) => { let w = 0.0; for (let j = 0; j < neq; j++) w += zeile[j] * v[j]; return w })
+    const sys: TDynSystem = {
+        neq: neq, M: mass, K: stiff, eigen: { phi: phi.slice(0, nm), omega: omega, m: modal.m.slice(0, nm) },
+        daempfung: (om: number[]) => daempfung_werte(z, om),
+        F: P, f: f, Mrx: agx ? mv(rx) : null, agx: agx, Mrz: agz ? mv(rz) : null, agz: agz,
+        u0: u0_vek, u_stat: null, federn: nl.federn
+    }
+    const verfahren: Zeitintegrator = new ModalNJ()
+    const loes = verfahren.rechnen(sys, t)
+    if (typeof loes === 'string') {
+        write(msg('Zeitverlauf: nicht gerechnet') + ' (' + loes + ')')
+        return
+    }
+
+    // Koordinaten: Ansatzvektoren, dann je Feder die Pseudokraft (Form ohne Verschiebung, wirkt als b in der Feder)
+    const nb = loes.formen.length
+    const q: Float64Array[] = [...loes.q, ...loes.r]
+    const formen: number[][] = [...loes.formen, ...nl.federn.map(() => new Array(neq).fill(0.0))]
+    const nk = q.length
+    if (anfang) {
+        const ieq = node[anfang.knoten].L[anfang.richtung]
+        let um = 0.0
+        if (ieq >= 0) for (let n = 0; n < nk; n++) um += formen[n][ieq] * q[n][0]
+        anfang.modal = um
+    }
+
+    // Stabendgrößen und Lagerkräfte je Koordinate für den Wert 1 (ohne Elementlasten, Federn linear mit c)
     R_internal = new Array(neq).fill(0.0)
     const nst = nelem_Balken
     const FLm: number[][][] = []                  // [n][Element][6]
     const RLm: number[][][] = []                  // [n][Knoten][3]
     const Vxm: number[] = [], Vzm: number[] = []
     const gelagert = (k: number, j: number) => node[k].L_org[j] !== 0
-    for (let n = 0; n < nm; n++) {
+    for (let n = 0; n < nk; n++) {
         for (let i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
-        const FL: number[][] = []
-        const federkraft = new Map<number, number[]>()
-        for (let ielem = 0; ielem < nelemTotal; ielem++) {
-            if (!el[ielem].isActive) { if (ielem < nst) FL.push([0, 0, 0, 0, 0, 0]); continue }
-            const F = el[ielem].berechneInterneKraefte(ielem, 0, 0, phi[n]) as number[]
-            if (ielem < nst) {
-                if (el[ielem].neqe === 4) FL.push([F[0], F[1], 0.0, F[2], F[3], 0.0])
-                else FL.push([F[0], F[1], F[2], F[3], F[4], F[5]])
+        const FL: number[][] = Array.from({ length: nst }, () => [0, 0, 0, 0, 0, 0])
+        if (n < nb) {
+            const federkraft = new Map<number, number[]>()
+            for (let ielem = 0; ielem < nelemTotal; ielem++) {
+                if (!el[ielem].isActive) continue
+                const F = el[ielem].berechneInterneKraefte(ielem, 0, 0, formen[n], true) as number[]
+                if (ielem < nst) {
+                    if (el[ielem].neqe === 4) FL[ielem] = [F[0], F[1], 0.0, F[2], F[3], 0.0]
+                    else FL[ielem] = [F[0], F[1], F[2], F[3], F[4], F[5]]
+                }
+                if (ielem >= nelem_Balken + nelem_koppelfedern) federkraft.set(ielem, [F[0], F[1], F[2]])
+                el[ielem].berechneLagerkraefte()
             }
-            if (ielem >= nelem_Balken + nelem_koppelfedern) federkraft.set(ielem, [F[0], F[1], F[2]])
-            el[ielem].berechneLagerkraefte()
-        }
-        for (const [iFeder, F] of federkraft) {
-            const nodi = el[iFeder].nod
-            for (let j = 0; j < 3; j++) if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = F[j]
+            for (const [iFeder, F] of federkraft) {
+                const nodi = el[iFeder].nod
+                for (let j = 0; j < 3; j++) if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = F[j]
+            }
+        } else {
+            // Pseudokraft 1 in der Feder: innere Kraft b im Element bzw. Federkraft 1 am Knoten
+            const h = nl.herkunft[n - nb]
+            if (h.art === 'gelenk') {
+                const e = el[h.element] as CTimoshenko_beam
+                const b = e.gelenkfedern[h.index].b
+                const fl = [0, 1, 2, 3, 4, 5].map((i) => { let w = 0.0; for (let j = 0; j < e.neqe; j++) w += e.TfG2L[i][j] * b[j]; return i < 3 ? -w : w })
+                FL[h.element] = fl
+                for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) lagerkraft[e.nod[i]][j] -= b[3 * i + j]
+            } else {
+                const nodi = (el[h.element] as CSpring).nod
+                if (node[nodi].L_org[h.index] > 1) lagerkraft[nodi][h.index] = 1.0
+            }
         }
         const RL: number[][] = []
         let vx = 0.0, vz = 0.0
@@ -3685,13 +3776,13 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][], statik: TZVStatik 
     const stab: TExtrem[][] = Array.from({ length: nst }, () => [0, 1, 2, 3, 4, 5].map(() => extrem_neu()))
     const Vx = new Float64Array(nt), Vz = new Float64Array(nt)
     const u = new Float64Array(neq)
-    const qi = new Float64Array(nm)
+    const qi = new Float64Array(nk)
     for (let i = 0; i < nt; i++) {
         const ti = t[i]
-        for (let n = 0; n < nm; n++) qi[n] = q[n][i]
+        for (let n = 0; n < nk; n++) qi[n] = q[n][i]
         u.fill(0.0)
-        for (let n = 0; n < nm; n++) {
-            const qn = qi[n], ph = phi[n]
+        for (let n = 0; n < nk; n++) {
+            const qn = qi[n], ph = formen[n]
             if (qn !== 0.0) for (let e = 0; e < neq; e++) u[e] += ph[e] * qn
         }
         for (let k = 0; k < nnodes; k++) {
@@ -3701,7 +3792,7 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][], statik: TZVStatik 
                 const lg = lager[k][j]
                 if (lg) {
                     let s = st_l(k, j)
-                    for (let n = 0; n < nm; n++) s += RLm[n][k][j] * qi[n]
+                    for (let n = 0; n < nk; n++) s += RLm[n][k][j] * qi[n]
                     extrem_dazu(lg, s, ti)
                 }
             }
@@ -3710,12 +3801,12 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][], statik: TZVStatik 
             if (!el[e].isActive) continue
             for (let c = 0; c < 6; c++) {
                 let s = st_s(e, c)
-                for (let n = 0; n < nm; n++) s += FLm[n][e][c] * qi[n]
+                for (let n = 0; n < nk; n++) s += FLm[n][e][c] * qi[n]
                 extrem_dazu(stab[e][c], s, ti)
             }
         }
         let vx = vx_stat, vz = vz_stat
-        for (let n = 0; n < nm; n++) { vx += Vxm[n] * qi[n]; vz += Vzm[n] * qi[n] }
+        for (let n = 0; n < nk; n++) { vx += Vxm[n] * qi[n]; vz += Vzm[n] * qi[n] }
         Vx[i] = vx; Vz[i] = vz
     }
 
@@ -3732,8 +3823,8 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][], statik: TZVStatik 
     if (kk >= 0) u_k.fill(st_k(kk, kr))
     const ieq_k = kk >= 0 ? node[kk].L[kr] : -1
     if (ieq_k >= 0) {
-        for (let n = 0; n < nm; n++) {
-            const ph = phi[n][ieq_k], qn = q[n]
+        for (let n = 0; n < nk; n++) {
+            const ph = formen[n][ieq_k], qn = q[n]
             for (let i = 0; i < nt; i++) u_k[i] += ph * qn[i]
         }
     }
@@ -3761,7 +3852,7 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][], statik: TZVStatik 
             }
             for (let c = 0; c < 3; c++) {
                 fa[c].fill(0.0); fe[c].fill(0.0)
-                for (let n = 0; n < nm; n++) {
+                for (let n = 0; n < nk; n++) {
                     const a = FLm[n][e][c], b = FLm[n][e][c + 3], qn = q[n]
                     if (a !== 0.0) for (let i = 0; i < nt; i++) fa[c][i] += a * qn[i]
                     if (b !== 0.0) for (let i = 0; i < nt; i++) fe[c][i] += b * qn[i]
@@ -3793,9 +3884,21 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][], statik: TZVStatik 
 
     set_zv_erg({
         t: t, agx: agx, agz: agz, ugx: ugx, ugz: ugz, f: f, u_k: u_k, ug_k: ug_k, Vx: Vx, Vz: Vz,
-        kontroll_knoten: kk, kontroll_richtung: kr, xi: xi, knoten: knoten, lager: lager, stab: stab,
+        kontroll_knoten: kk, kontroll_richtung: kr,
+        xi: nl.federn.length > 0 ? loes.xi.filter((_, n) => Number.isFinite(loes.omega[n])) : xi,
+        knoten: knoten, lager: lager, stab: stab,
         anfang: anfang, tabelle_k: Math.max(1, Math.round(z.tabelle_k)),
-        q: q, stab_modal: FLm, lager_modal: RLm, statik: statik, huelle: huelle
+        q: q, formen: formen, stab_modal: FLm, lager_modal: RLm, statik: statik, huelle: huelle,
+        federn: nl.federn.map((fe, j) => {
+            const s_ext = extrem_neu(), F_ext = extrem_neu()
+            for (let i = 0; i < nt; i++) { extrem_dazu(s_ext, loes.s[j][i], t[i]); extrem_dazu(F_ext, loes.F[j][i], t[i]) }
+            return { name: fe.name, art: fe.art, kennlinie: nl.herkunft[j].kennlinie, s: loes.s[j], F: loes.F[j], s_ext: s_ext, F_ext: F_ext, zustand_ende: fe.gesetz.zustand?.() ?? '' }
+        }),
+        fna: nl.federn.length > 0 ? {
+            verfahren: verfahren.name, n_eigen: loes.n_eigen, n_ansatz: nb, n_statisch: loes.n_statisch, teilschritte: loes.teilschritte,
+            ereignisse: loes.ereignisse.map((e) => ({ t: e.t, stelle: nl.federn[e.feder].name, zustand: e.zustand })),
+            xi_gekappt: loes.hinweise.includes('xi_gekappt')
+        } : null
     })
 }
 

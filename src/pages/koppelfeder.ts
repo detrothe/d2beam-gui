@@ -1122,7 +1122,7 @@ export class CKoppelfeder extends CElement {
 
 
     //---------------------------------------------------------------------------------------------
-    get_edispL_dyn_eigenform(edispL: number[], ieigv: number) {
+    get_edispL_dyn_eigenform(edispL: number[], ieigv: number, form?: number[]) {   // form: statt der Eigenform (Zeitverlauf)
 
         let edisp: number[] = new Array(6)
 
@@ -1130,7 +1130,7 @@ export class CKoppelfeder extends CElement {
         for (let j = 0; j < 6; j++) {
             let ieq = this.lm[j]
             if (ieq >= 0) {
-                edisp[j] = eigenform_dyn[ieigv][ieq]
+                edisp[j] = (form ?? eigenform_dyn[ieigv])[ieq]
             } else {
                 edisp[j] = 0.0
             }

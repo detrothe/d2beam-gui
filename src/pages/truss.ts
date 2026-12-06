@@ -637,7 +637,7 @@ export class CTruss extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
-    berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[]) {
+    berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[], nur_steifigkeit = false) {
 
         //console.log("Berechne Interne Kräfte    T R U S S ")
 
@@ -683,7 +683,9 @@ export class CTruss extends CElement {
 
         let u_0 = 0.0  // Vorspannung oder Spannschloss
 
-        if (THIIO_flag === 0 && matprop_flag === 0) {
+        if (nur_steifigkeit) {
+            // nur K·u (Formen im Zeitverlauf)
+        } else if (THIIO_flag === 0 && matprop_flag === 0) {
 
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastf)) {
@@ -1239,7 +1241,7 @@ export class CTruss extends CElement {
 
 
     //---------------------------------------------------------------------------------------------
-    get_edispL_dyn_eigenform(edispL: number[], ieigv: number) {
+    get_edispL_dyn_eigenform(edispL: number[], ieigv: number, form?: number[]) {   // form: statt der Eigenform (Zeitverlauf)
 
         let edisp: number[] = new Array(4)
 
@@ -1247,7 +1249,7 @@ export class CTruss extends CElement {
         for (let j = 0; j < 4; j++) {
             let ieq = this.lm[j]
             if (ieq >= 0) {
-                edisp[j] = eigenform_dyn[ieigv][ieq]
+                edisp[j] = (form ?? eigenform_dyn[ieigv])[ieq]
             } else {
                 edisp[j] = 0.0
             }

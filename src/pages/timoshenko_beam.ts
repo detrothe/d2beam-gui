@@ -991,7 +991,7 @@ export class CTimoshenko_beam extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
-    berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[]) {
+    berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[], nur_steifigkeit = false) {
 
         let ieq: number, i: number, j: number, k: number
         let sum: number
@@ -1029,7 +1029,9 @@ export class CTimoshenko_beam extends CElement {
 
         // normale Elementlasten hinzufügen
 
-        if (THIIO_flag === 0 && matprop_flag === 0) {
+        if (nur_steifigkeit) {
+            // nur K·u (Formen im Zeitverlauf)
+        } else if (THIIO_flag === 0 && matprop_flag === 0) {
 
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastf)) {
@@ -1071,7 +1073,7 @@ export class CTimoshenko_beam extends CElement {
         // s = b^T u + Anteil der vorgegebenen Knotenverformungen der Kombination. Erst hier (nach den
         // Elementlasten), damit die Normalkraft für die M-N-Interaktion aus demselben Schritt stammt; die
         // Korrektur dF·b ändert bei Momenten- und Querkraftfedern die Normalkraft nicht.
-        if (this.gelenkfedern.length > 0) {
+        if (this.gelenkfedern.length > 0 && !nur_steifigkeit) {
             let Na = 0.0, Ne = 0.0
             for (j = 0; j < this.neqe; j++) {
                 Na -= this.TfG2L[0][j] * this.F[j]
@@ -1698,7 +1700,7 @@ export class CTimoshenko_beam extends CElement {
 
 
     //---------------------------------------------------------------------------------------------
-    get_edispL_dyn_eigenform(edispL: number[], ieigv: number) {
+    get_edispL_dyn_eigenform(edispL: number[], ieigv: number, form?: number[]) {   // form: statt der Eigenform (Zeitverlauf)
 
         let edisp: number[] = new Array(10)
 
@@ -1706,7 +1708,7 @@ export class CTimoshenko_beam extends CElement {
         for (let j = 0; j < this.neqeG; j++) {
             let ieq = this.lm[j]
             if (ieq >= 0) {
-                edisp[j] = eigenform_dyn[ieigv][ieq]
+                edisp[j] = (form ?? eigenform_dyn[ieigv])[ieq]
             } else {
                 edisp[j] = 0.0
             }

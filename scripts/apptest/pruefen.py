@@ -883,6 +883,48 @@ for _knoten, _nr, _soll in ((3, 1, 1.0), (2, 1, 0.327), (2, 2, 1.0), (3, 2, -0.6
                        lambda z, k=_knoten, nr=_nr: eigenform_wert(z, nr, k, 1)))
 
 
+# T29: Zeitverlauf nichtlinear FNA (Stufe 5d), Sollwerte aus nachrechnung/t29_nachrechnung.py (direkte Integration
+# des Einmassenschwingers). a) elastisch-plastische Drehfeder: FNA mit linear interpolierten Pseudolasten weicht
+# um etwa 0,02 % ab (Toleranz 0,015 mm). b) Feder bleibt elastisch: geschlossene Lösung, wie linear. c) wie a), die
+# Drehfeder als Knotenfeder im Lager.
+_T29A, _T29B, _T29C = 't29a_fna_elastoplastisch', 't29b_fna_elastisch', 't29c_fna_knotenfeder'
+_T29A_W = ((0.2, -27.5437), (0.3, -43.2841), (0.5, -43.0858), (0.8, -43.8259), (1.0, -42.1468), (1.5, -41.6151), (2.0, -41.3452))
+for _m, _werte, _tol in ((_T29A, _T29A_W, 0.015), (_T29C, _T29A_W, 0.015),
+                         (_T29B, ((0.05, 1.1822), (0.2, 10.3683), (0.5, 1.6744), (0.75, 9.7329), (1.0, 2.9469)), 0.0015)):
+    for _t, _u in _werte:
+        PRUEFUNGEN.append((_m, f'w Knoten 2 bei t = {_t} s [mm]', _u, _tol, lambda z, t=_t: zv_wert(z, t, 'w Knoten 2')))
+for _m, _muster, _soll, _tol in (
+        (_T29A, r'min w Knoten 2 = ([-0-9.,]+) mm', -47.7646, 0.015),
+        (_T29A, r'min w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s', 0.395, 1e-6),
+        (_T29C, r'min w Knoten 2 = ([-0-9.,]+) mm', -47.7646, 0.015),
+        (_T29A, r'aus ([0-9]+) Eigenformen und den Federn', 1.0, 0.0),
+        (_T29A, r'Verfahren modal \(Nigam-Jennings\): ([0-9]+) Ansatzvektoren', 2.0, 0.0),
+        (_T29B, r'max w Knoten 2 = ([-0-9.,]+) mm', 11.2004, 0.0015),
+        (_T29B, r'max w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s', 0.24, 1e-6)):
+    _text = re.sub(r'\\\(|\\\)', '', re.sub(r'\(\[[^]]*\]\+\)|\[[^]]*\]\+', '…', _muster))
+    PRUEFUNGEN.append((_m, 'Text: ' + _text, _soll, _tol, lambda z, mu=_muster: zv_text(z, mu)))
+# Federtabelle (Kennliniensinn: Konvention I am Stabanfang, Fußmoment positiv bei w < 0)
+for _m, _gr, _sp, _soll, _tol, _text in (
+        (_T29A, 's [mrad]', 'max', 10.8305, 0.003, 'Federverdrehung max = plastisch + elastisch [mrad]'),
+        (_T29A, 's [mrad]', 'Ende', 10.4057, 0.003, 'Federverdrehung am Ende [mrad]'),
+        (_T29A, 'F [kNm]', 'max', 40.0, 1e-6, 'Federmoment max = M_y [kNm]'),
+        (_T29A, 'F [kNm]', 'min', -34.1630, 0.02, 'Federmoment min (Rückschwingen elastisch) [kNm]'),
+        (_T29A, 'F [kNm]', 'Ende', -2.4967, 0.02, 'Federmoment am Ende [kNm]'),
+        (_T29B, 'F [kNm]', 'min', -74.1218, 0.01, 'Federmoment min = -L k max w [kNm]'),
+        (_T29B, 's [mrad]', 'min', -0.74122, 0.001, 'Federverdrehung min = M/c [mrad]'),
+        (_T29C, 's [mrad]', 'max', 10.8305, 0.003, 'Federverdrehung max [mrad]'),
+        (_T29C, 'F [kNm]', 'min', -34.1630, 0.02, 'Federmoment min [kNm]')):
+    _st = 'Knoten 1 φ' if _m == _T29C else '1 Ma'
+    PRUEFUNGEN.append((_m, f'Feder {_st}: ' + _text, _soll, _tol,
+                       lambda z, gr=_gr, sp=_sp, st=_st: zv_spalte(z, 'Nichtlineare Federn im Zeitverlauf', (st, 'Fuss', gr), sp)))
+PRUEFUNGEN.append((_T29C, 'min Lagermoment = min Federmoment [kNm]', -34.1630, 0.02, lambda z: zv_lager(z, 1, 'My [kNm]', 'min')))
+PRUEFUNGEN.append((_T29C, 'max Lagermoment = M_y [kNm]', 40.0, 1e-6, lambda z: zv_lager(z, 1, 'My [kNm]', 'max')))
+PRUEFUNGEN.append((_T29A, 'Text: Ereignisse plastisch bei 0,145 s, elastisch bei 0,255 s', 1.0, 0.0,
+                   lambda z: 1.0 if any(r.startswith('## Ereignisse: t = 0,145 s 1 Ma plastisch; t = 0,255 s 1 Ma elastisch') for r in z) else 0.0))
+PRUEFUNGEN.append((_T29B, 'Text: keine Ereignisse', 1.0, 0.0, lambda z: 0.0 if any(r.startswith('## Ereignisse') for r in z) else 1.0))
+
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

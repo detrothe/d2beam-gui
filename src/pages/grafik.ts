@@ -3813,7 +3813,7 @@ function mit_versatz(versatz: [number, number] | null, zeichnen: () => void) {
 //--------------------------------------------------------------------------------------------------------
 function zv_edispL(ielem: number): number[][] {
     //----------------------------------------------------------------------------------------------------
-    // lokale Elementverschiebungen je Eigenform (für q_n = 1), einmal je Rechnung
+    // lokale Elementverschiebungen je Form (für q_n = 1), einmal je Rechnung
     const z = zv_erg!
     if (zv_cache.erg !== z) { zv_cache.erg = z; zv_cache.edispL = []; zv_cache.statik = [] }
     let e = zv_cache.edispL[ielem]
@@ -3821,7 +3821,7 @@ function zv_edispL(ielem: number): number[][] {
         e = []
         for (let n = 0; n < z.q.length; n++) {
             const d = new Array(6).fill(0.0)
-            element[ielem].get_edispL_dyn_eigenform(d, n)
+            element[ielem].get_edispL_dyn_eigenform(d, n, z.formen[n])
             e.push(d)
         }
         zv_cache.edispL[ielem] = e
@@ -3857,7 +3857,7 @@ export function zv_zustand_werte(): { t: number, knoten: number[][], stab: numbe
     const knoten = node.slice(0, nnodes).map((k, ik) => [0, 1, 2].map((j) => {
         const ieq = k.L[j]
         let s = z.statik ? z.statik.knoten[ik][j] : 0.0
-        if (ieq >= 0) for (let n = 0; n < z.q.length; n++) s += eigenform_dyn[n][ieq] * z.q[n][i]
+        if (ieq >= 0) for (let n = 0; n < z.q.length; n++) s += z.formen[n][ieq] * z.q[n][i]
         return s
     }))
     const stab_w = z.stab.map((_, e) => [0, 1, 2, 3, 4, 5].map((c) => zv_summe(z.stab_modal, e, c, i) + (z.statik ? z.statik.stab[e][c] : 0.0)))
