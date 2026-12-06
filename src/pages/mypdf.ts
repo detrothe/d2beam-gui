@@ -1,4 +1,5 @@
-import { ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, laststeigerung_ergebnistext } from "./ausgabe";
+import { ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
+import { zv_erg, zeitverlauf } from "./zeitverlauf";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -749,11 +750,19 @@ export async function my_jspdf() {
       doc.text(msg('Summe der Elementmassen') + " = " + myFormat(sum_mass, 1, 2) + ' [t]', links, yy);
       yy = neueZeile(yy, fs, 1);
 
+      // Stufe 5c: Eingabe des Zeitverlaufs
+      const zv_text = zeitverlauf_eingabe_text();
+      if (zv_text.length > 0) {
+        yy = neueZeile(yy, fs, 1);
+        yy = testSeite(yy, fs, 1, 2 + zv_text.length);
+        yy = pdf_absatz('<b>' + msg('Zeitverlauf (linear, modale Superposition)') + '</b>', yy, links, fs);
+        for (const t of zv_text) yy = pdf_absatz(t, yy, links, fs);
+      }
     }
 
 
 
-    if (stadyn === 0) {
+    if (stadyn === 0 || (stadyn === 1 && zeitverlauf_lasten_noetig())) {
 
       if (nloads > 0) {   // Knotenlasten
 
@@ -1026,9 +1035,9 @@ export async function my_jspdf() {
         }
       }
 
-      // Kombinationen ausdrucken
+      // Kombinationen ausdrucken (bei Dynamik nur, wenn es welche gibt)
 
-      {
+      if (stadyn === 0 || nkombinationen > 0) {
         yy = testSeite(yy, fs1, 1, 4 + nkombinationen);
         doc.text(msg('Kombinationen und Last-Multiplikatoren') + '    , ' + msg('Lf') + ' = ' + msg('Lastfall'), links, yy);
 
@@ -1507,25 +1516,15 @@ export async function my_jspdf() {
     if ((stadyn === 1) && (dyn_neigv > 0)) {
 
       yy = testSeite(yy, fs, 1, 5);
-      doc.setFont("freesans_bold");
-      doc.text(msg('Eigenwerte'), links, yy);
-
-      doc.setFontSize(fs);
-      doc.setFont("freesans_bold");
-      yy = neueZeile(yy, fs1, 1);
-      let el_table = new pdf_table(doc, links, [20, 20, 40]);
-      el_table.htmlText("Eig No", 0, "left", yy);
-      el_table.htmlText(msg('Frequenz') + " [Hz]", 1, "center", yy);
-      el_table.htmlText(msg('Periode') + " [sec]", 2, "center", yy);
-
-      doc.setFontSize(fs);
-      doc.setFont("freesans_normal");
-      yy = neueZeile(yy, fs, 1);
-
-      for (let i = 0; i < dyn_neigv; i++) {
-        el_table.htmlText(String(+i + 1), 0, "center", yy);
-        el_table.htmlText(myFormat(dyn_omega[i] / 2 / Math.PI, 2, 2), 1, "right", yy, 5);
-        el_table.htmlText(myFormat(2 * Math.PI / dyn_omega[i], 2, 2), 2, "right", yy, 15);
+      {
+        const mb = modal_bericht();
+        const kopf: [string, string][] = [["Eig No", ""], [msg('Frequenz') + " [Hz]", ""], [msg('Periode') + " [sec]", ""], ...(mb ? mb.kopf : [])];
+        const zeilen: string[][] = [];
+        for (let i = 0; i < dyn_neigv; i++) {
+          zeilen.push([String(+i + 1), myFormat(dyn_omega[i] / 2 / Math.PI, 2, 2), myFormat(2 * Math.PI / dyn_omega[i], 2, 2), ...(mb ? mb.zeilen[i] : [])]);
+        }
+        yy = pdf_tabelle('<b>' + msg('Eigenwerte') + '</b>', kopf, zeilen, yy, links, fs);
+        if (mb) for (const t of mb.texte) yy = pdf_absatz(t, yy, links, fs);
         yy = neueZeile(yy, fs, 1);
       }
 
@@ -1563,6 +1562,9 @@ export async function my_jspdf() {
       }
     }
 
+    // Stufe 5c: Ergebnisse des Zeitverlaufs
+    if (stadyn === 1 && zv_erg) yy = await pdf_zeitverlauf(yy, links, fs);
+
     // -------------------------------------  S  V  G  --------------------------------------
 
     //Get svg markup as string
@@ -1599,7 +1601,7 @@ export async function my_jspdf() {
         // } else {
         //   doc.addImage(imgData, "PNG", 5, yy, 200 * svg_pdf_ratio, 200);
         // }
-        doc.addImage(imgData, "PNG", 5, yy, 200, 200);
+        doc.addImage(imgData, "PNG", 5, yy, 200, 200, undefined, "FAST");   // FAST = komprimiert (sonst einige MB)
 
         letzteSeite();
       }
@@ -1903,5 +1905,119 @@ function pdf_sg_tabelle(ielem: number, lf_index: number, str_Vz: string, theorie
     yy = neueZeile(yy, fs, 1);
   }
 
+  return yy;
+}
+
+
+//----------------------------------------------------------------------------------------------
+function htmlBreite(text: string): number {
+  //--------------------------------------------------------------------------------------------
+  // Breite eines kurzen HTML-Texts (<sub>, <sup>) in der aktuellen Schrift
+  return new pdf_table(doc, 0, [0]).getHtmlWidth(text);
+}
+
+//----------------------------------------------------------------------------------------------
+function pdf_absatz(html: string, yy: number, links: number, fs: number, breite = 170): number {
+  //--------------------------------------------------------------------------------------------
+  // Absatz mit <b>…</b> (fett), <sub>, <sup>; Umbruch an Leerzeichen, danach eine neue Zeile
+  doc.setFontSize(fs);
+  html = html.replaceAll('&nbsp;', '\u00a0');
+  const woerter: { text: string, fett: boolean }[] = [];
+  let fett = false;
+  for (const teil of html.split(/(<\/?b>)/)) {
+    if (teil === '<b>') { fett = true; continue; }
+    if (teil === '</b>') { fett = false; continue; }
+    for (const w of teil.split(' ')) if (w !== '') woerter.push({ text: w, fett });
+  }
+  let x = links;
+  for (const w of woerter) {
+    doc.setFont(w.fett ? "freesans_bold" : "freesans_normal");
+    const b = htmlBreite(w.text);
+    if (x > links && x + b > links + breite) { yy = neueZeile(yy, fs, 1); x = links; }
+    htmlText(w.text, x, yy);
+    x += b + doc.getTextWidth(' ');
+  }
+  doc.setFont("freesans_normal");
+  return neueZeile(yy, fs, 1);
+}
+
+//----------------------------------------------------------------------------------------------
+function pdf_tabelle(titel: string, kopf: [string, string][], zeilen: string[][], yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+  // Tabelle mit Überschrift; Spaltenbreiten aus dem breitesten Eintrag, bei mehr als 175 mm kleinere Schrift.
+  // Erste Spalte zentriert, die anderen rechtsbündig und als Block unter dem Kopf zentriert; der Kopf wird auf
+  // jeder neuen Seite wiederholt. &nbsp; misst htmlToPdfmake bei Text ohne Tags als sechs Zeichen, daher ersetzt.
+  kopf = kopf.map(([k, t]) => [k.replaceAll('&nbsp;', ' '), t]);
+  let fst = fs;
+  let breiten: number[] = [], zelle: number[] = [];
+  for (; ; fst--) {
+    doc.setFontSize(fst);
+    doc.setFont("freesans_bold");
+    breiten = kopf.map(([k]) => htmlBreite(k) + 4);
+    doc.setFont("freesans_normal");
+    zelle = kopf.map(() => 0);
+    for (const z of zeilen) z.forEach((w, j) => { zelle[j] = Math.max(zelle[j], doc.getTextWidth(w)); });
+    breiten = breiten.map((b, j) => Math.max(b, zelle[j] + 4));
+    if (breiten.reduce((a, b) => a + b, 0) <= 175 || fst <= 7) break;
+  }
+  const rand = breiten.map((b, j) => Math.max(2, (b - zelle[j]) / 2));
+  const lz = zeilenAbstand * (fst * 0.352778);
+  // Überschrift mit Kopf und mindestens drei Zeilen zusammenhalten
+  if (yy + 5 * lz > 270) yy = neueSeite();
+  if (titel) yy = pdf_absatz(titel, yy, links, fs);
+  const tab = new pdf_table(doc, links, breiten);
+  const kopfzeile = () => {
+    doc.setFontSize(fst);
+    doc.setFont("freesans_bold");
+    kopf.forEach(([k], j) => tab.htmlText(k, j, "center", yy));
+    doc.setFont("freesans_normal");
+    yy += lz;
+  };
+  kopfzeile();
+  for (const z of zeilen) {
+    if (yy > 270) { doc.setFontSize(fs); yy = neueSeite(); kopfzeile(); }
+    z.forEach((w, j) => tab.htmlText(w, j, j === 0 ? "center" : "right", yy, rand[j]));
+    yy += lz;
+  }
+  doc.setFontSize(fs);
+  return yy + 0.5 * lz;
+}
+
+//----------------------------------------------------------------------------------------------
+async function pdf_diagramm(svg: string, B: number, H: number, yy: number, links: number, fs: number): Promise<number> {
+  //--------------------------------------------------------------------------------------------
+  // SVG (Pixel B × H) über Canvg als Bild in 170 mm Breite, 2,5-fache Auflösung
+  const breite = 170, hoehe = breite * H / B;
+  if (yy + hoehe > 275) yy = neueSeite();
+  const canvas = document.createElement("canvas");
+  canvas.width = 2.5 * B;
+  canvas.height = 2.5 * H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return yy;
+  const v = Canvg.fromString(ctx, svg);
+  v.resize(2.5 * B, 2.5 * H, 'xMidYMid meet');
+  await v.render();
+  doc.addImage(canvas.toDataURL("image/png", 1), "PNG", links, yy, breite, hoehe, undefined, "FAST");   // FAST = komprimiert
+  doc.setFontSize(fs);
+  return yy + hoehe + 2;
+}
+
+//----------------------------------------------------------------------------------------------
+async function pdf_zeitverlauf(yy: number, links: number, fs: number): Promise<number> {
+  //--------------------------------------------------------------------------------------------
+  // Stufe 5c: dieselben Absätze und Tabellen wie im Ergebnis-Tab, dazu die Diagramme aus dem Kurvenkasten
+  yy = neueZeile(yy, fs, 1);
+  for (const b of zeitverlauf_bericht()) {
+    if (b.art === 'absatz') {
+      yy = pdf_absatz(b.html, yy, links, fs);
+    } else if (b.art === 'tabelle') {
+      yy = neueZeile(yy, fs, 0.5);
+      yy = pdf_tabelle(b.titel, b.kopf, b.zeilen, yy, links, fs);
+    } else {
+      const B = 720, H = 330;
+      const d = zeitverlauf_diagramme(B, H, `width="${B}" height="${H}"`, b.unten);
+      if (d.svg) yy = await pdf_diagramm(d.svg, B, H, yy, links, fs);
+    }
+  }
   return yy;
 }

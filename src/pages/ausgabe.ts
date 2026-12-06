@@ -36,7 +36,7 @@ import {
 
 import { prot_eingabe } from "./prot_eingabe"
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
-import { dyn_modal, zv_erg, zeitverlauf, type TExtrem } from "./zeitverlauf"
+import { dyn_modal, zv_erg, zeitverlauf, type TExtrem, type TZeitfunktion } from "./zeitverlauf"
 
 //---------------------------------------------------------------------------------------------------------------
 // Spalte „Extremwert“ im Tabellenkopf der Schnittgrößen: ohne Überschrift und ohne eigene Hintergrundfarbe
@@ -1742,9 +1742,9 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
 
 
     // Stufe 5c: generalisierte Masse, Beteiligungsfaktoren und effektive modale Massen in x und z
-    const md = dyn_modal
-    if (md) {
-        const kopf = (text: string, title: string) => {
+    const mb = modal_bericht()
+    if (mb) {
+        for (const [text, title] of mb.kopf) {
             // @ts-ignore
             const th = table.tHead.appendChild(document.createElement("th"));
             th.innerHTML = text;
@@ -1752,15 +1752,7 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
             th.setAttribute("class", "table_cell_center");
             row.appendChild(th);
         }
-        kopf("m<sub>n</sub>", msg("generalisierte Masse m = φᵀ M φ (hängt von der Normierung der Eigenform ab)"))
-        kopf("Γ<sub>x</sub>", msg("Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in x"))
-        kopf("Γ<sub>z</sub>", msg("Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in z"))
-        kopf("M*<sub>x</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in x, in % der mitschwingenden Masse"))
-        kopf("M*<sub>z</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in z, in % der mitschwingenden Masse"))
-        kopf("ΣM*<sub>x</sub>&nbsp;[%]", msg("Summe der effektiven modalen Massen in x bis zu dieser Eigenform"))
-        kopf("ΣM*<sub>z</sub>&nbsp;[%]", msg("Summe der effektiven modalen Massen in z bis zu dieser Eigenform"))
     }
-    let sum_x = 0.0, sum_z = 0.0
 
     for (i = 0; i < dyn_neigv; i++) {
 
@@ -1782,15 +1774,8 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
         newCell.appendChild(newText);
         newCell.setAttribute("class", "table_cell_mitte");
 
-        if (md) {
-            const proz = (L: number, M: number) => (M > 0 ? L * L / md.m[i] / M * 100.0 : 0.0)
-            sum_x += proz(md.Lx[i], md.Mtot_x)
-            sum_z += proz(md.Lz[i], md.Mtot_z)
-            const Lmax = Math.max(...md.Lx.map(Math.abs), ...md.Lz.map(Math.abs))
-            const G = (L: number) => myFormat(Math.abs(L) <= 1e-9 * Lmax ? 0.0 : L / md.m[i], 3, 4)
-            const werte = [myFormat(md.m[i], 3, 4, 0), G(md.Lx[i]), G(md.Lz[i]),
-                myFormat(proz(md.Lx[i], md.Mtot_x), 2, 2), myFormat(proz(md.Lz[i], md.Mtot_z), 2, 2), myFormat(sum_x, 2, 2), myFormat(sum_z, 2, 2)]
-            for (const w of werte) {
+        if (mb) {
+            for (const w of mb.zeilen[i]) {
                 newCell = newRow.insertCell(-1);
                 newCell.appendChild(document.createTextNode(w));
                 newCell.setAttribute("class", "table_cell_right");
@@ -1798,15 +1783,11 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
         }
     }
 
-    if (md) {
-        const p = document.createElement("p");
-        p.innerHTML = msg('mitschwingende Masse') + ' M<sub>x</sub> = ' + myFormat(md.Mtot_x, 3, 3) + ' t, M<sub>z</sub> = ' + myFormat(md.Mtot_z, 3, 3) + ' t; '
-            + msg('Normierung') + ': ' + (zeitverlauf.normierung === 'max' ? msg('größte Verschiebung = 1') : msg('generalisierte Masse m = 1'))
-        newDiv?.appendChild(p);
-        if (zv_erg && ((md.Mtot_x > 0 && sum_x < 90.0 && zv_erg.agx) || (md.Mtot_z > 0 && sum_z < 90.0 && zv_erg.agz))) {
-            const h = document.createElement("p");
-            h.innerHTML = msg('Hinweis: die Summe der effektiven modalen Massen in Bebenrichtung ist kleiner als 90 %, eventuell mehr Eigenformen berücksichtigen.')
-            newDiv?.appendChild(h);
+    if (mb) {
+        for (const t of mb.texte) {
+            const p = document.createElement("p");
+            p.innerHTML = t
+            newDiv?.appendChild(p);
         }
     }
 
@@ -1891,6 +1872,104 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
 
 
     ausgabe_zeitverlauf(newDiv)
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function modal_bericht(): { kopf: [string, string][], zeilen: string[][], texte: string[] } | null {
+    //-------------------------------------------------------------------------------------------------------
+    // Stufe 5c: Spalten zur Eigenwerttabelle (generalisierte Masse, Beteiligungsfaktoren, effektive modale Massen)
+    // und Text darunter, für Ergebnis-Tab und PDF
+    const md = dyn_modal
+    if (!md) return null
+    const kopf: [string, string][] = [
+        ["m<sub>n</sub>", msg("generalisierte Masse m = φᵀ M φ (hängt von der Normierung der Eigenform ab)")],
+        ["Γ<sub>x</sub>", msg("Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in x")],
+        ["Γ<sub>z</sub>", msg("Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in z")],
+        ["M*<sub>x</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in x, in % der mitschwingenden Masse")],
+        ["M*<sub>z</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in z, in % der mitschwingenden Masse")],
+        ["ΣM*<sub>x</sub>&nbsp;[%]", msg("Summe der effektiven modalen Massen in x bis zu dieser Eigenform")],
+        ["ΣM*<sub>z</sub>&nbsp;[%]", msg("Summe der effektiven modalen Massen in z bis zu dieser Eigenform")]]
+    const zeilen: string[][] = []
+    let sum_x = 0.0, sum_z = 0.0
+    const Lmax = Math.max(...md.Lx.map(Math.abs), ...md.Lz.map(Math.abs))
+    for (let i = 0; i < dyn_neigv; i++) {
+        const proz = (L: number, M: number) => (M > 0 ? L * L / md.m[i] / M * 100.0 : 0.0)
+        sum_x += proz(md.Lx[i], md.Mtot_x)
+        sum_z += proz(md.Lz[i], md.Mtot_z)
+        const G = (L: number) => myFormat(Math.abs(L) <= 1e-9 * Lmax ? 0.0 : L / md.m[i], 3, 4)
+        zeilen.push([myFormat(md.m[i], 3, 4, 0), G(md.Lx[i]), G(md.Lz[i]),
+            myFormat(proz(md.Lx[i], md.Mtot_x), 2, 2), myFormat(proz(md.Lz[i], md.Mtot_z), 2, 2), myFormat(sum_x, 2, 2), myFormat(sum_z, 2, 2)])
+    }
+    const texte = [msg('mitschwingende Masse') + ' M<sub>x</sub> = ' + myFormat(md.Mtot_x, 3, 3) + ' t, M<sub>z</sub> = ' + myFormat(md.Mtot_z, 3, 3) + ' t; '
+        + msg('Normierung') + ': ' + (zeitverlauf.normierung === 'max' ? msg('größte Verschiebung = 1') : msg('generalisierte Masse m = 1'))]
+    if (zv_erg && ((md.Mtot_x > 0 && sum_x < 90.0 && zv_erg.agx) || (md.Mtot_z > 0 && sum_z < 90.0 && zv_erg.agz))) {
+        texte.push(msg('Hinweis: die Summe der effektiven modalen Massen in Bebenrichtung ist kleiner als 90 %, eventuell mehr Eigenformen berücksichtigen.'))
+    }
+    return { kopf, zeilen, texte }
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function zeitfunktion_text(f: TZeitfunktion, einheit: string): string {
+    //-------------------------------------------------------------------------------------------------------
+    const a = myFormat(f.amplitude, 0, 4) + (einheit ? ' ' + einheit : '')
+    switch (f.form) {
+        case 'sprung': return msg('Sprung') + ', ' + msg('Amplitude') + ' ' + a
+        case 'rechteck': return msg('Rechteckimpuls') + ', ' + msg('Amplitude') + ' ' + a + ', t<sub>d</sub> = ' + myFormat(f.td, 0, 4) + ' s'
+        case 'halbsinus': return msg('Halbsinusimpuls') + ', ' + msg('Amplitude') + ' ' + a + ', t<sub>d</sub> = ' + myFormat(f.td, 0, 4) + ' s'
+        case 'sinus': return msg('Sinus') + ', ' + msg('Amplitude') + ' ' + a + ', T = ' + myFormat(f.td, 0, 4) + ' s, ' + msg(str`${f.perioden} Perioden`)
+        case 'tabelle': {
+            const n = f.tabelle.split('\n').filter((z) => z.trim() !== '').length
+            return msg('Tabelle') + ' ' + msg(str`mit ${n} Punkten`) + (einheit ? ' [' + einheit + ']' : '')
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeitverlauf_lasten_noetig(): boolean {
+    //-------------------------------------------------------------------------------------------------------
+    // braucht der Zeitverlauf Lastfälle (Kraftanregung, Ausschwingen aus Lastfall, Ausgangszustand)?
+    const z = zeitverlauf
+    return z.aktiv && (z.kraft_lf > 0 || z.anfang_lf > 0 || z.ausgang_art !== 'keiner')
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeitverlauf_eingabe_text(): string[] {
+    //-------------------------------------------------------------------------------------------------------
+    // Eingabe des Zeitverlaufs als Zeilen (HTML mit <sub>) für das PDF
+    const z = zeitverlauf
+    if (!z.aktiv) return []
+    const zeilen: string[] = []
+    zeilen.push('Δt = ' + myFormat(z.dt, 0, 6) + ' s, ' + msg('Dauer') + ' ' + myFormat(z.dauer, 0, 4) + ' s; '
+        + msg(str`Tabelle: jeder ${z.tabelle_k}. Zeitschritt`))
+    if (z.daempfung === 'einheitlich') zeilen.push(msg('Dämpfung') + ': ξ = ' + myFormat(z.xi, 0, 3) + ' % ' + msg('in allen Eigenformen'))
+    else if (z.daempfung === 'liste') zeilen.push(msg('Dämpfung') + ' ' + msg('je Eigenform') + ': ξ = ' + z.xi_liste + ' %')
+    else zeilen.push(msg('Dämpfung') + ' Rayleigh C = αM + βK: α = ' + myFormat(z.rayleigh_alpha, 0, 6) + ' 1/s, β = ' + myFormat(z.rayleigh_beta, 0, 6) + ' s')
+    if (z.boden === 'generator') {
+        zeilen.push(msg('Bodenbeschleunigung') + ' a<sub>g' + (z.boden_richtung === 0 ? 'x' : 'z') + '</sub>: ' + zeitfunktion_text(z.boden_f, 'm/s²'))
+    } else if (z.boden === 'datei') {
+        const a = z.akzelerogramm
+        const teile: string[] = []
+        const spitze = (w: number[]) => myFormat(w.reduce((m, x) => Math.max(m, Math.abs(x)), 0.0) * z.faktor, 0, 4)
+        if (a.ax.length > 0) teile.push('max |a<sub>gx</sub>| = ' + spitze(a.ax) + ' m/s²')
+        if (a.az.length > 0) teile.push('max |a<sub>gz</sub>| = ' + spitze(a.az) + ' m/s²')
+        if (a.ux.length > 0) teile.push(msg('mit') + ' u<sub>gx</sub>')
+        if (a.uz.length > 0) teile.push(msg('mit') + ' u<sub>gz</sub>')
+        const dt = a.t.length > 1 ? ', Δt = ' + myFormat(a.t[1] - a.t[0], 0, 6) + ' s' : ''
+        zeilen.push(msg('Bodenbeschleunigung') + ': ' + msg('Aufzeichnung') + ' „' + (a.name || msg('Datei')) + '“, ' + msg(str`${a.t.length} Werte`) + dt
+            + ', ' + msg('Faktor') + ' ' + myFormat(z.faktor, 0, 4) + (teile.length > 0 ? '; ' + teile.join(', ') + ' (' + msg('mit Faktor') + ')' : ''))
+    }
+    if (z.kraft_lf > 0) zeilen.push(msg('Kraftanregung') + ': ' + msg('Lastfall') + ' ' + z.kraft_lf + ' × f(t), f: ' + zeitfunktion_text(z.kraft_f, ''))
+    if (z.anfang_lf > 0) zeilen.push(msg('Ausschwingen aus der statischen Verformung von Lastfall') + ' ' + z.anfang_lf
+        + (z.anfang_knoten !== '' && z.anfang_wert !== 0 ? ', ' + msg('skaliert auf') + ' ' + ['u', 'w', 'φ'][z.anfang_richtung] + ' ' + msg(str`Knoten ${z.anfang_knoten}`)
+            + ' = ' + myFormat(z.anfang_wert, 0, 4) + (z.anfang_richtung === 2 ? ' mrad' : ' mm') : ''))
+    else if (z.anfang_knoten !== '' && z.anfang_wert !== 0) zeilen.push(msg('Ausschwingen aus') + ' ' + ['u', 'w', 'φ'][z.anfang_richtung] + ' '
+        + msg(str`Knoten ${z.anfang_knoten}`) + ' = ' + myFormat(z.anfang_wert, 0, 4) + (z.anfang_richtung === 2 ? ' mrad' : ' mm') + ' (' + msg('Einheitskraft am Knoten') + ')')
+    if (z.boden === 'keine' && z.kraft_lf === 0 && z.anfang_lf === 0 && !(z.anfang_knoten !== '' && z.anfang_wert !== 0)) zeilen.push(msg('keine Anregung'))
+    if (z.ausgang_art !== 'keiner') zeilen.push(msg('Ausgangszustand') + ': ' + (z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')) + ' ' + z.ausgang_nr
+        + ' ' + msg('(statisch, Th. I. O.), überlagert'))
+    zeilen.push(msg('Kontrollknoten') + ': ' + (z.kontrollknoten !== '' ? msg(str`Knoten ${z.kontrollknoten}`) + ', ' + ['u', 'w', 'φ'][z.kontroll_richtung]
+        : msg('Knoten mit der größten Verschiebung')))
+    return zeilen
 }
 
 //-----------------------------------------------------------------------------------------------------------
@@ -2071,36 +2150,57 @@ export function zeitverlauf_ergebnistext(): string[] {
 }
 
 //-----------------------------------------------------------------------------------------------------------
+// Bausteine der Zeitverlaufsausgabe, gemeinsam für Ergebnis-Tab (HTML) und PDF: Absatz (HTML mit <b>, <sub>),
+// Tabelle mit Überschrift (Spaltenkopf [Text, Tooltip]) und Diagramm (nur PDF, wie im Kurvenkasten)
+export type TZVBlock =
+    | { art: 'absatz', html: string }
+    | { art: 'tabelle', titel: string, kopf: [string, string][], zeilen: string[][] }
+    | { art: 'diagramm', unten: TZVUnten }
+
+//-----------------------------------------------------------------------------------------------------------
 function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
     //-------------------------------------------------------------------------------------------------------
-    // Stufe 5c: Zeitverlauf am Kontrollknoten, Extremwerte der Knotenverschiebungen, Lagerreaktionen und
-    // Stabendgrößen mit Zeitpunkt
-    const z = zv_erg
-    if (!z) return
-    const fk = faktor_einheit_kraft
     const absatz = (html: string) => { const p = document.createElement("p"); p.innerHTML = html; newDiv?.appendChild(p); }
-    const tabelle = (kopf: [string, string][], zeilen: string[][]) => {
-        const table = document.createElement("TABLE") as HTMLTableElement;
-        table.setAttribute("class", "output_table");
-        table.style.border = 'none';
-        newDiv?.appendChild(table);
-        const row = table.createTHead().insertRow();
-        for (const [text, title] of kopf) {
-            const th = document.createElement("th");
-            th.innerHTML = text;
-            th.title = title;
-            th.setAttribute("class", "table_cell_center");
-            row.appendChild(th);
-        }
-        for (const zeile of zeilen) {
-            const r = table.insertRow(-1);
-            zeile.forEach((w, j) => {
-                const c = r.insertCell(-1);
-                c.appendChild(document.createTextNode(w));
-                c.setAttribute("class", j === 0 ? "table_cell_center" : "table_cell_right");
-            });
+    for (const b of zeitverlauf_bericht()) {
+        if (b.art === 'absatz') absatz(b.html)
+        else if (b.art === 'tabelle') {
+            absatz(b.titel)
+            const table = document.createElement("TABLE") as HTMLTableElement;
+            table.setAttribute("class", "output_table");
+            table.style.border = 'none';
+            newDiv?.appendChild(table);
+            const row = table.createTHead().insertRow();
+            for (const [text, title] of b.kopf) {
+                const th = document.createElement("th");
+                th.innerHTML = text;
+                th.title = title;
+                th.setAttribute("class", "table_cell_center");
+                row.appendChild(th);
+            }
+            for (const zeile of b.zeilen) {
+                const r = table.insertRow(-1);
+                zeile.forEach((w, j) => {
+                    const c = r.insertCell(-1);
+                    c.appendChild(document.createTextNode(w));
+                    c.setAttribute("class", j === 0 ? "table_cell_center" : "table_cell_right");
+                });
+            }
         }
     }
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeitverlauf_bericht(): TZVBlock[] {
+    //-------------------------------------------------------------------------------------------------------
+    // Stufe 5c: Zeitverlauf am Kontrollknoten, Extremwerte der Knotenverschiebungen, Lagerreaktionen und
+    // Stabendgrößen mit Zeitpunkt, Hüllkurven
+    const z = zv_erg
+    if (!z) return []
+    const fk = faktor_einheit_kraft
+    const bl: TZVBlock[] = []
+    const absatz = (html: string) => { bl.push({ art: 'absatz', html }) }
+    let titel = ''
+    const tabelle = (kopf: [string, string][], zeilen: string[][]) => { bl.push({ art: 'tabelle', titel, kopf, zeilen }) }
     const mit_phi = System === 0
     const st = z.statik
     // Rundungsreste (z. B. -0,000 bei Größen, die nicht angeregt werden) relativ zum Größtwert der Art unterdrücken
@@ -2143,9 +2243,17 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
         absatz(msg('Summe der Lagerkräfte') + ' ΣA<sub>z</sub>: ' + summe(z.Vz))
     }
 
+    // Diagramme wie im Kurvenkasten (nur PDF): u, dazu die Lagerkraftsummen, wenn sie sich mit der Zeit ändern
+    bl.push({ art: 'diagramm', unten: 'u' })
+    for (const [w, u] of [[z.Vx, 'Vx'], [z.Vz, 'Vz']] as [Float64Array, TZVUnten][]) {
+        let lo = Infinity, hi = -Infinity
+        for (const x of w) { if (x < lo) lo = x; if (x > hi) hi = x }
+        if (hi - lo > 1e-6 * Math.max(s_F, 1e-12)) bl.push({ art: 'diagramm', unten: u })
+    }
+
     // Zeitverlauf am Kontrollknoten
     {
-        absatz("<b>" + msg('Zeitverlauf am Kontrollknoten') + "</b> (" + msg(str`jeder ${z.tabelle_k}. Zeitschritt`) + ")")
+        titel = "<b>" + msg('Zeitverlauf am Kontrollknoten') + "</b> (" + msg(str`jeder ${z.tabelle_k}. Zeitschritt`) + ")"
         const e = z.kontroll_richtung === 2 ? 'mrad' : 'mm'
         const kopf: [string, string][] = [['t&nbsp;[s]', msg('Zeit')]]
         if (z.agx) kopf.push(['a<sub>gx</sub>&nbsp;[m/s²]', msg('Bodenbeschleunigung in x')])
@@ -2172,59 +2280,47 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
         tabelle(kopf, zeilen)
     }
 
-    // Extremwerte der Knotenverschiebungen
+    // Extremwerte der Knotenverschiebungen, eine Zeile je Knoten und Größe
     {
-        absatz("<b>" + msg('Extremwerte der Knotenverschiebungen') + "</b> " + msg('(relativ zum Boden, im Knoten-Koordinatensystem)'))
-        const kopf: [string, string][] = [['Node No', msg('Knotennummer')]]
+        titel = "<b>" + msg('Extremwerte der Knotenverschiebungen') + "</b> " + msg('(relativ zum Boden, im Knoten-Koordinatensystem)')
         const namen = mit_phi ? [['u', 'mm'], ['w', 'mm'], ['φ', 'mrad']] : [['u', 'mm'], ['w', 'mm']]
-        for (const [g, e] of namen) {
-            if (st) kopf.push(['stat. ' + g + '&nbsp;[' + e + ']', msg('Anteil des statischen Ausgangszustands')])
-            kopf.push(['max ' + g + '&nbsp;[' + e + ']', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
-                ['min ' + g + '&nbsp;[' + e + ']', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
-        }
-        const zeilen = z.knoten.map((k, i) => {
-            const r = [String(i + 1)]
-            for (let j = 0; j < namen.length; j++) {
+        const kopf: [string, string][] = [['Node No', msg('Knotennummer')], [msg('Größe'), msg('Verschiebung bzw. Verdrehung')]]
+        if (st) kopf.push(['stat.', msg('Anteil des statischen Ausgangszustands')])
+        kopf.push(['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
+        const zeilen: string[][] = []
+        z.knoten.forEach((k, i) => {
+            namen.forEach(([g, e], j) => {
                 const sk = j === 2 ? s_phi : s_u
-                if (st) r.push(fmt_u(st.knoten[i][j], sk))
-                r.push(...ext(k[j], (x) => fmt_u(x, sk), sk))
-            }
-            return r
+                zeilen.push([String(i + 1), g + ' [' + e + ']', ...(st ? [fmt_u(st.knoten[i][j], sk)] : []), ...ext(k[j], (x) => fmt_u(x, sk), sk)])
+            })
         })
         tabelle(kopf, zeilen)
     }
 
-    // Extremwerte der Lagerreaktionen
+    // Extremwerte der Lagerreaktionen, eine Zeile je Lager und Richtung
     {
-        const namen = mit_phi ? [["A<sub>x'</sub>", einheit_kraft], ["A<sub>z'</sub>", einheit_kraft], ['M<sub>y</sub>', einheit_kraft + 'm']]
-            : [["A<sub>x'</sub>", einheit_kraft], ["A<sub>z'</sub>", einheit_kraft]]
+        const namen = mit_phi ? [["Ax'", einheit_kraft], ["Az'", einheit_kraft], ['My', einheit_kraft + 'm']]
+            : [["Ax'", einheit_kraft], ["Az'", einheit_kraft]]
         const zeilen: string[][] = []
         z.lager.forEach((l, i) => {
-            if (!l.slice(0, namen.length).some((e) => e !== null)) return
-            const r = [String(i + 1)]
-            for (let j = 0; j < namen.length; j++) {
-                const e = l[j] as TExtrem | null
-                if (st) r.push(e ? fmt_F(st.lager[i][j]) : '-')
-                if (e) r.push(...ext(e, fmt_F, s_F))
-                else r.push('-', '', '-', '')
-            }
-            zeilen.push(r)
+            namen.forEach(([g, e], j) => {
+                const ex = l[j] as TExtrem | null
+                if (!ex) return
+                zeilen.push([String(i + 1), g + ' [' + e + ']', ...(st ? [fmt_F(st.lager[i][j])] : []), ...ext(ex, fmt_F, s_F)])
+            })
         })
         if (zeilen.length > 0) {
-            absatz("<b>" + msg('Extremwerte der Lagerreaktionen') + "</b> " + msg('im Knoten-Koordinatensystem'))
-            const kopf: [string, string][] = [['Node No', msg('Knotennummer')]]
-            for (const [g, e] of namen) {
-                if (st) kopf.push(['stat. ' + g + '&nbsp;[' + e + ']', msg('Anteil des statischen Ausgangszustands')])
-                kopf.push(['max ' + g + '&nbsp;[' + e + ']', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
-                    ['min ' + g + '&nbsp;[' + e + ']', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
-            }
+            titel = "<b>" + msg('Extremwerte der Lagerreaktionen') + "</b> " + msg('im Knoten-Koordinatensystem')
+            const kopf: [string, string][] = [['Node No', msg('Knotennummer')], [msg('Größe'), msg('Lagerreaktion')]]
+            if (st) kopf.push(['stat.', msg('Anteil des statischen Ausgangszustands')])
+            kopf.push(['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
             tabelle(kopf, zeilen)
         }
     }
 
     // Extremwerte der Stabendgrößen
     {
-        absatz("<b>" + msg('Extremwerte der Stabendgrößen') + "</b>")
+        titel = "<b>" + msg('Extremwerte der Stabendgrößen') + "</b>"
         const kopf: [string, string][] = [['El No', msg('Stabnummer')], [msg('Größe'), msg('Stabendgröße (Gleichgewichtsschnittgrößen, Konvention wie bei den Stabendkräften)')]]
         if (st) kopf.push(['stat.', msg('Anteil des statischen Ausgangszustands')])
         kopf.push(['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
@@ -2260,7 +2356,7 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
                 })
             })
             if (zeilen.length === 0) continue
-            absatz("<b>" + msg(str`Hüllkurve ${g}`) + "</b> " + msg('(max/min über t an den Stellen der Zustandslinie)'))
+            titel = "<b>" + msg(str`Hüllkurve ${g}`) + "</b> " + msg('(max/min über t an den Stellen der Zustandslinie)')
             const kopf: [string, string][] = [['El No', msg('Stabnummer')], ['x&nbsp;[m]', msg('Stelle im Stab')]]
             if (st) kopf.push(['stat.&nbsp;[' + e + ']', msg('Anteil des statischen Ausgangszustands')])
             kopf.push(['max ' + g + '&nbsp;[' + e + ']', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
@@ -2268,4 +2364,5 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
             tabelle(kopf, zeilen)
         }
     }
+    return bl
 }

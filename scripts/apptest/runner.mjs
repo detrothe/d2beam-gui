@@ -1,6 +1,7 @@
 // App-Test d2beam-gui: lädt .d2beam-Dateien per simuliertem Drop (headless Chrome, CDP), rechnet und
 // speichert Protokoll und Ergebnistabellen als Text. Aufruf über lauf.sh.
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 const [,, port, outdir, ...files] = process.argv;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ver = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
@@ -69,10 +70,28 @@ for (const f of files) {
         w.lager.forEach((l, i) => { txt += 'ZVL' + tab + (i + 1) + tab + l.map(f).join(tab) + nl; });
       }
     }
-    return out + nl + '=====RESULTS=====' + nl + txt;
+    // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
+    let pdf = '';
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).pdf)}) {
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/mypdf.ts'));
+      const m = await import(url);
+      let blob = null;
+      window.showSaveFilePicker = async () => ({ name: 'd2beam.pdf', createWritable: async () => ({ write: async (b) => { blob = b; }, close: async () => {} }) });
+      await m.my_jspdf();
+      if (blob) pdf = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+    }
+    return out + nl + '=====RESULTS=====' + nl + txt + (pdf ? '=====PDFDATA=====' + pdf : '');
   })()`);
   const name = f.split('/').pop().replace('.d2beam', '.txt');
-  fs.writeFileSync(`${outdir}/${name}`, String(res));
+  let text = String(res);
+  const ip = text.indexOf('=====PDFDATA=====');
+  if (ip >= 0) {
+    // PDF speichern und als Text (pdftotext -layout) an die Ergebnisse hängen
+    const pdfname = `${outdir}/${name.replace('.txt', '.pdf')}`;
+    fs.writeFileSync(pdfname, Buffer.from(text.slice(ip + 17), 'base64'));
+    text = text.slice(0, ip) + '=====PDF=====\n' + execFileSync('pdftotext', ['-layout', pdfname, '-'], { encoding: 'utf8' });
+  }
+  fs.writeFileSync(`${outdir}/${name}`, text);
   console.log('fertig', name, String(res).length);
 }
 ws.close(); process.exit(0);

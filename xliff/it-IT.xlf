@@ -4100,6 +4100,74 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>max/min-Linien</source>
   <target>linee max/min</target>
 </trans-unit>
+<trans-unit id="s3c37f8f932bdc942">
+  <source>Amplitude</source>
+  <target>ampiezza</target>
+</trans-unit>
+<trans-unit id="sf8a88ee5dffdc989">
+  <source><x id="0" equiv-text="${f.perioden}"/> Perioden</source>
+  <target><x id="0" equiv-text="${f.perioden}"/> periodi</target>
+</trans-unit>
+<trans-unit id="s266baed137ccc804">
+  <source>mit <x id="0" equiv-text="${n}"/> Punkten</source>
+  <target>con <x id="0" equiv-text="${n}"/> punti</target>
+</trans-unit>
+<trans-unit id="sa3e1a8af9a0caaef">
+  <source>Tabelle: jeder <x id="0" equiv-text="${z.tabelle_k}"/>. Zeitschritt</source>
+  <target>tabella: ogni <x id="0" equiv-text="${z.tabelle_k}"/>° passo temporale</target>
+</trans-unit>
+<trans-unit id="se421f6a54ae522fb">
+  <source>in allen Eigenformen</source>
+  <target>in tutti i modi propri</target>
+</trans-unit>
+<trans-unit id="s07f44d1917565175">
+  <source>mit</source>
+  <target>con</target>
+</trans-unit>
+<trans-unit id="sa094d59a483ecce4">
+  <source>Aufzeichnung</source>
+  <target>registrazione</target>
+</trans-unit>
+<trans-unit id="sc4e8cc15ea036408">
+  <source><x id="0" equiv-text="${a.t.length}"/> Werte</source>
+  <target><x id="0" equiv-text="${a.t.length}"/> valori</target>
+</trans-unit>
+<trans-unit id="s586e5e6bfdaa14ee">
+  <source>Faktor</source>
+  <target>fattore</target>
+</trans-unit>
+<trans-unit id="sf3ffd544f1e49828">
+  <source>mit Faktor</source>
+  <target>con fattore</target>
+</trans-unit>
+<trans-unit id="s27867bcbb0d8302b">
+  <source>Ausschwingen aus der statischen Verformung von Lastfall</source>
+  <target>Oscillazione libera dalla deformazione statica del caso di carico</target>
+</trans-unit>
+<trans-unit id="sb2170a331ace808e">
+  <source>skaliert auf</source>
+  <target>scalata a</target>
+</trans-unit>
+<trans-unit id="s79b7f201baece77f">
+  <source>Einheitskraft am Knoten</source>
+  <target>forza unitaria nel nodo</target>
+</trans-unit>
+<trans-unit id="s6ce182b61fa1280b">
+  <source>(statisch, Th. I. O.), überlagert</source>
+  <target>(statico, teoria del 1° ordine), sovrapposto</target>
+</trans-unit>
+<trans-unit id="s28cfe2b1c73a5345">
+  <source>Knoten mit der größten Verschiebung</source>
+  <target>nodo con lo spostamento maggiore</target>
+</trans-unit>
+<trans-unit id="s1dbe20d5fae66791">
+  <source>Verschiebung bzw. Verdrehung</source>
+  <target>spostamento o rotazione</target>
+</trans-unit>
+<trans-unit id="s83b80e29810cd91b">
+  <source>Lagerreaktion</source>
+  <target>reazione vincolare</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

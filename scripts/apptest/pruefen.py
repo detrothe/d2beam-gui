@@ -718,14 +718,14 @@ def zv_stabende(z, el, groesse, j):
     return zahl(next(r for r in rows if r[0] == el and r[1].startswith(groesse))[j])
 
 
-def zv_knoten(z, knoten, j):
-    kopf, rows = tabelle_mit_kopf(z, 'Extremwerte der Knotenverschiebungen')
-    return zahl(next(r for r in rows if r[0] == str(knoten))[j])
+def zv_knoten(z, knoten, groesse, spalte):
+    """Extremwerttabelle der Knotenverschiebungen (eine Zeile je Knoten und Größe, z. B. 'u [mm]')"""
+    return zv_spalte(z, 'Extremwerte der Knotenverschiebungen', (str(knoten), groesse), spalte)
 
 
-def zv_lager(z, knoten, j):
-    kopf, rows = tabelle_mit_kopf(z, 'Extremwerte der Lagerreaktionen')
-    return zahl(next(r for r in rows if r[0] == str(knoten))[j])
+def zv_lager(z, knoten, groesse, spalte):
+    """Extremwerttabelle der Lagerreaktionen (eine Zeile je Lager und Richtung, z. B. 'My [kNm]')"""
+    return zv_spalte(z, 'Extremwerte der Lagerreaktionen', (str(knoten), groesse), spalte)
 
 
 def zv_zustand(z, t, art, nr, j):
@@ -781,10 +781,10 @@ for _m, _muster, _soll, _tol in (
     _text = re.sub(r'\\\(|\\\)', '', re.sub(r'\(\[[^]]*\]\+\)|\[[^]]*\]\+', '…', _muster))
     PRUEFUNGEN.append((_m, 'Text: ' + _text, _soll, _tol, lambda z, mu=_muster: zv_text(z, mu)))
 PRUEFUNGEN.append(('t28a_zv_sprung', 'min Ma = -4 k max w [kNm]', -74.178, 0.003, lambda z: zv_stabende(z, '1', 'Ma', 4)))
-PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'max My Fuß = -min Σ F_i x_i [kNm]', 1795.643, 0.01, lambda z: zv_lager(z, 1, 9)))
-PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'min My Fuß = -max Σ F_i x_i [kNm]', -1705.687, 0.01, lambda z: zv_lager(z, 1, 11)))
-PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'max u Mitte [mm]', 127.6322, 0.0015, lambda z: zv_knoten(z, 2, 1)))
-PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'min u Mitte [mm]', -133.4288, 0.0015, lambda z: zv_knoten(z, 2, 3)))
+PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'max My Fuß = -min Σ F_i x_i [kNm]', 1795.643, 0.01, lambda z: zv_lager(z, 1, 'My [kNm]', 'max')))
+PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'min My Fuß = -max Σ F_i x_i [kNm]', -1705.687, 0.01, lambda z: zv_lager(z, 1, 'My [kNm]', 'min')))
+PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'max u Mitte [mm]', 127.6322, 0.0015, lambda z: zv_knoten(z, 2, 'u [mm]', 'max')))
+PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'min u Mitte [mm]', -133.4288, 0.0015, lambda z: zv_knoten(z, 2, 'u [mm]', 'min')))
 for _m, _nr, _sp, _soll in (('t28a_zv_sprung', 1, 'ΣM*z [%]', 100.0),
                             ('t28d_zv_stuetze_aufzeichnung', 1, 'Γx', 4.7485), ('t28d_zv_stuetze_aufzeichnung', 2, 'Γx', 2.7298),
                             ('t28d_zv_stuetze_aufzeichnung', 1, 'M*x [%]', 75.16), ('t28d_zv_stuetze_aufzeichnung', 2, 'M*x [%]', 24.84),
@@ -804,11 +804,11 @@ def zv_spalte(z, titel, schluessel, spalte):
 # t28f: statischer Ausgangszustand Kombination 1 (Streckenlast, Kopflast), Hüllkurven an Stellen im Stab
 _F = 't28f_zv_ausgangszustand'
 for _titel, _schl, _sp, _soll, _tol, _text in (
-        ('Extremwerte der Knotenverschiebungen', ('3',), 'stat. u [mm]', 14.25, 0.0015, 'statisch u Kopf [mm]'),
-        ('Extremwerte der Knotenverschiebungen', ('2',), 'stat. u [mm]', 4.7344, 0.0015, 'statisch u Mitte [mm]'),
-        ('Extremwerte der Knotenverschiebungen', ('3',), 'max u [mm]', 406.9241, 0.01, 'max u Kopf = t28d + statisch [mm]'),
-        ('Extremwerte der Lagerreaktionen', ('1',), 'stat. My [kNm]', -66.0, 0.006, 'statisch Fußmoment [kNm]'),
-        ('Extremwerte der Lagerreaktionen', ('1',), 'min My [kNm]', -1771.6869, 0.01, 'min Fußmoment [kNm]'),
+        ('Extremwerte der Knotenverschiebungen', ('3', 'u [mm]'), 'stat.', 14.25, 0.0015, 'statisch u Kopf [mm]'),
+        ('Extremwerte der Knotenverschiebungen', ('2', 'u [mm]'), 'stat.', 4.7344, 0.0015, 'statisch u Mitte [mm]'),
+        ('Extremwerte der Knotenverschiebungen', ('3', 'u [mm]'), 'max', 406.9241, 0.01, 'max u Kopf = t28d + statisch [mm]'),
+        ('Extremwerte der Lagerreaktionen', ('1', 'My [kNm]'), 'stat.', -66.0, 0.006, 'statisch Fußmoment [kNm]'),
+        ('Extremwerte der Lagerreaktionen', ('1', 'My [kNm]'), 'min', -1771.6869, 0.01, 'min Fußmoment [kNm]'),
         ('Extremwerte der Stabendgrößen', ('1', 'Na [kN]'), 'max', -100.0, 0.006, 'Na = -Pz, ohne dynamischen Anteil [kN]'),
         ('Hüllkurve M', ('1', 1.5), 'max M [kNm]', 1194.2894, 0.01, 'Hülle M Stab 1, x = 1,5 m: max [kNm]'),
         ('Hüllkurve M', ('1', 1.5), 'min M [kNm]', -1232.0216, 0.01, 'Hülle M Stab 1, x = 1,5 m: min [kNm]'),
@@ -823,6 +823,46 @@ PRUEFUNGEN.append((_F, 'Text: Ausgangszustand Kombination 1', 1.0, 0.0,
                    lambda z: 1.0 if any(r.startswith('## Ausgangszustand: Kombination 1') for r in z) else 0.0))
 PRUEFUNGEN.append((_F, 'Zustand t = 1.54 s: u Kopf mit statischem Anteil [m]', 0.3598246, 2e-6, lambda z: zv_zustand(z, 1.54, 'ZVK', 3, 0)))
 PRUEFUNGEN.append((_F, 'Zustand t = 1.54 s: Fußmoment mit statischem Anteil [kNm]', -1615.8870, 0.002, lambda z: zv_zustand(z, 1.54, 'ZVL', 1, 2)))
+
+# t28f, PDF-Ausdruck (runner.mjs: apptest.pdf, Text mit pdftotext -layout nach '=====PDF====='): dieselben Werte
+def pdf_zeilen(z):
+    return z[z.index('=====PDF=====') + 1:] if '=====PDF=====' in z else []
+
+
+def pdf_wert(z, titel, schluessel, j):
+    """PDF-Text: nach der Zeile, die mit titel beginnt, die erste Zeile, deren Wörter mit schluessel beginnen; Wort j"""
+    zeilen = pdf_zeilen(z)
+    i = next(i for i, r in enumerate(zeilen) if r.strip().startswith(titel))
+    for r in zeilen[i + 1:]:
+        w = r.split()
+        if w[:len(schluessel)] == list(schluessel):
+            return zahl(w[j])
+    raise ValueError(f'PDF: {titel} {schluessel} fehlt')
+
+
+for _titel, _schl, _j, _soll, _tol, _text in (
+        ('Extremwerte der Knotenverschiebungen', ('3', 'u', '[mm]'), 3, 14.25, 0.0015, 'statisch u Kopf [mm]'),
+        ('Extremwerte der Knotenverschiebungen', ('3', 'u', '[mm]'), 4, 406.9241, 0.01, 'max u Kopf [mm]'),
+        ('Extremwerte der Lagerreaktionen', ('1', 'My', '[kNm]'), 3, -66.0, 0.006, 'statisch Fußmoment [kNm]'),
+        ('Extremwerte der Lagerreaktionen', ('1', 'My', '[kNm]'), 6, -1771.6869, 0.01, 'min Fußmoment [kNm]'),
+        ('Hüllkurve M', ('1', '1,50'), 3, 1194.2894, 0.01, 'Hülle M Stab 1, x = 1,5 m: max [kNm]'),
+        ('Hüllkurve M', ('1', '1,50'), 5, -1232.0216, 0.01, 'Hülle M Stab 1, x = 1,5 m: min [kNm]'),
+        ('Hüllkurve V', ('2', '1,50'), 3, 234.6755, 0.01, 'Hülle V Stab 2, x = 1,5 m: max [kN]'),
+        ('Eigenwerte', ('1',), 4, 4.7485, 0.0011, 'Eigenform 1: Γx'),
+        ('Zeitverlauf am Kontrollknoten', ('1,600',), 3, 406.924, 0.0015, 'u Kopf bei t = 1,6 s [mm]')):
+    PRUEFUNGEN.append((_F, 'PDF: ' + _text, _soll, _tol, lambda z, ti=_titel, sc=_schl, j=_j: pdf_wert(z, ti, sc, j)))
+for _muster, _text in ((r'^Ausgangszustand: Kombination 1 \(statisch, Th\. I\. O\.\), überlagert', 'Eingabe Ausgangszustand'),
+                       (r'^Dämpfung Rayleigh', 'Eingabe Dämpfung'),
+                       (r'^Bodenbeschleunigung: Aufzeichnung „synthetisch“, 201 Werte', 'Eingabe Aufzeichnung'),
+                       (r'^Knotenlasten$', 'Lasten bei Dynamik gedruckt (Ausgangszustand braucht sie)'),
+                       (r'^Kombinationen und Last-Multiplikatoren', 'Kombinationen bei Dynamik gedruckt'),
+                       (r'^max u Knoten 3 = 406,924 mm bei t = 1,600 s', 'Ergebnistext max u')):
+    PRUEFUNGEN.append((_F, 'PDF-Text: ' + _text, 1.0, 0.0,
+                       lambda z, mu=_muster: 1.0 if any(re.search(mu, r.strip()) for r in pdf_zeilen(z)) else 0.0))
+
+PRUEFUNGEN.append(('t28a_zv_sprung', 'PDF-Text: Eingabe Kraftanregung', 1.0, 0.0,
+                   lambda z: 1.0 if any(r.strip().startswith('Kraftanregung: Lastfall 1 × f(t), f: Sprung, Amplitude 1') for r in pdf_zeilen(z)) else 0.0))
+PRUEFUNGEN.append(('t28a_zv_sprung', 'PDF: max w bei t = 0,2 s [mm]', 8.2017, 0.0015, lambda z: pdf_wert(z, 'Zeitverlauf am Kontrollknoten', ('0,200',), 2)))
 
 # t28g: Zustand zu einem Zeitpunkt (Grafik), Sollwerte aus RK4 wie t28d
 for _t, _werte in ((1.54, (('ZVK', 3, 0, 345.5746e-3, 'u Kopf [m]'), ('ZVK', 2, 0, 114.1021e-3, 'u Mitte [m]'),

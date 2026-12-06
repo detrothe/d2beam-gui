@@ -4100,6 +4100,74 @@ The file is saved in the default download folder</target>
   <source>max/min-Linien</source>
   <target>max/min lines</target>
 </trans-unit>
+<trans-unit id="s3c37f8f932bdc942">
+  <source>Amplitude</source>
+  <target>amplitude</target>
+</trans-unit>
+<trans-unit id="sf8a88ee5dffdc989">
+  <source><x id="0" equiv-text="${f.perioden}"/> Perioden</source>
+  <target><x id="0" equiv-text="${f.perioden}"/> periods</target>
+</trans-unit>
+<trans-unit id="s266baed137ccc804">
+  <source>mit <x id="0" equiv-text="${n}"/> Punkten</source>
+  <target>with <x id="0" equiv-text="${n}"/> points</target>
+</trans-unit>
+<trans-unit id="sa3e1a8af9a0caaef">
+  <source>Tabelle: jeder <x id="0" equiv-text="${z.tabelle_k}"/>. Zeitschritt</source>
+  <target>table: every <x id="0" equiv-text="${z.tabelle_k}"/>th time step</target>
+</trans-unit>
+<trans-unit id="se421f6a54ae522fb">
+  <source>in allen Eigenformen</source>
+  <target>in all mode shapes</target>
+</trans-unit>
+<trans-unit id="s07f44d1917565175">
+  <source>mit</source>
+  <target>with</target>
+</trans-unit>
+<trans-unit id="sa094d59a483ecce4">
+  <source>Aufzeichnung</source>
+  <target>record</target>
+</trans-unit>
+<trans-unit id="sc4e8cc15ea036408">
+  <source><x id="0" equiv-text="${a.t.length}"/> Werte</source>
+  <target><x id="0" equiv-text="${a.t.length}"/> values</target>
+</trans-unit>
+<trans-unit id="s586e5e6bfdaa14ee">
+  <source>Faktor</source>
+  <target>factor</target>
+</trans-unit>
+<trans-unit id="sf3ffd544f1e49828">
+  <source>mit Faktor</source>
+  <target>with factor</target>
+</trans-unit>
+<trans-unit id="s27867bcbb0d8302b">
+  <source>Ausschwingen aus der statischen Verformung von Lastfall</source>
+  <target>Free vibration from the static deformation of load case</target>
+</trans-unit>
+<trans-unit id="sb2170a331ace808e">
+  <source>skaliert auf</source>
+  <target>scaled to</target>
+</trans-unit>
+<trans-unit id="s79b7f201baece77f">
+  <source>Einheitskraft am Knoten</source>
+  <target>unit force at the node</target>
+</trans-unit>
+<trans-unit id="s6ce182b61fa1280b">
+  <source>(statisch, Th. I. O.), überlagert</source>
+  <target>(static, 1st order theory), superimposed</target>
+</trans-unit>
+<trans-unit id="s28cfe2b1c73a5345">
+  <source>Knoten mit der größten Verschiebung</source>
+  <target>node with the largest displacement</target>
+</trans-unit>
+<trans-unit id="s1dbe20d5fae66791">
+  <source>Verschiebung bzw. Verdrehung</source>
+  <target>displacement or rotation</target>
+</trans-unit>
+<trans-unit id="s83b80e29810cd91b">
+  <source>Lagerreaktion</source>
+  <target>support reaction</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

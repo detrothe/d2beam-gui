@@ -4100,6 +4100,74 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>max/min-Linien</source>
   <target>lignes max/min</target>
 </trans-unit>
+<trans-unit id="s3c37f8f932bdc942">
+  <source>Amplitude</source>
+  <target>amplitude</target>
+</trans-unit>
+<trans-unit id="sf8a88ee5dffdc989">
+  <source><x id="0" equiv-text="${f.perioden}"/> Perioden</source>
+  <target><x id="0" equiv-text="${f.perioden}"/> périodes</target>
+</trans-unit>
+<trans-unit id="s266baed137ccc804">
+  <source>mit <x id="0" equiv-text="${n}"/> Punkten</source>
+  <target>avec <x id="0" equiv-text="${n}"/> points</target>
+</trans-unit>
+<trans-unit id="sa3e1a8af9a0caaef">
+  <source>Tabelle: jeder <x id="0" equiv-text="${z.tabelle_k}"/>. Zeitschritt</source>
+  <target>tableau : chaque <x id="0" equiv-text="${z.tabelle_k}"/>e pas de temps</target>
+</trans-unit>
+<trans-unit id="se421f6a54ae522fb">
+  <source>in allen Eigenformen</source>
+  <target>dans tous les modes propres</target>
+</trans-unit>
+<trans-unit id="s07f44d1917565175">
+  <source>mit</source>
+  <target>avec</target>
+</trans-unit>
+<trans-unit id="sa094d59a483ecce4">
+  <source>Aufzeichnung</source>
+  <target>enregistrement</target>
+</trans-unit>
+<trans-unit id="sc4e8cc15ea036408">
+  <source><x id="0" equiv-text="${a.t.length}"/> Werte</source>
+  <target><x id="0" equiv-text="${a.t.length}"/> valeurs</target>
+</trans-unit>
+<trans-unit id="s586e5e6bfdaa14ee">
+  <source>Faktor</source>
+  <target>facteur</target>
+</trans-unit>
+<trans-unit id="sf3ffd544f1e49828">
+  <source>mit Faktor</source>
+  <target>avec facteur</target>
+</trans-unit>
+<trans-unit id="s27867bcbb0d8302b">
+  <source>Ausschwingen aus der statischen Verformung von Lastfall</source>
+  <target>Oscillation libre à partir de la déformation statique du cas de charge</target>
+</trans-unit>
+<trans-unit id="sb2170a331ace808e">
+  <source>skaliert auf</source>
+  <target>mise à l’échelle sur</target>
+</trans-unit>
+<trans-unit id="s79b7f201baece77f">
+  <source>Einheitskraft am Knoten</source>
+  <target>force unitaire au nœud</target>
+</trans-unit>
+<trans-unit id="s6ce182b61fa1280b">
+  <source>(statisch, Th. I. O.), überlagert</source>
+  <target>(statique, théorie du 1er ordre), superposé</target>
+</trans-unit>
+<trans-unit id="s28cfe2b1c73a5345">
+  <source>Knoten mit der größten Verschiebung</source>
+  <target>nœud avec le plus grand déplacement</target>
+</trans-unit>
+<trans-unit id="s1dbe20d5fae66791">
+  <source>Verschiebung bzw. Verdrehung</source>
+  <target>déplacement ou rotation</target>
+</trans-unit>
+<trans-unit id="s83b80e29810cd91b">
+  <source>Lagerreaktion</source>
+  <target>réaction d’appui</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

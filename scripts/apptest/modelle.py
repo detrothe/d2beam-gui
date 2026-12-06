@@ -479,6 +479,7 @@ def sdof(name, last=True):
     if last: m.knotenlast(b, 1, 0.0, 10.0)
     return m
 m = sdof("t28a"); m.d["zeitverlauf"] = zv(kraft_lf=1, dt=0.01, dauer=1.0, tabelle_k=5, kontrollknoten="2", kontroll_richtung=1)
+m.d["apptest"] = {"pdf": True}
 m.save("t28a_zv_sprung.d2beam")
 m = sdof("t28b"); m.d["zeitverlauf"] = zv(anfang_lf=1, anfang_knoten="2", anfang_richtung=1, anfang_wert=10.0, xi=2.0,
                                           dt=0.01, dauer=1.0, tabelle_k=5, kontrollknoten="2", kontroll_richtung=1)
@@ -520,7 +521,7 @@ m.streckenlast(s1, 1, 3, 2.0, 2.0); m.streckenlast(s2, 1, 3, 2.0, 2.0); m.knoten
 m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=akz_t28d(), faktor=1.5, daempfung="rayleigh", rayleigh_alpha=0.3,
     rayleigh_beta=0.002, dt=0.01, dauer=4.0, tabelle_k=20, kontrollknoten="3", kontroll_richtung=0,
     ausgang_art="kombination", ausgang_nr=1)
-m.d["apptest"] = {"zv_zeiten": [1.54]}
+m.d["apptest"] = {"zv_zeiten": [1.54], "pdf": True}
 m.save("t28f_zv_ausgangszustand.d2beam")
 # t28g: wie t28d, Bodenverschiebung endet nicht bei null (wird nach dem Ende gehalten); Zustand zu einzelnen
 #       Zeitpunkten wie in der Grafik (runner.mjs: apptest.zv_zeiten)

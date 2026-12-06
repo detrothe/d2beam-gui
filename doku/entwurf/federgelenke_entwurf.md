@@ -522,7 +522,25 @@ ohne Lastfall: Fehlermeldung im Dialog bzw. Hinweis beim Rechnen. Test t28h (wie
   Hüllkurven max (dunkelblau) und min (dunkelrot) zu N, V, M. Im Kurvenkasten liegt bei Ausgangszustand u_stat als
   grün gestrichelte Waagerechte.
 
-Offen für Schritt 2: Zeitverlauf im PDF-Ausdruck (Teil 4).
+**Umsetzung Stufe 5c, Schritt 2, Teil 4 – PDF (6. Dezember 2026):** Zeitverlauf im Ausdruck.
+
+- Ergebnis-Tab und PDF nutzen dieselben Bausteine: `zeitverlauf_bericht()` in `ausgabe.ts` liefert Absätze,
+  Tabellen (Überschrift, Kopf mit Tooltip, Zeilen) und Diagramme; das HTML stellt sie dar (Diagramme nicht, die
+  stehen im Kurvenkasten), `pdf_zeitverlauf()` in `mypdf.ts` druckt sie. Ebenso `modal_bericht()` für die
+  Spalten m_n, Γ, M* der Eigenwerttabelle und den Text darunter.
+- Extremwerte der Knotenverschiebungen und Lagerreaktionen in Zeilenform (eine Zeile je Knoten und Größe, Spalten
+  stat./max/t/min/t), damit sie auf A4 hoch passen – im Ergebnis-Tab ebenso.
+- Eingabe: Block „Zeitverlauf“ nach den Massen (`zeitverlauf_eingabe_text()`: Zeit, Dämpfung, Anregung,
+  Ausschwingen, Ausgangszustand, Kontrollknoten). Lasten, Lastfälle und Kombinationen werden bei Dynamik gedruckt,
+  wenn der Zeitverlauf sie braucht (Kraftanregung, Ausschwingen aus Lastfall, Ausgangszustand).
+- Diagramme: SVG aus `zeitverlauf_diagramme` über Canvg als Bild (170 mm breit): u mit u_g, u + u_g, u_stat, dazu
+  ΣA_x bzw. ΣA_z, wenn sie sich mit der Zeit ändern.
+- PDF-Tabellen (`pdf_tabelle`): Spaltenbreite aus dem breitesten Eintrag, Schrift bis 7 pt kleiner, wenn sie
+  breiter als 175 mm wird, Zahlen als Block unter dem Kopf zentriert, Kopf auf jeder Seite wiederholt. Bilder
+  komprimiert (`FAST`), auch das Systembild (vorher einige MB je Bild).
+- App-Test: Modell-Feld `apptest.pdf` (t28a, t28f): runner.mjs fängt den Speichern-Dialog ab, speichert das PDF
+  und hängt den Text aus `pdftotext -layout` an; geprüft werden Eingabezeilen, Tabellenwerte und Texte.
+
 
 # Eingabe
 
@@ -614,7 +632,7 @@ Neue Version 7:
 | 4a | Wegsteuerung (Kontrollknoten), fallende Äste – umgesetzt, App-Test t24 | Polygon mit fallendem Ast, Kurve über das Maximum |
 | 5a | Hysterese für Polygon-Kennlinien: Masing (kinematisch, mit Gedächtnis) und Takeda (Steifigkeitsabbau) – umgesetzt, App-Test t27 | eigene Nachrechnung der Regeln, elastisch-plastisches Polygon mit Masing = Typ elastisch-plastisch |
 | 5b | Zyklischer Pushover: Wegsteuerung auf eine Liste von Zielverschiebungen – umgesetzt, App-Test t27 | Kragarm zyklisch, Handrechnung der Schleife |
-| 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1, Schritt 2 Teil 1/2 (Zeitpunkt, Abspielen, absolute Bewegung) und Teil 3 (Ausgangszustand, Hüllkurven, Grafik) umgesetzt (Abschnitt „Zeitverlauf linear modal“), Teil 4 (PDF) offen | App-Test t28 |
+| 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1, Schritt 2 Teil 1/2 (Zeitpunkt, Abspielen, absolute Bewegung) Teil 3 (Ausgangszustand, Hüllkurven, Grafik) und Teil 4 (PDF) umgesetzt (Abschnitt „Zeitverlauf linear modal“) | App-Test t28 |
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Ritz-Vektoren, Federkräfte als Pseudolasten) | später |
 | – | Bauzustände (Systemänderung in der Kette) | später |
 
