@@ -1,5 +1,5 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
-import { ist_standard, kombination_nl, kontrollknoten_index } from './kombination_nl';
+import { bau_aus_el, bau_ein_el, bau_eingabestaebe, ist_standard, kombination_nl, kontrollknoten_index, stabliste } from './kombination_nl';
 import { zeitverlauf, zv_index, ausschwingen_aktiv } from './zeitverlauf';
 import { el_name, set_elementnamen } from './elementnamen';
 import { msg, str } from '@lit/localize';
@@ -14,7 +14,7 @@ import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_draw_ele
 import { CADNodes } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knoten, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
 import {
-    element, eload, FACHWERK, matprop_flag, matprop_zv, THIIO_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
+    element, eload, FACHWERK, matprop_flag, nkombinationen, matprop_zv, THIIO_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
     nodeDisp0,
     nstreckenlasten, ntemperaturlasten, set_maxBettung, set_maxU_node, set_neinzellasten, set_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nelemTotal, set_neloads, set_nkombinationen,
     set_nlastfaelle, set_nloads, set_nnodalMass, set_nNodeDisps, set_nnodes, set_nnodesTotal, set_nspannschloesser, set_nstabvorverfomungen, set_nstreckenlasten, set_ntemperaturlasten, set_ntotalEloads, set_nvorspannungen, stabvorverformung, System, TElement, TElLoads, TLoads, TMass, TNode,
@@ -836,6 +836,50 @@ export function cad_rechnen() {
             }
             kontrollknoten_index.push(index)
         }
+        //              B a u p h a s e n   (Stufe 6a): Eingabestäbe -> FE-Stäbe
+        bau_ein_el.length = 0; bau_aus_el.length = 0; bau_eingabestaebe.length = 0
+        const nr_zu_plan = new Map<number, TTeilPlan>()
+        for (const plan of plaene) nr_zu_plan.set(plan.obj.elNo, plan)
+        for (const plan of plaene) {
+            const n = plan.xs.length - 1
+            bau_eingabestaebe.push({ elNo: plan.obj.elNo, knoten: plan.nod.slice(0, n + 1), elemente: Array.from({ length: n }, (_, k) => plan.elem0 + k) })
+        }
+        const bau_setzen = (text: string, i: number, ziel: number[], was: string) => {
+            const nummern = stabliste(text)
+            if (nummern === null) {
+                write(msg(str`Kombination ${i + 1}: die Stabliste „${text}“ (${was}) ist ungültig`))
+                fatal_error = true; anzahl_fehler_cad++; return
+            }
+            for (const nr of nummern) {
+                const plan = nr_zu_plan.get(nr)
+                if (!plan) {
+                    write(msg(str`Kombination ${i + 1}: den Stab ${nr} (${was}) gibt es nicht`))
+                    fatal_error = true; anzahl_fehler_cad++; continue
+                }
+                for (let k = 0; k < plan.xs.length - 1; k++) {
+                    const ie = plan.elem0 + k
+                    if (ziel[ie] !== undefined && ziel[ie] >= 0 && ziel[ie] !== i) {
+                        write(msg(str`Stab ${nr} wird in mehreren Bauphasen ${was} (Kombination ${ziel[ie] + 1} und ${i + 1})`))
+                        fatal_error = true; anzahl_fehler_cad++; break
+                    }
+                    ziel[ie] = i
+                }
+            }
+        }
+        for (let ie = 0; ie < nelem; ie++) { bau_ein_el.push(-1); bau_aus_el.push(-1) }
+        for (let i = 0; i < Math.min(kombination_nl.length, nkombinationen); i++) {
+            const k = kombination_nl[i]
+            if (!k.bauphase) continue
+            bau_setzen(k.stab_ein, i, bau_ein_el, msg('eingebaut'))
+            bau_setzen(k.stab_aus, i, bau_aus_el, msg('ausgebaut'))
+        }
+        for (let ie = 0; ie < nelem; ie++) {
+            if (bau_ein_el[ie] >= 0 && bau_aus_el[ie] >= 0 && bau_aus_el[ie] <= bau_ein_el[ie]) {
+                write(msg(str`Element ${el_name(ie)}: wird in Kombination ${bau_aus_el[ie] + 1} ausgebaut, aber erst in Kombination ${bau_ein_el[ie] + 1} eingebaut`))
+                fatal_error = true; anzahl_fehler_cad++
+            }
+        }
+
         if (THIIO_flag === 0 && matprop_flag === 0 && kombination_nl.some((k) => !ist_standard(k))) {
             write(msg('Hinweis: Ausgangszustand und Laststeigerung der Kombinationen gelten nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften, die Kombinationen werden hier überlagert.'))
         }

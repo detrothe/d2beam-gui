@@ -62,6 +62,12 @@ export class CTimoshenko_beam extends CElement {
     dz = 0.0
     normalkraft = 0.0
     lm: number[] = Array(10).fill(-2)
+    // Bauzustände (Stufe 6a): Verschiebungen der Freiheitsgrade beim Einbau, Versatz der Stabenden, Zeilen von S·T
+    u_akt: number[] = []
+    bau_verschoben = false
+    bau_versatz: number[] = [0.0, 0.0, 0.0, 0.0]
+    bau_lage: number[] = [0.0, 0.0, 0.0, 0.0]
+    r_ST: number[][] = []
     gelenk: number[] = [0, 0, 0, 0, 0, 0]
     nGelenke = 0
     // Federgelenke: Feder zwischen Gelenkfreiheitsgrad und Knoten, s = b^T u (u: Freiheitsgrade des Elements)
@@ -247,6 +253,8 @@ export class CTimoshenko_beam extends CElement {
         this.aL = element[ielem].aL
         this.aR = element[ielem].aR
         this.k_0 = element[ielem].k_0
+        this.bau_versatz = [0.0, 0.0, 0.0, 0.0]
+        this.bau_lage = [0.0, 0.0, 0.0, 0.0]
 
         this.dx = x2 - x1;
         this.dz = z2 - z1;
@@ -313,111 +321,12 @@ export class CTimoshenko_beam extends CElement {
             this.mass_gesamt = this.mue * this.sl
         }
 
-        let cophi = node[this.nod1].co
-        let siphi = node[this.nod1].si
-
-        let t00 = this.cosinus * cophi - this.sinus * siphi    //this.cosinus
-        let t01 = this.sinus * cophi + this.cosinus * siphi    //this.sinus
-        let t10 = -t01
-        let t11 = t00
-
-        ind = 5;
-        if (this.gelenk[0] > 0) {
-            ind++;
-            this.transU[0][ind] = 1.0
-            this.transF[ind][0] = 1.0
-        } else {
-            this.transU[0][0] = t00 // this.cosinus
-            this.transU[0][1] = t01 // this.sinus
-            this.transF[0][0] = t00 // this.cosinus
-            this.transF[1][0] = t01 // this.sinus
-        }
-        if (this.gelenk[1] > 0) {
-            ind++;
-            this.transU[1][ind] = 1.0
-            this.transF[ind][1] = 1.0
-        } else {
-            this.transU[1][0] = t10  // -this.sinus
-            this.transU[1][1] = t11  // this.cosinus
-            this.transF[0][1] = t10  // -this.sinus
-            this.transF[1][1] = t11  // this.cosinus
-            this.transU[1][2] = -this.aL
-            this.transF[2][1] = -this.aL
-        }
-        if (this.gelenk[2] > 0) {
-            ind++;
-            this.transU[2][ind] = 1.0
-            this.transF[ind][2] = 1.0
-        } else {
-            this.transU[2][2] = 1.0
-            this.transF[2][2] = 1.0
-        }
-
-        cophi = node[this.nod2].co
-        siphi = node[this.nod2].si
-
-        let t33 = this.cosinus * cophi - this.sinus * siphi    //this.cosinus
-        let t34 = this.sinus * cophi + this.cosinus * siphi    //this.sinus
-        let t43 = -t34
-        let t44 = t33
-
-        if (this.gelenk[3] > 0) {
-            ind++;
-            this.transU[3][ind] = 1.0
-            this.transF[ind][3] = 1.0
-        } else {
-            this.transU[3][3] = t33  // this.cosinus
-            this.transU[3][4] = t34  // this.sinus
-            this.transF[3][3] = t33  // this.cosinus
-            this.transF[4][3] = t34  // this.sinus
-        }
-        if (this.gelenk[4] > 0) {
-            ind++;
-            this.transU[4][ind] = 1.0
-            this.transF[ind][4] = 1.0
-
-        } else {
-            this.transU[4][3] = t43  // -this.sinus
-            this.transU[4][4] = t44  // this.cosinus
-            this.transF[3][4] = t43  // -this.sinus
-            this.transF[4][4] = t44  // this.cosinus
-            this.transU[4][5] = this.aR
-            this.transF[5][4] = this.aR
-        }
-        if (this.gelenk[5] > 0) {
-            ind++;
-            this.transU[5][ind] = 1.0
-            this.transF[ind][5] = 1.0
-        } else {
-            this.transU[5][5] = 1.0
-            this.transF[5][5] = 1.0
-        }
-
-        // Kraefte global am Knoten -> lokal am elastischen Stabende: TfG2L = S^-T * T (S = starres Ende).
-        // Unabhaengig von den Gelenken immer voll besetzt, da Fx, Fz auch bei N- oder V-Gelenk
-        // Anteile der jeweils anderen lokalen Kraft enthalten (schräger Stab, gedrehtes Lager).
-        this.TfG2L[0][0] = t00
-        this.TfG2L[0][1] = t01
-        this.TfG2L[1][0] = t10
-        this.TfG2L[1][1] = t11
-        this.TfG2L[2][0] = this.aL * t10
-        this.TfG2L[2][1] = this.aL * t11
-        this.TfG2L[2][2] = 1.0
-
-        this.TfG2L[3][3] = t33
-        this.TfG2L[3][4] = t34
-        this.TfG2L[4][3] = t43
-        this.TfG2L[4][4] = t44
-        this.TfG2L[5][3] = -this.aR * t43
-        this.TfG2L[5][4] = -this.aR * t44
-        this.TfG2L[5][5] = 1.0
+        this.transformation_aufstellen()
 
         // Federgelenke: b = e_G - r_i, r_i = ursprüngliche Zeile i von S·T (vor dem Ersetzen durch das Gelenk)
         this.gelenkfedern = []
         {
-            const r: number[][] = [
-                [t00, t01, 0.0], [t10, t11, -this.aL], [0.0, 0.0, 1.0],
-                [t33, t34, 0.0], [t43, t44, this.aR], [0.0, 0.0, 1.0]]
+            const r = this.r_ST
             let indG = 5
             for (let i = 0; i < 6; i++) {
                 if (this.gelenk[i] <= 0) continue
@@ -435,6 +344,7 @@ export class CTimoshenko_beam extends CElement {
                 })
             }
         }
+        this.u_akt = new Array(this.neqeG).fill(0.0)
 
         {   // auch gebettete Balken mit voller Ausgabeteilung (früher nur Anfang und Ende)
             // Voreinstellung gilt für den ganzen Eingabestab: Teilelemente erhalten anteilig weniger
@@ -545,6 +455,133 @@ export class CTimoshenko_beam extends CElement {
     }
 
 
+
+
+    //---------------------------------------------------------------------------------------------
+    // Transformation Knoten -> elastische Stabenden (transU, transF = transU^T, TfG2L) aus Richtung,
+    // starren Enden und dem Versatz der Stabenden gegenüber den Knoten (Bauzustände, bau_versatz).
+    // Stabende = Knoten + e (global), Verschiebung des Stabendes u_e = u + φ·e_z, w_e = w - φ·e_x,
+    // lokal: u' = c u_e + s w_e -> Beiwert von φ: α = c e_z - s e_x, w' -> β = -s e_z - c e_x
+    // (Masterarbeit Bauzustände Gl. 4.16). Ohne Versatz e = a_L·(c, s) bzw. -a_R·(c, s): α = 0, β = -a_L bzw. a_R.
+    transformation_aufstellen() {
+
+        for (const zeile of this.transU) zeile.fill(0.0)
+        for (const zeile of this.transF) zeile.fill(0.0)
+        for (const zeile of this.TfG2L) zeile.fill(0.0)
+
+        const c = this.cosinus, s = this.sinus
+        const e1x = this.bau_versatz[0] + this.aL * c, e1z = this.bau_versatz[1] + this.aL * s
+        const e2x = this.bau_versatz[2] - this.aR * c, e2z = this.bau_versatz[3] - this.aR * s
+        const a1 = c * e1z - s * e1x, b1 = -s * e1z - c * e1x
+        const a2 = c * e2z - s * e2x, b2 = -s * e2z - c * e2x
+
+        let cophi = node[this.nod1].co
+        let siphi = node[this.nod1].si
+
+        const t00 = this.cosinus * cophi - this.sinus * siphi
+        const t01 = this.sinus * cophi + this.cosinus * siphi
+        const t10 = -t01
+        const t11 = t00
+
+        cophi = node[this.nod2].co
+        siphi = node[this.nod2].si
+
+        const t33 = this.cosinus * cophi - this.sinus * siphi
+        const t34 = this.sinus * cophi + this.cosinus * siphi
+        const t43 = -t34
+        const t44 = t33
+
+        // ursprüngliche Zeilen von S·T (für die Federgelenke)
+        this.r_ST = [
+            [t00, t01, a1], [t10, t11, b1], [0.0, 0.0, 1.0],
+            [t33, t34, a2], [t43, t44, b2], [0.0, 0.0, 1.0]]
+
+        let ind = 5
+        for (let i = 0; i < 6; i++) {
+            const off = i < 3 ? 0 : 3
+            if (this.gelenk[i] > 0) {
+                ind++
+                this.transU[i][ind] = 1.0
+                this.transF[ind][i] = 1.0
+            } else {
+                for (let j = 0; j < 3; j++) {
+                    this.transU[i][off + j] = this.r_ST[i][j]
+                    this.transF[off + j][i] = this.r_ST[i][j]
+                }
+            }
+        }
+
+        // Kraefte global am Knoten -> lokal am elastischen Stabende: TfG2L = S^-T * T (S = starres Ende bzw. Versatz).
+        // Unabhaengig von den Gelenken immer voll besetzt, da Fx, Fz auch bei N- oder V-Gelenk
+        // Anteile der jeweils anderen lokalen Kraft enthalten (schräger Stab, gedrehtes Lager).
+        this.TfG2L[0][0] = t00
+        this.TfG2L[0][1] = t01
+        this.TfG2L[1][0] = t10
+        this.TfG2L[1][1] = t11
+        this.TfG2L[2][0] = -(a1 * t00 + b1 * t10)
+        this.TfG2L[2][1] = -(a1 * t01 + b1 * t11)
+        this.TfG2L[2][2] = 1.0
+
+        this.TfG2L[3][3] = t33
+        this.TfG2L[3][4] = t34
+        this.TfG2L[4][3] = t43
+        this.TfG2L[4][4] = t44
+        this.TfG2L[5][3] = -(a2 * t33 + b2 * t43)
+        this.TfG2L[5][4] = -(a2 * t34 + b2 * t44)
+        this.TfG2L[5][5] = 1.0
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Bauzustände (Stufe 6a): Einbau in die Lage zum Zeitpunkt des Einbaus. u = globaler Verschiebungsvektor,
+    // lage = [x1, z1, x2, z2]-Verschiebungen der Stabenden gegenüber der Sollgeometrie (global),
+    // versatz = Versatz der Stabenden gegenüber den Knoten (lage minus Bezugslage des Knotens).
+    // Der Stab ist beim Einbau spannungslos: die Stabkräfte entstehen nur aus u - u_akt.
+    einbauen(u: number[], lage: number[], versatz: number[]) {
+        this.geometrie_setzen(lage, versatz)
+        for (let j = 0; j < this.neqeG; j++) {
+            const ieq = this.lm[j]
+            this.u_akt[j] = ieq >= 0 ? u[ieq] : 0.0
+        }
+        this.bau_verschoben = this.u_akt.some((v) => v !== 0.0)
+        for (const f of this.gelenkfedern) { f.gesetz.anfangszustand(); f.s = 0.0; f.N = 0.0 }
+        this.normalkraft = 0.0
+    }
+
+    // zurück auf die Sollgeometrie ohne Vorverschiebung (zu Beginn jeder Kombination)
+    bau_zuruecksetzen() {
+        const null4 = [0.0, 0.0, 0.0, 0.0]
+        if (this.bau_versatz.some((v) => v !== 0.0) || this.bau_lage.some((v) => v !== 0.0)) this.geometrie_setzen(null4, null4)
+        if (this.bau_verschoben) { this.u_akt.fill(0.0); this.bau_verschoben = false }
+    }
+
+    private geometrie_setzen(lage: number[], versatz: number[]) {
+        if (versatz.every((v, i) => v === this.bau_versatz[i]) && lage.every((v, i) => v === this.bau_lage[i])) return
+        this.bau_versatz = versatz.slice()
+        this.bau_lage = lage.slice()
+        const x1 = node[this.nod1].x + lage[0], z1 = node[this.nod1].z + lage[1]
+        const x2 = node[this.nod2].x + lage[2], z2 = node[this.nod2].z + lage[3]
+        this.x1 = x1; this.z1 = z1; this.x2 = x2; this.z2 = z2
+        this.dx = x2 - x1
+        this.dz = z2 - z1
+        const sl_alt = this.sl
+        this.sl0 = Math.sqrt(this.dx * this.dx + this.dz * this.dz)
+        this.sl = this.sl0 - this.aL - this.aR
+        this.cosinus = this.dx / this.sl0
+        this.sinus = this.dz / this.sl0
+        this.alpha = Math.atan2(this.dz, this.dx)
+        this.transformation_aufstellen()
+        // Federgelenke: b = e_G - r_i neu
+        for (const f of this.gelenkfedern) {
+            const off = f.i < 3 ? 0 : 3
+            for (let j = 0; j < 3; j++) f.b[off + j] = -this.r_ST[f.i][j]
+        }
+        // Ausgabestellen mitstrecken (Lastpunkte verschieben sich um den Bruchteil der Längenänderung)
+        if (sl_alt > 0.0) for (let i = 0; i < this.x_.length; i++) this.x_[i] *= this.sl / sl_alt
+        this.berechneLokaleElementsteifigkeitmatrix()
+        for (let ieload = 0; ieload < neloads; ieload++) {
+            if (eload[ieload].element === this.ielem && eload[ieload].art !== 8) this.berechneElementlasten(ieload)
+        }
+    }
 
     //---------------------------------------------------------------------------------------------
     berechneLokaleElementsteifigkeitmatrix() {
@@ -1001,7 +1038,7 @@ export class CTimoshenko_beam extends CElement {
             if (ieq === -1) {
                 this.u[j] = 0
             } else {
-                this.u[j] = u[ieq]
+                this.u[j] = this.bau_verschoben ? u[ieq] - this.u_akt[j] : u[ieq]     // Bauzustände: ab Einbau
             }
         }
 
@@ -1746,10 +1783,26 @@ export class CTimoshenko_beam extends CElement {
 
         this.starre_enden_verformungen(ielem, iLastf)
 
+        // Bauzustände: Verschiebung beim Einbau (der Stab wurde gerade zwischen die verschobenen Knoten gesetzt)
+        // linear zu den Verformungen ab Einbau addieren, lokal an den elastischen Stabenden
+        let akt: number[] | null = null
+        if (this.bau_verschoben && !theorie1) {
+            akt = [0.0, 0.0, 0.0, 0.0]
+            for (let j = 0; j < this.neqeG; j++) {
+                akt[0] += this.transU[0][j] * this.u_akt[j]; akt[1] += this.transU[1][j] * this.u_akt[j]
+                akt[2] += this.transU[3][j] * this.u_akt[j]; akt[3] += this.transU[4][j] * this.u_akt[j]
+            }
+        }
+
         for (let iteil = 0; iteil < this.nTeilungen; iteil++) {
 
             const x = this.x_[iteil]
             const p = this.sg_wert(ctx, x, iteil, iteil > 0 ? this.x_[iteil - 1] : NaN)
+            if (akt) {
+                const xi = this.sl > 0.0 ? x / this.sl : 0.0
+                const du = (1.0 - xi) * akt[0] + xi * akt[2], dw = (1.0 - xi) * akt[1] + xi * akt[3]
+                p.u += du; p.uG += du; p.w += dw; p.wG += dw
+            }
 
             if (theorie1) {
 

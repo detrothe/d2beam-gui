@@ -697,8 +697,8 @@ $\mathbf K = (\mathbf T\mathbf T_u)^T\,\mathbf K_{lok}\,(\mathbf T\mathbf T_u)$ 
 Transformation der starren Enden ($\mathbf S$ in `timoshenko_beam.ts`, heute nur $a_L$, $a_R$ in Stabrichtung) wird dazu
 auf einen beliebigen Versatzvektor $(e_x, e_z)$ je Ende erweitert. Ohne Versatz wäre die Lage aus früheren Phasen
 „vergessen“ (Beispiel Stiel und Riegel, Masterarbeit 4.5.5: 678,8 statt 700 kNm). Bei Th. II. O. bezieht sich auch
-die geometrische Steifigkeit auf die tatsächliche Lage. Der Versatz ist abschaltbar (Schalter in den Einstellungen
- der Rechnung, Standard: an), dann wird der Stab zwischen den Sollknoten eingebaut, nur spannungslos.
+die geometrische Steifigkeit auf die tatsächliche Lage. Der Versatz ist abschaltbar (Häkchen im Register
+Kombinationen unter der Liste der nichtlinearen Kombinationen, erscheint, sobald eine Bauphase vorkommt; Standard: an), dann wird der Stab zwischen den Sollknoten eingebaut, nur spannungslos.
 
 **Altknoten** (schon an einem aktiven Stab) haben ihr $\mathbf u_{akt}$ aus der Rechnung. **Neue Knoten** (bisher an
 keinem aktiven Stab, Freiheitsgrade bis dahin stillgelegt) bekommen ihr $\mathbf u_{akt}$ aus dem **Einbau-Modus**
@@ -790,16 +790,36 @@ und Rissbildung nicht vorgesehen.
 
 | Test | Inhalt | Vergleichswert |
 |---|---|---|
-| t30a | Stiel und Riegel (Masterarbeit 4.5.5, eigene Zahlen): Stiel mit Horizontallast, dann Riegel mit Vertikallast | Einspannmoment aus Handrechnung an der verformten Lage; ohne Versatz der kleinere Wert |
-| t30b | 9-geschossiger Rahmen nach Rahmig: Geschosshöhe 3,00 m, Kern – 2,00 m – Mittelstütze – 6,00 m – Außenstütze, Füße eingespannt, Ecken biegesteif; Kern $b = h = 1{,}0$ m, Stützen $b = h = 0{,}2$ m, Riegel $b = 1{,}0$ m, $h = 0{,}2$ m; C25/30; je Phase ein Geschoss mit $g = 10$ kN/m auf 8 m, kein Eigengewicht | Auflagerkräfte 96 / 365 / 259 kN (Excel = SOFiSTiK, Summe 720 kN); Verschiebung der rechten Ecke über die Geschosse wie im Poster (Maximum etwa 4,4 mm bei Geschoss 7, oben etwa 2,3 mm; Gesamtsystem oben etwa 12,5 mm) |
-| t30c | Gelenk schließen: zwei Einfeldträger, dann durchlaufend mit Zusatzlast | Handrechnung (Superposition der Systeme) |
-| t30d | Sprieße ein- und ausbauen | Handrechnung, Kraft der Sprieße als Gegenlast |
-| t30e | Lager in verschobener Lage setzen | Lagerkraft null bis zur nächsten Last |
+| t30a | Stiel und Riegel (Masterarbeit 4.5.5, eigene Zahlen): Stiel mit $H = 100$ kN, dann Riegel als Kragarm mit $V = 50$ kN; a) Soll, a2) Soll ohne Versatz, a3) Lage folgt | $M_A = 700$ / 700 / 702,22 kNm, $w_C$ = 223,40 / 225,06 / 227,29 mm (Handrechnung mit starrem Arm), $u_C$ = 50,00 bzw. 94,81 mm ✓ |
+| t30b | Kragarm, dann Fachwerkstab als Stütze spannungslos eingebaut, zweite Last | $N = -3{,}077$ kN, $M_A = 67{,}69$ kNm; Endsystem $-6{,}154$ kN, 55,38 kNm ✓ |
+| t30c | 9-geschossiger Rahmen nach Rahmig: Geschosshöhe 3,00 m, Kern – 2,00 m – Mittelstütze – 6,00 m – Außenstütze, Füße eingespannt, Ecken biegesteif; Kern $b = h = 1{,}0$ m, Stützen $b = h = 0{,}2$ m, Riegel $b = 1{,}0$ m, $h = 0{,}2$ m; C25/30; je Phase ein Geschoss mit $g = 10$ kN/m auf 8 m, kein Eigengewicht | Auflagerkräfte 96 / 365 / 259 kN (Excel = SOFiSTiK, Summe 720 kN): App 96,04 / 364,53 / 259,43 ✓; Endsystem auf einmal 158,79 / 284,10 / 277,11 kN; Verschiebung der rechten Ecke (Poster: Betrag $\sqrt{u^2 + w^2}$ an Knoten 6 über die Geschosse) Bauphasen 0,64 … 4,29 (Geschoss 7) … 2,29 mm, Gesamtsystem oben 12,52 mm, deckungsgleich mit der Poster-Kurve (StaR², Systemwechsel, MicroFe) ✓ |
+| t30d | Gelenk schließen: zwei Einfeldträger, dann durchlaufend mit Zusatzlast | Handrechnung (Superposition der Systeme) |
+| t30e | Sprieße ein- und ausbauen | Handrechnung, Kraft der Sprieße als Gegenlast |
+| t30f | Lager in verschobener Lage setzen | Lagerkraft null bis zur nächsten Last |
 | t31a | Einfeldträger mit Einzellast, Kriechen bei konstanter Spannung (Masterarbeit 4.5.3) | 11,4 mm elastisch, 50,7 mm nach 50 Jahren, unabhängig von der Schrittzahl |
 | t31b | Stütze mit Kriechen und Schwinden (4.5.4) | 3,98 mm |
 | t31c | Rückkriechen und Relaxation (4.5.1/4.5.2) | Python-Nachrechnung mit feinen Schritten |
 | t31d | Zweifeldträger mit Systemwechsel nach 30 Tagen (5.1, InfoCAD-Handbuch S. 161–162) | Werte aus dem InfoCAD-Handbuch, falls beschaffbar |
 | t31e | Zweifeld-Rahmen mit Stahl-Außenstützen und Betonmittelstütze (5.2) | Normalkräfte am Fuß 951,9 / 2938 kN (SOFiSTiK) bzw. 949 / 2932 kN (Excel) |
+
+
+### Umsetzung Schritt 1 (6. Dezember 2026): Stäbe ein- und ausbauen
+
+- Dialog der nichtlinearen Kombination: Häkchen „Bauphase“, Felder „Stäbe einbauen“ / „Stäbe ausbauen“ (Nummern der
+  Eingabestäbe, z. B. `3; 5-7`) und Einbau-Modus (Lage folgt, Höhe Soll / Soll / folgt). Ein Stab darf nur in einer
+  Phase eingebaut und nur in einer späteren ausgebaut werden. Eine Kette mit einer Bauphase beginnt ohne die
+  einzubauenden Stäbe; Kombinationen ohne Bauphase rechnen am Endsystem (ohne ausgebaute Stäbe).
+- Sobald eine Bauphase vorkommt, wird immer nichtlinear über die Kombinationen gerechnet (wie „Materialeigenschaften
+  nichtlinear“, mit Hinweis in der Ausgabe).
+- Elementzustand `u_akt` (Verschiebungen beim Einbau), Kräfte aus $\mathbf u - \mathbf u_{akt}$; Freiheitsgrade
+  ohne aktiven Stab werden festgehalten.
+- **Bezugsverschiebung neuer Knoten:** Knoten, die erst mit der Phase hinzukommen, werden nach dem Einbau-Modus
+  verschoben (z. B. „Lage folgt“: wie der bekannte Nachbarknoten in $x$, Höhe Soll) und merken sich diese
+  Verschiebung. Der Versatz eines Stabendes ist globale Verschiebung beim Einbau minus Bezugsverschiebung des Knotens;
+  die Stabgeometrie liegt an der verschobenen Lage. Damit greifen Lasten an neuen Knoten an der verschobenen Stelle an
+  (t30a3: $M_A = 400 + 50 \cdot 6{,}0444 = 702{,}22$ kNm).
+- Offen in 6a: Lager setzen/entfernen, Gelenke schließen/öffnen (Schritt 2), Ausgabe je Phase mit grauen inaktiven
+  Stäben, Zuwachs und Umhüllende (Schritt 3), gestaffelte Kette als Ausgangszustand des Zeitverlaufs.
 
 ### Entscheidungen (6. Dezember 2026)
 
@@ -900,7 +920,7 @@ Neue Version 7:
 | 5b | Zyklischer Pushover: Wegsteuerung auf eine Liste von Zielverschiebungen – umgesetzt, App-Test t27 | Kragarm zyklisch, Handrechnung der Schleife |
 | 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1, Schritt 2 Teil 1/2 (Zeitpunkt, Abspielen, absolute Bewegung) Teil 3 (Ausgangszustand, Hüllkurven, Grafik) und Teil 4 (PDF) umgesetzt (Abschnitt „Zeitverlauf linear modal“) | App-Test t28 |
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 bis 3 umgesetzt (t29) |
-| 6a | Bauzustände ohne Zeiteffekte: Stabzustand mit gespeicherten Kräften, Ein-/Ausbau von Stäben, Lagern, Gelenken, Einbau-Modi mit Versatz (Abschnitt „Bauzustände“) | t30a–e, Rahmen nach Rahmig |
+| 6a | Bauzustände ohne Zeiteffekte: Stabzustand mit gespeicherten Kräften, Ein-/Ausbau von Stäben, Lagern, Gelenken, Einbau-Modi mit Versatz (Abschnitt „Bauzustände“) | t30a–f, Rahmen nach Rahmig |
 | 6b | Kriechen und Schwinden in Zeitschritten (EC 2, Trapezregel, Schritte nach $\Delta\varphi$), wahlweise $E(t)$ | t31a–e, Beispiele der Masterarbeit |
 
 Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.

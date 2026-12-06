@@ -52,6 +52,10 @@ export class CTruss extends CElement {
     dz = 0.0
     normalkraft = 0.0
     lm: number[] = Array(4).fill(-2)
+    // Bauzustände (Stufe 6a): Verschiebungen beim Einbau, Versatz der Stabenden (Lage beim Einbau)
+    u_akt: number[] = [0.0, 0.0, 0.0, 0.0]
+    bau_verschoben = false
+    bau_versatz: number[] = [0.0, 0.0, 0.0, 0.0]
     //gelenk: number[] = [0, 0, 0, 0, 0, 0]
     nGelenke = 0
     cosinus = 0.0
@@ -214,31 +218,8 @@ export class CTruss extends CElement {
             this.mass_gesamt = this.mue * this.sl
         }
 
-        let cophi = node[this.nod1].co
-        let siphi = node[this.nod1].si
-
-        let t00 = this.cosinus * cophi - this.sinus * siphi    //this.cosinus
-        let t01 = this.sinus * cophi + this.cosinus * siphi    //this.sinus
-        let t10 = -t01
-        let t11 = t00
-
-        this.transU[0][0] = t00
-        this.transU[0][1] = t01
-        this.transU[1][0] = t10
-        this.transU[1][1] = t11
-
-        cophi = node[this.nod2].co
-        siphi = node[this.nod2].si
-
-        let t22 = this.cosinus * cophi - this.sinus * siphi    //this.cosinus
-        let t23 = this.sinus * cophi + this.cosinus * siphi    //this.sinus
-        let t32 = -t23
-        let t33 = t22
-
-        this.transU[2][2] = t22
-        this.transU[2][3] = t23
-        this.transU[3][2] = t32
-        this.transU[3][3] = t33
+        this.transformation_aufstellen()
+        this.bau_versatz = [0.0, 0.0, 0.0, 0.0]
 
         this.nTeilungen = nelTeilungen    // übernahme der Voreinstellung
 
@@ -328,6 +309,73 @@ export class CTruss extends CElement {
     }
 
 
+
+
+    //---------------------------------------------------------------------------------------------
+    transformation_aufstellen() {
+        let cophi = node[this.nod1].co
+        let siphi = node[this.nod1].si
+
+        const t00 = this.cosinus * cophi - this.sinus * siphi
+        const t01 = this.sinus * cophi + this.cosinus * siphi
+
+        this.transU[0][0] = t00
+        this.transU[0][1] = t01
+        this.transU[1][0] = -t01
+        this.transU[1][1] = t00
+
+        cophi = node[this.nod2].co
+        siphi = node[this.nod2].si
+
+        const t22 = this.cosinus * cophi - this.sinus * siphi
+        const t23 = this.sinus * cophi + this.cosinus * siphi
+
+        this.transU[2][2] = t22
+        this.transU[2][3] = t23
+        this.transU[3][2] = -t23
+        this.transU[3][3] = t22
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Bauzustände (Stufe 6a): Einbau spannungslos zwischen die Knoten in ihrer Lage beim Einbau
+    // (lage = globale Verschiebungen [u1, w1, u2, w2] der Stabenden gegenüber der Sollgeometrie; der Versatz
+    // gegenüber den Knoten erzeugt beim gelenkig angeschlossenen Fachwerkstab kein Moment und entfällt)
+    einbauen(u: number[], lage: number[], _versatz: number[]) {
+        this.geometrie_setzen(lage)
+        for (let j = 0; j < this.neqeG; j++) {
+            const ieq = this.lm[j]
+            this.u_akt[j] = ieq >= 0 ? u[ieq] : 0.0
+        }
+        this.bau_verschoben = this.u_akt.some((v) => v !== 0.0)
+        this.normalkraft = 0.0
+        this.e_tang = this.emodul
+        this.is_plastic = false
+    }
+
+    bau_zuruecksetzen() {
+        if (this.bau_versatz.some((v) => v !== 0.0)) this.geometrie_setzen([0.0, 0.0, 0.0, 0.0])
+        if (this.bau_verschoben) { this.u_akt.fill(0.0); this.bau_verschoben = false }
+    }
+
+    private geometrie_setzen(versatz: number[]) {
+        if (versatz.every((v, i) => v === this.bau_versatz[i])) return
+        this.bau_versatz = versatz.slice()
+        this.x1 = node[this.nod1].x + versatz[0]; this.z1 = node[this.nod1].z + versatz[1]
+        this.x2 = node[this.nod2].x + versatz[2]; this.z2 = node[this.nod2].z + versatz[3]
+        this.dx = this.x2 - this.x1
+        this.dz = this.z2 - this.z1
+        const sl_alt = this.sl
+        this.sl = Math.sqrt(this.dx * this.dx + this.dz * this.dz)
+        this.cosinus = this.dx / this.sl
+        this.sinus = this.dz / this.sl
+        this.alpha = Math.atan2(this.dz, this.dx)
+        this.transformation_aufstellen()
+        if (sl_alt > 0.0) for (let i = 0; i < this.x_.length; i++) this.x_[i] *= this.sl / sl_alt
+        this.berechneLokaleElementsteifigkeitmatrix()
+        for (let ieload = 0; ieload < neloads; ieload++) {
+            if (eload[ieload].element === this.ielem && eload[ieload].art !== 8) this.berechneElementlasten(ieload)
+        }
+    }
 
     //---------------------------------------------------------------------------------------------
     berechneLokaleElementsteifigkeitmatrix() {
@@ -651,8 +699,9 @@ export class CTruss extends CElement {
             if (ieq === -1) {
                 this.u[j] = 0
             } else {
-                this.u[j] = u[ieq]
-                if (matprop_flag > 0) U0[j] = U_total[ieq]
+                const akt = this.bau_verschoben ? this.u_akt[j] : 0.0      // Bauzustände: ab Einbau
+                this.u[j] = u[ieq] - akt
+                if (matprop_flag > 0) U0[j] = U_total[ieq] - akt
             }
         }
 
@@ -1801,6 +1850,16 @@ export class CTruss extends CElement {
                 this.M_komb[iLastf][iteil] = 0.0  // Mx
                 this.V_komb[iLastf][iteil] = 0.0  //Vx
                 this.N_komb[iLastf][iteil] = Nx
+                if (this.bau_verschoben) {      // Bauzustände: Verschiebung beim Einbau linear dazu
+                    const xi = this.sl > 0.0 ? this.x_[iteil] / this.sl : 0.0
+                    let a0 = 0.0, a1 = 0.0, a2 = 0.0, a3 = 0.0
+                    for (let j = 0; j < 4; j++) {
+                        a0 += this.transU[0][j] * this.u_akt[j]; a1 += this.transU[1][j] * this.u_akt[j]
+                        a2 += this.transU[2][j] * this.u_akt[j]; a3 += this.transU[3][j] * this.u_akt[j]
+                    }
+                    const du = (1.0 - xi) * a0 + xi * a2, dw = (1.0 - xi) * a1 + xi * a3
+                    ux += du; uxG += du; wx += dw; wxG += dw
+                }
                 this.u_komb[iLastf][iteil] = ux
                 this.uG_komb[iLastf][iteil] = uxG
                 this.w_komb[iLastf][iteil] = wx

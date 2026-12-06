@@ -597,4 +597,63 @@ m, b = sdof_mn("t29g"); m.d["dyn_neigv"] = 2
 m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=akz_t29g(), faktor=1.0, dt=0.005, dauer=2.0,
     tabelle_k=20, kontrollknoten="2", kontroll_richtung=1)
 m.save("t29g_fna_mn_veraenderlich.d2beam")
+
+# T30: Bauzustände (Stufe 6a), Handrechnung bzw. Masterarbeit Bauzustände / Poster Rahmig 2015
+def bau(k, ein="", aus="", einbau="soll"):
+    """Kombination k (dict aus knl) als Bauphase"""
+    k.update({"bauphase": True, "stab_ein": ein, "stab_aus": aus, "einbau": einbau})
+    return k
+def qs(m, name, E, I_cm4, A_cm2):
+    # werte[7] = 0: A und Iy direkt (1 hieße A = b·h aus 40 × 30 cm)
+    m.d["qswerte"].append([name, "mat-1", E, I_cm4, A_cm2, 40, 30, 0, 0, 0, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1])
+    m.d["qsclassname"].append("QuerschnittRechteck"); m.d["nquerschnittsets"] = len(m.d["qswerte"])
+# t30a: Stiel A(0,0)-B(0,-4) eingespannt (EI = 48000), K1: H = 100 kN am Kopf (u_B = 44,44 mm),
+#       K2 (Ausgang K1): Riegel B-C(6,-4) als Kragarm eingebaut, V = 50 kN an C -> M_A = 4 H + 6 V = 700 kNm;
+#       Einbau Soll / Soll ohne Versatz / Lage folgt (C folgt B in x: u_C um 44,44 mm größer als bei Soll)
+for _name, _einbau, _versatz in (("t30a_bau_stiel_riegel_soll", "soll", True), ("t30a2_bau_stiel_riegel_ohne_versatz", "soll", False),
+                                 ("t30a3_bau_stiel_riegel_lage", "lage", True)):
+    m = M(_name[:5], nlf=2, kombis=[["Stiel", "1", ""], ["Riegel", "", "1"]])
+    A = m.knoten(0, 0); B = m.knoten(0, -4); C = m.knoten(6, -4)
+    m.stab(A, B); m.stab(B, C); m.lager(A, (1, 1, 1))
+    m.knotenlast(B, 1, 100.0, 0.0); m.knotenlast(C, 2, 0.0, 50.0)
+    m.d["kombination_nl"] = [bau(knl(), ein="1"), bau(knl(ausgang=1), ein="2", einbau=_einbau)]
+    if not _versatz: m.d["bau_versatz"] = False
+    m.save(_name + ".d2beam")
+# t30b: Kragarm A(0,0)-B(4,0) (EI = 48000, k1 = 3EI/L³ = 2250 kN/m), K1: P = 10 kN an B; K2 (Ausgang K1): Fachwerkstab
+#       B-C(4,3) mit EA = 3000 kN (k2 = 1000 kN/m) spannungslos eingebaut, nochmals P = 10 kN an B -> Stab 2 bekommt
+#       nur den Anteil der zweiten Last 10·k2/(k1+k2) = 3,077 kN (Druck), M_A = 40 + 4·6,923 = 67,69 kNm;
+#       K3 Endsystem (beide Lasten auf einmal): N = -6,154 kN, M_A = 55,38 kNm
+m = M("t30b", nlf=2, kombis=[["P1", "1", ""], ["P2", "", "1"], ["Endsystem", "1", "1"]])
+qs(m, "fw", 30000, 1.0, 1.0)
+A = m.knoten(0, 0); B = m.knoten(4, 0); C = m.knoten(4, 3)
+m.stab(A, B); st = m.stab(B, C); st["stabTyp"] = 1; st["name_querschnitt"] = "fw"
+m.lager(A, (1, 1, 1)); m.lager(C, (1, 1, 0))
+m.knotenlast(B, 1, 0.0, 10.0); m.knotenlast(B, 2, 0.0, 10.0)
+m.d["kombination_nl"] = [bau(knl(), ein="1"), bau(knl(ausgang=1), ein="2"), knl()]
+m.save("t30b_bau_kragarm_fachwerkstab.d2beam")
+# t30c: 9-geschossiger Rahmen nach Rahmig (Poster 2015, Masterarbeit Bauzustände 5.3): Geschosshöhe 3 m,
+#       Kern x = 0 (b = h = 1 m), Mittelstütze x = 2, Außenstütze x = 8 (b = h = 0,2 m), Riegel b = 1 m, h = 0,2 m,
+#       Füße eingespannt, C25/30 (E = 31000), je Phase ein Geschoss mit g = 10 kN/m auf beiden Riegeln;
+#       Auflagerkräfte nach der Bauphasenanalyse (Th. I. O., Anbau in Systemlage) 96 / 365 / 259 kN;
+#       K10 = alle Lasten am Endsystem zum Vergleich
+_n = 9
+m = M("t30c", nlf=_n, kombis=[[f"G{i + 1}"] + ["1" if j == i else "" for j in range(_n)] for i in range(_n)]
+      + [["Gesamt"] + ["1"] * _n])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs(m, "kern", 31000, 1.0e8 / 12.0, 10000.0); qs(m, "stuetze", 31000, 0.2 ** 4 / 12.0 * 1e8, 400.0)
+qs(m, "riegel", 31000, 0.2 ** 3 / 12.0 * 1e8, 2000.0)
+_fuss = [m.knoten(x, 0) for x in (0, 2, 8)]
+for k in _fuss: m.lager(k, (1, 1, 1))
+_unten = _fuss
+_knl = []
+for i in range(1, _n + 1):
+    _oben = [m.knoten(x, -3 * i) for x in (0, 2, 8)]
+    for u_, o_, q_ in zip(_unten, _oben, ("kern", "stuetze", "stuetze")):
+        m.stab(u_, o_)["name_querschnitt"] = q_
+    for a_, b_ in ((_oben[0], _oben[1]), (_oben[1], _oben[2])):
+        st = m.stab(a_, b_); st["name_querschnitt"] = "riegel"; m.streckenlast(st, i, 0, 10.0, 10.0)
+    _knl.append(bau(knl(ausgang=i - 1), ein=f"{5 * (i - 1) + 1}-{5 * i}"))
+    _unten = _oben
+m.d["kombination_nl"] = _knl + [knl()]
+m.save("t30c_bau_rahmig_9_geschosse.d2beam")
 print("Modelle geschrieben")

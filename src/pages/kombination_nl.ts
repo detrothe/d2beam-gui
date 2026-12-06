@@ -13,6 +13,10 @@ import { msg } from '@lit/localize';
 
 export type Aufbringen = 'voll' | 'steigern' | 'weg' | 'zyklisch';
 
+// Bauzustände (Stufe 6a): Einbau-Modus neuer Knoten (soll = auf der Sollkoordinate, lage = in x wie der
+// Bezugsknoten verschoben, Höhe z auf Soll, folgt = in x und z wie der Bezugsknoten)
+export type EinbauModus = 'soll' | 'lage' | 'folgt';
+
 //------------------------------------------------------------------------------------------------
 export class TKombinationNL {
     //--------------------------------------------------------------------------------------------
@@ -25,9 +29,46 @@ export class TKombinationNL {
     zyklus = '';                             // bei zyklisch: Zielverschiebungen (gesamt) in mm bzw. mrad, durch ; getrennt
     kontrollknoten = '';                     // Knoten-ID wie im Knotendialog, leer = größte Verschiebung
     richtung = 1;                            // 0 = x, 1 = z, 2 = phi
+    bauphase = false;                        // Stufe 6a: Bauphase mit Systemänderung
+    stab_ein = '';                           // Nummern der Eingabestäbe, die in dieser Phase eingebaut werden ("3; 5-7")
+    stab_aus = '';                           // … ausgebaut werden
+    einbau: EinbauModus = 'lage';
 }
 
 export let kombination_nl = [] as TKombinationNL[];
+
+// Bauzustände: Versatz (Exzentrizität) beim Einbau in die verformte Lage ansetzen (Standard), abschaltbar
+export let bau_versatz = true;
+export function set_bau_versatz(v: boolean) { bau_versatz = v; }
+
+// Bauzustände: je FE-Stab (Index wie el[]) die 0-basierte Kombination, in der er eingebaut bzw. ausgebaut wird
+// (-1 = keine), gesetzt in cad_rechnen
+export const bau_ein_el: number[] = [];
+export const bau_aus_el: number[] = [];
+// Knotenfolge (FE-Knotenindizes) und FE-Elemente je Eingabestab, für den Bezugsknoten beim Einbau
+export const bau_eingabestaebe: { elNo: number, knoten: number[], elemente: number[] }[] = [];
+
+//------------------------------------------------------------------------------------------------
+export function stabliste(text: string): number[] | null {
+    //--------------------------------------------------------------------------------------------
+    // "3; 5-7, 9" -> [3, 5, 6, 7, 9]; null bei ungültiger Eingabe
+    const erg: number[] = [];
+    for (const teil of text.split(/[;,\s]+/).filter((t) => t !== '')) {
+        const m = /^(\d+)(?:-(\d+))?$/.exec(teil);
+        if (!m) return null;
+        const a = Number(m[1]), b = m[2] !== undefined ? Number(m[2]) : a;
+        if (a < 1 || b < a || b - a > 100000) return null;
+        for (let i = a; i <= b; i++) erg.push(i);
+    }
+    return erg;
+}
+
+//------------------------------------------------------------------------------------------------
+export function hat_bauphasen(n: number): boolean {
+    //--------------------------------------------------------------------------------------------
+    for (let i = 0; i < Math.min(n, kombination_nl.length); i++) if (kombination_nl[i].bauphase) return true;
+    return false;
+}
 
 // FE-Knotenindex des Kontrollknotens je Kombination (-1 = größte Verschiebung), gesetzt in cad_rechnen
 export const kontrollknoten_index: number[] = [];
@@ -56,7 +97,7 @@ export function ist_wegsteuerung(k: TKombinationNL): boolean {
 //------------------------------------------------------------------------------------------------
 export function ist_standard(k: TKombinationNL): boolean {
     //--------------------------------------------------------------------------------------------
-    return k.ausgangszustand === 0 && k.aufbringen === 'voll' && k.n_schritte <= 1;
+    return k.ausgangszustand === 0 && k.aufbringen === 'voll' && k.n_schritte <= 1 && !k.bauphase;
 }
 
 //------------------------------------------------------------------------------------------------
@@ -77,7 +118,20 @@ export function kombination_nl_text(k: TKombinationNL): string {
     }
     if (k.kontrollknoten !== '' && ist_wegsteuerung(k)) t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten;
     else if (k.kontrollknoten !== '') t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten + ' ' + ['u', 'w', 'φ'][k.richtung];
+    if (k.bauphase) {
+        t += '; ' + msg('Bauphase');
+        if (k.stab_ein !== '') t += ', ' + msg('Stäbe einbauen') + ' ' + k.stab_ein + ' (' + einbau_text(k.einbau) + ')';
+        if (k.stab_aus !== '') t += ', ' + msg('Stäbe ausbauen') + ' ' + k.stab_aus;
+    }
     return t;
+}
+
+//------------------------------------------------------------------------------------------------
+export function einbau_text(e: EinbauModus): string {
+    //--------------------------------------------------------------------------------------------
+    if (e === 'soll') return msg('neue Knoten auf Soll');
+    if (e === 'folgt') return msg('neue Knoten folgen in x und z');
+    return msg('neue Knoten folgen in x, Höhe auf Soll');
 }
 
 //------------------------------------------------------------------------------------------------
@@ -113,6 +167,10 @@ export function kombination_nl_aus_datei(daten: any[] | undefined) {
         const k = new TKombinationNL();
         Object.assign(k, d);
         k.kontrollknoten = String(k.kontrollknoten ?? '');
+        k.stab_ein = String(k.stab_ein ?? '');
+        k.stab_aus = String(k.stab_aus ?? '');
+        if (k.einbau !== 'soll' && k.einbau !== 'folgt') k.einbau = 'lage';
+        k.bauphase = k.bauphase === true;
         kombination_nl.push(k);
     }
 }
@@ -121,6 +179,7 @@ export function kombination_nl_aus_datei(daten: any[] | undefined) {
 export function kombination_nl_loeschen() {
     //--------------------------------------------------------------------------------------------
     kombination_nl.length = 0;
+    bau_versatz = true;
 }
 
 //------------------------------------------------------------------------------------------------

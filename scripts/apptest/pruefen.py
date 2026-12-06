@@ -1019,6 +1019,34 @@ PRUEFUNGEN.append((_T29A, 'PDF: E_hyst [kNm]', 0.41723, 0.003, lambda z: pdf_wer
 PRUEFUNGEN.append((_T29A, 'PDF: Federverdrehung max [mrad]', 10.8305, 0.003, lambda z: pdf_wert(z, 'Nichtlineare Federn im Zeitverlauf', ('1', 'Ma', 'Fuss', 's'), 5)))
 
 
+# T30: Bauzustände (Stufe 6a), Handrechnung siehe modelle.py
+for _m, _ma, _wc in (('t30a_bau_stiel_riegel_soll', 700.0, 223.40), ('t30a2_bau_stiel_riegel_ohne_versatz', 700.0, 225.06),
+                     ('t30a3_bau_stiel_riegel_lage', 702.22, 227.29)):
+    PRUEFUNGEN.append((_m, 'K2: M_A [kNm]', -_ma, 0.01, lambda z: tabellenwert(z, 2, 'Lagerreaktionen', '1', 3)))
+    PRUEFUNGEN.append((_m, 'K2: w_C [mm]', _wc, 0.01, lambda z: tabellenwert(z, 2, 'Knotenverformungen', '3', 2)))
+for _m, _soll in (('t30a_bau_stiel_riegel_soll', 50.0), ('t30a3_bau_stiel_riegel_lage', 94.81)):
+    PRUEFUNGEN.append((_m, 'K2: u_C [mm]', _soll, 0.01, lambda z: tabellenwert(z, 2, 'Knotenverformungen', '3', 1)))
+_T30B = 't30b_bau_kragarm_fachwerkstab'
+for _k, _n, _ma in ((2, -3.077, 67.69), (3, -6.154, 55.38)):
+    PRUEFUNGEN.append((_T30B, f'K{_k}: N Fachwerkstab [kN]', _n, 0.01, lambda z, k=_k: tabellenwert(z, k, 'Stabendkräfte', '2', 1)))
+    PRUEFUNGEN.append((_T30B, f'K{_k}: M_A [kNm]', -_ma, 0.02, lambda z, k=_k: tabellenwert(z, k, 'Lagerreaktionen', '1', 3)))
+# t30c: Rahmig (Poster 2015) 96 / 365 / 259 kN nach 9 Bauphasen; K10 Endsystem auf einmal
+for _k, _werte in ((9, (96.04, 364.53, 259.43)), (10, (158.79, 284.10, 277.11))):
+    for _kn, _soll in zip(('1', '2', '3'), _werte):
+        PRUEFUNGEN.append(('t30c_bau_rahmig_9_geschosse', f'K{_k}: Az Fuß {_kn} [kN]', _soll, 0.05,
+                           lambda z, k=_k, kn=_kn: tabellenwert(z, k, 'Lagerreaktionen', kn, 2)))
+
+# t30c: Verschiebung der rechten Ecke (Knoten 3i+3 im Geschoss i) als Betrag sqrt(u² + w²) wie im Poster (Bild
+#       „Baufortschrittsmethoden im direkten Vergleich“, Knoten 6, aus dem Bild abgelesen, ± 0,05 mm)
+def t30c_ecke(z, k, geschoss):
+    kn = str(3 * geschoss + 3)
+    return math.hypot(tabellenwert(z, k, 'Knotenverformungen', kn, 1), tabellenwert(z, k, 'Knotenverformungen', kn, 2))
+for _k, _text, _werte in ((9, 'Bauphasen', ((1, 0.65), (3, 2.00), (5, 3.70), (7, 4.33), (8, 3.73), (9, 2.30))),
+                          (10, 'Gesamtsystem', ((1, 0.68), (5, 4.93), (7, 8.45), (9, 12.50)))):
+    for _g, _soll in _werte:
+        PRUEFUNGEN.append(('t30c_bau_rahmig_9_geschosse', f'K{_k} {_text}: |u| rechte Ecke Geschoss {_g} [mm]', _soll, 0.05,
+                           lambda z, k=_k, g=_g: t30c_ecke(z, k, g)))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

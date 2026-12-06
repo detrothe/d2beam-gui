@@ -47,6 +47,12 @@ export class CElement {
     // Laststeigerung: Zustand der Federgesetze nach einem konvergierten Schritt übernehmen
     bestaetigen_schritt() { }
 
+    // Bauzustände (Stufe 6a): Einbau in die Lage beim Einbau (lage, versatz je [u1, w1, u2, w2] global), zurück auf Soll
+    // @ts-ignore
+    einbauen(u: number[], lage: number[], versatz: number[]) { }
+
+    bau_zuruecksetzen() { }
+
     // Laststeigerung: aktueller Zustand der nichtlinearen Federn für die Ereignisliste
     feder_zustaende(): { stelle: string, zustand: string }[] { return [] }
 

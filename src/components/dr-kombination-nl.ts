@@ -8,6 +8,10 @@ import { msg, localized } from '@lit/localize';
 import {
    TKombinationNL,
    type Aufbringen,
+   type EinbauModus,
+   bau_versatz,
+   set_bau_versatz,
+   stabliste,
    get_kombination_nl,
    ist_standard,
    kombination_nl_text,
@@ -24,6 +28,7 @@ export class drKombinationNL extends LitElement {
    @state() private version = 0;
    @state() private aufbringen: Aufbringen = 'voll';
    @state() private index = 0;                   // Kombination im Dialog (0-basiert)
+   @state() private bauphase = false;
 
    private zeilen_alt: string[][] = [];          // Inhalt der Kombinationstabelle beim letzten Abgleich
 
@@ -142,6 +147,10 @@ export class drKombinationNL extends LitElement {
          <p class="hinweis">
             ${msg('Nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften. Eine Kombination kann vom Ende einer vorherigen Kombination ausgehen (deren Lasten bleiben stehen) und ihre eigenen Lasten voll aufbringen oder schrittweise steigern, bis λmax oder bis zum Versagen (Traglastfaktor). Mit Wegsteuerung lässt sich die Last-Verformungs-Kurve auch über den Höchstwert hinaus verfolgen.')}
          </p>
+         <p class="hinweis" ?hidden=${!zeilen.some((_, i) => get_kombination_nl(i).bauphase)}>
+            <label><input type="checkbox" style="width: auto" .checked=${bau_versatz} @change=${this._versatz_geaendert} />
+               ${msg('Bauphasen: Versatz beim Einbau in die verformte Lage ansetzen (Exzentrizität)')}</label>
+         </p>
          <div class="liste">
             ${zeilen.map((z, i) => {
                const k = get_kombination_nl(i);
@@ -211,7 +220,33 @@ export class drKombinationNL extends LitElement {
                      </select>
                   </td>
                </tr>
+               <tr>
+                  <td>${msg('Bauphase')}</td>
+                  <td><input type="checkbox" id="id_bauphase" style="width: auto" @change=${this._bauphase_geaendert} />
+                     ${msg('System ändert sich')}</td>
+               </tr>
+               <tr ?hidden=${!this.bauphase}>
+                  <td>${msg('Stäbe einbauen')}</td>
+                  <td><input type="text" id="id_stab_ein" style="width: 12rem" placeholder="3; 5-7" /></td>
+               </tr>
+               <tr ?hidden=${!this.bauphase}>
+                  <td>${msg('Einbau')}</td>
+                  <td>
+                     <select id="id_einbau">
+                        <option value="lage">${msg('Lage folgt, Höhe Soll')}</option>
+                        <option value="soll">${msg('Soll')}</option>
+                        <option value="folgt">${msg('folgt (x und z)')}</option>
+                     </select>
+                  </td>
+               </tr>
+               <tr ?hidden=${!this.bauphase}>
+                  <td>${msg('Stäbe ausbauen')}</td>
+                  <td><input type="text" id="id_stab_aus" style="width: 12rem" placeholder="8" /></td>
+               </tr>
             </table>
+            <p class="hinweis" ?hidden=${!this.bauphase}>
+               ${msg('Bauphase: Stäbe (Nummern der Eingabestäbe, z. B. 3; 5-7) werden zu Beginn dieser Kombination spannungslos eingebaut bzw. ausgebaut; ihre Kräfte gehen dann als Last auf das Restsystem. Stäbe, die in keiner Bauphase eingebaut werden, sind von Anfang an da. Neue Knoten liegen beim Einbau auf der Sollkoordinate (Soll), folgen dem verschobenen Anschlussknoten am selben Stab nur in x (Lage folgt, Höhe Soll, Ortbeton) oder in x und z (folgt, Fertigteile). Kombinationen, deren Kette keine Bauphase enthält, rechnen am Endsystem (ohne ausgebaute Stäbe).')}
+            </p>
             <p class="hinweis" ?hidden=${this.aufbringen === 'weg' || this.aufbringen === 'zyklisch'}>
                ${msg('Beim Steigern werden die Lasten dieser Kombination mit λ = Δλ, 2Δλ, … multipliziert, die Lasten des Ausgangszustands bleiben fest. Konvergiert ein Schritt nicht, wird Δλ halbiert. Kontrollknoten: Verschiebung für die Last-Verformungs-Kurve (Knoten-ID aus dem Knotendialog); leer = größte Verschiebung.')}
             </p>
@@ -251,7 +286,21 @@ export class drKombinationNL extends LitElement {
       this._el<HTMLInputElement>('id_zyklus').value = k.zyklus;
       this._el<HTMLInputElement>('id_kontrollknoten').value = k.kontrollknoten;
       this._el<HTMLSelectElement>('id_richtung').value = String(k.richtung);
+      this.bauphase = k.bauphase;
+      this._el<HTMLInputElement>('id_bauphase').checked = k.bauphase;
+      this._el<HTMLInputElement>('id_stab_ein').value = k.stab_ein;
+      this._el<HTMLInputElement>('id_stab_aus').value = k.stab_aus;
+      this._el<HTMLSelectElement>('id_einbau').value = k.einbau;
       this._dialog().showModal();
+   }
+
+   private _bauphase_geaendert() {
+      this.bauphase = this._el<HTMLInputElement>('id_bauphase').checked;
+   }
+
+   private _versatz_geaendert(e: Event) {
+      set_bau_versatz((e.target as HTMLInputElement).checked);
+      berechnungErforderlich(true);
    }
 
    private _aufbringen_geaendert() {
@@ -270,6 +319,14 @@ export class drKombinationNL extends LitElement {
       neu.zyklus = this._el<HTMLInputElement>('id_zyklus').value.trim();
       neu.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
       neu.richtung = Number(this._el<HTMLSelectElement>('id_richtung').value);
+      neu.bauphase = this._el<HTMLInputElement>('id_bauphase').checked;
+      neu.stab_ein = this._el<HTMLInputElement>('id_stab_ein').value.trim();
+      neu.stab_aus = this._el<HTMLInputElement>('id_stab_aus').value.trim();
+      neu.einbau = this._el<HTMLSelectElement>('id_einbau').value as EinbauModus;
+      if (neu.bauphase && (stabliste(neu.stab_ein) === null || stabliste(neu.stab_aus) === null)) {
+         alertdialog('ok', msg('Bitte die Stäbe als Nummern eingeben, durch ; getrennt, Bereiche mit Bindestrich (z. B. 3; 5-7).')); return;
+      }
+      if (!neu.bauphase) { neu.stab_ein = ''; neu.stab_aus = ''; }
 
       if (!(neu.n_schritte >= 1)) { alertdialog('ok', msg('Die Anzahl der Schritte muss mindestens 1 sein.')); return; }
       if (neu.aufbringen === 'steigern') {

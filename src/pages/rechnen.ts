@@ -1,6 +1,6 @@
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
-import { get_kombination_nl, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
+import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_versatz, get_kombination_nl, hat_bauphasen, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
 import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall, FederLinear, type Federgesetz } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import {
@@ -151,6 +151,7 @@ export function set_stadyn(wert: number) { stadyn = wert; };
 export let System = 0;             // Stabwerk = 0, Fachwerk = 1
 export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear
 export let matprop_zv = 0;
+let bauphasen_erzwungen = false     // Bauzustände ohne „Materialeigenschaften nichtlinear“: nichtlinear gerechnet
 let nl_ausgang_text = ''           // Ergebnis von nonlinear(…, nur_komb): '' = in Ordnung, sonst Grund         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
 
 export let el = [] as any
@@ -689,6 +690,10 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
             matprop_flag = 0; // und linear (Federgelenke und Knotenfedern mit der Anfangssteifigkeit)
         }
         if (stadyn === 0) matprop_zv = 0
+        // Bauzustände (Stufe 6a) gehen über die Kette der Kombinationen in nonlinear(): auch bei Th. I. O. und
+        // linearen Materialeigenschaften nichtlinear rechnen (lineare Federn bleiben linear)
+        bauphasen_erzwungen = false
+        if (stadyn === 0 && matprop_flag === 0 && hat_bauphasen(nkombinationen)) { matprop_flag = 1; bauphasen_erzwungen = true }
         console.log("== stadyn =", stadyn)
 
 
@@ -4997,7 +5002,8 @@ function stabvorverformung_komb_berechnen(ikomb: number, faktoren: number[]) {
 //---------------------------------------------------------------------------------------------------------------
 function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe: number[][], setze: (f: number[]) => void,
     iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => { konvergiert: boolean, singulaer: boolean },
-    innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[]): { ergebnis: TLaststeigerung, abbruch_text: string } {
+    innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[],
+    bauphase_anwenden?: (k: number) => boolean): { ergebnis: TLaststeigerung, abbruch_text: string } {
     //-----------------------------------------------------------------------------------------------------------
     // Rechnet die Kette glieder (0-basierte Kombinationen) nacheinander: Lasten der vorherigen Glieder fest, die des
     // aktuellen Glieds mit λ (voll: λ = 1/n, 2/n, …, 1; steigern: Δλ, 2Δλ, … bis λmax). Nach jedem konvergierten
@@ -5031,6 +5037,11 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
     for (let gi = 0; gi < glieder.length; gi++) {
         const k = glieder[gi]
         const p = get_kombination_nl(k)
+        // Bauzustände (Stufe 6a): Systemänderung zu Beginn des Glieds, vor seinen Lasten
+        if (bauphase_anwenden?.(k)) {
+            innere_kraefte(iKomb)
+            for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
+        }
         const letztes = gi === glieder.length - 1
         const steigern = p.aufbringen === 'steigern'
         const ist_weg = ist_wegsteuerung(p)
@@ -5255,6 +5266,136 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         }
     }
 
+    //--------------------------------------------------------------------------------------------------------------
+    // Bauzustände (Stufe 6a, Entwurf Abschnitt „Bauzustände“). Ohne Bauphasen im Modell bleibt alles wie bisher.
+    const bau = hat_bauphasen(nkombinationen)
+    const nst = Math.min(nelem_Balken, bau_ein_el.length)
+    const bau_orig = el.map((e: any) => e.isActive as boolean)                  // Stäbe, die es überhaupt gibt
+    let bau_eq: boolean[] | null = null                         // aktive Gleichungen (null = alle)
+
+    const bau_gleichungen = () => {
+        // Gleichungen, die zu keinem aktiven Element gehören, werden festgehalten (K_ii = 1, R_i = 0)
+        bau_eq = new Array(neq).fill(false)
+        for (let ie = 0; ie < nelemTotal; ie++) {
+            if (!el[ie].isActive) continue
+            for (let j = 0; j < el[ie].neqeG; j++) { const l = el[ie].lm[j]; if (l >= 0) bau_eq[l] = true }
+        }
+    }
+    const bau_ist_gestaffelt = (glieder: number[]) => glieder.some((k) => get_kombination_nl(k).bauphase)
+    // System zu Beginn einer Kombination: gestaffelt = ohne die Stäbe, die irgendwo eingebaut werden;
+    // sonst Endsystem = ohne die Stäbe, die irgendwo ausgebaut werden (Sprießen)
+    const bau_anfangssystem = (gestaffelt: boolean) => {
+        for (let ie = 0; ie < nst; ie++) {
+            el[ie].bau_zuruecksetzen()
+            el[ie].isActive = bau_orig[ie] && (gestaffelt ? bau_ein_el[ie] < 0 : bau_aus_el[ie] < 0)
+            if (el[ie].isActive) el[ie].reset_element()
+        }
+        bau_bezug.clear()
+        bau_gleichungen()
+    }
+    const bau_endsystem_der_kette = (glieder: number[]) => {
+        // nur die Schalter (für die Schiefstellung aus der Eigenform bei der Gesamtlast der Kette)
+        for (let ie = 0; ie < nst; ie++) {
+            let aktiv = bau_ein_el[ie] < 0
+            for (const k of glieder) {
+                if (bau_ein_el[ie] === k) aktiv = true
+                if (bau_aus_el[ie] === k) aktiv = false
+            }
+            el[ie].isActive = bau_orig[ie] && aktiv
+        }
+        bau_gleichungen()
+    }
+    // globale Verschiebung (x, z) eines Knotens aus dem Vektor u (Knoten-Koordinatensystem gedreht um co/si)
+    const knoten_global = (n: number): [number, number] => {
+        const L = node[n].L
+        const ur = L[0] >= 0 ? u[L[0]] : 0.0, wr = L[1] >= 0 ? u[L[1]] : 0.0
+        return [node[n].co * ur + node[n].si * wr, -node[n].si * ur + node[n].co * wr]
+    }
+    const knoten_setzen = (n: number, ug: number, wg: number) => {
+        const L = node[n].L
+        const ur = node[n].co * ug - node[n].si * wg, wr = node[n].si * ug + node[n].co * wg
+        const setze = (l: number, v: number) => { if (l >= 0) { u[l] = v; u_gesamt[l] = v; U_total[l] = v } }
+        setze(L[0], ur); setze(L[1], wr); setze(L[2], 0.0)
+    }
+    // Bezugslage der Knoten (globale Verschiebung, mit der ein neuer Knoten eingebaut wurde): Lasten am Knoten und
+    // die Enden der dort eingebauten Stäbe sitzen an dieser Lage, der Versatz der Stabenden zählt ab hier
+    const bau_bezug = new Map<number, [number, number]>()
+    // Systemänderung der Bauphase k (Index 0-basiert): ausbauen, einbauen mit Lage der neuen Knoten nach dem
+    // Einbau-Modus, Versatz der Stabenden. Rückgabe true, wenn sich etwas geändert hat.
+    const bau_anwenden = (k: number): boolean => {
+        const p = get_kombination_nl(k)
+        if (!p.bauphase) return false
+        // Knoten, deren Lage schon feststeht: an einem aktiven Stab oder mit Lager/Feder
+        const bekannt = new Array(nnodes).fill(false)
+        for (let ie = 0; ie < nst; ie++) if (el[ie].isActive) for (const n of el[ie].nod) bekannt[n] = true
+        for (let n = 0; n < nnodes; n++) if (node[n].L_org.some((l: number) => l !== 0)) bekannt[n] = true
+        const neu_el: number[] = []
+        let geaendert = false
+        for (let ie = 0; ie < nst; ie++) {
+            if (!bau_orig[ie]) continue
+            if (bau_aus_el[ie] === k && el[ie].isActive) { el[ie].isActive = false; geaendert = true }
+            if (bau_ein_el[ie] === k && !el[ie].isActive) { el[ie].isActive = true; neu_el.push(ie); geaendert = true }
+        }
+        if (neu_el.length > 0) {
+            // Lage der neuen Knoten: Verschiebung (global) vom Bezugsknoten am selben Eingabestab
+            const versch = new Map<number, [number, number]>()
+            for (let n = 0; n < nnodes; n++) if (bekannt[n]) versch.set(n, knoten_global(n))
+            if (p.einbau !== 'soll') {
+                const neu_set = new Set(neu_el)
+                const staebe = bau_eingabestaebe.filter((st) => st.elemente.some((ie) => neu_set.has(ie)))
+                for (let runde = 0, weiter = true; weiter && runde <= staebe.length; runde++) {
+                    weiter = false
+                    for (const st of staebe) {
+                        const kn = st.knoten, a = kn[0], b = kn[kn.length - 1]
+                        const va = versch.get(a), vb = versch.get(b)
+                        if (!va && !vb) continue
+                        // Bogenlänge entlang der Knotenfolge für die Interpolation
+                        const s: number[] = [0.0]
+                        for (let i = 1; i < kn.length; i++) s.push(s[i - 1] + Math.hypot(node[kn[i]].x - node[kn[i - 1]].x, node[kn[i]].z - node[kn[i - 1]].z))
+                        for (let i = 0; i < kn.length; i++) {
+                            if (versch.has(kn[i])) continue
+                            let v: [number, number]
+                            if (va && vb) {
+                                const t = s[kn.length - 1] > 0.0 ? s[i] / s[kn.length - 1] : 0.0
+                                v = [(1 - t) * va[0] + t * vb[0], (1 - t) * va[1] + t * vb[1]]
+                            } else v = (va ?? vb)!
+                            versch.set(kn[i], [v[0], p.einbau === 'lage' ? 0.0 : v[1]])
+                            weiter = true
+                        }
+                    }
+                }
+            }
+            for (const ie of neu_el) {
+                for (const n of el[ie].nod) {
+                    if (bekannt[n]) continue
+                    const v = versch.get(n) ?? [0.0, 0.0]
+                    knoten_setzen(n, v[0], v[1])
+                    if (v[0] !== 0.0 || v[1] !== 0.0) bau_bezug.set(n, [v[0], v[1]]); else bau_bezug.delete(n)
+                    bekannt[n] = true
+                }
+            }
+            for (const ie of neu_el) {
+                const [n1, n2] = el[ie].nod
+                const b1 = bau_bezug.get(n1) ?? [0.0, 0.0], b2 = bau_bezug.get(n2) ?? [0.0, 0.0]
+                if (bau_versatz) {
+                    // Stab zwischen den Knoten in ihrer Lage beim Einbau, Versatz gegenüber der Bezugslage
+                    const g1 = knoten_global(n1), g2 = knoten_global(n2)
+                    el[ie].einbauen(u, [g1[0], g1[1], g2[0], g2[1]], [g1[0] - b1[0], g1[1] - b1[1], g2[0] - b2[0], g2[1] - b2[1]])
+                } else {
+                    el[ie].einbauen(u, [b1[0], b1[1], b2[0], b2[1]], [0.0, 0.0, 0.0, 0.0])
+                }
+            }
+        }
+        bau_gleichungen()
+        return geaendert
+    }
+    // nach der Rechnung: alle Stäbe wieder aktiv und auf der Sollgeometrie (Grafik, Dialoge)
+    const bau_ende = () => {
+        if (!bau) return
+        for (let ie = 0; ie < nst; ie++) { el[ie].bau_zuruecksetzen(); el[ie].isActive = bau_orig[ie] }
+        bau_eq = null
+    }
+
     // Newton-Iteration für den Lastvektor mit den Faktoren in kombiTabelle[iKomb - 1] (Stufe 4: diese Zeile enthält
     // die wirksamen Faktoren des Schritts). Ausgangspunkt ist der aktuelle Stand u, u_gesamt, R_internal.
     // nur_schiefstellung: nur der erste Iterationsschritt (Schiefstellung aus der Eigenform bei der Gesamtlast).
@@ -5411,6 +5552,13 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             }
 
 
+
+            if (bau_eq) {      // Bauzustände: Freiheitsgrade ohne aktives Element festhalten
+                for (i = 0; i < neq; i++) {
+                    if (bau_eq[i]) continue
+                    stiff[i][i] = 1.0; R[i] = 0.0; R_ref[i] = 0.0; R_internal[i] = 0.0
+                }
+            }
 
             for (i = 0; i < neq; i++) {
                 dR[i] = R[i] - R_internal[i]
@@ -5692,6 +5840,9 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         }
 
     nl_ausgang_text = ''
+    if (bauphasen_erzwungen && nur_komb === 0) {
+        write(msg('Hinweis: Bauphasen werden immer über die nichtlineare Rechnung der Kombinationen gerechnet (wie „Materialeigenschaften nichtlinear“), nichtlineare Federkennlinien wirken dabei nichtlinear.'))
+    }
     for (let iKomb = 1; iKomb <= nkombinationen; iKomb++) {
 
         if (nur_komb > 0 && iKomb !== nur_komb) continue
@@ -5715,7 +5866,13 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
         // Kette der Kombinationen (Ausgangszustände) bis iKomb, Faktoren der Gesamtlast (alle λ = 1)
         const glieder = kette(iKomb - 1, nkombinationen)
-        const trivial = glieder.length === 1 && ist_standard(get_kombination_nl(iKomb - 1))
+        const gestaffelt = bau && bau_ist_gestaffelt(glieder)
+        if (bau) bau_anfangssystem(gestaffelt)
+        if (gestaffelt && still) {
+            nl_ausgang_text = msg('Bauphasen als Ausgangszustand des Zeitverlaufs sind noch nicht möglich')
+            continue
+        }
+        const trivial = glieder.length === 1 && ist_standard(get_kombination_nl(iKomb - 1)) && !gestaffelt
         const zeile = kombiTabelle[iKomb - 1]
         const setze = (f: number[]) => { for (let j = 0; j < nlastfaelle; j++) zeile[j] = f[j] }
         const f_ges = new Array(nlastfaelle).fill(0.0)
@@ -5731,22 +5888,27 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
             setze(f_ges)
             const r = iteriere(iKomb, false, !still)
-            if (r.singulaer) { det_melden = true; if (still) nl_ausgang_text = msg('Gleichungssystem singulär'); return 1; }
+            if (r.singulaer) { det_melden = true; if (still) nl_ausgang_text = msg('Gleichungssystem singulär'); bau_ende(); return 1; }
             if (still && !(eps_disp < epsDisp_tol && eps_force < epsForce_tol)) nl_ausgang_text = msg('keine Konvergenz')
 
         } else {
 
             if (THIIO_flag === 1) {
-                // Schiefstellung aus der Eigenform bei der Gesamtlast der Kette, danach wieder unbelastet
+                // Schiefstellung aus der Eigenform bei der Gesamtlast der Kette (Bauzustände: am Endsystem der
+                // Kette), danach wieder unbelastet
+                if (gestaffelt) bau_endsystem_der_kette(glieder)
                 setze(f_ges)
                 const r = iteriere(iKomb, true, true)
-                if (r.singulaer) { det_melden = true; return 1; }
+                if (r.singulaer) { det_melden = true; bau_ende(); return 1; }
                 u.fill(0.0); u_gesamt.fill(0.0); u_last.fill(0.0)
+                if (gestaffelt) bau_anfangssystem(true)
                 for (ielem = 0; ielem < nelemTotal; ielem++) if (el[ielem].isActive) el[ielem].reset_element();
                 innere_kraefte(iKomb)
             }
+            if (gestaffelt) innere_kraefte(iKomb)
 
-            const erg = laststeigerung_rechnen(iKomb, glieder, kombi_eingabe, setze, iteriere, innere_kraefte, u, u_gesamt)
+            const erg = laststeigerung_rechnen(iKomb, glieder, kombi_eingabe, setze, iteriere, innere_kraefte, u, u_gesamt,
+                gestaffelt ? bau_anwenden : undefined)
             abbruch_text = erg.abbruch_text
             laststeigerung[iKomb - 1] = erg.ergebnis
             eps_disp = 0.0; eps_force = 0.0     // Meldungen stehen in der Schritttabelle
@@ -5848,6 +6010,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
     }   //ende iKomb
 
+    bau_ende()
     det_melden = true
     return 0;
 }

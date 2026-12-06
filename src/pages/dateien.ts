@@ -1,7 +1,7 @@
 //import './listener.js';
 
 import { federkennlinien_anzeige_aktualisieren, federkennlinien_aus_datei, federkennlinien_fuer_datei } from './federkennlinien';
-import { kombination_nl_anzeige_aktualisieren, kombination_nl_aus_datei, kombination_nl_fuer_datei } from './kombination_nl';
+import { bau_versatz, kombination_nl_anzeige_aktualisieren, kombination_nl_aus_datei, kombination_nl_fuer_datei, set_bau_versatz } from './kombination_nl';
 import { zeitverlauf_anzeige_aktualisieren, zeitverlauf_aus_datei, zeitverlauf_fuer_datei } from './zeitverlauf';
 import '@shoelace-style/shoelace/dist/components/select/select.js';
 
@@ -439,6 +439,7 @@ export function read_daten(eingabedaten: string): boolean {
         federkennlinien_aus_datei(jobj.federkennlinien);    // ab Version 7
         federkennlinien_anzeige_aktualisieren();
         kombination_nl_aus_datei(jobj.kombination_nl);      // ab Version 7 (Stufe 4), fehlt = unbelastet, voll
+        set_bau_versatz(jobj.bau_versatz !== false);        // Bauzustände (Stufe 6a), fehlt = Versatz ansetzen
         zeitverlauf_aus_datei(jobj.zeitverlauf);            // ab Version 7 (Stufe 5c), fehlt = Standard
 
         // {
@@ -1103,7 +1104,8 @@ export function str_inputToJSON() {
                                     //    drehmasse ('true'/'false', Drehträgheit in der Massenmatrix; fehlt = 'false')
                                     // 7: federkennlinien (Liste), Stab.feder[6] (Name der Kennlinie je Gelenk oder null)
                                     //    Lager.node.feder[3], Lager.node.ausfall[3] (Knotenfedern nichtlinear, fehlt = linear)
-                                    //    kombination_nl (Ausgangszustand, Laststeigerung je Kombination, fehlt = unbelastet, voll)
+                                    //    kombination_nl (Ausgangszustand, Laststeigerung je Kombination, fehlt = unbelastet, voll;
+                                    //    Bauphasen: bauphase, stab_ein, stab_aus, einbau), bau_versatz (fehlt = true)
                                     //    zeitverlauf (Normierung der Eigenformen, Zeitverlauf linear modal, fehlt = Standard)
 
             system: system,
@@ -1154,6 +1156,7 @@ export function str_inputToJSON() {
             qswerte: qsWerte,
             federkennlinien: federkennlinien_fuer_datei(),
             kombination_nl: kombination_nl_fuer_datei(nkombinationen),
+            bau_versatz: bau_versatz ? undefined : false,
             zeitverlauf: zeitverlauf_fuer_datei(),
             cadNodes: CADNodes,
             elements: elements,
