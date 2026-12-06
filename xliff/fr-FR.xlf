@@ -4260,6 +4260,42 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Zeitverlauf: der nichtlineare Ausgangszustand Kombination <x id="0" equiv-text="${z.ausgang_nr}"/> wurde nicht erreicht (<x id="1" equiv-text="${nl_ausgang_text}"/>), nicht gerechnet</source>
   <target>Historique temporel : l’état initial non linéaire combinaison <x id="0" equiv-text="${z.ausgang_nr}"/> n’a pas été atteint (<x id="1" equiv-text="${nl_ausgang_text}"/>), non calculé</target>
 </trans-unit>
+<trans-unit id="sd2147f9c4db48f19">
+  <source>Hysterese</source>
+  <target>Hystérésis</target>
+</trans-unit>
+<trans-unit id="s6a89fa9a577a2e40">
+  <source>Anfang</source>
+  <target>début</target>
+</trans-unit>
+<trans-unit id="s3fa7606a41c6d814">
+  <source>dissipierte Arbeit der Feder: ∫F ds abzüglich der am Ende elastisch gespeicherten Energie</source>
+  <target>énergie dissipée par le ressort : ∫F ds moins l’énergie stockée élastiquement à la fin</target>
+</trans-unit>
+<trans-unit id="sbf7e5ae72f39ed8b">
+  <source>Diagramme der <x id="0" equiv-text="${folge.length}"/> Federn mit der größten dissipierten Arbeit (von <x id="1" equiv-text="${z.federn.length}"/>)</source>
+  <target>Diagrammes des <x id="0" equiv-text="${folge.length}"/> ressorts ayant la plus grande énergie dissipée (sur <x id="1" equiv-text="${z.federn.length}"/>)</target>
+</trans-unit>
+<trans-unit id="s93e777aed936fc70">
+  <source>Federkraft F(t)</source>
+  <target>Force du ressort F(t)</target>
+</trans-unit>
+<trans-unit id="sc63b53e2b8282112">
+  <source>Federverformung s(t)</source>
+  <target>Déformation du ressort s(t)</target>
+</trans-unit>
+<trans-unit id="s4f51d1e790e130bb">
+  <source>Normalkraft N(t) an der Feder</source>
+  <target>Effort normal N(t) au ressort</target>
+</trans-unit>
+<trans-unit id="sea26ed9bbbddba59">
+  <source>Hysterese F(s)</source>
+  <target>Hystérésis F(s)</target>
+</trans-unit>
+<trans-unit id="s9fdeb946984425a7">
+  <source>Feder</source>
+  <target>Ressort</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

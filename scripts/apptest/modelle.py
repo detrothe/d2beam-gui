@@ -552,6 +552,7 @@ m = sdof_feder("t29a", 40.0, last=False)
 m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1,
     boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""}, dt=0.005, dauer=2.0,
     tabelle_k=20, kontrollknoten="2", kontroll_richtung=1)
+m.d["apptest"] = {"zv_zeiten": [0.2, 1.0], "pdf": True}
 m.save("t29a_fna_elastoplastisch.d2beam")
 # t29b: M_y = ±1000 kNm (bleibt elastisch), Sprunglast 10 kN am Kopf: muss der linearen Lösung entsprechen
 m = sdof_feder("t29b", 1000.0)

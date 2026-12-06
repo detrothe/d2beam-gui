@@ -62,6 +62,8 @@ export interface TDynLoesung {
     s: Float64Array[];         // Federverformung je Feder über t (Kennliniensinn, ohne Ausgangszustand nicht)
     F: Float64Array[];         // Federkraft je Feder über t (Kennliniensinn)
     N: (Float64Array | null)[];   // Normalkraft je Feder über t (nur mit M-N-Interaktion)
+    Fy: ({ plus: Float64Array, minus: Float64Array } | null)[];   // wirksame Fließgrenzen über t (nur mit M-N)
+    zustand: { liste: string[], index: Uint16Array[] };            // Zustand je Feder und Zeitschritt (Text = liste[index])
     omega: number[];           // Kreisfrequenz je Ansatzvektor (Infinity = quasistatisch)
     xi: number[];
     n_eigen: number;           // Anzahl der Eigenformen in der Eingabe
@@ -301,9 +303,11 @@ export class ModalNJ implements Zeitintegrator {
         const ereignisse: { t: number, feder: number, zustand: string }[] = [];
         const bestaetigen = (s: number[], tz: number) => {
             sys.federn.forEach((fe, j) => {
+                // Zustand aus der letzten Auswertung im Newton (vom bisher bestätigten Stand aus, wie in der Statik);
+                // nach dem Bestätigen läge z. B. die Kraft genau auf der Fließgrenze und hieße „elastisch“
+                const z = fe.gesetz.zustand?.() ?? '';
                 fe.gesetz.bestaetigen(fe.sigma * s[j]);
                 fe.gesetz.kraft(fe.sigma * s[j]);                  // Iterationsstand = bestätigter Stand (Ausfall)
-                const z = fe.gesetz.zustand?.() ?? '';
                 if (z !== zustand[j]) { zustand[j] = z; if (ereignisse.length < 500) ereignisse.push({ t: tz, feder: j, zustand: z }); }
             });
         };
@@ -330,6 +334,10 @@ export class ModalNJ implements Zeitintegrator {
         const Ss = sys.federn.map(() => new Float64Array(nt));
         const Ff = sys.federn.map(() => new Float64Array(nt));
         const Nn = sys.federn.map((_, j) => (mitN[j] ? new Float64Array(nt) : null));
+        const Fyn = sys.federn.map((fe, j) => (mitN[j] && fe.gesetz.fliessgrenze ? { plus: new Float64Array(nt), minus: new Float64Array(nt) } : null));
+        const z_liste: string[] = [], z_nr = new Map<string, number>();
+        const Zi = sys.federn.map(() => new Uint16Array(nt));
+        const z_index = (z: string) => { let k = z_nr.get(z); if (k === undefined) { k = z_liste.length; z_liste.push(z); z_nr.set(z, k); } return k; };
         const speichern = (i: number) => {
             for (let n = 0; n < nb; n++) Q[n][i] = q[n];
             sys.federn.forEach((fe, j) => {
@@ -337,6 +345,8 @@ export class ModalNJ implements Zeitintegrator {
                 Ss[j][i] = fe.sigma * s_akt[j];
                 Ff[j][i] = fe.gesetz.kraft(fe.sigma * s_akt[j]);
                 const nj = Nn[j]; if (nj) nj[i] = N_akt[j];
+                const fy = Fyn[j]; if (fy) { fy.plus[i] = fe.gesetz.fliessgrenze!(1.0); fy.minus[i] = fe.gesetz.fliessgrenze!(-1.0); }
+                Zi[j][i] = z_index(zustand[j]);
             });
         };
         speichern(0);
@@ -387,7 +397,7 @@ export class ModalNJ implements Zeitintegrator {
         }
 
         return {
-            formen: Y, q: Q, r: Rr, s: Ss, F: Ff, N: Nn, omega: omega, xi: xi, n_eigen: sys.eigen.phi.length,
+            formen: Y, q: Q, r: Rr, s: Ss, F: Ff, N: Nn, Fy: Fyn, zustand: { liste: z_liste, index: Zi }, omega: omega, xi: xi, n_eigen: sys.eigen.phi.length,
             n_statisch: statisch.filter((x) => x).length, teilschritte: geteilt, ereignisse: ereignisse, hinweise: hinweise
         };
     }

@@ -622,6 +622,21 @@ elastisch, ist $r_j = 0$ und das Ergebnis gleich dem linearen.
 - Tests t29d (statisch schon plastisch, Masing), t29e (elastisch bleibend), t29f (N konstant aus dem
   Ausgangszustand), t29g (N(t) aus Bodenbeschleunigung in Stablängsrichtung).
 
+**Umsetzung Schritt 3 (6. Dezember 2026):**
+
+- Kurvenkasten: Auswahl der Feder; unteres Diagramm wahlweise $F(t)$, $s(t)$, $N(t)$ (mit Fließgrenzen als graue
+  Linien) oder Hysterese $F(s)$ (Kurve bis $t$ kräftig, Marke, Klick wählt den nächsten Punkt). Ereignisse als rote
+  Striche auf der Zeitachse (Tooltip), Federwerte in der Wertezeile.
+- Grafik: Federzustände zum Zeitpunkt $t$ mit denselben Marken und derselben Legende wie in der Statik. Der Zustand
+  wird vor dem Bestätigen gelesen (letzte Auswertung im Newton), sonst hieße eine Feder genau auf der Fließgrenze
+  „elastisch“.
+- Dissipierte Arbeit je Feder $E_{hyst} = \int F\,ds - (F_{Ende}^2 - F_0^2)/(2c)$ (Trapezregel) in der Federtabelle;
+  vollständige Energiebilanz später.
+- Ergebnis-Tab und PDF: Hysterese und $F(t)$ für höchstens 6 Federn, nach $|E_{hyst}|$ sortiert (Hinweis, wenn es
+  mehr gibt).
+- Tests: t29a mit `apptest.zv_zeiten` (Zustände, Federwerte, Kurvenkasten) und `apptest.pdf`; $E_{hyst}$ für a, d–g
+  gegen die Nachrechnung; Ereignisse wie die Nachrechnung (plastisch ab 0,100 s, elastisch ab 0,400 s).
+
 ## Kennlinien als eigene Liste
 
 **Entschieden:** wie die Querschnitte. Kennlinien werden einmal mit Namen definiert und dann an Stabenden
@@ -711,7 +726,7 @@ Neue Version 7:
 | 5a | Hysterese für Polygon-Kennlinien: Masing (kinematisch, mit Gedächtnis) und Takeda (Steifigkeitsabbau) – umgesetzt, App-Test t27 | eigene Nachrechnung der Regeln, elastisch-plastisches Polygon mit Masing = Typ elastisch-plastisch |
 | 5b | Zyklischer Pushover: Wegsteuerung auf eine Liste von Zielverschiebungen – umgesetzt, App-Test t27 | Kragarm zyklisch, Handrechnung der Schleife |
 | 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1, Schritt 2 Teil 1/2 (Zeitpunkt, Abspielen, absolute Bewegung) Teil 3 (Ausgangszustand, Hüllkurven, Grafik) und Teil 4 (PDF) umgesetzt (Abschnitt „Zeitverlauf linear modal“) | App-Test t28 |
-| 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 und 2 umgesetzt (t29) |
+| 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 bis 3 umgesetzt (t29) |
 | – | Bauzustände (Systemänderung in der Kette) | später |
 
 Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.

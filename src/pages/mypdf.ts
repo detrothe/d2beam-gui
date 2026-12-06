@@ -1,4 +1,4 @@
-import { ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
+import { ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { zv_erg, zeitverlauf } from "./zeitverlauf";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
@@ -2015,8 +2015,9 @@ async function pdf_zeitverlauf(yy: number, links: number, fs: number): Promise<n
       yy = pdf_tabelle(b.titel, b.kopf, b.zeilen, yy, links, fs);
     } else {
       const B = 720, H = 330;
-      const d = zeitverlauf_diagramme(B, H, `width="${B}" height="${H}"`, b.unten);
-      if (d.svg) yy = await pdf_diagramm(d.svg, B, H, yy, links, fs);
+      const svg = b.unten === 'H' ? zeitverlauf_hysterese(B, H, `width="${B}" height="${H}"`, b.feder ?? 0, true).svg
+        : zeitverlauf_diagramme(B, H, `width="${B}" height="${H}"`, b.unten, b.feder ?? 0).svg;
+      if (svg) yy = await pdf_diagramm(svg, B, H, yy, links, fs);
     }
   }
   return yy;

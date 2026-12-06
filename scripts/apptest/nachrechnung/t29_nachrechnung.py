@@ -86,6 +86,8 @@ print(f'  s: max {mx:.4f} mrad bei {tmx:.3f}, min {mn:.4f} mrad bei {tmn:.3f}, E
 (mx, tmx), (mn, tmn) = extrem(t, M)
 print(f'  M: max {mx:.4f} kNm, min {mn:.4f} kNm')
 print(f'  bleibende Kopfverschiebung (plastisch) {1000 * erg[-1][2]:.4f} mm')
+# dissipierte Arbeit = plastische Arbeit P_y |Δu_p| (Last nur in eine Richtung plastisch), in kNm
+print(f'  E_hyst = P_y |u_p| = {Py * abs(erg[-1][2]):.5f} kNm')
 
 # ---------------------------------------------------------------- b) bleibt elastisch, Sprunglast
 wd = w * math.sqrt(1 - xi * xi); ust = 10.0 / k
@@ -145,6 +147,7 @@ def newmark_feder(My, P, ag, dt, n_unter=200):
         w += (P - R) / kt
     R, kt, s = stab_feder(feder, w, s); feder.bestaetigen(s)
     erg = [(w, R * L, s)]
+    W = 0.0; M_alt, s_alt, M0 = R * L, s, R * L
     h = dt / n_unter
     v = 0.0; a = (P - R) / m
     for i in range(len(ag) - 1):
@@ -164,7 +167,9 @@ def newmark_feder(My, P, ag, dt, n_unter=200):
             a1 = 4.0 / h ** 2 * (w1 - w - h * v) - a
             v = v + h / 2 * (a + a1); a = a1; w = w1; s = s1
             feder.bestaetigen(s)
+            W += 0.5 * (R1 * L + M_alt) * (s - s_alt); M_alt, s_alt = R1 * L, s
         erg.append((w, R1 * L, s))
+    newmark_feder.E_hyst = W - (M_alt ** 2 - M0 ** 2) / (2 * 1.0e5)     # ∫M ds minus elastisch gespeichert
     return erg
 
 
@@ -182,6 +187,7 @@ for name, My in (('t29d plastischer Ausgangszustand, M_y = 40 kNm', 40.0), ('t29
     print(f'  s: stat {s[0]:.4f} mrad, max {mx:.4f} bei {tmx:.3f}, min {mn:.4f} bei {tmn:.3f}, Ende {s[-1]:.4f} mrad')
     (mx, tmx), (mn, tmn) = extrem(t, M)
     print(f'  M: stat {M[0]:.4f} kNm, max {mx:.4f} bei {tmx:.3f}, min {mn:.4f} bei {tmn:.3f}, Ende {M[-1]:.4f} kNm')
+    print(f'  E_hyst (ab Ausgangszustand) = {newmark_feder.E_hyst:.5f} kNm')
 
 
 # ---------------------------------------------------------------- f/g) M-N-Interaktion
@@ -222,8 +228,10 @@ def newmark_epp_mn(ag_z, ag_x, dt, N0=0.0, n_unter=200):
                     break
             a1 = 4.0 / h ** 2 * (u1 - u - h * v) - a
             v = v + h / 2 * (a + a1); a = a1; u = u1
+            up_alt = up
             if k * (u - up) > Py(N): up = u - Py(N) / k
             elif k * (u - up) < -Py(N): up = u + Py(N) / k
+            newmark_epp_mn.E += Py(N) * abs(up - up_alt)          # plastische Arbeit
         erg.append((u, R(u, up, N), N))
     return erg
 
@@ -232,6 +240,7 @@ t = [0.005 * i for i in range(401)]
 agz = [3.0 * math.sin(math.pi * x / 0.2) if x <= 0.2 + 1e-12 else 0.0 for x in t]
 agx = [30.0 * math.sin(math.pi * x / 0.4) if x <= 0.4 + 1e-12 else 0.0 for x in t]
 for name, ax_l, N0 in (('t29f N = -300 kN konstant', [0.0] * len(t), -300.0), ('t29g N(t) aus a_gx', agx, 0.0)):
+    newmark_epp_mn.E = 0.0
     erg = newmark_epp_mn(agz, ax_l, 0.005, N0)
     u = [1000 * e[0] for e in erg]; M = [L * e[1] for e in erg]; N = [e[2] for e in erg]
     s = [1000 * (e[0] - e[1] * L ** 3 / (3 * EI)) / L for e in erg]
@@ -246,3 +255,4 @@ for name, ax_l, N0 in (('t29f N = -300 kN konstant', [0.0] * len(t), -300.0), ('
     print(f'  M: max {mx:.4f} kNm bei {tmx:.3f}, min {mn:.4f} kNm bei {tmn:.3f}, Ende {M[-1]:.4f}')
     (mx, tmx), (mn, tmn) = extrem(t, N)
     print(f'  N: max {mx:.4f} kN bei {tmx:.3f}, min {mn:.4f} kN bei {tmn:.3f}')
+    print(f'  E_hyst = ∫P_y |du_p| = {newmark_epp_mn.E:.5f} kNm')

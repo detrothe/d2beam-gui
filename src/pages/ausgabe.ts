@@ -1981,7 +1981,7 @@ export function zv_kontroll_text(): string {
 }
 
 //-----------------------------------------------------------------------------------------------------------
-export type TZVUnten = 'u' | 'Vx' | 'Vz';
+export type TZVUnten = 'u' | 'Vx' | 'Vz' | 'F' | 's' | 'N' | 'H';   // F, s, N, H (Hysterese): einer Feder (Stufe 5d)
 
 export interface TZVReihe {
     werte: Float64Array;                 // in Anzeigeeinheit (mm, mrad, kN, m/s²)
@@ -2002,7 +2002,7 @@ export interface TZVDiagramme {
 }
 
 //-----------------------------------------------------------------------------------------------------------
-export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: string, unten: TZVUnten = 'u'): TZVDiagramme {
+export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: string, unten: TZVUnten = 'u', feder = 0): TZVDiagramme {
     //-------------------------------------------------------------------------------------------------------
     // Zeitverlauf (Stufe 5c) über gemeinsamer Zeitachse: oben schmal die Bodenbeschleunigung (falls vorhanden),
     // unten die Verschiebung des Kontrollknotens relativ zum Boden (blau), mit Bodenverschiebung aus der
@@ -2032,8 +2032,22 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
             untere.push({ werte: ug, farbe: '#909090', name: r + '<tspan font-size="9" dy="3">g</tspan>', einheit: e })
             untere.push({ werte: abs, farbe: '#d02020', name: r + ' + ' + r + '<tspan font-size="9" dy="3">g</tspan>', einheit: e })
         }
-    } else {
+    } else if (unten === 'Vx' || unten === 'Vz') {
         untere.push({ werte: skaliert(unten === 'Vx' ? z.Vx : z.Vz, fk), farbe: '#1f5fbf', name: unten === 'Vx' ? 'ΣA<tspan font-size="9" dy="3">x</tspan>' : 'ΣA<tspan font-size="9" dy="3">z</tspan>', einheit: einheit_kraft })
+    } else {
+        // Federgröße über t (Kennliniensinn); bei M-N-Interaktion zur Kraft die wirksamen Fließgrenzen
+        const fe = z.federn[Math.min(feder, z.federn.length - 1)]
+        if (!fe) return leer
+        const m = fe.art === 'M'
+        if (unten === 's') untere.push({ werte: skaliert(fe.s, 1000.0), farbe: '#1f5fbf', name: 's ' + fe.name, einheit: m ? 'mrad' : 'mm' })
+        else if (unten === 'N' && fe.N) untere.push({ werte: skaliert(fe.N, fk), farbe: '#1f5fbf', name: 'N ' + fe.name, einheit: einheit_kraft })
+        else {
+            untere.push({ werte: skaliert(fe.F, fk), farbe: '#1f5fbf', name: 'F ' + fe.name, einheit: m ? einheit_kraft + 'm' : einheit_kraft })
+            if (fe.Fy) {
+                untere.push({ werte: skaliert(fe.Fy.plus, fk), farbe: '#909090', name: 'F<tspan font-size="9" dy="3">y+</tspan>', einheit: untere[0].einheit })
+                untere.push({ werte: skaliert(fe.Fy.minus, fk), farbe: '#909090', name: 'F<tspan font-size="9" dy="3">y-</tspan>', einheit: untere[0].einheit })
+            }
+        }
     }
 
     const bereich = (reihen: { werte: Float64Array }[]) => {
@@ -2128,11 +2142,76 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         for (let i = 1; i < nt; i++) { if (w[i] > w[imax]) imax = i; if (w[i] < w[imin]) imin = i }
         for (const i of [imax, imin]) svg += `<circle cx="${X(z.t[i]).toFixed(1)}" cy="${Y_u(w[i]).toFixed(1)}" r="3" fill="#d02020"/>`
     }
+    // Ereignisse der nichtlinearen Federn (bei einer Federgröße nur die dieser Feder) als Striche an der Zeitachse
+    if (z.fna && z.fna.ereignisse.length > 0) {
+        const nur = (unten === 'F' || unten === 's' || unten === 'N') ? z.federn[Math.min(feder, z.federn.length - 1)]?.name : null
+        for (const e of z.fna.ereignisse) {
+            if (nur && e.stelle !== nur) continue
+            const x = X(e.t).toFixed(1)
+            svg += `<line x1="${x}" y1="${y1_u}" x2="${x}" y2="${y1_u + 6}" stroke="#d02020" stroke-width="1.5"><title>t = ${myFormat(e.t, 3, 4)} s ${e.stelle} ${e.zustand}</title></line>`
+        }
+    }
     svg += `<text x="${X(0)}" y="${H - ru + 15}" text-anchor="middle" font-size="12">0</text>
         <text x="${X(tend)}" y="${H - ru + 15}" text-anchor="middle" font-size="12">${myFormat(tend, 0, 3)}</text>
         <text x="${(B + rl) / 2}" y="${H - 5}" text-anchor="middle" font-size="13">t [s]</text>
     </svg>`
     return { svg: svg, X: X, T: T, y_oben: oben.length > 0 ? y0_a : y0_u, y_unten: y1_u, sek_pro_px: tend / breite, reihen: reihen }
+}
+
+export interface TZVHysterese {
+    svg: string;
+    px: Float32Array;                    // SVG-Koordinaten des Punkts je Zeitschritt
+    py: Float32Array;
+    farbe: string;
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: string, feder: number, voll = true): TZVHysterese {
+    //-------------------------------------------------------------------------------------------------------
+    // Hysteresekurve F(s) einer nichtlinearen Feder (Kennliniensinn, Stufe 5d). voll = false (Kurvenkasten): die
+    // ganze Kurve blass, darüber eine leere Linie .zv_hyst_akt für den Verlauf bis zum Zeitpunkt (grafik.ts).
+    // Bei sehr vielen Zeitschritten wird die blasse Linie ausgedünnt (höchstens etwa 6000 Punkte).
+    const z = zv_erg
+    const farbe = '#1f5fbf'
+    const leer: TZVHysterese = { svg: '', px: new Float32Array(0), py: new Float32Array(0), farbe }
+    const fe = z?.federn[feder]
+    if (!z || !fe) return leer
+    const nt = fe.s.length
+    const fk = faktor_einheit_kraft
+    const m = fe.art === 'M'
+    const es = m ? 'mrad' : 'mm', eF = m ? einheit_kraft + 'm' : einheit_kraft
+    let slo = 0.0, shi = 0.0, Flo = 0.0, Fhi = 0.0
+    for (let i = 0; i < nt; i++) {
+        const sv = fe.s[i] * 1000.0, Fv = fe.F[i] * fk
+        if (sv < slo) slo = sv; if (sv > shi) shi = sv; if (Fv < Flo) Flo = Fv; if (Fv > Fhi) Fhi = Fv
+    }
+    const laenge = Math.max(...[Flo, Fhi].map((w) => myFormat(w, 2, 3).length))
+    const rl = Math.max(50, 12 + 7 * laenge), rr = 15, ro = 24, ru = 36
+    const ds = (shi - slo) || 1.0, dF = (Fhi - Flo) || 1.0
+    const X = (sv: number) => rl + (sv - slo) / ds * (B - rl - rr)
+    const Y = (Fv: number) => H - ru - (Fv - Flo) / dF * (H - ru - ro)
+    const px = new Float32Array(nt), py = new Float32Array(nt)
+    for (let i = 0; i < nt; i++) { px[i] = X(fe.s[i] * 1000.0); py[i] = Y(fe.F[i] * fk) }
+    const schritt = Math.max(1, Math.ceil(nt / 6000))
+    const pts: string[] = []
+    for (let i = 0; i < nt; i += schritt) pts.push(px[i].toFixed(1) + ',' + py[i].toFixed(1))
+    if ((nt - 1) % schritt !== 0) pts.push(px[nt - 1].toFixed(1) + ',' + py[nt - 1].toFixed(1))
+    let svg = `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">`
+    svg += `<line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>`
+    svg += `<line x1="${X(0)}" y1="${ro}" x2="${X(0)}" y2="${H - ru}" stroke="#888"/>`
+    svg += `<text x="${rl - 6}" y="${Y(Fhi) + 4}" text-anchor="end" font-size="12">${myFormat(Fhi, 2, 3)}</text>`
+    if (Math.abs(Y(Flo) - Y(0)) > 14) svg += `<text x="${rl - 6}" y="${Y(Flo) + 4}" text-anchor="end" font-size="12">${myFormat(Flo, 2, 3)}</text>`
+    svg += `<text x="${X(slo)}" y="${H - ru + 15}" text-anchor="start" font-size="12">${myFormat(slo, 2, 3)}</text>`
+    svg += `<text x="${X(shi)}" y="${H - ru + 15}" text-anchor="end" font-size="12">${myFormat(shi, 2, 3)}</text>`
+    svg += `<text x="${(B + rl) / 2}" y="${H - 5}" text-anchor="middle" font-size="13">s [${es}]</text>`
+    svg += `<text x="${rl + 4}" y="${ro - 8}" text-anchor="start" font-size="13" fill="${farbe}">F ${fe.name}</text>`
+        + `<text x="${rl + 24 + 7.5 * fe.name.length}" y="${ro - 8}" text-anchor="start" font-size="13">[${eF}], ${msg('Hysterese')} (${fe.kennlinie})</text>`
+    svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="${voll ? farbe : '#b8c8e8'}" stroke-width="${voll ? 1.3 : 1.0}"/>`
+    if (!voll) svg += `<polyline class="zv_hyst_akt" points="" fill="none" stroke="${farbe}" stroke-width="1.5"/>`
+    svg += `<circle cx="${px[0].toFixed(1)}" cy="${py[0].toFixed(1)}" r="3" fill="#2e8b57"><title>${msg('Anfang')}</title></circle>`
+    if (voll) svg += `<circle cx="${px[nt - 1].toFixed(1)}" cy="${py[nt - 1].toFixed(1)}" r="3" fill="#d02020"><title>${msg('Ende')}</title></circle>`
+    svg += `</svg>`
+    return { svg, px, py, farbe }
 }
 
 //-----------------------------------------------------------------------------------------------------------
@@ -2155,13 +2234,22 @@ export function zeitverlauf_ergebnistext(): string[] {
 export type TZVBlock =
     | { art: 'absatz', html: string }
     | { art: 'tabelle', titel: string, kopf: [string, string][], zeilen: string[][] }
-    | { art: 'diagramm', unten: TZVUnten }
+    | { art: 'diagramm', unten: TZVUnten, feder?: number }
 
 //-----------------------------------------------------------------------------------------------------------
 function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
     //-------------------------------------------------------------------------------------------------------
     const absatz = (html: string) => { const p = document.createElement("p"); p.innerHTML = html; newDiv?.appendChild(p); }
     for (const b of zeitverlauf_bericht()) {
+        if (b.art === 'diagramm') {
+            // im Tab nur die Diagramme der Federn (die übrigen zeigt der Kurvenkasten), als SVG
+            if (b.feder === undefined) continue
+            const div = document.createElement('div')
+            const B = 600, H = 300, attr = `width="${B}" height="${H}" style="max-width:100%;height:auto"`
+            div.innerHTML = b.unten === 'H' ? zeitverlauf_hysterese(B, H, attr, b.feder, true).svg : zeitverlauf_diagramme(B, H, attr, b.unten, b.feder).svg
+            newDiv?.appendChild(div)
+            continue
+        }
         if (b.art === 'absatz') absatz(b.html)
         else if (b.art === 'tabelle') {
             absatz(b.titel)
@@ -2297,7 +2385,8 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             [msg('Größe'), msg('Federverformung s, Federkraft F, bei M-N-Interaktion Normalkraft N')]]
         if (nl_stat) kopf.push(['stat.', msg('Wert im statischen Ausgangszustand')])
         kopf.push(['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
-            ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], [msg('Ende'), msg('Wert am Ende der Rechnung (bleibende Verformung)')])
+            ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], [msg('Ende'), msg('Wert am Ende der Rechnung (bleibende Verformung)')],
+            ['E<sub>hyst</sub>&nbsp;[' + einheit_kraft + 'm]', msg('dissipierte Arbeit der Feder: ∫F ds abzüglich der am Ende elastisch gespeicherten Energie')])
         const zeilen: string[][] = []
         for (const fe of z.federn) {
             const m = fe.art === 'M'
@@ -2309,11 +2398,13 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             if (nl_stat) { zs.push(fe.stat ? fs(fe.stat.s) : '-'); zf.push(fe.stat ? ff(fe.stat.F) : '-') }
             zs.push(fs(fe.s_ext.max), fmt_t(fe.s_ext.tmax), fs(fe.s_ext.min), fmt_t(fe.s_ext.tmin), fs(fe.s[ende]))
             zf.push(ff(fe.F_ext.max), fmt_t(fe.F_ext.tmax), ff(fe.F_ext.min), fmt_t(fe.F_ext.tmin), ff(fe.F[ende]))
+            const fe_h = (x: number) => myFormat(Math.abs(x * fk) < 1e-9 ? 0.0 : x * fk, 3, 4)
+            zs.push(fe_h(fe.E_hyst)); zf.push('')
             zeilen.push(zs, zf)
             if (fe.N && fe.N_ext) {
                 const zn = [fe.name, fe.kennlinie, 'N [' + einheit_kraft + ']']
                 if (nl_stat) zn.push(ff(fe.N[0]))
-                zn.push(ff(fe.N_ext.max), fmt_t(fe.N_ext.tmax), ff(fe.N_ext.min), fmt_t(fe.N_ext.tmin), ff(fe.N[ende]))
+                zn.push(ff(fe.N_ext.max), fmt_t(fe.N_ext.tmax), ff(fe.N_ext.min), fmt_t(fe.N_ext.tmin), ff(fe.N[ende]), '')
                 zeilen.push(zn)
             }
         }
@@ -2326,6 +2417,10 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             absatz(msg('Ereignisse') + ': ' + ev.slice(0, n).map((e) => 't = ' + fmt_t(e.t) + ' s ' + e.stelle + ' ' + e.zustand).join('; ')
                 + (ev.length > n ? ' … ' + msg(str`(${ev.length - n} weitere)`) : ''))
         }
+        // Diagramme je Feder (Hysterese F(s) und F(t)), höchstens 6, die mit der größten dissipierten Arbeit zuerst
+        const folge = z.federn.map((fe, j) => ({ j, E: Math.abs(fe.E_hyst) })).sort((a, b) => b.E - a.E).slice(0, 6)
+        if (z.federn.length > folge.length) absatz(msg(str`Diagramme der ${folge.length} Federn mit der größten dissipierten Arbeit (von ${z.federn.length})`))
+        for (const { j } of folge) { bl.push({ art: 'diagramm', unten: 'H', feder: j }); bl.push({ art: 'diagramm', unten: 'F', feder: j }) }
     }
 
     // Extremwerte der Knotenverschiebungen, eine Zeile je Knoten und Größe

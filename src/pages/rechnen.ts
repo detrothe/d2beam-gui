@@ -5,7 +5,7 @@ import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall
 import { el_name } from "./elementnamen";
 import {
     zeitverlauf, zv_index, daempfung_werte, zeitfunktion_werte, interpolieren, nj_antwort, extrem_neu, extrem_dazu,
-    set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, type TExtrem, type TZVStatik, type TZVHuelle
+    set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, type TExtrem, type TZVStatik, type TZVHuelle, type TZVFeder
 } from "./zeitverlauf";
 import { ModalNJ, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
 import { msg, str } from '@lit/localize';
@@ -4005,7 +4005,17 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             const Nj = loes.N[j]
             let N_ext: TExtrem | null = null
             if (Nj) { N_ext = extrem_neu(); for (let i = 0; i < nt; i++) extrem_dazu(N_ext, Nj[i], t[i]) }
-            return { name: fe.name, art: fe.art, kennlinie: nl.herkunft[j].kennlinie, s: loes.s[j], F: loes.F[j], s_ext: s_ext, F_ext: F_ext, N: Nj, N_ext: N_ext, stat: stat_feder[j], zustand_anfang: zustand_anfang[j], zustand_ende: fe.gesetz.zustand?.() ?? '' }
+            // dissipierte Arbeit: ∫F ds (Trapez über die Zeitschritte) minus die elastisch gespeicherte Energie
+            // F²/(2c) am Ende gegenüber dem Anfang (Entlastung mit der Anfangssteigung c)
+            const sj = loes.s[j], Fj = loes.F[j]
+            let W = 0.0
+            for (let i = 1; i < nt; i++) W += 0.5 * (Fj[i] + Fj[i - 1]) * (sj[i] - sj[i - 1])
+            const E_hyst = W - (Fj[nt - 1] ** 2 - Fj[0] ** 2) / (2.0 * fe.c)
+            const h = nl.herkunft[j]
+            const ort: TZVFeder['ort'] = h.art === 'gelenk' ? { art: 'gelenk', element: h.element, i: (el[h.element] as CTimoshenko_beam).gelenkfedern[h.index].i }
+                : { art: 'knoten', nod: (el[h.element] as CSpring).nod, richtung: h.index }
+            return { name: fe.name, art: fe.art, kennlinie: nl.herkunft[j].kennlinie, s: loes.s[j], F: loes.F[j], s_ext: s_ext, F_ext: F_ext, N: Nj, N_ext: N_ext,
+                Fy: loes.Fy[j], zustand: loes.zustand.index[j], zustand_liste: loes.zustand.liste, E_hyst: E_hyst, ort: ort, stat: stat_feder[j], zustand_anfang: zustand_anfang[j], zustand_ende: loes.zustand.liste[loes.zustand.index[j][nt - 1]] ?? '' }
         }),
         fna: nl.federn.length > 0 ? {
             verfahren: verfahren.name, n_eigen: loes.n_eigen, n_ansatz: nb, n_statisch: loes.n_statisch, teilschritte: loes.teilschritte,

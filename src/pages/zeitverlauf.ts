@@ -374,6 +374,11 @@ export interface TZVFeder {
     F_ext: TExtrem;
     N: Float64Array | null;              // Normalkraft an der Feder (nur mit M-N-Interaktion)
     N_ext: TExtrem | null;
+    Fy: { plus: Float64Array, minus: Float64Array } | null;   // wirksame Fließgrenzen (nur mit M-N-Interaktion)
+    zustand: Uint16Array;                // Zustand je Zeitschritt als Index in zustand_liste
+    zustand_liste: string[];
+    E_hyst: number;                      // umgesetzte (dissipierte) Arbeit ∫F ds - elastischer Anteil am Ende
+    ort: { art: 'gelenk', element: number, i: number } | { art: 'knoten', nod: number, richtung: number };
     stat: { s: number, F: number } | null;   // im nichtlinearen statischen Ausgangszustand (Kennliniensinn)
     zustand_anfang: string;              // nach dem statischen Ausgangszustand bzw. '' ohne
     zustand_ende: string;

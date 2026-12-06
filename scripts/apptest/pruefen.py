@@ -919,8 +919,8 @@ for _m, _gr, _sp, _soll, _tol, _text in (
                        lambda z, gr=_gr, sp=_sp, st=_st: zv_spalte(z, 'Nichtlineare Federn im Zeitverlauf', (st, 'Fuss', gr), sp)))
 PRUEFUNGEN.append((_T29C, 'min Lagermoment = min Federmoment [kNm]', -34.1630, 0.02, lambda z: zv_lager(z, 1, 'My [kNm]', 'min')))
 PRUEFUNGEN.append((_T29C, 'max Lagermoment = M_y [kNm]', 40.0, 1e-6, lambda z: zv_lager(z, 1, 'My [kNm]', 'max')))
-PRUEFUNGEN.append((_T29A, 'Text: Ereignisse plastisch bei 0,145 s, elastisch bei 0,255 s', 1.0, 0.0,
-                   lambda z: 1.0 if any(r.startswith('## Ereignisse: t = 0,145 s 1 Ma plastisch; t = 0,255 s 1 Ma elastisch') for r in z) else 0.0))
+PRUEFUNGEN.append((_T29A, 'Text: Ereignisse plastisch bei 0,100 s, elastisch bei 0,400 s (wie Nachrechnung)', 1.0, 0.0,
+                   lambda z: 1.0 if any(r.startswith('## Ereignisse: t = 0,100 s 1 Ma plastisch; t = 0,400 s 1 Ma elastisch') for r in z) else 0.0))
 PRUEFUNGEN.append((_T29B, 'Text: keine Ereignisse', 1.0, 0.0, lambda z: 0.0 if any(r.startswith('## Ereignisse') for r in z) else 1.0))
 
 
@@ -991,6 +991,32 @@ for _m, _gr, _sp, _soll, _tol, _text in (
         (_T29G, 'N [kN]', 'max', 7.2084, 0.002, 'Normalkraft max [kN]')):
     PRUEFUNGEN.append((_m, 'Feder 1 Ma: ' + _text, _soll, _tol,
                        lambda z, gr=_gr, sp=_sp: zv_spalte(z, 'Nichtlineare Federn im Zeitverlauf', ('1 Ma', 'Fuss', gr), sp)))
+
+
+
+# Stufe 5d Schritt 3: dissipierte Arbeit E_hyst (Nachrechnung: plastische Arbeit bzw. ∫M ds - M²/2c), Zustand zum
+# Zeitpunkt (Kurvenkasten, Federmarke), PDF
+for _m, _st, _soll in ((_T29A, '1 Ma', 0.41723), (_T29C, 'Knoten 1 φ', 0.41723), (_T29D, '1 Ma', 0.80467),
+                       (_T29E, '1 Ma', 0.0), (_T29F, '1 Ma', 0.41603), (_T29G, '1 Ma', 0.40525)):
+    PRUEFUNGEN.append((_m, f'Feder {_st}: E_hyst [kNm]', _soll, 0.002 + 0.002 * _soll,
+                       lambda z, st=_st: zv_spalte(z, 'Nichtlineare Federn im Zeitverlauf', (st, 'Fuss', 's [mrad]'), 'Ehyst [kNm]')))
+for _t, _j, _soll, _text in ((0.2, 0, 5.7748e-3, 's [rad]'), (0.2, 1, 40.0, 'F [kNm]'), (1.0, 0, 10.4587e-3, 's [rad]'), (1.0, 1, 2.8075, 'F [kNm]')):
+    PRUEFUNGEN.append((_T29A, f'Zustand t = {_t} s: Feder 1 Ma {_text}', _soll, 2e-5 if _j == 0 else 0.02,
+                       lambda z, t=_t, j=_j: zv_zustand(z, t, 'ZVF', '1 Ma', j)))
+def zv_feder_zustand(z, t, name):
+    i = next(i for i, r in enumerate(z) if r.startswith('##ZV t = ') and abs(float(r.split('=')[1]) - t) < 1e-6)
+    for r in z[i + 1:]:
+        if r.startswith('##ZV t = '):
+            break
+        f = r.split('\t')
+        if f[0] == 'ZVF' and f[1] == name:
+            return f[4] + '/' + f[5]
+    return ''
+PRUEFUNGEN.append((_T29A, 'Zustand t = 0,2 s: plastisch, Marke rot', 1.0, 0.0, lambda z: 1.0 if zv_feder_zustand(z, 0.2, '1 Ma') == 'plastisch/plastisch' else 0.0))
+PRUEFUNGEN.append((_T29A, 'Zustand t = 1,0 s: elastisch, keine Marke', 1.0, 0.0, lambda z: 1.0 if zv_feder_zustand(z, 1.0, '1 Ma') == 'elastisch/-' else 0.0))
+PRUEFUNGEN.append((_T29A, 'Kurvenkasten t = 0,2 s: Federwerte', 40.0, 1e-6, lambda z: zv_kasten(z, 0.2, r'1 Ma: s = [-0-9.,]+ mrad, F = ([-0-9.,]+) kNm, plastisch')))
+PRUEFUNGEN.append((_T29A, 'PDF: E_hyst [kNm]', 0.41723, 0.003, lambda z: pdf_wert(z, 'Nichtlineare Federn im Zeitverlauf', ('1', 'Ma', 'Fuss', 's'), 10)))
+PRUEFUNGEN.append((_T29A, 'PDF: Federverdrehung max [mrad]', 10.8305, 0.003, lambda z: pdf_wert(z, 'Nichtlineare Federn im Zeitverlauf', ('1', 'Ma', 'Fuss', 's'), 5)))
 
 
 

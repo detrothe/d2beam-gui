@@ -1,7 +1,7 @@
 
 //console.log("in grafik 0")
 import { sg_zeilen, type TZeile } from "./extremwerte";
-import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zv_kontroll_text, type TZVDiagramme, type TZVUnten } from "./ausgabe";
+import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
 import { laststeigerung, type TLaststeigerung } from "./rechnen";
 import { el_gruppe, el_name } from './elementnamen';
@@ -108,6 +108,8 @@ let zv_anim_t0 = 0.0, zv_anim_tstart = 0.0
 let zv_spiel_erg: TZVErgebnis | null = null   // abgespieltes Ergebnis (nach neuer Rechnung anhalten)
 let zv_nur_bild = false                   // drawsystem() ohne Kurvenkasten und Höhenberechnung (je Bild beim Abspielen)
 let zv_diag: TZVDiagramme | null = null   // Geometrie der Diagramme im Kurvenkasten (Zeit-Cursor)
+let zv_feder = 0                          // gewählte nichtlineare Feder im Kurvenkasten (Stufe 5d)
+let zv_hyst: TZVHysterese | null = null   // Hysteresekurve im Kurvenkasten (statt zv_diag)
 let zv_bild_angefordert = false
 const zv_cache: { erg: TZVErgebnis | null, edispL: number[][][], statik: ({ sg: TZeile[], x_: number[], u: number[], w: number[] } | undefined)[] } =
     { erg: null, edispL: [], statik: [] }          // edispL [Element][n][6], statik [Element]
@@ -1275,41 +1277,56 @@ function draw_federzustaende(two: Two) {
     // Dazu eine Legende oben rechts (HTML), wenn mindestens eine Marke gezeichnet wurde.
     const legende = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_legende_federn') as HTMLDivElement | null
     const gefunden = new Set<TFederKlasse>()
-    if (flag_eingabe !== 0 && matprop_flag > 0 && draw_lastfall >= 1 && draw_lastfall <= nkombinationen) {
+    const radius = 8 / devicePixelRatio, a = 10 / devicePixelRatio, r_klein = 6 / devicePixelRatio
+    const marke_gelenk = (ielem: number, i: number, klasse: TFederKlasse) => {
+        const si = stab[ielem].sinus, co = stab[ielem].cosinus
+        const aL = stab[ielem].aL, aR = stab[ielem].aR
+        const anfang = i < 3
+        const xe = anfang ? stab[ielem].x1 + co * aL : stab[ielem].x2 - co * aR
+        const ze = anfang ? stab[ielem].z1 + si * aL : stab[ielem].z2 - si * aR
+        const dist = ((anfang ? aL : aR) > 0.0 ? radius : a + radius) * (anfang ? 1 : -1)
+        const x = tr.xPix(xe) + co * dist, z = tr.zPix(ze) + si * dist
+        if (i % 3 === 2) draw_federmarke(two, x, z, radius, klasse)
+        else {
+            const q = (i % 3 === 1 ? 1 : -1) * 18 / devicePixelRatio     // V auf der einen, N auf der anderen Seite
+            draw_federmarke(two, x - si * q, z + co * q, r_klein, klasse)
+        }
+    }
+    const versatz = [[-20, -12], [12, 20], [16, -16]]
+    const marke_knoten = (nod: number, richtung: number, klasse: TFederKlasse) => {
+        const [dx, dz] = versatz[richtung]
+        draw_federmarke(two, tr.xPix(node[nod].x) + dx / devicePixelRatio, tr.zPix(node[nod].z) + dz / devicePixelRatio, r_klein, klasse)
+    }
+    if (zv_zustand_aktiv() && zv_erg!.federn.length > 0) {
+        // Zeitverlauf nichtlinear (Stufe 5d): Zustand zum gewählten Zeitpunkt
+        const i = Math.min(zv_zeit.i, zv_erg!.t.length - 1)
+        for (const fe of zv_erg!.federn) {
+            const klasse = feder_klasse(fe.zustand_liste[fe.zustand[i]] ?? '')
+            if (klasse === '') continue
+            gefunden.add(klasse)
+            if (fe.ort.art === 'gelenk') { if (stab[fe.ort.element]?.isActive) marke_gelenk(fe.ort.element, fe.ort.i, klasse) }
+            else marke_knoten(fe.ort.nod, fe.ort.richtung, klasse)
+        }
+    } else if (flag_eingabe !== 0 && matprop_flag > 0 && draw_lastfall >= 1 && draw_lastfall <= nkombinationen) {
         const index = draw_lastfall - 1
-        const radius = 8 / devicePixelRatio, a = 10 / devicePixelRatio, r_klein = 6 / devicePixelRatio
         for (let ielem = 0; ielem < nelem; ielem++) {
             if (!stab[ielem].isActive || typeof element[ielem].get_gelenkfeder_werte !== 'function') continue
             const werte = element[ielem].get_gelenkfeder_werte(index, true)
-            if (werte.length === 0) continue
-            const si = stab[ielem].sinus, co = stab[ielem].cosinus
-            const aL = stab[ielem].aL, aR = stab[ielem].aR
             for (const w of werte) {
                 if (!w.nichtlinear) continue
                 const klasse = feder_klasse(w.zustand)
                 if (klasse === '') continue
                 gefunden.add(klasse)
-                const anfang = w.i < 3
-                const xe = anfang ? stab[ielem].x1 + co * aL : stab[ielem].x2 - co * aR
-                const ze = anfang ? stab[ielem].z1 + si * aL : stab[ielem].z2 - si * aR
-                const dist = ((anfang ? aL : aR) > 0.0 ? radius : a + radius) * (anfang ? 1 : -1)
-                const x = tr.xPix(xe) + co * dist, z = tr.zPix(ze) + si * dist
-                if (w.i % 3 === 2) draw_federmarke(two, x, z, radius, klasse)
-                else {
-                    const q = (w.i % 3 === 1 ? 1 : -1) * 18 / devicePixelRatio     // V auf der einen, N auf der anderen Seite
-                    draw_federmarke(two, x - si * q, z + co * q, r_klein, klasse)
-                }
+                marke_gelenk(ielem, w.i, klasse)
             }
         }
-        const versatz = [[-20, -12], [12, 20], [16, -16]]
         for (let ie = 0; ie < element.length; ie++) {
             if (!element[ie]?.isActive || typeof element[ie].get_knotenfeder_werte !== 'function') continue
             for (const w of element[ie].get_knotenfeder_werte(index)) {
                 const klasse = feder_klasse(w.zustand, w.ausgefallen)
                 if (klasse === '') continue
                 gefunden.add(klasse)
-                const [dx, dz] = versatz[w.richtung]
-                draw_federmarke(two, tr.xPix(node[w.nod].x) + dx / devicePixelRatio, tr.zPix(node[w.nod].z) + dz / devicePixelRatio, r_klein, klasse)
+                marke_knoten(w.nod, w.richtung, klasse)
             }
         }
     }
@@ -1342,6 +1359,7 @@ function kurve_grafik_aktualisieren() {
         kurve_ls = null
         kurve_zv = false
         zv_diag = null
+        zv_hyst = null
         zv_spielt = false
         return
     }
@@ -1351,12 +1369,24 @@ function kurve_grafik_aktualisieren() {
     const texte = zv ? zeitverlauf_ergebnistext() : laststeigerung_ergebnistext(ls!)
     const tempo = [[1, msg('Echtzeit')], [0.5, '½'], [0.25, '¼'], [0.1, '1/10']] as [number, string][]
     const unten = [['u', zv_kontroll_text()], ['Vx', 'ΣA<sub>x</sub>'], ['Vz', 'ΣA<sub>z</sub>']] as [TZVUnten, string][]
+    // nichtlineare Federn (Stufe 5d): Kraft, Verformung, Normalkraft über t und Hysteresekurve der gewählten Feder
+    const federn = zv ? zv_erg!.federn : []
+    if (zv_feder >= federn.length) zv_feder = 0
+    if (federn.length > 0) {
+        unten.push(['F', msg('Federkraft F(t)')], ['s', msg('Federverformung s(t)')])
+        if (federn.some((fe) => fe.N)) unten.push(['N', msg('Normalkraft N(t) an der Feder')])
+        unten.push(['H', msg('Hysterese F(s)')])
+    }
+    if (!unten.some(([w]) => w === zv_unten) || (zv_unten === 'N' && !federn[zv_feder]?.N)) zv_unten = 'u'
+    const feder_wahl = federn.length > 1 ? `<select class="zv_feder" title="${msg('Feder')}">`
+        + federn.map((fe, j) => `<option value="${j}"${j === zv_feder ? ' selected' : ''}>${fe.name}</option>`).join('') + `</select>` : ''
     const steuer = !zv ? '' : `<div class="kurve_steuer">`
         + `<button class="zv_spielen" title="${msg('Abspielen bzw. anhalten')}">${zv_spielt ? '⏸' : '▶'}</button>`
         + `<select class="zv_tempo" title="${msg('Geschwindigkeit beim Abspielen')}">`
         + tempo.map(([w, t]) => `<option value="${w}"${w === zv_tempo ? ' selected' : ''}>${t}</option>`).join('') + `</select>`
         + `<select class="zv_unten" title="${msg('unteres Diagramm')}">`
         + unten.map(([w, t]) => `<option value="${w}"${w === zv_unten ? ' selected' : ''}>${t}</option>`).join('') + `</select>`
+        + feder_wahl
         + `</div><div class="kurve_text zv_wert"></div>`
     box.innerHTML = `<div class="kurve_kopf">${kopf}</div>`
         + texte.map((t) => `<div class="kurve_text">${t}</div>`).join('')
@@ -1397,8 +1427,17 @@ function kurve_svg_zeichnen(box: HTMLDivElement) {
     const B = Math.max(200, Math.round(bild.clientWidth || 420))
     const zwei = kurve_zv && zv_erg !== null && (zv_erg.agx !== null || zv_erg.agz !== null)   // zwei Diagramme
     const H = kurve_groesse.h > 0 ? kurve_groesse.h : Math.round(B * (zwei ? 330 : 270) / 420)
+    if (kurve_zv && zv_unten === 'H') {
+        const Hh = kurve_groesse.h > 0 ? kurve_groesse.h : Math.round(B * 300 / 420)
+        zv_diag = null
+        zv_hyst = zeitverlauf_hysterese(B, Hh, `width="${B}" height="${Hh}"`, zv_feder, false)
+        bild.innerHTML = zv_hyst.svg
+        zv_hysterese_einrichten(box)
+        return
+    }
     if (kurve_zv) {
-        zv_diag = zeitverlauf_diagramme(B, H, `width="${B}" height="${H}"`, zv_unten)
+        zv_hyst = null
+        zv_diag = zeitverlauf_diagramme(B, H, `width="${B}" height="${H}"`, zv_unten, zv_feder)
         bild.innerHTML = zv_diag.svg
         zv_cursor_einrichten(box)
         return
@@ -1424,6 +1463,68 @@ function zv_steuerung_einrichten(box: HTMLDivElement) {
         zv_unten = unten.value as TZVUnten
         kurve_svg_zeichnen(box)
     })
+    const feder = box.querySelector('.zv_feder') as HTMLSelectElement | null
+    feder?.addEventListener('change', () => {
+        zv_feder = Number(feder.value) || 0
+        if (zv_unten === 'N' && !zv_erg?.federn[zv_feder]?.N) { zv_unten = 'F'; if (unten) unten.value = 'F' }
+        kurve_svg_zeichnen(box)
+    })
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_hysterese_einrichten(box: HTMLDivElement) {
+    //----------------------------------------------------------------------------------------------------
+    // Hysteresekurve im Kurvenkasten (Stufe 5d): Marke beim Zeitpunkt, Verlauf bis dahin kräftig. Klicken bzw.
+    // Ziehen (auch mit dem Finger) wählt den Zeitpunkt des nächstgelegenen Kurvenpunkts.
+    const svg = box.querySelector('.kurve_bild svg') as SVGSVGElement | null
+    const h = zv_hyst
+    if (!svg || !h || h.px.length === 0) return
+    const ns = 'http://www.w3.org/2000/svg'
+    const c = document.createElementNS(ns, 'circle')
+    c.setAttribute('class', 'zv_marke'); c.setAttribute('r', '4')
+    c.setAttribute('fill', 'white'); c.setAttribute('stroke', h.farbe); c.setAttribute('stroke-width', '2')
+    svg.appendChild(c)
+    zv_cursor_aktualisieren()
+    const naechster = (ev: PointerEvent) => {
+        const rs = svg.getBoundingClientRect()
+        const f = Number(svg.getAttribute('width')) / (rs.width || 1)
+        const x = (ev.clientX - rs.left) * f, y = (ev.clientY - rs.top) * f
+        let best = 0, d2 = Infinity
+        for (let i = 0; i < h.px.length; i++) {
+            const d = (h.px[i] - x) ** 2 + (h.py[i] - y) ** 2
+            if (d < d2) { d2 = d; best = i }
+        }
+        return best
+    }
+    let aktiv = false
+    svg.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault(); ev.stopPropagation()
+        svg.setPointerCapture(ev.pointerId)
+        aktiv = true
+        zv_zeit_setzen(naechster(ev))
+    })
+    svg.addEventListener('pointermove', (ev) => { if (aktiv) zv_zeit_setzen(naechster(ev)) })
+    const ende = (ev: PointerEvent) => {
+        if (svg.hasPointerCapture(ev.pointerId)) svg.releasePointerCapture(ev.pointerId)
+        aktiv = false
+    }
+    svg.addEventListener('pointerup', ende)
+    svg.addEventListener('pointercancel', ende)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_feder_text(i: number): string {
+    //----------------------------------------------------------------------------------------------------
+    // Werte der gewählten nichtlinearen Feder zum Zeitschritt i (Anzeige über der Kurve)
+    const fe = zv_erg?.federn[zv_feder]
+    if (!fe) return ''
+    const m = fe.art === 'M', fk = faktor_einheit_kraft
+    let t = fe.name + ': s = ' + myFormat(fe.s[i] * 1000.0, 2, 3) + (m ? ' mrad' : ' mm')
+        + ', F = ' + myFormat(fe.F[i] * fk, 2, 3) + ' ' + (m ? einheit_kraft + 'm' : einheit_kraft)
+    if (fe.N) t += ', N = ' + myFormat(fe.N[i] * fk, 2, 3) + ' ' + einheit_kraft
+    const zst = fe.zustand_liste[fe.zustand[i]]
+    if (zst) t += ', ' + zst
+    return t
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1499,6 +1600,22 @@ function zv_cursor_aktualisieren() {
     //----------------------------------------------------------------------------------------------------
     // Cursorlinie, Marken und Werte zum Zeitschritt zv_zeit.i
     const box = zv_box(), d = zv_diag, z = zv_erg
+    if (box && z && zv_hyst && !d) {
+        const h = zv_hyst, i = Math.min(zv_zeit.i, h.px.length - 1)
+        const c = box.querySelector('.zv_marke')
+        c?.setAttribute('cx', h.px[i].toFixed(1)); c?.setAttribute('cy', h.py[i].toFixed(1))
+        const linie = box.querySelector('.zv_hyst_akt')
+        if (linie) {
+            const schritt = Math.max(1, Math.ceil((i + 1) / 6000))
+            const pts: string[] = []
+            for (let k = 0; k <= i; k += schritt) pts.push(h.px[k].toFixed(1) + ',' + h.py[k].toFixed(1))
+            pts.push(h.px[i].toFixed(1) + ',' + h.py[i].toFixed(1))
+            linie.setAttribute('points', pts.join(' '))
+        }
+        const wert = box.querySelector('.zv_wert')
+        if (wert) wert.innerHTML = 't = ' + myFormat(z.t[i], 3, 3) + ' s: ' + zv_feder_text(i)
+        return
+    }
     if (!box || !d || !z) return
     const i = Math.min(zv_zeit.i, z.t.length - 1)
     const x = d.X(z.t[i]).toFixed(1)
@@ -1514,6 +1631,8 @@ function zv_cursor_aktualisieren() {
         const name = (r: { name: string }) => r.name.replace(/<tspan[^>]*>/g, '<sub>').replace(/<\/tspan>/g, '</sub>')
         wert.innerHTML = 't = ' + myFormat(z.t[i], 3, 3) + ' s: ' + d.reihen.map((r) =>
             `<span style="color:${r.farbe}">${name(r)}</span> = ${myFormat(r.werte[i], 2, 3)} ${r.einheit}`).join(', ')
+            + (z.federn.length > 0 && zv_unten !== 'F' && zv_unten !== 's' && zv_unten !== 'N' ? '; ' + zv_feder_text(i)
+                : (z.federn.length > 0 ? ' (' + (z.federn[zv_feder].zustand_liste[z.federn[zv_feder].zustand[i]] || '-') + ')' : ''))
     }
 }
 
@@ -1544,7 +1663,7 @@ function zv_zeit_anzeigen() {
     zv_bild_angefordert = true
     requestAnimationFrame(() => {
         zv_bild_angefordert = false
-        if (!zv_zustand_sichtbar()) return
+        if (!zv_zustand_sichtbar() && !(zv_zustand_aktiv() && zv_erg!.federn.length > 0)) return
         zv_nur_bild = true
         try { drawsystem() } finally { zv_nur_bild = false }
     })
@@ -3847,7 +3966,7 @@ export function zv_zeitpunkt_setzen(t: number) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function zv_zustand_werte(): { t: number, knoten: number[][], stab: number[][], lager: number[][] } | null {
+export function zv_zustand_werte(): { t: number, knoten: number[][], stab: number[][], lager: number[][], federn: { name: string, s: number, F: number, zustand: string, klasse: string }[] } | null {
     //----------------------------------------------------------------------------------------------------
     // Zustand zum gewählten Zeitpunkt, wie er gezeichnet wird (App-Test): Knotenverschiebungen u, w, phi,
     // Stabendgrößen Na, Va, Ma, Ne, Ve, Me, Lagerkräfte
@@ -3862,7 +3981,11 @@ export function zv_zustand_werte(): { t: number, knoten: number[][], stab: numbe
     }))
     const stab_w = z.stab.map((_, e) => [0, 1, 2, 3, 4, 5].map((c) => zv_summe(z.stab_modal, e, c, i) + (z.statik ? z.statik.stab[e][c] : 0.0)))
     const lager = z.lager.map((_, k) => [0, 1, 2].map((j) => zv_summe(z.lager_modal, k, j, i) + (z.statik ? z.statik.lager[k][j] : 0.0)))
-    return { t: z.t[i], knoten: knoten, stab: stab_w, lager: lager }
+    const federn = z.federn.map((fe) => {
+        const zst = fe.zustand_liste[fe.zustand[i]] ?? ''
+        return { name: fe.name, s: fe.s[i], F: fe.F[i], zustand: zst, klasse: feder_klasse(zst) as string }
+    })
+    return { t: z.t[i], knoten: knoten, stab: stab_w, lager: lager, federn: federn }
 }
 
 //--------------------------------------------------------------------------------------------------------

@@ -68,6 +68,7 @@ for (const f of files) {
         w.knoten.forEach((k, i) => { txt += 'ZVK' + tab + (i + 1) + tab + k.map(f).join(tab) + nl; });
         w.stab.forEach((st, i) => { txt += 'ZVS' + tab + (i + 1) + tab + st.map(f).join(tab) + nl; });
         w.lager.forEach((l, i) => { txt += 'ZVL' + tab + (i + 1) + tab + l.map(f).join(tab) + nl; });
+        (w.federn ?? []).forEach((fe) => { txt += 'ZVF' + tab + fe.name + tab + f(fe.s) + tab + f(fe.F) + tab + fe.zustand + tab + (fe.klasse || '-') + nl; });
       }
     }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
