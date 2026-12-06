@@ -1,6 +1,6 @@
 
 //console.log("in grafik 0")
-import { sg_zeilen } from "./extremwerte";
+import { sg_zeilen, type TZeile } from "./extremwerte";
 import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zv_kontroll_text, type TZVDiagramme, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
 import { laststeigerung, type TLaststeigerung } from "./rechnen";
@@ -109,7 +109,9 @@ let zv_spiel_erg: TZVErgebnis | null = null   // abgespieltes Ergebnis (nach neu
 let zv_nur_bild = false                   // drawsystem() ohne Kurvenkasten und Höhenberechnung (je Bild beim Abspielen)
 let zv_diag: TZVDiagramme | null = null   // Geometrie der Diagramme im Kurvenkasten (Zeit-Cursor)
 let zv_bild_angefordert = false
-const zv_cache: { erg: TZVErgebnis | null, edispL: number[][][] } = { erg: null, edispL: [] }   // [Element][n][6]
+const zv_cache: { erg: TZVErgebnis | null, edispL: number[][][], statik: ({ sg: TZeile[], x_: number[], u: number[], w: number[] } | undefined)[] } =
+    { erg: null, edispL: [], statik: [] }          // edispL [Element][n][6], statik [Element]
+let zv_huellkurven = false                // Hüllkurven der Schnittgrößen als max/min-Linien (Bedienfeld)
 let draw_eigenform = 1
 let draw_dyn_eigenform = 1
 
@@ -316,6 +318,7 @@ export function reset_controlpanel_grafik() {
     show_knotenmassen = false;
     show_kurve = true;
     zv_absolut = false;
+    zv_huellkurven = false;
     zv_spielt = false;
 }
 
@@ -3524,7 +3527,7 @@ export function drawsystem(svg_id = 'artboard') {
 
     if (zv_sichtbar && show_lagerkraefte && !(show_labels && onlyLabels)) {
         const z = zv_erg!, i = zv_zeit.i
-        mit_versatz(zv_versatz, () => draw_lagerkraefte(two, (k, j) => zv_summe(z.lager_modal, k, j, i)))
+        mit_versatz(zv_versatz, () => draw_lagerkraefte(two, (k, j) => zv_summe(z.lager_modal, k, j, i) + (z.statik ? z.statik.lager[k][j] : 0.0)))
     }
 
     if (stadyn === 0) {
@@ -3812,7 +3815,7 @@ function zv_edispL(ielem: number): number[][] {
     //----------------------------------------------------------------------------------------------------
     // lokale Elementverschiebungen je Eigenform (für q_n = 1), einmal je Rechnung
     const z = zv_erg!
-    if (zv_cache.erg !== z) { zv_cache.erg = z; zv_cache.edispL = [] }
+    if (zv_cache.erg !== z) { zv_cache.erg = z; zv_cache.edispL = []; zv_cache.statik = [] }
     let e = zv_cache.edispL[ielem]
     if (!e) {
         e = []
@@ -3851,29 +3854,109 @@ export function zv_zustand_werte(): { t: number, knoten: number[][], stab: numbe
     const z = zv_erg
     if (!z) return null
     const i = Math.min(zv_zeit.i, z.t.length - 1)
-    const knoten = node.slice(0, nnodes).map((k) => [0, 1, 2].map((j) => {
+    const knoten = node.slice(0, nnodes).map((k, ik) => [0, 1, 2].map((j) => {
         const ieq = k.L[j]
-        let s = 0.0
+        let s = z.statik ? z.statik.knoten[ik][j] : 0.0
         if (ieq >= 0) for (let n = 0; n < z.q.length; n++) s += eigenform_dyn[n][ieq] * z.q[n][i]
         return s
     }))
-    const stab_w = z.stab.map((_, e) => [0, 1, 2, 3, 4, 5].map((c) => zv_summe(z.stab_modal, e, c, i)))
-    const lager = z.lager.map((_, k) => [0, 1, 2].map((j) => zv_summe(z.lager_modal, k, j, i)))
+    const stab_w = z.stab.map((_, e) => [0, 1, 2, 3, 4, 5].map((c) => zv_summe(z.stab_modal, e, c, i) + (z.statik ? z.statik.stab[e][c] : 0.0)))
+    const lager = z.lager.map((_, k) => [0, 1, 2].map((j) => zv_summe(z.lager_modal, k, j, i) + (z.statik ? z.statik.lager[k][j] : 0.0)))
     return { t: z.t[i], knoten: knoten, stab: stab_w, lager: lager }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_statik_element(ielem: number): { sg: TZeile[], x_: number[], u: number[], w: number[] } | null {
+    //----------------------------------------------------------------------------------------------------
+    // statischer Ausgangszustand eines Elements (einmal je Rechnung): Schnittgrößen an den Stellen der
+    // Zustandslinie, lokale Verschiebungen an den Teilungspunkten
+    const z = zv_erg
+    if (!z || !z.statik) return null
+    if (zv_cache.erg !== z) { zv_cache.erg = z; zv_cache.edispL = []; zv_cache.statik = [] }
+    let st = zv_cache.statik[ielem]
+    if (!st) {
+        const el = element[ielem]
+        const n = el.nTeilungen
+        const u = new Array(n), w = new Array(n), phi = new Array(n)
+        el.get_elementSchnittgroesse_u_w_phi(u, w, phi, z.statik.lf_index, false)
+        st = { sg: sg_zeilen(el, z.statik.lf_index, true, false), x_: el.x_.slice(0, n), u: u, w: w }
+        zv_cache.statik[ielem] = st
+    }
+    return st
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_interpoliert(xs: number[], ws: number[], x: number): number {
+    //----------------------------------------------------------------------------------------------------
+    const n = Math.min(xs.length, ws.length)
+    if (n === 0) return 0.0
+    if (x <= xs[0]) return ws[0]
+    for (let k = 1; k < n; k++) {
+        if (x <= xs[k]) {
+            const d = xs[k] - xs[k - 1]
+            return d > 0.0 ? ws[k - 1] + (ws[k] - ws[k - 1]) * (x - xs[k - 1]) / d : ws[k]
+        }
+    }
+    return ws[n - 1]
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_flaeche(two: Two, ielem: number, xs: number[], ws: number[], sf: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Zustandslinie als Fläche über dem Stab (positiv blau, negativ rot, Vorzeichenwechsel aufgeteilt)
+    const si = stab[ielem].sinus, co = stab[ielem].cosinus
+    const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
+    const achse = (x: number) => new Two.Anchor(tr.xPix(xs1 + x * co), tr.zPix(zs1 + x * si))
+    const punkt = (x: number, w: number) => new Two.Anchor(tr.xPix(xs1 + x * co - si * w * sf), tr.zPix(zs1 + x * si + co * w * sf))
+    let pts = [achse(xs[0])], vz = 0
+    const raus = (x_end: number) => {
+        pts.push(achse(x_end))
+        if (vz !== 0 && pts.length > 2) {
+            const f = two.makePath(pts)
+            f.fill = vz > 0 ? '#00AEFF' : '#FF0000'
+            f.opacity = opacity
+        }
+    }
+    for (let k = 0; k < xs.length; k++) {
+        const w = ws[k]
+        if (k > 0 && ws[k - 1] * w < 0.0) {             // Vorzeichenwechsel zwischen k-1 und k
+            const x0 = xs[k - 1] + (xs[k] - xs[k - 1]) * ws[k - 1] / (ws[k - 1] - w)
+            raus(x0)
+            pts = [achse(x0)]
+            vz = 0
+        }
+        if (vz === 0 && w !== 0.0) vz = Math.sign(w)
+        pts.push(punkt(xs[k], w))
+    }
+    raus(xs[xs.length - 1])
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_linie(two: Two, ielem: number, xs: number[], ws: number[], sf: number, farbe: string) {
+    //----------------------------------------------------------------------------------------------------
+    // Hüllkurve als dünne Linie über dem Stab
+    const si = stab[ielem].sinus, co = stab[ielem].cosinus
+    const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
+    const anker = xs.map((x, k) => new Two.Anchor(tr.xPix(xs1 + x * co - si * ws[k] * sf), tr.zPix(zs1 + x * si + co * ws[k] * sf)))
+    const l = two.makePath(anker)
+    l.closed = false
+    l.noFill()
+    l.stroke = farbe
+    l.linewidth = 2 / devicePixelRatio
 }
 
 //--------------------------------------------------------------------------------------------------------
 function draw_zv_zustand(two: Two) {
     //----------------------------------------------------------------------------------------------------
-    // Stufe 5c: Verformung und Zustandslinien zum gewählten Zeitpunkt t_i als Summe der Eigenformen mal q_n(t_i).
-    // Die Maßstäbe gelten für den ganzen Zeitverlauf. Zwischen den Knoten verlaufen M, V und N linear (Massen in
-    // den Knoten, keine Elementlasten).
+    // Stufe 5c: Verformung und Zustandslinien zum gewählten Zeitpunkt t_i: statischer Ausgangszustand (falls
+    // gewählt) plus Summe der Eigenformen mal q_n(t_i). Der dynamische Anteil der Schnittgrößen verläuft zwischen
+    // den Stabenden linear (Massen in den Knoten), der statische wie in der Statik. Wahlweise die Hüllkurven
+    // (max/min über t) als Linien. Die Maßstäbe gelten für den ganzen Zeitverlauf.
     const z = zv_erg
     if (!z) return
     const i = Math.min(zv_zeit.i, z.t.length - 1)
     const nm = z.q.length
     const qi = z.q.map((q) => q[i])
-    let x1: number, z1: number, x2: number, z2: number
 
     if (show_verformungen) {
         needMouseMoveForInfo = true
@@ -3888,6 +3971,7 @@ function draw_zv_zustand(two: Two) {
                 for (let n = 0; n < nm; n++) s += modal[n][k] * qi[n]
                 edispL[k] = s
             }
+            const st = zv_statik_element(ielem)
             const el = element[ielem]
             const sl = el.sl, eta = el.eta, nenner = sl ** 3 + 12 * eta * sl
             const balken = System === 0 && stab[ielem].elTyp === 0
@@ -3908,6 +3992,7 @@ function draw_zv_zustand(two: Two) {
                     u = (1.0 - x / sl) * edispL[0] + x / sl * edispL[2]
                     w = (1.0 - x / sl) * edispL[1] + x / sl * edispL[3]
                 }
+                if (st) { u += zv_interpoliert(st.x_, st.u, x); w += zv_interpoliert(st.x_, st.w, x) }   // statische Biegelinie
                 const uG = el.cosinus * u - el.sinus * w
                 const wG = el.sinus * u + el.cosinus * w
                 xx1 = xx2; zz1 = zz2
@@ -3941,46 +4026,66 @@ function draw_zv_zustand(two: Two) {
     if (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien) {
         show_lasten_temp = false
         needMouseMoveForInfo = true
-        const c = show_momentenlinien ? 2 : (show_querkraftlinien ? 1 : 0)     // Na, Va, Ma; am Ende + 3
+        const c = show_momentenlinien ? 2 : (show_querkraftlinien ? 1 : 0)     // N, V, M; am Ende + 3
+        // Maßstab aus Hülle und Stabenden über den ganzen Zeitverlauf
         let smax = 0.0
         for (const st of z.stab) for (const e of [st[c], st[c + 3]]) if (Number.isFinite(e.max)) smax = Math.max(smax, Math.abs(e.max), Math.abs(e.min))
+        for (const h of z.huelle) for (const w of h.werte) if (Number.isFinite(w[c].max)) smax = Math.max(smax, Math.abs(w[c].max), Math.abs(w[c].min))
         const sf = smax > 0.0 ? 0.05 * slmax / smax * scaleFactor_panel : 0.0
         const fk = faktor_einheit_kraft
         const unit = unit_force === '' ? '' : (show_momentenlinien ? unit_moment_grafik : unit_force_grafik)
-        const wert = (ielem: number, k: number) => zv_summe(z.stab_modal, ielem, k, i)
+        const si_ = (ielem: number) => stab[ielem].sinus, co_ = (ielem: number) => stab[ielem].cosinus
+        // Hüllkurvenwerte (farbe gesetzt) in Linienfarbe mit max/min davor; Texte vom Stab weg ausgerichtet, die
+        // Hüllkurvenwerte über, die Zustandswerte unter dem Punkt bzw. auf der anderen Seite, damit sie sich nicht decken
+        const beschriften = (ielem: number, x: number, w: number, immer: boolean, farbe = '', vor = '') => {
+            const xs1 = stab[ielem].x1 + co_(ielem) * stab[ielem].aL, zs1 = stab[ielem].z1 + si_(ielem) * stab[ielem].aL
+            const px = tr.xPix(xs1 + x * co_(ielem) - si_(ielem) * w * sf), pz = tr.zPix(zs1 + x * si_(ielem) + co_(ielem) * w * sf)
+            const dx = px - tr.xPix(xs1 + x * co_(ielem)), dz = pz - tr.zPix(zs1 + x * si_(ielem))
+            werte.push(new TWerte())
+            werte[index_werte].x = px
+            werte[index_werte].z = pz
+            werte[index_werte].wert = myFormat(w * fk, 1, 2) + ' ' + unit
+            index_werte++
+            if ((show_labels || immer) && Math.abs(w) > 1e-6 * smax) {
+                const txt = two.makeText((vor ? vor + myFormat(w * fk, 1, 2) : myFormat(Math.abs(w * fk), 1, 2)) + ' ' + unit, px, pz, style_txt)
+                if (Math.abs(dx) >= Math.abs(dz)) {
+                    txt.alignment = dx < 0.0 ? 'right' : 'left'
+                    txt.baseline = farbe ? 'bottom' : 'top'
+                } else {
+                    txt.alignment = farbe ? 'right' : 'left'
+                    txt.baseline = dz < 0.0 ? 'bottom' : 'top'
+                }
+                if (farbe) txt.fill = farbe
+            }
+        }
         for (let ielem = 0; ielem < nelem; ielem++) {
             if (!stab[ielem].isActive || ielem >= z.stab.length || sf === 0.0) continue
-            const si = stab[ielem].sinus, co = stab[ielem].cosinus
-            const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
-            const xs2 = stab[ielem].x2 - co * stab[ielem].aR, zs2 = stab[ielem].z2 - si * stab[ielem].aR
-            const a = wert(ielem, c), b = wert(ielem, c + 3)
-            const P = (xw: number, zw: number, s: number) => new Two.Anchor(tr.xPix(xw - si * s * sf), tr.zPix(zw + co * s * sf))
-            const flaeche = (pts: InstanceType<typeof Two.Anchor>[], s: number) => {
-                const f = two.makePath(pts)
-                f.fill = s > 0.0 ? '#00AEFF' : '#FF0000'
-                f.opacity = opacity
+            const sl = element[ielem].sl
+            const a = zv_summe(z.stab_modal, ielem, c, i), b = zv_summe(z.stab_modal, ielem, c + 3, i)   // dynamisch
+            const st = zv_statik_element(ielem)
+            const h = z.huelle[ielem]
+            const xs = st ? st.sg.map((zl) => zl.x) : (h && h.x.length > 0 ? h.x : [0.0, sl])
+            const ws = xs.map((x, k) => {
+                const xi_ = sl > 0.0 ? Math.min(Math.max(x / sl, 0.0), 1.0) : 0.0
+                const stat = st ? [st.sg[k].N, st.sg[k].V, st.sg[k].M][c] : 0.0
+                return stat + (1.0 - xi_) * a + xi_ * b
+            })
+            zv_flaeche(two, ielem, xs, ws, sf)
+            beschriften(ielem, xs[0], ws[0], false)
+            beschriften(ielem, xs[xs.length - 1], ws[ws.length - 1], false)
+            // innere Extremwerte des Zustands (nur mit statischem Anteil gekrümmt)
+            for (let k = 1; k < xs.length - 1; k++) {
+                if ((ws[k] > ws[k - 1] && ws[k] >= ws[k + 1]) || (ws[k] < ws[k - 1] && ws[k] <= ws[k + 1])) beschriften(ielem, xs[k], ws[k], false)
             }
-            x1 = tr.xPix(xs1); z1 = tr.zPix(zs1); x2 = tr.xPix(xs2); z2 = tr.zPix(zs2)
-            if (a * b < 0.0) {             // Vorzeichenwechsel
-                const r = a / (a - b)
-                const xn = xs1 + r * (xs2 - xs1), zn = zs1 + r * (zs2 - zs1)
-                flaeche([new Two.Anchor(x1, z1), P(xs1, zs1, a), new Two.Anchor(tr.xPix(xn), tr.zPix(zn))], a)
-                flaeche([new Two.Anchor(tr.xPix(xn), tr.zPix(zn)), P(xs2, zs2, b), new Two.Anchor(x2, z2)], b)
-            } else if (a !== 0.0 || b !== 0.0) {
-                flaeche([new Two.Anchor(x1, z1), P(xs1, zs1, a), P(xs2, zs2, b), new Two.Anchor(x2, z2)], a + b)
-            }
-            for (const [xw, zw, s] of [[xs1, zs1, a], [xs2, zs2, b]]) {
-                const p = P(xw, zw, s)
-                werte.push(new TWerte())
-                werte[index_werte].x = p.x
-                werte[index_werte].z = p.y
-                werte[index_werte].wert = myFormat(s * fk, 1, 2) + ' ' + unit
-                index_werte++
-                if (show_labels && Math.abs(s) > 1e-6 * smax) {
-                    const txt = two.makeText(myFormat(Math.abs(s * fk), 1, 2) + ' ' + unit, p.x, p.y, style_txt)
-                    txt.alignment = 'left'
-                    txt.baseline = 'top'
-                }
+            if (zv_huellkurven && h && h.x.length > 0) {
+                const wmax = h.werte.map((w) => w[c].max), wmin = h.werte.map((w) => w[c].min)
+                zv_linie(two, ielem, h.x, wmax, sf, '#0b3d91')
+                zv_linie(two, ielem, h.x, wmin, sf, '#8b0000')
+                // beschriftet: betragsgrößter Wert jeder Linie
+                let kmax = 0, kmin = 0
+                for (let k = 1; k < h.x.length; k++) { if (wmax[k] > wmax[kmax]) kmax = k; if (wmin[k] < wmin[kmin]) kmin = k }
+                beschriften(ielem, h.x[kmax], wmax[kmax], true, '#0b3d91', 'max ')
+                beschriften(ielem, h.x[kmin], wmin[kmin], true, '#8b0000', 'min ')
             }
         }
     }
@@ -6520,6 +6625,13 @@ function draw_dyn_animate_eigenformen_grafik() {
 }
 
 //--------------------------------------------------------------------------------------------------------
+function draw_zv_huellkurven_grafik() {
+    //----------------------------------------------------------------------------------------------------
+    zv_huellkurven = !zv_huellkurven
+    if (!show_dyn_animate_eigenformen) drawsystem();
+}
+
+//--------------------------------------------------------------------------------------------------------
 function draw_zv_absolut_grafik() {
     //----------------------------------------------------------------------------------------------------
     zv_absolut = !zv_absolut
@@ -6577,6 +6689,7 @@ window.addEventListener('draw_dyn_animate_eigenformen_grafik', draw_dyn_animate_
 window.addEventListener('draw_knotenmassen_grafik', draw_knotenmassen_grafik);
 window.addEventListener('draw_kurve_grafik', draw_kurve_grafik);
 window.addEventListener('draw_zv_absolut_grafik', draw_zv_absolut_grafik);
+window.addEventListener('draw_zv_huellkurven_grafik', draw_zv_huellkurven_grafik);
 
 window.addEventListener('scale_factor', scale_factor);
 window.addEventListener('reset_webgl', reset_grafik);

@@ -1,11 +1,11 @@
 declare let Module: any;
-import { berechne_extremwerte } from "./extremwerte";
+import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
 import { get_kombination_nl, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
 import { set_wegsteuerung } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import {
     zeitverlauf, zv_index, daempfung_werte, zeitfunktion_werte, interpolieren, nj_antwort, extrem_neu, extrem_dazu,
-    set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, type TExtrem
+    set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, type TExtrem, type TZVStatik, type TZVHuelle
 } from "./zeitverlauf";
 import { msg, str } from '@lit/localize';
 
@@ -2289,311 +2289,7 @@ async function calculate() {
 
             else if (THIIO_flag === 0) { // Theorie I.Ordnung
 
-                disp_lf = new TFArray3D(1, nnodesTotal, 1, 3, 1, nlastfaelle);   // nlastfaelle
-                disp_print = new TFArray3D(1, nnodesTotal, 1, 3, 1, nlastfaelle);   // nlastfaelle
-                console.log("nlastfaelle", nlastfaelle)
-                stabendkraefte = new TFArray3D(1, 6, 1, nelemTotal, 1, nlastfaelle);   // nlastfaelle
-                lagerkraefte = new TFArray3D(0, nnodes - 1, 0, 2, 0, nlastfaelle - 1);
-                if (nNodeDisps > 0) { nodeDisp0Force = new TFArray3D_0(nNodeDisps, 3, nlastfaelle); nodeDisp0Force.zero(); }
-                u_lf = Array.from(Array(neq), () => new Array(nlastfaelle).fill(0.0));
-
-                for (let iLastfall = 1; iLastfall <= nlastfaelle; iLastfall++) {
-
-                    for (i = 0; i < neq; i++) stiff[i].fill(0.0);
-
-                    R.fill(0.0);
-                    u.fill(0.0);
-                    R_internal.fill(0.0)
-
-                    for (i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
-
-                    for (ielem = 0; ielem < nelemTotal; ielem++) {
-
-                        if (el[ielem].isActive) {
-
-                            el[ielem].berechneElementsteifigkeitsmatrix(0);
-                            el[ielem].addiereElementsteifigkeitmatrix(stiff)
-
-                            for (let ieload = 0; ieload < neloads; ieload++) {
-                                //console.log("********************************", ielem, ieload, eload[ieload].element)
-                                if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastfall)) {
-                                    el[ielem].berechneElementlasten(ieload)
-                                }
-                            }
-                        }
-                    }
-
-                    // for (j = 0; j < neq; j++) {
-                    //     console.log('stiff[]', stiff[j])
-                    // }
-
-                    // Aufstellen der rechte Seite, Einzellasten
-
-
-                    for (i = 0; i < nloads; i++) {
-                        if (load[i].lf === iLastfall) {
-                            nod1 = load[i].node
-                            for (j = 0; j < 3; j++) {
-                                lmj = node[nod1].L[j]
-                                if (lmj >= 0) {
-                                    R[lmj] = R[lmj] + load[i].p[j]
-                                }
-                            }
-                        }
-                    }
-
-                    //  und jetzt noch die normalen Elementlasten
-
-                    for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
-
-                        if (el[ielem].isActive) {
-
-                            for (let ieload = 0; ieload < neloads; ieload++) {
-                                if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastfall)) {
-                                    for (j = 0; j < el[ielem].neqeG; j++) {
-                                        lmj = el[ielem].lm[j]
-                                        if (lmj >= 0) {
-                                            R[lmj] = R[lmj] - eload[ieload].el_r[j]
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // wenn mindestens eine vorgegebene Knotenverschiebung im Lastfall vorhanden ist,
-                    // dann für diese Freiheitsgrade Zeilen und Spalten bearbeiten
-
-                    for (let ieload = 0; ieload < neloads; ieload++) {
-
-                        if ((eload[ieload].art === 8) && (eload[ieload].lf === iLastfall)) {
-                            // console.log("VORDEFINIERTE VERFORMUNGEN", eload[ieload].ieq0)
-
-                            for (let k = 0; k < 3; k++) {
-
-                                if (eload[ieload].ieq0[k] >= 0) {
-                                    let ieq = eload[ieload].ieq0[k]
-                                    // console.log("I E Q ", ieq)
-                                    for (i = 0; i < neq; i++) {
-                                        stiff[i][ieq] = 0.0   // Spalte streichen
-                                        stiff[ieq][i] = 0.0   // Zeile streichen
-                                    }
-                                    stiff[ieq][ieq] = 1000.0
-                                    R[ieq] = 0.0
-                                }
-                            }
-                        }
-                    }
-
-                    // for (j = 0; j < neq; j++) {
-                    //     console.log('stiff[]', stiff[j])
-                    // }
-                    for (i = 0; i < neq; i++) {  // merken für Ausdruck in Tab Pro
-                        for (j = 0; j < neq; j++) {
-                            stm[i][j] = stiff[i][j]
-                        }
-                    }
-
-
-                    for (i = 0; i < neq; i++) {
-                        //console.log("R", i, R[i])
-                        R_[i] = R[i];
-                    }
-
-                    // Gleichungssystem lösen
-
-                    let error = -1
-                    if (equation_solver === 1) {
-                        error = gauss(neq, stiff, R);
-                    } else {
-                        error = cholesky_solve_equation(stiff, R);
-                    }
-                    if (error != 0) {
-                        //window.alert("Gleichungssystem singulär");
-
-                        const dialogAlert = new AlertDialog({
-                            trueButton_Text: "ok",
-                            question_Text: msg('Steifigkeitsmatrix nicht positiv definit.') + " " +
-                                msg('Mögliche Ursache: das System ist vermutlich kinematisch.'),
-                        });
-                        await dialogAlert.confirm();
-
-                        return 1;
-                    }
-
-                    for (i = 0; i < neq; i++) u[i] = R[i];
-                    for (i = 0; i < neq; i++) U_[i] = R[i];
-
-                    for (i = 0; i < neq; i++) {
-                        console.log("U", i, u[i] * 1000.0)    // in mm, mrad
-                        u_lf[i][iLastfall - 1] = u[i]
-                    }
-
-                    // ----------- R ü c k r e c h n u n g -----------
-
-
-                    let force: number[] = Array(6)
-                    //console.log("LAGERKRAFT 0 rechnen", lagerkraft)
-
-                    for (ielem = 0; ielem < nelemTotal; ielem++) {
-
-                        if (el[ielem].isActive) {
-
-                            force = el[ielem].berechneInterneKraefte(ielem, iLastfall, 0, u);
-                            //console.log("force", el[ielem].neqe, force)
-                            for (i = 0; i < el[ielem].neqe; i++) stabendkraefte.set(i + 1, ielem + 1, iLastfall, force[i]);
-
-                            el[ielem].berechneLagerkraefte();
-                            //console.log("LAGERKRAFT rechnen", lagerkraft)
-                            //for (i = 0; i < nnodes; i++) console.log("LAger", lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
-                        }
-                    }
-
-                    {
-
-                        for (let ieload = 0; ieload < neloads; ieload++) {
-
-                            if ((eload[ieload].art === 8) && (eload[ieload].lf === iLastfall)) {
-                                //console.log("VORDEFINIERTE VERFORMUNGEN", eload[ieload].ieq0)
-
-                                for (let k = 0; k < 3; k++) {
-
-                                    if (eload[ieload].ieq0[k] >= 0) {
-                                        let ieq = eload[ieload].ieq0[k]
-                                        //console.log("I E Q ", ieq)
-                                        R_internal[ieq] = 0.0
-                                    }
-                                }
-                            }
-                        }
-
-                        let zaehler = 0.0, nenner = 0.0
-                        for (let i = 0; i < neq; i++) {
-                            zaehler += (R_[i] - R_internal[i]) ** 2
-                            nenner += R_[i] * R_[i]
-                            //console.log("R_internal -- ", iLastfall, i, R_[i], R_internal[i], R_[i] - R_internal[i])
-                        }
-                        zaehler = Math.sqrt(zaehler)
-                        nenner = Math.sqrt(nenner)
-                        let eps_force = 0.0
-                        if (nenner !== 0.0) eps_force = zaehler / nenner;
-                        write(msg('Toleranz eps_force in Lastfall') + ' ' + iLastfall + ' = ' + myFormat(eps_force, 5, 5, 1))
-
-                        if (eps_force < Math.max(1.0e-5, epsForce_tol)) {
-                            write(msg('Toleranz bei den Kräften eingehalten'))
-                        } else {
-                            write(msg('++++ geforderte Genauigkeit bei den Kräften nicht erreicht, das System auf mögliche Kinematiken überprüfen'))
-                            keineKonvergenzErreicht = true
-                        }
-                    }
-
-                    let disp = Array(3)
-                    for (i = 0; i < nnodes; i++) {                      // Ausgabe der Verschiebungen der einzelnen Knoten im gedrehten Koordinatensystem
-                        for (j = 0; j < 3; j++) {
-                            let ieq = node[i].L[j]
-                            if (ieq === -1) {
-                                disp[j] = 0
-                            } else {
-                                disp[j] = u[ieq] * 1000     // Umrechnung in mm und mrad
-                            }
-                        }
-
-                        for (j = 0; j < 3; j++) {
-                            disp_lf.set(i + 1, j + 1, iLastfall, disp[j])
-                            if (Math.abs(disp[j]) > maxValue_lf[iLastfall - 1].disp) maxValue_lf[iLastfall - 1].disp = Math.abs(disp[j])
-                        }
-
-                        // Knotenverformungen wieder einarbeiten
-
-                        for (j = 0; j < nNodeDisps; j++) {
-                            if (nodeDisp0[j].node === i && nodeDisp0[j].lf === iLastfall) {
-                                console.log("<<<<<<<<<<<<<<< nNodeDisps >>>>>>>>>>>>>", i, nodeDisp0[j].lf, iLastfall)
-                                if (nodeDisp0[j].dispx0 !== 0) {
-                                    disp[0] = nodeDisp0[j].dispx0 // 1000.0
-                                }
-                                if (nodeDisp0[j].dispz0 !== 0) {
-                                    disp[1] = nodeDisp0[j].dispz0 // 1000.0
-                                }
-                                if (nodeDisp0[j].phi0 !== 0) {
-                                    disp[2] = nodeDisp0[j].phi0   // 1000.
-                                }
-
-                            }
-                        }
-                        for (j = 0; j < 3; j++) disp_print.set(i + 1, j + 1, iLastfall, disp[j])
-
-                    }
-
-                    // for (i = 0; i < nnodes; i++) {
-                    //     console.log("lagerkraft", lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
-                    // }
-
-                    for (i = 0; i < nloads; i++) {                          // Knotenlasten am Knoten abziehen
-                        if (load[i].lf === iLastfall) {
-                            nodi = load[i].node
-                            lagerkraft[nodi][0] = lagerkraft[nodi][0] + load[i].p[0]
-                            lagerkraft[nodi][1] = lagerkraft[nodi][1] + load[i].p[1]
-                            lagerkraft[nodi][2] = lagerkraft[nodi][2] + load[i].p[2]
-                        }
-                    }
-
-                    if (nNodeDisps > 0) {
-                        for (let k = 0; k < nNodeDisps; k++) {
-                            for (let j = 0; j < 3; j++) {
-                                if (nodeDisp0[k].dispL[j] && nodeDisp0[k].lf === iLastfall) {
-                                    nodi = nodeDisp0[k].node
-                                    //console.log("~~~~~ nodeDisp0Force", k, j, iLastfall, nodi, lagerkraft[nodi][j])
-                                    nodeDisp0Force.set(k, j, iLastfall - 1, -lagerkraft[nodi][j]);
-                                    if (node[nodi].L_org[j] !== 1) lagerkraft[nodi][j] = 0.0   // kein starres Lager
-                                }
-                            }
-                        }
-
-                    }
-
-
-                    if (nelem_Federn > 0) {                        // Federkraefte in lagerkraft[] Tabelle eintragen
-                        for (i = 0; i < nelem_Federn; i++) {
-
-                            let iFeder = i + nelem_Balken + nelem_koppelfedern
-                            //console.log("FEDER hängt an Knoten", el[iFeder].nod)
-                            nodi = el[iFeder].nod
-                            for (let j = 0; j < 3; j++) {
-                                // Federkräfte in Lagerkraft[] eintragen
-                                if (node[nodi].L_org[j] > 1) {
-                                    lagerkraft[nodi][j] = stabendkraefte._(j + 1, iFeder + 1, iLastfall)
-                                }
-                            }
-                        }
-                    }
-
-                    for (let inode = 0; inode < nnodes; inode++) {
-                        lagerkraefte.set(inode, 0, iLastfall - 1, lagerkraft[inode][0]);
-                        lagerkraefte.set(inode, 1, iLastfall - 1, lagerkraft[inode][1]);
-                        lagerkraefte.set(inode, 2, iLastfall - 1, lagerkraft[inode][2]);
-                    }
-
-                    //for (i = 0; i < nnodesTotal; i++) {
-                    //    console.log("Lager", i + 1, lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
-                    //}
-
-                    for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
-                        if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iLastfall - 1);
-                    }
-                    berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iLastfall - 1, false)
-
-
-                    ausgabe(iLastfall, newDiv)
-
-                }   //ende iLastfall
-
-                if (nkombinationen > 0) {
-                    lagerkraefte_kombi = new TFArray3D(0, nnodes - 1, 0, 2, 0, nkombinationen - 1);
-                    disp_print_kombi = new TFArray3D(1, nnodesTotal, 1, 3, 1, nkombinationen);
-                    berechne_kombinationen();
-                    for (let k = 0; k < nkombinationen; k++) berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, nlastfaelle + k, false)
-                    ausgabe_kombinationen_Th_I_O(newDiv);
-                }
+                if (await statik_th1(stiff, R, u, newDiv, true) !== 0) return 1;
             }
 
 
@@ -3094,12 +2790,27 @@ async function calculate() {
 
             }
         } else if (stadyn === 1) {
+            // statischer Ausgangszustand des Zeitverlaufs (Th. I. O., eigene Matrix, ohne Ausgabe der Statik)
+            let statik: TZVStatik | null = null
+            let statik_ok = true
+            if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner') {
+                const z = zeitverlauf
+                const anzahl = z.ausgang_art === 'lastfall' ? nlastfaelle : nkombinationen
+                if (!(z.ausgang_nr >= 1 && z.ausgang_nr <= anzahl)) {
+                    write(msg(str`Zeitverlauf: den ${z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')} ${z.ausgang_nr} für den Ausgangszustand gibt es nicht`))
+                    statik_ok = false
+                } else {
+                    const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
+                    if (await statik_th1(st, R, u, newDiv, false) !== 0) return 1;
+                    statik = zv_ausgangszustand()
+                }
+            }
             const mass_matrix = Array.from(Array(neq), () => new Array(neq).fill(0.0));
             dyn_eigenwert(stiff, mass_matrix);
             const Mphi = dyn_modal_rechnen(mass_matrix);
-            if (zeitverlauf.aktiv) {
+            if (zeitverlauf.aktiv && statik_ok) {
                 if (keineKonvergenzErreicht_eigv) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
-                else dyn_zeitverlauf(stiff, Mphi);
+                else dyn_zeitverlauf(stiff, Mphi, statik);
             }
             dyn_ausgabe(newDiv)
 
@@ -3335,6 +3046,352 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivElement, mit_ausgabe: boolean): Promise<number> {
+    //-----------------------------------------------------------------------------------------------------------
+    // Statik Theorie I. Ordnung: alle Lastfälle und Kombinationen (aus calculate() herausgezogen, damit die
+    // Dynamik den Ausgangszustand des Zeitverlaufs genauso rechnen kann). mit_ausgabe = false: keine Tabellen.
+    // Rückgabe 0 = in Ordnung, 1 = Gleichungssystem singulär
+    let i: number, j: number, ielem: number
+    let lmj: number = 0, nod1: number, nodi: number
+
+    disp_lf = new TFArray3D(1, nnodesTotal, 1, 3, 1, nlastfaelle);   // nlastfaelle
+    disp_print = new TFArray3D(1, nnodesTotal, 1, 3, 1, nlastfaelle);   // nlastfaelle
+    console.log("nlastfaelle", nlastfaelle)
+    stabendkraefte = new TFArray3D(1, 6, 1, nelemTotal, 1, nlastfaelle);   // nlastfaelle
+    lagerkraefte = new TFArray3D(0, nnodes - 1, 0, 2, 0, nlastfaelle - 1);
+    if (nNodeDisps > 0) { nodeDisp0Force = new TFArray3D_0(nNodeDisps, 3, nlastfaelle); nodeDisp0Force.zero(); }
+    u_lf = Array.from(Array(neq), () => new Array(nlastfaelle).fill(0.0));
+
+    for (let iLastfall = 1; iLastfall <= nlastfaelle; iLastfall++) {
+
+        for (i = 0; i < neq; i++) stiff[i].fill(0.0);
+
+        R.fill(0.0);
+        u.fill(0.0);
+        R_internal.fill(0.0)
+
+        for (i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
+
+        for (ielem = 0; ielem < nelemTotal; ielem++) {
+
+            if (el[ielem].isActive) {
+
+                el[ielem].berechneElementsteifigkeitsmatrix(0);
+                el[ielem].addiereElementsteifigkeitmatrix(stiff)
+
+                for (let ieload = 0; ieload < neloads; ieload++) {
+                    //console.log("********************************", ielem, ieload, eload[ieload].element)
+                    if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastfall)) {
+                        el[ielem].berechneElementlasten(ieload)
+                    }
+                }
+            }
+        }
+
+        // for (j = 0; j < neq; j++) {
+        //     console.log('stiff[]', stiff[j])
+        // }
+
+        // Aufstellen der rechte Seite, Einzellasten
+
+
+        for (i = 0; i < nloads; i++) {
+            if (load[i].lf === iLastfall) {
+                nod1 = load[i].node
+                for (j = 0; j < 3; j++) {
+                    lmj = node[nod1].L[j]
+                    if (lmj >= 0) {
+                        R[lmj] = R[lmj] + load[i].p[j]
+                    }
+                }
+            }
+        }
+
+        //  und jetzt noch die normalen Elementlasten
+
+        for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
+
+            if (el[ielem].isActive) {
+
+                for (let ieload = 0; ieload < neloads; ieload++) {
+                    if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastfall)) {
+                        for (j = 0; j < el[ielem].neqeG; j++) {
+                            lmj = el[ielem].lm[j]
+                            if (lmj >= 0) {
+                                R[lmj] = R[lmj] - eload[ieload].el_r[j]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // wenn mindestens eine vorgegebene Knotenverschiebung im Lastfall vorhanden ist,
+        // dann für diese Freiheitsgrade Zeilen und Spalten bearbeiten
+
+        for (let ieload = 0; ieload < neloads; ieload++) {
+
+            if ((eload[ieload].art === 8) && (eload[ieload].lf === iLastfall)) {
+                // console.log("VORDEFINIERTE VERFORMUNGEN", eload[ieload].ieq0)
+
+                for (let k = 0; k < 3; k++) {
+
+                    if (eload[ieload].ieq0[k] >= 0) {
+                        let ieq = eload[ieload].ieq0[k]
+                        // console.log("I E Q ", ieq)
+                        for (i = 0; i < neq; i++) {
+                            stiff[i][ieq] = 0.0   // Spalte streichen
+                            stiff[ieq][i] = 0.0   // Zeile streichen
+                        }
+                        stiff[ieq][ieq] = 1000.0
+                        R[ieq] = 0.0
+                    }
+                }
+            }
+        }
+
+        // for (j = 0; j < neq; j++) {
+        //     console.log('stiff[]', stiff[j])
+        // }
+        for (i = 0; i < neq; i++) {  // merken für Ausdruck in Tab Pro
+            for (j = 0; j < neq; j++) {
+                stm[i][j] = stiff[i][j]
+            }
+        }
+
+
+        for (i = 0; i < neq; i++) {
+            //console.log("R", i, R[i])
+            R_[i] = R[i];
+        }
+
+        // Gleichungssystem lösen
+
+        let error = -1
+        if (equation_solver === 1) {
+            error = gauss(neq, stiff, R);
+        } else {
+            error = cholesky_solve_equation(stiff, R);
+        }
+        if (error != 0) {
+            //window.alert("Gleichungssystem singulär");
+
+            const dialogAlert = new AlertDialog({
+                trueButton_Text: "ok",
+                question_Text: msg('Steifigkeitsmatrix nicht positiv definit.') + " " +
+                    msg('Mögliche Ursache: das System ist vermutlich kinematisch.'),
+            });
+            await dialogAlert.confirm();
+
+            return 1;
+        }
+
+        for (i = 0; i < neq; i++) u[i] = R[i];
+        for (i = 0; i < neq; i++) U_[i] = R[i];
+
+        for (i = 0; i < neq; i++) {
+            console.log("U", i, u[i] * 1000.0)    // in mm, mrad
+            u_lf[i][iLastfall - 1] = u[i]
+        }
+
+        // ----------- R ü c k r e c h n u n g -----------
+
+
+        let force: number[] = Array(6)
+        //console.log("LAGERKRAFT 0 rechnen", lagerkraft)
+
+        for (ielem = 0; ielem < nelemTotal; ielem++) {
+
+            if (el[ielem].isActive) {
+
+                force = el[ielem].berechneInterneKraefte(ielem, iLastfall, 0, u);
+                //console.log("force", el[ielem].neqe, force)
+                for (i = 0; i < el[ielem].neqe; i++) stabendkraefte.set(i + 1, ielem + 1, iLastfall, force[i]);
+
+                el[ielem].berechneLagerkraefte();
+                //console.log("LAGERKRAFT rechnen", lagerkraft)
+                //for (i = 0; i < nnodes; i++) console.log("LAger", lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
+            }
+        }
+
+        {
+
+            for (let ieload = 0; ieload < neloads; ieload++) {
+
+                if ((eload[ieload].art === 8) && (eload[ieload].lf === iLastfall)) {
+                    //console.log("VORDEFINIERTE VERFORMUNGEN", eload[ieload].ieq0)
+
+                    for (let k = 0; k < 3; k++) {
+
+                        if (eload[ieload].ieq0[k] >= 0) {
+                            let ieq = eload[ieload].ieq0[k]
+                            //console.log("I E Q ", ieq)
+                            R_internal[ieq] = 0.0
+                        }
+                    }
+                }
+            }
+
+            let zaehler = 0.0, nenner = 0.0
+            for (let i = 0; i < neq; i++) {
+                zaehler += (R_[i] - R_internal[i]) ** 2
+                nenner += R_[i] * R_[i]
+                //console.log("R_internal -- ", iLastfall, i, R_[i], R_internal[i], R_[i] - R_internal[i])
+            }
+            zaehler = Math.sqrt(zaehler)
+            nenner = Math.sqrt(nenner)
+            let eps_force = 0.0
+            if (nenner !== 0.0) eps_force = zaehler / nenner;
+            write(msg('Toleranz eps_force in Lastfall') + ' ' + iLastfall + ' = ' + myFormat(eps_force, 5, 5, 1))
+
+            if (eps_force < Math.max(1.0e-5, epsForce_tol)) {
+                write(msg('Toleranz bei den Kräften eingehalten'))
+            } else {
+                write(msg('++++ geforderte Genauigkeit bei den Kräften nicht erreicht, das System auf mögliche Kinematiken überprüfen'))
+                keineKonvergenzErreicht = true
+            }
+        }
+
+        let disp = Array(3)
+        for (i = 0; i < nnodes; i++) {                      // Ausgabe der Verschiebungen der einzelnen Knoten im gedrehten Koordinatensystem
+            for (j = 0; j < 3; j++) {
+                let ieq = node[i].L[j]
+                if (ieq === -1) {
+                    disp[j] = 0
+                } else {
+                    disp[j] = u[ieq] * 1000     // Umrechnung in mm und mrad
+                }
+            }
+
+            for (j = 0; j < 3; j++) {
+                disp_lf.set(i + 1, j + 1, iLastfall, disp[j])
+                if (Math.abs(disp[j]) > maxValue_lf[iLastfall - 1].disp) maxValue_lf[iLastfall - 1].disp = Math.abs(disp[j])
+            }
+
+            // Knotenverformungen wieder einarbeiten
+
+            for (j = 0; j < nNodeDisps; j++) {
+                if (nodeDisp0[j].node === i && nodeDisp0[j].lf === iLastfall) {
+                    console.log("<<<<<<<<<<<<<<< nNodeDisps >>>>>>>>>>>>>", i, nodeDisp0[j].lf, iLastfall)
+                    if (nodeDisp0[j].dispx0 !== 0) {
+                        disp[0] = nodeDisp0[j].dispx0 // 1000.0
+                    }
+                    if (nodeDisp0[j].dispz0 !== 0) {
+                        disp[1] = nodeDisp0[j].dispz0 // 1000.0
+                    }
+                    if (nodeDisp0[j].phi0 !== 0) {
+                        disp[2] = nodeDisp0[j].phi0   // 1000.
+                    }
+
+                }
+            }
+            for (j = 0; j < 3; j++) disp_print.set(i + 1, j + 1, iLastfall, disp[j])
+
+        }
+
+        // for (i = 0; i < nnodes; i++) {
+        //     console.log("lagerkraft", lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
+        // }
+
+        for (i = 0; i < nloads; i++) {                          // Knotenlasten am Knoten abziehen
+            if (load[i].lf === iLastfall) {
+                nodi = load[i].node
+                lagerkraft[nodi][0] = lagerkraft[nodi][0] + load[i].p[0]
+                lagerkraft[nodi][1] = lagerkraft[nodi][1] + load[i].p[1]
+                lagerkraft[nodi][2] = lagerkraft[nodi][2] + load[i].p[2]
+            }
+        }
+
+        if (nNodeDisps > 0) {
+            for (let k = 0; k < nNodeDisps; k++) {
+                for (let j = 0; j < 3; j++) {
+                    if (nodeDisp0[k].dispL[j] && nodeDisp0[k].lf === iLastfall) {
+                        nodi = nodeDisp0[k].node
+                        //console.log("~~~~~ nodeDisp0Force", k, j, iLastfall, nodi, lagerkraft[nodi][j])
+                        nodeDisp0Force.set(k, j, iLastfall - 1, -lagerkraft[nodi][j]);
+                        if (node[nodi].L_org[j] !== 1) lagerkraft[nodi][j] = 0.0   // kein starres Lager
+                    }
+                }
+            }
+
+        }
+
+
+        if (nelem_Federn > 0) {                        // Federkraefte in lagerkraft[] Tabelle eintragen
+            for (i = 0; i < nelem_Federn; i++) {
+
+                let iFeder = i + nelem_Balken + nelem_koppelfedern
+                //console.log("FEDER hängt an Knoten", el[iFeder].nod)
+                nodi = el[iFeder].nod
+                for (let j = 0; j < 3; j++) {
+                    // Federkräfte in Lagerkraft[] eintragen
+                    if (node[nodi].L_org[j] > 1) {
+                        lagerkraft[nodi][j] = stabendkraefte._(j + 1, iFeder + 1, iLastfall)
+                    }
+                }
+            }
+        }
+
+        for (let inode = 0; inode < nnodes; inode++) {
+            lagerkraefte.set(inode, 0, iLastfall - 1, lagerkraft[inode][0]);
+            lagerkraefte.set(inode, 1, iLastfall - 1, lagerkraft[inode][1]);
+            lagerkraefte.set(inode, 2, iLastfall - 1, lagerkraft[inode][2]);
+        }
+
+        //for (i = 0; i < nnodesTotal; i++) {
+        //    console.log("Lager", i + 1, lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
+        //}
+
+        for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
+            if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iLastfall - 1);
+        }
+        berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iLastfall - 1, false)
+
+
+        if (mit_ausgabe) ausgabe(iLastfall, newDiv)
+
+    }   //ende iLastfall
+
+    if (nkombinationen > 0) {
+        lagerkraefte_kombi = new TFArray3D(0, nnodes - 1, 0, 2, 0, nkombinationen - 1);
+        disp_print_kombi = new TFArray3D(1, nnodesTotal, 1, 3, 1, nkombinationen);
+        berechne_kombinationen();
+        for (let k = 0; k < nkombinationen; k++) berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, nlastfaelle + k, false)
+        if (mit_ausgabe) ausgabe_kombinationen_Th_I_O(newDiv);
+    }
+
+    return 0;
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_ausgangszustand(): TZVStatik {
+    //-----------------------------------------------------------------------------------------------------------
+    // Ergebnisse des Lastfalls bzw. der Kombination aus statik_th1() als Ausgangszustand des Zeitverlaufs:
+    // Knotenverschiebungen (mit vorgegebenen Knotenverformungen), Stabendgrößen und Lagerkräfte; bei
+    // Kombinationen die Summe der Lastfälle mal Faktor (Th. I. O.)
+    const z = zeitverlauf
+    const faktoren = new Array(nlastfaelle).fill(0.0)
+    if (z.ausgang_art === 'lastfall') faktoren[z.ausgang_nr - 1] = 1.0
+    else for (let lf = 0; lf < nlastfaelle; lf++) faktoren[lf] = kombiTabelle[z.ausgang_nr - 1][lf]
+    const summe = (f: (lf: number) => number) => {
+        let s = 0.0
+        for (let lf = 0; lf < nlastfaelle; lf++) if (faktoren[lf] !== 0.0) s += faktoren[lf] * f(lf)
+        return s
+    }
+    const knoten = Array.from({ length: nnodes }, (_, k) => [0, 1, 2].map((j) => summe((lf) => disp_print._(k + 1, j + 1, lf + 1)) / 1000.0))
+    const stab = Array.from({ length: nelem_Balken }, (_, e) => {
+        const F = [0, 1, 2, 3, 4, 5].map((c) => summe((lf) => stabendkraefte._(c + 1, e + 1, lf + 1) || 0.0))
+        return el[e].neqe === 4 ? [F[0], F[1], 0.0, F[2], F[3], 0.0] : F
+    })
+    const lager = Array.from({ length: nnodes }, (_, k) => [0, 1, 2].map((j) => node[k].L_org[j] !== 0 ? summe((lf) => lagerkraefte._(k, j, lf)) : 0.0))
+    return {
+        name: z.ausgang_art === 'lastfall' ? msg('Lastfall') + ' ' + z.ausgang_nr : msg('Kombination') + ' ' + z.ausgang_nr,
+        lf_index: z.ausgang_art === 'lastfall' ? z.ausgang_nr - 1 : nlastfaelle + z.ausgang_nr - 1,
+        knoten: knoten, stab: stab, lager: lager
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function dyn_modal_rechnen(mass: number[][]): number[][] {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5c: Eigenformen normieren (m_n = 1 oder größte Verschiebung = +1), generalisierte Massen,
@@ -3439,7 +3496,7 @@ function lastvektor_lastfall(iLastfall: number): { R: number[], mit_verformung: 
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function dyn_zeitverlauf(stiff: number[][], Mphi: number[][]) {
+function dyn_zeitverlauf(stiff: number[][], Mphi: number[][], statik: TZVStatik | null) {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5c: linearer Zeitverlauf durch modale Superposition. Je Eigenform
     //   q'' + 2 xi omega q' + omega² q = (phi^T P f(t) - L_x a_gx(t) - L_z a_gz(t)) / m_n
@@ -3609,6 +3666,19 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][]) {
         FLm.push(FL); RLm.push(RL); Vxm.push(vx); Vzm.push(vz)
     }
 
+    // statischer Ausgangszustand: wird zu allen Werten addiert (linear, exakt)
+    const st_k = (k: number, j: number) => statik ? statik.knoten[k][j] : 0.0
+    const st_s = (e: number, c: number) => statik ? statik.stab[e][c] : 0.0
+    const st_l = (k: number, j: number) => statik ? statik.lager[k][j] : 0.0
+    let vx_stat = 0.0, vz_stat = 0.0
+    if (statik) {
+        for (let k = 0; k < nnodes; k++) {
+            const r = [0, 1, 2].map((j) => gelagert(k, j) ? statik.lager[k][j] : 0.0)
+            vx_stat += node[k].co * r[0] + node[k].si * r[1]
+            vz_stat += -node[k].si * r[0] + node[k].co * r[1]
+        }
+    }
+
     // Überlagerung und Extremwerte
     const knoten: TExtrem[][] = Array.from({ length: nnodes }, () => [extrem_neu(), extrem_neu(), extrem_neu()])
     const lager: (TExtrem | null)[][] = Array.from({ length: nnodes }, (_, k) => [0, 1, 2].map((j) => gelagert(k, j) ? extrem_neu() : null))
@@ -3627,10 +3697,10 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][]) {
         for (let k = 0; k < nnodes; k++) {
             for (let j = 0; j < 3; j++) {
                 const ieq = node[k].L[j]
-                extrem_dazu(knoten[k][j], ieq >= 0 ? u[ieq] : 0.0, ti)
+                extrem_dazu(knoten[k][j], (ieq >= 0 ? u[ieq] : 0.0) + st_k(k, j), ti)
                 const lg = lager[k][j]
                 if (lg) {
-                    let s = 0.0
+                    let s = st_l(k, j)
                     for (let n = 0; n < nm; n++) s += RLm[n][k][j] * qi[n]
                     extrem_dazu(lg, s, ti)
                 }
@@ -3639,12 +3709,12 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][]) {
         for (let e = 0; e < nst; e++) {
             if (!el[e].isActive) continue
             for (let c = 0; c < 6; c++) {
-                let s = 0.0
+                let s = st_s(e, c)
                 for (let n = 0; n < nm; n++) s += FLm[n][e][c] * qi[n]
                 extrem_dazu(stab[e][c], s, ti)
             }
         }
-        let vx = 0.0, vz = 0.0
+        let vx = vx_stat, vz = vz_stat
         for (let n = 0; n < nm; n++) { vx += Vxm[n] * qi[n]; vz += Vzm[n] * qi[n] }
         Vx[i] = vx; Vz[i] = vz
     }
@@ -3659,11 +3729,56 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][]) {
         }
     }
     const u_k = new Float64Array(nt)
+    if (kk >= 0) u_k.fill(st_k(kk, kr))
     const ieq_k = kk >= 0 ? node[kk].L[kr] : -1
     if (ieq_k >= 0) {
         for (let n = 0; n < nm; n++) {
             const ph = phi[n][ieq_k], qn = q[n]
             for (let i = 0; i < nt; i++) u_k[i] += ph * qn[i]
+        }
+    }
+
+    // Hüllkurven der Schnittgrößen entlang der Balken: an den Stellen der statischen Zustandslinie (mit
+    // Ausgangszustand inkl. der Extremstellen aus Elementlasten) max/min über t von statisch + dynamisch; der
+    // dynamische Anteil verläuft zwischen den Stabenden linear (Massen in den Knoten), die Hülle aber nicht, weil
+    // die Endwerte nicht gleichzeitig extrem sind
+    const huelle: TZVHuelle[] = []
+    {
+        const fa = [new Float64Array(nt), new Float64Array(nt), new Float64Array(nt)]       // N, V, M am Anfang
+        const fe = [new Float64Array(nt), new Float64Array(nt), new Float64Array(nt)]       // am Ende
+        for (let e = 0; e < nst; e++) {
+            if (!el[e].isActive) { huelle.push({ x: [], werte: [] }); continue }
+            const sl = el[e].sl
+            let xs: number[], stat: number[][]
+            if (statik) {
+                const zeilen = sg_zeilen(el[e], statik.lf_index, true, false)
+                xs = zeilen.map((zl) => zl.x)
+                stat = zeilen.map((zl) => [zl.N, zl.V, zl.M])
+            } else {
+                const n = Math.max(1, el[e].nTeilungen - 1)
+                xs = Array.from({ length: n + 1 }, (_, k) => sl * k / n)
+                stat = xs.map(() => [0.0, 0.0, 0.0])
+            }
+            for (let c = 0; c < 3; c++) {
+                fa[c].fill(0.0); fe[c].fill(0.0)
+                for (let n = 0; n < nm; n++) {
+                    const a = FLm[n][e][c], b = FLm[n][e][c + 3], qn = q[n]
+                    if (a !== 0.0) for (let i = 0; i < nt; i++) fa[c][i] += a * qn[i]
+                    if (b !== 0.0) for (let i = 0; i < nt; i++) fe[c][i] += b * qn[i]
+                }
+            }
+            const werte: TExtrem[][] = []
+            for (let p = 0; p < xs.length; p++) {
+                const xi_ = sl > 0.0 ? Math.min(Math.max(xs[p] / sl, 0.0), 1.0) : 0.0
+                const w: TExtrem[] = []
+                for (let c = 0; c < 3; c++) {
+                    const ex = extrem_neu(), s0 = stat[p][c], A = fa[c], E = fe[c]
+                    for (let i = 0; i < nt; i++) extrem_dazu(ex, s0 + (1.0 - xi_) * A[i] + xi_ * E[i], t[i])
+                    w.push(ex)
+                }
+                werte.push(w)
+            }
+            huelle.push({ x: xs, werte: werte })
         }
     }
 
@@ -3680,7 +3795,7 @@ function dyn_zeitverlauf(stiff: number[][], Mphi: number[][]) {
         t: t, agx: agx, agz: agz, ugx: ugx, ugz: ugz, f: f, u_k: u_k, ug_k: ug_k, Vx: Vx, Vz: Vz,
         kontroll_knoten: kk, kontroll_richtung: kr, xi: xi, knoten: knoten, lager: lager, stab: stab,
         anfang: anfang, tabelle_k: Math.max(1, Math.round(z.tabelle_k)),
-        q: q, stab_modal: FLm, lager_modal: RLm
+        q: q, stab_modal: FLm, lager_modal: RLm, statik: statik, huelle: huelle
     })
 }
 

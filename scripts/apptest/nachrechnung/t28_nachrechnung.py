@@ -13,6 +13,7 @@
 #   d) Aufzeichnung a_x (synthetisch, wie modelle.py) mal 1,5, Rayleigh alpha = 0,3, beta = 0,002, dt = 0,01 s
 #   e) P = 5 kN am Kopf mal sin(2 pi t / 0,5) für 3 Perioden, modale Dämpfung 2 % und 4 %, Normierung größte
 #      Verschiebung = 1
+#   f) wie d mit statischem Ausgangszustand (Streckenlast und Kopflast), Hüllkurven an Stellen im Stab
 #   g) wie d, Zustand zu den Zeitpunkten 1,54 s und 3,0 s (Grafik des Zeitverlaufs)
 # Aufruf: python3 t28_nachrechnung.py
 import math
@@ -149,6 +150,26 @@ for ti in (1.54, 3.0):
     print(f't28g t = {ti}: u Mitte {1000 * q[0]:.4f} mm, u Kopf {1000 * q[1]:.4f} mm, Fußmoment sum F_i x_i '
           f'{x[0] * F[0] + x[1] * F[1]:.4f} kNm, Moment Mitte F_2 * 3 = {3 * F[1]:.4f} kNm, '
           f'Querkraft unten {F[0] + F[1]:.4f} kN, oben {F[1]:.4f} kN')
+
+# f) wie d, dazu statischer Ausgangszustand Kombination 1 = 1,0 Lf 1 + 0,5 Lf 2: q = 2 kN/m in x über die ganze Höhe,
+#    P = 0,5 * 10 = 5 kN am Kopf (Pz = 100 kN ändert in Th. I. O. die waagerechte Schwingung nicht).
+#    Schnitt in Höhe s: M = -(q (L - s)² / 2 + P (L - s)) - sum_{x_i > s} F_i(t) (x_i - s), V = q (L - s) + P + sum F_i
+#    (Vorzeichen wie die App: Stabanfang unten). Hüllkurve = max/min über t an festen Stellen s.
+qf, Pf, L = 2.0, 5.0, 6.0
+w_stat = lambda s: qf * s * s * (6 * L * L - 4 * L * s + s * s) / (24 * EI) + Pf * s * s * (3 * L - s) / (6 * EI)
+print(f'\nt28f statisch: u Mitte {1000 * w_stat(3.0):.4f} mm, u Kopf {1000 * w_stat(6.0):.4f} mm, Fußmoment '
+      f'{-(qf * L * L / 2 + Pf * L):.4f} kNm')
+Fd = [[K[0][0] * q[0] + K[0][1] * q[1], K[1][0] * q[0] + K[1][1] * q[1]] for q in u]
+def schnitt(s, Fi):
+    M = -(qf * (L - s) ** 2 / 2 + Pf * (L - s)) - sum(Fi[i] * (x[i] - s) for i in range(2) if x[i] > s)
+    V = qf * (L - s) + Pf + sum(Fi[i] for i in range(2) if x[i] > s)
+    return M, V
+for s_ in (0.0, 1.5, 3.0, 4.5):
+    Ms = [schnitt(s_, F)[0] for F in Fd]; Vs = [schnitt(s_, F)[1] for F in Fd]
+    (mx, tmx), (mn, tmn) = extrem(t, Ms); (vx, tvx), (vn, tvn) = extrem(t, Vs)
+    print(f't28f Hülle s = {s_}: max M {mx:.4f} (t {tmx:.2f}), min M {mn:.4f} (t {tmn:.2f}), max V {vx:.4f}, min V {vn:.4f}')
+i = 154
+print(f't28f t = 1.54: u Kopf {1000 * (u[i][1] + w_stat(6.0)):.4f} mm, Fußmoment {schnitt(0.0, Fd[i])[0]:.4f} kNm')
 
 # e) Kraft am Kopf, modale Dämpfung 2 % / 4 %: C = sum 2 xi w / m_n (M phi)(M phi)^T
 xis = [0.02, 0.04]

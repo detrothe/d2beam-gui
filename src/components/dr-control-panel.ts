@@ -321,6 +321,11 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_zv_absolut" @sl-change="${this._checkbox_zv_absolut}"></sl-checkbox>
             </div>
 
+            <div class="item1 zeile_dynamik" title="${msg('Zeitverlauf: größte und kleinste Schnittgröße über die ganze Zeit (Hüllkurven) als Linien zur Zustandslinie')}">${msg('max/min-Linien')}</div>
+            <div class="zeile_dynamik">
+               <sl-checkbox id="id_zv_huellkurven" @sl-change="${this._checkbox_zv_huellkurven}"></sl-checkbox>
+            </div>
+
             <div class="item1 zeile_dynamik">${msg('Massen anzeigen')}</div>
             <div class="zeile_dynamik">
                <sl-checkbox id="id_knotenmassen" @sl-change="${this._checkbox_knotenmassen}"></sl-checkbox>
@@ -525,6 +530,10 @@ export class drControlPanel extends LitElement {
 
     _checkbox_zv_absolut() {
         window.dispatchEvent(new Event("draw_zv_absolut_grafik"));
+    }
+
+    _checkbox_zv_huellkurven() {
+        window.dispatchEvent(new Event("draw_zv_huellkurven_grafik"));
     }
 
     /** Zeitverlauf abspielen: Verformungen einschalten, falls nichts vom Zustand gezeigt wird */
@@ -818,6 +827,8 @@ export class drControlPanel extends LitElement {
         el = this.shadowRoot?.getElementById('id_knotenmassen') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_zv_absolut') as SlCheckbox;
+        el.checked = false;
+        el = this.shadowRoot?.getElementById('id_zv_huellkurven') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_gesamtverformung') as SlCheckbox;
         el.checked = false;

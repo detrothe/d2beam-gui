@@ -4052,6 +4052,54 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung gehalten</source>
   <target>Storia temporale: la deformazione iniziale è impedita in questa direzione nel nodo scelto</target>
 </trans-unit>
+<trans-unit id="sf7b428ec1101cf1e">
+  <source>statisch, Th. I. O.</source>
+  <target>statico, teoria del 1° ordine</target>
+</trans-unit>
+<trans-unit id="s747d71bca8324981">
+  <source>keiner</source>
+  <target>nessuno</target>
+</trans-unit>
+<trans-unit id="s696c690d7afe0ceb">
+  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht (kein P-Δ).</source>
+  <target>Il caso di carico o la combinazione viene calcolato staticamente secondo la teoria del primo ordine e sommato a tutti i risultati della storia temporale (p. es. peso proprio più sisma). È esatto perché entrambi sono lineari; le masse restano il tuo input (masse nodali, peso specifico). Un carico verticale non cambia l’oscillazione orizzontale (nessun P-Δ).</target>
+</trans-unit>
+<trans-unit id="s37a35b7391a20f8e">
+  <source>Die Nummer des Ausgangszustands ist eine Zahl ab 1.</source>
+  <target>Il numero dello stato iniziale è un numero da 1.</target>
+</trans-unit>
+<trans-unit id="s6c4b2c79bae9e4ba">
+  <source>(statisch, Th. I. O.), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil</source>
+  <target>(statico, teoria del 1° ordine), incluso in tutti i valori; la colonna «stat.» è la sua quota</target>
+</trans-unit>
+<trans-unit id="sf1c9b28fe469d08f">
+  <source>Anteil des statischen Ausgangszustands</source>
+  <target>Quota dello stato iniziale statico</target>
+</trans-unit>
+<trans-unit id="s2c59095c998d5642">
+  <source>Hüllkurve <x id="0" equiv-text="${g}"/></source>
+  <target>Inviluppo <x id="0" equiv-text="${g}"/></target>
+</trans-unit>
+<trans-unit id="s06a08536cc1c9dab">
+  <source>(max/min über t an den Stellen der Zustandslinie)</source>
+  <target>(max/min su t nei punti del diagramma delle sollecitazioni)</target>
+</trans-unit>
+<trans-unit id="s63c8d45794809cf6">
+  <source>Stelle im Stab</source>
+  <target>Posizione nell’asta</target>
+</trans-unit>
+<trans-unit id="sf45bfa1bc03fe3d0">
+  <source>Zeitverlauf: den <x id="0" equiv-text="${z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')} ${z.ausgang_nr}"/> für den Ausgangszustand gibt es nicht</source>
+  <target>Storia temporale: <x id="0" equiv-text="${z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')} ${z.ausgang_nr}"/> per lo stato iniziale non esiste</target>
+</trans-unit>
+<trans-unit id="s0d24a23cbecfaa3a">
+  <source>Zeitverlauf: größte und kleinste Schnittgröße über die ganze Zeit (Hüllkurven) als Linien zur Zustandslinie</source>
+  <target>Storia temporale: sollecitazione massima e minima su tutto il tempo (inviluppi) come linee accanto al diagramma</target>
+</trans-unit>
+<trans-unit id="sf3ee16f602ec7bd0">
+  <source>max/min-Linien</source>
+  <target>linee max/min</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -1962,7 +1962,10 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         for (const r of reihen) for (let i = 0; i < r.werte.length; i++) { if (r.werte[i] < lo) lo = r.werte[i]; if (r.werte[i] > hi) hi = r.werte[i] }
         return [lo, hi]
     }
-    const [lo_u, hi_u] = bereich(untere)
+    // statischer Anteil des Ausgangszustands am Kontrollknoten als gestrichelte Waagerechte
+    const u_stat = (unten === 'u' && z.statik) ? z.statik.knoten[z.kontroll_knoten][z.kontroll_richtung] * 1000.0 : null
+    let [lo_u, hi_u] = bereich(untere)
+    if (u_stat !== null) { lo_u = Math.min(lo_u, u_stat); hi_u = Math.max(hi_u, u_stat) }
     const [lo_a, hi_a] = bereich(oben)
     // linker Rand so breit wie die längste Achsbeschriftung (Schrift 12 px, etwa 7 px je Zeichen)
     const laenge = Math.max(...[lo_u, hi_u, lo_a, hi_a].map((w) => myFormat(w, 2, 3).length))
@@ -2028,7 +2031,13 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
             reihen.push({ ...r, Y: Y_a })
         }
     }
-    svg += achse(lo_u, hi_u, y0_u, y1_u, Y_u) + legende(untere, y0_u - 6)
+    svg += achse(lo_u, hi_u, y0_u, y1_u, Y_u)
+    if (u_stat !== null) {
+        const r0 = untere[0]
+        const name = r0.name + '<tspan font-size="9" dy="3">stat</tspan>'
+        svg += legende([...untere, { farbe: '#2e8b57', name: name, einheit: r0.einheit }], y0_u - 6)
+        svg += `<line x1="${rl}" y1="${Y_u(u_stat).toFixed(1)}" x2="${B - rr}" y2="${Y_u(u_stat).toFixed(1)}" stroke="#2e8b57" stroke-width="1.2" stroke-dasharray="6 4"/>`
+    } else svg += legende(untere, y0_u - 6)
     for (const r of untere.slice().reverse()) {        // relative Verschiebung zuletzt, also obenauf
         svg += `<polyline points="${linie(r.werte, Y_u)}" fill="none" stroke="${r.farbe}" stroke-width="${r === untere[0] ? 1.5 : 1.2}"/>`
     }
@@ -2093,6 +2102,7 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
         }
     }
     const mit_phi = System === 0
+    const st = z.statik
     // Rundungsreste (z. B. -0,000 bei Größen, die nicht angeregt werden) relativ zum Größtwert der Art unterdrücken
     const groesst = (werte: number[]) => werte.reduce((m, x) => (Number.isFinite(x) ? Math.max(m, Math.abs(x)) : m), 0.0)
     const ext_werte = (e: TExtrem | null) => (e ? [e.max, e.min] : [])
@@ -2117,6 +2127,9 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
         absatz(msg('Anfangsverformung') + ' ' + ['u', 'w', 'φ'][a.richtung] + ' ' + msg(str`Knoten ${a.knoten + 1}`) + ': ' + msg('statisch') + ' '
             + myFormat(a.stat * 1000.0, 3, 3) + e + ', ' + msg('mit den Eigenformen') + ' ' + myFormat(a.modal * 1000.0, 3, 3) + e
             + (a.stat !== 0 ? ' (' + myFormat(a.modal / a.stat * 100.0, 1, 2) + ' %)' : ''))
+    }
+    if (z.statik) {
+        absatz(msg('Ausgangszustand') + ': ' + z.statik.name + ' ' + msg('(statisch, Th. I. O.), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil'))
     }
     for (const t of zeitverlauf_ergebnistext()) absatz(t)
     {
@@ -2165,12 +2178,17 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
         const kopf: [string, string][] = [['Node No', msg('Knotennummer')]]
         const namen = mit_phi ? [['u', 'mm'], ['w', 'mm'], ['φ', 'mrad']] : [['u', 'mm'], ['w', 'mm']]
         for (const [g, e] of namen) {
+            if (st) kopf.push(['stat. ' + g + '&nbsp;[' + e + ']', msg('Anteil des statischen Ausgangszustands')])
             kopf.push(['max ' + g + '&nbsp;[' + e + ']', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
                 ['min ' + g + '&nbsp;[' + e + ']', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
         }
         const zeilen = z.knoten.map((k, i) => {
             const r = [String(i + 1)]
-            for (let j = 0; j < namen.length; j++) r.push(...ext(k[j], (x) => fmt_u(x, j === 2 ? s_phi : s_u), j === 2 ? s_phi : s_u))
+            for (let j = 0; j < namen.length; j++) {
+                const sk = j === 2 ? s_phi : s_u
+                if (st) r.push(fmt_u(st.knoten[i][j], sk))
+                r.push(...ext(k[j], (x) => fmt_u(x, sk), sk))
+            }
             return r
         })
         tabelle(kopf, zeilen)
@@ -2186,6 +2204,7 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
             const r = [String(i + 1)]
             for (let j = 0; j < namen.length; j++) {
                 const e = l[j] as TExtrem | null
+                if (st) r.push(e ? fmt_F(st.lager[i][j]) : '-')
                 if (e) r.push(...ext(e, fmt_F, s_F))
                 else r.push('-', '', '-', '')
             }
@@ -2195,6 +2214,7 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
             absatz("<b>" + msg('Extremwerte der Lagerreaktionen') + "</b> " + msg('im Knoten-Koordinatensystem'))
             const kopf: [string, string][] = [['Node No', msg('Knotennummer')]]
             for (const [g, e] of namen) {
+                if (st) kopf.push(['stat. ' + g + '&nbsp;[' + e + ']', msg('Anteil des statischen Ausgangszustands')])
                 kopf.push(['max ' + g + '&nbsp;[' + e + ']', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
                     ['min ' + g + '&nbsp;[' + e + ']', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
             }
@@ -2205,8 +2225,9 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
     // Extremwerte der Stabendgrößen
     {
         absatz("<b>" + msg('Extremwerte der Stabendgrößen') + "</b>")
-        const kopf: [string, string][] = [['El No', msg('Stabnummer')], [msg('Größe'), msg('Stabendgröße (Gleichgewichtsschnittgrößen, Konvention wie bei den Stabendkräften)')],
-        ['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')]]
+        const kopf: [string, string][] = [['El No', msg('Stabnummer')], [msg('Größe'), msg('Stabendgröße (Gleichgewichtsschnittgrößen, Konvention wie bei den Stabendkräften)')]]
+        if (st) kopf.push(['stat.', msg('Anteil des statischen Ausgangszustands')])
+        kopf.push(['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
         const groessen = ['Na', 'Va', 'Ma', 'Ne', 'Ve', 'Me']
         const zeilen: string[][] = []
         z.stab.forEach((s, ie) => {
@@ -2215,9 +2236,36 @@ function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
             for (let c = 0; c < 6; c++) {
                 if ((fachwerk || !mit_phi) && (c === 2 || c === 5)) continue
                 const e = c === 2 || c === 5 ? ' [' + einheit_kraft + 'm]' : ' [' + einheit_kraft + ']'
-                zeilen.push([el_name(ie), groessen[c] + e, ...ext(s[c], fmt_F, s_F)])
+                zeilen.push([el_name(ie), groessen[c] + e, ...(st ? [fmt_F(st.stab[ie][c])] : []), ...ext(s[c], fmt_F, s_F)])
             }
         })
         tabelle(kopf, zeilen)
+    }
+
+    // Hüllkurven der Schnittgrößen entlang der Stäbe (M, V, N), Zustandslinien nach Konvention I
+    {
+        const arten: [number, string, string][] = [[2, 'M', einheit_kraft + 'm'], [1, 'V', einheit_kraft], [0, 'N', einheit_kraft]]
+        for (const [c, g, e] of arten) {
+            if (c > 0 && !mit_phi) continue
+            const zeilen: string[][] = []
+            z.huelle.forEach((h, ie) => {
+                if (!el[ie]?.isActive || h.x.length === 0) return
+                if (c > 0 && el[ie].neqe === 4) return
+                const stat = st ? sg_zeilen(el[ie], st.lf_index, true, false) : null
+                h.x.forEach((x, p) => {
+                    const r = [el_name(ie), myFormat(x, 2, 3)]
+                    if (stat) r.push(fmt_F([stat[p].N, stat[p].V, stat[p].M][c]))
+                    r.push(...ext(h.werte[p][c], fmt_F, s_F))
+                    zeilen.push(r)
+                })
+            })
+            if (zeilen.length === 0) continue
+            absatz("<b>" + msg(str`Hüllkurve ${g}`) + "</b> " + msg('(max/min über t an den Stellen der Zustandslinie)'))
+            const kopf: [string, string][] = [['El No', msg('Stabnummer')], ['x&nbsp;[m]', msg('Stelle im Stab')]]
+            if (st) kopf.push(['stat.&nbsp;[' + e + ']', msg('Anteil des statischen Ausgangszustands')])
+            kopf.push(['max ' + g + '&nbsp;[' + e + ']', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
+                ['min ' + g + '&nbsp;[' + e + ']', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
+            tabelle(kopf, zeilen)
+        }
     }
 }

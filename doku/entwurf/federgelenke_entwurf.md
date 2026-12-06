@@ -497,8 +497,32 @@ Verformung (ungleich 0), wird eine Einheitskraft (bei φ ein Einheitsmoment) am 
 gerechnet und auf die Verformung skaliert (`ausschwingen_aktiv` in zeitverlauf.ts). Nur Knoten oder nur Verformung
 ohne Lastfall: Fehlermeldung im Dialog bzw. Hinweis beim Rechnen. Test t28h (wie t28b, ohne Lastfall).
 
-Offen für Schritt 2: Überlagerung mit einer Kombination (Eigengewicht) mit Hüllkurven entlang der Stäbe (Teil 3),
-Zeitverlauf im PDF-Ausdruck (Teil 4).
+**Umsetzung Stufe 5c, Schritt 2, Teil 3 – Rechnung (6. Dezember 2026):** statischer Ausgangszustand und Hüllkurven.
+
+- Entschieden: Ausgangszustand Lastfall oder Kombination; Extremwerttabellen mit Gesamtwerten und Spalte „stat.“
+  (die Spalte ersetzt die geplante kurze Tabelle des Ausgangszustands); Hüllkurven nur für N, V, M, die Verformung
+  nur in den Knoten.
+- Die Statik Th. I. O. (alle Lastfälle und Kombinationen) steht jetzt in `statik_th1()` (aus `calculate()`
+  herausgezogen). Die Dynamik ruft sie mit eigener Steifigkeitsmatrix und ohne Ausgabe auf, wenn ein Ausgangszustand
+  gewählt ist; `zv_ausgangszustand()` bildet daraus Knotenverschiebungen (mit vorgegebenen Knotenverformungen),
+  Stabendgrößen und Lagerkräfte (Kombination = Summe der Lastfälle mal Faktor).
+- Gesamt(t) = statisch + dynamisch(t) in allen Werten: Kontrollknoten, ΣA, Extremwerte, Zustand zum Zeitpunkt.
+- Hüllkurven: je Balken an den Stellen der statischen Zustandslinie (`sg_zeilen`, mit Extremstellen aus
+  Elementlasten), ohne Ausgangszustand an den Teilungspunkten; dynamischer Anteil linear zwischen den Stabenden.
+  Die Hülle ist zwischen den Knoten nicht linear, weil die Endwerte nicht gleichzeitig extrem sind (t28f: Stab 1,
+  x = 1,5 m: max M 1194,29 kNm, lineare Interpolation der Endwerte 1192,04 kNm).
+- Ausgabe: Tabellen „Hüllkurve M/V/N“ (El, x, stat., max, t, min, t).
+- Test t28f: Stütze aus t28d mit Kombination 1 = Lf 1 (q = 2 kN/m in x, Pz = 100 kN) + 0,5 Lf 2 (Px = 10 kN) gegen
+  geschlossene Statik plus Runge-Kutta: statische Werte, Extremwerte, Hüllkurven an x = 1,5 m in beiden Stäben,
+  Zustand zum Zeitpunkt mit statischem Anteil.
+- Grafik zu Teil 3: Zustand zum Zeitpunkt = statischer Anteil an den Punkten von `sg_zeilen` (gekrümmt, mit
+  Sprüngen an Einzellasten) plus dynamischer Anteil linear zwischen den Stabenden; Verformung mit interpolierter
+  statischer Biegelinie. Beschriftung an den Stabenden und an inneren Extremwerten, Maßstab aus Stabend- und
+  Hüllkurvenwerten (bleibt beim Abspielen fest). Bedienfeld „max/min-Linien“ (`id_zv_huellkurven`) zeichnet die
+  Hüllkurven max (dunkelblau) und min (dunkelrot) zu N, V, M. Im Kurvenkasten liegt bei Ausgangszustand u_stat als
+  grün gestrichelte Waagerechte.
+
+Offen für Schritt 2: Zeitverlauf im PDF-Ausdruck (Teil 4).
 
 # Eingabe
 
@@ -590,7 +614,7 @@ Neue Version 7:
 | 4a | Wegsteuerung (Kontrollknoten), fallende Äste – umgesetzt, App-Test t24 | Polygon mit fallendem Ast, Kurve über das Maximum |
 | 5a | Hysterese für Polygon-Kennlinien: Masing (kinematisch, mit Gedächtnis) und Takeda (Steifigkeitsabbau) – umgesetzt, App-Test t27 | eigene Nachrechnung der Regeln, elastisch-plastisches Polygon mit Masing = Typ elastisch-plastisch |
 | 5b | Zyklischer Pushover: Wegsteuerung auf eine Liste von Zielverschiebungen – umgesetzt, App-Test t27 | Kragarm zyklisch, Handrechnung der Schleife |
-| 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1 und Schritt 2 Teil 1/2 (Zeitpunkt, Abspielen, absolute Bewegung) umgesetzt (Abschnitt „Zeitverlauf linear modal“), Teil 3/4 offen | App-Test t28 |
+| 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1, Schritt 2 Teil 1/2 (Zeitpunkt, Abspielen, absolute Bewegung) und Teil 3 (Ausgangszustand, Hüllkurven, Grafik) umgesetzt (Abschnitt „Zeitverlauf linear modal“), Teil 4 (PDF) offen | App-Test t28 |
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Ritz-Vektoren, Federkräfte als Pseudolasten) | später |
 | – | Bauzustände (Systemänderung in der Kette) | später |
 

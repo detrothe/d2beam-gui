@@ -792,6 +792,38 @@ for _m, _nr, _sp, _soll in (('t28a_zv_sprung', 1, 'ΣM*z [%]', 100.0),
                             ('t28e_zv_stuetze_kraft_normierung_max', 1, 'mn', 12.1433), ('t28e_zv_stuetze_kraft_normierung_max', 2, 'mn', 24.2866),
                             ('t28e_zv_stuetze_kraft_normierung_max', 1, 'Γx', 1.3627), ('t28e_zv_stuetze_kraft_normierung_max', 2, 'Γx', 0.5539)):
     PRUEFUNGEN.append((_m, f'Eigenform {_nr}: {_sp}', _soll, 0.0011 if _soll < 50 else 0.006, lambda z, nr=_nr, sp=_sp: eigenwert_spalte(z, nr, sp)))
+def zv_spalte(z, titel, schluessel, spalte):
+    """Wert in der Tabelle nach '## titel': Zeile, deren erste Spalten gleich schluessel sind, Spalte mit Kopf spalte
+    (bei gleichen Köpfen die erste)"""
+    kopf, rows = tabelle_mit_kopf(z, titel)
+    j = [k.replace('\xa0', ' ') for k in kopf].index(spalte)
+    r = next(r for r in rows if all(zahl(r[i]) == v if isinstance(v, float) else r[i] == v for i, v in enumerate(schluessel)))
+    return zahl(r[j])
+
+
+# t28f: statischer Ausgangszustand Kombination 1 (Streckenlast, Kopflast), Hüllkurven an Stellen im Stab
+_F = 't28f_zv_ausgangszustand'
+for _titel, _schl, _sp, _soll, _tol, _text in (
+        ('Extremwerte der Knotenverschiebungen', ('3',), 'stat. u [mm]', 14.25, 0.0015, 'statisch u Kopf [mm]'),
+        ('Extremwerte der Knotenverschiebungen', ('2',), 'stat. u [mm]', 4.7344, 0.0015, 'statisch u Mitte [mm]'),
+        ('Extremwerte der Knotenverschiebungen', ('3',), 'max u [mm]', 406.9241, 0.01, 'max u Kopf = t28d + statisch [mm]'),
+        ('Extremwerte der Lagerreaktionen', ('1',), 'stat. My [kNm]', -66.0, 0.006, 'statisch Fußmoment [kNm]'),
+        ('Extremwerte der Lagerreaktionen', ('1',), 'min My [kNm]', -1771.6869, 0.01, 'min Fußmoment [kNm]'),
+        ('Extremwerte der Stabendgrößen', ('1', 'Na [kN]'), 'max', -100.0, 0.006, 'Na = -Pz, ohne dynamischen Anteil [kN]'),
+        ('Hüllkurve M', ('1', 1.5), 'max M [kNm]', 1194.2894, 0.01, 'Hülle M Stab 1, x = 1,5 m: max [kNm]'),
+        ('Hüllkurve M', ('1', 1.5), 'min M [kNm]', -1232.0216, 0.01, 'Hülle M Stab 1, x = 1,5 m: min [kNm]'),
+        ('Hüllkurve M', ('1', 1.5), 'stat. [kNm]', -42.75, 0.006, 'statisch M Stab 1, x = 1,5 m [kNm]'),
+        ('Hüllkurve M', ('2', 1.5), 'max M [kNm]', 329.4680, 0.01, 'Hülle M Stab 2, x = 1,5 m: max [kNm]'),
+        ('Hüllkurve M', ('2', 1.5), 'min M [kNm]', -349.7632, 0.01, 'Hülle M Stab 2, x = 1,5 m: min [kNm]'),
+        ('Hüllkurve V', ('1', 1.5), 'max V [kN]', 362.2255, 0.01, 'Hülle V Stab 1, x = 1,5 m: max [kN]'),
+        ('Hüllkurve V', ('2', 1.5), 'max V [kN]', 234.6755, 0.01, 'Hülle V Stab 2, x = 1,5 m: max [kN]'),
+        ('Hüllkurve V', ('2', 1.5), 'min V [kN]', -218.1454, 0.01, 'Hülle V Stab 2, x = 1,5 m: min [kN]')):
+    PRUEFUNGEN.append((_F, _text, _soll, _tol, lambda z, ti=_titel, sc=_schl, sp=_sp: zv_spalte(z, ti, sc, sp)))
+PRUEFUNGEN.append((_F, 'Text: Ausgangszustand Kombination 1', 1.0, 0.0,
+                   lambda z: 1.0 if any(r.startswith('## Ausgangszustand: Kombination 1') for r in z) else 0.0))
+PRUEFUNGEN.append((_F, 'Zustand t = 1.54 s: u Kopf mit statischem Anteil [m]', 0.3598246, 2e-6, lambda z: zv_zustand(z, 1.54, 'ZVK', 3, 0)))
+PRUEFUNGEN.append((_F, 'Zustand t = 1.54 s: Fußmoment mit statischem Anteil [kNm]', -1615.8870, 0.002, lambda z: zv_zustand(z, 1.54, 'ZVL', 1, 2)))
+
 # t28g: Zustand zu einem Zeitpunkt (Grafik), Sollwerte aus RK4 wie t28d
 for _t, _werte in ((1.54, (('ZVK', 3, 0, 345.5746e-3, 'u Kopf [m]'), ('ZVK', 2, 0, 114.1021e-3, 'u Mitte [m]'),
                             ('ZVL', 1, 2, -1549.8870, 'My Fuß = -Σ F_i x_i [kNm]'), ('ZVS', 1, 1, 332.7983, 'Va Stab 1 [kN]'),

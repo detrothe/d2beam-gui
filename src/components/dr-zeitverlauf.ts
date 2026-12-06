@@ -10,6 +10,7 @@ import {
    TAkzelerogramm,
    TZeitfunktion,
    TZeitverlauf,
+   type Ausgangsart,
    type Bodenart,
    type Daempfungsart,
    type Form,
@@ -108,7 +109,9 @@ export class drZeitverlauf extends LitElement {
       if (z.anfang_lf > 0) teile.push(msg('Ausschwingen aus Lf') + ' ' + z.anfang_lf);
       else if (z.anfang_knoten !== '' && z.anfang_wert !== 0) teile.push(msg('Ausschwingen aus') + ' ' + ['u', 'w', 'φ'][z.anfang_richtung] + ' '
          + msg(str`Knoten ${z.anfang_knoten}`) + ' = ' + String(z.anfang_wert).replace('.', ',') + (z.anfang_richtung === 2 ? ' mrad' : ' mm'));
-      return teile.length > 0 ? teile.join(', ') : msg('keine Anregung');
+      let text = teile.length > 0 ? teile.join(', ') : msg('keine Anregung');
+      if (z.ausgang_art !== 'keiner') text += '; ' + msg('Ausgangszustand') + ' ' + (z.ausgang_art === 'lastfall' ? 'Lf ' : 'Ko ') + z.ausgang_nr;
+      return text;
    }
 
    private _form_name(f: Form): string {
@@ -204,6 +207,18 @@ export class drZeitverlauf extends LitElement {
             </table>
             <p class="hinweis">${msg('Ausschwingversuch: der Lastfall wird statisch gerechnet, die Verformung aller Knoten ist der Anfangszustand, bei t = 0 wird die Last weggenommen. Mit Knoten und Verformung (ungleich 0) wird die Anfangsverformung so skaliert, dass der Knoten diese Verformung hat. Die Ausgabe zeigt, wie gut die gewählten Eigenformen die Anfangsverformung wiedergeben.')}</p>
             <p class="hinweis">${msg('Ohne Lastfall (0) braucht es Knoten und Verformung: dann wird eine Einheitskraft (bei φ ein Einheitsmoment) am Knoten in dieser Richtung statisch gerechnet und so skaliert, dass der Knoten die angegebene Verformung hat. Ohne Knoten und Verformung gibt es kein Ausschwingen.')}</p>
+
+            <h3>${msg('Ausgangszustand')}</h3>
+            <table>
+               <tr><td>${msg('statisch, Th. I. O.')}</td><td>
+                  <select id="id_ausgang_art">
+                     <option value="keiner">${msg('keiner')}</option>
+                     <option value="lastfall">${msg('Lastfall')}</option>
+                     <option value="kombination">${msg('Kombination')}</option>
+                  </select></td></tr>
+               <tr><td>${msg('Nummer')}</td><td><input type="number" step="1" min="1" id="id_ausgang_nr" /></td></tr>
+            </table>
+            <p class="hinweis">${msg('Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht (kein P-Δ).')}</p>
 
             <h3>${msg('Ausgabe')}</h3>
             <table>
@@ -376,6 +391,8 @@ export class drZeitverlauf extends LitElement {
       this._setzen('id_anfang_knoten', z.anfang_knoten);
       this._setzen('id_anfang_richtung', z.anfang_richtung);
       this._setzen('id_anfang_wert', z.anfang_wert);
+      this._setzen('id_ausgang_art', z.ausgang_art);
+      this._setzen('id_ausgang_nr', z.ausgang_nr);
       this._setzen('id_kontrollknoten', z.kontrollknoten);
       this._setzen('id_kontroll_richtung', z.kontroll_richtung);
       this._setzen('id_datei', '');
@@ -456,6 +473,8 @@ export class drZeitverlauf extends LitElement {
       z.anfang_lf = Math.round(wert('id_anfang_lf') || 0);
       z.anfang_knoten = this._el<HTMLInputElement>('id_anfang_knoten').value.trim();
       z.anfang_richtung = Number(this._sel('id_anfang_richtung'));
+      z.ausgang_art = this._sel('id_ausgang_art') as Ausgangsart;
+      z.ausgang_nr = Math.round(wert('id_ausgang_nr') || 1);
       z.anfang_wert = wert('id_anfang_wert') || 0.0;
       z.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
       z.kontroll_richtung = Number(this._sel('id_kontroll_richtung'));
@@ -493,6 +512,7 @@ export class drZeitverlauf extends LitElement {
       if (z.anfang_lf === 0 && (z.anfang_knoten !== '') !== (z.anfang_wert !== 0)) {
          return fehler(msg('Für das Ausschwingen ohne Lastfall bitte Knoten und Verformung (ungleich 0) angeben, sonst beides leer bzw. 0 lassen.'));
       }
+      if (z.ausgang_art !== 'keiner' && !(z.ausgang_nr >= 1)) return fehler(msg('Die Nummer des Ausgangszustands ist eine Zahl ab 1.'));
       for (const id of [z.anfang_knoten, z.kontrollknoten]) {
          if (id !== '' && !(Number(id) > 0)) return fehler(msg('Die Knoten-ID ist eine Zahl größer null oder bleibt leer.'));
       }

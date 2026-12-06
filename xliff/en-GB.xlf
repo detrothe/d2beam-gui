@@ -4052,6 +4052,54 @@ The file is saved in the default download folder</target>
   <source>Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung gehalten</source>
   <target>Time history: the initial deformation is restrained in this direction at the chosen node</target>
 </trans-unit>
+<trans-unit id="sf7b428ec1101cf1e">
+  <source>statisch, Th. I. O.</source>
+  <target>static, 1st order theory</target>
+</trans-unit>
+<trans-unit id="s747d71bca8324981">
+  <source>keiner</source>
+  <target>none</target>
+</trans-unit>
+<trans-unit id="s696c690d7afe0ceb">
+  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht (kein P-Δ).</source>
+  <target>The load case or combination is calculated statically by first-order theory and added to all results of the time history (e.g. self-weight plus earthquake). This is exact because both are linear; the masses remain your own input (nodal masses, unit weight). A vertical load does not change the horizontal vibration (no P-Δ).</target>
+</trans-unit>
+<trans-unit id="s37a35b7391a20f8e">
+  <source>Die Nummer des Ausgangszustands ist eine Zahl ab 1.</source>
+  <target>The number of the initial state is a number from 1.</target>
+</trans-unit>
+<trans-unit id="s6c4b2c79bae9e4ba">
+  <source>(statisch, Th. I. O.), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil</source>
+  <target>(static, 1st order theory), included in all values; the column “stat.” is its share</target>
+</trans-unit>
+<trans-unit id="sf1c9b28fe469d08f">
+  <source>Anteil des statischen Ausgangszustands</source>
+  <target>Share of the static initial state</target>
+</trans-unit>
+<trans-unit id="s2c59095c998d5642">
+  <source>Hüllkurve <x id="0" equiv-text="${g}"/></source>
+  <target>Envelope <x id="0" equiv-text="${g}"/></target>
+</trans-unit>
+<trans-unit id="s06a08536cc1c9dab">
+  <source>(max/min über t an den Stellen der Zustandslinie)</source>
+  <target>(max/min over t at the points of the force diagram)</target>
+</trans-unit>
+<trans-unit id="s63c8d45794809cf6">
+  <source>Stelle im Stab</source>
+  <target>Position in the member</target>
+</trans-unit>
+<trans-unit id="sf45bfa1bc03fe3d0">
+  <source>Zeitverlauf: den <x id="0" equiv-text="${z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')} ${z.ausgang_nr}"/> für den Ausgangszustand gibt es nicht</source>
+  <target>Time history: <x id="0" equiv-text="${z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')} ${z.ausgang_nr}"/> for the initial state does not exist</target>
+</trans-unit>
+<trans-unit id="s0d24a23cbecfaa3a">
+  <source>Zeitverlauf: größte und kleinste Schnittgröße über die ganze Zeit (Hüllkurven) als Linien zur Zustandslinie</source>
+  <target>Time history: largest and smallest internal force over the whole time (envelopes) as lines next to the force diagram</target>
+</trans-unit>
+<trans-unit id="sf3ee16f602ec7bd0">
+  <source>max/min-Linien</source>
+  <target>max/min lines</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

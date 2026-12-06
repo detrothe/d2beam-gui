@@ -468,7 +468,7 @@ def zv(**kw):
          "akzelerogramm": {"name": "", "t": [], "ax": [], "az": [], "ux": [], "uz": []}, "faktor": 1.0,
          "kraft_lf": 0, "kraft_f": {"form": "sprung", "amplitude": 1.0, "td": 1.0, "perioden": 1, "tabelle": ""},
          "anfang_lf": 0, "anfang_knoten": "", "anfang_richtung": 0, "anfang_wert": 0.0, "kontrollknoten": "",
-         "kontroll_richtung": 0, "tabelle_k": 10}
+         "kontroll_richtung": 0, "tabelle_k": 10, "ausgang_art": "keiner", "ausgang_nr": 1}
     z.update(kw); return z
 # t28a-c: Einmassenschwinger, Kragarm L = 4 m (masselos, EI = 48000) mit Kopfmasse 10 t: k = 3EI/L^3 = 2250 kN/m,
 #         omega = 15 rad/s; Lf 1: P = 10 kN in z an der Spitze (u_stat = 4,444 mm)
@@ -511,6 +511,17 @@ m = stuetze("t28e"); m.d["zeitverlauf"] = zv(normierung="max", kraft_lf=1, daemp
     kraft_f={"form": "sinus", "amplitude": 1.0, "td": 0.5, "perioden": 3, "tabelle": ""}, dt=0.01, dauer=3.0,
     tabelle_k=20, kontrollknoten="3", kontroll_richtung=0)
 m.save("t28e_zv_stuetze_kraft_normierung_max.d2beam")
+# t28f: wie t28d mit statischem Ausgangszustand Kombination 1 = 1,0 Lf 1 + 0,5 Lf 2 (Th. I. O.): Lf 1 Streckenlast
+#       q = 2 kN/m in globaler x-Richtung (Art 3) auf beiden Stäben und Pz = 100 kN am Kopf, Lf 2 Px = 10 kN am Kopf
+m = M("t28f", nlf=2, kombis=[["K1", "1", "0.5"]]); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); s1 = m.stab(a, c); s2 = m.stab(c, b); m.lager(a, (1, 1, 1))
+knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)
+m.streckenlast(s1, 1, 3, 2.0, 2.0); m.streckenlast(s2, 1, 3, 2.0, 2.0); m.knotenlast(b, 1, 0.0, 100.0); m.knotenlast(b, 2, 10.0, 0.0)
+m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=akz_t28d(), faktor=1.5, daempfung="rayleigh", rayleigh_alpha=0.3,
+    rayleigh_beta=0.002, dt=0.01, dauer=4.0, tabelle_k=20, kontrollknoten="3", kontroll_richtung=0,
+    ausgang_art="kombination", ausgang_nr=1)
+m.d["apptest"] = {"zv_zeiten": [1.54]}
+m.save("t28f_zv_ausgangszustand.d2beam")
 # t28g: wie t28d, Bodenverschiebung endet nicht bei null (wird nach dem Ende gehalten); Zustand zu einzelnen
 #       Zeitpunkten wie in der Grafik (runner.mjs: apptest.zv_zeiten)
 m = stuetze("t28g"); a = akz_t28d(); a["ux"] = [round(-0.01 * math.sin(math.pi * x / 4.0) ** 2, 6) for x in a["t"]]

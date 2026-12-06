@@ -38,6 +38,8 @@ export class TAkzelerogramm {
 }
 
 //------------------------------------------------------------------------------------------------
+export type Ausgangsart = 'keiner' | 'lastfall' | 'kombination';
+
 export class TZeitverlauf {
     //--------------------------------------------------------------------------------------------
     normierung: Normierung = 'masse';        // Eigenformen: m_n = 1 oder größte Verschiebung = 1 (gilt immer)
@@ -63,6 +65,8 @@ export class TZeitverlauf {
     kontrollknoten = '';                     // Knoten-ID für Zeitverlaufskurve und -tabelle, leer = größte Verschiebung
     kontroll_richtung = 0;
     tabelle_k = 10;                          // Tabelle: jeder k-te Zeitschritt
+    ausgang_art: Ausgangsart = 'keiner';     // statischer Ausgangszustand (Th. I. O.), überlagert
+    ausgang_nr = 1;                          // Nummer des Lastfalls bzw. der Kombination
 }
 
 export let zeitverlauf = new TZeitverlauf();
@@ -315,6 +319,19 @@ export interface TModal {
 
 export interface TExtrem { max: number; tmax: number; min: number; tmin: number }
 
+export interface TZVStatik {
+    name: string;                        // z. B. „Kombination 1“
+    lf_index: number;                    // Index der statischen Ergebnisse der Elemente (Lastfall bzw. Kombination)
+    knoten: number[][];                  // [Knoten][u, w, phi] in m bzw. rad
+    stab: number[][];                    // [Element][Na, Va, Ma, Ne, Ve, Me]
+    lager: number[][];                   // [Knoten][Ax', Az', My]
+}
+
+export interface TZVHuelle {
+    x: number[];                         // Stellen im Element (wie die statische Zustandslinie)
+    werte: TExtrem[][];                  // [Stelle][N, V, M]
+}
+
 export interface TZVErgebnis {
     t: Float64Array;
     agx: Float64Array | null;            // Bodenbeschleunigung in m/s² (mit Faktor)
@@ -334,6 +351,8 @@ export interface TZVErgebnis {
     stab: TExtrem[][];                   // [Element][Na, Va, Ma, Ne, Ve, Me]
     anfang: { stat: number, modal: number, knoten: number, richtung: number } | null;   // Anfangsverformung
     tabelle_k: number;
+    statik: TZVStatik | null;            // statischer Ausgangszustand (in allen Werten oben schon enthalten)
+    huelle: TZVHuelle[];                 // je Element (Balken): max/min über t an den Teilungspunkten
     q: Float64Array[];                   // modale Koordinaten q_n(t) (Zustand zu einem Zeitpunkt, Grafik)
     stab_modal: number[][][];            // [n][Element][6] Stabendgrößen der Eigenform n für q_n = 1
     lager_modal: number[][][];           // [n][Knoten][3] Lagerkräfte der Eigenform n für q_n = 1
