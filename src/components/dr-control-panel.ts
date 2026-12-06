@@ -275,7 +275,7 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_stabvorverformung" @sl-change="${this._checkbox_stabvorverformung}"></sl-checkbox>
             </div>
 
-            <div class="item1 zeile zeile_kurve">${msg('Last-Verformungs-Kurve')}</div>
+            <div class="item1 zeile zeile_kurve" id="id_kurve_label">${msg('Last-Verformungs-Kurve')}</div>
             <div class="zeile zeile_kurve">
                <sl-checkbox id="id_kurve" checked @sl-change="${this._checkbox_kurve}"></sl-checkbox>
             </div>
@@ -386,7 +386,8 @@ export class drControlPanel extends LitElement {
             if (THIIO_flag !== 0 && !this.show_main) {
                 this.showController_thiio(true);
             }
-            this.showController(!this.show_main && (THIIO_flag !== 0 || matprop_flag > 0), 'kurve');
+            this.showController(!this.show_main && (THIIO_flag !== 0 || matprop_flag > 0 || stadyn > 0), 'kurve');
+            this.kurve_label();
 
             if (System !== 0) {   // Fachwerk: keine Querkraft und kein Moment
                 this.showController(false, 'V');
@@ -509,6 +510,12 @@ export class drControlPanel extends LitElement {
             window.dispatchEvent(new Event("draw_momentenlinien_grafik"));
         }
 
+    }
+
+    /** Dynamik: die Kurve ist der Zeitverlauf (Stufe 5c) */
+    kurve_label() {
+        const el = this.shadowRoot?.getElementById('id_kurve_label');
+        if (el) el.textContent = stadyn > 0 ? msg('Zeitverlaufskurve') : msg('Last-Verformungs-Kurve');
     }
 
     _checkbox_kurve() {
@@ -867,7 +874,8 @@ export function show_controller_results(wert: boolean) {
 
             if (THIIO_flag === 0) (shad).showController_thiio(false);
             else (shad).showController_thiio(true);
-            (shad).showController(wert && (THIIO_flag !== 0 || matprop_flag > 0), 'kurve');
+            (shad).showController(wert && (THIIO_flag !== 0 || matprop_flag > 0 || stadyn > 0), 'kurve');
+            (shad).kurve_label();
 
         }
     }

@@ -671,6 +671,110 @@ for _m, _text, _werte in _T27:
 PRUEFUNGEN.append(('t27a_hysterese_masing', 'Masing: Kleinstwert λ', -58.0, 0.0006, lambda z: weg_ergebnis(z, '## Kombination 1', r'Kleinstwert λ = ([-0-9.,]+)')))
 
 
+# T28: Zeitverlauf linear modal (Stufe 5c), Sollwerte aus nachrechnung/t28_nachrechnung.py
+def tabelle_mit_kopf(zeilen, titel):
+    """Kopfzeile und Zeilen der Tabelle nach '## titel'"""
+    for i, z in enumerate(zeilen):
+        if z.startswith('## ' + titel):
+            kopf = zeilen[i + 1].split('\t')
+            erg = []
+            for r in zeilen[i + 2:]:
+                if r.startswith('##') or r.strip() == '':
+                    break
+                erg.append(r.split('\t'))
+            return kopf, erg
+    raise ValueError('Tabelle ' + titel + ' fehlt')
+
+
+def zv_wert(z, t, spalte):
+    """Wert der Spalte (Anfang des Spaltenkopfs) zur Zeit t in der Tabelle 'Zeitverlauf am Kontrollknoten'"""
+    kopf, rows = tabelle_mit_kopf(z, 'Zeitverlauf am Kontrollknoten')
+    j = next(i for i, k in enumerate(kopf) if k.startswith(spalte))
+    r = next(r for r in rows if abs(zahl(r[0]) - t) < 1e-6)
+    return zahl(r[j])
+
+
+def zv_text(z, muster):
+    for r in z:
+        m = re.search(muster, r)
+        if m:
+            return zahl(m.group(1))
+    raise ValueError('Text fehlt: ' + muster)
+
+
+def eigenwert_spalte(z, nr, spalte):
+    kopf, rows = tabelle_mit_kopf(z, 'Eigenwerte')
+    j = [k.replace('\xa0', ' ') for k in kopf].index(spalte)
+    return zahl(rows[nr - 1][j])
+
+
+def eigenform_wert(z, nr, knoten, j):
+    kopf, rows = tabelle_mit_kopf(z, f'Eigenform {nr}')
+    return zahl(next(r for r in rows if r[0] == str(knoten))[j])
+
+
+def zv_stabende(z, el, groesse, j):
+    kopf, rows = tabelle_mit_kopf(z, 'Extremwerte der Stabendgrößen')
+    return zahl(next(r for r in rows if r[0] == el and r[1].startswith(groesse))[j])
+
+
+def zv_knoten(z, knoten, j):
+    kopf, rows = tabelle_mit_kopf(z, 'Extremwerte der Knotenverschiebungen')
+    return zahl(next(r for r in rows if r[0] == str(knoten))[j])
+
+
+def zv_lager(z, knoten, j):
+    kopf, rows = tabelle_mit_kopf(z, 'Extremwerte der Lagerreaktionen')
+    return zahl(next(r for r in rows if r[0] == str(knoten))[j])
+
+
+_T28_U = (('t28a_zv_sprung', 'w Knoten 2', ((0.05, 1.1635), (0.2, 8.2017), (0.65, 7.0835), (1.0, 5.9436))),
+          ('t28b_zv_ausschwingen', 'w Knoten 2', ((0.0, 10.0), (0.05, 7.3433), (0.3, -2.1132), (1.0, -5.5167))),
+          ('t28c_zv_halbsinus', 'w Knoten 2', ((0.05, -0.6050), (0.2, -12.6117), (0.4, 10.5902), (1.0, -5.4210))),
+          ('t28d_zv_stuetze_aufzeichnung', 'u Knoten 3', ((0.8, 156.3920), (2.0, -407.5261), (4.0, 166.8304))),
+          ('t28e_zv_stuetze_kraft_normierung_max', 'u Knoten 3', ((0.6, -9.8131), (2.0, 7.1867), (3.0, 3.8657))))
+for _m, _sp, _werte in _T28_U:
+    for _t, _u in _werte:
+        PRUEFUNGEN.append((_m, f'{_sp} bei t = {_t} s [mm]', _u, 0.0015 + 2e-5 * abs(_u), lambda z, t=_t, sp=_sp: zv_wert(z, t, sp)))
+for _m, _sp, _t, _F in (('t28a_zv_sprung', 'ΣAz', 0.2, 18.4539), ('t28c_zv_halbsinus', 'ΣAz', 0.2, -28.3762),
+                        ('t28d_zv_stuetze_aufzeichnung', 'ΣAx', 1.6, 344.2768), ('t28e_zv_stuetze_kraft_normierung_max', 'ΣAx', 0.6, -11.1673)):
+    PRUEFUNGEN.append((_m, f'{_sp} bei t = {_t} s [kN] = Summe der elastischen Kräfte', _F, 0.002 + 2e-5 * abs(_F), lambda z, t=_t, sp=_sp: zv_wert(z, t, sp)))
+for _m, _muster, _soll, _tol in (
+        ('t28a_zv_sprung', r'max w Knoten 2 = ([-0-9.,]+) mm', 8.2420, 0.0015),
+        ('t28a_zv_sprung', r'max w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s', 0.21, 1e-6),
+        ('t28b_zv_ausschwingen', r'statisch ([-0-9.,]+) mm', 10.0, 1e-6),
+        ('t28b_zv_ausschwingen', r'mit den Eigenformen [-0-9.,]+ mm \(([-0-9.,]+) %\)', 100.0, 1e-6),
+        ('t28b_zv_ausschwingen', r'min w Knoten 2 = ([-0-9.,]+) mm', -9.3906, 0.0015),
+        ('t28c_zv_halbsinus', r'max w Knoten 2 = ([-0-9.,]+) mm', 10.7811, 0.0015),
+        ('t28c_zv_halbsinus', r'max w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s', 0.415, 1e-6),
+        ('t28c_zv_halbsinus', r'min w Knoten 2 = ([-0-9.,]+) mm', -12.6191, 0.0015),
+        ('t28d_zv_stuetze_aufzeichnung', r'max u Knoten 3 = ([-0-9.,]+) mm', 392.6741, 0.01),
+        ('t28d_zv_stuetze_aufzeichnung', r'min u Knoten 3 = ([-0-9.,]+) mm', -407.7759, 0.01),
+        ('t28d_zv_stuetze_aufzeichnung', r'min u Knoten 3 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s', 2.01, 1e-6),
+        ('t28d_zv_stuetze_aufzeichnung', r'ξ = ([0-9,]+);', 2.76, 1e-6),
+        ('t28d_zv_stuetze_aufzeichnung', r'ξ = [0-9,]+; ([0-9,]+) %', 4.22, 1e-6),
+        ('t28e_zv_stuetze_kraft_normierung_max', r'max u Knoten 3 = ([-0-9.,]+) mm', 7.5130, 0.0015),
+        ('t28e_zv_stuetze_kraft_normierung_max', r'max u Knoten 3 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s', 0.31, 1e-6),
+        ('t28e_zv_stuetze_kraft_normierung_max', r'min u Knoten 3 = ([-0-9.,]+) mm', -10.0825, 0.0015)):
+    _text = re.sub(r'\\\(|\\\)', '', re.sub(r'\(\[[^]]*\]\+\)|\[[^]]*\]\+', '…', _muster))
+    PRUEFUNGEN.append((_m, 'Text: ' + _text, _soll, _tol, lambda z, mu=_muster: zv_text(z, mu)))
+PRUEFUNGEN.append(('t28a_zv_sprung', 'min Ma = -4 k max w [kNm]', -74.178, 0.003, lambda z: zv_stabende(z, '1', 'Ma', 4)))
+PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'max My Fuß = -min Σ F_i x_i [kNm]', 1795.643, 0.01, lambda z: zv_lager(z, 1, 9)))
+PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'min My Fuß = -max Σ F_i x_i [kNm]', -1705.687, 0.01, lambda z: zv_lager(z, 1, 11)))
+PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'max u Mitte [mm]', 127.6322, 0.0015, lambda z: zv_knoten(z, 2, 1)))
+PRUEFUNGEN.append(('t28d_zv_stuetze_aufzeichnung', 'min u Mitte [mm]', -133.4288, 0.0015, lambda z: zv_knoten(z, 2, 3)))
+for _m, _nr, _sp, _soll in (('t28a_zv_sprung', 1, 'ΣM*z [%]', 100.0),
+                            ('t28d_zv_stuetze_aufzeichnung', 1, 'Γx', 4.7485), ('t28d_zv_stuetze_aufzeichnung', 2, 'Γx', 2.7298),
+                            ('t28d_zv_stuetze_aufzeichnung', 1, 'M*x [%]', 75.16), ('t28d_zv_stuetze_aufzeichnung', 2, 'M*x [%]', 24.84),
+                            ('t28d_zv_stuetze_aufzeichnung', 2, 'ΣM*x [%]', 100.0), ('t28d_zv_stuetze_aufzeichnung', 1, 'mn', 1.0),
+                            ('t28e_zv_stuetze_kraft_normierung_max', 1, 'mn', 12.1433), ('t28e_zv_stuetze_kraft_normierung_max', 2, 'mn', 24.2866),
+                            ('t28e_zv_stuetze_kraft_normierung_max', 1, 'Γx', 1.3627), ('t28e_zv_stuetze_kraft_normierung_max', 2, 'Γx', 0.5539)):
+    PRUEFUNGEN.append((_m, f'Eigenform {_nr}: {_sp}', _soll, 0.0011 if _soll < 50 else 0.006, lambda z, nr=_nr, sp=_sp: eigenwert_spalte(z, nr, sp)))
+for _knoten, _nr, _soll in ((3, 1, 1.0), (2, 1, 0.327), (2, 2, 1.0), (3, 2, -0.655)):
+    PRUEFUNGEN.append(('t28e_zv_stuetze_kraft_normierung_max', f'Normierung max: Eigenform {_nr}, ψu Knoten {_knoten}', _soll, 0.0006,
+                       lambda z, k=_knoten, nr=_nr: eigenform_wert(z, nr, k, 1)))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

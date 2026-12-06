@@ -1,0 +1,353 @@
+// Zeitverlauf linear modal (Stufe 5c, Entwurf doku/entwurf/federgelenke_entwurf.md)
+//
+// Eingabe (TZeitverlauf), Zeitfunktionen, Einlesen von Akzelerogrammen und die exakte Rekursion nach
+// Nigam-Jennings für den gedämpften Einmassenschwinger mit stückweise linearer Anregung. Die Kopplung an das
+// FE-Modell (Eigenformen, Einflussvektor, modale Schnittgrößen) steht in rechnen.ts (dyn_zeitverlauf).
+//
+// Einheiten: t, kN, m, s. Beschleunigungen in m/s², Verschiebungen in m.
+//
+// Keine Importe aus cad oder rechnen: wird von Dialogen früh geladen.
+
+export type Normierung = 'masse' | 'max';
+export type Daempfungsart = 'einheitlich' | 'liste' | 'rayleigh';
+export type Form = 'sprung' | 'rechteck' | 'halbsinus' | 'sinus' | 'tabelle';
+export type Bodenart = 'keine' | 'generator' | 'datei';
+
+export const G_ERDE = 9.81;
+
+//------------------------------------------------------------------------------------------------
+export class TZeitfunktion {
+    //--------------------------------------------------------------------------------------------
+    form: Form = 'sprung';
+    amplitude = 1.0;
+    td = 1.0;                // Dauer (Rechteck, Halbsinus) bzw. Periode (Sinus) in s
+    perioden = 1;            // Sinus: Anzahl der Perioden, danach 0
+    tabelle = '';            // Tabelle: Zeilen "t; f", linear interpoliert, nach dem letzten Punkt bleibt der Wert
+}
+
+//------------------------------------------------------------------------------------------------
+export class TAkzelerogramm {
+    //--------------------------------------------------------------------------------------------
+    // eingelesene Aufzeichnung in m/s² bzw. m (Einheit schon umgerechnet, Skalierungsfaktor noch nicht)
+    name = '';
+    t: number[] = [];
+    ax: number[] = [];       // leer = keine Anregung in x
+    az: number[] = [];
+    ux: number[] = [];       // Bodenverschiebung, optional (korrigierte Aufzeichnungen)
+    uz: number[] = [];
+}
+
+//------------------------------------------------------------------------------------------------
+export class TZeitverlauf {
+    //--------------------------------------------------------------------------------------------
+    normierung: Normierung = 'masse';        // Eigenformen: m_n = 1 oder größte Verschiebung = 1 (gilt immer)
+    aktiv = false;                           // Zeitverlauf rechnen
+    dt = 0.01;                               // Zeitschritt in s
+    dauer = 10.0;                            // Berechnungsdauer in s
+    daempfung: Daempfungsart = 'einheitlich';
+    xi = 5.0;                                // in %
+    xi_liste = '';                           // je Eigenform in %, durch ; getrennt, fehlende = letzter Wert
+    rayleigh_alpha = 0.0;                    // C = alpha M + beta K
+    rayleigh_beta = 0.0;
+    boden: Bodenart = 'keine';
+    boden_richtung = 0;                      // Generator: 0 = x, 1 = z
+    boden_f = (() => { const f = new TZeitfunktion(); f.form = 'sinus'; return f; })();   // Amplitude in m/s²
+    akzelerogramm = new TAkzelerogramm();
+    faktor = 1.0;                            // Skalierung der Aufzeichnung (Beschleunigung und Verschiebung)
+    kraft_lf = 0;                            // Kraftanregung: Lastfall (0 = keine) mal f(t)
+    kraft_f = new TZeitfunktion();
+    anfang_lf = 0;                           // Ausschwingen: Lastfall für die statische Anfangsverformung (0 = keine)
+    anfang_knoten = '';                      // optional: Knoten-ID, an dem die Anfangsverformung vorgegeben wird
+    anfang_richtung = 0;                     // 0 = u, 1 = w, 2 = phi
+    anfang_wert = 0.0;                       // in mm bzw. mrad
+    kontrollknoten = '';                     // Knoten-ID für Zeitverlaufskurve und -tabelle, leer = größte Verschiebung
+    kontroll_richtung = 0;
+    tabelle_k = 10;                          // Tabelle: jeder k-te Zeitschritt
+}
+
+export let zeitverlauf = new TZeitverlauf();
+
+// FE-Knotenindizes, gesetzt in cad_rechnen (-1 = keiner)
+export const zv_index = { kontroll: -1, anfang: -1 };
+
+//------------------------------------------------------------------------------------------------
+export function zeitverlauf_fuer_datei(): any | undefined {
+    //--------------------------------------------------------------------------------------------
+    const std = new TZeitverlauf();
+    const z = zeitverlauf;
+    if (!z.aktiv && z.normierung === std.normierung && z.akzelerogramm.t.length === 0) return undefined;
+    return JSON.parse(JSON.stringify(z));
+}
+
+//------------------------------------------------------------------------------------------------
+export function zeitverlauf_aus_datei(d: any) {
+    //--------------------------------------------------------------------------------------------
+    const z = new TZeitverlauf();
+    if (d && typeof d === 'object') {
+        Object.assign(z, d);
+        z.boden_f = Object.assign(new TZeitfunktion(), z.boden_f ?? {});
+        if (!d.boden_f) z.boden_f.form = 'sinus';
+        z.kraft_f = Object.assign(new TZeitfunktion(), z.kraft_f ?? {});
+        z.akzelerogramm = Object.assign(new TAkzelerogramm(), z.akzelerogramm ?? {});
+        z.kontrollknoten = String(z.kontrollknoten ?? '');
+        z.anfang_knoten = String(z.anfang_knoten ?? '');
+    }
+    zeitverlauf = z;
+}
+
+//------------------------------------------------------------------------------------------------
+export function zeitverlauf_loeschen() {
+    //--------------------------------------------------------------------------------------------
+    zeitverlauf = new TZeitverlauf();
+}
+
+//------------------------------------------------------------------------------------------------
+export function zeitverlauf_anzeige_aktualisieren() {
+    //--------------------------------------------------------------------------------------------
+    const el = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_zeitverlauf') as any;
+    el?.aktualisieren?.();
+}
+
+//------------------------------------------------------------------------------------------------
+export function zahl(text: string): number {
+    //--------------------------------------------------------------------------------------------
+    // Dezimalkomma erlaubt, leer = NaN
+    const t = String(text ?? '').trim().replace(/,/g, '.');
+    return t === '' ? NaN : Number(t);
+}
+
+//------------------------------------------------------------------------------------------------
+export function zahlenliste(text: string): number[] {
+    //--------------------------------------------------------------------------------------------
+    // "5; 5; 3" -> [5, 5, 3], ungültige Einträge ergeben NaN
+    return String(text ?? '').split(';').map((t) => t.trim()).filter((t) => t !== '').map(zahl);
+}
+
+//------------------------------------------------------------------------------------------------
+export function tabelle_punkte(text: string): { t: number, f: number }[] {
+    //--------------------------------------------------------------------------------------------
+    // Zeilen "t; f" (auch Tabulator oder Leerzeichen als Trenner), Dezimalkomma erlaubt; ungültige Zeilen -> NaN
+    const erg: { t: number, f: number }[] = [];
+    for (const zeile of String(text ?? '').split(/\r?\n/)) {
+        const z = zeile.trim();
+        if (z === '') continue;
+        const teile = z.split(/[;\t ]+/).filter((s) => s !== '');
+        erg.push({ t: zahl(teile[0] ?? ''), f: teile.length >= 2 ? zahl(teile[1]) : NaN });
+    }
+    return erg;
+}
+
+//------------------------------------------------------------------------------------------------
+export function tabelle_fehler(text: string): boolean {
+    //--------------------------------------------------------------------------------------------
+    const p = tabelle_punkte(text);
+    if (p.length === 0) return true;
+    for (let i = 0; i < p.length; i++) {
+        if (!Number.isFinite(p[i].t) || !Number.isFinite(p[i].f)) return true;
+        if (i > 0 && !(p[i].t > p[i - 1].t)) return true;
+    }
+    return false;
+}
+
+//------------------------------------------------------------------------------------------------
+export function zeitfunktion_werte(f: TZeitfunktion, t: Float64Array): Float64Array {
+    //--------------------------------------------------------------------------------------------
+    // Werte an den Zeitpunkten t (Stützstellen der Rechnung; dazwischen wird linear interpoliert)
+    const erg = new Float64Array(t.length);
+    const A = f.amplitude;
+    if (f.form === 'tabelle') {
+        const p = tabelle_punkte(f.tabelle);
+        if (p.length === 0) return erg;
+        let j = 0;
+        for (let i = 0; i < t.length; i++) {
+            const ti = t[i];
+            if (ti < p[0].t) { erg[i] = 0.0; continue; }
+            while (j < p.length - 2 && ti > p[j + 1].t) j++;
+            if (p.length === 1 || ti >= p[p.length - 1].t) { erg[i] = p[p.length - 1].f; continue; }
+            const a = p[j], b = p[j + 1];
+            erg[i] = a.f + (b.f - a.f) * (ti - a.t) / (b.t - a.t);
+        }
+        return erg;
+    }
+    for (let i = 0; i < t.length; i++) {
+        const ti = t[i];
+        let w = 0.0;
+        if (f.form === 'sprung') w = ti >= 0.0 ? A : 0.0;
+        else if (f.form === 'rechteck') w = ti >= 0.0 && ti < f.td ? A : 0.0;
+        else if (f.form === 'halbsinus') w = ti >= 0.0 && ti <= f.td ? A * Math.sin(Math.PI * ti / f.td) : 0.0;
+        else if (f.form === 'sinus') w = ti >= 0.0 && ti <= f.perioden * f.td ? A * Math.sin(2.0 * Math.PI * ti / f.td) : 0.0;
+        erg[i] = w;
+    }
+    return erg;
+}
+
+//------------------------------------------------------------------------------------------------
+export function interpolieren(tw: number[], w: number[], t: Float64Array, faktor: number): Float64Array {
+    //--------------------------------------------------------------------------------------------
+    // Aufzeichnung (tw, w) linear an den Zeitpunkten t, außerhalb der Aufzeichnung 0
+    const erg = new Float64Array(t.length);
+    if (tw.length === 0 || w.length === 0) return erg;
+    const n = Math.min(tw.length, w.length);
+    let j = 0;
+    for (let i = 0; i < t.length; i++) {
+        const ti = t[i];
+        if (ti < tw[0] || ti > tw[n - 1]) continue;
+        while (j < n - 2 && ti > tw[j + 1]) j++;
+        if (n === 1) { erg[i] = faktor * w[0]; continue; }
+        const dt = tw[j + 1] - tw[j];
+        erg[i] = faktor * (dt > 0 ? w[j] + (w[j + 1] - w[j]) * (ti - tw[j]) / dt : w[j]);
+    }
+    return erg;
+}
+
+//------------------------------------------------------------------------------------------------
+export interface TDateiInhalt {
+    at2: { dt: number, werte: number[] } | null;      // PEER-Format: Beschleunigung in g, konstanter Zeitschritt
+    spalten: number[][];                              // sonst: Zahlenspalten (Zeilen mit Text werden übersprungen)
+    zeilen: number;
+}
+
+//------------------------------------------------------------------------------------------------
+export function datei_lesen(text: string): TDateiInhalt {
+    //--------------------------------------------------------------------------------------------
+    const zeilen = text.split(/\r?\n/);
+    // PEER NGA (AT2): Kopf mit "NPTS= 4000, DT= .0050 SEC", danach die Werte in g, mehrere je Zeile
+    for (let i = 0; i < Math.min(zeilen.length, 10); i++) {
+        const npts = /NPTS\s*=\s*(\d+)/i.exec(zeilen[i]);
+        const dt = /DT\s*=\s*([0-9.eE+-]+)/i.exec(zeilen[i]);
+        if (npts && dt) {
+            const werte: number[] = [];
+            for (let k = i + 1; k < zeilen.length; k++) {
+                for (const s of zeilen[k].trim().split(/\s+/)) if (s !== '' && Number.isFinite(Number(s))) werte.push(Number(s));
+            }
+            const n = Math.min(Number(npts[1]), werte.length);
+            return { at2: { dt: Number(dt[1]), werte: werte.slice(0, n) }, spalten: [], zeilen: n };
+        }
+    }
+    // Spalten: Trenner ; Tabulator oder Leerzeichen (dann ist das Komma ein Dezimalkomma), sonst Komma (CSV)
+    const spalten: number[][] = [];
+    let n = 0;
+    for (const zeile of zeilen) {
+        const z = zeile.trim();
+        if (z === '') continue;
+        let teile: string[];
+        if (/[;\t]/.test(z)) teile = z.split(/[;\t]+/).map((s) => s.trim().replace(/,/g, '.'));
+        else if (/,\s/.test(z) || (!/\s/.test(z) && z.includes(','))) teile = z.split(',').map((s) => s.trim());
+        else teile = z.split(/\s+/).map((s) => s.replace(/,/g, '.'));
+        teile = teile.filter((s) => s !== '');
+        const werte = teile.map((s) => Number(s));
+        if (werte.length === 0 || werte.some((w) => !Number.isFinite(w))) continue;     // Kopfzeilen
+        for (let j = 0; j < werte.length; j++) {
+            while (spalten.length <= j) spalten.push(new Array(n).fill(NaN));
+            spalten[j].push(werte[j]);
+        }
+        for (let j = werte.length; j < spalten.length; j++) spalten[j].push(NaN);
+        n++;
+    }
+    return { at2: null, spalten: spalten, zeilen: n };
+}
+
+//------------------------------------------------------------------------------------------------
+export function nj_koeffizienten(omega: number, xi: number, dt: number): number[] {
+    //--------------------------------------------------------------------------------------------
+    // Nigam-Jennings (Chopra, Dynamics of Structures, Tab. 5.2.1) für q'' + 2 xi omega q' + omega² q = p(t),
+    // p linear im Zeitschritt, 0 <= xi < 1:
+    //   q(i+1)  = A q(i) + B q'(i) + C p(i) + D p(i+1)
+    //   q'(i+1) = A' q(i) + B' q'(i) + C' p(i) + D' p(i+1)
+    const k = omega * omega;
+    const wq = Math.sqrt(1.0 - xi * xi);
+    const wd = omega * wq;
+    const e = Math.exp(-xi * omega * dt);
+    const s = Math.sin(wd * dt);
+    const c = Math.cos(wd * dt);
+    const A = e * (xi / wq * s + c);
+    const B = e * s / wd;
+    const C = (2.0 * xi / (omega * dt) + e * (((1.0 - 2.0 * xi * xi) / (wd * dt) - xi / wq) * s - (1.0 + 2.0 * xi / (omega * dt)) * c)) / k;
+    const D = (1.0 - 2.0 * xi / (omega * dt) + e * ((2.0 * xi * xi - 1.0) / (wd * dt) * s + 2.0 * xi / (omega * dt) * c)) / k;
+    const Ap = -e * omega / wq * s;
+    const Bp = e * (c - xi / wq * s);
+    const Cp = (-1.0 / dt + e * ((omega / wq + xi / (dt * wq)) * s + c / dt)) / k;
+    const Dp = (1.0 - e * (xi / wq * s + c)) / (k * dt);
+    return [A, B, C, D, Ap, Bp, Cp, Dp];
+}
+
+//------------------------------------------------------------------------------------------------
+export function nj_antwort(omega: number, xi: number, dt: number, p: Float64Array, q0: number, v0: number): Float64Array {
+    //--------------------------------------------------------------------------------------------
+    const [A, B, C, D, Ap, Bp, Cp, Dp] = nj_koeffizienten(omega, xi, dt);
+    const q = new Float64Array(p.length);
+    let qi = q0, vi = v0;
+    q[0] = qi;
+    for (let i = 0; i < p.length - 1; i++) {
+        const qn = A * qi + B * vi + C * p[i] + D * p[i + 1];
+        const vn = Ap * qi + Bp * vi + Cp * p[i] + Dp * p[i + 1];
+        qi = qn; vi = vn;
+        q[i + 1] = qi;
+    }
+    return q;
+}
+
+//------------------------------------------------------------------------------------------------
+export function daempfung_werte(z: TZeitverlauf, omega: number[]): number[] {
+    //--------------------------------------------------------------------------------------------
+    // Dämpfungsgrad xi je Eigenform (als Bruch, nicht in %)
+    if (z.daempfung === 'rayleigh') return omega.map((w) => z.rayleigh_alpha / (2.0 * w) + z.rayleigh_beta * w / 2.0);
+    if (z.daempfung === 'liste') {
+        const l = zahlenliste(z.xi_liste);
+        return omega.map((_, i) => (l.length === 0 ? z.xi : l[Math.min(i, l.length - 1)]) / 100.0);
+    }
+    return omega.map(() => z.xi / 100.0);
+}
+
+//------------------------------------------------------------------------------------------------
+// Ergebnisse
+//------------------------------------------------------------------------------------------------
+
+export interface TModal {
+    m: number[];            // generalisierte Massen
+    Lx: number[];           // phi^T M r_x
+    Lz: number[];
+    Mtot_x: number;         // r^T M r (mitschwingende Masse in x bzw. z)
+    Mtot_z: number;
+}
+
+export interface TExtrem { max: number; tmax: number; min: number; tmin: number }
+
+export interface TZVErgebnis {
+    t: Float64Array;
+    agx: Float64Array | null;            // Bodenbeschleunigung in m/s² (mit Faktor)
+    agz: Float64Array | null;
+    ugx: Float64Array | null;            // Bodenverschiebung in m (nur aus Datei)
+    ugz: Float64Array | null;
+    f: Float64Array | null;              // Zeitfunktion der Kraftanregung
+    u_k: Float64Array;                   // Verschiebung des Kontrollknotens (m bzw. rad)
+    Vx: Float64Array;                    // Summe der Lagerkräfte in globaler x- bzw. z-Richtung
+    Vz: Float64Array;
+    kontroll_knoten: number;             // FE-Knotenindex
+    kontroll_richtung: number;
+    xi: number[];
+    knoten: TExtrem[][];                 // [Knoten][u, w, phi]
+    lager: (TExtrem | null)[][];         // [Knoten][Ax', Az', My], null = keine Lagerung in dieser Richtung
+    stab: TExtrem[][];                   // [Element][Na, Va, Ma, Ne, Ve, Me]
+    anfang: { stat: number, modal: number, knoten: number, richtung: number } | null;   // Anfangsverformung
+    tabelle_k: number;
+}
+
+export let zv_erg: TZVErgebnis | null = null;
+export let dyn_modal: TModal | null = null;
+
+export function set_zv_erg(e: TZVErgebnis | null) { zv_erg = e; }
+export function set_dyn_modal(m: TModal | null) { dyn_modal = m; }
+
+//------------------------------------------------------------------------------------------------
+export function extrem_neu(): TExtrem {
+    //--------------------------------------------------------------------------------------------
+    return { max: -Infinity, tmax: 0, min: Infinity, tmin: 0 };
+}
+
+//------------------------------------------------------------------------------------------------
+export function extrem_dazu(e: TExtrem, w: number, t: number) {
+    //--------------------------------------------------------------------------------------------
+    if (w > e.max) { e.max = w; e.tmax = t; }
+    if (w < e.min) { e.min = w; e.tmin = t; }
+}

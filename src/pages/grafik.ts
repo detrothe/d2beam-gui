@@ -1,7 +1,8 @@
 
 //console.log("in grafik 0")
 import { sg_zeilen } from "./extremwerte";
-import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext } from "./ausgabe";
+import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_svg, zeitverlauf_ergebnistext, zv_kontroll_text } from "./ausgabe";
+import { zv_erg } from "./zeitverlauf";
 import { laststeigerung, type TLaststeigerung } from "./rechnen";
 import { el_gruppe, el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -96,6 +97,7 @@ let show_kurve = true                    // Last-Verformungs-Kurve (Bedienfeld)
 const kurve_groesse = { b: 0, h: 0 }     // vom Anwender gewählte Breite des Kastens und Höhe der Kurve in px (0 = Standard)
 let kurve_lage: { fx: number, fy: number } | null = null   // relative Lage des verschobenen Kastens (null = unten rechts)
 let kurve_ls: TLaststeigerung | null = null                 // angezeigte Laststeigerung
+let kurve_zv = false                                        // angezeigt: Zeitverlauf (Stufe 5c) statt Laststeigerung
 let draw_eigenform = 1
 let draw_dyn_eigenform = 1
 
@@ -1315,23 +1317,28 @@ function kurve_grafik_aktualisieren() {
     // Pixelgröße neu erzeugt, damit die Schrift beim Vergrößern gleich groß bleibt.
     const box = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kurve_grafik') as HTMLDivElement | null
     if (!box) return
-    const ls = (THIIO_flag !== 0 || matprop_flag > 0) && grafik_hat_inhalt && draw_lastfall >= 1 ? laststeigerung[draw_lastfall - 1] : null
-    if (!show_kurve || !kurve_zeigen(ls)) {
+    const zv = stadyn === 1 && grafik_hat_inhalt && zv_erg !== null
+    const ls = !zv && (THIIO_flag !== 0 || matprop_flag > 0) && grafik_hat_inhalt && draw_lastfall >= 1 ? laststeigerung[draw_lastfall - 1] : null
+    if (!show_kurve || (!zv && !kurve_zeigen(ls))) {
         box.style.display = 'none'
         box.replaceChildren()
         kurve_ls = null
+        kurve_zv = false
         return
     }
-    kurve_ls = ls
-    box.innerHTML = `<div class="kurve_kopf"><b>${msg('Last-Verformungs-Kurve')}</b> ${msg('Kombination')} ${draw_lastfall}</div>`
-        + laststeigerung_ergebnistext(ls).map((t) => `<div class="kurve_text">${t}</div>`).join('')
+    kurve_ls = zv ? null : ls
+    kurve_zv = zv
+    const kopf = zv ? `<b>${msg('Zeitverlauf')}</b> ${zv_kontroll_text()}` : `<b>${msg('Last-Verformungs-Kurve')}</b> ${msg('Kombination')} ${draw_lastfall}`
+    const texte = zv ? zeitverlauf_ergebnistext() : laststeigerung_ergebnistext(ls!)
+    box.innerHTML = `<div class="kurve_kopf">${kopf}</div>`
+        + texte.map((t) => `<div class="kurve_text">${t}</div>`).join('')
         + `<div class="kurve_bild"></div>`
         + `<div class="kurve_tip" style="display:none"></div>`
         + `<div class="kurve_groesse" title="${msg('Größe ändern')}"></div>`
     box.style.display = 'block'
     kurve_box_platzieren(box)
-    kurve_svg_zeichnen(box, ls)
-    kurve_box_einrichten(box, ls)
+    kurve_svg_zeichnen(box)
+    kurve_box_einrichten(box)
     kurve_box_platzieren(box)
 }
 
@@ -1341,25 +1348,27 @@ export function kurve_box_anpassen() {
     // nach einer Größenänderung des Fensters (Drehen des Geräts): Kasten wieder an seine relative Lage setzen,
     // Kurve neu zeichnen, wenn sich die Breite geändert hat
     const box = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kurve_grafik') as HTMLDivElement | null
-    if (!box || box.style.display === 'none' || !kurve_ls) return
+    if (!box || box.style.display === 'none' || (!kurve_ls && !kurve_zv)) return
     kurve_box_platzieren(box)
     const bild = box.querySelector('.kurve_bild') as HTMLDivElement | null
     const svg = box.querySelector('.kurve_bild svg') as SVGSVGElement | null
     if (bild && svg && Math.abs(Number(svg.getAttribute('width')) - Math.max(200, Math.round(bild.clientWidth))) > 1) {
-        kurve_svg_zeichnen(box, kurve_ls)
+        kurve_svg_zeichnen(box)
         kurve_box_platzieren(box)
     }
 }
 
 //--------------------------------------------------------------------------------------------------------
-function kurve_svg_zeichnen(box: HTMLDivElement, ls: TLaststeigerung) {
+function kurve_svg_zeichnen(box: HTMLDivElement) {
     //----------------------------------------------------------------------------------------------------
     // SVG so breit wie der Kasten, Höhe vom Anwender (sonst Seitenverhältnis 420 : 270), Tooltip neu anbinden
     const bild = box.querySelector('.kurve_bild') as HTMLDivElement | null
     if (!bild) return
     const B = Math.max(200, Math.round(bild.clientWidth || 420))
     const H = kurve_groesse.h > 0 ? kurve_groesse.h : Math.round(B * 270 / 420)
-    bild.innerHTML = kurve_svg(ls, B, H, `width="${B}" height="${H}"`, false)
+    if (kurve_zv) bild.innerHTML = zeitverlauf_svg(B, H, `width="${B}" height="${H}"`, false)
+    else if (kurve_ls) bild.innerHTML = kurve_svg(kurve_ls, B, H, `width="${B}" height="${H}"`, false)
+    else return
     kurve_tooltip_einrichten(box)
 }
 
@@ -1410,7 +1419,7 @@ function kurve_box_links_oben(box: HTMLDivElement) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-function kurve_box_einrichten(box: HTMLDivElement, ls: TLaststeigerung) {
+function kurve_box_einrichten(box: HTMLDivElement) {
     //----------------------------------------------------------------------------------------------------
     // Ziehen am ganzen Kasten außer Kurve und Ecke (Kopfzeile und Text), Größe ändern an der Ecke unten rechts
     // (Maus, Stift und Finger). Der Kasten selbst bleibt beim Neuzeichnen erhalten: Ziehen nur einmal anbinden.
@@ -1459,7 +1468,7 @@ function kurve_box_einrichten(box: HTMLDivElement, ls: TLaststeigerung) {
             const rest = box.offsetHeight - (Number((box.querySelector('.kurve_bild svg') as SVGSVGElement | null)?.getAttribute('height')) || 0)
             const h = Math.min(Math.max(140, h0 + ev.clientY - y0), parent.clientHeight - t - rest)
             kurve_groesse.b = b; kurve_groesse.h = Math.round(h)
-            kurve_svg_zeichnen(box, ls)
+            kurve_svg_zeichnen(box)
         })
         const ende = (ev: PointerEvent) => {
             if (!aendern) return

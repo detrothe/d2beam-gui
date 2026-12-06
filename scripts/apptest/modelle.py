@@ -455,4 +455,54 @@ for _name in ("t27c_zyklisch_elastoplastisch", "t27d_zyklisch_polygon_masing"):
     m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 1.0)
     m.d["kombination_nl"] = [dict(knl(aufbringen="zyklisch", n=8, kk="2", r=1), zyklus="20; -20; 30")]
     m.save(_name + ".d2beam")
+# T28: Zeitverlauf linear modal (Stufe 5c), Sollwerte aus nachrechnung/t28_nachrechnung.py
+def knotenmasse(m, i, mass, theta):
+    m.d["elements"].append({"seq": m.s(), "qname": "", "className": "TCAD_Knotenmasse", "isActive": True,
+        "isSelected": False, "multiSelected": False, "elTyp": 8, "index1": i, "two_obj": None,
+        "masse": {"node": i, "mass": mass, "theta": theta}})
+    m.d["cadNodes"][i]["nel"] += 1
+def zv(**kw):
+    z = {"normierung": "masse", "aktiv": True, "dt": 0.01, "dauer": 1.0, "daempfung": "einheitlich", "xi": 5.0,
+         "xi_liste": "", "rayleigh_alpha": 0.0, "rayleigh_beta": 0.0, "boden": "keine", "boden_richtung": 0,
+         "boden_f": {"form": "sinus", "amplitude": 1.0, "td": 1.0, "perioden": 1, "tabelle": ""},
+         "akzelerogramm": {"name": "", "t": [], "ax": [], "az": [], "ux": [], "uz": []}, "faktor": 1.0,
+         "kraft_lf": 0, "kraft_f": {"form": "sprung", "amplitude": 1.0, "td": 1.0, "perioden": 1, "tabelle": ""},
+         "anfang_lf": 0, "anfang_knoten": "", "anfang_richtung": 0, "anfang_wert": 0.0, "kontrollknoten": "",
+         "kontroll_richtung": 0, "tabelle_k": 10}
+    z.update(kw); return z
+# t28a-c: Einmassenschwinger, Kragarm L = 4 m (masselos, EI = 48000) mit Kopfmasse 10 t: k = 3EI/L^3 = 2250 kN/m,
+#         omega = 15 rad/s; Lf 1: P = 10 kN in z an der Spitze (u_stat = 4,444 mm)
+def sdof(name):
+    m = M(name, nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1))
+    knotenmasse(m, b, 10.0, 1.0e-6); m.knotenlast(b, 1, 0.0, 10.0)
+    return m
+m = sdof("t28a"); m.d["zeitverlauf"] = zv(kraft_lf=1, dt=0.01, dauer=1.0, tabelle_k=5, kontrollknoten="2", kontroll_richtung=1)
+m.save("t28a_zv_sprung.d2beam")
+m = sdof("t28b"); m.d["zeitverlauf"] = zv(anfang_lf=1, anfang_knoten="2", anfang_richtung=1, anfang_wert=10.0, xi=2.0,
+                                          dt=0.01, dauer=1.0, tabelle_k=5, kontrollknoten="2", kontroll_richtung=1)
+m.save("t28b_zv_ausschwingen.d2beam")
+m = sdof("t28c"); m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1,
+    boden_f={"form": "halbsinus", "amplitude": 2.0, "td": 0.2, "perioden": 1, "tabelle": ""}, dt=0.005, dauer=1.0,
+    tabelle_k=10, kontrollknoten="2", kontroll_richtung=1)
+m.save("t28c_zv_halbsinus.d2beam")
+# t28d/e: Stütze h = 2 x 3 m (masselos, EI = 48000), Massen 20 t bei 3 m und 10 t bei 6 m, zwei Eigenformen
+import math
+def stuetze(name):
+    m = M(name, nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); m.stab(a, c); m.stab(c, b); m.lager(a, (1, 1, 1))
+    knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6); m.knotenlast(b, 1, 5.0, 0.0)
+    return m
+def akz_t28d():
+    t = [round(0.01 * i, 2) for i in range(201)]
+    ax = [round((3.0 * math.sin(2 * math.pi * 1.3 * x) + 2.0 * math.sin(2 * math.pi * 3.1 * x + 0.5)) * math.sin(math.pi * x / 2.0), 6) for x in t]
+    ux = [round(-0.01 * math.sin(math.pi * x / 2.0) ** 2, 6) for x in t]
+    return {"name": "synthetisch", "t": t, "ax": ax, "az": [], "ux": ux, "uz": []}
+m = stuetze("t28d"); m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=akz_t28d(), faktor=1.5, daempfung="rayleigh",
+    rayleigh_alpha=0.3, rayleigh_beta=0.002, dt=0.01, dauer=4.0, tabelle_k=20, kontrollknoten="3", kontroll_richtung=0)
+m.save("t28d_zv_stuetze_aufzeichnung.d2beam")
+m = stuetze("t28e"); m.d["zeitverlauf"] = zv(normierung="max", kraft_lf=1, daempfung="liste", xi_liste="2; 4",
+    kraft_f={"form": "sinus", "amplitude": 1.0, "td": 0.5, "perioden": 3, "tabelle": ""}, dt=0.01, dauer=3.0,
+    tabelle_k=20, kontrollknoten="3", kontroll_richtung=0)
+m.save("t28e_zv_stuetze_kraft_normierung_max.d2beam")
 print("Modelle geschrieben")

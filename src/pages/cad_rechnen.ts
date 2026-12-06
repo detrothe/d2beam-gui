@@ -1,5 +1,6 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
 import { ist_standard, kombination_nl, kontrollknoten_index } from './kombination_nl';
+import { zeitverlauf, zv_index } from './zeitverlauf';
 import { el_name, set_elementnamen } from './elementnamen';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
@@ -1042,6 +1043,42 @@ export function cad_rechnen() {
 
     }
 
+
+    //                  Z e i t v e r l a u f   (Stufe 5c): Knoten-IDs und Lastfälle prüfen
+
+    {
+        zv_index.kontroll = -1
+        zv_index.anfang = -1
+        const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
+        const z = zeitverlauf
+        if (sel.value === '1' && z.aktiv) {
+            const knoten_index = (id: string, was: string) => {
+                if (id === '') return -1
+                const cad = CADNodes.find((k) => k.ID === Number(id))
+                if (!cad || cad.index_FE < 0) {
+                    write(msg(str`Zeitverlauf: den Knoten mit der ID ${id} (${was}) gibt es nicht`))
+                    fatal_error = true; anzahl_fehler_cad++;
+                    return -1
+                }
+                return cad.index_FE
+            }
+            zv_index.kontroll = knoten_index(z.kontrollknoten, msg('Kontrollknoten'))
+            zv_index.anfang = knoten_index(z.anfang_knoten, msg('Anfangsverformung'))
+            for (const [lf, was] of [[z.kraft_lf, msg('Kraftanregung')], [z.anfang_lf, msg('Anfangsverformung')]] as [number, string][]) {
+                if (lf > max_Lastfall) {
+                    write(msg(str`Zeitverlauf: den Lastfall ${lf} (${was}) gibt es nicht`))
+                    fatal_error = true; anzahl_fehler_cad++;
+                }
+            }
+            if (z.boden === 'datei' && z.akzelerogramm.t.length === 0) {
+                write(msg('Zeitverlauf: es ist keine Aufzeichnung der Bodenbeschleunigung eingelesen'))
+                fatal_error = true; anzahl_fehler_cad++;
+            }
+            if (z.boden === 'keine' && z.kraft_lf === 0 && z.anfang_lf === 0) {
+                write(msg('Hinweis: im Zeitverlauf ist keine Anregung gewählt (Bodenbeschleunigung, Kraft oder Anfangsverformung)'))
+            }
+        }
+    }
 
     // User-Knoten korrigieren
 

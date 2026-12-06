@@ -1,0 +1,504 @@
+// Zeitverlauf linear modal (Stufe 5c): Normierung der Eigenformen, Schalter und Dialog für Zeitschritt, Dämpfung,
+// Bodenbeschleunigung (Generator oder Datei), Kraftanregung, Anfangsverformung und Kontrollknoten.
+// Steht im Tab Massen (Daten in pages/zeitverlauf.ts).
+
+import { LitElement, css, html } from 'lit';
+import { customElement, state } from 'lit/decorators.js';
+import { msg, localized } from '@lit/localize';
+
+import {
+   TAkzelerogramm,
+   TZeitfunktion,
+   TZeitverlauf,
+   type Bodenart,
+   type Daempfungsart,
+   type Form,
+   type Normierung,
+   type TDateiInhalt,
+   G_ERDE,
+   datei_lesen,
+   tabelle_fehler,
+   zahl,
+   zahlenliste,
+   zeitverlauf,
+   zeitverlauf_aus_datei,
+} from '../pages/zeitverlauf';
+import { berechnungErforderlich } from '../pages/globals';
+import { alertdialog } from '../pages/confirm_dialog';
+import { myFormat } from '../pages/utility';
+import { global_css } from '../styles/global-css';
+
+@localized()
+@customElement('dr-zeitverlauf')
+export class drZeitverlauf extends LitElement {
+   @state() private version = 0;
+   @state() private boden: Bodenart = 'keine';
+   @state() private daempfung: Daempfungsart = 'einheitlich';
+   @state() private boden_form: Form = 'sinus';
+   @state() private kraft_form: Form = 'sprung';
+   @state() private datei: TDateiInhalt | null = null;      // neu eingelesene Datei, Zuordnung beim ok
+   @state() private datei_name = '';
+   @state() private spalte_t = 1;                            // 0 = konstanter Zeitschritt
+
+   static get styles() {
+      return [global_css, css`
+         input,
+         select,
+         textarea {
+            font-size: 1rem;
+         }
+
+         input {
+            width: 6rem;
+         }
+
+         select {
+            border-radius: 4px;
+            border-width: 1px;
+            padding: 0.3rem;
+         }
+
+         .info {
+            font-size: 0.875rem;
+         }
+
+         .hinweis {
+            font-size: 0.875rem;
+         }
+
+         h3 {
+            margin: 0.8rem 0 0.2rem 0;
+            font-size: 1rem;
+         }
+
+         td {
+            padding: 2px 4px;
+         }
+
+         dialog:not([open]) {
+            display: none;
+         }
+
+         dialog[open] {
+            width: min(34rem, 95vw);
+            background: light-dark(var(--dialog-open-light), var(--dialog-open-dark));
+            border: thin solid #e7c157;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            max-height: 90vh;
+            overflow-y: auto;
+         }
+
+         dialog::backdrop {
+            background: hsl(201 50% 40% /0.5);
+         }
+      `];
+   }
+
+   /** nach Einlesen einer Datei oder neuer Eingabe */
+   aktualisieren() {
+      this.version++;
+   }
+
+   private _anregung_text(z: TZeitverlauf): string {
+      const teile: string[] = [];
+      if (z.boden === 'generator') teile.push(msg('Bodenbeschleunigung') + ' ' + this._form_name(z.boden_f.form) + ' ' + (z.boden_richtung === 0 ? 'x' : 'z'));
+      else if (z.boden === 'datei') teile.push(msg('Bodenbeschleunigung') + ' ' + (z.akzelerogramm.name || msg('Datei')));
+      if (z.kraft_lf > 0) teile.push(msg('Kraft') + ' Lf ' + z.kraft_lf + ' × ' + this._form_name(z.kraft_f.form));
+      if (z.anfang_lf > 0) teile.push(msg('Ausschwingen aus Lf') + ' ' + z.anfang_lf);
+      return teile.length > 0 ? teile.join(', ') : msg('keine Anregung');
+   }
+
+   private _form_name(f: Form): string {
+      return { sprung: msg('Sprung'), rechteck: msg('Rechteckimpuls'), halbsinus: msg('Halbsinusimpuls'), sinus: msg('Sinus'), tabelle: msg('Tabelle') }[f];
+   }
+
+   render() {
+      void this.version;
+      const z = zeitverlauf;
+      return html`
+         <p>
+            ${msg('Normierung der Eigenformen:')}
+            <select id="id_normierung" @change=${this._normierung_geaendert}>
+               <option value="masse" ?selected=${z.normierung === 'masse'}>${msg('generalisierte Masse m = 1')}</option>
+               <option value="max" ?selected=${z.normierung === 'max'}>${msg('größte Verschiebung = 1')}</option>
+            </select>
+         </p>
+         <p><b>${msg('Zeitverlauf (linear, modale Superposition)')}</b></p>
+         <p>
+            <label><input type="checkbox" style="width:auto" .checked=${z.aktiv} @change=${this._aktiv_geaendert} />
+               ${msg('Zeitverlauf berechnen')}</label>
+            <sl-button size="small" style="margin-left:1rem" @click=${this._oeffnen}>${msg('Zeitverlauf bearbeiten')}</sl-button>
+         </p>
+         <p class="info">
+            Δt = ${z.dt} s, ${msg('Dauer')} ${z.dauer} s, ${this._daempfung_text(z)}; ${this._anregung_text(z)}
+         </p>
+
+         <dialog id="dialog_zeitverlauf">
+            <h2>${msg('Zeitverlauf')}</h2>
+            <p class="hinweis">${msg('Die Bewegungsgleichung wird mit den Eigenformen entkoppelt, jede Eigenform wird als Einmassenschwinger exakt gelöst (Nigam-Jennings, Anregung zwischen den Zeitschritten linear) und die Antworten werden überlagert. Gerechnet wird linear: Federgelenke und Knotenfedern mit ihrer Anfangssteifigkeit. Mehrere Anregungen wirken gleichzeitig.')}</p>
+
+            <h3>${msg('Zeit')}</h3>
+            <table>
+               <tr><td>${msg('Zeitschritt Δt [s]')}</td><td><input type="text" id="id_dt" /></td></tr>
+               <tr><td>${msg('Dauer [s]')}</td><td><input type="text" id="id_dauer" /></td></tr>
+               <tr><td>${msg('Tabelle: jeder k-te Zeitschritt')}</td><td><input type="number" step="1" min="1" id="id_tabelle_k" /></td></tr>
+            </table>
+
+            <h3>${msg('Dämpfung')}</h3>
+            <table>
+               <tr><td>${msg('Art')}</td><td>
+                  <select id="id_daempfung" @change=${() => { this.daempfung = this._sel('id_daempfung') as Daempfungsart; }}>
+                     <option value="einheitlich">${msg('einheitlich')}</option>
+                     <option value="liste">${msg('je Eigenform')}</option>
+                     <option value="rayleigh">Rayleigh αM + βK</option>
+                  </select></td></tr>
+               <tr ?hidden=${this.daempfung !== 'einheitlich'}><td>ξ [%]</td><td><input type="text" id="id_xi" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'liste'}><td>ξ<sub>1</sub>; ξ<sub>2</sub>; … [%]</td><td><input type="text" id="id_xi_liste" style="width:12rem" placeholder="5; 5; 3" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh'}><td>α [1/s]</td><td><input type="text" id="id_alpha" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh'}><td>β [s]</td><td><input type="text" id="id_beta" /></td></tr>
+            </table>
+            <p class="hinweis" ?hidden=${this.daempfung !== 'liste'}>${msg('Fehlende Werte: der letzte Wert gilt für alle weiteren Eigenformen.')}</p>
+            <p class="hinweis" ?hidden=${this.daempfung !== 'rayleigh'}>${msg('Je Eigenform ξ = α/(2ω) + βω/2.')}</p>
+
+            <h3>${msg('Bodenbeschleunigung')}</h3>
+            <table>
+               <tr><td>${msg('Anregung')}</td><td>
+                  <select id="id_boden" @change=${() => { this.boden = this._sel('id_boden') as Bodenart; }}>
+                     <option value="keine">${msg('keine')}</option>
+                     <option value="generator">${msg('Generator')}</option>
+                     <option value="datei">${msg('Aufzeichnung (Datei)')}</option>
+                  </select></td></tr>
+               <tr ?hidden=${this.boden !== 'generator'}><td>${msg('Richtung')}</td><td>
+                  <select id="id_boden_richtung"><option value="0">x</option><option value="1">z</option></select></td></tr>
+            </table>
+            <div ?hidden=${this.boden !== 'generator'}>
+               ${this._zeitfunktion('boden', this.boden_form, msg('Amplitude [m/s²]'))}
+            </div>
+            <div ?hidden=${this.boden !== 'datei'}>
+               <p class="info">${this._akz_text()}</p>
+               <p><input type="file" id="id_datei" style="width:auto" accept=".txt,.csv,.dat,.at2,.AT2,.acc" @change=${this._datei_gewaehlt} /></p>
+               ${this._zuordnung()}
+               <table>
+                  <tr><td>${msg('Skalierungsfaktor')}</td><td><input type="text" id="id_faktor" /></td></tr>
+               </table>
+               <p class="hinweis">${msg('Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.')}</p>
+            </div>
+
+            <h3>${msg('Kraftanregung')}</h3>
+            <table>
+               <tr><td>${msg('Lastfall (0 = keine)')}</td><td><input type="number" step="1" min="0" id="id_kraft_lf" /></td></tr>
+            </table>
+            ${this._zeitfunktion('kraft', this.kraft_form, msg('Faktor f'))}
+            <p class="hinweis">${msg('Die Lasten des Lastfalls werden mit f(t) multipliziert.')}</p>
+
+            <h3>${msg('Ausschwingen aus einer Anfangsverformung')}</h3>
+            <table>
+               <tr><td>${msg('Lastfall (0 = keine)')}</td><td><input type="number" step="1" min="0" id="id_anfang_lf" /></td></tr>
+               <tr><td>${msg('Knoten (ID, optional)')}</td><td><input type="text" id="id_anfang_knoten" /></td></tr>
+               <tr><td>${msg('Richtung')}</td><td>
+                  <select id="id_anfang_richtung"><option value="0">u (x')</option><option value="1">w (z')</option><option value="2">φ</option></select></td></tr>
+               <tr><td>${msg('Verformung dort [mm bzw. mrad]')}</td><td><input type="text" id="id_anfang_wert" /></td></tr>
+            </table>
+            <p class="hinweis">${msg('Ausschwingversuch: der Lastfall wird statisch gerechnet, die Verformung aller Knoten ist der Anfangszustand, bei t = 0 wird die Last weggenommen. Mit Knoten und Verformung (ungleich 0) wird die Anfangsverformung so skaliert, dass der Knoten diese Verformung hat. Die Ausgabe zeigt, wie gut die gewählten Eigenformen die Anfangsverformung wiedergeben.')}</p>
+
+            <h3>${msg('Ausgabe')}</h3>
+            <table>
+               <tr><td>${msg('Kontrollknoten (ID)')}</td><td><input type="text" id="id_kontrollknoten" /></td></tr>
+               <tr><td>${msg('Richtung')}</td><td>
+                  <select id="id_kontroll_richtung"><option value="0">u (x')</option><option value="1">w (z')</option><option value="2">φ</option></select></td></tr>
+            </table>
+            <p class="hinweis">${msg('Kontrollknoten: Verschiebung für die Zeitverlaufskurve und die Tabelle; leer = Knoten mit der größten Verschiebung. Verschiebungen relativ zum Boden.')}</p>
+
+            <form method="dialog">
+               <sl-button @click=${this._ok}>${msg('ok')}</sl-button>
+               <sl-button @click=${this._abbruch}>${msg('Abbrechen')}</sl-button>
+            </form>
+         </dialog>
+      `;
+   }
+
+   private _zeitfunktion(p: string, form: Form, amplitude_text: string) {
+      return html`
+         <table>
+            <tr><td>${msg('Zeitfunktion')}</td><td>
+               <select id="id_${p}_form" @change=${() => this._form_geaendert(p)}>
+                  ${p === 'kraft' ? html`<option value="sprung">${msg('Sprung')}</option>` : ''}
+                  <option value="rechteck">${msg('Rechteckimpuls')}</option>
+                  <option value="halbsinus">${msg('Halbsinusimpuls')}</option>
+                  <option value="sinus">${msg('Sinus')}</option>
+                  <option value="tabelle">${msg('Tabelle')}</option>
+               </select></td></tr>
+            <tr ?hidden=${form === 'tabelle'}><td>${amplitude_text}</td><td><input type="text" id="id_${p}_amplitude" /></td></tr>
+            <tr ?hidden=${form === 'tabelle' || form === 'sprung'}><td>${form === 'sinus' ? msg('Periode T [s]') : msg('Dauer t_d [s]')}</td><td><input type="text" id="id_${p}_td" /></td></tr>
+            <tr ?hidden=${form !== 'sinus'}><td>${msg('Anzahl Perioden')}</td><td><input type="text" id="id_${p}_perioden" /></td></tr>
+            <tr ?hidden=${form !== 'tabelle'}><td>${msg('Zeilen t; f')}</td><td><textarea id="id_${p}_tabelle" rows="4" cols="18" placeholder="0; 0\n0,1; 1\n0,2; 0"></textarea></td></tr>
+         </table>
+         <p class="hinweis" ?hidden=${form !== 'tabelle'}>${msg('Zwischen den Punkten linear, nach dem letzten Punkt bleibt der letzte Wert.')}</p>`;
+   }
+
+   private _akz_text(): string {
+      const a = zeitverlauf.akzelerogramm;
+      if (this.datei) return msg('neu eingelesen') + ': ' + this.datei_name + ', ' + this.datei.zeilen + ' ' + msg('Werte');
+      if (a.t.length === 0) return msg('keine Aufzeichnung eingelesen');
+      const max = (w: number[]) => w.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+      const teile = [a.name, a.t.length + ' ' + msg('Werte'), 't = ' + myFormat(a.t[0], 0, 4) + ' … ' + myFormat(a.t[a.t.length - 1], 0, 4) + ' s'];
+      if (a.ax.length > 0) teile.push('max |a_x| = ' + myFormat(max(a.ax), 2, 3) + ' m/s²');
+      if (a.az.length > 0) teile.push('max |a_z| = ' + myFormat(max(a.az), 2, 3) + ' m/s²');
+      if (a.ux.length > 0) teile.push('max |u_x| = ' + myFormat(max(a.ux) * 1000.0, 1, 2) + ' mm');
+      if (a.uz.length > 0) teile.push('max |u_z| = ' + myFormat(max(a.uz) * 1000.0, 1, 2) + ' mm');
+      return teile.join(', ');
+   }
+
+   private _zuordnung() {
+      const d = this.datei;
+      if (!d) return '';
+      if (d.at2) {
+         return html`
+            <p class="info">${msg('PEER-Format')}: Δt = ${d.at2.dt} s, ${msg('Beschleunigung in g')}</p>
+            <table><tr><td>${msg('Richtung')}</td><td>
+               <select id="id_at2_richtung"><option value="0">x</option><option value="1">z</option></select></td></tr></table>`;
+      }
+      const ns = d.spalten.length;
+      const auswahl = (id: string, wert: number, leer: string) => html`
+         <select id=${id}>
+            <option value="0" ?selected=${wert === 0}>${leer}</option>
+            ${d.spalten.map((_, j) => html`<option value=${j + 1} ?selected=${wert === j + 1}>${msg('Spalte')} ${j + 1}</option>`)}
+         </select>`;
+      return html`
+         <p class="info">${ns} ${msg('Spalten')}, ${msg('erste Zeile')}: ${d.spalten.map((s) => s[0]).join('  ')}</p>
+         <table>
+            <tr><td>t [s]</td><td>
+               <select id="id_spalte_t" @change=${() => { this.spalte_t = Number(this._sel('id_spalte_t')); }}>
+                  <option value="0" ?selected=${this.spalte_t === 0}>${msg('konstanter Zeitschritt')}</option>
+                  ${d.spalten.map((_, j) => html`<option value=${j + 1} ?selected=${this.spalte_t === j + 1}>${msg('Spalte')} ${j + 1}</option>`)}
+               </select></td></tr>
+            <tr ?hidden=${this.spalte_t !== 0}><td>${msg('Abtastschritt [s]')}</td><td><input type="text" id="id_datei_dt" value="0.01" /></td></tr>
+            <tr><td>a<sub>x</sub></td><td>${auswahl('id_spalte_ax', ns >= 2 ? 2 : 0, '–')}</td></tr>
+            <tr><td>a<sub>z</sub></td><td>${auswahl('id_spalte_az', 0, '–')}</td></tr>
+            <tr><td>u<sub>x</sub> (${msg('optional')})</td><td>${auswahl('id_spalte_ux', 0, '–')}</td></tr>
+            <tr><td>u<sub>z</sub> (${msg('optional')})</td><td>${auswahl('id_spalte_uz', 0, '–')}</td></tr>
+            <tr><td>${msg('Einheit der Beschleunigung')}</td><td>
+               <select id="id_einheit_a"><option value="1">m/s²</option><option value="${G_ERDE}">g</option><option value="0.01">cm/s²</option></select></td></tr>
+            <tr><td>${msg('Einheit der Verschiebung')}</td><td>
+               <select id="id_einheit_u"><option value="1">m</option><option value="0.01">cm</option><option value="0.001">mm</option></select></td></tr>
+         </table>`;
+   }
+
+   private _daempfung_text(z: TZeitverlauf): string {
+      if (z.daempfung === 'rayleigh') return 'Rayleigh α = ' + z.rayleigh_alpha + ', β = ' + z.rayleigh_beta;
+      if (z.daempfung === 'liste') return 'ξ = ' + zahlenliste(z.xi_liste).join('; ') + ' %';
+      return 'ξ = ' + z.xi + ' %';
+   }
+
+   private _el<T extends HTMLElement>(id: string): T {
+      return this.shadowRoot?.getElementById(id) as T;
+   }
+
+   private _sel(id: string): string {
+      return this._el<HTMLSelectElement>(id)?.value ?? '';
+   }
+
+   private _setzen(id: string, wert: string | number) {
+      const e = this._el<HTMLInputElement>(id);
+      if (e) e.value = String(wert);
+   }
+
+   private _normierung_geaendert() {
+      zeitverlauf.normierung = this._sel('id_normierung') as Normierung;
+      berechnungErforderlich(true);
+   }
+
+   private _aktiv_geaendert(ev: Event) {
+      zeitverlauf.aktiv = (ev.target as HTMLInputElement).checked;
+      berechnungErforderlich(true);
+      this.version++;
+   }
+
+   private _form_geaendert(p: string) {
+      const f = this._sel('id_' + p + '_form') as Form;
+      if (p === 'boden') this.boden_form = f; else this.kraft_form = f;
+   }
+
+   private _funktion_setzen(p: string, f: TZeitfunktion) {
+      this._setzen('id_' + p + '_form', f.form);
+      this._setzen('id_' + p + '_amplitude', f.amplitude);
+      this._setzen('id_' + p + '_td', f.td);
+      this._setzen('id_' + p + '_perioden', f.perioden);
+      this._setzen('id_' + p + '_tabelle', f.tabelle);
+   }
+
+   private _funktion_lesen(p: string): TZeitfunktion {
+      const f = new TZeitfunktion();
+      f.form = this._sel('id_' + p + '_form') as Form;
+      f.amplitude = zahl(this._el<HTMLInputElement>('id_' + p + '_amplitude').value);
+      f.td = zahl(this._el<HTMLInputElement>('id_' + p + '_td').value);
+      f.perioden = zahl(this._el<HTMLInputElement>('id_' + p + '_perioden').value);
+      f.tabelle = this._el<HTMLTextAreaElement>('id_' + p + '_tabelle').value.trim();
+      return f;
+   }
+
+   private _funktion_fehler(f: TZeitfunktion): string {
+      if (f.form === 'tabelle') return tabelle_fehler(f.tabelle) ? msg('Bitte die Tabelle der Zeitfunktion als Zeilen „t; f“ mit steigenden Zeiten eingeben.') : '';
+      if (!Number.isFinite(f.amplitude)) return msg('Bitte die Amplitude der Zeitfunktion als Zahl eingeben.');
+      if (f.form !== 'sprung' && !(f.td > 0)) return msg('Dauer bzw. Periode der Zeitfunktion müssen größer als null sein.');
+      if (f.form === 'sinus' && !(f.perioden > 0)) return msg('Die Anzahl der Perioden muss größer als null sein.');
+      return '';
+   }
+
+   private async _oeffnen() {
+      const z = zeitverlauf;
+      this.boden = z.boden;
+      this.daempfung = z.daempfung;
+      this.boden_form = z.boden_f.form;
+      this.kraft_form = z.kraft_f.form;
+      this.datei = null;
+      this.datei_name = '';
+      await this.updateComplete;
+      this._setzen('id_dt', z.dt);
+      this._setzen('id_dauer', z.dauer);
+      this._setzen('id_tabelle_k', z.tabelle_k);
+      this._setzen('id_daempfung', z.daempfung);
+      this._setzen('id_xi', z.xi);
+      this._setzen('id_xi_liste', z.xi_liste);
+      this._setzen('id_alpha', z.rayleigh_alpha);
+      this._setzen('id_beta', z.rayleigh_beta);
+      this._setzen('id_boden', z.boden);
+      this._setzen('id_boden_richtung', z.boden_richtung);
+      this._funktion_setzen('boden', z.boden_f);
+      this._setzen('id_faktor', z.faktor);
+      this._setzen('id_kraft_lf', z.kraft_lf);
+      this._funktion_setzen('kraft', z.kraft_f);
+      this._setzen('id_anfang_lf', z.anfang_lf);
+      this._setzen('id_anfang_knoten', z.anfang_knoten);
+      this._setzen('id_anfang_richtung', z.anfang_richtung);
+      this._setzen('id_anfang_wert', z.anfang_wert);
+      this._setzen('id_kontrollknoten', z.kontrollknoten);
+      this._setzen('id_kontroll_richtung', z.kontroll_richtung);
+      this._setzen('id_datei', '');
+      this._el<HTMLDialogElement>('dialog_zeitverlauf').showModal();
+   }
+
+   private _datei_gewaehlt(ev: Event) {
+      const file = (ev.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+         const d = datei_lesen(String(reader.result ?? ''));
+         if (d.zeilen < 2) {
+            alertdialog('ok', msg('In der Datei wurden keine Zahlenwerte gefunden.'));
+            this.datei = null;
+            return;
+         }
+         this.datei = d;
+         this.datei_name = file.name;
+         this.spalte_t = d.spalten.length >= 2 ? 1 : 0;
+      };
+      reader.readAsText(file);
+   }
+
+   private _akzelerogramm_aus_datei(): TAkzelerogramm | string {
+      // Zuordnung der neu eingelesenen Datei anwenden; Fehlertext oder Aufzeichnung
+      const d = this.datei!;
+      const a = new TAkzelerogramm();
+      a.name = this.datei_name;
+      if (d.at2) {
+         a.t = d.at2.werte.map((_, i) => i * d.at2!.dt);
+         const w = d.at2.werte.map((x) => x * G_ERDE);
+         if (this._sel('id_at2_richtung') === '1') a.az = w; else a.ax = w;
+         return a;
+      }
+      const st = Number(this._sel('id_spalte_t'));
+      const s = (id: string) => Number(this._sel(id));
+      const fa = Number(this._sel('id_einheit_a')), fu = Number(this._sel('id_einheit_u'));
+      const n = d.zeilen;
+      if (st === 0) {
+         const dt = zahl(this._el<HTMLInputElement>('id_datei_dt').value);
+         if (!(dt > 0)) return msg('Der Abtastschritt muss größer als null sein.');
+         a.t = Array.from({ length: n }, (_, i) => i * dt);
+      } else {
+         a.t = d.spalten[st - 1].slice();
+         for (let i = 0; i < n; i++) {
+            if (!Number.isFinite(a.t[i]) || (i > 0 && !(a.t[i] > a.t[i - 1]))) return msg('Die Zeiten in der Datei müssen ansteigen.');
+         }
+      }
+      const spalte = (j: number, f: number) => (j > 0 ? d.spalten[j - 1].map((x) => (Number.isFinite(x) ? x * f : 0.0)) : []);
+      a.ax = spalte(s('id_spalte_ax'), fa);
+      a.az = spalte(s('id_spalte_az'), fa);
+      a.ux = spalte(s('id_spalte_ux'), fu);
+      a.uz = spalte(s('id_spalte_uz'), fu);
+      if (a.ax.length === 0 && a.az.length === 0) return msg('Bitte mindestens eine Spalte für die Bodenbeschleunigung (a_x oder a_z) wählen.');
+      return a;
+   }
+
+   private _ok() {
+      const wert = (id: string) => zahl(this._el<HTMLInputElement>(id).value);
+      const z = new TZeitverlauf();
+      z.normierung = zeitverlauf.normierung;
+      z.aktiv = zeitverlauf.aktiv;
+      z.dt = wert('id_dt');
+      z.dauer = wert('id_dauer');
+      z.tabelle_k = Math.round(wert('id_tabelle_k'));
+      z.daempfung = this._sel('id_daempfung') as Daempfungsart;
+      z.xi = wert('id_xi');
+      z.xi_liste = this._el<HTMLInputElement>('id_xi_liste').value.trim();
+      z.rayleigh_alpha = wert('id_alpha');
+      z.rayleigh_beta = wert('id_beta');
+      z.boden = this._sel('id_boden') as Bodenart;
+      z.boden_richtung = Number(this._sel('id_boden_richtung'));
+      z.boden_f = this._funktion_lesen('boden');
+      z.faktor = wert('id_faktor');
+      z.kraft_lf = Math.round(wert('id_kraft_lf') || 0);
+      z.kraft_f = this._funktion_lesen('kraft');
+      z.anfang_lf = Math.round(wert('id_anfang_lf') || 0);
+      z.anfang_knoten = this._el<HTMLInputElement>('id_anfang_knoten').value.trim();
+      z.anfang_richtung = Number(this._sel('id_anfang_richtung'));
+      z.anfang_wert = wert('id_anfang_wert') || 0.0;
+      z.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
+      z.kontroll_richtung = Number(this._sel('id_kontroll_richtung'));
+      z.akzelerogramm = zeitverlauf.akzelerogramm;
+
+      const fehler = (t: string) => { alertdialog('ok', t); };
+      if (!(z.dt > 0)) return fehler(msg('Der Zeitschritt muss größer als null sein.'));
+      if (!(z.dauer >= z.dt)) return fehler(msg('Die Dauer muss mindestens einen Zeitschritt lang sein.'));
+      if (z.dauer / z.dt > 1000000) return fehler(msg('Höchstens 1 000 000 Zeitschritte.'));
+      if (!(z.tabelle_k >= 1)) return fehler(msg('k muss mindestens 1 sein.'));
+      if (z.daempfung === 'einheitlich' && !(z.xi >= 0 && z.xi < 100)) return fehler(msg('ξ muss zwischen 0 und 100 % liegen.'));
+      if (z.daempfung === 'liste') {
+         const l = zahlenliste(z.xi_liste);
+         if (l.length === 0 || l.some((x) => !(x >= 0 && x < 100))) return fehler(msg('Bitte die Dämpfungsgrade als Zahlen zwischen 0 und 100 eingeben, durch ; getrennt.'));
+      }
+      if (z.daempfung === 'rayleigh' && !(z.rayleigh_alpha >= 0 && z.rayleigh_beta >= 0)) return fehler(msg('α und β dürfen nicht negativ sein.'));
+      if (z.boden === 'generator') {
+         const t = this._funktion_fehler(z.boden_f);
+         if (t) return fehler(t);
+      }
+      if (z.boden === 'datei') {
+         if (this.datei) {
+            const a = this._akzelerogramm_aus_datei();
+            if (typeof a === 'string') return fehler(a);
+            z.akzelerogramm = a;
+         }
+         if (z.akzelerogramm.t.length === 0) return fehler(msg('Bitte eine Datei mit der Aufzeichnung wählen.'));
+         if (!Number.isFinite(z.faktor)) return fehler(msg('Bitte den Skalierungsfaktor als Zahl eingeben.'));
+      }
+      if (!(z.kraft_lf >= 0) || !(z.anfang_lf >= 0)) return fehler(msg('Der Lastfall ist eine Zahl ab 0.'));
+      if (z.kraft_lf > 0) {
+         const t = this._funktion_fehler(z.kraft_f);
+         if (t) return fehler(t);
+      }
+      for (const id of [z.anfang_knoten, z.kontrollknoten]) {
+         if (id !== '' && !(Number(id) > 0)) return fehler(msg('Die Knoten-ID ist eine Zahl größer null oder bleibt leer.'));
+      }
+      zeitverlauf_aus_datei(JSON.parse(JSON.stringify(z)));
+      berechnungErforderlich(true);
+      this.datei = null;
+      this.version++;
+      this._el<HTMLDialogElement>('dialog_zeitverlauf').close('ok');
+   }
+
+   private _abbruch() {
+      this.datei = null;
+      this._el<HTMLDialogElement>('dialog_zeitverlauf').close('cancel');
+   }
+}

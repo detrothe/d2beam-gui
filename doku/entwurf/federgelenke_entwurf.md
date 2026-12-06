@@ -386,6 +386,93 @@ $c$ verwendet, Vorschlag $c = 10^4 \cdot EI/L$ (bzw. $EA/L$, $GA_s/L$), automati
 $c$ angibt. Die Nachrechnung zeigt Abweichungen unter $0{,}1\,\%$ in den Zwischenzuständen und keine bei der
 Traglast.
 
+## Zeitverlauf linear modal (Stufe 5c, Plan vom 6. Dezember 2026)
+
+Modale Superposition auf Grundlage der vorhandenen Eigenwertberechnung (`dyn_eigenwert`, Einheiten t, kN, m, s).
+Alle Anregungen sind linear und dürfen gleichzeitig wirken; sie werden addiert.
+
+**Eigenformen und Normierung** (Auswahl durch den Anwender, voreingestellt $m_n = 1$):
+
+- $m_n = \boldsymbol\varphi_n^T \mathbf M \boldsymbol\varphi_n = 1$ (massennormiert),
+- größtes Element von $\boldsymbol\varphi_n$ gleich $+1$ (nur Verschiebungen $u$, $w$, damit Verdrehungen mit
+  anderer Einheit nicht stören; das größte Element bekommt das positive Vorzeichen).
+
+Die Ergebnisse $u(t)$, $M(t)$ sind von der Normierung unabhängig, $m_n$, $\Gamma_n$ und die dargestellten Eigenformen
+nicht. $m_n$ wird immer selbst ausgerechnet, nicht vom Eigenlöser übernommen.
+
+**Bewegungsgleichung je Eigenform:**
+
+$$\ddot q_n + 2\xi_n\omega_n \dot q_n + \omega_n^2 q_n = \frac{1}{m_n}\,\boldsymbol\varphi_n^T\left(\mathbf P\,f(t) - \mathbf M\,\mathbf r_x\,a_{gx}(t) - \mathbf M\,\mathbf r_z\,a_{gz}(t)\right)$$
+
+Gelöst mit der exakten Rekursion nach Nigam-Jennings für stückweise lineare rechte Seite (Koeffizienten je Eigenform
+und $\Delta t$ einmal berechnet), Anfangswerte $q_n(0)$, $\dot q_n(0)$ beliebig. Dämpfung $\xi$ einheitlich (5 %),
+je Eigenform als Liste oder aus Rayleigh $\alpha\mathbf M + \beta\mathbf K$ umgerechnet,
+$\xi_n = \alpha/(2\omega_n) + \beta\omega_n/2$.
+
+**Einflussvektor** $\mathbf r_x$, $\mathbf r_z$: Einheitsverschiebung aller Knoten in globaler Richtung, bei gedrehten
+Knotenkoordinatensystemen projiziert; Verdrehungen und Gelenkfreiheitsgrade $\Delta_G$ erhalten 0. Ausgabe zusätzlich
+in der Eigenwerttabelle (auch ohne Zeitverlauf): $m_n$, $\Gamma_n = \boldsymbol\varphi_n^T\mathbf M\mathbf r / m_n$,
+effektive Masse $M_n^* = (\boldsymbol\varphi_n^T\mathbf M\mathbf r)^2/m_n$ und deren Summe in % der Gesamtmasse.
+
+**Anregungen:**
+
+1. *Bodenbeschleunigung* $a_{gx}(t)$, $a_{gz}(t)$: Datei mit Spalten $t$, $a_{gx}$, $a_{gz}$ und optional
+   $u_{gx}$, $u_{gz}$ (Bodenverschiebung, liegt bei korrigierten Aufzeichnungen vor), Spaltenzuordnung im Dialog,
+   Einheit m/s² oder g, Skalierungsfaktor; außerdem PEER-Format (AT2). Generator für Lehre und Test (Sinus,
+   Rechteckimpuls, Halbsinusimpuls). Mit $u_g$ wird zusätzlich die absolute Bewegung $\mathbf u + \mathbf r\,u_g$
+   gezeigt (Boden und Tragwerk zusammen), ohne $u_g$ nur die Relativbewegung.
+2. *Kraftanregung*: Lastfall $\mathbf P$ mal Zeitfunktion $f(t)$ (Tabelle oder Generator), z. B. Anprall,
+   Maschinen.
+3. *Ausschwingen aus einer Anfangsverformung* (Ausschwingversuch): Ein Lastfall (z. B. Kraft am Kopf) wird statisch
+   nach Th. I. O. mit derselben Steifigkeit gerechnet, $\mathbf u_0 = \mathbf K^{-1}\mathbf P$, bei $t = 0$ wird die
+   Last gekappt. Wahlweise wird $\mathbf u_0$ so skaliert, dass ein Knoten eine vorgegebene Verschiebung hat
+   („Verformung aufbringen“). Anfangswerte $q_n(0) = \boldsymbol\varphi_n^T\mathbf M\mathbf u_0/m_n$,
+   $\dot q_n(0) = 0$. Weil $\mathbf u_0$ mit $n$ Eigenformen nur angenähert wird, zeigt die Ausgabe, wie gut
+   $\sum\boldsymbol\varphi_n q_n(0)$ die statische Verformung am Kontrollknoten trifft.
+
+**Ergebnisse:** gespeichert werden nur $q_n(t)$. Modale Schnittgrößen und Lagerkräfte je Eigenform einmal aus
+$\boldsymbol\varphi_n$, dann $M(t) = \sum M_n q_n(t)$. Ausgabe: Zeitverlaufskurve am Kontrollknoten (Verschiebung,
+Fußpunktquerkraft, Bodenbewegung zum Vergleich) im verschiebbaren Kurvenkasten mit $t$ als Abszisse;
+Extremwerte (max/min mit Zeitpunkt) von Verschiebungen, Lagerkräften und Schnittgrößen je Stab, grafisch über die
+Extremwertlinien; Verformung und Schnittgrößen zu einem Zeitpunkt über einen Schieberegler (Abspielen später).
+Optional „plus Ergebnis von Kombination k“ (Eigengewicht plus Beben).
+
+**Grenzen:** nur linear, Federgelenke und Knotenfedern mit Anfangssteifigkeit, Ausfall und Hysterese werden
+ignoriert (Hinweis). Nichtlinear folgt mit FNA (Stufe 5d).
+
+**Prüfung (t28):** Einmassenschwinger (Kragarm mit Kopfmasse) gegen geschlossene Lösung (Halbsinusimpuls,
+Ausschwingen $u_0\cos\omega_D t\,e^{-\xi\omega t}$); zweistöckiger Schubrahmen gegen unabhängige Python-Rechnung
+am vollen System (Newmark, sehr kleines $\Delta t$); Summe der effektiven Massen mit allen Eigenformen = 100 %;
+Kraftanregung mit Sprungfunktion gegen $u_{stat}(1-\cos\omega t)$.
+
+**Umsetzung Stufe 5c, Schritt 1 (6. Dezember 2026):**
+
+- `pages/zeitverlauf.ts`: Eingabe `TZeitverlauf` (Dateiversion 7, Feld `zeitverlauf`, fehlt = Standard), Zeitfunktionen
+  (Sprung, Rechteck, Halbsinus, Sinus, Tabelle), Einlesen von Aufzeichnungen (`datei_lesen`: Zahlenspalten mit
+  Trenner Leerzeichen/Tabulator/Semikolon/Komma, Dezimalkomma erlaubt, oder PEER-AT2), Nigam-Jennings
+  (`nj_koeffizienten`, `nj_antwort`, gegen Runge-Kutta geprüft), Dämpfung je Eigenform.
+- `rechnen.ts`: `dyn_modal_rechnen` (Normierung, $m_n$, $L_x$, $L_z$, mitschwingende Masse; Vorzeichen so, dass die
+  größte Verschiebung positiv ist), `lastvektor_lastfall`, `dyn_zeitverlauf` (Anregungen, Anfangswerte aus der
+  statischen Lösung, modale Antworten, modale Stabendgrößen und Lagerkräfte über `berechneInterneKraefte` mit
+  Lastfall 0, Überlagerung und Extremwerte je Zeitschritt). Dynamik rechnet jetzt immer linear
+  (`matprop_flag = 0` wie schon `THIIO_flag = 0`), nichtlineare Kennlinien mit ihrer Anfangssteigung (Hinweis).
+- Eingabe im Tab Dynamik (`dr-zeitverlauf`): Normierung, Schalter, Dialog. Die Datei wird beim ok mit der
+  Spaltenzuordnung und den Einheiten in m/s² bzw. m umgerechnet gespeichert; der Skalierungsfaktor bleibt getrennt.
+- Ausgabe: Eigenwerttabelle mit $m_n$, $\Gamma_x$, $\Gamma_z$, effektiven Massen und Summen (auch ohne Zeitverlauf),
+  Hinweis unter 90 %; Zeitverlauf mit Anfangsverformung (statisch gegen modal), Extremwerten am Kontrollknoten und
+  der Summe der Lagerkräfte, Tabelle jeder k-te Zeitschritt (Bodenbeschleunigung, Bodenverschiebung, f, Kontroll-
+  verschiebung, $\Sigma A_x$, $\Sigma A_z$), Extremwerte mit Zeitpunkt für Knotenverschiebungen, Lagerreaktionen und
+  Stabendgrößen. Zwischen den Knoten verlaufen die Schnittgrößen linear (Massen nur an den Knoten), für feinere
+  Verläufe Stäbe teilen.
+- Grafik: der Kurvenkasten zeigt bei Dynamik die Kontrollverschiebung über $t$ (Linie mit Minimum/Maximum je
+  Pixelspalte, höchstens etwa 300 Punkte mit Tooltip, Größt- und Kleinstwert rot); Schalter im Bedienfeld heißt dann
+  „Zeitverlaufskurve“.
+- App-Test t28 a–e, Sollwerte aus `scripts/apptest/nachrechnung/t28_nachrechnung.py` (geschlossene Lösungen und
+  Runge-Kutta am vollen System, ohne modale Zerlegung).
+
+Offen für Schritt 2: Schieberegler für Verformung und Schnittgrößen zu einem Zeitpunkt, absolute Bewegung mit $u_g$
+in der Grafik, Überlagerung mit einer Kombination (Eigengewicht), Zeitverlauf im PDF-Ausdruck.
+
 # Eingabe
 
 ## Kennlinien als eigene Liste
@@ -476,7 +563,7 @@ Neue Version 7:
 | 4a | Wegsteuerung (Kontrollknoten), fallende Äste – umgesetzt, App-Test t24 | Polygon mit fallendem Ast, Kurve über das Maximum |
 | 5a | Hysterese für Polygon-Kennlinien: Masing (kinematisch, mit Gedächtnis) und Takeda (Steifigkeitsabbau) – umgesetzt, App-Test t27 | eigene Nachrechnung der Regeln, elastisch-plastisches Polygon mit Masing = Typ elastisch-plastisch |
 | 5b | Zyklischer Pushover: Wegsteuerung auf eine Liste von Zielverschiebungen – umgesetzt, App-Test t27 | Kragarm zyklisch, Handrechnung der Schleife |
-| 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings) | später |
+| 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1 umgesetzt (Abschnitt „Zeitverlauf linear modal“), Schritt 2 offen | App-Test t28 |
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Ritz-Vektoren, Federkräfte als Pseudolasten) | später |
 | – | Bauzustände (Systemänderung in der Kette) | später |
 

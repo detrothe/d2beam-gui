@@ -1283,6 +1283,8 @@ export class drHaupt extends LitElement {
               <option value='true' >${msg('berücksichtigen')}</option>
            </select>
         </p>
+        <hr />
+        <dr-zeitverlauf id="id_zeitverlauf"></dr-zeitverlauf>
 
 
 

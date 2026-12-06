@@ -3,6 +3,10 @@ import { berechne_extremwerte } from "./extremwerte";
 import { get_kombination_nl, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
 import { set_wegsteuerung } from "./federkennlinien";
 import { el_name } from "./elementnamen";
+import {
+    zeitverlauf, zv_index, daempfung_werte, zeitfunktion_werte, interpolieren, nj_antwort, extrem_neu, extrem_dazu,
+    set_zv_erg, set_dyn_modal, dyn_modal, type TExtrem
+} from "./zeitverlauf";
 import { msg, str } from '@lit/localize';
 
 //import { app, nlastfaelle_init} from "./haupt"
@@ -678,6 +682,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         else {
             stadyn = 1;
             THIIO_flag = 0;   // Dynamik ist immer Th.I. Ordnung
+            matprop_flag = 0; // und linear (Federgelenke und Knotenfedern mit der Anfangssteifigkeit)
         }
         console.log("== stadyn =", stadyn)
 
@@ -2272,6 +2277,9 @@ async function calculate() {
         myResultDiv?.appendChild(newDiv);
         //------------------------------------------------------------------------
 
+        set_zv_erg(null);
+        set_dyn_modal(null);
+
         if (stadyn === 0) {
 
 
@@ -3088,6 +3096,11 @@ async function calculate() {
         } else if (stadyn === 1) {
             const mass_matrix = Array.from(Array(neq), () => new Array(neq).fill(0.0));
             dyn_eigenwert(stiff, mass_matrix);
+            const Mphi = dyn_modal_rechnen(mass_matrix);
+            if (zeitverlauf.aktiv) {
+                if (keineKonvergenzErreicht_eigv) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
+                else dyn_zeitverlauf(stiff, Mphi);
+            }
             dyn_ausgabe(newDiv)
 
         }
@@ -3319,6 +3332,334 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
     Module._free(eigenform_ptr);
     Module._free(omega_ptr);
 
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function dyn_modal_rechnen(mass: number[][]): number[][] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Stufe 5c: Eigenformen normieren (m_n = 1 oder größte Verschiebung = +1), generalisierte Massen,
+    // Einflussvektoren r_x, r_z (Einheitsverschiebung aller Knoten in globaler Richtung, bei gedrehten Lagern auf
+    // die Knotenrichtungen projiziert, Verdrehungen und Gelenkfreiheitsgrade 0), L_n = phi^T M r.
+    // Rückgabe: M phi_n je Eigenform (für die Anfangswerte des Zeitverlaufs)
+    const nm = dyn_neigv
+    const matvec = (v: number[]) => {
+        const w = new Array(neq).fill(0.0)
+        for (let i = 0; i < neq; i++) {
+            let s = 0.0
+            const zeile = mass[i]
+            for (let j = 0; j < neq; j++) s += zeile[j] * v[j]
+            w[i] = s
+        }
+        return w
+    }
+    const dot = (a: number[], b: number[]) => { let s = 0.0; for (let i = 0; i < neq; i++) s += a[i] * b[i]; return s }
+
+    const rx = new Array(neq).fill(0.0), rz = new Array(neq).fill(0.0)
+    for (let i = 0; i < nnodesTotal; i++) {
+        const L0 = node[i].L[0], L1 = node[i].L[1]
+        if (L0 >= 0) { rx[L0] = node[i].co; rz[L0] = -node[i].si }
+        if (L1 >= 0) { rx[L1] = node[i].si; rz[L1] = node[i].co }
+    }
+
+    const Mphi: number[][] = []
+    const m: number[] = [], Lx: number[] = [], Lz: number[] = []
+    for (let n = 0; n < nm; n++) {
+        const phi = eigenform_dyn[n]
+        let Mp = matvec(phi)
+        let mn = dot(phi, Mp)
+        let s = 1.0
+        if (zeitverlauf.normierung === 'max') {
+            let ieq_max = -1
+            for (let i = 0; i < nnodesTotal; i++) {
+                for (let j = 0; j < 2; j++) {
+                    const ieq = node[i].L[j]
+                    if (ieq >= 0 && (ieq_max < 0 || Math.abs(phi[ieq]) > Math.abs(phi[ieq_max]) * (1.0 + 1e-9))) ieq_max = ieq
+                }
+            }
+            if (ieq_max >= 0 && phi[ieq_max] !== 0.0) s = 1.0 / phi[ieq_max]
+        } else if (mn > 0.0) {
+            s = 1.0 / Math.sqrt(mn)
+            // Vorzeichen: größte Verschiebung positiv (unabhängig vom Eigenlöser)
+            let ieq_max = -1
+            for (let i = 0; i < nnodesTotal; i++) {
+                for (let j = 0; j < 2; j++) {
+                    const ieq = node[i].L[j]
+                    if (ieq >= 0 && (ieq_max < 0 || Math.abs(phi[ieq]) > Math.abs(phi[ieq_max]) * (1.0 + 1e-9))) ieq_max = ieq
+                }
+            }
+            if (ieq_max >= 0 && phi[ieq_max] < 0.0) s = -s
+        }
+        for (let i = 0; i < neq; i++) { phi[i] *= s; Mp[i] *= s }
+        mn *= s * s
+        Mphi.push(Mp)
+        m.push(mn)
+        Lx.push(dot(Mp, rx))
+        Lz.push(dot(Mp, rz))
+
+        maxValue_dyn_eigenform[n] = 0.0
+        for (let i = 0; i < neq; i++) maxValue_dyn_eigenform[n] = Math.max(maxValue_dyn_eigenform[n], Math.abs(phi[i]))
+        for (let i = 0; i < nnodes; i++) {
+            for (let j = 0; j < 3; j++) {
+                const ieq = node[i].L[j]
+                const w = ieq === -1 ? 0.0 : phi[ieq]
+                eigenform_print.set(i, j, n, Math.abs(w) <= 1e-9 * maxValue_dyn_eigenform[n] ? 0.0 : w)   // ohne Rundungsreste
+            }
+        }
+    }
+    set_dyn_modal({ m: m, Lx: Lx, Lz: Lz, Mtot_x: dot(rx, matvec(rx)), Mtot_z: dot(rz, matvec(rz)) })
+    return Mphi
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function lastvektor_lastfall(iLastfall: number): { R: number[], mit_verformung: boolean } {
+    //-----------------------------------------------------------------------------------------------------------
+    // rechte Seite eines Lastfalls wie in der statischen Rechnung Th. I. O. (Knoten- und Elementlasten);
+    // vorgegebene Knotenverformungen (Art 8) werden nicht berücksichtigt
+    const R = new Array(neq).fill(0.0)
+    let mit_verformung = false
+    for (let ieload = 0; ieload < neloads; ieload++) {
+        if (eload[ieload].lf !== iLastfall) continue
+        if (eload[ieload].art === 8) { mit_verformung = true; continue }
+        const ielem = eload[ieload].element
+        if (ielem >= nelem_Balken + nelem_koppelfedern || !el[ielem].isActive) continue
+        el[ielem].berechneElementlasten(ieload)
+        for (let j = 0; j < el[ielem].neqeG; j++) {
+            const lmj = el[ielem].lm[j]
+            if (lmj >= 0) R[lmj] -= eload[ieload].el_r[j]
+        }
+    }
+    for (let i = 0; i < nloads; i++) {
+        if (load[i].lf !== iLastfall) continue
+        for (let j = 0; j < 3; j++) {
+            const lmj = node[load[i].node].L[j]
+            if (lmj >= 0) R[lmj] += load[i].p[j]
+        }
+    }
+    return { R: R, mit_verformung: mit_verformung }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function dyn_zeitverlauf(stiff: number[][], Mphi: number[][]) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Stufe 5c: linearer Zeitverlauf durch modale Superposition. Je Eigenform
+    //   q'' + 2 xi omega q' + omega² q = (phi^T P f(t) - L_x a_gx(t) - L_z a_gz(t)) / m_n
+    // exakt nach Nigam-Jennings (Anregung linear zwischen den Zeitschritten), Anfangswerte aus der statischen
+    // Anfangsverformung u0: q_n(0) = phi_n^T M u0 / m_n. Schnittgrößen und Lagerkräfte als Summe der modalen
+    // Werte (aus K phi_n) mal q_n(t).
+    const z = zeitverlauf
+    const modal = dyn_modal!
+    const nm = dyn_neigv
+    const omega = dyn_omega.slice(0, nm)
+    const phi = eigenform_dyn
+
+    const dt = z.dt
+    const nt = Math.round(z.dauer / dt) + 1
+    if (!(dt > 0) || !(nt >= 2) || nt > 1000001) {
+        write(msg('Zeitverlauf: Zeitschritt bzw. Dauer ungültig (höchstens 1 000 000 Zeitschritte)'))
+        return
+    }
+    const t = new Float64Array(nt)
+    for (let i = 0; i < nt; i++) t[i] = i * dt
+
+    const xi = daempfung_werte(z, omega)
+    for (let n = 0; n < nm; n++) {
+        if (!(omega[n] > 0.0)) { write(msg(str`Zeitverlauf: Eigenform ${n + 1} hat keine positive Eigenkreisfrequenz`)); return }
+        if (!(xi[n] >= 0.0 && xi[n] < 1.0)) {
+            write(msg(str`Zeitverlauf: der Dämpfungsgrad der Eigenform ${n + 1} muss zwischen 0 und 100 % liegen (ist ${myFormat(xi[n] * 100.0, 1, 2)} %)`))
+            return
+        }
+    }
+
+    // Bodenbewegung
+    let agx: Float64Array | null = null, agz: Float64Array | null = null
+    let ugx: Float64Array | null = null, ugz: Float64Array | null = null
+    if (z.boden === 'generator') {
+        const w = zeitfunktion_werte(z.boden_f, t)
+        if (z.boden_richtung === 0) agx = w; else agz = w
+    } else if (z.boden === 'datei') {
+        const a = z.akzelerogramm
+        if (a.ax.length > 0) agx = interpolieren(a.t, a.ax, t, z.faktor)
+        if (a.az.length > 0) agz = interpolieren(a.t, a.az, t, z.faktor)
+        if (a.ux.length > 0) ugx = interpolieren(a.t, a.ux, t, z.faktor)
+        if (a.uz.length > 0) ugz = interpolieren(a.t, a.uz, t, z.faktor)
+        if (a.t.length >= 2) {
+            let dt_min = Infinity
+            for (let i = 1; i < a.t.length; i++) dt_min = Math.min(dt_min, a.t[i] - a.t[i - 1])
+            if (dt > dt_min * (1.0 + 1e-6)) write(msg(str`Hinweis Zeitverlauf: der Zeitschritt ${dt} s ist größer als der Abtastschritt der Aufzeichnung (${myFormat(dt_min, 3, 5)} s), Spitzen der Bodenbeschleunigung gehen verloren`))
+        }
+        if (agx === null && agz === null) write(msg('Hinweis Zeitverlauf: in der Aufzeichnung ist keine Bodenbeschleunigung zugeordnet'))
+    }
+
+    // Kraftanregung
+    let P: number[] | null = null, f: Float64Array | null = null
+    if (z.kraft_lf > 0) {
+        const lv = lastvektor_lastfall(z.kraft_lf)
+        if (lv.mit_verformung) write(msg(str`Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall ${z.kraft_lf} werden nicht berücksichtigt`))
+        P = lv.R
+        f = zeitfunktion_werte(z.kraft_f, t)
+    }
+
+    // Anfangsverformung (Ausschwingen)
+    const q0 = new Array(nm).fill(0.0)
+    let anfang: { stat: number, modal: number, knoten: number, richtung: number } | null = null
+    if (z.anfang_lf > 0) {
+        const lv = lastvektor_lastfall(z.anfang_lf)
+        if (lv.mit_verformung) write(msg(str`Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall ${z.anfang_lf} werden nicht berücksichtigt`))
+        const u0 = lv.R
+        const K = stiff.map((zeile) => zeile.slice())
+        if (gauss(neq, K, u0) !== 0) {
+            write(msg('Zeitverlauf: die Anfangsverformung lässt sich nicht berechnen (Steifigkeitsmatrix singulär)'))
+            return
+        }
+        let k_ref = -1, j_ref = 0
+        if (zv_index.anfang >= 0) {
+            k_ref = zv_index.anfang; j_ref = z.anfang_richtung
+            const ieq = node[k_ref].L[j_ref]
+            if (z.anfang_wert !== 0.0) {
+                if (ieq < 0 || u0[ieq] === 0.0) {
+                    write(msg('Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung null bzw. gehalten, sie lässt sich nicht skalieren'))
+                    return
+                }
+                const s = z.anfang_wert / 1000.0 / u0[ieq]
+                for (let i = 0; i < neq; i++) u0[i] *= s
+            }
+        } else if (zv_index.kontroll >= 0) {
+            k_ref = zv_index.kontroll; j_ref = z.kontroll_richtung
+        } else {
+            let best = 0.0
+            for (let k = 0; k < nnodes; k++) for (let j = 0; j < 2; j++) {
+                const ieq = node[k].L[j]
+                if (ieq >= 0 && Math.abs(u0[ieq]) > best) { best = Math.abs(u0[ieq]); k_ref = k; j_ref = j }
+            }
+        }
+        for (let n = 0; n < nm; n++) {
+            let s = 0.0
+            for (let i = 0; i < neq; i++) s += Mphi[n][i] * u0[i]
+            q0[n] = s / modal.m[n]
+        }
+        if (k_ref >= 0) {
+            const ieq = node[k_ref].L[j_ref]
+            let um = 0.0
+            if (ieq >= 0) for (let n = 0; n < nm; n++) um += phi[n][ieq] * q0[n]
+            anfang = { stat: ieq >= 0 ? u0[ieq] : 0.0, modal: um, knoten: k_ref, richtung: j_ref }
+        }
+    }
+
+    // modale Antworten
+    const q: Float64Array[] = []
+    const p = new Float64Array(nt)
+    for (let n = 0; n < nm; n++) {
+        let fP = 0.0
+        if (P) for (let i = 0; i < neq; i++) fP += phi[n][i] * P[i]
+        for (let i = 0; i < nt; i++) {
+            let w = 0.0
+            if (f) w += fP * f[i]
+            if (agx) w -= modal.Lx[n] * agx[i]
+            if (agz) w -= modal.Lz[n] * agz[i]
+            p[i] = w / modal.m[n]
+        }
+        q.push(nj_antwort(omega[n], xi[n], dt, p, q0[n], 0.0))
+    }
+
+    // modale Stabendgrößen und Lagerkräfte aus K phi_n (ohne Elementlasten: Lastfall 0)
+    R_internal = new Array(neq).fill(0.0)
+    const nst = nelem_Balken
+    const FLm: number[][][] = []                  // [n][Element][6]
+    const RLm: number[][][] = []                  // [n][Knoten][3]
+    const Vxm: number[] = [], Vzm: number[] = []
+    const gelagert = (k: number, j: number) => node[k].L_org[j] !== 0
+    for (let n = 0; n < nm; n++) {
+        for (let i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
+        const FL: number[][] = []
+        const federkraft = new Map<number, number[]>()
+        for (let ielem = 0; ielem < nelemTotal; ielem++) {
+            if (!el[ielem].isActive) { if (ielem < nst) FL.push([0, 0, 0, 0, 0, 0]); continue }
+            const F = el[ielem].berechneInterneKraefte(ielem, 0, 0, phi[n]) as number[]
+            if (ielem < nst) {
+                if (el[ielem].neqe === 4) FL.push([F[0], F[1], 0.0, F[2], F[3], 0.0])
+                else FL.push([F[0], F[1], F[2], F[3], F[4], F[5]])
+            }
+            if (ielem >= nelem_Balken + nelem_koppelfedern) federkraft.set(ielem, [F[0], F[1], F[2]])
+            el[ielem].berechneLagerkraefte()
+        }
+        for (const [iFeder, F] of federkraft) {
+            const nodi = el[iFeder].nod
+            for (let j = 0; j < 3; j++) if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = F[j]
+        }
+        const RL: number[][] = []
+        let vx = 0.0, vz = 0.0
+        for (let k = 0; k < nnodes; k++) {
+            const r = [0, 1, 2].map((j) => gelagert(k, j) ? lagerkraft[k][j] : 0.0)
+            RL.push(r)
+            vx += node[k].co * r[0] + node[k].si * r[1]
+            vz += -node[k].si * r[0] + node[k].co * r[1]
+        }
+        FLm.push(FL); RLm.push(RL); Vxm.push(vx); Vzm.push(vz)
+    }
+
+    // Überlagerung und Extremwerte
+    const knoten: TExtrem[][] = Array.from({ length: nnodes }, () => [extrem_neu(), extrem_neu(), extrem_neu()])
+    const lager: (TExtrem | null)[][] = Array.from({ length: nnodes }, (_, k) => [0, 1, 2].map((j) => gelagert(k, j) ? extrem_neu() : null))
+    const stab: TExtrem[][] = Array.from({ length: nst }, () => [0, 1, 2, 3, 4, 5].map(() => extrem_neu()))
+    const Vx = new Float64Array(nt), Vz = new Float64Array(nt)
+    const u = new Float64Array(neq)
+    const qi = new Float64Array(nm)
+    for (let i = 0; i < nt; i++) {
+        const ti = t[i]
+        for (let n = 0; n < nm; n++) qi[n] = q[n][i]
+        u.fill(0.0)
+        for (let n = 0; n < nm; n++) {
+            const qn = qi[n], ph = phi[n]
+            if (qn !== 0.0) for (let e = 0; e < neq; e++) u[e] += ph[e] * qn
+        }
+        for (let k = 0; k < nnodes; k++) {
+            for (let j = 0; j < 3; j++) {
+                const ieq = node[k].L[j]
+                extrem_dazu(knoten[k][j], ieq >= 0 ? u[ieq] : 0.0, ti)
+                const lg = lager[k][j]
+                if (lg) {
+                    let s = 0.0
+                    for (let n = 0; n < nm; n++) s += RLm[n][k][j] * qi[n]
+                    extrem_dazu(lg, s, ti)
+                }
+            }
+        }
+        for (let e = 0; e < nst; e++) {
+            if (!el[e].isActive) continue
+            for (let c = 0; c < 6; c++) {
+                let s = 0.0
+                for (let n = 0; n < nm; n++) s += FLm[n][e][c] * qi[n]
+                extrem_dazu(stab[e][c], s, ti)
+            }
+        }
+        let vx = 0.0, vz = 0.0
+        for (let n = 0; n < nm; n++) { vx += Vxm[n] * qi[n]; vz += Vzm[n] * qi[n] }
+        Vx[i] = vx; Vz[i] = vz
+    }
+
+    // Kontrollknoten: angegeben oder die größte Verschiebung
+    let kk = zv_index.kontroll, kr = z.kontroll_richtung
+    if (kk < 0) {
+        let best = -1.0
+        for (let k = 0; k < nnodes; k++) for (let j = 0; j < 2; j++) {
+            const w = Math.max(Math.abs(knoten[k][j].max), Math.abs(knoten[k][j].min))
+            if (w > best * (1.0 + 1e-9)) { best = w; kk = k; kr = j }
+        }
+    }
+    const u_k = new Float64Array(nt)
+    const ieq_k = kk >= 0 ? node[kk].L[kr] : -1
+    if (ieq_k >= 0) {
+        for (let n = 0; n < nm; n++) {
+            const ph = phi[n][ieq_k], qn = q[n]
+            for (let i = 0; i < nt; i++) u_k[i] += ph * qn[i]
+        }
+    }
+
+    set_zv_erg({
+        t: t, agx: agx, agz: agz, ugx: ugx, ugz: ugz, f: f, u_k: u_k, Vx: Vx, Vz: Vz,
+        kontroll_knoten: kk, kontroll_richtung: kr, xi: xi, knoten: knoten, lager: lager, stab: stab,
+        anfang: anfang, tabelle_k: Math.max(1, Math.round(z.tabelle_k))
+    })
 }
 
 //---------------------------------------------------------------------------------------------------------------

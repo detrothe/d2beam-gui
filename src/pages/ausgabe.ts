@@ -36,6 +36,7 @@ import {
 
 import { prot_eingabe } from "./prot_eingabe"
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
+import { dyn_modal, zv_erg, zeitverlauf, type TExtrem } from "./zeitverlauf"
 
 //---------------------------------------------------------------------------------------------------------------
 // Spalte „Extremwert“ im Tabellenkopf der Schnittgrößen: ohne Überschrift und ohne eigene Hintergrundfarbe
@@ -1740,6 +1741,27 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
 
 
 
+    // Stufe 5c: generalisierte Masse, Beteiligungsfaktoren und effektive modale Massen in x und z
+    const md = dyn_modal
+    if (md) {
+        const kopf = (text: string, title: string) => {
+            // @ts-ignore
+            const th = table.tHead.appendChild(document.createElement("th"));
+            th.innerHTML = text;
+            th.title = title
+            th.setAttribute("class", "table_cell_center");
+            row.appendChild(th);
+        }
+        kopf("m<sub>n</sub>", msg("generalisierte Masse m = φᵀ M φ (hängt von der Normierung der Eigenform ab)"))
+        kopf("Γ<sub>x</sub>", msg("Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in x"))
+        kopf("Γ<sub>z</sub>", msg("Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in z"))
+        kopf("M*<sub>x</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in x, in % der mitschwingenden Masse"))
+        kopf("M*<sub>z</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in z, in % der mitschwingenden Masse"))
+        kopf("ΣM*<sub>x</sub>&nbsp;[%]", msg("Summe der effektiven modalen Massen in x bis zu dieser Eigenform"))
+        kopf("ΣM*<sub>z</sub>&nbsp;[%]", msg("Summe der effektiven modalen Massen in z bis zu dieser Eigenform"))
+    }
+    let sum_x = 0.0, sum_z = 0.0
+
     for (i = 0; i < dyn_neigv; i++) {
 
         let newRow = table.insertRow(-1);
@@ -1759,6 +1781,33 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
         newText = document.createTextNode(myFormat(2 * Math.PI / dyn_omega[i], 2, 2));
         newCell.appendChild(newText);
         newCell.setAttribute("class", "table_cell_mitte");
+
+        if (md) {
+            const proz = (L: number, M: number) => (M > 0 ? L * L / md.m[i] / M * 100.0 : 0.0)
+            sum_x += proz(md.Lx[i], md.Mtot_x)
+            sum_z += proz(md.Lz[i], md.Mtot_z)
+            const Lmax = Math.max(...md.Lx.map(Math.abs), ...md.Lz.map(Math.abs))
+            const G = (L: number) => myFormat(Math.abs(L) <= 1e-9 * Lmax ? 0.0 : L / md.m[i], 3, 4)
+            const werte = [myFormat(md.m[i], 3, 4, 0), G(md.Lx[i]), G(md.Lz[i]),
+                myFormat(proz(md.Lx[i], md.Mtot_x), 2, 2), myFormat(proz(md.Lz[i], md.Mtot_z), 2, 2), myFormat(sum_x, 2, 2), myFormat(sum_z, 2, 2)]
+            for (const w of werte) {
+                newCell = newRow.insertCell(-1);
+                newCell.appendChild(document.createTextNode(w));
+                newCell.setAttribute("class", "table_cell_right");
+            }
+        }
+    }
+
+    if (md) {
+        const p = document.createElement("p");
+        p.innerHTML = msg('mitschwingende Masse') + ' M<sub>x</sub> = ' + myFormat(md.Mtot_x, 3, 3) + ' t, M<sub>z</sub> = ' + myFormat(md.Mtot_z, 3, 3) + ' t; '
+            + msg('Normierung') + ': ' + (zeitverlauf.normierung === 'max' ? msg('größte Verschiebung = 1') : msg('generalisierte Masse m = 1'))
+        newDiv?.appendChild(p);
+        if (zv_erg && ((md.Mtot_x > 0 && sum_x < 90.0 && zv_erg.agx) || (md.Mtot_z > 0 && sum_z < 90.0 && zv_erg.agz))) {
+            const h = document.createElement("p");
+            h.innerHTML = msg('Hinweis: die Summe der effektiven modalen Massen in Bebenrichtung ist kleiner als 90 %, eventuell mehr Eigenformen berücksichtigen.')
+            newDiv?.appendChild(h);
+        }
     }
 
 
@@ -1840,4 +1889,253 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
         }
     }
 
+
+    ausgabe_zeitverlauf(newDiv)
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zv_kontroll_text(): string {
+    //-------------------------------------------------------------------------------------------------------
+    const z = zv_erg
+    if (!z || z.kontroll_knoten < 0) return '-'
+    return ['u', 'w', 'φ'][z.kontroll_richtung] + ' ' + msg(str`Knoten ${z.kontroll_knoten + 1}`)
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeitverlauf_svg(B: number, H: number, svg_attribute: string, mit_title = true): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Verschiebung des Kontrollknotens über t (Tab Ergebnisse und Ausdruck). Die Linie hat je Pixelspalte
+    // höchstens Minimum und Maximum (Spitzen bleiben erhalten), Punkte mit Tooltip in gleichen Abständen sowie
+    // an Größt- und Kleinstwert.
+    const z = zv_erg
+    if (!z) return ''
+    const nt = z.t.length
+    const f = 1000.0
+    const einheit = z.kontroll_richtung === 2 ? 'mrad' : 'mm'
+    let imax = 0, imin = 0
+    for (let i = 1; i < nt; i++) { if (z.u_k[i] > z.u_k[imax]) imax = i; if (z.u_k[i] < z.u_k[imin]) imin = i }
+    const umax = Math.max(z.u_k[imax] * f, 0), umin = Math.min(z.u_k[imin] * f, 0)
+    // linker Rand so breit wie die längste Achsbeschriftung (Schrift 12 px, etwa 7 px je Zeichen)
+    const rl = Math.max(50, 12 + 7 * Math.max(myFormat(umax, 2, 3).length, myFormat(umin, 2, 3).length)), rr = 15, ro = 28, ru = 40
+    const tend = z.t[nt - 1] || 1.0
+    const du = (umax - umin) || 1.0
+    const X = (t: number) => rl + t / tend * (B - rl - rr)
+    const Y = (u: number) => H - ru - (u - umin) / du * (H - ro - ru)
+    // Linie
+    const pts: string[] = []
+    const breite = B - rl - rr
+    if (nt <= 4 * breite) {
+        for (let i = 0; i < nt; i++) pts.push(X(z.t[i]).toFixed(1) + ',' + Y(z.u_k[i] * f).toFixed(1))
+    } else {
+        let spalte = -1, lo = 0, hi = 0, ilo = 0, ihi = 0
+        const raus = () => {
+            if (spalte < 0) return
+            const [a, b] = ilo < ihi ? [lo, hi] : [hi, lo]
+            pts.push((rl + spalte + 0.5).toFixed(1) + ',' + Y(a).toFixed(1), (rl + spalte + 0.5).toFixed(1) + ',' + Y(b).toFixed(1))
+        }
+        for (let i = 0; i < nt; i++) {
+            const s = Math.min(breite - 1, Math.floor(z.t[i] / tend * breite))
+            const w = z.u_k[i] * f
+            if (s !== spalte) { raus(); spalte = s; lo = hi = w; ilo = ihi = i }
+            else { if (w < lo) { lo = w; ilo = i } if (w > hi) { hi = w; ihi = i } }
+        }
+        raus()
+    }
+    // Punkte mit Tooltip
+    const schritt = Math.max(1, Math.ceil(nt / 300))
+    const idx = new Set<number>()
+    for (let i = 0; i < nt; i += schritt) idx.add(i)
+    idx.add(nt - 1); idx.add(imax); idx.add(imin)
+    const liste = Array.from(idx).sort((a, b) => a - b)
+    const tip = (i: number) => 't = ' + myFormat(z.t[i], 3, 4) + ' s, ' + zv_kontroll_text() + ' = ' + myFormat(z.u_k[i] * f, 3, 3) + ' ' + einheit
+    const r_punkt = liste.length > 120 ? 1.2 : 2.0
+    return `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
+        <line x1="${rl}" y1="${ro}" x2="${rl}" y2="${H - ru}" stroke="#888"/>
+        <polyline points="${pts.join(' ')}" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+        ${liste.map((i) => `<circle class="kurvenpunkt" data-tip="${tip(i)}" cx="${X(z.t[i]).toFixed(1)}" cy="${Y(z.u_k[i] * f).toFixed(1)}" r="${i === imax || i === imin ? 3.5 : r_punkt}"
+            fill="${i === imax || i === imin ? '#d02020' : '#1f5fbf'}">${mit_title ? `<title>${tip(i)}</title>` : ''}</circle>`).join('')}
+        <text x="${rl - 6}" y="${Y(umax) + 4}" text-anchor="end" font-size="12">${myFormat(umax, 2, 3)}</text>
+        ${Math.abs(Y(umin) - Y(0)) > 14 ? `<text x="${rl - 6}" y="${Y(umin) + 4}" text-anchor="end" font-size="12">${myFormat(umin, 2, 3)}</text>` : ''}
+        ${Math.abs(Y(umax) - Y(0)) > 14 && Math.abs(Y(umin) - Y(0)) > 14 ? `<text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>` : ''}
+        <text x="${rl + 4}" y="16" text-anchor="start" font-size="13">${zv_kontroll_text()} [${einheit}]</text>
+        <text x="${X(0)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">0</text>
+        <text x="${X(tend)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(tend, 0, 3)}</text>
+        <text x="${(B + rl) / 2}" y="${H - 6}" text-anchor="middle" font-size="13">t [s]</text>
+    </svg>`
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeitverlauf_ergebnistext(): string[] {
+    //-------------------------------------------------------------------------------------------------------
+    const z = zv_erg
+    if (!z) return []
+    const einheit = z.kontroll_richtung === 2 ? ' mrad' : ' mm'
+    let imax = 0, imin = 0
+    for (let i = 1; i < z.t.length; i++) { if (z.u_k[i] > z.u_k[imax]) imax = i; if (z.u_k[i] < z.u_k[imin]) imin = i }
+    return [
+        'max ' + zv_kontroll_text() + ' = ' + myFormat(z.u_k[imax] * 1000.0, 3, 3) + einheit + ' ' + msg('bei') + ' t = ' + myFormat(z.t[imax], 3, 4) + ' s',
+        'min ' + zv_kontroll_text() + ' = ' + myFormat(z.u_k[imin] * 1000.0, 3, 3) + einheit + ' ' + msg('bei') + ' t = ' + myFormat(z.t[imin], 3, 4) + ' s'
+    ]
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
+    //-------------------------------------------------------------------------------------------------------
+    // Stufe 5c: Zeitverlauf am Kontrollknoten, Extremwerte der Knotenverschiebungen, Lagerreaktionen und
+    // Stabendgrößen mit Zeitpunkt
+    const z = zv_erg
+    if (!z) return
+    const fk = faktor_einheit_kraft
+    const absatz = (html: string) => { const p = document.createElement("p"); p.innerHTML = html; newDiv?.appendChild(p); }
+    const tabelle = (kopf: [string, string][], zeilen: string[][]) => {
+        const table = document.createElement("TABLE") as HTMLTableElement;
+        table.setAttribute("class", "output_table");
+        table.style.border = 'none';
+        newDiv?.appendChild(table);
+        const row = table.createTHead().insertRow();
+        for (const [text, title] of kopf) {
+            const th = document.createElement("th");
+            th.innerHTML = text;
+            th.title = title;
+            th.setAttribute("class", "table_cell_center");
+            row.appendChild(th);
+        }
+        for (const zeile of zeilen) {
+            const r = table.insertRow(-1);
+            zeile.forEach((w, j) => {
+                const c = r.insertCell(-1);
+                c.appendChild(document.createTextNode(w));
+                c.setAttribute("class", j === 0 ? "table_cell_center" : "table_cell_right");
+            });
+        }
+    }
+    const mit_phi = System === 0
+    // Rundungsreste (z. B. -0,000 bei Größen, die nicht angeregt werden) relativ zum Größtwert der Art unterdrücken
+    const groesst = (werte: number[]) => werte.reduce((m, x) => (Number.isFinite(x) ? Math.max(m, Math.abs(x)) : m), 0.0)
+    const ext_werte = (e: TExtrem | null) => (e ? [e.max, e.min] : [])
+    const s_u = groesst(z.knoten.flatMap((k) => [...ext_werte(k[0]), ...ext_werte(k[1])]).concat(Array.from(z.u_k)))
+    const s_phi = groesst(z.knoten.flatMap((k) => ext_werte(k[2])))
+    const s_F = groesst(z.stab.flatMap((st) => st.flatMap(ext_werte)).concat(z.lager.flatMap((l) => l.flatMap(ext_werte))).concat(Array.from(z.Vx), Array.from(z.Vz)))
+    const rein = (x: number, s: number) => (Math.abs(x) <= 1e-7 * s ? 0.0 : x)
+    const fmt_t = (t: number) => myFormat(t, 3, 4)
+    const fmt_u = (u: number, s = s_u) => myFormat(rein(u, s) * 1000.0, 3, 3)
+    const fmt_F = (F: number) => myFormat(rein(F, s_F) * fk, 2, 3)
+    const fmt_w = (w: number, s: number) => myFormat(rein(w, s), 3, 4)
+    // Extremwert und Zeitpunkt; ist die Größe überall null, steht beim Zeitpunkt ein Strich
+    const ext = (e: TExtrem, f: (x: number) => string, s: number): string[] => [
+        f(e.max), rein(e.max, s) === 0.0 ? '-' : fmt_t(e.tmax), f(e.min), rein(e.min, s) === 0.0 ? '-' : fmt_t(e.tmin)]
+
+    absatz("<b>" + msg('Zeitverlauf') + "</b>")
+    absatz('Δt = ' + myFormat(z.t[1] - z.t[0], 0, 6) + ' s, ' + msg('Dauer') + ' ' + myFormat(z.t[z.t.length - 1], 0, 4) + ' s, '
+        + (z.t.length - 1) + ' ' + msg('Zeitschritte') + '; ξ = ' + z.xi.map((x) => myFormat(x * 100.0, 1, 2)).join('; ') + ' %')
+    if (z.anfang) {
+        const a = z.anfang
+        const e = a.richtung === 2 ? ' mrad' : ' mm'
+        absatz(msg('Anfangsverformung') + ' ' + ['u', 'w', 'φ'][a.richtung] + ' ' + msg(str`Knoten ${a.knoten + 1}`) + ': ' + msg('statisch') + ' '
+            + myFormat(a.stat * 1000.0, 3, 3) + e + ', ' + msg('mit den Eigenformen') + ' ' + myFormat(a.modal * 1000.0, 3, 3) + e
+            + (a.stat !== 0 ? ' (' + myFormat(a.modal / a.stat * 100.0, 1, 2) + ' %)' : ''))
+    }
+    for (const t of zeitverlauf_ergebnistext()) absatz(t)
+    {
+        const summe = (w: Float64Array) => {
+            let imax = 0, imin = 0
+            for (let i = 1; i < w.length; i++) { if (w[i] > w[imax]) imax = i; if (w[i] < w[imin]) imin = i }
+            if (rein(w[imax], s_F) === 0.0 && rein(w[imin], s_F) === 0.0) return '0'
+            return msg('max') + ' ' + fmt_F(w[imax]) + ' ' + einheit_kraft + ' (t = ' + fmt_t(z.t[imax]) + ' s), ' + msg('min') + ' ' + fmt_F(w[imin]) + ' ' + einheit_kraft + ' (t = ' + fmt_t(z.t[imin]) + ' s)'
+        }
+        absatz(msg('Summe der Lagerkräfte') + ' ΣA<sub>x</sub>: ' + summe(z.Vx))
+        absatz(msg('Summe der Lagerkräfte') + ' ΣA<sub>z</sub>: ' + summe(z.Vz))
+    }
+
+    // Zeitverlauf am Kontrollknoten
+    {
+        absatz("<b>" + msg('Zeitverlauf am Kontrollknoten') + "</b> (" + msg(str`jeder ${z.tabelle_k}. Zeitschritt`) + ")")
+        const e = z.kontroll_richtung === 2 ? 'mrad' : 'mm'
+        const kopf: [string, string][] = [['t&nbsp;[s]', msg('Zeit')]]
+        if (z.agx) kopf.push(['a<sub>gx</sub>&nbsp;[m/s²]', msg('Bodenbeschleunigung in x')])
+        if (z.agz) kopf.push(['a<sub>gz</sub>&nbsp;[m/s²]', msg('Bodenbeschleunigung in z')])
+        if (z.ugx) kopf.push(['u<sub>gx</sub>&nbsp;[mm]', msg('Bodenverschiebung in x (Aufzeichnung)')])
+        if (z.ugz) kopf.push(['u<sub>gz</sub>&nbsp;[mm]', msg('Bodenverschiebung in z (Aufzeichnung)')])
+        if (z.f) kopf.push(['f', msg('Zeitfunktion der Kraftanregung')])
+        kopf.push([zv_kontroll_text() + '&nbsp;[' + e + ']', msg('Verschiebung des Kontrollknotens relativ zum Boden')])
+        kopf.push(['ΣA<sub>x</sub>&nbsp;[' + einheit_kraft + ']', msg('Summe der Lagerkräfte in globaler x-Richtung (positiv in negativer x-Richtung)')])
+        kopf.push(['ΣA<sub>z</sub>&nbsp;[' + einheit_kraft + ']', msg('Summe der Lagerkräfte in globaler z-Richtung (positiv in negativer z-Richtung)')])
+        const zeilen: string[][] = []
+        const s_agx = groesst(Array.from(z.agx ?? [])), s_agz = groesst(Array.from(z.agz ?? []))
+        const s_ugx = groesst(Array.from(z.ugx ?? [])), s_ugz = groesst(Array.from(z.ugz ?? [])), s_f = groesst(Array.from(z.f ?? []))
+        for (let i = 0; i < z.t.length; i += z.tabelle_k) {
+            const r = [fmt_t(z.t[i])]
+            if (z.agx) r.push(fmt_w(z.agx[i], s_agx))
+            if (z.agz) r.push(fmt_w(z.agz[i], s_agz))
+            if (z.ugx) r.push(fmt_u(z.ugx[i], s_ugx))
+            if (z.ugz) r.push(fmt_u(z.ugz[i], s_ugz))
+            if (z.f) r.push(fmt_w(z.f[i], s_f))
+            r.push(fmt_u(z.u_k[i], z.kontroll_richtung === 2 ? s_phi : s_u), fmt_F(z.Vx[i]), fmt_F(z.Vz[i]))
+            zeilen.push(r)
+        }
+        tabelle(kopf, zeilen)
+    }
+
+    // Extremwerte der Knotenverschiebungen
+    {
+        absatz("<b>" + msg('Extremwerte der Knotenverschiebungen') + "</b> " + msg('(relativ zum Boden, im Knoten-Koordinatensystem)'))
+        const kopf: [string, string][] = [['Node No', msg('Knotennummer')]]
+        const namen = mit_phi ? [['u', 'mm'], ['w', 'mm'], ['φ', 'mrad']] : [['u', 'mm'], ['w', 'mm']]
+        for (const [g, e] of namen) {
+            kopf.push(['max ' + g + '&nbsp;[' + e + ']', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
+                ['min ' + g + '&nbsp;[' + e + ']', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
+        }
+        const zeilen = z.knoten.map((k, i) => {
+            const r = [String(i + 1)]
+            for (let j = 0; j < namen.length; j++) r.push(...ext(k[j], (x) => fmt_u(x, j === 2 ? s_phi : s_u), j === 2 ? s_phi : s_u))
+            return r
+        })
+        tabelle(kopf, zeilen)
+    }
+
+    // Extremwerte der Lagerreaktionen
+    {
+        const namen = mit_phi ? [["A<sub>x'</sub>", einheit_kraft], ["A<sub>z'</sub>", einheit_kraft], ['M<sub>y</sub>', einheit_kraft + 'm']]
+            : [["A<sub>x'</sub>", einheit_kraft], ["A<sub>z'</sub>", einheit_kraft]]
+        const zeilen: string[][] = []
+        z.lager.forEach((l, i) => {
+            if (!l.slice(0, namen.length).some((e) => e !== null)) return
+            const r = [String(i + 1)]
+            for (let j = 0; j < namen.length; j++) {
+                const e = l[j] as TExtrem | null
+                if (e) r.push(...ext(e, fmt_F, s_F))
+                else r.push('-', '', '-', '')
+            }
+            zeilen.push(r)
+        })
+        if (zeilen.length > 0) {
+            absatz("<b>" + msg('Extremwerte der Lagerreaktionen') + "</b> " + msg('im Knoten-Koordinatensystem'))
+            const kopf: [string, string][] = [['Node No', msg('Knotennummer')]]
+            for (const [g, e] of namen) {
+                kopf.push(['max ' + g + '&nbsp;[' + e + ']', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
+                    ['min ' + g + '&nbsp;[' + e + ']', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
+            }
+            tabelle(kopf, zeilen)
+        }
+    }
+
+    // Extremwerte der Stabendgrößen
+    {
+        absatz("<b>" + msg('Extremwerte der Stabendgrößen') + "</b>")
+        const kopf: [string, string][] = [['El No', msg('Stabnummer')], [msg('Größe'), msg('Stabendgröße (Gleichgewichtsschnittgrößen, Konvention wie bei den Stabendkräften)')],
+        ['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')]]
+        const groessen = ['Na', 'Va', 'Ma', 'Ne', 'Ve', 'Me']
+        const zeilen: string[][] = []
+        z.stab.forEach((s, ie) => {
+            if (!el[ie]?.isActive) return
+            const fachwerk = el[ie].neqe === 4
+            for (let c = 0; c < 6; c++) {
+                if ((fachwerk || !mit_phi) && (c === 2 || c === 5)) continue
+                const e = c === 2 || c === 5 ? ' [' + einheit_kraft + 'm]' : ' [' + einheit_kraft + ']'
+                zeilen.push([el_name(ie), groessen[c] + e, ...ext(s[c], fmt_F, s_F)])
+            }
+        })
+        tabelle(kopf, zeilen)
+    }
 }

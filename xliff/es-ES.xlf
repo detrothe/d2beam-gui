@@ -3473,6 +3473,530 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Schritte je Abschnitt</source>
   <target>pasos por tramo</target>
 </trans-unit>
+<trans-unit id="sa9d474278dc1047e">
+  <source>Zeitverlaufskurve</source>
+  <target>Curva de historia temporal</target>
+</trans-unit>
+<trans-unit id="s2d1be7cb44949bca">
+  <source>Bodenbeschleunigung</source>
+  <target>Aceleración del suelo</target>
+</trans-unit>
+<trans-unit id="s504d89b92c9edf50">
+  <source>Datei</source>
+  <target>Archivo</target>
+</trans-unit>
+<trans-unit id="s383d6f4aabe4d579">
+  <source>Kraft</source>
+  <target>Fuerza</target>
+</trans-unit>
+<trans-unit id="sf6c515aff804befd">
+  <source>Ausschwingen aus Lf</source>
+  <target>Vibración libre desde CC</target>
+</trans-unit>
+<trans-unit id="s7a6b4aea97b2da2a">
+  <source>keine Anregung</source>
+  <target>sin excitación</target>
+</trans-unit>
+<trans-unit id="sa10e902514970d78">
+  <source>Sprung</source>
+  <target>Escalón</target>
+</trans-unit>
+<trans-unit id="s018fa031e495a8ae">
+  <source>Rechteckimpuls</source>
+  <target>Impulso rectangular</target>
+</trans-unit>
+<trans-unit id="s57b0d23ff4c0b7b2">
+  <source>Halbsinusimpuls</source>
+  <target>Impulso semisinusoidal</target>
+</trans-unit>
+<trans-unit id="seb636eb5d03b7161">
+  <source>Sinus</source>
+  <target>Seno</target>
+</trans-unit>
+<trans-unit id="s79e9876b49934a0a">
+  <source>Tabelle</source>
+  <target>Tabla</target>
+</trans-unit>
+<trans-unit id="sb8e8e4f5bc32cc6d">
+  <source>Normierung der Eigenformen:</source>
+  <target>Normalización de las formas modales:</target>
+</trans-unit>
+<trans-unit id="s73ae8f613ab68846">
+  <source>Zeitverlauf (linear, modale Superposition)</source>
+  <target>Historia temporal (lineal, superposición modal)</target>
+</trans-unit>
+<trans-unit id="s04e3d3c771b4be7e">
+  <source>Zeitverlauf berechnen</source>
+  <target>Calcular historia temporal</target>
+</trans-unit>
+<trans-unit id="s3468a6ed87fd11ff">
+  <source>Zeitverlauf bearbeiten</source>
+  <target>Editar historia temporal</target>
+</trans-unit>
+<trans-unit id="s3871395a7b37cc94">
+  <source>Die Bewegungsgleichung wird mit den Eigenformen entkoppelt, jede Eigenform wird als Einmassenschwinger exakt gelöst (Nigam-Jennings, Anregung zwischen den Zeitschritten linear) und die Antworten werden überlagert. Gerechnet wird linear: Federgelenke und Knotenfedern mit ihrer Anfangssteifigkeit. Mehrere Anregungen wirken gleichzeitig.</source>
+  <target>La ecuación del movimiento se desacopla con las formas modales, cada modo se resuelve exactamente como oscilador de un grado de libertad (Nigam-Jennings, excitación lineal entre los pasos de tiempo) y las respuestas se superponen. El cálculo es lineal: articulaciones elásticas y resortes nodales con su rigidez inicial. Varias excitaciones actúan simultáneamente.</target>
+</trans-unit>
+<trans-unit id="s018a6ee9b94b3561">
+  <source>Zeitschritt Δt [s]</source>
+  <target>Paso de tiempo Δt [s]</target>
+</trans-unit>
+<trans-unit id="s8c5ff47e75f570c3">
+  <source>Dauer [s]</source>
+  <target>Duración [s]</target>
+</trans-unit>
+<trans-unit id="s7bc8ecf973dffb24">
+  <source>Tabelle: jeder k-te Zeitschritt</source>
+  <target>Tabla: cada k-ésimo paso de tiempo</target>
+</trans-unit>
+<trans-unit id="s73d6661d9ed6f57a">
+  <source>Dämpfung</source>
+  <target>Amortiguamiento</target>
+</trans-unit>
+<trans-unit id="saf65b8a5fbada97d">
+  <source>einheitlich</source>
+  <target>uniforme</target>
+</trans-unit>
+<trans-unit id="s732096b4f08b77ee">
+  <source>je Eigenform</source>
+  <target>por modo</target>
+</trans-unit>
+<trans-unit id="se2fac832e4f5a152">
+  <source>Fehlende Werte: der letzte Wert gilt für alle weiteren Eigenformen.</source>
+  <target>Valores que faltan: el último valor se aplica a todos los modos siguientes.</target>
+</trans-unit>
+<trans-unit id="s8f89c516e21329a6">
+  <source>Je Eigenform ξ = α/(2ω) + βω/2.</source>
+  <target>Para cada modo ξ = α/(2ω) + βω/2.</target>
+</trans-unit>
+<trans-unit id="s41335750c5b7cb40">
+  <source>Anregung</source>
+  <target>Excitación</target>
+</trans-unit>
+<trans-unit id="sfd61bef2e5e76589">
+  <source>keine</source>
+  <target>ninguna</target>
+</trans-unit>
+<trans-unit id="sdc48456f9a27ae02">
+  <source>Generator</source>
+  <target>Generador</target>
+</trans-unit>
+<trans-unit id="sb5bdf75323b3d0ce">
+  <source>Aufzeichnung (Datei)</source>
+  <target>Registro (archivo)</target>
+</trans-unit>
+<trans-unit id="s0dba7822729e88e1">
+  <source>Amplitude [m/s²]</source>
+  <target>Amplitud [m/s²]</target>
+</trans-unit>
+<trans-unit id="s99cdac5fd9547910">
+  <source>Skalierungsfaktor</source>
+  <target>Factor de escala</target>
+</trans-unit>
+<trans-unit id="s1f3a8de1d0ff859f">
+  <source>Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.</source>
+  <target>Archivo de texto con columnas de números (separador espacio, tabulador, punto y coma o coma; las líneas con texto se omiten) o formato PEER (AT2, aceleración en g). A las aceleraciones en x y z puede pertenecer el desplazamiento del suelo (registros corregidos); se muestra para comparar. El factor de escala vale para aceleración y desplazamiento. Es preferible elegir el paso de tiempo Δt igual al paso de muestreo.</target>
+</trans-unit>
+<trans-unit id="s0b02dae211ab4484">
+  <source>Lastfall (0 = keine)</source>
+  <target>Caso de carga (0 = ninguno)</target>
+</trans-unit>
+<trans-unit id="sc6f3528d9a4ca584">
+  <source>Faktor f</source>
+  <target>Factor f</target>
+</trans-unit>
+<trans-unit id="sd5c000f6dc8d18da">
+  <source>Die Lasten des Lastfalls werden mit f(t) multipliziert.</source>
+  <target>Las cargas del caso de carga se multiplican por f(t).</target>
+</trans-unit>
+<trans-unit id="sd64a3be861fd7935">
+  <source>Ausschwingen aus einer Anfangsverformung</source>
+  <target>Vibración libre desde una deformación inicial</target>
+</trans-unit>
+<trans-unit id="s31ca27aadb4e8a94">
+  <source>Knoten (ID, optional)</source>
+  <target>Nudo (ID, opcional)</target>
+</trans-unit>
+<trans-unit id="s02ea0cf8ced5307c">
+  <source>Verformung dort [mm bzw. mrad]</source>
+  <target>Deformación allí [mm o mrad]</target>
+</trans-unit>
+<trans-unit id="sa6d9ed48596d33d8">
+  <source>Ausschwingversuch: der Lastfall wird statisch gerechnet, die Verformung aller Knoten ist der Anfangszustand, bei t = 0 wird die Last weggenommen. Mit Knoten und Verformung (ungleich 0) wird die Anfangsverformung so skaliert, dass der Knoten diese Verformung hat. Die Ausgabe zeigt, wie gut die gewählten Eigenformen die Anfangsverformung wiedergeben.</source>
+  <target>Ensayo de vibración libre: el caso de carga se calcula estáticamente, la deformación de todos los nudos es el estado inicial y en t = 0 se retira la carga. Con nudo y deformación (distinta de 0) la deformación inicial se escala de modo que el nudo tenga esa deformación. La salida muestra lo bien que los modos elegidos reproducen la deformación inicial.</target>
+</trans-unit>
+<trans-unit id="s0f21c5df76f956b5">
+  <source>Ausgabe</source>
+  <target>Salida</target>
+</trans-unit>
+<trans-unit id="sd6604bf3fbfc6536">
+  <source>Kontrollknoten: Verschiebung für die Zeitverlaufskurve und die Tabelle; leer = Knoten mit der größten Verschiebung. Verschiebungen relativ zum Boden.</source>
+  <target>Nudo de control: desplazamiento para la curva de historia temporal y la tabla; vacío = nudo con el mayor desplazamiento. Desplazamientos relativos al suelo.</target>
+</trans-unit>
+<trans-unit id="sb38230afe44e2931">
+  <source>Zeitfunktion</source>
+  <target>Función temporal</target>
+</trans-unit>
+<trans-unit id="sf8dc7e88214b5fc2">
+  <source>Periode T [s]</source>
+  <target>Periodo T [s]</target>
+</trans-unit>
+<trans-unit id="s208cd89a51011618">
+  <source>Dauer t_d [s]</source>
+  <target>Duración t_d [s]</target>
+</trans-unit>
+<trans-unit id="s634850492a2f649b">
+  <source>Anzahl Perioden</source>
+  <target>Número de periodos</target>
+</trans-unit>
+<trans-unit id="s84fc8129dc1b8979">
+  <source>Zeilen t; f</source>
+  <target>Líneas t; f</target>
+</trans-unit>
+<trans-unit id="s62e73b38a51ad952">
+  <source>Zwischen den Punkten linear, nach dem letzten Punkt bleibt der letzte Wert.</source>
+  <target>Lineal entre los puntos; después del último punto se mantiene el último valor.</target>
+</trans-unit>
+<trans-unit id="sc0897281029a452e">
+  <source>neu eingelesen</source>
+  <target>recién leído</target>
+</trans-unit>
+<trans-unit id="sb1bef994cac35d5e">
+  <source>Werte</source>
+  <target>valores</target>
+</trans-unit>
+<trans-unit id="sa77f8c80b587a225">
+  <source>keine Aufzeichnung eingelesen</source>
+  <target>ningún registro leído</target>
+</trans-unit>
+<trans-unit id="sf92637bcec4292ff">
+  <source>PEER-Format</source>
+  <target>Formato PEER</target>
+</trans-unit>
+<trans-unit id="s4fb2bf997a90e7d4">
+  <source>Beschleunigung in g</source>
+  <target>aceleración en g</target>
+</trans-unit>
+<trans-unit id="sdc2f1fc0d8e9dea8">
+  <source>Spalte</source>
+  <target>Columna</target>
+</trans-unit>
+<trans-unit id="s0df1bab095658a72">
+  <source>Spalten</source>
+  <target>columnas</target>
+</trans-unit>
+<trans-unit id="scf2f53e64c90628f">
+  <source>erste Zeile</source>
+  <target>primera línea</target>
+</trans-unit>
+<trans-unit id="s6173200840c9b7f5">
+  <source>konstanter Zeitschritt</source>
+  <target>paso de tiempo constante</target>
+</trans-unit>
+<trans-unit id="s2c78ce33949e1534">
+  <source>Abtastschritt [s]</source>
+  <target>Paso de muestreo [s]</target>
+</trans-unit>
+<trans-unit id="s629576c6b305d539">
+  <source>optional</source>
+  <target>opcional</target>
+</trans-unit>
+<trans-unit id="s55151eba9e8dbd01">
+  <source>Einheit der Beschleunigung</source>
+  <target>Unidad de la aceleración</target>
+</trans-unit>
+<trans-unit id="s663de145f406c9d7">
+  <source>Einheit der Verschiebung</source>
+  <target>Unidad del desplazamiento</target>
+</trans-unit>
+<trans-unit id="s9a14d51b1247e9bd">
+  <source>Bitte die Tabelle der Zeitfunktion als Zeilen „t; f“ mit steigenden Zeiten eingeben.</source>
+  <target>Introduzca la tabla de la función temporal como líneas «t; f» con tiempos crecientes.</target>
+</trans-unit>
+<trans-unit id="s306d7b974ddf1359">
+  <source>Bitte die Amplitude der Zeitfunktion als Zahl eingeben.</source>
+  <target>Introduzca la amplitud de la función temporal como número.</target>
+</trans-unit>
+<trans-unit id="s3bdbf1927786697b">
+  <source>Dauer bzw. Periode der Zeitfunktion müssen größer als null sein.</source>
+  <target>La duración o el periodo de la función temporal deben ser mayores que cero.</target>
+</trans-unit>
+<trans-unit id="sca824ab8770c35f7">
+  <source>Die Anzahl der Perioden muss größer als null sein.</source>
+  <target>El número de periodos debe ser mayor que cero.</target>
+</trans-unit>
+<trans-unit id="sd84e1e7d9db99cd4">
+  <source>In der Datei wurden keine Zahlenwerte gefunden.</source>
+  <target>No se encontraron valores numéricos en el archivo.</target>
+</trans-unit>
+<trans-unit id="s847e82eb9af9d725">
+  <source>Der Abtastschritt muss größer als null sein.</source>
+  <target>El paso de muestreo debe ser mayor que cero.</target>
+</trans-unit>
+<trans-unit id="s75daea8a5b0fca29">
+  <source>Die Zeiten in der Datei müssen ansteigen.</source>
+  <target>Los tiempos del archivo deben ser crecientes.</target>
+</trans-unit>
+<trans-unit id="s7d7e470307203d79">
+  <source>Bitte mindestens eine Spalte für die Bodenbeschleunigung (a_x oder a_z) wählen.</source>
+  <target>Seleccione al menos una columna para la aceleración del suelo (a_x o a_z).</target>
+</trans-unit>
+<trans-unit id="sb6f82b6cdd2521ae">
+  <source>Der Zeitschritt muss größer als null sein.</source>
+  <target>El paso de tiempo debe ser mayor que cero.</target>
+</trans-unit>
+<trans-unit id="s6e445e518790f027">
+  <source>Die Dauer muss mindestens einen Zeitschritt lang sein.</source>
+  <target>La duración debe ser al menos un paso de tiempo.</target>
+</trans-unit>
+<trans-unit id="sc6783e3fe5a4368a">
+  <source>Höchstens 1 000 000 Zeitschritte.</source>
+  <target>Como máximo 1 000 000 pasos de tiempo.</target>
+</trans-unit>
+<trans-unit id="s9c0c00ed70df72c6">
+  <source>k muss mindestens 1 sein.</source>
+  <target>k debe ser al menos 1.</target>
+</trans-unit>
+<trans-unit id="s2070fac91eb296fd">
+  <source>ξ muss zwischen 0 und 100 % liegen.</source>
+  <target>ξ debe estar entre 0 y 100 %.</target>
+</trans-unit>
+<trans-unit id="sc645faafc9a7db30">
+  <source>Bitte die Dämpfungsgrade als Zahlen zwischen 0 und 100 eingeben, durch ; getrennt.</source>
+  <target>Introduzca los coeficientes de amortiguamiento como números entre 0 y 100, separados por ;.</target>
+</trans-unit>
+<trans-unit id="s7822211d35bc819b">
+  <source>α und β dürfen nicht negativ sein.</source>
+  <target>α y β no pueden ser negativos.</target>
+</trans-unit>
+<trans-unit id="s2919ef02ad963c0b">
+  <source>Bitte eine Datei mit der Aufzeichnung wählen.</source>
+  <target>Elija un archivo con el registro.</target>
+</trans-unit>
+<trans-unit id="sce7929102cbe1af7">
+  <source>Bitte den Skalierungsfaktor als Zahl eingeben.</source>
+  <target>Introduzca el factor de escala como número.</target>
+</trans-unit>
+<trans-unit id="sc53397b9e6d4b036">
+  <source>Der Lastfall ist eine Zahl ab 0.</source>
+  <target>El caso de carga es un número a partir de 0.</target>
+</trans-unit>
+<trans-unit id="s4707b73ae12386ce">
+  <source>Die Knoten-ID ist eine Zahl größer null oder bleibt leer.</source>
+  <target>El ID del nudo es un número mayor que cero o queda vacío.</target>
+</trans-unit>
+<trans-unit id="s1be635a93cf8fbca">
+  <source>generalisierte Masse m = φᵀ M φ (hängt von der Normierung der Eigenform ab)</source>
+  <target>masa generalizada m = φᵀ M φ (depende de la normalización de la forma modal)</target>
+</trans-unit>
+<trans-unit id="s530ca505cad67bd6">
+  <source>Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in x</source>
+  <target>factor de participación Γ = φᵀ M r / m para movimiento del suelo en x</target>
+</trans-unit>
+<trans-unit id="s530ca305cad67870">
+  <source>Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in z</source>
+  <target>factor de participación Γ = φᵀ M r / m para movimiento del suelo en z</target>
+</trans-unit>
+<trans-unit id="s4a6d7ed261b42061">
+  <source>effektive modale Masse (φᵀ M r)² / m in x, in % der mitschwingenden Masse</source>
+  <target>masa modal efectiva (φᵀ M r)² / m en x, en % de la masa participante</target>
+</trans-unit>
+<trans-unit id="sae8063de0eb8ab5f">
+  <source>effektive modale Masse (φᵀ M r)² / m in z, in % der mitschwingenden Masse</source>
+  <target>masa modal efectiva (φᵀ M r)² / m en z, en % de la masa participante</target>
+</trans-unit>
+<trans-unit id="sb4d41bb865b3dd31">
+  <source>Summe der effektiven modalen Massen in x bis zu dieser Eigenform</source>
+  <target>suma de las masas modales efectivas en x hasta este modo</target>
+</trans-unit>
+<trans-unit id="s21079d88298c3143">
+  <source>Summe der effektiven modalen Massen in z bis zu dieser Eigenform</source>
+  <target>suma de las masas modales efectivas en z hasta este modo</target>
+</trans-unit>
+<trans-unit id="sc95dd2639aabe9b9">
+  <source>mitschwingende Masse</source>
+  <target>masa participante</target>
+</trans-unit>
+<trans-unit id="s06718db4b930b2a7">
+  <source>Normierung</source>
+  <target>Normalización</target>
+</trans-unit>
+<trans-unit id="s13f8fe81a1a1b799">
+  <source>größte Verschiebung = 1</source>
+  <target>mayor desplazamiento = 1</target>
+</trans-unit>
+<trans-unit id="s3333c3a90c65013e">
+  <source>generalisierte Masse m = 1</source>
+  <target>masa generalizada m = 1</target>
+</trans-unit>
+<trans-unit id="s785ace5c000988cd">
+  <source>Hinweis: die Summe der effektiven modalen Massen in Bebenrichtung ist kleiner als 90 %, eventuell mehr Eigenformen berücksichtigen.</source>
+  <target>Nota: la suma de las masas modales efectivas en la dirección del sismo es menor que el 90 %; considere más modos.</target>
+</trans-unit>
+<trans-unit id="s9f5ced3ed6af3e4e">
+  <source>Zeitverlauf</source>
+  <target>Historia temporal</target>
+</trans-unit>
+<trans-unit id="s5b97a3b933c21a72">
+  <source>Dauer</source>
+  <target>Duración</target>
+</trans-unit>
+<trans-unit id="s4cbb57c6b61eb357">
+  <source>Zeitschritte</source>
+  <target>pasos de tiempo</target>
+</trans-unit>
+<trans-unit id="sbf07d59a06cfa34b">
+  <source>mit den Eigenformen</source>
+  <target>con los modos</target>
+</trans-unit>
+<trans-unit id="s080f5119176d1ff9">
+  <source>max</source>
+  <target>máx</target>
+</trans-unit>
+<trans-unit id="s07f4431917564077">
+  <source>min</source>
+  <target>mín</target>
+</trans-unit>
+<trans-unit id="sf08e84497c21c992">
+  <source>Summe der Lagerkräfte</source>
+  <target>Suma de las reacciones</target>
+</trans-unit>
+<trans-unit id="sb0276667ac6a0032">
+  <source>Zeitverlauf am Kontrollknoten</source>
+  <target>Historia temporal en el nudo de control</target>
+</trans-unit>
+<trans-unit id="sda1c0ac4c0a30f4a">
+  <source>jeder <x id="0" equiv-text="${z.tabelle_k}"/>. Zeitschritt</source>
+  <target>cada <x id="0" equiv-text="${z.tabelle_k}"/>.º paso de tiempo</target>
+</trans-unit>
+<trans-unit id="s4968d46d3600a995">
+  <source>Zeit</source>
+  <target>Tiempo</target>
+</trans-unit>
+<trans-unit id="sa68b03491fff4ef1">
+  <source>Bodenbeschleunigung in x</source>
+  <target>Aceleración del suelo en x</target>
+</trans-unit>
+<trans-unit id="sa68b01491fff4b8b">
+  <source>Bodenbeschleunigung in z</source>
+  <target>Aceleración del suelo en z</target>
+</trans-unit>
+<trans-unit id="sf52b420949a0c209">
+  <source>Bodenverschiebung in x (Aufzeichnung)</source>
+  <target>Desplazamiento del suelo en x (registro)</target>
+</trans-unit>
+<trans-unit id="s2d6f2e59cb7100fb">
+  <source>Bodenverschiebung in z (Aufzeichnung)</source>
+  <target>Desplazamiento del suelo en z (registro)</target>
+</trans-unit>
+<trans-unit id="s2c51135e0a68f3e5">
+  <source>Zeitfunktion der Kraftanregung</source>
+  <target>Función temporal de la excitación por fuerza</target>
+</trans-unit>
+<trans-unit id="s68de241ebe5bbf94">
+  <source>Verschiebung des Kontrollknotens relativ zum Boden</source>
+  <target>Desplazamiento del nudo de control relativo al suelo</target>
+</trans-unit>
+<trans-unit id="s4dd780e48347d7ec">
+  <source>Summe der Lagerkräfte in globaler x-Richtung (positiv in negativer x-Richtung)</source>
+  <target>Suma de las reacciones en dirección x global (positiva en dirección x negativa)</target>
+</trans-unit>
+<trans-unit id="s9c2d1f4c81ce3850">
+  <source>Summe der Lagerkräfte in globaler z-Richtung (positiv in negativer z-Richtung)</source>
+  <target>Suma de las reacciones en dirección z global (positiva en dirección z negativa)</target>
+</trans-unit>
+<trans-unit id="sa36f22b054384d51">
+  <source>Extremwerte der Knotenverschiebungen</source>
+  <target>Valores extremos de los desplazamientos nodales</target>
+</trans-unit>
+<trans-unit id="sf16ff8cb24653be4">
+  <source>(relativ zum Boden, im Knoten-Koordinatensystem)</source>
+  <target>(relativos al suelo, en el sistema de coordenadas del nudo)</target>
+</trans-unit>
+<trans-unit id="s2c3cbd33bc5975af">
+  <source>Größtwert</source>
+  <target>Valor máximo</target>
+</trans-unit>
+<trans-unit id="sf96bacc63b16a00f">
+  <source>Zeitpunkt</source>
+  <target>Instante</target>
+</trans-unit>
+<trans-unit id="s2f0a51f18e041141">
+  <source>Extremwerte der Lagerreaktionen</source>
+  <target>Valores extremos de las reacciones</target>
+</trans-unit>
+<trans-unit id="s086627caeaa33e52">
+  <source>Extremwerte der Stabendgrößen</source>
+  <target>Valores extremos de los esfuerzos en los extremos de barra</target>
+</trans-unit>
+<trans-unit id="sf92deb8d18b590e2">
+  <source>Größe</source>
+  <target>Magnitud</target>
+</trans-unit>
+<trans-unit id="s589c180f0596881c">
+  <source>Stabendgröße (Gleichgewichtsschnittgrößen, Konvention wie bei den Stabendkräften)</source>
+  <target>Esfuerzo en extremo de barra (esfuerzos de equilibrio, convenio como en los esfuerzos de extremo)</target>
+</trans-unit>
+<trans-unit id="s98bdca39cb54ed41">
+  <source>Zeitverlauf: den Knoten mit der ID <x id="0" equiv-text="${id}"/> (<x id="1" equiv-text="${was}"/>) gibt es nicht</source>
+  <target>Historia temporal: el nudo con ID <x id="0" equiv-text="${id}"/> (<x id="1" equiv-text="${was}"/>) no existe</target>
+</trans-unit>
+<trans-unit id="s5caeb2e950148b24">
+  <source>Anfangsverformung</source>
+  <target>Deformación inicial</target>
+</trans-unit>
+<trans-unit id="s137ae43a95ba5d44">
+  <source>Kraftanregung</source>
+  <target>Excitación por fuerza</target>
+</trans-unit>
+<trans-unit id="s2bc71a796d92b55b">
+  <source>Zeitverlauf: den Lastfall <x id="0" equiv-text="${lf}"/> (<x id="1" equiv-text="${was}"/>) gibt es nicht</source>
+  <target>Historia temporal: el caso de carga <x id="0" equiv-text="${lf}"/> (<x id="1" equiv-text="${was}"/>) no existe</target>
+</trans-unit>
+<trans-unit id="s0cffe7166cb27168">
+  <source>Zeitverlauf: es ist keine Aufzeichnung der Bodenbeschleunigung eingelesen</source>
+  <target>Historia temporal: no se ha leído ningún registro de aceleración del suelo</target>
+</trans-unit>
+<trans-unit id="sc4d440bfca863dce">
+  <source>Hinweis: im Zeitverlauf ist keine Anregung gewählt (Bodenbeschleunigung, Kraft oder Anfangsverformung)</source>
+  <target>Nota: en la historia temporal no se ha elegido ninguna excitación (aceleración del suelo, fuerza o deformación inicial)</target>
+</trans-unit>
+<trans-unit id="s644ae249ded9df82">
+  <source>Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet</source>
+  <target>Historia temporal: no calculada porque el cálculo de valores propios no convergió</target>
+</trans-unit>
+<trans-unit id="sc271c8cd852c0ed1">
+  <source>Zeitverlauf: Zeitschritt bzw. Dauer ungültig (höchstens 1 000 000 Zeitschritte)</source>
+  <target>Historia temporal: paso de tiempo o duración no válidos (como máximo 1 000 000 pasos)</target>
+</trans-unit>
+<trans-unit id="s55fd75c7cef1fff6">
+  <source>Zeitverlauf: Eigenform <x id="0" equiv-text="${n + 1}"/> hat keine positive Eigenkreisfrequenz</source>
+  <target>Historia temporal: el modo <x id="0" equiv-text="${n + 1}"/> no tiene frecuencia circular propia positiva</target>
+</trans-unit>
+<trans-unit id="sfa85ae214b0455a2">
+  <source>Zeitverlauf: der Dämpfungsgrad der Eigenform <x id="0" equiv-text="${n + 1}"/> muss zwischen 0 und 100 % liegen (ist <x id="1" equiv-text="${myFormat(xi[n] * 100.0, 1, 2)}"/> %)</source>
+  <target>Historia temporal: el coeficiente de amortiguamiento del modo <x id="0" equiv-text="${n + 1}"/> debe estar entre 0 y 100 % (es <x id="1" equiv-text="${myFormat(xi[n] * 100.0, 1, 2)}"/> %)</target>
+</trans-unit>
+<trans-unit id="s405dfda486907bc5">
+  <source>Hinweis Zeitverlauf: der Zeitschritt <x id="0" equiv-text="${dt}"/> s ist größer als der Abtastschritt der Aufzeichnung (<x id="1" equiv-text="${myFormat(dt_min, 3, 5)}"/> s), Spitzen der Bodenbeschleunigung gehen verloren</source>
+  <target>Nota historia temporal: el paso de tiempo <x id="0" equiv-text="${dt}"/> s es mayor que el paso de muestreo del registro (<x id="1" equiv-text="${myFormat(dt_min, 3, 5)}"/> s), se pierden picos de la aceleración del suelo</target>
+</trans-unit>
+<trans-unit id="s7bababd15a248996">
+  <source>Hinweis Zeitverlauf: in der Aufzeichnung ist keine Bodenbeschleunigung zugeordnet</source>
+  <target>Nota historia temporal: en el registro no se ha asignado ninguna aceleración del suelo</target>
+</trans-unit>
+<trans-unit id="sed9b1ddb1b9d5cd4">
+  <source>Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall <x id="0" equiv-text="${z.kraft_lf}"/> werden nicht berücksichtigt</source>
+  <target>Nota historia temporal: las deformaciones nodales impuestas en el caso de carga <x id="0" equiv-text="${z.kraft_lf}"/> no se tienen en cuenta</target>
+</trans-unit>
+<trans-unit id="s05753be45bf061e3">
+  <source>Zeitverlauf: die Anfangsverformung lässt sich nicht berechnen (Steifigkeitsmatrix singulär)</source>
+  <target>Historia temporal: la deformación inicial no se puede calcular (matriz de rigidez singular)</target>
+</trans-unit>
+<trans-unit id="sf3b746657cc02955">
+  <source>Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung null bzw. gehalten, sie lässt sich nicht skalieren</source>
+  <target>Historia temporal: en el nudo elegido la deformación inicial en esta dirección es cero o está impedida, no se puede escalar</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
