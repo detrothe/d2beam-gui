@@ -4213,10 +4213,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Name der Kennlinie</source>
   <target>nombre de la curva característica</target>
 </trans-unit>
-<trans-unit id="se75bf8d84ce3e89c">
-  <source>Federverformung s bzw. Federkraft F</source>
-  <target>deformación del muelle s o fuerza del muelle F</target>
-</trans-unit>
 <trans-unit id="sbbb2b36c5f006d7d">
   <source>Ende</source>
   <target>Final</target>
@@ -4237,13 +4233,33 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; für Abheben eine Knotenfeder mit Kennlinie und Ausfall verwenden</source>
   <target>Nota historia temporal: los apoyos rígidos con fallo se calculan en la historia temporal como apoyos rígidos sin fallo; para el levantamiento use un muelle nodal con curva característica y fallo</target>
 </trans-unit>
-<trans-unit id="s9109463e84bf7111">
-  <source>Zeitverlauf nichtlinear: der statische Ausgangszustand ist noch nicht möglich (folgt)</source>
-  <target>Historia temporal no lineal: el estado inicial estático aún no es posible (próximamente)</target>
-</trans-unit>
 <trans-unit id="sb355227a5b0ba6bb">
   <source>Zeitverlauf: nicht gerechnet</source>
   <target>Historia temporal: no calculada</target>
+</trans-unit>
+<trans-unit id="s8908ec4a489da5ff">
+  <source>(statisch, nichtlinear), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil, die Federn rechnen aus diesem Zustand weiter</source>
+  <target>(estático, no lineal), incluido en todos los valores; la columna «stat.» es su parte, los muelles continúan desde este estado</target>
+</trans-unit>
+<trans-unit id="sbd7b262786fee84d">
+  <source>Federverformung s, Federkraft F, bei M-N-Interaktion Normalkraft N</source>
+  <target>deformación del muelle s, fuerza del muelle F, con interacción M-N esfuerzo axil N</target>
+</trans-unit>
+<trans-unit id="sf76a92d118950607">
+  <source>Wert im statischen Ausgangszustand</source>
+  <target>valor en el estado inicial estático</target>
+</trans-unit>
+<trans-unit id="s86c0b261b6ee54a2">
+  <source>Zustand im Ausgangszustand</source>
+  <target>Estado en el estado inicial</target>
+</trans-unit>
+<trans-unit id="s9cb85ee890006e55">
+  <source>Zeitverlauf nichtlinear: der Ausgangszustand muss eine Kombination sein (ein Lastfall geht nur linear)</source>
+  <target>Historia temporal no lineal: el estado inicial debe ser una combinación (un caso de carga solo funciona en lineal)</target>
+</trans-unit>
+<trans-unit id="sbe2307ca67cdeb8b">
+  <source>Zeitverlauf: der nichtlineare Ausgangszustand Kombination <x id="0" equiv-text="${z.ausgang_nr}"/> wurde nicht erreicht (<x id="1" equiv-text="${nl_ausgang_text}"/>), nicht gerechnet</source>
+  <target>Historia temporal: no se alcanzó el estado inicial no lineal combinación <x id="0" equiv-text="${z.ausgang_nr}"/> (<x id="1" equiv-text="${nl_ausgang_text}"/>), no calculada</target>
 </trans-unit>
 </body>
 </file>

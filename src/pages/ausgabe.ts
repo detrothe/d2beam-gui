@@ -2229,7 +2229,8 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             + (a.stat !== 0 ? ' (' + myFormat(a.modal / a.stat * 100.0, 1, 2) + ' %)' : ''))
     }
     if (z.statik) {
-        absatz(msg('Ausgangszustand') + ': ' + z.statik.name + ' ' + msg('(statisch, Th. I. O.), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil'))
+        if (z.statik.nichtlinear) absatz(msg('Ausgangszustand') + ': ' + z.statik.name + ' ' + msg('(statisch, nichtlinear), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil, die Federn rechnen aus diesem Zustand weiter'))
+        else absatz(msg('Ausgangszustand') + ': ' + z.statik.name + ' ' + msg('(statisch, Th. I. O.), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil'))
     }
     if (z.fna) {
         const f = z.fna
@@ -2291,19 +2292,33 @@ export function zeitverlauf_bericht(): TZVBlock[] {
     // nichtlineare Federn (FNA): Verformung und Kraft im Sinn der Kennlinie, Zustand am Ende, Ereignisse
     if (z.federn.length > 0) {
         titel = "<b>" + msg('Nichtlineare Federn im Zeitverlauf') + "</b> " + msg('(Verformung und Kraft im Sinn der Kennlinie)')
+        const nl_stat = !!z.statik?.nichtlinear
         const kopf: [string, string][] = [[msg('Stelle'), msg('Federgelenk (Stab, Schnittgröße) bzw. Knotenfeder')], [msg('Kennlinie'), msg('Name der Kennlinie')],
-            [msg('Größe'), msg('Federverformung s bzw. Federkraft F')], ['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
-            ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], [msg('Ende'), msg('Wert am Ende der Rechnung (bleibende Verformung)')]]
+            [msg('Größe'), msg('Federverformung s, Federkraft F, bei M-N-Interaktion Normalkraft N')]]
+        if (nl_stat) kopf.push(['stat.', msg('Wert im statischen Ausgangszustand')])
+        kopf.push(['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')],
+            ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], [msg('Ende'), msg('Wert am Ende der Rechnung (bleibende Verformung)')])
         const zeilen: string[][] = []
         for (const fe of z.federn) {
             const m = fe.art === 'M'
             const fs = (x: number) => myFormat(x * 1000.0, 3, 3)
             const ff = (x: number) => myFormat(x * fk, 2, 3)
             const ende = fe.s.length - 1
-            zeilen.push([fe.name, fe.kennlinie, 's [' + (m ? 'mrad' : 'mm') + ']', fs(fe.s_ext.max), fmt_t(fe.s_ext.tmax), fs(fe.s_ext.min), fmt_t(fe.s_ext.tmin), fs(fe.s[ende])])
-            zeilen.push([fe.name, fe.kennlinie, 'F [' + (m ? einheit_kraft + 'm' : einheit_kraft) + ']', ff(fe.F_ext.max), fmt_t(fe.F_ext.tmax), ff(fe.F_ext.min), fmt_t(fe.F_ext.tmin), ff(fe.F[ende])])
+            const zs = [fe.name, fe.kennlinie, 's [' + (m ? 'mrad' : 'mm') + ']']
+            const zf = [fe.name, fe.kennlinie, 'F [' + (m ? einheit_kraft + 'm' : einheit_kraft) + ']']
+            if (nl_stat) { zs.push(fe.stat ? fs(fe.stat.s) : '-'); zf.push(fe.stat ? ff(fe.stat.F) : '-') }
+            zs.push(fs(fe.s_ext.max), fmt_t(fe.s_ext.tmax), fs(fe.s_ext.min), fmt_t(fe.s_ext.tmin), fs(fe.s[ende]))
+            zf.push(ff(fe.F_ext.max), fmt_t(fe.F_ext.tmax), ff(fe.F_ext.min), fmt_t(fe.F_ext.tmin), ff(fe.F[ende]))
+            zeilen.push(zs, zf)
+            if (fe.N && fe.N_ext) {
+                const zn = [fe.name, fe.kennlinie, 'N [' + einheit_kraft + ']']
+                if (nl_stat) zn.push(ff(fe.N[0]))
+                zn.push(ff(fe.N_ext.max), fmt_t(fe.N_ext.tmax), ff(fe.N_ext.min), fmt_t(fe.N_ext.tmin), ff(fe.N[ende]))
+                zeilen.push(zn)
+            }
         }
         tabelle(kopf, zeilen)
+        if (nl_stat) absatz(msg('Zustand im Ausgangszustand') + ': ' + z.federn.map((fe) => fe.name + ' ' + (fe.zustand_anfang || '-')).join('; '))
         absatz(msg('Zustand am Ende') + ': ' + z.federn.map((fe) => fe.name + ' ' + (fe.zustand_ende || '-')).join('; '))
         if (z.fna && z.fna.ereignisse.length > 0) {
             const ev = z.fna.ereignisse

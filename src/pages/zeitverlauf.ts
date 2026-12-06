@@ -325,6 +325,7 @@ export interface TZVStatik {
     knoten: number[][];                  // [Knoten][u, w, phi] in m bzw. rad
     stab: number[][];                    // [Element][Na, Va, Ma, Ne, Ve, Me]
     lager: number[][];                   // [Knoten][Ax', Az', My]
+    nichtlinear: boolean;                // Stufe 5d: nichtlinear gerechnet (Federn starten aus diesem Zustand)
 }
 
 export interface TZVHuelle {
@@ -371,6 +372,10 @@ export interface TZVFeder {
     F: Float64Array;                     // Federkraft (Kennliniensinn)
     s_ext: TExtrem;
     F_ext: TExtrem;
+    N: Float64Array | null;              // Normalkraft an der Feder (nur mit M-N-Interaktion)
+    N_ext: TExtrem | null;
+    stat: { s: number, F: number } | null;   // im nichtlinearen statischen Ausgangszustand (Kennliniensinn)
+    zustand_anfang: string;              // nach dem statischen Ausgangszustand bzw. '' ohne
     zustand_ende: string;
 }
 

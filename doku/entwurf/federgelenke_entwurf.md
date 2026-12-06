@@ -604,6 +604,24 @@ elastisch, ist $r_j = 0$ und das Ergebnis gleich dem linearen.
 - Tests t29a (elastisch-plastisch, Halbsinus; Abweichung zur direkten Integration etwa 0,02 %), t29b (elastisch
   bleibend = geschlossene Lösung), t29c (Drehfeder als Knotenfeder, gleiche Werte wie a).
 
+**Umsetzung Schritt 2 (6. Dezember 2026):**
+
+- Nichtlinearer statischer Ausgangszustand (`zv_ausgangszustand_nl`): die Elemente bekommen vorübergehend die
+  nichtlinearen Federgesetze des Zeitverlaufs, `nonlinear(…, nur_komb)` rechnet nur die gewählte Kombination (mit
+  Kette „Ende von Kombination k“) ohne Ausgabe und bestätigt die Zustände; danach wieder lineare Gesetze, K_L und
+  Eigenformen mit der Anfangssteigung c (Entscheidung des Nutzers). Die Federn starten mit $s_0$ und $N_0$ aus der
+  Statik, $r_0 = F(s_0) - c\,s_0$. Ergebnisse der Kombination liegen bei den Elementen unter ihrem Index, „linear“
+  gelesen unter `nlastfaelle + k` (Extremstellen dorthin kopiert). Ein Lastfall als Ausgangszustand geht nur linear
+  (Meldung: Kombination wählen), weil `nonlinear()` mit Kombinationen arbeitet.
+- M-N-Interaktion mit $N(t)$: je Federgelenk mit Interaktion $N = N_0 + \mathbf a^T\mathbf u + \sum_k d_k r_k$
+  (`TNLFeder.normalkraft`; $\mathbf a$ aus Einheitsverschiebungen der Stabfreiheitsgrade, $d_k$ aus den Pseudokräften
+  im selben Stab). Im Newton wird $N$ mit dem letzten $r$ gesetzt (ohne Ableitung nach $N$, wie in der Statik),
+  Konvergenz verlangt zusätzlich $\Delta N \le 10^{-10}$. Die Längsschwingung muss in den Eigenformen enthalten sein.
+- Ausgabe: Ausgangszustand „(statisch, nichtlinear)“, Federtabelle mit Spalte „stat.“ und Zeile N, Zustand im
+  Ausgangszustand.
+- Tests t29d (statisch schon plastisch, Masing), t29e (elastisch bleibend), t29f (N konstant aus dem
+  Ausgangszustand), t29g (N(t) aus Bodenbeschleunigung in Stablängsrichtung).
+
 ## Kennlinien als eigene Liste
 
 **Entschieden:** wie die Querschnitte. Kennlinien werden einmal mit Namen definiert und dann an Stabenden
@@ -693,7 +711,7 @@ Neue Version 7:
 | 5a | Hysterese für Polygon-Kennlinien: Masing (kinematisch, mit Gedächtnis) und Takeda (Steifigkeitsabbau) – umgesetzt, App-Test t27 | eigene Nachrechnung der Regeln, elastisch-plastisches Polygon mit Masing = Typ elastisch-plastisch |
 | 5b | Zyklischer Pushover: Wegsteuerung auf eine Liste von Zielverschiebungen – umgesetzt, App-Test t27 | Kragarm zyklisch, Handrechnung der Schleife |
 | 5c | Lineare Zeitverlaufsrechnung modal (Nigam-Jennings): Bodenbeschleunigung (mit Bodenverschiebung), Kraftanregung, Ausschwingen aus statischer Anfangsverformung – Schritt 1, Schritt 2 Teil 1/2 (Zeitpunkt, Abspielen, absolute Bewegung) Teil 3 (Ausgangszustand, Hüllkurven, Grafik) und Teil 4 (PDF) umgesetzt (Abschnitt „Zeitverlauf linear modal“) | App-Test t28 |
-| 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 umgesetzt (t29) |
+| 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 und 2 umgesetzt (t29) |
 | – | Bauzustände (Systemänderung in der Kette) | später |
 
 Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.

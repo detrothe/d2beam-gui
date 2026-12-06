@@ -150,7 +150,8 @@ export let stadyn = 0;
 export function set_stadyn(wert: number) { stadyn = wert; };
 export let System = 0;             // Stabwerk = 0, Fachwerk = 1
 export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear
-export let matprop_zv = 0;         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
+export let matprop_zv = 0;
+let nl_ausgang_text = ''           // Ergebnis von nonlinear(…, nur_komb): '' = in Ordnung, sonst Grund         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
 
 export let el = [] as any
 
@@ -2046,7 +2047,7 @@ async function calculate() {
 
         neloads = ntotalEloads;
 
-        if (THIIO_flag === 1 || matprop_flag === 1) {
+        if (THIIO_flag === 1 || matprop_flag === 1 || matprop_zv > 0) {     // matprop_zv: Ausgangszustand des Zeitverlaufs
 
             stabvorverformung_komb.length = 0
             stabvorverformung_komb = Array(nelem);
@@ -2797,7 +2798,12 @@ async function calculate() {
             // statischer Ausgangszustand des Zeitverlaufs (Th. I. O., eigene Matrix, ohne Ausgabe der Statik)
             let statik: TZVStatik | null = null
             let statik_ok = true
-            if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner') {
+            // nichtlineare Federn des Zeitverlaufs (FNA, Stufe 5d), eigene Federgesetze mit Zustand
+            const nl: TZVNL = zeitverlauf.aktiv ? zv_nl_federn() : { federn: [], herkunft: [] }
+            if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner' && nl.federn.length > 0) {
+                statik = zv_ausgangszustand_nl(nl, R, u, newDiv)
+                statik_ok = statik !== null
+            } else if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner') {
                 const z = zeitverlauf
                 const anzahl = z.ausgang_art === 'lastfall' ? nlastfaelle : nkombinationen
                 if (!(z.ausgang_nr >= 1 && z.ausgang_nr <= anzahl)) {
@@ -2814,7 +2820,7 @@ async function calculate() {
             const Mphi = dyn_modal_rechnen(mass_matrix);
             if (zeitverlauf.aktiv && statik_ok) {
                 if (keineKonvergenzErreicht_eigv) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
-                else dyn_zeitverlauf(stiff, mass_matrix, Mphi, statik);
+                else dyn_zeitverlauf(stiff, mass_matrix, Mphi, statik, nl);
             }
             dyn_ausgabe(newDiv)
 
@@ -3368,12 +3374,29 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function zv_ausgangszustand(): TZVStatik {
+function zv_ausgangszustand(nichtlinear = false): TZVStatik {
     //-----------------------------------------------------------------------------------------------------------
     // Ergebnisse des Lastfalls bzw. der Kombination aus statik_th1() als Ausgangszustand des Zeitverlaufs:
     // Knotenverschiebungen (mit vorgegebenen Knotenverformungen), Stabendgrößen und Lagerkräfte; bei
-    // Kombinationen die Summe der Lastfälle mal Faktor (Th. I. O.)
+    // Kombinationen die Summe der Lastfälle mal Faktor (Th. I. O.).
+    // nichtlinear (Stufe 5d): Ergebnisse der Kombination aus nonlinear(…, nur_komb) direkt; die Elemente haben
+    // sie unter dem Index der Kombination abgelegt, das ist bei „linear“ gelesen nlastfaelle + k (siehe
+    // get_elementSchnittgroesse_*), dorthin auch die Extremstellen.
     const z = zeitverlauf
+    if (nichtlinear) {
+        const k = z.ausgang_nr
+        const knoten = Array.from({ length: nnodes }, (_, n) => [0, 1, 2].map((j) => disp_print._(n + 1, j + 1, k) / 1000.0))
+        const stab = Array.from({ length: nelem_Balken }, (_, e) => {
+            const F = [0, 1, 2, 3, 4, 5].map((c) => stabendkraefte._(c + 1, e + 1, k) || 0.0)
+            return el[e].neqe === 4 ? [F[0], F[1], 0.0, F[2], F[3], 0.0] : F
+        })
+        const lager = Array.from({ length: nnodes }, (_, n) => [0, 1, 2].map((j) => node[n].L_org[j] !== 0 ? lagerkraefte._(n, j, k - 1) : 0.0))
+        for (let e = 0; e < nelem_Balken + nelem_koppelfedern; e++) {
+            const ex = (el[e] as any).extrema
+            if (Array.isArray(ex)) { ex[nlastfaelle + k - 1] = ex[k - 1]; if (nlastfaelle > 0) ex[k - 1] = undefined }
+        }
+        return { name: msg('Kombination') + ' ' + k, lf_index: nlastfaelle + k - 1, knoten: knoten, stab: stab, lager: lager, nichtlinear: true }
+    }
     const faktoren = new Array(nlastfaelle).fill(0.0)
     if (z.ausgang_art === 'lastfall') faktoren[z.ausgang_nr - 1] = 1.0
     else for (let lf = 0; lf < nlastfaelle; lf++) faktoren[lf] = kombiTabelle[z.ausgang_nr - 1][lf]
@@ -3391,8 +3414,63 @@ function zv_ausgangszustand(): TZVStatik {
     return {
         name: z.ausgang_art === 'lastfall' ? msg('Lastfall') + ' ' + z.ausgang_nr : msg('Kombination') + ' ' + z.ausgang_nr,
         lf_index: z.ausgang_art === 'lastfall' ? z.ausgang_nr - 1 : nlastfaelle + z.ausgang_nr - 1,
-        knoten: knoten, stab: stab, lager: lager
+        knoten: knoten, stab: stab, lager: lager, nichtlinear: false
     }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTMLDivElement): TZVStatik | null {
+    //-----------------------------------------------------------------------------------------------------------
+    // Stufe 5d: nichtlinearer statischer Ausgangszustand mit derselben Newton-Iteration wie die Kombinationen
+    // (nonlinear(), auch Ketten „Ende von Kombination k“). Dafür bekommen die Elemente vorübergehend die
+    // nichtlinearen Federgesetze des Zeitverlaufs; danach wieder die linearen (K_L und Eigenformen mit c). Die
+    // Gesetze behalten den bestätigten Zustand, der Zeitverlauf rechnet von dort weiter (Pseudokraft r_0).
+    // Starre Lager mit Ausfall bleiben starr (calc_neq_and_springs mit matprop_flag = 0).
+    const z = zeitverlauf
+    if (z.ausgang_art !== 'kombination') {
+        write(msg('Zeitverlauf nichtlinear: der Ausgangszustand muss eine Kombination sein (ein Lastfall geht nur linear)'))
+        return null
+    }
+    const alt: (() => void)[] = []
+    nl.federn.forEach((fe, j) => {
+        const h = nl.herkunft[j]
+        if (h.art === 'gelenk') {
+            const f = (el[h.element] as CTimoshenko_beam).gelenkfedern[h.index]
+            const g = f.gesetz
+            f.gesetz = fe.gesetz
+            alt.push(() => { f.gesetz = g; f.cT = f.c })
+        } else {
+            const e = el[h.element] as CSpring
+            const g = e.gesetz[h.index]
+            e.gesetz[h.index] = fe.gesetz
+            alt.push(() => { e.gesetz[h.index] = g })
+        }
+    })
+    const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
+    matprop_flag = 1
+    let statik: TZVStatik | null = null
+    try {
+        nonlinear(st, R, u, newDiv, z.ausgang_nr)
+        if (nl_ausgang_text !== '') {
+            write(msg(str`Zeitverlauf: der nichtlineare Ausgangszustand Kombination ${z.ausgang_nr} wurde nicht erreicht (${nl_ausgang_text}), nicht gerechnet`))
+            keineKonvergenzErreicht = true
+        } else {
+            nl.federn.forEach((fe, j) => {
+                const h = nl.herkunft[j]
+                if (h.art === 'gelenk') {
+                    const f = (el[h.element] as CTimoshenko_beam).gelenkfedern[h.index]
+                    fe.s0 = f.s
+                    fe.normalkraft = { N0: f.N, a: [], d: [] }      // a, d in dyn_zeitverlauf
+                } else fe.s0 = (el[h.element] as CSpring).s[h.index]
+            })
+            statik = zv_ausgangszustand(true)
+        }
+    } finally {
+        matprop_flag = 0
+        for (const f of alt) f()
+        for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].reset_element()
+    }
+    return statik
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -3500,7 +3578,8 @@ function lastvektor_lastfall(iLastfall: number): { R: number[], mit_verformung: 
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function zv_nl_federn(): { federn: TNLFeder[], herkunft: { art: 'gelenk' | 'knoten', element: number, index: number, kennlinie: string }[] } {
+type TZVNL = { federn: TNLFeder[], herkunft: { art: 'gelenk' | 'knoten', element: number, index: number, kennlinie: string }[] }
+function zv_nl_federn(): TZVNL {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5d: nichtlineare Federn für den Zeitverlauf (nur bei „Materialeigenschaften nichtlinear“):
     // Federgelenke der Stäbe und Knotenfedern. Das System (K, Eigenformen) ist in der Dynamik linear mit der
@@ -3546,7 +3625,41 @@ function zv_nl_federn(): { federn: TNLFeder[], herkunft: { art: 'gelenk' | 'knot
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], statik: TZVStatik | null) {
+function zv_normalkraft_kopplung(nl: TZVNL) {
+    //-----------------------------------------------------------------------------------------------------------
+    // M-N-Interaktion im Zeitverlauf (Stufe 5d): Normalkraft am Federgelenk als lineare Funktion der
+    // Verschiebungen (relativ zum Ausgangszustand) und der Pseudokräfte der Federn im selben Stab:
+    // N = N0 + a·u + Σ d_k r_k. a aus Einheitsverschiebungen der Freiheitsgrade des Stabs (K·u ohne Elementlasten),
+    // d wie die Stabendkräfte der Pseudokraft-Koordinaten in dyn_zeitverlauf. N0 aus dem Ausgangszustand.
+    if (!R_internal || R_internal.length !== neq) R_internal = new Array(neq).fill(0.0)
+    const pseudo_fl = (e: CTimoshenko_beam, b: number[]) =>
+        [0, 1, 2, 3, 4, 5].map((i) => { let w = 0.0; for (let j = 0; j < e.neqe; j++) w += e.TfG2L[i][j] * b[j]; return i < 3 ? -w : w })
+    nl.federn.forEach((fe, j) => {
+        const h = nl.herkunft[j]
+        if (h.art !== 'gelenk' || !fe.gesetz.setze_normalkraft) { fe.normalkraft = undefined; return }
+        const e = el[h.element] as CTimoshenko_beam
+        const f = e.gelenkfedern[h.index]
+        const c = f.i < 3 ? 0 : 3                                   // Na bzw. Ne
+        const a = new Array(neq).fill(0.0)
+        const einheit = new Array(neq).fill(0.0)
+        for (let k = 0; k < e.neqeG; k++) {
+            const ieq = e.lm[k]
+            if (ieq < 0 || a[ieq] !== 0.0) continue
+            einheit[ieq] = 1.0
+            const F = e.berechneInterneKraefte(h.element, 0, 0, einheit, true) as number[]
+            a[ieq] = F[c]
+            einheit[ieq] = 0.0
+        }
+        const d = nl.federn.map((_, kk) => {
+            const hk = nl.herkunft[kk]
+            return hk.art === 'gelenk' && hk.element === h.element ? pseudo_fl(e, e.gelenkfedern[hk.index].b)[c] : 0.0
+        })
+        fe.normalkraft = { N0: fe.normalkraft?.N0 ?? 0.0, a: a, d: d }
+    })
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], statik: TZVStatik | null, nl: TZVNL) {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5c: linearer Zeitverlauf durch modale Superposition. Je Eigenform
     //   q'' + 2 xi omega q' + omega² q = (phi^T P f(t) - L_x a_gx(t) - L_z a_gz(t)) / m_n
@@ -3666,13 +3779,6 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         u0_vek = u0
     }
 
-    // nichtlineare Federn (FNA, Stufe 5d): nur bei „Materialeigenschaften nichtlinear“
-    const nl = zv_nl_federn()
-    if (nl.federn.length > 0 && statik) {
-        write(msg('Zeitverlauf nichtlinear: der statische Ausgangszustand ist noch nicht möglich (folgt)'))
-        return
-    }
-
     // System und Verfahren (Entwurf: System / Verfahren / Lösung getrennt, weitere Verfahren später)
     const rx = new Array(neq).fill(0.0), rz = new Array(neq).fill(0.0)
     for (let i = 0; i < nnodesTotal; i++) {
@@ -3685,8 +3791,12 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         neq: neq, M: mass, K: stiff, eigen: { phi: phi.slice(0, nm), omega: omega, m: modal.m.slice(0, nm) },
         daempfung: (om: number[]) => daempfung_werte(z, om),
         F: P, f: f, Mrx: agx ? mv(rx) : null, agx: agx, Mrz: agz ? mv(rz) : null, agz: agz,
-        u0: u0_vek, u_stat: null, federn: nl.federn
+        u0: u0_vek, u_stat: null, federn: nl.federn      // Ausgangszustand nichtlinear: s0 je Feder
     }
+    zv_normalkraft_kopplung(nl)
+    const zustand_anfang = nl.federn.map((fe) => statik?.nichtlinear ? (fe.gesetz.zustand?.() ?? '') : '')
+    const stat_feder = nl.federn.map((fe) => statik?.nichtlinear && fe.s0 !== undefined
+        ? { s: fe.sigma * fe.s0, F: fe.gesetz.kraft(fe.sigma * fe.s0) } : null)
     const verfahren: Zeitintegrator = new ModalNJ()
     const loes = verfahren.rechnen(sys, t)
     if (typeof loes === 'string') {
@@ -3892,7 +4002,10 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         federn: nl.federn.map((fe, j) => {
             const s_ext = extrem_neu(), F_ext = extrem_neu()
             for (let i = 0; i < nt; i++) { extrem_dazu(s_ext, loes.s[j][i], t[i]); extrem_dazu(F_ext, loes.F[j][i], t[i]) }
-            return { name: fe.name, art: fe.art, kennlinie: nl.herkunft[j].kennlinie, s: loes.s[j], F: loes.F[j], s_ext: s_ext, F_ext: F_ext, zustand_ende: fe.gesetz.zustand?.() ?? '' }
+            const Nj = loes.N[j]
+            let N_ext: TExtrem | null = null
+            if (Nj) { N_ext = extrem_neu(); for (let i = 0; i < nt; i++) extrem_dazu(N_ext, Nj[i], t[i]) }
+            return { name: fe.name, art: fe.art, kennlinie: nl.herkunft[j].kennlinie, s: loes.s[j], F: loes.F[j], s_ext: s_ext, F_ext: F_ext, N: Nj, N_ext: N_ext, stat: stat_feder[j], zustand_anfang: zustand_anfang[j], zustand_ende: fe.gesetz.zustand?.() ?? '' }
         }),
         fna: nl.federn.length > 0 ? {
             verfahren: verfahren.name, n_eigen: loes.n_eigen, n_ansatz: nb, n_statisch: loes.n_statisch, teilschritte: loes.teilschritte,
@@ -5045,9 +5158,11 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
 //---------------------------------------------------------------------------------------------------------------
 //---------------------------------------------------------------------------------------------------------------
 
-function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivElement) {
+function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivElement, nur_komb = 0): number {
 
     //---------------------------------------------------------------------------------------------------------------
+    // nur_komb > 0 (Stufe 5d): nur diese Kombination rechnen, ohne Ausgabe (Ausgangszustand des nichtlinearen
+    // Zeitverlaufs); Ergebnis in nl_ausgang_text ('' = in Ordnung), die Federzustände werden bestätigt.
 
     let ielem: number, i: number, j: number
     let nod1: number, nodi: number, lmj: number
@@ -5566,7 +5681,11 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             }
         }
 
+    nl_ausgang_text = ''
     for (let iKomb = 1; iKomb <= nkombinationen; iKomb++) {
+
+        if (nur_komb > 0 && iKomb !== nur_komb) continue
+        const still = nur_komb > 0
 
         pg.fill(0.0)
         u_last.fill(0.0);
@@ -5582,7 +5701,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         }
 
         console.log("\n***************  K O M B I N A T I O N ", iKomb, "\n\n")
-        write("\n***************  " + msg("Kombination").toUpperCase().split("").join(" ") + "   " + iKomb + "\n")
+        if (!still) write("\n***************  " + msg("Kombination").toUpperCase().split("").join(" ") + "   " + iKomb + "\n")
 
         // Kette der Kombinationen (Ausgangszustände) bis iKomb, Faktoren der Gesamtlast (alle λ = 1)
         const glieder = kette(iKomb - 1, nkombinationen)
@@ -5594,15 +5713,16 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         stabvorverformung_komb_berechnen(iKomb - 1, f_ges)
 
         it_global = 0
-        ausgabe_iterationen = trivial
-        det_melden = trivial
+        ausgabe_iterationen = trivial && !still
+        det_melden = trivial && !still
         let abbruch_text = ''
 
         if (trivial) {
 
             setze(f_ges)
-            const r = iteriere(iKomb, false, true)
-            if (r.singulaer) return 1;
+            const r = iteriere(iKomb, false, !still)
+            if (r.singulaer) { det_melden = true; if (still) nl_ausgang_text = msg('Gleichungssystem singulär'); return 1; }
+            if (still && !(eps_disp < epsDisp_tol && eps_force < epsForce_tol)) nl_ausgang_text = msg('keine Konvergenz')
 
         } else {
 
@@ -5681,6 +5801,14 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         //}
 
         // Berechnung alpha_cr, Knickformen
+
+        if (still) {
+            // Ausgangszustand des Zeitverlaufs: Zustände festhalten, keine Ausgabe
+            const ls = laststeigerung[iKomb - 1]
+            if (!trivial && ls && ls.abbruch !== '' && !(ls.gesteigert && !ls.weg)) nl_ausgang_text = ls.abbruch
+            if (trivial && nl_ausgang_text === '') for (ielem = 0; ielem < nelemTotal; ielem++) if (el[ielem].isActive) el[ielem].bestaetigen_schritt()
+            continue
+        }
 
         if (THIIO_flag > 0 && neigv > 0 && abbruch_text === '') eigenwertberechnung(iKomb, stiff, stiff_sig, u, 1)
 

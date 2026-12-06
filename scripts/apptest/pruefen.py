@@ -925,6 +925,75 @@ PRUEFUNGEN.append((_T29B, 'Text: keine Ereignisse', 1.0, 0.0, lambda z: 0.0 if a
 
 
 
+# t29d/e: nichtlinearer statischer Ausgangszustand (Kopflast 12 kN, bilineare Fußfeder mit Masing), dann Halbsinus;
+# Sollwerte aus t29_nachrechnung.py (Gesamtgrößen, Newmark). Kennliniensinn: F = -M, s = -s der Nachrechnung.
+_T29D, _T29E = 't29d_fna_ausgangszustand_plastisch', 't29e_fna_ausgangszustand_elastisch'
+for _m, _werte, _tol in ((_T29D, ((0.0, 38.9333), (0.2, 14.8178), (0.4, 24.8086), (0.7, 62.0084), (1.0, 77.2894),
+                                  (1.5, 77.0626), (2.0, 76.8564)), 0.015),
+                         (_T29E, ((0.0, 7.2533), (0.2, -15.4315), (0.5, 25.2253), (1.0, 19.3663), (2.0, 12.2947)), 0.0015)):
+    for _t, _u in _werte:
+        PRUEFUNGEN.append((_m, f'w Knoten 2 bei t = {_t} s (mit statischem Anteil) [mm]', _u, _tol, lambda z, t=_t: zv_wert(z, t, 'w Knoten 2')))
+for _m, _muster, _soll, _tol in (
+        (_T29D, r'max w Knoten 2 = ([-0-9.,]+) mm', 77.5607, 0.015),
+        (_T29D, r'max w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s', 1.05, 1e-6),
+        (_T29D, r'min w Knoten 2 = ([-0-9.,]+) mm', 10.5241, 0.015),
+        (_T29E, r'max w Knoten 2 = ([-0-9.,]+) mm', 27.2777, 0.0015),
+        (_T29E, r'min w Knoten 2 = ([-0-9.,]+) mm', -16.1825, 0.0015)):
+    _text = re.sub(r'\\\(|\\\)', '', re.sub(r'\(\[[^]]*\]\+\)|\[[^]]*\]\+', '…', _muster))
+    PRUEFUNGEN.append((_m, 'Text: ' + _text, _soll, _tol, lambda z, mu=_muster: zv_text(z, mu)))
+for _m, _gr, _sp, _soll, _tol, _text in (
+        (_T29D, 's [mrad]', 'stat.', -8.4, 1e-6, 'Federverdrehung im Ausgangszustand [mrad]'),
+        (_T29D, 'F [kNm]', 'stat.', -48.0, 1e-6, 'Federmoment im Ausgangszustand = -P L [kNm]'),
+        (_T29D, 's [mrad]', 'min', -17.7960, 0.003, 'Federverdrehung min [mrad]'),
+        (_T29D, 's [mrad]', 'max', -3.6296, 0.003, 'Federverdrehung max [mrad]'),
+        (_T29D, 'F [kNm]', 'min', -57.3958, 0.02, 'Federmoment min [kNm]'),
+        (_T29D, 'F [kNm]', 'max', 35.9681, 0.02, 'Federmoment max (Rückplastizieren) [kNm]'),
+        (_T29D, 'F [kNm]', 'Ende', -52.7309, 0.02, 'Federmoment am Ende [kNm]'),
+        (_T29E, 's [mrad]', 'stat.', -0.48, 1e-6, 'Federverdrehung im Ausgangszustand [mrad]'),
+        (_T29E, 'F [kNm]', 'min', -180.5141, 0.01, 'Federmoment min [kNm]'),
+        (_T29E, 'F [kNm]', 'max', 107.0903, 0.01, 'Federmoment max [kNm]')):
+    PRUEFUNGEN.append((_m, 'Feder 1 Ma: ' + _text, _soll, _tol,
+                       lambda z, gr=_gr, sp=_sp: zv_spalte(z, 'Nichtlineare Federn im Zeitverlauf', ('1 Ma', 'Fuss', gr), sp)))
+for _m in (_T29D, _T29E):
+    PRUEFUNGEN.append((_m, 'Text: Ausgangszustand Kombination 1 nichtlinear', 1.0, 0.0,
+                       lambda z: 1.0 if any(r.startswith('## Ausgangszustand: Kombination 1 (statisch, nichtlinear)') for r in z) else 0.0))
+PRUEFUNGEN.append((_T29D, 'Text: im Ausgangszustand auf dem Verfestigungsast', 1.0, 0.0,
+                   lambda z: 1.0 if any(r.startswith('## Zustand im Ausgangszustand: 1 Ma Ast -2') for r in z) else 0.0))
+PRUEFUNGEN.append((_T29D, 'Lagermoment im Ausgangszustand = P L [kNm]', -48.0, 1e-6, lambda z: zv_lager(z, 1, 'My [kNm]', 'stat.')))
+
+
+
+# t29f/g: M-N-Interaktion (Rechteck, N_pl = 600 kN, M_y = 40 kNm); Sollwerte aus t29_nachrechnung.py
+_T29F, _T29G = 't29f_fna_mn_konstant', 't29g_fna_mn_veraenderlich'
+for _m, _werte in ((_T29F, ((0.2, -28.8817), (0.4, -58.0362), (0.7, -51.6788), (1.0, -58.3688), (2.0, -56.7275))),
+                   (_T29G, ((0.1, -6.1470), (0.2, -28.4562), (0.3, -47.1244), (0.4, -55.3184), (0.7, -44.8244), (2.0, -50.2983)))):
+    for _t, _u in _werte:
+        PRUEFUNGEN.append((_m, f'w Knoten 2 bei t = {_t} s [mm]', _u, 0.015, lambda z, t=_t: zv_wert(z, t, 'w Knoten 2')))
+for _t, _N in ((0.1, -213.447), (0.2, -300.216), (0.3, -212.719), (0.5, -1.759)):
+    PRUEFUNGEN.append((_T29G, f'ΣAx = N(t) bei t = {_t} s [kN] (Längsschwinger)', _N, 0.002 + 2e-5 * abs(_N), lambda z, t=_t: zv_wert(z, t, 'ΣAx')))
+for _m, _muster, _soll, _tol in (
+        (_T29F, r'min w Knoten 2 = ([-0-9.,]+) mm', -60.0038, 0.015),
+        (_T29F, r'min w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s', 0.47, 1e-6),
+        (_T29G, r'min w Knoten 2 = ([-0-9.,]+) mm', -55.7279, 0.015),
+        (_T29G, r'min w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s', 0.43, 1e-6)):
+    _text = re.sub(r'\\\(|\\\)', '', re.sub(r'\(\[[^]]*\]\+\)|\[[^]]*\]\+', '…', _muster))
+    PRUEFUNGEN.append((_m, 'Text: ' + _text, _soll, _tol, lambda z, mu=_muster: zv_text(z, mu)))
+for _m, _gr, _sp, _soll, _tol, _text in (
+        (_T29F, 'F [kNm]', 'max', 30.0, 1e-6, 'Federmoment max = M_y (1 - 0,5²) [kNm]'),
+        (_T29F, 'F [kNm]', 'min', -25.6323, 0.02, 'Federmoment min [kNm]'),
+        (_T29F, 's [mrad]', 'max', 14.1676, 0.005, 'Federverdrehung max [mrad]'),
+        (_T29F, 'N [kN]', 'stat.', -300.0, 1e-6, 'Normalkraft im Ausgangszustand [kN]'),
+        (_T29F, 'N [kN]', 'Ende', -300.0, 1e-6, 'Normalkraft am Ende (konstant) [kN]'),
+        (_T29G, 'F [kNm]', 'max', 39.9999, 0.003, 'Federmoment max bei N ≈ 0 [kNm]'),
+        (_T29G, 'F [kNm]', 'min', -34.1660, 0.02, 'Federmoment min [kNm]'),
+        (_T29G, 's [mrad]', 'max', 12.8211, 0.005, 'Federverdrehung max [mrad]'),
+        (_T29G, 'N [kN]', 'min', -300.3258, 0.002, 'Normalkraft min [kN]'),
+        (_T29G, 'N [kN]', 'max', 7.2084, 0.002, 'Normalkraft max [kN]')):
+    PRUEFUNGEN.append((_m, 'Feder 1 Ma: ' + _text, _soll, _tol,
+                       lambda z, gr=_gr, sp=_sp: zv_spalte(z, 'Nichtlineare Federn im Zeitverlauf', ('1 Ma', 'Fuss', gr), sp)))
+
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

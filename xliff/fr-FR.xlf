@@ -4212,10 +4212,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Name der Kennlinie</source>
   <target>nom de la courbe caractéristique</target>
 </trans-unit>
-<trans-unit id="se75bf8d84ce3e89c">
-  <source>Federverformung s bzw. Federkraft F</source>
-  <target>déformation du ressort s ou force du ressort F</target>
-</trans-unit>
 <trans-unit id="sbbb2b36c5f006d7d">
   <source>Ende</source>
   <target>Fin</target>
@@ -4236,13 +4232,33 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; für Abheben eine Knotenfeder mit Kennlinie und Ausfall verwenden</source>
   <target>Remarque historique temporel : les appuis rigides avec défaillance sont calculés dans l’historique temporel comme appuis rigides sans défaillance ; pour le soulèvement, utiliser un ressort nodal avec courbe caractéristique et défaillance</target>
 </trans-unit>
-<trans-unit id="s9109463e84bf7111">
-  <source>Zeitverlauf nichtlinear: der statische Ausgangszustand ist noch nicht möglich (folgt)</source>
-  <target>Historique temporel non linéaire : l’état initial statique n’est pas encore possible (à venir)</target>
-</trans-unit>
 <trans-unit id="sb355227a5b0ba6bb">
   <source>Zeitverlauf: nicht gerechnet</source>
   <target>Historique temporel : non calculé</target>
+</trans-unit>
+<trans-unit id="s8908ec4a489da5ff">
+  <source>(statisch, nichtlinear), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil, die Federn rechnen aus diesem Zustand weiter</source>
+  <target>(statique, non linéaire), inclus dans toutes les valeurs ; la colonne « stat. » est sa part, les ressorts repartent de cet état</target>
+</trans-unit>
+<trans-unit id="sbd7b262786fee84d">
+  <source>Federverformung s, Federkraft F, bei M-N-Interaktion Normalkraft N</source>
+  <target>déformation du ressort s, force du ressort F, avec interaction M-N effort normal N</target>
+</trans-unit>
+<trans-unit id="sf76a92d118950607">
+  <source>Wert im statischen Ausgangszustand</source>
+  <target>valeur dans l’état initial statique</target>
+</trans-unit>
+<trans-unit id="s86c0b261b6ee54a2">
+  <source>Zustand im Ausgangszustand</source>
+  <target>État dans l’état initial</target>
+</trans-unit>
+<trans-unit id="s9cb85ee890006e55">
+  <source>Zeitverlauf nichtlinear: der Ausgangszustand muss eine Kombination sein (ein Lastfall geht nur linear)</source>
+  <target>Historique temporel non linéaire : l’état initial doit être une combinaison (un cas de charge ne fonctionne qu’en linéaire)</target>
+</trans-unit>
+<trans-unit id="sbe2307ca67cdeb8b">
+  <source>Zeitverlauf: der nichtlineare Ausgangszustand Kombination <x id="0" equiv-text="${z.ausgang_nr}"/> wurde nicht erreicht (<x id="1" equiv-text="${nl_ausgang_text}"/>), nicht gerechnet</source>
+  <target>Historique temporel : l’état initial non linéaire combinaison <x id="0" equiv-text="${z.ausgang_nr}"/> n’a pas été atteint (<x id="1" equiv-text="${nl_ausgang_text}"/>), non calculé</target>
 </trans-unit>
 </body>
 </file>

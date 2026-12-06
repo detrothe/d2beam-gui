@@ -532,16 +532,20 @@ m.d["apptest"] = {"zv_zeiten": [1.54, 3.0]}
 m.save("t28g_zv_zustand_zeitpunkt.d2beam")
 # T29: Zeitverlauf nichtlinear FNA (Stufe 5d), Sollwerte aus nachrechnung/t29_nachrechnung.py
 # Kragarm wie t28a-c mit Federgelenk am Fuß (Drehfeder c = 1e5 kNm/rad), „Materialeigenschaften nichtlinear“
-def sdof_feder(name, My, last=True, knotenfeder=False):
-    m = M(name, nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"; m.d["matprop_flag"] = "1"
-    m.federkennlinie("Fuss", "M", 1.0e5, My, -My)
+def sdof_feder(name, My, last=True, knotenfeder=False, kombis=None, masing=False, P=10.0):
+    m = M(name, nlf=1, kombis=kombis or []); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"; m.d["matprop_flag"] = "1"
+    if masing:      # bilinear mit Verfestigung (c = 1e5, M_y, danach 1000 kNm/rad), Masing = kinematisch
+        k = m.polygon("Fuss", "M", [(My / 1.0e5, My), (My / 1.0e5 + 0.02, My + 20.0)], nach_plus="verlaengern", nach_minus="verlaengern")
+        k["hysterese"] = "masing"
+    else:
+        m.federkennlinie("Fuss", "M", 1.0e5, My, -My)
     a = m.knoten(0, 0); b = m.knoten(4, 0)
     if knotenfeder:     # Drehfeder als Knotenfeder im Lager statt Federgelenk am Stab
         m.stab(a, b); m.lager(a, (1, 1, 0), kphi=1.0e5, feder=(None, None, "Fuss"))
     else:
         m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss", None, None, None)); m.lager(a, (1, 1, 1))
     knotenmasse(m, b, 10.0, 1.0e-6)
-    if last: m.knotenlast(b, 1, 0.0, 10.0)
+    if last: m.knotenlast(b, 1, 0.0, P)
     return m
 # t29a: M_y = ±40 kNm (P_y = 10 kN), Bodenbeschleunigung Halbsinus in z 3 m/s², t_d = 0,2 s
 m = sdof_feder("t29a", 40.0, last=False)
@@ -559,4 +563,37 @@ m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1,
     boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""}, dt=0.005, dauer=2.0,
     tabelle_k=20, kontrollknoten="2", kontroll_richtung=1)
 m.save("t29c_fna_knotenfeder.d2beam")
+# t29d: nichtlinearer Ausgangszustand: Kopflast 12 kN (Kombination 1) bringt die Fußfeder (bilinear mit Verfestigung,
+#       Masing) ins Fließen, dann Halbsinus 3 m/s² in z; t29e: dieselbe Feder mit M_y = 1000 kNm (bleibt elastisch)
+for _name, _My in (("t29d_fna_ausgangszustand_plastisch", 40.0), ("t29e_fna_ausgangszustand_elastisch", 1000.0)):
+    m = sdof_feder(_name[:4], _My, kombis=[["K1", "1"]], masing=True, P=12.0)
+    m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1,
+        boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""}, dt=0.005, dauer=2.0,
+        tabelle_k=20, kontrollknoten="2", kontroll_richtung=1, ausgang_art="kombination", ausgang_nr=1)
+    m.save(_name + ".d2beam")
+# t29f/g: M-N-Interaktion (Rechteck, N_pl = 600 kN Zug und Druck, M_y = 40 kNm) an der Fußfeder
+def sdof_mn(name, kombis=None):
+    m = M(name, nlf=1, kombis=kombis or []); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"; m.d["matprop_flag"] = "1"
+    m.federkennlinie("Fuss", "M", 1.0e5, 40.0, -40.0, interaktion="rechteck", Npl_zug=600.0, Npl_druck=600.0)
+    a = m.knoten(0, 0); b = m.knoten(4, 0)
+    m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss", None, None, None)); m.lager(a, (1, 1, 1))
+    knotenmasse(m, b, 10.0, 1.0e-6)
+    return m, b
+# t29f: Druck 300 kN aus dem Ausgangszustand (Kombination 1, Kopflast in -x), konstant: M_y,N = 40 (1 - 0,25) = 30 kNm
+m, b = sdof_mn("t29f", kombis=[["K1", "1"]]); m.knotenlast(b, 1, -300.0, 0.0)
+m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1,
+    boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""}, dt=0.005, dauer=2.0,
+    tabelle_k=20, kontrollknoten="2", kontroll_richtung=1, ausgang_art="kombination", ausgang_nr=1)
+m.save("t29f_fna_mn_konstant.d2beam")
+# t29g: N(t) aus Bodenbeschleunigung in x (Stablängsrichtung, Halbsinus 30 m/s², 0,4 s), gleichzeitig in z wie t29a;
+#       zwei Eigenformen (Biegung und Längsschwingung), ohne Ausgangszustand
+def akz_t29g():
+    t = [round(0.005 * i, 3) for i in range(401)]
+    ax = [round(30.0 * math.sin(math.pi * x / 0.4), 9) if x <= 0.4 + 1e-12 else 0.0 for x in t]
+    az = [round(3.0 * math.sin(math.pi * x / 0.2), 9) if x <= 0.2 + 1e-12 else 0.0 for x in t]
+    return {"name": "Halbsinus x/z", "t": t, "ax": ax, "az": az, "ux": [], "uz": []}
+m, b = sdof_mn("t29g"); m.d["dyn_neigv"] = 2
+m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=akz_t29g(), faktor=1.0, dt=0.005, dauer=2.0,
+    tabelle_k=20, kontrollknoten="2", kontroll_richtung=1)
+m.save("t29g_fna_mn_veraenderlich.d2beam")
 print("Modelle geschrieben")

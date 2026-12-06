@@ -28,6 +28,10 @@ export interface TNLFeder {
     c: number;                 // Steifigkeit der Feder im linearen System K_L
     gesetz: Federgesetz;
     sigma: number;             // Federgelenke: Kennlinie im Sinn der Schnittgröße, F = σ F_K(σ s); Knotenfedern 1
+    s0?: number;               // Verformung im statischen Ausgangszustand (Elementsinn); sonst aus u_stat
+    // M-N-Interaktion (Stufe 5d): Normalkraft an der Feder N = N0 + a·u + Σ d[k] r[k] (u relativ zum
+    // Ausgangszustand, r Pseudokräfte aller Federn); vor kraft()/tangente() mit setze_normalkraft gesetzt
+    normalkraft?: { N0: number, a: number[], d: number[] };
 }
 
 //------------------------------------------------------------------------------------------------
@@ -57,6 +61,7 @@ export interface TDynLoesung {
     r: Float64Array[];         // Pseudokraft je Feder über t (r - r_0, wirkt mit b als innere Kraft)
     s: Float64Array[];         // Federverformung je Feder über t (Kennliniensinn, ohne Ausgangszustand nicht)
     F: Float64Array[];         // Federkraft je Feder über t (Kennliniensinn)
+    N: (Float64Array | null)[];   // Normalkraft je Feder über t (nur mit M-N-Interaktion)
     omega: number[];           // Kreisfrequenz je Ansatzvektor (Infinity = quasistatisch)
     xi: number[];
     n_eigen: number;           // Anzahl der Eigenformen in der Eingabe
@@ -202,8 +207,17 @@ export class ModalNJ implements Zeitintegrator {
         const g_an = (i: number, n: number) =>
             gF[n] * (sys.f ? sys.f[i] : 0.0) - gx[n] * (sys.agx ? sys.agx[i] : 0.0) - gz[n] * (sys.agz ? sys.agz[i] : 0.0);
 
+        // ---- M-N-Interaktion: N = N0 + a·(Σ q_n y_n) + d·r, im Newton mit dem jeweils letzten r (ohne Ableitung
+        //      nach N in der Tangente, wie in der Statik) -------------------------------------------------------
+        const mitN = sys.federn.map((fe) => !!fe.normalkraft && !!fe.gesetz.setze_normalkraft);
+        const aY = sys.federn.map((fe, j) => (mitN[j] ? Y.map((y) => dot(fe.normalkraft!.a, y)) : []));
+        const N_akt = sys.federn.map((fe, j) => (mitN[j] ? fe.normalkraft!.N0 : 0.0));
+        sys.federn.forEach((fe, j) => { if (mitN[j]) fe.gesetz.setze_normalkraft!(N_akt[j]); });
+        const nN = mitN.filter((x) => x).length;
+
         // ---- Federn: Verformung im Ausgangszustand, Pseudokraft r(s) = F(s) - c s - r_0 -------------------
         const s0 = sys.federn.map((fe) => {
+            if (fe.s0 !== undefined) return fe.s0;
             let s = 0.0;
             if (sys.u_stat) fe.ieq.forEach((ieq, i) => { if (ieq >= 0) s += fe.b[i] * sys.u_stat![ieq]; });
             return s;
@@ -221,12 +235,31 @@ export class ModalNJ implements Zeitintegrator {
             const H = Array.from({ length: ns }, (_, i) => Array.from({ length: ns }, (_, j) => {
                 let h = 0.0; for (let n = 0; n < nb; n++) h += G[n][i] * cf[n] * G[n][j]; return h;
             }));
+            // Normalkraft: N = Nh + E r mit Nh = N0 + Σ aY a, E_jk = d_jk - Σ_n aY_jn cf_n G_nk
+            const Nh = sys.federn.map((fe, j) => { if (!mitN[j]) return 0.0; let w = fe.normalkraft!.N0; for (let n = 0; n < nb; n++) w += aY[j][n] * a[n]; return w; });
+            const E = sys.federn.map((fe, j) => (mitN[j] ? sys.federn.map((_, kk) => {
+                let w = fe.normalkraft!.d[kk] ?? 0.0; for (let n = 0; n < nb; n++) w -= aY[j][n] * cf[n] * G[n][kk]; return w;
+            }) : []));
+            const N = N_akt.slice();
+            const setzeN = (r: number[]): number => {
+                let dN = 0.0;
+                for (let j = 0; j < ns; j++) {
+                    if (!mitN[j]) continue;
+                    let w = Nh[j]; for (let kk = 0; kk < ns; kk++) w += E[j][kk] * r[kk];
+                    dN = Math.max(dN, Math.abs(w - N[j]) / (1.0 + Math.abs(w)));
+                    N[j] = w; sys.federn[j].gesetz.setze_normalkraft!(w);
+                }
+                return dN;
+            };
+            sys.federn.forEach((fe, j) => { if (mitN[j]) fe.gesetz.setze_normalkraft!(N[j]); });
             let s = s_akt.slice();
             let r = s.map((x, j) => pseudo(j, x));
+            for (let it = 0; it < 20 && nN > 0; it++) { const d = setzeN(r); r = s.map((x, j) => pseudo(j, x)); if (d <= 1e-10) break; }
             const resid = (s: number[], r: number[]) => s.map((x, i) => { let w = x - sh[i]; for (let j = 0; j < ns; j++) w += H[i][j] * r[j]; return w; });
             let R = resid(s, r);
             const norm = (v: number[]) => Math.max(0.0, ...v.map(Math.abs));
             const skala = () => 1e-30 + Math.max(norm(s), norm(sh), norm(s0));
+            let dN = 0.0;
             let ok = ns === 0 || norm(R) <= 1e-12 * skala();
             for (let it = 0; it < 50 && !ok; it++) {
                 const J = Array.from({ length: ns }, (_, i) => Array.from({ length: ns }, (_, j) => (i === j ? 1.0 : 0.0) + H[i][j] * tangente(j, s[j])));
@@ -243,9 +276,11 @@ export class ModalNJ implements Zeitintegrator {
                 }
                 const ds = lam * norm(d);
                 s = s_neu; r = r_neu; R = R_neu;
-                if (norm(R) <= 1e-12 * skala() || ds <= 1e-14 * skala()) ok = norm(R) <= 1e-8 * skala();
+                if (nN > 0) { dN = setzeN(r); r = s.map((x, j) => pseudo(j, x)); R = resid(s, r); }
+                if ((norm(R) <= 1e-12 * skala() || ds <= 1e-14 * skala()) && dN <= 1e-10) ok = norm(R) <= 1e-8 * skala();
             }
             if (!ok) return null;
+            for (let j = 0; j < ns; j++) N_akt[j] = N[j];
             const q = a.map((x, n) => { let w = 0.0; for (let j = 0; j < ns; j++) w += G[n][j] * r[j]; return x - cf[n] * w; });
             return { q, s, r };
         };
@@ -294,12 +329,14 @@ export class ModalNJ implements Zeitintegrator {
         const Rr = sys.federn.map(() => new Float64Array(nt));
         const Ss = sys.federn.map(() => new Float64Array(nt));
         const Ff = sys.federn.map(() => new Float64Array(nt));
+        const Nn = sys.federn.map((_, j) => (mitN[j] ? new Float64Array(nt) : null));
         const speichern = (i: number) => {
             for (let n = 0; n < nb; n++) Q[n][i] = q[n];
             sys.federn.forEach((fe, j) => {
                 Rr[j][i] = r_akt[j];
                 Ss[j][i] = fe.sigma * s_akt[j];
                 Ff[j][i] = fe.gesetz.kraft(fe.sigma * s_akt[j]);
+                const nj = Nn[j]; if (nj) nj[i] = N_akt[j];
             });
         };
         speichern(0);
@@ -350,7 +387,7 @@ export class ModalNJ implements Zeitintegrator {
         }
 
         return {
-            formen: Y, q: Q, r: Rr, s: Ss, F: Ff, omega: omega, xi: xi, n_eigen: sys.eigen.phi.length,
+            formen: Y, q: Q, r: Rr, s: Ss, F: Ff, N: Nn, omega: omega, xi: xi, n_eigen: sys.eigen.phi.length,
             n_statisch: statisch.filter((x) => x).length, teilschritte: geteilt, ereignisse: ereignisse, hinweise: hinweise
         };
     }
