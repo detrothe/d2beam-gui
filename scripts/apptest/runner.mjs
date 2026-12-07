@@ -71,6 +71,23 @@ for (const f of files) {
         (w.federn ?? []).forEach((fe) => { txt += 'ZVF' + tab + fe.name + tab + f(fe.s) + tab + f(fe.F) + tab + fe.zustand + tab + (fe.klasse || '-') + nl; });
       }
     }
+    // Bauzustände (Modell-Feld apptest.bau_grafik: [[Kombination, Zuwachs], …]): Grafik zeichnen, Werte ausgeben
+    const bau = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).bau_grafik ?? [])};
+    if (bau.length > 0) {
+      haupt.shadowRoot.getElementById('id_panel_grafik').click();
+      await sleep(1500);
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/grafik.ts'));
+      const g = await import(url);
+      const f = (x) => Number.isFinite(x) ? x.toFixed(4) : '-';
+      for (const [k, zw] of bau) {
+        txt += '##BAU K' + k + (zw ? ' Zuwachs' : ' gesamt') + nl;
+        try {
+          const w = g.bau_grafik_werte(k, zw);
+          w.stab.forEach((st, i) => { txt += 'BAUS' + tab + (i + 1) + tab + st + tab + (w.M[i].length ? w.M[i].map(f).join(tab) : '-' + tab + '-') + tab + f(w.verf[i]) + nl; });
+          w.lager.forEach((l) => { txt += 'BAUL' + tab + l + nl; });
+        } catch (e) { txt += 'BAU Ausnahme: ' + e + nl; }
+      }
+    }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
     let pdf = '';
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).pdf)}) {

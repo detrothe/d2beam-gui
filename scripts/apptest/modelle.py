@@ -631,6 +631,7 @@ m.stab(A, B); st = m.stab(B, C); st["stabTyp"] = 1; st["name_querschnitt"] = "fw
 m.lager(A, (1, 1, 1)); m.lager(C, (1, 1, 0))
 m.knotenlast(B, 1, 0.0, 10.0); m.knotenlast(B, 2, 0.0, 10.0)
 m.d["kombination_nl"] = [bau(knl(), ein="1"), bau(knl(ausgang=1), ein="2"), knl()]
+m.d["apptest"] = {"bau_grafik": [[1, False], [2, True]]}
 m.save("t30b_bau_kragarm_fachwerkstab.d2beam")
 # t30c: 9-geschossiger Rahmen nach Rahmig (Poster 2015, Masterarbeit Bauzustände 5.3): Geschosshöhe 3 m,
 #       Kern x = 0 (b = h = 1 m), Mittelstütze x = 2, Außenstütze x = 8 (b = h = 0,2 m), Riegel b = 1 m, h = 0,2 m,
@@ -671,6 +672,7 @@ for _name, _zu in (("t30d_bau_gelenk_schliessen", True), ("t30d2_bau_gelenk_oeff
     for _lf in (1, 2):
         for _st in (s1, s2): m.streckenlast(_st, _lf, 0, 10.0, 10.0)
     m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a" if _zu else "", gelenk_auf="" if _zu else "2a"), knl()]
+    m.d["apptest"] = {"bau_grafik": [[1, False], [2, False], [2, True]]}     # Grafik je Phase, Zuwachs (Schritt 3)
     m.save(_name + ".d2beam")
 # t30e: Sprieße: Kragarm A(0,0)-B(4,0) (EI = 48000, k1 = 2250 kN/m) mit Fachwerkstab B-C(4,3) (EA = 3000 kN, k2 = 1000)
 #       als Sprieße, K1: P = 10 kN an B -> N = -10·1000/3250 = -3,077 kN, M_A = 4·6,923 = 27,69 kNm; K2 (Ausgang K1):
@@ -682,6 +684,7 @@ m.stab(A, B); st = m.stab(B, C); st["stabTyp"] = 1; st["name_querschnitt"] = "fw
 m.lager(A, (1, 1, 1)); m.lager(C, (1, 1, 0))
 m.knotenlast(B, 1, 0.0, 10.0)
 m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), aus="2")]
+m.d["apptest"] = {"bau_grafik": [[1, False], [2, False], [2, True]], "pdf": True}
 m.save("t30e_bau_spriesse.d2beam")
 # t30f: Lager setzen und entfernen: Kragarm A(0,0)-B(4,0), Lager in z an B (Knoten-ID 2) erst in K2 gesetzt;
 #       K1: P = 10 kN an B -> w_B = 4,444 mm, M_A = 40 kNm, B = 0; K2 (Ausgang K1): Lager gesetzt (hält B in der
@@ -693,5 +696,6 @@ A = m.knoten(0, 0); B = m.knoten(4, 0)
 m.stab(A, B); m.lager(A, (1, 1, 1)); m.lager(B, (0, 1, 0))
 m.knotenlast(B, 1, 0.0, 10.0); m.knotenlast(B, 2, 0.0, 10.0)
 m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), lager_ein="2"), bau(knl(ausgang=2), lager_aus="2"), knl()]
+m.d["apptest"] = {"bau_grafik": [[1, False], [2, True], [3, False]]}
 m.save("t30f_bau_lager_setzen_entfernen.d2beam")
 print("Modelle geschrieben")

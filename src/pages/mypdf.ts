@@ -1,4 +1,4 @@
-import { ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
+import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { zv_erg, zeitverlauf } from "./zeitverlauf";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
@@ -40,6 +40,7 @@ import {
   nstreckenlasten, ntemperaturlasten, neinzellasten, nvorspannungen, nspannschloesser,
   eload,
   ausgabe_gleichgewichtSG,
+  bau_stab_status,
 } from "./rechnen";
 
 import { nQuerschnittSets, querschnittset } from "./querschnitte.js"
@@ -1127,7 +1128,19 @@ export async function my_jspdf() {
         doc.text(text, links, yy);
         yy = neueZeile(yy, fs, 1);
 
-        if (!(THIIO_flag === 0 && matprop_flag === 0)) yy = pdf_laststeigerung(iLastfall - 1, yy, links, fs);
+        if (!(THIIO_flag === 0 && matprop_flag === 0)) {
+          // Bauzustände: System der Kombination (fehlende Stäbe/Lager, geschaltete Gelenke)
+          const bt = bau_zustand_text(iLastfall - 1);
+          if (bt) {
+            doc.setFont("freesans_normal");
+            for (const z of doc.splitTextToSize(bt, 175) as string[]) {
+              yy = testSeite(yy, fs, 1, 2);
+              doc.text(z, links, yy);
+              yy = neueZeile(yy, fs, 1);
+            }
+          }
+          yy = pdf_laststeigerung(iLastfall - 1, yy, links, fs);
+        }
 
         //   Verformungen
         {
@@ -1224,6 +1237,7 @@ export async function my_jspdf() {
           for (let ielem = 0; ielem < nelem; ielem++) {
 
             if (!el[ielem].isActive) continue
+            if (!(THIIO_flag === 0 && matprop_flag === 0) && bau_stab_status(ielem, iLastfall - 1) !== 0) continue   // Bauzustände
 
             yy = neueZeile(yy, fs, 1);
             doc.setFont("freesans_bold");

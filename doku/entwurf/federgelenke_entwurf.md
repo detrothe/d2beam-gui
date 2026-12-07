@@ -818,8 +818,7 @@ und Rissbildung nicht vorgesehen.
   Verschiebung. Der Versatz eines Stabendes ist globale Verschiebung beim Einbau minus Bezugsverschiebung des Knotens;
   die Stabgeometrie liegt an der verschobenen Lage. Damit greifen Lasten an neuen Knoten an der verschobenen Stelle an
   (t30a3: $M_A = 400 + 50 \cdot 6{,}0444 = 702{,}22$ kNm).
-- Offen in 6a: Ausgabe je Phase mit grauen inaktiven Stäben, Zuwachs und Umhüllende (Schritt 3), gestaffelte Kette
-  als Ausgangszustand des Zeitverlaufs.
+- Offen in 6a: gestaffelte Kette als Ausgangszustand des Zeitverlaufs.
 
 ### Umsetzung Schritt 2 (7. Dezember 2026): Lager und Gelenke
 
@@ -846,6 +845,28 @@ und Rissbildung nicht vorgesehen.
   $10^{-12}$ nicht erreichbar).
 - Offen: vorgegebene Knotenverformung am Ende eines Stabs, dessen Gelenk geschlossen wird, geht nicht in $s_{ref}$
   ein; in der Dynamik wird das Eingabesystem gerechnet (Bauphasen nur statisch).
+
+### Umsetzung Schritt 3 (7. Dezember 2026): Ausgabe je Phase
+
+- Nach der Rechnung sind wieder alle Teile aktiv; je Kombination wird deshalb der Systemzustand gespeichert
+  (`bau_zustand_komb` in `rechnen.ts`: Status je Stab aktiv / noch nicht eingebaut / ausgebaut, gesetzte Lager,
+  geschlossene Gelenke, Ausgangszustand). Grafik und PDF fragen ihn über `bau_stab_status`, `bau_lager_gesetzt`,
+  `bau_gelenk_status` ab.
+- **Text und PDF:** unter der Überschrift der Kombination eine Zeile „System der Bauphase: noch nicht eingebaut:
+  Stäbe …; ausgebaut: …; ohne Lager: Knoten …; Gelenke geschlossen/offen: …“ (bei Kombinationen ohne Bauphase
+  „Endsystem: …“, nur wenn etwas fehlt oder geschaltet ist). Schnittgrößen nur der eingebauten Stäbe.
+- **Grafik:** noch nicht eingebaute Stäbe grau gestrichelt, ihre Knoten grau; ausgebaute Stäbe fehlen. Lager, die
+  in der Phase nicht da sind, ohne Symbol und Kraft; geschlossene Gelenke ohne Gelenksymbol. Verformungen,
+  Zustandslinien und Elementlasten nur an eingebauten Stäben.
+- **Zuwachs der Bauphase** (Bedienfeld, Häkchen): Verformungen, Zustandslinien und Lagerkräfte als Differenz zum
+  Ausgangszustand der Kombination, mit eigenem Maßstab. Bei einem neu eingebauten Stab zählt die Verformung ab der
+  Lage beim Einbau (die Schnittgrößen sind beim Einbau null). Eingefügte Extremstellen entfallen im Zuwachs.
+- **Umhüllende:** die vorhandene Auswahl „alle Kombinationen“ (max/min) überspringt je Kombination die Stäbe, die
+  dort nicht eingebaut sind. Eine Umhüllende nur über die Phasen einer Kette gibt es nicht eigens; dafür reichen
+  die Kombinationen der Bauphasen (ohne zusätzliche Endsystem-Kombinationen).
+- App-Test: Modell-Feld `apptest.bau_grafik` ([[Kombination, Zuwachs], …]) zeichnet die Grafik und gibt Status,
+  Momente an den Stabenden, größte Verschiebung und Lagerkräfte aus (`bau_grafik_werte` in `grafik.ts`); t30e
+  zusätzlich mit PDF.
 
 ### Entscheidungen (6. Dezember 2026)
 

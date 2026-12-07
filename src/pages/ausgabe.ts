@@ -8,7 +8,7 @@ import {
     neigv,
     nodeDisp0Force,
     nelem,
-    nnodes, node, laststeigerung, type TLaststeigerung,
+    nnodes, node, laststeigerung, type TLaststeigerung, bau_zustand_komb,
     THIIO_flag,
     disp_print,
     lagerkraft,
@@ -96,7 +96,15 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 
     newDiv?.appendChild(tag);
 
-    if (!(THIIO_flag === 0 && matprop_flag === 0)) ausgabe_laststeigerung(newDiv, iLastfall - 1)
+    if (!(THIIO_flag === 0 && matprop_flag === 0)) {
+        const t = bau_zustand_text(iLastfall - 1)
+        if (t) {
+            const p = document.createElement("p")
+            p.textContent = t
+            newDiv?.appendChild(p)
+        }
+        ausgabe_laststeigerung(newDiv, iLastfall - 1)
+    }
 
     tag = document.createElement("p"); // <p></p>
     text = document.createTextNode("xxx");
@@ -1055,6 +1063,30 @@ export function laststeigerung_ergebnistext(ls: TLaststeigerung): string[] {
 }
 
 //-----------------------------------------------------------------------------------------------------------
+export function bau_zustand_text(index: number): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Bauzustände (Stufe 6a): was im System dieser Kombination fehlt bzw. geschaltet ist; leer = alles da
+    const z = bau_zustand_komb[index]
+    if (!z) return ''
+    const teile: string[] = []
+    const liste = (st: number) => z.stab.map((s, ie) => s === st ? el_name(ie) : '').filter((t) => t !== '')
+    const noch = liste(1), aus = liste(2)
+    if (noch.length > 0) teile.push(msg('noch nicht eingebaut') + ': ' + msg('Stäbe') + ' ' + noch.join(', '))
+    if (aus.length > 0) teile.push(msg('ausgebaut') + ': ' + msg('Stäbe') + ' ' + aus.join(', '))
+    const lager = [...z.lager].filter(([, g]) => !g).map(([n]) => String(n + 1))
+    if (lager.length > 0) teile.push(msg('ohne Lager') + ': ' + msg('Knoten') + ' ' + lager.join(', '))
+    const name = ['Na', 'Va', 'Ma', 'Ne', 'Ve', 'Me']
+    const gelenke = (zu: boolean) => [...z.gelenk].filter(([, g]) => g === zu).map(([k]) => {
+        const [ie, i] = k.split(',').map(Number)
+        return el_name(ie) + ' ' + name[i]
+    })
+    const zu = gelenke(true), offen = gelenke(false)
+    if (zu.length > 0) teile.push(msg('Gelenke geschlossen') + ': ' + zu.join(', '))
+    if (offen.length > 0) teile.push(msg('Gelenke offen') + ': ' + offen.join(', '))
+    if (teile.length === 0) return ''
+    return (z.gestaffelt ? msg('System der Bauphase') : msg('Endsystem')) + ': ' + teile.join('; ')
+}
+
 function ausgabe_laststeigerung(newDiv: HTMLDivElement, index: number) {
     //-------------------------------------------------------------------------------------------------------
     // Schritte der Laststeigerung (Stufe 4), Traglastfaktor und Last-Verformungs-Kurve

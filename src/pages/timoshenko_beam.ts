@@ -86,6 +86,7 @@ export class CTimoshenko_beam extends CElement {
     // Geschlossen = sehr steife lineare Feder c zwischen Gelenkfreiheitsgrad und Knoten wie bei den Federgelenken,
     // spannungslos bei s_ref (Federverformung beim Schließen); offen = keine Feder.
     bau_gelenke: { i: number, b: number[], c: number, zu: number, auf: number, zu_ist: boolean, s_ref: number }[] = []
+    bau_akt_komb: (number[] | null)[] = []      // je Kombination: Verschiebung beim Einbau (lokal u1, w1, u2, w2) oder null
     cosinus = 0.0
     sinus = 0.0
     alpha = 0.0
@@ -1881,6 +1882,7 @@ export class CTimoshenko_beam extends CElement {
                 akt[2] += this.transU[3][j] * this.u_akt[j]; akt[3] += this.transU[4][j] * this.u_akt[j]
             }
         }
+        if (!theorie1) this.bau_akt_komb[iLastf] = akt
 
         for (let iteil = 0; iteil < this.nTeilungen; iteil++) {
 

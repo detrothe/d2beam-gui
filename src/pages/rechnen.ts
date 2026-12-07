@@ -4956,6 +4956,21 @@ export interface TWegsteuerung {
 }
 
 export let laststeigerung: (TLaststeigerung | null)[] = []
+
+// Bauzustände (Stufe 6a, Schritt 3): System je Kombination für Grafik und PDF (nach der Rechnung sind wieder
+// alle Teile aktiv). stab je FE-Stab: 0 = aktiv, 1 = noch nicht eingebaut, 2 = ausgebaut; lager: Knoten mit
+// Lager-Bauphase -> gesetzt; gelenk: "ie,i" -> geschlossen; ausgang: 0-basierte Kombination des Ausgangszustands
+export interface TBauZustand { stab: number[], lager: Map<number, boolean>, gelenk: Map<string, boolean>, ausgang: number, gestaffelt: boolean }
+export let bau_zustand_komb: (TBauZustand | undefined)[] = []
+export function bau_stab_status(ie: number, ikomb: number): number {
+    return bau_zustand_komb[ikomb]?.stab[ie] ?? 0
+}
+export function bau_lager_gesetzt(n: number, ikomb: number): boolean {
+    return bau_zustand_komb[ikomb]?.lager.get(n) ?? true
+}
+export function bau_gelenk_status(ie: number, i: number, ikomb: number): boolean | undefined {
+    return bau_zustand_komb[ikomb]?.gelenk.get(ie + ',' + i)
+}
 let det_melden = true                                   // Determinante ins Protokoll (nicht bei Laststeigerung)
 export let kombiTabelle_eingabe: number[][] = []        // Faktoren wie eingegeben (kombiTabelle enthält nach der
                                                         // nichtlinearen Rechnung die wirksamen Faktoren)
@@ -5252,6 +5267,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     const kombi_eingabe = kombiTabelle.map((z) => [...z])       // Faktoren aus der Eingabe (Zeilen werden überschrieben)
     kombiTabelle_eingabe = kombi_eingabe
     laststeigerung = Array(nkombinationen).fill(null)
+    if (nur_komb === 0) bau_zustand_komb = []
     const R_ref = new Array(neq).fill(0.0)   // Referenzlastvektor der Wegsteuerung
     let it_global = 0                   // Iterationen seit Beginn der Kombination (0: lineare Steifigkeit, Schiefstellung)
     let ausgabe_iterationen = true
@@ -5428,6 +5444,20 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         }
         bau_gleichungen()
         return geaendert
+    }
+    // Zustand des Systems am Ende der Kombination ik (für Grafik und PDF)
+    const bau_zustand_merken = (ik: number, glieder: number[], gestaffelt: boolean) => {
+        const stab: number[] = []
+        for (let ie = 0; ie < nst; ie++) {
+            if (!bau_orig[ie] || el[ie].isActive) stab.push(0)
+            else stab.push(gestaffelt && !glieder.includes(bau_aus_el[ie]) ? 1 : 2)
+        }
+        const lager = new Map<number, boolean>()
+        for (const f of bau_federn) lager.set((el[f.ie] as CSpring).nod, el[f.ie].isActive)
+        const gelenk = new Map<string, boolean>()
+        for (let ie = 0; ie < nst; ie++) for (const g of (el[ie] as any).bau_gelenke ?? []) gelenk.set(ie + ',' + g.i, g.zu_ist)
+        const a = get_kombination_nl(ik).ausgangszustand
+        bau_zustand_komb[ik] = { stab, lager, gelenk, ausgang: glieder.length > 1 && a > 0 ? a - 1 : -1, gestaffelt }
     }
     // nach der Rechnung: alle Stäbe wieder aktiv und auf der Sollgeometrie (Grafik, Dialoge)
     const bau_ende = () => {
@@ -5967,6 +5997,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iKomb - 1);
         }
         berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iKomb - 1, true)
+        if (bau && !still) bau_zustand_merken(iKomb - 1, glieder, gestaffelt)
 
 
         for (i = 0; i < nloads; i++) {                          // Knotenlasten am Knoten abziehen

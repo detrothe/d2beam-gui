@@ -3,7 +3,7 @@
 import { sg_zeilen, type TZeile } from "./extremwerte";
 import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
-import { laststeigerung, type TLaststeigerung } from "./rechnen";
+import { laststeigerung, type TLaststeigerung, bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status } from "./rechnen";
 import { el_gruppe, el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import Two from 'two.js'
@@ -114,6 +114,7 @@ let zv_bild_angefordert = false
 const zv_cache: { erg: TZVErgebnis | null, edispL: number[][][], statik: ({ sg: TZeile[], x_: number[], u: number[], w: number[] } | undefined)[] } =
     { erg: null, edispL: [], statik: [] }          // edispL [Element][n][6], statik [Element]
 let zv_huellkurven = false                // Hüllkurven der Schnittgrößen als max/min-Linien (Bedienfeld)
+let bau_zuwachs = false                   // Bauzustände: nur der Zuwachs der Phase gegenüber dem Ausgangszustand (Bedienfeld)
 let draw_eigenform = 1
 let draw_dyn_eigenform = 1
 
@@ -322,6 +323,7 @@ export function reset_controlpanel_grafik() {
     zv_absolut = false;
     zv_huellkurven = false;
     zv_spielt = false;
+    bau_zuwachs = false;
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1197,6 +1199,63 @@ function draw_werte(x0: number, z0: number) {
 //---------------------------------------------------------- d r a w s y s t e m  -------------------
 
 //--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+// Bauzustände (Stufe 6a, Schritt 3): System der gezeichneten Kombination und Zuwachs der Phase
+//--------------------------------------------------------------------------------------------------------
+function bau_ikomb(): number {
+    // gezeichnete Kombination (0-basiert), wenn für sie ein Bauzustand gespeichert ist, sonst -1
+    if (!(THIIO_flag === 1 || matprop_flag > 0) || draw_lastfall > nkombinationen) return -1
+    return bau_zustand_komb[draw_lastfall - 1] ? draw_lastfall - 1 : -1
+}
+function bau_aktiv(ie: number, ikomb: number): boolean {
+    return ikomb < 0 || bau_stab_status(ie, ikomb) === 0
+}
+function bau_ausgang(): number {
+    // Ausgangszustand, gegen den der Zuwachs gezeichnet wird (-1 = Gesamtzustand)
+    const k = bau_ikomb()
+    return (bau_zuwachs && k >= 0) ? bau_zustand_komb[k]!.ausgang : -1
+}
+function bau_sg_zeilen(ie: number, lf: number, a: number, gl: boolean, th2: boolean): TZeile[] {
+    // Zustandslinie, bei a >= 0 als Zuwachs gegenüber Kombination a (ohne eingefügte Extremstellen)
+    const z = sg_zeilen(element[ie], lf, gl, th2)
+    if (a < 0) return z
+    const zk = z.filter((r) => !r.neu)
+    const b = bau_aktiv(ie, a) ? sg_zeilen(element[ie], a, gl, th2).filter((r) => !r.neu) : null
+    if (b && b.length !== zk.length) return zk
+    return zk.map((r, i) => {
+        const q = b?.[i]
+        return {
+            ...r, M: r.M - (q?.M ?? 0.0), V: r.V - (q?.V ?? 0.0), N: r.N - (q?.N ?? 0.0), u: r.u - (q?.u ?? 0.0),
+            w: r.w - (q?.w ?? 0.0), phi: r.phi - (q?.phi ?? 0.0), press: r.press - (q?.press ?? 0.0), max: new Set<string>(), min: new Set<string>()
+        }
+    })
+}
+function bau_sg_starr(ie: number, lf: number, art: number, a: number): number[] | null {
+    const w = sg_starre_enden(ie, lf, art)
+    if (!w || a < 0 || !bau_aktiv(ie, a)) return w
+    const q = sg_starre_enden(ie, a, art)
+    return q ? w.map((v, i) => v - q[i]) : w
+}
+function bau_verformung_abziehen(ie: number, lf: number, a: number, uL: number[], wL: number[], phiL: number[], gesamt: boolean) {
+    // Zuwachs der Verformung: Verformung im Ausgangszustand bzw. (neu eingebauter Stab) Lage beim Einbau abziehen
+    if (a < 0) return
+    const n = uL.length
+    if (bau_aktiv(ie, a)) {
+        const ua = new Array(n), wa = new Array(n), pa = new Array(n)
+        element[ie].get_elementSchnittgroesse_u_w_phi(ua, wa, pa, a, gesamt)
+        for (let i = 0; i < n; i++) { uL[i] -= ua[i]; wL[i] -= wa[i]; phiL[i] -= pa[i] }
+    } else {
+        const akt = (element[ie] as any).bau_akt_komb?.[lf] as number[] | null | undefined
+        if (!akt) return
+        const sl = element[ie].sl
+        for (let i = 0; i < n; i++) {
+            const xi = sl > 0.0 ? element[ie].x_[i] / sl : 0.0
+            uL[i] -= (1.0 - xi) * akt[0] + xi * akt[2]
+            wL[i] -= (1.0 - xi) * akt[1] + xi * akt[3]
+        }
+    }
+}
+
 function sg_starre_enden(ielem: number, iLastf: number, art: number): number[] | null {
     //----------------------------------------------------------------------------------------------------
     // Schnittgrößen an den starren Enden aus den Stabendgrößen des elastischen Teils (KGV, lokal):
@@ -2306,6 +2365,22 @@ export function drawsystem(svg_id = 'artboard') {
             }
         }
 
+        // Bauzustände: nicht eingebaute Stäbe weglassen; Zuwachs der Phase mit eigenem Maßstab
+        const bau_k = nLoop === 1 ? bau_ikomb() : -1
+        const bau_a = nLoop === 1 ? bau_ausgang() : -1
+        if (bau_a >= 0) {
+            let umax = 0.0
+            for (let ielem = 0; ielem < nelem; ielem++) {
+                if (!stab[ielem].isActive || !bau_aktiv(ielem, bau_k)) continue
+                const n = element[ielem].nTeilungen
+                const uu = new Array(n), ww = new Array(n), pp = new Array(n)
+                element[ielem].get_elementSchnittgroesse_u_w_phi(uu, ww, pp, lf_index, show_gesamtverformung)
+                bau_verformung_abziehen(ielem, lf_index, bau_a, uu, ww, pp, show_gesamtverformung)
+                for (let i = 0; i < n; i++) umax = Math.max(umax, Math.hypot(uu[i], ww[i]))
+            }
+            scalefactor = umax > 0.0 ? 0.1 * slmax / umax : 0.0
+        }
+
         scalefactor *= scaleFactor_panel
 
         //console.log("scalefaktor", scalefactor, slmax, maxValue_lf[iLastfall - 1].disp)
@@ -2313,6 +2388,7 @@ export function drawsystem(svg_id = 'artboard') {
         for (let ielem = 0; ielem < nelem; ielem++) {
 
             if (!stab[ielem].isActive) continue
+            if (!bau_aktiv(ielem, bau_k)) continue
 
             maxU = 0.0
 
@@ -2351,7 +2427,9 @@ export function drawsystem(svg_id = 'artboard') {
 
             for (let loop = 0; loop < nLoop; loop++) {
 
+                if (nLoop > 1 && !bau_aktiv(ielem, bau_zustand_komb[lf_index + loop] ? lf_index + loop : -1)) continue
                 element[ielem].get_elementSchnittgroesse_u_w_phi(uL, wL, phiL, lf_index + loop, show_gesamtverformung);
+                bau_verformung_abziehen(ielem, lf_index, bau_a, uL, wL, phiL, show_gesamtverformung)
                 // console.log("uL", uL)
                 // console.log("wL", wL)
                 // console.log("phiL", phiL)
@@ -2979,6 +3057,21 @@ export function drawsystem(svg_id = 'artboard') {
                     }
                 }
 
+                // Bauzustände: nicht eingebaute Stäbe weglassen, Zuwachs der Phase mit eigenem Maßstab
+                const bau_k = nLoop === 1 ? bau_ikomb() : -1
+                const bau_a = nLoop === 1 ? bau_ausgang() : -1
+                const bau_im_loop = (ielem: number, loop: number) => nLoop === 1 ? bau_aktiv(ielem, bau_k)
+                    : bau_aktiv(ielem, bau_zustand_komb[lf_index + loop] ? lf_index + loop : -1)
+                if (bau_a >= 0) {
+                    const g = show_momentenlinien ? 'M' : (show_querkraftlinien ? 'V' : 'N')
+                    let smax = 0.0
+                    for (let ielem = 0; ielem < nelem; ielem++) {
+                        if (!stab[ielem].isActive || !bau_aktiv(ielem, bau_k)) continue
+                        for (const r of bau_sg_zeilen(ielem, lf_index, bau_a, show_gleichgewichtSG, true)) smax = Math.max(smax, Math.abs(r[g]))
+                    }
+                    scalefactor = smax > 0.0 ? 0.05 * slmax / smax : Infinity
+                }
+
                 // Werte an starren Enden gehen nicht in die Maximalwerte der Elemente ein; sind sie größer
                 // (z. B. elastischer Teil ohne Schnittgrößen), sonst würde gar nichts gezeichnet
                 {
@@ -2987,7 +3080,8 @@ export function drawsystem(svg_id = 'artboard') {
                     for (let ielem = 0; ielem < nelem; ielem++) {
                         if (!stab[ielem].isActive) continue
                         for (let loop = 0; loop < nLoop; loop++) {
-                            const w = sg_starre_enden(ielem, lf_index + loop, art_sg)
+                            if (!bau_im_loop(ielem, loop)) continue
+                            const w = bau_sg_starr(ielem, lf_index + loop, art_sg, bau_a)
                             if (w) max_starr = Math.max(max_starr, Math.abs(w[0]), Math.abs(w[1]), Math.abs(w[2]), Math.abs(w[3]))
                         }
                     }
@@ -3001,10 +3095,11 @@ export function drawsystem(svg_id = 'artboard') {
                 for (let ielem = 0; ielem < nelem; ielem++) {
 
                     if (!stab[ielem].isActive) continue
+                    if (nLoop === 1 && !bau_aktiv(ielem, bau_k)) continue
 
                     if (scalefactor === Infinity || scalefactor > 1.e10) break;
 
-                    const sg_starr = sg_starre_enden(ielem, lf_index, show_momentenlinien ? 0 : (show_querkraftlinien ? 1 : 2))
+                    const sg_starr = bau_sg_starr(ielem, lf_index, show_momentenlinien ? 0 : (show_querkraftlinien ? 1 : 2), bau_a)
                     let sg: number[] = []
                     let xs: number[] = []                 // Stellen: Stützstellen und eingefügte Extremstellen
                     let nelTeilungen = 0
@@ -3043,14 +3138,15 @@ export function drawsystem(svg_id = 'artboard') {
 
                     for (let loop = 0; loop < nLoop; loop++) {
 
-                        const zeilen = sg_zeilen(element[ielem], lf_index + loop, show_gleichgewichtSG, !(THIIO_flag === 0 && matprop_flag === 0))
+                        if (!bau_im_loop(ielem, loop)) continue
+                        const zeilen = bau_sg_zeilen(ielem, lf_index + loop, bau_a, show_gleichgewichtSG, !(THIIO_flag === 0 && matprop_flag === 0))
                         nelTeilungen = zeilen.length
                         xs = zeilen.map(z => z.x)
                         sg = zeilen.map(z => z[g_sg])
                         //console.log("GRAFIK  Mx,Vx or N", nelTeilungen, sg)
 
 
-                        const w_starr = (loop === 0) ? sg_starr : sg_starre_enden(ielem, lf_index + loop, show_momentenlinien ? 0 : (show_querkraftlinien ? 1 : 2))
+                        const w_starr = (loop === 0) ? sg_starr : bau_sg_starr(ielem, lf_index + loop, show_momentenlinien ? 0 : (show_querkraftlinien ? 1 : 2), bau_a)
 
                         if (aL > 0.0 && w_starr) {
                             // Linie vom Knoten über den starren Bereich bis zum Anfang des elastischen Teils
@@ -3368,6 +3464,17 @@ export function drawsystem(svg_id = 'artboard') {
                 z1 = Math.round(tr.zPix(element[ielem].z1));
                 x2 = Math.round(tr.xPix(element[ielem].x2));
                 z2 = Math.round(tr.zPix(element[ielem].z2));
+
+                // Bauzustände: noch nicht eingebaute Stäbe grau gestrichelt, ausgebaute weglassen
+                const bau_st = bau_stab_status(ielem, bau_ikomb())
+                if (bau_st === 2) continue
+                if (bau_st === 1) {
+                    const line = two.makeLine(x1, z1, x2, z2)
+                    line.linewidth = 2 / devicePixelRatio
+                    line.stroke = '#a0a0a0'
+                    line.dashes = [8, 5]
+                    continue
+                }
 
 
                 if (show_umriss && !show_verformungen) {
@@ -3966,6 +4073,43 @@ export function zv_zeitpunkt_setzen(t: number) {
 }
 
 //--------------------------------------------------------------------------------------------------------
+export function bau_grafik_werte(komb: number, zuwachs: boolean): { stab: number[], M: number[][], verf: number[], lager: string[] } {
+    //----------------------------------------------------------------------------------------------------
+    // Bauzustände (App-Test): Kombination komb (1-basiert) mit Verformungen und Momentenlinie zeichnen (wirft bei
+    // Fehlern) und die gezeichneten Werte zurückgeben: Status je Stab, M am Anfang/Ende, größte Verschiebung [mm],
+    // Lager „Knoten: gesetzt Ax Az My“
+    const alt = [draw_lastfall, bau_zuwachs, show_verformungen, show_momentenlinien] as const
+    draw_lastfall = komb; bau_zuwachs = zuwachs; show_verformungen = true; show_momentenlinien = true
+    try {
+        drawsystem()
+        const k = bau_ikomb(), a = bau_ausgang()
+        const stab: number[] = [], M: number[][] = [], verf: number[] = []
+        for (let ie = 0; ie < nelem; ie++) {
+            stab.push(bau_stab_status(ie, k))
+            if (!bau_aktiv(ie, k)) { M.push([]); verf.push(NaN); continue }
+            const z = bau_sg_zeilen(ie, komb - 1, a, true, true)
+            M.push([z[0].M, z[z.length - 1].M])
+            const n = element[ie].nTeilungen
+            const uu = new Array(n), ww = new Array(n), pp = new Array(n)
+            element[ie].get_elementSchnittgroesse_u_w_phi(uu, ww, pp, komb - 1, false)
+            bau_verformung_abziehen(ie, komb - 1, a, uu, ww, pp, false)
+            let m = 0.0
+            for (let i = 0; i < n; i++) m = Math.max(m, Math.hypot(uu[i], ww[i]))
+            verf.push(m * 1000.0)
+        }
+        const lager: string[] = []
+        for (let i = 0; i < nnodes; i++) {
+            if (!node[i].L_org.some((l: number) => l !== 0)) continue
+            const w = [0, 1, 2].map((j) => lagerkraefte._(i, j, komb - 1) - (a >= 0 ? lagerkraefte._(i, j, a) : 0.0))
+            lager.push((i + 1) + ': ' + (bau_lager_gesetzt(i, k) ? 'gesetzt' : 'fehlt') + ' ' + w.map((v) => v.toFixed(3)).join(' '))
+        }
+        return { stab, M, verf, lager }
+    } finally {
+        [draw_lastfall, bau_zuwachs, show_verformungen, show_momentenlinien] = alt
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
 export function zv_zustand_werte(): { t: number, knoten: number[][], stab: number[][], lager: number[][], federn: { name: string, s: number, F: number, zustand: string, klasse: string }[] } | null {
     //----------------------------------------------------------------------------------------------------
     // Zustand zum gewählten Zeitpunkt, wie er gezeichnet wird (App-Test): Knotenverschiebungen u, w, phi,
@@ -4318,6 +4462,7 @@ function draw_elementlasten(two: Two) {
     for (let ielem = 0; ielem < nelem; ielem++) {
 
         if (!stab[ielem].isActive) continue
+        if (flag_eingabe !== 0 && !bau_aktiv(ielem, bau_ikomb())) continue     // Bauzustände
 
         a = slmax / 100.
         a_spalt = a
@@ -5084,7 +5229,16 @@ function draw_lagerkraefte(two: Two, wert_zv: ((k: number, j: number) => number)
     plength = tr.World0((style_pfeil_lager.a + style_pfeil_lager.b) / devicePixelRatio)
     delta = tr.World0(delta / devicePixelRatio)
 
+    // Bauzustände: Lager, die in dieser Phase nicht da sind, ohne Kraft; Zuwachs gegenüber dem Ausgangszustand
+    const bau_k = wert_zv ? -1 : bau_ikomb()
+    const bau_a = wert_zv ? -1 : bau_ausgang()
+    if (bau_k >= 0) {
+        const wert_bau = (k: number, j: number) => lagerkraefte._(k, j, bau_k) - (bau_a >= 0 ? lagerkraefte._(k, j, bau_a) : 0.0)
+        wert_zv = wert_bau
+    }
+
     for (let i = 0; i < nnodes; i++) {
+        if (bau_k >= 0 && !bau_lager_gesetzt(i, bau_k)) continue
         let x = node[i].x;
         let z = node[i].z;
         let alpha = node[i].phi * Math.PI / 180.0
@@ -5192,6 +5346,11 @@ function draw_lager(two: Two, onlyLabels: boolean) {
 
     let faktor = faktor_lagersymbol / Math.min(devicePixelRatio, 1.5)
 
+    // Bauzustände: Knoten ohne eingebauten Stab grau
+    const bau_k = flag_eingabe !== 0 ? bau_ikomb() : -1
+    const bau_knoten = new Set<number>()
+    if (bau_k >= 0) for (let ie = 0; ie < nelem; ie++) if (bau_aktiv(ie, bau_k)) for (const n of element[ie].nod ?? []) bau_knoten.add(n)
+
     for (let i = 0; i < nnodes; i++) {
 
         let x1 = Math.round(tr.xPix(node[i].x));
@@ -5206,6 +5365,8 @@ function draw_lager(two: Two, onlyLabels: boolean) {
             if (onlyLabels) knSize = 9 / devicePixelRatio;
             let kn1 = two.makeRectangle(x1, z1, knSize, knSize)
             kn1.fill = 'black'
+            if (bau_k >= 0 && !bau_knoten.has(i)) { kn1.fill = '#a0a0a0'; kn1.noStroke() }
+            if (bau_k >= 0 && !bau_lager_gesetzt(i, bau_k)) continue     // Lager in dieser Phase nicht da
 
 
             if (((node[i].L_org[0] === 1) && (node[i].L_org[1] === 1) && (node[i].L_org[2] === 1)) ||
@@ -5342,6 +5503,7 @@ function draw_lager(two: Two, onlyLabels: boolean) {
             }
         } else {                     // Fachwerk
 
+            if (bau_k >= 0 && !bau_lager_gesetzt(i, bau_k)) continue     // Lager in dieser Phase nicht da
             let group = two.makeGroup();
 
             if ((node[i].L[0] === -1) && (node[i].L[1] === -1)) { // zweiwertiges Lager
@@ -5449,9 +5611,13 @@ function draw_gelenke(two: Two) {
     let xp1: number, zp1: number, xp2: number, zp2: number, dist: number, aa: number, distL: number, distR: number
     let radius = 8 / devicePixelRatio, a = 10 / devicePixelRatio, l_n = 20 / devicePixelRatio
 
+    const bau_k = flag_eingabe !== 0 ? bau_ikomb() : -1
     for (let ielem = 0; ielem < nelem; ielem++) {
 
         if (!stab[ielem].isActive) continue
+        if (!bau_aktiv(ielem, bau_k)) continue
+        // Bauzustände: geschlossene Gelenke nicht zeichnen
+        const g_bau = (stab[ielem].gelenk as number[]).map((v, i) => (v > 0 && bau_gelenk_status(ielem, i, bau_k) === true) ? 0 : v)
 
         if (stab[ielem].nGelenke > 0) {
 
@@ -5472,7 +5638,7 @@ function draw_gelenke(two: Two) {
             x2 = Math.round(tr.xPix(stab[ielem].x2 - co * aR));
             z2 = Math.round(tr.zPix(stab[ielem].z2 - si * aR));
 
-            if (stab[ielem].gelenk[2] > 0) {                         // Momentengelenk links
+            if (g_bau[2] > 0) {                         // Momentengelenk links
                 dx = co * distL; //(a + radius)
                 dz = si * distL; //(a + radius)
                 let kreis = two.makeCircle(x1 + dx, z1 + dz, radius, 10)
@@ -5481,7 +5647,7 @@ function draw_gelenke(two: Two) {
                 distL += radius
 
             }
-            if (stab[ielem].gelenk[5] > 0) {                         // Momentengelenk rechts
+            if (g_bau[5] > 0) {                         // Momentengelenk rechts
                 dx = stab[ielem].cosinus * distR; //(a + radius)
                 dz = stab[ielem].sinus * distR; //(a + radius)
                 let kreis = two.makeCircle(x2 - dx, z2 - dz, radius, 10)
@@ -5490,7 +5656,7 @@ function draw_gelenke(two: Two) {
                 distR += radius
 
             }
-            if (stab[ielem].gelenk[1] > 0) {                  // Querkraftgelenk links
+            if (g_bau[1] > 0) {                  // Querkraftgelenk links
                 dist = distL + 3 / devicePixelRatio
                 dx = co * dist
                 dz = si * dist
@@ -5533,7 +5699,7 @@ function draw_gelenke(two: Two) {
 
                 distL += 6 / devicePixelRatio
             }
-            if (stab[ielem].gelenk[4] > 0) {                  // Querkraftgelenk rechts
+            if (g_bau[4] > 0) {                  // Querkraftgelenk rechts
                 dist = distR + 3 / devicePixelRatio
                 dx = co * dist
                 dz = si * dist
@@ -5577,7 +5743,7 @@ function draw_gelenke(two: Two) {
                 distR += 6 / devicePixelRatio
 
             }
-            if (stab[ielem].gelenk[0] > 0) {                  // Normalkraftgelenk links
+            if (g_bau[0] > 0) {                  // Normalkraftgelenk links
 
                 dist = distL
                 dx = co * dist
@@ -5636,7 +5802,7 @@ function draw_gelenke(two: Two) {
                 line3.linewidth = 6 / devicePixelRatio;
                 line3.stroke = '#000000';
             }
-            if (stab[ielem].gelenk[3] > 0) {                  // Normalkraftgelenk rechts
+            if (g_bau[3] > 0) {                  // Normalkraftgelenk rechts
 
                 dist = distR
                 dx = co * dist
@@ -5713,6 +5879,7 @@ function draw_FW_gelenke(two: Two) {
     for (let ielem = 0; ielem < nelem; ielem++) {
 
         if (!stab[ielem].isActive) continue
+        if (flag_eingabe !== 0 && !bau_aktiv(ielem, bau_ikomb())) continue     // Bauzustände
 
         if (stab[ielem].elTyp > 0 && stab[ielem].elTyp < 4) {
 
@@ -6755,6 +6922,13 @@ function draw_zv_huellkurven_grafik() {
 }
 
 //--------------------------------------------------------------------------------------------------------
+function draw_bau_zuwachs_grafik() {
+    //----------------------------------------------------------------------------------------------------
+    bau_zuwachs = !bau_zuwachs
+    if (!show_dyn_animate_eigenformen) drawsystem();
+}
+
+//--------------------------------------------------------------------------------------------------------
 function draw_zv_absolut_grafik() {
     //----------------------------------------------------------------------------------------------------
     zv_absolut = !zv_absolut
@@ -6813,6 +6987,7 @@ window.addEventListener('draw_knotenmassen_grafik', draw_knotenmassen_grafik);
 window.addEventListener('draw_kurve_grafik', draw_kurve_grafik);
 window.addEventListener('draw_zv_absolut_grafik', draw_zv_absolut_grafik);
 window.addEventListener('draw_zv_huellkurven_grafik', draw_zv_huellkurven_grafik);
+window.addEventListener('draw_bau_zuwachs_grafik', draw_bau_zuwachs_grafik);
 
 window.addEventListener('scale_factor', scale_factor);
 window.addEventListener('reset_webgl', reset_grafik);

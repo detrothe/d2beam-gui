@@ -55,6 +55,7 @@ export class CTruss extends CElement {
     // Bauzustände (Stufe 6a): Verschiebungen beim Einbau, Versatz der Stabenden (Lage beim Einbau)
     u_akt: number[] = [0.0, 0.0, 0.0, 0.0]
     bau_verschoben = false
+    bau_akt_komb: (number[] | null)[] = []      // je Kombination: Verschiebung beim Einbau (lokal u1, w1, u2, w2) oder null
     bau_versatz: number[] = [0.0, 0.0, 0.0, 0.0]
     //gelenk: number[] = [0, 0, 0, 0, 0, 0]
     nGelenke = 0
@@ -1326,6 +1327,15 @@ export class CTruss extends CElement {
         let Nm = 0.0
         let edisp: number[] = Array(4)
         let edispG: number[] = Array(4).fill(0.0)
+
+        if (!(THIIO_flag === 0 && matprop_flag === 0)) {
+            let akt: number[] | null = null
+            if (this.bau_verschoben) {
+                akt = [0.0, 0.0, 0.0, 0.0]
+                for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) akt[k] += this.transU[k][j] * this.u_akt[j]
+            }
+            this.bau_akt_komb[iLastf] = akt
+        }
 
         let EI = this.emodul * this.Iy
         let EA = this.emodul * this.area

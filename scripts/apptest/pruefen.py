@@ -1063,6 +1063,46 @@ for _m, _liste in _T30_2:
         PRUEFUNGEN.append((_m, f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, 0.01,
                            lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
 
+# t30 Schritt 3: Grafik je Bauphase (apptest.bau_grafik): Status je Stab (0 aktiv, 1 noch nicht eingebaut,
+# 2 ausgebaut), Moment Anfang/Ende, größte Verschiebung [mm], Lager (gesetzt/fehlt, Ax Az My), gesamt oder Zuwachs
+def bau_block(z, k, zuwachs):
+    kopf = f'##BAU K{k} ' + ('Zuwachs' if zuwachs else 'gesamt')
+    i = z.index(kopf) if kopf in z else next(i for i, r in enumerate(z) if r.strip() == kopf)
+    erg = []
+    for r in z[i + 1:]:
+        if r.startswith('##') or not r.startswith('BAU'):
+            break
+        erg.append(r.split('\t'))
+    return erg
+def bau_stab(z, k, zw, st, sp):
+    r = [r for r in bau_block(z, k, zw) if r[0] == 'BAUS' and r[1] == str(st)][0]
+    return float(r[sp]) if r[sp] != '-' else float('nan')
+def bau_lager(z, k, zw, kn, j):
+    r = [r for r in bau_block(z, k, zw) if r[0] == 'BAUL' and r[1].startswith(f'{kn}:')][0][1].split()
+    return (1.0 if r[1] == 'gesetzt' else 0.0) if j < 0 else float(r[2 + j])
+_T30_3 = (
+    ('t30b_bau_kragarm_fachwerkstab', ((1, False, 'S', 2, 2, 1.0), (2, True, 'S', 1, 3, -27.68), (2, True, 'S', 1, 5, 3.076),
+                                       (2, True, 'S', 2, 5, 3.076), (2, True, 'L', 3, 1, 3.08))),
+    ('t30d2_bau_gelenk_oeffnen', ((2, False, 'S', 1, 4, 0.0), (2, True, 'S', 1, 4, 45.0), (2, True, 'L', 2, 1, 45.0))),
+    ('t30d_bau_gelenk_schliessen', ((2, True, 'S', 1, 4, -45.0), (2, True, 'L', 2, 1, 75.0))),
+    ('t30e_bau_spriesse', ((1, False, 'S', 2, 2, 0.0), (2, False, 'S', 2, 2, 2.0), (2, True, 'S', 1, 3, -12.31),
+                           (2, True, 'S', 1, 5, 1.368))),
+    ('t30f_bau_lager_setzen_entfernen', ((1, False, 'L', 2, -1, 0.0), (2, True, 'L', 2, -1, 1.0), (2, True, 'L', 2, 1, 10.0),
+                                         (2, True, 'S', 1, 5, 0.0), (3, False, 'L', 2, -1, 0.0))))
+for _m, _liste in _T30_3:
+    for _k, _zw, _art, _nr, _sp, _soll in _liste:
+        _text = f'Grafik K{_k} {"Zuwachs" if _zw else "gesamt"}: ' + (f'Stab {_nr} Spalte {_sp}' if _art == 'S' else f'Lager {_nr} ' + ('gesetzt' if _sp < 0 else f'Kraft {_sp}'))
+        PRUEFUNGEN.append((_m, _text, _soll, 0.01,
+                           (lambda z, k=_k, zw=_zw, nr=_nr, sp=_sp: bau_stab(z, k, zw, nr, sp)) if _art == 'S'
+                           else (lambda z, k=_k, zw=_zw, nr=_nr, sp=_sp: bau_lager(z, k, zw, nr, sp))))
+
+def pdf_teil(z):
+    return z[z.index('=====PDF=====') + 1:] if '=====PDF=====' in z else []
+PRUEFUNGEN.append(('t30e_bau_spriesse', 'PDF: Systemtext der Bauphase', 1.0, 0.0,
+                   lambda z: 1.0 if any('System der Bauphase: ausgebaut: Stäbe 2' in r for r in pdf_teil(z)) else 0.0))
+PRUEFUNGEN.append(('t30e_bau_spriesse', 'PDF: Schnittgrößen Element 2 nur in K1', 1.0, 0.0,
+                   lambda z: float(sum(1 for r in pdf_teil(z) if r.strip() == 'Element 2'))))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

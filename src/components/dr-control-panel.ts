@@ -295,6 +295,11 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_lager" checked @sl-change="${this._checkbox_lager}"></sl-checkbox>
             </div>
 
+            <div class="item1 zeile zeile_basics" title="${msg('Bauphasen: Verformungen, Zustandslinien und Lagerkräfte nur aus dieser Phase (Differenz zum Ausgangszustand der Kombination)')}">${msg('Zuwachs der Bauphase')}</div>
+            <div class="zeile zeile_basics">
+               <sl-checkbox id="id_bau_zuwachs" @sl-change="${this._checkbox_bau_zuwachs}"></sl-checkbox>
+            </div>
+
 
             <header class='dynamik'>
              <button @click="${this._click_dynamik}" id="id_dynamik_button" aria-expanded="false">
@@ -530,6 +535,10 @@ export class drControlPanel extends LitElement {
 
     _checkbox_zv_absolut() {
         window.dispatchEvent(new Event("draw_zv_absolut_grafik"));
+    }
+
+    _checkbox_bau_zuwachs() {
+        window.dispatchEvent(new Event("draw_bau_zuwachs_grafik"));
     }
 
     _checkbox_zv_huellkurven() {
@@ -829,6 +838,8 @@ export class drControlPanel extends LitElement {
         el = this.shadowRoot?.getElementById('id_zv_absolut') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_zv_huellkurven') as SlCheckbox;
+        el.checked = false;
+        el = this.shadowRoot?.getElementById('id_bau_zuwachs') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_gesamtverformung') as SlCheckbox;
         el.checked = false;
