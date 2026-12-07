@@ -8,6 +8,7 @@ import {
     R_internal,
     matprop_flag
 } from "./rechnen"
+import { bau_gelenk_auf, bau_gelenk_zu } from "./kombination_nl"
 
 import { BubbleSort } from "./lib"
 import { Federgesetz, erzeuge_federgesetz, get_federkennlinie } from "./federkennlinien"
@@ -81,6 +82,10 @@ export class CTimoshenko_beam extends CElement {
         N: number, N_komb: number[], Fy_komb: number[],       // M-N-Interaktion: Normalkraft am Gelenk, wirksame Fließgrenze
         zustand_komb: string[]
     }[] = []
+    // Bauzustände (Stufe 6a, Schritt 2): Gelenke, die in einer Bauphase geschlossen (zu) bzw. geöffnet (auf) werden.
+    // Geschlossen = sehr steife lineare Feder c zwischen Gelenkfreiheitsgrad und Knoten wie bei den Federgelenken,
+    // spannungslos bei s_ref (Federverformung beim Schließen); offen = keine Feder.
+    bau_gelenke: { i: number, b: number[], c: number, zu: number, auf: number, zu_ist: boolean, s_ref: number }[] = []
     cosinus = 0.0
     sinus = 0.0
     alpha = 0.0
@@ -345,6 +350,23 @@ export class CTimoshenko_beam extends CElement {
             }
         }
         this.u_akt = new Array(this.neqeG).fill(0.0)
+        this.bau_gelenke = []
+        if (matprop_flag > 0 && bau_gelenk_zu[ielem]) {
+            const r = this.r_ST
+            let indG = 5
+            for (let i = 0; i < 6; i++) {
+                if (this.gelenk[i] <= 0) continue
+                indG++
+                const zu = bau_gelenk_zu[ielem][i], auf = bau_gelenk_auf[ielem][i]
+                if (zu < 0 && auf < 0) continue
+                const b = new Array(this.neqeG).fill(0.0)
+                const off = i < 3 ? 0 : 3
+                for (let j = 0; j < 3; j++) b[off + j] = -r[i][j]
+                b[indG] = 1.0
+                this.bau_gelenke.push({ i: i, b: b, c: 0.0, zu: zu, auf: auf, zu_ist: false, s_ref: 0.0 })
+            }
+            this.bau_gelenk_anfang(false)
+        }
 
         {   // auch gebettete Balken mit voller Ausgabeteilung (früher nur Anfang und Ende)
             // Voreinstellung gilt für den ganzen Eingabestab: Teilelemente erhalten anteilig weniger
@@ -554,6 +576,36 @@ export class CTimoshenko_beam extends CElement {
         if (this.bau_verschoben) { this.u_akt.fill(0.0); this.bau_verschoben = false }
     }
 
+    // Gelenke mit Bauphase: Zustand zu Beginn (gestaffelt: vor der ersten Phase) bzw. im Endsystem
+    bau_gelenk_anfang(gestaffelt: boolean) {
+        for (const g of this.bau_gelenke) {
+            // c = 10^6 · Steifigkeit des Stabendes in dieser Richtung (z. B. 4EI/L beim Momentengelenk)
+            const k = Math.abs(this.estm[g.i]?.[g.i] ?? 0.0)
+            g.c = 1.0e6 * (Number.isFinite(k) && k > 0.0 ? k : 1.0)
+            g.zu_ist = gestaffelt ? (g.auf >= 0 && (g.zu < 0 || g.auf < g.zu)) : (g.zu >= 0 && (g.auf < 0 || g.zu > g.auf))
+            g.s_ref = 0.0
+        }
+    }
+
+    // Systemänderung der Bauphase k: Gelenke schließen (spannungslos in der aktuellen Lage) bzw. öffnen.
+    // u = null: nur schalten (Endsystem der Kette). Rückgabe true, wenn sich etwas geändert hat.
+    bau_gelenk_anwenden(k: number, u: number[] | null): boolean {
+        let geaendert = false
+        for (const g of this.bau_gelenke) {
+            if (g.zu === k && !g.zu_ist) {
+                g.zu_ist = true
+                g.s_ref = 0.0
+                if (u) for (let j = 0; j < this.neqeG; j++) {
+                    const ieq = this.lm[j]
+                    if (ieq >= 0) g.s_ref += g.b[j] * (u[ieq] - (this.bau_verschoben ? this.u_akt[j] : 0.0))
+                }
+                geaendert = true
+            }
+            if (g.auf === k && g.zu_ist) { g.zu_ist = false; geaendert = true }
+        }
+        return geaendert
+    }
+
     private geometrie_setzen(lage: number[], versatz: number[]) {
         if (versatz.every((v, i) => v === this.bau_versatz[i]) && lage.every((v, i) => v === this.bau_lage[i])) return
         this.bau_versatz = versatz.slice()
@@ -571,7 +623,7 @@ export class CTimoshenko_beam extends CElement {
         this.alpha = Math.atan2(this.dz, this.dx)
         this.transformation_aufstellen()
         // Federgelenke: b = e_G - r_i neu
-        for (const f of this.gelenkfedern) {
+        for (const f of [...this.gelenkfedern, ...this.bau_gelenke]) {
             const off = f.i < 3 ? 0 : 3
             for (let j = 0; j < 3; j++) f.b[off + j] = -this.r_ST[f.i][j]
         }
@@ -900,6 +952,18 @@ export class CTimoshenko_beam extends CElement {
                 }
             }
         }
+        // geschlossene Gelenke mit Bauphase: c·b·b^T
+        for (const g of this.bau_gelenke) {
+            if (!g.zu_ist) continue
+            for (i = 0; i < this.neqeG; i++) {
+                lmi = this.lm[i]
+                if (lmi < 0 || g.b[i] === 0.0) continue
+                for (j = 0; j < this.neqeG; j++) {
+                    lmj = this.lm[j]
+                    if (lmj >= 0 && g.b[j] !== 0.0) stiff[lmi][lmj] += g.c * g.b[i] * g.b[j]
+                }
+            }
+        }
 
     }
 
@@ -1050,6 +1114,15 @@ export class CTimoshenko_beam extends CElement {
                 sum += this.estiffG[j][k] * this.u[k]
             }
             this.F[j] = sum
+        }
+        // geschlossene Gelenke mit Bauphase: c·(b^T u - s_ref)·b
+        this.penalty_skala = 0.0
+        for (const g of this.bau_gelenke) {
+            if (!g.zu_ist) continue
+            let s = -g.s_ref, s_betrag = Math.abs(g.s_ref)
+            for (j = 0; j < this.neqeG; j++) { s += g.b[j] * this.u[j]; s_betrag += Math.abs(g.b[j] * this.u[j]) }
+            for (j = 0; j < this.neqeG; j++) this.F[j] += g.c * s * g.b[j]
+            this.penalty_skala += g.c * s_betrag
         }
 
         //console.log("this.F[]", this.F)
@@ -1492,6 +1565,21 @@ export class CTimoshenko_beam extends CElement {
                 if (!f.gesetz.ist_linear()) continue     // nichtlinear: b^T d0 geht in s ein (berechneInterneKraefte)
                 const c = this.feder_tangente(f, f.s)
                 for (let j = 0; j < this.neqeG; j++) eload[ieload].el_r[j] += c * f.b[j] * sb
+            }
+        }
+
+        // ebenso die geschlossenen Gelenke mit Bauphase
+        if (eload[ieload].art === 8 && this.bau_gelenke.some((g) => g.zu_ist)) {
+            const d0 = new Array(this.neqeG).fill(0.0)
+            const off = (eload[ieload].node0 === this.nod1) ? 0 : 3
+            d0[off] = eload[ieload].dispx0
+            d0[off + 1] = eload[ieload].dispz0
+            d0[off + 2] = eload[ieload].phi0
+            for (const g of this.bau_gelenke) {
+                if (!g.zu_ist) continue
+                let sb = 0.0
+                for (let j = 0; j < this.neqeG; j++) sb += g.b[j] * d0[j]
+                for (let j = 0; j < this.neqeG; j++) eload[ieload].el_r[j] += g.c * g.b[j] * sb
             }
         }
 

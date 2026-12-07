@@ -599,9 +599,10 @@ m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=akz_t29g(), faktor=1.0, dt=
 m.save("t29g_fna_mn_veraenderlich.d2beam")
 
 # T30: Bauzustände (Stufe 6a), Handrechnung bzw. Masterarbeit Bauzustände / Poster Rahmig 2015
-def bau(k, ein="", aus="", einbau="soll"):
+def bau(k, ein="", aus="", einbau="soll", lager_ein="", lager_aus="", gelenk_zu="", gelenk_auf=""):
     """Kombination k (dict aus knl) als Bauphase"""
-    k.update({"bauphase": True, "stab_ein": ein, "stab_aus": aus, "einbau": einbau})
+    k.update({"bauphase": True, "stab_ein": ein, "stab_aus": aus, "einbau": einbau, "lager_ein": lager_ein,
+              "lager_aus": lager_aus, "gelenk_zu": gelenk_zu, "gelenk_auf": gelenk_auf})
     return k
 def qs(m, name, E, I_cm4, A_cm2):
     # werte[7] = 0: A und Iy direkt (1 hieße A = b·h aus 40 × 30 cm)
@@ -656,4 +657,41 @@ for i in range(1, _n + 1):
     _unten = _oben
 m.d["kombination_nl"] = _knl + [knl()]
 m.save("t30c_bau_rahmig_9_geschosse.d2beam")
+# t30d: Gelenk schließen: Zweifeldträger 2 × 6 m mit Gelenk über der Mittelstütze B (Anfang Stab 2), K1: q = 10 kN/m
+#       auf beiden Feldern (Einfeldträger, M_B = 0, B = 60 kN); K2 (Ausgang K1): Gelenk geschlossen, nochmals q = 10 ->
+#       Durchlaufträger nur für den Zuwachs: M_B = -qL²/8 = -45 kNm, B = 60 + 1,25·60 = 135 kN;
+#       K3 Endsystem (biegesteif, beide Lasten): M_B = -90 kNm, B = 150 kN
+# t30d2: Gelenk öffnen: K1 durchlaufend mit q = 10 (M_B = -45, B = 75 kN), K2 (Ausgang K1): Gelenk geöffnet, nochmals
+#       q = 10 -> das Stützmoment wird zur Last: M_B = 0, B = 120 kN, Feldmoment Stab 1 bei 3 m = 2·45 = 90 kNm
+for _name, _zu in (("t30d_bau_gelenk_schliessen", True), ("t30d2_bau_gelenk_oeffnen", False)):
+    m = M(_name[:6], nlf=2, kombis=[["G1", "1", ""], ["G2", "", "1"], ["Endsystem", "1", "1"]])
+    A = m.knoten(0, 0); B = m.knoten(6, 0); C = m.knoten(12, 0)
+    s1 = m.stab(A, B); s2 = m.stab(B, C, gelenk=(0, 0, 1, 0, 0, 0))
+    m.lager(A, (1, 1, 0)); m.lager(B, (0, 1, 0)); m.lager(C, (0, 1, 0))
+    for _lf in (1, 2):
+        for _st in (s1, s2): m.streckenlast(_st, _lf, 0, 10.0, 10.0)
+    m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a" if _zu else "", gelenk_auf="" if _zu else "2a"), knl()]
+    m.save(_name + ".d2beam")
+# t30e: Sprieße: Kragarm A(0,0)-B(4,0) (EI = 48000, k1 = 2250 kN/m) mit Fachwerkstab B-C(4,3) (EA = 3000 kN, k2 = 1000)
+#       als Sprieße, K1: P = 10 kN an B -> N = -10·1000/3250 = -3,077 kN, M_A = 4·6,923 = 27,69 kNm; K2 (Ausgang K1):
+#       Sprieße ausgebaut, ohne neue Last -> ihre Kraft geht auf den Kragarm: M_A = 40 kNm, w_B = 4,444 mm
+m = M("t30e", nlf=2, kombis=[["P", "1", ""], ["Ausbau", "", ""]])
+qs(m, "fw", 30000, 1.0, 1.0)
+A = m.knoten(0, 0); B = m.knoten(4, 0); C = m.knoten(4, 3)
+m.stab(A, B); st = m.stab(B, C); st["stabTyp"] = 1; st["name_querschnitt"] = "fw"
+m.lager(A, (1, 1, 1)); m.lager(C, (1, 1, 0))
+m.knotenlast(B, 1, 0.0, 10.0)
+m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), aus="2")]
+m.save("t30e_bau_spriesse.d2beam")
+# t30f: Lager setzen und entfernen: Kragarm A(0,0)-B(4,0), Lager in z an B (Knoten-ID 2) erst in K2 gesetzt;
+#       K1: P = 10 kN an B -> w_B = 4,444 mm, M_A = 40 kNm, B = 0; K2 (Ausgang K1): Lager gesetzt (hält B in der
+#       verschobenen Lage), nochmals P = 10 -> geht ganz ins Lager: B = 10 kN, M_A = 40, w_B = 4,444 mm;
+#       K3 (Ausgang K2): Lager entfernt, ohne neue Last -> M_A = 80 kNm, w_B = 8,889 mm; K4 Endsystem (ohne das
+#       entfernte Lager) mit beiden Lasten: M_A = 80 kNm
+m = M("t30f", nlf=2, kombis=[["P1", "1", ""], ["P2", "", "1"], ["Ausbau", "", ""], ["Endsystem", "1", "1"]])
+A = m.knoten(0, 0); B = m.knoten(4, 0)
+m.stab(A, B); m.lager(A, (1, 1, 1)); m.lager(B, (0, 1, 0))
+m.knotenlast(B, 1, 0.0, 10.0); m.knotenlast(B, 2, 0.0, 10.0)
+m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), lager_ein="2"), bau(knl(ausgang=2), lager_aus="2"), knl()]
+m.save("t30f_bau_lager_setzen_entfernen.d2beam")
 print("Modelle geschrieben")

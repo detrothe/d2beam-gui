@@ -1,6 +1,6 @@
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
-import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_versatz, get_kombination_nl, hat_bauphasen, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
+import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_lager_aus, bau_lager_ein, bau_versatz, get_kombination_nl, hat_bauphasen, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
 import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall, FederLinear, type Federgesetz } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import {
@@ -865,7 +865,8 @@ function check_input() {
         for (let j = 0; j < nlastfaelle; j++) {
             if (kombiTabelle[i][j] != 0.0) anzahl++;
         }
-        if (anzahl === 0) { write(msg('An Kombination') + ' ' + (+i + 1) + ' ' + msg('ist kein Lastfall beteiligt')); fehler++; }
+        // Bauphase ohne Lasten (nur Systemänderung, z. B. Sprieße ausbauen) ist erlaubt
+        if (anzahl === 0 && !(get_kombination_nl(i).bauphase && stadyn === 0)) { write(msg('An Kombination') + ' ' + (+i + 1) + ' ' + msg('ist kein Lastfall beteiligt')); fehler++; }
     }
 
     if (maxU_node < 0) { write(msg('Tab Vorverformungen, Schiefstellung: Knotennummer muss >= 0 sein')) }
@@ -1872,7 +1873,9 @@ function calc_neq_and_springs() {
         node[i].starr_aus = [false, false, false]
         if (matprop_flag > 0) {
             for (j = 0; j < 3; j++) {
-                if (node[i].L[j] === 1 && (node[i].ausfall?.[j] ?? 0) !== 0) {
+                // ebenso ein Lager, das in einer Bauphase gesetzt oder entfernt wird (Stufe 6a), dann ohne Ausfall
+                const bau_lager = (bau_lager_ein[i] ?? -1) >= 0 || (bau_lager_aus[i] ?? -1) >= 0
+                if (node[i].L[j] === 1 && ((node[i].ausfall?.[j] ?? 0) !== 0 || bau_lager)) {
                     node[i].starr_aus[j] = true
                     node[i].L[j] = 0
                 }
@@ -5272,6 +5275,15 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     const nst = Math.min(nelem_Balken, bau_ein_el.length)
     const bau_orig = el.map((e: any) => e.isActive as boolean)                  // Stäbe, die es überhaupt gibt
     let bau_eq: boolean[] | null = null                         // aktive Gleichungen (null = alle)
+    // Lager mit Bauphase (Schritt 2): Federelement des Knotens (starre Richtungen als intern steife Feder)
+    const bau_federn: { ie: number, ein: number, aus: number }[] = []
+    if (bau) for (let ie = nst; ie < nelemTotal; ie++) {
+        if (!(el[ie] instanceof CSpring)) continue
+        const n = (el[ie] as CSpring).nod
+        const ein = bau_lager_ein[n] ?? -1, aus = bau_lager_aus[n] ?? -1
+        if (ein >= 0 || aus >= 0) bau_federn.push({ ie, ein, aus })
+    }
+    const bau_feder_von_knoten = new Map(bau_federn.map((f) => [(el[f.ie] as CSpring).nod, f.ie]))
 
     const bau_gleichungen = () => {
         // Gleichungen, die zu keinem aktiven Element gehören, werden festgehalten (K_ii = 1, R_i = 0)
@@ -5289,6 +5301,12 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             el[ie].bau_zuruecksetzen()
             el[ie].isActive = bau_orig[ie] && (gestaffelt ? bau_ein_el[ie] < 0 : bau_aus_el[ie] < 0)
             if (el[ie].isActive) el[ie].reset_element()
+            el[ie].bau_gelenk_anfang(gestaffelt)
+        }
+        for (const f of bau_federn) {
+            el[f.ie].bau_zuruecksetzen()
+            el[f.ie].isActive = gestaffelt ? f.ein < 0 : f.aus < 0
+            el[f.ie].reset_element()
         }
         bau_bezug.clear()
         bau_gleichungen()
@@ -5302,6 +5320,16 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 if (bau_aus_el[ie] === k) aktiv = false
             }
             el[ie].isActive = bau_orig[ie] && aktiv
+            el[ie].bau_gelenk_anfang(true)
+            for (const k of glieder) el[ie].bau_gelenk_anwenden(k, null)
+        }
+        for (const f of bau_federn) {
+            let aktiv = f.ein < 0
+            for (const k of glieder) {
+                if (f.ein === k) aktiv = true
+                if (f.aus === k) aktiv = false
+            }
+            el[f.ie].isActive = aktiv
         }
         bau_gleichungen()
     }
@@ -5328,7 +5356,10 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         // Knoten, deren Lage schon feststeht: an einem aktiven Stab oder mit Lager/Feder
         const bekannt = new Array(nnodes).fill(false)
         for (let ie = 0; ie < nst; ie++) if (el[ie].isActive) for (const n of el[ie].nod) bekannt[n] = true
-        for (let n = 0; n < nnodes; n++) if (node[n].L_org.some((l: number) => l !== 0)) bekannt[n] = true
+        for (let n = 0; n < nnodes; n++) {
+            const ief = bau_feder_von_knoten.get(n)
+            if (ief !== undefined ? el[ief].isActive : node[n].L_org.some((l: number) => l !== 0)) bekannt[n] = true
+        }
         const neu_el: number[] = []
         let geaendert = false
         for (let ie = 0; ie < nst; ie++) {
@@ -5386,13 +5417,23 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 }
             }
         }
+        // Lager setzen (hält den Knoten in der aktuellen Lage) bzw. entfernen (die Lagerkraft wird zur Last)
+        for (const f of bau_federn) {
+            if (f.aus === k && el[f.ie].isActive) { el[f.ie].isActive = false; geaendert = true }
+            if (f.ein === k && !el[f.ie].isActive) { el[f.ie].isActive = true; el[f.ie].einbauen(u, [], []); geaendert = true }
+        }
+        // Gelenke schließen (spannungslos in der aktuellen Lage) bzw. öffnen (das Gelenkmoment wird zur Last)
+        for (let ie = 0; ie < nst; ie++) {
+            if (el[ie].bau_gelenk_anwenden(k, el[ie].isActive ? u : null)) geaendert = true
+        }
         bau_gleichungen()
         return geaendert
     }
     // nach der Rechnung: alle Stäbe wieder aktiv und auf der Sollgeometrie (Grafik, Dialoge)
     const bau_ende = () => {
         if (!bau) return
-        for (let ie = 0; ie < nst; ie++) { el[ie].bau_zuruecksetzen(); el[ie].isActive = bau_orig[ie] }
+        for (let ie = 0; ie < nst; ie++) { el[ie].bau_zuruecksetzen(); el[ie].isActive = bau_orig[ie]; el[ie].bau_gelenk_anfang(false) }
+        for (const f of bau_federn) { el[f.ie].bau_zuruecksetzen(); el[f.ie].isActive = f.aus < 0 }
         bau_eq = null
     }
 
@@ -5722,6 +5763,12 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 nenner = Math.sqrt(nenner)
                 eps_force = 0.0
                 if (nenner !== 0.0) eps_force = zaehler / nenner;
+                // intern sehr steife Federn (starre Lager mit Ausfall oder Bauphase, geschlossene Gelenke): die
+                // Federkraft c·s entsteht aus großen Termen, ihr Rundungsfehler (etwa 1e-16·c·|s|) begrenzt die
+                // erreichbare Genauigkeit des Residuums – unterhalb davon gilt die Kraft als konvergiert
+                let penalty = 0.0
+                for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) penalty += el[ie].penalty_skala
+                if (penalty > 0.0 && zaehler <= 1.0e-14 * penalty) eps_force = 0.0
 
                 if (ausgabe_iterationen) write(msg(str`Toleranz in Iterationsschritt ${iter}`) + ', eps_disp = ' + myFormat(eps_disp, 5, 5, 1) + ', eps_force = ' + myFormat(eps_force, 5, 5, 1))
 

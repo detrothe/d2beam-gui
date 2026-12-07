@@ -1047,6 +1047,22 @@ for _k, _text, _werte in ((9, 'Bauphasen', ((1, 0.65), (3, 2.00), (5, 3.70), (7,
         PRUEFUNGEN.append(('t30c_bau_rahmig_9_geschosse', f'K{_k} {_text}: |u| rechte Ecke Geschoss {_g} [mm]', _soll, 0.05,
                            lambda z, k=_k, g=_g: t30c_ecke(z, k, g)))
 
+# t30d–f: Gelenke schließen/öffnen, Sprieße, Lager setzen/entfernen (Stufe 6a, Schritt 2), Handrechnung in modelle.py
+_T30_2 = (('t30d_bau_gelenk_schliessen', ((2, 'Stabendkräfte', '1', 6, -45.0), (2, 'Lagerreaktionen', '2', 2, 135.0),
+                                         (3, 'Stabendkräfte', '1', 6, -90.0), (3, 'Lagerreaktionen', '2', 2, 150.0))),
+          ('t30d2_bau_gelenk_oeffnen', ((1, 'Stabendkräfte', '1', 6, -45.0), (1, 'Lagerreaktionen', '2', 2, 75.0),
+                                       (2, 'Stabendkräfte', '1', 6, 0.0), (2, 'Lagerreaktionen', '2', 2, 120.0))),
+          ('t30e_bau_spriesse', ((1, 'Stabendkräfte', '2', 1, -3.077), (1, 'Lagerreaktionen', '1', 3, -27.69),
+                                (2, 'Lagerreaktionen', '1', 3, -40.0), (2, 'Knotenverformungen', '2', 2, 4.444))),
+          ('t30f_bau_lager_setzen_entfernen', ((1, 'Lagerreaktionen', '2', 2, 0.0), (1, 'Knotenverformungen', '2', 2, 4.444),
+                                              (2, 'Lagerreaktionen', '2', 2, 10.0), (2, 'Lagerreaktionen', '1', 3, -40.0),
+                                              (2, 'Knotenverformungen', '2', 2, 4.444), (3, 'Lagerreaktionen', '1', 3, -80.0),
+                                              (3, 'Knotenverformungen', '2', 2, 8.889), (4, 'Lagerreaktionen', '1', 3, -80.0))))
+for _m, _liste in _T30_2:
+    for _k, _tab, _z, _sp, _soll in _liste:
+        PRUEFUNGEN.append((_m, f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, 0.01,
+                           lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

@@ -33,6 +33,10 @@ export class TKombinationNL {
     stab_ein = '';                           // Nummern der Eingabestäbe, die in dieser Phase eingebaut werden ("3; 5-7")
     stab_aus = '';                           // … ausgebaut werden
     einbau: EinbauModus = 'lage';
+    lager_ein = '';                          // Knoten-IDs, deren Lager in dieser Phase gesetzt werden
+    lager_aus = '';                          // … entfernt werden
+    gelenk_zu = '';                          // Stabenden, deren Gelenke geschlossen werden ("3; 4a; 5e")
+    gelenk_auf = '';                         // … geöffnet werden
 }
 
 export let kombination_nl = [] as TKombinationNL[];
@@ -47,6 +51,29 @@ export const bau_ein_el: number[] = [];
 export const bau_aus_el: number[] = [];
 // Knotenfolge (FE-Knotenindizes) und FE-Elemente je Eingabestab, für den Bezugsknoten beim Einbau
 export const bau_eingabestaebe: { elNo: number, knoten: number[], elemente: number[] }[] = [];
+// je FE-Knoten die Kombination, in der sein Lager gesetzt bzw. entfernt wird (-1 = keine)
+export const bau_lager_ein: number[] = [];
+export const bau_lager_aus: number[] = [];
+// je FE-Stab und Gelenk (Na, Va, Ma, Ne, Ve, Me) die Kombination, in der es geschlossen bzw. geöffnet wird
+export const bau_gelenk_zu: number[][] = [];
+export const bau_gelenk_auf: number[][] = [];
+
+//------------------------------------------------------------------------------------------------
+export function gelenkliste(text: string): { nr: number, ende: 'a' | 'e' | 'ae' }[] | null {
+    //--------------------------------------------------------------------------------------------
+    // "3; 4a, 5e-7e" -> Stab 3 beide Enden, 4 Anfang, 5..7 Ende; null bei ungültiger Eingabe
+    const erg: { nr: number, ende: 'a' | 'e' | 'ae' }[] = [];
+    for (const teil of text.split(/[;,\s]+/).filter((t) => t !== '')) {
+        const m = /^(\d+)([ae]?)(?:-(\d+)([ae]?))?$/.exec(teil);
+        if (!m) return null;
+        const a = Number(m[1]), b = m[3] !== undefined ? Number(m[3]) : a;
+        const ende = (m[2] || m[4] || 'ae') as 'a' | 'e' | 'ae';
+        if (m[3] !== undefined && m[2] !== '' && m[4] !== '' && m[2] !== m[4]) return null;
+        if (a < 1 || b < a || b - a > 100000) return null;
+        for (let i = a; i <= b; i++) erg.push({ nr: i, ende: ende });
+    }
+    return erg;
+}
 
 //------------------------------------------------------------------------------------------------
 export function stabliste(text: string): number[] | null {
@@ -122,6 +149,10 @@ export function kombination_nl_text(k: TKombinationNL): string {
         t += '; ' + msg('Bauphase');
         if (k.stab_ein !== '') t += ', ' + msg('Stäbe einbauen') + ' ' + k.stab_ein + ' (' + einbau_text(k.einbau) + ')';
         if (k.stab_aus !== '') t += ', ' + msg('Stäbe ausbauen') + ' ' + k.stab_aus;
+        if (k.lager_ein !== '') t += ', ' + msg('Lager setzen') + ' ' + k.lager_ein;
+        if (k.lager_aus !== '') t += ', ' + msg('Lager entfernen') + ' ' + k.lager_aus;
+        if (k.gelenk_zu !== '') t += ', ' + msg('Gelenke schließen') + ' ' + k.gelenk_zu;
+        if (k.gelenk_auf !== '') t += ', ' + msg('Gelenke öffnen') + ' ' + k.gelenk_auf;
     }
     return t;
 }
@@ -169,6 +200,10 @@ export function kombination_nl_aus_datei(daten: any[] | undefined) {
         k.kontrollknoten = String(k.kontrollknoten ?? '');
         k.stab_ein = String(k.stab_ein ?? '');
         k.stab_aus = String(k.stab_aus ?? '');
+        k.lager_ein = String(k.lager_ein ?? '');
+        k.lager_aus = String(k.lager_aus ?? '');
+        k.gelenk_zu = String(k.gelenk_zu ?? '');
+        k.gelenk_auf = String(k.gelenk_auf ?? '');
         if (k.einbau !== 'soll' && k.einbau !== 'folgt') k.einbau = 'lage';
         k.bauphase = k.bauphase === true;
         kombination_nl.push(k);

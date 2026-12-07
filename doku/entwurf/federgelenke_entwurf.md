@@ -793,9 +793,9 @@ und Rissbildung nicht vorgesehen.
 | t30a | Stiel und Riegel (Masterarbeit 4.5.5, eigene Zahlen): Stiel mit $H = 100$ kN, dann Riegel als Kragarm mit $V = 50$ kN; a) Soll, a2) Soll ohne Versatz, a3) Lage folgt | $M_A = 700$ / 700 / 702,22 kNm, $w_C$ = 223,40 / 225,06 / 227,29 mm (Handrechnung mit starrem Arm), $u_C$ = 50,00 bzw. 94,81 mm ✓ |
 | t30b | Kragarm, dann Fachwerkstab als Stütze spannungslos eingebaut, zweite Last | $N = -3{,}077$ kN, $M_A = 67{,}69$ kNm; Endsystem $-6{,}154$ kN, 55,38 kNm ✓ |
 | t30c | 9-geschossiger Rahmen nach Rahmig: Geschosshöhe 3,00 m, Kern – 2,00 m – Mittelstütze – 6,00 m – Außenstütze, Füße eingespannt, Ecken biegesteif; Kern $b = h = 1{,}0$ m, Stützen $b = h = 0{,}2$ m, Riegel $b = 1{,}0$ m, $h = 0{,}2$ m; C25/30; je Phase ein Geschoss mit $g = 10$ kN/m auf 8 m, kein Eigengewicht | Auflagerkräfte 96 / 365 / 259 kN (Excel = SOFiSTiK, Summe 720 kN): App 96,04 / 364,53 / 259,43 ✓; Endsystem auf einmal 158,79 / 284,10 / 277,11 kN; Verschiebung der rechten Ecke (Poster: Betrag $\sqrt{u^2 + w^2}$ an Knoten 6 über die Geschosse) Bauphasen 0,64 … 4,29 (Geschoss 7) … 2,29 mm, Gesamtsystem oben 12,52 mm, deckungsgleich mit der Poster-Kurve (StaR², Systemwechsel, MicroFe) ✓ |
-| t30d | Gelenk schließen: zwei Einfeldträger, dann durchlaufend mit Zusatzlast | Handrechnung (Superposition der Systeme) |
-| t30e | Sprieße ein- und ausbauen | Handrechnung, Kraft der Sprieße als Gegenlast |
-| t30f | Lager in verschobener Lage setzen | Lagerkraft null bis zur nächsten Last |
+| t30d | Gelenk schließen: zwei Einfeldträger 2 × 6 m mit $q = 10$ kN/m, dann durchlaufend mit nochmals $q$; d2) Gelenk öffnen: erst durchlaufend, dann Gelenk auf mit nochmals $q$ | $M_B = -45$ kNm, $B = 135$ kN (Endsystem $-90$ / 150); d2: $M_B = -45 \to 0$, $B = 75 \to 120$ kN ✓ |
+| t30e | Sprieße ausbauen (Bauphase ohne Last): Kragarm mit Fachwerkstab als Sprieße | $N = -3{,}077$ kN, $M_A = 27{,}69 \to 40$ kNm, $w_B = 4{,}444$ mm ✓ |
+| t30f | Lager in verschobener Lage setzen, dann entfernen: Kragarm, Lager an der Spitze erst in K2 | K2: $B = 10$ kN, $w_B$ bleibt 4,444 mm; K3 nach Entfernen $M_A = 80$ kNm, $w_B = 8{,}889$ mm; Endsystem ohne das Lager ✓ |
 | t31a | Einfeldträger mit Einzellast, Kriechen bei konstanter Spannung (Masterarbeit 4.5.3) | 11,4 mm elastisch, 50,7 mm nach 50 Jahren, unabhängig von der Schrittzahl |
 | t31b | Stütze mit Kriechen und Schwinden (4.5.4) | 3,98 mm |
 | t31c | Rückkriechen und Relaxation (4.5.1/4.5.2) | Python-Nachrechnung mit feinen Schritten |
@@ -818,8 +818,34 @@ und Rissbildung nicht vorgesehen.
   Verschiebung. Der Versatz eines Stabendes ist globale Verschiebung beim Einbau minus Bezugsverschiebung des Knotens;
   die Stabgeometrie liegt an der verschobenen Lage. Damit greifen Lasten an neuen Knoten an der verschobenen Stelle an
   (t30a3: $M_A = 400 + 50 \cdot 6{,}0444 = 702{,}22$ kNm).
-- Offen in 6a: Lager setzen/entfernen, Gelenke schließen/öffnen (Schritt 2), Ausgabe je Phase mit grauen inaktiven
-  Stäben, Zuwachs und Umhüllende (Schritt 3), gestaffelte Kette als Ausgangszustand des Zeitverlaufs.
+- Offen in 6a: Ausgabe je Phase mit grauen inaktiven Stäben, Zuwachs und Umhüllende (Schritt 3), gestaffelte Kette
+  als Ausgangszustand des Zeitverlaufs.
+
+### Umsetzung Schritt 2 (7. Dezember 2026): Lager und Gelenke
+
+- Dialog der Bauphase: „Lager setzen“ / „Lager entfernen“ (Knoten-IDs; es gilt das im Knotendialog eingegebene
+  Lager des Knotens mit allen starren Richtungen und Federn) und „Gelenke schließen“ / „Gelenke öffnen“
+  (Stabnummer mit `a` = Anfang, `e` = Ende, ohne Buchstabe beide Enden; es gelten die in den Stabeigenschaften
+  eingegebenen Gelenke, keine Federgelenke). Ein Lager mit „setzen“ fehlt bis zu dieser Phase, eines mit
+  „entfernen“ ist bis dahin da. Ein Gelenk mit „schließen“ ist bis dahin offen, eines mit „öffnen“ bis dahin
+  geschlossen; beides an einem Gelenk geht in verschiedenen Phasen. Das Endsystem (Kombinationen ohne Bauphase in der
+  Kette) hat den Zustand nach allen Phasen.
+- Eine Bauphase darf ohne Lastfall sein (nur Systemänderung, z. B. Sprieße ausbauen, Lager entfernen).
+- **Lager:** Die starren Richtungen werden wie beim Lager mit Ausfall frei und bekommen eine intern sehr steife Feder
+  ($c = 10^6 \cdot$ größte Diagonale); diese Feder wird mit der Phase ein- bzw. ausgeschaltet. Beim Setzen merkt sie
+  sich die Knotenverschiebung $u_{akt}$ und hält den Knoten dort fest (Kraft $c\,(u - u_{akt})$); beim Entfernen
+  geht ihre Kraft über das Residuum als Last auf das System. Knotenfedern des Lagers ebenso mit Federweg ab $u_{akt}$.
+  Ein Knoten mit noch nicht gesetztem Lager gilt beim Einbau neuer Stäbe nicht als „bekannt“.
+- **Gelenke:** Der Gelenkfreiheitsgrad $\Delta_G$ bleibt; ein geschlossenes Gelenk ist eine sehr steife lineare
+  Feder zwischen $\Delta_G$ und Knoten wie ein Federgelenk ($c = 10^6 \cdot$ Steifigkeit des Stabendes in dieser
+  Richtung, z. B. $4EI/L$), spannungslos bei der Federverformung $s_{ref}$ beim Schließen: $F = c\,(\mathbf b^T
+  \mathbf u - s_{ref})$. Öffnen schaltet die Feder ab, das Gelenkmoment geht als Last auf das System.
+- **Konvergenz:** Bei diesen steifen Federn ist die Federkraft die Differenz großer Terme; ihr Rundungsfehler
+  (etwa $10^{-16} \cdot c\,|s|$) begrenzt die erreichbare Genauigkeit des Residuums. Die Kraftkonvergenz gilt daher
+  als erreicht, wenn das Residuum unter $10^{-14} \cdot \sum c\,|s|$ liegt (sonst wäre eine Toleranz wie
+  $10^{-12}$ nicht erreichbar).
+- Offen: vorgegebene Knotenverformung am Ende eines Stabs, dessen Gelenk geschlossen wird, geht nicht in $s_{ref}$
+  ein; in der Dynamik wird das Eingabesystem gerechnet (Bauphasen nur statisch).
 
 ### Entscheidungen (6. Dezember 2026)
 

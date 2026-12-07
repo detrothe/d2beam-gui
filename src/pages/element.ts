@@ -53,6 +53,15 @@ export class CElement {
 
     bau_zuruecksetzen() { }
 
+    // Bauzustände, Schritt 2: Gelenke mit Bauphase (nur Biegestäbe)
+    // @ts-ignore
+    bau_gelenk_anfang(gestaffelt: boolean) { }
+    // @ts-ignore
+    bau_gelenk_anwenden(k: number, u: number[] | null): boolean { return false }
+
+    // Größe c·|s| der intern sehr steifen Federn (aus berechneInterneKraefte), für die Konvergenzgrenze
+    penalty_skala = 0.0
+
     // Laststeigerung: aktueller Zustand der nichtlinearen Federn für die Ereignisliste
     feder_zustaende(): { stelle: string, zustand: string }[] { return [] }
 

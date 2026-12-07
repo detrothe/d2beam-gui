@@ -12,6 +12,7 @@ import {
    bau_versatz,
    set_bau_versatz,
    stabliste,
+   gelenkliste,
    get_kombination_nl,
    ist_standard,
    kombination_nl_text,
@@ -243,9 +244,26 @@ export class drKombinationNL extends LitElement {
                   <td>${msg('Stäbe ausbauen')}</td>
                   <td><input type="text" id="id_stab_aus" style="width: 12rem" placeholder="8" /></td>
                </tr>
+               <tr ?hidden=${!this.bauphase}>
+                  <td>${msg('Lager setzen')}</td>
+                  <td><input type="text" id="id_lager_ein" style="width: 12rem" placeholder="${msg('Knoten-IDs')}" /></td>
+               </tr>
+               <tr ?hidden=${!this.bauphase}>
+                  <td>${msg('Lager entfernen')}</td>
+                  <td><input type="text" id="id_lager_aus" style="width: 12rem" placeholder="${msg('Knoten-IDs')}" /></td>
+               </tr>
+               <tr ?hidden=${!this.bauphase}>
+                  <td>${msg('Gelenke schließen')}</td>
+                  <td><input type="text" id="id_gelenk_zu" style="width: 12rem" placeholder="3; 4a; 5e" /></td>
+               </tr>
+               <tr ?hidden=${!this.bauphase}>
+                  <td>${msg('Gelenke öffnen')}</td>
+                  <td><input type="text" id="id_gelenk_auf" style="width: 12rem" placeholder="6e" /></td>
+               </tr>
             </table>
             <p class="hinweis" ?hidden=${!this.bauphase}>
                ${msg('Bauphase: Stäbe (Nummern der Eingabestäbe, z. B. 3; 5-7) werden zu Beginn dieser Kombination spannungslos eingebaut bzw. ausgebaut; ihre Kräfte gehen dann als Last auf das Restsystem. Stäbe, die in keiner Bauphase eingebaut werden, sind von Anfang an da. Neue Knoten liegen beim Einbau auf der Sollkoordinate (Soll), folgen dem verschobenen Anschlussknoten am selben Stab nur in x (Lage folgt, Höhe Soll, Ortbeton) oder in x und z (folgt, Fertigteile). Kombinationen, deren Kette keine Bauphase enthält, rechnen am Endsystem (ohne ausgebaute Stäbe).')}
+               ${msg('Lager (Knoten-IDs): das im Knotendialog eingegebene Lager des Knotens (starre Richtungen und Federn) hält den Knoten ab dieser Phase dort fest, wo er gerade ist; beim Entfernen wird die Lagerkraft zur Last. Gelenke (Stabnummer, a = Anfang, e = Ende, ohne Buchstabe beide Enden): die in den Stabeigenschaften eingegebenen Gelenke werden geschlossen (ab dann biegesteif, ohne Kraft aus der bisherigen Verdrehung) bzw. geöffnet (das Moment wird zur Last). Ein geschlossenes Gelenk ist bis zur Phase offen, ein geöffnetes bis dahin geschlossen.')}
             </p>
             <p class="hinweis" ?hidden=${this.aufbringen === 'weg' || this.aufbringen === 'zyklisch'}>
                ${msg('Beim Steigern werden die Lasten dieser Kombination mit λ = Δλ, 2Δλ, … multipliziert, die Lasten des Ausgangszustands bleiben fest. Konvergiert ein Schritt nicht, wird Δλ halbiert. Kontrollknoten: Verschiebung für die Last-Verformungs-Kurve (Knoten-ID aus dem Knotendialog); leer = größte Verschiebung.')}
@@ -290,6 +308,10 @@ export class drKombinationNL extends LitElement {
       this._el<HTMLInputElement>('id_bauphase').checked = k.bauphase;
       this._el<HTMLInputElement>('id_stab_ein').value = k.stab_ein;
       this._el<HTMLInputElement>('id_stab_aus').value = k.stab_aus;
+      this._el<HTMLInputElement>('id_lager_ein').value = k.lager_ein;
+      this._el<HTMLInputElement>('id_lager_aus').value = k.lager_aus;
+      this._el<HTMLInputElement>('id_gelenk_zu').value = k.gelenk_zu;
+      this._el<HTMLInputElement>('id_gelenk_auf').value = k.gelenk_auf;
       this._el<HTMLSelectElement>('id_einbau').value = k.einbau;
       this._dialog().showModal();
    }
@@ -323,10 +345,17 @@ export class drKombinationNL extends LitElement {
       neu.stab_ein = this._el<HTMLInputElement>('id_stab_ein').value.trim();
       neu.stab_aus = this._el<HTMLInputElement>('id_stab_aus').value.trim();
       neu.einbau = this._el<HTMLSelectElement>('id_einbau').value as EinbauModus;
-      if (neu.bauphase && (stabliste(neu.stab_ein) === null || stabliste(neu.stab_aus) === null)) {
-         alertdialog('ok', msg('Bitte die Stäbe als Nummern eingeben, durch ; getrennt, Bereiche mit Bindestrich (z. B. 3; 5-7).')); return;
+      neu.lager_ein = this._el<HTMLInputElement>('id_lager_ein').value.trim();
+      neu.lager_aus = this._el<HTMLInputElement>('id_lager_aus').value.trim();
+      neu.gelenk_zu = this._el<HTMLInputElement>('id_gelenk_zu').value.trim();
+      neu.gelenk_auf = this._el<HTMLInputElement>('id_gelenk_auf').value.trim();
+      if (neu.bauphase && [neu.stab_ein, neu.stab_aus, neu.lager_ein, neu.lager_aus].some((t) => stabliste(t) === null)) {
+         alertdialog('ok', msg('Bitte die Stäbe bzw. Knoten als Nummern eingeben, durch ; getrennt, Bereiche mit Bindestrich (z. B. 3; 5-7).')); return;
       }
-      if (!neu.bauphase) { neu.stab_ein = ''; neu.stab_aus = ''; }
+      if (neu.bauphase && (gelenkliste(neu.gelenk_zu) === null || gelenkliste(neu.gelenk_auf) === null)) {
+         alertdialog('ok', msg('Bitte die Gelenke als Stabnummern eingeben, mit a für den Anfang bzw. e für das Ende (z. B. 3; 4a; 5e).')); return;
+      }
+      if (!neu.bauphase) { neu.stab_ein = ''; neu.stab_aus = ''; neu.lager_ein = ''; neu.lager_aus = ''; neu.gelenk_zu = ''; neu.gelenk_auf = ''; }
 
       if (!(neu.n_schritte >= 1)) { alertdialog('ok', msg('Die Anzahl der Schritte muss mindestens 1 sein.')); return; }
       if (neu.aufbringen === 'steigern') {

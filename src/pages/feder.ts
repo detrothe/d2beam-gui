@@ -40,6 +40,7 @@ export class CSpring extends CElement {
     zustand_komb: string[][] = [[], [], []]
     aus_komb: boolean[][] = [[], [], []]
     F_komb: number[][] = [[], [], []]
+    u_akt: number[] = [0.0, 0.0, 0.0]                       // Bauzustände: Knotenverschiebung beim Setzen des Lagers
     //Fx()
     //Fz()
     //M_phi()
@@ -108,6 +109,19 @@ export class CSpring extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
+    // Bauzustände (Stufe 6a, Schritt 2): Lager in dieser Phase gesetzt, hält den Knoten in der aktuellen Lage
+    einbauen(u: number[], _lage: number[], _versatz: number[]) {
+        for (let j = 0; j < 3; j++) this.u_akt[j] = this.lm[j] >= 0 ? u[this.lm[j]] : 0.0
+        for (const g of this.gesetz) g.anfangszustand()
+        this.s.fill(0.0)
+    }
+
+    bau_zuruecksetzen() { this.u_akt.fill(0.0) }
+
+    // nur intern steife Feder (starres Lager mit Bauphase, ohne Ausfall): nicht als nichtlineare Feder ausgeben
+    private nur_intern(j: number) { return this.starr[j] && this.ausfall[j] === 0 }
+
+    //---------------------------------------------------------------------------------------------
     ist_nichtlinear(): boolean {
         return this.gesetz.some((g) => !g.ist_linear())
     }
@@ -127,7 +141,7 @@ export class CSpring extends CElement {
     feder_zustaende() {
         const erg: { stelle: string, zustand: string }[] = []
         for (let j = 0; j < 3; j++) {
-            if (this.gesetz[j].ist_linear()) continue
+            if (this.gesetz[j].ist_linear() || this.nur_intern(j)) continue
             erg.push({ stelle: msg(str`Knoten ${this.nod + 1}`) + ' ' + ["x'", "z'", 'φ'][j], zustand: this.gesetz[j].zustand?.() ?? '' })
         }
         return erg
@@ -191,7 +205,7 @@ export class CSpring extends CElement {
             if (ieq === -1) {
                 this.edisp[j] = 0
             } else {
-                this.edisp[j] = u[ieq]
+                this.edisp[j] = u[ieq] - this.u_akt[j]
             }
         }
 
@@ -202,6 +216,11 @@ export class CSpring extends CElement {
                 sum += this.estm[j][k] * this.edisp[k]
             }
             this.Fi[j] = sum
+        }
+        // intern sehr steife Federn (starr): Größe c·|u| für die Konvergenzgrenze in rechnen.ts
+        this.penalty_skala = 0.0
+        for (j = 0; j < 3; j++) {
+            if (this.starr[j] && this.lm[j] >= 0) this.penalty_skala += this.estm[j][j] * (Math.abs(u[this.lm[j]]) + Math.abs(this.u_akt[j]))
         }
 
         // nichtlineare Federgesetze: Federkraft F(s), s mit den vorgegebenen Knotenverformungen der Kombination
@@ -283,7 +302,7 @@ export class CSpring extends CElement {
         // je nichtlinearer Richtung: Kennlinie, Ausfall, s und Zustand der Kombination index
         const werte: { nod: number, richtung: number, kennlinie: string, ausfall: number, c: number, starr: boolean, F: number, s: number, zustand: string, ausgefallen: boolean }[] = []
         for (let j = 0; j < 3; j++) {
-            if (this.gesetz[j]?.ist_linear() ?? true) continue
+            if ((this.gesetz[j]?.ist_linear() ?? true) || this.nur_intern(j)) continue
             werte.push({
                 nod: this.nod, richtung: j, kennlinie: this.kennlinie[j], ausfall: this.ausfall[j], c: [this.kx, this.kz, this.kphi][j], starr: this.starr[j],
                 F: this.F_komb[j][index] ?? 0.0, s: this.s_komb[j][index] ?? 0.0,

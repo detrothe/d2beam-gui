@@ -1,5 +1,5 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
-import { bau_aus_el, bau_ein_el, bau_eingabestaebe, ist_standard, kombination_nl, kontrollknoten_index, stabliste } from './kombination_nl';
+import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, ist_standard, kombination_nl, kontrollknoten_index, stabliste } from './kombination_nl';
 import { zeitverlauf, zv_index, ausschwingen_aktiv } from './zeitverlauf';
 import { el_name, set_elementnamen } from './elementnamen';
 import { msg, str } from '@lit/localize';
@@ -872,6 +872,66 @@ export function cad_rechnen() {
             if (!k.bauphase) continue
             bau_setzen(k.stab_ein, i, bau_ein_el, msg('eingebaut'))
             bau_setzen(k.stab_aus, i, bau_aus_el, msg('ausgebaut'))
+        }
+        // Lager setzen/entfernen (Knoten-IDs) und Gelenke schließen/öffnen (Stabenden), Schritt 2
+        bau_lager_ein.length = 0; bau_lager_aus.length = 0; bau_gelenk_zu.length = 0; bau_gelenk_auf.length = 0
+        for (let n = 0; n < nnodes; n++) { bau_lager_ein.push(-1); bau_lager_aus.push(-1) }
+        for (let ie = 0; ie < nelem; ie++) { bau_gelenk_zu.push(new Array(6).fill(-1)); bau_gelenk_auf.push(new Array(6).fill(-1)) }
+        const fehler_bau = (t: string) => { write(t); fatal_error = true; anzahl_fehler_cad++ }
+        const lager_setzen = (text: string, i: number, ziel: number[], was: string) => {
+            const ids = stabliste(text)
+            if (ids === null) { fehler_bau(msg(str`Kombination ${i + 1}: die Knotenliste „${text}“ (Lager ${was}) ist ungültig`)); return }
+            for (const id of ids) {
+                const cad = CADNodes.find((k) => k.ID === id)
+                if (!cad || cad.index_FE < 0) { fehler_bau(msg(str`Kombination ${i + 1}: den Knoten mit der ID ${id} (Lager ${was}) gibt es nicht`)); continue }
+                const n = cad.index_FE
+                const hat_lager = [0, 1, 2].some((j) => node[n].L_org[j] === 1) || node[n].kx > 0.0 || node[n].kz > 0.0 || node[n].kphi > 0.0
+                if (!hat_lager) { fehler_bau(msg(str`Kombination ${i + 1}: am Knoten mit der ID ${id} ist kein Lager eingegeben (Lager ${was})`)); continue }
+                if (ziel[n] >= 0 && ziel[n] !== i) { fehler_bau(msg(str`Das Lager am Knoten mit der ID ${id} wird in mehreren Bauphasen ${was} (Kombination ${ziel[n] + 1} und ${i + 1})`)); continue }
+                ziel[n] = i
+            }
+        }
+        const gelenke_setzen = (text: string, i: number, ziel: number[][], was: string) => {
+            const liste = gelenkliste(text)
+            if (liste === null) { fehler_bau(msg(str`Kombination ${i + 1}: die Gelenkliste „${text}“ (${was}) ist ungültig`)); return }
+            for (const { nr, ende } of liste) {
+                const plan = nr_zu_plan.get(nr)
+                if (!plan) { fehler_bau(msg(str`Kombination ${i + 1}: den Stab ${nr} (Gelenke ${was}) gibt es nicht`)); continue }
+                let gefunden = false
+                for (const e of ['a', 'e'] as const) {
+                    if (!ende.includes(e)) continue
+                    const ie = e === 'a' ? plan.elem0 : plan.elem0 + plan.xs.length - 2
+                    for (let j = e === 'a' ? 0 : 3; j < (e === 'a' ? 3 : 6); j++) {
+                        if (element[ie].gelenk[j] !== 1) continue
+                        if (element[ie].feder[j]) { fehler_bau(msg(str`Stab ${nr}: ein Federgelenk kann nicht ${was} werden`)); continue }
+                        if (element[ie].elTyp > 0) continue
+                        if (ziel[ie][j] >= 0 && ziel[ie][j] !== i) { fehler_bau(msg(str`Ein Gelenk von Stab ${nr} wird in mehreren Bauphasen ${was} (Kombination ${ziel[ie][j] + 1} und ${i + 1})`)); continue }
+                        ziel[ie][j] = i
+                        gefunden = true
+                    }
+                }
+                if (!gefunden) fehler_bau(msg(str`Kombination ${i + 1}: Stab ${nr} hat am angegebenen Ende kein Gelenk (Gelenke ${was})`))
+            }
+        }
+        for (let i = 0; i < Math.min(kombination_nl.length, nkombinationen); i++) {
+            const k = kombination_nl[i]
+            if (!k.bauphase) continue
+            lager_setzen(k.lager_ein, i, bau_lager_ein, msg('gesetzt'))
+            lager_setzen(k.lager_aus, i, bau_lager_aus, msg('entfernt'))
+            gelenke_setzen(k.gelenk_zu, i, bau_gelenk_zu, msg('geschlossen'))
+            gelenke_setzen(k.gelenk_auf, i, bau_gelenk_auf, msg('geöffnet'))
+        }
+        for (let n = 0; n < nnodes; n++) {
+            if (bau_lager_ein[n] >= 0 && bau_lager_aus[n] >= 0 && bau_lager_aus[n] <= bau_lager_ein[n]) {
+                fehler_bau(msg(str`Knoten ${n + 1}: das Lager wird in Kombination ${bau_lager_aus[n] + 1} entfernt, aber erst in Kombination ${bau_lager_ein[n] + 1} gesetzt`))
+            }
+        }
+        for (let ie = 0; ie < nelem; ie++) {
+            for (let j = 0; j < 6; j++) {
+                if (bau_gelenk_zu[ie][j] >= 0 && bau_gelenk_zu[ie][j] === bau_gelenk_auf[ie][j]) {
+                    fehler_bau(msg(str`Element ${el_name(ie)}: ein Gelenk wird in derselben Kombination ${bau_gelenk_zu[ie][j] + 1} geschlossen und geöffnet`))
+                }
+            }
         }
         for (let ie = 0; ie < nelem; ie++) {
             if (bau_ein_el[ie] >= 0 && bau_aus_el[ie] >= 0 && bau_aus_el[ie] <= bau_ein_el[ie]) {
