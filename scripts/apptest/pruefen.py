@@ -1163,6 +1163,16 @@ for _m, _text in (('t32a_zv_bau_spriesse', '## Eigenformen und Zeitverlauf mit d
 PRUEFUNGEN.append(('t32a_zv_bau_spriesse', 'PDF: Ausgangszustand nichtlinear mit System am Ende der Kette', 1.0, 0.0,
                    lambda z: 1.0 if any('Ausgangszustand: Kombination 2 (statisch, nichtlinear)' in r for r in pdf_zeilen(z)) else 0.0))
 
+
+# t33: Knoten nur mit Fachwerkstäben, Verdrehung festgehalten (Kommentar in modelle.py)
+for _m, _k in (('t33a_fw_knoten_drehung', None), ('t33b_fw_knoten_drehung_nl', 1)):
+    if _k is None:
+        PRUEFUNGEN.append((_m, 'Knoten 3: u [mm]', 0.9428, 0.006, lambda z: zahl(tabelle(z, 'Knotenverformungen')[2][1])))
+        PRUEFUNGEN.append((_m, 'Element 3: N [kN]', 14.142, 0.006, lambda z: zahl(tabelle(z, 'Stabendkräfte')[2][1])))
+    else:
+        PRUEFUNGEN.append((_m, 'K1: Knoten 3: u [mm]', 0.9428, 0.006, lambda z: tabellenwert(z, 1, 'Knotenverformungen', '3', 1)))
+        PRUEFUNGEN.append((_m, 'K1: Element 3: N [kN]', 14.142, 0.006, lambda z: tabellenwert(z, 1, 'Stabendkräfte', '3', 1)))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

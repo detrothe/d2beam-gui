@@ -918,4 +918,18 @@ m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), ein="2")]
 m.d["zeitverlauf"] = zv(kraft_lf=2, xi=0.0, dt=0.001, dauer=0.5, tabelle_k=50, kontrollknoten="2", kontroll_richtung=1,
                         ausgang_art="kombination", ausgang_nr=1)
 m.save("t32d_zv_bau_noch_nicht_eingebaut.d2beam")
+# T33: Knoten, an denen nur Fachwerkstäbe hängen (Stabwerk): Verdrehung festgehalten, auch bei drehbarem Lager
+#      (vorher singulär). Kragarm A(0,0)-B(4,0) (Biegestab), Fachwerkstäbe B-D(2,2), D-A, B-E(6,2), EA = 30000 kN;
+#      Lager A eingespannt, E gelenkig (drehbar); Last (10, 10) kN an D in Richtung D-A -> N_DA = 14,142 kN,
+#      N_BD = 0, u_D = w_D = N L/EA/√2 = 0,9428 mm; a) linear, b) „Materialeigenschaften nichtlinear“
+for _name, _mat in (("t33a_fw_knoten_drehung", "0"), ("t33b_fw_knoten_drehung_nl", "1")):
+    m = M(_name[:4], nlf=1, kombis=[["K1", "1"]]); m.d["matprop_flag"] = _mat
+    qs(m, "fw", 30000, 1.0, 10.0)
+    A = m.knoten(0, 0); B = m.knoten(4, 0); D = m.knoten(2, 2); E = m.knoten(6, 2)
+    m.stab(A, B)
+    for a_, b_ in ((B, D), (D, A), (B, E)):
+        st = m.stab(a_, b_); st["stabTyp"] = 1; st["name_querschnitt"] = "fw"
+    m.lager(A, (1, 1, 1)); m.lager(E, (1, 1, 0))
+    m.knotenlast(D, 1, 10.0, 10.0)
+    m.save(_name + ".d2beam")
 print("Modelle geschrieben")

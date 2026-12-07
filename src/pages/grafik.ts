@@ -5370,7 +5370,7 @@ function draw_lager(two: Two, onlyLabels: boolean) {
 
 
             if (((node[i].L_org[0] === 1) && (node[i].L_org[1] === 1) && (node[i].L_org[2] === 1)) ||
-                ((node[i].kx > 0.0) && (node[i].kz > 0.0) && (node[i].L[2] === -1))) {  // Volleinspannung oder mit zwei Translkationsfedern
+                ((node[i].kx > 0.0) && (node[i].kz > 0.0) && (node[i].L_org[2] === 1))) {  // Volleinspannung oder mit zwei Translkationsfedern
                 let rechteck = two.makeRectangle(x1, z1, 20, 20)
                 rechteck.fill = '#dddddd';
                 rechteck.scale = 1.0 / devicePixelRatio
@@ -5432,7 +5432,7 @@ function draw_lager(two: Two, onlyLabels: boolean) {
                 group.translation.set(x1, z1)
 
             }
-            else if ((node[i].L_org[0] === 1) && (node[i].L_org[1] === 1) && (node[i].L_org[2] === -1 || node[i].L[2] >= 0)) { // zweiwertiges Lager
+            else if ((node[i].L_org[0] === 1) && (node[i].L_org[1] === 1) && (node[i].L_org[2] === -1 || node[i].L_org[2] !== 1)) { // zweiwertiges Lager
                 let group = two.makeGroup();
                 //console.log("in zweiwertiges Lager")
                 var vertices = [];
@@ -5455,7 +5455,7 @@ function draw_lager(two: Two, onlyLabels: boolean) {
                 group.translation.set(x1, z1)
 
             }
-            else if ((node[i].L[0] >= 0 || node[i].L_org[0] === -1) && (node[i].L_org[1] === 1) && (node[i].L[2] >= 0 || node[i].L_org[2] === -1)) { // einwertiges horizontal verschieblisches Lager
+            else if ((node[i].L[0] >= 0 || node[i].L_org[0] === -1) && (node[i].L_org[1] === 1) && (node[i].L_org[2] !== 1 || node[i].L_org[2] === -1)) { // einwertiges horizontal verschieblisches Lager
                 let group = two.makeGroup();
                 //console.log("in einwertiges horizontal verschieblisches Lager")
                 var vertices = [];
@@ -5478,7 +5478,7 @@ function draw_lager(two: Two, onlyLabels: boolean) {
                 group.translation.set(x1, z1)
 
             }
-            else if ((node[i].L_org[0] === 1) && (node[i].L[1] >= 0 || node[i].L_org[1] === -1) && (node[i].L[2] >= 0 || node[i].L_org[2] === -1)) { // einwertiges vertikal verschieblisches Lager
+            else if ((node[i].L_org[0] === 1) && (node[i].L[1] >= 0 || node[i].L_org[1] === -1) && (node[i].L_org[2] !== 1 || node[i].L_org[2] === -1)) { // einwertiges vertikal verschieblisches Lager
                 let group = two.makeGroup();
                 //console.log("in einwertiges vertikales verschieblisches Lager")
                 var vertices = [];

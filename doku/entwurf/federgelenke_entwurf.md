@@ -914,8 +914,10 @@ und Rissbildung nicht vorgesehen.
   $N = (EA(\varepsilon - \varepsilon_0) + \varphi_h N_n)/(1 + \varphi_h)$, Steifigkeit $EA/(1+\varphi_h)$,
   Schwinden, $E(t)$ und Schwinden vor dem Einbau wie beim Biegestab.
 - Tests: t31f (t31b mit Fachwerkstäben, 3,98 / 4,20 mm), t31f2 (t31c2 als Fachwerkstab, Relaxation 124,03 kN).
-- Beobachtet, nicht geändert: ein Lager mit freier Drehung an einem Knoten, an dem nur Fachwerkstäbe hängen, macht
-  die nichtlineare Rechnung singulär (auch ohne Kriechen); in t31f ist die Drehung dort deshalb festgehalten.
+- Beobachtet: ein Knoten, an dem nur Fachwerkstäbe hängen (Stabwerk, frei oder mit drehbarem Lager), machte das
+  Gleichungssystem singulär, linear wie nichtlinear (nur in Bauphasen nicht, dort hält `bau_gleichungen` die
+  Verdrehung fest). Behoben in V3.3.0: `calc_neq_and_springs` hält die Verdrehung solcher Knoten fest; die Grafik
+  zeichnet Lager nach `L_org[2]` statt nach der Gleichungsnummer. Test t33a/b.
 
 ### Umsetzung Teil B, Schritt 5 (7. Dezember 2026): Bauphasen und Kriechen als Ausgangszustand des Zeitverlaufs
 

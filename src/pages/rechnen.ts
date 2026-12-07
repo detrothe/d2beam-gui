@@ -1853,7 +1853,24 @@ function calc_neq_and_springs() {
 
     nelem_Federn = 0
 
+    // Knoten, an denen nur Fachwerkstäbe hängen (Stabwerk): die Verdrehung hat keine Steifigkeit und wird
+    // festgehalten, auch wenn das Lager dort drehbar ist (sonst ist das Gleichungssystem singulär)
+    const nur_fw = new Array(nnodesTotal).fill(false)
+    if (System === STABWERK) {
+        const biege = new Array(nnodesTotal).fill(false)
+        for (let ie = 0; ie < nelem; ie++) {
+            if (!element[ie].isActive) continue
+            const fw = element[ie].elTyp > 0 && element[ie].elTyp < 4
+            for (let k = 0; k < 2; k++) {
+                const n = element[ie].nod[k]
+                if (n >= 0 && n < nnodesTotal) { if (fw) nur_fw[n] = true; else biege[n] = true }
+            }
+        }
+        for (i = 0; i < nnodesTotal; i++) if (biege[i]) nur_fw[i] = false
+    }
+
     for (i = 0; i < nnodesTotal; i++) {
+        if (nur_fw[i]) node[i].L[2] = 1
 
         // let kx = 0.0, kz = 0.0, kphi = 0.0
         // if (node[i].L[0] > 1.0) kx = node[i].L[0];
@@ -1890,6 +1907,7 @@ function calc_neq_and_springs() {
                 // ebenso ein Lager, das in einer Bauphase gesetzt oder entfernt wird (Stufe 6a), dann ohne Ausfall;
                 // auch in der Dynamik, wenn der Zeitverlauf am Ende einer Kette mit Bauphasen beginnt (Stufe 6b)
                 const bau_lager = (bau_lager_ein[i] ?? -1) >= 0 || (bau_lager_aus[i] ?? -1) >= 0
+                if (j === 2 && nur_fw[i]) continue
                 if (node[i].L[j] === 1 && ((matprop_flag > 0 && (node[i].ausfall?.[j] ?? 0) !== 0) || bau_lager)) {
                     node[i].starr_aus[j] = true
                     node[i].L[j] = 0
