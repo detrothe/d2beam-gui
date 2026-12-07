@@ -802,6 +802,7 @@ und Rissbildung nicht vorgesehen.
 | t31d | Zweifeldträger mit Systemwechsel nach 30 Tagen (5.1, InfoCAD-Handbuch S. 161–162) | $M_B$ = −68,26 kNm (Excel −68,5, SOFiSTiK −69,0), Feld 76,1 (Excel 76,0) ✓ |
 | t31a3 | wie t31a mit $E(t)$ | $11{,}405\,(1/0{,}9508 + \varphi/1{,}05) = 51{,}25$ mm, ohne Dauer 11,995 mm ✓ |
 | t31e | Zweifeld-Rahmen mit Stahl-Außenstützen und Betonmittelstütze (5.2), Bemessungswerte (1,35 G, 1,5 Q, Kriechen unter 1,35 G + 0,3 q); e2 mit $E(t)$ | e2: Bauphasen 133,34 / 268,60 / 406,60 und 438,74 / 873,64 / 1303,09 kN (SOFiSTiK 133,4 / 268,7 / 406,7 und 438,8 / 873,6 / 1303,0) ✓; Ende außen 946,9 kN (Excel 949, SOFiSTiK 951,9), innen 2887,2 kN (SOFiSTiK mit Kriechen 2877,3; die 2938 kN der Masterarbeit sind ohne Kriechen, weil es innen entlastet) ✓; Kriechumlagerung außen +25,6 kN gegen +30,6 bei SOFiSTiK (Schwindbeginn, $h_0$ und 9 Kriechschritte dort nicht genau bekannt) |
+| t31f, f2 | wie t31b bzw. t31c2, aber Fachwerkstäbe | 3,980 / 4,200 mm; $N = -124{,}03$ kN (wie Biegestab) ✓ |
 
 
 ### Umsetzung Schritt 1 (6. Dezember 2026): Stäbe ein- und ausbauen
@@ -903,7 +904,17 @@ und Rissbildung nicht vorgesehen.
   Ergebnis-Tab und PDF zeigen unter der Last-Verformungs-Kurve die Kontrollverschiebung über der Zeit für die ganze
   Kette (Zeitachse $\log_{10}(1+t)$, Marken 1, 10, 100, … Tage); Lastschritte erscheinen als senkrechte Äste beim
   Zeitpunkt ihrer Phase. Test: t31c mit PDF.
-- Noch nicht: Kriechen in Fachwerkstäben, Bauphasen bzw. Kriechen als Ausgangszustand des Zeitverlaufs.
+- Noch nicht: Bauphasen bzw. Kriechen als Ausgangszustand des Zeitverlaufs.
+
+### Umsetzung Teil B, Schritt 4 (7. Dezember 2026): Kriechen in Fachwerkstäben
+
+- `CTruss` (nur Stabtyp „normal“, nicht „nur Zug“/„nur Druck“) bekommt dieselben `kr_*`-Methoden wie der Biegestab,
+  aber nur mit der Normalkraft (Mittel aus Anfang und Ende) und einer gleichmäßigen Vordehnung $\varepsilon_0$:
+  $N = (EA(\varepsilon - \varepsilon_0) + \varphi_h N_n)/(1 + \varphi_h)$, Steifigkeit $EA/(1+\varphi_h)$,
+  Schwinden, $E(t)$ und Schwinden vor dem Einbau wie beim Biegestab.
+- Tests: t31f (t31b mit Fachwerkstäben, 3,98 / 4,20 mm), t31f2 (t31c2 als Fachwerkstab, Relaxation 124,03 kN).
+- Beobachtet, nicht geändert: ein Lager mit freier Drehung an einem Knoten, an dem nur Fachwerkstäbe hängen, macht
+  die nichtlineare Rechnung singulär (auch ohne Kriechen); in t31f ist die Drehung dort deshalb festgehalten.
 
 ### Entscheidungen (6. Dezember 2026)
 

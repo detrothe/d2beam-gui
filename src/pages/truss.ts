@@ -1,5 +1,6 @@
 import { msg } from '@lit/localize';
 import { CElement } from "./element"
+import { e_faktor, kriechzahl, schwindmass } from "./kriechen_ec2"
 
 import {
     node, element, eload, lagerkraft, neloads, kombiTabelle, THIIO_flag, incr_neq, neq, u_lf, u0_komb, eigenform_container_u,
@@ -353,6 +354,88 @@ export class CTruss extends CElement {
         this.is_plastic = false
     }
 
+    //---------------------------------------------------------------------------------------------
+    // Kriechen und Schwinden (Stufe 6b) im Fachwerkstab (nur Zug und Druck): wie im Biegestab, aber nur die
+    // Normalkraft (Mittel aus Anfang und Ende) und eine gleichmäßige Vordehnung kr_eps
+    kr_T_ein = 0.0
+    kr_eps = 0.0
+    kr_sek = 0.0
+    kr_et = 0.0
+    kr_hist: { tau: number, dN: number, last: boolean }[] = []
+    kr_phih = 0.0
+    kr_tau_mitte = 0.0
+    kr_N = 0.0
+    kr_Nn = 0.0
+    kr_schwind_vor = false
+
+    kr_aktiv(): boolean {
+        return this.stabtyp === 1 && !!this.kr_beton && (this.kr_beton.kriechen || this.kr_beton.schwinden)
+    }
+    private kr_alter(T: number): number {
+        return this.kr_beton!.alter_einbau + T - this.kr_T_ein
+    }
+    private kr_EA(): number { return this.emodul * this.area }
+    private kr_normalkraft(): number { return 0.5 * (this.FL[0] + this.FL[2]) }
+    kr_anfang(T_ein: number) {
+        this.kr_T_ein = T_ein
+        this.kr_eps = 0.0; this.kr_sek = 0.0; this.kr_et = 0.0; this.kr_N = 0.0; this.kr_Nn = 0.0
+        this.kr_hist = []
+        this.kr_phih = 0.0
+        this.kr_schwind_vor = !!this.kr_beton?.schwinden_vor_einbau
+    }
+    kr_et_korrektur(T: number, _ikomb: number): number {
+        if (!this.kr_aktiv() || !this.kr_beton!.e_t) return 0.0
+        const f = 1.0 / e_faktor(this.kr_alter(T), this.kr_beton!) - 1.0
+        const ziel = f * (this.kr_normalkraft() - this.kr_sek) / this.kr_EA()
+        const d = ziel - this.kr_et
+        this.kr_eps += d
+        this.kr_et = ziel
+        return ziel !== 0.0 ? Math.abs(d / ziel) : 0.0
+    }
+    kr_merken(T: number, _ikomb: number) {
+        if (!this.kr_aktiv()) return
+        const N = this.kr_normalkraft()
+        const dN = N - this.kr_sek
+        this.kr_sek = N
+        this.kr_et = 0.0
+        if (this.kr_beton!.kriechen && dN !== 0.0) this.kr_hist.push({ tau: this.kr_alter(T), dN, last: true })
+    }
+    kr_dphi(T0: number, T1: number): number {
+        if (!this.kr_aktiv()) return 0.0
+        const b = this.kr_beton!, a0 = this.kr_alter(T0), a1 = this.kr_alter(T1)
+        if (a1 > 1.5 * a0) return Infinity
+        if (!b.kriechen) return 0.0
+        let d = 0.0
+        for (const h of this.kr_hist) if (h.last) d = Math.max(d, kriechzahl(a1, h.tau, b, this.kr_h0) - kriechzahl(a0, h.tau, b, this.kr_h0))
+        return d / 1.05
+    }
+    kr_schritt(T0: number, T1: number) {
+        if (!this.kr_aktiv()) return
+        const b = this.kr_beton!, a0 = this.kr_alter(T0), a1 = this.kr_alter(T1)
+        this.kr_phih = 0.0
+        if (b.kriechen) {
+            for (const h of this.kr_hist) {
+                this.kr_eps += (kriechzahl(a1, h.tau, b, this.kr_h0) - kriechzahl(a0, h.tau, b, this.kr_h0)) / 1.05 * h.dN / this.kr_EA()
+            }
+            this.kr_tau_mitte = Math.sqrt(a0 * a1)
+            this.kr_phih = kriechzahl(a1, this.kr_tau_mitte, b, this.kr_h0) / 1.05
+        }
+        if (b.e_t) this.kr_phih += 1.0 / e_faktor(Math.sqrt(a0 * a1), b) - 1.0
+        if (b.schwinden) {
+            this.kr_eps += schwindmass(a1, b, this.kr_h0) - (this.kr_schwind_vor ? 0.0 : schwindmass(a0, b, this.kr_h0))
+            this.kr_schwind_vor = false
+        }
+        this.kr_Nn = this.kr_N
+    }
+    kr_bestaetigen() {
+        if (!this.kr_aktiv() || this.kr_phih === 0.0) return
+        const dN = this.kr_N - this.kr_Nn
+        this.kr_eps += this.kr_phih * dN / this.kr_EA()
+        if (this.kr_beton!.kriechen) this.kr_hist.push({ tau: this.kr_tau_mitte, dN, last: false })
+        this.kr_sek += dN
+        this.kr_phih = 0.0
+    }
+
     bau_zuruecksetzen() {
         if (this.bau_versatz.some((v) => v !== 0.0)) this.geometrie_setzen([0.0, 0.0, 0.0, 0.0])
         if (this.bau_verschoben) { this.u_akt.fill(0.0); this.bau_verschoben = false }
@@ -383,7 +466,7 @@ export class CTruss extends CElement {
 
         const sl = this.sl
 
-        let EAL = this.e_tang * this.area / sl
+        let EAL = this.e_tang * this.area / sl / (1.0 + this.kr_phih)     // Kriechen im Zeitschritt: effektiver Modul
 
         this.estm[0][0] = EAL
         this.estm[0][1] = 0.0
@@ -716,6 +799,18 @@ export class CTruss extends CElement {
             this.F[j] = Fi[j] = sum
         }
 
+        // Kriechen und Schwinden: N = (EA (ε - ε0) + φ_h N_n)/(1 + φ_h), EA ε/(1 + φ_h) steckt schon in estiffG
+        if (this.kr_aktiv() && !nur_steifigkeit && !(THIIO_flag === 0 && matprop_flag === 0)) {
+            const km = 1.0 / (1.0 + this.kr_phih)
+            const zus = (-this.kr_EA() * this.kr_eps + this.kr_phih * this.kr_Nn) * km
+            const rL = [-zus, 0.0, zus, 0.0]
+            for (j = 0; j < this.neqeG; j++) {
+                sum = 0.0
+                for (i = 0; i < 4; i++) sum += this.transU[i][j] * rL[i]
+                this.F[j] += sum; Fi[j] += sum
+            }
+        }
+
         //console.log("this.F[]", this.F)
 
         // internen Kraftvektor berechnen für Iterationen
@@ -789,6 +884,7 @@ export class CTruss extends CElement {
 
 
         for (i = 0; i < 2; i++) this.FL[i] = -this.FL[i];  // Linke Seite Vorzeichen nach KGV
+        if (this.kr_aktiv() && !nur_steifigkeit) this.kr_N = this.kr_normalkraft()
 
 
         //console.log('lokale Schnittgrößen, Element', (ielem + 1), this.FL)

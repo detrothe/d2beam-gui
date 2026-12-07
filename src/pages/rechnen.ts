@@ -2223,7 +2223,7 @@ async function calculate() {
             }
 
             el[ielem].setQuerschnittsdaten(emodul, Iy, area, wichte, ks, querdehnzahl, schubfaktor, height, zso, alphaT)
-            if (el[ielem] instanceof CTimoshenko_beam && beton_aktiv(querschnittset[index].beton)) {
+            if ((el[ielem] instanceof CTimoshenko_beam || el[ielem] instanceof CTruss) && beton_aktiv(querschnittset[index].beton)) {
                 // Kriechen und Schwinden (Stufe 6b); h0 = 0: 2 A / u aus Breite und Höhe
                 const b = querschnittset[index].beton!
                 el[ielem].kr_beton = b

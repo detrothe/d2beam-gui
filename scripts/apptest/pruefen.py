@@ -1122,7 +1122,10 @@ _T31 = (('t31a_kriechen_einfeldtraeger', ((1, 'Knotenverformungen', '3', 2, 50.6
                                                (3, 'Lagerreaktionen', '1', 2, 406.7, 0.2), (1, 'Lagerreaktionen', '2', 2, 438.8, 0.2),
                                                (2, 'Lagerreaktionen', '2', 2, 873.6, 0.2), (3, 'Lagerreaktionen', '2', 2, 1303.0, 0.2),
                                                (5, 'Lagerreaktionen', '1', 2, 949.0, 5.0), (5, 'Lagerreaktionen', '2', 2, 2877.3, 12.0))),
-        ('t31e_kriechen_zweifeldrahmen', ((1, 'Lagerreaktionen', '1', 2, 133.29, 0.01), (5, 'Lagerreaktionen', '1', 2, 947.30, 0.01))))
+        ('t31e_kriechen_zweifeldrahmen', ((1, 'Lagerreaktionen', '1', 2, 133.29, 0.01), (5, 'Lagerreaktionen', '1', 2, 947.30, 0.01))),
+        # Fachwerkstäbe: dieselben Sollwerte wie t31b und t31c2
+        ('t31f_kriechen_fachwerkstuetze', ((1, 'Knotenverformungen', '2', 2, 3.9817, 0.01), (1, 'Knotenverformungen', '4', 2, 4.1990, 0.01))),
+        ('t31f2_kriechen_fachwerk_relaxation', ((1, 'Lagerreaktionen', '1', 2, 1000.0, 0.01), (2, 'Lagerreaktionen', '2', 2, -124.49, 0.6))))
 for _m, _liste in _T31:
     for _k, _tab, _z, _sp, _soll, _tol in _liste:
         PRUEFUNGEN.append((_m, f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, _tol,

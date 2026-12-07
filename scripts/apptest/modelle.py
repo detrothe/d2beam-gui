@@ -763,6 +763,34 @@ m.knotenlast(B, 1, 0.0, 1000.0); m.knotenlast(B, 2, 0.0, -1000.0)
 k2 = bau(knl(ausgang=1), lager_ein="2"); k2.update({"dauer": 22550, "dphi": 0.1})
 m.d["kombination_nl"] = [bau(knl()), k2]
 m.save("t31c2_kriechen_relaxation.d2beam")
+# t31f: wie t31b, aber Fachwerkstäbe (Kopf seitlich gehalten): Δl = 3,98 / 4,20 mm
+m = M("t31f", nlf=1, kombis=[["K1", "1"]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c25", 31476, 25, 25, beton(schwinden=True, fck=25))
+qs_beton(m, "c25v", 31476, 25, 25, beton(schwinden=True, fck=25, vor=True))
+A = m.knoten(0, 0); B = m.knoten(0, -3); C = m.knoten(2, 0); D = m.knoten(2, -3)
+for a_, b_, q_ in ((A, B, "c25"), (C, D, "c25v")):
+    st = m.stab(a_, b_); st["stabTyp"] = 1; st["name_querschnitt"] = q_
+m.lager(A, (1, 1, 1)); m.lager(C, (1, 1, 1)); m.lager(B, (1, 0, 1)); m.lager(D, (1, 0, 1))
+m.knotenlast(B, 1, 0.0, 400.0); m.knotenlast(D, 1, 0.0, 400.0)
+k1 = knl(); k1.update({"dauer": 18250, "dphi": 0.1})
+m.d["kombination_nl"] = [k1]
+m.save("t31f_kriechen_fachwerkstuetze.d2beam")
+# t31f2: wie t31c2 (Relaxation), aber Fachwerkstab, Kopf über einen waagerechten Stahlstab seitlich gehalten:
+#       N = -124,49 kN
+m = M("t31f2", nlf=2, kombis=[["Last", "1", ""], ["Relaxation", "", "1"]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c30", 32837, 25, 25, beton(fck=30, alter=7))
+A = m.knoten(0, 0); B = m.knoten(0, -3)
+qs(m, "st", 210000, 1000, 10)
+E_ = m.knoten(2, -3)
+st = m.stab(A, B); st["stabTyp"] = 1; st["name_querschnitt"] = "c30"
+st = m.stab(B, E_); st["stabTyp"] = 1; st["name_querschnitt"] = "st"      # hält den Kopf seitlich
+m.lager(A, (1, 1, 1)); m.lager(B, (0, 1, 0)); m.lager(E_, (1, 1, 1))
+m.knotenlast(B, 1, 0.0, 1000.0); m.knotenlast(B, 2, 0.0, -1000.0)
+k2 = bau(knl(ausgang=1), lager_ein="2"); k2.update({"dauer": 22550, "dphi": 0.1})
+m.d["kombination_nl"] = [bau(knl()), k2]
+m.save("t31f2_kriechen_fachwerk_relaxation.d2beam")
 # t31d: Zweifeldträger 4 m + 6 m aus zwei Einfeldträgern (Masterarbeit 5.1, InfoCAD-Plattenbalken): T-Querschnitt
 #       230/20 + 30/40 (A = 5800 cm², I = 1169882 cm⁴, h0 = 2A/u = 200 mm), C20/25 (E = 29962), RH 80 %, Zement N;
 #       K1: Eigengewicht g = 14,5 kN/m mit 10 Tagen auf die Einfeldträger, Kriechen bis 30 Tage; K2 (Ausgang K1):
