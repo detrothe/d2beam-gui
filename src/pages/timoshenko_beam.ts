@@ -13,7 +13,7 @@ import { bau_gelenk_auf, bau_gelenk_zu } from "./kombination_nl"
 import { BubbleSort } from "./lib"
 import { Federgesetz, erzeuge_federgesetz, get_federkennlinie } from "./federkennlinien"
 import { TExtremaElement, TSGPunkt } from "./extremwerte"
-import { kriechzahl, schwindmass } from "./kriechen_ec2"
+import { e_faktor, kriechzahl, schwindmass } from "./kriechen_ec2"
 
 // Daten eines Lastfalls bzw. einer Kombination für die Auswertung der Schnittgrößen entlang des Stabes
 interface TSGKontext {
@@ -104,6 +104,7 @@ export class CTimoshenko_beam extends CElement {
     kr_S: number[] = new Array(6).fill(0.0)
     kr_Sn: number[] = new Array(6).fill(0.0)
     kr_schwind_vor = false
+    kr_et: number[][] = [[], [], []]   // E(t): seit dem letzten Merken angesetzte Vordehnungen (E/E(t) - 1)·Δ/E
     bau_akt_komb: (number[] | null)[] = []      // je Kombination: Verschiebung beim Einbau (lokal u1, w1, u2, w2) oder null
     cosinus = 0.0
     sinus = 0.0
@@ -656,14 +657,13 @@ export class CTimoshenko_beam extends CElement {
         const n = 3 * (this.kr_grenzen.length - 1)
         this.kr_eps = [0, 1, 2].map(() => new Array(n).fill(0.0))
         this.kr_sek = [0, 1, 2].map(() => new Array(n).fill(0.0))
+        this.kr_et = [0, 1, 2].map(() => new Array(n).fill(0.0))
         this.kr_r.fill(0.0); this.kr_S.fill(0.0); this.kr_Sn.fill(0.0)
         this.kr_hist = []
         this.kr_phih = 0.0
         this.kr_schwind_vor = !!this.kr_beton?.schwinden_vor_einbau
     }
-    // Zuwachs der Schnittgrößen seit dem letzten Merken (Lasten, Systemänderung) mit dem Alter zur Zeit T
-    kr_merken(T: number, ikomb: number) {
-        if (!this.kr_aktiv()) return
+    private kr_schnittgroessen(ikomb: number): number[][] {
         const ctx = this.sg_kontext(this.ielem, ikomb)
         const xs = this.kr_stellen()
         const s = [0, 1, 2].map(() => new Array(xs.length).fill(0.0))
@@ -671,6 +671,31 @@ export class CTimoshenko_beam extends CElement {
             const p = this.sg_wert(ctx, xs[i], 0, NaN)
             s[0][i] = p.N; s[1][i] = p.V; s[2][i] = p.M
         }
+        return s
+    }
+    // E(t): der Zuwachs seit dem letzten Merken dehnt sich mit 1/E(t) statt 1/E: Vordehnung (E/E(t) - 1)·Δ/E.
+    // Fixpunkt (nach jeder Gleichgewichtsiteration erneut), Rückgabe = größte relative Änderung
+    kr_et_korrektur(T: number, ikomb: number): number {
+        if (!this.kr_aktiv() || !this.kr_beton!.e_t) return 0.0
+        const f = 1.0 / e_faktor(this.kr_alter(T), this.kr_beton!) - 1.0
+        const s = this.kr_schnittgroessen(ikomb)
+        const c = this.kr_nachgiebigkeit()
+        let dmax = 0.0, gmax = 0.0
+        for (let k = 0; k < 3; k++) for (let i = 0; i < s[k].length; i++) {
+            const ziel = f * (s[k][i] - this.kr_sek[k][i]) * c[k]
+            const d = ziel - this.kr_et[k][i]
+            this.kr_eps[k][i] += d
+            this.kr_et[k][i] = ziel
+            dmax = Math.max(dmax, Math.abs(d)); gmax = Math.max(gmax, Math.abs(ziel))
+        }
+        this.kr_einspannkraefte()
+        return gmax > 0.0 ? dmax / gmax : 0.0
+    }
+    // Zuwachs der Schnittgrößen seit dem letzten Merken (Lasten, Systemänderung) mit dem Alter zur Zeit T
+    kr_merken(T: number, ikomb: number) {
+        if (!this.kr_aktiv()) return
+        const s = this.kr_schnittgroessen(ikomb)
+        for (const r of this.kr_et) r.fill(0.0)
         const ds = s.map((r, k) => r.map((v, i) => v - this.kr_sek[k][i]))
         this.kr_sek = s
         if (this.kr_beton!.kriechen && ds.some((r) => r.some((v) => v !== 0.0))) this.kr_hist.push({ tau: this.kr_alter(T), s: ds, last: true })
@@ -703,6 +728,8 @@ export class CTimoshenko_beam extends CElement {
             this.kr_tau_mitte = Math.sqrt(a0 * a1)
             this.kr_phih = kriechzahl(a1, this.kr_tau_mitte, b, this.kr_h0) / 1.05
         } else this.kr_phih = 0.0
+        // E(t): Zuwachs im Schritt mit 1/E(Schrittmitte) statt 1/E
+        if (b.e_t) this.kr_phih += 1.0 / e_faktor(Math.sqrt(a0 * a1), b) - 1.0
         if (b.schwinden) {
             const de = schwindmass(a1, b, this.kr_h0) - (this.kr_schwind_vor ? 0.0 : schwindmass(a0, b, this.kr_h0))
             for (let i = 0; i < this.kr_eps[0].length; i++) this.kr_eps[0][i] += de
@@ -715,6 +742,7 @@ export class CTimoshenko_beam extends CElement {
     kr_bestaetigen() {
         if (!this.kr_aktiv() || this.kr_phih === 0.0) return
         const dS = this.kr_S.map((v, i) => v - this.kr_Sn[i])
+        const kriechen = this.kr_beton!.kriechen
         const N = -dS[0], V = -dS[1], Ma = -dS[2]
         const xs = this.kr_stellen()
         const s = [xs.map(() => N), xs.map(() => V), xs.map((x) => Ma + V * x)]
@@ -723,7 +751,7 @@ export class CTimoshenko_beam extends CElement {
             this.kr_eps[k][i] += this.kr_phih * s[k][i] * c[k]
             this.kr_sek[k][i] += s[k][i]
         }
-        this.kr_hist.push({ tau: this.kr_tau_mitte, s: s, last: false })
+        if (kriechen) this.kr_hist.push({ tau: this.kr_tau_mitte, s: s, last: false })
         this.kr_phih = 0.0
         this.kr_einspannkraefte()
     }

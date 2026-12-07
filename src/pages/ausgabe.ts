@@ -1037,6 +1037,65 @@ export function kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_attribu
 }
 
 //-----------------------------------------------------------------------------------------------------------
+export function kurve_zeit(ls: TLaststeigerung): { t: number, u: number }[] {
+    //-------------------------------------------------------------------------------------------------------
+    // Kriechen und Schwinden: Kontrollverschiebung über der Zeit (Tage ab Beginn der Kette) für alle Schritte der Kette,
+    // Start unbelastet bei t = 0; Lastschritte liegen beim Zeitpunkt ihrer Phase (senkrechte Äste)
+    const pkt = ls.schritte.filter((s) => s.t !== undefined).map((s) => ({ t: s.t!, u: s.u * 1000.0 }))
+    return pkt.length > 0 ? [{ t: 0.0, u: 0.0 }, ...pkt] : []
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeit_kurve_zeigen(ls: TLaststeigerung | null | undefined): ls is TLaststeigerung {
+    //-------------------------------------------------------------------------------------------------------
+    return !!ls && ls.schritte.some((s) => (s.t ?? 0) > 0)
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeit_achse(tmax: number): { X: (t: number) => number, marken: number[] } {
+    //-------------------------------------------------------------------------------------------------------
+    // logarithmische Zeitachse log10(1 + t) von 0 bis tmax, Werte 0 … 1; Marken bei 1, 10, 100, … Tagen
+    const hi = Math.log10(1.0 + Math.max(tmax, 1.0))
+    const marken = [0]
+    for (let m = 1; m <= tmax * 1.0001; m *= 10) marken.push(m)
+    return { X: (t: number) => Math.log10(1.0 + Math.max(t, 0.0)) / hi, marken }
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeit_kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_attribute: string): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Verschiebung des Kontrollknotens über der Zeit (logarithmisch), Phasenwechsel als Punkte mit Tooltip
+    const kurve = kurve_zeit(ls)
+    const einheit = ls.kontroll_richtung === 2 ? 'mrad' : 'mm'
+    const rl = 50, rr = 15, ro = 28, ru = 40
+    const tmax = Math.max(...kurve.map((k) => k.t), 1.0)
+    const umin = Math.min(...kurve.map((k) => k.u), 0), umax = Math.max(...kurve.map((k) => k.u), 0)
+    const du = (umax - umin) || 1.0
+    const ax = zeit_achse(tmax)
+    const X = (t: number) => rl + ax.X(t) * (B - rl - rr)
+    const Y = (u: number) => H - ru - (u - umin) / du * (H - ro - ru)
+    const pts = kurve.map((k) => X(k.t).toFixed(1) + ',' + Y(k.u).toFixed(1)).join(' ')
+    const ende = kurve[kurve.length - 1]
+    let marken = ''
+    for (const m of ax.marken) {
+        marken += `<line x1="${X(m).toFixed(1)}" y1="${H - ru}" x2="${X(m).toFixed(1)}" y2="${H - ru + 4}" stroke="#888"/>`
+            + `<text x="${X(m).toFixed(1)}" y="${H - ru + 16}" text-anchor="middle" font-size="11">${m}</text>`
+    }
+    return `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
+        <line x1="${rl}" y1="${ro}" x2="${rl}" y2="${H - ru}" stroke="#888"/>
+        ${marken}
+        <polyline points="${pts}" fill="none" stroke="#1f5fbf" stroke-width="2"/>
+        <circle cx="${X(ende.t).toFixed(1)}" cy="${Y(ende.u).toFixed(1)}" r="4" fill="#d02020"><title>t = ${myFormat(ende.t, 0, 1)} ${msg('Tage')}, ${myFormat(ende.u, 3, 3)} ${einheit}</title></circle>
+        <text x="${rl - 6}" y="${Y(umax) + 4}" text-anchor="end" font-size="12">${myFormat(umax, 2, 2)}</text>
+        ${umin < 0 ? `<text x="${rl - 6}" y="${Y(umin) + 4}" text-anchor="end" font-size="12">${myFormat(umin, 2, 2)}</text>` : ''}
+        <text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>
+        <text x="${rl}" y="16" text-anchor="middle" font-size="13">${kontroll_text(ls)} [${einheit}]</text>
+        <text x="${(B + rl) / 2}" y="${H - 6}" text-anchor="middle" font-size="13">t [${msg('Tage')}] (${msg('logarithmisch')})</text>
+    </svg>`
+}
+
+//-----------------------------------------------------------------------------------------------------------
 export function laststeigerung_ergebnistext(ls: TLaststeigerung): string[] {
     //-------------------------------------------------------------------------------------------------------
     // Ergebniszeilen unter der Schritttabelle (Ausgabe und PDF)
@@ -1150,6 +1209,12 @@ function ausgabe_laststeigerung(newDiv: HTMLDivElement, index: number) {
         const div = document.createElement("div");
         div.innerHTML = kurve_svg(ls, 420, 270, `width="420" height="270" style="background:white;border:1px solid #ccc"`)
         newDiv?.appendChild(div);
+    }
+    // Kriechen und Schwinden: Verschiebung über der Zeit
+    if (zeit_kurve_zeigen(ls)) {
+        const div = document.createElement("div");
+        div.innerHTML = zeit_kurve_svg(ls, 420, 270, `width="420" height="270" style="background:white;border:1px solid #ccc"`)
+        newDiv?.appendChild(div)
     }
 }
 

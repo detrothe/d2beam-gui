@@ -20,6 +20,7 @@ export class TBeton {
     alter_einbau = 28.0;           // Betonalter beim Einbau (Belastungsbeginn) in Tagen
     ts = 3.0;                      // Betonalter am Ende der Nachbehandlung (Beginn des Trocknungsschwindens)
     schwinden_vor_einbau = false;  // Schwinden, das vor dem Einbau aufgetreten ist, beim Einbau ansetzen
+    e_t = false;                   // E-Modul abhängig vom Betonalter (EC 2, 3.1.2 und (3.5))
 }
 
 export const festigkeitsklassen: [string, number][] = [
@@ -43,6 +44,7 @@ export function beton_aus_datei(d: any): TBeton | null {
     b.kriechen = b.kriechen === true;
     b.schwinden = b.schwinden === true;
     b.schwinden_vor_einbau = b.schwinden_vor_einbau === true;
+    b.e_t = b.e_t === true;
     if (b.zement !== 'S' && b.zement !== 'R') b.zement = 'N';
     for (const k of ['fck', 'RH', 'h0', 'alter_einbau', 'ts'] as const) {
         const v = Number(b[k]);
@@ -106,4 +108,14 @@ export function schwindmass(t: number, b: TBeton, h0: number): number {
     const ecd = bds * kh(h0) * ecd0;
     const eca = (1.0 - Math.exp(-0.2 * Math.sqrt(t))) * 2.5 * (b.fck - 10.0) * 1e-6;
     return -(ecd + Math.max(eca, 0.0));
+}
+
+//------------------------------------------------------------------------------------------------
+export function e_faktor(t: number, b: TBeton): number {
+    //--------------------------------------------------------------------------------------------
+    // E_cm(t) / E_cm = (f_cm(t) / f_cm)^0,3 mit f_cm(t) = β_cc(t) f_cm, β_cc = exp(s (1 - √(28/t))) (EC 2, 3.1.2)
+    if (!b.e_t) return 1.0;
+    const s = b.zement === 'S' ? 0.38 : b.zement === 'R' ? 0.20 : 0.25;
+    const bcc = Math.exp(s * (1.0 - Math.sqrt(28.0 / Math.max(t, 0.5))));
+    return bcc ** 0.3;
 }

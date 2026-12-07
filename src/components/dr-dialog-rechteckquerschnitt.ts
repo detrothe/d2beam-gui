@@ -434,6 +434,7 @@ export class drRechteckQuerSchnitt extends LitElement {
       el<HTMLInputElement>('id_kr_alter').value = String(w.alter_einbau);
       el<HTMLInputElement>('id_kr_ts').value = String(w.ts);
       el<HTMLInputElement>('id_kr_vor').checked = w.schwinden_vor_einbau;
+      el<HTMLInputElement>('id_kr_et').checked = w.e_t;
       (el<HTMLDetailsElement>('id_kr_details')).open = !!b && (b.kriechen || b.schwinden);
       const h0 = h0_rechteck(Number(el<HTMLInputElement>('width').value), Number(el<HTMLInputElement>('height').value));
       el<HTMLElement>('id_kr_h0_auto').textContent = h0 > 0 ? '(' + msg('aus b, h') + ': ' + h0.toFixed(1) + ' mm)' : '';
@@ -453,6 +454,7 @@ export class drRechteckQuerSchnitt extends LitElement {
       b.alter_einbau = Math.max(0.5, zahl('id_kr_alter', 28));
       b.ts = Math.max(0, zahl('id_kr_ts', 3));
       b.schwinden_vor_einbau = el<HTMLInputElement>('id_kr_vor').checked;
+      b.e_t = el<HTMLInputElement>('id_kr_et').checked;
       return b;
    }
 
@@ -634,9 +636,12 @@ export class drRechteckQuerSchnitt extends LitElement {
                   <tr>
                      <td colspan="2"><input type="checkbox" id="id_kr_vor" /> ${msg('Schwinden vor dem Einbau beim Einbau ansetzen')}</td>
                   </tr>
+                  <tr>
+                     <td colspan="2"><input type="checkbox" id="id_kr_et" /> ${msg('E-Modul abhängig vom Betonalter E(t) (EC 2, 3.1.2)')}</td>
+                  </tr>
                </table>
                <p style="font-size: 0.8rem; max-width: 36rem;">
-                  ${msg('Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: aus Breite und Höhe des Rechtecks. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen.')}
+                  ${msg('Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: aus Breite und Höhe des Rechtecks. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).')}
                </p>
             </details>
 

@@ -1,4 +1,4 @@
-import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
+import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { zv_erg, zeitverlauf } from "./zeitverlauf";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
@@ -1801,6 +1801,36 @@ function pdf_laststeigerung(index: number, yy: number, links: number, fs: number
     doc.text(myFormat(umin, 2, 2), X(umin), y0 + 5, { align: 'center' });
     doc.text(myFormat(umax, 2, 2), X(umax), y0 + 5, { align: 'center' });
     doc.text(kontroll_text(ls) + ' [' + einheit + ']', x0 + B / 2, y0 + 10, { align: 'center' });
+    yy = y0 + 12;
+    yy = neueZeile(yy, fs, 1);
+  }
+
+  // Kriechen und Schwinden: Verschiebung über der Zeit (logarithmisch)
+  if (zeit_kurve_zeigen(ls)) {
+    const zk = kurve_zeit(ls);
+    const B = 100, H = 55;
+    yy = testSeite(yy, fs, 1, 18);
+    const x0 = links + 15, y0 = yy + H + 4;
+    const tmax = Math.max(...zk.map((k) => k.t), 1.0);
+    const umin = Math.min(...zk.map((k) => k.u), 0), umax = Math.max(...zk.map((k) => k.u), 0);
+    const du = (umax - umin) || 1.0;
+    const ax = zeit_achse(tmax);
+    const X = (t: number) => x0 + ax.X(t) * B;
+    const Y = (u: number) => y0 - (u - umin) / du * H;
+    doc.setDrawColor(140);
+    doc.line(x0, Y(0), x0 + B, Y(0), "S");
+    doc.line(x0, y0, x0, y0 - H, "S");
+    for (const m of ax.marken) {
+      doc.line(X(m), y0, X(m), y0 + 1.5, "S");
+      doc.text(String(m), X(m), y0 + 5, { align: 'center' });
+    }
+    doc.setDrawColor(31, 95, 191);
+    for (let i = 1; i < zk.length; i++) doc.line(X(zk[i - 1].t), Y(zk[i - 1].u), X(zk[i].t), Y(zk[i].u), "S");
+    doc.setDrawColor(0);
+    doc.text(myFormat(umax, 2, 2), x0 - 2, Y(umax) + 1, { align: 'right' });
+    if (umin < 0) doc.text(myFormat(umin, 2, 2), x0 - 2, Y(umin) + 1, { align: 'right' });
+    doc.text(kontroll_text(ls) + ' [' + einheit + ']', x0, y0 - H - 2, { align: 'left' });
+    doc.text('t [' + msg('Tage') + '] (' + msg('logarithmisch') + ')', x0 + B / 2, y0 + 10, { align: 'center' });
     yy = y0 + 12;
     yy = neueZeile(yy, fs, 1);
   }

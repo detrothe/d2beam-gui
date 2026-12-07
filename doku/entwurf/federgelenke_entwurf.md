@@ -800,7 +800,8 @@ und Rissbildung nicht vorgesehen.
 | t31b | Stütze mit Kriechen und Schwinden (4.5.4) | 3,98 mm ✓; mit Schwinden vor dem Einbau 4,20 mm ✓ |
 | t31c | Rückkriechen (4.5.1, geschlossen) und c2 Relaxation (4.5.2, Volterra-Gleichung in Python mit feinen Schritten) | 4,292 / 1,725 mm ✓; N = 124,49 kN von 1000 kN (App mit Δφ ≤ 0,1: 124,03, mit 0,01: 124,47) ✓ |
 | t31d | Zweifeldträger mit Systemwechsel nach 30 Tagen (5.1, InfoCAD-Handbuch S. 161–162) | $M_B$ = −68,26 kNm (Excel −68,5, SOFiSTiK −69,0), Feld 76,1 (Excel 76,0) ✓ |
-| t31e | Zweifeld-Rahmen mit Stahl-Außenstützen und Betonmittelstütze (5.2) | Normalkräfte am Fuß 951,9 / 2938 kN (SOFiSTiK) bzw. 949 / 2932 kN (Excel) |
+| t31a3 | wie t31a mit $E(t)$ | $11{,}405\,(1/0{,}9508 + \varphi/1{,}05) = 51{,}25$ mm, ohne Dauer 11,995 mm ✓ |
+| t31e | Zweifeld-Rahmen mit Stahl-Außenstützen und Betonmittelstütze (5.2), Bemessungswerte (1,35 G, 1,5 Q, Kriechen unter 1,35 G + 0,3 q); e2 mit $E(t)$ | e2: Bauphasen 133,34 / 268,60 / 406,60 und 438,74 / 873,64 / 1303,09 kN (SOFiSTiK 133,4 / 268,7 / 406,7 und 438,8 / 873,6 / 1303,0) ✓; Ende außen 946,9 kN (Excel 949, SOFiSTiK 951,9), innen 2887,2 kN (SOFiSTiK mit Kriechen 2877,3; die 2938 kN der Masterarbeit sind ohne Kriechen, weil es innen entlastet) ✓; Kriechumlagerung außen +25,6 kN gegen +30,6 bei SOFiSTiK (Schwindbeginn, $h_0$ und 9 Kriechschritte dort nicht genau bekannt) |
 
 
 ### Umsetzung Schritt 1 (6. Dezember 2026): Stäbe ein- und ausbauen
@@ -885,8 +886,24 @@ und Rissbildung nicht vorgesehen.
   höchstens $\times 1{,}5$ (sonst wäre ein Schritt bei reinem Schwinden zu grob). Der Zuwachs aus den Zeitschritten selbst
   zählt für die Grenze nicht mit, sonst würden die Schritte nach dem Belasten winzig.
 - Ausgabe: Zeitpunkt und Anzahl der Zeitschritte in der Systemzeile (Text, PDF).
-- Noch nicht: $E(t)$, Fachwerkstäbe, Kurve über die Zeit, t31e (Zweifeld-Rahmen 5.2), Bauphasen bzw. Kriechen als
-  Ausgangszustand des Zeitverlaufs.
+
+### Umsetzung Teil B, Schritt 2 (7. Dezember 2026): E(t), Zeitschritte in der Tabelle, Zweifeld-Rahmen
+
+- $E(t)$ als Schalter am Querschnitt (`TBeton.e_t`): $E_{cm}(t)/E_{cm} = \beta_{cc}(t)^{0{,}3}$ (EC 2, 3.1.2). Gerechnet
+  bleibt mit der Steifigkeit $E$ (28 Tage); der Zuwachs aus Lasten und Systemänderungen bekommt die Vordehnung
+  $(E/E(t) - 1)\,\Delta/E$ (Fixpunkt mit Gleichgewichtsiterationen, konvergiert schnell, da der Faktor klein ist), der
+  Zuwachs im Zeitschritt $\varphi_h + E/E(t_m) - 1$. Damit gilt $J(t,\tau) = 1/E(\tau) + \varphi(t,\tau)/(1{,}05\,E)$.
+- Gibt es Stäbe mit Betonparametern, rechnen alle Kombinationen über die Laststeigerung (auch ohne Dauer, für $E(t)$).
+- Zeitschritte erscheinen in der Tabelle der Laststeigerung mit „t = … Tage“ bei den Ereignissen, die Kontrollverschiebung
+  zeigt den Kriechverlauf (senkrechte Äste in der Last-Verformungs-Kurve).
+
+### Umsetzung Teil B, Schritt 3 (7. Dezember 2026): Verformung über der Zeit
+
+- Jeder Schritt der Laststeigerung trägt bei Modellen mit Betonstäben die Zeit `t` (Tage ab Beginn der Kette).
+  Ergebnis-Tab und PDF zeigen unter der Last-Verformungs-Kurve die Kontrollverschiebung über der Zeit für die ganze
+  Kette (Zeitachse $\log_{10}(1+t)$, Marken 1, 10, 100, … Tage); Lastschritte erscheinen als senkrechte Äste beim
+  Zeitpunkt ihrer Phase. Test: t31c mit PDF.
+- Noch nicht: Kriechen in Fachwerkstäben, Bauphasen bzw. Kriechen als Ausgangszustand des Zeitverlaufs.
 
 ### Entscheidungen (6. Dezember 2026)
 

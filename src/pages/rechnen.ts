@@ -4935,6 +4935,7 @@ export interface TLastschritt {
     lambda: number               // Faktor auf deren Lasten
     u: number                    // Kontrollverschiebung in m bzw. rad
     ereignisse: string[]
+    t?: number                   // Kriechen und Schwinden: Zeit in Tagen ab Beginn der Kette (nur mit Betonstäben)
 }
 
 export interface TLaststeigerung {
@@ -5140,7 +5141,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
             }
             zustaende = neu
             const uk = ieq_k >= 0 ? U_total[ieq_k] : 0.0
-            erg.schritte.push({ kombi: k + 1, lambda: lam, u: uk, ereignisse: ereignisse })
+            erg.schritte.push({ kombi: k + 1, lambda: lam, u: uk, ereignisse: ereignisse, t: kr_el.length > 0 ? kr_zeit : undefined })
             if (letztes && (!hoechst_gesetzt || lam > erg.lambda_hoechst + 1e-6 * Math.abs(lam))) { erg.lambda_hoechst = lam; erg.u_hoechst = uk; hoechst_gesetzt = true }
         }
 
@@ -5199,6 +5200,15 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
 
         // Kriechen und Schwinden (Stufe 6b): Zuwachs der Schnittgrößen merken, dann Zeitschritte über die Dauer
         if (kr_el.length > 0 && grund === '') {
+            // E(t): Zuwachs aus den Lasten mit dem E-Modul zum Zeitpunkt der Belastung (Fixpunkt)
+            for (let it = 0; it < 50 && grund === ''; it++) {
+                let d = 0.0
+                for (const ie of kr_el) if (el[ie].isActive) d = Math.max(d, el[ie].kr_et_korrektur(kr_zeit, iKomb - 1))
+                if (d < 1e-8) break
+                setze(faktoren(k, lam))
+                const r = iteriere(iKomb, false, false)
+                if (!r.konvergiert) grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz')
+            }
             for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_merken(kr_zeit, iKomb - 1)
             const T_ende = kr_zeit + Math.max(0.0, p.dauer)
             let n_schritte = 0
@@ -5210,9 +5220,9 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
                 const r = iteriere(iKomb, false, false)
                 if (!r.konvergiert) { grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz'); break }
                 for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_bestaetigen()
-                for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].bestaetigen_schritt()
-                for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
                 kr_zeit = T1
+                schritt_bestaetigen()
+                erg.schritte[erg.schritte.length - 1].ereignisse.unshift('t = ' + myFormat(kr_zeit, 0, 2) + ' ' + msg('Tage'))
             }
             kr_zeit_komb[iKomb - 1] = { t: kr_zeit, schritte: (kr_zeit_komb[iKomb - 1]?.schritte ?? 0) + n_schritte }
         }
@@ -6006,7 +6016,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             nl_ausgang_text = msg('Bauphasen als Ausgangszustand des Zeitverlaufs sind noch nicht möglich')
             continue
         }
-        const trivial = glieder.length === 1 && ist_standard(get_kombination_nl(iKomb - 1)) && !gestaffelt
+        const trivial = glieder.length === 1 && ist_standard(get_kombination_nl(iKomb - 1)) && !gestaffelt && kr_el.length === 0
         const zeile = kombiTabelle[iKomb - 1]
         const setze = (f: number[]) => { for (let j = 0; j < nlastfaelle; j++) zeile[j] = f[j] }
         const f_ges = new Array(nlastfaelle).fill(0.0)

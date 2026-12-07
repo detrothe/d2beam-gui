@@ -1114,11 +1114,24 @@ _T31 = (('t31a_kriechen_einfeldtraeger', ((1, 'Knotenverformungen', '3', 2, 50.6
         ('t31c2_kriechen_relaxation', ((1, 'Stabendkräfte', '1', 1, -1000.0, 0.01), (2, 'Stabendkräfte', '1', 1, -124.49, 0.6))),
         # Vergleich mit Masterarbeit 5.1 (Excel -68,5 / 76,0, SOFiSTiK -69,0 kNm), Einguss geschlossen
         ('t31d_kriechen_zweifeldtraeger_systemwechsel', ((1, 'Stabendkräfte', '1.2', 6, 29.0, 0.01), (2, 'Stabendkräfte', '1.4', 6, -68.5, 0.8),
-                                                         (2, 'Stabendkräfte', '2.3', 6, 76.0, 0.8), (3, 'Stabendkräfte', '1.4', 6, -85.75, 0.01))))
+                                                         (2, 'Stabendkräfte', '2.3', 6, 76.0, 0.8), (3, 'Stabendkräfte', '1.4', 6, -85.75, 0.01))),
+        ('t31a3_kriechen_e_t', ((1, 'Knotenverformungen', '3', 2, 51.25, 0.01), (2, 'Knotenverformungen', '3', 2, 11.995, 0.01))),
+        # Masterarbeit 5.2, Bemessungswerte am Stützenfuß (Lagerkraft Az): SOFiSTiK je Bauphase (mit E(t)) 133,4 / 268,7 / 406,7
+        # außen, 438,8 / 873,6 / 1303,0 innen; Ende außen 951,9 (SOFiSTiK) bzw. 949 (Excel), innen mit Kriechen 2877,3 (SOFiSTiK)
+        ('t31e2_kriechen_zweifeldrahmen_e_t', ((1, 'Lagerreaktionen', '1', 2, 133.4, 0.2), (2, 'Lagerreaktionen', '1', 2, 268.7, 0.2),
+                                               (3, 'Lagerreaktionen', '1', 2, 406.7, 0.2), (1, 'Lagerreaktionen', '2', 2, 438.8, 0.2),
+                                               (2, 'Lagerreaktionen', '2', 2, 873.6, 0.2), (3, 'Lagerreaktionen', '2', 2, 1303.0, 0.2),
+                                               (5, 'Lagerreaktionen', '1', 2, 949.0, 5.0), (5, 'Lagerreaktionen', '2', 2, 2877.3, 12.0))),
+        ('t31e_kriechen_zweifeldrahmen', ((1, 'Lagerreaktionen', '1', 2, 133.29, 0.01), (5, 'Lagerreaktionen', '1', 2, 947.30, 0.01))))
 for _m, _liste in _T31:
     for _k, _tab, _z, _sp, _soll, _tol in _liste:
         PRUEFUNGEN.append((_m, f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, _tol,
                            lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
+
+PRUEFUNGEN.append(('t31c_kriechen_rueckkriechen', 'PDF: Zeit-Verformungs-Kurve', 1.0, 0.0,
+                   lambda z: 1.0 if any('logarithmisch' in r for r in pdf_teil(z)) else 0.0))
+PRUEFUNGEN.append(('t31c_kriechen_rueckkriechen', 'PDF: Zeitpunkt in der Systemzeile', 1.0, 0.0,
+                   lambda z: 1.0 if any('t = 18.250 Tage' in r for r in pdf_teil(z)) else 0.0))
 
 
 def main():

@@ -749,6 +749,7 @@ m.stab(A, B)["name_querschnitt"] = "c30"; m.lager(A, (1, 1, 1))
 m.knotenlast(B, 1, 0.0, 1000.0); m.knotenlast(B, 2, 0.0, -1000.0)
 k1 = knl(); k1.update({"dauer": 140, "dphi": 0.1}); k2 = knl(ausgang=1); k2.update({"dauer": 18110, "dphi": 0.1})
 m.d["kombination_nl"] = [k1, k2]
+m.d["apptest"] = {"pdf": True}
 m.save("t31c_kriechen_rueckkriechen.d2beam")
 # t31c2: Relaxation: dieselbe Stütze, alter 7 Tage, K1: P = 1000 kN; K2 (Ausgang K1): Lager am Kopf gesetzt (hält die
 #       Verkürzung fest) und entlastet, Dauer 22550 Tage -> N = -124,49 kN (Volterra-Gleichung, feine Schritte),
@@ -781,4 +782,57 @@ k1 = bau(knl()); k1.update({"dauer": 20, "dphi": 0.1})
 k2 = bau(knl(ausgang=1), gelenk_zu="2a"); k2.update({"dauer": 18230, "dphi": 0.1})
 m.d["kombination_nl"] = [k1, k2, knl()]
 m.save("t31d_kriechen_zweifeldtraeger_systemwechsel.d2beam")
+# t31e: Zweifeld-Rahmen (Masterarbeit 5.2): 3 Geschosse à 4,5 m, Felder 2 × 7 m, Riegel Plattenbalken 1220/220 + 220/380
+#       (A = 3520 cm², I = 782550 cm⁴, h0 = 193 mm), Innenstütze C25/30 28/28, Außenstützen HEB 200 (A = 78,1 cm²,
+#       I = 5696 cm⁴, E = 210000), Stützen gelenkig angeschlossen, Riegel durchlaufend, seitlich gehalten; C25/30
+#       (E = 31476), RH 60 %, Zement N, Belastung immer mit 7 Tagen; je Geschoss eine Bauphase mit Eigengewicht +
+#       Δg1 = 27,5 kN/m (Riegel 8,8 kN/m), dann g2 = 12,44 und kriechwirksam 0,3 q = 9,33 kN/m, 70 Jahre Kriechen und
+#       Schwinden, dann 0,3 q weg und q = 31,1 kN/m; alles mit 1,35 bzw. 1,5 (Bemessungswerte, linear):
+#       Normalkraft am Fuß außen 951,9 / innen 2938 kN (SOFiSTiK), 949 / 2932 kN (Excel)
+def t31e(name, et):
+    m = M(name[:4], nlf=6, kombis=[["BA1", "1.35", "", "", "", "", ""], ["BA2", "", "1.35", "", "", "", ""],
+                                   ["BA3", "", "", "1.35", "", "", ""], ["G2", "", "", "", "1.35", "", "1.35"],
+                                   ["Q", "", "", "", "", "1.5", "-1.35"]])
+    m.d["qswerte"] = []; m.d["qsclassname"] = []
+    b = beton(fck=25, RH=60, alter=7, schwinden=True, h0=193); b["e_t"] = et
+    m.d["qswerte"].append(["riegel", "mat-1", 31476, 782550, 3520, 60, 122, 0, 0, 0, 0.2, 18.1, 1e-05, 0, 0, 0, 0, 0, 1, b])
+    b2 = dict(b); b2["h0"] = 0
+    m.d["qswerte"].append(["c28", "mat-1", 31476, 28 ** 4 / 12, 28 * 28, 28, 28, 1, 0, 0, 0.2, 14, 1e-05, 0, 0, 0, 0, 0, 1, b2])
+    m.d["qswerte"].append(["heb200", "mat-1", 210000, 5696, 78.1, 20, 20, 0, 0, 0, 0.3, 10, 1.2e-05, 0, 0, 0, 0, 0, 1, None])
+    m.d["qsclassname"] = ["QuerschnittRechteck"] * 3; m.d["nquerschnittsets"] = 3
+    xs = (0, 7, 14)
+    unten = [m.knoten(x, 0) for x in xs]
+    for k in unten: m.lager(k, (1, 1, 0))
+    knl_ = []
+    nst = 0
+    for g in range(1, 4):
+        oben = [m.knoten(x, -4.5 * g) for x in xs]
+        for i, (u_, o_) in enumerate(zip(unten, oben)):
+            st = m.stab(u_, o_, gelenk=(0, 0, 0 if g == 1 else 1, 0, 0, 1))
+            st["name_querschnitt"] = "c28" if i == 1 else "heb200"
+            m.streckenlast(st, g, 1, 0.28 * 0.28 * 25 if i == 1 else 0.613, 0.28 * 0.28 * 25 if i == 1 else 0.613)
+        for a_, b_ in ((oben[0], oben[1]), (oben[1], oben[2])):
+            st = m.stab(a_, b_, nTeil=4); st["name_querschnitt"] = "riegel"
+            m.streckenlast(st, g, 0, 8.8 + 27.5, 8.8 + 27.5)
+            m.streckenlast(st, 4, 0, 12.44, 12.44); m.streckenlast(st, 5, 0, 31.1, 31.1); m.streckenlast(st, 6, 0, 9.33, 9.33)
+        m.lager(oben[2], (1, 0, 0))
+        knl_.append(bau(knl(ausgang=g - 1), ein=f"{nst + 1}-{nst + 5}", einbau="soll"))
+        nst += 5
+        unten = oben
+    k4 = knl(ausgang=3); k4.update({"dauer": 25550, "dphi": 0.1})
+    m.d["kombination_nl"] = knl_ + [k4, knl(ausgang=4)]
+    m.save(name + ".d2beam")
+t31e("t31e_kriechen_zweifeldrahmen", False)
+t31e("t31e2_kriechen_zweifeldrahmen_e_t", True)
+# t31a3: wie t31a mit E(t) (EC 2, 3.1.2): E(10 d) = 0,9508 E -> w = 11,405·(1/0,9508 + φ/1,05) = 51,25 mm; K2 ohne Kriechen: 11,995 mm
+m = M("t31a3", nlf=1, kombis=[["K1", "1"], ["K2", "1"]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+_b = beton(); _b["e_t"] = True
+qs_beton(m, "c20", 29962, 25, 40, _b)
+A = m.knoten(0, 0); C = m.knoten(9, 0); B = m.knoten(4.5, 0)
+for a_, b_ in ((A, B), (B, C)): m.stab(a_, b_)["name_querschnitt"] = "c20"
+m.knotenlast(B, 1, 0.0, 30.0); m.lager(A, (1, 1, 0)); m.lager(C, (0, 1, 0))
+k1 = knl(); k1.update({"dauer": 18250, "dphi": 0.1}); k2 = knl()
+m.d["kombination_nl"] = [k1, k2]
+m.save("t31a3_kriechen_e_t.d2beam")
 print("Modelle geschrieben")

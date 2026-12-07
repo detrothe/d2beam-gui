@@ -74,6 +74,8 @@ export class CElement {
     // @ts-ignore
     kr_schritt(T0: number, T1: number) { }
     kr_bestaetigen() { }
+    // @ts-ignore
+    kr_et_korrektur(T: number, ikomb: number): number { return 0.0 }
 
     // Größe c·|s| der intern sehr steifen Federn (aus berechneInterneKraefte), für die Konvergenzgrenze
     penalty_skala = 0.0
