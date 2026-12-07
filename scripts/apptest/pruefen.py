@@ -1104,6 +1104,23 @@ PRUEFUNGEN.append(('t30e_bau_spriesse', 'PDF: Schnittgrößen Element 2 nur in K
                    lambda z: float(sum(1 for r in pdf_teil(z) if r.strip() == 'Element 2'))))
 
 
+# t31: Kriechen und Schwinden nach EC 2 (Stufe 6b), Sollwerte aus nachrechnung/t31_nachrechnung.py
+_T31 = (('t31a_kriechen_einfeldtraeger', ((1, 'Knotenverformungen', '3', 2, 50.664, 0.01), (2, 'Knotenverformungen', '3', 2, 50.664, 0.01),
+                                          (3, 'Knotenverformungen', '3', 2, 11.405, 0.01))),
+        ('t31a2_kriechen_einfeldtraeger_gleichlast', ((1, 'Element 1', '4,50', 5, 23.749, 0.01), (3, 'Element 1', '4,50', 5, 5.346, 0.01))),
+        ('t31b_kriechen_schwinden_stuetze', ((1, 'Knotenverformungen', '2', 2, 3.9817, 0.01), (1, 'Knotenverformungen', '4', 2, 4.1990, 0.01))),
+        ('t31c_kriechen_rueckkriechen', ((1, 'Knotenverformungen', '2', 2, 4.2916, 0.01), (2, 'Knotenverformungen', '2', 2, 1.7252, 0.01),
+                                         (2, 'Stabendkräfte', '1', 1, 0.0, 0.01))),
+        ('t31c2_kriechen_relaxation', ((1, 'Stabendkräfte', '1', 1, -1000.0, 0.01), (2, 'Stabendkräfte', '1', 1, -124.49, 0.6))),
+        # Vergleich mit Masterarbeit 5.1 (Excel -68,5 / 76,0, SOFiSTiK -69,0 kNm), Einguss geschlossen
+        ('t31d_kriechen_zweifeldtraeger_systemwechsel', ((1, 'Stabendkräfte', '1.2', 6, 29.0, 0.01), (2, 'Stabendkräfte', '1.4', 6, -68.5, 0.8),
+                                                         (2, 'Stabendkräfte', '2.3', 6, 76.0, 0.8), (3, 'Stabendkräfte', '1.4', 6, -85.75, 0.01))))
+for _m, _liste in _T31:
+    for _k, _tab, _z, _sp, _soll, _tol in _liste:
+        PRUEFUNGEN.append((_m, f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, _tol,
+                           lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

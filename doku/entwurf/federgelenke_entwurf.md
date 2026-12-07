@@ -796,10 +796,10 @@ und Rissbildung nicht vorgesehen.
 | t30d | Gelenk schließen: zwei Einfeldträger 2 × 6 m mit $q = 10$ kN/m, dann durchlaufend mit nochmals $q$; d2) Gelenk öffnen: erst durchlaufend, dann Gelenk auf mit nochmals $q$ | $M_B = -45$ kNm, $B = 135$ kN (Endsystem $-90$ / 150); d2: $M_B = -45 \to 0$, $B = 75 \to 120$ kN ✓ |
 | t30e | Sprieße ausbauen (Bauphase ohne Last): Kragarm mit Fachwerkstab als Sprieße | $N = -3{,}077$ kN, $M_A = 27{,}69 \to 40$ kNm, $w_B = 4{,}444$ mm ✓ |
 | t30f | Lager in verschobener Lage setzen, dann entfernen: Kragarm, Lager an der Spitze erst in K2 | K2: $B = 10$ kN, $w_B$ bleibt 4,444 mm; K3 nach Entfernen $M_A = 80$ kNm, $w_B = 8{,}889$ mm; Endsystem ohne das Lager ✓ |
-| t31a | Einfeldträger mit Einzellast, Kriechen bei konstanter Spannung (Masterarbeit 4.5.3) | 11,4 mm elastisch, 50,7 mm nach 50 Jahren, unabhängig von der Schrittzahl |
-| t31b | Stütze mit Kriechen und Schwinden (4.5.4) | 3,98 mm |
-| t31c | Rückkriechen und Relaxation (4.5.1/4.5.2) | Python-Nachrechnung mit feinen Schritten |
-| t31d | Zweifeldträger mit Systemwechsel nach 30 Tagen (5.1, InfoCAD-Handbuch S. 161–162) | Werte aus dem InfoCAD-Handbuch, falls beschaffbar |
+| t31a | Einfeldträger mit Einzellast, Kriechen bei konstanter Spannung (Masterarbeit 4.5.3); a2 ein Stab mit Gleichlast (Verformung im Stab) | 11,405 → 50,664 mm (φ = 3,6144 statt 3,6156 in der Masterarbeit), unabhängig von der Schrittzahl ✓; a2: 5,346 → 23,749 mm ✓ |
+| t31b | Stütze mit Kriechen und Schwinden (4.5.4) | 3,98 mm ✓; mit Schwinden vor dem Einbau 4,20 mm ✓ |
+| t31c | Rückkriechen (4.5.1, geschlossen) und c2 Relaxation (4.5.2, Volterra-Gleichung in Python mit feinen Schritten) | 4,292 / 1,725 mm ✓; N = 124,49 kN von 1000 kN (App mit Δφ ≤ 0,1: 124,03, mit 0,01: 124,47) ✓ |
+| t31d | Zweifeldträger mit Systemwechsel nach 30 Tagen (5.1, InfoCAD-Handbuch S. 161–162) | $M_B$ = −68,26 kNm (Excel −68,5, SOFiSTiK −69,0), Feld 76,1 (Excel 76,0) ✓ |
 | t31e | Zweifeld-Rahmen mit Stahl-Außenstützen und Betonmittelstütze (5.2) | Normalkräfte am Fuß 951,9 / 2938 kN (SOFiSTiK) bzw. 949 / 2932 kN (Excel) |
 
 
@@ -867,6 +867,26 @@ und Rissbildung nicht vorgesehen.
 - App-Test: Modell-Feld `apptest.bau_grafik` ([[Kombination, Zuwachs], …]) zeichnet die Grafik und gibt Status,
   Momente an den Stabenden, größte Verschiebung und Lagerkräfte aus (`bau_grafik_werte` in `grafik.ts`); t30e
   zusätzlich mit PDF.
+
+### Umsetzung Teil B, Schritt 1 (7. Dezember 2026): Kriechen und Schwinden
+
+- `kriechen_ec2.ts`: Kriechzahl und Schwindmaß nach EC 2 Anhang B (ohne Temperatureinfluss), Betonparameter `TBeton`
+  am Querschnitt (Dialog: aufklappbarer Bereich „Kriechen und Schwinden“; Datei: `qswerte[i][19]`, `null` = ohne).
+  $h_0 = 0$: $2A/u$ aus Breite und Höhe.
+- Kombination: `dauer` (Tage nach dem Aufbringen der Lasten) und `dphi` (Grenze je Zeitschritt). Eine Kombination mit
+  Dauer rechnet über `nonlinear()` (wie Bauphasen, auch ohne „Materialeigenschaften nichtlinear“).
+- Element (`timoshenko_beam.ts`, `kr_*`): Vordehnung, Gleitung und Vorkrümmung an Anfang, Mitte, Ende je Abschnitt
+  (Abschnitte an Einzellasten geteilt), Spannungsgeschichte als Zuwächse von $N$, $V$, $M$ an diesen Stellen.
+  Einspannkräfte über den Kragarm (Endverformung exakt integriert, dann $-\mathbf K\,\mathbf d_0$), Verformung im Stab
+  mit der Teillösung bei festgehaltenen Enden. Zuwachs des laufenden Schritts implizit:
+  $\mathbf S = (\mathbf K\mathbf e + \mathbf r + \varphi_h\mathbf S_n)/(1+\varphi_h)$, Tangente $\mathbf K/(1+\varphi_h)$,
+  $\varphi_h = \varphi(t_{n+1}, \sqrt{t_n t_{n+1}})/1{,}05$.
+- Zeitschritte: $\Delta\varphi$ der Spannungen aus Lasten und Systemänderungen $\le$ `dphi`, Betonalter je Schritt
+  höchstens $\times 1{,}5$ (sonst wäre ein Schritt bei reinem Schwinden zu grob). Der Zuwachs aus den Zeitschritten selbst
+  zählt für die Grenze nicht mit, sonst würden die Schritte nach dem Belasten winzig.
+- Ausgabe: Zeitpunkt und Anzahl der Zeitschritte in der Systemzeile (Text, PDF).
+- Noch nicht: $E(t)$, Fachwerkstäbe, Kurve über die Zeit, t31e (Zweifeld-Rahmen 5.2), Bauphasen bzw. Kriechen als
+  Ausgangszustand des Zeitverlaufs.
 
 ### Entscheidungen (6. Dezember 2026)
 

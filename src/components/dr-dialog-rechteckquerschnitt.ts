@@ -12,6 +12,7 @@ import { check_if_name_exists } from '../pages/querschnitte';
 import { myFormat, myFormat_en } from '../pages/utility';
 import { alertdialog, AlertDialog } from '../pages/confirm_dialog';
 import { CQuer_polygon } from '../pages/quer1';
+import { TBeton, Zementklasse, festigkeitsklassen, h0_rechteck } from '../pages/kriechen_ec2';
 import { draw_querschnitt, export_svg, grafik_rechteck, grafik_TQ } from '../pages/querschnitt_grafik';
 
 // import { alertdialog } from '../pages/rechnen';
@@ -419,6 +420,42 @@ export class drRechteckQuerSchnitt extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   // Kriechen und Schwinden (Stufe 6b): Eingabe in den Dialog schreiben bzw. lesen (null = weder Kriechen noch Schwinden)
+   set_beton(b: TBeton | null) {
+      const r = this.shadowRoot!;
+      const w = b ?? new TBeton();
+      const el = <T extends HTMLElement>(id: string) => r.getElementById(id) as T;
+      el<HTMLInputElement>('id_kr_kriechen').checked = w.kriechen;
+      el<HTMLInputElement>('id_kr_schwinden').checked = w.schwinden;
+      el<HTMLSelectElement>('id_kr_klasse').value = String(w.fck);
+      el<HTMLSelectElement>('id_kr_zement').value = w.zement;
+      el<HTMLInputElement>('id_kr_rh').value = String(w.RH);
+      el<HTMLInputElement>('id_kr_h0').value = String(w.h0);
+      el<HTMLInputElement>('id_kr_alter').value = String(w.alter_einbau);
+      el<HTMLInputElement>('id_kr_ts').value = String(w.ts);
+      el<HTMLInputElement>('id_kr_vor').checked = w.schwinden_vor_einbau;
+      (el<HTMLDetailsElement>('id_kr_details')).open = !!b && (b.kriechen || b.schwinden);
+      const h0 = h0_rechteck(Number(el<HTMLInputElement>('width').value), Number(el<HTMLInputElement>('height').value));
+      el<HTMLElement>('id_kr_h0_auto').textContent = h0 > 0 ? '(' + msg('aus b, h') + ': ' + h0.toFixed(1) + ' mm)' : '';
+   }
+   get_beton(): TBeton | null {
+      const r = this.shadowRoot!;
+      const el = <T extends HTMLElement>(id: string) => r.getElementById(id) as T;
+      const zahl = (id: string, std: number) => { const v = Number(el<HTMLInputElement>(id).value.replace(/,/g, '.')); return Number.isFinite(v) ? v : std; };
+      const b = new TBeton();
+      b.kriechen = el<HTMLInputElement>('id_kr_kriechen').checked;
+      b.schwinden = el<HTMLInputElement>('id_kr_schwinden').checked;
+      if (!b.kriechen && !b.schwinden) return null;
+      b.fck = Number(el<HTMLSelectElement>('id_kr_klasse').value);
+      b.zement = el<HTMLSelectElement>('id_kr_zement').value as Zementklasse;
+      b.RH = Math.min(100, Math.max(0, zahl('id_kr_rh', 50)));
+      b.h0 = Math.max(0, zahl('id_kr_h0', 0));
+      b.alter_einbau = Math.max(0.5, zahl('id_kr_alter', 28));
+      b.ts = Math.max(0, zahl('id_kr_ts', 3));
+      b.schwinden_vor_einbau = el<HTMLInputElement>('id_kr_vor').checked;
+      return b;
+   }
+
    init_name_changed(wert: boolean, name: string) {
       console.log('in init_name_changed');
       this.name_changed = false;
@@ -561,6 +598,47 @@ export class drRechteckQuerSchnitt extends LitElement {
                   </tr>
                </tbody>
             </table>
+
+            <details id="id_kr_details">
+               <summary>${msg('Kriechen und Schwinden (EC 2, Anhang B)')}</summary>
+               <table>
+                  <tr>
+                     <td><input type="checkbox" id="id_kr_kriechen" /> ${msg('Kriechen')}</td>
+                     <td><input type="checkbox" id="id_kr_schwinden" /> ${msg('Schwinden')}</td>
+                  </tr>
+                  <tr>
+                     <td>${msg('Festigkeitsklasse')}</td>
+                     <td><select id="id_kr_klasse">${festigkeitsklassen.map(([n, f]) => html`<option value="${f}">${n}</option>`)}</select></td>
+                  </tr>
+                  <tr>
+                     <td>${msg('Zementklasse')}</td>
+                     <td><select id="id_kr_zement"><option value="S">S</option><option value="N">N</option><option value="R">R</option></select></td>
+                  </tr>
+                  <tr>
+                     <td>${msg('relative Luftfeuchte RH')}</td>
+                     <td><input id="id_kr_rh" type="number" step="any" value="50" style="width: 5rem" /> %</td>
+                  </tr>
+                  <tr>
+                     <td>${msg('wirksame Dicke h0 = 2A/u')}</td>
+                     <td><input id="id_kr_h0" type="number" step="any" value="0" style="width: 5rem" /> mm
+                        <span id="id_kr_h0_auto"></span></td>
+                  </tr>
+                  <tr>
+                     <td>${msg('Betonalter beim Einbau')}</td>
+                     <td><input id="id_kr_alter" type="number" step="any" value="28" style="width: 5rem" /> ${msg('Tage')}</td>
+                  </tr>
+                  <tr>
+                     <td>${msg('Ende der Nachbehandlung ts')}</td>
+                     <td><input id="id_kr_ts" type="number" step="any" value="3" style="width: 5rem" /> ${msg('Tage')}</td>
+                  </tr>
+                  <tr>
+                     <td colspan="2"><input type="checkbox" id="id_kr_vor" /> ${msg('Schwinden vor dem Einbau beim Einbau ansetzen')}</td>
+                  </tr>
+               </table>
+               <p style="font-size: 0.8rem; max-width: 36rem;">
+                  ${msg('Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: aus Breite und Höhe des Rechtecks. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen.')}
+               </p>
+            </details>
 
             <div id="id_rechteck_grafik_bereich">
                <div class="grafik_buttons">

@@ -37,6 +37,8 @@ export class TKombinationNL {
     lager_aus = '';                          // … entfernt werden
     gelenk_zu = '';                          // Stabenden, deren Gelenke geschlossen werden ("3; 4a; 5e")
     gelenk_auf = '';                         // … geöffnet werden
+    dauer = 0.0;                             // Stufe 6b: Dauer der Phase in Tagen (Kriechen und Schwinden nach den Lasten)
+    dphi = 0.1;                              // größter Zuwachs der Kriechzahl je Zeitschritt
 }
 
 export let kombination_nl = [] as TKombinationNL[];
@@ -97,6 +99,14 @@ export function hat_bauphasen(n: number): boolean {
     return false;
 }
 
+//------------------------------------------------------------------------------------------------
+export function hat_zeiteffekte(n: number): boolean {
+    //--------------------------------------------------------------------------------------------
+    // Kriechen und Schwinden (Stufe 6b): eine Kombination hat eine Dauer
+    for (let i = 0; i < Math.min(n, kombination_nl.length); i++) if (kombination_nl[i].dauer > 0) return true;
+    return false;
+}
+
 // FE-Knotenindex des Kontrollknotens je Kombination (-1 = größte Verschiebung), gesetzt in cad_rechnen
 export const kontrollknoten_index: number[] = [];
 
@@ -124,7 +134,7 @@ export function ist_wegsteuerung(k: TKombinationNL): boolean {
 //------------------------------------------------------------------------------------------------
 export function ist_standard(k: TKombinationNL): boolean {
     //--------------------------------------------------------------------------------------------
-    return k.ausgangszustand === 0 && k.aufbringen === 'voll' && k.n_schritte <= 1 && !k.bauphase;
+    return k.ausgangszustand === 0 && k.aufbringen === 'voll' && k.n_schritte <= 1 && !k.bauphase && !(k.dauer > 0);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -154,6 +164,7 @@ export function kombination_nl_text(k: TKombinationNL): string {
         if (k.gelenk_zu !== '') t += ', ' + msg('Gelenke schließen') + ' ' + k.gelenk_zu;
         if (k.gelenk_auf !== '') t += ', ' + msg('Gelenke öffnen') + ' ' + k.gelenk_auf;
     }
+    if (k.dauer > 0) t += '; ' + msg('Dauer') + ' ' + k.dauer + ' ' + msg('Tage') + ' (Δφ ≤ ' + k.dphi + ')';
     return t;
 }
 
@@ -206,6 +217,8 @@ export function kombination_nl_aus_datei(daten: any[] | undefined) {
         k.gelenk_auf = String(k.gelenk_auf ?? '');
         if (k.einbau !== 'soll' && k.einbau !== 'folgt') k.einbau = 'lage';
         k.bauphase = k.bauphase === true;
+        k.dauer = Number.isFinite(Number(k.dauer)) && Number(k.dauer) > 0 ? Number(k.dauer) : 0.0;
+        k.dphi = Number.isFinite(Number(k.dphi)) && Number(k.dphi) > 0 ? Number(k.dphi) : 0.1;
         kombination_nl.push(k);
     }
 }

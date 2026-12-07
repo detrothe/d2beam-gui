@@ -8,7 +8,7 @@ import {
     neigv,
     nodeDisp0Force,
     nelem,
-    nnodes, node, laststeigerung, type TLaststeigerung, bau_zustand_komb,
+    nnodes, node, laststeigerung, type TLaststeigerung, bau_zustand_komb, kr_zeit_komb,
     THIIO_flag,
     disp_print,
     lagerkraft,
@@ -1066,6 +1066,14 @@ export function laststeigerung_ergebnistext(ls: TLaststeigerung): string[] {
 export function bau_zustand_text(index: number): string {
     //-------------------------------------------------------------------------------------------------------
     // Bauzustände (Stufe 6a): was im System dieser Kombination fehlt bzw. geschaltet ist; leer = alles da
+    const kr = kr_zeit_komb[index]
+    const zeit = kr && kr.t > 0.0 ? msg('Kriechen und Schwinden') + ': ' + msg('Zeitpunkt') + ' t = ' + myFormat(kr.t, 0, 1)
+        + ' ' + msg('Tage nach Beginn der Kette') + ', ' + kr.schritte + ' ' + msg('Zeitschritte') : ''
+    const sys = bau_system_text(index)
+    return sys && zeit ? sys + '. ' + zeit : sys || zeit
+}
+
+function bau_system_text(index: number): string {
     const z = bau_zustand_komb[index]
     if (!z) return ''
     const teile: string[] = []

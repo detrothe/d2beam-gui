@@ -1,6 +1,6 @@
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
-import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_lager_aus, bau_lager_ein, bau_versatz, get_kombination_nl, hat_bauphasen, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
+import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_lager_aus, bau_lager_ein, bau_versatz, get_kombination_nl, hat_bauphasen, hat_zeiteffekte, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
 import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall, FederLinear, type Federgesetz } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import {
@@ -23,6 +23,7 @@ import { drButtonPM } from "../components/dr-button-pm";
 import { gauss } from "./gauss"
 import { cholesky, det_cholesky } from "./cholesky"
 import { CTimoshenko_beam } from "./timoshenko_beam"
+import { beton_aktiv, h0_rechteck } from "./kriechen_ec2"
 import { CTruss } from "./truss"
 import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
@@ -693,7 +694,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         // Bauzustände (Stufe 6a) gehen über die Kette der Kombinationen in nonlinear(): auch bei Th. I. O. und
         // linearen Materialeigenschaften nichtlinear rechnen (lineare Federn bleiben linear)
         bauphasen_erzwungen = false
-        if (stadyn === 0 && matprop_flag === 0 && hat_bauphasen(nkombinationen)) { matprop_flag = 1; bauphasen_erzwungen = true }
+        if (stadyn === 0 && matprop_flag === 0 && (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen))) { matprop_flag = 1; bauphasen_erzwungen = true }
         console.log("== stadyn =", stadyn)
 
 
@@ -2222,6 +2223,12 @@ async function calculate() {
             }
 
             el[ielem].setQuerschnittsdaten(emodul, Iy, area, wichte, ks, querdehnzahl, schubfaktor, height, zso, alphaT)
+            if (el[ielem] instanceof CTimoshenko_beam && beton_aktiv(querschnittset[index].beton)) {
+                // Kriechen und Schwinden (Stufe 6b); h0 = 0: 2 A / u aus Breite und Höhe
+                const b = querschnittset[index].beton!
+                el[ielem].kr_beton = b
+                el[ielem].kr_h0 = b.h0 > 0.0 ? b.h0 : h0_rechteck(querschnittset[index].width, querschnittset[index].height)
+            }
             el[ielem].initialisiereElementdaten(ielem)
         }
 
@@ -5018,6 +5025,28 @@ function stabvorverformung_komb_berechnen(ikomb: number, faktoren: number[]) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+// Kriechen und Schwinden (Stufe 6b): Zeit in Tagen ab Beginn der Kette, Stäbe mit Beton, Zeitpunkt und Anzahl der
+// Zeitschritte am Ende jeder Kombination (für die Ausgabe)
+let kr_zeit = 0.0
+let kr_el: number[] = []
+export let kr_zeit_komb: { t: number, schritte: number }[] = []
+
+//---------------------------------------------------------------------------------------------------------------
+function kr_naechster_zeitpunkt(T0: number, T_ende: number, dphi_max: number): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // größtes T1 <= T_ende mit Δφ <= dphi_max in allen Stäben (Halbierung im logarithmischen Maßstab von T1 - T0)
+    const dphi = (T1: number) => { let d = 0.0; for (const ie of kr_el) if (el[ie].isActive) d = Math.max(d, el[ie].kr_dphi(T0, T1)); return d }
+    if (dphi(T_ende) <= dphi_max) return T_ende
+    let lo = Math.log(Math.min(1.0e-3, (T_ende - T0) / 2.0)), hi = Math.log(T_ende - T0)
+    if (dphi(T0 + Math.exp(lo)) > dphi_max) return T0 + Math.exp(lo)
+    for (let it = 0; it < 40; it++) {
+        const mi = 0.5 * (lo + hi)
+        if (dphi(T0 + Math.exp(mi)) <= dphi_max) lo = mi; else hi = mi
+    }
+    return T0 + Math.exp(lo)
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe: number[][], setze: (f: number[]) => void,
     iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => { konvergiert: boolean, singulaer: boolean },
     innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[],
@@ -5166,6 +5195,26 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
                     break
                 }
             }
+        }
+
+        // Kriechen und Schwinden (Stufe 6b): Zuwachs der Schnittgrößen merken, dann Zeitschritte über die Dauer
+        if (kr_el.length > 0 && grund === '') {
+            for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_merken(kr_zeit, iKomb - 1)
+            const T_ende = kr_zeit + Math.max(0.0, p.dauer)
+            let n_schritte = 0
+            while (kr_zeit < T_ende * (1.0 - 1e-12) && grund === '') {
+                if (++n_schritte > 2000) { grund = msg('zu viele Zeitschritte'); break }
+                const T1 = kr_naechster_zeitpunkt(kr_zeit, T_ende, p.dphi)
+                for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_schritt(kr_zeit, T1)
+                setze(faktoren(k, lam))
+                const r = iteriere(iKomb, false, false)
+                if (!r.konvergiert) { grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz'); break }
+                for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_bestaetigen()
+                for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].bestaetigen_schritt()
+                for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
+                kr_zeit = T1
+            }
+            kr_zeit_komb[iKomb - 1] = { t: kr_zeit, schritte: (kr_zeit_komb[iKomb - 1]?.schritte ?? 0) + n_schritte }
         }
 
         for (let j = 0; j < nlastfaelle; j++) f_fest[j] += lam * kombi_eingabe[k][j]
@@ -5422,6 +5471,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 }
             }
             for (const ie of neu_el) {
+                el[ie].kr_anfang(kr_zeit)               // Kriechen: Betonalter ab dem Einbau
                 const [n1, n2] = el[ie].nod
                 const b1 = bau_bezug.get(n1) ?? [0.0, 0.0], b2 = bau_bezug.get(n2) ?? [0.0, 0.0]
                 if (bau_versatz) {
@@ -5461,6 +5511,8 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     }
     // nach der Rechnung: alle Stäbe wieder aktiv und auf der Sollgeometrie (Grafik, Dialoge)
     const bau_ende = () => {
+        for (const ie of kr_el) el[ie].kr_anfang(0.0)      // Kriechen: Zustand nicht in andere Rechnungen mitnehmen
+        kr_el = []
         if (!bau) return
         for (let ie = 0; ie < nst; ie++) { el[ie].bau_zuruecksetzen(); el[ie].isActive = bau_orig[ie]; el[ie].bau_gelenk_anfang(false) }
         for (const f of bau_federn) { el[f.ie].bau_zuruecksetzen(); el[f.ie].isActive = f.aus < 0 }
@@ -5945,6 +5997,11 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         const glieder = kette(iKomb - 1, nkombinationen)
         const gestaffelt = bau && bau_ist_gestaffelt(glieder)
         if (bau) bau_anfangssystem(gestaffelt)
+        // Kriechen und Schwinden: Stäbe mit Beton, Zeit 0 zu Beginn der Kette
+        kr_el = []
+        for (let ie = 0; ie < nelem_Balken; ie++) if (el[ie].kr_aktiv()) { kr_el.push(ie); el[ie].kr_anfang(0.0) }
+        kr_zeit = 0.0
+        kr_zeit_komb[iKomb - 1] = { t: 0.0, schritte: 0 }
         if (gestaffelt && still) {
             nl_ausgang_text = msg('Bauphasen als Ausgangszustand des Zeitverlaufs sind noch nicht möglich')
             continue

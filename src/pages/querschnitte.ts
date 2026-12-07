@@ -1,6 +1,7 @@
 import { ICON_LOESCHEN } from "./icon_loeschen";
 import { verlauf_querschnitt_umbenannt } from './verlauf';
 import { msg } from '@lit/localize';
+import { TBeton, beton_aktiv, beton_aus_datei } from "./kriechen_ec2";
 
 import { SlButton } from "@shoelace-style/shoelace"
 import { drRechteckQuerSchnitt } from "../components/dr-dialog-rechteckquerschnitt"
@@ -44,6 +45,7 @@ class TQuerschnitt {
 
     model: number = 1
     definedQuerschnitt: number = 1
+    beton: TBeton | null = null          // Kriechen und Schwinden nach EC 2 (Bauzustände Stufe 6b), null = ohne
 }
 
 class TQuerschnittRechteck extends TQuerschnitt {
@@ -267,6 +269,7 @@ export function click_neuer_querschnitt_rechteck() {
     // (el?.shadowRoot?.getElementById('dialog_rechteck') as HTMLDialogElement).addEventListener('close', dialog_querschnitt_closed);
 
     set_dialog_querschnitt_new(true);
+    el.set_beton(null);
     dlg.showModal();
 
     // (el?.shadowRoot?.getElementById('dialog_rechteck') as HTMLDialogElement).showModal();
@@ -384,6 +387,7 @@ function show_cross_section_dialog(ev: Event) {
     setVal("id_TQ_steghoehe", q.steghoehe);
 
     el.init_name_changed(false, qname);
+    el.set_beton(q.beton);
 
     const dlg = root.getElementById("dialog_rechteck") as HTMLDialogElement;
     dlg.addEventListener("close", dialog_querschnitt_closed, { once: true });
@@ -605,6 +609,7 @@ export function dialog_querschnitt_closed(e: any) {
     const stegbreite_oben = num("id_TQ_stegbreite_oben");
     const stegbreite_unten = num("id_TQ_stegbreite_unten");
     const steghoehe = num("id_TQ_steghoehe");
+    const beton = (shadow.getElementById("id_dialog_rechteck") as drRechteckQuerSchnitt).get_beton();
 
     // {
     //     let elem = el?.shadowRoot?.getElementById("emodul") as HTMLInputElement;
@@ -650,8 +655,10 @@ export function dialog_querschnitt_closed(e: any) {
 
         set_querschnittRechteck(qname, id, emodul, Iy, area, height, width, defquerschnitt, wichte, schubfaktor, querdehnzahl, zso, alphaT,
             flanschbreite, flanschhoehe, stegbreite_oben, stegbreite_unten, steghoehe, faktor_dehn);
+        querschnittset[nQuerschnittSets - 1].beton = beton
         add_new_cross_section(qname, id);
     } else {
+        querschnittset[dialog_querschnitt_index].beton = beton
         update_querschnittRechteck(dialog_querschnitt_index, qname, id, emodul, Iy, area, height, width, defquerschnitt, wichte, schubfaktor, querdehnzahl, zso, alphaT,
             flanschbreite, flanschhoehe, stegbreite_oben, stegbreite_unten, steghoehe, faktor_dehn);
 
@@ -901,7 +908,8 @@ export function get_querschnittRechteck(index: number) {
     console.log("get_querschnittRechteck", index, emodul)
 
     return [name, id, emodul, Iy, area, height, width, definedQuerschnitt, wichte, schubfaktor, querdehnzahl, zso, alphaT,
-        flanschbreite, flanschhoehe, stegbreite_oben, stegbreite_unten, steghoehe, faktor_dehn]
+        flanschbreite, flanschhoehe, stegbreite_oben, stegbreite_unten, steghoehe, faktor_dehn,
+        beton_aktiv(querschnittset[index].beton) ? { ...querschnittset[index].beton } : null]
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -959,6 +967,7 @@ export function add_rechteck_querschnitt(werte: any[]) {
         flanschbreite, flanschhoehe, stegbreite_oben, stegbreite_unten, steghoehe,
         faktor_dehn
     );
+    querschnittset[nQuerschnittSets - 1].beton = werte.length >= 20 ? beton_aus_datei(werte[19]) : null
 
     add_new_cross_section(qname, id);
 

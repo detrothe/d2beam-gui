@@ -13,12 +13,14 @@ import { bau_gelenk_auf, bau_gelenk_zu } from "./kombination_nl"
 import { BubbleSort } from "./lib"
 import { Federgesetz, erzeuge_federgesetz, get_federkennlinie } from "./federkennlinien"
 import { TExtremaElement, TSGPunkt } from "./extremwerte"
+import { kriechzahl, schwindmass } from "./kriechen_ec2"
 
 // Daten eines Lastfalls bzw. einer Kombination für die Auswertung der Schnittgrößen entlang des Stabes
 interface TSGKontext {
     ielem: number; iLastf: number
     edisp: number[]; edispG: number[]; wL: number; wLG: number; bw: number[]
     NL: number; VL: number; ML: number; normalkraft: number
+    kr?: number[][] | null      // Kriechen und Schwinden: Vordehnungen (Verformungsverlauf im Stab)
 }
 
 interface TSGWert extends TSGPunkt { disp: number }
@@ -86,6 +88,22 @@ export class CTimoshenko_beam extends CElement {
     // Geschlossen = sehr steife lineare Feder c zwischen Gelenkfreiheitsgrad und Knoten wie bei den Federgelenken,
     // spannungslos bei s_ref (Federverformung beim Schließen); offen = keine Feder.
     bau_gelenke: { i: number, b: number[], c: number, zu: number, auf: number, zu_ist: boolean, s_ref: number }[] = []
+    // Kriechen und Schwinden (Stufe 6b): Abschnitte des Stabes (geteilt an Einzellasten, Bruchteile von sl) mit je
+    // drei Stellen (Anfang, Mitte, Ende) für quadratische Verläufe; kr_eps = [ε0, γ0, κ0] je Stelle (Vordehnung, Gleitung,
+    // Vorkrümmung), Spannungsgeschichte als Zuwächse der Schnittgrößen [N, V, M] an denselben Stellen mit dem Betonalter
+    // tau, Einspannkräfte kr_r (lokal) der Vordehnungen, kr_phih = φ des laufenden Schritts (Zuwachs ab Schrittmitte),
+    // kr_S = Stabendkräfte des Betons (lokal), kr_Sn = am Schrittanfang
+    kr_T_ein = 0.0
+    kr_grenzen: number[] = [0.0, 1.0]
+    kr_eps: number[][] = [[], [], []]
+    kr_sek: number[][] = [[], [], []]
+    kr_hist: { tau: number, s: number[][], last: boolean }[] = []   // last: aus Lasten bzw. Systemänderung
+    kr_r: number[] = new Array(6).fill(0.0)
+    kr_phih = 0.0
+    kr_tau_mitte = 0.0              // Betonalter in der Mitte des laufenden Schritts (geometrisches Mittel)
+    kr_S: number[] = new Array(6).fill(0.0)
+    kr_Sn: number[] = new Array(6).fill(0.0)
+    kr_schwind_vor = false
     bau_akt_komb: (number[] | null)[] = []      // je Kombination: Verschiebung beim Einbau (lokal u1, w1, u2, w2) oder null
     cosinus = 0.0
     sinus = 0.0
@@ -607,6 +625,151 @@ export class CTimoshenko_beam extends CElement {
         return geaendert
     }
 
+    //---------------------------------------------------------------------------------------------
+    // Kriechen und Schwinden nach EC 2 (Stufe 6b), Verfahren der Anfangsdehnungen: je Zeitschritt
+    // Δε_cc = Σ ΔN_i/EA·[φ(t1,τ_i) - φ(t0,τ_i)]/1,05 (ebenso γ mit V/GA_s, κ mit M/EI) aus der Spannungsgeschichte,
+    // dazu der Zuwachs des laufenden Schritts mit φ(t1, Schrittmitte) implizit (effektiver Modul K/(1 + φ_h)).
+    kr_aktiv(): boolean {
+        return !!this.kr_beton && (this.kr_beton.kriechen || this.kr_beton.schwinden)
+    }
+    private kr_alter(T: number): number {
+        return this.kr_beton!.alter_einbau + T - this.kr_T_ein
+    }
+    // Stellen x (3 je Abschnitt), am Abschnittsende links der Einzellast
+    private kr_stellen(): number[] {
+        const x: number[] = [], L = this.sl
+        for (let j = 0; j + 1 < this.kr_grenzen.length; j++) {
+            const a = this.kr_grenzen[j] * L, e = this.kr_grenzen[j + 1] * L
+            x.push(a, 0.5 * (a + e), j + 2 < this.kr_grenzen.length ? e - 1e-9 * L : e)
+        }
+        return x
+    }
+    kr_anfang(T_ein: number) {
+        this.kr_T_ein = T_ein
+        const g = new Set<number>([0.0, 1.0])
+        for (let ie = 0; ie < neloads; ie++) {
+            if (eload[ie].element !== this.ielem || eload[ie].art !== 6 || this.sl <= 0.0) continue
+            const xi = eload[ie].x / this.sl
+            if (xi > 1e-6 && xi < 1.0 - 1e-6) g.add(Math.round(xi * 1e9) / 1e9)
+        }
+        this.kr_grenzen = [...g].sort((a, b) => a - b)
+        const n = 3 * (this.kr_grenzen.length - 1)
+        this.kr_eps = [0, 1, 2].map(() => new Array(n).fill(0.0))
+        this.kr_sek = [0, 1, 2].map(() => new Array(n).fill(0.0))
+        this.kr_r.fill(0.0); this.kr_S.fill(0.0); this.kr_Sn.fill(0.0)
+        this.kr_hist = []
+        this.kr_phih = 0.0
+        this.kr_schwind_vor = !!this.kr_beton?.schwinden_vor_einbau
+    }
+    // Zuwachs der Schnittgrößen seit dem letzten Merken (Lasten, Systemänderung) mit dem Alter zur Zeit T
+    kr_merken(T: number, ikomb: number) {
+        if (!this.kr_aktiv()) return
+        const ctx = this.sg_kontext(this.ielem, ikomb)
+        const xs = this.kr_stellen()
+        const s = [0, 1, 2].map(() => new Array(xs.length).fill(0.0))
+        for (let i = 0; i < xs.length; i++) {
+            const p = this.sg_wert(ctx, xs[i], 0, NaN)
+            s[0][i] = p.N; s[1][i] = p.V; s[2][i] = p.M
+        }
+        const ds = s.map((r, k) => r.map((v, i) => v - this.kr_sek[k][i]))
+        this.kr_sek = s
+        if (this.kr_beton!.kriechen && ds.some((r) => r.some((v) => v !== 0.0))) this.kr_hist.push({ tau: this.kr_alter(T), s: ds, last: true })
+    }
+    // Dehnung je Schnittgröße: N/EA, V/(G A_s) = V·η/EI, M/EI
+    private kr_nachgiebigkeit(): number[] {
+        const EI = this.emodul * this.Iy, EA = this.emodul * this.area * this.faktor_dehn
+        return [1.0 / EA, this.eta / EI, 1.0 / EI]
+    }
+    // Schrittweitensteuerung: größter Zuwachs der Kriechzahl im Schritt T0 -> T1 für die Spannungen aus Lasten und
+    // Systemänderungen; außerdem höchstens 50 % Zuwachs des Betonalters je Schritt (sonst unendlich)
+    kr_dphi(T0: number, T1: number): number {
+        if (!this.kr_aktiv()) return 0.0
+        const b = this.kr_beton!, a0 = this.kr_alter(T0), a1 = this.kr_alter(T1)
+        if (a1 > 1.5 * a0) return Infinity
+        if (!b.kriechen) return 0.0
+        let d = 0.0
+        for (const h of this.kr_hist) if (h.last) d = Math.max(d, kriechzahl(a1, h.tau, b, this.kr_h0) - kriechzahl(a0, h.tau, b, this.kr_h0))
+        return d / 1.05
+    }
+    kr_schritt(T0: number, T1: number) {
+        if (!this.kr_aktiv()) return
+        const b = this.kr_beton!, a0 = this.kr_alter(T0), a1 = this.kr_alter(T1)
+        const c = this.kr_nachgiebigkeit()
+        if (b.kriechen) {
+            for (const h of this.kr_hist) {
+                const f = (kriechzahl(a1, h.tau, b, this.kr_h0) - kriechzahl(a0, h.tau, b, this.kr_h0)) / 1.05
+                if (f !== 0.0) for (let k = 0; k < 3; k++) for (let i = 0; i < h.s[k].length; i++) this.kr_eps[k][i] += f * h.s[k][i] * c[k]
+            }
+            this.kr_tau_mitte = Math.sqrt(a0 * a1)
+            this.kr_phih = kriechzahl(a1, this.kr_tau_mitte, b, this.kr_h0) / 1.05
+        } else this.kr_phih = 0.0
+        if (b.schwinden) {
+            const de = schwindmass(a1, b, this.kr_h0) - (this.kr_schwind_vor ? 0.0 : schwindmass(a0, b, this.kr_h0))
+            for (let i = 0; i < this.kr_eps[0].length; i++) this.kr_eps[0][i] += de
+            this.kr_schwind_vor = false
+        }
+        this.kr_einspannkraefte()
+        this.kr_Sn = this.kr_S.slice()
+    }
+    // Ende des Zeitschritts: Zuwachs des Schritts mit φ_h zu den Vordehnungen, in die Spannungsgeschichte
+    kr_bestaetigen() {
+        if (!this.kr_aktiv() || this.kr_phih === 0.0) return
+        const dS = this.kr_S.map((v, i) => v - this.kr_Sn[i])
+        const N = -dS[0], V = -dS[1], Ma = -dS[2]
+        const xs = this.kr_stellen()
+        const s = [xs.map(() => N), xs.map(() => V), xs.map((x) => Ma + V * x)]
+        const c = this.kr_nachgiebigkeit()
+        for (let k = 0; k < 3; k++) for (let i = 0; i < xs.length; i++) {
+            this.kr_eps[k][i] += this.kr_phih * s[k][i] * c[k]
+            this.kr_sek[k][i] += s[k][i]
+        }
+        this.kr_hist.push({ tau: this.kr_tau_mitte, s: s, last: false })
+        this.kr_phih = 0.0
+        this.kr_einspannkraefte()
+    }
+    // Einspannkräfte (lokal, wie re der Elementlasten) der Vordehnungen: Kragarm links eingespannt, Endverformung
+    // d0 = (u, w, φ) am rechten Ende, dann r = -K[:, 3..5]·d0
+    private kr_einspannkraefte() {
+        const f = this.kr_feld_kragarm(this.kr_eps, this.sl)
+        for (let i = 0; i < 6; i++) this.kr_r[i] = -(this.estm[i][3] * f.u + this.estm[i][4] * f.w + this.estm[i][5] * f.phi)
+    }
+    // Verschiebungen des links eingespannten Kragarms aus den Vordehnungen an der Stelle x: u = ∫ε, φ = ∫κ,
+    // w = -∫φ + ∫γ, abschnittsweise mit quadratischen Verläufen (exakt integriert)
+    private kr_feld_kragarm(eps: number[][], x: number): { u: number, w: number, phi: number } {
+        const L = this.sl
+        let u = 0.0, w = 0.0, phi = 0.0
+        const I1 = (c: number[], t: number) => c[0] * t + c[1] * t * t / 2.0 + c[2] * t ** 3 / 3.0
+        const I2 = (c: number[], t: number) => c[0] * t * t / 2.0 + c[1] * t ** 3 / 6.0 + c[2] * t ** 4 / 12.0
+        for (let j = 0; j + 1 < this.kr_grenzen.length; j++) {
+            const xa = this.kr_grenzen[j] * L, h = (this.kr_grenzen[j + 1] - this.kr_grenzen[j]) * L
+            if (x <= xa || h <= 0.0) break
+            const t = Math.min(x - xa, h)
+            const koeff = (k: number) => {
+                const a = eps[k][3 * j], m = eps[k][3 * j + 1], e = eps[k][3 * j + 2]
+                return [a, (-3.0 * a + 4.0 * m - e) / h, (2.0 * a - 4.0 * m + 2.0 * e) / (h * h)]
+            }
+            const ep = koeff(0), g = koeff(1), k = koeff(2)
+            w += -phi * t - I2(k, t) + I1(g, t)
+            phi += I1(k, t)
+            u += I1(ep, t)
+        }
+        return { u, w, phi }
+    }
+    // Verschiebungen im Stab aus den Vordehnungen bei festgehaltenen Enden (zu den Formfunktionen addieren)
+    private kr_feld(eps: number[][], x: number): { u: number, w: number, phi: number } {
+        const L = this.sl
+        if (L <= 0.0) return { u: 0.0, w: 0.0, phi: 0.0 }
+        const c = this.kr_feld_kragarm(eps, x), e = this.kr_feld_kragarm(eps, L)
+        // Rückstellung des rechten Endes mit den Formfunktionen (Kräfte am Ende, exakt für den Timoshenko-Balken)
+        const eta = this.eta, sl = L, sl2 = L * L, sl3 = sl2 * L, x2 = x * x, x3 = x2 * x
+        const nenner = sl3 + 12.0 * eta * sl
+        const Nw2 = -((2. * x3 - 3. * sl * x2 - 12. * eta * x) / nenner)
+        const Nw3 = -((sl * x3 + (6. * eta - sl2) * x2 - 6. * eta * sl * x) / nenner)
+        const Np2 = -6.0 * (sl * x - x2) / nenner
+        const Np3 = (3 * sl * x2 + (12 * eta - 2 * sl2) * x) / nenner
+        return { u: c.u - x / L * e.u, w: c.w - (Nw2 * e.w + Nw3 * e.phi), phi: c.phi - (Np2 * e.w + Np3 * e.phi) }
+    }
+
     private geometrie_setzen(lage: number[], versatz: number[]) {
         if (versatz.every((v, i) => v === this.bau_versatz[i]) && lage.every((v, i) => v === this.bau_lage[i])) return
         this.bau_versatz = versatz.slice()
@@ -858,6 +1021,7 @@ export class CTimoshenko_beam extends CElement {
         let sum: number
         let j: number, k: number
         const help = Array.from(Array(6), () => new Array(this.neqeG));
+        const km = 1.0 / (1.0 + this.kr_phih)      // Kriechen im laufenden Zeitschritt: effektiver Modul
 
         //console.log("berechneElementsteifigkeitsmatrix", theorie, this.normalkraft)
 
@@ -868,7 +1032,7 @@ export class CTimoshenko_beam extends CElement {
                     sum = 0.0
                     for (let l = 0; l < 6; l++) {
                         // sum = sum + this.estm[j][l] * this.trans[l][k]
-                        sum = sum + this.estm[j][l] * this.transU[l][k]
+                        sum = sum + this.estm[j][l] * km * this.transU[l][k]
 
                     }
                     help[j][k] = sum
@@ -888,7 +1052,7 @@ export class CTimoshenko_beam extends CElement {
 
             for (j = 0; j < 6; j++) {
                 for (k = 0; k < 6; k++) {
-                    this.estmL2[j][k] = this.estm[j][k] + this.normalkraft * this.ksig[j][k]
+                    this.estmL2[j][k] = this.estm[j][k] * km + this.normalkraft * this.ksig[j][k]
                 }
             }
 
@@ -1116,6 +1280,25 @@ export class CTimoshenko_beam extends CElement {
             }
             this.F[j] = sum
         }
+        // Kriechen und Schwinden: Betonkräfte S = (K e + r + φ_h S_n)/(1 + φ_h), K e/(1 + φ_h) steckt schon in estiffG
+        if (this.kr_aktiv() && !nur_steifigkeit && !(THIIO_flag === 0 && matprop_flag === 0)) {
+            const e = new Array(6).fill(0.0)
+            for (i = 0; i < 6; i++) for (j = 0; j < this.neqeG; j++) e[i] += this.transU[i][j] * this.u[j]
+            const km = 1.0 / (1.0 + this.kr_phih)
+            const zus = new Array(6).fill(0.0)
+            for (i = 0; i < 6; i++) {
+                let Ke = 0.0
+                for (j = 0; j < 6; j++) Ke += this.estm[i][j] * e[j]
+                zus[i] = (this.kr_r[i] + this.kr_phih * this.kr_Sn[i]) * km
+                this.kr_S[i] = Ke * km + zus[i]
+            }
+            for (j = 0; j < this.neqeG; j++) {
+                sum = 0.0
+                for (i = 0; i < 6; i++) sum += this.transU[i][j] * zus[i]
+                this.F[j] += sum
+            }
+        }
+
         // geschlossene Gelenke mit Bauphase: c·(b^T u - s_ref)·b
         this.penalty_skala = 0.0
         for (const g of this.bau_gelenke) {
@@ -2015,7 +2198,8 @@ export class CTimoshenko_beam extends CElement {
 
         return {
             ielem, iLastf, edisp, edispG, wL, wLG, bw,
-            NL: this.NL, VL: this.VL, ML: this.ML, normalkraft: this.normalkraft
+            NL: this.NL, VL: this.VL, ML: this.ML, normalkraft: this.normalkraft,
+            kr: !(THIIO_flag === 0 && matprop_flag === 0) && this.kr_aktiv() && this.kr_eps.some((r) => r.some((v) => v !== 0.0)) ? this.kr_eps.map((r) => r.slice()) : null
         }
     }
 
@@ -2642,6 +2826,12 @@ export class CTimoshenko_beam extends CElement {
                         }
                     }
                 }
+            }
+
+            // Kriechen und Schwinden: Verformung aus den Vordehnungen bei festgehaltenen Stabenden
+            if (ctx.kr) {
+                const f = this.kr_feld(ctx.kr, x)
+                ux += f.u; uxG += f.u; wx += f.w; wxG += f.w; phix -= f.phi; phixG -= f.phi
             }
 
             disp = Math.sqrt(ux * ux + wx * wx) * 1000.0

@@ -698,4 +698,87 @@ m.knotenlast(B, 1, 0.0, 10.0); m.knotenlast(B, 2, 0.0, 10.0)
 m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), lager_ein="2"), bau(knl(ausgang=2), lager_aus="2"), knl()]
 m.d["apptest"] = {"bau_grafik": [[1, False], [2, True], [3, False]]}
 m.save("t30f_bau_lager_setzen_entfernen.d2beam")
+# T31: Kriechen und Schwinden nach EC 2 (Stufe 6b), Masterarbeit Bauzustände 4.5, Sollwerte aus nachrechnung/t31_nachrechnung.py
+def beton(kriechen=True, schwinden=False, fck=20, RH=50, h0=0, alter=10, ts=3, vor=False, zement="N"):
+    return {"kriechen": kriechen, "schwinden": schwinden, "fck": fck, "zement": zement, "RH": RH, "h0": h0,
+            "alter_einbau": alter, "ts": ts, "schwinden_vor_einbau": vor}
+def qs_beton(m, name, E, b_cm, h_cm, bet, schub=0):
+    m.d["qswerte"].append([name, "mat-1", E, b_cm * h_cm ** 3 / 12.0, b_cm * h_cm, h_cm, b_cm, 1, 0, schub, 0.2, h_cm / 2, 1e-05,
+                           0, 0, 0, 0, 0, 1, bet])
+    m.d["qsclassname"].append("QuerschnittRechteck"); m.d["nquerschnittsets"] = len(m.d["qswerte"])
+# t31a: Einfeldträger 2 × 4,5 m, b/h = 25/40 cm, C20/25 (E = 29962), RH 50 %, h0 = 153,8 mm, F = 30 kN in Feldmitte,
+#       belastet mit 10 Tagen, 50 Jahre (18250 Tage): w = 11,4 mm elastisch, 50,7 mm mit Kriechen (konstante Spannung,
+#       exakt unabhängig von der Schrittzahl); K1 mit Δφ ≤ 0,1, K2 ein einziger Zeitschritt, K3 nur elastisch;
+#       t31a2: ein Stab mit Gleichlast q = 2,5 kN/m (Eigengewicht): w = 5,35 -> 23,8 mm (Verformung im Stab aus den
+#       parabelförmigen Vorkrümmungen)
+for _name, _ein in (("t31a_kriechen_einfeldtraeger", False), ("t31a2_kriechen_einfeldtraeger_gleichlast", True)):
+    m = M(_name[:5], nlf=1, kombis=[["K1", "1"], ["K2", "1"], ["K3", "1"]])
+    m.d["qswerte"] = []; m.d["qsclassname"] = []
+    qs_beton(m, "c20", 29962, 25, 40, beton())
+    A = m.knoten(0, 0); C = m.knoten(9, 0)
+    if _ein:
+        st = m.stab(A, C); st["name_querschnitt"] = "c20"; m.streckenlast(st, 1, 0, 2.5, 2.5)
+    else:
+        B = m.knoten(4.5, 0)
+        for a_, b_ in ((A, B), (B, C)): m.stab(a_, b_)["name_querschnitt"] = "c20"
+        m.knotenlast(B, 1, 0.0, 30.0)
+    m.lager(A, (1, 1, 0)); m.lager(C, (0, 1, 0))
+    k1 = knl(); k1.update({"dauer": 18250, "dphi": 0.1}); k2 = knl(); k2.update({"dauer": 18250, "dphi": 100})
+    m.d["kombination_nl"] = [k1, k2, knl()]
+    m.save(_name + ".d2beam")
+# t31b: Stütze 25/25 cm, l = 3 m, C25/30 (E = 31476), N = 400 kN, Kriechen und Schwinden, t0 = 10 d, ts = 3 d,
+#       t = 18260 d, Schwinden erst ab dem Einbau: Δl = 3,98 mm; rechte Stütze mit Schwinden vor dem Einbau
+m = M("t31b", nlf=1, kombis=[["K1", "1"]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c25", 31476, 25, 25, beton(schwinden=True, fck=25))
+qs_beton(m, "c25v", 31476, 25, 25, beton(schwinden=True, fck=25, vor=True))
+A = m.knoten(0, 0); B = m.knoten(0, -3); C = m.knoten(2, 0); D = m.knoten(2, -3)
+m.stab(A, B)["name_querschnitt"] = "c25"; m.stab(C, D)["name_querschnitt"] = "c25v"
+m.lager(A, (1, 1, 1)); m.lager(C, (1, 1, 1))
+m.knotenlast(B, 1, 0.0, 400.0); m.knotenlast(D, 1, 0.0, 400.0)
+k1 = knl(); k1.update({"dauer": 18250, "dphi": 0.1})
+m.d["kombination_nl"] = [k1]
+m.save("t31b_kriechen_schwinden_stuetze.d2beam")
+# t31c: Rückkriechen: Stütze 25/25, l = 3 m, C30/37 (E = 32837), K1: P = 1000 kN mit 10 Tagen, Dauer 140 Tage;
+#       K2 (Ausgang K1): entlastet, Dauer 18110 Tage -> Verkürzung 4,2916 mm (t = 150) bzw. 1,7252 mm (t = 18260)
+m = M("t31c", nlf=2, kombis=[["Last", "1", ""], ["Entlastet", "", "1"]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c30", 32837, 25, 25, beton(fck=30))
+A = m.knoten(0, 0); B = m.knoten(0, -3)
+m.stab(A, B)["name_querschnitt"] = "c30"; m.lager(A, (1, 1, 1))
+m.knotenlast(B, 1, 0.0, 1000.0); m.knotenlast(B, 2, 0.0, -1000.0)
+k1 = knl(); k1.update({"dauer": 140, "dphi": 0.1}); k2 = knl(ausgang=1); k2.update({"dauer": 18110, "dphi": 0.1})
+m.d["kombination_nl"] = [k1, k2]
+m.save("t31c_kriechen_rueckkriechen.d2beam")
+# t31c2: Relaxation: dieselbe Stütze, alter 7 Tage, K1: P = 1000 kN; K2 (Ausgang K1): Lager am Kopf gesetzt (hält die
+#       Verkürzung fest) und entlastet, Dauer 22550 Tage -> N = -124,49 kN (Volterra-Gleichung, feine Schritte),
+#       Lagerkraft am Kopf 875,5 kN
+m = M("t31c", nlf=2, kombis=[["Last", "1", ""], ["Relaxation", "", "1"]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c30", 32837, 25, 25, beton(fck=30, alter=7))
+A = m.knoten(0, 0); B = m.knoten(0, -3)
+m.stab(A, B)["name_querschnitt"] = "c30"; m.lager(A, (1, 1, 1)); m.lager(B, (0, 1, 0))
+m.knotenlast(B, 1, 0.0, 1000.0); m.knotenlast(B, 2, 0.0, -1000.0)
+k2 = bau(knl(ausgang=1), lager_ein="2"); k2.update({"dauer": 22550, "dphi": 0.1})
+m.d["kombination_nl"] = [bau(knl()), k2]
+m.save("t31c2_kriechen_relaxation.d2beam")
+# t31d: Zweifeldträger 4 m + 6 m aus zwei Einfeldträgern (Masterarbeit 5.1, InfoCAD-Plattenbalken): T-Querschnitt
+#       230/20 + 30/40 (A = 5800 cm², I = 1169882 cm⁴, h0 = 2A/u = 200 mm), C20/25 (E = 29962), RH 80 %, Zement N;
+#       K1: Eigengewicht g = 14,5 kN/m mit 10 Tagen auf die Einfeldträger, Kriechen bis 30 Tage; K2 (Ausgang K1):
+#       Gelenk über der Stütze geschlossen, Ausbaulast 10 kN/m (M_B = -35,0), Kriechen bis 18260 Tage;
+#       Endzustand M_B = -69,0 (SOFiSTiK) bzw. -68,5 kNm (Excel), Einguss -85,75 kNm
+m = M("t31d", nlf=2, kombis=[["G", "1", ""], ["G2", "", "1"], ["Einguss", "1", "1"]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+m.d["qswerte"].append(["T", "mat-1", 29962, 1169882, 5800, 60, 230, 0, 0, 0, 0.2, 16.2, 1e-05, 0, 0, 0, 0, 0, 1,
+                       beton(fck=20, RH=80, h0=200)])
+m.d["qsclassname"].append("QuerschnittRechteck"); m.d["nquerschnittsets"] = 1
+A = m.knoten(0, 0); B = m.knoten(4, 0); C = m.knoten(10, 0)
+s1 = m.stab(A, B, nTeil=4); s2 = m.stab(B, C, gelenk=(0, 0, 1, 0, 0, 0), nTeil=6)
+for st in (s1, s2):
+    st["name_querschnitt"] = "T"; m.streckenlast(st, 1, 0, 14.5, 14.5); m.streckenlast(st, 2, 0, 10.0, 10.0)
+m.lager(A, (1, 1, 0)); m.lager(B, (0, 1, 0)); m.lager(C, (0, 1, 0))
+k1 = bau(knl()); k1.update({"dauer": 20, "dphi": 0.1})
+k2 = bau(knl(ausgang=1), gelenk_zu="2a"); k2.update({"dauer": 18230, "dphi": 0.1})
+m.d["kombination_nl"] = [k1, k2, knl()]
+m.save("t31d_kriechen_zweifeldtraeger_systemwechsel.d2beam")
 print("Modelle geschrieben")

@@ -1,3 +1,5 @@
+import { TBeton } from "./kriechen_ec2"
+
 export class CElement {
 
     print() {
@@ -58,6 +60,20 @@ export class CElement {
     bau_gelenk_anfang(gestaffelt: boolean) { }
     // @ts-ignore
     bau_gelenk_anwenden(k: number, u: number[] | null): boolean { return false }
+
+    // Kriechen und Schwinden (Stufe 6b, nur Biegestäbe aus Beton): Zeit T in Tagen ab Beginn der Kette
+    kr_beton: TBeton | null = null
+    kr_h0 = 0.0
+    kr_aktiv(): boolean { return false }
+    // @ts-ignore
+    kr_anfang(T_ein: number) { }
+    // @ts-ignore
+    kr_merken(T: number, ikomb: number) { }
+    // @ts-ignore
+    kr_dphi(T0: number, T1: number): number { return 0.0 }
+    // @ts-ignore
+    kr_schritt(T0: number, T1: number) { }
+    kr_bestaetigen() { }
 
     // Größe c·|s| der intern sehr steifen Federn (aus berechneInterneKraefte), für die Konvergenzgrenze
     penalty_skala = 0.0

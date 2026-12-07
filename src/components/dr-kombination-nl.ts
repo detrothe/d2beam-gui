@@ -260,7 +260,18 @@ export class drKombinationNL extends LitElement {
                   <td>${msg('Gelenke öffnen')}</td>
                   <td><input type="text" id="id_gelenk_auf" style="width: 12rem" placeholder="6e" /></td>
                </tr>
+               <tr>
+                  <td>${msg('Dauer (Kriechen, Schwinden)')}</td>
+                  <td><input type="text" id="id_dauer" style="width: 6rem" /> ${msg('Tage')}</td>
+               </tr>
+               <tr>
+                  <td>${msg('Δφ je Zeitschritt höchstens')}</td>
+                  <td><input type="text" id="id_dphi" style="width: 6rem" /></td>
+               </tr>
             </table>
+            <p class="hinweis">
+               ${msg('Dauer: Zeit in Tagen, die nach dem Aufbringen der Lasten dieser Kombination vergeht, bevor die nächste Kombination der Kette beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl der Lastspannungen je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.')}
+            </p>
             <p class="hinweis" ?hidden=${!this.bauphase}>
                ${msg('Bauphase: Stäbe (Nummern der Eingabestäbe, z. B. 3; 5-7) werden zu Beginn dieser Kombination spannungslos eingebaut bzw. ausgebaut; ihre Kräfte gehen dann als Last auf das Restsystem. Stäbe, die in keiner Bauphase eingebaut werden, sind von Anfang an da. Neue Knoten liegen beim Einbau auf der Sollkoordinate (Soll), folgen dem verschobenen Anschlussknoten am selben Stab nur in x (Lage folgt, Höhe Soll, Ortbeton) oder in x und z (folgt, Fertigteile). Kombinationen, deren Kette keine Bauphase enthält, rechnen am Endsystem (ohne ausgebaute Stäbe).')}
                ${msg('Lager (Knoten-IDs): das im Knotendialog eingegebene Lager des Knotens (starre Richtungen und Federn) hält den Knoten ab dieser Phase dort fest, wo er gerade ist; beim Entfernen wird die Lagerkraft zur Last. Gelenke (Stabnummer, a = Anfang, e = Ende, ohne Buchstabe beide Enden): die in den Stabeigenschaften eingegebenen Gelenke werden geschlossen (ab dann biegesteif, ohne Kraft aus der bisherigen Verdrehung) bzw. geöffnet (das Moment wird zur Last). Ein geschlossenes Gelenk ist bis zur Phase offen, ein geöffnetes bis dahin geschlossen.')}
@@ -313,6 +324,8 @@ export class drKombinationNL extends LitElement {
       this._el<HTMLInputElement>('id_gelenk_zu').value = k.gelenk_zu;
       this._el<HTMLInputElement>('id_gelenk_auf').value = k.gelenk_auf;
       this._el<HTMLSelectElement>('id_einbau').value = k.einbau;
+      this._el<HTMLInputElement>('id_dauer').value = String(k.dauer);
+      this._el<HTMLInputElement>('id_dphi').value = String(k.dphi);
       this._dialog().showModal();
    }
 
@@ -356,6 +369,11 @@ export class drKombinationNL extends LitElement {
          alertdialog('ok', msg('Bitte die Gelenke als Stabnummern eingeben, mit a für den Anfang bzw. e für das Ende (z. B. 3; 4a; 5e).')); return;
       }
       if (!neu.bauphase) { neu.stab_ein = ''; neu.stab_aus = ''; neu.lager_ein = ''; neu.lager_aus = ''; neu.gelenk_zu = ''; neu.gelenk_auf = ''; }
+
+      neu.dauer = zahl('id_dauer');
+      neu.dphi = zahl('id_dphi');
+      if (!(neu.dauer >= 0)) { alertdialog('ok', msg('Die Dauer muss eine Zahl größer oder gleich null sein.')); return; }
+      if (!(neu.dphi > 0)) { alertdialog('ok', msg('Δφ muss größer als null sein.')); return; }
 
       if (!(neu.n_schritte >= 1)) { alertdialog('ok', msg('Die Anzahl der Schritte muss mindestens 1 sein.')); return; }
       if (neu.aufbringen === 'steigern') {
