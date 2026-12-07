@@ -803,6 +803,7 @@ und Rissbildung nicht vorgesehen.
 | t31a3 | wie t31a mit $E(t)$ | $11{,}405\,(1/0{,}9508 + \varphi/1{,}05) = 51{,}25$ mm, ohne Dauer 11,995 mm ✓ |
 | t31e | Zweifeld-Rahmen mit Stahl-Außenstützen und Betonmittelstütze (5.2), Bemessungswerte (1,35 G, 1,5 Q, Kriechen unter 1,35 G + 0,3 q); e2 mit $E(t)$ | e2: Bauphasen 133,34 / 268,60 / 406,60 und 438,74 / 873,64 / 1303,09 kN (SOFiSTiK 133,4 / 268,7 / 406,7 und 438,8 / 873,6 / 1303,0) ✓; Ende außen 946,9 kN (Excel 949, SOFiSTiK 951,9), innen 2887,2 kN (SOFiSTiK mit Kriechen 2877,3; die 2938 kN der Masterarbeit sind ohne Kriechen, weil es innen entlastet) ✓; Kriechumlagerung außen +25,6 kN gegen +30,6 bei SOFiSTiK (Schwindbeginn, $h_0$ und 9 Kriechschritte dort nicht genau bekannt) |
 | t31f, f2 | wie t31b bzw. t31c2, aber Fachwerkstäbe | 3,980 / 4,200 mm; $N = -124{,}03$ kN (wie Biegestab) ✓ |
+| t32a–d | Zeitverlauf (Sprung, ohne Dämpfung) am Ende einer Kette: Sprieße ausgebaut, Lager entfernt, Kriechen, Stab noch nicht eingebaut | max $w$ = 13,333 / 2,500 mm, max $u$ = 16,840 mm, 13,333 mm; Zeitpunkte π/ω ✓ |
 
 
 ### Umsetzung Schritt 1 (6. Dezember 2026): Stäbe ein- und ausbauen
@@ -820,7 +821,7 @@ und Rissbildung nicht vorgesehen.
   Verschiebung. Der Versatz eines Stabendes ist globale Verschiebung beim Einbau minus Bezugsverschiebung des Knotens;
   die Stabgeometrie liegt an der verschobenen Lage. Damit greifen Lasten an neuen Knoten an der verschobenen Stelle an
   (t30a3: $M_A = 400 + 50 \cdot 6{,}0444 = 702{,}22$ kNm).
-- Offen in 6a: gestaffelte Kette als Ausgangszustand des Zeitverlaufs.
+- Gestaffelte Kette als Ausgangszustand des Zeitverlaufs: umgesetzt in 6b, Schritt 5.
 
 ### Umsetzung Schritt 2 (7. Dezember 2026): Lager und Gelenke
 
@@ -846,7 +847,8 @@ und Rissbildung nicht vorgesehen.
   als erreicht, wenn das Residuum unter $10^{-14} \cdot \sum c\,|s|$ liegt (sonst wäre eine Toleranz wie
   $10^{-12}$ nicht erreichbar).
 - Offen: vorgegebene Knotenverformung am Ende eines Stabs, dessen Gelenk geschlossen wird, geht nicht in $s_{ref}$
-  ein; in der Dynamik wird das Eingabesystem gerechnet (Bauphasen nur statisch).
+  ein. Dynamik ohne Ausgangszustand bzw. mit Lastfall als Ausgangszustand: Eingabesystem; mit einer Kombination
+  als Ausgangszustand: System am Ende ihrer Kette (6b, Schritt 5).
 
 ### Umsetzung Schritt 3 (7. Dezember 2026): Ausgabe je Phase
 
@@ -904,7 +906,6 @@ und Rissbildung nicht vorgesehen.
   Ergebnis-Tab und PDF zeigen unter der Last-Verformungs-Kurve die Kontrollverschiebung über der Zeit für die ganze
   Kette (Zeitachse $\log_{10}(1+t)$, Marken 1, 10, 100, … Tage); Lastschritte erscheinen als senkrechte Äste beim
   Zeitpunkt ihrer Phase. Test: t31c mit PDF.
-- Noch nicht: Bauphasen bzw. Kriechen als Ausgangszustand des Zeitverlaufs.
 
 ### Umsetzung Teil B, Schritt 4 (7. Dezember 2026): Kriechen in Fachwerkstäben
 
@@ -915,6 +916,33 @@ und Rissbildung nicht vorgesehen.
 - Tests: t31f (t31b mit Fachwerkstäben, 3,98 / 4,20 mm), t31f2 (t31c2 als Fachwerkstab, Relaxation 124,03 kN).
 - Beobachtet, nicht geändert: ein Lager mit freier Drehung an einem Knoten, an dem nur Fachwerkstäbe hängen, macht
   die nichtlineare Rechnung singulär (auch ohne Kriechen); in t31f ist die Drehung dort deshalb festgehalten.
+
+### Umsetzung Teil B, Schritt 5 (7. Dezember 2026): Bauphasen und Kriechen als Ausgangszustand des Zeitverlaufs
+
+- **Entscheidung des Nutzers:** Eigenformen und Zeitverlauf rechnen mit dem **System am Ende der Kette** des
+  Ausgangszustands (ausgebaute Stäbe fehlen, noch nicht eingebaute ebenso, entfernte bzw. noch nicht gesetzte Lager
+  fehlen, Gelenke mit Bauphase im Zustand am Ende der Kette).
+- Ist der Ausgangszustand eine Kombination und hat das Modell Bauphasen, die Kette mehrere Glieder oder Kriechen
+  (Dauer > 0), geht der Ausgangszustand über `nonlinear(…, nur_komb)` wie beim nichtlinearen Zeitverlauf (auch ohne
+  nichtlineare Federn). Die Lager mit Bauphase werden dafür auch in der Dynamik freigegeben und als steife Federn
+  gerechnet (`zv_bau_lager_frei` in `calc_neq_and_springs`).
+- `nonlinear()` merkt sich den Systemzustand am Ende der Kette (`zv_bau_zustand`); `zv_endsystem()` schaltet danach
+  Stäbe, Lagerfedern und Gelenkfedern auf diesen Zustand und nummeriert die Gleichungen neu: Freiheitsgrade ohne
+  aktives Element und die starren Richtungen gesetzter Lager fallen heraus (Knoten-`L` und Element-`lm`). Gesetzte
+  Lager sind damit für den dynamischen Zuwachs echte starre Lager, geschlossene Gelenke bleiben steife Federn. Im
+  Endsystem fehlende Lager liefern keine Lagerkräfte (`zv_lager_weg`). Der Zustand bleibt nach der Rechnung, damit
+  die Grafik die fehlenden Stäbe weglässt.
+- Kriechen wirkt nur im statischen Ausgangszustand; der dynamische Zuwachs rechnet mit $E$ (nicht $E/(1+\varphi)$).
+- Eine Bauphase ohne Lastfall ist jetzt auch bei Dynamik erlaubt; der Hinweis „Ausgangszustand und Laststeigerung
+  … werden hier überlagert“ entfällt bei Dynamik.
+- Ausgabe: unter dem Ausgangszustand „Kriechen und Schwinden bis t = … Tage nach Beginn der Kette“ bzw.
+  „Eigenformen und Zeitverlauf mit dem System am Ende der Kette (…)“, ebenso im Eingabeblock des PDF.
+- App-Test: `runner.mjs` meldet jetzt auch `console.error` der App (abgefangene Ausnahmen in `calculate`).
+- Tests t32a–d (Sprung ohne Dämpfung, max = statisch + 2 F/k bei t = π/ω): a) Sprieße ausgebaut, ω = 15 statt 18,03;
+  b) Lager entfernt, ω = 42,43 statt 90,71; c) Kriechen 140 Tage, ω mit E; d) Ausgang vor dem Einbau eines Stabs
+  (Knoten ohne Stab fällt heraus).
+- Nicht umgesetzt: nichtlineare Federn (FNA) in Stäben, die am Ende der Kette fehlen, werden nicht gesondert
+  behandelt; Lastfall als Ausgangszustand bleibt Th. I. O. am Eingabesystem.
 
 ### Entscheidungen (6. Dezember 2026)
 

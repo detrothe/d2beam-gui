@@ -940,7 +940,9 @@ export function cad_rechnen() {
             }
         }
 
-        if (THIIO_flag === 0 && matprop_flag === 0 && kombination_nl.some((k) => !ist_standard(k))) {
+        // in der Dynamik dienen die Kombinationen nur als Ausgangszustand des Zeitverlaufs (dann nichtlinear gerechnet)
+        const dynamik = (shadow.getElementById("id_stadyn") as HTMLSelectElement | null)?.value === '1'
+        if (!dynamik && THIIO_flag === 0 && matprop_flag === 0 && kombination_nl.some((k) => !ist_standard(k))) {
             write(msg('Hinweis: Ausgangszustand und Laststeigerung der Kombinationen gelten nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften, die Kombinationen werden hier überlagert.'))
         }
     }

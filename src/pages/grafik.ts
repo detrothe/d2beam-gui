@@ -2760,7 +2760,7 @@ export function drawsystem(svg_id = 'artboard') {
 
             for (let ielem = 0; ielem < nelem; ielem++) {
 
-                if (!stab[ielem].isActive) continue
+                if (!stab[ielem].isActive || !element[ielem].isActive) continue      // Dynamik: System am Ende der Kette (Stufe 6b)
 
                 maxU = 0.0
 
@@ -3895,7 +3895,7 @@ function draw_dyn_eigenformen(_frameCount: any, _timeDelta: any) {
         if (show_systemlinien) {
             for (let ielem = 0; ielem < nelem; ielem++) {
 
-                if (!stab[ielem].isActive) continue
+                if (!stab[ielem].isActive || !element[ielem].isActive) continue
 
                 let x1 = Math.round(tr.xPix(stab[ielem].x1));
                 let z1 = Math.round(tr.zPix(stab[ielem].z1));
@@ -4231,7 +4231,7 @@ function draw_zv_zustand(two: Two) {
         const edispL = new Array(6)
         const Nu = new Array(2), Nw = new Array(4)
         for (let ielem = 0; ielem < nelem; ielem++) {
-            if (!stab[ielem].isActive) continue
+            if (!stab[ielem].isActive || !element[ielem].isActive) continue
             const modal = zv_edispL(ielem)
             for (let k = 0; k < 6; k++) {
                 let s = 0.0
@@ -4326,7 +4326,7 @@ function draw_zv_zustand(two: Two) {
             }
         }
         for (let ielem = 0; ielem < nelem; ielem++) {
-            if (!stab[ielem].isActive || ielem >= z.stab.length || sf === 0.0) continue
+            if (!stab[ielem].isActive || !element[ielem].isActive || ielem >= z.stab.length || sf === 0.0) continue
             const sl = element[ielem].sl
             const a = zv_summe(z.stab_modal, ielem, c, i), b = zv_summe(z.stab_modal, ielem, c + 3, i)   // dynamisch
             const st = zv_statik_element(ielem)

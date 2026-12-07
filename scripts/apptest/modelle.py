@@ -863,4 +863,59 @@ m.knotenlast(B, 1, 0.0, 30.0); m.lager(A, (1, 1, 0)); m.lager(C, (0, 1, 0))
 k1 = knl(); k1.update({"dauer": 18250, "dphi": 0.1}); k2 = knl()
 m.d["kombination_nl"] = [k1, k2]
 m.save("t31a3_kriechen_e_t.d2beam")
+# T32: Zeitverlauf aus dem Ende einer Kette mit Bauphasen bzw. Kriechen (Stufe 6b): die Dynamik rechnet mit dem
+#      System am Ende der Kette; Sprung-Kraftanregung ohne Dämpfung: max = statisch + 2 · F/k bei t = π/ω
+def zv_bau(name, nlf, kombis):
+    m = M(name, nlf=nlf, kombis=kombis); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+    return m
+# t32a: Kragarm A(0,0)-B(4,0) (EI = 48000, k = 2250 kN/m) mit Kopfmasse 10 t und Sprieße B-C (k2 = 1000) wie t30e;
+#       K2 (Ausgang K1): Sprieße ausgebaut -> w_B = 4,444 mm; Zeitverlauf aus K2 mit P = 10 kN (Lf 2) als Sprung:
+#       ω = 15 (ohne Sprieße, mit wären es 18,03), max w_B = 4,444 + 8,889 = 13,333 mm bei t = π/15 = 0,209 s
+m = zv_bau("t32a", 2, [["P", "1", ""], ["Ausbau", "", ""]])
+qs(m, "fw", 30000, 1.0, 1.0)
+A = m.knoten(0, 0); B = m.knoten(4, 0); C = m.knoten(4, 3)
+m.stab(A, B); st = m.stab(B, C); st["stabTyp"] = 1; st["name_querschnitt"] = "fw"
+m.lager(A, (1, 1, 1)); m.lager(C, (1, 1, 0)); knotenmasse(m, B, 10.0, 1.0e-6)
+m.knotenlast(B, 1, 0.0, 10.0); m.knotenlast(B, 2, 0.0, 10.0)
+m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), aus="2")]
+m.d["zeitverlauf"] = zv(kraft_lf=2, xi=0.0, dt=0.001, dauer=0.5, tabelle_k=50, kontrollknoten="2", kontroll_richtung=1,
+                        ausgang_art="kombination", ausgang_nr=2)
+m.d["apptest"] = {"pdf": True}
+m.save("t32a_zv_bau_spriesse.d2beam")
+# t32b: Kragarm A(0,0)-M(2,0)-B(4,0) mit Masse 10 t in M, Lager in z an B (Knoten-ID 3); K1: P = 10 kN an B (geht
+#       ins Lager), K2 (Ausgang K1): Lager entfernt -> w_M = 1,3889 mm; Zeitverlauf aus K2 mit P = 10 kN in M (Lf 2):
+#       Kragarm k_M = 3EI/8 = 18000, ω = 42,43 (mit Lager 90,71), max w_M = 1,3889 + 1,1111 = 2,5 mm bei t = 0,0740 s
+m = zv_bau("t32b", 2, [["P", "1", ""], ["Lager weg", "", ""]])
+A = m.knoten(0, 0); Mi = m.knoten(2, 0); B = m.knoten(4, 0)
+m.stab(A, Mi); m.stab(Mi, B); m.lager(A, (1, 1, 1)); m.lager(B, (0, 1, 0)); knotenmasse(m, Mi, 10.0, 1.0e-6)
+m.d["minMass"] = "1.0"           # 1 kg an den masselosen Freiheitsgraden von B (nach dem Entfernen des Lagers)
+m.knotenlast(B, 1, 0.0, 10.0); m.knotenlast(Mi, 2, 0.0, 10.0)
+m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), lager_aus="3")]
+m.d["zeitverlauf"] = zv(kraft_lf=2, xi=0.0, dt=0.0005, dauer=0.2, tabelle_k=20, kontrollknoten="2", kontroll_richtung=1,
+                        ausgang_art="kombination", ausgang_nr=2)
+m.save("t32b_zv_bau_lager_entfernt.d2beam")
+# t32c: Kriechen: Stütze wie t31c (25/25, l = 3 m, C30/37, E = 32837), Kopfmasse 10 t; K1: P = 1000 kN mit 10 Tagen,
+#       Dauer 140 Tage -> w = 4,2916 mm; Zeitverlauf aus K1 mit H = 10 kN (Lf 2) als Sprung, Steifigkeit mit E (nicht
+#       E/(1+φ)): k = 3EI/l³ = 1187,7 kN/m, ω = 10,898, max u = 16,840 mm bei t = 0,288 s
+m = zv_bau("t32c", 2, [["Last", "1", ""]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c30", 32837, 25, 25, beton(fck=30))
+A = m.knoten(0, 0); B = m.knoten(0, -3)
+m.stab(A, B)["name_querschnitt"] = "c30"; m.lager(A, (1, 1, 1)); knotenmasse(m, B, 10.0, 1.0e-6)
+m.knotenlast(B, 1, 0.0, 1000.0); m.knotenlast(B, 2, 10.0, 0.0)
+k1 = knl(); k1.update({"dauer": 140, "dphi": 0.1})
+m.d["kombination_nl"] = [k1]
+m.d["zeitverlauf"] = zv(kraft_lf=2, xi=0.0, dt=0.001, dauer=0.5, tabelle_k=50, kontrollknoten="2", kontroll_richtung=0,
+                        ausgang_art="kombination", ausgang_nr=1)
+m.save("t32c_zv_kriechen.d2beam")
+# t32d: Kragarm A(0,0)-B(4,0) mit Kopfmasse 10 t; K1: P = 10 kN an B; K2 (Ausgang K1): Verlängerung B-D(6,0) eingebaut;
+#       Zeitverlauf aus K1 (D hängt noch an keinem Stab): ω = 15, max w_B = 4,444 + 8,889 = 13,333 mm bei t = 0,209 s
+m = zv_bau("t32d", 2, [["P", "1", ""], ["Einbau", "", ""]])
+A = m.knoten(0, 0); B = m.knoten(4, 0); D = m.knoten(6, 0)
+m.stab(A, B); m.stab(B, D); m.lager(A, (1, 1, 1)); knotenmasse(m, B, 10.0, 1.0e-6)
+m.knotenlast(B, 1, 0.0, 10.0); m.knotenlast(B, 2, 0.0, 10.0)
+m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), ein="2")]
+m.d["zeitverlauf"] = zv(kraft_lf=2, xi=0.0, dt=0.001, dauer=0.5, tabelle_k=50, kontrollknoten="2", kontroll_richtung=1,
+                        ausgang_art="kombination", ausgang_nr=1)
+m.save("t32d_zv_bau_noch_nicht_eingebaut.d2beam")
 print("Modelle geschrieben")

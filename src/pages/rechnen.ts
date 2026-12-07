@@ -153,6 +153,12 @@ export let System = 0;             // Stabwerk = 0, Fachwerk = 1
 export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear
 export let matprop_zv = 0;
 let bauphasen_erzwungen = false     // Bauzustände ohne „Materialeigenschaften nichtlinear“: nichtlinear gerechnet
+// Zeitverlauf aus einer Kombination in einem Modell mit Bauphasen (Stufe 6b): Lager mit Bauphase wie in nonlinear()
+// als steife Federn; System am Ende der Kette des Ausgangszustands; im Endsystem fehlende Lager (Knoten · 3 + Richtung)
+let zv_bau_lager_frei = false
+let zv_kette_nl = false              // Ausgangszustand aus nonlinear() (Kette „Ende von …“, Bauphasen, Kriechen)
+export let zv_bau_zustand: TBauZustand | null = null
+let zv_lager_weg = new Set<number>()
 let nl_ausgang_text = ''           // Ergebnis von nonlinear(…, nur_komb): '' = in Ordnung, sonst Grund         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
 
 export let el = [] as any
@@ -691,6 +697,13 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
             matprop_flag = 0; // und linear (Federgelenke und Knotenfedern mit der Anfangssteifigkeit)
         }
         if (stadyn === 0) matprop_zv = 0
+        {
+            const zk = zeitverlauf
+            zv_kette_nl = stadyn === 1 && zk.aktiv && zk.ausgang_art === 'kombination' && zk.ausgang_nr >= 1 && zk.ausgang_nr <= nkombinationen
+                && (hat_bauphasen(nkombinationen) || kette(zk.ausgang_nr - 1, nkombinationen).length > 1
+                    || kette(zk.ausgang_nr - 1, nkombinationen).some((k) => get_kombination_nl(k).dauer > 0))
+            zv_bau_lager_frei = zv_kette_nl && hat_bauphasen(nkombinationen)
+        }
         // Bauzustände (Stufe 6a) gehen über die Kette der Kombinationen in nonlinear(): auch bei Th. I. O. und
         // linearen Materialeigenschaften nichtlinear rechnen (lineare Federn bleiben linear)
         bauphasen_erzwungen = false
@@ -867,7 +880,7 @@ function check_input() {
             if (kombiTabelle[i][j] != 0.0) anzahl++;
         }
         // Bauphase ohne Lasten (nur Systemänderung, z. B. Sprieße ausbauen) ist erlaubt
-        if (anzahl === 0 && !(get_kombination_nl(i).bauphase && stadyn === 0)) { write(msg('An Kombination') + ' ' + (+i + 1) + ' ' + msg('ist kein Lastfall beteiligt')); fehler++; }
+        if (anzahl === 0 && !get_kombination_nl(i).bauphase) { write(msg('An Kombination') + ' ' + (+i + 1) + ' ' + msg('ist kein Lastfall beteiligt')); fehler++; }
     }
 
     if (maxU_node < 0) { write(msg('Tab Vorverformungen, Schiefstellung: Knotennummer muss >= 0 sein')) }
@@ -1872,11 +1885,12 @@ function calc_neq_and_springs() {
         // eine sehr steife Feder mit Ausfall (Steifigkeit in CSpring.setze_starr_steifigkeit). Eine vorgegebene
         // Knotenverformung in dieser Richtung verschiebt dann den Fußpunkt der Feder, nicht den Knoten.
         node[i].starr_aus = [false, false, false]
-        if (matprop_flag > 0) {
+        if (matprop_flag > 0 || zv_bau_lager_frei) {
             for (j = 0; j < 3; j++) {
-                // ebenso ein Lager, das in einer Bauphase gesetzt oder entfernt wird (Stufe 6a), dann ohne Ausfall
+                // ebenso ein Lager, das in einer Bauphase gesetzt oder entfernt wird (Stufe 6a), dann ohne Ausfall;
+                // auch in der Dynamik, wenn der Zeitverlauf am Ende einer Kette mit Bauphasen beginnt (Stufe 6b)
                 const bau_lager = (bau_lager_ein[i] ?? -1) >= 0 || (bau_lager_aus[i] ?? -1) >= 0
-                if (node[i].L[j] === 1 && ((node[i].ausfall?.[j] ?? 0) !== 0 || bau_lager)) {
+                if (node[i].L[j] === 1 && ((matprop_flag > 0 && (node[i].ausfall?.[j] ?? 0) !== 0) || bau_lager)) {
                     node[i].starr_aus[j] = true
                     node[i].L[j] = 0
                 }
@@ -2056,7 +2070,7 @@ async function calculate() {
 
         neloads = ntotalEloads;
 
-        if (THIIO_flag === 1 || matprop_flag === 1 || matprop_zv > 0) {     // matprop_zv: Ausgangszustand des Zeitverlaufs
+        if (THIIO_flag === 1 || matprop_flag === 1 || matprop_zv > 0 || zv_kette_nl) {     // matprop_zv, zv_kette_nl: Ausgangszustand des Zeitverlaufs
 
             stabvorverformung_komb.length = 0
             stabvorverformung_komb = Array(nelem);
@@ -2249,7 +2263,7 @@ async function calculate() {
         }
 
         // starre Lager mit Ausfall (nichtlinear): Federsteifigkeit 10^6-mal die größte Diagonale der Elementsteifigkeiten
-        if (nelem_Federn > 0 && matprop_flag > 0) {
+        if (nelem_Federn > 0 && (matprop_flag > 0 || zv_bau_lager_frei)) {
             let kmax = 0.0
             for (let ie = 0; ie < nelem_Balken + nelem_koppelfedern; ie++) {
                 const estm = el[ie].estm
@@ -2815,7 +2829,11 @@ async function calculate() {
             let statik_ok = true
             // nichtlineare Federn des Zeitverlaufs (FNA, Stufe 5d), eigene Federgesetze mit Zustand
             const nl: TZVNL = zeitverlauf.aktiv ? zv_nl_federn() : { federn: [], herkunft: [] }
-            if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner' && nl.federn.length > 0) {
+            // Ende einer Kette mit Bauphasen bzw. Kriechen (Stufe 6b): Ausgangszustand aus nonlinear(), Dynamik mit dem
+            // System am Ende der Kette
+            zv_bau_zustand = null
+            zv_lager_weg = new Set<number>()
+            if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner' && (nl.federn.length > 0 || zv_kette_nl)) {
                 statik = zv_ausgangszustand_nl(nl, R, u, newDiv)
                 statik_ok = statik !== null
             } else if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner') {
@@ -2830,6 +2848,7 @@ async function calculate() {
                     statik = zv_ausgangszustand()
                 }
             }
+            if (statik && zv_bau_zustand) zv_endsystem(zv_bau_zustand)
             const mass_matrix = Array.from(Array(neq), () => new Array(neq).fill(0.0));
             dyn_eigenwert(stiff, mass_matrix);
             const Mphi = dyn_modal_rechnen(mass_matrix);
@@ -3489,6 +3508,45 @@ function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTML
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function zv_endsystem(zst: TBauZustand) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Stufe 6b: Eigenformen und Zeitverlauf mit dem System am Ende der Kette des Ausgangszustands. Stäbe nach ihrem
+    // Status, Lager mit Bauphase gesetzt (starr) bzw. nicht da, Gelenke mit Bauphase geschlossen (steife Feder wie in
+    // der Statik) bzw. offen. Gleichungen ohne aktives Element und die starren Richtungen gesetzter Lager fallen heraus,
+    // die übrigen werden neu durchnummeriert (Knoten und Elemente). Der Zustand bleibt nach der Rechnung (Grafik).
+    const nst = Math.min(nelem_Balken, zst.stab.length)
+    for (let ie = 0; ie < nst; ie++) if (zst.stab[ie] !== 0) el[ie].isActive = false
+    for (let ie = 0; ie < nst; ie++) {
+        for (const g of (el[ie] as any).bau_gelenke ?? []) {
+            const zu = zst.gelenk.get(ie + ',' + g.i)
+            if (zu !== undefined) { g.zu_ist = zu; g.s_ref = 0.0 }
+        }
+    }
+    const weg = new Array(neq).fill(true)
+    for (const [n, gesetzt] of zst.lager) {
+        const ief = node[n].spring_index
+        if (ief >= 0 && el[ief]) el[ief].isActive = gesetzt
+        for (let j = 0; j < 3; j++) if (node[n].starr_aus[j] && !gesetzt) zv_lager_weg.add(3 * n + j)
+    }
+    for (let ie = 0; ie < nelemTotal; ie++) {
+        if (!el[ie].isActive) continue
+        for (let j = 0; j < el[ie].neqeG; j++) { const l = el[ie].lm[j]; if (l >= 0) weg[l] = false }
+    }
+    for (const [n, gesetzt] of zst.lager) {
+        if (gesetzt) for (let j = 0; j < 3; j++) if (node[n].starr_aus[j] && node[n].L[j] >= 0) weg[node[n].L[j]] = true
+    }
+    const neu = new Array(neq).fill(-1)
+    let n_neu = 0
+    for (let i = 0; i < neq; i++) if (!weg[i]) neu[i] = n_neu++
+    for (let n = 0; n < nnodesTotal; n++) for (let j = 0; j < 3; j++) if (node[n].L[j] >= 0) node[n].L[j] = neu[node[n].L[j]]
+    for (let ie = 0; ie < nelemTotal; ie++) {
+        const lm = el[ie].lm
+        for (let j = 0; j < lm.length; j++) if (lm[j] >= 0) lm[j] = neu[lm[j]]
+    }
+    neq = n_neu
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function dyn_modal_rechnen(mass: number[][]): number[][] {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5c: Eigenformen normieren (m_n = 1 oder größte Verschiebung = +1), generalisierte Massen,
@@ -3837,7 +3895,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     const FLm: number[][][] = []                  // [n][Element][6]
     const RLm: number[][][] = []                  // [n][Knoten][3]
     const Vxm: number[] = [], Vzm: number[] = []
-    const gelagert = (k: number, j: number) => node[k].L_org[j] !== 0
+    const gelagert = (k: number, j: number) => node[k].L_org[j] !== 0 && !zv_lager_weg.has(3 * k + j)
     for (let n = 0; n < nk; n++) {
         for (let i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
         const FL: number[][] = Array.from({ length: nst }, () => [0, 0, 0, 0, 0, 0])
@@ -5506,7 +5564,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         return geaendert
     }
     // Zustand des Systems am Ende der Kombination ik (für Grafik und PDF)
-    const bau_zustand_merken = (ik: number, glieder: number[], gestaffelt: boolean) => {
+    const bau_zustand_merken = (ik: number, glieder: number[], gestaffelt: boolean, still: boolean) => {
         const stab: number[] = []
         for (let ie = 0; ie < nst; ie++) {
             if (!bau_orig[ie] || el[ie].isActive) stab.push(0)
@@ -5517,7 +5575,9 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         const gelenk = new Map<string, boolean>()
         for (let ie = 0; ie < nst; ie++) for (const g of (el[ie] as any).bau_gelenke ?? []) gelenk.set(ie + ',' + g.i, g.zu_ist)
         const a = get_kombination_nl(ik).ausgangszustand
-        bau_zustand_komb[ik] = { stab, lager, gelenk, ausgang: glieder.length > 1 && a > 0 ? a - 1 : -1, gestaffelt }
+        const zst = { stab, lager, gelenk, ausgang: glieder.length > 1 && a > 0 ? a - 1 : -1, gestaffelt }
+        if (still) zv_bau_zustand = zst      // Ausgangszustand des Zeitverlaufs
+        else bau_zustand_komb[ik] = zst
     }
     // nach der Rechnung: alle Stäbe wieder aktiv und auf der Sollgeometrie (Grafik, Dialoge)
     const bau_ende = () => {
@@ -6012,10 +6072,6 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         for (let ie = 0; ie < nelem_Balken; ie++) if (el[ie].kr_aktiv()) { kr_el.push(ie); el[ie].kr_anfang(0.0) }
         kr_zeit = 0.0
         kr_zeit_komb[iKomb - 1] = { t: 0.0, schritte: 0 }
-        if (gestaffelt && still) {
-            nl_ausgang_text = msg('Bauphasen als Ausgangszustand des Zeitverlaufs sind noch nicht möglich')
-            continue
-        }
         const trivial = glieder.length === 1 && ist_standard(get_kombination_nl(iKomb - 1)) && !gestaffelt && kr_el.length === 0
         const zeile = kombiTabelle[iKomb - 1]
         const setze = (f: number[]) => { for (let j = 0; j < nlastfaelle; j++) zeile[j] = f[j] }
@@ -6064,7 +6120,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iKomb - 1);
         }
         berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iKomb - 1, true)
-        if (bau && !still) bau_zustand_merken(iKomb - 1, glieder, gestaffelt)
+        if (bau) bau_zustand_merken(iKomb - 1, glieder, gestaffelt, still)
 
 
         for (i = 0; i < nloads; i++) {                          // Knotenlasten am Knoten abziehen

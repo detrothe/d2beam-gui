@@ -13,6 +13,9 @@ ws.onmessage = ev => {
   if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
   // Ausnahmen in der App melden (sonst bleibt nur eine leere Ergebnisdatei)
   if (m.method === 'Runtime.consoleAPICalled' && String(m.params.args?.[0]?.value ?? '').startsWith('DBG')) console.log(m.params.args.map(a => a.value).join(' '));
+  // console.error der App (z. B. abgefangene Ausnahme in calculate) ebenfalls melden
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error')
+    console.log('  Fehler:', m.params.args.map(a => a.value ?? a.description?.split('\n').slice(0, 4).join(' | ') ?? '').join(' '));
   if (m.method === 'Runtime.exceptionThrown') {
     const d = m.params.exceptionDetails;
     console.log('  Ausnahme:', d.exception?.description?.split('\n').slice(0, 4).join(' | ') ?? d.text);

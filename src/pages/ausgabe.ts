@@ -8,7 +8,7 @@ import {
     neigv,
     nodeDisp0Force,
     nelem,
-    nnodes, node, laststeigerung, type TLaststeigerung, bau_zustand_komb, kr_zeit_komb,
+    nnodes, node, laststeigerung, type TLaststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, type TBauZustand,
     THIIO_flag,
     disp_print,
     lagerkraft,
@@ -1132,8 +1132,23 @@ export function bau_zustand_text(index: number): string {
     return sys && zeit ? sys + '. ' + zeit : sys || zeit
 }
 
-function bau_system_text(index: number): string {
-    const z = bau_zustand_komb[index]
+//-----------------------------------------------------------------------------------------------------------
+function zv_kette_text(): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Stufe 6b: Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen: Zeitpunkt und System der Dynamik
+    const k = zeitverlauf.ausgang_nr - 1
+    const kr = kr_zeit_komb[k]
+    const teile: string[] = []
+    if (kr && kr.t > 0.0) teile.push(msg('Kriechen und Schwinden bis') + ' t = ' + myFormat(kr.t, 0, 1) + ' ' + msg('Tage nach Beginn der Kette'))
+    if (zv_bau_zustand) {
+        const sys = bau_system_text(-1, zv_bau_zustand)
+        teile.push(msg('Eigenformen und Zeitverlauf mit dem System am Ende der Kette') + (sys ? ' (' + sys + ')' : ''))
+    }
+    return teile.join('; ')
+}
+
+function bau_system_text(index: number, zst: TBauZustand | null = null): string {
+    const z = zst ?? bau_zustand_komb[index]
     if (!z) return ''
     const teile: string[] = []
     const liste = (st: number) => z.stab.map((s, ie) => s === st ? el_name(ie) : '').filter((t) => t !== '')
@@ -2071,7 +2086,8 @@ export function zeitverlauf_eingabe_text(): string[] {
         + msg(str`Knoten ${z.anfang_knoten}`) + ' = ' + myFormat(z.anfang_wert, 0, 4) + (z.anfang_richtung === 2 ? ' mrad' : ' mm') + ' (' + msg('Einheitskraft am Knoten') + ')')
     if (z.boden === 'keine' && z.kraft_lf === 0 && z.anfang_lf === 0 && !(z.anfang_knoten !== '' && z.anfang_wert !== 0)) zeilen.push(msg('keine Anregung'))
     if (z.ausgang_art !== 'keiner') zeilen.push(msg('Ausgangszustand') + ': ' + (z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')) + ' ' + z.ausgang_nr
-        + ' ' + msg('(statisch, Th. I. O.), überlagert'))
+        + ' ' + (zv_erg?.statik?.nichtlinear ? msg('(statisch, nichtlinear), überlagert') : msg('(statisch, Th. I. O.), überlagert'))
+        + (zv_erg?.statik?.nichtlinear && zv_kette_text() ? '; ' + zv_kette_text() : ''))
     zeilen.push(msg('Kontrollknoten') + ': ' + (z.kontrollknoten !== '' ? msg(str`Knoten ${z.kontrollknoten}`) + ', ' + ['u', 'w', 'φ'][z.kontroll_richtung]
         : msg('Knoten mit der größten Verschiebung')))
     return zeilen
@@ -2422,7 +2438,12 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             + (a.stat !== 0 ? ' (' + myFormat(a.modal / a.stat * 100.0, 1, 2) + ' %)' : ''))
     }
     if (z.statik) {
-        if (z.statik.nichtlinear) absatz(msg('Ausgangszustand') + ': ' + z.statik.name + ' ' + msg('(statisch, nichtlinear), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil, die Federn rechnen aus diesem Zustand weiter'))
+        if (z.statik.nichtlinear) {
+            absatz(msg('Ausgangszustand') + ': ' + z.statik.name + ' ' + msg('(statisch, nichtlinear), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil')
+                + (z.fna ? ', ' + msg('die Federn rechnen aus diesem Zustand weiter') : ''))
+            const kette = zv_kette_text()
+            if (kette) absatz(kette)
+        }
         else absatz(msg('Ausgangszustand') + ': ' + z.statik.name + ' ' + msg('(statisch, Th. I. O.), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil'))
     }
     if (z.fna) {

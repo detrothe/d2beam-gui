@@ -1137,6 +1137,32 @@ PRUEFUNGEN.append(('t31c_kriechen_rueckkriechen', 'PDF: Zeitpunkt in der Systemz
                    lambda z: 1.0 if any('t = 18.250 Tage' in r for r in pdf_teil(z)) else 0.0))
 
 
+
+# t32: Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen (Stufe 6b): Dynamik mit dem System am Ende der
+#      Kette; Sprung ohne Dämpfung: max = statisch + 2 F/k bei t = π/ω (Kommentare in modelle.py)
+_KV = 'Extremwerte der Knotenverschiebungen'
+for _m, _liste in (
+        ('t32a_zv_bau_spriesse', ((_KV, ('2', 'w [mm]'), 'stat.', 4.4444, 0.0006), (_KV, ('2', 'w [mm]'), 'max', 13.3331, 0.0015),
+                                  (_KV, ('2', 'w [mm]'), 't [s]', 0.209, 0.0006),
+                                  ('Extremwerte der Lagerreaktionen', ('1', 'My [kNm]'), 'stat.', -40.0, 0.006),
+                                  ('Extremwerte der Lagerreaktionen', ('1', 'My [kNm]'), 'min', -120.0, 0.006))),
+        ('t32b_zv_bau_lager_entfernt', ((_KV, ('2', 'w [mm]'), 'stat.', 1.3889, 0.0006), (_KV, ('2', 'w [mm]'), 'max', 2.5, 0.0015),
+                                        (_KV, ('2', 'w [mm]'), 't [s]', 0.0740, 0.0006))),
+        ('t32c_zv_kriechen', ((_KV, ('2', 'w [mm]'), 'stat.', 4.2916, 0.0006), (_KV, ('2', 'u [mm]'), 'max', 16.840, 0.006),
+                              (_KV, ('2', 'u [mm]'), 't [s]', 0.288, 0.0006))),
+        ('t32d_zv_bau_noch_nicht_eingebaut', ((_KV, ('2', 'w [mm]'), 'stat.', 4.4444, 0.0006), (_KV, ('2', 'w [mm]'), 'max', 13.3331, 0.0015),
+                                              (_KV, ('2', 'w [mm]'), 't [s]', 0.209, 0.0006)))):
+    for _titel, _schl, _sp, _soll, _tol in _liste:
+        PRUEFUNGEN.append((_m, f'{_titel} {_schl[0]} {_schl[1]}: {_sp}', _soll, _tol,
+                           lambda z, ti=_titel, sc=_schl, sp=_sp: zv_spalte(z, ti, sc, sp)))
+for _m, _text in (('t32a_zv_bau_spriesse', '## Eigenformen und Zeitverlauf mit dem System am Ende der Kette (System der Bauphase: ausgebaut: Stäbe 2)'),
+                  ('t32b_zv_bau_lager_entfernt', '## Eigenformen und Zeitverlauf mit dem System am Ende der Kette (System der Bauphase: ohne Lager: Knoten 3)'),
+                  ('t32c_zv_kriechen', '## Kriechen und Schwinden bis t = 140 Tage nach Beginn der Kette'),
+                  ('t32d_zv_bau_noch_nicht_eingebaut', '## Eigenformen und Zeitverlauf mit dem System am Ende der Kette (System der Bauphase: noch nicht eingebaut: Stäbe 2)')):
+    PRUEFUNGEN.append((_m, 'Text: ' + _text[3:40] + ' …', 1.0, 0.0, lambda z, t=_text: 1.0 if t in z else 0.0))
+PRUEFUNGEN.append(('t32a_zv_bau_spriesse', 'PDF: Ausgangszustand nichtlinear mit System am Ende der Kette', 1.0, 0.0,
+                   lambda z: 1.0 if any('Ausgangszustand: Kombination 2 (statisch, nichtlinear)' in r for r in pdf_zeilen(z)) else 0.0))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner
