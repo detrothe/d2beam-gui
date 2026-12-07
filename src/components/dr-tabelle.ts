@@ -43,6 +43,26 @@ export function spaltenbreiten_setzen(root: ParentNode, daten: unknown): void {
    root.querySelectorAll('dr-tabelle').forEach((el: any) => el.set_spaltenbreiten?.(liste[el.id]));
 }
 
+/** Eintrag einer Auswahlspalte (typs 'auswahl'): gespeicherter Wert und angezeigter Text. */
+export interface AuswahlEintrag { wert: string; text: string; }
+
+type Zellelement = HTMLInputElement | HTMLSelectElement;
+
+/** Wert eines Zellelements als Text; Häkchen (checkbox) liefern 'true' oder 'false'. */
+function wert_lesen(el: Zellelement): string {
+   if (el instanceof HTMLInputElement && el.type === 'checkbox') return el.checked ? 'true' : 'false';
+   return el.value;
+}
+
+/** Wert setzen; ein Häkchen ist gesetzt bei 'true', '1', 'ja', 'x' (Groß-/Kleinschreibung egal). */
+function wert_setzen(el: Zellelement, wert: string): void {
+   if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+      el.checked = ['true', '1', 'ja', 'x', 'yes'].includes(String(wert).trim().toLowerCase());
+   } else {
+      el.value = wert;
+   }
+}
+
 /** Attributwert wie '["No", "x [m]", "z [m]"]' in seine Einträge zerlegen. */
 function parse_liste(wert: string): string[] {
    let s = wert.replace('[', '');
@@ -57,7 +77,15 @@ function parse_liste(wert: string): string[] {
 // Web Component <dr-tabelle>
 // Aufbau im Shadow DOM: <table id="mytable">, Zeile 0 = Überschriften, Spalte 0 = Zeilennummer.
 // Datenzelle: <td id="idtableCell-<zeile>-<spalte>"> mit <input>/<select id="idtable-<zeile>-<spalte>">.
-// Die Projekte lesen und schreiben die Werte direkt über diese Struktur.
+// Die Projekte lesen und schreiben die Werte direkt über diese Struktur oder mit get_wert/set_wert.
+//
+// Spaltentypen (Attribut typs, Spalte 0 = Zeilennummer):
+//   'number', 'text'  Eingabefeld
+//   'select'          Auswahl mit den Querschnittsnamen des Projekts (tabelle_umgebung)
+//   'auswahl'         Auswahl mit fester Liste, gesetzt mit set_auswahl(spalte, eintraege), in jeder Spalte möglich
+//   'checkbox'        Häkchen, Wert 'true'/'false'
+// Ereignis 'zelle-geaendert' (detail: zeile, spalte, wert), wenn der Benutzer einen Wert übernimmt
+// (change, nicht bei jedem Tastendruck) oder das Kontextmenü Werte setzt.
 class DrTabelle extends HTMLElement {
    shadow: any = null;
 
@@ -93,6 +121,8 @@ class DrTabelle extends HTMLElement {
    selection_ended = false;
 
    col_visible: boolean[] = [];   // gibt an, ob Spalte sichtbar ist
+
+   auswahl: Record<number, AuswahlEintrag[]> = {};   // Einträge der Spalten mit typs 'auswahl'
 
    contextMenuLinkClassName = "context-menu__link";
    contextMenuActive = "context-menu--active";
@@ -219,26 +249,34 @@ class DrTabelle extends HTMLElement {
    }
 
    private create_data_cell(row: HTMLTableRowElement, iZeile: number, iSpalte: number) {
-      let el: HTMLInputElement | HTMLSelectElement;
-      if (this.typs[iSpalte] === 'select') {
+      let el: Zellelement;
+      const typ = this.typs[iSpalte];
+      if (typ === 'select' || typ === 'auswahl') {
          el = document.createElement('select');
          el.style.width = '100%';
          el.style.backgroundColor = 'rgb(255,255,255)';
-         for (let i = 0; i < nQuerschnittSets; i++) {
-            const option = document.createElement('option');
-            option.value = option.textContent = get_querschnittRechteck_name(i);
-            el.appendChild(option);
+         if (typ === 'select') {
+            for (let i = 0; i < nQuerschnittSets; i++) {
+               const option = document.createElement('option');
+               option.value = option.textContent = get_querschnittRechteck_name(i);
+               el.appendChild(option);
+            }
+         } else {
+            this.fuelle_auswahl(el, iSpalte);
          }
+      } else if (typ === 'checkbox') {
+         el = document.createElement('input');
+         el.setAttribute('type', 'checkbox');
       } else {
          el = document.createElement('input');
-         el.setAttribute('type', this.typs[iSpalte] === 'text' ? 'text' : 'number');
+         el.setAttribute('type', typ === 'text' ? 'text' : 'number');
          el.style.width = 'inherit';
       }
 
       el.style.border = 'none';
       el.style.borderWidth = '0px';
-      el.style.padding = '5px';
-      el.style.margin = '0px';
+      el.style.padding = typ === 'checkbox' ? '0px' : '5px';
+      el.style.margin = typ === 'checkbox' ? '5px' : '0px';
       el.style.borderRadius = '0px';
       el.style.fontSize = '1rem';
       el.style.color = 'rgb(0,0,0)';
@@ -247,6 +285,7 @@ class DrTabelle extends HTMLElement {
       el.addEventListener('keydown', this.onKeyDown);
       el.addEventListener('input', this.onValueChanged);
       el.addEventListener('change', this.onValueChanged);   // für select / Browser-Autofill
+      el.addEventListener('change', () => this.melde_aenderung(iZeile, iSpalte));
       el.addEventListener('pointerdown', this.onPointerDown);
 
       const cell = row.insertCell(-1);
@@ -260,6 +299,7 @@ class DrTabelle extends HTMLElement {
       cell.id = 'idtableCell-' + iZeile + '-' + iSpalte;
       cell.className = 'input_normal';
       cell.style.fontSize = '1rem';
+      if (typ === 'checkbox') cell.style.textAlign = 'center';
       cell.appendChild(el);
 
       if (iSpalte === this.col_visible.length) this.col_visible.push(true);
@@ -301,7 +341,7 @@ class DrTabelle extends HTMLElement {
       // die eingestellte sein). Abzug: Rand der Zelle, bei Eingabefeldern zusätzlich deren Innenabstand.
       const remPx = this.rem_px();
       const th = griff.parentElement as HTMLElement;
-      const abzug = iSpalte === 0 ? 0 : (this.typs[iSpalte] === 'select' ? 2 : 12);
+      const abzug = iSpalte === 0 ? 0 : (this.ist_auswahl(iSpalte) || this.ist_checkbox(iSpalte) ? 2 : 12);
       const start = (th.getBoundingClientRect().width - abzug) / remPx;
       const startX = ev.clientX;
       let geaendert = false;
@@ -329,6 +369,11 @@ class DrTabelle extends HTMLElement {
       if (iSpalte === 0) {
          this.setze_breite(0, null);   // No-Spalte: automatische Breite
          this.breite_geaendert(0);
+         return;
+      }
+      if (this.ist_checkbox(iSpalte)) {
+         this.setze_breite(iSpalte, 2.5);
+         this.breite_geaendert(iSpalte);
          return;
       }
       const table = this.shadow.getElementById('mytable') as HTMLTableElement;
@@ -588,8 +633,8 @@ class DrTabelle extends HTMLElement {
       for (let i = 1; i < table.rows.length; i++) {
          const zeile: string[] = [];
          for (let j = 1; j < nSpalten; j++) {
-            const child = table.rows[i].cells[j].firstElementChild as HTMLInputElement | HTMLSelectElement | null;
-            zeile.push(child ? child.value : '');
+            const child = table.rows[i].cells[j].firstElementChild as Zellelement | null;
+            zeile.push(child ? wert_lesen(child) : '');
          }
          werte.push(zeile);
       }
@@ -602,8 +647,8 @@ class DrTabelle extends HTMLElement {
       for (let i = 1; i < table.rows.length; i++) {
          const zeile = werte[i - 1];
          for (let j = 1; j < table.rows[i].cells.length; j++) {
-            const child = table.rows[i].cells[j].firstElementChild as HTMLInputElement | HTMLSelectElement | null;
-            if (child) child.value = zeile[j - 1] ?? '';
+            const child = table.rows[i].cells[j].firstElementChild as Zellelement | null;
+            if (child) wert_setzen(child, zeile[j - 1] ?? '');
          }
       }
    }
@@ -709,6 +754,69 @@ class DrTabelle extends HTMLElement {
    }
 
    //---------------------------------------------------------------------------------------------------------------
+   // Spaltentypen, Werte einzelner Zellen, Ereignis bei Änderung
+   //---------------------------------------------------------------------------------------------------------------
+
+   /** Auswahlspalte: Querschnittsnamen (select) oder feste Liste (auswahl) */
+   private ist_auswahl(iSpalte: number): boolean {
+      return this.typs[iSpalte] === 'select' || this.typs[iSpalte] === 'auswahl';
+   }
+
+   private ist_checkbox(iSpalte: number): boolean {
+      return this.typs[iSpalte] === 'checkbox';
+   }
+
+   private zellelement(iZeile: number, iSpalte: number): Zellelement | null {
+      return this.shadow.getElementById('idtable-' + iZeile + '-' + iSpalte);
+   }
+
+   /** Wert einer Zelle als Text (Häkchen: 'true'/'false'); '' wenn es die Zelle nicht gibt. */
+   get_wert(iZeile: number, iSpalte: number): string {
+      const el = this.zellelement(iZeile, iSpalte);
+      return el ? wert_lesen(el) : '';
+   }
+
+   /** Wert einer Zelle setzen (Häkchen: 'true'/'1'/'ja'/'x' = gesetzt); löst kein Ereignis aus. */
+   set_wert(iZeile: number, iSpalte: number, wert: string | number | boolean) {
+      const el = this.zellelement(iZeile, iSpalte);
+      if (el) wert_setzen(el, String(wert));
+   }
+
+   /**
+    * Einträge einer Spalte mit typs 'auswahl' setzen, als Texte oder als {wert, text}
+    * (wert wird gespeichert, text angezeigt, z.B. für Übersetzungen). Darf vor dem Aufbau der Tabelle
+    * aufgerufen werden und gilt auch für später angehängte Zeilen. Gewählte Werte bleiben erhalten,
+    * soweit es sie in der neuen Liste noch gibt, sonst wird der erste Eintrag gewählt.
+    */
+   set_auswahl(iSpalte: number, eintraege: (string | AuswahlEintrag)[]) {
+      this.auswahl[iSpalte] = eintraege.map((e) => typeof e === 'string' ? { wert: e, text: e } : e);
+      for (let iZeile = 1; iZeile <= Number(this.nZeilen); iZeile++) {
+         const el = this.zellelement(iZeile, iSpalte);
+         if (el instanceof HTMLSelectElement) this.fuelle_auswahl(el, iSpalte);
+      }
+   }
+
+   private fuelle_auswahl(el: HTMLSelectElement, iSpalte: number) {
+      const alt = el.value;
+      el.replaceChildren(...(this.auswahl[iSpalte] ?? []).map((e) => {
+         const option = document.createElement('option');
+         option.value = e.wert;
+         option.textContent = e.text;
+         return option;
+      }));
+      if (Array.from(el.options).some((o) => o.value === alt)) el.value = alt;
+   }
+
+   /** Ereignis 'zelle-geaendert' für eine vom Benutzer oder Kontextmenü geänderte Zelle */
+   private melde_aenderung(iZeile: number, iSpalte: number) {
+      this.dispatchEvent(new CustomEvent('zelle-geaendert', {
+         detail: { zeile: iZeile, spalte: iSpalte, wert: this.get_wert(iZeile, iSpalte) },
+         bubbles: true,
+         composed: true,
+      }));
+   }
+
+   //---------------------------------------------------------------------------------------------------------------
    // Auswahlspalten (select) mit den Querschnittsnamen des Projekts
    //---------------------------------------------------------------------------------------------------------------
 
@@ -766,13 +874,15 @@ class DrTabelle extends HTMLElement {
 
       for (let iZeile = 1; iZeile < nZeilen; iZeile++) {
          for (let iSpalte = 1; iSpalte < nSpalten; iSpalte++) {
-            const child = table.rows[iZeile].cells[iSpalte].firstElementChild as HTMLInputElement | HTMLSelectElement | null;
+            const child = table.rows[iZeile].cells[iSpalte].firstElementChild as Zellelement | null;
             if (!child) continue;
 
-            if (child instanceof HTMLSelectElement) {
-               child.replaceChildren();      // alle Options entfernen, unabhängig von nQuerschnittSets
+            if (this.typs[iSpalte] === 'select') {
+               (child as HTMLSelectElement).replaceChildren();   // alle Options entfernen, unabhängig von nQuerschnittSets
+            } else if (child instanceof HTMLSelectElement) {
+               child.selectedIndex = child.options.length > 0 ? 0 : -1;   // auswahl: erster Eintrag
             } else {
-               child.value = '';
+               wert_setzen(child, '');
             }
          }
       }
@@ -788,7 +898,7 @@ class DrTabelle extends HTMLElement {
       for (let i = 1; i <= this.nZeilen; i++) {
          for (let j = 1; j <= this.nSpalten; j++) {
             const el = tabelle.rows[i].cells[j].firstElementChild;
-            if (this.typs[j] === 'select') el.style.backgroundColor = 'rgb(255,255,255)';
+            if (this.ist_auswahl(j)) el.style.backgroundColor = 'rgb(255,255,255)';
             el.className = 'input_normal';
          }
       }
@@ -807,7 +917,7 @@ class DrTabelle extends HTMLElement {
       for (let i = rowStart; i <= rowEnd; i++) {
          for (let j = colStart; j <= colEnd; j++) {
             const el = tabelle.rows[i].cells[j].firstElementChild;
-            if (this.typs[j] === 'select') el.style.backgroundColor = 'rgb(255,165,0)';
+            if (this.ist_auswahl(j)) el.style.backgroundColor = 'rgb(255,165,0)';
             el.className = 'input_select';
          }
       }
@@ -893,8 +1003,12 @@ class DrTabelle extends HTMLElement {
          case 'Enter': {
             ev.preventDefault();
             if (zeile + 1 < this.nTabRow) {
-               // select-Option bisher nur in Spalte 1
-               this.focusCell(zeile + 1, this.typs[1] === 'select' ? 2 : 1);
+               // erste sichtbare Spalte mit Eingabefeld (Auswahl und Häkchen überspringen)
+               let ziel = 1;
+               for (let j = 1; j < this.nTabCol; j++) {
+                  if (this.col_visible[j] !== false && !this.ist_auswahl(j) && !this.ist_checkbox(j)) { ziel = j; break; }
+               }
+               this.focusCell(zeile + 1, ziel);
             }
             return;
          }
@@ -992,7 +1106,7 @@ class DrTabelle extends HTMLElement {
       }
 
       const myArray = inputId.split('-');
-      this.firtstWert = ev.target.value;
+      this.firtstWert = wert_lesen(ev.target);
 
       this.firstRowIndex = Number(myArray[1]);
       this.firstColIndex = Number(myArray[2]);
@@ -1074,13 +1188,18 @@ class DrTabelle extends HTMLElement {
          const nZeilen = tabelle.rows.length;
          const nSpalten = tabelle.rows[0].cells.length;
          const input = (i: number, j: number) => tabelle.rows[i].cells[j].firstElementChild as any;
+         const setze = (i: number, j: number, wert: string) => {
+            wert_setzen(input(i, j), wert);
+            this.melde_aenderung(i, j);
+         };
+         const zaehlbar = (j: number) => !this.ist_auswahl(j) && !this.ist_checkbox(j);
 
          if (action === "copyFirst") {
             // Wert der zuerst angeklickten Zelle in alle markierten Zellen
             const wert = this.firtstWert;
             for (let i = 1; i < nZeilen; i++) {
                for (let j = 1; j < nSpalten; j++) {
-                  if (this.col_visible[j] && input(i, j).className === 'input_select') input(i, j).value = wert.toString();
+                  if (this.col_visible[j] && input(i, j).className === 'input_select') setze(i, j, wert.toString());
                }
             }
             berechnungErforderlich(true);
@@ -1089,11 +1208,11 @@ class DrTabelle extends HTMLElement {
             // Werte der zuerst angeklickten Zeile in alle markierten Zeilen
             const row = this.startRowIndex;
             const value = [];
-            for (let j = 1; j < nSpalten; j++) value.push(input(row, j).value);
+            for (let j = 1; j < nSpalten; j++) value.push(wert_lesen(input(row, j)));
 
             for (let i = 1; i < nZeilen; i++) {
                for (let j = 1; j < nSpalten; j++) {
-                  if (this.col_visible[j] && input(i, j).className === 'input_select') input(i, j).value = value[j - 1].toString();
+                  if (this.col_visible[j] && input(i, j).className === 'input_select') setze(i, j, value[j - 1].toString());
                }
             }
             berechnungErforderlich(true);
@@ -1106,8 +1225,8 @@ class DrTabelle extends HTMLElement {
 
             for (let i = 1; i < nZeilen; i++) {
                for (let j = 1; j < nSpalten; j++) {
-                  if (this.col_visible[j] && this.typs[j] !== 'select' && input(i, j).className === 'input_select') {
-                     input(i, j).value = (value[j - 1]++).toString();
+                  if (this.col_visible[j] && zaehlbar(j) && input(i, j).className === 'input_select') {
+                     setze(i, j, (value[j - 1]++).toString());
                   }
                }
             }
@@ -1128,9 +1247,9 @@ class DrTabelle extends HTMLElement {
 
             for (let i = 1; i < nZeilen; i++) {
                for (let j = 1; j < nSpalten; j++) {
-                  if (this.col_visible[j] && this.typs[j] !== 'select' && input(i, j).className === 'input_select') {
+                  if (this.col_visible[j] && zaehlbar(j) && input(i, j).className === 'input_select') {
                      const zahl = (Number(value[j - 1]) as any).toPrecision(12) * 1;
-                     input(i, j).value = zahl.toString();
+                     setze(i, j, zahl.toString());
                      value[j - 1] += delta[j - 1];
                   }
                }
@@ -1142,7 +1261,7 @@ class DrTabelle extends HTMLElement {
             const deutsch = Intl.NumberFormat().resolvedOptions().locale.split("-")[0] === 'de';
             const newLine = Detect.OS === 'Windows' ? "\r\n" : "\n";
             const formatiert = (i: number, j: number) => {
-               const wert = input(i, j).value;
+               const wert = wert_lesen(input(i, j));
                return deutsch ? wert.replace('.', ',') : wert;
             };
 
@@ -1172,13 +1291,14 @@ class DrTabelle extends HTMLElement {
             const row = Number(this.startRowIndex);
             const col = Number(this.startColIndex);
 
-            navigator.clipboard.readText().then(function (clipText) {
+            navigator.clipboard.readText().then((clipText) => {
                const zeilen = clipText.split(newLine);
                for (let i = 0; i < zeilen.length - 1; i++) {
                   const zeile = zeilen[i].split("\t");
                   for (let j = 0; j < zeile.length; j++) {
                      if ((row + i) < nZeilen && (col + j) < nSpalten) {
-                        input(row + i, col + j).value = zeile[j].replace(/,/g, '.');
+                        // Dezimalkomma ersetzen (wie bisher auch in Textspalten), nicht in Auswahlspalten
+                        setze(row + i, col + j, zaehlbar(col + j) ? zeile[j].replace(/,/g, '.') : zeile[j]);
                      }
                   }
                }
