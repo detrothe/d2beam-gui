@@ -1146,6 +1146,22 @@ Kombinationen (z. B. „Wind“ = K8, K9), je Stab mit zugehörigen Werten. Spä
 - Noch nicht: die eigenen Lasten getrennt je Lastfall speichern und frei mit Faktoren kombinieren (EC 0,
   $\pm E$) – das kommt mit Stufe 7 bzw. dem Antwortspektrum; die Erkennung `linear(k)` ist dafür die Grundlage.
 
+### Umsetzung Faktor am Bauablauf (8. Dezember 2026)
+
+- Im Dialog der Kombination bei Ausgangszustand „Bauablauf, Ende von B$k$“ das Feld *Faktor auf die Lasten des
+  Bauablaufs* (Standard 1, größer null), Datei: `faktor_bau` in `kombination_nl`. In der Übersicht „Bauablauf, Ende
+  von B$k$ (Faktor 1.35)“, im Protokoll der Kombination „Lasten des Bauablaufs mit Faktor 1,35“.
+- Rechnung: Der Faktor gehört zur ersten Kombination der Kette nach den Phasen (auch bei „Ende von K$j$“ dahinter).
+  Die Lastfaktoren der Phasen B1 … B$k$ werden für diese Kette damit multipliziert (auch Schiefstellung und
+  Stabvorverformungen aus der Gesamtlast). Gesichert wird je Phase **und Faktor**: Die erste Kombination mit 1,35
+  rechnet den Bauablauf mit 1,35 und sichert dabei jede Phase, weitere Kombinationen mit 1,35 setzen dort fort (und
+  werden, wenn linear, überlagert). Ohne Sicherung bleibt nur, wenn die Kombination einen eigenen Kontrollknoten hat.
+- Kriechen im Bauablauf läuft mit den vergrößerten Lasten mit (der Faktor wirkt auf alles, was im Bauablauf
+  passiert). Mit Kategorien (Stufe 7) wird daraus $\gamma_G$ / $\gamma_Q$ getrennt.
+- Eine Kombination ohne eigene Lastfälle ist jetzt erlaubt, wenn sie einen Ausgangszustand hat (z. B. „1,35 ×
+  Bauablauf“ allein, später Kriechen bis $t = \infty$).
+- Test t30h: $M_B = 1{,}35 \cdot (-45) + 1{,}5 \cdot (-22{,}5) = -94{,}5$ kNm, $1{,}35 \cdot (-45) = -60{,}75$ kNm.
+
 ### Kriechen bis $t = \infty$
 
 - Eingabe: im Dialog der Kombination (und der Phase) bei *Dauer* zusätzlich ein Häkchen „bis $t = \infty$“.
@@ -1327,7 +1343,7 @@ Neue Version 7:
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 bis 3 umgesetzt (t29) |
 | 6a | Bauzustände ohne Zeiteffekte: Stabzustand mit gespeicherten Kräften, Ein-/Ausbau von Stäben, Lagern, Gelenken, Einbau-Modi mit Versatz (Abschnitt „Bauzustände“) | t30a–f, Rahmen nach Rahmig |
 | 6b | Kriechen und Schwinden in Zeitschritten (EC 2, Trapezregel, Schritte nach $\Delta\varphi$), wahlweise $E(t)$ | t31a–e, Beispiele der Masterarbeit |
-| 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen, Schritt 2 Zustand sichern/laden und lineare Überlagerung – umgesetzt (8.12.2026); Faktor am Bauablauf (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
+| 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen, Schritt 2 Zustand sichern/laden, lineare Überlagerung und Faktor am Bauablauf – umgesetzt (8.12.2026); offen: Kriechen bis $t = \infty$ (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
 | 6d | Umhüllende über gewählte Kombinationen (sich ausschließende Einwirkungen) | Handrechnung max/min |
 | 7 | Lastfall-Kategorien nach EC 0 ($\psi$, Gruppe, Masse), Faktoren nach EC 0, Massen aus Lasten für Dynamik/EC 8 (Abschnitt „Lastfall-Kategorien“), nach 6c | Kombinationen von Hand nachgerechnet; Eigenfrequenz Einmassenschwinger mit Masse aus Last |
 

@@ -885,8 +885,9 @@ function check_input() {
         for (let j = 0; j < nlastfaelle; j++) {
             if (kombiTabelle[i][j] != 0.0) anzahl++;
         }
-        // Bauphase ohne Lasten (nur Systemänderung, z. B. Sprieße ausbauen) ist erlaubt
-        if (anzahl === 0 && !get_komb_r(i).bauphase) { write(msg(str`An ${komb_titel(i)} ist kein Lastfall beteiligt`)); fehler++; }
+        // Bauphase ohne Lasten (nur Systemänderung, z. B. Sprieße ausbauen) ist erlaubt, ebenso eine Kombination mit
+        // Ausgangszustand (z. B. Bauablauf mit Faktor, Kriechen nach dem Bauablauf)
+        if (anzahl === 0 && !get_komb_r(i).bauphase && !(get_komb_r(i).ausgangszustand > 0)) { write(msg(str`An ${komb_titel(i)} ist kein Lastfall beteiligt`)); fehler++; }
     }
 
     if (maxU_node < 0) { write(msg('Tab Vorverformungen, Schiefstellung: Knotennummer muss >= 0 sein')) }
@@ -5350,7 +5351,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
         }
 
         for (let j = 0; j < nlastfaelle; j++) f_fest[j] += lam * kombi_eingabe[k][j]
-        if (letztes && grund === '') sicherung?.sichern(k, { f_fest: [...f_fest], schritte: structuredClone(erg.schritte), kn, kr, ieq_k })
+        if (grund === '') sicherung?.sichern(k, { f_fest: [...f_fest], schritte: structuredClone(erg.schritte), kn, kr, ieq_k })
         if (letztes) {
             erg.lambda_ende = lam
             erg.abbruch = grund
@@ -5646,25 +5647,30 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     }
     // Stufe 6c, Schritt 2: Zustand am Ende jeder Bauphase sichern; Kombinationen und spätere Phasen laden ihn,
     // statt den Bauablauf neu zu rechnen (nur bei der Rechnung aller Kombinationen, nicht nur_komb)
-    const bau_gesichert = new Map<number, {
+    const bau_gesichert = new Map<string, {
         el: any[], u: number[], u_gesamt: number[], U_total: number[], R_internal: number[], u_last: number[],
         bezug: Map<number, [number, number]>, kr_zeit: number, kr_schritte: number, it_global: number, ls: TBauSicherungLs
     }>()
-    const bau_sicherung = (iKomb: number): TBauSicherung | undefined => {
+    // Schlüssel: Phase und Faktor auf den Bauablauf. Gesichert wird am Ende jeder Phase der Kette, auch in der Kette
+    // einer Kombination (Faktor ≠ 1), außer die Kombination hat einen eigenen Kontrollknoten (dann wäre der
+    // Kontrollknoten der Schritttabelle ein anderer als in der Rechnung der Phase selbst)
+    const bau_schluessel = (k: number, faktor: number) => k + '|' + faktor
+    const bau_sicherung = (iKomb: number, faktor: number): TBauSicherung | undefined => {
         if (!bau || nur_komb > 0) return undefined
         return {
             sichern: (k, ls) => {
-                if (k >= nbau_r || k !== iKomb - 1) return
+                if (k >= nbau_r || bau_gesichert.has(bau_schluessel(k, faktor))) return
+                if (k !== iKomb - 1 && (kontrollknoten_index[iKomb - 1] ?? -1) >= 0) return
                 const memo = new Map<any, any>()
-                bau_gesichert.set(k, {
+                bau_gesichert.set(bau_schluessel(k, faktor), {
                     el: el.map((e: any) => zustand_kopie(e, memo)), u: [...u], u_gesamt: [...u_gesamt], U_total: [...U_total],
                     R_internal: [...R_internal], u_last: [...u_last], bezug: zustand_kopie(bau_bezug), kr_zeit,
-                    kr_schritte: kr_zeit_komb[k]?.schritte ?? 0, it_global, ls
+                    kr_schritte: kr_zeit_komb[iKomb - 1]?.schritte ?? 0, it_global, ls
                 })
             },
             laden: (glieder) => {
                 for (let gi = glieder.length - 2; gi >= 0; gi--) {
-                    const z = bau_gesichert.get(glieder[gi])
+                    const z = bau_gesichert.get(bau_schluessel(glieder[gi], faktor))
                     if (!z) continue
                     const memo = new Map<any, any>()
                     for (let ie = 0; ie < el.length; ie++) zustand_laden(el[ie], z.el[ie], memo)
@@ -6188,8 +6194,12 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         const trivial = glieder.length === 1 && ist_standard(get_komb_r(iKomb - 1)) && !gestaffelt && kr_el.length === 0
         const zeile = kombiTabelle[iKomb - 1]
         const setze = (f: number[]) => { for (let j = 0; j < nlastfaelle; j++) zeile[j] = f[j] }
+        // Faktor auf den Bauablauf (Stufe 6c): trägt die erste Kombination der Kette nach den Bauphasen
+        const k_nach_bau = glieder.find((k) => k >= nbau_r)
+        const faktor_bau = glieder[0] < nbau_r && k_nach_bau !== undefined ? get_komb_r(k_nach_bau).faktor_bau : 1.0
+        const ke = faktor_bau === 1.0 ? kombi_eingabe : kombi_eingabe.map((z, k) => k < nbau_r ? z.map((v) => v * faktor_bau) : z)
         const f_ges = new Array(nlastfaelle).fill(0.0)
-        for (const k of glieder) for (let j = 0; j < nlastfaelle; j++) f_ges[j] += kombi_eingabe[k][j]
+        for (const k of glieder) for (let j = 0; j < nlastfaelle; j++) f_ges[j] += ke[k][j]
         stabvorverformung_komb_berechnen(iKomb - 1, f_ges)
 
         it_global = 0
@@ -6220,8 +6230,8 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             }
             if (gestaffelt) innere_kraefte(iKomb)
 
-        const erg = laststeigerung_rechnen(iKomb, glieder, kombi_eingabe, setze, iteriere, innere_kraefte, u, u_gesamt,
-                gestaffelt ? bau_anwenden : undefined, gestaffelt ? bau_sicherung(iKomb) : undefined)
+        const erg = laststeigerung_rechnen(iKomb, glieder, ke, setze, iteriere, innere_kraefte, u, u_gesamt,
+                gestaffelt ? bau_anwenden : undefined, gestaffelt ? bau_sicherung(iKomb, faktor_bau) : undefined)
             abbruch_text = erg.abbruch_text
             laststeigerung[iKomb - 1] = erg.ergebnis
             eps_disp = 0.0; eps_force = 0.0     // Meldungen stehen in der Schritttabelle
@@ -6303,6 +6313,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         if (!trivial) {
             const ls = laststeigerung[iKomb - 1]
             if (ls) write(msg('Laststeigerung') + ': ' + ls.schritte.length + ' ' + msg('Schritte') + ', λ = ' + myFormat(ls.lambda_ende, 3, 4))
+            if (faktor_bau !== 1.0) write(msg('Lasten des Bauablaufs mit Faktor') + ' ' + myFormat(faktor_bau, 2, 3))
             if (ls && (ls.linear_aus ?? -1) >= 0) write(msg(str`Linear überlagert: Zustand am Ende von ${komb_titel(ls.linear_aus!)} und lineare Rechnung der eigenen Lasten am System dieser Bauphase (eine Laststufe)`))
             if (abbruch_text !== '') write(abbruch_text)
         } else if (eps_disp < epsDisp_tol) {

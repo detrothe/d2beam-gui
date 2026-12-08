@@ -25,6 +25,7 @@ export class drKombinationNL extends LitElement {
    @state() private aufbringen: Aufbringen = 'voll';
    @state() private index = 0;                   // Kombination im Dialog (0-basiert)
    @state() private nbau = 0;                    // Anzahl Bauphasen (Zeilen der Tabelle „Bauablauf“) beim Öffnen
+   @state() private ausgang_bau = false;         // Ausgangszustand im Bauablauf gewählt (Faktor zeigen)
 
    private zeilen_alt: string[][] = [];          // Inhalt der Kombinationstabelle beim letzten Abgleich
 
@@ -161,12 +162,16 @@ export class drKombinationNL extends LitElement {
                <tr>
                   <td>${msg('Ausgangszustand')}</td>
                   <td>
-                     <select id="id_ausgang">
+                     <select id="id_ausgang" @change=${this._ausgang_geaendert}>
                         <option value="0">${msg('unbelastet')}</option>
                         ${Array.from({ length: this.nbau }, (_, j) => html`<option value=${'b' + (j + 1)}>${msg('Bauablauf, Ende von')} B${j + 1}</option>`)}
                         ${Array.from({ length: this.index }, (_, j) => html`<option value=${j + 1}>${msg('Ende von')} K${j + 1}</option>`)}
                      </select>
                   </td>
+               </tr>
+               <tr ?hidden=${!this.ausgang_bau}>
+                  <td>${msg('Faktor auf die Lasten des Bauablaufs')}</td>
+                  <td><input type="text" id="id_faktor_bau" style="width: 6rem" /></td>
                </tr>
                <tr>
                   <td>${msg('Lasten aufbringen')}</td>
@@ -224,6 +229,7 @@ export class drKombinationNL extends LitElement {
             </table>
             <p class="hinweis">
                ${msg('Ausgangszustand „Bauablauf, Ende von Bk“: die Kombination setzt den Bauablauf am Ende der Bauphase Bk fort, mit dem System dieser Phase. Ohne Ausgangszustand im Bauablauf rechnet sie am Endsystem (ohne ausgebaute Stäbe).')}
+               ${msg('Faktor: alle Lastfaktoren der Bauphasen B1 … Bk werden damit multipliziert (z. B. 1,35 für die Tragfähigkeit). Der Bauablauf wird dafür einmal mit diesem Faktor gerechnet, Kombinationen mit demselben Faktor setzen ihn fort.')}
             </p>
             <p class="hinweis">
                ${msg('Dauer: Zeit in Tagen, die nach dem Aufbringen der Lasten dieser Kombination vergeht, bevor die nächste Kombination der Kette beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl der Lastspannungen je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.')}
@@ -261,6 +267,8 @@ export class drKombinationNL extends LitElement {
       await this.updateComplete;
       this._el<HTMLSelectElement>('id_ausgang').value = k.ausgang_bau > 0 && k.ausgang_bau <= this.nbau ? 'b' + k.ausgang_bau
          : String(k.ausgangszustand < i + 1 ? k.ausgangszustand : 0);
+      this.ausgang_bau = this._el<HTMLSelectElement>('id_ausgang').value.startsWith('b');
+      this._el<HTMLInputElement>('id_faktor_bau').value = String(k.faktor_bau);
       this._el<HTMLSelectElement>('id_aufbringen').value = k.aufbringen;
       this._el<HTMLInputElement>('id_n').value = String(k.n_schritte);
       this._el<HTMLInputElement>('id_dlambda').value = String(k.dlambda);
@@ -281,6 +289,10 @@ export class drKombinationNL extends LitElement {
       return table ? table.rows.length - 1 : 0;
    }
 
+   private _ausgang_geaendert() {
+      this.ausgang_bau = this._el<HTMLSelectElement>('id_ausgang').value.startsWith('b');
+   }
+
    private _aufbringen_geaendert() {
       this.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as Aufbringen;
    }
@@ -291,6 +303,8 @@ export class drKombinationNL extends LitElement {
       const ausgang = this._el<HTMLSelectElement>('id_ausgang').value;
       neu.ausgang_bau = ausgang.startsWith('b') ? Number(ausgang.slice(1)) : 0;
       neu.ausgangszustand = ausgang.startsWith('b') ? 0 : Number(ausgang);
+      neu.faktor_bau = neu.ausgang_bau > 0 ? zahl('id_faktor_bau') : 1.0;
+      if (!(neu.faktor_bau > 0)) { alertdialog('ok', msg('Der Faktor auf den Bauablauf muss größer als null sein.')); return; }
       neu.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as Aufbringen;
       neu.n_schritte = Math.round(zahl('id_n'));
       neu.dlambda = zahl('id_dlambda');

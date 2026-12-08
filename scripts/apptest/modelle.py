@@ -728,6 +728,20 @@ for _lf, _q in ((1, 10.0), (2, 10.0), (3, 5.0)):
     for _st in (s1, s2): m.streckenlast(_st, _lf, 0, _q, _q)
 m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a"), knl(), knl(ausgang=2, n=3)]
 m.save("t30g_bau_linear_ueberlagert.d2beam")
+# t30h: Faktor auf den Bauablauf (Stufe 6c): wie t30g, K2 = 1,35 × Bauablauf + 1,5 × Nutzlast (Ausgang B2):
+#       M_B = 1,35·(-45) + 1,5·(-22,5) = -94,5 kNm, B = 1,35·135 + 1,5·37,5 = 238,5 kN; K3 = 1,35 × Bauablauf ohne
+#       eigene Last (setzt den gesicherten Ablauf mit 1,35 fort): M_B = -60,75 kNm, B = 182,25 kN;
+#       K4 = Bauablauf mit 1,0 + Nutzlast: M_B = -67,5 kNm
+m = M("t30h", nlf=3, kombis=[["G1", "1", "", ""], ["G2", "", "1", ""], ["Endsystem", "1", "1", ""], ["ULS", "", "", "1.5"],
+                             ["1,35 G", "", "", ""], ["SLS", "", "", "1"]])
+A = m.knoten(0, 0); B = m.knoten(6, 0); C = m.knoten(12, 0)
+s1 = m.stab(A, B); s2 = m.stab(B, C, gelenk=(0, 0, 1, 0, 0, 0))
+m.lager(A, (1, 1, 0)); m.lager(B, (0, 1, 0)); m.lager(C, (0, 1, 0))
+for _lf, _q in ((1, 10.0), (2, 10.0), (3, 5.0)):
+    for _st in (s1, s2): m.streckenlast(_st, _lf, 0, _q, _q)
+m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a"), knl(),
+                         dict(knl(ausgang=2), faktor_bau=1.35), dict(knl(ausgang=2), faktor_bau=1.35), knl(ausgang=2)]
+m.save("t30h_bau_faktor.d2beam")
 # t30e: Sprieße: Kragarm A(0,0)-B(4,0) (EI = 48000, k1 = 2250 kN/m) mit Fachwerkstab B-C(4,3) (EA = 3000 kN, k2 = 1000)
 #       als Sprieße, K1: P = 10 kN an B -> N = -10·1000/3250 = -3,077 kN, M_A = 4·6,923 = 27,69 kNm; K2 (Ausgang K1):
 #       Sprieße ausgebaut, ohne neue Last -> ihre Kraft geht auf den Kragarm: M_A = 40 kNm, w_B = 4,444 mm
