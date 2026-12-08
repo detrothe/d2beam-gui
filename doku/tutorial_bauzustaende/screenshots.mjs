@@ -41,6 +41,26 @@ const klick = async (x, y) => {
     await send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 });
 };
 
+// Tabelle (dr-tabelle) als Ausdruck für rect()
+const TAB = (id) => `(() => { const e = __H.getElementById('${id}'); return e.shadowRoot?.querySelector('table') ?? e })()`;
+// Dialog einer Bauphase (Knopf Bk unter der Tabelle Bauablauf), markierte Zeilen, nur Eingabeteil ohne Hilfetexte
+const BA = `__H.getElementById('id_bauablauf').shadowRoot`;
+// Übersicht der Bauphasen, rechts nur so breit wie der Inhalt (Zeilen sind Blöcke über die ganze Breite)
+const LISTE_BAU = `(() => { const sr = ${BA}; const r = __H.getElementById('id_bauablauf').getBoundingClientRect();
+  let rechts = r.x; const w = document.createTreeWalker(sr, NodeFilter.SHOW_TEXT); const rg = document.createRange();
+  while (w.nextNode()) { const n = w.currentNode; if (!n.textContent.trim() || n.parentElement?.closest('dialog')) continue;
+    rg.selectNodeContents(n); for (const b of rg.getClientRects()) if (b.width > 0) rechts = Math.max(rechts, b.right); }
+  return __rect({ getBoundingClientRect: () => ({ x: r.x, y: r.y, width: rechts - r.x + 10, height: r.height }) }, 10) })()`;
+async function dialog_bau(k, ids, datei) {
+  await ev(`(async () => { const b = Array.from(${BA}.querySelectorAll('sl-button')).find(b => b.textContent.trim() === 'B${k}'); b.click(); await __sleep(900);
+    for (const id of ${JSON.stringify(ids)}) __mark(${BA}.getElementById(id).closest('tr'));
+    return true })()`);
+  await bild(datei, await ev(`(() => { const d = ${BA}.getElementById('dialog_bauphase').getBoundingClientRect();
+    const t = ${BA}.getElementById('id_n').closest('table').getBoundingClientRect();
+    return { x: d.x, y: d.y, width: d.width, height: t.bottom - d.y + 12 } })()`));
+  await ev(`(async () => { ${BA}.getElementById('dialog_bauphase').close(); __unmark(); await __sleep(400); return true })()`);
+}
+
 //--------------------------------------------------------------------------------------------------------------------
 // Beispiel 1: Zweifeldträger aus zwei Fertigteilen
 await laden(`${HIER}/beispiele/bauzustaende_beispiel_1.d2beam`);
@@ -69,24 +89,14 @@ await ev(`(() => { const d = __H.getElementById('id_dialog_stab_eigenschaften').
 await bild(B('stabeigenschaften'), await rect(`document.getElementById('id_haupt').shadowRoot.getElementById('id_dialog_stab_eigenschaften').shadowRoot.getElementById('dialog_stabeigenschaften')`));
 await ev(`(async () => { __walk(document); await __sleep(500); return true })()`);
 
-// Kombinationen: Lastfälle, Kombinationstabelle, Liste „Ausgangszustand und Laststeigerung“
+// Register Kombinationen: Lastfälle, Bauablauf, Kombinationstabelle, Übersicht der Bauphasen, Dialog B2
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1700, deviceScaleFactor: 2, mobile: false });
 await ev(`__tab('tab-kombinationen')`);
-await bild(B('lastfaelle'), await rect(`(() => { const e = __H.getElementById('id_lastfaelle_tabelle'); return e.shadowRoot?.querySelector('table') ?? e })()`, 10));
-await bild(B('kombinationen'), await rect(`(() => { const e = __H.getElementById('id_kombinationen_tabelle'); return e.shadowRoot?.querySelector('table') ?? e })()`, 10));
-await bild(B('liste_nl'), await rect(`__H.getElementById('id_kombination_nl')`, 10));
-const NL = `__H.getElementById('id_kombination_nl').shadowRoot`;
-for (const k of [1, 2]) {
-  await ev(`(async () => { const b = Array.from(${NL}.querySelectorAll('sl-button')).find(b => b.textContent.trim() === 'K${k}'); b.click(); await __sleep(900);
-    const d = ${NL}; for (const id of ['id_ausgang', 'id_bauphase'${k === 2 ? ", 'id_gelenk_zu'" : ''}]) __mark(d.getElementById(id).closest('tr'));
-    return true })()`);
-  // nur der Eingabeteil (Überschrift bis Tabellenende), ohne die Hilfetexte
-  const r = await ev(`(() => { const d = ${NL}.getElementById('dialog_kombination_nl').getBoundingClientRect();
-    const t = ${NL}.getElementById('id_ausgang').closest('table').getBoundingClientRect();
-    return { x: d.x, y: d.y, width: d.width, height: t.bottom - d.y + 12 } })()`);
-  await bild(B(`dialog_k${k}`), r);
-  await ev(`(async () => { ${NL}.getElementById('dialog_kombination_nl').close(); __unmark(); await __sleep(400); return true })()`);
-}
+await bild(B('lastfaelle'), await rect(TAB('id_lastfaelle_tabelle'), 10));
+await bild(B('bauablauf'), await rect(TAB('id_bauablauf_tabelle'), 10));
+await bild(B('kombinationen'), await rect(TAB('id_kombinationen_tabelle'), 10));
+await bild(B('liste_bau'), await ev(LISTE_BAU));
+await dialog_bau(2, ['id_gelenk_zu'], B('dialog_b2'));
 
 // Rechnen, Hinweis im Protokoll
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 2, mobile: false });
@@ -111,10 +121,10 @@ const zeige = async (wert, zuwachs, name, B) => {
   await ev(`(async () => { const hb = __cp().getElementById('id_header_button'); if (hb.getAttribute('aria-expanded') !== 'true') { hb.click(); await __sleep(400); } return true })()`);
 };
 const opt = sel.split(' | ').map(t => t.split('=')[0]);
-await zeige(opt[0], false, 'ergebnis_k1', B);
-await zeige(opt[1], false, 'ergebnis_k2', B);
-await zeige(opt[1], true, 'ergebnis_k2_zuwachs', B);
-await zeige(opt[2], false, 'ergebnis_k3', B);
+await zeige(opt[0], false, 'ergebnis_b1', B);
+await zeige(opt[1], false, 'ergebnis_b2', B);
+await zeige(opt[1], true, 'ergebnis_b2_zuwachs', B);
+await zeige(opt[2], false, 'ergebnis_k1', B);
 
 //--------------------------------------------------------------------------------------------------------------------
 // Beispiel 2: Kragträger mit Sprieße
@@ -147,18 +157,12 @@ await bild(B2('stabeigenschaften'), await ev(`(() => { const d = __H.getElementB
   return { x: dl.x, y: dl.y, width: dl.width, height: (t.height > 0 ? t.top : dl.bottom) - dl.y + 8 } })()`));
 await ev(`(async () => { __unmark(); __walk(document); await __sleep(500); return true })()`);
 
-// Kombinationen und Dialog K2
+// Bauablauf und Dialog B2
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1700, deviceScaleFactor: 2, mobile: false });
 await ev(`__tab('tab-kombinationen')`);
-await bild(B2('kombinationen'), await rect(`(() => { const e = __H.getElementById('id_kombinationen_tabelle'); return e.shadowRoot?.querySelector('table') ?? e })()`, 10));
-await bild(B2('liste_nl'), await rect(`__H.getElementById('id_kombination_nl')`, 10));
-await ev(`(async () => { const b = Array.from(${NL}.querySelectorAll('sl-button')).find(b => b.textContent.trim() === 'K2'); b.click(); await __sleep(900);
-  const d = ${NL}; for (const id of ['id_ausgang', 'id_bauphase', 'id_stab_aus']) __mark(d.getElementById(id).closest('tr'));
-  return true })()`);
-await bild(B2('dialog_k2'), await ev(`(() => { const d = ${NL}.getElementById('dialog_kombination_nl').getBoundingClientRect();
-  const t = ${NL}.getElementById('id_ausgang').closest('table').getBoundingClientRect();
-  return { x: d.x, y: d.y, width: d.width, height: t.bottom - d.y + 12 } })()`));
-await ev(`(async () => { ${NL}.getElementById('dialog_kombination_nl').close(); __unmark(); await __sleep(400); return true })()`);
+await bild(B2('bauablauf'), await rect(TAB('id_bauablauf_tabelle'), 10));
+await bild(B2('liste_bau'), await ev(LISTE_BAU));
+await dialog_bau(2, ['id_stab_aus'], B2('dialog_b2'));
 
 // Rechnen und Ergebnisse
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 2, mobile: false });
@@ -178,10 +182,10 @@ const zeige2 = async (wert, zuwachs, name) => {
   await bild(B2(name), { x: 0, y: 50, width: 1280, height: 570 });
   await ev(`(async () => { const hb = __cp().getElementById('id_header_button'); if (hb.getAttribute('aria-expanded') !== 'true') { hb.click(); await __sleep(400); } return true })()`);
 };
-await zeige2(opt2[0], false, 'ergebnis_k1');
-await zeige2(opt2[1], false, 'ergebnis_k2');
-await zeige2(opt2[1], true, 'ergebnis_k2_zuwachs');
-await zeige2(opt2[2], false, 'ergebnis_k3');
+await zeige2(opt2[0], false, 'ergebnis_b1');
+await zeige2(opt2[1], false, 'ergebnis_b2');
+await zeige2(opt2[1], true, 'ergebnis_b2_zuwachs');
+await zeige2(opt2[2], false, 'ergebnis_k1');
 
 //--------------------------------------------------------------------------------------------------------------------
 // Beispiel 3: zweistöckiger Rahmen, Schalung als Lasten
@@ -193,16 +197,10 @@ await bild(B3('system'), { x: 0, y: 50, width: 1280, height: 950 });
 
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1700, deviceScaleFactor: 2, mobile: false });
 await ev(`__tab('tab-kombinationen')`);
-await bild(B3('lastfaelle'), await rect(`(() => { const e = __H.getElementById('id_lastfaelle_tabelle'); return e.shadowRoot?.querySelector('table') ?? e })()`, 10));
-await bild(B3('kombinationen'), await rect(`(() => { const e = __H.getElementById('id_kombinationen_tabelle'); return e.shadowRoot?.querySelector('table') ?? e })()`, 10));
-await bild(B3('liste_nl'), await rect(`__H.getElementById('id_kombination_nl')`, 10));
-await ev(`(async () => { const b = Array.from(${NL}.querySelectorAll('sl-button')).find(b => b.textContent.trim() === 'K4'); b.click(); await __sleep(900);
-  const d = ${NL}; for (const id of ['id_ausgang', 'id_bauphase', 'id_stab_ein', 'id_einbau']) { const e = d.getElementById(id); if (e) __mark(e.closest('tr')); }
-  return true })()`);
-await bild(B3('dialog_k4'), await ev(`(() => { const d = ${NL}.getElementById('dialog_kombination_nl').getBoundingClientRect();
-  const t = ${NL}.getElementById('id_ausgang').closest('table').getBoundingClientRect();
-  return { x: d.x, y: d.y, width: d.width, height: t.bottom - d.y + 12 } })()`));
-await ev(`(async () => { ${NL}.getElementById('dialog_kombination_nl').close(); __unmark(); await __sleep(400); return true })()`);
+await bild(B3('lastfaelle'), await rect(TAB('id_lastfaelle_tabelle'), 10));
+await bild(B3('bauablauf'), await rect(TAB('id_bauablauf_tabelle'), 10));
+await bild(B3('liste_bau'), await ev(LISTE_BAU));
+await dialog_bau(4, ['id_stab_ein', 'id_einbau'], B3('dialog_b4'));
 
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 2, mobile: false });
 await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(6000); __walk(document); return true })()`);
@@ -221,8 +219,8 @@ const zeige3 = async (wert, zuwachs, name) => {
   await bild(B3(name), { x: 0, y: 50, width: 1280, height: 950 });
   await ev(`(async () => { const hb = __cp().getElementById('id_header_button'); if (hb.getAttribute('aria-expanded') !== 'true') { hb.click(); await __sleep(400); } return true })()`);
 };
-await zeige3(opt3[2], false, 'ergebnis_k3');
-await zeige3(opt3[3], false, 'ergebnis_k4');
-await zeige3(opt3[5], false, 'ergebnis_k6');
-await zeige3(opt3[6], false, 'ergebnis_k7');
+await zeige3(opt3[2], false, 'ergebnis_b3');
+await zeige3(opt3[3], false, 'ergebnis_b4');
+await zeige3(opt3[5], false, 'ergebnis_b6');
+await zeige3(opt3[6], false, 'ergebnis_k1');
 process.exit(0);
