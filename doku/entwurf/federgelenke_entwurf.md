@@ -1183,6 +1183,20 @@ Kombinationen (z. B. „Wind“ = K8, K9), je Stab mit zugehörigen Werten. Spä
   t31b: 4,0005 / 4,2178 mm) und t31g2 (Bauablauf B1 mit 140 Tagen, dann entlastet bis ∞: Rückkriechen 1,737 mm,
   ohne eigene Last bis ∞: 5,768 mm).
 
+### Übersichtlichkeit: Bauzustände im Tab Haupt (8. Dezember 2026)
+
+- Tab Haupt, **Bauzustände berücksichtigen:** nein / ja, ohne Kriechen und Schwinden / ja, mit Kriechen und
+  Schwinden (`bau_modus` 0/1/2 in `kombination_nl.ts`, Datei: `bauzustaende`; fehlt der Eintrag, wird er aus dem
+  Inhalt bestimmt: Betonparameter oder Dauer → 2, Bauphasen → 1, sonst 0).
+- **nein:** Block Bauablauf im Tab Kombinationen ausgeblendet, kein Ausgang „Bauablauf, Ende von Bk“ in den
+  Dialogen (Kombination, Zeitverlauf), Bedienfeld ohne „Zuwachs der Bauphase“; gerechnet wird ohne Bauphasen
+  (nbau = 0), ein gespeicherter Ausgang im Bauablauf bleibt erhalten.
+- **ohne Kriechen und Schwinden:** Dauer, Δφ und bis $t = \infty$ in den Dialogen und die Betonparameter im
+  Querschnittsdialog ausgeblendet; gerechnet ohne Dauer und ohne Betonparameter (auch kein $E(t)$). Die
+  eingegebenen Werte bleiben erhalten.
+- Außerdem: Tab Vorverformungen nur bei Th. II. O. (wie Tab Dynamik nur bei dynamisch), Knöpfe „Tabelle
+  anpassen“ entfallen (der Zähler ändert die Tabelle sofort, Verkleinern mit Rückgängig).
+
 ## Lastfall-Kategorien, ψ-Werte und Massen (Stufe 7, Entwurf vom 7. Dezember 2026)
 
 **Ziel:** Jeder Lastfall bekommt eine Kategorie nach EC 0. Damit kann d2beam die Kombinationsbeiwerte $\psi$ und

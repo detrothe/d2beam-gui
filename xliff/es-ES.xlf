@@ -682,10 +682,6 @@
   <source>Anzahl Lastfälle :</source>
   <target>Número de casos de carga :</target>
 </trans-unit>
-<trans-unit id="s3ee5664c49a38eff">
-  <source>Tabelle anpassen</source>
-  <target>Ajustar el tamaño de la tabla</target>
-</trans-unit>
 <trans-unit id="s45deb552041bc081">
   <source>Eingabe der Kombinationen</source>
   <target>Introducción de las combinaciones</target>
@@ -4688,6 +4684,26 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sd0db30d8d582de8b">
   <source>Linear überlagert: Zustand am Ende von <x id="0" equiv-text="${komb_titel(ls.linear_aus!)}"/> und lineare Rechnung der eigenen Lasten am System dieser Bauphase (eine Laststufe)</source>
   <target>Superpuesto linealmente: estado al final de <x id="0" equiv-text="${komb_titel(ls.linear_aus!)}"/> y cálculo lineal de las cargas propias sobre el sistema de esta fase constructiva (un escalón de carga)</target>
+</trans-unit>
+<trans-unit id="s95d31854237f9d2d">
+  <source>Bauphasen nacheinander rechnen (Stäbe, Lager und Gelenke ein- und ausbauen), wahlweise mit Kriechen und Schwinden nach EC 2. Bei „nein“ ist der Bauablauf im Tab Kombinationen ausgeblendet.</source>
+  <target>Calcular las fases constructivas una tras otra (montar y desmontar barras, apoyos y articulaciones), opcionalmente con fluencia y retracción según EC 2. Con «no» la secuencia constructiva queda oculta en la pestaña Combinaciones.</target>
+</trans-unit>
+<trans-unit id="sded9168c7d68d8f5">
+  <source>Bauzustände berücksichtigen:</source>
+  <target>Considerar fases constructivas:</target>
+</trans-unit>
+<trans-unit id="se56b58baa0574673">
+  <source>nein</source>
+  <target>no</target>
+</trans-unit>
+<trans-unit id="s9896b616005ae607">
+  <source>ja, ohne Kriechen und Schwinden</source>
+  <target>sí, sin fluencia ni retracción</target>
+</trans-unit>
+<trans-unit id="s8a79d0043c3074cf">
+  <source>ja, mit Kriechen und Schwinden</source>
+  <target>sí, con fluencia y retracción</target>
 </trans-unit>
 </body>
 </file>

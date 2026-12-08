@@ -689,10 +689,6 @@
   <source>Anzahl Lastfälle :</source>
   <target>Numero di casi di carico:</target>
 </trans-unit>
-<trans-unit id="s3ee5664c49a38eff">
-  <source>Tabelle anpassen</source>
-  <target>Adatta la tabella</target>
-</trans-unit>
 <trans-unit id="s45deb552041bc081">
   <source>Eingabe der Kombinationen</source>
   <target>Inserimento delle combinazioni</target>
@@ -4687,6 +4683,26 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sd0db30d8d582de8b">
   <source>Linear überlagert: Zustand am Ende von <x id="0" equiv-text="${komb_titel(ls.linear_aus!)}"/> und lineare Rechnung der eigenen Lasten am System dieser Bauphase (eine Laststufe)</source>
   <target>Sovrapposto linearmente: stato alla fine di <x id="0" equiv-text="${komb_titel(ls.linear_aus!)}"/> e calcolo lineare dei carichi propri sul sistema di questa fase costruttiva (un gradino di carico)</target>
+</trans-unit>
+<trans-unit id="s95d31854237f9d2d">
+  <source>Bauphasen nacheinander rechnen (Stäbe, Lager und Gelenke ein- und ausbauen), wahlweise mit Kriechen und Schwinden nach EC 2. Bei „nein“ ist der Bauablauf im Tab Kombinationen ausgeblendet.</source>
+  <target>Calcolare le fasi costruttive una dopo l'altra (montare e smontare aste, vincoli e cerniere), a scelta con viscosità e ritiro secondo EC 2. Con «no» la sequenza costruttiva è nascosta nella scheda Combinazioni.</target>
+</trans-unit>
+<trans-unit id="sded9168c7d68d8f5">
+  <source>Bauzustände berücksichtigen:</source>
+  <target>Considerare le fasi costruttive:</target>
+</trans-unit>
+<trans-unit id="se56b58baa0574673">
+  <source>nein</source>
+  <target>no</target>
+</trans-unit>
+<trans-unit id="s9896b616005ae607">
+  <source>ja, ohne Kriechen und Schwinden</source>
+  <target>sì, senza viscosità e ritiro</target>
+</trans-unit>
+<trans-unit id="s8a79d0043c3074cf">
+  <source>ja, mit Kriechen und Schwinden</source>
+  <target>sì, con viscosità e ritiro</target>
 </trans-unit>
 </body>
 </file>

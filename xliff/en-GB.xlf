@@ -681,10 +681,6 @@
   <source>Anzahl Lastfälle :</source>
   <target>Number of load cases:</target>
 </trans-unit>
-<trans-unit id="s3ee5664c49a38eff">
-  <source>Tabelle anpassen</source>
-  <target>Adjust table size</target>
-</trans-unit>
 <trans-unit id="s45deb552041bc081">
   <source>Eingabe der Kombinationen</source>
   <target>Input of combinations</target>
@@ -4687,6 +4683,26 @@ The file is saved in the default download folder</target>
 <trans-unit id="sd0db30d8d582de8b">
   <source>Linear überlagert: Zustand am Ende von <x id="0" equiv-text="${komb_titel(ls.linear_aus!)}"/> und lineare Rechnung der eigenen Lasten am System dieser Bauphase (eine Laststufe)</source>
   <target>Linearly superimposed: state at the end of <x id="0" equiv-text="${komb_titel(ls.linear_aus!)}"/> and linear calculation of the own loads on the system of this construction stage (one load step)</target>
+</trans-unit>
+<trans-unit id="s95d31854237f9d2d">
+  <source>Bauphasen nacheinander rechnen (Stäbe, Lager und Gelenke ein- und ausbauen), wahlweise mit Kriechen und Schwinden nach EC 2. Bei „nein“ ist der Bauablauf im Tab Kombinationen ausgeblendet.</source>
+  <target>Calculate construction stages one after the other (install and remove members, supports and hinges), optionally with creep and shrinkage according to EC 2. With “no” the construction sequence is hidden in the Combinations tab.</target>
+</trans-unit>
+<trans-unit id="sded9168c7d68d8f5">
+  <source>Bauzustände berücksichtigen:</source>
+  <target>Consider construction stages:</target>
+</trans-unit>
+<trans-unit id="se56b58baa0574673">
+  <source>nein</source>
+  <target>no</target>
+</trans-unit>
+<trans-unit id="s9896b616005ae607">
+  <source>ja, ohne Kriechen und Schwinden</source>
+  <target>yes, without creep and shrinkage</target>
+</trans-unit>
+<trans-unit id="s8a79d0043c3074cf">
+  <source>ja, mit Kriechen und Schwinden</source>
+  <target>yes, with creep and shrinkage</target>
 </trans-unit>
 </body>
 </file>

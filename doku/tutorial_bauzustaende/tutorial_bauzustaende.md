@@ -18,7 +18,10 @@ Schritt für Schritt erklärt.
 
 ## Die Idee in d2beam
 
-- Im Register **Kombinationen** gibt es den Abschnitt **Bauablauf**. Jeder Bauzustand ist dort eine
+- Zuerst schaltest du im Register **Haupt** die Bauzustände ein: **Bauzustände berücksichtigen** auf
+  **ja, ohne Kriechen und Schwinden** (alle Beispiele hier) oder **ja, mit Kriechen und Schwinden** (Beton nach
+  EC 2). Bei **nein** ist alles, was zu Bauzuständen gehört, ausgeblendet.
+- Im Register **Kombinationen** gibt es dann den Abschnitt **Bauablauf**. Jeder Bauzustand ist dort eine
   **Bauphase** B1, B2, … Ihre Lastfaktoren enthalten nur die Lasten, die in dieser Phase *neu* dazukommen.
 - Die Bauphasen werden **nacheinander** gerechnet. Jede setzt die vorige fort: Die Lasten und Verformungen von
   dort bleiben stehen, die neuen kommen obendrauf. B1 beginnt unbelastet.
@@ -85,8 +88,9 @@ Dann gibst du im Register **System** auf beiden Stäben eine Streckenlast von 10
 
 ## Schritt 4: Bauablauf anlegen
 
-Unter den Lastfällen steht der Abschnitt **Bauablauf**. Stelle die **Anzahl Bauphasen** auf 2 und trage in die
-Tabelle ein:
+Stelle im Register **Haupt** **Bauzustände berücksichtigen** auf **ja, ohne Kriechen und Schwinden**. Dann
+steht im Register **Kombinationen** unter den Lastfällen der Abschnitt **Bauablauf**. Stelle die **Anzahl
+Bauphasen** auf 2 und trage in die Tabelle ein:
 
 - **B1** *Montage* = Lastfall 1: Fertigteile verlegen, Decke betonieren,
 - **B2** *verbunden* = Lastfall 2: Fuge vergossen, Ausbau.
@@ -192,6 +196,8 @@ Stellen, deshalb ist 68,9 kNm etwas kleiner als 45 + 25,3.
 
 ## Typische Fehler
 
+- **Kein Abschnitt Bauablauf zu sehen:** Im Register **Haupt** steht **Bauzustände berücksichtigen** noch auf
+  **nein**.
 - **Lastfall doppelt:** In B2 nur die *neuen* Lasten eintragen. Die alten sind aus B1 schon da.
 - **Vergleich im Bauablauf:** Die Vergleichsrechnung „alles auf einmal“ gehört in die **Kombinationen**. Als
   Bauphase B3 würde sie den Bauablauf fortsetzen, g1 und g2 stünden dann doppelt auf dem Träger.

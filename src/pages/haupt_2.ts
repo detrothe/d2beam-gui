@@ -2,7 +2,7 @@
 console.log("Anfang haupt_2.ts")
 
 import { federkennlinien_anzeige_aktualisieren, federkennlinien_loeschen } from './federkennlinien';
-import { kombination_nl_anzeige_aktualisieren, kombination_nl_loeschen } from './kombination_nl';
+import { bau_modus, kombination_nl_anzeige_aktualisieren, kombination_nl_loeschen, set_bau_modus } from './kombination_nl';
 import { zeitverlauf_anzeige_aktualisieren, zeitverlauf_loeschen } from './zeitverlauf';
 import SlSelect from '@shoelace-style/shoelace/dist/components/select/select.js';
 
@@ -103,6 +103,33 @@ export function tabellenAnpassen() {
   //-------------------------------------------------------------------------------------------------------------
   // Button "Tabelle anpassen" (eigene Funktion, sonst käme das Klick-Ereignis als Parameter mitUndo an)
   resizeTables(true);
+}
+
+//---------------------------------------------------------------------------------------------------------------
+export function tabs_sichtbarkeit() {
+  //-------------------------------------------------------------------------------------------------------------
+  // Übersicht bei vielen Optionen: nur zeigen, was zur gewählten Berechnung gehört
+  // - Tab Vorverformungen nur bei Theorie II. Ordnung (wie Tab Dynamik nur bei dynamischer Berechnung)
+  // - Bauablauf im Tab Kombinationen und „Zuwachs der Bauphase“ nur, wenn Bauzustände berücksichtigt werden
+  const shadow = document.getElementById('id_haupt')?.shadowRoot;
+  if (!shadow) return;
+  const thiio = (shadow.getElementById('id_THIIO') as HTMLSelectElement | null)?.value ?? '0';
+  const tab_vv = shadow.getElementById('id_tab_vorverformung') as SlSelect | null;
+  if (tab_vv) tab_vv.disabled = thiio === '0';
+  const sel = shadow.getElementById('id_bauzustaende') as HTMLSelectElement | null;
+  if (sel) sel.value = String(bau_modus);
+  const block = shadow.getElementById('id_block_bauablauf');
+  if (block) block.hidden = bau_modus === 0;
+  shadow.getElementById('id_control_panel')?.toggleAttribute('ohne_bau', bau_modus === 0);
+}
+
+//---------------------------------------------------------------------------------------------------------------
+export function bauzustaende_changed(ev: Event) {
+  //-------------------------------------------------------------------------------------------------------------
+  set_bau_modus(Number((ev.target as HTMLSelectElement).value));
+  tabs_sichtbarkeit();
+  kombination_nl_anzeige_aktualisieren();
+  berechnungErforderlich();
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -479,6 +506,9 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
 
       elSel = shadow.getElementById('id_matprop') as HTMLSelectElement;
       elSel.options[0].selected = true;
+
+      set_bau_modus(0);
+      tabs_sichtbarkeit();
 
       elSel = shadow.getElementById('id_einheit_kraft_option') as HTMLSelectElement;
       elSel.options[0].selected = true;

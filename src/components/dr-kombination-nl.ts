@@ -8,6 +8,7 @@ import { msg, localized } from '@lit/localize';
 import {
    TKombinationNL,
    type Aufbringen,
+   bau_modus,
    get_kombination_nl,
    ist_standard,
    kombination_nl_text,
@@ -26,7 +27,8 @@ export class drKombinationNL extends LitElement {
    @state() private index = 0;                   // Kombination im Dialog (0-basiert)
    @state() private nbau = 0;                    // Anzahl Bauphasen (Zeilen der Tabelle „Bauablauf“) beim Öffnen
    @state() private ausgang_bau = false;
-   @state() private bis_unendlich = false;       // Kriechen bis t = ∞ (Dauer gesperrt)         // Ausgangszustand im Bauablauf gewählt (Faktor zeigen)
+   @state() private bis_unendlich = false;       // Kriechen bis t = ∞ (Dauer gesperrt)
+   @state() private kriechen = false;            // Bauzustände mit Kriechen und Schwinden (Tab Haupt): Dauer zeigen
 
    private zeilen_alt: string[][] = [];          // Inhalt der Kombinationstabelle beim letzten Abgleich
 
@@ -219,22 +221,22 @@ export class drKombinationNL extends LitElement {
                      </select>
                   </td>
                </tr>
-               <tr>
+               <tr ?hidden=${!this.kriechen}>
                   <td>${msg('Dauer (Kriechen, Schwinden)')}</td>
                   <td><input type="text" id="id_dauer" style="width: 6rem" ?disabled=${this.bis_unendlich} /> ${msg('Tage')}
                      <label style="margin-left: 1rem; white-space: nowrap"><input type="checkbox" id="id_bis_unendlich" style="width: auto"
                         .checked=${this.bis_unendlich} @change=${this._unendlich_geaendert} /> ${msg('bis t = ∞')}</label></td>
                </tr>
-               <tr>
+               <tr ?hidden=${!this.kriechen}>
                   <td>${msg('Δφ je Zeitschritt höchstens')}</td>
                   <td><input type="text" id="id_dphi" style="width: 6rem" /></td>
                </tr>
             </table>
-            <p class="hinweis">
+            <p class="hinweis" ?hidden=${this.nbau === 0}>
                ${msg('Ausgangszustand „Bauablauf, Ende von Bk“: die Kombination setzt den Bauablauf am Ende der Bauphase Bk fort, mit dem System dieser Phase. Ohne Ausgangszustand im Bauablauf rechnet sie am Endsystem (ohne ausgebaute Stäbe).')}
                ${msg('Faktor: alle Lastfaktoren der Bauphasen B1 … Bk werden damit multipliziert (z. B. 1,35 für die Tragfähigkeit). Der Bauablauf wird dafür einmal mit diesem Faktor gerechnet, Kombinationen mit demselben Faktor setzen ihn fort.')}
             </p>
-            <p class="hinweis">
+            <p class="hinweis" ?hidden=${!this.kriechen}>
                ${msg('Dauer: Zeit in Tagen, die nach dem Aufbringen der Lasten dieser Kombination vergeht, bevor die nächste Kombination der Kette beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl der Lastspannungen je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.')}
                ${msg('Bis t = ∞: Kriechen und Schwinden bis zum Endwert (Endkriechzahl, Endschwindmaß), z. B. als Kombination ohne eigene Last mit Ausgangszustand „Bauablauf, Ende von Bn“. Zeitschritte wie oben, bis höchstens noch Δφ = 0,001 aussteht, dann ein letzter Schritt auf t = ∞.')}
             </p>
@@ -267,7 +269,8 @@ export class drKombinationNL extends LitElement {
       this.index = i;
       const k = get_kombination_nl(i);
       this.aufbringen = k.aufbringen;
-      this.nbau = this.bauzeilen();
+      this.nbau = bau_modus === 0 ? 0 : this.bauzeilen();     // Bauzustände „nein“: kein Ausgang im Bauablauf
+      this.kriechen = bau_modus === 2;
       await this.updateComplete;
       this._el<HTMLSelectElement>('id_ausgang').value = k.ausgang_bau > 0 && k.ausgang_bau <= this.nbau ? 'b' + k.ausgang_bau
          : String(k.ausgangszustand < i + 1 ? k.ausgangszustand : 0);
@@ -313,6 +316,11 @@ export class drKombinationNL extends LitElement {
       neu.ausgang_bau = ausgang.startsWith('b') ? Number(ausgang.slice(1)) : 0;
       neu.ausgangszustand = ausgang.startsWith('b') ? 0 : Number(ausgang);
       neu.faktor_bau = neu.ausgang_bau > 0 ? zahl('id_faktor_bau') : 1.0;
+      const alt = get_kombination_nl(this.index);
+      if (this.nbau === 0 && ausgang === '0' && alt.ausgang_bau > 0) {
+         // Bauzustände „nein“: der Ausgang im (ausgeblendeten) Bauablauf bleibt für später erhalten
+         neu.ausgang_bau = alt.ausgang_bau; neu.faktor_bau = alt.faktor_bau;
+      }
       if (!(neu.faktor_bau > 0)) { alertdialog('ok', msg('Der Faktor auf den Bauablauf muss größer als null sein.')); return; }
       neu.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as Aufbringen;
       neu.n_schritte = Math.round(zahl('id_n'));

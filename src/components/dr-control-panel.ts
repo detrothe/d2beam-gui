@@ -128,6 +128,12 @@ export class drControlPanel extends LitElement {
               margin: 0px;
            }
 
+           /* Bauzustände „nein“ (Tab Haupt): Zeile „Zuwachs der Bauphase“ ausblenden; !important, weil
+              showBasics() usw. display direkt am Element setzen */
+           :host([ohne_bau]) .zeile_bau {
+              display: none !important;
+           }
+
            button {
               width: 100%;
               color: var(--table_fg, black);
@@ -295,8 +301,8 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_lager" checked @sl-change="${this._checkbox_lager}"></sl-checkbox>
             </div>
 
-            <div class="item1 zeile zeile_basics" title="${msg('Bauphasen: Verformungen, Zustandslinien und Lagerkräfte nur aus dieser Phase (Differenz zum Ausgangszustand der Kombination)')}">${msg('Zuwachs der Bauphase')}</div>
-            <div class="zeile zeile_basics">
+            <div class="item1 zeile zeile_basics zeile_bau" title="${msg('Bauphasen: Verformungen, Zustandslinien und Lagerkräfte nur aus dieser Phase (Differenz zum Ausgangszustand der Kombination)')}">${msg('Zuwachs der Bauphase')}</div>
+            <div class="zeile zeile_basics zeile_bau">
                <sl-checkbox id="id_bau_zuwachs" @sl-change="${this._checkbox_bau_zuwachs}"></sl-checkbox>
             </div>
 

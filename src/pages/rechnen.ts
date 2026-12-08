@@ -1,7 +1,7 @@
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
 import { zustand_kopie, zustand_laden } from "./zustand";
-import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_lager_aus, bau_lager_ein, bau_versatz, get_komb_r, hat_bauphasen, hat_zeiteffekte, ist_standard, ist_wegsteuerung, kette, komb_titel, kontrollknoten_index, nbau_r, rechenliste_aufbauen, zyklus_ziele } from "./kombination_nl";
+import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_lager_aus, bau_lager_ein, bau_modus, bau_versatz, get_komb_r, hat_bauphasen, hat_zeiteffekte, ist_standard, ist_wegsteuerung, kette, komb_titel, kontrollknoten_index, nbau_r, rechenliste_aufbauen, zyklus_ziele } from "./kombination_nl";
 import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall, FederLinear, type Federgesetz } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import {
@@ -629,7 +629,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         let el = shadow.getElementById('id_button_nkombinationen') as any;
         // Bauablauf (Stufe 6c): Phasen B1 … Bn stehen in der Rechnung vor den Kombinationen (Rechenliste)
         const nkomb_tabelle = Number(el.nel);
-        const nbau = Number((shadow.getElementById('id_button_nbauphasen') as any)?.nel ?? 0) || 0;
+        const nbau = bau_modus === 0 ? 0 : Number((shadow.getElementById('id_button_nbauphasen') as any)?.nel ?? 0) || 0;   // Bauzustände „nein“: Bauablauf nicht rechnen
         rechenliste_aufbauen(nbau, nkomb_tabelle);
         nkombinationen = nbau + nkomb_tabelle;
         /*
@@ -2256,7 +2256,7 @@ async function calculate() {
             }
 
             el[ielem].setQuerschnittsdaten(emodul, Iy, area, wichte, ks, querdehnzahl, schubfaktor, height, zso, alphaT)
-            if ((el[ielem] instanceof CTimoshenko_beam || el[ielem] instanceof CTruss) && beton_aktiv(querschnittset[index].beton)) {
+            if ((el[ielem] instanceof CTimoshenko_beam || el[ielem] instanceof CTruss) && bau_modus === 2 && beton_aktiv(querschnittset[index].beton)) {
                 // Kriechen und Schwinden (Stufe 6b); h0 = 0: 2 A / u aus Breite und Höhe
                 const b = querschnittset[index].beton!
                 el[ielem].kr_beton = b

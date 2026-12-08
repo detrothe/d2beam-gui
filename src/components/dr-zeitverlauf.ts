@@ -24,6 +24,7 @@ import {
    zeitverlauf,
    zeitverlauf_aus_datei,
 } from '../pages/zeitverlauf';
+import { bau_modus } from '../pages/kombination_nl';
 import { berechnungErforderlich } from '../pages/globals';
 import { alertdialog } from '../pages/confirm_dialog';
 import { myFormat } from '../pages/utility';
@@ -393,6 +394,9 @@ export class drZeitverlauf extends LitElement {
       this._setzen('id_anfang_richtung', z.anfang_richtung);
       this._setzen('id_anfang_wert', z.anfang_wert);
       this._setzen('id_ausgang_art', z.ausgang_art);
+      // Bauzustände „nein“ (Tab Haupt): Ausgang im Bauablauf nur zeigen, wenn er schon gewählt ist
+      const opt_bau = this.shadowRoot?.querySelector('#id_ausgang_art option[value="bauablauf"]') as HTMLOptionElement | null;
+      if (opt_bau) opt_bau.hidden = bau_modus === 0 && z.ausgang_art !== 'bauablauf';
       this._setzen('id_ausgang_nr', z.ausgang_nr);
       this._setzen('id_kontrollknoten', z.kontrollknoten);
       this._setzen('id_kontroll_richtung', z.kontroll_richtung);

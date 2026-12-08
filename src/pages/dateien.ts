@@ -1,7 +1,7 @@
 //import './listener.js';
 
 import { federkennlinien_anzeige_aktualisieren, federkennlinien_aus_datei, federkennlinien_fuer_datei } from './federkennlinien';
-import { bau_versatz, bauablauf_aus_datei, bauablauf_fuer_datei, bauphasen_aus_alter_datei, kombination_nl_anzeige_aktualisieren, kombination_nl_aus_datei, kombination_nl_fuer_datei, set_bau_versatz } from './kombination_nl';
+import { bau_modus, bau_modus_aus_datei, set_bau_modus, bau_versatz, bauablauf_aus_datei, bauablauf_fuer_datei, bauphasen_aus_alter_datei, kombination_nl_anzeige_aktualisieren, kombination_nl_aus_datei, kombination_nl_fuer_datei, set_bau_versatz } from './kombination_nl';
 import { zeitverlauf_anzeige_aktualisieren, zeitverlauf_aus_datei, zeitverlauf_fuer_datei } from './zeitverlauf';
 import '@shoelace-style/shoelace/dist/components/select/select.js';
 
@@ -15,6 +15,7 @@ import {
     resizeTables,
     clearTables,
     button_eingabe_ueberpruefen,
+    tabs_sichtbarkeit,
 } from './haupt_2';
 import { saveAs } from 'file-saver';
 import { myFormat, write } from './utility';
@@ -465,6 +466,7 @@ export function read_daten(eingabedaten: string): boolean {
         kombination_nl_aus_datei(jobj.kombination_nl);      // ab Version 7 (Stufe 4), fehlt = unbelastet, voll
         bauablauf_aus_datei(bau_zeilen);                    // Stufe 6c, fehlt = keine Bauphasen
         set_bau_versatz(jobj.bau_versatz !== false);        // Bauzustände (Stufe 6a), fehlt = Versatz ansetzen
+        set_bau_modus(bau_modus_aus_datei(jobj));           // Auswahl im Tab Haupt, fehlt = aus dem Inhalt
         zeitverlauf_aus_datei(jobj.zeitverlauf);            // ab Version 7 (Stufe 5c), fehlt = Standard
 
         // {
@@ -582,6 +584,7 @@ export function read_daten(eingabedaten: string): boolean {
 
         // vom Benutzer gezogene Spaltenbreiten (ältere Dateien ohne Eintrag: Standardbreiten)
         if (shadow) spaltenbreiten_setzen(shadow, jobj.spaltenbreiten);
+        tabs_sichtbarkeit();
         kombination_nl_anzeige_aktualisieren();
         zeitverlauf_anzeige_aktualisieren();
     }
@@ -1163,6 +1166,7 @@ export function str_inputToJSON() {
                                     //    ausgang_bau), bau_versatz (fehlt = true)
                                     //    bauablauf (Stufe 6c: je Phase name, faktoren, n_schritte, stab_ein, stab_aus, einbau,
                                     //    lager_ein, lager_aus, gelenk_zu, gelenk_auf, dauer, dphi; fehlt = keine Bauphasen)
+                                    //    bauzustaende (0 nein, 1 ohne, 2 mit Kriechen und Schwinden; fehlt = aus dem Inhalt)
                                     //    zeitverlauf (Normierung der Eigenformen, Zeitverlauf linear modal, fehlt = Standard)
 
             system: system,
@@ -1215,6 +1219,7 @@ export function str_inputToJSON() {
             kombination_nl: kombination_nl_fuer_datei(nkombinationen),
             bauablauf: bauablauf_fuer_datei(bau_tabelle),
             bau_versatz: bau_versatz ? undefined : false,
+            bauzustaende: bau_modus,
             zeitverlauf: zeitverlauf_fuer_datei(),
             cadNodes: CADNodes,
             elements: elements,

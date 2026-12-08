@@ -96,7 +96,7 @@ export function rechenliste_aufbauen(nbau: number, nkomb: number) {
         k.stab_ein = p.stab_ein; k.stab_aus = p.stab_aus; k.einbau = p.einbau;
         k.lager_ein = p.lager_ein; k.lager_aus = p.lager_aus;
         k.gelenk_zu = p.gelenk_zu; k.gelenk_auf = p.gelenk_auf;
-        k.dauer = p.dauer; k.dphi = p.dphi;
+        k.dauer = bau_modus === 2 ? p.dauer : 0.0; k.dphi = p.dphi;
         komb_r.push(k);
     }
     for (let j = 0; j < nkomb; j++) {
@@ -108,6 +108,7 @@ export function rechenliste_aufbauen(nbau: number, nkomb: number) {
         k.ausgang_bau = 0;
         k.bauphase = false;
         k.stab_ein = ''; k.stab_aus = ''; k.lager_ein = ''; k.lager_aus = ''; k.gelenk_zu = ''; k.gelenk_auf = '';
+        if (bau_modus !== 2) { k.dauer = 0.0; k.bis_unendlich = false; }     // ohne Kriechen und Schwinden
         komb_r.push(k);
     }
 }
@@ -130,6 +131,26 @@ export function komb_name(i: number): string {
 export function komb_titel(i: number): string {
     //--------------------------------------------------------------------------------------------
     return i < nbau_r ? msg('Bauphase') + ' ' + (i + 1) : msg('Kombination') + ' ' + (i - nbau_r + 1);
+}
+
+// Bauzustände berücksichtigen (Auswahl im Tab Haupt): 0 = nein (Bauablauf ausgeblendet und nicht gerechnet),
+// 1 = ja, ohne Kriechen und Schwinden (Dauer und Betonparameter wirken nicht), 2 = ja, mit Kriechen und Schwinden
+export type BauModus = 0 | 1 | 2;
+export let bau_modus: BauModus = 0;
+export function set_bau_modus(m: number) { bau_modus = (m === 1 || m === 2 ? m : 0) as BauModus; }
+
+//------------------------------------------------------------------------------------------------
+export function bau_modus_aus_datei(jobj: any): BauModus {
+    //--------------------------------------------------------------------------------------------
+    // Dateien ohne Eintrag: aus dem Inhalt (Betonparameter oder Dauer -> mit Kriechen, Bauphasen -> ohne)
+    const m = Number(jobj?.bauzustaende);
+    if (m === 0 || m === 1 || m === 2) return m;
+    const bau: any[] = Array.isArray(jobj?.bauablauf) ? jobj.bauablauf : [];
+    const kombis: any[] = Array.isArray(jobj?.kombination_nl) ? jobj.kombination_nl : [];
+    const qs: any[] = Array.isArray(jobj?.qswerte) ? jobj.qswerte : [];
+    const zeit = bau.some((p) => Number(p?.dauer) > 0) || kombis.some((k) => Number(k?.dauer) > 0 || k?.bis_unendlich === true)
+        || qs.some((q) => Array.isArray(q) && q[19] && typeof q[19] === 'object' && (q[19].kriechen || q[19].schwinden));
+    return zeit ? 2 : bau.length > 0 ? 1 : 0;
 }
 
 // Bauzustände: Versatz (Exzentrizität) beim Einbau in die verformte Lage ansetzen (Standard), abschaltbar
@@ -229,7 +250,7 @@ export function ist_standard(k: TKombinationNL): boolean {
 //------------------------------------------------------------------------------------------------
 export function kombination_nl_text(k: TKombinationNL): string {
     //--------------------------------------------------------------------------------------------
-    let t = k.ausgang_bau > 0 ? msg('Bauablauf, Ende von') + ' B' + k.ausgang_bau
+    let t = k.ausgang_bau > 0 && bau_modus > 0 ? msg('Bauablauf, Ende von') + ' B' + k.ausgang_bau
         + (k.faktor_bau !== 1.0 ? ' (' + msg('Faktor') + ' ' + k.faktor_bau + ')' : '')
         : k.ausgangszustand === 0 ? msg('unbelastet') : msg('Ausgangszustand') + ' K' + k.ausgangszustand;
     if (k.aufbringen === 'voll') {
@@ -246,7 +267,8 @@ export function kombination_nl_text(k: TKombinationNL): string {
     }
     if (k.kontrollknoten !== '' && ist_wegsteuerung(k)) t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten;
     else if (k.kontrollknoten !== '') t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten + ' ' + ['u', 'w', 'φ'][k.richtung];
-    if (k.bis_unendlich) t += '; ' + msg('Kriechen und Schwinden bis t = ∞') + ' (Δφ ≤ ' + k.dphi + ')';
+    if (bau_modus !== 2) { /* ohne Kriechen und Schwinden: Dauer wirkt nicht */ }
+    else if (k.bis_unendlich) t += '; ' + msg('Kriechen und Schwinden bis t = ∞') + ' (Δφ ≤ ' + k.dphi + ')';
     else if (k.dauer > 0) t += '; ' + msg('Dauer') + ' ' + k.dauer + ' ' + msg('Tage') + ' (Δφ ≤ ' + k.dphi + ')';
     return t;
 }
@@ -262,7 +284,7 @@ export function bauphase_text(p: TBauphase): string {
     if (p.lager_aus !== '') teile.push(msg('Lager entfernen') + ' ' + p.lager_aus);
     if (p.gelenk_zu !== '') teile.push(msg('Gelenke schließen') + ' ' + p.gelenk_zu);
     if (p.gelenk_auf !== '') teile.push(msg('Gelenke öffnen') + ' ' + p.gelenk_auf);
-    if (p.dauer > 0) teile.push(msg('Dauer') + ' ' + p.dauer + ' ' + msg('Tage') + ' (Δφ ≤ ' + p.dphi + ')');
+    if (p.dauer > 0 && bau_modus === 2) teile.push(msg('Dauer') + ' ' + p.dauer + ' ' + msg('Tage') + ' (Δφ ≤ ' + p.dphi + ')');
     return teile.length > 0 ? teile.join(', ') : msg('nur Lasten');
 }
 

@@ -9,6 +9,7 @@ import { msg, localized } from '@lit/localize';
 import {
    TBauphase,
    type EinbauModus,
+   bau_modus,
    bau_versatz,
    set_bau_versatz,
    stabliste,
@@ -27,6 +28,7 @@ import { global_css } from '../styles/global-css';
 export class drBauablauf extends LitElement {
    @state() private version = 0;
    @state() private index = 0;                   // Phase im Dialog (0-basiert)
+   @state() private kriechen = false;            // Bauzustände mit Kriechen und Schwinden (Tab Haupt): Dauer zeigen
 
    private zeilen_alt: string[][] = [];          // Inhalt der Tabelle beim letzten Abgleich
 
@@ -198,11 +200,11 @@ export class drBauablauf extends LitElement {
                   <td>${msg('Gelenke öffnen')}</td>
                   <td><input type="text" id="id_gelenk_auf" placeholder="6e" /></td>
                </tr>
-               <tr>
+               <tr ?hidden=${!this.kriechen}>
                   <td>${msg('Dauer (Kriechen, Schwinden)')}</td>
                   <td><input type="text" id="id_dauer" style="width: 6rem" /> ${msg('Tage')}</td>
                </tr>
-               <tr>
+               <tr ?hidden=${!this.kriechen}>
                   <td>${msg('Δφ je Zeitschritt höchstens')}</td>
                   <td><input type="text" id="id_dphi" style="width: 6rem" /></td>
                </tr>
@@ -213,7 +215,7 @@ export class drBauablauf extends LitElement {
             <p class="hinweis">
                ${msg('Lager (Knoten-IDs): das im Knotendialog eingegebene Lager hält den Knoten ab dieser Phase dort fest, wo er gerade ist; beim Entfernen wird die Lagerkraft zur Last. Gelenke (Stabnummer, a = Anfang, e = Ende, ohne Buchstabe beide Enden): die in den Stabeigenschaften eingegebenen Gelenke werden geschlossen (ab dann biegesteif, ohne Kraft aus der bisherigen Verdrehung) bzw. geöffnet (das Moment wird zur Last). Ein geschlossenes Gelenk ist bis zur Phase offen, ein geöffnetes bis dahin geschlossen.')}
             </p>
-            <p class="hinweis">
+            <p class="hinweis" ?hidden=${!this.kriechen}>
                ${msg('Dauer: Zeit in Tagen nach dem Aufbringen der Lasten dieser Phase, bevor die nächste beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.')}
             </p>
             <form method="dialog">
@@ -235,6 +237,7 @@ export class drBauablauf extends LitElement {
    private async _aendern(i: number) {
       this.index = i;
       const p = get_bauphase(i);
+      this.kriechen = bau_modus === 2;
       await this.updateComplete;
       this._el<HTMLInputElement>('id_n').value = String(p.n_schritte);
       this._el<HTMLInputElement>('id_stab_ein').value = p.stab_ein;

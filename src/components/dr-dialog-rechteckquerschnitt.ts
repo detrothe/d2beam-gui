@@ -13,6 +13,7 @@ import { myFormat, myFormat_en } from '../pages/utility';
 import { alertdialog, AlertDialog } from '../pages/confirm_dialog';
 import { CQuer_polygon } from '../pages/quer1';
 import { TBeton, Zementklasse, festigkeitsklassen, h0_rechteck } from '../pages/kriechen_ec2';
+import { bau_modus } from '../pages/kombination_nl';
 import { draw_querschnitt, export_svg, grafik_rechteck, grafik_TQ } from '../pages/querschnitt_grafik';
 
 // import { alertdialog } from '../pages/rechnen';
@@ -436,6 +437,7 @@ export class drRechteckQuerSchnitt extends LitElement {
       el<HTMLInputElement>('id_kr_vor').checked = w.schwinden_vor_einbau;
       el<HTMLInputElement>('id_kr_et').checked = w.e_t;
       (el<HTMLDetailsElement>('id_kr_details')).open = !!b && (b.kriechen || b.schwinden);
+      (el<HTMLDetailsElement>('id_kr_details')).hidden = bau_modus !== 2;   // nur bei Bauzuständen mit Kriechen und Schwinden (Tab Haupt)
       const h0 = h0_rechteck(Number(el<HTMLInputElement>('width').value), Number(el<HTMLInputElement>('height').value));
       el<HTMLElement>('id_kr_h0_auto').textContent = h0 > 0 ? '(' + msg('aus b, h') + ': ' + h0.toFixed(1) + ' mm)' : '';
    }

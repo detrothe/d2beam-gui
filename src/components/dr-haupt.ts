@@ -40,15 +40,16 @@ import '@shoelace-style/shoelace/dist/components/color-picker/color-picker.js';
 // } from '../pages/cad_contextmenu';
 
 import {
+  bauzustaende_changed,
   berechnungsart_changed,
   button_eingabe_ueberpruefen,
   button_neue_eingabe,
   calculate,
   create_pdf,
-  resizeTables,
   tabellenAnpassen,
   show_video,
   tabelleZeilenGeaendert,
+  tabs_sichtbarkeit,
 } from '../pages/haupt_2';
 
 import {
@@ -289,6 +290,8 @@ export class drHaupt extends LitElement {
   /* Tab Dynamik nur bei Berechnungsart dynamisch zeigen; das disabled-Attribut setzt der Code
      (berechnungsart_changed, read_daten), Shoelace spiegelt es als Attribut */
   #id_tab_mass[disabled] { display: none; }
+  /* Tab Vorverformungen nur bei Theorie II. Ordnung (tabs_sichtbarkeit in haupt_2.ts) */
+  #id_tab_vorverformung[disabled] { display: none; }
 
   /* Tab ꔷꔷꔷ: ungespeicherte Änderungen, Rahmen in der Akzentfarbe (Text bleibt bei jeder Farbe lesbar) */
   #id_cb_saveLocalStorage.speichern_hinweis {
@@ -359,7 +362,7 @@ export class drHaupt extends LitElement {
       <sl-tab id="id_panel_CAD" slot="nav" panel="tab-cad">${msg('System')}</sl-tab>
       <sl-tab id="id_panel_grafik" slot="nav" panel="tab-grafik">${msg('Ergebnisse')}</sl-tab>
       <sl-tab id="id_tab_quer" slot="nav" panel="tab-querschnitte">${msg('Querschnitte')}</sl-tab>
-      <sl-tab slot="nav" panel="tab-schiefstellung">${msg('Vorverformungen')}</sl-tab>
+      <sl-tab id="id_tab_vorverformung" slot="nav" panel="tab-schiefstellung" disabled>${msg('Vorverformungen')}</sl-tab>
       <sl-tab id="id_tab_kombi" slot="nav" panel="tab-kombinationen">${msg('Kombinationen')}</sl-tab>
       <sl-tab slot="nav" panel="tab-ergebnisse">${msg('Ausdruck')}</sl-tab>
       <sl-tab id="id_tab_mass" slot="nav" panel="tab-mass" disabled>${msg('Dynamik')}</sl-tab>
@@ -429,7 +432,7 @@ export class drHaupt extends LitElement {
             <tr>
               <td>&nbsp;&nbsp; ${msg('Berechnung nach:')}</td>
               <td>
-                <select name="THIIO" id="id_THIIO" style="min-width:100%;" @change=${() => berechnungErforderlich()}>
+                <select name="THIIO" id="id_THIIO" style="min-width:100%;" @change=${() => { tabs_sichtbarkeit(); berechnungErforderlich() }}>
                   <option value="0" selected>${msg('Th. I. Ordnung')}</option>
                   <option value="1">${msg('Th. II. Ordnung')}</option>
                 </select>
@@ -457,6 +460,17 @@ export class drHaupt extends LitElement {
                   <!-- <button class="btn_small" @click="${info_Materialeigenschaften}"><sl-icon name="info-lg"></sl-icon></button> -->
                   <!-- <button class="btn_small" @click="${info_Materialeigenschaften}"><i class="fa fa-info"></i></button> -->
               </td>
+            </tr>
+            <tr>
+              <td title="${msg('Bauphasen nacheinander rechnen (Stäbe, Lager und Gelenke ein- und ausbauen), wahlweise mit Kriechen und Schwinden nach EC 2. Bei „nein“ ist der Bauablauf im Tab Kombinationen ausgeblendet.')}">&nbsp;&nbsp; ${msg('Bauzustände berücksichtigen:')}</td>
+              <td>
+                <select name="bauzustaende" id="id_bauzustaende" style="min-width:100%;" @change=${bauzustaende_changed}>
+                  <option value="0" selected>${msg('nein')}</option>
+                  <option value="1">${msg('ja, ohne Kriechen und Schwinden')}</option>
+                  <option value="2">${msg('ja, mit Kriechen und Schwinden')}</option>
+                </select>
+              </td>
+              <td></td>
             </tr>
 
             <tr>
@@ -531,7 +545,7 @@ export class drHaupt extends LitElement {
         <div id="id_grafik" style=" background-color:#ffffff;margin:0;padding:0;position:relative;top:0;overflow:hidden;">
         <!-- <div id="id_grafik" > -->
           <div id="id_grafik_oben">
-          <dr-control-panel id="id_control_panel"></dr-control-panel>
+          <dr-control-panel id="id_control_panel" ohne_bau></dr-control-panel>
           <!-- bis zum ersten Rechnen ohne Inhalt: ausgeblendet, init_grafik() blendet ein -->
           <div id="id_grafik_group" style="display:none">
             <div id="id_div_select_lc">
@@ -612,7 +626,6 @@ export class drHaupt extends LitElement {
                 <p>
                   Anzahl Knoten:
                   <dr-button-pm disabled id="id_button_nnodes" nel="${nnodes_init}" inputid="nnodes"></dr-button-pm>
-                  <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
                 </p>
               </td>
               <td>
@@ -649,7 +662,6 @@ export class drHaupt extends LitElement {
         <p>
           Anzahl Knoten mit<br />vorgebenenen Verformungen:
           <dr-button-pm disabled id="id_button_nnodedisps" nel="${nnodedisps_init}" inputid="nnodedisps"></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
         </p>
 
         <dr-tabelle
@@ -705,7 +717,6 @@ export class drHaupt extends LitElement {
           Anzahl Elemente:
 
           <dr-button-pm disabled id="id_button_nelem" nel="${nelem_init}" inputid="nelem"></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
         </p>
 
         <table>
@@ -734,7 +745,6 @@ export class drHaupt extends LitElement {
           Anzahl Koppelfedern:
 
           <dr-button-pm disabled id="id_button_nkoppelfedern" nel="${nkoppelfedern_init}" inputid="nkoppelfedern"></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
         </p>
 
         <dr-tabelle
@@ -753,7 +763,6 @@ export class drHaupt extends LitElement {
           Anzahl Knotenlasten:
 
           <dr-button-pm disabled id="id_button_nnodalloads" nel="${nnodalloads_init}" inputid="nnodalloads"></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
           <br /><br />
         </p>
         <dr-tabelle
@@ -786,7 +795,6 @@ export class drHaupt extends LitElement {
             inputid="nelemloads"
             @change=${() => berechnungErforderlich()}
           ></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
         </p>
         <dr-tabelle
           id="id_streckenlasten_tabelle"
@@ -809,7 +817,6 @@ export class drHaupt extends LitElement {
             inputid="nelemloads"
             @change=${() => berechnungErforderlich()}
           ></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
         </p>
 
         <dr-tabelle
@@ -833,7 +840,6 @@ export class drHaupt extends LitElement {
             inputid="nelemloads"
             @change=${() => berechnungErforderlich()}
           ></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
         </p>
 
         <dr-tabelle
@@ -856,7 +862,6 @@ export class drHaupt extends LitElement {
             inputid="nvorspannungen"
             @change=${() => berechnungErforderlich()}
           ></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
         </p>
 
         <dr-tabelle
@@ -879,7 +884,6 @@ export class drHaupt extends LitElement {
             inputid="nspannschloesser"
             @change=${() => berechnungErforderlich()}
           ></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
         </p>
 
         <dr-tabelle
@@ -904,7 +908,6 @@ export class drHaupt extends LitElement {
         <p>
           Anzahl Stabvorverformungen:
           <dr-button-pm disabled id="id_button_nstabvorverformungen" nel="${nstabvorverfomungen_init}" inputid="nstabvorverformungen"></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
         </p>
         <dr-tabelle
           id="id_stabvorverfomungen_tabelle"
@@ -925,7 +928,6 @@ export class drHaupt extends LitElement {
           Anzahl Knotenmassen:
 
           <dr-button-pm disabled id="id_button_nnodalmass" nel="${nnodalmass_init}" inputid="nnodalmass"></dr-button-pm>
-          <!-- <sl-button id="resize" value="resize" @click="${resizeTables}">Tabelle anpassen</sl-button> -->
         </p>
         <dr-tabelle
           id="id_knotenmassen_tabelle"
@@ -952,8 +954,7 @@ export class drHaupt extends LitElement {
         </p>
         <p>
           ${msg('Anzahl Lastfälle :')}
-          <dr-button-pm id="id_button_nlastfaelle" nel="${nlastfaelle_init}" inputid="nlastfaelle"></dr-button-pm>
-          <sl-button id="resize" value="resize" @click="${tabellenAnpassen}">${msg('Tabelle anpassen')}</sl-button>
+          <dr-button-pm id="id_button_nlastfaelle" @change=${tabellenAnpassen} nel="${nlastfaelle_init}" inputid="nlastfaelle"></dr-button-pm>
         </p>
         <dr-tabelle
           id="id_lastfaelle_tabelle"
@@ -966,6 +967,7 @@ export class drHaupt extends LitElement {
 
         <br>
 
+        <div id="id_block_bauablauf" hidden>
         <p>
           <b>${msg('Bauablauf')}</b>
         </p>
@@ -974,8 +976,7 @@ export class drHaupt extends LitElement {
         </p>
         <p>
           ${msg('Anzahl Bauphasen:')}
-          <dr-button-pm id="id_button_nbauphasen" nel="0" inputid="nbauphasen"></dr-button-pm>
-          <sl-button id="resize" value="resize" @click="${tabellenAnpassen}">${msg('Tabelle anpassen')}</sl-button>
+          <dr-button-pm id="id_button_nbauphasen" @change=${tabellenAnpassen} nel="0" inputid="nbauphasen"></dr-button-pm>
         </p>
 
         <dr-tabelle
@@ -993,6 +994,7 @@ export class drHaupt extends LitElement {
         ></dr-tabelle>
 
         <dr-bauablauf id="id_bauablauf"></dr-bauablauf>
+        </div>
 
         <br>
 
@@ -1012,8 +1014,7 @@ export class drHaupt extends LitElement {
         <p>${msg('Lf = Lastfall')}</p>
         <p>
           ${msg('Anzahl Kombinationen:')}
-          <dr-button-pm id="id_button_nkombinationen" nel="${nkombinationen_init}" inputid="nkombinationen"></dr-button-pm>
-          <sl-button id="resize" value="resize" @click="${tabellenAnpassen}">${msg('Tabelle anpassen')}</sl-button>
+          <dr-button-pm id="id_button_nkombinationen" @change=${tabellenAnpassen} nel="${nkombinationen_init}" inputid="nkombinationen"></dr-button-pm>
         </p>
 
         <dr-tabelle
