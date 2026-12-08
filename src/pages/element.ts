@@ -80,6 +80,10 @@ export class CElement {
     // Größe c·|s| der intern sehr steifen Federn (aus berechneInterneKraefte), für die Konvergenzgrenze
     penalty_skala = 0.0
 
+    // Lineare Überlagerung (Stufe 6c): Element verhält sich unabhängig vom Zustand linear (keine Kennlinie, kein
+    // Ausfall, kein „nur Zug/Druck“)
+    wirkt_linear(): boolean { return true }
+
     // Laststeigerung: aktueller Zustand der nichtlinearen Federn für die Ereignisliste
     feder_zustaende(): { stelle: string, zustand: string }[] { return [] }
 

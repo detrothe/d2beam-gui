@@ -1131,6 +1131,21 @@ Kombinationen (z. B. „Wind“ = K8, K9), je Stab mit zugehörigen Werten. Spä
   liegt dem gesicherten Bauablauf die Imperfektion der jeweiligen Phase zugrunde (wie auf der Baustelle: der Bau
   geschieht einmal); die Kombination setzt ihre eigene Imperfektion für ihren Teil an.
 
+### Umsetzung lineare Überlagerung (8. Dezember 2026)
+
+- Eine **Kombination** (nicht eine Bauphase, deren Lastschritte bleiben) wird linear überlagert, wenn nach dem
+  Laden des gesicherten Zustands nur noch sie selbst zu rechnen ist (Ausgangszustand „Bauablauf, Ende von B$k$“,
+  nicht über „Ende von K$j$“) und sie sich linear verhält: Th. I. O., Aufbringen „voll“, keine Dauer, kein Stab mit
+  $E(t)$, alle aktiven Elemente `wirkt_linear()` (neue Elementmethode: Biegestäbe ohne nichtlineare Federgelenke,
+  Fachwerkstäbe nicht „nur Zug/Druck“, Knotenfedern ohne Kennlinie und Ausfall – die intern steifen Federn starrer
+  Lager mit Bauphase zählen als linear –, Koppelfedern ohne Fließkräfte).
+- Gerechnet wird dann in **einer Laststufe** am System von B$k$ (die eingegebene Schrittzahl entfällt); das
+  Newton-Verfahren ist bei linearem Verhalten nach dem ersten Lösen im Gleichgewicht, das Ergebnis ist also
+  Zustand B$k$ + lineare Lösung der eigenen Lasten. Im Protokoll: „Linear überlagert: Zustand am Ende von
+  Bauphase $k$ …“. Test t30g (Nutzlast auf dem Zweifeldträger nach dem Bauablauf, $M_B = -67{,}5$ kNm).
+- Noch nicht: die eigenen Lasten getrennt je Lastfall speichern und frei mit Faktoren kombinieren (EC 0,
+  $\pm E$) – das kommt mit Stufe 7 bzw. dem Antwortspektrum; die Erkennung `linear(k)` ist dafür die Grundlage.
+
 ### Kriechen bis $t = \infty$
 
 - Eingabe: im Dialog der Kombination (und der Phase) bei *Dauer* zusätzlich ein Häkchen „bis $t = \infty$“.
@@ -1312,7 +1327,7 @@ Neue Version 7:
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 bis 3 umgesetzt (t29) |
 | 6a | Bauzustände ohne Zeiteffekte: Stabzustand mit gespeicherten Kräften, Ein-/Ausbau von Stäben, Lagern, Gelenken, Einbau-Modi mit Versatz (Abschnitt „Bauzustände“) | t30a–f, Rahmen nach Rahmig |
 | 6b | Kriechen und Schwinden in Zeitschritten (EC 2, Trapezregel, Schritte nach $\Delta\varphi$), wahlweise $E(t)$ | t31a–e, Beispiele der Masterarbeit |
-| 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen und Schritt 2 Zustand sichern/laden – umgesetzt (8.12.2026); lineare Überlagerung; Faktor am Bauablauf (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
+| 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen, Schritt 2 Zustand sichern/laden und lineare Überlagerung – umgesetzt (8.12.2026); Faktor am Bauablauf (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
 | 6d | Umhüllende über gewählte Kombinationen (sich ausschließende Einwirkungen) | Handrechnung max/min |
 | 7 | Lastfall-Kategorien nach EC 0 ($\psi$, Gruppe, Masse), Faktoren nach EC 0, Massen aus Lasten für Dynamik/EC 8 (Abschnitt „Lastfall-Kategorien“), nach 6c | Kombinationen von Hand nachgerechnet; Eigenfrequenz Einmassenschwinger mit Masse aus Last |
 

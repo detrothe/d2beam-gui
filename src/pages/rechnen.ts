@@ -5047,6 +5047,7 @@ export interface TLaststeigerung {
     ziel_erreicht: boolean
     lambda_hoechst: number       // größter λ der letzten Kombination
     u_hoechst: number            // Kontrollverschiebung dabei
+    linear_aus?: number          // lineare Überlagerung (Stufe 6c): Index der Bauphase des Ausgangszustands, sonst -1
 }
 
 // Wegsteuerung (Stufe 4a): Freiheitsgrad ieq soll den Wert ziel annehmen, λ wird mitbestimmt
@@ -5149,6 +5150,7 @@ interface TBauSicherungLs { f_fest: number[], schritte: TLaststeigerung['schritt
 interface TBauSicherung {
     sichern: (k: number, ls: TBauSicherungLs) => void
     laden: (glieder: number[]) => (TBauSicherungLs & { gi: number }) | null
+    linear: (k: number) => boolean      // Kombination k verhält sich vom geladenen Zustand aus linear
 }
 
 function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe: number[][], setze: (f: number[]) => void,
@@ -5197,6 +5199,9 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
         }
         for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
     }
+    // lineare Überlagerung: nur noch die eigene Kombination, und die verhält sich linear -> eine Laststufe
+    const linear = !!geladen && gi0 === glieder.length - 1 && !!sicherung?.linear(glieder[gi0])
+    erg.linear_aus = linear ? glieder[gi0 - 1] : -1
     let zustaende = feder_zustaende_alle()
 
     for (let gi = gi0; gi < glieder.length; gi++) {
@@ -5212,7 +5217,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
         const ist_weg = ist_wegsteuerung(p)
         // Zielverschiebungen in m bzw. rad: Wegsteuerung ein Ziel, zyklisch (Stufe 5b) mehrere nacheinander
         const ziele = p.aufbringen === 'zyklisch' ? zyklus_ziele(p.zyklus).map((z) => z / 1000.0) : [p.u_ziel / 1000.0]
-        let dlam = steigern ? p.dlambda : 1.0 / Math.max(1, p.n_schritte)     // bei weg: Schrittweite in t
+        let dlam = steigern ? p.dlambda : linear ? 1.0 : 1.0 / Math.max(1, p.n_schritte)     // bei weg: Schrittweite in t
         const lam_max = steigern ? p.lambda_max : 1.0
         const dlam0 = dlam, dlam_min = dlam / 64.0
         let lam = 0.0
@@ -5676,6 +5681,14 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                     return { ...z.ls, gi }
                 }
                 return null
+            },
+            linear: (k) => {
+                if (k < nbau_r) return false        // nur Kombinationen, Bauphasen behalten ihre Lastschritte
+                const p = get_komb_r(k)
+                if (THIIO_flag !== 0 || p.aufbringen !== 'voll' || p.dauer > 0) return false
+                if (kr_el.some((ie) => el[ie].isActive && el[ie].kr_beton?.e_t)) return false
+                for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive && !el[ie].wirkt_linear()) return false
+                return true
             }
         }
     }
@@ -6290,6 +6303,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         if (!trivial) {
             const ls = laststeigerung[iKomb - 1]
             if (ls) write(msg('Laststeigerung') + ': ' + ls.schritte.length + ' ' + msg('Schritte') + ', λ = ' + myFormat(ls.lambda_ende, 3, 4))
+            if (ls && (ls.linear_aus ?? -1) >= 0) write(msg(str`Linear überlagert: Zustand am Ende von ${komb_titel(ls.linear_aus!)} und lineare Rechnung der eigenen Lasten am System dieser Bauphase (eine Laststufe)`))
             if (abbruch_text !== '') write(abbruch_text)
         } else if (eps_disp < epsDisp_tol) {
             write(msg('Konvergenz bei den Verformungen erreicht, iter =') + ' ' + iter)

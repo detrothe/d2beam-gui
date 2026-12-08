@@ -150,6 +150,10 @@ export class CKoppelfeder extends CElement {
 
 
     //---------------------------------------------------------------------------------------------
+    wirkt_linear(): boolean {        // Fließkräfte wirken nur bei „Materialeigenschaften nichtlinear“
+        return !(matprop_flag > 0 && (this.fx > 0.0 || this.fz > 0.0 || this.mphi > 0.0))
+    }
+
     reset_element(): void {   // zu Beginn jeder Kombination aufrufen
 
         this.kx_tang = this.kx

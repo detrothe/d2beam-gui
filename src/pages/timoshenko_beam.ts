@@ -216,6 +216,11 @@ export class CTimoshenko_beam extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
+    wirkt_linear(): boolean {        // Gelenke mit Bauphase sind lineare steife Federn
+        return this.gelenkfedern.every((f) => f.gesetz.ist_linear())
+    }
+
+    //---------------------------------------------------------------------------------------------
     feder_zustaende(): { stelle: string, zustand: string }[] {
         // Stelle ohne Elementnamen (setzt der Aufrufer davor): Na, Va, Ma, Ne, Ve, Me
         return this.gelenkfedern.filter((f) => !f.gesetz.ist_linear())

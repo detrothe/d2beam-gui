@@ -122,6 +122,11 @@ export class CSpring extends CElement {
     private nur_intern(j: number) { return this.starr[j] && this.ausfall[j] === 0 }
 
     //---------------------------------------------------------------------------------------------
+    wirkt_linear(): boolean {        // intern steife Feder eines starren Lagers ohne Ausfall ist linear
+        return this.gesetz.every((g, j) => g.ist_linear() || this.nur_intern(j))
+    }
+
+    //---------------------------------------------------------------------------------------------
     ist_nichtlinear(): boolean {
         return this.gesetz.some((g) => !g.ist_linear())
     }

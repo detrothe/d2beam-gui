@@ -1075,6 +1075,14 @@ for _m, _liste in _T30_2:
         PRUEFUNGEN.append((_m, f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, 0.01,
                            lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
 
+# t30g: lineare Überlagerung einer Kombination mit Ausgangszustand im Bauablauf (Stufe 6c), Handrechnung in modelle.py
+for _k, _tab, _z, _sp, _soll in ((4, 'Stabendkräfte', '1', 6, -67.5), (4, 'Lagerreaktionen', '2', 2, 172.5),
+                                 (3, 'Stabendkräfte', '1', 6, -90.0)):
+    PRUEFUNGEN.append(('t30g_bau_linear_ueberlagert', f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, 0.01,
+                       lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
+PRUEFUNGEN.append(('t30g_bau_linear_ueberlagert', 'Hinweis „Linear überlagert“ im Protokoll', 1.0, 0.0,
+                   lambda z: 1.0 if any('Linear überlagert: Zustand am Ende von Bauphase 2' in r for r in z) else 0.0))
+
 # t30 Schritt 3: Grafik je Bauphase (apptest.bau_grafik): Status je Stab (0 aktiv, 1 noch nicht eingebaut,
 # 2 ausgebaut), Moment Anfang/Ende, größte Verschiebung [mm], Lager (gesetzt/fehlt, Ax Az My), gesamt oder Zuwachs
 def bau_block(z, k, zuwachs):

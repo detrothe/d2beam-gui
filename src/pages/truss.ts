@@ -123,6 +123,10 @@ export class CTruss extends CElement {
 
 
     //---------------------------------------------------------------------------------------------
+    wirkt_linear(): boolean {        // „nur Zug“ / „nur Druck“ fällt aus
+        return !(matprop_flag > 0 && this.stabtyp > 1)
+    }
+
     reset_element(): void {   // zu Beginn jeder Kombination aufrufen
 
         this.normalkraft = 0.0

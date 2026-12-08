@@ -717,6 +717,17 @@ for _name, _zu in (("t30d_bau_gelenk_schliessen", True), ("t30d2_bau_gelenk_oeff
     m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a" if _zu else "", gelenk_auf="" if _zu else "2a"), knl()]
     m.d["apptest"] = {"bau_grafik": [[1, False], [2, False], [2, True]]}     # Grafik je Phase, Zuwachs (Schritt 3)
     m.save(_name + ".d2beam")
+# t30g: lineare Überlagerung (Stufe 6c): wie t30d (Gelenk schließen), dazu Nutzlast q = 5 kN/m (LF 3) als Kombination
+#       mit Ausgangszustand „Bauablauf, Ende von B2“ in 3 Schritten -> linear, eine Laststufe:
+#       M_B = -45 - 5·6²/8 = -67,5 kNm, B = 135 + 1,25·5·6 = 172,5 kN
+m = M("t30g", nlf=3, kombis=[["G1", "1", "", ""], ["G2", "", "1", ""], ["Endsystem", "1", "1", ""], ["Nutzlast", "", "", "1"]])
+A = m.knoten(0, 0); B = m.knoten(6, 0); C = m.knoten(12, 0)
+s1 = m.stab(A, B); s2 = m.stab(B, C, gelenk=(0, 0, 1, 0, 0, 0))
+m.lager(A, (1, 1, 0)); m.lager(B, (0, 1, 0)); m.lager(C, (0, 1, 0))
+for _lf, _q in ((1, 10.0), (2, 10.0), (3, 5.0)):
+    for _st in (s1, s2): m.streckenlast(_st, _lf, 0, _q, _q)
+m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a"), knl(), knl(ausgang=2, n=3)]
+m.save("t30g_bau_linear_ueberlagert.d2beam")
 # t30e: Sprieße: Kragarm A(0,0)-B(4,0) (EI = 48000, k1 = 2250 kN/m) mit Fachwerkstab B-C(4,3) (EA = 3000 kN, k2 = 1000)
 #       als Sprieße, K1: P = 10 kN an B -> N = -10·1000/3250 = -3,077 kN, M_A = 4·6,923 = 27,69 kNm; K2 (Ausgang K1):
 #       Sprieße ausgebaut, ohne neue Last -> ihre Kraft geht auf den Kragarm: M_A = 40 kNm, w_B = 4,444 mm
