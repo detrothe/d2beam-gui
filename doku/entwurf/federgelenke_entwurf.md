@@ -1107,6 +1107,30 @@ Kombinationen (z. B. „Wind“ = K8, K9), je Stab mit zugehörigen Werten. Spä
   Hinweis im Protokoll. Die App-Tests erzeugen das neue Format (`bauablauf_umwandeln` in `modelle.py`);
   `pruefen.py` rechnet die Überschriften auf die Nummern der Rechenliste um. Ergebnisse t30–t32 unverändert.
 
+### Umsetzung Schritt 2 (8. Dezember 2026): Zustand sichern und laden
+
+- Statt `zustand_sichern()` / `zustand_laden()` in jeder Elementklasse eine **allgemeine Tiefkopie**
+  (`src/pages/zustand.ts`): alle eigenen Felder der Elemente samt Federgesetzen, Kriechgeschichte, Gelenken mit
+  Bauphase, Einbaulage und `isActive` (mit Prototyp, Map, Set, gemeinsamen Verweisen). Ausgenommen sind die
+  Ergebnisse je Lastfall bzw. Kombination (Feldnamen mit „komb“, Endung „_lf“, Verläufe entlang des Stabes,
+  Extremwerte); beim Laden werden Felder an Ort und Stelle überschrieben, sodass diese Ergebnisse auch in
+  verschachtelten Objekten (z. B. `gelenkfedern[].s_komb`) stehen bleiben. Neue Felder in Elementen werden damit
+  automatisch mitgesichert.
+- Dazu in `nonlinear()`: $u$, $u_{gesamt}$, $U_{total}$, $R_{internal}$, $u_{last}$, Bezugslage neuer Knoten,
+  Zeit $t$ und Zahl der Zeitschritte (Kriechen), Iterationszähler; in `laststeigerung_rechnen()`: feste
+  Lastfaktoren der Kette, Schritttabelle, Kontrollknoten (ohne eigenen Kontrollknoten der in B1 bestimmte).
+- Gesichert wird am Ende jeder Bauphase B$k$ bei ihrer eigenen Rechnung (nur wenn die Last voll aufgebracht
+  wurde). Jede Kette (spätere Phase, Kombination mit „Bauablauf, Ende von B$k$“, auch über „Ende von K$j$“) lädt den
+  Zustand des letzten gesicherten Glieds und rechnet nur den Rest. Der Ausgangszustand des Zeitverlaufs rechnet
+  wie bisher die Kette neu (eigene Rechnung nur dieser Kombination).
+- Ergebnisse t30–t32 gleich bis auf die letzte Stelle: In der Kette wurde B1 vorher mit einem Lastschritt
+  gerechnet, in der eigenen Rechnung von B1 mit zwei (Halbierung, schon vorher so); jetzt erscheint in der
+  Schritttabelle jeder Kette die Rechnung der Phase selbst. 705/705 App-Tests.
+- **Folge bei Th. II. O. und Stabvorverformungen:** Schiefstellung und Vorverformungen hängen von der Gesamtlast
+  der Kombination ab. Bisher wurde der Bauablauf für jede Kombination mit deren Imperfektion neu gerechnet, jetzt
+  liegt dem gesicherten Bauablauf die Imperfektion der jeweiligen Phase zugrunde (wie auf der Baustelle: der Bau
+  geschieht einmal); die Kombination setzt ihre eigene Imperfektion für ihren Teil an.
+
 ### Kriechen bis $t = \infty$
 
 - Eingabe: im Dialog der Kombination (und der Phase) bei *Dauer* zusätzlich ein Häkchen „bis $t = \infty$“.
@@ -1288,7 +1312,7 @@ Neue Version 7:
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 bis 3 umgesetzt (t29) |
 | 6a | Bauzustände ohne Zeiteffekte: Stabzustand mit gespeicherten Kräften, Ein-/Ausbau von Stäben, Lagern, Gelenken, Einbau-Modi mit Versatz (Abschnitt „Bauzustände“) | t30a–f, Rahmen nach Rahmig |
 | 6b | Kriechen und Schwinden in Zeitschritten (EC 2, Trapezregel, Schritte nach $\Delta\varphi$), wahlweise $E(t)$ | t31a–e, Beispiele der Masterarbeit |
-| 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen – umgesetzt (8.12.2026), Schritt 2 Zustand sichern/laden; lineare Überlagerung; Faktor am Bauablauf (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
+| 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen und Schritt 2 Zustand sichern/laden – umgesetzt (8.12.2026); lineare Überlagerung; Faktor am Bauablauf (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
 | 6d | Umhüllende über gewählte Kombinationen (sich ausschließende Einwirkungen) | Handrechnung max/min |
 | 7 | Lastfall-Kategorien nach EC 0 ($\psi$, Gruppe, Masse), Faktoren nach EC 0, Massen aus Lasten für Dynamik/EC 8 (Abschnitt „Lastfall-Kategorien“), nach 6c | Kombinationen von Hand nachgerechnet; Eigenfrequenz Einmassenschwinger mit Masse aus Last |
 
