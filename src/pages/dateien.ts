@@ -94,7 +94,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 7;
+const DATEI_VERSION = 8;
 
 // import { capabilities, isAbortError } from './saveFile'
 
@@ -1168,6 +1168,7 @@ export function str_inputToJSON() {
                                     //    lager_ein, lager_aus, gelenk_zu, gelenk_auf, dauer, dphi; fehlt = keine Bauphasen)
                                     //    bauzustaende (0 nein, 1 ohne, 2 mit Kriechen und Schwinden; fehlt = aus dem Inhalt)
                                     //    zeitverlauf (Normierung der Eigenformen, Zeitverlauf linear modal, fehlt = Standard)
+                                    // 8: Stab.ID (feste Stabnummer, Bauphasen beziehen sich darauf; fehlt = laufende Nummer)
 
             system: system,
             dateiname: currentFilename,

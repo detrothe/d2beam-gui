@@ -10,7 +10,7 @@ import { draw_elementlasten, max_Lastfall } from './cad_draw_elementlasten';
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from './cad_node';
 //import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
 import { opacity } from './grafik';
-import { faktor_lagersymbol, multiselect_color, select_color, show_elementlasten, show_lastfall, show_stab_qname, slmax_cad, timer, unit_force, unit_moment } from './cad';
+import { faktor_lagersymbol, multiselect_color, select_color, show_elementlasten, show_knoten_id, show_lastfall, show_stab_id, show_stab_qname, slmax_cad, timer, unit_force, unit_moment } from './cad';
 import { buttons_control } from './cad_buttons';
 
 
@@ -99,15 +99,17 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
     group.add(line2);
 
 
-    let xm = (tr.xPix(x1) + tr.xPix(x2)) / 2. + (sinus * 11 + cosinus * 1) // devicePixelRatio  war 17
-    let zm = (tr.zPix(z1) + tr.zPix(z2)) / 2. - (cosinus * 11 - sinus * 1) // devicePixelRatio
+    // mit Stab-ID wie im Tab Ergebnisse: ID im Kreis auf der Stabmitte, Querschnittsname daneben
+    const versatz = show_stab_id ? 17 : 1
+    let xm = (tr.xPix(x1) + tr.xPix(x2)) / 2. + (sinus * 11 + cosinus * versatz) // devicePixelRatio  war 17
+    let zm = (tr.zPix(z1) + tr.zPix(z2)) / 2. - (cosinus * 11 - sinus * versatz) // devicePixelRatio
 
     //console.log("qname", obj.name_querschnitt, xm, zm)
     if (show_stab_qname) {
         let str = obj.name_querschnitt
         const txt1 = new Two.Text(str, xm, zm, style_txt)
         txt1.fill = '#000000'
-        txt1.alignment = 'center'
+        txt1.alignment = show_stab_id ? 'left' : 'center'
         txt1.baseline = 'middle'
         txt1.rotation = alpha
         group.add(txt1);
@@ -165,6 +167,38 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
         group.add(gr)
     }
 
+    if (show_stab_id) {
+        const xc = (tr.xPix(x1) + tr.xPix(x2)) / 2. + sinus * 7 / devicePixelRatio
+        const zc = (tr.zPix(z1) + tr.zPix(z2)) / 2. - cosinus * 7 / devicePixelRatio
+        const circle = new Two.Circle(xc, zc, 14, 20)
+        circle.fill = '#ffffff'
+        group.add(circle)
+        const txt = new Two.Text(String(obj.ID), xc, zc, style_txt)
+        txt.fill = '#000000'
+        group.add(txt)
+    }
+    if (show_knoten_id) {
+        group.add(draw_knoten_id(obj.index1, tr))
+        group.add(draw_knoten_id(obj.index2, tr))
+    }
+
+    return group;
+}
+
+//-------------------------------------------------------------------------------------------------------
+export function draw_knoten_id(index: number, tr: CTrans) {
+    //-------------------------------------------------------------------------------------------------------
+    // Knoten-ID wie die Knotennummer im Tab Ergebnisse: Kästchen rechts unterhalb des Knotens
+    const group = new Two.Group();
+    const x = Math.round(tr.xPix(get_cad_node_X(index))) + 10 / devicePixelRatio + 12;
+    const z = Math.round(tr.zPix(get_cad_node_Z(index))) + 10 / devicePixelRatio + 12;
+    const rect = new Two.RoundedRectangle(x, z, 25, 25, 4)
+    rect.fill = '#ffffff'
+    rect.stroke = '#0000ff'
+    group.add(rect)
+    const txt = new Two.Text(String(CADNodes[index].ID), x, z, style_txt)
+    txt.fill = '#000000'
+    group.add(txt)
     return group;
 }
 
@@ -1366,6 +1400,8 @@ export function draw_knoten(obj: TCAD_Knoten, tr: CTrans) {
     makeRoundedRectangle.fill = 'black';
 
     group.add(makeRoundedRectangle)
+
+    if (show_knoten_id) group.add(draw_knoten_id(obj.index1, tr))
 
     return group;
 }

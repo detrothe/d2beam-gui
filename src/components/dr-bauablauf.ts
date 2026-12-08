@@ -210,10 +210,10 @@ export class drBauablauf extends LitElement {
                </tr>
             </table>
             <p class="hinweis">
-               ${msg('Die Systemänderung gilt zu Beginn der Phase, vor ihren Lasten. Stäbe (Nummern der Eingabestäbe, z. B. 3; 5-7) werden spannungslos eingebaut bzw. ausgebaut; die Kräfte ausgebauter Stäbe gehen als Last auf das Restsystem. Stäbe, die in keiner Phase eingebaut werden, sind von Anfang an da. Neue Knoten liegen beim Einbau auf der Sollkoordinate (Soll), folgen dem verschobenen Anschlussknoten am selben Stab nur in x (Lage folgt, Höhe Soll, Ortbeton) oder in x und z (folgt, Fertigteile).')}
+               ${msg('Die Systemänderung gilt zu Beginn der Phase, vor ihren Lasten. Stäbe (Stab-IDs, z. B. 3; 5-7) werden spannungslos eingebaut bzw. ausgebaut; die Kräfte ausgebauter Stäbe gehen als Last auf das Restsystem. Stäbe, die in keiner Phase eingebaut werden, sind von Anfang an da. Neue Knoten liegen beim Einbau auf der Sollkoordinate (Soll), folgen dem verschobenen Anschlussknoten am selben Stab nur in x (Lage folgt, Höhe Soll, Ortbeton) oder in x und z (folgt, Fertigteile).')}
             </p>
             <p class="hinweis">
-               ${msg('Lager (Knoten-IDs): das im Knotendialog eingegebene Lager hält den Knoten ab dieser Phase dort fest, wo er gerade ist; beim Entfernen wird die Lagerkraft zur Last. Gelenke (Stabnummer, a = Anfang, e = Ende, ohne Buchstabe beide Enden): die in den Stabeigenschaften eingegebenen Gelenke werden geschlossen (ab dann biegesteif, ohne Kraft aus der bisherigen Verdrehung) bzw. geöffnet (das Moment wird zur Last). Ein geschlossenes Gelenk ist bis zur Phase offen, ein geöffnetes bis dahin geschlossen.')}
+               ${msg('Lager (Knoten-IDs): das im Knotendialog eingegebene Lager hält den Knoten ab dieser Phase dort fest, wo er gerade ist; beim Entfernen wird die Lagerkraft zur Last. Gelenke (Stab-ID, a = Anfang, e = Ende, ohne Buchstabe beide Enden): die in den Stabeigenschaften eingegebenen Gelenke werden geschlossen (ab dann biegesteif, ohne Kraft aus der bisherigen Verdrehung) bzw. geöffnet (das Moment wird zur Last). Ein geschlossenes Gelenk ist bis zur Phase offen, ein geöffnetes bis dahin geschlossen. Die Knoten- und Stab-IDs lassen sich im Tab System unter „Weitere Werkzeuge“, „Einblenden“ anzeigen.')}
             </p>
             <p class="hinweis" ?hidden=${!this.kriechen}>
                ${msg('Dauer: Zeit in Tagen nach dem Aufbringen der Lasten dieser Phase, bevor die nächste beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.')}
@@ -273,10 +273,10 @@ export class drBauablauf extends LitElement {
       neu.dphi = zahl('id_dphi');
       if (!(neu.n_schritte >= 1)) { alertdialog('ok', msg('Die Anzahl der Schritte muss mindestens 1 sein.')); return; }
       if ([neu.stab_ein, neu.stab_aus, neu.lager_ein, neu.lager_aus].some((t) => stabliste(t) === null)) {
-         alertdialog('ok', msg('Bitte die Stäbe bzw. Knoten als Nummern eingeben, durch ; getrennt, Bereiche mit Bindestrich (z. B. 3; 5-7).')); return;
+         alertdialog('ok', msg('Bitte die Stäbe bzw. Knoten als IDs eingeben, durch ; getrennt, Bereiche mit Bindestrich (z. B. 3; 5-7).')); return;
       }
       if (gelenkliste(neu.gelenk_zu) === null || gelenkliste(neu.gelenk_auf) === null) {
-         alertdialog('ok', msg('Bitte die Gelenke als Stabnummern eingeben, mit a für den Anfang bzw. e für das Ende (z. B. 3; 4a; 5e).')); return;
+         alertdialog('ok', msg('Bitte die Gelenke als Stab-IDs eingeben, mit a für den Anfang bzw. e für das Ende (z. B. 3; 4a; 5e).')); return;
       }
       if (!(neu.dauer >= 0)) { alertdialog('ok', msg('Die Dauer muss eine Zahl größer oder gleich null sein.')); return; }
       if (!(neu.dphi > 0)) { alertdialog('ok', msg('Δφ muss größer als null sein.')); return; }

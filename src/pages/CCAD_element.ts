@@ -15,6 +15,10 @@ export function take_cad_seq(ziel: { seq: number }, gespeichert: any): void {
     if (gespeichert > cad_seq_counter) cad_seq_counter = gespeichert;
 }
 
+// feste Nummer (ID) der Stäbe, bleibt beim Löschen anderer Stäbe erhalten (Bauphasen beziehen sich darauf)
+let stab_ID_counter = 0;
+export function stab_ID_counter_setzen(max_id: number): void { stab_ID_counter = max_id; }
+
 //―――――――――――――――――――――――――――――――――――――――――――――
 export class TCAD_Element {
     //―――――――――――――――――――――――――――――――――――――――――
@@ -68,7 +72,8 @@ export class TCAD_Knotenmasse extends TCAD_Element {
 //―――――――――――――――――――――――――――――――――――――――――――――
 export class TCAD_Stab extends TCAD_Element {
     //―――――――――――――――――――――――――――――――――――――――――
-    elNo = -1
+    elNo = -1                            // laufende Nummer, wird in cad_rechnen vergeben (Ergebnisse)
+    ID = ++stab_ID_counter;              // feste Nummer der Eingabe (Bauphasen, Anzeige im Tab System)
     stabTyp = 0;
 
     index2 = -1;

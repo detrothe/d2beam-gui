@@ -1042,6 +1042,7 @@ function showDialog_stab_eigenschaften_selektiert(nur_gelenke = false) {
     if (!el || !stab) return;
 
     el.setQuerschnittNames(querschnittset.map((q) => q.name));
+    el.stabID = 0;                                   // mehrere Stäbe
     el.selectOptionByName(stab.get_name_querschnitt());
     el.setGelenke(stab.get_gelenke());
     el.setFedern(stab.get_federn());

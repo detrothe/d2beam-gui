@@ -7,6 +7,7 @@ import {
     TCAD_Lager,
     TCAD_Stab,
     take_cad_seq,
+    stab_ID_counter_setzen,
 } from './CCAD_element';
 import { TCAD_Bemassung } from './cad_bemassung';
 import { list } from './cad';
@@ -27,6 +28,7 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
                 elements[i].name_querschnitt,
                 elements[i].elTyp
             );
+            obj.ID = elements[i].ID;             // ab Version 8, sonst unten nachgetragen
             obj.k_0 = elements[i].k_0;
             obj.nTeil = elements[i].nTeil ?? 1;      // ab Version 6
             obj.aL = elements[i].aL;
@@ -172,4 +174,24 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
         // Eingabereihenfolge (für Undo) aus der Datei übernehmen, falls gespeichert
         if (mit_seq && list.size > anzahl_vorher) take_cad_seq(list.getTail(), elements[i].seq);
     }
+    stab_IDs_pruefen();
+}
+
+//------------------------------------------------------------------------------------------------
+export function stab_IDs_pruefen() {
+    //--------------------------------------------------------------------------------------------
+    // Stäbe ohne gültige ID (Dateien vor Version 8) bekommen ihre laufende Nummer in der Liste, das
+    // ist die bisherige Stabnummer, auf die sich die Bauphasen beziehen. Doppelte IDs werden neu vergeben.
+    const staebe: TCAD_Stab[] = [];
+    for (const obj of list) if (obj instanceof TCAD_Stab) staebe.push(obj);
+    const gueltig = (id: any) => typeof id === 'number' && Number.isInteger(id) && id > 0;
+    if (!staebe.some((st) => gueltig(st.ID))) staebe.forEach((st, i) => (st.ID = i + 1));
+    let max_id = 0;
+    for (const st of staebe) if (gueltig(st.ID) && st.ID > max_id) max_id = st.ID;
+    const vergeben = new Set<number>();
+    for (const st of staebe) {
+        if (!gueltig(st.ID) || vergeben.has(st.ID)) st.ID = ++max_id;
+        vergeben.add(st.ID);
+    }
+    stab_ID_counter_setzen(max_id);
 }

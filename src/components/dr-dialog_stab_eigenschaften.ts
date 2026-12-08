@@ -11,6 +11,7 @@ export class drDialogStabEigenschaften extends LitElement {
   @property({ type: String }) title = 'Stab Eigenschaften';
 
   @property({ type: Number }) xValue = 0;
+  @property({ type: Number }) stabID = 0;      // 0 = mehrere Stäbe (selektiert), keine ID anzeigen
   @property({ type: Array }) qname: string[];
 
   nOptions = 0;
@@ -150,6 +151,7 @@ export class drDialogStabEigenschaften extends LitElement {
   render() {
     return html` <dialog id="dialog_stabeigenschaften">
          <h2>${msg('Stab-Eigenschaften')}</h2>
+         ${this.stabID > 0 ? html`<p title=${msg('Auf die Stab-ID beziehen sich die Bauphasen. Sie bleibt erhalten, wenn andere Stäbe gelöscht werden.')}>${msg('Stab-ID')} : ${this.stabID}</p>` : ''}
 
          <p>
             <b>${msg('Querschnitt')}</b>

@@ -104,6 +104,12 @@ B2 noch einmal eintragen, wäre sie doppelt.
 
 Unter der Tabelle steht für jede Bauphase ein Knopf B1, B2. Ein Klick darauf öffnet den Dialog der Bauphase.
 
+In diesem Dialog nennst du Stäbe und Knoten über ihre **ID**. Das ist eine feste Nummer, die d2beam beim Zeichnen
+vergibt. Sie ändert sich nicht, wenn du später andere Stäbe oder Knoten löschst. Damit du die IDs nicht suchen
+musst, kannst du sie im Register **System** anzeigen lassen: *Weitere Werkzeuge* öffnen und unter *Einblenden*
+die Häkchen bei **Knoten-IDs** und **Stab-IDs** setzen. Die Stab-ID steht außerdem oben im Dialog
+*Stab-Eigenschaften*, die Knoten-ID im Knotendialog.
+
 **Bauphase 1** brauchst du nicht zu öffnen. Sie rechnet mit dem **Anfangssystem**, also mit offenem Gelenk.
 
 **Bauphase 2:** Trage bei *Gelenke schließen* **2a** ein (Stab 2, Anfang) und bestätige mit *ok*.
@@ -539,7 +545,8 @@ Zur Kontrolle:
   Last zusätzlich.
 - **Frischbeton als Streckenlast auf den Riegel:** Der Riegel ist beim Betonieren noch gar nicht eingebaut. Lasten
   auf Stäben, die es in einer Bauphase noch nicht gibt, berücksichtigt d2beam nicht – die Last würde fehlen.
-- **Falsche Stabnummern:** In *Stäbe einbauen* stehen die Nummern der Stäbe, so wie du sie eingegeben hast.
-  Prüfe sie in der Übersicht der Bauphasen.
+- **Falsche Stab-IDs:** In *Stäbe einbauen* stehen die IDs der Stäbe, nicht die Nummern der Ergebnisse. Hast du
+  zwischendurch Stäbe gelöscht, können beide verschieden sein. Blende die IDs im Register System ein und prüfe sie
+  in der Übersicht der Bauphasen.
 - **Ein Stab in zwei Bauphasen eingebaut:** d2beam meldet das als Fehler. Jeder Stab wird höchstens einmal
   eingebaut und höchstens einmal ausgebaut.

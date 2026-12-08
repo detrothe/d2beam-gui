@@ -12,8 +12,10 @@ import {
    set_show_elementlasten,
    set_show_knotenlasten,
    set_show_knotenmassen,
+   set_show_knoten_id,
    set_show_knotenverformung,
    set_show_lager,
+   set_show_stab_id,
    set_show_lastfall,
    set_show_raster,
    set_show_stab_qname,
@@ -64,6 +66,12 @@ const TOGGLES: Toggle[] = [
    { id: 'knotenmassen', label: () => msg('Knotenmassen'), set: set_show_knotenmassen },
    { id: 'knotenverformungen', label: () => msg('Knotenverformungen'), set: set_show_knotenverformung },
    { id: 'bemassung', label: () => msg('Bemaßung'), set: set_show_bemassung },
+];
+
+// zusätzlich anzeigen (Häkchen = sichtbar), z. B. für die Eingabe der Bauphasen
+const EINBLENDEN: Toggle[] = [
+   { id: 'knoten_id', label: () => msg('Knoten-IDs'), set: set_show_knoten_id },
+   { id: 'stab_id', label: () => msg('Stab-IDs'), set: set_show_stab_id },
 ];
 
 @localized()
@@ -168,6 +176,17 @@ export class drDrawer_1 extends LitElement {
             ${TOGGLES.map(
          (t) => html`
                   <sl-checkbox id="id_show_${t.id}" @sl-change=${(e: Event) => t.set(!(e.target as SlCheckbox).checked)}>
+                     ${t.label()}
+                  </sl-checkbox>
+               `,
+      )}
+         </div>
+
+         <span class="section-title">${msg('Einblenden')}</span>
+         <div class="toggles">
+            ${EINBLENDEN.map(
+         (t) => html`
+                  <sl-checkbox id="id_show_${t.id}" @sl-change=${(e: Event) => t.set((e.target as SlCheckbox).checked)}>
                      ${t.label()}
                   </sl-checkbox>
                `,

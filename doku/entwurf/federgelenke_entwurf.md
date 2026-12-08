@@ -1197,6 +1197,22 @@ Kombinationen (z. B. „Wind“ = K8, K9), je Stab mit zugehörigen Werten. Spä
 - Außerdem: Tab Vorverformungen nur bei Th. II. O. (wie Tab Dynamik nur bei dynamisch), Knöpfe „Tabelle
   anpassen“ entfallen (der Zähler ändert die Tabelle sofort, Verkleinern mit Rückgängig).
 
+### Feste Stab-IDs für die Bauphasen (8. Dezember 2026)
+
+- Problem: Die Bauphasen nannten die Stäbe über `elNo`, die laufende Nummer in der Liste, die erst in
+  `cad_rechnen` vergeben wird. Nach dem Löschen eines Stabes rücken die Nummern nach, die Bauphasen zeigen dann
+  auf falsche Stäbe.
+- `TCAD_Stab.ID`: feste Nummer wie bei den Knoten, Zähler in `CCAD_element.ts`, neue und kopierte Stäbe
+  bekommen eine neue ID. Speichern in der Datei (Version 8) und im Undo-Verlauf (gehört nicht zu `FLUECHTIG`).
+  Nach dem Laden (Datei, Undo/Redo) setzt `stab_IDs_pruefen` den Zähler auf die größte ID; Dateien ohne IDs
+  bekommen die laufende Nummer, also die bisherige Stabnummer – alte Bauphasen bleiben richtig. Doppelte IDs
+  werden neu vergeben. Wie bei den Knoten wird nach Undo eines neuen Stabes dessen ID wieder frei.
+- Bauphasen (Stäbe ein/aus, Gelenke) über die Stab-ID, Lager wie bisher über die Knoten-ID. Die Ergebnisse
+  bleiben bei der laufenden Nummer (`elNo`, Elementnamen „3.2“).
+- Anzeige im Tab System: Weitere Werkzeuge, *Einblenden*: Knoten-IDs, Stab-IDs (Darstellung wie die Nummern im
+  Tab Ergebnisse: Stab-ID im Kreis auf der Stabmitte, Knoten-ID im blauen Kästchen rechts unter dem Knoten).
+  Die Stab-ID steht auch im Dialog Stab-Eigenschaften.
+
 ## Lastfall-Kategorien, ψ-Werte und Massen (Stufe 7, Entwurf vom 7. Dezember 2026)
 
 **Ziel:** Jeder Lastfall bekommt eine Kategorie nach EC 0. Damit kann d2beam die Kombinationsbeiwerte $\psi$ und

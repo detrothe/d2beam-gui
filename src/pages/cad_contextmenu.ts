@@ -64,6 +64,7 @@ export function show_property_dialog() {
         }
 
         el.setQuerschnittNames(names);
+        el.stabID = (picked_obj as TCAD_Stab).ID;
         //el.selectOption(1)
         el.selectOptionByName((picked_obj as TCAD_Stab).get_name_querschnitt());
         let gelenke: boolean[] = Array(6)

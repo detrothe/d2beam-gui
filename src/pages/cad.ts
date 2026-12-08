@@ -42,7 +42,7 @@ import {
    zero_offset_nodes,
 } from './cad_node';
 //import { AlertDialog } from './confirm_dialog';
-import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Element, TCAD_Knotenmasse, TCAD_Knotenverformung } from './CCAD_element';
+import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Element, TCAD_Knotenmasse, TCAD_Knotenverformung, stab_ID_counter_setzen } from './CCAD_element';
 import { Group } from 'two.js/src/group';
 import { default_querschnitt, set_default_querschnitt } from './querschnitte';
 import { drDialogKnoten } from '../components/dr-dialog_knoten';
@@ -245,6 +245,18 @@ export function set_show_stab_qname(wert: boolean) {
    init_cad(2);
 }
 
+export let show_knoten_id = false;
+export function set_show_knoten_id(wert: boolean) {
+   show_knoten_id = wert;
+   init_cad(2);
+}
+
+export let show_stab_id = false;
+export function set_show_stab_id(wert: boolean) {
+   show_stab_id = wert;
+   init_cad(2);
+}
+
 export let show_knotenlasten = true;
 export function set_show_knotenlasten(wert: boolean) {
    show_knotenlasten = wert;
@@ -338,6 +350,7 @@ export function two_cad_clear() {
    // }
 
    list.clear();
+   stab_ID_counter_setzen(0);
    selected_element.group = null;     // gehört zur alten Zeichnung, two.clear() in init_cad entfernt sie
 
    CADNodes.length = 0

@@ -839,7 +839,7 @@ export function cad_rechnen() {
         //              B a u p h a s e n   (Stufe 6a): Eingabestäbe -> FE-Stäbe
         bau_ein_el.length = 0; bau_aus_el.length = 0; bau_eingabestaebe.length = 0
         const nr_zu_plan = new Map<number, TTeilPlan>()
-        for (const plan of plaene) nr_zu_plan.set(plan.obj.elNo, plan)
+        for (const plan of plaene) nr_zu_plan.set(plan.obj.ID, plan)     // Bauphasen nennen die Stab-ID
         for (const plan of plaene) {
             const n = plan.xs.length - 1
             bau_eingabestaebe.push({ elNo: plan.obj.elNo, knoten: plan.nod.slice(0, n + 1), elemente: Array.from({ length: n }, (_, k) => plan.elem0 + k) })
@@ -853,13 +853,13 @@ export function cad_rechnen() {
             for (const nr of nummern) {
                 const plan = nr_zu_plan.get(nr)
                 if (!plan) {
-                    write(msg(str`${komb_titel(i)}: den Stab ${nr} (${was}) gibt es nicht`))
+                    write(msg(str`${komb_titel(i)}: den Stab mit der ID ${nr} (${was}) gibt es nicht`))
                     fatal_error = true; anzahl_fehler_cad++; continue
                 }
                 for (let k = 0; k < plan.xs.length - 1; k++) {
                     const ie = plan.elem0 + k
                     if (ziel[ie] !== undefined && ziel[ie] >= 0 && ziel[ie] !== i) {
-                        write(msg(str`Stab ${nr} wird in mehreren Bauphasen ${was} (${komb_titel(ziel[ie])} und ${komb_titel(i)})`))
+                        write(msg(str`Der Stab mit der ID ${nr} wird in mehreren Bauphasen ${was} (${komb_titel(ziel[ie])} und ${komb_titel(i)})`))
                         fatal_error = true; anzahl_fehler_cad++; break
                     }
                     ziel[ie] = i
@@ -896,21 +896,21 @@ export function cad_rechnen() {
             if (liste === null) { fehler_bau(msg(str`${komb_titel(i)}: die Gelenkliste „${text}“ (${was}) ist ungültig`)); return }
             for (const { nr, ende } of liste) {
                 const plan = nr_zu_plan.get(nr)
-                if (!plan) { fehler_bau(msg(str`${komb_titel(i)}: den Stab ${nr} (Gelenke ${was}) gibt es nicht`)); continue }
+                if (!plan) { fehler_bau(msg(str`${komb_titel(i)}: den Stab mit der ID ${nr} (Gelenke ${was}) gibt es nicht`)); continue }
                 let gefunden = false
                 for (const e of ['a', 'e'] as const) {
                     if (!ende.includes(e)) continue
                     const ie = e === 'a' ? plan.elem0 : plan.elem0 + plan.xs.length - 2
                     for (let j = e === 'a' ? 0 : 3; j < (e === 'a' ? 3 : 6); j++) {
                         if (element[ie].gelenk[j] !== 1) continue
-                        if (element[ie].feder[j]) { fehler_bau(msg(str`Stab ${nr}: ein Federgelenk kann nicht ${was} werden`)); continue }
+                        if (element[ie].feder[j]) { fehler_bau(msg(str`Stab mit der ID ${nr}: ein Federgelenk kann nicht ${was} werden`)); continue }
                         if (element[ie].elTyp > 0) continue
-                        if (ziel[ie][j] >= 0 && ziel[ie][j] !== i) { fehler_bau(msg(str`Ein Gelenk von Stab ${nr} wird in mehreren Bauphasen ${was} (${komb_titel(ziel[ie][j])} und ${komb_titel(i)})`)); continue }
+                        if (ziel[ie][j] >= 0 && ziel[ie][j] !== i) { fehler_bau(msg(str`Ein Gelenk des Stabes mit der ID ${nr} wird in mehreren Bauphasen ${was} (${komb_titel(ziel[ie][j])} und ${komb_titel(i)})`)); continue }
                         ziel[ie][j] = i
                         gefunden = true
                     }
                 }
-                if (!gefunden) fehler_bau(msg(str`${komb_titel(i)}: Stab ${nr} hat am angegebenen Ende kein Gelenk (Gelenke ${was})`))
+                if (!gefunden) fehler_bau(msg(str`${komb_titel(i)}: der Stab mit der ID ${nr} hat am angegebenen Ende kein Gelenk (Gelenke ${was})`))
             }
         }
         for (let i = 0; i < Math.min(komb_r.length, nkombinationen); i++) {
@@ -923,7 +923,8 @@ export function cad_rechnen() {
         }
         for (let n = 0; n < nnodes; n++) {
             if (bau_lager_ein[n] >= 0 && bau_lager_aus[n] >= 0 && bau_lager_aus[n] <= bau_lager_ein[n]) {
-                fehler_bau(msg(str`Knoten ${n + 1}: das Lager wird in ${komb_titel(bau_lager_aus[n])} entfernt, aber erst in ${komb_titel(bau_lager_ein[n])} gesetzt`))
+                const id = CADNodes.find((k) => k.index_FE === n)?.ID ?? n + 1
+                fehler_bau(msg(str`Knoten mit der ID ${id}: das Lager wird in ${komb_titel(bau_lager_aus[n])} entfernt, aber erst in ${komb_titel(bau_lager_ein[n])} gesetzt`))
             }
         }
         for (let ie = 0; ie < nelem; ie++) {

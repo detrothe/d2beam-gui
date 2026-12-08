@@ -4285,25 +4285,9 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Knoten-IDs</source>
   <target>IDs de nudos</target>
 </trans-unit>
-<trans-unit id="s87b43dc36085c760">
-  <source>Die Systemänderung gilt zu Beginn der Phase, vor ihren Lasten. Stäbe (Nummern der Eingabestäbe, z. B. 3; 5-7) werden spannungslos eingebaut bzw. ausgebaut; die Kräfte ausgebauter Stäbe gehen als Last auf das Restsystem. Stäbe, die in keiner Phase eingebaut werden, sind von Anfang an da. Neue Knoten liegen beim Einbau auf der Sollkoordinate (Soll), folgen dem verschobenen Anschlussknoten am selben Stab nur in x (Lage folgt, Höhe Soll, Ortbeton) oder in x und z (folgt, Fertigteile).</source>
-  <target>El cambio del sistema se aplica al inicio de la fase, antes de sus cargas. Las barras (números de las barras de entrada, p. ej. 3; 5-7) se montan sin tensiones o se desmontan; las fuerzas de las barras desmontadas actúan como carga sobre el sistema restante. Las barras que no se montan en ninguna fase existen desde el principio. Los nudos nuevos se colocan en la coordenada nominal al montarlos (nominal), siguen al nudo de conexión desplazado de la misma barra solo en x (la posición sigue, altura nominal, hormigón in situ) o en x y z (sigue, prefabricados).</target>
-</trans-unit>
-<trans-unit id="sb124e299efd381ca">
-  <source>Lager (Knoten-IDs): das im Knotendialog eingegebene Lager hält den Knoten ab dieser Phase dort fest, wo er gerade ist; beim Entfernen wird die Lagerkraft zur Last. Gelenke (Stabnummer, a = Anfang, e = Ende, ohne Buchstabe beide Enden): die in den Stabeigenschaften eingegebenen Gelenke werden geschlossen (ab dann biegesteif, ohne Kraft aus der bisherigen Verdrehung) bzw. geöffnet (das Moment wird zur Last). Ein geschlossenes Gelenk ist bis zur Phase offen, ein geöffnetes bis dahin geschlossen.</source>
-  <target>Apoyos (IDs de nudos): a partir de esta fase, el apoyo introducido en el diálogo del nudo fija el nudo donde se encuentra en ese momento; al eliminarlo, la reacción se convierte en carga. Articulaciones (número de barra, a = inicio, e = final, sin letra ambos extremos): las articulaciones introducidas en las propiedades de la barra se cierran (rígidas a partir de entonces, sin fuerza por el giro anterior) o se abren (el momento se convierte en carga). Una articulación que se cierra está abierta hasta esa fase, una que se abre está cerrada hasta entonces.</target>
-</trans-unit>
 <trans-unit id="s2f34224d52e925b3">
   <source>Dauer: Zeit in Tagen nach dem Aufbringen der Lasten dieser Phase, bevor die nächste beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.</source>
   <target>Duración: tiempo en días tras aplicar las cargas de esta fase, antes de que comience la siguiente. Durante este tiempo se producen fluencia y retracción en las barras cuya sección tiene parámetros de hormigón (EC 2, anejo B). Los pasos de tiempo se eligen de modo que el coeficiente de fluencia crezca como máximo Δφ por paso y la edad del hormigón como máximo un 50 %. 0 = sin tiempo.</target>
-</trans-unit>
-<trans-unit id="sbd52a5f75fab992c">
-  <source>Bitte die Stäbe bzw. Knoten als Nummern eingeben, durch ; getrennt, Bereiche mit Bindestrich (z. B. 3; 5-7).</source>
-  <target>Introduce las barras o nudos como números separados por ;, rangos con guion (p. ej. 3; 5-7).</target>
-</trans-unit>
-<trans-unit id="s776e4357abfad095">
-  <source>Bitte die Gelenke als Stabnummern eingeben, mit a für den Anfang bzw. e für das Ende (z. B. 3; 4a; 5e).</source>
-  <target>Introduce las articulaciones como números de barra, con a para el inicio o e para el final (p. ej. 3; 4a; 5e).</target>
 </trans-unit>
 <trans-unit id="s4363e7ad3a1f9c02">
   <source>Bauphasen: Verformungen, Zustandslinien und Lagerkräfte nur aus dieser Phase (Differenz zum Ausgangszustand der Kombination)</source>
@@ -4497,14 +4481,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source><x id="0" equiv-text="${komb_titel(i)}"/>: die Stabliste „<x id="1" equiv-text="${text}"/>“ (<x id="2" equiv-text="${was}"/>) ist ungültig</source>
   <target><x id="0" equiv-text="${komb_titel(i)}"/>: la lista de barras «<x id="1" equiv-text="${text}"/>» (<x id="2" equiv-text="${was}"/>) no es válida</target>
 </trans-unit>
-<trans-unit id="s7e487cf24ca4ac1d">
-  <source><x id="0" equiv-text="${komb_titel(i)}"/>: den Stab <x id="1" equiv-text="${nr}"/> (<x id="2" equiv-text="${was}"/>) gibt es nicht</source>
-  <target><x id="0" equiv-text="${komb_titel(i)}"/>: la barra <x id="1" equiv-text="${nr}"/> (<x id="2" equiv-text="${was}"/>) no existe</target>
-</trans-unit>
-<trans-unit id="s45cca8b1fb301c2f">
-  <source>Stab <x id="0" equiv-text="${nr}"/> wird in mehreren Bauphasen <x id="1" equiv-text="${was}"/> (<x id="2" equiv-text="${komb_titel(ziel[ie])}"/> und <x id="3" equiv-text="${komb_titel(i)}"/>)</source>
-  <target>Barra <x id="0" equiv-text="${nr}"/>: <x id="1" equiv-text="${was}"/> en varias fases constructivas (<x id="2" equiv-text="${komb_titel(ziel[ie])}"/> y <x id="3" equiv-text="${komb_titel(i)}"/>)</target>
-</trans-unit>
 <trans-unit id="sb6c72e0a1022c29b">
   <source>eingebaut</source>
   <target>montada</target>
@@ -4533,22 +4509,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source><x id="0" equiv-text="${komb_titel(i)}"/>: die Gelenkliste „<x id="1" equiv-text="${text}"/>“ (<x id="2" equiv-text="${was}"/>) ist ungültig</source>
   <target><x id="0" equiv-text="${komb_titel(i)}"/>: la lista de articulaciones «<x id="1" equiv-text="${text}"/>» (<x id="2" equiv-text="${was}"/>) no es válida</target>
 </trans-unit>
-<trans-unit id="s26626f5b6521d700">
-  <source><x id="0" equiv-text="${komb_titel(i)}"/>: den Stab <x id="1" equiv-text="${nr}"/> (Gelenke <x id="2" equiv-text="${was}"/>) gibt es nicht</source>
-  <target><x id="0" equiv-text="${komb_titel(i)}"/>: la barra <x id="1" equiv-text="${nr}"/> (articulaciones <x id="2" equiv-text="${was}"/>) no existe</target>
-</trans-unit>
-<trans-unit id="s1d256d44f7d30caa">
-  <source>Stab <x id="0" equiv-text="${nr}"/>: ein Federgelenk kann nicht <x id="1" equiv-text="${was}"/> werden</source>
-  <target>Barra <x id="0" equiv-text="${nr}"/>: una articulación con resorte no puede ser <x id="1" equiv-text="${was}"/></target>
-</trans-unit>
-<trans-unit id="s0d700602908282d6">
-  <source>Ein Gelenk von Stab <x id="0" equiv-text="${nr}"/> wird in mehreren Bauphasen <x id="1" equiv-text="${was}"/> (<x id="2" equiv-text="${komb_titel(ziel[ie][j])}"/> und <x id="3" equiv-text="${komb_titel(i)}"/>)</source>
-  <target>Una articulación de la barra <x id="0" equiv-text="${nr}"/>: <x id="1" equiv-text="${was}"/> en varias fases constructivas (<x id="2" equiv-text="${komb_titel(ziel[ie][j])}"/> y <x id="3" equiv-text="${komb_titel(i)}"/>)</target>
-</trans-unit>
-<trans-unit id="s5c7adcc4a4d405f6">
-  <source><x id="0" equiv-text="${komb_titel(i)}"/>: Stab <x id="1" equiv-text="${nr}"/> hat am angegebenen Ende kein Gelenk (Gelenke <x id="2" equiv-text="${was}"/>)</source>
-  <target><x id="0" equiv-text="${komb_titel(i)}"/>: la barra <x id="1" equiv-text="${nr}"/> no tiene articulación en el extremo indicado (articulaciones <x id="2" equiv-text="${was}"/>)</target>
-</trans-unit>
 <trans-unit id="s34f40493eb42e241">
   <source>gesetzt</source>
   <target>colocado</target>
@@ -4564,10 +4524,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s3b149493c3341538">
   <source>geöffnet</source>
   <target>abierta</target>
-</trans-unit>
-<trans-unit id="sd26126a773564437">
-  <source>Knoten <x id="0" equiv-text="${n + 1}"/>: das Lager wird in <x id="1" equiv-text="${komb_titel(bau_lager_aus[n])}"/> entfernt, aber erst in <x id="2" equiv-text="${komb_titel(bau_lager_ein[n])}"/> gesetzt</source>
-  <target>Nudo <x id="0" equiv-text="${n + 1}"/>: el apoyo se elimina en <x id="1" equiv-text="${komb_titel(bau_lager_aus[n])}"/>, pero no se coloca hasta <x id="2" equiv-text="${komb_titel(bau_lager_ein[n])}"/></target>
 </trans-unit>
 <trans-unit id="s5e369a75f1ee7bc3">
   <source>Element <x id="0" equiv-text="${el_name(ie)}"/>: ein Gelenk wird in derselben Phase <x id="1" equiv-text="${komb_titel(bau_gelenk_zu[ie][j])}"/> geschlossen und geöffnet</source>
@@ -4704,6 +4660,66 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s8a79d0043c3074cf">
   <source>ja, mit Kriechen und Schwinden</source>
   <target>sí, con fluencia y retracción</target>
+</trans-unit>
+<trans-unit id="s066d44839b385f79">
+  <source>Die Systemänderung gilt zu Beginn der Phase, vor ihren Lasten. Stäbe (Stab-IDs, z. B. 3; 5-7) werden spannungslos eingebaut bzw. ausgebaut; die Kräfte ausgebauter Stäbe gehen als Last auf das Restsystem. Stäbe, die in keiner Phase eingebaut werden, sind von Anfang an da. Neue Knoten liegen beim Einbau auf der Sollkoordinate (Soll), folgen dem verschobenen Anschlussknoten am selben Stab nur in x (Lage folgt, Höhe Soll, Ortbeton) oder in x und z (folgt, Fertigteile).</source>
+  <target>El cambio del sistema se aplica al inicio de la fase, antes de sus cargas. Las barras (IDs de barras, p. ej. 3; 5-7) se montan sin tensiones o se desmontan; las fuerzas de las barras desmontadas actúan como carga sobre el sistema restante. Las barras que no se montan en ninguna fase existen desde el principio. Los nudos nuevos se colocan en la coordenada nominal al montarlos (nominal), siguen al nudo de conexión desplazado de la misma barra solo en x (la posición sigue, altura nominal, hormigón in situ) o en x y z (sigue, prefabricados).</target>
+</trans-unit>
+<trans-unit id="sbc1221a66077c3e0">
+  <source>Lager (Knoten-IDs): das im Knotendialog eingegebene Lager hält den Knoten ab dieser Phase dort fest, wo er gerade ist; beim Entfernen wird die Lagerkraft zur Last. Gelenke (Stab-ID, a = Anfang, e = Ende, ohne Buchstabe beide Enden): die in den Stabeigenschaften eingegebenen Gelenke werden geschlossen (ab dann biegesteif, ohne Kraft aus der bisherigen Verdrehung) bzw. geöffnet (das Moment wird zur Last). Ein geschlossenes Gelenk ist bis zur Phase offen, ein geöffnetes bis dahin geschlossen. Die Knoten- und Stab-IDs lassen sich im Tab System unter „Weitere Werkzeuge“, „Einblenden“ anzeigen.</source>
+  <target>Apoyos (IDs de nudos): a partir de esta fase, el apoyo introducido en el diálogo del nudo fija el nudo donde se encuentra en ese momento; al eliminarlo, la reacción se convierte en carga. Articulaciones (ID de barra, a = inicio, e = final, sin letra ambos extremos): las articulaciones introducidas en las propiedades de la barra se cierran (rígidas a partir de entonces, sin fuerza por el giro anterior) o se abren (el momento se convierte en carga). Una articulación que se cierra está abierta hasta esa fase, una que se abre está cerrada hasta entonces. Los IDs de nudos y barras se pueden mostrar en la pestaña Sistema en «Más herramientas», «Mostrar».</target>
+</trans-unit>
+<trans-unit id="sbab40240eafa61f4">
+  <source>Bitte die Stäbe bzw. Knoten als IDs eingeben, durch ; getrennt, Bereiche mit Bindestrich (z. B. 3; 5-7).</source>
+  <target>Introduce las barras o nudos como IDs separados por ;, rangos con guion (p. ej. 3; 5-7).</target>
+</trans-unit>
+<trans-unit id="s9ddfbef03ad66d04">
+  <source>Bitte die Gelenke als Stab-IDs eingeben, mit a für den Anfang bzw. e für das Ende (z. B. 3; 4a; 5e).</source>
+  <target>Introduce las articulaciones como IDs de barra, con a para el inicio o e para el final (p. ej. 3; 4a; 5e).</target>
+</trans-unit>
+<trans-unit id="s38deb7ee08a0e87f">
+  <source>Auf die Stab-ID beziehen sich die Bauphasen. Sie bleibt erhalten, wenn andere Stäbe gelöscht werden.</source>
+  <target>Las fases constructivas se refieren al ID de la barra. Se conserva cuando se borran otras barras.</target>
+</trans-unit>
+<trans-unit id="s31b63f20f2ae2929">
+  <source>Stab-ID</source>
+  <target>ID de barra</target>
+</trans-unit>
+<trans-unit id="s26d69efc5df043ee">
+  <source>Stab-IDs</source>
+  <target>IDs de barras</target>
+</trans-unit>
+<trans-unit id="s089e9ac86b005c45">
+  <source>Einblenden</source>
+  <target>Mostrar</target>
+</trans-unit>
+<trans-unit id="s1b59e98ed45409ef">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: den Stab mit der ID <x id="1" equiv-text="${nr}"/> (<x id="2" equiv-text="${was}"/>) gibt es nicht</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: la barra con el ID <x id="1" equiv-text="${nr}"/> (<x id="2" equiv-text="${was}"/>) no existe</target>
+</trans-unit>
+<trans-unit id="se645e56b9c061a56">
+  <source>Der Stab mit der ID <x id="0" equiv-text="${nr}"/> wird in mehreren Bauphasen <x id="1" equiv-text="${was}"/> (<x id="2" equiv-text="${komb_titel(ziel[ie])}"/> und <x id="3" equiv-text="${komb_titel(i)}"/>)</source>
+  <target>Barra con el ID <x id="0" equiv-text="${nr}"/>: <x id="1" equiv-text="${was}"/> en varias fases constructivas (<x id="2" equiv-text="${komb_titel(ziel[ie])}"/> y <x id="3" equiv-text="${komb_titel(i)}"/>)</target>
+</trans-unit>
+<trans-unit id="s026e01647b63f8fe">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: den Stab mit der ID <x id="1" equiv-text="${nr}"/> (Gelenke <x id="2" equiv-text="${was}"/>) gibt es nicht</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: la barra con el ID <x id="1" equiv-text="${nr}"/> (articulaciones <x id="2" equiv-text="${was}"/>) no existe</target>
+</trans-unit>
+<trans-unit id="se5406fb1524d84ee">
+  <source>Stab mit der ID <x id="0" equiv-text="${nr}"/>: ein Federgelenk kann nicht <x id="1" equiv-text="${was}"/> werden</source>
+  <target>Barra con el ID <x id="0" equiv-text="${nr}"/>: una articulación con resorte no puede ser <x id="1" equiv-text="${was}"/></target>
+</trans-unit>
+<trans-unit id="sb1b153510034297d">
+  <source>Ein Gelenk des Stabes mit der ID <x id="0" equiv-text="${nr}"/> wird in mehreren Bauphasen <x id="1" equiv-text="${was}"/> (<x id="2" equiv-text="${komb_titel(ziel[ie][j])}"/> und <x id="3" equiv-text="${komb_titel(i)}"/>)</source>
+  <target>Una articulación de la barra con el ID <x id="0" equiv-text="${nr}"/>: <x id="1" equiv-text="${was}"/> en varias fases constructivas (<x id="2" equiv-text="${komb_titel(ziel[ie][j])}"/> y <x id="3" equiv-text="${komb_titel(i)}"/>)</target>
+</trans-unit>
+<trans-unit id="s629f49972cf016c1">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: der Stab mit der ID <x id="1" equiv-text="${nr}"/> hat am angegebenen Ende kein Gelenk (Gelenke <x id="2" equiv-text="${was}"/>)</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: la barra con el ID <x id="1" equiv-text="${nr}"/> no tiene articulación en el extremo indicado (articulaciones <x id="2" equiv-text="${was}"/>)</target>
+</trans-unit>
+<trans-unit id="s0521660155fee2fd">
+  <source>Knoten mit der ID <x id="0" equiv-text="${id}"/>: das Lager wird in <x id="1" equiv-text="${komb_titel(bau_lager_aus[n])}"/> entfernt, aber erst in <x id="2" equiv-text="${komb_titel(bau_lager_ein[n])}"/> gesetzt</source>
+  <target>Nudo con el ID <x id="0" equiv-text="${id}"/>: el apoyo se elimina en <x id="1" equiv-text="${komb_titel(bau_lager_aus[n])}"/>, pero no se coloca hasta <x id="2" equiv-text="${komb_titel(bau_lager_ein[n])}"/></target>
 </trans-unit>
 </body>
 </file>
