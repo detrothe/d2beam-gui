@@ -661,7 +661,10 @@ export class CKoppelfeder extends CElement {
                     this.kz_is_plastic = true
                 } else {
                     this.kz_tang = this.kz
-                    this.kz_is_plastic = true
+                    // KORREKTUR 2026-12-08 (auch in ~/git-code/d2beam/src/pages/koppelfeder.ts nachziehen!):
+                    // vorher stand hier „= true“, im elastischen Bereich in z wurde die Koppelfeder in der Grafik
+                    // daher als plastiziert markiert (roter Kreis). Richtig ist false wie bei x und phi.
+                    this.kz_is_plastic = false
                 }
             }
             if (this.mphi > 0.0) {
