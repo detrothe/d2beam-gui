@@ -1437,14 +1437,6 @@
   <source>ist kein Querschnitt zugeordnet</source>
   <target> </target>
 </trans-unit>
-<trans-unit id="s0a1749fba7dd142d">
-  <source>An Kombination</source>
-  <target>Nessun caso di carico partecipa alla combinazione</target>
-</trans-unit>
-<trans-unit id="s3029e00f65e4fa86">
-  <source>ist kein Lastfall beteiligt</source>
-  <target> </target>
-</trans-unit>
 <trans-unit id="s07ae3396a71a6b0f">
   <source>Anzahl Fehler in Eingabe:</source>
   <target>Numero di errori nell'inserimento:</target>
@@ -3120,14 +3112,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Hinweis: der Ausfall von Lagerfedern wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst wirken die Federn in beiden Richtungen.</source>
   <target>Nota: l’uscita di servizio delle molle di vincolo è considerata solo con «Proprietà dei materiali: non lineare»; altrimenti le molle agiscono in entrambe le direzioni.</target>
 </trans-unit>
-<trans-unit id="s445e42bd134c7a39">
-  <source>Kombination <x id="0" equiv-text="${i + 1}"/>: den Kontrollknoten mit der ID <x id="1" equiv-text="${id}"/> gibt es nicht</source>
-  <target>Combinazione <x id="0" equiv-text="${i + 1}"/>: il nodo di controllo con ID <x id="1" equiv-text="${id}"/> non esiste</target>
-</trans-unit>
-<trans-unit id="s71f5dc6e46c1f6f7">
-  <source>Kombination <x id="0" equiv-text="${i + 1}"/>: bei Wegsteuerung muss der Kontrollknoten angegeben werden</source>
-  <target>Combinazione <x id="0" equiv-text="${i + 1}"/>: con il controllo in spostamento il nodo di controllo deve essere indicato</target>
-</trans-unit>
 <trans-unit id="s87e198c2b92bbf82">
   <source>Hinweis: Ausgangszustand und Laststeigerung der Kombinationen gelten nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften, die Kombinationen werden hier überlagert.</source>
   <target>Nota: stato iniziale e incremento del carico delle combinazioni valgono solo con la teoria del II ordine o con proprietà dei materiali non lineari; qui le combinazioni vengono sovrapposte.</target>
@@ -3340,21 +3324,9 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Steifigkeitsmatrix nicht positiv definit</source>
   <target>matrice di rigidezza non definita positiva</target>
 </trans-unit>
-<trans-unit id="s156ecc06dbd99cfb">
-  <source>Kombination <x id="0" equiv-text="${k + 1}"/>: Zielverschiebung nicht erreicht, u = <x id="1" equiv-text="${myFormat(uk, 2, 3)}"/> mm bzw. mrad, λ = <x id="2" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="3" equiv-text="${grund}"/>)</source>
-  <target>Combinazione <x id="0" equiv-text="${k + 1}"/>: spostamento obiettivo non raggiunto, u = <x id="1" equiv-text="${myFormat(uk, 2, 3)}"/> mm o mrad, λ = <x id="2" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="3" equiv-text="${grund}"/>)</target>
-</trans-unit>
-<trans-unit id="s6d87b35dee7a58b2">
-  <source>Kombination <x id="0" equiv-text="${k + 1}"/>: die Last konnte nicht voll aufgebracht werden, erreicht λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="2" equiv-text="${grund}"/>)</source>
-  <target>Combinazione <x id="0" equiv-text="${k + 1}"/>: il carico non ha potuto essere applicato per intero, raggiunto λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="2" equiv-text="${grund}"/>)</target>
-</trans-unit>
 <trans-unit id="s811488d3fb315c71">
   <source>Traglastfaktor λu = <x id="0" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="1" equiv-text="${grund}"/> beim nächsten Schritt)</source>
   <target>Fattore di carico ultimo λu = <x id="0" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="1" equiv-text="${grund}"/> al passo successivo)</target>
-</trans-unit>
-<trans-unit id="s85c2d39eee92c4df">
-  <source>Ausgangszustand Kombination <x id="0" equiv-text="${k + 1}"/> nicht erreicht (λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/>, <x id="2" equiv-text="${grund}"/>), Kombination <x id="3" equiv-text="${iKomb}"/> nicht gerechnet</source>
-  <target>Stato iniziale combinazione <x id="0" equiv-text="${k + 1}"/> non raggiunto (λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/>, <x id="2" equiv-text="${grund}"/>), combinazione <x id="3" equiv-text="${iKomb}"/> non calcolata</target>
 </trans-unit>
 <trans-unit id="s46f5970955c6c8c7">
   <source>Schritte</source>
@@ -4088,10 +4060,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stelle im Stab</source>
   <target>Posizione nell’asta</target>
 </trans-unit>
-<trans-unit id="sf45bfa1bc03fe3d0">
-  <source>Zeitverlauf: den <x id="0" equiv-text="${z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')} ${z.ausgang_nr}"/> für den Ausgangszustand gibt es nicht</source>
-  <target>Storia temporale: <x id="0" equiv-text="${z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')} ${z.ausgang_nr}"/> per lo stato iniziale non esiste</target>
-</trans-unit>
 <trans-unit id="s0d24a23cbecfaa3a">
   <source>Zeitverlauf: größte und kleinste Schnittgröße über die ganze Zeit (Hüllkurven) als Linien zur Zustandslinie</source>
   <target>Storia temporale: sollecitazione massima e minima su tutto il tempo (inviluppi) come linee accanto al diagramma</target>
@@ -4236,10 +4204,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Zeitverlauf: nicht gerechnet</source>
   <target>Storia temporale: non calcolata</target>
 </trans-unit>
-<trans-unit id="s8908ec4a489da5ff">
-  <source>(statisch, nichtlinear), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil, die Federn rechnen aus diesem Zustand weiter</source>
-  <target>(statico, non lineare), incluso in tutti i valori; la colonna «stat.» è la sua parte, le molle proseguono da questo stato</target>
-</trans-unit>
 <trans-unit id="sbd7b262786fee84d">
   <source>Federverformung s, Federkraft F, bei M-N-Interaktion Normalkraft N</source>
   <target>deformazione della molla s, forza della molla F, con interazione M-N sforzo normale N</target>
@@ -4255,10 +4219,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s9cb85ee890006e55">
   <source>Zeitverlauf nichtlinear: der Ausgangszustand muss eine Kombination sein (ein Lastfall geht nur linear)</source>
   <target>Storia temporale non lineare: lo stato iniziale deve essere una combinazione (un caso di carico funziona solo in lineare)</target>
-</trans-unit>
-<trans-unit id="sbe2307ca67cdeb8b">
-  <source>Zeitverlauf: der nichtlineare Ausgangszustand Kombination <x id="0" equiv-text="${z.ausgang_nr}"/> wurde nicht erreicht (<x id="1" equiv-text="${nl_ausgang_text}"/>), nicht gerechnet</source>
-  <target>Storia temporale: lo stato iniziale non lineare combinazione <x id="0" equiv-text="${z.ausgang_nr}"/> non è stato raggiunto (<x id="1" equiv-text="${nl_ausgang_text}"/>), non calcolata</target>
 </trans-unit>
 <trans-unit id="sd2147f9c4db48f19">
   <source>Hysterese</source>
@@ -4295,6 +4255,438 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s9fdeb946984425a7">
   <source>Feder</source>
   <target>Molla</target>
+</trans-unit>
+<trans-unit id="sa15ab0ef50af0c0c">
+  <source>Versatz beim Einbau in die verformte Lage ansetzen (Exzentrizität)</source>
+  <target>Considerare lo scostamento del montaggio nella posizione deformata (eccentricità)</target>
+</trans-unit>
+<trans-unit id="s6abe8d002be0a9fc">
+  <source>Systemänderung und Dauer der Bauphase ändern</source>
+  <target>Modificare la variazione del sistema e la durata della fase costruttiva</target>
+</trans-unit>
+<trans-unit id="s5c6f4092d96e5f81">
+  <source>Lasten in Schritten</source>
+  <target>Carichi a passi</target>
+</trans-unit>
+<trans-unit id="s21a28a752d0a0925">
+  <source>Einbau</source>
+  <target>Montaggio</target>
+</trans-unit>
+<trans-unit id="sf60928a7409bf001">
+  <source>Lage folgt, Höhe Soll</source>
+  <target>la posizione segue, quota teorica</target>
+</trans-unit>
+<trans-unit id="s8ac6d224f22e6bd7">
+  <source>Soll</source>
+  <target>teorica</target>
+</trans-unit>
+<trans-unit id="sab01901e17ab099b">
+  <source>folgt (x und z)</source>
+  <target>segue (x e z)</target>
+</trans-unit>
+<trans-unit id="s3e8b0a65ae2274d3">
+  <source>Knoten-IDs</source>
+  <target>ID dei nodi</target>
+</trans-unit>
+<trans-unit id="s87b43dc36085c760">
+  <source>Die Systemänderung gilt zu Beginn der Phase, vor ihren Lasten. Stäbe (Nummern der Eingabestäbe, z. B. 3; 5-7) werden spannungslos eingebaut bzw. ausgebaut; die Kräfte ausgebauter Stäbe gehen als Last auf das Restsystem. Stäbe, die in keiner Phase eingebaut werden, sind von Anfang an da. Neue Knoten liegen beim Einbau auf der Sollkoordinate (Soll), folgen dem verschobenen Anschlussknoten am selben Stab nur in x (Lage folgt, Höhe Soll, Ortbeton) oder in x und z (folgt, Fertigteile).</source>
+  <target>La variazione del sistema vale all'inizio della fase, prima dei suoi carichi. Le aste (numeri delle aste inserite, p. es. 3; 5-7) vengono montate senza tensioni o smontate; le forze delle aste smontate agiscono come carichi sul sistema restante. Le aste che non vengono montate in nessuna fase esistono fin dall'inizio. I nuovi nodi vengono posti alla coordinata teorica al montaggio (teorica), seguono il nodo di collegamento spostato della stessa asta solo in x (la posizione segue, quota teorica, getto in opera) oppure in x e z (segue, prefabbricati).</target>
+</trans-unit>
+<trans-unit id="sb124e299efd381ca">
+  <source>Lager (Knoten-IDs): das im Knotendialog eingegebene Lager hält den Knoten ab dieser Phase dort fest, wo er gerade ist; beim Entfernen wird die Lagerkraft zur Last. Gelenke (Stabnummer, a = Anfang, e = Ende, ohne Buchstabe beide Enden): die in den Stabeigenschaften eingegebenen Gelenke werden geschlossen (ab dann biegesteif, ohne Kraft aus der bisherigen Verdrehung) bzw. geöffnet (das Moment wird zur Last). Ein geschlossenes Gelenk ist bis zur Phase offen, ein geöffnetes bis dahin geschlossen.</source>
+  <target>Vincoli (ID dei nodi): da questa fase in poi il vincolo inserito nel dialogo del nodo blocca il nodo dove si trova in quel momento; alla rimozione la reazione diventa un carico. Cerniere (numero dell'asta, a = inizio, e = fine, senza lettera entrambe le estremità): le cerniere inserite nelle proprietà dell'asta vengono chiuse (da allora rigide, senza forza dovuta alla rotazione precedente) o aperte (il momento diventa un carico). Una cerniera chiusa è aperta fino a quella fase, una cerniera aperta è chiusa fino ad allora.</target>
+</trans-unit>
+<trans-unit id="s2f34224d52e925b3">
+  <source>Dauer: Zeit in Tagen nach dem Aufbringen der Lasten dieser Phase, bevor die nächste beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.</source>
+  <target>Durata: tempo in giorni dopo l'applicazione dei carichi di questa fase, prima che inizi la successiva. In questo tempo le aste la cui sezione ha parametri del calcestruzzo (EC 2, appendice B) subiscono viscosità e ritiro. I passi temporali sono scelti in modo che il coefficiente di viscosità cresca al massimo di Δφ per passo e l'età del calcestruzzo al massimo del 50 %. 0 = nessun tempo.</target>
+</trans-unit>
+<trans-unit id="sbd52a5f75fab992c">
+  <source>Bitte die Stäbe bzw. Knoten als Nummern eingeben, durch ; getrennt, Bereiche mit Bindestrich (z. B. 3; 5-7).</source>
+  <target>Inserisci le aste o i nodi come numeri separati da ;, intervalli con il trattino (p. es. 3; 5-7).</target>
+</trans-unit>
+<trans-unit id="s776e4357abfad095">
+  <source>Bitte die Gelenke als Stabnummern eingeben, mit a für den Anfang bzw. e für das Ende (z. B. 3; 4a; 5e).</source>
+  <target>Inserisci le cerniere come numeri d'asta, con a per l'inizio o e per la fine (p. es. 3; 4a; 5e).</target>
+</trans-unit>
+<trans-unit id="s4363e7ad3a1f9c02">
+  <source>Bauphasen: Verformungen, Zustandslinien und Lagerkräfte nur aus dieser Phase (Differenz zum Ausgangszustand der Kombination)</source>
+  <target>Fasi costruttive: deformazioni, diagrammi delle sollecitazioni e reazioni vincolari solo di questa fase (differenza rispetto allo stato iniziale della combinazione)</target>
+</trans-unit>
+<trans-unit id="s821402f4a0dfbd16">
+  <source>Zuwachs der Bauphase</source>
+  <target>Incremento della fase costruttiva</target>
+</trans-unit>
+<trans-unit id="s1e14c53781871f7e">
+  <source>aus b, h</source>
+  <target>da b, h</target>
+</trans-unit>
+<trans-unit id="s461f26283d4ec466">
+  <source>Kriechen und Schwinden (EC 2, Anhang B)</source>
+  <target>Viscosità e ritiro (EC 2, appendice B)</target>
+</trans-unit>
+<trans-unit id="s2457943bce3b4826">
+  <source>Kriechen</source>
+  <target>Viscosità</target>
+</trans-unit>
+<trans-unit id="s722900cc6bdf8dec">
+  <source>Schwinden</source>
+  <target>Ritiro</target>
+</trans-unit>
+<trans-unit id="sc23308e88885ae38">
+  <source>Festigkeitsklasse</source>
+  <target>Classe di resistenza</target>
+</trans-unit>
+<trans-unit id="s12486c29032b238b">
+  <source>Zementklasse</source>
+  <target>Classe del cemento</target>
+</trans-unit>
+<trans-unit id="s9702d6f82742da7c">
+  <source>relative Luftfeuchte RH</source>
+  <target>umidità relativa RH</target>
+</trans-unit>
+<trans-unit id="s708197225e8ce798">
+  <source>wirksame Dicke h0 = 2A/u</source>
+  <target>dimensione fittizia h0 = 2A/u</target>
+</trans-unit>
+<trans-unit id="sf1248f4b4f4be116">
+  <source>Betonalter beim Einbau</source>
+  <target>Età del calcestruzzo al montaggio</target>
+</trans-unit>
+<trans-unit id="s7916fff473cdeab1">
+  <source>Ende der Nachbehandlung ts</source>
+  <target>Fine della stagionatura ts</target>
+</trans-unit>
+<trans-unit id="s89059b22cb1eb9cc">
+  <source>Schwinden vor dem Einbau beim Einbau ansetzen</source>
+  <target>Applicare al montaggio il ritiro precedente al montaggio</target>
+</trans-unit>
+<trans-unit id="sed02d737ac09562b">
+  <source>E-Modul abhängig vom Betonalter E(t) (EC 2, 3.1.2)</source>
+  <target>Modulo elastico in funzione dell'età del calcestruzzo E(t) (EC 2, 3.1.2)</target>
+</trans-unit>
+<trans-unit id="s641c58210c0f8f91">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: aus Breite und Höhe des Rechtecks. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</source>
+  <target>Agisce solo nelle combinazioni con una durata (dialogo delle combinazioni non lineari). Il modulo elastico sopra vale come E_cm; il coefficiente di viscosità secondo EC 2 si riferisce a 1,05 E_cm e viene quindi diviso per 1,05. h0 = 0: dalla larghezza e dall'altezza del rettangolo. L'età del calcestruzzo al montaggio vale per le aste presenti fin dall'inizio all'inizio della catena, altrimenti dalla loro fase costruttiva. Crea sezioni separate per prefabbricati e getto in opera. E(t): il modulo elastico sopra vale a 28 giorni, il calcestruzzo più giovane si deforma di più sotto nuovi carichi (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</target>
+</trans-unit>
+<trans-unit id="sbf0c7dd234427318">
+  <source>Phase</source>
+  <target>Fase</target>
+</trans-unit>
+<trans-unit id="sc6647ab7094a1524">
+  <source>Bauablauf</source>
+  <target>Sequenza costruttiva</target>
+</trans-unit>
+<trans-unit id="sd22587edb461cc32">
+  <source>Bauphasen B1, B2, … werden nacheinander gerechnet, jede setzt die vorige fort (B1 beginnt unbelastet). Je Phase die Lastfaktoren der Lastfälle, die in dieser Phase dazukommen (−1 nimmt einen Lastfall wieder weg, z. B. beim Ausschalen), und unten die Systemänderung (Stäbe ein- und ausbauen, Lager, Gelenke) sowie die Dauer für Kriechen und Schwinden. Kombinationen können vom Ende einer Bauphase ausgehen. Ohne Bauphasen bleibt alles wie bisher.</source>
+  <target>Le fasi costruttive B1, B2, … vengono calcolate una dopo l'altra, ognuna prosegue la precedente (B1 inizia scarica). Per ogni fase i coefficienti dei casi di carico che si aggiungono in essa (−1 toglie di nuovo un caso di carico, p. es. al disarmo), e sotto la variazione del sistema (montare e smontare aste, vincoli, cerniere) e la durata per viscosità e ritiro. Le combinazioni possono partire dalla fine di una fase costruttiva. Senza fasi costruttive tutto resta come prima.</target>
+</trans-unit>
+<trans-unit id="sb0714b5709b3354a">
+  <source>Anzahl Bauphasen:</source>
+  <target>Numero di fasi costruttive:</target>
+</trans-unit>
+<trans-unit id="sdc0c674a94e34121">
+  <source>Faktor auf die Lasten des Bauablaufs</source>
+  <target>Coefficiente sui carichi della sequenza costruttiva</target>
+</trans-unit>
+<trans-unit id="s2dc0267abb6c92f7">
+  <source>Dauer (Kriechen, Schwinden)</source>
+  <target>Durata (viscosità, ritiro)</target>
+</trans-unit>
+<trans-unit id="sffd42aae17dd3860">
+  <source>bis t = ∞</source>
+  <target>fino a t = ∞</target>
+</trans-unit>
+<trans-unit id="se71f7c25a7aae379">
+  <source>Δφ je Zeitschritt höchstens</source>
+  <target>Δφ massimo per passo temporale</target>
+</trans-unit>
+<trans-unit id="sa0349ad5a7798d7f">
+  <source>Ausgangszustand „Bauablauf, Ende von Bk“: die Kombination setzt den Bauablauf am Ende der Bauphase Bk fort, mit dem System dieser Phase. Ohne Ausgangszustand im Bauablauf rechnet sie am Endsystem (ohne ausgebaute Stäbe).</source>
+  <target>Stato iniziale «Sequenza costruttiva, fine di Bk»: la combinazione prosegue la sequenza costruttiva alla fine della fase costruttiva Bk, con il sistema di quella fase. Senza stato iniziale nella sequenza costruttiva viene calcolata sul sistema finale (senza le aste smontate).</target>
+</trans-unit>
+<trans-unit id="se408dfddca8dec06">
+  <source>Faktor: alle Lastfaktoren der Bauphasen B1 … Bk werden damit multipliziert (z. B. 1,35 für die Tragfähigkeit). Der Bauablauf wird dafür einmal mit diesem Faktor gerechnet, Kombinationen mit demselben Faktor setzen ihn fort.</source>
+  <target>Coefficiente: tutti i coefficienti di carico delle fasi costruttive B1 … Bk vengono moltiplicati per esso (p. es. 1,35 per lo stato limite ultimo). La sequenza costruttiva viene calcolata una volta con questo coefficiente, le combinazioni con lo stesso coefficiente la proseguono.</target>
+</trans-unit>
+<trans-unit id="s7103d94e6a9392ad">
+  <source>Dauer: Zeit in Tagen, die nach dem Aufbringen der Lasten dieser Kombination vergeht, bevor die nächste Kombination der Kette beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl der Lastspannungen je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.</source>
+  <target>Durata: tempo in giorni che trascorre dopo l'applicazione dei carichi di questa combinazione, prima che inizi la combinazione successiva della catena. In questo tempo le aste la cui sezione ha parametri del calcestruzzo (EC 2, appendice B) subiscono viscosità e ritiro. I passi temporali sono scelti in modo che il coefficiente di viscosità delle tensioni dovute ai carichi cresca al massimo di Δφ per passo e l'età del calcestruzzo al massimo del 50 %. 0 = nessun tempo.</target>
+</trans-unit>
+<trans-unit id="s90a20bcaa8532f6e">
+  <source>Bis t = ∞: Kriechen und Schwinden bis zum Endwert (Endkriechzahl, Endschwindmaß), z. B. als Kombination ohne eigene Last mit Ausgangszustand „Bauablauf, Ende von Bn“. Zeitschritte wie oben, bis höchstens noch Δφ = 0,001 aussteht, dann ein letzter Schritt auf t = ∞.</source>
+  <target>Fino a t = ∞: viscosità e ritiro fino al valore finale (coefficiente di viscosità finale, deformazione da ritiro finale), p. es. come combinazione senza carichi propri con lo stato iniziale «Sequenza costruttiva, fine di Bn». Passi temporali come sopra finché resta al massimo Δφ = 0,001, poi un ultimo passo fino a t = ∞.</target>
+</trans-unit>
+<trans-unit id="s9233bd80d075e5c6">
+  <source>Der Faktor auf den Bauablauf muss größer als null sein.</source>
+  <target>Il coefficiente sulla sequenza costruttiva deve essere maggiore di zero.</target>
+</trans-unit>
+<trans-unit id="sab984f3c7ec11613">
+  <source>Die Dauer muss eine Zahl größer oder gleich null sein.</source>
+  <target>La durata deve essere un numero maggiore o uguale a zero.</target>
+</trans-unit>
+<trans-unit id="s83585cee7d91e1b6">
+  <source>Δφ muss größer als null sein.</source>
+  <target>Δφ deve essere maggiore di zero.</target>
+</trans-unit>
+<trans-unit id="s33835e41d68c9334">
+  <source>Kriechen und Schwinden</source>
+  <target>Viscosità e ritiro</target>
+</trans-unit>
+<trans-unit id="s0ef5b02f99271c3d">
+  <source>Tage nach Beginn der Kette</source>
+  <target>giorni dopo l'inizio della catena</target>
+</trans-unit>
+<trans-unit id="s4d7a26fb1e6cfc8e">
+  <source>Kriechen und Schwinden bis</source>
+  <target>Viscosità e ritiro fino a</target>
+</trans-unit>
+<trans-unit id="s1289e60fe1af4e71">
+  <source>Eigenformen und Zeitverlauf mit dem System am Ende der Kette</source>
+  <target>Modi propri e storia temporale con il sistema alla fine della catena</target>
+</trans-unit>
+<trans-unit id="s13e211e279f33363">
+  <source>noch nicht eingebaut</source>
+  <target>non ancora montate</target>
+</trans-unit>
+<trans-unit id="s1c26891639e354cf">
+  <source>Stäbe</source>
+  <target>aste</target>
+</trans-unit>
+<trans-unit id="s311281d5d7f94b9c">
+  <source>ohne Lager</source>
+  <target>senza vincolo</target>
+</trans-unit>
+<trans-unit id="s7cacc7f4129396a6">
+  <source>Gelenke geschlossen</source>
+  <target>cerniere chiuse</target>
+</trans-unit>
+<trans-unit id="s6d3bf18801ddd51e">
+  <source>Gelenke offen</source>
+  <target>cerniere aperte</target>
+</trans-unit>
+<trans-unit id="s1fedef02177995a6">
+  <source>System der Bauphase</source>
+  <target>Sistema della fase costruttiva</target>
+</trans-unit>
+<trans-unit id="s99d71d9e5f404953">
+  <source>Endsystem</source>
+  <target>Sistema finale</target>
+</trans-unit>
+<trans-unit id="s710ad381ba070f1a">
+  <source>Bauablauf, Ende der Bauphase</source>
+  <target>Sequenza costruttiva, fine della fase costruttiva</target>
+</trans-unit>
+<trans-unit id="s0572820298f3cfd0">
+  <source>(statisch, nichtlinear), überlagert</source>
+  <target>(statico, non lineare), sovrapposto</target>
+</trans-unit>
+<trans-unit id="s3494ee4416d42cf3">
+  <source>(statisch, nichtlinear), in allen Werten enthalten; die Spalte „stat.“ ist sein Anteil</source>
+  <target>(statico, non lineare), contenuto in tutti i valori; la colonna «stat.» è la sua parte</target>
+</trans-unit>
+<trans-unit id="sde1c151b311ac775">
+  <source>die Federn rechnen aus diesem Zustand weiter</source>
+  <target>le molle proseguono da questo stato</target>
+</trans-unit>
+<trans-unit id="se17807b86a932714">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: den Kontrollknoten mit der ID <x id="1" equiv-text="${id}"/> gibt es nicht</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: il nodo di controllo con ID <x id="1" equiv-text="${id}"/> non esiste</target>
+</trans-unit>
+<trans-unit id="s5da84ab503a89626">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: bei Wegsteuerung muss der Kontrollknoten angegeben werden</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: con il controllo in spostamento occorre indicare il nodo di controllo</target>
+</trans-unit>
+<trans-unit id="s47d2c5557c67a87b">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: die Stabliste „<x id="1" equiv-text="${text}"/>“ (<x id="2" equiv-text="${was}"/>) ist ungültig</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: la lista delle aste «<x id="1" equiv-text="${text}"/>» (<x id="2" equiv-text="${was}"/>) non è valida</target>
+</trans-unit>
+<trans-unit id="s7e487cf24ca4ac1d">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: den Stab <x id="1" equiv-text="${nr}"/> (<x id="2" equiv-text="${was}"/>) gibt es nicht</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: l'asta <x id="1" equiv-text="${nr}"/> (<x id="2" equiv-text="${was}"/>) non esiste</target>
+</trans-unit>
+<trans-unit id="s45cca8b1fb301c2f">
+  <source>Stab <x id="0" equiv-text="${nr}"/> wird in mehreren Bauphasen <x id="1" equiv-text="${was}"/> (<x id="2" equiv-text="${komb_titel(ziel[ie])}"/> und <x id="3" equiv-text="${komb_titel(i)}"/>)</source>
+  <target>Asta <x id="0" equiv-text="${nr}"/>: <x id="1" equiv-text="${was}"/> in più fasi costruttive (<x id="2" equiv-text="${komb_titel(ziel[ie])}"/> e <x id="3" equiv-text="${komb_titel(i)}"/>)</target>
+</trans-unit>
+<trans-unit id="sb6c72e0a1022c29b">
+  <source>eingebaut</source>
+  <target>montata</target>
+</trans-unit>
+<trans-unit id="s151fd0329f4dc564">
+  <source>ausgebaut</source>
+  <target>smontata</target>
+</trans-unit>
+<trans-unit id="s607cb303ac435e49">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: die Knotenliste „<x id="1" equiv-text="${text}"/>“ (Lager <x id="2" equiv-text="${was}"/>) ist ungültig</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: la lista dei nodi «<x id="1" equiv-text="${text}"/>» (vincoli <x id="2" equiv-text="${was}"/>) non è valida</target>
+</trans-unit>
+<trans-unit id="sc814213f68717a7d">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: den Knoten mit der ID <x id="1" equiv-text="${id}"/> (Lager <x id="2" equiv-text="${was}"/>) gibt es nicht</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: il nodo con ID <x id="1" equiv-text="${id}"/> (vincoli <x id="2" equiv-text="${was}"/>) non esiste</target>
+</trans-unit>
+<trans-unit id="s12546a1a89e52f87">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: am Knoten mit der ID <x id="1" equiv-text="${id}"/> ist kein Lager eingegeben (Lager <x id="2" equiv-text="${was}"/>)</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: nel nodo con ID <x id="1" equiv-text="${id}"/> non è inserito alcun vincolo (vincoli <x id="2" equiv-text="${was}"/>)</target>
+</trans-unit>
+<trans-unit id="s6ab5911fd1016061">
+  <source>Das Lager am Knoten mit der ID <x id="0" equiv-text="${id}"/> wird in mehreren Bauphasen <x id="1" equiv-text="${was}"/> (<x id="2" equiv-text="${komb_titel(ziel[n])}"/> und <x id="3" equiv-text="${komb_titel(i)}"/>)</source>
+  <target>Vincolo nel nodo con ID <x id="0" equiv-text="${id}"/>: <x id="1" equiv-text="${was}"/> in più fasi costruttive (<x id="2" equiv-text="${komb_titel(ziel[n])}"/> e <x id="3" equiv-text="${komb_titel(i)}"/>)</target>
+</trans-unit>
+<trans-unit id="sd90d9af749dae63b">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: die Gelenkliste „<x id="1" equiv-text="${text}"/>“ (<x id="2" equiv-text="${was}"/>) ist ungültig</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: la lista delle cerniere «<x id="1" equiv-text="${text}"/>» (<x id="2" equiv-text="${was}"/>) non è valida</target>
+</trans-unit>
+<trans-unit id="s26626f5b6521d700">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: den Stab <x id="1" equiv-text="${nr}"/> (Gelenke <x id="2" equiv-text="${was}"/>) gibt es nicht</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: l'asta <x id="1" equiv-text="${nr}"/> (cerniere <x id="2" equiv-text="${was}"/>) non esiste</target>
+</trans-unit>
+<trans-unit id="s1d256d44f7d30caa">
+  <source>Stab <x id="0" equiv-text="${nr}"/>: ein Federgelenk kann nicht <x id="1" equiv-text="${was}"/> werden</source>
+  <target>Asta <x id="0" equiv-text="${nr}"/>: una cerniera con molla non può essere <x id="1" equiv-text="${was}"/></target>
+</trans-unit>
+<trans-unit id="s0d700602908282d6">
+  <source>Ein Gelenk von Stab <x id="0" equiv-text="${nr}"/> wird in mehreren Bauphasen <x id="1" equiv-text="${was}"/> (<x id="2" equiv-text="${komb_titel(ziel[ie][j])}"/> und <x id="3" equiv-text="${komb_titel(i)}"/>)</source>
+  <target>Una cerniera dell'asta <x id="0" equiv-text="${nr}"/>: <x id="1" equiv-text="${was}"/> in più fasi costruttive (<x id="2" equiv-text="${komb_titel(ziel[ie][j])}"/> e <x id="3" equiv-text="${komb_titel(i)}"/>)</target>
+</trans-unit>
+<trans-unit id="s5c7adcc4a4d405f6">
+  <source><x id="0" equiv-text="${komb_titel(i)}"/>: Stab <x id="1" equiv-text="${nr}"/> hat am angegebenen Ende kein Gelenk (Gelenke <x id="2" equiv-text="${was}"/>)</source>
+  <target><x id="0" equiv-text="${komb_titel(i)}"/>: l'asta <x id="1" equiv-text="${nr}"/> non ha una cerniera all'estremità indicata (cerniere <x id="2" equiv-text="${was}"/>)</target>
+</trans-unit>
+<trans-unit id="s34f40493eb42e241">
+  <source>gesetzt</source>
+  <target>inserito</target>
+</trans-unit>
+<trans-unit id="s0fb969456631a219">
+  <source>entfernt</source>
+  <target>rimosso</target>
+</trans-unit>
+<trans-unit id="s6b30e712ad1fd621">
+  <source>geschlossen</source>
+  <target>chiusa</target>
+</trans-unit>
+<trans-unit id="s3b149493c3341538">
+  <source>geöffnet</source>
+  <target>aperta</target>
+</trans-unit>
+<trans-unit id="sd26126a773564437">
+  <source>Knoten <x id="0" equiv-text="${n + 1}"/>: das Lager wird in <x id="1" equiv-text="${komb_titel(bau_lager_aus[n])}"/> entfernt, aber erst in <x id="2" equiv-text="${komb_titel(bau_lager_ein[n])}"/> gesetzt</source>
+  <target>Nodo <x id="0" equiv-text="${n + 1}"/>: il vincolo viene rimosso in <x id="1" equiv-text="${komb_titel(bau_lager_aus[n])}"/>, ma inserito solo in <x id="2" equiv-text="${komb_titel(bau_lager_ein[n])}"/></target>
+</trans-unit>
+<trans-unit id="s5e369a75f1ee7bc3">
+  <source>Element <x id="0" equiv-text="${el_name(ie)}"/>: ein Gelenk wird in derselben Phase <x id="1" equiv-text="${komb_titel(bau_gelenk_zu[ie][j])}"/> geschlossen und geöffnet</source>
+  <target>Elemento <x id="0" equiv-text="${el_name(ie)}"/>: una cerniera viene chiusa e aperta nella stessa fase <x id="1" equiv-text="${komb_titel(bau_gelenk_zu[ie][j])}"/></target>
+</trans-unit>
+<trans-unit id="s93375d624147fcac">
+  <source>Element <x id="0" equiv-text="${el_name(ie)}"/>: wird in <x id="1" equiv-text="${komb_titel(bau_aus_el[ie])}"/> ausgebaut, aber erst in <x id="2" equiv-text="${komb_titel(bau_ein_el[ie])}"/> eingebaut</source>
+  <target>Elemento <x id="0" equiv-text="${el_name(ie)}"/>: viene smontato in <x id="1" equiv-text="${komb_titel(bau_aus_el[ie])}"/>, ma montato solo in <x id="2" equiv-text="${komb_titel(bau_ein_el[ie])}"/></target>
+</trans-unit>
+<trans-unit id="sd0401738d925dcc1">
+  <source>Hinweis: die Bauphasen der Datei wurden in den Bauablauf (Tabelle im Register Kombinationen) übernommen.</source>
+  <target>Nota: le fasi costruttive del file sono state trasferite nella sequenza costruttiva (tabella nella scheda Combinazioni).</target>
+</trans-unit>
+<trans-unit id="sd8629d0f6ed7f446">
+  <source>Bauphase</source>
+  <target>Fase costruttiva</target>
+</trans-unit>
+<trans-unit id="sb8115c62610a3933">
+  <source>Bauablauf, Ende von</source>
+  <target>Sequenza costruttiva, fine di</target>
+</trans-unit>
+<trans-unit id="sac7c388b309c80cf">
+  <source>Kriechen und Schwinden bis t = ∞</source>
+  <target>Viscosità e ritiro fino a t = ∞</target>
+</trans-unit>
+<trans-unit id="s03aa52fb08e01ec2">
+  <source>Tage</source>
+  <target>giorni</target>
+</trans-unit>
+<trans-unit id="s4672c5affc0365f5">
+  <source>Lasten in</source>
+  <target>Carichi in</target>
+</trans-unit>
+<trans-unit id="s11867193a6eab2b2">
+  <source>Stäbe einbauen</source>
+  <target>montare aste</target>
+</trans-unit>
+<trans-unit id="sde473be405a257d3">
+  <source>Stäbe ausbauen</source>
+  <target>smontare aste</target>
+</trans-unit>
+<trans-unit id="sdfe040c67ea4c265">
+  <source>Lager setzen</source>
+  <target>inserire vincoli</target>
+</trans-unit>
+<trans-unit id="s497cbb538548ef6f">
+  <source>Lager entfernen</source>
+  <target>rimuovere vincoli</target>
+</trans-unit>
+<trans-unit id="s25de99a199b276ca">
+  <source>Gelenke schließen</source>
+  <target>chiudere cerniere</target>
+</trans-unit>
+<trans-unit id="s2d5eb76e729481c7">
+  <source>Gelenke öffnen</source>
+  <target>aprire cerniere</target>
+</trans-unit>
+<trans-unit id="s233ae1cdc58a1631">
+  <source>nur Lasten</source>
+  <target>solo carichi</target>
+</trans-unit>
+<trans-unit id="s843c995df9260d33">
+  <source>neue Knoten auf Soll</source>
+  <target>nuovi nodi in posizione teorica</target>
+</trans-unit>
+<trans-unit id="sde420481821e8e38">
+  <source>neue Knoten folgen in x und z</source>
+  <target>i nuovi nodi seguono in x e z</target>
+</trans-unit>
+<trans-unit id="sae63a537704d5b28">
+  <source>neue Knoten folgen in x, Höhe auf Soll</source>
+  <target>i nuovi nodi seguono in x, quota teorica</target>
+</trans-unit>
+<trans-unit id="seb8360f1f206d4c7">
+  <source>logarithmisch</source>
+  <target>logaritmico</target>
+</trans-unit>
+<trans-unit id="scfcae212c543a135">
+  <source>An <x id="0" equiv-text="${komb_titel(i)}"/> ist kein Lastfall beteiligt</source>
+  <target>In <x id="0" equiv-text="${komb_titel(i)}"/> non è coinvolto alcun caso di carico</target>
+</trans-unit>
+<trans-unit id="s3f7ceac5cb76636d">
+  <source>Zeitverlauf: den Ausgangszustand <x id="0" equiv-text="${zv_ausgang_name()}"/> gibt es nicht</source>
+  <target>Storia temporale: lo stato iniziale <x id="0" equiv-text="${zv_ausgang_name()}"/> non esiste</target>
+</trans-unit>
+<trans-unit id="se2a46728dd8336e8">
+  <source>Zeitverlauf: der nichtlineare Ausgangszustand <x id="0" equiv-text="${zv_ausgang_name()}"/> wurde nicht erreicht (<x id="1" equiv-text="${nl_ausgang_text}"/>), nicht gerechnet</source>
+  <target>Storia temporale: lo stato iniziale non lineare <x id="0" equiv-text="${zv_ausgang_name()}"/> non è stato raggiunto (<x id="1" equiv-text="${nl_ausgang_text}"/>), non calcolato</target>
+</trans-unit>
+<trans-unit id="sfd5dd8c223155ce7">
+  <source>zu viele Zeitschritte</source>
+  <target>troppi passi temporali</target>
+</trans-unit>
+<trans-unit id="sd2c767e2cd60dab0">
+  <source><x id="0" equiv-text="${komb_titel(k)}"/>: Zielverschiebung nicht erreicht, u = <x id="1" equiv-text="${myFormat(uk, 2, 3)}"/> mm bzw. mrad, λ = <x id="2" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="3" equiv-text="${grund}"/>)</source>
+  <target><x id="0" equiv-text="${komb_titel(k)}"/>: spostamento obiettivo non raggiunto, u = <x id="1" equiv-text="${myFormat(uk, 2, 3)}"/> mm o mrad, λ = <x id="2" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="3" equiv-text="${grund}"/>)</target>
+</trans-unit>
+<trans-unit id="sdd7491d07bb32be7">
+  <source><x id="0" equiv-text="${komb_titel(k)}"/>: die Last konnte nicht voll aufgebracht werden, erreicht λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="2" equiv-text="${grund}"/>)</source>
+  <target><x id="0" equiv-text="${komb_titel(k)}"/>: il carico non ha potuto essere applicato per intero, raggiunto λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/> (<x id="2" equiv-text="${grund}"/>)</target>
+</trans-unit>
+<trans-unit id="sb5a3b609f56ce62d">
+  <source>Ausgangszustand <x id="0" equiv-text="${komb_titel(k)}"/> nicht erreicht (λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/>, <x id="2" equiv-text="${grund}"/>), <x id="3" equiv-text="${komb_titel(iKomb - 1)}"/> nicht gerechnet</source>
+  <target>Stato iniziale <x id="0" equiv-text="${komb_titel(k)}"/> non raggiunto (λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/>, <x id="2" equiv-text="${grund}"/>), <x id="3" equiv-text="${komb_titel(iKomb - 1)}"/> non calcolata</target>
+</trans-unit>
+<trans-unit id="s734e7ebcfea86de8">
+  <source>Hinweis: Bauphasen werden immer über die nichtlineare Rechnung der Kombinationen gerechnet (wie „Materialeigenschaften nichtlinear“), nichtlineare Federkennlinien wirken dabei nichtlinear.</source>
+  <target>Nota: le fasi costruttive vengono sempre calcolate con il calcolo non lineare delle combinazioni (come con «proprietà dei materiali non lineari»), le curve caratteristiche non lineari delle molle agiscono in modo non lineare.</target>
+</trans-unit>
+<trans-unit id="s43ea11f375db0687">
+  <source>Lasten des Bauablaufs mit Faktor</source>
+  <target>Carichi della sequenza costruttiva con coefficiente</target>
+</trans-unit>
+<trans-unit id="sd0db30d8d582de8b">
+  <source>Linear überlagert: Zustand am Ende von <x id="0" equiv-text="${komb_titel(ls.linear_aus!)}"/> und lineare Rechnung der eigenen Lasten am System dieser Bauphase (eine Laststufe)</source>
+  <target>Sovrapposto linearmente: stato alla fine di <x id="0" equiv-text="${komb_titel(ls.linear_aus!)}"/> e calcolo lineare dei carichi propri sul sistema di questa fase costruttiva (un gradino di carico)</target>
 </trans-unit>
 </body>
 </file>
