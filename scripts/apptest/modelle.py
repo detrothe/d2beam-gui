@@ -931,6 +931,37 @@ m.knotenlast(B, 1, 0.0, 30.0); m.lager(A, (1, 1, 0)); m.lager(C, (0, 1, 0))
 k1 = knl(); k1.update({"dauer": 18250, "dphi": 0.1}); k2 = knl()
 m.d["kombination_nl"] = [k1, k2]
 m.save("t31a3_kriechen_e_t.d2beam")
+# t31g (Stufe 6c): Kriechen und Schwinden bis t = ∞ (EC 2: β_c = β_ds = 1): Träger wie t31a, K1 mit Δφ ≤ 0,1, K2 grob
+#       (Δφ ≤ 100): w = 11,405·(1 + 3,6427/1,05) = 50,972 mm; Stützen wie t31b: Δl = 4,0005 / 4,2178 mm
+m = M("t31g", nlf=1, kombis=[["K1", "1"], ["K2", "1"]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c20", 29962, 25, 40, beton())
+qs_beton(m, "c25", 31476, 25, 25, beton(schwinden=True, fck=25))
+qs_beton(m, "c25v", 31476, 25, 25, beton(schwinden=True, fck=25, vor=True))
+A = m.knoten(0, 0); B = m.knoten(4.5, 0); C = m.knoten(9, 0)
+for a_, b_ in ((A, B), (B, C)): m.stab(a_, b_)["name_querschnitt"] = "c20"
+m.knotenlast(B, 1, 0.0, 30.0); m.lager(A, (1, 1, 0)); m.lager(C, (0, 1, 0))
+D = m.knoten(20, 0); E_ = m.knoten(20, -3); F_ = m.knoten(22, 0); G = m.knoten(22, -3)
+m.stab(D, E_)["name_querschnitt"] = "c25"; m.stab(F_, G)["name_querschnitt"] = "c25v"
+m.lager(D, (1, 1, 1)); m.lager(F_, (1, 1, 1))
+m.knotenlast(E_, 1, 0.0, 400.0); m.knotenlast(G, 1, 0.0, 400.0)
+k1 = knl(); k1.update({"bis_unendlich": True, "dphi": 0.1}); k2 = knl(); k2.update({"bis_unendlich": True, "dphi": 100})
+m.d["kombination_nl"] = [k1, k2]
+m.save("t31g_kriechen_bis_unendlich.d2beam")
+# t31g2: Bauablauf und t = ∞: Stütze wie t31c, B1: P = 1000 kN mit 10 Tagen, Dauer 140 Tage; K1 (Ausgang B1): entlastet
+#       bis ∞ -> Rückkriechen 1000/(EA)·[φ(∞,10) - φ(∞,150)]/1,05·3000 = 1,7371 mm; K2 (Ausgang B1) ohne eigene Last
+#       bis ∞ -> 1000/(EA)·(1 + φ(∞,10)/1,05)·3000 = 5,7680 mm
+m = M("t31g2", nlf=2, kombis=[["B1", "1", ""], ["Entlastet", "", "1"], ["Dauerlast", "", ""]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c30", 32837, 25, 25, beton(fck=30))
+A = m.knoten(0, 0); B = m.knoten(0, -3)
+m.stab(A, B)["name_querschnitt"] = "c30"; m.lager(A, (1, 1, 1))
+m.knotenlast(B, 1, 0.0, 1000.0); m.knotenlast(B, 2, 0.0, -1000.0)
+b1 = bau(knl()); b1.update({"dauer": 140, "dphi": 0.1})
+k1 = knl(ausgang=1); k1.update({"bis_unendlich": True, "dphi": 0.1}); k2 = knl(ausgang=1); k2.update({"bis_unendlich": True, "dphi": 0.1})
+m.d["kombination_nl"] = [b1, k1, k2]
+m.d["apptest"] = {"pdf": True}
+m.save("t31g2_kriechen_bauablauf_bis_unendlich.d2beam")
 # T32: Zeitverlauf aus dem Ende einer Kette mit Bauphasen bzw. Kriechen (Stufe 6b): die Dynamik rechnet mit dem
 #      System am Ende der Kette; Sprung-Kraftanregung ohne Dämpfung: max = statisch + 2 · F/k bei t = π/ω
 def zv_bau(name, nlf, kombis):

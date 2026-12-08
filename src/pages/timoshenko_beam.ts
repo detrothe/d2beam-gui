@@ -721,6 +721,19 @@ export class CTimoshenko_beam extends CElement {
         for (const h of this.kr_hist) if (h.last) d = Math.max(d, kriechzahl(a1, h.tau, b, this.kr_h0) - kriechzahl(a0, h.tau, b, this.kr_h0))
         return d / 1.05
     }
+    // Kriechen bis t = ∞: was ab T noch aussteht – größter Zuwachs der Kriechzahl der Spannungen aus Lasten und
+    // Systemänderungen bis t = ∞ bzw. relativer Rest des Schwindmaßes
+    kr_rest(T: number): number {
+        if (!this.kr_aktiv()) return 0.0
+        const b = this.kr_beton!, a = this.kr_alter(T)
+        let d = 0.0
+        if (b.kriechen) for (const h of this.kr_hist) if (h.last) d = Math.max(d, (kriechzahl(Infinity, h.tau, b, this.kr_h0) - kriechzahl(a, h.tau, b, this.kr_h0)) / 1.05)
+        if (b.schwinden) {
+            const e = schwindmass(Infinity, b, this.kr_h0)
+            if (e !== 0.0) d = Math.max(d, Math.abs((e - schwindmass(a, b, this.kr_h0)) / e))
+        }
+        return d
+    }
     kr_schritt(T0: number, T1: number) {
         if (!this.kr_aktiv()) return
         const b = this.kr_beton!, a0 = this.kr_alter(T0), a1 = this.kr_alter(T1)

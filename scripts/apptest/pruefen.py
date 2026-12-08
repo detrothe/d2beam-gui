@@ -1154,7 +1154,12 @@ _T31 = (('t31a_kriechen_einfeldtraeger', ((1, 'Knotenverformungen', '3', 2, 50.6
         ('t31e_kriechen_zweifeldrahmen', ((1, 'Lagerreaktionen', '1', 2, 133.29, 0.01), (5, 'Lagerreaktionen', '1', 2, 947.30, 0.01))),
         # Fachwerkstäbe: dieselben Sollwerte wie t31b und t31c2
         ('t31f_kriechen_fachwerkstuetze', ((1, 'Knotenverformungen', '2', 2, 3.9817, 0.01), (1, 'Knotenverformungen', '4', 2, 4.1990, 0.01))),
-        ('t31f2_kriechen_fachwerk_relaxation', ((1, 'Lagerreaktionen', '1', 2, 1000.0, 0.01), (2, 'Lagerreaktionen', '2', 2, -124.49, 0.6))))
+        ('t31f2_kriechen_fachwerk_relaxation', ((1, 'Lagerreaktionen', '1', 2, 1000.0, 0.01), (2, 'Lagerreaktionen', '2', 2, -124.49, 0.6))),
+        # Stufe 6c: bis t = ∞ (β_c = β_ds = 1)
+        ('t31g_kriechen_bis_unendlich', ((1, 'Knotenverformungen', '2', 2, 50.972, 0.01), (2, 'Knotenverformungen', '2', 2, 50.972, 0.01),
+                                         (1, 'Knotenverformungen', '5', 2, 4.0005, 0.01), (1, 'Knotenverformungen', '7', 2, 4.2178, 0.01))),
+        ('t31g2_kriechen_bauablauf_bis_unendlich', ((1, 'Knotenverformungen', '2', 2, 4.2916, 0.01), (2, 'Knotenverformungen', '2', 2, 1.7371, 0.01),
+                                                    (3, 'Knotenverformungen', '2', 2, 5.7680, 0.01))))
 for _m, _liste in _T31:
     for _k, _tab, _z, _sp, _soll, _tol in _liste:
         PRUEFUNGEN.append((_m, f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, _tol,
@@ -1164,6 +1169,8 @@ PRUEFUNGEN.append(('t31c_kriechen_rueckkriechen', 'PDF: Zeit-Verformungs-Kurve',
                    lambda z: 1.0 if any('logarithmisch' in r for r in pdf_teil(z)) else 0.0))
 PRUEFUNGEN.append(('t31c_kriechen_rueckkriechen', 'PDF: Zeitpunkt in der Systemzeile', 1.0, 0.0,
                    lambda z: 1.0 if any('t = 18.250 Tage' in r for r in pdf_teil(z)) else 0.0))
+PRUEFUNGEN.append(('t31g2_kriechen_bauablauf_bis_unendlich', 'PDF: t = ∞ in der Systemzeile', 1.0, 0.0,
+                   lambda z: 1.0 if any('t = ∞' in r for r in pdf_teil(z)) else 0.0))
 
 
 

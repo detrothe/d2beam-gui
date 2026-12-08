@@ -707,7 +707,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
             const ki = zv_ausgang_intern()
             zv_kette_nl = stadyn === 1 && zk.aktiv && (zk.ausgang_art === 'kombination' || zk.ausgang_art === 'bauablauf') && ki >= 1 && ki <= nkombinationen
                 && (hat_bauphasen(nkombinationen) || kette(ki - 1, nkombinationen).length > 1
-                    || kette(ki - 1, nkombinationen).some((k) => get_komb_r(k).dauer > 0))
+                    || kette(ki - 1, nkombinationen).some((k) => get_komb_r(k).dauer > 0 || get_komb_r(k).bis_unendlich))
             zv_bau_lager_frei = zv_kette_nl && hat_bauphasen(nkombinationen)
         }
         // Bauzustände (Stufe 6a) gehen über die Kette der Kombinationen in nonlinear(): auch bei Th. I. O. und
@@ -5333,11 +5333,18 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
                 if (!r.konvergiert) grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz')
             }
             for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_merken(kr_zeit, iKomb - 1)
-            const T_ende = kr_zeit + Math.max(0.0, p.dauer)
+            // bis t = ∞ (Stufe 6c): Zeitschritte wie sonst (Δφ, Betonalter höchstens × 1,5), bis in allen Stäben
+            // höchstens noch Δφ = 0,001 bzw. 0,1 % des Endschwindmaßes ausstehen, dann ein letzter Schritt auf t = ∞
+            const T_ende = p.bis_unendlich ? Infinity : kr_zeit + Math.max(0.0, p.dauer)
             let n_schritte = 0
             while (kr_zeit < T_ende * (1.0 - 1e-12) && grund === '') {
                 if (++n_schritte > 2000) { grund = msg('zu viele Zeitschritte'); break }
-                const T1 = kr_naechster_zeitpunkt(kr_zeit, T_ende, p.dphi)
+                let T1: number
+                if (p.bis_unendlich) {
+                    let rest = 0.0
+                    for (const ie of kr_el) if (el[ie].isActive) rest = Math.max(rest, el[ie].kr_rest(kr_zeit))
+                    T1 = rest <= 1.0e-3 ? Infinity : kr_naechster_zeitpunkt(kr_zeit, kr_zeit + 1.0e7, p.dphi)
+                } else T1 = kr_naechster_zeitpunkt(kr_zeit, T_ende, p.dphi)
                 for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_schritt(kr_zeit, T1)
                 setze(faktoren(k, lam))
                 const r = iteriere(iKomb, false, false)
@@ -5345,7 +5352,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
                 for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_bestaetigen()
                 kr_zeit = T1
                 schritt_bestaetigen()
-                erg.schritte[erg.schritte.length - 1].ereignisse.unshift('t = ' + myFormat(kr_zeit, 0, 2) + ' ' + msg('Tage'))
+                erg.schritte[erg.schritte.length - 1].ereignisse.unshift(Number.isFinite(kr_zeit) ? 't = ' + myFormat(kr_zeit, 0, 2) + ' ' + msg('Tage') : 't = ∞')
             }
             kr_zeit_komb[iKomb - 1] = { t: kr_zeit, schritte: (kr_zeit_komb[iKomb - 1]?.schritte ?? 0) + n_schritte }
         }
@@ -5691,7 +5698,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             linear: (k) => {
                 if (k < nbau_r) return false        // nur Kombinationen, Bauphasen behalten ihre Lastschritte
                 const p = get_komb_r(k)
-                if (THIIO_flag !== 0 || p.aufbringen !== 'voll' || p.dauer > 0) return false
+                if (THIIO_flag !== 0 || p.aufbringen !== 'voll' || p.dauer > 0 || p.bis_unendlich) return false
                 if (kr_el.some((ie) => el[ie].isActive && el[ie].kr_beton?.e_t)) return false
                 for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive && !el[ie].wirkt_linear()) return false
                 return true

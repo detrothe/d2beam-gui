@@ -1053,13 +1053,22 @@ export function zeit_kurve_zeigen(ls: TLaststeigerung | null | undefined): ls is
 }
 
 //-----------------------------------------------------------------------------------------------------------
-export function zeit_achse(tmax: number): { X: (t: number) => number, marken: number[] } {
+export function zeit_achse(zeiten: number[]): { X: (t: number) => number, marken: { t: number, text: string }[] } {
     //-------------------------------------------------------------------------------------------------------
-    // logarithmische Zeitachse log10(1 + t) von 0 bis tmax, Werte 0 … 1; Marken bei 1, 10, 100, … Tagen
-    const hi = Math.log10(1.0 + Math.max(tmax, 1.0))
-    const marken = [0]
-    for (let m = 1; m <= tmax * 1.0001; m *= 10) marken.push(m)
-    return { X: (t: number) => Math.log10(1.0 + Math.max(t, 0.0)) / hi, marken }
+    // logarithmische Zeitachse log10(1 + t) von 0 bis zum größten endlichen t, Werte 0 … 1; Marken bei 1, 10, 100, …
+    // Tagen. Kommt t = ∞ vor (Kriechen bis t = ∞), endet die Achse etwas weiter rechts bei „∞“.
+    const tmax = Math.max(...zeiten.filter((t) => Number.isFinite(t)), 1.0)
+    const unendlich = zeiten.some((t) => t === Infinity)
+    const hi = Math.log10(1.0 + tmax) * (unendlich ? 1.12 : 1.0)
+    const marken: { t: number, text: string }[] = [{ t: 0, text: '0' }]
+    for (let m = 1; m <= tmax * 1.0001; m *= 10) marken.push({ t: m, text: m >= 1.0e5 ? '1e' + Math.round(Math.log10(m)) : String(m) })
+    if (unendlich) marken.push({ t: Infinity, text: '∞' })
+    return { X: (t: number) => Number.isFinite(t) ? Math.log10(1.0 + Math.max(t, 0.0)) / hi : 1.0, marken }
+}
+
+// Zeitpunkt in Tagen für Texte, t = ∞ als „∞“
+export function zeit_text(t: number, stellen = 1): string {
+    return Number.isFinite(t) ? myFormat(t, 0, stellen) : '∞'
 }
 
 //-----------------------------------------------------------------------------------------------------------
@@ -1069,25 +1078,24 @@ export function zeit_kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_at
     const kurve = kurve_zeit(ls)
     const einheit = ls.kontroll_richtung === 2 ? 'mrad' : 'mm'
     const rl = 50, rr = 15, ro = 28, ru = 40
-    const tmax = Math.max(...kurve.map((k) => k.t), 1.0)
     const umin = Math.min(...kurve.map((k) => k.u), 0), umax = Math.max(...kurve.map((k) => k.u), 0)
     const du = (umax - umin) || 1.0
-    const ax = zeit_achse(tmax)
+    const ax = zeit_achse(kurve.map((k) => k.t))
     const X = (t: number) => rl + ax.X(t) * (B - rl - rr)
     const Y = (u: number) => H - ru - (u - umin) / du * (H - ro - ru)
     const pts = kurve.map((k) => X(k.t).toFixed(1) + ',' + Y(k.u).toFixed(1)).join(' ')
     const ende = kurve[kurve.length - 1]
     let marken = ''
     for (const m of ax.marken) {
-        marken += `<line x1="${X(m).toFixed(1)}" y1="${H - ru}" x2="${X(m).toFixed(1)}" y2="${H - ru + 4}" stroke="#888"/>`
-            + `<text x="${X(m).toFixed(1)}" y="${H - ru + 16}" text-anchor="middle" font-size="11">${m}</text>`
+        marken += `<line x1="${X(m.t).toFixed(1)}" y1="${H - ru}" x2="${X(m.t).toFixed(1)}" y2="${H - ru + 4}" stroke="#888"/>`
+            + `<text x="${X(m.t).toFixed(1)}" y="${H - ru + 16}" text-anchor="middle" font-size="11">${m.text}</text>`
     }
     return `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">
         <line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
         <line x1="${rl}" y1="${ro}" x2="${rl}" y2="${H - ru}" stroke="#888"/>
         ${marken}
         <polyline points="${pts}" fill="none" stroke="#1f5fbf" stroke-width="2"/>
-        <circle cx="${X(ende.t).toFixed(1)}" cy="${Y(ende.u).toFixed(1)}" r="4" fill="#d02020"><title>t = ${myFormat(ende.t, 0, 1)} ${msg('Tage')}, ${myFormat(ende.u, 3, 3)} ${einheit}</title></circle>
+        <circle cx="${X(ende.t).toFixed(1)}" cy="${Y(ende.u).toFixed(1)}" r="4" fill="#d02020"><title>t = ${zeit_text(ende.t)} ${Number.isFinite(ende.t) ? msg('Tage') : ''}, ${myFormat(ende.u, 3, 3)} ${einheit}</title></circle>
         <text x="${rl - 6}" y="${Y(umax) + 4}" text-anchor="end" font-size="12">${myFormat(umax, 2, 2)}</text>
         ${umin < 0 ? `<text x="${rl - 6}" y="${Y(umin) + 4}" text-anchor="end" font-size="12">${myFormat(umin, 2, 2)}</text>` : ''}
         <text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>
@@ -1127,8 +1135,8 @@ export function bau_zustand_text(index: number): string {
     //-------------------------------------------------------------------------------------------------------
     // Bauzustände (Stufe 6a): was im System dieser Kombination fehlt bzw. geschaltet ist; leer = alles da
     const kr = kr_zeit_komb[index]
-    const zeit = kr && kr.t > 0.0 ? msg('Kriechen und Schwinden') + ': ' + msg('Zeitpunkt') + ' t = ' + myFormat(kr.t, 0, 1)
-        + ' ' + msg('Tage nach Beginn der Kette') + ', ' + kr.schritte + ' ' + msg('Zeitschritte') : ''
+    const zeit = kr && kr.t > 0.0 ? msg('Kriechen und Schwinden') + ': ' + msg('Zeitpunkt') + ' t = ' + zeit_text(kr.t)
+        + (Number.isFinite(kr.t) ? ' ' + msg('Tage nach Beginn der Kette') : '') + ', ' + kr.schritte + ' ' + msg('Zeitschritte') : ''
     const sys = bau_system_text(index)
     return sys && zeit ? sys + '. ' + zeit : sys || zeit
 }
@@ -1140,7 +1148,7 @@ function zv_kette_text(): string {
     const k = zv_ausgang_intern() - 1
     const kr = kr_zeit_komb[k]
     const teile: string[] = []
-    if (kr && kr.t > 0.0) teile.push(msg('Kriechen und Schwinden bis') + ' t = ' + myFormat(kr.t, 0, 1) + ' ' + msg('Tage nach Beginn der Kette'))
+    if (kr && kr.t > 0.0) teile.push(msg('Kriechen und Schwinden bis') + ' t = ' + zeit_text(kr.t) + (Number.isFinite(kr.t) ? ' ' + msg('Tage nach Beginn der Kette') : ''))
     if (zv_bau_zustand) {
         const sys = bau_system_text(-1, zv_bau_zustand)
         teile.push(msg('Eigenformen und Zeitverlauf mit dem System am Ende der Kette') + (sys ? ' (' + sys + ')' : ''))

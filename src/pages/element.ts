@@ -73,6 +73,8 @@ export class CElement {
     kr_dphi(T0: number, T1: number): number { return 0.0 }
     // @ts-ignore
     kr_schritt(T0: number, T1: number) { }
+    // @ts-ignore
+    kr_rest(T: number): number { return 0.0 }
     kr_bestaetigen() { }
     // @ts-ignore
     kr_et_korrektur(T: number, ikomb: number): number { return 0.0 }

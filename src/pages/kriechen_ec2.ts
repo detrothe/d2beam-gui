@@ -77,7 +77,7 @@ export function kriechzahl(t: number, t0: number, b: TBeton, h0: number): number
     const bt0 = 1.0 / (0.1 + t0a ** 0.2);
     const bH = fcm <= 35.0 ? Math.min(1.5 * (1.0 + (0.012 * b.RH) ** 18) * h0 + 250.0, 1500.0)
         : Math.min(1.5 * (1.0 + (0.012 * b.RH) ** 18) * h0 + 250.0 * a3, 1500.0 * a3);
-    const bc = ((t - t0) / (bH + t - t0)) ** 0.3;
+    const bc = Number.isFinite(t) ? ((t - t0) / (bH + t - t0)) ** 0.3 : 1.0;     // t = ∞: β_c = 1
     return phiRH * bf * bt0 * bc;
 }
 
@@ -104,7 +104,7 @@ export function schwindmass(t: number, b: TBeton, h0: number): number {
     const bRH = 1.55 * (1.0 - (b.RH / 100.0) ** 3);
     const ecd0 = 0.85 * ((220.0 + 110.0 * ads1) * Math.exp(-ads2 * fcm / 10.0)) * 1e-6 * bRH;
     const dt = t - b.ts;
-    const bds = dt > 0.0 ? dt / (dt + 0.04 * Math.sqrt(h0 ** 3)) : 0.0;
+    const bds = !Number.isFinite(dt) ? 1.0 : dt > 0.0 ? dt / (dt + 0.04 * Math.sqrt(h0 ** 3)) : 0.0;     // t = ∞: β_ds = 1
     const ecd = bds * kh(h0) * ecd0;
     const eca = (1.0 - Math.exp(-0.2 * Math.sqrt(t))) * 2.5 * (b.fck - 10.0) * 1e-6;
     return -(ecd + Math.max(eca, 0.0));

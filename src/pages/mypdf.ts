@@ -1812,18 +1812,17 @@ function pdf_laststeigerung(index: number, yy: number, links: number, fs: number
     const B = 100, H = 55;
     yy = testSeite(yy, fs, 1, 18);
     const x0 = links + 15, y0 = yy + H + 4;
-    const tmax = Math.max(...zk.map((k) => k.t), 1.0);
     const umin = Math.min(...zk.map((k) => k.u), 0), umax = Math.max(...zk.map((k) => k.u), 0);
     const du = (umax - umin) || 1.0;
-    const ax = zeit_achse(tmax);
+    const ax = zeit_achse(zk.map((k) => k.t));
     const X = (t: number) => x0 + ax.X(t) * B;
     const Y = (u: number) => y0 - (u - umin) / du * H;
     doc.setDrawColor(140);
     doc.line(x0, Y(0), x0 + B, Y(0), "S");
     doc.line(x0, y0, x0, y0 - H, "S");
     for (const m of ax.marken) {
-      doc.line(X(m), y0, X(m), y0 + 1.5, "S");
-      doc.text(String(m), X(m), y0 + 5, { align: 'center' });
+      doc.line(X(m.t), y0, X(m.t), y0 + 1.5, "S");
+      doc.text(m.text, X(m.t), y0 + 5, { align: 'center' });
     }
     doc.setDrawColor(31, 95, 191);
     for (let i = 1; i < zk.length; i++) doc.line(X(zk[i - 1].t), Y(zk[i - 1].u), X(zk[i].t), Y(zk[i].u), "S");

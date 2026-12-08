@@ -25,7 +25,8 @@ export class drKombinationNL extends LitElement {
    @state() private aufbringen: Aufbringen = 'voll';
    @state() private index = 0;                   // Kombination im Dialog (0-basiert)
    @state() private nbau = 0;                    // Anzahl Bauphasen (Zeilen der Tabelle „Bauablauf“) beim Öffnen
-   @state() private ausgang_bau = false;         // Ausgangszustand im Bauablauf gewählt (Faktor zeigen)
+   @state() private ausgang_bau = false;
+   @state() private bis_unendlich = false;       // Kriechen bis t = ∞ (Dauer gesperrt)         // Ausgangszustand im Bauablauf gewählt (Faktor zeigen)
 
    private zeilen_alt: string[][] = [];          // Inhalt der Kombinationstabelle beim letzten Abgleich
 
@@ -220,7 +221,9 @@ export class drKombinationNL extends LitElement {
                </tr>
                <tr>
                   <td>${msg('Dauer (Kriechen, Schwinden)')}</td>
-                  <td><input type="text" id="id_dauer" style="width: 6rem" /> ${msg('Tage')}</td>
+                  <td><input type="text" id="id_dauer" style="width: 6rem" ?disabled=${this.bis_unendlich} /> ${msg('Tage')}
+                     <label style="margin-left: 1rem; white-space: nowrap"><input type="checkbox" id="id_bis_unendlich" style="width: auto"
+                        .checked=${this.bis_unendlich} @change=${this._unendlich_geaendert} /> ${msg('bis t = ∞')}</label></td>
                </tr>
                <tr>
                   <td>${msg('Δφ je Zeitschritt höchstens')}</td>
@@ -233,6 +236,7 @@ export class drKombinationNL extends LitElement {
             </p>
             <p class="hinweis">
                ${msg('Dauer: Zeit in Tagen, die nach dem Aufbringen der Lasten dieser Kombination vergeht, bevor die nächste Kombination der Kette beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl der Lastspannungen je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.')}
+               ${msg('Bis t = ∞: Kriechen und Schwinden bis zum Endwert (Endkriechzahl, Endschwindmaß), z. B. als Kombination ohne eigene Last mit Ausgangszustand „Bauablauf, Ende von Bn“. Zeitschritte wie oben, bis höchstens noch Δφ = 0,001 aussteht, dann ein letzter Schritt auf t = ∞.')}
             </p>
             <p class="hinweis" ?hidden=${this.aufbringen === 'weg' || this.aufbringen === 'zyklisch'}>
                ${msg('Beim Steigern werden die Lasten dieser Kombination mit λ = Δλ, 2Δλ, … multipliziert, die Lasten des Ausgangszustands bleiben fest. Konvergiert ein Schritt nicht, wird Δλ halbiert. Kontrollknoten: Verschiebung für die Last-Verformungs-Kurve (Knoten-ID aus dem Knotendialog); leer = größte Verschiebung.')}
@@ -278,6 +282,7 @@ export class drKombinationNL extends LitElement {
       this._el<HTMLInputElement>('id_kontrollknoten').value = k.kontrollknoten;
       this._el<HTMLSelectElement>('id_richtung').value = String(k.richtung);
       this._el<HTMLInputElement>('id_dauer').value = String(k.dauer);
+      this.bis_unendlich = k.bis_unendlich;
       this._el<HTMLInputElement>('id_dphi').value = String(k.dphi);
       this._dialog().showModal();
    }
@@ -287,6 +292,10 @@ export class drKombinationNL extends LitElement {
       const root = this.getRootNode() as ShadowRoot;
       const table = root.getElementById?.('id_bauablauf_tabelle')?.shadowRoot?.getElementById('mytable') as HTMLTableElement | null;
       return table ? table.rows.length - 1 : 0;
+   }
+
+   private _unendlich_geaendert() {
+      this.bis_unendlich = this._el<HTMLInputElement>('id_bis_unendlich').checked;
    }
 
    private _ausgang_geaendert() {
@@ -313,7 +322,8 @@ export class drKombinationNL extends LitElement {
       neu.zyklus = this._el<HTMLInputElement>('id_zyklus').value.trim();
       neu.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
       neu.richtung = Number(this._el<HTMLSelectElement>('id_richtung').value);
-      neu.dauer = zahl('id_dauer');
+      neu.bis_unendlich = this._el<HTMLInputElement>('id_bis_unendlich').checked;
+      neu.dauer = neu.bis_unendlich ? 0.0 : zahl('id_dauer');
       neu.dphi = zahl('id_dphi');
       if (!(neu.dauer >= 0)) { alertdialog('ok', msg('Die Dauer muss eine Zahl größer oder gleich null sein.')); return; }
       if (!(neu.dphi > 0)) { alertdialog('ok', msg('Δφ muss größer als null sein.')); return; }

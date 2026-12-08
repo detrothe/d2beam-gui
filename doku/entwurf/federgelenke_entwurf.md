@@ -1162,15 +1162,26 @@ Kombinationen (z. B. „Wind“ = K8, K9), je Stab mit zugehörigen Werten. Spä
   Bauablauf“ allein, später Kriechen bis $t = \infty$).
 - Test t30h: $M_B = 1{,}35 \cdot (-45) + 1{,}5 \cdot (-22{,}5) = -94{,}5$ kNm, $1{,}35 \cdot (-45) = -60{,}75$ kNm.
 
-### Kriechen bis $t = \infty$
+### Umsetzung Kriechen bis $t = \infty$ (8. Dezember 2026)
 
-- Eingabe: im Dialog der Kombination (und der Phase) bei *Dauer* zusätzlich ein Häkchen „bis $t = \infty$“.
-- EC 2 Anhang B: $\beta_c(t,t_0) \to 1$, $\beta_{ds} \to 1$, $\beta_{as} \to 1$; damit $\varphi(\infty,t_0) = \varphi_0$ und
-  $\varepsilon_{cs,\infty} = \varepsilon_{cd,\infty} + \varepsilon_{ca,\infty}$ ohne Zeitansatz.
-- Zeitschritte wie bisher nach $\Delta\varphi$, in der Zeit logarithmisch wachsend, bis $\beta_c$ nahe 1 (z. B.
-  $1 - \beta_c < 10^{-3}$ für alle Stäbe); der letzte Schritt geht auf $\beta = 1$ (in der Ausgabe als
-  $t = \infty$, in der Kurve $u(\log t)$ als letzter Punkt am Rand).
-- $E(t)$ (Teil B, Schritt 2) mit $t \to \infty$: $\beta_{cc} \to e^{s}$ nach EC 2 3.1.2, also $f_{cm}(\infty)$, $E_{cm}(\infty)$.
+- Eingabe: im Dialog der Kombination neben *Dauer* das Häkchen „bis $t = \infty$“ (Dauer dann gesperrt), Datei:
+  `bis_unendlich` in `kombination_nl`. Nur für Kombinationen, die Phasen des Bauablaufs haben weiter eine Dauer. In
+  der Übersicht „Kriechen und Schwinden bis t = ∞ (Δφ ≤ …)“.
+- EC 2 Anhang B: $\beta_c(\infty,t_0) = 1$, $\beta_{ds}(\infty) = 1$, $\beta_{as}(\infty) = 1$ (in `kriechzahl` und
+  `schwindmass` für `t = Infinity`); mit $E(t)$ nach 3.1.2 ergibt sich von selbst $\beta_{cc}(\infty) = e^{s}$,
+  also $E(\infty) = e^{0{,}3\,s} \cdot E_{cm}$.
+- Zeitschritte wie bei einer Dauer (Δφ, Alter höchstens × 1,5). Vor jedem Schritt fragt die Rechnung jeden
+  Betonstab, was bis $t = \infty$ noch aussteht (`kr_rest`): größter Rest der Kriechzahl aller Spannungsanteile der
+  Lastgeschichte (/1,05) bzw. relativer Rest des Schwindmaßes. Sind es überall höchstens $10^{-3}$, geht der letzte
+  Schritt auf $t = \infty$. Bei konstanter Spannung ist das Ergebnis wie bisher exakt, sonst ist der Fehler des letzten
+  Schritts klein.
+- Ausgabe: Zeitpunkt „t = ∞“ in der Systemzeile, in den Laststufen und in der Liste der Ereignisse; die Kurve
+  $u(\log t)$ bekommt rechts einen eigenen Punkt „∞“ (Achse um 12 % verlängert, Marken ab $10^5$ als 1eN).
+- Nie linear überlagert. Typisch: Ausgangszustand „Bauablauf, Ende von B$n$“ ohne eigene Last (oder mit
+  quasi-ständiger Last), bis $t = \infty$.
+- Tests t31g (Träger wie t31a: $w = 11{,}405 \cdot (1 + 3{,}6427/1{,}05) = 50{,}972$ mm, fein und grob; Stützen wie
+  t31b: 4,0005 / 4,2178 mm) und t31g2 (Bauablauf B1 mit 140 Tagen, dann entlastet bis ∞: Rückkriechen 1,737 mm,
+  ohne eigene Last bis ∞: 5,768 mm).
 
 ## Lastfall-Kategorien, ψ-Werte und Massen (Stufe 7, Entwurf vom 7. Dezember 2026)
 
@@ -1343,7 +1354,7 @@ Neue Version 7:
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 bis 3 umgesetzt (t29) |
 | 6a | Bauzustände ohne Zeiteffekte: Stabzustand mit gespeicherten Kräften, Ein-/Ausbau von Stäben, Lagern, Gelenken, Einbau-Modi mit Versatz (Abschnitt „Bauzustände“) | t30a–f, Rahmen nach Rahmig |
 | 6b | Kriechen und Schwinden in Zeitschritten (EC 2, Trapezregel, Schritte nach $\Delta\varphi$), wahlweise $E(t)$ | t31a–e, Beispiele der Masterarbeit |
-| 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen, Schritt 2 Zustand sichern/laden, lineare Überlagerung und Faktor am Bauablauf – umgesetzt (8.12.2026); offen: Kriechen bis $t = \infty$ (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
+| 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen, Schritt 2 Zustand sichern/laden, lineare Überlagerung und Faktor am Bauablauf, Kriechen bis $t = \infty$ – umgesetzt (8.12.2026) (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
 | 6d | Umhüllende über gewählte Kombinationen (sich ausschließende Einwirkungen) | Handrechnung max/min |
 | 7 | Lastfall-Kategorien nach EC 0 ($\psi$, Gruppe, Masse), Faktoren nach EC 0, Massen aus Lasten für Dynamik/EC 8 (Abschnitt „Lastfall-Kategorien“), nach 6c | Kombinationen von Hand nachgerechnet; Eigenfrequenz Einmassenschwinger mit Masse aus Last |
 
