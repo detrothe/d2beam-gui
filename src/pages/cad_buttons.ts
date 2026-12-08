@@ -952,6 +952,11 @@ export function update_button_language() {
 
     ele?.setAttribute("columns_languagechanged", column_string_kombitabelle);
 
+    const elb = shadow.getElementById("id_bauablauf_tabelle");
+    elb?.setAttribute("lf_languagechanged", coltext_lf);
+    let column_string_bautabelle = '["' + msg('Phase') + '", "' + msg('Bezeichnung') + '"';
+    for (let i = 1; i <= Number(nelem); i++) column_string_bautabelle += ', "' + msg('Lf') + ' ' + i + '"';
+    elb?.setAttribute("columns_languagechanged", column_string_bautabelle + ']');
   }
 }
 

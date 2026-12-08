@@ -13,8 +13,10 @@ d["qswerte"] = [["FT 30/60", "mat-1", 33000, 540000, 1800, 60, 30, 1, 0, 0, 0.2,
 for e in d["elements"]:
     if e["className"] == "TCAD_Stab": e["name_querschnitt"] = "FT 30/60"
 d["loadcases"] = [["Fertigteile + Decke (g1)"], ["Ausbau (g2)"]]
-d["combination"] = [["Montage", "1", ""], ["verbunden", "", "1"],
-                    ["Endsystem", "1", "1"]]
+# Bauablauf (Stufe 6c): B1 Montage, B2 verbunden; Kombination K1 = Endsystem zum Vergleich
+d["bauablauf"][0].update(name="Montage", faktoren=["1", ""])
+d["bauablauf"][1].update(name="verbunden", faktoren=["", "1"])
+d["combination"] = [["Endsystem", "1", "1"]]
 d["raster_xmin"], d["raster_xmax"], d["raster_zmin"], d["raster_zmax"] = -1, 13, -4, 4
 json.dump(d, open(os.path.join(HIER, "bauzustaende_beispiel_1.d2beam"), "w"), indent=1, ensure_ascii=False)
 print("bauzustaende_beispiel_1.d2beam")

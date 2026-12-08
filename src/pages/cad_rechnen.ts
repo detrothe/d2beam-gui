@@ -1,5 +1,5 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
-import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, ist_standard, kombination_nl, kontrollknoten_index, stabliste } from './kombination_nl';
+import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, ist_standard, komb_r, komb_titel, kontrollknoten_index, stabliste } from './kombination_nl';
 import { zeitverlauf, zv_index, ausschwingen_aktiv } from './zeitverlauf';
 import { el_name, set_elementnamen } from './elementnamen';
 import { msg, str } from '@lit/localize';
@@ -820,18 +820,18 @@ export function cad_rechnen() {
     //                  K o n t r o l l k n o t e n   der Laststeigerung (Stufe 4)
     {
         kontrollknoten_index.length = 0
-        for (let i = 0; i < kombination_nl.length; i++) {
-            const id = kombination_nl[i].kontrollknoten
+        for (let i = 0; i < komb_r.length; i++) {
+            const id = komb_r[i].kontrollknoten
             let index = -1
             if (id !== '') {
                 const cad = CADNodes.find((k) => k.ID === Number(id))
                 if (!cad || cad.index_FE < 0) {
-                    write(msg(str`Kombination ${i + 1}: den Kontrollknoten mit der ID ${id} gibt es nicht`))
+                    write(msg(str`${komb_titel(i)}: den Kontrollknoten mit der ID ${id} gibt es nicht`))
                     fatal_error = true; anzahl_fehler_cad++;
                 } else index = cad.index_FE
             }
-            if ((kombination_nl[i].aufbringen === 'weg' || kombination_nl[i].aufbringen === 'zyklisch') && id === '') {
-                write(msg(str`Kombination ${i + 1}: bei Wegsteuerung muss der Kontrollknoten angegeben werden`))
+            if ((komb_r[i].aufbringen === 'weg' || komb_r[i].aufbringen === 'zyklisch') && id === '') {
+                write(msg(str`${komb_titel(i)}: bei Wegsteuerung muss der Kontrollknoten angegeben werden`))
                 fatal_error = true; anzahl_fehler_cad++;
             }
             kontrollknoten_index.push(index)
@@ -847,19 +847,19 @@ export function cad_rechnen() {
         const bau_setzen = (text: string, i: number, ziel: number[], was: string) => {
             const nummern = stabliste(text)
             if (nummern === null) {
-                write(msg(str`Kombination ${i + 1}: die Stabliste „${text}“ (${was}) ist ungültig`))
+                write(msg(str`${komb_titel(i)}: die Stabliste „${text}“ (${was}) ist ungültig`))
                 fatal_error = true; anzahl_fehler_cad++; return
             }
             for (const nr of nummern) {
                 const plan = nr_zu_plan.get(nr)
                 if (!plan) {
-                    write(msg(str`Kombination ${i + 1}: den Stab ${nr} (${was}) gibt es nicht`))
+                    write(msg(str`${komb_titel(i)}: den Stab ${nr} (${was}) gibt es nicht`))
                     fatal_error = true; anzahl_fehler_cad++; continue
                 }
                 for (let k = 0; k < plan.xs.length - 1; k++) {
                     const ie = plan.elem0 + k
                     if (ziel[ie] !== undefined && ziel[ie] >= 0 && ziel[ie] !== i) {
-                        write(msg(str`Stab ${nr} wird in mehreren Bauphasen ${was} (Kombination ${ziel[ie] + 1} und ${i + 1})`))
+                        write(msg(str`Stab ${nr} wird in mehreren Bauphasen ${was} (${komb_titel(ziel[ie])} und ${komb_titel(i)})`))
                         fatal_error = true; anzahl_fehler_cad++; break
                     }
                     ziel[ie] = i
@@ -867,8 +867,8 @@ export function cad_rechnen() {
             }
         }
         for (let ie = 0; ie < nelem; ie++) { bau_ein_el.push(-1); bau_aus_el.push(-1) }
-        for (let i = 0; i < Math.min(kombination_nl.length, nkombinationen); i++) {
-            const k = kombination_nl[i]
+        for (let i = 0; i < Math.min(komb_r.length, nkombinationen); i++) {
+            const k = komb_r[i]
             if (!k.bauphase) continue
             bau_setzen(k.stab_ein, i, bau_ein_el, msg('eingebaut'))
             bau_setzen(k.stab_aus, i, bau_aus_el, msg('ausgebaut'))
@@ -880,23 +880,23 @@ export function cad_rechnen() {
         const fehler_bau = (t: string) => { write(t); fatal_error = true; anzahl_fehler_cad++ }
         const lager_setzen = (text: string, i: number, ziel: number[], was: string) => {
             const ids = stabliste(text)
-            if (ids === null) { fehler_bau(msg(str`Kombination ${i + 1}: die Knotenliste „${text}“ (Lager ${was}) ist ungültig`)); return }
+            if (ids === null) { fehler_bau(msg(str`${komb_titel(i)}: die Knotenliste „${text}“ (Lager ${was}) ist ungültig`)); return }
             for (const id of ids) {
                 const cad = CADNodes.find((k) => k.ID === id)
-                if (!cad || cad.index_FE < 0) { fehler_bau(msg(str`Kombination ${i + 1}: den Knoten mit der ID ${id} (Lager ${was}) gibt es nicht`)); continue }
+                if (!cad || cad.index_FE < 0) { fehler_bau(msg(str`${komb_titel(i)}: den Knoten mit der ID ${id} (Lager ${was}) gibt es nicht`)); continue }
                 const n = cad.index_FE
                 const hat_lager = [0, 1, 2].some((j) => node[n].L_org[j] === 1) || node[n].kx > 0.0 || node[n].kz > 0.0 || node[n].kphi > 0.0
-                if (!hat_lager) { fehler_bau(msg(str`Kombination ${i + 1}: am Knoten mit der ID ${id} ist kein Lager eingegeben (Lager ${was})`)); continue }
-                if (ziel[n] >= 0 && ziel[n] !== i) { fehler_bau(msg(str`Das Lager am Knoten mit der ID ${id} wird in mehreren Bauphasen ${was} (Kombination ${ziel[n] + 1} und ${i + 1})`)); continue }
+                if (!hat_lager) { fehler_bau(msg(str`${komb_titel(i)}: am Knoten mit der ID ${id} ist kein Lager eingegeben (Lager ${was})`)); continue }
+                if (ziel[n] >= 0 && ziel[n] !== i) { fehler_bau(msg(str`Das Lager am Knoten mit der ID ${id} wird in mehreren Bauphasen ${was} (${komb_titel(ziel[n])} und ${komb_titel(i)})`)); continue }
                 ziel[n] = i
             }
         }
         const gelenke_setzen = (text: string, i: number, ziel: number[][], was: string) => {
             const liste = gelenkliste(text)
-            if (liste === null) { fehler_bau(msg(str`Kombination ${i + 1}: die Gelenkliste „${text}“ (${was}) ist ungültig`)); return }
+            if (liste === null) { fehler_bau(msg(str`${komb_titel(i)}: die Gelenkliste „${text}“ (${was}) ist ungültig`)); return }
             for (const { nr, ende } of liste) {
                 const plan = nr_zu_plan.get(nr)
-                if (!plan) { fehler_bau(msg(str`Kombination ${i + 1}: den Stab ${nr} (Gelenke ${was}) gibt es nicht`)); continue }
+                if (!plan) { fehler_bau(msg(str`${komb_titel(i)}: den Stab ${nr} (Gelenke ${was}) gibt es nicht`)); continue }
                 let gefunden = false
                 for (const e of ['a', 'e'] as const) {
                     if (!ende.includes(e)) continue
@@ -905,16 +905,16 @@ export function cad_rechnen() {
                         if (element[ie].gelenk[j] !== 1) continue
                         if (element[ie].feder[j]) { fehler_bau(msg(str`Stab ${nr}: ein Federgelenk kann nicht ${was} werden`)); continue }
                         if (element[ie].elTyp > 0) continue
-                        if (ziel[ie][j] >= 0 && ziel[ie][j] !== i) { fehler_bau(msg(str`Ein Gelenk von Stab ${nr} wird in mehreren Bauphasen ${was} (Kombination ${ziel[ie][j] + 1} und ${i + 1})`)); continue }
+                        if (ziel[ie][j] >= 0 && ziel[ie][j] !== i) { fehler_bau(msg(str`Ein Gelenk von Stab ${nr} wird in mehreren Bauphasen ${was} (${komb_titel(ziel[ie][j])} und ${komb_titel(i)})`)); continue }
                         ziel[ie][j] = i
                         gefunden = true
                     }
                 }
-                if (!gefunden) fehler_bau(msg(str`Kombination ${i + 1}: Stab ${nr} hat am angegebenen Ende kein Gelenk (Gelenke ${was})`))
+                if (!gefunden) fehler_bau(msg(str`${komb_titel(i)}: Stab ${nr} hat am angegebenen Ende kein Gelenk (Gelenke ${was})`))
             }
         }
-        for (let i = 0; i < Math.min(kombination_nl.length, nkombinationen); i++) {
-            const k = kombination_nl[i]
+        for (let i = 0; i < Math.min(komb_r.length, nkombinationen); i++) {
+            const k = komb_r[i]
             if (!k.bauphase) continue
             lager_setzen(k.lager_ein, i, bau_lager_ein, msg('gesetzt'))
             lager_setzen(k.lager_aus, i, bau_lager_aus, msg('entfernt'))
@@ -923,26 +923,26 @@ export function cad_rechnen() {
         }
         for (let n = 0; n < nnodes; n++) {
             if (bau_lager_ein[n] >= 0 && bau_lager_aus[n] >= 0 && bau_lager_aus[n] <= bau_lager_ein[n]) {
-                fehler_bau(msg(str`Knoten ${n + 1}: das Lager wird in Kombination ${bau_lager_aus[n] + 1} entfernt, aber erst in Kombination ${bau_lager_ein[n] + 1} gesetzt`))
+                fehler_bau(msg(str`Knoten ${n + 1}: das Lager wird in ${komb_titel(bau_lager_aus[n])} entfernt, aber erst in ${komb_titel(bau_lager_ein[n])} gesetzt`))
             }
         }
         for (let ie = 0; ie < nelem; ie++) {
             for (let j = 0; j < 6; j++) {
                 if (bau_gelenk_zu[ie][j] >= 0 && bau_gelenk_zu[ie][j] === bau_gelenk_auf[ie][j]) {
-                    fehler_bau(msg(str`Element ${el_name(ie)}: ein Gelenk wird in derselben Kombination ${bau_gelenk_zu[ie][j] + 1} geschlossen und geöffnet`))
+                    fehler_bau(msg(str`Element ${el_name(ie)}: ein Gelenk wird in derselben Phase ${komb_titel(bau_gelenk_zu[ie][j])} geschlossen und geöffnet`))
                 }
             }
         }
         for (let ie = 0; ie < nelem; ie++) {
             if (bau_ein_el[ie] >= 0 && bau_aus_el[ie] >= 0 && bau_aus_el[ie] <= bau_ein_el[ie]) {
-                write(msg(str`Element ${el_name(ie)}: wird in Kombination ${bau_aus_el[ie] + 1} ausgebaut, aber erst in Kombination ${bau_ein_el[ie] + 1} eingebaut`))
+                write(msg(str`Element ${el_name(ie)}: wird in ${komb_titel(bau_aus_el[ie])} ausgebaut, aber erst in ${komb_titel(bau_ein_el[ie])} eingebaut`))
                 fatal_error = true; anzahl_fehler_cad++
             }
         }
 
         // in der Dynamik dienen die Kombinationen nur als Ausgangszustand des Zeitverlaufs (dann nichtlinear gerechnet)
         const dynamik = (shadow.getElementById("id_stadyn") as HTMLSelectElement | null)?.value === '1'
-        if (!dynamik && THIIO_flag === 0 && matprop_flag === 0 && kombination_nl.some((k) => !ist_standard(k))) {
+        if (!dynamik && THIIO_flag === 0 && matprop_flag === 0 && komb_r.some((k) => !ist_standard(k))) {
             write(msg('Hinweis: Ausgangszustand und Laststeigerung der Kombinationen gelten nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften, die Kombinationen werden hier überlagert.'))
         }
     }
@@ -1099,6 +1099,7 @@ export function cad_rechnen() {
 
         let el_komb = shadow.getElementById("id_kombinationen_tabelle");
         el_komb?.setAttribute("nspalten", String(Number(max_Lastfall) + 1)); // +1 wegen Kommentarspalte
+        shadow.getElementById("id_bauablauf_tabelle")?.setAttribute("nspalten", String(Number(max_Lastfall) + 1));
 
     }
 

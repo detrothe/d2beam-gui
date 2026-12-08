@@ -1,6 +1,6 @@
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
-import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_lager_aus, bau_lager_ein, bau_versatz, get_kombination_nl, hat_bauphasen, hat_zeiteffekte, ist_standard, ist_wegsteuerung, kette, kontrollknoten_index, zyklus_ziele } from "./kombination_nl";
+import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_lager_aus, bau_lager_ein, bau_versatz, get_komb_r, hat_bauphasen, hat_zeiteffekte, ist_standard, ist_wegsteuerung, kette, komb_titel, kontrollknoten_index, nbau_r, rechenliste_aufbauen, zyklus_ziele } from "./kombination_nl";
 import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall, FederLinear, type Federgesetz } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import {
@@ -626,7 +626,11 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
 
 
         let el = shadow.getElementById('id_button_nkombinationen') as any;
-        nkombinationen = Number(el.nel);
+        // Bauablauf (Stufe 6c): Phasen B1 … Bn stehen in der Rechnung vor den Kombinationen (Rechenliste)
+        const nkomb_tabelle = Number(el.nel);
+        const nbau = Number((shadow.getElementById('id_button_nbauphasen') as any)?.nel ?? 0) || 0;
+        rechenliste_aufbauen(nbau, nkomb_tabelle);
+        nkombinationen = nbau + nkomb_tabelle;
         /*
             el = shadow.getElementById('id_ndivsl') as HTMLInputElement;
             ndivsl = Number(el.value);
@@ -699,9 +703,10 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         if (stadyn === 0) matprop_zv = 0
         {
             const zk = zeitverlauf
-            zv_kette_nl = stadyn === 1 && zk.aktiv && zk.ausgang_art === 'kombination' && zk.ausgang_nr >= 1 && zk.ausgang_nr <= nkombinationen
-                && (hat_bauphasen(nkombinationen) || kette(zk.ausgang_nr - 1, nkombinationen).length > 1
-                    || kette(zk.ausgang_nr - 1, nkombinationen).some((k) => get_kombination_nl(k).dauer > 0))
+            const ki = zv_ausgang_intern()
+            zv_kette_nl = stadyn === 1 && zk.aktiv && (zk.ausgang_art === 'kombination' || zk.ausgang_art === 'bauablauf') && ki >= 1 && ki <= nkombinationen
+                && (hat_bauphasen(nkombinationen) || kette(ki - 1, nkombinationen).length > 1
+                    || kette(ki - 1, nkombinationen).some((k) => get_komb_r(k).dauer > 0))
             zv_bau_lager_frei = zv_kette_nl && hat_bauphasen(nkombinationen)
         }
         // Bauzustände (Stufe 6a) gehen über die Kette der Kombinationen in nonlinear(): auch bei Th. I. O. und
@@ -880,7 +885,7 @@ function check_input() {
             if (kombiTabelle[i][j] != 0.0) anzahl++;
         }
         // Bauphase ohne Lasten (nur Systemänderung, z. B. Sprieße ausbauen) ist erlaubt
-        if (anzahl === 0 && !get_kombination_nl(i).bauphase) { write(msg('An Kombination') + ' ' + (+i + 1) + ' ' + msg('ist kein Lastfall beteiligt')); fehler++; }
+        if (anzahl === 0 && !get_komb_r(i).bauphase) { write(msg(str`An ${komb_titel(i)} ist kein Lastfall beteiligt`)); fehler++; }
     }
 
     if (maxU_node < 0) { write(msg('Tab Vorverformungen, Schiefstellung: Knotennummer muss >= 0 sein')) }
@@ -1666,31 +1671,25 @@ function read_kombinationen() {
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
 
-        const el = shadow.getElementById('id_kombinationen_tabelle');
-        //console.log('EL: >>', el);
-        //console.log('QUERY', el?.shadowRoot?.getElementById('mytable'));
-
-        const table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-        //console.log('nZeilen', table.rows.length);
-        //console.log('nSpalten', table.rows[0].cells.length);
-
         kombiTabelle = Array.from(Array(nkombinationen), () => new Array(nlastfaelle).fill(0.0));
-        kombiTabelle_txt = Array(nkombinationen);
+        kombiTabelle_txt = Array(nkombinationen).fill('');
 
-        let nRowTab = table.rows.length;
-        let nColTab = table.rows[0].cells.length;
-        let wert: any;
-        const shad = el?.shadowRoot?.getElementById('mytable')
-
-        for (let izeile = 1; izeile < nRowTab; izeile++) {
-            for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-                let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-                wert = child.value;
-                if (ispalte === 1) kombiTabelle_txt[izeile - 1] = wert;
-                else kombiTabelle[izeile - 1][ispalte - 2] = Number(testNumber(wert, izeile, ispalte, shad));
+        // Bauablauf (Stufe 6c) in die Zeilen 0 … nbau_r - 1, die Kombinationen dahinter
+        for (const [id, versatz, anzahl] of [['id_bauablauf_tabelle', 0, nbau_r], ['id_kombinationen_tabelle', nbau_r, nkombinationen - nbau_r]] as [string, number, number][]) {
+            const el = shadow.getElementById(id);
+            const table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement | null;
+            if (!table || anzahl <= 0) continue;
+            const nRowTab = Math.min(table.rows.length, anzahl + 1);
+            const nColTab = Math.min(table.rows[0].cells.length, nlastfaelle + 2);
+            const shad = el?.shadowRoot?.getElementById('mytable')
+            for (let izeile = 1; izeile < nRowTab; izeile++) {
+                for (let ispalte = 1; ispalte < nColTab; ispalte++) {
+                    const child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
+                    const wert = child.value;
+                    if (ispalte === 1) kombiTabelle_txt[versatz + izeile - 1] = wert;
+                    else kombiTabelle[versatz + izeile - 1][ispalte - 2] = Number(testNumber(wert, izeile, ispalte, shad));
+                }
             }
-
-            console.log("kombiTabelle", izeile, kombiTabelle[izeile - 1])
         }
         kombiTabelle_eingabe = kombiTabelle.map((z) => [...z])
 
@@ -2410,7 +2409,7 @@ async function calculate() {
                     }
 
                     console.log("\n***************  K O M B I N A T I O N ", iKomb, "\n\n")
-                    write("\n***************  " + msg("Kombination").toUpperCase().split("").join(" ") + "   " + iKomb + "\n")
+                    write("\n***************  " + komb_titel(iKomb - 1).toUpperCase().split("").join(" ") + "\n")
 
                     for (iter = 0; iter < n_iterationen; iter++) {
 
@@ -2856,9 +2855,9 @@ async function calculate() {
                 statik_ok = statik !== null
             } else if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner') {
                 const z = zeitverlauf
-                const anzahl = z.ausgang_art === 'lastfall' ? nlastfaelle : nkombinationen
+                const anzahl = z.ausgang_art === 'lastfall' ? nlastfaelle : z.ausgang_art === 'bauablauf' ? nbau_r : nkombinationen - nbau_r
                 if (!(z.ausgang_nr >= 1 && z.ausgang_nr <= anzahl)) {
-                    write(msg(str`Zeitverlauf: den ${z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')} ${z.ausgang_nr} für den Ausgangszustand gibt es nicht`))
+                    write(msg(str`Zeitverlauf: den Ausgangszustand ${zv_ausgang_name()} gibt es nicht`))
                     statik_ok = false
                 } else {
                     const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
@@ -3426,6 +3425,25 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
 }
 
 //---------------------------------------------------------------------------------------------------------------
+export function zv_ausgang_intern(): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // Ausgangszustand des Zeitverlaufs als Nummer (1-basiert) in der Rechenliste: Bauphase k = k, Kombination j = nbau + j
+    const z = zeitverlauf
+    if (z.ausgang_art === 'bauablauf') return z.ausgang_nr
+    if (z.ausgang_art === 'kombination') return nbau_r + z.ausgang_nr
+    return 0
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_ausgang_name(): string {
+    //-----------------------------------------------------------------------------------------------------------
+    const z = zeitverlauf
+    if (z.ausgang_art === 'lastfall') return msg('Lastfall') + ' ' + z.ausgang_nr
+    if (z.ausgang_art === 'bauablauf') return msg('Bauphase') + ' ' + z.ausgang_nr
+    return msg('Kombination') + ' ' + z.ausgang_nr
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function zv_ausgangszustand(nichtlinear = false): TZVStatik {
     //-----------------------------------------------------------------------------------------------------------
     // Ergebnisse des Lastfalls bzw. der Kombination aus statik_th1() als Ausgangszustand des Zeitverlaufs:
@@ -3436,7 +3454,7 @@ function zv_ausgangszustand(nichtlinear = false): TZVStatik {
     // get_elementSchnittgroesse_*), dorthin auch die Extremstellen.
     const z = zeitverlauf
     if (nichtlinear) {
-        const k = z.ausgang_nr
+        const k = zv_ausgang_intern()
         const knoten = Array.from({ length: nnodes }, (_, n) => [0, 1, 2].map((j) => disp_print._(n + 1, j + 1, k) / 1000.0))
         const stab = Array.from({ length: nelem_Balken }, (_, e) => {
             const F = [0, 1, 2, 3, 4, 5].map((c) => stabendkraefte._(c + 1, e + 1, k) || 0.0)
@@ -3447,11 +3465,11 @@ function zv_ausgangszustand(nichtlinear = false): TZVStatik {
             const ex = (el[e] as any).extrema
             if (Array.isArray(ex)) { ex[nlastfaelle + k - 1] = ex[k - 1]; if (nlastfaelle > 0) ex[k - 1] = undefined }
         }
-        return { name: msg('Kombination') + ' ' + k, lf_index: nlastfaelle + k - 1, knoten: knoten, stab: stab, lager: lager, nichtlinear: true }
+        return { name: komb_titel(k - 1), lf_index: nlastfaelle + k - 1, knoten: knoten, stab: stab, lager: lager, nichtlinear: true }
     }
     const faktoren = new Array(nlastfaelle).fill(0.0)
     if (z.ausgang_art === 'lastfall') faktoren[z.ausgang_nr - 1] = 1.0
-    else for (let lf = 0; lf < nlastfaelle; lf++) faktoren[lf] = kombiTabelle[z.ausgang_nr - 1][lf]
+    else for (let lf = 0; lf < nlastfaelle; lf++) faktoren[lf] = kombiTabelle[zv_ausgang_intern() - 1][lf]
     const summe = (f: (lf: number) => number) => {
         let s = 0.0
         for (let lf = 0; lf < nlastfaelle; lf++) if (faktoren[lf] !== 0.0) s += faktoren[lf] * f(lf)
@@ -3464,8 +3482,8 @@ function zv_ausgangszustand(nichtlinear = false): TZVStatik {
     })
     const lager = Array.from({ length: nnodes }, (_, k) => [0, 1, 2].map((j) => node[k].L_org[j] !== 0 ? summe((lf) => lagerkraefte._(k, j, lf)) : 0.0))
     return {
-        name: z.ausgang_art === 'lastfall' ? msg('Lastfall') + ' ' + z.ausgang_nr : msg('Kombination') + ' ' + z.ausgang_nr,
-        lf_index: z.ausgang_art === 'lastfall' ? z.ausgang_nr - 1 : nlastfaelle + z.ausgang_nr - 1,
+        name: zv_ausgang_name(),
+        lf_index: z.ausgang_art === 'lastfall' ? z.ausgang_nr - 1 : nlastfaelle + zv_ausgang_intern() - 1,
         knoten: knoten, stab: stab, lager: lager, nichtlinear: false
     }
 }
@@ -3479,7 +3497,7 @@ function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTML
     // Gesetze behalten den bestätigten Zustand, der Zeitverlauf rechnet von dort weiter (Pseudokraft r_0).
     // Starre Lager mit Ausfall bleiben starr (calc_neq_and_springs mit matprop_flag = 0).
     const z = zeitverlauf
-    if (z.ausgang_art !== 'kombination') {
+    if (z.ausgang_art !== 'kombination' && z.ausgang_art !== 'bauablauf') {
         write(msg('Zeitverlauf nichtlinear: der Ausgangszustand muss eine Kombination sein (ein Lastfall geht nur linear)'))
         return null
     }
@@ -3502,9 +3520,9 @@ function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTML
     matprop_flag = 1
     let statik: TZVStatik | null = null
     try {
-        nonlinear(st, R, u, newDiv, z.ausgang_nr)
+        nonlinear(st, R, u, newDiv, zv_ausgang_intern())
         if (nl_ausgang_text !== '') {
-            write(msg(str`Zeitverlauf: der nichtlineare Ausgangszustand Kombination ${z.ausgang_nr} wurde nicht erreicht (${nl_ausgang_text}), nicht gerechnet`))
+            write(msg(str`Zeitverlauf: der nichtlineare Ausgangszustand ${zv_ausgang_name()} wurde nicht erreicht (${nl_ausgang_text}), nicht gerechnet`))
             keineKonvergenzErreicht = true
         } else {
             nl.federn.forEach((fe, j) => {
@@ -5142,7 +5160,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
     U_total.fill(0.0)
     const u_konv = [...u], ug_konv = [...u_gesamt], ut_konv = [...U_total]
 
-    const p_letzt = get_kombination_nl(iKomb - 1)
+    const p_letzt = get_komb_r(iKomb - 1)
     let kn = kontrollknoten_index[iKomb - 1] ?? -1
     let kr = p_letzt.richtung
     let ieq_k = kn >= 0 ? node[kn].L[kr] : -1
@@ -5160,7 +5178,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
 
     for (let gi = 0; gi < glieder.length; gi++) {
         const k = glieder[gi]
-        const p = get_kombination_nl(k)
+        const p = get_komb_r(k)
         // Bauzustände (Stufe 6a): Systemänderung zu Beginn des Glieds, vor seinen Lasten
         if (bauphase_anwenden?.(k)) {
             innere_kraefte(iKomb)
@@ -5310,16 +5328,16 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
             if (ist_weg) {
                 if (grund !== '') {
                     const uk = ieq_k >= 0 ? U_total[ieq_k] * 1000.0 : 0.0
-                    abbruch_text = '++++ ' + msg(str`Kombination ${k + 1}: Zielverschiebung nicht erreicht, u = ${myFormat(uk, 2, 3)} mm bzw. mrad, λ = ${myFormat(lam, 3, 4)} (${grund})`) + ' ++++'
+                    abbruch_text = '++++ ' + msg(str`${komb_titel(k)}: Zielverschiebung nicht erreicht, u = ${myFormat(uk, 2, 3)} mm bzw. mrad, λ = ${myFormat(lam, 3, 4)} (${grund})`) + ' ++++'
                 }
             } else if (grund !== '' && !steigern) {
-                abbruch_text = '++++ ' + msg(str`Kombination ${k + 1}: die Last konnte nicht voll aufgebracht werden, erreicht λ = ${myFormat(lam, 3, 4)} (${grund})`) + ' ++++'
+                abbruch_text = '++++ ' + msg(str`${komb_titel(k)}: die Last konnte nicht voll aufgebracht werden, erreicht λ = ${myFormat(lam, 3, 4)} (${grund})`) + ' ++++'
                 keineKonvergenzErreicht = true
             } else if (grund !== '') {
                 abbruch_text = msg(str`Traglastfaktor λu = ${myFormat(lam, 3, 4)} (${grund} beim nächsten Schritt)`)
             }
         } else if (grund !== '') {
-            abbruch_text = '++++ ' + msg(str`Ausgangszustand Kombination ${k + 1} nicht erreicht (λ = ${myFormat(lam, 3, 4)}, ${grund}), Kombination ${iKomb} nicht gerechnet`) + ' ++++'
+            abbruch_text = '++++ ' + msg(str`Ausgangszustand ${komb_titel(k)} nicht erreicht (λ = ${myFormat(lam, 3, 4)}, ${grund}), ${komb_titel(iKomb - 1)} nicht gerechnet`) + ' ++++'
             erg.abbruch = grund
             keineKonvergenzErreicht = true
             break
@@ -5444,7 +5462,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             for (let j = 0; j < el[ie].neqeG; j++) { const l = el[ie].lm[j]; if (l >= 0) bau_eq[l] = true }
         }
     }
-    const bau_ist_gestaffelt = (glieder: number[]) => glieder.some((k) => get_kombination_nl(k).bauphase)
+    const bau_ist_gestaffelt = (glieder: number[]) => glieder.some((k) => get_komb_r(k).bauphase)
     // System zu Beginn einer Kombination: gestaffelt = ohne die Stäbe, die irgendwo eingebaut werden;
     // sonst Endsystem = ohne die Stäbe, die irgendwo ausgebaut werden (Sprießen)
     const bau_anfangssystem = (gestaffelt: boolean) => {
@@ -5502,7 +5520,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     // Systemänderung der Bauphase k (Index 0-basiert): ausbauen, einbauen mit Lage der neuen Knoten nach dem
     // Einbau-Modus, Versatz der Stabenden. Rückgabe true, wenn sich etwas geändert hat.
     const bau_anwenden = (k: number): boolean => {
-        const p = get_kombination_nl(k)
+        const p = get_komb_r(k)
         if (!p.bauphase) return false
         // Knoten, deren Lage schon feststeht: an einem aktiven Stab oder mit Lager/Feder
         const bekannt = new Array(nnodes).fill(false)
@@ -5592,7 +5610,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         for (const f of bau_federn) lager.set((el[f.ie] as CSpring).nod, el[f.ie].isActive)
         const gelenk = new Map<string, boolean>()
         for (let ie = 0; ie < nst; ie++) for (const g of (el[ie] as any).bau_gelenke ?? []) gelenk.set(ie + ',' + g.i, g.zu_ist)
-        const a = get_kombination_nl(ik).ausgangszustand
+        const a = get_komb_r(ik).ausgangszustand
         const zst = { stab, lager, gelenk, ausgang: glieder.length > 1 && a > 0 ? a - 1 : -1, gestaffelt }
         if (still) zv_bau_zustand = zst      // Ausgangszustand des Zeitverlaufs
         else bau_zustand_komb[ik] = zst
@@ -6079,7 +6097,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         }
 
         console.log("\n***************  K O M B I N A T I O N ", iKomb, "\n\n")
-        if (!still) write("\n***************  " + msg("Kombination").toUpperCase().split("").join(" ") + "   " + iKomb + "\n")
+        if (!still) write("\n***************  " + komb_titel(iKomb - 1).toUpperCase().split("").join(" ") + "\n")
 
         // Kette der Kombinationen (Ausgangszustände) bis iKomb, Faktoren der Gesamtlast (alle λ = 1)
         const glieder = kette(iKomb - 1, nkombinationen)
@@ -6090,7 +6108,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         for (let ie = 0; ie < nelem_Balken; ie++) if (el[ie].kr_aktiv()) { kr_el.push(ie); el[ie].kr_anfang(0.0) }
         kr_zeit = 0.0
         kr_zeit_komb[iKomb - 1] = { t: 0.0, schritte: 0 }
-        const trivial = glieder.length === 1 && ist_standard(get_kombination_nl(iKomb - 1)) && !gestaffelt && kr_el.length === 0
+        const trivial = glieder.length === 1 && ist_standard(get_komb_r(iKomb - 1)) && !gestaffelt && kr_el.length === 0
         const zeile = kombiTabelle[iKomb - 1]
         const setze = (f: number[]) => { for (let j = 0; j < nlastfaelle; j++) zeile[j] = f[j] }
         const f_ges = new Array(nlastfaelle).fill(0.0)

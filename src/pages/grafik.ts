@@ -1,5 +1,6 @@
 
 //console.log("in grafik 0")
+import { komb_titel } from './kombination_nl';
 import { sg_zeilen, type TZeile } from "./extremwerte";
 import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
@@ -549,7 +550,7 @@ type TOptionArt = 'lastfall' | 'kombination' | 'alle_kombinationen' | 'eigenform
 function option_text(art: string, nr: number) {
     switch (art) {
         case 'lastfall': return msg('Lastfall') + ' ' + nr;
-        case 'kombination': return msg('Kombination') + ' ' + nr;
+        case 'kombination': return komb_titel(nr - 1);
         case 'alle_kombinationen': return msg('alle Kombinationen');
         case 'eigenform': return msg('Eigenform') + ' ' + nr;
         case 'knickfigur': return msg('Knickfigur') + ' ' + nr;
@@ -1424,7 +1425,7 @@ function kurve_grafik_aktualisieren() {
     }
     kurve_ls = zv ? null : ls
     kurve_zv = zv
-    const kopf = zv ? `<b>${msg('Zeitverlauf')}</b> ${zv_kontroll_text()}` : `<b>${msg('Last-Verformungs-Kurve')}</b> ${msg('Kombination')} ${draw_lastfall}`
+    const kopf = zv ? `<b>${msg('Zeitverlauf')}</b> ${zv_kontroll_text()}` : `<b>${msg('Last-Verformungs-Kurve')}</b> ${komb_titel(draw_lastfall - 1)}`
     const texte = zv ? zeitverlauf_ergebnistext() : laststeigerung_ergebnistext(ls!)
     const tempo = [[1, msg('Echtzeit')], [0.5, '½'], [0.25, '¼'], [0.1, '1/10']] as [number, string][]
     const unten = [['u', zv_kontroll_text()], ['Vx', 'ΣA<sub>x</sub>'], ['Vz', 'ΣA<sub>z</sub>']] as [TZVUnten, string][]

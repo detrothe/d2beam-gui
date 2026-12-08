@@ -1,5 +1,5 @@
 // Kombinationen mit Ausgangszustand und Laststeigerung (Stufe 4): je Kombination eine Zeile mit Knopf, der den
-// Dialog öffnet. Steht im Tab Kombinationen unter der Tabelle (Daten in pages/kombination_nl.ts).
+// Dialog öffnet. Ausgangszustand auch „Bauablauf, Ende von Bk“ (Stufe 6c). Steht im Tab Kombinationen unter der Tabelle (Daten in pages/kombination_nl.ts).
 
 import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -8,11 +8,6 @@ import { msg, localized } from '@lit/localize';
 import {
    TKombinationNL,
    type Aufbringen,
-   type EinbauModus,
-   bau_versatz,
-   set_bau_versatz,
-   stabliste,
-   gelenkliste,
    get_kombination_nl,
    ist_standard,
    kombination_nl_text,
@@ -29,7 +24,7 @@ export class drKombinationNL extends LitElement {
    @state() private version = 0;
    @state() private aufbringen: Aufbringen = 'voll';
    @state() private index = 0;                   // Kombination im Dialog (0-basiert)
-   @state() private bauphase = false;
+   @state() private nbau = 0;                    // Anzahl Bauphasen (Zeilen der Tabelle „Bauablauf“) beim Öffnen
 
    private zeilen_alt: string[][] = [];          // Inhalt der Kombinationstabelle beim letzten Abgleich
 
@@ -148,10 +143,6 @@ export class drKombinationNL extends LitElement {
          <p class="hinweis">
             ${msg('Nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften. Eine Kombination kann vom Ende einer vorherigen Kombination ausgehen (deren Lasten bleiben stehen) und ihre eigenen Lasten voll aufbringen oder schrittweise steigern, bis λmax oder bis zum Versagen (Traglastfaktor). Mit Wegsteuerung lässt sich die Last-Verformungs-Kurve auch über den Höchstwert hinaus verfolgen.')}
          </p>
-         <p class="hinweis" ?hidden=${!zeilen.some((_, i) => get_kombination_nl(i).bauphase)}>
-            <label><input type="checkbox" style="width: auto" .checked=${bau_versatz} @change=${this._versatz_geaendert} />
-               ${msg('Bauphasen: Versatz beim Einbau in die verformte Lage ansetzen (Exzentrizität)')}</label>
-         </p>
          <div class="liste">
             ${zeilen.map((z, i) => {
                const k = get_kombination_nl(i);
@@ -172,6 +163,7 @@ export class drKombinationNL extends LitElement {
                   <td>
                      <select id="id_ausgang">
                         <option value="0">${msg('unbelastet')}</option>
+                        ${Array.from({ length: this.nbau }, (_, j) => html`<option value=${'b' + (j + 1)}>${msg('Bauablauf, Ende von')} B${j + 1}</option>`)}
                         ${Array.from({ length: this.index }, (_, j) => html`<option value=${j + 1}>${msg('Ende von')} K${j + 1}</option>`)}
                      </select>
                   </td>
@@ -222,45 +214,6 @@ export class drKombinationNL extends LitElement {
                   </td>
                </tr>
                <tr>
-                  <td>${msg('Bauphase')}</td>
-                  <td><input type="checkbox" id="id_bauphase" style="width: auto" @change=${this._bauphase_geaendert} />
-                     ${msg('System ändert sich')}</td>
-               </tr>
-               <tr ?hidden=${!this.bauphase}>
-                  <td>${msg('Stäbe einbauen')}</td>
-                  <td><input type="text" id="id_stab_ein" style="width: 12rem" placeholder="3; 5-7" /></td>
-               </tr>
-               <tr ?hidden=${!this.bauphase}>
-                  <td>${msg('Einbau')}</td>
-                  <td>
-                     <select id="id_einbau">
-                        <option value="lage">${msg('Lage folgt, Höhe Soll')}</option>
-                        <option value="soll">${msg('Soll')}</option>
-                        <option value="folgt">${msg('folgt (x und z)')}</option>
-                     </select>
-                  </td>
-               </tr>
-               <tr ?hidden=${!this.bauphase}>
-                  <td>${msg('Stäbe ausbauen')}</td>
-                  <td><input type="text" id="id_stab_aus" style="width: 12rem" placeholder="8" /></td>
-               </tr>
-               <tr ?hidden=${!this.bauphase}>
-                  <td>${msg('Lager setzen')}</td>
-                  <td><input type="text" id="id_lager_ein" style="width: 12rem" placeholder="${msg('Knoten-IDs')}" /></td>
-               </tr>
-               <tr ?hidden=${!this.bauphase}>
-                  <td>${msg('Lager entfernen')}</td>
-                  <td><input type="text" id="id_lager_aus" style="width: 12rem" placeholder="${msg('Knoten-IDs')}" /></td>
-               </tr>
-               <tr ?hidden=${!this.bauphase}>
-                  <td>${msg('Gelenke schließen')}</td>
-                  <td><input type="text" id="id_gelenk_zu" style="width: 12rem" placeholder="3; 4a; 5e" /></td>
-               </tr>
-               <tr ?hidden=${!this.bauphase}>
-                  <td>${msg('Gelenke öffnen')}</td>
-                  <td><input type="text" id="id_gelenk_auf" style="width: 12rem" placeholder="6e" /></td>
-               </tr>
-               <tr>
                   <td>${msg('Dauer (Kriechen, Schwinden)')}</td>
                   <td><input type="text" id="id_dauer" style="width: 6rem" /> ${msg('Tage')}</td>
                </tr>
@@ -270,11 +223,10 @@ export class drKombinationNL extends LitElement {
                </tr>
             </table>
             <p class="hinweis">
-               ${msg('Dauer: Zeit in Tagen, die nach dem Aufbringen der Lasten dieser Kombination vergeht, bevor die nächste Kombination der Kette beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl der Lastspannungen je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.')}
+               ${msg('Ausgangszustand „Bauablauf, Ende von Bk“: die Kombination setzt den Bauablauf am Ende der Bauphase Bk fort, mit dem System dieser Phase. Ohne Ausgangszustand im Bauablauf rechnet sie am Endsystem (ohne ausgebaute Stäbe).')}
             </p>
-            <p class="hinweis" ?hidden=${!this.bauphase}>
-               ${msg('Bauphase: Stäbe (Nummern der Eingabestäbe, z. B. 3; 5-7) werden zu Beginn dieser Kombination spannungslos eingebaut bzw. ausgebaut; ihre Kräfte gehen dann als Last auf das Restsystem. Stäbe, die in keiner Bauphase eingebaut werden, sind von Anfang an da. Neue Knoten liegen beim Einbau auf der Sollkoordinate (Soll), folgen dem verschobenen Anschlussknoten am selben Stab nur in x (Lage folgt, Höhe Soll, Ortbeton) oder in x und z (folgt, Fertigteile). Kombinationen, deren Kette keine Bauphase enthält, rechnen am Endsystem (ohne ausgebaute Stäbe).')}
-               ${msg('Lager (Knoten-IDs): das im Knotendialog eingegebene Lager des Knotens (starre Richtungen und Federn) hält den Knoten ab dieser Phase dort fest, wo er gerade ist; beim Entfernen wird die Lagerkraft zur Last. Gelenke (Stabnummer, a = Anfang, e = Ende, ohne Buchstabe beide Enden): die in den Stabeigenschaften eingegebenen Gelenke werden geschlossen (ab dann biegesteif, ohne Kraft aus der bisherigen Verdrehung) bzw. geöffnet (das Moment wird zur Last). Ein geschlossenes Gelenk ist bis zur Phase offen, ein geöffnetes bis dahin geschlossen.')}
+            <p class="hinweis">
+               ${msg('Dauer: Zeit in Tagen, die nach dem Aufbringen der Lasten dieser Kombination vergeht, bevor die nächste Kombination der Kette beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl der Lastspannungen je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.')}
             </p>
             <p class="hinweis" ?hidden=${this.aufbringen === 'weg' || this.aufbringen === 'zyklisch'}>
                ${msg('Beim Steigern werden die Lasten dieser Kombination mit λ = Δλ, 2Δλ, … multipliziert, die Lasten des Ausgangszustands bleiben fest. Konvergiert ein Schritt nicht, wird Δλ halbiert. Kontrollknoten: Verschiebung für die Last-Verformungs-Kurve (Knoten-ID aus dem Knotendialog); leer = größte Verschiebung.')}
@@ -305,8 +257,10 @@ export class drKombinationNL extends LitElement {
       this.index = i;
       const k = get_kombination_nl(i);
       this.aufbringen = k.aufbringen;
+      this.nbau = this.bauzeilen();
       await this.updateComplete;
-      this._el<HTMLSelectElement>('id_ausgang').value = String(k.ausgangszustand < i + 1 ? k.ausgangszustand : 0);
+      this._el<HTMLSelectElement>('id_ausgang').value = k.ausgang_bau > 0 && k.ausgang_bau <= this.nbau ? 'b' + k.ausgang_bau
+         : String(k.ausgangszustand < i + 1 ? k.ausgangszustand : 0);
       this._el<HTMLSelectElement>('id_aufbringen').value = k.aufbringen;
       this._el<HTMLInputElement>('id_n').value = String(k.n_schritte);
       this._el<HTMLInputElement>('id_dlambda').value = String(k.dlambda);
@@ -315,27 +269,16 @@ export class drKombinationNL extends LitElement {
       this._el<HTMLInputElement>('id_zyklus').value = k.zyklus;
       this._el<HTMLInputElement>('id_kontrollknoten').value = k.kontrollknoten;
       this._el<HTMLSelectElement>('id_richtung').value = String(k.richtung);
-      this.bauphase = k.bauphase;
-      this._el<HTMLInputElement>('id_bauphase').checked = k.bauphase;
-      this._el<HTMLInputElement>('id_stab_ein').value = k.stab_ein;
-      this._el<HTMLInputElement>('id_stab_aus').value = k.stab_aus;
-      this._el<HTMLInputElement>('id_lager_ein').value = k.lager_ein;
-      this._el<HTMLInputElement>('id_lager_aus').value = k.lager_aus;
-      this._el<HTMLInputElement>('id_gelenk_zu').value = k.gelenk_zu;
-      this._el<HTMLInputElement>('id_gelenk_auf').value = k.gelenk_auf;
-      this._el<HTMLSelectElement>('id_einbau').value = k.einbau;
       this._el<HTMLInputElement>('id_dauer').value = String(k.dauer);
       this._el<HTMLInputElement>('id_dphi').value = String(k.dphi);
       this._dialog().showModal();
    }
 
-   private _bauphase_geaendert() {
-      this.bauphase = this._el<HTMLInputElement>('id_bauphase').checked;
-   }
-
-   private _versatz_geaendert(e: Event) {
-      set_bau_versatz((e.target as HTMLInputElement).checked);
-      berechnungErforderlich(true);
+   /** Anzahl Zeilen der Tabelle „Bauablauf“ */
+   private bauzeilen(): number {
+      const root = this.getRootNode() as ShadowRoot;
+      const table = root.getElementById?.('id_bauablauf_tabelle')?.shadowRoot?.getElementById('mytable') as HTMLTableElement | null;
+      return table ? table.rows.length - 1 : 0;
    }
 
    private _aufbringen_geaendert() {
@@ -345,7 +288,9 @@ export class drKombinationNL extends LitElement {
    private _ok() {
       const zahl = (id: string) => Number(this._el<HTMLInputElement>(id).value.replace(/,/g, '.'));
       const neu = new TKombinationNL();
-      neu.ausgangszustand = Number(this._el<HTMLSelectElement>('id_ausgang').value);
+      const ausgang = this._el<HTMLSelectElement>('id_ausgang').value;
+      neu.ausgang_bau = ausgang.startsWith('b') ? Number(ausgang.slice(1)) : 0;
+      neu.ausgangszustand = ausgang.startsWith('b') ? 0 : Number(ausgang);
       neu.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as Aufbringen;
       neu.n_schritte = Math.round(zahl('id_n'));
       neu.dlambda = zahl('id_dlambda');
@@ -354,22 +299,6 @@ export class drKombinationNL extends LitElement {
       neu.zyklus = this._el<HTMLInputElement>('id_zyklus').value.trim();
       neu.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
       neu.richtung = Number(this._el<HTMLSelectElement>('id_richtung').value);
-      neu.bauphase = this._el<HTMLInputElement>('id_bauphase').checked;
-      neu.stab_ein = this._el<HTMLInputElement>('id_stab_ein').value.trim();
-      neu.stab_aus = this._el<HTMLInputElement>('id_stab_aus').value.trim();
-      neu.einbau = this._el<HTMLSelectElement>('id_einbau').value as EinbauModus;
-      neu.lager_ein = this._el<HTMLInputElement>('id_lager_ein').value.trim();
-      neu.lager_aus = this._el<HTMLInputElement>('id_lager_aus').value.trim();
-      neu.gelenk_zu = this._el<HTMLInputElement>('id_gelenk_zu').value.trim();
-      neu.gelenk_auf = this._el<HTMLInputElement>('id_gelenk_auf').value.trim();
-      if (neu.bauphase && [neu.stab_ein, neu.stab_aus, neu.lager_ein, neu.lager_aus].some((t) => stabliste(t) === null)) {
-         alertdialog('ok', msg('Bitte die Stäbe bzw. Knoten als Nummern eingeben, durch ; getrennt, Bereiche mit Bindestrich (z. B. 3; 5-7).')); return;
-      }
-      if (neu.bauphase && (gelenkliste(neu.gelenk_zu) === null || gelenkliste(neu.gelenk_auf) === null)) {
-         alertdialog('ok', msg('Bitte die Gelenke als Stabnummern eingeben, mit a für den Anfang bzw. e für das Ende (z. B. 3; 4a; 5e).')); return;
-      }
-      if (!neu.bauphase) { neu.stab_ein = ''; neu.stab_aus = ''; neu.lager_ein = ''; neu.lager_aus = ''; neu.gelenk_zu = ''; neu.gelenk_auf = ''; }
-
       neu.dauer = zahl('id_dauer');
       neu.dphi = zahl('id_dphi');
       if (!(neu.dauer >= 0)) { alertdialog('ok', msg('Die Dauer muss eine Zahl größer oder gleich null sein.')); return; }

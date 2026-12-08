@@ -86,6 +86,7 @@ const TABELLEN: [string, string][] = [
   ['id_button_nvorspannungen', 'id_vorspannungen_tabelle'],
   ['id_button_nspannschloesser', 'id_spannschloesser_tabelle'],
   ['id_button_nlastfaelle', 'id_lastfaelle_tabelle'],
+  ['id_button_nbauphasen', 'id_bauablauf_tabelle'],
   ['id_button_nkombinationen', 'id_kombinationen_tabelle'],
   ['id_button_nnodalmass', 'id_knotenmassen_tabelle'],
   ['id_button_nkoppelfedern', 'id_koppelfedern_tabelle'],
@@ -135,8 +136,9 @@ export function resizeTables(mitUndo = false) {
     }
   }
   // Kombinationen: eine Spalte je Lastfall plus Kommentarspalte
-  shadow.getElementById('id_kombinationen_tabelle')
-    ?.setAttribute('nspalten', String(anzahl(shadow, 'id_button_nlastfaelle') + 1));
+  for (const id of ['id_kombinationen_tabelle', 'id_bauablauf_tabelle']) {
+    shadow.getElementById(id)?.setAttribute('nspalten', String(anzahl(shadow, 'id_button_nlastfaelle') + 1));
+  }
 
   if (System === 1) hideColumnsForFachwerk();
 
@@ -313,6 +315,9 @@ export function clearTables() {
     el = shadow.getElementById('id_kombinationen_tabelle');
     el?.setAttribute('clear', '0');
 
+    el = shadow.getElementById('id_bauablauf_tabelle');
+    el?.setAttribute('clear', '0');
+
     el = shadow.getElementById('id_knotenmassen_tabelle');
     el?.setAttribute('clear', '0');
 
@@ -417,6 +422,8 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
       zero_max_lastfall();
       set_max_lastfall(1);
       el = shadow.getElementById('id_button_nkombinationen') as drButtonPM;
+      el.setValue(0);
+      el = shadow.getElementById('id_button_nbauphasen') as drButtonPM;
       el.setValue(0);
       el = shadow.getElementById('id_button_nstabvorverformungen') as drButtonPM;
       el.setValue(0);

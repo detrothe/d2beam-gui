@@ -38,7 +38,7 @@ export class TAkzelerogramm {
 }
 
 //------------------------------------------------------------------------------------------------
-export type Ausgangsart = 'keiner' | 'lastfall' | 'kombination';
+export type Ausgangsart = 'keiner' | 'lastfall' | 'kombination' | 'bauablauf';
 
 export class TZeitverlauf {
     //--------------------------------------------------------------------------------------------

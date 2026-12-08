@@ -4,7 +4,7 @@
  "system": 0,
  "dateiname": "bauzustaende_beispiel_2",
  "nloadcases": 1,
- "ncombinations": 3,
+ "ncombinations": 1,
  "nquerschnittsets": 2,
  "nelteilungen": 10,
  "einheit_kraft": "kN",
@@ -43,14 +43,6 @@
   ]
  ],
  "combination": [
-  [
-   "gest\u00fctzt",
-   "1"
-  ],
-  [
-   "Sprie\u00dfe raus",
-   ""
-  ],
   [
    "Endsystem",
    "1"
@@ -346,7 +338,16 @@
    "kontrollknoten": "",
    "richtung": 1,
    "u_ziel": 0.0,
-   "bauphase": true,
+   "ausgang_bau": 0
+  }
+ ],
+ "bauablauf": [
+  {
+   "name": "gest\u00fctzt",
+   "faktoren": [
+    "1"
+   ],
+   "n_schritte": 1,
    "stab_ein": "",
    "stab_aus": "",
    "einbau": "soll",
@@ -356,15 +357,11 @@
    "gelenk_auf": ""
   },
   {
-   "ausgangszustand": 1,
-   "aufbringen": "voll",
+   "name": "Sprie\u00dfe raus",
+   "faktoren": [
+    ""
+   ],
    "n_schritte": 1,
-   "dlambda": 0.1,
-   "lambda_max": 10.0,
-   "kontrollknoten": "",
-   "richtung": 1,
-   "u_ziel": 0.0,
-   "bauphase": true,
    "stab_ein": "",
    "stab_aus": "2",
    "einbau": "soll",
@@ -372,16 +369,6 @@
    "lager_aus": "",
    "gelenk_zu": "",
    "gelenk_auf": ""
-  },
-  {
-   "ausgangszustand": 0,
-   "aufbringen": "voll",
-   "n_schritte": 1,
-   "dlambda": 0.1,
-   "lambda_max": 10.0,
-   "kontrollknoten": "",
-   "richtung": 1,
-   "u_ziel": 0.0
   }
  ]
 }

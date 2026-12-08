@@ -1,7 +1,7 @@
 //import './listener.js';
 
 import { federkennlinien_anzeige_aktualisieren, federkennlinien_aus_datei, federkennlinien_fuer_datei } from './federkennlinien';
-import { bau_versatz, kombination_nl_anzeige_aktualisieren, kombination_nl_aus_datei, kombination_nl_fuer_datei, set_bau_versatz } from './kombination_nl';
+import { bau_versatz, bauablauf_aus_datei, bauablauf_fuer_datei, bauphasen_aus_alter_datei, kombination_nl_anzeige_aktualisieren, kombination_nl_aus_datei, kombination_nl_fuer_datei, set_bau_versatz } from './kombination_nl';
 import { zeitverlauf_anzeige_aktualisieren, zeitverlauf_aus_datei, zeitverlauf_fuer_datei } from './zeitverlauf';
 import '@shoelace-style/shoelace/dist/components/select/select.js';
 
@@ -151,6 +151,27 @@ export function read_daten(eingabedaten: string): boolean {
     // Datei ist gültig: Ergebnisse des bisherigen Systems verwerfen
     alte_ergebnisse_loeschen();
 
+    // Bauphasen als Kombinationen (Branch federgelenke vor Stufe 6c) in den Bauablauf umwandeln
+    let bau_umgewandelt = false;
+    if (jobj.bauablauf === undefined) {
+        const neu = bauphasen_aus_alter_datei(jobj.kombination_nl, jobj.combination);
+        if (neu) {
+            const nbau = neu.bauablauf.length;
+            jobj.bauablauf = neu.bauablauf;
+            jobj.kombination_nl = neu.kombination_nl;
+            jobj.combination = neu.combination;
+            jobj.ncombinations = Math.max(0, Number(jobj.ncombinations ?? 0) - nbau);
+            const zv = jobj.zeitverlauf;
+            if (zv && zv.ausgang_art === 'kombination' && Number(zv.ausgang_nr) >= 1) {
+                if (Number(zv.ausgang_nr) <= nbau) zv.ausgang_art = 'bauablauf';
+                else zv.ausgang_nr = Number(zv.ausgang_nr) - nbau;
+            }
+            bau_umgewandelt = true;
+            if (neu.entfallen > 0) console.warn('read_daten: Bauphasen hinter Kombinationen nicht übernommen', neu.entfallen);
+        }
+    }
+    const bau_zeilen: any[] = Array.isArray(jobj.bauablauf) ? jobj.bauablauf : [];
+
     // in Tabelle schreiben
 
     const elHaupt = document.getElementById('id_haupt');
@@ -213,6 +234,9 @@ export function read_daten(eingabedaten: string): boolean {
 
             el = shadow?.getElementById('id_button_nkombinationen') as drButtonPM;
             el.setValue(jobj.ncombinations);
+
+            el = shadow?.getElementById('id_button_nbauphasen') as drButtonPM;
+            el.setValue(bau_zeilen.length);
 
             el = shadow?.getElementById(
                 'id_button_nstabvorverformungen'
@@ -439,6 +463,7 @@ export function read_daten(eingabedaten: string): boolean {
         federkennlinien_aus_datei(jobj.federkennlinien);    // ab Version 7
         federkennlinien_anzeige_aktualisieren();
         kombination_nl_aus_datei(jobj.kombination_nl);      // ab Version 7 (Stufe 4), fehlt = unbelastet, voll
+        bauablauf_aus_datei(bau_zeilen);                    // Stufe 6c, fehlt = keine Bauphasen
         set_bau_versatz(jobj.bau_versatz !== false);        // Bauzustände (Stufe 6a), fehlt = Versatz ansetzen
         zeitverlauf_aus_datei(jobj.zeitverlauf);            // ab Version 7 (Stufe 5c), fehlt = Standard
 
@@ -536,6 +561,24 @@ export function read_daten(eingabedaten: string): boolean {
                 child.value = jobj.combination[i - 1][j - 1];
             }
         }
+
+        // Bauablauf: Bezeichnung und Lastfaktoren je Phase in die Tabelle
+        {
+            const elb = shadow?.getElementById('id_bauablauf_tabelle') as HTMLElement;
+            const tab = elb?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
+            (elb as any)?.clear_undo?.();
+            if (tab) {
+                const nSp = tab.rows[0].cells.length;
+                for (i = 1; i < tab.rows.length; i++) {
+                    const d = bau_zeilen[i - 1] ?? {};
+                    const werte = [String(d.name ?? ''), ...(Array.isArray(d.faktoren) ? d.faktoren : [])];
+                    for (j = 1; j < nSp; j++) {
+                        (tab.rows[i].cells[j].firstElementChild as HTMLInputElement).value = String(werte[j - 1] ?? '');
+                    }
+                }
+            }
+        }
+        if (bau_umgewandelt) write(msg('Hinweis: die Bauphasen der Datei wurden in den Bauablauf (Tabelle im Register Kombinationen) übernommen.'));
 
         // vom Benutzer gezogene Spaltenbreiten (ältere Dateien ohne Eintrag: Standardbreiten)
         if (shadow) spaltenbreiten_setzen(shadow, jobj.spaltenbreiten);
@@ -1076,6 +1119,18 @@ export function str_inputToJSON() {
             }
         }
 
+        // Bauablauf (Stufe 6c): Bezeichnung und Faktoren aus der Tabelle, Systemänderung aus kombination_nl.ts
+        const bau_tabelle: string[][] = [];
+        {
+            const elb = shadow.getElementById('id_bauablauf_tabelle') as HTMLElement;
+            const tab = elb?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
+            if (tab) for (i = 1; i < tab.rows.length; i++) {
+                const z: string[] = [];
+                for (j = 1; j < tab.rows[i].cells.length; j++) z.push((tab.rows[i].cells[j].firstElementChild as HTMLInputElement).value);
+                bau_tabelle.push(z);
+            }
+        }
+
         let qsClassName = new Array(nQuerschnittSets);
         let qsWerte = Array.from(Array(nQuerschnittSets), () => new Array(19));
 
@@ -1105,7 +1160,9 @@ export function str_inputToJSON() {
                                     // 7: federkennlinien (Liste), Stab.feder[6] (Name der Kennlinie je Gelenk oder null)
                                     //    Lager.node.feder[3], Lager.node.ausfall[3] (Knotenfedern nichtlinear, fehlt = linear)
                                     //    kombination_nl (Ausgangszustand, Laststeigerung je Kombination, fehlt = unbelastet, voll;
-                                    //    Bauphasen: bauphase, stab_ein, stab_aus, einbau), bau_versatz (fehlt = true)
+                                    //    ausgang_bau), bau_versatz (fehlt = true)
+                                    //    bauablauf (Stufe 6c: je Phase name, faktoren, n_schritte, stab_ein, stab_aus, einbau,
+                                    //    lager_ein, lager_aus, gelenk_zu, gelenk_auf, dauer, dphi; fehlt = keine Bauphasen)
                                     //    zeitverlauf (Normierung der Eigenformen, Zeitverlauf linear modal, fehlt = Standard)
 
             system: system,
@@ -1156,6 +1213,7 @@ export function str_inputToJSON() {
             qswerte: qsWerte,
             federkennlinien: federkennlinien_fuer_datei(),
             kombination_nl: kombination_nl_fuer_datei(nkombinationen),
+            bauablauf: bauablauf_fuer_datei(bau_tabelle),
             bau_versatz: bau_versatz ? undefined : false,
             zeitverlauf: zeitverlauf_fuer_datei(),
             cadNodes: CADNodes,

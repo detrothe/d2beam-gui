@@ -4,7 +4,7 @@
  "system": 0,
  "dateiname": "bauzustaende_beispiel_1",
  "nloadcases": 2,
- "ncombinations": 3,
+ "ncombinations": 1,
  "nquerschnittsets": 1,
  "nelteilungen": 10,
  "einheit_kraft": "kN",
@@ -46,16 +46,6 @@
   ]
  ],
  "combination": [
-  [
-   "Montage",
-   "1",
-   ""
-  ],
-  [
-   "verbunden",
-   "",
-   "1"
-  ],
   [
    "Endsystem",
    "1",
@@ -422,7 +412,17 @@
    "kontrollknoten": "",
    "richtung": 1,
    "u_ziel": 0.0,
-   "bauphase": true,
+   "ausgang_bau": 0
+  }
+ ],
+ "bauablauf": [
+  {
+   "name": "Montage",
+   "faktoren": [
+    "1",
+    ""
+   ],
+   "n_schritte": 1,
    "stab_ein": "",
    "stab_aus": "",
    "einbau": "soll",
@@ -432,15 +432,12 @@
    "gelenk_auf": ""
   },
   {
-   "ausgangszustand": 1,
-   "aufbringen": "voll",
+   "name": "verbunden",
+   "faktoren": [
+    "",
+    "1"
+   ],
    "n_schritte": 1,
-   "dlambda": 0.1,
-   "lambda_max": 10.0,
-   "kontrollknoten": "",
-   "richtung": 1,
-   "u_ziel": 0.0,
-   "bauphase": true,
    "stab_ein": "",
    "stab_aus": "",
    "einbau": "soll",
@@ -448,16 +445,6 @@
    "lager_aus": "",
    "gelenk_zu": "2a",
    "gelenk_auf": ""
-  },
-  {
-   "ausgangszustand": 0,
-   "aufbringen": "voll",
-   "n_schritte": 1,
-   "dlambda": 0.1,
-   "lambda_max": 10.0,
-   "kontrollknoten": "",
-   "richtung": 1,
-   "u_ziel": 0.0
   }
  ]
 }

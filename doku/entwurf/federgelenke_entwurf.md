@@ -953,7 +953,248 @@ und Rissbildung nicht vorgesehen.
    Programmen ohne Versatz).
 3. **Eingabe der Systemänderung im Dialog der nichtlinearen Kombination** (Bereich „Systemänderung“), keine eigene
    Liste „Bauablauf“.
+   Am 7. Dezember 2026 neu überlegt, siehe Abschnitt „Bauablauf als eigene Liste (Stufe 6c)“.
 4. **Teil B nur nach EC 2** (Anhang B); MC 2010 entfällt.
+
+## Bauablauf als eigene Liste (Stufe 6c, Entwurf vom 7. Dezember 2026)
+
+**Anlass:** Beim Tutorial zu den Bauzuständen (`doku/tutorial_bauzustaende/`) ist aufgefallen, dass Bauphasen als
+gewöhnliche Kombinationen nicht gut zu den Nachweisen danach passen. Auf das fertige (oder halb fertige) Bauwerk
+sollen weitere Einwirkungen gerechnet werden: Wind von rechts *oder* von links (schließen sich aus), Anprall,
+Erdbeben nach EC 8 (Antwortspektrum, Pushover, Zeitverlauf). Alle brauchen den Zustand nach dem Bauablauf als
+Ausgangszustand.
+
+### Was heute geht und was stört
+
+Heute ist der Bauablauf eine Kette von Kombinationen mit Häkchen „Bauphase“. Weitere Kombinationen können vom Ende
+einer Phase ausgehen (K8 Wind rechts und K9 Wind links mit Ausgangszustand K6); die Kette verzweigt sich, `kette()`
+läuft für jeden Zweig zurück bis „unbelastet“. Das funktioniert, hat aber Nachteile:
+
+1. **Unübersichtlich:** Bauphasen und Nachweiskombinationen stehen in einer Liste. Man muss wissen, welche
+   K-Nummer das Ende des Bauablaufs ist. Das Häkchen „Bauphase“ muss auch an der ersten Phase gesetzt werden, die
+   nichts ändert (sonst rechnet sie am Endsystem) – im Tutorial als typischer Fehler beschrieben.
+2. **Rechenzeit:** Jeder Zweig rechnet die ganze Kette neu, mit Kriechen über viele Zeitschritte.
+3. **Keine Umhüllende** über Kombinationen, die sich ausschließen (max/min über Wind rechts/links).
+4. **Teilsicherheitsbeiwerte:** Der Zustand nach dem Bauablauf lässt sich nicht einfach mit $\gamma_G = 1{,}35$
+   hochrechnen, sobald etwas nichtlinear ist (Ausfall, Fließen, Kriechen, Th. II. O.).
+
+### Vorschlag
+
+**Eigene Liste „Bauablauf“** im Register Kombinationen, über der Kombinationstabelle:
+
+- Phasen B1, B2, …, Bn in fester Reihenfolge. Jede Phase setzt **immer** die vorige fort, B1 beginnt unbelastet
+  am Anfangssystem. Kein Ausgangszustand zum Auswählen, kein Häkchen „Bauphase“.
+- Je Phase: Bezeichnung, **Lastfälle mit Faktoren** (nur was in der Phase dazukommt, Faktor −1 zum Wegnehmen, z. B.
+  Ausschalen), **Systemänderung** (Stäbe ein/aus, Einbau-Modus, Lager setzen/entfernen, Gelenke schließen/öffnen,
+  wie heute), Aufbringen (voll, $n$ Schritte), **Dauer** und $\Delta\varphi$ für Kriechen und Schwinden.
+- Eingabe: eine zweite Instanz von `dr-tabelle` mit den Spalten Bezeichnung und Lastfälle (wie die
+  Kombinationstabelle, die Komponente selbst bleibt unverändert), darunter je Phase ein Knopf mit dem Dialog für
+  Systemänderung, Aufbringen und Dauer (heutiger Dialog ohne Ausgangszustand und Laststeigerung).
+- Rechnung immer über `nonlinear()` wie heute bei Bauphasen.
+
+**Kombinationen** werden wieder reine Nachweiskombinationen:
+
+- Ausgangszustand: „unbelastet“, „Ende von K$k$“ (Laststeigerung, wie Stufe 4) oder neu **„Bauablauf, Ende von
+  B$k$“**. Das System der Kombination ist dann das System am Ende von B$k$ – Wind am halb fertigen Rahmen ist so
+  ein normaler Bauzustandsnachweis.
+- Kombinationen ohne Ausgangszustand rechnen am **Endsystem** = System am Ende von Bn (wie heute: ohne ausgebaute
+  Teile).
+- Wind rechts, Wind links, Anprall usw. sind getrennte Kombinationen mit demselben Ausgangszustand. Sie schließen
+  sich damit von selbst aus; zusammen werden sie erst in der Umhüllenden (Stufe 6d).
+- Die Felder `bauphase`, `stab_ein` … verschwinden aus `kombination_nl`.
+
+**Dynamik und EC 8:**
+
+- Zeitverlauf und Eigenformen: Ausgangszustand „Bauablauf, Ende von B$k$“ (heute über eine Kombination mit Kette,
+  Stufe 6b Schritt 5), System am Ende von B$k$.
+- Pushover: Kombination mit Ausgangszustand B$k$, dann horizontale Last steigern bzw. Wegsteuerung.
+- Antwortspektrum (später): Grundzustand B$k$ plus $\pm E$ aus der modalen Überlagerung am System von B$k$.
+
+### Zustand sichern statt neu rechnen
+
+Am Ende jeder Phase wird der Zustand gesichert, Kombinationen und Zeitverlauf laden ihn nur noch. Zum Zustand
+gehören: Verschiebungen ($u$, $u_{gesamt}$), je Element der bestätigte Zustand ($\mathbf F_{el,best}$,
+$\mathbf u_{el,best}$, Federgesetze, Kriechgeschichte, Gelenke mit Bauphase, Versatz beim Einbau), aktive Stäbe und
+Lager, Lage neuer Knoten (`bau_bezug`), Zeit $t$ (Kriechen). Dazu bekommen Elemente und Federgesetze
+`zustand_sichern()` / `zustand_laden()` – in Stufe 4 schon als spätere Erweiterung vorgesehen.
+
+Umsetzung in zwei Schritten: zuerst wie heute neu rechnen (Bauablauf läuft je Kombination bis B$k$, keine neue
+Schnittstelle), danach Sichern und Laden. Die Ergebnisse müssen gleich bleiben (App-Tests).
+
+### Überlagerung bei linearen Nachweisen
+
+Ist die Kombination selbst linear (Th. I. O., keine wirksamen nichtlinearen Federn, kein Ausfall, kein Kriechen in
+der Kombination), dann gilt
+
+$$\text{Ergebnis} = \text{Zustand am Ende von B}k + \text{lineare Rechnung der eigenen Lasten am System von B}k .$$
+
+Das ist dasselbe, was die nichtlineare Fortsetzung liefert, nur ohne Iteration. Wichtiger: Die eigenen Lasten
+lassen sich dann frei mit Faktoren kombinieren und überlagern (z. B. EC 0 mit Wind als Leiteinwirkung,
+Antwortspektrum $\pm E$). Bei nichtlinearen Kombinationen wird immer vom gesicherten Zustand aus weitergerechnet.
+
+### Teilsicherheitsbeiwerte auf den Bauablauf
+
+Die Lasten des Bauablaufs stehen mit ihren Faktoren in den Phasen. Für Tragfähigkeit ($\gamma_G = 1{,}35$) und
+Gebrauchstauglichkeit (1,0) braucht man denselben Ablauf mit anderen Faktoren. Möglichkeiten:
+
+- **a) Faktor am Bauablauf:** ein Faktor $\gamma$ für alle Phasenlasten, je Kombination wählbar („Bauablauf mit
+  1,35“). Dann gibt es je verwendetem Faktor einen gesicherten Ablauf.
+- **b) Mehrere Bauabläufe:** Liste von Bauabläufen (A, B, …) mit eigenen Phasen, z. B. für Bauvarianten. Größerer
+  Umfang bei Eingabe und Ausgabe.
+
+Vorschlag: a), b) nur, wenn Bauvarianten wirklich gebraucht werden.
+
+### Ergebnisse
+
+- In der Auswahl im Register Ergebnisse stehen vor den Kombinationen die Phasen B1 … Bn (Gesamtzustand und
+  „Zuwachs der Bauphase“ wie heute).
+- Umhüllende über alle Phasen (schon in Teil A vorgesehen).
+- Text- und PDF-Ausgabe: eigener Abschnitt „Bauablauf“ vor den Kombinationen, bei Kombinationen die Zeile
+  „Ausgangszustand: Bauablauf, Ende von B$k$“.
+
+### Umhüllende über Kombinationen (Stufe 6d)
+
+Getrennte Stufe: max/min der Schnittgrößen, Verformungen und Lagerkräfte über eine gewählte Menge von
+Kombinationen (z. B. „Wind“ = K8, K9), je Stab mit zugehörigen Werten. Später auch Gruppen nach EC 0
+(sich ausschließende veränderliche Einwirkungen).
+
+### Dateiformat
+
+- neue Liste `bauablauf`: je Phase `name`, `faktoren` (je Lastfall), `aufbringen`, `n_schritte`, `stab_ein`,
+  `stab_aus`, `einbau`, `lager_ein`, `lager_aus`, `gelenk_zu`, `gelenk_auf`, `dauer`, `dphi`,
+- in `kombination_nl` neu `ausgang_bau` (0 = keine, sonst Nummer der Phase) und ggf. `faktor_bau`; `bauphase` und
+  die Felder der Systemänderung entfallen,
+- **keine Umwandlung alter Dateien nötig:** Bauphasen gibt es bisher nur auf dem Branch `federgelenke`, nicht in
+  main und nicht auf den Servern. Die App-Tests t30–t32 und die Tutorial-Beispiele werden auf `bauablauf`
+  umgestellt. Dateiversion bleibt 7 (noch nicht veröffentlicht).
+
+### Auswirkungen
+
+- Tutorial Bauzustände: einfacher (kein Häkchen, kein Ausgangszustand je Phase); Beispiele und Screenshots neu.
+- `rechnen.ts`: `kette()` und `bau_ist_gestaffelt()` werden durch „Bauablauf bis B$k$, dann Kombination“ ersetzt;
+  `bau_anwenden(k)` arbeitet auf Phasen statt Kombinationen; Grafik `bau_zustand_komb` je Phase.
+- Kriechen in Kombinationen (Dauer an einer Nachweiskombination, z. B. Kriechen unter Verkehrslast) bleibt
+  möglich; offen, ob das gebraucht wird.
+
+### Entscheidungen (7. Dezember 2026)
+
+1. **Ein Bauablauf mit Faktor** (Variante a), keine mehreren Bauabläufe.
+2. **Ausgangszustand nach jeder Phase** wählbar („Bauablauf, Ende von B$k$“), nicht nur am Ende.
+3. **Lineare Kombinationen werden überlagert** (automatisch erkannt, im Protokoll vermerkt); nichtlineare werden
+   vom gesicherten Zustand aus fortgesetzt.
+4. **Umhüllende (6d) später.**
+5. **Kriechen auch nach dem Bauablauf:** Eine Nachweiskombination mit Ausgangszustand B$k$ darf eine Dauer haben,
+   mindestens **$t = \infty$** muss möglich sein (Endkriechzahl, Endschwindmaß). Typischer Fall: Kombination
+   „t = ∞“ mit Ausgangszustand Bn, ohne oder mit quasi-ständiger Last. Eine solche Kombination ist nie linear, sie
+   wird immer vom gesicherten Zustand aus fortgesetzt.
+
+### Umsetzung Schritt 1 (8. Dezember 2026): eigene Liste, neu rechnen
+
+- Eingabe im Register Kombinationen zwischen Lastfällen und Kombinationen: Anzahl Bauphasen, Tabelle „Bauablauf“
+  (`dr-tabelle`, Spalten Bezeichnung und Lastfälle, Zeilen löschen/einfügen), darunter Komponente `dr-bauablauf`
+  mit Knopf B$k$ je Phase (Dialog: Lasten in $n$ Schritten, Systemänderung, Dauer, $\Delta\varphi$) und dem Schalter
+  für den Versatz. Kontrollknoten haben Phasen nicht.
+- Kombinationsdialog: Häkchen „Bauphase“ und Systemänderung entfallen; Ausgangszustand „unbelastet“, „Bauablauf,
+  Ende von B$k$“ oder „Ende von K$j$“. Zeitverlauf: Ausgangszustand „Bauablauf, Ende der Bauphase“ $k$.
+- Rechnung: `rechenliste_aufbauen()` (in `rechnen()` vor `cad_rechnen()`) stellt die Phasen als Kombinationen mit
+  Bauphase vor die Kombinationen der Tabelle (`komb_r`, `nbau_r`); `nkombinationen` = Phasen + Kombinationen,
+  `kombiTabelle` liest beide Tabellen. Kette, Bauzustände, Ergebnisfelder und Grafik bleiben damit unverändert.
+  Beschriftung über `komb_titel()` / `komb_name()`: „Bauphase $k$“ / B$k$ bzw. „Kombination $j$“ / K$j$ in Text,
+  PDF, Auswahl im Register Ergebnisse und Meldungen.
+- Dateiformat wie oben (`bauablauf` mit `name` und `faktoren`, `ausgang_bau`). **Doch eine Umwandlung:** Dateien
+  mit Bauphasen als Kombinationen (Branch, Vorlagen) werden beim Einlesen umgewandelt (führende Phasen, die jeweils
+  die vorige fortsetzen, werden zum Bauablauf, Verweise zu `ausgang_bau`, Zeitverlauf auf „bauablauf“), mit
+  Hinweis im Protokoll. Die App-Tests erzeugen das neue Format (`bauablauf_umwandeln` in `modelle.py`);
+  `pruefen.py` rechnet die Überschriften auf die Nummern der Rechenliste um. Ergebnisse t30–t32 unverändert.
+
+### Kriechen bis $t = \infty$
+
+- Eingabe: im Dialog der Kombination (und der Phase) bei *Dauer* zusätzlich ein Häkchen „bis $t = \infty$“.
+- EC 2 Anhang B: $\beta_c(t,t_0) \to 1$, $\beta_{ds} \to 1$, $\beta_{as} \to 1$; damit $\varphi(\infty,t_0) = \varphi_0$ und
+  $\varepsilon_{cs,\infty} = \varepsilon_{cd,\infty} + \varepsilon_{ca,\infty}$ ohne Zeitansatz.
+- Zeitschritte wie bisher nach $\Delta\varphi$, in der Zeit logarithmisch wachsend, bis $\beta_c$ nahe 1 (z. B.
+  $1 - \beta_c < 10^{-3}$ für alle Stäbe); der letzte Schritt geht auf $\beta = 1$ (in der Ausgabe als
+  $t = \infty$, in der Kurve $u(\log t)$ als letzter Punkt am Rand).
+- $E(t)$ (Teil B, Schritt 2) mit $t \to \infty$: $\beta_{cc} \to e^{s}$ nach EC 2 3.1.2, also $f_{cm}(\infty)$, $E_{cm}(\infty)$.
+
+## Lastfall-Kategorien, ψ-Werte und Massen (Stufe 7, Entwurf vom 7. Dezember 2026)
+
+**Ziel:** Jeder Lastfall bekommt eine Kategorie nach EC 0. Damit kann d2beam die Kombinationsbeiwerte $\psi$ und
+die Teilsicherheitsbeiwerte $\gamma$ selbst bestimmen und für Erdbeben nach EC 8 die Massen aus den Lasten
+berechnen. Reihenfolge (entschieden am 7. Dezember 2026): **erst Stufe 6c (Bauablauf), dann Stufe 7.**
+
+### Kategorien
+
+Vorbelegung nach DIN EN 1990/NA, Tabelle NA.A.1.1 (vor der Umsetzung gegen die Norm prüfen):
+
+| Kategorie | $\psi_0$ | $\psi_1$ | $\psi_2$ |
+|---|---:|---:|---:|
+| G ständig (Eigengewicht, Ausbau) | – | – | – |
+| P Vorspannung | – | – | – |
+| Nutzlast A Wohnräume, B Büros | 0,7 | 0,5 | 0,3 |
+| Nutzlast C Versammlung, D Verkauf | 0,7 | 0,7 | 0,6 |
+| Nutzlast E Lager | 1,0 | 0,9 | 0,8 |
+| Nutzlast F Fahrzeuge ≤ 30 kN | 0,7 | 0,7 | 0,6 |
+| Nutzlast G Fahrzeuge 30–160 kN | 0,7 | 0,5 | 0,3 |
+| Nutzlast H Dächer | 0 | 0 | 0 |
+| Schnee ≤ 1000 m ü. NN | 0,5 | 0,2 | 0 |
+| Schnee > 1000 m ü. NN | 0,7 | 0,5 | 0,2 |
+| Wind | 0,6 | 0,2 | 0 |
+| Temperatur | 0,6 | 0,5 | 0 |
+| Baugrundsetzungen | 1,0 | 1,0 | 1,0 |
+| sonstige veränderliche | 0,8 | 0,7 | 0,5 |
+| A außergewöhnlich (Anprall) | – | – | – |
+| AE Erdbeben | – | – | – |
+
+Ohne Kategorie („–“, Standard für alte Dateien) verhält sich ein Lastfall wie heute.
+
+### Eingabe
+
+Neue Spalten in der Lastfalltabelle:
+
+- **Kategorie** (Auswahl aus der Liste oben),
+- **$\psi_0$, $\psi_1$, $\psi_2$**: beim Wählen der Kategorie vorbelegt, danach änderbar,
+- **Gruppe** (Text, optional): Lastfälle derselben Gruppe schließen sich aus (Wind rechts/links). Wird erst mit
+  Stufe 6d (Umhüllende, Kombinatorik) ausgewertet, steht aber gleich im Dateiformat,
+- **liefert Masse** (Häkchen), vorbelegt aus der Kategorie (G, P und Nutzlasten ja, Schnee nach NA, Wind,
+  Temperatur, Setzungen, A, AE nein). Damit lässt sich verhindern, dass das Eigengewicht doppelt als Masse zählt,
+  wenn es schon über die Wichte der Querschnitte eingeht.
+
+**`dr-tabelle` muss dafür erweitert werden** (nur im Projekt `~/git-code/dr-tabelle`, danach kopiert der Nutzer):
+allgemeine Auswahlspalte mit fester Liste von Einträgen (heute ist `select` an die Querschnittsnamen gebunden), ein
+Ereignis bei Änderung einer Zelle (zum Vorbelegen der $\psi$-Spalten) und eine Häkchen-Spalte.
+
+### Verwendung
+
+1. **Faktoren nach EC 0:** Knopf im Dialog einer Kombination, der die Faktoren der Lastfälle füllt: Grundkombination
+   (6.10) mit wählbarer Leiteinwirkung, außergewöhnlich (6.11), Erdbeben (6.12), charakteristisch, häufig,
+   quasi-ständig. $\gamma$ nach NA (G 1,35/1,0, Q 1,5/0, P 1,0, A und AE 1,0).
+2. **Faktor am Bauablauf (6c):** Mit Kategorien wirkt der Faktor getrennt: $\gamma_G$ auf Lastfälle der Kategorie G,
+   $\gamma_Q$ auf veränderliche (Montagelasten). Ohne Kategorien gilt ein Faktor für alles.
+3. **Massen für Dynamik und Erdbeben** (EC 8, 3.2.4 und 4.2.4):
+   $$m = \frac{1}{g}\Big(\sum G_{k,j} + \sum \psi_{E,i}\,Q_{k,i}\Big), \qquad \psi_{E,i} = \varphi\,\psi_{2,i}$$
+   - Senkrechte, nach unten gerichtete Streckenlasten werden zur Massenbelegung des Stabes, senkrechte Knotenlasten
+     zu Knotenmassen. Lasten in globaler x-Richtung und alle Lasten mit „liefert Masse“ = nein geben keine Masse.
+   - Die ständigen Lasten kommen mit ihren Faktoren aus dem Bauablauf bis zum Ausgangszustand B$k$ (Summe der
+     Phasenfaktoren je Lastfall). Ein Frischbeton-Lastfall, der beim Ausschalen mit −1 wieder abgezogen wird,
+     gibt damit richtig keine Masse.
+   - $\varphi$ nach EN 1998-1, Tabelle 4.2, bzw. NA: je Lastfall oder je Kombination eingeben (Werte des NA vor
+     der Umsetzung nachschlagen).
+   - Die Massen aus der Wichte der Querschnitte und die eingegebenen Knotenmassen bleiben, die Massen aus Lasten
+     kommen dazu. Ausgabe der Massen je Knoten und Stab im Protokoll.
+4. **Automatische Kombinatorik** nach EC 0 mit Gruppen und Umhüllender: mit Stufe 6d.
+
+### Dateiformat
+
+Je Lastfall zusätzlich `kategorie` (Kürzel, leer = keine), `psi` ($[\psi_0, \psi_1, \psi_2]$), `gruppe`,
+`masse` (true/false), ggf. `phi_E`. Ältere Dateien: keine Kategorie.
+
+### Schritte
+
+1. Kategorie, $\psi$, Gruppe, Masse in der Lastfalltabelle (`dr-tabelle` zuerst), Dateiformat, Ausgabe.
+2. Massen aus Lastfällen für Eigenformen, Zeitverlauf und später das Antwortspektrum.
+3. „Faktoren nach EC 0“ für Kombinationen und den Bauablauf.
+4. Mit 6d: automatische Kombinatorik und Umhüllende.
 
 ## Kennlinien als eigene Liste
 
@@ -1047,6 +1288,9 @@ Neue Version 7:
 | 5d | Nichtlinearer Zeitverlauf FNA (Wilson, Eigenformen + Federvektoren, Pseudokräfte, Newton je Schritt; Verfahren austauschbar, Abschnitt „Zeitverlauf nichtlinear FNA“) | Schritt 1 bis 3 umgesetzt (t29) |
 | 6a | Bauzustände ohne Zeiteffekte: Stabzustand mit gespeicherten Kräften, Ein-/Ausbau von Stäben, Lagern, Gelenken, Einbau-Modi mit Versatz (Abschnitt „Bauzustände“) | t30a–f, Rahmen nach Rahmig |
 | 6b | Kriechen und Schwinden in Zeitschritten (EC 2, Trapezregel, Schritte nach $\Delta\varphi$), wahlweise $E(t)$ | t31a–e, Beispiele der Masterarbeit |
+| 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen – umgesetzt (8.12.2026), Schritt 2 Zustand sichern/laden; lineare Überlagerung; Faktor am Bauablauf (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
+| 6d | Umhüllende über gewählte Kombinationen (sich ausschließende Einwirkungen) | Handrechnung max/min |
+| 7 | Lastfall-Kategorien nach EC 0 ($\psi$, Gruppe, Masse), Faktoren nach EC 0, Massen aus Lasten für Dynamik/EC 8 (Abschnitt „Lastfall-Kategorien“), nach 6c | Kombinationen von Hand nachgerechnet; Eigenfrequenz Einmassenschwinger mit Masse aus Last |
 
 Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.
 

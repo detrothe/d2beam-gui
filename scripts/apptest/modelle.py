@@ -97,7 +97,50 @@ class M:
                 if l.get("typ") == 0 and 1 <= l["lastfall"] <= len(mx):
                     mx[l["lastfall"] - 1] = max(mx[l["lastfall"] - 1], abs(l["pL"]), abs(l["pR"]))
         self.d["max_value_lasten"] = [{"eload": v} for v in mx]
+        bauablauf_umwandeln(self.d)
         json.dump(self.d, open(f, "w"), indent=1)
+
+
+_BAU_FELDER = ("bauphase", "stab_ein", "stab_aus", "einbau", "lager_ein", "lager_aus", "gelenk_zu", "gelenk_auf")
+
+
+def bauablauf_umwandeln(d):
+    """Stufe 6c: Kombinationen mit bauphase (wie bau() sie erzeugt) am Anfang der Liste werden zum Bauablauf
+    (Phasen B1 … Bn), die übrigen Kombinationen bekommen ausgang_bau statt eines Verweises auf eine Phase.
+    Die Rechnung stellt die Phasen wieder vor die Kombinationen, die interne Nummerierung bleibt also gleich."""
+    kn = d.get("kombination_nl") or []
+    nbau = 0
+    while nbau < len(kn) and kn[nbau].get("bauphase") and kn[nbau].get("ausgangszustand", 0) == nbau:
+        nbau += 1
+    assert not any(k.get("bauphase") for k in kn[nbau:]), "Bauphasen müssen am Anfang stehen und aufeinander folgen"
+    if nbau == 0:
+        return
+    tab = d["combination"]
+    phasen = []
+    for i, k in enumerate(kn[:nbau]):
+        p = {"name": tab[i][0], "faktoren": tab[i][1:], "n_schritte": k.get("n_schritte", 1)}
+        for f in _BAU_FELDER[1:] + ("dauer", "dphi"):
+            if f in k:
+                p[f] = k[f]
+        assert k.get("aufbringen", "voll") == "voll", "Bauphasen werden immer voll aufgebracht"
+        phasen.append(p)
+    rest = []
+    for k in kn[nbau:]:
+        k = {f: v for f, v in k.items() if f not in _BAU_FELDER}
+        a = k.get("ausgangszustand", 0)
+        k["ausgang_bau"] = a if 1 <= a <= nbau else 0
+        k["ausgangszustand"] = a - nbau if a > nbau else 0
+        rest.append(k)
+    d["bauablauf"] = phasen
+    d["kombination_nl"] = rest
+    d["combination"] = tab[nbau:]
+    d["ncombinations"] = len(d["combination"])
+    zv = d.get("zeitverlauf")
+    if zv and zv.get("ausgang_art") == "kombination":
+        if zv.get("ausgang_nr", 1) <= nbau:
+            zv["ausgang_art"] = "bauablauf"
+        else:
+            zv["ausgang_nr"] -= nbau
 
 # T1: Längslast trapezförmig (Art 3, global x längs Stab), beidseitig in x gehalten
 m = M("t1"); a = m.knoten(0, 0); b = m.knoten(4, 0); st = m.stab(a, b)

@@ -110,7 +110,7 @@ export class drZeitverlauf extends LitElement {
       else if (z.anfang_knoten !== '' && z.anfang_wert !== 0) teile.push(msg('Ausschwingen aus') + ' ' + ['u', 'w', 'φ'][z.anfang_richtung] + ' '
          + msg(str`Knoten ${z.anfang_knoten}`) + ' = ' + String(z.anfang_wert).replace('.', ',') + (z.anfang_richtung === 2 ? ' mrad' : ' mm'));
       let text = teile.length > 0 ? teile.join(', ') : msg('keine Anregung');
-      if (z.ausgang_art !== 'keiner') text += '; ' + msg('Ausgangszustand') + ' ' + (z.ausgang_art === 'lastfall' ? 'Lf ' : 'Ko ') + z.ausgang_nr;
+      if (z.ausgang_art !== 'keiner') text += '; ' + msg('Ausgangszustand') + ' ' + (z.ausgang_art === 'lastfall' ? 'Lf ' : z.ausgang_art === 'bauablauf' ? 'B' : 'Ko ') + z.ausgang_nr;
       return text;
    }
 
@@ -215,6 +215,7 @@ export class drZeitverlauf extends LitElement {
                      <option value="keiner">${msg('keiner')}</option>
                      <option value="lastfall">${msg('Lastfall')}</option>
                      <option value="kombination">${msg('Kombination')}</option>
+                     <option value="bauablauf">${msg('Bauablauf, Ende der Bauphase')}</option>
                   </select></td></tr>
                <tr><td>${msg('Nummer')}</td><td><input type="number" step="1" min="1" id="id_ausgang_nr" /></td></tr>
             </table>

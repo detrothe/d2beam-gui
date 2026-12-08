@@ -7,6 +7,12 @@
 // je Abschnitt n Schritte), Kontrollknoten und Richtung für die Last-Verformungs-Kurve.
 // Gilt nur für die nichtlineare Rechnung (Th. II. O. oder Materialeigenschaften nichtlinear).
 //
+// Bauablauf (Stufe 6c): eigene Liste von Bauphasen B1 … Bn (Lastfaktoren in der Tabelle „Bauablauf“, Systemänderung
+// hier in TBauphase). Jede Phase setzt die vorige fort. Eine Kombination kann vom Ende einer Phase ausgehen
+// (ausgang_bau). Für die Rechnung stellt rechenliste_aufbauen() die Phasen als Kombinationen mit Bauphase vor die
+// Kombinationen der Tabelle (komb_r, Index 0 … nbau_r - 1 = B1 … Bn, danach K1 …); die Rechnung arbeitet nur mit
+// dieser Liste.
+//
 // Keine Importe aus cad: wird von Dialogen früh geladen.
 
 import { msg } from '@lit/localize';
@@ -29,6 +35,8 @@ export class TKombinationNL {
     zyklus = '';                             // bei zyklisch: Zielverschiebungen (gesamt) in mm bzw. mrad, durch ; getrennt
     kontrollknoten = '';                     // Knoten-ID wie im Knotendialog, leer = größte Verschiebung
     richtung = 1;                            // 0 = x, 1 = z, 2 = phi
+    ausgang_bau = 0;                         // Stufe 6c: Ausgangszustand Ende der Bauphase B(ausgang_bau), 0 = keine
+    // nur in der Rechenliste komb_r (aus dem Bauablauf), nicht in der Eingabe der Kombinationen:
     bauphase = false;                        // Stufe 6a: Bauphase mit Systemänderung
     stab_ein = '';                           // Nummern der Eingabestäbe, die in dieser Phase eingebaut werden ("3; 5-7")
     stab_aus = '';                           // … ausgebaut werden
@@ -42,6 +50,84 @@ export class TKombinationNL {
 }
 
 export let kombination_nl = [] as TKombinationNL[];
+
+//------------------------------------------------------------------------------------------------
+export class TBauphase {
+    //--------------------------------------------------------------------------------------------
+    // Stufe 6c: Bauphase des Bauablaufs (Bezeichnung und Lastfaktoren stehen in der Tabelle „Bauablauf“)
+    n_schritte = 1;                          // Lasten der Phase in n Schritten aufbringen
+    stab_ein = '';                           // Nummern der Eingabestäbe, die in dieser Phase eingebaut werden ("3; 5-7")
+    stab_aus = '';                           // … ausgebaut werden
+    einbau: EinbauModus = 'lage';
+    lager_ein = '';                          // Knoten-IDs, deren Lager in dieser Phase gesetzt werden
+    lager_aus = '';                          // … entfernt werden
+    gelenk_zu = '';                          // Stabenden, deren Gelenke geschlossen werden ("3; 4a; 5e")
+    gelenk_auf = '';                         // … geöffnet werden
+    dauer = 0.0;                             // Dauer der Phase in Tagen (Kriechen und Schwinden nach den Lasten)
+    dphi = 0.1;                              // größter Zuwachs der Kriechzahl je Zeitschritt
+}
+
+export let bauablauf = [] as TBauphase[];
+
+//------------------------------------------------------------------------------------------------
+export function get_bauphase(i: number): TBauphase {
+    //--------------------------------------------------------------------------------------------
+    while (bauablauf.length <= i) bauablauf.push(new TBauphase());
+    return bauablauf[i];
+}
+
+// Rechenliste: Bauphasen gefolgt von den Kombinationen der Tabelle, gesetzt in rechnen() vor cad_rechnen()
+export let komb_r = [] as TKombinationNL[];
+export let nbau_r = 0;
+
+//------------------------------------------------------------------------------------------------
+export function rechenliste_aufbauen(nbau: number, nkomb: number) {
+    //--------------------------------------------------------------------------------------------
+    nbau_r = nbau;
+    komb_r = [];
+    for (let i = 0; i < nbau; i++) {
+        const p = get_bauphase(i);
+        const k = new TKombinationNL();
+        k.ausgangszustand = i;               // Ende der vorigen Phase (B1: unbelastet)
+        k.n_schritte = Math.max(1, p.n_schritte);
+        k.bauphase = true;
+        k.stab_ein = p.stab_ein; k.stab_aus = p.stab_aus; k.einbau = p.einbau;
+        k.lager_ein = p.lager_ein; k.lager_aus = p.lager_aus;
+        k.gelenk_zu = p.gelenk_zu; k.gelenk_auf = p.gelenk_auf;
+        k.dauer = p.dauer; k.dphi = p.dphi;
+        komb_r.push(k);
+    }
+    for (let j = 0; j < nkomb; j++) {
+        const e = get_kombination_nl(j);
+        const k = Object.assign(new TKombinationNL(), e);
+        k.ausgangszustand = (e.ausgang_bau > 0 && e.ausgang_bau <= nbau) ? e.ausgang_bau
+            : (e.ausgangszustand > 0 && e.ausgangszustand <= j) ? nbau + e.ausgangszustand : 0;
+        k.ausgang_bau = 0;
+        k.bauphase = false;
+        k.stab_ein = ''; k.stab_aus = ''; k.lager_ein = ''; k.lager_aus = ''; k.gelenk_zu = ''; k.gelenk_auf = '';
+        komb_r.push(k);
+    }
+}
+
+//------------------------------------------------------------------------------------------------
+export function get_komb_r(i: number): TKombinationNL {
+    //--------------------------------------------------------------------------------------------
+    // i = 0-basierter Index der Rechenliste
+    return komb_r[i] ?? new TKombinationNL();
+}
+
+//------------------------------------------------------------------------------------------------
+export function komb_name(i: number): string {
+    //--------------------------------------------------------------------------------------------
+    // Kurzname zum Index der Rechenliste (0-basiert): B1 … Bn, K1 …
+    return i < nbau_r ? 'B' + (i + 1) : 'K' + (i - nbau_r + 1);
+}
+
+//------------------------------------------------------------------------------------------------
+export function komb_titel(i: number): string {
+    //--------------------------------------------------------------------------------------------
+    return i < nbau_r ? msg('Bauphase') + ' ' + (i + 1) : msg('Kombination') + ' ' + (i - nbau_r + 1);
+}
 
 // Bauzustände: Versatz (Exzentrizität) beim Einbau in die verformte Lage ansetzen (Standard), abschaltbar
 export let bau_versatz = true;
@@ -95,7 +181,7 @@ export function stabliste(text: string): number[] | null {
 //------------------------------------------------------------------------------------------------
 export function hat_bauphasen(n: number): boolean {
     //--------------------------------------------------------------------------------------------
-    for (let i = 0; i < Math.min(n, kombination_nl.length); i++) if (kombination_nl[i].bauphase) return true;
+    for (let i = 0; i < Math.min(n, komb_r.length); i++) if (komb_r[i].bauphase) return true;
     return false;
 }
 
@@ -103,11 +189,11 @@ export function hat_bauphasen(n: number): boolean {
 export function hat_zeiteffekte(n: number): boolean {
     //--------------------------------------------------------------------------------------------
     // Kriechen und Schwinden (Stufe 6b): eine Kombination hat eine Dauer
-    for (let i = 0; i < Math.min(n, kombination_nl.length); i++) if (kombination_nl[i].dauer > 0) return true;
+    for (let i = 0; i < Math.min(n, komb_r.length); i++) if (komb_r[i].dauer > 0) return true;
     return false;
 }
 
-// FE-Knotenindex des Kontrollknotens je Kombination (-1 = größte Verschiebung), gesetzt in cad_rechnen
+// FE-Knotenindex des Kontrollknotens je Eintrag der Rechenliste (-1 = größte Verschiebung), gesetzt in cad_rechnen
 export const kontrollknoten_index: number[] = [];
 
 //------------------------------------------------------------------------------------------------
@@ -134,13 +220,14 @@ export function ist_wegsteuerung(k: TKombinationNL): boolean {
 //------------------------------------------------------------------------------------------------
 export function ist_standard(k: TKombinationNL): boolean {
     //--------------------------------------------------------------------------------------------
-    return k.ausgangszustand === 0 && k.aufbringen === 'voll' && k.n_schritte <= 1 && !k.bauphase && !(k.dauer > 0);
+    return k.ausgangszustand === 0 && !(k.ausgang_bau > 0) && k.aufbringen === 'voll' && k.n_schritte <= 1 && !k.bauphase && !(k.dauer > 0);
 }
 
 //------------------------------------------------------------------------------------------------
 export function kombination_nl_text(k: TKombinationNL): string {
     //--------------------------------------------------------------------------------------------
-    let t = k.ausgangszustand === 0 ? msg('unbelastet') : msg('Ausgangszustand') + ' K' + k.ausgangszustand;
+    let t = k.ausgang_bau > 0 ? msg('Bauablauf, Ende von') + ' B' + k.ausgang_bau
+        : k.ausgangszustand === 0 ? msg('unbelastet') : msg('Ausgangszustand') + ' K' + k.ausgangszustand;
     if (k.aufbringen === 'voll') {
         t += ', ' + msg('voll');
         if (k.n_schritte > 1) t += ' ' + msg('in') + ' ' + k.n_schritte + ' ' + msg('Schritten');
@@ -155,17 +242,23 @@ export function kombination_nl_text(k: TKombinationNL): string {
     }
     if (k.kontrollknoten !== '' && ist_wegsteuerung(k)) t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten;
     else if (k.kontrollknoten !== '') t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten + ' ' + ['u', 'w', 'φ'][k.richtung];
-    if (k.bauphase) {
-        t += '; ' + msg('Bauphase');
-        if (k.stab_ein !== '') t += ', ' + msg('Stäbe einbauen') + ' ' + k.stab_ein + ' (' + einbau_text(k.einbau) + ')';
-        if (k.stab_aus !== '') t += ', ' + msg('Stäbe ausbauen') + ' ' + k.stab_aus;
-        if (k.lager_ein !== '') t += ', ' + msg('Lager setzen') + ' ' + k.lager_ein;
-        if (k.lager_aus !== '') t += ', ' + msg('Lager entfernen') + ' ' + k.lager_aus;
-        if (k.gelenk_zu !== '') t += ', ' + msg('Gelenke schließen') + ' ' + k.gelenk_zu;
-        if (k.gelenk_auf !== '') t += ', ' + msg('Gelenke öffnen') + ' ' + k.gelenk_auf;
-    }
     if (k.dauer > 0) t += '; ' + msg('Dauer') + ' ' + k.dauer + ' ' + msg('Tage') + ' (Δφ ≤ ' + k.dphi + ')';
     return t;
+}
+
+//------------------------------------------------------------------------------------------------
+export function bauphase_text(p: TBauphase): string {
+    //--------------------------------------------------------------------------------------------
+    const teile: string[] = [];
+    if (p.n_schritte > 1) teile.push(msg('Lasten in') + ' ' + p.n_schritte + ' ' + msg('Schritten'));
+    if (p.stab_ein !== '') teile.push(msg('Stäbe einbauen') + ' ' + p.stab_ein + ' (' + einbau_text(p.einbau) + ')');
+    if (p.stab_aus !== '') teile.push(msg('Stäbe ausbauen') + ' ' + p.stab_aus);
+    if (p.lager_ein !== '') teile.push(msg('Lager setzen') + ' ' + p.lager_ein);
+    if (p.lager_aus !== '') teile.push(msg('Lager entfernen') + ' ' + p.lager_aus);
+    if (p.gelenk_zu !== '') teile.push(msg('Gelenke schließen') + ' ' + p.gelenk_zu);
+    if (p.gelenk_auf !== '') teile.push(msg('Gelenke öffnen') + ' ' + p.gelenk_auf);
+    if (p.dauer > 0) teile.push(msg('Dauer') + ' ' + p.dauer + ' ' + msg('Tage') + ' (Δφ ≤ ' + p.dphi + ')');
+    return teile.length > 0 ? teile.join(', ') : msg('nur Lasten');
 }
 
 //------------------------------------------------------------------------------------------------
@@ -179,12 +272,12 @@ export function einbau_text(e: EinbauModus): string {
 //------------------------------------------------------------------------------------------------
 export function kette(i: number, n: number): number[] {
     //--------------------------------------------------------------------------------------------
-    // Indizes (0-basiert) der Kombinationen, die für Kombination i nacheinander gerechnet werden,
+    // Indizes (0-basiert, Rechenliste) der Einträge, die für Eintrag i nacheinander gerechnet werden,
     // vom unbelasteten Zustand bis i. Ungültige Verweise (>= eigene Nummer) brechen die Kette ab.
     const erg = [i];
     let k = i;
     for (let schutz = 0; schutz < n; schutz++) {
-        const a = get_kombination_nl(k).ausgangszustand;
+        const a = get_komb_r(k).ausgangszustand;
         if (a <= 0 || a - 1 >= k) break;
         k = a - 1;
         erg.unshift(k);
@@ -195,9 +288,13 @@ export function kette(i: number, n: number): number[] {
 //------------------------------------------------------------------------------------------------
 export function kombination_nl_fuer_datei(n: number): any[] | undefined {
     //--------------------------------------------------------------------------------------------
-    // nur speichern, wenn mindestens eine Kombination vom Standard abweicht
-    const liste = Array.from({ length: n }, (_, i) => ({ ...get_kombination_nl(i) }));
-    return liste.some((k) => !ist_standard(k) || k.kontrollknoten !== '') ? liste : undefined;
+    // nur speichern, wenn mindestens eine Kombination vom Standard abweicht; ohne die Felder der Bauphasen
+    const liste = Array.from({ length: n }, (_, i) => {
+        const { bauphase, stab_ein, stab_aus, einbau, lager_ein, lager_aus, gelenk_zu, gelenk_auf, ...rest } = get_kombination_nl(i);
+        void bauphase; void stab_ein; void stab_aus; void einbau; void lager_ein; void lager_aus; void gelenk_zu; void gelenk_auf;
+        return rest;
+    });
+    return liste.some((k) => !ist_standard(k as TKombinationNL) || k.kontrollknoten !== '') ? liste : undefined;
 }
 
 //------------------------------------------------------------------------------------------------
@@ -209,14 +306,7 @@ export function kombination_nl_aus_datei(daten: any[] | undefined) {
         const k = new TKombinationNL();
         Object.assign(k, d);
         k.kontrollknoten = String(k.kontrollknoten ?? '');
-        k.stab_ein = String(k.stab_ein ?? '');
-        k.stab_aus = String(k.stab_aus ?? '');
-        k.lager_ein = String(k.lager_ein ?? '');
-        k.lager_aus = String(k.lager_aus ?? '');
-        k.gelenk_zu = String(k.gelenk_zu ?? '');
-        k.gelenk_auf = String(k.gelenk_auf ?? '');
-        if (k.einbau !== 'soll' && k.einbau !== 'folgt') k.einbau = 'lage';
-        k.bauphase = k.bauphase === true;
+        k.ausgang_bau = Number(k.ausgang_bau) > 0 ? Math.round(Number(k.ausgang_bau)) : 0;
         k.dauer = Number.isFinite(Number(k.dauer)) && Number(k.dauer) > 0 ? Number(k.dauer) : 0.0;
         k.dphi = Number.isFinite(Number(k.dphi)) && Number(k.dphi) > 0 ? Number(k.dphi) : 0.1;
         kombination_nl.push(k);
@@ -224,9 +314,71 @@ export function kombination_nl_aus_datei(daten: any[] | undefined) {
 }
 
 //------------------------------------------------------------------------------------------------
+export function bauphase_aus_daten(d: any): TBauphase {
+    //--------------------------------------------------------------------------------------------
+    const p = new TBauphase();
+    const text = (v: any) => String(v ?? '');
+    p.n_schritte = Number(d?.n_schritte) >= 1 ? Math.round(Number(d.n_schritte)) : 1;
+    p.stab_ein = text(d?.stab_ein); p.stab_aus = text(d?.stab_aus);
+    p.einbau = d?.einbau === 'soll' || d?.einbau === 'folgt' ? d.einbau : 'lage';
+    p.lager_ein = text(d?.lager_ein); p.lager_aus = text(d?.lager_aus);
+    p.gelenk_zu = text(d?.gelenk_zu); p.gelenk_auf = text(d?.gelenk_auf);
+    p.dauer = Number.isFinite(Number(d?.dauer)) && Number(d.dauer) > 0 ? Number(d.dauer) : 0.0;
+    p.dphi = Number.isFinite(Number(d?.dphi)) && Number(d.dphi) > 0 ? Number(d.dphi) : 0.1;
+    return p;
+}
+
+//------------------------------------------------------------------------------------------------
+export function bauablauf_fuer_datei(zeilen: string[][]): any[] | undefined {
+    //--------------------------------------------------------------------------------------------
+    // zeilen: Inhalt der Tabelle „Bauablauf“ (Bezeichnung, Faktoren je Lastfall)
+    if (zeilen.length === 0) return undefined;
+    return zeilen.map((z, i) => ({ name: z[0] ?? '', faktoren: z.slice(1), ...get_bauphase(i) }));
+}
+
+//------------------------------------------------------------------------------------------------
+export function bauablauf_aus_datei(daten: any[] | undefined) {
+    //--------------------------------------------------------------------------------------------
+    // Parameter der Phasen; Bezeichnung und Faktoren trägt dateien.ts in die Tabelle ein
+    bauablauf.length = 0;
+    if (!Array.isArray(daten)) return;
+    for (const d of daten) bauablauf.push(bauphase_aus_daten(d));
+}
+
+//------------------------------------------------------------------------------------------------
+export function bauphasen_aus_alter_datei(kombis: any[] | undefined, combination: any[][] | undefined):
+    { bauablauf: any[], kombination_nl: any[], combination: any[][], entfallen: number } | null {
+    //--------------------------------------------------------------------------------------------
+    // Dateien vom Branch federgelenke vor Stufe 6c: Bauphasen als Kombinationen mit bauphase = true. Die
+    // führenden Bauphasen, die jeweils die vorige fortsetzen, werden zum Bauablauf; Verweise der übrigen
+    // Kombinationen auf diese Phasen werden zu ausgang_bau. Bauphasen weiter hinten verlieren die Systemänderung
+    // (Anzahl in entfallen). null = nichts umzuwandeln.
+    if (!Array.isArray(kombis) || !kombis.some((k) => k?.bauphase === true)) return null;
+    const tab = Array.isArray(combination) ? combination : [];
+    let nbau = 0;
+    while (nbau < kombis.length && kombis[nbau]?.bauphase === true && Number(kombis[nbau].ausgangszustand ?? 0) === nbau) nbau++;
+    const phasen = kombis.slice(0, nbau).map((k, i) => {
+        const z = tab[i] ?? [];
+        return { name: String(z[0] ?? ''), faktoren: z.slice(1), ...bauphase_aus_daten(k) };
+    });
+    let entfallen = 0;
+    const rest = kombis.slice(nbau).map((k) => {
+        const neu: any = { ...k };
+        if (neu.bauphase === true) entfallen++;
+        for (const f of ['bauphase', 'stab_ein', 'stab_aus', 'einbau', 'lager_ein', 'lager_aus', 'gelenk_zu', 'gelenk_auf']) delete neu[f];
+        const a = Number(k.ausgangszustand ?? 0);
+        neu.ausgang_bau = a >= 1 && a <= nbau ? a : 0;
+        neu.ausgangszustand = a > nbau ? a - nbau : 0;
+        return neu;
+    });
+    return { bauablauf: phasen, kombination_nl: rest, combination: tab.slice(nbau), entfallen };
+}
+
+//------------------------------------------------------------------------------------------------
 export function kombination_nl_loeschen() {
     //--------------------------------------------------------------------------------------------
     kombination_nl.length = 0;
+    bauablauf.length = 0;
     bau_versatz = true;
 }
 
@@ -258,8 +410,32 @@ export function kombination_nl_zeilen_verschieben(alt: string[][], neu: string[]
 }
 
 //------------------------------------------------------------------------------------------------
+export function bauablauf_zeilen_verschieben(alt: string[][], neu: string[][]) {
+    //--------------------------------------------------------------------------------------------
+    // Die Tabelle „Bauablauf“ hat eine Zeile gelöscht oder eingefügt: Phasen und Verweise der Kombinationen
+    // (ausgang_bau) mitziehen.
+    const gleich = (a: string[] | undefined, b: string[] | undefined) => !!a && !!b && a.length === b.length && a.every((x, j) => x === b[j]);
+    let i = 0;
+    while (i < Math.min(alt.length, neu.length) && gleich(alt[i], neu[i])) i++;
+    if (neu.length === alt.length - 1) {
+        if (i < bauablauf.length) bauablauf.splice(i, 1);
+        for (const k of kombination_nl) {
+            if (k.ausgang_bau === i + 1) k.ausgang_bau = 0;
+            else if (k.ausgang_bau > i + 1) k.ausgang_bau--;
+        }
+    } else if (neu.length === alt.length + 1) {
+        if (i <= bauablauf.length) bauablauf.splice(i, 0, new TBauphase());
+        for (const k of kombination_nl) if (k.ausgang_bau >= i + 1) k.ausgang_bau++;
+    } else if (neu.length < bauablauf.length) {
+        bauablauf.length = neu.length;
+    }
+    for (const k of kombination_nl) if (k.ausgang_bau > neu.length) k.ausgang_bau = 0;
+}
+
+//------------------------------------------------------------------------------------------------
 export function kombination_nl_anzeige_aktualisieren() {
     //--------------------------------------------------------------------------------------------
-    const el = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kombination_nl') as any;
-    el?.aktualisieren?.();
+    const root = document.getElementById('id_haupt')?.shadowRoot;
+    (root?.getElementById('id_kombination_nl') as any)?.aktualisieren?.();
+    (root?.getElementById('id_bauablauf') as any)?.aktualisieren?.();
 }

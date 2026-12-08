@@ -23,7 +23,19 @@ def lies(name, ordner):
     f = os.path.join(HIER, 'ergebnisse', ordner, name + '.txt')
     if not os.path.exists(f):
         return None
-    return open(f, encoding='utf-8').read().split('\n')
+    return interne_nummern(open(f, encoding='utf-8').read().split('\n'))
+
+
+def interne_nummern(zeilen):
+    """Bauablauf (Stufe 6c): die Ausgabe heißt 'Bauphase k' bzw. 'Kombination j'. Für die Prüfungen auf die Nummern
+    der Rechenliste umschreiben (Bauphasen zuerst, dann Kombinationen): 'Kombination nbau + j', 'Kombination k'."""
+    nbau = max([int(m.group(1)) for z in zeilen for m in [re.search(r'Bauphase (\d+)$', z.strip())] if m] + [0])
+    if nbau == 0:
+        return zeilen
+    def neu(z):
+        z = re.sub(r'Kombination (\d+)$', lambda m: f'Kombination {nbau + int(m.group(1))}', z)
+        return re.sub(r'Bauphase (\d+)$', r'Kombination \1', z)
+    return [neu(z) if z.startswith('## ') else z for z in zeilen]
 
 
 def tabelle(zeilen, titel, element=None):
@@ -1161,7 +1173,7 @@ for _m, _text in (('t32a_zv_bau_spriesse', '## Eigenformen und Zeitverlauf mit d
                   ('t32d_zv_bau_noch_nicht_eingebaut', '## Eigenformen und Zeitverlauf mit dem System am Ende der Kette (System der Bauphase: noch nicht eingebaut: Stäbe 2)')):
     PRUEFUNGEN.append((_m, 'Text: ' + _text[3:40] + ' …', 1.0, 0.0, lambda z, t=_text: 1.0 if t in z else 0.0))
 PRUEFUNGEN.append(('t32a_zv_bau_spriesse', 'PDF: Ausgangszustand nichtlinear mit System am Ende der Kette', 1.0, 0.0,
-                   lambda z: 1.0 if any('Ausgangszustand: Kombination 2 (statisch, nichtlinear)' in r for r in pdf_zeilen(z)) else 0.0))
+                   lambda z: 1.0 if any('Ausgangszustand: Bauablauf, Ende der Bauphase 2 (statisch, nichtlinear)' in r for r in pdf_zeilen(z)) else 0.0))
 
 
 # t33: Knoten nur mit Fachwerkstäben, Verdrehung festgehalten (Kommentar in modelle.py)

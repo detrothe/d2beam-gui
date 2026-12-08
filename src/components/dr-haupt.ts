@@ -106,6 +106,12 @@ for (let i = 1; i <= Number(nlastfaelle_init); i++) {
 column_string_kombitabelle = column_string_kombitabelle + ']';
 //console.log('column_string_kombitabelle', column_string_kombitabelle);
 
+let column_string_bautabelle = '["' + msg('Phase') + '", "' + msg('Bezeichnung') + '"';
+for (let i = 1; i <= Number(nlastfaelle_init); i++) {
+  column_string_bautabelle = column_string_bautabelle + ', "Lf ' + i + '"';
+}
+column_string_bautabelle = column_string_bautabelle + ']';
+
 typs_string_kombitabelle = '["-", "text"';
 for (let i = 1; i <= Number(nlastfaelle_init); i++) {
   typs_string_kombitabelle = typs_string_kombitabelle + ', "number"';
@@ -957,6 +963,36 @@ export class drHaupt extends LitElement {
           colwidth='["10","20"]'
           typs='["-", "text"]'
         ></dr-tabelle>
+
+        <br>
+
+        <p>
+          <b>${msg('Bauablauf')}</b>
+        </p>
+        <p>
+          ${msg('Bauphasen B1, B2, … werden nacheinander gerechnet, jede setzt die vorige fort (B1 beginnt unbelastet). Je Phase die Lastfaktoren der Lastfälle, die in dieser Phase dazukommen (−1 nimmt einen Lastfall wieder weg, z. B. beim Ausschalen), und unten die Systemänderung (Stäbe ein- und ausbauen, Lager, Gelenke) sowie die Dauer für Kriechen und Schwinden. Kombinationen können vom Ende einer Bauphase ausgehen. Ohne Bauphasen bleibt alles wie bisher.')}
+        </p>
+        <p>
+          ${msg('Anzahl Bauphasen:')}
+          <dr-button-pm id="id_button_nbauphasen" nel="0" inputid="nbauphasen"></dr-button-pm>
+          <sl-button id="resize" value="resize" @click="${tabellenAnpassen}">${msg('Tabelle anpassen')}</sl-button>
+        </p>
+
+        <dr-tabelle
+          id="id_bauablauf_tabelle"
+          nzeilen="0"
+          nspalten="${nkombiSpalten_init}"
+          columns="${column_string_bautabelle}"
+          typs="${typs_string_kombitabelle}"
+          coltext=${coltext_lf}
+          colwidth='["4","8","3"]'
+          lf_languagechanged='Lf'
+          allow_delete_row
+          allow_insert_row
+          @rows-changed=${tabelleZeilenGeaendert}
+        ></dr-tabelle>
+
+        <dr-bauablauf id="id_bauablauf"></dr-bauablauf>
 
         <br>
 

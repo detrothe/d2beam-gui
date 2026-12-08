@@ -1,3 +1,4 @@
+import { komb_name, komb_titel } from './kombination_nl';
 import { el_name } from './elementnamen';
 import { msg, str } from '@lit/localize';
 //import { app } from "./haupt"
@@ -8,7 +9,7 @@ import {
     neigv,
     nodeDisp0Force,
     nelem,
-    nnodes, node, laststeigerung, type TLaststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, type TBauZustand,
+    nnodes, node, laststeigerung, type TLaststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, type TBauZustand, zv_ausgang_intern,
     THIIO_flag,
     disp_print,
     lagerkraft,
@@ -92,7 +93,7 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
     text = document.createTextNode("xxx");
     tag.appendChild(text);
     if (THIIO_flag === 0 && matprop_flag === 0) tag.innerHTML = "<b>" + msg('Lastfall') + " " + iLastfall + '</b>';
-    else tag.innerHTML = "<b>" + msg('Kombination') + " " + iLastfall + '</b>';
+    else tag.innerHTML = "<b>" + komb_titel(iLastfall - 1) + '</b>';
 
     newDiv?.appendChild(tag);
 
@@ -1136,7 +1137,7 @@ export function bau_zustand_text(index: number): string {
 function zv_kette_text(): string {
     //-------------------------------------------------------------------------------------------------------
     // Stufe 6b: Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen: Zeitpunkt und System der Dynamik
-    const k = zeitverlauf.ausgang_nr - 1
+    const k = zv_ausgang_intern() - 1
     const kr = kr_zeit_komb[k]
     const teile: string[] = []
     if (kr && kr.t > 0.0) teile.push(msg('Kriechen und Schwinden bis') + ' t = ' + myFormat(kr.t, 0, 1) + ' ' + msg('Tage nach Beginn der Kette'))
@@ -1206,7 +1207,7 @@ function ausgabe_laststeigerung(newDiv: HTMLDivElement, index: number) {
             cell.setAttribute("class", klasse);
         }
         zelle(String(i + 1), "table_cell_center")
-        zelle('K' + sch.kombi, "table_cell_center")
+        zelle(komb_name(sch.kombi - 1), "table_cell_center")
         zelle(myFormat(sch.lambda, 3, 4), "table_cell_right")
         zelle(myFormat(sch.u * 1000.0, 3, 3), "table_cell_right")
         zelle(sch.ereignisse.join('; '), "table_cell_center")
@@ -1337,7 +1338,7 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
         tag.setAttribute("id", "id_ergebnisse_komb");
         let text = document.createTextNode("xxx");
         tag.appendChild(text);
-        tag.innerHTML = "<b>" + msg('Kombination') + " " + iKomb + '</b>';
+        tag.innerHTML = "<b>" + komb_titel(iKomb - 1) + '</b>';
         newDiv?.appendChild(tag);
 
 
@@ -1514,7 +1515,7 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
                 tag = document.createElement("p"); // <p></p>
                 text = document.createTextNode("xxx");
                 tag.appendChild(text);
-                tag.innerHTML = "<b>" + msg('Element') + " " + el_name(ielem) + "</b>" + " ,  " + msg('Kombination') + " " + iKomb
+                tag.innerHTML = "<b>" + msg('Element') + " " + el_name(ielem) + "</b>" + " ,  " + komb_titel(iKomb - 1)
 
                 newDiv?.appendChild(tag);
 
@@ -2085,7 +2086,7 @@ export function zeitverlauf_eingabe_text(): string[] {
     else if (z.anfang_knoten !== '' && z.anfang_wert !== 0) zeilen.push(msg('Ausschwingen aus') + ' ' + ['u', 'w', 'φ'][z.anfang_richtung] + ' '
         + msg(str`Knoten ${z.anfang_knoten}`) + ' = ' + myFormat(z.anfang_wert, 0, 4) + (z.anfang_richtung === 2 ? ' mrad' : ' mm') + ' (' + msg('Einheitskraft am Knoten') + ')')
     if (z.boden === 'keine' && z.kraft_lf === 0 && z.anfang_lf === 0 && !(z.anfang_knoten !== '' && z.anfang_wert !== 0)) zeilen.push(msg('keine Anregung'))
-    if (z.ausgang_art !== 'keiner') zeilen.push(msg('Ausgangszustand') + ': ' + (z.ausgang_art === 'lastfall' ? msg('Lastfall') : msg('Kombination')) + ' ' + z.ausgang_nr
+    if (z.ausgang_art !== 'keiner') zeilen.push(msg('Ausgangszustand') + ': ' + (z.ausgang_art === 'lastfall' ? msg('Lastfall') : z.ausgang_art === 'bauablauf' ? msg('Bauablauf, Ende der Bauphase') : msg('Kombination')) + ' ' + z.ausgang_nr
         + ' ' + (zv_erg?.statik?.nichtlinear ? msg('(statisch, nichtlinear), überlagert') : msg('(statisch, Th. I. O.), überlagert'))
         + (zv_erg?.statik?.nichtlinear && zv_kette_text() ? '; ' + zv_kette_text() : ''))
     zeilen.push(msg('Kontrollknoten') + ': ' + (z.kontrollknoten !== '' ? msg(str`Knoten ${z.kontrollknoten}`) + ', ' + ['u', 'w', 'φ'][z.kontroll_richtung]

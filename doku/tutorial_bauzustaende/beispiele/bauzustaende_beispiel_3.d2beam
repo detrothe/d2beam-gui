@@ -4,7 +4,7 @@
  "system": 0,
  "dateiname": "bauzustaende_beispiel_3",
  "nloadcases": 4,
- "ncombinations": 7,
+ "ncombinations": 1,
  "nquerschnittsets": 2,
  "nelteilungen": 10,
  "einheit_kraft": "kN",
@@ -52,48 +52,6 @@
   ]
  ],
  "combination": [
-  [
-   "Betonieren EG",
-   "1",
-   "",
-   "",
-   ""
-  ],
-  [
-   "Erh\u00e4rten EG",
-   "",
-   "",
-   "",
-   ""
-  ],
-  [
-   "Ausschalen EG",
-   "-1",
-   "1",
-   "",
-   ""
-  ],
-  [
-   "Betonieren OG",
-   "",
-   "",
-   "1",
-   ""
-  ],
-  [
-   "Erh\u00e4rten OG",
-   "",
-   "",
-   "",
-   ""
-  ],
-  [
-   "Ausschalen OG",
-   "",
-   "",
-   "-1",
-   "1"
-  ],
   [
    "alles auf einmal",
    "",
@@ -871,7 +829,19 @@
    "kontrollknoten": "",
    "richtung": 1,
    "u_ziel": 0.0,
-   "bauphase": true,
+   "ausgang_bau": 0
+  }
+ ],
+ "bauablauf": [
+  {
+   "name": "Betonieren EG",
+   "faktoren": [
+    "1",
+    "",
+    "",
+    ""
+   ],
+   "n_schritte": 1,
    "stab_ein": "",
    "stab_aus": "",
    "einbau": "soll",
@@ -881,15 +851,14 @@
    "gelenk_auf": ""
   },
   {
-   "ausgangszustand": 1,
-   "aufbringen": "voll",
+   "name": "Erh\u00e4rten EG",
+   "faktoren": [
+    "",
+    "",
+    "",
+    ""
+   ],
    "n_schritte": 1,
-   "dlambda": 0.1,
-   "lambda_max": 10.0,
-   "kontrollknoten": "",
-   "richtung": 1,
-   "u_ziel": 0.0,
-   "bauphase": true,
    "stab_ein": "3-4",
    "stab_aus": "",
    "einbau": "folgt",
@@ -899,15 +868,14 @@
    "gelenk_auf": ""
   },
   {
-   "ausgangszustand": 2,
-   "aufbringen": "voll",
+   "name": "Ausschalen EG",
+   "faktoren": [
+    "-1",
+    "1",
+    "",
+    ""
+   ],
    "n_schritte": 1,
-   "dlambda": 0.1,
-   "lambda_max": 10.0,
-   "kontrollknoten": "",
-   "richtung": 1,
-   "u_ziel": 0.0,
-   "bauphase": true,
    "stab_ein": "",
    "stab_aus": "",
    "einbau": "soll",
@@ -917,15 +885,14 @@
    "gelenk_auf": ""
   },
   {
-   "ausgangszustand": 3,
-   "aufbringen": "voll",
+   "name": "Betonieren OG",
+   "faktoren": [
+    "",
+    "",
+    "1",
+    ""
+   ],
    "n_schritte": 1,
-   "dlambda": 0.1,
-   "lambda_max": 10.0,
-   "kontrollknoten": "",
-   "richtung": 1,
-   "u_ziel": 0.0,
-   "bauphase": true,
    "stab_ein": "5-6",
    "stab_aus": "",
    "einbau": "lage",
@@ -935,15 +902,14 @@
    "gelenk_auf": ""
   },
   {
-   "ausgangszustand": 4,
-   "aufbringen": "voll",
+   "name": "Erh\u00e4rten OG",
+   "faktoren": [
+    "",
+    "",
+    "",
+    ""
+   ],
    "n_schritte": 1,
-   "dlambda": 0.1,
-   "lambda_max": 10.0,
-   "kontrollknoten": "",
-   "richtung": 1,
-   "u_ziel": 0.0,
-   "bauphase": true,
    "stab_ein": "7-8",
    "stab_aus": "",
    "einbau": "folgt",
@@ -953,15 +919,14 @@
    "gelenk_auf": ""
   },
   {
-   "ausgangszustand": 5,
-   "aufbringen": "voll",
+   "name": "Ausschalen OG",
+   "faktoren": [
+    "",
+    "",
+    "-1",
+    "1"
+   ],
    "n_schritte": 1,
-   "dlambda": 0.1,
-   "lambda_max": 10.0,
-   "kontrollknoten": "",
-   "richtung": 1,
-   "u_ziel": 0.0,
-   "bauphase": true,
    "stab_ein": "",
    "stab_aus": "",
    "einbau": "soll",
@@ -969,16 +934,6 @@
    "lager_aus": "",
    "gelenk_zu": "",
    "gelenk_auf": ""
-  },
-  {
-   "ausgangszustand": 0,
-   "aufbringen": "voll",
-   "n_schritte": 1,
-   "dlambda": 0.1,
-   "lambda_max": 10.0,
-   "kontrollknoten": "",
-   "richtung": 1,
-   "u_ziel": 0.0
   }
  ]
 }

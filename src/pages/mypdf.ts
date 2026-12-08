@@ -1,3 +1,4 @@
+import { komb_name, komb_titel } from './kombination_nl';
 import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { zv_erg, zeitverlauf } from "./zeitverlauf";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
@@ -1064,7 +1065,7 @@ export async function my_jspdf() {
         yy = neueZeile(yy, fs, 1);
 
         for (let i = 0; i < nkombinationen; i++) {
-          el_table.htmlText(String(+i + 1), 0, "center", yy);
+          el_table.htmlText(komb_name(i), 0, "center", yy);
           el_table.htmlText(kombiTabelle_txt[i], 1, "left", yy);
           for (let j = 0; j < nlastfaelle; j++) {
             //console.log("kombitabelle", i, j, kombiTabelle[i][j]);
@@ -1116,7 +1117,7 @@ export async function my_jspdf() {
 
       for (let iLastfall = 1; iLastfall <= nLoop; iLastfall++) {
         if (THIIO_flag === 0 && matprop_flag === 0) text = msg('Lastfall') + " " + iLastfall;
-        else text = msg('Kombination') + " " + iLastfall;
+        else text = komb_titel(iLastfall - 1);
         console.log("text", links, yy, text);
         doc.setFont("freesans_bold");
         yy = neueZeile(yy, fs, 1);
@@ -1336,7 +1337,7 @@ export async function my_jspdf() {
       if (THIIO_flag === 0 && matprop_flag === 0 && nkombinationen > 0) {
 
         for (let iKomb = 1; iKomb <= nkombinationen; iKomb++) {
-          text = msg('Kombination') + " " + iKomb;
+          text = komb_titel(iKomb - 1);
           //console.log("text", links, yy, text);
           doc.setFont("freesans_bold");
           yy = neueZeile(yy, fs, 1);
@@ -1767,7 +1768,7 @@ function pdf_laststeigerung(index: number, yy: number, links: number, fs: number
 
   ls.schritte.forEach((sch, i) => {
     el_table.htmlText(String(i + 1), 0, "center", yy);
-    el_table.htmlText('K' + sch.kombi, 1, "center", yy);
+    el_table.htmlText(komb_name(sch.kombi - 1), 1, "center", yy);
     el_table.htmlText(myFormat(sch.lambda, 3, 4), 2, "right", yy, 5);
     el_table.htmlText(myFormat(sch.u * 1000.0, 3, 3), 3, "right", yy, 5);
     el_table.htmlText(sch.ereignisse.join('; '), 4, "left", yy);
