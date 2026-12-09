@@ -87,3 +87,6 @@ d4["bauzustaende"] = 2
 d4["raster_xmin"], d4["raster_xmax"], d4["raster_zmin"], d4["raster_zmax"] = -1, 11, -4, 4
 json.dump(d4, open(os.path.join(HIER, "bauzustaende_beispiel_4.d2beam"), "w"), indent=1, ensure_ascii=False)
 print("bauzustaende_beispiel_4.d2beam")
+
+# Beispiel 3, Varianten: Schalung auf drei Stützen, mit Kriechen (eigenes Skript)
+subprocess.run([sys.executable, os.path.join(HIER, "gen_rahmen_varianten.py"), HIER], check=True)

@@ -1,0 +1,1258 @@
+{
+ "created_by": "d2beam-gui",
+ "version": 6,
+ "system": 0,
+ "dateiname": "bauzustaende_beispiel_3_drei_stuetzen",
+ "nloadcases": 4,
+ "ncombinations": 1,
+ "nquerschnittsets": 2,
+ "nelteilungen": 10,
+ "einheit_kraft": "kN",
+ "einheit_bemassung": "m",
+ "n_iter": 20,
+ "THIIO_flag": "0",
+ "matprop_flag": "0",
+ "maxU_node_ID": "",
+ "maxU_dir": "1",
+ "maxU_schief": "0",
+ "neigv": 1,
+ "P_delta": "false",
+ "ausgabe_SG": "true",
+ "epsDisp_tol": "1e-9",
+ "epsForce_tol": "1e-12",
+ "stadyn": "0",
+ "dyn_neigv": 1,
+ "eig_solver": "2",
+ "niter_neigv": "500",
+ "freetxt": "",
+ "max_Lastfall": 4,
+ "raster_dx": 1,
+ "raster_dz": 1,
+ "raster_offset_x": 0,
+ "raster_offset_z": 0,
+ "raster_xmin": -2,
+ "raster_xmax": 8,
+ "raster_zmin": -9.5,
+ "raster_zmax": 1,
+ "fangweite_cursor": 20,
+ "maxBettung": 0,
+ "minMass": "0.0",
+ "loadcases": [
+  [
+   "Frischbeton EG (Schalung)"
+  ],
+  [
+   "Beton im EG-Riegel"
+  ],
+  [
+   "Frischbeton OG (Schalung)"
+  ],
+  [
+   "Beton im OG-Riegel"
+  ]
+ ],
+ "combination": [
+  [
+   "alles auf einmal",
+   "",
+   "1",
+   "",
+   "1"
+  ]
+ ],
+ "qsclassname": [
+  "QuerschnittRechteck",
+  "QuerschnittRechteck"
+ ],
+ "qswerte": [
+  [
+   "Riegel 30/60",
+   "mat-1",
+   33000,
+   540000,
+   1800,
+   60,
+   30,
+   1,
+   0,
+   0,
+   0.2,
+   30,
+   1e-05,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Stiel 30/30",
+   "mat-1",
+   33000,
+   67500,
+   900,
+   30,
+   30,
+   1,
+   0,
+   0,
+   0.2,
+   30,
+   1e-05,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ]
+ ],
+ "cadNodes": [
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 1,
+   "x": 0,
+   "z": 0,
+   "nel": 2,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 2,
+   "x": 6.0,
+   "z": 0,
+   "nel": 2,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 3,
+   "x": 0,
+   "z": -3.5,
+   "nel": 4,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 4,
+   "x": 6.0,
+   "z": -3.5,
+   "nel": 4,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 5,
+   "x": 1.5,
+   "z": -3.5,
+   "nel": 3,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 6,
+   "x": 3.0,
+   "z": -3.5,
+   "nel": 3,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 7,
+   "x": 4.5,
+   "z": -3.5,
+   "nel": 3,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 8,
+   "x": 0,
+   "z": -7.0,
+   "nel": 3,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 9,
+   "x": 6.0,
+   "z": -7.0,
+   "nel": 3,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 10,
+   "x": 1.5,
+   "z": -7.0,
+   "nel": 2,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 11,
+   "x": 3.0,
+   "z": -7.0,
+   "nel": 2,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 12,
+   "x": 4.5,
+   "z": -7.0,
+   "nel": 2,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  }
+ ],
+ "elements": [
+  {
+   "seq": 1,
+   "qname": "",
+   "className": "TCAD_Lager",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 4,
+   "index1": 0,
+   "two_obj": null,
+   "nel": 0,
+   "node": {
+    "x": 0,
+    "z": 0,
+    "L": [
+     0,
+     0,
+     0
+    ],
+    "L_org": [
+     1,
+     1,
+     1
+    ],
+    "kx": 0,
+    "kz": 0,
+    "kphi": 0,
+    "nel": 0,
+    "is_used": false,
+    "phi": 0,
+    "co": 1,
+    "si": 0,
+    "show_phi": true,
+    "spring_index": -1,
+    "feder": [
+     null,
+     null,
+     null
+    ],
+    "ausfall": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "qname": "",
+   "className": "TCAD_Lager",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 4,
+   "index1": 1,
+   "two_obj": null,
+   "nel": 0,
+   "node": {
+    "x": 6.0,
+    "z": 0,
+    "L": [
+     0,
+     0,
+     0
+    ],
+    "L_org": [
+     1,
+     1,
+     1
+    ],
+    "kx": 0,
+    "kz": 0,
+    "kphi": 0,
+    "nel": 0,
+    "is_used": false,
+    "phi": 0,
+    "co": 1,
+    "si": 0,
+    "show_phi": true,
+    "spring_index": -1,
+    "feder": [
+     null,
+     null,
+     null
+    ],
+    "ausfall": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "seq": 3,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 0,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 2,
+   "name_querschnitt": "Stiel 30/30",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 4,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 1,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 3,
+   "name_querschnitt": "Stiel 30/30",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 5,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 2,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 4,
+   "name_querschnitt": "Riegel 30/60",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [
+    {
+     "seq": 6,
+     "className": "TCAD_Streckenlast",
+     "lastfall": 2,
+     "isActive": true,
+     "isSelected": false,
+     "multiSelected": false,
+     "typ": 0,
+     "art": 0,
+     "pL": 30.0,
+     "pR": 30.0,
+     "xa": 0.0,
+     "xb": -1.0
+    }
+   ],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 7,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 4,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 5,
+   "name_querschnitt": "Riegel 30/60",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [
+    {
+     "seq": 8,
+     "className": "TCAD_Streckenlast",
+     "lastfall": 2,
+     "isActive": true,
+     "isSelected": false,
+     "multiSelected": false,
+     "typ": 0,
+     "art": 0,
+     "pL": 30.0,
+     "pR": 30.0,
+     "xa": 0.0,
+     "xb": -1.0
+    }
+   ],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 9,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 5,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 6,
+   "name_querschnitt": "Riegel 30/60",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [
+    {
+     "seq": 10,
+     "className": "TCAD_Streckenlast",
+     "lastfall": 2,
+     "isActive": true,
+     "isSelected": false,
+     "multiSelected": false,
+     "typ": 0,
+     "art": 0,
+     "pL": 30.0,
+     "pR": 30.0,
+     "xa": 0.0,
+     "xb": -1.0
+    }
+   ],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 11,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 6,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 3,
+   "name_querschnitt": "Riegel 30/60",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [
+    {
+     "seq": 12,
+     "className": "TCAD_Streckenlast",
+     "lastfall": 2,
+     "isActive": true,
+     "isSelected": false,
+     "multiSelected": false,
+     "typ": 0,
+     "art": 0,
+     "pL": 30.0,
+     "pR": 30.0,
+     "xa": 0.0,
+     "xb": -1.0
+    }
+   ],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 13,
+   "qname": "",
+   "className": "TCAD_Knotenlast",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 3,
+   "index1": 2,
+   "two_obj": null,
+   "knlast": {
+    "node": 2,
+    "lf": 1,
+    "Px": 0.0,
+    "Pz": 17.678571428571427,
+    "Px_org": 0.0,
+    "Pz_org": 17.678571428571427,
+    "p": [
+     0.0,
+     17.678571428571427,
+     0
+    ],
+    "alpha": 0
+   }
+  },
+  {
+   "seq": 14,
+   "qname": "",
+   "className": "TCAD_Knotenlast",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 3,
+   "index1": 3,
+   "two_obj": null,
+   "knlast": {
+    "node": 3,
+    "lf": 1,
+    "Px": 0.0,
+    "Pz": 17.67857142857143,
+    "Px_org": 0.0,
+    "Pz_org": 17.67857142857143,
+    "p": [
+     0.0,
+     17.67857142857143,
+     0
+    ],
+    "alpha": 0
+   }
+  },
+  {
+   "seq": 15,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 2,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 7,
+   "name_querschnitt": "Stiel 30/30",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 16,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 3,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 8,
+   "name_querschnitt": "Stiel 30/30",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 17,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 7,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 9,
+   "name_querschnitt": "Riegel 30/60",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [
+    {
+     "seq": 18,
+     "className": "TCAD_Streckenlast",
+     "lastfall": 4,
+     "isActive": true,
+     "isSelected": false,
+     "multiSelected": false,
+     "typ": 0,
+     "art": 0,
+     "pL": 30.0,
+     "pR": 30.0,
+     "xa": 0.0,
+     "xb": -1.0
+    }
+   ],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 19,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 9,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 10,
+   "name_querschnitt": "Riegel 30/60",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [
+    {
+     "seq": 20,
+     "className": "TCAD_Streckenlast",
+     "lastfall": 4,
+     "isActive": true,
+     "isSelected": false,
+     "multiSelected": false,
+     "typ": 0,
+     "art": 0,
+     "pL": 30.0,
+     "pR": 30.0,
+     "xa": 0.0,
+     "xb": -1.0
+    }
+   ],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 21,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 10,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 11,
+   "name_querschnitt": "Riegel 30/60",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [
+    {
+     "seq": 22,
+     "className": "TCAD_Streckenlast",
+     "lastfall": 4,
+     "isActive": true,
+     "isSelected": false,
+     "multiSelected": false,
+     "typ": 0,
+     "art": 0,
+     "pL": 30.0,
+     "pR": 30.0,
+     "xa": 0.0,
+     "xb": -1.0
+    }
+   ],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 23,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 11,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 8,
+   "name_querschnitt": "Riegel 30/60",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [
+    {
+     "seq": 24,
+     "className": "TCAD_Streckenlast",
+     "lastfall": 4,
+     "isActive": true,
+     "isSelected": false,
+     "multiSelected": false,
+     "typ": 0,
+     "art": 0,
+     "pL": 30.0,
+     "pR": 30.0,
+     "xa": 0.0,
+     "xb": -1.0
+    }
+   ],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 25,
+   "qname": "",
+   "className": "TCAD_Knotenlast",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 3,
+   "index1": 7,
+   "two_obj": null,
+   "knlast": {
+    "node": 7,
+    "lf": 3,
+    "Px": 0.0,
+    "Pz": 17.678571428571427,
+    "Px_org": 0.0,
+    "Pz_org": 17.678571428571427,
+    "p": [
+     0.0,
+     17.678571428571427,
+     0
+    ],
+    "alpha": 0
+   }
+  },
+  {
+   "seq": 26,
+   "qname": "",
+   "className": "TCAD_Knotenlast",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 3,
+   "index1": 8,
+   "two_obj": null,
+   "knlast": {
+    "node": 8,
+    "lf": 3,
+    "Px": 0.0,
+    "Pz": 17.67857142857143,
+    "Px_org": 0.0,
+    "Pz_org": 17.67857142857143,
+    "p": [
+     0.0,
+     17.67857142857143,
+     0
+    ],
+    "alpha": 0
+   }
+  },
+  {
+   "seq": 27,
+   "qname": "",
+   "className": "TCAD_Knotenlast",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 3,
+   "index1": 4,
+   "two_obj": null,
+   "knlast": {
+    "node": 4,
+    "lf": 3,
+    "Px": 0.0,
+    "Pz": 51.42857142857143,
+    "Px_org": 0.0,
+    "Pz_org": 51.42857142857143,
+    "p": [
+     0.0,
+     51.42857142857143,
+     0
+    ],
+    "alpha": 0
+   }
+  },
+  {
+   "seq": 28,
+   "qname": "",
+   "className": "TCAD_Knotenlast",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 3,
+   "index1": 5,
+   "two_obj": null,
+   "knlast": {
+    "node": 5,
+    "lf": 3,
+    "Px": 0.0,
+    "Pz": 41.785714285714285,
+    "Px_org": 0.0,
+    "Pz_org": 41.785714285714285,
+    "p": [
+     0.0,
+     41.785714285714285,
+     0
+    ],
+    "alpha": 0
+   }
+  },
+  {
+   "seq": 29,
+   "qname": "",
+   "className": "TCAD_Knotenlast",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 3,
+   "index1": 6,
+   "two_obj": null,
+   "knlast": {
+    "node": 6,
+    "lf": 3,
+    "Px": 0.0,
+    "Pz": 51.42857142857143,
+    "Px_org": 0.0,
+    "Pz_org": 51.42857142857143,
+    "p": [
+     0.0,
+     51.42857142857143,
+     0
+    ],
+    "alpha": 0
+   }
+  }
+ ],
+ "max_value_lasten": [
+  {
+   "eload": 0.0
+  },
+  {
+   "eload": 30.0
+  },
+  {
+   "eload": 0.0
+  },
+  {
+   "eload": 30.0
+  }
+ ],
+ "kombination_nl": [
+  {
+   "ausgangszustand": 0,
+   "aufbringen": "voll",
+   "n_schritte": 1,
+   "dlambda": 0.1,
+   "lambda_max": 10.0,
+   "kontrollknoten": "",
+   "richtung": 1,
+   "u_ziel": 0.0,
+   "ausgang_bau": 0
+  }
+ ],
+ "bauzustaende": 1,
+ "bauablauf": [
+  {
+   "name": "Betonieren EG",
+   "faktoren": [
+    "1",
+    "",
+    "",
+    ""
+   ],
+   "n_schritte": 1,
+   "stab_ein": "",
+   "stab_aus": "",
+   "einbau": "soll",
+   "lager_ein": "",
+   "lager_aus": "",
+   "gelenk_zu": "",
+   "gelenk_auf": ""
+  },
+  {
+   "name": "Erh\u00e4rten EG",
+   "faktoren": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "n_schritte": 1,
+   "stab_ein": "3-6",
+   "stab_aus": "",
+   "einbau": "folgt",
+   "lager_ein": "",
+   "lager_aus": "",
+   "gelenk_zu": "",
+   "gelenk_auf": ""
+  },
+  {
+   "name": "Ausschalen EG",
+   "faktoren": [
+    "-1",
+    "1",
+    "",
+    ""
+   ],
+   "n_schritte": 1,
+   "stab_ein": "",
+   "stab_aus": "",
+   "einbau": "soll",
+   "lager_ein": "",
+   "lager_aus": "",
+   "gelenk_zu": "",
+   "gelenk_auf": ""
+  },
+  {
+   "name": "Betonieren OG",
+   "faktoren": [
+    "",
+    "",
+    "1",
+    ""
+   ],
+   "n_schritte": 1,
+   "stab_ein": "7-8",
+   "stab_aus": "",
+   "einbau": "lage",
+   "lager_ein": "",
+   "lager_aus": "",
+   "gelenk_zu": "",
+   "gelenk_auf": ""
+  },
+  {
+   "name": "Erh\u00e4rten OG",
+   "faktoren": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "n_schritte": 1,
+   "stab_ein": "9-12",
+   "stab_aus": "",
+   "einbau": "folgt",
+   "lager_ein": "",
+   "lager_aus": "",
+   "gelenk_zu": "",
+   "gelenk_auf": ""
+  },
+  {
+   "name": "Ausschalen OG",
+   "faktoren": [
+    "",
+    "",
+    "-1",
+    "1"
+   ],
+   "n_schritte": 1,
+   "stab_ein": "",
+   "stab_aus": "",
+   "einbau": "soll",
+   "lager_ein": "",
+   "lager_aus": "",
+   "gelenk_zu": "",
+   "gelenk_auf": ""
+  }
+ ]
+}

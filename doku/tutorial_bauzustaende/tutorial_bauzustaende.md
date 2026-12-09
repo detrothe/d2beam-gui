@@ -396,7 +396,8 @@ Es lohnt sich dann trotzdem, die Bauzustände zu rechnen – wegen der Zwischenz
 # Beispiel 3: Zweistöckiger Rahmen aus Ortbeton
 
 Jetzt wird es etwas größer. Ein zweistöckiger Rahmen wird Geschoss für Geschoss betoniert. Du lernst dabei, wie
-du **Schalung und Frischbeton** abbildest – und du siehst, dass ein Bauzustand maßgebend werden kann.
+du **Schalung und Frischbeton** abbildest – und du siehst, dass ein Bauzustand maßgebend werden kann. Am Ende
+vergleichst du eine Schalung auf drei Stützen und rechnest mit Kriechen.
 
 ## Die Aufgabe
 
@@ -569,6 +570,118 @@ Zur Kontrolle:
 - In B4 kommen 251,5 − 108,1 = 143,4 kNm im Feld dazu. Am Einfeldträger wären es P L/4 = 112,5 · 6/4 =
   169 kNm. Der Rahmen hält den Riegel an den Enden etwas fest, deshalb ist es weniger.
 
+## Schritt 7: Drei Stützen statt einer
+
+Auf der Baustelle steht unter einer 6 m langen Schalung selten nur eine Stütze. Was ändert sich, wenn du
+**drei Stützen** bei x = 1,5 m, 3,0 m und 4,5 m stellst?
+
+> **Tipp:** Die fertige Datei
+> [bauzustaende_beispiel_3_drei_stuetzen.d2beam](beispiele/bauzustaende_beispiel_3_drei_stuetzen.d2beam) kannst
+> du direkt in d2beam öffnen.
+
+Die Schalung ist jetzt ein Vierfeldträger mit 4 × 1,5 m. Mit q · l = 30 · 1,5 = 45 kN bekommst du aus der Tabelle
+für den Vierfeldträger unter Gleichlast diese Auflagerkräfte:
+
+- an jedem Stielkopf 11/28 · 45 = **17,68 kN**,
+- an den beiden äußeren Stützen je 32/28 · 45 = **51,43 kN**,
+- an der mittleren Stütze 26/28 · 45 = **41,79 kN**.
+
+Zusammen sind es wieder 2 · 17,68 + 2 · 51,43 + 41,79 = 180 kN = 30 · 6. Auf die Stielköpfe geht jetzt aber
+weniger als bei einer Stütze. Im Obergeschoss stehen die drei Stützen auf dem Erdgeschoss-Riegel und drücken dort
+mit zusammen **144,6 kN** statt 112,5 kN.
+
+Im Modell ändert sich Folgendes:
+
+- Jeder Riegel bekommt Knoten bei x = 1,5 m, 3,0 m und 4,5 m und besteht damit aus vier Stäben. Die Stäbe sind
+  jetzt so nummeriert: Stiele EG 1, 2 – Riegel EG 3 bis 6 – Stiele OG 7, 8 – Riegel OG 9 bis 12.
+- LF 1 und LF 3 bekommen die neuen Kräfte: 17,68 kN an den Stielköpfen. In LF 3 kommen 51,43 / 41,79 / 51,43 kN
+  an den drei Knoten des Erdgeschoss-Riegels dazu.
+- Die Streckenlasten in LF 2 und LF 4 liegen auf allen vier Riegelstäben.
+- Im Bauablauf baust du in B2 die Stäbe **3-6** ein, in B4 die Stäbe **7-8** und in B5 die Stäbe **9-12**.
+  Alles andere bleibt wie bisher.
+
+![Der Rahmen mit drei Stützen unter der Schalung. In LF 3 drücken die Stützen des Obergeschosses an drei Stellen auf den Erdgeschoss-Riegel](bilder/app/b3_system_drei_stuetzen.png){width=75%}
+
+Momente in kNm (beim Riegel das größte Feldmoment):
+
+| | 1 Stütze | 3 Stützen |
+|---|---:|---:|
+| B3: EG-Riegel Feld / Ecke | 108,1 / −27,0 | 108,1 / −27,0 |
+| **B4: EG-Riegel Feld** | **251,5** | **221,2** |
+| B4: EG-Riegel Ecke / EG-Stiel Fuß | −52,2 / 26,1 | −53,7 / 26,8 |
+| B6: EG-Riegel Feld / Ecke | 113,5 / −21,5 | 114,2 / −20,8 |
+| B6: OG-Riegel Feld / Ecke | 116,1 / −18,6 | 116,5 / −18,2 |
+| K1: EG-Riegel Feld / OG-Riegel Feld | 87,0 / 101,8 | 87,0 / 101,8 |
+
+- Der maßgebende Bauzustand B4 wird um 12 % kleiner. Dabei kommt sogar **mehr** Last auf den Erdgeschoss-Riegel
+  (144,6 statt 112,5 kN). Sie ist aber besser über das Feld verteilt.
+- Zur Kontrolle am Einfeldträger: Das Moment in Feldmitte aus den drei Stützenlasten ist
+  41,79 · 6/4 + 2 · 51,43 · 1,5/2 = 139,8 kNm statt P L/4 = 169 kNm bei einer Stütze. Im Rahmen kommen davon
+  221,2 − 108,1 = 113,1 kNm an, also etwa 81 % (bei einer Stütze 143,4 von 169 kNm, etwa 85 %).
+- Am Ende des Bauablaufs (B6) ist die Zahl der Stützen fast egal. Die Stützen bestimmen vor allem den Bauzustand.
+
+## Schritt 8: Mit Kriechen
+
+Der Erdgeschoss-Riegel wird schon mit 7 Tagen ausgeschalt und belastet. So junger Beton **kriecht** stark: Unter
+der Dauerlast verformt er sich mit der Zeit weiter (siehe auch Beispiel 4). Was bedeutet das für den Rahmen mit
+drei Stützen?
+
+> **Tipp:** Die fertige Datei [bauzustaende_beispiel_3_kriechen.d2beam](beispiele/bauzustaende_beispiel_3_kriechen.d2beam)
+> kannst du direkt in d2beam öffnen. Zum Vergleich gibt es dasselbe mit einer Stütze:
+> [bauzustaende_beispiel_3_kriechen_eine_stuetze.d2beam](beispiele/bauzustaende_beispiel_3_kriechen_eine_stuetze.d2beam).
+
+Der Zeitplan:
+
+| Bauphase | Dauer | Zeitpunkt am Ende | was passiert |
+|---|---:|---:|---|
+| B1 Betonieren EG | 1 Tag | Tag 1 | Frischbeton auf der Schalung |
+| B2 Erhärten EG | 6 Tage | Tag 7 | Riegel EG eingebaut, mit 1 Tag Betonalter |
+| B3 Ausschalen EG | 7 Tage | Tag 14 | Riegel EG trägt sich selbst, mit 7 Tagen belastet |
+| B4 Betonieren OG | 1 Tag | Tag 15 | Stiele OG eingebaut, Stützen stehen auf dem Riegel EG |
+| B5 Erhärten OG | 6 Tage | Tag 21 | Riegel OG eingebaut, mit 1 Tag Betonalter |
+| B6 Ausschalen OG | 0 Tage | Tag 21 | Riegel OG trägt sich selbst, mit 7 Tagen belastet |
+
+Danach kriecht der Rahmen bis **t = ∞**. So gibst du es ein:
+
+- Im Register **Haupt** stellst du **Bauzustände berücksichtigen** auf **ja, mit Kriechen und Schwinden**.
+- In beiden Querschnitten setzt du im Abschnitt **Kriechen und Schwinden (EC 2, Anhang B)** das Häkchen bei
+  **Kriechen**. Schwinden lassen wir weg. Wähle Festigkeitsklasse **C30/37**, Zementklasse **N** und relative
+  Luftfeuchte **50 %** (Innenbauteil). Die wirksame Dicke h~0~ lässt du auf 0, dann rechnet d2beam sie aus Breite
+  und Höhe aus: 200 mm beim Riegel, 150 mm beim Stiel.
+- **Betonalter beim Einbau:** beim *Riegel 30/60* **1 Tag**, beim *Stiel 30/30* **7 Tage**. Das Alter gilt ab der
+  Bauphase, in der der Stab eingebaut wird. Bei Stäben, die von Anfang an da sind, gilt es ab dem Beginn des
+  Bauablaufs. Der Riegel EG ist also mit 1 Tag eingebaut und mit 7 Tagen ausgeschalt, dasselbe gilt eine Woche
+  später für den Riegel OG. Die Stiele sind 7 Tage alt, wenn sie ins Modell kommen.
+- Im Dialog jeder Bauphase trägst du bei **Dauer** die Tage aus der Tabelle ein, **Δφ** = 0,1.
+- Lege eine Kombination **K2** *t = ∞* ganz ohne Lastfaktoren an. In ihrem Dialog wählst du als
+  **Ausgangszustand** „Bauablauf, Ende von B6“ und setzt das Häkchen **bis t = ∞**.
+
+Mit diesen Werten ist die Kriechzahl des Riegels bei Belastung mit 7 Tagen φ(∞, 7) ≈ 3,1, also groß.
+
+Momente in kNm (beim Riegel das größte Feldmoment):
+
+| | 1 Stütze | 3 Stützen |
+|---|---:|---:|
+| B4 (Tag 15): EG-Riegel Feld / Ecke | 251,2 / −52,5 | 220,8 / −54,0 |
+| B5 (Tag 21): EG-Riegel Feld / Ecke | 247,6 / −56,2 | 217,0 / −57,8 |
+| B6 (Tag 21): EG-Riegel Feld / Ecke | 109,5 / −25,5 | 110,1 / −24,9 |
+| **K2 (t = ∞): EG-Riegel Feld / Ecke** | **91,2 / −43,8** | **91,3 / −43,7** |
+| **K2 (t = ∞): OG-Riegel Feld / Ecke** | **103,7 / −30,8** | **103,8 / −30,7** |
+| K2 (t = ∞): EG-Stiel Fuß | 11,4 | 11,5 |
+| Durchbiegung EG-Riegel Mitte: B6 ohne Kriechen → K2 | 2,5 → 8,5 mm | 2,5 → 8,6 mm |
+| K1 alles auf einmal: EG-Riegel Feld / Ecke | 87,0 / −48,0 | 87,0 / −48,0 |
+
+- **Während des Bauablaufs** ändert das Kriechen wenig. Das Feldmoment in B4 und B5 sinkt nur um 1 bis 2 %, denn
+  in ein paar Tagen kann sich nicht viel umlagern.
+- **Bis t = ∞** wandern die Momente dagegen weit in Richtung „alles auf einmal“. Im Erdgeschoss-Riegel fällt das
+  Feldmoment von 114,2 kNm (B6 ohne Kriechen) auf 91,3 kNm, K1 hat 87,0 kNm. Das ist etwa 84 % des Weges.
+  Dasselbe hast du in Beispiel 4 gesehen: Das Kriechen baut einen Teil der Spannungen aus dem Bauablauf ab, und
+  das Ergebnis nähert sich dem Endsystem.
+- Bei t = ∞ sind 1 und 3 Stützen praktisch gleich. Die Stützen bestimmen den Bauzustand B4, nicht den Endzustand.
+- Die Durchbiegung wächst durch das Kriechen auf mehr als das Dreifache.
+- In B5 bekommt der frische Riegel OG schon ohne eigene Last ein kleines Moment von etwa −2 kNm. Das Erdgeschoss
+  kriecht weiter, während der Riegel OG schon mit ihm verbunden ist.
+
 ## Was du daraus lernst
 
 - **Ein Bauzustand kann maßgebend sein.** Beim Betonieren des Obergeschosses wird der Erdgeschoss-Riegel mehr
@@ -580,6 +693,10 @@ Zur Kontrolle:
   um 30 % größeres Feldmoment als in K1. Der Rahmen ist statisch unbestimmt – wie in Beispiel 1.
 - **Schalung als Lasten:** Hilfskonstruktionen, die du nur über ihre Kräfte kennst, gibst du als Lastfall ein und
   nimmst sie mit dem Faktor −1 wieder weg.
+- **Mehr Stützen unter der Schalung** verteilen die Last aus dem Obergeschoss und machen den Bauzustand
+  günstiger. Den Endzustand ändern sie kaum.
+- **Kriechen** lagert die Schnittgrößen aus dem Bauablauf mit der Zeit weit in Richtung „alles auf einmal“ um.
+  Rechne deshalb beides: den Bauablauf für die Bauzustände und das Kriechen bis t = ∞ für den Endzustand.
 
 > **Für Fortgeschrittene:** Gibst du Schalung und Stützen als Stäbe ein und baust sie später aus, kommen etwas
 > andere Zahlen heraus (z. B. 237 statt 252 kNm in B4). Die Schalung des Obergeschosses verbindet dann die

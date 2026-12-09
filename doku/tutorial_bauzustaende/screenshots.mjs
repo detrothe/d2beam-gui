@@ -308,4 +308,11 @@ await zeige_n(B4, opt4[0], false, 'ergebnis_b1', 470);
 await zeige_n(B4, opt4[1], false, 'ergebnis_b2', 470);
 await zeige_n(B4, opt4[2], false, 'ergebnis_k1', 470);
 await zeige_n(B4, opt4[3], false, 'ergebnis_k2', 470);
+
+//--------------------------------------------------------------------------------------------------------------------
+// Beispiel 3, Variante: Schalung auf drei Stützen, nur das System mit allen Lasten
+await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 2, mobile: false });
+await laden(`${HIER}/beispiele/bauzustaende_beispiel_3_drei_stuetzen.d2beam`);
+await ev(`__tab('tab-cad')`);
+await bild(`${BILDER}/b3_system_drei_stuetzen.png`, { x: 0, y: 50, width: 1280, height: 950 });
 process.exit(0);
