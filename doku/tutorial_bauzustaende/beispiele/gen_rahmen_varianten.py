@@ -1,5 +1,6 @@
 # Beispiel 3, Varianten: Schalung auf n Stützen (Durchlaufträger mit n + 1 gleichen Feldern), ohne und mit Kriechen.
-# Aufruf: python3 gen_rahmen_varianten.py <Zielordner>   (aus gen_beispiele.py)
+# Aufruf: python3 gen_rahmen_varianten.py <Zielordner>   (aus gen_beispiele.py); rahmen() nutzt auch
+# scripts/apptest/modelle.py für die Tests t30i und t31h.
 # Stäbe: EG-Stiele 1-2, EG-Riegel 3 … 2+nf, OG-Stiele, OG-Riegel. Kriechen: C30/37, Zement N, RH 50 %, h0 aus dem
 # Querschnitt, nur Kriechen; Riegel mit 1 Tag eingebaut (Erhärten), Stiele mit 7 Tagen. Zeiten: B1 1 d, B2 6 d,
 # B3 7 d, B4 1 d, B5 6 d, B6 0 d (t = 21 d), dann K „t = ∞“ ab Ende von B6 ohne eigene Last.
@@ -29,7 +30,7 @@ def auflager_dlt(nf, l, q):
         R[i] += q * l / 2 + V; R[i + 1] += q * l / 2 - V
     return R
 
-def rahmen(name, ns_, kriechen):
+def rahmen(name, ns_, kriechen, ordner):
     nf = ns_ + 1
     H, L, q = 3.5, 6.0, 30.0
     R = auflager_dlt(nf, L / nf, q)
@@ -77,9 +78,10 @@ def rahmen(name, ns_, kriechen):
         k = knl(ausgang=6); k.update({'bis_unendlich': True, 'dphi': 0.1}); m.d['kombination_nl'].append(k)
     m.d['bauzustaende'] = 2 if kriechen else 1
     m.d['raster_xmin'], m.d['raster_xmax'], m.d['raster_zmin'], m.d['raster_zmax'] = -2, 8, -9.5, 1
-    m.save(sys.argv[1] + '/' + name + '.d2beam')
+    m.save(os.path.join(ordner, name + '.d2beam'))
     print(name + '.d2beam', 'Schalungskräfte', [round(float(r), 3) for r in R], 'Riegel', riegel)
 
-for name, n, kr in (('bauzustaende_beispiel_3_drei_stuetzen', 3, False), ('bauzustaende_beispiel_3_kriechen', 3, True),
-                    ('bauzustaende_beispiel_3_kriechen_eine_stuetze', 1, True)):
-    rahmen(name, n, kr)
+if __name__ == '__main__':
+  for name, n, kr in (('bauzustaende_beispiel_3_drei_stuetzen', 3, False), ('bauzustaende_beispiel_3_kriechen', 3, True),
+                      ('bauzustaende_beispiel_3_kriechen_eine_stuetze', 1, True)):
+    rahmen(name, n, kr, sys.argv[1])

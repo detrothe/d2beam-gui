@@ -6,3 +6,6 @@ build
 types
 .idea
 .github
+
+# Python-Cache der Nachrechnungsskripte
+__pycache__/

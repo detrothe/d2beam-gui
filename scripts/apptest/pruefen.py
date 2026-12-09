@@ -1173,6 +1173,38 @@ PRUEFUNGEN.append(('t31g2_kriechen_bauablauf_bis_unendlich', 'PDF: t = ∞ in de
                    lambda z: 1.0 if any('t = ∞' in r for r in pdf_teil(z)) else 0.0))
 
 
+# t30i/t30i2/t31h: zweistöckiger Rahmen aus dem Tutorial Bauzustände, Beispiel 3 (Kommentar in modelle.py). Interne
+# Nummern: B1 … B6 = K1 … K6, „alles auf einmal“ = K7, t31h „t = ∞“ = K8. B3 nach der Rahmenformel (13,5 / -27,0 kNm,
+# App mit Längs- und Schubverformung 13,45 / -26,95), sonst Werte der App (Tutorial); Symmetrie des Erdgeschosses
+# (Fehler beim Laden des gesicherten Zustands, behoben in b7d0666: vorher in B6 Az = 179,95 / 180,05 kN)
+def sym_eg(z, k, el_r):
+    return tabellenwert(z, k, 'Stabendkräfte', '3', 3) - tabellenwert(z, k, 'Stabendkräfte', str(el_r), 6)
+def sym_fuss(z, k):
+    return tabellenwert(z, k, 'Lagerreaktionen', '1', 3) + tabellenwert(z, k, 'Lagerreaktionen', '2', 3)
+def sym_az(z, k):
+    return tabellenwert(z, k, 'Lagerreaktionen', '1', 2) - tabellenwert(z, k, 'Lagerreaktionen', '2', 2)
+for _m, _el_r, _liste in (
+        ('t30i_bau_rahmen_zweistoeckig', 4, ((3, 'Stabendkräfte', '1', 3, 13.5, 0.06), (3, 'Stabendkräfte', '3', 3, -27.0, 0.06),
+                                             (3, 'Stabendkräfte', '3', 6, 108.0, 0.06), (4, 'Stabendkräfte', '3', 6, 251.53, 0.02),
+                                             (4, 'Lagerreaktionen', '1', 3, 26.05, 0.02), (6, 'Stabendkräfte', '3', 6, 113.52, 0.02),
+                                             (6, 'Stabendkräfte', '3', 3, -21.48, 0.02), (6, 'Stabendkräfte', '7', 6, 116.10, 0.02),
+                                             (6, 'Stabendkräfte', '7', 3, -18.58, 0.02), (7, 'Stabendkräfte', '3', 6, 86.96, 0.02),
+                                             (7, 'Stabendkräfte', '7', 6, 101.82, 0.02))),
+        ('t30i2_bau_rahmen_drei_stuetzen', 6, ((3, 'Stabendkräfte', '4', 6, 108.04, 0.02), (4, 'Stabendkräfte', '4', 6, 221.15, 0.02),
+                                               (4, 'Stabendkräfte', '3', 3, -53.67, 0.02), (6, 'Stabendkräfte', '4', 6, 114.25, 0.02),
+                                               (6, 'Stabendkräfte', '10', 6, 116.50, 0.02))),
+        ('t31h_kriechen_rahmen_drei_stuetzen', 6, ((4, 'Stabendkräfte', '4', 6, 220.85, 0.05), (5, 'Stabendkräfte', '4', 6, 217.04, 0.05),
+                                                   (5, 'Stabendkräfte', '9', 3, -2.00, 0.05), (6, 'Stabendkräfte', '4', 6, 110.14, 0.05),
+                                                   (8, 'Stabendkräfte', '4', 6, 91.30, 0.05), (8, 'Stabendkräfte', '3', 3, -43.70, 0.05),
+                                                   (8, 'Stabendkräfte', '10', 6, 103.81, 0.05), (8, 'Knotenverformungen', '6', 2, 8.55, 0.03)))):
+    for _k, _tab, _z, _sp, _soll, _tol in _liste:
+        PRUEFUNGEN.append((_m, f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, _tol,
+                           lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
+    for _k in sorted({l[0] for l in _liste if l[0] >= 3}):
+        PRUEFUNGEN.append((_m, f'K{_k}: Symmetrie EG-Riegel Ecke links - rechts', 0.0, 0.011, lambda z, k=_k, e=_el_r: sym_eg(z, k, e)))
+        PRUEFUNGEN.append((_m, f'K{_k}: Symmetrie Fußmomente', 0.0, 0.011, lambda z, k=_k: sym_fuss(z, k)))
+        PRUEFUNGEN.append((_m, f'K{_k}: Symmetrie Auflagerkräfte Az', 0.0, 0.011, lambda z, k=_k: sym_az(z, k)))
+
 
 # t32: Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen (Stufe 6b): Dynamik mit dem System am Ende der
 #      Kette; Sprung ohne Dämpfung: max = statisch + 2 F/k bei t = π/ω (Kommentare in modelle.py)

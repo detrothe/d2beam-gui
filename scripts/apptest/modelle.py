@@ -1031,4 +1031,16 @@ for _name, _mat in (("t33a_fw_knoten_drehung", "0"), ("t33b_fw_knoten_drehung_nl
     m.lager(A, (1, 1, 1)); m.lager(E, (1, 1, 0))
     m.knotenlast(D, 1, 10.0, 10.0)
     m.save(_name + ".d2beam")
+# t30i: zweistöckiger Rahmen aus dem Tutorial Bauzustände (Beispiel 3, Schalung als Lasten, 6 Bauphasen, Stäbe mit
+#       „folgt“ und „Lage folgt“ eingebaut). Regression für das Laden des gesicherten Zustands (x_ und Elementlasten
+#       an die Lage des Stabes anpassen, sonst unsymmetrisch): B3 nach der Rahmenformel (k = 4,67) Ecke -q L²/(6(k+2))
+#       = -27,0, Fuß q L²/(12(k+2)) = 13,5 kNm; danach Symmetrie und Werte der App (Tutorial). t30i2: drei Stützen.
+#       t31h: drei Stützen mit Kriechen (C30/37, RH 50 %) und K „t = ∞“ ab Ende von B6
+import importlib.util as _ilu
+_sp = _ilu.spec_from_file_location("gen_rahmen_varianten", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                   "../../doku/tutorial_bauzustaende/beispiele/gen_rahmen_varianten.py"))
+_gr = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_gr)
+for _name, _n, _kr in (("t30i_bau_rahmen_zweistoeckig", 1, False), ("t30i2_bau_rahmen_drei_stuetzen", 3, False),
+                       ("t31h_kriechen_rahmen_drei_stuetzen", 3, True)):
+    _gr.rahmen(_name, _n, _kr, os.getcwd())
 print("Modelle geschrieben")
