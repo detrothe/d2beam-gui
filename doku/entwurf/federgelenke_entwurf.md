@@ -1114,7 +1114,12 @@ Trennlinie; je Element Schnittgrößen und Spannungen in zwei Tabellen untereina
 fett (`pdf_tabelle` mit optionalem Feld `fett`). Bei Gleichstand gilt auch bei den Lagerreaktionen die erste
 Kombination (Toleranz wie bei den Stäben).
 
-- Noch offen: starre Stabenden in der Umhüllenden.
+**Starre Stabenden (9.12.2026):** In der Grafik enthalten die max/min-Linien für N, V, M auch die starren
+Stabenden (Werte wie bei den Zustandslinien aus den Stabendgrößen des elastischen Teils, `TStarr` an
+`huelle_element`). Dort verläuft jede Kombination linear; wo sich zwei Kombinationen schneiden, hat die
+Umhüllende einen Knick, diese Stellen werden eingefügt. Am Übergang zum elastischen Teil ein Sprung wie bei den
+Zustandslinien. Tabellen und PDF bleiben beim elastischen Teil (wie die Tabellen der einzelnen Kombinationen),
+Spannungen ebenso.
 
 ### Dateiformat
 

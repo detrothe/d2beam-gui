@@ -1,7 +1,7 @@
 
 //console.log("in grafik 0")
 import { komb_titel, nbau_r } from './kombination_nl';
-import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, KOMP, qs_oben_unten, spannung_qs, spannungen, type THuelleEl } from './umhuellende';
+import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, KOMP, qs_oben_unten, spannung_qs, spannungen, type THuelleEl, type TStarr } from './umhuellende';
 import { sg_zeilen, type TZeile } from "./extremwerte";
 import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
@@ -1268,12 +1268,17 @@ function draw_huelle_sg(two: Two, lfs: number[], g: 'M' | 'V' | 'N', unit: strin
     const fk = faktor_einheit_kraft
     const c = KOMP.indexOf(g)
 
+    // starre Stabenden wie bei den Zustandslinien (aus den Stabendgrößen des elastischen Teils)
+    const starr: TStarr = (ielem, lf) => {
+        const M = sg_starre_enden(ielem, lf, 0), V = sg_starre_enden(ielem, lf, 1), N = sg_starre_enden(ielem, lf, 2)
+        return M && V && N ? { aL: stab[ielem].aL, aR: stab[ielem].aR, M, V, N } : null
+    }
     type THuelle = { ielem: number, xs: number[], max: number[], min: number[], imax: number[], imin: number[] }
     const huellen: THuelle[] = []
     let smax = 0.0
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!stab[ielem].isActive) continue
-        const e = huelle_element(ielem, lfs, show_gleichgewichtSG, th2)
+        const e = huelle_element(ielem, lfs, show_gleichgewichtSG, th2, starr)
         if (!e) continue
         const h: THuelle = { ielem, xs: e.xs, max: e.max[c], min: e.min[c], imax: e.imax[c], imin: e.imin[c] }
         for (let i = 0; i < h.xs.length; i++) smax = Math.max(smax, Math.abs(h.max[i]), Math.abs(h.min[i]))

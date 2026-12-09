@@ -173,7 +173,10 @@ export interface THuelleEl {
 }
 
 //------------------------------------------------------------------------------------------------
-export function huelle_element(ielem: number, lfs: number[], gl: boolean, th2: boolean): THuelleEl | null {
+// Starre Stabenden (nur Grafik): Längen und N, V, M je [Knoten links, Anfang elastisch, Ende elastisch, Knoten rechts]
+export type TStarr = (ielem: number, lf: number) => { aL: number, aR: number, N: number[], V: number[], M: number[] } | null
+
+export function huelle_element(ielem: number, lfs: number[], gl: boolean, th2: boolean, starr: TStarr | null = null): THuelleEl | null {
     //--------------------------------------------------------------------------------------------
     // max/min über die Kombinationen lfs je Stelle. Die Stellen aller Kombinationen werden vereinigt, dazwischen
     // wird linear interpoliert; an Sprüngen (zwei Zeilen an derselben Stelle) gelten linker und rechter
@@ -190,7 +193,19 @@ export function huelle_element(ielem: number, lfs: number[], gl: boolean, th2: b
             if (k === 'so' || k === 'su') return qs ? spannungen(qs, r.N, r.M)[k === 'so' ? 0 : 1] : NaN
             return r[k]
         }))
-        kurven.push({ xs: z.map((r) => r.x), ws, lf, neu: z.map((r) => r.neu) })
+        const xs = z.map((r) => r.x), neu = z.map((r) => r.neu)
+        // starre Enden: Stellen -aL … 0 und Ende … Ende + aR (am Übergang ein Sprung zum elastischen Teil)
+        const st = starr?.(ielem, lf)
+        if (st && st.aL > 0.0) {
+            xs.unshift(-st.aL, 0.0); neu.unshift(false, false)
+            KOMP.forEach((k, c) => ws[c].unshift(...(k === 'N' || k === 'V' || k === 'M' ? [st[k][0], st[k][1]] : [NaN, NaN])))
+        }
+        if (st && st.aR > 0.0) {
+            const xe = xs[xs.length - 1]
+            xs.push(xe, xe + st.aR); neu.push(false, false)
+            KOMP.forEach((k, c) => ws[c].push(...(k === 'N' || k === 'V' || k === 'M' ? [st[k][2], st[k][3]] : [NaN, NaN])))
+        }
+        kurven.push({ xs, ws, lf, neu })
     }
     if (kurven.length === 0) return null
 
@@ -228,6 +243,30 @@ export function huelle_element(ielem: number, lfs: number[], gl: boolean, th2: b
         }
     }
     stellen.sort((a, b) => a.x - b.x)
+
+    // In den starren Enden verlaufen alle Kombinationen linear zwischen zwei Stellen: dort, wo sich zwei
+    // Kombinationen schneiden, hat die Umhüllende einen Knick, diese Stellen kommen dazu
+    if (starr) {
+        const x_a = stellen[0].x, x_e = stellen[stellen.length - 1].x
+        const abschnitte: [number, number][] = []
+        if (x_a < -eps) abschnitte.push([x_a, 0.0])
+        const aR = starr(ielem, kurven[0].lf)?.aR ?? 0.0
+        if (aR > 0.0) abschnitte.push([x_e - aR, x_e])
+        for (const [xa, xb] of abschnitte) {
+            for (let c = 0; c < 3; c++) {
+                for (let p = 0; p < kurven.length; p++) {
+                    for (let q = p + 1; q < kurven.length; q++) {
+                        const da = wert(kurven[p], c, xa, true) - wert(kurven[q], c, xa, true)
+                        const db = wert(kurven[p], c, xb, false) - wert(kurven[q], c, xb, false)
+                        if (!(da * db < 0.0)) continue
+                        const x = xa + (xb - xa) * da / (da - db)
+                        if (!stellen.some((s) => Math.abs(s.x - x) <= eps)) stellen.push({ x, sprung: false, raster: false })
+                    }
+                }
+            }
+        }
+        stellen.sort((a, b) => a.x - b.x)
+    }
 
     const h: THuelleEl = { ielem, xs: [], raster: [], max: KOMP.map(() => []), min: KOMP.map(() => []), imax: KOMP.map(() => []), imin: KOMP.map(() => []) }
     for (const p of stellen) {
