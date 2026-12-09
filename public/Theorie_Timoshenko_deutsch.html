@@ -172,6 +172,8 @@ Knickeigenwerte</a></li>
 <li><a href="#nichtlineare-berechnung" id="toc-nichtlineare-berechnung">Nichtlineare Berechnung</a></li>
 <li><a href="#federn-und-federgelenke" id="toc-federn-und-federgelenke">Federn und Federgelenke</a></li>
 <li><a href="#zeitverlauf" id="toc-zeitverlauf">Zeitverlauf</a></li>
+<li><a href="#bauzustände-kriechen-und-umhüllende" id="toc-bauzustände-kriechen-und-umhüllende">Bauzustände, Kriechen und
+Umhüllende</a></li>
 </ul></li>
 <li><a href="#einleitung" id="toc-einleitung"><span class="toc-section-number">1</span> Einleitung</a>
 <ul>
@@ -330,6 +332,35 @@ Nigam-Jennings</a></li>
 <li><a href="#ergebnisse" id="toc-ergebnisse"><span class="toc-section-number">16.4</span> Ergebnisse</a></li>
 <li><a href="#nichtlinear-fast-nonlinear-analysis" id="toc-nichtlinear-fast-nonlinear-analysis"><span class="toc-section-number">16.5</span> Nichtlinear: Fast Nonlinear
 Analysis</a></li>
+</ul></li>
+<li><a href="#bauzustände" id="toc-bauzustände"><span class="toc-section-number">17</span> Bauzustände</a>
+<ul>
+<li><a href="#grundgedanke-2" id="toc-grundgedanke-2"><span class="toc-section-number">17.1</span> Grundgedanke</a></li>
+<li><a href="#stäbe-einbauen-und-ausbauen" id="toc-stäbe-einbauen-und-ausbauen"><span class="toc-section-number">17.2</span> Stäbe einbauen und
+ausbauen</a></li>
+<li><a href="#lage-beim-einbau" id="toc-lage-beim-einbau"><span class="toc-section-number">17.3</span> Lage beim Einbau</a></li>
+<li><a href="#lager-und-gelenke" id="toc-lager-und-gelenke"><span class="toc-section-number">17.4</span> Lager und Gelenke</a></li>
+<li><a href="#bauablauf-und-nachweiskombinationen" id="toc-bauablauf-und-nachweiskombinationen"><span class="toc-section-number">17.5</span> Bauablauf und
+Nachweiskombinationen</a></li>
+</ul></li>
+<li><a href="#kriechen-und-schwinden" id="toc-kriechen-und-schwinden"><span class="toc-section-number">18</span> Kriechen und Schwinden</a>
+<ul>
+<li><a href="#kriechfunktion" id="toc-kriechfunktion"><span class="toc-section-number">18.1</span> Kriechfunktion</a></li>
+<li><a href="#kriechzahl-und-schwindmaß-nach-ec-2" id="toc-kriechzahl-und-schwindmaß-nach-ec-2"><span class="toc-section-number">18.2</span> Kriechzahl und Schwindmaß nach EC
+2</a></li>
+<li><a href="#verfahren-der-anfangsdehnungen" id="toc-verfahren-der-anfangsdehnungen"><span class="toc-section-number">18.3</span> Verfahren der
+Anfangsdehnungen</a></li>
+<li><a href="#der-laufende-zeitschritt" id="toc-der-laufende-zeitschritt"><span class="toc-section-number">18.4</span> Der laufende Zeitschritt</a></li>
+<li><a href="#zeitschritte" id="toc-zeitschritte"><span class="toc-section-number">18.5</span> Zeitschritte</a></li>
+<li><a href="#beispiele" id="toc-beispiele"><span class="toc-section-number">18.6</span> Beispiele</a></li>
+</ul></li>
+<li><a href="#umhüllende" id="toc-umhüllende"><span class="toc-section-number">19</span> Umhüllende</a>
+<ul>
+<li><a href="#bildung" id="toc-bildung"><span class="toc-section-number">19.1</span> Bildung</a></li>
+<li><a href="#starre-enden-2" id="toc-starre-enden-2"><span class="toc-section-number">19.2</span> Starre Enden</a></li>
+<li><a href="#spannungen" id="toc-spannungen"><span class="toc-section-number">19.3</span> Spannungen</a></li>
+<li><a href="#verformungen-und-lagerkräfte" id="toc-verformungen-und-lagerkräfte"><span class="toc-section-number">19.4</span> Verformungen und
+Lagerkräfte</a></li>
 </ul></li>
 <li><a href="#anhang-a-nachrechnung-mit-sympy" id="toc-anhang-a-nachrechnung-mit-sympy">Anhang A: Nachrechnung mit
 SymPy</a></li>
@@ -1465,6 +1496,109 @@ Kopplungsmatrix</td>
 </tr>
 </tbody>
 </table>
+<h2 class="unnumbered" id="bauzustände-kriechen-und-umhüllende">Bauzustände, Kriechen und
+Umhüllende</h2>
+<table>
+<colgroup>
+<col style="width: 24%" />
+<col style="width: 64%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Zeichen</th>
+<th style="text-align: left;">Bedeutung</th>
+<th style="text-align: center;">Abschn.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>k</mi></msub><annotation encoding="application/x-tex">B_k</annotation></semantics></math></td>
+<td style="text-align: left;">Bauphase
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></td>
+<td style="text-align: center;">17.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝚫</mi><mrow><mi>a</mi><mi>k</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\boldsymbol{\Delta}_{akt}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>a</mi><mi>k</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">u_{akt}</annotation></semantics></math></td>
+<td style="text-align: left;">Verschiebungen beim Einbau bzw. beim
+Setzen eines Lagers</td>
+<td style="text-align: center;">17.2, 17.4</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>x</mi></msub><annotation encoding="application/x-tex">e_x</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>z</mi></msub><annotation encoding="application/x-tex">e_z</annotation></semantics></math></td>
+<td style="text-align: left;">Versatz des Stabendes gegenüber dem
+Knoten</td>
+<td style="text-align: center;">17.3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><annotation encoding="application/x-tex">s_{ref}</annotation></semantics></math></td>
+<td style="text-align: left;">Federverformung beim Schließen eines
+Gelenks</td>
+<td style="text-align: center;">17.4</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J(t,\tau)</annotation></semantics></math></td>
+<td style="text-align: left;">Kriechfunktion</td>
+<td style="text-align: center;">18.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\varphi(t,\tau)</annotation></semantics></math></td>
+<td style="text-align: left;">Kriechzahl (EC 2, bezogen auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>05</mn><mspace width="0.167em"></mspace><msub><mi>E</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub></mrow><annotation encoding="application/x-tex">1{,}05\,E_{cm}</annotation></semantics></math>)</td>
+<td style="text-align: center;">18.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mrow><mi>c</mi><mi>s</mi></mrow></msub><annotation encoding="application/x-tex">\varepsilon_{cs}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mrow><mi>c</mi><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">\varepsilon_{cd}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mrow><mi>c</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">\varepsilon_{ca}</annotation></semantics></math></td>
+<td style="text-align: left;">Schwindmaß, Trocknungs- und autogenes
+Schwinden</td>
+<td style="text-align: center;">18.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>0</mn></msub><annotation encoding="application/x-tex">t_0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math></td>
+<td style="text-align: left;">Betonalter in Tagen, Belastungsalter, Ende
+der Nachbehandlung</td>
+<td style="text-align: center;">18.1, 18.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">f_{ck}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><annotation encoding="application/x-tex">f_{cm}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">RH</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mn>0</mn></msub><annotation encoding="application/x-tex">h_0</annotation></semantics></math></td>
+<td style="text-align: left;">Festigkeit, relative Luftfeuchte, wirksame
+Dicke</td>
+<td style="text-align: center;">18.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\varepsilon_0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\gamma_0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\kappa_0</annotation></semantics></math></td>
+<td style="text-align: left;">Vordehnung, Vorgleitung, Vorkrümmung</td>
+<td style="text-align: center;">18.3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>h</mi></msub><annotation encoding="application/x-tex">\varphi_h</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐒</mi><annotation encoding="application/x-tex">\mathbf{S}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐒</mi><mi>n</mi></msub><annotation encoding="application/x-tex">\mathbf{S}_n</annotation></semantics></math></td>
+<td style="text-align: left;">Kriechzahl des laufenden Schritts,
+Stabendkräfte am Schrittende und -anfang</td>
+<td style="text-align: center;">18.4</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>o</mi></msub><annotation encoding="application/x-tex">\sigma_o</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>u</mi></msub><annotation encoding="application/x-tex">\sigma_u</annotation></semantics></math></td>
+<td style="text-align: left;">Normalspannung am oberen und unteren
+Rand</td>
+<td style="text-align: center;">19.3</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Doppelte Belegungen.</strong> Einige Buchstaben sind in der
 Literatur so fest vergeben, dass sie hier je nach Kapitel etwas anderes
 bedeuten. Der Zusammenhang macht es eindeutig:</p>
@@ -1508,6 +1642,12 @@ für die Elementmassenmatrix.</li>
 Abkürzung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mi>η</mi><mi>/</mi><msup><mi>L</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">12\eta/L^2</annotation></semantics></math>
 (4.4); Laststeigerungsfaktor (15.6).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>:
+Drehwinkel (Freiheitsgrad);
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\varphi(t,\tau)</annotation></semantics></math>
+Kriechzahl (18.1).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>:
+Betonalter bei Belastung (18.1); sonst nicht belegt.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>:
 bezogene Koordinate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">x/L</annotation></semantics></math>;
@@ -1578,6 +1718,9 @@ Hysterese.</li>
 <p>Teil 6 (Kapitel 16) behandelt den Zeitverlauf: modale Zerlegung,
 Bodenbeschleunigung, Lösung nach Nigam-Jennings und die nichtlineare
 Rechnung mit Federn (Fast Nonlinear Analysis).</p>
+<p>Teil 7 (Kapitel 17 bis 19) behandelt Bauzustände (Ein- und Ausbau von
+Stäben, Lagern und Gelenken), Kriechen und Schwinden nach EC 2 und die
+Umhüllende über mehrere Kombinationen.</p>
 <h2 data-number="1.2" id="annahmen"><span class="header-section-number">1.2</span> Annahmen</h2>
 <ul>
 <li>Ebene Stabwerke in der
@@ -5308,6 +5451,677 @@ E_{hyst} = \int F\,ds - \frac{F_{Ende}^2 - F_0^2}{2\,c} .
 nicht. Starre Lager mit Ausfall bleiben im Zeitverlauf starr, weil die
 sehr steifen Zusatzvektoren das System schlecht konditionieren würden;
 nimm dort eine Knotenfeder mit realistischer Steifigkeit.</p>
+<h1 data-number="17" id="bauzustände"><span class="header-section-number">17</span> Bauzustände</h1>
+<h2 data-number="17.1" id="grundgedanke-2"><span class="header-section-number">17.1</span> Grundgedanke</h2>
+<p>Ein Tragwerk entsteht nicht auf einmal. Stäbe werden nacheinander
+eingebaut, Hilfsstützen wieder entfernt, Gelenke später biegesteif
+geschlossen. Jeder Bauteil sieht dabei nur die Lasten, die nach seinem
+Einbau aufgebracht werden. Das Ergebnis am Ende kann sich deutlich von
+einer Rechnung am fertigen System in einem Zug unterscheiden.</p>
+<p>In d2beam beschreibt der <strong>Bauablauf</strong> (Tab
+Kombinationen, sichtbar mit „Bauzustände berücksichtigen“ im Tab Haupt)
+die Bauphasen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>1</mn></msub><mo>,</mo><msub><mi>B</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>B</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">B_1, B_2, \ldots, B_n</annotation></semantics></math>.
+Jede Phase setzt die vorige fort,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>1</mn></msub><annotation encoding="application/x-tex">B_1</annotation></semantics></math>
+beginnt unbelastet. Je Phase gibst du an</p>
+<ul>
+<li>die Lastfälle, die in dieser Phase <strong>dazukommen</strong>, mit
+Faktoren (Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+nimmt einen Lastfall wieder weg, z. B. Schalungslast beim
+Ausschalen),</li>
+<li>die <strong>Systemänderung</strong>: Stäbe einbauen oder ausbauen,
+Lager setzen oder entfernen, Gelenke schließen oder öffnen,</li>
+<li>eine <strong>Dauer</strong> für Kriechen und Schwinden (Kapitel
+18).</li>
+</ul>
+<p>Gerechnet wird mit demselben Newton-Verfahren wie in Kapitel 14 und
+15, über die <strong>inneren Kräfte</strong> der in dieser Phase aktiven
+Elemente:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>T</mi></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>𝐮</mi><mo>=</mo><mi>𝐑</mi><mo>−</mo><msub><mi>𝐑</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐑</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mtext mathvariant="normal">aktive Elemente</mtext></munder><msub><mi>𝐅</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{K}_T\,\Delta\mathbf{u} = \mathbf{R} - \mathbf{R}_{int}, \qquad
+\mathbf{R}_{int} = \sum_{\text{aktive Elemente}} \mathbf{F}_{el} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐑</mi><annotation encoding="application/x-tex">\mathbf{R}</annotation></semantics></math>
+enthält alle bis jetzt aufgebrachten Lasten. Weil das Gleichgewicht über
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐑</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{R}_{int}</annotation></semantics></math>
+gebildet wird und nicht über
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\mathbf{u}</annotation></semantics></math>
+des ganzen Systems, kann sich das System von Phase zu Phase ändern. So
+rechnen im Kern auch kommerzielle Programme wie SOFiSTiK und
+ETABS/SAP2000: jedes Element sieht nur die Verschiebungen seit seinem
+Einbau, neue Elemente sind beim Einbau spannungslos.</p>
+<h2 data-number="17.2" id="stäbe-einbauen-und-ausbauen"><span class="header-section-number">17.2</span> Stäbe einbauen und
+ausbauen</h2>
+<p><strong>Einbau.</strong> Ein Stab, der in Phase
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>k</mi></msub><annotation encoding="application/x-tex">B_k</annotation></semantics></math>
+eingebaut wird, merkt sich die Verschiebungen seiner Freiheitsgrade beim
+Einbau,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐮</mi><mrow><mi>a</mi><mi>k</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{u}_{akt}</annotation></semantics></math>.
+Seine Stabendkräfte entstehen nur aus der Verformung danach:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐅</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><mo>=</mo><msub><mi>𝐊</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>𝚫</mi><mo>−</mo><msub><mi>𝚫</mi><mrow><mi>a</mi><mi>k</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐏</mi><mi>e</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{F}_{el} = \mathbf{K}_e\,(\boldsymbol{\Delta} - \boldsymbol{\Delta}_{akt}) + \mathbf{P}_e .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝚫</mi><annotation encoding="application/x-tex">\boldsymbol{\Delta}</annotation></semantics></math>
+sind die Freiheitsgrade des Stabes (Knoten und Gelenke),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_e</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐏</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\mathbf{P}_e</annotation></semantics></math>
+seine Steifigkeitsmatrix und seine Elementlasten im Knotensystem
+(Abschnitt 5.5). Elementlasten gehören zum Stab: Sie kommen mit ihm und
+gehen mit ihm. Federgelenke in einem neuen Stab beginnen im Nullzustand.
+Freiheitsgrade, an denen noch kein aktiver Stab hängt, werden
+festgehalten.</p>
+<p><strong>Ausbau.</strong> Fällt ein Stab weg, fehlt sein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐅</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{F}_{el}</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐑</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{R}_{int}</annotation></semantics></math>.
+Das Residuum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐑</mi><mo>−</mo><msub><mi>𝐑</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{R} - \mathbf{R}_{int}</annotation></semantics></math>
+ist dann nicht mehr null, und zwar genau um die Kräfte, die der Stab
+bisher auf die Knoten ausgeübt hat. Die Newton-Iteration bringt sie als
+Last auf das Restsystem. Das ist das Ausbauen einer Sprieße oder
+Hilfsstütze: Ihre Kraft geht auf das Tragwerk über. Eine eigene Rechnung
+dafür braucht es nicht.</p>
+<h2 data-number="17.3" id="lage-beim-einbau"><span class="header-section-number">17.3</span> Lage beim Einbau</h2>
+<p>Ein neuer Stab wird zwischen den <strong>verschobenen</strong> Lagen
+seiner Knoten eingebaut, Sollkoordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐗</mi><annotation encoding="application/x-tex">\mathbf{X}</annotation></semantics></math>
+plus Verschiebung beim Einbau, und ist dort spannungslos. Länge und
+Richtung ergeben sich aus diesen Lagen. Das Gleichgewicht wird aber
+(Theorie I. Ordnung) an den Sollknoten gebildet. Das Stabende hat
+deshalb gegenüber seinem Knoten einen <strong>Versatz</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐞</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>x</mi></msub><mo>,</mo><msub><mi>e</mi><mi>z</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{e} = (e_x, e_z)</annotation></semantics></math>.</p>
+<p>Der Versatz wird wie ein starres Ende behandelt (Abschnitt 5.3), nur
+in beliebiger Richtung. Dreht sich der Knoten um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
+(entgegen dem Uhrzeigersinn), verschiebt sich das Stabende um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">\Phi\,e_z</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+und um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi mathvariant="normal">Φ</mi><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">-\Phi\,e_x</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.
+In lokaler Richtung des Stabes (Winkel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mi>cos</mi><mo>⁡</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">c = \cos\alpha</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>sin</mi><mo>⁡</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">s = \sin\alpha</annotation></semantics></math>)
+wird daraus</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>u</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>w</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>φ</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>S</mi><mi>t</mi><mi>a</mi><mi>b</mi><mi>e</mi><mi>n</mi><mi>d</mi><mi>e</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>c</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>s</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>z</mi></msub><mo>−</mo><mi>s</mi><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>x</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>s</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>s</mi><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>z</mi></msub><mo>−</mo><mi>c</mi><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>x</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><msub><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>U</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>W</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi mathvariant="normal">Φ</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>K</mi><mi>n</mi><mi>o</mi><mi>t</mi><mi>e</mi><mi>n</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix} u \\ w \\ \varphi \end{bmatrix}_{Stabende} =
+\begin{bmatrix} c &amp; s &amp; c\,e_z - s\,e_x \\ -s &amp; c &amp; -s\,e_z - c\,e_x \\ 0 &amp; 0 &amp; 1 \end{bmatrix}
+\begin{bmatrix} U \\ W \\ \Phi \end{bmatrix}_{Knoten} .
+</annotation></semantics></math></p>
+<p>Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐞</mi><mo>=</mo><msub><mi>ℓ</mi><mi>a</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{e} = \ell_a\,(c, s)</annotation></semantics></math>
+ist das genau die Matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐒</mi><mi>a</mi></msub><msub><mi>𝐓</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{S}_a\mathbf{T}_a</annotation></semantics></math>
+aus Abschnitt 5.3 (dritte Spalte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>ℓ</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">-\ell_a</annotation></semantics></math>).
+In d2beam enthält
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐞</mi><annotation encoding="application/x-tex">\mathbf{e}</annotation></semantics></math>
+beides, starres Ende und Versatz; das Programm stellt die Transformation
+in <code>transformation_aufstellen</code> damit neu auf. Der Versatz ist
+abschaltbar (dann wird der Stab zwischen den Sollknoten eingebaut, nur
+spannungslos), z. B. zum Vergleich mit Programmen, die ihn nicht
+kennen.</p>
+<p><strong>Neue Knoten.</strong> Altknoten, die schon an einem aktiven
+Stab hängen, haben ihre Verschiebung aus der Rechnung. Für Knoten, die
+erst mit dem Stab dazukommen, legt der <strong>Einbau-Modus</strong> der
+Phase fest, wo sie liegen:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Modus</th>
+<th style="text-align: left;">neue Knoten</th>
+<th style="text-align: left;">Anwendung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Soll</td>
+<td style="text-align: left;">Sollkoordinaten
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>w</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u = w = 0</annotation></semantics></math>)</td>
+<td style="text-align: left;">Ortbeton bei kleinen Verschiebungen</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lage folgt, Höhe Soll (Standard)</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+wie der Bezugsknoten,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w = 0</annotation></semantics></math></td>
+<td style="text-align: left;">Ortbeton im Hochbau: Höhe neu
+eingemessen</td>
+</tr>
+<tr>
+<td style="text-align: left;">folgt</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+wie der Bezugsknoten</td>
+<td style="text-align: left;">Fertigteile, Stahlbau mit fester
+Länge</td>
+</tr>
+</tbody>
+</table>
+<p>Bezugsknoten ist der Altknoten am selben Eingabestab. Liegen neue
+Knoten in einer Kette neuer Stäbe zwischen zwei Altknoten, wird ihre
+Verschiebung entlang der Kette linear interpoliert. Ausgegeben wird
+immer die Verschiebung gegenüber der Sollgeometrie.</p>
+<p><strong>Beispiel</strong> (App-Test t30a). Eine eingespannte Stütze,
+Höhe 4 m, wird am Kopf durch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">H = 100</annotation></semantics></math>
+kN belastet und verschiebt sich dort um 44,4 mm. Danach wird ein
+Kragriegel von 6 m angeschlossen und an seiner Spitze mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">V = 50</annotation></semantics></math>
+kN belastet. Mit „Soll“ liegt die Spitze bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">x = 6</annotation></semantics></math>
+m, das Einspannmoment ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400</mn><mo>+</mo><mn>50</mn><mo>⋅</mo><mn>6</mn><mo>=</mo><mn>700</mn></mrow><annotation encoding="application/x-tex">400 + 50 \cdot 6 = 700</annotation></semantics></math>
+kNm. Mit „Lage folgt“ ist die Spitze um 44,4 mm mitgewandert:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400</mn><mo>+</mo><mn>50</mn><mo>⋅</mo><mn>6</mn><mo>,</mo><mn>0444</mn><mo>=</mo><mn>702</mn><mo>,</mo><mn>22</mn></mrow><annotation encoding="application/x-tex">400 + 50 \cdot 6{,}0444 = 702{,}22</annotation></semantics></math>
+kNm.</p>
+<h2 data-number="17.4" id="lager-und-gelenke"><span class="header-section-number">17.4</span> Lager und Gelenke</h2>
+<p><strong>Lager setzen und entfernen.</strong> Ein Lager mit Bauphase
+wird intern wie ein starres Lager mit Ausfall behandelt (Abschnitt
+15.2): Die Richtung ist frei und bekommt eine sehr steife Feder,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">c = 10^6</annotation></semantics></math>
+mal die größte Diagonale der Elementsteifigkeiten. Beim
+<strong>Setzen</strong> merkt sich die Feder die Verschiebung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>a</mi><mi>k</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">u_{akt}</annotation></semantics></math>
+und hält den Knoten dort fest, wo er gerade ist, nicht bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u = 0</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>c</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>−</mo><msub><mi>u</mi><mrow><mi>a</mi><mi>k</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F = c\,(u - u_{akt}) .
+</annotation></semantics></math></p>
+<p>Beim <strong>Entfernen</strong> wird die Feder abgeschaltet. Ihre
+Kraft fehlt in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐑</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{R}_{int}</annotation></semantics></math>
+und geht wie beim Ausbau eines Stabes als Last auf das System.</p>
+<p><strong>Gelenke schließen und öffnen.</strong> Der
+Gelenkfreiheitsgrad
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\Delta_G</annotation></semantics></math>
+(Abschnitt 5.4) bleibt erhalten. Ein geschlossenes Gelenk ist eine sehr
+steife lineare Feder zwischen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\Delta_G</annotation></semantics></math>
+und dem Knoten, genau wie ein Federgelenk (Abschnitt 15.3) mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msup><mi>𝐛</mi><mi>T</mi></msup><mi>𝚫</mi></mrow><annotation encoding="application/x-tex">s = \mathbf{b}^T\boldsymbol{\Delta}</annotation></semantics></math>.
+Ihre Steifigkeit ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math>
+mal die Steifigkeit des Stabendes in dieser Richtung (z. B.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>E</mi><mi>I</mi><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">4EI/L</annotation></semantics></math>).
+Spannungslos ist sie bei der Federverformung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><annotation encoding="application/x-tex">s_{ref}</annotation></semantics></math>
+beim Schließen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>c</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msup><mi>𝐛</mi><mi>T</mi></msup><mi>𝚫</mi><mo>−</mo><msub><mi>s</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F = c\,(\mathbf{b}^T\boldsymbol{\Delta} - s_{ref}) .
+</annotation></semantics></math></p>
+<p>Beim Öffnen wird die Feder abgeschaltet, das Gelenkmoment wird über
+das Residuum zur Last.</p>
+<p>Bei diesen steifen Federn ist die Federkraft die Differenz großer
+Zahlen. Ihr Rundungsfehler (etwa
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mi>−</mi><mn>16</mn></mrow></msup><mspace width="0.167em"></mspace><mi>c</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">|</mo><mi>s</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">10^{-16}\,c\,|s|</annotation></semantics></math>)
+begrenzt, wie klein das Residuum werden kann. Die Kraftkonvergenz gilt
+deshalb als erreicht, wenn das Residuum unter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mi>−</mi><mn>14</mn></mrow></msup><mo>∑</mo><mi>c</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">|</mo><mi>s</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">10^{-14}\sum c\,|s|</annotation></semantics></math>
+liegt.</p>
+<figure>
+<img role="img" aria-label="Bild 17.1: Zweifeldträger aus zwei Einfeldträgern, das Gelenk über der Mittelstütze wird nach B_1 geschlossen" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MjAiIGhlaWdodD0iNTAyIiB2aWV3Qm94PSIwIDAgODIwIDUwMiI+CjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IndoaXRlIi8+Cjx0ZXh0IHg9IjIwLjAiIHk9IjI1LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0iYm9sZCI+QjE6IHEgYXVmIHp3ZWkgRWluZmVsZHRyw6RnZXJuPC90ZXh0Pgo8bGluZSB4MT0iMTUwLjAiIHkxPSI4MC4wIiB4Mj0iNzMwLjAiIHkyPSI4MC4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPGxpbmUgeDE9IjE1MC4wIiB5MT0iNzYuMCIgeDI9IjE1MC4wIiB5Mj0iODQuMCIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxsaW5lIHgxPSI0NDAuMCIgeTE9Ijc2LjAiIHgyPSI0NDAuMCIgeTI9Ijg0LjAiIHN0cm9rZT0iIzgwODA4MCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8bGluZSB4MT0iNzMwLjAiIHkxPSI3Ni4wIiB4Mj0iNzMwLjAiIHkyPSI4NC4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBhdGggZD0iTSAxNTAuMCA4MC4wIEwgMTUyLjQgODEuMSBMIDE1NC44IDgyLjIgTCAxNTcuMiA4My4zIEwgMTU5LjcgODQuMyBMIDE2Mi4xIDg1LjQgTCAxNjQuNSA4Ni40IEwgMTY2LjkgODcuNCBMIDE2OS4zIDg4LjQgTCAxNzEuOCA4OS40IEwgMTc0LjIgOTAuMyBMIDE3Ni42IDkxLjIgTCAxNzkuMCA5Mi4yIEwgMTgxLjQgOTMuMCBMIDE4My44IDkzLjkgTCAxODYuMiA5NC44IEwgMTg4LjcgOTUuNiBMIDE5MS4xIDk2LjQgTCAxOTMuNSA5Ny4yIEwgMTk1LjkgOTguMCBMIDE5OC4zIDk4LjggTCAyMDAuOCA5OS41IEwgMjAzLjIgMTAwLjIgTCAyMDUuNiAxMDAuOSBMIDIwOC4wIDEwMS42IEwgMjEwLjQgMTAyLjMgTCAyMTIuOCAxMDIuOSBMIDIxNS4yIDEwMy41IEwgMjE3LjcgMTA0LjIgTCAyMjAuMSAxMDQuNyBMIDIyMi41IDEwNS4zIEwgMjI0LjkgMTA1LjkgTCAyMjcuMyAxMDYuNCBMIDIyOS44IDEwNi45IEwgMjMyLjIgMTA3LjQgTCAyMzQuNiAxMDcuOSBMIDIzNy4wIDEwOC4zIEwgMjM5LjQgMTA4LjggTCAyNDEuOCAxMDkuMiBMIDI0NC4yIDEwOS42IEwgMjQ2LjcgMTEwLjAgTCAyNDkuMSAxMTAuNCBMIDI1MS41IDExMC43IEwgMjUzLjkgMTExLjAgTCAyNTYuMyAxMTEuMyBMIDI1OC44IDExMS42IEwgMjYxLjIgMTExLjkgTCAyNjMuNiAxMTIuMiBMIDI2Ni4wIDExMi40IEwgMjY4LjQgMTEyLjYgTCAyNzAuOCAxMTIuOCBMIDI3My4yIDExMy4wIEwgMjc1LjcgMTEzLjIgTCAyNzguMSAxMTMuMyBMIDI4MC41IDExMy40IEwgMjgyLjkgMTEzLjUgTCAyODUuMyAxMTMuNiBMIDI4Ny44IDExMy43IEwgMjkwLjIgMTEzLjcgTCAyOTIuNiAxMTMuNyBMIDI5NS4wIDExMy44IEwgMjk3LjQgMTEzLjcgTCAyOTkuOCAxMTMuNyBMIDMwMi4yIDExMy43IEwgMzA0LjcgMTEzLjYgTCAzMDcuMSAxMTMuNSBMIDMwOS41IDExMy40IEwgMzExLjkgMTEzLjMgTCAzMTQuMyAxMTMuMiBMIDMxNi44IDExMy4wIEwgMzE5LjIgMTEyLjggTCAzMjEuNiAxMTIuNiBMIDMyNC4wIDExMi40IEwgMzI2LjQgMTEyLjIgTCAzMjguOCAxMTEuOSBMIDMzMS4yIDExMS42IEwgMzMzLjcgMTExLjMgTCAzMzYuMSAxMTEuMCBMIDMzOC41IDExMC43IEwgMzQwLjkgMTEwLjQgTCAzNDMuMyAxMTAuMCBMIDM0NS44IDEwOS42IEwgMzQ4LjIgMTA5LjIgTCAzNTAuNiAxMDguOCBMIDM1My4wIDEwOC4zIEwgMzU1LjQgMTA3LjkgTCAzNTcuOCAxMDcuNCBMIDM2MC4yIDEwNi45IEwgMzYyLjcgMTA2LjQgTCAzNjUuMSAxMDUuOSBMIDM2Ny41IDEwNS4zIEwgMzY5LjkgMTA0LjcgTCAzNzIuMyAxMDQuMSBMIDM3NC44IDEwMy41IEwgMzc3LjIgMTAyLjkgTCAzNzkuNiAxMDIuMyBMIDM4Mi4wIDEwMS42IEwgMzg0LjQgMTAwLjkgTCAzODYuOCAxMDAuMiBMIDM4OS4yIDk5LjUgTCAzOTEuNyA5OC44IEwgMzk0LjEgOTguMCBMIDM5Ni41IDk3LjIgTCAzOTguOSA5Ni40IEwgNDAxLjMgOTUuNiBMIDQwMy44IDk0LjggTCA0MDYuMiA5My45IEwgNDA4LjYgOTMuMCBMIDQxMS4wIDkyLjIgTCA0MTMuNCA5MS4yIEwgNDE1LjggOTAuMyBMIDQxOC4yIDg5LjQgTCA0MjAuNyA4OC40IEwgNDIzLjEgODcuNCBMIDQyNS41IDg2LjQgTCA0MjcuOSA4NS40IEwgNDMwLjMgODQuNCBMIDQzMi44IDgzLjMgTCA0MzUuMiA4Mi4yIEwgNDM3LjYgODEuMSBMIDQ0MC4wIDgwLjAgTCA0NDIuNCA4MS4xIEwgNDQ0LjggODIuMiBMIDQ0Ny4yIDgzLjMgTCA0NDkuNyA4NC40IEwgNDUyLjEgODUuNCBMIDQ1NC41IDg2LjQgTCA0NTYuOSA4Ny40IEwgNDU5LjMgODguNCBMIDQ2MS44IDg5LjQgTCA0NjQuMiA5MC4zIEwgNDY2LjYgOTEuMiBMIDQ2OS4wIDkyLjIgTCA0NzEuNCA5My4wIEwgNDczLjggOTMuOSBMIDQ3Ni4yIDk0LjggTCA0NzguNyA5NS42IEwgNDgxLjEgOTYuNCBMIDQ4My41IDk3LjIgTCA0ODUuOSA5OC4wIEwgNDg4LjMgOTguOCBMIDQ5MC44IDk5LjUgTCA0OTMuMiAxMDAuMiBMIDQ5NS42IDEwMC45IEwgNDk4LjAgMTAxLjYgTCA1MDAuNCAxMDIuMyBMIDUwMi44IDEwMi45IEwgNTA1LjIgMTAzLjUgTCA1MDcuNyAxMDQuMSBMIDUxMC4xIDEwNC43IEwgNTEyLjUgMTA1LjMgTCA1MTQuOSAxMDUuOSBMIDUxNy4zIDEwNi40IEwgNTE5LjggMTA2LjkgTCA1MjIuMiAxMDcuNCBMIDUyNC42IDEwNy45IEwgNTI3LjAgMTA4LjMgTCA1MjkuNCAxMDguOCBMIDUzMS44IDEwOS4yIEwgNTM0LjIgMTA5LjYgTCA1MzYuNyAxMTAuMCBMIDUzOS4xIDExMC40IEwgNTQxLjUgMTEwLjcgTCA1NDMuOSAxMTEuMCBMIDU0Ni4zIDExMS4zIEwgNTQ4LjggMTExLjYgTCA1NTEuMiAxMTEuOSBMIDU1My42IDExMi4yIEwgNTU2LjAgMTEyLjQgTCA1NTguNCAxMTIuNiBMIDU2MC44IDExMi44IEwgNTYzLjIgMTEzLjAgTCA1NjUuNyAxMTMuMiBMIDU2OC4xIDExMy4zIEwgNTcwLjUgMTEzLjQgTCA1NzIuOSAxMTMuNSBMIDU3NS4zIDExMy42IEwgNTc3LjggMTEzLjcgTCA1ODAuMiAxMTMuNyBMIDU4Mi42IDExMy43IEwgNTg1LjAgMTEzLjggTCA1ODcuNCAxMTMuNyBMIDU4OS44IDExMy43IEwgNTkyLjIgMTEzLjcgTCA1OTQuNyAxMTMuNiBMIDU5Ny4xIDExMy41IEwgNTk5LjUgMTEzLjQgTCA2MDEuOSAxMTMuMyBMIDYwNC4zIDExMy4yIEwgNjA2LjggMTEzLjAgTCA2MDkuMiAxMTIuOCBMIDYxMS42IDExMi42IEwgNjE0LjAgMTEyLjQgTCA2MTYuNCAxMTIuMiBMIDYxOC44IDExMS45IEwgNjIxLjIgMTExLjYgTCA2MjMuNyAxMTEuMyBMIDYyNi4xIDExMS4wIEwgNjI4LjUgMTEwLjcgTCA2MzAuOSAxMTAuNCBMIDYzMy4zIDExMC4wIEwgNjM1LjggMTA5LjYgTCA2MzguMiAxMDkuMiBMIDY0MC42IDEwOC44IEwgNjQzLjAgMTA4LjMgTCA2NDUuNCAxMDcuOSBMIDY0Ny44IDEwNy40IEwgNjUwLjIgMTA2LjkgTCA2NTIuNyAxMDYuNCBMIDY1NS4xIDEwNS45IEwgNjU3LjUgMTA1LjMgTCA2NTkuOSAxMDQuNyBMIDY2Mi4zIDEwNC4yIEwgNjY0LjggMTAzLjUgTCA2NjcuMiAxMDIuOSBMIDY2OS42IDEwMi4zIEwgNjcyLjAgMTAxLjYgTCA2NzQuNCAxMDAuOSBMIDY3Ni44IDEwMC4yIEwgNjc5LjIgOTkuNSBMIDY4MS43IDk4LjggTCA2ODQuMSA5OC4wIEwgNjg2LjUgOTcuMiBMIDY4OC45IDk2LjQgTCA2OTEuMyA5NS42IEwgNjkzLjggOTQuOCBMIDY5Ni4yIDkzLjkgTCA2OTguNiA5My4wIEwgNzAxLjAgOTIuMSBMIDcwMy40IDkxLjIgTCA3MDUuOCA5MC4zIEwgNzA4LjIgODkuNCBMIDcxMC43IDg4LjQgTCA3MTMuMSA4Ny40IEwgNzE1LjUgODYuNCBMIDcxNy45IDg1LjQgTCA3MjAuMyA4NC4zIEwgNzIyLjggODMuMyBMIDcyNS4yIDgyLjIgTCA3MjcuNiA4MS4xIEwgNzMwLjAgODAuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY1NTk3IiBzdHJva2Utd2lkdGg9IjIuNSIvPgo8dGV4dCB4PSI0NDAuMCIgeT0iNzIuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0ibm9ybWFsIj4wPC90ZXh0Pgo8dGV4dCB4PSIyNjEuNSIgeT0iMTMxLjgiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzJmNTU5NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+NDUsMDwvdGV4dD4KPHRleHQgeD0iMjAuMCIgeT0iMTc1LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0iYm9sZCI+QjI6IEdlbGVuayBnZXNjaGxvc3Nlbiwgbm9jaG1hbHMgcTwvdGV4dD4KPGxpbmUgeDE9IjE1MC4wIiB5MT0iMjMwLjAiIHgyPSI3MzAuMCIgeTI9IjIzMC4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPGxpbmUgeDE9IjE1MC4wIiB5MT0iMjI2LjAiIHgyPSIxNTAuMCIgeTI9IjIzNC4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPGxpbmUgeDE9IjQ0MC4wIiB5MT0iMjI2LjAiIHgyPSI0NDAuMCIgeTI9IjIzNC4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPGxpbmUgeDE9IjczMC4wIiB5MT0iMjI2LjAiIHgyPSI3MzAuMCIgeTI9IjIzNC4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBhdGggZD0iTSAxNTAuMCAyMzAuMCBMIDE1Mi40IDIzMC44IEwgMTU0LjggMjMxLjcgTCAxNTcuMiAyMzIuNCBMIDE1OS43IDIzMy4yIEwgMTYyLjEgMjM0LjAgTCAxNjQuNSAyMzQuNyBMIDE2Ni45IDIzNS40IEwgMTY5LjMgMjM2LjIgTCAxNzEuOCAyMzYuOCBMIDE3NC4yIDIzNy41IEwgMTc2LjYgMjM4LjEgTCAxNzkuMCAyMzguOCBMIDE4MS40IDIzOS40IEwgMTgzLjggMjQwLjAgTCAxODYuMiAyNDAuNSBMIDE4OC43IDI0MS4xIEwgMTkxLjEgMjQxLjYgTCAxOTMuNSAyNDIuMiBMIDE5NS45IDI0Mi42IEwgMTk4LjMgMjQzLjEgTCAyMDAuOCAyNDMuNiBMIDIwMy4yIDI0NC4wIEwgMjA1LjYgMjQ0LjQgTCAyMDguMCAyNDQuOCBMIDIxMC40IDI0NS4yIEwgMjEyLjggMjQ1LjYgTCAyMTUuMiAyNDUuOSBMIDIxNy43IDI0Ni4zIEwgMjIwLjEgMjQ2LjYgTCAyMjIuNSAyNDYuOSBMIDIyNC45IDI0Ny4xIEwgMjI3LjMgMjQ3LjQgTCAyMjkuOCAyNDcuNiBMIDIzMi4yIDI0Ny44IEwgMjM0LjYgMjQ4LjAgTCAyMzcuMCAyNDguMiBMIDIzOS40IDI0OC40IEwgMjQxLjggMjQ4LjUgTCAyNDQuMiAyNDguNiBMIDI0Ni43IDI0OC44IEwgMjQ5LjEgMjQ4LjggTCAyNTEuNSAyNDguOSBMIDI1My45IDI0OC45IEwgMjU2LjMgMjQ5LjAgTCAyNTguOCAyNDkuMCBMIDI2MS4yIDI0OS4wIEwgMjYzLjYgMjQ4LjkgTCAyNjYuMCAyNDguOSBMIDI2OC40IDI0OC44IEwgMjcwLjggMjQ4LjggTCAyNzMuMiAyNDguNiBMIDI3NS43IDI0OC41IEwgMjc4LjEgMjQ4LjQgTCAyODAuNSAyNDguMiBMIDI4Mi45IDI0OC4wIEwgMjg1LjMgMjQ3LjggTCAyODcuOCAyNDcuNiBMIDI5MC4yIDI0Ny40IEwgMjkyLjYgMjQ3LjEgTCAyOTUuMCAyNDYuOSBMIDI5Ny40IDI0Ni42IEwgMjk5LjggMjQ2LjMgTCAzMDIuMiAyNDUuOSBMIDMwNC43IDI0NS42IEwgMzA3LjEgMjQ1LjIgTCAzMDkuNSAyNDQuOCBMIDMxMS45IDI0NC40IEwgMzE0LjMgMjQ0LjAgTCAzMTYuOCAyNDMuNiBMIDMxOS4yIDI0My4xIEwgMzIxLjYgMjQyLjYgTCAzMjQuMCAyNDIuMiBMIDMyNi40IDI0MS42IEwgMzI4LjggMjQxLjEgTCAzMzEuMiAyNDAuNSBMIDMzMy43IDI0MC4wIEwgMzM2LjEgMjM5LjQgTCAzMzguNSAyMzguOCBMIDM0MC45IDIzOC4xIEwgMzQzLjMgMjM3LjUgTCAzNDUuOCAyMzYuOCBMIDM0OC4yIDIzNi4xIEwgMzUwLjYgMjM1LjQgTCAzNTMuMCAyMzQuNyBMIDM1NS40IDIzNC4wIEwgMzU3LjggMjMzLjIgTCAzNjAuMiAyMzIuNCBMIDM2Mi43IDIzMS43IEwgMzY1LjEgMjMwLjggTCAzNjcuNSAyMzAuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY1NTk3IiBzdHJva2Utd2lkdGg9IjIuNSIvPgo8cGF0aCBkPSJNIDM2Ny41IDIzMC4wIEwgMzY5LjkgMjI5LjEgTCAzNzIuMyAyMjguMyBMIDM3NC44IDIyNy40IEwgMzc3LjIgMjI2LjUgTCAzNzkuNiAyMjUuNSBMIDM4Mi4wIDIyNC42IEwgMzg0LjQgMjIzLjYgTCAzODYuOCAyMjIuNyBMIDM4OS4yIDIyMS42IEwgMzkxLjcgMjIwLjYgTCAzOTQuMSAyMTkuNiBMIDM5Ni41IDIxOC41IEwgMzk4LjkgMjE3LjQgTCA0MDEuMyAyMTYuMyBMIDQwMy44IDIxNS4yIEwgNDA2LjIgMjE0LjEgTCA0MDguNiAyMTIuOSBMIDQxMS4wIDIxMS44IEwgNDEzLjQgMjEwLjYgTCA0MTUuOCAyMDkuNCBMIDQxOC4yIDIwOC4xIEwgNDIwLjcgMjA2LjkgTCA0MjMuMSAyMDUuNiBMIDQyNS41IDIwNC4zIEwgNDI3LjkgMjAzLjAgTCA0MzAuMyAyMDEuNyBMIDQzMi44IDIwMC40IEwgNDM1LjIgMTk5LjAgTCA0MzcuNiAxOTcuNiBMIDQ0MC4wIDE5Ni4yIEwgNDQyLjQgMTk3LjYgTCA0NDQuOCAxOTkuMCBMIDQ0Ny4yIDIwMC40IEwgNDQ5LjcgMjAxLjcgTCA0NTIuMSAyMDMuMCBMIDQ1NC41IDIwNC4zIEwgNDU2LjkgMjA1LjYgTCA0NTkuMyAyMDYuOSBMIDQ2MS44IDIwOC4xIEwgNDY0LjIgMjA5LjQgTCA0NjYuNiAyMTAuNiBMIDQ2OS4wIDIxMS44IEwgNDcxLjQgMjEyLjkgTCA0NzMuOCAyMTQuMSBMIDQ3Ni4yIDIxNS4yIEwgNDc4LjcgMjE2LjMgTCA0ODEuMSAyMTcuNCBMIDQ4My41IDIxOC41IEwgNDg1LjkgMjE5LjYgTCA0ODguMyAyMjAuNiBMIDQ5MC44IDIyMS42IEwgNDkzLjIgMjIyLjcgTCA0OTUuNiAyMjMuNiBMIDQ5OC4wIDIyNC42IEwgNTAwLjQgMjI1LjUgTCA1MDIuOCAyMjYuNSBMIDUwNS4yIDIyNy40IEwgNTA3LjcgMjI4LjMgTCA1MTAuMSAyMjkuMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIvPgo8cGF0aCBkPSJNIDUxMC4xIDIyOS4xIEwgNTEyLjUgMjMwLjAgTCA1MTQuOSAyMzAuOCBMIDUxNy4zIDIzMS43IEwgNTE5LjggMjMyLjQgTCA1MjIuMiAyMzMuMiBMIDUyNC42IDIzNC4wIEwgNTI3LjAgMjM0LjcgTCA1MjkuNCAyMzUuNCBMIDUzMS44IDIzNi4xIEwgNTM0LjIgMjM2LjggTCA1MzYuNyAyMzcuNSBMIDUzOS4xIDIzOC4xIEwgNTQxLjUgMjM4LjggTCA1NDMuOSAyMzkuNCBMIDU0Ni4zIDI0MC4wIEwgNTQ4LjggMjQwLjUgTCA1NTEuMiAyNDEuMSBMIDU1My42IDI0MS42IEwgNTU2LjAgMjQyLjEgTCA1NTguNCAyNDIuNiBMIDU2MC44IDI0My4xIEwgNTYzLjIgMjQzLjYgTCA1NjUuNyAyNDQuMCBMIDU2OC4xIDI0NC40IEwgNTcwLjUgMjQ0LjggTCA1NzIuOSAyNDUuMiBMIDU3NS4zIDI0NS42IEwgNTc3LjggMjQ1LjkgTCA1ODAuMiAyNDYuMyBMIDU4Mi42IDI0Ni42IEwgNTg1LjAgMjQ2LjkgTCA1ODcuNCAyNDcuMSBMIDU4OS44IDI0Ny40IEwgNTkyLjIgMjQ3LjYgTCA1OTQuNyAyNDcuOCBMIDU5Ny4xIDI0OC4wIEwgNTk5LjUgMjQ4LjIgTCA2MDEuOSAyNDguNCBMIDYwNC4zIDI0OC41IEwgNjA2LjggMjQ4LjYgTCA2MDkuMiAyNDguOCBMIDYxMS42IDI0OC44IEwgNjE0LjAgMjQ4LjkgTCA2MTYuNCAyNDguOSBMIDYxOC44IDI0OS4wIEwgNjIxLjIgMjQ5LjAgTCA2MjMuNyAyNDkuMCBMIDYyNi4xIDI0OC45IEwgNjI4LjUgMjQ4LjkgTCA2MzAuOSAyNDguOCBMIDYzMy4zIDI0OC44IEwgNjM1LjggMjQ4LjYgTCA2MzguMiAyNDguNSBMIDY0MC42IDI0OC40IEwgNjQzLjAgMjQ4LjIgTCA2NDUuNCAyNDguMCBMIDY0Ny44IDI0Ny44IEwgNjUwLjIgMjQ3LjYgTCA2NTIuNyAyNDcuNCBMIDY1NS4xIDI0Ny4xIEwgNjU3LjUgMjQ2LjkgTCA2NTkuOSAyNDYuNiBMIDY2Mi4zIDI0Ni4zIEwgNjY0LjggMjQ1LjkgTCA2NjcuMiAyNDUuNiBMIDY2OS42IDI0NS4yIEwgNjcyLjAgMjQ0LjggTCA2NzQuNCAyNDQuNCBMIDY3Ni44IDI0NC4wIEwgNjc5LjIgMjQzLjYgTCA2ODEuNyAyNDMuMSBMIDY4NC4xIDI0Mi42IEwgNjg2LjUgMjQyLjIgTCA2ODguOSAyNDEuNiBMIDY5MS4zIDI0MS4xIEwgNjkzLjggMjQwLjUgTCA2OTYuMiAyNDAuMCBMIDY5OC42IDIzOS40IEwgNzAxLjAgMjM4LjggTCA3MDMuNCAyMzguMSBMIDcwNS44IDIzNy41IEwgNzA4LjIgMjM2LjggTCA3MTAuNyAyMzYuMiBMIDcxMy4xIDIzNS40IEwgNzE1LjUgMjM0LjcgTCA3MTcuOSAyMzQuMCBMIDcyMC4zIDIzMy4yIEwgNzIyLjggMjMyLjQgTCA3MjUuMiAyMzEuNyBMIDcyNy42IDIzMC44IEwgNzMwLjAgMjMwLjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJmNTU5NyIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KPHRleHQgeD0iNDQwLjAiIHk9IjE4OC4yIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiNjMDAwMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuKIkjQ1PC90ZXh0Pgo8dGV4dCB4PSIyNjEuNSIgeT0iMjY3LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzJmNTU5NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+MjUsMzwvdGV4dD4KPHRleHQgeD0iMjAuMCIgeT0iMzM1LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0iYm9sZCI+U3VtbWUgYW0gRW5kZSB2b24gQjI8L3RleHQ+CjxsaW5lIHgxPSIxNTAuMCIgeTE9IjM5MC4wIiB4Mj0iNzMwLjAiIHkyPSIzOTAuMCIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxsaW5lIHgxPSIxNTAuMCIgeTE9IjM4Ni4wIiB4Mj0iMTUwLjAiIHkyPSIzOTQuMCIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxsaW5lIHgxPSI0NDAuMCIgeTE9IjM4Ni4wIiB4Mj0iNDQwLjAiIHkyPSIzOTQuMCIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxsaW5lIHgxPSI3MzAuMCIgeTE9IjM4Ni4wIiB4Mj0iNzMwLjAiIHkyPSIzOTQuMCIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxwYXRoIGQ9Ik0gMTUwLjAgMzkwLjAgTCAxNTIuNCAzOTEuOSBMIDE1NC44IDM5My45IEwgMTU3LjIgMzk1LjcgTCAxNTkuNyAzOTcuNiBMIDE2Mi4xIDM5OS40IEwgMTY0LjUgNDAxLjEgTCAxNjYuOSA0MDIuOSBMIDE2OS4zIDQwNC42IEwgMTcxLjggNDA2LjIgTCAxNzQuMiA0MDcuOCBMIDE3Ni42IDQwOS40IEwgMTc5LjAgNDEwLjkgTCAxODEuNCA0MTIuNCBMIDE4My44IDQxMy45IEwgMTg2LjIgNDE1LjMgTCAxODguNyA0MTYuNyBMIDE5MS4xIDQxOC4xIEwgMTkzLjUgNDE5LjQgTCAxOTUuOSA0MjAuNiBMIDE5OC4zIDQyMS45IEwgMjAwLjggNDIzLjEgTCAyMDMuMiA0MjQuMiBMIDIwNS42IDQyNS40IEwgMjA4LjAgNDI2LjQgTCAyMTAuNCA0MjcuNSBMIDIxMi44IDQyOC41IEwgMjE1LjIgNDI5LjUgTCAyMTcuNyA0MzAuNCBMIDIyMC4xIDQzMS4zIEwgMjIyLjUgNDMyLjIgTCAyMjQuOSA0MzMuMCBMIDIyNy4zIDQzMy44IEwgMjI5LjggNDM0LjYgTCAyMzIuMiA0MzUuMyBMIDIzNC42IDQzNS45IEwgMjM3LjAgNDM2LjYgTCAyMzkuNCA0MzcuMiBMIDI0MS44IDQzNy43IEwgMjQ0LjIgNDM4LjMgTCAyNDYuNyA0MzguOCBMIDI0OS4xIDQzOS4yIEwgMjUxLjUgNDM5LjYgTCAyNTMuOSA0NDAuMCBMIDI1Ni4zIDQ0MC4zIEwgMjU4LjggNDQwLjYgTCAyNjEuMiA0NDAuOSBMIDI2My42IDQ0MS4xIEwgMjY2LjAgNDQxLjMgTCAyNjguNCA0NDEuNSBMIDI3MC44IDQ0MS42IEwgMjczLjIgNDQxLjYgTCAyNzUuNyA0NDEuNyBMIDI3OC4xIDQ0MS43IEwgMjgwLjUgNDQxLjYgTCAyODIuOSA0NDEuNiBMIDI4NS4zIDQ0MS40IEwgMjg3LjggNDQxLjMgTCAyOTAuMiA0NDEuMSBMIDI5Mi42IDQ0MC45IEwgMjk1LjAgNDQwLjYgTCAyOTcuNCA0NDAuMyBMIDI5OS44IDQ0MC4wIEwgMzAyLjIgNDM5LjYgTCAzMDQuNyA0MzkuMiBMIDMwNy4xIDQzOC44IEwgMzA5LjUgNDM4LjMgTCAzMTEuOSA0MzcuNyBMIDMxNC4zIDQzNy4yIEwgMzE2LjggNDM2LjYgTCAzMTkuMiA0MzUuOSBMIDMyMS42IDQzNS4zIEwgMzI0LjAgNDM0LjYgTCAzMjYuNCA0MzMuOCBMIDMyOC44IDQzMy4wIEwgMzMxLjIgNDMyLjIgTCAzMzMuNyA0MzEuMyBMIDMzNi4xIDQzMC40IEwgMzM4LjUgNDI5LjUgTCAzNDAuOSA0MjguNSBMIDM0My4zIDQyNy41IEwgMzQ1LjggNDI2LjQgTCAzNDguMiA0MjUuNCBMIDM1MC42IDQyNC4yIEwgMzUzLjAgNDIzLjEgTCAzNTUuNCA0MjEuOSBMIDM1Ny44IDQyMC42IEwgMzYwLjIgNDE5LjQgTCAzNjIuNyA0MTguMSBMIDM2NS4xIDQxNi43IEwgMzY3LjUgNDE1LjMgTCAzNjkuOSA0MTMuOSBMIDM3Mi4zIDQxMi40IEwgMzc0LjggNDEwLjkgTCAzNzcuMiA0MDkuNCBMIDM3OS42IDQwNy44IEwgMzgyLjAgNDA2LjIgTCAzODQuNCA0MDQuNSBMIDM4Ni44IDQwMi45IEwgMzg5LjIgNDAxLjEgTCAzOTEuNyAzOTkuNCBMIDM5NC4xIDM5Ny42IEwgMzk2LjUgMzk1LjcgTCAzOTguOSAzOTMuOSBMIDQwMS4zIDM5MS45IEwgNDAzLjggMzkwLjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJmNTU5NyIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KPHBhdGggZD0iTSA0MDMuOCAzOTAuMCBMIDQwNi4yIDM4OC4wIEwgNDA4LjYgMzg2LjAgTCA0MTEuMCAzODMuOSBMIDQxMy40IDM4MS44IEwgNDE1LjggMzc5LjcgTCA0MTguMiAzNzcuNSBMIDQyMC43IDM3NS4zIEwgNDIzLjEgMzczLjEgTCA0MjUuNSAzNzAuOCBMIDQyNy45IDM2OC40IEwgNDMwLjMgMzY2LjEgTCA0MzIuOCAzNjMuNyBMIDQzNS4yIDM2MS4yIEwgNDM3LjYgMzU4LjggTCA0NDAuMCAzNTYuMiBMIDQ0Mi40IDM1OC44IEwgNDQ0LjggMzYxLjIgTCA0NDcuMiAzNjMuNyBMIDQ0OS43IDM2Ni4xIEwgNDUyLjEgMzY4LjQgTCA0NTQuNSAzNzAuOCBMIDQ1Ni45IDM3My4xIEwgNDU5LjMgMzc1LjMgTCA0NjEuOCAzNzcuNSBMIDQ2NC4yIDM3OS43IEwgNDY2LjYgMzgxLjggTCA0NjkuMCAzODMuOSBMIDQ3MS40IDM4Ni4wIEwgNDczLjggMzg4LjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2MwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KPHBhdGggZD0iTSA0NzMuOCAzODguMCBMIDQ3Ni4yIDM5MC4wIEwgNDc4LjcgMzkxLjkgTCA0ODEuMSAzOTMuOSBMIDQ4My41IDM5NS43IEwgNDg1LjkgMzk3LjYgTCA0ODguMyAzOTkuNCBMIDQ5MC44IDQwMS4xIEwgNDkzLjIgNDAyLjkgTCA0OTUuNiA0MDQuNSBMIDQ5OC4wIDQwNi4yIEwgNTAwLjQgNDA3LjggTCA1MDIuOCA0MDkuNCBMIDUwNS4yIDQxMC45IEwgNTA3LjcgNDEyLjQgTCA1MTAuMSA0MTMuOSBMIDUxMi41IDQxNS4zIEwgNTE0LjkgNDE2LjcgTCA1MTcuMyA0MTguMSBMIDUxOS44IDQxOS40IEwgNTIyLjIgNDIwLjYgTCA1MjQuNiA0MjEuOSBMIDUyNy4wIDQyMy4xIEwgNTI5LjQgNDI0LjIgTCA1MzEuOCA0MjUuNCBMIDUzNC4yIDQyNi40IEwgNTM2LjcgNDI3LjUgTCA1MzkuMSA0MjguNSBMIDU0MS41IDQyOS41IEwgNTQzLjkgNDMwLjQgTCA1NDYuMyA0MzEuMyBMIDU0OC44IDQzMi4yIEwgNTUxLjIgNDMzLjAgTCA1NTMuNiA0MzMuOCBMIDU1Ni4wIDQzNC41IEwgNTU4LjQgNDM1LjMgTCA1NjAuOCA0MzUuOSBMIDU2My4yIDQzNi42IEwgNTY1LjcgNDM3LjIgTCA1NjguMSA0MzcuNyBMIDU3MC41IDQzOC4zIEwgNTcyLjkgNDM4LjggTCA1NzUuMyA0MzkuMiBMIDU3Ny44IDQzOS42IEwgNTgwLjIgNDQwLjAgTCA1ODIuNiA0NDAuMyBMIDU4NS4wIDQ0MC42IEwgNTg3LjQgNDQwLjkgTCA1ODkuOCA0NDEuMSBMIDU5Mi4yIDQ0MS4zIEwgNTk0LjcgNDQxLjQgTCA1OTcuMSA0NDEuNiBMIDU5OS41IDQ0MS42IEwgNjAxLjkgNDQxLjcgTCA2MDQuMyA0NDEuNyBMIDYwNi44IDQ0MS42IEwgNjA5LjIgNDQxLjYgTCA2MTEuNiA0NDEuNCBMIDYxNC4wIDQ0MS4zIEwgNjE2LjQgNDQxLjEgTCA2MTguOCA0NDAuOSBMIDYyMS4yIDQ0MC42IEwgNjIzLjcgNDQwLjMgTCA2MjYuMSA0NDAuMCBMIDYyOC41IDQzOS42IEwgNjMwLjkgNDM5LjIgTCA2MzMuMyA0MzguOCBMIDYzNS44IDQzOC4zIEwgNjM4LjIgNDM3LjcgTCA2NDAuNiA0MzcuMiBMIDY0My4wIDQzNi42IEwgNjQ1LjQgNDM1LjkgTCA2NDcuOCA0MzUuMyBMIDY1MC4yIDQzNC42IEwgNjUyLjcgNDMzLjggTCA2NTUuMSA0MzMuMCBMIDY1Ny41IDQzMi4yIEwgNjU5LjkgNDMxLjMgTCA2NjIuMyA0MzAuNCBMIDY2NC44IDQyOS41IEwgNjY3LjIgNDI4LjUgTCA2NjkuNiA0MjcuNSBMIDY3Mi4wIDQyNi40IEwgNjc0LjQgNDI1LjQgTCA2NzYuOCA0MjQuMiBMIDY3OS4yIDQyMy4xIEwgNjgxLjcgNDIxLjkgTCA2ODQuMSA0MjAuNiBMIDY4Ni41IDQxOS40IEwgNjg4LjkgNDE4LjEgTCA2OTEuMyA0MTYuNyBMIDY5My44IDQxNS4zIEwgNjk2LjIgNDEzLjkgTCA2OTguNiA0MTIuNCBMIDcwMS4wIDQxMC45IEwgNzAzLjQgNDA5LjQgTCA3MDUuOCA0MDcuOCBMIDcwOC4yIDQwNi4yIEwgNzEwLjcgNDA0LjYgTCA3MTMuMSA0MDIuOSBMIDcxNS41IDQwMS4xIEwgNzE3LjkgMzk5LjQgTCA3MjAuMyAzOTcuNiBMIDcyMi44IDM5NS43IEwgNzI1LjIgMzkzLjkgTCA3MjcuNiAzOTIuMCBMIDczMC4wIDM5MC4wIiBmaWxsPSJub25lIiBzdHJva2U9IiMyZjU1OTciIHN0cm9rZS13aWR0aD0iMi41Ii8+Cjx0ZXh0IHg9IjQ0MC4wIiB5PSIzNDguMiIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmaWxsPSIjYzAwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0ibm9ybWFsIj7iiJI0NTwvdGV4dD4KPHRleHQgeD0iMjYxLjUiIHk9IjQ1OS43IiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMyZjU1OTciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPjY4LDk8L3RleHQ+CjxwYXRoIGQ9Ik0gMTUwLjAgMzkwLjAgTCAxNTIuNCAzOTEuNyBMIDE1NC44IDM5My4zIEwgMTU3LjIgMzk0LjkgTCAxNTkuNyAzOTYuNCBMIDE2Mi4xIDM5OC4wIEwgMTY0LjUgMzk5LjQgTCAxNjYuOSA0MDAuOSBMIDE2OS4zIDQwMi4zIEwgMTcxLjggNDAzLjcgTCAxNzQuMiA0MDUuMCBMIDE3Ni42IDQwNi4zIEwgMTc5LjAgNDA3LjYgTCAxODEuNCA0MDguOCBMIDE4My44IDQwOS45IEwgMTg2LjIgNDExLjEgTCAxODguNyA0MTIuMiBMIDE5MS4xIDQxMy4zIEwgMTkzLjUgNDE0LjMgTCAxOTUuOSA0MTUuMyBMIDE5OC4zIDQxNi4yIEwgMjAwLjggNDE3LjIgTCAyMDMuMiA0MTguMSBMIDIwNS42IDQxOC45IEwgMjA4LjAgNDE5LjcgTCAyMTAuNCA0MjAuNSBMIDIxMi44IDQyMS4yIEwgMjE1LjIgNDIxLjkgTCAyMTcuNyA0MjIuNiBMIDIyMC4xIDQyMy4yIEwgMjIyLjUgNDIzLjggTCAyMjQuOSA0MjQuMyBMIDIyNy4zIDQyNC44IEwgMjI5LjggNDI1LjMgTCAyMzIuMiA0MjUuNyBMIDIzNC42IDQyNi4xIEwgMjM3LjAgNDI2LjQgTCAyMzkuNCA0MjYuOCBMIDI0MS44IDQyNy4xIEwgMjQ0LjIgNDI3LjMgTCAyNDYuNyA0MjcuNSBMIDI0OS4xIDQyNy43IEwgMjUxLjUgNDI3LjggTCAyNTMuOSA0MjcuOSBMIDI1Ni4zIDQyNy45IEwgMjU4LjggNDI4LjAgTCAyNjEuMiA0MjcuOSBMIDI2My42IDQyNy45IEwgMjY2LjAgNDI3LjggTCAyNjguNCA0MjcuNyBMIDI3MC44IDQyNy41IEwgMjczLjIgNDI3LjMgTCAyNzUuNyA0MjcuMSBMIDI3OC4xIDQyNi44IEwgMjgwLjUgNDI2LjQgTCAyODIuOSA0MjYuMSBMIDI4NS4zIDQyNS43IEwgMjg3LjggNDI1LjMgTCAyOTAuMiA0MjQuOCBMIDI5Mi42IDQyNC4zIEwgMjk1LjAgNDIzLjggTCAyOTcuNCA0MjMuMiBMIDI5OS44IDQyMi42IEwgMzAyLjIgNDIxLjkgTCAzMDQuNyA0MjEuMiBMIDMwNy4xIDQyMC41IEwgMzA5LjUgNDE5LjcgTCAzMTEuOSA0MTguOSBMIDMxNC4zIDQxOC4xIEwgMzE2LjggNDE3LjIgTCAzMTkuMiA0MTYuMiBMIDMyMS42IDQxNS4zIEwgMzI0LjAgNDE0LjMgTCAzMjYuNCA0MTMuMyBMIDMyOC44IDQxMi4yIEwgMzMxLjIgNDExLjEgTCAzMzMuNyA0MDkuOSBMIDMzNi4xIDQwOC44IEwgMzM4LjUgNDA3LjYgTCAzNDAuOSA0MDYuMyBMIDM0My4zIDQwNS4wIEwgMzQ1LjggNDAzLjcgTCAzNDguMiA0MDIuMyBMIDM1MC42IDQwMC45IEwgMzUzLjAgMzk5LjQgTCAzNTUuNCAzOTguMCBMIDM1Ny44IDM5Ni40IEwgMzYwLjIgMzk0LjkgTCAzNjIuNyAzOTMuMyBMIDM2NS4xIDM5MS43IEwgMzY3LjUgMzkwLjAgTCAzNjkuOSAzODguMyBMIDM3Mi4zIDM4Ni41IEwgMzc0LjggMzg0LjggTCAzNzcuMiAzODIuOSBMIDM3OS42IDM4MS4xIEwgMzgyLjAgMzc5LjIgTCAzODQuNCAzNzcuMyBMIDM4Ni44IDM3NS4zIEwgMzg5LjIgMzczLjMgTCAzOTEuNyAzNzEuMiBMIDM5NC4xIDM2OS4yIEwgMzk2LjUgMzY3LjEgTCAzOTguOSAzNjQuOSBMIDQwMS4zIDM2Mi43IEwgNDAzLjggMzYwLjUgTCA0MDYuMiAzNTguMiBMIDQwOC42IDM1NS45IEwgNDExLjAgMzUzLjYgTCA0MTMuNCAzNTEuMiBMIDQxNS44IDM0OC44IEwgNDE4LjIgMzQ2LjMgTCA0MjAuNyAzNDMuOCBMIDQyMy4xIDM0MS4zIEwgNDI1LjUgMzM4LjcgTCA0MjcuOSAzMzYuMSBMIDQzMC4zIDMzMy41IEwgNDMyLjggMzMwLjggTCA0MzUuMiAzMjguMCBMIDQzNy42IDMyNS4zIEwgNDQwLjAgMzIyLjUgTCA0NDIuNCAzMjUuMyBMIDQ0NC44IDMyOC4wIEwgNDQ3LjIgMzMwLjggTCA0NDkuNyAzMzMuNSBMIDQ1Mi4xIDMzNi4xIEwgNDU0LjUgMzM4LjcgTCA0NTYuOSAzNDEuMyBMIDQ1OS4zIDM0My44IEwgNDYxLjggMzQ2LjMgTCA0NjQuMiAzNDguOCBMIDQ2Ni42IDM1MS4yIEwgNDY5LjAgMzUzLjYgTCA0NzEuNCAzNTUuOSBMIDQ3My44IDM1OC4yIEwgNDc2LjIgMzYwLjUgTCA0NzguNyAzNjIuNyBMIDQ4MS4xIDM2NC45IEwgNDgzLjUgMzY3LjEgTCA0ODUuOSAzNjkuMiBMIDQ4OC4zIDM3MS4yIEwgNDkwLjggMzczLjMgTCA0OTMuMiAzNzUuMyBMIDQ5NS42IDM3Ny4zIEwgNDk4LjAgMzc5LjIgTCA1MDAuNCAzODEuMSBMIDUwMi44IDM4Mi45IEwgNTA1LjIgMzg0LjggTCA1MDcuNyAzODYuNSBMIDUxMC4xIDM4OC4zIEwgNTEyLjUgMzkwLjAgTCA1MTQuOSAzOTEuNyBMIDUxNy4zIDM5My4zIEwgNTE5LjggMzk0LjkgTCA1MjIuMiAzOTYuNCBMIDUyNC42IDM5OC4wIEwgNTI3LjAgMzk5LjQgTCA1MjkuNCA0MDAuOSBMIDUzMS44IDQwMi4zIEwgNTM0LjIgNDAzLjcgTCA1MzYuNyA0MDUuMCBMIDUzOS4xIDQwNi4zIEwgNTQxLjUgNDA3LjYgTCA1NDMuOSA0MDguOCBMIDU0Ni4zIDQwOS45IEwgNTQ4LjggNDExLjEgTCA1NTEuMiA0MTIuMiBMIDU1My42IDQxMy4zIEwgNTU2LjAgNDE0LjMgTCA1NTguNCA0MTUuMyBMIDU2MC44IDQxNi4yIEwgNTYzLjIgNDE3LjIgTCA1NjUuNyA0MTguMSBMIDU2OC4xIDQxOC45IEwgNTcwLjUgNDE5LjcgTCA1NzIuOSA0MjAuNSBMIDU3NS4zIDQyMS4yIEwgNTc3LjggNDIxLjkgTCA1ODAuMiA0MjIuNiBMIDU4Mi42IDQyMy4yIEwgNTg1LjAgNDIzLjggTCA1ODcuNCA0MjQuMyBMIDU4OS44IDQyNC44IEwgNTkyLjIgNDI1LjMgTCA1OTQuNyA0MjUuNyBMIDU5Ny4xIDQyNi4xIEwgNTk5LjUgNDI2LjQgTCA2MDEuOSA0MjYuOCBMIDYwNC4zIDQyNy4xIEwgNjA2LjggNDI3LjMgTCA2MDkuMiA0MjcuNSBMIDYxMS42IDQyNy43IEwgNjE0LjAgNDI3LjggTCA2MTYuNCA0MjcuOSBMIDYxOC44IDQyNy45IEwgNjIxLjIgNDI4LjAgTCA2MjMuNyA0MjcuOSBMIDYyNi4xIDQyNy45IEwgNjI4LjUgNDI3LjggTCA2MzAuOSA0MjcuNyBMIDYzMy4zIDQyNy41IEwgNjM1LjggNDI3LjMgTCA2MzguMiA0MjcuMSBMIDY0MC42IDQyNi44IEwgNjQzLjAgNDI2LjQgTCA2NDUuNCA0MjYuMSBMIDY0Ny44IDQyNS43IEwgNjUwLjIgNDI1LjMgTCA2NTIuNyA0MjQuOCBMIDY1NS4xIDQyNC4zIEwgNjU3LjUgNDIzLjggTCA2NTkuOSA0MjMuMiBMIDY2Mi4zIDQyMi42IEwgNjY0LjggNDIxLjkgTCA2NjcuMiA0MjEuMiBMIDY2OS42IDQyMC41IEwgNjcyLjAgNDE5LjcgTCA2NzQuNCA0MTguOSBMIDY3Ni44IDQxOC4xIEwgNjc5LjIgNDE3LjIgTCA2ODEuNyA0MTYuMiBMIDY4NC4xIDQxNS4zIEwgNjg2LjUgNDE0LjMgTCA2ODguOSA0MTMuMyBMIDY5MS4zIDQxMi4yIEwgNjkzLjggNDExLjEgTCA2OTYuMiA0MDkuOSBMIDY5OC42IDQwOC44IEwgNzAxLjAgNDA3LjYgTCA3MDMuNCA0MDYuMyBMIDcwNS44IDQwNS4wIEwgNzA4LjIgNDAzLjcgTCA3MTAuNyA0MDIuMyBMIDcxMy4xIDQwMC45IEwgNzE1LjUgMzk5LjUgTCA3MTcuOSAzOTguMCBMIDcyMC4zIDM5Ni40IEwgNzIyLjggMzk0LjkgTCA3MjUuMiAzOTMuMyBMIDcyNy42IDM5MS43IEwgNzMwLjAgMzkwLjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzgwODA4MCIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1kYXNoYXJyYXk9IjUsNCIvPgo8dGV4dCB4PSI0NTAuMCIgeT0iMzI2LjUiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzgwODA4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7iiJI5MCAoRW5kc3lzdGVtIGluIGVpbmVtIFp1ZywgZ3JhdSk8L3RleHQ+Cjx0ZXh0IHg9IjIwLjAiIHk9IjQ5Mi4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiM4MDgwODAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+TW9tZW50ZSBpbiBrTm0sIEwgPSAyIMOXIDYgbSwgcSA9IDEwIGtOL20gamUgUGhhc2U8L3RleHQ+Cjwvc3ZnPgo=" style="width:90.0%" alt="Bild 17.1: Zweifeldträger aus zwei Einfeldträgern, das Gelenk über der Mittelstütze wird nach B_1 geschlossen" />
+<figcaption aria-hidden="true">Bild 17.1: Zweifeldträger aus zwei
+Einfeldträgern, das Gelenk über der Mittelstütze wird nach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>1</mn></msub><annotation encoding="application/x-tex">B_1</annotation></semantics></math>
+geschlossen</figcaption>
+</figure>
+<p><strong>Beispiel</strong> (Bild 17.1, App-Test t30d). Zwei
+Einfeldträger mit je
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m tragen in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>1</mn></msub><annotation encoding="application/x-tex">B_1</annotation></semantics></math>
+die Last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m. In
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>2</mn></msub><annotation encoding="application/x-tex">B_2</annotation></semantics></math>
+wird das Gelenk über der Mittelstütze geschlossen und nochmals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+aufgebracht. Nur diese zweite Last wirkt am Zweifeldträger:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mn>0</mn><mo>−</mo><mfrac><mrow><mi>q</mi><msup><mi>L</mi><mn>2</mn></msup></mrow><mn>8</mn></mfrac><mo>=</mo><mi>−</mi><mn>45</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">m</mi></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>B</mi><mo>=</mo><mn>2</mn><mo>⋅</mo><mfrac><mrow><mi>q</mi><mi>L</mi></mrow><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>5</mn><mn>4</mn></mfrac><mspace width="0.167em"></mspace><mi>q</mi><mi>L</mi><mo>=</mo><mn>135</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M_B = 0 - \frac{q L^2}{8} = -45\ \mathrm{kNm}, \qquad B = 2 \cdot \frac{qL}{2} + \frac{5}{4}\,qL = 135\ \mathrm{kN} .
+</annotation></semantics></math></p>
+<p>Am fertigen Zweifeldträger in einem Zug wären es
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mn>90</mn></mrow><annotation encoding="application/x-tex">M_B = -90</annotation></semantics></math>
+kNm und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>150</mn></mrow><annotation encoding="application/x-tex">B = 150</annotation></semantics></math>
+kN.</p>
+<h2 data-number="17.5" id="bauablauf-und-nachweiskombinationen"><span class="header-section-number">17.5</span> Bauablauf und
+Nachweiskombinationen</h2>
+<p><strong>Ausgangszustand.</strong> Eine Kombination kann vom
+„Bauablauf, Ende von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>k</mi></msub><annotation encoding="application/x-tex">B_k</annotation></semantics></math>“
+ausgehen. Sie rechnet dann am System dieser Phase weiter, mit allen
+Lasten, Verformungen, Federzuständen und der Kriechgeschichte. So lassen
+sich Wind von rechts und Wind von links, Anprall oder ein Zeitverlauf
+(Kapitel 16) auf das halb oder ganz fertige Bauwerk rechnen.
+Kombinationen ohne Ausgangszustand rechnen am
+<strong>Endsystem</strong>, also am System nach allen Phasen.</p>
+<p><strong>Zustand sichern.</strong> Am Ende jeder Phase wird der ganze
+Zustand gesichert: Verschiebungen, je Element alle eigenen Daten
+(Einbaulage, Federgesetze, Kriechgeschichte, Gelenke) und die Zeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
+Jede Kombination lädt den Zustand ihrer Phase und rechnet nur ihren
+eigenen Teil. Der Bauablauf wird also einmal gerechnet, wie auf der
+Baustelle.</p>
+<p><strong>Lineare Überlagerung.</strong> Verhält sich eine Kombination
+selbst linear (Theorie I. Ordnung, Lasten voll, keine Dauer, keine
+wirksamen nichtlinearen Federn), ist das Ergebnis</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mtext mathvariant="normal">Zustand am Ende von </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>B</mi><mi>k</mi></msub><mo>+</mo><mrow><mtext mathvariant="normal">lineare Lösung der eigenen Lasten am System von </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>B</mi><mi>k</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\text{Zustand am Ende von } B_k + \text{lineare Lösung der eigenen Lasten am System von } B_k ,
+</annotation></semantics></math></p>
+<p>gerechnet in einem Schritt. Das Protokoll vermerkt das.</p>
+<p><strong>Faktor auf den Bauablauf.</strong> Für die Tragfähigkeit
+braucht man denselben Ablauf mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>G</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>35</mn></mrow><annotation encoding="application/x-tex">\gamma_G = 1{,}35</annotation></semantics></math>.
+Im Dialog der Kombination kann deshalb ein Faktor auf alle Lasten des
+Bauablaufs angegeben werden. Der Bauablauf wird dann einmal mit diesem
+Faktor gerechnet und gesichert, alle Kombinationen mit demselben Faktor
+setzen dort fort. Beispiel (App-Test t30h, Zweifeldträger wie oben,
+Nutzlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math>
+kN/m am fertigen Träger):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>35</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>45</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>22</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>94</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">M_B = 1{,}35 \cdot (-45) + 1{,}5 \cdot (-22{,}5) = -94{,}5</annotation></semantics></math>
+kNm. Das gilt streng nur, solange alles linear ist; mit Kriechen oder
+Fließen läuft der vergrößerte Bauablauf tatsächlich mit den vergrößerten
+Lasten durch.</p>
+<p><strong>Theorie II. Ordnung.</strong> Schiefstellung und
+Stabvorverformungen hängen von der Gesamtlast ab. Dem gesicherten
+Bauablauf liegt die Imperfektion der jeweiligen Phase zugrunde, die
+Kombination setzt ihre eigene für ihren Teil an.</p>
+<p><strong>Dynamik.</strong> Eigenformen und Zeitverlauf mit einem
+Ausgangszustand aus dem Bauablauf rechnen mit dem System am Ende dieser
+Phase: Ausgebaute und noch nicht eingebaute Stäbe fehlen, Lager und
+Gelenke haben den Zustand dieser Phase. Kriechen wirkt nur im statischen
+Ausgangszustand; der dynamische Anteil rechnet mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>.</p>
+<h1 data-number="18" id="kriechen-und-schwinden"><span class="header-section-number">18</span> Kriechen und Schwinden</h1>
+<h2 data-number="18.1" id="kriechfunktion"><span class="header-section-number">18.1</span> Kriechfunktion</h2>
+<p>Beton verformt sich unter dauernder Spannung weiter (Kriechen) und
+verkürzt sich auch ohne Spannung (Schwinden). Für eine Spannung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>,
+die zum Betonalter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+aufgebracht wird, ist die Dehnung zur Zeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>σ</mi><mspace width="0.167em"></mspace><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>+</mo><mfrac><mrow><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>1</mn><mo>,</mo><mn>05</mn><mspace width="0.167em"></mspace><mi>E</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\varepsilon(t) = \sigma\,J(t,\tau), \qquad J(t,\tau) = \frac{1}{E(\tau)} + \frac{\varphi(t,\tau)}{1{,}05\,E} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
+heißt <strong>Kriechfunktion</strong>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\varphi(t,\tau)</annotation></semantics></math>
+ist die Kriechzahl. Nach EC 2 [13] ist sie auf den Tangentenmodul
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>c</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>05</mn><mspace width="0.167em"></mspace><msub><mi>E</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub></mrow><annotation encoding="application/x-tex">E_c = 1{,}05\,E_{cm}</annotation></semantics></math>
+bezogen; d2beam rechnet mit dem eingegebenen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><msub><mi>E</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub></mrow><annotation encoding="application/x-tex">E = E_{cm}</annotation></semantics></math>,
+deshalb steht
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">1{,}05</annotation></semantics></math>
+im Nenner. Ohne
+„<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E(t)</annotation></semantics></math>“
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>E</mi></mrow><annotation encoding="application/x-tex">E(\tau) = E</annotation></semantics></math>.</p>
+<p>Ändert sich die Spannung, werden die Zuwächse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_i</annotation></semantics></math>
+zu den Zeitpunkten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\tau_i</annotation></semantics></math>
+überlagert (Prinzip von Boltzmann), dazu kommt das Schwinden:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>ε</mi><mrow><mi>c</mi><mi>s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\varepsilon(t) = \sum_i \Delta\sigma_i\,J(t,\tau_i) + \varepsilon_{cs}(t) .
+</annotation></semantics></math></p>
+<p>Für Stäbe gilt dasselbe mit den Schnittgrößen: Dehnung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N/(EA)</annotation></semantics></math>,
+Krümmung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">M/(EI)</annotation></semantics></math>,
+Gleitung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V/(GA_s)</annotation></semantics></math>.</p>
+<h2 data-number="18.2" id="kriechzahl-und-schwindmaß-nach-ec-2"><span class="header-section-number">18.2</span> Kriechzahl und Schwindmaß nach
+EC 2</h2>
+<p>Die Betonparameter stehen am Querschnitt: Festigkeitsklasse
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">f_{ck}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><mo>=</mo><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mo>+</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">f_{cm} = f_{ck} + 8</annotation></semantics></math>
+N/mm²), Zementklasse (S, N, R), relative Luftfeuchte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">RH</annotation></semantics></math>
+in %, wirksame Dicke
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><msub><mi>A</mi><mi>c</mi></msub><mi>/</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">h_0 = 2A_c/u</annotation></semantics></math>
+in mm (beim Rechteck aus Breite und Höhe), Betonalter beim Einbau und
+Ende der Nachbehandlung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub><annotation encoding="application/x-tex">t_s</annotation></semantics></math>.
+Alle Zeiten sind Betonalter in Tagen. Der Einfluss der Temperatur (EC 2,
+B.10) ist nicht berücksichtigt.</p>
+<p><strong>Kriechzahl</strong> (EC 2, Anhang B):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>φ</mi><mrow><mi>R</mi><mi>H</mi></mrow></msub><mspace width="0.167em"></mspace><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>β</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>φ</mi><mrow><mi>R</mi><mi>H</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>R</mi><mi>H</mi><mi>/</mi><mn>100</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mspace width="0.167em"></mspace><mroot><msub><mi>h</mi><mn>0</mn></msub><mn>3</mn></mroot></mrow></mfrac><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><mo>≤</mo><mn>35</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>φ</mi><mrow><mi>R</mi><mi>H</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>R</mi><mi>H</mi><mi>/</mi><mn>100</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mspace width="0.167em"></mspace><mroot><msub><mi>h</mi><mn>0</mn></msub><mn>3</mn></mroot></mrow></mfrac><mspace width="0.167em"></mspace><msub><mi>α</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>α</mi><mn>2</mn></msub><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><mo>&gt;</mo><mn>35</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mn>16</mn><mo>,</mo><mn>8</mn></mrow><msqrt><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub></msqrt></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>+</mo><msubsup><mi>t</mi><mn>0</mn><mrow><mn>0</mn><mo>,</mo><mn>2</mn></mrow></msubsup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>β</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub></mrow><mrow><msub><mi>β</mi><mi>H</mi></msub><mo>+</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>0</mn><mo>,</mo><mn>3</mn></mrow></msup><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>β</mi><mi>H</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>012</mn><mspace width="0.167em"></mspace><mi>R</mi><mi>H</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>18</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>h</mi><mn>0</mn></msub><mo>+</mo><mn>250</mn><mspace width="0.167em"></mspace><msub><mi>α</mi><mn>3</mn></msub><mo>≤</mo><mn>1500</mn><mspace width="0.167em"></mspace><msub><mi>α</mi><mn>3</mn></msub><mo>,</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\varphi(t,t_0) &amp;= \varphi_{RH}\,\beta(f_{cm})\,\beta(t_0)\,\beta_c(t,t_0), \\
+\varphi_{RH} &amp;= 1 + \frac{1 - RH/100}{0{,}1\,\sqrt[3]{h_0}} \quad (f_{cm} \le 35), \qquad
+\varphi_{RH} = \left(1 + \frac{1 - RH/100}{0{,}1\,\sqrt[3]{h_0}}\,\alpha_1\right)\alpha_2 \quad (f_{cm} &gt; 35), \\
+\beta(f_{cm}) &amp;= \frac{16{,}8}{\sqrt{f_{cm}}}, \qquad
+\beta(t_0) = \frac{1}{0{,}1 + t_0^{0{,}2}}, \qquad
+\beta_c(t,t_0) = \left(\frac{t - t_0}{\beta_H + t - t_0}\right)^{0{,}3}, \\
+\beta_H &amp;= 1{,}5\,\left(1 + (0{,}012\,RH)^{18}\right) h_0 + 250\,\alpha_3 \le 1500\,\alpha_3 ,
+\end{aligned}
+</annotation></semantics></math></p>
+<p>mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>35</mn><mi>/</mi><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>0</mn><mo>,</mo><mn>7</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\alpha_1 = (35/f_{cm})^{0{,}7}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>35</mn><mi>/</mi><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>0</mn><mo>,</mo><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\alpha_2 = (35/f_{cm})^{0{,}2}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>3</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>35</mn><mi>/</mi><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>0</mn><mo>,</mo><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\alpha_3 = (35/f_{cm})^{0{,}5}</annotation></semantics></math>
+(für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><mo>≤</mo><mn>35</mn></mrow><annotation encoding="application/x-tex">f_{cm} \le 35</annotation></semantics></math>
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>3</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha_3 = 1</annotation></semantics></math>
+zu setzen). Die Zementklasse geht über ein wirksames Belastungsalter
+ein:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>←</mo><msub><mi>t</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mn>9</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><msubsup><mi>t</mi><mn>0</mn><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msubsup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1</mn><msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mi>α</mi></msup><mo>≥</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">t_0 \leftarrow t_0\,\big(9/(2 + t_0^{1{,}2}) + 1\big)^{\alpha} \ge 0{,}5</annotation></semantics></math>
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = -1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+für S, N, R.</p>
+<p><strong>Schwindmaß</strong> (EC 2, 3.1.4 und Anhang B):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>c</mi><mi>s</mi></mrow></msub><mo>=</mo><msub><mi>ε</mi><mrow><mi>c</mi><mi>d</mi></mrow></msub><mo>+</mo><msub><mi>ε</mi><mrow><mi>c</mi><mi>a</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\varepsilon_{cs} = \varepsilon_{cd} + \varepsilon_{ca}</annotation></semantics></math>
+aus Trocknungs- und autogenem Schwinden,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>ε</mi><mrow><mi>c</mi><mi>d</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>β</mi><mrow><mi>d</mi><mi>s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>k</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><msub><mi>ε</mi><mrow><mi>c</mi><mi>d</mi><mo>,</mo><mn>0</mn></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>β</mi><mrow><mi>d</mi><mi>s</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>s</mi></msub></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0</mn><mo>,</mo><mn>04</mn><mspace width="0.167em"></mspace><msqrt><msubsup><mi>h</mi><mn>0</mn><mn>3</mn></msubsup></msqrt></mrow></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>ε</mi><mrow><mi>c</mi><mi>d</mi><mo>,</mo><mn>0</mn></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0</mn><mo>,</mo><mn>85</mn><mrow><mo stretchy="true" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mn>220</mn><mo>+</mo><mn>110</mn><mspace width="0.167em"></mspace><msub><mi>α</mi><mrow><mi>d</mi><mi>s</mi><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>exp</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msub><mi>α</mi><mrow><mi>d</mi><mi>s</mi><mn>2</mn></mrow></msub><mspace width="0.167em"></mspace><mfrac><msub><mi>f</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><mn>10</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><mspace width="0.278em"></mspace><msub><mi>β</mi><mrow><mi>R</mi><mi>H</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>β</mi><mrow><mi>R</mi><mi>H</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>55</mn><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>R</mi><mi>H</mi></mrow><mn>100</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>3</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>ε</mi><mrow><mi>c</mi><mi>a</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>2</mn><msqrt><mi>t</mi></msqrt></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mn>2</mn><mo>,</mo><mn>5</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mo>−</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><mo>,</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\varepsilon_{cd}(t) &amp;= \beta_{ds}(t,t_s)\,k_h\,\varepsilon_{cd,0}, \qquad
+\beta_{ds} = \frac{t - t_s}{(t - t_s) + 0{,}04\,\sqrt{h_0^3}}, \\
+\varepsilon_{cd,0} &amp;= 0{,}85\left[(220 + 110\,\alpha_{ds1})\,\exp\!\left(-\alpha_{ds2}\,\frac{f_{cm}}{10}\right)\right]
+10^{-6}\;\beta_{RH}, \qquad \beta_{RH} = 1{,}55\left[1 - \left(\frac{RH}{100}\right)^3\right], \\
+\varepsilon_{ca}(t) &amp;= \left(1 - e^{-0{,}2\sqrt{t}}\right)\cdot 2{,}5\,(f_{ck} - 10)\cdot 10^{-6} ,
+\end{aligned}
+</annotation></semantics></math></p>
+<p>mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mrow><mi>d</mi><mi>s</mi><mn>1</mn></mrow></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\alpha_{ds1} = 3</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mrow><mi>d</mi><mi>s</mi><mn>2</mn></mrow></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">\alpha_{ds2} = 0{,}13</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">0{,}12</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">0{,}11</annotation></semantics></math>
+für S, N, R und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>h</mi></msub><annotation encoding="application/x-tex">k_h</annotation></semantics></math>
+aus der Tabelle 3.3 des EC 2 (1,0 bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>0</mn></msub><mo>≤</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">h_0 \le 100</annotation></semantics></math>
+mm bis 0,70 ab 500 mm, dazwischen linear). Für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">t = \infty</annotation></semantics></math>
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>c</mi></msub><mo>=</mo><msub><mi>β</mi><mrow><mi>d</mi><mi>s</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\beta_c = \beta_{ds} = 1</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mrow><mi>c</mi><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">\varepsilon_{ca}</annotation></semantics></math>
+der Endwert.</p>
+<p><strong>E-Modul abhängig vom Alter</strong> (Schalter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E(t)</annotation></semantics></math>,
+EC 2, 3.1.2):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>β</mi><mrow><mi>c</mi><mi>c</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>0</mn><mo>,</mo><mn>3</mn></mrow></msup><mspace width="0.167em"></mspace><msub><mi>E</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub></mrow><annotation encoding="application/x-tex">E_{cm}(t) = \beta_{cc}(t)^{0{,}3}\,E_{cm}</annotation></semantics></math>
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mrow><mi>c</mi><mi>c</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>exp</mi><mo>⁡</mo><mspace width="-0.167em"></mspace><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>s</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msqrt><mrow><mn>28</mn><mi>/</mi><mi>t</mi></mrow></msqrt><mo stretchy="false" form="postfix">)</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\beta_{cc}(t) = \exp\!\big(s\,(1 - \sqrt{28/t})\big)</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>38</mn></mrow><annotation encoding="application/x-tex">s = 0{,}38</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">0{,}25</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">0{,}20</annotation></semantics></math>
+für S, N, R.</p>
+<p><strong>Schwinden vor dem Einbau.</strong> Bei Fertigteilen ist ein
+Teil des Schwindens schon vor dem Einbau abgelaufen. Mit dem Schalter
+„Schwinden vor dem Einbau“ wird das bis dahin aufgelaufene Schwindmaß im
+ersten Zeitschritt mit angesetzt, sonst zählt nur das Schwinden ab dem
+Einbau.</p>
+<h2 data-number="18.3" id="verfahren-der-anfangsdehnungen"><span class="header-section-number">18.3</span> Verfahren der
+Anfangsdehnungen</h2>
+<p>d2beam rechnet in <strong>Zeitschritten</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>n</mi></msub><mo>→</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">t_n \to t_{n+1}</annotation></semantics></math>
+und behandelt Kriechen und Schwinden als <strong>Vordehnungen</strong>
+(Anfangsdehnungen), genau wie eine Temperaturdehnung (Abschnitt 7.5). Je
+Stab werden dazu die Zuwächse der Schnittgrößen mit ihrem Betonalter
+gespeichert, die Spannungsgeschichte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>τ</mi><mi>i</mi></msub><mo>,</mo><mi mathvariant="normal">Δ</mi><msub><mi>N</mi><mi>i</mi></msub><mo>,</mo><mi mathvariant="normal">Δ</mi><msub><mi>V</mi><mi>i</mi></msub><mo>,</mo><mi mathvariant="normal">Δ</mi><msub><mi>M</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\tau_i, \Delta N_i, \Delta V_i, \Delta M_i)</annotation></semantics></math>.</p>
+<p>Im Zeitschritt wächst die Kriechzahl jedes Zuwachses um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>φ</mi><mi>i</mi></msub><mo>=</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">[</mo><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>,</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">]</mo><mi>/</mi><mn>1</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">\Delta\varphi_i = \big[\varphi(t_{n+1},\tau_i) - \varphi(t_n,\tau_i)\big]/1{,}05</annotation></semantics></math>.
+Daraus folgen die Zuwächse der Vordehnung, Vorgleitung und
+Vorkrümmung</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>ε</mi><mn>0</mn></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><mi mathvariant="normal">Δ</mi><msub><mi>N</mi><mi>i</mi></msub></mrow><mrow><mi>E</mi><mi>A</mi></mrow></mfrac><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>φ</mi><mi>i</mi></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><msub><mi>ε</mi><mrow><mi>c</mi><mi>s</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>γ</mi><mn>0</mn></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><mi mathvariant="normal">Δ</mi><msub><mi>V</mi><mi>i</mi></msub></mrow><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow></mfrac><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>φ</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>κ</mi><mn>0</mn></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><mi mathvariant="normal">Δ</mi><msub><mi>M</mi><mi>i</mi></msub></mrow><mrow><mi>E</mi><mi>I</mi></mrow></mfrac><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>φ</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta\varepsilon_0 = \sum_i \frac{\Delta N_i}{EA}\,\Delta\varphi_i + \Delta\varepsilon_{cs}, \qquad
+\Delta\gamma_0 = \sum_i \frac{\Delta V_i}{GA_s}\,\Delta\varphi_i, \qquad
+\Delta\kappa_0 = \sum_i \frac{\Delta M_i}{EI}\,\Delta\varphi_i .
+</annotation></semantics></math></p>
+<p>Die Geschichte wird an drei Stellen je Abschnitt gespeichert (Anfang,
+Mitte, Ende; Abschnitte zwischen Einzellasten), die Vordehnungen
+verlaufen also quadratisch. Das passt zum parabelförmigen Moment unter
+Streckenlast.</p>
+<p>Aus den Vordehnungen werden wie bei der Temperatur
+<strong>Volleinspanngrößen</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐫</mi><annotation encoding="application/x-tex">\mathbf{r}</annotation></semantics></math>
+gebildet. Dazu wird der links eingespannte Kragarm gedanklich frei
+verformt,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>x</mi></msubsup><msub><mi>ε</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>ξ</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>x</mi></msubsup><msub><mi>κ</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>ξ</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><msubsup><mo>∫</mo><mn>0</mn><mi>x</mi></msubsup><mi>φ</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>ξ</mi><mo>+</mo><msubsup><mo>∫</mo><mn>0</mn><mi>x</mi></msubsup><msub><mi>γ</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>ξ</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+u(x) = \int_0^x \varepsilon_0\,d\xi, \qquad \varphi(x) = \int_0^x \kappa_0\,d\xi, \qquad
+w(x) = -\int_0^x \varphi\,d\xi + \int_0^x \gamma_0\,d\xi ,
+</annotation></semantics></math></p>
+<p>(abschnittsweise exakt integriert) und das freie Ende mit der
+Steifigkeitsmatrix zurückgestellt:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐫</mi><mo>=</mo><mi>−</mi><mi>𝐤</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><msub><mi>u</mi><mi>L</mi></msub><mo>,</mo><msub><mi>w</mi><mi>L</mi></msub><mo>,</mo><msub><mi>φ</mi><mi>L</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{r} = -\mathbf{k}\,[0, 0, 0, u_L, w_L, \varphi_L]^T</annotation></semantics></math>.
+Die Verformung im Stab ist die Kragarmverformung minus dieser
+Rückstellung mit den Ansatzfunktionen (Abschnitt 4.4).</p>
+<p>Fachwerkstäbe kriechen ebenso, nur mit der Normalkraft und einer
+gleichmäßigen Vordehnung.</p>
+<h2 data-number="18.4" id="der-laufende-zeitschritt"><span class="header-section-number">18.4</span> Der laufende Zeitschritt</h2>
+<p>Auch der Zuwachs der Schnittgrößen <strong>im</strong> laufenden
+Schritt kriecht schon, sonst hinge das Ergebnis stark von der
+Schrittweite ab. d2beam setzt ihn ab der Schrittmitte an
+(Mittelpunktregel nach Bažant [14]) mit</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>φ</mi><mi>h</mi></msub><mo>=</mo><mfrac><mrow><mi>φ</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="0.222em"></mspace><msqrt><mrow><msub><mi>t</mi><mi>n</mi></msub><mspace width="0.167em"></mspace><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></msqrt><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><mrow><mn>1</mn><mo>,</mo><mn>05</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\varphi_h = \frac{\varphi\big(t_{n+1},\ \sqrt{t_n\,t_{n+1}}\big)}{1{,}05} .
+</annotation></semantics></math></p>
+<p>Sind
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐒</mi><annotation encoding="application/x-tex">\mathbf{S}</annotation></semantics></math>
+die Stabendkräfte am Ende und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐒</mi><mi>n</mi></msub><annotation encoding="application/x-tex">\mathbf{S}_n</annotation></semantics></math>
+am Anfang des Schritts, setzt sich die Verformung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐞</mi><annotation encoding="application/x-tex">\mathbf{e}</annotation></semantics></math>
+des Stabes aus dem elastischen Anteil, den Vordehnungen und dem Kriechen
+des Zuwachses zusammen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐞</mi><mo>=</mo><msup><mi>𝐤</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>𝐒</mi><mo>−</mo><mi>𝐫</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><msup><mi>𝐤</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>𝐒</mi><mo>−</mo><msub><mi>𝐒</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><mi>𝐒</mi><mo>=</mo><mfrac><mrow><mi>𝐤</mi><mspace width="0.167em"></mspace><mi>𝐞</mi><mo>+</mo><mi>𝐫</mi><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐒</mi><mi>n</mi></msub></mrow><mrow><mn>1</mn><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{e} = \mathbf{k}^{-1}(\mathbf{S} - \mathbf{r}) + \varphi_h\,\mathbf{k}^{-1}(\mathbf{S} - \mathbf{S}_n)
+\quad\Rightarrow\quad
+\mathbf{S} = \frac{\mathbf{k}\,\mathbf{e} + \mathbf{r} + \varphi_h\,\mathbf{S}_n}{1 + \varphi_h} .
+</annotation></semantics></math></p>
+<p>Der Stab wirkt im Schritt also mit dem <strong>effektiven
+Modul</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E/(1 + \varphi_h)</annotation></semantics></math>;
+seine Tangentensteifigkeit ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐤</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{k}/(1 + \varphi_h)</annotation></semantics></math>.
+Gelöst wird in der normalen Newton-Iteration. Nach der Konvergenz geht
+der Zuwachs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐒</mi><mo>−</mo><msub><mi>𝐒</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{S} - \mathbf{S}_n</annotation></semantics></math>
+mit dem Alter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msub><mi>t</mi><mi>n</mi></msub><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{t_n t_{n+1}}</annotation></semantics></math>
+in die Spannungsgeschichte ein, und sein Kriechen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>φ</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>𝐒</mi><mo>−</mo><msub><mi>𝐒</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\varphi_h\,(\mathbf{S} - \mathbf{S}_n)</annotation></semantics></math>
+wird zu den Vordehnungen addiert. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E(t)</annotation></semantics></math>
+kommt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>/</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><msqrt><mrow><msub><mi>t</mi><mi>n</mi></msub><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></msqrt><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">E/E(\sqrt{t_n t_{n+1}}) - 1</annotation></semantics></math>
+zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>h</mi></msub><annotation encoding="application/x-tex">\varphi_h</annotation></semantics></math>
+hinzu.</p>
+<h2 data-number="18.5" id="zeitschritte"><span class="header-section-number">18.5</span> Zeitschritte</h2>
+<p>Die Schritte werden so gewählt, dass</p>
+<ul>
+<li>die Kriechzahl der Spannungen aus Lasten und Systemänderungen je
+Schritt höchstens um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>φ</mi></mrow><annotation encoding="application/x-tex">\Delta\varphi</annotation></semantics></math>
+wächst (Eingabe, z. B. 0,1), und</li>
+<li>das Betonalter je Schritt höchstens um 50 % wächst.</li>
+</ul>
+<p>Die Schritte werden damit am Anfang kurz und später lang (etwa
+logarithmisch). Bei „bis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">t = \infty</annotation></semantics></math>“
+fragt die Rechnung vor jedem Schritt jeden Betonstab, wie viel Kriechen
+und Schwinden noch aussteht. Ist es überall höchstens
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><annotation encoding="application/x-tex">10^{-3}</annotation></semantics></math>,
+geht der letzte Schritt auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">t = \infty</annotation></semantics></math>.</p>
+<p>Die Ausgabe zeigt die Zeitschritte in der Tabelle der Laststeigerung
+und die Kontrollverschiebung über der Zeit (Achse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>log</mi><mo>⁡</mo><mn>10</mn></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log_{10}(1 + t)</annotation></semantics></math>).</p>
+<h2 data-number="18.6" id="beispiele"><span class="header-section-number">18.6</span> Beispiele</h2>
+<p><strong>Konstante Spannung</strong> (App-Test t31a). Einfeldträger 9
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>/</mi><mi>h</mi><mo>=</mo><mn>25</mn><mi>/</mi><mn>40</mn></mrow><annotation encoding="application/x-tex">b/h = 25/40</annotation></semantics></math>
+cm, C20/25,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>H</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">RH = 50</annotation></semantics></math>
+%,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>0</mn></msub><mo>=</mo><mn>153</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">h_0 = 153{,}8</annotation></semantics></math>
+mm, Einzellast 30 kN in Feldmitte, belastet mit 10 Tagen, nach 50
+Jahren. Bei konstanter Spannung gilt einfach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>w</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>1</mn><mo>,</mo><mn>05</mn><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w(t) = w_0\,\big(1 + \varphi(t,t_0)/1{,}05\big)</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>11</mn><mo>,</mo><mn>405</mn><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mn>3</mn><mo>,</mo><mn>6144</mn></mrow><mrow><mn>1</mn><mo>,</mo><mn>05</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>50</mn><mo>,</mo><mn>66</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w = 11{,}405 \cdot \left(1 + \frac{3{,}6144}{1{,}05}\right) = 50{,}66\ \mathrm{mm} .
+</annotation></semantics></math></p>
+<p>d2beam trifft das unabhängig von der Zahl der Zeitschritte, weil sich
+die Spannung nicht ändert.</p>
+<p><strong>Relaxation</strong> (App-Test t31c2). Eine Stütze wird mit 7
+Tagen durch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">P = 1000</annotation></semantics></math>
+kN zusammengedrückt, danach wird der Kopf festgehalten. Die Kraft baut
+sich durch Kriechen ab. Die genaue Lösung ist eine
+Volterra-Integralgleichung, in Python mit sehr feinen Schritten gelöst
+(<code>scripts/apptest/nachrechnung/t31_nachrechnung.py</code>): nach 50
+Jahren bleiben 124,49 kN. d2beam liefert mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>φ</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta\varphi \le 0{,}1</annotation></semantics></math>
+den Wert 124,03 kN, mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>φ</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>01</mn></mrow><annotation encoding="application/x-tex">\Delta\varphi \le 0{,}01</annotation></semantics></math>
+den Wert 124,47 kN.</p>
+<p>Weitere Vergleiche mit der Masterarbeit, auf der das Verfahren
+aufbaut, und mit SOFiSTiK stehen in den App-Tests t31 (u. a.
+Zweifeldträger mit Systemwechsel nach 30 Tagen:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mn>68</mn><mo>,</mo><mn>26</mn></mrow><annotation encoding="application/x-tex">M_B = -68{,}26</annotation></semantics></math>
+kNm, SOFiSTiK
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>69</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-69{,}0</annotation></semantics></math>
+kNm).</p>
+<h1 data-number="19" id="umhüllende"><span class="header-section-number">19</span> Umhüllende</h1>
+<h2 data-number="19.1" id="bildung"><span class="header-section-number">19.1</span> Bildung</h2>
+<p>Eine <strong>Umhüllende</strong> zeigt je Stelle den größten und den
+kleinsten Wert aus mehreren Kombinationen, jeweils mit der
+<strong>maßgebenden Kombination</strong>. d2beam bildet sie für „alle
+Kombinationen“ und für die Umhüllenden, die du im Tab Kombinationen mit
+Bezeichnung und Liste anlegst (z. B. „1-4; 7“ oder „B1-B6“ für
+Bauphasen).</p>
+<p>Die Umhüllende wird nicht neu gerechnet, sondern aus den
+Zustandslinien der Kombinationen gebildet (<code>huelle_element</code>
+in <code>umhuellende.ts</code>):</p>
+<ol type="1">
+<li>Je Element werden die Stellen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+aller Kombinationen vereinigt. Jede Kombination hat Stützstellen an den
+Teilungspunkten und zusätzliche Stellen an ihren Extremwerten und
+Einzellasten.</li>
+<li>Zwischen ihren Stellen wird jede Kombination linear interpoliert. An
+einem Sprung (zwei Werte an derselben Stelle, z. B. unter einer
+Einzellast) gelten linker und rechter Grenzwert getrennt.</li>
+<li>An jeder Stelle werden Größt- und Kleinstwert mit der zugehörigen
+Kombination bestimmt. Bei Gleichstand (bis auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><annotation encoding="application/x-tex">10^{-9}</annotation></semantics></math>
+relativ) gilt die erste Kombination.</li>
+</ol>
+<p>Stäbe, die in einer Bauphase nicht eingebaut sind, zählen in dieser
+Phase nicht mit.</p>
+<p><strong>Warum nicht nur die Endwerte?</strong> Die maßgebende
+Kombination wechselt entlang des Stabes. Die Umhüllende ist deshalb im
+Allgemeinen keine Zustandslinie einer einzelnen Kombination, und ihr
+Extremwert im Feld kann zu einer anderen Kombination gehören als die
+Werte an den Enden.</p>
+<figure>
+<img role="img" aria-label="Bild 19.1: Umhüllende der Momente eines Zweifeldträgers aus drei Kombinationen" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MjAiIGhlaWdodD0iMzgwIiB2aWV3Qm94PSIwIDAgODIwIDM4MCI+CjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IndoaXRlIi8+CjxsaW5lIHgxPSI4MC4wIiB5MT0iNzAuMCIgeDI9Ijc0MC4wIiB5Mj0iNzAuMCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxwYXRoIGQ9Ik0gNzAgODYgTCA4MCA3MCBMIDkwIDg2IFoiIGZpbGw9IndoaXRlIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGQ9Ik0gNDAwLjAgODYgTCA0MTAuMCA3MCBMIDQyMC4wIDg2IFoiIGZpbGw9IndoaXRlIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGQ9Ik0gNzMwIDg2IEwgNzQwIDcwIEwgNzUwIDg2IFoiIGZpbGw9IndoaXRlIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+Cjx0ZXh0IHg9IjI0NS4wIiB5PSI1Mi4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM4MDgwODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPkwgPSA2IG08L3RleHQ+Cjx0ZXh0IHg9IjU3NS4wIiB5PSI1Mi4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM4MDgwODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPkwgPSA2IG08L3RleHQ+CjxsaW5lIHgxPSI4MC4wIiB5MT0iMjA1LjAiIHgyPSI3NDAuMCIgeTI9IjIwNS4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBhdGggZD0iTSA4MC4wIDIwNS4wIEwgODIuOCAyMDcuMiBMIDg1LjUgMjA5LjQgTCA4OC4yIDIxMS41IEwgOTEuMCAyMTMuNSBMIDkzLjggMjE1LjUgTCA5Ni41IDIxNy41IEwgOTkuMiAyMTkuNCBMIDEwMi4wIDIyMS4yIEwgMTA0LjggMjIzLjAgTCAxMDcuNSAyMjQuOCBMIDExMC4yIDIyNi41IEwgMTEzLjAgMjI4LjIgTCAxMTUuOCAyMjkuOCBMIDExOC41IDIzMS4zIEwgMTIxLjIgMjMyLjggTCAxMjQuMCAyMzQuMyBMIDEyNi44IDIzNS43IEwgMTI5LjUgMjM3LjEgTCAxMzIuMiAyMzguNCBMIDEzNS4wIDIzOS43IEwgMTM3LjggMjQwLjkgTCAxNDAuNSAyNDIuMCBMIDE0My4yIDI0My4xIEwgMTQ2LjAgMjQ0LjIgTCAxNDguOCAyNDUuMiBMIDE1MS41IDI0Ni4yIEwgMTU0LjIgMjQ3LjEgTCAxNTcuMCAyNDguMCBMIDE1OS44IDI0OC44IEwgMTYyLjUgMjQ5LjYgTCAxNjUuMiAyNTAuMyBMIDE2OC4wIDI1MC45IEwgMTcwLjggMjUxLjYgTCAxNzMuNSAyNTIuMSBMIDE3Ni4yIDI1Mi42IEwgMTc5LjAgMjUzLjEgTCAxODEuOCAyNTMuNSBMIDE4NC41IDI1My45IEwgMTg3LjIgMjU0LjIgTCAxOTAuMCAyNTQuNSBMIDE5Mi44IDI1NC43IEwgMTk1LjUgMjU0LjkgTCAxOTguMiAyNTUuMCBMIDIwMS4wIDI1NS4xIEwgMjAzLjggMjU1LjEgTCAyMDYuNSAyNTUuMSBMIDIwOS4yIDI1NS4wIEwgMjEyLjAgMjU0LjkgTCAyMTQuOCAyNTQuNyBMIDIxNy41IDI1NC41IEwgMjIwLjIgMjU0LjIgTCAyMjMuMCAyNTMuOSBMIDIyNS44IDI1My41IEwgMjI4LjUgMjUzLjEgTCAyMzEuMiAyNTIuNiBMIDIzNC4wIDI1Mi4xIEwgMjM2LjggMjUxLjYgTCAyMzkuNSAyNTAuOSBMIDI0Mi4zIDI1MC4zIEwgMjQ1LjAgMjQ5LjYgTCAyNDcuNyAyNDguOCBMIDI1MC41IDI0OC4wIEwgMjUzLjIgMjQ3LjEgTCAyNTYuMCAyNDYuMiBMIDI1OC44IDI0NS4yIEwgMjYxLjUgMjQ0LjIgTCAyNjQuMiAyNDMuMSBMIDI2Ny4wIDI0Mi4wIEwgMjY5LjggMjQwLjkgTCAyNzIuNSAyMzkuNyBMIDI3NS4yIDIzOC40IEwgMjc4LjAgMjM3LjEgTCAyODAuOCAyMzUuNyBMIDI4My41IDIzNC4zIEwgMjg2LjIgMjMyLjggTCAyODkuMCAyMzEuMyBMIDI5MS44IDIyOS44IEwgMjk0LjUgMjI4LjIgTCAyOTcuMiAyMjYuNSBMIDMwMC4wIDIyNC44IEwgMzAyLjggMjIzLjAgTCAzMDUuNSAyMjEuMiBMIDMwOC4yIDIxOS40IEwgMzExLjAgMjE3LjUgTCAzMTMuOCAyMTUuNSBMIDMxNi41IDIxMy41IEwgMzE5LjIgMjExLjUgTCAzMjIuMCAyMDkuNCBMIDMyNC44IDIwNy4yIEwgMzI3LjUgMjA1LjAgTCAzMzAuMiAyMDIuNyBMIDMzMy4wIDIwMC40IEwgMzM1LjggMTk4LjEgTCAzMzguNSAxOTUuNyBMIDM0MS4yIDE5My4yIEwgMzQ0LjAgMTkwLjcgTCAzNDYuNyAxODguMiBMIDM0OS41IDE4NS42IEwgMzUyLjIgMTgyLjkgTCAzNTUuMCAxODAuMiBMIDM1Ny44IDE3Ny41IEwgMzYwLjUgMTc0LjcgTCAzNjMuMyAxNzEuOSBMIDM2Ni4wIDE2OS4wIEwgMzY4LjggMTY2LjAgTCAzNzEuNSAxNjMuMCBMIDM3NC4yIDE2MC4wIEwgMzc3LjAgMTU2LjkgTCAzNzkuOCAxNTMuNyBMIDM4Mi41IDE1MC42IEwgMzg1LjIgMTQ3LjMgTCAzODguMCAxNDQuMCBMIDM5MC44IDE0MC43IEwgMzkzLjUgMTM3LjMgTCAzOTYuMiAxMzMuOCBMIDM5OS4wIDEzMC40IEwgNDAxLjcgMTI2LjggTCA0MDQuNSAxMjMuMiBMIDQwNy4yIDExOS42IEwgNDEwLjAgMTE1LjkgTCA0MTIuOCAxMTkuNiBMIDQxNS41IDEyMy4yIEwgNDE4LjMgMTI2LjggTCA0MjEuMCAxMzAuNCBMIDQyMy44IDEzMy44IEwgNDI2LjUgMTM3LjMgTCA0MjkuMiAxNDAuNyBMIDQzMi4wIDE0NC4wIEwgNDM0LjggMTQ3LjMgTCA0MzcuNSAxNTAuNiBMIDQ0MC4yIDE1My43IEwgNDQzLjAgMTU2LjkgTCA0NDUuOCAxNjAuMCBMIDQ0OC41IDE2My4wIEwgNDUxLjIgMTY2LjAgTCA0NTQuMCAxNjkuMCBMIDQ1Ni44IDE3MS45IEwgNDU5LjUgMTc0LjcgTCA0NjIuMiAxNzcuNSBMIDQ2NS4wIDE4MC4yIEwgNDY3LjggMTgyLjkgTCA0NzAuNSAxODUuNiBMIDQ3My4yIDE4OC4yIEwgNDc2LjAgMTkwLjcgTCA0NzguOCAxOTMuMiBMIDQ4MS41IDE5NS43IEwgNDg0LjIgMTk4LjEgTCA0ODcuMCAyMDAuNCBMIDQ4OS44IDIwMi43IEwgNDkyLjUgMjA1LjAgTCA0OTUuMiAyMDcuMiBMIDQ5OC4wIDIwOS40IEwgNTAwLjggMjExLjUgTCA1MDMuNSAyMTMuNSBMIDUwNi4yIDIxNS41IEwgNTA5LjAgMjE3LjUgTCA1MTEuOCAyMTkuNCBMIDUxNC41IDIyMS4yIEwgNTE3LjIgMjIzLjAgTCA1MjAuMCAyMjQuOCBMIDUyMi44IDIyNi41IEwgNTI1LjUgMjI4LjIgTCA1MjguMiAyMjkuOCBMIDUzMS4wIDIzMS4zIEwgNTMzLjggMjMyLjggTCA1MzYuNSAyMzQuMyBMIDUzOS4yIDIzNS43IEwgNTQyLjAgMjM3LjEgTCA1NDQuOCAyMzguNCBMIDU0Ny41IDIzOS43IEwgNTUwLjIgMjQwLjkgTCA1NTMuMCAyNDIuMCBMIDU1NS44IDI0My4xIEwgNTU4LjUgMjQ0LjIgTCA1NjEuMiAyNDUuMiBMIDU2NC4wIDI0Ni4yIEwgNTY2LjggMjQ3LjEgTCA1NjkuNSAyNDguMCBMIDU3Mi4yIDI0OC44IEwgNTc1LjAgMjQ5LjYgTCA1NzcuOCAyNTAuMyBMIDU4MC41IDI1MC45IEwgNTgzLjIgMjUxLjYgTCA1ODYuMCAyNTIuMSBMIDU4OC44IDI1Mi42IEwgNTkxLjUgMjUzLjEgTCA1OTQuMiAyNTMuNSBMIDU5Ny4wIDI1My45IEwgNTk5LjcgMjU0LjIgTCA2MDIuNSAyNTQuNSBMIDYwNS4zIDI1NC43IEwgNjA4LjAgMjU0LjkgTCA2MTAuOCAyNTUuMCBMIDYxMy41IDI1NS4xIEwgNjE2LjIgMjU1LjEgTCA2MTkuMCAyNTUuMSBMIDYyMS44IDI1NS4wIEwgNjI0LjUgMjU0LjkgTCA2MjcuMiAyNTQuNyBMIDYzMC4wIDI1NC41IEwgNjMyLjggMjU0LjIgTCA2MzUuNSAyNTMuOSBMIDYzOC4yIDI1My41IEwgNjQxLjAgMjUzLjEgTCA2NDMuOCAyNTIuNiBMIDY0Ni41IDI1Mi4xIEwgNjQ5LjIgMjUxLjYgTCA2NTIuMCAyNTAuOSBMIDY1NC43IDI1MC4zIEwgNjU3LjUgMjQ5LjYgTCA2NjAuMyAyNDguOCBMIDY2My4wIDI0OC4wIEwgNjY1LjggMjQ3LjEgTCA2NjguNSAyNDYuMiBMIDY3MS4yIDI0NS4yIEwgNjc0LjAgMjQ0LjIgTCA2NzYuOCAyNDMuMSBMIDY3OS41IDI0Mi4wIEwgNjgyLjIgMjQwLjkgTCA2ODUuMCAyMzkuNyBMIDY4Ny44IDIzOC40IEwgNjkwLjUgMjM3LjEgTCA2OTMuMiAyMzUuNyBMIDY5Ni4wIDIzNC4zIEwgNjk4LjggMjMyLjggTCA3MDEuNSAyMzEuMyBMIDcwNC4yIDIyOS44IEwgNzA3LjAgMjI4LjIgTCA3MDkuNyAyMjYuNSBMIDcxMi41IDIyNC44IEwgNzE1LjMgMjIzLjAgTCA3MTguMCAyMjEuMiBMIDcyMC44IDIxOS40IEwgNzIzLjUgMjE3LjUgTCA3MjYuMiAyMTUuNSBMIDcyOS4wIDIxMy41IEwgNzMxLjggMjExLjUgTCA3MzQuNSAyMDkuNCBMIDczNy4yIDIwNy4yIEwgNzQwLjAgMjA1LjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzgwODA4MCIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1kYXNoYXJyYXk9IjUsNCIvPgo8cGF0aCBkPSJNIDgwLjAgMjA1LjAgTCA4Mi44IDIwNy40IEwgODUuNSAyMDkuOCBMIDg4LjIgMjEyLjIgTCA5MS4wIDIxNC40IEwgOTMuOCAyMTYuNyBMIDk2LjUgMjE4LjkgTCA5OS4yIDIyMS4wIEwgMTAyLjAgMjIzLjEgTCAxMDQuOCAyMjUuMSBMIDEwNy41IDIyNy4xIEwgMTEwLjIgMjI5LjEgTCAxMTMuMCAyMzEuMCBMIDExNS44IDIzMi44IEwgMTE4LjUgMjM0LjYgTCAxMjEuMiAyMzYuMyBMIDEyNC4wIDIzOC4wIEwgMTI2LjggMjM5LjcgTCAxMjkuNSAyNDEuMyBMIDEzMi4yIDI0Mi44IEwgMTM1LjAgMjQ0LjMgTCAxMzcuOCAyNDUuNyBMIDE0MC41IDI0Ny4xIEwgMTQzLjIgMjQ4LjUgTCAxNDYuMCAyNDkuOCBMIDE0OC44IDI1MS4wIEwgMTUxLjUgMjUyLjIgTCAxNTQuMiAyNTMuNCBMIDE1Ny4wIDI1NC41IEwgMTU5LjggMjU1LjUgTCAxNjIuNSAyNTYuNSBMIDE2NS4yIDI1Ny41IEwgMTY4LjAgMjU4LjQgTCAxNzAuOCAyNTkuMiBMIDE3My41IDI2MC4wIEwgMTc2LjIgMjYwLjggTCAxNzkuMCAyNjEuNSBMIDE4MS44IDI2Mi4xIEwgMTg0LjUgMjYyLjcgTCAxODcuMiAyNjMuMyBMIDE5MC4wIDI2My44IEwgMTkyLjggMjY0LjIgTCAxOTUuNSAyNjQuNiBMIDE5OC4yIDI2NS4wIEwgMjAxLjAgMjY1LjMgTCAyMDMuOCAyNjUuNiBMIDIwNi41IDI2NS44IEwgMjA5LjIgMjY1LjkgTCAyMTIuMCAyNjYuMCBMIDIxNC44IDI2Ni4xIEwgMjE3LjUgMjY2LjEgTCAyMjAuMiAyNjYuMSBMIDIyMy4wIDI2Ni4wIEwgMjI1LjggMjY1LjggTCAyMjguNSAyNjUuNiBMIDIzMS4yIDI2NS40IEwgMjM0LjAgMjY1LjEgTCAyMzYuOCAyNjQuOCBMIDIzOS41IDI2NC40IEwgMjQyLjMgMjY0LjAgTCAyNDUuMCAyNjMuNSBMIDI0Ny43IDI2Mi45IEwgMjUwLjUgMjYyLjQgTCAyNTMuMiAyNjEuNyBMIDI1Ni4wIDI2MS4wIEwgMjU4LjggMjYwLjMgTCAyNjEuNSAyNTkuNSBMIDI2NC4yIDI1OC43IEwgMjY3LjAgMjU3LjggTCAyNjkuOCAyNTYuOSBMIDI3Mi41IDI1NS45IEwgMjc1LjIgMjU0LjkgTCAyNzguMCAyNTMuOCBMIDI4MC44IDI1Mi43IEwgMjgzLjUgMjUxLjUgTCAyODYuMiAyNTAuMiBMIDI4OS4wIDI0OS4wIEwgMjkxLjggMjQ3LjYgTCAyOTQuNSAyNDYuMyBMIDI5Ny4yIDI0NC44IEwgMzAwLjAgMjQzLjQgTCAzMDIuOCAyNDEuOCBMIDMwNS41IDI0MC4zIEwgMzA4LjIgMjM4LjYgTCAzMTEuMCAyMzcuMCBMIDMxMy44IDIzNS4yIEwgMzE2LjUgMjMzLjUgTCAzMTkuMiAyMzEuNiBMIDMyMi4wIDIyOS44IEwgMzI0LjggMjI3LjkgTCAzMjcuNSAyMjUuOSBMIDMzMC4yIDIyMy45IEwgMzMzLjAgMjIxLjggTCAzMzUuOCAyMTkuNyBMIDMzOC41IDIxNy41IEwgMzQxLjIgMjE1LjMgTCAzNDQuMCAyMTMuMCBMIDM0Ni43IDIxMC43IEwgMzQ5LjUgMjA4LjMgTCAzNTIuMiAyMDUuOSBMIDM1NS4wIDIwMy41IEwgMzU3LjggMjAwLjkgTCAzNjAuNSAxOTguNCBMIDM2My4zIDE5NS44IEwgMzY2LjAgMTkzLjEgTCAzNjguOCAxOTAuNCBMIDM3MS41IDE4Ny42IEwgMzc0LjIgMTg0LjggTCAzNzcuMCAxODEuOSBMIDM3OS44IDE3OS4wIEwgMzgyLjUgMTc2LjEgTCAzODUuMiAxNzMuMSBMIDM4OC4wIDE3MC4wIEwgMzkwLjggMTY2LjkgTCAzOTMuNSAxNjMuNyBMIDM5Ni4yIDE2MC41IEwgMzk5LjAgMTU3LjMgTCA0MDEuNyAxNTQuMCBMIDQwNC41IDE1MC42IEwgNDA3LjIgMTQ3LjIgTCA0MTAuMCAxNDMuNyBMIDQxMi44IDE0NS40IEwgNDE1LjUgMTQ3LjAgTCA0MTguMyAxNDguNSBMIDQyMS4wIDE1MC4xIEwgNDIzLjggMTUxLjYgTCA0MjYuNSAxNTMuMiBMIDQyOS4yIDE1NC43IEwgNDMyLjAgMTU2LjEgTCA0MzQuOCAxNTcuNiBMIDQzNy41IDE1OS4xIEwgNDQwLjIgMTYwLjUgTCA0NDMuMCAxNjEuOSBMIDQ0NS44IDE2My4zIEwgNDQ4LjUgMTY0LjcgTCA0NTEuMiAxNjYuMCBMIDQ1NC4wIDE2Ny40IEwgNDU2LjggMTY4LjcgTCA0NTkuNSAxNzAuMCBMIDQ2Mi4yIDE3MS4zIEwgNDY1LjAgMTcyLjUgTCA0NjcuOCAxNzMuOCBMIDQ3MC41IDE3NS4wIEwgNDczLjIgMTc2LjIgTCA0NzYuMCAxNzcuNCBMIDQ3OC44IDE3OC41IEwgNDgxLjUgMTc5LjcgTCA0ODQuMiAxODAuOCBMIDQ4Ny4wIDE4MS45IEwgNDg5LjggMTgzLjAgTCA0OTIuNSAxODQuMSBMIDQ5NS4yIDE4NS4yIEwgNDk4LjAgMTg2LjIgTCA1MDAuOCAxODcuMiBMIDUwMy41IDE4OC4yIEwgNTA2LjIgMTg5LjIgTCA1MDkuMCAxOTAuMiBMIDUxMS44IDE5MS4xIEwgNTE0LjUgMTkyLjEgTCA1MTcuMiAxOTMuMCBMIDUyMC4wIDE5My45IEwgNTIyLjggMTk0LjcgTCA1MjUuNSAxOTUuNiBMIDUyOC4yIDE5Ni40IEwgNTMxLjAgMTk3LjIgTCA1MzMuOCAxOTguMCBMIDUzNi41IDE5OC44IEwgNTM5LjIgMTk5LjYgTCA1NDIuMCAyMDAuMyBMIDU0NC44IDIwMS4wIEwgNTQ3LjUgMjAxLjggTCA1NTAuMiAyMDIuNCBMIDU1My4wIDIwMy4xIEwgNTU1LjggMjAzLjggTCA1NTguNSAyMDQuNCBMIDU2MS4yIDIwNS4wIEwgNTY0LjAgMjA1LjYgTCA1NjYuOCAyMDYuMiBMIDU2OS41IDIwNi43IEwgNTcyLjIgMjA3LjMgTCA1NzUuMCAyMDcuOCBMIDU3Ny44IDIwOC4zIEwgNTgwLjUgMjA4LjggTCA1ODMuMiAyMDkuMiBMIDU4Ni4wIDIwOS43IEwgNTg4LjggMjEwLjEgTCA1OTEuNSAyMTAuNSBMIDU5NC4yIDIxMC45IEwgNTk3LjAgMjExLjMgTCA1OTkuNyAyMTEuNiBMIDYwMi41IDIxMi4wIEwgNjA1LjMgMjEyLjMgTCA2MDguMCAyMTIuNiBMIDYxMC44IDIxMi45IEwgNjEzLjUgMjEzLjEgTCA2MTYuMiAyMTMuNCBMIDYxOS4wIDIxMy42IEwgNjIxLjggMjEzLjggTCA2MjQuNSAyMTQuMCBMIDYyNy4yIDIxNC4xIEwgNjMwLjAgMjE0LjMgTCA2MzIuOCAyMTQuNCBMIDYzNS41IDIxNC41IEwgNjM4LjIgMjE0LjYgTCA2NDEuMCAyMTQuNyBMIDY0My44IDIxNC43IEwgNjQ2LjUgMjE0LjggTCA2NDkuMiAyMTQuOCBMIDY1Mi4wIDIxNC44IEwgNjU0LjcgMjE0LjggTCA2NTcuNSAyMTQuNyBMIDY2MC4zIDIxNC43IEwgNjYzLjAgMjE0LjYgTCA2NjUuOCAyMTQuNSBMIDY2OC41IDIxNC40IEwgNjcxLjIgMjE0LjMgTCA2NzQuMCAyMTQuMSBMIDY3Ni44IDIxNC4wIEwgNjc5LjUgMjEzLjggTCA2ODIuMiAyMTMuNiBMIDY4NS4wIDIxMy40IEwgNjg3LjggMjEzLjEgTCA2OTAuNSAyMTIuOSBMIDY5My4yIDIxMi42IEwgNjk2LjAgMjEyLjMgTCA2OTguOCAyMTIuMCBMIDcwMS41IDIxMS42IEwgNzA0LjIgMjExLjMgTCA3MDcuMCAyMTAuOSBMIDcwOS43IDIxMC41IEwgNzEyLjUgMjEwLjEgTCA3MTUuMyAyMDkuNyBMIDcxOC4wIDIwOS4yIEwgNzIwLjggMjA4LjggTCA3MjMuNSAyMDguMyBMIDcyNi4yIDIwNy44IEwgNzI5LjAgMjA3LjMgTCA3MzEuOCAyMDYuNyBMIDczNC41IDIwNi4yIEwgNzM3LjIgMjA1LjYgTCA3NDAuMCAyMDUuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWRhc2hhcnJheT0iNSw0Ii8+CjxwYXRoIGQ9Ik0gODAuMCAyMDUuMCBMIDgyLjggMjA1LjYgTCA4NS41IDIwNi4yIEwgODguMiAyMDYuNyBMIDkxLjAgMjA3LjMgTCA5My44IDIwNy44IEwgOTYuNSAyMDguMyBMIDk5LjIgMjA4LjggTCAxMDIuMCAyMDkuMiBMIDEwNC44IDIwOS43IEwgMTA3LjUgMjEwLjEgTCAxMTAuMiAyMTAuNSBMIDExMy4wIDIxMC45IEwgMTE1LjggMjExLjMgTCAxMTguNSAyMTEuNiBMIDEyMS4yIDIxMi4wIEwgMTI0LjAgMjEyLjMgTCAxMjYuOCAyMTIuNiBMIDEyOS41IDIxMi45IEwgMTMyLjIgMjEzLjEgTCAxMzUuMCAyMTMuNCBMIDEzNy44IDIxMy42IEwgMTQwLjUgMjEzLjggTCAxNDMuMiAyMTQuMCBMIDE0Ni4wIDIxNC4xIEwgMTQ4LjggMjE0LjMgTCAxNTEuNSAyMTQuNCBMIDE1NC4yIDIxNC41IEwgMTU3LjAgMjE0LjYgTCAxNTkuOCAyMTQuNyBMIDE2Mi41IDIxNC43IEwgMTY1LjIgMjE0LjggTCAxNjguMCAyMTQuOCBMIDE3MC44IDIxNC44IEwgMTczLjUgMjE0LjggTCAxNzYuMiAyMTQuNyBMIDE3OS4wIDIxNC43IEwgMTgxLjggMjE0LjYgTCAxODQuNSAyMTQuNSBMIDE4Ny4yIDIxNC40IEwgMTkwLjAgMjE0LjMgTCAxOTIuOCAyMTQuMSBMIDE5NS41IDIxNC4wIEwgMTk4LjIgMjEzLjggTCAyMDEuMCAyMTMuNiBMIDIwMy44IDIxMy40IEwgMjA2LjUgMjEzLjEgTCAyMDkuMiAyMTIuOSBMIDIxMi4wIDIxMi42IEwgMjE0LjggMjEyLjMgTCAyMTcuNSAyMTIuMCBMIDIyMC4yIDIxMS42IEwgMjIzLjAgMjExLjMgTCAyMjUuOCAyMTAuOSBMIDIyOC41IDIxMC41IEwgMjMxLjIgMjEwLjEgTCAyMzQuMCAyMDkuNyBMIDIzNi44IDIwOS4yIEwgMjM5LjUgMjA4LjggTCAyNDIuMyAyMDguMyBMIDI0NS4wIDIwNy44IEwgMjQ3LjcgMjA3LjMgTCAyNTAuNSAyMDYuNyBMIDI1My4yIDIwNi4yIEwgMjU2LjAgMjA1LjYgTCAyNTguOCAyMDUuMCBMIDI2MS41IDIwNC40IEwgMjY0LjIgMjAzLjggTCAyNjcuMCAyMDMuMSBMIDI2OS44IDIwMi40IEwgMjcyLjUgMjAxLjggTCAyNzUuMiAyMDEuMCBMIDI3OC4wIDIwMC4zIEwgMjgwLjggMTk5LjYgTCAyODMuNSAxOTguOCBMIDI4Ni4yIDE5OC4wIEwgMjg5LjAgMTk3LjIgTCAyOTEuOCAxOTYuNCBMIDI5NC41IDE5NS42IEwgMjk3LjIgMTk0LjcgTCAzMDAuMCAxOTMuOSBMIDMwMi44IDE5My4wIEwgMzA1LjUgMTkyLjEgTCAzMDguMiAxOTEuMSBMIDMxMS4wIDE5MC4yIEwgMzEzLjggMTg5LjIgTCAzMTYuNSAxODguMiBMIDMxOS4yIDE4Ny4yIEwgMzIyLjAgMTg2LjIgTCAzMjQuOCAxODUuMiBMIDMyNy41IDE4NC4xIEwgMzMwLjIgMTgzLjAgTCAzMzMuMCAxODEuOSBMIDMzNS44IDE4MC44IEwgMzM4LjUgMTc5LjcgTCAzNDEuMiAxNzguNSBMIDM0NC4wIDE3Ny40IEwgMzQ2LjcgMTc2LjIgTCAzNDkuNSAxNzUuMCBMIDM1Mi4yIDE3My44IEwgMzU1LjAgMTcyLjUgTCAzNTcuOCAxNzEuMyBMIDM2MC41IDE3MC4wIEwgMzYzLjMgMTY4LjcgTCAzNjYuMCAxNjcuNCBMIDM2OC44IDE2Ni4wIEwgMzcxLjUgMTY0LjcgTCAzNzQuMiAxNjMuMyBMIDM3Ny4wIDE2MS45IEwgMzc5LjggMTYwLjUgTCAzODIuNSAxNTkuMSBMIDM4NS4yIDE1Ny42IEwgMzg4LjAgMTU2LjEgTCAzOTAuOCAxNTQuNyBMIDM5My41IDE1My4yIEwgMzk2LjIgMTUxLjYgTCAzOTkuMCAxNTAuMSBMIDQwMS43IDE0OC41IEwgNDA0LjUgMTQ3LjAgTCA0MDcuMiAxNDUuNCBMIDQxMC4wIDE0My43IEwgNDEyLjggMTQ3LjIgTCA0MTUuNSAxNTAuNiBMIDQxOC4zIDE1NC4wIEwgNDIxLjAgMTU3LjMgTCA0MjMuOCAxNjAuNSBMIDQyNi41IDE2My43IEwgNDI5LjIgMTY2LjkgTCA0MzIuMCAxNzAuMCBMIDQzNC44IDE3My4xIEwgNDM3LjUgMTc2LjEgTCA0NDAuMiAxNzkuMCBMIDQ0My4wIDE4MS45IEwgNDQ1LjggMTg0LjggTCA0NDguNSAxODcuNiBMIDQ1MS4yIDE5MC40IEwgNDU0LjAgMTkzLjEgTCA0NTYuOCAxOTUuOCBMIDQ1OS41IDE5OC40IEwgNDYyLjIgMjAwLjkgTCA0NjUuMCAyMDMuNSBMIDQ2Ny44IDIwNS45IEwgNDcwLjUgMjA4LjMgTCA0NzMuMiAyMTAuNyBMIDQ3Ni4wIDIxMy4wIEwgNDc4LjggMjE1LjMgTCA0ODEuNSAyMTcuNSBMIDQ4NC4yIDIxOS43IEwgNDg3LjAgMjIxLjggTCA0ODkuOCAyMjMuOSBMIDQ5Mi41IDIyNS45IEwgNDk1LjIgMjI3LjkgTCA0OTguMCAyMjkuOCBMIDUwMC44IDIzMS42IEwgNTAzLjUgMjMzLjUgTCA1MDYuMiAyMzUuMiBMIDUwOS4wIDIzNy4wIEwgNTExLjggMjM4LjYgTCA1MTQuNSAyNDAuMyBMIDUxNy4yIDI0MS44IEwgNTIwLjAgMjQzLjQgTCA1MjIuOCAyNDQuOCBMIDUyNS41IDI0Ni4zIEwgNTI4LjIgMjQ3LjYgTCA1MzEuMCAyNDkuMCBMIDUzMy44IDI1MC4yIEwgNTM2LjUgMjUxLjUgTCA1MzkuMiAyNTIuNyBMIDU0Mi4wIDI1My44IEwgNTQ0LjggMjU0LjkgTCA1NDcuNSAyNTUuOSBMIDU1MC4yIDI1Ni45IEwgNTUzLjAgMjU3LjggTCA1NTUuOCAyNTguNyBMIDU1OC41IDI1OS41IEwgNTYxLjIgMjYwLjMgTCA1NjQuMCAyNjEuMCBMIDU2Ni44IDI2MS43IEwgNTY5LjUgMjYyLjQgTCA1NzIuMiAyNjIuOSBMIDU3NS4wIDI2My41IEwgNTc3LjggMjY0LjAgTCA1ODAuNSAyNjQuNCBMIDU4My4yIDI2NC44IEwgNTg2LjAgMjY1LjEgTCA1ODguOCAyNjUuNCBMIDU5MS41IDI2NS42IEwgNTk0LjIgMjY1LjggTCA1OTcuMCAyNjYuMCBMIDU5OS43IDI2Ni4xIEwgNjAyLjUgMjY2LjEgTCA2MDUuMyAyNjYuMSBMIDYwOC4wIDI2Ni4wIEwgNjEwLjggMjY1LjkgTCA2MTMuNSAyNjUuOCBMIDYxNi4yIDI2NS42IEwgNjE5LjAgMjY1LjMgTCA2MjEuOCAyNjUuMCBMIDYyNC41IDI2NC42IEwgNjI3LjIgMjY0LjIgTCA2MzAuMCAyNjMuOCBMIDYzMi44IDI2My4zIEwgNjM1LjUgMjYyLjcgTCA2MzguMiAyNjIuMSBMIDY0MS4wIDI2MS41IEwgNjQzLjggMjYwLjggTCA2NDYuNSAyNjAuMCBMIDY0OS4yIDI1OS4yIEwgNjUyLjAgMjU4LjQgTCA2NTQuNyAyNTcuNSBMIDY1Ny41IDI1Ni41IEwgNjYwLjMgMjU1LjUgTCA2NjMuMCAyNTQuNSBMIDY2NS44IDI1My40IEwgNjY4LjUgMjUyLjIgTCA2NzEuMiAyNTEuMCBMIDY3NC4wIDI0OS44IEwgNjc2LjggMjQ4LjUgTCA2NzkuNSAyNDcuMSBMIDY4Mi4yIDI0NS43IEwgNjg1LjAgMjQ0LjMgTCA2ODcuOCAyNDIuOCBMIDY5MC41IDI0MS4zIEwgNjkzLjIgMjM5LjcgTCA2OTYuMCAyMzguMCBMIDY5OC44IDIzNi4zIEwgNzAxLjUgMjM0LjYgTCA3MDQuMiAyMzIuOCBMIDcwNy4wIDIzMS4wIEwgNzA5LjcgMjI5LjEgTCA3MTIuNSAyMjcuMSBMIDcxNS4zIDIyNS4xIEwgNzE4LjAgMjIzLjEgTCA3MjAuOCAyMjEuMCBMIDcyMy41IDIxOC45IEwgNzI2LjIgMjE2LjcgTCA3MjkuMCAyMTQuNCBMIDczMS44IDIxMi4yIEwgNzM0LjUgMjA5LjggTCA3MzcuMiAyMDcuNCBMIDc0MC4wIDIwNS4wIiBmaWxsPSJub25lIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtZGFzaGFycmF5PSI1LDQiLz4KPHBhdGggZD0iTSA4MC4wIDIwNS4wIEwgODIuOCAyMDcuNCBMIDg1LjUgMjA5LjggTCA4OC4yIDIxMi4yIEwgOTEuMCAyMTQuNCBMIDkzLjggMjE2LjcgTCA5Ni41IDIxOC45IEwgOTkuMiAyMjEuMCBMIDEwMi4wIDIyMy4xIEwgMTA0LjggMjI1LjEgTCAxMDcuNSAyMjcuMSBMIDExMC4yIDIyOS4xIEwgMTEzLjAgMjMxLjAgTCAxMTUuOCAyMzIuOCBMIDExOC41IDIzNC42IEwgMTIxLjIgMjM2LjMgTCAxMjQuMCAyMzguMCBMIDEyNi44IDIzOS43IEwgMTI5LjUgMjQxLjMgTCAxMzIuMiAyNDIuOCBMIDEzNS4wIDI0NC4zIEwgMTM3LjggMjQ1LjcgTCAxNDAuNSAyNDcuMSBMIDE0My4yIDI0OC41IEwgMTQ2LjAgMjQ5LjggTCAxNDguOCAyNTEuMCBMIDE1MS41IDI1Mi4yIEwgMTU0LjIgMjUzLjQgTCAxNTcuMCAyNTQuNSBMIDE1OS44IDI1NS41IEwgMTYyLjUgMjU2LjUgTCAxNjUuMiAyNTcuNSBMIDE2OC4wIDI1OC40IEwgMTcwLjggMjU5LjIgTCAxNzMuNSAyNjAuMCBMIDE3Ni4yIDI2MC44IEwgMTc5LjAgMjYxLjUgTCAxODEuOCAyNjIuMSBMIDE4NC41IDI2Mi43IEwgMTg3LjIgMjYzLjMgTCAxOTAuMCAyNjMuOCBMIDE5Mi44IDI2NC4yIEwgMTk1LjUgMjY0LjYgTCAxOTguMiAyNjUuMCBMIDIwMS4wIDI2NS4zIEwgMjAzLjggMjY1LjYgTCAyMDYuNSAyNjUuOCBMIDIwOS4yIDI2NS45IEwgMjEyLjAgMjY2LjAgTCAyMTQuOCAyNjYuMSBMIDIxNy41IDI2Ni4xIEwgMjIwLjIgMjY2LjEgTCAyMjMuMCAyNjYuMCBMIDIyNS44IDI2NS44IEwgMjI4LjUgMjY1LjYgTCAyMzEuMiAyNjUuNCBMIDIzNC4wIDI2NS4xIEwgMjM2LjggMjY0LjggTCAyMzkuNSAyNjQuNCBMIDI0Mi4zIDI2NC4wIEwgMjQ1LjAgMjYzLjUgTCAyNDcuNyAyNjIuOSBMIDI1MC41IDI2Mi40IEwgMjUzLjIgMjYxLjcgTCAyNTYuMCAyNjEuMCBMIDI1OC44IDI2MC4zIEwgMjYxLjUgMjU5LjUgTCAyNjQuMiAyNTguNyBMIDI2Ny4wIDI1Ny44IEwgMjY5LjggMjU2LjkgTCAyNzIuNSAyNTUuOSBMIDI3NS4yIDI1NC45IEwgMjc4LjAgMjUzLjggTCAyODAuOCAyNTIuNyBMIDI4My41IDI1MS41IEwgMjg2LjIgMjUwLjIgTCAyODkuMCAyNDkuMCBMIDI5MS44IDI0Ny42IEwgMjk0LjUgMjQ2LjMgTCAyOTcuMiAyNDQuOCBMIDMwMC4wIDI0My40IEwgMzAyLjggMjQxLjggTCAzMDUuNSAyNDAuMyBMIDMwOC4yIDIzOC42IEwgMzExLjAgMjM3LjAgTCAzMTMuOCAyMzUuMiBMIDMxNi41IDIzMy41IEwgMzE5LjIgMjMxLjYgTCAzMjIuMCAyMjkuOCBMIDMyNC44IDIyNy45IEwgMzI3LjUgMjI1LjkgTCAzMzAuMiAyMjMuOSBMIDMzMy4wIDIyMS44IEwgMzM1LjggMjE5LjcgTCAzMzguNSAyMTcuNSBMIDM0MS4yIDIxNS4zIEwgMzQ0LjAgMjEzLjAgTCAzNDYuNyAyMTAuNyBMIDM0OS41IDIwOC4zIEwgMzUyLjIgMjA1LjkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJmNTU5NyIgc3Ryb2tlLXdpZHRoPSIzLjAiLz4KPHBhdGggZD0iTSAzNTIuMiAyMDUuOSBMIDM1NS4wIDIwMy41IEwgMzU3LjggMjAwLjkgTCAzNjAuNSAxOTguNCBMIDM2My4zIDE5NS44IEwgMzY2LjAgMTkzLjEgTCAzNjguOCAxOTAuNCBMIDM3MS41IDE4Ny42IEwgMzc0LjIgMTg0LjggTCAzNzcuMCAxODEuOSBMIDM3OS44IDE3OS4wIEwgMzgyLjUgMTc2LjEgTCAzODUuMiAxNzMuMSBMIDM4OC4wIDE3MC4wIEwgMzkwLjggMTY2LjkgTCAzOTMuNSAxNjMuNyBMIDM5Ni4yIDE2MC41IEwgMzk5LjAgMTU3LjMgTCA0MDEuNyAxNTQuMCBMIDQwNC41IDE1MC42IEwgNDA3LjIgMTQ3LjIgTCA0MTAuMCAxNDMuNyBMIDQxMi44IDE0Ny4yIEwgNDE1LjUgMTUwLjYgTCA0MTguMyAxNTQuMCBMIDQyMS4wIDE1Ny4zIEwgNDIzLjggMTYwLjUgTCA0MjYuNSAxNjMuNyBMIDQyOS4yIDE2Ni45IEwgNDMyLjAgMTcwLjAgTCA0MzQuOCAxNzMuMSBMIDQzNy41IDE3Ni4xIEwgNDQwLjIgMTc5LjAgTCA0NDMuMCAxODEuOSBMIDQ0NS44IDE4NC44IEwgNDQ4LjUgMTg3LjYgTCA0NTEuMiAxOTAuNCBMIDQ1NC4wIDE5My4xIEwgNDU2LjggMTk1LjggTCA0NTkuNSAxOTguNCBMIDQ2Mi4yIDIwMC45IEwgNDY1LjAgMjAzLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2MwMDAwMCIgc3Ryb2tlLXdpZHRoPSIzLjAiLz4KPHBhdGggZD0iTSA0NjUuMCAyMDMuNSBMIDQ2Ny44IDIwNS45IEwgNDcwLjUgMjA4LjMgTCA0NzMuMiAyMTAuNyBMIDQ3Ni4wIDIxMy4wIEwgNDc4LjggMjE1LjMgTCA0ODEuNSAyMTcuNSBMIDQ4NC4yIDIxOS43IEwgNDg3LjAgMjIxLjggTCA0ODkuOCAyMjMuOSBMIDQ5Mi41IDIyNS45IEwgNDk1LjIgMjI3LjkgTCA0OTguMCAyMjkuOCBMIDUwMC44IDIzMS42IEwgNTAzLjUgMjMzLjUgTCA1MDYuMiAyMzUuMiBMIDUwOS4wIDIzNy4wIEwgNTExLjggMjM4LjYgTCA1MTQuNSAyNDAuMyBMIDUxNy4yIDI0MS44IEwgNTIwLjAgMjQzLjQgTCA1MjIuOCAyNDQuOCBMIDUyNS41IDI0Ni4zIEwgNTI4LjIgMjQ3LjYgTCA1MzEuMCAyNDkuMCBMIDUzMy44IDI1MC4yIEwgNTM2LjUgMjUxLjUgTCA1MzkuMiAyNTIuNyBMIDU0Mi4wIDI1My44IEwgNTQ0LjggMjU0LjkgTCA1NDcuNSAyNTUuOSBMIDU1MC4yIDI1Ni45IEwgNTUzLjAgMjU3LjggTCA1NTUuOCAyNTguNyBMIDU1OC41IDI1OS41IEwgNTYxLjIgMjYwLjMgTCA1NjQuMCAyNjEuMCBMIDU2Ni44IDI2MS43IEwgNTY5LjUgMjYyLjQgTCA1NzIuMiAyNjIuOSBMIDU3NS4wIDI2My41IEwgNTc3LjggMjY0LjAgTCA1ODAuNSAyNjQuNCBMIDU4My4yIDI2NC44IEwgNTg2LjAgMjY1LjEgTCA1ODguOCAyNjUuNCBMIDU5MS41IDI2NS42IEwgNTk0LjIgMjY1LjggTCA1OTcuMCAyNjYuMCBMIDU5OS43IDI2Ni4xIEwgNjAyLjUgMjY2LjEgTCA2MDUuMyAyNjYuMSBMIDYwOC4wIDI2Ni4wIEwgNjEwLjggMjY1LjkgTCA2MTMuNSAyNjUuOCBMIDYxNi4yIDI2NS42IEwgNjE5LjAgMjY1LjMgTCA2MjEuOCAyNjUuMCBMIDYyNC41IDI2NC42IEwgNjI3LjIgMjY0LjIgTCA2MzAuMCAyNjMuOCBMIDYzMi44IDI2My4zIEwgNjM1LjUgMjYyLjcgTCA2MzguMiAyNjIuMSBMIDY0MS4wIDI2MS41IEwgNjQzLjggMjYwLjggTCA2NDYuNSAyNjAuMCBMIDY0OS4yIDI1OS4yIEwgNjUyLjAgMjU4LjQgTCA2NTQuNyAyNTcuNSBMIDY1Ny41IDI1Ni41IEwgNjYwLjMgMjU1LjUgTCA2NjMuMCAyNTQuNSBMIDY2NS44IDI1My40IEwgNjY4LjUgMjUyLjIgTCA2NzEuMiAyNTEuMCBMIDY3NC4wIDI0OS44IEwgNjc2LjggMjQ4LjUgTCA2NzkuNSAyNDcuMSBMIDY4Mi4yIDI0NS43IEwgNjg1LjAgMjQ0LjMgTCA2ODcuOCAyNDIuOCBMIDY5MC41IDI0MS4zIEwgNjkzLjIgMjM5LjcgTCA2OTYuMCAyMzguMCBMIDY5OC44IDIzNi4zIEwgNzAxLjUgMjM0LjYgTCA3MDQuMiAyMzIuOCBMIDcwNy4wIDIzMS4wIEwgNzA5LjcgMjI5LjEgTCA3MTIuNSAyMjcuMSBMIDcxNS4zIDIyNS4xIEwgNzE4LjAgMjIzLjEgTCA3MjAuOCAyMjEuMCBMIDcyMy41IDIxOC45IEwgNzI2LjIgMjE2LjcgTCA3MjkuMCAyMTQuNCBMIDczMS44IDIxMi4yIEwgNzM0LjUgMjA5LjggTCA3MzcuMiAyMDcuNCBMIDc0MC4wIDIwNS4wIiBmaWxsPSJub25lIiBzdHJva2U9IiMyZjU1OTciIHN0cm9rZS13aWR0aD0iMy4wIi8+CjxwYXRoIGQ9Ik0gODAuMCAyMDUuMCBMIDgyLjggMjA1LjYgTCA4NS41IDIwNi4yIEwgODguMiAyMDYuNyBMIDkxLjAgMjA3LjMgTCA5My44IDIwNy44IEwgOTYuNSAyMDguMyBMIDk5LjIgMjA4LjggTCAxMDIuMCAyMDkuMiBMIDEwNC44IDIwOS43IEwgMTA3LjUgMjEwLjEgTCAxMTAuMiAyMTAuNSBMIDExMy4wIDIxMC45IEwgMTE1LjggMjExLjMgTCAxMTguNSAyMTEuNiBMIDEyMS4yIDIxMi4wIEwgMTI0LjAgMjEyLjMgTCAxMjYuOCAyMTIuNiBMIDEyOS41IDIxMi45IEwgMTMyLjIgMjEzLjEgTCAxMzUuMCAyMTMuNCBMIDEzNy44IDIxMy42IEwgMTQwLjUgMjEzLjggTCAxNDMuMiAyMTQuMCBMIDE0Ni4wIDIxNC4xIEwgMTQ4LjggMjE0LjMgTCAxNTEuNSAyMTQuNCBMIDE1NC4yIDIxNC41IEwgMTU3LjAgMjE0LjYgTCAxNTkuOCAyMTQuNyBMIDE2Mi41IDIxNC43IEwgMTY1LjIgMjE0LjggTCAxNjguMCAyMTQuOCBMIDE3MC44IDIxNC44IEwgMTczLjUgMjE0LjggTCAxNzYuMiAyMTQuNyBMIDE3OS4wIDIxNC43IEwgMTgxLjggMjE0LjYgTCAxODQuNSAyMTQuNSBMIDE4Ny4yIDIxNC40IEwgMTkwLjAgMjE0LjMgTCAxOTIuOCAyMTQuMSBMIDE5NS41IDIxNC4wIEwgMTk4LjIgMjEzLjggTCAyMDEuMCAyMTMuNiBMIDIwMy44IDIxMy40IEwgMjA2LjUgMjEzLjEgTCAyMDkuMiAyMTIuOSBMIDIxMi4wIDIxMi42IEwgMjE0LjggMjEyLjMgTCAyMTcuNSAyMTIuMCBMIDIyMC4yIDIxMS42IEwgMjIzLjAgMjExLjMgTCAyMjUuOCAyMTAuOSBMIDIyOC41IDIxMC41IEwgMjMxLjIgMjEwLjEgTCAyMzQuMCAyMDkuNyBMIDIzNi44IDIwOS4yIEwgMjM5LjUgMjA4LjggTCAyNDIuMyAyMDguMyBMIDI0NS4wIDIwNy44IEwgMjQ3LjcgMjA3LjMgTCAyNTAuNSAyMDYuNyBMIDI1My4yIDIwNi4yIEwgMjU2LjAgMjA1LjYgTCAyNTguOCAyMDUuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY1NTk3IiBzdHJva2Utd2lkdGg9IjMuMCIvPgo8cGF0aCBkPSJNIDI1OC44IDIwNS4wIEwgMjYxLjUgMjA0LjQgTCAyNjQuMiAyMDMuOCBMIDI2Ny4wIDIwMy4xIEwgMjY5LjggMjAyLjQgTCAyNzIuNSAyMDEuOCBMIDI3NS4yIDIwMS4wIEwgMjc4LjAgMjAwLjMgTCAyODAuOCAxOTkuNiBMIDI4My41IDE5OC44IEwgMjg2LjIgMTk4LjAgTCAyODkuMCAxOTcuMiBMIDI5MS44IDE5Ni40IEwgMjk0LjUgMTk1LjYgTCAyOTcuMiAxOTQuNyBMIDMwMC4wIDE5My45IEwgMzAyLjggMTkzLjAgTCAzMDUuNSAxOTIuMSBMIDMwOC4yIDE5MS4xIEwgMzExLjAgMTkwLjIgTCAzMTMuOCAxODkuMiBMIDMxNi41IDE4OC4yIEwgMzE5LjIgMTg3LjIgTCAzMjIuMCAxODYuMiBMIDMyNC44IDE4NS4yIEwgMzI3LjUgMTg0LjEgTCAzMzAuMiAxODMuMCBMIDMzMy4wIDE4MS45IEwgMzM1LjggMTgwLjggTCAzMzguNSAxNzkuNyBMIDM0MS4yIDE3OC41IEwgMzQ0LjAgMTc3LjQgTCAzNDYuNyAxNzYuMiBMIDM0OS41IDE3NS4wIEwgMzUyLjIgMTczLjggTCAzNTUuMCAxNzIuNSBMIDM1Ny44IDE3MS4zIEwgMzYwLjUgMTcwLjAgTCAzNjMuMyAxNjguNyBMIDM2Ni4wIDE2Ny40IEwgMzY4LjggMTY2LjAgTCAzNzEuNSAxNjMuMCBMIDM3NC4yIDE2MC4wIEwgMzc3LjAgMTU2LjkgTCAzNzkuOCAxNTMuNyBMIDM4Mi41IDE1MC42IEwgMzg1LjIgMTQ3LjMgTCAzODguMCAxNDQuMCBMIDM5MC44IDE0MC43IEwgMzkzLjUgMTM3LjMgTCAzOTYuMiAxMzMuOCBMIDM5OS4wIDEzMC40IEwgNDAxLjcgMTI2LjggTCA0MDQuNSAxMjMuMiBMIDQwNy4yIDExOS42IEwgNDEwLjAgMTE1LjkgTCA0MTIuOCAxMTkuNiBMIDQxNS41IDEyMy4yIEwgNDE4LjMgMTI2LjggTCA0MjEuMCAxMzAuNCBMIDQyMy44IDEzMy44IEwgNDI2LjUgMTM3LjMgTCA0MjkuMiAxNDAuNyBMIDQzMi4wIDE0NC4wIEwgNDM0LjggMTQ3LjMgTCA0MzcuNSAxNTAuNiBMIDQ0MC4yIDE1My43IEwgNDQzLjAgMTU2LjkgTCA0NDUuOCAxNjAuMCBMIDQ0OC41IDE2My4wIEwgNDUxLjIgMTY2LjAgTCA0NTQuMCAxNjcuNCBMIDQ1Ni44IDE2OC43IEwgNDU5LjUgMTcwLjAgTCA0NjIuMiAxNzEuMyBMIDQ2NS4wIDE3Mi41IEwgNDY3LjggMTczLjggTCA0NzAuNSAxNzUuMCBMIDQ3My4yIDE3Ni4yIEwgNDc2LjAgMTc3LjQgTCA0NzguOCAxNzguNSBMIDQ4MS41IDE3OS43IEwgNDg0LjIgMTgwLjggTCA0ODcuMCAxODEuOSBMIDQ4OS44IDE4My4wIEwgNDkyLjUgMTg0LjEgTCA0OTUuMiAxODUuMiBMIDQ5OC4wIDE4Ni4yIEwgNTAwLjggMTg3LjIgTCA1MDMuNSAxODguMiBMIDUwNi4yIDE4OS4yIEwgNTA5LjAgMTkwLjIgTCA1MTEuOCAxOTEuMSBMIDUxNC41IDE5Mi4xIEwgNTE3LjIgMTkzLjAgTCA1MjAuMCAxOTMuOSBMIDUyMi44IDE5NC43IEwgNTI1LjUgMTk1LjYgTCA1MjguMiAxOTYuNCBMIDUzMS4wIDE5Ny4yIEwgNTMzLjggMTk4LjAgTCA1MzYuNSAxOTguOCBMIDUzOS4yIDE5OS42IEwgNTQyLjAgMjAwLjMgTCA1NDQuOCAyMDEuMCBMIDU0Ny41IDIwMS44IEwgNTUwLjIgMjAyLjQgTCA1NTMuMCAyMDMuMSBMIDU1NS44IDIwMy44IEwgNTU4LjUgMjA0LjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2MwMDAwMCIgc3Ryb2tlLXdpZHRoPSIzLjAiLz4KPHBhdGggZD0iTSA1NTguNSAyMDQuNCBMIDU2MS4yIDIwNS4wIEwgNTY0LjAgMjA1LjYgTCA1NjYuOCAyMDYuMiBMIDU2OS41IDIwNi43IEwgNTcyLjIgMjA3LjMgTCA1NzUuMCAyMDcuOCBMIDU3Ny44IDIwOC4zIEwgNTgwLjUgMjA4LjggTCA1ODMuMiAyMDkuMiBMIDU4Ni4wIDIwOS43IEwgNTg4LjggMjEwLjEgTCA1OTEuNSAyMTAuNSBMIDU5NC4yIDIxMC45IEwgNTk3LjAgMjExLjMgTCA1OTkuNyAyMTEuNiBMIDYwMi41IDIxMi4wIEwgNjA1LjMgMjEyLjMgTCA2MDguMCAyMTIuNiBMIDYxMC44IDIxMi45IEwgNjEzLjUgMjEzLjEgTCA2MTYuMiAyMTMuNCBMIDYxOS4wIDIxMy42IEwgNjIxLjggMjEzLjggTCA2MjQuNSAyMTQuMCBMIDYyNy4yIDIxNC4xIEwgNjMwLjAgMjE0LjMgTCA2MzIuOCAyMTQuNCBMIDYzNS41IDIxNC41IEwgNjM4LjIgMjE0LjYgTCA2NDEuMCAyMTQuNyBMIDY0My44IDIxNC43IEwgNjQ2LjUgMjE0LjggTCA2NDkuMiAyMTQuOCBMIDY1Mi4wIDIxNC44IEwgNjU0LjcgMjE0LjggTCA2NTcuNSAyMTQuNyBMIDY2MC4zIDIxNC43IEwgNjYzLjAgMjE0LjYgTCA2NjUuOCAyMTQuNSBMIDY2OC41IDIxNC40IEwgNjcxLjIgMjE0LjMgTCA2NzQuMCAyMTQuMSBMIDY3Ni44IDIxNC4wIEwgNjc5LjUgMjEzLjggTCA2ODIuMiAyMTMuNiBMIDY4NS4wIDIxMy40IEwgNjg3LjggMjEzLjEgTCA2OTAuNSAyMTIuOSBMIDY5My4yIDIxMi42IEwgNjk2LjAgMjEyLjMgTCA2OTguOCAyMTIuMCBMIDcwMS41IDIxMS42IEwgNzA0LjIgMjExLjMgTCA3MDcuMCAyMTAuOSBMIDcwOS43IDIxMC41IEwgNzEyLjUgMjEwLjEgTCA3MTUuMyAyMDkuNyBMIDcxOC4wIDIwOS4yIEwgNzIwLjggMjA4LjggTCA3MjMuNSAyMDguMyBMIDcyNi4yIDIwNy44IEwgNzI5LjAgMjA3LjMgTCA3MzEuOCAyMDYuNyBMIDczNC41IDIwNi4yIEwgNzM3LjIgMjA1LjYgTCA3NDAuMCAyMDUuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY1NTk3IiBzdHJva2Utd2lkdGg9IjMuMCIvPgo8dGV4dCB4PSIyMTcuNSIgeT0iMjg4LjEiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzJmNTU5NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+bWF4IE0gPSAxMTEsMSBrTm0gKEsyKTwvdGV4dD4KPHRleHQgeD0iNDE4LjAiIHk9IjEwNy45IiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNjMDAwMDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+bWluIE0gPSDiiJIxNjIsMCBrTm0gKEsxKTwvdGV4dD4KPHRleHQgeD0iODAuMCIgeT0iMzYyLjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzgwODA4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj5LMTogKDEsMzUgZyArIDEsNSBxKSBpbiBiZWlkZW4gRmVsZGVybiwgSzI6IHEgbnVyIGxpbmtzLCBLMzogcSBudXIgcmVjaHRzOyBncmF1IGdlc3RyaWNoZWx0OiBlaW56ZWxuZSBLb21iaW5hdGlvbmVuPC90ZXh0Pgo8L3N2Zz4K" style="width:95.0%" alt="Bild 19.1: Umhüllende der Momente eines Zweifeldträgers aus drei Kombinationen" />
+<figcaption aria-hidden="true">Bild 19.1: Umhüllende der Momente eines
+Zweifeldträgers aus drei Kombinationen</figcaption>
+</figure>
+<p><strong>Beispiel</strong> (Bild 19.1). Zweifeldträger mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">2 \times 6</annotation></semantics></math>
+m, ständige Last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">g = 10</annotation></semantics></math>
+kN/m und Nutzlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">q = 15</annotation></semantics></math>
+kN/m, Kombinationen K1
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>35</mn><mspace width="0.167em"></mspace><mi>g</mi><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mspace width="0.167em"></mspace><mi>q</mi></mrow><annotation encoding="application/x-tex">1{,}35\,g + 1{,}5\,q</annotation></semantics></math>
+in beiden Feldern), K2 (Nutzlast nur links), K3 (nur rechts). Das
+Stützmoment ist am größten, wenn beide Felder belastet sind:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>35</mn><mo>⋅</mo><mn>10</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>15</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msup><mn>6</mn><mn>2</mn></msup></mrow><mn>8</mn></mfrac><mo>=</mo><mi>−</mi><mn>162</mn><mo>,</mo><mn>0</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">m</mi></mrow><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">K</mi><mn mathvariant="normal">1</mn></mrow><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\min M_B = -\frac{(1{,}35 \cdot 10 + 1{,}5 \cdot 15) \cdot 6^2}{8} = -162{,}0\ \mathrm{kNm} \quad (\mathrm{K1}),
+</annotation></semantics></math></p>
+<p>das Feldmoment links dagegen, wenn nur das linke Feld die Nutzlast
+trägt:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mi>M</mi><mo>=</mo><mn>111</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\max M = 111{,}1</annotation></semantics></math>
+kNm (K2) statt 91,1 kNm bei K1. Über der Stütze ist auch die max-Linie
+negativ; d2beam färbt die Linien deshalb wie die Zustandsflächen nach
+dem <strong>Vorzeichen</strong> (positiv blau, negativ rot) und nicht
+nach max und min.</p>
+<h2 data-number="19.2" id="starre-enden-2"><span class="header-section-number">19.2</span> Starre Enden</h2>
+<p>Im starren Ende verläuft jede Kombination linear (Abschnitt 9.3). Wo
+sich zwei Kombinationen schneiden, hat die Umhüllende einen Knick. Für
+zwei lineare Verläufe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_1(x)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_2(x)</annotation></semantics></math>
+zwischen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>a</mi></msub><annotation encoding="application/x-tex">x_a</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>e</mi></msub><annotation encoding="application/x-tex">x_e</annotation></semantics></math>
+liegt der Schnittpunkt bei</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><msub><mi>x</mi><mi>a</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>e</mi></msub><mo>−</mo><msub><mi>x</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mfrac><mrow><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>−</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>e</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>e</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x^* = x_a + (x_e - x_a)\,\frac{f_1(x_a) - f_2(x_a)}{\big(f_1(x_a) - f_2(x_a)\big) - \big(f_1(x_e) - f_2(x_e)\big)} .
+</annotation></semantics></math></p>
+<p>Diese Stellen werden eingefügt. Tabellen und PDF bleiben wie bei den
+einzelnen Kombinationen beim elastischen Teil.</p>
+<h2 data-number="19.3" id="spannungen"><span class="header-section-number">19.3</span> Spannungen</h2>
+<p>Die Normalspannung am oberen und unteren Rand ist
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>s</mi><mi>o</mi></mrow></msub><annotation encoding="application/x-tex">z_{so}</annotation></semantics></math>:
+Abstand des Schwerpunkts vom oberen Rand,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>:
+Querschnittshöhe,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+positiv mit Zug unten)</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>o</mi></msub><mo>=</mo><mfrac><mi>N</mi><mi>A</mi></mfrac><mo>−</mo><mfrac><mi>M</mi><msub><mi>I</mi><mi>y</mi></msub></mfrac><mspace width="0.167em"></mspace><msub><mi>z</mi><mrow><mi>s</mi><mi>o</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mi>u</mi></msub><mo>=</mo><mfrac><mi>N</mi><mi>A</mi></mfrac><mo>+</mo><mfrac><mi>M</mi><msub><mi>I</mi><mi>y</mi></msub></mfrac><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo>−</mo><msub><mi>z</mi><mrow><mi>s</mi><mi>o</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sigma_o = \frac{N}{A} - \frac{M}{I_y}\,z_{so}, \qquad \sigma_u = \frac{N}{A} + \frac{M}{I_y}\,(h - z_{so}) .
+</annotation></semantics></math></p>
+<p>Die Umhüllende der Spannungen wird je Kombination aus deren
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+an derselben Stelle gebildet und erst dann nach max und min sortiert.
+Aus max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+und max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+getrennt dürfte man sie nicht bilden, weil die beiden Werte im
+Allgemeinen zu verschiedenen Kombinationen gehören.</p>
+<h2 data-number="19.4" id="verformungen-und-lagerkräfte"><span class="header-section-number">19.4</span> Verformungen und
+Lagerkräfte</h2>
+<p>Für die Verformungen bildet d2beam die Umhüllende der Verschiebung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+senkrecht zur Stabachse (lokal) auf dieselbe Weise. Für die Lagerkräfte
+gibt es je Lagerrichtung Größt- und Kleinstwert mit Kombination;
+Bauphasen, in denen das Lager nicht gesetzt ist, zählen nicht mit.</p>
+<p>Die Tabellen im Tab Ausdruck und im PDF zeigen je Umhüllende die
+Lagerreaktionen und je Element max und min von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>o</mi></msub><annotation encoding="application/x-tex">\sigma_o</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>u</mi></msub><annotation encoding="application/x-tex">\sigma_u</annotation></semantics></math>
+an den Stützstellen, dazu die Stellen, an denen die Umhüllende im
+Inneren einen Extremwert hat, jeweils mit der maßgebenden
+Kombination.</p>
 <h1 class="unnumbered" id="anhang-a-nachrechnung-mit-sympy">Anhang A:
 Nachrechnung mit SymPy</h1>
 <p>Die Formeln dieses Handbuchs wurden mit Python-Skripten und dem
@@ -5359,7 +6173,10 @@ Nigam-Jennings-Rekursion gegen die geschlossene Lösung.</li>
 </ul>
 <p>Zusätzlich rechnet ein App-Test (<code>scripts/apptest/</code>)
 Testmodelle in der App selbst und vergleicht die Ergebnisse mit
-Handrechnungen und exakten Lösungen.</p>
+Handrechnungen und exakten Lösungen. Die Sollwerte für Zeitverlauf und
+Kriechen (Runge-Kutta am vollen System, Volterra-Gleichung der
+Relaxation) rechnen die Skripte in
+<code>scripts/apptest/nachrechnung/</code>.</p>
 <p>Aufruf jeweils mit <code>python3 &lt;skript&gt;.py</code> (benötigt
 das Paket <code>sympy</code>).</p>
 <h1 class="unnumbered" id="literatur">Literatur</h1>
@@ -5395,6 +6212,12 @@ Zürich, 1926.</p>
 <p>[12] Takeda, T.; Sozen, M. A.; Nielsen, N. N.: Reinforced Concrete
 Response to Simulated Earthquakes. Journal of the Structural Division,
 ASCE 96 (1970), Nr. ST12, S. 2557–2573.</p>
+<p>[13] DIN EN 1992-1-1: Eurocode 2: Bemessung und Konstruktion von
+Stahlbeton- und Spannbetontragwerken – Teil 1-1. Abschnitt 3.1 und
+Anhang B (Kriechen und Schwinden).</p>
+<p>[14] Bažant, Z. P.: Numerical determination of long-range stress
+history from strain history in concrete. Materials and Structures 5
+(1972), S. 135–141.</p>
 </div>
 </body>
 </html>

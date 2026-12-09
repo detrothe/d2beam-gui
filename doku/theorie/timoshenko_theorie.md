@@ -216,6 +216,23 @@ gebraucht wird.
 | $\mathbf{y}_n$, $G_{nj}$, $\mathbf{H}$ | Ansatzvektoren, Projektion $\mathbf{y}_n^T\mathbf{b}_j$, Kopplungsmatrix | 16.5 |
 | $E_{hyst}$ | in Hysterese dissipierte Arbeit | 16.5 |
 
+## Bauzustände, Kriechen und Umhüllende {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $B_k$ | Bauphase $k$ | 17.1 |
+| $\boldsymbol{\Delta}_{akt}$, $u_{akt}$ | Verschiebungen beim Einbau bzw. beim Setzen eines Lagers | 17.2, 17.4 |
+| $e_x$, $e_z$ | Versatz des Stabendes gegenüber dem Knoten | 17.3 |
+| $s_{ref}$ | Federverformung beim Schließen eines Gelenks | 17.4 |
+| $J(t,\tau)$ | Kriechfunktion | 18.1 |
+| $\varphi(t,\tau)$ | Kriechzahl (EC 2, bezogen auf $1{,}05\,E_{cm}$) | 18.1 |
+| $\varepsilon_{cs}$, $\varepsilon_{cd}$, $\varepsilon_{ca}$ | Schwindmaß, Trocknungs- und autogenes Schwinden | 18.2 |
+| $t$, $\tau$, $t_0$, $t_s$ | Betonalter in Tagen, Belastungsalter, Ende der Nachbehandlung | 18.1, 18.2 |
+| $f_{ck}$, $f_{cm}$, $RH$, $h_0$ | Festigkeit, relative Luftfeuchte, wirksame Dicke | 18.2 |
+| $\varepsilon_0$, $\gamma_0$, $\kappa_0$ | Vordehnung, Vorgleitung, Vorkrümmung | 18.3 |
+| $\varphi_h$, $\mathbf{S}$, $\mathbf{S}_n$ | Kriechzahl des laufenden Schritts, Stabendkräfte am Schrittende und -anfang | 18.4 |
+| $\sigma_o$, $\sigma_u$ | Normalspannung am oberen und unteren Rand | 19.3 |
+
 **Doppelte Belegungen.** Einige Buchstaben sind in der Literatur so fest vergeben, dass sie hier je nach Kapitel
 etwas anderes bedeuten. Der Zusammenhang macht es eindeutig:
 
@@ -228,6 +245,8 @@ etwas anderes bedeuten. Der Zusammenhang macht es eindeutig:
 - $A$: Querschnittsfläche; fett $\mathbf{A}$ für die Matrix in 4.1 und $\mathbf{A}_j$ für Lagerkräfte.
 - $m$: Knotenmasse; fett $\mathbf{m}$ für die Elementmassenmatrix.
 - $\lambda$: Abkürzung $12\eta/L^2$ (4.4); Laststeigerungsfaktor (15.6).
+- $\varphi$: Drehwinkel (Freiheitsgrad); $\varphi(t,\tau)$ Kriechzahl (18.1).
+- $\tau$: Betonalter bei Belastung (18.1); sonst nicht belegt.
 - $\xi$: bezogene Koordinate $x/L$; mit Index $\xi_j$ Dämpfungsgrad (16.2).
 - $\mathbf{r}$: $\mathbf{r}_i$ ersetzte Zeile beim Federgelenk (15.3), $\mathbf{r}_x$, $\mathbf{r}_z$
   Einflussvektoren (16.1); normal gedruckt $r_j$ Pseudokraft (16.5).
@@ -277,6 +296,9 @@ Teil 5 (Kapitel 14 und 15) behandelt die nichtlineare Berechnung:
 
 Teil 6 (Kapitel 16) behandelt den Zeitverlauf: modale Zerlegung, Bodenbeschleunigung, Lösung nach
 Nigam-Jennings und die nichtlineare Rechnung mit Federn (Fast Nonlinear Analysis).
+
+Teil 7 (Kapitel 17 bis 19) behandelt Bauzustände (Ein- und Ausbau von Stäben, Lagern und Gelenken), Kriechen und
+Schwinden nach EC 2 und die Umhüllende über mehrere Kombinationen.
 
 ## Annahmen
 
@@ -2488,6 +2510,410 @@ $$
 starr, weil die sehr steifen Zusatzvektoren das System schlecht konditionieren würden; nimm dort eine Knotenfeder
 mit realistischer Steifigkeit.
 
+# Bauzustände
+
+## Grundgedanke
+
+Ein Tragwerk entsteht nicht auf einmal. Stäbe werden nacheinander eingebaut, Hilfsstützen wieder entfernt, Gelenke
+später biegesteif geschlossen. Jeder Bauteil sieht dabei nur die Lasten, die nach seinem Einbau aufgebracht werden.
+Das Ergebnis am Ende kann sich deutlich von einer Rechnung am fertigen System in einem Zug unterscheiden.
+
+In d2beam beschreibt der **Bauablauf** (Tab Kombinationen, sichtbar mit „Bauzustände berücksichtigen“ im Tab Haupt)
+die Bauphasen $B_1, B_2, \ldots, B_n$. Jede Phase setzt die vorige fort, $B_1$ beginnt unbelastet. Je Phase gibst du
+an
+
+- die Lastfälle, die in dieser Phase **dazukommen**, mit Faktoren (Faktor $-1$ nimmt einen Lastfall wieder weg, z. B.
+  Schalungslast beim Ausschalen),
+- die **Systemänderung**: Stäbe einbauen oder ausbauen, Lager setzen oder entfernen, Gelenke schließen oder öffnen,
+- eine **Dauer** für Kriechen und Schwinden (Kapitel 18).
+
+Gerechnet wird mit demselben Newton-Verfahren wie in Kapitel 14 und 15, über die **inneren Kräfte** der in dieser
+Phase aktiven Elemente:
+
+$$
+\mathbf{K}_T\,\Delta\mathbf{u} = \mathbf{R} - \mathbf{R}_{int}, \qquad
+\mathbf{R}_{int} = \sum_{\text{aktive Elemente}} \mathbf{F}_{el} .
+$$
+
+$\mathbf{R}$ enthält alle bis jetzt aufgebrachten Lasten. Weil das Gleichgewicht über $\mathbf{R}_{int}$ gebildet wird
+und nicht über $\mathbf{K}\,\mathbf{u}$ des ganzen Systems, kann sich das System von Phase zu Phase ändern. So rechnen
+im Kern auch kommerzielle Programme wie SOFiSTiK und ETABS/SAP2000: jedes Element
+sieht nur die Verschiebungen seit seinem Einbau, neue Elemente sind beim Einbau spannungslos.
+
+## Stäbe einbauen und ausbauen
+
+**Einbau.** Ein Stab, der in Phase $B_k$ eingebaut wird, merkt sich die Verschiebungen seiner Freiheitsgrade beim
+Einbau, $\mathbf{u}_{akt}$. Seine Stabendkräfte entstehen nur aus der Verformung danach:
+
+$$
+\mathbf{F}_{el} = \mathbf{K}_e\,(\boldsymbol{\Delta} - \boldsymbol{\Delta}_{akt}) + \mathbf{P}_e .
+$$
+
+$\boldsymbol{\Delta}$ sind die Freiheitsgrade des Stabes (Knoten und Gelenke), $\mathbf{K}_e$ und $\mathbf{P}_e$ seine
+Steifigkeitsmatrix und seine Elementlasten im Knotensystem (Abschnitt 5.5). Elementlasten gehören zum Stab: Sie
+kommen mit ihm und gehen mit ihm. Federgelenke in einem neuen Stab beginnen im Nullzustand. Freiheitsgrade, an denen
+noch kein aktiver Stab hängt, werden festgehalten.
+
+**Ausbau.** Fällt ein Stab weg, fehlt sein $\mathbf{F}_{el}$ in $\mathbf{R}_{int}$. Das Residuum
+$\mathbf{R} - \mathbf{R}_{int}$ ist dann nicht mehr null, und zwar genau um die Kräfte, die der Stab bisher auf die
+Knoten ausgeübt hat. Die Newton-Iteration bringt sie als Last auf das Restsystem. Das ist das Ausbauen einer Sprieße
+oder Hilfsstütze: Ihre Kraft geht auf das Tragwerk über. Eine eigene Rechnung dafür braucht es nicht.
+
+## Lage beim Einbau
+
+Ein neuer Stab wird zwischen den **verschobenen** Lagen seiner Knoten eingebaut, Sollkoordinate $\mathbf{X}$ plus
+Verschiebung beim Einbau, und ist dort spannungslos. Länge und Richtung ergeben sich aus diesen Lagen. Das
+Gleichgewicht wird aber (Theorie I. Ordnung) an den Sollknoten gebildet. Das Stabende hat deshalb gegenüber seinem
+Knoten einen **Versatz** $\mathbf{e} = (e_x, e_z)$.
+
+Der Versatz wird wie ein starres Ende behandelt (Abschnitt 5.3), nur in beliebiger Richtung. Dreht sich der Knoten
+um $\Phi$ (entgegen dem Uhrzeigersinn), verschiebt sich das Stabende um $\Phi\,e_z$ in $x$ und um $-\Phi\,e_x$ in
+$z$. In lokaler Richtung des Stabes (Winkel $\alpha$, $c = \cos\alpha$, $s = \sin\alpha$) wird daraus
+
+$$
+\begin{bmatrix} u \\ w \\ \varphi \end{bmatrix}_{Stabende} =
+\begin{bmatrix} c & s & c\,e_z - s\,e_x \\ -s & c & -s\,e_z - c\,e_x \\ 0 & 0 & 1 \end{bmatrix}
+\begin{bmatrix} U \\ W \\ \Phi \end{bmatrix}_{Knoten} .
+$$
+
+Mit $\mathbf{e} = \ell_a\,(c, s)$ ist das genau die Matrix $\mathbf{S}_a\mathbf{T}_a$ aus Abschnitt 5.3 (dritte Spalte
+$0$ und $-\ell_a$). In d2beam enthält $\mathbf{e}$ beides, starres Ende und Versatz; das Programm stellt die
+Transformation in `transformation_aufstellen` damit neu auf. Der Versatz ist abschaltbar (dann wird der Stab
+zwischen den Sollknoten eingebaut, nur spannungslos), z. B. zum Vergleich mit Programmen, die ihn nicht kennen.
+
+**Neue Knoten.** Altknoten, die schon an einem aktiven Stab hängen, haben ihre Verschiebung aus der Rechnung. Für
+Knoten, die erst mit dem Stab dazukommen, legt der **Einbau-Modus** der Phase fest, wo sie liegen:
+
+| Modus | neue Knoten | Anwendung |
+|:---|:---|:---|
+| Soll | Sollkoordinaten ($u = w = 0$) | Ortbeton bei kleinen Verschiebungen |
+| Lage folgt, Höhe Soll (Standard) | $u$ wie der Bezugsknoten, $w = 0$ | Ortbeton im Hochbau: Höhe neu eingemessen |
+| folgt | $u$ und $w$ wie der Bezugsknoten | Fertigteile, Stahlbau mit fester Länge |
+
+Bezugsknoten ist der Altknoten am selben Eingabestab. Liegen neue Knoten in einer Kette neuer Stäbe zwischen zwei
+Altknoten, wird ihre Verschiebung entlang der Kette linear interpoliert. Ausgegeben wird immer die Verschiebung
+gegenüber der Sollgeometrie.
+
+**Beispiel** (App-Test t30a). Eine eingespannte Stütze, Höhe 4 m, wird am Kopf durch $H = 100$ kN belastet und
+verschiebt sich dort um 44,4 mm. Danach wird ein Kragriegel von 6 m angeschlossen und an seiner Spitze mit
+$V = 50$ kN belastet. Mit „Soll“ liegt die Spitze bei $x = 6$ m, das Einspannmoment ist $400 + 50 \cdot 6 = 700$ kNm.
+Mit „Lage folgt“ ist die Spitze um 44,4 mm mitgewandert: $400 + 50 \cdot 6{,}0444 = 702{,}22$ kNm.
+
+## Lager und Gelenke
+
+**Lager setzen und entfernen.** Ein Lager mit Bauphase wird intern wie ein starres Lager mit Ausfall behandelt
+(Abschnitt 15.2): Die Richtung ist frei und bekommt eine sehr steife Feder, $c = 10^6$ mal die größte Diagonale der
+Elementsteifigkeiten. Beim **Setzen** merkt sich die Feder die Verschiebung $u_{akt}$ und hält den Knoten dort fest,
+wo er gerade ist, nicht bei $u = 0$:
+
+$$
+F = c\,(u - u_{akt}) .
+$$
+
+Beim **Entfernen** wird die Feder abgeschaltet. Ihre Kraft fehlt in $\mathbf{R}_{int}$ und geht wie beim Ausbau
+eines Stabes als Last auf das System.
+
+**Gelenke schließen und öffnen.** Der Gelenkfreiheitsgrad $\Delta_G$ (Abschnitt 5.4) bleibt erhalten. Ein
+geschlossenes Gelenk ist eine sehr steife lineare Feder zwischen $\Delta_G$ und dem Knoten, genau wie ein Federgelenk
+(Abschnitt 15.3) mit $s = \mathbf{b}^T\boldsymbol{\Delta}$. Ihre Steifigkeit ist $10^6$ mal die Steifigkeit des
+Stabendes in dieser Richtung (z. B. $4EI/L$). Spannungslos ist sie bei der Federverformung $s_{ref}$ beim Schließen:
+
+$$
+F = c\,(\mathbf{b}^T\boldsymbol{\Delta} - s_{ref}) .
+$$
+
+Beim Öffnen wird die Feder abgeschaltet, das Gelenkmoment wird über das Residuum zur Last.
+
+Bei diesen steifen Federn ist die Federkraft die Differenz großer Zahlen. Ihr Rundungsfehler (etwa
+$10^{-16}\,c\,|s|$) begrenzt, wie klein das Residuum werden kann. Die Kraftkonvergenz gilt deshalb als erreicht, wenn
+das Residuum unter $10^{-14}\sum c\,|s|$ liegt.
+
+![Bild 17.1: Zweifeldträger aus zwei Einfeldträgern, das Gelenk über der Mittelstütze wird nach $B_1$ geschlossen](bilder/bauzustand_gelenk){width=90%}
+
+**Beispiel** (Bild 17.1, App-Test t30d). Zwei Einfeldträger mit je $L = 6$ m tragen in $B_1$ die Last
+$q = 10$ kN/m. In $B_2$ wird das Gelenk über der Mittelstütze geschlossen und nochmals $q$ aufgebracht. Nur diese
+zweite Last wirkt am Zweifeldträger:
+
+$$
+M_B = 0 - \frac{q L^2}{8} = -45\ \mathrm{kNm}, \qquad B = 2 \cdot \frac{qL}{2} + \frac{5}{4}\,qL = 135\ \mathrm{kN} .
+$$
+
+Am fertigen Zweifeldträger in einem Zug wären es $M_B = -90$ kNm und $B = 150$ kN.
+
+## Bauablauf und Nachweiskombinationen
+
+**Ausgangszustand.** Eine Kombination kann vom „Bauablauf, Ende von $B_k$“ ausgehen. Sie rechnet dann am System dieser
+Phase weiter, mit allen Lasten, Verformungen, Federzuständen und der Kriechgeschichte. So lassen sich Wind von rechts
+und Wind von links, Anprall oder ein Zeitverlauf (Kapitel 16) auf das halb oder ganz fertige Bauwerk rechnen.
+Kombinationen ohne Ausgangszustand rechnen am **Endsystem**, also am System nach allen Phasen.
+
+**Zustand sichern.** Am Ende jeder Phase wird der ganze Zustand gesichert: Verschiebungen, je Element alle eigenen
+Daten (Einbaulage, Federgesetze, Kriechgeschichte, Gelenke) und die Zeit $t$. Jede Kombination lädt den Zustand ihrer
+Phase und rechnet nur ihren eigenen Teil. Der Bauablauf wird also einmal gerechnet, wie auf der Baustelle.
+
+**Lineare Überlagerung.** Verhält sich eine Kombination selbst linear (Theorie I. Ordnung, Lasten voll, keine Dauer,
+keine wirksamen nichtlinearen Federn), ist das Ergebnis
+
+$$
+\text{Zustand am Ende von } B_k + \text{lineare Lösung der eigenen Lasten am System von } B_k ,
+$$
+
+gerechnet in einem Schritt. Das Protokoll vermerkt das.
+
+**Faktor auf den Bauablauf.** Für die Tragfähigkeit braucht man denselben Ablauf mit $\gamma_G = 1{,}35$. Im Dialog
+der Kombination kann deshalb ein Faktor auf alle Lasten des Bauablaufs angegeben werden. Der Bauablauf wird dann
+einmal mit diesem Faktor gerechnet und gesichert, alle Kombinationen mit demselben Faktor setzen dort fort.
+Beispiel (App-Test t30h, Zweifeldträger wie oben, Nutzlast $5$ kN/m am fertigen Träger):
+$M_B = 1{,}35 \cdot (-45) + 1{,}5 \cdot (-22{,}5) = -94{,}5$ kNm. Das gilt streng nur, solange alles linear ist; mit
+Kriechen oder Fließen läuft der vergrößerte Bauablauf tatsächlich mit den vergrößerten Lasten durch.
+
+**Theorie II. Ordnung.** Schiefstellung und Stabvorverformungen hängen von der Gesamtlast ab. Dem gesicherten
+Bauablauf liegt die Imperfektion der jeweiligen Phase zugrunde, die Kombination setzt ihre eigene für ihren Teil an.
+
+**Dynamik.** Eigenformen und Zeitverlauf mit einem Ausgangszustand aus dem Bauablauf rechnen mit dem System am Ende
+dieser Phase: Ausgebaute und noch nicht eingebaute Stäbe fehlen, Lager und Gelenke haben den Zustand dieser Phase.
+Kriechen wirkt nur im statischen Ausgangszustand; der dynamische Anteil rechnet mit $E$.
+
+# Kriechen und Schwinden
+
+## Kriechfunktion
+
+Beton verformt sich unter dauernder Spannung weiter (Kriechen) und verkürzt sich auch ohne Spannung (Schwinden). Für
+eine Spannung $\sigma$, die zum Betonalter $\tau$ aufgebracht wird, ist die Dehnung zur Zeit $t$
+
+$$
+\varepsilon(t) = \sigma\,J(t,\tau), \qquad J(t,\tau) = \frac{1}{E(\tau)} + \frac{\varphi(t,\tau)}{1{,}05\,E} .
+$$
+
+$J$ heißt **Kriechfunktion**, $\varphi(t,\tau)$ ist die Kriechzahl. Nach EC 2 [13] ist sie auf den Tangentenmodul
+$E_c = 1{,}05\,E_{cm}$ bezogen; d2beam rechnet mit dem eingegebenen $E = E_{cm}$, deshalb steht $1{,}05$ im Nenner.
+Ohne „$E(t)$“ ist $E(\tau) = E$.
+
+Ändert sich die Spannung, werden die Zuwächse $\Delta\sigma_i$ zu den Zeitpunkten $\tau_i$ überlagert (Prinzip von
+Boltzmann), dazu kommt das Schwinden:
+
+$$
+\varepsilon(t) = \sum_i \Delta\sigma_i\,J(t,\tau_i) + \varepsilon_{cs}(t) .
+$$
+
+Für Stäbe gilt dasselbe mit den Schnittgrößen: Dehnung $N/(EA)$, Krümmung $M/(EI)$, Gleitung $V/(GA_s)$.
+
+## Kriechzahl und Schwindmaß nach EC 2
+
+Die Betonparameter stehen am Querschnitt: Festigkeitsklasse ($f_{ck}$, $f_{cm} = f_{ck} + 8$ N/mm²), Zementklasse
+(S, N, R), relative Luftfeuchte $RH$ in %, wirksame Dicke $h_0 = 2A_c/u$ in mm (beim Rechteck aus Breite und Höhe),
+Betonalter beim Einbau und Ende der Nachbehandlung $t_s$. Alle Zeiten sind Betonalter in Tagen. Der Einfluss der
+Temperatur (EC 2, B.10) ist nicht berücksichtigt.
+
+**Kriechzahl** (EC 2, Anhang B):
+
+$$
+\begin{aligned}
+\varphi(t,t_0) &= \varphi_{RH}\,\beta(f_{cm})\,\beta(t_0)\,\beta_c(t,t_0), \\
+\varphi_{RH} &= 1 + \frac{1 - RH/100}{0{,}1\,\sqrt[3]{h_0}} \quad (f_{cm} \le 35), \qquad
+\varphi_{RH} = \left(1 + \frac{1 - RH/100}{0{,}1\,\sqrt[3]{h_0}}\,\alpha_1\right)\alpha_2 \quad (f_{cm} > 35), \\
+\beta(f_{cm}) &= \frac{16{,}8}{\sqrt{f_{cm}}}, \qquad
+\beta(t_0) = \frac{1}{0{,}1 + t_0^{0{,}2}}, \qquad
+\beta_c(t,t_0) = \left(\frac{t - t_0}{\beta_H + t - t_0}\right)^{0{,}3}, \\
+\beta_H &= 1{,}5\,\left(1 + (0{,}012\,RH)^{18}\right) h_0 + 250\,\alpha_3 \le 1500\,\alpha_3 ,
+\end{aligned}
+$$
+
+mit $\alpha_1 = (35/f_{cm})^{0{,}7}$, $\alpha_2 = (35/f_{cm})^{0{,}2}$, $\alpha_3 = (35/f_{cm})^{0{,}5}$ (für
+$f_{cm} \le 35$ ist $\alpha_3 = 1$ zu setzen). Die Zementklasse geht über ein wirksames Belastungsalter ein:
+$t_0 \leftarrow t_0\,\big(9/(2 + t_0^{1{,}2}) + 1\big)^{\alpha} \ge 0{,}5$ mit $\alpha = -1$, $0$, $1$ für S, N, R.
+
+**Schwindmaß** (EC 2, 3.1.4 und Anhang B): $\varepsilon_{cs} = \varepsilon_{cd} + \varepsilon_{ca}$ aus
+Trocknungs- und autogenem Schwinden,
+
+$$
+\begin{aligned}
+\varepsilon_{cd}(t) &= \beta_{ds}(t,t_s)\,k_h\,\varepsilon_{cd,0}, \qquad
+\beta_{ds} = \frac{t - t_s}{(t - t_s) + 0{,}04\,\sqrt{h_0^3}}, \\
+\varepsilon_{cd,0} &= 0{,}85\left[(220 + 110\,\alpha_{ds1})\,\exp\!\left(-\alpha_{ds2}\,\frac{f_{cm}}{10}\right)\right]
+10^{-6}\;\beta_{RH}, \qquad \beta_{RH} = 1{,}55\left[1 - \left(\frac{RH}{100}\right)^3\right], \\
+\varepsilon_{ca}(t) &= \left(1 - e^{-0{,}2\sqrt{t}}\right)\cdot 2{,}5\,(f_{ck} - 10)\cdot 10^{-6} ,
+\end{aligned}
+$$
+
+mit $\alpha_{ds1} = 3$, $4$, $6$ und $\alpha_{ds2} = 0{,}13$, $0{,}12$, $0{,}11$ für S, N, R und $k_h$ aus der Tabelle
+3.3 des EC 2 (1,0 bei $h_0 \le 100$ mm bis 0,70 ab 500 mm, dazwischen linear). Für $t = \infty$ ist
+$\beta_c = \beta_{ds} = 1$ und $\varepsilon_{ca}$ der Endwert.
+
+**E-Modul abhängig vom Alter** (Schalter $E(t)$, EC 2, 3.1.2):
+$E_{cm}(t) = \beta_{cc}(t)^{0{,}3}\,E_{cm}$ mit $\beta_{cc}(t) = \exp\!\big(s\,(1 - \sqrt{28/t})\big)$ und
+$s = 0{,}38$, $0{,}25$, $0{,}20$ für S, N, R.
+
+**Schwinden vor dem Einbau.** Bei Fertigteilen ist ein Teil des Schwindens schon vor dem Einbau abgelaufen. Mit
+dem Schalter „Schwinden vor dem Einbau“ wird das bis dahin aufgelaufene Schwindmaß im ersten Zeitschritt mit
+angesetzt, sonst zählt nur das Schwinden ab dem Einbau.
+
+## Verfahren der Anfangsdehnungen
+
+d2beam rechnet in **Zeitschritten** $t_n \to t_{n+1}$ und behandelt Kriechen und Schwinden als **Vordehnungen**
+(Anfangsdehnungen), genau wie eine Temperaturdehnung (Abschnitt 7.5). Je Stab werden dazu die Zuwächse der
+Schnittgrößen mit ihrem Betonalter gespeichert, die Spannungsgeschichte $(\tau_i, \Delta N_i, \Delta V_i, \Delta M_i)$.
+
+Im Zeitschritt wächst die Kriechzahl jedes Zuwachses um
+$\Delta\varphi_i = \big[\varphi(t_{n+1},\tau_i) - \varphi(t_n,\tau_i)\big]/1{,}05$. Daraus folgen die Zuwächse der
+Vordehnung, Vorgleitung und Vorkrümmung
+
+$$
+\Delta\varepsilon_0 = \sum_i \frac{\Delta N_i}{EA}\,\Delta\varphi_i + \Delta\varepsilon_{cs}, \qquad
+\Delta\gamma_0 = \sum_i \frac{\Delta V_i}{GA_s}\,\Delta\varphi_i, \qquad
+\Delta\kappa_0 = \sum_i \frac{\Delta M_i}{EI}\,\Delta\varphi_i .
+$$
+
+Die Geschichte wird an drei Stellen je Abschnitt gespeichert (Anfang, Mitte, Ende; Abschnitte zwischen Einzellasten),
+die Vordehnungen verlaufen also quadratisch. Das passt zum parabelförmigen Moment unter Streckenlast.
+
+Aus den Vordehnungen werden wie bei der Temperatur **Volleinspanngrößen** $\mathbf{r}$ gebildet. Dazu wird der links
+eingespannte Kragarm gedanklich frei verformt,
+
+$$
+u(x) = \int_0^x \varepsilon_0\,d\xi, \qquad \varphi(x) = \int_0^x \kappa_0\,d\xi, \qquad
+w(x) = -\int_0^x \varphi\,d\xi + \int_0^x \gamma_0\,d\xi ,
+$$
+
+(abschnittsweise exakt integriert) und das freie Ende mit der Steifigkeitsmatrix zurückgestellt:
+$\mathbf{r} = -\mathbf{k}\,[0, 0, 0, u_L, w_L, \varphi_L]^T$. Die Verformung im Stab ist die Kragarmverformung minus
+dieser Rückstellung mit den Ansatzfunktionen (Abschnitt 4.4).
+
+Fachwerkstäbe kriechen ebenso, nur mit der Normalkraft und einer gleichmäßigen Vordehnung.
+
+## Der laufende Zeitschritt
+
+Auch der Zuwachs der Schnittgrößen **im** laufenden Schritt kriecht schon, sonst hinge das Ergebnis stark von der
+Schrittweite ab. d2beam setzt ihn ab der Schrittmitte an (Mittelpunktregel nach Bažant [14]) mit
+
+$$
+\varphi_h = \frac{\varphi\big(t_{n+1},\ \sqrt{t_n\,t_{n+1}}\big)}{1{,}05} .
+$$
+
+Sind $\mathbf{S}$ die Stabendkräfte am Ende und $\mathbf{S}_n$ am Anfang des Schritts, setzt sich die Verformung
+$\mathbf{e}$ des Stabes aus dem elastischen Anteil, den Vordehnungen und dem Kriechen des Zuwachses zusammen:
+
+$$
+\mathbf{e} = \mathbf{k}^{-1}(\mathbf{S} - \mathbf{r}) + \varphi_h\,\mathbf{k}^{-1}(\mathbf{S} - \mathbf{S}_n)
+\quad\Rightarrow\quad
+\mathbf{S} = \frac{\mathbf{k}\,\mathbf{e} + \mathbf{r} + \varphi_h\,\mathbf{S}_n}{1 + \varphi_h} .
+$$
+
+Der Stab wirkt im Schritt also mit dem **effektiven Modul** $E/(1 + \varphi_h)$; seine Tangentensteifigkeit ist
+$\mathbf{k}/(1 + \varphi_h)$. Gelöst wird in der normalen Newton-Iteration. Nach der Konvergenz geht der Zuwachs
+$\mathbf{S} - \mathbf{S}_n$ mit dem Alter $\sqrt{t_n t_{n+1}}$ in die Spannungsgeschichte ein, und sein Kriechen
+$\varphi_h\,(\mathbf{S} - \mathbf{S}_n)$ wird zu den Vordehnungen addiert. Mit $E(t)$ kommt
+$E/E(\sqrt{t_n t_{n+1}}) - 1$ zu $\varphi_h$ hinzu.
+
+## Zeitschritte
+
+Die Schritte werden so gewählt, dass
+
+- die Kriechzahl der Spannungen aus Lasten und Systemänderungen je Schritt höchstens um $\Delta\varphi$ wächst
+  (Eingabe, z. B. 0,1), und
+- das Betonalter je Schritt höchstens um 50 % wächst.
+
+Die Schritte werden damit am Anfang kurz und später lang (etwa logarithmisch). Bei „bis $t = \infty$“ fragt die
+Rechnung vor jedem Schritt jeden Betonstab, wie viel Kriechen und Schwinden noch aussteht. Ist es überall höchstens
+$10^{-3}$, geht der letzte Schritt auf $t = \infty$.
+
+Die Ausgabe zeigt die Zeitschritte in der Tabelle der Laststeigerung und die Kontrollverschiebung über der Zeit
+(Achse $\log_{10}(1 + t)$).
+
+## Beispiele
+
+**Konstante Spannung** (App-Test t31a). Einfeldträger 9 m, $b/h = 25/40$ cm, C20/25, $RH = 50$ %,
+$h_0 = 153{,}8$ mm, Einzellast 30 kN in Feldmitte, belastet mit 10 Tagen, nach 50 Jahren. Bei konstanter Spannung
+gilt einfach $w(t) = w_0\,\big(1 + \varphi(t,t_0)/1{,}05\big)$:
+
+$$
+w = 11{,}405 \cdot \left(1 + \frac{3{,}6144}{1{,}05}\right) = 50{,}66\ \mathrm{mm} .
+$$
+
+d2beam trifft das unabhängig von der Zahl der Zeitschritte, weil sich die Spannung nicht ändert.
+
+**Relaxation** (App-Test t31c2). Eine Stütze wird mit 7 Tagen durch $P = 1000$ kN zusammengedrückt, danach wird der
+Kopf festgehalten. Die Kraft baut sich durch Kriechen ab. Die genaue Lösung ist eine Volterra-Integralgleichung, in
+Python mit sehr feinen Schritten gelöst (`scripts/apptest/nachrechnung/t31_nachrechnung.py`): nach 50 Jahren bleiben
+124,49 kN. d2beam liefert mit $\Delta\varphi \le 0{,}1$ den Wert 124,03 kN, mit $\Delta\varphi \le 0{,}01$ den Wert
+124,47 kN.
+
+Weitere Vergleiche mit der Masterarbeit, auf der das Verfahren aufbaut, und mit SOFiSTiK stehen in den App-Tests
+t31 (u. a. Zweifeldträger mit Systemwechsel nach 30 Tagen: $M_B = -68{,}26$ kNm, SOFiSTiK $-69{,}0$ kNm).
+
+# Umhüllende
+
+## Bildung
+
+Eine **Umhüllende** zeigt je Stelle den größten und den kleinsten Wert aus mehreren Kombinationen, jeweils mit der
+**maßgebenden Kombination**. d2beam bildet sie für „alle Kombinationen“ und für die Umhüllenden, die du im Tab
+Kombinationen mit Bezeichnung und Liste anlegst (z. B. „1-4; 7“ oder „B1-B6“ für Bauphasen).
+
+Die Umhüllende wird nicht neu gerechnet, sondern aus den Zustandslinien der Kombinationen gebildet
+(`huelle_element` in `umhuellende.ts`):
+
+1. Je Element werden die Stellen $x$ aller Kombinationen vereinigt. Jede Kombination hat Stützstellen an den
+   Teilungspunkten und zusätzliche Stellen an ihren Extremwerten und Einzellasten.
+2. Zwischen ihren Stellen wird jede Kombination linear interpoliert. An einem Sprung (zwei Werte an derselben Stelle, z. B.
+   unter einer Einzellast) gelten linker und rechter Grenzwert getrennt.
+3. An jeder Stelle werden Größt- und Kleinstwert mit der zugehörigen Kombination bestimmt. Bei Gleichstand (bis auf
+   $10^{-9}$ relativ) gilt die erste Kombination.
+
+Stäbe, die in einer Bauphase nicht eingebaut sind, zählen in dieser Phase nicht mit.
+
+**Warum nicht nur die Endwerte?** Die maßgebende Kombination wechselt entlang des Stabes. Die Umhüllende ist deshalb
+im Allgemeinen keine Zustandslinie einer einzelnen Kombination, und ihr Extremwert im Feld kann zu einer anderen
+Kombination gehören als die Werte an den Enden.
+
+![Bild 19.1: Umhüllende der Momente eines Zweifeldträgers aus drei Kombinationen](bilder/umhuellende){width=95%}
+
+**Beispiel** (Bild 19.1). Zweifeldträger mit $2 \times 6$ m, ständige Last $g = 10$ kN/m und Nutzlast
+$q = 15$ kN/m, Kombinationen K1 ($1{,}35\,g + 1{,}5\,q$ in beiden Feldern), K2 (Nutzlast nur links), K3 (nur rechts).
+Das Stützmoment ist am größten, wenn beide Felder belastet sind:
+
+$$
+\min M_B = -\frac{(1{,}35 \cdot 10 + 1{,}5 \cdot 15) \cdot 6^2}{8} = -162{,}0\ \mathrm{kNm} \quad (\mathrm{K1}),
+$$
+
+das Feldmoment links dagegen, wenn nur das linke Feld die Nutzlast trägt: $\max M = 111{,}1$ kNm (K2) statt
+91,1 kNm bei K1. Über der Stütze ist auch die max-Linie negativ; d2beam färbt die Linien deshalb wie die
+Zustandsflächen nach dem **Vorzeichen** (positiv blau, negativ rot) und nicht nach max und min.
+
+## Starre Enden
+
+Im starren Ende verläuft jede Kombination linear (Abschnitt 9.3). Wo sich zwei Kombinationen schneiden, hat die
+Umhüllende einen Knick. Für zwei lineare Verläufe $f_1(x)$, $f_2(x)$ zwischen $x_a$ und $x_e$ liegt der
+Schnittpunkt bei
+
+$$
+x^* = x_a + (x_e - x_a)\,\frac{f_1(x_a) - f_2(x_a)}{\big(f_1(x_a) - f_2(x_a)\big) - \big(f_1(x_e) - f_2(x_e)\big)} .
+$$
+
+Diese Stellen werden eingefügt. Tabellen und PDF bleiben wie bei den einzelnen Kombinationen beim elastischen Teil.
+
+## Spannungen
+
+Die Normalspannung am oberen und unteren Rand ist ($z_{so}$: Abstand des Schwerpunkts vom oberen Rand, $h$:
+Querschnittshöhe, $M$ positiv mit Zug unten)
+
+$$
+\sigma_o = \frac{N}{A} - \frac{M}{I_y}\,z_{so}, \qquad \sigma_u = \frac{N}{A} + \frac{M}{I_y}\,(h - z_{so}) .
+$$
+
+Die Umhüllende der Spannungen wird je Kombination aus deren $N$ und $M$ an derselben Stelle gebildet und erst dann
+nach max und min sortiert. Aus max $N$ und max $M$ getrennt dürfte man sie nicht bilden, weil die beiden Werte im
+Allgemeinen zu verschiedenen Kombinationen gehören.
+
+## Verformungen und Lagerkräfte
+
+Für die Verformungen bildet d2beam die Umhüllende der Verschiebung $w$ senkrecht zur Stabachse (lokal) auf dieselbe
+Weise. Für die Lagerkräfte gibt es je Lagerrichtung Größt- und Kleinstwert mit Kombination; Bauphasen, in denen das
+Lager nicht gesetzt ist, zählen nicht mit.
+
+Die Tabellen im Tab Ausdruck und im PDF zeigen je Umhüllende die Lagerreaktionen und je Element max und min von
+$N$, $V$, $M$, $\sigma_o$, $\sigma_u$ an den Stützstellen, dazu die Stellen, an denen die Umhüllende im Inneren einen
+Extremwert hat, jeweils mit der maßgebenden Kombination.
+
 # Anhang A: Nachrechnung mit SymPy {-}
 
 Die Formeln dieses Handbuchs wurden mit Python-Skripten und dem Computeralgebra-Paket SymPy nachgerechnet. Die
@@ -2517,7 +2943,8 @@ Skripte liegen im Quellcode von d2beam auf GitHub im Ordner `doku/theorie/sympy`
 - `nigam_jennings.py`: Koeffizienten der Nigam-Jennings-Rekursion gegen die geschlossene Lösung.
 
 Zusätzlich rechnet ein App-Test (`scripts/apptest/`) Testmodelle in der App selbst und vergleicht die Ergebnisse
-mit Handrechnungen und exakten Lösungen.
+mit Handrechnungen und exakten Lösungen. Die Sollwerte für Zeitverlauf und Kriechen (Runge-Kutta am vollen System,
+Volterra-Gleichung der Relaxation) rechnen die Skripte in `scripts/apptest/nachrechnung/`.
 
 Aufruf jeweils mit `python3 <skript>.py` (benötigt das Paket `sympy`).
 
@@ -2555,4 +2982,10 @@ Applied Mechanics, Zürich, 1926.
 
 \[12\] Takeda, T.; Sozen, M. A.; Nielsen, N. N.: Reinforced Concrete Response to Simulated Earthquakes. Journal of
 the Structural Division, ASCE 96 (1970), Nr. ST12, S. 2557–2573.
+
+\[13\] DIN EN 1992-1-1: Eurocode 2: Bemessung und Konstruktion von Stahlbeton- und Spannbetontragwerken – Teil 1-1.
+Abschnitt 3.1 und Anhang B (Kriechen und Schwinden).
+
+\[14\] Bažant, Z. P.: Numerical determination of long-range stress history from strain history in concrete.
+Materials and Structures 5 (1972), S. 135–141.
 :::

@@ -1318,6 +1318,102 @@ def bild_fliessgelenke():
     s.save('fliessgelenke')
 
 
+# ======================================================================================
+# Kapitel 17 bis 19: Bauzustände, Kriechen, Umhüllende
+def zweifeld_M(x, w1, w2, L):
+    """Moment im Zweifeldträger (Stützweiten L, Gleichlasten w1, w2), x von 0 bis 2L, positiv Zug unten."""
+    MB = -(w1 + w2) * L * L / 16.0
+    if x <= L:
+        RA = w1 * L / 2.0 + MB / L
+        return RA * x - w1 * x * x / 2.0
+    xr = 2 * L - x
+    RC = w2 * L / 2.0 + MB / L
+    return RC * xr - w2 * xr * xr / 2.0
+
+
+def zweifeld_balken(s, xa, xe, y, mitte_gelenk=False):
+    s.line(xa, y, xe, y, SCHWARZ, 4)
+    for xx in (xa, (xa + xe) / 2, xe):
+        s.path(f'M {xx - 10} {y + 16} L {xx} {y} L {xx + 10} {y + 16} Z', SCHWARZ, 1.5, fill='white')
+    if mitte_gelenk:
+        s.circle((xa + xe) / 2, y, 6)
+
+
+def linie_vorzeichen(s, pts, width=3.0):
+    """Linie (x, y_pixel, wert) in Abschnitten nach dem Vorzeichen färben: positiv blau, negativ rot."""
+    teil, vz = [], None
+    for x, yp, v in pts:
+        sg = v >= 0
+        if vz is None or sg == vz:
+            teil.append((x, yp))
+        else:
+            polyline(s, teil, BLAU if vz else ROT, width)
+            teil = [teil[-1], (x, yp)]
+        vz = sg
+    if len(teil) > 1:
+        polyline(s, teil, BLAU if vz else ROT, width)
+
+
+def bild_umhuellende():
+    """Umhüllende der Momente eines Zweifeldträgers aus drei Kombinationen."""
+    s = Svg(820, 380)
+    L, g, q = 6.0, 1.35 * 10.0, 1.5 * 15.0
+    kombis = [('K1', g + q, g + q), ('K2', g + q, g), ('K3', g, g + q)]
+    xa, xe, yb = 80, 740, 70
+    zweifeld_balken(s, xa, xe, yb)
+    s.text(xa + (xe - xa) / 4, yb - 18, 'L = 6 m', 14, GRAU)
+    s.text(xa + 3 * (xe - xa) / 4, yb - 18, 'L = 6 m', 14, GRAU)
+    y0, k = 205, 0.55                      # Nulllinie, Pixel je kNm
+    s.line(xa, y0, xe, y0, GRAU, 1)
+    n = 240
+    X = [2 * L * i / n for i in range(n + 1)]
+    px = lambda x: xa + (xe - xa) * x / (2 * L)
+    for name, w1, w2 in kombis:
+        polyline(s, [(px(x), y0 + k * zweifeld_M(x, w1, w2, L)) for x in X], GRAU, 1.2, dash='5,4')
+    mx = [max(zweifeld_M(x, w1, w2, L) for _, w1, w2 in kombis) for x in X]
+    mn = [min(zweifeld_M(x, w1, w2, L) for _, w1, w2 in kombis) for x in X]
+    linie_vorzeichen(s, [(px(x), y0 + k * v, v) for x, v in zip(X, mx)])
+    linie_vorzeichen(s, [(px(x), y0 + k * v, v) for x, v in zip(X, mn)])
+    imax = max(range(n // 2), key=lambda i: mx[i])
+    s.text(px(X[imax]), y0 + k * mx[imax] + 22, f'max M = {mx[imax]:.1f} kNm (K2)'.replace('.', ','), 14, BLAU)
+    s.text(px(L) + 8, y0 + k * mn[n // 2] - 8, f'min M = {mn[n // 2]:.1f} kNm (K1)'.replace('.', ',').replace('-', '−'), 14, ROT, anchor='start')
+    s.text(xa, 362, 'K1: (1,35 g + 1,5 q) in beiden Feldern, K2: q nur links, K3: q nur rechts; '
+           'grau gestrichelt: einzelne Kombinationen', 13, GRAU, anchor='start')
+    s.save('umhuellende')
+    return mx[imax], mn[n // 2]
+
+
+def bild_bauzustand_gelenk():
+    """Zweifeldträger aus zwei Einfeldträgern: Gelenk über der Mittelstütze wird nach B1 geschlossen."""
+    s = Svg(820, 502)
+    L, q = 6.0, 10.0
+    xa, xe = 150, 730
+    px = lambda x: xa + (xe - xa) * x / (2 * L)
+    k = 0.75
+    zeilen = [
+        (80, 'B1: q auf zwei Einfeldträgern', lambda x: zweifeld_M(x, q, q, L) - (-(2 * q) * L * L / 16.0) * (x / L if x <= L else (2 * L - x) / L), True),
+        (230, 'B2: Gelenk geschlossen, nochmals q', lambda x: zweifeld_M(x, q, q, L), False),
+        (390, 'Summe am Ende von B2', lambda x: zweifeld_M(x, q, q, L) - (-(2 * q) * L * L / 16.0) * (x / L if x <= L else (2 * L - x) / L) + zweifeld_M(x, q, q, L), False),
+    ]
+    X = [2 * L * i / 240 for i in range(241)]
+    for y, titel, f, gelenk in zeilen:
+        s.text(20, y - 55, titel, 14, SCHWARZ, anchor='start', weight='bold')
+        s.line(xa, y, xe, y, GRAU, 1)
+        for xx in (xa, (xa + xe) / 2, xe):
+            s.line(xx, y - 4, xx, y + 4, GRAU, 1)
+        linie_vorzeichen(s, [(px(x), y + k * f(x), f(x)) for x in X], 2.5)
+        mb = f(L)
+        s.text(px(L), y + k * mb - 8, f'{mb:.0f}'.replace('-', '−'), 13, ROT if mb < 0 else SCHWARZ)
+        mf = max(f(x) for x in X[:121])
+        s.text(px(L / 2.6), y + k * mf + 18, f'{mf:.1f}'.replace('.', ','), 13, BLAU)
+    # Endsystem in einem Zug zum Vergleich
+    y = 390
+    polyline(s, [(px(x), y + k * zweifeld_M(x, 2 * q, 2 * q, L)) for x in X], GRAU, 1.2, dash='5,4')
+    s.text(px(L) + 10, y + k * zweifeld_M(L, 2 * q, 2 * q, L) + 4, '−90 (Endsystem in einem Zug, grau)', 12, GRAU, anchor='start')
+    s.text(20, 492, 'Momente in kNm, L = 2 × 6 m, q = 10 kN/m je Phase', 13, GRAU, anchor='start')
+    s.save('bauzustand_gelenk')
+
+
 
 if __name__ == '__main__':
     bild_stab_uebersicht()
@@ -1347,4 +1443,6 @@ if __name__ == '__main__':
     bild_kennlinien()
     bild_hysterese()
     bild_fliessgelenke()
+    print('Umhüllende:', bild_umhuellende())
+    bild_bauzustand_gelenk()
     print('SVG geschrieben')
