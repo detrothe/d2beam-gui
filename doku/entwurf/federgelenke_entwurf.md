@@ -1085,7 +1085,36 @@ Kombinationen (z. B. „Wind“ = K8, K9), je Stab mit zugehörigen Werten. Spä
   „max M = … (K1)“ bzw. „min M = …“.
 - Verformungen und Spannungslinien zeigen bei einer gewählten Umhüllenden wie bei „alle Kombinationen“ die
   einzelnen Kombinationen, aber nur die der Umhüllenden.
-- Noch nicht: starre Stabenden in der Umhüllenden, Umhüllende der Spannungen, Tabellen, PDF, Lagerkräfte.
+
+**Schritt 2 (umgesetzt, 9.12.2026):**
+
+- Auswertung gemeinsam für Grafik und Tabellen in `umhuellende.ts` (`huelle_element`: N, V, M, $\sigma_o$,
+  $\sigma_u$ je Stelle mit maßgebender Kombination; `huelle_lager`: Lagerreaktionen, Bauphasen ohne das Lager
+  zählen nicht). Die Querschnittswerte für $\sigma$ (`spannung_qs`, `qs_oben_unten`) liegen jetzt dort.
+- **Spannungen $\sigma$:** bei „alle Kombinationen“ bzw. einer Umhüllenden je Faser die größte Zugspannung
+  (blau) und die größte Druckspannung (rot) als Betrag wie die Spannungslinien, Oberseite über, Unterseite unter
+  dem Stab; Abschnitte ohne Zug bzw. Druck bleiben leer, Nulldurchgänge werden eingefügt. Beschriftet werden
+  die größte Zug- und Druckspannung mit Kombination; den Querschnitt unter dem Cursor gibt es nur für eine
+  einzelne Kombination.
+- **Tabellen (Tab Ausdruck):** hinter den Ergebnissen der Kombinationen je Umhüllende (bei mehr als einer
+  Kombination zuerst „alle Kombinationen“) die Lagerreaktionen (max/min) und je Element eine Tabelle mit
+  max/min von N, V, M, $\sigma_o$, $\sigma_u$ an den Stützstellen, dazu die eingefügten Stellen, an denen die
+  Umhüllende einen Extremwert hat (x mit drei Stellen). Hinter jedem Wert die maßgebende Kombination, außer
+  wenn alle Kombinationen denselben Wert geben; der größte bzw. kleinste Wert einer Spalte ist fett.
+- Nach Durchsicht (9.12.2026): Die max/min-Linien sind nach dem **Vorzeichen** gefärbt wie die Zustandsflächen
+  (positiv dunkelblau, negativ dunkelrot, an Nulldurchgängen geteilt), nicht nach max/min – eine blaue max-Linie
+  über der Stütze war verwirrend. Unter dem Cursor und an den beschrifteten Extremwerten im Inneren steht die
+  Stelle $x$ vom Anfang des Eingabestabs. Option **„Flächen aller Kombinationen“** (Bedienfeld, Optionen): die
+  Zustandsflächen der einzelnen Kombinationen der Umhüllenden im selben Maßstab unter den Linien (lehrreich),
+  ohne deren Beschriftung.
+
+**Schritt 3 (umgesetzt, 9.12.2026):** PDF. Die Tabellen entstehen für Ausdruck und PDF aus derselben Funktion
+`huelle_bericht()` (`umhuellende.ts`). Im PDF stehen sie am Ende der Statik-Ergebnisse, je Umhüllende mit
+Trennlinie; je Element Schnittgrößen und Spannungen in zwei Tabellen untereinander (Seitenbreite), Extremwerte
+fett (`pdf_tabelle` mit optionalem Feld `fett`). Bei Gleichstand gilt auch bei den Lagerreaktionen die erste
+Kombination (Toleranz wie bei den Stäben).
+
+- Noch offen: starre Stabenden in der Umhüllenden.
 
 ### Dateiformat
 
@@ -1414,7 +1443,7 @@ Neue Version 7:
 | 6a | Bauzustände ohne Zeiteffekte: Stabzustand mit gespeicherten Kräften, Ein-/Ausbau von Stäben, Lagern, Gelenken, Einbau-Modi mit Versatz (Abschnitt „Bauzustände“) | t30a–f, Rahmen nach Rahmig |
 | 6b | Kriechen und Schwinden in Zeitschritten (EC 2, Trapezregel, Schritte nach $\Delta\varphi$), wahlweise $E(t)$ | t31a–e, Beispiele der Masterarbeit |
 | 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen, Schritt 2 Zustand sichern/laden, lineare Überlagerung und Faktor am Bauablauf, Kriechen bis $t = \infty$ – umgesetzt (8.12.2026) (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
-| 6d | Umhüllende über gewählte Kombinationen (sich ausschließende Einwirkungen) – Schritt 1 (Tabelle, Grafik N, V, M, „alle Kombinationen“ als max/min) umgesetzt (9.12.2026) | Handrechnung max/min |
+| 6d | Umhüllende über gewählte Kombinationen (sich ausschließende Einwirkungen) – Schritt 1 (Tabelle, Grafik N, V, M, „alle Kombinationen“ als max/min) und Schritt 2 (σ, Tabellen im Ausdruck) und Schritt 3 (PDF) umgesetzt (9.12.2026) | Handrechnung max/min |
 | 7 | Lastfall-Kategorien nach EC 0 ($\psi$, Gruppe, Masse), Faktoren nach EC 0, Massen aus Lasten für Dynamik/EC 8 (Abschnitt „Lastfall-Kategorien“), nach 6c | Kombinationen von Hand nachgerechnet; Eigenfrequenz Einmassenschwinger mit Masse aus Last |
 
 Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.

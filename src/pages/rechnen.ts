@@ -31,6 +31,7 @@ import { CKoppelfeder } from "./koppelfeder"
 import { init_grafik, drawsystem, init_two, init_panel, set_unit_grafik, reset_dyn_eigenformen, ergebnisse_grafik_loeschen } from "./grafik";
 import { show_controller_THIIO, show_controller_bettung, show_controller_pruefen, show_controller_results, show_controller_truss } from "../components/dr-control-panel"
 import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe } from "./ausgabe"
+import { ausgabe_umhuellende } from "./umhuellende"
 import { alertdialog, AlertDialog } from "../pages/confirm_dialog";
 import { SlCheckbox } from "@shoelace-style/shoelace";
 import { cad_rechnen, get_anzahl_fehler_cad } from "./cad_rechnen";
@@ -2842,6 +2843,8 @@ async function calculate() {
                 }   //ende iKomb
 
             }
+
+            ausgabe_umhuellende(newDiv)   // Umhüllende über Kombinationen (Stufe 6d)
         } else if (stadyn === 1) {
             // statischer Ausgangszustand des Zeitverlaufs (Th. I. O., eigene Matrix, ohne Ausgabe der Statik)
             let statik: TZVStatik | null = null

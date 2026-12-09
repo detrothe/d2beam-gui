@@ -1043,4 +1043,14 @@ _gr = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_gr)
 for _name, _n, _kr in (("t30i_bau_rahmen_zweistoeckig", 1, False), ("t30i2_bau_rahmen_drei_stuetzen", 3, False),
                        ("t31h_kriechen_rahmen_drei_stuetzen", 3, True)):
     _gr.rahmen(_name, _n, _kr, os.getcwd())
+# T34: Umhüllende (Stufe 6d), Einfeldträger L = 10 m, LF 1 g = 10 kN/m, LF 2 q = 5 kN/m;
+# K1 = 1,35 g + 1,5 q, K2 = 1,0 g, K3 = 1,35 g; benannte Umhüllende „GZT“ = K1 und K3
+m = M("t34a", nlf=2, kombis=[["K1", "1.35", "1.5"], ["K2", "1.0", ""], ["K3", "1.35", ""]])
+a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b)
+m.streckenlast(st, 1, 1, 10.0, 10.0); m.streckenlast(st, 2, 1, 5.0, 5.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+m.d["umhuellende"] = [["GZT", "1; 3"], ["falsch", "4"]]
+m.d["apptest"] = {"pdf": True}
+m.save("t34a_umhuellende_einfeldtraeger.d2beam")
+
 print("Modelle geschrieben")

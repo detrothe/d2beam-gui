@@ -3330,7 +3330,7 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <target>Pasos</target>
 </trans-unit>
 <trans-unit id="s3699c98bfefcd9d2">
-  <source>Knoten <x id="0" equiv-text="${this.nod + 1}"/></source>
+  <source>Knoten <x id="0" equiv-text="${z.anfang_knoten}"/></source>
   <target>nudo <x id="0" equiv-text="${this.nod + 1}"/></target>
 </trans-unit>
 <trans-unit id="s28423892ea31a8ed">
@@ -4748,6 +4748,18 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s88883ade6304511f">
   <source>Umhüllende</source>
   <target>Envolvente</target>
+</trans-unit>
+<trans-unit id="s739b5ec11096b861">
+  <source>Stabschnittgrößen</source>
+  <target>Esfuerzos en barras</target>
+</trans-unit>
+<trans-unit id="sf23d314be4acf0f9">
+  <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen der einzelnen Kombinationen</source>
+  <target>en «todas las combinaciones» y envolventes: los diagramas de esfuerzos de cada combinación bajo las líneas máx/mín</target>
+</trans-unit>
+<trans-unit id="s06a3ccce2feef3b1">
+  <source>Flächen aller Kombinationen</source>
+  <target>Áreas de todas las combinaciones</target>
 </trans-unit>
 </body>
 </file>

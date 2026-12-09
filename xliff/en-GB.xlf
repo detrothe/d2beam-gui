@@ -3329,7 +3329,7 @@ The file is saved in the default download folder</target>
   <target>Steps</target>
 </trans-unit>
 <trans-unit id="s3699c98bfefcd9d2">
-  <source>Knoten <x id="0" equiv-text="${this.nod + 1}"/></source>
+  <source>Knoten <x id="0" equiv-text="${z.anfang_knoten}"/></source>
   <target>node <x id="0" equiv-text="${this.nod + 1}"/></target>
 </trans-unit>
 <trans-unit id="s28423892ea31a8ed">
@@ -4747,6 +4747,18 @@ The file is saved in the default download folder</target>
 <trans-unit id="s88883ade6304511f">
   <source>Umhüllende</source>
   <target>Envelope</target>
+</trans-unit>
+<trans-unit id="s739b5ec11096b861">
+  <source>Stabschnittgrößen</source>
+  <target>Member forces</target>
+</trans-unit>
+<trans-unit id="sf23d314be4acf0f9">
+  <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen der einzelnen Kombinationen</source>
+  <target>for “all combinations” and envelopes: the force diagrams of the individual combinations under the max/min lines</target>
+</trans-unit>
+<trans-unit id="s06a3ccce2feef3b1">
+  <source>Flächen aller Kombinationen</source>
+  <target>Areas of all combinations</target>
 </trans-unit>
 </body>
 </file>

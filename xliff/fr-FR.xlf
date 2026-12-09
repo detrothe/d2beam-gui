@@ -3329,7 +3329,7 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <target>Étapes</target>
 </trans-unit>
 <trans-unit id="s3699c98bfefcd9d2">
-  <source>Knoten <x id="0" equiv-text="${this.nod + 1}"/></source>
+  <source>Knoten <x id="0" equiv-text="${z.anfang_knoten}"/></source>
   <target>nœud <x id="0" equiv-text="${this.nod + 1}"/></target>
 </trans-unit>
 <trans-unit id="s28423892ea31a8ed">
@@ -4747,6 +4747,18 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s88883ade6304511f">
   <source>Umhüllende</source>
   <target>Enveloppe</target>
+</trans-unit>
+<trans-unit id="s739b5ec11096b861">
+  <source>Stabschnittgrößen</source>
+  <target>Efforts dans les barres</target>
+</trans-unit>
+<trans-unit id="sf23d314be4acf0f9">
+  <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen der einzelnen Kombinationen</source>
+  <target>pour « toutes les combinaisons » et les enveloppes : les diagrammes des combinaisons individuelles sous les lignes max/min</target>
+</trans-unit>
+<trans-unit id="s06a3ccce2feef3b1">
+  <source>Flächen aller Kombinationen</source>
+  <target>Surfaces de toutes les combinaisons</target>
 </trans-unit>
 </body>
 </file>

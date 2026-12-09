@@ -1,4 +1,5 @@
 import { komb_name, komb_titel } from './kombination_nl';
+import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
 import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { zv_erg, zeitverlauf } from "./zeitverlauf";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
@@ -1524,6 +1525,9 @@ export async function my_jspdf() {
         }
 
       }
+
+      // Umhüllende über Kombinationen (Stufe 6d)
+      yy = pdf_umhuellende(yy, links, fs);
     }  // Ende stadyn === 0   STATIK
 
     //   Eigenwerte
@@ -1954,6 +1958,29 @@ function pdf_sg_tabelle(ielem: number, lf_index: number, str_Vz: string, theorie
 
 
 //----------------------------------------------------------------------------------------------
+function pdf_umhuellende(yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+  // Tabellen der Umhüllenden wie im Ausdruck; je Element Schnittgrößen und Spannungen getrennt (Seitenbreite)
+  const text = (w: string | THuelleZelle) => typeof w === 'string' ? w : w.text + (w.kombi ? ' (' + w.kombi + ')' : '')
+  const fett = (t: THuelleTabelle) => t.zeilen.map((z) => z.map((w) => typeof w !== 'string' && w.fett))
+  for (const b of huelle_bericht()) {
+    if (yy > 240) yy = neueSeite();
+    doc.line(links, yy, 200, yy, "S");
+    yy = neueZeile(yy, fs, 1);
+    yy = pdf_absatz('<b>' + msg('Umhüllende') + ': ' + b.titel + '</b> (' + b.kombis + ')', yy, links, fs);
+    if (b.lager) {
+      yy = pdf_tabelle('<b>' + msg('Lagerreaktionen') + '</b> ' + msg('im Knoten-Koordinatensystem'),
+        b.lager.kopf, b.lager.zeilen.map((z) => z.map(text)), yy, links, fs, fett(b.lager));
+    }
+    for (const e of b.elemente) {
+      yy = pdf_tabelle('<b>Element ' + e.name + '</b>', e.sg.kopf, e.sg.zeilen.map((z) => z.map(text)), yy, links, fs, fett(e.sg));
+      if (e.sigma) yy = pdf_tabelle('', e.sigma.kopf, e.sigma.zeilen.map((z) => z.map(text)), yy, links, fs, fett(e.sigma));
+    }
+  }
+  return yy;
+}
+
+//----------------------------------------------------------------------------------------------
 function htmlBreite(text: string): number {
   //--------------------------------------------------------------------------------------------
   // Breite eines kurzen HTML-Texts (<sub>, <sup>) in der aktuellen Schrift
@@ -1986,7 +2013,7 @@ function pdf_absatz(html: string, yy: number, links: number, fs: number, breite 
 }
 
 //----------------------------------------------------------------------------------------------
-function pdf_tabelle(titel: string, kopf: [string, string][], zeilen: string[][], yy: number, links: number, fs: number): number {
+function pdf_tabelle(titel: string, kopf: [string, string][], zeilen: string[][], yy: number, links: number, fs: number, fett: boolean[][] | null = null): number {
   //--------------------------------------------------------------------------------------------
   // Tabelle mit Überschrift; Spaltenbreiten aus dem breitesten Eintrag, bei mehr als 175 mm kleinere Schrift.
   // Erste Spalte zentriert, die anderen rechtsbündig und als Block unter dem Kopf zentriert; der Kopf wird auf
@@ -2018,11 +2045,15 @@ function pdf_tabelle(titel: string, kopf: [string, string][], zeilen: string[][]
     yy += lz;
   };
   kopfzeile();
-  for (const z of zeilen) {
+  zeilen.forEach((z, i) => {
     if (yy > 270) { doc.setFontSize(fs); yy = neueSeite(); kopfzeile(); }
-    z.forEach((w, j) => tab.htmlText(w, j, j === 0 ? "center" : "right", yy, rand[j]));
+    z.forEach((w, j) => {
+      if (fett?.[i]?.[j]) doc.setFont("freesans_bold");
+      tab.htmlText(w, j, j === 0 ? "center" : "right", yy, rand[j]);
+      if (fett?.[i]?.[j]) doc.setFont("freesans_normal");
+    });
     yy += lz;
-  }
+  });
   doc.setFontSize(fs);
   return yy + 0.5 * lz;
 }

@@ -1,7 +1,7 @@
 
 //console.log("in grafik 0")
 import { komb_titel, nbau_r } from './kombination_nl';
-import { umhuellende, umhuellende_lesen, huelle_indizes, komb_kurz } from './umhuellende';
+import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, KOMP, qs_oben_unten, spannung_qs, spannungen, type THuelleEl } from './umhuellende';
 import { sg_zeilen, type TZeile } from "./extremwerte";
 import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
@@ -96,7 +96,7 @@ let hover_stab = -1;                // Nummer dieses Stabes (elNo), -1 = keine
 let drawPanel = 0
 let draw_lastfall = 1
 let draw_huelle = -1                 // gewählte Umhüllende (Index in umhuellende), -1 = keine
-let huelle_lfs: number[] | null = null   // Lastfall-Indizes der gewählten Umhüllenden
+let huelle_lfs_gew: number[] | null = null   // Lastfall-Indizes der gewählten Umhüllenden
 let show_kurve = true                    // Last-Verformungs-Kurve (Bedienfeld)
 const kurve_groesse = { b: 0, h: 0 }     // vom Anwender gewählte Breite des Kastens und Höhe der Kurve in px (0 = Standard)
 let kurve_lage: { fx: number, fy: number } | null = null   // relative Lage des verschobenen Kastens (null = unten rechts)
@@ -142,6 +142,7 @@ let show_lasten = true;
 let show_lagerkraefte = true;
 let show_stabvorverformung = false;
 let show_umriss = false;
+let show_alle_flaechen = false;     // bei „alle Kombinationen“/Umhüllender die Zustandsflächen aller Kombinationen zeigen
 let show_gesamtverformung = false;
 let show_bodenpressung = false;
 
@@ -316,6 +317,7 @@ export function reset_controlpanel_grafik() {
     show_lagerkraefte = true;
     show_stabvorverformung = false;
     show_umriss = false;
+    show_alle_flaechen = false;
     show_gesamtverformung = false;
 
     show_lasten_temp = true;
@@ -349,11 +351,11 @@ export function select_loadcase_changed() {
             // Umhüllende: wie „alle Kombinationen“, aber nur die gewählten
             draw_lastfall = Number(option.dataset.alle)
             draw_huelle = Number(option.dataset.nr)
-            huelle_lfs = huelle_lf_indizes(draw_huelle)
+            huelle_lfs_gew = huelle_lfs(draw_huelle)
         } else {
             draw_lastfall = Number(el_select_loadcase.value)
             draw_huelle = -1
-            huelle_lfs = null
+            huelle_lfs_gew = null
         }
         if (!show_dyn_animate_eigenformen) drawsystem();
     }
@@ -569,7 +571,7 @@ function option_text(art: string, nr: number) {
         case 'lastfall': return msg('Lastfall') + ' ' + nr;
         case 'kombination': return komb_titel(nr - 1);
         case 'alle_kombinationen': return msg('alle Kombinationen');
-        case 'umhuellende': return umhuellende[nr]?.name ?? '';
+        case 'umhuellende': return umhuellende_lesen()[nr]?.name ?? '';
         case 'eigenform': return msg('Eigenform') + ' ' + nr;
         case 'knickfigur': return msg('Knickfigur') + ' ' + nr;
     }
@@ -694,7 +696,7 @@ export function init_grafik(flag: number) {
         //console.log('CREATE SELECT', nlastfaelle, el_select);
         draw_lastfall = 1
         draw_huelle = -1
-        huelle_lfs = null
+        huelle_lfs_gew = null
 
         const el_select_eigv = shadow.getElementById('id_select_eigenvalue') as HTMLSelectElement;
         const el_select_dyn_eigv = shadow.getElementById('id_select_dyn_eigenvalue') as HTMLSelectElement;
@@ -1237,17 +1239,9 @@ function draw_spannungen_grafik() {
 //--------------------------------------------------------------------------------------------------------
 // Umhüllende (Stufe 6d)
 //--------------------------------------------------------------------------------------------------------
-function huelle_lf_indizes(j: number): number[] | null {
-    // Lastfall-Indizes (wie lf_index + loop) der Kombinationen der Umhüllenden j
-    const u = umhuellende[j]
-    if (!u) return null
-    const linear = THIIO_flag === 0 && matprop_flag === 0
-    const ind = huelle_indizes(u.text, linear ? 0 : nbau_r, nkombinationen)
-    return ind ? ind.map((i) => linear ? nlastfaelle + i : i) : null
-}
 function in_huelle(lf: number): boolean {
     // bei gewählter Umhüllender nur deren Kombinationen (Verformungen, Spannungen bei „alle“)
-    return draw_huelle < 0 || (huelle_lfs?.includes(lf) ?? false)
+    return draw_huelle < 0 || (huelle_lfs_gew?.includes(lf) ?? false)
 }
 function huelle_optionen(el_select: HTMLSelectElement, alle: number) {
     // je gültiger Zeile der Tabelle „Umhüllende“ eine Option hinter „alle Kombinationen“
@@ -1264,98 +1258,67 @@ function huelle_optionen(el_select: HTMLSelectElement, alle: number) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-function draw_huelle_sg(two: Two, lfs: number[], g: 'M' | 'V' | 'N', unit: string) {
+function draw_huelle_sg(two: Two, lfs: number[], g: 'M' | 'V' | 'N', unit: string, nur_massstab = false): number {
     //----------------------------------------------------------------------------------------------------
     // max/min-Linien über die Kombinationen lfs (Lastfall-Indizes) je Stab, mit der maßgebenden Kombination.
     // Die Stellen aller Kombinationen werden vereinigt, dazwischen wird linear interpoliert; an Sprüngen
     // (zwei Zeilen an derselben Stelle) gelten linker und rechter Grenzwert getrennt.
     const th2 = !(THIIO_flag === 0 && matprop_flag === 0)
-    const nbau = th2 ? nbau_r : 0
-    const lf0 = th2 ? 0 : nlastfaelle
-    const kurz = (lf: number) => komb_kurz(lf - lf0, nbau)
+    const kurz = huelle_kurz
     const fk = faktor_einheit_kraft
-    const eps = 1e-9
+    const c = KOMP.indexOf(g)
 
-    type TKurve = { lf: number, xs: number[], ws: number[] }
     type THuelle = { ielem: number, xs: number[], max: number[], min: number[], imax: number[], imin: number[] }
-    const wert = (k: TKurve, x: number, rechts: boolean): number => {
-        const xs = k.xs, n = xs.length
-        if (x <= xs[0] + eps) {
-            if (!rechts) return k.ws[0]
-            let i = 0; while (i + 1 < n && Math.abs(xs[i + 1] - xs[0]) <= eps) i++
-            return k.ws[i]
-        }
-        if (x >= xs[n - 1] - eps) {
-            if (rechts) return k.ws[n - 1]
-            let i = n - 1; while (i > 0 && Math.abs(xs[i - 1] - xs[n - 1]) <= eps) i--
-            return k.ws[i]
-        }
-        for (let i = 1; i < n; i++) {
-            if (Math.abs(xs[i] - x) <= eps) {
-                if (!rechts) return k.ws[i]
-                let j = i; while (j + 1 < n && Math.abs(xs[j + 1] - x) <= eps) j++
-                return k.ws[j]
-            }
-            if (xs[i] > x) {
-                const t = (x - xs[i - 1]) / (xs[i] - xs[i - 1])
-                return k.ws[i - 1] + t * (k.ws[i] - k.ws[i - 1])
-            }
-        }
-        return k.ws[n - 1]
-    }
-
     const huellen: THuelle[] = []
     let smax = 0.0
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!stab[ielem].isActive) continue
-        const kurven: TKurve[] = []
-        for (const lf of lfs) {
-            if (!bau_aktiv(ielem, bau_zustand_komb[lf] ? lf : -1)) continue
-            const z = bau_sg_zeilen(ielem, lf, -1, show_gleichgewichtSG, th2)
-            if (z.length < 2) continue
-            kurven.push({ lf, xs: z.map((r) => r.x), ws: z.map((r) => r[g]) })
-        }
-        if (kurven.length === 0) continue
-        // Stellen vereinigen; Sprungstellen (in einer Kurve doppelt) zweimal (links, rechts)
-        const stellen: { x: number, sprung: boolean }[] = []
-        for (const k of kurven) {
-            for (let i = 0; i < k.xs.length; i++) {
-                const doppelt = (i > 0 && Math.abs(k.xs[i - 1] - k.xs[i]) <= eps)
-                const s = stellen.find((p) => Math.abs(p.x - k.xs[i]) <= eps)
-                if (s) { if (doppelt) s.sprung = true }
-                else stellen.push({ x: k.xs[i], sprung: doppelt })
-            }
-        }
-        stellen.sort((a, b) => a.x - b.x)
-        const h: THuelle = { ielem, xs: [], max: [], min: [], imax: [], imin: [] }
-        for (const p of stellen) {
-            for (const rechts of p.sprung ? [false, true] : [false]) {
-                let mx = -Infinity, mn = Infinity, imx = -1, imn = -1
-                for (const k of kurven) {
-                    const w = wert(k, p.x, rechts)
-                    if (w > mx + eps) { mx = w; imx = k.lf }
-                    if (w < mn - eps) { mn = w; imn = k.lf }
-                }
-                h.xs.push(p.x); h.max.push(mx); h.min.push(mn); h.imax.push(imx); h.imin.push(imn)
-                smax = Math.max(smax, Math.abs(mx), Math.abs(mn))
-            }
-        }
+        const e = huelle_element(ielem, lfs, show_gleichgewichtSG, th2)
+        if (!e) continue
+        const h: THuelle = { ielem, xs: e.xs, max: e.max[c], min: e.min[c], imax: e.imax[c], imin: e.imin[c] }
+        for (let i = 0; i < h.xs.length; i++) smax = Math.max(smax, Math.abs(h.max[i]), Math.abs(h.min[i]))
         huellen.push(h)
     }
-    if (!(smax > 0.0)) return
+    if (!(smax > 0.0)) return 0.0
     const sf = 0.05 * slmax / smax * scaleFactor_panel
+    if (nur_massstab) return sf
 
-    const farbe_max = '#0b3d91', farbe_min = '#8b0000'
-    const punkt = (ielem: number, x: number, w: number) => {
+    // Farbe nach dem Vorzeichen wie die Zustandsflächen (positiv blau, negativ rot), dunkler
+    const farbe_vz = (w: number) => w >= 0.0 ? '#0b3d91' : '#8b0000'
+    type TP = { px: number, pz: number, ax: number, az: number, w: number }
+    const punkt = (ielem: number, x: number, w: number): TP => {
         const si = stab[ielem].sinus, co = stab[ielem].cosinus
         const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
-        return { px: tr.xPix(xs1 + x * co - si * w * sf), pz: tr.zPix(zs1 + x * si + co * w * sf), ax: tr.xPix(xs1 + x * co), az: tr.zPix(zs1 + x * si) }
+        return { px: tr.xPix(xs1 + x * co - si * w * sf), pz: tr.zPix(zs1 + x * si + co * w * sf), ax: tr.xPix(xs1 + x * co), az: tr.zPix(zs1 + x * si), w }
+    }
+    // Linienzug, an Vorzeichenwechseln auf der Stabachse geteilt und je Teil nach dem Vorzeichen gefärbt
+    const linie_vz = (ps: TP[], lw: number) => {
+        let lauf: [number, number][] = [], vz = 0
+        const fertig = () => {
+            if (lauf.length > 1) {
+                const l = two.makePath(lauf.map(([x, z]) => new Two.Anchor(x, z)))
+                l.closed = false; l.noFill(); l.stroke = farbe_vz(vz); l.linewidth = lw
+            }
+            lauf = []
+        }
+        for (let k = 0; k < ps.length; k++) {
+            const p = ps[k]
+            if (k > 0 && ps[k - 1].w * p.w < 0.0) {
+                const q = ps[k - 1], t = q.w / (q.w - p.w)
+                const c: [number, number] = [q.ax + t * (p.ax - q.ax), q.az + t * (p.az - q.az)]
+                lauf.push(c); fertig(); lauf.push(c); vz = 0
+            }
+            if (vz === 0 && p.w !== 0.0) vz = Math.sign(p.w)
+            lauf.push([p.px, p.pz])
+        }
+        fertig()
     }
     const text = (w: number, lf: number) => myFormat(w * fk, 1, 2) + ' ' + unit + ' (' + kurz(lf) + ')'
-    const beschriften = (ielem: number, x: number, w: number, lf: number, farbe: string, oben: boolean) => {
+    const beschriften = (ielem: number, x: number, w: number, lf: number, oben: boolean, x_stab = -1) => {
         if (Math.abs(w) <= 1e-6 * smax) return
         const p = punkt(ielem, x, w)
-        const txt = two.makeText(text(w, lf), p.px, p.pz, { ...style_txt, fill: farbe })
+        const str = text(w, lf) + (x_stab >= 0 ? ', x = ' + myFormat(x_stab, 2, 2) + ' m' : '')
+        const txt = two.makeText(str, p.px, p.pz, { ...style_txt, fill: farbe_vz(w) })
         const dx = p.px - p.ax, dz = p.pz - p.az
         if (Math.abs(dx) >= Math.abs(dz)) {
             txt.alignment = dx < 0.0 ? 'right' : 'left'
@@ -1377,50 +1340,53 @@ function draw_huelle_sg(two: Two, lfs: number[], g: 'M' | 'V' | 'N', unit: strin
 
     for (const gruppe of gruppen) {
         const erste = gruppe[0], letzte = gruppe[gruppe.length - 1]
-        let vorige: THuelle | null = null
+        // Stelle x vom Anfang des Eingabestabs: Längen der vorigen Elemente plus starres Ende am Anfang
+        const x0 = new Map<number, number>()
+        let summe = 0.0
         for (const h of gruppe) {
-            const { ielem } = h
-            const n = h.xs.length
-            for (const [ws, farbe] of [[h.max, farbe_max], [h.min, farbe_min]] as [number[], string][]) {
-                zv_linie(two, ielem, h.xs, ws, sf, farbe)
-                if (vorige) {   // Sprung am Übergang zum vorigen Element (z. B. Einzellast im Knoten)
-                    const wv = ws === h.max ? vorige.max : vorige.min
-                    const p0 = punkt(vorige.ielem, vorige.xs[vorige.xs.length - 1], wv[wv.length - 1]), p1 = punkt(ielem, h.xs[0], ws[0])
-                    const l = two.makeLine(p0.px, p0.pz, p1.px, p1.pz)
-                    l.stroke = farbe
-                    l.linewidth = 2 / devicePixelRatio
-                }
-                for (const i of [h === erste ? 0 : -1, h === letzte ? n - 1 : -1]) {
-                    if (i < 0) continue
-                    const p = punkt(ielem, h.xs[i], ws[i])
-                    const l = two.makeLine(p.ax, p.az, p.px, p.pz)
-                    l.stroke = farbe
-                    l.linewidth = 1 / devicePixelRatio
-                }
+            x0.set(h.ielem, summe + stab[h.ielem].aL)
+            summe += Math.hypot(stab[h.ielem].x2 - stab[h.ielem].x1, stab[h.ielem].z2 - stab[h.ielem].z1)
+        }
+        const x_stab = (h: THuelle, i: number) => (x0.get(h.ielem) ?? 0.0) + h.xs[i]
+
+        for (const art of ['max', 'min'] as const) {
+            // ganzer Linienzug des Eingabestabs (Sprünge an den Elementübergängen eingeschlossen)
+            const ps: TP[] = []
+            for (const h of gruppe) {
+                const ws = art === 'max' ? h.max : h.min
+                for (let i = 0; i < h.xs.length; i++) ps.push(punkt(h.ielem, h.xs[i], ws[i]))
             }
-            // Werte unter dem Cursor
-            for (let i = 0; i < n; i++) {
+            linie_vz(ps, 2 / devicePixelRatio)
+            // Enden mit der Stabachse verbinden
+            for (const p of [ps[0], ps[ps.length - 1]]) {
+                const l = two.makeLine(p.ax, p.az, p.px, p.pz)
+                l.stroke = farbe_vz(p.w)
+                l.linewidth = 1 / devicePixelRatio
+            }
+        }
+        // Werte unter dem Cursor
+        for (const h of gruppe) {
+            for (let i = 0; i < h.xs.length; i++) {
                 for (const [w, lf, vor] of [[h.max[i], h.imax[i], 'max'], [h.min[i], h.imin[i], 'min']] as [number, number, string][]) {
-                    const p = punkt(ielem, h.xs[i], w)
+                    const p = punkt(h.ielem, h.xs[i], w)
                     werte.push(new TWerte())
                     werte[index_werte].x = p.px
                     werte[index_werte].z = p.pz
-                    werte[index_werte].wert = vor + ' ' + g + ' = ' + text(w, lf)
+                    werte[index_werte].wert = vor + ' ' + g + ' = ' + text(w, lf) + ', x = ' + myFormat(x_stab(h, i), 2, 2) + ' m'
                     index_werte++
                 }
             }
-            vorige = h
         }
         if (!show_labels) continue
 
         // Enden des Eingabestabs
         const ende = (h: THuelle, i: number) => {
-            beschriften(h.ielem, h.xs[i], h.max[i], h.imax[i], farbe_max, true)
-            if (Math.abs(h.min[i] - h.max[i]) > 1e-6 * smax) beschriften(h.ielem, h.xs[i], h.min[i], h.imin[i], farbe_min, false)
+            beschriften(h.ielem, h.xs[i], h.max[i], h.imax[i], true)
+            if (Math.abs(h.min[i] - h.max[i]) > 1e-6 * smax) beschriften(h.ielem, h.xs[i], h.min[i], h.imin[i], false)
         }
         ende(erste, 0)
         ende(letzte, letzte.xs.length - 1)
-        // größter Wert der max-Linie und kleinster der min-Linie im Inneren, wenn über den Endwerten
+        // größter Wert der max-Linie und kleinster der min-Linie im Inneren, wenn über den Endwerten, mit Stelle x
         const innen = (ws: (h: THuelle) => number[], gr: boolean) => {
             let best: { h: THuelle, i: number } | null = null
             for (const h of gruppe) {
@@ -1436,9 +1402,10 @@ function draw_huelle_sg(two: Two, lfs: number[], g: 'M' | 'V' | 'N', unit: strin
             return (gr ? w > Math.max(e1, e2) + 1e-6 * smax : w < Math.min(e1, e2) - 1e-6 * smax) ? best : null
         }
         const km = innen((h) => h.max, true), kn = innen((h) => h.min, false)
-        if (km) beschriften(km.h.ielem, km.h.xs[km.i], km.h.max[km.i], km.h.imax[km.i], farbe_max, true)
-        if (kn) beschriften(kn.h.ielem, kn.h.xs[kn.i], kn.h.min[kn.i], kn.h.imin[kn.i], farbe_min, false)
+        if (km) beschriften(km.h.ielem, km.h.xs[km.i], km.h.max[km.i], km.h.imax[km.i], true, x_stab(km.h, km.i))
+        if (kn) beschriften(kn.h.ielem, kn.h.xs[kn.i], kn.h.min[kn.i], kn.h.imin[kn.i], false, x_stab(kn.h, kn.i))
     }
+    return sf
 }
 
 // Gezeichnete Lastfälle/Kombinationen wie bei den Zustandslinien: erster Index und Anzahl (Anzahl > 1: alle)
@@ -1450,30 +1417,6 @@ function sg_auswahl(): { lf_index: number, nLoop: number, th2: boolean } {
     }
     if (draw_lastfall <= nkombinationen) return { lf_index: draw_lastfall - 1, nLoop: 1, th2 }
     return { lf_index: 0, nLoop: nkombinationen, th2 }
-}
-
-// Abstand der Stabachse (Schwerpunkt) zur Oberseite und Unterseite [m]: zso aus dem Querschnitt, sonst h/2
-function qs_oben_unten(ielem: number): [number, number] {
-    const e = element[ielem] as any
-    const h = e?.h ?? 0.0
-    let zso = e?.zso ?? 0.0
-    if (!(zso > 0.0 && zso < h)) zso = h / 2.0
-    return [zso, h - zso]
-}
-
-// Querschnittswerte für die Spannungen: A [m²], I [m⁴], Abstand Schwerpunkt-Oberseite zo und -Unterseite zu [m]
-function spannung_qs(ielem: number): { A: number, I: number, zo: number, zu: number } | null {
-    const e = element[ielem] as any
-    const A = e?.area ?? 0.0, I = e?.Iy ?? 0.0, h = e?.h ?? 0.0
-    if (!(A > 0.0)) return null
-    const [zo, zu] = qs_oben_unten(ielem)
-    return { A, I, zo, zu }
-}
-
-// σ oben und unten in N/mm² (Schnittgrößen in kN und kNm)
-function spannungen(qs: { A: number, I: number, zo: number, zu: number }, N: number, M: number): [number, number] {
-    const n = N / qs.A, m = qs.I > 0.0 ? M / qs.I : 0.0
-    return [(n - m * qs.zo) / 1000.0, (n + m * qs.zu) / 1000.0]
 }
 
 // Spannungen an den Stützstellen eines Elements: Stellen x [m], σ oben, σ unten
@@ -1496,6 +1439,10 @@ function spannung_text(s: number): string {
 
 function draw_spannungslinien(two: Two) {
     const { lf_index, nLoop, th2 } = sg_auswahl()
+    if (nLoop > 1) {
+        draw_spannungen_huelle(two, draw_huelle >= 0 ? (huelle_lfs_gew ?? []) : Array.from({ length: nLoop }, (_, k) => lf_index + k), th2)
+        return
+    }
     const bau_k = nLoop === 1 ? bau_ikomb() : -1
     const bau_a = nLoop === 1 ? bau_ausgang() : -1
     const im_loop = (ielem: number, loop: number) => nLoop === 1 ? bau_aktiv(ielem, bau_k)
@@ -1565,6 +1512,94 @@ function draw_spannungslinien(two: Two) {
         kreis.fill = g.wert > 0.0 ? FARBE_ZUG : FARBE_DRUCK
         kreis.stroke = 'none'
         const txt = two.makeText((g.wert > 0.0 ? 'max σ = ' : 'min σ = ') + spannung_text(g.wert), g.x + 6, g.z, style_txt_werte)
+        txt.fill = g.wert > 0.0 ? FARBE_ZUG : FARBE_DRUCK
+        txt.alignment = 'left'
+        txt.baseline = 'middle'
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_spannungen_huelle(two: Two, lfs: number[], th2: boolean) {
+    //----------------------------------------------------------------------------------------------------
+    // Umhüllende der Spannungen: je Faser die größte Zugspannung (blau) und die größte Druckspannung (rot) über
+    // die Kombinationen, als Betrag wie die Spannungslinien (Oberseite über, Unterseite unter dem Stab)
+    const huellen: THuelleEl[] = []
+    let smax = 0.0
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        if (!stab[ielem].isActive) continue
+        const h = huelle_element(ielem, lfs, show_gleichgewichtSG, th2)
+        if (!h || !Number.isFinite(h.max[3][0])) continue
+        huellen.push(h)
+        for (const c of [3, 4]) for (let i = 0; i < h.xs.length; i++) smax = Math.max(smax, Math.abs(h.max[c][i]), Math.abs(h.min[c][i]))
+    }
+    spannung_sf = 0.0
+    if (!(smax > 0.0)) return
+    const sf = 0.05 * slmax / smax * scaleFactor_panel
+    spannung_sf = sf
+    needMouseMoveForInfo = true
+
+    let zug = { wert: 0.0, x: 0.0, z: 0.0, lf: -1 }, druck = { wert: 0.0, x: 0.0, z: 0.0, lf: -1 }
+    const lw = 2 / devicePixelRatio
+    for (const h of huellen) {
+        const ielem = h.ielem
+        const si = element[ielem].sinus, co = element[ielem].cosinus
+        const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
+        const punkt = (x: number, a: number): [number, number] => [tr.xPix(xs1 + co * x - si * a), tr.zPix(zs1 + si * x + co * a)]
+        const gr = el_gruppe(ielem)
+        const n = h.xs.length
+        const enden: number[] = []
+        if (ielem === 0 || el_gruppe(ielem - 1) !== gr) enden.push(0)
+        if (ielem === nelem - 1 || el_gruppe(ielem + 1) !== gr) enden.push(n - 1)
+        for (const [c, seite, faser] of [[3, -1, 'σo'], [4, 1, 'σu']] as [number, number, string][]) {
+            // Zug: max σ ≥ 0, Druck: min σ ≤ 0; Abschnitte ohne Zug bzw. Druck werden nicht gezeichnet
+            for (const [roh, ls, farbe, vor] of [[h.max[c], h.imax[c], FARBE_ZUG, 'max'], [h.min[c], h.imin[c], FARBE_DRUCK, 'min']] as [number[], number[], string, string][]) {
+                const zug_seite = vor === 'max'
+                const clip = (v: number) => zug_seite ? Math.max(v, 0.0) : Math.min(v, 0.0)
+                const ws = roh.map(clip)
+                // Linie in Abschnitte mit Zug bzw. Druck zerlegen, Nulldurchgänge einfügen
+                let pts: [number, number][] = []
+                const linie = () => {
+                    if (pts.length > 1) {
+                        const l = two.makePath(pts.map(([x, z]) => new Two.Anchor(x, z)))
+                        l.closed = false; l.noFill(); l.stroke = farbe; l.linewidth = lw
+                    }
+                    pts = []
+                }
+                for (let i = 0; i < n; i++) {
+                    if (i > 0 && (roh[i - 1] > 0.0) !== (roh[i] > 0.0) && roh[i - 1] !== roh[i] && h.xs[i] > h.xs[i - 1]) {
+                        const x0 = h.xs[i - 1] + (h.xs[i] - h.xs[i - 1]) * roh[i - 1] / (roh[i - 1] - roh[i])
+                        pts.push(punkt(x0, 0.0))
+                        if (ws[i] === 0.0) linie()
+                        else { linie(); pts.push(punkt(x0, 0.0)) }
+                    }
+                    const p = punkt(h.xs[i], seite * Math.abs(ws[i]) * sf)
+                    if (ws[i] === 0.0) { if (pts.length > 0) { pts.push(p); linie() } continue }
+                    pts.push(p)
+                    werte.push(new TWerte())
+                    werte[index_werte].x = p[0]
+                    werte[index_werte].z = p[1]
+                    werte[index_werte].wert = vor + ' ' + faser + ' = ' + spannung_text(ws[i]) + ' (' + huelle_kurz(ls[i]) + ')'
+                    index_werte++
+                    if (ws[i] > zug.wert) zug = { wert: ws[i], x: p[0], z: p[1], lf: ls[i] }
+                    if (ws[i] < druck.wert) druck = { wert: ws[i], x: p[0], z: p[1], lf: ls[i] }
+                }
+                linie()
+                for (const i of enden) {
+                    if (ws[i] === 0.0) continue
+                    const [ax, az] = punkt(h.xs[i], 0.0), [bx, bz] = punkt(h.xs[i], seite * Math.abs(ws[i]) * sf)
+                    const l = two.makeLine(ax, az, bx, bz)
+                    l.stroke = farbe
+                    l.linewidth = 1 / devicePixelRatio
+                }
+            }
+        }
+    }
+    for (const g of [zug, druck]) {
+        if (g.wert === 0.0) continue
+        const kreis = two.makeCircle(g.x, g.z, 3 / devicePixelRatio, 10)
+        kreis.fill = g.wert > 0.0 ? FARBE_ZUG : FARBE_DRUCK
+        kreis.stroke = 'none'
+        const txt = two.makeText((g.wert > 0.0 ? 'max σ = ' : 'min σ = ') + spannung_text(g.wert) + ' (' + huelle_kurz(g.lf) + ')', g.x + 6, g.z, style_txt_werte)
         txt.fill = g.wert > 0.0 ? FARBE_ZUG : FARBE_DRUCK
         txt.alignment = 'left'
         txt.baseline = 'middle'
@@ -3538,19 +3573,19 @@ export function drawsystem(svg_id = 'artboard') {
                 }
 
                 // alle Kombinationen bzw. Umhüllende: max/min-Linien statt der einzelnen Zustandslinien
+                // (wahlweise darunter die Zustandsflächen aller Kombinationen im selben Maßstab, ohne deren Beschriftung)
                 const huelle = nLoop > 1
-                if (huelle) {
-                    needMouseMoveForInfo = true
-                    const lfs = draw_huelle >= 0 ? (huelle_lfs ?? []) : Array.from({ length: nLoop }, (_, k) => lf_index + k)
-                    const g = show_momentenlinien ? 'M' : (show_querkraftlinien ? 'V' : 'N')
-                    draw_huelle_sg(two, lfs, g, unit_force === '' ? '' : (show_momentenlinien ? unit_moment_grafik : unit_force_grafik))
-                }
+                const huelle_lfs_z = draw_huelle >= 0 ? (huelle_lfs_gew ?? []) : Array.from({ length: nLoop }, (_, k) => lf_index + k)
+                const huelle_g = show_momentenlinien ? 'M' : (show_querkraftlinien ? 'V' : 'N')
+                const huelle_unit = unit_force === '' ? '' : (show_momentenlinien ? unit_moment_grafik : unit_force_grafik)
+                const huelle_sf = huelle ? draw_huelle_sg(two, huelle_lfs_z, huelle_g, huelle_unit, true) : 0.0
+                const werte_vorher = index_werte
 
                 // Bauzustände: nicht eingebaute Stäbe weglassen, Zuwachs der Phase mit eigenem Maßstab
                 const bau_k = nLoop === 1 ? bau_ikomb() : -1
                 const bau_a = nLoop === 1 ? bau_ausgang() : -1
                 const bau_im_loop = (ielem: number, loop: number) => nLoop === 1 ? bau_aktiv(ielem, bau_k)
-                    : bau_aktiv(ielem, bau_zustand_komb[lf_index + loop] ? lf_index + loop : -1)
+                    : bau_aktiv(ielem, bau_zustand_komb[lf_index + loop] ? lf_index + loop : -1) && in_huelle(lf_index + loop)
                 if (bau_a >= 0) {
                     const g = show_momentenlinien ? 'M' : (show_querkraftlinien ? 'V' : 'N')
                     let smax = 0.0
@@ -3580,8 +3615,9 @@ export function drawsystem(svg_id = 'artboard') {
 
                 scalefactor *= scaleFactor_panel
                 //console.log("SCALEFACTOR", 1. / scalefactor)
+                if (huelle) scalefactor = huelle_sf > 0.0 ? huelle_sf : Infinity
 
-                for (let ielem = 0; ielem < nelem && !huelle; ielem++) {
+                for (let ielem = 0; ielem < nelem && (!huelle || show_alle_flaechen); ielem++) {
 
                     if (!stab[ielem].isActive) continue
                     if (nLoop === 1 && !bau_aktiv(ielem, bau_k)) continue
@@ -3824,7 +3860,7 @@ export function drawsystem(svg_id = 'artboard') {
 
                     }
 
-                    if (show_labels) {
+                    if (show_labels && !huelle) {
 
                         //console.log("show_labels", ielem, foundPos, foundNeg, maxValuePos, maxValueNeg, valueLeftPos, valueRightPos, valueLeftNeg, valueRightNeg)
                         let zp = 0.0
@@ -3896,6 +3932,12 @@ export function drawsystem(svg_id = 'artboard') {
                     }
 
 
+                }
+                if (huelle) {
+                    // Werte der einzelnen Flächen nicht unter dem Cursor, max/min-Linien obenauf
+                    werte.length = werte_vorher
+                    index_werte = werte_vorher
+                    draw_huelle_sg(two, huelle_lfs_z, huelle_g, huelle_unit)
                 }
             }
         }
@@ -7105,6 +7147,12 @@ function draw_lagerkraefte_grafik() {
 }
 
 //--------------------------------------------------------------------------------------------------------
+function draw_alle_flaechen_grafik() {
+    show_alle_flaechen = !show_alle_flaechen;
+    if (!show_dyn_animate_eigenformen) drawsystem();
+}
+
+//--------------------------------------------------------------------------------------------------------
 function draw_umriss_grafik() {
     //----------------------------------------------------------------------------------------------------
 
@@ -7475,6 +7523,7 @@ window.addEventListener('draw_stabvorverformung_grafik', draw_stabvorverformung_
 window.addEventListener('draw_lasten_grafik', draw_lasten_grafik);
 window.addEventListener('draw_lagerkraefte_grafik', draw_lagerkraefte_grafik);
 window.addEventListener('draw_umriss_grafik', draw_umriss_grafik);
+window.addEventListener('draw_alle_flaechen_grafik', draw_alle_flaechen_grafik);
 window.addEventListener('draw_gesamtverformung_grafik', draw_gesamtverformung_grafik);
 window.addEventListener('draw_gleichgewicht_SG_grafik', draw_gleichgewicht_SG_grafik);
 window.addEventListener('draw_bodenpressung_grafik', draw_bodenpressung_grafik);

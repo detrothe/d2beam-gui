@@ -1127,10 +1127,57 @@ for _m, _liste in _T30_3:
 
 def pdf_teil(z):
     return z[z.index('=====PDF=====') + 1:] if '=====PDF=====' in z else []
+def pdf_vor_huelle(z):
+    # PDF bis zur ersten Umhüllenden (Stufe 6d), die die Elemente noch einmal auflistet
+    p = pdf_teil(z)
+    i = next((j for j, r in enumerate(p) if r.strip().startswith('Umhüllende:')), len(p))
+    return p[:i]
 PRUEFUNGEN.append(('t30e_bau_spriesse', 'PDF: Systemtext der Bauphase', 1.0, 0.0,
                    lambda z: 1.0 if any('System der Bauphase: ausgebaut: Stäbe 2' in r for r in pdf_teil(z)) else 0.0))
 PRUEFUNGEN.append(('t30e_bau_spriesse', 'PDF: Schnittgrößen Element 2 nur in K1', 1.0, 0.0,
-                   lambda z: float(sum(1 for r in pdf_teil(z) if r.strip() == 'Element 2'))))
+                   lambda z: float(sum(1 for r in pdf_vor_huelle(z) if r.strip() == 'Element 2'))))
+
+
+# t34: Umhüllende über Kombinationen (Stufe 6d), Handrechnung: M = p L²/8, A = p L/2, σ = M / W mit
+# W = I / (h/2) = 160000 / 20 = 8000 cm³; K1 p = 21 kN/m, K2 p = 10 kN/m, K3 p = 13,5 kN/m
+def huelle_teil(zeilen, name):
+    """Zeilen ab der Überschrift '## Umhüllende: name (K1, …)'"""
+    kopf = next((x.strip() for x in zeilen if x.strip().startswith('## Umhüllende: ' + name + ' (')), None)
+    return ab_ueberschrift(zeilen, kopf) if kopf else []
+
+
+def huelle(zeilen, name, zeile, spalte):
+    """Wert und maßgebende Kombination aus der Tabelle der Umhüllenden name, Element 1"""
+    t = tabelle(huelle_teil(zeilen, name), None, 1)
+    zelle = [r for r in t if r[0].strip() == zeile][0][spalte].strip()
+    m = re.match(r'([-\d.,]+)\s*(?:\((\w+)\))?', zelle)
+    return zahl(m.group(1)), m.group(2) or ''
+
+
+_U = 't34a_umhuellende_einfeldtraeger'
+for _name, _zeile, _sp, _soll, _k, _text in (
+        ('alle Kombinationen', '5,00', 5, 262.5, 'K1', 'max M Feldmitte = 21·100/8'),
+        ('alle Kombinationen', '5,00', 6, 125.0, 'K2', 'min M Feldmitte = 10·100/8'),
+        ('alle Kombinationen', '0,00', 3, 105.0, 'K1', 'max V am Auflager = 21·5'),
+        ('alle Kombinationen', '0,00', 4, 50.0, 'K2', 'min V am Auflager = 10·5'),
+        ('alle Kombinationen', '10,00', 4, -105.0, 'K1', 'min V am Endauflager'),
+        ('alle Kombinationen', '5,00', 9, 32.8125, 'K1', 'max σu Feldmitte = 262,5/8000 cm³'),
+        ('alle Kombinationen', '5,00', 8, -32.8125, 'K1', 'min σo Feldmitte'),
+        ('GZT', '5,00', 6, 168.75, 'K3', 'GZT (K1, K3): min M Feldmitte = 13,5·100/8'),
+        ('GZT', '5,00', 5, 262.5, 'K1', 'GZT: max M Feldmitte')):
+    PRUEFUNGEN.append((_U, f'Umhüllende {_text} [Wert]', _soll, 0.01,
+                       lambda z, n=_name, ze=_zeile, sp=_sp: huelle(z, n, ze, sp)[0]))
+    PRUEFUNGEN.append((_U, f'Umhüllende {_text} [maßgebend {_k}]', 1.0, 0.0,
+                       lambda z, n=_name, ze=_zeile, sp=_sp, k=_k: 1.0 if huelle(z, n, ze, sp)[1] == k else 0.0))
+for _name, _zeile, _soll, _k, _text in (('alle Kombinationen', 2, 105.0, 'K1', 'max'), ('alle Kombinationen', 3, 50.0, 'K2', 'min'),
+                                         ('GZT', 3, 67.5, 'K3', 'min')):
+    PRUEFUNGEN.append((_U, f'Umhüllende {_name}: {_text} Az Knoten 1 [kN]', _soll, 0.01,
+                       lambda z, n=_name, sp=_zeile: zahl([r for r in tabelle(huelle_teil(z, n), 'Lagerreaktionen')
+                                                          if r[0].strip() == '1' and 'Az' in r[1]][0][sp].split('(')[0])))
+PRUEFUNGEN.append((_U, 'ungültige Umhüllende (K4) nicht ausgegeben', 0.0, 0.0,
+                   lambda z: float(sum(1 for x in z if x.strip().startswith('## Umhüllende: falsch')))))
+PRUEFUNGEN.append((_U, 'PDF: Umhüllende GZT', 1.0, 0.0,
+                   lambda z: 1.0 if any(r.strip() == 'Umhüllende: GZT (K1, K3)' for r in pdf_teil(z)) else 0.0))
 
 
 # t31: Kriechen und Schwinden nach EC 2 (Stufe 6b), Sollwerte aus nachrechnung/t31_nachrechnung.py

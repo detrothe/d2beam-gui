@@ -367,6 +367,11 @@ export class drControlPanel extends LitElement {
             </div>
 
 
+            <div class="item1 zeile_optionen" title="${msg('bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen der einzelnen Kombinationen')}">${msg('Flächen aller Kombinationen')}</div>
+            <div class="zeile_optionen">
+               <sl-checkbox id="id_alle_flaechen" @sl-change="${this._checkbox_alle_flaechen}"></sl-checkbox>
+            </div>
+
             <div class="item1 zeile_optionen">${msg('Gesamtverformung')}</div>
             <div class="zeile_optionen">
                 <sl-checkbox id="id_gesamtverformung" @sl-change="${this._checkbox_gesamtverformung}"></sl-checkbox>
@@ -610,6 +615,10 @@ export class drControlPanel extends LitElement {
         if (el) {
             window.dispatchEvent(new Event("draw_umriss_grafik"));
         }
+    }
+
+    _checkbox_alle_flaechen() {
+        window.dispatchEvent(new Event("draw_alle_flaechen_grafik"));
     }
 
     _checkbox_gesamtverformung() {
@@ -885,6 +894,8 @@ export class drControlPanel extends LitElement {
         el = this.shadowRoot?.getElementById('id_gesamtverformung') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_umriss') as SlCheckbox;
+        el.checked = false;
+        el = this.shadowRoot?.getElementById('id_alle_flaechen') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_gleichgewicht_SG') as SlCheckbox;
         el.checked = true;
