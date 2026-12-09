@@ -10,5 +10,5 @@ VPID=$!
 google-chrome --headless=new --remote-debugging-port=9334 --user-data-dir="$LOG/chrome-profil" --no-first-run about:blank > "$LOG/chrome.log" 2>&1 &
 CPID=$!
 for i in $(seq 1 30); do curl -s http://127.0.0.1:9334/json/version >/dev/null 2>&1 && curl -s http://localhost:5198/ >/dev/null 2>&1 && break; sleep 1; done
-timeout 300 node "$HIER/screenshots.mjs"
+timeout 600 node "$HIER/screenshots.mjs"
 kill $CPID $VPID 2>/dev/null; wait 2>/dev/null

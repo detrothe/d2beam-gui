@@ -10,8 +10,8 @@ Fugen vergossen, Hilfsstützen gestellt und wieder entfernt. In jedem dieser **B
 System anders aus – und jedes System trägt nur die Lasten, die *in diesem Zustand* dazukommen.
 
 Rechnest du alle Lasten auf einmal am fertigen System, kommen deshalb oft andere Schnittgrößen heraus als in
-Wirklichkeit. Dieses Tutorial zeigt dir an drei Beispielen, wie du den Bauablauf in d2beam abbildest,
-wann sich das lohnt – und wann nicht.
+Wirklichkeit. Dieses Tutorial zeigt dir an vier Beispielen, wie du den Bauablauf in d2beam abbildest,
+wann sich das lohnt – und wann nicht. Das letzte Beispiel nimmt das Kriechen des Betons dazu.
 
 Du brauchst dafür nur Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und Lasten eingeben). Alles andere wird
 Schritt für Schritt erklärt.
@@ -187,6 +187,55 @@ Die Spalte „Ende des Bauablaufs“ ist einfach die Summe der beiden Spalten da
 weil alles linear ist). Das größte Feldmoment ist eine Ausnahme: Es liegt in den beiden Phasen an verschiedenen
 Stellen, deshalb ist 68,9 kNm etwas kleiner als 45 + 25,3.
 
+## Schritt 10: Nutzlast und Teilsicherheitsbeiwerte
+
+Im fertigen Gebäude kommt noch eine **Nutzlast** q = 5 kN/m auf beide Felder. Sie trägt der Durchlaufträger, der
+die Schnittgrößen aus dem Bauablauf schon hat. Für den Nachweis der Tragfähigkeit (GZT) brauchst du außerdem die
+Teilsicherheitsbeiwerte γ~G~ = 1,35 für die ständigen Lasten und γ~Q~ = 1,5 für die Nutzlast. Für die
+Gebrauchstauglichkeit (GZG) rechnest du mit 1,0.
+
+> **Tipp:** Die fertige Datei [bauzustaende_beispiel_1_nutzlast.d2beam](beispiele/bauzustaende_beispiel_1_nutzlast.d2beam)
+> enthält alles aus diesem Schritt.
+
+So gehst du vor:
+
+1. Stelle die **Anzahl Lastfälle** auf 3 und nenne Lastfall 3 *Nutzlast (q)*. Gib im Register **System** auf
+   beiden Stäben 5 kN/m in Lastfall 3 ein. In den Bauablauf trägst du die Nutzlast **nicht** ein – sie gehört
+   nicht zum Bauen.
+2. Lege zwei weitere Kombinationen an: **K2** *GZT* mit 1,5 bei Lastfall 3 und **K3** *GZG* mit 1 bei Lastfall 3.
+   Die ständigen Lasten stehen hier nicht drin, denn die kommen aus dem Bauablauf.
+
+   ![Die Kombinationen: in K2 und K3 steht nur die Nutzlast](bilder/app/b1n_kombinationen.png){width=50%}
+
+3. Öffne den Dialog von K2 (Knopf **K2** unter *Ausgangszustand und Laststeigerung*). Wähle als
+   **Ausgangszustand** „Bauablauf, Ende von B2“ und trage bei **Faktor auf die Lasten des Bauablaufs** 1,35 ein.
+   Bei K3 wählst du denselben Ausgangszustand und lässt den Faktor auf 1.
+
+   ![K2: Ausgangszustand am Ende des Bauablaufs, Lasten des Bauablaufs mit 1,35](bilder/app/b1n_dialog_k2.png){width=50%}
+
+Was passiert beim Rechnen?
+
+- **K2** rechnet den ganzen Bauablauf noch einmal, aber mit 1,35-fachen Lasten. Erst dann kommt die Nutzlast mit
+  1,5 dazu. Im Protokoll steht dazu „Lasten des Bauablaufs mit Faktor 1,35“.
+- **K3** braucht den Bauablauf nicht neu zu rechnen. d2beam hat sich den Zustand am Ende von B2 gemerkt und
+  rechnet nur die Nutzlast am Durchlaufträger dazu. Weil hier alles linear ist, steht im Protokoll
+  „Linear überlagert: Zustand am Ende von Bauphase 2 und lineare Rechnung der eigenen Lasten …“.
+
+![K2 (GZT): 1,35 × Bauablauf + 1,5 × Nutzlast](bilder/app/b1n_ergebnis_k2.png){width=100%}
+
+![K3 (GZG): Bauablauf + Nutzlast](bilder/app/b1n_ergebnis_k3.png){width=100%}
+
+Nachrechnen: Die Nutzlast allein gibt am Durchlaufträger das Stützmoment −q L²/8 = −5 · 6²/8 = −22,5 kNm und das
+Mittelauflager 1,25 · 5 · 6 = 37,5 kN. Dazu kommt der Bauablauf aus Schritt 9:
+
+| | GZG (K3) | GZT (K2) |
+|---|---:|---:|
+| Stützmoment M~B~ | −45 − 22,5 = **−67,5 kNm** | 1,35 · (−45) + 1,5 · (−22,5) = **−94,5 kNm** |
+| Mittelauflager B | 135 + 37,5 = **172,5 kN** | 1,35 · 135 + 1,5 · 37,5 = **238,5 kN** |
+
+Zum Vergleich: Am Endsystem mit allen Lasten auf einmal wären es im GZT 1,35 · (−90) + 1,5 · (−22,5) =
+−155,3 kNm über der Stütze.
+
 ## Was du daraus lernst
 
 - Das Stützmoment ist **halb so groß** wie am Endsystem gerechnet, das Feldmoment dafür **um ein Drittel größer**.
@@ -195,10 +244,8 @@ Stellen, deshalb ist 68,9 kNm etwas kleiner als 45 + 25,3.
   nichts von g1.
 - In d2beam bildest du das mit dem **Bauablauf** ab: eine Bauphase je Bauzustand, in jeder nur die neuen Lasten
   und die Änderung am System.
-
-> **Tipp:** Kommt später noch eine Nutzlast dazu, legst du dafür eine Kombination an und wählst im Dialog der
-> Kombination (Knopf K1, K2, … unter *Ausgangszustand und Laststeigerung*) den Ausgangszustand
-> **„Bauablauf, Ende von B2“**. Dann trägt sie der Durchlaufträger, der schon die Spannungen aus dem Bauablauf hat.
+- Lasten, die erst im fertigen Bauwerk wirken, gibst du als **Kombination mit dem Ausgangszustand „Bauablauf,
+  Ende von Bk“** ein. Der **Faktor auf die Lasten des Bauablaufs** liefert dir dabei γ~G~ für den GZT.
 
 ## Typische Fehler
 
@@ -550,3 +597,165 @@ Zur Kontrolle:
   in der Übersicht der Bauphasen.
 - **Ein Stab in zwei Bauphasen eingebaut:** d2beam meldet das als Fehler. Jeder Stab wird höchstens einmal
   eingebaut und höchstens einmal ausgebaut.
+
+# Beispiel 4: Zweifeldträger mit Kriechen
+
+In Beispiel 1 hast du gesehen: Das Stützmoment aus dem Bauablauf ist viel kleiner als am Endsystem. Bei Beton
+bleibt das aber nicht so. Der Beton **kriecht**: Unter einer Dauerlast verformt er sich mit der Zeit weiter. In
+einem statisch unbestimmten System lagern sich dadurch die Schnittgrößen um – das Stützmoment wächst langsam in
+Richtung Endsystem. Dieses Beispiel zeigt dir, wie du das mit d2beam rechnest.
+
+## Die Aufgabe
+
+Ein Zweifeldträger mit 4 m und 6 m Stützweite entsteht aus zwei Fertigteil-Plattenbalken (Platte 230/20 cm, Steg
+30/40 cm, h = 60 cm, C20/25):
+
+- Die Fertigteile werden mit einem Betonalter von **10 Tagen** als Einfeldträger verlegt und tragen ihr Eigengewicht
+  und den Ortbeton, zusammen g1 = 14,5 kN/m.
+- **20 Tage** später (Tag 30) wird die Fuge über der Stütze vergossen. Danach kommt der Ausbau g2 = 10 kN/m.
+- Dann kriecht der Beton bis zum Ende der Nutzungsdauer, gerechnet bis **t = ∞**.
+
+Gesucht ist das Stützmoment am Ende. Zwei Grenzen kennst du schon aus Beispiel 1: Ohne Kriechen trägt der
+Durchlaufträger nur g2, mit allen Lasten auf einmal am Endsystem trägt er g1 und g2.
+
+> **Tipp:** Die fertige Datei [bauzustaende_beispiel_4.d2beam](beispiele/bauzustaende_beispiel_4.d2beam) kannst
+> du direkt in d2beam öffnen. Das Beispiel stammt aus einer Masterarbeit. Dort wurde es auch mit SOFiSTiK und mit
+> einer Excel-Tabelle gerechnet, du kannst also vergleichen.
+
+## Schritt 1: Kriechen einschalten
+
+Stelle im Register **Haupt** **Bauzustände berücksichtigen** auf **ja, mit Kriechen und Schwinden**. Erst dann
+gibt es die Eingaben für das Kriechen.
+
+![Bauzustände mit Kriechen und Schwinden](bilder/app/b4_haupt.png){width=60%}
+
+## Schritt 2: System und Querschnitt
+
+Das System gibst du wie in Beispiel 1 ein:
+
+- Knoten bei x = 0, 4 und 10 m, Stab 1 von 0 nach 4 m und Stab 2 von 4 nach 10 m,
+- Lager: links fest, Mitte und rechts verschieblich,
+- in den Stabeigenschaften von Stab 2 ein **Momentengelenk am Anfang**,
+- Lastfall 1: 14,5 kN/m auf beiden Stäben, Lastfall 2: 10 kN/m auf beiden Stäben.
+
+![Das System mit beiden Lastfällen](bilder/app/b4_system.png){width=100%}
+
+Für den Querschnitt *T 230/60* gibst du die Werte direkt ein: E = 29 962 MN/m², A = 5 800 cm²,
+I = 1 169 882 cm⁴. Im Querschnittsdialog gibt es jetzt den Abschnitt **Kriechen und Schwinden (EC 2,
+Anhang B)**. Dort setzt du:
+
+- das Häkchen bei **Kriechen** (Schwinden lassen wir hier weg),
+- Festigkeitsklasse **C20/25**, Zementklasse **N**,
+- relative Luftfeuchte **80 %** (Innenbauteil mit feuchter Umgebung, wie in der Masterarbeit),
+- wirksame Dicke h~0~ = 2A/u = **200 mm** (für den Plattenbalken aus der Masterarbeit übernommen),
+- **Betonalter beim Einbau 10 Tage**. Das ist das Alter, mit dem die Fertigteile belastet werden.
+
+![Die Betonparameter im Querschnittsdialog](bilder/app/b4_querschnitt.png){width=60%}
+
+Mit diesen Werten berechnet d2beam die Kriechzahl φ(t, t~0~) nach EC 2, Anhang B, selbst.
+
+## Schritt 3: Bauablauf mit Dauer
+
+Lege im Register **Kombinationen** zwei Bauphasen an:
+
+- **B1** *Montage* = Lastfall 1,
+- **B2** *verbunden* = Lastfall 2.
+
+![Der Bauablauf](bilder/app/b4_bauablauf.png){width=40%}
+
+Im Dialog von **B1** trägst du bei **Dauer** 20 Tage ein. Das ist die Zeit zwischen dem Aufbringen der Lasten
+von B1 und dem Beginn von B2. In dieser Zeit kriechen die Einfeldträger unter g1. **Δφ** legt fest, wie fein
+d2beam die Zeit in Schritte teilt: Die Kriechzahl darf je Schritt höchstens um Δφ wachsen. 0,1 ist ein guter Wert.
+
+![B1: 20 Tage Dauer](bilder/app/b4_dialog_b1.png){width=50%}
+
+Im Dialog von **B2** schließt du bei *Gelenke schließen* das Gelenk **2a** wie in Beispiel 1. Eine Dauer
+brauchst du hier nicht. Das Kriechen bis zum Ende übernimmt die Kombination im nächsten Schritt.
+
+## Schritt 4: Kombinationen
+
+Lege zwei Kombinationen an:
+
+- **K1** *t = ∞* ganz **ohne** Lastfaktoren: Sie setzt den Bauablauf nur fort und lässt die Zeit laufen.
+- **K2** *Einguss* = Lastfall 1 + Lastfall 2 zum Vergleich: alles auf einmal am Endsystem, ohne Kriechen.
+
+![Die Kombinationen. K1 hat keine eigenen Lasten](bilder/app/b4_kombinationen.png){width=40%}
+
+Im Dialog von **K1** wählst du als **Ausgangszustand** „Bauablauf, Ende von B2“ und setzt das Häkchen
+**bis t = ∞**. Das Feld *Dauer* ist dann gesperrt: d2beam rechnet so lange weiter, bis das Kriechen
+abgeklungen ist, und macht den letzten Schritt bis t = ∞.
+
+![K1: vom Ende des Bauablaufs bis t = ∞](bilder/app/b4_dialog_k1.png){width=50%}
+
+## Schritt 5: Rechnen und Ergebnisse
+
+Klicke im Register **Haupt** auf *Rechnen* und sieh dir im Register **Ergebnisse** die Momente an.
+
+**Bauphase 1:** zwei Einfeldträger mit den Feldmomenten 14,5 · 4²/8 = 29,0 kNm und 14,5 · 6²/8 = 65,25 kNm.
+Das Kriechen in den 20 Tagen ändert daran nichts. Die Einfeldträger sind statisch bestimmt, sie biegen sich nur
+weiter durch.
+
+![B1: Einfeldträger unter g1](bilder/app/b4_ergebnis_b1.png){width=100%}
+
+**Bauphase 2:** Die Fuge ist vergossen, g2 kommt auf den Durchlaufträger. Das Stützmoment ist
+−10/8 · (4³ + 6³)/(4 + 6) = **−35,0 kNm**.
+
+![B2: Ende des Bauablaufs, noch ohne weiteres Kriechen](bilder/app/b4_ergebnis_b2.png){width=100%}
+
+**Kombination 1 (t = ∞):** Jetzt kriechen die Träger als Durchlaufträger weiter. Sie würden sich über der Stütze
+gern weiter verdrehen, die vergossene Fuge verhindert das. Dadurch entsteht ein zusätzliches Stützmoment. Am Ende
+sind es **−68,8 kNm**.
+
+![K1: Zustand bei t = ∞](bilder/app/b4_ergebnis_k1.png){width=100%}
+
+**Kombination 2 (Einguss):** alles auf einmal am Endsystem: −14,5/8 · 28 − 35,0 = **−85,75 kNm**.
+
+![K2: alles am Endsystem](bilder/app/b4_ergebnis_k2.png){width=100%}
+
+## Schritt 6: Vergleich und Abschätzung
+
+| | Stützmoment M~B~ |
+|---|---:|
+| B2, Ende des Bauablaufs (Tag 30, ohne weiteres Kriechen) | −35,0 kNm |
+| **K1, t = ∞ (d2beam)** | **−68,8 kNm** |
+| Masterarbeit, 50 Jahre: SOFiSTiK / Excel | −69,0 / −68,5 kNm |
+| K2, Einguss (alles am Endsystem) | −85,75 kNm |
+
+Von Hand kannst du das Ergebnis abschätzen. g1 allein gäbe am Durchlaufträger das Stützmoment
+M~g1~ = −14,5/8 · 28 = −50,75 kNm. Durch das Kriechen wird davon der Anteil
+
+$$\Delta M = M_{g1} \cdot \frac{\varphi(\infty, 10) - \varphi(30, 10)}{1 + \chi \cdot \varphi(\infty, 30)}$$
+
+aufgebaut. Dabei sind φ(∞, 10) und φ(30, 10) die Kriechzahlen der Fertigteile, die mit 10 Tagen belastet wurden.
+φ(∞, 30) gilt für das Moment, das erst ab Tag 30 entsteht, und χ ≈ 0,8 ist der Relaxationsbeiwert, weil dieses
+Moment langsam anwächst. Nach EC 2, Anhang B, sind φ(∞, 10) = 2,53, φ(30, 10) = 0,87 und φ(∞, 30) = 2,05. Die
+Kriechzahl nach EC 2 bezieht sich auf 1,05 E~cm~. Mit dem E-Modul E~cm~ rechnest du deshalb mit den durch 1,05
+geteilten Werten 2,41, 0,82 und 1,96:
+
+$$\Delta M = -50{,}75 \cdot \frac{2{,}41 - 0{,}82}{1 + 0{,}8 \cdot 1{,}96} = -31{,}3 \text{ kNm}, \qquad
+M_B \approx -35{,}0 - 31{,}3 = -66{,}3 \text{ kNm}.$$
+
+Die Formel ist eine Näherung (wegen χ). d2beam rechnet die Lastgeschichte Schritt für Schritt und kommt auf
+−68,8 kNm, nahe an den Werten aus der Masterarbeit.
+
+## Was du daraus lernst
+
+- **Kriechen holt das Endsystem zurück.** Rund zwei Drittel des Unterschieds zwischen Bauablauf und Endsystem
+  stellen sich mit der Zeit wieder ein: (68,8 − 35,0)/(85,75 − 35,0) = 0,67.
+- **Keine der beiden Grenzen ist richtig.** Mit dem Bauablauf ohne Kriechen unterschätzt du das Stützmoment, mit
+  dem Endsystem überschätzt du es und unterschätzt die Feldmomente. Ohne genaue Rechnung bemisst du deshalb für
+  beide Grenzen.
+- **Zeit gibst du an zwei Stellen ein:** als **Dauer** einer Bauphase (bis die nächste beginnt) und in einer
+  Kombination als Dauer oder **bis t = ∞**.
+- **Das Betonalter zählt.** Je jünger der Beton bei der Belastung ist, desto mehr kriecht er. Die Fertigteile mit
+  10 Tagen kriechen stärker, als wenn sie mit 28 Tagen verlegt würden.
+
+## Typische Fehler
+
+- **Keine Eingaben für das Kriechen zu sehen:** Im Register **Haupt** steht **Bauzustände berücksichtigen** auf
+  **ja, ohne Kriechen und Schwinden**. Dann sind Dauer, „bis t = ∞“ und die Betonparameter ausgeblendet, und
+  d2beam rechnet ohne Kriechen.
+- **Häkchen Kriechen vergessen:** Ohne Betonparameter im Querschnitt kriecht nichts. Dann ist K1 gleich B2.
+- **Nutzlast in der Kombination bis t = ∞:** Alle Lasten von K1 wirken dauernd und kriechen mit. Eine kurzzeitige
+  Nutzlast gibst du deshalb in einer eigenen Kombination mit dem Ausgangszustand „Ende von K1“ ein, ohne Dauer.
+  In die Kriechrechnung gehört höchstens ihr quasi-ständiger Anteil.

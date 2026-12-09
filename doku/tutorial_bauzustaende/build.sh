@@ -10,7 +10,7 @@ python3 bilder/gen_skizzen.py
 for f in bilder/*.svg; do
   inkscape "$f" --export-type=pdf --export-filename="bilder/pdf/$(basename "$f" .svg).pdf" 2>/dev/null
 done
-"$PANDOC" tutorial_bauzustaende.md -s --embed-resources --css ../theorie/theorie.css --number-sections --toc \
+"$PANDOC" tutorial_bauzustaende.md -s --mathml --embed-resources --css ../theorie/theorie.css --number-sections --toc \
   --toc-depth=2 -M toc-title="Inhalt" -o "ausgabe/$NAME.html"
 sed 's#](bilder/\([a-z0-9_]*\)\.svg)#](bilder/pdf/\1.pdf)#' tutorial_bauzustaende.md > ausgabe/_pdf.md
 "$PANDOC" ausgabe/_pdf.md --number-sections --toc --toc-depth=2 -M toc-title="Inhalt" --pdf-engine=xelatex \
