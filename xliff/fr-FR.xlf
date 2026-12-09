@@ -4720,6 +4720,18 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Knoten mit der ID <x id="0" equiv-text="${id}"/>: das Lager wird in <x id="1" equiv-text="${komb_titel(bau_lager_aus[n])}"/> entfernt, aber erst in <x id="2" equiv-text="${komb_titel(bau_lager_ein[n])}"/> gesetzt</source>
   <target>Nœud d'ID <x id="0" equiv-text="${id}"/> : l'appui est supprimé dans <x id="1" equiv-text="${komb_titel(bau_lager_aus[n])}"/>, mais n'est mis en place que dans <x id="2" equiv-text="${komb_titel(bau_lager_ein[n])}"/></target>
 </trans-unit>
+<trans-unit id="sddfe9e9a33cb27b9">
+  <source>Spannungen σ</source>
+  <target>Contraintes σ</target>
+</trans-unit>
+<trans-unit id="sdb8f4f09be6c5e3c">
+  <source>σ oben</source>
+  <target>σ haut</target>
+</trans-unit>
+<trans-unit id="s4f5634cf5b24e424">
+  <source>σ unten</source>
+  <target>σ bas</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -131,6 +131,9 @@ let show_eigenformen = false;
 let show_momentenlinien = false;
 let show_querkraftlinien = false;
 let show_normalkraftlinien = false;
+let show_spannungen = false;              // Normalspannungen oben/unten entlang der Stäbe, Schnitt mit Maus/Finger
+let cursorSchnitt: any = null;
+let spannung_sf = 0.0                        // Maßstab der Spannungslinien [m je N/mm²], auch für den Schnitt
 let show_schiefstellung = false;
 let show_lasten = true;
 let show_lagerkraefte = true;
@@ -304,6 +307,7 @@ export function reset_controlpanel_grafik() {
     show_momentenlinien = false;
     show_querkraftlinien = false;
     show_normalkraftlinien = false;
+    show_spannungen = false;
     show_schiefstellung = false;
     show_lasten = true;
     show_lagerkraefte = true;
@@ -829,6 +833,7 @@ function touchmove(ev: TouchEvent) {
             let len = view_diagonale / 20  //tr.Pix0(view_diagonale / 20);
             cursorLineh = two.makeLine(xo - len, yo, xo + len, yo);
             cursorLinev = two.makeLine(xo, yo - len, xo, yo + len);
+            if (show_spannungen) draw_spannungsschnitt(xo, yo);
             draw_werte(xo, yo);
         } else {
             if (allow_pan_grafik) {
@@ -866,6 +871,7 @@ function touchmove(ev: TouchEvent) {
                 cursorLineh = two.makeLine(xo - len, yo, xo + len, yo);
                 cursorLinev = two.makeLine(xo, yo - len, xo, yo + len);
 
+                if (show_spannungen) draw_spannungsschnitt(xo, yo);
                 draw_werte(xo, yo);
             }
         }
@@ -1007,6 +1013,7 @@ function mousemove(ev: MouseEvent) {
     }
     else {
         stabgruppe_hervorheben(ev.offsetX, ev.offsetY);
+        if (show_spannungen) draw_spannungsschnitt(ev.offsetX, ev.offsetY);
         if (werte.length > 0) {
             let x0 = ev.offsetX
             let y0 = ev.offsetY
@@ -1068,7 +1075,7 @@ function ergebnislinien_angezeigt(): boolean {
     // Verformungen, Zustandslinien, Eigenformen usw. sichtbar? (dann keine Hervorhebung der Stabgruppe)
     return show_verformungen || show_eigenformen || show_momentenlinien || show_querkraftlinien ||
         show_normalkraftlinien || show_schiefstellung || show_stabvorverformung || show_gesamtverformung ||
-        show_bodenpressung || show_dyn_eigenformen || show_dyn_animate_eigenformen || werte.length > 0
+        show_bodenpressung || show_dyn_eigenformen || show_dyn_animate_eigenformen || werte.length > 0 || show_spannungen
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1194,6 +1201,249 @@ function draw_werte(x0: number, z0: number) {
 
     }
 }
+//--------------------------------------------------------------------------------------------------------
+// Normalspannungen (Ergebnisse): σ = N/A ± M·z/I an Ober- und Unterseite entlang der Stäbe, oben über dem Stab,
+// unten darunter, jeweils der Betrag; blau = Zug, rot = Druck. Mit Maus oder Finger: Spannungsverteilung über die
+// Querschnittshöhe an der Stelle des Cursors
+//--------------------------------------------------------------------------------------------------------
+const FARBE_ZUG = '#0050dc'
+const FARBE_DRUCK = '#dc0000'
+
+function draw_spannungen_grafik() {
+    show_spannungen = draw_sg.S
+    if (show_spannungen) { show_momentenlinien = false; show_querkraftlinien = false; show_normalkraftlinien = false }
+    if (show_dyn_animate_eigenformen) return;
+    else if (!draw_group) drawsystem();
+}
+
+// Gezeichnete Lastfälle/Kombinationen wie bei den Zustandslinien: erster Index und Anzahl (Anzahl > 1: alle)
+function sg_auswahl(): { lf_index: number, nLoop: number, th2: boolean } {
+    const th2 = !(THIIO_flag === 0 && matprop_flag === 0)
+    if (!th2) {
+        if (draw_lastfall <= nlastfaelle + nkombinationen) return { lf_index: draw_lastfall - 1, nLoop: 1, th2 }
+        return { lf_index: nlastfaelle, nLoop: nkombinationen, th2 }
+    }
+    if (draw_lastfall <= nkombinationen) return { lf_index: draw_lastfall - 1, nLoop: 1, th2 }
+    return { lf_index: 0, nLoop: nkombinationen, th2 }
+}
+
+// Abstand der Stabachse (Schwerpunkt) zur Oberseite und Unterseite [m]: zso aus dem Querschnitt, sonst h/2
+function qs_oben_unten(ielem: number): [number, number] {
+    const e = element[ielem] as any
+    const h = e?.h ?? 0.0
+    let zso = e?.zso ?? 0.0
+    if (!(zso > 0.0 && zso < h)) zso = h / 2.0
+    return [zso, h - zso]
+}
+
+// Querschnittswerte für die Spannungen: A [m²], I [m⁴], Abstand Schwerpunkt-Oberseite zo und -Unterseite zu [m]
+function spannung_qs(ielem: number): { A: number, I: number, zo: number, zu: number } | null {
+    const e = element[ielem] as any
+    const A = e?.area ?? 0.0, I = e?.Iy ?? 0.0, h = e?.h ?? 0.0
+    if (!(A > 0.0)) return null
+    const [zo, zu] = qs_oben_unten(ielem)
+    return { A, I, zo, zu }
+}
+
+// σ oben und unten in N/mm² (Schnittgrößen in kN und kNm)
+function spannungen(qs: { A: number, I: number, zo: number, zu: number }, N: number, M: number): [number, number] {
+    const n = N / qs.A, m = qs.I > 0.0 ? M / qs.I : 0.0
+    return [(n - m * qs.zo) / 1000.0, (n + m * qs.zu) / 1000.0]
+}
+
+// Spannungen an den Stützstellen eines Elements: Stellen x [m], σ oben, σ unten
+function spannungs_zeilen(ielem: number, lf: number, bau_a: number, th2: boolean): { x: number[], so: number[], su: number[] } | null {
+    const qs = spannung_qs(ielem)
+    if (!qs) return null
+    const zeilen = bau_sg_zeilen(ielem, lf, bau_a, show_gleichgewichtSG, th2)
+    if (zeilen.length < 2) return null
+    const x: number[] = [], so: number[] = [], su: number[] = []
+    for (const r of zeilen) {
+        const [o, u] = spannungen(qs, r.N, r.M)
+        x.push(r.x); so.push(o); su.push(u)
+    }
+    return { x, so, su }
+}
+
+function spannung_text(s: number): string {
+    return myFormat(s, 1, 2) + ' N/mm²'
+}
+
+function draw_spannungslinien(two: Two) {
+    const { lf_index, nLoop, th2 } = sg_auswahl()
+    const bau_k = nLoop === 1 ? bau_ikomb() : -1
+    const bau_a = nLoop === 1 ? bau_ausgang() : -1
+    const im_loop = (ielem: number, loop: number) => nLoop === 1 ? bau_aktiv(ielem, bau_k)
+        : bau_aktiv(ielem, bau_zustand_komb[lf_index + loop] ? lf_index + loop : -1)
+
+    const daten: { ielem: number, d: { x: number[], so: number[], su: number[] } }[] = []
+    let smax = 0.0
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        if (!stab[ielem].isActive) continue
+        for (let loop = 0; loop < nLoop; loop++) {
+            if (!im_loop(ielem, loop)) continue
+            const d = spannungs_zeilen(ielem, lf_index + loop, bau_a, th2)
+            if (!d) continue
+            daten.push({ ielem, d })
+            for (let i = 0; i < d.x.length; i++) smax = Math.max(smax, Math.abs(d.so[i]), Math.abs(d.su[i]))
+        }
+    }
+    spannung_sf = 0.0
+    if (!(smax > 0.0)) return
+    const sf = 0.05 * slmax / smax * scaleFactor_panel
+    spannung_sf = sf
+
+    let zug = { wert: 0.0, x: 0.0, z: 0.0 }, druck = { wert: 0.0, x: 0.0, z: 0.0 }
+    const lw = 2 / devicePixelRatio
+    for (const { ielem, d } of daten) {
+        const si = element[ielem].sinus, co = element[ielem].cosinus
+        const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
+        // Punkt im Abstand a (Weltkoordinaten) senkrecht zur Stabachse an der Stelle x, a > 0 auf der Unterseite
+        const punkt = (x: number, a: number): [number, number] => [tr.xPix(xs1 + co * x - si * a), tr.zPix(zs1 + si * x + co * a)]
+        for (const [werte_s, seite] of [[d.so, -1], [d.su, 1]] as [number[], number][]) {
+            for (let i = 1; i < d.x.length; i++) {
+                const xL = d.x[i - 1], xR = d.x[i], sL = werte_s[i - 1], sR = werte_s[i]
+                const teile: [number, number, number, number][] = []      // xa, sa, xb, sb
+                if (sL * sR < 0.0) {
+                    const x0 = xL + (xR - xL) * sL / (sL - sR)
+                    teile.push([xL, sL, x0, 0.0], [x0, 0.0, xR, sR])
+                } else teile.push([xL, sL, xR, sR])
+                for (const [xa, sa, xb, sb] of teile) {
+                    const [ax, az] = punkt(xa, seite * Math.abs(sa) * sf), [bx, bz] = punkt(xb, seite * Math.abs(sb) * sf)
+                    const line = two.makeLine(ax, az, bx, bz)
+                    line.stroke = (sa + sb) >= 0.0 ? FARBE_ZUG : FARBE_DRUCK
+                    line.linewidth = lw
+                }
+            }
+            // Enden des Eingabestabs mit der Stabachse verbinden (nicht an den Teilungspunkten geteilter Stäbe)
+            const gr = el_gruppe(ielem)
+            const enden: number[] = []
+            if (ielem === 0 || el_gruppe(ielem - 1) !== gr) enden.push(0)
+            if (ielem === nelem - 1 || el_gruppe(ielem + 1) !== gr) enden.push(d.x.length - 1)
+            for (const i of enden) {
+                const [ax, az] = punkt(d.x[i], 0.0), [bx, bz] = punkt(d.x[i], seite * Math.abs(werte_s[i]) * sf)
+                const line = two.makeLine(ax, az, bx, bz)
+                line.stroke = werte_s[i] >= 0.0 ? FARBE_ZUG : FARBE_DRUCK
+                line.linewidth = 1 / devicePixelRatio
+            }
+            for (let i = 0; i < d.x.length; i++) {
+                const s = werte_s[i]
+                if (s > zug.wert) { const [px, pz] = punkt(d.x[i], seite * Math.abs(s) * sf); zug = { wert: s, x: px, z: pz } }
+                if (s < druck.wert) { const [px, pz] = punkt(d.x[i], seite * Math.abs(s) * sf); druck = { wert: s, x: px, z: pz } }
+            }
+        }
+    }
+    // größte Zug- und Druckspannung beschriften
+    for (const g of [zug, druck]) {
+        if (g.wert === 0.0) continue
+        const kreis = two.makeCircle(g.x, g.z, 3 / devicePixelRatio, 10)
+        kreis.fill = g.wert > 0.0 ? FARBE_ZUG : FARBE_DRUCK
+        kreis.stroke = 'none'
+        const txt = two.makeText((g.wert > 0.0 ? 'max σ = ' : 'min σ = ') + spannung_text(g.wert), g.x + 6, g.z, style_txt_werte)
+        txt.fill = g.wert > 0.0 ? FARBE_ZUG : FARBE_DRUCK
+        txt.alignment = 'left'
+        txt.baseline = 'middle'
+    }
+}
+
+// Spannungsverteilung über die Querschnittshöhe an der Stelle des Cursors (Pixel x0, z0)
+function draw_spannungsschnitt(x0: number, z0: number) {
+    if (cursorSchnitt) { two.remove(cursorSchnitt); cursorSchnitt = null }
+    const { lf_index, nLoop, th2 } = sg_auswahl()
+    if (nLoop !== 1) { two.update(); return }
+    const bau_k = bau_ikomb(), bau_a = bau_ausgang()
+
+    // nächster Stab (elastischer Teil) im Fangbereich
+    let best = -1, best_t = 0.0, best_d2 = Math.max(get_fangweite_cursor_org(), view_diagonale / 40) ** 2
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        if (!stab[ielem].isActive || !bau_aktiv(ielem, bau_k) || !spannung_qs(ielem)) continue
+        const si = element[ielem].sinus, co = element[ielem].cosinus
+        const ax = tr.xPix(stab[ielem].x1 + co * stab[ielem].aL), az = tr.zPix(stab[ielem].z1 + si * stab[ielem].aL)
+        const bx = tr.xPix(stab[ielem].x2 - co * stab[ielem].aR), bz = tr.zPix(stab[ielem].z2 - si * stab[ielem].aR)
+        const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz
+        const t = l2 > 0 ? Math.max(0, Math.min(1, ((x0 - ax) * dx + (z0 - az) * dz) / l2)) : 0
+        const ex = ax + t * dx - x0, ez = az + t * dz - z0
+        if (ex * ex + ez * ez < best_d2) { best_d2 = ex * ex + ez * ez; best = ielem; best_t = t }
+    }
+    if (best < 0) { two.update(); return }
+    const d = spannungs_zeilen(best, lf_index, bau_a, th2)
+    const qs = spannung_qs(best)
+    if (!d || !qs) { two.update(); return }
+
+    // Stelle x im elastischen Teil, Spannungen linear zwischen den Stützstellen
+    const x = best_t * (d.x[d.x.length - 1] - d.x[0]) + d.x[0]
+    let i = 1
+    while (i < d.x.length - 1 && d.x[i] < x) i++
+    const t = d.x[i] > d.x[i - 1] ? (x - d.x[i - 1]) / (d.x[i] - d.x[i - 1]) : 0.0
+    const so = d.so[i - 1] + t * (d.so[i] - d.so[i - 1]), su = d.su[i - 1] + t * (d.su[i] - d.su[i - 1])
+
+    if (!(spannung_sf > 0.0)) { two.update(); return }
+    const group = new Two.Group()
+    const dpr = devicePixelRatio
+    // Verteilung über die Höhe an der Stelle im Stab, im selben Maßstab wie die Spannungslinien: Querschnittshöhe
+    // senkrecht zur Stabachse (wahre Höhe, mindestens 40 Pixel), Spannungen parallel zur Achse, Zug in Richtung der
+    // Stabachse, Druck entgegen
+    const si = element[best].sinus, co = element[best].cosinus
+    const xs = stab[best].x1 + co * (stab[best].aL + x), zs = stab[best].z1 + si * (stab[best].aL + x)
+    const h_pix = tr.Pix0(qs.zo + qs.zu)
+    const hf = h_pix > 0.0 && h_pix < 40 / dpr ? 40 / dpr / h_pix : 1.0
+    const sf = spannung_sf
+    // Pixelpunkt im Abstand a [m] von der Achse (a > 0 Unterseite) und s [N/mm²] in Achsrichtung
+    const P = (a: number, sg: number): [number, number] => [tr.xPix(xs - si * a * hf + co * sg * sf), tr.zPix(zs + co * a * hf + si * sg * sf)]
+    const ao = -qs.zo, au = qs.zu
+    const flaeche = (pts: [number, number][], zug: boolean) => {
+        const pfad = new Two.Path(pts.map(([a, b]) => new Two.Anchor(a, b)), true)
+        pfad.fill = zug ? 'rgba(0,80,220,0.30)' : 'rgba(220,0,0,0.30)'
+        pfad.stroke = zug ? FARBE_ZUG : FARBE_DRUCK
+        pfad.linewidth = 1.5 / dpr
+        group.add(pfad)
+    }
+    if (so * su < 0.0) {
+        const an = ao + (au - ao) * so / (so - su)          // Nulllinie
+        flaeche([P(ao, 0), P(ao, so), P(an, 0)], so > 0.0)
+        flaeche([P(an, 0), P(au, su), P(au, 0)], su > 0.0)
+    } else {
+        flaeche([P(ao, 0), P(ao, so), P(au, su), P(au, 0)], (so + su) >= 0.0)
+    }
+    // Querschnitt (Schnittlinie) und Pfeile an Ober- und Unterseite
+    const [qx1, qz1] = P(ao, 0), [qx2, qz2] = P(au, 0)
+    const q = new Two.Line(qx1, qz1, qx2, qz2)
+    q.stroke = '#000000'; q.linewidth = 2.5 / dpr
+    group.add(q)
+    const pfeil = (a: number, sg: number) => {
+        const [x1, z1] = P(a, 0), [x2, z2] = P(a, sg)
+        const l = Math.hypot(x2 - x1, z2 - z1)
+        if (l < 2) return
+        const ux = (x2 - x1) / l, uz = (z2 - z1) / l, sp = Math.min(10 / dpr, 0.6 * l), b = sp * 0.45
+        const farbe = sg >= 0.0 ? FARBE_ZUG : FARBE_DRUCK
+        const linie = new Two.Line(x1, z1, x2 - ux * sp * 0.8, z2 - uz * sp * 0.8)
+        linie.stroke = farbe; linie.linewidth = 2 / dpr
+        const kopf = new Two.Path([new Two.Anchor(x2, z2), new Two.Anchor(x2 - ux * sp - uz * b, z2 - uz * sp + ux * b),
+        new Two.Anchor(x2 - ux * sp + uz * b, z2 - uz * sp - ux * b)], true)
+        kopf.fill = farbe; kopf.stroke = farbe; kopf.linewidth = 1 / dpr
+        group.add(linie, kopf)
+    }
+    pfeil(ao, so); pfeil(au, su)
+    // Werte an Ober- und Unterseite außerhalb des Querschnitts, darunter die Stelle
+    const nx = -si, nz = co                     // Richtung zur Unterseite in Pixeln
+    const text_bei = (a: number, abstand: number, inhalt: string, farbe: string, groesse: number, quer = 0) => {
+        const [bx, bz] = P(a, 0)
+        const r = Math.sign(a) || 1
+        // quer: senkrecht zur Lesrichtung versetzt (Bildschirm nach unten)
+        const tx = bx + r * nx * abstand / dpr, tz = bz + r * nz * abstand / dpr + quer / dpr
+        const txt = new Two.Text(inhalt, tx, tz, { ...style_txt_werte, size: groesse, fill: farbe })
+        txt.alignment = Math.abs(nx) < 0.5 ? 'center' : ((r * nx > 0) ? 'left' : 'right')
+        txt.baseline = 'middle'
+        group.add(txt)
+    }
+    text_bei(ao, 12, msg('σ oben') + ' = ' + spannung_text(so), so >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
+    text_bei(au, 12, msg('σ unten') + ' = ' + spannung_text(su), su >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
+    text_bei(au, Math.abs(nx) < 0.5 ? 27 : 12, (Math.abs(nx) < 0.5 ? '' : '  ') + msg('Element') + ' ' + el_name(best) + ', x = ' + myFormat(stab[best].aL + x, 2, 2) + ' m', '#333333', 11, 15)
+    two.add(group)
+    cursorSchnitt = group
+    two.update()
+}
+
 //---------------------------------------------------------- d r a w s y s t e m  -------------------
 //---------------------------------------------------------- d r a w s y s t e m  -------------------
 //---------------------------------------------------------- d r a w s y s t e m  -------------------
@@ -2038,6 +2288,7 @@ export function drawsystem(svg_id = 'artboard') {
 
     if (two) two.clear();
     hover_markierung = null;   // two.clear() hat sie entfernt
+    cursorSchnitt = null;
     hover_stab = -1;
 
     // if (mouseMoveIsActive) {
@@ -2108,7 +2359,7 @@ export function drawsystem(svg_id = 'artboard') {
     // if (elem.childElementCount > 0) elem.removeChild(elem?.lastChild);   // war > 2
 
 
-    let onlyLabels = !(show_normalkraftlinien || show_querkraftlinien || show_momentenlinien || show_schiefstellung || show_eigenformen || show_verformungen || show_stabvorverformung || show_dyn_eigenformen || show_bodenpressung);
+    let onlyLabels = !(show_spannungen || show_normalkraftlinien || show_querkraftlinien || show_momentenlinien || show_schiefstellung || show_eigenformen || show_verformungen || show_stabvorverformung || show_dyn_eigenformen || show_bodenpressung);
 
     //console.log("O N L Y  L A B E L S", onlyLabels)
 
@@ -2494,8 +2745,10 @@ export function drawsystem(svg_id = 'artboard') {
                         // Stab wurde dort, wo beta groß ist (zum Auflager hin), scheinbar höher.
                         const phi = phiL[i] * scalefactor
                         const co = element[ielem].cosinus, si = element[ielem].sinus
-                        const ox = h * Math.sin(phi)      // lokaler Versatz der Oberkante zur Stabachse
-                        const oz = -h * Math.cos(phi)
+                        const [ho, hu] = qs_oben_unten(ielem)   // Oberseite zso, Unterseite h - zso
+                        const ox = ho * Math.sin(phi)      // lokaler Versatz der Oberkante zur Stabachse
+                        const oz = -ho * Math.cos(phi)
+                        const ux_ = hu * Math.sin(phi), uz_ = -hu * Math.cos(phi)
 
                         // Punkt auf der verformten Stabachse (global)
                         const xa = xs1 + x * co + (co * uL[i] - si * wL[i]) * scalefactor
@@ -2509,8 +2762,8 @@ export function drawsystem(svg_id = 'artboard') {
                         umriss_z[i] = zp1 = tr.zPix(zoben2)
 
                         // unten
-                        let xunten2 = xa - co * ox + si * oz
-                        let zunten2 = za - si * ox - co * oz
+                        let xunten2 = xa - co * ux_ + si * uz_
+                        let zunten2 = za - si * ux_ - co * uz_
                         umriss_x[2 * nelTeilungen - 1 - i] = xp2 = tr.xPix(xunten2)
                         umriss_z[2 * nelTeilungen - 1 - i] = zp2 = tr.zPix(zunten2)
 
@@ -3479,15 +3732,15 @@ export function drawsystem(svg_id = 'artboard') {
 
 
                 if (show_umriss && !show_verformungen) {
-                    let h = element[ielem].h / 2.
-                    //console.log("HHHHHHHH", h)
-                    let sih = element[ielem].sinus * h
-                    let coh = element[ielem].cosinus * h
+                    // Stabachse = Schwerpunkt: Oberseite im Abstand zso, Unterseite h - zso
+                    const [ho, hu] = qs_oben_unten(ielem)
+                    const sio = element[ielem].sinus * ho, coo = element[ielem].cosinus * ho
+                    const siu = element[ielem].sinus * hu, cou = element[ielem].cosinus * hu
                     var vertices = [];
-                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x1 + sih), tr.zPix(element[ielem].z1 - coh)));
-                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x2 + sih), tr.zPix(element[ielem].z2 - coh)));
-                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x2 - sih), tr.zPix(element[ielem].z2 + coh)));
-                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x1 - sih), tr.zPix(element[ielem].z1 + coh)));
+                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x1 + sio), tr.zPix(element[ielem].z1 - coo)));
+                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x2 + sio), tr.zPix(element[ielem].z2 - coo)));
+                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x2 - siu), tr.zPix(element[ielem].z2 + cou)));
+                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x1 - siu), tr.zPix(element[ielem].z1 + cou)));
 
                     let flaeche = two.makePath(vertices);
                     flaeche.fill = '#dddddd';
@@ -3729,6 +3982,11 @@ export function drawsystem(svg_id = 'artboard') {
         }
     }
 
+
+    if (show_spannungen && show_selection && !zv_aktiv && flag_eingabe !== 0) {
+        show_lasten_temp = false
+        draw_spannungslinien(two)
+    }
 
     if (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien) {
         if (flag_eingabe !== 0 && matprop_flag > 0) {  // plastifizierte nichtlineare Feder darstellen
@@ -6507,6 +6765,7 @@ function draw_verformungen_grafik() {
 //--------------------------------------------------------------------------------------------------------
 function draw_momentenlinien_grafik() {
     //----------------------------------------------------------------------------------------------------
+    show_spannungen = false;
 
     //console.log("in draw_momentenlinien_grafik", draw_sg.My, show_momentenlinien);
     show_momentenlinien = draw_sg.My  //!show_momentenlinien;
@@ -6522,6 +6781,7 @@ function draw_momentenlinien_grafik() {
 //--------------------------------------------------------------------------------------------------------
 function draw_querkraftlinien_grafik() {
     //----------------------------------------------------------------------------------------------------
+    show_spannungen = false;
 
     //console.log("in draw_querkraftlinien_grafik", draw_sg.Vz, show_querkraftlinien);
     show_querkraftlinien = draw_sg.Vz //!show_querkraftlinien;
@@ -6537,6 +6797,7 @@ function draw_querkraftlinien_grafik() {
 //--------------------------------------------------------------------------------------------------------
 function draw_normalkraftlinien_grafik() {
     //----------------------------------------------------------------------------------------------------
+    show_spannungen = false;
 
     //console.log("in draw_normalkraftlinien_grafik", draw_sg.N, show_normalkraftlinien);
     show_normalkraftlinien = draw_sg.N   //!show_normalkraftlinien;
@@ -6973,6 +7234,7 @@ window.addEventListener('draw_eigenformen_grafik', draw_eigenformen_grafik);
 window.addEventListener('draw_momentenlinien_grafik', draw_momentenlinien_grafik);
 window.addEventListener('draw_querkraftlinien_grafik', draw_querkraftlinien_grafik);
 window.addEventListener('draw_normalkraftlinien_grafik', draw_normalkraftlinien_grafik);
+window.addEventListener('draw_spannungen_grafik', draw_spannungen_grafik);
 window.addEventListener('draw_schiefstellung_grafik', draw_schiefstellung_grafik);
 window.addEventListener('draw_stabvorverformung_grafik', draw_stabvorverformung_grafik);
 window.addEventListener('draw_lasten_grafik', draw_lasten_grafik);

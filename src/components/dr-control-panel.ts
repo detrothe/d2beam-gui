@@ -13,7 +13,8 @@ let scale_factor_arrows = 1.0;
 export const draw_sg = {
     My: true,
     Vz: true,
-    N: true
+    N: true,
+    S: false
 }
 
 export let draw_group = false;
@@ -114,6 +115,9 @@ export class drControlPanel extends LitElement {
               margin: 0px;
            }
            .zeile_M {
+              margin: 0px;
+           }
+           .zeile_S {
               margin: 0px;
            }
            .zeile_disp {
@@ -264,6 +268,11 @@ export class drControlPanel extends LitElement {
             <div class="item1 zeile zeile_M">${msg('Moment')}</div>
             <div class="zeile zeile_M">
                <sl-checkbox id="id_moment" @sl-change="${this._checkbox_moment}"></sl-checkbox>
+            </div>
+
+            <div class="item1 zeile zeile_S">${msg('Spannungen σ')}</div>
+            <div class="zeile zeile_S">
+               <sl-checkbox id="id_spannungen" @sl-change="${this._checkbox_spannungen}"></sl-checkbox>
             </div>
 
             <div class="item1 zeile zeile_thiio">${msg('Knickfigur')}</div>
@@ -489,6 +498,7 @@ export class drControlPanel extends LitElement {
             draw_group = true;
             this._setController_V(false);
             this._setController_M(false);
+            this._setController_S(false);
             // controller_V.setValue(false);   // gui.controllers[4]
             // controller_M.setValue(false);   //gui.controllers[5]
             draw_group = false;
@@ -507,6 +517,7 @@ export class drControlPanel extends LitElement {
             draw_group = true;
             this._setController_N(false);
             this._setController_M(false);
+            this._setController_S(false);
             // controller_N.setValue(false);  // gui.controllers[3]
             // controller_M.setValue(false);  // gui.controllers[5]
             draw_group = false;
@@ -524,6 +535,7 @@ export class drControlPanel extends LitElement {
             draw_group = true;
             this._setController_N(false);
             this._setController_V(false);
+            this._setController_S(false);
             // controller_N.setValue(false);  //gui.controllers[3]
             // controller_V.setValue(false);  //gui.controllers[4]
             draw_group = false;
@@ -531,6 +543,22 @@ export class drControlPanel extends LitElement {
             window.dispatchEvent(new Event("draw_momentenlinien_grafik"));
         }
 
+    }
+
+    _checkbox_spannungen() {
+        let el = this.shadowRoot?.getElementById('id_spannungen') as SlCheckbox;
+        if (draw_group) {
+            draw_sg.S = false;
+            window.dispatchEvent(new Event("draw_spannungen_grafik"));
+        } else {
+            draw_group = true;
+            this._setController_N(false);
+            this._setController_V(false);
+            this._setController_M(false);
+            draw_group = false;
+            draw_sg.S = el.checked;
+            window.dispatchEvent(new Event("draw_spannungen_grafik"));
+        }
     }
 
     /** Dynamik: die Kurve ist der Zeitverlauf (Stufe 5c) */
@@ -665,6 +693,12 @@ export class drControlPanel extends LitElement {
         let el = this.shadowRoot?.getElementById('id_moment') as SlCheckbox;
         el.removeAttribute('checked')
         draw_sg.My = false;
+    }
+    _setController_S(_wert: Boolean) {
+        let el = this.shadowRoot?.getElementById('id_spannungen') as SlCheckbox;
+        el.removeAttribute('checked')
+        el.checked = false;
+        draw_sg.S = false;
     }
 
     showController_thiio(wert: Boolean) {
@@ -827,6 +861,7 @@ export class drControlPanel extends LitElement {
         this._setController_N(false);
         this._setController_V(false);
         this._setController_M(false);
+        this._setController_S(false);
         let el = this.shadowRoot?.getElementById('id_verformungen') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_knickfigur') as SlCheckbox;
@@ -911,6 +946,7 @@ export function show_controller_results(wert: boolean) {
         if (shad) {
             (shad).showBasics(wert);
             (shad).showController(wert, 'N');
+            (shad).showController(wert, 'S');
             if (System === 0) {
                 (shad).showController(wert, 'V');
                 (shad).showController(wert, 'M');

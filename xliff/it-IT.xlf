@@ -4720,6 +4720,18 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Knoten mit der ID <x id="0" equiv-text="${id}"/>: das Lager wird in <x id="1" equiv-text="${komb_titel(bau_lager_aus[n])}"/> entfernt, aber erst in <x id="2" equiv-text="${komb_titel(bau_lager_ein[n])}"/> gesetzt</source>
   <target>Nodo con ID <x id="0" equiv-text="${id}"/>: il vincolo viene rimosso in <x id="1" equiv-text="${komb_titel(bau_lager_aus[n])}"/>, ma inserito solo in <x id="2" equiv-text="${komb_titel(bau_lager_ein[n])}"/></target>
 </trans-unit>
+<trans-unit id="sddfe9e9a33cb27b9">
+  <source>Spannungen σ</source>
+  <target>Tensioni σ</target>
+</trans-unit>
+<trans-unit id="sdb8f4f09be6c5e3c">
+  <source>σ oben</source>
+  <target>σ superiore</target>
+</trans-unit>
+<trans-unit id="s4f5634cf5b24e424">
+  <source>σ unten</source>
+  <target>σ inferiore</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
