@@ -5680,7 +5680,22 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                     const z = bau_gesichert.get(bau_schluessel(glieder[gi], faktor))
                     if (!z) continue
                     const memo = new Map<any, any>()
-                    for (let ie = 0; ie < el.length; ie++) zustand_laden(el[ie], z.el[ie], memo)
+                    for (let ie = 0; ie < el.length; ie++) {
+                        // Ausgabestellen x_ gehören nicht zum Zustand, sie werden aber mit der Stablänge gestreckt
+                        // (geometrie_setzen): auf die geladene Länge umrechnen, sonst passen sie nach dem
+                        // Zurücksetzen auf die Sollgeometrie nicht mehr zum Stab.
+                        // Ebenso hängen die Elementlasten (eload) von der Lage des Stabes ab: neu berechnen
+                        const e = el[ie] as any
+                        const sl_vor = e.sl, geo_vor = [e.x1, e.z1, e.x2, e.z2]
+                        zustand_laden(e, z.el[ie], memo)
+                        const sl_neu = e.sl, x_ = e.x_
+                        if (Array.isArray(x_) && sl_vor > 0.0 && sl_neu > 0.0 && sl_neu !== sl_vor) for (let i = 0; i < x_.length; i++) x_[i] *= sl_neu / sl_vor
+                        if (sl_neu !== sl_vor || [e.x1, e.z1, e.x2, e.z2].some((v, i) => v !== geo_vor[i])) {
+                            for (let ieload = 0; ieload < neloads; ieload++) {
+                                if (eload[ieload].element === ie && eload[ieload].art !== 8) e.berechneElementlasten(ieload)
+                            }
+                        }
+                    }
                     for (let i = 0; i < neq; i++) {
                         u[i] = z.u[i]; u_gesamt[i] = z.u_gesamt[i]; U_total[i] = z.U_total[i]
                         R_internal[i] = z.R_internal[i]; u_last[i] = z.u_last[i]
