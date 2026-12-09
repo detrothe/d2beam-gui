@@ -922,10 +922,6 @@
   <source>Gleichungssystem darstellen</source>
   <target>Muestra el sistema de ecuaciones</target>
 </trans-unit>
-<trans-unit id="s0f686499875d27cb">
-  <source>Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder Druckkräfte übertragen können. Die Berechnung erfolgt dann iterativ.</source>
-  <target>La opción «no lineal» debe seleccionarse cuando el sistema contiene barras de entramado que solo pueden transmitir fuerzas de tracción o compresión. El cálculo se realiza entonces de forma iterativa.</target>
-</trans-unit>
 <trans-unit id="sd8e81de2031fda10">
   <source>GNU GSL QR Methode</source>
   <target>método GNU GSL QR</target>
@@ -1579,10 +1575,6 @@ Elaborado por: Alex Ejemplo</target>
 <trans-unit id="s872b71f4f5fa2988">
   <source>Buchstaben in Fett durch &lt;b&gt; und &lt;/b&gt; einrahmen, Zeilenumbruch mit Return-Taste</source>
   <target>Encierre el texto en negrita entre &lt;b&gt; y &lt;/b&gt;, salto de línea con la tecla Intro</target>
-</trans-unit>
-<trans-unit id="sa476974934cf9127">
-  <source>Option 'nichtlinear' nur bei FW-Stäben, die nur Zug- oder Druckkräfte übertragen können, anwenden</source>
-  <target>Utilice la opción 'no lineal' solo para barras de celosía que solo pueden transmitir tracción o compresión</target>
 </trans-unit>
 <trans-unit id="s7006416cde272464">
   <source>Das „e“ für Exponenten (z. B. 1e-5) findest du auf der Buchstaben-Tastatur. Wechsle dafür mit der Taste „ABC“ um.</source>
@@ -4760,6 +4752,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sed29a75f19ed227d">
   <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen bzw. Biegelinien der einzelnen Kombinationen</source>
   <target>en «todas las combinaciones» y envolventes: los diagramas de esfuerzos o deformadas de cada combinación bajo las líneas máx/mín</target>
+</trans-unit>
+<trans-unit id="s77f211808c2c81c3">
+  <source>Option 'nichtlinear' für Fachwerkstäbe nur Zug bzw. nur Druck, nichtlineare Federkennlinien und Federn oder Lager, die ausfallen; gerechnet werden dann nur Kombinationen</source>
+  <target>Opción 'no lineal' para barras de celosía solo a tracción o solo a compresión, curvas características no lineales de resortes y resortes o apoyos que pueden fallar; entonces solo se calculan combinaciones</target>
+</trans-unit>
+<trans-unit id="s181ffc516a4d5122">
+  <source>Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder nur Druckkräfte übertragen, wenn Federgelenke oder Knotenfedern nichtlineare Kennlinien haben (elastisch-plastisch, Polygon, Hysterese) oder wenn Federn bzw. Lager ausfallen sollen (z. B. Abheben). Gerechnet werden dann nur die Kombinationen, iterativ mit dem Newton-Verfahren, auf Wunsch mit Laststeigerung. Bei `linear` wirken alle Federn mit ihrer Anfangssteifigkeit c. Im Zeitverlauf schaltet die Option die nichtlineare Berechnung der Federn ein (Fast Nonlinear Analysis).</source>
+  <target>Elige la opción `no lineal` si el sistema contiene barras de celosía que solo transmiten tracción o solo compresión, si las articulaciones con resorte o los resortes nodales tienen curvas características no lineales (elastoplástica, poligonal, histéresis) o si resortes o apoyos deben poder fallar (p. ej. levantamiento). Entonces solo se calculan las combinaciones, de forma iterativa con el método de Newton y, si se desea, con incremento de carga. Con `lineal` todos los resortes actúan con su rigidez inicial c. En el análisis en el tiempo, la opción activa el cálculo no lineal de los resortes (Fast Nonlinear Analysis).</target>
 </trans-unit>
 </body>
 </file>

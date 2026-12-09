@@ -87,6 +87,8 @@
 			<br>
 			<a href="#vorzeichen">Koordinatensystem und Vorzeichen</a>
 			<br>
+			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf</a>
+			<br>
 			<a href="#hinweiseApp">Hinweise zur Bedienung der App</a>
 			<br>
 			<a href="#darstellung_2D">Darstellungen 2D</a>
@@ -130,7 +132,8 @@
 				Verfügung, [1], [2], [3].
 				Statische Berechnungen können nach Theorie I. und II. Ordnung berechnet
 				werden. Bei dynamischen Berechnungen
-				können zur Zeit Eigenwerte und Eigenformen bestimmt werden.
+				werden Eigenwerte und Eigenformen bestimmt und auf Wunsch ein Zeitverlauf
+				(Bodenbeschleunigung, Kraftanregung, Ausschwingen) gerechnet, auch mit nichtlinearen Federn.
 				Das Stabelement mit Namen d2beam (Typ 0) kann Schubverformungen nach der
 				Theorie von Timoshenko berücksichtigen.
 				Der Fachwerkstab ist ein klassisches 2-knotiges Element.
@@ -146,8 +149,9 @@
 				Wie d2beam rechnet, erklärt das
 				<a href="Theorie_Timoshenko_deutsch.html" target="_blank">Theorie-Handbuch</a>:
 				Herleitung der Steifigkeitsmatrix und der Transformationen (gedrehte Lager, starre Enden, Gelenke),
-				Elementlasten, Elementteilung, Bettung, Theorie II. Ordnung, Knickeigenwerte, Dynamik und
-				nichtlineare Berechnung.
+				Elementlasten, Elementteilung, Bettung, Theorie II. Ordnung, Knickeigenwerte, Dynamik,
+				nichtlineare Berechnung, Federn und Federgelenke mit Laststeigerung und Hysterese sowie
+				Zeitverlauf.
 			</p>
 			<p>
 				Nach Klicken des Buttons 'neue Eingabe beginnen' besteht die Auswahl
@@ -173,7 +177,9 @@
 				</li>
 				<li>
 					<p>
-						Linear elastisches Material für Stäbe.
+						Linear elastisches Material für Stäbe. Nichtlinear sind nur Fachwerkstäbe „nur Zug“ bzw.
+							„nur Druck“, Knotenfedern und Federgelenke mit ihren Kennlinien sowie Lager, die ausfallen
+							können (Option „Materialeigenschaften nichtlinear“ im Tab Haupt).
 					</p>
 				</li>
 				<li>
@@ -475,6 +481,166 @@
 				title="Definition Federn"
 				class="bild" width="175">
 			<p style="text-align: center;">Lagerfedern gedreht</p>
+			<h1 id="erweitert">
+				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf</a>
+			</h1>
+			<p>
+				Die Rechenverfahren hinter diesen Funktionen erklärt das
+				<a href="Theorie_Timoshenko_deutsch.html" target="_blank">Theorie-Handbuch</a>
+				(Kapitel 15 und 16).
+			</p>
+
+			<h2 id="federn">
+				<a href="#">Federkennlinien, Federgelenke und Knotenfedern</a>
+			</h2>
+			<p>
+				<b>Kennlinien</b> legst du im Tab Querschnitte unter „Federn“ einmal mit Namen an, ähnlich wie
+				Querschnitte. Je Kennlinie wählst du die Art (Normalkraftfeder N, Querkraftfeder V oder Drehfeder M)
+				und den Typ:
+			</p>
+			<ul>
+				<li><b>linear elastisch:</b> Federsteifigkeit c.</li>
+				<li>
+					<b>elastisch-plastisch:</b> c und die Fließgrenzen F<sub>y+</sub> &gt; 0 und F<sub>y-</sub> &lt; 0,
+					auch unsymmetrisch (z. B. Stahlbeton mit verschiedener Bewehrung oben und unten). Bei Drehfedern
+					optional mit M-N-Interaktion (Rechteck, I-Profil oder Polygon η(N)).
+				</li>
+				<li>
+					<b>Polygon:</b> Punkte (s; F) ohne den Ursprung, mit Spiel am Anfang, fallenden Ästen,
+					gespiegeltem oder eigenem negativem Ast. Nach dem letzten Punkt bleibt die Kraft konstant, die
+					letzte Steigung geht weiter oder die Feder versagt. Bei Entlastung zurück auf der Kurve oder mit
+					Hysterese nach Masing bzw. Takeda.
+				</li>
+			</ul>
+			<p>
+				Das Vorzeichen der Kennlinie ist das der <b>Schnittgröße am Gelenk</b> (Konvention I, an beiden
+				Stabenden gleich): F<sub>y+</sub> gilt für ein positives Moment (Zug unten), F<sub>y-</sub> für ein
+				negatives.
+			</p>
+			<p>
+				<b>Federgelenke:</b> Im Dialog Stabeigenschaften wählst du für ein Gelenk am Stabanfang oder -ende
+				statt „keine Feder“ eine Kennlinie. Dann verbindet eine Feder das Stabende mit dem Knoten. Für mehrere
+				selektierte Stäbe gibt es im Seitenmenü „nur Gelenke und Federn“ und „Federkennlinie austauschen“,
+				praktisch für Variantenrechnungen.
+			</p>
+			<p>
+				<b>Knotenfedern</b> gibst du im Lagerdialog ein: je Richtung eine Federkonstante oder eine Kennlinie
+				und, unter „fällt aus bei“, die Seite, auf der die Feder ausfällt (z. B. Abheben). Auch eine starre
+				Lagerrichtung kann ausfallen.
+			</p>
+			<p>
+				Nichtlineare Kennlinien und Ausfall wirken nur bei <b>Materialeigenschaften „nichtlinear“</b> im Tab
+				Haupt. Bei „linear“ und bei den Eigenwerten in der Dynamik rechnet d2beam jede Feder mit ihrer
+				Anfangssteifigkeit c und gibt einen Hinweis aus. Gelenke und Federn gibt es nur an den Enden eines
+				Eingabestabes; ein Fließgelenk im Feld braucht dort einen Knoten.
+			</p>
+			<p>
+				Im Tab Ergebnisse zeigt die Grafik den Zustand der Federn in der gewählten Kombination: rot =
+				plastisch, orange = Polygon hinter dem ersten Ast, weißer Kreis mit rotem Kreuz = ausgefallen. Die
+				Werte (Federverformung s, Federkraft F<sub>F</sub>, plastischer Anteil, Zustand) stehen in den
+				Tabellen „Federgelenke“ und „Knotenfedern nichtlinear“ im Tab Ausdruck.
+			</p>
+
+			<h2 id="laststeigerung">
+				<a href="#">Nichtlineare Berechnung: Ausgangszustand und Laststeigerung</a>
+			</h2>
+			<p>
+				Nichtlinear (und nach Theorie II. Ordnung) werden nur Kombinationen gerechnet. Unter der Tabelle der
+				Kombinationen hat jede Kombination einen Knopf „Ausgangszustand und Laststeigerung“:
+			</p>
+			<ul>
+				<li>
+					<b>Ausgangszustand:</b> unbelastet oder „Ende von Kombination k“. Dann bleiben die Lasten,
+					Verformungen und Federzustände von k stehen, z. B. K1 = ständige Lasten, K2 = Horizontallast mit
+					Ausgangszustand K1 (Pushover).
+				</li>
+				<li>
+					<b>Lasten aufbringen:</b> voll (in n Schritten), steigern mit Δλ bis λ<sub>max</sub> oder bis zum
+					Versagen (Traglastfaktor), Wegsteuerung bis zu einer Zielverschiebung eines Kontrollknotens (auch
+					über den Höchstwert der Kurve hinaus) oder zyklisch mit mehreren Zielverschiebungen
+					(Hystereseschleifen).
+				</li>
+			</ul>
+			<p>
+				Die Ausgabe zeigt die Schritte mit λ, Kontrollverschiebung und Ereignissen (eine Feder fließt, fällt
+				aus, versagt) und die Last-Verformungs-Kurve. Im Tab Ergebnisse steht die Kurve in einem
+				verschiebbaren Kasten; mit der Maus zeigen die Punkte ihre Werte, mit dem Finger verschiebst du einen
+				Cursor entlang der Kurve.
+			</p>
+
+			<h2 id="bauzustaende">
+				<a href="#">Bauzustände, Kriechen und Schwinden</a>
+			</h2>
+			<p>
+				Mit „Bauzustände berücksichtigen“ im Tab Haupt erscheint im Tab Kombinationen der Block
+				<b>Bauablauf</b>. Bauphasen B1, B2, … werden nacheinander gerechnet, jede setzt die vorige fort. Je
+				Phase gibst du die Lastfaktoren der neu hinzukommenden Lastfälle und die Systemänderung an (Stäbe
+				ein- und ausbauen, Lager, Gelenke), wahlweise auch eine Dauer für Kriechen und Schwinden nach EC 2
+				(Betonparameter im Querschnittsdialog). Kombinationen können vom Ende einer Bauphase ausgehen. Eine
+				ausführliche Anleitung mit vier Beispielen steht im
+				<a href="Tutorial_Bauzustaende_deutsch.html" target="_blank">Tutorial Bauzustände</a>.
+			</p>
+			<p>
+				Im Tab Ergebnisse zeigt „Zuwachs der Bauphase“ nur den Anteil einer Phase statt des Gesamtzustands.
+			</p>
+
+			<h2 id="umhuellende">
+				<a href="#">Umhüllende</a>
+			</h2>
+			<p>
+				Im Tab Ergebnisse gibt es in der Auswahl der Kombinationen „alle Kombinationen“, und im Tab
+				Kombinationen kannst du unter „Umhüllende“ eigene Umhüllende anlegen: je Zeile eine Bezeichnung und
+				die Kombinationen, z. B. „1-4; 7“ oder „B1-B6“ für Bauphasen. Die Grafik zeichnet für N, V, M, die
+				Biegelinie und die Spannungen σ die max- und min-Linien, mit der maßgebenden Kombination und der
+				Stelle x. Die Farbe richtet sich nach dem Vorzeichen (blau positiv, rot negativ). Die Lagerkräfte
+				erscheinen mit ihrem Größt- und Kleinstwert. Mit „Flächen aller Kombinationen“ im Bedienfeld siehst
+				du unter den Linien zusätzlich die Zustandsflächen bzw. Biegelinien der einzelnen Kombinationen. Die
+				Tabellen stehen im Tab Ausdruck und im PDF.
+			</p>
+
+			<h2 id="zeitverlauf">
+				<a href="#">Zeitverlauf</a>
+			</h2>
+			<p>
+				Bei der Berechnungsart <i>dynamisch</i> schaltest du im Tab Dynamik „Zeitverlauf berechnen“ ein und
+				legst im Dialog „Zeitverlauf bearbeiten“ fest:
+			</p>
+			<ul>
+				<li>
+					<b>Anregung:</b> Bodenbeschleunigung in x und/oder z aus einer Aufzeichnung (Textdatei mit
+					Zahlenspalten oder PEER-Format) oder aus einem Generator (Sinus, Rechteck-, Halbsinusimpuls),
+					Kraftanregung (Lastfall mal Zeitfunktion f(t)) und Ausschwingen aus einer Anfangsverformung. Alle
+					Anregungen dürfen gleichzeitig wirken.
+				</li>
+				<li>
+					<b>Zeitschritt, Dauer, Dämpfung</b> (einheitlich, je Eigenform oder Rayleigh) und die Normierung der
+					Eigenformen.
+				</li>
+				<li>
+					<b>Ausgangszustand:</b> ein Lastfall, eine Kombination oder das Ende einer Bauphase wird statisch
+					gerechnet und zu allen Ergebnissen addiert (z. B. Eigengewicht plus Erdbeben).
+				</li>
+			</ul>
+			<p>
+				Gerechnet wird modal: Jede Eigenform wird als Einmassenschwinger exakt gelöst (Nigam-Jennings), die
+				Antworten werden überlagert. Die Eigenwerttabelle zeigt dazu die Beteiligungsfaktoren und effektiven
+				Massen; liegt deren Summe unter 90 %, solltest du mehr Eigenformen rechnen. Gibt es nichtlineare
+				Federn und ist „Materialeigenschaften nichtlinear“ gewählt, rechnet d2beam den Zeitverlauf als
+				<i>Fast Nonlinear Analysis</i> mit Fließen, Hysterese und Ausfall der Federn.
+			</p>
+			<p>
+				Im Tab Ergebnisse zeigt die <b>Zeitverlaufskurve</b> die Bodenbeschleunigung und die Verschiebung des
+				Kontrollknotens (wahlweise die Summe der Lagerkräfte, bei nichtlinearen Federn F(t), s(t), N(t) oder
+				die Hysteresekurve). Mit dem Zeit-Cursor oder dem Abspielen ▶ zeigt die Grafik Verformungen und
+				Schnittgrößen zum gewählten Zeitpunkt. „max/min-Linien“ zeichnet die Hüllkurven über die ganze Zeit,
+				„Bewegung absolut“ verschiebt das System um die Bodenverschiebung (wenn die Aufzeichnung sie
+				enthält). Die Extremwerte mit Zeitpunkt stehen im Tab Ausdruck und im PDF.
+			</p>
+			<p>
+				Zwischen den Knoten verlaufen die dynamischen Schnittgrößen linear. Für genauere Verläufe teilst du
+				die Stäbe in mehrere Elemente.
+			</p>
+			<br>
 			<p>
 				<h1 id="hinweiseApp">
 					<a href="#">
@@ -677,6 +843,25 @@
 						Diese Option hat keine
 						Auswirkung auf das Biegemoment M
 						<sub>y</sub>!
+					</li>
+					<li>
+						<b>Spannungen σ:</b> Normalspannungen am oberen und unteren Rand.
+					</li>
+					<li>
+						<b>Flächen aller Kombinationen:</b> Bei „alle Kombinationen“ und bei Umhüllenden zusätzlich
+						die Zustandsflächen bzw. Biegelinien der einzelnen Kombinationen unter den max/min-Linien.
+					</li>
+					<li>
+						<b>Zuwachs der Bauphase:</b> Nur bei Bauzuständen. Verformungen, Zustandslinien und
+						Lagerkräfte nur aus der gewählten Phase.
+					</li>
+					<li>
+						<b>Last-Verformungs-Kurve:</b> Nur bei nichtlinearer Berechnung mit mehreren Schritten. Kasten
+						mit der Kurve λ über der Kontrollverschiebung.
+					</li>
+					<li>
+						<b>Zeitverlaufskurve, max/min-Linien, Bewegung absolut:</b> Nur beim Zeitverlauf, siehe
+						<a href="#zeitverlauf">Zeitverlauf</a>.
 					</li>
 					<li>
 						<b>Reset:</b> Einstellungen werden zurückgesetzt.

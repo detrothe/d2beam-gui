@@ -921,10 +921,6 @@
   <source>Gleichungssystem darstellen</source>
   <target>Show the system of equations</target>
 </trans-unit>
-<trans-unit id="s0f686499875d27cb">
-  <source>Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder Druckkräfte übertragen können. Die Berechnung erfolgt dann iterativ.</source>
-  <target>The `nonlinear` option should be selected if the system contains truss members that can only transmit tensile or compressive forces. The calculation is then performed iteratively.</target>
-</trans-unit>
 <trans-unit id="sd8e81de2031fda10">
   <source>GNU GSL QR Methode</source>
   <target>GNU GSL QR method</target>
@@ -1578,10 +1574,6 @@ Prepared by: Alex Example</target>
 <trans-unit id="s872b71f4f5fa2988">
   <source>Buchstaben in Fett durch &lt;b&gt; und &lt;/b&gt; einrahmen, Zeilenumbruch mit Return-Taste</source>
   <target>Enclose bold text in &lt;b&gt; and &lt;/b&gt;, line break with the Return key</target>
-</trans-unit>
-<trans-unit id="sa476974934cf9127">
-  <source>Option 'nichtlinear' nur bei FW-Stäben, die nur Zug- oder Druckkräfte übertragen können, anwenden</source>
-  <target>Use the 'nonlinear' option only for truss members that can carry only tension or only compression</target>
 </trans-unit>
 <trans-unit id="s7006416cde272464">
   <source>Das „e“ für Exponenten (z. B. 1e-5) findest du auf der Buchstaben-Tastatur. Wechsle dafür mit der Taste „ABC“ um.</source>
@@ -4759,6 +4751,14 @@ The file is saved in the default download folder</target>
 <trans-unit id="sed29a75f19ed227d">
   <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen bzw. Biegelinien der einzelnen Kombinationen</source>
   <target>for “all combinations” and envelopes: the force diagrams or deflected shapes of the individual combinations under the max/min lines</target>
+</trans-unit>
+<trans-unit id="s77f211808c2c81c3">
+  <source>Option 'nichtlinear' für Fachwerkstäbe nur Zug bzw. nur Druck, nichtlineare Federkennlinien und Federn oder Lager, die ausfallen; gerechnet werden dann nur Kombinationen</source>
+  <target>'nonlinear' option for tension-only or compression-only truss members, nonlinear spring characteristics and springs or supports that can fail; only combinations are then calculated</target>
+</trans-unit>
+<trans-unit id="s181ffc516a4d5122">
+  <source>Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder nur Druckkräfte übertragen, wenn Federgelenke oder Knotenfedern nichtlineare Kennlinien haben (elastisch-plastisch, Polygon, Hysterese) oder wenn Federn bzw. Lager ausfallen sollen (z. B. Abheben). Gerechnet werden dann nur die Kombinationen, iterativ mit dem Newton-Verfahren, auf Wunsch mit Laststeigerung. Bei `linear` wirken alle Federn mit ihrer Anfangssteifigkeit c. Im Zeitverlauf schaltet die Option die nichtlineare Berechnung der Federn ein (Fast Nonlinear Analysis).</source>
+  <target>Select the `nonlinear` option if the system contains truss members that carry only tension or only compression, if spring hinges or nodal springs have nonlinear characteristics (elastic-plastic, polygon, hysteresis), or if springs or supports are to fail (e.g. lift-off). Only the combinations are then calculated, iteratively with the Newton method, optionally with load stepping. With `linear`, all springs act with their initial stiffness c. In the time history analysis, the option switches on the nonlinear calculation of the springs (Fast Nonlinear Analysis).</target>
 </trans-unit>
 </body>
 </file>

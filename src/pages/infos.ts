@@ -5,7 +5,7 @@ import { alertdialog } from "./confirm_dialog";
 
 export function info_Materialeigenschaften() {
 
-    const question_Text = msg('Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder Druckkräfte übertragen können. Die Berechnung erfolgt dann iterativ.');
+    const question_Text = msg('Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder nur Druckkräfte übertragen, wenn Federgelenke oder Knotenfedern nichtlineare Kennlinien haben (elastisch-plastisch, Polygon, Hysterese) oder wenn Federn bzw. Lager ausfallen sollen (z. B. Abheben). Gerechnet werden dann nur die Kombinationen, iterativ mit dem Newton-Verfahren, auf Wunsch mit Laststeigerung. Bei `linear` wirken alle Federn mit ihrer Anfangssteifigkeit c. Im Zeitverlauf schaltet die Option die nichtlineare Berechnung der Federn ein (Fast Nonlinear Analysis).');
 
     alertdialog(msg('ok'), question_Text);
 

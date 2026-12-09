@@ -442,7 +442,7 @@ export class drHaupt extends LitElement {
 
 
             <tr>
-              <td title="${msg("Option 'nichtlinear' nur bei FW-Stäben, die nur Zug- oder Druckkräfte übertragen können, anwenden")}">&nbsp;&nbsp; ${msg('Materialeigenschaften:')}</td>
+              <td title="${msg("Option 'nichtlinear' für Fachwerkstäbe nur Zug bzw. nur Druck, nichtlineare Federkennlinien und Federn oder Lager, die ausfallen; gerechnet werden dann nur Kombinationen")}">&nbsp;&nbsp; ${msg('Materialeigenschaften:')}</td>
               <td>
                 <select name="matprop" id="id_matprop" style="min-width:100%;" @change=${() => berechnungErforderlich()}>
                   <option value="0" selected>${msg('linear')}</option>

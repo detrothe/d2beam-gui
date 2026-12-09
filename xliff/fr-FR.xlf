@@ -1241,10 +1241,6 @@
   <source>alle Kombinationen</source>
   <target>toutes les combinaisons</target>
 </trans-unit>
-<trans-unit id="s0f686499875d27cb">
-  <source>Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder Druckkräfte übertragen können. Die Berechnung erfolgt dann iterativ.</source>
-  <target>L'option `non linéaire` doit être choisie si le système contient des barres de treillis qui ne peuvent transmettre que des efforts de traction ou de compression. Le calcul est alors itératif.</target>
-</trans-unit>
 <trans-unit id="s945b20402df2f6d3">
   <source>Die simultane Vektoriteration konvergiert sehr langsam, aber meist erfolgreich. Der Startvektor wird durch Zufallszahlen zu Beginn jeder neuen Berechnung bestimmt. Deshalb kann eine erneute Berechnung nach einer erfolglosen Berechnung zum Erfolg führen.</source>
   <target>L'itération vectorielle simultanée converge très lentement, mais le plus souvent avec succès. Le vecteur de départ est déterminé par des nombres aléatoires au début de chaque nouveau calcul. C'est pourquoi un nouveau calcul après un échec peut aboutir.</target>
@@ -1578,10 +1574,6 @@ Réalisé par : Alex Exemple</target>
 <trans-unit id="s872b71f4f5fa2988">
   <source>Buchstaben in Fett durch &lt;b&gt; und &lt;/b&gt; einrahmen, Zeilenumbruch mit Return-Taste</source>
   <target>Encadrez le texte en gras par &lt;b&gt; et &lt;/b&gt;, retour à la ligne avec la touche Entrée</target>
-</trans-unit>
-<trans-unit id="sa476974934cf9127">
-  <source>Option 'nichtlinear' nur bei FW-Stäben, die nur Zug- oder Druckkräfte übertragen können, anwenden</source>
-  <target>N'utilisez l'option « non linéaire » que pour les barres de treillis ne pouvant reprendre que de la traction ou de la compression</target>
 </trans-unit>
 <trans-unit id="s7006416cde272464">
   <source>Das „e“ für Exponenten (z. B. 1e-5) findest du auf der Buchstaben-Tastatur. Wechsle dafür mit der Taste „ABC“ um.</source>
@@ -4759,6 +4751,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sed29a75f19ed227d">
   <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen bzw. Biegelinien der einzelnen Kombinationen</source>
   <target>pour « toutes les combinaisons » et les enveloppes : les diagrammes ou déformées des combinaisons individuelles sous les lignes max/min</target>
+</trans-unit>
+<trans-unit id="s77f211808c2c81c3">
+  <source>Option 'nichtlinear' für Fachwerkstäbe nur Zug bzw. nur Druck, nichtlineare Federkennlinien und Federn oder Lager, die ausfallen; gerechnet werden dann nur Kombinationen</source>
+  <target>Option « non linéaire » pour les barres de treillis uniquement en traction ou uniquement en compression, les lois de ressort non linéaires et les ressorts ou appuis susceptibles de défaillir ; seules les combinaisons sont alors calculées</target>
+</trans-unit>
+<trans-unit id="s181ffc516a4d5122">
+  <source>Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder nur Druckkräfte übertragen, wenn Federgelenke oder Knotenfedern nichtlineare Kennlinien haben (elastisch-plastisch, Polygon, Hysterese) oder wenn Federn bzw. Lager ausfallen sollen (z. B. Abheben). Gerechnet werden dann nur die Kombinationen, iterativ mit dem Newton-Verfahren, auf Wunsch mit Laststeigerung. Bei `linear` wirken alle Federn mit ihrer Anfangssteifigkeit c. Im Zeitverlauf schaltet die Option die nichtlineare Berechnung der Federn ein (Fast Nonlinear Analysis).</source>
+  <target>Choisis l’option `non linéaire` si le système contient des barres de treillis qui ne transmettent que de la traction ou que de la compression, si des articulations à ressort ou des ressorts nodaux ont des lois non linéaires (élasto-plastique, polygone, hystérésis) ou si des ressorts ou des appuis doivent pouvoir défaillir (p. ex. soulèvement). Seules les combinaisons sont alors calculées, de manière itérative avec la méthode de Newton, au besoin avec augmentation progressive de la charge. Avec `linéaire`, tous les ressorts agissent avec leur rigidité initiale c. Dans le calcul temporel, l’option active le calcul non linéaire des ressorts (Fast Nonlinear Analysis).</target>
 </trans-unit>
 </body>
 </file>

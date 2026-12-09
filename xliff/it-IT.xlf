@@ -1241,10 +1241,6 @@
   <source>alle Kombinationen</source>
   <target>tutte le combinazioni</target>
 </trans-unit>
-<trans-unit id="s0f686499875d27cb">
-  <source>Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder Druckkräfte übertragen können. Die Berechnung erfolgt dann iterativ.</source>
-  <target>L'opzione `non lineare` va scelta se il sistema contiene aste reticolari che possono trasmettere solo forze di trazione o di compressione. Il calcolo avviene quindi in modo iterativo.</target>
-</trans-unit>
 <trans-unit id="s945b20402df2f6d3">
   <source>Die simultane Vektoriteration konvergiert sehr langsam, aber meist erfolgreich. Der Startvektor wird durch Zufallszahlen zu Beginn jeder neuen Berechnung bestimmt. Deshalb kann eine erneute Berechnung nach einer erfolglosen Berechnung zum Erfolg führen.</source>
   <target>L'iterazione vettoriale simultanea converge molto lentamente, ma di solito con successo. Il vettore iniziale viene determinato con numeri casuali all'inizio di ogni nuovo calcolo. Per questo un nuovo calcolo dopo uno non riuscito può avere successo.</target>
@@ -1578,10 +1574,6 @@ Elaborato da: Alex Esempio</target>
 <trans-unit id="s872b71f4f5fa2988">
   <source>Buchstaben in Fett durch &lt;b&gt; und &lt;/b&gt; einrahmen, Zeilenumbruch mit Return-Taste</source>
   <target>Racchiudere il testo in grassetto tra &lt;b&gt; e &lt;/b&gt;, a capo con il tasto Invio</target>
-</trans-unit>
-<trans-unit id="sa476974934cf9127">
-  <source>Option 'nichtlinear' nur bei FW-Stäben, die nur Zug- oder Druckkräfte übertragen können, anwenden</source>
-  <target>Usare l'opzione 'non lineare' solo per aste reticolari che possono trasmettere solo trazione o compressione</target>
 </trans-unit>
 <trans-unit id="s7006416cde272464">
   <source>Das „e“ für Exponenten (z. B. 1e-5) findest du auf der Buchstaben-Tastatur. Wechsle dafür mit der Taste „ABC“ um.</source>
@@ -4759,6 +4751,14 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sed29a75f19ed227d">
   <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen bzw. Biegelinien der einzelnen Kombinationen</source>
   <target>per «tutte le combinazioni» e gli inviluppi: i diagrammi o le deformate delle singole combinazioni sotto le linee max/min</target>
+</trans-unit>
+<trans-unit id="s77f211808c2c81c3">
+  <source>Option 'nichtlinear' für Fachwerkstäbe nur Zug bzw. nur Druck, nichtlineare Federkennlinien und Federn oder Lager, die ausfallen; gerechnet werden dann nur Kombinationen</source>
+  <target>Opzione 'non lineare' per aste reticolari solo a trazione o solo a compressione, leggi non lineari delle molle e molle o vincoli che possono cedere; vengono allora calcolate solo le combinazioni</target>
+</trans-unit>
+<trans-unit id="s181ffc516a4d5122">
+  <source>Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder nur Druckkräfte übertragen, wenn Federgelenke oder Knotenfedern nichtlineare Kennlinien haben (elastisch-plastisch, Polygon, Hysterese) oder wenn Federn bzw. Lager ausfallen sollen (z. B. Abheben). Gerechnet werden dann nur die Kombinationen, iterativ mit dem Newton-Verfahren, auf Wunsch mit Laststeigerung. Bei `linear` wirken alle Federn mit ihrer Anfangssteifigkeit c. Im Zeitverlauf schaltet die Option die nichtlineare Berechnung der Federn ein (Fast Nonlinear Analysis).</source>
+  <target>Scegli l’opzione `non lineare` se il sistema contiene aste reticolari che trasmettono solo trazione o solo compressione, se cerniere con molla o molle nodali hanno leggi non lineari (elastoplastica, poligonale, isteresi) oppure se molle o vincoli devono poter cedere (ad es. sollevamento). Vengono allora calcolate solo le combinazioni, in modo iterativo con il metodo di Newton, se richiesto con incremento di carico. Con `lineare` tutte le molle agiscono con la loro rigidezza iniziale c. Nell’analisi nel tempo, l’opzione attiva il calcolo non lineare delle molle (Fast Nonlinear Analysis).</target>
 </trans-unit>
 </body>
 </file>
