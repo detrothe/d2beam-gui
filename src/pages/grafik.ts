@@ -1,7 +1,7 @@
 
 //console.log("in grafik 0")
 import { komb_titel, nbau_r } from './kombination_nl';
-import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, KOMP, qs_oben_unten, spannung_qs, spannungen, type THuelleEl, type TStarr } from './umhuellende';
+import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, huelle_lager, KOMP, qs_oben_unten, spannung_qs, spannungen, type THuelleEl, type TStarr } from './umhuellende';
 import { sg_zeilen, type TZeile } from "./extremwerte";
 import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
@@ -1258,14 +1258,15 @@ function huelle_optionen(el_select: HTMLSelectElement, alle: number) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-function draw_huelle_sg(two: Two, lfs: number[], g: 'M' | 'V' | 'N', unit: string, nur_massstab = false): number {
+function draw_huelle_sg(two: Two, lfs: number[], g: 'M' | 'V' | 'N' | 'w', unit: string, nur_massstab = false): number {
     //----------------------------------------------------------------------------------------------------
     // max/min-Linien über die Kombinationen lfs (Lastfall-Indizes) je Stab, mit der maßgebenden Kombination.
     // Die Stellen aller Kombinationen werden vereinigt, dazwischen wird linear interpoliert; an Sprüngen
     // (zwei Zeilen an derselben Stelle) gelten linker und rechter Grenzwert getrennt.
     const th2 = !(THIIO_flag === 0 && matprop_flag === 0)
+    // w: Verschiebung senkrecht zum Stab in mm, Maßstab wie bei den Verformungen, ohne starre Enden
     const kurz = huelle_kurz
-    const fk = faktor_einheit_kraft
+    const fk = g === 'w' ? 1000.0 : faktor_einheit_kraft
     const c = KOMP.indexOf(g)
 
     // starre Stabenden wie bei den Zustandslinien (aus den Stabendgrößen des elastischen Teils)
@@ -1278,14 +1279,14 @@ function draw_huelle_sg(two: Two, lfs: number[], g: 'M' | 'V' | 'N', unit: strin
     let smax = 0.0
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!stab[ielem].isActive) continue
-        const e = huelle_element(ielem, lfs, show_gleichgewichtSG, th2, starr)
+        const e = huelle_element(ielem, lfs, show_gleichgewichtSG, th2, g === 'w' ? null : starr)
         if (!e) continue
         const h: THuelle = { ielem, xs: e.xs, max: e.max[c], min: e.min[c], imax: e.imax[c], imin: e.imin[c] }
         for (let i = 0; i < h.xs.length; i++) smax = Math.max(smax, Math.abs(h.max[i]), Math.abs(h.min[i]))
         huellen.push(h)
     }
     if (!(smax > 0.0)) return 0.0
-    const sf = 0.05 * slmax / smax * scaleFactor_panel
+    const sf = (g === 'w' ? 0.1 : 0.05) * slmax / smax * scaleFactor_panel
     if (nur_massstab) return sf
 
     // Farbe nach dem Vorzeichen wie die Zustandsflächen (positiv blau, negativ rot), dunkler
@@ -2902,7 +2903,12 @@ export function drawsystem(svg_id = 'artboard') {
 
         //console.log("scalefaktor", scalefactor, slmax, maxValue_lf[iLastfall - 1].disp)
 
-        for (let ielem = 0; ielem < nelem; ielem++) {
+        // alle Kombinationen bzw. Umhüllende: max/min-Linien der Durchbiegung w (senkrecht zum Stab), die
+        // Biegelinien der einzelnen Kombinationen nur mit der Option „Flächen aller Kombinationen“
+        const huelle_v = nLoop > 1
+        const werte_vorher_v = index_werte
+
+        for (let ielem = 0; ielem < nelem && (!huelle_v || show_alle_flaechen); ielem++) {
 
             if (!stab[ielem].isActive) continue
             if (!bau_aktiv(ielem, bau_k)) continue
@@ -3082,7 +3088,7 @@ export function drawsystem(svg_id = 'artboard') {
 
             }
 
-            if (show_labels && maxU > 0.0) {
+            if (show_labels && maxU > 0.0 && !huelle_v) {
 
                 //const pfeil = two.makeArrow(xmem, zmem, x_max, z_max, 10)
                 //pfeil.stroke = '#111111'     //'#D3D3D3'
@@ -3094,6 +3100,11 @@ export function drawsystem(svg_id = 'artboard') {
                 txt.baseline = 'top'
 
             }
+        }
+        if (huelle_v) {
+            werte.length = werte_vorher_v
+            index_werte = werte_vorher_v
+            draw_huelle_sg(two, draw_huelle >= 0 ? (huelle_lfs_gew ?? []) : Array.from({ length: nLoop }, (_, k) => lf_index + k), 'w', 'mm')
         }
     }
 
@@ -5759,9 +5770,26 @@ function draw_lagerkraefte(two: Two, wert_zv: ((k: number, j: number) => number)
     // wert_zv: Lagerkraft zum gewählten Zeitpunkt des Zeitverlaufs (Dynamik) statt Lastfall/Kombination
 
     //console.log("draw_lastfall,nlastfaelle,nkombinationen", draw_lastfall, nlastfaelle, nkombinationen)
+    // alle Kombinationen bzw. Umhüllende: Pfeil in positiver Richtung, Text „max = … (K1) / min = … (K2)“
+    let text_huelle: ((i: number, j: number) => string) | null = null
     if (!wert_zv) {
-        if (THIIO_flag === 0 && matprop_flag === 0) if (draw_lastfall > nlastfaelle + nkombinationen) return;
-        if (THIIO_flag === 1 || matprop_flag > 0) if (draw_lastfall > nkombinationen) return;
+        const { lf_index, nLoop } = sg_auswahl()
+        if (nLoop > 1) {
+            const lfs = draw_huelle >= 0 ? (huelle_lfs_gew ?? []) : Array.from({ length: nLoop }, (_, k) => lf_index + k)
+            const h = new Map(huelle_lager(lfs).map((e) => [e.inode * 3 + e.j, e]))
+            wert_zv = () => 1.0
+            text_huelle = (i, j) => {
+                const e = h.get(i * 3 + j)
+                if (!e) return ''
+                const f = faktor_einheit_kraft, unit = j === 2 ? unit_moment_grafik : unit_force_grafik
+                const w = (v: number) => myFormat(Math.abs(v * f) < 0.005 ? 0.0 : v * f, 1, 2)
+                if (Math.abs(e.max - e.min) * f < 0.005) return w(e.max) + ' ' + unit
+                return 'max = ' + w(e.max) + ' (' + huelle_kurz(e.imax) + ') / min = ' + w(e.min) + ' (' + huelle_kurz(e.imin) + ') ' + unit
+            }
+        } else {
+            if (THIIO_flag === 0 && matprop_flag === 0) if (draw_lastfall > nlastfaelle + nkombinationen) return;
+            if (THIIO_flag === 1 || matprop_flag > 0) if (draw_lastfall > nkombinationen) return;
+        }
     }
 
     let plength = 35, delta = 30
@@ -5785,7 +5813,7 @@ function draw_lagerkraefte(two: Two, wert_zv: ((k: number, j: number) => number)
         let alpha = node[i].phi * Math.PI / 180.0
 
         let wert = 0.0
-        if (node[i].L_org[0] === 1 || node[i].kx > 0.0) {      // horizontales Lager
+        if ((node[i].L_org[0] === 1 || node[i].kx > 0.0) && (!text_huelle || text_huelle(i, 0) !== '')) {      // horizontales Lager
 
             if (wert_zv) {
                 wert = wert_zv(i, 0)
@@ -5810,13 +5838,13 @@ function draw_lagerkraefte(two: Two, wert_zv: ((k: number, j: number) => number)
 
             xpix = tr.xPix(x + (delta + plength) * Math.cos(-alpha)) + 5
             zpix = tr.zPix(z + (delta + plength) * Math.sin(-alpha)) - 5
-            const str = myFormat(Math.abs(wert * faktor_einheit_kraft), 1, 2) + unit_force_grafik
+            const str = text_huelle ? text_huelle(i, 0) : myFormat(Math.abs(wert * faktor_einheit_kraft), 1, 2) + unit_force_grafik
             const txt = two.makeText(str, xpix, zpix, style_txt_lager)
             txt.alignment = 'left'
             txt.baseline = 'top'
         }
 
-        if (node[i].L_org[1] === 1 || node[i].kz > 0.0) {      // vertikales Lager
+        if ((node[i].L_org[1] === 1 || node[i].kz > 0.0) && (!text_huelle || text_huelle(i, 1) !== '')) {      // vertikales Lager
             if (wert_zv) {
                 wert = wert_zv(i, 1)
             } else if (THIIO_flag === 0 && matprop_flag === 0) {
@@ -5840,14 +5868,14 @@ function draw_lagerkraefte(two: Two, wert_zv: ((k: number, j: number) => number)
 
             xpix = tr.xPix(x + (delta + plength) * Math.cos(-alpha + 1.5707963)) + 5
             zpix = tr.zPix(z + (delta + plength) * Math.sin(-alpha + 1.5707963)) + 5
-            const str = myFormat(Math.abs(wert * faktor_einheit_kraft), 1, 2) + unit_force_grafik
+            const str = text_huelle ? text_huelle(i, 1) : myFormat(Math.abs(wert * faktor_einheit_kraft), 1, 2) + unit_force_grafik
             const txt = two.makeText(str, xpix, zpix, style_txt_lager)
             txt.alignment = 'left'
             txt.baseline = 'top'
         }
 
         if (System === STABWERK) {
-            if (node[i].L_org[2] === 1 || node[i].kphi > 0.0) {      // Einspannung
+            if ((node[i].L_org[2] === 1 || node[i].kphi > 0.0) && (!text_huelle || text_huelle(i, 2) !== '')) {      // Einspannung
 
                 if (wert_zv) {
                     wert = wert_zv(i, 2)
@@ -5872,7 +5900,7 @@ function draw_lagerkraefte(two: Two, wert_zv: ((k: number, j: number) => number)
 
                 xpix = tr.xPix(x) - 10 / devicePixelRatio
                 zpix = tr.zPix(z) + vorzeichen * (radius + 15) / devicePixelRatio
-                const str = myFormat(Math.abs(wert * faktor_einheit_kraft), 1, 2) + unit_moment_grafik
+                const str = text_huelle ? text_huelle(i, 2) : myFormat(Math.abs(wert * faktor_einheit_kraft), 1, 2) + unit_moment_grafik
                 const txt = two.makeText(str, xpix, zpix, style_txt_lager)
                 txt.alignment = 'right'
                 //txt.baseline = 'top'

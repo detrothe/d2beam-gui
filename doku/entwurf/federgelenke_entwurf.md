@@ -1121,6 +1121,13 @@ Umhüllende einen Knick, diese Stellen werden eingefügt. Am Übergang zum elast
 Zustandslinien. Tabellen und PDF bleiben beim elastischen Teil (wie die Tabellen der einzelnen Kombinationen),
 Spannungen ebenso.
 
+**Verformungen und Lagerreaktionen (9.12.2026):** Bei „alle Kombinationen“ bzw. einer Umhüllenden zeigt die
+Grafik bei den Verformungen max/min-Linien der Verschiebung $w$ senkrecht zur Stabachse (lokal, mm, Maßstab wie
+bei den Verformungen, ohne starre Enden), auf der unverformten Achse gezeichnet, Farben, Beschriftung, Stelle $x$
+und Cursorwerte wie bei den Schnittgrößen. Die Biegelinien der einzelnen Kombinationen nur mit der Option
+„Flächen aller Kombinationen“. Lagerreaktionen: je Lagerrichtung ein Pfeil in positiver Richtung mit
+„max = … (K1) / min = … (K2)“, vorzeichenrichtig zum Pfeil; bei gleichem Wert in allen Kombinationen nur der Wert.
+
 ### Dateiformat
 
 - neue Liste `bauablauf`: je Phase `name`, `faktoren` (je Lastfall), `aufbringen`, `n_schritte`, `stab_ein`,

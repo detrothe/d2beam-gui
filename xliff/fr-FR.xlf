@@ -4752,13 +4752,13 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stabschnittgrößen</source>
   <target>Efforts dans les barres</target>
 </trans-unit>
-<trans-unit id="sf23d314be4acf0f9">
-  <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen der einzelnen Kombinationen</source>
-  <target>pour « toutes les combinaisons » et les enveloppes : les diagrammes des combinaisons individuelles sous les lignes max/min</target>
-</trans-unit>
 <trans-unit id="s06a3ccce2feef3b1">
   <source>Flächen aller Kombinationen</source>
   <target>Surfaces de toutes les combinaisons</target>
+</trans-unit>
+<trans-unit id="sed29a75f19ed227d">
+  <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen bzw. Biegelinien der einzelnen Kombinationen</source>
+  <target>pour « toutes les combinaisons » et les enveloppes : les diagrammes ou déformées des combinaisons individuelles sous les lignes max/min</target>
 </trans-unit>
 </body>
 </file>

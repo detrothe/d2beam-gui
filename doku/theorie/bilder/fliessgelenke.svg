@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="330" viewBox="0 0 940 330">
+<rect width="100%" height="100%" fill="white"/>
+<line x1="60.0" y1="90.0" x2="440.0" y2="90.0" stroke="#000000" stroke-width="4" stroke-linecap="butt"/>
+<line x1="60.0" y1="62.0" x2="60.0" y2="118.0" stroke="#000000" stroke-width="2" stroke-linecap="butt"/>
+<line x1="60.0" y1="64.0" x2="50.0" y2="74.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="60.0" y1="74.0" x2="50.0" y2="84.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="60.0" y1="84.0" x2="50.0" y2="94.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="60.0" y1="94.0" x2="50.0" y2="104.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="60.0" y1="104.0" x2="50.0" y2="114.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="60.0" y1="114.0" x2="50.0" y2="124.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="440.0" y1="62.0" x2="440.0" y2="118.0" stroke="#000000" stroke-width="2" stroke-linecap="butt"/>
+<line x1="440.0" y1="64.0" x2="450.0" y2="74.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="440.0" y1="74.0" x2="450.0" y2="84.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="440.0" y1="84.0" x2="450.0" y2="94.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="440.0" y1="94.0" x2="450.0" y2="104.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="440.0" y1="104.0" x2="450.0" y2="114.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="440.0" y1="114.0" x2="450.0" y2="124.0" stroke="#000000" stroke-width="1" stroke-linecap="butt"/>
+<line x1="70.0" y1="50.0" x2="70.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="70.0,84.0 72.9,77.0 67.1,77.0" fill="#c00000"/>
+<line x1="106.0" y1="50.0" x2="106.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="106.0,84.0 108.9,77.0 103.1,77.0" fill="#c00000"/>
+<line x1="142.0" y1="50.0" x2="142.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="142.0,84.0 144.9,77.0 139.1,77.0" fill="#c00000"/>
+<line x1="178.0" y1="50.0" x2="178.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="178.0,84.0 180.9,77.0 175.1,77.0" fill="#c00000"/>
+<line x1="214.0" y1="50.0" x2="214.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="214.0,84.0 216.9,77.0 211.1,77.0" fill="#c00000"/>
+<line x1="250.0" y1="50.0" x2="250.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="250.0,84.0 252.9,77.0 247.1,77.0" fill="#c00000"/>
+<line x1="286.0" y1="50.0" x2="286.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="286.0,84.0 288.9,77.0 283.1,77.0" fill="#c00000"/>
+<line x1="322.0" y1="50.0" x2="322.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="322.0,84.0 324.9,77.0 319.1,77.0" fill="#c00000"/>
+<line x1="358.0" y1="50.0" x2="358.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="358.0,84.0 360.9,77.0 355.1,77.0" fill="#c00000"/>
+<line x1="394.0" y1="50.0" x2="394.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="394.0,84.0 396.9,77.0 391.1,77.0" fill="#c00000"/>
+<line x1="430.0" y1="50.0" x2="430.0" y2="77.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<polygon points="430.0,84.0 432.9,77.0 427.1,77.0" fill="#c00000"/>
+<line x1="60.0" y1="50.0" x2="440.0" y2="50.0" stroke="#c00000" stroke-width="1.4" stroke-linecap="butt"/>
+<text x="250.0" y="42.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#c00000" text-anchor="middle" font-weight="normal" font-style="italic">q = λ · M<tspan dy="5" font-size="11">pl</tspan><tspan dy="-5"> / L²</tspan></text>
+<circle cx="60.0" cy="90.0" r="5" fill="white" stroke="#000000" stroke-width="1.5"/>
+<circle cx="440.0" cy="90.0" r="5" fill="white" stroke="#000000" stroke-width="1.5"/>
+<circle cx="250.0" cy="90.0" r="5" fill="white" stroke="#000000" stroke-width="1.5"/>
+<line x1="60.0" y1="205.0" x2="440.0" y2="205.0" stroke="#808080" stroke-width="1" stroke-linecap="butt"/>
+<path d="M 60.0 150.0 L 66.3 155.4 L 72.7 160.6 L 79.0 165.7 L 85.3 170.5 L 91.7 175.2 L 98.0 179.7 L 104.3 184.0 L 110.7 188.1 L 117.0 192.1 L 123.3 195.8 L 129.7 199.4 L 136.0 202.8 L 142.3 206.0 L 148.7 209.0 L 155.0 211.9 L 161.3 214.5 L 167.7 217.0 L 174.0 219.3 L 180.3 221.4 L 186.7 223.3 L 193.0 225.1 L 199.3 226.6 L 205.7 228.0 L 212.0 229.2 L 218.3 230.2 L 224.7 231.0 L 231.0 231.7 L 237.3 232.1 L 243.7 232.4 L 250.0 232.5 L 256.3 232.4 L 262.7 232.1 L 269.0 231.7 L 275.3 231.0 L 281.7 230.2 L 288.0 229.2 L 294.3 228.0 L 300.7 226.6 L 307.0 225.1 L 313.3 223.3 L 319.7 221.4 L 326.0 219.3 L 332.3 217.0 L 338.7 214.5 L 345.0 211.9 L 351.3 209.0 L 357.7 206.0 L 364.0 202.8 L 370.3 199.4 L 376.7 195.8 L 383.0 192.1 L 389.3 188.1 L 395.7 184.0 L 402.0 179.7 L 408.3 175.2 L 414.7 170.5 L 421.0 165.7 L 427.3 160.6 L 433.7 155.4 L 440.0 150.0" fill="none" stroke="#2f5597" stroke-width="2.5" stroke-dasharray="7,5"/>
+<path d="M 60.0 150.0 L 66.3 157.2 L 72.7 164.2 L 79.0 170.9 L 85.3 177.4 L 91.7 183.6 L 98.0 189.6 L 104.3 195.3 L 110.7 200.8 L 117.0 206.1 L 123.3 211.1 L 129.7 215.9 L 136.0 220.4 L 142.3 224.7 L 148.7 228.7 L 155.0 232.5 L 161.3 236.0 L 167.7 239.3 L 174.0 242.4 L 180.3 245.2 L 186.7 247.8 L 193.0 250.1 L 199.3 252.2 L 205.7 254.0 L 212.0 255.6 L 218.3 256.9 L 224.7 258.0 L 231.0 258.9 L 237.3 259.5 L 243.7 259.9 L 250.0 260.0 L 256.3 259.9 L 262.7 259.5 L 269.0 258.9 L 275.3 258.0 L 281.7 256.9 L 288.0 255.6 L 294.3 254.0 L 300.7 252.2 L 307.0 250.1 L 313.3 247.8 L 319.7 245.2 L 326.0 242.4 L 332.3 239.3 L 338.7 236.0 L 345.0 232.5 L 351.3 228.7 L 357.7 224.7 L 364.0 220.4 L 370.3 215.9 L 376.7 211.1 L 383.0 206.1 L 389.3 200.8 L 395.7 195.3 L 402.0 189.6 L 408.3 183.6 L 414.7 177.4 L 421.0 170.9 L 427.3 164.2 L 433.7 157.2 L 440.0 150.0" fill="none" stroke="#c00000" stroke-width="2.5"/>
+<text x="54.0" y="146.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#000000" text-anchor="start" font-weight="normal" font-style="italic">−M<tspan dy="5" font-size="11">pl</tspan></text>
+<text x="250.0" y="282.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#c00000" text-anchor="middle" font-weight="normal" font-style="italic">+M<tspan dy="5" font-size="11">pl</tspan></text>
+<text x="290.0" y="236.5" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#2f5597" text-anchor="start" font-weight="normal">λ = 12</text>
+<text x="320.0" y="268.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#c00000" text-anchor="start" font-weight="normal">λ = 16</text>
+<text x="20.0" y="30.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#000000" text-anchor="start" font-weight="bold">a)</text>
+<text x="60.0" y="312.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#808080" text-anchor="start" font-weight="normal">Fließgelenke an den Enden bei λ = 12, in Feldmitte bei λ = 16</text>
+<line x1="550.0" y1="280.0" x2="901.0" y2="280.0" stroke="#000000" stroke-width="1.3" stroke-linecap="butt"/>
+<polygon points="910.0,280.0 901.0,276.2 901.0,283.8" fill="#000000"/>
+<line x1="560.0" y1="290.0" x2="560.0" y2="49.0" stroke="#000000" stroke-width="1.3" stroke-linecap="butt"/>
+<polygon points="560.0,40.0 556.2,49.0 563.8,49.0" fill="#000000"/>
+<text x="908.0" y="304.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="end" font-weight="normal" font-style="italic">w</text>
+<text x="550.0" y="48.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="end" font-weight="normal" font-style="italic">λ</text>
+<path d="M 560.0 280.0 L 660.0 124.0 L 826.7 72.0 L 896.0 72.0" fill="none" stroke="#c00000" stroke-width="3"/>
+<circle cx="660.0" cy="124.0" r="5" fill="#c00000" stroke="#c00000" stroke-width="1.5"/>
+<line x1="560.0" y1="124.0" x2="660.0" y2="124.0" stroke="#808080" stroke-width="0.8" stroke-linecap="butt" stroke-dasharray="4,3"/>
+<line x1="660.0" y1="280.0" x2="660.0" y2="124.0" stroke="#808080" stroke-width="0.8" stroke-linecap="butt" stroke-dasharray="4,3"/>
+<text x="552.0" y="129.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#000000" text-anchor="end" font-weight="normal">12</text>
+<circle cx="826.7" cy="72.0" r="5" fill="#c00000" stroke="#c00000" stroke-width="1.5"/>
+<line x1="560.0" y1="72.0" x2="826.7" y2="72.0" stroke="#808080" stroke-width="0.8" stroke-linecap="butt" stroke-dasharray="4,3"/>
+<line x1="826.7" y1="280.0" x2="826.7" y2="72.0" stroke="#808080" stroke-width="0.8" stroke-linecap="butt" stroke-dasharray="4,3"/>
+<text x="552.0" y="77.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#000000" text-anchor="end" font-weight="normal">16</text>
+<text x="660.0" y="300.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#000000" text-anchor="middle" font-weight="normal">1/32</text>
+<text x="826.7" y="300.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#000000" text-anchor="middle" font-weight="normal">1/12</text>
+<text x="905.0" y="322.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#808080" text-anchor="end" font-weight="normal">w in Feldmitte in M<tspan dy="5" font-size="10">pl</tspan><tspan dy="-5"> L²/EI</tspan></text>
+<text x="520.0" y="30.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#000000" text-anchor="start" font-weight="bold">b)</text>
+</svg>

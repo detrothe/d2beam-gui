@@ -4753,13 +4753,13 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stabschnittgrößen</source>
   <target>Esfuerzos en barras</target>
 </trans-unit>
-<trans-unit id="sf23d314be4acf0f9">
-  <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen der einzelnen Kombinationen</source>
-  <target>en «todas las combinaciones» y envolventes: los diagramas de esfuerzos de cada combinación bajo las líneas máx/mín</target>
-</trans-unit>
 <trans-unit id="s06a3ccce2feef3b1">
   <source>Flächen aller Kombinationen</source>
   <target>Áreas de todas las combinaciones</target>
+</trans-unit>
+<trans-unit id="sed29a75f19ed227d">
+  <source>bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen bzw. Biegelinien der einzelnen Kombinationen</source>
+  <target>en «todas las combinaciones» y envolventes: los diagramas de esfuerzos o deformadas de cada combinación bajo las líneas máx/mín</target>
 </trans-unit>
 </body>
 </file>

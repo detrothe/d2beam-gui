@@ -1100,6 +1100,224 @@ def bild_sigma_epsilon():
     s.text(ox + 16, oy + 24, '1: spannungslos', 13, SCHWARZ, anchor='start')
     s.save('sigma_epsilon')
 
+# ======================================================================================
+# Kapitel 15: Federn und Federgelenke
+def achsen(s, ox, oy, xl, xr, yo, yu, xt='s', yt='F'):
+    """Achsenkreuz mit Ursprung (ox, oy), Ausdehnung links/rechts/oben/unten in Pixeln."""
+    s.arrow(ox - xl, oy, ox + xr, oy, SCHWARZ, 1.3, head=9)
+    s.arrow(ox, oy + yu, ox, oy - yo, SCHWARZ, 1.3, head=9)
+    s.text(ox + xr - 2, oy + 24, xt, 17, SCHWARZ, anchor='end', italic=True)
+    s.text(ox - 10, oy - yo + 8, yt, 17, SCHWARZ, anchor='end', italic=True)
+
+
+def polyline(s, pts, color=SCHWARZ, width=2.5, dash=None):
+    s.path('M ' + ' L '.join(f'{x:.1f} {y:.1f}' for x, y in pts), color, width, dash=dash)
+
+
+def bild_federgelenk():
+    """Momentenfeder am Übergang starres Ende / elastischer Stab."""
+    s = Svg(640, 250)
+    kx, ky = 90, 160
+    l = 200
+    t = math.radians(12)
+    ax, ay = kx + l * math.cos(t), ky - l * math.sin(t)
+    s.line(kx, ky, kx + l + 290, ky, GRAU, 2, dash='10,6')
+    s.line(kx, ky, ax, ay, SCHWARZ, 7)
+    s.path(f'M {ax} {ay} C {ax + 70} {ay - 40}, {ax + 170} {ky + 0}, {kx + l + 290} {ky + 10}', SCHWARZ, 3)
+    # Drehfeder als Spirale um a
+    pts = []
+    for k in range(121):
+        u = k / 120
+        r = 4 + 16 * u
+        w = math.radians(30) + u * 4 * math.pi
+        pts.append((ax + r * math.cos(w), ay - r * math.sin(w)))
+    polyline(s, pts, ROT, 1.8)
+    s.circle(ax, ay, 4, fill=SCHWARZ, stroke=SCHWARZ)
+    s.knoten(kx - 40, ky + 10, 'K', 'a')
+    s.circle(kx, ky, 4, fill=SCHWARZ)
+    s.arc_arrow(kx, ky, 130, 0, 12, SCHWARZ, 1.5, head=9)
+    s.sym(kx + 145, ky - 10, 'φ', 'K', anchor='start')
+    tx, ty = math.cos(math.radians(30)), -math.sin(math.radians(30))
+    s.line(ax, ay, ax + 120 * tx, ay + 120 * ty, SCHWARZ, 1)
+    s.line(ax, ay, ax + 125, ay, SCHWARZ, 1)
+    s.arc_arrow(ax, ay, 105, 0, 30, SCHWARZ, 1.5, head=9)
+    s.text(ax + 122, ay - 30, 'φ<tspan dy="5" font-size="12" font-style="normal">a</tspan><tspan dy="-5"> = Δ</tspan>'
+           '<tspan dy="5" font-size="12" font-style="normal">G</tspan>', 17, italic=True, anchor='start')
+    s.sym(ax - 6, ay + 36, 'a')
+    s.text(ax - 26, ay - 20, 'Feder', 14, ROT, anchor='end')
+    s.text(330, 232, 'Federverformung  s = Δ<tspan dy="5" font-size="12">G</tspan><tspan dy="-5"> − φ</tspan>'
+           '<tspan dy="5" font-size="12">K</tspan>', 16, SCHWARZ, italic=True)
+    s.save('federgelenk')
+
+
+def bild_kennlinien():
+    """Elastisch-plastische und polygonale Kennlinie."""
+    s = Svg(960, 380)
+    # (a) elastisch-plastisch, unsymmetrisch
+    ox, oy, k = 230, 200, 70
+    achsen(s, ox, oy, 200, 220, 150, 150)
+    Fp, Fm, c = 1.4, -1.0, 1.0
+    P = lambda x, y: (ox + k * x, oy - k * y)
+    polyline(s, [P(-2.6, Fm), P(Fm / c, Fm), P(0, 0), P(Fp / c, Fp), P(2.9, Fp)], ROT, 3)
+    sp = 2.4
+    polyline(s, [P(sp, Fp), P(sp - Fp / c, 0)], BLAU, 2.2, dash='7,5')
+    polyline(s, [P(sp - Fp / c, 0), P(sp - Fp / c - 0.6, -0.6)], BLAU, 1.2, dash='3,4')
+    s.line(*P(0, Fp), *P(Fp / c, Fp), GRAU, 0.8, dash='4,3')
+    s.line(*P(0, Fm), *P(Fm / c, Fm), GRAU, 0.8, dash='4,3')
+    s.text(ox - 8, P(0, Fp)[1] + 6, fmt('F_y+', 16), 16, SCHWARZ, anchor='end', italic=True)
+    s.text(ox + 8, P(0, Fm)[1] + 22, fmt('F_y−', 16), 16, SCHWARZ, anchor='start', italic=True)
+    s.text(*P(0.45, 0.75), 'c', 16, SCHWARZ, anchor='end', italic=True)
+    x0 = P(sp - Fp / c, 0)
+    s.line(ox, oy + 30, ox, oy + 36, SCHWARZ, 0)
+    s.arrow(ox + (x0[0] - ox) / 2, oy + 30, ox, oy + 30, BLAU, 1, head=7)
+    s.arrow(ox + (x0[0] - ox) / 2, oy + 30, x0[0], oy + 30, BLAU, 1, head=7)
+    s.line(x0[0], oy, x0[0], oy + 38, BLAU, 0.8)
+    s.text(ox + (x0[0] - ox) / 2, oy + 52, fmt('s_pl', 15), 15, BLAU, italic=True)
+    s.text(P(sp, Fp)[0] + 6, P(sp, Fp)[1] + 50, 'Entlastung', 13, BLAU, anchor='start')
+    s.text(20, 30, 'a)  elastisch-plastisch', 15, SCHWARZ, anchor='start', weight='bold')
+    # (b) Polygon mit Spiel, fallendem Ast und Verhalten nach dem letzten Punkt
+    ox, oy, k = 660, 205, 46
+    achsen(s, ox, oy, 180, 250, 165, 150)
+    pts = [(0, 0), (0.6, 0), (1.5, 1.8), (2.6, 2.4), (3.4, 1.7)]
+    P = lambda x, y: (ox + k * x, oy - k * y)
+    polyline(s, [P(*p) for p in pts], ROT, 3)
+    polyline(s, [P(-x, -y) for x, y in pts], GRAU, 2, dash='7,5')
+    for p in pts[1:]:
+        s.circle(*P(*p), 4, fill=ROT, stroke=ROT)
+    e = pts[-1]
+    s.line(*P(*e), *P(e[0] + 0.9, e[1]), SCHWARZ, 1.3, dash='6,4')
+    m = (pts[-1][1] - pts[-2][1]) / (pts[-1][0] - pts[-2][0])
+    s.line(*P(*e), *P(e[0] + 0.9, e[1] + m * 0.9), SCHWARZ, 1.3, dash='6,4')
+    s.line(*P(e[0], 0), *P(e[0] + 0.9, 0), SCHWARZ, 2.5)
+    s.line(*P(*e), *P(e[0], 0), SCHWARZ, 1.0, dash='2,3')
+    s.text(*P(e[0] + 0.95, e[1] - 0.05), 'konstant', 12, SCHWARZ, anchor='start')
+    s.text(*P(e[0] + 0.95, e[1] + m * 0.9 - 0.1), 'verlängern', 12, SCHWARZ, anchor='start')
+    s.text(*P(e[0] + 0.95, 0.12), 'Versagen', 12, SCHWARZ, anchor='start')
+    s.text(*P(0.3, -0.35), 'Spiel', 12, GRAU)
+    s.text(*P(2.95, 2.45), 'fallender Ast', 12, SCHWARZ, anchor='start')
+    s.text(*P(-1.2, -2.6), 'gespiegelt', 12, GRAU, anchor='end')
+    s.text(470, 30, 'b)  Polygon', 15, SCHWARZ, anchor='start', weight='bold')
+    s.save('kennlinien')
+
+
+def rueckgrat(x, c=1.0, sy=1.0, k2=0.08):
+    """bilineare, symmetrische Erstbelastungskurve"""
+    a = abs(x)
+    f = c * a if a <= sy else c * sy + k2 * c * (a - sy)
+    return math.copysign(f, x)
+
+
+def masing_pfad(umkehr):
+    """Masing-Regel für wachsende Amplituden: Ast F = F_r + 2 F_R((s - s_r)/2), danach Rückgrat."""
+    out = []
+    s_alt, f_alt = 0.0, 0.0
+    smax, smin = 0.0, 0.0
+    ast = None
+    for ziel in umkehr:
+        n = 200
+        for i in range(1, n + 1):
+            x = s_alt + (ziel - s_alt) * i / n
+            if ast is None or x > smax or x < smin:
+                f = rueckgrat(x)
+            else:
+                f = ast[1] + 2.0 * rueckgrat((x - ast[0]) / 2.0)
+            out.append((x, f))
+        smax, smin = max(smax, ziel), min(smin, ziel)
+        smax, smin = max(smax, -smin), min(smin, -smax)     # Spiegelpunkt (symmetrisches Rückgrat)
+        ast = (ziel, out[-1][1])
+        s_alt = ziel
+    return out
+
+
+def takeda_pfad(umkehr, alpha=0.4, sy=1.0, k0=1.0):
+    """vereinfachtes Takeda-Modell für wachsende Amplituden."""
+    out = [(0.0, 0.0)]
+    smax = {1: sy, -1: -sy}
+    s_alt = 0.0
+    for nr, ziel in enumerate(umkehr):
+        d = 1 if ziel > s_alt else -1
+        if nr == 0:
+            out += [(ziel * i / 100, rueckgrat(ziel * i / 100)) for i in range(1, 101)]
+        else:
+            sr, fr = out[-1]
+            ku = k0 * (sy / abs(sr)) ** alpha
+            s0 = sr - fr / ku                      # Entlastung bis F = 0
+            out.append((s0, 0.0))
+            ps = smax[d]
+            out.append((ps, rueckgrat(ps)))       # zum größten Rückgratpunkt der Gegenseite
+            out += [(ps + (ziel - ps) * i / 100, rueckgrat(ps + (ziel - ps) * i / 100)) for i in range(1, 101)]
+        smax[d] = ziel
+        s_alt = ziel
+    return out
+
+
+def bild_hysterese():
+    """Hysterese nach Masing und Takeda für dieselbe Verformungsgeschichte."""
+    s = Svg(940, 360)
+    umkehr = [2.5, -3.0, 3.6]
+    for nr, (titel, pfad, ox) in enumerate((('a)  Masing', masing_pfad(umkehr), 240),
+                                           ('b)  Takeda (α = 0,4)', takeda_pfad(umkehr), 710))):
+        oy, kx, ky = 185, 52, 100
+        achsen(s, ox, oy, 215, 220, 150, 150)
+        P = lambda x, y: (ox + kx * x, oy - ky * y)
+        polyline(s, [P(x, rueckgrat(x)) for x in [i / 50 for i in range(-200, 201)]], GRAU, 1.2, dash='6,4')
+        polyline(s, [P(x, y) for x, y in pfad], ROT, 2.5)
+        s.text(ox - 220, 30, titel, 15, SCHWARZ, anchor='start', weight='bold')
+    s.text(470, 352, 'grau gestrichelt: Erstbelastungskurve (Rückgrat)', 13, GRAU)
+    s.save('hysterese')
+
+
+def bild_fliessgelenke():
+    """Beidseitig eingespannter Träger unter Gleichstreckenlast: Momente und Last-Verformungs-Kurve."""
+    s = Svg(940, 330)
+    xa, xe, y = 60, 440, 90
+    s.line(xa, y, xe, y, SCHWARZ, 4)
+    for xx, sg in ((xa, -1), (xe, 1)):
+        s.line(xx, y - 28, xx, y + 28, SCHWARZ, 2)
+        for k in range(6):
+            yy = y - 26 + 10 * k
+            s.line(xx, yy, xx + sg * 10, yy + 10, SCHWARZ, 1)
+    for k in range(11):
+        xx = xa + 10 + k * (xe - xa - 20) / 10
+        s.arrow(xx, y - 40, xx, y - 6, ROT, 1.4, head=7)
+    s.line(xa, y - 40, xe, y - 40, ROT, 1.4)
+    s.text((xa + xe) / 2, y - 48, 'q = λ · M<tspan dy="5" font-size="11">pl</tspan><tspan dy="-5"> / L²</tspan>', 15, ROT, italic=True)
+    for xx in (xa, xe, (xa + xe) / 2):
+        s.circle(xx, y, 5, fill='white')
+    # Momente: Ordinate in M_pl, nach unten positiv
+    yM, kM = 205, 55
+    s.line(xa, yM, xe, yM, GRAU, 1)
+    for lam, col, dash in ((12, BLAU, '7,5'), (16, ROT, None)):
+        pts = []
+        for i in range(61):
+            t = i / 60
+            m = lam * (t * (1 - t) / 2) - (lam / 12 if lam == 12 else 1.0)
+            pts.append((xa + t * (xe - xa), yM + kM * m))
+        polyline(s, pts, col, 2.5, dash)
+    s.text(xa - 6, yM - kM - 4, '−M<tspan dy="5" font-size="11">pl</tspan>', 14, SCHWARZ, anchor='start', italic=True)
+    s.text((xa + xe) / 2, yM + kM + 22, '+M<tspan dy="5" font-size="11">pl</tspan>', 14, ROT, italic=True)
+    s.text((xa + xe) / 2 + 40, yM + kM / 2 + 4, 'λ = 12', 13, BLAU, anchor='start')
+    s.text((xa + xe) / 2 + 70, yM + kM + 8, 'λ = 16', 13, ROT, anchor='start')
+    s.text(20, 30, 'a)', 15, SCHWARZ, anchor='start', weight='bold')
+    s.text(xa, 312, 'Fließgelenke an den Enden bei λ = 12, in Feldmitte bei λ = 16', 13, GRAU, anchor='start')
+    # Last-Verformungs-Kurve
+    ox, oy = 560, 280
+    kw, kl = 3200, 13
+    achsen(s, ox, oy, 10, 350, 240, 10, 'w', 'λ')
+    pts = [(0, 0), (1 / 32, 12), (1 / 12, 16), (0.105, 16)]
+    polyline(s, [(ox + kw * w, oy - kl * l) for w, l in pts], ROT, 3)
+    for w, l in pts[1:3]:
+        s.circle(ox + kw * w, oy - kl * l, 5, fill=ROT, stroke=ROT)
+        s.line(ox, oy - kl * l, ox + kw * w, oy - kl * l, GRAU, 0.8, dash='4,3')
+        s.line(ox + kw * w, oy, ox + kw * w, oy - kl * l, GRAU, 0.8, dash='4,3')
+        s.text(ox - 8, oy - kl * l + 5, f'{l}', 14, SCHWARZ, anchor='end')
+    s.text(ox + kw / 32, oy + 20, '1/32', 13, SCHWARZ)
+    s.text(ox + kw / 12, oy + 20, '1/12', 13, SCHWARZ)
+    s.text(ox + 345, oy + 42, 'w in Feldmitte in M<tspan dy="5" font-size="10">pl</tspan><tspan dy="-5"> L²/EI</tspan>', 13, GRAU, anchor='end')
+    s.text(ox - 40, 30, 'b)', 15, SCHWARZ, anchor='start', weight='bold')
+    s.save('fliessgelenke')
+
+
 
 if __name__ == '__main__':
     bild_stab_uebersicht()
@@ -1125,4 +1343,8 @@ if __name__ == '__main__':
     bild_transformation_punkt()
     bild_vorspannung_zustaende()
     bild_sigma_epsilon()
+    bild_federgelenk()
+    bild_kennlinien()
+    bild_hysterese()
+    bild_fliessgelenke()
     print('SVG geschrieben')

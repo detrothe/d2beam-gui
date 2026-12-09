@@ -158,8 +158,9 @@ export function spannungen(qs: { A: number, I: number, zo: number, zu: number },
     return [(n - m * qs.zo) / 1000.0, (n + m * qs.zu) / 1000.0]
 }
 
-// Komponenten der Umhüllenden je Stelle: N, V, M, σ oben, σ unten (σ NaN ohne Querschnittsfläche)
-export const KOMP = ['N', 'V', 'M', 'so', 'su'] as const
+// Komponenten der Umhüllenden je Stelle: N, V, M, σ oben, σ unten (σ NaN ohne Querschnittsfläche),
+// w = Verschiebung senkrecht zur Stabachse (lokal, nur Grafik)
+export const KOMP = ['N', 'V', 'M', 'so', 'su', 'w'] as const
 export type TKomp = typeof KOMP[number]
 
 export interface THuelleEl {
@@ -191,7 +192,7 @@ export function huelle_element(ielem: number, lfs: number[], gl: boolean, th2: b
         if (z.length < 2) continue
         const ws = KOMP.map((k) => z.map((r) => {
             if (k === 'so' || k === 'su') return qs ? spannungen(qs, r.N, r.M)[k === 'so' ? 0 : 1] : NaN
-            return r[k]
+            return r[k]     // N, V, M, w
         }))
         const xs = z.map((r) => r.x), neu = z.map((r) => r.neu)
         // starre Enden: Stellen -aL … 0 und Ende … Ende + aR (am Übergang ein Sprung zum elastischen Teil)
@@ -366,7 +367,7 @@ export function huelle_bericht(): THuelleBericht[] {
             const h = huelle_element(ielem, lfs, ausgabe_gleichgewichtSG, th2)
             if (!h) continue
             // Stützstellen und eingefügte Stellen, an denen die Umhüllende einen Extremwert hat
-            const extrem = (i: number) => KOMP.some((_, c) =>
+            const extrem = (i: number) => [0, 1, 2, 3, 4].some((c) =>
                 (h.max[c][i] > h.max[c][i - 1] && h.max[c][i] > h.max[c][i + 1]) || (h.min[c][i] < h.min[c][i - 1] && h.min[c][i] < h.min[c][i + 1]))
             const idx = h.xs.map((_, i) => i).filter((i) => h.raster[i] || (i > 0 && i < h.xs.length - 1 && extrem(i)))
             const einheit = (c: number) => c === 2 ? einheit_kraft + 'm' : (c < 2 ? einheit_kraft : 'N/mm²')

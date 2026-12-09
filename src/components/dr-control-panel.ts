@@ -367,7 +367,7 @@ export class drControlPanel extends LitElement {
             </div>
 
 
-            <div class="item1 zeile_optionen" title="${msg('bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen der einzelnen Kombinationen')}">${msg('Flächen aller Kombinationen')}</div>
+            <div class="item1 zeile_optionen" title="${msg('bei „alle Kombinationen“ und Umhüllenden unter den max/min-Linien die Zustandsflächen bzw. Biegelinien der einzelnen Kombinationen')}">${msg('Flächen aller Kombinationen')}</div>
             <div class="zeile_optionen">
                <sl-checkbox id="id_alle_flaechen" @sl-change="${this._checkbox_alle_flaechen}"></sl-checkbox>
             </div>

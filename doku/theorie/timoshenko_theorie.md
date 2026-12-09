@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 29.11.2026"
+date: "Stand 9.12.2026"
 lang: de
 ---
 
@@ -171,7 +171,7 @@ gebraucht wird.
 | $\omega$, $f$, $T$ | Kreisfrequenz, Eigenfrequenz, Periode | 13.1 |
 | $\boldsymbol{\phi}_j$ | $j$-te Eigenform (auch Knickeigenform in 12.1) | 13.1 |
 | $m$, $\theta_y$ | Knotenmasse, Massenträgheitsmoment am Knoten | 13.4 |
-| $\Gamma_j$, $m_{eff,j}$ | Beteiligungsfaktor, effektive Masse | 13.6 |
+| $\Gamma_j$, $m_{eff,j}$ | Beteiligungsfaktor, effektive Masse | 13.6, 16.2 |
 
 ## Nichtlineare Berechnung {-}
 
@@ -180,6 +180,41 @@ gebraucht wird.
 | $E_t$ | Tangentenmodul ($E$ oder $0$) | 14.2 |
 | $\Delta L$, $u_0$ | Längenänderung, Ersatzverlängerung aus Vorspannung | 14.3 |
 | $\mathbf{K}_T$ | Tangentensteifigkeitsmatrix | 14.4 |
+
+## Federn und Federgelenke {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $s$, $F_F$ | Federverformung, Federkraft | 15.1 |
+| $c$, $c_T$ | Federsteifigkeit (Anfangssteigung), Tangente $dF_F/ds$ | 15.1 |
+| $\mathbf{r}_i$ | durch das Gelenk ersetzte Zeile von $\mathbf{S}\mathbf{T}$ | 15.3 |
+| $\mathbf{b}$ | Federvektor, $s = \mathbf{b}^T\boldsymbol{\Delta}_{Stab}$ | 15.3 |
+| $S_G$ | Schnittgröße am Gelenk (Konvention I) | 15.3 |
+| $\chi$, $s_K$, $F_K$ | Vorzeichenfaktor $\pm 1$, Verformung und Kraft im Sinn der Kennlinie | 15.3 |
+| $F_{y+}$, $F_{y-}$ | Fließgrenzen für positive und negative Schnittgrößen | 15.4 |
+| $s_{pl}$, $F^{tr}$ | plastische Verformung, elastische Versuchskraft | 15.4 |
+| $\eta(N)$, $N_{pl}$ | Abminderung der Fließgrenzen (M-N-Interaktion), plastische Normalkraft | 15.4 |
+| $\lambda$, $\Delta\lambda$, $\lambda_u$ | Laststeigerungsfaktor, Schrittweite, Traglastfaktor | 15.6 |
+| $\mathbf{R}_{fest}$, $\mathbf{R}_{eigen}$ | Last des Ausgangszustands, gesteigerte Last | 15.6 |
+| $\mathbf{e}_k$, $u_k$, $u_{Ziel}$ | Einheitsvektor, Verschiebung und Zielwert des Kontrollknotens | 15.7 |
+| $s_r$, $F_r$, $F_R$ | Umkehrpunkt, Erstbelastungskurve (Rückgrat) | 15.8 |
+| $k_0$, $k_u$, $s_y$, $s_{max}$ | Takeda: Anfangs- und Entlastungssteifigkeit, Verformungen | 15.8 |
+
+## Zeitverlauf {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $\mathbf{C}$, $a_0$, $a_1$ | Dämpfungsmatrix, Rayleigh-Beiwerte (in der App $\alpha$, $\beta$) | 16.1, 16.2 |
+| $\mathbf{P}$, $f(t)$ | Lastfall und Zeitfunktion der Kraftanregung | 16.1 |
+| $a_{gx}$, $a_{gz}$, $u_g$ | Bodenbeschleunigung, Bodenverschiebung | 16.1 |
+| $\mathbf{r}_x$, $\mathbf{r}_z$ | Einflussvektoren | 16.1 |
+| $q_j$, $p_j$ | modale Koordinate, modale Anregung | 16.2 |
+| $m_j$, $\xi_j$ | generalisierte Masse, Dämpfungsgrad | 16.2 |
+| $\Delta t$, $\omega_D$ | Zeitschritt, gedämpfte Kreisfrequenz | 16.3 |
+| $A, B, C, D$, $A', \ldots, D'$ | Koeffizienten nach Nigam-Jennings | 16.3 |
+| $\mathbf{K}_L$, $r_j$ | lineare Steifigkeit (Federn mit $c$), Pseudokraft der Feder $j$ | 16.5 |
+| $\mathbf{y}_n$, $G_{nj}$, $\mathbf{H}$ | Ansatzvektoren, Projektion $\mathbf{y}_n^T\mathbf{b}_j$, Kopplungsmatrix | 16.5 |
+| $E_{hyst}$ | in Hysterese dissipierte Arbeit | 16.5 |
 
 **Doppelte Belegungen.** Einige Buchstaben sind in der Literatur so fest vergeben, dass sie hier je nach Kapitel
 etwas anderes bedeuten. Der Zusammenhang macht es eindeutig:
@@ -192,6 +227,12 @@ etwas anderes bedeuten. Der Zusammenhang macht es eindeutig:
 - $N$: Normalkraft; fett $\mathbf{N}_w$, $\mathbf{N}_\varphi$ für die Ansatzfunktionen.
 - $A$: Querschnittsfläche; fett $\mathbf{A}$ für die Matrix in 4.1 und $\mathbf{A}_j$ für Lagerkräfte.
 - $m$: Knotenmasse; fett $\mathbf{m}$ für die Elementmassenmatrix.
+- $\lambda$: Abkürzung $12\eta/L^2$ (4.4); Laststeigerungsfaktor (15.6).
+- $\xi$: bezogene Koordinate $x/L$; mit Index $\xi_j$ Dämpfungsgrad (16.2).
+- $\mathbf{r}$: $\mathbf{r}_i$ ersetzte Zeile beim Federgelenk (15.3), $\mathbf{r}_x$, $\mathbf{r}_z$
+  Einflussvektoren (16.1); normal gedruckt $r_j$ Pseudokraft (16.5).
+- $\mathbf{C}$, $C$: fett Dämpfungsmatrix, normal $C_1 \ldots C_4$ Integrationskonstanten und $C$ Koeffizient nach
+  Nigam-Jennings.
 
 # Einleitung
 
@@ -225,16 +266,23 @@ Teil 3 (Kapitel 11 und 12) behandelt
 - die Theorie II. Ordnung mit geometrischer Steifigkeitsmatrix, Iteration und Ersatzimperfektionen,
 - die Knickeigenwerte.
 
-Teil 4 (Kapitel 13) behandelt die Dynamik: Massenmatrix, Knotenmassen und Eigenfrequenzen, dazu
-mögliche Erweiterungen.
+Teil 4 (Kapitel 13) behandelt die Dynamik: Massenmatrix, Knotenmassen, Eigenfrequenzen und
+Beteiligungsfaktoren.
 
-Teil 5 (Kapitel 14) behandelt die nichtlineare Berechnung mit Fachwerkstäben, die nur Zug- oder nur
-Druckkräfte übertragen.
+Teil 5 (Kapitel 14 und 15) behandelt die nichtlineare Berechnung:
+
+- Fachwerkstäbe, die nur Zug- oder nur Druckkräfte übertragen,
+- Knotenfedern und Federgelenke mit linearen, elastisch-plastischen und polygonalen Kennlinien, Laststeigerung,
+  Wegsteuerung und Hysterese.
+
+Teil 6 (Kapitel 16) behandelt den Zeitverlauf: modale Zerlegung, Bodenbeschleunigung, Lösung nach
+Nigam-Jennings und die nichtlineare Rechnung mit Federn (Fast Nonlinear Analysis).
 
 ## Annahmen
 
 - Ebene Stabwerke in der $x$-$z$-Ebene, Belastung in dieser Ebene.
-- Linear-elastischer Werkstoff. Die Option „nichtlinear“ für Zug- und Druckstäbe behandelt Kapitel 14.
+- Linear-elastischer Werkstoff. Die Option „nichtlinear“ für Zug- und Druckstäbe behandelt Kapitel 14, nichtlineare
+  Federn Kapitel 15.
 - Kleine Verformungen: Gleichgewicht am unverformten System (Theorie I. Ordnung). Die Erweiterung auf
   Theorie II. Ordnung behandelt Kapitel 11.
 - **Timoshenko-Balken:** Die Querschnitte bleiben eben, stehen nach der Verformung aber nicht mehr senkrecht auf
@@ -1812,25 +1860,18 @@ Drehträgheit geteilt durch $\sqrt{1 + (j\pi/L)^2\,\eta}$:
 **Faustregel:** Für die $j$-te Eigenform sollte ein Stab in mindestens $4\,j$ Elemente geteilt sein
 (schubstarr). Bei ausgeprägter Schubverformung ist eine feinere Teilung nötig.
 
-## Mögliche Erweiterungen
+## Beteiligungsfaktoren und Erweiterungen
 
-Die Dynamik soll in d2beam weiter ausgebaut werden. Die folgenden Erweiterungen bauen direkt auf den
-vorhandenen Matrizen auf:
+Für eine Anregung in Richtung $\mathbf{r}$ (Einsvektor in $x$- oder $z$-Richtung) gibt d2beam in der
+Eigenwerttabelle den Beteiligungsfaktor $\Gamma_j$ und die effektive Masse $m_{eff,j}$ jeder Eigenform aus. Daran
+lässt sich ablesen, wie viele Eigenformen für eine Erdbebenberechnung nötig sind (Summe der effektiven Massen
+mindestens 90 % der Gesamtmasse). Die Formeln und die Zeitverlaufsberechnung stehen in Kapitel 16.
 
-- **Modale Beteiligungsfaktoren und effektive Massen** für eine Anregung in Richtung $\mathbf{r}$ (Einsvektor in
-  $x$- oder $z$-Richtung):
-  $$
-  \Gamma_j = \frac{\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}}{\boldsymbol{\phi}_j^T\,\mathbf{M}\,\boldsymbol{\phi}_j},
-  \qquad
-  m_{eff,j} = \Gamma_j^2\;\boldsymbol{\phi}_j^T\,\mathbf{M}\,\boldsymbol{\phi}_j .
-  $$
-  Daran lässt sich ablesen, wie viele Eigenformen für eine Erdbebenberechnung nötig sind (Summe der effektiven
-  Massen mindestens 90 % der Gesamtmasse).
-- **Antwortspektrenverfahren:** maximale modale Antworten aus einem Bemessungsspektrum $S_d(T_j)$,
-  Überlagerung mit SRSS oder CQC.
-- **Zeitverlaufsberechnung** mit Dämpfung (z. B. Rayleigh-Dämpfung
-  $\mathbf{C} = a_0\mathbf{M} + a_1\mathbf{K}$) und einem Zeitintegrationsverfahren wie Newmark.
-- **Einfluss der Normalkraft auf die Eigenfrequenzen** mit $\mathbf{K} - \mathbf{K}_G$ (Kapitel 12).
+Noch nicht eingebaut sind
+
+- das **Antwortspektrenverfahren:** maximale modale Antworten aus einem Bemessungsspektrum $S_d(T_j)$,
+  Überlagerung mit SRSS oder CQC,
+- der **Einfluss der Normalkraft auf die Eigenfrequenzen** mit $\mathbf{K} - \mathbf{K}_G$ (Kapitel 12).
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 
@@ -1914,10 +1955,538 @@ $$
 
 d2beam erreicht die Lösung nach zwei Iterationsschritten.
 
-## Im Rechenkern vorbereitet
+## Federn
 
-Der Rechenkern enthält außerdem Koppelfedern mit elastisch-ideal-plastischem Verhalten (Federsteifigkeit bis
-zu einer Grenzkraft, danach konstante Kraft). Über die grafische Eingabe sind sie derzeit nicht erreichbar.
+Federn mit nichtlinearen Kennlinien (Knotenfedern und Federgelenke) werden in derselben Iteration berechnet. Sie
+sind in Kapitel 15 beschrieben, zusammen mit der schrittweisen Laststeigerung. Der Rechenkern enthält außerdem
+Koppelfedern mit elastisch-ideal-plastischem Verhalten, die über die grafische Eingabe derzeit nicht erreichbar
+sind.
+
+# Federn und Federgelenke
+
+## Überblick
+
+Federn verbinden in d2beam zwei Bewegungen elastisch oder nichtlinear miteinander. Es gibt zwei Arten:
+
+- **Knotenfedern** verbinden einen Knoten mit dem Boden, in jeder der drei Richtungen $x'$, $z'$ und $\varphi$ des
+  Knotensystems (Lagerdialog).
+- **Federgelenke** verbinden das Stabende mit dem Knoten. An jedem Stabende kann jede der drei Freigaben
+  (Normalkraft N, Querkraft V, Moment M) statt „starr“ oder „Gelenk“ auch eine Feder sein (Dialog
+  „Stabeigenschaften“).
+
+Beide bekommen eine **Kennlinie**: linear mit der Steifigkeit $c$, elastisch-plastisch, polygonal und bei Polygonen
+mit Hysterese. Solange alle Federn linear sind, bleibt die ganze Rechnung linear: Lastfälle dürfen überlagert
+werden, Theorie II. Ordnung, Knickeigenwerte und Dynamik funktionieren ohne weitere Änderungen, weil die Federn
+einfach in der Steifigkeitsmatrix stecken. Nichtlineare Kennlinien wirken nur bei **Materialeigenschaften
+„nichtlinear“**. Dann wird wie in Kapitel 14 je Kombination iteriert. Bei „linear“ rechnet d2beam jede Kennlinie
+mit ihrer Anfangssteifigkeit $c$ und schreibt einen Hinweis ins Protokoll.
+
+Im Folgenden ist $s$ immer die **Federverformung** (Verschiebung in m oder Verdrehung in rad) und $F_F$ die
+**Federkraft** (kN oder kNm). Die Kennlinie liefert zu jedem $s$ die Kraft $F_F(s)$ und die Tangente
+$c_T = dF_F/ds$.
+
+## Knotenfedern
+
+Eine Knotenfeder wirkt auf einen einzigen Freiheitsgrad des Knotens, und zwar im Knotensystem $x'$, $z'$ (bei
+einem gedrehten Lager um $\vartheta$ gegen das globale System gedreht, Abschnitt 5.2). Ihre Federverformung ist
+einfach die Knotenverschiebung bzw. -verdrehung in dieser Richtung:
+
+$$
+s = U', \quad s = W' \quad \text{bzw.} \quad s = \Phi .
+$$
+
+Die Federkraft hat dasselbe Vorzeichen wie $s$. Bei einem Auflager von unten bedeutet $W' > 0$ (Knoten bewegt sich
+nach unten) Druck in der Feder. Linear trägt die Feder $c$ auf die Diagonale der Gesamtsteifigkeitsmatrix bei, in
+der Zeile und Spalte dieses Freiheitsgrades (Programm: `CSpring` in `feder.ts`). In der nichtlinearen Rechnung ist
+es die Tangente $c_T(s)$ in der Matrix und die Kraft $F_F(s)$ im Vektor der inneren Kräfte.
+
+**Ausfall.** Für jede Richtung kann eingestellt werden, dass die Feder auf einer Seite ausfällt, z. B. bei $W' < 0$
+(Abheben). Auf der Ausfallseite ist $F_F = 0$ und $c_T = 0$, bei $s = 0$ wirkt die Feder. Der erste
+Iterationsschritt ist damit die lineare Lösung. Kommt der Knoten zurück, wirkt die Feder wieder; der Ausfall ist
+umkehrbar.
+
+**Starre Lager mit Ausfall.** Auch eine starre Lagerrichtung kann „ausfallen“. Bei Materialeigenschaften
+„nichtlinear“ wird diese Richtung dann frei und bekommt intern eine lineare Feder mit Ausfall. Ihre Steifigkeit ist
+das $10^6$-Fache der größten Diagonale aller Elementsteifigkeitsmatrizen, die Verschiebung im wirksamen Lager ist
+damit praktisch null. Eine vorgegebene Knotenverformung $u_0$ in dieser Richtung verschiebt den Fußpunkt der Feder,
+nicht den Knoten: $s = u - u_0$. So kann ein Träger von einem abgesenkten Lager abheben. Die Kraft erscheint als
+Lagerreaktion.
+
+## Federgelenke
+
+![Bild 15.1: Momentenfeder am Übergang vom starren Ende zum elastischen Stab](bilder/federgelenk){width=80%}
+
+Ein Federgelenk ist ein **Gelenk wie in Abschnitt 5.4 plus eine Feder**. Zur Erinnerung: Ein Gelenk für die
+Stabendverformung $i$ bekommt einen eigenen Freiheitsgrad $\Delta_G$, und in der Transformationsmatrix
+$\mathbf{T}_U$ wird die Zeile $i$ durch den Einheitsvektor auf $\Delta_G$ ersetzt. Die ersetzte Zeile nennen wir
+$\mathbf{r}_i^T$. Sie beschreibt, wie sich das Ende des starren Bereichs (bzw. der Knoten) in Richtung $i$ bewegt.
+Am Stabanfang mit Stabwinkel $\alpha$, Lagerdrehung $\vartheta_a$ und starrem Ende $\ell_a$ ist sie, bezogen auf
+die Knotenfreiheitsgrade $U_a$, $W_a$, $\Phi_a$, eine Zeile von $\mathbf{S}_a\mathbf{T}_a$ (Abschnitt 5.3). Mit
+$t_{00} = \cos(\alpha+\vartheta)$ und $t_{01} = \sin(\alpha+\vartheta)$ wie in Abschnitt 5.2 ($\vartheta_a$ bzw.
+$\vartheta_e$ am jeweiligen Ende):
+
+| Freigabe | $\mathbf{r}_i^T$ am Stabanfang | $\mathbf{r}_i^T$ am Stabende |
+|:---:|:---:|:---:|
+| N | $[\,t_{00},\ t_{01},\ 0\,]$ | $[\,t_{00},\ t_{01},\ 0\,]$ |
+| V | $[\,-t_{01},\ t_{00},\ -\ell_a\,]$ | $[\,-t_{01},\ t_{00},\ +\ell_e\,]$ |
+| M | $[\,0,\ 0,\ 1\,]$ | $[\,0,\ 0,\ 1\,]$ |
+
+Die Feder sitzt wie das Gelenk zwischen starrem Ende und elastischem Stab (Bild 15.1). Ihre Verformung ist der
+Unterschied zwischen der Bewegung des elastischen Stabendes ($\Delta_G$) und der Bewegung des starren Endes
+($\mathbf{r}_i^T\boldsymbol{\Delta}$):
+
+$$
+s = \Delta_G - \mathbf{r}_i^T\,\boldsymbol{\Delta} = \mathbf{b}^T\,\boldsymbol{\Delta}_{Stab} .
+$$
+
+$\boldsymbol{\Delta}_{Stab}$ sind alle $6 + n_G$ Freiheitsgrade des Stabes (Knotenfreiheitsgrade und
+Gelenkfreiheitsgrade). Der Vektor $\mathbf{b}$ hat an den drei Stellen des betroffenen Stabendes die Einträge
+$-\mathbf{r}_i$, an der Stelle von $\Delta_G$ eine 1 und sonst Nullen. Bei der Momentenfeder in Bild 15.1 ist
+einfach $s = \Delta_G - \Phi_a = \varphi_a - \varphi_K$.
+
+**Steifigkeit und innere Kräfte.** Die Formänderungsenergie der linearen Feder ist
+$\Pi_F = \tfrac{1}{2}\,c\,s^2 = \tfrac{1}{2}\,c\,\boldsymbol{\Delta}_{Stab}^T\,\mathbf{b}\,\mathbf{b}^T\,
+\boldsymbol{\Delta}_{Stab}$. Ihre Ableitungen nach den Freiheitsgraden liefern den Beitrag zur
+Elementsteifigkeitsmatrix und zu den inneren Kräften:
+
+$$
+\mathbf{K}_F = c\,\mathbf{b}\,\mathbf{b}^T, \qquad \mathbf{F}_F = c\,s\,\mathbf{b} = F_F\,\mathbf{b} .
+$$
+
+Nichtlinear tritt die Tangente $c_T$ an die Stelle von $c$ in $\mathbf{K}_F$, und $F_F(s)$ kommt aus der
+Kennlinie. Der Stab selbst (Matrix $\mathbf{k}$, Transformation $\mathbf{T}_U$, Rücktransformation, Zustandslinien,
+geometrische und Massenmatrix) bleibt unverändert, die Feder hat keine Länge und keine Masse. Im Programm addiert
+`CTimoshenko_beam` den Anteil $c_T\,\mathbf{b}\,\mathbf{b}^T$ zu seiner Matrix `estiffG` (Liste `gelenkfedern`).
+
+**Was die Feder überträgt.** Die Gleichung für den Gelenkfreiheitsgrad lautet jetzt (ohne äußere Last)
+
+$$
+f_i + F_F = 0 ,
+$$
+
+$f_i$ ist die Stabendgröße $i$ des elastischen Stabes in Konvention II (vgl. Abschnitt 5.5: beim reinen Gelenk
+war es $f_i = 0$). Mit $f_i = -N(0)$, $-V(0)$ bzw. $-M(0)$ am Stabanfang und $f_i = N(L)$, $V(L)$ bzw. $M(L)$ am
+Stabende (Abschnitt 2.3) ist die Schnittgröße am Gelenk in Konvention I
+
+$$
+S_G = F_F \ \text{(Stabanfang)}, \qquad S_G = -F_F \ \text{(Stabende)} .
+$$
+
+**Vorzeichen der Kennlinie.** Damit eine Kennlinie an beiden Stabenden dasselbe bedeutet, beschreibt sie in d2beam
+die **Schnittgröße am Gelenk in Konvention I** über einer Federverformung $s_K$ mit demselben Vorzeichen:
+$S_G = F_K(s_K)$. Eine positive Fließgrenze gilt also für ein positives Moment (Zug unten), eine negative für ein
+negatives, z. B. bei Stahlbeton mit unterschiedlicher Bewehrung oben und unten. Mit dem Vorzeichenfaktor
+$\chi = +1$ am Stabanfang und $\chi = -1$ am Stabende ist
+
+$$
+s_K = \chi\,s, \qquad F_F = \chi\,F_K(\chi\,s), \qquad c_T = \frac{dF_F}{ds} = F_K'(\chi\,s) .
+$$
+
+Die Tabelle „Federgelenke“ der Ausgabe zeigt genau diese Werte: $s_K$ als $s$ und $S_G$ als $F_F$.
+
+**Beispiel.** Ein Kragarm der Länge $L$ (Biegesteifigkeit $EI$) ist über eine Momentenfeder $c$ an der Einspannung
+angeschlossen und am freien Ende durch eine Querlast $P$ belastet. Das Moment an der Feder ist $M = -PL$, die Feder
+verdreht sich um $s = M/c$, das Stabende verschiebt sich zusätzlich um $|s|\,L$:
+
+$$
+w_e = \frac{P L^3}{3EI} + \frac{P L^2}{c} .
+$$
+
+Das Skript `federgelenk_kontrolle_moment.py` (Anhang A) rechnet das mit Stabwinkel 30° und starrem Ende über die
+Matrizen nach; für die Querkraftfeder (`federgelenk_kontrolle_quer.py`) ist der Zusatzterm $P/c$.
+
+**Vorgegebene Knotenverformungen.** Wird der Knoten um $\mathbf{d}_0$ vorgegeben verschoben (Abschnitt 7.8), spannt
+das die Feder. In der nichtlinearen Rechnung geht dieser Anteil, mit dem Faktor der Kombination, direkt in die
+Federverformung ein: $s = \mathbf{b}^T(\boldsymbol{\Delta}_{Stab} + \mathbf{d}_0)$. Linear wird daraus ein
+Lastanteil wie bei den übrigen Elementlasten.
+
+**Elementteilung.** Federgelenke sitzen wie Gelenke nur an den Enden des Eingabestabes. Ein Fließgelenk im Feld
+braucht einen Knoten, also zwei Eingabestäbe.
+
+## Kennlinien
+
+![Bild 15.2: Kennlinien: a) elastisch-plastisch, unsymmetrisch; b) Polygon mit Spiel, fallendem Ast und den drei Möglichkeiten nach dem letzten Punkt](bilder/kennlinien){width=100%}
+
+Jede Feder rechnet nur mit ihrer Verformung $s$. Kraft und Tangente liefert ein **Federgesetz**, ein kleines Objekt
+mit eigenem Zustand (`federkennlinien.ts`). Seine wichtigsten Methoden sind `kraft(s)`, `tangente(s)` und
+`bestaetigen(s)`. Der Unterschied zwischen Iterationsstand und bestätigtem Zustand ist in Abschnitt 15.5
+erklärt.
+
+**Linear.** $F = c\,s$, $c_T = c$, kein Zustand.
+
+**Elastisch-plastisch** (Bild 15.2 a). Parameter: Steifigkeit $c$, Fließgrenzen $F_{y+} > 0$ und $F_{y-} < 0$ (die
+symmetrische Feder ist der Sonderfall $F_{y-} = -F_{y+}$). Zustand ist die plastische Verformung $s_{pl}$. Zu einer
+Verformung $s$ rechnet das Federgesetz vom zuletzt bestätigten $s_{pl,n}$ aus zuerst eine elastische
+Versuchskraft und projiziert sie, wenn nötig, auf die Fließgrenze zurück:
+
+$$
+F^{tr} = c\,(s - s_{pl,n}) , \qquad
+\begin{cases}
+F = F_{y+},\ c_T = 0,\ s_{pl} = s - F_{y+}/c & \text{für } F^{tr} > F_{y+}, \\
+F = F_{y-},\ c_T = 0,\ s_{pl} = s - F_{y-}/c & \text{für } F^{tr} < F_{y-}, \\
+F = F^{tr},\ c_T = c,\ s_{pl} = s_{pl,n} & \text{sonst.}
+\end{cases}
+$$
+
+Entlastet wird also mit der elastischen Steigung $c$, und es bleibt die Verformung $s_{pl}$ (Bild 15.2 a, blau).
+
+**M-N-Interaktion.** Bei Momentenfedern können beide Fließgrenzen von der Normalkraft $N$ im Stab am Gelenk
+abhängen: $F_{y\pm}(N) = \eta(N)\,F_{y\pm}$. Zur Wahl stehen
+
+- Rechteckquerschnitt: $\eta = 1 - (N/N_{pl})^2$,
+- I-Querschnitt (Näherung): $\eta = \min\{1;\ 1{,}11\,(1 - |N|/N_{pl})\}$,
+- ein Polygon $(N, \eta)$ nach Eingabe, z. B. für Stahlbeton.
+
+$N_{pl}$ wird für Zug und Druck getrennt angegeben, für $|N| \ge N_{pl}$ ist $\eta = 0$. Die Steigung $c$ bleibt.
+$N$ wird in jedem Iterationsschritt aus dem aktuellen Stand bestimmt, bevor die Federkraft gerechnet wird. In der
+Tangente bleibt $N$ fest (keine Ableitung nach $N$).
+
+**Polygon** (Bild 15.2 b). Punkte $(s_k, F_k)$, der Ursprung gehört immer dazu. Das Polygon darf mit einem
+waagerechten Ast beginnen (Spiel, Schlupf) und darf fallen (Entfestigung). Den negativen Ast gibst du mit eigenen
+Punkten ein oder lässt den positiven am Ursprung spiegeln; fehlt er, ist $F = 0$ für $s < 0$. Nach dem letzten Punkt
+bleibt die Kraft **konstant**, die letzte Steigung wird **verlängert**, oder die Feder **versagt** ($F = 0$). Für das
+Newton-Verfahren ist die Tangente
+
+- die Steigung des Astes, wenn sie positiv ist,
+- im Spiel ($F = 0$ vor dem ersten Punkt mit $F \ne 0$) die Sekante zu diesem Punkt, damit die Matrix nicht
+  singulär wird,
+- auf fallenden Ästen die Sekante $F/s$ (bei Wegsteuerung die echte, negative Steigung, Abschnitt 15.7),
+- auf waagerechten Ästen mit $F \ne 0$, nach dem Versagen und ohne Ast null.
+
+Für die lineare Rechnung verwendet d2beam als $c$ die Sekante zum ersten Punkt mit $F \ne 0$. Ein festgestelltes
+Versagen bleibt nach dem Bestätigen bestehen.
+
+**Starr bis zur Fließgrenze.** Eine Feder mit $c = \infty$ gibt es nicht. Für ein starr-plastisches Gelenk nimmst
+du ein großes, endliches $c$, z. B. $c = 10^4\,EI/L$. Die Nachrechnung `fliessgelenk.py` zeigt, dass schon
+$c = 10^3\,EI/L$ den Traglastfaktor exakt und die Zwischenzustände auf etwa 0,1 % genau trifft.
+
+## Nichtlineare Rechnung
+
+Die Rechnung läuft wie in Abschnitt 14.4 mit dem Newton-Raphson-Verfahren je Kombination
+(`nonlinear` in `rechnen.ts`):
+
+$$
+\mathbf{K}_T(\mathbf{u}_i)\,\Delta\mathbf{u} = \mathbf{R} - \mathbf{R}_{int}(\mathbf{u}_i), \qquad
+\mathbf{u}_{i+1} = \mathbf{u}_i + \Delta\mathbf{u} .
+$$
+
+$\mathbf{K}_T$ enthält von jedem Federgelenk $c_T\,\mathbf{b}\,\mathbf{b}^T$ und von jeder Knotenfeder $c_T$ auf der
+Diagonale. $\mathbf{R}_{int}$ enthält die inneren Kräfte der Stäbe und von jeder Feder $F_F(s)\,\mathbf{b}$ bzw.
+$F_F(s)$, jeweils über den Zuordnungsvektor `lm` eingebaut. Abgebrochen wird mit denselben Kriterien wie bei
+Theorie II. Ordnung (Abschnitt 11.3). Ist auch Theorie II. Ordnung gewählt, laufen die Iteration über die
+Normalkräfte und die Iteration über die Federn in derselben Schleife.
+
+**Iterationsstand und bestätigter Zustand.** Während der Iteration dürfen `kraft(s)` und `tangente(s)` beliebig
+oft mit verschiedenen $s$ gerufen werden; sie rechnen immer vom zuletzt **bestätigten** Zustand aus (z. B.
+$s_{pl,n}$). Erst wenn ein Last- oder Zeitschritt konvergiert ist, übernimmt `bestaetigen(s)` den neuen Zustand.
+Ohne diese Trennung ließe sich keine Belastungsgeschichte abbilden: Ein Iterationsschritt, der zu weit über die
+Fließgrenze schießt, würde sonst eine plastische Verformung hinterlassen, die es nie gab.
+
+## Laststeigerung
+
+Plastische Federn hängen vom Lastweg ab. Deshalb kann jede Kombination in d2beam einen **Ausgangszustand** haben
+(„unbelastet“ oder „Ende von Kombination $k$“ mit $k$ kleiner als die eigene Nummer). Übernommen werden die Lasten
+von $k$, die Verformungen und die bestätigten Zustände aller Federn. Die eigenen Lasten der Kombination werden
+dann gesteigert:
+
+$$
+\mathbf{R}(\lambda) = \mathbf{R}_{fest} + \lambda\,\mathbf{R}_{eigen} .
+$$
+
+$\mathbf{R}_{fest}$ ist die Gesamtlast am Ende der Ausgangskombination, $\mathbf{R}_{eigen}$ der Lastvektor der
+eigenen Lastfälle mit ihren Faktoren. So werden z. B. erst die ständigen Lasten aufgebracht und danach nur die
+Horizontallast gesteigert (Pushover). Zur Wahl stehen
+
+- **voll**: $\lambda = 1$ in einem oder in $n$ gleichen Schritten,
+- **steigern** (Laststeuerung): $\lambda = \Delta\lambda, 2\Delta\lambda, \ldots$ bis $\lambda_{max}$ oder bis
+  zum Versagen,
+- **Wegsteuerung** und **zyklisch** (Abschnitte 15.7 und 15.8).
+
+Je Schritt wird mit Newton iteriert und danach `bestaetigen` für alle Federn gerufen. Konvergiert ein Schritt nicht,
+wird $\Delta\lambda$ halbiert, höchstens bis $\Delta\lambda/64$. Nach zwei konvergierten Schritten wird die
+Schrittweite wieder verdoppelt, höchstens bis zum Eingabewert. Konvergiert auch der kleinste Schritt nicht, endet
+die Rechnung; der letzte konvergierte Schritt liefert den **Traglastfaktor** $\lambda_u$ (genau bis auf die letzte
+Schrittweite). Die Ausgabe zeigt je Schritt $\lambda$, die Verschiebung eines Kontrollknotens und die
+**Ereignisse** (eine Feder fließt, fällt aus, versagt) und zeichnet die Last-Verformungs-Kurve.
+
+Bei Theorie II. Ordnung wird die Schiefstellung aus der Eigenform einmal am Anfang der Kette bestimmt, und zwar
+für die Gesamtlast $\mathbf{R}_{fest} + \mathbf{R}_{eigen}$. Sie bleibt über alle Schritte fest.
+
+![Bild 15.3: Beidseitig eingespannter Träger mit Fließgelenken: a) Momentenlinien beim ersten Fließen und bei der Traglast, b) Last-Verformungs-Kurve](bilder/fliessgelenke){width=100%}
+
+**Beispiel.** Ein beidseitig eingespannter Träger (Länge $L$, Biegesteifigkeit $EI$, Fließmoment $M_{pl}$) mit
+elastisch-plastischen Momentenfedern an beiden Enden und in Feldmitte wird durch $q = \lambda\,M_{pl}/L^2$
+belastet (Bild 15.3, Skript `fliessgelenk.py`). Bis zum ersten Fließen ist das Einspannmoment $qL^2/12$, die
+Gelenke an den Enden fließen bei $\lambda = 12$. Danach trägt der Träger zusätzliche Last wie ein Einfeldträger,
+bis auch in Feldmitte $M_{pl}$ erreicht ist:
+
+$$
+-M_{pl} + \frac{qL^2}{8} = M_{pl} \quad\Rightarrow\quad \lambda_u = 16 .
+$$
+
+Die Durchbiegung in Feldmitte ist bis $\lambda = 12$ gleich $qL^4/(384\,EI) = \lambda\,M_{pl}L^2/(384\,EI)$, also
+$M_{pl}L^2/(32\,EI)$ beim ersten Fließen. Im zweiten Abschnitt kommt $5\,\Delta q\,L^4/(384\,EI)$ hinzu; bei
+$\lambda_u$ ist $w = M_{pl}L^2/(12\,EI)$. Danach bleibt $\lambda$ konstant, das System ist eine kinematische Kette.
+
+## Wegsteuerung
+
+Bei Laststeuerung ist der Gipfel der Last-Verformungs-Kurve zugleich das Ende der Rechnung: Hinter dem Gipfel gibt
+es zu einem größeren $\lambda$ keine Lösung mehr, und auf einem Plateau (kinematische Kette) ist $\mathbf{K}_T$
+singulär. Bei der **Wegsteuerung** gibst du stattdessen die Verschiebung $u_k$ eines Kontrollknotens in einer
+Richtung vor, und $\lambda$ wird zur Unbekannten. Mit dem Einheitsvektor $\mathbf{e}_k$ auf diesen Freiheitsgrad
+lautet die linearisierte Gleichung je Iteration
+
+$$
+\begin{bmatrix} \mathbf{K}_T & -\mathbf{R}_{eigen} \\ \mathbf{e}_k^T & 0 \end{bmatrix}
+\begin{bmatrix} \delta\mathbf{u} \\ \delta\lambda \end{bmatrix} =
+\begin{bmatrix} \mathbf{R}(\lambda) - \mathbf{R}_{int}(\mathbf{u}) \\ u_{Ziel} - u_k \end{bmatrix} .
+$$
+
+Die erste Zeile ist die Newton-Gleichung, bei der sich jetzt auch die Last um $\delta\lambda\,\mathbf{R}_{eigen}$
+ändern darf. Die zweite Zeile verlangt, dass die Kontrollverschiebung nach dem Schritt den Zielwert hat. Das
+erweiterte System wird mit dem Gauß-Verfahren mit Pivotsuche gelöst. Es bleibt regulär, auch wenn $\mathbf{K}_T$
+singulär ist, solange sich der Kontrollknoten im Mechanismus bewegt. Damit lassen sich Plateaus und fallende Äste
+verfolgen. Die Kontrollverschiebung geht in $n$ gleichen Schritten vom Wert am Ende des Ausgangszustands auf die
+Zielverschiebung.
+
+## Hysterese
+
+![Bild 15.4: Hysterese für dieselbe Verformungsgeschichte: a) Masing, b) Takeda](bilder/hysterese){width=100%}
+
+Bei Polygon-Kennlinien kann eingestellt werden, wie die Feder entlastet wird:
+
+- **elastisch:** zurück auf derselben Kurve, ohne Energiedissipation.
+- **Masing** (Bild 15.4 a): Nach einer Umkehr im Punkt $(s_r, F_r)$ folgt die Feder der um den Faktor 2
+  vergrößerten Erstbelastungskurve $F_R$ (dem Rückgrat) [11]:
+  $$
+  F = F_r + 2\,F_R\!\left(\frac{s - s_r}{2}\right) .
+  $$
+  Erreicht ein Ast den Umkehrpunkt, an dem der vorige Ast begann, ist die innere Schleife geschlossen, und die Feder
+  folgt wieder dem älteren Ast. Hinter der bisher größten Verformung geht es auf dem Rückgrat weiter. Ein
+  elastisch-plastisches Polygon ergibt genau die Schleife der elastisch-plastischen Feder.
+- **Takeda** (vereinfacht, Bild 15.4 b), für Stahlbeton: Entlastung geradlinig mit der abgeminderten Steifigkeit
+  $$
+  k_u = k_0 \left(\frac{s_y}{s_{max}}\right)^{\alpha}
+  $$
+  bis $F = 0$ ($s_y$: Verformung des ersten Polygonpunkts mit $F \ne 0$ auf dieser Seite, $k_0$: Sekante zu
+  diesem Punkt, $s_{max}$: bisher größte Verformung auf dieser Seite, $\alpha$ standardmäßig 0,4) [12]. Danach
+  geradlinig zum bisher größten Punkt des Rückgrats auf der Gegenseite (anfangs zu deren erstem Punkt) und dahinter
+  auf dem Rückgrat weiter. Eine Umkehr während der Entlastung läuft auf der Entlastungsgeraden zurück.
+
+Der Zustand (Umkehrpunkte, größte Verformungen) ändert sich nur beim Bestätigen.
+
+**Zyklischer Pushover.** Bei „zyklisch“ gibst du eine Liste von Zielverschiebungen des Kontrollknotens vor (z. B.
+$+20$; $-20$; $+40$; $-40$ mm). Jeder Abschnitt wird mit der Wegsteuerung aus Abschnitt 15.7 in $n$ Schritten
+gerechnet, $\lambda$ darf dabei negativ werden. Die Last-Verformungs-Kurve zeigt dann die Hystereseschleifen des
+ganzen Tragwerks.
+
+# Dynamik: Zeitverlauf
+
+## Bewegungsgleichung
+
+Kapitel 13 behandelt die freie, ungedämpfte Schwingung. Für einen Zeitverlauf kommen Dämpfung und Anregung hinzu:
+
+$$
+\mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{C}\,\dot{\mathbf{u}} + \mathbf{K}\,\mathbf{u}
+= \mathbf{P}\,f(t) - \mathbf{M}\,\mathbf{r}_x\,a_{gx}(t) - \mathbf{M}\,\mathbf{r}_z\,a_{gz}(t) .
+$$
+
+- $\mathbf{M}$, $\mathbf{K}$: Massen- und Steifigkeitsmatrix wie in Kapitel 13 (Theorie I. Ordnung; Federn
+  mit ihrer Anfangssteifigkeit $c$).
+- $\mathbf{P}\,f(t)$: **Kraftanregung**, ein Lastfall $\mathbf{P}$ mal einer Zeitfunktion $f(t)$ (Sprung,
+  Rechteck, Halbsinus, Sinus oder Tabelle).
+- $a_{gx}(t)$, $a_{gz}(t)$: **Bodenbeschleunigung** (Aufzeichnung aus einer Datei, auch im PEER-Format, oder
+  Generator). $\mathbf{u}$ ist dann die Bewegung **relativ zum Boden**.
+- $\mathbf{r}_x$, $\mathbf{r}_z$: **Einflussvektoren**. Sie enthalten die Verschiebung aller Freiheitsgrade, wenn
+  sich alle Knoten um 1 in $x$- bzw. $z$-Richtung bewegen (bei gedrehten Knotensystemen projiziert); Verdrehungen
+  und Gelenkfreiheitsgrade erhalten 0.
+
+Alle Anregungen sind linear und dürfen gleichzeitig wirken.
+
+## Modale Zerlegung
+
+Mit den Eigenformen $\boldsymbol{\phi}_j$ und Kreisfrequenzen $\omega_j$ aus Kapitel 13 wird die Verschiebung als
+Summe über die gewählten $n$ Eigenformen angesetzt:
+
+$$
+\mathbf{u}(t) = \sum_{j=1}^{n} \boldsymbol{\phi}_j\,q_j(t) .
+$$
+
+Weil die Eigenformen bezüglich $\mathbf{M}$ und $\mathbf{K}$ orthogonal sind
+($\boldsymbol{\phi}_i^T\mathbf{M}\boldsymbol{\phi}_j = 0$ für $i \ne j$), zerfällt die Bewegungsgleichung nach
+Multiplikation mit $\boldsymbol{\phi}_j^T$ in $n$ unabhängige Einmassenschwinger:
+
+$$
+\ddot q_j + 2\,\xi_j\,\omega_j\,\dot q_j + \omega_j^2\,q_j = p_j(t), \qquad
+p_j(t) = \frac{1}{m_j}\,\boldsymbol{\phi}_j^T
+\left( \mathbf{P}\,f(t) - \mathbf{M}\,\mathbf{r}_x\,a_{gx}(t) - \mathbf{M}\,\mathbf{r}_z\,a_{gz}(t) \right) ,
+$$
+
+mit der **generalisierten Masse** $m_j = \boldsymbol{\phi}_j^T\mathbf{M}\boldsymbol{\phi}_j$ und dem
+**Dämpfungsgrad** $\xi_j$ der Eigenform $j$. Vorausgesetzt ist, dass auch die Dämpfung die Eigenformen nicht
+koppelt (modale Dämpfung).
+
+**Normierung.** Eine Eigenform ist nur bis auf einen Faktor bestimmt. d2beam normiert wahlweise auf
+$m_j = 1$ (massennormiert, Voreinstellung) oder so, dass die größte Verschiebung ($u$ oder $w$, ohne
+Verdrehungen) gleich $+1$ ist. $m_j$ wird in jedem Fall selbst ausgerechnet. Die Ergebnisse $\mathbf{u}(t)$ und die
+Schnittgrößen hängen von der Normierung nicht ab, $m_j$, $\Gamma_j$ und die gezeichneten Eigenformen schon.
+
+**Beteiligungsfaktoren und effektive Massen.** Für die Bodenbeschleunigung in $x$-Richtung ist
+$p_j = -\Gamma_{x,j}\,a_{gx}(t)$ mit dem Beteiligungsfaktor und der effektiven Masse
+
+$$
+\Gamma_{x,j} = \frac{\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x}{m_j}, \qquad
+m_{eff,x,j} = \frac{\left(\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x\right)^2}{m_j} ,
+$$
+
+in $z$-Richtung entsprechend. Über alle Eigenformen summiert ergibt $m_{eff,x,j}$ die mitschwingende Masse
+$\mathbf{r}_x^T\mathbf{M}\,\mathbf{r}_x$. Die Eigenwerttabelle zeigt die Summe der gewählten Eigenformen in Prozent
+davon; unter 90 % gibt es einen Hinweis, dass Eigenformen fehlen.
+
+**Dämpfung.** Der Dämpfungsgrad ist für alle Eigenformen gleich (Voreinstellung 5 %), als Liste je Eigenform
+angegeben oder aus der Rayleigh-Dämpfung $\mathbf{C} = a_0\,\mathbf{M} + a_1\,\mathbf{K}$ umgerechnet (in der App
+heißen die Beiwerte $\alpha$ und $\beta$):
+
+$$
+\xi_j = \frac{a_0}{2\,\omega_j} + \frac{a_1\,\omega_j}{2} .
+$$
+
+**Anfangswerte.** Beim **Ausschwingen** wird ein Lastfall statisch gerechnet, $\mathbf{u}_0 = \mathbf{K}^{-1}
+\mathbf{P}$, und bei $t = 0$ weggenommen (wahlweise auf eine vorgegebene Verschiebung eines Knotens skaliert; ohne
+Lastfall mit einer Einheitskraft am Knoten). Die modalen Anfangswerte sind
+
+$$
+q_j(0) = \frac{\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{u}_0}{m_j}, \qquad \dot q_j(0) = 0 .
+$$
+
+Weil $n$ Eigenformen $\mathbf{u}_0$ nur annähern, zeigt die Ausgabe, wie gut $\sum\boldsymbol{\phi}_j\,q_j(0)$ die
+statische Verschiebung am Kontrollknoten trifft.
+
+## Lösung nach Nigam-Jennings
+
+Die Anregung liegt nur zu den Zeitpunkten $t_i = i\,\Delta t$ vor. Zwischen zwei Zeitpunkten wird $p_j(t)$ linear
+angenommen. Für eine lineare rechte Seite lässt sich der Einmassenschwinger **exakt** lösen (Nigam und Jennings
+[8], Koeffizienten auch bei Chopra [10]). Das ergibt eine Rekursion, die von $(q_i, \dot q_i)$ zu $(q_{i+1}, \dot q_{i+1})$ führt (Index $j$ der
+Eigenform weggelassen):
+
+$$
+\begin{aligned}
+q_{i+1} &= A\,q_i + B\,\dot q_i + C\,p_i + D\,p_{i+1}, \\
+\dot q_{i+1} &= A'\,q_i + B'\,\dot q_i + C'\,p_i + D'\,p_{i+1} .
+\end{aligned}
+$$
+
+Mit den Abkürzungen $\omega_D = \omega\sqrt{1-\xi^2}$ (gedämpfte Kreisfrequenz), $e = \exp(-\xi\omega\Delta t)$,
+$\bar s = \sin\omega_D\Delta t$, $\bar c = \cos\omega_D\Delta t$ und $\bar\xi = \xi/\sqrt{1-\xi^2}$ sind die
+Koeffizienten
+
+$$
+\begin{aligned}
+A &= e\,(\bar\xi\,\bar s + \bar c), \qquad B = \frac{e\,\bar s}{\omega_D}, \\
+C &= \frac{1}{\omega^2}\left[\frac{2\xi}{\omega\Delta t}
+ + e\left(\left(\frac{1-2\xi^2}{\omega_D\Delta t} - \bar\xi\right)\bar s
+ - \left(1 + \frac{2\xi}{\omega\Delta t}\right)\bar c\right)\right], \\
+D &= \frac{1}{\omega^2}\left[1 - \frac{2\xi}{\omega\Delta t}
+ + e\left(\frac{2\xi^2-1}{\omega_D\Delta t}\,\bar s + \frac{2\xi}{\omega\Delta t}\,\bar c\right)\right], \\
+A' &= -\frac{e\,\omega\,\bar s}{\sqrt{1-\xi^2}}, \qquad B' = e\,(\bar c - \bar\xi\,\bar s), \\
+C' &= \frac{1}{\omega^2}\left[-\frac{1}{\Delta t}
+ + e\left(\left(\frac{\omega}{\sqrt{1-\xi^2}} + \frac{\bar\xi}{\Delta t}\right)\bar s + \frac{\bar c}{\Delta t}\right)\right], \qquad
+D' = \frac{1 - e\,(\bar\xi\,\bar s + \bar c)}{\omega^2\,\Delta t} .
+\end{aligned}
+$$
+
+Die Koeffizienten werden je Eigenform und Zeitschritt einmal berechnet (`nj_koeffizienten` in `zeitverlauf.ts`),
+danach kostet jeder Schritt nur acht Multiplikationen. Das Verfahren ist für jedes $\Delta t$ stabil und für
+stückweise lineare Anregung exakt. $\Delta t$ muss trotzdem so klein sein, dass die Aufzeichnung und die höchste
+benutzte Eigenform aufgelöst werden. Das Skript `nigam_jennings.py` prüft die Koeffizienten gegen die geschlossene
+Lösung.
+
+## Ergebnisse
+
+Gespeichert werden nur die modalen Verläufe $q_j(t)$. Stabendgrößen und Lagerkräfte werden je Eigenform einmal für
+$q_j = 1$ aus $\mathbf{K}\,\boldsymbol{\phi}_j$ berechnet (ohne Elementlasten) und dann überlagert, z. B.
+
+$$
+M(t) = M_{stat} + \sum_{j} M_j\,q_j(t) .
+$$
+
+$M_{stat}$ ist ein wählbarer statischer **Ausgangszustand** (Lastfall oder Kombination, z. B. Eigengewicht), der in
+allen Werten zum dynamischen Anteil addiert wird. Der dynamische Anteil wird nur an den Stabenden berechnet und
+verläuft dazwischen linear; für feinere Verläufe teilst du die Stäbe (Kapitel 8).
+
+Für jeden Zeitschritt werden die Werte gebildet und ihre Größt- und Kleinstwerte mit Zeitpunkt festgehalten. Die
+**Hüllkurven** von N, V und M sind zwischen den Knoten nicht linear, auch wenn es jeder einzelne Zustand ist: Die
+Endwerte sind nicht gleichzeitig extrem. Im App-Test t28f ist z. B. an einer Stelle max $M = 1194{,}29$ kNm, die
+lineare Interpolation der Extremwerte an den Stabenden ergäbe $1192{,}04$ kNm.
+
+Liegt die Bodenverschiebung $u_g(t)$ als Spalte der Aufzeichnung vor, zeigt d2beam auch die absolute Bewegung
+$\mathbf{u} + \mathbf{r}\,u_g$. Die Beschleunigung wird dafür nicht zweimal integriert.
+
+## Nichtlinear: Fast Nonlinear Analysis
+
+Mit nichtlinearen Federn (Federgelenke und Knotenfedern, Kapitel 15) und Materialeigenschaften „nichtlinear“
+rechnet d2beam den Zeitverlauf als **Fast Nonlinear Analysis** (FNA) nach Wilson [9]. Die Idee: Das Tragwerk ist
+linear bis auf wenige Federn. Jede nichtlineare Feder $j$ mit der Verformung $s_j = \mathbf{b}_j^T\mathbf{u}$ und der
+Kraft $F_j(s_j)$ wird in einen linearen Teil mit der Anfangssteifigkeit $c_j$ und einen Rest zerlegt:
+
+$$
+F_j(s_j)\,\mathbf{b}_j = c_j\,s_j\,\mathbf{b}_j + r_j\,\mathbf{b}_j, \qquad r_j = F_j(s_j) - c_j\,s_j .
+$$
+
+Der lineare Teil steckt in der Steifigkeitsmatrix $\mathbf{K}_L$ (dieselbe wie im linearen Zeitverlauf), der Rest
+$r_j$ wird als **Pseudokraft** auf die rechte Seite gebracht:
+
+$$
+\mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{C}\,\dot{\mathbf{u}} + \mathbf{K}_L\,\mathbf{u}
+= \mathbf{P}\,f(t) - \mathbf{M}\,\mathbf{r}_x\,a_{gx}(t) - \mathbf{M}\,\mathbf{r}_z\,a_{gz}(t)
+- \sum_j \mathbf{b}_j\,r_j(t) .
+$$
+
+Bleiben alle Federn elastisch, ist $r_j = 0$ und das Ergebnis gleich dem linearen.
+
+**Ansatzvektoren.** Die Eigenformen allein können die örtliche Verformung an einer fließenden Feder schlecht
+darstellen. Deshalb kommt je nichtlinearer Feder der Vektor $\mathbf{K}_L^{-1}\mathbf{b}_j$ hinzu (die statische
+Antwort auf ein Kräftepaar in der Feder). Alle Ansatzvektoren werden so umgerechnet (Gram-Schmidt und eine kleine
+Eigenwertrechnung, Rayleigh-Ritz), dass sie bezüglich $\mathbf{K}_L$ und $\mathbf{M}$ orthogonal sind. Damit
+zerfällt das System wieder in Einmassenschwinger, die nur noch über die Pseudokräfte gekoppelt sind. Vektoren fast
+ohne Masse werden quasistatisch behandelt.
+
+**Zeitschritt.** Mit Nigam-Jennings je Ansatzvektor $n$ ist die Koordinate am Ende des Schritts
+
+$$
+q_{n,i+1} = \hat a_n - d_n \sum_j G_{nj}\,r_j(s_{i+1}), \qquad G_{nj} = \mathbf{y}_n^T\,\mathbf{b}_j .
+$$
+
+$\hat a_n$ enthält alles Bekannte (Werte am Schrittanfang und die äußere Anregung am Schrittende), $d_n$ ist der
+Koeffizient $D$ geteilt durch die generalisierte Masse, $\mathbf{y}_n$ der Ansatzvektor. Die Federverformungen am
+Schrittende sind $s_{i+1} = s_0 + \mathbf{G}^T\mathbf{q}_{i+1}$. Setzt man das ein, bleibt ein kleines nichtlineares
+Gleichungssystem nur in den Federverformungen,
+
+$$
+\mathbf{s} - \hat{\mathbf{s}} + \mathbf{H}\,\mathbf{r}(\mathbf{s}) = \mathbf{0}, \qquad
+\mathbf{H} = \mathbf{G}^T\,\mathrm{diag}(d_n)\,\mathbf{G} ,
+$$
+
+das mit Newton gelöst wird (Jacobimatrix $\mathbf{I} + \mathbf{H}\,\mathrm{diag}(c_{T,j} - c_j)$, mit
+Liniensuche). Seine Größe ist die Anzahl der nichtlinearen Federn, deshalb ist FNA schnell. Konvergiert ein Schritt
+nicht, wird er halbiert, höchstens bis $\Delta t/64$. Nach jedem Schritt werden die Federzustände bestätigt
+(Hysterese, Versagen, Ausfall). Bei M-N-Interaktion wird die Normalkraft an der Feder aus demselben Ansatz
+mitgeführt.
+
+**Ausgangszustand.** Ist eine Kombination als Ausgangszustand gewählt, wird sie zuerst nichtlinear statisch
+gerechnet (Kapitel 15). Die Federn starten mit ihrer Verformung $s_0$ und ihrem Zustand aus der Statik, die
+Pseudokräfte beziehen sich auf den Unterschied dazu.
+
+**Dissipierte Energie.** Für jede Feder gibt d2beam die in Hysterese verbrauchte Arbeit an, die gesamte Arbeit
+abzüglich der am Ende elastisch gespeicherten:
+
+$$
+E_{hyst} = \int F\,ds - \frac{F_{Ende}^2 - F_0^2}{2\,c} .
+$$
+
+**Grenzen.** Theorie II. Ordnung gibt es im Zeitverlauf nicht. Starre Lager mit Ausfall bleiben im Zeitverlauf
+starr, weil die sehr steifen Zusatzvektoren das System schlecht konditionieren würden; nimm dort eine Knotenfeder
+mit realistischer Steifigkeit.
 
 # Anhang A: Nachrechnung mit SymPy {-}
 
@@ -1938,6 +2507,14 @@ Skripte liegen im Quellcode von d2beam auf GitHub im Ordner `doku/theorie/sympy`
 - `vorverformung.py`: Ersatzlasten der parabelförmigen Stabvorverformung gegen die konsistente Herleitung.
 - `dynamik_konvergenz.py`: Eigenfrequenzen des Einfeldträgers in Abhängigkeit von der Elementteilung.
 - `drehmasse.py`: Drehträgheitsmatrix aus den Ansatzfunktionen.
+- `federgelenk_Ke_normal.py`, `federgelenk_Ke_quer.py`, `federgelenk_Ke_moment.py`: Elementsteifigkeitsmatrix
+  mit Federgelenk ($\mathbf{K}_e = \mathbf{T}^T\mathbf{k}\,\mathbf{T}$ mit der Feder als zusätzlicher Zeile)
+  symbolisch.
+- `federgelenk_kontrolle_moment.py`, `federgelenk_kontrolle_quer.py`: Kragarm mit Momenten- bzw. Querkraftfeder,
+  Stabwinkel 30° und starrem Ende gegen die Handformel.
+- `fliessgelenk.py`: Fließgelenke als elastisch-plastische Momentenfedern, Laststeigerung von Ereignis zu
+  Ereignis und Zustandsiteration, Traglastfaktoren 9 (Einzellast) und 16 (Gleichstreckenlast).
+- `nigam_jennings.py`: Koeffizienten der Nigam-Jennings-Rekursion gegen die geschlossene Lösung.
 
 Zusätzlich rechnet ein App-Test (`scripts/apptest/`) Testmodelle in der App selbst und vergleicht die Ergebnisse
 mit Handrechnungen und exakten Lösungen.
@@ -1963,4 +2540,19 @@ Massenmatrizen.
 
 \[7\] McGuire, W.; Gallagher, R. H.; Ziemian, R. D.: Matrix Structural Analysis. 2. Auflage, Wiley, 2000.
 Behandelt starre Enden und Gelenke (über Kondensation).
+
+\[8\] Nigam, N. C.; Jennings, P. C.: Calculation of Response Spectra from Strong-Motion Earthquake Records.
+Bulletin of the Seismological Society of America 59 (1969), Nr. 2, S. 909–922.
+
+\[9\] Wilson, E. L.: Three-Dimensional Static and Dynamic Analysis of Structures. 3. Auflage, Computers and
+Structures, Inc., Berkeley, 2002. Kapitel „Fast Nonlinear Analysis“.
+
+\[10\] Chopra, A. K.: Dynamics of Structures. Pearson. Abschnitt 5.2 mit den Koeffizienten der Rekursion für
+stückweise lineare Anregung.
+
+\[11\] Masing, G.: Eigenspannungen und Verfestigung beim Messing. Proceedings of the 2nd International Congress of
+Applied Mechanics, Zürich, 1926.
+
+\[12\] Takeda, T.; Sozen, M. A.; Nielsen, N. N.: Reinforced Concrete Response to Simulated Earthquakes. Journal of
+the Structural Division, ASCE 96 (1970), Nr. ST12, S. 2557–2573.
 :::
