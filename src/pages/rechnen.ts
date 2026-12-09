@@ -5580,6 +5580,40 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             if (p.einbau !== 'soll') {
                 const neu_set = new Set(neu_el)
                 const staebe = bau_eingabestaebe.filter((st) => st.elemente.some((ie) => neu_set.has(ie)))
+                const neue_lage = (n: number, v: [number, number]) => versch.set(n, [v[0], p.einbau === 'lage' ? 0.0 : v[1]])
+                // Ketten aus Eingabestäben über neue Knoten (Knoten an genau zwei der neuen Eingabestäbe) zwischen zwei
+                // bekannten Knoten, z. B. ein Riegel aus zwei Stäben mit neuem Mittelknoten: entlang der ganzen Kette
+                // interpolieren, sonst folgte der Mittelknoten nur dem zuerst gefundenen Ende
+                const an_knoten = new Map<number, typeof staebe>()
+                for (const st of staebe) for (const n of [st.knoten[0], st.knoten[st.knoten.length - 1]]) {
+                    if (!an_knoten.has(n)) an_knoten.set(n, [])
+                    an_knoten.get(n)!.push(st)
+                }
+                const ab = (st: (typeof staebe)[number], n: number) => st.knoten[0] === n ? [...st.knoten] : [...st.knoten].reverse()
+                for (const st0 of staebe) {
+                    for (const anfang of [st0.knoten[0], st0.knoten[st0.knoten.length - 1]]) {
+                        if (!versch.has(anfang)) continue
+                        const kette = ab(st0, anfang)
+                        let cur = kette[kette.length - 1], prev = st0, laenge = 1
+                        while (!versch.has(cur) && laenge < staebe.length) {
+                            const an = an_knoten.get(cur) ?? []
+                            if (an.length !== 2) break
+                            const st = an[0] === prev ? an[1] : an[0]
+                            kette.push(...ab(st, cur).slice(1))
+                            cur = kette[kette.length - 1]; prev = st; laenge++
+                        }
+                        if (laenge < 2 || !versch.has(cur)) continue
+                        const va = versch.get(anfang)!, vb = versch.get(cur)!
+                        const s: number[] = [0.0]
+                        for (let i = 1; i < kette.length; i++) s.push(s[i - 1] + Math.hypot(node[kette[i]].x - node[kette[i - 1]].x, node[kette[i]].z - node[kette[i - 1]].z))
+                        const ges = s[kette.length - 1]
+                        for (let i = 1; i < kette.length - 1; i++) {
+                            if (versch.has(kette[i])) continue
+                            const t = ges > 0.0 ? s[i] / ges : 0.0
+                            neue_lage(kette[i], [(1 - t) * va[0] + t * vb[0], (1 - t) * va[1] + t * vb[1]])
+                        }
+                    }
+                }
                 for (let runde = 0, weiter = true; weiter && runde <= staebe.length; runde++) {
                     weiter = false
                     for (const st of staebe) {
@@ -5596,7 +5630,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                                 const t = s[kn.length - 1] > 0.0 ? s[i] / s[kn.length - 1] : 0.0
                                 v = [(1 - t) * va[0] + t * vb[0], (1 - t) * va[1] + t * vb[1]]
                             } else v = (va ?? vb)!
-                            versch.set(kn[i], [v[0], p.einbau === 'lage' ? 0.0 : v[1]])
+                            neue_lage(kn[i], v)
                             weiter = true
                         }
                     }

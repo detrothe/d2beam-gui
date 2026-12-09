@@ -1181,6 +1181,11 @@ def sym_eg(z, k, el_r):
     return tabellenwert(z, k, 'Stabendkräfte', '3', 3) - tabellenwert(z, k, 'Stabendkräfte', str(el_r), 6)
 def sym_fuss(z, k):
     return tabellenwert(z, k, 'Lagerreaktionen', '1', 3) + tabellenwert(z, k, 'Lagerreaktionen', '2', 3)
+def sym_og(z, k, el_m):
+    # Querkraft in Riegelmitte des OG (Ende des Stabes el_m): 0 bei Symmetrie. Die neuen Knoten des OG-Riegels liegen
+    # beim Einbau „folgt“ zwischen den verschobenen Stielköpfen (interpoliert); folgten sie nur dem linken Stielkopf,
+    # wäre der rechte Teil kürzer und trüge weniger (vorher -0,10 kN)
+    return tabellenwert(z, k, 'Stabendkräfte', str(el_m), 5)
 def sym_az(z, k):
     return tabellenwert(z, k, 'Lagerreaktionen', '1', 2) - tabellenwert(z, k, 'Lagerreaktionen', '2', 2)
 for _m, _el_r, _liste in (
@@ -1204,6 +1209,9 @@ for _m, _el_r, _liste in (
         PRUEFUNGEN.append((_m, f'K{_k}: Symmetrie EG-Riegel Ecke links - rechts', 0.0, 0.011, lambda z, k=_k, e=_el_r: sym_eg(z, k, e)))
         PRUEFUNGEN.append((_m, f'K{_k}: Symmetrie Fußmomente', 0.0, 0.011, lambda z, k=_k: sym_fuss(z, k)))
         PRUEFUNGEN.append((_m, f'K{_k}: Symmetrie Auflagerkräfte Az', 0.0, 0.011, lambda z, k=_k: sym_az(z, k)))
+        if _k == 6:
+            PRUEFUNGEN.append((_m, f'K{_k}: Symmetrie OG-Riegel, Querkraft in Feldmitte', 0.0, 0.011,
+                               lambda z, k=_k, e=(7 if _el_r == 4 else 10): sym_og(z, k, e)))
 
 
 # t32: Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen (Stufe 6b): Dynamik mit dem System am Ende der

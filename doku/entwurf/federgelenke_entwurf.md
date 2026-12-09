@@ -711,7 +711,10 @@ des Stabs:
 | **folgt** | $u_{x,akt}$ und $u_{z,akt}$ vom Bezugsknoten | SOFiSTiK „in Ausgangslage“ | Fertigteile und Stahlbau mit fester Werkstattlänge |
 
 Bezugsknoten ist der Altknoten am selben Eingabestab (bei Elementteilung folgen alle inneren Knoten mit). Hat ein
-neuer Knoten keinen Altknoten am Eingabestab, gilt Soll. Ausgegeben wird bei allen Knoten die Verschiebung gegenüber
+neuer Knoten keinen Altknoten am Eingabestab, gilt Soll. Liegen neue Knoten in einer Kette aus mehreren neuen Eingabestäben zwischen
+zwei Altknoten (Knoten an genau zwei der neuen Eingabestäbe, z. B. Riegel aus zwei Stäben mit neuem Mittelknoten),
+wird ihre Verschiebung entlang der ganzen Kette linear interpoliert (9. Dezember 2026; vorher folgte der Mittelknoten
+nur dem zuerst gefundenen Ende, der Riegel wurde unsymmetrisch, Test t30i). Ausgegeben wird bei allen Knoten die Verschiebung gegenüber
 der Sollgeometrie, also einschließlich $\mathbf u_{akt}$.
 
 Folgen, die man kennen muss (Masterarbeit 5.3 und 5.4): Mit „Soll“ entsteht je Geschoss ein Knick in den
