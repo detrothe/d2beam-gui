@@ -1,0 +1,553 @@
+---
+title: "Entwurf: Schichtenstab (Stahlbeton) in d2beam"
+subtitle: "Stand 9. Dezember 2026 (offset ergänzt) – Planung mit linearem Material, noch nichts gecodet"
+lang: de
+---
+
+# Ziel und Herkunft
+
+d2beam bekommt ein zweites Stabelement neben dem Timoshenko-Stab: einen **Bernoulli-Stab mit geschichtetem
+Querschnitt und Bewehrungslagen**. Später soll er Stahlbeton nichtlinear rechnen können (Modell 3 aus s3d: Beton nach
+EC 2, Betonstahl bilinear, Tension Stiffening). Die Planung beginnt mit **linearem Material**. Alles, was für die
+nichtlineare Rechnung später gebraucht wird, wird von Anfang an so angelegt, dass es nur ergänzt werden muss.
+
+Vorlage ist das Fortran-Element D2BEAM aus s3d (`vorlagen/d2beam/`, `vorlagen/Modelle/`, Folien
+`~/h_da/FEM/d2beam in s3d.pdf`).
+
+## Bereits entschieden (9. Dezember 2026)
+
+- Übernommen werden die Elementansätze, der Schichtenquerschnitt, die Bewehrungslagen und später nur Modell 3. Die
+  zyklischen Modelle wurden zuletzt nicht mehr benutzt.
+- Gelenke, Federgelenke und starre Stabenden kommen aus dem jetzigen d2beam, nicht aus dem Fortran-Code.
+- Vordehnung, Kriechen und Schwinden aus Fortran werden nicht übernommen. Sie werden später neu durchdacht.
+- s3d hat echte, für den Anwender unsichtbare Knoten erzeugt. In d2beam werden daraus Freiheitsgrade, die dem Element
+  gehören (wie heute der Gelenkfreiheitsgrad $\Delta_G$).
+- Das Element „4“ (art = 0) soll bei linearem Material Trapezlasten exakt liefern.
+- Die Bewehrung kann sich entlang des Stabes ändern (Stütze anders als Feld). Sie wird separat eingegeben und wie
+  eine Streckenlast mit Anfang und Ende auf Stäbe gelegt.
+
+# Mechanik
+
+## Kinematik
+
+Bezugsachse ist die Stabachse, auf der Lager und Lasten liegen. Ihr Abstand von der Oberkante ist `offset`. Mit $z$
+von der Bezugsachse nach unten:
+
+$$
+\varepsilon(x,z) = u'(x) - z\,w''(x) \;\big(+\tfrac12\,w'(x)^2 \text{ bei Th. II. O., von Kármán}\big)
+$$
+
+Die Dehnung einer Schicht hängt also an **einer** Ableitung von $u$ und an **zwei** Ableitungen von $w$. Damit
+Längsdehnung $\varepsilon_0 = u'$ und Krümmung $\kappa = -w''$ denselben Polynomgrad haben, muss $w$ einen Grad
+höher sein als $u$.
+
+## Elementansätze
+
+| Element | Freiheitsgrade | $u$ | $w$ | $\varepsilon_0$ | $\kappa$ | exakt bei linearem Material für |
+|---|---|---|---|---|---|---|
+| 2 | 6 | $x$ | $x^3$ | konst. | linear | Knotenlasten |
+| „3“ | 9 (innen: $u$ bei ⅓ und ⅔, $w$ in der Mitte) | $x^3$ | $x^4$ | quadr. | quadr. | konstante Last $q$, Trapezlast $n$ |
+| „4“, art = 0 | 12 (innen: $u, w$ bei ¼, ½, ¾) | $x^4$ | $x^6$ | kub. | $x^4$ | **Trapezlast** $q$ und $n$ |
+| 4, art = 1 | 12 (innen: $u, w, \varphi$ bei ⅓, ⅔) | $x^3$ | $x^7$ | quadr. | $x^5$ | Trapezlast $q$ und $n$ |
+
+Bei einer Trapezlast ist die exakte Biegelinie ein Polynom 5. Grades ($EI\,w'''' = q$ linear) und die exakte
+Längsverschiebung ein Polynom 3. Grades. „4“ enthält beide, also liefert die Finite-Elemente-Lösung die exakte
+Lösung. Das gilt nur, solange Querschnitt und Last im Element glatt sind, siehe Abschnitt „Segmente“.
+
+Ansatzfunktionen (Ableitungen $u'$, $w''$, $w'$, $w$) aus `ffktb1.f90` (`ffktb1`, `ffktw1`, `ffktN1`). Sie werden
+beim Übertragen mit sympy nachgerechnet (Interpolationsbedingungen an den Knoten).
+
+## Numerische Integration entlang des Stabes
+
+Gauss mit $n$ Punkten integriert Polynome bis Grad $2n-1$ exakt, Lobatto bis $2n-3$. Lobatto hat Punkte an den
+Enden (Spannungen am Stabanfang und -ende).
+
+| Element | Grad von $\kappa^2$ in $\mathbf K$ | Gauss mindestens | Lobatto mindestens |
+|---|---|---|---|
+| 2 | 2 | 2 | 3 |
+| „3“ | 4 | 3 | 4 |
+| „4“, art = 0 | 8 | 5 | 6 |
+| 4, art = 1 | 10 | 6 | 7 |
+
+**Vorschlag:** Voreinstellung „4“, art = 0 mit 6 Lobatto-Punkten (wie in s3d), einstellbar je Stab. Bei weniger
+Punkten als nötig gibt es einen Hinweis.
+
+## Integration über die Querschnittshöhe
+
+Wie in s3d: Der Querschnitt ist ein symmetrisches Polygon aus Zeilen $(b_i, \bar z_i)$, von oben nach unten. Zwischen
+zwei Zeilen wird eine Zwischenschicht gelegt und mit Simpson integriert. Bei linear veränderlicher Breite und linearer
+Dehnung ist das exakt, für lineares Material reichen also die Polygonpunkte. Ein Sprung im Querschnitt sind zwei
+Zeilen mit gleichem $\bar z$.
+
+Die Bewehrung wird als Punktflächen $A_{s,j}$ in der Höhe $\bar z_j$ addiert. Wie in s3d wird an dieser Stelle der
+Beton mit $A_{s,j}$ abgezogen (Nettoquerschnitt). Bei linearem Material ergibt das die ideellen Werte mit
+$(E_s - E_c)\,A_s$.
+
+Bei linearem Material sind damit $EA$, $ES$ (Kopplung bei Bezugsachse ≠ ideeller Schwerpunkt) und $EI$ je Segment
+konstant. Trotzdem wird schon in Stufe 2 über die Schichten integriert (Spannung je Schicht), damit der Weg zur
+nichtlinearen Rechnung derselbe ist.
+
+## Segmente: unsichtbare Unterteilung im Element
+
+Ändert sich die Bewehrung mitten im Stab, springen $EA$, $ES$ und $EI$. Dann ist die exakte Lösung kein Polynom mehr,
+und die numerische Integration über einen Sprung hinweg ist ungenau. Dasselbe gilt für Einzellasten und für Anfang
+und Ende einer Teilstreckenlast.
+
+**Vorschlag:** Der Schichtenstab teilt sich intern in **Segmente**. Grenzen liegen an jedem Bewehrungswechsel, an
+jeder Einzellast und an jedem Anfang und Ende einer Teilstreckenlast. Jedes Segment hat den gewählten Ansatz („4“
+usw.). An den Segmentgrenzen liegen $u, w, \varphi$ als Freiheitsgrade, die dem Element gehören (über `incr_neq()`,
+wie $\Delta_G$). Für dich als Anwender bleibt es ein Stab:
+
+- keine zusätzlichen Knoten im System, kein Eingriff in die Elementteilung,
+- Ausgabe zusammenhängend je Stab,
+- bei linearem Material und „4“ exakt für Trapez- und Teilstreckenlasten, Einzellasten und abgestufte Bewehrung.
+
+Das entspricht den unsichtbaren Knoten aus s3d, nur innerhalb des Elements.
+
+# Eingabe
+
+## Materialien
+
+Liste wie die Federkennlinien, je Eintrag Name und Typ.
+
+- **Beton:** $E_{cm}$, Wichte; für später schon im Dialog: $f_{cm}$, $f_{ctm}$, $\varepsilon_{c1}$, $\varepsilon_{cu1}$.
+  Eingabehilfe: Festigkeitsklasse wählen → Werte nach EC 2 Tab. 3.1 eintragen.
+- **Betonstahl:** $E_s$; für später $f_y$, $f_t$, $\varepsilon_{u}$. Eingabehilfe B500B.
+
+In Stufe 1 und 2 werden nur $E$ und Wichte benutzt. Die übrigen Felder sind ausgegraut mit Hinweis „erst bei
+nichtlinearer Berechnung“.
+
+## Schichtenquerschnitt
+
+Neuer Querschnittstyp „Schichten“ in der Querschnittsliste (das Dialog-Gerüst `dr-dialog-layerquerschnitt.ts` ist
+schon da):
+
+- Tabelle $(b, \bar z)$ von oben nach unten [cm], Skizze daneben. Die Tabelle beschreibt nur die **Geometrie**
+  (Rechteck: 2 Zeilen, Plattenbalken: 4 Zeilen),
+- **feinere Unterteilung automatisch:** größte Schichtdicke [cm] bzw. Mindestzahl der Schichten. In s3d hat man dafür
+  Zeilen mit gleicher Breite eingegeben (Rechteck 20/40 mit 9 Zeilen alle 5 cm). Bei linearem Material ist das egal,
+  nichtlinear bestimmt es die Risstiefe,
+- Betonmaterial,
+- `offset` [cm] = Abstand der Bezugsachse von der Oberkante, **leer = ideelle Schwerachse** (siehe nächster
+  Abschnitt),
+- Elementansatz und Anzahl der Integrationspunkte als Voreinstellung (je Stab überschreibbar),
+- Anzeige der Bruttowerte $A$, $I$, $z_s$ und der ideellen Werte mit der durchgehenden Bewehrung.
+
+Ein Stab mit einem Schichtenquerschnitt wird automatisch ein Schichtenstab.
+
+## Bezugsachse und `offset`
+
+Die Knoten des Systems liegen auf der Bezugsachse. Lager, Lasten, Gelenke und starre Enden wirken dort.
+
+**Fester `offset` (wie s3d):** Damit lassen sich vertikal versetzte Stäbe modellieren. Beispiel: Zwei Träger
+verschiedener Höhe mit bündiger Oberkante. Beide bekommen denselben `offset` von der Oberkante, die Systemlinie läuft
+gerade durch, und der Versatz der Schwerachsen erscheint im Element als Kopplung über $ES$. Das gilt genauso für
+Plattenbalken mit der Systemlinie in Plattenmitte oder für eine Voute in Stufen.
+
+**`offset` leer = ideelle Schwerachse:** Bei linearem Material sind $N$ und $M$ dann entkoppelt. Die Ergebnisse
+stimmen mit der klassischen Stabstatik mit ideellen Werten überein, das ist für Studierende wichtig. Weil sich die
+Bewehrung entlang des Stabes ändert, ändert sich aber auch der ideelle Schwerpunkt. Die Bezugsachse muss innerhalb
+eines Stabes eine Gerade sein. **Vorschlag:** Die ideelle Schwerachse wird mit Beton plus der Bewehrung bestimmt, die
+über die **ganze Stablänge** durchläuft. Gibt es keine durchgehende Bewehrung, zählt der Bruttobeton. In Segmenten mit
+Zulagen bleibt eine kleine Kopplung $ES \ne 0$, die das Element ohnehin richtig rechnet. Die gewählte Achse steht im
+Ausdruck.
+
+Zwei Stäbe mit verschiedener ideeller Schwerachse an einem Knoten werden so verbunden, dass ihre Bezugsachsen durch
+den Knoten gehen. Der Sprung der Schwerachse wird also nicht als Exzentrizität erfasst. Wer das will, gibt einen
+festen `offset` ein. Das steht als Hinweis im Dialog.
+
+**Mit starren Enden passt das zusammen:** Ein starres Ende liegt in Richtung der Bezugsachse (lokal $x$), der `offset`
+senkrecht dazu. Der Knoten wird über $\ell_a$ bzw. $\ell_e$ starr an den Anfang des elastischen Teils auf derselben
+Achse gekoppelt, danach rechnet das Element wie ohne starre Enden. Die Bewehrungsbereiche $x_a$, $x_e$ zählen ab dem
+elastischen Teil. Auch Gelenke und Federgelenke sitzen auf der Bezugsachse, ein Gelenk liegt also in Höhe der
+Systemlinie und nicht in Höhe einer bestimmten Faser. Eine Höhenlage des Gelenks (z. B. Betongelenk an der Unterkante)
+wäre ein exzentrischer Anschluss und ist nicht vorgesehen.
+
+## Bewehrungssätze
+
+Eigene Liste. Ein Bewehrungssatz ist ein Name plus Lagen:
+
+| Spalte | Bedeutung |
+|---|---|
+| $A_s$ [cm²] | Fläche der Lage; Eingabehilfe $n \times \varnothing$ |
+| $\bar z$ [cm] | Abstand von der Oberkante des Querschnitts (wie in s3d) |
+| Material | Betonstahl aus der Materialliste |
+
+Beispiele: „Feld unten 4 Ø 20“, „Stütze oben 6 Ø 16“, „Grundbewehrung oben 2 Ø 12“. Der Bewehrungssatz kennt den
+Querschnitt nicht. Derselbe Satz kann an verschiedenen Stäben und Stellen liegen. Liegt eine Lage außerhalb des
+Querschnitts eines Stabes, gibt es einen Fehler beim Rechnen.
+
+Nicht übernommen: die über die Stablänge quadratisch veränderliche Höhe $\bar z$ aus s3d. Die war für Spannglieder
+gedacht, und Vorspannung wird neu durchdacht.
+
+## Bewehrung auf Stäbe legen
+
+Wie eine Teilstreckenlast, aber ohne Lastfall:
+
+- Stäbe selektieren → Dialog „Bewehrung zuordnen“: Bewehrungssatz, $x_a$, $x_e$ [m], Bezug **Stabanfang** oder
+  **Stabende** (damit Stützbewehrung ohne Rechnen eingegeben werden kann: „vom Stabende 2,50 m“), $x_e = -1$: bis zum
+  Ende,
+- mehrere Zuordnungen an einem Stab **überlagern sich additiv** (Grundbewehrung über die ganze Länge plus Zulage an
+  der Stütze),
+- $x$ ab Beginn des elastischen Stabteils, wie bei den Streckenlasten (starre Enden haben keine Bewehrung).
+
+Darstellung im System: die Bewehrung als Linien parallel zur Stabachse an der Seite der Lage (oben/unten), mit Namen,
+ein- und ausschaltbar wie die Lasten.
+
+Bei der Elementteilung werden die Zuordnungen wie die Streckenlasten auf die Teilstäbe verteilt.
+
+## Wo eingegeben wird
+
+**Vorschlag:** ein neuer Tab **„Stahlbeton“** mit
+
+1. Materialien (Beton, Betonstahl),
+2. Bewehrungssätze,
+3. einer Übersichtstabelle aller Zuordnungen (Stab, Satz, $x_a$, $x_e$, Bezug), zum Kontrollieren und Ändern.
+
+Der Schichtenquerschnitt bleibt im Tab „Querschnitte“, weil Stäbe dort ihre Querschnitte bekommen. Das Zuordnen
+geschieht im Tab „System“ über die Selektion, wie bei den Elementlasten. Der Tab „Stahlbeton“ ist ausgeblendet, bis es
+einen Schichtenquerschnitt gibt.
+
+# Element
+
+## Klasse
+
+`CSchichtStab extends CElement` in `src/pages/schichtenstab.ts`, mit denselben Methoden wie der Timoshenko-Stab:
+`berechneElementsteifigkeitsmatrix`, `addiereElementsteifigkeitmatrix`, `berechneInterneKraefte`,
+`berechneElementlasten`, Schnittgrößen- und Verformungsausgabe, Massenmatrix.
+
+- **Freiheitsgrade:** 6 Endfreiheitsgrade, dann je Segment die inneren, dann die Segmentgrenzen, dann wie heute die
+  Gelenkfreiheitsgrade. Alle nicht-Knoten-Freiheitsgrade über `incr_neq()`.
+- **Gelenke, Federgelenke, starre Enden:** Der Code dafür wird aus `timoshenko_beam.ts` in einen gemeinsamen Baustein
+  herausgezogen ($\mathbf T_U$, Gelenkfreiheitsgrade $\Delta_G$, `gelenkfedern`, $\ell_a$, $\ell_e$). Er wirkt nur auf
+  die 6 Endfreiheitsgrade, die inneren Freiheitsgrade laufen durch. Der Timoshenko-Stab benutzt danach denselben
+  Baustein; seine App-Tests müssen unverändert durchlaufen.
+- **Residuum von Anfang an:** `berechneInterneKraefte` integriert $\int \mathbf B^T \sigma\, dA\, dx$ über
+  Integrationspunkte und Schichten, auch bei linearem Material. Die Steifigkeit integriert
+  $\int \mathbf B^T E_t \mathbf B\, dA\, dx$. Für lineares Material ist $E_t = E$.
+- **Materialschnittstelle:** je Integrationspunkt und Schicht bzw. Lage ein Zustandsobjekt:
+  `spannung(eps) → { sigma, Et }`, `bestaetigen()`, `zuruecksetzen()`. In Stufe 2 gibt es nur `LinearElastisch`. In
+  Stufe 4 kommt Modell 3 dazu, ohne dass das Element sich ändert. Das ist dasselbe Muster wie bei den Federgesetzen.
+
+## Lasten in der ersten Ausbaustufe
+
+| Last | Umsetzung |
+|---|---|
+| Trapez- und Teilstreckenlast (alle Richtungsarten) | konsistent über $w$ bzw. $u$ integriert, Segmentgrenzen an $x_a$, $x_e$ |
+| Einzellast, Einzelmoment im Stab | Segmentgrenze an der Stelle |
+| Temperatur ($\Delta T$, $\Delta T_{oben-unten}$) | Dehnung je Schicht $\alpha_T\,T(z)$, natürlich im Schichtenmodell |
+| Eigengewicht | aus Fläche und Wichte |
+| Knotenlasten, vorgegebene Knotenverformungen, Vorverformungen | wie bisher |
+| Vorspannung, Spannschloss | **noch nicht**, wird mit Vordehnung neu durchdacht → Fehlermeldung |
+
+## Ausgabe
+
+- $N$, $M$ über den Stab aus den Integrationspunkten bzw. exakt aus der Biegelinie; $V$ aus dem Gleichgewicht
+  (Bernoulli: keine Schubverformung, kein Querkraftversagen – im Hinweis für Studierende sagen),
+- Verformungen $u$, $w$ aus den Ansatzfunktionen,
+- Spannungsverteilung über die Höhe an einer wählbaren Stelle $x$: Beton je Schicht, Stahl je Lage,
+- Randspannungen oben/unten entlang des Stabes (wie die Normalspannungen seit V3.4.1),
+- Bewehrung und ideelle Querschnittswerte je Segment im Textausdruck und im PDF,
+- wie in s3d (Ergebnisbaum „D2BEAM“): Spannung und Dehnung im Querschnitt bzw. in der Bewehrung, später Risse
+  (Risstiefe als Striche an den Integrationspunkten) und Bettung.
+
+# Normalkraft bei stark gerissenem Querschnitt
+
+## Beobachtung aus s3d
+
+Bei stark gerissenen Querschnitten war die Normalkraft mit großen Fehlern behaftet.
+
+## Ursache
+
+Im Weggrößenelement kommen $\varepsilon_0 = u'$ und $\kappa = -w''$ aus den Ansätzen. Die Normalkraft im
+Integrationspunkt ist
+
+$$
+N(x) = \int_A \sigma\,dA = EA_t(x)\,\varepsilon_0(x) - ES_t(x)\,\kappa(x) .
+$$
+
+Ungerissen und mit Bezugsachse im Schwerpunkt ist $ES_t \approx 0$, dann hängt $N$ nur an $\varepsilon_0$. Reißt der
+Querschnitt, wandert die Nulllinie weit von der Bezugsachse weg: $ES_t/EA_t = e$ wird groß (bei 40 cm Höhe leicht
+10–15 cm) und ändert sich mit $x$, weil die Risstiefe sich ändert. Für ein konstantes $N$ (z. B. $N = 0$ im
+Biegeträger) müsste dann
+
+$$
+\varepsilon_0(x) = \frac{N + ES_t(x)\,\kappa(x)}{EA_t(x)}
+$$
+
+sein, also eine gebrochen rationale Funktion. Kein Polynomansatz für $u$ kann das darstellen. Der Rest erscheint als
+Fehler $\Delta N \approx EA_t\,e\,\Delta\kappa$. Das ist in der Größenordnung der Stahlzugkraft $M/z$, also nicht
+klein. Die höheren Ansätze („3“, „4“) verkleinern den Fehler, beseitigen ihn aber nicht. Die Knotenkräfte stimmen im
+Mittel trotzdem (schwaches Gleichgewicht), deshalb war $N$ aus den Stabendkräften in Ordnung, $N$ aus den
+Integrationspunkten nicht.
+
+Schlimmer als die falsche Ausgabe ist: Der **Zustand im Querschnitt** (Risstiefe, Stahlspannung) wird mit dem falschen
+$N$ bestimmt. Ein Biegeträger rechnet im Integrationspunkt mit scheinbarem Druck oder Zug.
+
+Bei **linearem Material** tritt das nicht auf, solange $EA$ und $ES$ je Segment konstant sind. Dann ist die exakte
+Lösung ein Polynom und „4“ trifft sie. Es betrifft also erst Stufe 4. Die Elementformulierung muss aber jetzt
+festgelegt werden.
+
+## Möglichkeiten
+
+**(a) Nur die Ausgabe aus dem Gleichgewicht.** $N$, $V$, $M$ aus den Stabendkräften und den Lasten, wie
+`use_gleichgewichtSG` beim Timoshenko-Stab. Das ist einfach, ändert aber nichts am falschen Zustand im Querschnitt.
+Es wird in jedem Fall gemacht, reicht allein aber nicht.
+
+**(b) Gemischt: Normalkraft als eigene Unbekannte (Vorschlag).** Die Biegung bleibt weggrößenbasiert ($w$, „4“). Die
+Normalkraft $\bar N$ wird je Segment eine eigene Unbekannte, konstant bzw. mit dem Verlauf aus den Längslasten. In
+jedem Integrationspunkt wird $\varepsilon_0$ nicht aus $u'$ genommen, sondern aus der Querschnittsbedingung
+$N_{QS}(\varepsilon_0, \kappa) = \bar N$ bestimmt (eine Gleichung, Newton im Querschnitt). Die Verträglichkeit mit $u$
+gilt im Mittel: $\int (u' + \tfrac12 w'^2 - \varepsilon_0)\,dx = 0$. Linearisiert gilt mit der Querschnittstangente
+$[k_{11}, k_{12}; k_{12}, k_{22}]$:
+
+$$
+d\varepsilon_0 = \frac{d\bar N - k_{12}\,d\kappa}{k_{11}}, \qquad
+dM = \frac{k_{12}}{k_{11}}\,d\bar N + \Big(k_{22} - \frac{k_{12}^2}{k_{11}}\Big)\,d\kappa .
+$$
+
+$\bar N$ wird im Element herauskondensiert. Nach außen hat das Element dieselbe Schnittstelle (Endfreiheitsgrade, $\mathbf
+K$, $\mathbf R$, $\mathbf K_\sigma$ mit $\bar N$). $N$ ist exakt im Gleichgewicht, die Risstiefe stimmt.
+$\mathbf K_\sigma$ und Th. II. O. (Art A und B) bleiben wie geplant. Die inneren $u$-Freiheitsgrade der Ansätze
+„3“/„4“ werden dann überflüssig. Es bleiben nur die $w$-Freiheitsgrade. Dadurch verschwindet auch das Membranlocking
+bei Art B. Bei linearem Material liefert (b) dieselben Ergebnisse wie das reine Weggrößenelement. Das ist ein guter
+Test.
+
+**(c) Kraftgrößenelement (Flexibilitätselement).** $N$ und $M$ werden aus dem Gleichgewicht interpoliert ($N$ konstant,
+$M$ aus Endmomenten plus Lastanteil). Damit ist das Gleichgewicht im Stab exakt, und ein Element je Stab reicht. Das
+ist die in der Literatur übliche Lösung für Stahlbeton-Faserelemente (Spacone, Filippou, Taucer 1996; Vergleich der
+Formulierungen bei Alemdar & White 2005). Nachteile: eine Iteration im Element (Zustandsbestimmung), und Th. II. O.
+im Stab ist aufwendiger (meist Korotation mit Unterteilung). $\alpha_{cr}$ und die Art A wie beim Timoshenko-Stab
+passen schlechter. Bei Entfestigung (abfallender Ast) braucht es eine Regularisierung.
+
+Empfehlung: (a) immer, dazu (b). (c) bleibt im Blick, falls (b) bei Entfestigung nicht reicht. Die
+Materialschnittstelle (Zustand je Integrationspunkt und Schicht) ist für alle drei Wege dieselbe.
+
+# Theorie II. Ordnung: zwei Arten
+
+## Was der Fortran-Code macht
+
+`beam2.f90` rechnet von Kármán: $\varepsilon = u' - z\,w'' + \tfrac12 w'^2$, Residuum mit
+$(\mathbf b + w'\,\mathbf b_w)\,\sigma$. `beam1.f90` integriert zwar $\mathbf K_\sigma$ aus den Schichtspannungen,
+addiert sie aber sofort zu $\mathbf K$. Für eine Eigenwertaufgabe steht sie nicht getrennt zur Verfügung, $\alpha_{cr}$
+lässt sich also nicht berechnen. Außerdem fehlt in $\mathbf K$ der verschiebungsabhängige Anteil (mit $w'\,\mathbf b_w$).
+Die Tangente ist deshalb nicht konsistent. Das Ergebnis stimmt trotzdem, weil das Residuum richtig ist, nur die
+Konvergenz ist langsamer.
+
+## Gemeinsamer Baustein: $\mathbf K_\sigma$ getrennt
+
+Da $w'$ nicht von $z$ abhängt, braucht $\mathbf K_\sigma$ nur die Normalkraft $N(x)$, nicht die einzelnen Schichten:
+
+$$
+\mathbf K_\sigma = \int_0^\ell N(x)\,\mathbf b_w\,\mathbf b_w^T\,dx, \qquad
+N(x) = \int_A \sigma\,dA \;(+\textstyle\sum A_s\,\sigma_s), \qquad \mathbf b_w: w' = \mathbf b_w^T\mathbf d .
+$$
+
+$N(x)$ kommt aus den Integrationspunkten und darf sich entlang des Stabes ändern (genauer als das konstante $N$ des
+Timoshenko-Stabes). Der Schichtenstab liefert $\mathbf K_\sigma$ über dieselben Methoden wie der Timoshenko-Stab
+(`berechneElementsteifigkeitsmatrix_Ksig`, `addiereElementsteifigkeitmatrix_ksig`). Damit funktionieren
+`eigenwertberechnung()`, $\alpha_{cr}$, Knickfiguren und die Schiefstellung aus der Knickfigur unverändert.
+
+## Art A: linearisiert, wie heute in d2beam (Voreinstellung bei linearem Material)
+
+- $\varepsilon = u' - z\,w''$ ohne $\tfrac12 w'^2$,
+- $\mathbf K = \mathbf K_0 + \mathbf K_\sigma(N)$ mit $N$ aus dem vorigen Schritt, Iteration über $N$ je Kombination wie
+  beim Timoshenko-Stab,
+- Zugnormalkraft wie beim Timoshenko-Stab nicht versteifend ($N > 0 \to 0$), damit gemischte Systeme gleich
+  behandelt werden,
+- $\alpha_{cr}$ aus $(\mathbf K_0 + \alpha\,\mathbf K_\sigma)\,\boldsymbol\phi = \mathbf 0$.
+
+Für Studierende ist das dieselbe Theorie wie in der Vorlesung und beim Timoshenko-Stab. Vergleichsrechnungen gehen
+direkt.
+
+## Art B: von Kármán, geometrisch nichtlinear (immer in `nonlinear()`)
+
+- $\varepsilon = u' - z\,w'' + \tfrac12 w'^2$, $\;\mathbf b_{nl} = \mathbf b + w'\,\mathbf b_w$,
+- Residuum $\int \mathbf b_{nl}^T\sigma\,dA\,dx$, Tangente
+  $\mathbf K_T = \int \mathbf b_{nl}^T E_t\,\mathbf b_{nl}\,dA\,dx + \mathbf K_\sigma$ (konsistent, anders als in Fortran),
+- Zug versteift, wie es von Kármán ergibt,
+- $\alpha_{cr}$ am erreichten Zustand: $(\mathbf K_T - \mathbf K_\sigma + \alpha\,\mathbf K_\sigma)\,\boldsymbol\phi = \mathbf 0$,
+  also Materialtangente plus Anfangsverschiebungsanteil gegen $\mathbf K_\sigma$. Bei linearem Material und kleinen
+  Verformungen ist das dasselbe $\alpha_{cr}$ wie bei Art A.
+
+Art B wird für Modell 3 gebraucht (Laststeigerung, Wegsteuerung, Traglast). Bei linearem Material ist sie wählbar,
+z. B. für Bögen oder Seile mit Zug.
+
+**Vorsicht Membranlocking:** Bei Art B ist $\tfrac12 w'^2$ von höherem Grad als $u'$ („4“: $w'^2 \sim x^{10}$,
+$u' \sim x^3$). Bei axial gehaltenen Stäben mit großen Durchbiegungen wird das Element dann zu steif. Abhilfe, falls
+die Tests es zeigen: den Anteil $\tfrac12 w'^2$ in $\varepsilon_0$ über das Segment bzw. auf den Grad von $u'$
+projizieren. Bei Art A tritt das nicht auf.
+
+## Auswahl
+
+Die Auswahl erscheint im Tab „Haupt“ neben Th. I./II. O. als „Th. II. O. linearisiert / geometrisch nichtlinear“ und
+gilt für alle Schichtenstäbe. Bei nichtlinearem Material gilt immer Art B. Timoshenko-Stäbe rechnen bei Art B
+weiter wie heute.
+
+# Ausblick: Verbund und Schlupf der Bewehrung im Riss
+
+Im Schichtenmodell haben Beton und Stahl in jeder Höhe dieselbe Dehnung (starrer Verbund). In Wirklichkeit gleitet
+der Stab im Riss gegenüber dem Beton (Schlupf $s$), die Verbundspannung $\tau_b(s)$ gibt zwischen den Rissen Kraft
+an den Beton ab. Daraus folgen Tension Stiffening, Rissbreite und Rissabstand. Modelle, nach Aufwand geordnet:
+
+**V0: Verschmiert über die Krümmung (EC 2 7.4.3).** $\kappa = \zeta\,\kappa_{II} + (1-\zeta)\,\kappa_I$ mit
+$\zeta = 1 - \beta\,(\sigma_{sr}/\sigma_s)^2$. Wirkt auf den ganzen Querschnitt, nicht auf die Schicht. Gut für
+Durchbiegungen im Gebrauchszustand, passt aber schlecht zum Schichtenmodell.
+
+**V1: Zuggurtmodell als Stahlkennlinie der Lage (Vorschlag für Modell 3).** Zuggurtmodell (Tension Chord Model,
+Marti, Alvarez, Kaufmann & Sigrist 1998): Verbundspannung starr-plastisch, $\tau_{b0} = 2 f_{ctm}$ solange der Stahl
+elastisch ist, $\tau_{b1} = f_{ctm}$ nach dem Fließen. Damit ist die Verteilung der Stahlspannung zwischen zwei Rissen
+geschlossen lösbar. Daraus ergibt sich für jede Lage eine Beziehung zwischen mittlerer Stahldehnung $\varepsilon_{sm}$
+(die geht in die Kinematik) und Stahlspannung im Riss $\sigma_{sr}$ (die geht ins Gleichgewicht):
+
+- Eingaben je Lage: $A_s$, $\varnothing$ (aus der Eingabehilfe $n \times \varnothing$), wirksame Zugzone $A_{c,eff}$
+  (aus $h_{c,eff}$ wie in Fortran), Rissabstand aus $\varnothing/\rho_{eff}$ (Bandbreite $\lambda = 0{,}5 \dots 1$),
+- Beton in den Schichten nach dem Riss $\sigma = 0$. **Tension Stiffening ist dann genau einmal drin**, nämlich in der
+  Stahlkennlinie. Das löst die Doppelzählung aus Fortran (Entfestigung im Beton plus `Stahl_TS`),
+- Ausgabe: $\sigma_{sr}$ im Riss, Rissbreite $w = s_{rm}\,(\varepsilon_{sm} - \varepsilon_{cm})$, Vergleich mit EC 2
+  7.3.4. Für die Lehre ist das sehr anschaulich,
+- auch das Fließen und Reißen des Stahls im Riss wird richtig erfasst (der Stahl fließt im Riss früher, als die
+  mittlere Dehnung zeigt).
+
+**V2: Schlupf am Stabende (strain penetration) als Federgelenk.** An Einspannungen und Rahmenecken zieht sich die
+Bewehrung aus dem Anschlussbauteil heraus. Das gibt eine zusätzliche Endverdrehung
+$\theta_{slip} = s_{End}/(d - x)$. Der Schlupf folgt aus einer Verbundannahme im Verankerungsbereich (z. B. konstante
+Verbundspannung oder Verbundgesetz nach Model Code 2010, Zhao & Sritharan 2007). Daraus wird automatisch eine
+$M$-$\theta$-Kennlinie berechnet und als **Federgelenk** an das Stabende gelegt. Die Infrastruktur dafür gibt es schon.
+
+**V3: Diskreter Verbund mit eigenem Stahlfreiheitsgrad.** Jede Lage bekommt eine eigene Längsverschiebung
+$u_s(x)$ neben der Betonverschiebung, verbunden über ein Verbundgesetz $\tau_b(s)$ (Model Code 2010 bzw.
+Eligehausen, Popov & Bertero 1983, mit zyklischer Schädigung). Im Stab z. B. bei Monti & Spacone 2000. Das sind
+zusätzliche Freiheitsgrade, die dem Element gehören, also technisch möglich. Sinnvoll ist es aber erst, wenn auch die
+Risse einzeln (diskret) abgebildet werden. Eher Forschung, für d2beam vorerst nicht vorgesehen.
+
+Für die Architektur folgt daraus: Die Materialschnittstelle der Stahllage bekommt Zugriff auf Querschnittsdaten
+($\varnothing$, $A_{c,eff}$, $f_{ctm}$), und der Bewehrungssatz speichert $\varnothing$ je Lage, nicht nur $A_s$.
+
+# Ausblick: Schub und schräge Risse
+
+Das Bernoulli-Schichtenmodell kennt nur $\sigma_x$. Risse stehen darum immer senkrecht zur Stabachse, Querkraft
+verformt nichts, und Querkraftversagen gibt es nicht. Schräge Risse brauchen in jeder Schicht einen **ebenen
+Verzerrungszustand** $(\varepsilon_x, \varepsilon_z, \gamma_{xz})$ und ein zweiachsiges Betonmodell. Drei Ausbaustufen,
+jede für sich nützlich:
+
+## S1: Hauptspannungen und Rissrichtung als Nachlauf (einfach)
+
+Aus der Rechnung sind $\sigma_x(z)$ je Schicht und $V$ bekannt. Die Schubspannung folgt aus dem Gleichgewicht eines
+Stabstücks $dx$ (Schubfluss aus der Änderung der Schichtkräfte, $\tau(z)\,b(z) = -\int_{\text{oben}}^{z}
+\partial\sigma_x/\partial x\; b\,dz$). Im ungerissenen Zustand ist das $V S/(I b)$, im gerissenen Zustand folgt es
+automatisch der verschobenen Nulllinie. Daraus ergeben sich je Schicht die Hauptspannungen und ihre Richtung.
+
+- Grafik: Hauptspannungstrajektorien und dort, wo $\sigma_1 > f_{ct}$, ein Rissstrich **senkrecht zu $\sigma_1$**, also
+  schräg im Auflagerbereich,
+- keine Rückwirkung auf die Steifigkeit, also eine Anzeige, kein Modell. Für die Lehre sehr anschaulich.
+
+## S2: Schubfeder je Querschnitt (mittel)
+
+Timoshenko-Kinematik ($\gamma = w' - \varphi$) mit einer eigenen $V$-$\gamma$-Beziehung je Integrationspunkt
+(ungerissen $GA_s$, nach Schubrissbildung abgemindert, z. B. aus einem Fachwerkmodell mit Bügeln), unabhängig von
+$N$-$M$. Damit gibt es Schubverformungen und einen Querkraft-Grenzzustand, aber keine echte Wechselwirkung und keine
+Rissrichtung aus der Rechnung.
+
+## S3: Gekoppeltes Schichtenmodell mit zweiachsigem Beton (aufwendig)
+
+Jede Schicht bekommt $(\varepsilon_x, \gamma_{xz})$ aus der Kinematik. $\varepsilon_z$ wird je Schicht so bestimmt, dass
+die Querrichtung im Gleichgewicht ist ($\sigma_{z,c} + \rho_w\,\sigma_{sw} = 0$ mit Bügeln). Beton als verschmiertes
+Rissmodell mit drehenden Rissen, z. B. nach der Modified Compression Field Theory (Vecchio & Collins 1986). Der
+Risswinkel $\theta$ kommt aus der Rechnung, die Risse werden schräg, und Biegung und Querkraft wirken
+aufeinander. Vorbilder: Response-2000 (Bentz, Querschnittsebene) und Timoshenko-Schichtenelemente mit zweiachsigen
+Schichten (z. B. Mohr, Bairán & Marí 2010; Übersicht bei Ceresa, Petrini & Pinho 2007). Der Schubverlauf über die
+Höhe wird angenommen (parabolisch) oder wie in S1 aus dem Gleichgewicht bestimmt.
+
+Grenzen aller Stabmodelle: Im Bereich etwa $h$ vor Auflagern und Einzellasten (D-Bereich) gilt Ebenbleiben nicht.
+Die direkte Druckstrebe ins Auflager (Sprengwerkwirkung) fehlt, die Querkrafttragfähigkeit dort wird unterschätzt.
+Die Risse sehen richtig aus, die Last am Auflager ist auf der sicheren Seite. Für D-Bereiche bleibt die Scheibe bzw.
+das Stabwerkmodell.
+
+## Was daraus jetzt für die Architektur folgt
+
+- Die **Querschnittsschnittstelle** wird gleich allgemein angelegt: Verzerrungen $(\varepsilon_0, \kappa, \gamma)$ →
+  Schnittgrößen $(N, M, V)$ mit $3\times3$-Tangente. Der Bernoulli-Stab benutzt nur die ersten beiden. S2 und S3
+  tauschen nur den Querschnitt aus.
+- Die **Materialschnittstelle** der Schicht bekommt einen Verzerrungsvektor statt einer Zahl. Einachsig ist der
+  Sonderfall mit einem Eintrag.
+- **Bügel** als weitere Art im Bewehrungssatz ($a_{sw}$ [cm²/m], Material) und genauso als Bereich mit $x_a$, $x_e$ auf
+  Stäbe gelegt: im Auflagerbereich dichter als im Feld. In Stufe 1 schon eingebbar, wirksam erst ab S2.
+- Das Element wird so geschrieben, dass $w$ und $\varphi$ später getrennt angesetzt werden können (Timoshenko).
+  Bernoulli ist dann der Grenzfall. Dabei muss die Ansatzwahl Schublocking vermeiden. Der Timoshenko-Stab von
+  d2beam hat dafür schon die exakte Lösung.
+
+# Zusammenspiel mit dem Bestehenden
+
+| Funktion | Stufe 2 (linear) |
+|---|---|
+| Kombinationen, Umhüllende, Extremwerte | wie beim Timoshenko-Stab über die Schnittgrößen |
+| Th. II. O., $\alpha_{cr}$ | Stufe 3, zwei Arten (siehe oben), $\mathbf K_\sigma$ immer getrennt |
+| Eigenwerte, Dynamik, Zeitverlauf linear | Stufe 3 (konsistente Masse aus `mass1.f90`) |
+| Bauphasen (Stäbe ein-/ausbauen) | sollte über die allgemeinen Element-Methoden laufen; prüfen |
+| Kriechen nach Stufe 6b | **nicht** für Schichtenstäbe → Fehlermeldung; später schichtweise neu |
+| Federgelenke, Knotenfedern, Laststeigerung | über den gemeinsamen Baustein bzw. unverändert |
+| Elementteilung | Bewehrungszuordnungen werden verteilt |
+
+# Im Hinterkopf: nichtlineare Rechnung (Stufe 4)
+
+Damit Modell 3 später nur ergänzt werden muss:
+
+- Zustandsobjekte je Integrationspunkt × Schicht/Lage sind schon da (Stufe 2).
+- Die Segmentgrenzen an Bewehrungswechseln sind nichtlinear erst recht nötig (Riss und Fließen beginnen dort).
+- Die Simpson-Zwischenschichten bleiben; mehr Schichten geben eine genauere Risstiefe.
+- Entscheidungen, die dann anstehen (schon notiert, siehe Chat vom 9. Dezember 2026):
+  1. Gedächtnis: Stahl elastisch-plastisch, gerissener Beton entlastet über die Sekante, Druck nach $\varepsilon_{c1}$
+     elastisch zurück (in Fortran ohne Gedächtnis),
+  2. Tension Stiffening nur einmal (in Fortran Entfestigung im Beton **und** Zuschlag am Stahl),
+  3. echte Tangente mit Wegsteuerung statt $E_t \approx 0$,
+  4. Rechenwerte (Mittelwerte, Bemessungswerte nach EC 2 5.7/5.8.6).
+- Ausgabe dann zusätzlich: Risstiefe, Fließen der Lagen, Zustände in der Grafik, $M$-$\kappa$ an einer Stelle.
+
+# Stufenplan
+
+1. **Eingabe:** Materialien, Schichtenquerschnitt, Bewehrungssätze, Zuordnung auf Stäbe, Tab „Stahlbeton“,
+   Darstellung im System, Dateiformat (neue Version, alte Dateien unverändert lesbar), Übersetzungen.
+2. **Element linear, Th. I. O.:** Ansätze 2, „3“, „4“ (art = 0/1), Segmente, gemeinsamer Baustein für Gelenke und
+   starre Enden, Lasten wie oben, Ausgabe, PDF.
+3. **Th. II. O. und Dynamik:** $\mathbf K_\sigma$ getrennt, Art A (linearisiert, $\alpha_{cr}$) und Art B (von Kármán), Knicklasten, Masse, Eigenformen, Zeitverlauf linear.
+4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
+5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.
+6. **Verbund:** V1 (Zuggurtmodell) mit Modell 3, V2 (Schlupf am Stabende als Federgelenk).
+
+# Tests (Stufe 2)
+
+- Einfeldträger mit Trapezlast, „4“ und ein Segment: $w$, $M$ an mehreren Stellen gleich der analytischen Lösung
+  (Rundung).
+- Derselbe Träger als Timoshenko-Stab mit ideellen Werten und sehr großer Schubsteifigkeit: gleiche Ergebnisse.
+- Zweifeldträger mit Feld- und Stützbewehrung (abgestuft): Vergleich mit einer Rechnung, bei der die
+  Bewehrungsgrenzen echte Knoten sind.
+- Vertikal versetzte Stäbe (zwei Höhen, bündige Oberkante, fester `offset`): Vergleich mit Handrechnung bzw.
+  Timoshenko-Stäben mit starrer Kopplung.
+- Bezugsachse ≠ ideeller Schwerpunkt: Kopplung $N$–$M$ (z. B. Temperatur oder Normalkraft erzeugt Krümmung).
+- Teilstreckenlast und Einzellast mitten im Stab: exakt dank Segmenten.
+- Gelenk, Federgelenk, starre Enden: wie beim Timoshenko-Stab.
+- Elementteilung eines Stabes mit Bewehrung: gleiche Ergebnisse wie ungeteilt.
+
+# Zu entscheiden
+
+1. **Überlagerung:** Mehrere Bewehrungszuordnungen an einer Stelle addieren sich (Vorschlag) – oder die letzte gilt?
+2. **Tab:** neuer Tab „Stahlbeton“ mit Materialien, Bewehrungssätzen und Übersicht; Zuordnen im System über
+   Selektion (Vorschlag) – oder alles einschließlich Zuordnen im neuen Tab?
+3. **Segmente im Element** (Vorschlag) – oder abschnittsweise Integration ohne zusätzliche Freiheitsgrade (dann nicht
+   mehr exakt)?
+4. **Bezugsachse bei leerem `offset`:** ideelle Schwerachse mit der über die ganze Stablänge durchgehenden
+   Bewehrung (Vorschlag) – oder mit der Bewehrung in Stabmitte, oder Bruttobeton? (Entschieden 9.12.: fester
+   `offset` von der Oberkante möglich, leer = ideelle Schwerachse.)
+5. **Verankerung:** Bewehrung wirkt ab $x_a$ sofort voll (Vorschlag für linear) – oder schon jetzt eine
+   Verankerungslänge vorsehen?
+6. **Höhenangabe der Lagen:** $\bar z$ von der Oberkante (Vorschlag, wie s3d) – oder „oben/unten + Randabstand“, damit
+   ein Satz auf verschieden hohe Querschnitte passt?
+7. **Th. II. O.:** Art A als Voreinstellung bei linearem Material, Art B wählbar und bei Modell 3 immer
+   (Vorschlag)?
+8. **Normalkraft:** Ausgabe aus dem Gleichgewicht und gemischte Formulierung (b) mit $\bar N$ je Segment (Vorschlag)
+   – oder reines Weggrößenelement wie in Fortran, oder Kraftgrößenelement (c)?
+9. **Schub:** Querschnitts- und Materialschnittstelle jetzt schon für $(\varepsilon_0, \kappa, \gamma)$ anlegen und
+   Bügel als Bewehrungsart vorsehen (Vorschlag)? Erste Stufe S1 (Nachlauf) direkt nach Modell 3?
+10. **Verbund:** Tension Stiffening über das Zuggurtmodell als Stahlkennlinie (V1), Beton nach dem Riss
+    spannungslos; $\varnothing$ je Lage im Bewehrungssatz speichern; V2 später (Vorschlag)?
