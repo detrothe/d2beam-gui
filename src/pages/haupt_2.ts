@@ -88,6 +88,7 @@ const TABELLEN: [string, string][] = [
   ['id_button_nlastfaelle', 'id_lastfaelle_tabelle'],
   ['id_button_nbauphasen', 'id_bauablauf_tabelle'],
   ['id_button_nkombinationen', 'id_kombinationen_tabelle'],
+  ['id_button_numhuellende', 'id_umhuellende_tabelle'],
   ['id_button_nnodalmass', 'id_knotenmassen_tabelle'],
   ['id_button_nkoppelfedern', 'id_koppelfedern_tabelle'],
 ];
@@ -345,6 +346,9 @@ export function clearTables() {
     el = shadow.getElementById('id_bauablauf_tabelle');
     el?.setAttribute('clear', '0');
 
+    el = shadow.getElementById('id_umhuellende_tabelle');
+    el?.setAttribute('clear', '0');
+
     el = shadow.getElementById('id_knotenmassen_tabelle');
     el?.setAttribute('clear', '0');
 
@@ -451,6 +455,8 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
       el = shadow.getElementById('id_button_nkombinationen') as drButtonPM;
       el.setValue(0);
       el = shadow.getElementById('id_button_nbauphasen') as drButtonPM;
+      el.setValue(0);
+      el = shadow.getElementById('id_button_numhuellende') as drButtonPM;
       el.setValue(0);
       el = shadow.getElementById('id_button_nstabvorverformungen') as drButtonPM;
       el.setValue(0);

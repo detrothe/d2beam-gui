@@ -1,5 +1,6 @@
 //import './listener.js';
 
+import { umhuellende_fuer_datei, umhuellende_laden } from './umhuellende';
 import { federkennlinien_anzeige_aktualisieren, federkennlinien_aus_datei, federkennlinien_fuer_datei } from './federkennlinien';
 import { bau_modus, bau_modus_aus_datei, set_bau_modus, bau_versatz, bauablauf_aus_datei, bauablauf_fuer_datei, bauphasen_aus_alter_datei, kombination_nl_anzeige_aktualisieren, kombination_nl_aus_datei, kombination_nl_fuer_datei, set_bau_versatz } from './kombination_nl';
 import { zeitverlauf_anzeige_aktualisieren, zeitverlauf_aus_datei, zeitverlauf_fuer_datei } from './zeitverlauf';
@@ -238,6 +239,9 @@ export function read_daten(eingabedaten: string): boolean {
 
             el = shadow?.getElementById('id_button_nbauphasen') as drButtonPM;
             el.setValue(bau_zeilen.length);
+
+            el = shadow?.getElementById('id_button_numhuellende') as drButtonPM;
+            el.setValue(Array.isArray(jobj.umhuellende) ? jobj.umhuellende.length : 0);
 
             el = shadow?.getElementById(
                 'id_button_nstabvorverformungen'
@@ -563,6 +567,8 @@ export function read_daten(eingabedaten: string): boolean {
                 child.value = jobj.combination[i - 1][j - 1];
             }
         }
+
+        umhuellende_laden(jobj.umhuellende);
 
         // Bauablauf: Bezeichnung und Lastfaktoren je Phase in die Tabelle
         {
@@ -1214,6 +1220,7 @@ export function str_inputToJSON() {
 
             loadcases: lastfaelle,
             combination: kombination,
+            umhuellende: umhuellende_fuer_datei(),
             qsclassname: qsClassName,
             qswerte: qsWerte,
             federkennlinien: federkennlinien_fuer_datei(),

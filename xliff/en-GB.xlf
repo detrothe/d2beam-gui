@@ -4732,6 +4732,22 @@ The file is saved in the default download folder</target>
   <source>σ unten</source>
   <target>σ bottom</target>
 </trans-unit>
+<trans-unit id="s5e6b8dced07a0408">
+  <source>Eine Umhüllende zeigt im Tab Ergebnisse für N, V und M je Stelle den größten und den kleinsten Wert aus mehreren Kombinationen, mit der maßgebenden Kombination. Gib je Zeile eine Bezeichnung und die Kombinationen an, z. B. „1-4; 7“ für die Kombinationen K1 bis K4 und K7 oder „B1-B6“ für Bauphasen. Unabhängig davon gibt es im Tab Ergebnisse immer die Umhüllende über alle Kombinationen.</source>
+  <target>An envelope shows in the Results tab, for N, V and M at each point, the largest and the smallest value from several combinations, together with the governing combination. Enter a name and the combinations in each row, e.g. “1-4; 7” for combinations K1 to K4 and K7, or “B1-B6” for construction phases. Independently of this, the Results tab always offers the envelope over all combinations.</target>
+</trans-unit>
+<trans-unit id="s0f66b232141d91bb">
+  <source>Anzahl Umhüllende:</source>
+  <target>Number of envelopes:</target>
+</trans-unit>
+<trans-unit id="sd9dec1802b423cf5">
+  <source>ungültig</source>
+  <target>invalid</target>
+</trans-unit>
+<trans-unit id="s88883ade6304511f">
+  <source>Umhüllende</source>
+  <target>Envelope</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

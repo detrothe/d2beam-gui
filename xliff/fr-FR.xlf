@@ -4732,6 +4732,22 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>σ unten</source>
   <target>σ bas</target>
 </trans-unit>
+<trans-unit id="s5e6b8dced07a0408">
+  <source>Eine Umhüllende zeigt im Tab Ergebnisse für N, V und M je Stelle den größten und den kleinsten Wert aus mehreren Kombinationen, mit der maßgebenden Kombination. Gib je Zeile eine Bezeichnung und die Kombinationen an, z. B. „1-4; 7“ für die Kombinationen K1 bis K4 und K7 oder „B1-B6“ für Bauphasen. Unabhängig davon gibt es im Tab Ergebnisse immer die Umhüllende über alle Kombinationen.</source>
+  <target>Une enveloppe affiche dans l'onglet Résultats, pour N, V et M en chaque point, la plus grande et la plus petite valeur de plusieurs combinaisons, avec la combinaison déterminante. Saisis dans chaque ligne un nom et les combinaisons, p. ex. « 1-4; 7 » pour les combinaisons K1 à K4 et K7, ou « B1-B6 » pour des phases de construction. Indépendamment de cela, l'onglet Résultats propose toujours l'enveloppe de toutes les combinaisons.</target>
+</trans-unit>
+<trans-unit id="s0f66b232141d91bb">
+  <source>Anzahl Umhüllende:</source>
+  <target>Nombre d'enveloppes :</target>
+</trans-unit>
+<trans-unit id="sd9dec1802b423cf5">
+  <source>ungültig</source>
+  <target>non valide</target>
+</trans-unit>
+<trans-unit id="s88883ade6304511f">
+  <source>Umhüllende</source>
+  <target>Enveloppe</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

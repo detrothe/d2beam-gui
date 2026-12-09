@@ -1061,6 +1061,32 @@ Getrennte Stufe: max/min der Schnittgrößen, Verformungen und Lagerkräfte übe
 Kombinationen (z. B. „Wind“ = K8, K9), je Stab mit zugehörigen Werten. Später auch Gruppen nach EC 0
 (sich ausschließende veränderliche Einwirkungen).
 
+**Entscheidungen (9. Dezember 2026):**
+
+1. **Mehrere benannte Umhüllende:** neue Tabelle „Umhüllende“ im Tab Kombinationen, je Zeile Bezeichnung und
+   Liste der Kombinationen, z. B. „GZT: 1-4; 7“ oder „Bau: B1-B6“ (Kombinationen K$j$ als $j$ oder K$j$,
+   Bauphasen als B$k$, Bereiche mit „-“, Trenner „;“, „,“ oder Leerzeichen). Dateiformat: Liste `umhuellende`
+   mit `[Bezeichnung, Liste]`, fehlt in alten Dateien.
+2. **„alle Kombinationen“ wird eine echte Umhüllende:** statt der übereinandergezeichneten Zustandslinien je
+   Stelle max- und min-Linie (dunkelblau max, dunkelrot min) mit der maßgebenden Kombination.
+3. **Schritt 1 nur Grafik N, V, M.** Spannungen $\sigma$, Tabellen und PDF folgen.
+
+**Schritt 1 (umgesetzt, 9.12.2026):**
+
+- Die Umhüllende wird nicht gerechnet, sondern beim Zeichnen aus den Zustandslinien der Kombinationen gebildet
+  (`draw_huelle_sg` in `grafik.ts`, Eingabe in `umhuellende.ts`). Je Element werden die Stellen aller
+  Kombinationen vereinigt, dazwischen linear interpoliert; an Sprüngen (zwei Zeilen an derselben Stelle, z. B.
+  Einzellast) gelten linker und rechter Grenzwert getrennt. Stäbe, die in einer Bauphase nicht eingebaut sind,
+  zählen in dieser Phase nicht mit.
+- Auswahl in der Liste der Ergebnisse hinter „alle Kombinationen“; ungültige Zeilen (z. B. K4 bei drei
+  Kombinationen) erscheinen ausgegraut mit „(ungültig: …)“.
+- Beschriftung je Eingabestab: Werte an beiden Enden und der größte bzw. kleinste Wert im Inneren, wenn er über
+  den Endwerten liegt, jeweils mit der maßgebenden Kombination, z. B. „221,15 kNm (B4)“. Unter dem Cursor
+  „max M = … (K1)“ bzw. „min M = …“.
+- Verformungen und Spannungslinien zeigen bei einer gewählten Umhüllenden wie bei „alle Kombinationen“ die
+  einzelnen Kombinationen, aber nur die der Umhüllenden.
+- Noch nicht: starre Stabenden in der Umhüllenden, Umhüllende der Spannungen, Tabellen, PDF, Lagerkräfte.
+
 ### Dateiformat
 
 - neue Liste `bauablauf`: je Phase `name`, `faktoren` (je Lastfall), `aufbringen`, `n_schritte`, `stab_ein`,
@@ -1388,7 +1414,7 @@ Neue Version 7:
 | 6a | Bauzustände ohne Zeiteffekte: Stabzustand mit gespeicherten Kräften, Ein-/Ausbau von Stäben, Lagern, Gelenken, Einbau-Modi mit Versatz (Abschnitt „Bauzustände“) | t30a–f, Rahmen nach Rahmig |
 | 6b | Kriechen und Schwinden in Zeitschritten (EC 2, Trapezregel, Schritte nach $\Delta\varphi$), wahlweise $E(t)$ | t31a–e, Beispiele der Masterarbeit |
 | 6c | Bauablauf als eigene Liste (Phasen B1 … Bn), Ausgangszustand „Bauablauf, Ende von B$k$“ für Kombinationen und Zeitverlauf; Schritt 1 neu rechnen, Schritt 2 Zustand sichern/laden, lineare Überlagerung und Faktor am Bauablauf, Kriechen bis $t = \infty$ – umgesetzt (8.12.2026) (Abschnitt „Bauablauf als eigene Liste“) | t30–t32 umgestellt, gleiche Ergebnisse; Wind rechts/links aus derselben Phase |
-| 6d | Umhüllende über gewählte Kombinationen (sich ausschließende Einwirkungen) | Handrechnung max/min |
+| 6d | Umhüllende über gewählte Kombinationen (sich ausschließende Einwirkungen) – Schritt 1 (Tabelle, Grafik N, V, M, „alle Kombinationen“ als max/min) umgesetzt (9.12.2026) | Handrechnung max/min |
 | 7 | Lastfall-Kategorien nach EC 0 ($\psi$, Gruppe, Masse), Faktoren nach EC 0, Massen aus Lasten für Dynamik/EC 8 (Abschnitt „Lastfall-Kategorien“), nach 6c | Kombinationen von Hand nachgerechnet; Eigenfrequenz Einmassenschwinger mit Masse aus Last |
 
 Zu jeder Stufe passende Fälle in den App-Test (`scripts/apptest/`) aufnehmen.

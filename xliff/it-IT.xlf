@@ -4732,6 +4732,22 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>σ unten</source>
   <target>σ inferiore</target>
 </trans-unit>
+<trans-unit id="s5e6b8dced07a0408">
+  <source>Eine Umhüllende zeigt im Tab Ergebnisse für N, V und M je Stelle den größten und den kleinsten Wert aus mehreren Kombinationen, mit der maßgebenden Kombination. Gib je Zeile eine Bezeichnung und die Kombinationen an, z. B. „1-4; 7“ für die Kombinationen K1 bis K4 und K7 oder „B1-B6“ für Bauphasen. Unabhängig davon gibt es im Tab Ergebnisse immer die Umhüllende über alle Kombinationen.</source>
+  <target>Un inviluppo mostra nella scheda Risultati, per N, V e M in ogni punto, il valore massimo e minimo di più combinazioni, insieme alla combinazione determinante. Inserisci in ogni riga un nome e le combinazioni, p. es. «1-4; 7» per le combinazioni da K1 a K4 e K7, oppure «B1-B6» per le fasi costruttive. Indipendentemente da ciò, la scheda Risultati offre sempre l'inviluppo di tutte le combinazioni.</target>
+</trans-unit>
+<trans-unit id="s0f66b232141d91bb">
+  <source>Anzahl Umhüllende:</source>
+  <target>Numero di inviluppi:</target>
+</trans-unit>
+<trans-unit id="sd9dec1802b423cf5">
+  <source>ungültig</source>
+  <target>non valido</target>
+</trans-unit>
+<trans-unit id="s88883ade6304511f">
+  <source>Umhüllende</source>
+  <target>Inviluppo</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -1032,6 +1032,30 @@ export class drHaupt extends LitElement {
         ></dr-tabelle>
 
         <dr-kombination-nl id="id_kombination_nl"></dr-kombination-nl>
+
+        <br>
+        <p>
+          <b>${msg('Umhüllende')}</b>
+        </p>
+        <p>
+          ${msg('Eine Umhüllende zeigt im Tab Ergebnisse für N, V und M je Stelle den größten und den kleinsten Wert aus mehreren Kombinationen, mit der maßgebenden Kombination. Gib je Zeile eine Bezeichnung und die Kombinationen an, z. B. „1-4; 7“ für die Kombinationen K1 bis K4 und K7 oder „B1-B6“ für Bauphasen. Unabhängig davon gibt es im Tab Ergebnisse immer die Umhüllende über alle Kombinationen.')}
+        </p>
+        <p>
+          ${msg('Anzahl Umhüllende:')}
+          <dr-button-pm id="id_button_numhuellende" @change=${tabellenAnpassen} nel="0" inputid="numhuellende"></dr-button-pm>
+        </p>
+
+        <dr-tabelle
+          id="id_umhuellende_tabelle"
+          nzeilen="0"
+          nspalten="2"
+          columns='["Nr", "Bezeichnung", "Kombinationen"]'
+          colwidth='["4","16","16"]'
+          typs='["-", "text", "text"]'
+          allow_delete_row
+          allow_insert_row
+          @rows-changed=${tabelleZeilenGeaendert}
+        ></dr-tabelle>
       </sl-tab-panel>
 
       <!--------------------------------------------------------------------------------------->

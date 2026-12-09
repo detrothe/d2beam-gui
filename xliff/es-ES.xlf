@@ -4733,6 +4733,22 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>σ unten</source>
   <target>σ inferior</target>
 </trans-unit>
+<trans-unit id="s5e6b8dced07a0408">
+  <source>Eine Umhüllende zeigt im Tab Ergebnisse für N, V und M je Stelle den größten und den kleinsten Wert aus mehreren Kombinationen, mit der maßgebenden Kombination. Gib je Zeile eine Bezeichnung und die Kombinationen an, z. B. „1-4; 7“ für die Kombinationen K1 bis K4 und K7 oder „B1-B6“ für Bauphasen. Unabhängig davon gibt es im Tab Ergebnisse immer die Umhüllende über alle Kombinationen.</source>
+  <target>Una envolvente muestra en la pestaña Resultados, para N, V y M en cada punto, el valor máximo y el mínimo de varias combinaciones, junto con la combinación determinante. Introduce en cada fila un nombre y las combinaciones, p. ej. «1-4; 7» para las combinaciones K1 a K4 y K7, o «B1-B6» para fases constructivas. Además, la pestaña Resultados ofrece siempre la envolvente de todas las combinaciones.</target>
+</trans-unit>
+<trans-unit id="s0f66b232141d91bb">
+  <source>Anzahl Umhüllende:</source>
+  <target>Número de envolventes:</target>
+</trans-unit>
+<trans-unit id="sd9dec1802b423cf5">
+  <source>ungültig</source>
+  <target>no válido</target>
+</trans-unit>
+<trans-unit id="s88883ade6304511f">
+  <source>Umhüllende</source>
+  <target>Envolvente</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
