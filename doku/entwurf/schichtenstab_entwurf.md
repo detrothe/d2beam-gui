@@ -371,6 +371,17 @@ festgelegt werden.
 `use_gleichgewichtSG` beim Timoshenko-Stab. Das ist einfach, ändert aber nichts am falschen Zustand im Querschnitt.
 Es wird in jedem Fall gemacht, reicht allein aber nicht.
 
+**(a') Weggrößenelement mit reicherem $u$ (Frage 10. Dezember 2026).** Zum Beispiel Schichtenstab 4 mit einem
+Längsfreiheitsgrad mehr ($u \sim x^6$, $\varepsilon_0 \sim x^5$, $\kappa \sim x^4$). Gerissen gilt im
+Integrationspunkt $N = EA_t\,\varepsilon_0 + ES_t\,\kappa$ (Vorzeichen je nach Definition). Damit $N$ ohne Längslast konstant
+bleibt, müsste $\varepsilon_0 = (N - ES_t\kappa)/EA_t$ sein. Wegen der Risse ist $ES_t/EA_t$ entlang des Stabes kein
+Polynom, oft springt der Wert sogar. Ein Grad mehr in $\varepsilon_0$ verkleinert den Fehler in $N$, beseitigt ihn aber
+nicht. Bei linearem Material mit konstantem Querschnitt bringt er nichts, das Element ist dort schon exakt. Kosten: ein
+Freiheitsgrad, Integration Gauss 6 bzw. Lobatto 7 statt 5 bzw. 6. Mit den hierarchischen Ansätzen ist das nur eine
+weitere Funktion für $u$, also leicht auszuprobieren. Mit (b) ist es überflüssig, weil dort die inneren
+$u$-Freiheitsgrade ganz entfallen. **Vorgehen:** In Stufe 4 am Beispiel aus s3d (stark gerissen) (a), (a') und (b)
+vergleichen. Einen eigenen Stabtyp „4+“ gibt es nur, falls (a') dort wirklich hilft.
+
 **(b) Gemischt: Normalkraft als eigene Unbekannte (Vorschlag).** Die Biegung bleibt weggrößenbasiert ($w$, Schichtenstab 3). Die
 Normalkraft $\bar N$ wird je Segment eine eigene Unbekannte, konstant bzw. mit dem Verlauf aus den Längslasten. In
 jedem Integrationspunkt wird $\varepsilon_0$ nicht aus $u'$ genommen, sondern aus der Querschnittsbedingung
@@ -385,8 +396,7 @@ $$
 
 $\bar N$ wird im Element herauskondensiert. Nach außen hat das Element dieselbe Schnittstelle (Endfreiheitsgrade, $\mathbf
 K$, $\mathbf R$, $\mathbf K_\sigma$ mit $\bar N$). $N$ ist exakt im Gleichgewicht, die Risstiefe stimmt.
-$\mathbf K_\sigma$ und Th. II. O. (Art A und B) bleiben wie geplant. Die inneren $u$-Freiheitsgrade der Ansätze
-Die inneren $u$-Freiheitsgrade werden dann überflüssig. Es bleiben nur die $w$-Freiheitsgrade. Dadurch verschwindet auch das Membranlocking
+$\mathbf K_\sigma$ und Th. II. O. (Art A und B) bleiben wie geplant. Die inneren $u$-Freiheitsgrade werden dann überflüssig. Es bleiben nur die $w$-Freiheitsgrade. Dadurch verschwindet auch das Membranlocking
 bei Art B. Bei linearem Material liefert (b) dieselben Ergebnisse wie das reine Weggrößenelement. Das ist ein guter
 Test.
 
