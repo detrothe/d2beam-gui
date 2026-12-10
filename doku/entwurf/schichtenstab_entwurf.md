@@ -220,7 +220,8 @@ wäre ein exzentrischer Anschluss und ist nicht vorgesehen.
 Ein Schichtenquerschnitt kann **über die Stablänge linear veränderlich** sein: Polygon am Stabanfang und am Stabende
 mit **gleicher Zeilenzahl**, dazwischen wird jede Zeile $(b_i, \bar z_i)$ linear in $x$ interpoliert. Typischer Fall:
 gevouteter Balken, Oberseite horizontal, Unterseite geneigt; dann bleiben die $b_i$ gleich und nur die unteren $\bar
-z_i$ ändern sich.
+z_i$ ändern sich. Die Breiten dürfen sich genauso linear ändern, z. B. Steg mit Anzug, Plattenbalken mit zur Stütze
+hin kleinerer mitwirkender Plattenbreite oder ein Kragarm, der in Breite und Höhe abnimmt.
 
 - **Eingabe:** im Dialog Schichtenquerschnitt ein Schalter „über die Stablänge veränderlich“. Die Tabelle hat dann vier
   Spalten $b_a$, $\bar z_a$, $b_e$, $\bar z_e$. Der Generator bekommt $h_a$ und $h_e$ (bei Plattenbalken nur der Steg
@@ -237,8 +238,8 @@ z_i$ ändern sich.
   interpoliert, bei der Elementteilung bekommt jedes Teilelement seinen Abschnitt.
 - **Voute nur über einen Teil des Feldes:** eigener Stab für die Voute, anschließend ein Stab mit konstantem Querschnitt.
 - **Genauigkeit:** Mit $EI(x)$ veränderlich ist die exakte Lösung kein Polynom mehr; kein Ansatz ist dann exakt. Der
-  Fehler wird mit höherem $p$ bzw. mehr Elementen kleiner. Der Integrand ist um etwa 3 Grad höher (Rechteck: $I \sim
-  h^3$), Mindestzahl der Stützstellen daher Gauss $p+3$, Lobatto $p+4$; der Hinweis im Stab-Dialog berücksichtigt das.
+  Fehler wird mit höherem $p$ bzw. mehr Elementen kleiner. Der Integrand ist um bis zu 4 Grad höher (Rechteck: $I \sim
+  b\,h^3$ mit $b$ und $h$ linear), Mindestzahl der Stützstellen daher Gauss $p+3$, Lobatto $p+4$; der Hinweis im Stab-Dialog berücksichtigt das.
 - **Eigengewicht:** $A(x)$ ist veränderlich, das Eigengewicht wird an den Integrationspunkten integriert und ist damit
   automatisch richtig.
 - **Mechanik:** Bernoulli mit geneigtem Rand ist für übliche Voutenneigungen (bis etwa 1 : 3) ausreichend. Die
