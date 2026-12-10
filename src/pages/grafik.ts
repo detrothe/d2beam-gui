@@ -3206,7 +3206,7 @@ export function drawsystem(svg_id = 'artboard') {
                         // Stab wurde dort, wo beta groß ist (zum Auflager hin), scheinbar höher.
                         const phi = phiL[i] * scalefactor
                         const co = element[ielem].cosinus, si = element[ielem].sinus
-                        const [ho, hu] = qs_oben_unten(ielem)   // Oberseite zso, Unterseite h - zso
+                        const [ho, hu] = qs_oben_unten(ielem, x)   // Oberseite zso, Unterseite h - zso (Voute: an der Stelle x)
                         const ox = ho * Math.sin(phi)      // lokaler Versatz der Oberkante zur Stabachse
                         const oz = -ho * Math.cos(phi)
                         const ux_ = hu * Math.sin(phi), uz_ = -hu * Math.cos(phi)
@@ -4215,14 +4215,15 @@ export function drawsystem(svg_id = 'artboard') {
 
                 if (show_umriss && !show_verformungen) {
                     // Stabachse = Schwerpunkt: Oberseite im Abstand zso, Unterseite h - zso
-                    const [ho, hu] = qs_oben_unten(ielem)
-                    const sio = element[ielem].sinus * ho, coo = element[ielem].cosinus * ho
-                    const siu = element[ielem].sinus * hu, cou = element[ielem].cosinus * hu
+                    // (Schichtenstab mit Voute: Höhe am Anfang und Ende verschieden)
+                    const [ho, hu] = qs_oben_unten(ielem, 0)
+                    const [ho2, hu2] = qs_oben_unten(ielem, element[ielem].sl)
+                    const si_ = element[ielem].sinus, co_ = element[ielem].cosinus
                     var vertices = [];
-                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x1 + sio), tr.zPix(element[ielem].z1 - coo)));
-                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x2 + sio), tr.zPix(element[ielem].z2 - coo)));
-                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x2 - siu), tr.zPix(element[ielem].z2 + cou)));
-                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x1 - siu), tr.zPix(element[ielem].z1 + cou)));
+                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x1 + si_ * ho), tr.zPix(element[ielem].z1 - co_ * ho)));
+                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x2 + si_ * ho2), tr.zPix(element[ielem].z2 - co_ * ho2)));
+                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x2 - si_ * hu2), tr.zPix(element[ielem].z2 + co_ * hu2)));
+                    vertices.push(new Two.Anchor(tr.xPix(element[ielem].x1 - si_ * hu), tr.zPix(element[ielem].z1 + co_ * hu)));
 
                     let flaeche = two.makePath(vertices);
                     flaeche.fill = '#dddddd';

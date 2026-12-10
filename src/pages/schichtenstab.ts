@@ -63,6 +63,14 @@ export class CSchichtStab extends CTimoshenko_beam {
         return hauptspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, dN, V, zs, To, Tu)
     }
 
+    // Abstand der Bezugsachse (Systemlinie) von Ober- und Unterkante [m] an der Stelle x im elastischen Teil
+    // (Umriss in der Grafik, bei der Voute veränderlich)
+    oben_unten_bei(x: number): [number, number] {
+        const xx = this.sd.xa + Math.min(Math.max(x, 0), this.sl)
+        const Z = zeilen_bei(this.sd, xx), zr = zref_bei(this.sd, xx)
+        return [(zr - Z[0].z) / 100, (Z[Z.length - 1].z - zr) / 100]
+    }
+
     // Zugfestigkeit des Betons f_ctm [N/mm²] aus der Festigkeitsklasse, 0 = unbekannt (freie Werte)
     fctm(): number { return this.sd.q.beton_nl?.fctm ?? 0 }
 

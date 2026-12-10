@@ -135,8 +135,10 @@ function aktiv(ielem: number, lf: number): boolean {
 }
 
 // Abstand der Stabachse (Schwerpunkt) zur Oberseite und Unterseite [m]: zso aus dem Querschnitt, sonst h/2
-export function qs_oben_unten(ielem: number): [number, number] {
+// x [m] im elastischen Teil: beim Schichtenstab (Voute) die Werte an dieser Stelle, sonst in der Elementmitte
+export function qs_oben_unten(ielem: number, x?: number): [number, number] {
     const e = element[ielem] as any
+    if (typeof e?.oben_unten_bei === 'function') return e.oben_unten_bei(x ?? (e.sl ?? 0) / 2)
     const h = e?.h ?? 0.0
     let zso = e?.zso ?? 0.0
     if (!(zso > 0.0 && zso < h)) zso = h / 2.0
