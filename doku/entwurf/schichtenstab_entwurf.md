@@ -679,14 +679,16 @@ Damit Modell 3 später nur ergänzt werden muss:
      Bewehrungszuordnungen in Teilelemente geteilt (wie bei Teilstreckenlasten); je Teilelement ist die Bewehrung
      konstant. Die Bezugsachse (leerer offset) ist der ideelle Schwerpunkt aus Beton und durchgehender Bewehrung,
      gerade vom Stabanfang zum Stabende. Lasten: Streckenlasten aller Arten konsistent, Temperatur über
-     $\int \mathbf B^T [N_T, M_T]$ mit $\alpha_T = 10^{-5}$, Einzellasten, Knotenverformungen, Eigengewicht aus der
+     $\int \mathbf B^T [N_T, M_T]$ mit $\alpha_T$ je Faser, Einzellasten, Knotenverformungen, Eigengewicht aus der
      Bruttofläche (Lastfall 1). Abgewiesen mit Meldung: Th. II. O., Nichtlinearität/Bauphasen/Kriechen, Dynamik,
      Bettung, Vorspannung, Spannschloss. Beim Schichtenstab 1 ist $w$ im Stab kubisch: ohne Teilung zeigt z. B. ein
      beidseitig eingespannter Träger in Feldmitte $w = 0$ (die Schnittgrößen stimmen). Tests: App-Test t35a–h.
-   - **Spannungen (10. Dezember 2026):** $[\varepsilon_0, \kappa] = \mathbf D^{-1} [N, M]$ an der Stelle,
-     $\sigma = E(\varepsilon_0 + z\kappa)$ für Beton (Ober-/Unterkante) und je Lage für den Stahl
-     (`schichtspannungen` in `schicht_rechnen.ts`). Eine lineare Temperatur erzeugt bei gleichem $\alpha_T$ keine
-     Eigenspannungen, $N$ und $M$ genügen. Spannungslinien und Umhüllende zeigen die Betonspannungen, der Schnitt mit
+   - **Spannungen (10. Dezember 2026):** $[\varepsilon_0, \kappa] = \mathbf D^{-1} [N + N_T, M + M_T]$ an der Stelle,
+     $\sigma = E(\varepsilon_0 + z\kappa - \alpha_T T(z))$ für Beton (Ober-/Unterkante) und je Lage für den Stahl
+     (`schichtspannungen` in `schicht_rechnen.ts`), Temperatur des Lastfalls bzw. der Kombination aus den Elementlasten.
+     $\alpha_T$ im Schichtenquerschnitt (Beton, Voreinstellung $10 \cdot 10^{-6}$/K) und im Bewehrungssatz (Stahl,
+     $12 \cdot 10^{-6}$/K); mit verschiedenen Werten erzeugt auch eine gleichmäßige Temperatur Eigenspannungen
+     zwischen Beton und Stahl (Test t35o). Spannungslinien und Umhüllende zeigen die Betonspannungen, der Schnitt mit
      Maus oder Finger zusätzlich die Bezugsachse und $\sigma_s$ je Lage (gleicher Maßstab). Die Systemlinie ist die
      Bezugsachse (`zso` für den Umriss). Voute und „Querschnitt umgekehrt“: t35i–l gegen
      $\int P(L-x)^2/EI_s\,dx$, Spannungen t35m.

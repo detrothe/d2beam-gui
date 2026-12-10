@@ -7,7 +7,7 @@ import { LitElement, PropertyValues, css, html, svg } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 import {
-   TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_pruefen, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
+   ALPHA_T_BETON, TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_pruefen, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
 } from '../pages/schichtquerschnitt';
 import { aktive_norm } from '../pages/normen';
 import { TQuerschnittGrafik, draw_querschnitt, grafik_TQ, grafik_trapez } from '../pages/querschnitt_grafik';
@@ -309,7 +309,9 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          <p class="hinweis">${msg('Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. Die Zeilen sind zugleich die Schichtgrenzen.')}</p>
 
          ${this.beton_auswahl()}
-         <p>${msg('Wichte')}: <input type="number" step="any" .value=${String(this.q.wichte)} @change=${(e: Event) => this.setze({ wichte: this.zahl(e) })} /> kN/m³</p>
+         <p>${msg('Wichte')}: <input type="number" step="any" .value=${String(this.q.wichte)} @change=${(e: Event) => this.setze({ wichte: this.zahl(e) })} /> kN/m³
+            &nbsp; α<sub>T</sub>: <input type="number" step="any" .value=${String(+((this.q.alpha_T ?? ALPHA_T_BETON) * 1e6).toPrecision(6))}
+               @change=${(e: Event) => this.setze({ alpha_T: this.zahl(e) * 1e-6 })} /> 10⁻⁶/K</p>
          <p title=${msg('Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.')}>
             offset: <input type="number" step="any" placeholder=${msg('leer')} .value=${this.q.offset === null ? '' : String(this.q.offset)}
                @change=${(e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); this.setze({ offset: v === '' ? null : this.zahl(e) }); }} /> cm

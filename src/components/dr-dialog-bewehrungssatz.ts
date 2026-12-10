@@ -6,7 +6,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
-import { TBewehrungssatz, TBewehrungsLage, as_aus_n_d, bewehrungssatz_pruefen } from '../pages/schichtquerschnitt';
+import { ALPHA_T_STAHL, TBewehrungssatz, TBewehrungsLage, as_aus_n_d, bewehrungssatz_pruefen } from '../pages/schichtquerschnitt';
 import { aktive_norm } from '../pages/normen';
 
 
@@ -140,6 +140,8 @@ export class drDialogBewehrungssatz extends LitElement {
             </select>
             E<sub>s</sub>: <input type="number" step="any" .value=${String(this.b.Es)}
                @change=${(e: Event) => (this.b = { ...this.b, Es: Number((e.target as HTMLInputElement).value.replace(/,/g, '.')), sorte: '', stahl_nl: null })} /> MN/m²
+            &nbsp; α<sub>T</sub>: <input type="number" step="any" .value=${String(+((this.b.alpha_T ?? ALPHA_T_STAHL) * 1e6).toPrecision(6))}
+               @change=${(e: Event) => (this.b = { ...this.b, alpha_T: Number((e.target as HTMLInputElement).value.replace(/,/g, '.')) * 1e-6 })} /> 10⁻⁶/K
          </p>
          ${nl ? html`<details><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung (später)')}</summary>
             <p class="hinweis">f<sub>yk</sub> = ${nl.fyk} MN/m², (f<sub>t</sub>/f<sub>y</sub>)<sub>k</sub> = ${nl.k.toFixed(2)},

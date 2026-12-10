@@ -159,11 +159,12 @@ export function spannungen(qs: { A: number, I: number, zo: number, zu: number },
 }
 
 // σ oben und unten in N/mm² an der Stelle x [m] im elastischen Teil von Element ielem; Schichtenstab: Beton aus
-// Dehnung und Krümmung des Schichtenquerschnitts an der Stelle, sonst N/A ± M z/I; null ohne Querschnittswerte
-export function spannungen_el(ielem: number, x: number, N: number, M: number): [number, number] | null {
+// Dehnung und Krümmung des Schichtenquerschnitts an der Stelle (mit der Temperatur von Lastfall bzw. Kombination lf),
+// sonst N/A ± M z/I; null ohne Querschnittswerte
+export function spannungen_el(ielem: number, x: number, N: number, M: number, lf: number): [number, number] | null {
     const e = element[ielem] as any
     if (typeof e?.spannungen_bei === 'function') {
-        const s = e.spannungen_bei(x, N, M)
+        const s = e.spannungen_bei(x, N, M, lf)
         return [s.so, s.su]
     }
     const qs = spannung_qs(ielem)
@@ -206,7 +207,7 @@ export function huelle_element(ielem: number, lfs: number[], gl: boolean, th2: b
         const z = sg_zeilen(element[ielem], lf, gl, th2)
         if (z.length < 2) continue
         const ws = KOMP.map((k) => z.map((r) => {
-            if (k === 'so' || k === 'su') return mit_s ? spannungen_el(ielem, r.x, r.N, r.M)![k === 'so' ? 0 : 1] : NaN
+            if (k === 'so' || k === 'su') return mit_s ? spannungen_el(ielem, r.x, r.N, r.M, lf)![k === 'so' ? 0 : 1] : NaN
             return r[k]     // N, V, M, w
         }))
         const xs = z.map((r) => r.x), neu = z.map((r) => r.neu)

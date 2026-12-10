@@ -1125,6 +1125,14 @@ m.d.update({"qsclassname": [], "qswerte": [], "nquerschnittsets": 0})
 a = m.knoten(0, 0); b = m.knoten(7, 0); st = m.stab(a, b); m.schicht(st)
 m.streckenlast(st, 1, 1, 5.0, 5.0); m.lager(a, (1, 1, 1)); m.save("t35n_schicht_ohne_querschnitt.d2beam")
 
+# t35o: Temperatur 100 K gleichmäßig, Rechteck 30/60 mit 10 cm² unten, α_T Beton 1,0e-5, Stahl 1,2e-5 (Voreinstellung);
+#   statisch bestimmt, N = M = 0, aber Eigenspannungen zwischen Beton und Stahl; Kombinationen K1 = 1,0, K2 = 0,5
+m = schicht_modell("t35o", 4, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1.0"], ["K2", "0.5"]])
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
+st["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall": 1, "isActive": True, "isSelected": False,
+                    "multiSelected": False, "typ": 2, "To": 100.0, "Tu": 100.0})
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35o_schicht_temperatur_stahl.d2beam")
+
 # t35h: Th. II. O. und Bettung sind beim Schichtenstab noch abgewiesen (Meldungen statt Rechnung)
 m = schicht_modell("t35h", 4, wichte=0); m.d["THIIO_flag"] = "1"
 a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, k0=1000); m.schicht(st)

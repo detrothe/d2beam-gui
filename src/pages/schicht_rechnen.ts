@@ -8,12 +8,13 @@ import {
     TBewehrungZuordnung, TBewehrungsLage, TPolygonZeile, TSchichtQuerschnitt, bewehrungssaetze, lage_z, polygon_bei,
     schichtquerschnitte, zuordnung_bereich,
 } from './schichtquerschnitt';
-import { ES_DEFAULT } from './schichtquerschnitt';
+import { ALPHA_T_BETON, ALPHA_T_STAHL, ES_DEFAULT } from './schichtquerschnitt';
 
-export const ALPHA_T_BETON = 1.0e-5;   // Wärmedehnzahl Beton und Betonstahl [1/K]
+export { ALPHA_T_BETON };
+export const alpha_beton = (q: TSchichtQuerschnitt) => q.alpha_T ?? ALPHA_T_BETON;
 
 // Bewehrungslage eines Teilelements: Lage aus dem Satz, Fläche und E-Modul des Stahls
-export interface TSchichtLage { lage: TBewehrungsLage; As: number; Es: number }   // As [cm²], Es [MN/m²]
+export interface TSchichtLage { lage: TBewehrungsLage; As: number; Es: number; alphaT?: number }   // As [cm²], Es [MN/m²], α_T [1/K]
 
 // Daten eines Teilelements (gesetzt in cad_rechnen, gelesen von CSchichtStab)
 export interface TSchichtElement {
@@ -29,8 +30,8 @@ export interface TSchichtElement {
 }
 
 // Faser: Abstand von der Bezugsachse z [m] (nach unten), Fläche [m²], E [kN/m²]; beton: Betonfaser (sonst Stahl als
-// Differenz Es - Ec, der Beton ist an der Stelle abgezogen)
-export interface TFaser { z: number; A: number; E: number; beton: boolean; zbar: number }
+// Differenz Es - Ec, der Beton ist an der Stelle abgezogen); Ea = E·α_T für Temperatur (Stahl: Es αs − Ec αc)
+export interface TFaser { z: number; A: number; E: number; Ea: number; beton: boolean; zbar: number }
 
 //------------------------------------------------------------------------------------------------
 // Querschnitt an der Stelle x des Eingabestabes (ab Beginn des elastischen Teils)
@@ -50,7 +51,7 @@ export function zref_bei(sd: TSchichtElement, x: number): number {
 export function fasern(sd: TSchichtElement, x: number): TFaser[] {
     const Z = zeilen_bei(sd, x);
     const zr = zref_bei(sd, x);
-    const Ec = sd.q.Ecm * 1000.0;
+    const Ec = sd.q.Ecm * 1000.0, ac = alpha_beton(sd.q);
     const f: TFaser[] = [];
     for (let i = 0; i + 1 < Z.length; i++) {
         const z1 = Z[i].z, z2 = Z[i + 1].z, dz = z2 - z1;
@@ -58,12 +59,12 @@ export function fasern(sd: TSchichtElement, x: number): TFaser[] {
         const b1 = Z[i].b, b2 = Z[i + 1].b, zm = (z1 + z2) / 2, bm = (b1 + b2) / 2;
         for (const [zz, bb, g] of [[z1, b1, 1], [zm, bm, 4], [z2, b2, 1]]) {
             const A = (g / 6) * dz * bb / 1e4;       // cm² -> m²
-            if (A !== 0) f.push({ z: (zz - zr) / 100, A, E: Ec, beton: true, zbar: zz });
+            if (A !== 0) f.push({ z: (zz - zr) / 100, A, E: Ec, Ea: Ec * ac, beton: true, zbar: zz });
         }
     }
     for (const l of sd.lagen) {
         const zs = lage_z(l.lage, Z);
-        f.push({ z: (zs - zr) / 100, A: l.As / 1e4, E: l.Es * 1000.0 - Ec, beton: false, zbar: zs });
+        f.push({ z: (zs - zr) / 100, A: l.As / 1e4, E: l.Es * 1000.0 - Ec, Ea: l.Es * 1000.0 * (l.alphaT ?? ALPHA_T_STAHL) - Ec * ac, beton: false, zbar: zs });
     }
     return f;
 }
@@ -84,30 +85,50 @@ export function brutto_flaeche(sd: TSchichtElement, x: number): number {
 }
 
 //------------------------------------------------------------------------------------------------
-// Spannungen im Querschnitt an der Stelle x des Eingabestabes aus N [kN] (in der Bezugsachse) und M [kNm]:
-// [ε0, κ] = D⁻¹ [N, M], σ = E (ε0 + z κ). Lineares Material; eine über die Höhe lineare Temperatur erzeugt keine
-// Eigenspannungen (gleiches α_T für Beton und Stahl), N und M genügen also. z [m] ab Bezugsachse nach unten,
-// σ [N/mm²]: Beton an Ober- und Unterkante (dazwischen linear), Stahl je Lage.
+// Temperatur über die Höhe: To an der Oberkante, Tu an der Unterkante, linear dazwischen. Schnittgrößen der behinderten
+// Wärmedehnung N_T = Σ E α T A, M_T = Σ E α T A z [kN, kNm] an der Stelle x
+export function temperatur_schnittgroessen(sd: TSchichtElement, x: number, To: number, Tu: number): { NT: number; MT: number } {
+    const Z = zeilen_bei(sd, x);
+    const zo = Z[0].z, zu = Z[Z.length - 1].z;
+    let NT = 0, MT = 0;
+    for (const fa of fasern(sd, x)) {
+        const T = To + (Tu - To) * (fa.zbar - zo) / (zu - zo);
+        NT += fa.Ea * fa.A * T; MT += fa.Ea * fa.A * T * fa.z;
+    }
+    return { NT, MT };
+}
+
+//------------------------------------------------------------------------------------------------
+// Spannungen im Querschnitt an der Stelle x des Eingabestabes aus N [kN] (in der Bezugsachse), M [kNm] und der
+// Temperatur To/Tu [K] des Lastfalls bzw. der Kombination: Gesamtdehnung [ε0, κ] = D⁻¹ [N + N_T, M + M_T],
+// σ = E (ε0 + z κ − α_T T(z)). Mit verschiedenem α_T von Beton und Stahl erzeugt auch eine lineare Temperatur
+// Eigenspannungen zwischen Beton und Stahl. z [m] ab Bezugsachse nach unten, σ [N/mm²]: Beton an Ober- und Unterkante
+// (dazwischen linear), Stahl je Lage.
 export interface TSchichtSpannungen {
     zo: number; zu: number;          // Ober- und Unterkante (zo < 0 < zu, wenn die Achse im Querschnitt liegt)
     so: number; su: number;          // Beton oben und unten
-    eps0: number; kappa: number;     // Dehnung in der Bezugsachse, Krümmung [1/m]
+    eps0: number; kappa: number;     // Gesamtdehnung in der Bezugsachse, Krümmung [1/m]
     stahl: { z: number; s: number; As: number }[];   // As [cm²]
 }
 
-export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: number): TSchichtSpannungen {
+export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: number, To = 0, Tu = 0): TSchichtSpannungen {
     const D = steifigkeit(fasern(sd, x));
+    const t = (To !== 0 || Tu !== 0) ? temperatur_schnittgroessen(sd, x, To, Tu) : { NT: 0, MT: 0 };
+    const Nt = N + t.NT, Mt = M + t.MT;
     const det = D.EA * D.EI - D.ES * D.ES;
-    const eps0 = det !== 0 ? (D.EI * N - D.ES * M) / det : 0;
-    const kappa = det !== 0 ? (D.EA * M - D.ES * N) / det : 0;
+    const eps0 = det !== 0 ? (D.EI * Nt - D.ES * Mt) / det : 0;
+    const kappa = det !== 0 ? (D.EA * Mt - D.ES * Nt) / det : 0;
     const Z = zeilen_bei(sd, x), zr = zref_bei(sd, x);
-    const Ec = sd.q.Ecm;                                         // MN/m² = N/mm²
+    const T = (zbar: number) => To + (Tu - To) * (zbar - Z[0].z) / (Z[Z.length - 1].z - Z[0].z);
+    const Ec = sd.q.Ecm, ac = alpha_beton(sd.q);                 // MN/m² = N/mm²
     const zo = (Z[0].z - zr) / 100, zu = (Z[Z.length - 1].z - zr) / 100;
     const stahl = sd.lagen.map((l) => {
-        const z = (lage_z(l.lage, Z) - zr) / 100;
-        return { z, s: l.Es * (eps0 + z * kappa), As: l.As };
+        const zbar = lage_z(l.lage, Z), z = (zbar - zr) / 100;
+        return { z, s: l.Es * (eps0 + z * kappa - (l.alphaT ?? ALPHA_T_STAHL) * T(zbar)), As: l.As };
     });
-    return { zo, zu, so: Ec * (eps0 + zo * kappa), su: Ec * (eps0 + zu * kappa), eps0, kappa, stahl };
+    return {
+        zo, zu, so: Ec * (eps0 + zo * kappa - ac * To), su: Ec * (eps0 + zu * kappa - ac * Tu), eps0, kappa, stahl,
+    };
 }
 
 //------------------------------------------------------------------------------------------------
@@ -138,7 +159,7 @@ export function lagen_im_bereich(bewehrung: TBewehrungZuordnung[], L: number, x0
         if (!satz) continue;
         const [a, e] = zuordnung_bereich(z, L);
         if (a > x0 + tol || e < x1 - tol) continue;
-        for (const l of satz.lagen) if (l.As > 0) erg.push({ lage: l, As: l.As, Es: satz.Es > 0 ? satz.Es : ES_DEFAULT });
+        for (const l of satz.lagen) if (l.As > 0) erg.push({ lage: l, As: l.As, Es: satz.Es > 0 ? satz.Es : ES_DEFAULT, alphaT: satz.alpha_T ?? ALPHA_T_STAHL });
     }
     return erg;
 }

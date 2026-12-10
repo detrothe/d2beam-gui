@@ -1436,7 +1436,7 @@ function spannungs_zeilen(ielem: number, lf: number, bau_a: number, th2: boolean
     if (zeilen.length < 2) return null
     const x: number[] = [], so: number[] = [], su: number[] = []
     for (const r of zeilen) {
-        const [o, u] = spannungen_el(ielem, r.x, r.N, r.M)!
+        const [o, u] = spannungen_el(ielem, r.x, r.N, r.M, lf)!
         x.push(r.x); so.push(o); su.push(u)
     }
     return { x, so, su }
@@ -1651,7 +1651,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     if (typeof schicht.spannungen_bei === 'function') {
         const zl = bau_sg_zeilen(best, lf_index, bau_a, show_gleichgewichtSG, th2)
         const N = zl[i - 1].N + t * (zl[i].N - zl[i - 1].N), M = zl[i - 1].M + t * (zl[i].M - zl[i - 1].M)
-        const sp = schicht.spannungen_bei(x, N, M)
+        const sp = schicht.spannungen_bei(x, N, M, lf_index)
         ao = sp.zo; au = sp.zu; so = sp.so; su = sp.su; stahl = sp.stahl
     } else {
         const qs = spannung_qs(best)
@@ -1718,13 +1718,17 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         const g = lagen.find((m) => Math.abs(m.z - l.z) < 1e-6)
         if (g) { g.As += l.As } else lagen.push({ ...l })
     }
+    // Stahlspannungen sind oft ein Vielfaches der Betonspannungen: Pfeile höchstens 90 Pixel lang (Wert steht dabei)
+    const s_max_pix = 90 / dpr
     for (const l of lagen) {
-        pfeil(l.z, l.s)
+        const lp = tr.Pix0(Math.abs(l.s) * sf)
+        const s_bild = lp > s_max_pix ? l.s * s_max_pix / lp : l.s
+        pfeil(l.z, s_bild)
         const [px, pz] = P(l.z, 0)
         const punkt = new Two.Circle(px, pz, 3.5 / dpr, 12)
         punkt.fill = '#000000'; punkt.stroke = 'none'
         group.add(punkt)
-        const [tx, tz] = P(l.z, l.s)
+        const [tx, tz] = P(l.z, s_bild)
         const txt = new Two.Text('σs = ' + spannung_text(l.s), tx + (l.s >= 0 ? 6 : -6) / dpr, tz, { ...style_txt_werte, size: 11, fill: l.s >= 0.0 ? FARBE_ZUG : FARBE_DRUCK })
         txt.alignment = l.s >= 0 ? 'left' : 'right'
         txt.baseline = 'middle'

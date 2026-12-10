@@ -1195,6 +1195,7 @@ export function str_inputToJSON() {
                                     //    norm (Katalog für Beton/Betonstahl, normen.ts; fehlt = aus der Sprache)
                                     //    cad_boxen (Positionen der Boxen Querschnitt/Stabtyp im Tab System, fehlt = unverändert)
                                     //    Stab.qs_umgekehrt, Stab.bewehrung (Liste TBewehrungZuordnung, fehlt = false bzw. keine)
+                                    //    alpha_T im Schichtenquerschnitt bzw. Bewehrungssatz (fehlt = 1,0e-5 bzw. 1,2e-5 1/K)
 
             system: system,
             dateiname: currentFilename,

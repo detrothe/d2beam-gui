@@ -11,10 +11,10 @@
 // (Gauss/Lobatto, je Stab einstellbar); D aus Fasern (Beton je Schicht mit Simpson, Bewehrung als Punktfläche).
 
 import { CTimoshenko_beam } from './timoshenko_beam';
-import { eload, neloads, THIIO_flag, matprop_flag } from './rechnen';
+import { eload, neloads, THIIO_flag, matprop_flag, nlastfaelle, kombiTabelle } from './rechnen';
 import {
-    ALPHA_T_BETON, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, fasern, integrationspunkte, inverse,
-    p_wert, schichtspannungen, steifigkeit, zeilen_bei, zref_bei, type TSchichtSpannungen,
+    alpha_beton, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, fasern, integrationspunkte, inverse,
+    p_wert, schichtspannungen, steifigkeit, temperatur_schnittgroessen, zeilen_bei, zref_bei, type TSchichtSpannungen,
 } from './schicht_rechnen';
 
 const GAUSS_LAST = integrationspunkte(0, 8);   // Lasten: Polynome bis Grad 15 exakt
@@ -44,13 +44,27 @@ export class CSchichtStab extends CTimoshenko_beam {
         // Werte für die übrigen Programmteile: ideell, I um den Schwerpunkt; zso = Abstand der Bezugsachse (Systemlinie)
         // von der Oberkante, für den Umriss in der Grafik. Spannungen: spannungen_bei
         this.setQuerschnittsdaten(Ec, (D.EI - D.ES * e) / Ec, D.EA / Ec, sd.q.wichte, 0, 0.2, 0.0, h,
-            (zref_bei(sd, xm) - Z[0].z) / 100, ALPHA_T_BETON)
+            (zref_bei(sd, xm) - Z[0].z) / 100, alpha_beton(sd.q))
     }
 
     //---------------------------------------------------------------------------------------------
-    // Spannungen an der Stelle x [m] im elastischen Teil des Elements aus N, M (Grafik, Umhüllende)
-    spannungen_bei(x: number, N: number, M: number): TSchichtSpannungen {
-        return schichtspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M)
+    // Spannungen an der Stelle x [m] im elastischen Teil des Elements aus N, M und der Temperatur von Lastfall bzw.
+    // Kombination lf (Index wie in der Grafik: Lastfälle, dann Kombinationen) (Grafik, Umhüllende)
+    spannungen_bei(x: number, N: number, M: number, lf: number): TSchichtSpannungen {
+        const [To, Tu] = this.temperatur(lf)
+        return schichtspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, To, Tu)
+    }
+
+    // Temperatur oben/unten [K] des Elements im Lastfall bzw. in der Kombination (Faktoren der Kombinationstabelle)
+    temperatur(lf: number): [number, number] {
+        let To = 0, Tu = 0
+        for (let ie = 0; ie < neloads; ie++) {
+            const l = eload[ie]
+            if (l.element !== this.ielem || l.art !== 5) continue
+            const f = lf < nlastfaelle ? (l.lf - 1 === lf ? 1 : 0) : (kombiTabelle[lf - nlastfaelle]?.[l.lf - 1] ?? 0)
+            To += f * l.To; Tu += f * l.Tu
+        }
+        return [To, Tu]
     }
 
     //---------------------------------------------------------------------------------------------
@@ -165,14 +179,7 @@ export class CSchichtStab extends CTimoshenko_beam {
             for (let g = 0; g < ip.xi.length; g++) {
                 const xi = ip.xi[g], wg = ip.w[g] * L
                 const x = this.sd.xa + xi * (this.sd.xe - this.sd.xa)
-                const Z = zeilen_bei(this.sd, x)
-                const zo = Z[0].z, zu = Z[Z.length - 1].z
-                let NT = 0, MT = 0
-                for (const fa of fasern(this.sd, x)) {
-                    const T = l.To + (l.Tu - l.To) * (fa.zbar - zo) / (zu - zo)
-                    const s = fa.E * fa.A * ALPHA_T_BETON * T
-                    NT += s; MT += s * fa.z
-                }
+                const { NT, MT } = temperatur_schnittgroessen(this.sd, x, l.To, l.Tu)   // α_T je Faser (Beton, Stahl)
                 for (let a = 0; a < n; a++) {
                     const fn = this.ansatz[a]
                     f[a] += wg * (fn.u ? p_wert(fn.d1, xi) / L * NT : -p_wert(fn.d2, xi) / (L * L) * MT)

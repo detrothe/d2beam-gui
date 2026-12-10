@@ -22,9 +22,12 @@ export interface TSchichtQuerschnitt {
     beton_nl?: TBetonKlasse | null;   // Werte der Klasse für die nichtlineare Rechnung (kopiert), null = frei
     offset: number | null;  // Bezugsachse ab Oberkante [cm], null = ideelle Schwerachse
     dz_max: number;         // größte Schichtdicke [cm] für die Integration über die Höhe
+    alpha_T?: number;       // Wärmedehnzahl Beton [1/K], fehlt = ALPHA_T_BETON
 }
 
 export const ES_DEFAULT = 200000.0;   // MN/m², Betonstahl
+export const ALPHA_T_BETON = 1.0e-5;   // Wärmedehnzahl Beton [1/K] (EC 2, 3.1.3)
+export const ALPHA_T_STAHL = 1.2e-5;   // Wärmedehnzahl Betonstahl [1/K] (wie Baustahl, EC 3)
 
 //------------------------------------------------------------------------------------------------
 export function polygon_pruefen(zeilen: TPolygonZeile[]): string {
@@ -167,6 +170,7 @@ export interface TBewehrungssatz {
     norm?: string;          // Norm, aus der die Sorte stammt (normen.ts)
     Es: number;             // [MN/m²]
     stahl_nl?: TStahlSorte | null;    // Werte der Sorte für die nichtlineare Rechnung (kopiert), null = frei
+    alpha_T?: number;       // Wärmedehnzahl [1/K], fehlt = ALPHA_T_STAHL
     lagen: TBewehrungsLage[];
 }
 

@@ -1348,6 +1348,16 @@ PRUEFUNGEN.append(('t35n_schicht_ohne_querschnitt', 'Schichtenstab ohne normale 
                    lambda z: zeile_bei(schnittgroessen(z), 0.0)[3]))
 PRUEFUNGEN.append(('t35n_schicht_ohne_querschnitt', 'Schichtenstab ohne normale Querschnitte: w Ende [mm]', 9.5 * 7 ** 4 / 8 / 178200 * 1000,
                    0.002, lambda z: zeile_bei(schnittgroessen(z), 7.0)[5]))
+# t35o: T = 100 K, Bezugsachse = ideeller Schwerpunkt z_r = 30,684 cm, N_T = Σ E α T A, M_T um z_r (Stahl mit
+# Es αs − Ec αc): ε0 = N_T/EA = 1,0065e-3, κ = M_T/EI = 5,164e-5 1/m; u(6) = 6,039 mm, w(3) = κ L²/8 = 0,232 mm;
+# σ = E (ε0 + z κ − α T): Beton oben −0,307, unten 0,716 N/mm² (Zug, Stahl dehnt sich mehr), Stahl −36,18 N/mm²
+for _name, _text, _soll, _tol, _f in (
+        ('t35o_schicht_temperatur_stahl', 'u bei x = 6 m [mm]', 6.039, 0.002, lambda z: zeile_bei(schnittgroessen(z), 6.0)[4]),
+        ('t35o_schicht_temperatur_stahl', 'w Feldmitte [mm]', 0.232, 0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]),
+        ('t35o_schicht_temperatur_stahl', 'M Feldmitte [kNm]', 0.0, 0.01, lambda z: zeile_bei(schnittgroessen(z), 3.0)[3]),
+        ('t35o_schicht_temperatur_stahl', 'Umhüllende min σo (K1) [N/mm²]', -0.307, 0.006, lambda z: huelle(z, 'alle Kombinationen', '3,00', 8)[0]),
+        ('t35o_schicht_temperatur_stahl', 'Umhüllende max σu (K1) [N/mm²]', 0.716, 0.006, lambda z: huelle(z, 'alle Kombinationen', '3,00', 9)[0])):
+    PRUEFUNGEN.append((_name, 'Schichtenstab: ' + _text, _soll, _tol, _f))
 for _t in ('Bettung ist beim Schichtenstab noch nicht möglich', 'Theorie II. Ordnung kommt in einer späteren Ausbaustufe'):
     PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'Meldung: ' + _t, 1.0, 0.0,
                        lambda z, t=_t: 1.0 if any(t in x for x in z) else 0.0))
