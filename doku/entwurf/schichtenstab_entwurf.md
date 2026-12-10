@@ -242,14 +242,36 @@ hin kleinerer mitwirkender Plattenbreite oder ein Kragarm, der in Breite und Hö
   b\,h^3$ mit $b$ und $h$ linear), Mindestzahl der Stützstellen daher Gauss $p+3$, Lobatto $p+4$; der Hinweis im Stab-Dialog berücksichtigt das.
 - **Eigengewicht:** $A(x)$ ist veränderlich, das Eigengewicht wird an den Integrationspunkten integriert und ist damit
   automatisch richtig.
-- **Mechanik:** Bernoulli mit geneigtem Rand ist für übliche Voutenneigungen (bis etwa 1 : 3) ausreichend. Die
-  Biegespannungen stimmen, die Längsspannung am geneigten Rand hat aber eine Vertikalkomponente, die einen Teil der
-  Querkraft trägt (Resal-Effekt). Für $V$ aus dem Gleichgewicht ändert sich nichts. Wichtig wird das bei Schub (S1),
-  dort wird es berücksichtigt.
 - **Bewehrung in der Voute:** Untere Bewehrung folgt der geneigten Unterseite. Mit $\bar z$ von der Oberkante ginge
   das nicht. **Vorschlag:** je Lage ein Bezug „von oben“ (Voreinstellung, wie s3d) oder „von unten“; „von unten“ zählt
   ab der Unterkante an der jeweiligen Stelle $x$. Das ergänzt Entscheidung 6 und hilft auch, wenn derselbe Satz auf
   verschieden hohe Querschnitte gelegt wird.
+
+### Schnitte und Spannungen bei geneigtem Rand
+
+Gerechnet wird in **lotrechten Schnitten** (senkrecht zur Bezugsachse), wie im ganzen Element.
+
+- **Schnittgrößen:** $N$, $V$, $M$ sind Resultierende im lotrechten Schnitt und kommen aus dem Gleichgewicht. Daran
+  ändert der schräge Rand nichts. Die Kopplung von $N$ und $M$ (Schwerachse ≠ Bezugsachse) erfasst $ES(x)$.
+- **Randbedingung:** Der schräge Rand (Neigung $\alpha$) ist lastfrei. Daraus folgt am Rand
+  $\tau_{xz} = \sigma_x \tan\alpha$, und die Spannung wirkt **parallel zum Rand** mit
+  $\sigma_R = \sigma_x / \cos^2\alpha$. Die Querkraft teilt sich auf: Die geneigten Gurtkräfte tragen den Anteil
+  $V_R = \int \sigma_x \tan\alpha_j\, dA$ (Resal-Effekt, vgl. $V_{ccd}$ bzw. $V_{td}$ in EC 2, 6.2.1), der Steg nur
+  $V - V_R$. Bei einer Voute mit zur Stütze wachsender Höhe und Druck unten ist das günstig.
+- **Schichten folgen den Zeilenlinien:** Weil jede Zeile linear interpoliert wird, ist jede Schicht ein gerades Band
+  mit eigener Neigung $\alpha_j$ (oben 0, unten die Randneigung, dazwischen gestaffelt). Das ist eine gute Näherung
+  für den Verlauf der Spannungstrajektorien.
+- **Lineares Material:** Die Steifigkeit bleibt die übliche ($\sigma_x = E\,\varepsilon_x$). Der Fehler der elementaren
+  Biegetheorie ist von der Ordnung $\tan^2\alpha$; bis etwa 1 : 3 (rund 18°) ist das ausreichend. Bei steilerer Neigung
+  gibt es einen Hinweis. Zusätzlich ausgegeben werden $\sigma_R$ am Rand und $V_R$ bzw. $V - V_R$.
+- **Nichtlinear (Stufe 4):** Das Materialgesetz gilt **in Schichtrichtung**: $\varepsilon_t = \varepsilon_x /
+  \cos^2\alpha_j$, $\sigma_t = f(\varepsilon_t)$, $\sigma_x = \sigma_t \cos^2\alpha_j$. Im linearen Bereich ergibt das
+  genau $E$, die Steifigkeit ändert sich also nicht; Reißen und Druckversagen treten aber bei der richtigen Spannung
+  am Rand ein ($\sigma_R$, nicht $\sigma_x$). Die Bewehrung „von unten“ ist ebenso geneigt; ihre Vertikalkomponente
+  geht in $V_R$ ein (geneigter Zuggurt).
+- **Im Element:** $\mathbf K$ und das Residuum enthalten nur $\sigma_x$ im lotrechten Schnitt. Die Aufteilung von $V$
+  und $\sigma_R$ ist Ausgabe; nichtlinear ändert sich nur das Materialgesetz der Schicht. Die Formulierung bleibt
+  dieselbe, und die Schnittstelle für Schub (S1 bis S3) bekommt die Schichtneigung $\alpha_j$ mit.
 
 ## Bewehrungssätze
 
