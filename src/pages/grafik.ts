@@ -17,7 +17,7 @@ import { xmin, xmax, zmin, zmax, slmax, nlastfaelle, nkombinationen, neigv, nelT
 import { el as element, node, nelem, nnodes, nloads, neloads, eload, nstabvorverfomungen, stabvorverformung } from "./rechnen";
 import { element as stab } from "./rechnen"
 import { ist_schichtenstab } from "./stabtypen"
-import type { THauptspannung } from "./schicht_rechnen"
+import type { THauptspannung, TSchichtSpannungen } from "./schicht_rechnen"
 import { maxValue_lf, maxValue_komb, maxValue_eigv, maxValue_u0, maxValue_eload, lagerkraefte, lagerkraefte_kombi, THIIO_flag, maxValue_w0 } from "./rechnen";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all, kombiTabelle, nNodeDisps, nodeDisp0, System, STABWERK, FACHWERK } from "./rechnen";
 import { maxValue_dyn_eigenform, eigenform_dyn, dyn_neigv, nnodalMass, nodalmass, stabvorverformung_komb } from "./rechnen";
@@ -1648,13 +1648,16 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     // Schichtenstab: Querschnitt, Bezugsachse und Spannungen der Bewehrungslagen an der Stelle (N, M interpoliert)
     const schicht = element[best] as any
     let ao: number, au: number
-    let stahl: { z: number, s: number, As: number }[] = []
+    let stahl: { z: number, s: number, As: number, fliesst?: boolean }[] = []
     let umriss: { z: number, b: number }[] = []
+    let verlauf: { z: number, s: number }[] = []
+    let zustand: TSchichtSpannungen['zustand'] = undefined
     if (typeof schicht.spannungen_bei === 'function') {
         const zl = bau_sg_zeilen(best, lf_index, bau_a, show_gleichgewichtSG, th2)
         const N = zl[i - 1].N + t * (zl[i].N - zl[i - 1].N), M = zl[i - 1].M + t * (zl[i].M - zl[i - 1].M)
         const sp = schicht.spannungen_bei(x, N, M, lf_index)
         ao = sp.zo; au = sp.zu; so = sp.so; su = sp.su; stahl = sp.stahl; umriss = sp.zeilen
+        verlauf = sp.verlauf; zustand = sp.zustand
     } else {
         const qs = spannung_qs(best)
         if (!qs) { two.update(); return }
@@ -1696,7 +1699,27 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         pfad.linewidth = 1.5 / dpr
         group.add(pfad)
     }
-    if (so * su < 0.0) {
+    if (verlauf.length > 1) {
+        // nichtlinear (Zustand II): Verlauf über die Höhe, je Vorzeichenbereich eine Fläche
+        const pkt: { z: number, s: number }[] = []
+        for (const p of verlauf) {
+            const v = pkt[pkt.length - 1]
+            if (v && v.s * p.s < 0) pkt.push({ z: v.z + (p.z - v.z) * v.s / (v.s - p.s), s: 0 })
+            pkt.push(p)
+        }
+        let teil: { z: number, s: number }[] = []
+        let vz = 0
+        const schliessen = () => {
+            if (teil.length > 1 && vz !== 0) flaeche([P(teil[0].z, 0), ...teil.map((p) => P(p.z, p.s)), P(teil[teil.length - 1].z, 0)], vz > 0)
+        }
+        for (const p of pkt) {
+            const v = Math.sign(p.s)
+            if (v !== 0 && vz !== 0 && v !== vz) { const l = teil[teil.length - 1]; schliessen(); teil = [l]; vz = 0 }
+            if (v !== 0) vz = v
+            teil.push(p)
+        }
+        schliessen()
+    } else if (so * su < 0.0) {
         const an = ao + (au - ao) * so / (so - su)          // Nulllinie
         flaeche([P(ao, 0), P(ao, so), P(an, 0)], so > 0.0)
         flaeche([P(an, 0), P(au, su), P(au, 0)], su > 0.0)
@@ -1766,6 +1789,26 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     text_bei(ao, 12, msg('σ oben') + ' = ' + spannung_text(so), so >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
     text_bei(au, 12, msg('σ unten') + ' = ' + spannung_text(su), su >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
     text_bei(au, Math.abs(nx) < 0.5 ? 27 : 12, (Math.abs(nx) < 0.5 ? '' : '  ') + msg('Element') + ' ' + el_name(best) + ', x = ' + myFormat(stab[best].aL + x, 2, 2) + ' m', '#333333', 11, 15)
+    if (zustand) {
+        // Zustand II: Nulllinie (gestrichelt), Rissbereich, Fließen; ohne Gleichgewicht ein Hinweis
+        if (zustand.nulllinie !== null) {
+            const [x1, z1] = P(zustand.nulllinie, 0)
+            const l = new Two.Line(x1 - co * 12 / dpr, z1 - si * 12 / dpr, x1 + co * 12 / dpr, z1 + si * 12 / dpr)
+            l.stroke = '#000000'; l.linewidth = 1 / dpr; l.dashes = [4 / dpr, 3 / dpr]
+            group.add(l)
+        }
+        let info = msg('Zustand II')
+        if (zustand.riss_von !== null && zustand.riss_bis !== null) {
+            // Risskante: Ende des gerissenen Bereichs zur Druckzone hin (Riss unten bzw. oben bei negativem Moment)
+            const kante = zustand.riss_von - ao < 1e-6 ? zustand.riss_bis : zustand.riss_von
+            info += ', ' + msg('Risskante bei') + ' z̄ = ' + myFormat((kante - ao) * 100, 1, 1) + ' cm'
+        }
+        else info += ', ' + msg('ungerissen')
+        if (stahl.some((l) => l.fliesst)) info += ', ' + msg('Stahl fließt')
+        if (zustand.druckversagen) info += ', ' + msg('Beton auf Druck versagt')
+        if (!zustand.konvergiert) info = msg('Zustand II: kein Gleichgewicht im Querschnitt (Tragfähigkeit überschritten?)')
+        text_bei(au, Math.abs(nx) < 0.5 ? 42 : 12, (Math.abs(nx) < 0.5 ? '' : '  ') + info, zustand.konvergiert ? '#333333' : '#c00000', 11, Math.abs(nx) < 0.5 ? 15 : 30)
+    }
     two.add(group)
     cursorSchnitt = group
     two.update()
@@ -1797,6 +1840,19 @@ export function hs_an_stelle(ielem: number, x: number, lf: number, nz: number, b
     const sp = e.spannungen_bei(x, N, M, lf)
     const zs = Array.from({ length: nz }, (_, k) => sp.zo + (k + 0.5) / nz * (sp.zu - sp.zo))
     return { zo: sp.zo, zu: sp.zu, p: e.hauptspannungen_bei(x, N, M, dN, V, zs, lf) }
+}
+
+// Spannungen eines Schichtenstabes an der Stelle x [m] aus der Zustandslinie (N, M linear zwischen den Zeilen), App-Test
+export function sp_an_stelle(ielem: number, x: number, lf: number): TSchichtSpannungen | null {
+    if (!ist_schicht_el(ielem)) return null
+    const { th2 } = sg_auswahl()
+    const zl = bau_sg_zeilen(ielem, lf, -1, show_gleichgewichtSG, th2)
+    if (zl.length < 2) return null
+    let i = 1
+    while (i < zl.length - 1 && zl[i].x < x) i++
+    const a = zl[i - 1], b = zl[i], dx = b.x - a.x
+    const t = dx > 0 ? Math.min(1, Math.max(0, (x - a.x) / dx)) : 0
+    return (element[ielem] as any).spannungen_bei(x, a.N + t * (b.N - a.N), a.M + t * (b.M - a.M), lf)
 }
 
 function draw_hauptspannungen(two: Two) {
@@ -1868,15 +1924,18 @@ function draw_hauptspannungen(two: Two) {
                 const ln = two.makeLine(px - ux * l, pz - uz * l, px + ux * l, pz + uz * l)
                 ln.stroke = farbe; ln.linewidth = breite
             }
-            const riss = q.fctm > 0 && q.h.s1 >= q.fctm
-            if (riss) linie(-gz, gx, arm * 1.15, '#000000', 3 / dpr)
+            // Biegeriss (Zustand II, Beton auf der Höhe gerissen): Strich senkrecht zur Stabachse; sonst Riss senkrecht
+            // zu σ1, wo σ1 ≥ f_ctm. Im Biegeriss zeigt das Kreuz die Richtung der Druckstreben.
+            if (q.h.biegeriss) linie(-si, co, arm * 1.15, '#000000', 3 / dpr)
+            else if (q.fctm > 0 && q.h.s1 >= q.fctm) linie(-gz, gx, arm * 1.15, '#000000', 3 / dpr)
             linie(gx, gz, arm * Math.sqrt(Math.abs(q.h.s1) / smax), q.h.s1 >= 0 ? FARBE_ZUG : FARBE_DRUCK, 1.5 / dpr)
             linie(-gz, gx, arm * Math.sqrt(Math.abs(q.h.s2) / smax), q.h.s2 >= 0 ? FARBE_ZUG : FARBE_DRUCK, 1.5 / dpr)
             werte.push(new TWerte())
             werte[index_werte].x = px
             werte[index_werte].z = pz
             werte[index_werte].wert = 'σ1 = ' + myFormat(q.h.s1, 2, 2) + ', σ2 = ' + myFormat(q.h.s2, 2, 2) + ', τ = ' +
-                myFormat(q.h.tau, 2, 2) + ' N/mm², θ1 = ' + myFormat(q.h.theta * 180 / Math.PI, 1, 1) + '° (z̄ = ' + myFormat(q.h.zbar, 1, 1) + ' cm)'
+                myFormat(q.h.tau, 2, 2) + ' N/mm², θ1 = ' + myFormat(q.h.theta * 180 / Math.PI, 1, 1) + '° (z̄ = ' + myFormat(q.h.zbar, 1, 1) + ' cm)' +
+                (q.h.biegeriss ? ', ' + msg('Biegeriss') : '')
             index_werte++
             if (q.h.s1 > s1max.wert) {
                 const k = b.x.findIndex((x) => Math.abs(x - q.x) < 1e-12)

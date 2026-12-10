@@ -8,6 +8,14 @@ import { el_name } from './elementnamen';
 import { myFormat } from './utility';
 import { sg_zeilen, type TZeile } from './extremwerte';
 import type { THauptspannung, TSchichtSpannungen } from './schicht_rechnen';
+import { schicht_optionen } from './schichtenstab';
+
+// Tabellen in Ausgabe und PDF bleiben linear (Zustand I), auch wenn die Grafik Zustand II zeigt
+function linear<T>(f: () => T): T {
+    const alt = schicht_optionen.gerissen
+    schicht_optionen.gerissen = false
+    try { return f() } finally { schicht_optionen.gerissen = alt }
+}
 
 // N und M an der Stelle x, linear zwischen den Zeilen der Zustandslinie
 function n_m_bei(zeilen: TZeile[], x: number): [number, number] {
@@ -51,6 +59,9 @@ export function hat_schichtstaebe(): boolean {
 const ist_schicht = (ielem: number) => typeof (el[ielem] as any)?.spannungen_bei === 'function' && el[ielem].isActive
 
 export function schicht_tabellen(lf: number, gleichgewicht: boolean, theorie2: boolean): TSchichtTabelle[] {
+    return linear(() => schicht_tabellen_(lf, gleichgewicht, theorie2))
+}
+function schicht_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean): TSchichtTabelle[] {
     const erg: TSchichtTabelle[] = []
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!ist_schicht(ielem)) continue
@@ -135,6 +146,9 @@ export const HAUPT_TITEL = () => msg('Hauptspannungen im Beton [N/mm²]')
 export const HAUPT_HINWEIS = () => msg('linear gerechnet (ungerissener Zustand); τ aus dem Gleichgewicht am Stabstück; θ1 = Richtung von σ1 gegen die Stabachse, z nach unten; Riss senkrecht zu σ1, wo σ1 ≥ f_ctm')
 
 export function haupt_tabellen(lf: number, gleichgewicht: boolean, theorie2: boolean): THauptTabelle[] {
+    return linear(() => haupt_tabellen_(lf, gleichgewicht, theorie2))
+}
+function haupt_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean): THauptTabelle[] {
     const erg: THauptTabelle[] = []
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!ist_schicht(ielem)) continue

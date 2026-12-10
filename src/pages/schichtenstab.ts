@@ -16,8 +16,13 @@ import { eload, neloads, THIIO_flag, matprop_flag, nlastfaelle, kombiTabelle } f
 import {
     alpha_beton, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, integrationspunkte, inverse,
     p_wert, schichtspannungen, querschnitt_steifigkeit, temperatur_schnittgroessen, zeilen_bei, zref_bei, type TSchichtSpannungen,
-    hauptspannungen, type THauptspannung,
+    hauptspannungen, type THauptspannung, material_linear, type TSchichtMaterial,
 } from './schicht_rechnen';
+import { material_nichtlinear } from './schicht_material';
+
+// Anzeige der Spannungen im Schichtenstab: gerissen = Nachlauf mit den nichtlinearen Kennlinien (Stufe 4, Beton mit
+// Riss und Druckparabel, Stahl bilinear) für die Schnittgrößen der linearen Rechnung (Bedienfeld „Zustand II“)
+export const schicht_optionen = { gerissen: false }
 
 const GAUSS_LAST = integrationspunkte(0, 8);   // Lasten: Polynome bis Grad 15 exakt
 
@@ -36,6 +41,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     //---------------------------------------------------------------------------------------------
     setSchichtDaten(sd: TSchichtElement) {
         this.sd = sd
+        this.mat_lin = this.mat_nl = null
         const Ec = sd.q.Ecm * 1000.0
         const xm = (sd.xa + sd.xe) / 2
         const D = querschnitt_steifigkeit(sd, xm)
@@ -54,14 +60,22 @@ export class CSchichtStab extends CTimoshenko_beam {
     // Kombination lf (Index wie in der Grafik: Lastfälle, dann Kombinationen) (Grafik, Umhüllende)
     spannungen_bei(x: number, N: number, M: number, lf: number): TSchichtSpannungen {
         const [To, Tu] = this.temperatur(lf)
-        return schichtspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, To, Tu)
+        return schichtspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, To, Tu, this.material())
+    }
+
+    // Materialgesetz der Spannungsanzeige (linear oder gerissen, schicht_optionen)
+    private mat_lin: TSchichtMaterial | null = null
+    private mat_nl: TSchichtMaterial | null = null
+    material(): TSchichtMaterial {
+        if (schicht_optionen.gerissen) return this.mat_nl ??= material_nichtlinear(this.sd)
+        return this.mat_lin ??= material_linear(this.sd)
     }
 
     // Hauptspannungen im Beton an der Stelle x [m] im elastischen Teil auf den Höhen zs [m ab Bezugsachse] aus N, M,
     // dN/dx und V = dM/dx (Grafik, Ausgabe)
     hauptspannungen_bei(x: number, N: number, M: number, dN: number, V: number, zs: number[], lf: number): THauptspannung[] {
         const [To, Tu] = this.temperatur(lf)
-        return hauptspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, dN, V, zs, To, Tu)
+        return hauptspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, dN, V, zs, To, Tu, this.material())
     }
 
     // Abstand der Bezugsachse (Systemlinie) von Ober- und Unterkante [m] an der Stelle x im elastischen Teil

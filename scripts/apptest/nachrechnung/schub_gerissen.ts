@@ -12,6 +12,7 @@ const sd: TSchichtElement = {
 const gerissen: TSchichtMaterial = {
   beton: (e) => e < 0 ? { s: 30000 * e, Et: 30000 } : { s: 0, Et: 0 },
   stahl: (e, l) => ({ s: l.Es * e, Et: l.Es }),
+  knicke: [0], nichtlinear: true,
 }
 const q = querschnitt_loesen(sd, 3, 0, 100, 0, 0, gerissen)
 const xNL = -q.eps0 / q.kappa

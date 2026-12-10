@@ -1401,6 +1401,98 @@ PRUEFUNGEN.append(('t36b_schicht_hauptspannungen_bew', 'Hauptspannungen mit Bewe
 PRUEFUNGEN.append(('t36c_schicht_hauptspannungen_voute', 'Hauptspannungen Voute: τ = 1,5 (V − M h\'/h)/(b h) Mitte x = 1,5 m',
                    1.5 * (50 - 75 * 0.1 / 0.45) / (0.3 * 0.45) / 1000, 0.001, lambda z: hs_wert(z, 1.5, 1, 2)))
 
+# t37a: Zustand II (Nachlauf). Querschnitt 30/60, C30/37 (Werte wie im Modell), 10 cm² B500B bei d = 55 cm, unabhängig
+# gelöst: 6000 Streifen, Newton mit Differenzenquotienten; Beton EC 2 3.1.5 auf Druck, Zug bis f_ctm, dann 0
+_C = {"fcm": 38.0, "fctm": 2.9, "Ecm": 33000.0, "eps_c1": 2.2e-3, "eps_cu1": 3.5e-3}
+def _beton(e):
+    if e >= 0:
+        return _C["Ecm"] * e if _C["Ecm"] * e <= _C["fctm"] else 0.0
+    if -e > _C["eps_cu1"]:
+        return 0.0
+    k = 1.05 * _C["Ecm"] * _C["eps_c1"] / _C["fcm"]; eta = -e / _C["eps_c1"]
+    return -_C["fcm"] * (k * eta - eta * eta) / (1 + (k - 2) * eta)
+def _stahl(e):
+    ey = 500 / 200000.0
+    if abs(e) <= ey:
+        return 200000.0 * e
+    return math.copysign(500 + 40 * (abs(e) - ey) / (0.05 - ey), e)
+_GP = ((-0.9061798459, 0.2369268851), (-0.5384693101, 0.4786286705), (0.0, 0.5688888889),
+       (0.5384693101, 0.4786286705), (0.9061798459, 0.2369268851))
+def _nm(eo, k):                       # eo: Dehnung Oberkante, k: Krümmung [1/m]; N [kN], M [kNm] um die Oberkante
+    # Beton stückweise zwischen den Knicken der Kennlinie (Riss, 0, ε_cu1), je Stück 40 × Gauß mit 5 Punkten
+    p = [0.0, 0.6]
+    if k != 0:
+        for ek in (_C["fctm"] / _C["Ecm"], 0.0, -_C["eps_cu1"]):
+            z = (ek - eo) / k
+            if 0 < z < 0.6:
+                p.append(z)
+    p.sort()
+    N, M = 0.0, 0.0
+    for a, b in zip(p, p[1:]):
+        n = 40
+        for i in range(n):
+            za, zb = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
+            for xi, w in _GP:
+                z = (za + zb) / 2 + xi * (zb - za) / 2
+                s = _beton(eo + k * z) * 0.3 * w * (zb - za) / 2
+                N += s; M += s * z
+    e = eo + k * 0.55; ds = _stahl(e) - _beton(e)
+    return (N + ds * 10e-4) * 1000, (M + ds * 10e-4 * 0.55) * 1000
+_zr = (1800 * 30 + (200000 / 33000 - 1) * 10 * 55) / (1800 + (200000 / 33000 - 1) * 10) / 100   # ideelle Achse [m]
+def _loese(M, start=(0.0, 0.0)):      # M um die Bezugsachse, N = 0: (eo, k); Newton mit Schrittweitenhalbierung
+    def res(eo, k):
+        N, Mo = _nm(eo, k); return N, Mo - _zr * N
+    eo, k = start
+    N, Mr = res(eo, k)
+    for _ in range(100):
+        f = abs(N) + abs(Mr - M)
+        if f < 1e-6:
+            return eo, k
+        h = 1e-7
+        N1, M1 = res(eo + h, k); N2, M2 = res(eo, k + h)
+        a11, a21, a12, a22 = (N1 - N) / h, (M1 - Mr) / h, (N2 - N) / h, (M2 - Mr) / h
+        det = a11 * a22 - a12 * a21
+        if det == 0:
+            break
+        d1 = (-N * a22 - (M - Mr) * a12) / det
+        d2 = (a11 * (M - Mr) + a21 * N) / det
+        lam = 1.0
+        while lam > 1e-4:
+            Nn, Mn = res(eo + lam * d1, k + lam * d2)
+            if abs(Nn) + abs(Mn - M) < f:
+                break
+            lam /= 2
+        if lam <= 1e-4:
+            break
+        eo += lam * d1; k += lam * d2; N, Mr = Nn, Mn
+    if start == (0.0, 0.0):              # über dem Rissmoment: vom gerissenen Zustand aus (Krümmung deutlich größer)
+        return _loese(M, (-0.0005, 0.004))
+    raise ValueError('t37a: Querschnitt ohne Lösung')
+def sp_wert(zeilen, x, spalte):
+    for r in zeilen:
+        t = r.split('\t')
+        if t[0] == 'SP' and abs(float(t[2]) - x) < 1e-6:
+            return float(t[3 + spalte])
+    raise ValueError('SP-Zeile fehlt')
+_M = lambda x: 34.5 * x * (6 - x) / 2
+for _x in (0.6, 3.0):  # Stellen der Zustandslinie (dazwischen ist M linear interpoliert)
+    _eo, _k = _loese(_M(_x))
+    _nl = -_eo / _k - _zr
+    for _sp, _soll, _text, _tol in ((0, _beton(_eo), 'σ oben', 0.02), (1, _beton(_eo + 0.6 * _k), 'σ unten', 0.02),
+                                    (2, _stahl(_eo + 0.55 * _k), 'σs', 0.2), (3, _nl, 'Nulllinie [m ab Achse]', 0.001),
+                                    (4, 1.0, 'konvergiert', 0.0), (5, 1.0 if _x == 3.0 else 0.0, 'gerissen', 0.0),
+                                    (6, 0.0, 'Stahl fließt nicht', 0.0)):
+        PRUEFUNGEN.append(('t37a_schicht_zustand2', f'Zustand II x = {_x} m (M = {_M(_x):.2f}): {_text}', _soll, _tol,
+                           lambda z, x=_x, sp=_sp: sp_wert(z, x, sp)))
+# x = 1,5 m: Biegeriss unten (k = 6), oben nicht (k = 1); τ im gerissenen Bereich über der Bewehrung = (dFs/dx)/b
+_d = 1e-4
+_Fs = lambda x: (lambda eo, k: _stahl(eo + 0.55 * k) * 10e-4)(*_loese(_M(x)))
+_tau = (_Fs(1.5 + _d) - _Fs(1.5 - _d)) / (2 * _d) / 0.3
+PRUEFUNGEN.append(('t37a_schicht_zustand2', 'Zustand II x = 1,5 m: Biegeriss unten', 1.0, 0.0, lambda z: hs_wert(z, 1.5, 6, 6)))
+PRUEFUNGEN.append(('t37a_schicht_zustand2', 'Zustand II x = 1,5 m: oben kein Biegeriss', 0.0, 0.0, lambda z: hs_wert(z, 1.5, 1, 6)))
+PRUEFUNGEN.append(('t37a_schicht_zustand2', 'Zustand II x = 1,5 m: τ gerissen (z̄ = 45 cm) = (dFs/dx)/b', _tau, 0.003,
+                   lambda z: hs_wert(z, 1.5, 5, 2)))
+
 # Tabelle „Hauptspannungen im Beton“ (t36a, LF 1): Stellen 0, 3, 6 m, Höhen z̄ = 0, 15, 30, 45, 60 cm; x nur in der ersten
 # Zeile je Stelle. x = 0: τ(30) = 0,3625 → 0,36, τ(15) = 0,75 · 0,3625 → 0,27; x = 3 m: σ1 unten = 3,62 ≥ f_ctm = 2,9 → Riss
 def haupt_tab(z):
@@ -1423,9 +1515,9 @@ def haupt_wert(z, x, zbar, spalte):
 
 
 for _x, _zb, _sp, _soll, _text in ((0.0, '30,0', 3, 0.36, 'τ x = 0, Achse'), (0.0, '15,0', 3, 0.27, 'τ x = 0, z̄ = 15 cm'),
-                                   (0.0, '30,0', 6, 45.0, 'θ1 x = 0, Achse [°]'), (3.0, '60,0', 4, 3.62, 'σ1 x = 3 m unten'),
+                                   (0.0, '30,0', 6, 45.0, 'θ1 x = 0, Achse [°]'), (3.0, '60,0', 4, 3.625, 'σ1 x = 3 m unten (3,625 gerundet)'),
                                    (3.0, '60,0', 7, 1.0, 'Riss x = 3 m unten'), (3.0, '0,0', 7, 0.0, 'kein Riss x = 3 m oben'),
-                                   (3.0, '0,0', 5, -3.62, 'σ2 x = 3 m oben')):
+                                   (3.0, '0,0', 5, -3.625, 'σ2 x = 3 m oben (−3,625 gerundet)')):
     PRUEFUNGEN.append(('t36a_schicht_hauptspannungen', 'Tabelle Hauptspannungen: ' + _text, _soll, 0.006,
                        lambda z, x=_x, zb=_zb, sp=_sp: haupt_wert(z, x, zb, sp)))
 PRUEFUNGEN.append(('t36a_schicht_hauptspannungen', 'Tabelle Hauptspannungen: Anzahl Zeilen (3 Stellen × 5 Höhen)', 15.0, 0.0,

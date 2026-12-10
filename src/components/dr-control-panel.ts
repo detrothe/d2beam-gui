@@ -6,6 +6,7 @@ import { SlCheckbox, SlRange } from '@shoelace-style/shoelace';
 import { stadyn, System, THIIO_flag, matprop_flag } from '../pages/rechnen';
 import { reset_dyn_eigenformen } from '../pages/grafik';
 import { hat_schichtstaebe } from '../pages/ausgabe_schicht';
+import { schicht_optionen } from '../pages/schichtenstab';
 
 
 let scale_factor = 1.0;
@@ -277,9 +278,14 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_spannungen" @sl-change="${this._checkbox_spannungen}"></sl-checkbox>
             </div>
 
-            <div class="item1 zeile zeile_HS" title="${msg('Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Linear gerechnet, also Spannungen im ungerissenen Zustand; τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.')}">${msg('Hauptspannungen, Risse')}</div>
+            <div class="item1 zeile zeile_HS" title="${msg('Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.')}">${msg('Hauptspannungen, Risse')}</div>
             <div class="zeile zeile_HS">
                <sl-checkbox id="id_hauptspannungen" @sl-change="${this._checkbox_hauptspannungen}"></sl-checkbox>
+            </div>
+
+            <div class="item1 zeile zeile_HS" title="${msg('Schichtenstab: Spannungen, Spannungsschnitt und Hauptspannungen im gerissenen Zustand (Nachlauf): Beton mit Riss bei f_ctm und Parabel nach EC 2 auf Druck, Betonstahl bilinear, je Querschnitt iteriert. Die Schnittgrößen kommen noch aus der linearen Rechnung. Ohne Betonklasse: Beton ohne Zugfestigkeit, auf Druck linear.')}">${msg('Zustand II (gerissen)')}</div>
+            <div class="zeile zeile_HS">
+               <sl-checkbox id="id_zustand2" @sl-change="${this._checkbox_zustand2}"></sl-checkbox>
             </div>
 
             <div class="item1 zeile zeile_thiio">${msg('Knickfigur')}</div>
@@ -572,6 +578,12 @@ export class drControlPanel extends LitElement {
             draw_sg.S = el.checked;
             window.dispatchEvent(new Event("draw_spannungen_grafik"));
         }
+    }
+
+    _checkbox_zustand2() {
+        const el = this.shadowRoot?.getElementById('id_zustand2') as SlCheckbox;
+        schicht_optionen.gerissen = el.checked;
+        window.dispatchEvent(new Event("draw_hauptspannungen_grafik"));
     }
 
     _checkbox_hauptspannungen() {

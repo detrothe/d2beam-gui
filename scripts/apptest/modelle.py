@@ -1158,4 +1158,17 @@ a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st); st["n_
 m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 50.0); m.d["apptest"] = {"hs": [[1, 1.5, 1]]}
 m.save("t36c_schicht_hauptspannungen_voute.d2beam")
 
+# t37: Zustand II als Nachlauf (Stufe 4, Bedienfeld „Zustand II (gerissen)“, runner.mjs: apptest.zustand2, sp, hs)
+#   Einfeldträger 6 m, Rechteck 30/60, C30/37, 10 cm² B500B unten, q = 30 kN/m + Eigengewicht 4,5 kN/m (Schnittgrößen
+#   linear). x = 0,6 m M = 55,9 kNm knapp unter dem Rissmoment, x = 3 m M = 155,25 kNm gerissen, x = 1,5 m Hauptspannungen.
+#   Sollwerte: Querschnitt in pruefen.py unabhängig gelöst (Streifen, Newton)
+B500B = {"name": "B500B", "fyk": 500, "k": 1.08, "eps_uk": 50, "Es": 200000}
+m = schicht_modell("t37a_schicht_zustand2", 6, None, (("unten", 0, -1),))
+m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
+m.streckenlast(st, 1, 1, 30.0, 30.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+m.d["apptest"] = {"zustand2": True, "sp": [[1, 0.6], [1, 3.0]], "hs": [[1, 1.5, 6]]}
+m.save("t37a_schicht_zustand2.d2beam")
+
 print("Modelle geschrieben")

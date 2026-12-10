@@ -10,12 +10,16 @@ import {
     schichtquerschnitte, zuordnung_bereich,
 } from './schichtquerschnitt';
 import { ALPHA_T_BETON, ALPHA_T_STAHL, ES_DEFAULT } from './schichtquerschnitt';
+import type { TStahlSorte } from './normen';
 
 export { ALPHA_T_BETON };
 export const alpha_beton = (q: TSchichtQuerschnitt) => q.alpha_T ?? ALPHA_T_BETON;
 
 // Bewehrungslage eines Teilelements: Lage aus dem Satz, Fläche und E-Modul des Stahls
-export interface TSchichtLage { lage: TBewehrungsLage; As: number; Es: number; alphaT?: number; satz?: string }   // As [cm²], Es [MN/m²], α_T [1/K]
+export interface TSchichtLage {
+    lage: TBewehrungsLage; As: number; Es: number; alphaT?: number; satz?: string   // As [cm²], Es [MN/m²], α_T [1/K]
+    stahl?: TStahlSorte | null       // Werte der Sorte für die nichtlineare Rechnung (null = frei, dann linear)
+}
 
 // Daten eines Teilelements (gesetzt in cad_rechnen, gelesen von CSchichtStab)
 export interface TSchichtElement {
@@ -79,8 +83,17 @@ export interface TSchichtSpannungen {
     zo: number; zu: number;          // Ober- und Unterkante (zo < 0 < zu, wenn die Achse im Querschnitt liegt)
     so: number; su: number;          // Beton oben und unten
     eps0: number; kappa: number;     // Gesamtdehnung in der Bezugsachse, Krümmung [1/m]
-    stahl: { z: number; zbar: number; s: number; As: number; satz: string }[];   // As [cm²], z̄ [cm] ab Oberkante
+    stahl: { z: number; zbar: number; s: number; As: number; satz: string; fliesst?: boolean; bruch?: boolean }[];   // As [cm²], z̄ [cm] ab Oberkante
     zeilen: { z: number; zbar: number; b: number; s: number }[];   // Polygonzeilen: z [m], z̄ [cm], b [m], σ Beton
+    // nur nichtlinear: Betonspannung über die Höhe (Ränder und Mitte jedes Stücks, am Riss beide Seiten) und Zustand
+    verlauf: { z: number; s: number }[];
+    zustand?: {
+        konvergiert: boolean;
+        nulllinie: number | null;      // Höhe mit mechanischer Dehnung 0 [m ab Bezugsachse], null = nicht im Querschnitt
+        riss_von: number | null;       // gerissener Bereich [m ab Bezugsachse] (Beton über der Rissdehnung)
+        riss_bis: number | null;
+        druckversagen: boolean;
+    };
 }
 
 export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: number, To = 0, Tu = 0,
@@ -88,16 +101,34 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
     const q = querschnitt_loesen(sd, x, N, M, To, Tu, mat)
     const stahl = sd.lagen.map((l) => {
         const z = lage_z_m(q, l)
-        return { z, zbar: q.zr + z * 100, s: mat.stahl(eps_stahl(q, z, l), l).s, As: l.As, satz: l.satz ?? '' }
+        const r = mat.stahl(eps_stahl(q, z, l), l)
+        return { z, zbar: q.zr + z * 100, s: r.s, As: l.As, satz: l.satz ?? '', fliesst: r.fliesst, bruch: r.bruch }
     })
-    return {
+    const erg: TSchichtSpannungen = {
         zo: q.zo, zu: q.zu, so: beton_spannung(q, q.zo, mat), su: beton_spannung(q, q.zu, mat), eps0: q.eps0, kappa: q.kappa,
         stahl,
         zeilen: q.Z.map((r) => {
             const z = (r.z - q.zr) / 100
             return { z, zbar: r.z, b: r.b / 100, s: beton_spannung(q, z, mat) }
         }),
+        verlauf: [],
     }
+    if (mat.nichtlinear) {
+        let riss_von: number | null = null, riss_bis: number | null = null, versagt = false, nulllinie: number | null = null
+        for (const st of beton_stuecke(q, mat)) {
+            const zm = (st.za + st.zb) / 2
+            for (const z of [st.za, zm, st.zb]) {
+                const r = mat.beton(eps_innen(q, z, zm), q.zr + z * 100)
+                erg.verlauf.push({ z, s: r.s })
+                if (r.riss) { riss_von = Math.min(riss_von ?? z, z); riss_bis = Math.max(riss_bis ?? z, z) }
+                if (r.versagt) versagt = true
+            }
+            const e1 = eps_beton(q, st.za), e2 = eps_beton(q, st.zb)
+            if (e1 * e2 <= 0 && e1 !== e2) nulllinie = st.za + (st.zb - st.za) * e1 / (e1 - e2)
+        }
+        erg.zustand = { konvergiert: q.konvergiert, nulllinie, riss_von, riss_bis, druckversagen: versagt }
+    }
+    return erg
 }
 
 //------------------------------------------------------------------------------------------------
@@ -109,12 +140,16 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
 // die Stabachse θ1 = ½ atan2(2τ, σx) (z nach unten). Risse stehen senkrecht zu σ1.
 
 //------------------------------------------------------------------------------------------------
-// Materialschnittstelle der Schichten. Heute linear; in Stufe 4 kommen hier die Kennlinien hinein (Beton mit Riss und
-// Tension Stiffening, Betonstahl), ohne dass Querschnittsiteration, Schubfluss und Hauptspannungen sich ändern.
-// eps: mechanische Dehnung (Gesamtdehnung minus Wärmedehnung) [-], s: Spannung [N/mm²], Et: Tangente [N/mm²]
+// Materialschnittstelle der Schichten: linear (material_linear) oder mit den Kennlinien aus schicht_material.ts
+// (Stufe 4), ohne dass Querschnittsiteration, Schubfluss und Hauptspannungen sich ändern.
+// eps: mechanische Dehnung (Gesamtdehnung minus Wärmedehnung) [-], s: Spannung [N/mm²], Et: Tangente [N/mm²];
+// riss: Beton gerissen, versagt: Beton auf Druck versagt, fliesst/bruch: Stahl fließt bzw. über ε_uk
+export interface TMaterialPunkt { s: number; Et: number; riss?: boolean; versagt?: boolean; fliesst?: boolean; bruch?: boolean }
 export interface TSchichtMaterial {
-    beton(eps: number, zbar: number): { s: number; Et: number };
-    stahl(eps: number, lage: TSchichtLage): { s: number; Et: number };
+    beton(eps: number, zbar: number): TMaterialPunkt;
+    stahl(eps: number, lage: TSchichtLage): TMaterialPunkt;
+    knicke?: number[];          // mechanische Dehnungen, an denen die Betonkennlinie einen Knick oder Sprung hat
+    nichtlinear?: boolean;
 }
 
 export function material_linear(sd: TSchichtElement): TSchichtMaterial {
@@ -131,11 +166,12 @@ export interface TQuerschnittZustand {
     sd: TSchichtElement; x: number; eps0: number; kappa: number; To: number; Tu: number;
     Z: TPolygonZeile[]; zr: number;
     zo: number; zu: number;            // Ober- und Unterkante [m ab Bezugsachse]
+    konvergiert: boolean;              // Gleichgewicht gefunden (querschnitt_loesen)
 }
 
 function zustand_geometrie(sd: TSchichtElement, x: number, To: number, Tu: number): TQuerschnittZustand {
     const Z = zeilen_bei(sd, x), zr = zref_bei(sd, x)
-    return { sd, x, eps0: 0, kappa: 0, To, Tu, Z, zr, zo: (Z[0].z - zr) / 100, zu: (Z[Z.length - 1].z - zr) / 100 }
+    return { sd, x, eps0: 0, kappa: 0, To, Tu, Z, zr, zo: (Z[0].z - zr) / 100, zu: (Z[Z.length - 1].z - zr) / 100, konvergiert: true }
 }
 
 // Temperatur [K] auf der Höhe z [m ab Bezugsachse], linear zwischen Ober- und Unterkante
@@ -169,21 +205,21 @@ export function betonschichten(q: TQuerschnittZustand): { z1: number; z2: number
 const lage_z_m = (q: TQuerschnittZustand, l: TSchichtLage) => (lage_z(l.lage, q.Z) - q.zr) / 100
 
 // Integration über den Querschnitt bis zur Höhe z_bis [m] (Infinity = ganzer Querschnitt): Beton mit Simpson je
-// (abgeschnittener) Teilschicht, Stahl als Punktfläche mit σs − σc (der Beton ist dort mitgezählt).
+// (abgeschnittener) Teilschicht, Stahl als Punktfläche mit σs − σc (der Beton ist dort mitgezählt). Die Teilschichten
+// werden zusätzlich dort geteilt, wo die mechanische Dehnung (linear in z) einen Knick der Betonkennlinie erreicht
+// (Riss, ε = 0, ε_cu1): so ist der Verlauf je Stück glatt und F(x, z) ändert sich stetig, wenn Nulllinie und Risskante
+// entlang des Stabes wandern (wichtig für τ b = −dF/dx).
 // Ergebnis: Kraft [MN], Moment um die Bezugsachse [MNm] und Tangente [MN, MNm, MNm²] (EA, ES, EI)
 function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infinity) {
     let N = 0, M = 0, EA = 0, ES = 0, EI = 0
     const add = (z: number, A: number, s: number, Et: number) => {
         N += s * A; M += s * A * z; EA += Et * A; ES += Et * A * z; EI += Et * A * z * z
     }
-    for (const t of betonschichten(q)) {
-        const z2 = Math.min(t.z2, z_bis)
-        if (z2 <= t.z1) continue
-        const b = (z: number) => t.b1 + (t.b2 - t.b1) * (z - t.z1) / (t.z2 - t.z1)
-        const zm = (t.z1 + z2) / 2, dz = z2 - t.z1
-        for (const [z, g] of [[t.z1, 1], [zm, 4], [z2, 1]]) {
-            const r = mat.beton(eps_beton(q, z), q.zr + z * 100)
-            add(z, g / 6 * dz * b(z), r.s, r.Et)
+    for (const st of beton_stuecke(q, mat, z_bis)) {
+        const dz = st.zb - st.za, zm = (st.za + st.zb) / 2
+        for (const [z, g] of [[st.za, 1], [zm, 4], [st.zb, 1]]) {
+            const r = mat.beton(eps_innen(q, z, zm), q.zr + z * 100)
+            add(z, g / 6 * dz * st.b(z), r.s, r.Et)
         }
     }
     for (const l of q.sd.lagen) {
@@ -195,28 +231,79 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
     return { N, M, EA, ES, EI }
 }
 
+// Dehnung am Rand z eines Stücks, ein klein wenig zur Mitte zm hin (am Sprung der Kennlinie gilt die Seite des Stücks)
+const eps_innen = (q: TQuerschnittZustand, z: number, zm: number) => eps_beton(q, z + (zm - z) * 1e-9)
+
+// Stücke der Betonschichten bis z_bis, an den Knicken der Kennlinie geteilt; b(z) Breite [m]
+export function beton_stuecke(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infinity) {
+    const erg: { za: number; zb: number; b: (z: number) => number }[] = []
+    const knicke = mat.knicke ?? []
+    for (const t of betonschichten(q)) {
+        const ze = Math.min(t.z2, z_bis)
+        if (ze <= t.z1) continue
+        const b = (z: number) => t.b1 + (t.b2 - t.b1) * (z - t.z1) / (t.z2 - t.z1)
+        const punkte = [t.z1, ze]
+        if (knicke.length > 0) {
+            const e1 = eps_beton(q, t.z1), e2 = eps_beton(q, ze)
+            for (const ek of knicke) if ((e1 - ek) * (e2 - ek) < 0) punkte.push(t.z1 + (ze - t.z1) * (ek - e1) / (e2 - e1))
+            punkte.sort((u, v) => u - v)
+        }
+        for (let i = 0; i + 1 < punkte.length; i++) if (punkte[i + 1] > punkte[i]) erg.push({ za: punkte[i], zb: punkte[i + 1], b })
+    }
+    return erg
+}
+
 // Querschnittsiteration: ε0, κ so, dass die Spannungen die Schnittgrößen N [kN], M [kNm] (um die Bezugsachse)
-// ergeben (Newton mit der Tangente; linear nach einem Schritt fertig)
+// ergeben. Newton mit der Tangente (linear nach einem Schritt fertig) und Schrittweitenhalbierung, wenn das Residuum
+// wächst. Ist die Tangente singulär oder sehr weich (gerissener Beton bei ε = 0, Fließen), Schritt mit der
+// Anfangssteifigkeit. Findet der Weg von ε = 0 aus kein Gleichgewicht (z. B. knapp über dem Rissmoment, wo die
+// M-κ-Linie springt), zweiter Versuch vom gerissenen Zustand aus (Beton ohne Zug, sonst linear).
 export function querschnitt_loesen(sd: TSchichtElement, x: number, N: number, M: number, To = 0, Tu = 0,
     mat: TSchichtMaterial = material_linear(sd)): TQuerschnittZustand {
     const q = zustand_geometrie(sd, x, To, Tu)
-    const Nz = N / 1000, Mz = M / 1000                              // MN, MNm
-    let D0: { EA: number; ES: number; EI: number } | null = null      // Anfangssteifigkeit (linear), Rückfall
-    for (let it = 0; it < 100; it++) {
-        const r = integriere(q, mat)
-        const rN = Nz - r.N, rM = Mz - r.M
-        let t = r, det = r.EA * r.EI - r.ES * r.ES
-        // Tangente singulär oder sehr weich (z. B. gerissener Beton bei ε = 0): Schritt mit der Anfangssteifigkeit
-        if (!(det > 1e-8 * Math.max(r.EA * r.EI, 1e-300))) {
-            D0 ??= integriere(zustand_geometrie(sd, x, 0, 0), material_linear(sd))
-            t = { ...r, EA: D0.EA, ES: D0.ES, EI: D0.EI }; det = t.EA * t.EI - t.ES * t.ES
-            if (!(det > 0)) break
-        }
-        const d0 = (t.EI * rN - t.ES * rM) / det, dk = (t.EA * rM - t.ES * rN) / det
-        q.eps0 += d0; q.kappa += dk
-        if (Math.abs(d0) + Math.abs(dk) * Math.max(q.zu - q.zo, 1e-3) < 1e-14) break
+    newton(q, N, M, mat)
+    if (q.konvergiert || !mat.nichtlinear) return q
+    const lin = material_linear(sd)
+    const ohne_zug: TSchichtMaterial = {
+        beton: (e, zb) => e > 0 ? { s: 0, Et: 0 } : lin.beton(e, zb), stahl: lin.stahl, knicke: [0], nichtlinear: true,
     }
-    return q
+    const q2 = zustand_geometrie(sd, x, To, Tu)
+    newton(q2, N, M, ohne_zug)
+    newton(q2, N, M, mat)
+    return q2.konvergiert ? q2 : q
+}
+
+function newton(q: TQuerschnittZustand, N: number, M: number, mat: TSchichtMaterial) {
+    const Nz = N / 1000, Mz = M / 1000                              // MN, MNm
+    const h = Math.max(q.zu - q.zo, 1e-3)
+    const D0 = integriere(zustand_geometrie(q.sd, q.x, 0, 0), material_linear(q.sd))   // Anfangssteifigkeit
+    const det0 = D0.EA * D0.EI - D0.ES * D0.ES
+    const skala = Math.abs(Nz) + Math.abs(Mz) / h + 1e-12 * D0.EA
+    const norm = (r: { N: number; M: number }) => Math.abs(Nz - r.N) + Math.abs(Mz - r.M) / h
+    let r = integriere(q, mat), f = norm(r)
+    q.konvergiert = false
+    for (let it = 0; it < 200; it++) {
+        if (f <= 1e-11 * skala) { q.konvergiert = true; return }
+        const rN = Nz - r.N, rM = Mz - r.M
+        let t = { EA: r.EA, ES: r.ES, EI: r.EI }, det = t.EA * t.EI - t.ES * t.ES
+        if (!(det > 1e-6 * det0)) { t = D0; det = det0 }
+        if (!(det > 0)) return
+        const d0 = (t.EI * rN - t.ES * rM) / det, dk = (t.EA * rM - t.ES * rN) / det
+        const e0 = q.eps0, k0 = q.kappa
+        let lam = 1, ok = false
+        for (let ls = 0; ls < 12; ls++) {
+            q.eps0 = e0 + lam * d0; q.kappa = k0 + lam * dk
+            const r2 = integriere(q, mat), f2 = norm(r2)
+            if (f2 < f || !mat.nichtlinear) { r = r2; f = f2; ok = true; break }
+            lam /= 2
+        }
+        if (!ok) {
+            // kein Abstieg mit der Tangente: gedämpfter Schritt mit der Anfangssteifigkeit
+            q.eps0 = e0 + 0.5 * (D0.EI * rN - D0.ES * rM) / det0; q.kappa = k0 + 0.5 * (D0.EA * rM - D0.ES * rN) / det0
+            r = integriere(q, mat); f = norm(r)
+        }
+    }
+    q.konvergiert = f <= 1e-6 * skala
 }
 
 // Betonspannung [N/mm²] auf der Höhe z [m ab Bezugsachse]
@@ -245,6 +332,7 @@ export interface THauptspannung {
     sx: number; tau: number;          // σx, τxz [N/mm²]
     s1: number; s2: number;           // Hauptspannungen [N/mm²], σ1 ≥ σ2
     theta: number;                    // Richtung von σ1 gegen die Stabachse [rad], z nach unten
+    biegeriss?: boolean;              // nichtlinear: Beton auf der Höhe durch Biegung gerissen (Riss senkrecht zur Achse)
 }
 
 export function hauptspannung(sx: number, tau: number): { s1: number; s2: number; theta: number } {
@@ -269,8 +357,8 @@ export function hauptspannungen(sd: TSchichtElement, x: number, N: number, M: nu
         const b = breite_bei(q, z)
         const dF = (kraft_oberhalb(qb, z, mat) - kraft_oberhalb(qa, z, mat)) / (xb - xa)
         const tau = b > 0 ? -dF / b : 0
-        const sx = beton_spannung(q, z, mat)
-        return { z, zbar: q.zr + z * 100, sx, tau, ...hauptspannung(sx, tau) }
+        const rb = mat.beton(eps_beton(q, z), q.zr + z * 100)
+        return { z, zbar: q.zr + z * 100, sx: rb.s, tau, ...hauptspannung(rb.s, tau), biegeriss: !!rb.riss }
     })
 }
 
@@ -302,7 +390,7 @@ export function lagen_im_bereich(bewehrung: TBewehrungZuordnung[], L: number, x0
         if (!satz) continue;
         const [a, e] = zuordnung_bereich(z, L);
         if (a > x0 + tol || e < x1 - tol) continue;
-        for (const l of satz.lagen) if (l.As > 0) erg.push({ lage: l, As: l.As, Es: satz.Es > 0 ? satz.Es : ES_DEFAULT, alphaT: satz.alpha_T ?? ALPHA_T_STAHL, satz: satz.name });
+        for (const l of satz.lagen) if (l.As > 0) erg.push({ lage: l, As: l.As, Es: satz.Es > 0 ? satz.Es : ES_DEFAULT, alphaT: satz.alpha_T ?? ALPHA_T_STAHL, satz: satz.name, stahl: satz.stahl_nl ?? null });
     }
     return erg;
 }

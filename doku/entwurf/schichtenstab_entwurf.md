@@ -738,6 +738,23 @@ Damit Modell 3 später nur ergänzt werden muss:
      Lastfall und Kombination (`ausgabe_schicht.ts`).
 3. **Th. II. O. und Dynamik:** $\mathbf K_\sigma$ getrennt, Art A (linearisiert, $\alpha_{cr}$) und Art B (von Kármán), Knicklasten, Masse, Eigenformen, Zeitverlauf linear.
 4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
+   - **Begonnen am 10. Dezember 2026: Kennlinien und Zustand II als Nachlauf.** `schicht_material.ts`:
+     Beton nach EC 2 3.1.5 auf Druck ($f_{cm}$, $\varepsilon_{c1}$, $k = 1{,}05\,E_{cm}\varepsilon_{c1}/f_{cm}$, über
+     $\varepsilon_{cu1}$ $\sigma = 0$ und „versagt“), auf Zug linear bis $f_{ctm}$, danach $\sigma = 0$ (noch **ohne**
+     Zugversteifung, Entscheidung 2 offen: Entfestigung im Beton oder Zuggurtmodell V1 am Stahl). Betonstahl
+     bilinear mit Verfestigung bis $f_t = k f_{yk}$ bei $\varepsilon_{uk}$ (wie `DIN_Stahl_7_01`). Vorläufig zu
+     Entscheidung 4: Beton mit Mittelwerten, Stahl mit charakteristischen Werten der Sorte. Ohne Betonklasse: Beton
+     ohne Zug, auf Druck linear; ohne Stahlsorte: Stahl linear. Noch ohne Gedächtnis (Entscheidung 1).
+     `integriere` teilt die Teilschichten an den Knicken der Kennlinie (Rissdehnung, 0, $\varepsilon_{cu1}$), damit
+     $F(x,z)$ stetig bleibt, wenn Risskante und Nulllinie wandern. `querschnitt_loesen`: Newton mit
+     Schrittweitenhalbierung, Rückfall auf die Anfangssteifigkeit, zweiter Versuch vom gerissenen Zustand aus (über dem
+     Rissmoment springt die $M$-$\kappa$-Linie); `konvergiert` = false, wenn kein Gleichgewicht (Tragfähigkeit).
+     Anzeige: Bedienfeld „Zustand II (gerissen)“ für Spannungslinien, Spannungsschnitt (Verlauf über die Höhe,
+     Nulllinie, Risskante, Fließen, Hinweis ohne Gleichgewicht) und Hauptspannungen (Biegeriss senkrecht zur
+     Stabachse in gerissenen Schichten). **Die Schnittgrößen kommen noch aus der linearen Rechnung**, Tabellen in
+     Ausgabe und PDF bleiben linear. Proben: `scripts/apptest/nachrechnung/querschnitt_nl.ts` (Kennlinien,
+     Gleichgewicht mit 20 000 Streifen nachgerechnet, ∫ τ b dz = V gerissen und fließend), App-Test t37a (Querschnitt
+     in `pruefen.py` unabhängig gelöst).
 5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.
 6. **Verbund:** V1 (Zuggurtmodell) mit Modell 3, V2 (Schlupf am Stabende als Federgelenk).
 

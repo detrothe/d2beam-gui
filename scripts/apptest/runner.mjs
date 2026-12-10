@@ -91,6 +91,28 @@ for (const f of files) {
         } catch (e) { txt += 'BAU Ausnahme: ' + e + nl; }
       }
     }
+    // Schichtenstab Zustand II (Modell-Feld apptest.zustand2): Anzeige-Schalter wie im Bedienfeld, gilt für hs und sp
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).zustand2)}) {
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/schichtenstab.ts'));
+      (await import(url)).schicht_optionen.gerissen = true;
+    }
+    // Spannungen im Schichtenstab (Modell-Feld apptest.sp: [[Element, x], …], Lastfall 1):
+    // SP Element x σo σu σs(1. Lage) Nulllinie[m] konvergiert gerissen fließt
+    const sp = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).sp ?? [])};
+    if (sp.length > 0) {
+      haupt.shadowRoot.getElementById('id_panel_grafik').click();
+      await sleep(1500);
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/grafik.ts'));
+      const g = await import(url);
+      const f = (x) => x === null || x === undefined ? '-' : x.toFixed(6);
+      for (const [iel, x] of sp) {
+        const r = g.sp_an_stelle(iel - 1, x, 0);
+        if (!r) { txt += 'SP' + tab + iel + tab + x + tab + 'keine' + nl; continue; }
+        const zs = r.zustand;
+        txt += 'SP' + tab + iel + tab + f(x) + tab + [r.so, r.su, r.stahl[0]?.s, zs?.nulllinie].map(f).join(tab) + tab +
+          (zs ? (zs.konvergiert ? 1 : 0) : '-') + tab + (zs ? (zs.riss_von !== null ? 1 : 0) : '-') + tab + (r.stahl[0]?.fliesst ? 1 : 0) + nl;
+      }
+    }
     // Hauptspannungen im Schichtenstab (Modell-Feld apptest.hs: [[Element, x, Anzahl Höhen], …], Lastfall 1)
     const hs = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).hs ?? [])};
     if (hs.length > 0) {
@@ -102,7 +124,7 @@ for (const f of files) {
       for (const [iel, x, nz] of hs) {
         const r = g.hs_an_stelle(iel - 1, x, 0, nz);
         if (!r) { txt += 'HS' + tab + iel + tab + x + tab + 'keine' + nl; continue; }
-        r.p.forEach((p, k) => { txt += 'HS' + tab + iel + tab + f(x) + tab + (k + 1) + tab + [p.zbar, p.sx, p.tau, p.s1, p.s2, p.theta * 180 / Math.PI].map(f).join(tab) + nl; });
+        r.p.forEach((p, k) => { txt += 'HS' + tab + iel + tab + f(x) + tab + (k + 1) + tab + [p.zbar, p.sx, p.tau, p.s1, p.s2, p.theta * 180 / Math.PI].map(f).join(tab) + tab + (p.biegeriss ? 1 : 0) + nl; });
       }
     }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
