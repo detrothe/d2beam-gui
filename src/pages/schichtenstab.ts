@@ -15,6 +15,7 @@ import { eload, neloads, THIIO_flag, matprop_flag, nlastfaelle, kombiTabelle } f
 import {
     alpha_beton, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, fasern, integrationspunkte, inverse,
     p_wert, schichtspannungen, steifigkeit, temperatur_schnittgroessen, zeilen_bei, zref_bei, type TSchichtSpannungen,
+    hauptspannungen, type THauptspannung,
 } from './schicht_rechnen';
 
 const GAUSS_LAST = integrationspunkte(0, 8);   // Lasten: Polynome bis Grad 15 exakt
@@ -54,6 +55,16 @@ export class CSchichtStab extends CTimoshenko_beam {
         const [To, Tu] = this.temperatur(lf)
         return schichtspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, To, Tu)
     }
+
+    // Hauptspannungen im Beton an der Stelle x [m] im elastischen Teil auf den Höhen zs [m ab Bezugsachse] aus N, M,
+    // dN/dx und V = dM/dx (Grafik, Ausgabe)
+    hauptspannungen_bei(x: number, N: number, M: number, dN: number, V: number, zs: number[], lf: number): THauptspannung[] {
+        const [To, Tu] = this.temperatur(lf)
+        return hauptspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, dN, V, zs, To, Tu)
+    }
+
+    // Zugfestigkeit des Betons f_ctm [N/mm²] aus der Festigkeitsklasse, 0 = unbekannt (freie Werte)
+    fctm(): number { return this.sd.q.beton_nl?.fctm ?? 0 }
 
     // Temperatur oben/unten [K] des Elements im Lastfall bzw. in der Kombination (Faktoren der Kombinationstabelle)
     temperatur(lf: number): [number, number] {

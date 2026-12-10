@@ -1371,6 +1371,36 @@ for _t in ('Bettung ist beim Schichtenstab noch nicht möglich', 'Theorie II. Or
     PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'Meldung: ' + _t, 1.0, 0.0,
                        lambda z, t=_t: 1.0 if any(t in x for x in z) else 0.0))
 
+# t36: Hauptspannungen im Schichtenstab (runner.mjs: Zeilen HS Element x k z̄ σx τ σ1 σ2 θ1[°])
+def hs_wert(zeilen, x, k, spalte):
+    for r in zeilen:
+        t = r.split('\t')
+        if t[0] == 'HS' and abs(float(t[2]) - x) < 1e-6 and t[3] == str(k):
+            return float(t[4 + spalte])
+    raise ValueError('HS-Zeile fehlt')
+
+
+_V0, _A, _I = 43.5, 0.18, 0.3 * 0.6 ** 3 / 12
+for _x, _k, _sp, _soll, _text in ((0.0, 1, 2, 1.5 * _V0 / _A / 1000, 'τ Schwerachse x = 0'),
+                                  (0.0, 1, 3, 1.5 * _V0 / _A / 1000, 'σ1 Schwerachse x = 0'),
+                                  (0.0, 1, 5, 45.0, 'θ1 Schwerachse x = 0 [°]'),
+                                  (6.0, 1, 2, -1.5 * _V0 / _A / 1000, 'τ Schwerachse x = 6 m'),
+                                  (6.0, 1, 5, -45.0, 'θ1 Schwerachse x = 6 m [°]')):
+    PRUEFUNGEN.append(('t36a_schicht_hauptspannungen', 'Hauptspannungen: ' + _text, _soll, 0.001 if _sp != 5 else 0.01,
+                       lambda z, x=_x, k=_k, sp=_sp: hs_wert(z, x, k, sp)))
+for _k, _zz in enumerate((-0.225, -0.075, 0.075, 0.225), start=1):
+    _sx = 41.76 * _zz / _I / 1000
+    _tau = 1.5 * 26.1 / _A * (1 - 4 * _zz ** 2 / 0.36) / 1000
+    _s1 = _sx / 2 + math.hypot(_sx / 2, _tau)
+    for _sp, _soll, _text in ((1, _sx, 'σx'), (2, _tau, 'τ'), (3, _s1, 'σ1'),
+                              (5, math.degrees(0.5 * math.atan2(2 * _tau, _sx)), 'θ1 [°]')):
+        PRUEFUNGEN.append(('t36a_schicht_hauptspannungen', f'Hauptspannungen x = 1,2 m, z = {_zz:+.3f} m: {_text}', _soll,
+                           0.001 if _sp != 5 else 0.05, lambda z, k=_k, sp=_sp: hs_wert(z, 1.2, k, sp)))
+PRUEFUNGEN.append(('t36b_schicht_hauptspannungen_bew', 'Hauptspannungen mit Bewehrung: τ = V S_i/(I_i b) halbe Höhe x = 0',
+                   43.5 * 30 * 30 * 15.684 / (570764 * 30) * 10, 0.001, lambda z: hs_wert(z, 0.0, 1, 2)))
+PRUEFUNGEN.append(('t36c_schicht_hauptspannungen_voute', 'Hauptspannungen Voute: τ = 1,5 (V − M h\'/h)/(b h) Mitte x = 1,5 m',
+                   1.5 * (50 - 75 * 0.1 / 0.45) / (0.3 * 0.45) / 1000, 0.001, lambda z: hs_wert(z, 1.5, 1, 2)))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

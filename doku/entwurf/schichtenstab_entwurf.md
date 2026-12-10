@@ -600,6 +600,11 @@ automatisch der verschobenen Nulllinie. Daraus ergeben sich je Schicht die Haupt
 - Grafik: Hauptspannungstrajektorien und dort, wo $\sigma_1 > f_{ct}$, ein Rissstrich **senkrecht zu $\sigma_1$**, also
   schräg im Auflagerbereich,
 - keine Rückwirkung auf die Steifigkeit, also eine Anzeige, kein Modell. Für die Lehre sehr anschaulich.
+- **Umgesetzt am 10. Dezember 2026** (`hauptspannungen` in `schicht_rechnen.ts`, Grafik „Hauptspannungen, Risse“ im
+  Bedienfeld, nur bei Schichtenstäben): $dF/dx$ als Differenzenquotient mit $N$, $M$ linear fortgesetzt
+  ($dN/dx$ aus der Zustandslinie, $dM/dx = V$), auch für die Voute (der schräge Rand steckt in $F$). Raster je
+  Element etwa $h/2$ in Stabrichtung, Kreuze aus $\sigma_1$, $\sigma_2$ mit Länge $\sim\sqrt{|\sigma|}$, Rissstrich
+  bei $\sigma_1 \ge f_{ctm}$ der Betonklasse (freie Werte: keine Risse). Nur Beton, Stahl nicht. App-Test t36.
 
 ## S2: Schubfeder je Querschnitt (mittel)
 

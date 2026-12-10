@@ -91,6 +91,20 @@ for (const f of files) {
         } catch (e) { txt += 'BAU Ausnahme: ' + e + nl; }
       }
     }
+    // Hauptspannungen im Schichtenstab (Modell-Feld apptest.hs: [[Element, x, Anzahl Höhen], …], Lastfall 1)
+    const hs = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).hs ?? [])};
+    if (hs.length > 0) {
+      haupt.shadowRoot.getElementById('id_panel_grafik').click();
+      await sleep(1500);
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/grafik.ts'));
+      const g = await import(url);
+      const f = (x) => x.toFixed(6);
+      for (const [iel, x, nz] of hs) {
+        const r = g.hs_an_stelle(iel - 1, x, 0, nz);
+        if (!r) { txt += 'HS' + tab + iel + tab + x + tab + 'keine' + nl; continue; }
+        r.p.forEach((p, k) => { txt += 'HS' + tab + iel + tab + f(x) + tab + (k + 1) + tab + [p.zbar, p.sx, p.tau, p.s1, p.s2, p.theta * 180 / Math.PI].map(f).join(tab) + nl; });
+      }
+    }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
     let pdf = '';
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).pdf)}) {

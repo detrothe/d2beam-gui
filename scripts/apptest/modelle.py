@@ -1139,4 +1139,23 @@ m = schicht_modell("t35h", 4, wichte=0); m.d["THIIO_flag"] = "1"
 a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, k0=1000); m.schicht(st)
 m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35h_schicht_abgewiesen.d2beam")
 
+# t36: Hauptspannungen im Schichtenstab (Nachlauf, τ b = −dF/dx), Lastfall 1, runner.mjs: apptest.hs
+#   a) t35a mit C30/37: x = 0 Schwerachse τ = 1,5 V/A = 0,3625, σ1 = τ, θ1 = 45°; x = 1,2 m vier Höhen
+#      σ = M z/I, τ = 1,5 V/A (1 − 4 z²/h²); x = 6 m τ = −0,3625, θ1 = −45°
+#   b) t35c (10 cm² unten): x = 0 auf halber Höhe τ = V S_i/(I_i b), S_i = 30·30·15,684 cm³, I_i = 570764 cm⁴
+#   c) Voute t35i (Rechteck h 60 → 30 cm, Kragarm P = 50 kN): x = 1,5 m Mitte τ = 1,5 (V − M h'/h)/(b h) = 0,37037
+C3037 = {"name": "C30/37", "fck": 30, "fcm": 38, "fctm": 2.9, "Ecm": 33000, "eps_c1": 2.2, "eps_cu1": 3.5}
+for _n, _bew, _hs in (("t36a_schicht_hauptspannungen", (), [[1, 0.0, 1], [1, 1.2, 4], [1, 6.0, 1]]),
+                      ("t36b_schicht_hauptspannungen_bew", (("unten", 0, -1),), [[1, 0.0, 1]])):
+    m = schicht_modell(_n, 6, None, _bew)
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
+    m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+    m.d["apptest"] = {"hs": _hs}; m.save(_n + ".d2beam")
+m = schicht_modell("t36c_schicht_hauptspannungen_voute", 7, wichte=0)
+m.d["schichtquerschnitte"][0].update({"zeilen": VOUTE_R[0], "veraenderlich": True, "zeilen_e": VOUTE_R[1]})
+a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st); st["n_int"] = 8
+m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 50.0); m.d["apptest"] = {"hs": [[1, 1.5, 1]]}
+m.save("t36c_schicht_hauptspannungen_voute.d2beam")
+
 print("Modelle geschrieben")

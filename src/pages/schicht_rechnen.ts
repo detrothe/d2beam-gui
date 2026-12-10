@@ -137,6 +137,78 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
 }
 
 //------------------------------------------------------------------------------------------------
+// Hauptspannungen im Beton als Nachlauf (Entwurf, Ausblick Schub S1). Die Schubspannung folgt aus dem Gleichgewicht
+// des Querschnittsteils oberhalb der Höhe z (z ab Bezugsachse, fest im Stab) an einem Stabstück dx:
+//     τ(z) b(z) = −dF/dx,   F(x, z) = ∫_oben^z σx b dz' + Σ_Lagen oberhalb As (σs − σc)
+// Ungerissen und bei konstantem Querschnitt ist das V S/(I b); bei der Voute ist der schräge Rand lastfrei und
+// steckt mit in dF/dx. Ebener Spannungszustand mit σz = 0: σ1,2 = σx/2 ± √((σx/2)² + τ²), Richtung von σ1 gegen
+// die Stabachse θ1 = ½ atan2(2τ, σx) (z nach unten). Risse stehen senkrecht zu σ1.
+
+// lineare Betonspannung an der Höhe z (σc ist über die ganze Höhe linear: ein E, Temperatur linear)
+function sigma_c(sp: TSchichtSpannungen, z: number): number {
+    return sp.zu > sp.zo ? sp.so + (sp.su - sp.so) * (z - sp.zo) / (sp.zu - sp.zo) : sp.so
+}
+
+// Breite [m] an der Höhe z (bei einem Sprung die Breite darunter)
+export function breite_bei(sp: TSchichtSpannungen, z: number): number {
+    const Z = sp.zeilen
+    for (let i = 0; i + 1 < Z.length; i++) {
+        const z1 = Z[i].z, z2 = Z[i + 1].z
+        if (z >= z1 && z < z2 && z2 > z1) return Z[i].b + (Z[i + 1].b - Z[i].b) * (z - z1) / (z2 - z1)
+    }
+    return 0
+}
+
+// Kraft [MN] im Querschnittsteil oberhalb der Höhe z [m]: Beton exakt (σ und b linear je Schicht, Simpson),
+// Bewehrung mit σs − σc
+export function kraft_oberhalb(sp: TSchichtSpannungen, z: number): number {
+    const Z = sp.zeilen
+    let F = 0
+    for (let i = 0; i + 1 < Z.length; i++) {
+        const z1 = Z[i].z, z2 = Math.min(Z[i + 1].z, z)
+        if (z2 <= z1 || Z[i + 1].z <= Z[i].z) continue
+        const bb = (zz: number) => Z[i].b + (Z[i + 1].b - Z[i].b) * (zz - Z[i].z) / (Z[i + 1].z - Z[i].z)
+        const zm = (z1 + z2) / 2
+        F += (z2 - z1) / 6 * (sigma_c(sp, z1) * bb(z1) + 4 * sigma_c(sp, zm) * bb(zm) + sigma_c(sp, z2) * bb(z2))
+    }
+    for (const l of sp.stahl) if (l.z < z) F += l.As / 1e4 * (l.s - sigma_c(sp, l.z))
+    return F
+}
+
+export interface THauptspannung {
+    z: number; zbar: number;          // Höhe ab Bezugsachse [m], ab Oberkante [cm]
+    sx: number; tau: number;          // σx, τxz [N/mm²]
+    s1: number; s2: number;           // Hauptspannungen [N/mm²], σ1 ≥ σ2
+    theta: number;                    // Richtung von σ1 gegen die Stabachse [rad], z nach unten
+}
+
+export function hauptspannung(sx: number, tau: number): { s1: number; s2: number; theta: number } {
+    const m = sx / 2, r = Math.hypot(m, tau)
+    return { s1: m + r, s2: m - r, theta: 0.5 * Math.atan2(2 * tau, sx) }
+}
+
+// Hauptspannungen an der Stelle x [m] des Eingabestabes auf den Höhen zs [m ab Bezugsachse]; N, M, dN = dN/dx,
+// V = dM/dx an der Stelle, Temperatur To/Tu. Die Ableitung dF/dx als Differenzenquotient mit N, M linear
+// fortgesetzt (exakt für den konstanten Querschnitt, bei der Voute genau genug).
+export function hauptspannungen(sd: TSchichtElement, x: number, N: number, M: number, dN: number, V: number,
+    zs: number[], To = 0, Tu = 0): THauptspannung[] {
+    const d = 1e-4 * Math.max(sd.L, 1)
+    let xa = x - d, xb = x + d
+    if (xa < 0) { xa = x; xb = x + 2 * d } else if (xb > sd.L) { xa = x - 2 * d; xb = x }
+    const sp = schichtspannungen(sd, x, N, M, To, Tu)
+    const spa = schichtspannungen(sd, xa, N + (xa - x) * dN, M + (xa - x) * V, To, Tu)
+    const spb = schichtspannungen(sd, xb, N + (xb - x) * dN, M + (xb - x) * V, To, Tu)
+    const zr = zref_bei(sd, x)
+    return zs.map((z) => {
+        const b = breite_bei(sp, z)
+        const dF = (kraft_oberhalb(spb, z) - kraft_oberhalb(spa, z)) / (xb - xa)
+        const tau = b > 0 ? -dF / b : 0
+        const sx = sigma_c(sp, z)
+        return { z, zbar: zr + z * 100, sx, tau, ...hauptspannung(sx, tau) }
+    })
+}
+
+//------------------------------------------------------------------------------------------------
 // ideeller Schwerpunkt ab Oberkante [cm] aus Beton und Lagen (Netto, Es - Ec)
 export function ideeller_schwerpunkt(Z: TPolygonZeile[], Ec: number, lagen: { lage: TBewehrungsLage; As: number; Es: number }[]): number {
     let EA = 0, ES = 0;

@@ -17,6 +17,7 @@ import { xmin, xmax, zmin, zmax, slmax, nlastfaelle, nkombinationen, neigv, nelT
 import { el as element, node, nelem, nnodes, nloads, neloads, eload, nstabvorverfomungen, stabvorverformung } from "./rechnen";
 import { element as stab } from "./rechnen"
 import { ist_schichtenstab } from "./stabtypen"
+import type { THauptspannung } from "./schicht_rechnen"
 import { maxValue_lf, maxValue_komb, maxValue_eigv, maxValue_u0, maxValue_eload, lagerkraefte, lagerkraefte_kombi, THIIO_flag, maxValue_w0 } from "./rechnen";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all, kombiTabelle, nNodeDisps, nodeDisp0, System, STABWERK, FACHWERK } from "./rechnen";
 import { maxValue_dyn_eigenform, eigenform_dyn, dyn_neigv, nnodalMass, nodalmass, stabvorverformung_komb } from "./rechnen";
@@ -1768,6 +1769,134 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     two.add(group)
     cursorSchnitt = group
     two.update()
+}
+
+//--------------------------------------------------------------------------------------------------------
+// Hauptspannungen und Risse im Schichtenstab (Nachlauf, schicht_rechnen.ts): in einem Raster über Stab und Höhe je
+// ein Kreuz aus σ1 und σ2 (Länge nach √|σ|, damit auch kleine Schubspannungen sichtbar bleiben; blau Zug, rot Druck) und dort, wo σ1 ≥ f_ctm, ein Rissstrich
+// senkrecht zu σ1. Die Höhe wird wie im Spannungsschnitt auf mindestens 60 Pixel gestreckt, die Richtungen bleiben wahr.
+//--------------------------------------------------------------------------------------------------------
+function ist_schicht_el(ielem: number): boolean {
+    return typeof (element[ielem] as any)?.hauptspannungen_bei === 'function' && stab[ielem].isActive
+}
+
+// Hauptspannungen eines Schichtenstabes an der Stelle x [m] (elastischer Teil) auf nz Höhen (Mitten gleicher
+// Streifen) aus der Zustandslinie: N, M, V linear zwischen den Zeilen, dN/dx aus der Steigung von N
+export function hs_an_stelle(ielem: number, x: number, lf: number, nz: number, bau_a = -1): { zo: number, zu: number, p: THauptspannung[] } | null {
+    if (!ist_schicht_el(ielem)) return null
+    const { th2 } = sg_auswahl()
+    const zl = bau_sg_zeilen(ielem, lf, bau_a, show_gleichgewichtSG, th2)
+    if (zl.length < 2) return null
+    let i = 1
+    while (i < zl.length - 1 && zl[i].x < x) i++
+    const a = zl[i - 1], b = zl[i], dx = b.x - a.x
+    const t = dx > 0 ? Math.min(1, Math.max(0, (x - a.x) / dx)) : 0
+    const N = a.N + t * (b.N - a.N), M = a.M + t * (b.M - a.M), V = a.V + t * (b.V - a.V)
+    const dN = dx > 0 ? (b.N - a.N) / dx : 0
+    const e = element[ielem] as any
+    const sp = e.spannungen_bei(x, N, M, lf)
+    const zs = Array.from({ length: nz }, (_, k) => sp.zo + (k + 0.5) / nz * (sp.zu - sp.zo))
+    return { zo: sp.zo, zu: sp.zu, p: e.hauptspannungen_bei(x, N, M, dN, V, zs, lf) }
+}
+
+function draw_hauptspannungen(two: Two) {
+    const { lf_index, nLoop } = sg_auswahl()
+    if (nLoop !== 1) return                         // nur ein Lastfall bzw. eine Kombination
+    const bau_k = bau_ikomb(), bau_a = bau_ausgang()
+    const dpr = devicePixelRatio
+
+    // Raster je Element: Stellen im Abstand von etwa der halben Höhe, nz Höhen
+    type TPunkt = { ielem: number, x: number, h: THauptspannung, fctm: number }
+    const punkte: TPunkt[] = []
+    const baender: { ielem: number, x: number[], zo: number[], zu: number[], hf: number, nz: number, dxp: number }[] = []
+    let smax = 0.0
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        if (!ist_schicht_el(ielem) || !bau_aktiv(ielem, bau_k)) continue
+        const e = element[ielem] as any
+        const L = e.sl as number
+        if (!(L > 0)) continue
+        const r0 = hs_an_stelle(ielem, 0, lf_index, 1, bau_a)
+        if (!r0) continue
+        const h = r0.zu - r0.zo
+        const h_pix = tr.Pix0(h)
+        const hf = h_pix > 0 && h_pix < 60 / dpr ? 60 / dpr / h_pix : 1.0
+        const nz = Math.max(2, Math.min(8, Math.round(tr.Pix0(h * hf) * dpr / 24)))
+        const ds = Math.max(0.5 * h, slmax / 120)
+        const nx = Math.max(1, Math.round(L / ds))
+        const band = { ielem, x: [0] as number[], zo: [r0.zo], zu: [r0.zu], hf, nz, dxp: tr.Pix0(L / nx) }
+        for (let j = 0; j < nx; j++) {
+            const x = (j + 0.5) * L / nx
+            const r = hs_an_stelle(ielem, x, lf_index, nz, bau_a)
+            if (!r) continue
+            band.x.push(x); band.zo.push(r.zo); band.zu.push(r.zu)
+            for (const h of r.p) {
+                punkte.push({ ielem, x, h, fctm: e.fctm() })
+                smax = Math.max(smax, Math.abs(h.s1), Math.abs(h.s2))
+            }
+        }
+        const r1 = hs_an_stelle(ielem, L, lf_index, 1, bau_a)
+        if (r1) { band.x.push(L); band.zo.push(r1.zo); band.zu.push(r1.zu) }
+        baender.push(band)
+    }
+    if (!(smax > 0.0)) return
+
+    // Umriss des (gestreckten) Stabes
+    const welt = (ielem: number, x: number, a: number, hf: number): [number, number] => {
+        const si = element[ielem].sinus, co = element[ielem].cosinus
+        const xs = stab[ielem].x1 + co * (stab[ielem].aL + x), zs = stab[ielem].z1 + si * (stab[ielem].aL + x)
+        return [tr.xPix(xs - si * a * hf), tr.zPix(zs + co * a * hf)]
+    }
+    for (const b of baender) {
+        const rand = [...b.x.map((x, k) => welt(b.ielem, x, b.zo[k], b.hf)), ...b.x.map((x, k) => welt(b.ielem, x, b.zu[k], b.hf)).reverse()]
+        const pfad = two.makePath(rand.map(([px, pz]) => new Two.Anchor(px, pz)))
+        pfad.closed = true; pfad.fill = 'rgba(160,160,160,0.15)'; pfad.stroke = '#a0a0a0'; pfad.linewidth = 1 / dpr
+    }
+
+    let s1max: { wert: number, px: number, pz: number, fctm: number, lx: number, lz: number } = { wert: -Infinity, px: 0, pz: 0, fctm: 0, lx: 0, lz: 0 }
+    for (const b of baender) {
+        const si = element[b.ielem].sinus, co = element[b.ielem].cosinus
+        const dzp = tr.Pix0((b.zu[0] - b.zo[0]) * b.hf) / b.nz
+        const arm = 0.48 * Math.min(b.dxp, dzp)           // halbe Länge eines Kreuzarms bei |σ| = smax [Pixel]
+        for (const q of punkte) {
+            if (q.ielem !== b.ielem) continue
+            const [px, pz] = welt(q.ielem, q.x, q.h.z, b.hf)
+            // Richtung von σ1 in Pixeln: lokal (cos θ, sin θ) mit x längs, z quer (nach unten)
+            const c = Math.cos(q.h.theta), s = Math.sin(q.h.theta)
+            const gx = c * co - s * si, gz = c * si + s * co
+            const linie = (ux: number, uz: number, l: number, farbe: string, breite: number) => {
+                if (l < 0.5) return
+                const ln = two.makeLine(px - ux * l, pz - uz * l, px + ux * l, pz + uz * l)
+                ln.stroke = farbe; ln.linewidth = breite
+            }
+            const riss = q.fctm > 0 && q.h.s1 >= q.fctm
+            if (riss) linie(-gz, gx, arm * 1.15, '#000000', 3 / dpr)
+            linie(gx, gz, arm * Math.sqrt(Math.abs(q.h.s1) / smax), q.h.s1 >= 0 ? FARBE_ZUG : FARBE_DRUCK, 1.5 / dpr)
+            linie(-gz, gx, arm * Math.sqrt(Math.abs(q.h.s2) / smax), q.h.s2 >= 0 ? FARBE_ZUG : FARBE_DRUCK, 1.5 / dpr)
+            werte.push(new TWerte())
+            werte[index_werte].x = px
+            werte[index_werte].z = pz
+            werte[index_werte].wert = 'σ1 = ' + myFormat(q.h.s1, 2, 2) + ', σ2 = ' + myFormat(q.h.s2, 2, 2) + ', τ = ' +
+                myFormat(q.h.tau, 2, 2) + ' N/mm², θ1 = ' + myFormat(q.h.theta * 180 / Math.PI, 1, 1) + '° (z̄ = ' + myFormat(q.h.zbar, 1, 1) + ' cm)'
+            index_werte++
+            if (q.h.s1 > s1max.wert) {
+                const k = b.x.findIndex((x) => Math.abs(x - q.x) < 1e-12)
+                const [lx, lz] = welt(q.ielem, q.x, Math.max(b.zu[k], b.zo[k]), b.hf)
+                s1max = { wert: q.h.s1, px, pz, fctm: q.fctm, lx, lz }
+            }
+        }
+    }
+    // größte Hauptzugspannung beschriften, mit f_ctm bzw. Hinweis ohne Betonklasse
+    if (s1max.wert > 0) {
+        const kreis = two.makeCircle(s1max.px, s1max.pz, 3 / dpr, 10)
+        kreis.fill = FARBE_ZUG; kreis.stroke = 'none'
+        const zusatz = s1max.fctm > 0 ? ' (f_ctm = ' + myFormat(s1max.fctm, 1, 2) + ')' : ' (' + msg('ohne Betonklasse keine Risse') + ')'
+        // Text unter dem Stab an der Stelle des Größtwerts (Unterseite in Bildschirmrichtung)
+        const lz = Math.max(s1max.lz, s1max.pz) + 14 / dpr
+        const txt = two.makeText('max σ1 = ' + spannung_text(s1max.wert) + zusatz, s1max.lx, lz, style_txt_werte)
+        txt.fill = FARBE_ZUG; txt.alignment = 'center'; txt.baseline = 'middle'
+        const l = two.makeLine(s1max.px, s1max.pz, s1max.lx, lz - 7 / dpr)
+        l.stroke = FARBE_ZUG; l.linewidth = 0.75 / dpr
+    }
 }
 
 //---------------------------------------------------------- d r a w s y s t e m  -------------------
@@ -4339,6 +4468,11 @@ export function drawsystem(svg_id = 'artboard') {
     if (show_spannungen && show_selection && !zv_aktiv && flag_eingabe !== 0) {
         show_lasten_temp = false
         draw_spannungslinien(two)
+    }
+
+    if (draw_sg.HS && show_selection && !zv_aktiv && flag_eingabe !== 0 && stadyn === 0) {
+        show_lasten_temp = false
+        draw_hauptspannungen(two)
     }
 
     if (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien) {
@@ -7611,6 +7745,7 @@ window.addEventListener('draw_momentenlinien_grafik', draw_momentenlinien_grafik
 window.addEventListener('draw_querkraftlinien_grafik', draw_querkraftlinien_grafik);
 window.addEventListener('draw_normalkraftlinien_grafik', draw_normalkraftlinien_grafik);
 window.addEventListener('draw_spannungen_grafik', draw_spannungen_grafik);
+window.addEventListener('draw_hauptspannungen_grafik', () => { if (!show_dyn_animate_eigenformen) drawsystem() });
 window.addEventListener('draw_schiefstellung_grafik', draw_schiefstellung_grafik);
 window.addEventListener('draw_stabvorverformung_grafik', draw_stabvorverformung_grafik);
 window.addEventListener('draw_lasten_grafik', draw_lasten_grafik);
