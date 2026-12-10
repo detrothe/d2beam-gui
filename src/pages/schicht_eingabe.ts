@@ -33,4 +33,7 @@ export function schicht_sichtbarkeit() {
     if (!sh) return;
     const zeigen = schichtenstab_im_spiel();
     for (const el of sh.querySelectorAll<HTMLElement>('.nur_schicht')) el.style.display = zeigen ? '' : 'none';
+    // Schalter „Bewehrung“ im Drawer des Tabs System
+    const drawer = sh.querySelector('.class-my-drawer')?.shadowRoot?.getElementById('id_drawer_1') as (HTMLElement & { schicht: boolean }) | null;
+    if (drawer) drawer.schicht = zeigen;
 }

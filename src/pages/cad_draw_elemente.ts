@@ -12,7 +12,7 @@ import { draw_elementlasten, max_Lastfall } from './cad_draw_elementlasten';
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from './cad_node';
 //import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
 import { opacity } from './grafik';
-import { faktor_lagersymbol, multiselect_color, select_color, show_elementlasten, show_knoten_id, show_lastfall, show_stab_id, show_stab_qname, slmax_cad, timer, unit_force, unit_moment } from './cad';
+import { faktor_lagersymbol, multiselect_color, select_color, show_elementlasten, show_knoten_id, show_lastfall, show_stab_id, show_stab_qname, show_bewehrung, slmax_cad, timer, unit_force, unit_moment } from './cad';
 import { buttons_control } from './cad_buttons';
 
 
@@ -107,7 +107,7 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
     line2.dashes = [10, 4];
     group.add(line2);
 
-    if (ist_schichtenstab(obj.stabTyp) && obj.bewehrung?.length) group.add(draw_bewehrung(obj, tr, x1, z1, sinus, cosinus, dsl));
+    if (show_bewehrung && ist_schichtenstab(obj.stabTyp) && obj.bewehrung?.length) group.add(draw_bewehrung(obj, tr, x1, z1, sinus, cosinus, dsl));
 
 
     // mit Stab-ID wie im Tab Ergebnisse: ID im Kreis auf der Stabmitte, Querschnittsname daneben

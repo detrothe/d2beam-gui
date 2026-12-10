@@ -138,7 +138,7 @@ export function vorlage_pruefen(v: TVorlage): string {
 
 export function vorlage_zeilen(v: TVorlage): TPolygonZeile[] {
     const z: TPolygonZeile[] = [];
-    const r = (x: number) => Math.round(x * 1e6) / 1e6;
+    const r = (x: number) => Math.round(x * 1e3) / 1e3;   // 3 Nachkommastellen (0,01 mm), lesbar in der Tabelle
     let z0 = 0;
     if (v.art === 't') {
         const nf = Math.round(v.nf);

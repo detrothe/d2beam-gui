@@ -253,6 +253,12 @@ export function set_show_stab_qname(wert: boolean) {
    init_cad(2);
 }
 
+export let show_bewehrung = true;        // Schichtenstab: zugeordnete Bewehrung zeichnen
+export function set_show_bewehrung(wert: boolean) {
+   show_bewehrung = wert;
+   init_cad(2);
+}
+
 export let show_knoten_id = false;
 export function set_show_knoten_id(wert: boolean) {
    show_knoten_id = wert;

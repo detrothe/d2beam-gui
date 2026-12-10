@@ -19,6 +19,7 @@ import {
    set_show_lastfall,
    set_show_raster,
    set_show_stab_qname,
+   set_show_bewehrung,
 } from '../pages/cad';
 import { copy_svg_cad } from '../pages/grafik';
 import {
@@ -55,6 +56,7 @@ interface Toggle {
    id: string;
    label: () => string;
    set: (show: boolean) => void;
+   nur_schicht?: boolean;   // nur sichtbar, wenn der Schichtenstab im Spiel ist
 }
 
 const TOGGLES: Toggle[] = [
@@ -66,6 +68,7 @@ const TOGGLES: Toggle[] = [
    { id: 'knotenmassen', label: () => msg('Knotenmassen'), set: set_show_knotenmassen },
    { id: 'knotenverformungen', label: () => msg('Knotenverformungen'), set: set_show_knotenverformung },
    { id: 'bemassung', label: () => msg('Bemaßung'), set: set_show_bemassung },
+   { id: 'bewehrung', label: () => msg('Bewehrung'), set: set_show_bewehrung, nur_schicht: true },
 ];
 
 // zusätzlich anzeigen (Häkchen = sichtbar), z. B. für die Eingabe der Bauphasen
@@ -78,6 +81,7 @@ const EINBLENDEN: Toggle[] = [
 @customElement('dr-drawer_1')
 export class drDrawer_1 extends LitElement {
    @property({ type: Number }) nLastfaelle = 0;
+   @property({ type: Boolean }) schicht = false;   // Schichtenstab im Spiel (schicht_sichtbarkeit)
 
    /** id des aktuell aktiven (roten) Werkzeugs */
    @state() private activeTool: string | null = null;
@@ -92,6 +96,10 @@ export class drDrawer_1 extends LitElement {
          display: flex;
          flex-direction: column;
          gap: 0.5rem;
+      }
+
+      sl-checkbox[hidden] {
+         display: none;
       }
 
       .toggles {
@@ -175,7 +183,8 @@ export class drDrawer_1 extends LitElement {
          <div class="toggles">
             ${TOGGLES.map(
          (t) => html`
-                  <sl-checkbox id="id_show_${t.id}" @sl-change=${(e: Event) => t.set(!(e.target as SlCheckbox).checked)}>
+                  <sl-checkbox id="id_show_${t.id}" ?hidden=${t.nur_schicht && !this.schicht}
+                     @sl-change=${(e: Event) => t.set(!(e.target as SlCheckbox).checked)}>
                      ${t.label()}
                   </sl-checkbox>
                `,
