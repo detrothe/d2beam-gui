@@ -215,6 +215,41 @@ elastischen Teil. Auch Gelenke und Federgelenke sitzen auf der Bezugsachse, ein 
 Systemlinie und nicht in Höhe einer bestimmten Faser. Eine Höhenlage des Gelenks (z. B. Betongelenk an der Unterkante)
 wäre ein exzentrischer Anschluss und ist nicht vorgesehen.
 
+## Veränderlicher Querschnitt (Voute) – Vorschlag 10. Dezember 2026
+
+Ein Schichtenquerschnitt kann **über die Stablänge linear veränderlich** sein: Polygon am Stabanfang und am Stabende
+mit **gleicher Zeilenzahl**, dazwischen wird jede Zeile $(b_i, \bar z_i)$ linear in $x$ interpoliert. Typischer Fall:
+gevouteter Balken, Oberseite horizontal, Unterseite geneigt; dann bleiben die $b_i$ gleich und nur die unteren $\bar
+z_i$ ändern sich.
+
+- **Eingabe:** im Dialog Schichtenquerschnitt ein Schalter „über die Stablänge veränderlich“. Die Tabelle hat dann vier
+  Spalten $b_a$, $\bar z_a$, $b_e$, $\bar z_e$. Der Generator bekommt $h_a$ und $h_e$ (bei Plattenbalken nur der Steg
+  veränderlich). Die Skizze zeigt beide Enden übereinander, dazu eine kleine Ansicht des Stabes.
+- **Im Element:** Die Querschnittswerte werden ohnehin an jedem Integrationspunkt aus den Schichten gebildet. Dort wird
+  das Polygon an der Stelle $x$ interpoliert. Mehr ändert sich im Element nicht.
+- **Bezugsachse:** Sie muss im Stab eine Gerade bleiben. Bei einer Voute mit waagerechter Oberseite ist ein **fester
+  `offset` von der Oberkante** das Natürliche: Die Systemlinie läuft parallel zur Oberseite, der Versatz der
+  Schwerachse wirkt über $ES(x)$. Bei leerem `offset` wird die Gerade durch die ideellen Schwerpunkte an Anfang und Ende
+  genommen; die Abweichung dazwischen ($ES \ne 0$) rechnet das Element mit. Die Systemlinie ist dann geneigt
+  gegenüber der Oberseite, das steht als Hinweis im Dialog.
+- **Richtung:** Anfang und Ende beziehen sich auf die Stabrichtung. Ist ein Stab andersherum gezeichnet, gibt es im
+  Stab-Dialog den Schalter „Querschnitt umgekehrt (Ende ↔ Anfang)“. Bei starren Enden wird über den elastischen Teil
+  interpoliert, bei der Elementteilung bekommt jedes Teilelement seinen Abschnitt.
+- **Voute nur über einen Teil des Feldes:** eigener Stab für die Voute, anschließend ein Stab mit konstantem Querschnitt.
+- **Genauigkeit:** Mit $EI(x)$ veränderlich ist die exakte Lösung kein Polynom mehr; kein Ansatz ist dann exakt. Der
+  Fehler wird mit höherem $p$ bzw. mehr Elementen kleiner. Der Integrand ist um etwa 3 Grad höher (Rechteck: $I \sim
+  h^3$), Mindestzahl der Stützstellen daher Gauss $p+3$, Lobatto $p+4$; der Hinweis im Stab-Dialog berücksichtigt das.
+- **Eigengewicht:** $A(x)$ ist veränderlich, das Eigengewicht wird an den Integrationspunkten integriert und ist damit
+  automatisch richtig.
+- **Mechanik:** Bernoulli mit geneigtem Rand ist für übliche Voutenneigungen (bis etwa 1 : 3) ausreichend. Die
+  Biegespannungen stimmen, die Längsspannung am geneigten Rand hat aber eine Vertikalkomponente, die einen Teil der
+  Querkraft trägt (Resal-Effekt). Für $V$ aus dem Gleichgewicht ändert sich nichts. Wichtig wird das bei Schub (S1),
+  dort wird es berücksichtigt.
+- **Bewehrung in der Voute:** Untere Bewehrung folgt der geneigten Unterseite. Mit $\bar z$ von der Oberkante ginge
+  das nicht. **Vorschlag:** je Lage ein Bezug „von oben“ (Voreinstellung, wie s3d) oder „von unten“; „von unten“ zählt
+  ab der Unterkante an der jeweiligen Stelle $x$. Das ergänzt Entscheidung 6 und hilft auch, wenn derselbe Satz auf
+  verschieden hohe Querschnitte gelegt wird.
+
 ## Bewehrungssätze
 
 Eigene Liste. Ein Bewehrungssatz ist ein Name, die Stahlwerte (siehe „Materialwerte“) und Lagen:
