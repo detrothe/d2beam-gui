@@ -606,6 +606,35 @@ automatisch der verschobenen Nulllinie. Daraus ergeben sich je Schicht die Haupt
   Element etwa $h/2$ in Stabrichtung, Kreuze aus $\sigma_1$, $\sigma_2$ mit Länge $\sim\sqrt{|\sigma|}$, Rissstrich
   bei $\sigma_1 \ge f_{ctm}$ der Betonklasse (freie Werte: keine Risse). Nur Beton, Stahl nicht. App-Test t36.
 
+### τ im gerissenen Zustand (Festlegung vom 10. Dezember 2026)
+
+Der Schubfluss bleibt in Stufe 4 derselbe Nachlauf, $\tau(z)\,b(z) = -\partial F(x,z)/\partial x$. Damit er im
+gerissenen Zustand stimmt, gilt:
+
+1. **Faserintegration mit dem Materialgesetz.** $F(x,z) = \int_{\text{oben}}^{z} \sigma_c(\varepsilon)\,b\,dz' +
+   \sum_{\text{Lagen oberhalb}} A_s\,(\sigma_s - \sigma_c)$. Der Beton wird in Teilschichten von höchstens
+   `dz_max` integriert (Simpson je Teilschicht, an der Höhe $z$ abgeschnitten), die Spannungen kommen aus der
+   **Materialschnittstelle** `TSchichtMaterial` (`beton(ε, z̄)`, `stahl(ε, Lage)` mit Spannung und Tangente, $\varepsilon$
+   mechanisch, also ohne Wärmedehnung). Heute ist sie linear (`material_linear`), Stufe 4 tauscht nur die Kennlinien.
+2. **Querschnittsiteration statt Verschiebungsansatz.** An den Stellen $x-\delta$, $x$, $x+\delta$ werden
+   $\varepsilon_0$ und $\kappa$ für die linear fortgesetzten Schnittgrößen $N + \Delta x\,N'$, $M + \Delta x\,V$ mit
+   Newton am Querschnitt bestimmt (`querschnitt_loesen`; Rückfall auf die Anfangssteifigkeit, wenn die Tangente
+   singulär ist, z. B. gerissener Beton bei $\varepsilon = 0$). Die Dehnungen aus dem Verschiebungsansatz des Elements
+   wären im gerissenen Zustand zu ungenau (siehe „Normalkraft bei stark gerissenem Querschnitt“); die Iteration
+   wird für die gemischte Formulierung mit $\bar N$ ohnehin gebraucht.
+3. **Was dabei herauskommt.** In der Druckzone wächst $\tau$ bis zur Nulllinie, in der gerissenen Zugzone ändert
+   sich $F$ nur über die Stahlkraft, $\tau$ ist dort bis zur Bewehrung konstant $\approx V/(b\,z)$ (Mörsch), unter der
+   Bewehrung null. Nulllinie und Risstiefe dürfen sich entlang $x$ ändern, das steckt im Differenzenquotienten.
+   Probe: `scripts/apptest/nachrechnung/schub_gerissen.ts` (Beton ohne Zug, Rechteck 30/60, 10 cm²: Nulllinie wie
+   Zustand II, $\tau = V/(b\,z)$ auf 4 Stellen genau).
+4. **Hauptspannungen und Risse.** In ungerissenen Schichten wie bisher, Rissstrich senkrecht zu $\sigma_1$, wo
+   $\sigma_1 \ge f_{ctm}$ (**Schubriss** bzw. Rissneigung im Steg). In Schichten, die schon durch Biegung gerissen sind
+   ($\varepsilon$ über der Rissdehnung), gilt das Kriterium nicht mehr: dort wird der **Biegeriss** angezeigt (senkrecht
+   zur Stabachse, aus der Schichtrechnung). Mit $\sigma_x \approx 0$ wäre $\sigma_1 = |\tau|$ unter 45°; das ist die
+   Neigung der Druckstreben nach Mörsch und wird so beschriftet, nicht als zweiter Riss.
+5. **Grenzen.** $\tau$ wirkt nicht auf das Materialgesetz zurück (kein zweiachsiger Beton, keine Bügel, keine
+   Druckstrebe). Die Rissrichtung ist eine Anzeige. Wechselwirkung erst mit S3; D-Bereiche wie unten.
+
 ## S2: Schubfeder je Querschnitt (mittel)
 
 Timoshenko-Kinematik ($\gamma = w' - \varphi$) mit einer eigenen $V$-$\gamma$-Beziehung je Integrationspunkt

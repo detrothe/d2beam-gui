@@ -144,35 +144,136 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
 // steckt mit in dF/dx. Ebener Spannungszustand mit σz = 0: σ1,2 = σx/2 ± √((σx/2)² + τ²), Richtung von σ1 gegen
 // die Stabachse θ1 = ½ atan2(2τ, σx) (z nach unten). Risse stehen senkrecht zu σ1.
 
-// lineare Betonspannung an der Höhe z (σc ist über die ganze Höhe linear: ein E, Temperatur linear)
-function sigma_c(sp: TSchichtSpannungen, z: number): number {
-    return sp.zu > sp.zo ? sp.so + (sp.su - sp.so) * (z - sp.zo) / (sp.zu - sp.zo) : sp.so
+//------------------------------------------------------------------------------------------------
+// Materialschnittstelle der Schichten. Heute linear; in Stufe 4 kommen hier die Kennlinien hinein (Beton mit Riss und
+// Tension Stiffening, Betonstahl), ohne dass Querschnittsiteration, Schubfluss und Hauptspannungen sich ändern.
+// eps: mechanische Dehnung (Gesamtdehnung minus Wärmedehnung) [-], s: Spannung [N/mm²], Et: Tangente [N/mm²]
+export interface TSchichtMaterial {
+    beton(eps: number, zbar: number): { s: number; Et: number };
+    stahl(eps: number, lage: TSchichtLage): { s: number; Et: number };
 }
 
-// Breite [m] an der Höhe z (bei einem Sprung die Breite darunter)
-export function breite_bei(sp: TSchichtSpannungen, z: number): number {
-    const Z = sp.zeilen
-    for (let i = 0; i + 1 < Z.length; i++) {
-        const z1 = Z[i].z, z2 = Z[i + 1].z
-        if (z >= z1 && z < z2 && z2 > z1) return Z[i].b + (Z[i + 1].b - Z[i].b) * (z - z1) / (z2 - z1)
+export function material_linear(sd: TSchichtElement): TSchichtMaterial {
+    const Ec = sd.q.Ecm
+    return {
+        beton: (eps) => ({ s: Ec * eps, Et: Ec }),
+        stahl: (eps, l) => ({ s: l.Es * eps, Et: l.Es }),
+    }
+}
+
+// Zustand eines Querschnitts an der Stelle x: Gesamtdehnung in der Bezugsachse ε0 und Krümmung κ [1/m], Temperatur
+// oben/unten [K]; Geometrie an der Stelle: Polygonzeilen (z̄ [cm], b [cm]), Bezugsachse z_r [cm ab Oberkante]
+export interface TQuerschnittZustand {
+    sd: TSchichtElement; x: number; eps0: number; kappa: number; To: number; Tu: number;
+    Z: TPolygonZeile[]; zr: number;
+    zo: number; zu: number;            // Ober- und Unterkante [m ab Bezugsachse]
+}
+
+function zustand_geometrie(sd: TSchichtElement, x: number, To: number, Tu: number): TQuerschnittZustand {
+    const Z = zeilen_bei(sd, x), zr = zref_bei(sd, x)
+    return { sd, x, eps0: 0, kappa: 0, To, Tu, Z, zr, zo: (Z[0].z - zr) / 100, zu: (Z[Z.length - 1].z - zr) / 100 }
+}
+
+// Temperatur [K] auf der Höhe z [m ab Bezugsachse], linear zwischen Ober- und Unterkante
+function temp_bei(q: TQuerschnittZustand, z: number): number {
+    return q.zu > q.zo ? q.To + (q.Tu - q.To) * (z - q.zo) / (q.zu - q.zo) : q.To
+}
+
+// mechanische Dehnung des Betons bzw. einer Lage auf der Höhe z
+const eps_beton = (q: TQuerschnittZustand, z: number) => q.eps0 + z * q.kappa - alpha_beton(q.sd.q) * temp_bei(q, z)
+const eps_stahl = (q: TQuerschnittZustand, z: number, l: TSchichtLage) => q.eps0 + z * q.kappa - (l.alphaT ?? ALPHA_T_STAHL) * temp_bei(q, z)
+
+// Betonschichten zwischen den Polygonzeilen, jede in Teilschichten von höchstens dz_max geteilt (für nichtlineares
+// Material; linear ist schon eine Teilschicht exakt): z1, z2 [m ab Bezugsachse], b1, b2 [m]
+export function betonschichten(q: TQuerschnittZustand): { z1: number; z2: number; b1: number; b2: number }[] {
+    const dz_max = q.sd.q.dz_max > 0 ? q.sd.q.dz_max : 5          // cm
+    const erg: { z1: number; z2: number; b1: number; b2: number }[] = []
+    for (let i = 0; i + 1 < q.Z.length; i++) {
+        const za = q.Z[i].z, ze = q.Z[i + 1].z
+        if (ze - za <= 1e-12) continue
+        const n = Math.max(1, Math.ceil((ze - za) / dz_max - 1e-9))
+        for (let k = 0; k < n; k++) {
+            const t1 = k / n, t2 = (k + 1) / n
+            const b = (t: number) => (q.Z[i].b + (q.Z[i + 1].b - q.Z[i].b) * t) / 100
+            erg.push({ z1: (za + (ze - za) * t1 - q.zr) / 100, z2: (za + (ze - za) * t2 - q.zr) / 100, b1: b(t1), b2: b(t2) })
+        }
+    }
+    return erg
+}
+
+// Lage einer Bewehrung [m ab Bezugsachse]
+const lage_z_m = (q: TQuerschnittZustand, l: TSchichtLage) => (lage_z(l.lage, q.Z) - q.zr) / 100
+
+// Integration über den Querschnitt bis zur Höhe z_bis [m] (Infinity = ganzer Querschnitt): Beton mit Simpson je
+// (abgeschnittener) Teilschicht, Stahl als Punktfläche mit σs − σc (der Beton ist dort mitgezählt).
+// Ergebnis: Kraft [MN], Moment um die Bezugsachse [MNm] und Tangente [MN, MNm, MNm²] (EA, ES, EI)
+function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infinity) {
+    let N = 0, M = 0, EA = 0, ES = 0, EI = 0
+    const add = (z: number, A: number, s: number, Et: number) => {
+        N += s * A; M += s * A * z; EA += Et * A; ES += Et * A * z; EI += Et * A * z * z
+    }
+    for (const t of betonschichten(q)) {
+        const z2 = Math.min(t.z2, z_bis)
+        if (z2 <= t.z1) continue
+        const b = (z: number) => t.b1 + (t.b2 - t.b1) * (z - t.z1) / (t.z2 - t.z1)
+        const zm = (t.z1 + z2) / 2, dz = z2 - t.z1
+        for (const [z, g] of [[t.z1, 1], [zm, 4], [z2, 1]]) {
+            const r = mat.beton(eps_beton(q, z), q.zr + z * 100)
+            add(z, g / 6 * dz * b(z), r.s, r.Et)
+        }
+    }
+    for (const l of q.sd.lagen) {
+        const z = lage_z_m(q, l)
+        if (!(z < z_bis)) continue
+        const rs = mat.stahl(eps_stahl(q, z, l), l), rc = mat.beton(eps_beton(q, z), q.zr + z * 100)
+        add(z, l.As / 1e4, rs.s - rc.s, rs.Et - rc.Et)
+    }
+    return { N, M, EA, ES, EI }
+}
+
+// Querschnittsiteration: ε0, κ so, dass die Spannungen die Schnittgrößen N [kN], M [kNm] (um die Bezugsachse)
+// ergeben (Newton mit der Tangente; linear nach einem Schritt fertig)
+export function querschnitt_loesen(sd: TSchichtElement, x: number, N: number, M: number, To = 0, Tu = 0,
+    mat: TSchichtMaterial = material_linear(sd)): TQuerschnittZustand {
+    const q = zustand_geometrie(sd, x, To, Tu)
+    const Nz = N / 1000, Mz = M / 1000                              // MN, MNm
+    let D0: { EA: number; ES: number; EI: number } | null = null      // Anfangssteifigkeit (linear), Rückfall
+    for (let it = 0; it < 100; it++) {
+        const r = integriere(q, mat)
+        const rN = Nz - r.N, rM = Mz - r.M
+        let t = r, det = r.EA * r.EI - r.ES * r.ES
+        // Tangente singulär oder sehr weich (z. B. gerissener Beton bei ε = 0): Schritt mit der Anfangssteifigkeit
+        if (!(det > 1e-8 * Math.max(r.EA * r.EI, 1e-300))) {
+            D0 ??= integriere(zustand_geometrie(sd, x, 0, 0), material_linear(sd))
+            t = { ...r, EA: D0.EA, ES: D0.ES, EI: D0.EI }; det = t.EA * t.EI - t.ES * t.ES
+            if (!(det > 0)) break
+        }
+        const d0 = (t.EI * rN - t.ES * rM) / det, dk = (t.EA * rM - t.ES * rN) / det
+        q.eps0 += d0; q.kappa += dk
+        if (Math.abs(d0) + Math.abs(dk) * Math.max(q.zu - q.zo, 1e-3) < 1e-14) break
+    }
+    return q
+}
+
+// Betonspannung [N/mm²] auf der Höhe z [m ab Bezugsachse]
+export function beton_spannung(q: TQuerschnittZustand, z: number, mat: TSchichtMaterial): number {
+    return mat.beton(eps_beton(q, z), q.zr + z * 100).s
+}
+
+// Breite [m] auf der Höhe z (bei einem Sprung die Breite darunter)
+export function breite_bei(q: TQuerschnittZustand, z: number): number {
+    const zb = q.zr + z * 100
+    for (let i = 0; i + 1 < q.Z.length; i++) {
+        const z1 = q.Z[i].z, z2 = q.Z[i + 1].z
+        if (zb >= z1 && zb < z2 && z2 > z1) return (q.Z[i].b + (q.Z[i + 1].b - q.Z[i].b) * (zb - z1) / (z2 - z1)) / 100
     }
     return 0
 }
 
-// Kraft [MN] im Querschnittsteil oberhalb der Höhe z [m]: Beton exakt (σ und b linear je Schicht, Simpson),
-// Bewehrung mit σs − σc
-export function kraft_oberhalb(sp: TSchichtSpannungen, z: number): number {
-    const Z = sp.zeilen
-    let F = 0
-    for (let i = 0; i + 1 < Z.length; i++) {
-        const z1 = Z[i].z, z2 = Math.min(Z[i + 1].z, z)
-        if (z2 <= z1 || Z[i + 1].z <= Z[i].z) continue
-        const bb = (zz: number) => Z[i].b + (Z[i + 1].b - Z[i].b) * (zz - Z[i].z) / (Z[i + 1].z - Z[i].z)
-        const zm = (z1 + z2) / 2
-        F += (z2 - z1) / 6 * (sigma_c(sp, z1) * bb(z1) + 4 * sigma_c(sp, zm) * bb(zm) + sigma_c(sp, z2) * bb(z2))
-    }
-    for (const l of sp.stahl) if (l.z < z) F += l.As / 1e4 * (l.s - sigma_c(sp, l.z))
-    return F
+// Kraft [MN] im Querschnittsteil oberhalb der Höhe z [m]: Beton über die Fasern mit σ aus dem Materialgesetz,
+// Bewehrung oberhalb mit σs − σc
+export function kraft_oberhalb(q: TQuerschnittZustand, z: number, mat: TSchichtMaterial): number {
+    return integriere(q, mat, z).N
 }
 
 export interface THauptspannung {
@@ -188,23 +289,24 @@ export function hauptspannung(sx: number, tau: number): { s1: number; s2: number
 }
 
 // Hauptspannungen an der Stelle x [m] des Eingabestabes auf den Höhen zs [m ab Bezugsachse]; N, M, dN = dN/dx,
-// V = dM/dx an der Stelle, Temperatur To/Tu. Die Ableitung dF/dx als Differenzenquotient mit N, M linear
-// fortgesetzt (exakt für den konstanten Querschnitt, bei der Voute genau genug).
+// V = dM/dx an der Stelle, Temperatur To/Tu. Die Querschnitte bei x − δ, x, x + δ werden für die linear fortgesetzten
+// Schnittgrößen iterativ gelöst (gerissen: Risstiefe und Nulllinie an jeder der drei Stellen aus dem Materialgesetz),
+// dF/dx als Differenzenquotient. Die Dehnungen kommen damit aus dem Gleichgewicht, nicht aus dem
+// Verschiebungsansatz des Elements.
 export function hauptspannungen(sd: TSchichtElement, x: number, N: number, M: number, dN: number, V: number,
-    zs: number[], To = 0, Tu = 0): THauptspannung[] {
+    zs: number[], To = 0, Tu = 0, mat: TSchichtMaterial = material_linear(sd)): THauptspannung[] {
     const d = 1e-4 * Math.max(sd.L, 1)
     let xa = x - d, xb = x + d
     if (xa < 0) { xa = x; xb = x + 2 * d } else if (xb > sd.L) { xa = x - 2 * d; xb = x }
-    const sp = schichtspannungen(sd, x, N, M, To, Tu)
-    const spa = schichtspannungen(sd, xa, N + (xa - x) * dN, M + (xa - x) * V, To, Tu)
-    const spb = schichtspannungen(sd, xb, N + (xb - x) * dN, M + (xb - x) * V, To, Tu)
-    const zr = zref_bei(sd, x)
+    const q = querschnitt_loesen(sd, x, N, M, To, Tu, mat)
+    const qa = querschnitt_loesen(sd, xa, N + (xa - x) * dN, M + (xa - x) * V, To, Tu, mat)
+    const qb = querschnitt_loesen(sd, xb, N + (xb - x) * dN, M + (xb - x) * V, To, Tu, mat)
     return zs.map((z) => {
-        const b = breite_bei(sp, z)
-        const dF = (kraft_oberhalb(spb, z) - kraft_oberhalb(spa, z)) / (xb - xa)
+        const b = breite_bei(q, z)
+        const dF = (kraft_oberhalb(qb, z, mat) - kraft_oberhalb(qa, z, mat)) / (xb - xa)
         const tau = b > 0 ? -dF / b : 0
-        const sx = sigma_c(sp, z)
-        return { z, zbar: zr + z * 100, sx, tau, ...hauptspannung(sx, tau) }
+        const sx = beton_spannung(q, z, mat)
+        return { z, zbar: q.zr + z * 100, sx, tau, ...hauptspannung(sx, tau) }
     })
 }
 
