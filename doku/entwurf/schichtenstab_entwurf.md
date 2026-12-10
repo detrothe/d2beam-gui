@@ -568,6 +568,24 @@ geschlossen lösbar. Daraus ergibt sich für jede Lage eine Beziehung zwischen m
 - auch das Fließen und Reißen des Stahls im Riss wird richtig erfasst (der Stahl fließt im Riss früher, als die
   mittlere Dehnung zeigt).
 
+**V1 umgesetzt am 11. Dezember 2026** (`schicht_material.ts`, Anzeige „Zustand II“ als Nachlauf):
+- Die Lage rechnet blank, solange der Beton auf ihrer Höhe ungerissen ist ($\varepsilon_c \le f_{ctm}/E_{cm}$), danach
+  mit dem Zuggurt. Beim Reißen springt die Stahlspannung auf die Spannung im Riss (die Querschnittsiteration fängt das
+  mit dem zweiten Start vom gerissenen Zustand ab).
+- $\varepsilon_{sm}(\sigma_{sr})$ geschlossen: elastisch $\sigma_{sr}/E_s - \tau_{b0} s_r/(E_s \varnothing)$; teilweise
+  fließend (Fließbereich $x_1 = (\sigma_{sr} - f_y)\varnothing/(4\tau_{b1})$ kürzer als $s_r/2$) gemittelt aus beiden
+  Bereichen; ganz fließend $\varepsilon_y + (\sigma_{sr} - f_y - \tau_{b1} s_r/\varnothing)/E_{sh}$. Umkehrung
+  elastisch geschlossen, sonst Bisektion; über $\varepsilon_{sm}(f_t)$ Bruch.
+- $h_{c,eff} = \min(2{,}5\,(h-d), h/2)$ vom näheren Rand (ohne die zustandsabhängige Grenze $(h-x)/3$), $A_{c,eff}$
+  aus dem Polygon in der Elementmitte, alle Lagen im selben Streifen tragen gemeinsam. $s_r = \lambda s_{r0}$,
+  $\lambda$ im Schichtenquerschnitt (Werte für die nichtlineare Rechnung), Voreinstellung 2/3.
+- Rissbreite $w = s_r(\varepsilon_{sm} - \varepsilon_{cm})$ mit $\varepsilon_{cm} = \tau_{b0} s_r \rho/(\varnothing (1-\rho) E_{cm})$
+  (elastischer Ansatz, auch beim Fließen). Anzeige im Spannungsschnitt: $\sigma_{sr}$ und $w$ je Lage.
+- Ohne Ø der Lage oder ohne Betonklasse: blanker Stahl (Hinweis im Spannungsschnitt).
+- Proben: `scripts/apptest/nachrechnung/zuggurt.ts` ($\varepsilon_{sm}$ gegen schrittweise Integration des
+  Verbundgesetzes, Umkehrung und Tangente, Querschnitt nachgerechnet, steifer als blank, $w$, $\int\tau b\,dz = V$),
+  App-Test t37b. Offen: Vergleich mit EC 2 7.3.4, Ausgabe in Tabelle/PDF.
+
 **V2: Schlupf am Stabende (strain penetration) als Federgelenk.** An Einspannungen und Rahmenecken zieht sich die
 Bewehrung aus dem Anschlussbauteil heraus. Das gibt eine zusätzliche Endverdrehung
 $\theta_{slip} = s_{End}/(d - x)$. Der Schlupf folgt aus einer Verbundannahme im Verankerungsbereich (z. B. konstante
@@ -740,8 +758,8 @@ Damit Modell 3 später nur ergänzt werden muss:
 4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
    - **Begonnen am 10. Dezember 2026: Kennlinien und Zustand II als Nachlauf.** `schicht_material.ts`:
      Beton nach EC 2 3.1.5 auf Druck ($f_{cm}$, $\varepsilon_{c1}$, $k = 1{,}05\,E_{cm}\varepsilon_{c1}/f_{cm}$, über
-     $\varepsilon_{cu1}$ $\sigma = 0$ und „versagt“), auf Zug linear bis $f_{ctm}$, danach $\sigma = 0$ (noch **ohne**
-     Zugversteifung, Entscheidung 2 offen: Entfestigung im Beton oder Zuggurtmodell V1 am Stahl). Betonstahl
+     $\varepsilon_{cu1}$ $\sigma = 0$ und „versagt“), auf Zug linear bis $f_{ctm}$, danach $\sigma = 0$ (Zugversteifung
+     über das Zuggurtmodell V1 am Stahl, siehe unten; Entscheidung 2 damit gefallen). Betonstahl
      bilinear mit Verfestigung bis $f_t = k f_{yk}$ bei $\varepsilon_{uk}$ (wie `DIN_Stahl_7_01`). Vorläufig zu
      Entscheidung 4: Beton mit Mittelwerten, Stahl mit charakteristischen Werten der Sorte. Ohne Betonklasse: Beton
      ohne Zug, auf Druck linear; ohne Stahlsorte: Stahl linear. Noch ohne Gedächtnis (Entscheidung 1).

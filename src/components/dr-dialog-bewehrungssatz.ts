@@ -143,7 +143,7 @@ export class drDialogBewehrungssatz extends LitElement {
             &nbsp; α<sub>T</sub>: <input type="number" step="any" .value=${String(+((this.b.alpha_T ?? ALPHA_T_STAHL) * 1e6).toPrecision(6))}
                @change=${(e: Event) => (this.b = { ...this.b, alpha_T: Number((e.target as HTMLInputElement).value.replace(/,/g, '.')) * 1e-6 })} /> 10⁻⁶/K
          </p>
-         ${nl ? html`<details><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung (später)')}</summary>
+         ${nl ? html`<details><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung')}</summary>
             <p class="hinweis">f<sub>yk</sub> = ${nl.fyk} MN/m², (f<sub>t</sub>/f<sub>y</sub>)<sub>k</sub> = ${nl.k.toFixed(2)},
                ε<sub>uk</sub> = ${nl.eps_uk} ‰</p></details>` : ''}
       </div>`;
@@ -169,7 +169,7 @@ export class drDialogBewehrungssatz extends LitElement {
 
          <p>${msg('Summe')} A<sub>s</sub> = ${summe.toFixed(2)} cm²</p>
          <p class="fehler">${fehler}</p>
-         <p class="hinweis">${msg('Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.')}</p>
+         <p class="hinweis">${msg('Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. Ø braucht auch die Zugversteifung im Zustand II (Zuggurtmodell); ohne Ø rechnet die Lage dort mit blankem Stahl. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.')}</p>
 
          <sl-button @click=${() => this.schliessen(true)} ?disabled=${fehler !== ''}>${msg('ok')}</sl-button>
          <sl-button @click=${() => this.schliessen(false)}>${msg('Abbrechen')}</sl-button>

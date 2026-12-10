@@ -10,6 +10,7 @@ import {
    ALPHA_T_BETON, TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_pruefen, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
 } from '../pages/schichtquerschnitt';
 import { aktive_norm } from '../pages/normen';
+import { LAMBDA_SR } from '../pages/schicht_material';
 import { TQuerschnittGrafik, draw_querschnitt, grafik_TQ, grafik_trapez } from '../pages/querschnitt_grafik';
 
 export function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
@@ -270,9 +271,14 @@ export class drDialogSchichtQuerschnitt extends LitElement {
             </select>
             E<sub>cm</sub>: <input type="number" step="any" .value=${String(this.q.Ecm)} @change=${(e: Event) => this.setze({ Ecm: this.zahl(e), klasse: '', beton_nl: null })} /> MN/m²
          </p>
-         ${nl ? html`<details><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung (später)')}</summary>
+         ${nl ? html`<details><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung')}</summary>
             <p class="hinweis">f<sub>ck</sub> = ${f(nl.fck)}, f<sub>cm</sub> = ${f(nl.fcm)}, f<sub>ctm</sub> = ${f(nl.fctm, 2)} MN/m²,
-               ε<sub>c1</sub> = ${f(nl.eps_c1, 2)} ‰, ε<sub>cu1</sub> = ${f(nl.eps_cu1, 2)} ‰</p></details>` : ''}
+               ε<sub>c1</sub> = ${f(nl.eps_c1, 2)} ‰, ε<sub>cu1</sub> = ${f(nl.eps_cu1, 2)} ‰</p>
+            <p class="hinweis" title=${msg('Zuggurtmodell: Rissabstand s_r = λ s_r0 mit s_r0 = Ø (1 − ρ)/(4 ρ). λ = 1 größter, 0,5 kleinster möglicher Abstand; Voreinstellung 2/3 für mittlere Werte.')}>
+               ${msg('Rissabstand')} λ: <input type="number" step="any" min="0.5" max="1" style="width:5em"
+               .value=${String(+(this.q.lambda_sr ?? LAMBDA_SR).toFixed(3))}
+               @change=${(e: Event) => { const v = this.zahl(e); this.setze({ lambda_sr: v >= 0.5 && v <= 1 ? v : undefined }); }} />
+               (0,5 … 1)</p></details>` : ''}
       </div>`;
    }
 

@@ -97,7 +97,7 @@ for (const f of files) {
       (await import(url)).schicht_optionen.gerissen = true;
     }
     // Spannungen im Schichtenstab (Modell-Feld apptest.sp: [[Element, x], …], Lastfall 1):
-    // SP Element x σo σu σs(1. Lage) Nulllinie[m] konvergiert gerissen fließt
+    // SP Element x σo σu σs(1. Lage) Nulllinie[m] konvergiert gerissen fließt w[mm] s_r[mm] (w, s_r: Zuggurt der 1. Lage)
     const sp = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).sp ?? [])};
     if (sp.length > 0) {
       haupt.shadowRoot.getElementById('id_panel_grafik').click();
@@ -110,7 +110,7 @@ for (const f of files) {
         if (!r) { txt += 'SP' + tab + iel + tab + x + tab + 'keine' + nl; continue; }
         const zs = r.zustand;
         txt += 'SP' + tab + iel + tab + f(x) + tab + [r.so, r.su, r.stahl[0]?.s, zs?.nulllinie].map(f).join(tab) + tab +
-          (zs ? (zs.konvergiert ? 1 : 0) : '-') + tab + (zs ? (zs.riss_von !== null ? 1 : 0) : '-') + tab + (r.stahl[0]?.fliesst ? 1 : 0) + nl;
+          (zs ? (zs.konvergiert ? 1 : 0) : '-') + tab + (zs ? (zs.riss_von !== null ? 1 : 0) : '-') + tab + (r.stahl[0]?.fliesst ? 1 : 0) + tab + f(r.stahl[0]?.w) + tab + f(r.stahl[0]?.sr) + nl;
       }
     }
     // Hauptspannungen im Schichtenstab (Modell-Feld apptest.hs: [[Element, x, Anzahl Höhen], …], Lastfall 1)

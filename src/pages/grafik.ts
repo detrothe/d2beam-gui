@@ -1648,7 +1648,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     // Schichtenstab: Querschnitt, Bezugsachse und Spannungen der Bewehrungslagen an der Stelle (N, M interpoliert)
     const schicht = element[best] as any
     let ao: number, au: number
-    let stahl: { z: number, s: number, As: number, fliesst?: boolean }[] = []
+    let stahl: { z: number, s: number, As: number, fliesst?: boolean, riss?: boolean, w?: number }[] = []
     let umriss: { z: number, b: number }[] = []
     let verlauf: { z: number, s: number }[] = []
     let zustand: TSchichtSpannungen['zustand'] = undefined
@@ -1753,7 +1753,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         group.add(achse)
     }
     // Lagen mit gleicher Höhe (mehrere Sätze) zusammenfassen
-    const lagen: { z: number, s: number, As: number }[] = []
+    const lagen: { z: number, s: number, As: number, riss?: boolean, w?: number }[] = []
     for (const l of stahl) {
         const g = lagen.find((m) => Math.abs(m.z - l.z) < 1e-6)
         if (g) { g.As += l.As } else lagen.push({ ...l })
@@ -1769,7 +1769,9 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         punkt.fill = '#000000'; punkt.stroke = 'none'
         group.add(punkt)
         const [tx, tz] = P(l.z, s_bild)
-        const txt = new Two.Text('σs = ' + spannung_text(l.s), tx + (l.s >= 0 ? 6 : -6) / dpr, tz, { ...style_txt_werte, size: 11, fill: l.s >= 0.0 ? FARBE_ZUG : FARBE_DRUCK })
+        // Zuggurt (Zustand II, Beton an der Lage gerissen): Spannung im Riss und Rissbreite
+        const st_text = l.riss ? 'σsr = ' + spannung_text(l.s) + (l.w !== undefined ? ', w = ' + myFormat(l.w, 2, 2) + ' mm' : '') : 'σs = ' + spannung_text(l.s)
+        const txt = new Two.Text(st_text, tx + (l.s >= 0 ? 6 : -6) / dpr, tz, { ...style_txt_werte, size: 11, fill: l.s >= 0.0 ? FARBE_ZUG : FARBE_DRUCK })
         txt.alignment = l.s >= 0 ? 'left' : 'right'
         txt.baseline = 'middle'
         group.add(txt)
@@ -1806,6 +1808,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         else info += ', ' + msg('ungerissen')
         if (stahl.some((l) => l.fliesst)) info += ', ' + msg('Stahl fließt')
         if (zustand.druckversagen) info += ', ' + msg('Beton auf Druck versagt')
+        if (zustand.ohne_zuggurt) info += ', ' + msg('ohne Ø der Lage keine Zugversteifung')
         if (!zustand.konvergiert) info = msg('Zustand II: kein Gleichgewicht im Querschnitt (Tragfähigkeit überschritten?)')
         text_bei(au, Math.abs(nx) < 0.5 ? 42 : 12, (Math.abs(nx) < 0.5 ? '' : '  ') + info, zustand.konvergiert ? '#333333' : '#c00000', 11, Math.abs(nx) < 0.5 ? 15 : 30)
     }

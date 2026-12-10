@@ -83,7 +83,8 @@ export interface TSchichtSpannungen {
     zo: number; zu: number;          // Ober- und Unterkante (zo < 0 < zu, wenn die Achse im Querschnitt liegt)
     so: number; su: number;          // Beton oben und unten
     eps0: number; kappa: number;     // Gesamtdehnung in der Bezugsachse, Krümmung [1/m]
-    stahl: { z: number; zbar: number; s: number; As: number; satz: string; fliesst?: boolean; bruch?: boolean }[];   // As [cm²], z̄ [cm] ab Oberkante
+    stahl: { z: number; zbar: number; s: number; As: number; satz: string; fliesst?: boolean; bruch?: boolean
+        riss?: boolean; sr?: number; w?: number }[];   // nichtlinear: s im Riss, Rissabstand, Rissbreite [mm]   // As [cm²], z̄ [cm] ab Oberkante
     zeilen: { z: number; zbar: number; b: number; s: number }[];   // Polygonzeilen: z [m], z̄ [cm], b [m], σ Beton
     // nur nichtlinear: Betonspannung über die Höhe (Ränder und Mitte jedes Stücks, am Riss beide Seiten) und Zustand
     verlauf: { z: number; s: number }[];
@@ -93,6 +94,7 @@ export interface TSchichtSpannungen {
         riss_von: number | null;       // gerissener Bereich [m ab Bezugsachse] (Beton über der Rissdehnung)
         riss_bis: number | null;
         druckversagen: boolean;
+        ohne_zuggurt: boolean;         // Lage im gerissenen Beton ohne Zuggurt (kein Ø, keine Betonklasse): blanker Stahl
     };
 }
 
@@ -101,8 +103,8 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
     const q = querschnitt_loesen(sd, x, N, M, To, Tu, mat)
     const stahl = sd.lagen.map((l) => {
         const z = lage_z_m(q, l)
-        const r = mat.stahl(eps_stahl(q, z, l), l)
-        return { z, zbar: q.zr + z * 100, s: r.s, As: l.As, satz: l.satz ?? '', fliesst: r.fliesst, bruch: r.bruch }
+        const r = mat.stahl(eps_stahl(q, z, l), l, eps_beton(q, z))
+        return { z, zbar: q.zr + z * 100, s: r.s, As: l.As, satz: l.satz ?? '', fliesst: r.fliesst, bruch: r.bruch, riss: r.riss, sr: r.sr, w: r.w }
     })
     const erg: TSchichtSpannungen = {
         zo: q.zo, zu: q.zu, so: beton_spannung(q, q.zo, mat), su: beton_spannung(q, q.zu, mat), eps0: q.eps0, kappa: q.kappa,
@@ -126,7 +128,11 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
             const e1 = eps_beton(q, st.za), e2 = eps_beton(q, st.zb)
             if (e1 * e2 <= 0 && e1 !== e2) nulllinie = st.za + (st.zb - st.za) * e1 / (e1 - e2)
         }
-        erg.zustand = { konvergiert: q.konvergiert, nulllinie, riss_von, riss_bis, druckversagen: versagt }
+        const ohne_zuggurt = sd.lagen.some((l) => {
+            const z = lage_z_m(q, l)
+            return mat.beton(eps_beton(q, z), q.zr + z * 100).riss === true && !mat.zuggurte?.get(l)
+        })
+        erg.zustand = { konvergiert: q.konvergiert, nulllinie, riss_von, riss_bis, druckversagen: versagt, ohne_zuggurt }
     }
     return erg
 }
@@ -144,12 +150,16 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
 // (Stufe 4), ohne dass Querschnittsiteration, Schubfluss und Hauptspannungen sich ändern.
 // eps: mechanische Dehnung (Gesamtdehnung minus Wärmedehnung) [-], s: Spannung [N/mm²], Et: Tangente [N/mm²];
 // riss: Beton gerissen, versagt: Beton auf Druck versagt, fliesst/bruch: Stahl fließt bzw. über ε_uk
-export interface TMaterialPunkt { s: number; Et: number; riss?: boolean; versagt?: boolean; fliesst?: boolean; bruch?: boolean }
+// Stahl: riss = Beton auf der Höhe der Lage gerissen (Zuggurt), s = Spannung im Riss, sr Rissabstand, w Rissbreite [mm]
+export interface TMaterialPunkt {
+    s: number; Et: number; riss?: boolean; versagt?: boolean; fliesst?: boolean; bruch?: boolean; sr?: number; w?: number
+}
 export interface TSchichtMaterial {
     beton(eps: number, zbar: number): TMaterialPunkt;
-    stahl(eps: number, lage: TSchichtLage): TMaterialPunkt;
+    stahl(eps: number, lage: TSchichtLage, eps_c?: number): TMaterialPunkt;   // eps_c: Beton auf der Höhe der Lage
     knicke?: number[];          // mechanische Dehnungen, an denen die Betonkennlinie einen Knick oder Sprung hat
     nichtlinear?: boolean;
+    zuggurte?: Map<TSchichtLage, { d: number; rho: number; sr: number; Ac_eff: number; hc_eff: number } | null>;
 }
 
 export function material_linear(sd: TSchichtElement): TSchichtMaterial {
@@ -225,7 +235,8 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
     for (const l of q.sd.lagen) {
         const z = lage_z_m(q, l)
         if (!(z < z_bis)) continue
-        const rs = mat.stahl(eps_stahl(q, z, l), l), rc = mat.beton(eps_beton(q, z), q.zr + z * 100)
+        const ec = eps_beton(q, z)
+        const rs = mat.stahl(eps_stahl(q, z, l), l, ec), rc = mat.beton(ec, q.zr + z * 100)
         add(z, l.As / 1e4, rs.s - rc.s, rs.Et - rc.Et)
     }
     return { N, M, EA, ES, EI }

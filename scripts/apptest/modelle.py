@@ -1170,5 +1170,9 @@ a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
 m.streckenlast(st, 1, 1, 30.0, 30.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
 m.d["apptest"] = {"zustand2": True, "sp": [[1, 0.6], [1, 3.0]], "hs": [[1, 1.5, 6]]}
 m.save("t37a_schicht_zustand2.d2beam")
+#   b) wie a mit 4 Ø 20 (Zuggurtmodell, λ = 2/3): x = 3 m σ_sr, Nulllinie, Rissbreite w = s_r (ε_sm − ε_cm)
+m.d["bewehrungssaetze"][0]["lagen"] = [{"n": 4, "d": 20, "As": 4 * 3.141592653589793, "z": 5, "bezug": "u"}]
+m.d["apptest"] = {"zustand2": True, "sp": [[1, 0.6], [1, 3.0]]}
+m.save("t37b_schicht_zuggurt.d2beam")
 
 print("Modelle geschrieben")

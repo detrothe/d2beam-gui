@@ -1418,6 +1418,7 @@ def _stahl(e):
     return math.copysign(500 + 40 * (abs(e) - ey) / (0.05 - ey), e)
 _GP = ((-0.9061798459, 0.2369268851), (-0.5384693101, 0.4786286705), (0.0, 0.5688888889),
        (0.5384693101, 0.4786286705), (0.9061798459, 0.2369268851))
+_ZG = {"As": 10e-4, "sr": None}       # Lage: A_s [m²], Rissabstand [mm] (None = blanker Stahl)
 def _nm(eo, k):                       # eo: Dehnung Oberkante, k: Krümmung [1/m]; N [kN], M [kNm] um die Oberkante
     # Beton stückweise zwischen den Knicken der Kennlinie (Riss, 0, ε_cu1), je Stück 40 × Gauß mit 5 Punkten
     p = [0.0, 0.6]
@@ -1436,9 +1437,13 @@ def _nm(eo, k):                       # eo: Dehnung Oberkante, k: Krümmung [1/m
                 z = (za + zb) / 2 + xi * (zb - za) / 2
                 s = _beton(eo + k * z) * 0.3 * w * (zb - za) / 2
                 N += s; M += s * z
-    e = eo + k * 0.55; ds = _stahl(e) - _beton(e)
-    return (N + ds * 10e-4) * 1000, (M + ds * 10e-4 * 0.55) * 1000
-_zr = (1800 * 30 + (200000 / 33000 - 1) * 10 * 55) / (1800 + (200000 / 33000 - 1) * 10) / 100   # ideelle Achse [m]
+    e = eo + k * 0.55
+    # Zuggurt (elastisch): Spannung im Riss σ_sr = E_s ε_sm + τ_b0 s_r / Ø, sobald der Beton an der Lage gerissen ist
+    ss = 200000 * e + 2 * 2.9 * _ZG["sr"] / 20 if _ZG["sr"] and e > 2.9 / 33000 else _stahl(e)
+    ds = ss - _beton(e)
+    return (N + ds * _ZG["As"]) * 1000, (M + ds * _ZG["As"] * 0.55) * 1000
+_zr_von = lambda As: (1800 * 30 + (200000 / 33000 - 1) * As * 55) / (1800 + (200000 / 33000 - 1) * As) / 100   # ideelle Achse [m], As [cm²]
+_zr = _zr_von(10)
 def _loese(M, start=(0.0, 0.0)):      # M um die Bezugsachse, N = 0: (eo, k); Newton mit Schrittweitenhalbierung
     def res(eo, k):
         N, Mo = _nm(eo, k); return N, Mo - _zr * N
@@ -1484,6 +1489,18 @@ for _x in (0.6, 3.0):  # Stellen der Zustandslinie (dazwischen ist M linear inte
                                     (6, 0.0, 'Stahl fließt nicht', 0.0)):
         PRUEFUNGEN.append(('t37a_schicht_zustand2', f'Zustand II x = {_x} m (M = {_M(_x):.2f}): {_text}', _soll, _tol,
                            lambda z, x=_x, sp=_sp: sp_wert(z, x, sp)))
+# t37b: 4 Ø 20 mit Zuggurt, ρ = A_s / (30 · 12,5), s_r = 2/3 · 20 (1 − ρ)/(4 ρ); x = 3 m
+_As = 4 * math.pi                  # 4 Ø 20 [cm²]
+_rho = _As / 375; _sr = 2 / 3 * 20 * (1 - _rho) / (4 * _rho)
+_ZG.update(As=_As / 1e4, sr=_sr); _zr = _zr_von(_As)
+_eo, _k = _loese(_M(3.0))
+_esm = _eo + 0.55 * _k
+_ecm = 2 * 2.9 * _sr / 20 * _rho / ((1 - _rho) * 33000)
+for _sp, _soll, _text, _tol in ((0, _beton(_eo), 'σ oben', 0.02), (2, 200000 * _esm + 2 * 2.9 * _sr / 20, 'σ_sr im Riss', 0.2),
+                                (3, -_eo / _k - _zr, 'Nulllinie [m ab Achse]', 0.001), (5, 1.0, 'gerissen', 0.0),
+                                (7, _sr * (_esm - _ecm), 'Rissbreite w [mm]', 0.0005), (8, _sr, 's_r [mm]', 1e-4)):
+    PRUEFUNGEN.append(('t37b_schicht_zuggurt', f'Zuggurt x = 3 m: {_text}', _soll, _tol, lambda z, sp=_sp: sp_wert(z, 3.0, sp)))
+_ZG.update(As=10e-4, sr=None); _zr = _zr_von(10)
 # x = 1,5 m: Biegeriss unten (k = 6), oben nicht (k = 1); τ im gerissenen Bereich über der Bewehrung = (dFs/dx)/b
 _d = 1e-4
 _Fs = lambda x: (lambda eo, k: _stahl(eo + 0.55 * k) * 10e-4)(*_loese(_M(x)))
