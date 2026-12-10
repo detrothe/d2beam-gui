@@ -61,6 +61,7 @@ import { berechnungErforderlich } from '../pages/globals';
 
 import { click_neuer_querschnitt_rechteck } from '../pages/querschnitte'
 import { click_neuer_bewehrungssatz, click_neuer_schichtquerschnitt } from '../pages/schicht_querschnitt_liste'
+import { NORMEN, set_norm_id } from '../pages/normen'
 import '../pages/locale-picker'
 import { init_haupt3 } from '../pages/haupt3';
 import { enableTouchHints } from '../pages/touch_hint';
@@ -587,6 +588,12 @@ export class drHaupt extends LitElement {
           <sl-button id="open-dialog_schicht" class="nur_schicht" style="display:none" @click="${click_neuer_schichtquerschnitt}"
             title=${msg('Schichtenquerschnitt für Schichtenstäbe')}>${msg('neuer Schichtenquerschnitt')}</sl-button>
           <br /><br />
+        </p>
+        <p class="nur_schicht" style="display:none" title=${msg('Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.')}>
+          &nbsp;&nbsp;${msg('Norm für Beton und Betonstahl')}:
+          <select id="id_norm_schicht" @change=${(e: Event) => set_norm_id((e.target as HTMLSelectElement).value)}>
+            ${NORMEN.map((n) => html`<option value=${n.id}>${n.name}</option>`)}
+          </select>
         </p>
         <sl-tree class="custom-icons">
 

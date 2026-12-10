@@ -4,6 +4,8 @@
 // sich die Breite linear; ein Sprung sind zwei Zeilen mit gleichem z̄. Bewehrungslagen als Punktflächen A_s in z̄_s,
 // dort wird der Beton abgezogen (Nettoquerschnitt, wie in s3d).
 
+import type { TBetonKlasse, TStahlSorte } from './normen';
+
 export interface TPolygonZeile { b: number; z: number }            // [cm]
 export interface TLage { As: number; z: number; Es?: number }      // [cm²], [cm], [MN/m²]
 
@@ -13,6 +15,8 @@ export interface TSchichtQuerschnitt {
     Ecm: number;            // [MN/m²]
     wichte: number;         // [kN/m³]
     klasse: string;         // Festigkeitsklasse (Eingabehilfe), '' = frei
+    norm?: string;          // Norm, aus der die Klasse stammt (normen.ts)
+    beton_nl?: TBetonKlasse | null;   // Werte der Klasse für die nichtlineare Rechnung (kopiert), null = frei
     offset: number | null;  // Bezugsachse ab Oberkante [cm], null = ideelle Schwerachse
     dz_max: number;         // größte Schichtdicke [cm] für die Integration über die Höhe
 }
@@ -120,8 +124,10 @@ export interface TBewehrungsLage {
 
 export interface TBewehrungssatz {
     name: string;
-    sorte: string;          // 'B500A', 'B500B', '' = frei
+    sorte: string;          // Bezeichnung nach der gewählten Norm, '' = frei
+    norm?: string;          // Norm, aus der die Sorte stammt (normen.ts)
     Es: number;             // [MN/m²]
+    stahl_nl?: TStahlSorte | null;    // Werte der Sorte für die nichtlineare Rechnung (kopiert), null = frei
     lagen: TBewehrungsLage[];
 }
 

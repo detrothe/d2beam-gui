@@ -140,6 +140,14 @@ beim Rechteckquerschnitt (der heute schon $E$, Wichte und für Kriechen eine Fes
 - **Betonstahl im Bewehrungssatz:** $E_s$ = 200 000 MN/m² vorbelegt, Sorte B500B; $f_y$, $f_t$, $\varepsilon_u$
   ebenso im zugeklappten Bereich.
 
+**Länderspezifisch (umgesetzt 10. Dezember 2026):** Klassen, Sorten und Werte kommen aus einem Normkatalog
+(`src/pages/normen.ts`): EN 1992-1-1 mit NA Deutschland, UK, Frankreich, Italien (NTC 2018), Spanien (Código
+Estructural, HA-…, B 500 SD) und ACI 318M (f'c in psi, Grade 60). Die Norm wird im Tab Querschnitte unabhängig von der
+Sprache gewählt, ist bei einer neuen Eingabe aus der Sprache vorbelegt und steht in der Datei. Eine gewählte Klasse
+bzw. Sorte kopiert ihre Werte in den Querschnitt bzw. Bewehrungssatz; ein späterer Wechsel der Norm ändert vorhandene
+Eingaben nicht. Die national festgelegten Parameter ($\alpha_{cc}$, $\gamma_c$, $\gamma_s$) stehen schon im Katalog,
+gebraucht werden sie erst für die Bemessung.
+
 Wer mit linearem Material ohne Bewehrung rechnet, sieht also nur: Schichtenstab wählen, Schichtenquerschnitt mit
 Polygon, $E$ und Wichte.
 

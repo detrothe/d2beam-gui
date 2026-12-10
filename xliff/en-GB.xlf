@@ -4956,6 +4956,26 @@ The file is saved in the default download folder</target>
   <source>Der Querschnitt <x id="0" equiv-text="${name}"/> wird noch von Stab <x id="1" equiv-text="${ids}"/> benutzt und kann nicht gelöscht werden.</source>
   <target>The cross-section <x id="0" equiv-text="${name}"/> is still used by member <x id="1" equiv-text="${ids}"/> and cannot be deleted.</target>
 </trans-unit>
+<trans-unit id="s8f15c578fcb3853d">
+  <source>Betonstahl</source>
+  <target>Reinforcing steel</target>
+</trans-unit>
+<trans-unit id="scaa98bc518222185">
+  <source>Beton</source>
+  <target>Concrete</target>
+</trans-unit>
+<trans-unit id="s164048cffafd23ad">
+  <source>Werte für die nichtlineare Rechnung (später)</source>
+  <target>Values for the nonlinear analysis (later)</target>
+</trans-unit>
+<trans-unit id="sadef5c0424bb149e">
+  <source>Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.</source>
+  <target>Designations and values for concrete and reinforcing steel (layered beam). Selectable independently of the language, saved in the file. Existing cross-sections and reinforcement sets keep their values.</target>
+</trans-unit>
+<trans-unit id="s06a0bed97d44dfac">
+  <source>Norm für Beton und Betonstahl</source>
+  <target>Code for concrete and reinforcing steel</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

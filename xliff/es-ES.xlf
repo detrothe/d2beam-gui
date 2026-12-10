@@ -4957,6 +4957,26 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Der Querschnitt <x id="0" equiv-text="${name}"/> wird noch von Stab <x id="1" equiv-text="${ids}"/> benutzt und kann nicht gelöscht werden.</source>
   <target>La sección <x id="0" equiv-text="${name}"/> todavía la usa la barra <x id="1" equiv-text="${ids}"/> y no se puede borrar.</target>
 </trans-unit>
+<trans-unit id="s8f15c578fcb3853d">
+  <source>Betonstahl</source>
+  <target>Acero para armaduras</target>
+</trans-unit>
+<trans-unit id="scaa98bc518222185">
+  <source>Beton</source>
+  <target>Hormigón</target>
+</trans-unit>
+<trans-unit id="s164048cffafd23ad">
+  <source>Werte für die nichtlineare Rechnung (später)</source>
+  <target>Valores para el cálculo no lineal (más adelante)</target>
+</trans-unit>
+<trans-unit id="sadef5c0424bb149e">
+  <source>Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.</source>
+  <target>Designaciones y valores para hormigón y acero para armaduras (barra por capas). Seleccionable con independencia del idioma, se guarda en el archivo. Las secciones y conjuntos de armadura existentes conservan sus valores.</target>
+</trans-unit>
+<trans-unit id="s06a0bed97d44dfac">
+  <source>Norm für Beton und Betonstahl</source>
+  <target>Norma para hormigón y acero</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

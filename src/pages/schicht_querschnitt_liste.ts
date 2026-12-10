@@ -10,6 +10,7 @@ import { bewehrungssaetze, default_schichtquerschnitt, schicht_name_frei, schich
 export { default_schichtquerschnitt, set_default_schichtquerschnitt };
 import { set_n_schicht_daten } from './schicht_eingabe';
 import { berechnungErforderlich } from './globals';
+import { get_norm_id } from './normen';
 import { ICON_LOESCHEN } from './icon_loeschen';
 import { alertdialog } from './confirm_dialog';
 import { querschnittset } from './querschnitte';
@@ -64,6 +65,8 @@ export function schicht_querschnitte_anzeigen() {
         sel.replaceChildren(...schichtquerschnitte.map((q) => new Option(q.name, q.name)));
         sel.value = default_schichtquerschnitt;
     }
+    const norm = s?.getElementById('id_norm_schicht') as HTMLSelectElement | null;
+    if (norm) norm.value = get_norm_id();
     set_n_schicht_daten(schichtquerschnitte.length + bewehrungssaetze.length);
 }
 

@@ -4956,6 +4956,26 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Der Querschnitt <x id="0" equiv-text="${name}"/> wird noch von Stab <x id="1" equiv-text="${ids}"/> benutzt und kann nicht gelöscht werden.</source>
   <target>La sezione <x id="0" equiv-text="${name}"/> è ancora usata dall'asta <x id="1" equiv-text="${ids}"/> e non può essere eliminata.</target>
 </trans-unit>
+<trans-unit id="s8f15c578fcb3853d">
+  <source>Betonstahl</source>
+  <target>Acciaio d'armatura</target>
+</trans-unit>
+<trans-unit id="scaa98bc518222185">
+  <source>Beton</source>
+  <target>Calcestruzzo</target>
+</trans-unit>
+<trans-unit id="s164048cffafd23ad">
+  <source>Werte für die nichtlineare Rechnung (später)</source>
+  <target>Valori per il calcolo non lineare (in seguito)</target>
+</trans-unit>
+<trans-unit id="sadef5c0424bb149e">
+  <source>Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.</source>
+  <target>Designazioni e valori per calcestruzzo e acciaio d'armatura (asta a strati). Selezionabile indipendentemente dalla lingua, salvato nel file. Le sezioni e i set di armatura esistenti mantengono i loro valori.</target>
+</trans-unit>
+<trans-unit id="s06a0bed97d44dfac">
+  <source>Norm für Beton und Betonstahl</source>
+  <target>Norma per calcestruzzo e acciaio</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

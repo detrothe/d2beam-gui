@@ -9,15 +9,11 @@ import { msg, localized } from '@lit/localize';
 import {
    TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_pruefen, vorlage_pruefen, vorlage_zeilen,
 } from '../pages/schichtquerschnitt';
-
-// E_cm nach EC 2, Tab. 3.1 [MN/m²]
-const KLASSEN: [string, number][] = [
-   ['C12/15', 27000], ['C16/20', 29000], ['C20/25', 30000], ['C25/30', 31000], ['C30/37', 33000],
-   ['C35/45', 34000], ['C40/50', 35000], ['C45/55', 36000], ['C50/60', 37000],
-];
+import { aktive_norm } from '../pages/normen';
 
 export function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
-   return { name, zeilen: vorlage_zeilen(VORLAGE_STANDARD), Ecm: 33000, wichte: 25, klasse: 'C30/37', offset: null, dz_max: 2 };
+   const n = aktive_norm(), k = n.beton.find((k) => k.name === n.beton_default)!;
+   return { name, zeilen: vorlage_zeilen(VORLAGE_STANDARD), Ecm: k.Ecm, wichte: 25, klasse: k.name, norm: n.id, beton_nl: { ...k }, offset: null, dz_max: 2 };
 }
 
 //------------------------------------------------------------------------------------------------
@@ -87,7 +83,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       .skizze { border-radius: 0.375rem; background: #fff; }
       .zeile { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
       .fehler { color: #c0392b; }
-      .hinweis { font-size: 0.875rem; }
+      .hinweis { font-size: 0.875rem; font-weight: normal; }
       .titel { font-weight: bold; margin: 0 0 0.5rem 0; }
    `;
 
@@ -192,6 +188,33 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   private beton_auswahl() {
+      // Klassen der gewählten Norm; eine gespeicherte Klasse aus einer anderen Norm bleibt als eigener Eintrag sichtbar
+      const norm = aktive_norm();
+      const fremd = this.q.klasse !== '' && !norm.beton.some((k) => k.name === this.q.klasse);
+      const nl = this.q.beton_nl;
+      const f = (x: number, n = 1) => x.toFixed(n);
+      return html`<div class="kasten">
+         <p class="titel">${msg('Beton')} <span class="hinweis">(${norm.name})</span></p>
+         <p>${msg('Festigkeitsklasse')}:
+            <select @change=${(e: Event) => {
+               const k = norm.beton.find((k) => k.name === (e.target as HTMLSelectElement).value);
+               if (k) this.setze({ klasse: k.name, norm: norm.id, Ecm: k.Ecm, beton_nl: { ...k } });
+               else if ((e.target as HTMLSelectElement).value === '') this.setze({ klasse: '', beton_nl: null });
+            }}>
+               <option value="" ?selected=${this.q.klasse === ''}>${msg('frei')}</option>
+               ${fremd ? html`<option value=${this.q.klasse} selected>${this.q.klasse} (${this.q.norm ?? ''})</option>` : ''}
+               ${norm.beton.map((k) => html`<option value=${k.name} ?selected=${this.q.klasse === k.name}>${k.name}</option>`)}
+            </select>
+            E<sub>cm</sub>: <input type="number" step="any" .value=${String(this.q.Ecm)} @change=${(e: Event) => this.setze({ Ecm: this.zahl(e), klasse: '', beton_nl: null })} /> MN/m²
+         </p>
+         ${nl ? html`<details><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung (später)')}</summary>
+            <p class="hinweis">f<sub>ck</sub> = ${f(nl.fck)}, f<sub>cm</sub> = ${f(nl.fcm)}, f<sub>ctm</sub> = ${f(nl.fctm, 2)} MN/m²,
+               ε<sub>c1</sub> = ${f(nl.eps_c1, 2)} ‰, ε<sub>cu1</sub> = ${f(nl.eps_cu1, 2)} ‰</p></details>` : ''}
+      </div>`;
+   }
+
+   //----------------------------------------------------------------------------------------------
    render() {
       const fehler = polygon_pruefen(this.q.zeilen);
       const w = fehler === '' ? brutto_werte(this.q.zeilen) : null;
@@ -217,13 +240,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          <p class="fehler">${fehler}</p>
          <p class="hinweis">${msg('Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. Die Zeilen sind zugleich die Schichtgrenzen.')}</p>
 
-         <p>${msg('Festigkeitsklasse')}:
-            <select @change=${(e: Event) => { const k = KLASSEN.find((k) => k[0] === (e.target as HTMLSelectElement).value); this.setze(k ? { klasse: k[0], Ecm: k[1] } : { klasse: '' }); }}>
-               <option value="" ?selected=${this.q.klasse === ''}>${msg('frei')}</option>
-               ${KLASSEN.map((k) => html`<option value=${k[0]} ?selected=${this.q.klasse === k[0]}>${k[0]}</option>`)}
-            </select>
-            E<sub>cm</sub>: <input type="number" step="any" .value=${String(this.q.Ecm)} @change=${(e: Event) => this.setze({ Ecm: this.zahl(e), klasse: '' })} /> MN/m²
-         </p>
+         ${this.beton_auswahl()}
          <p>${msg('Wichte')}: <input type="number" step="any" .value=${String(this.q.wichte)} @change=${(e: Event) => this.setze({ wichte: this.zahl(e) })} /> kN/m³</p>
          <p title=${msg('Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.')}>
             offset: <input type="number" step="any" placeholder=${msg('leer')} .value=${this.q.offset === null ? '' : String(this.q.offset)}

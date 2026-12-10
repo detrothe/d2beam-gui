@@ -91,6 +91,7 @@ import { drDialogKnotenmasse } from '../components/dr-dialog_knotenmasse';
 import { elemente_aufbauen } from './cad_elemente_laden';
 import { cad_boxen_aus_datei, cad_boxen_default_stabtyp, cad_boxen_fuer_datei } from './cad_boxen';
 import { default_stabtyp } from './stabtypen';
+import { get_norm_id, set_norm_id } from './normen';
 import { bewehrungssaetze, bewehrungssaetze_aus_datei, schichtquerschnitte, schichtquerschnitte_aus_datei } from './schichtquerschnitt';
 import { default_schichtquerschnitt, schicht_querschnitte_anzeigen, set_default_schichtquerschnitt } from './schicht_querschnitt_liste';
 import { verlauf_zuruecksetzen } from './verlauf';
@@ -204,6 +205,7 @@ export function read_daten(eingabedaten: string): boolean {
             cad_boxen_aus_datei(jobj.cad_boxen);
             schichtquerschnitte_aus_datei(jobj.schichtquerschnitte);   // ab Version 9, fehlt = keine
             bewehrungssaetze_aus_datei(jobj.bewehrungssaetze);
+            set_norm_id(jobj.norm);                                      // fehlt = aus der Sprache
             set_default_schichtquerschnitt(jobj.default_schichtquerschnitt ?? '');
             schicht_querschnitte_anzeigen();
 
@@ -1189,7 +1191,8 @@ export function str_inputToJSON() {
                                     // 9: Stab.stabTyp 4–7 (Schichtenstab), Stab.int_art, Stab.n_int (Integration entlang
                                     //    des Stabes, fehlt = Voreinstellung des Stabtyps), default_stabtyp (fehlt = 0 bzw. 1),
                                     //    schichtquerschnitte (Liste TSchichtQuerschnitt, fehlt = keine),
-                                    //    bewehrungssaetze (Liste TBewehrungssatz, fehlt = keine), default_schichtquerschnitt
+                                    //    bewehrungssaetze (Liste TBewehrungssatz, fehlt = keine), default_schichtquerschnitt,
+                                    //    norm (Katalog für Beton/Betonstahl, normen.ts; fehlt = aus der Sprache)
                                     //    cad_boxen (Positionen der Boxen Querschnitt/Stabtyp im Tab System, fehlt = unverändert)
 
             system: system,
@@ -1198,6 +1201,7 @@ export function str_inputToJSON() {
             cad_boxen: cad_boxen_fuer_datei(),
             schichtquerschnitte: schichtquerschnitte.length ? schichtquerschnitte : undefined,
             bewehrungssaetze: bewehrungssaetze.length ? bewehrungssaetze : undefined,
+            norm: (schichtquerschnitte.length || bewehrungssaetze.length) ? get_norm_id() : undefined,
             default_schichtquerschnitt: default_schichtquerschnitt || undefined,
 
             nloadcases: nlastfaelle,

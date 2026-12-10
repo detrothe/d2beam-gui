@@ -7,11 +7,12 @@ import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 import { TBewehrungssatz, TBewehrungsLage, as_aus_n_d, bewehrungssatz_pruefen } from '../pages/schichtquerschnitt';
+import { aktive_norm } from '../pages/normen';
 
-const SORTEN: [string, number][] = [['B500A', 200000], ['B500B', 200000]];
 
 export function bewehrungssatz_standard(name: string): TBewehrungssatz {
-   return { name, sorte: 'B500B', Es: 200000, lagen: [{ n: 4, d: 20, As: as_aus_n_d(4, 20), z: 55 }] };
+   const n = aktive_norm(), s = n.stahl.find((s) => s.name === n.stahl_default)!;
+   return { name, sorte: s.name, norm: n.id, Es: s.Es, stahl_nl: { ...s }, lagen: [{ n: 4, d: 20, As: as_aus_n_d(4, 20), z: 55 }] };
 }
 
 @localized()
@@ -46,7 +47,13 @@ export class drDialogBewehrungssatz extends LitElement {
       }
       dialog::backdrop { background: hsl(201 50% 40% / 0.5); }
       .fehler { color: #c0392b; }
-      .hinweis { font-size: 0.875rem; }
+      .hinweis { font-size: 0.875rem; font-weight: normal; }
+      .kasten {
+         background-color: var(--table_bg, light-dark(var(--table-bgcolor-light), var(--table-bgcolor-dark)));
+         color: var(--table_fg, black);
+         border-radius: 0.375rem; padding: 0.5rem 0.75rem; margin: 0.5rem 0;
+      }
+      .titel { font-weight: bold; margin: 0 0 0.5rem 0; }
    `;
 
    private get tabelle(): any { return this.shadowRoot?.getElementById('id_bw_tabelle'); }
@@ -109,6 +116,33 @@ export class drDialogBewehrungssatz extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   private stahl_auswahl() {
+      // Sorten der gewählten Norm; eine gespeicherte Sorte aus einer anderen Norm bleibt als eigener Eintrag sichtbar
+      const norm = aktive_norm();
+      const fremd = this.b.sorte !== '' && !norm.stahl.some((s) => s.name === this.b.sorte);
+      const nl = this.b.stahl_nl;
+      return html`<div class="kasten">
+         <p class="titel">${msg('Betonstahl')} <span class="hinweis">(${norm.name})</span></p>
+         <p>${msg('Stahlsorte')}:
+            <select @change=${(e: Event) => {
+               const s = norm.stahl.find((s) => s.name === (e.target as HTMLSelectElement).value);
+               if (s) this.b = { ...this.b, sorte: s.name, norm: norm.id, Es: s.Es, stahl_nl: { ...s } };
+               else if ((e.target as HTMLSelectElement).value === '') this.b = { ...this.b, sorte: '', stahl_nl: null };
+            }}>
+               <option value="" ?selected=${this.b.sorte === ''}>${msg('frei')}</option>
+               ${fremd ? html`<option value=${this.b.sorte} selected>${this.b.sorte} (${this.b.norm ?? ''})</option>` : ''}
+               ${norm.stahl.map((s) => html`<option value=${s.name} ?selected=${this.b.sorte === s.name}>${s.name}</option>`)}
+            </select>
+            E<sub>s</sub>: <input type="number" step="any" .value=${String(this.b.Es)}
+               @change=${(e: Event) => (this.b = { ...this.b, Es: Number((e.target as HTMLInputElement).value.replace(/,/g, '.')), sorte: '', stahl_nl: null })} /> MN/m²
+         </p>
+         ${nl ? html`<details><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung (später)')}</summary>
+            <p class="hinweis">f<sub>yk</sub> = ${nl.fyk} MN/m², (f<sub>t</sub>/f<sub>y</sub>)<sub>k</sub> = ${nl.k.toFixed(2)},
+               ε<sub>uk</sub> = ${nl.eps_uk} ‰</p></details>` : ''}
+      </div>`;
+   }
+
+   //----------------------------------------------------------------------------------------------
    render() {
       const fehler = bewehrungssatz_pruefen(this.b);
       const summe = this.b.lagen.reduce((s, l) => s + (l.As > 0 ? l.As : 0), 0);
@@ -118,14 +152,7 @@ export class drDialogBewehrungssatz extends LitElement {
             @input=${(e: Event) => { this.b = { ...this.b, name: (e.target as HTMLInputElement).value }; this.name_fehler = ''; }} />
             <span class="fehler">${this.name_fehler}</span></p>
 
-         <p>${msg('Stahlsorte')}:
-            <select @change=${(e: Event) => { const s = SORTEN.find((s) => s[0] === (e.target as HTMLSelectElement).value); this.b = { ...this.b, ...(s ? { sorte: s[0], Es: s[1] } : { sorte: '' }) }; }}>
-               <option value="" ?selected=${this.b.sorte === ''}>${msg('frei')}</option>
-               ${SORTEN.map((s) => html`<option value=${s[0]} ?selected=${this.b.sorte === s[0]}>${s[0]}</option>`)}
-            </select>
-            E<sub>s</sub>: <input type="number" step="any" .value=${String(this.b.Es)}
-               @change=${(e: Event) => (this.b = { ...this.b, Es: Number((e.target as HTMLInputElement).value.replace(/,/g, '.')), sorte: '' })} /> MN/m²
-         </p>
+         ${this.stahl_auswahl()}
 
          <dr-tabelle id="id_bw_tabelle" nzeilen="1" nspalten="4"
             columns='["No", "n", "Ø [mm]", "A<sub>s</sub> [cm²]", "z̄ [cm]"]' typs='["-", "number", "number", "number", "number"]'
