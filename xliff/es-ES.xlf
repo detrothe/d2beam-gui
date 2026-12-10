@@ -4841,18 +4841,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Schichtenquerschnitt</source>
   <target>Sección por capas</target>
 </trans-unit>
-<trans-unit id="sda44c1038d8c79f5">
-  <source>Abstand von der Oberkante</source>
-  <target>Distancia desde el borde superior</target>
-</trans-unit>
-<trans-unit id="s8c2c09e9911aec71">
-  <source>Zeile darunter einfügen</source>
-  <target>Insertar fila debajo</target>
-</trans-unit>
-<trans-unit id="sef5f6b8b3476cc61">
-  <source>Zeilen von oben nach unten. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄.</source>
-  <target>Filas de arriba abajo. Entre dos filas el ancho varía linealmente, un salto son dos filas con el mismo z̄.</target>
-</trans-unit>
 <trans-unit id="s7f625078d788da4f">
   <source>frei</source>
   <target>libre</target>
@@ -4865,14 +4853,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>leer</source>
   <target>vacío</target>
 </trans-unit>
-<trans-unit id="s085959efc24c2275">
-  <source>Für die Integration über die Höhe wird der Querschnitt in Schichten höchstens dieser Dicke geteilt. Bei linearem Material ohne Einfluss.</source>
-  <target>Para la integración en la altura la sección se divide en capas de como máximo este espesor. Sin influencia con material lineal.</target>
-</trans-unit>
-<trans-unit id="s7098486827bfec8e">
-  <source>größte Schichtdicke</source>
-  <target>espesor máximo de capa</target>
-</trans-unit>
 <trans-unit id="sd3ae8262c8284d15">
   <source>Brutto</source>
   <target>Bruto</target>
@@ -4880,6 +4860,62 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s4ffc495d5d504de1">
   <source>Schichtenquerschnitt für Schichtenstäbe</source>
   <target>Sección por capas para barras por capas</target>
+</trans-unit>
+<trans-unit id="s2a244785270a6298">
+  <source>Querschnitt erzeugen</source>
+  <target>Generar sección</target>
+</trans-unit>
+<trans-unit id="s7184564dfe0fd3dd">
+  <source>Rechteck / Trapez</source>
+  <target>Rectángulo / trapecio</target>
+</trans-unit>
+<trans-unit id="s3d6b4744304a9b57">
+  <source>Plattenbalken (T)</source>
+  <target>Viga en T</target>
+</trans-unit>
+<trans-unit id="s6922f5daef4276fc">
+  <source>Teilungen Platte</source>
+  <target>Divisiones ala</target>
+</trans-unit>
+<trans-unit id="s9630a2ffc183ea4b">
+  <source>b_w oben</source>
+  <target>b_w arriba</target>
+</trans-unit>
+<trans-unit id="s565cd0d15eeaaca5">
+  <source>b oben</source>
+  <target>b arriba</target>
+</trans-unit>
+<trans-unit id="sff8a5991065e8575">
+  <source>b_w unten</source>
+  <target>b_w abajo</target>
+</trans-unit>
+<trans-unit id="s3e888215e939bcff">
+  <source>b unten</source>
+  <target>b abajo</target>
+</trans-unit>
+<trans-unit id="sd20abc729777130c">
+  <source>h gesamt</source>
+  <target>h total</target>
+</trans-unit>
+<trans-unit id="s0532287b90b8d971">
+  <source>Teilungen Steg</source>
+  <target>Divisiones alma</target>
+</trans-unit>
+<trans-unit id="sa02144a0981492e2">
+  <source>Teilungen</source>
+  <target>Divisiones</target>
+</trans-unit>
+<trans-unit id="scefd9c849597faa7">
+  <source>in die Tabelle übernehmen</source>
+  <target>pasar a la tabla</target>
+</trans-unit>
+<trans-unit id="s9a7e843026ee103c">
+  <source>Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. Die Zeilen sind zugleich die Schichtgrenzen.</source>
+  <target>Filas de arriba abajo, z̄ desde el borde superior. Entre dos filas el ancho varía linealmente, un salto son dos filas con el mismo z̄. Las filas son también los límites de las capas.</target>
+</trans-unit>
+<trans-unit id="sfeddf5f2edc0f2a2">
+  <source>Schichten</source>
+  <target>capas</target>
 </trans-unit>
 </body>
 </file>

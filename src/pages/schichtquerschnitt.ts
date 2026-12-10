@@ -76,3 +76,34 @@ export function schichtquerschnitte_aus_datei(daten: any) {
     schichtquerschnitte.length = 0;
     if (Array.isArray(daten)) for (const q of daten) if (q && Array.isArray(q.zeilen)) schichtquerschnitte.push(q);
 }
+
+//------------------------------------------------------------------------------------------------
+// Generator für typische Querschnitte: Rechteck bzw. Plattenbalken (T), Breite des Rechtecks bzw. Stegs von oben nach
+// unten linear veränderlich, jeder Abschnitt in n gleich dicke Schichten geteilt
+export interface TVorlage {
+    art: 'rechteck' | 't';
+    b_o: number; b_u: number; h: number; n: number;      // Rechteck bzw. Steg: Breite oben/unten, Gesamthöhe, Teilungen
+    bf: number; hf: number; nf: number;                  // nur T: Plattenbreite, Plattendicke, Teilungen der Platte
+}
+
+export const VORLAGE_STANDARD: TVorlage = { art: 'rechteck', b_o: 30, b_u: 30, h: 60, n: 6, bf: 150, hf: 20, nf: 2 };
+
+export function vorlage_pruefen(v: TVorlage): string {
+    if (!(v.h > 0) || !(v.b_o >= 0) || !(v.b_u >= 0) || !(v.n >= 1)) return 'h > 0, b ≥ 0, n ≥ 1';
+    if (v.art === 't' && (!(v.hf > 0) || !(v.hf < v.h) || !(v.bf > 0) || !(v.nf >= 1))) return '0 < h_f < h, b_f > 0, n_f ≥ 1';
+    return '';
+}
+
+export function vorlage_zeilen(v: TVorlage): TPolygonZeile[] {
+    const z: TPolygonZeile[] = [];
+    const r = (x: number) => Math.round(x * 1e6) / 1e6;
+    let z0 = 0;
+    if (v.art === 't') {
+        const nf = Math.round(v.nf);
+        for (let k = 0; k <= nf; k++) z.push({ b: v.bf, z: r(v.hf * k / nf) });
+        z0 = v.hf;
+    }
+    const n = Math.round(v.n);
+    for (let k = 0; k <= n; k++) z.push({ b: r(v.b_o + (v.b_u - v.b_o) * k / n), z: r(z0 + (v.h - z0) * k / n) });
+    return z;
+}
