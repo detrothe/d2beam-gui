@@ -14,7 +14,7 @@ import { CTimoshenko_beam } from './timoshenko_beam';
 import { eload, neloads, THIIO_flag, matprop_flag } from './rechnen';
 import {
     ALPHA_T_BETON, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, fasern, integrationspunkte, inverse,
-    p_wert, steifigkeit, zeilen_bei, zref_bei,
+    p_wert, schichtspannungen, steifigkeit, zeilen_bei, zref_bei, type TSchichtSpannungen,
 } from './schicht_rechnen';
 
 const GAUSS_LAST = integrationspunkte(0, 8);   // Lasten: Polynome bis Grad 15 exakt
@@ -41,9 +41,16 @@ export class CSchichtStab extends CTimoshenko_beam {
         const h = (Z[Z.length - 1].z - Z[0].z) / 100
         const e = D.EA > 0 ? D.ES / D.EA : 0                       // ideeller Schwerpunkt unter der Bezugsachse [m]
         this.ideell = { EA: D.EA, ES: D.ES, EI: D.EI, zs: zref_bei(sd, xm) / 100 + e, h }
-        // Werte für die übrigen Programmteile (Spannungsanzeige u. a.): ideell, bezogen auf den Schwerpunkt
+        // Werte für die übrigen Programmteile: ideell, I um den Schwerpunkt; zso = Abstand der Bezugsachse (Systemlinie)
+        // von der Oberkante, für den Umriss in der Grafik. Spannungen: spannungen_bei
         this.setQuerschnittsdaten(Ec, (D.EI - D.ES * e) / Ec, D.EA / Ec, sd.q.wichte, 0, 0.2, 0.0, h,
-            zref_bei(sd, xm) / 100 + e - Z[0].z / 100, ALPHA_T_BETON)
+            (zref_bei(sd, xm) - Z[0].z) / 100, ALPHA_T_BETON)
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Spannungen an der Stelle x [m] im elastischen Teil des Elements aus N, M (Grafik, Umhüllende)
+    spannungen_bei(x: number, N: number, M: number): TSchichtSpannungen {
+        return schichtspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M)
     }
 
     //---------------------------------------------------------------------------------------------

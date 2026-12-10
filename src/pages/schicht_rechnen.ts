@@ -84,6 +84,33 @@ export function brutto_flaeche(sd: TSchichtElement, x: number): number {
 }
 
 //------------------------------------------------------------------------------------------------
+// Spannungen im Querschnitt an der Stelle x des Eingabestabes aus N [kN] (in der Bezugsachse) und M [kNm]:
+// [ε0, κ] = D⁻¹ [N, M], σ = E (ε0 + z κ). Lineares Material; eine über die Höhe lineare Temperatur erzeugt keine
+// Eigenspannungen (gleiches α_T für Beton und Stahl), N und M genügen also. z [m] ab Bezugsachse nach unten,
+// σ [N/mm²]: Beton an Ober- und Unterkante (dazwischen linear), Stahl je Lage.
+export interface TSchichtSpannungen {
+    zo: number; zu: number;          // Ober- und Unterkante (zo < 0 < zu, wenn die Achse im Querschnitt liegt)
+    so: number; su: number;          // Beton oben und unten
+    eps0: number; kappa: number;     // Dehnung in der Bezugsachse, Krümmung [1/m]
+    stahl: { z: number; s: number; As: number }[];   // As [cm²]
+}
+
+export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: number): TSchichtSpannungen {
+    const D = steifigkeit(fasern(sd, x));
+    const det = D.EA * D.EI - D.ES * D.ES;
+    const eps0 = det !== 0 ? (D.EI * N - D.ES * M) / det : 0;
+    const kappa = det !== 0 ? (D.EA * M - D.ES * N) / det : 0;
+    const Z = zeilen_bei(sd, x), zr = zref_bei(sd, x);
+    const Ec = sd.q.Ecm;                                         // MN/m² = N/mm²
+    const zo = (Z[0].z - zr) / 100, zu = (Z[Z.length - 1].z - zr) / 100;
+    const stahl = sd.lagen.map((l) => {
+        const z = (lage_z(l.lage, Z) - zr) / 100;
+        return { z, s: l.Es * (eps0 + z * kappa), As: l.As };
+    });
+    return { zo, zu, so: Ec * (eps0 + zo * kappa), su: Ec * (eps0 + zu * kappa), eps0, kappa, stahl };
+}
+
+//------------------------------------------------------------------------------------------------
 // ideeller Schwerpunkt ab Oberkante [cm] aus Beton und Lagen (Netto, Es - Ec)
 export function ideeller_schwerpunkt(Z: TPolygonZeile[], Ec: number, lagen: { lage: TBewehrungsLage; As: number; Es: number }[]): number {
     let EA = 0, ES = 0;

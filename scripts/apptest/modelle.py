@@ -1062,8 +1062,8 @@ m.save("t34a_umhuellende_einfeldtraeger.d2beam")
 #   e) Kragarm L = 3 m, Schichtenstab 1, P = 50 kN am Ende: w = P L³ / (3 EI)
 #   f) Einfeldträger, Schichtenstab 1, Temperatur oben 0, unten 20 K: w = α ΔT L² / (8 h), u = α T_m L
 #   g) beidseitig eingespannt, Schichtenstab 1, q = 10 kN/m: M_Einspannung = -q L²/12
-def schicht_modell(name, typ=6, offset=None, bew=(), wichte=25):
-    m = M(name)
+def schicht_modell(name, typ=6, offset=None, bew=(), wichte=25, kombis=None):
+    m = M(name, kombis=kombis)
     m.d["version"] = 9
     m.d["schichtquerschnitte"] = [{"name": "R30/60", "zeilen": [{"b": 30, "z": 0}, {"b": 30, "z": 60}], "Ecm": 33000,
                                    "wichte": wichte, "klasse": "", "offset": offset, "dz_max": 5}]
@@ -1095,6 +1095,35 @@ m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35f_schicht_temperatur.d2
 m = schicht_modell("t35g", 4, wichte=0)
 a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
 m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1)); m.save("t35g_schicht_eingespannt.d2beam")
+
+# t35i–l: Voute (Kragarm L = 3 m, eingespannt bei x = 0, P = 50 kN am freien Ende, ohne Eigengewicht, Schichtenstab 4)
+#   i) Rechteck b = 30, h = 60 → 30 cm; j) derselbe Stab vom freien Ende aus eingegeben, „Querschnitt umgekehrt“
+#   k) Plattenbalken 150/20, Steg 30, h = 100 → 60 cm (Schwerachse nicht gerade, Kopplung ES); l) k umgekehrt
+#   Sollwert w = ∫ P (L − x)² / EI_s(x) dx (EI um den eigenen Schwerpunkt, da N = 0), siehe pruefen.py
+VOUTE_R = ([{"b": 30, "z": 0}, {"b": 30, "z": 60}], [{"b": 30, "z": 0}, {"b": 30, "z": 30}])
+VOUTE_T = ([{"b": 150, "z": 0}, {"b": 150, "z": 20}, {"b": 30, "z": 20}, {"b": 30, "z": 100}],
+           [{"b": 150, "z": 0}, {"b": 150, "z": 20}, {"b": 30, "z": 20}, {"b": 30, "z": 60}])
+for _n, _v, _umg in (("t35i_schicht_voute", VOUTE_R, False), ("t35j_schicht_voute_umgekehrt", VOUTE_R, True),
+                     ("t35k_schicht_voute_t", VOUTE_T, False), ("t35l_schicht_voute_t_umgekehrt", VOUTE_T, True)):
+    m = schicht_modell(_n, 7, wichte=0)
+    q = m.d["schichtquerschnitte"][0]
+    q.update({"zeilen": _v[0], "veraenderlich": True, "zeilen_e": _v[1]})
+    a = m.knoten(0, 0); b = m.knoten(3, 0)
+    st = m.stab(b, a) if _umg else m.stab(a, b)
+    m.schicht(st); st["n_int"] = 8; st["qs_umgekehrt"] = _umg     # Lobatto, Voute: p + 4
+    m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 50.0); m.save(_n + ".d2beam")
+
+# t35m: wie c mit Kombinationen K1 = 1,0 · LF 1, K2 = 0,5 · LF 1: Spannungen in der Umhüllenden aus dem Schichtenquerschnitt
+m = schicht_modell("t35m", 6, None, (("unten", 0, -1),), kombis=[["K1", "1.0"], ["K2", "0.5"]])
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
+m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35m_schicht_spannungen.d2beam")
+
+# t35n: nur Schichtenstäbe, keine normalen Querschnitte (Rechnung muss ohne Querschnittsliste laufen); Kragarm L = 7 m,
+#   Schichtenstab 2, q = 5 kN/m + Eigengewicht 4,5 kN/m: M = −9,5 · 49/2 = −232,75 kNm, w = q L⁴/(8 EI) = 16,00 mm
+m = schicht_modell("t35n", 5)
+m.d.update({"qsclassname": [], "qswerte": [], "nquerschnittsets": 0})
+a = m.knoten(0, 0); b = m.knoten(7, 0); st = m.stab(a, b); m.schicht(st)
+m.streckenlast(st, 1, 1, 5.0, 5.0); m.lager(a, (1, 1, 1)); m.save("t35n_schicht_ohne_querschnitt.d2beam")
 
 # t35h: Th. II. O. und Bettung sind beim Schichtenstab noch abgewiesen (Meldungen statt Rechnung)
 m = schicht_modell("t35h", 4, wichte=0); m.d["THIIO_flag"] = "1"

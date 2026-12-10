@@ -1329,6 +1329,25 @@ for _name, _text, _soll, _tol, _f in (
         ('t35g_schicht_eingespannt', 'M Einspannung = −q L²/12 [kNm]', -30.0, 0.01, lambda z: zeile_bei(schnittgroessen(z), 0.0)[3]),
         ('t35g_schicht_eingespannt', 'M Feldmitte = q L²/24 [kNm]', 15.0, 0.01, lambda z: zeile_bei(schnittgroessen(z), 3.0)[3])):
     PRUEFUNGEN.append((_name, 'Schichtenstab: ' + _text, _soll, _tol, _f))
+# t35i–l: Voute, Kragarm P = 50 kN, L = 3 m, w = ∫ P (L − x)² / EI_s(x) dx mit Simpson (20000 Abschnitte) über das linear
+# interpolierte Polygon: Rechteck h 60 → 30 cm 4,130 mm, Plattenbalken h 100 → 60 cm 0,415 mm. Umgekehrt eingegebene
+# Stäbe laufen vom freien Ende zur Einspannung, lokales z nach oben (gestrichelte Faser oben, der Plattenbalken liegt dann physikalisch unten, für EI_s ohne Bedeutung):
+# w(x = 0) = −w_Ende, M(L) = +150 kNm.
+for _name, _soll, _umg in (('t35i_schicht_voute', 4.130, False), ('t35j_schicht_voute_umgekehrt', 4.130, True),
+                           ('t35k_schicht_voute_t', 0.415, False), ('t35l_schicht_voute_t_umgekehrt', 0.415, True)):
+    _xe, _xm, _vz = (0.0, 3.0, -1.0) if _umg else (3.0, 0.0, 1.0)
+    PRUEFUNGEN.append((_name, 'Schichtenstab Voute: w freies Ende [mm]', _soll, 0.002,
+                       lambda z, x=_xe, v=_vz: v * zeile_bei(schnittgroessen(z), x)[5]))
+    PRUEFUNGEN.append((_name, 'Schichtenstab Voute: M Einspannung [kNm]', 150.0 if _umg else -150.0, 0.01,
+                       lambda z, x=_xm: zeile_bei(schnittgroessen(z), x)[3]))
+# t35m: σ = M z / I_i mit z_s = 30,684 cm, I_i = 570764 cm⁴, M = 65,25 kNm: σo = −3,508, σu = 3,351 N/mm²
+for _sp, _soll, _text in ((8, -3.508, 'min σo'), (9, 3.351, 'max σu')):
+    PRUEFUNGEN.append(('t35m_schicht_spannungen', f'Schichtenstab: Umhüllende {_text} Feldmitte [N/mm²]', _soll, 0.002,
+                       lambda z, sp=_sp: huelle(z, 'alle Kombinationen', '3,00', sp)[0]))
+PRUEFUNGEN.append(('t35n_schicht_ohne_querschnitt', 'Schichtenstab ohne normale Querschnitte: M Einspannung [kNm]', -232.75, 0.01,
+                   lambda z: zeile_bei(schnittgroessen(z), 0.0)[3]))
+PRUEFUNGEN.append(('t35n_schicht_ohne_querschnitt', 'Schichtenstab ohne normale Querschnitte: w Ende [mm]', 9.5 * 7 ** 4 / 8 / 178200 * 1000,
+                   0.002, lambda z: zeile_bei(schnittgroessen(z), 7.0)[5]))
 for _t in ('Bettung ist beim Schichtenstab noch nicht möglich', 'Theorie II. Ordnung kommt in einer späteren Ausbaustufe'):
     PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'Meldung: ' + _t, 1.0, 0.0,
                        lambda z, t=_t: 1.0 if any(t in x for x in z) else 0.0))

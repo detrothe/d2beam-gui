@@ -1,7 +1,7 @@
 
 //console.log("in grafik 0")
 import { komb_titel, nbau_r } from './kombination_nl';
-import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, huelle_lager, KOMP, qs_oben_unten, spannung_qs, spannungen, type THuelleEl, type TStarr } from './umhuellende';
+import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, huelle_lager, KOMP, qs_oben_unten, spannung_qs, spannungen_el, hat_spannungen, type THuelleEl, type TStarr } from './umhuellende';
 import { sg_zeilen, type TZeile } from "./extremwerte";
 import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
@@ -1431,13 +1431,12 @@ function sg_auswahl(): { lf_index: number, nLoop: number, th2: boolean } {
 
 // Spannungen an den Stützstellen eines Elements: Stellen x [m], σ oben, σ unten
 function spannungs_zeilen(ielem: number, lf: number, bau_a: number, th2: boolean): { x: number[], so: number[], su: number[] } | null {
-    const qs = spannung_qs(ielem)
-    if (!qs) return null
+    if (!hat_spannungen(ielem)) return null
     const zeilen = bau_sg_zeilen(ielem, lf, bau_a, show_gleichgewichtSG, th2)
     if (zeilen.length < 2) return null
     const x: number[] = [], so: number[] = [], su: number[] = []
     for (const r of zeilen) {
-        const [o, u] = spannungen(qs, r.N, r.M)
+        const [o, u] = spannungen_el(ielem, r.x, r.N, r.M)!
         x.push(r.x); so.push(o); su.push(u)
     }
     return { x, so, su }
@@ -1626,7 +1625,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     // nächster Stab (elastischer Teil) im Fangbereich
     let best = -1, best_t = 0.0, best_d2 = Math.max(get_fangweite_cursor_org(), view_diagonale / 40) ** 2
     for (let ielem = 0; ielem < nelem; ielem++) {
-        if (!stab[ielem].isActive || !bau_aktiv(ielem, bau_k) || !spannung_qs(ielem)) continue
+        if (!stab[ielem].isActive || !bau_aktiv(ielem, bau_k) || !hat_spannungen(ielem)) continue
         const si = element[ielem].sinus, co = element[ielem].cosinus
         const ax = tr.xPix(stab[ielem].x1 + co * stab[ielem].aL), az = tr.zPix(stab[ielem].z1 + si * stab[ielem].aL)
         const bx = tr.xPix(stab[ielem].x2 - co * stab[ielem].aR), bz = tr.zPix(stab[ielem].z2 - si * stab[ielem].aR)
@@ -1637,15 +1636,28 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     }
     if (best < 0) { two.update(); return }
     const d = spannungs_zeilen(best, lf_index, bau_a, th2)
-    const qs = spannung_qs(best)
-    if (!d || !qs) { two.update(); return }
+    if (!d) { two.update(); return }
 
     // Stelle x im elastischen Teil, Spannungen linear zwischen den Stützstellen
     const x = best_t * (d.x[d.x.length - 1] - d.x[0]) + d.x[0]
     let i = 1
     while (i < d.x.length - 1 && d.x[i] < x) i++
     const t = d.x[i] > d.x[i - 1] ? (x - d.x[i - 1]) / (d.x[i] - d.x[i - 1]) : 0.0
-    const so = d.so[i - 1] + t * (d.so[i] - d.so[i - 1]), su = d.su[i - 1] + t * (d.su[i] - d.su[i - 1])
+    let so = d.so[i - 1] + t * (d.so[i] - d.so[i - 1]), su = d.su[i - 1] + t * (d.su[i] - d.su[i - 1])
+    // Schichtenstab: Querschnitt, Bezugsachse und Spannungen der Bewehrungslagen an der Stelle (N, M interpoliert)
+    const schicht = element[best] as any
+    let ao: number, au: number
+    let stahl: { z: number, s: number, As: number }[] = []
+    if (typeof schicht.spannungen_bei === 'function') {
+        const zl = bau_sg_zeilen(best, lf_index, bau_a, show_gleichgewichtSG, th2)
+        const N = zl[i - 1].N + t * (zl[i].N - zl[i - 1].N), M = zl[i - 1].M + t * (zl[i].M - zl[i - 1].M)
+        const sp = schicht.spannungen_bei(x, N, M)
+        ao = sp.zo; au = sp.zu; so = sp.so; su = sp.su; stahl = sp.stahl
+    } else {
+        const qs = spannung_qs(best)
+        if (!qs) { two.update(); return }
+        ao = -qs.zo; au = qs.zu
+    }
 
     if (!(spannung_sf > 0.0)) { two.update(); return }
     const group = new Two.Group()
@@ -1655,12 +1667,11 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     // Stabachse, Druck entgegen
     const si = element[best].sinus, co = element[best].cosinus
     const xs = stab[best].x1 + co * (stab[best].aL + x), zs = stab[best].z1 + si * (stab[best].aL + x)
-    const h_pix = tr.Pix0(qs.zo + qs.zu)
+    const h_pix = tr.Pix0(au - ao)
     const hf = h_pix > 0.0 && h_pix < 40 / dpr ? 40 / dpr / h_pix : 1.0
     const sf = spannung_sf
     // Pixelpunkt im Abstand a [m] von der Achse (a > 0 Unterseite) und s [N/mm²] in Achsrichtung
     const P = (a: number, sg: number): [number, number] => [tr.xPix(xs - si * a * hf + co * sg * sf), tr.zPix(zs + co * a * hf + si * sg * sf)]
-    const ao = -qs.zo, au = qs.zu
     const flaeche = (pts: [number, number][], zug: boolean) => {
         const pfad = new Two.Path(pts.map(([a, b]) => new Two.Anchor(a, b)), true)
         pfad.fill = zug ? 'rgba(0,80,220,0.30)' : 'rgba(220,0,0,0.30)'
@@ -1694,6 +1705,31 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         group.add(linie, kopf)
     }
     pfeil(ao, so); pfeil(au, su)
+    // Bewehrungslagen (Schichtenstab): Punkt auf dem Querschnitt, Pfeil mit σs im selben Maßstab, Bezugsachse
+    if (stahl.length > 0 || typeof schicht.spannungen_bei === 'function') {
+        const [ax1, az1] = P(0, 0)
+        const achse = new Two.Circle(ax1, az1, 3 / dpr, 12)
+        achse.fill = '#ffffff'; achse.stroke = '#000000'; achse.linewidth = 1.5 / dpr
+        group.add(achse)
+    }
+    // Lagen mit gleicher Höhe (mehrere Sätze) zusammenfassen
+    const lagen: { z: number, s: number, As: number }[] = []
+    for (const l of stahl) {
+        const g = lagen.find((m) => Math.abs(m.z - l.z) < 1e-6)
+        if (g) { g.As += l.As } else lagen.push({ ...l })
+    }
+    for (const l of lagen) {
+        pfeil(l.z, l.s)
+        const [px, pz] = P(l.z, 0)
+        const punkt = new Two.Circle(px, pz, 3.5 / dpr, 12)
+        punkt.fill = '#000000'; punkt.stroke = 'none'
+        group.add(punkt)
+        const [tx, tz] = P(l.z, l.s)
+        const txt = new Two.Text('σs = ' + spannung_text(l.s), tx + (l.s >= 0 ? 6 : -6) / dpr, tz, { ...style_txt_werte, size: 11, fill: l.s >= 0.0 ? FARBE_ZUG : FARBE_DRUCK })
+        txt.alignment = l.s >= 0 ? 'left' : 'right'
+        txt.baseline = 'middle'
+        group.add(txt)
+    }
     // Werte an Ober- und Unterseite außerhalb des Querschnitts, darunter die Stelle
     const nx = -si, nz = co                     // Richtung zur Unterseite in Pixeln
     const text_bei = (a: number, abstand: number, inhalt: string, farbe: string, groesse: number, quer = 0) => {

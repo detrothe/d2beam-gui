@@ -839,7 +839,10 @@ function check_input() {
 
     let fehler = get_anzahl_fehler_cad();   // bereits von cad_rechnen gemeldete Fehler mitzählen
 
-    if (nQuerschnittSets === 0) { write(msg('Es muss mindestens 1 Querschnitt definiert sein') + '\n'); fehler++; }
+    // Schichtenstäbe haben ihren Querschnitt in der Liste der Schichtenquerschnitte
+    let nur_schicht = nelem_Balken > 0
+    for (let ielem = 0; ielem < nelem_Balken; ielem++) if (!element[ielem].schicht) nur_schicht = false
+    if (nQuerschnittSets === 0 && !nur_schicht) { write(msg('Es muss mindestens 1 Querschnitt definiert sein') + '\n'); fehler++; }
     if (nelem < 1) { write(msg('Es muss mindestens 1 Element definiert sein')); fehler++; }
     if (nnodes < 2) { write(msg('Es müssen mindestens 2 Knoten definiert sein')); fehler++; }
 

@@ -158,6 +158,21 @@ export function spannungen(qs: { A: number, I: number, zo: number, zu: number },
     return [(n - m * qs.zo) / 1000.0, (n + m * qs.zu) / 1000.0]
 }
 
+// σ oben und unten in N/mm² an der Stelle x [m] im elastischen Teil von Element ielem; Schichtenstab: Beton aus
+// Dehnung und Krümmung des Schichtenquerschnitts an der Stelle, sonst N/A ± M z/I; null ohne Querschnittswerte
+export function spannungen_el(ielem: number, x: number, N: number, M: number): [number, number] | null {
+    const e = element[ielem] as any
+    if (typeof e?.spannungen_bei === 'function') {
+        const s = e.spannungen_bei(x, N, M)
+        return [s.so, s.su]
+    }
+    const qs = spannung_qs(ielem)
+    return qs ? spannungen(qs, N, M) : null
+}
+export function hat_spannungen(ielem: number): boolean {
+    return typeof (element[ielem] as any)?.spannungen_bei === 'function' || spannung_qs(ielem) !== null
+}
+
 // Komponenten der Umhüllenden je Stelle: N, V, M, σ oben, σ unten (σ NaN ohne Querschnittsfläche),
 // w = Verschiebung senkrecht zur Stabachse (lokal, nur Grafik)
 export const KOMP = ['N', 'V', 'M', 'so', 'su', 'w'] as const
@@ -183,7 +198,7 @@ export function huelle_element(ielem: number, lfs: number[], gl: boolean, th2: b
     // wird linear interpoliert; an Sprüngen (zwei Zeilen an derselben Stelle) gelten linker und rechter
     // Grenzwert getrennt. Kombinationen, in denen der Stab nicht eingebaut ist, zählen nicht mit.
     const eps = 1e-9
-    const qs = spannung_qs(ielem)
+    const mit_s = hat_spannungen(ielem)
     type TKurve = { xs: number[], ws: number[][], lf: number, neu: boolean[] }
     const kurven: TKurve[] = []
     for (const lf of lfs) {
@@ -191,7 +206,7 @@ export function huelle_element(ielem: number, lfs: number[], gl: boolean, th2: b
         const z = sg_zeilen(element[ielem], lf, gl, th2)
         if (z.length < 2) continue
         const ws = KOMP.map((k) => z.map((r) => {
-            if (k === 'so' || k === 'su') return qs ? spannungen(qs, r.N, r.M)[k === 'so' ? 0 : 1] : NaN
+            if (k === 'so' || k === 'su') return mit_s ? spannungen_el(ielem, r.x, r.N, r.M)![k === 'so' ? 0 : 1] : NaN
             return r[k]     // N, V, M, w
         }))
         const xs = z.map((r) => r.x), neu = z.map((r) => r.neu)

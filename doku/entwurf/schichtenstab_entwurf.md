@@ -683,6 +683,13 @@ Damit Modell 3 später nur ergänzt werden muss:
      Bruttofläche (Lastfall 1). Abgewiesen mit Meldung: Th. II. O., Nichtlinearität/Bauphasen/Kriechen, Dynamik,
      Bettung, Vorspannung, Spannschloss. Beim Schichtenstab 1 ist $w$ im Stab kubisch: ohne Teilung zeigt z. B. ein
      beidseitig eingespannter Träger in Feldmitte $w = 0$ (die Schnittgrößen stimmen). Tests: App-Test t35a–h.
+   - **Spannungen (10. Dezember 2026):** $[\varepsilon_0, \kappa] = \mathbf D^{-1} [N, M]$ an der Stelle,
+     $\sigma = E(\varepsilon_0 + z\kappa)$ für Beton (Ober-/Unterkante) und je Lage für den Stahl
+     (`schichtspannungen` in `schicht_rechnen.ts`). Eine lineare Temperatur erzeugt bei gleichem $\alpha_T$ keine
+     Eigenspannungen, $N$ und $M$ genügen. Spannungslinien und Umhüllende zeigen die Betonspannungen, der Schnitt mit
+     Maus oder Finger zusätzlich die Bezugsachse und $\sigma_s$ je Lage (gleicher Maßstab). Die Systemlinie ist die
+     Bezugsachse (`zso` für den Umriss). Voute und „Querschnitt umgekehrt“: t35i–l gegen
+     $\int P(L-x)^2/EI_s\,dx$, Spannungen t35m.
 3. **Th. II. O. und Dynamik:** $\mathbf K_\sigma$ getrennt, Art A (linearisiert, $\alpha_{cr}$) und Art B (von Kármán), Knicklasten, Masse, Eigenformen, Zeitverlauf linear.
 4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
 5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.
