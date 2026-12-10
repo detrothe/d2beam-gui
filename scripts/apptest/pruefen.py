@@ -1401,6 +1401,39 @@ PRUEFUNGEN.append(('t36b_schicht_hauptspannungen_bew', 'Hauptspannungen mit Bewe
 PRUEFUNGEN.append(('t36c_schicht_hauptspannungen_voute', 'Hauptspannungen Voute: τ = 1,5 (V − M h\'/h)/(b h) Mitte x = 1,5 m',
                    1.5 * (50 - 75 * 0.1 / 0.45) / (0.3 * 0.45) / 1000, 0.001, lambda z: hs_wert(z, 1.5, 1, 2)))
 
+# Tabelle „Hauptspannungen im Beton“ (t36a, LF 1): Stellen 0, 3, 6 m, Höhen z̄ = 0, 15, 30, 45, 60 cm; x nur in der ersten
+# Zeile je Stelle. x = 0: τ(30) = 0,3625 → 0,36, τ(15) = 0,75 · 0,3625 → 0,27; x = 3 m: σ1 unten = 3,62 ≥ f_ctm = 2,9 → Riss
+def haupt_tab(z):
+    i = next(k for k, r in enumerate(z) if r.startswith('## Hauptspannungen'))
+    j = next(k for k in range(i + 1, len(z)) if z[k].startswith('## Element'))
+    erg, x = [], None
+    for r in z[j + 2:]:
+        if r.startswith('##') or r.strip() == '':
+            break
+        t = r.split('\t')
+        if t[0].strip():
+            x = zahl(t[0].replace('*', ''))
+        erg.append([x] + t[1:])
+    return erg
+
+
+def haupt_wert(z, x, zbar, spalte):
+    r = next(r for r in haupt_tab(z) if abs(r[0] - x) < 1e-6 and r[1].strip() == zbar)
+    return zahl(r[spalte]) if spalte < 7 else (1.0 if r[7].strip() == 'ja' else 0.0)
+
+
+for _x, _zb, _sp, _soll, _text in ((0.0, '30,0', 3, 0.36, 'τ x = 0, Achse'), (0.0, '15,0', 3, 0.27, 'τ x = 0, z̄ = 15 cm'),
+                                   (0.0, '30,0', 6, 45.0, 'θ1 x = 0, Achse [°]'), (3.0, '60,0', 4, 3.62, 'σ1 x = 3 m unten'),
+                                   (3.0, '60,0', 7, 1.0, 'Riss x = 3 m unten'), (3.0, '0,0', 7, 0.0, 'kein Riss x = 3 m oben'),
+                                   (3.0, '0,0', 5, -3.62, 'σ2 x = 3 m oben')):
+    PRUEFUNGEN.append(('t36a_schicht_hauptspannungen', 'Tabelle Hauptspannungen: ' + _text, _soll, 0.006,
+                       lambda z, x=_x, zb=_zb, sp=_sp: haupt_wert(z, x, zb, sp)))
+PRUEFUNGEN.append(('t36a_schicht_hauptspannungen', 'Tabelle Hauptspannungen: Anzahl Zeilen (3 Stellen × 5 Höhen)', 15.0, 0.0,
+                   lambda z: float(len(haupt_tab(z)))))
+PRUEFUNGEN.append(('t36a_schicht_hauptspannungen', 'PDF: Tabelle Hauptspannungen mit Riss', 1.0, 0.0,
+                   lambda z: 1.0 if any('Hauptspannungen im Beton' in r for r in pdf_teil(z))
+                   and any(r.rstrip().endswith('ja') for r in pdf_teil(z)) else 0.0))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

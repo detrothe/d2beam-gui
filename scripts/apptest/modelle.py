@@ -1151,7 +1151,7 @@ for _n, _bew, _hs in (("t36a_schicht_hauptspannungen", (), [[1, 0.0, 1], [1, 1.2
     m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
     a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
     m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
-    m.d["apptest"] = {"hs": _hs}; m.save(_n + ".d2beam")
+    m.d["apptest"] = {"hs": _hs, "pdf": _n.endswith("hauptspannungen")}; m.save(_n + ".d2beam")
 m = schicht_modell("t36c_schicht_hauptspannungen_voute", 7, wichte=0)
 m.d["schichtquerschnitte"][0].update({"zeilen": VOUTE_R[0], "veraenderlich": True, "zeilen_e": VOUTE_R[1]})
 a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st); st["n_int"] = 8

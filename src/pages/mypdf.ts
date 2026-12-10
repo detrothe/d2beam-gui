@@ -2,7 +2,7 @@ import { komb_name, komb_titel } from './kombination_nl';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
 import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { zv_erg, zeitverlauf } from "./zeitverlauf";
-import { hat_schichtstaebe, schicht_tabellen, SCHICHT_TITEL } from "./ausgabe_schicht";
+import { hat_schichtstaebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS } from "./ausgabe_schicht";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -1931,6 +1931,64 @@ function pdf_schichtspannungen(lf_index: number, theorie2: boolean, yy: number, 
       yy = neueZeile(yy, fs, 1);
     }
   }
+  return pdf_hauptspannungen(lf_index, theorie2, yy, links, fs)
+}
+
+//----------------------------------------------------------------------------------------------
+// Hauptspannungen im Beton (Schichtenstab), Tabellen wie in der Ausgabe (ausgabe_schicht.ts)
+function pdf_hauptspannungen(lf_index: number, theorie2: boolean, yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+  const tabellen = haupt_tabellen(lf_index, ausgabe_gleichgewichtSG, theorie2)
+  if (tabellen.length === 0) return yy
+  yy = neueZeile(yy, fs, 1);
+  yy = testSeite(yy, fs, 1, 6);
+  doc.setFont("freesans_bold");
+  doc.text(HAUPT_TITEL(), links, yy);
+  yy = neueZeile(yy, fs, 1);
+  for (const [it, t] of tabellen.entries()) {
+    yy = testSeite(yy, fs, 1, Math.min(t.zeilen.length + 3, 12));
+    if (it > 0) yy = neueZeile(yy, fs, 1);
+    doc.setFont("freesans_bold");
+    doc.text(t.titel + (t.fctm > 0 ? ",  f_ctm = " + myFormat(t.fctm, 1, 2) + " N/mm²" : ""), links, yy);
+    yy = neueZeile(yy, fs, 1);
+    const tab = new pdf_table(doc, links, t.fctm > 0 ? [16, 16, 20, 20, 20, 20, 18, 12] : [16, 16, 20, 20, 20, 20, 18]);
+    tab.htmlText("x [m]", 0, "center", yy);
+    tab.htmlText("z̄ [cm]", 1, "center", yy);
+    tab.htmlText("σ<sub>x</sub>", 2, "center", yy);
+    tab.htmlText("τ<sub>xz</sub>", 3, "center", yy);
+    tab.htmlText("σ<sub>1</sub>", 4, "center", yy);
+    tab.htmlText("σ<sub>2</sub>", 5, "center", yy);
+    tab.htmlText("θ<sub>1</sub> [°]", 6, "center", yy);
+    if (t.fctm > 0) tab.htmlText(msg('Riss'), 7, "center", yy);
+    doc.setFontSize(fs);
+    doc.setFont("freesans_normal");
+    yy = neueZeile(yy, fs, 1);
+    for (const z of t.zeilen) {
+      yy = testSeite(yy, fs, 1, 1);
+      if (z.erste) tab.htmlText(myFormat(z.x, 2, 2) + (z.x === t.x_max_M ? " *" : ""), 0, "right", yy, 5);
+      tab.htmlText(myFormat(z.zbar, 1, 1), 1, "right", yy, 5);
+      haupt_werte(z).forEach((v, k) => {
+        if (k === 2 && z.riss) doc.setFont("freesans_bold");
+        tab.htmlText(haupt_text(v, k), k + 2, "right", yy, 5);
+        if (k === 2 && z.riss) doc.setFont("freesans_normal");
+      });
+      if (t.fctm > 0 && z.riss) tab.htmlText(msg('ja'), 7, "center", yy);
+      yy = neueZeile(yy, fs, 1);
+    }
+    if (t.x_max_M !== null) {
+      doc.setFontSize(fs - 1);
+      doc.text("* " + msg('Stelle des betragsgrößten Moments'), links, yy);
+      doc.setFontSize(fs);
+      yy = neueZeile(yy, fs, 1);
+    }
+  }
+  doc.setFontSize(fs - 1);
+  for (const zeile of doc.splitTextToSize(HAUPT_HINWEIS(), 180)) {
+    yy = testSeite(yy, fs, 1, 1);
+    doc.text(zeile, links, yy);
+    yy = neueZeile(yy, fs, 1);
+  }
+  doc.setFontSize(fs);
   return yy
 }
 
