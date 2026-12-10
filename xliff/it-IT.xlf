@@ -4924,10 +4924,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Summe</source>
   <target>Somma</target>
 </trans-unit>
-<trans-unit id="s1070cd50747aaa76">
-  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante des Querschnitts. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
-  <target>Una riga per strato. Con n e Ø si calcola A_s, altrimenti inserire A_s direttamente. z̄ è la distanza dello strato dal bordo superiore della sezione. Il set di armatura non conosce la sezione e può stare su aste diverse.</target>
-</trans-unit>
 <trans-unit id="sf69233a84620fd7d">
   <source>Name leer oder schon vergeben</source>
   <target>Nome vuoto o già usato</target>
@@ -4975,6 +4971,90 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s06a0bed97d44dfac">
   <source>Norm für Beton und Betonstahl</source>
   <target>Norma per calcestruzzo e acciaio</target>
+</trans-unit>
+<trans-unit id="scce88c28ef67020b">
+  <source>Der veränderliche Querschnitt beginnt am Stabende: sein Anfangspolygon liegt am Stabende, sein Endpolygon am Stabanfang. Für Stäbe, die andersherum gezeichnet sind.</source>
+        <target>La sezione variabile inizia alla fine dell'asta: il suo poligono iniziale si trova alla fine dell'asta, quello finale all'inizio. Per aste disegnate al contrario.</target>
+</trans-unit>
+<trans-unit id="sc53bea70d923f57b">
+  <source>Querschnitt umgekehrt (Ende ↔ Anfang)</source>
+        <target>Sezione invertita (fine ↔ inizio)</target>
+</trans-unit>
+<trans-unit id="sa0d31a795b3a24e4">
+  <source>Bewehrungssätze auf diesen Stab legen, wie eine Teilstreckenlast. Mehrere Zeilen überlagern sich, z. B. Grundbewehrung über die ganze Länge und eine Zulage an der Stütze.</source>
+        <target>Assegnare set di armatura a quest'asta, come un carico distribuito parziale. Più righe si sommano, ad es. armatura di base su tutta la lunghezza più un'aggiunta sull'appoggio.</target>
+</trans-unit>
+<trans-unit id="s5ca242a6095425ee">
+  <source>Bewehrung</source>
+        <target>Armatura</target>
+</trans-unit>
+<trans-unit id="s33f14e24c0efb477">
+  <source>Satz</source>
+        <target>Set</target>
+</trans-unit>
+<trans-unit id="s089c4407b545986a">
+  <source>ab</source>
+        <target>da</target>
+</trans-unit>
+<trans-unit id="sfc963cc413bf9fa0">
+  <source>verankert a</source>
+        <target>ancorato i</target>
+</trans-unit>
+<trans-unit id="sfc9640c413bfa66c">
+  <source>verankert e</source>
+        <target>ancorato f</target>
+</trans-unit>
+<trans-unit id="s233962bd1489e583">
+  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material.</source>
+        <target>x in m dall'inizio della parte elastica dell'asta, misurato dall'inizio o dalla fine dell'asta; x_e vuoto = fino all'altra estremità. Set „—“ = riga senza armatura. ancorato: estremità con uncino o piastra di ancoraggio, agisce solo con materiale non lineare.</target>
+</trans-unit>
+<trans-unit id="s238625661c46f70c">
+  <source>Stabanfang</source>
+        <target>inizio asta</target>
+</trans-unit>
+<trans-unit id="sed24ebd1ef470c39">
+  <source>Stabende</source>
+        <target>fine asta</target>
+</trans-unit>
+<trans-unit id="s0e096e235ba83b76">
+  <source>von oben</source>
+        <target>dall'alto</target>
+</trans-unit>
+<trans-unit id="s9146d32b2b61b2f6">
+  <source>von unten</source>
+        <target>dal basso</target>
+</trans-unit>
+<trans-unit id="s20da54c392d1887e">
+  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
+        <target>Uno strato per riga. Con n e Ø si calcola A_s, altrimenti inserire A_s direttamente. z̄ è la distanza dello strato dal bordo superiore (dall'alto) o dal bordo inferiore (dal basso) della sezione; con sezione variabile uno strato riferito dal basso segue il bordo inferiore. Il set di armatura non conosce la sezione e può essere assegnato a diverse aste.</target>
+</trans-unit>
+<trans-unit id="s8ec326a8daab05b9">
+  <source>Querschnitt am Stabanfang und Stabende mit gleicher Zeilenzahl, dazwischen wird jede Zeile linear interpoliert (z. B. Voute)</source>
+        <target>Sezione all'inizio e alla fine dell'asta con lo stesso numero di righe; in mezzo ogni riga è interpolata linearmente (ad es. ringrosso)</target>
+</trans-unit>
+<trans-unit id="s4f75700af98921f6">
+  <source>über die Stablänge veränderlich</source>
+        <target>variabile lungo l'asta</target>
+</trans-unit>
+<trans-unit id="s87fcc49a73f92aa3">
+  <source>Anfang und Ende beziehen sich auf die Stabrichtung; ist ein Stab andersherum gezeichnet, im Dialog Stab-Eigenschaften „Querschnitt umgekehrt“ wählen. Bei leerem offset ist die Bezugsachse die Gerade durch die Schwerpunkte an Anfang und Ende, bei waagerechter Oberseite ist ein fester offset meist natürlicher.</source>
+        <target>Inizio e fine si riferiscono alla direzione dell'asta; se un'asta è disegnata al contrario, scegliere „Sezione invertita“ nel dialogo proprietà asta. Con offset vuoto l'asse di riferimento è la retta passante per i baricentri all'inizio e alla fine; con lato superiore orizzontale un offset fisso è di solito più naturale.</target>
+</trans-unit>
+<trans-unit id="sfc2d9aa53cb6d577">
+  <source>Der Bewehrungssatz <x id="0" equiv-text="${name}"/> liegt noch auf Stab <x id="1" equiv-text="${ids}"/> und kann nicht gelöscht werden.</source>
+        <target>Il set di armatura <x id="0" equiv-text="${name}"/> è ancora assegnato all'asta <x id="1" equiv-text="${ids}"/> e non può essere eliminato.</target>
+</trans-unit>
+<trans-unit id="s612b354c61e2bc42">
+  <source>Bewehrungssatz fehlt</source>
+        <target>set di armatura mancante</target>
+</trans-unit>
+<trans-unit id="sf5338c1b4586e219">
+  <source>x_a muss ≥ 0 sein</source>
+        <target>x_a deve essere ≥ 0</target>
+</trans-unit>
+<trans-unit id="s9c9811339b020ae7">
+  <source>x_e muss größer als x_a sein (oder leer = bis zum Ende)</source>
+        <target>x_e deve essere maggiore di x_a (o vuoto = fino alla fine)</target>
 </trans-unit>
 </body>
 </file>

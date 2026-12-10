@@ -5,13 +5,16 @@
 // dort wird der Beton abgezogen (Nettoquerschnitt, wie in s3d).
 
 import type { TBetonKlasse, TStahlSorte } from './normen';
+import { msg } from '@lit/localize';
 
 export interface TPolygonZeile { b: number; z: number }            // [cm]
 export interface TLage { As: number; z: number; Es?: number }      // [cm²], [cm], [MN/m²]
 
 export interface TSchichtQuerschnitt {
     name: string;
-    zeilen: TPolygonZeile[];
+    zeilen: TPolygonZeile[];            // am Stabanfang (bzw. überall, wenn nicht veränderlich)
+    veraenderlich?: boolean;            // über die Stablänge linear veränderlich (Voute)
+    zeilen_e?: TPolygonZeile[];         // am Stabende, gleiche Zeilenzahl; jede Zeile wird linear interpoliert
     Ecm: number;            // [MN/m²]
     wichte: number;         // [kN/m³]
     klasse: string;         // Festigkeitsklasse (Eingabehilfe), '' = frei
@@ -34,6 +37,35 @@ export function polygon_pruefen(zeilen: TPolygonZeile[]): string {
     }
     if (zeilen[zeilen.length - 1].z <= zeilen[0].z) return 'Höhe 0';
     return '';
+}
+
+//------------------------------------------------------------------------------------------------
+export function schicht_pruefen(q: TSchichtQuerschnitt): string {
+    //------------------------------------------------------------------------------------------------
+    const f = polygon_pruefen(q.zeilen);
+    if (f !== '' || !q.veraenderlich) return f;
+    const e = q.zeilen_e ?? [];
+    if (e.length !== q.zeilen.length) return 'Anfang und Ende: gleiche Zeilenzahl';
+    const fe = polygon_pruefen(e);
+    return fe === '' ? '' : 'Ende: ' + fe;
+}
+
+//------------------------------------------------------------------------------------------------
+export function polygon_bei(q: TSchichtQuerschnitt, xi: number): TPolygonZeile[] {
+    //------------------------------------------------------------------------------------------------
+    // Polygon an der Stelle xi = x / L (0 … 1, Stabrichtung bzw. umgekehrt vom Aufrufer)
+    if (!q.veraenderlich || !q.zeilen_e) return q.zeilen;
+    return q.zeilen.map((a, i) => {
+        const e = q.zeilen_e![i];
+        return { b: a.b + (e.b - a.b) * xi, z: a.z + (e.z - a.z) * xi };
+    });
+}
+
+//------------------------------------------------------------------------------------------------
+export function lage_z(l: TBewehrungsLage, zeilen: TPolygonZeile[]): number {
+    // z̄ der Lage ab Oberkante im Polygon an der Stelle x
+    if (l.bezug !== 'u' || zeilen.length === 0) return l.z;
+    return zeilen[zeilen.length - 1].z - l.z;
 }
 
 //------------------------------------------------------------------------------------------------
@@ -88,9 +120,15 @@ export interface TVorlage {
     art: 'rechteck' | 't';
     b_o: number; b_u: number; h: number; n: number;      // Rechteck bzw. Steg: Breite oben/unten, Gesamthöhe, Teilungen
     bf: number; hf: number; nf: number;                  // nur T: Plattenbreite, Plattendicke, Teilungen der Platte
+    // Stabende bei veränderlichem Querschnitt (Voute); Plattendicke und Teilungen wie am Anfang
+    b_o_e: number; b_u_e: number; h_e: number; bf_e: number;
 }
 
-export const VORLAGE_STANDARD: TVorlage = { art: 'rechteck', b_o: 30, b_u: 30, h: 60, n: 6, bf: 150, hf: 20, nf: 2 };
+export function vorlage_ende(v: TVorlage): TVorlage {
+    return { ...v, b_o: v.b_o_e, b_u: v.b_u_e, h: v.h_e, bf: v.bf_e };
+}
+
+export const VORLAGE_STANDARD: TVorlage = { art: 'rechteck', b_o: 30, b_u: 30, h: 60, n: 6, bf: 150, hf: 20, nf: 2, b_o_e: 30, b_u_e: 30, h_e: 90, bf_e: 150 };
 
 export function vorlage_pruefen(v: TVorlage): string {
     if (!(v.h > 0) || !(v.b_o >= 0) || !(v.b_u >= 0) || !(v.n >= 1)) return 'h > 0, b ≥ 0, n ≥ 1';
@@ -119,7 +157,8 @@ export interface TBewehrungsLage {
     n: number | null;       // Anzahl Stäbe (Eingabehilfe), null = A_s direkt
     d: number | null;       // Ø [mm], für Eingabehilfe, Verbund und Verankerung
     As: number;             // [cm²]
-    z: number;              // z̄ ab Oberkante [cm]
+    z: number;              // Abstand [cm] von der Oberkante bzw. (bezug 'u') von der Unterkante an der Stelle x
+    bezug?: 'o' | 'u';      // fehlt = 'o'
 }
 
 export interface TBewehrungssatz {
@@ -162,3 +201,37 @@ export function schicht_name_frei(name: string, ausser: string | null, andere_na
 // Voreinstellung Querschnitt für neue Schichtenstäbe (Auswahl in der Querschnitts-Box im Tab System)
 export let default_schichtquerschnitt = '';
 export function set_default_schichtquerschnitt(name: string) { default_schichtquerschnitt = name; }
+
+//------------------------------------------------------------------------------------------------
+// Bewehrung auf einen Stab legen: Bereich wie eine Teilstreckenlast, ab Beginn des elastischen Stabteils
+// xa, xe [m] ab Stabanfang, bei vom_ende ab Stabende gemessen; xe < 0 = bis zum anderen Stabende.
+// Mehrere Zuordnungen an einem Stab überlagern sich. verankert_a/_e: Ende mit Haken/Ankerkörper (ab Stufe 4).
+export interface TBewehrungZuordnung {
+    satz: string; xa: number; xe: number; vom_ende: boolean; verankert_a: boolean; verankert_e: boolean;
+}
+
+export function zuordnung_bereich(z: TBewehrungZuordnung, L: number): [number, number] {
+    // Bereich [x1, x2] in m ab Stabanfang, auf die Stablänge begrenzt
+    const a = Math.max(0, z.xa), e = z.xe < 0 ? L : Math.min(L, z.xe);
+    return z.vom_ende ? [Math.max(0, L - e), L - a] : [a, e];
+}
+
+export function zuordnung_pruefen(z: TBewehrungZuordnung): string {
+    if (!bewehrungssaetze.some((b) => b.name === z.satz)) return msg('Bewehrungssatz fehlt');
+    if (!isFinite(z.xa) || z.xa < 0) return msg('x_a muss ≥ 0 sein');
+    if (z.xe >= 0 && z.xe <= z.xa) return msg('x_e muss größer als x_a sein (oder leer = bis zum Ende)');
+    return '';
+}
+
+export function satz_seite(satz: string, q_name: string): 'o' | 'u' {
+    // Seite, an der ein Bewehrungssatz im Stab liegt (für die Zeichnung): Schwerpunkt der Lagen über oder unter dem
+    // Schwerpunkt des Betons am Stabanfang; ohne Querschnitt nach dem Bezug der Lagen
+    const b = bewehrungssaetze.find((x) => x.name === satz);
+    if (!b || b.lagen.length === 0) return 'u';
+    const q = schichtquerschnitte.find((x) => x.name === q_name);
+    if (!q || polygon_pruefen(q.zeilen) !== '') return b.lagen.every((l) => l.bezug !== 'u') ? 'o' : 'u';
+    const zs = brutto_werte(q.zeilen).zs;
+    let m = 0;
+    for (const l of b.lagen) m += (l.As > 0 ? l.As : 0) * (lage_z(l, q.zeilen) - zs);
+    return m < 0 ? 'o' : 'u';
+}

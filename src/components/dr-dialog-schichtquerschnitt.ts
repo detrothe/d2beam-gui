@@ -7,7 +7,7 @@ import { LitElement, css, html, svg } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 import {
-   TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_pruefen, vorlage_pruefen, vorlage_zeilen,
+   TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
 } from '../pages/schichtquerschnitt';
 import { aktive_norm } from '../pages/normen';
 
@@ -17,14 +17,32 @@ export function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
 }
 
 //------------------------------------------------------------------------------------------------
+// Ansicht eines veränderlichen Querschnitts: Schichtgrenzen als Geraden vom Anfang zum Ende
+function ansicht_svg(A: TPolygonZeile[], E: TPolygonZeile[], B: number, H: number) {
+   if (A.length < 2 || A.length !== E.length) return html``;
+   const z0 = Math.min(A[0].z, E[0].z), z1 = Math.max(A[A.length - 1].z, E[E.length - 1].z);
+   const f = (H - 24) / Math.max(1e-9, z1 - z0);
+   const y = (z: number) => 12 + (z - z0) * f, xa = 20, xe = B - 20;
+   const n = A.length - 1;
+   return html`<svg class="skizze" width=${B} height=${H}>
+      ${svg`<polygon points=${`${xa},${y(A[0].z)} ${xe},${y(E[0].z)} ${xe},${y(E[n].z)} ${xa},${y(A[n].z)}`} fill="#ddd" stroke="#333" />
+      ${A.map((a, i) => svg`<line x1=${xa} x2=${xe} y1=${y(a.z)} y2=${y(E[i].z)} stroke="#888" stroke-width="0.6" />`)}
+      <text x=${xa} y=${H - 2} font-size="0.7rem" fill="#1a5276">a</text>
+      <text x=${xe} y=${H - 2} font-size="0.7rem" text-anchor="end" fill="#1a5276">e</text>`}
+   </svg>`;
+}
+
+//------------------------------------------------------------------------------------------------
 // Skizze eines symmetrischen Polygons: Schichtgrenzen dünn, Schwerachse gestrichelt, Bezugsachse rot,
 // mit Maßen (Liste aus Text und Lage) für den Generator
 type TMass = { text: string; x: number; z: number; anker?: 'start' | 'middle' | 'end' };   // x in Breiten-Einheiten (b, nicht b/2)
 
-function querschnitt_svg(Z: TPolygonZeile[], B: number, H: number, achse: number | null, masse: TMass[] = []) {
+function querschnitt_svg(Z: TPolygonZeile[], B: number, H: number, achse: number | null, masse: TMass[] = [], gleich: TPolygonZeile[] = []) {
+   // gleich: zweites Polygon (Anfang/Ende), beide im selben Maßstab zeichnen
    if (Z.length < 2) return html``;
    const rand = masse.length ? 62 : 6;
-   const bmax = Math.max(1, ...Z.map((z) => z.b)), h = Math.max(1e-9, Z[Z.length - 1].z - Z[0].z);
+   const alle = gleich.length >= 2 ? [Z, gleich] : [Z];
+   const bmax = Math.max(1, ...alle.flat().map((z) => z.b)), h = Math.max(1e-9, ...alle.map((P) => P[P.length - 1].z - P[0].z));
    const f = Math.min((B - 2 * rand) / bmax, (H - 2 * rand) / h);
    const x = (b: number) => B / 2 + (b / 2) * f, y = (z: number) => rand + (z - Z[0].z) * f;
    const pkt = [...Z.map((z) => `${x(z.b)},${y(z.z)}`), ...[...Z].reverse().map((z) => `${x(-z.b)},${y(z.z)}`)].join(' ');
@@ -98,7 +116,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       this.name_fehler = '';
       this.q = vorhanden ? structuredClone(vorhanden) : schichtquerschnitt_standard(name_neu);
       this.generator_offen = !vorhanden;     // neuer Querschnitt: gleich mit dem Generator beginnen
-      this.tabelle_schreiben(this.q.zeilen, false);
+      this.tabelle_schreiben(this.q.zeilen, this.q.veraenderlich ? (this.q.zeilen_e ?? this.q.zeilen) : null, false);
       this.tabelle?.clear_undo?.();
       (this.shadowRoot?.getElementById('dialog') as HTMLDialogElement).showModal();
       return new Promise((r) => (this.fertig = r));
@@ -106,7 +124,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
 
    private schliessen(ok: boolean) {
       if (ok) this.tabelle_lesen();
-      if (ok && polygon_pruefen(this.q.zeilen) !== '') return;
+      if (ok && schicht_pruefen(this.q) !== '') return;
       if (ok && !this.name_pruefen(this.q.name)) { this.name_fehler = msg('Name leer oder schon vergeben'); return; }
       (this.shadowRoot?.getElementById('dialog') as HTMLDialogElement).close();
       this.fertig?.(ok ? structuredClone(this.q) : null);
@@ -114,20 +132,34 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
-   private tabelle_schreiben(zeilen: TPolygonZeile[], mit_undo: boolean) {
+   private tabelle_schreiben(zeilen: TPolygonZeile[], zeilen_e: TPolygonZeile[] | null, mit_undo: boolean) {
+      // Spalten b_a, z̄_a, b_e, z̄_e; Ende nur bei veränderlichem Querschnitt sichtbar
       // mit_undo: bisherigen Inhalt in den Rückgängig-Speicher der Tabelle (Generator übernehmen)
       const t = this.tabelle;
       if (!t) return;
       const alt: string[][] = [];
-      for (let i = 1; i <= Number(t.nZeilen); i++) alt.push([t.get_wert(i, 1), t.get_wert(i, 2)]);
+      for (let i = 1; i <= Number(t.nZeilen); i++) alt.push([1, 2, 3, 4].map((j) => t.get_wert(i, j)));
       t.setAttribute('nzeilen', String(zeilen.length));   // andere Zeilenzahl löscht den Rückgängig-Speicher
-      zeilen.forEach((z, i) => { t.set_wert(i + 1, 1, z.b); t.set_wert(i + 1, 2, z.z); });
+      const e = zeilen_e ?? zeilen;
+      zeilen.forEach((z, i) => { t.set_wert(i + 1, 1, z.b); t.set_wert(i + 1, 2, z.z); t.set_wert(i + 1, 3, e[i]?.b ?? z.b); t.set_wert(i + 1, 4, e[i]?.z ?? z.z); });
+      this.spalten_ende(!!zeilen_e);
       if (mit_undo) {   // erst danach eintragen
          t.undoStack.push(alt);
          t.redoStack = [];
       }
       t.update_undo_bar?.();
-      this.q = { ...this.q, zeilen: zeilen.map((z) => ({ ...z })) };
+      this.q = { ...this.q, zeilen: zeilen.map((z) => ({ ...z })), veraenderlich: !!zeilen_e, zeilen_e: zeilen_e ? zeilen_e.map((z) => ({ ...z })) : undefined };
+   }
+
+   private spalten_ende(zeigen: boolean) {
+      const t = this.tabelle;
+      for (const j of [3, 4]) zeigen ? t.show_column(j) : t.hide_column(j);
+   }
+
+   private veraenderlich_umschalten(an: boolean) {
+      // einschalten: Ende = Anfang; ausschalten: Ende verwerfen
+      this.tabelle_lesen();
+      this.tabelle_schreiben(this.q.zeilen, an ? this.q.zeilen.map((z) => ({ ...z })) : null, false);
    }
 
    private tabelle_lesen() {
@@ -135,9 +167,12 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       const t = this.tabelle;
       if (!t) return;
       const zahl = (s: string) => (s.trim() === '' ? NaN : Number(s.replace(/,/g, '.')));
-      const zeilen: TPolygonZeile[] = [];
-      for (let i = 1; i <= Number(t.nZeilen); i++) zeilen.push({ b: zahl(t.get_wert(i, 1)), z: zahl(t.get_wert(i, 2)) });
-      this.q = { ...this.q, zeilen };
+      const zeilen: TPolygonZeile[] = [], zeilen_e: TPolygonZeile[] = [];
+      for (let i = 1; i <= Number(t.nZeilen); i++) {
+         zeilen.push({ b: zahl(t.get_wert(i, 1)), z: zahl(t.get_wert(i, 2)) });
+         zeilen_e.push({ b: zahl(t.get_wert(i, 3)), z: zahl(t.get_wert(i, 4)) });
+      }
+      this.q = { ...this.q, zeilen, zeilen_e: this.q.veraenderlich ? zeilen_e : undefined };
    }
 
    private setze(feld: Partial<TSchichtQuerschnitt>) { this.q = { ...this.q, ...feld }; }
@@ -148,11 +183,18 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    private generator() {
       const v = this.vorlage, t = v.art === 't';
       const fehler = vorlage_pruefen(v);
-      const feld = (name: string, key: keyof TVorlage, einheit: string, klein = false) => html`<tr>
+      const vr = !!this.q.veraenderlich;
+      const fehler_e = vr ? vorlage_pruefen(vorlage_ende(v)) : '';
+      const eingabe = (key: keyof TVorlage, klein: boolean) => html`<input class=${klein ? 'klein' : ''} type="number" step="any" .value=${String(v[key])}
+            @input=${(e: Event) => this.setze_vorlage({ [key]: this.zahl(e) } as Partial<TVorlage>)} />`;
+      // key_e: Wert am Stabende (nur bei veränderlichem Querschnitt eine zweite Spalte)
+      const feld = (name: string, key: keyof TVorlage, einheit: string, klein = false, key_e?: keyof TVorlage) => html`<tr>
          <td>${name}</td>
-         <td><input class=${klein ? 'klein' : ''} type="number" step="any" .value=${String(v[key])}
-            @input=${(e: Event) => this.setze_vorlage({ [key]: this.zahl(e) } as Partial<TVorlage>)} /> ${einheit}</td></tr>`;
+         <td>${eingabe(key, klein)}</td>
+         ${vr ? html`<td>${key_e ? eingabe(key_e, klein) : ''}</td>` : ''}
+         <td>${einheit}</td></tr>`;
       const Z = fehler === '' ? vorlage_zeilen(v) : [];
+      const Z_e = vr && fehler === '' && fehler_e === '' ? vorlage_zeilen(vorlage_ende(v)) : [];
       const masse: TMass[] = fehler === '' ? [
          t ? { text: 'b_w,o = ' + v.b_o, x: v.b_o + 0.06 * v.bf, z: v.hf + 0.08 * (v.h - v.hf), anker: 'start' }
            : { text: 'b_o = ' + v.b_o, x: 0, z: -0.04 * v.h - 4 },
@@ -171,18 +213,21 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          </p>
          <div class="zeile">
             <table>
+               ${vr ? html`<tr><td></td><td>${msg('Anfang')}</td><td>${msg('Ende')}</td><td></td></tr>` : ''}
                ${t ? html`
-                  ${feld('b_f', 'bf', 'cm')}
+                  ${feld('b_f', 'bf', 'cm', false, 'bf_e')}
                   ${feld('h_f', 'hf', 'cm')}
                   ${feld(msg('Teilungen Platte'), 'nf', '', true)}` : ''}
-               ${feld(t ? msg('b_w oben') : msg('b oben'), 'b_o', 'cm')}
-               ${feld(t ? msg('b_w unten') : msg('b unten'), 'b_u', 'cm')}
-               ${feld(msg('h gesamt'), 'h', 'cm')}
+               ${feld(t ? msg('b_w oben') : msg('b oben'), 'b_o', 'cm', false, 'b_o_e')}
+               ${feld(t ? msg('b_w unten') : msg('b unten'), 'b_u', 'cm', false, 'b_u_e')}
+               ${feld(msg('h gesamt'), 'h', 'cm', false, 'h_e')}
                ${feld(t ? msg('Teilungen Steg') : msg('Teilungen'), 'n', '', true)}
             </table>
             ${fehler === '' ? querschnitt_svg(Z, 320, 220, null, masse) : html`<p class="fehler">${fehler}</p>`}
+            ${vr ? (Z_e.length ? ansicht_svg(Z, Z_e, 240, 140) : html`<p class="fehler">${fehler_e}</p>`) : ''}
          </div>
-         <sl-button size="small" ?disabled=${fehler !== ''} @click=${() => this.tabelle_schreiben(vorlage_zeilen(this.vorlage), true)}>
+         <sl-button size="small" ?disabled=${fehler !== '' || fehler_e !== ''}
+            @click=${() => this.tabelle_schreiben(vorlage_zeilen(this.vorlage), vr ? vorlage_zeilen(vorlage_ende(this.vorlage)) : null, true)}>
             ${msg('in die Tabelle übernehmen')}</sl-button>
       </div>`;
    }
@@ -216,8 +261,10 @@ export class drDialogSchichtQuerschnitt extends LitElement {
 
    //----------------------------------------------------------------------------------------------
    render() {
-      const fehler = polygon_pruefen(this.q.zeilen);
+      const fehler = schicht_pruefen(this.q);
+      const vr = !!this.q.veraenderlich;
       const w = fehler === '' ? brutto_werte(this.q.zeilen) : null;
+      const w_e = fehler === '' && vr ? brutto_werte(this.q.zeilen_e!) : null;
       const r = (v: number, n = 1) => v.toFixed(n);
       const achse = w ? (this.q.offset === null ? w.zs : this.q.offset) : null;
       return html`<dialog id="dialog" @cancel=${(e: Event) => { e.preventDefault(); this.schliessen(false); }}>
@@ -225,17 +272,23 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          <p>${msg('Name')}: <input class="name" .value=${this.q.name} @input=${(e: Event) => { this.setze({ name: (e.target as HTMLInputElement).value }); this.name_fehler = ''; }} />
             <span class="fehler">${this.name_fehler}</span></p>
 
+         <p><sl-checkbox ?checked=${vr} @sl-change=${(e: Event) => this.veraenderlich_umschalten((e.target as HTMLInputElement).checked)}
+            title=${msg('Querschnitt am Stabanfang und Stabende mit gleicher Zeilenzahl, dazwischen wird jede Zeile linear interpoliert (z. B. Voute)')}>
+            ${msg('über die Stablänge veränderlich')}</sl-checkbox></p>
          <p><sl-button size="small" @click=${() => (this.generator_offen = !this.generator_offen)}>
             ${this.generator_offen ? '▾' : '▸'} ${msg('Querschnitt erzeugen')}</sl-button></p>
          ${this.generator_offen ? this.generator() : ''}
 
          <div class="zeile">
-            <dr-tabelle id="id_sq_tabelle" nzeilen="2" nspalten="2"
-               columns='["No", "b [cm]", "z̄ [cm]"]' typs='["-", "number", "number"]' colwidth='["3","6","6"]'
+            <dr-tabelle id="id_sq_tabelle" nzeilen="2" nspalten="4"
+               columns='["No", "b<sub>a</sub> [cm]", "z̄<sub>a</sub> [cm]", "b<sub>e</sub> [cm]", "z̄<sub>e</sub> [cm]"]'
+               typs='["-", "number", "number", "number", "number"]' colwidth='["3","5","5","5","5"]'
                allow_delete_row allow_insert_row
                @rows-changed=${() => this.tabelle_lesen()} @input=${() => this.tabelle_lesen()}
                @zelle-geaendert=${() => this.tabelle_lesen()}></dr-tabelle>
-            ${w ? querschnitt_svg(this.q.zeilen, 160, 200, achse) : ''}
+            ${w ? querschnitt_svg(this.q.zeilen, 160, 200, achse, [], w_e ? this.q.zeilen_e! : []) : ''}
+            ${w_e ? querschnitt_svg(this.q.zeilen_e!, 160, 200, this.q.offset === null ? w_e.zs : this.q.offset, [], this.q.zeilen) : ''}
+            ${w_e ? ansicht_svg(this.q.zeilen, this.q.zeilen_e!, 240, 140) : ''}
          </div>
          <p class="fehler">${fehler}</p>
          <p class="hinweis">${msg('Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. Die Zeilen sind zugleich die Schichtgrenzen.')}</p>
@@ -246,8 +299,10 @@ export class drDialogSchichtQuerschnitt extends LitElement {
             offset: <input type="number" step="any" placeholder=${msg('leer')} .value=${this.q.offset === null ? '' : String(this.q.offset)}
                @change=${(e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); this.setze({ offset: v === '' ? null : this.zahl(e) }); }} /> cm
          </p>
-         ${w ? html`<p>${msg('Brutto')}: h = ${r(w.h)} cm, A = ${r(w.A)} cm², z<sub>s</sub> = ${r(w.zs, 2)} cm, I = ${r(w.I, 0)} cm⁴,
+         ${w ? html`<p>${msg('Brutto')}${vr ? ' (' + msg('Anfang') + ')' : ''}: h = ${r(w.h)} cm, A = ${r(w.A)} cm², z<sub>s</sub> = ${r(w.zs, 2)} cm, I = ${r(w.I, 0)} cm⁴,
             ${this.q.zeilen.length - 1} ${msg('Schichten')}</p>` : ''}
+         ${w_e ? html`<p>${msg('Brutto')} (${msg('Ende')}): h = ${r(w_e.h)} cm, A = ${r(w_e.A)} cm², z<sub>s</sub> = ${r(w_e.zs, 2)} cm, I = ${r(w_e.I, 0)} cm⁴</p>` : ''}
+         ${vr ? html`<p class="hinweis">${msg('Anfang und Ende beziehen sich auf die Stabrichtung; ist ein Stab andersherum gezeichnet, im Dialog Stab-Eigenschaften „Querschnitt umgekehrt“ wählen. Bei leerem offset ist die Bezugsachse die Gerade durch die Schwerpunkte an Anfang und Ende, bei waagerechter Oberseite ist ein fester offset meist natürlicher.')}</p>` : ''}
 
          <sl-button @click=${() => this.schliessen(true)} ?disabled=${fehler !== ''}>${msg('ok')}</sl-button>
          <sl-button @click=${() => this.schliessen(false)}>${msg('Abbrechen')}</sl-button>

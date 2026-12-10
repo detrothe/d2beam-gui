@@ -6,7 +6,7 @@ import { art_der_freigabe, federkennlinien_namen } from '../pages/federkennlinie
 import {
   N_INT_MAX, default_integration, ist_fachwerkstab, ist_schichtenstab, min_int_moeglich, min_int_punkte, stabtyp_optionen,
 } from '../pages/stabtypen';
-import { schichtquerschnitte } from '../pages/schichtquerschnitt';
+import { TBewehrungZuordnung, bewehrungssaetze, schichtquerschnitte, zuordnung_pruefen } from '../pages/schichtquerschnitt';
 
 
 @localized()
@@ -21,6 +21,7 @@ export class drDialogStabEigenschaften extends LitElement {
   nOptions = 0;
   q_gewuenscht = '';     // zuletzt gewählter Querschnitt (bleibt beim Umschalten des Stabtyps erhalten)
   system = 0;
+  bw_geaendert = false;  // Tabelle der Bewehrungszuordnungen geändert (bei mehreren Stäben nur dann übernehmen)
 
   static get styles() {
     return css`
@@ -134,7 +135,9 @@ export class drDialogStabEigenschaften extends LitElement {
 
          /* Styling der geöffneten Popup-Box */
          dialog[open] {
-            width: 19rem;
+            min-width: 19rem;
+            width: max-content;
+            max-width: 95vw;
             background: light-dark(var(--dialog-open-light), var(--dialog-open-dark));
             border: thin solid #e7c157;
             border-radius: 0.375rem;
@@ -147,6 +150,7 @@ export class drDialogStabEigenschaften extends LitElement {
          dialog::backdrop {
             background: hsl(201 50% 40% /0.5);
          }
+         .hinweis { font-size: 0.8rem; color: #666; max-width: 24rem; }
       `;
   }
 
@@ -172,7 +176,7 @@ export class drDialogStabEigenschaften extends LitElement {
 
          <p>
             <select name="querschnitt" id="id_querschnitt"
-               @change=${(e: Event) => (this.q_gewuenscht = (e.target as HTMLSelectElement).value)}></select>
+               @change=${(e: Event) => { this.q_gewuenscht = (e.target as HTMLSelectElement).value; this._qs_geaendert(); this._int_art_geaendert(); }}></select>
          </p>
 
           <p>
@@ -195,6 +199,23 @@ export class drDialogStabEigenschaften extends LitElement {
                <input type="number" step="1" min="1" max=${N_INT_MAX} id="id_n_int" class="input_n_int" @input=${this._int_hinweis} />
             </p>
             <p id="id_int_hinweis" style="color:#c0392b"></p>
+
+            <p id="id_p_umgekehrt" style="display:none">
+               <sl-checkbox id="id_qs_umgekehrt"
+                  title=${msg('Der veränderliche Querschnitt beginnt am Stabende: sein Anfangspolygon liegt am Stabende, sein Endpolygon am Stabanfang. Für Stäbe, die andersherum gezeichnet sind.')}
+                  >${msg('Querschnitt umgekehrt (Ende ↔ Anfang)')}</sl-checkbox>
+            </p>
+
+            <p title=${msg('Bewehrungssätze auf diesen Stab legen, wie eine Teilstreckenlast. Mehrere Zeilen überlagern sich, z. B. Grundbewehrung über die ganze Länge und eine Zulage an der Stütze.')}>
+               <b>${msg('Bewehrung')}</b>
+            </p>
+            <dr-tabelle id="id_bw_zuordnung" nzeilen="1" nspalten="6"
+               columns=${JSON.stringify(['No', msg('Satz'), 'x<sub>a</sub> [m]', 'x<sub>e</sub> [m]', msg('ab'), msg('verankert a'), msg('verankert e')])}
+               typs='["-", "auswahl", "number", "number", "auswahl", "checkbox", "checkbox"]'
+               colwidth='["2","7","4","4","6","3","3"]' allow_delete_row allow_insert_row
+               @input=${this._bw_geaendert} @zelle-geaendert=${this._bw_geaendert} @rows-changed=${this._bw_geaendert}></dr-tabelle>
+            <p id="id_bw_fehler" style="color:#c0392b"></p>
+            <p class="hinweis">${msg('x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material.')}</p>
          </div>
 
          <div id="id_div">
@@ -268,6 +289,7 @@ export class drDialogStabEigenschaften extends LitElement {
   _dialog_ok() {
     console.log('dialog_ok');
     const shadow = this.shadowRoot;
+    if (ist_schichtenstab(this.get_stabtyp()) && this._bw_fehler() !== '') return;
     if (shadow) {
       (shadow.getElementById('dialog_stabeigenschaften') as HTMLDialogElement).close('ok');
     }
@@ -369,6 +391,7 @@ export class drDialogStabEigenschaften extends LitElement {
     el.replaceChildren(...namen.map((n) => new Option(n, n)));
     const i = namen.indexOf(this.q_gewuenscht);
     el.selectedIndex = i >= 0 ? i : (namen.length ? 0 : -1);
+    this._qs_geaendert();
   }
 
   //---------------------------------------------------------------------------------------------------------------
@@ -528,7 +551,7 @@ export class drDialogStabEigenschaften extends LitElement {
     //-------------------------------------------------------------------------------------------------------------
     // andere Integrationsart: Anzahl auf die Mindestzahl anheben
     const { art, n } = this.get_integration();
-    const n_min = min_int_punkte(this.get_stabtyp(), art);
+    const n_min = min_int_punkte(this.get_stabtyp(), art, this._veraenderlich());
     if (n < n_min) this.set_integration(art, n_min);
     else this._int_hinweis();
   }
@@ -541,7 +564,7 @@ export class drDialogStabEigenschaften extends LitElement {
     const typ = this.get_stabtyp();
     if (!ist_schichtenstab(typ)) { p.textContent = ''; return; }
     const { art, n } = this.get_integration();
-    const n_min = min_int_punkte(typ, art);
+    const n_min = min_int_punkte(typ, art, this._veraenderlich());
     p.textContent = n < n_min
       ? msg(str`Hinweis: Mit weniger als ${n_min} Stützstellen wird die Steifigkeit auch bei linearem Material nicht exakt integriert.`)
       : '';
@@ -562,6 +585,82 @@ export class drDialogStabEigenschaften extends LitElement {
     //-------------------------------------------------------------------------------------------------------------
     const sel = this.shadowRoot?.getElementById('id_stabtyp') as HTMLSelectElement | null;
     return Number(sel?.value ?? 0);
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  private get bw_tabelle(): any { return this.shadowRoot?.getElementById('id_bw_zuordnung'); }
+
+  private _veraenderlich(): boolean {
+    // gewählter Querschnitt ist ein über die Stablänge veränderlicher Schichtenquerschnitt
+    if (!ist_schichtenstab(this.get_stabtyp())) return false;
+    const name = this.getSelectedOptionByName();
+    return !!schichtquerschnitte.find((q) => q.name === name)?.veraenderlich;
+  }
+
+  _qs_geaendert() {
+    const p = this.shadowRoot?.getElementById('id_p_umgekehrt') as HTMLElement | null;
+    if (p) p.style.display = this._veraenderlich() ? 'block' : 'none';
+    this._int_hinweis();
+  }
+
+  _bw_geaendert() {
+    this.bw_geaendert = true;
+    this._bw_fehler();
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  set_schicht_daten(umgekehrt: boolean, bewehrung: TBewehrungZuordnung[], mehrere: boolean) {
+    //-------------------------------------------------------------------------------------------------------------
+    // nach set_stabtyp und selectOptionByName aufrufen. mehrere: Zuordnungen des ersten Stabes werden gezeigt und nur
+    // bei einer Änderung der Tabelle auf alle selektierten Stäbe übertragen
+    (this.shadowRoot?.getElementById('id_qs_umgekehrt') as SlCheckbox).checked = umgekehrt;
+    const t = this.bw_tabelle;
+    t.set_auswahl(1, [{ wert: '', text: '—' }, ...bewehrungssaetze.map((b) => b.name),
+      ...bewehrung.map((z) => z.satz).filter((n) => !bewehrungssaetze.some((b) => b.name === n))]);
+    t.set_auswahl(4, [{ wert: 'a', text: msg('Stabanfang') }, { wert: 'e', text: msg('Stabende') }]);
+    t.setAttribute('nzeilen', String(Math.max(1, bewehrung.length)));
+    if (bewehrung.length === 0) { t.set_wert(1, 1, ''); t.set_wert(1, 2, '0'); t.set_wert(1, 3, ''); t.set_wert(1, 4, 'a'); t.set_wert(1, 5, false); t.set_wert(1, 6, false); }
+    bewehrung.forEach((z, i) => {
+      t.set_wert(i + 1, 1, z.satz); t.set_wert(i + 1, 2, z.xa); t.set_wert(i + 1, 3, z.xe < 0 ? '' : z.xe);
+      t.set_wert(i + 1, 4, z.vom_ende ? 'e' : 'a'); t.set_wert(i + 1, 5, z.verankert_a); t.set_wert(i + 1, 6, z.verankert_e);
+    });
+    t.clear_undo?.();
+    this.bw_geaendert = false;
+    this.mehrere = mehrere;
+    this._qs_geaendert();
+    this._bw_fehler();
+  }
+  mehrere = false;
+
+  private _bw_lesen(): TBewehrungZuordnung[] {
+    const t = this.bw_tabelle, liste: TBewehrungZuordnung[] = [];
+    const zahl = (s: string) => (s.trim() === '' ? NaN : Number(s.replace(/,/g, '.')));
+    for (let i = 1; i <= Number(t.nZeilen); i++) {
+      const satz = t.get_wert(i, 1);
+      if (satz === '') continue;
+      const xe = zahl(t.get_wert(i, 3));
+      liste.push({ satz, xa: zahl(t.get_wert(i, 2)) || 0, xe: isNaN(xe) ? -1 : xe, vom_ende: t.get_wert(i, 4) === 'e',
+        verankert_a: t.get_wert(i, 5) === 'true', verankert_e: t.get_wert(i, 6) === 'true' });
+    }
+    return liste;
+  }
+
+  private _bw_fehler(): string {
+    const liste = this._bw_lesen();
+    let f = '';
+    for (let i = 0; i < liste.length && f === ''; i++) { const e = zuordnung_pruefen(liste[i]); if (e) f = liste[i].satz + ': ' + e; }
+    const p = this.shadowRoot?.getElementById('id_bw_fehler');
+    if (p) p.textContent = f;
+    return f;
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  get_schicht_daten(): { umgekehrt: boolean; bewehrung: TBewehrungZuordnung[] | null } {
+    //-------------------------------------------------------------------------------------------------------------
+    // bewehrung null: nicht ändern (mehrere Stäbe, Tabelle unverändert) oder kein Schichtenstab
+    const umgekehrt = this._veraenderlich() && (this.shadowRoot?.getElementById('id_qs_umgekehrt') as SlCheckbox).checked;
+    if (!ist_schichtenstab(this.get_stabtyp())) return { umgekehrt: false, bewehrung: null };
+    return { umgekehrt, bewehrung: this.mehrere && !this.bw_geaendert ? null : this._bw_lesen() };
   }
 
   //---------------------------------------------------------------------------------------------------------------

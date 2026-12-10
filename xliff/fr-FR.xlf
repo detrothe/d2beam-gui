@@ -4924,10 +4924,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Summe</source>
   <target>Somme</target>
 </trans-unit>
-<trans-unit id="s1070cd50747aaa76">
-  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante des Querschnitts. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
-  <target>Une couche par ligne. Avec n et Ø, A_s est calculé, sinon saisir A_s directement. z̄ est la distance de la couche au bord supérieur de la section. Le jeu d'armatures ne connaît pas la section et peut être placé sur différentes barres.</target>
-</trans-unit>
 <trans-unit id="sf69233a84620fd7d">
   <source>Name leer oder schon vergeben</source>
   <target>Nom vide ou déjà utilisé</target>
@@ -4975,6 +4971,90 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s06a0bed97d44dfac">
   <source>Norm für Beton und Betonstahl</source>
   <target>Norme pour le béton et l'acier</target>
+</trans-unit>
+<trans-unit id="scce88c28ef67020b">
+  <source>Der veränderliche Querschnitt beginnt am Stabende: sein Anfangspolygon liegt am Stabende, sein Endpolygon am Stabanfang. Für Stäbe, die andersherum gezeichnet sind.</source>
+        <target>La section variable commence à l'extrémité de la barre : son polygone de début se trouve à la fin de la barre, son polygone de fin au début. Pour les barres dessinées dans l'autre sens.</target>
+</trans-unit>
+<trans-unit id="sc53bea70d923f57b">
+  <source>Querschnitt umgekehrt (Ende ↔ Anfang)</source>
+        <target>Section inversée (fin ↔ début)</target>
+</trans-unit>
+<trans-unit id="sa0d31a795b3a24e4">
+  <source>Bewehrungssätze auf diesen Stab legen, wie eine Teilstreckenlast. Mehrere Zeilen überlagern sich, z. B. Grundbewehrung über die ganze Länge und eine Zulage an der Stütze.</source>
+        <target>Placer des jeux d'armatures sur cette barre, comme une charge répartie partielle. Plusieurs lignes se superposent, p. ex. armature de base sur toute la longueur plus des renforts sur l'appui.</target>
+</trans-unit>
+<trans-unit id="s5ca242a6095425ee">
+  <source>Bewehrung</source>
+        <target>Armature</target>
+</trans-unit>
+<trans-unit id="s33f14e24c0efb477">
+  <source>Satz</source>
+        <target>Jeu</target>
+</trans-unit>
+<trans-unit id="s089c4407b545986a">
+  <source>ab</source>
+        <target>depuis</target>
+</trans-unit>
+<trans-unit id="sfc963cc413bf9fa0">
+  <source>verankert a</source>
+        <target>ancré d</target>
+</trans-unit>
+<trans-unit id="sfc9640c413bfa66c">
+  <source>verankert e</source>
+        <target>ancré f</target>
+</trans-unit>
+<trans-unit id="s233962bd1489e583">
+  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material.</source>
+        <target>x en m depuis le début de la partie élastique de la barre, mesuré depuis le début ou la fin de la barre ; x_e vide = jusqu'à l'autre extrémité. Jeu „—“ = ligne sans armature. ancré : extrémité avec crochet ou plaque d'ancrage, n'agit qu'avec un matériau non linéaire.</target>
+</trans-unit>
+<trans-unit id="s238625661c46f70c">
+  <source>Stabanfang</source>
+        <target>début de barre</target>
+</trans-unit>
+<trans-unit id="sed24ebd1ef470c39">
+  <source>Stabende</source>
+        <target>fin de barre</target>
+</trans-unit>
+<trans-unit id="s0e096e235ba83b76">
+  <source>von oben</source>
+        <target>depuis le haut</target>
+</trans-unit>
+<trans-unit id="s9146d32b2b61b2f6">
+  <source>von unten</source>
+        <target>depuis le bas</target>
+</trans-unit>
+<trans-unit id="s20da54c392d1887e">
+  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
+        <target>Une nappe par ligne. A_s est calculé à partir de n et Ø, sinon saisir A_s directement. z̄ est la distance de la nappe au bord supérieur (depuis le haut) ou au bord inférieur (depuis le bas) de la section ; pour une section variable, une nappe repérée depuis le bas suit le bord inférieur. Le jeu d'armatures ne connaît pas la section et peut être placé sur différentes barres.</target>
+</trans-unit>
+<trans-unit id="s8ec326a8daab05b9">
+  <source>Querschnitt am Stabanfang und Stabende mit gleicher Zeilenzahl, dazwischen wird jede Zeile linear interpoliert (z. B. Voute)</source>
+        <target>Section au début et à la fin de la barre avec le même nombre de lignes ; entre les deux, chaque ligne est interpolée linéairement (p. ex. gousset)</target>
+</trans-unit>
+<trans-unit id="s4f75700af98921f6">
+  <source>über die Stablänge veränderlich</source>
+        <target>variable le long de la barre</target>
+</trans-unit>
+<trans-unit id="s87fcc49a73f92aa3">
+  <source>Anfang und Ende beziehen sich auf die Stabrichtung; ist ein Stab andersherum gezeichnet, im Dialog Stab-Eigenschaften „Querschnitt umgekehrt“ wählen. Bei leerem offset ist die Bezugsachse die Gerade durch die Schwerpunkte an Anfang und Ende, bei waagerechter Oberseite ist ein fester offset meist natürlicher.</source>
+        <target>Début et fin se rapportent au sens de la barre ; si une barre est dessinée dans l'autre sens, choisir « Section inversée » dans le dialogue des propriétés de barre. Avec un offset vide, l'axe de référence est la droite passant par les centres de gravité au début et à la fin ; avec une face supérieure horizontale, un offset fixe est généralement plus naturel.</target>
+</trans-unit>
+<trans-unit id="sfc2d9aa53cb6d577">
+  <source>Der Bewehrungssatz <x id="0" equiv-text="${name}"/> liegt noch auf Stab <x id="1" equiv-text="${ids}"/> und kann nicht gelöscht werden.</source>
+        <target>Le jeu d'armatures <x id="0" equiv-text="${name}"/> est encore placé sur la barre <x id="1" equiv-text="${ids}"/> et ne peut pas être supprimé.</target>
+</trans-unit>
+<trans-unit id="s612b354c61e2bc42">
+  <source>Bewehrungssatz fehlt</source>
+        <target>jeu d'armatures manquant</target>
+</trans-unit>
+<trans-unit id="sf5338c1b4586e219">
+  <source>x_a muss ≥ 0 sein</source>
+        <target>x_a doit être ≥ 0</target>
+</trans-unit>
+<trans-unit id="s9c9811339b020ae7">
+  <source>x_e muss größer als x_a sein (oder leer = bis zum Ende)</source>
+        <target>x_e doit être supérieur à x_a (ou vide = jusqu'à la fin)</target>
 </trans-unit>
 </body>
 </file>

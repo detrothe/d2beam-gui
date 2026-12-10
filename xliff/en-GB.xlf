@@ -4924,10 +4924,6 @@ The file is saved in the default download folder</target>
   <source>Summe</source>
   <target>Sum</target>
 </trans-unit>
-<trans-unit id="s1070cd50747aaa76">
-  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante des Querschnitts. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
-  <target>One layer per row. With n and Ø, A_s is calculated, otherwise enter A_s directly. z̄ is the distance of the layer from the top edge of the cross-section. The reinforcement set does not know the cross-section and can be placed on different members.</target>
-</trans-unit>
 <trans-unit id="sf69233a84620fd7d">
   <source>Name leer oder schon vergeben</source>
   <target>Name empty or already in use</target>
@@ -4975,6 +4971,90 @@ The file is saved in the default download folder</target>
 <trans-unit id="s06a0bed97d44dfac">
   <source>Norm für Beton und Betonstahl</source>
   <target>Code for concrete and reinforcing steel</target>
+</trans-unit>
+<trans-unit id="scce88c28ef67020b">
+  <source>Der veränderliche Querschnitt beginnt am Stabende: sein Anfangspolygon liegt am Stabende, sein Endpolygon am Stabanfang. Für Stäbe, die andersherum gezeichnet sind.</source>
+        <target>The varying cross-section starts at the member end: its start polygon lies at the member end, its end polygon at the member start. For members drawn the other way round.</target>
+</trans-unit>
+<trans-unit id="sc53bea70d923f57b">
+  <source>Querschnitt umgekehrt (Ende ↔ Anfang)</source>
+        <target>Cross-section reversed (end ↔ start)</target>
+</trans-unit>
+<trans-unit id="sa0d31a795b3a24e4">
+  <source>Bewehrungssätze auf diesen Stab legen, wie eine Teilstreckenlast. Mehrere Zeilen überlagern sich, z. B. Grundbewehrung über die ganze Länge und eine Zulage an der Stütze.</source>
+        <target>Place reinforcement sets on this member, like a partial distributed load. Several rows are superimposed, e.g. basic reinforcement over the full length plus additional bars at the support.</target>
+</trans-unit>
+<trans-unit id="s5ca242a6095425ee">
+  <source>Bewehrung</source>
+        <target>Reinforcement</target>
+</trans-unit>
+<trans-unit id="s33f14e24c0efb477">
+  <source>Satz</source>
+        <target>Set</target>
+</trans-unit>
+<trans-unit id="s089c4407b545986a">
+  <source>ab</source>
+        <target>from</target>
+</trans-unit>
+<trans-unit id="sfc963cc413bf9fa0">
+  <source>verankert a</source>
+        <target>anchored s</target>
+</trans-unit>
+<trans-unit id="sfc9640c413bfa66c">
+  <source>verankert e</source>
+        <target>anchored e</target>
+</trans-unit>
+<trans-unit id="s233962bd1489e583">
+  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material.</source>
+        <target>x in m from the start of the elastic part of the member, measured from the member start or end; x_e empty = up to the other end. Set „—“ = row without reinforcement. anchored: end with hook or anchor plate, only effective with nonlinear material.</target>
+</trans-unit>
+<trans-unit id="s238625661c46f70c">
+  <source>Stabanfang</source>
+        <target>member start</target>
+</trans-unit>
+<trans-unit id="sed24ebd1ef470c39">
+  <source>Stabende</source>
+        <target>member end</target>
+</trans-unit>
+<trans-unit id="s0e096e235ba83b76">
+  <source>von oben</source>
+        <target>from top</target>
+</trans-unit>
+<trans-unit id="s9146d32b2b61b2f6">
+  <source>von unten</source>
+        <target>from bottom</target>
+</trans-unit>
+<trans-unit id="s20da54c392d1887e">
+  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
+        <target>One layer per row. A_s is computed from n and Ø, otherwise enter A_s directly. z̄ is the distance of the layer from the top edge (from top) or from the bottom edge (from bottom) of the cross-section; with a varying cross-section a layer referenced from the bottom follows the bottom edge. The reinforcement set does not know the cross-section and can be placed on different members.</target>
+</trans-unit>
+<trans-unit id="s8ec326a8daab05b9">
+  <source>Querschnitt am Stabanfang und Stabende mit gleicher Zeilenzahl, dazwischen wird jede Zeile linear interpoliert (z. B. Voute)</source>
+        <target>Cross-section at member start and end with the same number of rows; in between each row is interpolated linearly (e.g. haunch)</target>
+</trans-unit>
+<trans-unit id="s4f75700af98921f6">
+  <source>über die Stablänge veränderlich</source>
+        <target>varying along the member</target>
+</trans-unit>
+<trans-unit id="s87fcc49a73f92aa3">
+  <source>Anfang und Ende beziehen sich auf die Stabrichtung; ist ein Stab andersherum gezeichnet, im Dialog Stab-Eigenschaften „Querschnitt umgekehrt“ wählen. Bei leerem offset ist die Bezugsachse die Gerade durch die Schwerpunkte an Anfang und Ende, bei waagerechter Oberseite ist ein fester offset meist natürlicher.</source>
+        <target>Start and end refer to the member direction; if a member is drawn the other way round, choose „Cross-section reversed“ in the member properties dialog. With an empty offset the reference axis is the straight line through the centroids at start and end; with a horizontal top face a fixed offset is usually more natural.</target>
+</trans-unit>
+<trans-unit id="sfc2d9aa53cb6d577">
+  <source>Der Bewehrungssatz <x id="0" equiv-text="${name}"/> liegt noch auf Stab <x id="1" equiv-text="${ids}"/> und kann nicht gelöscht werden.</source>
+        <target>The reinforcement set <x id="0" equiv-text="${name}"/> is still placed on member <x id="1" equiv-text="${ids}"/> and cannot be deleted.</target>
+</trans-unit>
+<trans-unit id="s612b354c61e2bc42">
+  <source>Bewehrungssatz fehlt</source>
+        <target>reinforcement set missing</target>
+</trans-unit>
+<trans-unit id="sf5338c1b4586e219">
+  <source>x_a muss ≥ 0 sein</source>
+        <target>x_a must be ≥ 0</target>
+</trans-unit>
+<trans-unit id="s9c9811339b020ae7">
+  <source>x_e muss größer als x_a sein (oder leer = bis zum Ende)</source>
+        <target>x_e must be greater than x_a (or empty = up to the end)</target>
 </trans-unit>
 </body>
 </file>

@@ -3,6 +3,7 @@ import { testArea4 } from "./lib";
 import { System, TLoads, TMass, TNode } from "./rechnen";
 import { berechnungErforderlich } from "./globals";
 import { default_integration, default_stabtyp } from "./stabtypen";
+import type { TBewehrungZuordnung } from "./schichtquerschnitt";
 
 //―――――――――――――――――――――――――――――――――――――――――――――
 // fortlaufende Nummer für Elemente und Elementlasten, legt die Reihenfolge für Undo fest
@@ -78,6 +79,8 @@ export class TCAD_Stab extends TCAD_Element {
     stabTyp = 0;                         // siehe stabtypen.ts: 0 Biegestab, 1–3 Fachwerkstab, 4–7 Schichtenstab
     int_art = 1;                         // Schichtenstab: Integration entlang des Stabes, 0 = Gauss, 1 = Lobatto
     n_int = 3;                           // Schichtenstab: Anzahl Stützstellen
+    qs_umgekehrt = false;                // Schichtenstab mit veränderlichem Querschnitt: Ende des Querschnitts am Stabanfang
+    bewehrung: TBewehrungZuordnung[] = [];   // Schichtenstab: zugeordnete Bewehrungssätze
 
     index2 = -1;
     name_querschnitt = ''
@@ -202,6 +205,13 @@ export class TCAD_Stab extends TCAD_Element {
     set_integration(art: number, n: number) {
         this.int_art = art;
         this.n_int = n;
+    }
+
+    //―――――――――――――――――――――――――――――――――――――――――――――
+    set_schicht_daten(umgekehrt: boolean, bewehrung: TBewehrungZuordnung[] | null) {
+        // bewehrung null: Zuordnungen nicht ändern
+        this.qs_umgekehrt = umgekehrt;
+        if (bewehrung) this.bewehrung = bewehrung.map((z) => ({ ...z }));
     }
 
     //―――――――――――――――――――――――――――――――――――――――――――――

@@ -201,6 +201,7 @@ export function copy_selected(dx0: number, dz0: number) {
                         stab_obj.stabTyp = (obj as TCAD_Stab).stabTyp;
                         stab_obj.int_art = (obj as TCAD_Stab).int_art;
                         stab_obj.n_int = (obj as TCAD_Stab).n_int;
+                        stab_obj.set_schicht_daten((obj as TCAD_Stab).qs_umgekehrt, (obj as TCAD_Stab).bewehrung);
                         stab_obj.nTeil = (obj as TCAD_Stab).nTeil;
 
                         if (copy_eload) {
@@ -1054,6 +1055,7 @@ function showDialog_stab_eigenschaften_selektiert(nur_gelenke = false) {
     el.setNTeil(stab.nTeil);
     el.set_stabtyp(stab.get_stabtyp());
     el.set_integration(stab.int_art, stab.n_int);
+    el.set_schicht_daten(stab.qs_umgekehrt, stab.bewehrung, true);
 
     const dlg = el.shadowRoot?.getElementById("dialog_stabeigenschaften") as HTMLDialogElement;
     dlg.addEventListener("close", dialog_stab_eigenschaften_closed, { once: true });
@@ -1078,6 +1080,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
         const nTeil = el.getNTeil();
         const stab_typ = el.get_stabtyp();
         const int = el.get_integration();
+        const schicht = el.get_schicht_daten();
 
         if (nur_gelenke_aendern) {
             fuer_selektierte_staebe((stab) => {
@@ -1097,6 +1100,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
             stab.set_starrE(starr_e);
             stab.set_stabtyp(stab_typ);
             stab.set_integration(int.art, int.n);
+            stab.set_schicht_daten(schicht.umgekehrt, schicht.bewehrung);   // Bewehrung nur, wenn in der Tabelle geändert
             stab.set_gelenke([...gelenke]);
             stab.set_federn([...federn]);
         });

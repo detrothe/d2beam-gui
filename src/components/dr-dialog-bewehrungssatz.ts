@@ -58,6 +58,11 @@ export class drDialogBewehrungssatz extends LitElement {
 
    private get tabelle(): any { return this.shadowRoot?.getElementById('id_bw_tabelle'); }
 
+   firstUpdated() {
+      // Bezug der Lage: z̄ von der Oberkante oder von der Unterkante (bei Voute bleibt die Lage unten am Rand)
+      this.tabelle?.set_auswahl(5, [{ wert: 'o', text: msg('von oben') }, { wert: 'u', text: msg('von unten') }]);
+   }
+
    //----------------------------------------------------------------------------------------------
    oeffnen(vorhanden: TBewehrungssatz | null, name_neu: string, name_pruefen: (name: string) => boolean): Promise<TBewehrungssatz | null> {
       this.b = vorhanden ? structuredClone(vorhanden) : bewehrungssatz_standard(name_neu);
@@ -66,7 +71,7 @@ export class drDialogBewehrungssatz extends LitElement {
       const t = this.tabelle;
       t.setAttribute('nzeilen', String(this.b.lagen.length));
       const s = (v: number | null) => (v === null ? '' : String(Math.round(v * 1e4) / 1e4));
-      this.b.lagen.forEach((l, i) => { t.set_wert(i + 1, 1, s(l.n)); t.set_wert(i + 1, 2, s(l.d)); t.set_wert(i + 1, 3, s(l.As)); t.set_wert(i + 1, 4, s(l.z)); });
+      this.b.lagen.forEach((l, i) => { t.set_wert(i + 1, 1, s(l.n)); t.set_wert(i + 1, 2, s(l.d)); t.set_wert(i + 1, 3, s(l.As)); t.set_wert(i + 1, 4, s(l.z)); t.set_wert(i + 1, 5, l.bezug ?? 'o'); });
       t.clear_undo?.();
       (this.shadowRoot?.getElementById('dialog') as HTMLDialogElement).showModal();
       return new Promise((r) => (this.fertig = r));
@@ -93,7 +98,7 @@ export class drDialogBewehrungssatz extends LitElement {
          const n = zahl(t.get_wert(i, 1)), d = zahl(t.get_wert(i, 2));
          let As = zahl(t.get_wert(i, 3)) ?? NaN;
          if (n !== null && d !== null && n > 0 && d > 0) As = as_aus_n_d(n, d);
-         lagen.push({ n, d, As, z: zahl(t.get_wert(i, 4)) ?? NaN });
+         lagen.push({ n, d, As, z: zahl(t.get_wert(i, 4)) ?? NaN, bezug: t.get_wert(i, 5) === 'u' ? 'u' : 'o' });
       }
       this.b = { ...this.b, lagen };
    }
@@ -154,15 +159,15 @@ export class drDialogBewehrungssatz extends LitElement {
 
          ${this.stahl_auswahl()}
 
-         <dr-tabelle id="id_bw_tabelle" nzeilen="1" nspalten="4"
-            columns='["No", "n", "Ø [mm]", "A<sub>s</sub> [cm²]", "z̄ [cm]"]' typs='["-", "number", "number", "number", "number"]'
-            colwidth='["3","4","5","6","6"]' allow_delete_row allow_insert_row
+         <dr-tabelle id="id_bw_tabelle" nzeilen="1" nspalten="5"
+            columns=${JSON.stringify(['No', 'n', 'Ø [mm]', 'A<sub>s</sub> [cm²]', 'z̄ [cm]', msg('Bezug')])} typs='["-", "number", "number", "number", "number", "auswahl"]'
+            colwidth='["3","4","5","6","6","8"]' allow_delete_row allow_insert_row
             @rows-changed=${() => this.tabelle_lesen()} @input=${this.input_geaendert}
             @zelle-geaendert=${this.zelle_geaendert}></dr-tabelle>
 
          <p>${msg('Summe')} A<sub>s</sub> = ${summe.toFixed(2)} cm²</p>
          <p class="fehler">${fehler}</p>
-         <p class="hinweis">${msg('Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante des Querschnitts. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.')}</p>
+         <p class="hinweis">${msg('Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.')}</p>
 
          <sl-button @click=${() => this.schliessen(true)} ?disabled=${fehler !== ''}>${msg('ok')}</sl-button>
          <sl-button @click=${() => this.schliessen(false)}>${msg('Abbrechen')}</sl-button>

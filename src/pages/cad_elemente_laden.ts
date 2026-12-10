@@ -48,6 +48,8 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
                 const int = default_integration(obj.stabTyp);
                 obj.int_art = elements[i].int_art ?? int.art;
                 obj.n_int = elements[i].n_int ?? int.n;
+                obj.qs_umgekehrt = elements[i].qs_umgekehrt ?? false;
+                obj.bewehrung = (elements[i].bewehrung ?? []).map((z: any) => ({ ...z }));
             }
 
             list.append(obj);

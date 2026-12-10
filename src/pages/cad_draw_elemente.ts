@@ -1,5 +1,6 @@
 import Two, { BoundingBox } from 'two.js'
 import { ist_schichtenstab } from './stabtypen';
+import { satz_seite, zuordnung_bereich } from './schichtquerschnitt';
 
 import { System, STABWERK, TMass, maxBettung, set_maxBettung } from './rechnen'
 
@@ -105,6 +106,8 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
     line2.linewidth = 1 / devicePixelRatio;
     line2.dashes = [10, 4];
     group.add(line2);
+
+    if (ist_schichtenstab(obj.stabTyp) && obj.bewehrung?.length) group.add(draw_bewehrung(obj, tr, x1, z1, sinus, cosinus, dsl));
 
 
     // mit Stab-ID wie im Tab Ergebnisse: ID im Kreis auf der Stabmitte, Querschnittsname daneben
@@ -1645,5 +1648,34 @@ export function draw_BoundingClientRect(rect: BoundingBox) {
     flaeche.opacity = opacity
     group.add(flaeche)
 
+    return group;
+}
+//-------------------------------------------------------------------------------------------------------
+function draw_bewehrung(obj: TCAD_Stab, tr: CTrans, x1: number, z1: number, sinus: number, cosinus: number, dsl: number) {
+    //-------------------------------------------------------------------------------------------------------
+    // Schichtenstab: zugeordnete Bewehrungssätze als Linien parallel zum Stab an der Seite ihrer Lage
+    // (unten = Seite der gestrichelten Faser), mit Namen; mehrere auf einer Seite nach außen gestaffelt
+    const group = new Two.Group();
+    const L = dsl - obj.aL - obj.aR;                       // elastischer Stabteil
+    const anzahl = { o: 0, u: 0 };
+    for (const z of obj.bewehrung) {
+        const [xa, xe] = zuordnung_bereich(z, L);
+        if (xe <= xa) continue;
+        const seite = satz_seite(z.satz, obj.name_querschnitt);
+        const off = ((seite === 'u' ? 1 : -1) * (7 + 4 * anzahl[seite]++)) / devicePixelRatio;
+        const px = (x: number) => tr.xPix(x1 + cosinus * (obj.aL + x)) - sinus * off;
+        const pz = (x: number) => tr.zPix(z1 + sinus * (obj.aL + x)) + cosinus * off;
+        const line = new Two.Line(px(xa), pz(xa), px(xe), pz(xe));
+        line.linewidth = 2 / devicePixelRatio;
+        line.stroke = '#0060c0';
+        group.add(line);
+        const ot = ((seite === 'u' ? 1 : -1) * 16) / devicePixelRatio;   // Name weiter außen, oben neben dem Querschnittsnamen
+        const t = new Two.Text(z.satz, (px(xa) + px(xe)) / 2 - sinus * ot, (pz(xa) + pz(xe)) / 2 + cosinus * ot, style_txt);
+        t.fill = '#0060c0';
+        t.alignment = 'center';
+        t.baseline = 'middle';
+        t.rotation = Math.atan2(sinus, cosinus);
+        group.add(t);
+    }
     return group;
 }

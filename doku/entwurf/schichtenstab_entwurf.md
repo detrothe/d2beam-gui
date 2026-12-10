@@ -350,6 +350,12 @@ Alles im vorhandenen Aufbau, kein neuer Tab:
   Zuordnungen (Satz, $x_a$, $x_e$, Bezug) zum Ändern und Löschen, statt einer großen Übersichtstabelle.
 - Die Querschnittsauswahl im Dialog Stab-Eigenschaften und in der Box im Tab System zeigt bei einem Schichtenstab
   nur Schichtenquerschnitte, bei den anderen Stabtypen nur die übrigen.
+- **Umgesetzt (10. Dezember 2026):** Die Zuordnung ist eine Tabelle (dr-tabelle) im Dialog Stab-Eigenschaften:
+  Satz, $x_a$, $x_e$ (leer = bis zum Ende), gemessen ab Stabanfang/Stabende, verankert a/e. Mit mehreren selektierten
+  Stäben zeigt sie die Zuordnungen des ersten Stabes und überträgt sie nur, wenn die Tabelle geändert wurde. Dort
+  steht auch der Schalter „Querschnitt umgekehrt“ für veränderliche Querschnitte. Gezeichnet wird blau an der Seite,
+  auf der der Schwerpunkt der Lagen liegt (unten = Seite der gestrichelten Faser). Ein eigener Dialog „Bewehrung
+  zuordnen“ und das Ausblenden in der Zeichnung fehlen noch.
 
 # Element
 

@@ -52,10 +52,11 @@ export function stabtyp_optionen(select: HTMLSelectElement, system: number, wert
 }
 
 //------------------------------------------------------------------------------------------------
-export function min_int_punkte(typ: number, art: number): number {
+export function min_int_punkte(typ: number, art: number, veraenderlich = false): number {
     // Mindestzahl der Stützstellen, damit K bei linearem Material und konstantem Querschnitt exakt integriert wird:
     // Integrand B^T E B vom Grad 2p; Gauss exakt bis 2n−1 → n = p+1, Lobatto bis 2n−3 → n = p+2
-    const p = schicht_grad(typ);
+    // veränderlicher Querschnitt (Voute): Integrand bis zu 4 Grad höher (I ∼ b h³, b und h linear) → 2 Punkte mehr
+    const p = schicht_grad(typ) + (veraenderlich ? 2 : 0);
     return art === INT_GAUSS ? p + 1 : p + 2;
 }
 

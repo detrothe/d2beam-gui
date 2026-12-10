@@ -82,6 +82,17 @@ function staebe_mit_querschnitt(name: string): TCAD_Stab[] {
     return staebe;
 }
 
+//------------------------------------------------------------------------------------------------
+function staebe_mit_bewehrung(name: string): TCAD_Stab[] {
+    //------------------------------------------------------------------------------------------------
+    const staebe: TCAD_Stab[] = [];
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Stab;
+        if (obj.elTyp === CAD_STAB && (obj.bewehrung ?? []).some((z) => z.satz === name)) staebe.push(obj);
+    }
+    return staebe;
+}
+
 function name_frei(ausser: string | null) {
     return (name: string) => schicht_name_frei(name, ausser, querschnittset.map((q) => q.name));
 }
@@ -159,15 +170,24 @@ async function bewehrungssatz_bearbeiten(name: string) {
     const b = await dlg.oeffnen(bewehrungssaetze[i], name,
         (n) => n.trim() !== '' && !bewehrungssaetze.some((x) => x.name === n && x.name !== name));
     if (!b) return;
+    if (b.name !== name) {
+        for (const st of staebe_mit_bewehrung(name)) for (const z of st.bewehrung) if (z.satz === name) z.satz = b.name;
+    }
     bewehrungssaetze[i] = b;
     berechnungErforderlich(true);
     schicht_querschnitte_anzeigen();
+    init_cad(2);   // Namen der Bewehrung im System neu zeichnen
 }
 
 //------------------------------------------------------------------------------------------------
 async function bewehrungssatz_loeschen(name: string) {
     //------------------------------------------------------------------------------------------------
-    // TODO: sobald es Zuordnungen auf Stäbe gibt, wie beim Querschnitt prüfen
+    const staebe = staebe_mit_bewehrung(name);
+    if (staebe.length > 0) {
+        const ids = staebe.map((s) => s.ID).join(', ');
+        alertdialog('ok', msg(str`Der Bewehrungssatz ${name} liegt noch auf Stab ${ids} und kann nicht gelöscht werden.`));
+        return;
+    }
     const i = bewehrungssaetze.findIndex((b) => b.name === name);
     if (i >= 0) bewehrungssaetze.splice(i, 1);
     berechnungErforderlich(true);
