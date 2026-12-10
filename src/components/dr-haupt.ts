@@ -583,6 +583,8 @@ export class drHaupt extends LitElement {
         <p>
           &nbsp;&nbsp;
           <sl-button id="open-dialog_rechteck" @click="${click_neuer_querschnitt_rechteck}">${msg('neuer Querschnitt')}</sl-button>
+          <sl-button id="open-dialog_schicht" class="nur_schicht" style="display:none" disabled
+            title=${msg('Schichtenquerschnitt für Schichtenstäbe (in Arbeit)')}>${msg('neuer Schichtenquerschnitt')}</sl-button>
           <br /><br />
         </p>
         <sl-tree class="custom-icons">
@@ -591,7 +593,16 @@ export class drHaupt extends LitElement {
             ${msg('Linear elastisch Querschnittswerte')}
           </sl-tree-item>
 
+          <sl-tree-item id="id_tree_SQ" class="nur_schicht" style="display:none" expanded>
+            ${msg('Schichtenquerschnitte')}
+          </sl-tree-item>
+
         </sl-tree>
+
+        <div class="nur_schicht" style="display:none">
+          <h3 class="abschnitt">${msg('Bewehrungssätze')}</h3>
+          <p>${msg('Bewehrungssätze für Schichtenstäbe sind in Arbeit.')}</p>
+        </div>
 
         <h3 class="abschnitt">${msg('Federn')}</h3>
         <dr-federkennlinien id="id_federkennlinien"></dr-federkennlinien>

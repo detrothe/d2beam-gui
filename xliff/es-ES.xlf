@@ -4821,6 +4821,26 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
   <target>Barra por capas „4b“ (u x³, w x⁷)</target>
 </trans-unit>
+<trans-unit id="s453d2a525e4a3efc">
+  <source>Schichtenquerschnitt für Schichtenstäbe (in Arbeit)</source>
+  <target>Sección por capas para barras por capas (en desarrollo)</target>
+</trans-unit>
+<trans-unit id="s0787c25a607cfdeb">
+  <source>neuer Schichtenquerschnitt</source>
+  <target>nueva sección por capas</target>
+</trans-unit>
+<trans-unit id="s97dab83b5862083d">
+  <source>Schichtenquerschnitte</source>
+  <target>Secciones por capas</target>
+</trans-unit>
+<trans-unit id="s9018896562015d3d">
+  <source>Bewehrungssätze</source>
+  <target>Conjuntos de armadura</target>
+</trans-unit>
+<trans-unit id="sb363c24a6d875bfe">
+  <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
+  <target>Los conjuntos de armadura para barras por capas están en desarrollo.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

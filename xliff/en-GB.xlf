@@ -4820,6 +4820,26 @@ The file is saved in the default download folder</target>
   <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
   <target>Layered beam „4b“ (u x³, w x⁷)</target>
 </trans-unit>
+<trans-unit id="s453d2a525e4a3efc">
+  <source>Schichtenquerschnitt für Schichtenstäbe (in Arbeit)</source>
+  <target>Layered cross-section for layered beams (in progress)</target>
+</trans-unit>
+<trans-unit id="s0787c25a607cfdeb">
+  <source>neuer Schichtenquerschnitt</source>
+  <target>new layered cross-section</target>
+</trans-unit>
+<trans-unit id="s97dab83b5862083d">
+  <source>Schichtenquerschnitte</source>
+  <target>Layered cross-sections</target>
+</trans-unit>
+<trans-unit id="s9018896562015d3d">
+  <source>Bewehrungssätze</source>
+  <target>Reinforcement sets</target>
+</trans-unit>
+<trans-unit id="sb363c24a6d875bfe">
+  <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
+  <target>Reinforcement sets for layered beams are in progress.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

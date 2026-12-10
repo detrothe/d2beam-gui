@@ -45,6 +45,7 @@ import {
 import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Element, TCAD_Knotenmasse, TCAD_Knotenverformung, stab_ID_counter_setzen } from './CCAD_element';
 import { Group } from 'two.js/src/group';
 import { default_querschnitt, set_default_querschnitt } from './querschnitte';
+import { schicht_sichtbarkeit } from './schicht_eingabe';
 import { drDialogKnoten } from '../components/dr-dialog_knoten';
 import { drDialogMessen } from '../components/dr-dialog_messen';
 import { add_bemassung, drawBemassung, drawBemassung_band, recalc_abstand, TCAD_Bemassung } from './cad_bemassung';
@@ -656,6 +657,8 @@ export function init_two_cad(svg_id = 'artboard_cad') {
 //--------------------------------------------------------------------------------------------------- i n i t _ c a d
 
 export function init_cad(flag: number) {
+
+   schicht_sichtbarkeit();   // Eingabe zum Schichtenstab nur, wenn er im Spiel ist (nach Laden, Stab-Dialog, Undo)
 
 
    //let startTime = performance.now();

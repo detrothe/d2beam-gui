@@ -4820,6 +4820,26 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
   <target>Asta a strati «4b» (u x³, w x⁷)</target>
 </trans-unit>
+<trans-unit id="s453d2a525e4a3efc">
+  <source>Schichtenquerschnitt für Schichtenstäbe (in Arbeit)</source>
+  <target>Sezione a strati per aste a strati (in sviluppo)</target>
+</trans-unit>
+<trans-unit id="s0787c25a607cfdeb">
+  <source>neuer Schichtenquerschnitt</source>
+  <target>nuova sezione a strati</target>
+</trans-unit>
+<trans-unit id="s97dab83b5862083d">
+  <source>Schichtenquerschnitte</source>
+  <target>Sezioni a strati</target>
+</trans-unit>
+<trans-unit id="s9018896562015d3d">
+  <source>Bewehrungssätze</source>
+  <target>Set di armatura</target>
+</trans-unit>
+<trans-unit id="sb363c24a6d875bfe">
+  <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
+  <target>I set di armatura per aste a strati sono in sviluppo.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

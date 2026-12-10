@@ -7,6 +7,7 @@
 // Die gespeicherte Position bleibt dabei erhalten.
 
 import { msg } from '@lit/localize';
+import { schicht_sichtbarkeit } from './schicht_eingabe';
 import { default_stabtyp, set_default_stabtyp, stabtyp_optionen } from './stabtypen';
 
 type TPos = { x: number; y: number } | null;    // null = Standardstelle
@@ -34,7 +35,7 @@ export function cad_boxen_erzeugen(querschnitt_select: HTMLSelectElement) {
     stabtyp_select.className = 'btn';
     stabtyp_select.id = 'id_stabtyp_default';
     stabtyp_optionen(stabtyp_select, system_aktuell, default_stabtyp);
-    stabtyp_select.addEventListener('change', () => set_default_stabtyp(Number(stabtyp_select!.value)));
+    stabtyp_select.addEventListener('change', () => { set_default_stabtyp(Number(stabtyp_select!.value)); schicht_sichtbarkeit(); });
 
     box_erzeugen(cad, 'querschnitt', querschnitt_select);
     box_erzeugen(cad, 'stabtyp', stabtyp_select);
@@ -150,6 +151,7 @@ export function cad_boxen_default_stabtyp(typ: number) {
     //------------------------------------------------------------------------------------------------
     set_default_stabtyp(typ);
     if (stabtyp_select) stabtyp_select.value = String(default_stabtyp);
+    schicht_sichtbarkeit();
 }
 
 //------------------------------------------------------------------------------------------------

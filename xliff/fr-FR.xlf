@@ -4820,6 +4820,26 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
   <target>Barre multicouche « 4b » (u x³, w x⁷)</target>
 </trans-unit>
+<trans-unit id="s453d2a525e4a3efc">
+  <source>Schichtenquerschnitt für Schichtenstäbe (in Arbeit)</source>
+  <target>Section multicouche pour barres multicouches (en cours)</target>
+</trans-unit>
+<trans-unit id="s0787c25a607cfdeb">
+  <source>neuer Schichtenquerschnitt</source>
+  <target>nouvelle section multicouche</target>
+</trans-unit>
+<trans-unit id="s97dab83b5862083d">
+  <source>Schichtenquerschnitte</source>
+  <target>Sections multicouches</target>
+</trans-unit>
+<trans-unit id="s9018896562015d3d">
+  <source>Bewehrungssätze</source>
+  <target>Jeux d'armatures</target>
+</trans-unit>
+<trans-unit id="sb363c24a6d875bfe">
+  <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
+  <target>Les jeux d'armatures pour barres multicouches sont en cours de développement.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
