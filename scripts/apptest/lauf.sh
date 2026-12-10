@@ -1,30 +1,62 @@
 #!/bin/bash
-# App-Test: startet vite (Port 5199) und Chrome headless (Port 9333), lädt alle Modelle aus modelle/
-# per simuliertem Drop, rechnet und schreibt die Ausgabe nach ergebnisse/<name>/.
+# App-Test: startet vite (Port 5199) und J Chrome-Instanzen headless (Ports 9333 …), verteilt die Modelle aus
+# modelle/ auf die Instanzen, lädt sie per simuliertem Drop, rechnet und schreibt die Ausgabe nach
+# ergebnisse/<name>/.
 #
 # Aufruf (aus dem Repo, außerhalb einer Sandbox, da Chrome Sockets braucht):
 #   python3 scripts/apptest/modelle.py
 #   scripts/apptest/lauf.sh neu            # alle Modelle
 #   scripts/apptest/lauf.sh neu 't3*'      # nur bestimmte Modelle
+#   J=1 scripts/apptest/lauf.sh neu        # nacheinander (Standard: halbe Zahl der Prozessoren)
 #   python3 scripts/apptest/pruefen.py neu
+#
+# Je Instanz ein eigenes Profil (eigener localStorage) und nur ein Tab im Vordergrund, damit Timer nicht
+# gedrosselt werden. Der Runner wartet feste Zeiten; bei voller Last kann eine lange Rechnung die Wartezeit
+# überschreiten, dann J verkleinern.
 set -e
 HIER=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HIER/../.." && pwd)
 NAME=${1:-neu}
 MUSTER=${2:-'t*.d2beam'}
+J=${J:-$(( ($(nproc) + 1) / 2 ))}
 OUT=$HIER/ergebnisse/$NAME; mkdir -p "$OUT"
 cd "$REPO"
+shopt -s nullglob
+DATEIEN=("$HIER"/modelle/$MUSTER)
+N=${#DATEIEN[@]}
+[ "$N" -eq 0 ] && { echo "keine Modelle zu $MUSTER"; exit 1; }
+[ "$J" -gt "$N" ] && J=$N
+[ "$J" -lt 1 ] && J=1
+echo "$N Modelle, $J parallel"
 # vite direkt starten (nicht über npx), damit kill am Ende den Server selbst trifft;
 # --bypass-lock: läuft parallel zu einem eigenen „npm run dev“
 "$REPO/node_modules/.bin/vite" --port 5199 --strictPort --bypass-lock > "$OUT/vite.log" 2>&1 &
-VPID=$!
-google-chrome --headless=new --remote-debugging-port=9333 --user-data-dir="$HIER/ergebnisse/chrome-profil" \
-  --no-first-run about:blank > "$OUT/chrome.log" 2>&1 &
-CPID=$!
-for i in $(seq 1 30); do
-  curl -s http://127.0.0.1:9333/json/version >/dev/null 2>&1 && curl -s http://localhost:5199/ >/dev/null 2>&1 && break
+PIDS=($!)
+for ((i = 0; i < J; i++)); do
+  google-chrome --headless=new --remote-debugging-port=$((9333 + i)) \
+    --user-data-dir="$HIER/ergebnisse/chrome-profil-$i" \
+    --no-first-run about:blank > "$OUT/chrome-$i.log" 2>&1 &
+  PIDS+=($!)
+done
+aufraeumen() { kill "${PIDS[@]}" 2>/dev/null || true; wait 2>/dev/null || true; }
+trap aufraeumen EXIT
+for t in $(seq 1 30); do
+  bereit=1
+  curl -s http://localhost:5199/ >/dev/null 2>&1 || bereit=0
+  for ((i = 0; i < J; i++)); do
+    curl -s http://127.0.0.1:$((9333 + i))/json/version >/dev/null 2>&1 || bereit=0
+  done
+  [ $bereit -eq 1 ] && break
   sleep 1
 done
-node "$HIER/runner.mjs" 9333 "$OUT" "$HIER"/modelle/$MUSTER || true
-kill $CPID $VPID 2>/dev/null || true
-wait 2>/dev/null || true
+# vite einmal vorwärmen (Module transformieren), damit nicht alle Instanzen gleichzeitig darauf warten
+curl -s http://localhost:5199/src/pages/haupt.ts >/dev/null 2>&1 || true
+# Modelle reihum verteilen (benachbarte Modelle sind oft ähnlich aufwendig)
+RUNNER=()
+for ((i = 0; i < J; i++)); do
+  TEIL=()
+  for ((k = i; k < N; k += J)); do TEIL+=("${DATEIEN[$k]}"); done
+  node "$HIER/runner.mjs" $((9333 + i)) "$OUT" "${TEIL[@]}" &
+  RUNNER+=($!)
+done
+for p in "${RUNNER[@]}"; do wait "$p" || true; done

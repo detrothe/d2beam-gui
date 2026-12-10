@@ -10,7 +10,10 @@ scripts/apptest/lauf.sh neu 't3*'           # nur einzelne Modelle
 python3 scripts/apptest/pruefen.py neu      # Soll/Ist-Vergleich
 ```
 
-- `lauf.sh` braucht `google-chrome`, Node ≥ 22 und freie Ports 5199 (vite) und 9333 (Chrome).
+- `lauf.sh` braucht `google-chrome`, Node ≥ 22 und freie Ports 5199 (vite) und 9333 … 9333+J−1 (Chrome).
+- Die Modelle werden auf J Chrome-Instanzen verteilt (Standard: halbe Zahl der Prozessoren, auf 12 Kernen 6;
+  alle 123 Modelle in rund 6 statt 35 Minuten). `J=1 scripts/apptest/lauf.sh neu` rechnet nacheinander. Der
+  Runner wartet feste Zeiten; falls bei voller Last eine lange Rechnung nicht fertig wird, J verkleinern.
   In der Claude-Code-Sandbox nur ohne Sandbox lauffähig (Chrome braucht Sockets).
 - Die Modelle werden per simuliertem Drag & Drop geladen; das automatische Speichern der Eingabe im
   localStorage wird im Testbrowser abgeschaltet.
