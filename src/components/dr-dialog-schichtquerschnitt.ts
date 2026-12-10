@@ -27,18 +27,18 @@ type TMass = { text: string; x: number; z: number; anker?: 'start' | 'middle' | 
 
 function querschnitt_svg(Z: TPolygonZeile[], B: number, H: number, achse: number | null, masse: TMass[] = []) {
    if (Z.length < 2) return html``;
-   const rand = masse.length ? 48 : 6;
+   const rand = masse.length ? 62 : 6;
    const bmax = Math.max(1, ...Z.map((z) => z.b)), h = Math.max(1e-9, Z[Z.length - 1].z - Z[0].z);
    const f = Math.min((B - 2 * rand) / bmax, (H - 2 * rand) / h);
    const x = (b: number) => B / 2 + (b / 2) * f, y = (z: number) => rand + (z - Z[0].z) * f;
    const pkt = [...Z.map((z) => `${x(z.b)},${y(z.z)}`), ...[...Z].reverse().map((z) => `${x(-z.b)},${y(z.z)}`)].join(' ');
    const zs = brutto_werte(Z).zs;
-   return html`<svg width=${B} height=${H} style="background:#fff">
+   return html`<svg class="skizze" width=${B} height=${H}>
       ${svg`<polygon points=${pkt} fill="#ddd" stroke="#333" />
       ${Z.map((z) => svg`<line x1=${x(-z.b)} x2=${x(z.b)} y1=${y(z.z)} y2=${y(z.z)} stroke="#888" stroke-width="0.6" />`)}
       <line x1="0" x2=${B} y1=${y(zs)} y2=${y(zs)} stroke="#333" stroke-dasharray="4 3" />
       ${achse !== null ? svg`<line x1="0" x2=${B} y1=${y(achse)} y2=${y(achse)} stroke="#c0392b" />` : ''}
-      ${masse.map((m) => svg`<text x=${x(m.x)} y=${y(m.z)} font-size="11" text-anchor=${m.anker ?? 'middle'} dominant-baseline="middle" fill="#1a5276">${m.text}</text>`)}`}
+      ${masse.map((m) => svg`<text x=${x(m.x)} y=${y(m.z)} font-size="0.75rem" text-anchor=${m.anker ?? 'middle'} dominant-baseline="middle" fill="#1a5276">${m.text}</text>`)}`}
    </svg>`;
 }
 
@@ -50,17 +50,45 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    @state() generator_offen = false;
    private fertig: ((q: TSchichtQuerschnitt | null) => void) | null = null;
 
+   // wie die anderen Dialoge (z. B. Stab-Eigenschaften): Größen in rem, gerundete Ecken, Farben aus den Variablen
    static styles = css`
-      dialog[open] { width: 40rem; max-width: 95vw; max-height: 92vh; overflow-y: auto; border: thin solid #e7c157; border-radius: 0.375rem;
-         background: light-dark(var(--dialog-open-light, #fffbf0), var(--dialog-open-dark, #222)); }
-      dialog::backdrop { background: hsl(201 50% 40% / 0.5); }
-      input { font-size: 0.95rem; width: 5rem; }
+      h2, p { color: inherit; }
+      input, label { font-size: 1rem; }
+      input { width: 5rem; padding: 0.2rem; border-radius: 4px; border: 1px solid #888; }
       input.name { width: 10rem; }
       input.klein { width: 3.5rem; }
+      input[type='number']::-webkit-inner-spin-button,
+      input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+      input[type='number'] { -moz-appearance: textfield; }
+
+      button, select { font-size: 0.875rem; border-radius: 4px; border-width: 1px; padding: 0.4rem; }
+      @media (prefers-color-scheme: dark) {
+         button, select, input { border-color: #43434a; color: #b6b6be; background-color: #1a1a1e; }
+      }
+      @media (prefers-color-scheme: light) {
+         button, select { border-color: #303030; color: #444; }
+      }
+
+      dialog:not([open]) { display: none; }
+      dialog[open] {
+         width: 40rem; max-width: 95vw; max-height: 90vh; overflow-y: auto;
+         background: light-dark(var(--dialog-open-light), var(--dialog-open-dark));
+         border: thin solid #e7c157; border-radius: 0.375rem; font-size: 1rem;
+      }
+      dialog::backdrop { background: hsl(201 50% 40% / 0.5); }
+
+      /* Kästen wie die Tabellen, Farben einstellbar im Tab ꔷꔷꔷ */
+      .kasten {
+         background-color: var(--table_bg, light-dark(var(--table-bgcolor-light), var(--table-bgcolor-dark)));
+         color: var(--table_fg, black);
+         border-radius: 0.375rem; padding: 0.5rem 0.75rem; margin: 0.5rem 0;
+      }
+      .kasten td { padding: 0.125rem 0.25rem; }
+      .skizze { border-radius: 0.375rem; background: #fff; }
       .zeile { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
       .fehler { color: #c0392b; }
-      fieldset { border: thin solid #bbb; border-radius: 5px; margin: 0.5rem 0; }
-      fieldset td { padding: 1px 4px; }
+      .hinweis { font-size: 0.875rem; }
+      .titel { font-weight: bold; margin: 0 0 0.5rem 0; }
    `;
 
    private get tabelle(): any { return this.shadowRoot?.getElementById('id_sq_tabelle'); }
@@ -131,8 +159,8 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          ...(t ? [{ text: 'b_f = ' + v.bf, x: 0, z: -0.04 * v.h - 4 },
             { text: 'h_f = ' + v.hf, x: -v.bf * 1.06, z: v.hf / 2, anker: 'end' as const }] : []),
       ] : [];
-      return html`<fieldset>
-         <legend>${msg('Querschnitt erzeugen')}</legend>
+      return html`<div class="kasten">
+         <p class="titel">${msg('Querschnitt erzeugen')}</p>
          <p>
             <select @change=${(e: Event) => this.setze_vorlage({ art: (e.target as HTMLSelectElement).value as 'rechteck' | 't' })}>
                <option value="rechteck" ?selected=${!t}>${msg('Rechteck / Trapez')}</option>
@@ -150,11 +178,11 @@ export class drDialogSchichtQuerschnitt extends LitElement {
                ${feld(msg('h gesamt'), 'h', 'cm')}
                ${feld(t ? msg('Teilungen Steg') : msg('Teilungen'), 'n', '', true)}
             </table>
-            ${fehler === '' ? querschnitt_svg(Z, 300, 220, null, masse) : html`<p class="fehler">${fehler}</p>`}
+            ${fehler === '' ? querschnitt_svg(Z, 320, 220, null, masse) : html`<p class="fehler">${fehler}</p>`}
          </div>
          <sl-button size="small" ?disabled=${fehler !== ''} @click=${() => this.tabelle_schreiben(vorlage_zeilen(this.vorlage), true)}>
             ${msg('in die Tabelle übernehmen')}</sl-button>
-      </fieldset>`;
+      </div>`;
    }
 
    //----------------------------------------------------------------------------------------------
@@ -164,7 +192,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       const r = (v: number, n = 1) => v.toFixed(n);
       const achse = w ? (this.q.offset === null ? w.zs : this.q.offset) : null;
       return html`<dialog id="dialog" @cancel=${(e: Event) => { e.preventDefault(); this.schliessen(false); }}>
-         <h3>${msg('Schichtenquerschnitt')}</h3>
+         <h2>${msg('Schichtenquerschnitt')}</h2>
          <p>${msg('Name')}: <input class="name" .value=${this.q.name} @input=${(e: Event) => this.setze({ name: (e.target as HTMLInputElement).value })} /></p>
 
          <p><sl-button size="small" @click=${() => (this.generator_offen = !this.generator_offen)}>
@@ -180,7 +208,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
             ${w ? querschnitt_svg(this.q.zeilen, 160, 200, achse) : ''}
          </div>
          <p class="fehler">${fehler}</p>
-         <p style="font-size:0.85rem">${msg('Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. Die Zeilen sind zugleich die Schichtgrenzen.')}</p>
+         <p class="hinweis">${msg('Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. Die Zeilen sind zugleich die Schichtgrenzen.')}</p>
 
          <p>${msg('Festigkeitsklasse')}:
             <select @change=${(e: Event) => { const k = KLASSEN.find((k) => k[0] === (e.target as HTMLSelectElement).value); this.setze(k ? { klasse: k[0], Ecm: k[1] } : { klasse: '' }); }}>

@@ -3,7 +3,8 @@
 // Jede Box hat links einen Griff (⠿) zum Verschieben, Doppelklick auf den Griff = zurück an die Standardstelle.
 // Die Positionen (px relativ zur Zeichenfläche id_cad) werden in der Eingabedatei gespeichert (cad_boxen) und kommen
 // so auch beim nächsten Programmstart zurück. Passt eine Box auf dem aktuellen Gerät nicht vollständig in die
-// Zeichenfläche (oder liegt sie unter der Buttonleiste), steht sie an der Standardstelle links unter der Buttonleiste.
+// Zeichenfläche oder überdeckt sie die Werkzeugleiste (eigenes div id_cad_group, nicht über die ganze Breite), steht
+// sie an der Standardstelle links unter der Werkzeugleiste. Neben der Leiste darf eine Box bis ganz nach oben.
 // Die gespeicherte Position bleibt dabei erhalten.
 
 import { msg } from '@lit/localize';
@@ -77,7 +78,7 @@ function box_erzeugen(cad: HTMLDivElement, name: TName, inhalt: HTMLElement) {
         const b = grenzen(div);
         if (!b) return;
         const x = Math.min(Math.max(ev.clientX - dx, 0), b.x_max);
-        const y = Math.min(Math.max(ev.clientY - dy, b.y_min), b.y_max);
+        const y = Math.min(Math.max(ev.clientY - dy, 0), b.y_max);
         div.style.left = x + 'px';
         div.style.top = y + 'px';
     });
@@ -85,7 +86,10 @@ function box_erzeugen(cad: HTMLDivElement, name: TName, inhalt: HTMLElement) {
         if (!zieht) return;
         zieht = false;
         if (griff.hasPointerCapture(ev.pointerId)) griff.releasePointerCapture(ev.pointerId);
-        boxen[name].pos = { x: Math.round(div.offsetLeft), y: Math.round(div.offsetTop) };
+        let y = div.offsetTop;
+        const l = leiste_rect();
+        if (l && ueberdeckt(div.offsetLeft, y, div, l)) y = l.y + l.h;   // auf der Werkzeugleiste losgelassen: darunter
+        boxen[name].pos = { x: Math.round(div.offsetLeft), y: Math.round(y) };
         cad_boxen_platzieren();
     };
     griff.addEventListener('pointerup', loslassen);
@@ -97,16 +101,25 @@ function box_erzeugen(cad: HTMLDivElement, name: TName, inhalt: HTMLElement) {
 }
 
 //------------------------------------------------------------------------------------------------
-function grenzen(div: HTMLDivElement): { y_min: number; x_max: number; y_max: number } | null {
+function grenzen(div: HTMLDivElement): { x_max: number; y_max: number } | null {
     //------------------------------------------------------------------------------------------------
-    // erlaubter Bereich für die linke obere Ecke: ganz in id_cad, nicht unter der Buttonleiste
+    // erlaubter Bereich für die linke obere Ecke: ganz in id_cad
     // null = Zeichenfläche (noch) nicht sichtbar, z. B. anderer Tab aktiv
-    const sh = shadow();
-    const cad = sh?.getElementById('id_cad') as HTMLDivElement | null;
-    const leiste = sh?.getElementById('id_cad_group') as HTMLDivElement | null;
+    const cad = shadow()?.getElementById('id_cad') as HTMLDivElement | null;
     if (!cad || cad.clientWidth === 0 || cad.clientHeight === 0) return null;
-    const y_min = leiste ? leiste.offsetHeight : 0;
-    return { y_min, x_max: cad.clientWidth - div.offsetWidth, y_max: cad.clientHeight - div.offsetHeight };
+    return { x_max: cad.clientWidth - div.offsetWidth, y_max: cad.clientHeight - div.offsetHeight };
+}
+
+//------------------------------------------------------------------------------------------------
+function leiste_rect(): { x: number; y: number; w: number; h: number } | null {
+    // Werkzeugleiste relativ zu id_cad
+    const l = shadow()?.getElementById('id_cad_group') as HTMLDivElement | null;
+    if (!l || l.offsetWidth === 0) return null;
+    return { x: l.offsetLeft, y: l.offsetTop, w: l.offsetWidth, h: l.offsetHeight };
+}
+
+function ueberdeckt(x: number, y: number, div: HTMLDivElement, l: { x: number; y: number; w: number; h: number }) {
+    return x < l.x + l.w && x + div.offsetWidth > l.x && y < l.y + l.h && y + div.offsetHeight > l.y;
 }
 
 //------------------------------------------------------------------------------------------------
@@ -123,7 +136,8 @@ export function cad_boxen_platzieren() {
         if (!div || div.style.display === 'none') continue;
         const b = grenzen(div);
         if (!b) return;
-        if (pos && pos.x >= 0 && pos.x <= b.x_max && pos.y >= b.y_min && pos.y <= b.y_max) {
+        const l = leiste_rect();
+        if (pos && pos.x >= 0 && pos.x <= b.x_max && pos.y >= 0 && pos.y <= b.y_max && !(l && ueberdeckt(pos.x, pos.y, div, l))) {
             div.style.left = pos.x + 'px';
             div.style.top = pos.y + 'px';
         } else {
