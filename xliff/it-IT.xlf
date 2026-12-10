@@ -5032,10 +5032,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>über die Stablänge veränderlich</source>
         <target>variabile lungo l'asta</target>
 </trans-unit>
-<trans-unit id="s87fcc49a73f92aa3">
-  <source>Anfang und Ende beziehen sich auf die Stabrichtung; ist ein Stab andersherum gezeichnet, im Dialog Stab-Eigenschaften „Querschnitt umgekehrt“ wählen. Bei leerem offset ist die Bezugsachse die Gerade durch die Schwerpunkte an Anfang und Ende, bei waagerechter Oberseite ist ein fester offset meist natürlicher.</source>
-        <target>Inizio e fine si riferiscono alla direzione dell'asta; se un'asta è disegnata al contrario, scegliere „Sezione invertita“ nel dialogo proprietà asta. Con offset vuoto l'asse di riferimento è la retta passante per i baricentri all'inizio e alla fine; con lato superiore orizzontale un offset fisso è di solito più naturale.</target>
-</trans-unit>
 <trans-unit id="sfc2d9aa53cb6d577">
   <source>Der Bewehrungssatz <x id="0" equiv-text="${name}"/> liegt noch auf Stab <x id="1" equiv-text="${ids}"/> und kann nicht gelöscht werden.</source>
         <target>Il set di armatura <x id="0" equiv-text="${name}"/> è ancora assegnato all'asta <x id="1" equiv-text="${ids}"/> e non può essere eliminato.</target>
@@ -5083,6 +5079,50 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sf36fe9d010a02992">
   <source>Schichtenstab: Dynamik kommt in einer späteren Ausbaustufe</source>
         <target>Asta a strati: la dinamica arriverà in una fase successiva</target>
+</trans-unit>
+<trans-unit id="s758a5a817aeb3828">
+  <source>Wärmedehnzahl Beton</source>
+        <target>Coefficiente di dilatazione termica del calcestruzzo</target>
+</trans-unit>
+<trans-unit id="sdfde9e3002affa32">
+  <source>keine Zahl</source>
+        <target>non è un numero</target>
+</trans-unit>
+<trans-unit id="s8563ef46494db47a">
+  <source>leer: Bezugsachse = ideelle Schwerachse</source>
+        <target>vuoto: asse di riferimento = asse baricentrico ideale</target>
+</trans-unit>
+<trans-unit id="sb0d0d94022078af7">
+  <source>Bezugsachse fest <x id="0" equiv-text="${String(this.q.offset).replace('.', ',')}"/> cm unter der Oberkante</source>
+        <target>Asse di riferimento fisso <x id="0" equiv-text="${String(this.q.offset).replace('.', ',')}"/> cm sotto il lato superiore</target>
+</trans-unit>
+<trans-unit id="s5590a3c99d37c123">
+  <source>Anfang und Ende beziehen sich auf die Stabrichtung; ist ein Stab andersherum gezeichnet, im Dialog Stab-Eigenschaften „Querschnitt umgekehrt“ wählen. Bei leerem Offset ist die Bezugsachse die Gerade durch die Schwerpunkte an Anfang und Ende, bei waagerechter Oberseite ist ein fester Offset meist natürlicher.</source>
+        <target>Inizio e fine si riferiscono alla direzione dell'asta; se un'asta è disegnata al contrario, scegliere „Sezione invertita“ nel dialogo proprietà asta. Con Offset vuoto l'asse di riferimento è la retta passante per i baricentri all'inizio e alla fine; con lato superiore orizzontale un Offset fisso è di solito più naturale.</target>
+</trans-unit>
+<trans-unit id="sc42bcbdc2bd9abe4">
+  <source>Schichtspannungen σ [N/mm²]</source>
+        <target>Tensioni per strati σ [N/mm²]</target>
+</trans-unit>
+<trans-unit id="s499caf477e9de201">
+  <source>Beton an den Schichtgrenzen, Stahl je Bewehrungslage, Zug positiv; z̄ ab Oberkante</source>
+        <target>Calcestruzzo ai limiti degli strati, acciaio per strato di armatura, trazione positiva; z̄ dal lato superiore</target>
+</trans-unit>
+<trans-unit id="scedd75d97978ca36">
+  <source>Voute: z̄ an der ersten Stelle</source>
+        <target>Raccordo: z̄ nella prima posizione</target>
+</trans-unit>
+<trans-unit id="sda44c1038d8c79f5">
+  <source>Abstand von der Oberkante</source>
+        <target>Distanza dal lato superiore</target>
+</trans-unit>
+<trans-unit id="sfa6c697b4e2483ec">
+  <source>Stelle des betragsgrößten Moments</source>
+        <target>Posizione del momento massimo in valore assoluto</target>
+</trans-unit>
+<trans-unit id="sae317b13b7d319bd">
+  <source>Stahl</source>
+        <target>Acciaio</target>
 </trans-unit>
 </body>
 </file>

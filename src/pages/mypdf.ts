@@ -2,6 +2,7 @@ import { komb_name, komb_titel } from './kombination_nl';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
 import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { zv_erg, zeitverlauf } from "./zeitverlauf";
+import { hat_schichtstaebe, schicht_tabellen, SCHICHT_TITEL } from "./ausgabe_schicht";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -1250,6 +1251,9 @@ export async function my_jspdf() {
           }
         }
 
+        //   Schichtenstab: Spannungen je Schicht und Lage
+        yy = pdf_schichtspannungen(iLastfall - 1, !(THIIO_flag === 0 && matprop_flag === 0), yy, links, fs);
+
         //   Schnittgrößen Koppelfedern
 
         if (nelem_koppelfedern > 0) {
@@ -1444,6 +1448,9 @@ export async function my_jspdf() {
               yy = pdf_sg_tabelle(ielem, iKomb - 1 + nlastfaelle, str_Vz, false, yy, links, fs);
             }
           }
+
+          //   Schichtenstab: Spannungen je Schicht und Lage
+          yy = pdf_schichtspannungen(iKomb - 1 + nlastfaelle, false, yy, links, fs);
 
 
           //   Schnittgrößen Koppelfedern
@@ -1886,6 +1893,47 @@ function pdf_knotenfedern(index: number, yy: number, links: number, fs: number):
 
 //----------------------------------------------------------------------------------------------
 // Tabelle der Schnittgrößen und lokalen Verformungen eines Elements mit eingefügten Extremstellen
+function pdf_schichtspannungen(lf_index: number, theorie2: boolean, yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+  // Tabellen wie in der Ausgabe (ausgabe_schicht.ts): Beton an den Schichtgrenzen, Stahl je Lage, σ in N/mm²
+  if (!hat_schichtstaebe()) return yy
+  const tabellen = schicht_tabellen(lf_index, ausgabe_gleichgewichtSG, theorie2)
+  if (tabellen.length === 0) return yy
+  yy = neueZeile(yy, fs, 1);
+  yy = testSeite(yy, fs, 1, 6);
+  doc.setFont("freesans_bold");
+  doc.text(SCHICHT_TITEL(), links, yy);
+  yy = neueZeile(yy, fs, 1);
+  for (const [it, t] of tabellen.entries()) {
+    yy = testSeite(yy, fs, 1, Math.min(t.zeilen.length + 3, 12));
+    if (it > 0) yy = neueZeile(yy, fs, 1);
+    doc.setFont("freesans_bold");
+    doc.text(t.titel, links, yy);
+    yy = neueZeile(yy, fs, 1);
+    const tab = new pdf_table(doc, links, [16, 46, ...t.xs.map(() => 24)]);
+    tab.htmlText("z̄ [cm]", 0, "center", yy);
+    t.xs.forEach((x, k) => tab.htmlText("x = " + myFormat(x, 2, 2) + " m" + (x === t.x_max_M ? " *" : ""), k + 2, "center", yy));
+    doc.setFontSize(fs);
+    doc.setFont("freesans_normal");
+    yy = neueZeile(yy, fs, 1);
+    for (const z of t.zeilen) {
+      tab.htmlText(myFormat(z.zbar, 1, 1), 0, "right", yy, 5);
+      tab.htmlText(z.text, 1, "left", yy, 2);
+      if (z.stahl) doc.setFont("freesans_bold");
+      z.werte.forEach((v, k) => tab.htmlText(myFormat(v, 2, 2), k + 2, "right", yy, 5));
+      if (z.stahl) doc.setFont("freesans_normal");
+      yy = neueZeile(yy, fs, 1);
+    }
+    if (t.x_max_M !== null) {
+      doc.setFontSize(fs - 1);
+      doc.text("* " + msg('Stelle des betragsgrößten Moments'), links, yy);
+      doc.setFontSize(fs);
+      yy = neueZeile(yy, fs, 1);
+    }
+  }
+  return yy
+}
+
 function pdf_sg_tabelle(ielem: number, lf_index: number, str_Vz: string, theorie2: boolean, yy: number, links: number, fs: number): number {
   //--------------------------------------------------------------------------------------------
 

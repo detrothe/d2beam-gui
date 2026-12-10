@@ -14,7 +14,7 @@ export { ALPHA_T_BETON };
 export const alpha_beton = (q: TSchichtQuerschnitt) => q.alpha_T ?? ALPHA_T_BETON;
 
 // Bewehrungslage eines Teilelements: Lage aus dem Satz, Fläche und E-Modul des Stahls
-export interface TSchichtLage { lage: TBewehrungsLage; As: number; Es: number; alphaT?: number }   // As [cm²], Es [MN/m²], α_T [1/K]
+export interface TSchichtLage { lage: TBewehrungsLage; As: number; Es: number; alphaT?: number; satz?: string }   // As [cm²], Es [MN/m²], α_T [1/K]
 
 // Daten eines Teilelements (gesetzt in cad_rechnen, gelesen von CSchichtStab)
 export interface TSchichtElement {
@@ -108,7 +108,8 @@ export interface TSchichtSpannungen {
     zo: number; zu: number;          // Ober- und Unterkante (zo < 0 < zu, wenn die Achse im Querschnitt liegt)
     so: number; su: number;          // Beton oben und unten
     eps0: number; kappa: number;     // Gesamtdehnung in der Bezugsachse, Krümmung [1/m]
-    stahl: { z: number; s: number; As: number }[];   // As [cm²]
+    stahl: { z: number; zbar: number; s: number; As: number; satz: string }[];   // As [cm²], z̄ [cm] ab Oberkante
+    zeilen: { z: number; zbar: number; b: number; s: number }[];   // Polygonzeilen: z [m], z̄ [cm], b [m], σ Beton
 }
 
 export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: number, To = 0, Tu = 0): TSchichtSpannungen {
@@ -124,10 +125,14 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
     const zo = (Z[0].z - zr) / 100, zu = (Z[Z.length - 1].z - zr) / 100;
     const stahl = sd.lagen.map((l) => {
         const zbar = lage_z(l.lage, Z), z = (zbar - zr) / 100;
-        return { z, s: l.Es * (eps0 + z * kappa - (l.alphaT ?? ALPHA_T_STAHL) * T(zbar)), As: l.As };
+        return { z, zbar, s: l.Es * (eps0 + z * kappa - (l.alphaT ?? ALPHA_T_STAHL) * T(zbar)), As: l.As, satz: l.satz ?? '' };
     });
     return {
         zo, zu, so: Ec * (eps0 + zo * kappa - ac * To), su: Ec * (eps0 + zu * kappa - ac * Tu), eps0, kappa, stahl,
+        zeilen: Z.map((r) => {
+            const z = (r.z - zr) / 100;
+            return { z, zbar: r.z, b: r.b / 100, s: Ec * (eps0 + z * kappa - ac * T(r.z)) };
+        }),
     };
 }
 
@@ -159,7 +164,7 @@ export function lagen_im_bereich(bewehrung: TBewehrungZuordnung[], L: number, x0
         if (!satz) continue;
         const [a, e] = zuordnung_bereich(z, L);
         if (a > x0 + tol || e < x1 - tol) continue;
-        for (const l of satz.lagen) if (l.As > 0) erg.push({ lage: l, As: l.As, Es: satz.Es > 0 ? satz.Es : ES_DEFAULT, alphaT: satz.alpha_T ?? ALPHA_T_STAHL });
+        for (const l of satz.lagen) if (l.As > 0) erg.push({ lage: l, As: l.As, Es: satz.Es > 0 ? satz.Es : ES_DEFAULT, alphaT: satz.alpha_T ?? ALPHA_T_STAHL, satz: satz.name });
     }
     return erg;
 }

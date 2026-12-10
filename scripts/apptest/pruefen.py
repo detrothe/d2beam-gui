@@ -1320,7 +1320,7 @@ for _name, _text, _soll, _tol, _f in (
         ('t35d_schicht_zulage', 'M Feldmitte, Element 1.2 [kNm]', 65.25, 0.01, lambda z: sg_element(z, '1.2', 1.0)[3]),
         ('t35d_schicht_zulage', 'w Feldmitte, Element 1.2 [mm]', 1.278, 0.002, lambda z: sg_element(z, '1.2', 1.0)[5]),
         ('t35d_schicht_zulage', 'Anzahl Teilelemente (Teilung an der Zulage)', 3.0, 0.0,
-         lambda z: float(sum(1 for x in z if x.startswith('## Element 1.')))),
+         lambda z: float(sum(1 for r in tabelle(z, 'Stabelemente') if r[0].startswith('1.')))),
         ('t35e_schicht_kragarm', 'w Kragarmende [mm]', 50 * 27 / 3 / 178200 * 1000, 0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]),
         ('t35e_schicht_kragarm', 'M Einspannung [kNm]', -150.0, 0.01, lambda z: zeile_bei(schnittgroessen(z), 0.0)[3]),
         ('t35f_schicht_temperatur', 'w Feldmitte = α ΔT L²/(8 h) [mm]', 1.5, 0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]),
@@ -1358,6 +1358,15 @@ for _name, _text, _soll, _tol, _f in (
         ('t35o_schicht_temperatur_stahl', 'Umhüllende min σo (K1) [N/mm²]', -0.307, 0.006, lambda z: huelle(z, 'alle Kombinationen', '3,00', 8)[0]),
         ('t35o_schicht_temperatur_stahl', 'Umhüllende max σu (K1) [N/mm²]', 0.716, 0.006, lambda z: huelle(z, 'alle Kombinationen', '3,00', 9)[0])):
     PRUEFUNGEN.append((_name, 'Schichtenstab: ' + _text, _soll, _tol, _f))
+# Tabelle Schichtspannungen (t35c, x = 3 m): Beton oben −3,51, unten 3,35, Stahl n σ(z = 24,3 cm) = 16,85 N/mm²
+for _zeile, _soll in (('0,0', -3.51), ('60,0', 3.35), ('55,0', 16.85)):
+    PRUEFUNGEN.append(('t35c_schicht_bewehrung', f'Tabelle Schichtspannungen z̄ = {_zeile} cm, x = 3 m [N/mm²]', _soll, 0.006,
+                       lambda z, ze=_zeile: zahl([r for r in tabelle(z, 'Schichtspannungen') if r[0].strip() == ze][0][3])))
+# PDF (t35m): Tabelle Schichtspannungen für Lastfall 1 und beide Kombinationen, Stahl in Feldmitte 16,85 bzw. 8,42
+PRUEFUNGEN.append(('t35m_schicht_spannungen', 'PDF: Anzahl Tabellen Schichtspannungen (LF 1, K1, K2)', 3.0, 0.0,
+                   lambda z: float(sum(1 for r in pdf_teil(z) if 'Schichtspannungen' in r))))
+PRUEFUNGEN.append(('t35m_schicht_spannungen', 'PDF: Stahlspannung Feldmitte in den Tabellen [N/mm²]', 16.85 + 16.85 + 8.42, 0.02,
+                   lambda z: sum(zahl(r.split()[-2]) for r in pdf_teil(z) if 'Stahl unten' in r)))
 for _t in ('Bettung ist beim Schichtenstab noch nicht möglich', 'Theorie II. Ordnung kommt in einer späteren Ausbaustufe'):
     PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'Meldung: ' + _t, 1.0, 0.0,
                        lambda z, t=_t: 1.0 if any(t in x for x in z) else 0.0))

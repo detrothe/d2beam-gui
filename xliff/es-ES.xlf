@@ -5033,10 +5033,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>über die Stablänge veränderlich</source>
         <target>variable a lo largo de la barra</target>
 </trans-unit>
-<trans-unit id="s87fcc49a73f92aa3">
-  <source>Anfang und Ende beziehen sich auf die Stabrichtung; ist ein Stab andersherum gezeichnet, im Dialog Stab-Eigenschaften „Querschnitt umgekehrt“ wählen. Bei leerem offset ist die Bezugsachse die Gerade durch die Schwerpunkte an Anfang und Ende, bei waagerechter Oberseite ist ein fester offset meist natürlicher.</source>
-        <target>Inicio y final se refieren a la dirección de la barra; si una barra está dibujada en sentido contrario, elegir „Sección invertida“ en el diálogo de propiedades de barra. Con offset vacío, el eje de referencia es la recta que une los centros de gravedad del inicio y del final; con la cara superior horizontal suele ser más natural un offset fijo.</target>
-</trans-unit>
 <trans-unit id="sfc2d9aa53cb6d577">
   <source>Der Bewehrungssatz <x id="0" equiv-text="${name}"/> liegt noch auf Stab <x id="1" equiv-text="${ids}"/> und kann nicht gelöscht werden.</source>
         <target>El conjunto de armadura <x id="0" equiv-text="${name}"/> todavía está en la barra <x id="1" equiv-text="${ids}"/> y no se puede borrar.</target>
@@ -5084,6 +5080,50 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sf36fe9d010a02992">
   <source>Schichtenstab: Dynamik kommt in einer späteren Ausbaustufe</source>
         <target>Barra por capas: la dinámica llegará en una etapa posterior</target>
+</trans-unit>
+<trans-unit id="s758a5a817aeb3828">
+  <source>Wärmedehnzahl Beton</source>
+        <target>Coeficiente de dilatación térmica del hormigón</target>
+</trans-unit>
+<trans-unit id="sdfde9e3002affa32">
+  <source>keine Zahl</source>
+        <target>no es un número</target>
+</trans-unit>
+<trans-unit id="s8563ef46494db47a">
+  <source>leer: Bezugsachse = ideelle Schwerachse</source>
+        <target>vacío: eje de referencia = eje baricéntrico ideal</target>
+</trans-unit>
+<trans-unit id="sb0d0d94022078af7">
+  <source>Bezugsachse fest <x id="0" equiv-text="${String(this.q.offset).replace('.', ',')}"/> cm unter der Oberkante</source>
+        <target>Eje de referencia fijo <x id="0" equiv-text="${String(this.q.offset).replace('.', ',')}"/> cm bajo la cara superior</target>
+</trans-unit>
+<trans-unit id="s5590a3c99d37c123">
+  <source>Anfang und Ende beziehen sich auf die Stabrichtung; ist ein Stab andersherum gezeichnet, im Dialog Stab-Eigenschaften „Querschnitt umgekehrt“ wählen. Bei leerem Offset ist die Bezugsachse die Gerade durch die Schwerpunkte an Anfang und Ende, bei waagerechter Oberseite ist ein fester Offset meist natürlicher.</source>
+        <target>Inicio y final se refieren a la dirección de la barra; si una barra está dibujada en sentido contrario, elegir „Sección invertida“ en el diálogo de propiedades de barra. Con Offset vacío, el eje de referencia es la recta que une los centros de gravedad del inicio y del final; con la cara superior horizontal suele ser más natural un Offset fijo.</target>
+</trans-unit>
+<trans-unit id="sc42bcbdc2bd9abe4">
+  <source>Schichtspannungen σ [N/mm²]</source>
+        <target>Tensiones por capas σ [N/mm²]</target>
+</trans-unit>
+<trans-unit id="s499caf477e9de201">
+  <source>Beton an den Schichtgrenzen, Stahl je Bewehrungslage, Zug positiv; z̄ ab Oberkante</source>
+        <target>Hormigón en los límites de las capas, acero por capa de armadura, tracción positiva; z̄ desde la cara superior</target>
+</trans-unit>
+<trans-unit id="scedd75d97978ca36">
+  <source>Voute: z̄ an der ersten Stelle</source>
+        <target>Cartela: z̄ en la primera posición</target>
+</trans-unit>
+<trans-unit id="sda44c1038d8c79f5">
+  <source>Abstand von der Oberkante</source>
+        <target>Distancia desde la cara superior</target>
+</trans-unit>
+<trans-unit id="sfa6c697b4e2483ec">
+  <source>Stelle des betragsgrößten Moments</source>
+        <target>Posición del mayor momento en valor absoluto</target>
+</trans-unit>
+<trans-unit id="sae317b13b7d319bd">
+  <source>Stahl</source>
+        <target>Acero</target>
 </trans-unit>
 </body>
 </file>

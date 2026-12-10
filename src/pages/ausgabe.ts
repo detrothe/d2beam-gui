@@ -37,6 +37,7 @@ import {
 
 import { prot_eingabe } from "./prot_eingabe"
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
+import { ausgabe_schichtspannungen } from "./ausgabe_schicht"
 import { dyn_modal, zv_erg, zeitverlauf, type TExtrem, type TZeitfunktion } from "./zeitverlauf"
 
 //---------------------------------------------------------------------------------------------------------------
@@ -728,6 +729,9 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
             }
         }
     }
+
+    // Schichtenstab: Spannungen je Schicht und Lage
+    ausgabe_schichtspannungen(newDiv, iLastfall - 1, ausgabe_gleichgewichtSG, !(THIIO_flag === 0 && matprop_flag === 0))
 
     // Koppelfedern
 
@@ -1660,6 +1664,8 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
             }
         }
 
+        // Schichtenstab: Spannungen je Schicht und Lage
+        ausgabe_schichtspannungen(newDiv, iKomb - 1 + nlastfaelle, ausgabe_gleichgewichtSG, false)
 
         // Koppelfedern
 

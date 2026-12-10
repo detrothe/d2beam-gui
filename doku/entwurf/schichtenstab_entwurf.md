@@ -692,6 +692,10 @@ Damit Modell 3 später nur ergänzt werden muss:
      Maus oder Finger zusätzlich die Bezugsachse und $\sigma_s$ je Lage (gleicher Maßstab). Die Systemlinie ist die
      Bezugsachse (`zso` für den Umriss). Voute und „Querschnitt umgekehrt“: t35i–l gegen
      $\int P(L-x)^2/EI_s\,dx$, Spannungen t35m.
+     Im Spannungsschnitt ist der Querschnittsumriss an der Stelle in die Zeichenebene geklappt (mit Schichtgrenzen;
+     Stahlpfeile höchstens 90 Pixel). Tabelle „Schichtspannungen“ je Teilelement in der Ausgabe und im PDF (Beton an
+     den Schichtgrenzen, Stahl je Lage) an Anfang, Mitte, Ende und an der Stelle des betragsgrößten Moments, je
+     Lastfall und Kombination (`ausgabe_schicht.ts`).
 3. **Th. II. O. und Dynamik:** $\mathbf K_\sigma$ getrennt, Art A (linearisiert, $\alpha_{cr}$) und Art B (von Kármán), Knicklasten, Masse, Eigenformen, Zeitverlauf linear.
 4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
 5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.

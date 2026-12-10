@@ -1116,7 +1116,8 @@ for _n, _v, _umg in (("t35i_schicht_voute", VOUTE_R, False), ("t35j_schicht_vout
 # t35m: wie c mit Kombinationen K1 = 1,0 · LF 1, K2 = 0,5 · LF 1: Spannungen in der Umhüllenden aus dem Schichtenquerschnitt
 m = schicht_modell("t35m", 6, None, (("unten", 0, -1),), kombis=[["K1", "1.0"], ["K2", "0.5"]])
 a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
-m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35m_schicht_spannungen.d2beam")
+m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}
+m.save("t35m_schicht_spannungen.d2beam")
 
 # t35n: nur Schichtenstäbe, keine normalen Querschnitte (Rechnung muss ohne Querschnittsliste laufen); Kragarm L = 7 m,
 #   Schichtenstab 2, q = 5 kN/m + Eigengewicht 4,5 kN/m: M = −9,5 · 49/2 = −232,75 kNm, w = q L⁴/(8 EI) = 16,00 mm

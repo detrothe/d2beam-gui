@@ -1648,11 +1648,12 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     const schicht = element[best] as any
     let ao: number, au: number
     let stahl: { z: number, s: number, As: number }[] = []
+    let umriss: { z: number, b: number }[] = []
     if (typeof schicht.spannungen_bei === 'function') {
         const zl = bau_sg_zeilen(best, lf_index, bau_a, show_gleichgewichtSG, th2)
         const N = zl[i - 1].N + t * (zl[i].N - zl[i - 1].N), M = zl[i - 1].M + t * (zl[i].M - zl[i - 1].M)
         const sp = schicht.spannungen_bei(x, N, M, lf_index)
-        ao = sp.zo; au = sp.zu; so = sp.so; su = sp.su; stahl = sp.stahl
+        ao = sp.zo; au = sp.zu; so = sp.so; su = sp.su; stahl = sp.stahl; umriss = sp.zeilen
     } else {
         const qs = spannung_qs(best)
         if (!qs) { two.update(); return }
@@ -1672,6 +1673,21 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     const sf = spannung_sf
     // Pixelpunkt im Abstand a [m] von der Achse (a > 0 Unterseite) und s [N/mm²] in Achsrichtung
     const P = (a: number, sg: number): [number, number] => [tr.xPix(xs - si * a * hf + co * sg * sf), tr.zPix(zs + co * a * hf + si * sg * sf)]
+    // Schichtenstab: Querschnittsumriss in die Zeichenebene geklappt (Breite in Stabrichtung, wahre Form im Maßstab
+    // der Höhe), mit den Schichtgrenzen, hinter dem Spannungsbild
+    if (umriss.length > 1) {
+        const Q = (a: number, d: number): [number, number] => [tr.xPix(xs - si * a * hf + co * d * hf), tr.zPix(zs + co * a * hf + si * d * hf)]
+        const rand = [...umriss.map((r) => Q(r.z, r.b / 2)), ...[...umriss].reverse().map((r) => Q(r.z, -r.b / 2))]
+        const qs_pfad = new Two.Path(rand.map(([a, b]) => new Two.Anchor(a, b)), true)
+        qs_pfad.fill = 'rgba(160,160,160,0.25)'; qs_pfad.stroke = '#808080'; qs_pfad.linewidth = 1 / dpr
+        group.add(qs_pfad)
+        for (let k = 1; k + 1 < umriss.length; k++) {
+            const [x1, z1] = Q(umriss[k].z, -umriss[k].b / 2), [x2, z2] = Q(umriss[k].z, umriss[k].b / 2)
+            const l = new Two.Line(x1, z1, x2, z2)
+            l.stroke = '#b0b0b0'; l.linewidth = 0.75 / dpr
+            group.add(l)
+        }
+    }
     const flaeche = (pts: [number, number][], zug: boolean) => {
         const pfad = new Two.Path(pts.map(([a, b]) => new Two.Anchor(a, b)), true)
         pfad.fill = zug ? 'rgba(0,80,220,0.30)' : 'rgba(220,0,0,0.30)'

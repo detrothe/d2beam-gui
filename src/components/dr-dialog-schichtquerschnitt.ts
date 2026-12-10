@@ -5,7 +5,7 @@
 
 import { LitElement, PropertyValues, css, html, svg } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { msg, localized } from '@lit/localize';
+import { msg, localized, str } from '@lit/localize';
 import {
    ALPHA_T_BETON, TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_pruefen, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
 } from '../pages/schichtquerschnitt';
@@ -108,6 +108,8 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          border-radius: 0.375rem; padding: 0.5rem 0.75rem; margin: 0.5rem 0;
       }
       .kasten td { padding: 0.125rem 0.25rem; }
+      table.werte { margin: 0.5rem 0; border-collapse: collapse; }
+      table.werte td { padding: 0.15rem 0.3rem 0.15rem 0; }
       .skizze { border-radius: 0.375rem; background: #fff; }
       .grafik { width: 22rem; border-radius: 0.375rem; background: #fff; padding: 4px; color: black; }
       .grafik.klein { width: 20rem; }
@@ -127,6 +129,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       this.name_pruefen = name_pruefen;
       this.name_fehler = '';
       this.q = vorhanden ? structuredClone(vorhanden) : schichtquerschnitt_standard(name_neu);
+      this.offset_fehler = false;
       this.generator_offen = !vorhanden;     // neuer Querschnitt: gleich mit dem Generator beginnen
       this.tabelle_schreiben(this.q.zeilen, this.q.veraenderlich ? (this.q.zeilen_e ?? this.q.zeilen) : null, false);
       this.tabelle?.clear_undo?.();
@@ -188,6 +191,16 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    }
 
    private setze(feld: Partial<TSchichtQuerschnitt>) { this.q = { ...this.q, ...feld }; }
+
+   // Offset: nur ein wirklich leeres Feld heißt „ideelle Schwerachse“, 0 ist eine gültige Eingabe (Oberkante)
+   @state() private offset_fehler = false;
+   private offset_setzen(text: string) {
+      const t = text.trim();
+      if (t === '') { this.offset_fehler = false; this.setze({ offset: null }); return; }
+      const v = Number(t.replace(/,/g, '.'));
+      this.offset_fehler = !isFinite(v);
+      if (!this.offset_fehler) this.setze({ offset: v });
+   }
    private zahl(ev: Event): number { return Number((ev.target as HTMLInputElement).value.replace(/,/g, '.')); }
    private setze_vorlage(feld: Partial<TVorlage>) { this.vorlage = { ...this.vorlage, ...feld }; }
 
@@ -309,19 +322,30 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          <p class="hinweis">${msg('Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. Die Zeilen sind zugleich die Schichtgrenzen.')}</p>
 
          ${this.beton_auswahl()}
-         <p>${msg('Wichte')}: <input type="number" step="any" .value=${String(this.q.wichte)} @change=${(e: Event) => this.setze({ wichte: this.zahl(e) })} /> kN/m³
-            &nbsp; α<sub>T</sub>: <input type="number" step="any" .value=${String(+((this.q.alpha_T ?? ALPHA_T_BETON) * 1e6).toPrecision(6))}
-               @change=${(e: Event) => this.setze({ alpha_T: this.zahl(e) * 1e-6 })} /> 10⁻⁶/K</p>
-         <p title=${msg('Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.')}>
-            offset: <input type="number" step="any" placeholder=${msg('leer')} .value=${this.q.offset === null ? '' : String(this.q.offset)}
-               @change=${(e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); this.setze({ offset: v === '' ? null : this.zahl(e) }); }} /> cm
-         </p>
+         <table class="werte">
+            <tr><td>${msg('Wichte')}:</td>
+               <td><input type="number" step="any" .value=${String(this.q.wichte)} @change=${(e: Event) => this.setze({ wichte: this.zahl(e) })} /></td>
+               <td>kN/m³</td><td></td></tr>
+            <tr><td>α<sub>T</sub>:</td>
+               <td><input type="number" step="any" .value=${String(+((this.q.alpha_T ?? ALPHA_T_BETON) * 1e6).toPrecision(6))}
+                  @change=${(e: Event) => this.setze({ alpha_T: this.zahl(e) * 1e-6 })} /></td>
+               <td>10⁻⁶/K</td><td class="hinweis">${msg('Wärmedehnzahl Beton')}</td></tr>
+            <tr title=${msg('Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.')}>
+               <td>Offset:</td>
+               <td><input type="text" inputmode="decimal" placeholder=${msg('leer')} .value=${this.q.offset === null ? '' : String(this.q.offset)}
+                  @change=${(e: Event) => this.offset_setzen((e.target as HTMLInputElement).value)} /></td>
+               <td>cm</td>
+               <td class=${this.offset_fehler ? 'fehler' : 'hinweis'}>${this.offset_fehler
+                  ? msg('keine Zahl')
+                  : this.q.offset === null ? msg('leer: Bezugsachse = ideelle Schwerachse')
+                  : msg(str`Bezugsachse fest ${String(this.q.offset).replace('.', ',')} cm unter der Oberkante`)}</td></tr>
+         </table>
          ${w ? html`<p>${msg('Brutto')}${vr ? ' (' + msg('Anfang') + ')' : ''}: h = ${r(w.h)} cm, A = ${r(w.A)} cm², z<sub>s</sub> = ${r(w.zs, 2)} cm, I = ${r(w.I, 0)} cm⁴,
             ${this.q.zeilen.length - 1} ${msg('Schichten')}</p>` : ''}
          ${w_e ? html`<p>${msg('Brutto')} (${msg('Ende')}): h = ${r(w_e.h)} cm, A = ${r(w_e.A)} cm², z<sub>s</sub> = ${r(w_e.zs, 2)} cm, I = ${r(w_e.I, 0)} cm⁴</p>` : ''}
-         ${vr ? html`<p class="hinweis">${msg('Anfang und Ende beziehen sich auf die Stabrichtung; ist ein Stab andersherum gezeichnet, im Dialog Stab-Eigenschaften „Querschnitt umgekehrt“ wählen. Bei leerem offset ist die Bezugsachse die Gerade durch die Schwerpunkte an Anfang und Ende, bei waagerechter Oberseite ist ein fester offset meist natürlicher.')}</p>` : ''}
+         ${vr ? html`<p class="hinweis">${msg('Anfang und Ende beziehen sich auf die Stabrichtung; ist ein Stab andersherum gezeichnet, im Dialog Stab-Eigenschaften „Querschnitt umgekehrt“ wählen. Bei leerem Offset ist die Bezugsachse die Gerade durch die Schwerpunkte an Anfang und Ende, bei waagerechter Oberseite ist ein fester Offset meist natürlicher.')}</p>` : ''}
 
-         <sl-button @click=${() => this.schliessen(true)} ?disabled=${fehler !== ''}>${msg('ok')}</sl-button>
+         <sl-button @click=${() => this.schliessen(true)} ?disabled=${fehler !== '' || this.offset_fehler}>${msg('ok')}</sl-button>
          <sl-button @click=${() => this.schliessen(false)}>${msg('Abbrechen')}</sl-button>
       </dialog>`;
    }
