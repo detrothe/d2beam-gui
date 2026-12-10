@@ -23,6 +23,8 @@ export interface TQuerschnittGrafik {
    ys: number;               // Schwerpunkt
    zs: number;
    masse: TMass[];
+   linien?: [number, number, number][];   // Schichtgrenzen [y1, y2, z], dünn (Schichtenquerschnitt)
+   achse?: number;                        // Bezugsachse z, rot (Schichtenquerschnitt)
 }
 
 const FARBE_MASS = '#1a4fa0';
@@ -87,11 +89,21 @@ export function draw_querschnitt(container: HTMLElement, q: TQuerschnittGrafik):
    poly.join = 'miter';
    two.add(poly);
 
+   // --- Schichtgrenzen
+   for (const [y1, y2, z] of q.linien ?? []) {
+      const l = two.makeLine(px(y1), pz(z), px(y2), pz(z));
+      l.stroke = '#888888'; l.linewidth = 0.6;
+   }
+
    // --- Schwerachsen
    const yAchse = two.makeLine(px(ymin) - 25, pz(q.zs), px(ymax) + 12, pz(q.zs));
    yAchse.stroke = FARBE_ACHSE; yAchse.linewidth = 0.8; yAchse.dashes = [8, 3, 2, 3];
    const zAchse = two.makeLine(px(q.ys), pz(zmin) - 8, px(q.ys), pz(zmax) + 12);
    zAchse.stroke = FARBE_ACHSE; zAchse.linewidth = 0.8; zAchse.dashes = [8, 3, 2, 3];
+   if (q.achse !== undefined) {
+      const ba = two.makeLine(px(ymin) - 25, pz(q.achse), px(ymax) + 12, pz(q.achse));
+      ba.stroke = '#c0392b'; ba.linewidth = 1.2;
+   }
 
    const ty = new Two.Text('y', px(ymax) + 4, pz(q.zs) - 2, { family: FONT, size: FONT_SIZE, style: 'italic' });
    ty.fill = FARBE_ACHSE; ty.alignment = 'left'; ty.baseline = 'bottom';
@@ -262,6 +274,23 @@ export function grafik_TQ(bf: number, hf: number, bw_o: number, bw_u: number, hw
       { richtung: 'v', p1: [-bf / 2, 0], p2: [-bmax / 2, zs], bezug: -bmax / 2, abstand_px: -22, hilfslinien: [true, false] },
    ];
 
+   return { y, z, ys: 0, zs, masse };
+}
+
+//------------------------------------------------------------------------------------------------
+/** Bemaßung für Trapez (Breite oben/unten, Höhe, Schwerpunktabstand) */
+export function grafik_trapez(b_o: number, b_u: number, h: number, zs: number): TQuerschnittGrafik {
+   //---------------------------------------------------------------------------------------------
+
+   const bmax = Math.max(b_o, b_u);
+   const y = [-b_o / 2, b_o / 2, b_u / 2, -b_u / 2];
+   const z = [0, 0, h, h];
+   const masse: TMass[] = [
+      { richtung: 'h', p1: [-b_o / 2, 0], p2: [b_o / 2, 0], bezug: 0, abstand_px: -18 },
+      { richtung: 'h', p1: [-b_u / 2, h], p2: [b_u / 2, h], bezug: h, abstand_px: 18 },
+      { richtung: 'v', p1: [b_o / 2, 0], p2: [b_u / 2, h], bezug: bmax / 2, abstand_px: 18 },
+      { richtung: 'v', p1: [-b_o / 2, 0], p2: [-bmax / 2, zs], bezug: -bmax / 2, abstand_px: -22, hilfslinien: [true, false] },
+   ];
    return { y, z, ys: 0, zs, masse };
 }
 

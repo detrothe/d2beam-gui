@@ -3,13 +3,14 @@
 //
 // Polygon in einer dr-tabelle (Zeilen einfügen/löschen mit Undo/Redo), Generator für Rechteck und Plattenbalken.
 
-import { LitElement, css, html, svg } from 'lit';
+import { LitElement, PropertyValues, css, html, svg } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 import {
-   TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
+   TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_pruefen, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
 } from '../pages/schichtquerschnitt';
 import { aktive_norm } from '../pages/normen';
+import { TQuerschnittGrafik, draw_querschnitt, grafik_TQ, grafik_trapez } from '../pages/querschnitt_grafik';
 
 export function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
    const n = aktive_norm(), k = n.beton.find((k) => k.name === n.beton_default)!;
@@ -39,27 +40,28 @@ function ansicht_svg(A: TPolygonZeile[], E: TPolygonZeile[], B: number, H: numbe
 }
 
 //------------------------------------------------------------------------------------------------
-// Skizze eines symmetrischen Polygons: Schichtgrenzen dünn, Schwerachse gestrichelt, Bezugsachse rot,
-// mit Maßen (Liste aus Text und Lage) für den Generator
-type TMass = { text: string; x: number; z: number; anker?: 'start' | 'middle' | 'end' };   // x in Breiten-Einheiten (b, nicht b/2)
-
-function querschnitt_svg(Z: TPolygonZeile[], B: number, H: number, achse: number | null, masse: TMass[] = [], gleich: TPolygonZeile[] = []) {
-   // gleich: zweites Polygon (Anfang/Ende), beide im selben Maßstab zeichnen
-   if (Z.length < 2) return html``;
-   const rand = masse.length ? 62 : 6;
-   const alle = gleich.length >= 2 ? [Z, gleich] : [Z];
-   const bmax = Math.max(1, ...alle.flat().map((z) => z.b)), h = Math.max(1e-9, ...alle.map((P) => P[P.length - 1].z - P[0].z));
-   const f = Math.min((B - 2 * rand) / bmax, (H - 2 * rand) / h);
-   const x = (b: number) => B / 2 + (b / 2) * f, y = (z: number) => rand + (z - Z[0].z) * f;
-   const pkt = [...Z.map((z) => `${x(z.b)},${y(z.z)}`), ...[...Z].reverse().map((z) => `${x(-z.b)},${y(z.z)}`)].join(' ');
+// Skizze eines symmetrischen Polygons wie im Querschnittsdialog (querschnitt_grafik.ts): Schichtgrenzen dünn,
+// Schwerachse strichpunktiert, Bezugsachse rot; Maße aus dem Generator oder nur Höhe und z_so
+function grafik_zeilen(Z: TPolygonZeile[], achse: number | undefined, v: TVorlage | null): TQuerschnittGrafik {
    const zs = brutto_werte(Z).zs;
-   return html`<svg class="skizze" width=${B} height=${H}>
-      ${svg`<polygon points=${pkt} fill="#ddd" stroke="#333" />
-      ${Z.map((z) => svg`<line x1=${x(-z.b)} x2=${x(z.b)} y1=${y(z.z)} y2=${y(z.z)} stroke="#888" stroke-width="0.6" />`)}
-      <line x1="0" x2=${B} y1=${y(zs)} y2=${y(zs)} stroke="#333" stroke-dasharray="4 3" />
-      ${achse !== null ? svg`<line x1="0" x2=${B} y1=${y(achse)} y2=${y(achse)} stroke="#c0392b" />` : ''}
-      ${masse.map((m) => svg`<text x=${x(m.x)} y=${y(m.z)} font-size="0.75rem" text-anchor=${m.anker ?? 'middle'} dominant-baseline="middle" fill="#1a5276">${m.text}</text>`)}`}
-   </svg>`;
+   const n = Z.length - 1, h = Z[n].z - Z[0].z;
+   let g: TQuerschnittGrafik;
+   if (v?.art === 't') g = grafik_TQ(v.bf, v.hf, v.b_o, v.b_u, v.h - v.hf, [], [], zs);
+   else if (v) g = grafik_trapez(v.b_o, v.b_u, v.h, zs);
+   else {
+      const bmax = Math.max(...Z.map((z) => z.b));
+      g = {
+         y: [], z: [], ys: 0, zs, masse: [
+            { richtung: 'v', p1: [Z[0].b / 2, Z[0].z], p2: [Z[n].b / 2, Z[n].z], bezug: bmax / 2, abstand_px: 18, text: String(Math.round(h * 100) / 100) },
+            { richtung: 'v', p1: [-Z[0].b / 2, Z[0].z], p2: [-bmax / 2, zs], bezug: -bmax / 2, abstand_px: -22, hilfslinien: [true, false] },
+         ],
+      };
+   }
+   g.y = [...Z.map((z) => z.b / 2), ...[...Z].reverse().map((z) => -z.b / 2)];
+   g.z = [...Z.map((z) => z.z), ...[...Z].reverse().map((z) => z.z)];
+   g.linien = Z.slice(1, n).map((z) => [-z.b / 2, z.b / 2, z.z] as [number, number, number]);
+   g.achse = achse;
+   return g;
 }
 
 @localized()
@@ -105,6 +107,8 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       }
       .kasten td { padding: 0.125rem 0.25rem; }
       .skizze { border-radius: 0.375rem; background: #fff; }
+      .grafik { width: 22rem; border-radius: 0.375rem; background: #fff; padding: 4px; color: black; }
+      .grafik.klein { width: 20rem; }
       .zeile { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
       .fehler { color: #c0392b; }
       .hinweis { font-size: 0.875rem; font-weight: normal; }
@@ -201,14 +205,6 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          <td>${einheit}</td></tr>`;
       const Z = fehler === '' ? vorlage_zeilen(v) : [];
       const Z_e = vr && fehler === '' && fehler_e === '' ? vorlage_zeilen(vorlage_ende(v)) : [];
-      const masse: TMass[] = fehler === '' ? [
-         t ? { text: 'b_w,o = ' + v.b_o, x: v.b_o + 0.06 * v.bf, z: v.hf + 0.08 * (v.h - v.hf), anker: 'start' }
-           : { text: 'b_o = ' + v.b_o, x: 0, z: -0.04 * v.h - 4 },
-         { text: (t ? 'b_w,u' : 'b_u') + ' = ' + v.b_u, x: 0, z: v.h * 1.04 + 4 },
-         { text: 'h = ' + v.h, x: Math.max(v.b_o, v.b_u, t ? v.bf : 0) * 1.08, z: v.h / 2, anker: 'start' },
-         ...(t ? [{ text: 'b_f = ' + v.bf, x: 0, z: -0.04 * v.h - 4 },
-            { text: 'h_f = ' + v.hf, x: -v.bf * 1.06, z: v.hf / 2, anker: 'end' as const }] : []),
-      ] : [];
       return html`<div class="kasten">
          <p class="titel">${msg('Querschnitt erzeugen')}</p>
          <p>
@@ -229,7 +225,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
                ${feld(msg('h gesamt'), 'h', 'cm', false, 'h_e')}
                ${feld(t ? msg('Teilungen Steg') : msg('Teilungen'), 'n', '', true)}
             </table>
-            ${fehler === '' ? querschnitt_svg(Z, 320, 220, null, masse) : html`<p class="fehler">${fehler}</p>`}
+            ${fehler === '' ? html`<div id="id_gen_grafik" class="grafik"></div>` : html`<p class="fehler">${fehler}</p>`}
             ${vr ? (Z_e.length ? ansicht_svg(Z, Z_e, 240, 140) : html`<p class="fehler">${fehler_e}</p>`) : ''}
          </div>
          <sl-button size="small" ?disabled=${fehler !== '' || fehler_e !== ''}
@@ -266,13 +262,24 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   updated(_p: PropertyValues) {
+      // Grafiken nach jedem Rendern neu zeichnen (two.js, nicht von Lit verwaltet)
+      const gen = this.shadowRoot?.getElementById('id_gen_grafik');
+      if (gen && vorlage_pruefen(this.vorlage) === '') draw_querschnitt(gen, grafik_zeilen(vorlage_zeilen(this.vorlage), undefined, this.vorlage));
+      const sq = this.shadowRoot?.getElementById('id_sq_grafik');
+      if (sq && polygon_pruefen(this.q.zeilen) === '') {
+         const zs = brutto_werte(this.q.zeilen).zs;
+         draw_querschnitt(sq, grafik_zeilen(this.q.zeilen, this.q.offset === null ? zs : this.q.offset, null));
+      }
+   }
+
+   //----------------------------------------------------------------------------------------------
    render() {
       const fehler = schicht_pruefen(this.q);
       const vr = !!this.q.veraenderlich;
       const w = fehler === '' ? brutto_werte(this.q.zeilen) : null;
       const w_e = fehler === '' && vr ? brutto_werte(this.q.zeilen_e!) : null;
       const r = (v: number, n = 1) => v.toFixed(n);
-      const achse = w ? (this.q.offset === null ? w.zs : this.q.offset) : null;
       return html`<dialog id="dialog" @cancel=${(e: Event) => { e.preventDefault(); this.schliessen(false); }}>
          <h2>${msg('Schichtenquerschnitt')}</h2>
          <p>${msg('Name')}: <input class="name" .value=${this.q.name} @input=${(e: Event) => { this.setze({ name: (e.target as HTMLInputElement).value }); this.name_fehler = ''; }} />
@@ -292,7 +299,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
                allow_delete_row allow_insert_row
                @rows-changed=${() => this.tabelle_lesen()} @input=${() => this.tabelle_lesen()}
                @zelle-geaendert=${() => this.tabelle_lesen()}></dr-tabelle>
-            ${w && !w_e ? querschnitt_svg(this.q.zeilen, 160, 200, achse) : ''}
+            ${w && !w_e ? html`<div id="id_sq_grafik" class="grafik klein"></div>` : ''}
             ${w && w_e ? ansicht_svg(this.q.zeilen, this.q.zeilen_e!, 320, 180, {
                zs: [w.zs, w_e.zs], achse: this.q.offset === null ? [w.zs, w_e.zs] : [this.q.offset, this.q.offset] }) : ''}
          </div>
