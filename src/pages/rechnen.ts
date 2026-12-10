@@ -25,6 +25,8 @@ import { drButtonPM } from "../components/dr-button-pm";
 import { gauss } from "./gauss"
 import { cholesky, det_cholesky } from "./cholesky"
 import { CTimoshenko_beam } from "./timoshenko_beam"
+import { CSchichtStab } from "./schichtenstab"
+import type { TSchichtElement } from "./schicht_rechnen"
 import { beton_aktiv, h0_rechteck } from "./kriechen_ec2"
 import { CTruss } from "./truss"
 import { CSpring } from "./feder"
@@ -300,7 +302,8 @@ export class TNodeDisp {                                   // Knotenzwangsverfor
 export class TElement {
     qname: string = ''
     isActive = true;
-    elTyp: number = 0           // 0 = 2 Knoten, 1 = Fachwerkstab, 3 = 3 Knoten, 3 = 4 Knoten
+    elTyp: number = 0           // Stabtyp (stabtypen.ts): 0 Biegestab, 1–3 Fachwerkstab, 4–7 Schichtenstab
+    schicht: TSchichtElement | null = null   // Schichtenstab: Querschnitt und Bewehrung des Teilelements (cad_rechnen)
     nknoten: number = 2
     EModul: number = 0.0
     querdehnzahl: number = 0.3
@@ -2205,6 +2208,14 @@ async function calculate() {
             //     return -1;
             // }
             // console.log("typeOf ", index, querschnittset[index].className)
+
+            if (System === STABWERK && element[ielem].schicht) {      // Schichtenstab: Querschnitt aus Schichten
+                const st = new CSchichtStab()
+                el.push(st)
+                st.setSchichtDaten(element[ielem].schicht!)
+                st.initialisiereElementdaten(ielem)
+                continue
+            }
 
             let index = getMaterialIndex(ielem);
             if (index === -1) return index;

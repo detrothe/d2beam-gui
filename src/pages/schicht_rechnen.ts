@@ -1,0 +1,239 @@
+// Schichtenstab, Rechenteil ohne Element-Klasse (Entwurf doku/entwurf/schichtenstab_entwurf.md):
+// Querschnitt an einer Stelle als Fasern (Beton mit Simpson je Schicht, Bewehrung als Punktflächen), Bezugsachse,
+// Daten eines Teilelements aus der Elementteilung, Integrationspunkte, Polynome der Ansatzfunktionen.
+//
+// Einheiten im Element: m, kN. Eingabe: Querschnitt in cm, E in MN/m², A_s in cm².
+
+import {
+    TBewehrungZuordnung, TBewehrungsLage, TPolygonZeile, TSchichtQuerschnitt, bewehrungssaetze, lage_z, polygon_bei,
+    schichtquerschnitte, zuordnung_bereich,
+} from './schichtquerschnitt';
+import { ES_DEFAULT } from './schichtquerschnitt';
+
+export const ALPHA_T_BETON = 1.0e-5;   // Wärmedehnzahl Beton und Betonstahl [1/K]
+
+// Bewehrungslage eines Teilelements: Lage aus dem Satz, Fläche und E-Modul des Stahls
+export interface TSchichtLage { lage: TBewehrungsLage; As: number; Es: number }   // As [cm²], Es [MN/m²]
+
+// Daten eines Teilelements (gesetzt in cad_rechnen, gelesen von CSchichtStab)
+export interface TSchichtElement {
+    q: TSchichtQuerschnitt;
+    lagen: TSchichtLage[];         // im Teilelement wirksame Lagen (konstant, Teilung an den Bewehrungsgrenzen)
+    L: number;                     // elastische Länge des Eingabestabes [m]
+    xa: number; xe: number;        // Lage des Teilelements im elastischen Stabteil [m]
+    umgekehrt: boolean;            // Querschnitt umgekehrt: Anfangspolygon am Stabende
+    zref_a: number; zref_e: number;   // Bezugsachse ab Oberkante am Stabanfang/-ende [cm] (Gerade im Stab)
+    p: number;                     // Grad von ε0 und κ (Schichtenstab 1–4)
+    int_art: number; n_int: number;
+    stab: string;                  // Stabbezeichnung für Meldungen
+}
+
+// Faser: Abstand von der Bezugsachse z [m] (nach unten), Fläche [m²], E [kN/m²]; beton: Betonfaser (sonst Stahl als
+// Differenz Es - Ec, der Beton ist an der Stelle abgezogen)
+export interface TFaser { z: number; A: number; E: number; beton: boolean; zbar: number }
+
+//------------------------------------------------------------------------------------------------
+// Querschnitt an der Stelle x des Eingabestabes (ab Beginn des elastischen Teils)
+export function zeilen_bei(sd: TSchichtElement, x: number): TPolygonZeile[] {
+    const xi = sd.L > 0 ? Math.min(1, Math.max(0, x / sd.L)) : 0;
+    return polygon_bei(sd.q, sd.umgekehrt ? 1 - xi : xi);
+}
+
+export function zref_bei(sd: TSchichtElement, x: number): number {
+    const xi = sd.L > 0 ? Math.min(1, Math.max(0, x / sd.L)) : 0;
+    return sd.zref_a + (sd.zref_e - sd.zref_a) * xi;   // cm ab Oberkante
+}
+
+//------------------------------------------------------------------------------------------------
+// Fasern an der Stelle x: Beton je Schicht mit Simpson (oben, Mitte, unten), exakt für lineares Material bei
+// linear veränderlicher Breite; Bewehrung als Punktfläche mit (Es - Ec)
+export function fasern(sd: TSchichtElement, x: number): TFaser[] {
+    const Z = zeilen_bei(sd, x);
+    const zr = zref_bei(sd, x);
+    const Ec = sd.q.Ecm * 1000.0;
+    const f: TFaser[] = [];
+    for (let i = 0; i + 1 < Z.length; i++) {
+        const z1 = Z[i].z, z2 = Z[i + 1].z, dz = z2 - z1;
+        if (dz <= 1e-12) continue;
+        const b1 = Z[i].b, b2 = Z[i + 1].b, zm = (z1 + z2) / 2, bm = (b1 + b2) / 2;
+        for (const [zz, bb, g] of [[z1, b1, 1], [zm, bm, 4], [z2, b2, 1]]) {
+            const A = (g / 6) * dz * bb / 1e4;       // cm² -> m²
+            if (A !== 0) f.push({ z: (zz - zr) / 100, A, E: Ec, beton: true, zbar: zz });
+        }
+    }
+    for (const l of sd.lagen) {
+        const zs = lage_z(l.lage, Z);
+        f.push({ z: (zs - zr) / 100, A: l.As / 1e4, E: l.Es * 1000.0 - Ec, beton: false, zbar: zs });
+    }
+    return f;
+}
+
+// Steifigkeit des Querschnitts bezogen auf die Bezugsachse: EA, ES, EI [kN, kNm, kNm²]
+export function steifigkeit(f: TFaser[]): { EA: number; ES: number; EI: number } {
+    let EA = 0, ES = 0, EI = 0;
+    for (const s of f) { const k = s.E * s.A; EA += k; ES += k * s.z; EI += k * s.z * s.z; }
+    return { EA, ES, EI };
+}
+
+// Bruttofläche Beton [m²] an der Stelle x (für das Eigengewicht)
+export function brutto_flaeche(sd: TSchichtElement, x: number): number {
+    const Z = zeilen_bei(sd, x);
+    let A = 0;
+    for (let i = 0; i + 1 < Z.length; i++) A += (Z[i].b + Z[i + 1].b) / 2 * (Z[i + 1].z - Z[i].z);
+    return A / 1e4;
+}
+
+//------------------------------------------------------------------------------------------------
+// ideeller Schwerpunkt ab Oberkante [cm] aus Beton und Lagen (Netto, Es - Ec)
+export function ideeller_schwerpunkt(Z: TPolygonZeile[], Ec: number, lagen: { lage: TBewehrungsLage; As: number; Es: number }[]): number {
+    let EA = 0, ES = 0;
+    for (let i = 0; i + 1 < Z.length; i++) {
+        const z1 = Z[i].z, z2 = Z[i + 1].z, dz = z2 - z1;
+        if (dz <= 0) continue;
+        const b1 = Z[i].b, b2 = Z[i + 1].b;
+        const A = (b1 + b2) / 2 * dz;
+        const S = dz * (b1 * (2 * z1 + z2) + b2 * (z1 + 2 * z2)) / 6;   // ∫ b z dz, exakt für Trapez
+        EA += Ec * A; ES += Ec * S;
+    }
+    for (const l of lagen) {
+        const zs = lage_z(l.lage, Z), k = (l.Es - Ec) * l.As;
+        EA += k; ES += k * zs;
+    }
+    return EA > 0 ? ES / EA : 0;
+}
+
+//------------------------------------------------------------------------------------------------
+// Lagen aller Zuordnungen, deren Bereich das Intervall [x0, x1] ganz enthält (alle Sätze addiert)
+export function lagen_im_bereich(bewehrung: TBewehrungZuordnung[], L: number, x0: number, x1: number, tol: number): TSchichtLage[] {
+    const erg: TSchichtLage[] = [];
+    for (const z of bewehrung) {
+        const satz = bewehrungssaetze.find((b) => b.name === z.satz);
+        if (!satz) continue;
+        const [a, e] = zuordnung_bereich(z, L);
+        if (a > x0 + tol || e < x1 - tol) continue;
+        for (const l of satz.lagen) if (l.As > 0) erg.push({ lage: l, As: l.As, Es: satz.Es > 0 ? satz.Es : ES_DEFAULT });
+    }
+    return erg;
+}
+
+// Grenzen der Bewehrungsbereiche im Stab (für die Elementteilung)
+export function bewehrung_grenzen(bewehrung: TBewehrungZuordnung[], L: number): number[] {
+    const p: number[] = [];
+    for (const z of bewehrung) {
+        if (!bewehrungssaetze.some((b) => b.name === z.satz)) continue;
+        const [a, e] = zuordnung_bereich(z, L);
+        p.push(a, e);
+    }
+    return p;
+}
+
+//------------------------------------------------------------------------------------------------
+// Bezugsachse eines Stabes [cm ab Oberkante] am Stabanfang und -ende: fester offset, sonst ideelle Schwerachse aus
+// Beton und durchgehender Bewehrung (Gerade durch die Werte an Anfang und Ende)
+export function bezugsachse(q: TSchichtQuerschnitt, bewehrung: TBewehrungZuordnung[], L: number, umgekehrt: boolean): [number, number] {
+    const Za = polygon_bei(q, umgekehrt ? 1 : 0), Ze = polygon_bei(q, umgekehrt ? 0 : 1);
+    if (q.offset !== null && q.offset !== undefined && isFinite(q.offset)) return [Za[0].z + q.offset, Ze[0].z + q.offset];
+    const durch = lagen_im_bereich(bewehrung, L, 0, L, 1e-6 * Math.max(1, L));
+    const Ec = q.Ecm;
+    return [ideeller_schwerpunkt(Za, Ec, durch), ideeller_schwerpunkt(Ze, Ec, durch)];
+}
+
+export function schichtquerschnitt_von(name: string): TSchichtQuerschnitt | undefined {
+    return schichtquerschnitte.find((q) => q.name === name);
+}
+
+//------------------------------------------------------------------------------------------------
+// Integrationspunkte auf [0, 1]: Gauss (n ≥ 1) bzw. Lobatto (n ≥ 2), Gewichte summieren zu 1
+function legendre(n: number, x: number): [number, number] {   // P_n(x), P_n'(x)
+    let p0 = 1, p1 = x;
+    if (n === 0) return [1, 0];
+    for (let k = 2; k <= n; k++) { const p2 = ((2 * k - 1) * x * p1 - (k - 1) * p0) / k; p0 = p1; p1 = p2; }
+    const dp = Math.abs(x) < 1 ? n * (p0 - x * p1) / (1 - x * x) : 0.5 * n * (n + 1) * (x > 0 ? 1 : (n % 2 ? 1 : -1));
+    return [p1, dp];
+}
+
+export function integrationspunkte(art: number, n: number): { xi: number[]; w: number[] } {
+    const xs: number[] = [], ws: number[] = [];
+    if (art === 0) {                                     // Gauss
+        for (let i = 1; i <= n; i++) {
+            let x = Math.cos(Math.PI * (i - 0.25) / (n + 0.5));
+            for (let it = 0; it < 100; it++) {
+                const [p, dp] = legendre(n, x);
+                const dx = p / dp; x -= dx;
+                if (Math.abs(dx) < 1e-15) break;
+            }
+            const [, dp] = legendre(n, x);
+            xs.push(x); ws.push(2 / ((1 - x * x) * dp * dp));
+        }
+    } else {                                             // Lobatto: Enden und Nullstellen von P'_{n-1}
+        const m = n - 1;
+        xs.push(-1); ws.push(2 / (n * m));
+        for (let i = 1; i < m; i++) {
+            let x = -Math.cos(Math.PI * i / m);
+            for (let it = 0; it < 100; it++) {
+                // Nullstelle von P'_m: Newton mit (1-x²)P'' = 2xP' - m(m+1)P
+                const [p, dp] = legendre(m, x);
+                const d2p = (2 * x * dp - m * (m + 1) * p) / (1 - x * x);
+                const dx = dp / d2p; x -= dx;
+                if (Math.abs(dx) < 1e-15) break;
+            }
+            const [p] = legendre(m, x);
+            xs.push(x); ws.push(2 / (n * m * p * p));
+        }
+        xs.push(1); ws.push(2 / (n * m));
+    }
+    const ord = xs.map((x, i) => [x, ws[i]]).sort((a, b) => a[0] - b[0]);
+    return { xi: ord.map((o) => (o[0] + 1) / 2), w: ord.map((o) => o[1] / 2) };
+}
+
+//------------------------------------------------------------------------------------------------
+// Polynome in ξ als Koeffizienten [c0, c1, ...]
+export type TPoly = number[];
+export function p_mal(a: TPoly, b: TPoly): TPoly {
+    const r = new Array(a.length + b.length - 1).fill(0);
+    for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) r[i + j] += a[i] * b[j];
+    return r;
+}
+export function p_abl(a: TPoly): TPoly { return a.length <= 1 ? [0] : a.slice(1).map((c, i) => c * (i + 1)); }
+export function p_wert(a: TPoly, x: number): number { let s = 0; for (let i = a.length - 1; i >= 0; i--) s = s * x + a[i]; return s; }
+export function p_skal(a: TPoly, f: number): TPoly { return a.map((c) => c * f); }
+
+// Ansatzfunktionen des Schichtenstabes p (1–4): Reihenfolge u1, w1, φ1, u2, w2, φ2, dann p Blasen für u
+// (ξ(1-ξ)(2ξ-1)^j), dann p-1 Blasen für w (ξ²(1-ξ)²(2ξ-1)^j). φ = -w' (wie im Timoshenko-Stab von d2beam).
+export interface TAnsatz { u: boolean; N: TPoly; d1: TPoly; d2: TPoly }
+export function ansatzfunktionen(p: number, L: number): TAnsatz[] {
+    const mk = (u: boolean, N: TPoly): TAnsatz => { const d1 = p_abl(N); return { u, N, d1, d2: p_abl(d1) }; };
+    const h1: TPoly = [1, 0, -3, 2], h2: TPoly = [0, 1, -2, 1], h3: TPoly = [0, 0, 3, -2], h4: TPoly = [0, 0, -1, 1];
+    const f: TAnsatz[] = [
+        mk(true, [1, -1]), mk(false, h1), mk(false, p_skal(h2, -L)),
+        mk(true, [0, 1]), mk(false, h3), mk(false, p_skal(h4, -L)),
+    ];
+    const g: TPoly = [-1, 2];                 // 2ξ - 1
+    let gj: TPoly = [1];
+    for (let j = 0; j < p; j++) { f.push(mk(true, p_mal([0, 1, -1], gj))); gj = p_mal(gj, g); }
+    gj = [1];
+    const b2 = p_mal([0, 0, 1], [1, -2, 1]);  // ξ²(1-ξ)²
+    for (let j = 0; j < p - 1; j++) { f.push(mk(false, p_mal(b2, gj))); gj = p_mal(gj, g); }
+    return f;
+}
+
+//------------------------------------------------------------------------------------------------
+// Lösung eines kleinen Gleichungssystems / Inverse (Gauss-Jordan mit Pivotsuche)
+export function inverse(A: number[][]): number[][] | null {
+    const n = A.length;
+    const M = A.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+    for (let c = 0; c < n; c++) {
+        let piv = c;
+        for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+        if (Math.abs(M[piv][c]) < 1e-300) return null;
+        [M[c], M[piv]] = [M[piv], M[c]];
+        const d = M[c][c];
+        for (let j = 0; j < 2 * n; j++) M[c][j] /= d;
+        for (let r = 0; r < n; r++) {
+            if (r === c) continue;
+            const f = M[r][c];
+            if (f !== 0) for (let j = 0; j < 2 * n; j++) M[r][j] -= f * M[c][j];
+        }
+    }
+    return M.map((r) => r.slice(n));
+}

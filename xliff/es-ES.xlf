@@ -4801,10 +4801,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stabtyp für neue Stäbe</source>
   <target>Tipo de barra para barras nuevas</target>
 </trans-unit>
-<trans-unit id="sc5e06b4ae779204e">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/> ist ein Schichtenstab. Der Schichtenstab ist noch in Arbeit und kann noch nicht berechnet werden. Bitte im Dialog Stab-Eigenschaften einen anderen Stabtyp wählen.</source>
-  <target>La barra <x id="0" equiv-text="${obj.ID}"/> es una barra por capas. La barra por capas aún está en desarrollo y todavía no se puede calcular. Elija otro tipo de barra en el diálogo Propiedades de la barra.</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>nueva sección por capas</target>
@@ -5056,6 +5052,38 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s9c9811339b020ae7">
   <source>x_e muss größer als x_a sein (oder leer = bis zum Ende)</source>
         <target>x_e debe ser mayor que x_a (o vacío = hasta el final)</target>
+</trans-unit>
+<trans-unit id="s2e25413321ae2a70">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${obj.name_querschnitt}"/> gibt es nicht</source>
+        <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la sección por capas <x id="1" equiv-text="${obj.name_querschnitt}"/> no existe</target>
+</trans-unit>
+<trans-unit id="sf62df891d7f9c9ea">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${q.name}"/> ist fehlerhaft (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</source>
+        <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la sección por capas <x id="1" equiv-text="${q.name}"/> es incorrecta (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</target>
+</trans-unit>
+<trans-unit id="s7641e4c06e056948">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bettung ist beim Schichtenstab noch nicht möglich</source>
+        <target>Barra <x id="0" equiv-text="${obj.ID}"/>: el lecho elástico aún no es posible en la barra por capas</target>
+</trans-unit>
+<trans-unit id="sf82fa248b2c3fc30">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich</source>
+        <target>Barra <x id="0" equiv-text="${obj.ID}"/>: el pretensado y el tensor aún no son posibles en la barra por capas</target>
+</trans-unit>
+<trans-unit id="saf499c8b8c5dcc68">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bewehrung <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></source>
+        <target>Barra <x id="0" equiv-text="${obj.ID}"/>: armadura <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></target>
+</trans-unit>
+<trans-unit id="sfe5cbe7519655650">
+  <source>Schichtenstab: Theorie II. Ordnung kommt in einer späteren Ausbaustufe, bitte Theorie I. Ordnung wählen</source>
+        <target>Barra por capas: la teoría de segundo orden llegará en una etapa posterior, elige la teoría de primer orden</target>
+</trans-unit>
+<trans-unit id="sec6a64ce888bce3d">
+  <source>Schichtenstab: nichtlineare Rechnung, Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
+        <target>Barra por capas: el cálculo no lineal, las fases constructivas y la fluencia llegarán en una etapa posterior</target>
+</trans-unit>
+<trans-unit id="sf36fe9d010a02992">
+  <source>Schichtenstab: Dynamik kommt in einer späteren Ausbaustufe</source>
+        <target>Barra por capas: la dinámica llegará en una etapa posterior</target>
 </trans-unit>
 </body>
 </file>

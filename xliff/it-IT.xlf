@@ -4800,10 +4800,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stabtyp für neue Stäbe</source>
   <target>Tipo di asta per nuove aste</target>
 </trans-unit>
-<trans-unit id="sc5e06b4ae779204e">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/> ist ein Schichtenstab. Der Schichtenstab ist noch in Arbeit und kann noch nicht berechnet werden. Bitte im Dialog Stab-Eigenschaften einen anderen Stabtyp wählen.</source>
-  <target>L'asta <x id="0" equiv-text="${obj.ID}"/> è un'asta a strati. L'asta a strati è ancora in sviluppo e non può ancora essere calcolata. Scegliere un altro tipo di asta nel dialogo Proprietà dell'asta.</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>nuova sezione a strati</target>
@@ -5055,6 +5051,38 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s9c9811339b020ae7">
   <source>x_e muss größer als x_a sein (oder leer = bis zum Ende)</source>
         <target>x_e deve essere maggiore di x_a (o vuoto = fino alla fine)</target>
+</trans-unit>
+<trans-unit id="s2e25413321ae2a70">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${obj.name_querschnitt}"/> gibt es nicht</source>
+        <target>Asta <x id="0" equiv-text="${obj.ID}"/>: la sezione a strati <x id="1" equiv-text="${obj.name_querschnitt}"/> non esiste</target>
+</trans-unit>
+<trans-unit id="sf62df891d7f9c9ea">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${q.name}"/> ist fehlerhaft (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</source>
+        <target>Asta <x id="0" equiv-text="${obj.ID}"/>: la sezione a strati <x id="1" equiv-text="${q.name}"/> non è corretta (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</target>
+</trans-unit>
+<trans-unit id="s7641e4c06e056948">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bettung ist beim Schichtenstab noch nicht möglich</source>
+        <target>Asta <x id="0" equiv-text="${obj.ID}"/>: il letto elastico non è ancora possibile per l'asta a strati</target>
+</trans-unit>
+<trans-unit id="sf82fa248b2c3fc30">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich</source>
+        <target>Asta <x id="0" equiv-text="${obj.ID}"/>: precompressione e tenditore non sono ancora possibili per l'asta a strati</target>
+</trans-unit>
+<trans-unit id="saf499c8b8c5dcc68">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bewehrung <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></source>
+        <target>Asta <x id="0" equiv-text="${obj.ID}"/>: armatura <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></target>
+</trans-unit>
+<trans-unit id="sfe5cbe7519655650">
+  <source>Schichtenstab: Theorie II. Ordnung kommt in einer späteren Ausbaustufe, bitte Theorie I. Ordnung wählen</source>
+        <target>Asta a strati: la teoria del secondo ordine arriverà in una fase successiva, scegli la teoria del primo ordine</target>
+</trans-unit>
+<trans-unit id="sec6a64ce888bce3d">
+  <source>Schichtenstab: nichtlineare Rechnung, Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
+        <target>Asta a strati: calcolo non lineare, fasi costruttive e viscosità arriveranno in una fase successiva</target>
+</trans-unit>
+<trans-unit id="sf36fe9d010a02992">
+  <source>Schichtenstab: Dynamik kommt in einer späteren Ausbaustufe</source>
+        <target>Asta a strati: la dinamica arriverà in una fase successiva</target>
 </trans-unit>
 </body>
 </file>

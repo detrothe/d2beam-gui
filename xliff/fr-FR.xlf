@@ -4800,10 +4800,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stabtyp für neue Stäbe</source>
   <target>Type de barre pour les nouvelles barres</target>
 </trans-unit>
-<trans-unit id="sc5e06b4ae779204e">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/> ist ein Schichtenstab. Der Schichtenstab ist noch in Arbeit und kann noch nicht berechnet werden. Bitte im Dialog Stab-Eigenschaften einen anderen Stabtyp wählen.</source>
-  <target>La barre <x id="0" equiv-text="${obj.ID}"/> est une barre multicouche. La barre multicouche est encore en développement et ne peut pas encore être calculée. Veuillez choisir un autre type de barre dans le dialogue Propriétés de la barre.</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>nouvelle section multicouche</target>
@@ -5055,6 +5051,38 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s9c9811339b020ae7">
   <source>x_e muss größer als x_a sein (oder leer = bis zum Ende)</source>
         <target>x_e doit être supérieur à x_a (ou vide = jusqu'à la fin)</target>
+</trans-unit>
+<trans-unit id="s2e25413321ae2a70">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${obj.name_querschnitt}"/> gibt es nicht</source>
+        <target>Barre <x id="0" equiv-text="${obj.ID}"/> : la section multicouche <x id="1" equiv-text="${obj.name_querschnitt}"/> n'existe pas</target>
+</trans-unit>
+<trans-unit id="sf62df891d7f9c9ea">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${q.name}"/> ist fehlerhaft (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</source>
+        <target>Barre <x id="0" equiv-text="${obj.ID}"/> : la section multicouche <x id="1" equiv-text="${q.name}"/> est incorrecte (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</target>
+</trans-unit>
+<trans-unit id="s7641e4c06e056948">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bettung ist beim Schichtenstab noch nicht möglich</source>
+        <target>Barre <x id="0" equiv-text="${obj.ID}"/> : l'appui élastique continu n'est pas encore possible pour la barre multicouche</target>
+</trans-unit>
+<trans-unit id="sf82fa248b2c3fc30">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich</source>
+        <target>Barre <x id="0" equiv-text="${obj.ID}"/> : la précontrainte et le tendeur ne sont pas encore possibles pour la barre multicouche</target>
+</trans-unit>
+<trans-unit id="saf499c8b8c5dcc68">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bewehrung <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></source>
+        <target>Barre <x id="0" equiv-text="${obj.ID}"/> : armature <x id="1" equiv-text="${z.satz}"/> : <x id="2" equiv-text="${f}"/></target>
+</trans-unit>
+<trans-unit id="sfe5cbe7519655650">
+  <source>Schichtenstab: Theorie II. Ordnung kommt in einer späteren Ausbaustufe, bitte Theorie I. Ordnung wählen</source>
+        <target>Barre multicouche : la théorie du second ordre viendra dans une étape ultérieure, choisis la théorie du premier ordre</target>
+</trans-unit>
+<trans-unit id="sec6a64ce888bce3d">
+  <source>Schichtenstab: nichtlineare Rechnung, Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
+        <target>Barre multicouche : le calcul non linéaire, les phases de construction et le fluage viendront dans une étape ultérieure</target>
+</trans-unit>
+<trans-unit id="sf36fe9d010a02992">
+  <source>Schichtenstab: Dynamik kommt in einer späteren Ausbaustufe</source>
+        <target>Barre multicouche : la dynamique viendra dans une étape ultérieure</target>
 </trans-unit>
 </body>
 </file>

@@ -1053,4 +1053,52 @@ m.d["umhuellende"] = [["GZT", "1; 3"], ["falsch", "4"]]
 m.d["apptest"] = {"pdf": True}
 m.save("t34a_umhuellende_einfeldtraeger.d2beam")
 
+# T35: Schichtenstab Stufe 1 (linear, Th. I. O.), Rechteck 30/60, C30/37 Ecm = 33000 MN/m², L = 6 m
+#   a–d mit Eigengewicht 25 kN/m³ (immer in Lastfall 1, 4,5 kN/m), e–g ohne
+#   a) Schichtenstab 3, q = 10 kN/m, Bezugsachse = Schwerachse: w = 5 q L⁴ / (384 EI), M = q L²/8
+#   b) wie a, Bezugsachse an der Oberkante (Kopplung ES)
+#   c) wie a, Bewehrung unten 10 cm² (ideelle Werte)
+#   d) wie c, Zulage 5 cm² von 2 bis 4 m (Elementteilung, Bezugsachse aus der durchgehenden Bewehrung)
+#   e) Kragarm L = 3 m, Schichtenstab 1, P = 50 kN am Ende: w = P L³ / (3 EI)
+#   f) Einfeldträger, Schichtenstab 1, Temperatur oben 0, unten 20 K: w = α ΔT L² / (8 h), u = α T_m L
+#   g) beidseitig eingespannt, Schichtenstab 1, q = 10 kN/m: M_Einspannung = -q L²/12
+def schicht_modell(name, typ=6, offset=None, bew=(), wichte=25):
+    m = M(name)
+    m.d["version"] = 9
+    m.d["schichtquerschnitte"] = [{"name": "R30/60", "zeilen": [{"b": 30, "z": 0}, {"b": 30, "z": 60}], "Ecm": 33000,
+                                   "wichte": wichte, "klasse": "", "offset": offset, "dz_max": 5}]
+    m.d["bewehrungssaetze"] = [{"name": "unten", "sorte": "", "Es": 200000, "lagen": [{"n": None, "d": None, "As": 10, "z": 5, "bezug": "u"}]},
+                               {"name": "zulage", "sorte": "", "Es": 200000, "lagen": [{"n": None, "d": None, "As": 5, "z": 5, "bezug": "u"}]}]
+    m.schicht = lambda st: st.update({"stabTyp": typ, "name_querschnitt": "R30/60", "int_art": 1,
+                                      "n_int": (typ - 3) + 2,   # Lobatto, Mindestzahl p + 2 "qs_umgekehrt": False,
+                                      "bewehrung": [{"satz": b, "xa": xa, "xe": xe, "vom_ende": False, "verankert_a": False,
+                                                     "verankert_e": False} for b, xa, xe in bew]})
+    return m
+
+for _n, _off, _bew in (("t35a_schicht_einfeldtraeger", None, ()), ("t35b_schicht_bezug_oben", 0, ()),
+                       ("t35c_schicht_bewehrung", None, (("unten", 0, -1),)),
+                       ("t35d_schicht_zulage", None, (("unten", 0, -1), ("zulage", 2, 4)))):
+    m = schicht_modell(_n, 6, _off, _bew)
+    a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
+    m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save(_n + ".d2beam")
+
+m = schicht_modell("t35e", 4, wichte=0)
+a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st)
+m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 50.0); m.save("t35e_schicht_kragarm.d2beam")
+
+m = schicht_modell("t35f", 4, wichte=0)
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
+st["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall": 1, "isActive": True, "isSelected": False,
+                    "multiSelected": False, "typ": 2, "To": 0.0, "Tu": 20.0})
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35f_schicht_temperatur.d2beam")
+
+m = schicht_modell("t35g", 4, wichte=0)
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
+m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1)); m.save("t35g_schicht_eingespannt.d2beam")
+
+# t35h: Th. II. O. und Bettung sind beim Schichtenstab noch abgewiesen (Meldungen statt Rechnung)
+m = schicht_modell("t35h", 4, wichte=0); m.d["THIIO_flag"] = "1"
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, k0=1000); m.schicht(st)
+m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35h_schicht_abgewiesen.d2beam")
+
 print("Modelle geschrieben")

@@ -4800,10 +4800,6 @@ The file is saved in the default download folder</target>
   <source>Stabtyp für neue Stäbe</source>
   <target>Member type for new members</target>
 </trans-unit>
-<trans-unit id="sc5e06b4ae779204e">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/> ist ein Schichtenstab. Der Schichtenstab ist noch in Arbeit und kann noch nicht berechnet werden. Bitte im Dialog Stab-Eigenschaften einen anderen Stabtyp wählen.</source>
-  <target>Member <x id="0" equiv-text="${obj.ID}"/> is a layered beam. The layered beam is still under development and cannot be calculated yet. Please choose another member type in the Member properties dialog.</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>new layered cross-section</target>
@@ -5055,6 +5051,38 @@ The file is saved in the default download folder</target>
 <trans-unit id="s9c9811339b020ae7">
   <source>x_e muss größer als x_a sein (oder leer = bis zum Ende)</source>
         <target>x_e must be greater than x_a (or empty = up to the end)</target>
+</trans-unit>
+<trans-unit id="s2e25413321ae2a70">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${obj.name_querschnitt}"/> gibt es nicht</source>
+        <target>Member <x id="0" equiv-text="${obj.ID}"/>: layered cross-section <x id="1" equiv-text="${obj.name_querschnitt}"/> does not exist</target>
+</trans-unit>
+<trans-unit id="sf62df891d7f9c9ea">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${q.name}"/> ist fehlerhaft (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</source>
+        <target>Member <x id="0" equiv-text="${obj.ID}"/>: layered cross-section <x id="1" equiv-text="${q.name}"/> is invalid (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</target>
+</trans-unit>
+<trans-unit id="s7641e4c06e056948">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bettung ist beim Schichtenstab noch nicht möglich</source>
+        <target>Member <x id="0" equiv-text="${obj.ID}"/>: elastic foundation is not yet possible for the layered beam</target>
+</trans-unit>
+<trans-unit id="sf82fa248b2c3fc30">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich</source>
+        <target>Member <x id="0" equiv-text="${obj.ID}"/>: prestressing and turnbuckle are not yet possible for the layered beam</target>
+</trans-unit>
+<trans-unit id="saf499c8b8c5dcc68">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bewehrung <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></source>
+        <target>Member <x id="0" equiv-text="${obj.ID}"/>: reinforcement <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></target>
+</trans-unit>
+<trans-unit id="sfe5cbe7519655650">
+  <source>Schichtenstab: Theorie II. Ordnung kommt in einer späteren Ausbaustufe, bitte Theorie I. Ordnung wählen</source>
+        <target>Layered beam: second-order theory will come in a later stage, please choose first-order theory</target>
+</trans-unit>
+<trans-unit id="sec6a64ce888bce3d">
+  <source>Schichtenstab: nichtlineare Rechnung, Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
+        <target>Layered beam: nonlinear analysis, construction stages and creep will come in a later stage</target>
+</trans-unit>
+<trans-unit id="sf36fe9d010a02992">
+  <source>Schichtenstab: Dynamik kommt in einer späteren Ausbaustufe</source>
+        <target>Layered beam: dynamics will come in a later stage</target>
 </trans-unit>
 </body>
 </file>

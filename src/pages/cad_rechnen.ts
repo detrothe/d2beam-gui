@@ -2,7 +2,9 @@ import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './feder
 import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, ist_standard, komb_r, komb_titel, kontrollknoten_index, stabliste } from './kombination_nl';
 import { zeitverlauf, zv_index, ausschwingen_aktiv } from './zeitverlauf';
 import { el_name, set_elementnamen } from './elementnamen';
-import { ist_schichtenstab } from './stabtypen';
+import { ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
+import { bewehrung_grenzen, bezugsachse, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
+import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
 
@@ -15,7 +17,7 @@ import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_draw_ele
 import { CADNodes } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knoten, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
 import {
-    element, eload, FACHWERK, matprop_flag, nkombinationen, matprop_zv, THIIO_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
+    element, eload, FACHWERK, matprop_flag, stadyn as stadyn_rechnen, nkombinationen, matprop_zv, THIIO_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
     nodeDisp0,
     nstreckenlasten, ntemperaturlasten, set_maxBettung, set_maxU_node, set_neinzellasten, set_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nelemTotal, set_neloads, set_nkombinationen,
     set_nlastfaelle, set_nloads, set_nnodalMass, set_nNodeDisps, set_nnodes, set_nnodesTotal, set_nspannschloesser, set_nstabvorverfomungen, set_nstreckenlasten, set_ntemperaturlasten, set_ntotalEloads, set_nvorspannungen, stabvorverformung, System, TElement, TElLoads, TLoads, TMass, TNode,
@@ -62,14 +64,34 @@ export function cad_rechnen() {
     fatal_error = false;
     anzahl_fehler_cad = 0;
 
-    // Schichtenstab: Eingabe schon möglich, Element noch in Arbeit (doku/entwurf/schichtenstab_entwurf.md)
-    for (let i = 0; i < list.size; i++) {
-        const obj = list.getNext(i) as TCAD_Stab;
-        if (obj.elTyp === CAD_STAB && ist_schichtenstab(obj.get_stabtyp())) {
-            anzahl_fehler_cad++;
-            write(msg(str`Stab ${obj.ID} ist ein Schichtenstab. Der Schichtenstab ist noch in Arbeit und kann noch nicht berechnet werden. Bitte im Dialog Stab-Eigenschaften einen anderen Stabtyp wählen.`));
-            return true;
+    // Schichtenstab (doku/entwurf/schichtenstab_entwurf.md): bisher linear nach Th. I. O., ohne Bettung, Vorspannung und
+    // Spannschloss; Querschnitt und Bewehrungszuordnungen prüfen
+    {
+        let fehler_schicht = 0
+        const fehler = (t: string) => { write(t); fehler_schicht++ }
+        let hat_schicht = false
+        for (let i = 0; i < list.size; i++) {
+            const obj = list.getNext(i) as TCAD_Stab;
+            if (obj.elTyp !== CAD_STAB || !ist_schichtenstab(obj.get_stabtyp())) continue
+            hat_schicht = true
+            const q = schichtquerschnitt_von(obj.name_querschnitt)
+            if (!q) fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${obj.name_querschnitt} gibt es nicht`))
+            else if (schicht_pruefen(q) !== '') fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${q.name} ist fehlerhaft (${schicht_pruefen(q)})`))
+            if (obj.k_0 !== 0.0) fehler(msg(str`Stab ${obj.ID}: Bettung ist beim Schichtenstab noch nicht möglich`))
+            for (const last of obj.elast) {
+                if (last.typ === 3 || last.typ === 4) fehler(msg(str`Stab ${obj.ID}: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich`))
+            }
+            for (const z of obj.bewehrung ?? []) {
+                const f = zuordnung_pruefen(z)
+                if (f !== '') fehler(msg(str`Stab ${obj.ID}: Bewehrung ${z.satz}: ${f}`))
+            }
         }
+        if (hat_schicht) {
+            if (THIIO_flag !== 0) fehler(msg('Schichtenstab: Theorie II. Ordnung kommt in einer späteren Ausbaustufe, bitte Theorie I. Ordnung wählen'))
+            if (matprop_flag !== 0) fehler(msg('Schichtenstab: nichtlineare Rechnung, Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
+            if (stadyn_rechnen !== 0) fehler(msg('Schichtenstab: Dynamik kommt in einer späteren Ausbaustufe'))
+        }
+        if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
     }
     let check_max_lastfall = 1   // für Eigengewichtslastfall
 
@@ -195,7 +217,8 @@ export function cad_rechnen() {
             const co = L > 1e-12 ? dx / L : 1.0
             const si = L > 1e-12 ? dz / L : 0.0
             const L_el = L - obj.aL - obj.aR
-            const teilbar = System !== FACHWERK && obj.get_stabtyp() === 0 && L_el > 1e-9
+            const schicht = ist_schichtenstab(obj.get_stabtyp())
+            const teilbar = System !== FACHWERK && (obj.get_stabtyp() === 0 || schicht) && L_el > 1e-9
             const tol = Math.min(0.01 * L_el, 1e-3 * D)
             const eps = 1e-9 * Math.max(1.0, L)
 
@@ -206,7 +229,7 @@ export function cad_rechnen() {
 
             // Federgelenke: Kennlinie muss existieren und zur Freigabe (N, V, M) passen
             // (Hinweis auf nichtlineare Kennlinie in linearer Rechnung je Kennlinie nur einmal)
-            if (System !== FACHWERK && obj.get_stabtyp() === 0) {
+            if (System !== FACHWERK && (obj.get_stabtyp() === 0 || schicht)) {
                 for (let i = 0; i < 6; i++) {
                     const name = obj.gelenk[i] === 1 ? obj.feder?.[i] : null
                     if (!name) continue
@@ -235,6 +258,7 @@ export function cad_rechnen() {
                         if ((last as TCAD_Streckenlast).xb >= 0.0) p_strecke.push((last as TCAD_Streckenlast).xb)
                     }
                 }
+                if (schicht) p_strecke.push(...bewehrung_grenzen(obj.bewehrung ?? [], L_el))   // konstante Bewehrung je Teilelement
                 teilung = stab_teilen(L_el, obj.nTeil, tol, p_einzel, p_strecke)
                 for (const h of teilung.hinweise) write(msg(str`Stab ${obj.elNo}: Lastpunkt zusammengefasst (Abstand kleiner ${myFormat(tol, 1, 4)} m): ${h}`))
             }
@@ -527,6 +551,20 @@ export function cad_rechnen() {
                     if (Math.abs(obj.k_0) > maxBettung) maxBettung = Math.abs(obj.k_0)
                 }
                 element[ielem].elTyp = obj.get_stabtyp();
+                element[ielem].schicht = null
+                if (ist_schichtenstab(obj.get_stabtyp())) {
+                    // Schichtenstab: Querschnitt, Bezugsachse und die im Teilelement wirksame Bewehrung
+                    const q = schichtquerschnitt_von(obj.name_querschnitt)!
+                    const bew = obj.bewehrung ?? []
+                    const [za, ze] = bezugsachse(q, bew, plan.L_el, obj.qs_umgekehrt)
+                    const x0 = plan.xs[k], x1 = plan.xs[k + 1]
+                    element[ielem].schicht = {
+                        q: structuredClone(q), lagen: lagen_im_bereich(bew, plan.L_el, x0, x1, plan.tol), L: plan.L_el,
+                        xa: x0, xe: x1, umgekehrt: obj.qs_umgekehrt, zref_a: za, zref_e: ze, p: schicht_grad(obj.get_stabtyp()),
+                        int_art: obj.int_art, n_int: Math.min(N_INT_MAX, Math.max(min_int_moeglich(obj.int_art), obj.n_int)),
+                        stab: String(obj.ID),
+                    }
+                }
 
                 ielem++
 

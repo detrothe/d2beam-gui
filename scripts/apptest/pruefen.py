@@ -1296,6 +1296,44 @@ for _m, _k in (('t33a_fw_knoten_drehung', None), ('t33b_fw_knoten_drehung_nl', 1
         PRUEFUNGEN.append((_m, 'K1: Knoten 3: u [mm]', 0.9428, 0.006, lambda z: tabellenwert(z, 1, 'Knotenverformungen', '3', 1)))
         PRUEFUNGEN.append((_m, 'K1: Element 3: N [kN]', 14.142, 0.006, lambda z: tabellenwert(z, 1, 'Stabendkräfte', '3', 1)))
 
+# t35: Schichtenstab Stufe 1 (linear, Th. I. O.), Rechteck 30/60, Ec = 33000 MN/m²: EI = 3,3e7 · 0,0054 = 178200 kNm².
+# a–d: q = 10 + 4,5 (Eigengewicht) = 14,5 kN/m, L = 6 m: M = q L²/8 = 65,25, w = 5 q L⁴/(384 EI) = 1,373 mm.
+# c: ideell mit (Es − Ec) As, As = 10 cm² bei z = 55 cm: z_s = 30,684 cm, I_i = 570764 cm⁴ → w = 1,299 mm.
+# d: Zulage 5 cm² von 2 bis 4 m, Bezugsachse aus der durchgehenden Bewehrung; mit N = 0 wirkt EI − ES²/EA,
+#    w = ∫ M M̄ / (EI − ES²/EA) dx = 1,278 mm (numerisch). b: Bezug Oberkante, u(L) = −∫ M dx · 0,3 m / EI = −0,439 mm.
+def sg_element(zeilen, el, x):
+    for r in tabelle(zeilen, None, element=el):
+        if abs(zahl(r[0]) - x) < 1e-6:
+            return [zahl(v) for v in r[:7]]
+    return None
+
+
+for _name, _text, _soll, _tol, _f in (
+        ('t35a_schicht_einfeldtraeger', 'M Feldmitte [kNm]', 65.25, 0.01, lambda z: zeile_bei(schnittgroessen(z), 3.0)[3]),
+        ('t35a_schicht_einfeldtraeger', 'w Feldmitte [mm]', 1.373, 0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]),
+        ('t35a_schicht_einfeldtraeger', 'w bei x = 1,2 m [mm] (5. Grad)', 14.5 * 1.2 * (216 - 2 * 6 * 1.44 + 1.2 ** 3) / 24 / 178200 * 1000,
+         0.002, lambda z: zeile_bei(schnittgroessen(z), 1.2)[5]),
+        ('t35b_schicht_bezug_oben', 'w Feldmitte [mm]', 1.373, 0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]),
+        ('t35b_schicht_bezug_oben', 'N Feldmitte [kN]', 0.0, 0.01, lambda z: zeile_bei(schnittgroessen(z), 3.0)[1]),
+        ('t35b_schicht_bezug_oben', 'u Oberkante bei x = 6 m [mm]', -0.439, 0.002, lambda z: zeile_bei(schnittgroessen(z), 6.0)[4]),
+        ('t35c_schicht_bewehrung', 'w Feldmitte ideell [mm]', 1.299, 0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]),
+        ('t35d_schicht_zulage', 'M Feldmitte, Element 1.2 [kNm]', 65.25, 0.01, lambda z: sg_element(z, '1.2', 1.0)[3]),
+        ('t35d_schicht_zulage', 'w Feldmitte, Element 1.2 [mm]', 1.278, 0.002, lambda z: sg_element(z, '1.2', 1.0)[5]),
+        ('t35d_schicht_zulage', 'Anzahl Teilelemente (Teilung an der Zulage)', 3.0, 0.0,
+         lambda z: float(sum(1 for x in z if x.startswith('## Element 1.')))),
+        ('t35e_schicht_kragarm', 'w Kragarmende [mm]', 50 * 27 / 3 / 178200 * 1000, 0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]),
+        ('t35e_schicht_kragarm', 'M Einspannung [kNm]', -150.0, 0.01, lambda z: zeile_bei(schnittgroessen(z), 0.0)[3]),
+        ('t35f_schicht_temperatur', 'w Feldmitte = α ΔT L²/(8 h) [mm]', 1.5, 0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]),
+        ('t35f_schicht_temperatur', 'u bei x = 6 m = α T_m L [mm]', 0.6, 0.002, lambda z: zeile_bei(schnittgroessen(z), 6.0)[4]),
+        ('t35f_schicht_temperatur', 'M Feldmitte (statisch bestimmt) [kNm]', 0.0, 0.01, lambda z: zeile_bei(schnittgroessen(z), 3.0)[3]),
+        ('t35g_schicht_eingespannt', 'M Einspannung = −q L²/12 [kNm]', -30.0, 0.01, lambda z: zeile_bei(schnittgroessen(z), 0.0)[3]),
+        ('t35g_schicht_eingespannt', 'M Feldmitte = q L²/24 [kNm]', 15.0, 0.01, lambda z: zeile_bei(schnittgroessen(z), 3.0)[3])):
+    PRUEFUNGEN.append((_name, 'Schichtenstab: ' + _text, _soll, _tol, _f))
+for _t in ('Bettung ist beim Schichtenstab noch nicht möglich', 'Theorie II. Ordnung kommt in einer späteren Ausbaustufe'):
+    PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'Meldung: ' + _t, 1.0, 0.0,
+                       lambda z, t=_t: 1.0 if any(t in x for x in z) else 0.0))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

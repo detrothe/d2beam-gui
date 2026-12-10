@@ -670,6 +670,19 @@ Damit Modell 3 später nur ergänzt werden muss:
    Darstellung im System, Dateiformat (neue Version, alte Dateien unverändert lesbar), Übersetzungen.
 2. **Element linear, Th. I. O.:** Schichtenstab 1 bis 4, Segmente, gemeinsamer Baustein für Gelenke und
    starre Enden, Lasten wie oben, Ausgabe, PDF.
+   - **Umgesetzt (10. Dezember 2026):** `CSchichtStab` (`src/pages/schichtenstab.ts`) erbt von
+     `CTimoshenko_beam` und ersetzt nur Steifigkeit, Lastvektoren und den Verformungsverlauf. Gelenke, Federgelenke,
+     starre Enden, Kombinationen, Umhüllende, Extremwerte und PDF laufen damit über den Timoshenko-Stab; $N$, $V$, $M$
+     im Stab aus dem Gleichgewicht. Ansätze, Fasern (Beton mit Simpson je Schicht, Stahl mit $(E_s - E_c) A_s$),
+     Bezugsachse und Integrationspunkte in `schicht_rechnen.ts`; innere Freiheitsgrade statisch kondensiert, für
+     $u$, $w$ wieder zurückgerechnet. **Statt Segmenten im Element** wird der Stab an den Grenzen der
+     Bewehrungszuordnungen in Teilelemente geteilt (wie bei Teilstreckenlasten); je Teilelement ist die Bewehrung
+     konstant. Die Bezugsachse (leerer offset) ist der ideelle Schwerpunkt aus Beton und durchgehender Bewehrung,
+     gerade vom Stabanfang zum Stabende. Lasten: Streckenlasten aller Arten konsistent, Temperatur über
+     $\int \mathbf B^T [N_T, M_T]$ mit $\alpha_T = 10^{-5}$, Einzellasten, Knotenverformungen, Eigengewicht aus der
+     Bruttofläche (Lastfall 1). Abgewiesen mit Meldung: Th. II. O., Nichtlinearität/Bauphasen/Kriechen, Dynamik,
+     Bettung, Vorspannung, Spannschloss. Beim Schichtenstab 1 ist $w$ im Stab kubisch: ohne Teilung zeigt z. B. ein
+     beidseitig eingespannter Träger in Feldmitte $w = 0$ (die Schnittgrößen stimmen). Tests: App-Test t35a–h.
 3. **Th. II. O. und Dynamik:** $\mathbf K_\sigma$ getrennt, Art A (linearisiert, $\alpha_{cr}$) und Art B (von Kármán), Knicklasten, Masse, Eigenformen, Zeitverlauf linear.
 4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
 5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.

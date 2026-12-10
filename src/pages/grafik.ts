@@ -16,6 +16,7 @@ import { myFormat, write, body_padding_vertikal } from './utility'
 import { xmin, xmax, zmin, zmax, slmax, nlastfaelle, nkombinationen, neigv, nelTeilungen, load, maxValue_eload_komb, stadyn, nur_eingabe_ueberpruefen, matprop_flag, nelem_koppelfedern, nelem_Balken, maxBettung, maxpress_all, max_press_kombi, dyn_omega, faktor_einheit_kraft, einheit_kraft } from "./rechnen";
 import { el as element, node, nelem, nnodes, nloads, neloads, eload, nstabvorverfomungen, stabvorverformung } from "./rechnen";
 import { element as stab } from "./rechnen"
+import { ist_schichtenstab } from "./stabtypen"
 import { maxValue_lf, maxValue_komb, maxValue_eigv, maxValue_u0, maxValue_eload, lagerkraefte, lagerkraefte_kombi, THIIO_flag, maxValue_w0 } from "./rechnen";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all, kombiTabelle, nNodeDisps, nodeDisp0, System, STABWERK, FACHWERK } from "./rechnen";
 import { maxValue_dyn_eigenform, eigenform_dyn, dyn_neigv, nnodalMass, nodalmass, stabvorverformung_komb } from "./rechnen";
@@ -25,6 +26,9 @@ import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, ver
 import { app } from "./haupt";
 import { saveAs } from 'file-saver';
 import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, init_cad, init_two_cad, unit_force, unit_moment } from './cad';
+
+/** Biegestab oder Schichtenstab (Biegelinie mit Hermite-Ansätzen) */
+const biegestab = (typ: number) => typ === 0 || ist_schichtenstab(typ)
 
 export let svg_pdf_ratio = 1.0
 
@@ -3178,7 +3182,7 @@ export function drawsystem(svg_id = 'artboard') {
                 for (let i = 0; i <= nelTeilungen; i++) {
                     if (System === 0) {
                         //console.log("DRAW KNICKFIGUR", (+ielem + 1), stab[ielem].elTyp)
-                        if (stab[ielem].elTyp === 0) {
+                        if (biegestab(stab[ielem].elTyp)) {
                             Nu[0] = (1.0 - x / sl);
                             Nu[1] = x / sl
                             Nw[0] = (2 * x ** 3 - 3 * sl * x ** 2 - 12 * eta * x + sl ** 3 + 12 * eta * sl) / nenner;
@@ -3311,7 +3315,7 @@ export function drawsystem(svg_id = 'artboard') {
                 for (let i = 0; i <= nelTeilungen; i++) {
                     if (System === 0) {
                         //console.log("DRAW KNICKFIGUR", (+ielem + 1), stab[ielem].elTyp)
-                        if (stab[ielem].elTyp === 0) {
+                        if (biegestab(stab[ielem].elTyp)) {
                             Nu[0] = (1.0 - x / sl);
                             Nu[1] = x / sl
                             Nw[0] = (2 * x ** 3 - 3 * sl * x ** 2 - 12 * eta * x + sl ** 3 + 12 * eta * sl) / nenner;
@@ -3431,7 +3435,7 @@ export function drawsystem(svg_id = 'artboard') {
                 for (let i = 0; i <= nelTeilungen; i++) {
                     if (System === 0) {
                         //console.log("DRAW KNICKFIGUR", (+ielem + 1), stab[ielem].elTyp)
-                        if (stab[ielem].elTyp === 0) {
+                        if (biegestab(stab[ielem].elTyp)) {
                             Nu[0] = (1.0 - x / sl);
                             Nu[1] = x / sl
                             Nw[0] = (2 * x ** 3 - 3 * sl * x ** 2 - 12 * eta * x + sl ** 3 + 12 * eta * sl) / nenner;
@@ -4484,7 +4488,7 @@ function draw_dyn_eigenformen(_frameCount: any, _timeDelta: any) {
             x = 0.0; xx2 = 0.0; zz2 = 0.0
             for (let i = 0; i <= nelTeilungen; i++) {
                 if (System === 0) {
-                    if (stab[ielem].elTyp === 0) {
+                    if (biegestab(stab[ielem].elTyp)) {
                         Nu[0] = (1.0 - x / sl);
                         Nu[1] = x / sl
                         Nw[0] = (2 * x ** 3 - 3 * sl * x ** 2 - 12 * eta * x + sl ** 3 + 12 * eta * sl) / nenner;
@@ -4793,7 +4797,7 @@ function draw_zv_zustand(two: Two) {
             const st = zv_statik_element(ielem)
             const el = element[ielem]
             const sl = el.sl, eta = el.eta, nenner = sl ** 3 + 12 * eta * sl
-            const balken = System === 0 && stab[ielem].elTyp === 0
+            const balken = System === 0 && biegestab(stab[ielem].elTyp)
             const nt = el.nTeilungen || nelTeilungen
             let xx1 = 0.0, zz1 = 0.0, xx2 = 0.0, zz2 = 0.0, maxU = 0.0, x_max = 0.0, z_max = 0.0, xmem = 0.0, zmem = 0.0
             for (let k = 0; k <= nt; k++) {
