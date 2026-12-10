@@ -41,7 +41,7 @@ function ansicht_svg(A: TPolygonZeile[], E: TPolygonZeile[], B: number, H: numbe
 
 //------------------------------------------------------------------------------------------------
 // Skizze eines symmetrischen Polygons wie im Querschnittsdialog (querschnitt_grafik.ts): Schichtgrenzen dünn,
-// Schwerachse strichpunktiert, Bezugsachse rot; Maße aus dem Generator oder nur Höhe und z_so
+// Schwerachse strichpunktiert, Bezugsachse rot; Maße aus dem Generator oder Breite oben/unten, Höhe und z_so
 function grafik_zeilen(Z: TPolygonZeile[], achse: number | undefined, v: TVorlage | null): TQuerschnittGrafik {
    const zs = brutto_werte(Z).zs;
    const n = Z.length - 1, h = Z[n].z - Z[0].z;
@@ -52,6 +52,8 @@ function grafik_zeilen(Z: TPolygonZeile[], achse: number | undefined, v: TVorlag
       const bmax = Math.max(...Z.map((z) => z.b));
       g = {
          y: [], z: [], ys: 0, zs, masse: [
+            { richtung: 'h', p1: [-Z[0].b / 2, Z[0].z], p2: [Z[0].b / 2, Z[0].z], bezug: Z[0].z, abstand_px: -18 },
+            { richtung: 'h', p1: [-Z[n].b / 2, Z[n].z], p2: [Z[n].b / 2, Z[n].z], bezug: Z[n].z, abstand_px: 18 },
             { richtung: 'v', p1: [Z[0].b / 2, Z[0].z], p2: [Z[n].b / 2, Z[n].z], bezug: bmax / 2, abstand_px: 18, text: String(Math.round(h * 100) / 100) },
             { richtung: 'v', p1: [-Z[0].b / 2, Z[0].z], p2: [-bmax / 2, zs], bezug: -bmax / 2, abstand_px: -22, hilfslinien: [true, false] },
          ],
