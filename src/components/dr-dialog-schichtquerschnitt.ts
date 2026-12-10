@@ -18,7 +18,9 @@ export function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
 
 //------------------------------------------------------------------------------------------------
 // Ansicht eines veränderlichen Querschnitts: Schichtgrenzen als Geraden vom Anfang zum Ende
-function ansicht_svg(A: TPolygonZeile[], E: TPolygonZeile[], B: number, H: number) {
+function ansicht_svg(A: TPolygonZeile[], E: TPolygonZeile[], B: number, H: number,
+   linien: { zs: [number, number]; achse: [number, number] } | null = null) {
+   // linien: Schwerachse (gestrichelt) und Bezugsachse (rot) als Geraden von a nach e
    if (A.length < 2 || A.length !== E.length) return html``;
    const z0 = Math.min(A[0].z, E[0].z), z1 = Math.max(A[A.length - 1].z, E[E.length - 1].z);
    const f = (H - 24) / Math.max(1e-9, z1 - z0);
@@ -27,6 +29,10 @@ function ansicht_svg(A: TPolygonZeile[], E: TPolygonZeile[], B: number, H: numbe
    return html`<svg class="skizze" width=${B} height=${H}>
       ${svg`<polygon points=${`${xa},${y(A[0].z)} ${xe},${y(E[0].z)} ${xe},${y(E[n].z)} ${xa},${y(A[n].z)}`} fill="#ddd" stroke="#333" />
       ${A.map((a, i) => svg`<line x1=${xa} x2=${xe} y1=${y(a.z)} y2=${y(E[i].z)} stroke="#888" stroke-width="0.6" />`)}
+      ${linien ? svg`<line x1=${xa - 12} x2=${xe + 12} y1=${y(linien.zs[0]) - (y(linien.zs[1]) - y(linien.zs[0])) * 12 / (xe - xa)}
+            y2=${y(linien.zs[1]) + (y(linien.zs[1]) - y(linien.zs[0])) * 12 / (xe - xa)} stroke="#333" stroke-dasharray="4 3" />
+         <line x1=${xa - 12} x2=${xe + 12} y1=${y(linien.achse[0]) - (y(linien.achse[1]) - y(linien.achse[0])) * 12 / (xe - xa)}
+            y2=${y(linien.achse[1]) + (y(linien.achse[1]) - y(linien.achse[0])) * 12 / (xe - xa)} stroke="#c0392b" />` : ''}
       <text x=${xa} y=${H - 2} font-size="0.7rem" fill="#1a5276">a</text>
       <text x=${xe} y=${H - 2} font-size="0.7rem" text-anchor="end" fill="#1a5276">e</text>`}
    </svg>`;
@@ -286,9 +292,9 @@ export class drDialogSchichtQuerschnitt extends LitElement {
                allow_delete_row allow_insert_row
                @rows-changed=${() => this.tabelle_lesen()} @input=${() => this.tabelle_lesen()}
                @zelle-geaendert=${() => this.tabelle_lesen()}></dr-tabelle>
-            ${w ? querschnitt_svg(this.q.zeilen, 160, 200, achse, [], w_e ? this.q.zeilen_e! : []) : ''}
-            ${w_e ? querschnitt_svg(this.q.zeilen_e!, 160, 200, this.q.offset === null ? w_e.zs : this.q.offset, [], this.q.zeilen) : ''}
-            ${w_e ? ansicht_svg(this.q.zeilen, this.q.zeilen_e!, 240, 140) : ''}
+            ${w && !w_e ? querschnitt_svg(this.q.zeilen, 160, 200, achse) : ''}
+            ${w && w_e ? ansicht_svg(this.q.zeilen, this.q.zeilen_e!, 320, 180, {
+               zs: [w.zs, w_e.zs], achse: this.q.offset === null ? [w.zs, w_e.zs] : [this.q.offset, this.q.offset] }) : ''}
          </div>
          <p class="fehler">${fehler}</p>
          <p class="hinweis">${msg('Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. Die Zeilen sind zugleich die Schichtgrenzen.')}</p>
