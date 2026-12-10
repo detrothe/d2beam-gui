@@ -89,13 +89,15 @@ import {
 import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
 import { drDialogKnotenmasse } from '../components/dr-dialog_knotenmasse';
 import { elemente_aufbauen } from './cad_elemente_laden';
+import { cad_boxen_aus_datei, cad_boxen_default_stabtyp, cad_boxen_fuer_datei } from './cad_boxen';
+import { default_stabtyp } from './stabtypen';
 import { verlauf_zuruecksetzen } from './verlauf';
 import { drHaupt } from '../components/dr-haupt';
 import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-tabelle';
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 8;
+const DATEI_VERSION = 9;
 
 // import { capabilities, isAbortError } from './saveFile'
 
@@ -195,6 +197,9 @@ export function read_daten(eingabedaten: string): boolean {
                 ).value = jobj.system;
                 setSystem(Number(jobj.system));
             }
+            // ab Version 9: Voreinstellung Stabtyp und Positionen der Boxen im Tab System
+            cad_boxen_default_stabtyp(jobj.default_stabtyp ?? (Number(jobj.system) === 1 ? 1 : 0));
+            cad_boxen_aus_datei(jobj.cad_boxen);
 
             if (jobj.dateiname !== undefined) {
                 set_current_filename(jobj.dateiname);
@@ -1175,9 +1180,14 @@ export function str_inputToJSON() {
                                     //    bauzustaende (0 nein, 1 ohne, 2 mit Kriechen und Schwinden; fehlt = aus dem Inhalt)
                                     //    zeitverlauf (Normierung der Eigenformen, Zeitverlauf linear modal, fehlt = Standard)
                                     // 8: Stab.ID (feste Stabnummer, Bauphasen beziehen sich darauf; fehlt = laufende Nummer)
+                                    // 9: Stab.stabTyp 4–7 (Schichtenstab), Stab.int_art, Stab.n_int (Integration entlang
+                                    //    des Stabes, fehlt = Voreinstellung des Stabtyps), default_stabtyp (fehlt = 0 bzw. 1),
+                                    //    cad_boxen (Positionen der Boxen Querschnitt/Stabtyp im Tab System, fehlt = unverändert)
 
             system: system,
             dateiname: currentFilename,
+            default_stabtyp: default_stabtyp,
+            cad_boxen: cad_boxen_fuer_datei(),
 
             nloadcases: nlastfaelle,
             ncombinations: nkombinationen,

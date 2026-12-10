@@ -1,4 +1,5 @@
 import Two, { BoundingBox } from 'two.js'
+import { ist_schichtenstab } from './stabtypen';
 
 import { System, STABWERK, TMass, maxBettung, set_maxBettung } from './rechnen'
 
@@ -73,6 +74,13 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
     else if (obj.multiSelected) line1.stroke = multiselect_color;
     group.add(line1);
 
+    if (ist_schichtenstab(obj.stabTyp)) {   // Schichtenstab: helle Mittellinie, der Stab wirkt zweilagig
+        const line_s = new Two.Line(tr.xPix(x1), tr.zPix(z1), tr.xPix(x2), tr.zPix(z2));
+        line_s.linewidth = 2 / devicePixelRatio;
+        line_s.stroke = '#ffffff';
+        group.add(line_s);
+    }
+
     // gestrichelte Faser
 
     let dx = x2 - x1;
@@ -127,7 +135,7 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
         kn2.fill = 'black'
         group.add(kn2);
 
-        if (obj.stabTyp === 0) {
+        if (obj.stabTyp === 0 || ist_schichtenstab(obj.stabTyp)) {
             if (obj.aL > 0.0 || obj.aR > 0.0) {
                 let gr = draw_stab_starre_Enden(obj as TCAD_Stab, tr);
                 group.add(gr)

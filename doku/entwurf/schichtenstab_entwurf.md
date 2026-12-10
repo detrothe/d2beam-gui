@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Schichtenstab (Stahlbeton) in d2beam"
-subtitle: "Stand 9. Dezember 2026 (offset ergänzt) – Planung mit linearem Material, noch nichts gecodet"
+subtitle: "Stand 10. Dezember 2026 (alle Entscheidungen getroffen, Stabtyp-Eingabe vorhanden) – Planung mit linearem Material"
 lang: de
 ---
 
@@ -106,16 +106,32 @@ Das entspricht den unsichtbaren Knoten aus s3d, nur innerhalb des Elements.
 
 # Eingabe
 
-## Materialien
+## Sichtbarkeit: nur wer den Schichtenstab nutzt, sieht ihn (geändert 10. Dezember 2026)
 
-Liste wie die Federkennlinien, je Eintrag Name und Typ.
+Die Eingabe soll übersichtlich bleiben. Solange nur Biegestäbe d2beam (Timoshenko) und Fachwerkstäbe vorkommen, ist
+von Schichtenquerschnitt und Bewehrung **nichts** zu sehen. Alles Folgende erscheint erst, wenn der Schichtenstab „im
+Spiel“ ist, das heißt
 
-- **Beton:** $E_{cm}$, Wichte; für später schon im Dialog: $f_{cm}$, $f_{ctm}$, $\varepsilon_{c1}$, $\varepsilon_{cu1}$.
-  Eingabehilfe: Festigkeitsklasse wählen → Werte nach EC 2 Tab. 3.1 eintragen.
-- **Betonstahl:** $E_s$; für später $f_y$, $f_t$, $\varepsilon_{u}$. Eingabehilfe B500B.
+- die Voreinstellung für neue Stäbe ist ein Schichtenstab (Dialog „neue Eingabe“ oder Box im Tab System), **oder**
+- mindestens ein Stab ist ein Schichtenstab, **oder**
+- es gibt schon einen Schichtenquerschnitt bzw. Bewehrungssatz (damit eingegebene Daten nie unsichtbar werden).
 
-In Stufe 1 und 2 werden nur $E$ und Wichte benutzt. Die übrigen Felder sind ausgegraut mit Hinweis „erst bei
-nichtlinearer Berechnung“.
+Es gibt **keinen eigenen Tab** für Materialien oder Stahlbeton.
+
+## Materialwerte: im Querschnitt bzw. im Bewehrungssatz statt in einer Materialliste
+
+Bei linearem Material braucht man nur $E$ und die Wichte. Eine eigene Materialliste wäre dafür Überbau. Deshalb wie
+beim Rechteckquerschnitt (der heute schon $E$, Wichte und für Kriechen eine Festigkeitsklasse hat):
+
+- **Beton im Schichtenquerschnitt:** $E_{cm}$ und Wichte. Eingabehilfe: Festigkeitsklasse wählen → $E_{cm}$ nach EC 2
+  Tab. 3.1. Die Werte für die nichtlineare Rechnung ($f_{cm}$, $f_{ctm}$, $\varepsilon_{c1}$, $\varepsilon_{cu1}$)
+  stehen in einem zugeklappten Bereich „Werte für nichtlineare Rechnung“, der erst ab Stufe 4 und nur bei
+  „Materialeigenschaften nichtlinear“ aufgeht; sie kommen aus der Festigkeitsklasse und lassen sich überschreiben.
+- **Betonstahl im Bewehrungssatz:** $E_s$ = 200 000 MN/m² vorbelegt, Sorte B500B; $f_y$, $f_t$, $\varepsilon_u$
+  ebenso im zugeklappten Bereich.
+
+Wer mit linearem Material ohne Bewehrung rechnet, sieht also nur: Schichtenstab wählen, Schichtenquerschnitt mit
+Polygon, $E$ und Wichte.
 
 ## Schichtenquerschnitt
 
@@ -127,13 +143,34 @@ schon da):
 - **feinere Unterteilung automatisch:** größte Schichtdicke [cm] bzw. Mindestzahl der Schichten. In s3d hat man dafür
   Zeilen mit gleicher Breite eingegeben (Rechteck 20/40 mit 9 Zeilen alle 5 cm). Bei linearem Material ist das egal,
   nichtlinear bestimmt es die Risstiefe,
-- Betonmaterial,
+- Beton: $E_{cm}$, Wichte, Festigkeitsklasse als Eingabehilfe (siehe „Materialwerte“),
 - `offset` [cm] = Abstand der Bezugsachse von der Oberkante, **leer = ideelle Schwerachse** (siehe nächster
   Abschnitt),
-- Elementansatz und Anzahl der Integrationspunkte als Voreinstellung (je Stab überschreibbar),
 - Anzeige der Bruttowerte $A$, $I$, $z_s$ und der ideellen Werte mit der durchgehenden Bewehrung.
 
-Ein Stab mit einem Schichtenquerschnitt wird automatisch ein Schichtenstab.
+Elementansatz und Integration gehören nicht zum Querschnitt, sondern zum Stab (Abschnitt „Stabtyp“). Ein Schichtenstab
+braucht einen Schichtenquerschnitt, sonst gibt es beim Rechnen einen Fehler. Ein Biegestab d2beam mit
+Schichtenquerschnitt rechnet mit den ideellen Werten (Beton plus durchgehende Bewehrung) als Rechteck-Ersatz.
+
+## Stabtyp (umgesetzt 10. Dezember 2026)
+
+Der Elementansatz steckt im Stabtyp (`stabTyp`, Spalte „Typ“ der Elementtabelle, `src/pages/stabtypen.ts`):
+
+| stabTyp | Element |
+|---|---|
+| 0 | Biegestab d2beam (Timoshenko) |
+| 1–3 | Fachwerkstab Zug + Druck, nur Zug, nur Druck |
+| 4 | Schichtenstab „2“ |
+| 5 | Schichtenstab „3“ |
+| 6 | Schichtenstab „4“, art = 0 |
+| 7 | Schichtenstab „4b“, art = 1 |
+
+- Je Stab zusätzlich `int_art` (0 = Gauss, 1 = Lobatto) und `n_int` (Stützstellen). Voreinstellung Lobatto mit der
+  Mindestzahl (3, 4, 6, 7), bei weniger ein Hinweis im Dialog.
+- Voreinstellung für neue Stäbe im Dialog „neue Eingabe“ (nur Stabwerk) und mit einer verschiebbaren Box im Tab
+  System neben der Querschnitts-Box. Positionen der Boxen und Voreinstellung stehen in der Eingabedatei (Version 9).
+- Nachträglich änderbar im Dialog Stab-Eigenschaften, auch für mehrere selektierte Stäbe.
+- Bis das Element fertig ist, bricht die Berechnung mit einer Meldung ab, sobald ein Schichtenstab vorkommt.
 
 ## Bezugsachse und `offset`
 
@@ -165,13 +202,13 @@ wäre ein exzentrischer Anschluss und ist nicht vorgesehen.
 
 ## Bewehrungssätze
 
-Eigene Liste. Ein Bewehrungssatz ist ein Name plus Lagen:
+Eigene Liste. Ein Bewehrungssatz ist ein Name, die Stahlwerte (siehe „Materialwerte“) und Lagen:
 
 | Spalte | Bedeutung |
 |---|---|
 | $A_s$ [cm²] | Fläche der Lage; Eingabehilfe $n \times \varnothing$ |
 | $\bar z$ [cm] | Abstand von der Oberkante des Querschnitts (wie in s3d) |
-| Material | Betonstahl aus der Materialliste |
+| $\varnothing$ [mm] | Stabdurchmesser (Eingabehilfe für $A_s$, später Verbund und Verankerung) |
 
 Beispiele: „Feld unten 4 Ø 20“, „Stütze oben 6 Ø 16“, „Grundbewehrung oben 2 Ø 12“. Der Bewehrungssatz kennt den
 Querschnitt nicht. Derselbe Satz kann an verschiedenen Stäben und Stellen liegen. Liegt eine Lage außerhalb des
@@ -196,17 +233,50 @@ ein- und ausschaltbar wie die Lasten.
 
 Bei der Elementteilung werden die Zuordnungen wie die Streckenlasten auf die Teilstäbe verteilt.
 
-## Wo eingegeben wird
+## Verankerung (entschieden 10. Dezember 2026)
 
-**Vorschlag:** ein neuer Tab **„Stahlbeton“** mit
+**Lineares Material (Stufe 1 bis 3):** Eine Lage wirkt ab $x_a$ sofort mit voller Fläche. Bei linearem Material ist
+die Stahlspannung am Ende eines Stabes ohnehin klein, und mit einem Sprung der Steifigkeit an der Segmentgrenze bleibt
+das Element exakt.
 
-1. Materialien (Beton, Betonstahl),
-2. Bewehrungssätze,
-3. einer Übersichtstabelle aller Zuordnungen (Stab, Satz, $x_a$, $x_e$, Bezug), zum Kontrollieren und Ändern.
+**Nichtlineares Material (ab Stufe 4) – wie eine Verankerungslänge funktionieren würde:** Am Ende eines Bewehrungsstabes
+baut sich die Stahlkraft über den Verbund auf. Mit einer konstanten Verbundspannung $f_{bd}$ (EC 2, 8.4.2) gilt im
+Abstand $a$ vom Stabende
 
-Der Schichtenquerschnitt bleibt im Tab „Querschnitte“, weil Stäbe dort ihre Querschnitte bekommen. Das Zuordnen
-geschieht im Tab „System“ über die Selektion, wie bei den Elementlasten. Der Tab „Stahlbeton“ ist ausgeblendet, bis es
-einen Schichtenquerschnitt gibt.
+$$\sigma_s(a) \le \sigma_{s,max}(a) = \frac{4\, f_{bd}\, a}{\varnothing}, \qquad
+\ell_{b,rqd} = \frac{\varnothing}{4}\,\frac{\sigma_{sd}}{f_{bd}} .$$
+
+Das wird **nicht** als abgeminderte Fläche eingebaut, sondern als **Spannungsgrenze in der Stahlkennlinie** der Lage
+am jeweiligen Integrationspunkt: Solange die Spannung unter der Grenze bleibt, wirkt die Lage voll; erreicht sie die
+Grenze, gleitet der Stab (Tangente $E_t = 0$ für diese Lage). Damit
+
+- ändert sich bei kleiner Beanspruchung nichts gegenüber der linearen Rechnung,
+- zieht sich ein zu kurz verankerter Stab bei hoher Last aus dem Beton, und Steifigkeit und Tragfähigkeit fallen
+  dort ab, wie es sein soll,
+- wird $\varnothing$ je Lage gebraucht. Den speichert der Bewehrungssatz wegen V1 (Zuggurtmodell) ohnehin.
+
+Welche Enden verankert werden müssen: Ein Ende einer Zuordnung, das genau auf dem Stabanfang bzw. -ende liegt, gilt als
+**durchlaufend** (der Stab läuft in den nächsten Stab weiter, z. B. Stützbewehrung über den Knoten), dort gibt es keine
+Grenze. Für Endauflager mit Haken oder Ankerkörper bekommt die Zuordnung je Ende einen Schalter „verankert
+(Haken/Ankerkörper)“, dann ebenfalls keine Grenze. Nur Enden mitten im Stab (gestaffelte Bewehrung) bekommen die
+Grenze. $f_{bd}$ kommt aus dem Betonmaterial (gute/mäßige Verbundbedingungen als Auswahl in der Zuordnung).
+
+Das ist eine vereinfachte Form von V2 (Schlupf am Stabende) und passt später mit dem Zuggurtmodell (V1) zusammen.
+
+## Wo eingegeben wird (geändert 10. Dezember 2026)
+
+Alles im vorhandenen Aufbau, kein neuer Tab:
+
+- **Tab Querschnitte:** neben „neuer Querschnitt“ ein Button „neuer Schichtenquerschnitt“ und im Baum ein Zweig
+  „Schichtenquerschnitte“. Darunter, wie heute die Federn, ein Abschnitt **„Bewehrungssätze“** (Liste mit Dialog).
+  Button, Zweig und Abschnitt sind nur sichtbar, wenn der Schichtenstab im Spiel ist.
+- **Tab System:** Bewehrung zuordnen über die Selektion, wie bei den Elementlasten (Dialog „Bewehrung zuordnen“).
+  Der Button bzw. Menüpunkt dafür erscheint ebenfalls nur mit Schichtenstab. Die Bewehrung wird wie die Lasten im
+  System gezeichnet und lässt sich ausblenden.
+- **Kontrolle der Zuordnungen:** im Dialog Stab-Eigenschaften eines Schichtenstabes eine kleine Liste seiner
+  Zuordnungen (Satz, $x_a$, $x_e$, Bezug) zum Ändern und Löschen, statt einer großen Übersichtstabelle.
+- Die Querschnittsauswahl im Dialog Stab-Eigenschaften und in der Box im Tab System zeigt bei einem Schichtenstab
+  nur Schichtenquerschnitte, bei den anderen Stabtypen nur die übrigen.
 
 # Element
 
@@ -506,7 +576,8 @@ Damit Modell 3 später nur ergänzt werden muss:
 
 # Stufenplan
 
-1. **Eingabe:** Materialien, Schichtenquerschnitt, Bewehrungssätze, Zuordnung auf Stäbe, Tab „Stahlbeton“,
+1. **Eingabe:** Schichtenquerschnitt (mit Betonwerten), Bewehrungssätze (mit Stahlwerten), Zuordnung auf Stäbe,
+   Sichtbarkeit nur mit Schichtenstab,
    Darstellung im System, Dateiformat (neue Version, alte Dateien unverändert lesbar), Übersetzungen.
 2. **Element linear, Th. I. O.:** Ansätze 2, „3“, „4“ (art = 0/1), Segmente, gemeinsamer Baustein für Gelenke und
    starre Enden, Lasten wie oben, Ausgabe, PDF.
@@ -529,25 +600,24 @@ Damit Modell 3 später nur ergänzt werden muss:
 - Gelenk, Federgelenk, starre Enden: wie beim Timoshenko-Stab.
 - Elementteilung eines Stabes mit Bewehrung: gleiche Ergebnisse wie ungeteilt.
 
-# Zu entscheiden
+# Entscheidungen vom 10. Dezember 2026
 
-1. **Überlagerung:** Mehrere Bewehrungszuordnungen an einer Stelle addieren sich (Vorschlag) – oder die letzte gilt?
-2. **Tab:** neuer Tab „Stahlbeton“ mit Materialien, Bewehrungssätzen und Übersicht; Zuordnen im System über
-   Selektion (Vorschlag) – oder alles einschließlich Zuordnen im neuen Tab?
-3. **Segmente im Element** (Vorschlag) – oder abschnittsweise Integration ohne zusätzliche Freiheitsgrade (dann nicht
-   mehr exakt)?
-4. **Bezugsachse bei leerem `offset`:** ideelle Schwerachse mit der über die ganze Stablänge durchgehenden
-   Bewehrung (Vorschlag) – oder mit der Bewehrung in Stabmitte, oder Bruttobeton? (Entschieden 9.12.: fester
-   `offset` von der Oberkante möglich, leer = ideelle Schwerachse.)
-5. **Verankerung:** Bewehrung wirkt ab $x_a$ sofort voll (Vorschlag für linear) – oder schon jetzt eine
-   Verankerungslänge vorsehen?
-6. **Höhenangabe der Lagen:** $\bar z$ von der Oberkante (Vorschlag, wie s3d) – oder „oben/unten + Randabstand“, damit
-   ein Satz auf verschieden hohe Querschnitte passt?
-7. **Th. II. O.:** Art A als Voreinstellung bei linearem Material, Art B wählbar und bei Modell 3 immer
-   (Vorschlag)?
-8. **Normalkraft:** Ausgabe aus dem Gleichgewicht und gemischte Formulierung (b) mit $\bar N$ je Segment (Vorschlag)
-   – oder reines Weggrößenelement wie in Fortran, oder Kraftgrößenelement (c)?
-9. **Schub:** Querschnitts- und Materialschnittstelle jetzt schon für $(\varepsilon_0, \kappa, \gamma)$ anlegen und
-   Bügel als Bewehrungsart vorsehen (Vorschlag)? Erste Stufe S1 (Nachlauf) direkt nach Modell 3?
-10. **Verbund:** Tension Stiffening über das Zuggurtmodell als Stahlkennlinie (V1), Beton nach dem Riss
-    spannungslos; $\varnothing$ je Lage im Bewehrungssatz speichern; V2 später (Vorschlag)?
+Alle offenen Punkte sind entschieden, jeweils wie vorgeschlagen:
+
+1. **Überlagerung:** Mehrere Bewehrungszuordnungen an einer Stelle addieren sich.
+2. **Tab:** kein neuer Tab (geändert gegenüber dem Vorschlag). Schichtenquerschnitte und Bewehrungssätze im Tab
+   Querschnitte, Zuordnen im Tab System über die Selektion, alles nur sichtbar, wenn der Schichtenstab im Spiel ist.
+   Keine Materialliste: Betonwerte im Querschnitt, Stahlwerte im Bewehrungssatz.
+3. **Segmente im Element** mit eigenen Freiheitsgraden an den Segmentgrenzen.
+4. **Bezugsachse:** fester `offset` von der Oberkante oder leer. Leer = ideelle Schwerachse, vom Programm aus Beton
+   und der über die ganze Stablänge durchgehenden Bewehrung berechnet; ohne durchgehende Bewehrung Bruttobeton.
+5. **Verankerung:** bei linearem Material wirkt die Bewehrung ab $x_a$ sofort voll. Ab Stufe 4 Verankerung als
+   Spannungsgrenze in der Stahlkennlinie, siehe Abschnitt „Verankerung“.
+6. **Höhenangabe der Lagen:** $\bar z$ von der Oberkante, wie in s3d.
+7. **Th. II. O.:** Art A (linearisiert) als Voreinstellung bei linearem Material, Art B (von Kármán) wählbar und bei
+   Modell 3 immer.
+8. **Normalkraft:** Ausgabe aus dem Gleichgewicht und gemischte Formulierung (b) mit $\bar N$ je Segment.
+9. **Schub:** Querschnitts- und Materialschnittstelle schon jetzt für $(\varepsilon_0, \kappa, \gamma)$, Bügel als
+   Bewehrungsart vorgesehen; erste Stufe S1 (Nachlauf) direkt nach Modell 3.
+10. **Verbund:** V1 (Zuggurtmodell als Stahlkennlinie, Beton nach dem Riss spannungslos, $\varnothing$ je Lage im
+    Bewehrungssatz); V2 (Schlupf am Stabende) später.

@@ -78,6 +78,7 @@ export function show_property_dialog() {
         el.setNTeil((picked_obj as TCAD_Stab).nTeil)
 
         el.set_stabtyp((picked_obj as TCAD_Stab).get_stabtyp())
+        el.set_integration((picked_obj as TCAD_Stab).int_art, (picked_obj as TCAD_Stab).n_int)
 
         console.log("shadow", el?.shadowRoot?.getElementById("dialog_stabeigenschaften")),
             (el?.shadowRoot?.getElementById("dialog_stabeigenschaften") as HTMLDialogElement).addEventListener("close", dialog_stab_eigenschaften_closed);
@@ -125,6 +126,8 @@ function dialog_stab_eigenschaften_closed(this: any, _e: any) {
             (picked_obj as TCAD_Stab).nTeil = el.getNTeil();
 
             (picked_obj as TCAD_Stab).set_stabtyp(el.get_stabtyp());
+            const int = el.get_integration();
+            (picked_obj as TCAD_Stab).set_integration(int.art, int.n);
 
             berechnungErforderlich(true);
             init_cad(2);

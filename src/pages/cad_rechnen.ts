@@ -2,6 +2,7 @@ import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './feder
 import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, ist_standard, komb_r, komb_titel, kontrollknoten_index, stabliste } from './kombination_nl';
 import { zeitverlauf, zv_index, ausschwingen_aktiv } from './zeitverlauf';
 import { el_name, set_elementnamen } from './elementnamen';
+import { ist_schichtenstab } from './stabtypen';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
 
@@ -60,6 +61,16 @@ export function cad_rechnen() {
     let anzahl_festhaltungen = 0
     fatal_error = false;
     anzahl_fehler_cad = 0;
+
+    // Schichtenstab: Eingabe schon möglich, Element noch in Arbeit (doku/entwurf/schichtenstab_entwurf.md)
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Stab;
+        if (obj.elTyp === CAD_STAB && ist_schichtenstab(obj.get_stabtyp())) {
+            anzahl_fehler_cad++;
+            write(msg(str`Stab ${obj.ID} ist ein Schichtenstab. Der Schichtenstab ist noch in Arbeit und kann noch nicht berechnet werden. Bitte im Dialog Stab-Eigenschaften einen anderen Stabtyp wählen.`));
+            return true;
+        }
+    }
     let check_max_lastfall = 1   // für Eigengewichtslastfall
 
     // Markiere alle Knoten /Punkte, an denen Stäbe hängen

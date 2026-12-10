@@ -260,15 +260,30 @@ export const global_css = css`
       background-color: var(--group_cad);
    }
 
-   #id_cad_group2 {
+   /* verschiebbare Boxen im Tab System (cad_boxen.ts): Voreinstellung Querschnitt und Stabtyp */
+   .cad_box {
       position: absolute;
-      top: 20px;
+      top: 0px;
       left: 0px;
       z-index: 90;
+      display: flex;
+      align-items: center;
       margin: 0;
       padding: 0;
       font-size: 1rem;
       background-color: var(--group_cad);
+      cursor: pointer;
+   }
+
+   .cad_box_griff {
+      color: #f1f1f1;
+      padding: 0 0.3rem;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: move;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
    }
 
    #id_div_select_lc {

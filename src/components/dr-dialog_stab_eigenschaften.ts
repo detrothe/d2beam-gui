@@ -1,8 +1,11 @@
-import { SlCheckbox, SlSelect } from '@shoelace-style/shoelace';
+import { SlCheckbox } from '@shoelace-style/shoelace';
 import { LitElement, css, html } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
-import {msg, localized} from '@lit/localize';
+import {msg, localized, str} from '@lit/localize';
 import { art_der_freigabe, federkennlinien_namen } from '../pages/federkennlinien';
+import {
+  N_INT_MAX, default_integration, ist_fachwerkstab, ist_schichtenstab, min_int_moeglich, min_int_punkte, stabtyp_optionen,
+} from '../pages/stabtypen';
 
 
 @localized()
@@ -68,6 +71,10 @@ export class drDialogStabEigenschaften extends LitElement {
          /* Firefox */
          input[type='number'] {
             -moz-appearance: textfield;
+         }
+
+         .input_n_int {
+            width: 3rem;
          }
 
          .input_int {
@@ -146,6 +153,10 @@ export class drDialogStabEigenschaften extends LitElement {
     this.qname = [];
   }
 
+  firstUpdated() {
+    this.set_system(this.system);   // Stabtypen eintragen, falls setSystem() vor dem ersten Rendern kam
+  }
+
   //----------------------------------------------------------------------------------------------
 
   render() {
@@ -165,19 +176,23 @@ export class drDialogStabEigenschaften extends LitElement {
             <b>${msg('Art des Stabes')}</b>
          </p>
          <p>
-            <select value="0" id="id_stabtyp">
-               <option value="0" selected @click=${this.show_div}> ${msg('Biegestab d2beam')} </option>
-               <option value="1" @click=${this.show_div}>${msg('FW-Stab Zug + Druck')}</option>
-               <option value="2" @click=${this.show_div}>${msg('FW-Stab nur Zug')}</option>
-               <option value="3" @click=${this.show_div}>${msg('FW-Stab nur Druck')}</option>
-            </select>
-
-            <select value="1" id="id_stabtyp_FW">
-               <option value="1" selected @click=${this.show_div}>${msg('FW-Stab Zug + Druck')}</option>
-               <option value="2" @click=${this.show_div}>${msg('FW-Stab nur Zug')}</option>
-               <option value="3" @click=${this.show_div}>${msg('FW-Stab nur Druck')}</option>
-            </select>
+            <select id="id_stabtyp" @change=${this._stabtyp_geaendert}></select>
          </p>
+
+         <div id="id_div_int" style="display:none">
+            <p title=${msg('Numerische Integration der Steifigkeit entlang des Stabes. Lobatto hat Stützstellen an den Stabenden, Gauss nicht. Die Voreinstellung ist die kleinste Anzahl, mit der bei linearem Material exakt integriert wird.')}>
+               <b>${msg('Integration entlang des Stabes')}</b>
+            </p>
+            <p>
+               <select id="id_int_art" @change=${this._int_art_geaendert}>
+                  <option value="1">${msg('Lobatto')}</option>
+                  <option value="0">${msg('Gauss')}</option>
+               </select>
+               ${msg('Stützstellen:')}
+               <input type="number" step="1" min="1" max=${N_INT_MAX} id="id_n_int" class="input_n_int" @input=${this._int_hinweis} />
+            </p>
+            <p id="id_int_hinweis" style="color:#c0392b"></p>
+         </div>
 
          <div id="id_div">
             <table id="stab_table">
@@ -478,70 +493,100 @@ export class drDialogStabEigenschaften extends LitElement {
   //---------------------------------------------------------------------------------------------------------------
   set_system(system: number) {
     //-------------------------------------------------------------------------------------------------------------
+    // Stabwerk: alle Stabtypen, Fachwerk: nur Fachwerkstäbe
 
     this.system = system;
-    const shadow = this.shadowRoot;
-    let el = shadow?.getElementById('id_div') as HTMLDivElement;
-    let el_typ = shadow?.getElementById('id_stabtyp') as SlSelect;
-    let el_typ_FW = shadow?.getElementById('id_stabtyp_FW') as SlSelect;
-
-    console.log('set_system stab eigenschaften', system, el);
-    if (system === 0) {
-      el.style.display = 'block';
-      el_typ.style.display = 'block';
-      el_typ_FW.style.display = 'none';
-    } else {
-      el.style.display = 'none';
-      el_typ.style.display = 'none';
-      el_typ_FW.style.display = 'block';
-    }
+    const sel = this.shadowRoot?.getElementById('id_stabtyp') as HTMLSelectElement | null;
+    if (sel) stabtyp_optionen(sel, system, system === 1 ? 1 : 0);
+    this.show_div();
   }
 
+  //---------------------------------------------------------------------------------------------------------------
+  sprache_aktualisieren() {
+    const sel = this.shadowRoot?.getElementById('id_stabtyp') as HTMLSelectElement | null;
+    if (sel) stabtyp_optionen(sel, this.system);
+  }
 
   //---------------------------------------------------------------------------------------------------------------
   show_div() {
     //-------------------------------------------------------------------------------------------------------------
+    // Gelenke, starre Enden usw. für Biege- und Schichtenstäbe, Integration nur für Schichtenstäbe
 
     const shadow = this.shadowRoot;
-    let el = shadow?.getElementById('id_div') as HTMLDivElement;
+    const el = shadow?.getElementById('id_div') as HTMLDivElement | null;
+    const el_int = shadow?.getElementById('id_div_int') as HTMLDivElement | null;
+    if (!el || !el_int) return;
+    const typ = this.get_stabtyp();
+    el.style.display = (this.system === 0 && !ist_fachwerkstab(typ)) ? 'block' : 'none';
+    el_int.style.display = ist_schichtenstab(typ) ? 'block' : 'none';
+    this._int_hinweis();
+  }
 
-    if (this.system === 0) {   // Stabwerk
-      let el_typ = shadow?.getElementById('id_stabtyp') as HTMLSelectElement;
-      if (el_typ.value === '0') el.style.display = 'block';
-      else el.style.display = 'none';
-    } else {  // Fachwerk
-    }
+  //---------------------------------------------------------------------------------------------------------------
+  _stabtyp_geaendert() {
+    //-------------------------------------------------------------------------------------------------------------
+    // anderer Ansatz: Integration auf die Voreinstellung des neuen Stabtyps setzen
+    const int = default_integration(this.get_stabtyp());
+    this.set_integration(int.art, int.n);
+    this.show_div();
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  _int_art_geaendert() {
+    //-------------------------------------------------------------------------------------------------------------
+    // andere Integrationsart: Anzahl auf die Mindestzahl anheben
+    const { art, n } = this.get_integration();
+    const n_min = min_int_punkte(this.get_stabtyp(), art);
+    if (n < n_min) this.set_integration(art, n_min);
+    else this._int_hinweis();
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  _int_hinweis() {
+    //-------------------------------------------------------------------------------------------------------------
+    const p = this.shadowRoot?.getElementById('id_int_hinweis') as HTMLElement | null;
+    if (!p) return;
+    const typ = this.get_stabtyp();
+    if (!ist_schichtenstab(typ)) { p.textContent = ''; return; }
+    const { art, n } = this.get_integration();
+    const n_min = min_int_punkte(typ, art);
+    p.textContent = n < n_min
+      ? msg(str`Hinweis: Mit weniger als ${n_min} Stützstellen wird die Steifigkeit auch bei linearem Material nicht exakt integriert.`)
+      : '';
   }
 
   //---------------------------------------------------------------------------------------------------------------
   set_stabtyp(typ: number) {
-    //---------------------------------------------------------------------------------------------------------------
-
-    const shadow = this.shadowRoot;
-    if (this.system === 0) {   // Stabwerk
-      let el_typ = shadow?.getElementById('id_stabtyp') as HTMLSelectElement;
-      el_typ.value = String(typ);
-      this.show_div();
-    } else {
-      let el_typ_FW = shadow?.getElementById('id_stabtyp_FW') as HTMLSelectElement;
-      el_typ_FW.value = String(typ);
-    }
+    //-------------------------------------------------------------------------------------------------------------
+    const sel = this.shadowRoot?.getElementById('id_stabtyp') as HTMLSelectElement;
+    sel.value = String(typ);
+    if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+    this.show_div();
   }
 
   //---------------------------------------------------------------------------------------------------------------
   get_stabtyp() {
-    //---------------------------------------------------------------------------------------------------------------
-    let value = '';
+    //-------------------------------------------------------------------------------------------------------------
+    const sel = this.shadowRoot?.getElementById('id_stabtyp') as HTMLSelectElement | null;
+    return Number(sel?.value ?? 0);
+  }
 
-    const shadow = this.shadowRoot;
-    if (this.system === 0) {   // Stabwerk
-      let el_typ = shadow?.getElementById('id_stabtyp') as HTMLSelectElement;
-      value = el_typ.value;
-      console.log('get_stabtyp', value, el_typ.value)
-    } else {
-      let el_typ_FW = shadow?.getElementById('id_stabtyp_FW') as HTMLSelectElement;
-      value = el_typ_FW.value;
-    }
-    return Number(value)
+  //---------------------------------------------------------------------------------------------------------------
+  set_integration(art: number, n: number) {
+    //-------------------------------------------------------------------------------------------------------------
+    (this.shadowRoot?.getElementById('id_int_art') as HTMLSelectElement).value = String(art);
+    (this.shadowRoot?.getElementById('id_n_int') as HTMLInputElement).value = String(n);
+    this._int_hinweis();
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  get_integration(): { art: number; n: number } {
+    //-------------------------------------------------------------------------------------------------------------
+    // Anzahl ganzzahlig zwischen dem Möglichen (Gauss 1, Lobatto 2) und N_INT_MAX
+    const art = Number((this.shadowRoot?.getElementById('id_int_art') as HTMLSelectElement)?.value ?? 1);
+    let n = Math.round(Number((this.shadowRoot?.getElementById('id_n_int') as HTMLInputElement)?.value.replace(/,/g, '.')));
+    if (!isFinite(n)) n = min_int_punkte(this.get_stabtyp(), art);
+    n = Math.min(N_INT_MAX, Math.max(min_int_moeglich(art), n));
+    return { art, n };
   }
 }

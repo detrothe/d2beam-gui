@@ -2,6 +2,7 @@ import { CNodeDisp } from "./cad_knotenverformung";
 import { testArea4 } from "./lib";
 import { System, TLoads, TMass, TNode } from "./rechnen";
 import { berechnungErforderlich } from "./globals";
+import { default_integration, default_stabtyp } from "./stabtypen";
 
 //―――――――――――――――――――――――――――――――――――――――――――――
 // fortlaufende Nummer für Elemente und Elementlasten, legt die Reihenfolge für Undo fest
@@ -74,7 +75,9 @@ export class TCAD_Stab extends TCAD_Element {
     //―――――――――――――――――――――――――――――――――――――――――
     elNo = -1                            // laufende Nummer, wird in cad_rechnen vergeben (Ergebnisse)
     ID = ++stab_ID_counter;              // feste Nummer der Eingabe (Bauphasen, Anzeige im Tab System)
-    stabTyp = 0;
+    stabTyp = 0;                         // siehe stabtypen.ts: 0 Biegestab, 1–3 Fachwerkstab, 4–7 Schichtenstab
+    int_art = 1;                         // Schichtenstab: Integration entlang des Stabes, 0 = Gauss, 1 = Lobatto
+    n_int = 3;                           // Schichtenstab: Anzahl Stützstellen
 
     index2 = -1;
     name_querschnitt = ''
@@ -98,7 +101,10 @@ export class TCAD_Stab extends TCAD_Element {
         this.index2 = index2;
         this.name_querschnitt = qname
         this.className = 'TCAD_Stab'
-        if (System === 1) this.stabTyp = 1;
+        this.stabTyp = (System === 1) ? 1 : default_stabtyp;   // Voreinstellung (Tab System, Dialog neue Eingabe)
+        const int = default_integration(this.stabTyp);
+        this.int_art = int.art;
+        this.n_int = int.n;
     }
 
     //―――――――――――――――――――――――――――――――――――――――――――――
@@ -190,6 +196,12 @@ export class TCAD_Stab extends TCAD_Element {
     //―――――――――――――――――――――――――――――――――――――――――――――
     get_stabtyp() {
         return this.stabTyp;
+    }
+
+    //―――――――――――――――――――――――――――――――――――――――――――――
+    set_integration(art: number, n: number) {
+        this.int_art = art;
+        this.n_int = n;
     }
 
     //―――――――――――――――――――――――――――――――――――――――――――――

@@ -510,9 +510,7 @@ export class drHaupt extends LitElement {
       <!--------------------------------------------------------------------------------------->
       <sl-tab-panel name="tab-cad" id="id_tab-cad">
         <div id="id_cad" style=" background-color:#ffffff;margin:0;padding:0;position:relative;top:0;cursor:none;overflow:hidden;">
-          <div id="id_cad_group" style="cursor: pointer">
-              <div id="id_cad_group2" style="cursor: pointer"></div>
-          </div>
+          <div id="id_cad_group" style="cursor: pointer"></div>
           <button id="id_button_pan_cad">Pan</button>
 
           <dr-my_drawer class="class-my-drawer" >
@@ -688,7 +686,8 @@ export class drHaupt extends LitElement {
         <p>
           Typ = Elementtyp<br />
           0 = Timoshenko Element mit konstantem Querschnitt, nichts oder 0 eingeben<br />
-          1 = Fachwerkstab
+          1 = Fachwerkstab Zug + Druck, 2 = nur Zug, 3 = nur Druck<br />
+          4–7 = Schichtenstab „2“, „3“, „4“, „4b“ (in Arbeit, noch nicht berechenbar)
         </p>
         <p>
           N = Normalkraftgelenk, V = Querkraftgelenk, M = Momentengelenk,<br />

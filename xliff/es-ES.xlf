@@ -4761,6 +4761,66 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Die Option `nichtlinear` ist zu wählen, wenn das System Fachwerkstäbe enthält, die nur Zug- oder nur Druckkräfte übertragen, wenn Federgelenke oder Knotenfedern nichtlineare Kennlinien haben (elastisch-plastisch, Polygon, Hysterese) oder wenn Federn bzw. Lager ausfallen sollen (z. B. Abheben). Gerechnet werden dann nur die Kombinationen, iterativ mit dem Newton-Verfahren, auf Wunsch mit Laststeigerung. Bei `linear` wirken alle Federn mit ihrer Anfangssteifigkeit c. Im Zeitverlauf schaltet die Option die nichtlineare Berechnung der Federn ein (Fast Nonlinear Analysis).</source>
   <target>Elige la opción `no lineal` si el sistema contiene barras de celosía que solo transmiten tracción o solo compresión, si las articulaciones con resorte o los resortes nodales tienen curvas características no lineales (elastoplástica, poligonal, histéresis) o si resortes o apoyos deben poder fallar (p. ej. levantamiento). Entonces solo se calculan las combinaciones, de forma iterativa con el método de Newton y, si se desea, con incremento de carga. Con `lineal` todos los resortes actúan con su rigidez inicial c. En el análisis en el tiempo, la opción activa el cálculo no lineal de los resortes (Fast Nonlinear Analysis).</target>
 </trans-unit>
+<trans-unit id="s5afa715671854092">
+  <source>Diesen Stabtyp bekommen alle neu eingegebenen Stäbe. Die Voreinstellung lässt sich im Tab System mit der Box neben dem Querschnitt wechseln, der Typ einzelner Stäbe im Dialog Stab-Eigenschaften.</source>
+  <target>Todas las barras nuevas reciben este tipo de barra. El valor predeterminado se puede cambiar en la pestaña Sistema con el cuadro junto a la sección, el tipo de barras individuales en el diálogo Propiedades de la barra.</target>
+</trans-unit>
+<trans-unit id="s3ba95a3ed1f300b7">
+  <source>Stabtyp für neue Stäbe :</source>
+  <target>Tipo de barra para barras nuevas :</target>
+</trans-unit>
+<trans-unit id="sca349f952d7ebc46">
+  <source>Numerische Integration der Steifigkeit entlang des Stabes. Lobatto hat Stützstellen an den Stabenden, Gauss nicht. Die Voreinstellung ist die kleinste Anzahl, mit der bei linearem Material exakt integriert wird.</source>
+  <target>Integración numérica de la rigidez a lo largo de la barra. Lobatto tiene puntos de integración en los extremos de la barra, Gauss no. El valor predeterminado es el número mínimo que integra exactamente con material lineal.</target>
+</trans-unit>
+<trans-unit id="sad55336842708b84">
+  <source>Integration entlang des Stabes</source>
+  <target>Integración a lo largo de la barra</target>
+</trans-unit>
+<trans-unit id="s9ab9396b10f570ba">
+  <source>Lobatto</source>
+  <target>Lobatto</target>
+</trans-unit>
+<trans-unit id="s26a0ac23b7e97c7e">
+  <source>Gauss</source>
+  <target>Gauss</target>
+</trans-unit>
+<trans-unit id="s03b109738748c45d">
+  <source>Stützstellen:</source>
+  <target>Puntos de integración:</target>
+</trans-unit>
+<trans-unit id="sdbfbcd63174ca5ee">
+  <source>Hinweis: Mit weniger als <x id="0" equiv-text="${n_min}"/> Stützstellen wird die Steifigkeit auch bei linearem Material nicht exakt integriert.</source>
+  <target>Nota: Con menos de <x id="0" equiv-text="${n_min}"/> puntos de integración la rigidez no se integra exactamente, ni siquiera con material lineal.</target>
+</trans-unit>
+<trans-unit id="se56487b7dfb6834c">
+  <source>verschieben (Doppelklick: zurück an die Standardstelle)</source>
+  <target>mover (doble clic: volver a la posición predeterminada)</target>
+</trans-unit>
+<trans-unit id="sc78c607736c9486d">
+  <source>Stabtyp für neue Stäbe</source>
+  <target>Tipo de barra para barras nuevas</target>
+</trans-unit>
+<trans-unit id="sc5e06b4ae779204e">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/> ist ein Schichtenstab. Der Schichtenstab ist noch in Arbeit und kann noch nicht berechnet werden. Bitte im Dialog Stab-Eigenschaften einen anderen Stabtyp wählen.</source>
+  <target>La barra <x id="0" equiv-text="${obj.ID}"/> es una barra por capas. La barra por capas aún está en desarrollo y todavía no se puede calcular. Elija otro tipo de barra en el diálogo Propiedades de la barra.</target>
+</trans-unit>
+<trans-unit id="s4b95e92650cd32ad">
+  <source>Schichtenstab „2“ (u linear, w kubisch)</source>
+  <target>Barra por capas „2“ (u lineal, w cúbica)</target>
+</trans-unit>
+<trans-unit id="s8a701d6175c199c3">
+  <source>Schichtenstab „3“ (u x³, w x⁴)</source>
+  <target>Barra por capas „3“ (u x³, w x⁴)</target>
+</trans-unit>
+<trans-unit id="s73946d1a8b94a32b">
+  <source>Schichtenstab „4“ (u x⁴, w x⁶)</source>
+  <target>Barra por capas „4“ (u x⁴, w x⁶)</target>
+</trans-unit>
+<trans-unit id="s2f1191791013f86f">
+  <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
+  <target>Barra por capas „4b“ (u x³, w x⁷)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

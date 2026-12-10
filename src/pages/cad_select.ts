@@ -199,6 +199,8 @@ export function copy_selected(dx0: number, dz0: number) {
                         stab_obj.cosinus = (obj as TCAD_Stab).cosinus;
                         stab_obj.alpha = (obj as TCAD_Stab).alpha;
                         stab_obj.stabTyp = (obj as TCAD_Stab).stabTyp;
+                        stab_obj.int_art = (obj as TCAD_Stab).int_art;
+                        stab_obj.n_int = (obj as TCAD_Stab).n_int;
                         stab_obj.nTeil = (obj as TCAD_Stab).nTeil;
 
                         if (copy_eload) {
@@ -1051,6 +1053,7 @@ function showDialog_stab_eigenschaften_selektiert(nur_gelenke = false) {
     el.setBettung(stab.get_bettung());
     el.setNTeil(stab.nTeil);
     el.set_stabtyp(stab.get_stabtyp());
+    el.set_integration(stab.int_art, stab.n_int);
 
     const dlg = el.shadowRoot?.getElementById("dialog_stabeigenschaften") as HTMLDialogElement;
     dlg.addEventListener("close", dialog_stab_eigenschaften_closed, { once: true });
@@ -1074,6 +1077,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
         const bettung = el.getBettung();
         const nTeil = el.getNTeil();
         const stab_typ = el.get_stabtyp();
+        const int = el.get_integration();
 
         if (nur_gelenke_aendern) {
             fuer_selektierte_staebe((stab) => {
@@ -1092,6 +1096,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
             stab.set_starrA(starr_a);
             stab.set_starrE(starr_e);
             stab.set_stabtyp(stab_typ);
+            stab.set_integration(int.art, int.n);
             stab.set_gelenke([...gelenke]);
             stab.set_federn([...federn]);
         });

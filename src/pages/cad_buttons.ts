@@ -77,6 +77,7 @@ import { drawStab, draw_knoten, draw_knotenlast, draw_knotenmasse, draw_lager } 
 import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_Element, TCAD_ElLast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Einzellast, TCAD_Knotenmasse, TCAD_Knotenverformung, next_cad_seq } from "./CCAD_element";
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten";
 import { change_def_querschnitt } from "./querschnitte";
+import { cad_boxen_erzeugen, cad_boxen_sprache } from "./cad_boxen";
 import { drDialogKnoten } from "../components/dr-dialog_knoten";
 // import { CTrans } from "./trans";
 import Two from "two.js";
@@ -447,7 +448,6 @@ export function cad_buttons() {
   if (shadow) {
 
     let div = shadow.getElementById("id_cad_group") as HTMLDivElement;
-    let div2 = shadow.getElementById("id_cad_group2") as HTMLDivElement;
 
 
     zurueck_button = document.createElement("button");
@@ -810,12 +810,7 @@ export function cad_buttons() {
 
     enableTouchHints(div);   // Hilfetext bei langem Drücken (Touch/Stift) für alle Buttons mit title/data-hint
 
-    let h = div!.getBoundingClientRect()
-    // console.log("Höhe des div", h)
-
-    div2.appendChild(querschnitt_default_select);
-
-    div2.style.top = String(h)
+    cad_boxen_erzeugen(querschnitt_default_select);   // verschiebbar, Position in der Eingabedatei
   }
 }
 
@@ -903,6 +898,9 @@ export function update_button_language() {
   rechnen_button.title = msg('Rechnen');
 
   querschnitt_default_select.title = msg('aktiver Querschnitt');
+  cad_boxen_sprache();
+  for (const id of ['id_dialog_neue_eingabe', 'id_dialog_stab_eigenschaften'])
+    (document.getElementById('id_haupt')?.shadowRoot?.getElementById(id) as any)?.sprache_aktualisieren?.();
 
   set_pan_button_titles();
   set_svg_button_texts();

@@ -11,6 +11,8 @@ import './globals';
 import { berechnungErforderlich } from './globals';
 
 import { readLocalStorage_cad } from './einstellungen';
+import { cad_boxen_default_stabtyp } from './cad_boxen';
+import type { drDialogNeueEingabe } from '../components/dr-dialog_neue_eingabe';
 
 
 import { drButtonPM } from '../components/dr-button-pm';
@@ -425,6 +427,7 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
       let system = Number((ele.shadowRoot?.getElementById('id_system') as HTMLSelectElement).value);
 
       setSystem(system);
+      cad_boxen_default_stabtyp((ele as unknown as drDialogNeueEingabe).get_default_stabtyp());   // Stabtyp für neue Stäbe
 
       console.log('Dialog neue Eingabe mit ok geschlossen', system);
 

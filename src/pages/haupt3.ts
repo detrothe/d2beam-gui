@@ -2,6 +2,7 @@ import { cad_buttons, set_pan_button_titles, set_svg_button_texts } from './cad_
 import { enableTouchHints } from './touch_hint';
 import { addListener_filesave } from './dateien';
 import { add_listeners_einstellungen, readLocalStorage, readLocalStorage_cad } from './einstellungen';
+import { cad_boxen_platzieren } from './cad_boxen';
 import { elem_select_changed, elementTabelle_bettung_anzeigen, elementTabelle_gelenke_anzeigen, elementTabelle_starre_enden_anzeigen, gleichungssystem_darstellen } from './haupt_2';
 import { init_tabellen } from './rechnen';
 import { set_info } from './utility';
@@ -158,10 +159,8 @@ export function init_haupt3() {
                 // console.log("entry.contentRect", entry.contentRect)
                 // console.log("entry.contentBoxSize", entry.contentBoxSize)
 
-                let t2 = shadow.getElementById('id_cad_group2') as SlTabGroup;
-                let bottom = entry.contentRect.bottom;
-                console.log('bottom', bottom);
-                t2.style.top = String(bottom) + 'px';
+                void entry;
+                cad_boxen_platzieren();   // Buttonleiste hat sich geändert: Boxen darunter
             }
         });
 

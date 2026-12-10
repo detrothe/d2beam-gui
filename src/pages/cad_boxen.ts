@@ -1,0 +1,184 @@
+// Verschiebbare Boxen im Tab System: Voreinstellung Querschnitt und Stabtyp für neue Stäbe
+//
+// Jede Box hat links einen Griff (⠿) zum Verschieben, Doppelklick auf den Griff = zurück an die Standardstelle.
+// Die Positionen (px relativ zur Zeichenfläche id_cad) werden in der Eingabedatei gespeichert (cad_boxen) und kommen
+// so auch beim nächsten Programmstart zurück. Passt eine Box auf dem aktuellen Gerät nicht vollständig in die
+// Zeichenfläche (oder liegt sie unter der Buttonleiste), steht sie an der Standardstelle links unter der Buttonleiste.
+// Die gespeicherte Position bleibt dabei erhalten.
+
+import { msg } from '@lit/localize';
+import { default_stabtyp, set_default_stabtyp, stabtyp_optionen } from './stabtypen';
+
+type TPos = { x: number; y: number } | null;    // null = Standardstelle
+type TName = 'querschnitt' | 'stabtyp';
+
+const boxen: Record<TName, { div: HTMLDivElement | null; pos: TPos }> = {
+    querschnitt: { div: null, pos: null },
+    stabtyp: { div: null, pos: null },
+};
+
+let stabtyp_select: HTMLSelectElement | null = null;
+let system_aktuell = 0;
+
+function shadow() { return document.getElementById('id_haupt')?.shadowRoot ?? null; }
+
+//------------------------------------------------------------------------------------------------
+export function cad_boxen_erzeugen(querschnitt_select: HTMLSelectElement) {
+    //------------------------------------------------------------------------------------------------
+    // einmal in cad_buttons(): beide Boxen in die Zeichenfläche id_cad legen
+
+    const cad = shadow()?.getElementById('id_cad') as HTMLDivElement | null;
+    if (!cad) return;
+
+    stabtyp_select = document.createElement('select');
+    stabtyp_select.className = 'btn';
+    stabtyp_select.id = 'id_stabtyp_default';
+    stabtyp_optionen(stabtyp_select, system_aktuell, default_stabtyp);
+    stabtyp_select.addEventListener('change', () => set_default_stabtyp(Number(stabtyp_select!.value)));
+
+    box_erzeugen(cad, 'querschnitt', querschnitt_select);
+    box_erzeugen(cad, 'stabtyp', stabtyp_select);
+    cad_boxen_sprache();
+    cad_boxen_system(system_aktuell);
+
+    new ResizeObserver(() => cad_boxen_platzieren()).observe(cad);   // Fenstergröße, Tab sichtbar, Fullscreen
+}
+
+//------------------------------------------------------------------------------------------------
+function box_erzeugen(cad: HTMLDivElement, name: TName, inhalt: HTMLElement) {
+    //------------------------------------------------------------------------------------------------
+
+    const div = document.createElement('div');
+    div.className = 'cad_box';
+    div.id = 'id_cad_box_' + name;
+
+    const griff = document.createElement('span');
+    griff.className = 'cad_box_griff';
+    griff.textContent = '⠿';
+
+    div.append(griff, inhalt);
+    cad.appendChild(div);
+    boxen[name].div = div;
+
+    let dx = 0, dy = 0, zieht = false;
+
+    griff.addEventListener('pointerdown', (ev: PointerEvent) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        griff.setPointerCapture(ev.pointerId);
+        dx = ev.clientX - div.offsetLeft;
+        dy = ev.clientY - div.offsetTop;
+        zieht = true;
+    });
+    griff.addEventListener('pointermove', (ev: PointerEvent) => {
+        if (!zieht) return;
+        ev.preventDefault();
+        const b = grenzen(div);
+        if (!b) return;
+        const x = Math.min(Math.max(ev.clientX - dx, 0), b.x_max);
+        const y = Math.min(Math.max(ev.clientY - dy, b.y_min), b.y_max);
+        div.style.left = x + 'px';
+        div.style.top = y + 'px';
+    });
+    const loslassen = (ev: PointerEvent) => {
+        if (!zieht) return;
+        zieht = false;
+        if (griff.hasPointerCapture(ev.pointerId)) griff.releasePointerCapture(ev.pointerId);
+        boxen[name].pos = { x: Math.round(div.offsetLeft), y: Math.round(div.offsetTop) };
+        cad_boxen_platzieren();
+    };
+    griff.addEventListener('pointerup', loslassen);
+    griff.addEventListener('pointercancel', loslassen);
+    griff.addEventListener('dblclick', () => {
+        boxen[name].pos = null;
+        cad_boxen_platzieren();
+    });
+}
+
+//------------------------------------------------------------------------------------------------
+function grenzen(div: HTMLDivElement): { y_min: number; x_max: number; y_max: number } | null {
+    //------------------------------------------------------------------------------------------------
+    // erlaubter Bereich für die linke obere Ecke: ganz in id_cad, nicht unter der Buttonleiste
+    // null = Zeichenfläche (noch) nicht sichtbar, z. B. anderer Tab aktiv
+    const sh = shadow();
+    const cad = sh?.getElementById('id_cad') as HTMLDivElement | null;
+    const leiste = sh?.getElementById('id_cad_group') as HTMLDivElement | null;
+    if (!cad || cad.clientWidth === 0 || cad.clientHeight === 0) return null;
+    const y_min = leiste ? leiste.offsetHeight : 0;
+    return { y_min, x_max: cad.clientWidth - div.offsetWidth, y_max: cad.clientHeight - div.offsetHeight };
+}
+
+//------------------------------------------------------------------------------------------------
+export function cad_boxen_platzieren() {
+    //------------------------------------------------------------------------------------------------
+    // gespeicherte Position, wenn die Box dort ganz sichtbar ist, sonst Standardstelle;
+    // Standardstellen untereinander links unter der Buttonleiste
+
+    const leiste = shadow()?.getElementById('id_cad_group') as HTMLDivElement | null;
+    let y_standard = leiste ? leiste.offsetHeight : 0;
+
+    for (const name of ['querschnitt', 'stabtyp'] as TName[]) {
+        const { div, pos } = boxen[name];
+        if (!div || div.style.display === 'none') continue;
+        const b = grenzen(div);
+        if (!b) return;
+        if (pos && pos.x >= 0 && pos.x <= b.x_max && pos.y >= b.y_min && pos.y <= b.y_max) {
+            div.style.left = pos.x + 'px';
+            div.style.top = pos.y + 'px';
+        } else {
+            div.style.left = '0px';
+            div.style.top = y_standard + 'px';
+            y_standard += div.offsetHeight;
+        }
+    }
+}
+
+//------------------------------------------------------------------------------------------------
+export function cad_boxen_system(system: number) {
+    //------------------------------------------------------------------------------------------------
+    // Voreinstellung Stabtyp nur bei Stabwerken; Fachwerk: immer Fachwerkstab Zug + Druck
+    system_aktuell = system;
+    if (system === 1) set_default_stabtyp(1);
+    if (stabtyp_select) stabtyp_optionen(stabtyp_select, system, default_stabtyp);
+    const div = boxen.stabtyp.div;
+    if (div) div.style.display = system === 0 ? '' : 'none';
+    cad_boxen_platzieren();
+}
+
+//------------------------------------------------------------------------------------------------
+export function cad_boxen_default_stabtyp(typ: number) {
+    //------------------------------------------------------------------------------------------------
+    set_default_stabtyp(typ);
+    if (stabtyp_select) stabtyp_select.value = String(default_stabtyp);
+}
+
+//------------------------------------------------------------------------------------------------
+export function cad_boxen_sprache() {
+    //------------------------------------------------------------------------------------------------
+    const titel = msg('verschieben (Doppelklick: zurück an die Standardstelle)');
+    for (const name of ['querschnitt', 'stabtyp'] as TName[]) {
+        const griff = boxen[name].div?.querySelector('.cad_box_griff') as HTMLElement | null;
+        if (griff) griff.title = titel;
+    }
+    if (stabtyp_select) {
+        stabtyp_optionen(stabtyp_select, system_aktuell, default_stabtyp);
+        stabtyp_select.title = msg('Stabtyp für neue Stäbe');
+    }
+}
+
+//------------------------------------------------------------------------------------------------
+export function cad_boxen_fuer_datei() {
+    //------------------------------------------------------------------------------------------------
+    return { querschnitt: boxen.querschnitt.pos, stabtyp: boxen.stabtyp.pos };
+}
+
+//------------------------------------------------------------------------------------------------
+export function cad_boxen_aus_datei(daten: any) {
+    //------------------------------------------------------------------------------------------------
+    // fehlt in der Datei = Positionen bleiben, wie sie sind
+    if (!daten || typeof daten !== 'object') return;
+    const pos = (p: any): TPos => (p && isFinite(p.x) && isFinite(p.y)) ? { x: Number(p.x), y: Number(p.y) } : null;
+    boxen.querschnitt.pos = pos(daten.querschnitt);
+    boxen.stabtyp.pos = pos(daten.stabtyp);
+    cad_boxen_platzieren();
+}

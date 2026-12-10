@@ -12,6 +12,7 @@ import {
 import { TCAD_Bemassung } from './cad_bemassung';
 import { list } from './cad';
 import { System, TLoads } from './rechnen';
+import { default_integration } from './stabtypen';
 
 //------------------------------------------------------------------------------------------------
 export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
@@ -43,6 +44,11 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
                 if (System === 0) obj.stabTyp = 0;
                 else obj.stabTyp = 1;
             } else obj.stabTyp = elements[i].stabTyp;
+            {   // Schichtenstab: Integration entlang des Stabes (ab Version 9), fehlt = Voreinstellung des Stabtyps
+                const int = default_integration(obj.stabTyp);
+                obj.int_art = elements[i].int_art ?? int.art;
+                obj.n_int = elements[i].n_int ?? int.n;
+            }
 
             list.append(obj);
             let neloads = elements[i].elast.length;

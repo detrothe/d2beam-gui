@@ -8,6 +8,7 @@ import {
     zeitverlauf, zv_index, daempfung_werte, zeitfunktion_werte, interpolieren, nj_antwort, extrem_neu, extrem_dazu,
     set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, type TExtrem, type TZVStatik, type TZVHuelle, type TZVFeder
 } from "./zeitverlauf";
+import { cad_boxen_system } from "./cad_boxen";
 import { ModalNJ, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
 import { msg, str } from '@lit/localize';
 
@@ -459,6 +460,7 @@ export function setSystem(system: number) {
     System = system;
 
     init_panel()
+    cad_boxen_system(system);   // Box Voreinstellung Stabtyp nur bei Stabwerken
 
     if (system === 0) {
         show_controller_truss(true);

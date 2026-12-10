@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
 import {msg, localized} from '@lit/localize';
+import { STABTYP_BIEGESTAB, stabtyp_optionen } from '../pages/stabtypen';
 @localized()
 @customElement('dr-dialog_neue_eingabe')
 export class drDialogNeueEingabe extends LitElement {
@@ -131,6 +132,31 @@ export class drDialogNeueEingabe extends LitElement {
       super();
    }
 
+   firstUpdated() {
+      const sel = this.shadowRoot?.getElementById('id_stabtyp_default') as HTMLSelectElement;
+      stabtyp_optionen(sel, 0, STABTYP_BIEGESTAB);
+   }
+
+   //----------------------------------------------------------------------------------------------
+   _system_geaendert() {
+      // Voreinstellung Stabtyp nur bei Stabwerken
+      const system = Number((this.shadowRoot?.getElementById('id_system') as HTMLSelectElement).value);
+      (this.shadowRoot?.getElementById('id_p_stabtyp') as HTMLElement).style.display = system === 0 ? '' : 'none';
+   }
+
+   //----------------------------------------------------------------------------------------------
+   get_default_stabtyp(): number {
+      const system = Number((this.shadowRoot?.getElementById('id_system') as HTMLSelectElement).value);
+      if (system === 1) return 1;
+      return Number((this.shadowRoot?.getElementById('id_stabtyp_default') as HTMLSelectElement).value);
+   }
+
+   //----------------------------------------------------------------------------------------------
+   sprache_aktualisieren() {
+      const sel = this.shadowRoot?.getElementById('id_stabtyp_default') as HTMLSelectElement | null;
+      if (sel) stabtyp_optionen(sel, 0);
+   }
+
    //----------------------------------------------------------------------------------------------
 
    render() {
@@ -146,13 +172,18 @@ export class drDialogNeueEingabe extends LitElement {
 
          <p>
             ${msg('Art des Systems :')}
-            <select name="werk" id="id_system">
+            <select name="werk" id="id_system" @change=${this._system_geaendert}>
                <option value="0" selected>${msg('Stabwerk')}</option>
                <option value="1">${msg('Fachwerk')}</option>
             </select>
          </p>
          <p>
             ${msg('Die Art des Systems kann nachträglich nicht mehr geändert werden !')}
+         </p>
+
+         <p id="id_p_stabtyp" title=${msg('Diesen Stabtyp bekommen alle neu eingegebenen Stäbe. Die Voreinstellung lässt sich im Tab System mit der Box neben dem Querschnitt wechseln, der Typ einzelner Stäbe im Dialog Stab-Eigenschaften.')}>
+            ${msg('Stabtyp für neue Stäbe :')}
+            <select id="id_stabtyp_default"></select>
          </p>
 
          <form method="dialog">
