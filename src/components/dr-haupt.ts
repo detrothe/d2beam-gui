@@ -700,7 +700,7 @@ export class drHaupt extends LitElement {
           Typ = Elementtyp<br />
           0 = Timoshenko Element mit konstantem Querschnitt, nichts oder 0 eingeben<br />
           1 = Fachwerkstab Zug + Druck, 2 = nur Zug, 3 = nur Druck<br />
-          4–7 = Schichtenstab „2“, „3“, „4“, „4b“ (in Arbeit, noch nicht berechenbar)
+          4–7 = Schichtenstab 1–4, Dehnung und Krümmung linear, quadratisch, kubisch, x⁴ (in Arbeit, noch nicht berechenbar)
         </p>
         <p>
           N = Normalkraftgelenk, V = Querkraftgelenk, M = Momentengelenk,<br />

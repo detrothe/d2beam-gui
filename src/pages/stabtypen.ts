@@ -2,17 +2,15 @@
 //
 //   0     Biegestab d2beam (Timoshenko)
 //   1–3   Fachwerkstab: Zug + Druck, nur Zug, nur Druck
-//   4–7   Schichtenstab (Entwurf doku/entwurf/schichtenstab_entwurf.md), Elementansätze
-//         4 = „2“ (u linear, w kubisch), 5 = „3“ (u x³, w x⁴), 6 = „4“ art 0 (u x⁴, w x⁶), 7 = „4“ art 1 (u x³, w x⁷)
+//   4–7   Schichtenstab 1–4 (Entwurf doku/entwurf/schichtenstab_entwurf.md): Dehnung ε0 = u' und Krümmung κ = −w''
+//         haben denselben Polynomgrad p = 1, 2, 3, 4 (u vom Grad p+1, w vom Grad p+2), stabTyp = 3 + p
 //         Integration entlang des Stabes je Stab: Gauss oder Lobatto mit n Stützstellen
 
 import { msg } from '@lit/localize';
 
 export const STABTYP_BIEGESTAB = 0;
-export const STABTYP_SCHICHT_2 = 4;
-export const STABTYP_SCHICHT_3 = 5;
-export const STABTYP_SCHICHT_4 = 6;
-export const STABTYP_SCHICHT_4B = 7;
+export const STABTYP_SCHICHT_1 = 4;
+export const STABTYP_SCHICHT_4 = 7;
 
 export const INT_GAUSS = 0;
 export const INT_LOBATTO = 1;
@@ -20,7 +18,10 @@ export const INT_LOBATTO = 1;
 export const N_INT_MAX = 10;
 
 export function ist_fachwerkstab(typ: number) { return typ >= 1 && typ <= 3; }
-export function ist_schichtenstab(typ: number) { return typ >= STABTYP_SCHICHT_2 && typ <= STABTYP_SCHICHT_4B; }
+export function ist_schichtenstab(typ: number) { return typ >= STABTYP_SCHICHT_1 && typ <= STABTYP_SCHICHT_4; }
+
+// Grad p der Dehnungs- und Krümmungsverläufe eines Schichtenstabes (1 linear … 4 x⁴)
+export function schicht_grad(typ: number) { return typ - STABTYP_SCHICHT_1 + 1; }
 
 //------------------------------------------------------------------------------------------------
 export function stabtyp_liste(system: number): { wert: number; text: string }[] {
@@ -34,10 +35,10 @@ export function stabtyp_liste(system: number): { wert: number; text: string }[] 
     return [
         { wert: STABTYP_BIEGESTAB, text: msg('Biegestab d2beam') },
         ...fw,
-        { wert: STABTYP_SCHICHT_2, text: msg('Schichtenstab „2“ (u linear, w kubisch)') },
-        { wert: STABTYP_SCHICHT_3, text: msg('Schichtenstab „3“ (u x³, w x⁴)') },
-        { wert: STABTYP_SCHICHT_4, text: msg('Schichtenstab „4“ (u x⁴, w x⁶)') },
-        { wert: STABTYP_SCHICHT_4B, text: msg('Schichtenstab „4b“ (u x³, w x⁷)') },
+        { wert: 4, text: msg('Schichtenstab 1 (ε, κ linear)') },
+        { wert: 5, text: msg('Schichtenstab 2 (ε, κ quadratisch)') },
+        { wert: 6, text: msg('Schichtenstab 3 (ε, κ kubisch)') },
+        { wert: 7, text: msg('Schichtenstab 4 (ε, κ x⁴)') },
     ];
 }
 
@@ -52,10 +53,10 @@ export function stabtyp_optionen(select: HTMLSelectElement, system: number, wert
 
 //------------------------------------------------------------------------------------------------
 export function min_int_punkte(typ: number, art: number): number {
-    // Mindestzahl der Stützstellen, damit K bei linearem Material exakt integriert wird
-    // (Grad von κ² im Integranden: 2, 4, 8, 10; Gauss exakt bis 2n−1, Lobatto bis 2n−3)
-    const grad = typ === STABTYP_SCHICHT_2 ? 2 : typ === STABTYP_SCHICHT_3 ? 4 : typ === STABTYP_SCHICHT_4 ? 8 : 10;
-    return art === INT_GAUSS ? Math.ceil((grad + 1) / 2) : Math.ceil((grad + 3) / 2);
+    // Mindestzahl der Stützstellen, damit K bei linearem Material und konstantem Querschnitt exakt integriert wird:
+    // Integrand B^T E B vom Grad 2p; Gauss exakt bis 2n−1 → n = p+1, Lobatto bis 2n−3 → n = p+2
+    const p = schicht_grad(typ);
+    return art === INT_GAUSS ? p + 1 : p + 2;
 }
 
 //------------------------------------------------------------------------------------------------

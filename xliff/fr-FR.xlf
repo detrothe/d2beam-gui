@@ -4804,22 +4804,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stab <x id="0" equiv-text="${obj.ID}"/> ist ein Schichtenstab. Der Schichtenstab ist noch in Arbeit und kann noch nicht berechnet werden. Bitte im Dialog Stab-Eigenschaften einen anderen Stabtyp wählen.</source>
   <target>La barre <x id="0" equiv-text="${obj.ID}"/> est une barre multicouche. La barre multicouche est encore en développement et ne peut pas encore être calculée. Veuillez choisir un autre type de barre dans le dialogue Propriétés de la barre.</target>
 </trans-unit>
-<trans-unit id="s4b95e92650cd32ad">
-  <source>Schichtenstab „2“ (u linear, w kubisch)</source>
-  <target>Barre multicouche « 2 » (u linéaire, w cubique)</target>
-</trans-unit>
-<trans-unit id="s8a701d6175c199c3">
-  <source>Schichtenstab „3“ (u x³, w x⁴)</source>
-  <target>Barre multicouche « 3 » (u x³, w x⁴)</target>
-</trans-unit>
-<trans-unit id="s73946d1a8b94a32b">
-  <source>Schichtenstab „4“ (u x⁴, w x⁶)</source>
-  <target>Barre multicouche « 4 » (u x⁴, w x⁶)</target>
-</trans-unit>
-<trans-unit id="s2f1191791013f86f">
-  <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
-  <target>Barre multicouche « 4b » (u x³, w x⁷)</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>nouvelle section multicouche</target>
@@ -4915,6 +4899,22 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sfeddf5f2edc0f2a2">
   <source>Schichten</source>
   <target>couches</target>
+</trans-unit>
+<trans-unit id="sd469cbfcdd05243a">
+  <source>Schichtenstab 1 (ε, κ linear)</source>
+  <target>Barre multicouche 1 (ε, κ linéaire)</target>
+</trans-unit>
+<trans-unit id="s1839a0cf5ff1d661">
+  <source>Schichtenstab 2 (ε, κ quadratisch)</source>
+  <target>Barre multicouche 2 (ε, κ quadratique)</target>
+</trans-unit>
+<trans-unit id="s5d0f8fb712128adc">
+  <source>Schichtenstab 3 (ε, κ kubisch)</source>
+  <target>Barre multicouche 3 (ε, κ cubique)</target>
+</trans-unit>
+<trans-unit id="s0ae54294aa9a164e">
+  <source>Schichtenstab 4 (ε, κ x⁴)</source>
+  <target>Barre multicouche 4 (ε, κ x⁴)</target>
 </trans-unit>
 </body>
 </file>

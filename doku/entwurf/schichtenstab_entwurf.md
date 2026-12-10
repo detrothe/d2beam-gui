@@ -22,7 +22,7 @@ Vorlage ist das Fortran-Element D2BEAM aus s3d (`vorlagen/d2beam/`, `vorlagen/Mo
 - Vordehnung, Kriechen und Schwinden aus Fortran werden nicht übernommen. Sie werden später neu durchdacht.
 - s3d hat echte, für den Anwender unsichtbare Knoten erzeugt. In d2beam werden daraus Freiheitsgrade, die dem Element
   gehören (wie heute der Gelenkfreiheitsgrad $\Delta_G$).
-- Das Element „4“ (art = 0) soll bei linearem Material Trapezlasten exakt liefern.
+- Ein Element soll bei linearem Material Trapezlasten exakt liefern (jetzt Schichtenstab 3).
 - Die Bewehrung kann sich entlang des Stabes ändern (Stütze anders als Feld). Sie wird separat eingegeben und wie
   eine Streckenlast mit Anfang und Ende auf Stäbe gelegt.
 
@@ -41,36 +41,46 @@ Die Dehnung einer Schicht hängt also an **einer** Ableitung von $u$ und an **zw
 Längsdehnung $\varepsilon_0 = u'$ und Krümmung $\kappa = -w''$ denselben Polynomgrad haben, muss $w$ einen Grad
 höher sein als $u$.
 
-## Elementansätze
+## Elementansätze (geändert 10. Dezember 2026)
 
-| Element | Freiheitsgrade | $u$ | $w$ | $\varepsilon_0$ | $\kappa$ | exakt bei linearem Material für |
+In s3d waren die Ansätze durch die inneren Knoten bestimmt (drei Freiheitsgrade je Knoten). Daher hatten Dehnung und
+Krümmung verschiedene Grade (z. B. „4“: $\varepsilon_0$ kubisch, $\kappa \sim x^4$). In d2beam gehören die inneren
+Freiheitsgrade dem Element, dieser Zwang fällt weg. **Neu:** Dehnung $\varepsilon_0 = u'$ und Krümmung
+$\kappa = -w''$ haben **denselben Grad** $p$. Damit verlaufen die Spannungsanteile aus $\varepsilon_0$ und aus
+$\kappa$ in jeder Schicht gleich, und bei Bezugsachse ≠ Schwerachse ($ES \ne 0$) passen $N$ und $M$ zueinander.
+
+| Schichtenstab | stabTyp | $u$ | $w$ | $\varepsilon_0$, $\kappa$ | Freiheitsgrade (davon innen) | exakt bei linearem Material für |
 |---|---|---|---|---|---|---|
-| 2 | 6 | $x$ | $x^3$ | konst. | linear | Knotenlasten |
-| „3“ | 9 (innen: $u$ bei ⅓ und ⅔, $w$ in der Mitte) | $x^3$ | $x^4$ | quadr. | quadr. | konstante Last $q$, Trapezlast $n$ |
-| „4“, art = 0 | 12 (innen: $u, w$ bei ¼, ½, ¾) | $x^4$ | $x^6$ | kub. | $x^4$ | **Trapezlast** $q$ und $n$ |
-| 4, art = 1 | 12 (innen: $u, w, \varphi$ bei ⅓, ⅔) | $x^3$ | $x^7$ | quadr. | $x^5$ | Trapezlast $q$ und $n$ |
+| 1 | 4 | $x^2$ | $x^3$ | linear | 7 (1) | Knotenlasten, konstante Last $n$ |
+| 2 | 5 | $x^3$ | $x^4$ | quadratisch | 9 (3) | konstante Last $q$, Trapezlast $n$ |
+| 3 | 6 | $x^4$ | $x^5$ | kubisch | 11 (5) | **Trapezlast** $q$ und $n$ |
+| 4 | 7 | $x^5$ | $x^6$ | $x^4$ | 13 (7) | Last $q$ quadratisch, $n$ kubisch |
 
-Bei einer Trapezlast ist die exakte Biegelinie ein Polynom 5. Grades ($EI\,w'''' = q$ linear) und die exakte
-Längsverschiebung ein Polynom 3. Grades. „4“ enthält beide, also liefert die Finite-Elemente-Lösung die exakte
-Lösung. Das gilt nur, solange Querschnitt und Last im Element glatt sind, siehe Abschnitt „Segmente“.
+Allgemein: $u$ vom Grad $p+1$ ($p$ innere Freiheitsgrade), $w$ vom Grad $p+2$ ($p-1$ innere), zusammen $6 + 2p - 1$.
+Bei einer Trapezlast ist die exakte Biegelinie ein Polynom 5. Grades und die exakte Längsverschiebung ein Polynom
+3. Grades; **Schichtenstab 3** enthält beide und ist damit exakt, mit einem Freiheitsgrad weniger als das frühere
+„4“. Das gilt nur, solange Querschnitt und Last im Element glatt sind, siehe Abschnitt „Segmente“.
 
-Ansatzfunktionen (Ableitungen $u'$, $w''$, $w'$, $w$) aus `ffktb1.f90` (`ffktb1`, `ffktw1`, `ffktN1`). Sie werden
-beim Übertragen mit sympy nachgerechnet (Interpolationsbedingungen an den Knoten).
+**Innere Ansätze hierarchisch (Vorschlag):** Statt innerer Knoten Blasenfunktionen, die an den Stabenden
+verschwinden: für $u$ integrierte Legendre-Polynome $\int P_{k-1}$ ($k = 2 \ldots p+1$), für $w$ $\xi^2(1-\xi)^2
+P_{k}$ ($k = 0 \ldots p-2$), dazu die Hermite-Funktionen für $w$, $\varphi$ an den Enden. Vorteile: gut konditioniert,
+die Ansätze 1 bis 4 sind ineinander enthalten, und die inneren Freiheitsgrade lassen sich je Segment statisch
+kondensieren. Die Funktionen werden mit sympy erzeugt und geprüft.
 
 ## Numerische Integration entlang des Stabes
 
 Gauss mit $n$ Punkten integriert Polynome bis Grad $2n-1$ exakt, Lobatto bis $2n-3$. Lobatto hat Punkte an den
-Enden (Spannungen am Stabanfang und -ende).
+Enden (Spannungen am Stabanfang und -ende). Der Integrand von $\mathbf K$ hat bei konstantem Querschnitt den Grad $2p$:
 
-| Element | Grad von $\kappa^2$ in $\mathbf K$ | Gauss mindestens | Lobatto mindestens |
+| Schichtenstab | Grad in $\mathbf K$ | Gauss mindestens | Lobatto mindestens |
 |---|---|---|---|
-| 2 | 2 | 2 | 3 |
-| „3“ | 4 | 3 | 4 |
-| „4“, art = 0 | 8 | 5 | 6 |
-| 4, art = 1 | 10 | 6 | 7 |
+| 1 | 2 | 2 | 3 |
+| 2 | 4 | 3 | 4 |
+| 3 | 6 | 4 | 5 |
+| 4 | 8 | 5 | 6 |
 
-**Vorschlag:** Voreinstellung „4“, art = 0 mit 6 Lobatto-Punkten (wie in s3d), einstellbar je Stab. Bei weniger
-Punkten als nötig gibt es einen Hinweis.
+**Vorschlag:** Schichtenstab 3 mit 5 Lobatto-Punkten für Stahlbeton, einstellbar je Stab. Bei weniger Punkten als
+nötig gibt es einen Hinweis (umgesetzt im Dialog Stab-Eigenschaften).
 
 ## Integration über die Querschnittshöhe
 
@@ -94,13 +104,13 @@ und die numerische Integration über einen Sprung hinweg ist ungenau. Dasselbe g
 und Ende einer Teilstreckenlast.
 
 **Vorschlag:** Der Schichtenstab teilt sich intern in **Segmente**. Grenzen liegen an jedem Bewehrungswechsel, an
-jeder Einzellast und an jedem Anfang und Ende einer Teilstreckenlast. Jedes Segment hat den gewählten Ansatz („4“
+jeder Einzellast und an jedem Anfang und Ende einer Teilstreckenlast. Jedes Segment hat den gewählten Ansatz (Schichtenstab 1–4
 usw.). An den Segmentgrenzen liegen $u, w, \varphi$ als Freiheitsgrade, die dem Element gehören (über `incr_neq()`,
 wie $\Delta_G$). Für dich als Anwender bleibt es ein Stab:
 
 - keine zusätzlichen Knoten im System, kein Eingriff in die Elementteilung,
 - Ausgabe zusammenhängend je Stab,
-- bei linearem Material und „4“ exakt für Trapez- und Teilstreckenlasten, Einzellasten und abgestufte Bewehrung.
+- bei linearem Material und Schichtenstab 3 exakt für Trapez- und Teilstreckenlasten, Einzellasten und abgestufte Bewehrung.
 
 Das entspricht den unsichtbaren Knoten aus s3d, nur innerhalb des Elements.
 
@@ -160,10 +170,7 @@ Der Elementansatz steckt im Stabtyp (`stabTyp`, Spalte „Typ“ der Elementtabe
 |---|---|
 | 0 | Biegestab d2beam (Timoshenko) |
 | 1–3 | Fachwerkstab Zug + Druck, nur Zug, nur Druck |
-| 4 | Schichtenstab „2“ |
-| 5 | Schichtenstab „3“ |
-| 6 | Schichtenstab „4“, art = 0 |
-| 7 | Schichtenstab „4b“, art = 1 |
+| 4–7 | Schichtenstab 1–4 ($\varepsilon_0$, $\kappa$ linear, quadratisch, kubisch, $x^4$) |
 
 - Je Stab zusätzlich `int_art` (0 = Gauss, 1 = Lobatto) und `n_int` (Stützstellen). Voreinstellung Lobatto mit der
   Mindestzahl (3, 4, 6, 7), bei weniger ein Hinweis im Dialog.
@@ -347,7 +354,7 @@ $$
 
 sein, also eine gebrochen rationale Funktion. Kein Polynomansatz für $u$ kann das darstellen. Der Rest erscheint als
 Fehler $\Delta N \approx EA_t\,e\,\Delta\kappa$. Das ist in der Größenordnung der Stahlzugkraft $M/z$, also nicht
-klein. Die höheren Ansätze („3“, „4“) verkleinern den Fehler, beseitigen ihn aber nicht. Die Knotenkräfte stimmen im
+klein. Die höheren Ansätze (Schichtenstab 2 bis 4) verkleinern den Fehler, beseitigen ihn aber nicht. Die Knotenkräfte stimmen im
 Mittel trotzdem (schwaches Gleichgewicht), deshalb war $N$ aus den Stabendkräften in Ordnung, $N$ aus den
 Integrationspunkten nicht.
 
@@ -355,7 +362,7 @@ Schlimmer als die falsche Ausgabe ist: Der **Zustand im Querschnitt** (Risstiefe
 $N$ bestimmt. Ein Biegeträger rechnet im Integrationspunkt mit scheinbarem Druck oder Zug.
 
 Bei **linearem Material** tritt das nicht auf, solange $EA$ und $ES$ je Segment konstant sind. Dann ist die exakte
-Lösung ein Polynom und „4“ trifft sie. Es betrifft also erst Stufe 4. Die Elementformulierung muss aber jetzt
+Lösung ein Polynom und Schichtenstab 3 trifft sie. Es betrifft also erst Stufe 4. Die Elementformulierung muss aber jetzt
 festgelegt werden.
 
 ## Möglichkeiten
@@ -364,7 +371,7 @@ festgelegt werden.
 `use_gleichgewichtSG` beim Timoshenko-Stab. Das ist einfach, ändert aber nichts am falschen Zustand im Querschnitt.
 Es wird in jedem Fall gemacht, reicht allein aber nicht.
 
-**(b) Gemischt: Normalkraft als eigene Unbekannte (Vorschlag).** Die Biegung bleibt weggrößenbasiert ($w$, „4“). Die
+**(b) Gemischt: Normalkraft als eigene Unbekannte (Vorschlag).** Die Biegung bleibt weggrößenbasiert ($w$, Schichtenstab 3). Die
 Normalkraft $\bar N$ wird je Segment eine eigene Unbekannte, konstant bzw. mit dem Verlauf aus den Längslasten. In
 jedem Integrationspunkt wird $\varepsilon_0$ nicht aus $u'$ genommen, sondern aus der Querschnittsbedingung
 $N_{QS}(\varepsilon_0, \kappa) = \bar N$ bestimmt (eine Gleichung, Newton im Querschnitt). Die Verträglichkeit mit $u$
@@ -379,7 +386,7 @@ $$
 $\bar N$ wird im Element herauskondensiert. Nach außen hat das Element dieselbe Schnittstelle (Endfreiheitsgrade, $\mathbf
 K$, $\mathbf R$, $\mathbf K_\sigma$ mit $\bar N$). $N$ ist exakt im Gleichgewicht, die Risstiefe stimmt.
 $\mathbf K_\sigma$ und Th. II. O. (Art A und B) bleiben wie geplant. Die inneren $u$-Freiheitsgrade der Ansätze
-„3“/„4“ werden dann überflüssig. Es bleiben nur die $w$-Freiheitsgrade. Dadurch verschwindet auch das Membranlocking
+Die inneren $u$-Freiheitsgrade werden dann überflüssig. Es bleiben nur die $w$-Freiheitsgrade. Dadurch verschwindet auch das Membranlocking
 bei Art B. Bei linearem Material liefert (b) dieselben Ergebnisse wie das reine Weggrößenelement. Das ist ein guter
 Test.
 
@@ -443,7 +450,7 @@ direkt.
 Art B wird für Modell 3 gebraucht (Laststeigerung, Wegsteuerung, Traglast). Bei linearem Material ist sie wählbar,
 z. B. für Bögen oder Seile mit Zug.
 
-**Vorsicht Membranlocking:** Bei Art B ist $\tfrac12 w'^2$ von höherem Grad als $u'$ („4“: $w'^2 \sim x^{10}$,
+**Vorsicht Membranlocking:** Bei Art B ist $\tfrac12 w'^2$ von höherem Grad als $u'$ (Schichtenstab 3: $w'^2 \sim x^{8}$,
 $u' \sim x^3$). Bei axial gehaltenen Stäben mit großen Durchbiegungen wird das Element dann zu steif. Abhilfe, falls
 die Tests es zeigen: den Anteil $\tfrac12 w'^2$ in $\varepsilon_0$ über das Segment bzw. auf den Grad von $u'$
 projizieren. Bei Art A tritt das nicht auf.
@@ -579,7 +586,7 @@ Damit Modell 3 später nur ergänzt werden muss:
 1. **Eingabe:** Schichtenquerschnitt (mit Betonwerten), Bewehrungssätze (mit Stahlwerten), Zuordnung auf Stäbe,
    Sichtbarkeit nur mit Schichtenstab,
    Darstellung im System, Dateiformat (neue Version, alte Dateien unverändert lesbar), Übersetzungen.
-2. **Element linear, Th. I. O.:** Ansätze 2, „3“, „4“ (art = 0/1), Segmente, gemeinsamer Baustein für Gelenke und
+2. **Element linear, Th. I. O.:** Schichtenstab 1 bis 4, Segmente, gemeinsamer Baustein für Gelenke und
    starre Enden, Lasten wie oben, Ausgabe, PDF.
 3. **Th. II. O. und Dynamik:** $\mathbf K_\sigma$ getrennt, Art A (linearisiert, $\alpha_{cr}$) und Art B (von Kármán), Knicklasten, Masse, Eigenformen, Zeitverlauf linear.
 4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
@@ -588,7 +595,7 @@ Damit Modell 3 später nur ergänzt werden muss:
 
 # Tests (Stufe 2)
 
-- Einfeldträger mit Trapezlast, „4“ und ein Segment: $w$, $M$ an mehreren Stellen gleich der analytischen Lösung
+- Einfeldträger mit Trapezlast, Schichtenstab 3 und ein Segment: $w$, $M$ an mehreren Stellen gleich der analytischen Lösung
   (Rundung).
 - Derselbe Träger als Timoshenko-Stab mit ideellen Werten und sehr großer Schubsteifigkeit: gleiche Ergebnisse.
 - Zweifeldträger mit Feld- und Stützbewehrung (abgestuft): Vergleich mit einer Rechnung, bei der die

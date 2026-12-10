@@ -4805,22 +4805,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/> ist ein Schichtenstab. Der Schichtenstab ist noch in Arbeit und kann noch nicht berechnet werden. Bitte im Dialog Stab-Eigenschaften einen anderen Stabtyp wählen.</source>
   <target>La barra <x id="0" equiv-text="${obj.ID}"/> es una barra por capas. La barra por capas aún está en desarrollo y todavía no se puede calcular. Elija otro tipo de barra en el diálogo Propiedades de la barra.</target>
 </trans-unit>
-<trans-unit id="s4b95e92650cd32ad">
-  <source>Schichtenstab „2“ (u linear, w kubisch)</source>
-  <target>Barra por capas „2“ (u lineal, w cúbica)</target>
-</trans-unit>
-<trans-unit id="s8a701d6175c199c3">
-  <source>Schichtenstab „3“ (u x³, w x⁴)</source>
-  <target>Barra por capas „3“ (u x³, w x⁴)</target>
-</trans-unit>
-<trans-unit id="s73946d1a8b94a32b">
-  <source>Schichtenstab „4“ (u x⁴, w x⁶)</source>
-  <target>Barra por capas „4“ (u x⁴, w x⁶)</target>
-</trans-unit>
-<trans-unit id="s2f1191791013f86f">
-  <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
-  <target>Barra por capas „4b“ (u x³, w x⁷)</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>nueva sección por capas</target>
@@ -4916,6 +4900,22 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sfeddf5f2edc0f2a2">
   <source>Schichten</source>
   <target>capas</target>
+</trans-unit>
+<trans-unit id="sd469cbfcdd05243a">
+  <source>Schichtenstab 1 (ε, κ linear)</source>
+  <target>Barra por capas 1 (ε, κ lineal)</target>
+</trans-unit>
+<trans-unit id="s1839a0cf5ff1d661">
+  <source>Schichtenstab 2 (ε, κ quadratisch)</source>
+  <target>Barra por capas 2 (ε, κ cuadrática)</target>
+</trans-unit>
+<trans-unit id="s5d0f8fb712128adc">
+  <source>Schichtenstab 3 (ε, κ kubisch)</source>
+  <target>Barra por capas 3 (ε, κ cúbica)</target>
+</trans-unit>
+<trans-unit id="s0ae54294aa9a164e">
+  <source>Schichtenstab 4 (ε, κ x⁴)</source>
+  <target>Barra por capas 4 (ε, κ x⁴)</target>
 </trans-unit>
 </body>
 </file>

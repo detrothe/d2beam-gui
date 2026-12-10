@@ -4804,22 +4804,6 @@ The file is saved in the default download folder</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/> ist ein Schichtenstab. Der Schichtenstab ist noch in Arbeit und kann noch nicht berechnet werden. Bitte im Dialog Stab-Eigenschaften einen anderen Stabtyp wählen.</source>
   <target>Member <x id="0" equiv-text="${obj.ID}"/> is a layered beam. The layered beam is still under development and cannot be calculated yet. Please choose another member type in the Member properties dialog.</target>
 </trans-unit>
-<trans-unit id="s4b95e92650cd32ad">
-  <source>Schichtenstab „2“ (u linear, w kubisch)</source>
-  <target>Layered beam „2“ (u linear, w cubic)</target>
-</trans-unit>
-<trans-unit id="s8a701d6175c199c3">
-  <source>Schichtenstab „3“ (u x³, w x⁴)</source>
-  <target>Layered beam „3“ (u x³, w x⁴)</target>
-</trans-unit>
-<trans-unit id="s73946d1a8b94a32b">
-  <source>Schichtenstab „4“ (u x⁴, w x⁶)</source>
-  <target>Layered beam „4“ (u x⁴, w x⁶)</target>
-</trans-unit>
-<trans-unit id="s2f1191791013f86f">
-  <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
-  <target>Layered beam „4b“ (u x³, w x⁷)</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>new layered cross-section</target>
@@ -4915,6 +4899,22 @@ The file is saved in the default download folder</target>
 <trans-unit id="sfeddf5f2edc0f2a2">
   <source>Schichten</source>
   <target>layers</target>
+</trans-unit>
+<trans-unit id="sd469cbfcdd05243a">
+  <source>Schichtenstab 1 (ε, κ linear)</source>
+  <target>Layered beam 1 (ε, κ linear)</target>
+</trans-unit>
+<trans-unit id="s1839a0cf5ff1d661">
+  <source>Schichtenstab 2 (ε, κ quadratisch)</source>
+  <target>Layered beam 2 (ε, κ quadratic)</target>
+</trans-unit>
+<trans-unit id="s5d0f8fb712128adc">
+  <source>Schichtenstab 3 (ε, κ kubisch)</source>
+  <target>Layered beam 3 (ε, κ cubic)</target>
+</trans-unit>
+<trans-unit id="s0ae54294aa9a164e">
+  <source>Schichtenstab 4 (ε, κ x⁴)</source>
+  <target>Layered beam 4 (ε, κ x⁴)</target>
 </trans-unit>
 </body>
 </file>
