@@ -4816,10 +4816,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Bewehrungssätze</source>
   <target>Jeux d'armatures</target>
 </trans-unit>
-<trans-unit id="sb363c24a6d875bfe">
-  <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
-  <target>Les jeux d'armatures pour barres multicouches sont en cours de développement.</target>
-</trans-unit>
 <trans-unit id="s7364dd852383762a">
   <source>Schichtenquerschnitt</source>
   <target>Section multicouche</target>
@@ -4915,6 +4911,50 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s0ae54294aa9a164e">
   <source>Schichtenstab 4 (ε, κ x⁴)</source>
   <target>Barre multicouche 4 (ε, κ x⁴)</target>
+</trans-unit>
+<trans-unit id="scc77288ab9fb7769">
+  <source>Bewehrungssatz</source>
+  <target>Jeu d'armatures</target>
+</trans-unit>
+<trans-unit id="s825fc2402fd05af4">
+  <source>Stahlsorte</source>
+  <target>Nuance d'acier</target>
+</trans-unit>
+<trans-unit id="s360b0a1adea0b2ce">
+  <source>Summe</source>
+  <target>Somme</target>
+</trans-unit>
+<trans-unit id="s1070cd50747aaa76">
+  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante des Querschnitts. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
+  <target>Une couche par ligne. Avec n et Ø, A_s est calculé, sinon saisir A_s directement. z̄ est la distance de la couche au bord supérieur de la section. Le jeu d'armatures ne connaît pas la section et peut être placé sur différentes barres.</target>
+</trans-unit>
+<trans-unit id="sf69233a84620fd7d">
+  <source>Name leer oder schon vergeben</source>
+  <target>Nom vide ou déjà utilisé</target>
+</trans-unit>
+<trans-unit id="sffb9c79d326f5acf">
+  <source>Bewehrungslagen für Schichtenstäbe, werden später wie Streckenlasten auf Stäbe gelegt</source>
+  <target>Couches d'armatures pour barres multicouches, placées ensuite sur les barres comme des charges réparties</target>
+</trans-unit>
+<trans-unit id="s4b875fe4aab82fc4">
+  <source>neuer Bewehrungssatz</source>
+  <target>nouveau jeu d'armatures</target>
+</trans-unit>
+<trans-unit id="s5d12e698edfe21d8">
+  <source>Schichtenquerschnitt für neue Schichtenstäbe</source>
+  <target>Section multicouche pour les nouvelles barres multicouches</target>
+</trans-unit>
+<trans-unit id="sb16f48c96f790a1a">
+  <source>Es ist noch kein Schichtenquerschnitt definiert (Tab Querschnitte)</source>
+  <target>Aucune section multicouche n'est encore définie (onglet Sections)</target>
+</trans-unit>
+<trans-unit id="s52c9e7dfaaa68f00">
+  <source>löschen</source>
+  <target>supprimer</target>
+</trans-unit>
+<trans-unit id="sd017924d8c6c79db">
+  <source>Der Querschnitt <x id="0" equiv-text="${name}"/> wird noch von Stab <x id="1" equiv-text="${ids}"/> benutzt und kann nicht gelöscht werden.</source>
+  <target>La section <x id="0" equiv-text="${name}"/> est encore utilisée par la barre <x id="1" equiv-text="${ids}"/> et ne peut pas être supprimée.</target>
 </trans-unit>
 </body>
 </file>

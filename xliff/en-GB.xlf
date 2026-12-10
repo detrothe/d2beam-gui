@@ -4816,10 +4816,6 @@ The file is saved in the default download folder</target>
   <source>Bewehrungssätze</source>
   <target>Reinforcement sets</target>
 </trans-unit>
-<trans-unit id="sb363c24a6d875bfe">
-  <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
-  <target>Reinforcement sets for layered beams are in progress.</target>
-</trans-unit>
 <trans-unit id="s7364dd852383762a">
   <source>Schichtenquerschnitt</source>
   <target>Layered cross-section</target>
@@ -4915,6 +4911,50 @@ The file is saved in the default download folder</target>
 <trans-unit id="s0ae54294aa9a164e">
   <source>Schichtenstab 4 (ε, κ x⁴)</source>
   <target>Layered beam 4 (ε, κ x⁴)</target>
+</trans-unit>
+<trans-unit id="scc77288ab9fb7769">
+  <source>Bewehrungssatz</source>
+  <target>Reinforcement set</target>
+</trans-unit>
+<trans-unit id="s825fc2402fd05af4">
+  <source>Stahlsorte</source>
+  <target>Steel grade</target>
+</trans-unit>
+<trans-unit id="s360b0a1adea0b2ce">
+  <source>Summe</source>
+  <target>Sum</target>
+</trans-unit>
+<trans-unit id="s1070cd50747aaa76">
+  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante des Querschnitts. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
+  <target>One layer per row. With n and Ø, A_s is calculated, otherwise enter A_s directly. z̄ is the distance of the layer from the top edge of the cross-section. The reinforcement set does not know the cross-section and can be placed on different members.</target>
+</trans-unit>
+<trans-unit id="sf69233a84620fd7d">
+  <source>Name leer oder schon vergeben</source>
+  <target>Name empty or already in use</target>
+</trans-unit>
+<trans-unit id="sffb9c79d326f5acf">
+  <source>Bewehrungslagen für Schichtenstäbe, werden später wie Streckenlasten auf Stäbe gelegt</source>
+  <target>Reinforcement layers for layered beams, later placed on members like distributed loads</target>
+</trans-unit>
+<trans-unit id="s4b875fe4aab82fc4">
+  <source>neuer Bewehrungssatz</source>
+  <target>new reinforcement set</target>
+</trans-unit>
+<trans-unit id="s5d12e698edfe21d8">
+  <source>Schichtenquerschnitt für neue Schichtenstäbe</source>
+  <target>Layered cross-section for new layered beams</target>
+</trans-unit>
+<trans-unit id="sb16f48c96f790a1a">
+  <source>Es ist noch kein Schichtenquerschnitt definiert (Tab Querschnitte)</source>
+  <target>No layered cross-section defined yet (Cross-sections tab)</target>
+</trans-unit>
+<trans-unit id="s52c9e7dfaaa68f00">
+  <source>löschen</source>
+  <target>delete</target>
+</trans-unit>
+<trans-unit id="sd017924d8c6c79db">
+  <source>Der Querschnitt <x id="0" equiv-text="${name}"/> wird noch von Stab <x id="1" equiv-text="${ids}"/> benutzt und kann nicht gelöscht werden.</source>
+  <target>The cross-section <x id="0" equiv-text="${name}"/> is still used by member <x id="1" equiv-text="${ids}"/> and cannot be deleted.</target>
 </trans-unit>
 </body>
 </file>

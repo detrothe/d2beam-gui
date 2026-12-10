@@ -107,3 +107,52 @@ export function vorlage_zeilen(v: TVorlage): TPolygonZeile[] {
     for (let k = 0; k <= n; k++) z.push({ b: r(v.b_o + (v.b_u - v.b_o) * k / n), z: r(z0 + (v.h - z0) * k / n) });
     return z;
 }
+
+//------------------------------------------------------------------------------------------------
+// Bewehrungssätze (Entwurf, Abschnitt „Bewehrungssätze“): Name, Stahlwerte, Lagen; kennt keinen Querschnitt
+// Datei: bewehrungssaetze, ab Version 9
+export interface TBewehrungsLage {
+    n: number | null;       // Anzahl Stäbe (Eingabehilfe), null = A_s direkt
+    d: number | null;       // Ø [mm], für Eingabehilfe, Verbund und Verankerung
+    As: number;             // [cm²]
+    z: number;              // z̄ ab Oberkante [cm]
+}
+
+export interface TBewehrungssatz {
+    name: string;
+    sorte: string;          // 'B500A', 'B500B', '' = frei
+    Es: number;             // [MN/m²]
+    lagen: TBewehrungsLage[];
+}
+
+export const bewehrungssaetze: TBewehrungssatz[] = [];
+
+export function bewehrungssaetze_aus_datei(daten: any) {
+    bewehrungssaetze.length = 0;
+    if (Array.isArray(daten)) for (const b of daten) if (b && Array.isArray(b.lagen)) bewehrungssaetze.push(b);
+}
+
+export function as_aus_n_d(n: number, d: number) { return n * Math.PI * d * d / 400; }   // cm², d in mm
+
+export function bewehrungssatz_pruefen(b: TBewehrungssatz): string {
+    if (b.lagen.length === 0) return 'mindestens eine Lage';
+    for (let i = 0; i < b.lagen.length; i++) {
+        const l = b.lagen[i];
+        if (!(l.As > 0)) return `Lage ${i + 1}: A_s > 0`;
+        if (!(l.z >= 0)) return `Lage ${i + 1}: z̄ ≥ 0`;
+    }
+    if (!(b.Es > 0)) return 'E_s > 0';
+    return '';
+}
+
+//------------------------------------------------------------------------------------------------
+// Namen aller Querschnitte müssen eindeutig sein (Stäbe speichern nur den Namen)
+export function schicht_name_frei(name: string, ausser: string | null, andere_namen: string[]) {
+    if (name.trim() === '') return false;
+    if (andere_namen.includes(name)) return false;
+    return !schichtquerschnitte.some((q) => q.name === name && q.name !== ausser);
+}
+
+// Voreinstellung Querschnitt für neue Schichtenstäbe (Auswahl in der Querschnitts-Box im Tab System)
+export let default_schichtquerschnitt = '';
+export function set_default_schichtquerschnitt(name: string) { default_schichtquerschnitt = name; }

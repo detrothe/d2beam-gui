@@ -94,7 +94,12 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    private get tabelle(): any { return this.shadowRoot?.getElementById('id_sq_tabelle'); }
 
    //----------------------------------------------------------------------------------------------
-   oeffnen(vorhanden: TSchichtQuerschnitt | null, name_neu = 'S 1'): Promise<TSchichtQuerschnitt | null> {
+   @state() name_fehler = '';
+   private name_pruefen: (name: string) => boolean = () => true;
+
+   oeffnen(vorhanden: TSchichtQuerschnitt | null, name_neu = 'S 1', name_pruefen: (name: string) => boolean = () => true): Promise<TSchichtQuerschnitt | null> {
+      this.name_pruefen = name_pruefen;
+      this.name_fehler = '';
       this.q = vorhanden ? structuredClone(vorhanden) : schichtquerschnitt_standard(name_neu);
       this.generator_offen = !vorhanden;     // neuer Querschnitt: gleich mit dem Generator beginnen
       this.tabelle_schreiben(this.q.zeilen, false);
@@ -106,6 +111,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    private schliessen(ok: boolean) {
       if (ok) this.tabelle_lesen();
       if (ok && polygon_pruefen(this.q.zeilen) !== '') return;
+      if (ok && !this.name_pruefen(this.q.name)) { this.name_fehler = msg('Name leer oder schon vergeben'); return; }
       (this.shadowRoot?.getElementById('dialog') as HTMLDialogElement).close();
       this.fertig?.(ok ? structuredClone(this.q) : null);
       this.fertig = null;
@@ -193,7 +199,8 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       const achse = w ? (this.q.offset === null ? w.zs : this.q.offset) : null;
       return html`<dialog id="dialog" @cancel=${(e: Event) => { e.preventDefault(); this.schliessen(false); }}>
          <h2>${msg('Schichtenquerschnitt')}</h2>
-         <p>${msg('Name')}: <input class="name" .value=${this.q.name} @input=${(e: Event) => this.setze({ name: (e.target as HTMLInputElement).value })} /></p>
+         <p>${msg('Name')}: <input class="name" .value=${this.q.name} @input=${(e: Event) => { this.setze({ name: (e.target as HTMLInputElement).value }); this.name_fehler = ''; }} />
+            <span class="fehler">${this.name_fehler}</span></p>
 
          <p><sl-button size="small" @click=${() => (this.generator_offen = !this.generator_offen)}>
             ${this.generator_offen ? '▾' : '▸'} ${msg('Querschnitt erzeugen')}</sl-button></p>

@@ -4816,10 +4816,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Bewehrungssätze</source>
   <target>Set di armatura</target>
 </trans-unit>
-<trans-unit id="sb363c24a6d875bfe">
-  <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
-  <target>I set di armatura per aste a strati sono in sviluppo.</target>
-</trans-unit>
 <trans-unit id="s7364dd852383762a">
   <source>Schichtenquerschnitt</source>
   <target>Sezione a strati</target>
@@ -4915,6 +4911,50 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s0ae54294aa9a164e">
   <source>Schichtenstab 4 (ε, κ x⁴)</source>
   <target>Asta a strati 4 (ε, κ x⁴)</target>
+</trans-unit>
+<trans-unit id="scc77288ab9fb7769">
+  <source>Bewehrungssatz</source>
+  <target>Set di armatura</target>
+</trans-unit>
+<trans-unit id="s825fc2402fd05af4">
+  <source>Stahlsorte</source>
+  <target>Tipo di acciaio</target>
+</trans-unit>
+<trans-unit id="s360b0a1adea0b2ce">
+  <source>Summe</source>
+  <target>Somma</target>
+</trans-unit>
+<trans-unit id="s1070cd50747aaa76">
+  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante des Querschnitts. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
+  <target>Una riga per strato. Con n e Ø si calcola A_s, altrimenti inserire A_s direttamente. z̄ è la distanza dello strato dal bordo superiore della sezione. Il set di armatura non conosce la sezione e può stare su aste diverse.</target>
+</trans-unit>
+<trans-unit id="sf69233a84620fd7d">
+  <source>Name leer oder schon vergeben</source>
+  <target>Nome vuoto o già usato</target>
+</trans-unit>
+<trans-unit id="sffb9c79d326f5acf">
+  <source>Bewehrungslagen für Schichtenstäbe, werden später wie Streckenlasten auf Stäbe gelegt</source>
+  <target>Strati di armatura per aste a strati, poi assegnati alle aste come carichi distribuiti</target>
+</trans-unit>
+<trans-unit id="s4b875fe4aab82fc4">
+  <source>neuer Bewehrungssatz</source>
+  <target>nuovo set di armatura</target>
+</trans-unit>
+<trans-unit id="s5d12e698edfe21d8">
+  <source>Schichtenquerschnitt für neue Schichtenstäbe</source>
+  <target>Sezione a strati per nuove aste a strati</target>
+</trans-unit>
+<trans-unit id="sb16f48c96f790a1a">
+  <source>Es ist noch kein Schichtenquerschnitt definiert (Tab Querschnitte)</source>
+  <target>Non è ancora definita nessuna sezione a strati (scheda Sezioni)</target>
+</trans-unit>
+<trans-unit id="s52c9e7dfaaa68f00">
+  <source>löschen</source>
+  <target>elimina</target>
+</trans-unit>
+<trans-unit id="sd017924d8c6c79db">
+  <source>Der Querschnitt <x id="0" equiv-text="${name}"/> wird noch von Stab <x id="1" equiv-text="${ids}"/> benutzt und kann nicht gelöscht werden.</source>
+  <target>La sezione <x id="0" equiv-text="${name}"/> è ancora usata dall'asta <x id="1" equiv-text="${ids}"/> e non può essere eliminata.</target>
 </trans-unit>
 </body>
 </file>

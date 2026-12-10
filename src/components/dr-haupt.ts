@@ -60,7 +60,7 @@ import {
 import { berechnungErforderlich } from '../pages/globals';
 
 import { click_neuer_querschnitt_rechteck } from '../pages/querschnitte'
-import { click_neuer_schichtquerschnitt } from '../pages/schicht_querschnitt_liste'
+import { click_neuer_bewehrungssatz, click_neuer_schichtquerschnitt } from '../pages/schicht_querschnitt_liste'
 import '../pages/locale-picker'
 import { init_haupt3 } from '../pages/haupt3';
 import { enableTouchHints } from '../pages/touch_hint';
@@ -602,7 +602,11 @@ export class drHaupt extends LitElement {
 
         <div class="nur_schicht" style="display:none">
           <h3 class="abschnitt">${msg('Bewehrungssätze')}</h3>
-          <p>${msg('Bewehrungssätze für Schichtenstäbe sind in Arbeit.')}</p>
+          <p>
+            &nbsp;&nbsp;
+            <sl-button @click="${click_neuer_bewehrungssatz}" title=${msg('Bewehrungslagen für Schichtenstäbe, werden später wie Streckenlasten auf Stäbe gelegt')}>${msg('neuer Bewehrungssatz')}</sl-button>
+          </p>
+          <sl-tree id="id_liste_bewehrung"></sl-tree>
         </div>
 
         <h3 class="abschnitt">${msg('Federn')}</h3>
@@ -611,6 +615,7 @@ export class drHaupt extends LitElement {
         <!-- <dr-layerquerschnitt id="id_dialog"></dr-layerquerschnitt> -->
         <dr-rechteckquerschnitt id="id_dialog_rechteck"></dr-rechteckquerschnitt>
         <dr-dialog-schichtquerschnitt id="id_dialog_schichtquerschnitt"></dr-dialog-schichtquerschnitt>
+        <dr-dialog-bewehrungssatz id="id_dialog_bewehrungssatz"></dr-dialog-bewehrungssatz>
       </sl-tab-panel>
 
       <!--------------------------------------------------------------------------------------->

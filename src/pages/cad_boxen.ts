@@ -9,7 +9,8 @@
 
 import { msg } from '@lit/localize';
 import { schicht_sichtbarkeit } from './schicht_eingabe';
-import { default_stabtyp, set_default_stabtyp, stabtyp_optionen } from './stabtypen';
+import { set_default_schichtquerschnitt } from './schichtquerschnitt';
+import { ist_schichtenstab, default_stabtyp, set_default_stabtyp, stabtyp_optionen } from './stabtypen';
 
 type TPos = { x: number; y: number } | null;    // null = Standardstelle
 type TName = 'querschnitt' | 'stabtyp';
@@ -20,6 +21,17 @@ const boxen: Record<TName, { div: HTMLDivElement | null; pos: TPos }> = {
 };
 
 let stabtyp_select: HTMLSelectElement | null = null;
+let querschnitt_normal: HTMLSelectElement | null = null;
+let querschnitt_schicht: HTMLSelectElement | null = null;
+
+//------------------------------------------------------------------------------------------------
+function querschnitt_auswahl_umschalten() {
+    // Schichtenstab voreingestellt: nur die Schichtenquerschnitte anbieten
+    const schicht = ist_schichtenstab(default_stabtyp);
+    if (querschnitt_normal) querschnitt_normal.style.display = schicht ? 'none' : '';
+    if (querschnitt_schicht) querschnitt_schicht.style.display = schicht ? '' : 'none';
+    cad_boxen_platzieren();
+}
 let system_aktuell = 0;
 
 function shadow() { return document.getElementById('id_haupt')?.shadowRoot ?? null; }
@@ -36,12 +48,21 @@ export function cad_boxen_erzeugen(querschnitt_select: HTMLSelectElement) {
     stabtyp_select.className = 'btn';
     stabtyp_select.id = 'id_stabtyp_default';
     stabtyp_optionen(stabtyp_select, system_aktuell, default_stabtyp);
-    stabtyp_select.addEventListener('change', () => { set_default_stabtyp(Number(stabtyp_select!.value)); schicht_sichtbarkeit(); });
+    stabtyp_select.addEventListener('change', () => { set_default_stabtyp(Number(stabtyp_select!.value)); schicht_sichtbarkeit(); querschnitt_auswahl_umschalten(); });
 
-    box_erzeugen(cad, 'querschnitt', querschnitt_select);
+    // zweite Auswahl in derselben Box: Querschnitt für neue Schichtenstäbe (nur Schichtenquerschnitte)
+    querschnitt_normal = querschnitt_select;
+    querschnitt_schicht = document.createElement('select');
+    querschnitt_schicht.className = 'btn';
+    querschnitt_schicht.id = 'id_schichtquerschnitt_default';
+    querschnitt_schicht.addEventListener('change', () => set_default_schichtquerschnitt(querschnitt_schicht!.value));
+    const span = document.createElement('span');
+    span.append(querschnitt_select, querschnitt_schicht);
+    box_erzeugen(cad, 'querschnitt', span);
     box_erzeugen(cad, 'stabtyp', stabtyp_select);
     cad_boxen_sprache();
     cad_boxen_system(system_aktuell);
+    querschnitt_auswahl_umschalten();
 
     new ResizeObserver(() => cad_boxen_platzieren()).observe(cad);   // Fenstergröße, Tab sichtbar, Fullscreen
 }
@@ -166,6 +187,7 @@ export function cad_boxen_default_stabtyp(typ: number) {
     set_default_stabtyp(typ);
     if (stabtyp_select) stabtyp_select.value = String(default_stabtyp);
     schicht_sichtbarkeit();
+    querschnitt_auswahl_umschalten();
 }
 
 //------------------------------------------------------------------------------------------------
@@ -180,6 +202,7 @@ export function cad_boxen_sprache() {
         stabtyp_optionen(stabtyp_select, system_aktuell, default_stabtyp);
         stabtyp_select.title = msg('Stabtyp für neue Stäbe');
     }
+    if (querschnitt_schicht) querschnitt_schicht.title = msg('Schichtenquerschnitt für neue Schichtenstäbe');
 }
 
 //------------------------------------------------------------------------------------------------

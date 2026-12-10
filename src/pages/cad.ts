@@ -6,7 +6,7 @@ import { CTrans } from './trans';
 import { draw_arrow_alpha } from './grafik';
 import { myFormat, write, body_padding_vertikal } from './utility';
 import { LinkedList } from '../components/linkedlist';
-import { stadyn, TLoads, TMass, TNode, TNodeDisp } from './rechnen';
+import { stadyn, System, TLoads, TMass, TNode, TNodeDisp } from './rechnen';
 import { alertdialog } from './confirm_dialog';
 
 //import { abstandPunktGerade_2D } from './lib';
@@ -46,6 +46,13 @@ import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Element, TCAD
 import { Group } from 'two.js/src/group';
 import { default_querschnitt, set_default_querschnitt } from './querschnitte';
 import { schicht_sichtbarkeit } from './schicht_eingabe';
+import { default_schichtquerschnitt } from './schichtquerschnitt';
+import { default_stabtyp, ist_schichtenstab } from './stabtypen';
+
+// Querschnitt für einen neu eingegebenen Stab: Schichtenstab → Voreinstellung aus den Schichtenquerschnitten
+function querschnitt_fuer_neuen_stab(): string {
+   return (System !== 1 && ist_schichtenstab(default_stabtyp)) ? default_schichtquerschnitt : default_querschnitt;
+}
 import { drDialogKnoten } from '../components/dr-dialog_knoten';
 import { drDialogMessen } from '../components/dr-dialog_messen';
 import { add_bemassung, drawBemassung, drawBemassung_band, recalc_abstand, TCAD_Bemassung } from './cad_bemassung';
@@ -454,8 +461,10 @@ export function Stab_button(_ev: Event) {
    // let h = div!.getBoundingClientRect()
    // console.log("hoehe des div", h)
 
-   if (default_querschnitt.length === 0) {
-      alertdialog('ok', msg('Es ist noch kein Querschnitt definiert'));
+   if (querschnitt_fuer_neuen_stab().length === 0) {
+      alertdialog('ok', ist_schichtenstab(default_stabtyp)
+         ? msg('Es ist noch kein Schichtenquerschnitt definiert (Tab Querschnitte)')
+         : msg('Es ist noch kein Querschnitt definiert'));
       return;
    }
    const elHaupt = document.getElementById('id_haupt');
@@ -2059,7 +2068,7 @@ function mouseup(ev: any) {
                   } else {
                      add_element_nodes(index1);
                      add_element_nodes(index2);
-                     const obj = new TCAD_Stab(group, index1, index2, default_querschnitt, buttons_control.typ_cad_element);
+                     const obj = new TCAD_Stab(group, index1, index2, querschnitt_fuer_neuen_stab(), buttons_control.typ_cad_element);
                      list.append(obj);
 
                      group = drawStab(obj, tr);

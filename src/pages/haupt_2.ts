@@ -12,7 +12,7 @@ import { berechnungErforderlich } from './globals';
 
 import { readLocalStorage_cad } from './einstellungen';
 import { cad_boxen_default_stabtyp } from './cad_boxen';
-import { schichtquerschnitte } from './schichtquerschnitt';
+import { bewehrungssaetze, schichtquerschnitte } from './schichtquerschnitt';
 import { schicht_querschnitte_anzeigen } from './schicht_querschnitt_liste';
 import type { drDialogNeueEingabe } from '../components/dr-dialog_neue_eingabe';
 
@@ -430,6 +430,7 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
 
       setSystem(system);
       schichtquerschnitte.length = 0;
+      bewehrungssaetze.length = 0;
       schicht_querschnitte_anzeigen();
       cad_boxen_default_stabtyp((ele as unknown as drDialogNeueEingabe).get_default_stabtyp());   // Stabtyp für neue Stäbe
 

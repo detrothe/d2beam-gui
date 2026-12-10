@@ -4817,10 +4817,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Bewehrungssätze</source>
   <target>Conjuntos de armadura</target>
 </trans-unit>
-<trans-unit id="sb363c24a6d875bfe">
-  <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
-  <target>Los conjuntos de armadura para barras por capas están en desarrollo.</target>
-</trans-unit>
 <trans-unit id="s7364dd852383762a">
   <source>Schichtenquerschnitt</source>
   <target>Sección por capas</target>
@@ -4916,6 +4912,50 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s0ae54294aa9a164e">
   <source>Schichtenstab 4 (ε, κ x⁴)</source>
   <target>Barra por capas 4 (ε, κ x⁴)</target>
+</trans-unit>
+<trans-unit id="scc77288ab9fb7769">
+  <source>Bewehrungssatz</source>
+  <target>Conjunto de armadura</target>
+</trans-unit>
+<trans-unit id="s825fc2402fd05af4">
+  <source>Stahlsorte</source>
+  <target>Tipo de acero</target>
+</trans-unit>
+<trans-unit id="s360b0a1adea0b2ce">
+  <source>Summe</source>
+  <target>Suma</target>
+</trans-unit>
+<trans-unit id="s1070cd50747aaa76">
+  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante des Querschnitts. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
+  <target>Una capa por fila. Con n y Ø se calcula A_s, si no, introducir A_s directamente. z̄ es la distancia de la capa al borde superior de la sección. El conjunto de armadura no conoce la sección y puede colocarse en distintas barras.</target>
+</trans-unit>
+<trans-unit id="sf69233a84620fd7d">
+  <source>Name leer oder schon vergeben</source>
+  <target>Nombre vacío o ya utilizado</target>
+</trans-unit>
+<trans-unit id="sffb9c79d326f5acf">
+  <source>Bewehrungslagen für Schichtenstäbe, werden später wie Streckenlasten auf Stäbe gelegt</source>
+  <target>Capas de armadura para barras por capas, se colocarán después sobre las barras como cargas repartidas</target>
+</trans-unit>
+<trans-unit id="s4b875fe4aab82fc4">
+  <source>neuer Bewehrungssatz</source>
+  <target>nuevo conjunto de armadura</target>
+</trans-unit>
+<trans-unit id="s5d12e698edfe21d8">
+  <source>Schichtenquerschnitt für neue Schichtenstäbe</source>
+  <target>Sección por capas para nuevas barras por capas</target>
+</trans-unit>
+<trans-unit id="sb16f48c96f790a1a">
+  <source>Es ist noch kein Schichtenquerschnitt definiert (Tab Querschnitte)</source>
+  <target>Todavía no hay ninguna sección por capas (pestaña Secciones)</target>
+</trans-unit>
+<trans-unit id="s52c9e7dfaaa68f00">
+  <source>löschen</source>
+  <target>borrar</target>
+</trans-unit>
+<trans-unit id="sd017924d8c6c79db">
+  <source>Der Querschnitt <x id="0" equiv-text="${name}"/> wird noch von Stab <x id="1" equiv-text="${ids}"/> benutzt und kann nicht gelöscht werden.</source>
+  <target>La sección <x id="0" equiv-text="${name}"/> todavía la usa la barra <x id="1" equiv-text="${ids}"/> y no se puede borrar.</target>
 </trans-unit>
 </body>
 </file>

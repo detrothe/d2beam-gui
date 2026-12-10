@@ -6,6 +6,7 @@ import { art_der_freigabe, federkennlinien_namen } from '../pages/federkennlinie
 import {
   N_INT_MAX, default_integration, ist_fachwerkstab, ist_schichtenstab, min_int_moeglich, min_int_punkte, stabtyp_optionen,
 } from '../pages/stabtypen';
+import { schichtquerschnitte } from '../pages/schichtquerschnitt';
 
 
 @localized()
@@ -18,6 +19,7 @@ export class drDialogStabEigenschaften extends LitElement {
   @property({ type: Array }) qname: string[];
 
   nOptions = 0;
+  q_gewuenscht = '';     // zuletzt gewählter Querschnitt (bleibt beim Umschalten des Stabtyps erhalten)
   system = 0;
 
   static get styles() {
@@ -169,7 +171,8 @@ export class drDialogStabEigenschaften extends LitElement {
          </p>
 
          <p>
-            <select name="querschnitt" id="id_querschnitt"></select>
+            <select name="querschnitt" id="id_querschnitt"
+               @change=${(e: Event) => (this.q_gewuenscht = (e.target as HTMLSelectElement).value)}></select>
          </p>
 
           <p>
@@ -350,48 +353,36 @@ export class drDialogStabEigenschaften extends LitElement {
   //---------------------------------------------------------------------------------------------------------------
   setQuerschnittNames(name: string[]) {
     //-------------------------------------------------------------------------------------------------------------
-
-    const shadow = this.shadowRoot;
-    let el = shadow?.getElementById('id_querschnitt') as HTMLSelectElement;
-    //    for (let i = 0; i < this.nOptions; i++) el.removeChild(el.lastChild);
-    for (let i = el.children.length - 1; i >= 0; i--) el.remove(i);
-
-    for (let i = 0; i < name.length; i++) {
-      this.qname[i] = name[i];
-
-      let option = document.createElement('option');
-
-      option.value = option.textContent = this.qname[i];
-
-      el.appendChild(option);
-    }
-
+    // Namen der übrigen Querschnitte; Schichtenquerschnitte kommen aus ihrer Liste (je nach Stabtyp angeboten)
+    this.qname = [...name];
     this.nOptions = name.length;
+    this._querschnitte_fuer_typ();
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  _querschnitte_fuer_typ() {
+    //-------------------------------------------------------------------------------------------------------------
+    // Schichtenstab: nur Schichtenquerschnitte, sonst nur die übrigen; gewünschten Namen wählen, wenn vorhanden
+    const el = this.shadowRoot?.getElementById('id_querschnitt') as HTMLSelectElement | null;
+    if (!el) return;
+    const namen = ist_schichtenstab(this.get_stabtyp()) ? schichtquerschnitte.map((q) => q.name) : this.qname;
+    el.replaceChildren(...namen.map((n) => new Option(n, n)));
+    const i = namen.indexOf(this.q_gewuenscht);
+    el.selectedIndex = i >= 0 ? i : (namen.length ? 0 : -1);
   }
 
   //---------------------------------------------------------------------------------------------------------------
   selectOption(index: number) {
     //-------------------------------------------------------------------------------------------------------------
-
-    const shadow = this.shadowRoot;
-    let el = shadow?.getElementById('id_querschnitt') as HTMLSelectElement;
-
+    const el = this.shadowRoot?.getElementById('id_querschnitt') as HTMLSelectElement;
     el.selectedIndex = index;
   }
 
   //---------------------------------------------------------------------------------------------------------------
   selectOptionByName(name: string) {
     //-------------------------------------------------------------------------------------------------------------
-
-    const shadow = this.shadowRoot;
-    let el = shadow?.getElementById('id_querschnitt') as HTMLSelectElement;
-
-    for (let i = 0; i < el.children.length; i++) {
-      if (el.children.item(i)?.textContent === name) {
-        el.selectedIndex = i;
-        return;
-      }
-    }
+    this.q_gewuenscht = name;
+    this._querschnitte_fuer_typ();
   }
 
   //---------------------------------------------------------------------------------------------------------------
@@ -528,6 +519,7 @@ export class drDialogStabEigenschaften extends LitElement {
     // anderer Ansatz: Integration auf die Voreinstellung des neuen Stabtyps setzen
     const int = default_integration(this.get_stabtyp());
     this.set_integration(int.art, int.n);
+    this._querschnitte_fuer_typ();
     this.show_div();
   }
 
@@ -561,6 +553,7 @@ export class drDialogStabEigenschaften extends LitElement {
     const sel = this.shadowRoot?.getElementById('id_stabtyp') as HTMLSelectElement;
     sel.value = String(typ);
     if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+    this._querschnitte_fuer_typ();
     this.show_div();
   }
 
