@@ -8,13 +8,14 @@
 // die Verformungen u, w, φ werden hier aus den Ansatzfunktionen mit den zurückgerechneten Blasen bestimmt.
 //
 // Steifigkeit k = ∫ Bᵀ D B dx mit D = [[EA, ES], [ES, EI]] bezogen auf die Bezugsachse, numerisch integriert
-// (Gauss/Lobatto, je Stab einstellbar); D aus Fasern (Beton je Schicht mit Simpson, Bewehrung als Punktfläche).
+// (Gauss/Lobatto, je Stab einstellbar); D aus Fasern (Beton in Teilschichten mit Simpson, Bewehrung
+// als Punktfläche) über die Materialschnittstelle (schicht_rechnen.ts: integriere).
 
 import { CTimoshenko_beam } from './timoshenko_beam';
 import { eload, neloads, THIIO_flag, matprop_flag, nlastfaelle, kombiTabelle } from './rechnen';
 import {
-    alpha_beton, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, fasern, integrationspunkte, inverse,
-    p_wert, schichtspannungen, steifigkeit, temperatur_schnittgroessen, zeilen_bei, zref_bei, type TSchichtSpannungen,
+    alpha_beton, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, integrationspunkte, inverse,
+    p_wert, schichtspannungen, querschnitt_steifigkeit, temperatur_schnittgroessen, zeilen_bei, zref_bei, type TSchichtSpannungen,
     hauptspannungen, type THauptspannung,
 } from './schicht_rechnen';
 
@@ -37,7 +38,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         this.sd = sd
         const Ec = sd.q.Ecm * 1000.0
         const xm = (sd.xa + sd.xe) / 2
-        const D = steifigkeit(fasern(sd, xm))
+        const D = querschnitt_steifigkeit(sd, xm)
         const Z = zeilen_bei(sd, xm)
         const h = (Z[Z.length - 1].z - Z[0].z) / 100
         const e = D.EA > 0 ? D.ES / D.EA : 0                       // ideeller Schwerpunkt unter der Bezugsachse [m]
@@ -99,7 +100,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     //---------------------------------------------------------------------------------------------
     // Querschnitt an der Stelle ξ des Teilelements
     private D_bei(xi: number) {
-        return steifigkeit(fasern(this.sd, this.sd.xa + xi * (this.sd.xe - this.sd.xa)))
+        return querschnitt_steifigkeit(this.sd, this.sd.xa + xi * (this.sd.xe - this.sd.xa))
     }
 
     //---------------------------------------------------------------------------------------------

@@ -634,6 +634,12 @@ gerissenen Zustand stimmt, gilt:
    Neigung der Druckstreben nach Mörsch und wird so beschriftet, nicht als zweiter Riss.
 5. **Grenzen.** $\tau$ wirkt nicht auf das Materialgesetz zurück (kein zweiachsiger Beton, keine Bügel, keine
    Druckstrebe). Die Rissrichtung ist eine Anzeige. Wechselwirkung erst mit S3; D-Bereiche wie unten.
+6. **Ein Weg über die Fasern (umgesetzt am 10. Dezember 2026).** Auch die Element-Steifigkeit
+   (`querschnitt_steifigkeit`: Tangente aus `integriere`, heute im spannungslosen Zustand), die Temperatur-Schnittgrößen
+   $N_T$, $M_T$ (Spannungen bei $\varepsilon_0 = \kappa = 0$) und die Schichtspannungen (`schichtspannungen` über
+   `querschnitt_loesen`) laufen über `integriere` und `TSchichtMaterial`. Die alten Funktionen `fasern`/`steifigkeit`
+   sind entfallen. Für Stufe 4 fehlt nur noch, dass die Steifigkeit mit dem Zustand der Integrationspunkte
+   (`q` statt spannungslos) aufgerufen wird.
 
 ## S2: Schubfeder je Querschnitt (mittel)
 
@@ -717,8 +723,8 @@ Damit Modell 3 später nur ergänzt werden muss:
      Bruttofläche (Lastfall 1). Abgewiesen mit Meldung: Th. II. O., Nichtlinearität/Bauphasen/Kriechen, Dynamik,
      Bettung, Vorspannung, Spannschloss. Beim Schichtenstab 1 ist $w$ im Stab kubisch: ohne Teilung zeigt z. B. ein
      beidseitig eingespannter Träger in Feldmitte $w = 0$ (die Schnittgrößen stimmen). Tests: App-Test t35a–h.
-   - **Spannungen (10. Dezember 2026):** $[\varepsilon_0, \kappa] = \mathbf D^{-1} [N + N_T, M + M_T]$ an der Stelle,
-     $\sigma = E(\varepsilon_0 + z\kappa - \alpha_T T(z))$ für Beton (Ober-/Unterkante) und je Lage für den Stahl
+   - **Spannungen (10. Dezember 2026):** $[\varepsilon_0, \kappa]$ aus der Querschnittsiteration
+     (linear gleich $\mathbf D^{-1} [N + N_T, M + M_T]$), $\sigma = E(\varepsilon_0 + z\kappa - \alpha_T T(z))$ für Beton (Ober-/Unterkante) und je Lage für den Stahl
      (`schichtspannungen` in `schicht_rechnen.ts`), Temperatur des Lastfalls bzw. der Kombination aus den Elementlasten.
      $\alpha_T$ im Schichtenquerschnitt (Beton, Voreinstellung $10 \cdot 10^{-6}$/K) und im Bewehrungssatz (Stahl,
      $12 \cdot 10^{-6}$/K); mit verschiedenen Werten erzeugt auch eine gleichmäßige Temperatur Eigenspannungen
