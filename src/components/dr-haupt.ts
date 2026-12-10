@@ -60,6 +60,7 @@ import {
 import { berechnungErforderlich } from '../pages/globals';
 
 import { click_neuer_querschnitt_rechteck } from '../pages/querschnitte'
+import { click_neuer_schichtquerschnitt } from '../pages/schicht_querschnitt_liste'
 import '../pages/locale-picker'
 import { init_haupt3 } from '../pages/haupt3';
 import { enableTouchHints } from '../pages/touch_hint';
@@ -583,8 +584,8 @@ export class drHaupt extends LitElement {
         <p>
           &nbsp;&nbsp;
           <sl-button id="open-dialog_rechteck" @click="${click_neuer_querschnitt_rechteck}">${msg('neuer Querschnitt')}</sl-button>
-          <sl-button id="open-dialog_schicht" class="nur_schicht" style="display:none" disabled
-            title=${msg('Schichtenquerschnitt für Schichtenstäbe (in Arbeit)')}>${msg('neuer Schichtenquerschnitt')}</sl-button>
+          <sl-button id="open-dialog_schicht" class="nur_schicht" style="display:none" @click="${click_neuer_schichtquerschnitt}"
+            title=${msg('Schichtenquerschnitt für Schichtenstäbe')}>${msg('neuer Schichtenquerschnitt')}</sl-button>
           <br /><br />
         </p>
         <sl-tree class="custom-icons">
@@ -609,6 +610,7 @@ export class drHaupt extends LitElement {
 
         <!-- <dr-layerquerschnitt id="id_dialog"></dr-layerquerschnitt> -->
         <dr-rechteckquerschnitt id="id_dialog_rechteck"></dr-rechteckquerschnitt>
+        <dr-dialog-schichtquerschnitt id="id_dialog_schichtquerschnitt"></dr-dialog-schichtquerschnitt>
       </sl-tab-panel>
 
       <!--------------------------------------------------------------------------------------->

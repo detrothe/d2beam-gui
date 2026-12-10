@@ -4820,10 +4820,6 @@ The file is saved in the default download folder</target>
   <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
   <target>Layered beam „4b“ (u x³, w x⁷)</target>
 </trans-unit>
-<trans-unit id="s453d2a525e4a3efc">
-  <source>Schichtenquerschnitt für Schichtenstäbe (in Arbeit)</source>
-  <target>Layered cross-section for layered beams (in progress)</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>new layered cross-section</target>
@@ -4839,6 +4835,50 @@ The file is saved in the default download folder</target>
 <trans-unit id="sb363c24a6d875bfe">
   <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
   <target>Reinforcement sets for layered beams are in progress.</target>
+</trans-unit>
+<trans-unit id="s7364dd852383762a">
+  <source>Schichtenquerschnitt</source>
+  <target>Layered cross-section</target>
+</trans-unit>
+<trans-unit id="sda44c1038d8c79f5">
+  <source>Abstand von der Oberkante</source>
+  <target>Distance from the top edge</target>
+</trans-unit>
+<trans-unit id="s8c2c09e9911aec71">
+  <source>Zeile darunter einfügen</source>
+  <target>Insert row below</target>
+</trans-unit>
+<trans-unit id="sef5f6b8b3476cc61">
+  <source>Zeilen von oben nach unten. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄.</source>
+  <target>Rows from top to bottom. Between two rows the width varies linearly, a step is two rows with the same z̄.</target>
+</trans-unit>
+<trans-unit id="s7f625078d788da4f">
+  <source>frei</source>
+  <target>free</target>
+</trans-unit>
+<trans-unit id="sac546a8e5a18ed50">
+  <source>Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.</source>
+  <target>Distance of the reference axis (system line) from the top edge. Empty: transformed centroidal axis, calculated from concrete and continuous reinforcement.</target>
+</trans-unit>
+<trans-unit id="s24ba88ada20c99fd">
+  <source>leer</source>
+  <target>empty</target>
+</trans-unit>
+<trans-unit id="s085959efc24c2275">
+  <source>Für die Integration über die Höhe wird der Querschnitt in Schichten höchstens dieser Dicke geteilt. Bei linearem Material ohne Einfluss.</source>
+  <target>For integration over the depth the cross-section is divided into layers of at most this thickness. No influence for linear material.</target>
+</trans-unit>
+<trans-unit id="s7098486827bfec8e">
+  <source>größte Schichtdicke</source>
+  <target>maximum layer thickness</target>
+</trans-unit>
+<trans-unit id="sd3ae8262c8284d15">
+  <source>Brutto</source>
+  <target>Gross</target>
+</trans-unit>
+<trans-unit id="s4ffc495d5d504de1">
+  <source>Schichtenquerschnitt für Schichtenstäbe</source>
+  <target>Layered cross-section for layered beams</target>
 </trans-unit>
 </body>
 </file>

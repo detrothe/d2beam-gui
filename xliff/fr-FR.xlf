@@ -4820,10 +4820,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
   <target>Barre multicouche « 4b » (u x³, w x⁷)</target>
 </trans-unit>
-<trans-unit id="s453d2a525e4a3efc">
-  <source>Schichtenquerschnitt für Schichtenstäbe (in Arbeit)</source>
-  <target>Section multicouche pour barres multicouches (en cours)</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>nouvelle section multicouche</target>
@@ -4839,6 +4835,50 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sb363c24a6d875bfe">
   <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
   <target>Les jeux d'armatures pour barres multicouches sont en cours de développement.</target>
+</trans-unit>
+<trans-unit id="s7364dd852383762a">
+  <source>Schichtenquerschnitt</source>
+  <target>Section multicouche</target>
+</trans-unit>
+<trans-unit id="sda44c1038d8c79f5">
+  <source>Abstand von der Oberkante</source>
+  <target>Distance depuis le bord supérieur</target>
+</trans-unit>
+<trans-unit id="s8c2c09e9911aec71">
+  <source>Zeile darunter einfügen</source>
+  <target>Insérer une ligne en dessous</target>
+</trans-unit>
+<trans-unit id="sef5f6b8b3476cc61">
+  <source>Zeilen von oben nach unten. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄.</source>
+  <target>Lignes de haut en bas. Entre deux lignes la largeur varie linéairement, un saut correspond à deux lignes avec le même z̄.</target>
+</trans-unit>
+<trans-unit id="s7f625078d788da4f">
+  <source>frei</source>
+  <target>libre</target>
+</trans-unit>
+<trans-unit id="sac546a8e5a18ed50">
+  <source>Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.</source>
+  <target>Distance de l'axe de référence (ligne du système) au bord supérieur. Vide : axe neutre homogénéisé, calculé à partir du béton et des armatures continues.</target>
+</trans-unit>
+<trans-unit id="s24ba88ada20c99fd">
+  <source>leer</source>
+  <target>vide</target>
+</trans-unit>
+<trans-unit id="s085959efc24c2275">
+  <source>Für die Integration über die Höhe wird der Querschnitt in Schichten höchstens dieser Dicke geteilt. Bei linearem Material ohne Einfluss.</source>
+  <target>Pour l'intégration sur la hauteur, la section est divisée en couches d'au plus cette épaisseur. Sans influence pour un matériau linéaire.</target>
+</trans-unit>
+<trans-unit id="s7098486827bfec8e">
+  <source>größte Schichtdicke</source>
+  <target>épaisseur maximale de couche</target>
+</trans-unit>
+<trans-unit id="sd3ae8262c8284d15">
+  <source>Brutto</source>
+  <target>Brut</target>
+</trans-unit>
+<trans-unit id="s4ffc495d5d504de1">
+  <source>Schichtenquerschnitt für Schichtenstäbe</source>
+  <target>Section multicouche pour barres multicouches</target>
 </trans-unit>
 </body>
 </file>

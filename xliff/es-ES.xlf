@@ -4821,10 +4821,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
   <target>Barra por capas „4b“ (u x³, w x⁷)</target>
 </trans-unit>
-<trans-unit id="s453d2a525e4a3efc">
-  <source>Schichtenquerschnitt für Schichtenstäbe (in Arbeit)</source>
-  <target>Sección por capas para barras por capas (en desarrollo)</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>nueva sección por capas</target>
@@ -4840,6 +4836,50 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sb363c24a6d875bfe">
   <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
   <target>Los conjuntos de armadura para barras por capas están en desarrollo.</target>
+</trans-unit>
+<trans-unit id="s7364dd852383762a">
+  <source>Schichtenquerschnitt</source>
+  <target>Sección por capas</target>
+</trans-unit>
+<trans-unit id="sda44c1038d8c79f5">
+  <source>Abstand von der Oberkante</source>
+  <target>Distancia desde el borde superior</target>
+</trans-unit>
+<trans-unit id="s8c2c09e9911aec71">
+  <source>Zeile darunter einfügen</source>
+  <target>Insertar fila debajo</target>
+</trans-unit>
+<trans-unit id="sef5f6b8b3476cc61">
+  <source>Zeilen von oben nach unten. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄.</source>
+  <target>Filas de arriba abajo. Entre dos filas el ancho varía linealmente, un salto son dos filas con el mismo z̄.</target>
+</trans-unit>
+<trans-unit id="s7f625078d788da4f">
+  <source>frei</source>
+  <target>libre</target>
+</trans-unit>
+<trans-unit id="sac546a8e5a18ed50">
+  <source>Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.</source>
+  <target>Distancia del eje de referencia (línea del sistema) al borde superior. Vacío: eje baricéntrico homogeneizado, calculado con el hormigón y la armadura continua.</target>
+</trans-unit>
+<trans-unit id="s24ba88ada20c99fd">
+  <source>leer</source>
+  <target>vacío</target>
+</trans-unit>
+<trans-unit id="s085959efc24c2275">
+  <source>Für die Integration über die Höhe wird der Querschnitt in Schichten höchstens dieser Dicke geteilt. Bei linearem Material ohne Einfluss.</source>
+  <target>Para la integración en la altura la sección se divide en capas de como máximo este espesor. Sin influencia con material lineal.</target>
+</trans-unit>
+<trans-unit id="s7098486827bfec8e">
+  <source>größte Schichtdicke</source>
+  <target>espesor máximo de capa</target>
+</trans-unit>
+<trans-unit id="sd3ae8262c8284d15">
+  <source>Brutto</source>
+  <target>Bruto</target>
+</trans-unit>
+<trans-unit id="s4ffc495d5d504de1">
+  <source>Schichtenquerschnitt für Schichtenstäbe</source>
+  <target>Sección por capas para barras por capas</target>
 </trans-unit>
 </body>
 </file>

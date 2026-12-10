@@ -67,3 +67,12 @@ export function ideelle_werte(zeilen: TPolygonZeile[], Ec: number, lagen: TLage[
     const zs = EA > 0 ? ES / EA : 0;
     return { EA, zs, EI: EI0 - EA * zs * zs };
 }
+
+//------------------------------------------------------------------------------------------------
+// Liste der Schichtenquerschnitte (Datei: schichtquerschnitte, ab Version 9)
+export const schichtquerschnitte: TSchichtQuerschnitt[] = [];
+
+export function schichtquerschnitte_aus_datei(daten: any) {
+    schichtquerschnitte.length = 0;
+    if (Array.isArray(daten)) for (const q of daten) if (q && Array.isArray(q.zeilen)) schichtquerschnitte.push(q);
+}

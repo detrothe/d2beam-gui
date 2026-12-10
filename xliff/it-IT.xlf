@@ -4820,10 +4820,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Schichtenstab „4b“ (u x³, w x⁷)</source>
   <target>Asta a strati «4b» (u x³, w x⁷)</target>
 </trans-unit>
-<trans-unit id="s453d2a525e4a3efc">
-  <source>Schichtenquerschnitt für Schichtenstäbe (in Arbeit)</source>
-  <target>Sezione a strati per aste a strati (in sviluppo)</target>
-</trans-unit>
 <trans-unit id="s0787c25a607cfdeb">
   <source>neuer Schichtenquerschnitt</source>
   <target>nuova sezione a strati</target>
@@ -4839,6 +4835,50 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sb363c24a6d875bfe">
   <source>Bewehrungssätze für Schichtenstäbe sind in Arbeit.</source>
   <target>I set di armatura per aste a strati sono in sviluppo.</target>
+</trans-unit>
+<trans-unit id="s7364dd852383762a">
+  <source>Schichtenquerschnitt</source>
+  <target>Sezione a strati</target>
+</trans-unit>
+<trans-unit id="sda44c1038d8c79f5">
+  <source>Abstand von der Oberkante</source>
+  <target>Distanza dal bordo superiore</target>
+</trans-unit>
+<trans-unit id="s8c2c09e9911aec71">
+  <source>Zeile darunter einfügen</source>
+  <target>Inserisci riga sotto</target>
+</trans-unit>
+<trans-unit id="sef5f6b8b3476cc61">
+  <source>Zeilen von oben nach unten. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄.</source>
+  <target>Righe dall'alto verso il basso. Tra due righe la larghezza varia linearmente, un salto sono due righe con lo stesso z̄.</target>
+</trans-unit>
+<trans-unit id="s7f625078d788da4f">
+  <source>frei</source>
+  <target>libero</target>
+</trans-unit>
+<trans-unit id="sac546a8e5a18ed50">
+  <source>Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.</source>
+  <target>Distanza dell'asse di riferimento (linea del sistema) dal bordo superiore. Vuoto: asse baricentrico ideale, calcolato da calcestruzzo e armatura continua.</target>
+</trans-unit>
+<trans-unit id="s24ba88ada20c99fd">
+  <source>leer</source>
+  <target>vuoto</target>
+</trans-unit>
+<trans-unit id="s085959efc24c2275">
+  <source>Für die Integration über die Höhe wird der Querschnitt in Schichten höchstens dieser Dicke geteilt. Bei linearem Material ohne Einfluss.</source>
+  <target>Per l'integrazione sull'altezza la sezione è divisa in strati di spessore al massimo pari a questo. Nessuna influenza con materiale lineare.</target>
+</trans-unit>
+<trans-unit id="s7098486827bfec8e">
+  <source>größte Schichtdicke</source>
+  <target>spessore massimo dello strato</target>
+</trans-unit>
+<trans-unit id="sd3ae8262c8284d15">
+  <source>Brutto</source>
+  <target>Lorda</target>
+</trans-unit>
+<trans-unit id="s4ffc495d5d504de1">
+  <source>Schichtenquerschnitt für Schichtenstäbe</source>
+  <target>Sezione a strati per aste a strati</target>
 </trans-unit>
 </body>
 </file>
