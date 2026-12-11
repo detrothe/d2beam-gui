@@ -5221,6 +5221,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Größte Betonstauchung im letzten Zustand: ε_c = <x id="0" equiv-text="${ec}"/> ‰ in Stab <x id="1" equiv-text="${el_name(wo)}"/> (ε_cu1 = −<x id="2" equiv-text="${myFormat(best.ecu, 1, 2)}"/> ‰)</source>
   <target>Mayor acortamiento del hormigón en el último estado: ε_c = <x id="0" equiv-text="${ec}"/> ‰ en la barra <x id="1" equiv-text="${el_name(wo)}"/> (ε_cu1 = −<x id="2" equiv-text="${myFormat(best.ecu, 1, 2)}"/> ‰)</target>
 </trans-unit>
+<trans-unit id="sa9ab25b46eb60447">
+  <source>Hinweis: α_cr &lt; 1 im erreichten Zustand (Schichtenstäbe nichtlinear, Th. II. O.): der Zustand liegt hinter dem Höchstwert der Last-Verformungs-Kurve, unter Laststeuerung wäre er nicht stabil</source>
+  <target>Nota: α_cr &lt; 1 en el estado alcanzado (barras por capas no lineales, teoría de segundo orden): el estado está más allá del máximo de la curva carga-deformación, con control de carga no sería estable</target>
+</trans-unit>
+<trans-unit id="s34960dbbe8cf237c">
+  <source>α_cr im erreichten Zustand: Tangente ohne Spannungssteifigkeit, dazu α-fach K_σ aus den Normalkräften dieses Zustands</source>
+  <target>α_cr en el estado alcanzado: tangente sin rigidez geométrica, más α veces K_σ de los axiles de este estado</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

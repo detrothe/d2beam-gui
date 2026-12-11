@@ -1409,4 +1409,20 @@ nl_th2("t44a", 4, 10, 10.0, 10.0, N=-1500.0, n=1).save("t44a_schicht_ein_schritt
 nl_th2("t44b", 4, 10, 10.0, 10.0, th2=False, n=1).save("t44b_schicht_ein_schritt_th1.d2beam")
 nl_th2("t44c", 4, 12, 6.0, 30.0, fest=True, n=1).save("t44c_schicht_ein_schritt_unverschieblich.d2beam")
 
+# t45: α_cr am erreichten Zustand bei Art B (Tangente ohne Spannungssteifigkeit + α K_σ mit N(x) des Zustands)
+# a) Druckstab L = 10 m nur mit N = −100 kN (ungerissen, gleichmäßig gestaucht): α_cr = π² k22 / (L² |N|)
+nl_th2("t45a", 4, 10, 10.0, 0.0, N=-100.0).save("t45a_schicht_alpha_druckstab.d2beam")
+# b–d) wie t43g mit Wegsteuerung bis 52, 56 (fast am Höchstwert λu) und 60 mm (fallender Ast), je 4 mm Schritt
+for _n, _uz in (("b", 52.0), ("c", 56.0), ("d", 60.0)):
+    m = schicht_modell("t45" + _n, 4, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
+    m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"; m.d["THIIO_flag"] = "1"
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
+    a = m.knoten(0, 0); c = m.knoten(5, 0); b = m.knoten(10, 0)
+    for st in (m.stab(a, c, nTeil=5), m.stab(c, b, nTeil=5)):
+        m.schicht(st); m.streckenlast(st, 1, 1, 10.0, 10.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.knotenlast(b, 1, -1000.0, 0.0, 0.0)
+    m.d["kombination_nl"] = [knl(aufbringen="weg", n=int(_uz / 4), kk="2", r=1, uz=_uz)]
+    m.save(f"t45{_n}_schicht_alpha_weg_{int(_uz)}.d2beam")
+
 print("Modelle geschrieben")

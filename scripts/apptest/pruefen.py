@@ -1836,6 +1836,25 @@ for _name, _text, _soll, _tol, _f in (
          lambda z: zahl(tabelle(z, 'Lagerreaktionen')[0][1]))):
     PRUEFUNGEN.append((_name, 'Schichtenstab nichtlinear, voll in 1 Schritt: ' + _text, _soll, abs(_tol * _soll), _f))
 
+# t45: α_cr am erreichten Zustand bei Art B (Tangente ohne Spannungssteifigkeit, dazu α-fach K_σ aus N(x))
+# a) Druckstab nur mit N = −100 kN: α_cr = π² k22 / (L² |N|), k22 = EI − ES²/EA der Querschnittstangente bei
+#    gleichmäßiger Stauchung (aus _nm numerisch differenziert, ε_ref = −0,0157 ‰): 193,29
+# b–d) wie t43g mit Wegsteuerung bis 52 / 56 / 60 mm: α_cr fällt zum Höchstwert der Last-Weg-Kurve (zwischen 56 und
+#    60 mm) auf 1 und ist auf dem fallenden Ast < 1 (dort Hinweis statt Fehler)
+def _alpha_folge(z):
+    a = {}
+    for n in ('b_schicht_alpha_weg_52', 'c_schicht_alpha_weg_56', 'd_schicht_alpha_weg_60'):
+        a[n[0]] = alpha_cr(lies('t45' + n, ORDNER[0]))[0]
+    return 1.0 if a['b'] > a['c'] > 1.0 > a['d'] > 0.0 and a['c'] < 1.15 else 0.0
+for _name, _text, _soll, _tol, _f in (
+        ('t45a_schicht_alpha_druckstab', 'Druckstab N = −100 kN: α_cr = π² k22/(L² |N|) (±0,5 %)', 193.29, 0.005 * 193.29, lambda z: alpha_cr(z)[0]),
+        ('t45a_schicht_alpha_druckstab', 'Hinweis α_cr im erreichten Zustand', 1.0, 0.0,
+         lambda z: 1.0 if any('α_cr im erreichten Zustand' in r for r in z) else 0.0),
+        ('t45d_schicht_alpha_weg_60', 'fallender Ast: Hinweis α_cr < 1, kein Fehler', 1.0, 0.0,
+         lambda z: 1.0 if any(r.startswith('Hinweis: α_cr < 1') for r in z) and not any('FEHLER' in r for r in z) else 0.0),
+        ('t45b_schicht_alpha_weg_52', 'α_cr bei 52 > bei 56 mm > 1 > bei 60 mm, bei 56 mm unter 1,15', 1.0, 0.0, _alpha_folge)):
+    PRUEFUNGEN.append((_name, 'Schichtenstab nichtlinear Th. II. O., α_cr im erreichten Zustand: ' + _text, _soll, _tol, _f))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

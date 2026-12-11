@@ -5220,6 +5220,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Größte Betonstauchung im letzten Zustand: ε_c = <x id="0" equiv-text="${ec}"/> ‰ in Stab <x id="1" equiv-text="${el_name(wo)}"/> (ε_cu1 = −<x id="2" equiv-text="${myFormat(best.ecu, 1, 2)}"/> ‰)</source>
   <target>Plus grand raccourcissement du béton dans le dernier état : ε_c = <x id="0" equiv-text="${ec}"/> ‰ dans la barre <x id="1" equiv-text="${el_name(wo)}"/> (ε_cu1 = −<x id="2" equiv-text="${myFormat(best.ecu, 1, 2)}"/> ‰)</target>
 </trans-unit>
+<trans-unit id="sa9ab25b46eb60447">
+  <source>Hinweis: α_cr &lt; 1 im erreichten Zustand (Schichtenstäbe nichtlinear, Th. II. O.): der Zustand liegt hinter dem Höchstwert der Last-Verformungs-Kurve, unter Laststeuerung wäre er nicht stabil</source>
+  <target>Remarque : α_cr &lt; 1 dans l'état atteint (barres multicouches non linéaires, théorie du second ordre) : l'état se situe au-delà du maximum de la courbe charge-déformation, sous pilotage en charge il ne serait pas stable</target>
+</trans-unit>
+<trans-unit id="s34960dbbe8cf237c">
+  <source>α_cr im erreichten Zustand: Tangente ohne Spannungssteifigkeit, dazu α-fach K_σ aus den Normalkräften dieses Zustands</source>
+  <target>α_cr dans l'état atteint : tangente sans rigidité géométrique, plus α fois K_σ des efforts normaux de cet état</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

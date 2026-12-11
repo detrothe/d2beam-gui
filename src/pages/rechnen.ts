@@ -115,6 +115,7 @@ export function set_nNodeDisps(wert: number) { nNodeDisps = wert; }
 export let keineKonvergenzErreicht = false;
 export let keineKonvergenzErreicht_eigv = false;
 export let alpha_cr_2_low = false;
+let alpha_cr_erreicht_unter_1 = false     // Art B, Schichtenstab nichtlinear: α_cr < 1 im erreichten Zustand (fallender Ast)
 
 export let lagerkraft = [] as number[][];
 export let disp_lf: TFArray3D;
@@ -2017,6 +2018,7 @@ async function calculate() {
     keineKonvergenzErreicht = false;
     keineKonvergenzErreicht_eigv = false;
     alpha_cr_2_low = false;
+    alpha_cr_erreicht_unter_1 = false;
 
     let startTime: any
     let endTime: any
@@ -2977,6 +2979,7 @@ async function calculate() {
             berechnungErforderlich(true);
 
         } else {
+            if (alpha_cr_erreicht_unter_1) write(msg('Hinweis: α_cr < 1 im erreichten Zustand (Schichtenstäbe nichtlinear, Th. II. O.): der Zustand liegt hinter dem Höchstwert der Last-Verformungs-Kurve, unter Laststeuerung wäre er nicht stabil'))
             write(msg('Berechnung erfolgreich beendet') + ' ✔')
             berechnungErfolgreich(true);
         }
@@ -4211,7 +4214,11 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
 
         for (ielem = 0; ielem < nelemTotal; ielem++) {
             if (el[ielem].isActive) {
-                el[ielem].berechneElementsteifigkeitsmatrix(0);
+                // Schichtenstab nichtlinear, Art B: Tangente im erreichten Zustand ohne die Spannungssteifigkeit, die
+                // steht in K_σ (α = 1 gibt die Tangente der Rechnung; α_cr = 1 am Höchstwert der Last-Weg-Kurve)
+                const e = el[ielem]
+                if (e instanceof CSchichtStab) e.berechneElementsteifigkeitsmatrix(0, true)
+                else e.berechneElementsteifigkeitsmatrix(0);
                 el[ielem].addiereElementsteifigkeitmatrix(stiff)
 
                 el[ielem].berechneElementsteifigkeitsmatrix_Ksig();
@@ -4291,9 +4298,13 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         let omega_array = new Float64Array(Module.HEAPF64.buffer, omega_ptr, neigv);
         //console.log("omega", omega_array[0], omega_array[1]);
 
+        // Art B mit Schichtenstäben nichtlinear (nach der Rechnung): α_cr bezieht sich auf den erreichten Zustand,
+        // α_cr < 1 heißt dann „hinter dem Höchstwert“ (unter Wegsteuerung zulässig), kein Fehler
+        const art_b = flag === 1 && el.some((e: any, ie: number) => ie < nelemTotal && e.isActive && e instanceof CSchichtStab && e.karman())
+        if (art_b) write(msg('α_cr im erreichten Zustand: Tangente ohne Spannungssteifigkeit, dazu α-fach K_σ aus den Normalkräften dieses Zustands'))
         for (i = 0; i < neigv; i++) {
             let alphaCr = omega_array[i] ** 2
-            if ((alphaCr > 0.01) && (alphaCr < 1.0)) alpha_cr_2_low = true;
+            if ((alphaCr > 0.01) && (alphaCr < 1.0)) { if (art_b) alpha_cr_erreicht_unter_1 = true; else alpha_cr_2_low = true; }
             alpha_cr[iKomb - 1][i] = alphaCr
         }
 

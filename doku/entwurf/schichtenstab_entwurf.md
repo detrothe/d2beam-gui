@@ -957,8 +957,7 @@ Damit Modell 3 später nur ergänzt werden muss:
        Der längs unverschiebliche Träger bekommt Druck, keinen Zug: Beim Reißen dehnt sich die Bezugsachse (ideelle
        Schwerachse) stark, und das überwiegt die Verlängerung aus $\tfrac12 w'^2$. t43g geht über den Höchstwert
        λu ≈ 3,023 bei 56 mm hinaus und endet bei 61,3 mm mit Druckversagen in Feldmitte (siehe unten).
-     - Nicht umgesetzt: $\alpha_{cr}$ am erreichten Zustand (wie bisher nur mit der Anfangssteifigkeit),
-       Art B wählbar bei linearem Material.
+     - Nicht umgesetzt: Art B wählbar bei linearem Material. ($\alpha_{cr}$ am erreichten Zustand: umgesetzt, siehe unten.)
      - Gefunden, unabhängig von Art B: Rechnet eine Kombination in einem Schritt (voll, 1 Schritt) und reißt der
        Querschnitt dabei stark, wird die Steifigkeitsmatrix im Newton singulär bzw. der Newton konvergiert nicht.
        Behoben (siehe nächster Punkt).
@@ -983,6 +982,25 @@ Damit Modell 3 später nur ergänzt werden muss:
        hier nicht mehr nötig (Rissgedächtnis je Iteration, Tangente mit Risskante, Halbieren, Line Search), und am
        Druckversagen gibt es keinen Gleichgewichtszustand, zu dem man weitergehen könnte. BFGS würde die Kosten je
        Iteration senken, ändert aber an beiden Stellen nichts.
+   - **Umgesetzt (12. Dezember 2026): $\alpha_{cr}$ im erreichten Zustand bei Art B.** Vorher stand in der
+     Eigenwertaufgabe die volle Tangente $\mathbf K_T$ der Rechnung, die bei Art B die Spannungssteifigkeit
+     $\mathbf K_\sigma = \int N\,\mathbf b_w \mathbf b_w^T\,dx$ schon enthält, dazu noch einmal $-N\,\mathbf G$ mit der
+     mittleren Normalkraft: herauskam genau $\alpha_{cr} - 1$ (in allen t43/t44, z. B. t43a 10,43 statt 11,43). Jetzt:
+     $$\det\big(\mathbf K_T - \mathbf K_\sigma + \alpha\,\mathbf K_\sigma\big) = 0$$
+     mit $\mathbf K_\sigma$ aus dem Normalkraftverlauf des Zustands (gemischt: Feld $N(x)$ in den 8 Gauß-Punkten der
+     geometrischen Anteile, Weg: $N$ in den Integrationspunkten), in beiden Formulierungen als `KG` neben `KT`
+     gemerkt. $\mathbf K_T - \mathbf K_\sigma$ enthält die Materialtangente (mit Rissen, Fließen, Entfestigung) und die
+     Anfangsverschiebungsanteile $(w_0' + w')\,\mathbf b_w$. Deutung: $\alpha = 1$ gibt genau die Tangente der Rechnung,
+     also ist $\alpha_{cr} = 1$ am Höchstwert der Last-Verformungs-Kurve und $\alpha_{cr} < 1$ auf dem fallenden Ast.
+     Dort steht statt des Fehlers „alpha_cr < 1“ (mit Dialog) ein Hinweis, die Ergebnisse sind gültig (Wegsteuerung).
+     Im Protokoll steht „α_cr im erreichten Zustand: …“. Andere Stäbe im System rechnen wie bisher ($\mathbf K_0$ und
+     $-N\mathbf G$).
+     - App-Test t45a: Druckstab 10 m nur mit $N$ = −100 kN, ungerissen und gleichmäßig gestaucht:
+       $\alpha_{cr} = \pi^2 k_{22}/(L^2 |N|)$ mit $k_{22} = EI - ES^2/EA$ der Querschnittstangente (aus der
+       Kennlinie numerisch differenziert, die Anfangstangente des Betons ist $1{,}05\,E_{cm}$): 193,29, App 193,29.
+     - t45b–d wie t43g mit Wegsteuerung bis 52 / 56 / 60 mm: $\alpha_{cr}$ = 1,35 / 1,07 / 0,53. Mit $\lambda$ =
+       3,009 / 3,0229 / 3,0154 liegt der Höchstwert der Parabel durch die drei Punkte bei 56,6 mm; $\alpha_{cr}$ linear
+       interpoliert wird bei 56,5 mm zu 1. Das passt.
    - **Umgesetzt (11. Dezember 2026): aussichtslose Versuche früh beenden.** Mit Schichtenstäben nichtlinear endet
      ein Versuch (ein Schritt der Laststeigerung) vor der Höchstzahl der Iterationen, wenn
      - ein Element in der gemischten Formulierung zu N in einem Integrationspunkt kein ε0 findet (Rest über

@@ -94,6 +94,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     nl = false                         // nichtlineares Material (Stufe 4b)
     private mat_ip: TSchichtMaterial[] = []           // Kennlinien der Systemrechnung je Integrationspunkt (mit Gedächtnis)
     private KT: number[][] | null = null              // Tangente (n × n) im zuletzt berechneten Zustand
+    private KG: number[][] | null = null              // Art B: Anteil ∫ N b_w b_wᵀ dx darin (Spannungssteifigkeit, n × n)
     private Fint: number[] = []                       // innere Kräfte ∫ Bᵀ (N, M) dx (n)
     zustand_ip: TFaserZustaende[] = []                // Zustände der Integrationspunkte
     ohne_loesung = false                              // gemischt: zu N in einem Integrationspunkt kein ε0 gefunden
@@ -367,6 +368,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         const [To, Tu] = lf >= 0 ? this.temperatur(lf) : [0, 0]
         const F = new Array(n).fill(0.0)
         const K = Array.from(Array(n), () => new Array(n).fill(0.0))
+        const KG = this.karman() ? Array.from(Array(n), () => new Array(n).fill(0.0)) : null
         const zst: TFaserZustaende[] = []
         const ip = integrationspunkte(this.sd.int_art, this.sd.n_int)
         if (this.mat_ip.length !== ip.xi.length) {
@@ -391,13 +393,17 @@ export class CSchichtStab extends CTimoshenko_beam {
             for (let a = 0; a < n; a++) {
                 F[a] += wg * (Be[a] * r.N + Bk[a] * r.M)
                 const sa = r.EA * Be[a] + r.ES * Bk[a], ma = r.ES * Be[a] + r.EI * Bk[a]
-                if (geo && geo.bw[a] !== 0) for (let b = 0; b < n; b++) K[a][b] += wg * r.N * geo.bw[a] * geo.bw[b]
+                if (geo && geo.bw[a] !== 0) for (let b = 0; b < n; b++) {
+                    K[a][b] += wg * r.N * geo.bw[a] * geo.bw[b]
+                    KG![a][b] += wg * r.N * geo.bw[a] * geo.bw[b]
+                }
                 if (sa === 0 && ma === 0) continue
                 for (let b = 0; b < n; b++) K[a][b] += wg * (sa * Be[b] + ma * Bk[b])
             }
         }
         this.Fint = F
         this.KT = K
+        this.KG = KG
         this.zustand_ip = zst
     }
 
@@ -581,6 +587,7 @@ export class CSchichtStab extends CTimoshenko_beam {
                 for (let a = 0; a < n; a++) G[i][a] += wg[g] * P[g][i] * (Be[g][a] + e12 * Bk[g][a])
             }
         }
+        const KG = Array.from(Array(n), () => new Array(n).fill(0.0))
         for (const q of g8) {
             let Nq = 0.0
             for (let i = 0; i < np; i++) Nq += nk[i] * q.P[i]
@@ -588,7 +595,7 @@ export class CSchichtStab extends CTimoshenko_beam {
                 if (q.bw[a] === 0) continue
                 F[a] += q.w * Nq * q.wt * q.bw[a]
                 for (let i = 0; i < np; i++) G[i][a] += q.w * q.P[i] * q.wt * q.bw[a]
-                for (let b = 0; b < n; b++) K[a][b] += q.w * Nq * q.bw[a] * q.bw[b]
+                for (let b = 0; b < n; b++) { K[a][b] += q.w * Nq * q.bw[a] * q.bw[b]; KG[a][b] += q.w * Nq * q.bw[a] * q.bw[b] }
             }
         }
         // Gᵀ H⁻¹ G spaltenweise
@@ -602,6 +609,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         }
         this.Fint = F
         this.KT = K
+        this.KG = this.karman() ? KG : null
         this.zustand_ip = r.map((q) => q.zst)
     }
 
@@ -627,7 +635,7 @@ export class CSchichtStab extends CTimoshenko_beam {
 
     reset_element(): void {
         super.reset_element()
-        this.KT = null
+        this.KT = null; this.KG = null
         this.mat_ip = []                                   // Gedächtnis zurücksetzen (Beginn einer Kombination)
         this.n_koef = []; this.eps_ip = []; this.n_koef_best = []; this.eps_ip_best = []
         this.d0_imp = new Array(6).fill(0.0)
@@ -668,10 +676,12 @@ export class CSchichtStab extends CTimoshenko_beam {
     //---------------------------------------------------------------------------------------------
     // Th. I. O.: K0, Th. II. O.: K0 + N G; nichtlineares Material: Tangente im letzten Zustand (am Anfang der
     // Kombination im spannungslosen Zustand); Federgelenke wie beim Timoshenko-Stab (b hat innen keine Einträge)
-    berechneElementsteifigkeitsmatrix(theorie: number) {
+    // ohne_kg (Knickeigenwerte bei Art B): Tangente ohne die Spannungssteifigkeit ∫ N b_w b_wᵀ dx, die steht in K_σ
+    berechneElementsteifigkeitsmatrix(theorie: number, ohne_kg = false) {
         if (this.nl) {
             if (!this.KT) this.nl_auswerten(new Array(this.nfg).fill(0.0), -1)
-            this.K = this.KT!
+            const KG = this.KG
+            this.K = ohne_kg && KG ? this.KT!.map((r, a) => r.map((v, b) => v - KG[a][b])) : this.KT!
             this.N_K = NaN
         } else {
             const N = theorie === 0 ? 0.0 : this.normalkraft
@@ -692,9 +702,11 @@ export class CSchichtStab extends CTimoshenko_beam {
         }
     }
 
-    // K_σ für α_cr: −N G über alle Freiheitsgrade
+    // K_σ für α_cr: −N G über alle Freiheitsgrade; Art B (nichtlineares Material): −∫ N(x) b_w b_wᵀ dx im erreichten
+    // Zustand, mit dem Normalkraftverlauf der Integration (gemischt: Feld N(x), Weg: N in den Integrationspunkten)
     berechneElementsteifigkeitsmatrix_Ksig() {
-        this.auf_element(this.G, -this.normalkraft, this.estiff_sig)
+        if (this.nl && this.KG) this.auf_element(this.KG, -1.0, this.estiff_sig)
+        else this.auf_element(this.G, -this.normalkraft, this.estiff_sig)
     }
 
     //---------------------------------------------------------------------------------------------
