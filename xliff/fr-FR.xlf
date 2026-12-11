@@ -5048,10 +5048,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bewehrung <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></source>
         <target>Barre <x id="0" equiv-text="${obj.ID}"/> : armature <x id="1" equiv-text="${z.satz}"/> : <x id="2" equiv-text="${f}"/></target>
 </trans-unit>
-<trans-unit id="sec6a64ce888bce3d">
-  <source>Schichtenstab: nichtlineare Rechnung, Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
-        <target>Barre multicouche : le calcul non linéaire, les phases de construction et le fluage viendront dans une étape ultérieure</target>
-</trans-unit>
 <trans-unit id="s758a5a817aeb3828">
   <source>Wärmedehnzahl Beton</source>
         <target>Coefficient de dilatation thermique du béton</target>
@@ -5207,6 +5203,18 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s6914c71fe2c6ec56">
   <source>ohne Betonklasse keine Risse</source>
   <target>pas de fissures sans classe de béton</target>
+</trans-unit>
+<trans-unit id="s55518ed44309ce67">
+  <source>Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
+  <target>Barre multicouche : les phases de construction et le fluage viendront dans une étape d’extension ultérieure</target>
+</trans-unit>
+<trans-unit id="sf43ed7d3f90c9ac8">
+  <source>Schichtenstab: nichtlineares Material nach Th. II. O. kommt in einer späteren Ausbaustufe (geometrisch nichtlinear), bitte Th. I. O. wählen</source>
+  <target>Barre multicouche : le matériau non linéaire au second ordre viendra dans une étape d’extension ultérieure (géométriquement non linéaire), choisis le premier ordre</target>
+</trans-unit>
+<trans-unit id="sdf6c2577dc59c7eb">
+  <source>Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt</source>
+  <target>Remarque : les barres multicouches à matériau non linéaire sont calculées avec au moins 50 itérations par pas</target>
 </trans-unit>
 </body>
 </file>

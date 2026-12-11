@@ -95,6 +95,9 @@ export class CElement {
     // Laststeigerung: aktueller Zustand der nichtlinearen Federn für die Ereignisliste
     feder_zustaende(): { stelle: string, zustand: string }[] { return [] }
 
+    // Laststeigerung: nicht konvergierter Schritt wird verworfen (Gedächtnis auf den letzten bestätigten Stand)
+    schritt_verwerfen(): void { }
+
     berechneElementlasten(ieload: number) {
         console.log("class element: berechneElementlasten von ", ieload)
     }

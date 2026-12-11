@@ -5328,6 +5328,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
 
         const zurueck = () => {
             // zurück zum letzten konvergierten Stand
+            for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].schritt_verwerfen()
             for (let i = 0; i < neq; i++) { u[i] = u_konv[i]; u_gesamt[i] = ug_konv[i]; U_total[i] = ut_konv[i] }
             setze(faktoren(k, lam))
             innere_kraefte(iKomb)
@@ -5888,9 +5889,15 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         //for (i = 0; i < neq; i++) R[i] -= pg[i]   // Schiefstellung
     }
 
+    // Schichtenstäbe mit nichtlinearem Material: beim Reißen springt die M-κ-Linie, der Newton braucht dort mehr
+    // Schritte (die Tangente kennt den Sprung nicht) -> mindestens 50 Iterationen
+    const schicht_nl = el.some((e: any, ie: number) => ie < nelemTotal && e.isActive && e instanceof CSchichtStab && e.nl)
+    const n_iter_max = schicht_nl ? Math.max(n_iterationen, 50) : n_iterationen
+    if (schicht_nl && n_iterationen < 50 && nur_komb === 0) write(msg('Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt'))
+
     const iteriere = (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung): { konvergiert: boolean, singulaer: boolean } => {
 
-        for (iter = 0; iter < n_iterationen; iter++) {
+        for (iter = 0; iter < n_iter_max; iter++) {
 
             console.log("_________________  I T E R  = ", iter, " ___________________")
             console.log("nodedosp0", nodeDisp0.length)

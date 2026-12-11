@@ -5048,10 +5048,6 @@ The file is saved in the default download folder</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bewehrung <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></source>
         <target>Member <x id="0" equiv-text="${obj.ID}"/>: reinforcement <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></target>
 </trans-unit>
-<trans-unit id="sec6a64ce888bce3d">
-  <source>Schichtenstab: nichtlineare Rechnung, Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
-        <target>Layered beam: nonlinear analysis, construction stages and creep will come in a later stage</target>
-</trans-unit>
 <trans-unit id="s758a5a817aeb3828">
   <source>Wärmedehnzahl Beton</source>
         <target>Thermal expansion coefficient of concrete</target>
@@ -5207,6 +5203,18 @@ The file is saved in the default download folder</target>
 <trans-unit id="s6914c71fe2c6ec56">
   <source>ohne Betonklasse keine Risse</source>
   <target>no cracks without concrete class</target>
+</trans-unit>
+<trans-unit id="s55518ed44309ce67">
+  <source>Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
+  <target>Layered beam: construction stages and creep will follow in a later expansion stage</target>
+</trans-unit>
+<trans-unit id="sf43ed7d3f90c9ac8">
+  <source>Schichtenstab: nichtlineares Material nach Th. II. O. kommt in einer späteren Ausbaustufe (geometrisch nichtlinear), bitte Th. I. O. wählen</source>
+  <target>Layered beam: nonlinear material with second-order theory will follow in a later expansion stage (geometrically nonlinear), please choose first-order theory</target>
+</trans-unit>
+<trans-unit id="sdf6c2577dc59c7eb">
+  <source>Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt</source>
+  <target>Note: layered beams with nonlinear material are calculated with at least 50 iterations per step</target>
 </trans-unit>
 </body>
 </file>

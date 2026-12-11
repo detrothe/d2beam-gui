@@ -713,7 +713,7 @@ das Stabwerkmodell.
 | Eigenwerte, Dynamik, Zeitverlauf linear | umgesetzt (3b): konsistente Masse aus der Bruttofläche über alle Freiheitsgrade (`mass1.f90` hatte konzentrierte Massen) |
 | Bauphasen (Stäbe ein-/ausbauen) | sollte über die allgemeinen Element-Methoden laufen; prüfen |
 | Kriechen nach Stufe 6b | **nicht** für Schichtenstäbe → Fehlermeldung; später schichtweise neu |
-| Federgelenke, Knotenfedern, Laststeigerung | über den gemeinsamen Baustein bzw. unverändert |
+| Federgelenke, Knotenfedern, Laststeigerung | über den gemeinsamen Baustein bzw. unverändert; nichtlineares Material mit Laststeigerung umgesetzt (4b) |
 | Elementteilung | Bewehrungszuordnungen werden verteilt |
 
 # Im Hinterkopf: nichtlineare Rechnung (Stufe 4)
@@ -820,6 +820,36 @@ Damit Modell 3 später nur ergänzt werden muss:
      Ausgabe und PDF bleiben linear. Proben: `scripts/apptest/nachrechnung/querschnitt_nl.ts` (Kennlinien,
      Gleichgewicht mit 20 000 Streifen nachgerechnet, ∫ τ b dz = V gerissen und fließend), App-Test t37a (Querschnitt
      in `pruefen.py` unabhängig gelöst).
+   - **Umgesetzt (11. Dezember 2026): Stufe 4b, Systemrechnung nichtlinear mit Laststeigerung.** Mit
+     „nichtlineares Material“ (matprop) und Th. I. O. rechnet der Schichtenstab in `nonlinear()` (voll, steigern,
+     Wegsteuerung). **Weggrößenformulierung (a) wie s3d:** je Integrationspunkt
+     $[\varepsilon_0, \kappa] = [\mathbf B_e, \mathbf B_\kappa]\,\mathbf d$ aus allen Freiheitsgraden (mit den inneren),
+     $N$, $M$ und die Querschnittstangente $\partial(N,M)/\partial(\varepsilon_0,\kappa)$ aus den Fasern
+     (`querschnitt_antwort`), $\mathbf F_{int} = \int \mathbf B^T [N, M]\,dx$ und $\mathbf K_T = \int \mathbf B^T
+     \mathbf D_T \mathbf B\,dx$ (Hook `kraft_aus_verformung` im Timoshenko-Stab). Temperatur steckt als mechanische
+     Dehnung in den Spannungen; ihr Lastvektor wird in $\mathbf F$ wieder addiert, damit $\mathbf R - \mathbf R_{innen}$
+     und die Stabendkräfte stimmen. **Rissgedächtnis** (Entscheidung 1, zunächst nur für Risse): je Integrationspunkt
+     die gerissene Zone von jedem Rand aus (die Vereinigung ist exakt, weil $\varepsilon$ linear in $z$ ist); dort
+     trägt der Beton keinen Zug mehr und der Stahl rechnet mit dem Zuggurt. Während der Iterationen wächst ein
+     Versuchsgedächtnis, `bestaetigen_schritt` übernimmt es nach einem konvergierten Schritt, `schritt_verwerfen`
+     (neu in `CElement`, aus `laststeigerung` beim Halbieren) wirft es weg. Ohne Gedächtnis sprang der Newton am
+     Rissmoment zwischen gerissen und ungerissen hin und her. **Tangente an der wandernden Risskante:** Der Sprung
+     $f_{ctm} \to 0$ an der Risskante gibt einen negativen Anteil $-f_{ctm} b(z_r)/|\kappa|\,[1, z_r, z_r^2]$; er kommt nur
+     dazu, solange die Querschnittstangente damit positiv definit bleibt (sonst findet der Newton den Sprung auf den
+     ansteigenden Ast nicht). Damit konvergiert z. B. t40b mit 10 statt 30 Iterationen. Schichtenstäbe mit
+     nichtlinearem Material rechnen **mindestens 50 Iterationen** je Schritt (Hinweis in der Ausgabe). Zustände der
+     Querschnitte (Riss, Stahl fließt, Beton versagt) in der Laststeigerungstabelle wie bei den Federn.
+     Abgewiesen: Th. II. O. mit nichtlinearem Material (Art B kommt später), Bauphasen und Kriechen. Die Spannungen in
+     der Grafik kommen weiterhin aus dem Querschnitt zu $N$, $M$ (Nachlauf, ohne Gedächtnis).
+     **Genauigkeit:** Einfeldträger 6 m, $q$ = 30 kN/m (t40d), $w$ Mitte gegen $\int \kappa(M)\,\bar m\,dx$ = 11,716 mm:
+     Schichtenstab 4 mit 2/6/12/24 Elementen 11,769/11,828/11,782/11,773, Schichtenstab 1 mit 12/24/48 Elementen
+     11,788/11,809/11,776, also etwa $O(h)$ und bis 1 % zu steif oder zu weich: $\kappa$ springt an der Risskante
+     mitten im Element, und das $N = 0$ wird nur im Mittel erfüllt (siehe „Normalkraft bei stark gerissenem
+     Querschnitt“). Nächster Schritt dazu: gemischte Formulierung (b) mit $\bar N$ (Entscheidung 8) zum Vergleich.
+     Tests: App-Test t40a (Beton ohne Zug: $\kappa_{II}$ geschlossen), t40b (C30/37, $\kappa$ aus dem Querschnitt),
+     t40c (Laststeigerung bis zur Traglast, $\lambda_u = M_{max}$ der $M$-$\kappa$-Linie), t40d (Einfeldträger, ±1,2 %),
+     t40e (Zuggurt, 4 Ø 20), t40f (Temperatur am statisch bestimmten Kragarm spannungsfrei, Stahl mit $\alpha_T$ des
+     Betons). Offen: Gedächtnis für Druckversagen und Stahlplastizität, gemischte Formulierung, Art B.
 5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.
 6. **Verbund:** V1 (Zuggurtmodell) mit Modell 3, V2 (Schlupf am Stabende als Federgelenk).
 

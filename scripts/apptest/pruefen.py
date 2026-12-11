@@ -1696,6 +1696,69 @@ PRUEFUNGEN.append(('t36a_schicht_hauptspannungen', 'PDF: Tabelle Hauptspannungen
                    and any(r.rstrip().endswith('ja') for r in pdf_teil(z)) else 0.0))
 
 
+# t40: Schichtenstab mit nichtlinearem Material (Stufe 4b), Kragarm L = 3 m mit Endmoment (M überall gleich, κ konstant,
+# also schon Schichtenstab 1 exakt): Endverdrehung φ = κ L, Endverschiebung w = −κ L²/2
+def _kv(z, spalte):
+    return zahl(tabelle(z, 'Knotenverformungen')[1][spalte])
+# a) Beton ohne Zug, Druck linear, Stahl linear: Zustand II, b x²/2 = n A_s (d − x), I_II = b x³/3 + n A_s (d − x)²
+_n2 = 200000 / 33000
+_x2 = (-_n2 * 10e-4 + math.sqrt((_n2 * 10e-4) ** 2 + 2 * 0.3 * _n2 * 10e-4 * 0.55)) / 0.3
+_k2 = 200.0 / (33e6 * (0.3 * _x2 ** 3 / 3 + _n2 * 10e-4 * (0.55 - _x2) ** 2))
+# b) C30/37, B500B blank, M = 150 kNm: κ aus dem Querschnitt wie t37a (unabhängig gelöst)
+_k3 = _loese(150.0)[1]
+# c) Traglast: größtes Moment der M-κ-Linie (N = 0) bei M = 100 kNm je λ
+def _M_hoechst():
+    def eo_null(k):          # Randdehnung oben mit N = 0 (Bisektion, N steigt mit eo)
+        lo, hi = -0.02, 0.02
+        for _ in range(80):
+            mid = (lo + hi) / 2
+            if _nm(mid, k)[0] < 0: lo = mid
+            else: hi = mid
+        return (lo + hi) / 2
+    best = 0.0
+    for i in range(1, 400):
+        k = i * 0.0002
+        best = max(best, _nm(eo_null(k), k)[1])
+    return best
+_Mu = _M_hoechst()
+for _name, _text, _soll, _tol, _f in (
+        ('t40a_schicht_nl_zustand2_linear', 'Beton ohne Zug: φ Ende = κ_II L [mrad]', _k2 * 3 * 1000, 0.01, lambda z: _kv(z, 3)),
+        ('t40a_schicht_nl_zustand2_linear', 'Beton ohne Zug: w Ende = −κ_II L²/2 [mm]', -_k2 * 4.5 * 1000, 0.01, lambda z: _kv(z, 2)),
+        ('t40a_schicht_nl_zustand2_linear', 'Einspannmoment [kNm]', 200.0, 0.005, lambda z: zahl(tabelle(z, 'Lagerreaktionen')[0][3])),
+        ('t40b_schicht_nl_c30', 'C30/37, M = 150 kNm: φ Ende = κ L [mrad]', _k3 * 3 * 1000, 0.01, lambda z: _kv(z, 3)),
+        ('t40b_schicht_nl_c30', 'C30/37, M = 150 kNm: w Ende = −κ L²/2 [mm]', -_k3 * 4.5 * 1000, 0.01, lambda z: _kv(z, 2)),
+        ('t40c_schicht_nl_traglast', 'Traglast λu = M_max / 100 kNm (M-κ-Linie, N = 0)', _Mu / 100, 0.01 * _Mu / 100, traglast),
+        ('t40a_schicht_nl_zustand2_linear', 'Hinweis mindestens 50 Iterationen', 1.0, 0.0,
+         lambda z: 1.0 if any('mindestens 50 Iterationen' in r for r in z) else 0.0)):
+    PRUEFUNGEN.append((_name, 'Schichtenstab nichtlinear: ' + _text, _soll, _tol, _f))
+
+
+# t40d: Einfeldträger 6 m, q = 30 kN/m, C30/37, B500B blank: w Mitte nach dem Arbeitssatz ∫ κ(M(x)) m̄ dx mit κ je Stelle
+# aus dem Querschnitt (unabhängig, wie t37a). Das Weggrößenelement kann den Sprung von κ an der Risskante im Element
+# nicht darstellen und hat im gerissenen Bereich eine falsche Normalkraft im Integrationspunkt (Entwurf, Weg (a)):
+# Abweichung bis etwa 1 %, mit feinerer Teilung kleiner (Schichtenstab 1: 12 Elemente +0,6 %, 48 Elemente +0,5 %)
+def _w_arbeitssatz(n=300):
+    s = 0.0
+    for i in range(n):
+        x = (i + 0.5) * 3 / n
+        s += _loese(15 * x * (6 - x))[1] * x * 3 / n
+    return s * 1000
+_wd = _w_arbeitssatz()
+for _name, _kn in (('t40d_schicht_nl_einfeld_s4_2', '3'), ('t40d_schicht_nl_einfeld_s4_6', '5'), ('t40d_schicht_nl_einfeld_s1_12', '8')):
+    PRUEFUNGEN.append((_name, f'Schichtenstab nichtlinear: Einfeldträger w Mitte = ∫ κ m̄ dx [mm] (Weggrößenelement, ±1,2 %)', _wd, 0.012 * _wd,
+                       lambda z, kn=_kn: zahl(next(r for r in tabelle(z, 'Knotenverformungen') if r[0] == kn)[2])))
+
+# t40e: Zuggurt (4 Ø 20) wie t37b, M = 150 kNm; t40f: Temperatur spannungsfrei, κ = α ΔT/h
+_ZG.update(As=4 * math.pi / 1e4, sr=2 / 3 * 20 * (1 - 4 * math.pi / 375) / (4 * 4 * math.pi / 375)); _zr = _zr_von(4 * math.pi)
+_k4 = _loese(150.0)[1]
+_ZG.update(As=10e-4, sr=None); _zr = _zr_von(10)
+for _name, _text, _soll, _tol, _f in (
+        ('t40e_schicht_nl_zuggurt', '4 Ø 20 mit Zuggurt, M = 150 kNm: φ Ende = κ L [mrad]', _k4 * 3000, 0.02, lambda z: _kv(z, 3)),
+        ('t40f_schicht_nl_temperatur', 'Temperatur unten +20 K: φ Ende = α ΔT/h L [mrad]', 1e-5 * 20 / 0.6 * 3000, 0.002, lambda z: _kv(z, 3)),
+        ('t40f_schicht_nl_temperatur', 'Temperatur unten +20 K: w Ende = −α ΔT/h L²/2 [mm]', -1e-5 * 20 / 0.6 * 4500, 0.002, lambda z: _kv(z, 2)),
+        ('t40f_schicht_nl_temperatur', 'Temperatur: spannungsfrei, Einspannmoment [kNm]', 0.0, 0.001, lambda z: zahl(tabelle(z, 'Lagerreaktionen')[0][3]))):
+    PRUEFUNGEN.append((_name, 'Schichtenstab nichtlinear: ' + _text, _soll, _tol, _f))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

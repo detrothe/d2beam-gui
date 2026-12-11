@@ -178,6 +178,14 @@ export interface TSchichtMaterial {
     stahl(eps: number, lage: TSchichtLage, eps_c?: number, q?: TQuerschnittZustand): TMaterialPunkt;
     knicke?: number[];          // mechanische Dehnungen, an denen die Betonkennlinie einen Knick oder Sprung hat
     nichtlinear?: boolean;
+    // Gedächtnis (Systemrechnung, je Integrationspunkt): Höhen z̄ [cm], an denen sich das Verhalten ändert (Grenzen der
+    // gemerkten Risszone), Zustand nach einer Auswertung merken, bestätigen (konvergierter Schritt), verwerfen
+    z_grenzen?: () => number[];
+    zustand_merken?: (q: TQuerschnittZustand) => void;
+    // Anteil der wandernden Risskante an der Tangente [MN, MNm, MNm²] (die Spannung springt dort von f_ctm auf 0)
+    sprung_tangente?: (q: TQuerschnittZustand) => { EA: number; ES: number; EI: number } | null;
+    bestaetigen?: () => void;
+    verwerfen?: () => void;
     zuggurte?: Map<TSchichtLage, { d: number; rho: number; sr: number; Ac_eff: number; hc_eff: number } | null>;   // ungerissen gerechnet
 }
 
@@ -239,7 +247,7 @@ const lage_z_m = (q: TQuerschnittZustand, l: TSchichtLage) => (lage_z(l.lage, q.
 // (Riss, ε = 0, ε_cu1): so ist der Verlauf je Stück glatt und F(x, z) ändert sich stetig, wenn Nulllinie und Risskante
 // entlang des Stabes wandern (wichtig für τ b = −dF/dx).
 // Ergebnis: Kraft [MN], Moment um die Bezugsachse [MNm] und Tangente [MN, MNm, MNm²] (EA, ES, EI)
-function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infinity) {
+function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infinity, zst?: TFaserZustaende) {
     let N = 0, M = 0, EA = 0, ES = 0, EI = 0
     const add = (z: number, A: number, s: number, Et: number) => {
         N += s * A; M += s * A * z; EA += Et * A; ES += Et * A * z; EI += Et * A * z * z
@@ -249,6 +257,7 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
         for (const [z, g] of [[st.za, 1], [zm, 4], [st.zb, 1]]) {
             const r = mat.beton(eps_innen(q, z, zm), q.zr + z * 100)
             add(z, g / 6 * dz * st.b(z), r.s, r.Et)
+            if (zst) { if (r.riss) zst.riss = true; if (r.versagt) zst.versagt = true }
         }
     }
     for (const l of q.sd.lagen) {
@@ -257,8 +266,36 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
         const ec = eps_beton(q, z)
         const rs = mat.stahl(eps_stahl(q, z, l), l, ec, q), rc = mat.beton(ec, q.zr + z * 100)
         add(z, l.As / 1e4, rs.s - rc.s, rs.Et - rc.Et)
+        if (zst) { if (rs.fliesst) zst.fliesst = true; if (rs.bruch) zst.bruch = true }
     }
     return { N, M, EA, ES, EI }
+}
+
+// Zustände der Fasern eines Querschnitts: Beton gerissen bzw. auf Druck versagt, Stahl fließt bzw. über ε_uk
+export interface TFaserZustaende { riss: boolean; versagt: boolean; fliesst: boolean; bruch: boolean }
+
+//------------------------------------------------------------------------------------------------
+// Antwort des Querschnitts an der Stelle x auf die Gesamtdehnung der Bezugsachse ε0 und die Krümmung κ [1/m] bei der
+// Temperatur To, Tu (nichtlineare Systemrechnung, Stufe 4): Schnittgrößen N [kN], M [kNm] um die Bezugsachse,
+// Tangente EA, ES, EI [kN, kNm, kNm²] und die Zustände der Fasern
+export function querschnitt_antwort(sd: TSchichtElement, x: number, eps0: number, kappa: number, To: number, Tu: number,
+    mat: TSchichtMaterial): { N: number; M: number; EA: number; ES: number; EI: number; zst: TFaserZustaende } {
+    const q = zustand_geometrie(sd, x, To, Tu)
+    q.eps0 = eps0; q.kappa = kappa
+    const zst: TFaserZustaende = { riss: false, versagt: false, fliesst: false, bruch: false }
+    const r = integriere(q, mat, Infinity, zst)
+    // Risskante, die beim Weiterbelasten wandert: ihr Anteil macht die Tangente konsistent (der Newton konvergiert
+    // dann quadratisch statt linear). Er ist negativ; solange die Querschnittstangente damit nicht mehr positiv
+    // definit wäre (kurz nach dem Reißen, die M-κ-Linie fällt), bleibt er weg, sonst findet der Newton den Sprung
+    // auf den ansteigenden Ast nicht
+    const sp = mat.sprung_tangente?.(q)
+    if (sp) {
+        const EA = r.EA + sp.EA, ES = r.ES + sp.ES, EI = r.EI + sp.EI
+        const det0 = r.EA * r.EI - r.ES * r.ES
+        if (EA > 0 && EA * EI - ES * ES > 0.05 * det0) { r.EA = EA; r.ES = ES; r.EI = EI }
+    }
+    mat.zustand_merken?.(q)
+    return { N: r.N * 1000, M: r.M * 1000, EA: r.EA * 1000, ES: r.ES * 1000, EI: r.EI * 1000, zst }
 }
 
 // Dehnung am Rand z eines Stücks, ein klein wenig zur Mitte zm hin (am Sprung der Kennlinie gilt die Seite des Stücks)
@@ -273,6 +310,10 @@ export function beton_stuecke(q: TQuerschnittZustand, mat: TSchichtMaterial, z_b
         if (ze <= t.z1) continue
         const b = (z: number) => t.b1 + (t.b2 - t.b1) * (z - t.z1) / (t.z2 - t.z1)
         const punkte = [t.z1, ze]
+        for (const zg of mat.z_grenzen?.() ?? []) {
+            const z = (zg - q.zr) / 100
+            if (z > t.z1 && z < ze) punkte.push(z)
+        }
         if (knicke.length > 0) {
             const e1 = eps_beton(q, t.z1), e2 = eps_beton(q, ze)
             for (const ek of knicke) if ((e1 - ek) * (e2 - ek) < 0) punkte.push(t.z1 + (ze - t.z1) * (ek - e1) / (e2 - e1))

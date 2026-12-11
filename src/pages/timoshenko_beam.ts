@@ -1346,6 +1346,17 @@ export class CTimoshenko_beam extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
+    // Elementkräfte aus den Verformungen this.u (ohne Elementlasten): hier linear F = estiffG u; der Schichtenstab
+    // rechnet bei nichtlinearem Material über die Querschnitte
+    protected kraft_aus_verformung(_iLastf: number, _nur_steifigkeit: boolean) {
+        for (let j = 0; j < this.neqeG; j++) {
+            let sum = 0.0
+            for (let k = 0; k < this.neqeG; k++) sum += this.estiffG[j][k] * this.u[k]
+            this.F[j] = sum
+        }
+    }
+
+    //---------------------------------------------------------------------------------------------
     berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[], nur_steifigkeit = false) {
 
         let ieq: number, i: number, j: number, k: number
@@ -1362,13 +1373,7 @@ export class CTimoshenko_beam extends CElement {
 
         //console.log("this.u[]", this.neqeG, this.u)
 
-        for (j = 0; j < this.neqeG; j++) {
-            sum = 0.0
-            for (k = 0; k < this.neqeG; k++) {
-                sum += this.estiffG[j][k] * this.u[k]
-            }
-            this.F[j] = sum
-        }
+        this.kraft_aus_verformung(iLastf, nur_steifigkeit)
         // Kriechen und Schwinden: Betonkräfte S = (K e + r + φ_h S_n)/(1 + φ_h), K e/(1 + φ_h) steckt schon in estiffG
         if (this.kr_aktiv() && !nur_steifigkeit && !(THIIO_flag === 0 && matprop_flag === 0)) {
             const e = new Array(6).fill(0.0)

@@ -16,6 +16,12 @@
 // (auch die inneren), Steifigkeit K0 + N G mit der konstanten Druckkraft N des Teilelements (Zug versteift nicht, wie
 // beim Timoshenko-Stab); K_σ = −N G über alle Freiheitsgrade, das Knickeigenwertproblem bleibt damit linear.
 //
+// Nichtlineares Material (Stufe 4b, „Materialeigenschaften nichtlinear“, Th. I. O.): Weggrößenelement wie s3d (Weg (a)
+// im Entwurf, Abschnitt „Normalkraft bei stark gerissenem Querschnitt“): ε0 = u', κ = −w'' aus den Ansätzen, in jedem
+// Integrationspunkt Schnittgrößen und Tangente des Querschnitts aus den Kennlinien (querschnitt_antwort), innere
+// Kräfte ∫ Bᵀ (N, M) dx und Tangente ∫ Bᵀ D_T B dx für den Newton in nonlinear() (Laststeigerung, Wegsteuerung).
+// Temperatur über die mechanische Dehnung im Querschnitt. Noch ohne Gedächtnis (Entlastung auf derselben Kennlinie).
+//
 // Dynamik (Stufe 3b): konsistente Massenmatrix aus dem Bruttoquerschnitt Beton (Wichte des Schichtenquerschnitts,
 // g = 10 m/s²) über alle Ansatzfunktionen: ρA N_a N_b für u-u und w-w; mit Drehträgheit aus u(z) = u0 − z w' dazu
 // ρI w_a' w_b' und −ρS (u_a w_b' + w_a' u_b), S und I bezogen auf die Bezugsachse.
@@ -30,7 +36,9 @@ import {
     p_wert, schichtspannungen, querschnitt_steifigkeit, temperatur_schnittgroessen, zeilen_bei, zref_bei, type TSchichtSpannungen,
     hauptspannungen, type THauptspannung, material_linear, type TSchichtMaterial,
 } from './schicht_rechnen';
-import { material_nichtlinear } from './schicht_material';
+import { material_nichtlinear, zuggurte } from './schicht_material';
+import { querschnitt_antwort, type TFaserZustaende } from './schicht_rechnen';
+import { msg } from '@lit/localize';
 
 // Anzeige der Spannungen im Schichtenstab: gerissen = Nachlauf mit den nichtlinearen Kennlinien (Stufe 4, Beton mit
 // Riss und Druckparabel, Stahl bilinear) für die Schnittgrößen der linearen Rechnung (Bedienfeld „Zustand II“)
@@ -50,6 +58,11 @@ export class CSchichtStab extends CTimoshenko_beam {
     N_K = 0.0                          // Normalkraft von K
     M: number[][] = []                 // konsistente Massenmatrix (n × n), nur bei Dynamik
     ideell = { EA: 0, ES: 0, EI: 0, zs: 0, h: 0 }   // in der Elementmitte, für Ausgabe und Anzeige
+    nl = false                         // nichtlineares Material (Stufe 4b)
+    private mat_ip: TSchichtMaterial[] = []           // Kennlinien der Systemrechnung je Integrationspunkt (mit Gedächtnis)
+    private KT: number[][] | null = null              // Tangente (n × n) im zuletzt berechneten Zustand
+    private Fint: number[] = []                       // innere Kräfte ∫ Bᵀ (N, M) dx (n)
+    zustand_ip: TFaserZustaende[] = []                // Zustände der Integrationspunkte
 
     anzahl_innere_fg(): number { return 2 * this.sd.p - 1 }     // p für u, p − 1 für w
 
@@ -84,7 +97,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     private mat_lin: TSchichtMaterial | null = null
     private mat_nl: TSchichtMaterial | null = null
     material(): TSchichtMaterial {
-        if (schicht_optionen.gerissen) return this.mat_nl ??= material_nichtlinear(this.sd)
+        if (schicht_optionen.gerissen || this.nl) return this.mat_nl ??= material_nichtlinear(this.sd)
         return this.mat_lin ??= material_linear(this.sd)
     }
 
@@ -125,6 +138,8 @@ export class CSchichtStab extends CTimoshenko_beam {
         super.initialisiereElementdaten(ielem)
         if (!this.isActive) return
         this.io = this.neqeG - this.anzahl_innere_fg()
+        this.nl = matprop_flag === 1 && stadyn === 0
+        this.KT = null
         // Eigengewicht aus der Bruttofläche am Anfang und Ende des Teilelements (Voute: trapezförmig)
         eload[ielem].pL = brutto_flaeche(this.sd, this.sd.xa) * this.wichte
         eload[ielem].pR = brutto_flaeche(this.sd, this.sd.xe) * this.wichte
@@ -265,12 +280,114 @@ export class CSchichtStab extends CTimoshenko_beam {
     }
 
     //---------------------------------------------------------------------------------------------
-    // Th. I. O.: K0, Th. II. O.: K0 + N G; Federgelenke wie beim Timoshenko-Stab (b hat innen keine Einträge)
+    // nichtlineares Material: lokale Freiheitsgrade (6 Enden über transU, dann innen) aus this.u
+    private lokal(): number[] {
+        const d = new Array(this.nfg).fill(0.0)
+        for (let i = 0; i < 6; i++) {
+            let s = 0.0
+            for (let j = 0; j < this.io; j++) s += this.transU[i][j] * this.u[j]
+            d[i] = s
+        }
+        for (let i = 0; i < this.nfg - 6; i++) d[6 + i] = this.u[this.io + i]
+        return d
+    }
+
+    // innere Kräfte, Tangente und Zustände der Integrationspunkte zu den lokalen Freiheitsgraden d, Temperatur aus der
+    // Kombination lf (Index ab 0, −1 = keine)
+    private nl_auswerten(d: number[], lf: number) {
+        const n = this.nfg, L = this.sl
+        const [To, Tu] = lf >= 0 ? this.temperatur(lf) : [0, 0]
+        const F = new Array(n).fill(0.0)
+        const K = Array.from(Array(n), () => new Array(n).fill(0.0))
+        const zst: TFaserZustaende[] = []
+        const ip = integrationspunkte(this.sd.int_art, this.sd.n_int)
+        if (this.mat_ip.length !== ip.xi.length) {
+            const zg = zuggurte(this.sd)
+            this.mat_ip = ip.xi.map(() => material_nichtlinear(this.sd, true, zg))
+        }
+        for (let g = 0; g < ip.xi.length; g++) {
+            const xi = ip.xi[g], wg = ip.w[g] * L
+            const Be = this.ansatz.map((f) => f.u ? p_wert(f.d1, xi) / L : 0.0)
+            const Bk = this.ansatz.map((f) => f.u ? 0.0 : -p_wert(f.d2, xi) / (L * L))
+            let e0 = 0.0, ka = 0.0
+            for (let a = 0; a < n; a++) { e0 += Be[a] * d[a]; ka += Bk[a] * d[a] }
+            const r = querschnitt_antwort(this.sd, this.sd.xa + xi * (this.sd.xe - this.sd.xa), e0, ka, To, Tu, this.mat_ip[g])
+            zst.push(r.zst)
+            for (let a = 0; a < n; a++) {
+                F[a] += wg * (Be[a] * r.N + Bk[a] * r.M)
+                const sa = r.EA * Be[a] + r.ES * Bk[a], ma = r.ES * Be[a] + r.EI * Bk[a]
+                if (sa === 0 && ma === 0) continue
+                for (let b = 0; b < n; b++) K[a][b] += wg * (sa * Be[b] + ma * Bk[b])
+            }
+        }
+        this.Fint = F
+        this.KT = K
+        this.zustand_ip = zst
+    }
+
+    // Kräfte aus den Verformungen: nichtlinear über die Querschnitte. Die Temperatur steckt dann schon in den
+    // Spannungen (mechanische Dehnung); ihr Lastvektor in der rechten Seite wird hier wieder addiert, damit
+    // R − R_innen stimmt und die Stabendkräfte (dort kommt er mit umgekehrtem Vorzeichen dazu) richtig sind
+    protected kraft_aus_verformung(iLastf: number, nur_steifigkeit: boolean) {
+        if (!this.nl || nur_steifigkeit) { super.kraft_aus_verformung(iLastf, nur_steifigkeit); return }
+        this.nl_auswerten(this.lokal(), iLastf - 1)
+        this.vektor_auf_element(this.Fint, this.F)
+        for (let ie = 0; ie < neloads; ie++) {
+            const l = eload[ie]
+            if (l.element !== this.ielem || l.art !== 5) continue
+            const f = kombiTabelle[iLastf - 1]?.[l.lf - 1] ?? 0.0
+            if (f !== 0.0) for (let j = 0; j < this.neqeG; j++) this.F[j] -= f * l.el_r[j]
+        }
+        for (const f of this.gelenkfedern) {
+            let s = 0.0
+            for (let j = 0; j < this.neqeG; j++) s += f.b[j] * this.u[j]
+            for (let j = 0; j < this.neqeG; j++) this.F[j] += f.cT * s * f.b[j]
+        }
+    }
+
+    reset_element(): void {
+        super.reset_element()
+        this.KT = null
+        this.mat_ip = []                                   // Gedächtnis zurücksetzen (Beginn einer Kombination)
+    }
+
+    // Laststeigerung: Schritt konvergiert bzw. verworfen (Gedächtnis der Integrationspunkte)
+    bestaetigen_schritt(): void {
+        super.bestaetigen_schritt()
+        for (const m of this.mat_ip) m.bestaetigen?.()
+    }
+    schritt_verwerfen(): void {
+        for (const m of this.mat_ip) m.verwerfen?.()
+    }
+
+    wirkt_linear(): boolean { return !this.nl && super.wirkt_linear() }
+
+    // Ereignisse der Laststeigerung: erster Riss, Fließen, Versagen im Teilelement
+    feder_zustaende(): { stelle: string, zustand: string }[] {
+        const z = super.feder_zustaende()
+        if (!this.nl) return z
+        const t: string[] = []
+        if (this.zustand_ip.some((q) => q.riss)) t.push(msg('Riss'))
+        if (this.zustand_ip.some((q) => q.fliesst)) t.push(msg('Stahl fließt'))
+        if (this.zustand_ip.some((q) => q.versagt)) t.push(msg('Beton auf Druck versagt'))
+        z.push({ stelle: msg('Querschnitt'), zustand: t.join(', ') })
+        return z
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Th. I. O.: K0, Th. II. O.: K0 + N G; nichtlineares Material: Tangente im letzten Zustand (am Anfang der
+    // Kombination im spannungslosen Zustand); Federgelenke wie beim Timoshenko-Stab (b hat innen keine Einträge)
     berechneElementsteifigkeitsmatrix(theorie: number) {
-        const N = theorie === 0 ? 0.0 : this.normalkraft
-        if (N !== this.N_K) {
-            this.K = N === 0.0 ? this.K0 : this.K0.map((r, a) => r.map((v, b) => v + N * this.G[a][b]))
-            this.N_K = N
+        if (this.nl) {
+            if (!this.KT) this.nl_auswerten(new Array(this.nfg).fill(0.0), -1)
+            this.K = this.KT!
+            this.N_K = NaN
+        } else {
+            const N = theorie === 0 ? 0.0 : this.normalkraft
+            if (N !== this.N_K) {
+                this.K = N === 0.0 ? this.K0 : this.K0.map((r, a) => r.map((v, b) => v + N * this.G[a][b]))
+                this.N_K = N
+            }
         }
         for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) this.estmL2[a][b] = this.K[a][b]   // Knotenverformungen
         this.auf_element(this.K, 1.0, this.estiffG)

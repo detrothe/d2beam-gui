@@ -1,5 +1,5 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
-import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, ist_standard, komb_r, komb_titel, kontrollknoten_index, stabliste } from './kombination_nl';
+import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, hat_bauphasen, hat_zeiteffekte, ist_standard, komb_r, komb_titel, kontrollknoten_index, stabliste } from './kombination_nl';
 import { zeitverlauf, zv_index, ausschwingen_aktiv } from './zeitverlauf';
 import { el_name, set_elementnamen } from './elementnamen';
 import { ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
@@ -64,8 +64,8 @@ export function cad_rechnen() {
     fatal_error = false;
     anzahl_fehler_cad = 0;
 
-    // Schichtenstab (doku/entwurf/schichtenstab_entwurf.md): bisher linear nach Th. I. O., Th. II. O. Art A und Dynamik
-    // (linear), ohne Bettung, Vorspannung und Spannschloss; Querschnitt und Bewehrungszuordnungen prüfen
+    // Schichtenstab (doku/entwurf/schichtenstab_entwurf.md): linear nach Th. I. O., Th. II. O. Art A und Dynamik,
+    // nichtlineares Material nach Th. I. O.; ohne Bettung, Vorspannung, Spannschloss, Bauphasen und Kriechen; Querschnitt und Bewehrungszuordnungen prüfen
     {
         let fehler_schicht = 0
         const fehler = (t: string) => { write(t); fehler_schicht++ }
@@ -87,7 +87,9 @@ export function cad_rechnen() {
             }
         }
         if (hat_schicht) {
-            if (matprop_flag !== 0) fehler(msg('Schichtenstab: nichtlineare Rechnung, Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
+            // nichtlineares Material (Stufe 4b) nach Th. I. O.; Th. II. O. kommt mit Art B (von Kármán)
+            if (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen)) fehler(msg('Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
+            else if (matprop_flag !== 0 && THIIO_flag !== 0) fehler(msg('Schichtenstab: nichtlineares Material nach Th. II. O. kommt in einer späteren Ausbaustufe (geometrisch nichtlinear), bitte Th. I. O. wählen'))
         }
         if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
     }

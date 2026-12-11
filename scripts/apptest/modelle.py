@@ -1279,4 +1279,50 @@ m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1, xi=0.0,
     tabelle_k=10, kontrollknoten="2", kontroll_richtung=1)
 m.save("t39f_schicht_zv_boden_sprung.d2beam")
 
+# t40: Schichtenstab mit nichtlinearem Material (Stufe 4b, Weggrößenelement), Laststeigerung, Kragarm L = 3 m mit
+#   Endmoment M (überall gleich), Rechteck 30/60, 10 cm² unten bei d = 55 cm, ohne Eigengewicht, Schichtenstab 1
+#   a) Beton ohne Klasse (kein Zug, Druck linear), Stahl frei (linear): Zustand II geschlossen, κ = M/(E_c I_II),
+#      φ = κ L, w = κ L²/2; M = 200 kNm in 4 Schritten
+#   b) C30/37, B500B (blank): M = 150 kNm in 6 Schritten, κ aus dem Querschnitt (pruefen.py wie t37a)
+#   c) wie b, gesteigert bis zum Versagen: λu = M_u/M mit M = 100 kNm (Höchstwert der M-κ-Linie)
+def nl_kragarm(name, klasse, M, kombi_nl, typ=4):
+    m = schicht_modell(name, typ, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
+    m.d["matprop_flag"] = "1"      # n_iter 20 aus basis(): die App rechnet mit mindestens 50 (Hinweis)
+    if klasse:
+        m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+        m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
+    a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st)
+    m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 0.0, M)
+    m.d["kombination_nl"] = [kombi_nl]
+    return m
+nl_kragarm("t40a", False, 200.0, knl(n=4)).save("t40a_schicht_nl_zustand2_linear.d2beam")
+nl_kragarm("t40b", True, 150.0, knl(n=6)).save("t40b_schicht_nl_c30.d2beam")
+nl_kragarm("t40c", True, 100.0, knl(aufbringen="steigern", dl=0.25, lmax=10.0, kk="2", r=2)).save("t40c_schicht_nl_traglast.d2beam")
+
+#   d) Einfeldträger L = 6 m, q = 30 kN/m (M bis 135 kNm, gerissen ab 1,4 m vom Lager), C30/37, B500B blank,
+#      6 Laststufen; Sollwert w Mitte = ∫ κ(M(x)) m̄(x) dx (Arbeitssatz, κ je x aus dem Querschnitt).
+#      Varianten: Schichtenstab 4 mit 2 bzw. 6 Elementen, Schichtenstab 1 mit 12 Elementen
+for _n, _typ, _nt in (("t40d_schicht_nl_einfeld_s4_2", 7, 2), ("t40d_schicht_nl_einfeld_s4_6", 7, 6), ("t40d_schicht_nl_einfeld_s1_12", 4, 12)):
+    m = schicht_modell(_n, _typ, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
+    m.d["matprop_flag"] = "1"
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
+    a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, nTeil=_nt); m.schicht(st)
+    m.streckenlast(st, 1, 1, 30.0, 30.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+    m.d["kombination_nl"] = [knl(n=6)]
+    m.save(_n + ".d2beam")
+
+#   e) wie b mit 4 Ø 20 (Zuggurtmodell, λ = 2/3): κ aus dem Querschnitt wie t37b
+m = nl_kragarm("t40e", True, 150.0, knl(n=6))
+m.d["bewehrungssaetze"][0]["lagen"] = [{"n": 4, "d": 20, "As": 4 * 3.141592653589793, "z": 5, "bezug": "u"}]
+m.save("t40e_schicht_nl_zuggurt.d2beam")
+#   f) wie b ohne Last, Temperatur unten +20 K, Stahl mit α_T des Betons (statisch bestimmt, also spannungsfrei):
+#      φ = α ΔT/h L, w = −α ΔT/h L²/2
+m = nl_kragarm("t40f", True, 0.0, knl(n=2))
+m.d["bewehrungssaetze"][0]["alpha_T"] = 1.0e-5
+st = next(e for e in m.d["elements"] if e.get("className") == "TCAD_Stab")
+st["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall": 1, "isActive": True, "isSelected": False,
+                    "multiSelected": False, "typ": 2, "To": 0.0, "Tu": 20.0})
+m.save("t40f_schicht_nl_temperatur.d2beam")
+
 print("Modelle geschrieben")

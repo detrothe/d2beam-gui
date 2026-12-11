@@ -23,7 +23,7 @@
 // Noch ohne Gedächtnis (Entlastung); das folgt mit der nichtlinearen Systemrechnung.
 
 import { type TSchichtElement, type TSchichtLage, type TSchichtMaterial, type TMaterialPunkt, type TQuerschnittZustand,
-    eps_beton, zeilen_bei } from './schicht_rechnen';
+    breite_bei, eps_beton, zeilen_bei } from './schicht_rechnen';
 import { lage_z, type TPolygonZeile } from './schichtquerschnitt';
 import type { TBetonKlasse, TStahlSorte } from './normen';
 
@@ -153,21 +153,44 @@ export function risszone(q: TQuerschnittZustand, ecr: number): [number, number] 
     return eo > ecr ? [zo, zc] : [zc, zu]
 }
 
+// Risszone als Gedächtnis eines Querschnitts: Weil die Dehnung linear in z ist, reicht ein Riss immer von einem Rand
+// nach innen. Die Vereinigung über den Verlauf ist deshalb je Rand ein Bereich bis zur tiefsten Risskante:
+// oben = gerissen von der Oberkante bis z̄ [cm], unten = gerissen ab z̄ bis zur Unterkante (null = kein Riss)
+export interface TRissGedaechtnis { oben: number | null; unten: number | null }
+
 // Materialschnittstelle mit den Kennlinien oben für ein Teilelement. Stahl: blank, solange der Beton auf der Höhe
 // der Lage ungerissen ist, danach Zuggurt mit der gerissenen Fläche des Zustands (σ springt beim Reißen auf die
-// Spannung im Riss)
-export function material_nichtlinear(sd: TSchichtElement): TSchichtMaterial {
+// Spannung im Riss).
+// Mit Gedächtnis (Systemrechnung, Stufe 4b, je Integrationspunkt): einmal gerissener Beton trägt keinen Zug mehr
+// (Entlastung über die Sekante, die bei σ = 0 im Riss null ist), Druck überträgt er wie vorher (der Riss schließt
+// sich); die Lage rechnet dort weiter mit dem Zuggurt. Gemerkt wird die Risszone der Auswertungen seit dem letzten
+// bestätigten Schritt (während der Iteration nur wachsend, das verhindert ein Hin und Her zwischen gerissen und
+// ungerissen); verwerfen setzt auf den bestätigten Stand zurück. Druckversagen und Fließen noch ohne Gedächtnis.
+export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = false,
+    zg: Map<TSchichtLage, TZuggurt | null> = zuggurte(sd)): TSchichtMaterial {
     const Ec = sd.q.Ecm, k = sd.q.beton_nl ?? null
     const knicke = [0]                                        // Knicke und Sprünge der Betonkennlinie (mechanische Dehnung)
     const ecr = k && k.fctm > 0 ? k.fctm / Ec : 0
     if (ecr > 0) knicke.push(ecr)
     if (k) knicke.push(-k.eps_cu1 / 1000)
-    const zg = zuggurte(sd)
-    return {
-        beton: (eps) => beton_ec2(eps, Ec, k),
+    const best: TRissGedaechtnis = { oben: null, unten: null }      // bestätigt
+    const vers: TRissGedaechtnis = { oben: null, unten: null }      // Versuch (seit dem letzten bestätigten Schritt)
+    const gerissen = (zb: number) => mit_gedaechtnis && ((vers.oben !== null && zb < vers.oben) || (vers.unten !== null && zb > vers.unten))
+    const zone = (q: TQuerschnittZustand): [number, number] | undefined => {      // Risszone für den Zuggurt (mit Gedächtnis)
+        const rz = risszone(q, ecr)
+        if (!mit_gedaechtnis) return rz ?? undefined
+        const zo = q.Z[0].z, zu = q.Z[q.Z.length - 1].z
+        let a = rz ? rz[0] : Infinity, b = rz ? rz[1] : -Infinity
+        if (vers.oben !== null) { a = Math.min(a, zo); b = Math.max(b, vers.oben) }
+        if (vers.unten !== null) { a = Math.min(a, vers.unten); b = Math.max(b, zu) }
+        return b > a ? [a, b] : undefined
+    }
+    const mat: TSchichtMaterial = {
+        beton: (eps, zbar) => eps > 0 && gerissen(zbar) ? { s: 0, Et: 0, riss: true } : beton_ec2(eps, Ec, k),
         stahl: (eps, l: TSchichtLage, eps_c?: number, q?: TQuerschnittZustand) => {
-            if (zg.get(l) && eps_c !== undefined && eps_c > ecr && eps > 0) {
-                const p = q ? zuggurt_aus(sd, l, q.Z, risszone(q, ecr) ?? undefined) : zg.get(l)!
+            const an_riss = eps_c !== undefined && (eps_c > ecr || (q !== undefined && gerissen(lage_z(l.lage, q.Z))))
+            if (zg.get(l) && an_riss && eps > 0) {
+                const p = q ? zuggurt_aus(sd, l, q.Z, zone(q)) : zg.get(l)!
                 if (p) return { ...stahl_zuggurt(eps, p), Ac: p.Ac_eff }
             }
             return stahl_bilinear(eps, l.Es, l.stahl)
@@ -176,4 +199,33 @@ export function material_nichtlinear(sd: TSchichtElement): TSchichtMaterial {
         nichtlinear: true,
         zuggurte: zg,
     }
+    if (mit_gedaechtnis) {
+        mat.z_grenzen = () => [vers.oben, vers.unten].filter((z): z is number => z !== null)
+        mat.zustand_merken = (q) => {
+            if (!(ecr > 0) && k) return
+            const rz = risszone(q, ecr)                          // ohne Betonklasse: ecr = 0, Risszone = Zugzone
+            if (!rz) return
+            const zo = q.Z[0].z, zu = q.Z[q.Z.length - 1].z
+            if (rz[0] <= zo + 1e-9) vers.oben = Math.max(vers.oben ?? -Infinity, rz[1])
+            if (rz[1] >= zu - 1e-9) vers.unten = Math.min(vers.unten ?? Infinity, rz[0])
+        }
+        // wandernde Risskante: ε(z) = a + c z mechanisch (linear, auch mit Temperatur); Kante z_f bei ε = ε_cr. Sie
+        // wandert beim Weiterbelasten, wenn sie nicht hinter der gemerkten Kante liegt (Riss wächst gerade); dabei
+        // fällt die Spannung f_ctm auf der Breite b(z_f) weg: dN = −f_ctm b/|c| (dε0 + z_f dκ), dM = z_f dN
+        mat.sprung_tangente = (q) => {
+            if (!(ecr > 0) || !k) return null
+            const a = eps_beton(q, 0), c = eps_beton(q, 1) - a
+            if (Math.abs(c) < 1e-12) return null
+            const zf = (ecr - a) / c
+            if (!(zf > q.zo && zf < q.zu)) return null
+            const zfb = q.zr + zf * 100
+            if (c > 0 && vers.unten !== null && zfb > vers.unten + 1e-6) return null       // Riss unten, Kante im gemerkten Riss
+            if (c < 0 && vers.oben !== null && zfb < vers.oben - 1e-6) return null
+            const f = -k.fctm * breite_bei(q, zf) / Math.abs(c)
+            return { EA: f, ES: f * zf, EI: f * zf * zf }
+        }
+        mat.bestaetigen = () => { best.oben = vers.oben; best.unten = vers.unten }
+        mat.verwerfen = () => { vers.oben = best.oben; vers.unten = best.unten }
+    }
+    return mat
 }
