@@ -63,6 +63,23 @@ export function brutto_flaeche(sd: TSchichtElement, x: number): number {
     return A / 1e4;
 }
 
+// Bruttoquerschnitt Beton an der Stelle x bezogen auf die Bezugsachse (z nach unten): A [m²], S = ∫ z dA [m³],
+// I = ∫ z² dA [m⁴] (Massenmatrix des Schichtenstabes); je Schicht Simpson, exakt für b linear in z
+export function brutto_momente(sd: TSchichtElement, x: number): { A: number; S: number; I: number } {
+    const Z = zeilen_bei(sd, x), zr = zref_bei(sd, x);
+    let A = 0, S = 0, I = 0;
+    for (let i = 0; i + 1 < Z.length; i++) {
+        const h = Z[i + 1].z - Z[i].z;
+        if (h <= 0) continue;
+        const z0 = Z[i].z - zr, z2 = Z[i + 1].z - zr, z1 = (z0 + z2) / 2;
+        const b0 = Z[i].b, b2 = Z[i + 1].b, b1 = (b0 + b2) / 2;
+        A += h / 6 * (b0 + 4 * b1 + b2);
+        S += h / 6 * (b0 * z0 + 4 * b1 * z1 + b2 * z2);
+        I += h / 6 * (b0 * z0 * z0 + 4 * b1 * z1 * z1 + b2 * z2 * z2);
+    }
+    return { A: A / 1e4, S: S / 1e6, I: I / 1e8 };
+}
+
 //------------------------------------------------------------------------------------------------
 // Temperatur über die Höhe: To an der Oberkante, Tu an der Unterkante, linear dazwischen. Schnittgrößen der behinderten
 // Wärmedehnung N_T = Σ E α T A, M_T = Σ E α T A z [kN, kNm] an der Stelle x (Stahl mit Es αs − Ec αc): die Spannungen

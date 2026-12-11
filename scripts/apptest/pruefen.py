@@ -1407,6 +1407,36 @@ for _name, _text, _soll, _tol, _f in (
          -(50 * math.tan(3 * _ki) / _ki + _P * 0.03 * _ai / (_ai - 1)), 0.15, _lager_M)):
     PRUEFUNGEN.append((_name, 'Schichtenstab Th. II. O.: ' + _text, _soll, _tol, _f))
 
+# t39: Schichtenstab Dynamik (Stufe 3b), konsistente Massenmatrix aus der Bruttofläche, EI = 178200 kNm², m = 0,45 t/m
+_fE = lambda n, L: n * n * math.pi / (2 * L * L) * math.sqrt(178200 / 0.45)
+_fL = math.sqrt(33e6 / 2.5) / 24          # Längsschwingung eingespannt–frei, L = 6 m
+_fR = lambda n: _fE(n, 6) / math.sqrt(1 + (n * math.pi / 6) ** 2 * 0.03)
+
+
+def _freq(i):
+    def f(z):
+        fr = frequenzen(z)
+        return fr[i] if len(fr) > i else float('nan')
+    return f
+
+
+for _name, _text, _soll, _tol, _f in (
+        ('t39a_schicht_dyn_einfeldtraeger', 'ein Element p = 4: f1 = π/(2L²) √(EI/m) [Hz]', _fE(1, 6), 0.01, _freq(0)),
+        ('t39a_schicht_dyn_einfeldtraeger', 'ein Element p = 4: f2 Euler [Hz]', _fE(2, 6), 0.006 * _fE(2, 6), _freq(1)),
+        ('t39a_schicht_dyn_einfeldtraeger', 'Längsschwingung √(E/ρ)/(4L) [Hz]', _fL, 0.01, _freq(2)),
+        ('t39b_schicht_dyn_kragarm', 'Kragarm, ein Element p = 3: f1 = 1,8751²/(2πL²) √(EI/m) [Hz]', 1.8751 ** 2 / (2 * math.pi * 9) * math.sqrt(178200 / 0.45), 0.01, _freq(0)),
+        ('t39c_dyn_einfeldtraeger_timoshenko', 'Timoshenko-Zwilling, 8 Elemente: f1 [Hz]', _fE(1, 6), 0.01, _freq(0)),
+        ('t39c_dyn_einfeldtraeger_timoshenko', 'Timoshenko-Zwilling, 8 Elemente: f2 [Hz]', _fE(2, 6), 0.006 * _fE(2, 6), _freq(1)),
+        ('t39d_schicht_dyn_drehmasse', 'mit Drehträgheit: f1 Rayleigh-Balken [Hz]', _fR(1), 0.01, _freq(0)),
+        ('t39d_schicht_dyn_drehmasse', 'mit Drehträgheit: f2 Rayleigh-Balken [Hz]', _fR(2), 0.006 * _fR(2), _freq(1)),
+        ('t39d2_schicht_dyn_drehmasse_bezug_oben', 'Bezug und Lager an der Oberkante: f1 Rayleigh-Quotient mit Sinus, '
+         'Achse verschiebt sich um e φ(0) [Hz]', _fE(1, 6) / math.sqrt(1 + (math.pi / 6) ** 2 * (0.03 + 2 * 0.09)), 0.08, _freq(0)),
+        ('t39e_schicht_zv_sprung', 'Sprunglast auf Kopfmasse: max w = 2 P L³/(3 EI) [mm]', 2 * 10 * 64 / (3 * 178200) * 1000, 0.002,
+         lambda z: zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm')),
+        ('t39e_schicht_zv_sprung', 'Sprunglast: Zeitpunkt π/ω [s]', math.pi / math.sqrt(3 * 178200 / 640), 0.0025,
+         lambda z: zv_text(z, r'max w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s'))):
+    PRUEFUNGEN.append((_name, 'Schichtenstab Dynamik: ' + _text, _soll, _tol, _f))
+
 # t36: Hauptspannungen im Schichtenstab (runner.mjs: Zeilen HS Element x k z̄ σx τ σ1 σ2 θ1[°])
 def hs_wert(zeilen, x, k, spalte):
     for r in zeilen:

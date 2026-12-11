@@ -710,7 +710,7 @@ das Stabwerkmodell.
 |---|---|
 | Kombinationen, Umhüllende, Extremwerte | wie beim Timoshenko-Stab über die Schnittgrößen |
 | Th. II. O., $\alpha_{cr}$ | Stufe 3, zwei Arten (siehe oben), $\mathbf K_\sigma$ immer getrennt; Art A umgesetzt (3a) |
-| Eigenwerte, Dynamik, Zeitverlauf linear | Stufe 3 (konsistente Masse aus `mass1.f90`) |
+| Eigenwerte, Dynamik, Zeitverlauf linear | umgesetzt (3b): konsistente Masse aus der Bruttofläche über alle Freiheitsgrade (`mass1.f90` hatte konzentrierte Massen) |
 | Bauphasen (Stäbe ein-/ausbauen) | sollte über die allgemeinen Element-Methoden laufen; prüfen |
 | Kriechen nach Stufe 6b | **nicht** für Schichtenstäbe → Fehlermeldung; später schichtweise neu |
 | Federgelenke, Knotenfedern, Laststeigerung | über den gemeinsamen Baustein bzw. unverändert |
@@ -782,7 +782,24 @@ Damit Modell 3 später nur ergänzt werden muss:
      P-Δ: $\mathbf G$ nur aus der Sehnendrehung. Temperatur in Spannungen und Tabellen bei Th. II. O. mit dem Faktor der
      Kombination. Tests: App-Test t38a–f (Euler 1 und 2, Kragstütze mit $H$, Gleichlast, Vorverformung, Schiefstellung
      aus der Eigenform, jeweils gegen die geschlossene Lösung, dazu Timoshenko-Zwillinge), t35p (Momentengelenk vor den
-     inneren Freiheitsgraden), t35h prüft nur noch die Bettung. Noch abgewiesen: Dynamik (Stufe 3b), Art B (mit Stufe 4).
+     inneren Freiheitsgraden), t35h prüft nur noch die Bettung. Noch abgewiesen: Art B (mit Stufe 4).
+   - **Umgesetzt (11. Dezember 2026): Stufe 3b, Dynamik.** Konsistente Massenmatrix
+     $\mathbf M = \int \rho A\,(N_a N_b)\,dx$ über alle Ansatzfunktionen ($u$ mit $u$, $w$ mit $w$), $\rho A$ aus der
+     Bruttofläche an der Stelle $x$ (Gauss mit 8 Punkten, auch für veränderliche Querschnitte), Wichte/10 wie beim
+     Timoshenko-Stab. Mit Drehträgheit zusätzlich $\rho I\,w_a' w_b'$ und die Kopplung $-\rho S\,(N_a^u w_b' + w_a' N_b^u)$,
+     $S$ und $I$ der Bruttofläche um die Bezugsachse (`brutto_momente`): bei einer Bezugsachse außerhalb des
+     Schwerpunkts bewegt sich die Schwerachse in Längsrichtung mit. Die Masse geht wie die Steifigkeit mit
+     `auf_element` ins System, die inneren Freiheitsgrade sind eigene Gleichungen mit Masse. Abweichung von s3d:
+     `mass1.f90` hat die Massen konzentriert (diagonal); bei hierarchischen Ansätzen gibt es keine inneren Knoten, auf
+     die man sie verteilen könnte, darum konsistent. Zeitverlauf: Stabendkräfte und Verlauf im Stab wie beim
+     Timoshenko-Stab (dynamischer Anteil linear zwischen den Stabenden). Tests: App-Test t39a–e (Einfeldträger ein
+     Element Schichtenstab 4: $f_1$ exakt, $f_2$ +0,4 %, Längsschwingung; Kragarm Schichtenstab 3; Timoshenko-Zwilling;
+     Rayleigh-Balken mit Drehträgheit; Bezug und Lager an der Oberkante; Zeitverlauf Sprunglast auf Kopfmasse).
+     **Offen:** Die Einflussvektoren $\mathbf r_x$, $\mathbf r_z$ (Erdbeben, Stützenanregung, mitschwingende Masse)
+     haben nur an den freien Knoten eine 1, die inneren Freiheitsgrade bekommen 0, und die Massenkopplung zu den
+     gehaltenen Freiheitsgraden ($\mathbf M_{fs}\mathbf 1$) fehlt (für alle Stabtypen). Bei einem Schichtenstab, der ein
+     ganzes Feld zwischen zwei Lagern überspannt, wird die Feldmasse dadurch nicht angeregt (t39a: $\Gamma_z = 0$).
+
 4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
    - **Begonnen am 10. Dezember 2026: Kennlinien und Zustand II als Nachlauf.** `schicht_material.ts`:
      Beton nach EC 2 3.1.5 auf Druck ($f_{cm}$, $\varepsilon_{c1}$, $k = 1{,}05\,E_{cm}\varepsilon_{c1}/f_{cm}$, über

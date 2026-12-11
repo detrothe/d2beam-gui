@@ -1242,4 +1242,33 @@ m, a, b, st = th2_timo("t38f_ts", 3.0, 8, 570764, kragarm=True)
 m.knotenlast(b, 1, 50.0, 10000.0); m.d["maxU_node_ID"] = "2"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "30"
 m.save("t38f_ts_th2_schiefstellung_timoshenko.d2beam")
 
+# t39: Schichtenstab Dynamik (Stufe 3b), Rechteck 30/60, Ec = 33000 MN/m², EI = 178200 kNm², Wichte 25 kN/m³:
+#   m = 0,45 t/m aus der Bruttofläche, konsistente Massenmatrix über alle Freiheitsgrade
+#   a) Einfeldträger L = 6 m, Schichtenstab 4, ein Element, ohne Drehträgheit: f_n = n² π/(2 L²) √(EI/m), Nr. 3 Längsschwingung
+#   b) Kragarm L = 3 m, Schichtenstab 3, ein Element: f1 = 1,8751²/(2π L²) √(EI/m)
+#   c) Timoshenko-Zwilling von a (schubstarr, 8 Elemente)
+#   d) wie a mit Drehträgheit (Rayleigh-Balken): f_n = f_n,Euler / √(1 + (nπ/L)² I/A)
+#   d2) wie d, Bezugsachse an der Oberkante (Kopplung −ρS in der Massenmatrix), Lager an der Oberkante
+#   e) Zeitverlauf: Kragarm L = 4 m ohne Eigengewicht, Kopfmasse 10 t, Sprunglast P = 10 kN, ohne Dämpfung:
+#      max w = 2 P L³/(3 EI) bei t = π/ω, ω = √(3 EI/(L³ m))
+def dyn_schicht(name, typ, L, offset=None, wichte=25, drehm="false", kragarm=False, neigv=3):
+    m = schicht_modell(name, typ, offset, wichte=wichte)
+    m.d["stadyn"] = "1"; m.d["dyn_neigv"] = neigv; m.d["eig_solver"] = "0"; m.d["drehmasse"] = drehm
+    a = m.knoten(0, 0); b = m.knoten(L, 0); st = m.stab(a, b); m.schicht(st)
+    if kragarm: m.lager(a, (1, 1, 1))
+    else: m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+    return m, a, b, st
+m, a, b, st = dyn_schicht("t39a", 7, 6.0); m.save("t39a_schicht_dyn_einfeldtraeger.d2beam")
+m, a, b, st = dyn_schicht("t39b", 6, 3.0, kragarm=True, neigv=1); m.save("t39b_schicht_dyn_kragarm.d2beam")
+m = M("t39c", nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 3; m.d["eig_solver"] = "0"; m.d["drehmasse"] = "false"
+m.d["qswerte"] = [["t", "mat-1", 33000, 540000, 1800, 60, 30, 1, 25, 0, 0.3, 30, 1e-05, 0, 0, 0, 0, 0, 1]]
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, nTeil=8); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+m.save("t39c_dyn_einfeldtraeger_timoshenko.d2beam")
+m, a, b, st = dyn_schicht("t39d", 7, 6.0, drehm="true"); m.save("t39d_schicht_dyn_drehmasse.d2beam")
+m, a, b, st = dyn_schicht("t39d2", 7, 6.0, offset=0, drehm="true"); m.save("t39d2_schicht_dyn_drehmasse_bezug_oben.d2beam")
+m, a, b, st = dyn_schicht("t39e", 6, 4.0, wichte=0, kragarm=True, neigv=1)
+knotenmasse(m, b, 10.0, 1.0e-6); m.knotenlast(b, 1, 0.0, 10.0)
+m.d["zeitverlauf"] = zv(kraft_lf=1, xi=0.0, dt=0.002, dauer=0.3, tabelle_k=5, kontrollknoten="2", kontroll_richtung=1)
+m.save("t39e_schicht_zv_sprung.d2beam")
+
 print("Modelle geschrieben")

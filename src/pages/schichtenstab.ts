@@ -15,14 +15,18 @@
 // Th. II. O. Art A (linearisiert, Stufe 3a): geometrische Matrix G = ∫ w_a' w_b' dx über alle Ansatzfunktionen
 // (auch die inneren), Steifigkeit K0 + N G mit der konstanten Druckkraft N des Teilelements (Zug versteift nicht, wie
 // beim Timoshenko-Stab); K_σ = −N G über alle Freiheitsgrade, das Knickeigenwertproblem bleibt damit linear.
+//
+// Dynamik (Stufe 3b): konsistente Massenmatrix aus dem Bruttoquerschnitt Beton (Wichte des Schichtenquerschnitts,
+// g = 10 m/s²) über alle Ansatzfunktionen: ρA N_a N_b für u-u und w-w; mit Drehträgheit aus u(z) = u0 − z w' dazu
+// ρI w_a' w_b' und −ρS (u_a w_b' + w_a' u_b), S und I bezogen auf die Bezugsachse.
 
 import { CTimoshenko_beam } from './timoshenko_beam';
 import {
     eload, neloads, THIIO_flag, matprop_flag, nlastfaelle, kombiTabelle, P_delta, stabvorverformung, nstabvorverfomungen,
-    stabvorverformung_komb,
+    stabvorverformung_komb, stadyn, drehmasse,
 } from './rechnen';
 import {
-    alpha_beton, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, integrationspunkte,
+    alpha_beton, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, brutto_momente, integrationspunkte,
     p_wert, schichtspannungen, querschnitt_steifigkeit, temperatur_schnittgroessen, zeilen_bei, zref_bei, type TSchichtSpannungen,
     hauptspannungen, type THauptspannung, material_linear, type TSchichtMaterial,
 } from './schicht_rechnen';
@@ -44,6 +48,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     G: number[][] = []                 // geometrische Matrix für N = 1 (Th. II. O.)
     K: number[][] = []                 // K0 + N G der laufenden Iteration
     N_K = 0.0                          // Normalkraft von K
+    M: number[][] = []                 // konsistente Massenmatrix (n × n), nur bei Dynamik
     ideell = { EA: 0, ES: 0, EI: 0, zs: 0, h: 0 }   // in der Elementmitte, für Ausgabe und Anzeige
 
     anzahl_innere_fg(): number { return 2 * this.sd.p - 1 }     // p für u, p − 1 für w
@@ -124,6 +129,46 @@ export class CSchichtStab extends CTimoshenko_beam {
         eload[ielem].pL = brutto_flaeche(this.sd, this.sd.xa) * this.wichte
         eload[ielem].pR = brutto_flaeche(this.sd, this.sd.xe) * this.wichte
         this.stabgewicht = (eload[ielem].pL + eload[ielem].pR) / 2
+        if (stadyn > 0) {                        // Masse aus der Bruttofläche (der Timoshenko-Stab nimmt die ideelle)
+            let m = 0.0
+            for (let g = 0; g < GAUSS_LAST.xi.length; g++) {
+                m += GAUSS_LAST.w[g] * this.sl * brutto_flaeche(this.sd, this.sd.xa + GAUSS_LAST.xi[g] * (this.sd.xe - this.sd.xa))
+            }
+            this.mass_gesamt = m * this.wichte / 10
+            this.mue = this.sl > 0 ? this.mass_gesamt / this.sl : 0.0
+        }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // konsistente Massenmatrix über alle Freiheitsgrade (Gauss mit 8 Punkten: Polynome bis Grad 15 exakt)
+    berechneLokaleElementmassenmatrix() {
+        const n = this.nfg, L = this.sl, rho = this.wichte / 10                    // t/m³
+        const M = Array.from(Array(n), () => new Array(n).fill(0.0))
+        for (let g = 0; g < GAUSS_LAST.xi.length; g++) {
+            const xi = GAUSS_LAST.xi[g], wg = GAUSS_LAST.w[g] * L
+            const q = brutto_momente(this.sd, this.sd.xa + xi * (this.sd.xe - this.sd.xa))
+            const N = this.ansatz.map((f) => p_wert(f.N, xi))
+            const d = this.ansatz.map((f) => f.u ? 0.0 : p_wert(f.d1, xi) / L)       // w'
+            for (let a = 0; a < n; a++) {
+                const fa = this.ansatz[a]
+                for (let b = 0; b < n; b++) {
+                    const fb = this.ansatz[b]
+                    let s = fa.u === fb.u ? q.A * N[a] * N[b] : 0.0
+                    if (drehmasse) {
+                        if (!fa.u && !fb.u) s += q.I * d[a] * d[b]
+                        else if (fa.u && !fb.u) s -= q.S * N[a] * d[b]
+                        else if (!fa.u && fb.u) s -= q.S * d[a] * N[b]
+                    }
+                    M[a][b] += wg * rho * s
+                }
+            }
+        }
+        this.M = M
+        for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) this.emass[a][b] = M[a][b]
+    }
+
+    berechneElementmassenmatrix() {
+        this.auf_element(this.M, 1.0, this.emassG)
     }
 
     //---------------------------------------------------------------------------------------------
