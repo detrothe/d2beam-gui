@@ -5099,45 +5099,59 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 </trans-unit>
 <trans-unit id="sf09402d53e849e41">
   <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.</source>
+  <target>Barra por capas: tensiones principales en el hormigón (tracción azul, compresión rojo) y fisuras (negro) perpendiculares a σ1 donde σ1 ≥ f_ctm. Sin „estado II“ lineal, es decir, sin fisurar; con „estado II“ fisuras de flexión perpendiculares al eje de la barra donde el hormigón está fisurado. τ a partir del equilibrio de un tramo de barra. Valores con el ratón.</target>
 </trans-unit>
 <trans-unit id="sa75279dfe674c302">
   <source>Hauptspannungen, Risse</source>
+  <target>tensiones principales, fisuras</target>
 </trans-unit>
 <trans-unit id="sbea443a2adba5327">
   <source>Schichtenstab: Spannungen, Spannungsschnitt und Hauptspannungen im gerissenen Zustand (Nachlauf): Beton mit Riss bei f_ctm und Parabel nach EC 2 auf Druck, Betonstahl bilinear, je Querschnitt iteriert. Die Schnittgrößen kommen noch aus der linearen Rechnung. Ohne Betonklasse: Beton ohne Zugfestigkeit, auf Druck linear.</source>
+  <target>Barra por capas: tensiones, corte de tensiones y tensiones principales en estado fisurado (posproceso): hormigón con fisura en f_ctm y parábola según EC 2 a compresión, acero para armaduras bilineal, iterado en cada sección. Los esfuerzos proceden todavía del cálculo lineal. Sin clase de hormigón: hormigón sin resistencia a tracción, lineal a compresión.</target>
 </trans-unit>
 <trans-unit id="s672969d4632610cd">
   <source>Zustand II (gerissen)</source>
+  <target>estado II (fisurado)</target>
 </trans-unit>
 <trans-unit id="sbc0eee9184dc95dd">
   <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. Ø braucht auch die Zugversteifung im Zustand II (Zuggurtmodell); ohne Ø rechnet die Lage dort mit blankem Stahl. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
+  <target>Una capa por fila. Con n y Ø se calcula A_s; si no, introducir A_s directamente. Ø también se necesita para la rigidización a tracción en el estado II (modelo de tirante); sin Ø la capa se calcula allí con acero desnudo. z̄ es la distancia de la capa al borde superior (desde arriba) o al borde inferior (desde abajo) de la sección; en una sección variable, una capa referida desde abajo sigue al borde inferior. El conjunto de armadura no conoce la sección y puede colocarse en distintas barras.</target>
 </trans-unit>
 <trans-unit id="s2cff60d3d6f4d496">
   <source>Werte für die nichtlineare Rechnung</source>
+  <target>Valores para el cálculo no lineal</target>
 </trans-unit>
 <trans-unit id="s1f8b23c917fcd226">
   <source>Zuggurtmodell: Rissabstand s_r = λ s_r0 mit s_r0 = Ø (1 − ρ)/(4 ρ). λ = 1 größter, 0,5 kleinster möglicher Abstand; Voreinstellung 2/3 für mittlere Werte.</source>
+  <target>Modelo de tirante: separación de fisuras s_r = λ s_r0 con s_r0 = Ø (1 − ρ)/(4 ρ). λ = 1 separación máxima, 0,5 mínima posible; valor por defecto 2/3 para valores medios.</target>
 </trans-unit>
 <trans-unit id="s647be5d063277a8f">
   <source>Rissabstand</source>
+  <target>separación de fisuras</target>
 </trans-unit>
 <trans-unit id="sbbab1519b3f3fda1">
   <source>Hauptspannungen im Beton [N/mm²]</source>
+  <target>Tensiones principales en el hormigón [N/mm²]</target>
 </trans-unit>
 <trans-unit id="s38c558cd49232a13">
   <source>linear gerechnet (ungerissener Zustand); τ aus dem Gleichgewicht am Stabstück; θ1 = Richtung von σ1 gegen die Stabachse, z nach unten; Riss senkrecht zu σ1, wo σ1 ≥ f_ctm</source>
+  <target>calculado linealmente (estado sin fisurar); τ a partir del equilibrio de un tramo de barra; θ1 = dirección de σ1 respecto al eje de la barra, z hacia abajo; fisura perpendicular a σ1 donde σ1 ≥ f_ctm</target>
 </trans-unit>
 <trans-unit id="s1293831ac9e2d4c6">
   <source>Richtung von σ1 gegen die Stabachse, z nach unten</source>
+  <target>dirección de σ1 respecto al eje de la barra, z hacia abajo</target>
 </trans-unit>
 <trans-unit id="sdca9512bf9da3ec2">
   <source>Riss</source>
+  <target>fisura</target>
 </trans-unit>
 <trans-unit id="sf0a1efba71475ecc">
   <source>σ1 ≥ f_ctm: Riss senkrecht zu σ1</source>
+  <target>σ1 ≥ f_ctm: fisura perpendicular a σ1</target>
 </trans-unit>
 <trans-unit id="s08c16307b564e954">
   <source>ja</source>
+  <target>sí</target>
 </trans-unit>
 <trans-unit id="s8c6d45fa75098f1d">
   <source>effektive modale Masse (φᵀ M r)² / m in x, in % der Gesamtmasse</source>
@@ -5161,30 +5175,39 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 </trans-unit>
 <trans-unit id="s5995df902ecd6dee">
   <source>Zustand II</source>
+  <target>estado II</target>
 </trans-unit>
 <trans-unit id="s8ad5c7c01a4d7a37">
   <source>Risskante bei</source>
+  <target>borde de fisura en</target>
 </trans-unit>
 <trans-unit id="se0ed7ba2098c5a2a">
   <source>ungerissen</source>
+  <target>sin fisurar</target>
 </trans-unit>
 <trans-unit id="sce467c6c838f3e58">
   <source>Stahl fließt</source>
+  <target>el acero plastifica</target>
 </trans-unit>
 <trans-unit id="s8256a685681f5340">
   <source>Beton auf Druck versagt</source>
+  <target>el hormigón falla a compresión</target>
 </trans-unit>
 <trans-unit id="sfe25a72af55e0847">
   <source>ohne Ø der Lage keine Zugversteifung</source>
+  <target>sin Ø de la capa no hay rigidización a tracción</target>
 </trans-unit>
 <trans-unit id="s7c91d35b97ded044">
   <source>Zustand II: kein Gleichgewicht im Querschnitt (Tragfähigkeit überschritten?)</source>
+  <target>estado II: sin equilibrio en la sección (¿capacidad resistente superada?)</target>
 </trans-unit>
 <trans-unit id="s241023a33d7baf94">
   <source>Biegeriss</source>
+  <target>fisura de flexión</target>
 </trans-unit>
 <trans-unit id="s6914c71fe2c6ec56">
   <source>ohne Betonklasse keine Risse</source>
+  <target>sin clase de hormigón no hay fisuras</target>
 </trans-unit>
 </body>
 </file>

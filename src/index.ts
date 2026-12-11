@@ -9,8 +9,8 @@ import './styles/contextMenu.css';
 
 import { starte_versionspruefung } from './pages/sw_update';
 
-console.log('process.env.NODE_ENV', process.env.NODE_ENV)
-if (process.env.NODE_ENV !== "development") {
+console.log('import.meta.env.MODE', import.meta.env.MODE)
+if (!import.meta.env.DEV) {
     console.log = () => { };
 }
 

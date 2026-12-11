@@ -2645,7 +2645,7 @@ export function reset_cad() {
 
    init_cad(2);
 
-   if (process.env.NODE_ENV === "development") {
+   if (import.meta.env.DEV) {
 
       for (let i = 0; i < CADNodes.length; i++) {
          let x = CADNodes[i].x;
