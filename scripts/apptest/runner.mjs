@@ -43,11 +43,12 @@ for (const f of files) {
     window.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
     await sleep(2500);
     walk(document);
-    // Schichtenstab nichtlinear: Formulierung im Element (Modell-Feld apptest.schicht_formulierung: 'weg' | 'gemischt')
-    const form = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).schicht_formulierung ?? null)};
-    if (form) {
+    // Schichtenstab nichtlinear: Optionen im Element (Modell-Felder apptest.schicht_formulierung: 'weg' | 'gemischt',
+    // apptest.schicht_gedaechtnis: 'zustand' | 'wachsend'); ohne Feld die Voreinstellung
+    const sopt = ${JSON.stringify((({ schicht_formulierung: f, schicht_gedaechtnis: g }) => ({ ...(f ? { formulierung: f } : {}), ...(g ? { gedaechtnis: g } : {}) }))(JSON.parse(inhalt).apptest ?? {}))};
+    if (Object.keys(sopt).length > 0) {
       const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/schichtenstab.ts'));
-      (await import(url)).schicht_optionen.formulierung = form;
+      Object.assign((await import(url)).schicht_optionen, sopt);
     }
     haupt.shadowRoot.getElementById('rechnen').click();
     await sleep(6000);

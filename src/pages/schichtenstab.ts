@@ -47,7 +47,11 @@ import { msg } from '@lit/localize';
 // Riss und Druckparabel, Stahl bilinear) für die Schnittgrößen der linearen Rechnung (Bedienfeld „Zustand II“)
 // formulierung: nichtlineares Material im Element, 'gemischt' (Normalkraft als eigenes Feld, Weg (b) im Entwurf) oder
 // 'weg' (reines Weggrößenelement wie s3d, Weg (a), zum Vergleich; App-Test: Modell-Feld apptest.schicht_formulierung)
-export const schicht_optionen = { gerissen: false, formulierung: 'gemischt' as 'gemischt' | 'weg' }
+// gedaechtnis: Rissgedächtnis während der Iteration eines Schritts, 'zustand' (jede Iteration vom bestätigten Stand aus,
+// die Antwort hängt nur von der aktuellen Verformung ab; Risse am Sprung von N bleiben bis zum Schrittende gemerkt) oder
+// 'wachsend' (bis Commit 3d932dd: alle Risse der Iterationen bleiben gemerkt, zum Vergleich; Modell-Feld
+// apptest.schicht_gedaechtnis)
+export const schicht_optionen = { gerissen: false, formulierung: 'gemischt' as 'gemischt' | 'weg', gedaechtnis: 'zustand' as 'zustand' | 'wachsend' }
 
 // Legendre-Polynom P_i(t), t in [−1, 1] (Basis des Normalkraftfeldes)
 function legendre_p(i: number, t: number): number {
@@ -331,6 +335,10 @@ export class CSchichtStab extends CTimoshenko_beam {
     // innere Kräfte, Tangente und Zustände der Integrationspunkte zu den lokalen Freiheitsgraden d, Temperatur aus der
     // Kombination lf (Index ab 0, −1 = keine)
     private nl_auswerten(d: number[], lf: number) {
+        if (schicht_optionen.gedaechtnis === 'zustand') {     // vom bestätigten Stand aus (auch die Startwerte von (b))
+            for (const m of this.mat_ip) m.iteration_beginnen?.()
+            this.n_koef = this.n_koef_best.slice(); this.eps_ip = this.eps_ip_best.slice()
+        }
         if (schicht_optionen.formulierung === 'gemischt') this.nl_gemischt(d, lf)
         else this.nl_weg(d, lf)
     }
@@ -403,13 +411,12 @@ export class CSchichtStab extends CTimoshenko_beam {
         const eps = this.eps_ip, nk = this.n_koef
         const N_von = (g: number) => { let t = 0.0; for (let i = 0; i < np; i++) t += nk[i] * P[g][i]; return t }
         type TAntwort = ReturnType<typeof querschnitt_antwort>
-        // Tangente des Querschnitts: mit dem Anteil der Risskante, wenn sie positiv definit bleibt, sonst gefiltert;
-        // k11 nicht unter einen kleinen Ersatzwert
+        // Tangente des Querschnitts (mit dem Anteil der Risskante, k22 − k12²/k11 nach unten begrenzt, siehe
+        // querschnitt_antwort); k11 nicht unter einen kleinen Ersatzwert
         const tangente = (q: TAntwort) => {
-            const t = q.roh.EA > 0 && q.roh.EA * q.roh.EI - q.roh.ES * q.roh.ES > 0 ? q.roh : q
-            return { EA: Math.max(t.EA, 1e-6 * k_ref), ES: t.ES, EI: t.EI }
+            return { EA: Math.max(q.EA, 1e-6 * k_ref), ES: q.ES, EI: q.EI }
         }
-        const antwort = (g: number, e: number, merken = false) =>
+        const antwort = (g: number, e: number, merken: boolean | 'schritt' = false) =>
             querschnitt_antwort(this.sd, x[g], e, ka[g], To, Tu, this.mat_ip[g], merken)
         const k_ref = Math.max(this.ideell.EA * 1000, 1e-12)            // Bezug der Toleranzen [kN]
         const tolN = 1e-17 * k_ref, tolc = 1e-13 * L
@@ -433,7 +440,7 @@ export class CSchichtStab extends CTimoshenko_beam {
                     if (gemerkt) break
                     gemerkt = true
                     e = hi; lo = -Infinity; hi = Infinity
-                    a = antwort(g, e, true)
+                    a = antwort(g, e, 'schritt')
                     continue
                 }
                 e = en

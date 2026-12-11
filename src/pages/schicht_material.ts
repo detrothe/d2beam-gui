@@ -164,8 +164,10 @@ export interface TRissGedaechtnis { oben: number | null; unten: number | null }
 // Mit Gedächtnis (Systemrechnung, Stufe 4b, je Integrationspunkt): einmal gerissener Beton trägt keinen Zug mehr
 // (Entlastung über die Sekante, die bei σ = 0 im Riss null ist), Druck überträgt er wie vorher (der Riss schließt
 // sich); die Lage rechnet dort weiter mit dem Zuggurt. Gemerkt wird die Risszone der Auswertungen seit dem letzten
-// bestätigten Schritt (während der Iteration nur wachsend, das verhindert ein Hin und Her zwischen gerissen und
-// ungerissen); verwerfen setzt auf den bestätigten Stand zurück. Druckversagen und Fließen noch ohne Gedächtnis.
+// bestätigten Schritt; iteration_beginnen setzt auf den bestätigten Stand zurück (dazu die bis zum Schrittende
+// gemerkten Risse, gemischte Formulierung am Sprung von N), so hängt die Antwort nur von der aktuellen Verformung ab
+// (ohne diesen Aufruf wächst das Gedächtnis über die Iterationen). verwerfen setzt auf den bestätigten Stand zurück.
+// Druckversagen und Fließen noch ohne Gedächtnis.
 export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = false,
     zg: Map<TSchichtLage, TZuggurt | null> = zuggurte(sd)): TSchichtMaterial {
     const Ec = sd.q.Ecm, k = sd.q.beton_nl ?? null
@@ -175,6 +177,7 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
     if (k) knicke.push(-k.eps_cu1 / 1000)
     const best: TRissGedaechtnis = { oben: null, unten: null }      // bestätigt
     const vers: TRissGedaechtnis = { oben: null, unten: null }      // Versuch (seit dem letzten bestätigten Schritt)
+    const schritt: TRissGedaechtnis = { oben: null, unten: null }   // bis zum Schrittende gemerkt (Sprung von N)
     const gerissen = (zb: number) => mit_gedaechtnis && ((vers.oben !== null && zb < vers.oben) || (vers.unten !== null && zb > vers.unten))
     const zone = (q: TQuerschnittZustand): [number, number] | undefined => {      // Risszone für den Zuggurt (mit Gedächtnis)
         const rz = risszone(q, ecr)
@@ -201,14 +204,21 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
     }
     if (mit_gedaechtnis) {
         mat.z_grenzen = () => [vers.oben, vers.unten].filter((z): z is number => z !== null)
-        mat.zustand_merken = (q) => {
+        const vereinigen = (g: TRissGedaechtnis, o: number | null, u: number | null) => {
+            if (o !== null) g.oben = Math.max(g.oben ?? -Infinity, o)
+            if (u !== null) g.unten = Math.min(g.unten ?? Infinity, u)
+        }
+        mat.zustand_merken = (q, bis_schrittende = false) => {
             if (!(ecr > 0) && k) return
             const rz = risszone(q, ecr)                          // ohne Betonklasse: ecr = 0, Risszone = Zugzone
             if (!rz) return
             const zo = q.Z[0].z, zu = q.Z[q.Z.length - 1].z
-            if (rz[0] <= zo + 1e-9) vers.oben = Math.max(vers.oben ?? -Infinity, rz[1])
-            if (rz[1] >= zu - 1e-9) vers.unten = Math.min(vers.unten ?? Infinity, rz[0])
+            const o = rz[0] <= zo + 1e-9 ? rz[1] : null, u = rz[1] >= zu - 1e-9 ? rz[0] : null
+            vereinigen(vers, o, u)
+            if (bis_schrittende) vereinigen(schritt, o, u)
         }
+        // neue Iteration: Gedächtnis = bestätigter Stand und die bis zum Schrittende gemerkten Risse
+        mat.iteration_beginnen = () => { vers.oben = best.oben; vers.unten = best.unten; vereinigen(vers, schritt.oben, schritt.unten) }
         // wandernde Risskante: ε(z) = a + c z mechanisch (linear, auch mit Temperatur); Kante z_f bei ε = ε_cr. Sie
         // wandert beim Weiterbelasten, wenn sie nicht hinter der gemerkten Kante liegt (Riss wächst gerade); dabei
         // fällt die Spannung f_ctm auf der Breite b(z_f) weg: dN = −f_ctm b/|c| (dε0 + z_f dκ), dM = z_f dN
@@ -224,8 +234,8 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
             const f = -k.fctm * breite_bei(q, zf) / Math.abs(c)
             return { EA: f, ES: f * zf, EI: f * zf * zf }
         }
-        mat.bestaetigen = () => { best.oben = vers.oben; best.unten = vers.unten }
-        mat.verwerfen = () => { vers.oben = best.oben; vers.unten = best.unten }
+        mat.bestaetigen = () => { best.oben = vers.oben; best.unten = vers.unten; schritt.oben = schritt.unten = null }
+        mat.verwerfen = () => { vers.oben = best.oben; vers.unten = best.unten; schritt.oben = schritt.unten = null }
     }
     return mat
 }

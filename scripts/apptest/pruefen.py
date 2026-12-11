@@ -1768,10 +1768,17 @@ def _w_arbeitssatz_N(N0, n=300):
     return s * 1000
 _wN = _w_arbeitssatz_N(-300.0)
 for _f, _t in (('a', 'Weggrößenelement'), ('b', 'gemischt')):
-    for _v, _kn, _soll, _tol in (('N_s4_2', '3', _wN, 0.025), ('N_s4_6', '5', _wN, 0.025), ('0_s1_12', '8', _wd, 0.012)):
+    for _v, _kn, _soll, _tol in (('N_s4_2', '3', _wN, 0.025), ('N_s4_6', '5', _wN, 0.025), ('0_s1_12', '8', _wd, 0.012), ('N_s1_12', '8', _wN, 0.012)):
         PRUEFUNGEN.append((f't41{_f}_schicht_nl_{_v}', f'Schichtenstab nichtlinear, {_t}: Einfeldträger ' +
                            ('N = −300 kN' if _v[0] == 'N' else 'N = 0') + f': w Mitte = ∫ κ(M, N) m̄ dx [mm] (±{_tol * 100:.1f} %)'.replace('.', ','),
                            _soll, _tol * _soll, lambda z, kn=_kn: zahl(next(r for r in tabelle(z, 'Knotenverformungen') if r[0] == kn)[2])))
+
+# t42: N = −300 kN fest vorab (K1), Gleichlast in K2 vom Ende von K1 aus: w Mitte in K2 (Rissgedächtnis 'zustand');
+# b) mit dem alten, über die Iterationen wachsenden Gedächtnis (zum Vergleich, mehr Risse, w größer)
+PRUEFUNGEN.append(('t42a_schicht_nl_N_fest', 'Schichtenstab nichtlinear: N = −300 kN fest, q gesteigert: w Mitte = ∫ κ(M, N) m̄ dx [mm] (±1,2 %)',
+                   _wN, 0.012 * _wN, lambda z: tabellenwert(z, 2, 'Knotenverformungen', '2', 2)))
+PRUEFUNGEN.append(('t42b_schicht_nl_N_fest_wachsend', 'Schichtenstab nichtlinear: wie t42a, Gedächtnis wachsend: w Mitte [mm] (±3 %)',
+                   _wN, 0.03 * _wN, lambda z: tabellenwert(z, 2, 'Knotenverformungen', '2', 2)))
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

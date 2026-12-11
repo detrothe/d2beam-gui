@@ -879,10 +879,48 @@ Damit Modell 3 später nur ergänzt werden muss:
      der gerade gemerkten Risskante hat die Kennlinie einen Knick (Weiterreißen mit, Schließen ohne den Anteil der
      Risskante), der Newton läuft dort in beiden Formulierungen nur linear; mit der strengen Toleranz der App-Tests
      ($10^{-12}$) braucht (b) bis 45 Iterationen (a: bis 27), mit den Voreinstellungen deutlich weniger. Rechenzeit (b)
-     etwa 1,2- bis 2-mal (a). Beim Erstriss mit Druckkraft (Schichtenstab 1, 12 Elemente, $N$ = −300 kN) bleiben beide
-     Formulierungen bei $\lambda \approx 0{,}6$ hängen (Sprung der $M$-$\kappa$-Linie unter Laststeuerung).
+     etwa 1,2- bis 2-mal (a). Beim Erstriss mit Druckkraft (Schichtenstab 1, 12 Elemente, $N$ = −300 kN) blieben beide
+     Formulierungen bei $\lambda \approx 0{,}6$ hängen (behoben, siehe nächsten Punkt).
      Umschalten für Vergleiche: `schicht_optionen.formulierung` ('gemischt' | 'weg'), im App-Test über das Modell-Feld
      `apptest.schicht_formulierung`. Tests: t40a–f mit (b), t41a/b (a) und (b) mit $N$ = −300 kN und $N = 0$.
+   - **Untersucht (11. Dezember 2026): Erstriss mit Druckkraft, Laststeuerung und Wegsteuerung.**
+     *Die Querschnittskennlinie fällt nach dem Reißen.* Rechteck 30/60, C30/37, 10 cm² B500B, Rissgedächtnis,
+     $\varepsilon_0$ jeweils zu festem $N$: Mit $N = 0$ steigt $M$ bis rund 57 kNm ($\kappa \approx 0{,}3$ ‰), fällt beim
+     Reißen auf 35 kNm ($\kappa \approx 0{,}57$ ‰) und erreicht 57 kNm erst wieder bei $\kappa \approx 1{,}3$ ‰. Mit
+     $N$ = −300 kN liegt die Spitze bei 86,0 kNm ($\kappa$ = 0,465 ‰). Danach fällt $M$ auf 84,2 kNm, springt auf
+     85,25 kNm (der Stahl kommt auf den Zuggurt) und ist bis $\kappa \approx 0{,}68$ ‰ fast waagerecht.
+     *Wegsteuerung hilft hier nicht.* Fällt $M$ in einem kleinen Bereich (Integrationspunkte an der Feldmitte), entlastet
+     sich der Rest des Trägers elastisch. Die Durchbiegung in Feldmitte geht dann mit $\lambda$ zurück
+     (Snap-back), und die Wegsteuerung mit $w$ in Feldmitte kann nicht folgen.
+     - Wegsteuerung mit $w$ Mitte als Kontrollverschiebung bleibt in beiden Fällen am Erstriss stehen ($N = 0$:
+       $\lambda \approx 0{,}42$, $N$ = −300 kN: $\lambda \approx 0{,}65$).
+     - Physikalisch springt der Träger hier dynamisch in den gerissenen Zustand. Die Laststeuerung springt mit und findet
+       den Gleichgewichtszustand danach; das ist für die Bemessung das Richtige.
+     - Der Ast dazwischen ließe sich nur mit einem Bogenlängenverfahren oder einer örtlichen Kontrollgröße (Krümmung im
+       Riss) verfolgen. Das ist nicht umgesetzt.
+
+     *Ursache des Hängens unter Laststeuerung.* Es lag nicht an der Kennlinie, sondern am Rissgedächtnis während der
+     Iteration. Bisher blieb jeder Riss gemerkt, den irgendeine Iteration des Schritts erzeugt hatte, auch in
+     Zwischenständen, die zu weit gingen. Die Antwort des Elements hing dadurch vom Iterationsweg ab: zu viele Risse oder
+     ein Hin und Her. Umgebaut:
+     - Jede Auswertung eines Elements beginnt beim bestätigten Stand des letzten Schritts (`iteration_beginnen`, in (b)
+       auch die Startwerte $n_i$, $\varepsilon_0$). Die Antwort hängt damit nur von der aktuellen Verformung ab.
+       Ausnahme sind Risse am Sprung von $N$ in (b): Gibt es zu $N$ kein ungerissenes $\varepsilon_0$, bleibt der Riss bis zum
+       Schrittende gemerkt. Sonst springt der Integrationspunkt von Iteration zu Iteration zwischen gerissen und
+       ungerissen.
+     - Die Tangente: Der Anteil der wandernden Risskante entfällt nicht mehr ganz, sobald die Querschnittstangente nicht
+       mehr positiv definit ist. Stattdessen wird $k_{22} - k_{12}^2/k_{11}$ auf 5 % des Werts ohne diesen Anteil
+       begrenzt. Auf dem fast waagerechten Stück liegt der Konvergenzfaktor $1 - k_{wahr}/k$ sonst nahe 1.
+     - Ergebnis:
+       - Schichtenstab 1 mit 12 Elementen und $N$ = −300 kN (mit $q$ gesteigert) läuft in beiden Formulierungen durch:
+         $w$ = 6,41 mm (Soll 6,384, +0,4 %). Ebenso mit $N$ fest vorab (Kombination 1) und $q$ gesteigert vom Ende
+         von K1 aus.
+       - Die übrigen Ergebnisse von t40/t41 ändern sich nicht in den geprüften Stellen.
+       - t40d mit 12 Elementen rechnet 0,3 s statt 3,1 s.
+       - Mit dem alten Gedächtnis (`schicht_optionen.gedaechtnis = 'wachsend'`, Modell-Feld
+         `apptest.schicht_gedaechtnis`) kommt zu $N$ fest vorab $w$ = 6,49 mm heraus (mehr Risse).
+     - Tests: t41a/b um $N$ = −300 kN mit Schichtenstab 1 und 12 Elementen ergänzt, t42a ($N$ fest, $q$ gesteigert),
+       t42b (dasselbe mit dem alten Gedächtnis).
 5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.
 6. **Verbund:** V1 (Zuggurtmodell) mit Modell 3, V2 (Schlupf am Stabende als Federgelenk).
 

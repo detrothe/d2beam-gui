@@ -1344,5 +1344,24 @@ for _f, _k in ((None, "b"), ("weg", "a")):
     for _typ, _nt, _t in ((7, 2, "s4_2"), (7, 6, "s4_6")):
         nl_einfeld_N(f"t41{_k}_N_{_t}", _typ, _nt, -300.0, _f).save(f"t41{_k}_schicht_nl_N_{_t}.d2beam")
     nl_einfeld_N(f"t41{_k}_0_s1_12", 4, 12, 0.0, _f).save(f"t41{_k}_schicht_nl_0_s1_12.d2beam")
+    nl_einfeld_N(f"t41{_k}_N_s1_12", 4, 12, -300.0, _f).save(f"t41{_k}_schicht_nl_N_s1_12.d2beam")
+
+# t42: Erstriss mit Druckkraft, N fest vorab (K1), Gleichlast in K2 mit Ausgangszustand K1 in 6 Schritten,
+#      Schichtenstab 1, zwei Stäbe mit je 6 Elementen; Soll wie t41 (∫ κ(M, N) m̄ dx, N = −300 kN)
+def nl_einfeld_N_fest(name, N, ged=None):
+    m = schicht_modell(name, 4, None, (("unten", 0, -1),), wichte=0, kombis=[["K1 N", "1", ""], ["K2 q", "", "1"]])
+    m.d.update({"nloadcases": 2, "max_Lastfall": 2, "loadcases": [[""], [""]], "max_value_lasten": [{"eload": 0}, {"eload": 0}]})
+    m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
+    a = m.knoten(0, 0); c = m.knoten(3, 0); b = m.knoten(6, 0)
+    for st in (m.stab(a, c, nTeil=6), m.stab(c, b, nTeil=6)):
+        m.schicht(st); m.streckenlast(st, 2, 1, 30.0, 30.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.knotenlast(b, 1, N, 0.0, 0.0)
+    m.d["kombination_nl"] = [knl(), knl(ausgang=1, n=6)]
+    if ged: m.d["apptest"] = {"schicht_gedaechtnis": ged}
+    return m
+nl_einfeld_N_fest("t42a", -300.0).save("t42a_schicht_nl_N_fest.d2beam")
+nl_einfeld_N_fest("t42b", -300.0, "wachsend").save("t42b_schicht_nl_N_fest_wachsend.d2beam")
 
 print("Modelle geschrieben")
