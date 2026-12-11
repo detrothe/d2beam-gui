@@ -576,9 +576,19 @@ geschlossen lösbar. Daraus ergibt sich für jede Lage eine Beziehung zwischen m
   fließend (Fließbereich $x_1 = (\sigma_{sr} - f_y)\varnothing/(4\tau_{b1})$ kürzer als $s_r/2$) gemittelt aus beiden
   Bereichen; ganz fließend $\varepsilon_y + (\sigma_{sr} - f_y - \tau_{b1} s_r/\varnothing)/E_{sh}$. Umkehrung
   elastisch geschlossen, sonst Bisektion; über $\varepsilon_{sm}(f_t)$ Bruch.
-- $h_{c,eff} = \min(2{,}5\,(h-d), h/2)$ vom näheren Rand (ohne die zustandsabhängige Grenze $(h-x)/3$), $A_{c,eff}$
-  aus dem Polygon in der Elementmitte, alle Lagen im selben Streifen tragen gemeinsam. $s_r = \lambda s_{r0}$,
-  $\lambda$ im Schichtenquerschnitt (Werte für die nichtlineare Rechnung), Voreinstellung 2/3.
+- $h_{c,eff} = \min(2{,}5\,(h-d), h/2)$ vom näheren Rand, alle Lagen im selben Streifen tragen gemeinsam.
+  $s_r = \lambda s_{r0}$, $\lambda$ im Schichtenquerschnitt (Werte für die nichtlineare Rechnung), Voreinstellung 2/3,
+  beim Rechnen auf 0,5 … 1 begrenzt.
+- **Grenze der Zugversteifung (11. Dezember 2026):** Die größte Betonkraft zwischen zwei Rissen ist
+  $A_s \Delta\sigma_s = \lambda f_{ctm} (A_{c} - A_s)$. Sie darf nicht größer sein als $f_{ctm} A_{riss}$. Deshalb
+  zählt je Zustand nur der gerissene Teil des Streifens: $A_{c,wirk} = A_{c,eff} \cap A_{riss}$ (Geometrie an der
+  Stelle $x$, Risskante aus $\varepsilon = f_{ctm}/E_{cm}$), daraus $\rho$ und $s_r$. Das ersetzt die Grenze
+  $(h-x)/3$ aus EC 2, nur an der Risskante statt an der Nulllinie. Probe `zuggurt_risszone.ts` und App-Test t37c
+  (Plattenbalken, Lage in der Platte, $N = -200$ kN, $M = -260$ kNm, Risstiefe 8,7 cm < $h_{c,eff}$ = 12,5 cm;
+  ungekürzt wäre die Betonkraft 541 kN statt höchstens 376 kN).
+- **Mehrdeutigkeit beim Reißen:** Ohne Gedächtnis hat der Querschnitt nahe am Reißen mehrere Gleichgewichtslagen
+  (im Beispiel Riss nur in der Platte oder durch die Platte bis in den Steg, und dazwischen Lücken ohne Lösung). Welche
+  Newton findet, hängt vom Startwert ab. Das klärt erst die Systemrechnung mit Gedächtnis und Laststeigerung.
 - Rissbreite $w = s_r(\varepsilon_{sm} - \varepsilon_{cm})$ mit $\varepsilon_{cm} = \tau_{b0} s_r \rho/(\varnothing (1-\rho) E_{cm})$
   (elastischer Ansatz, auch beim Fließen). Anzeige im Spannungsschnitt: $\sigma_{sr}$ und $w$ je Lage.
 - Ohne Ø der Lage oder ohne Betonklasse: blanker Stahl (Hinweis im Spannungsschnitt).

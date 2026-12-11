@@ -1501,6 +1501,73 @@ for _sp, _soll, _text, _tol in ((0, _beton(_eo), 'σ oben', 0.02), (2, 200000 * 
                                 (7, _sr * (_esm - _ecm), 'Rissbreite w [mm]', 0.0005), (8, _sr, 's_r [mm]', 1e-4)):
     PRUEFUNGEN.append(('t37b_schicht_zuggurt', f'Zuggurt x = 3 m: {_text}', _soll, _tol, lambda z, sp=_sp: sp_wert(z, 3.0, sp)))
 _ZG.update(As=10e-4, sr=None); _zr = _zr_von(10)
+# t37c: Plattenbalken 150/20, Steg 30, h = 60, 8 Ø 12 oben bei 5 cm, Bezugsachse Oberkante, λ = 1, N = −200, M = −260;
+# Zuggurt mit A_c,wirk = b_f · Risstiefe (Riss flacher als h_c,eff = 12,5 cm), σ_sr = E_s ε_sm + τ_b0 s_r / Ø
+_AsT = 8 * math.pi * 1.44 / 4
+def _zg_T(eo, k):                     # Stahlspannung oben, Risstiefe [cm], s_r [mm]
+    e = eo + 0.05 * k; ecr = 2.9 / 33000
+    if e <= ecr:
+        return _stahl(e), 0.0, None
+    zc = (ecr - eo) / k * 100
+    rho = min(_AsT / (150 * min(zc, 12.5)), 0.5); sr = 12 * (1 - rho) / (4 * rho)
+    return 200000 * e + 2 * 2.9 * sr / 12, zc, sr
+def _nm_T(eo, k):                     # N [kN], M [kNm] um die Oberkante
+    p = [0.0, 0.2, 0.6]
+    if k != 0:
+        for ek in (2.9 / 33000, 0.0, -_C["eps_cu1"]):
+            z = (ek - eo) / k
+            if 0 < z < 0.6:
+                p.append(z)
+    p.sort()
+    N, M = 0.0, 0.0
+    for a, b in zip(p, p[1:]):
+        bb = 1.5 if b <= 0.2 + 1e-12 else 0.3
+        for i in range(40):
+            za, zb = a + (b - a) * i / 40, a + (b - a) * (i + 1) / 40
+            for xi, w in _GP:
+                z = (za + zb) / 2 + xi * (zb - za) / 2
+                sg = _beton(eo + k * z) * bb * w * (zb - za) / 2
+                N += sg; M += sg * z
+    e = eo + 0.05 * k
+    ds = _zg_T(eo, k)[0] - _beton(e)
+    return (N + ds * _AsT / 1e4) * 1000, (M + ds * _AsT / 1e4 * 0.05) * 1000
+def _loese_T(N0, M0, eo, k):          # Newton mit Schrittweitenhalbierung, Start im Zweig „Riss nur in der Platte“
+    N, M = _nm_T(eo, k)
+    for _ in range(100):
+        f = abs(N - N0) + abs(M - M0)
+        if f < 1e-6:
+            return eo, k
+        h = 1e-8
+        N1, M1 = _nm_T(eo + h, k); N2, M2 = _nm_T(eo, k + h)
+        a11, a21, a12, a22 = (N1 - N) / h, (M1 - M) / h, (N2 - N) / h, (M2 - M) / h
+        det = a11 * a22 - a12 * a21
+        r1, r2 = N0 - N, M0 - M
+        d1, d2 = (r1 * a22 - a12 * r2) / det, (a11 * r2 - a21 * r1) / det
+        lam = 1.0
+        while lam > 1e-6:
+            Nn, Mn = _nm_T(eo + lam * d1, k + lam * d2)
+            if abs(Nn - N0) + abs(Mn - M0) < f:
+                break
+            lam /= 2
+        eo += lam * d1; k += lam * d2; N, M = Nn, Mn
+    raise ValueError('t37c: Querschnitt ohne Lösung')
+_eo, _k = _loese_T(-200.0, -260.0, 1.5e-4, -8e-4)
+_ss, _zc, _srT = _zg_T(_eo, _k)
+_esm = _eo + 0.05 * _k
+_rhoT = _AsT / (150 * _zc)
+_ecmT = 2 * 2.9 * _srT / 12 * _rhoT / ((1 - _rhoT) * 33000)
+for _sp, _soll, _text, _tol in ((0, 0.0, 'σ oben (gerissen)', 0.0), (1, _beton(_eo + 0.6 * _k), 'σ unten', 0.02),
+                                (2, _ss, 'σ_sr im Riss', 0.2), (3, -_eo / _k, 'Nulllinie [m ab Oberkante]', 0.001),
+                                (4, 1.0, 'konvergiert', 0.0), (8, _srT, 's_r mit A_c,wirk = b_f · Risstiefe [mm]', 0.05),
+                                (7, _srT * (_esm - _ecmT), 'Rissbreite w [mm]', 0.0005)):
+    PRUEFUNGEN.append(('t37c_schicht_zuggurt_risszone', f'Zuggurt Risszone (Risstiefe {_zc:.2f} cm): {_text}', _soll, _tol,
+                       lambda z, sp=_sp: sp_wert(z, 1.5, sp)))
+# A_c,wirk aus dem s_r der App zurückgerechnet (s_r = Ø (1 − ρ)/(4 ρ) → ρ = Ø/(4 s_r + Ø)), Kraft in kN
+def _ts_kraft(z):
+    rho = 12 / (4 * sp_wert(z, 1.5, 8) + 12)
+    return 2.9 * (_AsT / rho - _AsT) / 10
+PRUEFUNGEN.append(('t37c_schicht_zuggurt_risszone', 'Zuggurt Risszone: Betonkraft λ f_ctm (A_c,wirk − A_s) ≤ f_ctm A_riss [Reserve kN]',
+                   0.0, 0.0, lambda z: min(0.0, 2.9 * 150 * _zc / 10 - _ts_kraft(z))))
 # x = 1,5 m: Biegeriss unten (k = 6), oben nicht (k = 1); τ im gerissenen Bereich über der Bewehrung = (dFs/dx)/b
 _d = 1e-4
 _Fs = lambda x: (lambda eo, k: _stahl(eo + 0.55 * k) * 10e-4)(*_loese(_M(x)))

@@ -16,12 +16,14 @@
 // mittlere Stahldehnung ε_sm zwischen zwei Rissen, die Spannung für das Gleichgewicht ist die Stahlspannung σ_sr im
 // Riss (dort trägt der gerissene Beton nichts, deshalb ist die Zugversteifung genau einmal drin). Verbundspannung
 // starr-plastisch τ_b0 = 2 f_ctm (Stahl elastisch), τ_b1 = f_ctm (Stahl fließt), Rissabstand s_r = λ s_r0 mit
-// s_r0 = Ø (1 − ρ) / (4 ρ), ρ = A_s / A_c,eff (EC 2 7.3.2: h_c,eff = min(2,5 (h − d), h/2) vom näheren Rand).
+// s_r0 = Ø (1 − ρ) / (4 ρ), ρ = A_s / A_c,wirk (EC 2 7.3.2: h_c,eff = min(2,5 (h − d), h/2) vom näheren Rand, davon
+// nur der gerissene Teil, λ auf 0,5 … 1 begrenzt; damit bleibt die Kraft aus der Zugversteifung ≤ f_ctm A_riss).
 // Ohne Ø oder ohne f_ctm (keine Betonklasse): blanker Stahl.
 //
 // Noch ohne Gedächtnis (Entlastung); das folgt mit der nichtlinearen Systemrechnung.
 
-import { type TSchichtElement, type TSchichtLage, type TSchichtMaterial, type TMaterialPunkt, zeilen_bei } from './schicht_rechnen';
+import { type TSchichtElement, type TSchichtLage, type TSchichtMaterial, type TMaterialPunkt, type TQuerschnittZustand,
+    eps_beton, zeilen_bei } from './schicht_rechnen';
 import { lage_z, type TPolygonZeile } from './schichtquerschnitt';
 import type { TBetonKlasse, TStahlSorte } from './normen';
 
@@ -108,34 +110,52 @@ function flaeche_zwischen(Z: TPolygonZeile[], z1: number, z2: number): number {
     return A
 }
 
-// Zuggurte aller Lagen des Teilelements (Geometrie in der Elementmitte); null = ohne Ø oder ohne f_ctm
+// Zuggurt einer Lage im Polygon Z (z̄ [cm]). A_c,eff aus h_c,eff = min(2,5 (h − d), h/2) vom näheren Rand; mit
+// risszone [z̄_von, z̄_bis] nur der gerissene Teil davon (A_c,wirk = A_c,eff ∩ Rissfläche): Der Beton zwischen den
+// Rissen kann höchstens f_ctm über die gerissene Fläche aufnehmen. Größte Betonkraft zwischen zwei Rissen
+// A_s Δσ_s = λ f_ctm (A_c,wirk − A_s) ≤ f_ctm A_riss, weil λ ≤ 1 und A_c,wirk ≤ A_riss.
+// null = ohne Ø, ohne f_ctm oder ohne gerissenen Beton im Streifen
+export function zuggurt_aus(sd: TSchichtElement, l: TSchichtLage, Z: TPolygonZeile[], risszone?: [number, number]): TZuggurt | null {
+    const k = sd.q.beton_nl ?? null
+    const zo = Z[0].z, h = Z[Z.length - 1].z - zo
+    const lambda = Math.min(1, Math.max(0.5, sd.q.lambda_sr ?? LAMBDA_SR))
+    const d = l.lage.d ?? 0
+    if (!k || !(k.fctm > 0) || !(d > 0) || !(h > 0)) return null
+    const zl = lage_z(l.lage, Z) - zo
+    const unten = zl > h / 2
+    const c = unten ? h - zl : zl                               // Abstand vom näheren Rand (h − d)
+    const hc = Math.min(2.5 * c, h / 2)
+    const [b1, b2] = unten ? [zo + h - hc, zo + h] : [zo, zo + hc]
+    const Ac = risszone ? flaeche_zwischen(Z, Math.max(b1, risszone[0]), Math.min(b2, risszone[1])) : flaeche_zwischen(Z, b1, b2)
+    // alle Lagen im selben Zuggurt tragen gemeinsam
+    const As = sd.lagen.filter((m) => { const z = lage_z(m.lage, Z); return z >= b1 - 1e-9 && z <= b2 + 1e-9 }).reduce((s, m) => s + m.As, 0)
+    const rho = Ac > 0 ? Math.min(As / Ac, 0.5) : 0
+    if (!(rho > 0)) return null
+    const sr = lambda * d * (1 - rho) / (4 * rho)
+    return { d, rho, sr, tb0: 2 * k.fctm, tb1: k.fctm, Es: l.Es, st: l.stahl, Ec: sd.q.Ecm, Ac_eff: Ac, hc_eff: hc }
+}
+
+// Zuggurte aller Lagen des Teilelements, ungerissen gerechnet (Geometrie in der Elementmitte); null = ohne Ø oder f_ctm
 export function zuggurte(sd: TSchichtElement): Map<TSchichtLage, TZuggurt | null> {
     const erg = new Map<TSchichtLage, TZuggurt | null>()
-    const k = sd.q.beton_nl ?? null
     const Z = zeilen_bei(sd, (sd.xa + sd.xe) / 2)
-    const zo = Z[0].z, h = Z[Z.length - 1].z - zo
-    const lambda = sd.q.lambda_sr ?? LAMBDA_SR
-    for (const l of sd.lagen) {
-        const d = l.lage.d ?? 0
-        if (!k || !(k.fctm > 0) || !(d > 0) || !(h > 0)) { erg.set(l, null); continue }
-        const zl = lage_z(l.lage, Z) - zo
-        const unten = zl > h / 2
-        const c = unten ? h - zl : zl                               // Abstand vom näheren Rand (h − d)
-        const hc = Math.min(2.5 * c, h / 2)
-        const [b1, b2] = unten ? [zo + h - hc, zo + h] : [zo, zo + hc]
-        const Ac = flaeche_zwischen(Z, b1, b2)
-        // alle Lagen im selben Zuggurt tragen gemeinsam
-        const As = sd.lagen.filter((m) => { const z = lage_z(m.lage, Z); return z >= b1 - 1e-9 && z <= b2 + 1e-9 }).reduce((s, m) => s + m.As, 0)
-        const rho = Ac > 0 ? Math.min(As / Ac, 0.5) : 0
-        if (!(rho > 0)) { erg.set(l, null); continue }
-        const sr = lambda * d * (1 - rho) / (4 * rho)
-        erg.set(l, { d, rho, sr, tb0: 2 * k.fctm, tb1: k.fctm, Es: l.Es, st: l.stahl, Ec: sd.q.Ecm, Ac_eff: Ac, hc_eff: hc })
-    }
+    for (const l of sd.lagen) erg.set(l, zuggurt_aus(sd, l, Z))
     return erg
 }
 
+// gerissener Bereich [z̄_von, z̄_bis] (cm ab Oberkante) im Zustand q: mechanische Betondehnung > ε_cr (linear in z)
+export function risszone(q: TQuerschnittZustand, ecr: number): [number, number] | null {
+    const zo = q.Z[0].z, zu = q.Z[q.Z.length - 1].z
+    const eo = eps_beton(q, (zo - q.zr) / 100), eu = eps_beton(q, (zu - q.zr) / 100)
+    if (eo <= ecr && eu <= ecr) return null
+    if (eo > ecr && eu > ecr) return [zo, zu]
+    const zc = zo + (zu - zo) * (ecr - eo) / (eu - eo)
+    return eo > ecr ? [zo, zc] : [zc, zu]
+}
+
 // Materialschnittstelle mit den Kennlinien oben für ein Teilelement. Stahl: blank, solange der Beton auf der Höhe
-// der Lage ungerissen ist, danach Zuggurt (σ springt beim Reißen auf die Spannung im Riss)
+// der Lage ungerissen ist, danach Zuggurt mit der gerissenen Fläche des Zustands (σ springt beim Reißen auf die
+// Spannung im Riss)
 export function material_nichtlinear(sd: TSchichtElement): TSchichtMaterial {
     const Ec = sd.q.Ecm, k = sd.q.beton_nl ?? null
     const knicke = [0]                                        // Knicke und Sprünge der Betonkennlinie (mechanische Dehnung)
@@ -145,9 +165,11 @@ export function material_nichtlinear(sd: TSchichtElement): TSchichtMaterial {
     const zg = zuggurte(sd)
     return {
         beton: (eps) => beton_ec2(eps, Ec, k),
-        stahl: (eps, l: TSchichtLage, eps_c?: number) => {
-            const p = zg.get(l)
-            if (p && eps_c !== undefined && eps_c > ecr && eps > 0) return stahl_zuggurt(eps, p)
+        stahl: (eps, l: TSchichtLage, eps_c?: number, q?: TQuerschnittZustand) => {
+            if (zg.get(l) && eps_c !== undefined && eps_c > ecr && eps > 0) {
+                const p = q ? zuggurt_aus(sd, l, q.Z, risszone(q, ecr) ?? undefined) : zg.get(l)!
+                if (p) return { ...stahl_zuggurt(eps, p), Ac: p.Ac_eff }
+            }
             return stahl_bilinear(eps, l.Es, l.stahl)
         },
         knicke,

@@ -84,7 +84,7 @@ export interface TSchichtSpannungen {
     so: number; su: number;          // Beton oben und unten
     eps0: number; kappa: number;     // Gesamtdehnung in der Bezugsachse, Krümmung [1/m]
     stahl: { z: number; zbar: number; s: number; As: number; satz: string; fliesst?: boolean; bruch?: boolean
-        riss?: boolean; sr?: number; w?: number }[];   // nichtlinear: s im Riss, Rissabstand, Rissbreite [mm]   // As [cm²], z̄ [cm] ab Oberkante
+        riss?: boolean; sr?: number; w?: number; Ac?: number }[];   // nichtlinear: s im Riss, Rissabstand, Rissbreite [mm], A_c,wirk [cm²]   // As [cm²], z̄ [cm] ab Oberkante
     zeilen: { z: number; zbar: number; b: number; s: number }[];   // Polygonzeilen: z [m], z̄ [cm], b [m], σ Beton
     // nur nichtlinear: Betonspannung über die Höhe (Ränder und Mitte jedes Stücks, am Riss beide Seiten) und Zustand
     verlauf: { z: number; s: number }[];
@@ -103,8 +103,8 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
     const q = querschnitt_loesen(sd, x, N, M, To, Tu, mat)
     const stahl = sd.lagen.map((l) => {
         const z = lage_z_m(q, l)
-        const r = mat.stahl(eps_stahl(q, z, l), l, eps_beton(q, z))
-        return { z, zbar: q.zr + z * 100, s: r.s, As: l.As, satz: l.satz ?? '', fliesst: r.fliesst, bruch: r.bruch, riss: r.riss, sr: r.sr, w: r.w }
+        const r = mat.stahl(eps_stahl(q, z, l), l, eps_beton(q, z), q)
+        return { z, zbar: q.zr + z * 100, s: r.s, As: l.As, satz: l.satz ?? '', fliesst: r.fliesst, bruch: r.bruch, riss: r.riss, sr: r.sr, w: r.w, Ac: r.Ac }
     })
     const erg: TSchichtSpannungen = {
         zo: q.zo, zu: q.zu, so: beton_spannung(q, q.zo, mat), su: beton_spannung(q, q.zu, mat), eps0: q.eps0, kappa: q.kappa,
@@ -153,13 +153,15 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
 // Stahl: riss = Beton auf der Höhe der Lage gerissen (Zuggurt), s = Spannung im Riss, sr Rissabstand, w Rissbreite [mm]
 export interface TMaterialPunkt {
     s: number; Et: number; riss?: boolean; versagt?: boolean; fliesst?: boolean; bruch?: boolean; sr?: number; w?: number
+    Ac?: number                 // Zuggurt: wirksame Betonfläche A_c,wirk [cm²]
 }
 export interface TSchichtMaterial {
     beton(eps: number, zbar: number): TMaterialPunkt;
-    stahl(eps: number, lage: TSchichtLage, eps_c?: number): TMaterialPunkt;   // eps_c: Beton auf der Höhe der Lage
+    // eps_c: Beton auf der Höhe der Lage, q: Zustand des Querschnitts (Zuggurt: gerissene Fläche)
+    stahl(eps: number, lage: TSchichtLage, eps_c?: number, q?: TQuerschnittZustand): TMaterialPunkt;
     knicke?: number[];          // mechanische Dehnungen, an denen die Betonkennlinie einen Knick oder Sprung hat
     nichtlinear?: boolean;
-    zuggurte?: Map<TSchichtLage, { d: number; rho: number; sr: number; Ac_eff: number; hc_eff: number } | null>;
+    zuggurte?: Map<TSchichtLage, { d: number; rho: number; sr: number; Ac_eff: number; hc_eff: number } | null>;   // ungerissen gerechnet
 }
 
 export function material_linear(sd: TSchichtElement): TSchichtMaterial {
@@ -190,7 +192,7 @@ function temp_bei(q: TQuerschnittZustand, z: number): number {
 }
 
 // mechanische Dehnung des Betons bzw. einer Lage auf der Höhe z
-const eps_beton = (q: TQuerschnittZustand, z: number) => q.eps0 + z * q.kappa - alpha_beton(q.sd.q) * temp_bei(q, z)
+export const eps_beton = (q: TQuerschnittZustand, z: number) => q.eps0 + z * q.kappa - alpha_beton(q.sd.q) * temp_bei(q, z)
 const eps_stahl = (q: TQuerschnittZustand, z: number, l: TSchichtLage) => q.eps0 + z * q.kappa - (l.alphaT ?? ALPHA_T_STAHL) * temp_bei(q, z)
 
 // Betonschichten zwischen den Polygonzeilen, jede in Teilschichten von höchstens dz_max geteilt (für nichtlineares
@@ -236,7 +238,7 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
         const z = lage_z_m(q, l)
         if (!(z < z_bis)) continue
         const ec = eps_beton(q, z)
-        const rs = mat.stahl(eps_stahl(q, z, l), l, ec), rc = mat.beton(ec, q.zr + z * 100)
+        const rs = mat.stahl(eps_stahl(q, z, l), l, ec, q), rc = mat.beton(ec, q.zr + z * 100)
         add(z, l.As / 1e4, rs.s - rc.s, rs.Et - rc.Et)
     }
     return { N, M, EA, ES, EI }

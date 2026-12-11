@@ -1174,5 +1174,17 @@ m.save("t37a_schicht_zustand2.d2beam")
 m.d["bewehrungssaetze"][0]["lagen"] = [{"n": 4, "d": 20, "As": 4 * 3.141592653589793, "z": 5, "bezug": "u"}]
 m.d["apptest"] = {"zustand2": True, "sp": [[1, 0.6], [1, 3.0]]}
 m.save("t37b_schicht_zuggurt.d2beam")
+#   c) Zuggurt mit gerissener Fläche: Plattenbalken 150/20, Steg 30, h = 60, 8 Ø 12 oben bei 5 cm, Bezugsachse
+#      Oberkante, λ = 1; Kragarm 3 m, am Ende N = −200 kN und M = −260 kNm (überall gleich): Riss nur in der Platte,
+#      flacher als h_c,eff = 12,5 cm, also A_c,wirk = b_f · Risstiefe (pruefen.py löst den Querschnitt unabhängig)
+m = schicht_modell("t37c_schicht_zuggurt_risszone", 4, 0, (("oben", 0, -1),), wichte=0)
+m.d["schichtquerschnitte"][0].update({"zeilen": [{"b": 150, "z": 0}, {"b": 150, "z": 20}, {"b": 30, "z": 20}, {"b": 30, "z": 60}],
+                                      "klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "dz_max": 1, "lambda_sr": 1})
+m.d["bewehrungssaetze"].append({"name": "oben", "sorte": "B500B", "norm": "DE", "stahl_nl": B500B, "Es": 200000,
+                               "lagen": [{"n": 8, "d": 12, "As": 8 * 3.141592653589793 * 1.44 / 4, "z": 5, "bezug": "o"}]})
+a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st)
+m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, -200.0, 0.0, -260.0)
+m.d["apptest"] = {"zustand2": True, "sp": [[1, 1.5]]}
+m.save("t37c_schicht_zuggurt_risszone.d2beam")
 
 print("Modelle geschrieben")
