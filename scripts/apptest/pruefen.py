@@ -1780,6 +1780,34 @@ PRUEFUNGEN.append(('t42a_schicht_nl_N_fest', 'Schichtenstab nichtlinear: N = −
 PRUEFUNGEN.append(('t42b_schicht_nl_N_fest_wachsend', 'Schichtenstab nichtlinear: wie t42a, Gedächtnis wachsend: w Mitte [mm] (±3 %)',
                    _wN, 0.03 * _wN, lambda z: tabellenwert(z, 2, 'Knotenverformungen', '2', 2)))
 
+# t43: Th. II. O. mit nichtlinearem Material (Art B, von Kármán); Sollwerte aus nachrechnung/t43_nachrechnung.py
+# (Balkengleichung mit κ(M, N) des Querschnitts, 120 Stellen, unabhängig gelöst)
+def _kv_knoten(z, kn, spalte):
+    return zahl(next(r for r in tabelle(z, 'Knotenverformungen') if r[0] == kn)[spalte])
+for _name, _text, _soll, _tol, _f in (
+        ('t43a_schicht_th2_druckstab', 'Druckstab L = 10 m, N = −1500 kN, q = 10 kN/m: w Mitte [mm] (±1 %)', 8.1556, 0.01, lambda z: _kv_knoten(z, '7', 2)),
+        ('t43b_schicht_th2_vorverformung', 'Druckstab mit Stabvorverformung L/300: w Mitte [mm] (±1 %)', 3.2535, 0.01, lambda z: _kv_knoten(z, '7', 2)),
+        ('t43c_schicht_th2_unverschieblich', 'Träger längs unverschieblich, Th. II. O.: w Mitte [mm] (±1,5 %)', 5.4432, 0.015, lambda z: _kv_knoten(z, '8', 2)),
+        ('t43c_schicht_th2_unverschieblich', 'Träger längs unverschieblich, Th. II. O.: Längskraft = Lagerkraft Ax [kN] (±1,5 %)', -377.31, 0.015,
+         lambda z: zahl(tabelle(z, 'Lagerreaktionen')[0][1])),
+        ('t43d_schicht_th1_unverschieblich', 'Träger längs unverschieblich, Th. I. O.: w Mitte [mm] (±1,5 %)', 5.3110, 0.015, lambda z: _kv_knoten(z, '8', 2)),
+        ('t43d_schicht_th1_unverschieblich', 'Träger längs unverschieblich, Th. I. O.: Längskraft = Lagerkraft Ax [kN] (±1,5 %)', -374.22, 0.015,
+         lambda z: zahl(tabelle(z, 'Lagerreaktionen')[0][1])),
+        ('t43e_schicht_th2_druckstab_s4', 'wie t43a, Schichtenstab 4 mit 2 Elementen: w Mitte [mm] (±1 %)', 8.1556, 0.01, lambda z: _kv_knoten(z, '3', 2)),
+        ('t43f_schicht_th2_druckstab_weg', 'wie t43a, Weggrößenelement: w Mitte [mm] (±1 %)', 8.1556, 0.01, lambda z: _kv_knoten(z, '7', 2))):
+    PRUEFUNGEN.append((_name, 'Schichtenstab nichtlinear Th. II. O.: ' + _text, _soll, abs(_tol * _soll), _f))
+# t43g: Wegsteuerung über den Höchstwert, λ bei w Mitte = 20, 40, 52, 56 mm (Wegsteuerung in derselben Rechnung)
+def _ls_lambda(z, w_mm):
+    for r in tabelle(z, 'Laststeigerung'):
+        if len(r) > 3 and abs(zahl(r[3]) - w_mm) < 1e-6:
+            return zahl(r[2])
+    raise ValueError('Schritt fehlt')
+for _w, _l in ((20, 2.07532), (40, 2.85517), (52, 3.00885), (56, 3.02284)):
+    PRUEFUNGEN.append(('t43g_schicht_th2_traglast_weg', f'Schichtenstab nichtlinear Th. II. O.: Traglast mit Wegsteuerung, λ bei w = {_w} mm (±0,3 %)',
+                       _l, 0.003 * _l, lambda z, w=_w: _ls_lambda(z, w)))
+PRUEFUNGEN.append(('t43g_schicht_th2_traglast_weg', 'Schichtenstab nichtlinear Th. II. O.: Kurve über den Höchstwert hinaus (λ bei 60 mm < λ bei 56 mm)',
+                   1.0, 0.0, lambda z: 1.0 if _ls_lambda(z, 60) < _ls_lambda(z, 56) else 0.0))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

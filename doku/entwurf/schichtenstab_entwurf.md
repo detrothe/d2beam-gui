@@ -921,6 +921,47 @@ Damit Modell 3 später nur ergänzt werden muss:
          `apptest.schicht_gedaechtnis`) kommt zu $N$ fest vorab $w$ = 6,49 mm heraus (mehr Risse).
      - Tests: t41a/b um $N$ = −300 kN mit Schichtenstab 1 und 12 Elementen ergänzt, t42a ($N$ fest, $q$ gesteigert),
        t42b (dasselbe mit dem alten Gedächtnis).
+   - **Umgesetzt (11. Dezember 2026): Stufe 4c, Th. II. O. mit nichtlinearem Material (Art B, von Kármán).** Bei
+     nichtlinearem Material und Th. II. O. gilt immer Art B; bei linearem Material bleibt Art A.
+     - Dehnung der Bezugsachse $\varepsilon_0 = u' + w_0'\,w' + \tfrac12 w'^2$ in den festen lokalen Achsen (kleine
+       Drehungen, die Sehnendrehung steckt in $w'$). $w_0$ ist die Vorverformung aus Schiefstellung und
+       Stabvorverformung: Endwerte wie bei Art A, die Parabel liegt im Raum der Hermite-Funktionen. Sie steckt in der
+       Dehnung, deshalb gibt es keine Ersatzlast $N\,\mathbf G\,\mathbf d_0$. Bei P-Δ steht für $w'$ und $w_0'$ nur die
+       Sehnendrehung.
+     - Weggrößenelement (a): $\mathbf B_u$ wird zu $\mathbf B_u + (w' + w_0')\,\mathbf B_w$, die Tangente bekommt
+       $\int N\,\mathbf B_w\mathbf B_w^T dx$, alles in den Integrationspunkten des Materials.
+     - Gemischte Formulierung (b): in der Verträglichkeit $\int P_i\,(u' + w_0' w' + \tfrac12 w'^2 - \varepsilon_0)\,dx = 0$.
+       Die geometrischen Anteile werden genau integriert (Gauß mit 8 Punkten, $N(x)$ ist ein Polynom):
+       $\mathbf G$ += $\int \mathbf P\,(w' + w_0')\,\mathbf B_w^T dx$, $\mathbf F$ += $\int N\,(w' + w_0')\,\mathbf B_w\,dx$,
+       $\mathbf K$ += $\int N\,\mathbf B_w\mathbf B_w^T dx$. Weil $\tfrac12 w'^2$ dabei schwach auf den Grad $p$ von $N$
+       projiziert wird, ist (b) frei von Membranlocking; das ist genau die Abhilfe, die oben vorgeschlagen ist.
+     - Zug wirkt mit (anders als bei Art A, wo die Normalkraft für $\mathbf G$ auf Druck begrenzt ist). Die
+       Schnittgrößen der Ausgabe ($M(x)$ aus dem Gleichgewicht am verformten Stab) rechnen deshalb auch mit Zug.
+     - Globaler Newton: Wird das Residuum größer, wird der Schritt halbiert, bis 1/8 (nur bei Schichtenstäben mit
+       nichtlinearem Material, nicht bei Wegsteuerung). Ohne das lief der längs unverschiebliche Träger (t43c) in (b)
+       ab λ ≈ 0,66 im Kreis. Grund war ein Integrationspunkt, der gerade reißt (Delle der $M$-$\kappa$-Linie) und von
+       Iteration zu Iteration hin- und herspringt.
+     - Geprüft gegen eine unabhängige Lösung der Balkengleichung mit $\kappa(M, N)$ des Querschnitts
+       (`scripts/apptest/nachrechnung/t43_nachrechnung.py`, 120 Stellen):
+
+       | Test | App | unabhängig |
+       |---|---|---|
+       | t43a Druckstab 10 m, $N$ = −1500 kN, $q$ = 10: $w$ Mitte | 8,16 mm | 8,156 mm |
+       | t43b dasselbe mit Stabvorverformung L/300, ohne $q$ | 3,25 mm | 3,254 mm |
+       | t43c Träger 6 m längs unverschieblich, $q$ = 30, Th. II. O.: $w$, $N$ | 5,44 mm, −375,8 kN | 5,443 mm, −377,3 kN |
+       | t43d dasselbe nach Th. I. O. | 5,31 mm, −373,2 kN | 5,311 mm, −374,2 kN |
+       | t43e wie a mit Schichtenstab 4, 2 Elemente | 8,16 mm | 8,156 mm |
+       | t43f wie a mit dem Weggrößenelement | 8,16 mm | 8,156 mm |
+       | t43g Traglast, $q$ und $N$ mit λ, Wegsteuerung: λ bei $w$ = 20/40/52/56 mm | 2,0755/2,855/3,009/3,0229 | 2,0753/2,8552/3,0089/3,0228 |
+
+       Der längs unverschiebliche Träger bekommt Druck, keinen Zug: Beim Reißen dehnt sich die Bezugsachse (ideelle
+       Schwerachse) stark, und das überwiegt die Verlängerung aus $\tfrac12 w'^2$. t43g geht über den Höchstwert
+       λu ≈ 3,023 bei 56 mm hinaus und bricht bei 61 mm ab; die Ursache ist nicht untersucht.
+     - Nicht umgesetzt: $\alpha_{cr}$ am erreichten Zustand (wie bisher nur mit der Anfangssteifigkeit),
+       Art B wählbar bei linearem Material.
+     - Bekannt, unabhängig von Art B: Rechnet eine Kombination in einem Schritt (voll, 1 Schritt) und reißt der
+       Querschnitt dabei stark, wird die Steifigkeitsmatrix im Newton singulär. Die Rechnung endet dann nach der
+       Meldung „nicht positiv definit“; mit mehreren Schritten läuft sie durch.
 5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.
 6. **Verbund:** V1 (Zuggurtmodell) mit Modell 3, V2 (Schlupf am Stabende als Federgelenk).
 

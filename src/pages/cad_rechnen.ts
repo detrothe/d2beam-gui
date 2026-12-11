@@ -87,9 +87,8 @@ export function cad_rechnen() {
             }
         }
         if (hat_schicht) {
-            // nichtlineares Material (Stufe 4b) nach Th. I. O.; Th. II. O. kommt mit Art B (von Kármán)
+            // nichtlineares Material (Stufe 4b), nach Th. II. O. mit Art B (von Kármán, Stufe 4c)
             if (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen)) fehler(msg('Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
-            else if (matprop_flag !== 0 && THIIO_flag !== 0) fehler(msg('Schichtenstab: nichtlineares Material nach Th. II. O. kommt in einer späteren Ausbaustufe (geometrisch nichtlinear), bitte Th. I. O. wählen'))
         }
         if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
     }

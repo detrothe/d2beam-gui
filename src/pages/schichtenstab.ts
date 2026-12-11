@@ -103,6 +103,23 @@ export class CSchichtStab extends CTimoshenko_beam {
     private n_koef_best: number[] = []
     private eps_ip_best: number[] = []
     N_ip: number[] = []                               // Normalkraft in den Integrationspunkten [kN] (Ausgabe, Test)
+    // Th. II. O. mit nichtlinearem Material (Art B, von Kármán): Vorverformung als lokale Endwerte (Schiefstellung und
+    // Stabvorverformung, w-Anteile 1, 2, 4, 5 wie in berechneElementlasten_Vorverformung)
+    private d0_imp: number[] = new Array(6).fill(0.0)
+
+    // Art B: ε0 = u' + w0' w' + ½ w'², Gleichgewicht am verformten Element in den festen lokalen Achsen (kleine Drehungen)
+    karman(): boolean { return this.nl && THIIO_flag !== 0 }
+
+    // w' an der Stelle ξ je Ansatz für die geometrischen Terme (P-Δ: nur die Sehnendrehung), dazu w' und w0'
+    private w_strich(xi: number, d: number[]): { bw: number[]; wp: number; w0p: number } {
+        const L = this.sl
+        const bw = P_delta ? this.ansatz.map((_, a) => a === 1 ? -1.0 / L : a === 4 ? 1.0 / L : 0.0)
+            : this.ansatz.map((f) => f.u ? 0.0 : p_wert(f.d1, xi) / L)
+        let wp = 0.0, w0p = 0.0
+        for (let a = 0; a < this.nfg; a++) wp += bw[a] * d[a]
+        for (const a of [1, 2, 4, 5]) w0p += bw[a] * this.d0_imp[a]
+        return { bw, wp, w0p }
+    }
 
     anzahl_innere_fg(): number { return 2 * this.sd.p - 1 }     // p für u, p − 1 für w
 
@@ -343,7 +360,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         else this.nl_weg(d, lf)
     }
 
-    // Weg (a): ε0 = u', κ = −w'' aus den Ansätzen
+    // Weg (a): ε0 = u', κ = −w'' aus den Ansätzen; Th. II. O. (Art B): ε0 = u' + w0' w' + ½ w'²
     private nl_weg(d: number[], lf: number) {
         const n = this.nfg, L = this.sl
         const [To, Tu] = lf >= 0 ? this.temperatur(lf) : [0, 0]
@@ -361,12 +378,19 @@ export class CSchichtStab extends CTimoshenko_beam {
             const Bk = this.ansatz.map((f) => f.u ? 0.0 : -p_wert(f.d2, xi) / (L * L))
             let e0 = 0.0, ka = 0.0
             for (let a = 0; a < n; a++) { e0 += Be[a] * d[a]; ka += Bk[a] * d[a] }
+            // Art B: Dehnung mit w0' w' + ½ w'², B_u wird zu B_u + (w' + w0') B_w (in den Integrationspunkten)
+            const geo = this.karman() ? this.w_strich(xi, d) : null
+            if (geo) {
+                e0 += (geo.w0p + 0.5 * geo.wp) * geo.wp
+                for (let a = 0; a < n; a++) Be[a] += (geo.wp + geo.w0p) * geo.bw[a]
+            }
             const r = querschnitt_antwort(this.sd, this.sd.xa + xi * (this.sd.xe - this.sd.xa), e0, ka, To, Tu, this.mat_ip[g])
             zst.push(r.zst)
             this.N_ip[g] = r.N
             for (let a = 0; a < n; a++) {
                 F[a] += wg * (Be[a] * r.N + Bk[a] * r.M)
                 const sa = r.EA * Be[a] + r.ES * Bk[a], ma = r.ES * Be[a] + r.EI * Bk[a]
+                if (geo && geo.bw[a] !== 0) for (let b = 0; b < n; b++) K[a][b] += wg * r.N * geo.bw[a] * geo.bw[b]
                 if (sa === 0 && ma === 0) continue
                 for (let b = 0; b < n; b++) K[a][b] += wg * (sa * Be[b] + ma * Bk[b])
             }
@@ -384,6 +408,9 @@ export class CSchichtStab extends CTimoshenko_beam {
     // [k11, k12; k12, k22]: dε0 = (dN − k12 dκ)/k11, dM = k12/k11 dN + (k22 − k12²/k11) dκ, damit
     // H dn = G dd mit H = ∫ P Pᵀ/k11, G = ∫ P (B_u + k12/k11 B_κ)ᵀ und K = Gᵀ H⁻¹ G + ∫ B_κ k̄22 B_κᵀ.
     // Bei linearem Material ist N = EA u' − ES κ ein Polynom vom Grad p, also dasselbe wie Weg (a).
+    // Th. II. O. (Art B, von Kármán): in der Verträglichkeit u' + w0' w' + ½ w'² statt u'; die geometrischen Anteile
+    // werden genau integriert (Gauß mit 8 Punkten). Weil ½ w'² dabei schwach auf den Grad p von N projiziert wird,
+    // tritt kein Membranlocking auf (im Weggrößenelement (a) stehen sie in den Integrationspunkten des Materials).
     private nl_gemischt(d: number[], lf: number) {
         const n = this.nfg, L = this.sl
         const [To, Tu] = lf >= 0 ? this.temperatur(lf) : [0, 0]
@@ -408,6 +435,20 @@ export class CSchichtStab extends CTimoshenko_beam {
             eu.push(e); ka.push(k)
         }
         if (this.eps_ip.length !== ng || this.n_koef.length !== np) { this.eps_ip = eu.slice(); this.n_koef = new Array(np).fill(0.0) }
+        // Art B (von Kármán): die geometrischen Anteile genau (Gauß mit 8 Punkten, N(x) ist ein Polynom):
+        // Verträglichkeit c_i += ∫ P_i (w0' + ½ w') w' dx, G += ∫ P (w' + w0') B_wᵀ, F += ∫ N (w' + w0') B_w,
+        // K += ∫ N B_w B_wᵀ
+        const g8: { w: number; P: number[]; bw: number[]; wt: number }[] = []
+        const cg = new Array(np).fill(0.0)
+        if (this.karman()) {
+            for (let k = 0; k < GAUSS_LAST.xi.length; k++) {
+                const xi = GAUSS_LAST.xi[k], w = GAUSS_LAST.w[k] * L
+                const { bw, wp, w0p } = this.w_strich(xi, d)
+                const Pk = Array.from({ length: np }, (_, i) => legendre_p(i, 2 * xi - 1))
+                g8.push({ w, P: Pk, bw, wt: wp + w0p })
+                for (let i = 0; i < np; i++) cg[i] += w * Pk[i] * (w0p + 0.5 * wp) * wp
+            }
+        }
         const eps = this.eps_ip, nk = this.n_koef
         const N_von = (g: number) => { let t = 0.0; for (let i = 0; i < np; i++) t += nk[i] * P[g][i]; return t }
         type TAntwort = ReturnType<typeof querschnitt_antwort>
@@ -455,7 +496,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         const zu_feld = () => {
             r = x.map((_, g) => loese_eps(g, N_von(g)))
             for (let g = 0; g < ng; g++) k11[g] = tangente(r[g]).EA
-            const c = new Array(np).fill(0.0)
+            const c = cg.slice()
             for (let g = 0; g < ng; g++) for (let i = 0; i < np; i++) c[i] += wg[g] * P[g][i] * (eu[g] - eps[g])
             return c
         }
@@ -475,7 +516,7 @@ export class CSchichtStab extends CTimoshenko_beam {
             r = x.map((_, g) => antwort(g, eps[g]))
             for (let g = 0; g < ng; g++) k11[g] = tangente(r[g]).EA
             const rg = r.map((q, g) => q.N - N_von(g))
-            const c = new Array(np).fill(0.0)
+            const c = cg.slice()
             for (let g = 0; g < ng; g++) for (let i = 0; i < np; i++) c[i] += wg[g] * P[g][i] * (eu[g] - eps[g])
             fertig = rg.every((v) => Math.abs(v) <= tolN) && c.every((v) => Math.abs(v) <= tolc)
             // an einem Knick der Kennlinie springt der Newton hin und her: dann den Schritt halbieren
@@ -536,6 +577,16 @@ export class CSchichtStab extends CTimoshenko_beam {
                 for (let a = 0; a < n; a++) G[i][a] += wg[g] * P[g][i] * (Be[g][a] + e12 * Bk[g][a])
             }
         }
+        for (const q of g8) {
+            let Nq = 0.0
+            for (let i = 0; i < np; i++) Nq += nk[i] * q.P[i]
+            for (let a = 0; a < n; a++) {
+                if (q.bw[a] === 0) continue
+                F[a] += q.w * Nq * q.wt * q.bw[a]
+                for (let i = 0; i < np; i++) G[i][a] += q.w * q.P[i] * q.wt * q.bw[a]
+                for (let b = 0; b < n; b++) K[a][b] += q.w * Nq * q.bw[a] * q.bw[b]
+            }
+        }
         // Gᵀ H⁻¹ G spaltenweise
         for (let b = 0; b < n; b++) {
             const y = loese_klein(H, G.map((zeile) => zeile[b]))
@@ -575,6 +626,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         this.KT = null
         this.mat_ip = []                                   // Gedächtnis zurücksetzen (Beginn einer Kombination)
         this.n_koef = []; this.eps_ip = []; this.n_koef_best = []; this.eps_ip_best = []
+        this.d0_imp = new Array(6).fill(0.0)
     }
 
     // Laststeigerung: Schritt konvergiert bzw. verworfen (Gedächtnis der Integrationspunkte)
@@ -750,6 +802,13 @@ export class CSchichtStab extends CTimoshenko_beam {
             d0[1] += v.w0a; d0[4] += v.w0e
             d0[2] += phi - 4.0 * v.w0m / L; d0[5] += phi + 4.0 * v.w0m / L
         }
+        if (this.nl) {
+            // nichtlineares Material: die Vorverformung steckt in der Dehnung (Art B), keine Ersatzlast
+            this.d0_imp = d0
+            this.Fe.fill(0.0)
+            for (let j = 0; j < this.neqeG; j++) Fe[j] = 0.0
+            return
+        }
         const n = this.nfg, N = this.normalkraft
         const r = new Array(n).fill(0.0)
         for (let a = 0; a < n; a++) {
@@ -813,7 +872,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         p.wG = wG
         p.phiG = dwG
         p.N += ctx.NL
-        if (ctx.normalkraft < 0.0) {
+        if (ctx.normalkraft < 0.0 || this.karman()) {          // Art B: auch mit Zug
             // M(x) = M_I(x) − N_L (wG(x) − wG(0)) + ∫₀ˣ p_x(s) (wG(x) − wG(s)) ds
             p.M -= ctx.NL * (wG - gesamt(0)[0])
             if (x > 0) {

@@ -1364,4 +1364,43 @@ def nl_einfeld_N_fest(name, N, ged=None):
 nl_einfeld_N_fest("t42a", -300.0).save("t42a_schicht_nl_N_fest.d2beam")
 nl_einfeld_N_fest("t42b", -300.0, "wachsend").save("t42b_schicht_nl_N_fest_wachsend.d2beam")
 
+# t43: Schichtenstab nichtlinear nach Th. II. O. (Art B, von Kármán), Sollwerte aus nachrechnung/t43_nachrechnung.py
+#      (Balkengleichung mit κ(M, N) des Querschnitts, unabhängig gelöst); Rechteck 30/60, C30/37, 10 cm² B500B unten
+# a) Druckstab L = 10 m gelenkig, N = −1500 kN am verschieblichen Ende, q = 10 kN/m, Schichtenstab 1 mit 10 Elementen
+# b) wie a mit Stabvorverformung w0m = L/300 = 33,3 mm, ohne q
+# c) Einfeldträger L = 6 m, q = 30 kN/m, beide Lager längs unverschieblich (Zugkraft aus der Durchbiegung),
+#    Schichtenstab 1 mit 12 Elementen; d) dasselbe nach Th. I. O. (Längskraft nur aus der Dehnung der Bezugsachse)
+# e) wie a mit Schichtenstab 4 und 2 Elementen; f) wie a mit dem Weggrößenelement (a)
+def nl_th2(name, typ, nTeil, L, q, N=0.0, w0m=0.0, fest=False, th2=True, form=None):
+    m = schicht_modell(name, typ, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
+    m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"; m.d["THIIO_flag"] = "1" if th2 else "0"
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
+    a = m.knoten(0, 0); b = m.knoten(L, 0); st = m.stab(a, b, nTeil=nTeil); m.schicht(st)
+    if q: m.streckenlast(st, 1, 1, q, q)
+    if w0m: m.vorverformung(st, 1, 0.0, w0m, 0.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (1 if fest else 0, 1, 0))
+    if N: m.knotenlast(b, 1, N, 0.0, 0.0)
+    m.d["kombination_nl"] = [knl(n=6)]
+    if form: m.d["apptest"] = {"schicht_formulierung": form}
+    return m
+nl_th2("t43a", 4, 10, 10.0, 10.0, N=-1500.0).save("t43a_schicht_th2_druckstab.d2beam")
+nl_th2("t43b", 4, 10, 10.0, 0.0, N=-1500.0, w0m=1000.0 / 30).save("t43b_schicht_th2_vorverformung.d2beam")
+nl_th2("t43c", 4, 12, 6.0, 30.0, fest=True).save("t43c_schicht_th2_unverschieblich.d2beam")
+nl_th2("t43d", 4, 12, 6.0, 30.0, fest=True, th2=False).save("t43d_schicht_th1_unverschieblich.d2beam")
+nl_th2("t43e", 7, 2, 10.0, 10.0, N=-1500.0).save("t43e_schicht_th2_druckstab_s4.d2beam")
+nl_th2("t43f", 4, 10, 10.0, 10.0, N=-1500.0, form="weg").save("t43f_schicht_th2_druckstab_weg.d2beam")
+# g) Traglast: q = 10 kN/m und N = −1000 kN mit λ gesteigert, Wegsteuerung w Mitte bis 120 mm (über den Höchstwert
+#    λu hinaus), zwei Stäbe mit je 5 Elementen (Schichtenstab 1)
+m = schicht_modell("t43g", 4, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
+m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"; m.d["THIIO_flag"] = "1"
+m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
+a = m.knoten(0, 0); c = m.knoten(5, 0); b = m.knoten(10, 0)
+for st in (m.stab(a, c, nTeil=5), m.stab(c, b, nTeil=5)):
+    m.schicht(st); m.streckenlast(st, 1, 1, 10.0, 10.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.knotenlast(b, 1, -1000.0, 0.0, 0.0)
+m.d["kombination_nl"] = [knl(aufbringen="weg", n=30, kk="2", r=1, uz=120.0)]
+m.save("t43g_schicht_th2_traglast_weg.d2beam")
+
 print("Modelle geschrieben")

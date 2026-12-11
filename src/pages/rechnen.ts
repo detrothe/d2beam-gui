@@ -5897,6 +5897,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
     const iteriere = (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung): { konvergiert: boolean, singulaer: boolean } => {
 
+        let rest_alt = Infinity
         for (iter = 0; iter < n_iter_max; iter++) {
 
             console.log("_________________  I T E R  = ", iter, " ___________________")
@@ -6119,6 +6120,28 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             //console.log("U_TOTAL", u, U_total)
 
             innere_kraefte(iKomb);
+
+            // Schichtenstäbe mit nichtlinearem Material: wird das Residuum größer, den Schritt halbieren (bis 1/8);
+            // bricht das Hin und Her ab, wenn ein Integrationspunkt an einem Knick oder Sprung der Kennlinie liegt
+            if (schicht_nl && !weg && iter > 0) {
+                const gesperrt = new Set<number>()
+                for (let ieload = 0; ieload < neloads; ieload++) {
+                    if (eload[ieload].art === 8 && kombiTabelle[iKomb - 1][eload[ieload].lf - 1] !== 0.0)
+                        for (let k = 0; k < 3; k++) if (eload[ieload].ieq0[k] >= 0) gesperrt.add(eload[ieload].ieq0[k])
+                }
+                const rest = () => { let z = 0.0; for (let i = 0; i < neq; i++) if (!gesperrt.has(i)) z += (R_[i] - R_internal[i]) ** 2; return z }
+                let r = rest(), t = 1.0
+                while (r > rest_alt && t > 0.13) {
+                    t /= 2
+                    for (i = 0; i < neq; i++) {
+                        u[i] -= t * du[i]; u_gesamt[i] = u[i]; U_total[i] -= t * du[i]
+                        u_lf[i][iKomb - 1] = u[i]
+                    }
+                    innere_kraefte(iKomb)
+                    r = rest()
+                }
+                rest_alt = r
+            }
 
 
             // Überprüfe Konvergenz der Verformungen und Kräfte
