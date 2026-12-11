@@ -642,6 +642,13 @@ export class CSchichtStab extends CTimoshenko_beam {
 
     wirkt_linear(): boolean { return !this.nl && super.wirkt_linear() }
 
+    // größte Betonstauchung im letzten Zustand (Integrationspunkte) und ε_cu1 [‰] der Betonklasse, sonst null
+    betonstauchung(): { eps: number, ecu: number } | null {
+        const k = this.sd.q.beton_nl
+        if (!this.nl || !k || this.zustand_ip.length === 0) return null
+        return { eps: Math.min(...this.zustand_ip.map((q) => q.eps_c_min)), ecu: k.eps_cu1 }
+    }
+
     // Ereignisse der Laststeigerung: erster Riss, Fließen, Versagen im Teilelement
     feder_zustaende(): { stelle: string, zustand: string }[] {
         const z = super.feder_zustaende()

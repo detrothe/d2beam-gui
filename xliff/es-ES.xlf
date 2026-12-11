@@ -5217,6 +5217,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Volle Last in einem Schritt nicht erreicht (Schichtenstäbe nichtlinear), Rechnung in Laststufen</source>
   <target>Carga completa no alcanzada en un solo paso (barras por capas no lineales), cálculo por escalones de carga</target>
 </trans-unit>
+<trans-unit id="se92c5afb1992c951">
+  <source>Größte Betonstauchung im letzten Zustand: ε_c = <x id="0" equiv-text="${ec}"/> ‰ in Stab <x id="1" equiv-text="${el_name(wo)}"/> (ε_cu1 = −<x id="2" equiv-text="${myFormat(best.ecu, 1, 2)}"/> ‰)</source>
+  <target>Mayor acortamiento del hormigón en el último estado: ε_c = <x id="0" equiv-text="${ec}"/> ‰ en la barra <x id="1" equiv-text="${el_name(wo)}"/> (ε_cu1 = −<x id="2" equiv-text="${myFormat(best.ecu, 1, 2)}"/> ‰)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -5216,6 +5216,10 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Volle Last in einem Schritt nicht erreicht (Schichtenstäbe nichtlinear), Rechnung in Laststufen</source>
   <target>Carico completo non raggiunto in un solo passo (aste a strati non lineari), calcolo per incrementi di carico</target>
 </trans-unit>
+<trans-unit id="se92c5afb1992c951">
+  <source>Größte Betonstauchung im letzten Zustand: ε_c = <x id="0" equiv-text="${ec}"/> ‰ in Stab <x id="1" equiv-text="${el_name(wo)}"/> (ε_cu1 = −<x id="2" equiv-text="${myFormat(best.ecu, 1, 2)}"/> ‰)</source>
+  <target>Massimo accorciamento del calcestruzzo nell'ultimo stato: ε_c = <x id="0" equiv-text="${ec}"/> ‰ nell'asta <x id="1" equiv-text="${el_name(wo)}"/> (ε_cu1 = −<x id="2" equiv-text="${myFormat(best.ecu, 1, 2)}"/> ‰)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

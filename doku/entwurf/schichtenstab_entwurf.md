@@ -956,12 +956,33 @@ Damit Modell 3 später nur ergänzt werden muss:
 
        Der längs unverschiebliche Träger bekommt Druck, keinen Zug: Beim Reißen dehnt sich die Bezugsachse (ideelle
        Schwerachse) stark, und das überwiegt die Verlängerung aus $\tfrac12 w'^2$. t43g geht über den Höchstwert
-       λu ≈ 3,023 bei 56 mm hinaus und bricht bei 61 mm ab; die Ursache ist nicht untersucht.
+       λu ≈ 3,023 bei 56 mm hinaus und endet bei 61,3 mm mit Druckversagen in Feldmitte (siehe unten).
      - Nicht umgesetzt: $\alpha_{cr}$ am erreichten Zustand (wie bisher nur mit der Anfangssteifigkeit),
        Art B wählbar bei linearem Material.
      - Gefunden, unabhängig von Art B: Rechnet eine Kombination in einem Schritt (voll, 1 Schritt) und reißt der
        Querschnitt dabei stark, wird die Steifigkeitsmatrix im Newton singulär bzw. der Newton konvergiert nicht.
        Behoben (siehe nächster Punkt).
+   - **Untersucht (11. Dezember 2026): Ende von t43g bei rund 61 mm.** Ursache ist das Druckversagen des Betons in
+     Feldmitte, kein Fehler im Verfahren. Die M-κ-Linie des Querschnitts bei $N$ = −3005 kN hat ihren Höchstwert
+     M = 558,5 kNm bei κ = 0,0078 1/m (Randstauchung −3,0 ‰), fällt bis κ = 0,0090 1/m leicht ab und endet dort mit
+     ε_cu1 = −3,5 ‰: dahinter ist σ = 0 (Kennlinie nach EC 2 3.1.5 mit Abbruch), und der Querschnitt kann die
+     Normalkraft bei größerer Krümmung nicht mehr aufnehmen (M fällt sprunghaft, in der gemischten Formulierung gibt
+     es dann zu N kein ε0 mehr). In Feldmitte ist M bei 61 mm schon am Höchstwert. Der erste Newton-Schritt zur
+     nächsten Zielverschiebung schießt über κ_u hinaus, die Elemente finden kein ε0, die Iteration läuft davon.
+     - Beim Schritt von 61,0 auf 61,06 mm lief die Iteration erst linear gegen die Lösung (Faktor 0,55) und dann wieder weg (Faktor 1,67):
+       Ein Integrationspunkt in Feldmitte liegt auf dem fallenden Ast, die nach unten begrenzte Tangente
+       ($k_{22} \ge$ 5 % des Werts ohne Risskante, für die Laststeuerung) ist dort positiv statt negativ. Unter
+       Wegsteuerung gilt jetzt die Tangente ohne diese Begrenzung (`set_wahre_tangente`, wie bei den Federkennlinien
+       die echte Steigung fallender Äste). Damit geht t43g bis 61,3 mm, die übrigen Ergebnisse bleiben gleich.
+     - Bei 61,3 mm hat der Querschnitt in Feldmitte κ = 0,0088 1/m und am Rand −3,33 ‰, knapp vor ε_cu1. Weiter geht
+       es nicht: Zu ε_cu1 fehlt ein kurzes Stück des fallenden Astes, danach endet die Kurve. Der Abbruch ist
+       hier also das Versagen des Tragwerks.
+     - Neue Meldung bei jedem Abbruch einer Laststeigerung mit Schichtenstäben nichtlinear: „Größte Betonstauchung
+       im letzten Zustand: ε_c = … ‰ in Stab … (ε_cu1 = … ‰)“, damit sichtbar wird, ob der Beton am Ende ist.
+     - Nicht übernommen aus s3d: einen Schritt ohne Konvergenz einfach annehmen und weitergehen. Am Erstriss ist das
+       hier nicht mehr nötig (Rissgedächtnis je Iteration, Tangente mit Risskante, Halbieren, Line Search), und am
+       Druckversagen gibt es keinen Gleichgewichtszustand, zu dem man weitergehen könnte. BFGS würde die Kosten je
+       Iteration senken, ändert aber an beiden Stellen nichts.
    - **Umgesetzt (11. Dezember 2026): voll in 1 Schritt, automatisch in Laststufen.** Sind Schichtenstäbe mit nichtlinearem Material
      aktiv, versucht die App die volle Last wie bisher in einem Schritt (mit Ausgabe der Iterationen). Konvergiert
      das nicht oder wird die Steifigkeitsmatrix singulär, geht sie ohne Dialog auf den unbelasteten Zustand zurück

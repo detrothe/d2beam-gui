@@ -256,9 +256,10 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
     for (const st of beton_stuecke(q, mat, z_bis)) {
         const dz = st.zb - st.za, zm = (st.za + st.zb) / 2
         for (const [z, g] of [[st.za, 1], [zm, 4], [st.zb, 1]]) {
-            const r = mat.beton(eps_innen(q, z, zm), q.zr + z * 100)
+            const e = eps_innen(q, z, zm)
+            const r = mat.beton(e, q.zr + z * 100)
             add(z, g / 6 * dz * st.b(z), r.s, r.Et)
-            if (zst) { if (r.riss) zst.riss = true; if (r.versagt) zst.versagt = true }
+            if (zst) { if (r.riss) zst.riss = true; if (r.versagt) zst.versagt = true; if (e < zst.eps_c_min) zst.eps_c_min = e }
         }
     }
     for (const l of q.sd.lagen) {
@@ -273,17 +274,22 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
 }
 
 // Zustände der Fasern eines Querschnitts: Beton gerissen bzw. auf Druck versagt, Stahl fließt bzw. über ε_uk
-export interface TFaserZustaende { riss: boolean; versagt: boolean; fliesst: boolean; bruch: boolean }
+// eps_c_min: größte Betonstauchung (kleinste mechanische Dehnung des Betons, ≤ 0)
+export interface TFaserZustaende { riss: boolean; versagt: boolean; fliesst: boolean; bruch: boolean; eps_c_min: number }
 
 //------------------------------------------------------------------------------------------------
 // Antwort des Querschnitts an der Stelle x auf die Gesamtdehnung der Bezugsachse ε0 und die Krümmung κ [1/m] bei der
 // Temperatur To, Tu (nichtlineare Systemrechnung, Stufe 4): Schnittgrößen N [kN], M [kNm] um die Bezugsachse,
 // Tangente EA, ES, EI [kN, kNm, kNm²] und die Zustände der Fasern
+// Wegsteuerung: Tangente mit dem Anteil der Risskante ohne Begrenzung (fallende Äste mit ihrer echten Steigung)
+let wahre_tangente = false
+export function set_wahre_tangente(an: boolean) { wahre_tangente = an }
+
 export function querschnitt_antwort(sd: TSchichtElement, x: number, eps0: number, kappa: number, To: number, Tu: number,
     mat: TSchichtMaterial, merken: boolean | 'schritt' = true): { N: number; M: number; EA: number; ES: number; EI: number; roh: { EA: number; ES: number; EI: number }; zst: TFaserZustaende } {
     const q = zustand_geometrie(sd, x, To, Tu)
     q.eps0 = eps0; q.kappa = kappa
-    const zst: TFaserZustaende = { riss: false, versagt: false, fliesst: false, bruch: false }
+    const zst: TFaserZustaende = { riss: false, versagt: false, fliesst: false, bruch: false, eps_c_min: 0 }
     const r = integriere(q, mat, Infinity, zst)
     // Risskante, die beim Weiterbelasten wandert: ihr Anteil macht die Tangente konsistent (der Newton konvergiert
     // dann quadratisch statt linear). Er ist negativ; kurz nach dem Reißen fällt die M-κ-Linie (oder sie ist fast
@@ -299,7 +305,7 @@ export function querschnitt_antwort(sd: TSchichtElement, x: number, eps0: number
         const EA = r.EA + sp.EA, ES = r.ES + sp.ES, EI = r.EI + sp.EI
         if (EA > 0) {
             const k22_0 = r.EI - r.ES * r.ES / r.EA
-            const k22 = Math.max(EI - ES * ES / EA, 0.05 * k22_0)
+            const k22 = wahre_tangente ? EI - ES * ES / EA : Math.max(EI - ES * ES / EA, 0.05 * k22_0)
             r.EA = EA; r.ES = ES; r.EI = k22 + ES * ES / EA
         }
     }

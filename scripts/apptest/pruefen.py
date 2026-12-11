@@ -1807,6 +1807,13 @@ for _w, _l in ((20, 2.07532), (40, 2.85517), (52, 3.00885), (56, 3.02284)):
                        _l, 0.003 * _l, lambda z, w=_w: _ls_lambda(z, w)))
 PRUEFUNGEN.append(('t43g_schicht_th2_traglast_weg', 'Schichtenstab nichtlinear Th. II. O.: Kurve über den Höchstwert hinaus (λ bei 60 mm < λ bei 56 mm)',
                    1.0, 0.0, lambda z: 1.0 if _ls_lambda(z, 60) < _ls_lambda(z, 56) else 0.0))
+# Abbruch bei rund 61 mm: in Feldmitte erreicht der Beton fast ε_cu1 = −3,5 ‰ (dahinter σ = 0, der Querschnitt kann
+# N bei größerer Krümmung nicht mehr aufnehmen, M-κ-Linie endet); die App meldet die größte Betonstauchung
+def _stauchung(z):
+    r = next(r for r in z if r.startswith('Größte Betonstauchung'))
+    return zahl(r.split('ε_c =')[1].split('‰')[0].replace('−', '-'))
+PRUEFUNGEN.append(('t43g_schicht_th2_traglast_weg', 'Schichtenstab nichtlinear Th. II. O.: Abbruch mit Meldung der größten Betonstauchung, nahe ε_cu1 [‰] (−3,33 ± 0,15)',
+                   -3.33, 0.15, _stauchung))
 
 # t44: „voll, 1 Schritt“ bei Schichtenstäben nichtlinear; geht die volle Last in einem Schritt nicht, rechnet die App
 # automatisch in Laststufen. a konvergiert in einem Schritt (Druck verzögert das Reißen), b und c brauchen Laststufen.

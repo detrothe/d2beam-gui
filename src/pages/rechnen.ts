@@ -27,6 +27,7 @@ import { cholesky, det_cholesky } from "./cholesky"
 import { CTimoshenko_beam } from "./timoshenko_beam"
 import { CSchichtStab } from "./schichtenstab"
 import type { TSchichtElement } from "./schicht_rechnen"
+import { set_wahre_tangente } from "./schicht_rechnen"
 import { beton_aktiv, h0_rechteck } from "./kriechen_ec2"
 import { CTruss } from "./truss"
 import { CSpring } from "./feder"
@@ -5156,6 +5157,23 @@ function feder_zustaende_alle(): Map<string, string> {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function betonstauchung_text(): string {
+    //-----------------------------------------------------------------------------------------------------------
+    // Abbruch der Laststeigerung mit Schichtenstäben nichtlinear: größte Betonstauchung im letzten konvergierten
+    // Zustand und wo, zum Vergleich mit ε_cu1 (darüber trägt der Beton nichts mehr, der Querschnitt versagt)
+    let best: { eps: number, ecu: number } | null = null, wo = -1
+    for (let ie = 0; ie < nelem_Balken; ie++) {
+        const e = el[ie]
+        if (!e.isActive || !(e instanceof CSchichtStab)) continue
+        const s = e.betonstauchung()
+        if (s && (!best || s.eps < best.eps)) { best = s; wo = ie }
+    }
+    if (!best || best.eps >= 0.0) return ''
+    const ec = myFormat(best.eps * 1000, 2, 2).replace('-', '−')
+    return msg(str`Größte Betonstauchung im letzten Zustand: ε_c = ${ec} ‰ in Stab ${el_name(wo)} (ε_cu1 = −${myFormat(best.ecu, 1, 2)} ‰)`)
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function stabvorverformung_komb_berechnen(ikomb: number, faktoren: number[]) {
     //-----------------------------------------------------------------------------------------------------------
     // Stabvorverformungen einer Kombination mit den Faktoren der Gesamtlast der Kette
@@ -5338,7 +5356,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
         }
 
         if (weg) {
-            set_wegsteuerung(true)
+            set_wegsteuerung(true); set_wahre_tangente(true)
             for (let iz = 0; iz < ziele.length && grund === ''; iz++) {
                 // Abschnitt: vom erreichten Wert u0 in n Schritten auf das Ziel
                 if (iz > 0) { u0 = u[weg.ieq]; t = 0.0; dlam = dlam0; in_folge = 0 }
@@ -5362,7 +5380,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
                     }
                 }
             }
-            set_wegsteuerung(false)
+            set_wegsteuerung(false); set_wahre_tangente(false)
             if (letztes) erg.ziel_erreicht = grund === ''
         } else if (!ist_weg) {
             while (lam < lam_max - 1e-12 * lam_max) {
@@ -5435,6 +5453,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
             } else if (grund !== '') {
                 abbruch_text = msg(str`Traglastfaktor λu = ${myFormat(lam, 3, 4)} (${grund} beim nächsten Schritt)`)
             }
+            if (grund !== '') { const t = betonstauchung_text(); if (t !== '') abbruch_text += '\n' + t }
         } else if (grund !== '') {
             abbruch_text = '++++ ' + msg(str`Ausgangszustand ${komb_titel(k)} nicht erreicht (λ = ${myFormat(lam, 3, 4)}, ${grund}), ${komb_titel(iKomb - 1)} nicht gerechnet`) + ' ++++'
             erg.abbruch = grund

@@ -5216,6 +5216,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Volle Last in einem Schritt nicht erreicht (Schichtenstäbe nichtlinear), Rechnung in Laststufen</source>
   <target>Charge complète non atteinte en une seule étape (barres multicouches non linéaires), calcul par paliers de charge</target>
 </trans-unit>
+<trans-unit id="se92c5afb1992c951">
+  <source>Größte Betonstauchung im letzten Zustand: ε_c = <x id="0" equiv-text="${ec}"/> ‰ in Stab <x id="1" equiv-text="${el_name(wo)}"/> (ε_cu1 = −<x id="2" equiv-text="${myFormat(best.ecu, 1, 2)}"/> ‰)</source>
+  <target>Plus grand raccourcissement du béton dans le dernier état : ε_c = <x id="0" equiv-text="${ec}"/> ‰ dans la barre <x id="1" equiv-text="${el_name(wo)}"/> (ε_cu1 = −<x id="2" equiv-text="${myFormat(best.ecu, 1, 2)}"/> ‰)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
