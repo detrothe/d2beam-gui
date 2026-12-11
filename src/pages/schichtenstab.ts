@@ -96,6 +96,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     private KT: number[][] | null = null              // Tangente (n × n) im zuletzt berechneten Zustand
     private Fint: number[] = []                       // innere Kräfte ∫ Bᵀ (N, M) dx (n)
     zustand_ip: TFaserZustaende[] = []                // Zustände der Integrationspunkte
+    ohne_loesung = false                              // gemischt: zu N in einem Integrationspunkt kein ε0 gefunden
     // gemischte Formulierung: Koeffizienten des Normalkraftfeldes und ε0 der Integrationspunkte (Startwerte der
     // nächsten Auswertung), dazu der Stand des letzten bestätigten Schritts
     private n_koef: number[] = []
@@ -559,6 +560,9 @@ export class CSchichtStab extends CTimoshenko_beam {
             newton(10)                                   // nachschärfen (der Einschluss endet oft etwas vor der Toleranz)
         }
         r = x.map((_, g) => antwort(g, eps[g], true))                  // Endzustand, Risse merken
+        // kein ε0 zu N (Querschnitt kann N bei dieser Krümmung nicht aufnehmen, meist ein Iterationsschritt über das
+        // Druckversagen hinaus): der globale Newton bricht den Versuch dann ab
+        this.ohne_loesung = r.some((q, g) => !(Math.abs(q.N - N_von(g)) <= 1e-8 * k_ref))
         const F = new Array(n).fill(0.0)
         const K = Array.from(Array(n), () => new Array(n).fill(0.0))
         const H = Array.from(Array(np), () => new Array(np).fill(0.0))

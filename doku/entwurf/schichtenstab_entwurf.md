@@ -983,6 +983,16 @@ Damit Modell 3 später nur ergänzt werden muss:
        hier nicht mehr nötig (Rissgedächtnis je Iteration, Tangente mit Risskante, Halbieren, Line Search), und am
        Druckversagen gibt es keinen Gleichgewichtszustand, zu dem man weitergehen könnte. BFGS würde die Kosten je
        Iteration senken, ändert aber an beiden Stellen nichts.
+   - **Umgesetzt (11. Dezember 2026): aussichtslose Versuche früh beenden.** Mit Schichtenstäben nichtlinear endet
+     ein Versuch (ein Schritt der Laststeigerung) vor der Höchstzahl der Iterationen, wenn
+     - ein Element in der gemischten Formulierung zu N in einem Integrationspunkt kein ε0 findet (Rest über
+       10⁻⁸ EA; der Querschnitt kann N bei dieser Krümmung nicht aufnehmen, meist ein Iterationsschritt über das
+       Druckversagen hinaus), oder
+     - das Kraftresiduum fünfmal hintereinander wächst und dabei über das Zehnfache seines kleinsten Werts im Versuch
+       steigt (die Iteration läuft weg), oder
+     - Residuum bzw. Verschiebungsänderung nicht endlich sind.
+     Die Laststeigerung halbiert dann den Schritt wie bei fehlender Konvergenz. t43g rechnet damit 0,7 s statt 5,6 s
+     (vorher je Fehlversuch 50 Iterationen) und endet an derselben Stelle; alle übrigen Ergebnisse sind gleich.
    - **Umgesetzt (11. Dezember 2026): voll in 1 Schritt, automatisch in Laststufen.** Sind Schichtenstäbe mit nichtlinearem Material
      aktiv, versucht die App die volle Last wie bisher in einem Schritt (mit Ausgabe der Iterationen). Konvergiert
      das nicht oder wird die Steifigkeitsmatrix singulär, geht sie ohne Dialog auf den unbelasteten Zustand zurück

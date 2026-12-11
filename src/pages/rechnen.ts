@@ -5920,6 +5920,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     const iteriere = (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung): { konvergiert: boolean, singulaer: boolean } => {
 
         let rest_alt = Infinity
+        let eps_f_alt = Infinity, eps_f_min = Infinity, n_wachsend = 0
         for (iter = 0; iter < n_iter_max; iter++) {
 
             console.log("_________________  I T E R  = ", iter, " ___________________")
@@ -6274,6 +6275,21 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
             if (nur_schiefstellung) return { konvergiert: true, singulaer: false };
             if (eps_disp < epsDisp_tol && eps_force < epsForce_tol) return { konvergiert: true, singulaer: false };
+
+            // Schichtenstäbe mit nichtlinearem Material: aussichtslosen Versuch früh beenden (die Laststeigerung halbiert
+            // dann den Schritt), wenn ein Element zu N kein ε0 findet oder das Residuum fünfmal hintereinander wächst
+            // und dabei über das Zehnfache seines kleinsten Werts steigt
+            if (schicht_nl && iter > 0) {
+                if (!Number.isFinite(eps_force) || !Number.isFinite(eps_disp)) return { konvergiert: false, singulaer: false }
+                for (let ie = 0; ie < nelem_Balken; ie++) {
+                    const e = el[ie]
+                    if (e.isActive && e instanceof CSchichtStab && e.ohne_loesung) return { konvergiert: false, singulaer: false }
+                }
+                n_wachsend = eps_force > eps_f_alt ? n_wachsend + 1 : 0
+                eps_f_alt = eps_force
+                eps_f_min = Math.min(eps_f_min, eps_force)
+                if (n_wachsend >= 5 && eps_force > 10.0 * eps_f_min) return { konvergiert: false, singulaer: false }
+            }
 
         }  // ende iter
         return { konvergiert: false, singulaer: false };
