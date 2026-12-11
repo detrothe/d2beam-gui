@@ -234,7 +234,7 @@ export class CTimoshenko_beam extends CElement {
         f.gesetz.setze_normalkraft?.(f.N)
         return f.sigma * f.gesetz.kraft(f.sigma * s)
     }
-    private feder_tangente(f: { gesetz: Federgesetz, sigma: number, N: number }, s: number): number {
+    protected feder_tangente(f: { gesetz: Federgesetz, sigma: number, N: number }, s: number): number {
         f.gesetz.setze_normalkraft?.(f.N)
         return f.gesetz.tangente(f.sigma * s)
     }
@@ -254,6 +254,9 @@ export class CTimoshenko_beam extends CElement {
         this.zso = zso
         this.alphaT = alphaT
     }
+
+    // Zahl der inneren Freiheitsgrade (Unterklassen, z. B. Schichtenstab); der Timoshenko-Stab hat keine
+    anzahl_innere_fg(): number { return 0 }
 
     //---------------------------------------------------------------------------------------------
     initialisiereElementdaten(ielem: number) {
@@ -326,6 +329,13 @@ export class CTimoshenko_beam extends CElement {
                 // }
                 incr_neq();
             }
+        }
+
+        // innere Freiheitsgrade (Schichtenstab): eigene Gleichungen hinter den Gelenken, ohne Transformation
+        for (let i = 0; i < this.anzahl_innere_fg(); i++) {
+            this.lm[this.neqeG] = neq
+            this.neqeG++
+            incr_neq()
         }
 
         console.log("neqeG ", this.neqeG)

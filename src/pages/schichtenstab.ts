@@ -2,10 +2,11 @@
 // Schichten und Bewehrungslagen, lineares Material, Theorie I. Ordnung und Th. II. O. Art A (Stufe 3a).
 //
 // Ansatz „Schichtenstab p“: u vom Grad p+1, w vom Grad p+2, Dehnung ε0 = u' und Krümmung κ = -w'' vom Grad p.
-// Die inneren Freiheitsgrade (Blasen) werden statisch kondensiert; das Element hat nach außen die 6 Freiheitsgrade
-// des Timoshenko-Stabes. Gelenke, Federgelenke, starre Enden, Lastverteilung, Kombinationen und Ausgabe kommen vom
-// Timoshenko-Stab (Unterklasse). N, V, M entlang des Stabes folgen dort aus dem Gleichgewicht mit den Stabendgrößen,
-// die Verformungen u, w, φ werden hier aus den Ansatzfunktionen mit den zurückgerechneten Blasen bestimmt.
+// Die inneren Freiheitsgrade (Blasen) bleiben erhalten wie in s3d: eigene Gleichungen im Gesamtsystem hinter den
+// Gelenkfreiheitsgraden, ohne Transformation (an ihnen hängt nichts). Die 6 Endfreiheitsgrade laufen wie beim
+// Timoshenko-Stab über transU (Gelenke, Federgelenke, starre Enden). Lastverteilung, Kombinationen und Ausgabe kommen
+// vom Timoshenko-Stab (Unterklasse). N, V, M entlang des Stabes folgen dort aus dem Gleichgewicht mit den
+// Stabendgrößen, die Verformungen u, w, φ werden hier aus den Ansatzfunktionen mit den inneren Freiheitsgraden bestimmt.
 //
 // Steifigkeit k = ∫ Bᵀ D B dx mit D = [[EA, ES], [ES, EI]] bezogen auf die Bezugsachse, numerisch integriert
 // (Gauss/Lobatto, je Stab einstellbar); D aus Fasern (Beton in Teilschichten mit Simpson, Bewehrung
@@ -13,9 +14,7 @@
 //
 // Th. II. O. Art A (linearisiert, Stufe 3a): geometrische Matrix G = ∫ w_a' w_b' dx über alle Ansatzfunktionen
 // (auch die inneren), Steifigkeit K0 + N G mit der konstanten Druckkraft N des Teilelements (Zug versteift nicht, wie
-// beim Timoshenko-Stab). Die inneren Freiheitsgrade werden mit K0 + N G kondensiert, also abhängig von N; das gilt
-// auch für die Elementlasten und die Verformungen im Stab. Für α_cr ist K_σ die Sekante (K(αN) − K(0))/(αN); α wird
-// in eigenwertberechnung (rechnen.ts) iteriert, bis der erste Eigenwert zu seiner Sekante passt.
+// beim Timoshenko-Stab); K_σ = −N G über alle Freiheitsgrade, das Knickeigenwertproblem bleibt damit linear.
 
 import { CTimoshenko_beam } from './timoshenko_beam';
 import {
@@ -23,7 +22,7 @@ import {
     stabvorverformung_komb,
 } from './rechnen';
 import {
-    alpha_beton, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, integrationspunkte, inverse,
+    alpha_beton, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, integrationspunkte,
     p_wert, schichtspannungen, querschnitt_steifigkeit, temperatur_schnittgroessen, zeilen_bei, zref_bei, type TSchichtSpannungen,
     hauptspannungen, type THauptspannung, material_linear, type TSchichtMaterial,
 } from './schicht_rechnen';
@@ -35,23 +34,19 @@ export const schicht_optionen = { gerissen: false }
 
 const GAUSS_LAST = integrationspunkte(0, 8);   // Lasten: Polynome bis Grad 15 exakt
 
-// kondensierte Steifigkeit des Elements für die Normalkraft N (Th. II. O.: K0 + N G)
-interface TKond { N: number; K6: number[][]; Kii_inv: number[][]; Kib: number[][] }
-
 export class CSchichtStab extends CTimoshenko_beam {
 
     sd!: TSchichtElement
     ansatz: TAnsatz[] = []
-    nfg = 6                            // Freiheitsgrade des Elements vor der Kondensation
-    K0: number[][] = []                // volle Steifigkeit (Rand und innen, n × n)
-    G: number[][] = []                 // volle geometrische Matrix für N = 1 (Th. II. O.)
-    kond0!: TKond                      // kondensiert für N = 0 (Th. I. O.)
-    akt!: TKond                        // kondensiert für die Normalkraft der laufenden Iteration
-    ksig0: number[][] = []             // K_σ bei N = 0: Tᵀ G T mit den statischen Moden T von K0
-    fi_vor: number[] = []              // innerer Lastvektor aus Schiefstellung und Stabvorverformung (Th. II. O.)
-    alpha_ksig = 1.0                   // K_σ als Sekante bei α N (Eigenwertiteration in rechnen.ts)
-    f_innen = new Map<number, number[]>()   // innerer Lastvektor je Elementlast (für die Verformungen im Stab)
+    nfg = 6                            // Freiheitsgrade des Elements: 6 Endfreiheitsgrade, dann die inneren
+    io = 6                             // Index des ersten inneren Freiheitsgrades in lm, estiffG, el_r (hinter den Gelenken)
+    K0: number[][] = []                // Steifigkeit (n × n, Endfreiheitsgrade lokal, dann innen)
+    G: number[][] = []                 // geometrische Matrix für N = 1 (Th. II. O.)
+    K: number[][] = []                 // K0 + N G der laufenden Iteration
+    N_K = 0.0                          // Normalkraft von K
     ideell = { EA: 0, ES: 0, EI: 0, zs: 0, h: 0 }   // in der Elementmitte, für Ausgabe und Anzeige
+
+    anzahl_innere_fg(): number { return 2 * this.sd.p - 1 }     // p für u, p − 1 für w
 
     ich_bin(_ielem: number) { }
 
@@ -124,6 +119,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     initialisiereElementdaten(ielem: number) {
         super.initialisiereElementdaten(ielem)
         if (!this.isActive) return
+        this.io = this.neqeG - this.anzahl_innere_fg()
         // Eigengewicht aus der Bruttofläche am Anfang und Ende des Teilelements (Voute: trapezförmig)
         eload[ielem].pL = brutto_flaeche(this.sd, this.sd.xa) * this.wichte
         eload[ielem].pR = brutto_flaeche(this.sd, this.sd.xe) * this.wichte
@@ -165,7 +161,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         this.K0 = K
 
         // geometrische Matrix G = ∫ w_a' w_b' dx (Integrand vom Grad 2p + 2, Gauss mit 8 Punkten exakt);
-        // P-Δ: nur die Sehnendrehung (w an den Enden), die inneren Freiheitsgrade bleiben unberührt
+        // P-Δ: nur die Sehnendrehung (w an den Enden)
         const G = Array.from(Array(n), () => new Array(n).fill(0.0))
         if (P_delta) {
             G[1][1] = G[4][4] = 1.0 / L
@@ -181,120 +177,84 @@ export class CSchichtStab extends CTimoshenko_beam {
             }
         }
         this.G = G
-
-        // statische Kondensation der inneren Freiheitsgrade (Th. I. O.)
-        const ni = n - 6
-        const k0 = this.kondensiere(0.0) ?? {
-            N: 0.0, K6: K.slice(0, 6).map((r) => r.slice(0, 6)),
-            Kii_inv: Array.from(Array(ni), () => new Array(ni).fill(0.0)), Kib: Array.from(Array(ni), (_, i) => K[6 + i].slice(0, 6)),
-        }
-        this.kond0 = this.akt = k0
-        for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) this.estm[a][b] = k0.K6[a][b]
-
-        // K_σ bei N = 0 (Ableitung der kondensierten Matrix nach N): Tᵀ G T, T = [I; −Kii⁻¹ Kib]
-        const T = Array.from(Array(n), () => new Array(6).fill(0.0))
-        for (let a = 0; a < 6; a++) T[a][a] = 1.0
-        for (let i = 0; i < ni; i++) for (let b = 0; b < 6; b++) {
-            let s = 0.0
-            for (let j = 0; j < ni; j++) s -= k0.Kii_inv[i][j] * k0.Kib[j][b]
-            T[6 + i][b] = s
-        }
-        this.ksig0 = Array.from(Array(6), () => new Array(6).fill(0.0))
-        for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) {
-            let s = 0.0
-            for (let r = 0; r < n; r++) {
-                if (T[r][a] === 0) continue
-                for (let c = 0; c < n; c++) s += T[r][a] * G[r][c] * T[c][b]
-            }
-            this.ksig0[a][b] = s
-        }
-        for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) this.ksig[i][j] = this.ksig0[i][j]
-        this.fi_vor = new Array(ni).fill(0.0)
-        this.alpha_ksig = 1.0
+        this.K = K
+        this.N_K = 0.0
+        for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { this.estm[a][b] = K[a][b]; this.ksig[a][b] = G[a][b] }
     }
 
     //---------------------------------------------------------------------------------------------
-    // statische Kondensation von K0 + N G; null, wenn der innere Teil singulär ist (N an der Knicklast der Blasen)
-    private kondensiere(N: number): TKond | null {
-        const n = this.nfg, ni = n - 6
-        const K = (a: number, b: number) => this.K0[a][b] + N * this.G[a][b]
-        const Kib = Array.from(Array(ni), (_, i) => Array.from(Array(6), (_, b) => K(6 + i, b)))
-        let Kii_inv: number[][] = []
-        if (ni > 0) {
-            const inv = inverse(Array.from(Array(ni), (_, i) => Array.from(Array(ni), (_, j) => K(6 + i, 6 + j))))
-            if (!inv) return null
-            Kii_inv = inv
+    // Matrix A (n × n, lokal) auf die Elementfreiheitsgrade: Endteil über transU, innere Freiheitsgrade direkt
+    private auf_element(A: number[][], faktor: number, ziel: number[][]) {
+        const ni = this.nfg - 6, io = this.io
+        const ne = io                                     // 6 Knoten- und die Gelenkfreiheitsgrade
+        for (let j = 0; j < this.neqeG; j++) ziel[j].fill(0.0)
+        const h = Array.from(Array(6), () => new Array(ne).fill(0.0))          // A_bb transU
+        for (let l = 0; l < 6; l++) for (let k = 0; k < ne; k++) {
+            let s = 0.0
+            for (let m = 0; m < 6; m++) s += A[l][m] * this.transU[m][k]
+            h[l][k] = s
         }
-        const K6 = Array.from(Array(6), () => new Array(6).fill(0.0))
-        for (let a = 0; a < 6; a++) {
-            for (let b = 0; b < 6; b++) {
-                let s = K(a, b)
-                for (let i = 0; i < ni; i++) {
-                    const kai = K(a, 6 + i)
-                    if (kai === 0) continue
-                    for (let j = 0; j < ni; j++) s -= kai * Kii_inv[i][j] * Kib[j][b]
-                }
-                K6[a][b] = s
+        for (let j = 0; j < ne; j++) {
+            for (let k = 0; k < ne; k++) {
+                let s = 0.0
+                for (let l = 0; l < 6; l++) s += this.transU[l][j] * h[l][k]
+                ziel[j][k] = faktor * s
+            }
+            for (let i = 0; i < ni; i++) {
+                let s = 0.0
+                for (let l = 0; l < 6; l++) s += this.transU[l][j] * A[l][6 + i]
+                ziel[j][io + i] = ziel[io + i][j] = faktor * s
             }
         }
-        return { N, K6, Kii_inv, Kib }
+        for (let i = 0; i < ni; i++) for (let k = 0; k < ni; k++) ziel[io + i][io + k] = faktor * A[6 + i][6 + k]
     }
 
-    // Kondensation für die Normalkraft N einstellen; ändert sie sich, die Elementlasten neu kondensieren
-    private setze_kondensation(N: number) {
-        if (this.akt.N === N) return
-        this.akt = N === 0.0 ? this.kond0 : (this.kondensiere(N) ?? this.kond0)
-        for (let ie = 0; ie < neloads; ie++) {
-            if (eload[ie].element === this.ielem && eload[ie].art !== 8) this.berechneElementlasten(ie)
+    // lokaler Vektor r (n) -> Elementfreiheitsgrade
+    private vektor_auf_element(r: number[], ziel: number[]) {
+        for (let j = 0; j < this.io; j++) {
+            let s = 0.0
+            for (let k = 0; k < 6; k++) s += this.transU[k][j] * r[k]
+            ziel[j] = s
         }
+        for (let i = 0; i < this.nfg - 6; i++) ziel[this.io + i] = r[6 + i]
     }
 
     //---------------------------------------------------------------------------------------------
-    // Th. II. O.: K0 + N G kondensiert statt estm + N ksig (der Timoshenko-Stab transformiert und addiert die Federgelenke)
+    // Th. I. O.: K0, Th. II. O.: K0 + N G; Federgelenke wie beim Timoshenko-Stab (b hat innen keine Einträge)
     berechneElementsteifigkeitsmatrix(theorie: number) {
-        this.setze_kondensation(theorie === 0 ? 0.0 : this.normalkraft)
-        const estm = this.estm
-        this.estm = this.akt.K6
-        super.berechneElementsteifigkeitsmatrix(0)
-        this.estm = estm
-    }
-
-    // K_σ für α_cr: Sekante der kondensierten Matrix zwischen 0 und α N
-    berechneElementsteifigkeitsmatrix_Ksig() {
-        const Na = this.alpha_ksig * this.normalkraft
-        const k = Na < 0.0 && !P_delta ? this.kondensiere(Na) : null
-        for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) {
-            this.ksig[a][b] = k ? (k.K6[a][b] - this.kond0.K6[a][b]) / Na : this.ksig0[a][b]
+        const N = theorie === 0 ? 0.0 : this.normalkraft
+        if (N !== this.N_K) {
+            this.K = N === 0.0 ? this.K0 : this.K0.map((r, a) => r.map((v, b) => v + N * this.G[a][b]))
+            this.N_K = N
         }
-        super.berechneElementsteifigkeitsmatrix_Ksig()
+        for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) this.estmL2[a][b] = this.K[a][b]   // Knotenverformungen
+        this.auf_element(this.K, 1.0, this.estiffG)
+        for (const f of this.gelenkfedern) {
+            const cT = this.feder_tangente(f, f.s)
+            f.cT = cT
+            for (let j = 0; j < this.neqeG; j++) {
+                if (f.b[j] === 0.0) continue
+                for (let k = 0; k < this.neqeG; k++) this.estiffG[j][k] += cT * f.b[j] * f.b[k]
+            }
+        }
     }
 
-    reset_element(): void {
-        super.reset_element()
-        this.fi_vor.fill(0.0)
-        this.alpha_ksig = 1.0
+    // K_σ für α_cr: −N G über alle Freiheitsgrade
+    berechneElementsteifigkeitsmatrix_Ksig() {
+        this.auf_element(this.G, -this.normalkraft, this.estiff_sig)
     }
 
     //---------------------------------------------------------------------------------------------
-    // voller Lastvektor f (n) -> lokaler Elementlastvektor re (6, Vorzeichen wie Timoshenko-Stab: K u + re = F),
-    // innerer Anteil wird für die Verformungen im Stab gemerkt
-    private kondensiere_last(f: number[], re: number[]) {
-        const ni = this.nfg - 6, k = this.akt
-        const h = new Array(ni).fill(0.0)                 // Kii⁻¹ f_i
-        for (let i = 0; i < ni; i++) for (let j = 0; j < ni; j++) h[i] += k.Kii_inv[i][j] * f[6 + j]
-        for (let a = 0; a < 6; a++) {
-            let s = f[a]
-            for (let i = 0; i < ni; i++) s -= k.Kib[i][a] * h[i]        // K_bi = K_ibᵀ
-            re[a] = -s
-        }
-    }
-
+    // voller Lastvektor f (n) -> re = −f (Vorzeichen wie Timoshenko-Stab: K u + re = F), lokal am Stabende (6) und auf
+    // den Elementfreiheitsgraden (el_r, innen direkt)
     private lastvektor_setzen(ieload: number, f: number[]) {
-        this.kondensiere_last(f, eload[ieload].re)
-        this.f_innen.set(ieload, f.slice(6))
+        const r = f.map((v) => -v)
+        for (let a = 0; a < 6; a++) eload[ieload].re[a] = r[a]
+        this.vektor_auf_element(r, eload[ieload].el_r)
         eload[ieload].C1 = eload[ieload].C2 = 0.0
         eload[ieload].CwP = eload[ieload].CphiP = eload[ieload].CwM = eload[ieload].CphiM = 0.0
     }
+
 
     // lokale Streckenlast (px längs, pz quer) am Anfang und Ende des Teilelements, wie im Timoshenko-Stab
     private streckenlast_lokal(ieload: number): [number, number, number, number] | null {
@@ -313,7 +273,17 @@ export class CSchichtStab extends CTimoshenko_beam {
     berechneElementlasten(ieload: number) {
 
         const art = eload[ieload].art
-        if (art === 8 || art === 9 || art === 10) { super.berechneElementlasten(ieload); return }   // 9, 10: in cad_rechnen abgewiesen
+        if (art === 8) {                         // Knotenverformung: re = K d0, innen K_ib d0
+            super.berechneElementlasten(ieload)
+            const d0 = eload[ieload].dispL0
+            for (let i = 0; i < this.nfg - 6; i++) {
+                let s = 0.0
+                for (let k = 0; k < 6; k++) s += this.K[6 + i][k] * d0[k]
+                eload[ieload].el_r[this.io + i] = s
+            }
+            return
+        }
+        if (art === 9 || art === 10) { super.berechneElementlasten(ieload); return }   // in cad_rechnen abgewiesen
 
         const L = this.sl, n = this.nfg
         const f = new Array(n).fill(0.0)
@@ -350,49 +320,29 @@ export class CSchichtStab extends CTimoshenko_beam {
         }
 
         this.lastvektor_setzen(ieload, f)
-
-        for (let j = 0; j < this.neqeG; j++) {
-            let sum = 0.0
-            for (let k = 0; k < 6; k++) sum += this.transU[k][j] * eload[ieload].re[k]
-            eload[ieload].el_r[j] = sum
-        }
     }
 
     //---------------------------------------------------------------------------------------------
-    // alle Freiheitsgrade (Rand und innen) eines Lastfalls aus den Randverformungen und den Lasten
-    // Th. I. O.: ctx.edisp ohne, Th. II. O.: mit den vorgegebenen Knotenverformungen (Faktor der Kombination)
+    // alle Freiheitsgrade (Rand und innen) im Lastfall bzw. in der Kombination des Kontexts; Th. I. O.: ctx.edisp ohne,
+    // Th. II. O.: mit den vorgegebenen Knotenverformungen
     private freiheitsgrade(ctx: any): number[] {
-        const ielem = ctx.ielem, iLastf = ctx.iLastf
-        const theorie1 = THIIO_flag === 0 && matprop_flag === 0
-        const k: TKond = ctx.kond ?? this.akt
         const d = ctx.edisp.slice(0, 6)
-        const ni = this.nfg - 6
-        const fi = new Array(ni).fill(0.0)
-        for (let ie = 0; ie < neloads; ie++) {
-            const l = eload[ie]
-            if (l.element !== ielem) continue
-            let f = 1.0
-            if (theorie1) {
-                if (l.lf - 1 !== iLastf) continue
-                if (l.art === 8) { for (let i = 0; i < 6; i++) d[i] += l.dispL0[i]; continue }
-            } else {
-                f = kombiTabelle[iLastf]?.[l.lf - 1] ?? 0.0
-                if (f === 0.0 || l.art === 8) continue
+        if (THIIO_flag === 0 && matprop_flag === 0) {
+            for (let ie = 0; ie < neloads; ie++) {
+                const l = eload[ie]
+                if (l.element === ctx.ielem && l.lf - 1 === ctx.iLastf && l.art === 8) for (let i = 0; i < 6; i++) d[i] += l.dispL0[i]
             }
-            const g = this.f_innen.get(ie)
-            if (g) for (let i = 0; i < ni; i++) fi[i] += f * g[i]
         }
-        if (!theorie1 && ctx.fi_vor) for (let i = 0; i < ni; i++) fi[i] += ctx.fi_vor[i]
-        const r = fi.slice()
-        for (let i = 0; i < ni; i++) for (let b = 0; b < 6; b++) r[i] -= k.Kib[i][b] * d[b]
-        const di = new Array(ni).fill(0.0)
-        for (let i = 0; i < ni; i++) for (let j = 0; j < ni; j++) di[i] += k.Kii_inv[i][j] * r[j]
-        return [...d, ...di]
+        return [...d, ...(ctx.innen ?? new Array(this.nfg - 6).fill(0.0))]
+    }
+
+    sg_kontext(ielem: number, iLastf: number): any {
+        return Object.assign(super.sg_kontext(ielem, iLastf), { innen: this.u.slice(this.io, this.io + this.nfg - 6) })
     }
 
     //---------------------------------------------------------------------------------------------
     // Th. II. O.: Ersatzlasten aus Schiefstellung (Knotenverformungen u, Eigenform skaliert) und Stabvorverformung:
-    // r = N G d0 mit d0 = Endwerte der Vorverformung (die Parabel liegt im Raum der Hermite-Funktionen), kondensiert
+    // r = N G d0 mit d0 = Endwerte der Vorverformung (die Parabel liegt im Raum der Hermite-Funktionen), innen direkt
     berechneElementlasten_Vorverformung(Fe: number[], u: number[], ikomb: number) {
         for (let i = 0; i < 6; i++) {
             let s = 0.0
@@ -411,26 +361,16 @@ export class CSchichtStab extends CTimoshenko_beam {
             d0[2] += phi - 4.0 * v.w0m / L; d0[5] += phi + 4.0 * v.w0m / L
         }
         const n = this.nfg, N = this.normalkraft
-        const f = new Array(n).fill(0.0)               // Last (wie Elementlasten): −N G d0
+        const r = new Array(n).fill(0.0)
         for (let a = 0; a < n; a++) {
             let s = 0.0
             for (let b = 0; b < 6; b++) s += this.G[a][b] * d0[b]
-            f[a] = -N * s
+            r[a] = N * s
         }
-        const FeL = new Array(6).fill(0.0)
-        this.kondensiere_last(f, FeL)
-        this.fi_vor = f.slice(6)
-        for (let i = 0; i < this.neqeG; i++) {
-            let s = 0.0
-            for (let j = 0; j < 6; j++) s += this.transU[j][i] * FeL[j]
-            this.Fe[i] = Fe[i] = s
-        }
+        this.vektor_auf_element(r, this.Fe)
+        for (let j = 0; j < this.neqeG; j++) Fe[j] = this.Fe[j]
     }
 
-    sg_kontext(ielem: number, iLastf: number): any {
-        const theorie1 = THIIO_flag === 0 && matprop_flag === 0
-        return Object.assign(super.sg_kontext(ielem, iLastf), { kond: this.akt, fi_vor: theorie1 ? null : this.fi_vor.slice() })
-    }
 
     sg_wert(ctx: any, x: number, iteil: number, xPrev: number): any {
         const theorie1 = THIIO_flag === 0 && matprop_flag === 0

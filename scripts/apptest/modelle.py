@@ -1134,6 +1134,12 @@ st["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall"
                     "multiSelected": False, "typ": 2, "To": 100.0, "Tu": 100.0})
 m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35o_schicht_temperatur_stahl.d2beam")
 
+# t35p: wie g mit Momentengelenk am Stabende (Gelenkfreiheitsgrad vor den inneren Freiheitsgraden), Schichtenstab 3,
+#   beidseitig eingespannt, q = 10 kN/m: Einspannmoment links −q L²/8 = −45 kNm, w(x) wie Kragträger mit Stütze
+m = schicht_modell("t35p", 6, wichte=0)
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, gelenk=(0, 0, 0, 0, 0, 1)); m.schicht(st)
+m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1)); m.save("t35p_schicht_gelenk.d2beam")
+
 # t35h: Bettung ist beim Schichtenstab noch abgewiesen (Meldung statt Rechnung; Th. II. O. seit Stufe 3a erlaubt)
 m = schicht_modell("t35h", 4, wichte=0); m.d["THIIO_flag"] = "1"
 a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, k0=1000); m.schicht(st)

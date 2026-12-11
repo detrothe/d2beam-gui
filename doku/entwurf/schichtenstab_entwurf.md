@@ -64,8 +64,8 @@ Bei einer Trapezlast ist die exakte Biegelinie ein Polynom 5. Grades und die exa
 **Innere Ansätze hierarchisch (Vorschlag):** Statt innerer Knoten Blasenfunktionen, die an den Stabenden
 verschwinden: für $u$ integrierte Legendre-Polynome $\int P_{k-1}$ ($k = 2 \ldots p+1$), für $w$ $\xi^2(1-\xi)^2
 P_{k}$ ($k = 0 \ldots p-2$), dazu die Hermite-Funktionen für $w$, $\varphi$ an den Enden. Vorteile: gut konditioniert,
-die Ansätze 1 bis 4 sind ineinander enthalten, und die inneren Freiheitsgrade lassen sich je Segment statisch
-kondensieren. Die Funktionen werden mit sympy erzeugt und geprüft.
+die Ansätze 1 bis 4 sind ineinander enthalten. Die inneren Freiheitsgrade bleiben wie in s3d als eigene Gleichungen
+erhalten (nicht kondensieren, Festlegung vom 11. Dezember 2026). Die Funktionen werden mit sympy erzeugt und geprüft.
 
 ## Numerische Integration entlang des Stabes
 
@@ -742,8 +742,9 @@ Damit Modell 3 später nur ergänzt werden muss:
      `CTimoshenko_beam` und ersetzt nur Steifigkeit, Lastvektoren und den Verformungsverlauf. Gelenke, Federgelenke,
      starre Enden, Kombinationen, Umhüllende, Extremwerte und PDF laufen damit über den Timoshenko-Stab; $N$, $V$, $M$
      im Stab aus dem Gleichgewicht. Ansätze, Fasern (Beton mit Simpson je Schicht, Stahl mit $(E_s - E_c) A_s$),
-     Bezugsachse und Integrationspunkte in `schicht_rechnen.ts`; innere Freiheitsgrade statisch kondensiert, für
-     $u$, $w$ wieder zurückgerechnet. **Statt Segmenten im Element** wird der Stab an den Grenzen der
+     Bezugsachse und Integrationspunkte in `schicht_rechnen.ts`. Die inneren Freiheitsgrade sind seit dem
+     11. Dezember 2026 eigene Gleichungen im Gesamtsystem (`incr_neq` hinter den Gelenkfreiheitsgraden, ohne
+     Transformation, Hook `anzahl_innere_fg` im Timoshenko-Stab); vorher waren sie statisch kondensiert. **Statt Segmenten im Element** wird der Stab an den Grenzen der
      Bewehrungszuordnungen in Teilelemente geteilt (wie bei Teilstreckenlasten); je Teilelement ist die Bewehrung
      konstant. Die Bezugsachse (leerer offset) ist der ideelle Schwerpunkt aus Beton und durchgehender Bewehrung,
      gerade vom Stabanfang zum Stabende. Lasten: Streckenlasten aller Arten konsistent, Temperatur über
@@ -768,23 +769,20 @@ Damit Modell 3 später nur ergänzt werden muss:
    - **Umgesetzt (11. Dezember 2026): Stufe 3a, Art A.** Geometrische Matrix $\mathbf G = \int w_a' w_b'\,dx$ über
      alle Ansatzfunktionen, auch die inneren (Gauss mit 8 Punkten, exakt). Die Steifigkeit ist $\mathbf K_0 + N\mathbf G$ mit
      der konstanten Druckkraft $N = (N_a + N_e)/2 \le 0$ des Teilelements (Zug versteift nicht, wie beim
-     Timoshenko-Stab). **Die inneren Freiheitsgrade werden mit $\mathbf K_0 + N\mathbf G$ kondensiert**, also abhängig
-     von $N$; ebenso die Elementlasten und die Ersatzlasten aus Schiefstellung und Stabvorverformung
-     ($-N\mathbf G\,\mathbf d_0$, die Parabel liegt im Raum der Hermite-Funktionen). Mit der Kondensation nur über
-     $\mathbf K_0$ würden die inneren Funktionen nichts bringen: Sie sind zu den Hermite-Funktionen „$\kappa$-orthogonal“, das
-     Element wäre beim Knicken nur so gut wie der kubische Ansatz (Euler 2 mit einem Element $12\,EI/L^2$ statt
-     $\pi^2 EI/L^2$, +22 %). Für $\alpha_{cr}$ ist $\mathbf K_\sigma$ die Sekante $(\mathbf K(\alpha N) - \mathbf K(0))/(\alpha N)$
-     der kondensierten Matrix; `eigenwertberechnung` (rechnen.ts) iteriert $\alpha$ mit dem Sekantenverfahren auf
-     $g(\alpha) = \lambda_1(\alpha) - \alpha$, bis der erste Eigenwert zu seiner Sekante passt (3 bis 5 Eigenwertlösungen;
-     die höheren Eigenwerte gelten für die Sekante des ersten und sind Näherungen). Das ergibt genau den Eigenwert
-     des nicht kondensierten Elements: Euler 2 mit einem Element Schichtenstab 4 $1{,}000\,002\,P_{cr}$, Schichtenstab 2/3
-     $1{,}0006\,P_{cr}$; Schichtenstab 1 hat keine inneren $w$-Funktionen und ist gleich dem schubstarren
-     Timoshenko-Stab. Im Stab: $M(x) = M_I(x) - N_a\,(w_G(x) - w_G(0)) + \int_0^x p_x(s)\,(w_G(x) - w_G(s))\,ds$ mit dem
-     Verlauf $w$ aus den Ansätzen (mit den inneren Freiheitsgraden) plus Schiefstellung (Hermite) und
-     Stabvorverformung; $N_b$, $V_b$ mit $w_G'$. P-Δ: $\mathbf G$ nur aus der Sehnendrehung. Temperatur in Spannungen und
-     Tabellen bei Th. II. O. mit dem Faktor der Kombination. Tests: App-Test t38a–f (Euler 1 und 2, Kragstütze mit
-     $H$, Gleichlast, Vorverformung, Schiefstellung aus der Eigenform, jeweils gegen die geschlossene Lösung, dazu
-     Timoshenko-Zwillinge), t35h prüft nur noch die Bettung. Noch abgewiesen: Dynamik (Stufe 3b), Art B (mit Stufe 4).
+     Timoshenko-Stab), $\mathbf K_\sigma = -N\mathbf G$ über alle Freiheitsgrade, das Knickeigenwertproblem bleibt linear.
+     Weil die inneren Freiheitsgrade im System stehen, wirken sie auch beim Knicken voll mit: Euler 2 mit einem
+     Element Schichtenstab 4 $1{,}000\,002\,P_{cr}$, Schichtenstab 2/3 $1{,}0006\,P_{cr}$. Schichtenstab 1 hat keine inneren
+     $w$-Funktionen und ist gleich dem schubstarren Timoshenko-Stab (eine statische Kondensation nur über $\mathbf K_0$
+     hätte für alle Ansätze dasselbe ergeben: die inneren $w$-Funktionen sind zu den Hermite-Funktionen
+     „$\kappa$-orthogonal“, Euler 2 mit einem Element $12\,EI/L^2$ statt $\pi^2 EI/L^2$). Ersatzlasten aus Schiefstellung und
+     Stabvorverformung $N\mathbf G\,\mathbf d_0$ auch auf die inneren Gleichungen (die Parabel liegt im Raum der
+     Hermite-Funktionen), vorgegebene Knotenverformungen mit $\mathbf K_{ib}\,\mathbf d_0$. Im Stab:
+     $M(x) = M_I(x) - N_a\,(w_G(x) - w_G(0)) + \int_0^x p_x(s)\,(w_G(x) - w_G(s))\,ds$ mit dem Verlauf $w$ aus den Ansätzen
+     (mit den inneren Freiheitsgraden) plus Schiefstellung (Hermite) und Stabvorverformung; $N_b$, $V_b$ mit $w_G'$.
+     P-Δ: $\mathbf G$ nur aus der Sehnendrehung. Temperatur in Spannungen und Tabellen bei Th. II. O. mit dem Faktor der
+     Kombination. Tests: App-Test t38a–f (Euler 1 und 2, Kragstütze mit $H$, Gleichlast, Vorverformung, Schiefstellung
+     aus der Eigenform, jeweils gegen die geschlossene Lösung, dazu Timoshenko-Zwillinge), t35p (Momentengelenk vor den
+     inneren Freiheitsgraden), t35h prüft nur noch die Bettung. Noch abgewiesen: Dynamik (Stufe 3b), Art B (mit Stufe 4).
 4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
    - **Begonnen am 10. Dezember 2026: Kennlinien und Zustand II als Nachlauf.** `schicht_material.ts`:
      Beton nach EC 2 3.1.5 auf Druck ($f_{cm}$, $\varepsilon_{c1}$, $k = 1{,}05\,E_{cm}\varepsilon_{c1}/f_{cm}$, über

@@ -1367,6 +1367,11 @@ PRUEFUNGEN.append(('t35m_schicht_spannungen', 'PDF: Anzahl Tabellen Schichtspann
                    lambda z: float(sum(1 for r in pdf_teil(z) if 'Schichtspannungen' in r))))
 PRUEFUNGEN.append(('t35m_schicht_spannungen', 'PDF: Stahlspannung Feldmitte in den Tabellen [N/mm²]', 16.85 + 16.85 + 8.42, 0.02,
                    lambda z: sum(zahl(r.split()[-2]) for r in pdf_teil(z) if 'Stahl unten' in r)))
+# t35p: Momentengelenk am Ende, Einspannung links: M(0) = −q L²/8, w(x) = q x² (3 L² − 5 L x + 2 x²)/(48 EI)
+PRUEFUNGEN.append(('t35p_schicht_gelenk', 'Schichtenstab mit Momentengelenk: M Einspannung [kNm]', -45.0, 0.01,
+                   lambda z: zeile_bei(schnittgroessen(z), 0.0)[3]))
+PRUEFUNGEN.append(('t35p_schicht_gelenk', 'Schichtenstab mit Momentengelenk: w Feldmitte [mm]', 10 * 9 * (108 - 90 + 18) / (48 * 178200) * 1000,
+                   0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]))
 for _t in ('Bettung ist beim Schichtenstab noch nicht möglich',):
     PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'Meldung: ' + _t, 1.0, 0.0,
                        lambda z, t=_t: 1.0 if any(t in x for x in z) else 0.0))
