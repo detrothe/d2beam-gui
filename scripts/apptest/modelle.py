@@ -1325,4 +1325,24 @@ st["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall"
                     "multiSelected": False, "typ": 2, "To": 0.0, "Tu": 20.0})
 m.save("t40f_schicht_nl_temperatur.d2beam")
 
+# t41: gemischte Formulierung (Normalkraft als eigenes Feld, Weg (b)) gegen das Weggrößenelement (Weg (a), Modell-Feld
+#      apptest.schicht_formulierung = "weg"): Einfeldträger wie t40d mit Normalkraft N = −300 kN (Längslast am
+#      verschieblichen Lager); Sollwert w Mitte = ∫ κ(M(x), N) m̄(x) dx. Toleranz der Kräfte 1e-10 (an der gemerkten
+#      Risskante hat die Kennlinie einen Knick, der Newton läuft dort nur linear)
+def nl_einfeld_N(name, typ, nTeil, N, form=None):
+    m = schicht_modell(name, typ, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
+    m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
+    a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, nTeil=nTeil); m.schicht(st)
+    m.streckenlast(st, 1, 1, 30.0, 30.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+    if N: m.knotenlast(b, 1, N, 0.0, 0.0)
+    m.d["kombination_nl"] = [knl(n=6)]
+    if form: m.d["apptest"] = {"schicht_formulierung": form}
+    return m
+for _f, _k in ((None, "b"), ("weg", "a")):
+    for _typ, _nt, _t in ((7, 2, "s4_2"), (7, 6, "s4_6")):
+        nl_einfeld_N(f"t41{_k}_N_{_t}", _typ, _nt, -300.0, _f).save(f"t41{_k}_schicht_nl_N_{_t}.d2beam")
+    nl_einfeld_N(f"t41{_k}_0_s1_12", 4, 12, 0.0, _f).save(f"t41{_k}_schicht_nl_0_s1_12.d2beam")
+
 print("Modelle geschrieben")

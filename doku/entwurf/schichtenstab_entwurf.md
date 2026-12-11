@@ -845,11 +845,44 @@ Damit Modell 3 später nur ergänzt werden muss:
      Schichtenstab 4 mit 2/6/12/24 Elementen 11,769/11,828/11,782/11,773, Schichtenstab 1 mit 12/24/48 Elementen
      11,788/11,809/11,776, also etwa $O(h)$ und bis 1 % zu steif oder zu weich: $\kappa$ springt an der Risskante
      mitten im Element, und das $N = 0$ wird nur im Mittel erfüllt (siehe „Normalkraft bei stark gerissenem
-     Querschnitt“). Nächster Schritt dazu: gemischte Formulierung (b) mit $\bar N$ (Entscheidung 8) zum Vergleich.
+     Querschnitt“). Nächster Schritt dazu: gemischte Formulierung (b) mit $\bar N$ (Entscheidung 8) zum Vergleich (umgesetzt, siehe unten).
      Tests: App-Test t40a (Beton ohne Zug: $\kappa_{II}$ geschlossen), t40b (C30/37, $\kappa$ aus dem Querschnitt),
      t40c (Laststeigerung bis zur Traglast, $\lambda_u = M_{max}$ der $M$-$\kappa$-Linie), t40d (Einfeldträger, ±1,2 %),
      t40e (Zuggurt, 4 Ø 20), t40f (Temperatur am statisch bestimmten Kragarm spannungsfrei, Stahl mit $\alpha_T$ des
      Betons). Offen: Gedächtnis für Druckversagen und Stahlplastizität, gemischte Formulierung, Art B.
+   - **Umgesetzt (11. Dezember 2026): gemischte Formulierung (b), jetzt Voreinstellung.** Die Normalkraft ist ein
+     eigenes Feld $N(x) = \sum_i n_i P_i(x)$ vom Grad $p$ (Legendre-Polynome, so viele wie $u'$ Freiheiten hat, höchstens
+     so viele wie Integrationspunkte). In jedem Integrationspunkt folgt $\varepsilon_0$ aus $N_{QS}(\varepsilon_0, \kappa) = N$,
+     $\kappa = -w''$ aus den Ansätzen. Verträglichkeit schwach: $\int P_i\,(u' - \varepsilon_0)\,dx = 0$. Gleichgewicht
+     $\mathbf F = \int (\mathbf B_u N + \mathbf B_\kappa M)\,dx$. **Abweichend vom Vorschlag oben bleiben die inneren
+     $u$-Freiheitsgrade:** ihre Gleichungen erzwingen zusammen mit den Lasten den Verlauf von $N$ (ohne Längslast konstant,
+     mit $p_x$ der passende Polynomverlauf), und der Lastfaktor der Laststeigerung wirkt darüber von selbst; $N$ braucht
+     keinen eigenen Lastanteil. Die $n_i$ werden im Element bestimmt (Newton über $n_i$ und die $\varepsilon_0$ der
+     Integrationspunkte zugleich, bei Hin und Her an einem Knick mit halbem Schritt; wenn das nicht reicht, vom Start aus
+     robust: $\varepsilon_0$ je Integrationspunkt mit Einschluss, Newton über $n_i$ mit Schrittweitenhalbierung, dann
+     nachschärfen) und herauskondensiert: mit der Querschnittstangente $[k_{11}, k_{12}; k_{12}, k_{22}]$ ist
+     $\mathbf H = \int \mathbf P\mathbf P^T/k_{11}\,dx$, $\mathbf G = \int \mathbf P\,(\mathbf B_u + k_{12}/k_{11}\,\mathbf B_\kappa)^T dx$
+     und $\mathbf K = \mathbf G^T\mathbf H^{-1}\mathbf G + \int \mathbf B_\kappa (k_{22} - k_{12}^2/k_{11}) \mathbf B_\kappa^T dx$
+     (konsistent, mit Differenzen nachgeprüft). Bei linearem Material ist $N = EA\,u' - ES\,\kappa$ ein Polynom vom
+     Grad $p$, dann ist (b) gleich (a).
+     **Sprung beim Reißen:** Springt der Stahl auf den Zuggurt, wenn der Beton an der Lage reißt, springt auch $N$ bei
+     festem $\kappa$; dann gibt es zu manchem $N$ kein $\varepsilon_0$. Der Einschluss endet am Sprung; dort wird der Riss auf
+     der gerissenen Seite gemerkt (Versuchsgedächtnis), danach ist $N$ stetig. Im Weggrößenelement gibt es dieses Problem
+     nicht, weil $\varepsilon_0$ vorgegeben ist.
+     **Ergebnis:** Normalkraft in den Integrationspunkten (Einfeldträger 6 m, $q$ = 30 kN/m, Endzustand): (a) mit
+     Schichtenstab 4 und 2 Elementen $N = 0 \pm 20$ kN (die Stahlzugkraft ist rund 270 kN), mit $N$ = −300 kN
+     −318 … −282 kN, mit 6 Elementen −305 … −295 kN, Schichtenstab 1 mit 12 Elementen bis +15 kN im Element mit der
+     Risskante; (b) überall genau $N$. Die Durchbiegung ändert sich dagegen kaum: $N = 0$: (a) 11,77/11,83/11,79 mm,
+     (b) 11,78/11,84/11,79 mm (Soll 11,716); $N$ = −300 kN: (a) 6,25/6,43 mm, (b) 6,27/6,48 mm (Soll 6,384). Der
+     Fehler in $w$ kommt also vom Sprung von $\kappa$ an der Risskante innerhalb der Elemente, nicht von $N$. Was (b)
+     verbessert, ist der Zustand im Querschnitt (Risstiefe, Stahlspannung) in den Integrationspunkten. Konvergenz: an
+     der gerade gemerkten Risskante hat die Kennlinie einen Knick (Weiterreißen mit, Schließen ohne den Anteil der
+     Risskante), der Newton läuft dort in beiden Formulierungen nur linear; mit der strengen Toleranz der App-Tests
+     ($10^{-12}$) braucht (b) bis 45 Iterationen (a: bis 27), mit den Voreinstellungen deutlich weniger. Rechenzeit (b)
+     etwa 1,2- bis 2-mal (a). Beim Erstriss mit Druckkraft (Schichtenstab 1, 12 Elemente, $N$ = −300 kN) bleiben beide
+     Formulierungen bei $\lambda \approx 0{,}6$ hängen (Sprung der $M$-$\kappa$-Linie unter Laststeuerung).
+     Umschalten für Vergleiche: `schicht_optionen.formulierung` ('gemischt' | 'weg'), im App-Test über das Modell-Feld
+     `apptest.schicht_formulierung`. Tests: t40a–f mit (b), t41a/b (a) und (b) mit $N$ = −300 kN und $N = 0$.
 5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.
 6. **Verbund:** V1 (Zuggurtmodell) mit Modell 3, V2 (Schlupf am Stabende als Federgelenk).
 

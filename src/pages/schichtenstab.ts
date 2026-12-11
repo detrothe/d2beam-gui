@@ -16,11 +16,14 @@
 // (auch die inneren), Steifigkeit K0 + N G mit der konstanten Druckkraft N des Teilelements (Zug versteift nicht, wie
 // beim Timoshenko-Stab); K_σ = −N G über alle Freiheitsgrade, das Knickeigenwertproblem bleibt damit linear.
 //
-// Nichtlineares Material (Stufe 4b, „Materialeigenschaften nichtlinear“, Th. I. O.): Weggrößenelement wie s3d (Weg (a)
-// im Entwurf, Abschnitt „Normalkraft bei stark gerissenem Querschnitt“): ε0 = u', κ = −w'' aus den Ansätzen, in jedem
-// Integrationspunkt Schnittgrößen und Tangente des Querschnitts aus den Kennlinien (querschnitt_antwort), innere
-// Kräfte ∫ Bᵀ (N, M) dx und Tangente ∫ Bᵀ D_T B dx für den Newton in nonlinear() (Laststeigerung, Wegsteuerung).
-// Temperatur über die mechanische Dehnung im Querschnitt. Noch ohne Gedächtnis (Entlastung auf derselben Kennlinie).
+// Nichtlineares Material (Stufe 4b, „Materialeigenschaften nichtlinear“, Th. I. O.): in jedem Integrationspunkt
+// Schnittgrößen und Tangente des Querschnitts aus den Kennlinien (querschnitt_antwort, mit Rissgedächtnis), innere
+// Kräfte und Tangente für den Newton in nonlinear() (Laststeigerung, Wegsteuerung). Zwei Formulierungen (Entwurf,
+// Abschnitt „Normalkraft bei stark gerissenem Querschnitt“), schicht_optionen.formulierung:
+//   gemischt (Weg (b), Voreinstellung): Normalkraft als eigenes Feld vom Grad p, ε0 aus N_QS(ε0, κ) = N, Verträglichkeit
+//     ∫ P_i (u' − ε0) dx = 0, im Element gelöst und herauskondensiert (nl_gemischt); N ist im Gleichgewicht
+//   weg (Weg (a), wie s3d): ε0 = u', κ = −w'' aus den Ansätzen (nl_weg)
+// Temperatur über die mechanische Dehnung im Querschnitt.
 //
 // Dynamik (Stufe 3b): konsistente Massenmatrix aus dem Bruttoquerschnitt Beton (Wichte des Schichtenquerschnitts,
 // g = 10 m/s²) über alle Ansatzfunktionen: ρA N_a N_b für u-u und w-w; mit Drehträgheit aus u(z) = u0 − z w' dazu
@@ -42,7 +45,33 @@ import { msg } from '@lit/localize';
 
 // Anzeige der Spannungen im Schichtenstab: gerissen = Nachlauf mit den nichtlinearen Kennlinien (Stufe 4, Beton mit
 // Riss und Druckparabel, Stahl bilinear) für die Schnittgrößen der linearen Rechnung (Bedienfeld „Zustand II“)
-export const schicht_optionen = { gerissen: false }
+// formulierung: nichtlineares Material im Element, 'gemischt' (Normalkraft als eigenes Feld, Weg (b) im Entwurf) oder
+// 'weg' (reines Weggrößenelement wie s3d, Weg (a), zum Vergleich; App-Test: Modell-Feld apptest.schicht_formulierung)
+export const schicht_optionen = { gerissen: false, formulierung: 'gemischt' as 'gemischt' | 'weg' }
+
+// Legendre-Polynom P_i(t), t in [−1, 1] (Basis des Normalkraftfeldes)
+function legendre_p(i: number, t: number): number {
+    let p0 = 1.0, p1 = t
+    if (i === 0) return p0
+    for (let k = 2; k <= i; k++) { const p2 = ((2 * k - 1) * t * p1 - (k - 1) * p0) / k; p0 = p1; p1 = p2 }
+    return p1
+}
+
+// kleines symmetrisches Gleichungssystem A x = b (Gauss ohne Pivotsuche, A positiv definit)
+function loese_klein(A: number[][], b: number[]): number[] {
+    const n = b.length, M = A.map((r, i) => [...r, b[i]])
+    for (let k = 0; k < n; k++) for (let i = k + 1; i < n; i++) {
+        const f = M[i][k] / M[k][k]
+        for (let j = k; j <= n; j++) M[i][j] -= f * M[k][j]
+    }
+    const x = new Array(n).fill(0.0)
+    for (let i = n - 1; i >= 0; i--) {
+        let t = M[i][n]
+        for (let j = i + 1; j < n; j++) t -= M[i][j] * x[j]
+        x[i] = t / M[i][i]
+    }
+    return x
+}
 
 const GAUSS_LAST = integrationspunkte(0, 8);   // Lasten: Polynome bis Grad 15 exakt
 
@@ -63,6 +92,13 @@ export class CSchichtStab extends CTimoshenko_beam {
     private KT: number[][] | null = null              // Tangente (n × n) im zuletzt berechneten Zustand
     private Fint: number[] = []                       // innere Kräfte ∫ Bᵀ (N, M) dx (n)
     zustand_ip: TFaserZustaende[] = []                // Zustände der Integrationspunkte
+    // gemischte Formulierung: Koeffizienten des Normalkraftfeldes und ε0 der Integrationspunkte (Startwerte der
+    // nächsten Auswertung), dazu der Stand des letzten bestätigten Schritts
+    private n_koef: number[] = []
+    private eps_ip: number[] = []
+    private n_koef_best: number[] = []
+    private eps_ip_best: number[] = []
+    N_ip: number[] = []                               // Normalkraft in den Integrationspunkten [kN] (Ausgabe, Test)
 
     anzahl_innere_fg(): number { return 2 * this.sd.p - 1 }     // p für u, p − 1 für w
 
@@ -295,6 +331,12 @@ export class CSchichtStab extends CTimoshenko_beam {
     // innere Kräfte, Tangente und Zustände der Integrationspunkte zu den lokalen Freiheitsgraden d, Temperatur aus der
     // Kombination lf (Index ab 0, −1 = keine)
     private nl_auswerten(d: number[], lf: number) {
+        if (schicht_optionen.formulierung === 'gemischt') this.nl_gemischt(d, lf)
+        else this.nl_weg(d, lf)
+    }
+
+    // Weg (a): ε0 = u', κ = −w'' aus den Ansätzen
+    private nl_weg(d: number[], lf: number) {
         const n = this.nfg, L = this.sl
         const [To, Tu] = lf >= 0 ? this.temperatur(lf) : [0, 0]
         const F = new Array(n).fill(0.0)
@@ -313,6 +355,7 @@ export class CSchichtStab extends CTimoshenko_beam {
             for (let a = 0; a < n; a++) { e0 += Be[a] * d[a]; ka += Bk[a] * d[a] }
             const r = querschnitt_antwort(this.sd, this.sd.xa + xi * (this.sd.xe - this.sd.xa), e0, ka, To, Tu, this.mat_ip[g])
             zst.push(r.zst)
+            this.N_ip[g] = r.N
             for (let a = 0; a < n; a++) {
                 F[a] += wg * (Be[a] * r.N + Bk[a] * r.M)
                 const sa = r.EA * Be[a] + r.ES * Bk[a], ma = r.ES * Be[a] + r.EI * Bk[a]
@@ -323,6 +366,181 @@ export class CSchichtStab extends CTimoshenko_beam {
         this.Fint = F
         this.KT = K
         this.zustand_ip = zst
+    }
+
+    // Weg (b), gemischt: die Normalkraft ist ein eigenes Feld N(x) = Σ n_i P_i vom Grad p (wie u'), ε0 folgt in jedem
+    // Integrationspunkt aus N_QS(ε0, κ) = N(x), κ = −w'' aus den Ansätzen. Verträglichkeit schwach:
+    // ∫ P_i (u' − ε0) dx = 0. Gleichgewicht: F = ∫ (B_u N + B_κ M) dx, die inneren u-Gleichungen erzwingen mit den
+    // Lasten den Verlauf von N (ohne Längslast konstant). Die Koeffizienten n_i werden im Element bestimmt (Newton
+    // über n und die ε0 der Integrationspunkte) und herauskondensiert; linearisiert mit der Querschnittstangente
+    // [k11, k12; k12, k22]: dε0 = (dN − k12 dκ)/k11, dM = k12/k11 dN + (k22 − k12²/k11) dκ, damit
+    // H dn = G dd mit H = ∫ P Pᵀ/k11, G = ∫ P (B_u + k12/k11 B_κ)ᵀ und K = Gᵀ H⁻¹ G + ∫ B_κ k̄22 B_κᵀ.
+    // Bei linearem Material ist N = EA u' − ES κ ein Polynom vom Grad p, also dasselbe wie Weg (a).
+    private nl_gemischt(d: number[], lf: number) {
+        const n = this.nfg, L = this.sl
+        const [To, Tu] = lf >= 0 ? this.temperatur(lf) : [0, 0]
+        const ip = integrationspunkte(this.sd.int_art, this.sd.n_int)
+        const ng = ip.xi.length
+        const np = Math.min(this.sd.p + 1, ng)          // Grad des Normalkraftfeldes höchstens wie die Integration erlaubt
+        if (this.mat_ip.length !== ng) {
+            const zg = zuggurte(this.sd)
+            this.mat_ip = ip.xi.map(() => material_nichtlinear(this.sd, true, zg))
+        }
+        const wg: number[] = [], x: number[] = [], P: number[][] = [], Be: number[][] = [], Bk: number[][] = []
+        const eu: number[] = [], ka: number[] = []
+        for (let g = 0; g < ng; g++) {
+            const xi = ip.xi[g]
+            wg.push(ip.w[g] * L)
+            x.push(this.sd.xa + xi * (this.sd.xe - this.sd.xa))
+            P.push(Array.from({ length: np }, (_, i) => legendre_p(i, 2 * xi - 1)))
+            Be.push(this.ansatz.map((f) => f.u ? p_wert(f.d1, xi) / L : 0.0))
+            Bk.push(this.ansatz.map((f) => f.u ? 0.0 : -p_wert(f.d2, xi) / (L * L)))
+            let e = 0.0, k = 0.0
+            for (let a = 0; a < n; a++) { e += Be[g][a] * d[a]; k += Bk[g][a] * d[a] }
+            eu.push(e); ka.push(k)
+        }
+        if (this.eps_ip.length !== ng || this.n_koef.length !== np) { this.eps_ip = eu.slice(); this.n_koef = new Array(np).fill(0.0) }
+        const eps = this.eps_ip, nk = this.n_koef
+        const N_von = (g: number) => { let t = 0.0; for (let i = 0; i < np; i++) t += nk[i] * P[g][i]; return t }
+        type TAntwort = ReturnType<typeof querschnitt_antwort>
+        // Tangente des Querschnitts: mit dem Anteil der Risskante, wenn sie positiv definit bleibt, sonst gefiltert;
+        // k11 nicht unter einen kleinen Ersatzwert
+        const tangente = (q: TAntwort) => {
+            const t = q.roh.EA > 0 && q.roh.EA * q.roh.EI - q.roh.ES * q.roh.ES > 0 ? q.roh : q
+            return { EA: Math.max(t.EA, 1e-6 * k_ref), ES: t.ES, EI: t.EI }
+        }
+        const antwort = (g: number, e: number, merken = false) =>
+            querschnitt_antwort(this.sd, x[g], e, ka[g], To, Tu, this.mat_ip[g], merken)
+        const k_ref = Math.max(this.ideell.EA * 1000, 1e-12)            // Bezug der Toleranzen [kN]
+        const tolN = 1e-17 * k_ref, tolc = 1e-13 * L
+        // ε0 im Integrationspunkt g zu N_QS(ε0, κ_g) = Nz: Newton mit Einschluss (Halbieren, wenn der Schritt das
+        // Intervall verlässt oder die Tangente nicht positiv ist; N wächst mit ε0, abgesehen vom Druckversagen)
+        const loese_eps = (g: number, Nz: number) => {
+            let e = eps[g], lo = -Infinity, hi = Infinity, schritt = 1e-4, gemerkt = false
+            let a: TAntwort = antwort(g, e)
+            for (let k = 0; k < 100; k++) {
+                const f = a.N - Nz
+                if (Math.abs(f) <= tolN) break
+                if (f < 0) lo = e; else hi = e
+                let en = a.roh.EA > 0 ? e - f / a.roh.EA : a.EA > 0 ? e - f / a.EA : NaN
+                if (!(en > lo && en < hi)) {
+                    if (Number.isFinite(lo) && Number.isFinite(hi)) en = (lo + hi) / 2
+                    else { en = e + (f < 0 ? schritt : -schritt); schritt *= 2 }
+                }
+                if (en === e || hi - lo <= 1e-14 * Math.max(Math.abs(e), 1e-3)) {
+                    // N springt über Nz (der Beton reißt an einer Lage, der Stahl springt auf den Zuggurt): auf der
+                    // gerissenen Seite den Riss merken, dann ist N stetig; sonst Ende (keine Lösung)
+                    if (gemerkt) break
+                    gemerkt = true
+                    e = hi; lo = -Infinity; hi = Infinity
+                    a = antwort(g, e, true)
+                    continue
+                }
+                e = en
+                a = antwort(g, e)
+            }
+            eps[g] = e
+            return a
+        }
+        let r: TAntwort[] = []
+        const k11 = new Array(ng).fill(0.0)
+        // alle ε0 zum Normalkraftfeld nk, Rest der Verträglichkeit c_i = ∫ P_i (u' − ε0) dx
+        const zu_feld = () => {
+            r = x.map((_, g) => loese_eps(g, N_von(g)))
+            for (let g = 0; g < ng; g++) k11[g] = tangente(r[g]).EA
+            const c = new Array(np).fill(0.0)
+            for (let g = 0; g < ng; g++) for (let i = 0; i < np; i++) c[i] += wg[g] * P[g][i] * (eu[g] - eps[g])
+            return c
+        }
+        const norm = (c: number[]) => Math.sqrt(c.reduce((t, v) => t + v * v, 0.0))
+        const H_aus = () => {
+            const H = Array.from(Array(np), () => new Array(np).fill(0.0))
+            for (let g = 0; g < ng; g++) for (let i = 0; i < np; i++)
+                for (let j = 0; j < np; j++) H[i][j] += wg[g] * P[g][i] * P[g][j] / k11[g]
+            return H
+        }
+        // 1. Newton über nk und alle ε0 zugleich (schnell, meist wenige Schritte); mindestens ein Schritt, sonst
+        // bleibt eine kleine Änderung von d ohne Wirkung
+        const nk_start = nk.slice(), eps_start = eps.slice()
+        const newton = (n_max: number) => {
+        let fertig = false, rest_alt = Infinity
+        for (let it = 0; it < n_max && !fertig; it++) {
+            r = x.map((_, g) => antwort(g, eps[g]))
+            for (let g = 0; g < ng; g++) k11[g] = tangente(r[g]).EA
+            const rg = r.map((q, g) => q.N - N_von(g))
+            const c = new Array(np).fill(0.0)
+            for (let g = 0; g < ng; g++) for (let i = 0; i < np; i++) c[i] += wg[g] * P[g][i] * (eu[g] - eps[g])
+            fertig = rg.every((v) => Math.abs(v) <= tolN) && c.every((v) => Math.abs(v) <= tolc)
+            // an einem Knick der Kennlinie springt der Newton hin und her: dann den Schritt halbieren
+            const rest = Math.max(...rg.map(Math.abs)) / tolN + Math.max(...c.map(Math.abs)) / tolc
+            const t = rest < rest_alt ? 1.0 : 0.5
+            rest_alt = rest
+            const b = c.slice()
+            for (let g = 0; g < ng; g++) for (let i = 0; i < np; i++) b[i] += wg[g] * P[g][i] * rg[g] / k11[g]
+            const dn = loese_klein(H_aus(), b)
+            for (let i = 0; i < np; i++) nk[i] += t * dn[i]
+            for (let g = 0; g < ng; g++) {
+                let s = 0.0
+                for (let i = 0; i < np; i++) s += P[g][i] * dn[i]
+                eps[g] += t * (s - rg[g]) / k11[g]
+            }
+        }
+        return fertig
+        }
+        const fertig = newton(20)
+        // 2. sonst (Kennlinie stark gekrümmt, Druckversagen) vom Start aus robust: ε0 je Integrationspunkt mit
+        // Einschluss, Newton über nk mit dc/dn = −H, Schritt halbieren, solange der Rest nicht kleiner wird
+        if (!fertig) {
+            for (let i = 0; i < np; i++) nk[i] = nk_start[i]
+            for (let g = 0; g < ng; g++) eps[g] = eps_start[g]
+            let c = zu_feld()
+            for (let it = 0; it < 50; it++) {
+                const c0 = norm(c)
+                if (c0 <= tolc) break
+                const dn = loese_klein(H_aus(), c)
+                const nk0 = nk.slice(), eps0 = eps.slice()
+                let t = 1.0, besser = false
+                for (let ls = 0; ls < 12 && !besser; ls++) {
+                    for (let i = 0; i < np; i++) nk[i] = nk0[i] + t * dn[i]
+                    c = zu_feld()
+                    besser = norm(c) < c0
+                    if (!besser) { for (let g = 0; g < ng; g++) eps[g] = eps0[g]; t /= 2 }
+                }
+                if (!besser) { for (let i = 0; i < np; i++) nk[i] = nk0[i]; c = zu_feld(); break }
+            }
+            newton(10)                                   // nachschärfen (der Einschluss endet oft etwas vor der Toleranz)
+        }
+        r = x.map((_, g) => antwort(g, eps[g], true))                  // Endzustand, Risse merken
+        const F = new Array(n).fill(0.0)
+        const K = Array.from(Array(n), () => new Array(n).fill(0.0))
+        const H = Array.from(Array(np), () => new Array(np).fill(0.0))
+        const G = Array.from(Array(np), () => new Array(n).fill(0.0))
+        for (let g = 0; g < ng; g++) {
+            const t = tangente(r[g])
+            k11[g] = t.EA
+            const Ng = N_von(g), Mg = r[g].M, e12 = t.ES / t.EA, k22 = t.EI - t.ES * e12
+            this.N_ip[g] = Ng
+            for (let a = 0; a < n; a++) {
+                F[a] += wg[g] * (Be[g][a] * Ng + Bk[g][a] * Mg)
+                if (Bk[g][a] !== 0.0) for (let b = 0; b < n; b++) K[a][b] += wg[g] * k22 * Bk[g][a] * Bk[g][b]
+            }
+            for (let i = 0; i < np; i++) {
+                for (let j = 0; j < np; j++) H[i][j] += wg[g] * P[g][i] * P[g][j] / k11[g]
+                for (let a = 0; a < n; a++) G[i][a] += wg[g] * P[g][i] * (Be[g][a] + e12 * Bk[g][a])
+            }
+        }
+        // Gᵀ H⁻¹ G spaltenweise
+        for (let b = 0; b < n; b++) {
+            const y = loese_klein(H, G.map((zeile) => zeile[b]))
+            for (let a = 0; a < n; a++) {
+                let t = 0.0
+                for (let i = 0; i < np; i++) t += G[i][a] * y[i]
+                K[a][b] += t
+            }
+        }
+        this.Fint = F
+        this.KT = K
+        this.zustand_ip = r.map((q) => q.zst)
     }
 
     // Kräfte aus den Verformungen: nichtlinear über die Querschnitte. Die Temperatur steckt dann schon in den
@@ -349,15 +567,18 @@ export class CSchichtStab extends CTimoshenko_beam {
         super.reset_element()
         this.KT = null
         this.mat_ip = []                                   // Gedächtnis zurücksetzen (Beginn einer Kombination)
+        this.n_koef = []; this.eps_ip = []; this.n_koef_best = []; this.eps_ip_best = []
     }
 
     // Laststeigerung: Schritt konvergiert bzw. verworfen (Gedächtnis der Integrationspunkte)
     bestaetigen_schritt(): void {
         super.bestaetigen_schritt()
         for (const m of this.mat_ip) m.bestaetigen?.()
+        this.n_koef_best = this.n_koef.slice(); this.eps_ip_best = this.eps_ip.slice()
     }
     schritt_verwerfen(): void {
         for (const m of this.mat_ip) m.verwerfen?.()
+        this.n_koef = this.n_koef_best.slice(); this.eps_ip = this.eps_ip_best.slice()
     }
 
     wirkt_linear(): boolean { return !this.nl && super.wirkt_linear() }

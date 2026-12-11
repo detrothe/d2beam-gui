@@ -1529,9 +1529,9 @@ def _nm(eo, k):                       # eo: Dehnung Oberkante, k: Krümmung [1/m
     return (N + ds * _ZG["As"]) * 1000, (M + ds * _ZG["As"] * 0.55) * 1000
 _zr_von = lambda As: (1800 * 30 + (200000 / 33000 - 1) * As * 55) / (1800 + (200000 / 33000 - 1) * As) / 100   # ideelle Achse [m], As [cm²]
 _zr = _zr_von(10)
-def _loese(M, start=(0.0, 0.0)):      # M um die Bezugsachse, N = 0: (eo, k); Newton mit Schrittweitenhalbierung
+def _loese(M, start=(0.0, 0.0), N0=0.0):   # M um die Bezugsachse, Normalkraft N0: (eo, k); Newton mit Schrittweitenhalbierung
     def res(eo, k):
-        N, Mo = _nm(eo, k); return N, Mo - _zr * N
+        N, Mo = _nm(eo, k); return N - N0, Mo - _zr * N
     eo, k = start
     N, Mr = res(eo, k)
     for _ in range(100):
@@ -1556,7 +1556,7 @@ def _loese(M, start=(0.0, 0.0)):      # M um die Bezugsachse, N = 0: (eo, k); Ne
             break
         eo += lam * d1; k += lam * d2; N, Mr = Nn, Mn
     if start == (0.0, 0.0):              # über dem Rissmoment: vom gerissenen Zustand aus (Krümmung deutlich größer)
-        return _loese(M, (-0.0005, 0.004))
+        return _loese(M, (-0.0005, 0.004), N0)
     raise ValueError('t37a: Querschnitt ohne Lösung')
 def sp_wert(zeilen, x, spalte):
     for r in zeilen:
@@ -1745,7 +1745,7 @@ def _w_arbeitssatz(n=300):
     return s * 1000
 _wd = _w_arbeitssatz()
 for _name, _kn in (('t40d_schicht_nl_einfeld_s4_2', '3'), ('t40d_schicht_nl_einfeld_s4_6', '5'), ('t40d_schicht_nl_einfeld_s1_12', '8')):
-    PRUEFUNGEN.append((_name, f'Schichtenstab nichtlinear: Einfeldträger w Mitte = ∫ κ m̄ dx [mm] (Weggrößenelement, ±1,2 %)', _wd, 0.012 * _wd,
+    PRUEFUNGEN.append((_name, f'Schichtenstab nichtlinear: Einfeldträger w Mitte = ∫ κ m̄ dx [mm] (gemischt, ±1,2 %)', _wd, 0.012 * _wd,
                        lambda z, kn=_kn: zahl(next(r for r in tabelle(z, 'Knotenverformungen') if r[0] == kn)[2])))
 
 # t40e: Zuggurt (4 Ø 20) wie t37b, M = 150 kNm; t40f: Temperatur spannungsfrei, κ = α ΔT/h
@@ -1758,6 +1758,20 @@ for _name, _text, _soll, _tol, _f in (
         ('t40f_schicht_nl_temperatur', 'Temperatur unten +20 K: w Ende = −α ΔT/h L²/2 [mm]', -1e-5 * 20 / 0.6 * 4500, 0.002, lambda z: _kv(z, 2)),
         ('t40f_schicht_nl_temperatur', 'Temperatur: spannungsfrei, Einspannmoment [kNm]', 0.0, 0.001, lambda z: zahl(tabelle(z, 'Lagerreaktionen')[0][3]))):
     PRUEFUNGEN.append((_name, 'Schichtenstab nichtlinear: ' + _text, _soll, _tol, _f))
+
+# t41: gemischte Formulierung (b) und Weggrößenelement (a), Einfeldträger wie t40d mit N = −300 kN bzw. N = 0
+def _w_arbeitssatz_N(N0, n=300):
+    s = 0.0
+    for i in range(n):
+        x = (i + 0.5) * 3 / n
+        s += _loese(15 * x * (6 - x), N0=N0)[1] * x * 3 / n
+    return s * 1000
+_wN = _w_arbeitssatz_N(-300.0)
+for _f, _t in (('a', 'Weggrößenelement'), ('b', 'gemischt')):
+    for _v, _kn, _soll, _tol in (('N_s4_2', '3', _wN, 0.025), ('N_s4_6', '5', _wN, 0.025), ('0_s1_12', '8', _wd, 0.012)):
+        PRUEFUNGEN.append((f't41{_f}_schicht_nl_{_v}', f'Schichtenstab nichtlinear, {_t}: Einfeldträger ' +
+                           ('N = −300 kN' if _v[0] == 'N' else 'N = 0') + f': w Mitte = ∫ κ(M, N) m̄ dx [mm] (±{_tol * 100:.1f} %)'.replace('.', ','),
+                           _soll, _tol * _soll, lambda z, kn=_kn: zahl(next(r for r in tabelle(z, 'Knotenverformungen') if r[0] == kn)[2])))
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

@@ -279,7 +279,7 @@ export interface TFaserZustaende { riss: boolean; versagt: boolean; fliesst: boo
 // Temperatur To, Tu (nichtlineare Systemrechnung, Stufe 4): Schnittgrößen N [kN], M [kNm] um die Bezugsachse,
 // Tangente EA, ES, EI [kN, kNm, kNm²] und die Zustände der Fasern
 export function querschnitt_antwort(sd: TSchichtElement, x: number, eps0: number, kappa: number, To: number, Tu: number,
-    mat: TSchichtMaterial): { N: number; M: number; EA: number; ES: number; EI: number; zst: TFaserZustaende } {
+    mat: TSchichtMaterial, merken = true): { N: number; M: number; EA: number; ES: number; EI: number; roh: { EA: number; ES: number; EI: number }; zst: TFaserZustaende } {
     const q = zustand_geometrie(sd, x, To, Tu)
     q.eps0 = eps0; q.kappa = kappa
     const zst: TFaserZustaende = { riss: false, versagt: false, fliesst: false, bruch: false }
@@ -289,13 +289,17 @@ export function querschnitt_antwort(sd: TSchichtElement, x: number, eps0: number
     // definit wäre (kurz nach dem Reißen, die M-κ-Linie fällt), bleibt er weg, sonst findet der Newton den Sprung
     // auf den ansteigenden Ast nicht
     const sp = mat.sprung_tangente?.(q)
+    // Tangente mit dem Anteil der Risskante, ungefiltert (gemischte Formulierung: dort wird nur gebraucht, dass k11 und
+    // k22 − k12²/k11 positiv sind)
+    const roh = sp ? { EA: (r.EA + sp.EA) * 1000, ES: (r.ES + sp.ES) * 1000, EI: (r.EI + sp.EI) * 1000 }
+        : { EA: r.EA * 1000, ES: r.ES * 1000, EI: r.EI * 1000 }
     if (sp) {
         const EA = r.EA + sp.EA, ES = r.ES + sp.ES, EI = r.EI + sp.EI
         const det0 = r.EA * r.EI - r.ES * r.ES
         if (EA > 0 && EA * EI - ES * ES > 0.05 * det0) { r.EA = EA; r.ES = ES; r.EI = EI }
     }
-    mat.zustand_merken?.(q)
-    return { N: r.N * 1000, M: r.M * 1000, EA: r.EA * 1000, ES: r.ES * 1000, EI: r.EI * 1000, zst }
+    if (merken) mat.zustand_merken?.(q)
+    return { N: r.N * 1000, M: r.M * 1000, EA: r.EA * 1000, ES: r.ES * 1000, EI: r.EI * 1000, roh, zst }
 }
 
 // Dehnung am Rand z eines Stücks, ein klein wenig zur Mitte zm hin (am Sprung der Kennlinie gilt die Seite des Stücks)
