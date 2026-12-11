@@ -1134,7 +1134,7 @@ st["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall"
                     "multiSelected": False, "typ": 2, "To": 100.0, "Tu": 100.0})
 m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35o_schicht_temperatur_stahl.d2beam")
 
-# t35h: Th. II. O. und Bettung sind beim Schichtenstab noch abgewiesen (Meldungen statt Rechnung)
+# t35h: Bettung ist beim Schichtenstab noch abgewiesen (Meldung statt Rechnung; Th. II. O. seit Stufe 3a erlaubt)
 m = schicht_modell("t35h", 4, wichte=0); m.d["THIIO_flag"] = "1"
 a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, k0=1000); m.schicht(st)
 m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35h_schicht_abgewiesen.d2beam")
@@ -1186,5 +1186,54 @@ a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st)
 m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, -200.0, 0.0, -260.0)
 m.d["apptest"] = {"zustand2": True, "sp": [[1, 1.5]]}
 m.save("t37c_schicht_zuggurt_risszone.d2beam")
+
+# t38: Schichtenstab Th. II. O. Art A (Stufe 3a), Rechteck 30/60, Ec = 33000 MN/m², EI = 178200 kNm², ohne Eigengewicht,
+#   Kombination K1 = 1,0 · LF 1; K_σ aus N an den Teilelementen, innere Freiheitsgrade mit K0 + N G kondensiert
+#   a) Euler 2 (gelenkig), L = 6 m, P = 10000 kN, Schichtenstab 4, ein Element: α_cr = π² EI/(L² P) (Sekantenverfahren)
+#   b) wie a, Schichtenstab 1, vier Elemente, und b_ts) Timoshenko-Zwilling (EI gleich, schubstarr): gleiches α_cr
+#   c) Euler 1 (Kragstütze), L = 3 m, P = 10000 kN, H = 50 kN, Schichtenstab 3, ein Element:
+#      α_cr = π² EI/(4 L² P), M_Fuß = H tan(kL)/k, w_Kopf = H/P (tan(kL)/k − L)
+#   d) gelenkig, L = 6 m, P = 10000 kN, q = 20 kN/m, Schichtenstab 4, ein Element:
+#      M_Mitte = q/k² (sec(kL/2) − 1), w_Mitte = q/(k⁴ EI) (sec(kL/2) − 1) − q L²/(8 k² EI)
+#   e) gelenkig, L = 6 m, P = 10000 kN, Stabvorverformung Parabel mit Stich 20 mm, Schichtenstab 3, zwei Elemente:
+#      M_Mitte = 8 EI e0/L² (sec(kL/2) − 1)
+#   f) Kragstütze wie c mit Schiefstellung aus der Eigenform (Kopf 30 mm), Schichtenstab 3 mit Bewehrung unten,
+#      zwei Elemente; f_ts) Timoshenko-Zwilling mit den ideellen Werten, 8 Elemente (Vergleich)
+def th2_schicht(name, typ, L, nTeil=1, bew=(), kragarm=False):
+    m = schicht_modell(name, typ, None, bew, wichte=0, kombis=[["K1", "1.0"]])
+    m.d["THIIO_flag"] = "1"; m.d["neigv"] = 1; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(0, -L)      # senkrechte Stütze, Fuß a unten
+    st = m.stab(a, b, nTeil=nTeil); m.schicht(st)
+    m.lager(a, (1, 1, 1) if kragarm else (1, 1, 0))
+    if not kragarm: m.lager(b, (1, 0, 0))
+    return m, a, b, st
+
+def th2_timo(name, L, nTeil, I_cm4, kragarm=False):
+    # Rechteck h = 60 cm mit der Breite zu I (die App rechnet A und I aus h und b)
+    bb = I_cm4 * 12 / 60 ** 3
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1.0"]])
+    m.d["qswerte"] = [["t", "mat-1", 33000, I_cm4, bb * 60, 60, bb, 1, 0, 0, 0.3, 30, 1e-05, 0, 0, 0, 0, 0, 1]]
+    m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(0, -L)
+    st = m.stab(a, b, nTeil=nTeil)
+    m.lager(a, (1, 1, 1) if kragarm else (1, 1, 0))
+    if not kragarm: m.lager(b, (1, 0, 0))
+    return m, a, b, st
+
+m, a, b, st = th2_schicht("t38a", 7, 6.0); m.knotenlast(b, 1, 0.0, 10000.0); m.save("t38a_schicht_th2_euler2.d2beam")
+m, a, b, st = th2_schicht("t38b", 4, 6.0, nTeil=4); m.knotenlast(b, 1, 0.0, 10000.0); m.save("t38b_schicht_th2_euler2_sst1.d2beam")
+m, a, b, st = th2_timo("t38b_ts", 6.0, 4, 540000); m.knotenlast(b, 1, 0.0, 10000.0); m.save("t38b_ts_th2_euler2_timoshenko.d2beam")
+m, a, b, st = th2_schicht("t38c", 6, 3.0, kragarm=True); m.knotenlast(b, 1, 50.0, 10000.0); m.save("t38c_schicht_th2_kragstuetze.d2beam")
+m, a, b, st = th2_schicht("t38d", 7, 6.0); m.knotenlast(b, 1, 0.0, 10000.0); m.streckenlast(st, 1, 3, 20.0, 20.0)
+m.save("t38d_schicht_th2_gleichlast.d2beam")
+m, a, b, st = th2_schicht("t38e", 6, 6.0, nTeil=2); m.knotenlast(b, 1, 0.0, 10000.0); m.vorverformung(st, 1, 0.0, 20.0, 0.0)
+m.save("t38e_schicht_th2_vorverformung.d2beam")
+m, a, b, st = th2_schicht("t38f", 6, 3.0, nTeil=2, bew=(("unten", 0, -1),), kragarm=True)
+m.knotenlast(b, 1, 50.0, 10000.0); m.d["maxU_node_ID"] = "2"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "30"
+m.save("t38f_schicht_th2_schiefstellung.d2beam")
+# ideell (t35c): z_s = 30,684 cm, I_i = 570764 cm⁴ (A im Zwilling anders, nur die Längsverkürzung weicht ab)
+m, a, b, st = th2_timo("t38f_ts", 3.0, 8, 570764, kragarm=True)
+m.knotenlast(b, 1, 50.0, 10000.0); m.d["maxU_node_ID"] = "2"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "30"
+m.save("t38f_ts_th2_schiefstellung_timoshenko.d2beam")
 
 print("Modelle geschrieben")

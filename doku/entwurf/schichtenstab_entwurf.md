@@ -709,7 +709,7 @@ das Stabwerkmodell.
 | Funktion | Stufe 2 (linear) |
 |---|---|
 | Kombinationen, Umhüllende, Extremwerte | wie beim Timoshenko-Stab über die Schnittgrößen |
-| Th. II. O., $\alpha_{cr}$ | Stufe 3, zwei Arten (siehe oben), $\mathbf K_\sigma$ immer getrennt |
+| Th. II. O., $\alpha_{cr}$ | Stufe 3, zwei Arten (siehe oben), $\mathbf K_\sigma$ immer getrennt; Art A umgesetzt (3a) |
 | Eigenwerte, Dynamik, Zeitverlauf linear | Stufe 3 (konsistente Masse aus `mass1.f90`) |
 | Bauphasen (Stäbe ein-/ausbauen) | sollte über die allgemeinen Element-Methoden laufen; prüfen |
 | Kriechen nach Stufe 6b | **nicht** für Schichtenstäbe → Fehlermeldung; später schichtweise neu |
@@ -765,6 +765,26 @@ Damit Modell 3 später nur ergänzt werden muss:
      den Schichtgrenzen, Stahl je Lage) an Anfang, Mitte, Ende und an der Stelle des betragsgrößten Moments, je
      Lastfall und Kombination (`ausgabe_schicht.ts`).
 3. **Th. II. O. und Dynamik:** $\mathbf K_\sigma$ getrennt, Art A (linearisiert, $\alpha_{cr}$) und Art B (von Kármán), Knicklasten, Masse, Eigenformen, Zeitverlauf linear.
+   - **Umgesetzt (11. Dezember 2026): Stufe 3a, Art A.** Geometrische Matrix $\mathbf G = \int w_a' w_b'\,dx$ über
+     alle Ansatzfunktionen, auch die inneren (Gauss mit 8 Punkten, exakt). Die Steifigkeit ist $\mathbf K_0 + N\mathbf G$ mit
+     der konstanten Druckkraft $N = (N_a + N_e)/2 \le 0$ des Teilelements (Zug versteift nicht, wie beim
+     Timoshenko-Stab). **Die inneren Freiheitsgrade werden mit $\mathbf K_0 + N\mathbf G$ kondensiert**, also abhängig
+     von $N$; ebenso die Elementlasten und die Ersatzlasten aus Schiefstellung und Stabvorverformung
+     ($-N\mathbf G\,\mathbf d_0$, die Parabel liegt im Raum der Hermite-Funktionen). Mit der Kondensation nur über
+     $\mathbf K_0$ würden die inneren Funktionen nichts bringen: Sie sind zu den Hermite-Funktionen „$\kappa$-orthogonal“, das
+     Element wäre beim Knicken nur so gut wie der kubische Ansatz (Euler 2 mit einem Element $12\,EI/L^2$ statt
+     $\pi^2 EI/L^2$, +22 %). Für $\alpha_{cr}$ ist $\mathbf K_\sigma$ die Sekante $(\mathbf K(\alpha N) - \mathbf K(0))/(\alpha N)$
+     der kondensierten Matrix; `eigenwertberechnung` (rechnen.ts) iteriert $\alpha$ mit dem Sekantenverfahren auf
+     $g(\alpha) = \lambda_1(\alpha) - \alpha$, bis der erste Eigenwert zu seiner Sekante passt (3 bis 5 Eigenwertlösungen;
+     die höheren Eigenwerte gelten für die Sekante des ersten und sind Näherungen). Das ergibt genau den Eigenwert
+     des nicht kondensierten Elements: Euler 2 mit einem Element Schichtenstab 4 $1{,}000\,002\,P_{cr}$, Schichtenstab 2/3
+     $1{,}0006\,P_{cr}$; Schichtenstab 1 hat keine inneren $w$-Funktionen und ist gleich dem schubstarren
+     Timoshenko-Stab. Im Stab: $M(x) = M_I(x) - N_a\,(w_G(x) - w_G(0)) + \int_0^x p_x(s)\,(w_G(x) - w_G(s))\,ds$ mit dem
+     Verlauf $w$ aus den Ansätzen (mit den inneren Freiheitsgraden) plus Schiefstellung (Hermite) und
+     Stabvorverformung; $N_b$, $V_b$ mit $w_G'$. P-Δ: $\mathbf G$ nur aus der Sehnendrehung. Temperatur in Spannungen und
+     Tabellen bei Th. II. O. mit dem Faktor der Kombination. Tests: App-Test t38a–f (Euler 1 und 2, Kragstütze mit
+     $H$, Gleichlast, Vorverformung, Schiefstellung aus der Eigenform, jeweils gegen die geschlossene Lösung, dazu
+     Timoshenko-Zwillinge), t35h prüft nur noch die Bettung. Noch abgewiesen: Dynamik (Stufe 3b), Art B (mit Stufe 4).
 4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
    - **Begonnen am 10. Dezember 2026: Kennlinien und Zustand II als Nachlauf.** `schicht_material.ts`:
      Beton nach EC 2 3.1.5 auf Druck ($f_{cm}$, $\varepsilon_{c1}$, $k = 1{,}05\,E_{cm}\varepsilon_{c1}/f_{cm}$, über

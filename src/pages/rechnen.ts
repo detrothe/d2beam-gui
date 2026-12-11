@@ -4162,6 +4162,15 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
 
         let i: number, j: number, ielem: number
 
+        // Schichtenstab (Th. II. O. Art A): K_σ ist die Sekante der kondensierten Matrix bei α N. α wird mit dem
+        // Sekantenverfahren auf g(α) = λ1(α) − α iteriert, bis der erste Eigenwert zu seiner Sekante passt
+        const sekante = el.some((e: any, ie: number) => ie < nelemTotal && e.isActive && typeof e.alpha_ksig === 'number' && e.normalkraft < 0.0)
+        let a_alt = NaN, g_alt = NaN, a_sek = 1.0
+        let omega_ptr = 0, eigenform_ptr = 0, kstiff_ptr = 0, kstiff_sig_ptr = 0, status = 0
+        let omega_array = new Float64Array(0), eigenform_array = new Float64Array(0)
+
+        for (let it_sek = 0; ; it_sek++) {
+
         for (i = 0; i < neq; i++) stiff[i].fill(0.0);
         for (i = 0; i < neq; i++) stiff_sig[i].fill(0.0);
 
@@ -4213,7 +4222,7 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         }
         //console.log("kstiff_array",kstiff_array)
 
-        let kstiff_ptr = Module._malloc(kstiff_array.length * bytes_8);
+        kstiff_ptr = Module._malloc(kstiff_array.length * bytes_8);
         Module.HEAPF64.set(kstiff_array, kstiff_ptr / bytes_8);
 
         let kstiff_sig_array = new Float64Array(neq * neq);
@@ -4224,13 +4233,13 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
                 k++;
             }
         }
-        let kstiff_sig_ptr = Module._malloc(kstiff_sig_array.length * bytes_8);
+        kstiff_sig_ptr = Module._malloc(kstiff_sig_array.length * bytes_8);
         Module.HEAPF64.set(kstiff_sig_array, kstiff_sig_ptr / bytes_8);
 
-        let eigenform_ptr = Module._malloc(neq * neigv * bytes_8);
-        let omega_ptr = Module._malloc(neigv * bytes_8);
+        eigenform_ptr = Module._malloc(neq * neigv * bytes_8);
+        omega_ptr = Module._malloc(neigv * bytes_8);
 
-        let status = 0;
+        status = 0;
         //console.log("eig_solver",eig_solver)
         if (eig_solver === 0) {
             console.log("c_gsl_eigenwert")
@@ -4243,12 +4252,30 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
             status = arpack_iteration(kstiff_ptr, kstiff_sig_ptr, omega_ptr, eigenform_ptr, neq, neigv, niter_neigv);
         }
 
+        omega_array = new Float64Array(Module.HEAPF64.buffer, omega_ptr, neigv);
+        eigenform_array = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * neigv);
+
+        if (!sekante || status !== 0 || it_sek >= 15) break
+        const lam = omega_array[0] ** 2, g = lam - a_sek
+        if (!(lam > 0.0) || !isFinite(lam) || Math.abs(g) <= 1e-7 * lam) break
+        let a_neu = (it_sek === 0 || g === g_alt) ? lam : a_sek - g * (a_sek - a_alt) / (g - g_alt)
+        if (!(a_neu > 0.0) || !isFinite(a_neu)) a_neu = lam
+        a_alt = a_sek; g_alt = g; a_sek = a_neu
+        for (ielem = 0; ielem < nelemTotal; ielem++) if (typeof (el[ielem] as any).alpha_ksig === 'number') (el[ielem] as any).alpha_ksig = a_sek
+
+        Module._free(kstiff_ptr);
+        Module._free(kstiff_sig_ptr);
+        Module._free(eigenform_ptr);
+        Module._free(omega_ptr);
+        }   // Sekantenverfahren
+
+        for (ielem = 0; ielem < nelemTotal; ielem++) if (typeof (el[ielem] as any).alpha_ksig === 'number') (el[ielem] as any).alpha_ksig = 1.0
+
         write(msg("Status der Eigenwertberechnung =") + " " + status)
         if (status !== 0) keineKonvergenzErreicht_eigv = true
 
         //c_simvektoriteration(kstiff_ptr, kstiff_sig_ptr, omega_ptr, eigenform_ptr, neq, neigv);
 
-        let omega_array = new Float64Array(Module.HEAPF64.buffer, omega_ptr, neigv);
         //console.log("omega", omega_array[0], omega_array[1]);
 
         for (i = 0; i < neigv; i++) {
@@ -4257,7 +4284,6 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
             alpha_cr[iKomb - 1][i] = alphaCr
         }
 
-        let eigenform_array = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * neigv);
         //console.log("eigenform_array", eigenform_array);
 
         if (flag === 0) {

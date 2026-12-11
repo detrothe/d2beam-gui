@@ -64,8 +64,8 @@ export function cad_rechnen() {
     fatal_error = false;
     anzahl_fehler_cad = 0;
 
-    // Schichtenstab (doku/entwurf/schichtenstab_entwurf.md): bisher linear nach Th. I. O., ohne Bettung, Vorspannung und
-    // Spannschloss; Querschnitt und Bewehrungszuordnungen prüfen
+    // Schichtenstab (doku/entwurf/schichtenstab_entwurf.md): bisher linear nach Th. I. O. und Th. II. O. Art A, ohne
+    // Bettung, Vorspannung und Spannschloss; Querschnitt und Bewehrungszuordnungen prüfen
     {
         let fehler_schicht = 0
         const fehler = (t: string) => { write(t); fehler_schicht++ }
@@ -87,7 +87,6 @@ export function cad_rechnen() {
             }
         }
         if (hat_schicht) {
-            if (THIIO_flag !== 0) fehler(msg('Schichtenstab: Theorie II. Ordnung kommt in einer späteren Ausbaustufe, bitte Theorie I. Ordnung wählen'))
             if (matprop_flag !== 0) fehler(msg('Schichtenstab: nichtlineare Rechnung, Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
             if (stadyn_rechnen !== 0) fehler(msg('Schichtenstab: Dynamik kommt in einer späteren Ausbaustufe'))
         }

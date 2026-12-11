@@ -1367,9 +1367,40 @@ PRUEFUNGEN.append(('t35m_schicht_spannungen', 'PDF: Anzahl Tabellen Schichtspann
                    lambda z: float(sum(1 for r in pdf_teil(z) if 'Schichtspannungen' in r))))
 PRUEFUNGEN.append(('t35m_schicht_spannungen', 'PDF: Stahlspannung Feldmitte in den Tabellen [N/mm²]', 16.85 + 16.85 + 8.42, 0.02,
                    lambda z: sum(zahl(r.split()[-2]) for r in pdf_teil(z) if 'Stahl unten' in r)))
-for _t in ('Bettung ist beim Schichtenstab noch nicht möglich', 'Theorie II. Ordnung kommt in einer späteren Ausbaustufe'):
+for _t in ('Bettung ist beim Schichtenstab noch nicht möglich',):
     PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'Meldung: ' + _t, 1.0, 0.0,
                        lambda z, t=_t: 1.0 if any(t in x for x in z) else 0.0))
+PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'keine Meldung mehr zu Th. II. O.', 0.0, 0.0,
+                   lambda z: 1.0 if any('Theorie II. Ordnung kommt' in x for x in z) else 0.0))
+
+# t38: Schichtenstab Th. II. O. Art A (Stufe 3a), EI = 178200 kNm², P = 10000 kN, k = √(P/EI)
+_EI, _P = 178200.0, 10000.0
+_k = math.sqrt(_P / _EI)
+_EIi = 33000 * 570764e-8 * 1000                          # ideell mit 10 cm² unten (t35c)
+_ki = math.sqrt(_P / _EIi)
+_ai = math.pi ** 2 * _EIi / (4 * 9 * _P)
+def _lager_M(z):
+    return zahl(tabelle(z, 'Lagerreaktionen')[0][3])
+for _name, _text, _soll, _tol, _f in (
+        ('t38a_schicht_th2_euler2', 'Euler 2, Schichtenstab 4, ein Element: α_cr = π² EI/(L² P)', math.pi ** 2 * _EI / 36 / _P, 0.006, alpha_cr_k_1 := (lambda z: alpha_cr_k(z, 1))),
+        ('t38b_schicht_th2_euler2_sst1', 'Euler 2, Schichtenstab 1, vier Elemente: α_cr', math.pi ** 2 * _EI / 36 / _P, 0.006, alpha_cr_k_1),
+        ('t38b_ts_th2_euler2_timoshenko', 'Euler 2, Timoshenko-Zwilling, vier Elemente: α_cr', math.pi ** 2 * _EI / 36 / _P, 0.006, alpha_cr_k_1),
+        ('t38c_schicht_th2_kragstuetze', 'Kragstütze: α_cr = π² EI/(4 L² P)', math.pi ** 2 * _EI / 36 / _P, 0.006, alpha_cr_k_1),
+        ('t38c_schicht_th2_kragstuetze', 'Kragstütze: M Fuß = −H tan(kL)/k [kNm]', -50 * math.tan(3 * _k) / _k, 0.01, lambda z: zeile_bei(schnittgroessen(z), 0.0)[3]),
+        ('t38c_schicht_th2_kragstuetze', 'Kragstütze: w Kopf = H/P (tan(kL)/k − L) [mm]', 50 / _P * (math.tan(3 * _k) / _k - 3) * 1000, 0.002,
+         lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]),
+        ('t38d_schicht_th2_gleichlast', 'Gleichlast: M Mitte = q/k² (sec(kL/2) − 1) [kNm]', 20 / _k ** 2 * (1 / math.cos(3 * _k) - 1), 0.01,
+         lambda z: zeile_bei(schnittgroessen(z), 3.0)[3]),
+        ('t38d_schicht_th2_gleichlast', 'Gleichlast: w Mitte [mm]', (20 / (_k ** 4 * _EI) * (1 / math.cos(3 * _k) - 1) - 20 * 36 / (8 * _k ** 2 * _EI)) * 1000,
+         0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]),
+        ('t38e_schicht_th2_vorverformung', 'Vorverformung 20 mm: M Mitte = 8 EI e0/L² (sec(kL/2) − 1) [kNm]', 8 * _EI * 0.02 / 36 * (1 / math.cos(3 * _k) - 1),
+         0.01, lambda z: sg_element(z, '1.1', 3.0)[3]),
+        ('t38f_schicht_th2_schiefstellung', 'Schiefstellung aus der Eigenform: α_cr ideell', _ai, 0.006, alpha_cr_k_1),
+        ('t38f_schicht_th2_schiefstellung', 'Schiefstellung 30 mm: M Fuß = H tan(kL)/k + P e0 α/(α − 1) [kNm]',
+         -(50 * math.tan(3 * _ki) / _ki + _P * 0.03 * _ai / (_ai - 1)), 0.15, _lager_M),
+        ('t38f_ts_th2_schiefstellung_timoshenko', 'Timoshenko-Zwilling, 8 Elemente: M Fuß [kNm]',
+         -(50 * math.tan(3 * _ki) / _ki + _P * 0.03 * _ai / (_ai - 1)), 0.15, _lager_M)):
+    PRUEFUNGEN.append((_name, 'Schichtenstab Th. II. O.: ' + _text, _soll, _tol, _f))
 
 # t36: Hauptspannungen im Schichtenstab (runner.mjs: Zeilen HS Element x k z̄ σx τ σ1 σ2 θ1[°])
 def hs_wert(zeilen, x, k, spalte):
