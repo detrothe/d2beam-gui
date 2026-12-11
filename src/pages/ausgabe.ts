@@ -2020,8 +2020,8 @@ export function modal_bericht(): { kopf: [string, string][], zeilen: string[][],
         ["m<sub>n</sub>", msg("generalisierte Masse m = φᵀ M φ (hängt von der Normierung der Eigenform ab)")],
         ["Γ<sub>x</sub>", msg("Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in x")],
         ["Γ<sub>z</sub>", msg("Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in z")],
-        ["M*<sub>x</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in x, in % der mitschwingenden Masse")],
-        ["M*<sub>z</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in z, in % der mitschwingenden Masse")],
+        ["M*<sub>x</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in x, in % der Gesamtmasse")],
+        ["M*<sub>z</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in z, in % der Gesamtmasse")],
         ["ΣM*<sub>x</sub>&nbsp;[%]", msg("Summe der effektiven modalen Massen in x bis zu dieser Eigenform")],
         ["ΣM*<sub>z</sub>&nbsp;[%]", msg("Summe der effektiven modalen Massen in z bis zu dieser Eigenform")]]
     const zeilen: string[][] = []
@@ -2035,9 +2035,14 @@ export function modal_bericht(): { kopf: [string, string][], zeilen: string[][],
         zeilen.push([myFormat(md.m[i], 3, 4, 0), G(md.Lx[i]), G(md.Lz[i]),
             myFormat(proz(md.Lx[i], md.Mtot_x), 2, 2), myFormat(proz(md.Lz[i], md.Mtot_z), 2, 2), myFormat(sum_x, 2, 2), myFormat(sum_z, 2, 2)])
     }
-    const texte = [msg('mitschwingende Masse') + ' M<sub>x</sub> = ' + myFormat(md.Mtot_x, 3, 3) + ' t, M<sub>z</sub> = ' + myFormat(md.Mtot_z, 3, 3) + ' t; '
+    const texte = [msg('Gesamtmasse') + ' M<sub>x</sub> = ' + myFormat(md.Mtot_x, 3, 3) + ' t, M<sub>z</sub> = ' + myFormat(md.Mtot_z, 3, 3) + ' t ('
+        + msg('mit allen Eigenformen erreichbar') + ' ' + myFormat(md.Mall_x, 3, 3) + ' t / ' + myFormat(md.Mall_z, 3, 3) + ' t); '
         + msg('Normierung') + ': ' + (zeitverlauf.normierung === 'max' ? msg('größte Verschiebung = 1') : msg('generalisierte Masse m = 1'))]
-    if (zv_erg && ((md.Mtot_x > 0 && sum_x < 90.0 && zv_erg.agx) || (md.Mtot_z > 0 && sum_z < 90.0 && zv_erg.agz))) {
+    // erreichbar < 90 %: ein Teil der Stabmasse geht an den Lagern unmittelbar mit dem Boden, mehr Eigenformen helfen nicht
+    const zu_grob = (Mall: number, Mtot: number) => Mtot > 0 && Mall < 0.9 * Mtot
+    if (zv_erg && ((zu_grob(md.Mall_x, md.Mtot_x) && zv_erg.agx) || (zu_grob(md.Mall_z, md.Mtot_z) && zv_erg.agz))) {
+        texte.push(msg('Hinweis: auch mit allen Eigenformen sind in Bebenrichtung weniger als 90 % der Gesamtmasse erreichbar, ein Teil der Stabmasse geht an den Lagern unmittelbar mit dem Boden; Stäbe feiner teilen.'))
+    } else if (zv_erg && ((md.Mtot_x > 0 && sum_x < 90.0 && zv_erg.agx) || (md.Mtot_z > 0 && sum_z < 90.0 && zv_erg.agz))) {
         texte.push(msg('Hinweis: die Summe der effektiven modalen Massen in Bebenrichtung ist kleiner als 90 %, eventuell mehr Eigenformen berücksichtigen.'))
     }
     return { kopf, zeilen, texte }

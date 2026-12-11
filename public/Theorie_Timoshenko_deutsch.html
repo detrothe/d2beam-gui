@@ -5164,12 +5164,28 @@ ist dann die Bewegung <strong>relativ zum Boden</strong>.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐫</mi><mi>x</mi></msub><annotation encoding="application/x-tex">\mathbf{r}_x</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐫</mi><mi>z</mi></msub><annotation encoding="application/x-tex">\mathbf{r}_z</annotation></semantics></math>:
 <strong>Einflussvektoren</strong>. Sie enthalten die Verschiebung aller
-Freiheitsgrade, wenn sich alle Knoten um 1 in
+Freiheitsgrade, wenn sich das ganze Tragwerk mitsamt den Lagern starr um
+1 in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-
 bzw.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-Richtung
-bewegen (bei gedrehten Knotensystemen projiziert); Verdrehungen und
-Gelenkfreiheitsgrade erhalten 0.</li>
+bewegt (bei gedrehten Knotensystemen projiziert). Verdrehungen erhalten
+0, Gelenkfreiheitsgrade die Verschiebung des Stabendes in ihrer
+Richtung, innere Freiheitsgrade des Schichtenstabs 0. Weil sich auch die
+gehaltenen Freiheitsgrade mitbewegen, steht
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{M}\,\mathbf{r}_x</annotation></semantics></math>
+hier für die volle Massenmatrix mal der Starrkörperbewegung, nur die
+Zeilen der freien Freiheitsgrade
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
+genommen:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub><mo>=</mo><msub><mi>𝐌</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mrow><mi>x</mi><mo>,</mo><mi>f</mi></mrow></msub><mo>+</mo><msub><mi>𝐌</mi><mrow><mi>f</mi><mi>s</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mrow><mi>x</mi><mo>,</mo><mi>s</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{M}\,\mathbf{r}_x = \mathbf{M}_{ff}\,\mathbf{r}_{x,f} + \mathbf{M}_{fs}\,\mathbf{r}_{x,s}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+= gehaltene Freiheitsgrade). Mit der konsistenten Massenmatrix ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐌</mi><mrow><mi>f</mi><mi>s</mi></mrow></msub><mo>≠</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{M}_{fs} \ne \mathbf{0}</annotation></semantics></math>:
+Ein Stab, der zwischen zwei Lagern liegt, schwingt mit, auch wenn keiner
+seiner Knoten frei ist. Ohne diesen Anteil bekäme ein Einfeldträger aus
+einem einzigen Element keine Anregung, und mit wenigen Elementen wäre
+die effektive Masse zu klein.</li>
 </ul>
 <p>Alle Anregungen sind linear und dürfen gleichzeitig wirken.</p>
 <h2 data-number="16.2" id="modale-zerlegung"><span class="header-section-number">16.2</span> Modale Zerlegung</h2>
@@ -5238,13 +5254,30 @@ m_{eff,x,j} = \frac{\left(\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x\right)
 </annotation></semantics></math></p>
 <p>in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-Richtung
-entsprechend. Über alle Eigenformen summiert ergibt
+entsprechend. Die Eigenwerttabelle zeigt die effektiven Massen in
+Prozent der <strong>Gesamtmasse</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝐫</mi><mi>x</mi><mi>T</mi></msubsup><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{r}_x^T\mathbf{M}\,\mathbf{r}_x</annotation></semantics></math>,
+hier über alle Freiheitsgrade genommen, auch die gehaltenen (das ist die
+Masse aller Stäbe plus die Knotenmassen an freien Knoten), und darunter
+die Summe der gewählten Eigenformen. Über alle Eigenformen summiert
+ergibt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>e</mi><mi>f</mi><mi>f</mi><mo>,</mo><mi>x</mi><mo>,</mo><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">m_{eff,x,j}</annotation></semantics></math>
-die mitschwingende Masse
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝐫</mi><mi>x</mi><mi>T</mi></msubsup><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{r}_x^T\mathbf{M}\,\mathbf{r}_x</annotation></semantics></math>.
-Die Eigenwerttabelle zeigt die Summe der gewählten Eigenformen in
-Prozent davon; unter 90 % gibt es einen Hinweis, dass Eigenformen
-fehlen.</p>
+die <strong>erreichbare Masse</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><mspace width="0.167em"></mspace><msubsup><mi>𝐌</mi><mrow><mi>f</mi><mi>f</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathbf{M}\,\mathbf{r}_x)^T\,\mathbf{M}_{ff}^{-1}\,(\mathbf{M}\,\mathbf{r}_x)</annotation></semantics></math>
+(mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{M}\,\mathbf{r}_x</annotation></semantics></math>
+wie oben). Sie ist etwas kleiner als die Gesamtmasse, weil ein Teil der
+Stabmasse an den Lagern unmittelbar mit dem Boden geht, und nähert sich
+ihr mit feinerer Teilung. Beim Einfeldträger mit der Masse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">mL</annotation></semantics></math>
+ist die effektive Masse der ersten Biegeeigenform genau
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><msup><mi>π</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mi>m</mi><mi>L</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>811</mn><mspace width="0.167em"></mspace><mi>m</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">8/\pi^2\,mL = 0{,}811\,mL</annotation></semantics></math>;
+d2beam trifft das schon mit einem Element Schichtenstab 4 oder acht
+Timoshenko-Elementen. Bleibt die Summe der gewählten Eigenformen unter
+90 % der Gesamtmasse, gibt es einen Hinweis, dass Eigenformen fehlen;
+ist schon die erreichbare Masse kleiner als 90 %, helfen mehr
+Eigenformen nicht, dann heißt der Hinweis, die Stäbe feiner zu
+teilen.</p>
 <p><strong>Dämpfung.</strong> Der Dämpfungsgrad ist für alle Eigenformen
 gleich (Voreinstellung 5 %), als Liste je Eigenform angegeben oder aus
 der Rayleigh-Dämpfung

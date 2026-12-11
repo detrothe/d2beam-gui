@@ -2320,8 +2320,15 @@ $$
 - $a_{gx}(t)$, $a_{gz}(t)$: **Bodenbeschleunigung** (Aufzeichnung aus einer Datei, auch im PEER-Format, oder
   Generator). $\mathbf{u}$ ist dann die Bewegung **relativ zum Boden**.
 - $\mathbf{r}_x$, $\mathbf{r}_z$: **Einflussvektoren**. Sie enthalten die Verschiebung aller Freiheitsgrade, wenn
-  sich alle Knoten um 1 in $x$- bzw. $z$-Richtung bewegen (bei gedrehten Knotensystemen projiziert); Verdrehungen
-  und Gelenkfreiheitsgrade erhalten 0.
+  sich das ganze Tragwerk mitsamt den Lagern starr um 1 in $x$- bzw. $z$-Richtung bewegt (bei gedrehten
+  Knotensystemen projiziert). Verdrehungen erhalten 0, Gelenkfreiheitsgrade die Verschiebung des Stabendes in
+  ihrer Richtung, innere Freiheitsgrade des Schichtenstabs 0. Weil sich auch die gehaltenen Freiheitsgrade
+  mitbewegen, steht $\mathbf{M}\,\mathbf{r}_x$ hier für die volle Massenmatrix mal der Starrkörperbewegung, nur die
+  Zeilen der freien Freiheitsgrade $f$ genommen:
+  $\mathbf{M}\,\mathbf{r}_x = \mathbf{M}_{ff}\,\mathbf{r}_{x,f} + \mathbf{M}_{fs}\,\mathbf{r}_{x,s}$ ($s$ = gehaltene
+  Freiheitsgrade). Mit der konsistenten Massenmatrix ist $\mathbf{M}_{fs} \ne \mathbf{0}$: Ein Stab, der zwischen zwei
+  Lagern liegt, schwingt mit, auch wenn keiner seiner Knoten frei ist. Ohne diesen Anteil bekäme ein Einfeldträger
+  aus einem einzigen Element keine Anregung, und mit wenigen Elementen wäre die effektive Masse zu klein.
 
 Alle Anregungen sind linear und dürfen gleichzeitig wirken.
 
@@ -2361,9 +2368,17 @@ $$
 m_{eff,x,j} = \frac{\left(\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x\right)^2}{m_j} ,
 $$
 
-in $z$-Richtung entsprechend. Über alle Eigenformen summiert ergibt $m_{eff,x,j}$ die mitschwingende Masse
-$\mathbf{r}_x^T\mathbf{M}\,\mathbf{r}_x$. Die Eigenwerttabelle zeigt die Summe der gewählten Eigenformen in Prozent
-davon; unter 90 % gibt es einen Hinweis, dass Eigenformen fehlen.
+in $z$-Richtung entsprechend. Die Eigenwerttabelle zeigt die effektiven Massen in Prozent der **Gesamtmasse**
+$\mathbf{r}_x^T\mathbf{M}\,\mathbf{r}_x$, hier über alle Freiheitsgrade genommen, auch die gehaltenen (das ist die Masse
+aller Stäbe plus die Knotenmassen an freien Knoten), und darunter die Summe der gewählten Eigenformen. Über alle
+Eigenformen summiert ergibt $m_{eff,x,j}$ die **erreichbare Masse**
+$(\mathbf{M}\,\mathbf{r}_x)^T\,\mathbf{M}_{ff}^{-1}\,(\mathbf{M}\,\mathbf{r}_x)$ (mit $\mathbf{M}\,\mathbf{r}_x$ wie oben). Sie ist
+etwas kleiner als die Gesamtmasse, weil ein Teil der Stabmasse an den Lagern unmittelbar mit dem Boden geht, und
+nähert sich ihr mit feinerer Teilung. Beim Einfeldträger mit der Masse $mL$ ist die effektive Masse der ersten
+Biegeeigenform genau $8/\pi^2\,mL = 0{,}811\,mL$; d2beam trifft das schon mit einem Element Schichtenstab 4 oder acht
+Timoshenko-Elementen. Bleibt die Summe der gewählten Eigenformen unter 90 % der Gesamtmasse, gibt es einen Hinweis,
+dass Eigenformen fehlen; ist schon die erreichbare Masse kleiner als 90 %, helfen mehr Eigenformen nicht, dann
+heißt der Hinweis, die Stäbe feiner zu teilen.
 
 **Dämpfung.** Der Dämpfungsgrad ist für alle Eigenformen gleich (Voreinstellung 5 %), als Liste je Eigenform
 angegeben oder aus der Rayleigh-Dämpfung $\mathbf{C} = a_0\,\mathbf{M} + a_1\,\mathbf{K}$ umgerechnet (in der App

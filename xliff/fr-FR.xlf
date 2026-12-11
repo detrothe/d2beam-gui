@@ -3752,14 +3752,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in z</source>
   <target>facteur de participation Γ = φᵀ M r / m pour un mouvement du sol en z</target>
 </trans-unit>
-<trans-unit id="s4a6d7ed261b42061">
-  <source>effektive modale Masse (φᵀ M r)² / m in x, in % der mitschwingenden Masse</source>
-  <target>masse modale effective (φᵀ M r)² / m en x, en % de la masse participante</target>
-</trans-unit>
-<trans-unit id="sae8063de0eb8ab5f">
-  <source>effektive modale Masse (φᵀ M r)² / m in z, in % der mitschwingenden Masse</source>
-  <target>masse modale effective (φᵀ M r)² / m en z, en % de la masse participante</target>
-</trans-unit>
 <trans-unit id="sb4d41bb865b3dd31">
   <source>Summe der effektiven modalen Massen in x bis zu dieser Eigenform</source>
   <target>somme des masses modales effectives en x jusqu’à ce mode</target>
@@ -3767,10 +3759,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s21079d88298c3143">
   <source>Summe der effektiven modalen Massen in z bis zu dieser Eigenform</source>
   <target>somme des masses modales effectives en z jusqu’à ce mode</target>
-</trans-unit>
-<trans-unit id="sc95dd2639aabe9b9">
-  <source>mitschwingende Masse</source>
-  <target>masse participante</target>
 </trans-unit>
 <trans-unit id="s06718db4b930b2a7">
   <source>Normierung</source>
@@ -4956,10 +4944,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Beton</source>
   <target>Béton</target>
 </trans-unit>
-<trans-unit id="s164048cffafd23ad">
-  <source>Werte für die nichtlineare Rechnung (später)</source>
-  <target>Valeurs pour le calcul non linéaire (plus tard)</target>
-</trans-unit>
 <trans-unit id="sadef5c0424bb149e">
   <source>Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.</source>
   <target>Désignations et valeurs pour le béton et l'acier d'armature (barre multicouche). Choix indépendant de la langue, enregistré dans le fichier. Les sections et jeux d'armatures existants conservent leurs valeurs.</target>
@@ -5020,10 +5004,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>von unten</source>
         <target>depuis le bas</target>
 </trans-unit>
-<trans-unit id="s20da54c392d1887e">
-  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
-        <target>Une nappe par ligne. A_s est calculé à partir de n et Ø, sinon saisir A_s directement. z̄ est la distance de la nappe au bord supérieur (depuis le haut) ou au bord inférieur (depuis le bas) de la section ; pour une section variable, une nappe repérée depuis le bas suit le bord inférieur. Le jeu d'armatures ne connaît pas la section et peut être placé sur différentes barres.</target>
-</trans-unit>
 <trans-unit id="s8ec326a8daab05b9">
   <source>Querschnitt am Stabanfang und Stabende mit gleicher Zeilenzahl, dazwischen wird jede Zeile linear interpoliert (z. B. Voute)</source>
         <target>Section au début et à la fin de la barre avec le même nombre de lignes ; entre les deux, chaque ligne est interpolée linéairement (p. ex. gousset)</target>
@@ -5068,17 +5048,9 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bewehrung <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></source>
         <target>Barre <x id="0" equiv-text="${obj.ID}"/> : armature <x id="1" equiv-text="${z.satz}"/> : <x id="2" equiv-text="${f}"/></target>
 </trans-unit>
-<trans-unit id="sfe5cbe7519655650">
-  <source>Schichtenstab: Theorie II. Ordnung kommt in einer späteren Ausbaustufe, bitte Theorie I. Ordnung wählen</source>
-        <target>Barre multicouche : la théorie du second ordre viendra dans une étape ultérieure, choisis la théorie du premier ordre</target>
-</trans-unit>
 <trans-unit id="sec6a64ce888bce3d">
   <source>Schichtenstab: nichtlineare Rechnung, Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
         <target>Barre multicouche : le calcul non linéaire, les phases de construction et le fluage viendront dans une étape ultérieure</target>
-</trans-unit>
-<trans-unit id="sf36fe9d010a02992">
-  <source>Schichtenstab: Dynamik kommt in einer späteren Ausbaustufe</source>
-        <target>Barre multicouche : la dynamique viendra dans une étape ultérieure</target>
 </trans-unit>
 <trans-unit id="s758a5a817aeb3828">
   <source>Wärmedehnzahl Beton</source>
@@ -5123,6 +5095,95 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sae317b13b7d319bd">
   <source>Stahl</source>
         <target>Acier</target>
+</trans-unit>
+<trans-unit id="sf09402d53e849e41">
+  <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.</source>
+</trans-unit>
+<trans-unit id="sa75279dfe674c302">
+  <source>Hauptspannungen, Risse</source>
+</trans-unit>
+<trans-unit id="sbea443a2adba5327">
+  <source>Schichtenstab: Spannungen, Spannungsschnitt und Hauptspannungen im gerissenen Zustand (Nachlauf): Beton mit Riss bei f_ctm und Parabel nach EC 2 auf Druck, Betonstahl bilinear, je Querschnitt iteriert. Die Schnittgrößen kommen noch aus der linearen Rechnung. Ohne Betonklasse: Beton ohne Zugfestigkeit, auf Druck linear.</source>
+</trans-unit>
+<trans-unit id="s672969d4632610cd">
+  <source>Zustand II (gerissen)</source>
+</trans-unit>
+<trans-unit id="sbc0eee9184dc95dd">
+  <source>Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. Ø braucht auch die Zugversteifung im Zustand II (Zuggurtmodell); ohne Ø rechnet die Lage dort mit blankem Stahl. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.</source>
+</trans-unit>
+<trans-unit id="s2cff60d3d6f4d496">
+  <source>Werte für die nichtlineare Rechnung</source>
+</trans-unit>
+<trans-unit id="s1f8b23c917fcd226">
+  <source>Zuggurtmodell: Rissabstand s_r = λ s_r0 mit s_r0 = Ø (1 − ρ)/(4 ρ). λ = 1 größter, 0,5 kleinster möglicher Abstand; Voreinstellung 2/3 für mittlere Werte.</source>
+</trans-unit>
+<trans-unit id="s647be5d063277a8f">
+  <source>Rissabstand</source>
+</trans-unit>
+<trans-unit id="sbbab1519b3f3fda1">
+  <source>Hauptspannungen im Beton [N/mm²]</source>
+</trans-unit>
+<trans-unit id="s38c558cd49232a13">
+  <source>linear gerechnet (ungerissener Zustand); τ aus dem Gleichgewicht am Stabstück; θ1 = Richtung von σ1 gegen die Stabachse, z nach unten; Riss senkrecht zu σ1, wo σ1 ≥ f_ctm</source>
+</trans-unit>
+<trans-unit id="s1293831ac9e2d4c6">
+  <source>Richtung von σ1 gegen die Stabachse, z nach unten</source>
+</trans-unit>
+<trans-unit id="sdca9512bf9da3ec2">
+  <source>Riss</source>
+</trans-unit>
+<trans-unit id="sf0a1efba71475ecc">
+  <source>σ1 ≥ f_ctm: Riss senkrecht zu σ1</source>
+</trans-unit>
+<trans-unit id="s08c16307b564e954">
+  <source>ja</source>
+</trans-unit>
+<trans-unit id="s8c6d45fa75098f1d">
+  <source>effektive modale Masse (φᵀ M r)² / m in x, in % der Gesamtmasse</source>
+  <target>masse modale effective (φᵀ M r)² / m en x, en % de la masse totale</target>
+</trans-unit>
+<trans-unit id="s2df86e83f28db467">
+  <source>effektive modale Masse (φᵀ M r)² / m in z, in % der Gesamtmasse</source>
+  <target>masse modale effective (φᵀ M r)² / m en z, en % de la masse totale</target>
+</trans-unit>
+<trans-unit id="s666be80899f66263">
+  <source>Gesamtmasse</source>
+  <target>masse totale</target>
+</trans-unit>
+<trans-unit id="s1fe425eb327e1703">
+  <source>mit allen Eigenformen erreichbar</source>
+  <target>atteignable avec tous les modes</target>
+</trans-unit>
+<trans-unit id="sfa5c80da7bf4a667">
+  <source>Hinweis: auch mit allen Eigenformen sind in Bebenrichtung weniger als 90 % der Gesamtmasse erreichbar, ein Teil der Stabmasse geht an den Lagern unmittelbar mit dem Boden; Stäbe feiner teilen.</source>
+  <target>Remarque : même avec tous les modes, moins de 90 % de la masse totale est atteinte dans la direction du séisme, une partie de la masse des barres se déplace directement avec le sol aux appuis ; diviser les barres plus finement.</target>
+</trans-unit>
+<trans-unit id="s5995df902ecd6dee">
+  <source>Zustand II</source>
+</trans-unit>
+<trans-unit id="s8ad5c7c01a4d7a37">
+  <source>Risskante bei</source>
+</trans-unit>
+<trans-unit id="se0ed7ba2098c5a2a">
+  <source>ungerissen</source>
+</trans-unit>
+<trans-unit id="sce467c6c838f3e58">
+  <source>Stahl fließt</source>
+</trans-unit>
+<trans-unit id="s8256a685681f5340">
+  <source>Beton auf Druck versagt</source>
+</trans-unit>
+<trans-unit id="sfe25a72af55e0847">
+  <source>ohne Ø der Lage keine Zugversteifung</source>
+</trans-unit>
+<trans-unit id="s7c91d35b97ded044">
+  <source>Zustand II: kein Gleichgewicht im Querschnitt (Tragfähigkeit überschritten?)</source>
+</trans-unit>
+<trans-unit id="s241023a33d7baf94">
+  <source>Biegeriss</source>
+</trans-unit>
+<trans-unit id="s6914c71fe2c6ec56">
+  <source>ohne Betonklasse keine Risse</source>
 </trans-unit>
 </body>
 </file>

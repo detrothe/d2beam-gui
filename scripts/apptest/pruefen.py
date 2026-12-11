@@ -209,6 +209,13 @@ for _name, _sollw in (('t10a_dynamik_drehmasse_false', ((0, 62.832), (2, 251.327
         PRUEFUNGEN.append((_name, f'Eigenfrequenz {_i + 1} [Hz]', _soll, 0.006 * _soll, _f))
 
 
+# t10a: Einflussvektoren mit den Lagern (M r = M_ff r_f + M_fs 1): effektive Masse der 1. Biege- und der
+# 1. Längseigenform genau 8/π² der Gesamtmasse 3,75 t
+for _nr, _sp in ((1, 'Γz'), (2, 'Γx')):
+    PRUEFUNGEN.append(('t10a_dynamik_drehmasse_false', f'{_sp} der Eigenform {_nr} = √(8/π² m L)', math.sqrt(8 / math.pi ** 2 * 3.75), 0.0005,
+                       lambda z, nr=_nr, sp=_sp: eigenwert_spalte(z, nr, sp)))
+
+
 # Fachwerk mit zwei Diagonalen "nur Zug": gezogene Diagonale 141,42 kN, gedrückte fällt aus
 for _el, _soll in ((4, 141.42), (5, 0.0), (3, -100.0), (2, -100.0), (1, 0.0)):
     def _f(z, el=_el):
@@ -1411,6 +1418,7 @@ for _name, _text, _soll, _tol, _f in (
 _fE = lambda n, L: n * n * math.pi / (2 * L * L) * math.sqrt(178200 / 0.45)
 _fL = math.sqrt(33e6 / 2.5) / 24          # Längsschwingung eingespannt–frei, L = 6 m
 _fR = lambda n: _fE(n, 6) / math.sqrt(1 + (n * math.pi / 6) ** 2 * 0.03)
+_G8 = lambda mL: math.sqrt(8 / math.pi ** 2 * mL)   # Γ bei m_n = 1: effektive Masse 8/π² m L
 
 
 def _freq(i):
@@ -1431,6 +1439,17 @@ for _name, _text, _soll, _tol, _f in (
         ('t39d_schicht_dyn_drehmasse', 'mit Drehträgheit: f2 Rayleigh-Balken [Hz]', _fR(2), 0.006 * _fR(2), _freq(1)),
         ('t39d2_schicht_dyn_drehmasse_bezug_oben', 'Bezug und Lager an der Oberkante: f1 Rayleigh-Quotient mit Sinus, '
          'Achse verschiebt sich um e φ(0) [Hz]', _fE(1, 6) / math.sqrt(1 + (math.pi / 6) ** 2 * (0.03 + 2 * 0.09)), 0.08, _freq(0)),
+        ('t39a_schicht_dyn_einfeldtraeger', '|Γz| der 1. Eigenform = √(8/π² m L) (Einflussvektor mit Lagern; Vorzeichen frei, '
+         'weil alle w-Knotenfreiheitsgrade gehalten sind)', _G8(2.7), 0.0005, lambda z: abs(eigenwert_spalte(z, 1, 'Γz'))),
+        ('t39a_schicht_dyn_einfeldtraeger', 'Γx der Längsschwingung = √(8/π² m L)', _G8(2.7), 0.0005, lambda z: eigenwert_spalte(z, 3, 'Γx')),
+        ('t39a_schicht_dyn_einfeldtraeger', 'M*z der 1. Eigenform = 8/π² der Gesamtmasse [%]', 800 / math.pi ** 2, 0.01,
+         lambda z: eigenwert_spalte(z, 1, 'M*z [%]')),
+        ('t39a_schicht_dyn_einfeldtraeger', 'Gesamtmasse Mz = m L [t]', 2.7, 0.0005, lambda z: zv_text(z, r'Gesamtmasse Mx = [0-9,]+ t, Mz = ([0-9,]+) t')),
+        ('t39c_dyn_einfeldtraeger_timoshenko', 'Timoshenko-Zwilling: Γz der 1. Eigenform = √(8/π² m L)', _G8(2.7), 0.0005,
+         lambda z: eigenwert_spalte(z, 1, 'Γz')),
+        ('t39f_schicht_zv_boden_sprung', 'Bodenbeschleunigung 100 m/s² als Sprung: min w Spitze = −2 · 1,566 a/ω1² [mm]',
+         -2 * 1.566 * 100 / (2 * math.pi * 1.8751 ** 2 / (2 * math.pi * 9) * math.sqrt(178200 / 0.45)) ** 2 * 1000, 0.01,
+         lambda z: zv_text(z, r'min w Knoten 2 = ([-0-9.,]+) mm')),
         ('t39e_schicht_zv_sprung', 'Sprunglast auf Kopfmasse: max w = 2 P L³/(3 EI) [mm]', 2 * 10 * 64 / (3 * 178200) * 1000, 0.002,
          lambda z: zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm')),
         ('t39e_schicht_zv_sprung', 'Sprunglast: Zeitpunkt π/ω [s]', math.pi / math.sqrt(3 * 178200 / 640), 0.0025,

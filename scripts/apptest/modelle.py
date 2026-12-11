@@ -1270,5 +1270,13 @@ m, a, b, st = dyn_schicht("t39e", 6, 4.0, wichte=0, kragarm=True, neigv=1)
 knotenmasse(m, b, 10.0, 1.0e-6); m.knotenlast(b, 1, 0.0, 10.0)
 m.d["zeitverlauf"] = zv(kraft_lf=1, xi=0.0, dt=0.002, dauer=0.3, tabelle_k=5, kontrollknoten="2", kontroll_richtung=1)
 m.save("t39e_schicht_zv_sprung.d2beam")
+# t39f: Bodenbeschleunigung als Sprung a_gz = 100 m/s² auf den Kragarm t39b (Eigengewicht, ohne Kopfmasse), nur Eigenform 1,
+#       ohne Dämpfung: Spitze max |w| = 2 Γ1 φ1(L) a/ω1² mit Γ1 φ1(L) = 1,566 (Kragarm nach Euler); die Masse kommt nur
+#       über M r mit der Kopplung zum eingespannten Knoten und den inneren Freiheitsgraden ins Spiel
+m, a, b, st = dyn_schicht("t39f", 6, 3.0, kragarm=True, neigv=1)
+m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1, xi=0.0,
+    boden_f={"form": "sprung", "amplitude": 100.0, "td": 1.0, "perioden": 1, "tabelle": ""}, dt=0.0002, dauer=0.03,
+    tabelle_k=10, kontrollknoten="2", kontroll_richtung=1)
+m.save("t39f_schicht_zv_boden_sprung.d2beam")
 
 print("Modelle geschrieben")

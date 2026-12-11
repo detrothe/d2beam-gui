@@ -37,6 +37,12 @@ export class CElement {
         console.log("class element: addiereElementmassmatrix not defined", mass_matrix[0][0])
     }
 
+    // Bodenbewegung: M_e r_e auf die freien Gleichungen addieren, r_e = Starrkörperverschiebung (ux, uz) global in
+    // allen Element-Freiheitsgraden, auch den gehaltenen (Kopplung M_fs 1). Rückgabe r_e^T M_e r_e (Masse des Elements
+    // in dieser Richtung). Ohne Masse 0.
+    // @ts-ignore
+    addiere_masse_starrkoerper(ux: number, uz: number, b: number[]): number { return 0.0 }
+
     // nur_steifigkeit: nur K·u ohne Elementlasten und ohne nichtlineare Federkräfte (Formen im Zeitverlauf)
     berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[], _nur_steifigkeit = false) {
         console.log("class element: berechneInterneKraefte", ielem, iLastf, iter, u[0])

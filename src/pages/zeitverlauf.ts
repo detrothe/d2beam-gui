@@ -313,8 +313,10 @@ export interface TModal {
     m: number[];            // generalisierte Massen
     Lx: number[];           // phi^T M r_x
     Lz: number[];
-    Mtot_x: number;         // r^T M r (mitschwingende Masse in x bzw. z)
+    Mtot_x: number;         // Gesamtmasse in x bzw. z (r^T M r über alle Freiheitsgrade inkl. Lagern)
     Mtot_z: number;
+    Mall_x: number;         // mit allen Eigenformen erreichbar: b^T M^-1 b, b = M r inkl. Lagern
+    Mall_z: number;
 }
 
 export interface TExtrem { max: number; tmax: number; min: number; tmin: number }

@@ -3604,11 +3604,51 @@ function zv_endsystem(zst: TBauZustand) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+let dyn_Mr: { x: number[], z: number[], rx: number[], rz: number[], mx: number, mz: number } = { x: [], z: [], rx: [], rz: [], mx: 0, mz: 0 }
+
+//---------------------------------------------------------------------------------------------------------------
+function einfluss_Mr() {
+    //-----------------------------------------------------------------------------------------------------------
+    // Lastvektoren der Bodenbewegung in x bzw. z: das ganze System verschiebt sich starr um 1 (Lager eingeschlossen),
+    // b = M_ff r_f + M_fs 1 auf den freien Gleichungen. r = Einheitsverschiebung der Knoten in globaler Richtung, bei
+    // gedrehten Lagern auf die Knotenrichtungen projiziert, Verdrehungen 0, Gelenk-Freiheitsgrade mit der lokalen
+    // Verschiebung des Stabendes, innere Freiheitsgrade 0. Die Elemente bringen M_e r_e mit, auch für ihre gehaltenen
+    // Freiheitsgrade; ohne diesen Anteil würde z. B. ein Stab, der ein ganzes Feld überspannt, nicht angeregt.
+    // Knotenmassen sind diagonal und brauchen nur die freien Freiheitsgrade (Massen auf gehaltenen Freiheitsgraden
+    // gehen mit dem Boden). mx, mz = Gesamtmasse in x bzw. z, rx, rz = Einflussvektoren der freien Freiheitsgrade.
+    const bx = new Array(neq).fill(0.0), bz = new Array(neq).fill(0.0)
+    const rx = new Array(neq).fill(0.0), rz = new Array(neq).fill(0.0)
+    let mx = 0.0, mz = 0.0
+    for (let i = 0; i < nnodesTotal; i++) {
+        const L0 = node[i].L[0], L1 = node[i].L[1]
+        if (L0 >= 0) { rx[L0] = node[i].co; rz[L0] = -node[i].si }
+        if (L1 >= 0) { rx[L1] = node[i].si; rz[L1] = node[i].co }
+    }
+    for (let ielem = 0; ielem < nelemTotal; ielem++) {
+        if (!el[ielem].isActive) continue
+        mx += el[ielem].addiere_masse_starrkoerper(1.0, 0.0, bx)
+        mz += el[ielem].addiere_masse_starrkoerper(0.0, 1.0, bz)
+    }
+    for (let i = 0; i < nnodalMass; i++) {
+        const k = nodalmass[i].node
+        for (let j = 0; j < 2; j++) {
+            const ieq = node[k].L[j]
+            if (ieq < 0) continue
+            bx[ieq] += nodalmass[i].mass * rx[ieq]
+            bz[ieq] += nodalmass[i].mass * rz[ieq]
+            mx += nodalmass[i].mass * rx[ieq] ** 2
+            mz += nodalmass[i].mass * rz[ieq] ** 2
+        }
+    }
+    return { x: bx, z: bz, rx: rx, rz: rz, mx: mx, mz: mz }
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function dyn_modal_rechnen(mass: number[][]): number[][] {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5c: Eigenformen normieren (m_n = 1 oder größte Verschiebung = +1), generalisierte Massen,
-    // Einflussvektoren r_x, r_z (Einheitsverschiebung aller Knoten in globaler Richtung, bei gedrehten Lagern auf
-    // die Knotenrichtungen projiziert, Verdrehungen und Gelenkfreiheitsgrade 0), L_n = phi^T M r.
+    // Lastvektoren der Bodenbewegung b_x, b_z = M_ff r_f + M_fs 1 (einfluss_Mr), L_n = phi^T b,
+    // Gesamtmasse (Bezug der Prozente) und erreichbare Masse b^T M_ff^-1 b (= Summe über alle Eigenformen).
     // Rückgabe: M phi_n je Eigenform (für die Anfangswerte des Zeitverlaufs)
     const nm = dyn_neigv
     const matvec = (v: number[]) => {
@@ -3623,12 +3663,8 @@ function dyn_modal_rechnen(mass: number[][]): number[][] {
     }
     const dot = (a: number[], b: number[]) => { let s = 0.0; for (let i = 0; i < neq; i++) s += a[i] * b[i]; return s }
 
-    const rx = new Array(neq).fill(0.0), rz = new Array(neq).fill(0.0)
-    for (let i = 0; i < nnodesTotal; i++) {
-        const L0 = node[i].L[0], L1 = node[i].L[1]
-        if (L0 >= 0) { rx[L0] = node[i].co; rz[L0] = -node[i].si }
-        if (L1 >= 0) { rx[L1] = node[i].si; rz[L1] = node[i].co }
-    }
+    dyn_Mr = einfluss_Mr()
+    const bx = dyn_Mr.x, bz = dyn_Mr.z
 
     const Mphi: number[][] = []
     const m: number[] = [], Lx: number[] = [], Lz: number[] = []
@@ -3662,8 +3698,8 @@ function dyn_modal_rechnen(mass: number[][]): number[][] {
         mn *= s * s
         Mphi.push(Mp)
         m.push(mn)
-        Lx.push(dot(Mp, rx))
-        Lz.push(dot(Mp, rz))
+        Lx.push(dot(phi, bx))
+        Lz.push(dot(phi, bz))
 
         maxValue_dyn_eigenform[n] = 0.0
         for (let i = 0; i < neq; i++) maxValue_dyn_eigenform[n] = Math.max(maxValue_dyn_eigenform[n], Math.abs(phi[i]))
@@ -3675,7 +3711,16 @@ function dyn_modal_rechnen(mass: number[][]): number[][] {
             }
         }
     }
-    set_dyn_modal({ m: m, Lx: Lx, Lz: Lz, Mtot_x: dot(rx, matvec(rx)), Mtot_z: dot(rz, matvec(rz)) })
+    // mit allen Eigenformen erreichbare Masse b^T M^-1 b (bei singulärer Masse ersatzweise r^T b); kleiner als die
+    // Gesamtmasse, weil ein Teil der Stabmasse an den Lagern unmittelbar mit dem Boden geht
+    const erreichbar = (b: number[], r: number[]) => {
+        const a = mass.map((zeile) => zeile.slice()), x = b.slice()
+        return gauss(neq, a, x) === 0 ? dot(b, x) : dot(b, r)
+    }
+    set_dyn_modal({
+        m: m, Lx: Lx, Lz: Lz, Mtot_x: dyn_Mr.mx, Mtot_z: dyn_Mr.mz,
+        Mall_x: erreichbar(bx, dyn_Mr.rx), Mall_z: erreichbar(bz, dyn_Mr.rz)
+    })
     return Mphi
 }
 
@@ -3910,17 +3955,11 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     }
 
     // System und Verfahren (Entwurf: System / Verfahren / Lösung getrennt, weitere Verfahren später)
-    const rx = new Array(neq).fill(0.0), rz = new Array(neq).fill(0.0)
-    for (let i = 0; i < nnodesTotal; i++) {
-        const L0 = node[i].L[0], L1 = node[i].L[1]
-        if (L0 >= 0) { rx[L0] = node[i].co; rz[L0] = -node[i].si }
-        if (L1 >= 0) { rx[L1] = node[i].si; rz[L1] = node[i].co }
-    }
-    const mv = (v: number[]) => mass.map((zeile) => { let w = 0.0; for (let j = 0; j < neq; j++) w += zeile[j] * v[j]; return w })
+    // Lastvektoren der Bodenbewegung b = M_ff r_f + M_fs 1 aus dyn_modal_rechnen (einfluss_Mr)
     const sys: TDynSystem = {
         neq: neq, M: mass, K: stiff, eigen: { phi: phi.slice(0, nm), omega: omega, m: modal.m.slice(0, nm) },
         daempfung: (om: number[]) => daempfung_werte(z, om),
-        F: P, f: f, Mrx: agx ? mv(rx) : null, agx: agx, Mrz: agz ? mv(rz) : null, agz: agz,
+        F: P, f: f, Mrx: agx ? dyn_Mr.x : null, agx: agx, Mrz: agz ? dyn_Mr.z : null, agz: agz,
         u0: u0_vek, u_stat: null, federn: nl.federn      // Ausgangszustand nichtlinear: s0 je Feder
     }
     zv_normalkraft_kopplung(nl)

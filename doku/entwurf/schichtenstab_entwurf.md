@@ -795,10 +795,12 @@ Damit Modell 3 später nur ergänzt werden muss:
      Timoshenko-Stab (dynamischer Anteil linear zwischen den Stabenden). Tests: App-Test t39a–e (Einfeldträger ein
      Element Schichtenstab 4: $f_1$ exakt, $f_2$ +0,4 %, Längsschwingung; Kragarm Schichtenstab 3; Timoshenko-Zwilling;
      Rayleigh-Balken mit Drehträgheit; Bezug und Lager an der Oberkante; Zeitverlauf Sprunglast auf Kopfmasse).
-     **Offen:** Die Einflussvektoren $\mathbf r_x$, $\mathbf r_z$ (Erdbeben, Stützenanregung, mitschwingende Masse)
-     haben nur an den freien Knoten eine 1, die inneren Freiheitsgrade bekommen 0, und die Massenkopplung zu den
-     gehaltenen Freiheitsgraden ($\mathbf M_{fs}\mathbf 1$) fehlt (für alle Stabtypen). Bei einem Schichtenstab, der ein
-     ganzes Feld zwischen zwei Lagern überspannt, wird die Feldmasse dadurch nicht angeregt (t39a: $\Gamma_z = 0$).
+     Einflussvektoren (11. Dezember 2026, für alle Stabtypen): Bodenbewegung mit $\mathbf M\mathbf r =
+     \mathbf M_{ff}\mathbf r_f + \mathbf M_{fs}\mathbf 1$ (`einfluss_Mr`, Element-Methode `addiere_masse_starrkoerper`), vorher fehlte die
+     Kopplung zu den gehaltenen Freiheitsgraden und ein Schichtenstab über ein ganzes Feld wurde nicht angeregt
+     ($\Gamma_z = 0$). Prozente jetzt auf die Gesamtmasse bezogen, dazu die mit allen Eigenformen erreichbare Masse
+     $\mathbf b^T\mathbf M_{ff}^{-1}\mathbf b$. t39a: effektive Masse der 1. Eigenform genau $8/\pi^2\,mL$, t39f: Bodenbeschleunigung
+     als Sprung am Kragarm, $\max|w| = 2\cdot 1{,}566\,a/\omega_1^2$ exakt.
 
 4. **Modell 3 nichtlinear** mit den Entscheidungen oben.
    - **Begonnen am 10. Dezember 2026: Kennlinien und Zustand II als Nachlauf.** `schicht_material.ts`:

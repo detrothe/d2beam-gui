@@ -734,6 +734,30 @@ export class CTruss extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
+    // Bodenbewegung: M_e r_e auf die freien Gleichungen addieren. r_e = Starrkörperverschiebung (ux, uz) global:
+    // Knoten in ihren (gedrehten) Richtungen, keine Verdrehungen.
+    // Die Zeilen der gehaltenen Freiheitsgrade fallen weg, ihre Spalten wirken mit (Kopplung M_fs 1).
+    // Rückgabe r_e^T M_e r_e = Masse des Elements in dieser Richtung.
+    addiere_masse_starrkoerper(ux: number, uz: number, b: number[]): number {
+        if (!this.emassG.length) return 0.0
+        const r = new Array(this.neqeG).fill(0.0)
+        const kn = [node[this.nod1], node[this.nod2]]
+        for (let k = 0; k < 2; k++) {
+            r[2 * k] = kn[k].co * ux - kn[k].si * uz
+            r[2 * k + 1] = kn[k].si * ux + kn[k].co * uz
+        }
+        let masse = 0.0
+        for (let j = 0; j < this.neqeG; j++) {
+            let s = 0.0
+            for (let k = 0; k < this.neqeG; k++) s += this.emassG[j][k] * r[k]
+            masse += r[j] * s
+            const ieq = this.lm[j]
+            if (ieq >= 0) b[ieq] += s
+        }
+        return masse
+    }
+
+    //---------------------------------------------------------------------------------------------
     berechneElementsteifigkeitsmatrix_Ksig() {
 
         let sum: number
