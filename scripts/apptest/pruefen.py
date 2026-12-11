@@ -1808,6 +1808,27 @@ for _w, _l in ((20, 2.07532), (40, 2.85517), (52, 3.00885), (56, 3.02284)):
 PRUEFUNGEN.append(('t43g_schicht_th2_traglast_weg', 'Schichtenstab nichtlinear Th. II. O.: Kurve über den Höchstwert hinaus (λ bei 60 mm < λ bei 56 mm)',
                    1.0, 0.0, lambda z: 1.0 if _ls_lambda(z, 60) < _ls_lambda(z, 56) else 0.0))
 
+# t44: „voll, 1 Schritt“ bei Schichtenstäben nichtlinear; geht die volle Last in einem Schritt nicht, rechnet die App
+# automatisch in Laststufen. a konvergiert in einem Schritt (Druck verzögert das Reißen), b und c brauchen Laststufen.
+# t44b: Th. I. O., N = 0, Sollwert aus der Balkengleichung (t43_nachrechnung.balken(10, 10, th2=False)); mit 10
+# Elementen 1,2 % darüber, dasselbe Ergebnis wie mit 6 Laststufen (statisch bestimmt, wegunabhängig)
+def _hinweis_stufen(z):
+    return 1.0 if any('Rechnung in Laststufen' in r for r in z) else 0.0
+def _volle_last(z):
+    r = next(r for r in z if r.startswith('Laststeigerung:'))
+    return zahl(r.split('λ =')[1])
+for _name, _text, _soll, _tol, _f in (
+        ('t44a_schicht_ein_schritt_th2', 'wie t43a in einem Schritt: w Mitte [mm] (±1 %)', 8.1556, 0.01, lambda z: _kv_knoten(z, '7', 2)),
+        ('t44a_schicht_ein_schritt_th2', 'wie t43a: konvergiert in einem Schritt, keine Laststufen', 0.0, 0.0, _hinweis_stufen),
+        ('t44b_schicht_ein_schritt_th1', 'q = 10 kN/m auf 10 m, Th. I. O.: Hinweis Rechnung in Laststufen', 1.0, 0.0, _hinweis_stufen),
+        ('t44b_schicht_ein_schritt_th1', 'q = 10 kN/m auf 10 m, Th. I. O.: volle Last erreicht, λ', 1.0, 0.0, _volle_last),
+        ('t44b_schicht_ein_schritt_th1', 'q = 10 kN/m auf 10 m, Th. I. O.: w Mitte [mm] (±1,5 %)', 29.914, 0.015, lambda z: _kv_knoten(z, '7', 2)),
+        ('t44c_schicht_ein_schritt_unverschieblich', 'wie t43c: Hinweis Rechnung in Laststufen', 1.0, 0.0, _hinweis_stufen),
+        ('t44c_schicht_ein_schritt_unverschieblich', 'wie t43c: w Mitte [mm] (±1,5 %)', 5.4432, 0.015, lambda z: _kv_knoten(z, '8', 2)),
+        ('t44c_schicht_ein_schritt_unverschieblich', 'wie t43c: Längskraft = Lagerkraft Ax [kN] (±1,5 %)', -377.31, 0.015,
+         lambda z: zahl(tabelle(z, 'Lagerreaktionen')[0][1]))):
+    PRUEFUNGEN.append((_name, 'Schichtenstab nichtlinear, voll in 1 Schritt: ' + _text, _soll, abs(_tol * _soll), _f))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

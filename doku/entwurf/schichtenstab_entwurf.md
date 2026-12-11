@@ -959,9 +959,21 @@ Damit Modell 3 später nur ergänzt werden muss:
        λu ≈ 3,023 bei 56 mm hinaus und bricht bei 61 mm ab; die Ursache ist nicht untersucht.
      - Nicht umgesetzt: $\alpha_{cr}$ am erreichten Zustand (wie bisher nur mit der Anfangssteifigkeit),
        Art B wählbar bei linearem Material.
-     - Bekannt, unabhängig von Art B: Rechnet eine Kombination in einem Schritt (voll, 1 Schritt) und reißt der
-       Querschnitt dabei stark, wird die Steifigkeitsmatrix im Newton singulär. Die Rechnung endet dann nach der
-       Meldung „nicht positiv definit“; mit mehreren Schritten läuft sie durch.
+     - Gefunden, unabhängig von Art B: Rechnet eine Kombination in einem Schritt (voll, 1 Schritt) und reißt der
+       Querschnitt dabei stark, wird die Steifigkeitsmatrix im Newton singulär bzw. der Newton konvergiert nicht.
+       Behoben (siehe nächster Punkt).
+   - **Umgesetzt (11. Dezember 2026): voll in 1 Schritt, automatisch in Laststufen.** Sind Schichtenstäbe mit nichtlinearem Material
+     aktiv, versucht die App die volle Last wie bisher in einem Schritt (mit Ausgabe der Iterationen). Konvergiert
+     das nicht oder wird die Steifigkeitsmatrix singulär, geht sie ohne Dialog auf den unbelasteten Zustand zurück
+     (Verschiebungen und Gedächtnis der Integrationspunkte, `reset_element`) und rechnet die Kombination wie eine
+     Laststeigerung: Start mit Δλ = 1/8, nach zwei konvergierten Schritten verdoppeln bis Δλ = 1, bei fehlender
+     Konvergenz halbieren bis Δλ = 1/512. Im Protokoll steht „Volle Last in einem Schritt nicht erreicht
+     (Schichtenstäbe nichtlinear), Rechnung in Laststufen“, die Ausgabe zeigt die Tabelle der Laststeigerung. Geht
+     auch das nicht, endet die Rechnung mit „die Last konnte nicht voll aufgebracht werden, erreicht λ = …“
+     (kinematisches System: λ = 0). Ohne Schichtenstäbe mit nichtlinearem Material bleibt alles wie bisher.
+     App-Test t44: a) wie t43a konvergiert in einem Schritt (Druck verzögert das Reißen), b) $q$ = 10 kN/m auf
+     10 m nach Th. I. O. in 5 Laststufen, $w$ = 30,26 mm wie mit 6 vorgegebenen Laststufen (Balkengleichung 29,91 mm,
+     10 Elemente), c) wie t43c in 5 Laststufen, $w$ = 5,44 mm, $N$ = −375,8 kN wie t43c.
 5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.
 6. **Verbund:** V1 (Zuggurtmodell) mit Modell 3, V2 (Schlupf am Stabende als Federgelenk).
 

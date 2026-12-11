@@ -1337,7 +1337,7 @@ def nl_einfeld_N(name, typ, nTeil, N, form=None):
     a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, nTeil=nTeil); m.schicht(st)
     m.streckenlast(st, 1, 1, 30.0, 30.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
     if N: m.knotenlast(b, 1, N, 0.0, 0.0)
-    m.d["kombination_nl"] = [knl(n=6)]
+    m.d["kombination_nl"] = [knl(n=n)]
     if form: m.d["apptest"] = {"schicht_formulierung": form}
     return m
 for _f, _k in ((None, "b"), ("weg", "a")):
@@ -1371,7 +1371,7 @@ nl_einfeld_N_fest("t42b", -300.0, "wachsend").save("t42b_schicht_nl_N_fest_wachs
 # c) Einfeldträger L = 6 m, q = 30 kN/m, beide Lager längs unverschieblich (Zugkraft aus der Durchbiegung),
 #    Schichtenstab 1 mit 12 Elementen; d) dasselbe nach Th. I. O. (Längskraft nur aus der Dehnung der Bezugsachse)
 # e) wie a mit Schichtenstab 4 und 2 Elementen; f) wie a mit dem Weggrößenelement (a)
-def nl_th2(name, typ, nTeil, L, q, N=0.0, w0m=0.0, fest=False, th2=True, form=None):
+def nl_th2(name, typ, nTeil, L, q, N=0.0, w0m=0.0, fest=False, th2=True, form=None, n=6):
     m = schicht_modell(name, typ, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
     m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"; m.d["THIIO_flag"] = "1" if th2 else "0"
     m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
@@ -1381,7 +1381,7 @@ def nl_th2(name, typ, nTeil, L, q, N=0.0, w0m=0.0, fest=False, th2=True, form=No
     if w0m: m.vorverformung(st, 1, 0.0, w0m, 0.0)
     m.lager(a, (1, 1, 0)); m.lager(b, (1 if fest else 0, 1, 0))
     if N: m.knotenlast(b, 1, N, 0.0, 0.0)
-    m.d["kombination_nl"] = [knl(n=6)]
+    m.d["kombination_nl"] = [knl(n=n)]
     if form: m.d["apptest"] = {"schicht_formulierung": form}
     return m
 nl_th2("t43a", 4, 10, 10.0, 10.0, N=-1500.0).save("t43a_schicht_th2_druckstab.d2beam")
@@ -1402,5 +1402,11 @@ for st in (m.stab(a, c, nTeil=5), m.stab(c, b, nTeil=5)):
 m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.knotenlast(b, 1, -1000.0, 0.0, 0.0)
 m.d["kombination_nl"] = [knl(aufbringen="weg", n=30, kk="2", r=1, uz=120.0)]
 m.save("t43g_schicht_th2_traglast_weg.d2beam")
+
+# t44: „voll, 1 Schritt“ bei Schichtenstäben nichtlinear: konvergiert die volle Last in einem Schritt nicht,
+#      rechnet die App automatisch in Laststufen (a wie t43a nach Th. II. O., b Th. I. O. ohne N, c wie t43c)
+nl_th2("t44a", 4, 10, 10.0, 10.0, N=-1500.0, n=1).save("t44a_schicht_ein_schritt_th2.d2beam")
+nl_th2("t44b", 4, 10, 10.0, 10.0, th2=False, n=1).save("t44b_schicht_ein_schritt_th1.d2beam")
+nl_th2("t44c", 4, 12, 6.0, 30.0, fest=True, n=1).save("t44c_schicht_ein_schritt_unverschieblich.d2beam")
 
 print("Modelle geschrieben")

@@ -5215,7 +5215,7 @@ interface TBauSicherung {
 function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe: number[][], setze: (f: number[]) => void,
     iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => { konvergiert: boolean, singulaer: boolean },
     innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[],
-    bauphase_anwenden?: (k: number) => boolean, sicherung?: TBauSicherung): { ergebnis: TLaststeigerung, abbruch_text: string } {
+    bauphase_anwenden?: (k: number) => boolean, sicherung?: TBauSicherung, stufen_auto = false): { ergebnis: TLaststeigerung, abbruch_text: string } {
     //-----------------------------------------------------------------------------------------------------------
     // Rechnet die Kette glieder (0-basierte Kombinationen) nacheinander: Lasten der vorherigen Glieder fest, die des
     // aktuellen Glieds mit λ (voll: λ = 1/n, 2/n, …, 1; steigern: Δλ, 2Δλ, … bis λmax). Nach jedem konvergierten
@@ -5224,6 +5224,8 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
     // Wegsteuerung (Stufe 4a): die Kontrollverschiebung geht in n Schritten auf den Zielwert, λ ergibt sich aus dem
     // erweiterten Gleichungssystem (auch fallende Äste nach dem Höchstwert und Plateaus); Halbieren wie oben.
     // Am Ende steht der letzte konvergierte Stand in u, R_internal, Stabend- und Lagerkräften und kombiTabelle.
+    // stufen_auto: „voll, 1 Schritt“ ging in einem Schritt nicht (Schichtenstäbe nichtlinear) -> mit Δλ = 1/8 beginnen,
+    // Verdoppeln bis Δλ = 1, Halbieren bis Δλ = 1/512.
 
     const f_fest = new Array(nlastfaelle).fill(0.0)
     const faktoren = (k: number, lam: number) => f_fest.map((f, j) => f + lam * kombi_eingabe[k][j])
@@ -5278,7 +5280,8 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
         const ziele = p.aufbringen === 'zyklisch' ? zyklus_ziele(p.zyklus).map((z) => z / 1000.0) : [p.u_ziel / 1000.0]
         let dlam = steigern ? p.dlambda : linear ? 1.0 : 1.0 / Math.max(1, p.n_schritte)     // bei weg: Schrittweite in t
         const lam_max = steigern ? p.lambda_max : 1.0
-        const dlam0 = dlam, dlam_min = dlam / 64.0
+        const dlam0 = dlam, dlam_min = stufen_auto && !steigern && !ist_weg ? dlam / 512.0 : dlam / 64.0
+        if (stufen_auto && !steigern && !ist_weg) dlam = dlam0 / 8.0
         let lam = 0.0
         let grund = ''
         let in_folge = 0                                        // konvergierte Schritte seit dem letzten Halbieren
@@ -6335,7 +6338,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         for (let ie = 0; ie < nelem_Balken; ie++) if (el[ie].kr_aktiv()) { kr_el.push(ie); el[ie].kr_anfang(0.0) }
         kr_zeit = 0.0
         kr_zeit_komb[iKomb - 1] = { t: 0.0, schritte: 0 }
-        const trivial = glieder.length === 1 && ist_standard(get_komb_r(iKomb - 1)) && !gestaffelt && kr_el.length === 0
+        let trivial = glieder.length === 1 && ist_standard(get_komb_r(iKomb - 1)) && !gestaffelt && kr_el.length === 0
         const zeile = kombiTabelle[iKomb - 1]
         const setze = (f: number[]) => { for (let j = 0; j < nlastfaelle; j++) zeile[j] = f[j] }
         // Faktor auf den Bauablauf (Stufe 6c): trägt die erste Kombination der Kette nach den Bauphasen
@@ -6354,11 +6357,27 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         if (trivial) {
 
             setze(f_ges)
-            const r = iteriere(iKomb, false, !still)
-            if (r.singulaer) { det_melden = true; if (still) nl_ausgang_text = msg('Gleichungssystem singulär'); bau_ende(); return 1; }
-            if (still && !(eps_disp < epsDisp_tol && eps_force < epsForce_tol)) nl_ausgang_text = msg('keine Konvergenz')
+            const r = iteriere(iKomb, false, !still && !schicht_nl)
+            if (schicht_nl && !r.konvergiert) {
+                // Schichtenstäbe mit nichtlinearem Material: die volle Last in einem Schritt reißt so viel auf einmal,
+                // dass der Newton nicht konvergiert oder die Tangente nicht positiv definit wird -> vom unbelasteten
+                // Zustand aus in Laststufen (Start Δλ = 1/8, Halbieren und Verdoppeln wie bei der Laststeigerung)
+                if (!still) write(msg('Volle Last in einem Schritt nicht erreicht (Schichtenstäbe nichtlinear), Rechnung in Laststufen'))
+                u.fill(0.0); u_gesamt.fill(0.0); u_last.fill(0.0); U_total.fill(0.0)
+                for (ielem = 0; ielem < nelemTotal; ielem++) if (el[ielem].isActive) el[ielem].reset_element()
+                setze(new Array(nlastfaelle).fill(0.0))
+                innere_kraefte(iKomb)
+                trivial = false
+                ausgabe_iterationen = false
+                det_melden = false
+                it_global = 0
+            } else {
+                if (r.singulaer) { det_melden = true; if (still) nl_ausgang_text = msg('Gleichungssystem singulär'); bau_ende(); return 1; }
+                if (still && !(eps_disp < epsDisp_tol && eps_force < epsForce_tol)) nl_ausgang_text = msg('keine Konvergenz')
+            }
 
-        } else {
+        }
+        if (!trivial) {
 
             if (THIIO_flag === 1) {
                 // Schiefstellung aus der Eigenform bei der Gesamtlast der Kette (Bauzustände: am Endsystem der
@@ -6374,8 +6393,9 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             }
             if (gestaffelt) innere_kraefte(iKomb)
 
-        const erg = laststeigerung_rechnen(iKomb, glieder, ke, setze, iteriere, innere_kraefte, u, u_gesamt,
-                gestaffelt ? bau_anwenden : undefined, gestaffelt ? bau_sicherung(iKomb, faktor_bau) : undefined)
+            const erg = laststeigerung_rechnen(iKomb, glieder, ke, setze, iteriere, innere_kraefte, u, u_gesamt,
+                gestaffelt ? bau_anwenden : undefined, gestaffelt ? bau_sicherung(iKomb, faktor_bau) : undefined,
+                ist_standard(get_komb_r(iKomb - 1)))
             abbruch_text = erg.abbruch_text
             laststeigerung[iKomb - 1] = erg.ergebnis
             eps_disp = 0.0; eps_force = 0.0     // Meldungen stehen in der Schritttabelle

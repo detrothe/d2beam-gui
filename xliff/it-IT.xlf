@@ -5208,13 +5208,13 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
   <target>Asta a strati: le fasi costruttive e la viscosità arriveranno in una fase di ampliamento successiva</target>
 </trans-unit>
-<trans-unit id="sf43ed7d3f90c9ac8">
-  <source>Schichtenstab: nichtlineares Material nach Th. II. O. kommt in einer späteren Ausbaustufe (geometrisch nichtlinear), bitte Th. I. O. wählen</source>
-  <target>Asta a strati: il materiale non lineare con la teoria del secondo ordine arriverà in una fase di ampliamento successiva (geometricamente non lineare), scegli la teoria del primo ordine</target>
-</trans-unit>
 <trans-unit id="sdf6c2577dc59c7eb">
   <source>Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt</source>
   <target>Nota: le aste a strati con materiale non lineare vengono calcolate con almeno 50 iterazioni per passo</target>
+</trans-unit>
+<trans-unit id="sb6eb5344470c939e">
+  <source>Volle Last in einem Schritt nicht erreicht (Schichtenstäbe nichtlinear), Rechnung in Laststufen</source>
+  <target>Carico completo non raggiunto in un solo passo (aste a strati non lineari), calcolo per incrementi di carico</target>
 </trans-unit>
 </body>
 </file>
