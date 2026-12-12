@@ -3552,10 +3552,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Skalierungsfaktor</source>
   <target>Fattore di scala</target>
 </trans-unit>
-<trans-unit id="s1f3a8de1d0ff859f">
-  <source>Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.</source>
-  <target>File di testo con colonne di numeri (separatore spazio, tabulazione, punto e virgola o virgola; le righe con testo vengono saltate) o formato PEER (AT2, accelerazione in g). Alle accelerazioni in x e z può appartenere lo spostamento del suolo (registrazioni corrette); viene mostrato per confronto. Il fattore di scala vale per accelerazione e spostamento. Scegliere preferibilmente il passo temporale Δt uguale al passo di campionamento.</target>
-</trans-unit>
 <trans-unit id="s0b02dae211ab4484">
   <source>Lastfall (0 = keine)</source>
   <target>Caso di carico (0 = nessuno)</target>
@@ -5235,6 +5231,62 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s7d569d4924294746">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
   <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: suolo a taglio, lunghezza di smorzamento √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, molla di estremità √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
+</trans-unit>
+<trans-unit id="s59a5e2a311ae8b23">
+  <source>Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g) oder acc-Format (Kopf: Δt; Anzahl der Spalten Beschleunigung und Verschiebung; Anzahl der Messpunkte, Werte in m und s). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.</source>
+  <target>File di testo con colonne di numeri (separatore spazio, tabulazione, punto e virgola o virgola; le righe con testo vengono saltate) o formato PEER (AT2, accelerazione in g) o formato acc (intestazione: Δt; numero di colonne di accelerazione e spostamento; numero di punti di misura, valori in m e s). Alle accelerazioni in x e z può appartenere lo spostamento del suolo (registrazioni corrette); viene mostrato per confronto. Il fattore di scala vale per accelerazione e spostamento. Scegliere preferibilmente il passo temporale Δt uguale al passo di campionamento.</target>
+</trans-unit>
+<trans-unit id="s21c3f6f1cf8416f7">
+  <source>der Datei</source>
+  <target>del file</target>
+</trans-unit>
+<trans-unit id="s834aab7c761f7c22">
+  <source>acc-Format</source>
+  <target>formato acc</target>
+</trans-unit>
+<trans-unit id="scfee06c8a50ee606">
+  <source>Messpunkte</source>
+  <target>punti di misura</target>
+</trans-unit>
+<trans-unit id="s6bae9299cd94630f">
+  <source>laut Kopf <x id="0" equiv-text="${acc.n_kopf}"/></source>
+  <target>secondo l’intestazione <x id="0" equiv-text="${acc.n_kopf}"/></target>
+</trans-unit>
+<trans-unit id="s19ef615d3017de21">
+  <source>Spalten Beschleunigung</source>
+  <target>colonne di accelerazione</target>
+</trans-unit>
+<trans-unit id="s569a5650fc81f5f7">
+  <source>Spalten Verschiebung</source>
+  <target>colonne di spostamento</target>
+</trans-unit>
+<trans-unit id="s68a00fe230fe4d07">
+  <source>Faktoren der Spalten</source>
+  <target>Fattori delle colonne</target>
+</trans-unit>
+<trans-unit id="s91768ce1dcb10457">
+  <source>Anregung in x des Modells</source>
+  <target>Eccitazione in x del modello</target>
+</trans-unit>
+<trans-unit id="sfbbefc1794651b31">
+  <source>Anregung in z des Modells</source>
+  <target>Eccitazione in z del modello</target>
+</trans-unit>
+<trans-unit id="s6a1eb1bbe99a2fda">
+  <source>z der Datei zeigt nach oben (Vorzeichen umdrehen, im Modell zeigt z nach unten)</source>
+  <target>z del file è rivolto verso l’alto (invertire il segno, nel modello z è rivolto verso il basso)</target>
+</trans-unit>
+<trans-unit id="s4c39bd64be8d7fce">
+  <source>Bitte die Faktoren der Spalten als Zahlen eingeben.</source>
+  <target>Inserisci i fattori delle colonne come numeri.</target>
+</trans-unit>
+<trans-unit id="se86dc2087d8e2cfc">
+  <source>Bitte mindestens eine Richtung der Datei der Anregung in x oder z zuordnen.</source>
+  <target>Assegna almeno una direzione del file all’eccitazione in x o z.</target>
+</trans-unit>
+<trans-unit id="s4b6ae08b7927a3d8">
+  <source>Die Faktoren gelten je Spalte der Datei für Beschleunigung und Verschiebung, der Skalierungsfaktor darunter zusätzlich für alles. Sind die Spalten der Datei gleich (nur eine Komponente gespeichert), nur eine Richtung zuordnen. Δt und Dauer wurden aus der Datei übernommen.</source>
+  <target>I fattori valgono per colonna del file per accelerazione e spostamento, il fattore di scala sotto in più per tutto. Se le colonne del file sono uguali (salvata una sola componente), assegnare una sola direzione. Δt e durata sono stati presi dal file.</target>
 </trans-unit>
 </body>
 </file>

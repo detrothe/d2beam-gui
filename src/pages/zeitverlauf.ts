@@ -35,6 +35,7 @@ export class TAkzelerogramm {
     az: number[] = [];
     ux: number[] = [];       // Bodenverschiebung, optional (korrigierte Aufzeichnungen)
     uz: number[] = [];
+    quelle = '';             // optional: Zuordnung beim Einlesen, z. B. „x ← x · 1; z ← −z · 0,67“ (acc-Format)
 }
 
 //------------------------------------------------------------------------------------------------
@@ -207,8 +208,16 @@ export function interpolieren(tw: number[], w: number[], t: Float64Array, faktor
 }
 
 //------------------------------------------------------------------------------------------------
+export interface TAccDatei {
+    dt: number;
+    a: number[][];                                    // Beschleunigungen je Richtung der Datei (x, y, z), m/s²
+    u: number[][];                                    // Bodenverschiebungen je Richtung (x, y, z), m, ggf. leer
+    n_kopf: number;                                   // Anzahl der Messpunkte laut Kopf
+}
+
 export interface TDateiInhalt {
     at2: { dt: number, werte: number[] } | null;      // PEER-Format: Beschleunigung in g, konstanter Zeitschritt
+    acc?: TAccDatei | null;                           // acc-Format (Kopf: Δt; Anzahl Spalten a und u; Anzahl Messpunkte)
     spalten: number[][];                              // sonst: Zahlenspalten (Zeilen mit Text werden übersprungen)
     zeilen: number;
 }
@@ -230,6 +239,8 @@ export function datei_lesen(text: string): TDateiInhalt {
             return { at2: { dt: Number(dt[1]), werte: werte.slice(0, n) }, spalten: [], zeilen: n };
         }
     }
+    const acc = acc_lesen(zeilen);
+    if (acc) return { at2: null, acc: acc, spalten: [], zeilen: acc.a[0].length };
     // Spalten: Trenner ; Tabulator oder Leerzeichen (dann ist das Komma ein Dezimalkomma), sonst Komma (CSV)
     const spalten: number[][] = [];
     let n = 0;
@@ -251,6 +262,34 @@ export function datei_lesen(text: string): TDateiInhalt {
         n++;
     }
     return { at2: null, spalten: spalten, zeilen: n };
+}
+
+//------------------------------------------------------------------------------------------------
+function acc_lesen(zeilen: string[]): TAccDatei | null {
+    //--------------------------------------------------------------------------------------------
+    // acc-Format: 1. Zeile Δt [s], 2. Zeile Anzahl der Spalten mit Bodenbeschleunigungen [m/s²] und mit
+    // Bodenverschiebungen [m] (je bis zu 3: x, y, z), 3. Zeile Anzahl der Messpunkte, danach je Zeile erst die
+    // Beschleunigungen, dann die Verschiebungen. Gibt null zurück, wenn der Kopf nicht passt.
+    const teile = (z: string) => z.trim().split(/[\s;]+/).filter((s) => s !== '').map((s) => Number(s.replace(/,/g, '.')));
+    const z = zeilen.filter((l) => l.trim() !== '');
+    if (z.length < 4) return null;
+    const k1 = teile(z[0]), k2 = teile(z[1]), k3 = teile(z[2]);
+    if (k1.length !== 1 || k2.length !== 2 || k3.length !== 1) return null;
+    const dt = k1[0], na = k2[0], nu = k2[1], n = k3[0];
+    if (!(dt > 0) || !Number.isInteger(na) || !Number.isInteger(nu) || !Number.isInteger(n)) return null;
+    if (na < 1 || na > 3 || nu < 0 || nu > 3 || n < 1) return null;
+    const a: number[][] = Array.from({ length: na }, () => []);
+    const u: number[][] = Array.from({ length: nu }, () => []);
+    for (let i = 3; i < z.length && a[0].length < n; i++) {
+        const w = teile(z[i]);
+        if (w.length < na + nu || w.slice(0, na + nu).some((x) => !Number.isFinite(x))) {
+            if (i === 3) return null;                  // erste Datenzeile passt nicht: kein acc-Format
+            break;
+        }
+        for (let j = 0; j < na; j++) a[j].push(w[j]);
+        for (let j = 0; j < nu; j++) u[j].push(w[na + j]);
+    }
+    return { dt: dt, a: a, u: u, n_kopf: n };
 }
 
 //------------------------------------------------------------------------------------------------

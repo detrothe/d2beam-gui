@@ -2095,7 +2095,7 @@ export function zeitverlauf_eingabe_text(): string[] {
         if (a.ux.length > 0) teile.push(msg('mit') + ' u<sub>gx</sub>')
         if (a.uz.length > 0) teile.push(msg('mit') + ' u<sub>gz</sub>')
         const dt = a.t.length > 1 ? ', Δt = ' + myFormat(a.t[1] - a.t[0], 0, 6) + ' s' : ''
-        zeilen.push(msg('Bodenbeschleunigung') + ': ' + msg('Aufzeichnung') + ' „' + (a.name || msg('Datei')) + '“, ' + msg(str`${a.t.length} Werte`) + dt
+        zeilen.push(msg('Bodenbeschleunigung') + ': ' + msg('Aufzeichnung') + ' „' + (a.name || msg('Datei')) + '“' + (a.quelle ? ' (' + a.quelle + ')' : '') + ', ' + msg(str`${a.t.length} Werte`) + dt
             + ', ' + msg('Faktor') + ' ' + myFormat(z.faktor, 0, 4) + (teile.length > 0 ? '; ' + teile.join(', ') + ' (' + msg('mit Faktor') + ')' : ''))
     }
     if (z.kraft_lf > 0) zeilen.push(msg('Kraftanregung') + ': ' + msg('Lastfall') + ' ' + z.kraft_lf + ' × f(t), f: ' + zeitfunktion_text(z.kraft_f, ''))

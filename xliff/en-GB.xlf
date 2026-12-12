@@ -3552,10 +3552,6 @@ The file is saved in the default download folder</target>
   <source>Skalierungsfaktor</source>
   <target>Scale factor</target>
 </trans-unit>
-<trans-unit id="s1f3a8de1d0ff859f">
-  <source>Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.</source>
-  <target>Text file with columns of numbers (separator space, tab, semicolon or comma; lines with text are skipped) or PEER format (AT2, acceleration in g). The ground displacement may belong to the accelerations in x and z (corrected records); it is output for comparison. The scale factor applies to acceleration and displacement. Preferably choose the time step Δt equal to the sampling step.</target>
-</trans-unit>
 <trans-unit id="s0b02dae211ab4484">
   <source>Lastfall (0 = keine)</source>
   <target>Load case (0 = none)</target>
@@ -5235,6 +5231,62 @@ The file is saved in the default download folder</target>
 <trans-unit id="s7d569d4924294746">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
   <target>Member <x id="0" equiv-text="${obj.elNo}"/>: shear foundation, decay length √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, end spring √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
+</trans-unit>
+<trans-unit id="s59a5e2a311ae8b23">
+  <source>Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g) oder acc-Format (Kopf: Δt; Anzahl der Spalten Beschleunigung und Verschiebung; Anzahl der Messpunkte, Werte in m und s). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.</source>
+  <target>Text file with columns of numbers (separator space, tab, semicolon or comma; lines with text are skipped) or PEER format (AT2, acceleration in g) or acc format (header: Δt; number of acceleration and displacement columns; number of samples, values in m and s). The ground displacement may belong to the accelerations in x and z (corrected records); it is output for comparison. The scale factor applies to acceleration and displacement. Preferably choose the time step Δt equal to the sampling step.</target>
+</trans-unit>
+<trans-unit id="s21c3f6f1cf8416f7">
+  <source>der Datei</source>
+  <target>of the file</target>
+</trans-unit>
+<trans-unit id="s834aab7c761f7c22">
+  <source>acc-Format</source>
+  <target>acc format</target>
+</trans-unit>
+<trans-unit id="scfee06c8a50ee606">
+  <source>Messpunkte</source>
+  <target>samples</target>
+</trans-unit>
+<trans-unit id="s6bae9299cd94630f">
+  <source>laut Kopf <x id="0" equiv-text="${acc.n_kopf}"/></source>
+  <target>header says <x id="0" equiv-text="${acc.n_kopf}"/></target>
+</trans-unit>
+<trans-unit id="s19ef615d3017de21">
+  <source>Spalten Beschleunigung</source>
+  <target>acceleration columns</target>
+</trans-unit>
+<trans-unit id="s569a5650fc81f5f7">
+  <source>Spalten Verschiebung</source>
+  <target>displacement columns</target>
+</trans-unit>
+<trans-unit id="s68a00fe230fe4d07">
+  <source>Faktoren der Spalten</source>
+  <target>Factors of the columns</target>
+</trans-unit>
+<trans-unit id="s91768ce1dcb10457">
+  <source>Anregung in x des Modells</source>
+  <target>Excitation in x of the model</target>
+</trans-unit>
+<trans-unit id="sfbbefc1794651b31">
+  <source>Anregung in z des Modells</source>
+  <target>Excitation in z of the model</target>
+</trans-unit>
+<trans-unit id="s6a1eb1bbe99a2fda">
+  <source>z der Datei zeigt nach oben (Vorzeichen umdrehen, im Modell zeigt z nach unten)</source>
+  <target>z of the file points upwards (reverse the sign, in the model z points downwards)</target>
+</trans-unit>
+<trans-unit id="s4c39bd64be8d7fce">
+  <source>Bitte die Faktoren der Spalten als Zahlen eingeben.</source>
+  <target>Please enter the factors of the columns as numbers.</target>
+</trans-unit>
+<trans-unit id="se86dc2087d8e2cfc">
+  <source>Bitte mindestens eine Richtung der Datei der Anregung in x oder z zuordnen.</source>
+  <target>Please assign at least one direction of the file to the excitation in x or z.</target>
+</trans-unit>
+<trans-unit id="s4b6ae08b7927a3d8">
+  <source>Die Faktoren gelten je Spalte der Datei für Beschleunigung und Verschiebung, der Skalierungsfaktor darunter zusätzlich für alles. Sind die Spalten der Datei gleich (nur eine Komponente gespeichert), nur eine Richtung zuordnen. Δt und Dauer wurden aus der Datei übernommen.</source>
+  <target>The factors apply per column of the file to acceleration and displacement, the scale factor below additionally to everything. If the columns of the file are equal (only one component stored), assign only one direction. Δt and duration were taken from the file.</target>
 </trans-unit>
 </body>
 </file>

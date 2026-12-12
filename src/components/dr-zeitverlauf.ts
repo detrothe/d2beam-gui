@@ -15,6 +15,7 @@ import {
    type Daempfungsart,
    type Form,
    type Normierung,
+   type TAccDatei,
    type TDateiInhalt,
    G_ERDE,
    datei_lesen,
@@ -188,7 +189,7 @@ export class drZeitverlauf extends LitElement {
                <table>
                   <tr><td>${msg('Skalierungsfaktor')}</td><td><input type="text" id="id_faktor" /></td></tr>
                </table>
-               <p class="hinweis">${msg('Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.')}</p>
+               <p class="hinweis">${msg('Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g) oder acc-Format (Kopf: Δt; Anzahl der Spalten Beschleunigung und Verschiebung; Anzahl der Messpunkte, Werte in m und s). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.')}</p>
             </div>
 
             <h3>${msg('Kraftanregung')}</h3>
@@ -262,7 +263,7 @@ export class drZeitverlauf extends LitElement {
       if (this.datei) return msg('neu eingelesen') + ': ' + this.datei_name + ', ' + this.datei.zeilen + ' ' + msg('Werte');
       if (a.t.length === 0) return msg('keine Aufzeichnung eingelesen');
       const max = (w: number[]) => w.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
-      const teile = [a.name, a.t.length + ' ' + msg('Werte'), 't = ' + myFormat(a.t[0], 0, 4) + ' … ' + myFormat(a.t[a.t.length - 1], 0, 4) + ' s'];
+      const teile = [a.name + (a.quelle ? ' (' + a.quelle + ')' : ''), a.t.length + ' ' + msg('Werte'), 't = ' + myFormat(a.t[0], 0, 4) + ' … ' + myFormat(a.t[a.t.length - 1], 0, 4) + ' s'];
       if (a.ax.length > 0) teile.push('max |a_x| = ' + myFormat(max(a.ax), 2, 3) + ' m/s²');
       if (a.az.length > 0) teile.push('max |a_z| = ' + myFormat(max(a.az), 2, 3) + ' m/s²');
       if (a.ux.length > 0) teile.push('max |u_x| = ' + myFormat(max(a.ux) * 1000.0, 1, 2) + ' mm');
@@ -273,6 +274,7 @@ export class drZeitverlauf extends LitElement {
    private _zuordnung() {
       const d = this.datei;
       if (!d) return '';
+      if (d.acc) return this._zuordnung_acc(d.acc);
       if (d.at2) {
          return html`
             <p class="info">${msg('PEER-Format')}: Δt = ${d.at2.dt} s, ${msg('Beschleunigung in g')}</p>
@@ -303,6 +305,29 @@ export class drZeitverlauf extends LitElement {
             <tr><td>${msg('Einheit der Verschiebung')}</td><td>
                <select id="id_einheit_u"><option value="1">m</option><option value="0.01">cm</option><option value="0.001">mm</option></select></td></tr>
          </table>`;
+   }
+
+   private _zuordnung_acc(acc: TAccDatei) {
+      const na = acc.a.length, nu = acc.u.length, n = acc.a[0].length;
+      const r = ['x', 'y', 'z'];
+      const max = (w: number[]) => w.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+      const quelle = (id: string, wert: number) => html`
+         <select id=${id}>
+            <option value="-1" ?selected=${wert < 0}>–</option>
+            ${acc.a.map((_, j) => html`<option value=${j} ?selected=${wert === j}>${r[j]} ${msg('der Datei')}</option>`)}
+         </select>`;
+      return html`
+         <p class="info">${msg('acc-Format')}: Δt = ${acc.dt} s, ${n} ${msg('Messpunkte')}${n < acc.n_kopf ? html` (<b>${msg(str`laut Kopf ${acc.n_kopf}`)}</b>)` : ''},
+            ${na} ${msg('Spalten Beschleunigung')}, ${nu} ${msg('Spalten Verschiebung')}; max |a| = ${acc.a.map((w, j) => r[j] + ' ' + myFormat(max(w), 2, 3)).join(', ')} m/s²</p>
+         <table>
+            <tr><td>${msg('Faktoren der Spalten')} ${r.slice(0, na).join(', ')}</td><td>
+               ${acc.a.map((_, j) => html`<input type="text" id="id_acc_f${j}" value="1" style="width:4rem;margin-right:0.3rem" />`)}</td></tr>
+            <tr><td>${msg('Anregung in x des Modells')}</td><td>${quelle('id_acc_x', 0)}</td></tr>
+            <tr><td>${msg('Anregung in z des Modells')}</td><td>${quelle('id_acc_z', -1)}</td></tr>
+            <tr><td colspan="2"><label><input type="checkbox" style="width:auto" id="id_acc_oben" checked />
+               ${msg('z der Datei zeigt nach oben (Vorzeichen umdrehen, im Modell zeigt z nach unten)')}</label></td></tr>
+         </table>
+         <p class="hinweis">${msg('Die Faktoren gelten je Spalte der Datei für Beschleunigung und Verschiebung, der Skalierungsfaktor darunter zusätzlich für alles. Sind die Spalten der Datei gleich (nur eine Komponente gespeichert), nur eine Richtung zuordnen. Δt und Dauer wurden aus der Datei übernommen.')}</p>`;
    }
 
    private _daempfung_text(z: TZeitverlauf): string {
@@ -418,6 +443,11 @@ export class drZeitverlauf extends LitElement {
          this.datei = d;
          this.datei_name = file.name;
          this.spalte_t = d.spalten.length >= 2 ? 1 : 0;
+         if (d.acc) {
+            // Zeitschritt und Dauer der Aufzeichnung übernehmen (lässt sich vor dem ok noch ändern)
+            this._setzen('id_dt', d.acc.dt);
+            this._setzen('id_dauer', Number(((d.zeilen - 1) * d.acc.dt).toPrecision(10)));
+         }
       };
       reader.readAsText(file);
    }
@@ -427,6 +457,7 @@ export class drZeitverlauf extends LitElement {
       const d = this.datei!;
       const a = new TAkzelerogramm();
       a.name = this.datei_name;
+      if (d.acc) return this._akzelerogramm_acc(d.acc, a);
       if (d.at2) {
          a.t = d.at2.werte.map((_, i) => i * d.at2!.dt);
          const w = d.at2.werte.map((x) => x * G_ERDE);
@@ -453,6 +484,33 @@ export class drZeitverlauf extends LitElement {
       a.ux = spalte(s('id_spalte_ux'), fu);
       a.uz = spalte(s('id_spalte_uz'), fu);
       if (a.ax.length === 0 && a.az.length === 0) return msg('Bitte mindestens eine Spalte für die Bodenbeschleunigung (a_x oder a_z) wählen.');
+      return a;
+   }
+
+   private _akzelerogramm_acc(acc: TAccDatei, a: TAkzelerogramm): TAkzelerogramm | string {
+      const n = acc.a[0].length;
+      const r = ['x', 'y', 'z'];
+      const f: number[] = [];
+      for (let j = 0; j < acc.a.length; j++) {
+         f.push(zahl(this._el<HTMLInputElement>('id_acc_f' + j).value));
+         if (!Number.isFinite(f[j])) return msg('Bitte die Faktoren der Spalten als Zahlen eingeben.');
+      }
+      const jx = Number(this._sel('id_acc_x')), jz = Number(this._sel('id_acc_z'));
+      if (jx < 0 && jz < 0) return msg('Bitte mindestens eine Richtung der Datei der Anregung in x oder z zuordnen.');
+      const oben = this._el<HTMLInputElement>('id_acc_oben').checked;
+      a.t = Array.from({ length: n }, (_, i) => i * acc.dt);
+      const teile: string[] = [];
+      const zuordnen = (j: number, modell: string, vz: number): { a: number[], u: number[] } => {
+         if (j < 0) return { a: [], u: [] };
+         const g = vz * f[j];
+         teile.push(modell + ' ← ' + (vz < 0 ? '−' : '') + r[j] + ' · ' + myFormat(f[j], 0, 4));
+         return { a: acc.a[j].map((x) => x * g), u: j < acc.u.length ? acc.u[j].map((x) => x * g) : [] };
+      };
+      const x = zuordnen(jx, 'x', jx === 2 && oben ? -1 : 1);
+      const z = zuordnen(jz, 'z', jz === 2 && oben ? -1 : 1);
+      a.ax = x.a; a.ux = x.u;
+      a.az = z.a; a.uz = z.u;
+      a.quelle = teile.join('; ');
       return a;
    }
 
