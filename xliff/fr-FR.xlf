@@ -5036,10 +5036,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${q.name}"/> ist fehlerhaft (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</source>
         <target>Barre <x id="0" equiv-text="${obj.ID}"/> : la section multicouche <x id="1" equiv-text="${q.name}"/> est incorrecte (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</target>
 </trans-unit>
-<trans-unit id="s7641e4c06e056948">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bettung ist beim Schichtenstab noch nicht möglich</source>
-        <target>Barre <x id="0" equiv-text="${obj.ID}"/> : l'appui élastique continu n'est pas encore possible pour la barre multicouche</target>
-</trans-unit>
 <trans-unit id="sf82fa248b2c3fc30">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich</source>
         <target>Barre <x id="0" equiv-text="${obj.ID}"/> : la précontrainte et le tendeur ne sont pas encore possibles pour la barre multicouche</target>

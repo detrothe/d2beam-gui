@@ -1143,7 +1143,7 @@ m = schicht_modell("t35p", 6, wichte=0)
 a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, gelenk=(0, 0, 0, 0, 0, 1)); m.schicht(st)
 m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1)); m.save("t35p_schicht_gelenk.d2beam")
 
-# t35h: Bettung ist beim Schichtenstab noch abgewiesen (Meldung statt Rechnung; Th. II. O. seit Stufe 3a erlaubt)
+# t35h: früher abgewiesen (Bettung, Th. II. O.); Th. II. O. seit Stufe 3a, Bettung seit t48 erlaubt: keine Meldung mehr
 m = schicht_modell("t35h", 4, wichte=0); m.d["THIIO_flag"] = "1"
 a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, k0=1000); m.schicht(st)
 m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t35h_schicht_abgewiesen.d2beam")
@@ -1504,5 +1504,45 @@ m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t47d_schubbettung_knicken.
 m = M("t47e", th2=True, nlf=1, kombis=[["K1", "1"]]); a = m.knoten(0, 0); b = m.knoten(5, 0)
 st = m.stab(a, b, nTeil=8, k1=1000.0); m.streckenlast(st, 1, 0, 10.0, 10.0); m.knotenlast(b, 1, -1000.0, 0.0)
 m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t47e_schubbettung_gegen_druck.d2beam")
+
+# t48: Bettung und Schubbettung beim Schichtenstab, Fundamentbalken wie t47 (R 100/60 aus Schichten, Ecm = 30 000 MN/m²:
+#      EI = 540 000 kNm², schubstarr wie der Schichtenstab), L = 10 m, P = 1000 kN in Feldmitte, k0, k1 wie t47
+#      a) Schichtenstab 3, vier Elemente, Boden nur unter dem Balken: Sollwerte wie t47a (exakt)
+#      b) wie a mit Endfedern kE: Sollwerte wie t47b; b1) Schichtenstab 1, acht Elemente
+#      c) Knicken: L = 5 m, k1 = 10 000 kN, Druck 10 000 kN, Schichtenstab 3, zwei Elemente:
+#         α_cr = (π² EI/L² + k1)/P = 22,318
+#      d) nichtlineares Material mit fast linearem Beton (f_ctm, ε_c1 sehr groß: Druck mit der Anfangstangente
+#         1,05 Ecm, Zug mit Ecm), P = 100 kN; d_lin) linearer Zwilling mit dem Ersatzmodul des Rechtecks aus zwei
+#         Moduln 4 E1 E2/(√E1 + √E2)² = 1,024541 Ecm: gleiche Ergebnisse (KB d in den inneren Kräften)
+def fundament_schicht(name, typ=6, nTeil=4, endfeder=False, Ec=30000.0, P=1000.0, nl=False, k1=T47_K1):
+    m = schicht_modell(name, typ, None, (), wichte=0, kombis=[["K1", "1"]] if nl else None)
+    m.d["schichtquerschnitte"][0].update({"name": "R100/60", "zeilen": [{"b": 100, "z": 0}, {"b": 100, "z": 60}],
+                                          "Ecm": Ec, "dz_max": 2})
+    if nl:
+        m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"
+        m.d["schichtquerschnitte"][0].update({"klasse": "linear", "norm": "DE", "beton_nl": {"name": "linear",
+            "fck": 1.0e5, "fcm": 1.0e5, "fctm": 1.0e5, "Ecm": Ec, "eps_c1": 1000.0, "eps_cu1": 2000.0}})
+        m.d["kombination_nl"] = [knl()]
+    m.d["raster_xmin"] = -2; m.d["raster_xmax"] = 12
+    a = m.knoten(0, 0); b = m.knoten(10, 0)
+    st = m.stab(a, b, nTeil=nTeil, k0=T47_K0, k1=k1); m.schicht(st); st["name_querschnitt"] = "R100/60"
+    m.einzellast(st, 1, 5.0, P)
+    if endfeder:
+        m.lager(a, (1, 0, 0), kz=T47_KE); m.lager(b, (0, 0, 0), kz=T47_KE)
+    else:
+        m.lager(a, (1, 0, 0))
+    return m
+fundament_schicht("t48a").save("t48a_schicht_schubbettung_balken.d2beam")
+fundament_schicht("t48b", endfeder=True).save("t48b_schicht_schubbettung_endfedern.d2beam")
+fundament_schicht("t48b1", typ=4, nTeil=8, endfeder=True).save("t48b1_schicht1_schubbettung_endfedern.d2beam")
+fundament_schicht("t48d", P=100.0, nl=True).save("t48d_schicht_nl_schubbettung.d2beam")
+fundament_schicht("t48d_lin", P=100.0, Ec=30000.0 * 1.024541).save("t48d_lin_schicht_schubbettung_zwilling.d2beam")
+m = schicht_modell("t48c", 6, None, (), wichte=0, kombis=[["K1", "1.0"]])
+m.d["schichtquerschnitte"][0].update({"name": "R100/60", "zeilen": [{"b": 100, "z": 0}, {"b": 100, "z": 60}], "Ecm": 30000})
+m.d["THIIO_flag"] = "1"; m.d["neigv"] = 1; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); b = m.knoten(5, 0)
+st = m.stab(a, b, nTeil=2, k1=10000.0); m.schicht(st); st["name_querschnitt"] = "R100/60"
+m.streckenlast(st, 1, 0, 1.0, 1.0); m.knotenlast(b, 1, -10000.0, 0.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t48c_schicht_schubbettung_knicken.d2beam")
 
 print("Modelle geschrieben")

@@ -87,6 +87,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     io = 6                             // Index des ersten inneren Freiheitsgrades in lm, estiffG, el_r (hinter den Gelenken)
     K0: number[][] = []                // Steifigkeit (n × n, Endfreiheitsgrade lokal, dann innen)
     G: number[][] = []                 // geometrische Matrix für N = 1 (Th. II. O.)
+    KB: number[][] | null = null       // Bettung k_0 ∫ w_a w_b dx + Schubbettung k_1 ∫ w_a' w_b' dx (n × n), steckt in K0
     K: number[][] = []                 // K0 + N G der laufenden Iteration
     N_K = 0.0                          // Normalkraft von K
     M: number[][] = []                 // konsistente Massenmatrix (n × n), nur bei Dynamik
@@ -277,6 +278,26 @@ export class CSchichtStab extends CTimoshenko_beam {
             }
         }
 
+        // Bettung nach Winkler und Schubbettung (Zwei-Parameter-Modell, Theorie-Handbuch 10.5–10.7) über alle
+        // w-Ansätze, auch die inneren: k_0 ∫ w_a w_b dx + k_1 ∫ w_a' w_b' dx (Grad bis 2p + 4, Gauss mit 8 Punkten
+        // exakt). Die Schubbettung immer mit dem vollen w', auch bei der Option P-Δ (wie beim Timoshenko-Stab)
+        const k0 = this.k_0 > 0.0 ? this.k_0 : 0.0, k1 = this.k_1
+        this.KB = null
+        if (k0 !== 0.0 || k1 !== 0.0) {
+            const KB = Array.from(Array(n), () => new Array(n).fill(0.0))
+            for (let g = 0; g < GAUSS_LAST.xi.length; g++) {
+                const xi = GAUSS_LAST.xi[g], wg = GAUSS_LAST.w[g] * L
+                const Nw = this.ansatz.map((f) => f.u ? 0.0 : p_wert(f.N, xi))
+                const Bw = this.ansatz.map((f) => f.u ? 0.0 : p_wert(f.d1, xi) / L)
+                for (let a = 0; a < n; a++) {
+                    if (Nw[a] === 0 && Bw[a] === 0) continue
+                    for (let b = 0; b < n; b++) KB[a][b] += wg * (k0 * Nw[a] * Nw[b] + k1 * Bw[a] * Bw[b])
+                }
+            }
+            for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) K[a][b] += KB[a][b]
+            this.KB = KB
+        }
+
         this.K0 = K
 
         // geometrische Matrix G = ∫ w_a' w_b' dx (Integrand vom Grad 2p + 2, Gauss mit 8 Punkten exakt);
@@ -360,6 +381,15 @@ export class CSchichtStab extends CTimoshenko_beam {
         }
         if (schicht_optionen.formulierung === 'gemischt') this.nl_gemischt(d, lf)
         else this.nl_weg(d, lf)
+        // Bettung und Schubbettung sind linear: KB d in den inneren Kräften, KB in der Tangente
+        const KB = this.KB
+        if (KB) {
+            for (let a = 0; a < this.nfg; a++) {
+                let s = 0.0
+                for (let b = 0; b < this.nfg; b++) { s += KB[a][b] * d[b]; this.KT![a][b] += KB[a][b] }
+                this.Fint[a] += s
+            }
+        }
     }
 
     // Weg (a): ε0 = u', κ = −w'' aus den Ansätzen; Th. II. O. (Art B): ε0 = u' + w0' w' + ½ w'²
@@ -848,24 +878,48 @@ export class CSchichtStab extends CTimoshenko_beam {
         const theorie1 = THIIO_flag === 0 && matprop_flag === 0
         // N, V, M aus dem Gleichgewicht; Th. II. O.: ohne die Anteile N·w des Timoshenko-Stabes, die kommen unten
         // mit dem Verformungsverlauf dieses Elements dazu
-        const p = super.sg_wert(theorie1 ? ctx : { ...ctx, NL: 0.0, normalkraft: 0.0 }, x, iteil, xPrev)
+        // Die Bettung rechnet der Timoshenko-Stab mit seiner kubischen Biegelinie (ctx.bw), hier ohne; sie kommt unten
+        // mit dem Verlauf dieses Elements (mit den inneren Freiheitsgraden) dazu
+        const bw0 = [0.0, 0.0, 0.0, 0.0]
+        const p = super.sg_wert(theorie1 ? { ...ctx, bw: bw0 } : { ...ctx, bw: bw0, NL: 0.0, normalkraft: 0.0 }, x, iteil, xPrev)
         const d = this.freiheitsgrade(ctx)
         const L = this.sl
-        const verlauf = (xx: number): [number, number, number] => {      // u, w, w'
+        const verlauf = (xx: number): [number, number, number, number] => {      // u, w, w', w''
             const xi = L > 0 ? xx / L : 0
-            let u = 0, w = 0, dw = 0
+            let u = 0, w = 0, dw = 0, ddw = 0
             for (let a = 0; a < this.nfg; a++) {
                 const fn = this.ansatz[a]
                 if (fn.u) u += p_wert(fn.N, xi) * d[a]
-                else { w += p_wert(fn.N, xi) * d[a]; dw += p_wert(fn.d1, xi) / L * d[a] }
+                else { w += p_wert(fn.N, xi) * d[a]; dw += p_wert(fn.d1, xi) / L * d[a]; ddw += p_wert(fn.d2, xi) / (L * L) * d[a] }
             }
-            return [u, w, dw]
+            return [u, w, dw, ddw]
         }
-        const [u, w, dw] = verlauf(x)
+        const [u, w, dw, ddw] = verlauf(x)
         p.u = p.uG = u
         p.w = p.wG = w
         p.phi = p.phiG = dw                                  // wie im Timoshenko-Stab: w'
         p.disp = Math.sqrt(u * u + w * w) * 1000.0
+        // Bettung: V += k_0 ∫₀ˣ w ds, M += k_0 ∫₀ˣ w(s) (x − s) ds; Schubbettung: die Stabendkräfte sind verallgemeinerte
+        // Querkräfte V_G = V + k_1 w' (Theorie-Handbuch 10.8), also V −= k_1 w'(x), M −= k_1 (w(x) − w(0));
+        // Bodenpressung p = k_0 w − k_1 w'' (Ausgabe −p wie beim Timoshenko-Stab)
+        const k0 = this.k_0 > 0.0 ? this.k_0 : 0.0, k1 = this.k_1
+        if (k0 !== 0.0 || k1 !== 0.0) {
+            if (k0 !== 0.0 && x > 0) {
+                let IV = 0.0, IM = 0.0
+                for (let g = 0; g < GAUSS_LAST.xi.length; g++) {
+                    const s = GAUSS_LAST.xi[g] * x, ws = verlauf(s)[1]
+                    IV += GAUSS_LAST.w[g] * x * ws
+                    IM += GAUSS_LAST.w[g] * x * ws * (x - s)
+                }
+                p.V += k0 * IV
+                p.M += k0 * IM
+            }
+            if (k1 !== 0.0) {
+                p.V -= k1 * dw
+                p.M -= k1 * (w - verlauf(0)[1])
+            }
+            p.press = -k0 * w + k1 * ddw
+        }
         if (theorie1) return p
 
         // Th. II. O.: Gesamtverformung wG mit Schiefstellung (Endwerte, Hermite) und Stabvorverformung (Parabel)

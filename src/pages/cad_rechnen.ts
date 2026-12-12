@@ -77,7 +77,6 @@ export function cad_rechnen() {
             const q = schichtquerschnitt_von(obj.name_querschnitt)
             if (!q) fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${obj.name_querschnitt} gibt es nicht`))
             else if (schicht_pruefen(q) !== '') fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${q.name} ist fehlerhaft (${schicht_pruefen(q)})`))
-            if (obj.k_0 !== 0.0 || (obj.k_1 ?? 0.0) !== 0.0) fehler(msg(str`Stab ${obj.ID}: Bettung ist beim Schichtenstab noch nicht möglich`))
             for (const last of obj.elast) {
                 if (last.typ === 3 || last.typ === 4) fehler(msg(str`Stab ${obj.ID}: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich`))
             }

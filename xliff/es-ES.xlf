@@ -5037,10 +5037,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${q.name}"/> ist fehlerhaft (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</source>
         <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la sección por capas <x id="1" equiv-text="${q.name}"/> es incorrecta (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</target>
 </trans-unit>
-<trans-unit id="s7641e4c06e056948">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bettung ist beim Schichtenstab noch nicht möglich</source>
-        <target>Barra <x id="0" equiv-text="${obj.ID}"/>: el lecho elástico aún no es posible en la barra por capas</target>
-</trans-unit>
 <trans-unit id="sf82fa248b2c3fc30">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich</source>
         <target>Barra <x id="0" equiv-text="${obj.ID}"/>: el pretensado y el tensor aún no son posibles en la barra por capas</target>

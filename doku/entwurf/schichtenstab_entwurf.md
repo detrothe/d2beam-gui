@@ -1023,6 +1023,17 @@ Damit Modell 3 später nur ergänzt werden muss:
      App-Test t44: a) wie t43a konvergiert in einem Schritt (Druck verzögert das Reißen), b) $q$ = 10 kN/m auf
      10 m nach Th. I. O. in 5 Laststufen, $w$ = 30,26 mm wie mit 6 vorgegebenen Laststufen (Balkengleichung 29,91 mm,
      10 Elemente), c) wie t43c in 5 Laststufen, $w$ = 5,44 mm, $N$ = −375,8 kN wie t43c.
+    - **Umgesetzt (12. Dezember 2026): Bettung und Schubbettung.** $\mathbf K_B = k_0 \int w_a w_b\,dx + k_1 \int
+     w_a' w_b'\,dx$ über alle $w$-Ansätze, auch die inneren (Gauss mit 8 Punkten exakt), steht in $\mathbf K_0$ und
+     damit in Th. II. O., $\alpha_{cr}$ und Dynamik auf der elastischen Seite; die Schubbettung immer mit dem vollen
+     $w'$, auch bei P-Δ. Nichtlineares Material: $\mathbf K_B \mathbf d$ in den inneren Kräften, $\mathbf K_B$ in der
+     Tangente. Zustandslinien mit dem Verlauf $w$ des Elements (mit den inneren Freiheitsgraden):
+     $V \mathrel{+}= k_0 \int_0^x w\,ds - k_1 w'$, $M \mathrel{+}= k_0 \int_0^x w(s)(x-s)\,ds - k_1 (w(x) - w(0))$,
+     Pressung $-(k_0 w - k_1 w'')$; der Timoshenko-Anteil mit seiner kubischen Biegelinie (ctx.bw) bleibt außen vor.
+     App-Test t48: Fundamentbalken wie t47 mit vier Elementen Schichtenstab 3 trifft die exakte Lösung auf alle
+     Stellen (auch die Pressung −146,15 kN/m, der Timoshenko-Stab mit 16 Elementen −146,04), Endfedern, Schichtenstab 1,
+     Knicken $(\pi^2 EI/L^2 + k_1)/P$, nichtlinear mit fast linearem Beton gegen den linearen Zwilling mit dem
+     Ersatzmodul $4 E_1 E_2/(\sqrt{E_1} + \sqrt{E_2})^2$. t35h prüft, dass keine Meldung mehr kommt.
 5. **Schub:** S1 (Hauptspannungen, Rissrichtung), dann S2 bzw. S3.
 6. **Verbund:** V1 (Zuggurtmodell) mit Modell 3, V2 (Schlupf am Stabende als Federgelenk).
 

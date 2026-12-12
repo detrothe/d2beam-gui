@@ -1379,9 +1379,9 @@ PRUEFUNGEN.append(('t35p_schicht_gelenk', 'Schichtenstab mit Momentengelenk: M E
                    lambda z: zeile_bei(schnittgroessen(z), 0.0)[3]))
 PRUEFUNGEN.append(('t35p_schicht_gelenk', 'Schichtenstab mit Momentengelenk: w Feldmitte [mm]', 10 * 9 * (108 - 90 + 18) / (48 * 178200) * 1000,
                    0.002, lambda z: zeile_bei(schnittgroessen(z), 3.0)[5]))
-for _t in ('Bettung ist beim Schichtenstab noch nicht möglich',):
-    PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'Meldung: ' + _t, 1.0, 0.0,
-                       lambda z, t=_t: 1.0 if any(t in x for x in z) else 0.0))
+# seit t48 ist die Bettung beim Schichtenstab erlaubt: keine Meldung mehr
+PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'keine Meldung mehr zur Bettung (seit t48 erlaubt)', 0.0, 0.0,
+                   lambda z: 1.0 if any('Bettung ist beim Schichtenstab' in x for x in z) else 0.0))
 PRUEFUNGEN.append(('t35h_schicht_abgewiesen', 'keine Meldung mehr zu Th. II. O.', 0.0, 0.0,
                    lambda z: 1.0 if any('Theorie II. Ordnung kommt' in x for x in z) else 0.0))
 
@@ -1959,6 +1959,32 @@ for _name, _text, _el, _zeile, _spalte, _soll, _tol in (
     PRUEFUNGEN.append((_name, 'Schubbettung: ' + _text, _soll, _tol, _f))
 PRUEFUNGEN.append(('t47d_schubbettung_knicken', 'Schubbettung: α_cr = (π²EI/L² + k1)/P', 28.950, 0.01, lambda z: alpha_cr_k(z, 1)))
 PRUEFUNGEN.append(('t47e_schubbettung_gegen_druck', 'Schubbettung: α_cr = (π²EI/L² + k1)/P', 19.950, 0.01, lambda z: alpha_cr_k(z, 1)))
+
+# T48: Bettung und Schubbettung beim Schichtenstab (k0 ∫ w_a w_b + k1 ∫ w_a' w_b' über alle Ansätze, auch die inneren),
+# Fundamentbalken wie t47 mit EI = 540 000 kNm² aus Schichten; Sollwerte = exakte Lösung (nachrechnung/t47_nachrechnung.py)
+for _name, _text, _el, _zeile, _spalte, _soll, _tol in (
+        ('t48a_schicht_schubbettung_balken', 'w Feldmitte [mm]', '1.2', -1, 5, 22.741, 0.002),
+        ('t48a_schicht_schubbettung_balken', 'w am freien Ende [mm]', '1.1', 0, 5, 12.604, 0.002),
+        ('t48a_schicht_schubbettung_balken', 'M Feldmitte [kNm]', '1.2', -1, 3, 998.10, 0.02),
+        ('t48a_schicht_schubbettung_balken', 'V am freien Ende = Randkraft −k1 w′ [kN]', '1.1', 0, 2, -32.92, 0.02),
+        ('t48a_schicht_schubbettung_balken', 'Pressung Feldmitte −(k0 w − k1 w″) (exakt −146,15) [kN/m]', '1.2', -1, 7, -146.15, 0.02),
+        ('t48b_schicht_schubbettung_endfedern', 'Endfedern: w Feldmitte [mm]', '1.2', -1, 5, 20.967, 0.002),
+        ('t48b_schicht_schubbettung_endfedern', 'Endfedern: w am Ende [mm]', '1.1', 0, 5, 8.470, 0.002),
+        ('t48b_schicht_schubbettung_endfedern', 'Endfedern: M Feldmitte [kNm]', '1.2', -1, 3, 1116.37, 0.02),
+        ('t48b_schicht_schubbettung_endfedern', 'Endfedern: V am Ende = kE w − k1 w′ [kN]', '1.1', 0, 2, 27.56, 0.02),
+        ('t48b1_schicht1_schubbettung_endfedern', 'Schichtenstab 1, 8 Elemente: w Feldmitte [mm]', '1.4', -1, 5, 20.967, 0.002),
+        ('t48b1_schicht1_schubbettung_endfedern', 'Schichtenstab 1, 8 Elemente: M Feldmitte [kNm]', '1.4', -1, 3, 1116.37, 0.05)):
+    def _f(z, el=_el, zeile=_zeile, spalte=_spalte):
+        return el_wert(z, el, zeile, spalte)
+    PRUEFUNGEN.append((_name, 'Schichtenstab mit Schubbettung: ' + _text, _soll, _tol, _f))
+PRUEFUNGEN.append(('t48c_schicht_schubbettung_knicken', 'Schichtenstab mit Schubbettung: α_cr = (π²EI/L² + k1)/P',
+                   (math.pi ** 2 * 540000 / 25 + 10000) / 10000, 0.01, lambda z: alpha_cr_k(z, 1)))
+for _text, _el, _zeile, _spalte in (('w Feldmitte', '1.2', -1, 5), ('w am Ende', '1.1', 0, 5), ('M Feldmitte', '1.2', -1, 3),
+                                    ('Pressung Feldmitte', '1.2', -1, 7)):
+    def _f(z, el=_el, zeile=_zeile, spalte=_spalte):
+        return el_wert(z, el, zeile, spalte) / el_wert(lies('t48d_lin_schicht_schubbettung_zwilling', ORDNER[0]), el, zeile, spalte)
+    PRUEFUNGEN.append(('t48d_schicht_nl_schubbettung', f'Schichtenstab nichtlinear mit Schubbettung: {_text} / linearer Zwilling',
+                       1.0, 0.002, _f))
 
 
 def main():

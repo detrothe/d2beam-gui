@@ -1849,6 +1849,13 @@ mit der Bettungsmatrix $\mathbf{k}_B$ aus Abschnitt 10.2. Gelenke, Federgelenke 
 bisher eingearbeitet. Wie $k_0$ wirkt $k_1$ nur auf der elastischen Länge $L$, nicht auf den starren Enden. Im
 Programm: `berechneLokaleElementsteifigkeitmatrix`, Abschnitt `k_1 !== 0`.
 
+Beim **Schichtenstab** gilt dasselbe mit seinen eigenen Ansätzen: Die Matrizen
+$k_0 \int_0^L N_{w,a}\,N_{w,b}\,dx$ und $k_1 \int_0^L N_{w,a}'\,N_{w,b}'\,dx$ laufen über alle Ansatzfunktionen für
+$w$, auch über die inneren Freiheitsgrade. Weil $w$ dort ein Polynom höheren Grades ist, genügen wenige Elemente:
+Der Fundamentbalken aus Abschnitt 10.9 trifft mit vier Elementen Schichtenstab 3 die exakte Lösung auf alle
+angegebenen Stellen, auch die Pressung (App-Test t48). Bei nichtlinearem Material sind Bettung und Schubbettung
+weiter linear, sie stehen in den inneren Kräften und in der Tangente.
+
 Für die übrigen Berechnungsarten gilt:
 
 - **Theorie II. Ordnung:** Die Elementmatrix wird

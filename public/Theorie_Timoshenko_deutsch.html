@@ -4446,6 +4446,21 @@ nur auf der elastischen Länge
 nicht auf den starren Enden. Im Programm:
 <code>berechneLokaleElementsteifigkeitmatrix</code>, Abschnitt
 <code>k_1 !== 0</code>.</p>
+<p>Beim <strong>Schichtenstab</strong> gilt dasselbe mit seinen eigenen
+Ansätzen: Die Matrizen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mn>0</mn></msub><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><msub><mi>N</mi><mrow><mi>w</mi><mo>,</mo><mi>a</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>N</mi><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">k_0 \int_0^L N_{w,a}\,N_{w,b}\,dx</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mn>1</mn></msub><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><msub><mi>N</mi><msup><mrow><mi>w</mi><mo>,</mo><mi>a</mi></mrow><mo>′</mo></msup></msub><mspace width="0.167em"></mspace><msub><mi>N</mi><msup><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow><mo>′</mo></msup></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">k_1 \int_0^L N_{w,a}&#39;\,N_{w,b}&#39;\,dx</annotation></semantics></math>
+laufen über alle Ansatzfunktionen für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>,
+auch über die inneren Freiheitsgrade. Weil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+dort ein Polynom höheren Grades ist, genügen wenige Elemente: Der
+Fundamentbalken aus Abschnitt 10.9 trifft mit vier Elementen
+Schichtenstab 3 die exakte Lösung auf alle angegebenen Stellen, auch die
+Pressung (App-Test t48). Bei nichtlinearem Material sind Bettung und
+Schubbettung weiter linear, sie stehen in den inneren Kräften und in der
+Tangente.</p>
 <p>Für die übrigen Berechnungsarten gilt:</p>
 <ul>
 <li><strong>Theorie II. Ordnung:</strong> Die Elementmatrix wird

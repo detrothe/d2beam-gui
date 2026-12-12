@@ -5036,10 +5036,6 @@ The file is saved in the default download folder</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${q.name}"/> ist fehlerhaft (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</source>
         <target>Member <x id="0" equiv-text="${obj.ID}"/>: layered cross-section <x id="1" equiv-text="${q.name}"/> is invalid (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</target>
 </trans-unit>
-<trans-unit id="s7641e4c06e056948">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bettung ist beim Schichtenstab noch nicht möglich</source>
-        <target>Member <x id="0" equiv-text="${obj.ID}"/>: elastic foundation is not yet possible for the layered beam</target>
-</trans-unit>
 <trans-unit id="sf82fa248b2c3fc30">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich</source>
         <target>Member <x id="0" equiv-text="${obj.ID}"/>: prestressing and turnbuckle are not yet possible for the layered beam</target>
