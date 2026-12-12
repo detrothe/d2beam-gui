@@ -1902,6 +1902,31 @@ for _name, _text, _soll, _tol, _f in (
         ('t46c_dyn_schraeg_timoshenko', 'Timoshenko-Zwilling, 8 Elemente: Biegeform 1 Γx/Γz = −tan α', -0.75, 0.0005, _verh(1))):
     PRUEFUNGEN.append((_name, 'Schichtenstab Dynamik schräg: ' + _text, _soll, _tol, _f))
 
+# t46d: Zeitverlauf am schrägen Kragarm (L = 3 m, cos α = 0,8, sin α = 0,6), Bodenbeschleunigung 100 m/s² als Sprung in x,
+# nur Eigenform 1, ohne Dämpfung: Spitze quer zum Stab d = 2 Γ1 φ1(L) a sin α/ω1² (Γ1 φ1(L) = 1,566), global
+# w = cos α d, u = −sin α d, bei t = π/ω1; gegen den waagerechten Zwilling d_h (Sprung in z): d = sin α |w_h|
+_om1 = 2 * math.pi * 1.8751 ** 2 / (2 * math.pi * 9) * math.sqrt(178200 / 0.45)
+_d46 = 2 * 1.566 * 100 * 0.6 / _om1 ** 2 * 1000
+_wh = lambda: -zv_text(lies('t46d_h_schicht_zv_waagerecht_boden_z', ORDNER[0]), r'min w Knoten 2 = ([-0-9.,]+) mm')
+_w46 = lambda z: zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm')
+_u46 = lambda z: zv_text(z, r'min u Knoten 2 = ([-0-9.,]+) mm')
+for _name, _text, _soll, _tol, _f in (
+        ('t46d_schicht_zv_schraeg_boden_x', 'max w Spitze = cos α · 2 · 1,566 a sin α/ω1² [mm]', 0.8 * _d46, 0.01 * 0.8 * _d46, _w46),
+        ('t46d_schicht_zv_schraeg_boden_x', 'max w bei t = π/ω1 [s]', math.pi / _om1, 0.0003,
+         lambda z: zv_text(z, r'max w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s')),
+        ('t46d_u_schicht_zv_schraeg_boden_x_u', 'min u Spitze = −sin α · 2 · 1,566 a sin α/ω1² [mm]', -0.6 * _d46, 0.01 * 0.6 * _d46, _u46),
+        ('t46d_schicht_zv_schraeg_boden_x', 'max w − cos α sin α |min w| des waagerechten Zwillings (Sprung in z) [mm]', 0.0, 0.002,
+         lambda z: _w46(z) - 0.48 * _wh()),
+        ('t46d_u_schicht_zv_schraeg_boden_x_u', 'min u + sin² α |min w| des waagerechten Zwillings [mm]', 0.0, 0.002,
+         lambda z: _u46(z) + 0.36 * _wh()),
+        ('t46d_schicht_zv_schraeg_boden_x', 'Verschiebung der Spitze quer zum Stab √(u² + w²) − sin α |min w| des Zwillings [mm]', 0.0, 0.002,
+         lambda z: math.hypot(_w46(z), _u46(lies('t46d_u_schicht_zv_schraeg_boden_x_u', ORDNER[0]))) - 0.6 * _wh()),
+        ('t46d_schicht_zv_schraeg_boden_x', 'Spitze quer zum Stab: u/w = −tan α', -0.75, 0.002,
+         lambda z: _u46(lies('t46d_u_schicht_zv_schraeg_boden_x_u', ORDNER[0])) / _w46(z)),
+        ('t46d_h_schicht_zv_waagerecht_boden_z', 'waagerechter Zwilling: min w = −2 · 1,566 a/ω1² [mm]', -_d46 / 0.6, 0.01 * _d46 / 0.6,
+         lambda z: zv_text(z, r'min w Knoten 2 = ([-0-9.,]+) mm'))):
+    PRUEFUNGEN.append((_name, 'Schichtenstab Zeitverlauf schräg: ' + _text, _soll, _tol, _f))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

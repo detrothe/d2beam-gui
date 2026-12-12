@@ -1446,4 +1446,20 @@ dyn_schraeg("t46a_h", 7, 6.0, 0.0).save("t46a_h_schicht_dyn_waagerecht.d2beam")
 dyn_schraeg("t46b", 6, 4.8, 3.6, nTeil=2).save("t46b_schicht_dyn_schraeg_2el.d2beam")
 dyn_schraeg("t46c", 0, 4.8, 3.6, nTeil=8).save("t46c_dyn_schraeg_timoshenko.d2beam")
 
+# t46d: Zeitverlauf, schräger Kragarm (0,0)-(2,4; 1,8), L = 3 m, Schichtenstab 3, ein Element, Eigengewicht, nur
+#       Eigenform 1, ohne Dämpfung; Bodenbeschleunigung 100 m/s² als Sprung in x. Quer zum Stab wirkt a sin α = 60 m/s²:
+#       Spitze quer d = 2 Γ1 φ1(L) a sin α/ω1² mit Γ1 φ1(L) = 1,566, global w = cos α d (Kontrolle w), d_u: dasselbe
+#       mit Kontrolle u = −sin α d; d_h: waagerechter Zwilling (wie t39f) mit dem Sprung in z
+def zv_kragarm_schraeg(name, dx, dz, richtung, kontrolle):
+    m = schicht_modell(name, 6)
+    m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"; m.d["drehmasse"] = "false"
+    a = m.knoten(0, 0); b = m.knoten(dx, dz); st = m.stab(a, b); m.schicht(st); m.lager(a, (1, 1, 1))
+    m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=richtung, xi=0.0,
+        boden_f={"form": "sprung", "amplitude": 100.0, "td": 1.0, "perioden": 1, "tabelle": ""}, dt=0.0002, dauer=0.03,
+        tabelle_k=10, kontrollknoten="2", kontroll_richtung=kontrolle)
+    return m
+zv_kragarm_schraeg("t46d", 2.4, 1.8, 0, 1).save("t46d_schicht_zv_schraeg_boden_x.d2beam")
+zv_kragarm_schraeg("t46d_u", 2.4, 1.8, 0, 0).save("t46d_u_schicht_zv_schraeg_boden_x_u.d2beam")
+zv_kragarm_schraeg("t46d_h", 3.0, 0.0, 1, 1).save("t46d_h_schicht_zv_waagerecht_boden_z.d2beam")
+
 print("Modelle geschrieben")
