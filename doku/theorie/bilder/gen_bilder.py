@@ -1414,6 +1414,162 @@ def bild_bauzustand_gelenk():
     s.save('bauzustand_gelenk')
 
 
+def schraffur_unten(s, x1, x2, y, schritt=12):
+    s.line(x1, y, x2, y, SCHWARZ, 2)
+    for k in range(int(x1), int(x2), schritt):
+        s.line(k + 8, y, k, y + 10, SCHWARZ, 1)
+
+
+def bild_boden_schicht():
+    """Balken auf einer Bodenschicht der Dicke H über starrem Grund (Modell von Vlasov)."""
+    s = Svg(700, 350)
+    yo, yu = 120, 300
+    xa, xe = 230, 450
+    # Geländeoberkante und Setzungsmulde (gestrichelt, stetig über die Balkenenden hinaus)
+    s.line(40, yo, 660, yo, SCHWARZ, 2)
+    xm, lam = (xa + xe) / 2, 35.0
+    pts = []
+    for k in range(0, 621, 5):
+        xx = 40 + k
+        d = abs(xx - xm) - (xe - xa) / 2
+        w = 22 - 6 * ((xx - xm) / ((xe - xa) / 2)) ** 2 if d <= 0 else 16 * math.exp(-d / lam)
+        pts.append((xx, yo + w))
+    polyline(s, pts, SCHWARZ, 1.3, dash='6,4')
+    # Balken (verformt) und Lasten
+    s.add(f'<rect x="{xa}" y="{yo - 12}" width="{xe - xa}" height="12" fill="{KNOTEN}" stroke="{SCHWARZ}" stroke-width="1.5"/>')
+    for xx in range(xa + 8, xa + 125, 16):
+        hq = 30 + 18 * math.sin((xx - xa) / 120 * math.pi)
+        s.arrow(xx, yo - 14 - hq, xx, yo - 14, BLAU, 1.3, head=7)
+    polyline(s, [(xx, yo - 14 - 30 - 18 * math.sin((xx - xa) / 120 * math.pi)) for xx in range(xa + 8, xa + 121, 4)],
+             BLAU, 1.2)
+    s.text(xa + 60, yo - 72, fmt('q(x)', 16), 16, BLAU, italic=True)
+    s.arrow(410, yo - 75, 410, yo - 14, ROT, 2.5, head=11)
+    s.sym(420, yo - 60, 'P', color=ROT, anchor='start')
+    s.text(xm + 6, yo + 44, 'w(x)', 15, italic=True, anchor='start')
+    s.arrow(xm, yo + 2, xm, yo + 20, SCHWARZ, 1.0, head=6)
+    s.dim(xa, xe, yo - 92, 'L', ext_from=yo - 14)
+    # Boden, starrer Grund, H
+    s.text(xm, 200, 'Boden  E, ν', 16)
+    schraffur_unten(s, 40, 660, yu)
+    s.text(650, yu - 8, 'starrer Grund,  v(H) = 0', 14, anchor='end', italic=False)
+    s.line(60, yo, 60, yu, GRAU, 0.8)
+    s.arrow(60, (yo + yu) / 2, 60, yo, GRAU, 1.0, head=8)
+    s.arrow(60, (yo + yu) / 2, 60, yu, GRAU, 1.0, head=8)
+    s.sym(72, (yo + yu) / 2 + 6, 'H', anchor='start')
+    # Achsen
+    ox, oy = 600, yo
+    s.arrow(ox, oy, ox + 55, oy, BLAU, 2)
+    s.text(ox + 30, oy - 10, 'x, u', 16, BLAU, italic=True)
+    s.arrow(ox, oy, ox, oy + 55, BLAU, 2)
+    s.text(ox + 8, oy + 52, 'z, v', 16, BLAU, italic=True, anchor='start')
+    s.circle(ox, oy, 4, fill='white', stroke=BLAU)
+    s.save('boden_schicht')
+
+
+def bild_boden_element():
+    """Bodenelement dx·dz: links unverformt und verformt (u = 0), rechts Spannungen am Element."""
+    s = Svg(820, 360)
+    # --- links: Kinematik
+    s.line(30, 40, 300, 40, SCHWARZ, 1.5)
+    s.text(30, 30, 'Geländeoberkante', 13, anchor='start')
+    s.arrow(40, 40, 40, 110, BLAU, 1.5)
+    s.text(48, 108, 'z', 16, BLAU, italic=True, anchor='start')
+    s.arrow(250, 40, 300, 40, BLAU, 1.5)
+    s.text(300, 60, 'x', 16, BLAU, italic=True, anchor='end')
+    x1, x2, y1, y2 = 120, 220, 110, 200
+    s.add(f'<rect x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" fill="#eeece1" stroke="{GRAU}" stroke-width="1.2"/>')
+    s.text(x2 + 8, y1 + 20, 'unverformt', 13, GRAU, anchor='start')
+    s.text((x1 + x2) / 2, y1 + 18, 'dx', 13, GRAU, italic=True)
+    s.text(x1 + 14, (y1 + y2) / 2, 'dz', 13, GRAU, italic=True, rotate=-90)
+    v, dv = 70, 26
+    p = [(x1, y1 + v), (x2, y1 + v + dv), (x2, y2 + v + dv), (x1, y2 + v)]
+    s.path('M ' + ' L '.join(f'{a} {b}' for a, b in p) + ' Z', ROT, 1.8, fill='#fbe5e5')
+    s.text(x2 + 8, y2 + v + dv - 10, 'verformt', 13, ROT, anchor='start')
+    s.arrow(x1 - 18, y1, x1 - 18, y1 + v, SCHWARZ, 1.2, head=8)
+    s.line(x1 - 26, y1, x1, y1, GRAU, 0.8)
+    s.line(x1 - 26, y1 + v, x1, y1 + v, GRAU, 0.8)
+    s.text(x1 - 24, y1 + v / 2 + 6, 'v', 16, italic=True, anchor='end')
+    s.line(x1, y1 + v, x2 + 30, y1 + v, GRAU, 0.8, dash='3,3')
+    s.arrow(x2 + 22, y1 + v, x2 + 22, y1 + v + dv, SCHWARZ, 1.0, head=6)
+    s.text(x2 + 28, y1 + v + dv / 2 + 5, 'dv', 13, italic=True, anchor='start')
+    ang = math.degrees(math.atan2(dv, x2 - x1))
+    s.arc(x1, y1 + v, 45, 0, -ang, SCHWARZ, 1.2)
+    s.text(x1 + 50, y1 + v + 34, fmt('γ_xz', 15), 15, italic=True, anchor='start')
+    s.text(150, 345, fmt('u = 0: Seiten bleiben lotrecht,  γ_xz = ∂v/∂x', 14), 14, anchor='middle')
+    # --- rechts: Spannungen
+    cx, cy, a = 600, 185, 60
+    s.add(f'<rect x="{cx - a}" y="{cy - a}" width="{2 * a}" height="{2 * a}" fill="#eeece1" stroke="{GRAU}" stroke-width="1.2"/>')
+    s.arrow(cx, cy - a, cx, cy - a - 55, ROT, 2.2)
+    s.text(cx + 8, cy - a - 42, fmt('σ_z(x, z)', 15), 15, ROT, italic=True, anchor='start')
+    s.arrow(cx, cy + a, cx, cy + a + 55, ROT, 2.2)
+    s.text(cx + 8, cy + a + 50, fmt('σ_z + ∂σ_z/∂z · dz', 15), 15, ROT, italic=True, anchor='start')
+    s.arrow(cx - a - 10, cy + 30, cx - a - 10, cy - 30, ROT, 2.2)
+    s.text(cx - a - 18, cy + 5, fmt('τ_xz(x, z)', 15), 15, ROT, italic=True, anchor='end')
+    s.arrow(cx + a + 10, cy - 30, cx + a + 10, cy + 30, ROT, 2.2)
+    s.text(cx + a + 18, cy + 5, fmt('τ_xz + ∂τ_xz/∂x · dx', 15), 15, ROT, italic=True, anchor='start')
+    s.arrow(cx - a, cy - 40, cx - a - 45, cy - 40, GRAU, 1.6, dash='5,3')
+    s.arrow(cx + a, cy - 40, cx + a + 45, cy - 40, GRAU, 1.6, dash='5,3')
+    s.text(cx + a + 50, cy - 46, fmt('σ_x', 15), 15, GRAU, italic=True, anchor='start')
+    s.text(cx, 345, fmt('σ_x = ν/(1−ν) · σ_z ≠ 0, Gleichgewicht in x nicht erfüllt', 13), 13, GRAU)
+    s.save('boden_element')
+
+
+def bild_boden_fe():
+    """FE-Vergleich Streifenlast auf Bodenschicht: Verschiebungen im Boden und Setzung der Oberfläche."""
+    import json
+    with open(os.path.join(HIER, 'boden_fe_daten.json'), encoding='utf-8') as f:
+        d = json.load(f)
+    s = Svg(900, 660)
+    a, H, X, q = d['a'], d['H'], d['X'], d['q']
+    ox, sx = 70, 52.0                  # Pixel je m
+    px = lambda x: ox + sx * x
+    # --- oben: Verschiebungsfeld (Pfeile, überhöht), Schicht
+    y0, sz = 90, 52.0
+    pz = lambda z: y0 + sz * z
+    s.text(20, 26, 'Verschiebungen im Boden (FE, u frei), Pfeile 10-fach überhöht', 14, anchor='start', weight='bold')
+    s.add(f'<rect x="{px(0)}" y="{pz(0)}" width="{sx * X}" height="{sz * H}" fill="#f5f4ee" stroke="none"/>')
+    s.line(px(0), pz(0), px(X), pz(0), SCHWARZ, 1.5)
+    schraffur_unten(s, px(0), px(X), pz(H), 12)
+    s.line(px(0), pz(0) - 10, px(0), pz(H), GRAU, 1, dash='6,4')
+    s.text(px(0) + 6, pz(H) + 26, 'Symmetrieachse', 12, GRAU, anchor='start')
+    for xx in [k * 0.5 for k in range(int(2 * a))]:
+        s.arrow(px(xx + 0.25), pz(0) - 30, px(xx + 0.25), pz(0) - 2, BLAU, 1.0, head=6)
+    s.line(px(0), pz(0) - 30, px(a), pz(0) - 30, BLAU, 1)
+    s.text(px(a) + 6, pz(0) - 28, f'q = {q:.0f} kN/m²', 13, BLAU, anchor='start')
+    f = 10 * sz / 1000.0               # mm -> Pixel bei 10-facher Überhöhung (1 m = sz Pixel)
+    for x, z, u, w in d['feld']:
+        if z >= H - 1e-6 or (u * u + w * w) < 0.25:
+            continue
+        x1, y1 = px(x), pz(z)
+        x2, y2 = x1 + f * u, y1 + f * w
+        if math.hypot(x2 - x1, y2 - y1) < 4:
+            continue
+        s.arrow(x1, y1, x2, y2, ROT if abs(u) > 0.25 * abs(w) else SCHWARZ, 1.0, head=5)
+    s.text(px(X) - 4, pz(H) - 8, f'H = {H:.0f} m', 13, anchor='end')
+    s.text(px(X) - 4, pz(H) + 26, 'rot: |u| > |w|/4', 12, ROT, anchor='end')
+    # --- unten: Oberfläche
+    yb, sw = 450, 3.6                  # Nulllinie, Pixel je mm
+    s.text(20, yb - 36, 'Oberfläche: Setzung w und waagerechte Verschiebung u in mm', 14, anchor='start', weight='bold')
+    s.line(px(0), yb, px(X), yb, GRAU, 1)
+    for xx in range(0, int(X) + 1, 5):
+        s.line(px(xx), yb - 4, px(xx), yb + 4, GRAU, 1)
+        s.text(px(xx), yb - 8, f'{xx}', 11, GRAU)
+    s.text(px(X) + 8, yb + 4, 'x [m]', 12, GRAU, anchor='start')
+    s.line(px(a), yb - 14, px(a), yb + 175, GRAU, 0.8, dash='3,3')
+    s.text(px(a) + 4, yb + 185, 'Lastrand', 11, GRAU, anchor='start')
+    kurven = [('w_frei', SCHWARZ, None, 'w, FE mit u frei'), ('w_u0', BLAU, '7,4', 'w, FE mit u = 0'),
+              ('w_zp', '#548235', '2,3', 'w, Zwei-Parameter (Φ linear)'), ('u_frei', ROT, None, 'u, FE mit u frei (nach außen positiv)')]
+    for i, (k, col, dash, txt) in enumerate(kurven):
+        polyline(s, [(px(x), yb + sw * v) for x, v in zip(d['x'], d[k])], col, 2.2 if dash is None else 2.0, dash)
+        yl = yb + 70 + 22 * i
+        s.line(px(9.5), yl - 5, px(10.5), yl - 5, col, 2.2, dash)
+        s.text(px(10.7), yl, txt, 13, col, anchor='start')
+    w = d['w_frei'][0]
+    s.text(px(0) + 6, yb + sw * w + 16, f'{w:.1f}'.replace('.', ','), 12, anchor='start')
+    w0 = d['w_u0'][0]
+    s.text(px(1.6), yb + sw * w0 - 4, f'{w0:.1f}'.replace('.', ','), 12, BLAU, anchor='start')
+    s.save('boden_fe')
+
 
 if __name__ == '__main__':
     bild_stab_uebersicht()
@@ -1445,4 +1601,7 @@ if __name__ == '__main__':
     bild_fliessgelenke()
     print('Umhüllende:', bild_umhuellende())
     bild_bauzustand_gelenk()
+    bild_boden_schicht()
+    bild_boden_element()
+    bild_boden_fe()
     print('SVG geschrieben')

@@ -144,6 +144,7 @@ gebraucht wird.
 | $p$ | Bodenpressung $k_0\,w - k_1\,w''$ | 10.5 |
 | $E_s$, $G$, $\nu$, $H$ | Steifemodul, Schubmodul, Querdehnzahl, Schichtdicke des Bodens | 10.6 |
 | $\Phi(z)$, $\gamma$ | Verlauf der Setzung über die Tiefe, Abklingparameter nach Vlasov | 10.6 |
+| $u$, $v$ | waagerechte und lotrechte Verschiebung im Boden (Herleitung nach Vlasov) | 10.6 |
 | $\mathbf{k}_T$ | Matrix der Schubbettung ($k_1\,\mathbf{k}_\sigma$) | 10.7 |
 | $V_G$ | verallgemeinerte Querkraft $V + k_1\,w'$ | 10.8 |
 | $\lambda$, $k_E$ | $\sqrt{k_0/k_1}$, Endfeder $\sqrt{k_0\,k_1}$ | 10.9 |
@@ -1602,25 +1603,126 @@ Zugkraft $k_1$. Diese Ähnlichkeit nutzen wir in Abschnitt 10.7 für die Steifig
 
 ## Kennwerte $k_0$ und $k_1$ aus dem Boden
 
-Vlasov setzt die lotrechte Verschiebung im Boden unter dem Stab als Produkt an:
+Die Kennwerte $k_0$ und $k_1$ lassen sich aus den Eigenschaften des Bodens herleiten. Wir folgen dabei Vlasov
+und Vallabhan/Das [17]. Betrachtet wird ein Balken der Länge $L$ (Biegesteifigkeit $E_b I_b$, Breite $b$) auf
+einer Bodenschicht der Dicke $H$, die auf starrem Grund liegt (Bild 10.2). Der Boden ist linear elastisch mit
+dem Elastizitätsmodul $E$ und der Querdehnzahl $\nu$. Die Koordinate $x$ läuft waagerecht, $z$ ist die Tiefe
+unter der Gründungssohle und zeigt nach unten. Im Boden heißen die Verschiebungen $u$ (waagerecht, in
+$x$-Richtung) und $v$ (lotrecht, in $z$-Richtung), die Durchbiegung des Balkens heißt $w(x)$.
+
+![Bild 10.2: Balken auf einer Bodenschicht der Dicke $H$ über starrem Grund](bilder/boden_schicht){width=85%}
+
+**Gesamtpotential.** Balken und Boden werden in einem einzigen Energieausdruck zusammengefasst. Das
+Gesamtpotential ist die Verzerrungsenergie von Balken und Boden minus der Arbeit der Lasten:
 
 $$
-v(x, z) = w(x)\,\Phi(z), \qquad \Phi(0) = 1, \quad \Phi(H) = 0 .
+\begin{aligned}
+\Pi = {} & \frac{1}{2}\int_0^L E_b I_b \left(\frac{d^2 w}{dx^2}\right)^2 dx
++ \frac{1}{2}\int_{-\infty}^{+\infty}\!\int_0^H b\,\big(\sigma_x\,\varepsilon_x + \sigma_z\,\varepsilon_z
++ \tau_{xz}\,\gamma_{xz}\big)\,dz\,dx \\
+& - \int_0^L q(x)\,w\,dx - P\,w(x_P) .
+\end{aligned}
 $$
 
-Dabei ist $z$ die Tiefe unter der Gründungssohle und $H$ die Dicke der zusammendrückbaren Schicht. Die
-waagerechten Verschiebungen im Boden werden vernachlässigt. Aus der Formänderungsenergie des Bodens im ebenen
-Verzerrungszustand folgen
+Das erste Integral ist die Biegeenergie des Balkens (schubstarr), das zweite die Verzerrungsenergie des
+Bodens. Der Boden zählt dabei in $x$ von $-\infty$ bis $+\infty$, also auch **neben** dem Balken. Genau dieser
+Anteil führt später auf die Endfeder bzw. die Bodenstäbe (Abschnitt 10.9). Die letzten beiden Glieder sind
+die Arbeit der Streckenlast $q(x)$ und einer Einzellast $P$ an der Stelle $x_P$.
+
+**Annahmen.** Vlasov schränkt die Verschiebungen im Boden ein (Bild 10.3):
+
+1. Die waagerechte Verschiebung im Boden ist null, $u = 0$. Damit ist
+   $$
+   \varepsilon_x = \frac{\partial u}{\partial x} = 0 \quad\text{und}\quad \frac{\partial u}{\partial z} = 0 .
+   $$
+2. Die lotrechte Verschiebung ist ein Produkt aus der Setzung $w(x)$ der Oberfläche und einem Verlauf
+   $\Phi(z)$ über die Tiefe:
+   $$
+   v(x, z) = w(x)\,\Phi(z), \qquad \Phi(0) = 1, \quad \Phi(H) = 0 .
+   $$
+   Die Randbedingungen sind wesentlich: $\Phi(0) = 1$ sorgt dafür, dass sich die Oberfläche unter dem
+   Balken genau um die Balkendurchbiegung $w$ setzt, $\Phi(H) = 0$ hält den Boden auf dem starren Grund fest.
+   Neben dem Balken ist $w(x)$ die Setzung der Geländeoberfläche.
+
+Daraus folgen die Verzerrungen im Boden, die lotrechte Dehnung
 
 $$
-k_0 = b\,E_s \int_0^H \Phi'^2\,dz , \qquad k_1 = b\,G \int_0^H \Phi^2\,dz
+\varepsilon_z(x, z) = \frac{\partial v}{\partial z} = w(x)\,\frac{d\Phi}{dz} = w\,\Phi'
 $$
 
-mit dem Steifemodul und dem Schubmodul des Bodens
+und die Gleitung
+
+$$
+\gamma_{xz}(x, z) = \frac{\partial u}{\partial z} + \frac{\partial v}{\partial x} = \frac{dw}{dx}\,\Phi(z) = w'\,\Phi .
+$$
+
+![Bild 10.3: Bodenelement $dx \cdot dz$: unverformt und verformt mit $u = 0$ (links), Spannungen am Element (rechts)](bilder/boden_element){width=100%}
+
+Bild 10.3 links zeigt, was die Annahme $u = 0$ bedeutet: Das Element verschiebt sich um $v$ nach unten, seine
+Seiten bleiben lotrecht, und die Gleitung $\gamma_{xz} = \partial v/\partial x$ entsteht allein dadurch, dass
+sich die rechte Seite um $dv$ mehr setzt als die linke. Rechts sind die Spannungen am Element eingetragen,
+alle an der Stelle $(x, z)$, mit $z$ nach unten: oben $\sigma_z(x, z)$, unten
+$\sigma_z + \frac{\partial \sigma_z}{\partial z}\,dz$, links $\tau_{xz}(x, z)$, rechts
+$\tau_{xz} + \frac{\partial \tau_{xz}}{\partial x}\,dx$.
+
+**Stoffgesetz.** Der Boden ist in $y$-Richtung (quer zur Zeichenebene) weit ausgedehnt, es herrscht ein
+ebener Verzerrungszustand ($\varepsilon_y = 0$):
+
+$$
+\begin{bmatrix} \sigma_x \\ \sigma_z \\ \tau_{xz} \end{bmatrix}
+= \frac{E\,(1-\nu)}{(1+\nu)(1-2\nu)}
+\begin{bmatrix} 1 & \dfrac{\nu}{1-\nu} & 0 \\[2mm] \dfrac{\nu}{1-\nu} & 1 & 0 \\[2mm] 0 & 0 & \dfrac{1-2\nu}{2\,(1-\nu)} \end{bmatrix}
+\begin{bmatrix} \varepsilon_x \\ \varepsilon_z \\ \gamma_{xz} \end{bmatrix} ,
+\qquad \sigma_y = \nu\,(\sigma_x + \sigma_z) .
+$$
+
+Mit $\varepsilon_x = 0$ bleiben
+
+$$
+\sigma_z = E_s\,\varepsilon_z , \qquad \tau_{xz} = G\,\gamma_{xz} , \qquad \sigma_x = \frac{\nu}{1-\nu}\,\sigma_z
+$$
+
+mit dem **Steifemodul** $E_s$ (Zusammendrückung ohne seitliche Ausdehnung, wie im Ödometer) und dem
+**Schubmodul** $G$ des Bodens:
 
 $$
 E_s = \frac{E\,(1-\nu)}{(1+\nu)(1-2\nu)} , \qquad G = \frac{E}{2\,(1+\nu)} .
 $$
+
+Zur Probe: Das Element rechts unten in der Matrix mal dem Vorfaktor ergibt
+$\frac{E\,(1-\nu)}{(1+\nu)(1-2\nu)}\cdot\frac{1-2\nu}{2\,(1-\nu)} = \frac{E}{2\,(1+\nu)} = G$.
+
+Die Spannung $\sigma_x$ ist also **nicht** null, sie leistet aber wegen $\varepsilon_x = 0$ keine Arbeit. Das
+Gleichgewicht in $x$-Richtung, $\partial\sigma_x/\partial x + \partial\tau_{xz}/\partial z = 0$, wird mit dem
+eingeschränkten Verschiebungsansatz nicht erfüllt, sondern nur im Mittel über das Energieprinzip. Das ist die
+eigentliche Näherung des Modells (siehe „Grenzen der Annahme $u = 0$“ am Ende dieses Abschnitts).
+
+**Von der Energie zu $k_0$ und $k_1$.** Setzt du die Verzerrungen und Spannungen in das Gesamtpotential ein, wird
+die Energiedichte des Bodens
+
+$$
+\sigma_z\,\varepsilon_z + \tau_{xz}\,\gamma_{xz} = E_s\,w^2\,\Phi'^2 + G\,w'^2\,\Phi^2 .
+$$
+
+Da $w$ nur von $x$ und $\Phi$ nur von $z$ abhängt, lässt sich über die Tiefe getrennt integrieren:
+
+$$
+\Pi = \frac{1}{2}\int_0^L E_b I_b\,w''^2\,dx + \frac{1}{2}\int_{-\infty}^{+\infty}\big(k_0\,w^2 + k_1\,w'^2\big)\,dx
+- \int_0^L q\,w\,dx - P\,w(x_P)
+$$
+
+mit
+
+$$
+k_0 = b\,E_s \int_0^H \Phi'^2\,dz , \qquad k_1 = b\,G \int_0^H \Phi^2\,dz .
+$$
+
+Das Glied $\frac{1}{2}k_0 w^2$ ist die Energie der Federn nach Winkler, das Glied $\frac{1}{2}k_1 w'^2$ die
+Energie der Schubschicht. Die Variation $\delta\Pi = 0$ nach $w$ liefert unter dem Balken die
+Differentialgleichung aus Abschnitt 10.5, $E_b I_b\,w'''' - k_1\,w'' + k_0\,w = q$, und neben dem Balken
+$-k_1\,w'' + k_0\,w = 0$ mit der abklingenden Lösung $w = w_e\,e^{-\lambda |x - x_e|}$,
+$\lambda = \sqrt{k_0/k_1}$ (Abschnitt 10.9). Die Variation nach $\Phi$ liefert die Gleichung für den
+Tiefenverlauf und den Abklingparameter $\gamma$ (siehe unten).
 
 **Linearer Verlauf** $\Phi = 1 - z/H$ (Pasternak):
 
@@ -1653,6 +1755,52 @@ $$
 Praxis ist das zu aufwendig. Üblich ist, $\gamma$ zu schätzen oder gleich mit dem linearen Verlauf zu rechnen.
 Die Unsicherheit in den Bodenkennwerten ist ohnehin größer als der Unterschied zwischen beiden Ansätzen.
 
+**Grenzen der Annahme $u = 0$.** Die Annahme, dass sich der Boden nicht waagerecht verschiebt, stimmt nur
+unter der Mitte eines Fundaments gut, wo die waagerechten Verschiebungen aus Symmetrie klein sind. Am
+**Stabanfang und Stabende** stimmt sie nicht. Dort ändert sich die Setzung am stärksten, und der Boden weicht
+unter der Last seitlich aus. Genauere FE-Rechnungen des Bodens als Scheibe zeigen, dass der Boden dort deutlich
+waagerecht verschoben wird.
+
+Bild 10.4 und die Tabelle zeigen das an einem Beispiel: eine Bodenschicht mit $H = 5$ m, $E = 8$ MN/m²,
+$\nu = 0{,}33$ auf starrem, rauem Grund, belastet durch einen Streifen der Breite $B = 10$ m mit der
+gleichmäßigen, schlaffen Last $q = 100$ kN/m² (ohne Balken). Verglichen werden
+
+- eine FE-Rechnung im ebenen Verzerrungszustand mit freier waagerechter Verschiebung,
+- dieselbe FE-Rechnung mit $u = 0$ an allen Knoten, also genau die Annahme von Vlasov, aber mit freiem
+  Tiefenverlauf an jeder Stelle,
+- das Zwei-Parameter-Modell mit linearem Verlauf $\Phi = 1 - z/H$ ($k_0 = 2371$ kN/m², $k_1 = 5013$ kN je m
+  Breite, $1/\lambda = 1{,}45$ m).
+
+Nachgerechnet mit dem Skript `schubbettung_fe.py` (Anhang A).
+
+| Setzung $w$ [mm] | Mitte | Lastrand | 5 m neben dem Lastrand |
+|:---|:---:|:---:|:---:|
+| FE, $u$ frei | 45,5 | 21,6 | −1,5 (Hebung) |
+| FE, $u = 0$ | 40,7 | 21,1 | 0,7 |
+| Zwei-Parameter-Modell ($\Phi$ linear) | 40,8 | 21,1 | 0,7 |
+
+![Bild 10.4: Streifenlast auf einer Bodenschicht, FE-Rechnung im ebenen Verzerrungszustand: Verschiebungen im Boden (oben) und an der Oberfläche (unten)](bilder/boden_fe){width=100%}
+
+Daraus lässt sich ablesen:
+
+- Das Zwei-Parameter-Modell trifft die FE-Rechnung **mit** $u = 0$ fast genau. Der lineare Verlauf $\Phi$ ist
+  hier nicht das Problem, die Abweichung zur genaueren Rechnung kommt aus der Annahme $u = 0$.
+- Mit freier waagerechter Verschiebung weicht der Boden unter dem Lastrand seitlich aus. Die größte waagerechte
+  Verschiebung beträgt 10,2 mm in etwa 2,3 m Tiefe dicht neben dem Lastrand, das sind gut 20 % der Setzung in
+  der Mitte. An der Oberfläche verschiebt sich der Boden neben der Last um bis zu 3,8 mm nach außen.
+- Neben der Last hebt sich die Oberfläche leicht. Das Zwei-Parameter-Modell kann das nicht abbilden, seine
+  Setzung $w = w_e\,e^{-\lambda x}$ ist neben dem Stab immer positiv.
+- Das Modell ist **zu steif**: Die Setzung in der Mitte ist hier um 11 % zu klein. Das ist kein Zufall. Wer
+  die möglichen Verschiebungen einschränkt ($u = 0$), erhält nach dem Prinzip vom Minimum des Gesamtpotentials
+  immer ein zu steifes System. Dazu passt, dass mit $\varepsilon_x = 0$ der Steifemodul $E_s$ wirkt und nicht
+  ein kleinerer Modul, bei dem sich der Boden seitlich ausdehnen kann.
+
+Für die Bemessung heißt das: $k_0$ und $k_1$ sind Rechenwerte, keine Bodenkonstanten. Die Formeln nach Vlasov
+geben die Größenordnung. Die Verteilung der Pressung und die Setzung an den Stabenden, also gerade dort, wo die
+Schubbettung gegenüber Winkler etwas ändert, sind am unsichersten. Wo es darauf ankommt, passt du $k_0$ und
+$k_1$ an eine Setzungsberechnung oder eine FE-Rechnung des Bodens an (zum Beispiel an die Setzung in der Mitte
+und am Rand).
+
 ## Matrix der Schubbettung
 
 Die Arbeit der Schubschicht bei einer virtuellen Verschiebung $\delta w = \mathbf{N}_w\,\delta\boldsymbol{\delta}_b$
@@ -1676,10 +1824,22 @@ $$
 \end{bmatrix} .
 $$
 
-Schubstarr ($\psi = 1$) ist das die Matrix
-$\frac{k_1}{30L}\left[\begin{smallmatrix} 36 & -3L & -36 & -3L \\ & 4L^2 & 3L & -L^2 \\ & & 36 & 3L \\ & & & 4L^2 \end{smallmatrix}\right]$
-von Teodoru/Mușat [15] (dort mit $\theta = w' = -\varphi$). Die Elementsteifigkeitsmatrix des gebetteten Stabes
-ist damit
+Schubstarr ($\psi = 1$) wird daraus
+
+$$
+\mathbf{k}_T = \frac{k_1}{30\,L}
+\begin{bmatrix}
+36 & -3L & -36 & -3L \\
+-3L & 4L^2 & 3L & -L^2 \\
+-36 & 3L & 36 & 3L \\
+-3L & -L^2 & 3L & 4L^2
+\end{bmatrix} .
+$$
+
+Das ist die Matrix (26) von Teodoru/Mușat [15]. Dort sind die Drehfreiheitsgrade als $\theta = w' = -\varphi$
+eingeführt, deshalb haben die Glieder mit $L$ (Kopplung von Verschiebung und Drehung) dort das umgekehrte
+Vorzeichen; die Glieder mit $L^2$ und die ohne $L$ sind gleich. Die Elementsteifigkeitsmatrix des gebetteten
+Stabes ist damit
 
 $$
 \mathbf{k} + \mathbf{k}_B + \mathbf{k}_T ,
@@ -3228,6 +3388,8 @@ Skripte liegen im Quellcode von d2beam auf GitHub im Ordner `doku/theorie/sympy`
 - `schubbettung.py`: Matrix der Schubbettung gegen $k_1\,\mathbf{k}_\sigma$ und Teodoru/Mușat, Kennwerte nach
   Vlasov, Endfeder $\sqrt{k_0 k_1}$, Fundamentbalken exakt gegen FE mit Endfeder und mit Bodenstäben (mit und ohne
   Gelenk), Zustandslinien mit verallgemeinerter Querkraft.
+- `schubbettung_fe.py`: Streifenlast auf einer Bodenschicht, ebene FE-Rechnung mit und ohne waagerechte
+  Verschiebung gegen das Zwei-Parameter-Modell (Grenzen der Annahme $u = 0$, Bild 10.4).
 - `knicken_konvergenz.py`: Knicklast des gelenkig gelagerten Stabes in Abhängigkeit von der Elementteilung.
 - `vorverformung.py`: Ersatzlasten der parabelförmigen Stabvorverformung gegen die konsistente Herleitung.
 - `dynamik_konvergenz.py`: Eigenfrequenzen des Einfeldträgers in Abhängigkeit von der Elementteilung.

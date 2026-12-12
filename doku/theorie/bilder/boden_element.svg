@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="360" viewBox="0 0 820 360">
+<rect width="100%" height="100%" fill="white"/>
+<line x1="30.0" y1="40.0" x2="300.0" y2="40.0" stroke="#000000" stroke-width="1.5" stroke-linecap="butt"/>
+<text x="30.0" y="30.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#000000" text-anchor="start" font-weight="normal">Geländeoberkante</text>
+<line x1="40.0" y1="40.0" x2="40.0" y2="100.0" stroke="#2f5597" stroke-width="1.5" stroke-linecap="butt"/>
+<polygon points="40.0,110.0 44.2,100.0 35.8,100.0" fill="#2f5597"/>
+<text x="48.0" y="108.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="16" fill="#2f5597" text-anchor="start" font-weight="normal" font-style="italic">z</text>
+<line x1="250.0" y1="40.0" x2="290.0" y2="40.0" stroke="#2f5597" stroke-width="1.5" stroke-linecap="butt"/>
+<polygon points="300.0,40.0 290.0,35.8 290.0,44.2" fill="#2f5597"/>
+<text x="300.0" y="60.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="16" fill="#2f5597" text-anchor="end" font-weight="normal" font-style="italic">x</text>
+<rect x="120" y="110" width="100" height="90" fill="#eeece1" stroke="#808080" stroke-width="1.2"/>
+<text x="228.0" y="130.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#808080" text-anchor="start" font-weight="normal">unverformt</text>
+<text x="170.0" y="128.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#808080" text-anchor="middle" font-weight="normal" font-style="italic">dx</text>
+<text x="134.0" y="155.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#808080" text-anchor="middle" font-weight="normal" font-style="italic" transform="rotate(-90.0 134.0 155.0)">dz</text>
+<path d="M 120 180 L 220 206 L 220 296 L 120 270 Z" fill="#fbe5e5" stroke="#c00000" stroke-width="1.8"/>
+<text x="228.0" y="286.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#c00000" text-anchor="start" font-weight="normal">verformt</text>
+<line x1="102.0" y1="110.0" x2="102.0" y2="172.0" stroke="#000000" stroke-width="1.2" stroke-linecap="butt"/>
+<polygon points="102.0,180.0 105.4,172.0 98.6,172.0" fill="#000000"/>
+<line x1="94.0" y1="110.0" x2="120.0" y2="110.0" stroke="#808080" stroke-width="0.8" stroke-linecap="butt"/>
+<line x1="94.0" y1="180.0" x2="120.0" y2="180.0" stroke="#808080" stroke-width="0.8" stroke-linecap="butt"/>
+<text x="96.0" y="151.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="16" fill="#000000" text-anchor="end" font-weight="normal" font-style="italic">v</text>
+<line x1="120.0" y1="180.0" x2="250.0" y2="180.0" stroke="#808080" stroke-width="0.8" stroke-linecap="butt" stroke-dasharray="3,3"/>
+<line x1="242.0" y1="180.0" x2="242.0" y2="200.0" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<polygon points="242.0,206.0 244.5,200.0 239.5,200.0" fill="#000000"/>
+<text x="248.0" y="198.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#000000" text-anchor="start" font-weight="normal" font-style="italic">dv</text>
+<path d="M 165.0 180.0 A 45 45 0 0 1 163.6 191.3" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="170.0" y="214.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#000000" text-anchor="start" font-weight="normal" font-style="italic">γ<tspan dy="4" font-size="10">xz</tspan><tspan dy="-4"> </tspan></text>
+<text x="150.0" y="345.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#000000" text-anchor="middle" font-weight="normal">u = 0: Seiten bleiben lotrecht,  γ<tspan dy="4" font-size="10">xz</tspan><tspan dy="-4"> </tspan> = ∂v/∂x</text>
+<rect x="540" y="125" width="120" height="120" fill="#eeece1" stroke="#808080" stroke-width="1.2"/>
+<line x1="600.0" y1="125.0" x2="600.0" y2="80.0" stroke="#c00000" stroke-width="2.2" stroke-linecap="butt"/>
+<polygon points="600.0,70.0 595.8,80.0 604.2,80.0" fill="#c00000"/>
+<text x="608.0" y="83.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#c00000" text-anchor="start" font-weight="normal" font-style="italic">σ<tspan dy="4" font-size="10">z</tspan><tspan dy="-4"> </tspan>(x, z)</text>
+<line x1="600.0" y1="245.0" x2="600.0" y2="290.0" stroke="#c00000" stroke-width="2.2" stroke-linecap="butt"/>
+<polygon points="600.0,300.0 604.2,290.0 595.8,290.0" fill="#c00000"/>
+<text x="608.0" y="295.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#c00000" text-anchor="start" font-weight="normal" font-style="italic">σ<tspan dy="4" font-size="10">z</tspan><tspan dy="-4"> </tspan> + ∂σ<tspan dy="4" font-size="10">z</tspan><tspan dy="-4"> </tspan>/∂z · dz</text>
+<line x1="530.0" y1="215.0" x2="530.0" y2="165.0" stroke="#c00000" stroke-width="2.2" stroke-linecap="butt"/>
+<polygon points="530.0,155.0 525.8,165.0 534.2,165.0" fill="#c00000"/>
+<text x="522.0" y="190.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#c00000" text-anchor="end" font-weight="normal" font-style="italic">τ<tspan dy="4" font-size="10">xz</tspan><tspan dy="-4"> </tspan>(x, z)</text>
+<line x1="670.0" y1="155.0" x2="670.0" y2="205.0" stroke="#c00000" stroke-width="2.2" stroke-linecap="butt"/>
+<polygon points="670.0,215.0 674.2,205.0 665.8,205.0" fill="#c00000"/>
+<text x="678.0" y="190.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#c00000" text-anchor="start" font-weight="normal" font-style="italic">τ<tspan dy="4" font-size="10">xz</tspan><tspan dy="-4"> </tspan> + ∂τ<tspan dy="4" font-size="10">xz</tspan><tspan dy="-4"> </tspan>/∂x · dx</text>
+<line x1="540.0" y1="145.0" x2="505.0" y2="145.0" stroke="#808080" stroke-width="1.6" stroke-linecap="butt" stroke-dasharray="5,3"/>
+<polygon points="495.0,145.0 505.0,149.2 505.0,140.8" fill="#808080"/>
+<line x1="660.0" y1="145.0" x2="695.0" y2="145.0" stroke="#808080" stroke-width="1.6" stroke-linecap="butt" stroke-dasharray="5,3"/>
+<polygon points="705.0,145.0 695.0,140.8 695.0,149.2" fill="#808080"/>
+<text x="710.0" y="139.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#808080" text-anchor="start" font-weight="normal" font-style="italic">σ<tspan dy="4" font-size="10">x</tspan><tspan dy="-4"> </tspan></text>
+<text x="600.0" y="345.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#808080" text-anchor="middle" font-weight="normal">σ<tspan dy="3" font-size="9">x</tspan><tspan dy="-3"> </tspan> = ν/(1−ν) · σ<tspan dy="3" font-size="9">z</tspan><tspan dy="-3"> </tspan> ≠ 0, Gleichgewicht in x nicht erfüllt</text>
+</svg>
