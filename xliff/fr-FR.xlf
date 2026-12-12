@@ -5272,10 +5272,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Anregung in z des Modells</source>
   <target>Excitation en z du modèle</target>
 </trans-unit>
-<trans-unit id="s6a1eb1bbe99a2fda">
-  <source>z der Datei zeigt nach oben (Vorzeichen umdrehen, im Modell zeigt z nach unten)</source>
-  <target>z du fichier est dirigé vers le haut (inverser le signe, dans le modèle z est dirigé vers le bas)</target>
-</trans-unit>
 <trans-unit id="s4c39bd64be8d7fce">
   <source>Bitte die Faktoren der Spalten als Zahlen eingeben.</source>
   <target>Veuillez saisir les facteurs des colonnes sous forme de nombres.</target>
@@ -5287,6 +5283,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s4b6ae08b7927a3d8">
   <source>Die Faktoren gelten je Spalte der Datei für Beschleunigung und Verschiebung, der Skalierungsfaktor darunter zusätzlich für alles. Sind die Spalten der Datei gleich (nur eine Komponente gespeichert), nur eine Richtung zuordnen. Δt und Dauer wurden aus der Datei übernommen.</source>
   <target>Les facteurs s’appliquent par colonne du fichier à l’accélération et au déplacement, le facteur d’échelle ci-dessous en plus à l’ensemble. Si les colonnes du fichier sont identiques (une seule composante enregistrée), n’affecter qu’une direction. Δt et la durée ont été repris du fichier.</target>
+</trans-unit>
+<trans-unit id="s27f42151535c80f0">
+  <source>z der Datei zeigt nach oben (Vorzeichen für z des Modells umdrehen, dort zeigt z nach unten)</source>
+  <target>z du fichier est dirigé vers le haut (inverser le signe pour z du modèle, où z est dirigé vers le bas)</target>
 </trans-unit>
 </body>
 </file>

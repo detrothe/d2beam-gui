@@ -50,6 +50,32 @@ for (const f of files) {
       const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/schichtenstab.ts'));
       Object.assign((await import(url)).schicht_optionen, sopt);
     }
+    // Aufzeichnung über den Dialog Zeitverlauf einlesen (Modell-Feld apptest.acc: name, inhalt, x, z = Richtung der
+    // Datei 0..2 oder -1, f = Faktoren der Spalten als Text, oben = z der Datei nach oben, dauer optional), dann ok
+    const acc = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).acc ?? null)};
+    if (acc) {
+      haupt.shadowRoot.querySelector('sl-tab[panel="tab-mass"]').click();
+      await sleep(500);
+      const zv = haupt.shadowRoot.getElementById('id_zeitverlauf');
+      await zv._oeffnen();
+      await sleep(300);
+      const s = zv.shadowRoot;
+      const ein = s.getElementById('id_datei');
+      const dta = new DataTransfer(); dta.items.add(new File([acc.inhalt], acc.name, { type: 'text/plain' }));
+      ein.files = dta.files;
+      ein.dispatchEvent(new Event('change'));
+      await sleep(1000);
+      s.getElementById('id_acc_x').value = String(acc.x);
+      s.getElementById('id_acc_z').value = String(acc.z);
+      acc.f.forEach((f, j) => { s.getElementById('id_acc_f' + j).value = f; });
+      s.getElementById('id_acc_oben').checked = acc.oben;
+      if (acc.dauer) s.getElementById('id_dauer').value = acc.dauer;   // sonst die Dauer der Aufzeichnung
+      zv._ok();
+      await sleep(500);
+      walk(document);
+      haupt.shadowRoot.querySelector('sl-tab[panel="tab-haupt"]').click();
+      await sleep(300);
+    }
     haupt.shadowRoot.getElementById('rechnen').click();
     await sleep(6000);
     walk(document);

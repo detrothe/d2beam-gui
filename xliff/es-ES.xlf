@@ -5273,10 +5273,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Anregung in z des Modells</source>
   <target>Excitación en z del modelo</target>
 </trans-unit>
-<trans-unit id="s6a1eb1bbe99a2fda">
-  <source>z der Datei zeigt nach oben (Vorzeichen umdrehen, im Modell zeigt z nach unten)</source>
-  <target>z del archivo apunta hacia arriba (invertir el signo, en el modelo z apunta hacia abajo)</target>
-</trans-unit>
 <trans-unit id="s4c39bd64be8d7fce">
   <source>Bitte die Faktoren der Spalten als Zahlen eingeben.</source>
   <target>Introduce los factores de las columnas como números.</target>
@@ -5288,6 +5284,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s4b6ae08b7927a3d8">
   <source>Die Faktoren gelten je Spalte der Datei für Beschleunigung und Verschiebung, der Skalierungsfaktor darunter zusätzlich für alles. Sind die Spalten der Datei gleich (nur eine Komponente gespeichert), nur eine Richtung zuordnen. Δt und Dauer wurden aus der Datei übernommen.</source>
   <target>Los factores valen por columna del archivo para aceleración y desplazamiento, el factor de escala de abajo además para todo. Si las columnas del archivo son iguales (solo se guardó una componente), asignar solo una dirección. Δt y duración se tomaron del archivo.</target>
+</trans-unit>
+<trans-unit id="s27f42151535c80f0">
+  <source>z der Datei zeigt nach oben (Vorzeichen für z des Modells umdrehen, dort zeigt z nach unten)</source>
+  <target>z del archivo apunta hacia arriba (invertir el signo para z del modelo, donde z apunta hacia abajo)</target>
 </trans-unit>
 </body>
 </file>

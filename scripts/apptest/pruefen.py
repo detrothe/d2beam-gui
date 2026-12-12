@@ -820,6 +820,26 @@ def zv_spalte(z, titel, schluessel, spalte):
     return zahl(r[j])
 
 
+# t28i: acc-Datei über den Dialog (x <- x · 2, z <- -z · 0,5), Zwilling t28i_ref mit derselben Anregung direkt.
+#       u wie t28d (gleiche Anregung in x); Längsschwingung quasistatisch: max N im Fußstab ≈ Σm · a_gz,max
+#       = 30 t · 1,5 · 2 m/s² = 90 kN bei t = 0,1 s, Zug (Boden beschleunigt nach unten). Mit falschem Vorzeichen
+#       für z wäre es Druck.
+for _m in ('t28i_zv_acc_dialog', 't28i_ref_zv_acc_zwilling'):
+    for _t, _u in ((0.8, 156.3920), (2.0, -407.5261), (4.0, 166.8304)):
+        PRUEFUNGEN.append((_m, f'u Knoten 3 bei t = {_t} s wie t28d [mm]', _u, 0.0015 + 2e-5 * abs(_u), lambda z, t=_t: zv_wert(z, t, 'u Knoten 3')))
+    for _schl, _sp, _soll, _tol, _text in (
+            (('3', 'u [mm]'), 'max', 392.674, 0.0015, 'max u Kopf wie t28d [mm]'),
+            (('3', 'u [mm]'), 'min', -407.776, 0.0015, 'min u Kopf wie t28d [mm]'),
+            (('3', 'w [mm]'), 'min', -0.101, 0.0015, 'min w Kopf [mm]')):
+        PRUEFUNGEN.append((_m, _text, _soll, _tol, lambda z, schl=_schl, sp=_sp: zv_spalte(z, 'Extremwerte der Knotenverschiebungen', schl, sp)))
+    PRUEFUNGEN.append((_m, 'max Na Fußstab ≈ Σm a_gz = 90 kN (Zug) [kN]', 90.0, 0.6,
+                       lambda z: zv_spalte(z, 'Extremwerte der Stabendgrößen', ('1', 'Na [kN]'), 'max')))
+    PRUEFUNGEN.append((_m, 'max Na Fußstab bei t [s]', 0.1, 1e-6,
+                       lambda z: zv_spalte(z, 'Extremwerte der Stabendgrößen', ('1', 'Na [kN]'), 't [s]')))
+PRUEFUNGEN.append(('t28i_zv_acc_dialog', 'PDF: Zuordnung „x ← x · 2; z ← −z · 0,5“, Faktor für x', 2.0, 1e-9,
+                   lambda z: zv_text(z, r'\(x ← x · ([0-9,]+); z ← −z · 0,5\)')))
+
+
 # t28f: statischer Ausgangszustand Kombination 1 (Streckenlast, Kopflast), Hüllkurven an Stellen im Stab
 _F = 't28f_zv_ausgangszustand'
 for _titel, _schl, _sp, _soll, _tol, _text in (

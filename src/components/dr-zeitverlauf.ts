@@ -325,7 +325,7 @@ export class drZeitverlauf extends LitElement {
             <tr><td>${msg('Anregung in x des Modells')}</td><td>${quelle('id_acc_x', 0)}</td></tr>
             <tr><td>${msg('Anregung in z des Modells')}</td><td>${quelle('id_acc_z', -1)}</td></tr>
             <tr><td colspan="2"><label><input type="checkbox" style="width:auto" id="id_acc_oben" checked />
-               ${msg('z der Datei zeigt nach oben (Vorzeichen umdrehen, im Modell zeigt z nach unten)')}</label></td></tr>
+               ${msg('z der Datei zeigt nach oben (Vorzeichen für z des Modells umdrehen, dort zeigt z nach unten)')}</label></td></tr>
          </table>
          <p class="hinweis">${msg('Die Faktoren gelten je Spalte der Datei für Beschleunigung und Verschiebung, der Skalierungsfaktor darunter zusätzlich für alles. Sind die Spalten der Datei gleich (nur eine Komponente gespeichert), nur eine Richtung zuordnen. Δt und Dauer wurden aus der Datei übernommen.')}</p>`;
    }
@@ -506,7 +506,7 @@ export class drZeitverlauf extends LitElement {
          teile.push(modell + ' ← ' + (vz < 0 ? '−' : '') + r[j] + ' · ' + myFormat(f[j], 0, 4));
          return { a: acc.a[j].map((x) => x * g), u: j < acc.u.length ? acc.u[j].map((x) => x * g) : [] };
       };
-      const x = zuordnen(jx, 'x', jx === 2 && oben ? -1 : 1);
+      const x = zuordnen(jx, 'x', 1);
       const z = zuordnen(jz, 'z', jz === 2 && oben ? -1 : 1);
       a.ax = x.a; a.ux = x.u;
       a.az = z.a; a.uz = z.u;

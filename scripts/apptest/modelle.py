@@ -576,6 +576,32 @@ m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=a, faktor=1.5, daempfung="r
     rayleigh_alpha=0.3, rayleigh_beta=0.002, dt=0.01, dauer=4.0, tabelle_k=20, kontrollknoten="3", kontroll_richtung=0)
 m.d["apptest"] = {"zv_zeiten": [1.54, 3.0]}
 m.save("t28g_zv_zustand_zeitpunkt.d2beam")
+# t28i: Aufzeichnung im acc-Format über den Dialog eingelesen (runner.mjs: apptest.acc). Kopf Δt; 3 3; Anzahl,
+#       Spalten a_x a_y a_z u_x u_y u_z der Datei. Zuordnung x <- x · 2 mit Datei-x = halbe t28d-Anregung (u am Kopf
+#       wie t28d), Datei-y Unsinn (darf nicht wirken), z <- -z · 0,5 (z der Datei nach oben) mit Datei-z = -2 a_z:
+#       ergibt dieselbe Anregung a_z (Halbsinus 2 m/s² nach unten, 0,2 s) wie der Zwilling t28i_ref, der sie direkt
+#       als Aufzeichnung hat. Vier Eigenformen, damit die Längsschwingung mitgenommen wird.
+def akz_t28i():
+    a = akz_t28d()
+    a["az"] = [round(2.0 * math.sin(math.pi * x / 0.2), 6) if x <= 0.2 else 0.0 for x in a["t"]]
+    a["uz"] = [round(0.001 * math.sin(math.pi * x / 4.0) ** 2, 6) for x in a["t"]]
+    return a
+def acc_text(a):
+    zeilen = ["0.01", "3 3", str(len(a["t"]))]
+    for i in range(len(a["t"])):
+        w = (a["ax"][i] / 2.0, 9.99, -2.0 * a["az"][i], a["ux"][i] / 2.0, 0.123, -2.0 * a["uz"][i])
+        zeilen.append("\t".join(f"{x:.8g}" for x in w))
+    return "\n".join(zeilen) + "\n"
+for _n in ("t28i", "t28i_ref"):
+    m = stuetze(_n); m.d["dyn_neigv"] = 4
+    leer = {"name": "", "t": [], "ax": [], "az": [], "ux": [], "uz": []}
+    a = akz_t28i(); a["name"] = "t28i_ref"
+    m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=leer if _n == "t28i" else a, faktor=1.5, daempfung="rayleigh",
+        rayleigh_alpha=0.3, rayleigh_beta=0.002, dt=0.01, dauer=4.0, tabelle_k=20, kontrollknoten="3", kontroll_richtung=0)
+    if _n == "t28i":
+        m.d["apptest"] = {"acc": {"name": "t28i.acc", "inhalt": acc_text(akz_t28i()), "x": 0, "z": 2, "f": ["2", "7", "0,5"],
+                                  "oben": True, "dauer": "4"}, "pdf": True}
+    m.save(_n + ("_zv_acc_dialog.d2beam" if _n == "t28i" else "_zv_acc_zwilling.d2beam"))
 # T29: Zeitverlauf nichtlinear FNA (Stufe 5d), Sollwerte aus nachrechnung/t29_nachrechnung.py
 # Kragarm wie t28a-c mit Federgelenk am Fuß (Drehfeder c = 1e5 kNm/rad), „Materialeigenschaften nichtlinear“
 def sdof_feder(name, My, last=True, knotenfeder=False, kombis=None, masing=False, P=10.0):
