@@ -140,6 +140,13 @@ gebraucht wird.
 | $\mathbf{k}_B$ | Bettungsmatrix | 10.2 |
 | $p_B$ | Bettungspressung | 10.3 |
 | $L_c$, $\ell_{el}$ | charakteristische Länge, Elementlänge | 10.4 |
+| $k_1$ | Schubbettung je Stab in kN ($k_G \cdot b$) | 10.5 |
+| $p$ | Bodenpressung $k_0\,w - k_1\,w''$ | 10.5 |
+| $E_s$, $G$, $\nu$, $H$ | Steifemodul, Schubmodul, Querdehnzahl, Schichtdicke des Bodens | 10.6 |
+| $\Phi(z)$, $\gamma$ | Verlauf der Setzung über die Tiefe, Abklingparameter nach Vlasov | 10.6 |
+| $\mathbf{k}_T$ | Matrix der Schubbettung ($k_1\,\mathbf{k}_\sigma$) | 10.7 |
+| $V_G$ | verallgemeinerte Querkraft $V + k_1\,w'$ | 10.8 |
+| $\lambda$, $k_E$ | $\sqrt{k_0/k_1}$, Endfeder $\sqrt{k_0\,k_1}$ | 10.9 |
 
 ## Theorie II. Ordnung und Knickeigenwerte {-}
 
@@ -278,7 +285,7 @@ Teil 2 (Kapitel 7 bis 10) behandelt
 - die Elementlasten und ihre Volleinspanngrößen,
 - die Elementteilung, mit der d2beam einen Stab für die Berechnung in mehrere finite Elemente teilt,
 - die Schnittgrößen und Verformungen entlang des Stabes (Zustandslinien),
-- die elastische Bettung nach Winkler.
+- die elastische Bettung nach Winkler und die Schubbettung (Zwei-Parameter-Modell).
 
 Teil 3 (Kapitel 11 und 12) behandelt
 
@@ -1548,6 +1555,280 @@ Feldmitte mit der exakten Lösung der Differentialgleichung (Skript `bettung_kon
 
 **Empfehlung:** Wähle die Zielteilung so, dass die Elemente nicht länger als die charakteristische Länge
 sind ($\ell_{el} \le L_c$). Dann liegen die Fehler unter 0,5 %.
+
+## Schubbettung (Zwei-Parameter-Modell)
+
+Die Schubbettung gibst du im Dialog Stabeigenschaften unter „Stabbettung“ als $k_1$ in kN ein, neben der
+Bettung $k_b = k_0$ in kN/m². Alle Formeln und Zahlen dieser Abschnitte sind mit dem Skript `schubbettung.py`
+nachgerechnet (Anhang A), die App selbst prüft der App-Test t47.
+
+Bei der Bettung nach Winkler sind die Federn unter dem Stab nicht miteinander verbunden. Eine Feder setzt sich
+nur, wenn genau an ihrer Stelle eine Last wirkt. Neben einem belasteten Fundament bleibt der Boden deshalb
+unverformt, und am Fundamentrand springt die Setzung auf null. Im wirklichen Boden klingt die Setzung dagegen
+stetig ab, eine **Setzungsmulde** entsteht.
+
+Die Zwei-Parameter-Modelle (Filonenko-Borodich, Pasternak, Vlasov) koppeln die Federn durch eine
+**Schubschicht**. Die Bodenpressung hängt dann nicht nur von der Setzung $w$ ab, sondern auch von ihrer
+Krümmung:
+
+$$
+p(x) = k_0\,w(x) - k_1\,w''(x) .
+$$
+
+Darin ist
+
+- $k_0$ die Bettung nach Winkler je m Stablänge in kN/m² ($k_0 = k_s \cdot b$ mit Bettungsmodul $k_s$ in
+  kN/m³ und Breite $b$),
+- $k_1$ die **Schubbettung** je Stab in kN ($k_1 = k_G \cdot b$ mit dem Schubparameter $k_G$ des Bodens in
+  kN/m je m Breite).
+
+Mit $k_1 = 0$ ist das wieder die Bettung nach Winkler (Abschnitt 10.1).
+
+Die Gleichgewichtsbedingung am Element (Konvention I, $z$ nach unten, Querlast $q$ positiv nach unten) lautet
+
+$$
+\frac{dV}{dx} = -q(x) + k_0\,w(x) - k_1\,w''(x), \qquad \frac{dM}{dx} = V ,
+$$
+
+und für den schubstarren Stab mit $M = -EI\,w''$ folgt die Differentialgleichung
+
+$$
+EI\,w'''' - k_1\,w'' + k_0\,w = q(x) .
+$$
+
+Das Glied $-k_1\,w''$ hat dieselbe Form wie das Glied einer **Zugkraft** $N$ bei Theorie II. Ordnung
+($EI\,w'''' - N\,w'' = q$). Die Schubschicht wirkt auf den Stab wie eine vorgespannte Membran mit der
+Zugkraft $k_1$. Diese Ähnlichkeit nutzen wir in Abschnitt 10.7 für die Steifigkeitsmatrix.
+
+## Kennwerte $k_0$ und $k_1$ aus dem Boden
+
+Vlasov setzt die lotrechte Verschiebung im Boden unter dem Stab als Produkt an:
+
+$$
+v(x, z) = w(x)\,\Phi(z), \qquad \Phi(0) = 1, \quad \Phi(H) = 0 .
+$$
+
+Dabei ist $z$ die Tiefe unter der Gründungssohle und $H$ die Dicke der zusammendrückbaren Schicht. Die
+waagerechten Verschiebungen im Boden werden vernachlässigt. Aus der Formänderungsenergie des Bodens im ebenen
+Verzerrungszustand folgen
+
+$$
+k_0 = b\,E_s \int_0^H \Phi'^2\,dz , \qquad k_1 = b\,G \int_0^H \Phi^2\,dz
+$$
+
+mit dem Steifemodul und dem Schubmodul des Bodens
+
+$$
+E_s = \frac{E\,(1-\nu)}{(1+\nu)(1-2\nu)} , \qquad G = \frac{E}{2\,(1+\nu)} .
+$$
+
+**Linearer Verlauf** $\Phi = 1 - z/H$ (Pasternak):
+
+$$
+k_0 = \frac{b\,E_s}{H} , \qquad k_1 = \frac{b\,G\,H}{3} .
+$$
+
+**Verlauf nach Vlasov** $\Phi = \sinh\!\big(\gamma\,(1 - z/H)\big) / \sinh\gamma$:
+
+$$
+k_0 = \frac{b\,E_s\,\gamma}{2H}\cdot\frac{\sinh\gamma\,\cosh\gamma + \gamma}{\sinh^2\gamma} , \qquad
+k_1 = \frac{b\,G\,H}{2\gamma}\cdot\frac{\sinh\gamma\,\cosh\gamma - \gamma}{\sinh^2\gamma} .
+$$
+
+Für $\gamma \to 0$ geht das in den linearen Verlauf über. Mit wachsendem $\gamma$ klingt $\Phi$ schneller mit der
+Tiefe ab: $k_0$ wird größer, $k_1$ kleiner. Ein Beispiel ($E = 8$ MN/m², $\nu = 0{,}33$, $H = 5$ m, $b = 1$ m):
+
+| $\gamma$ | 0 (linear) | 1 | 2 | 4 | 8 | 12 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| $k_0$ [MN/m²] | 2,37 | 2,42 | 2,82 | 4,77 | 9,48 | 14,22 |
+| $k_1$ [MN] | 5,01 | 4,43 | 3,33 | 1,87 | 0,94 | 0,63 |
+
+Streng genommen hängt $\gamma$ von der Biegelinie ab,
+
+$$
+\gamma^2 = H^2\,\frac{1-2\nu}{2\,(1-\nu)}\cdot\frac{\int w'^2\,dx}{\int w^2\,dx} ,
+$$
+
+(Vallabhan/Das [17]) und müsste iterativ bestimmt werden. Dabei zählt auch der Boden neben dem Stab mit (Abschnitt 10.9). Für die
+Praxis ist das zu aufwendig. Üblich ist, $\gamma$ zu schätzen oder gleich mit dem linearen Verlauf zu rechnen.
+Die Unsicherheit in den Bodenkennwerten ist ohnehin größer als der Unterschied zwischen beiden Ansätzen.
+
+## Matrix der Schubbettung
+
+Die Arbeit der Schubschicht bei einer virtuellen Verschiebung $\delta w = \mathbf{N}_w\,\delta\boldsymbol{\delta}_b$
+ist $\int_0^L k_1\,w'\,\delta w'\,dx$. Daraus folgt die zusätzliche Steifigkeitsmatrix
+
+$$
+\mathbf{k}_T = k_1 \int_0^L \mathbf{N}_w'^T\,\mathbf{N}_w'\,dx = k_1\,\mathbf{k}_\sigma .
+$$
+
+Das ist die geometrische Steifigkeitsmatrix $\mathbf{k}_\sigma$ aus Abschnitt 11.2, mit $k_1$ multipliziert.
+Mit den Timoshenko-Ansatzfunktionen und dem Schubparameter $\psi$ aus Abschnitt 4.1 gilt für die Freiheitsgrade
+$w_a, \varphi_a, w_e, \varphi_e$
+
+$$
+\mathbf{k}_T = \frac{k_1}{60\,L}
+\begin{bmatrix}
+60 + 12\psi^2 & -6\psi^2 L & -(60 + 12\psi^2) & -6\psi^2 L \\
+-6\psi^2 L & (5 + 3\psi^2)\,L^2 & 6\psi^2 L & (3\psi^2 - 5)\,L^2 \\
+-(60 + 12\psi^2) & 6\psi^2 L & 60 + 12\psi^2 & 6\psi^2 L \\
+-6\psi^2 L & (3\psi^2 - 5)\,L^2 & 6\psi^2 L & (5 + 3\psi^2)\,L^2
+\end{bmatrix} .
+$$
+
+Schubstarr ($\psi = 1$) ist das die Matrix
+$\frac{k_1}{30L}\left[\begin{smallmatrix} 36 & -3L & -36 & -3L \\ & 4L^2 & 3L & -L^2 \\ & & 36 & 3L \\ & & & 4L^2 \end{smallmatrix}\right]$
+von Teodoru/Mușat [15] (dort mit $\theta = w' = -\varphi$). Die Elementsteifigkeitsmatrix des gebetteten Stabes
+ist damit
+
+$$
+\mathbf{k} + \mathbf{k}_B + \mathbf{k}_T ,
+$$
+
+mit der Bettungsmatrix $\mathbf{k}_B$ aus Abschnitt 10.2. Gelenke, Federgelenke und starre Enden werden danach wie
+bisher eingearbeitet. Wie $k_0$ wirkt $k_1$ nur auf der elastischen Länge $L$, nicht auf den starren Enden. Im
+Programm: `berechneLokaleElementsteifigkeitmatrix`, Abschnitt `k_1 !== 0`.
+
+Für die übrigen Berechnungsarten gilt:
+
+- **Theorie II. Ordnung:** Die Elementmatrix wird
+  $\mathbf{k}_{II} = \mathbf{k} + \mathbf{k}_B + (N + k_1)\,\mathbf{k}_\sigma$. Die Schubbettung gehört zur
+  elastischen Steifigkeit. Die Regel „Zugkräfte versteifen nicht“ (Abschnitt 11.1) gilt nur für $N$, nicht für
+  $k_1$.
+- **P-Δ-Option:** $\mathbf{k}_T$ wird immer mit der vollständigen Matrix $\mathbf{k}_\sigma$ gebildet, nie mit
+  $\mathbf{k}_\sigma^{P\Delta}$.
+- **Knickeigenwerte:** $k_1\,\mathbf{k}_\sigma$ steht auf der Seite der elastischen Steifigkeit und wird nicht
+  mit dem Lastfaktor multipliziert.
+- **Dynamik:** Die Schubbettung ist reine Steifigkeit. Die Massenmatrix bleibt unverändert.
+
+Die Ansatzfunktionen sind mit Schubbettung nicht mehr exakt, genauso wie bei der Bettung nach Winkler
+(Abschnitt 10.4). Im Beispiel von Abschnitt 10.9 mit der charakteristischen Länge
+$L_c = \sqrt[4]{4\,EI_y/k_0} = 4{,}47$ m liegt der Fehler von Durchbiegung und Moment in Feldmitte bei 2 Elementen
+($\ell_{el} = 1{,}12\,L_c$) unter 1 % und bei 4 Elementen ($\ell_{el} = 0{,}56\,L_c$) unter 0,1 %. Die Empfehlung
+$\ell_{el} \le L_c$ aus Abschnitt 10.4 kann also bleiben.
+
+## Verallgemeinerte Querkraft und Zustandslinien
+
+Durch die Schubschicht wird an jedem Schnitt neben der Querkraft $V$ des Stabes auch die Schubkraft $k_1\,w'$ der
+Bodenschicht übertragen. Die Stabendkräfte aus $(\mathbf{k} + \mathbf{k}_B + \mathbf{k}_T)\,\boldsymbol{\delta}$
+sind deshalb **verallgemeinerte Querkräfte**
+
+$$
+V_G(x) = V(x) + k_1\,w'(x) .
+$$
+
+Das folgt aus der partiellen Integration von $\int k_1\,w'\,\delta w'\,dx$, die am Stabende das Randglied
+$k_1\,w'\,\delta w$ liefert. Für das Gleichgewicht am Knoten ist $V_G$ maßgebend, für die Bemessung des Stabes
+die Querkraft $V$.
+
+Mit $V_{G,L} = -V_a$ und $M_L = -M_a$ am Stabanfang (Konvention I, Abschnitt 9.1) und der Biegelinie
+$w_h(x) = \mathbf{N}_w(x)\,\boldsymbol{\delta}_b$ wie in Abschnitt 10.3 kommen zu Querkraft und Moment aus den
+Elementlasten hinzu:
+
+$$
+\begin{aligned}
+\Delta V(x) &= k_0 \int_0^x w_h(s)\,ds \;-\; k_1\,w_h'(x) , \\
+\Delta M(x) &= k_0 \int_0^x w_h(s)\,(x - s)\,ds \;-\; k_1\,\big(w_h(x) - w_h(0)\big) ,
+\end{aligned}
+$$
+
+wobei die Zustandslinien mit $V_{G,L}$ statt $V_L$ beginnen:
+
+$$
+V(x) = V_{G,L} + \ldots + \Delta V(x), \qquad M(x) = M_L + V_{G,L}\,x + \ldots + \Delta M(x) .
+$$
+
+Da $w_h'$ exakt integriert wird, passen $M(L)$ genau zum Stabendmoment $M_e$ und $V(L)$ genau zu
+$V_e - k_1\,w_h'(L)$ (im Skript bis auf Rundungsfehler nachgeprüft). Im Programm: `sg_wert`, Abschnitt
+„Bettung berücksichtigen“.
+
+In der Ausgabe stehen deshalb zwei verschiedene Querkräfte: Die Tabelle der Stabendkräfte enthält die
+verallgemeinerte Querkraft $V_G$ (damit gehen die Knotengleichgewichte auf), die Zustandslinien und die Tabellen
+entlang des Stabes enthalten die Querkraft $V$ des Stabes.
+
+**Einzelkraft am Stabrand:** Am Ende eines gebetteten Stabes ist die Querkraft $V$ auch ohne äußere Last nicht
+null. Ohne Boden jenseits des Stabendes ist dort $V_G = 0$, also $V = -k_1\,w'$. Die Schubschicht endet am
+Stabrand und gibt ihre Schubkraft als Einzelkraft an den Stab ab. Das ist eine Eigenheit aller
+Zwei-Parameter-Modelle. In der Zustandslinie der Querkraft siehst du sie als Wert $V(0) \ne 0$ am Stabende.
+
+**Bodenpressung:** Ausgegeben wird $p_B(x) = k_0\,w_h(x) - k_1\,w_h''(x)$. Mit den kubischen Ansätzen ist
+$w_h''$ im Element linear und springt an den Elementgrenzen. Bei feinerer Elementteilung werden die Sprünge
+kleiner.
+
+## Boden über die Stabenden hinaus
+
+Die Setzungsmulde reicht über das Fundament hinaus. Der Boden jenseits der Stabenden trägt dabei mit:
+Er wird über die Schubschicht mitgenommen und hält den Stab am Ende fest. Morfidis/Avramidis [16] zeigen, dass
+genau dieser Anteil den Unterschied zwischen dem Pasternak- und dem Vlasov-Modell ausmacht. Es gibt zwei
+Möglichkeiten, ihn zu erfassen.
+
+**Endfeder.** Jenseits des Stabendes gibt es keinen Stab, also $EI = 0$. Aus $k_1\,w'' = k_0\,w$ folgt mit dem
+Abstand $s$ vom Stabende eine abklingende Setzung
+
+$$
+w(s) = w_e\,e^{-\lambda s}, \qquad \lambda = \sqrt{\frac{k_0}{k_1}} .
+$$
+
+Die verallgemeinerte Querkraft $V_G = k_1\,w'$ des Bodenstücks am Stabende ist $-\sqrt{k_0 k_1}\,w_e$. Der Boden
+wirkt also wie eine **Knotenfeder** in Richtung $z_L$ mit
+
+$$
+k_E = \sqrt{k_0\,k_1} \quad \text{in kN/m} .
+$$
+
+Sie kann als Knotenfeder (Kapitel 15) an jedes Stabende gesetzt werden, an dem kein weiterer gebetteter Stab
+anschließt. d2beam schreibt für jeden Stab mit $k_0 > 0$ und $k_1 > 0$ die Abklinglänge und $k_E$ ins Protokoll. $1/\lambda$ ist die **Abklinglänge**: Im Abstand $1/\lambda$ ist die Setzung auf $1/e \approx 37$ %
+abgefallen, im Abstand $3/\lambda$ auf 5 %.
+
+**Bodenstäbe.** Wie bei Plattenprogrammen kann man den Boden neben dem Fundament auch mit Stäben modellieren,
+deren Biegesteifigkeit null oder vernachlässigbar ist und die nur $k_0$ und $k_1$ tragen. Ihre Elementmatrix ist
+$\mathbf{k}_B + \mathbf{k}_T$ und bleibt auch mit $EI = 0$ regulär, denn $\int (k_0\,w^2 + k_1\,w'^2)\,dx$ ist für
+jede Biegelinie außer $w = 0$ positiv. Dabei ist wichtig:
+
+- **Momentengelenk am Übergang.** Die Neigung der Bodenoberfläche springt am Fundamentrand: Im Beispiel unten
+  hat der Stab am Ende $w' = 0{,}0033$, der Boden daneben $w' = \lambda\,w_e = 0{,}0055$. Ein biegesteifer
+  Anschluss erzwingt gleiche Neigungen und verfälscht das Ergebnis um etwa 1 %. Feineres Teilen hilft nur
+  langsam. Mit einem Gelenk zwischen Stab und erstem Bodenstab ist die Kette praktisch exakt.
+- **Länge der Kette** mindestens $4/\lambda$. Das freie Ende darf frei bleiben.
+- **Elementlänge** höchstens $1/\lambda$.
+- **Längsrichtung:** $EA$ klein, aber nicht null, und das äußere Ende in $x$ festhalten. Sonst ist die
+  Längsverschiebung unbestimmt.
+- Die Schnittgrößen der Bodenstäbe haben keine Bedeutung. Aussagekräftig sind dort nur Setzung und
+  Bodenpressung.
+- In d2beam: einen eigenen Querschnitt für die Bodenstäbe anlegen, etwa ein Rechteck 1 × 1 cm. Seine Biege- und
+  Dehnsteifigkeit sind gegenüber dem Fundament vernachlässigbar.
+
+Bodenstäbe zeigen die Setzungsmulde neben dem Fundament und erlauben außen andere Kennwerte als unter dem
+Stab. Die Endfeder ist die einfachere Wahl, wenn nur der Stab interessiert.
+
+**Beispiel.** Fundamentbalken $1{,}0 \times 0{,}6$ m, $E = 30\,000$ MN/m² ($EI = 540$ MNm²), $L = 10$ m, frei
+aufliegend, Einzellast $P = 1000$ kN in Feldmitte. Boden $E = 20$ MN/m², $\nu = 0{,}3$, $H = 5$ m,
+$b = 1$ m, linearer Verlauf: $k_0 = 5385$ kN/m², $k_1 = 12\,821$ kN, $1/\lambda = 1{,}54$ m,
+$k_E = 8309$ kN/m. Exakte Lösung der Differentialgleichung gegen FE mit 16 Elementen:
+
+| Modell | $w$ Mitte [mm] | $w$ Ende [mm] | $M$ Mitte [kNm] |
+|:---|:---:|:---:|:---:|
+| Boden nur unter dem Balken, exakt | 22,74 | 12,60 | 998 |
+| Boden über die Enden hinaus, exakt | 20,97 | 8,47 | 1116 |
+| FE mit Endfeder $k_E$ | 20,97 | 8,47 | 1116 |
+| FE mit Bodenstäben $5/\lambda$, 10 Elemente, Gelenk | 20,97 | 8,47 | 1116 |
+| FE mit Bodenstäben $5/\lambda$, 10 Elemente, biegesteif | 20,96 | 8,39 | 1120 |
+
+Der Boden neben dem Fundament verringert die Setzung am Rand um ein Drittel und vergrößert das Feldmoment um
+12 %. Die Fehler der Bodenstäbe hängen von Kettenlänge und Elementlänge ab:
+
+| Kettenlänge | Elemente | $\ell_{el}\,\lambda$ | $w$ Ende, Gelenk | $w$ Ende, biegesteif |
+|:---:|:---:|:---:|:---:|:---:|
+| $1/\lambda$ | 2 | 0,5 | +8,5 % | +7,9 % |
+| $2/\lambda$ | 4 | 0,5 | +1,2 % | +0,3 % |
+| $3/\lambda$ | 6 | 0,5 | +0,2 % | −0,8 % |
+| $4/\lambda$ | 8 | 0,5 | 0,0 % | −1,0 % |
+| $5/\lambda$ | 3 | 1,67 | 0,0 % | −3,3 % |
+| $5/\lambda$ | 5 | 1,0 | 0,0 % | −2,0 % |
+| $5/\lambda$ | 20 | 0,25 | 0,0 % | −0,5 % |
+
+Mit Gelenk genügen schon wenige Elemente, solange die Kette lang genug ist. Ohne Gelenk bleibt ein Fehler, der
+nur langsam mit der Elementlänge kleiner wird.
 
 # Theorie II. Ordnung
 
@@ -2944,6 +3225,9 @@ Skripte liegen im Quellcode von d2beam auf GitHub im Ordner `doku/theorie/sympy`
 - `elementlasten.py`: Volleinspanngrößen und Partikulärlösungen von Trapezlast, Längslast, Einzellast und
   Einzelmoment, Vergleich mit dem Programmcode.
 - `bettung_konvergenz.py`: Genauigkeit der Bettungsmatrix in Abhängigkeit von der Elementteilung.
+- `schubbettung.py`: Matrix der Schubbettung gegen $k_1\,\mathbf{k}_\sigma$ und Teodoru/Mușat, Kennwerte nach
+  Vlasov, Endfeder $\sqrt{k_0 k_1}$, Fundamentbalken exakt gegen FE mit Endfeder und mit Bodenstäben (mit und ohne
+  Gelenk), Zustandslinien mit verallgemeinerter Querkraft.
 - `knicken_konvergenz.py`: Knicklast des gelenkig gelagerten Stabes in Abhängigkeit von der Elementteilung.
 - `vorverformung.py`: Ersatzlasten der parabelförmigen Stabvorverformung gegen die konsistente Herleitung.
 - `dynamik_konvergenz.py`: Eigenfrequenzen des Einfeldträgers in Abhängigkeit von der Elementteilung.
@@ -3003,4 +3287,14 @@ Abschnitt 3.1 und Anhang B (Kriechen und Schwinden).
 
 \[14\] Bažant, Z. P.: Numerical determination of long-range stress history from strain history in concrete.
 Materials and Structures 5 (1972), S. 135–141.
+
+\[15\] Teodoru, I.-B.; Mușat, V.: Beam Elements on Linear Variable Two-Parameter Elastic Foundation. Buletinul
+Institutului Politehnic din Iași, Secția Construcții. Arhitectură, LIV (LVIII), Fasc. 2 (2008), S. 69–78.
+Steifigkeitsmatrizen der Schubbettung, auch für linear veränderliche $k_0$ und $k_1$.
+
+\[16\] Morfidis, K.; Avramidis, I. E.: Formulation of a generalized beam element on a two-parameter elastic
+foundation with semi-rigid connections and rigid offsets. Computers and Structures 80 (2002), S. 1919–1934.
+
+\[17\] Vallabhan, C. V. G.; Das, Y. C.: Modified Vlasov Model for Beams on Elastic Foundations. Journal of
+Geotechnical Engineering 117 (1991), Nr. 6, S. 956–966.
 :::

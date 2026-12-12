@@ -11,7 +11,7 @@ import { msg } from '@lit/localize';
 import Two from 'two.js'
 
 import { CTrans } from './trans';
-import { myFormat, write, body_padding_vertikal } from './utility'
+import { bettung_text, myFormat, write, body_padding_vertikal } from './utility'
 //import { CTimoshenko_beam } from "./timoshenko_beam"
 import { xmin, xmax, zmin, zmax, slmax, nlastfaelle, nkombinationen, neigv, nelTeilungen, load, maxValue_eload_komb, stadyn, nur_eingabe_ueberpruefen, matprop_flag, nelem_koppelfedern, nelem_Balken, maxBettung, maxpress_all, max_press_kombi, dyn_omega, faktor_einheit_kraft, einheit_kraft } from "./rechnen";
 import { el as element, node, nelem, nnodes, nloads, neloads, eload, nstabvorverfomungen, stabvorverformung } from "./rechnen";
@@ -4254,7 +4254,7 @@ export function drawsystem(svg_id = 'artboard') {
                 line1.dashes = [10, 4]
 
 
-                if (stab[ielem].k_0 !== 0.0) draw_bettungsmodul(ielem, onlyLabels, show_selection)  // Bettung darstellen
+                if (stab[ielem].k_0 !== 0.0 || stab[ielem].k_1 !== 0.0) draw_bettungsmodul(ielem, onlyLabels, show_selection)  // Bettung darstellen
 
             } else {
 
@@ -4317,7 +4317,7 @@ export function drawsystem(svg_id = 'artboard') {
                     line1.linewidth = 1 / devicePixelRatio;
                     line1.dashes = [5, 3]
 
-                    if (stab[ielem].k_0 !== 0.0) draw_bettungsmodul(ielem, onlyLabels, show_selection)   // Bettung darstellen
+                    if (stab[ielem].k_0 !== 0.0 || stab[ielem].k_1 !== 0.0) draw_bettungsmodul(ielem, onlyLabels, show_selection)   // Bettung darstellen
 
                 }
             }
@@ -7489,7 +7489,8 @@ function draw_bettungsmodul(ielem: number, onlyLabels: boolean, show_selection: 
         let si = stab[ielem].sinus
         let co = stab[ielem].cosinus
         let a = -slmax / 150.
-        let p = stab[ielem].k_0 * slmax / 40 / maxBettung
+        // nur Schubbettung: feste Höhe
+        let p = (stab[ielem].k_0 !== 0.0 && maxBettung > 0.0) ? stab[ielem].k_0 * slmax / 40 / maxBettung : slmax / 80
         const color_load = '#ffc680';
 
         let x1 = stab[ielem].x1;
@@ -7516,7 +7517,7 @@ function draw_bettungsmodul(ielem: number, onlyLabels: boolean, show_selection: 
 
             let xpix = (xtr[0] + xtr[1] + xtr[2] + xtr[3]) / 4
             let zpix = (ztr[0] + ztr[1] + ztr[2] + ztr[3]) / 4
-            let str = myFormat(Math.abs(stab[ielem].k_0), 1, 2) + ' kN/m²'
+            let str = bettung_text(stab[ielem].k_0, stab[ielem].k_1)
             let txt = two.makeText(str, xpix, zpix, style_txt)
             txt.alignment = 'center'
             txt.baseline = 'middle'
@@ -7581,7 +7582,7 @@ function draw_bodenpressung() {
     for (let ielem = 0; ielem < nelem_Balken; ielem++) {
 
         if (!stab[ielem].isActive) continue
-        if (stab[ielem].k_0 === 0.0) continue
+        if (stab[ielem].k_0 === 0.0 && stab[ielem].k_1 === 0.0) continue
 
         maxPress = 0.0
 

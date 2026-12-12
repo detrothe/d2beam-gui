@@ -31,6 +31,7 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
             );
             obj.ID = elements[i].ID;             // ab Version 8, sonst unten nachgetragen
             obj.k_0 = elements[i].k_0;
+            obj.k_1 = elements[i].k_1 ?? 0.0;        // ab Version 10
             obj.nTeil = elements[i].nTeil ?? 1;      // ab Version 6
             obj.aL = elements[i].aL;
             obj.aR = elements[i].aR;

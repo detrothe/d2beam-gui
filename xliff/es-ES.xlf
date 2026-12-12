@@ -5229,6 +5229,18 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>α_cr im erreichten Zustand: Tangente ohne Spannungssteifigkeit, dazu α-fach K_σ aus den Normalkräften dieses Zustands</source>
   <target>α_cr en el estado alcanzado: tangente sin rigidez geométrica, más α veces K_σ de los axiles de este estado</target>
 </trans-unit>
+<trans-unit id="s3ad588e4d4fd29f1">
+  <source>Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b</source>
+  <target>Lecho de Winkler por m de longitud de barra: módulo de balasto k_s por el ancho b</target>
+</trans-unit>
+<trans-unit id="s16023dd21692e9b6">
+  <source>Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_b w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_b k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).</source>
+  <target>Lecho de cortante (modelo de dos parámetros según Pasternak/Vlasov), parámetro de cortante del suelo por el ancho b. Presión del suelo p = k_b w − k_1 w″. Suelo más allá de los extremos de la barra: resorte nodal √(k_b k_1) o barras de suelo con articulación de momento en la transición (manual de teoría 10.9).</target>
+</trans-unit>
+<trans-unit id="s7d569d4924294746">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
+  <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: lecho de cortante, longitud de amortiguamiento √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, resorte de extremo √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

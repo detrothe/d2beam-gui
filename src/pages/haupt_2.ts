@@ -697,10 +697,10 @@ export function elementTabelle_bettung_anzeigen(check: boolean) {
   if (shadow) {
     if (check) {
       let el = shadow.getElementById('id_element_tabelle');
-      for (let i = 13; i > 12; i--) el?.setAttribute('show_column', String(i));
+      for (let i = 14; i > 12; i--) el?.setAttribute('show_column', String(i));
     } else {
       let el = shadow.getElementById('id_element_tabelle');
-      for (let i = 13; i > 12; i--) el?.setAttribute('hide_column', String(i));
+      for (let i = 14; i > 12; i--) el?.setAttribute('hide_column', String(i));
     }
   }
 }

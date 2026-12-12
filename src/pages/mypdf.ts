@@ -558,15 +558,16 @@ export async function my_jspdf() {
       if (System === 0) {
         //texWid = doc.getTextWidth("Gelenke");
         //let xx = links + 70 + 30 - texWid / 2
-        let el_table = new pdf_table(doc, links, [70, 60, 20]);
+        let el_table = new pdf_table(doc, links, [75, 60, 18, 18]);
         el_table.htmlText("", 0, "center", yy);
         el_table.htmlText(msg('Gelenke'), 1, "center", yy);
         //doc.text("Gelenke", links + 70 + 30 - texWid / 2, yy);
         el_table.htmlText("k<sub>b</sub>", 2, "center", yy);
+        el_table.htmlText("k<sub>1</sub>", 3, "center", yy);
         yy = neueZeile(yy, fs, 1);
       }
 
-      let el_table = new pdf_table(doc, links, [10, 40, 15, 15, 10, 10, 10, 10, 10, 10, 20]);
+      let el_table = new pdf_table(doc, links, [10, 35, 15, 15, 10, 10, 10, 10, 10, 10, 18, 18]);
       //console.log("el_table", el_table);
 
       el_table.htmlText("No", 0, "left", yy);
@@ -581,6 +582,7 @@ export async function my_jspdf() {
         el_table.htmlText("Ve", 8, "center", yy);
         el_table.htmlText("Me", 9, "center", yy);
         el_table.htmlText("[kN/m²]", 10, "center", yy);
+        el_table.htmlText("[kN]", 11, "center", yy);
       }
       doc.setFontSize(fs);
       doc.setFont("freesans_normal");
@@ -604,6 +606,9 @@ export async function my_jspdf() {
           }
           if (stab[i].k_0 > 0.0) {
             el_table.htmlText(myFormat(stab[i].k_0, 1, 2, 1), 10, "center", yy);
+          }
+          if (stab[i].k_1 !== 0.0) {
+            el_table.htmlText(myFormat(stab[i].k_1, 1, 2, 1), 11, "center", yy);
           }
         }
 

@@ -100,7 +100,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 9;
+const DATEI_VERSION = 10;
 
 // import { capabilities, isAbortError } from './saveFile'
 
@@ -1197,6 +1197,7 @@ export function str_inputToJSON() {
                                     //    Stab.qs_umgekehrt, Stab.bewehrung (Liste TBewehrungZuordnung, fehlt = false bzw. keine)
                                     //    alpha_T im Schichtenquerschnitt bzw. Bewehrungssatz (fehlt = 1,0e-5 bzw. 1,2e-5 1/K)
                                     //    lambda_sr im Schichtenquerschnitt (Rissabstand im Zuggurtmodell, fehlt = 2/3)
+                                    // 10: Stab.k_1 (Schubbettung in kN, Zwei-Parameter-Modell; fehlt = 0)
 
             system: system,
             dateiname: currentFilename,

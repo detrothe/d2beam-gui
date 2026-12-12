@@ -39,6 +39,9 @@ THEMEN = [
         ("t15", "Extremwerte bei Bettung"),
         ("t34", "Umhüllende über Kombinationen"),
     ]),
+    ("Elastische Bettung", [
+        ("t47", "Schubbettung (Zwei-Parameter-Modell): Endfeder, Bodenstäbe, Knicken"),
+    ]),
     ("Federgelenke (linear)", [
         ("t17", "Federgelenke linear: Drehfeder, Querkraft- und Normalkraftfeder"),
         ("t18", "Federgelenke mit Th. II. O., Knicken und Dynamik"),

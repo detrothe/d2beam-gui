@@ -29,12 +29,15 @@ class M:
         self.d["cadNodes"].append({"qname": "", "isActive": True, "ID": i + 1, "x": x, "z": z, "nel": 0,
                                    "index_FE": -1, "offset_Px": 0, "offset_Pz": 0, "offset_My": 0})
         return i
-    def stab(self, i1, i2, aL=0, aR=0, gelenk=(0,)*6, nTeil=1, k0=0, feder=(None,)*6):
+    def stab(self, i1, i2, aL=0, aR=0, gelenk=(0,)*6, nTeil=1, k0=0, feder=(None,)*6, k1=0, qs="t"):
         e = {"seq": self.s(), "qname": "", "className": "TCAD_Stab", "isActive": True, "isSelected": False,
              "multiSelected": False, "elTyp": 2, "index1": i1, "two_obj": None, "elNo": 1, "stabTyp": 0,
-             "index2": i2, "name_querschnitt": "t", "nGelenke": sum(1 for g in gelenk if g), "gelenk": list(gelenk),
+             "index2": i2, "name_querschnitt": qs, "nGelenke": sum(1 for g in gelenk if g), "gelenk": list(gelenk),
              "sinus": 0, "cosinus": 1, "alpha": 0, "aL": aL, "aR": aR, "k_0": k0, "nTeil": nTeil, "elast": [],
              "feder": list(feder)}
+        if k1:
+            e["k_1"] = k1                 # Schubbettung, ab Dateiversion 10
+            self.d["version"] = max(self.d["version"], 10)
         self.d["elements"].append(e)
         for i in (i1, i2): self.d["cadNodes"][i]["nel"] += 1
         return e
@@ -1461,5 +1464,45 @@ def zv_kragarm_schraeg(name, dx, dz, richtung, kontrolle):
 zv_kragarm_schraeg("t46d", 2.4, 1.8, 0, 1).save("t46d_schicht_zv_schraeg_boden_x.d2beam")
 zv_kragarm_schraeg("t46d_u", 2.4, 1.8, 0, 0).save("t46d_u_schicht_zv_schraeg_boden_x_u.d2beam")
 zv_kragarm_schraeg("t46d_h", 3.0, 0.0, 1, 1).save("t46d_h_schicht_zv_waagerecht_boden_z.d2beam")
+
+# t47: Schubbettung (Zwei-Parameter-Modell), Sollwerte aus nachrechnung/t47_nachrechnung.py, Theorie-Handbuch 10.5–10.9.
+#      Fundamentbalken 1,0 x 0,6 m (EI = 540 000 kNm², schubstarr), L = 10 m, frei, P = 1000 kN in Feldmitte, 16 Elemente;
+#      Boden E = 20 MN/m², nu = 0,3, H = 5 m, b = 1 m: k0 = 5384,6154 kN/m², k1 = 12 820,5128 kN, 1/lambda = 1,543 m
+#      a) Boden nur unter dem Balken; b) Endfedern kE = sqrt(k0 k1) = 8308,64 kN/m; c) Bodenstäbe 5/lambda = 7,7152 m
+#      mit 10 Elementen, EI ≈ 0, EA klein, Momentengelenk am Übergang, äußere Enden in x gehalten; c_steif) ohne Gelenk
+T47_K0, T47_K1, T47_KE, T47_A = 5384.6154, 12820.5128, 8308.6419, 7.7152
+def fundament(name, endfeder=False, bodenstaebe=False, gelenk=True):
+    m = M(name, nlf=1)
+    m.d["qswerte"] = [["fb", "mat-1", 30000, 1.8e6, 6000, 60, 100, 1, 0, 0, 0.3, 0, 1e-05, 0, 0, 0, 0, 0, 1],
+                      ["bo", "mat-1", 30000, 1e-4, 1.0, 1, 1, 1, 0, 0, 0.3, 0, 1e-05, 0, 0, 0, 0, 0, 1]]
+    m.d["qsclassname"] = ["QuerschnittRechteck", "QuerschnittRechteck"]; m.d["nquerschnittsets"] = 2
+    m.d["raster_xmin"] = -9; m.d["raster_xmax"] = 19
+    a = m.knoten(0, 0); b = m.knoten(10, 0)
+    st = m.stab(a, b, nTeil=16, k0=T47_K0, k1=T47_K1, qs="fb"); m.einzellast(st, 1, 5.0, 1000.0)
+    if bodenstaebe:
+        l = m.knoten(-T47_A, 0); r = m.knoten(10 + T47_A, 0)
+        m.stab(l, a, nTeil=10, k0=T47_K0, k1=T47_K1, qs="bo", gelenk=(0, 0, 0, 0, 0, 1) if gelenk else (0,) * 6)
+        m.stab(b, r, nTeil=10, k0=T47_K0, k1=T47_K1, qs="bo", gelenk=(0, 0, 1, 0, 0, 0) if gelenk else (0,) * 6)
+        m.lager(l, (1, 0, 0)); m.lager(r, (1, 0, 0))
+    if endfeder:
+        m.lager(a, (1, 0, 0), kz=T47_KE); m.lager(b, (0, 0, 0), kz=T47_KE)
+    elif not bodenstaebe:
+        m.lager(a, (1, 0, 0))
+    return m
+fundament("t47a").save("t47a_schubbettung_balken.d2beam")
+fundament("t47b", endfeder=True).save("t47b_schubbettung_endfedern.d2beam")
+fundament("t47c", bodenstaebe=True).save("t47c_schubbettung_bodenstaebe.d2beam")
+fundament("t47c_steif", bodenstaebe=True, gelenk=False).save("t47c_steif_schubbettung_bodenstaebe_biegesteif.d2beam")
+
+# t47d: Knicken mit Schubbettung: gelenkig gelagerter Stab L = 5 m (EI = 48 000 kNm²), k1 = 10 000 kN, Druck 1000 kN,
+#       8 Elemente: N_cr = pi² EI/L² + k1, alpha_cr = 28,950 (k1 gehört zur elastischen Steifigkeit)
+m = M("t47d", th2=True, nlf=1, kombis=[["K1", "1"]]); a = m.knoten(0, 0); b = m.knoten(5, 0)
+st = m.stab(a, b, nTeil=8, k1=10000.0); m.streckenlast(st, 1, 0, 1.0, 1.0); m.knotenlast(b, 1, -1000.0, 0.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t47d_schubbettung_knicken.d2beam")
+# t47e: k1 = 1000 kN und Druck 1000 kN nach Th. II. O. heben sich auf: Einfeldträger L = 5 m, q = 10 kN/m, 8 Elemente
+#       wie Th. I. O. ohne k1: w = 5 q L^4/(384 EI) = 1,6954 mm, M = q L²/8 = 31,25 kNm
+m = M("t47e", th2=True, nlf=1, kombis=[["K1", "1"]]); a = m.knoten(0, 0); b = m.knoten(5, 0)
+st = m.stab(a, b, nTeil=8, k1=1000.0); m.streckenlast(st, 1, 0, 10.0, 10.0); m.knotenlast(b, 1, -1000.0, 0.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t47e_schubbettung_gegen_druck.d2beam")
 
 print("Modelle geschrieben")

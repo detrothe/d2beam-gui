@@ -130,3 +130,12 @@ export function write(str: string, wert?: number) {
         }
     }
 }
+
+//------------------------------------------------------------------------------------------------
+export function bettung_text(k0: number, k1: number) {
+    // Beschriftung der Stabbettung in der Grafik: k_0 in kN/m², Schubbettung k_1 in kN
+    const t: string[] = []
+    if (k0 !== 0.0) t.push(myFormat(Math.abs(k0), 1, 2) + ' kN/m²')
+    if (k1 !== 0.0) t.push('k₁ = ' + myFormat(k1, 1, 2) + ' kN')
+    return t.join(', ')
+}

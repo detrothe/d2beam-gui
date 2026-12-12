@@ -39,6 +39,7 @@ export class CTimoshenko_beam extends CElement {
     querdehnzahl = 0.0
     schubfaktor = 0.0
     k_0 = 0.0           // Bettungsmodul nach Winkler in kN/m²
+    k_1 = 0.0           // Schubbettung (Zwei-Parameter-Modell, Pasternak/Vlasov) in kN, Theorie-Handbuch 10.5–10.9
     wichte = 0.0
     stabgewicht = 0.0   // Area * Wichte
     faktor_dehn = 1.0;
@@ -286,6 +287,7 @@ export class CTimoshenko_beam extends CElement {
         this.aL = element[ielem].aL
         this.aR = element[ielem].aR
         this.k_0 = element[ielem].k_0
+        this.k_1 = element[ielem].k_1 ?? 0.0
         this.bau_versatz = [0.0, 0.0, 0.0, 0.0]
         this.bau_lage = [0.0, 0.0, 0.0, 0.0]
 
@@ -943,6 +945,19 @@ export class CTimoshenko_beam extends CElement {
             this.estm[4][2] = this.estm[2][4]
             this.estm[5][2] = this.estm[2][5]
             this.estm[5][4] = this.estm[4][5]
+        }
+
+        if (this.k_1 !== 0.0) {
+            // Schubbettung: k_T = k_1 ∫ N_w'^T N_w' dx = k_1 · k_sigma (vollständige Matrix, auch bei der Option P-Δ);
+            // gehört zur elastischen Steifigkeit, wirkt wie eine Zugkraft k_1 (Theorie-Handbuch 10.7)
+            const psi2 = psi * psi
+            const f = this.k_1 / 60.0 / sl
+            const a = (60.0 + 12.0 * psi2) * f, b = -6.0 * psi2 * f * sl
+            const c = (5.0 + 3.0 * psi2) * f * L2, d = (3.0 * psi2 - 5.0) * f * L2
+            const kT = [[a, b, -a, b], [b, c, -b, d], [-a, -b, a, -b], [b, d, -b, c]]
+            const idx = [1, 2, 4, 5]
+            for (let i = 0; i < 4; i++)
+                for (let j = 0; j < 4; j++) this.estm[idx[i]][idx[j]] += kT[i][j]
         }
 
         if (P_delta) {
@@ -2173,7 +2188,7 @@ export class CTimoshenko_beam extends CElement {
 
             if (theorie1) {
 
-                if (this.k_0 > 0.0) {
+                if (this.k_0 > 0.0 || this.k_1 !== 0.0) {
                     if (Math.abs(p.press) > maxValue_lf[iLastf].press) maxValue_lf[iLastf].press = Math.abs(p.press)
                 }
                 if (Math.abs(p.N) > maxValue_lf[iLastf].N) maxValue_lf[iLastf].N = Math.abs(p.N)
@@ -2191,7 +2206,7 @@ export class CTimoshenko_beam extends CElement {
 
             } else {
 
-                if (this.k_0 > 0.0) {
+                if (this.k_0 > 0.0 || this.k_1 !== 0.0) {
                     if (Math.abs(p.press) > maxValue_komb[iLastf].press) maxValue_komb[iLastf].press = Math.abs(p.press)
                 }
                 if (Math.abs(p.N) > maxValue_komb[iLastf].N) maxValue_komb[iLastf].N = Math.abs(p.N)
@@ -2271,7 +2286,7 @@ export class CTimoshenko_beam extends CElement {
         }
 
         const bw = [0.0, 0.0, 0.0, 0.0]
-        if (this.k_0 > 0.0) {
+        if (this.k_0 > 0.0 || this.k_1 !== 0.0) {
             const ed = edisp.slice()
             if (THIIO_flag === 0 && matprop_flag === 0) {    // Th. II enthält die Knotenverformungen schon
                 for (let ieload = 0; ieload < neloads; ieload++) {
@@ -2938,6 +2953,14 @@ export class CTimoshenko_beam extends CElement {
             Mx += bett_M(x)
             press = -wx * this.k_0
         } else press = 0.0
+        if (this.k_1 !== 0.0) {
+            // Schubbettung: Stabendkräfte sind verallgemeinerte Querkräfte V_G = V + k_1 w' (Theorie-Handbuch 10.8),
+            // w_h mit denselben Ansätzen wie in der Steifigkeitsmatrix; Bodenpressung p = k_0 w - k_1 w'' (Ausgabe -p)
+            const k1 = this.k_1
+            Vx -= k1 * (bw[1] + 2.0 * bw[2] * x + 3.0 * bw[3] * x2)
+            Mx -= k1 * (bw[1] * x + bw[2] * x2 + bw[3] * x3)
+            press += k1 * (2.0 * bw[2] + 6.0 * bw[3] * x)
+        }
 
         let Vb = Vx, Nb = Nx
         if (!(THIIO_flag === 0 && matprop_flag === 0) && ctx.normalkraft < 0.0) {

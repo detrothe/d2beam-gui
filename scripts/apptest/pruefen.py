@@ -1927,6 +1927,40 @@ for _name, _text, _soll, _tol, _f in (
          lambda z: zv_text(z, r'min w Knoten 2 = ([-0-9.,]+) mm'))):
     PRUEFUNGEN.append((_name, 'Schichtenstab Zeitverlauf schräg: ' + _text, _soll, _tol, _f))
 
+# T47: Schubbettung (Zwei-Parameter-Modell), Sollwerte aus nachrechnung/t47_nachrechnung.py (exakte Lösung der DGL
+# EI w⁗ − k1 w″ + k0 w = q; wo die Ausgabe von den Ansätzen abhängt, FE-Wert mit 16 Elementen wie in der App)
+def el_wert(z, el, zeile, spalte):
+    """Wert der Schnittgrößentabelle '## Element el' (erste Kombination bzw. erster Lastfall): Zeile 0 = Anfang,
+    -1 = Ende; Spalten 0 x, 1 N, 2 V, 3 M, 4 u, 5 w, 6 β, 7 press"""
+    return zahl(tabelle(z, None, element=el)[zeile][spalte])
+
+
+for _name, _text, _el, _zeile, _spalte, _soll, _tol in (
+        ('t47a_schubbettung_balken', 'w Feldmitte [mm]', '1.8', -1, 5, 22.741, 0.002),
+        ('t47a_schubbettung_balken', 'w am freien Ende [mm]', '1.1', 0, 5, 12.604, 0.002),
+        ('t47a_schubbettung_balken', 'M Feldmitte [kNm]', '1.8', -1, 3, 998.10, 0.02),
+        ('t47a_schubbettung_balken', 'V am freien Ende = Randkraft −k1 w′ [kN]', '1.1', 0, 2, -32.92, 0.02),
+        ('t47a_schubbettung_balken', 'Pressung Feldmitte −(k0 w − k1 w″) (FE −146,04, exakt −146,15) [kN/m]', '1.8', -1, 7, -146.04, 0.02),
+        ('t47b_schubbettung_endfedern', 'w Feldmitte [mm]', '1.8', -1, 5, 20.967, 0.002),
+        ('t47b_schubbettung_endfedern', 'w am Ende [mm]', '1.1', 0, 5, 8.470, 0.002),
+        ('t47b_schubbettung_endfedern', 'M Feldmitte [kNm]', '1.8', -1, 3, 1116.37, 0.02),
+        ('t47b_schubbettung_endfedern', 'V am Ende = kE w − k1 w′ [kN]', '1.1', 0, 2, 27.56, 0.02),
+        ('t47c_schubbettung_bodenstaebe', 'Bodenstäbe mit Gelenk: w Feldmitte wie Endfeder [mm]', '1.8', -1, 5, 20.967, 0.002),
+        ('t47c_schubbettung_bodenstaebe', 'Bodenstäbe mit Gelenk: w am Balkenende wie Endfeder [mm]', '1.1', 0, 5, 8.470, 0.002),
+        ('t47c_schubbettung_bodenstaebe', 'Bodenstäbe mit Gelenk: M Feldmitte wie Endfeder [kNm]', '1.8', -1, 3, 1116.37, 0.05),
+        ('t47c_schubbettung_bodenstaebe', 'Bodenstäbe mit Gelenk: V am Balkenende wie Endfeder [kN]', '1.1', 0, 2, 27.56, 0.03),
+        ('t47c_schubbettung_bodenstaebe', 'freies Ende der Kette (5/λ): w = w_e/cosh(5) [mm]', '2.1', 0, 5, 8.470 / math.cosh(5.0), 0.002),
+        ('t47c_steif_schubbettung_bodenstaebe_biegesteif', 'biegesteif: w am Balkenende (FE 8,386, exakt 8,470) [mm]', '1.1', 0, 5, 8.386, 0.002),
+        ('t47c_steif_schubbettung_bodenstaebe_biegesteif', 'biegesteif: M Feldmitte (FE 1119,55, exakt 1116,37) [kNm]', '1.8', -1, 3, 1119.55, 0.05),
+        ('t47e_schubbettung_gegen_druck', 'k1 = 1000 kN und N = −1000 kN Th. II. O.: w Mitte = 5qL⁴/(384EI) [mm]', '1.4', -1, 5, 1.6954, 0.002),
+        ('t47e_schubbettung_gegen_druck', 'k1 = 1000 kN und N = −1000 kN Th. II. O.: M Mitte = qL²/8 [kNm]', '1.4', -1, 3, 31.25, 0.02)):
+    def _f(z, el=_el, zeile=_zeile, spalte=_spalte):
+        return el_wert(z, el, zeile, spalte)
+    PRUEFUNGEN.append((_name, 'Schubbettung: ' + _text, _soll, _tol, _f))
+PRUEFUNGEN.append(('t47d_schubbettung_knicken', 'Schubbettung: α_cr = (π²EI/L² + k1)/P', 28.950, 0.01, lambda z: alpha_cr_k(z, 1)))
+PRUEFUNGEN.append(('t47e_schubbettung_gegen_druck', 'Schubbettung: α_cr = (π²EI/L² + k1)/P', 19.950, 0.01, lambda z: alpha_cr_k(z, 1)))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

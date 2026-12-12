@@ -5228,6 +5228,18 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>α_cr im erreichten Zustand: Tangente ohne Spannungssteifigkeit, dazu α-fach K_σ aus den Normalkräften dieses Zustands</source>
   <target>α_cr nello stato raggiunto: tangente senza rigidezza geometrica, più α volte K_σ dagli sforzi normali di questo stato</target>
 </trans-unit>
+<trans-unit id="s3ad588e4d4fd29f1">
+  <source>Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b</source>
+  <target>Suolo di Winkler per m di lunghezza dell'asta: modulo di reazione k_s per la larghezza b</target>
+</trans-unit>
+<trans-unit id="s16023dd21692e9b6">
+  <source>Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_b w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_b k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).</source>
+  <target>Suolo a taglio (modello a due parametri secondo Pasternak/Vlasov), parametro di taglio del terreno per la larghezza b. Pressione del terreno p = k_b w − k_1 w″. Terreno oltre le estremità dell'asta: molla nodale √(k_b k_1) o aste di terreno con cerniera a momento nella transizione (manuale di teoria 10.9).</target>
+</trans-unit>
+<trans-unit id="s7d569d4924294746">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
+  <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: suolo a taglio, lunghezza di smorzamento √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, molla di estremità √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

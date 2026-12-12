@@ -94,6 +94,7 @@ export class TCAD_Stab extends TCAD_Element {
     aL = 0.0                             // starres Stabende limks (Stabanfang)
     aR = 0.0                             // starres Stabende rechts
     k_0 = 0.0                            // Bettungsmodul nach Winkler
+    k_1 = 0.0                            // Schubbettung in kN (Zwei-Parameter-Modell, ab Dateiversion 10)
     nTeil = 1                            // Anzahl FE-Elemente, in die der Stab für die Berechnung geteilt wird (Zielteilung)
 
     elast = [] as TCAD_ElLast[];
@@ -189,6 +190,16 @@ export class TCAD_Stab extends TCAD_Element {
     //―――――――――――――――――――――――――――――――――――――――――――――
     get_bettung() {
         return this.k_0;
+    }
+
+    //―――――――――――――――――――――――――――――――――――――――――――――
+    set_schubbettung(wert: number) {
+        this.k_1 = wert;
+    }
+
+    //―――――――――――――――――――――――――――――――――――――――――――――
+    get_schubbettung() {
+        return this.k_1;
     }
 
     //―――――――――――――――――――――――――――――――――――――――――――――

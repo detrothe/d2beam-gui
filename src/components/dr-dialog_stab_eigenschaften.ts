@@ -257,10 +257,15 @@ export class drDialogStabEigenschaften extends LitElement {
             </p>
 
             <p><b>${msg('Stabbettung')}</b></p>
-            <p>
+            <p title=${msg('Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b')}>
                k<sub>b</sub>:
                <input type="number" step="any" id="id_kb" name="kb" pattern="[0-9.,eE+-]*" value="" />
                [kN/m²]
+            </p>
+            <p title=${msg('Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_b w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_b k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).')}>
+               k<sub>1</sub>:
+               <input type="number" step="any" id="id_k1" name="k1" pattern="[0-9.,eE+-]*" value="" />
+               [kN]
             </p>
 
             <p><b>${msg('FE-Elementteilung')}</b></p>
@@ -355,6 +360,17 @@ export class drDialogStabEigenschaften extends LitElement {
   setBettung(wert: number) {
     //-------------------------------------------------------------------------------------------------------------
     (this.shadowRoot?.getElementById('id_kb') as HTMLInputElement).value = String(wert);
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  getSchubbettung() {
+    // Schubbettung k_1 in kN, leer = 0
+    const wert = Number((this.shadowRoot?.getElementById('id_k1') as HTMLInputElement).value.replace(/,/g, '.'));
+    return isFinite(wert) ? wert : 0.0;
+  }
+
+  setSchubbettung(wert: number) {
+    (this.shadowRoot?.getElementById('id_k1') as HTMLInputElement).value = String(wert ?? 0.0);
   }
 
   //---------------------------------------------------------------------------------------------------------------

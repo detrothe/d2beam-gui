@@ -727,7 +727,8 @@ export class drHaupt extends LitElement {
           starr e = starres Stabende am Elementende in Meter
         </p>
         <p>
-          k<sub>b</sub> = Bettung nach Winkler in kN/m²
+          k<sub>b</sub> = Bettung nach Winkler in kN/m²<br />
+          k<sub>1</sub> = Schubbettung (Zwei-Parameter-Modell) in kN
         </p>
         <p>
           <sl-checkbox checked id="id_gelenke_anzeigen">Spalten für Gelenke anzeigen</sl-checkbox>
@@ -751,10 +752,10 @@ export class drHaupt extends LitElement {
               <dr-tabelle
                 id="id_element_tabelle"
                 nzeilen="${nelem_init}"
-                nspalten="13"
-                columns='["No", "Querschnitt", "Typ", "nod a", "nod e", "N<sub>a</sub>", "V<sub>a</sub>", "M<sub>a</sub>", "N<sub>e</sub>", "V<sub>e</sub>", "M<sub>e</sub>", "starr a<br>[m]", "starr e<br>[m]","k<sub>b</sub><br>[kN/m²]"]'
-                typs='["-", "select", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]'
-                colwidth='["4","8","2","3","3","2","2","2","2","2","2","3","3","4"]'
+                nspalten="14"
+                columns='["No", "Querschnitt", "Typ", "nod a", "nod e", "N<sub>a</sub>", "V<sub>a</sub>", "M<sub>a</sub>", "N<sub>e</sub>", "V<sub>e</sub>", "M<sub>e</sub>", "starr a<br>[m]", "starr e<br>[m]","k<sub>b</sub><br>[kN/m²]","k<sub>1</sub><br>[kN]"]'
+                typs='["-", "select", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]'
+                colwidth='["4","8","2","3","3","2","2","2","2","2","2","3","3","4","4"]'
               ></dr-tabelle>
               </td>
               <td style="background-color:lightgray;">&nbsp;</td>

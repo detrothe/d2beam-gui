@@ -190,6 +190,7 @@ export function copy_selected(dx0: number, dz0: number) {
                         stab_obj.setTwoObj(group)
 
                         stab_obj.k_0 = (obj as TCAD_Stab).k_0;
+                        stab_obj.k_1 = (obj as TCAD_Stab).k_1;
                         stab_obj.aL = (obj as TCAD_Stab).aL;
                         stab_obj.aR = (obj as TCAD_Stab).aR;
                         stab_obj.nGelenke = (obj as TCAD_Stab).nGelenke;
@@ -1052,6 +1053,7 @@ function showDialog_stab_eigenschaften_selektiert(nur_gelenke = false) {
     el.setStarrA(stab.get_starrA());
     el.setStarrE(stab.get_starrE());
     el.setBettung(stab.get_bettung());
+    el.setSchubbettung(stab.get_schubbettung());
     el.setNTeil(stab.nTeil);
     el.set_stabtyp(stab.get_stabtyp());
     el.set_integration(stab.int_art, stab.n_int);
@@ -1077,6 +1079,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
         const starr_a = el.getStarrA();
         const starr_e = el.getStarrE();
         const bettung = el.getBettung();
+        const schubbettung = el.getSchubbettung();
         const nTeil = el.getNTeil();
         const stab_typ = el.get_stabtyp();
         const int = el.get_integration();
@@ -1094,6 +1097,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
 
         fuer_selektierte_staebe((stab) => {
             stab.set_bettung(bettung);
+            stab.set_schubbettung(schubbettung);
             stab.nTeil = nTeil;
             stab.set_name_querschnitt(name_querschnitt);
             stab.set_starrA(starr_a);

@@ -5228,6 +5228,18 @@ The file is saved in the default download folder</target>
   <source>α_cr im erreichten Zustand: Tangente ohne Spannungssteifigkeit, dazu α-fach K_σ aus den Normalkräften dieses Zustands</source>
   <target>α_cr in the state reached: tangent without stress stiffness, plus α times K_σ from the axial forces of this state</target>
 </trans-unit>
+<trans-unit id="s3ad588e4d4fd29f1">
+  <source>Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b</source>
+  <target>Winkler foundation per m of member length: modulus of subgrade reaction k_s times width b</target>
+</trans-unit>
+<trans-unit id="s16023dd21692e9b6">
+  <source>Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_b w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_b k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).</source>
+  <target>Shear foundation (two-parameter model after Pasternak/Vlasov), shear parameter of the soil times width b. Soil pressure p = k_b w − k_1 w″. Soil beyond the member ends: nodal spring √(k_b k_1) or soil members with a moment hinge at the transition (theory manual 10.9).</target>
+</trans-unit>
+<trans-unit id="s7d569d4924294746">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: shear foundation, decay length √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, end spring √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -75,6 +75,7 @@ export function show_property_dialog() {
         el.setStarrA((picked_obj as TCAD_Stab).get_starrA())
         el.setStarrE((picked_obj as TCAD_Stab).get_starrE())
         el.setBettung((picked_obj as TCAD_Stab).get_bettung())
+        el.setSchubbettung((picked_obj as TCAD_Stab).get_schubbettung())
         el.setNTeil((picked_obj as TCAD_Stab).nTeil)
 
         el.set_stabtyp((picked_obj as TCAD_Stab).get_stabtyp())
@@ -124,6 +125,7 @@ function dialog_stab_eigenschaften_closed(this: any, _e: any) {
             (picked_obj as TCAD_Stab).set_starrA(el.getStarrA());
             (picked_obj as TCAD_Stab).set_starrE(el.getStarrE());
             (picked_obj as TCAD_Stab).set_bettung(el.getBettung());
+            (picked_obj as TCAD_Stab).set_schubbettung(el.getSchubbettung());
             (picked_obj as TCAD_Stab).nTeil = el.getNTeil();
 
             (picked_obj as TCAD_Stab).set_stabtyp(el.get_stabtyp());

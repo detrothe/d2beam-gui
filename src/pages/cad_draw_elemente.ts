@@ -5,7 +5,7 @@ import { satz_seite, zuordnung_bereich } from './schichtquerschnitt';
 import { System, STABWERK, TMass, maxBettung, set_maxBettung } from './rechnen'
 
 import { CTrans } from './trans';
-import { myFormat, write } from './utility';
+import { bettung_text, myFormat, write } from './utility';
 import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Stab } from './CCAD_element';
 import { draw_elementlasten, max_Lastfall } from './cad_draw_elementlasten';
 //import { two } from './cad';
@@ -149,7 +149,7 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
                 group.add(gr)
             }
 
-            if (obj.k_0 !== 0.0) {
+            if (obj.k_0 !== 0.0 || (obj.k_1 ?? 0.0) !== 0.0) {
                 if (Math.abs(obj.k_0) > maxBettung) set_maxBettung(Math.abs(obj.k_0))
                 let gr = draw_bettungsmodul(obj, tr)  // Bettung darstellen
                 group.add(gr)
@@ -228,7 +228,8 @@ function draw_bettungsmodul(obj: TCAD_Stab, tr: CTrans) {
     let si = obj.sinus
     let co = obj.cosinus
     let a = -slmax / 150.
-    let p = obj.k_0 * slmax / 40 / maxBettung
+    // nur Schubbettung: feste Höhe
+    let p = (obj.k_0 !== 0.0 && maxBettung > 0.0) ? obj.k_0 * slmax / 40 / maxBettung : slmax / 80
     const color_load = '#ffc680';
 
     let index1 = obj.index1
@@ -256,7 +257,7 @@ function draw_bettungsmodul(obj: TCAD_Stab, tr: CTrans) {
 
     let xpix = (xtr[0] + xtr[1] + xtr[2] + xtr[3]) / 4
     let zpix = (ztr[0] + ztr[1] + ztr[2] + ztr[3]) / 4
-    let str = myFormat(Math.abs(obj.k_0), 1, 2) + ' kN/m²'
+    let str = bettung_text(obj.k_0, obj.k_1 ?? 0.0)
     let txt = new Two.Text(str, xpix, zpix, style_txt)
     txt.alignment = 'center'
     txt.baseline = 'middle'

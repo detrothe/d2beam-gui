@@ -77,7 +77,7 @@ export function cad_rechnen() {
             const q = schichtquerschnitt_von(obj.name_querschnitt)
             if (!q) fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${obj.name_querschnitt} gibt es nicht`))
             else if (schicht_pruefen(q) !== '') fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${q.name} ist fehlerhaft (${schicht_pruefen(q)})`))
-            if (obj.k_0 !== 0.0) fehler(msg(str`Stab ${obj.ID}: Bettung ist beim Schichtenstab noch nicht möglich`))
+            if (obj.k_0 !== 0.0 || (obj.k_1 ?? 0.0) !== 0.0) fehler(msg(str`Stab ${obj.ID}: Bettung ist beim Schichtenstab noch nicht möglich`))
             for (const last of obj.elast) {
                 if (last.typ === 3 || last.typ === 4) fehler(msg(str`Stab ${obj.ID}: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich`))
             }
@@ -487,6 +487,7 @@ export function cad_rechnen() {
 
     {
         let nelem_Balken_Bettung = 0
+        let nelem_Winkler = 0            // nur k_0 hält das System fest, die Schubbettung allein nicht
         let maxBettung = 0
 
         let el = shadow.getElementById('id_element_tabelle') as HTMLElement;
@@ -545,8 +546,10 @@ export function cad_rechnen() {
                 element[ielem].aL = erstes ? obj.aL : 0.0
                 element[ielem].aR = letztes ? obj.aR : 0.0
                 element[ielem].k_0 = obj.k_0
+                element[ielem].k_1 = obj.k_1 ?? 0.0
+                if (obj.k_0 !== 0.0 || element[ielem].k_1 !== 0.0) nelem_Balken_Bettung++;
                 if (obj.k_0 !== 0.0) {
-                    nelem_Balken_Bettung++;
+                    nelem_Winkler++;
                     if (Math.abs(obj.k_0) > maxBettung) maxBettung = Math.abs(obj.k_0)
                 }
                 element[ielem].elTyp = obj.get_stabtyp();
@@ -588,16 +591,23 @@ export function cad_rechnen() {
                 child.value = String(element[ielem - 1].aR)
                 child = tabelle.rows[ielem].cells[13].firstElementChild as HTMLInputElement;
                 child.value = String(obj.k_0)
+                child = tabelle.rows[ielem].cells[14]?.firstElementChild as HTMLInputElement;
+                if (child) child.value = String(obj.k_1 ?? 0.0)
             }
 
             if (n > 1) write(msg(str`Stab ${obj.elNo}: Elemente ${el_name(plan.elem0)} bis ${el_name(plan.elem0 + n - 1)}`))
+            if (obj.k_0 > 0.0 && (obj.k_1 ?? 0.0) > 0.0) {
+                // Schubbettung: Abklinglänge der Setzung neben dem Stab und Ersatzfeder für den Boden jenseits eines
+                // freien Stabendes (Theorie-Handbuch 10.9)
+                write(msg(str`Stab ${obj.elNo}: Schubbettung, Abklinglänge √(k1/kb) = ${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)} m, Endfeder √(kb·k1) = ${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)} kN/m`))
+            }
         }
 
         set_nelem_Balken_Bettung(nelem_Balken_Bettung);
         set_maxBettung(maxBettung);
 
 
-        if (nelem_Balken_Bettung === 0 && anzahl_festhaltungen < 3) {
+        if (nelem_Winkler === 0 && anzahl_festhaltungen < 3) {
             fatal_error = true; anzahl_fehler_cad++;
             alertdialog("ok", msg('Es gibt keine ausreichende Lagerung'));
         }
