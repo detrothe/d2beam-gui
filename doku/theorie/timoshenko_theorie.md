@@ -1967,7 +1967,7 @@ $b = 1$ m, linearer Verlauf: $k_0 = 5385$ kN/m², $k_1 = 12\,821$ kN, $1/\lambda
 $k_E = 8309$ kN/m. Exakte Lösung der Differentialgleichung gegen FE mit 16 Elementen:
 
 | Modell | $w$ Mitte [mm] | $w$ Ende [mm] | $M$ Mitte [kNm] |
-|:---|:---:|:---:|:---:|
+|:---------------------------------------------------|:------:|:------:|:-------:|
 | Boden nur unter dem Balken, exakt | 22,74 | 12,60 | 998 |
 | Boden über die Enden hinaus, exakt | 20,97 | 8,47 | 1116 |
 | FE mit Endfeder $k_E$ | 20,97 | 8,47 | 1116 |

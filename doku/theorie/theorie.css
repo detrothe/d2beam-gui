@@ -46,3 +46,10 @@ math[display="block"] { scrollbar-width: thin; scrollbar-color: #d0d0d0 transpar
   body { padding: 0.8em 0.8em 3em 0.8em; }
   math[display="block"] { font-size: 0.85em; }
 }
+
+/* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
+table { border-collapse: collapse; margin: 1em 0; border-top: 1.5px solid #555; border-bottom: 1.5px solid #555; }
+th, td { padding: 0.3em 0.7em; vertical-align: top; }
+thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
+tbody tr { border-bottom: 1px solid #d8d8d8; }
+tbody tr:nth-child(even) { background: #f6f6f6; }

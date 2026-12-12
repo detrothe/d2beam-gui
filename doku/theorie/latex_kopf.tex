@@ -14,3 +14,6 @@
 \setkomafont{pagenumber}{}
 \cfoot*{\pagemark\,/\,\pageref*{LastPage}}
 \pagestyle{scrheadings}
+% Tabellen: jede zweite Zeile leicht grau (xcolor mit Option table über classoption=table in build.sh)
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\rowcolors{1}{black!6}{white}}
