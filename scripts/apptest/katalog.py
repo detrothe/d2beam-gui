@@ -83,7 +83,7 @@ THEMEN = [
         ("t42", "Erstriss mit Druckkraft"),
         ("t43", "Nichtlinear nach Th. II. O. (Art B)"),
         ("t44", "Kombination „voll, 1 Schritt“"),
-        ("t45", "α_cr im erreichten Zustand"),
+        ("t45", "$\\alpha_\\mathrm{cr}$ im erreichten Zustand"),
     ]),
 ]
 
@@ -175,6 +175,12 @@ def main():
           'ausgibt (Tabellen und Texte der Ausgabe); bestanden ist eine Prüfung bei |Ist − Soll| ≤ Toleranz.', '',
           f'**Stand:** {len(modelle)} Modelle, {n_ges} Prüfungen, davon **{ok_ges} bestanden**'
           + ('' if ok_ges == n_ges else f', **{n_ges - ok_ges} nicht bestanden**') + f' (Ergebnisordner `{ordner}`).', '',
+          '**Modelldateien:** Die `.d2beam`-Dateien stehen im Verzeichnis', '',
+          f'`{os.path.join(HIER, "modelle")}/`', '',
+          '(im Repository `scripts/apptest/modelle/`). Sie werden von `modelle.py` erzeugt und nicht versioniert; '
+          'zwei in der App erstellte Modelle (t12, t16) liegen dauerhaft in `scripts/apptest/feste_modelle/` und werden '
+          'von `modelle.py` nach `modelle/` kopiert. Jede Datei lässt sich in der App öffnen (Datei laden oder per '
+          'Drag & Drop). Die Ergebnisse des Laufs stehen in `scripts/apptest/ergebnisse/' + ordner + '/`.', '',
           'Aufruf:', '',
           '```', 'python3 scripts/apptest/modelle.py       # Modelle schreiben',
           'scripts/apptest/lauf.sh neu              # alle Modelle in der App rechnen',
@@ -192,7 +198,7 @@ def main():
             md += [f'## {s}: {titel}', '', readme[s], '']
             for mo in je_zeile.get(s, []):
                 pr = je_modell.get(mo, [])
-                md += [f'**Modell** `{mo}`' + ('' if pr else ' (ohne eigene Prüfung, z. B. Zwilling für den Vergleich)'), '']
+                md += [f'**Modell** `{mo}.d2beam`' + ('' if pr else ' (ohne eigene Prüfung, z. B. Zwilling für den Vergleich)'), '']
                 if pr:
                     md += ['| Prüfung | Soll | Toleranz | Ist | |', '|:' + '-' * 66 + '|---------:|-------:|---------:|:--|']
                     for text, soll, tol, ist, ok in pr:
@@ -210,6 +216,9 @@ def main():
 \ofoot*{\small\hyperlink{inhalt}{$\uparrow$\,Inhalt}}
 \pagestyle{scrheadings}
 \setlength{\parindent}{0pt}
+\sloppy
+\RedeclareSectionCommand[tocnumwidth=1.9em]{section}
+\RedeclareSectionCommand[tocindent=1.9em,tocnumwidth=2.8em]{subsection}
 \setlength{\parskip}{0.5em}
 \renewcommand{\arraystretch}{1.15}
 ''')
