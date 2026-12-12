@@ -42,6 +42,7 @@ THEMEN = [
     ("Elastische Bettung", [
         ("t47", "Schubbettung (Zwei-Parameter-Modell): Endfeder, Bodenstäbe, Knicken"),
         ("t48", "Bettung und Schubbettung beim Schichtenstab"),
+        ("t49", "Kriechen mit Bettung: der Boden kriecht nicht"),
     ]),
     ("Federgelenke (linear)", [
         ("t17", "Federgelenke linear: Drehfeder, Querkraft- und Normalkraftfeder"),

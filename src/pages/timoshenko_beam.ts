@@ -101,6 +101,8 @@ export class CTimoshenko_beam extends CElement {
     kr_hist: { tau: number, s: number[][], last: boolean }[] = []   // last: aus Lasten bzw. Systemänderung
     kr_r: number[] = new Array(6).fill(0.0)
     kr_phih = 0.0
+    // Anteil von Bettung und Schubbettung an estm (lokal): der Boden kriecht nicht, er bleibt beim Kriechen ohne 1/(1 + φ_h)
+    estmB: number[][] = Array.from(Array(6), () => new Array(6).fill(0.0))
     kr_tau_mitte = 0.0              // Betonalter in der Mitte des laufenden Schritts (geometrisches Mittel)
     kr_S: number[] = new Array(6).fill(0.0)
     kr_Sn: number[] = new Array(6).fill(0.0)
@@ -789,7 +791,9 @@ export class CTimoshenko_beam extends CElement {
     // d0 = (u, w, φ) am rechten Ende, dann r = -K[:, 3..5]·d0
     private kr_einspannkraefte() {
         const f = this.kr_feld_kragarm(this.kr_eps, this.sl)
-        for (let i = 0; i < 6; i++) this.kr_r[i] = -(this.estm[i][3] * f.u + this.estm[i][4] * f.w + this.estm[i][5] * f.phi)
+        // Vordehnungen stecken im Beton: Einspannkräfte mit der Stabsteifigkeit ohne Bettung
+        const K = (i: number, j: number) => this.estm[i][j] - this.estmB[i][j]
+        for (let i = 0; i < 6; i++) this.kr_r[i] = -(K(i, 3) * f.u + K(i, 4) * f.w + K(i, 5) * f.phi)
     }
     // Verschiebungen des links eingespannten Kragarms aus den Vordehnungen an der Stelle x: u = ∫ε, φ = ∫κ,
     // w = -∫φ + ∫γ, abschnittsweise mit quadratischen Verläufen (exakt integriert)
@@ -919,6 +923,7 @@ export class CTimoshenko_beam extends CElement {
         this.estm[5][4] = 6 * EI * psi / L2
         this.estm[5][5] = (1.0 + 3.0 * psi) * EI / sl
 
+        const estm_ohne_boden = this.estm.map((r) => r.slice())
         if (this.k_0 > 0.0) {
 
             const L4 = L3 * sl
@@ -959,6 +964,7 @@ export class CTimoshenko_beam extends CElement {
             for (let i = 0; i < 4; i++)
                 for (let j = 0; j < 4; j++) this.estm[idx[i]][idx[j]] += kT[i][j]
         }
+        for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) this.estmB[i][j] = this.estm[i][j] - estm_ohne_boden[i][j]
 
         if (P_delta) {
             for (let i = 0; i < 6; i++) this.ksig[i].fill(0.0);
@@ -1093,6 +1099,8 @@ export class CTimoshenko_beam extends CElement {
         let j: number, k: number
         const help = Array.from(Array(6), () => new Array(this.neqeG));
         const km = 1.0 / (1.0 + this.kr_phih)      // Kriechen im laufenden Zeitschritt: effektiver Modul
+        // Stab mit km, Bettung und Schubbettung ohne (der Boden kriecht nicht)
+        const ek = km === 1.0 ? this.estm : this.estm.map((r, a) => r.map((v, b) => (v - this.estmB[a][b]) * km + this.estmB[a][b]))
 
         //console.log("berechneElementsteifigkeitsmatrix", theorie, this.normalkraft)
 
@@ -1103,7 +1111,7 @@ export class CTimoshenko_beam extends CElement {
                     sum = 0.0
                     for (let l = 0; l < 6; l++) {
                         // sum = sum + this.estm[j][l] * this.trans[l][k]
-                        sum = sum + this.estm[j][l] * km * this.transU[l][k]
+                        sum = sum + ek[j][l] * this.transU[l][k]
 
                     }
                     help[j][k] = sum
@@ -1123,7 +1131,7 @@ export class CTimoshenko_beam extends CElement {
 
             for (j = 0; j < 6; j++) {
                 for (k = 0; k < 6; k++) {
-                    this.estmL2[j][k] = this.estm[j][k] * km + this.normalkraft * this.ksig[j][k]
+                    this.estmL2[j][k] = ek[j][k] + this.normalkraft * this.ksig[j][k]
                 }
             }
 
@@ -1389,7 +1397,9 @@ export class CTimoshenko_beam extends CElement {
         //console.log("this.u[]", this.neqeG, this.u)
 
         this.kraft_aus_verformung(iLastf, nur_steifigkeit)
-        // Kriechen und Schwinden: Betonkräfte S = (K e + r + φ_h S_n)/(1 + φ_h), K e/(1 + φ_h) steckt schon in estiffG
+        // Kriechen und Schwinden: Betonkräfte S = (K e + r + φ_h S_n)/(1 + φ_h), K e/(1 + φ_h) steckt schon in estiffG;
+        // S ist nur der Anteil des Stabes: Bettung und Schubbettung K_B e stehen ohne 1/(1 + φ_h) in estiffG (der Boden
+        // kriecht nicht) und gehören weder in S noch in die Spannungsgeschichte
         if (this.kr_aktiv() && !nur_steifigkeit && !(THIIO_flag === 0 && matprop_flag === 0)) {
             const e = new Array(6).fill(0.0)
             for (i = 0; i < 6; i++) for (j = 0; j < this.neqeG; j++) e[i] += this.transU[i][j] * this.u[j]
@@ -1397,7 +1407,7 @@ export class CTimoshenko_beam extends CElement {
             const zus = new Array(6).fill(0.0)
             for (i = 0; i < 6; i++) {
                 let Ke = 0.0
-                for (j = 0; j < 6; j++) Ke += this.estm[i][j] * e[j]
+                for (j = 0; j < 6; j++) Ke += (this.estm[i][j] - this.estmB[i][j]) * e[j]
                 zus[i] = (this.kr_r[i] + this.kr_phih * this.kr_Sn[i]) * km
                 this.kr_S[i] = Ke * km + zus[i]
             }

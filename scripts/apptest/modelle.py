@@ -1545,4 +1545,41 @@ st = m.stab(a, b, nTeil=2, k1=10000.0); m.schicht(st); st["name_querschnitt"] = 
 m.streckenlast(st, 1, 0, 1.0, 1.0); m.knotenlast(b, 1, -10000.0, 0.0)
 m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t48c_schicht_schubbettung_knicken.d2beam")
 
+# t49: Kriechen mit Bettung: der Boden kriecht nicht (nur der Stab mit 1/(1 + φ_h), Bettung und Schubbettung ohne).
+#      Balken 25/40 cm, C20/25 (E = 29962, wie t31a), belastet mit 10 Tagen, K1 Kriechen 50 Jahre (Δφ ≤ 0,1),
+#      K2 nur elastisch
+#      a) L = 10 m frei auf k0 = 5000 kN/m², k1 = 10 000 kN, Gleichlast q = 50 kN/m: w = q/k0 = 10 mm in K1 und K2
+#         (gleichmäßige Setzung, M = 0; vorher kroch der Boden mit: w ≈ 10·(1 + φ/1,05) mm)
+#      b) L = 10 m auf k0 = 5000 kN/m², P = 100 kN in Feldmitte, 40 Elemente; b_f) Zwilling mit Knotenfedern
+#         k0·ℓ (Enden k0·ℓ/2) statt Bettung (Lagerfedern kriechen nicht): gleiche Ergebnisse in K1 und K2
+#      c) wie b mit 10 statt 40 Elementen: K1 wie b (vorher bekam der Stab aus den Bodenkräften im Element Kriechdehnungen,
+#         abhängig von der Elementlänge: mit 10 Elementen w 3 %, M 1,5 % daneben, mit 4 Elementen M 16 %)
+def kriech_bettung(name, federn=False, gleichlast=False, n=None):
+    m = M(name[:6].rstrip("_"), nlf=1, kombis=[["K1", "1"], ["K2", "1"]])
+    m.d["qswerte"] = []; m.d["qsclassname"] = []
+    qs_beton(m, "c20", 29962, 25, 40, beton())
+    m.d["raster_xmin"] = -2; m.d["raster_xmax"] = 12
+    n = n or (10 if gleichlast else 40)
+    A = m.knoten(0, 0); B = m.knoten(10, 0)
+    if federn:
+        h = 10.0 / n
+        kn = [A] + [m.knoten(i * h, 0) for i in range(1, n)] + [B]
+        for i in range(n):
+            st = m.stab(kn[i], kn[i + 1]); st["name_querschnitt"] = "c20"
+        m.knotenlast(kn[n // 2], 1, 0.0, 100.0)
+        for i, k in enumerate(kn):
+            m.lager(k, (1 if i == 0 else 0, 0, 0), kz=5000.0 * h * (0.5 if i in (0, n) else 1.0))
+    else:
+        st = m.stab(A, B, nTeil=n, k0=5000.0, k1=10000.0 if gleichlast else 0.0); st["name_querschnitt"] = "c20"
+        if gleichlast: m.streckenlast(st, 1, 0, 50.0, 50.0)
+        else: m.einzellast(st, 1, 5.0, 100.0)
+        m.lager(A, (1, 0, 0))
+    k1 = knl(); k1.update({"dauer": 18250, "dphi": 0.1})
+    m.d["kombination_nl"] = [k1, knl()]
+    return m
+kriech_bettung("t49a", gleichlast=True).save("t49a_kriechen_bettung_gleichlast.d2beam")
+kriech_bettung("t49b").save("t49b_kriechen_bettung_einzellast.d2beam")
+kriech_bettung("t49b_f", federn=True).save("t49b_f_kriechen_knotenfedern_zwilling.d2beam")
+kriech_bettung("t49c", n=10).save("t49c_kriechen_bettung_10_elemente.d2beam")
+
 print("Modelle geschrieben")

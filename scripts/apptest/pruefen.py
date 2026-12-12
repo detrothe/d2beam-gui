@@ -1960,6 +1960,24 @@ for _name, _text, _el, _zeile, _spalte, _soll, _tol in (
 PRUEFUNGEN.append(('t47d_schubbettung_knicken', 'Schubbettung: α_cr = (π²EI/L² + k1)/P', 28.950, 0.01, lambda z: alpha_cr_k(z, 1)))
 PRUEFUNGEN.append(('t47e_schubbettung_gegen_druck', 'Schubbettung: α_cr = (π²EI/L² + k1)/P', 19.950, 0.01, lambda z: alpha_cr_k(z, 1)))
 
+# T49: Kriechen mit Bettung, der Boden kriecht nicht. a) gleichmäßige Setzung w = q/k0 = 10 mm in K1 (50 Jahre) und
+# K2 (elastisch); b) Einzellast gegen den Zwilling b_f mit Knotenfedern k0·ℓ (Lagerfedern kriechen nicht)
+def _kw(z, k, el, zeile, spalte):
+    return zahl(tabelle(kombination(z, k), None, element=el)[zeile][spalte])
+for _k in (1, 2):
+    PRUEFUNGEN.append(('t49a_kriechen_bettung_gleichlast', f'K{_k}: Kriechen mit Bettung, Gleichlast: w = q/k0 [mm]', 10.0, 0.005,
+                       lambda z, k=_k: _kw(z, k, '1.5', -1, 5)))
+    for _text, _elb, _elf, _zeile, _spalte, _tol in (('w Feldmitte', '1.20', '20', -1, 5, 0.002),
+                                                     ('M Feldmitte', '1.20', '20', -1, 3, 0.006),
+                                                     ('w am Ende', '1.1', '1', 0, 5, 0.012)):
+        def _f(z, k=_k, eb=_elb, ef=_elf, zeile=_zeile, spalte=_spalte):
+            return _kw(z, k, eb, zeile, spalte) / _kw(lies('t49b_f_kriechen_knotenfedern_zwilling', ORDNER[0]), k, ef, zeile, spalte)
+        PRUEFUNGEN.append(('t49b_kriechen_bettung_einzellast', f'K{_k}: Kriechen mit Bettung: {_text} / Zwilling mit Knotenfedern',
+                           1.0, _tol, _f))
+for _text, _spalte in (('w Feldmitte', 5), ('M Feldmitte', 3)):
+    PRUEFUNGEN.append(('t49c_kriechen_bettung_10_elemente', f'K1: Kriechen mit Bettung, 10 Elemente: {_text} / 40 Elemente (t49b)', 1.0, 0.003,
+                       lambda z, s=_spalte: _kw(z, 1, '1.5', -1, s) / _kw(lies('t49b_kriechen_bettung_einzellast', ORDNER[0]), 1, '1.20', -1, s)))
+
 # T48: Bettung und Schubbettung beim Schichtenstab (k0 ∫ w_a w_b + k1 ∫ w_a' w_b' über alle Ansätze, auch die inneren),
 # Fundamentbalken wie t47 mit EI = 540 000 kNm² aus Schichten; Sollwerte = exakte Lösung (nachrechnung/t47_nachrechnung.py)
 for _name, _text, _el, _zeile, _spalte, _soll, _tol in (

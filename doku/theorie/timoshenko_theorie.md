@@ -3268,6 +3268,27 @@ $\mathbf{S} - \mathbf{S}_n$ mit dem Alter $\sqrt{t_n t_{n+1}}$ in die Spannungsg
 $\varphi_h\,(\mathbf{S} - \mathbf{S}_n)$ wird zu den Vordehnungen addiert. Mit $E(t)$ kommt
 $E/E(\sqrt{t_n t_{n+1}}) - 1$ zu $\varphi_h$ hinzu.
 
+**Bettung kriecht nicht.** Bei einem gebetteten Stab gilt das alles nur für den Stab selbst. Die Bettung $k_0$ und
+die Schubbettung $k_1$ (Kapitel 10) gehören zum Boden, nicht zum Beton. Ihre Matrix $\mathbf{k}_B + \mathbf{k}_T$ steht
+deshalb im Schritt ohne den Faktor $1/(1 + \varphi_h)$ in der Steifigkeit, und ihre Kräfte gehören weder zu
+$\mathbf{S}$ noch in die Spannungsgeschichte:
+
+$$
+\mathbf{F} = \frac{\mathbf{k}\,\mathbf{e} + \mathbf{r} + \varphi_h\,\mathbf{S}_n}{1 + \varphi_h}
++ (\mathbf{k}_B + \mathbf{k}_T)\,\mathbf{e} ,
+$$
+
+mit $\mathbf{k}$ ohne Bettung, auch in den Einspannkräften $\mathbf{r}$ der Vordehnungen. Unter Dauerlast gibt der
+kriechende Stab so Last an den Boden ab: Beim Stab auf Bettung mit einer Einzellast in Feldmitte (App-Test t49b)
+wächst die Setzung unter der Last in 50 Jahren von 4,5 auf 6,3 mm, das Feldmoment fällt von 62 auf 38 kNm. Ein
+Zwilling mit Lagerfedern $k_0\,\ell$ an den Knoten statt der Bettung gibt dasselbe. Eine gleichmäßige Setzung
+$w = q/k_0$ bleibt beim Kriechen unverändert (t49a).
+
+Bis Version 3.5.0 standen die Kräfte der Bettung mit in $\mathbf{S}$. Unter Dauerlast kroch der Boden dadurch zwar nicht
+mit, aber die Änderung der Bodenkräfte im Element ging als Spannung des Stabes in die Kriechdehnungen ein. Das Ergebnis
+hing von der Elementlänge ab: Bei t49b mit 10 statt 40 Elementen war die Setzung um 3 % zu klein, mit 4 Elementen das
+Feldmoment um 16 % zu groß. Jetzt geben 10 Elemente dasselbe wie 40 (t49c).
+
 ## Zeitschritte
 
 Die Schritte werden so gewählt, dass

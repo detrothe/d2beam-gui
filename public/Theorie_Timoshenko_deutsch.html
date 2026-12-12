@@ -7004,6 +7004,43 @@ kommt
 zu
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>h</mi></msub><annotation encoding="application/x-tex">\varphi_h</annotation></semantics></math>
 hinzu.</p>
+<p><strong>Bettung kriecht nicht.</strong> Bei einem gebetteten Stab
+gilt das alles nur für den Stab selbst. Die Bettung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>0</mn></msub><annotation encoding="application/x-tex">k_0</annotation></semantics></math>
+und die Schubbettung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>1</mn></msub><annotation encoding="application/x-tex">k_1</annotation></semantics></math>
+(Kapitel 10) gehören zum Boden, nicht zum Beton. Ihre Matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐤</mi><mi>B</mi></msub><mo>+</mo><msub><mi>𝐤</mi><mi>T</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{k}_B + \mathbf{k}_T</annotation></semantics></math>
+steht deshalb im Schritt ohne den Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1 + \varphi_h)</annotation></semantics></math>
+in der Steifigkeit, und ihre Kräfte gehören weder zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐒</mi><annotation encoding="application/x-tex">\mathbf{S}</annotation></semantics></math>
+noch in die Spannungsgeschichte:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐅</mi><mo>=</mo><mfrac><mrow><mi>𝐤</mi><mspace width="0.167em"></mspace><mi>𝐞</mi><mo>+</mo><mi>𝐫</mi><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐒</mi><mi>n</mi></msub></mrow><mrow><mn>1</mn><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub></mrow></mfrac><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐤</mi><mi>B</mi></msub><mo>+</mo><msub><mi>𝐤</mi><mi>T</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>𝐞</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathbf{F} = \frac{\mathbf{k}\,\mathbf{e} + \mathbf{r} + \varphi_h\,\mathbf{S}_n}{1 + \varphi_h}
++ (\mathbf{k}_B + \mathbf{k}_T)\,\mathbf{e} ,
+</annotation></semantics></math></p>
+<p>mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐤</mi><annotation encoding="application/x-tex">\mathbf{k}</annotation></semantics></math>
+ohne Bettung, auch in den Einspannkräften
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐫</mi><annotation encoding="application/x-tex">\mathbf{r}</annotation></semantics></math>
+der Vordehnungen. Unter Dauerlast gibt der kriechende Stab so Last an
+den Boden ab: Beim Stab auf Bettung mit einer Einzellast in Feldmitte
+(App-Test t49b) wächst die Setzung unter der Last in 50 Jahren von 4,5
+auf 6,3 mm, das Feldmoment fällt von 62 auf 38 kNm. Ein Zwilling mit
+Lagerfedern
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mi>ℓ</mi></mrow><annotation encoding="application/x-tex">k_0\,\ell</annotation></semantics></math>
+an den Knoten statt der Bettung gibt dasselbe. Eine gleichmäßige Setzung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>q</mi><mi>/</mi><msub><mi>k</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">w = q/k_0</annotation></semantics></math>
+bleibt beim Kriechen unverändert (t49a).</p>
+<p>Bis Version 3.5.0 standen die Kräfte der Bettung mit in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐒</mi><annotation encoding="application/x-tex">\mathbf{S}</annotation></semantics></math>.
+Unter Dauerlast kroch der Boden dadurch zwar nicht mit, aber die
+Änderung der Bodenkräfte im Element ging als Spannung des Stabes in die
+Kriechdehnungen ein. Das Ergebnis hing von der Elementlänge ab: Bei t49b
+mit 10 statt 40 Elementen war die Setzung um 3 % zu klein, mit 4
+Elementen das Feldmoment um 16 % zu groß. Jetzt geben 10 Elemente
+dasselbe wie 40 (t49c).</p>
 <h2 data-number="18.5" id="zeitschritte"><span class="header-section-number">18.5</span> Zeitschritte</h2>
 <p>Die Schritte werden so gewählt, dass</p>
 <ul>
