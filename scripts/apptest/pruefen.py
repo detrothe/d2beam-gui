@@ -1855,6 +1855,53 @@ for _name, _text, _soll, _tol, _f in (
         ('t45b_schicht_alpha_weg_52', 'α_cr bei 52 > bei 56 mm > 1 > bei 60 mm, bei 56 mm unter 1,15', 1.0, 0.0, _alpha_folge)):
     PRUEFUNGEN.append((_name, 'Schichtenstab nichtlinear Th. II. O., α_cr im erreichten Zustand: ' + _text, _soll, _tol, _f))
 
+# t46: Einflussvektor am schrägen Schichtenstab (cos α = 0,8, sin α = 0,6, L = 6 m, m L = 2,7 t, beide Enden gehalten).
+# Die inneren Freiheitsgrade sind Blasen (an den Enden null), eine Starrkörperverschiebung stellen die Endansätze allein
+# dar: r = 0 auf den Blasen, ungedreht. Biegeform quer zum Stab: M*x = sin²α · 8/π², M*z = cos²α · 8/π², Γx/Γz = −tan α;
+# Längsschwingung (eingespannt–eingespannt, √(E/ρ)/(2L)): umgekehrt, Γx/Γz = 1/tan α. Erreichbare Masse b^T M⁻¹ b wie
+# beim waagerechten Zwilling, gedreht: Mall,x = c² Mall,x,h + s² Mall,z,h
+_c2, _s2, _m8 = 0.64, 0.36, 800 / math.pi ** 2
+
+
+def _mall(name, i):
+    def f(z):
+        return [zv_text(z, r'erreichbar ([0-9,]+) t'), zv_text(z, r'erreichbar [0-9,]+ t / ([0-9,]+) t')][i]
+    return f
+
+
+def _mall_gedreht(i):
+    def f(z):
+        h = lies('t46a_h_schicht_dyn_waagerecht', ORDNER[0])
+        hx, hz = _mall('', 0)(h), _mall('', 1)(h)
+        return _mall('', i)(z) - ((_c2 * hx + _s2 * hz) if i == 0 else (_s2 * hx + _c2 * hz))
+    return f
+
+
+_verh = lambda nr: lambda z: eigenwert_spalte(z, nr, 'Γx') / eigenwert_spalte(z, nr, 'Γz')
+for _name, _text, _soll, _tol, _f in (
+        ('t46a_schicht_dyn_schraeg', 'Gesamtmasse Mx = m L [t]', 2.7, 0.0005, lambda z: zv_text(z, r'Gesamtmasse Mx = ([0-9,]+) t')),
+        ('t46a_schicht_dyn_schraeg', 'Gesamtmasse Mz = m L [t]', 2.7, 0.0005, lambda z: zv_text(z, r'Gesamtmasse Mx = [0-9,]+ t, Mz = ([0-9,]+) t')),
+        ('t46a_schicht_dyn_schraeg', 'f1 Euler gelenkig [Hz]', _fE(1, 6), 0.01, _freq(0)),
+        ('t46a_schicht_dyn_schraeg', 'Biegeform 1: M*x = sin²α · 8/π² [%]', _s2 * _m8, 0.01, lambda z: eigenwert_spalte(z, 1, 'M*x [%]')),
+        ('t46a_schicht_dyn_schraeg', 'Biegeform 1: M*z = cos²α · 8/π² [%]', _c2 * _m8, 0.01, lambda z: eigenwert_spalte(z, 1, 'M*z [%]')),
+        ('t46a_schicht_dyn_schraeg', 'Biegeform 1: |Γz| = cos α √(8/π² m L)', 0.8 * _G8(2.7), 0.0005, lambda z: abs(eigenwert_spalte(z, 1, 'Γz'))),
+        ('t46a_schicht_dyn_schraeg', 'Biegeform 1 quer zum Stab: Γx/Γz = −tan α', -0.75, 0.0005, _verh(1)),
+        ('t46a_schicht_dyn_schraeg', 'Längsschwingung √(E/ρ)/(2L) [Hz]', 2 * _fL, 0.02, _freq(3)),
+        ('t46a_schicht_dyn_schraeg', 'Längsschwingung: M*x = cos²α · 8/π² [%]', _c2 * _m8, 0.01, lambda z: eigenwert_spalte(z, 4, 'M*x [%]')),
+        ('t46a_schicht_dyn_schraeg', 'Längsschwingung: M*z = sin²α · 8/π² [%]', _s2 * _m8, 0.01, lambda z: eigenwert_spalte(z, 4, 'M*z [%]')),
+        ('t46a_schicht_dyn_schraeg', 'Längsschwingung längs zum Stab: Γx/Γz = 1/tan α', 4 / 3, 0.0005, _verh(4)),
+        ('t46a_schicht_dyn_schraeg', 'Biegeform 3 wie waagerecht, gedreht: M*z = cos²α M*z,h [%]', 0.0, 0.01,
+         lambda z: eigenwert_spalte(z, 3, 'M*z [%]') - _c2 * eigenwert_spalte(lies('t46a_h_schicht_dyn_waagerecht', ORDNER[0]), 3, 'M*z [%]')),
+        ('t46a_schicht_dyn_schraeg', 'erreichbare Masse x − (c² Mall,x,h + s² Mall,z,h) des waagerechten Zwillings [t]', 0.0, 0.002, _mall_gedreht(0)),
+        ('t46a_schicht_dyn_schraeg', 'erreichbare Masse z − (s² Mall,x,h + c² Mall,z,h) des waagerechten Zwillings [t]', 0.0, 0.002, _mall_gedreht(1)),
+        ('t46b_schicht_dyn_schraeg_2el', 'zwei Elemente p = 3: Gesamtmasse Mx [t]', 2.7, 0.0005, lambda z: zv_text(z, r'Gesamtmasse Mx = ([0-9,]+) t')),
+        ('t46b_schicht_dyn_schraeg_2el', 'zwei Elemente p = 3: Biegeform 1 M*z = cos²α · 8/π² [%]', _c2 * _m8, 0.01, lambda z: eigenwert_spalte(z, 1, 'M*z [%]')),
+        ('t46b_schicht_dyn_schraeg_2el', 'zwei Elemente p = 3: Biegeform 1 Γx/Γz = −tan α', -0.75, 0.0005, _verh(1)),
+        ('t46b_schicht_dyn_schraeg_2el', 'zwei Elemente p = 3: Längsschwingung M*x = cos²α · 8/π² [%]', _c2 * _m8, 0.01, lambda z: eigenwert_spalte(z, 4, 'M*x [%]')),
+        ('t46c_dyn_schraeg_timoshenko', 'Timoshenko-Zwilling, 8 Elemente: Biegeform 1 M*z [%]', _c2 * _m8, 0.01, lambda z: eigenwert_spalte(z, 1, 'M*z [%]')),
+        ('t46c_dyn_schraeg_timoshenko', 'Timoshenko-Zwilling, 8 Elemente: Biegeform 1 Γx/Γz = −tan α', -0.75, 0.0005, _verh(1))):
+    PRUEFUNGEN.append((_name, 'Schichtenstab Dynamik schräg: ' + _text, _soll, _tol, _f))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

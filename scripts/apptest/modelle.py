@@ -1425,4 +1425,25 @@ for _n, _uz in (("b", 52.0), ("c", 56.0), ("d", 60.0)):
     m.d["kombination_nl"] = [knl(aufbringen="weg", n=int(_uz / 4), kk="2", r=1, uz=_uz)]
     m.save(f"t45{_n}_schicht_alpha_weg_{int(_uz)}.d2beam")
 
+# t46: Einflussvektor der Bodenbewegung am schrägen Schichtenstab (innere Freiheitsgrade = Blasen, ungedreht, r = 0):
+#   Stab (0,0)-(4,8; 3,6), L = 6 m, cos α = 0,8, sin α = 0,6, beide Enden in x und z gehalten (alle Masse kommt über
+#   M_fs 1 und die Blasen), Rechteck 30/60, m = 0,45 t/m, ohne Drehträgheit
+#   a) Schichtenstab 4, ein Element; a_h) derselbe Stab waagerecht (Zwilling für die erreichbare Masse);
+#   b) Schichtenstab 3, zwei Elemente (innerer Knoten frei); c) Timoshenko-Zwilling von a, 8 Elemente
+def dyn_schraeg(name, typ, dx, dz, nTeil=1):
+    if typ:
+        m = schicht_modell(name, typ)
+    else:
+        m = M(name, nlf=1)
+        m.d["qswerte"] = [["t", "mat-1", 33000, 540000, 1800, 60, 30, 1, 25, 0, 0.3, 30, 1e-05, 0, 0, 0, 0, 0, 1]]
+    m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 6; m.d["eig_solver"] = "0"; m.d["drehmasse"] = "false"
+    a = m.knoten(0, 0); b = m.knoten(dx, dz); st = m.stab(a, b, nTeil=nTeil)
+    if typ: m.schicht(st)
+    m.lager(a, (1, 1, 0)); m.lager(b, (1, 1, 0))
+    return m
+dyn_schraeg("t46a", 7, 4.8, 3.6).save("t46a_schicht_dyn_schraeg.d2beam")
+dyn_schraeg("t46a_h", 7, 6.0, 0.0).save("t46a_h_schicht_dyn_waagerecht.d2beam")
+dyn_schraeg("t46b", 6, 4.8, 3.6, nTeil=2).save("t46b_schicht_dyn_schraeg_2el.d2beam")
+dyn_schraeg("t46c", 0, 4.8, 3.6, nTeil=8).save("t46c_dyn_schraeg_timoshenko.d2beam")
+
 print("Modelle geschrieben")
