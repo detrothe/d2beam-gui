@@ -241,6 +241,31 @@ gebraucht wird.
 | $\varphi_h$, $\mathbf{S}$, $\mathbf{S}_n$ | Kriechzahl des laufenden Schritts, Stabendkräfte am Schrittende und -anfang | 18.4 |
 | $\sigma_o$, $\sigma_u$ | Normalspannung am oberen und unteren Rand | 19.3 |
 
+## Schichtenstab {-}
+
+| Zeichen | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $p$ | Nummer des Schichtenstabes 1 bis 4, Grad von $\varepsilon_0$ und $\kappa$ | 20.1, 20.4 |
+| $b_i$, $\bar z_i$ | Breite und Höhe (ab Oberkante) einer Polygonzeile | 20.2 |
+| $A_{s,j}$, $\bar z_j$, $\varnothing$ | Fläche, Höhe und Stabdurchmesser einer Bewehrungslage | 20.2, 20.10 |
+| $z$ | Abstand von der Bezugsachse, nach unten positiv | 20.2 |
+| $\varepsilon_0$, $\kappa$ | Dehnung der Bezugsachse, Krümmung $-w''$ | 20.2 |
+| $EA$, $ES$, $EI$ | Dehn-, Koppel- und Biegesteifigkeit um die Bezugsachse | 20.2 |
+| $N_T$, $M_T$ | Schnittgrößen der behinderten Wärmedehnung | 20.2 |
+| $h_1 \ldots h_4$ | Hermite-Funktionen der Stabenden | 20.4 |
+| $a_k$, $b_k$ | Amplituden der Blasen für $u$ bzw. $w$ (innere Freiheitsgrade) | 20.4 |
+| $\mathbf{b}_u$, $\mathbf{b}_\kappa$, $\mathbf{b}_w$ | $\varepsilon_0$, $\kappa$ bzw. $w'$ aus den Elementfreiheitsgraden | 20.6, 20.8 |
+| $n$, $\xi_g$, $w_g$ | Zahl, Lage und Gewicht der Integrationspunkte | 20.5 |
+| $\mathbf{G}$ | geometrische Matrix $\int \mathbf{b}_w \mathbf{b}_w^T dx$ | 20.8 |
+| $f_{cm}$, $f_{ctm}$, $E_{cm}$ | mittlere Druck- und Zugfestigkeit, E-Modul des Betons | 20.10 |
+| $\varepsilon_{c1}$, $\varepsilon_{cu1}$ | Stauchung beim Höchstwert, Bruchstauchung | 20.10 |
+| $f_{yk}$, $k$, $\varepsilon_{uk}$ | Streckgrenze, Verhältnis $f_t/f_y$, Dehnung bei Höchstlast des Betonstahls | 20.10 |
+| $\tau_{b0}$, $\tau_{b1}$ | Verbundspannung vor und nach dem Fließen (Zuggurt) | 20.10 |
+| $s_r$, $\lambda$, $\rho$ | Rissabstand, Faktor auf $s_{r0}$, Bewehrungsgrad der wirksamen Zugzone | 20.10 |
+| $\sigma_{sr}$, $\varepsilon_{sm}$, $w_r$ | Stahlspannung im Riss, mittlere Stahldehnung, Rissbreite | 20.10 |
+| $k_{11}$, $k_{12}$, $k_{22}$ | Tangente des Querschnitts $EA_t$, $ES_t$, $EI_t$ | 20.10 |
+| $P_i$, $n_i$ | Legendre-Polynome und Koeffizienten des Normalkraftfeldes | 20.10 |
+
 **Doppelte Belegungen.** Einige Buchstaben sind in der Literatur so fest vergeben, dass sie hier je nach Kapitel
 etwas anderes bedeuten. Der Zusammenhang macht es eindeutig:
 
@@ -308,11 +333,15 @@ Nigam-Jennings und die nichtlineare Rechnung mit Federn (Fast Nonlinear Analysis
 Teil 7 (Kapitel 17 bis 19) behandelt Bauzustände (Ein- und Ausbau von Stäben, Lagern und Gelenken), Kriechen und
 Schwinden nach EC 2 und die Umhüllende über mehrere Kombinationen.
 
+Teil 8 (Kapitel 20) behandelt den Schichtenstab für Stahlbeton: Querschnitt aus Schichten und Bewehrungslagen,
+Ansatzfunktionen mit Blasen, numerische Integration, gerissener Beton, Zuggurtmodell und die gemischte
+Formulierung für die Normalkraft.
+
 ## Annahmen
 
 - Ebene Stabwerke in der $x$-$z$-Ebene, Belastung in dieser Ebene.
 - Linear-elastischer Werkstoff. Die Option „nichtlinear“ für Zug- und Druckstäbe behandelt Kapitel 14, nichtlineare
-  Federn Kapitel 15.
+  Federn Kapitel 15, den Schichtenstab mit gerissenem Beton und fließendem Stahl Kapitel 20.
 - Kleine Verformungen: Gleichgewicht am unverformten System (Theorie I. Ordnung). Die Erweiterung auf
   Theorie II. Ordnung behandelt Kapitel 11.
 - **Timoshenko-Balken:** Die Querschnitte bleiben eben, stehen nach der Verformung aber nicht mehr senkrecht auf
@@ -3398,6 +3427,600 @@ Die Tabellen im Tab Ausdruck und im PDF zeigen je Umhüllende die Lagerreaktione
 $N$, $V$, $M$, $\sigma_o$, $\sigma_u$ an den Stützstellen, dazu die Stellen, an denen die Umhüllende im Inneren einen
 Extremwert hat, jeweils mit der maßgebenden Kombination.
 
+# Schichtenstab
+
+## Wozu ein Schichtenstab?
+
+Bis hierher hatte jeder Stab einen Querschnitt mit festen Werten $A$, $I$ und $E$. Für Stahlbeton reicht das oft
+nicht: Der Querschnitt besteht aus Beton und Bewehrung, der Beton reißt auf Zug, und unter hoher Druckspannung ist
+er nicht mehr linear-elastisch. Der **Schichtenstab** rechnet deshalb nicht mit $EA$ und $EI$ als festen Zahlen.
+Er zerlegt den Querschnitt in dünne Schichten, bestimmt in jeder Schicht die Dehnung und daraus mit dem
+Werkstoffgesetz die Spannung und summiert die Spannungen zu Normalkraft und Moment.
+
+Du wählst ihn in den Stabeigenschaften als Stabtyp **Schichtenstab 1** bis **Schichtenstab 4**. Die Zahl $p$ sagt,
+welchen Polynomgrad Dehnung und Krümmung im Element haben (Abschnitt 20.4). Kurz zusammengefasst:
+
+- Der Schichtenstab ist ein **Bernoulli-Balken**: Die Querschnitte bleiben eben und stehen senkrecht auf der
+  verformten Stabachse, eine Schubverformung gibt es nicht.
+- Der Querschnitt ist ein **Schichtenquerschnitt** aus Polygonzeilen, die Bewehrung liegt in **Bewehrungssätzen**,
+  die du wie eine Teilstreckenlast auf den Stab legst.
+- Bei linearem Material sind die Ergebnisse für Trapezlasten mit Schichtenstab 3 exakt.
+- Mit der Option **Materialeigenschaften nichtlinear** rechnet der Stab mit gerissenem Beton, der Druckparabel nach
+  EC 2 und fließendem Betonstahl, auch nach Theorie II. Ordnung, mit Laststeigerung und Wegsteuerung.
+- Theorie II. Ordnung, Knickeigenwerte, Dynamik, Zeitverlauf, Temperatur, Einzellasten, Gelenke, Federgelenke,
+  starre Enden, Bettung und Schubbettung gibt es wie beim Timoshenko-Stab.
+- Noch nicht möglich sind Vorspannung und Spannschloss, Bauphasen sowie Kriechen und Schwinden.
+
+## Querschnitt aus Schichten
+
+**Polygonzeilen.** Der Querschnitt ist symmetrisch zur senkrechten Achse. Du beschreibst ihn von oben nach unten
+durch Zeilen $(b_i, \bar z_i)$: $b_i$ ist die Breite in der Höhe $\bar z_i$, $\bar z$ zählt von der Oberkante nach
+unten (Bild 20.1). Zwischen zwei Zeilen ändert sich die Breite linear. Ein Sprung der Breite, z. B. am Übergang von
+der Platte zum Steg eines Plattenbalkens, sind zwei Zeilen mit demselben $\bar z$.
+
+![Bild 20.1: Plattenbalken aus vier Polygonzeilen mit Bewehrungslagen und Bezugsachse; rechts Dehnung und Spannung bei linearem Material](bilder/schicht_querschnitt){width=100%}
+
+**Bewehrung.** Ein Bewehrungssatz enthält Lagen mit der Fläche $A_{s,j}$ (direkt oder als $n \times \varnothing$)
+und der Höhe $\bar z_j$, gemessen von der Oberkante oder von der Unterkante. Jede Lage wirkt als Punktfläche in
+ihrer Höhe. Weil der Beton an dieser Stelle schon voll mitgezählt ist, rechnet d2beam mit der Differenz
+$\sigma_s - \sigma_c$ (Nettoquerschnitt). Bei linearem Material ergibt das die bekannten ideellen Werte mit
+$(E_s - E_c)\,A_s$. Mehrere Bewehrungssätze auf einem Stab überlagern sich, z. B. eine durchgehende
+Grundbewehrung und eine Zulage über der Stütze.
+
+**Bezugsachse.** Die Systemlinie des Stabes, auf der Knoten, Lager und Lasten liegen, ist die **Bezugsachse**. Ihr
+Abstand von der Oberkante heißt `offset`. Von ihr aus zählt die Koordinate $z$ nach unten. Lässt du `offset` leer,
+legt d2beam die Bezugsachse in die **ideelle Schwerachse** aus Beton und der Bewehrung, die über den ganzen Stab
+durchläuft:
+
+$$
+\bar z_s = \frac{E_c \int \bar z\,dA + \sum_j (E_s - E_c)\,A_{s,j}\,\bar z_j}{E_c\,A + \sum_j (E_s - E_c)\,A_{s,j}} .
+$$
+
+Mit einem festen `offset` kannst du z. B. zwei übereinanderliegende Träger mit gemeinsamer Systemlinie oder einen
+Rahmen mit Systemlinie an der Oberkante modellieren.
+
+**Kinematik und Schnittgrößen.** Beim Bernoulli-Balken ist die Dehnung linear über die Höhe:
+
+$$
+\varepsilon(x,z) = \varepsilon_0(x) + z\,\kappa(x), \qquad \varepsilon_0 = u', \qquad \kappa = -w'' .
+$$
+
+$\varepsilon_0$ ist die Dehnung der Bezugsachse, $\kappa$ die Krümmung, $u$ die Längs- und $w$ die
+Querverschiebung der Bezugsachse ($z$ nach unten). Normalkraft und Moment um die Bezugsachse sind
+
+$$
+N = \int_A \sigma\,dA, \qquad M = \int_A \sigma\,z\,dA .
+$$
+
+Bei linearem Material mit $\sigma = E\,\varepsilon$ wird daraus
+
+$$
+\begin{bmatrix} N \\ M \end{bmatrix} =
+\begin{bmatrix} EA & ES \\ ES & EI \end{bmatrix}
+\begin{bmatrix} \varepsilon_0 \\ \kappa \end{bmatrix},
+\qquad EA = \int_A E\,dA, \quad ES = \int_A E\,z\,dA, \quad EI = \int_A E\,z^2\,dA ,
+$$
+
+jeweils mit den Lagen als $(E_s - E_c)\,A_{s,j}$. $ES$ koppelt Normalkraft und Biegung. Es verschwindet nur, wenn
+die Bezugsachse in der ideellen Schwerachse liegt. Mit festem `offset` ist $ES \ne 0$: Dann erzeugt schon eine
+reine Längskraft eine Krümmung, und ein reines Moment dehnt die Bezugsachse.
+
+**Integration über die Höhe.** Zwischen zwei Polygonzeilen integriert d2beam mit der Simpsonregel
+
+$$
+\int_{z_1}^{z_2} f(z)\,dz \approx \frac{z_2 - z_1}{6} \Big( f(z_1) + 4\,f\big(\tfrac{z_1 + z_2}{2}\big) + f(z_2) \Big) .
+$$
+
+Bei linearem Material ist der Integrand von $EI$ das Produkt aus der linearen Breite $b(z)$ und $z^2$, also ein
+Polynom 3. Grades, und die Simpsonregel ist exakt. Für nichtlineares Material teilt d2beam jede Schicht in
+Teilschichten von höchstens `dz_max` (Voreinstellung 5 cm) und zusätzlich an den Höhen, an denen die Dehnung einen
+Knick der Betonkennlinie erreicht (Rissdehnung, $\varepsilon = 0$, Bruchstauchung). So ist der Spannungsverlauf in
+jedem Stück glatt.
+
+**Temperatur.** Mit $T_o$ an der Oberkante und $T_u$ an der Unterkante ist die Temperatur linear über die Höhe. Die
+mechanische Dehnung einer Faser ist $\varepsilon - \alpha_T\,T(z)$, mit eigenem $\alpha_T$ für Beton und für jeden
+Bewehrungssatz. Die Schnittgrößen der behinderten Wärmedehnung
+
+$$
+N_T = \int_A E\,\alpha_T\,T\,dA, \qquad M_T = \int_A E\,\alpha_T\,T\,z\,dA
+$$
+
+(die Lagen wieder mit $E_s\alpha_s - E_c\alpha_c$) gehen in den Lastvektor (Abschnitt 20.6). Haben Beton und
+Stahl verschiedene $\alpha_T$, erzeugt schon eine gleichmäßige Erwärmung Eigenspannungen zwischen Beton und
+Bewehrung.
+
+**Veränderlicher Querschnitt (Voute).** Ein Schichtenquerschnitt kann am Stabanfang und am Stabende verschiedene
+Polygone haben. Dazwischen werden die Zeilen linear interpoliert. Mit **Querschnitt umgekehrt** gilt das Polygon
+des Anfangs am Stabende, so kannst du einen Kragarm auch vom freien Ende aus eingeben. Die Bezugsachse ist dann
+eine Gerade zwischen den Werten an den Enden. Lagen mit Bezug von unten folgen dem unteren Rand.
+
+## Kinematik des Elements: warum $w$ einen Grad höher ist als $u$
+
+Die Dehnung einer Schicht hängt an **einer** Ableitung von $u$ und an **zwei** Ableitungen von $w$. Damit
+$\varepsilon_0 = u'$ und $\kappa = -w''$ denselben Polynomgrad $p$ haben, muss $w$ einen Grad höher sein als $u$:
+
+$$
+u \text{ vom Grad } p + 1, \qquad w \text{ vom Grad } p + 2, \qquad \varepsilon_0,\ \kappa \text{ vom Grad } p .
+$$
+
+Warum ist der gleiche Grad wichtig? Bei $ES \ne 0$ folgen $\varepsilon_0$ und $\kappa$ aus $N$ und $M$ gemeinsam:
+
+$$
+\varepsilon_0 = \frac{EI\,N - ES\,M}{EA\,EI - ES^2}, \qquad \kappa = \frac{EA\,M - ES\,N}{EA\,EI - ES^2} .
+$$
+
+Unter einer Trapezlast ist $M$ kubisch und $N$ konstant. Dann sind **beide**, $\varepsilon_0$ und $\kappa$, kubisch.
+Ein Element, in dem $\varepsilon_0$ nur linear sein kann, würde hier falsch rechnen, obwohl $\kappa$ richtig wäre.
+
+## Ansatzfunktionen und Blasen
+
+### Was ist eine Blasenfunktion?
+
+Stell dir eine Seifenblase auf einem Drahtring vor. Der Rand hängt fest am Ring, nur das Innere wölbt sich. So
+ähnlich ist eine **Blasenfunktion** im Element: eine Verschiebungsform, die an beiden Stabenden null ist. Bei $w$
+ist zusätzlich die Neigung an beiden Enden null, also auch die Verdrehung $\varphi$.
+
+Daraus folgt der wichtigste Punkt: Eine Blase ändert nichts an den Verschiebungen und Verdrehungen der Stabenden.
+Die Nachbarelemente und der Knoten bekommen von ihr nichts mit. Sie gehört ganz dem einen Element und verfeinert
+nur den Verlauf **im Inneren**. Ihr Freiheitsgrad ist deshalb keine Verschiebung an einem Punkt, sondern die
+**Amplitude** der Form, mit der sie zum Verlauf beiträgt.
+
+Ein Element mit Blasen besteht also aus zwei Teilen:
+
+- den **Endfunktionen**, die die sechs Freiheitsgrade der Stabenden $u_1, w_1, \varphi_1, u_2, w_2, \varphi_2$
+  in das Element hinein fortsetzen,
+- den **Blasen**, die alles beschreiben, was sich bei festgehaltenen Enden im Element noch verformt.
+
+### Endfunktionen
+
+Mit der bezogenen Koordinate $\xi = x/L$ ($L$ Länge des elastischen Elements) sind die Endfunktionen für $u$
+linear (Bild 20.2 a) und für $w$ die kubischen Hermite-Funktionen (Bild 20.3 a), wie beim Bernoulli-Balken:
+
+$$
+h_1 = 1 - 3\xi^2 + 2\xi^3, \quad h_2 = \xi - 2\xi^2 + \xi^3, \quad
+h_3 = 3\xi^2 - 2\xi^3, \quad h_4 = -\xi^2 + \xi^3 .
+$$
+
+$h_1$ und $h_3$ gehören zu den Durchbiegungen $w_1$ und $w_2$ (Wert 1 am eigenen Ende, Neigung null an beiden
+Enden). $h_2$ und $h_4$ gehören zu den Verdrehungen (Wert null an beiden Enden, Neigung 1 am eigenen Ende). Wie
+überall in d2beam ist $\varphi = -w'$, deshalb stehen die Drehfunktionen mit dem Faktor $-L$ im Ansatz.
+
+### Blasen für $u$ und $w$
+
+Die Blasen sind
+
+$$
+\text{für } u: \quad \xi\,(1-\xi)\,(2\xi - 1)^j, \quad j = 0 \ldots p-1 ,
+\qquad
+\text{für } w: \quad \xi^2(1-\xi)^2\,(2\xi - 1)^j, \quad j = 0 \ldots p-2 .
+$$
+
+- Der Faktor $\xi(1-\xi)$ ist an beiden Enden null. Das macht aus jeder Funktion eine Blase für $u$.
+- Der Faktor $\xi^2(1-\xi)^2$ ist an beiden Enden null **und** hat dort die Neigung null (doppelte Nullstelle). Das
+  macht aus jeder Funktion eine Blase für $w$.
+- Der Faktor $(2\xi - 1)^j$ läuft von $-1$ am Anfang über $0$ in der Mitte bis $+1$ am Ende. Er erhöht mit jedem
+  $j$ den Grad um eins. Bei geradem $j$ ist die Blase symmetrisch zur Mitte, bei ungeradem $j$ antisymmetrisch
+  (Bild 20.2 b und 20.3 b).
+
+![Bild 20.2: Ansatzfunktionen für die Längsverschiebung $u$: a) Endfunktionen, b) Blasen, für das Bild auf den Größtwert 1 skaliert](bilder/ansatz_u){width=100%}
+
+![Bild 20.3: Ansatzfunktionen für die Durchbiegung $w$: a) Hermite-Funktionen der Stabenden, b) Blasen, für das Bild auf den Größtwert 1 skaliert](bilder/ansatz_w){width=100%}
+
+Zusammen lauten die Ansätze
+
+$$
+u(\xi) = (1-\xi)\,u_1 + \xi\,u_2 + \sum_{j=0}^{p-1} a_{j+1}\;\xi(1-\xi)(2\xi-1)^j ,
+$$
+
+$$
+w(\xi) = h_1\,w_1 - L\,h_2\,\varphi_1 + h_3\,w_2 - L\,h_4\,\varphi_2 + \sum_{j=0}^{p-2} b_{j+1}\;\xi^2(1-\xi)^2(2\xi-1)^j .
+$$
+
+$a_k$ und $b_k$ sind die inneren Freiheitsgrade (Amplituden der Blasen). Der Vektor der Elementfreiheitsgrade ist
+
+$$
+\mathbf{d} = \big[\,u_1,\ w_1,\ \varphi_1,\ u_2,\ w_2,\ \varphi_2,\ a_1 \ldots a_p,\ b_1 \ldots b_{p-1}\,\big]^T .
+$$
+
+| Stabtyp | $u$ | $w$ | $\varepsilon_0$, $\kappa$ | Freiheits­grade (innen) | exakt bei linearem Material und konstantem Querschnitt für |
+|:-----------------------|:----:|:----:|:--------------:|:-----------:|:----------------------------------------|
+| Schichtenstab 1 | $\xi^2$ | $\xi^3$ | linear | 7 (1) | Knotenlasten, konstante Längslast $n$ |
+| Schichtenstab 2 | $\xi^3$ | $\xi^4$ | quadratisch | 9 (3) | konstante Querlast $q$, trapezförmige Längslast $n$ |
+| Schichtenstab 3 | $\xi^4$ | $\xi^5$ | kubisch | 11 (5) | trapezförmige Querlast $q$ und Längslast $n$ |
+| Schichtenstab 4 | $\xi^5$ | $\xi^6$ | $\xi^4$ | 13 (7) | quadratische Querlast $q$, kubische Längslast $n$ |
+
+Die Ansätze sind **hierarchisch**: Schichtenstab $p+1$ enthält alle Funktionen von Schichtenstab $p$ und dazu eine
+Blase für $u$ und eine für $w$. Ein höherer Stabtyp kann also nie schlechter rechnen als ein niedrigerer.
+
+### Warum Blasen die Elementlösung exakt machen
+
+Die Lösung eines Stabes setzt sich immer aus zwei Teilen zusammen:
+
+1. dem Anteil aus den Verschiebungen und Verdrehungen der Stabenden, bei unbelastetem Stab. Beim Bernoulli-Balken
+   mit konstantem $EI$ ist das ein Polynom 3. Grades, also genau der Raum der Hermite-Funktionen,
+2. dem Anteil aus den Lasten **bei festgehaltenen Enden**. Er ist an beiden Enden null und hat dort die Neigung
+   null, er ist also selbst eine Blase.
+
+Beim Timoshenko-Stab steckt der zweite Anteil in den Volleinspanngrößen und der Partikulärlösung (Kapitel 7 und 9).
+Beim Schichtenstab übernehmen das die Blasen. Bild 20.4 zeigt es am Träger unter der Gleichstreckenlast $q$:
+
+- **Beidseitig eingespannt** (a): Alle Endfreiheitsgrade sind null, der Hermite-Anteil verschwindet. Die exakte
+  Biegelinie ist
+
+  $$
+  w = \frac{q L^4}{24\,EI}\;\xi^2(1-\xi)^2 ,
+  $$
+
+  also genau die erste Blase für $w$ ($j = 0$). Schichtenstab 2 trifft sie exakt. Schichtenstab 1 hat keine Blase
+  für $w$ und liefert im Element $w = 0$.
+- **Gelenkig gelagert** (b): Die Enden verdrehen sich um $\varphi = \mp q L^3/(24\,EI)$. Der Hermite-Anteil ist
+  $\frac{qL^4}{24 EI}\,\xi(1-\xi)$ mit $4/384\;qL^4/EI$ in Feldmitte. Dazu kommt **dieselbe** Blase wie in a mit
+  $1/384\;qL^4/EI$. Zusammen ergibt das die exakte Durchbiegung $5/384\;qL^4/EI$.
+
+![Bild 20.4: Biegelinie eines Elements unter Gleichstreckenlast als Summe aus Hermite-Anteil (Endverformungen) und Blase (Verformung bei festgehaltenen Enden)](bilder/blase_beispiel){width=100%}
+
+Für $u$ gilt dasselbe: Ein Stab mit konstanter Längslast $n$, der an beiden Enden längs gehalten ist, hat die
+Verschiebung $u = \frac{n L^2}{2\,EA}\,\xi(1-\xi)$, die erste Blase für $u$. Schon Schichtenstab 1 rechnet sie
+exakt.
+
+**Was bei zu niedrigem Grad passiert.** Mit einem Element und Gleichstreckenlast liefert Schichtenstab 1 am
+gelenkig gelagerten Träger nur den Hermite-Anteil: $w = 1/96\;qL^4/EI$ statt $5/384$ in Feldmitte (80 %), und das
+Moment aus der zweiten Ableitung des Ansatzes wäre konstant $qL^2/12$ statt $qL^2/8$ in Feldmitte. Die
+Knotenverdrehungen sind trotzdem exakt, und die Zustandslinien von $N$, $V$ und $M$, die d2beam aus dem
+Gleichgewicht mit den Stabendkräften bestimmt (Abschnitt 20.7), stimmen ebenfalls. Unter der Dreieckslast
+$q\,\xi$ ist die Durchbiegung bei $L/4$ mit Schichtenstab 1, 2 und 3 das 0,85-, 1,016- und 1,000-Fache des exakten
+Werts $109/24576\;qL^4/EI$ (Skript `schichtenstab_ansatz.py`).
+
+**Blasen und Endfreiheitsgrade sind entkoppelt.** Bei konstantem Querschnitt und Bezugsachse in der ideellen
+Schwerachse ($ES = 0$) sind alle Einträge der Steifigkeitsmatrix zwischen Blasen und Endfreiheitsgraden null. Für
+Schichtenstab 1 ist
+
+$$
+\mathbf{k} =
+\begin{bmatrix}
+\frac{EA}{L} & 0 & 0 & -\frac{EA}{L} & 0 & 0 & 0 \\
+0 & \frac{12EI}{L^3} & -\frac{6EI}{L^2} & 0 & -\frac{12EI}{L^3} & -\frac{6EI}{L^2} & 0 \\
+0 & -\frac{6EI}{L^2} & \frac{4EI}{L} & 0 & \frac{6EI}{L^2} & \frac{2EI}{L} & 0 \\
+-\frac{EA}{L} & 0 & 0 & \frac{EA}{L} & 0 & 0 & 0 \\
+0 & -\frac{12EI}{L^3} & \frac{6EI}{L^2} & 0 & \frac{12EI}{L^3} & \frac{6EI}{L^2} & 0 \\
+0 & -\frac{6EI}{L^2} & \frac{2EI}{L} & 0 & \frac{6EI}{L^2} & \frac{4EI}{L} & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & \frac{EA}{3L}
+\end{bmatrix} .
+$$
+
+Der obere Block ist die bekannte Matrix des Bernoulli-Balkens. Der Grund: Die Ableitung einer Blase hat über das
+Element das Integral null (sie beginnt und endet bei null), und die Ableitungen der Endfunktionen sind dort, wo sie
+mit ihr multipliziert werden, konstant bzw. linear. Für dich heißt das: Unter reinen Knotenlasten bleiben die
+Blasen null, und der Schichtenstab rechnet wie der Bernoulli-Balken. Die Blasen werden nur von Lasten im Feld
+angeregt. Mit $ES \ne 0$, mit Voute oder mit nichtlinearem Material koppeln sie, dann rechnet d2beam beides
+zusammen.
+
+### Innere Freiheitsgrade im Gesamtsystem
+
+d2beam kondensiert die inneren Freiheitsgrade nicht heraus. Jede Blase bekommt eine eigene Gleichung im
+Gesamtsystem, hinter den Freiheitsgraden der Gelenke des Elements. Eine Transformation brauchen sie nicht: An
+ihnen hängt kein Knoten, kein Lager, kein Gelenk und kein starres Ende. Die sechs Endfreiheitsgrade laufen dagegen
+wie beim Timoshenko-Stab über die Transformation aus Kapitel 5. Das Gleichungssystem wird damit etwas größer
+(Schichtenstab 3: fünf Gleichungen mehr je Element), dafür bleibt die Tangente in der nichtlinearen Rechnung
+konsistent, und die Verformungen im Feld lassen sich direkt aus den Ansätzen auswerten.
+
+## Numerische Integration entlang des Stabes
+
+Die Steifigkeit wird entlang des Stabes numerisch integriert, weil sich bei nichtlinearem Material $EA$, $ES$ und
+$EI$ von Punkt zu Punkt ändern. In den Stabeigenschaften wählst du unter **Integration entlang des Stabes** das
+Verfahren und die Zahl der Punkte $n$:
+
+- **Gauss** integriert Polynome bis zum Grad $2n - 1$ exakt. Die Punkte liegen im Inneren.
+- **Lobatto** integriert Polynome bis zum Grad $2n - 3$ exakt. Zwei Punkte liegen an den Stabenden. Das ist bei
+  nichtlinearem Material nützlich, weil am Stabende oft das größte Moment und damit der stärkste Riss liegt.
+
+![Bild 20.5: Integrationspunkte für Schichtenstab 3; die Größe der Punkte zeigt das Gewicht](bilder/int_punkte){width=85%}
+
+Bei konstantem Querschnitt und linearem Material hat der Integrand von $\mathbf{k}$ den Grad $2p$. Daraus folgt die
+Mindestzahl der Punkte:
+
+| Stabtyp | Grad des Integranden | Gauss mindestens | Lobatto mindestens |
+|:-----------------|:------:|:------:|:------:|
+| Schichtenstab 1 | 2 | 2 | 3 |
+| Schichtenstab 2 | 4 | 3 | 4 |
+| Schichtenstab 3 | 6 | 4 | 5 |
+| Schichtenstab 4 | 8 | 5 | 6 |
+
+Bei einer Voute ist $EI \sim b\,h^3$ bis zu vier Grade höher, d2beam empfiehlt dann zwei Punkte mehr. Voreingestellt
+ist Lobatto mit der Mindestzahl. Nimmst du weniger Punkte, erscheint ein Hinweis. Bei nichtlinearem Material
+erfassen mehr Punkte die Rissbereiche feiner. Lastvektor, Massenmatrix, Bettung und geometrische Matrix
+integriert d2beam immer mit 8 Gauss-Punkten (exakt bis Grad 15).
+
+## Steifigkeitsmatrix und Lasten
+
+**Steifigkeitsmatrix.** Mit den Ansatzfunktionen $N_{u,k}(\xi)$ und $N_{w,k}(\xi)$ (jeweils null, wenn die
+Funktion $k$ zur anderen Verschiebung gehört) sind Dehnung und Krümmung
+
+$$
+\varepsilon_0 = \mathbf{b}_u^T\,\mathbf{d}, \quad b_{u,k} = \frac{1}{L}\,\frac{dN_{u,k}}{d\xi},
+\qquad
+\kappa = \mathbf{b}_\kappa^T\,\mathbf{d}, \quad b_{\kappa,k} = -\frac{1}{L^2}\,\frac{d^2N_{w,k}}{d\xi^2} ,
+$$
+
+und die Elementsteifigkeitsmatrix ist
+
+$$
+\mathbf{k} = \int_0^L
+\begin{bmatrix} \mathbf{b}_u & \mathbf{b}_\kappa \end{bmatrix}
+\begin{bmatrix} EA & ES \\ ES & EI \end{bmatrix}
+\begin{bmatrix} \mathbf{b}_u^T \\ \mathbf{b}_\kappa^T \end{bmatrix} dx
+\approx \sum_g w_g\,L\; \big( \ldots \big)_{\xi_g} .
+$$
+
+$EA$, $ES$ und $EI$ kommen in jedem Integrationspunkt $\xi_g$ aus der Integration über die Schichten. Bei linearem
+Material sind sie im spannungslosen Zustand berechnet, bei nichtlinearem Material sind es die Tangenten im
+aktuellen Zustand (Abschnitt 20.10).
+
+**Teilelemente.** Jeder Stab wird für die Berechnung an Einzellasten, an Anfang und Ende von Teilstreckenlasten
+und an jeder Grenze eines Bewehrungssatzes geteilt (Kapitel 8). In jedem Teilelement ist die Bewehrung also
+konstant, und die exakte Lösung bleibt ein Polynom.
+
+**Lastvektor.** Für eine Streckenlast mit $p_x$ längs und $p_z$ quer, linear zwischen Anfang und Ende des
+Teilelements, gilt
+
+$$
+f_k = \int_0^L \big( N_{u,k}\,p_x + N_{w,k}\,p_z \big)\,dx ,
+$$
+
+für die Temperatur
+
+$$
+f_k = \int_0^L \big( b_{u,k}\,N_T + b_{\kappa,k}\,M_T \big)\,dx .
+$$
+
+Die Lasten wirken auch auf die Blasen. Gerade dort entsteht der Anteil bei festgehaltenen Enden aus
+Abschnitt 20.4. Das **Eigengewicht** kommt aus der Bruttofläche des Betons und der Wichte des Schichtenquerschnitts,
+bei einer Voute als Trapezlast.
+
+## Schnittgrößen, Verformungen und Spannungen
+
+**Zustandslinien.** $N$, $V$ und $M$ entlang des Stabes bestimmt d2beam wie beim Timoshenko-Stab aus dem
+Gleichgewicht mit den Stabendkräften und den Lasten (Kapitel 9). Sie sind damit auch dann richtig, wenn der Ansatz
+zu grob ist. Die Verformungen $u$, $w$ und $\varphi$ kommen dagegen aus den Ansatzfunktionen mit den Endwerten
+**und** den Amplituden der Blasen.
+
+**Spannungen.** Zu $N$ und $M$ an einer Stelle $x$ sucht d2beam $\varepsilon_0$ und $\kappa$ so, dass der
+Querschnitt genau diese Schnittgrößen liefert (Newton am Querschnitt). Bei linearem Material ist das eine
+$2 \times 2$-Gleichung, bei nichtlinearem Material eine Iteration. Daraus folgen die Spannungen im Beton an jeder
+Polygonzeile und in jeder Lage. Im Bedienfeld **Zustand II (gerissen)** kannst du die Spannungen der linearen
+Rechnung zusätzlich mit den nichtlinearen Kennlinien aus Abschnitt 20.10 anzeigen lassen: gleiche Schnittgrößen,
+aber gerissener Querschnitt.
+
+**Hauptspannungen und Risse.** Die Schubspannung folgt aus dem Gleichgewicht eines Stabstücks $dx$. Ist $F(x,z)$
+die Längskraft aller Fasern oberhalb der Höhe $z$, dann ist
+
+$$
+\tau(z)\,b(z) = -\frac{\partial F(x,z)}{\partial x} .
+$$
+
+Im ungerissenen Zustand ist das das bekannte $\tau = V S/(I\,b)$. Im gerissenen Zustand folgt es von selbst der
+verschobenen Nulllinie: In der gerissenen Zugzone ändert sich $F$ nur über die Stahlkraft, $\tau$ ist dort bis zur
+Bewehrung etwa $V/(b\,z)$. d2beam bildet $\partial F/\partial x$ als Differenzenquotient. An den Stellen
+$x - \delta$, $x$ und $x + \delta$ wird jeweils der Querschnitt für die linear fortgesetzten Schnittgrößen
+$N + \Delta x\,N'$ und $M + \Delta x\,V$ gelöst. Aus $\sigma_x$ und $\tau$ ergeben sich die Hauptspannungen
+$\sigma_1$, $\sigma_2$ und ihre Richtung. Die Grafik **Hauptspannungen, Risse** zeigt einen Rissstrich senkrecht zu
+$\sigma_1$, wo $\sigma_1 \ge f_{ctm}$ ist. Mit **Zustand II** zeigt sie dort, wo der Beton schon durch Biegung
+gerissen ist, den Biegeriss senkrecht zur Stabachse. Die Hauptspannungen sind eine Anzeige: Sie wirken nicht auf die Steifigkeit zurück, und
+Bügel oder Druckstreben gibt es im Modell nicht.
+
+## Theorie II. Ordnung und Knicken
+
+d2beam kennt zwei Arten.
+
+**Art A, linearisiert (lineares Material).** Wie beim Timoshenko-Stab (Kapitel 11) wird die Steifigkeit mit der
+Normalkraft $N$ des Teilelements aus dem vorigen Iterationsschritt korrigiert:
+
+$$
+\mathbf{k} = \mathbf{k}_0 + N\,\mathbf{G}, \qquad \mathbf{G} = \int_0^L \mathbf{b}_w\,\mathbf{b}_w^T\,dx,
+\qquad w' = \mathbf{b}_w^T\,\mathbf{d} .
+$$
+
+$\mathbf{G}$ läuft über **alle** Ansatzfunktionen für $w$, auch über die Blasen. Druck ist negativ, eine
+Druckkraft macht den Stab also weicher. Zugkräfte versteifen wie beim Timoshenko-Stab nicht. Mit der Option
+P-Δ enthält $\mathbf{G}$ nur die Sehnendrehung. Die Knickeigenwerte folgen aus Kapitel 12 mit
+$\mathbf{K}_G = -N\,\mathbf{G}$ über alle Freiheitsgrade. Ersatzimperfektionen wirken als Ersatzlast
+$N\,\mathbf{G}\,\mathbf{d}_0$. Die parabelförmige Stabvorverformung liegt dabei schon im Raum der Hermite-Funktionen.
+
+**Art B, von Kármán (nichtlineares Material).** Mit nichtlinearem Material rechnet d2beam geometrisch nichtlinear
+mit der Dehnung
+
+$$
+\varepsilon_0 = u' + w_0'\,w' + \tfrac12\,w'^2 ,
+$$
+
+$w_0$ ist die Vorverformung (Schiefstellung und Stabvorverformung). Die Normalkraft $N(x)$ darf sich dabei entlang
+des Stabes ändern, und Zug versteift, wie es aus der Dehnung folgt. Die Tangente enthält den Anteil
+$\int N(x)\,\mathbf{b}_w\mathbf{b}_w^T\,dx$. Für $\alpha_{cr}$ im erreichten Zustand löst d2beam
+
+$$
+\big(\mathbf{K}_{T,0} - \alpha_{cr}\,\mathbf{K}_G\big)\,\boldsymbol\phi = \mathbf{0}, \qquad
+\mathbf{K}_G = -\int_0^L N(x)\,\mathbf{b}_w\,\mathbf{b}_w^T\,dx ,
+$$
+
+mit der Tangente $\mathbf{K}_{T,0}$ ohne diesen Anteil. Bei linearem Material und kleinen Verformungen ist das
+dasselbe $\alpha_{cr}$ wie bei Art A. Auf einem fallenden Ast der Last-Verformungs-Kurve ist $\alpha_{cr} < 1$:
+Der Zustand wäre unter Laststeuerung nicht stabil, d2beam gibt dann einen Hinweis.
+
+## Dynamik
+
+Die konsistente Massenmatrix kommt aus dem Bruttoquerschnitt des Betons mit der Dichte $\rho$ = Wichte$/g$,
+$g = 10\ \mathrm{m/s^2}$, und läuft über alle Ansatzfunktionen:
+
+$$
+m_{ab} = \int_0^L \rho\,\Big( A\,(N_{u,a}N_{u,b} + N_{w,a}N_{w,b}) + I\,N_{w,a}'N_{w,b}' - S\,(N_{u,a}N_{w,b}' + N_{w,a}'N_{u,b}) \Big)\,dx .
+$$
+
+$A$, $S$ und $I$ sind Fläche, statisches Moment und Trägheitsmoment des Bruttoquerschnitts um die Bezugsachse. Die
+Glieder mit $I$ und $S$ (Drehträgheit aus $u(z) = u_0 - z\,w'$) rechnet d2beam nur mit der Option
+**Drehträgheit der Querschnitte**. Liegt die Bezugsachse nicht im Schwerpunkt, koppelt $-\rho S$ Längs- und
+Biegeschwingung.
+
+Bei der Bodenbeschleunigung (Kapitel 16) bewegt sich das ganze Bauwerk als starrer Körper. Diese Bewegung
+beschreiben die Endfunktionen allein, die Blasen sind daran nicht beteiligt. Im Einflussvektor $\mathbf{r}$ stehen
+deshalb an den inneren Freiheitsgraden Nullen, auch beim schrägen Stab.
+
+## Nichtlineares Material
+
+### Kennlinien
+
+Mit der Option **Materialeigenschaften nichtlinear** rechnet jede Faser mit ihrer Kennlinie (Bild 20.6). Die
+Werte kommen aus der Festigkeitsklasse des Schichtenquerschnitts und der Stahlsorte des Bewehrungssatzes
+(Mittel- bzw. charakteristische Werte, ohne Teilsicherheitsbeiwerte).
+
+**Beton auf Druck** nach EC 2, 3.1.5, mit $\eta = \varepsilon_c/\varepsilon_{c1}$ und
+$k = 1{,}05\,E_{cm}\,\varepsilon_{c1}/f_{cm}$ (Stauchung und Spannung hier als Beträge):
+
+$$
+\frac{\sigma_c}{f_{cm}} = \frac{k\,\eta - \eta^2}{1 + (k - 2)\,\eta}, \qquad 0 \le \varepsilon_c \le \varepsilon_{cu1} .
+$$
+
+Jenseits von $\varepsilon_{cu1}$ trägt die Faser nicht mehr, d2beam meldet Druckversagen.
+
+**Beton auf Zug** linear mit $E_{cm}$ bis $f_{ctm}$, danach reißt er und trägt keinen Zug mehr ($\sigma = 0$). Es
+gibt bewusst keinen abfallenden Ast: Die Mitwirkung des Betons zwischen den Rissen steckt im Zuggurt der
+Bewehrung (unten), so wird sie genau einmal gezählt. Ohne Betonklasse (freie Werte) hat der Beton keine
+Zugfestigkeit und ist auf Druck linear.
+
+**Betonstahl** bilinear: $E_s$ bis $f_{yk}$, dann Verfestigung bis $k\,f_{yk}$ bei $\varepsilon_{uk}$, für Zug und
+Druck gleich.
+
+![Bild 20.6: Kennlinien: a) Beton nach EC 2 (Zugast überhöht), b) Betonstahl bilinear und mit Zuggurt](bilder/schicht_material){width=100%}
+
+### Zuggurt: Zugversteifung über die Bewehrung
+
+Reißt der Beton in der Höhe einer Lage, rechnet die Lage mit dem **Zuggurtmodell** (Marti u. a.). Zwischen zwei
+Rissen im Abstand $s_r$ gibt der Stahl über den Verbund Kraft an den Beton ab (Bild 20.7). Die Verbundspannung ist
+starr-plastisch: $\tau_{b0} = 2 f_{ctm}$, solange der Stahl elastisch ist, und $\tau_{b1} = f_{ctm}$, wenn er fließt.
+Damit fällt die Stahlspannung vom Wert $\sigma_{sr}$ im Riss linear mit der Steigung $4\tau_b/\varnothing$ zur
+Mitte hin ab.
+
+![Bild 20.7: Zuggurt zwischen zwei Rissen: Stahlspannung mit dem Höchstwert im Riss, mittlere Stahldehnung und Betonspannung](bilder/zuggurt){width=85%}
+
+Für die Kinematik zählt die **mittlere** Stahldehnung $\varepsilon_{sm}$, für das Gleichgewicht im Riss die
+Spannung $\sigma_{sr}$. Solange der Stahl elastisch ist, gilt
+
+$$
+\varepsilon_{sm} = \frac{\sigma_{sr}}{E_s} - \frac{\tau_{b0}\,s_r}{E_s\,\varnothing} .
+$$
+
+Die Kennlinie der Lage ist also gegenüber dem blanken Stahl nach links verschoben, der Querschnitt wird steifer
+(Bild 20.6 b). Fließt der Stahl im Riss schon, während er zwischen den Rissen noch elastisch ist, mittelt d2beam
+über beide Bereiche. Für $\varepsilon_{sm}$ über dem Wert bei $k f_{yk}$ reißt die Lage.
+
+Der Rissabstand ist
+
+$$
+s_r = \lambda\,s_{r0}, \qquad s_{r0} = \frac{\varnothing\,(1 - \rho)}{4\,\rho}, \qquad \rho = \frac{A_s}{A_{c,wirk}} ,
+$$
+
+mit $\lambda$ zwischen 0,5 und 1 (Voreinstellung 2/3, im Schichtenquerschnitt einstellbar). $A_{c,wirk}$ ist der
+Streifen der Höhe $h_{c,eff} = \min(2{,}5\,(h - d),\ h/2)$ am näheren Rand, aber nur so weit, wie der Beton dort
+gerissen ist. Alle Lagen im selben Streifen tragen gemeinsam. Die Rissbreite ist
+$w_r = s_r\,(\varepsilon_{sm} - \varepsilon_{cm})$ mit der mittleren Betondehnung
+$\varepsilon_{cm} = \tau_{b0}\,s_r\,\rho/\big(\varnothing\,(1-\rho)\,E_{cm}\big)$. Im Spannungsschnitt siehst du je
+Lage $\sigma_{sr}$, $s_r$ und $w_r$. Ohne Durchmesser der Lage oder ohne Betonklasse rechnet die Lage auch im
+gerissenen Beton mit blankem Stahl.
+
+### Rissgedächtnis
+
+Ein einmal gerissener Beton trägt auch dann keinen Zug mehr, wenn die Dehnung wieder kleiner wird. Druck überträgt
+er weiter, der Riss schließt sich. Deshalb merkt sich jeder Integrationspunkt, wie tief er von oben und von unten
+gerissen ist. Weil die Dehnung linear über die Höhe ist, reicht ein Riss immer von einem Rand nach innen, und eine
+Risstiefe je Rand genügt. Jede Iteration beginnt beim zuletzt bestätigten Stand. So hängt die Antwort nur von der
+aktuellen Verformung ab und nicht davon, welche Zustände der Newton auf dem Weg dorthin ausprobiert hat. Erst wenn
+ein Lastschritt konvergiert, wird der neue Stand bestätigt.
+
+### Normalkraft im gerissenen Querschnitt: gemischte Formulierung
+
+Im reinen Weggrößenelement kommt $\varepsilon_0 = u'$ aus dem Ansatz, und im Integrationspunkt ist
+
+$$
+N(x) = EA_t(x)\,\varepsilon_0(x) + ES_t(x)\,\kappa(x)
+$$
+
+mit den Tangenten $EA_t$, $ES_t$ des Querschnitts. Reißt der Querschnitt, wandert die Nulllinie weit von der
+Bezugsachse weg, $ES_t$ wird groß und ändert sich mit der Risstiefe von Punkt zu Punkt. Damit z. B. in einem
+Biegeträger $N = 0$ bleibt, müsste $\varepsilon_0 = -ES_t\,\kappa/EA_t$ sein, eine gebrochen rationale Funktion, die
+kein Polynomansatz für $u$ darstellen kann. Der Rest erscheint als Fehler in $N$ von der Größenordnung der
+Stahlzugkraft, und der Querschnitt rechnet mit einer falschen Risstiefe.
+
+d2beam verwendet deshalb voreingestellt eine **gemischte Formulierung**. Die Normalkraft ist ein eigenes Feld vom
+Grad $p$ (Legendre-Polynome $P_i$):
+
+$$
+N(x) = \sum_i n_i\,P_i(x) .
+$$
+
+In jedem Integrationspunkt folgt $\varepsilon_0$ aus der Bedingung, dass der Querschnitt zu $\varepsilon_0$ und
+$\kappa = -w''$ genau die Normalkraft $N(x)$ liefert. Die Verträglichkeit mit $u$ gilt im Mittel,
+
+$$
+\int_0^L P_i\,\big(u' - \varepsilon_0\big)\,dx = 0 .
+$$
+
+Mit der Querschnittstangente $k_{11} = EA_t$, $k_{12} = ES_t$, $k_{22} = EI_t$ ist linearisiert
+
+$$
+d\varepsilon_0 = \frac{dN - k_{12}\,d\kappa}{k_{11}}, \qquad
+dM = \frac{k_{12}}{k_{11}}\,dN + \bar k_{22}\,d\kappa, \qquad \bar k_{22} = k_{22} - \frac{k_{12}^2}{k_{11}} .
+$$
+
+Die Koeffizienten $n_i$ bestimmt d2beam im Element und kondensiert sie heraus. Die Elementtangente ist
+
+$$
+\mathbf{k}_T = \mathbf{G}_N^T\,\mathbf{H}^{-1}\,\mathbf{G}_N + \int_0^L \mathbf{b}_\kappa\,\bar k_{22}\,\mathbf{b}_\kappa^T\,dx,
+\qquad
+\mathbf{H} = \int_0^L \frac{\mathbf{P}\,\mathbf{P}^T}{k_{11}}\,dx, \qquad
+\mathbf{G}_N = \int_0^L \mathbf{P}\,\Big(\mathbf{b}_u + \frac{k_{12}}{k_{11}}\,\mathbf{b}_\kappa\Big)^T dx .
+$$
+
+Nach außen hat das Element dieselbe Schnittstelle wie vorher. Bei linearem Material ist $N = EA\,u' + ES\,\kappa$
+ohnehin ein Polynom vom Grad $p$, und beide Formulierungen liefern dasselbe. Nach Theorie II. Ordnung steht in der
+Verträglichkeit $u' + w_0' w' + \frac12 w'^2$ statt $u'$. Weil $\frac12 w'^2$ dabei nur im Mittel auf den Grad von
+$N$ projiziert wird, wird das Element bei längs gehaltenen Stäben mit großer Durchbiegung nicht zu steif
+(kein Membranlocking).
+
+### Lastschritte und Versagen
+
+Die nichtlineare Rechnung läuft über die Kombinationen mit Laststeigerung oder Wegsteuerung wie bei den
+nichtlinearen Federn (Abschnitt 15.6 und 15.7). In jedem Schritt iteriert d2beam mit dem Newton-Verfahren und der
+Tangente aus den Integrationspunkten. Wo ein Riss beim Weiterbelasten tiefer wird, enthält die Tangente auch den
+Anteil der wandernden Risskante. Dadurch konvergiert der Newton schneller. Damit er unter Laststeuerung auf dem
+ansteigenden Ast bleibt, begrenzt d2beam diesen Anteil auf 5 % der Biegesteifigkeit ohne ihn. Nur bei der
+Wegsteuerung rechnet d2beam mit der vollen Tangente, damit auch fallende Äste mit ihrer echten Steigung verfolgt
+werden.
+
+Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt. Lässt sich die volle
+Last einer Kombination nicht in einem Schritt erreichen, teilt d2beam sie automatisch in Laststufen und gibt einen
+Hinweis. Wie bei den Federn nennt d2beam die Ereignisse der Laststeigerung je Teilelement: erster Riss, Stahl
+fließt, Beton auf Druck versagt. Konvergiert ein Schritt nicht mehr, endet die Laststeigerung. Der
+Laststeigerungsfaktor des letzten konvergierten Schritts ist dann die Traglast des Modells. Die Meldung nennt die
+größte Betonstauchung im letzten Zustand und den Stab, in dem sie auftritt. Liegt sie nahe an
+$\varepsilon_{cu1}$, hat der Beton auf Druck versagt.
+
+## Bettung, Kriechen und Grenzen
+
+**Bettung und Schubbettung.** Die Matrix der elastischen Bettung und der Schubbettung (Kapitel 10) läuft beim
+Schichtenstab über alle Ansatzfunktionen für $w$, auch über die Blasen:
+
+$$
+\mathbf{k}_B = \int_0^L \big( k_0\,\mathbf{n}_w\,\mathbf{n}_w^T + k_1\,\mathbf{b}_w\,\mathbf{b}_w^T \big)\,dx .
+$$
+
+Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
+
+**Was es noch nicht gibt.**
+
+- Vorspannung und Spannschloss,
+- Bauphasen sowie Kriechen und Schwinden,
+- Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
+- Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.
+
 # Anhang A: Nachrechnung mit SymPy {-}
 
 Die Formeln dieses Handbuchs wurden mit Python-Skripten und dem Computeralgebra-Paket SymPy nachgerechnet. Die
@@ -3418,6 +4041,9 @@ Skripte liegen im Quellcode von d2beam auf GitHub im Ordner `doku/theorie/sympy`
   Gelenk), Zustandslinien mit verallgemeinerter Querkraft.
 - `schubbettung_fe.py`: Streifenlast auf einer Bodenschicht, ebene FE-Rechnung mit und ohne waagerechte
   Verschiebung gegen das Zwei-Parameter-Modell (Grenzen der Annahme $u = 0$, Bild 10.4).
+- `schichtenstab_ansatz.py`: Ansatzfunktionen des Schichtenstabes mit Blasen, Entkopplung von Blasen und
+  Endfreiheitsgraden, Lösungen mit einem Element gegen die exakte Lösung (Bild 20.4), Mindestzahl der
+  Integrationspunkte nach Gauss und Lobatto.
 - `knicken_konvergenz.py`: Knicklast des gelenkig gelagerten Stabes in Abhängigkeit von der Elementteilung.
 - `vorverformung.py`: Ersatzlasten der parabelförmigen Stabvorverformung gegen die konsistente Herleitung.
 - `dynamik_konvergenz.py`: Eigenfrequenzen des Einfeldträgers in Abhängigkeit von der Elementteilung.

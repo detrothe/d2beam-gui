@@ -1571,6 +1571,369 @@ def bild_boden_fe():
     s.save('boden_fe')
 
 
+# ======================================================================================
+# Kapitel 20: Schichtenstab
+GRUEN = '#00a050'
+ORANGE = '#c07000'
+
+
+def bild_schicht_querschnitt():
+    """Plattenbalken aus Polygonzeilen, Bezugsachse, Bewehrungslagen, Dehnung und Spannung."""
+    s = Svg(900, 400)
+    k = 3.6                                   # Pixel je cm
+    xm, yo = 210, 70                          # Mitte, Oberkante
+    bf, hf, bw, h = 80, 15, 30, 60
+    X = lambda b: (xm - k * b / 2, xm + k * b / 2)
+    Y = lambda z: yo + k * z
+    pts = [(-bf / 2, 0), (bf / 2, 0), (bf / 2, hf), (bw / 2, hf), (bw / 2, h), (-bw / 2, h), (-bw / 2, hf), (-bf / 2, hf)]
+    s.add('<polygon points="' + ' '.join(f'{xm + k * x:.1f},{Y(z):.1f}' for x, z in pts) +
+          f'" fill="{KNOTEN}" stroke="{SCHWARZ}" stroke-width="2"/>')
+    # Teilschichten im Steg (dz_max = 5 cm)
+    for z in range(20, h, 5):
+        s.line(X(bw)[0], Y(z), X(bw)[1], Y(z), GRAU, 0.7)
+    s.text(X(bw)[0] - 8, Y(40) + 5, 'Teilschichten', 12, GRAU, anchor='end')
+    s.text(X(bw)[0] - 8, Y(40) + 20, fmt('≤ dz_max', 12), 12, GRAU, anchor='end')
+    # Polygonzeilen
+    zeilen = [(0, bf), (hf, bf), (hf, bw), (h, bw)]
+    for i, (z, b) in enumerate(zeilen):
+        x = X(b)[1]
+        s.circle(x, Y(z), 4.5, fill=ROT, stroke=ROT)
+    s.text(X(bf)[1] + 10, Y(0) - 6, 'Zeile 1', 12, ROT, anchor='start')
+    s.text(X(bf)[1] + 10, Y(hf) + 4, 'Zeile 2', 12, ROT, anchor='start')
+    s.text(X(bw)[1] + 10, Y(hf) + 18, 'Zeile 3', 12, ROT, anchor='start')
+    s.text(X(bw)[1] + 10, Y(h) + 4, 'Zeile 4', 12, ROT, anchor='start')
+    s.text(X(bf)[1] + 70, Y(0) - 6, fmt('(b_i, z̄_i)', 13), 13, ROT, anchor='start', italic=True)
+    # z̄ von oben
+    xz = X(bf)[0] - 30
+    s.line(xz - 6, Y(0), X(bf)[0] - 4, Y(0), GRAU, 0.8)
+    s.arrow(xz, Y(0), xz, Y(h), GRAU, 1.2, head=8)
+    s.line(xz - 6, Y(h), X(bw)[0] - 4, Y(h), GRAU, 0.8)
+    s.text(xz - 6, Y(h) - 6, 'z̄', 17, SCHWARZ, anchor='end', italic=True)
+    # Bewehrung
+    for zb, n, lab in ((55, 4, 'A_s1'), (4, 6, 'A_s2')):
+        bb = bw - 10 if zb > hf else bf - 10
+        for j in range(n):
+            s.circle(X(bb)[0] + j * k * bb / (n - 1), Y(zb), 4, fill=SCHWARZ, stroke=SCHWARZ)
+    s.text(xm, Y(55) - 10, fmt('A_s1', 13), 13, SCHWARZ, italic=True)
+    s.text(X(bf)[0] + 30, Y(4) + 22, fmt('A_s2', 13), 13, SCHWARZ, italic=True)
+    # Bezugsachse
+    zr = 26.0
+    s.line(X(bf)[0] - 14, Y(zr), X(bf)[1] + 70, Y(zr), BLAU, 1.6, dash='14,4,3,4')
+    s.text(X(bf)[1] + 72, Y(zr) + 5, 'Bezugsachse', 13, BLAU, anchor='start')
+    s.arrow(xm, Y(zr), xm, Y(zr) + 70, BLAU, 1.8, head=9)
+    s.text(xm + 8, Y(zr) + 66, 'z', 16, BLAU, anchor='start', italic=True)
+    s.text(xm - 70, Y(zr) - 6, 'offset', 12, BLAU, anchor='middle')
+    s.line(xm - 70, Y(0) + 2, xm - 70, Y(zr) - 18, BLAU, 0.8)
+    # Dehnungen
+    ox = 600
+    eo, eu = -1.0, 2.3                        # Dehnung oben, unten (Bildmaß)
+    se = 30.0
+    ez = lambda z: eo + (eu - eo) * z / h
+    s.line(ox, Y(0) - 10, ox, Y(h) + 10, SCHWARZ, 1.2)
+    s.add(f'<polygon points="{ox},{Y(0):.1f} {ox + se * eo:.1f},{Y(0):.1f} {ox + se * eu:.1f},{Y(h):.1f} {ox},{Y(h):.1f}" '
+          f'fill="#dbe4f3" stroke="{BLAU}" stroke-width="1.8"/>')
+    s.line(ox - 40, Y(zr), ox + 90, Y(zr), BLAU, 1.0, dash='14,4,3,4')
+    s.arrow(ox, Y(zr), ox + se * ez(zr), Y(zr), ROT, 2.2, head=8)
+    s.text(ox + se * ez(zr) + 6, Y(zr) - 6, fmt('ε_0', 15), 15, ROT, anchor='start', italic=True)
+    s.text(ox + 20, Y(h) + 34, 'ε(z) = ε' + '<tspan dy="4" font-size="11">0</tspan><tspan dy="-4"> + z κ</tspan>', 15,
+           SCHWARZ, italic=True)
+    s.text(ox + 64, Y(42), 'κ', 16, SCHWARZ, anchor='start', italic=True)
+    s.text(ox, Y(0) - 30, 'Dehnung', 13, SCHWARZ)
+    # Spannungen (linear, Beton) und Stahlkräfte
+    ox2 = 780
+    ss = 26.0
+    s.line(ox2, Y(0) - 10, ox2, Y(h) + 10, SCHWARZ, 1.2)
+    s.add(f'<polygon points="{ox2},{Y(0):.1f} {ox2 + ss * eo:.1f},{Y(0):.1f} {ox2 + ss * eu:.1f},{Y(h):.1f} {ox2},{Y(h):.1f}" '
+          f'fill="#f3dcdc" stroke="{ROT}" stroke-width="1.8"/>')
+    for zb in (55, 4):
+        e = ez(zb)
+        s.arrow(ox2, Y(zb), ox2 + 1.5 * ss * e, Y(zb), SCHWARZ, 2.4, head=9)
+    s.text(ox2 + 8, Y(55) - 10, fmt('(σ_s − σ_c) A_s', 13), 13, SCHWARZ, anchor='start', italic=True, halo=True)
+    s.text(ox2 + ss * eo - 4, Y(0) - 4, fmt('σ_c', 14), 14, ROT, anchor='end', italic=True)
+    s.text(ox2, Y(0) - 30, 'Spannung', 13, SCHWARZ)
+    s.text(ox2 - 4, Y(h) + 34, 'N, M um die Bezugsachse', 13, SCHWARZ)
+    s.save('schicht_querschnitt')
+
+
+def funktions_panel(s, ox, oy, bx, by, kurven, titel, ymin=-0.2, ymax=1.0):
+    """Graphen N(ξ) über ξ = 0 … 1; ox, oy: Ursprung, bx, by: Pixel für Δξ = 1 bzw. N = 1."""
+    s.arrow(ox - 10, oy, ox + bx + 30, oy, SCHWARZ, 1.2, head=8)
+    s.arrow(ox, oy - ymin * by + 10, ox, oy - ymax * by - 22, SCHWARZ, 1.2, head=8)
+    s.text(ox + bx + 28, oy + 22, 'ξ', 16, SCHWARZ, anchor='end', italic=True)
+    for t, lab in ((0.5, '½'), (1.0, '1')):
+        s.line(ox + bx * t, oy - 4, ox + bx * t, oy + 4, SCHWARZ, 1)
+        s.text(ox + bx * t, oy + 20, lab, 13, SCHWARZ)
+    s.line(ox - 4, oy - by, ox + 4, oy - by, SCHWARZ, 1)
+    s.text(ox - 8, oy - by + 5, '1', 13, SCHWARZ, anchor='end')
+    s.line(ox + bx, oy - ymax * by - 4, ox + bx, oy - ymin * by, GRAU, 0.6, dash='3,3')
+    for f, col, dash, lab, xl in kurven:
+        pts = [(ox + bx * t / 100, oy - by * f(t / 100)) for t in range(0, 101)]
+        polyline(s, pts, col, 2.4, dash)
+        if lab and xl is not None:
+            t = xl
+            s.text(ox + bx * t, oy - by * f(t) - 8, fmt(lab, 14), 14, col, italic=True, halo=True)
+    s.text(ox - 30, oy - ymax * by - 34, titel, 15, SCHWARZ, anchor='start', weight='bold')
+
+
+def legende(s, lx, ly, kurven):
+    for i, (f, col, dash, lab, xl) in enumerate(kurven):
+        y = ly + 20 * i
+        s.line(lx, y - 5, lx + 30, y - 5, col, 2.4, dash)
+        s.text(lx + 36, y, lab, 13, col, anchor='start', italic=True)
+
+
+def blase_u(j):
+    g = lambda t: t * (1 - t) * (2 * t - 1) ** j
+    m = max(abs(g(t / 1000)) for t in range(1001))
+    return lambda t: g(t) / m
+
+
+def blase_w(j):
+    g = lambda t: t * t * (1 - t) ** 2 * (2 * t - 1) ** j
+    m = max(abs(g(t / 1000)) for t in range(1001))
+    return lambda t: g(t) / m
+
+
+FARBEN_J = [ROT, BLAU, GRUEN, ORANGE]
+
+
+def bild_ansatz_u():
+    """Ansatzfunktionen für u: Endfunktionen und Blasen."""
+    s = Svg(920, 400)
+    bx, by = 300, 165
+    funktions_panel(s, 60, 215, bx, by, [
+        (lambda t: 1 - t, ROT, None, 'u_1:  1 − ξ', 0.22),
+        (lambda t: t, BLAU, None, 'u_2:  ξ', 0.8)], 'a)  Endfunktionen', ymin=-0.1)
+    kurven = []
+    xl = [0.5, 0.2, 0.32, 0.09]
+    for j in range(4):
+        kurven.append((blase_u(j), FARBEN_J[j], None if j < 2 else '7,4', f'j = {j}', xl[j]))
+    funktions_panel(s, 500, 215, bx, by * 0.95, [(f, c, d, None, x) for f, c, d, lab, x in kurven],
+                    'b)  Blasen ξ(1 − ξ)(2ξ − 1)<tspan dy="-7" font-size="11">j</tspan><tspan dy="7">, skaliert</tspan>',
+                    ymin=-1.0)
+    legende(s, 830, 60, kurven)
+    s.save('ansatz_u')
+
+
+def bild_ansatz_w():
+    """Ansatzfunktionen für w: Hermite-Funktionen und Blasen."""
+    s = Svg(920, 400)
+    bx, by = 300, 165
+    h1 = lambda t: 1 - 3 * t * t + 2 * t ** 3
+    h3 = lambda t: 3 * t * t - 2 * t ** 3
+    h2 = lambda t: (t - 2 * t * t + t ** 3) * 27 / 4
+    h4 = lambda t: (-t * t + t ** 3) * 27 / 4
+    kh = [(h1, ROT, None, 'h_1', 0.12), (h3, BLAU, None, 'h_3', 0.88),
+          (h2, ROT, '7,4', 'h_2', 0.33), (h4, BLAU, '7,4', 'h_4', 0.67)]
+    funktions_panel(s, 60, 215, bx, by, [(f, c, d, None, x) for f, c, d, lab, x in kh],
+                    'a)  Hermite-Funktionen (h₂, h₄ 6,75-fach)', ymin=-1.0)
+    for f, c, d, lab, x in kh:
+        y = 215 - by * f(x)
+        s.text(60 + bx * x, y - 8, fmt(lab, 14), 14, c, italic=True, halo=True)
+    kurven = []
+    xl = [0.5, 0.25, 0.14]
+    for j in range(3):
+        kurven.append((blase_w(j), FARBEN_J[j], None if j < 2 else '7,4', f'j = {j}', None))
+    funktions_panel(s, 500, 215, bx, by * 0.95, [(f, c, d, None, x) for f, c, d, lab, x in kurven],
+                    'b)  Blasen ξ²(1 − ξ)²(2ξ − 1)<tspan dy="-7" font-size="11">j</tspan><tspan dy="7">, skaliert</tspan>',
+                    ymin=-1.0)
+    legende(s, 830, 60, kurven)
+    s.save('ansatz_w')
+
+
+def einspannung(s, x, y, links=True):
+    d = -1 if links else 1
+    s.line(x, y - 26, x, y + 26, SCHWARZ, 2.5)
+    for k in range(-26, 26, 8):
+        s.line(x, y + k, x + d * 10, y + k + 8, SCHWARZ, 1)
+
+
+def gelenklager(s, x, y):
+    s.add(f'<polygon points="{x},{y + 4} {x - 11},{y + 22} {x + 11},{y + 22}" fill="white" stroke="{SCHWARZ}" stroke-width="1.6"/>')
+    s.line(x - 16, y + 26, x + 16, y + 26, SCHWARZ, 1.6)
+
+
+def bild_blase_beispiel():
+    """Biegelinie aus Hermite-Anteil (Endverformungen) und Blase (Verformung bei festgehaltenen Enden)."""
+    s = Svg(900, 390)
+    sw = 7000.0                               # Pixel je q L⁴/EI (Bildmaßstab)
+    for (xa, titel, gelenkig) in ((60, 'a)  beidseitig eingespannt', False), (500, 'b)  gelenkig gelagert', True)):
+        Lp, y = 340, 120
+        xe = xa + Lp
+        s.text(xa - 30, 30, titel, 15, SCHWARZ, anchor='start', weight='bold')
+        for k in range(0, 11):
+            xx = xa + Lp * k / 10
+            s.arrow(xx, y - 42, xx, y - 6, BLAU, 1.2, head=7)
+        s.line(xa, y - 42, xe, y - 42, BLAU, 1.2)
+        s.text(xa + Lp / 2, y - 50, 'q', 16, BLAU, italic=True)
+        s.line(xa, y, xe, y, SCHWARZ, 3)
+        if gelenkig:
+            gelenklager(s, xa, y)
+            gelenklager(s, xe, y)
+        else:
+            einspannung(s, xa, y, True)
+            einspannung(s, xe, y, False)
+        y0 = y + 40
+        s.line(xa, y0, xe, y0, GRAU, 0.8)
+        P = lambda t, w: (xa + Lp * t, y0 + sw * w)
+        blase = lambda t: t * t * (1 - t) ** 2 / 24
+        herm = lambda t: t * (1 - t) / 24
+        if gelenkig:
+            polyline(s, [P(t / 100, herm(t / 100)) for t in range(101)], BLAU, 2.2, '7,4')
+            polyline(s, [P(t / 100, blase(t / 100)) for t in range(101)], ROT, 2.2, '2,3')
+            polyline(s, [P(t / 100, herm(t / 100) + blase(t / 100)) for t in range(101)], SCHWARZ, 2.8)
+            s.text(P(0.5, 0)[0], P(0.5, herm(0.5) + blase(0.5))[1] + 22, 'exakt: 5/384', 13, SCHWARZ)
+            s.text(P(0.86, 0)[0] + 4, P(0.86, herm(0.86))[1] + 22, 'Hermite: 4/384', 13, BLAU, anchor='start', halo=True)
+            s.text(P(0.5, 0)[0], P(0.5, blase(0.5))[1] + 16, 'Blase: 1/384', 13, ROT, halo=True)
+            s.text(xa + Lp / 2, 338, 'Schichtenstab 1: nur Hermite-Anteil (w zu klein)', 13, BLAU)
+        else:
+            polyline(s, [P(t / 100, 0) for t in range(101)], BLAU, 2.6, '7,4')
+            polyline(s, [P(t / 100, blase(t / 100)) for t in range(101)], SCHWARZ, 2.8)
+            s.text(P(0.5, 0)[0], P(0.5, blase(0.5))[1] + 22, 'Blase = exakt: 1/384', 13, SCHWARZ)
+            s.text(P(0.06, 0)[0], y0 - 8, 'Hermite-Anteil = 0', 13, BLAU, anchor='start')
+            s.text(xa + Lp / 2, 338, 'Schichtenstab 1: w = 0 im Element', 13, BLAU)
+        s.text(xe + 8, y0 + 5, 'w', 16, SCHWARZ, anchor='start', italic=True)
+    s.text(450, 372, fmt('Zahlen: Durchbiegung in Feldmitte in q L⁴/EI', 13), 13, GRAU)
+    s.save('blase_beispiel')
+
+
+def bild_int_punkte():
+    """Integrationspunkte nach Gauss und Lobatto für Schichtenstab 3 (4 bzw. 5 Punkte)."""
+    import numpy as np
+    s = Svg(820, 200)
+    xa, Lp = 200, 560
+    for i, (name, xs, col) in enumerate((('Gauss, 4 Punkte', None, ROT), ('Lobatto, 5 Punkte', None, BLAU))):
+        y = 60 + 80 * i
+        if i == 0:
+            t, w = np.polynomial.legendre.leggauss(4)
+        else:
+            t = np.array([-1, -math.sqrt(3 / 7), 0, math.sqrt(3 / 7), 1])
+            w = np.array([0.1, 49 / 90, 32 / 45, 49 / 90, 0.1])
+        s.text(xa - 24, y + 5, name, 14, SCHWARZ, anchor='end')
+        s.line(xa, y, xa + Lp, y, SCHWARZ, 3)
+        s.line(xa, y - 10, xa, y + 10, SCHWARZ, 1.2)
+        s.line(xa + Lp, y - 10, xa + Lp, y + 10, SCHWARZ, 1.2)
+        for tt, ww in zip(t, w):
+            x = xa + Lp * (tt + 1) / 2
+            r = 4 + 12 * math.sqrt(ww / 2)
+            s.circle(x, y, r, fill=col, stroke=col)
+            s.text(x, y + 34, f'{(tt + 1) / 2:.3f}'.replace('.', ','), 12, col)
+    s.text(xa, 188, 'ξ = 0', 12, GRAU)
+    s.text(xa + Lp, 188, 'ξ = 1', 12, GRAU)
+    s.save('int_punkte')
+
+
+def bild_schicht_material():
+    """Kennlinien: a) Beton nach EC 2 3.1.5 mit Zugast, b) Betonstahl bilinear und Zuggurt."""
+    s = Svg(960, 400)
+    # a) Beton, C30/37: f_cm = 38, E_cm = 33 000, ε_c1 = 2,16 ‰, ε_cu1 = 3,5 ‰, f_ctm = 2,9
+    ox, oy = 380, 110
+    kx, ky = 90.0, 6.4                         # Pixel je ‰ bzw. je N/mm²
+    s.arrow(ox - 3.9 * kx, oy, ox + 140, oy, SCHWARZ, 1.3, head=9)
+    s.arrow(ox, oy + 40 * ky, ox, oy - 80, SCHWARZ, 1.3, head=9)
+    s.text(ox + 138, oy - 10, 'ε', 17, SCHWARZ, anchor='end', italic=True)
+    s.text(ox - 10, oy - 70, 'σ', 17, SCHWARZ, anchor='end', italic=True)
+    fcm, Ec, ec1, ecu = 38.0, 33000.0, 2.16, 3.5
+    kk = 1.05 * Ec * ec1 / 1000 / fcm
+    pts = []
+    for i in range(0, 351):
+        e = i / 100
+        eta = e / ec1
+        sig = fcm * (kk * eta - eta * eta) / (1 + (kk - 2) * eta)
+        pts.append((ox - kx * e, oy + ky * sig))
+    polyline(s, pts, ROT, 3)
+    s.line(pts[-1][0], pts[-1][1], pts[-1][0], oy, ROT, 1.4, dash='4,3')
+    ex = ox - kx * ec1
+    s.line(ex, oy, ex, oy + ky * fcm, GRAU, 0.8, dash='4,3')
+    s.line(ox, oy + ky * fcm, ex, oy + ky * fcm, GRAU, 0.8, dash='4,3')
+    s.text(ox + 8, oy + ky * fcm + 5, fmt('−f_cm', 14), 14, SCHWARZ, anchor='start', italic=True)
+    s.text(ex, oy - 10, fmt('−ε_c1', 14), 14, SCHWARZ, italic=True)
+    s.text(pts[-1][0] - 4, oy - 10, fmt('−ε_cu1', 14), 14, SCHWARZ, anchor='end', italic=True)
+    s.text(pts[-1][0] - 6, pts[-1][1] + 40, 'Druckversagen', 12, ROT, anchor='middle')
+    # Zugast überhöht (ε 10-fach, σ 3-fach)
+    ecr = 2.9 / Ec * 1000
+    zx, zy = 10 * kx, 3 * ky
+    s.line(ox, oy, ox + zx * ecr, oy - zy * 2.9, ROT, 3)
+    s.line(ox + zx * ecr, oy - zy * 2.9, ox + zx * ecr, oy, ROT, 1.6, dash='4,3')
+    s.line(ox + zx * ecr, oy, ox + 125, oy, ROT, 3)
+    s.text(ox + zx * ecr + 6, oy - zy * 2.9 - 6, fmt('f_ctm', 14), 14, SCHWARZ, anchor='start', italic=True)
+    s.text(ox + zx * ecr + 4, oy + 22, 'Riss: σ = 0', 12, ROT, anchor='start')
+    s.text(ox + 12, oy + 44, 'Zugast überhöht', 11, GRAU, anchor='start')
+    s.text(ox - 0.3 * kx - 6, oy + 52, fmt('E_cm', 14), 14, SCHWARZ, italic=True, anchor='end')
+    s.text(20, 30, 'a)  Beton (EC 2, 3.1.5), C30/37', 15, SCHWARZ, anchor='start', weight='bold')
+    # b) Betonstahl bilinear und Zuggurt, schematisch (ε nicht maßstäblich)
+    ox, oy = 610, 340
+    achsen(s, ox, oy, 20, 320, 300, 20, xt='ε', yt='σ')
+    ey, eu = 1.0, 6.8                          # Bildmaß
+    fy, ft = 500.0, 590.0
+    kx, ky = 42.0, 0.44
+    P = lambda e, sg: (ox + kx * e, oy - ky * sg)
+    polyline(s, [P(0, 0), P(ey, fy), P(eu, ft)], SCHWARZ, 3)
+    d0 = 120.0                                 # Spannung im Riss bei ε_sm = 0 (τ_b0 s_r / Ø)
+    e1 = ey * (fy - d0) / fy
+    zg = [P(0, 0), P(0, d0), P(e1, fy)]
+    for k in range(1, 41):                     # Übergang beim Fließen im Riss
+        t = k / 40
+        e = e1 + t * (eu - 0.5 - e1)
+        blank = fy + (ft - fy) * (e - ey) / (eu - ey)
+        zg.append(P(e, blank + (1 - t) ** 2 * 40 * math.sin(math.pi * min(1, 3 * t) / 2)))
+    zg.append(P(eu - 0.5, ft))
+    polyline(s, zg, BLAU, 2.4, '7,4')
+    s.line(*P(0, fy), *P(ey, fy), GRAU, 0.8, dash='4,3')
+    s.line(*P(0, ft), *P(eu, ft), GRAU, 0.8, dash='4,3')
+    s.text(ox - 8, P(0, fy)[1] + 12, fmt('f_yk', 14), 14, SCHWARZ, anchor='end', italic=True)
+    s.text(ox - 8, P(0, ft)[1] + 2, fmt('k f_yk', 14), 14, SCHWARZ, anchor='end', italic=True)
+    s.text(ox - 8, P(0, d0)[1] + 5, fmt('τ_b0 s_r/Ø', 13), 13, BLAU, anchor='end', italic=True)
+    s.line(*P(eu, 0), *P(eu, ft), GRAU, 0.8, dash='4,3')
+    s.line(*P(ey, 0), *P(ey, fy), GRAU, 0.8, dash='4,3')
+    s.text(P(eu, 0)[0], oy + 22, fmt('ε_uk', 14), 14, SCHWARZ, italic=True)
+    s.text(P(ey, 0)[0], oy + 22, fmt('ε_y', 14), 14, SCHWARZ, italic=True)
+    s.text(P(0.62, 0)[0] + 4, P(0, 210)[1], fmt('E_s', 14), 14, SCHWARZ, anchor='start', italic=True)
+    s.text(P(2.2, 0)[0], P(0, 330)[1], 'blank: σ über ε', 13, SCHWARZ, anchor='start')
+    s.text(P(2.2, 0)[0], P(0, 330)[1] + 22, fmt('Zuggurt: σ_sr im Riss über ε_sm', 13), 13, BLAU, anchor='start')
+    s.text(470, 30, 'b)  Betonstahl, Zuggurt (schematisch)', 15, SCHWARZ, anchor='start', weight='bold')
+    s.save('schicht_material')
+
+
+def bild_zuggurt():
+    """Zuggurt zwischen zwei Rissen: Stahl- und Betonspannung entlang des Stabes."""
+    s = Svg(820, 420)
+    xa, xe = 150, 670
+    yb = 90
+    # Betonkörper mit Stab und Rissen
+    s.add(f'<rect x="{xa - 60}" y="{yb - 30}" width="{xe - xa + 120}" height="60" fill="{KNOTEN}" stroke="none"/>')
+    s.line(xa - 60, yb - 30, xe + 60, yb - 30, SCHWARZ, 1.2)
+    s.line(xa - 60, yb + 30, xe + 60, yb + 30, SCHWARZ, 1.2)
+    s.line(xa - 80, yb, xe + 80, yb, SCHWARZ, 4)
+    for x in (xa, xe):
+        s.path(f'M {x} {yb - 30} L {x - 4} {yb - 15} L {x + 3} {yb - 3} M {x + 2} {yb + 3} L {x - 3} {yb + 16} L {x + 2} {yb + 30}',
+               SCHWARZ, 2.2)
+        s.text(x, yb - 40, 'Riss', 13, SCHWARZ)
+    s.arrow(xe + 80, yb, xe + 140, yb, ROT, 2.5, head=11)
+    s.arrow(xa - 80, yb, xa - 140, yb, ROT, 2.5, head=11)
+    s.text(xe + 110, yb - 10, 'F', 16, ROT, italic=True)
+    s.dim(xa, xe, yb + 56, 'sr'.replace('sr', 's'), sub='r', ext_from=yb + 32)
+    # Stahlspannung
+    y0 = 380
+    xm = (xa + xe) / 2
+    ssr, dss = 170, 70
+    s.line(xa - 30, y0, xe + 30, y0, GRAU, 1)
+    polyline(s, [(xa, y0 - ssr), (xm, y0 - ssr + dss), (xe, y0 - ssr)], SCHWARZ, 3)
+    s.line(xa, y0 - ssr - 30, xa, y0, GRAU, 0.8, dash='4,3')
+    s.line(xe, y0 - ssr - 30, xe, y0, GRAU, 0.8, dash='4,3')
+    s.text(xa - 6, y0 - ssr + 4, fmt('σ_sr', 15), 15, SCHWARZ, anchor='end', italic=True)
+    s.line(xa, y0 - ssr + dss / 2 + 1, xe, y0 - ssr + dss / 2 + 1, BLAU, 1.6, '7,4')
+    s.text(xe + 10, y0 - ssr + dss / 2 + 6, fmt('E_s ε_sm', 15), 15, BLAU, anchor='start', italic=True)
+    s.text(xm + 70, y0 - ssr + 0.25 * dss - 12, fmt('Steigung 4 τ_b / Ø', 13), 13, SCHWARZ, anchor='start')
+    s.text(xa + 90, y0 - ssr + dss * 90 / (xm - xa) + 26, fmt('σ_s(x)', 15), 15, SCHWARZ, anchor='start', italic=True)
+    # Betonspannung
+    sc = 45
+    polyline(s, [(xa, y0), (xm, y0 - sc), (xe, y0)], ROT, 2.6)
+    s.text(xm, y0 - sc - 10, fmt('σ_c(x) ≤ f_ctm', 14), 14, ROT, italic=True)
+    s.text(xe + 10, y0 + 5, 'x', 15, GRAU, anchor='start', italic=True)
+    s.save('zuggurt')
+
+
 if __name__ == '__main__':
     bild_stab_uebersicht()
     bild_stabendgroessen()
@@ -1604,4 +1967,11 @@ if __name__ == '__main__':
     bild_boden_schicht()
     bild_boden_element()
     bild_boden_fe()
+    bild_schicht_querschnitt()
+    bild_ansatz_u()
+    bild_ansatz_w()
+    bild_blase_beispiel()
+    bild_int_punkte()
+    bild_schicht_material()
+    bild_zuggurt()
     print('SVG geschrieben')
