@@ -5288,6 +5288,38 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>z der Datei zeigt nach oben (Vorzeichen für z des Modells umdrehen, dort zeigt z nach unten)</source>
   <target>z du fichier est dirigé vers le haut (inverser le signe pour z du modèle, où z est dirigé vers le bas)</target>
 </trans-unit>
+<trans-unit id="s0acf36b734dad4d3">
+  <source>animierte Eigenform: beide Extremlagen (±Amplitude) als gestrichelte Linien</source>
+  <target>mode propre animé : les deux positions extrêmes (±amplitude) en traits pointillés</target>
+</trans-unit>
+<trans-unit id="s40f6e3a01e0a5198">
+  <source>Hüllkurve</source>
+  <target>enveloppe</target>
+</trans-unit>
+<trans-unit id="sa4a628de403407fc">
+  <source>Geschwindigkeit der animierten Eigenform: ganz links steht sie, ganz rechts schwingt sie in Echtzeit mit der Eigenfrequenz</source>
+  <target>vitesse du mode propre animé : tout à gauche il est immobile, tout à droite il oscille en temps réel à la fréquence propre</target>
+</trans-unit>
+<trans-unit id="sdb2bc3ef7dc37cf7">
+  <source>fürs Auge zu schnell, Tempo verringern</source>
+  <target>trop rapide pour l’œil, réduis la vitesse</target>
+</trans-unit>
+<trans-unit id="s5db1ce0487d87a4a">
+  <source>angehalten</source>
+  <target>à l’arrêt</target>
+</trans-unit>
+<trans-unit id="s0ccf39294638fdd9">
+  <source>fürs Auge zu schnell, verlangsamt dargestellt</source>
+  <target>trop rapide pour l’œil, affiché au ralenti</target>
+</trans-unit>
+<trans-unit id="sbc3bc48a87d0d2ae">
+  <source>verlangsamt dargestellt</source>
+  <target>affiché au ralenti</target>
+</trans-unit>
+<trans-unit id="s12273fad5a448879">
+  <source>steht</source>
+  <target>arrêt</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

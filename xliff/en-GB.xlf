@@ -5288,6 +5288,38 @@ The file is saved in the default download folder</target>
   <source>z der Datei zeigt nach oben (Vorzeichen für z des Modells umdrehen, dort zeigt z nach unten)</source>
   <target>z of the file points upwards (reverse the sign for z of the model, where z points downwards)</target>
 </trans-unit>
+<trans-unit id="s0acf36b734dad4d3">
+  <source>animierte Eigenform: beide Extremlagen (±Amplitude) als gestrichelte Linien</source>
+  <target>animated mode shape: both extreme positions (±amplitude) as dashed lines</target>
+</trans-unit>
+<trans-unit id="s40f6e3a01e0a5198">
+  <source>Hüllkurve</source>
+  <target>envelope</target>
+</trans-unit>
+<trans-unit id="sa4a628de403407fc">
+  <source>Geschwindigkeit der animierten Eigenform: ganz links steht sie, ganz rechts schwingt sie in Echtzeit mit der Eigenfrequenz</source>
+  <target>speed of the animated mode shape: at the far left it stands still, at the far right it oscillates in real time at the natural frequency</target>
+</trans-unit>
+<trans-unit id="sdb2bc3ef7dc37cf7">
+  <source>fürs Auge zu schnell, Tempo verringern</source>
+  <target>too fast for the eye, reduce the speed</target>
+</trans-unit>
+<trans-unit id="s5db1ce0487d87a4a">
+  <source>angehalten</source>
+  <target>paused</target>
+</trans-unit>
+<trans-unit id="s0ccf39294638fdd9">
+  <source>fürs Auge zu schnell, verlangsamt dargestellt</source>
+  <target>too fast for the eye, shown slowed down</target>
+</trans-unit>
+<trans-unit id="sbc3bc48a87d0d2ae">
+  <source>verlangsamt dargestellt</source>
+  <target>shown slowed down</target>
+</trans-unit>
+<trans-unit id="s12273fad5a448879">
+  <source>steht</source>
+  <target>still</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
