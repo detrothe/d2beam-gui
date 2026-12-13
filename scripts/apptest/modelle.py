@@ -1307,6 +1307,11 @@ m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=1, xi=0.0,
     boden_f={"form": "sprung", "amplitude": 100.0, "td": 1.0, "perioden": 1, "tabelle": ""}, dt=0.0002, dauer=0.03,
     tabelle_k=10, kontrollknoten="2", kontroll_richtung=1)
 m.save("t39f_schicht_zv_boden_sprung.d2beam")
+# t39g: Grafik der Eigenformen 1–4 (Nr. 3 Längsschwingung) am Kragarm L = 6 m, ein Element Schichtenstab 3 (die höheren Formen stecken fast
+#       ganz in den inneren Freiheitsgraden): gezeichnete Punkte und Maßstab (runner.mjs: apptest.eigenform_grafik)
+m, a, b, st = dyn_schicht("t39g", 6, 6.0, kragarm=True, neigv=4)
+m.d["apptest"] = {"eigenform_grafik": [1, 2, 3, 4]}
+m.save("t39g_schicht_dyn_eigenform_grafik.d2beam")
 
 # t40: Schichtenstab mit nichtlinearem Material (Stufe 4b, Weggrößenelement), Laststeigerung, Kragarm L = 3 m mit
 #   Endmoment M (überall gleich), Rechteck 30/60, 10 cm² unten bei d = 55 cm, ohne Eigengewicht, Schichtenstab 1

@@ -1476,6 +1476,63 @@ for _name, _text, _soll, _tol, _f in (
          lambda z: zv_text(z, r'max w Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s'))):
     PRUEFUNGEN.append((_name, 'Schichtenstab Dynamik: ' + _text, _soll, _tol, _f))
 
+# t39g: Grafik der Eigenformen am Kragarm L = 6 m, ein Element Schichtenstab 3 (runner.mjs: Zeilen EFG n Element x u w,
+#       gezeichnet und unskaliert, dazu ##EFG n max = Maßstab). Biegeform φ(ξ) = cosh βξ − cos βξ − σ (sinh βξ − sin βξ)
+def _efg(z, n):
+    p = [(float(r[3]), float(r[4]), float(r[5])) for r in (l.split('\t') for l in z if l.startswith('EFG\t')) if r[1] == str(n)]
+    if not p:
+        raise ValueError('EFG-Zeilen fehlen')
+    return p
+
+
+def _efg_max(z, n):
+    for l in z:
+        m = re.match(rf'##EFG {n} max = (\S+)', l)
+        if m:
+            return float(m.group(1))
+    raise ValueError('EFG max fehlt')
+
+
+def _phi_krag(bL, xi):
+    s = (math.cosh(bL) + math.cos(bL)) / (math.sinh(bL) + math.sin(bL))
+    f = lambda t: math.cosh(bL * t) - math.cos(bL * t) - s * (math.sinh(bL * t) - math.sin(bL * t))
+    return f(xi) / f(1.0)
+
+
+def _efg_mitte(n, k):          # w bzw. u (k = 1) in Stabmitte / am Ende
+    def f(z):
+        p = _efg(z, n)
+        return min(p, key=lambda q: abs(q[0] - 3.0))[k] / p[-1][k]
+    return f
+
+
+def _efg_nullstellen(n):       # Vorzeichenwechsel von w im Stab
+    def f(z):
+        w = [q[2] for q in _efg(z, n)[1:]]
+        return sum(1 for a, b in zip(w, w[1:]) if a * b < 0)
+    return f
+
+
+def _efg_massstab(n):          # größte gezeichnete Verschiebung / Maßstab der Grafik
+    def f(z):
+        return max(math.hypot(q[1], q[2]) for q in _efg(z, n)) / _efg_max(z, n)
+    return f
+
+
+_t39g = 't39g_schicht_dyn_eigenform_grafik'
+for _text, _soll, _tol, _f in (
+        ('Eigenform 1: w(L/2)/w(L) Kragarm nach Euler', _phi_krag(1.8751, 0.5), 0.002, _efg_mitte(1, 2)),
+        ('Eigenform 2: w(L/2)/w(L) Kragarm nach Euler', _phi_krag(4.6941, 0.5), 0.03, _efg_mitte(2, 2)),
+        ('Eigenform 3 (Längsschwingung): u(L/2)/u(L) = sin(π/4)', math.sin(math.pi / 4), 0.002, _efg_mitte(3, 1)),
+        ('Eigenform 2: ein Vorzeichenwechsel von w im Stab', 1, 0, _efg_nullstellen(2)),
+        ('Eigenform 4: zwei Vorzeichenwechsel von w im Stab', 2, 0, _efg_nullstellen(4)),
+        ('Eigenform 1: größte gezeichnete Verschiebung = Maßstab', 1.0, 1e-6, _efg_massstab(1)),
+        ('Eigenform 2: größte gezeichnete Verschiebung = Maßstab', 1.0, 1e-6, _efg_massstab(2)),
+        ('Eigenform 3: größte gezeichnete Verschiebung = Maßstab', 1.0, 1e-6, _efg_massstab(3)),
+        ('Eigenform 4: größte gezeichnete Verschiebung / Maßstab (Abtastung im Stab gröber)', 1.0, 0.05, _efg_massstab(4)),
+        ('f2 = 4,6941²/(2πL²) √(EI/m) [Hz]', 4.6941 ** 2 / (2 * math.pi * 36) * math.sqrt(178200 / 0.45), 0.4, _freq(1))):
+    PRUEFUNGEN.append((_t39g, 'Schichtenstab Eigenformen in der Grafik: ' + _text, _soll, _tol, _f))
+
 # t36: Hauptspannungen im Schichtenstab (runner.mjs: Zeilen HS Element x k z̄ σx τ σ1 σ2 θ1[°])
 def hs_wert(zeilen, x, k, spalte):
     for r in zeilen:

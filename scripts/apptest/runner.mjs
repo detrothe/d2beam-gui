@@ -107,6 +107,19 @@ for (const f of files) {
         (w.federn ?? []).forEach((fe) => { txt += 'ZVF' + tab + fe.name + tab + f(fe.s) + tab + f(fe.F) + tab + fe.zustand + tab + (fe.klasse || '-') + nl; });
       }
     }
+    // dynamische Eigenformen wie gezeichnet (Modell-Feld apptest.eigenform_grafik: [n, …]): Maßstab und Punkte
+    const efg = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).eigenform_grafik ?? [])};
+    if (efg.length > 0) {
+      haupt.shadowRoot.getElementById('id_panel_grafik').click();
+      await sleep(1500);
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/grafik.ts'));
+      const g = await import(url);
+      for (const n of efg) {
+        const w = g.dyn_eigenform_werte(n);
+        txt += '##EFG ' + n + ' max = ' + w.max.toExponential(8) + nl;
+        w.punkte.forEach((p) => { txt += 'EFG' + tab + n + tab + p[0] + tab + p.slice(1).map((v) => v.toExponential(8)).join(tab) + nl; });
+      }
+    }
     // Bauzustände (Modell-Feld apptest.bau_grafik: [[Kombination, Zuwachs], …]): Grafik zeichnen, Werte ausgeben
     const bau = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).bau_grafik ?? [])};
     if (bau.length > 0) {
