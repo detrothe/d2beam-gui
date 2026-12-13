@@ -11,7 +11,7 @@ import SlTabPanel from '@shoelace-style/shoelace/dist/components/tab-panel/tab-p
 import SlTabGroup from '@shoelace-style/shoelace/dist/components/tab-group/tab-group.js';
 import { set_touch_support_table } from './globals';
 import { click_pan_button_cad, init_cad, init_two_cad } from './cad';
-import { click_pan_button_grafik, click_zurueck_grafik, copy_svg, init_panel, set_artboard_hoehe, select_dyn_eigenvalue_changed, select_eigenform_tempo_changed, select_eigenvalue_changed, select_loadcase_changed } from './grafik';
+import { click_pan_button_grafik, click_zurueck_grafik, copy_svg, init_panel, set_artboard_hoehe, select_dyn_eigenvalue_changed, eigenform_tempo_input, eigenform_tempo_change, select_eigenvalue_changed, select_loadcase_changed } from './grafik';
 import { drHaupt } from '../components/dr-haupt';
 import { set_unterdrueckeKontextmenue } from '..';
 
@@ -38,7 +38,8 @@ export function init_haupt3() {
         el_select_eigenvalue?.addEventListener('change', select_eigenvalue_changed);
         const el_select_dyn_eigenvalue = shadow.getElementById('id_select_dyn_eigenvalue');
         el_select_dyn_eigenvalue?.addEventListener('change', select_dyn_eigenvalue_changed);
-        shadow.getElementById('id_select_eigenform_tempo')?.addEventListener('change', select_eigenform_tempo_changed);
+        shadow.getElementById('id_range_eigenform_tempo')?.addEventListener('input', eigenform_tempo_input);
+        shadow.getElementById('id_range_eigenform_tempo')?.addEventListener('change', eigenform_tempo_change);
         const el_zurueck_grafik = shadow.getElementById('id_button_zurueck_grafik');
         el_zurueck_grafik?.addEventListener('click', click_zurueck_grafik);
         const el_pan_button_grafik = shadow.getElementById('id_button_pan_grafik') as HTMLButtonElement;

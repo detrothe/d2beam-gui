@@ -156,11 +156,20 @@ let show_gleichgewichtSG = true;
 
 let show_dyn_eigenformen = false;
 let show_dyn_animate_eigenformen = false;
-let start_animation = false;
+let show_dyn_huellkurve = false;        // Hüllkurve ±Amplitude zur animierten Eigenform
+// Animation auf eigenem Canvas über der Grafik: die Punkte der Eigenform werden einmal je drawsystem() berechnet
+// (Pixel der Ruhelage und Pixel-Auslenkung für den Faktor 1), je Bild nur noch mit sin(...) skaliert.
+let anim_linien: number[][] = []        // je Stab [x0, z0, dx, dz, x0, z0, dx, dz, ...] in CSS-Pixeln
+let anim_canvas: HTMLCanvasElement | null = null
+let anim_maske: HTMLCanvasElement | null = null           // Hilfsbild für die überstrichene Fläche
+let anim_raf = 0
 // Animation der Eigenformen: Auslenkung sin(2π·f_Anzeige·t) nach der Uhr, nicht nach der Zahl der Bilder.
 // Kann ein Bild nicht rechtzeitig gezeichnet werden, fallen Bilder aus, die Schwingung bleibt aber zeitrichtig.
-let anim_tempo = 1.0                    // 1 = Echtzeit, 0.1 = zehnfach verlangsamt, 0 = langsam (immer 1 Hz)
-let anim_t0 = 0.0                       // Startzeit der Animation in ms
+// Tempo über einen logarithmischen Regler: links Stillstand, rechts Echtzeit. Gemerkt wird die gewählte
+// Anzeigefrequenz, damit sie beim Wechsel der Eigenform bleibt (höchstens die Eigenfrequenz).
+let anim_fa_wahl = 1.0                  // gewählte Anzeigefrequenz in Hz, 0 = Stillstand (Voreinstellung 1 Hz)
+let anim_echtzeit = false               // Regler ganz rechts
+let anim_phase = Math.PI / 2.0          // Phase der Schwingung, wird je Bild weitergezählt; Start in der Extremlage
 let anim_t_letzt = 0.0                  // Zeit des letzten Bildes in ms
 let anim_dt_mittel = 1000.0 / 60.0      // gleitendes Mittel des Bildabstands in ms
 let show_knotenmassen = false;
@@ -334,7 +343,8 @@ export function reset_controlpanel_grafik() {
 
     show_dyn_eigenformen = false;
     show_dyn_animate_eigenformen = false;
-    start_animation = false;
+    show_dyn_huellkurve = false;
+    anim_stoppen();
     tempo_auswahl_zeigen();
     show_knotenmassen = false;
     show_kurve = true;
@@ -365,7 +375,7 @@ export function select_loadcase_changed() {
             draw_huelle = -1
             huelle_lfs_gew = null
         }
-        if (!show_dyn_animate_eigenformen) drawsystem();
+        drawsystem();
     }
 }
 
@@ -380,7 +390,7 @@ export function select_eigenvalue_changed() {
         const el_select_eigenvalue = shadow.getElementById("id_select_eigenvalue") as HTMLSelectElement
         //console.log("option", el_select_eigenvalue.value)
         draw_eigenform = Number(el_select_eigenvalue.value)
-        if (!show_dyn_animate_eigenformen) drawsystem();
+        drawsystem();
     }
 }
 
@@ -394,12 +404,9 @@ export function select_dyn_eigenvalue_changed() {
     if (shadow) {
         const el_select_dyn_eigenvalue = shadow.getElementById("id_select_dyn_eigenvalue") as HTMLSelectElement
         //console.log("option", el_select_eigenvalue.value)
-        const jetzt = performance.now()
-        const phase = anzeige_frequenz() * (jetzt - anim_t0)       // Phase erhalten, die Form springt nicht
         draw_dyn_eigenform = Number(el_select_dyn_eigenvalue.value)
-        const fa = anzeige_frequenz()
-        if (fa > 0.0) anim_t0 = jetzt - phase / fa
-        if (!show_dyn_animate_eigenformen) drawsystem();
+        regler_setzen()
+        drawsystem();
     }
 }
 
@@ -1248,8 +1255,7 @@ const FARBE_DRUCK = '#dc0000'
 function draw_spannungen_grafik() {
     show_spannungen = draw_sg.S
     if (show_spannungen) { show_momentenlinien = false; show_querkraftlinien = false; show_normalkraftlinien = false }
-    if (show_dyn_animate_eigenformen) return;
-    else if (!draw_group) drawsystem();
+    if (!draw_group) drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -2826,6 +2832,7 @@ export function drawsystem(svg_id = 'artboard') {
     needMouseMoveForInfo = false
     werte.length = 0
     index_werte = 0
+    if (svg_id === 'artboard') anim_linien = []
 
 
     // var params = {
@@ -3532,7 +3539,9 @@ export function drawsystem(svg_id = 'artboard') {
 
             scalefactor *= scaleFactor_panel
 
-            if (show_dyn_animate_eigenformen) scalefactor *= animate_faktor()   // Schwingung in Echtzeit (bzw. verlangsamt)
+            // animiert: Linien zeichnet anim_bild() auf dem Canvas darüber, hier nur Punkte sammeln (und Hüllkurve)
+            const animiert = show_dyn_animate_eigenformen && svg_id === 'artboard'
+            let hx1 = 0.0, hz1 = 0.0, hx2 = 0.0, hz2 = 0.0
 
             //console.log("scalefaktor", scalefactor, slmax)
             //console.log("draw_dyn_eigenform", draw_dyn_eigenform)
@@ -3542,6 +3551,8 @@ export function drawsystem(svg_id = 'artboard') {
                 if (!stab[ielem].isActive || !element[ielem].isActive) continue      // Dynamik: System am Ende der Kette (Stufe 6b)
 
                 maxU = 0.0
+                const pkt: number[] = []
+                if (animiert) anim_linien.push(pkt)
 
                 x1 = Math.round(tr.xPix(element[ielem].x1));
                 z1 = Math.round(tr.zPix(element[ielem].z1));
@@ -3590,8 +3601,22 @@ export function drawsystem(svg_id = 'artboard') {
                     xx2 = element[ielem].x1 + x * element[ielem].cosinus + uG * scalefactor
                     zz2 = element[ielem].z1 + x * element[ielem].sinus + wG * scalefactor
                     xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
+                    const x0 = tr.xPix(element[ielem].x1 + x * element[ielem].cosinus)
+                    const z0 = tr.zPix(element[ielem].z1 + x * element[ielem].sinus)
                     //console.log("x+x", x1, x * element[ielem].cosinus, z1, x * element[ielem].sinus)
-                    if (i > 0) {
+                    if (animiert) {
+                        pkt.push(x0, z0, xx2 - x0, zz2 - z0)
+                        if (show_dyn_huellkurve) {          // beide Extremlagen dünn gestrichelt
+                            const ux = xx2 - x0, uz = zz2 - z0
+                            if (i > 0) {
+                                for (const [a1, b1, a2, b2] of [[hx1, hz1, x0 + ux, z0 + uz], [hx2, hz2, x0 - ux, z0 - uz]]) {
+                                    const l = two.makeLine(a1, b1, a2, b2)
+                                    l.stroke = '#888888'; l.linewidth = 1.5; l.dashes = [6, 4]
+                                }
+                            }
+                            hx1 = x0 + ux; hz1 = z0 + uz; hx2 = x0 - ux; hz2 = z0 - uz
+                        }
+                    } else if (i > 0) {
                         //console.log("line", xx1, zz1, xx2, zz2)
                         let line = two.makeLine(xx1, zz1, xx2, zz2);
                         line.linewidth = 5;
@@ -3603,8 +3628,8 @@ export function drawsystem(svg_id = 'artboard') {
                         maxU = dispG
                         x_max = xx2
                         z_max = zz2
-                        xmem = tr.xPix(element[ielem].x1 + x * element[ielem].cosinus)
-                        zmem = tr.zPix(element[ielem].z1 + x * element[ielem].sinus)
+                        xmem = x0
+                        zmem = z0
                     }
 
                     x = x + dx
@@ -4598,17 +4623,10 @@ export function drawsystem(svg_id = 'artboard') {
 
     // Don’t forget to tell two to draw everything to the screen
 
-    if (show_dyn_animate_eigenformen) {
-
-        if (start_animation) {
-            start_animation = false;
-            two.unbind('update')
-            two.bind('update', draw_dyn_eigenformen);
-
-            two.play();
-        }
-    } else {
-        two.update();
+    two.update();
+    if (svg_id === 'artboard') {
+        if (show_dyn_animate_eigenformen && anim_linien.length > 0) anim_starten()
+        else anim_stoppen()
     }
     // if (svg_id === 'artboard') {
     //     if (needMouseMoveForInfo) {
@@ -4653,211 +4671,260 @@ export function drawsystem(svg_id = 'artboard') {
 
 
 //--------------------------------------------------------------------------------------------------------
-function draw_dyn_eigenformen(_frameCount: any, _timeDelta: any) {
-    //----------------------------------------------------------------------------------------------------
-
-    //console.log("frameCount", frameCount, timeDelta)
-    if (show_dyn_eigenformen && (maxValue_dyn_eigenform[draw_dyn_eigenform - 1] > 0.0)) {
-
-        two.clear();
-
-        let xx1, xx2, zz1, zz2
-        let dx: number, x: number, eta: number, sl: number, nenner: number
-        let Nu: number[] = new Array(2), Nw: number[] = new Array(4)
-
-        let u = 0.0, w = 0.0, uG: number, wG: number
-        let edispL: number[] = new Array(6)
-        let ikomb = draw_lastfall
-        let maxU = 0.0, x_max = 0.0, z_max = 0.0, dispG: number
-        let xmem = 0.0, zmem = 0.0
-
-
-        let scalefactor = 0.1 * slmax / maxValue_dyn_eigenform[draw_dyn_eigenform - 1]    //maxValue_komb[iLastfall - 1].disp
-
-        scalefactor *= scaleFactor_panel
-
-        if (show_dyn_animate_eigenformen) scalefactor *= animate_faktor()   // Schwingung in Echtzeit (bzw. verlangsamt)
-
-        //console.log("scalefaktor", scalefactor, slmax)
-        //console.log("draw_dyn_eigenform", draw_dyn_eigenform)
-
-        if (show_systemlinien) {
-            for (let ielem = 0; ielem < nelem; ielem++) {
-
-                if (!stab[ielem].isActive || !element[ielem].isActive) continue
-
-                let x1 = Math.round(tr.xPix(stab[ielem].x1));
-                let z1 = Math.round(tr.zPix(stab[ielem].z1));
-                let x2 = Math.round(tr.xPix(stab[ielem].x2));
-                let z2 = Math.round(tr.zPix(stab[ielem].z2));
-
-                //console.log("STAB x,z", x1, x2, z1, z2)
-                let line = two.makeLine(x1, z1, x2, z2);
-                line.linewidth = 2 / devicePixelRatio;
-                line.stroke = '#aaaaaa';
-            }
-        }
-
-        draw_lager(two, false);
-
-        for (let ielem = 0; ielem < nelem; ielem++) {
-
-            if (!stab[ielem].isActive) continue
-
-            maxU = 0.0
-
-            // let x1 = Math.round(tr.xPix(element[ielem].x1));
-            // let z1 = Math.round(tr.zPix(element[ielem].z1));
-            // let x2 = Math.round(tr.xPix(element[ielem].x2));
-            // let z2 = Math.round(tr.zPix(element[ielem].z2));
-
-            element[ielem].get_edispL_dyn_eigenform(edispL, draw_dyn_eigenform - 1)
-
-            dx = element[ielem].sl / nelTeilungen
-            eta = element[ielem].eta
-            sl = element[ielem].sl
-            nenner = sl ** 3 + 12 * eta * sl
-
-            x = 0.0; xx2 = 0.0; zz2 = 0.0
-            for (let i = 0; i <= nelTeilungen; i++) {
-                if (System === 0) {
-                    if (biegestab(stab[ielem].elTyp)) {
-                        Nu[0] = (1.0 - x / sl);
-                        Nu[1] = x / sl
-                        Nw[0] = (2 * x ** 3 - 3 * sl * x ** 2 - 12 * eta * x + sl ** 3 + 12 * eta * sl) / nenner;
-                        Nw[1] = -((sl * x ** 3 + (-2 * sl ** 2 - 6 * eta) * x ** 2 + (sl ** 3 + 6 * eta * sl) * x) / nenner);
-                        Nw[2] = -((2 * x ** 3 - 3 * sl * x ** 2 - 12 * eta * x) / nenner);
-                        Nw[3] = -((sl * x ** 3 + (6 * eta - sl ** 2) * x ** 2 - 6 * eta * sl * x) / nenner);
-                        u = Nu[0] * edispL[0] + Nu[1] * edispL[3]
-                        w = Nw[0] * edispL[1] + Nw[1] * edispL[2] + Nw[2] * edispL[4] + Nw[3] * edispL[5];
-                        const uw = element[ielem].uw_lokal(edispL, x); if (uw) [u, w] = uw     // Schichtenstab: mit inneren FG
-                    } else if (stab[ielem].elTyp > 0 && stab[ielem].elTyp < 4) {
-                        Nu[0] = (1.0 - x / sl);
-                        Nu[1] = x / sl
-                        u = Nu[0] * edispL[0] + Nu[1] * edispL[2]
-                        w = Nu[0] * edispL[1] + Nu[1] * edispL[3]
-                    }
-                } else {
-                    Nu[0] = (1.0 - x / sl);
-                    Nu[1] = x / sl
-                    u = Nu[0] * edispL[0] + Nu[1] * edispL[2]
-                    w = Nu[0] * edispL[1] + Nu[1] * edispL[3]
-                }
-                uG = element[ielem].cosinus * u - element[ielem].sinus * w
-                wG = element[ielem].sinus * u + element[ielem].cosinus * w
-
-                //console.log("x, w", x, uG, wG, tr.xPix(uG * scalefactor), tr.zPix(wG * scalefactor))
-                xx1 = xx2; zz1 = zz2;
-                xx2 = element[ielem].x1 + x * element[ielem].cosinus + uG * scalefactor
-                zz2 = element[ielem].z1 + x * element[ielem].sinus + wG * scalefactor
-                xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
-                //console.log("x+x", x1, x * element[ielem].cosinus, z1, x * element[ielem].sinus)
-                if (i > 0) {
-                    //console.log("line", xx1, zz1, xx2, zz2)
-                    let line = two.makeLine(xx1, zz1, xx2, zz2);
-                    line.linewidth = 5;
-                }
-
-                dispG = Math.sqrt(uG * uG + wG * wG)
-
-                if (dispG > maxU) {
-                    maxU = dispG
-                    x_max = xx2
-                    z_max = zz2
-                    xmem = tr.xPix(element[ielem].x1 + x * element[ielem].cosinus)
-                    zmem = tr.zPix(element[ielem].z1 + x * element[ielem].sinus)
-                }
-
-                x = x + dx
-            }
-
-            if (show_labels && maxU > 0.0) {
-
-                const pfeil = two.makeArrow(xmem, zmem, x_max, z_max, 10)
-                pfeil.stroke = '#D3D3D3'
-
-                const str = myFormat(maxU, 1, 2)
-                const txt = two.makeText(str, x_max, z_max, style_txt)
-                txt.alignment = 'left'
-                txt.baseline = 'top'
-
-            }
-
-        }
-
-        const [x_min, , , z_max_w] = tr.getMinMax();
-        const rand = tr.World0(30)
-        draw_frequenz_text(tr.xPix(x_min + 2 * rand), tr.zPix(z_max_w - rand / devicePixelRatio))
-    }
-
-}
-
-//--------------------------------------------------------------------------------------------------------
 function anzeige_frequenz(): number {
     //----------------------------------------------------------------------------------------------------
     // Frequenz, mit der die Eigenform auf dem Bildschirm schwingt
     const f = dyn_omega[draw_dyn_eigenform - 1] / 2.0 / Math.PI
-    return anim_tempo > 0.0 ? f * anim_tempo : 1.0
+    if (!(f > 0.0)) return 0.0
+    return anim_echtzeit ? f : Math.min(anim_fa_wahl, f)
 }
 
 //--------------------------------------------------------------------------------------------------------
-function animate_faktor(): number {
+function anim_starten() {
     //----------------------------------------------------------------------------------------------------
-    // Auslenkung zur aktuellen Uhrzeit; nebenbei wird der Bildabstand gemessen
-    const jetzt = performance.now()
+    if (anim_raf === 0) anim_raf = requestAnimationFrame(anim_bild)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function anim_stoppen() {
+    //----------------------------------------------------------------------------------------------------
+    if (anim_raf !== 0) cancelAnimationFrame(anim_raf)
+    anim_raf = 0
+    anim_t_letzt = 0.0
+    if (anim_canvas) anim_canvas.getContext('2d')?.clearRect(0, 0, anim_canvas.width, anim_canvas.height)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function anim_ueberlagerung(): HTMLCanvasElement | null {
+    //----------------------------------------------------------------------------------------------------
+    // eigener Canvas genau über dem Canvas von two.js, ohne Mausereignisse
+    const basis = two?.renderer?.domElement as HTMLCanvasElement | undefined
+    const eltern = basis?.parentElement
+    if (!basis || !eltern || basis.tagName !== 'CANVAS') return null
+    if (!anim_canvas || anim_canvas.parentElement !== eltern) {
+        anim_canvas?.remove()
+        anim_canvas = document.createElement('canvas')
+        anim_canvas.style.position = 'absolute'
+        anim_canvas.style.pointerEvents = 'none'
+        eltern.appendChild(anim_canvas)
+    }
+    if (getComputedStyle(eltern).position === 'static') eltern.style.position = 'relative'
+    const c = anim_canvas
+    c.style.left = basis.offsetLeft + 'px'
+    c.style.top = basis.offsetTop + 'px'
+    c.style.width = basis.clientWidth + 'px'
+    c.style.height = basis.clientHeight + 'px'
+    if (c.width !== basis.width) c.width = basis.width
+    if (c.height !== basis.height) c.height = basis.height
+    return c
+}
+
+//--------------------------------------------------------------------------------------------------------
+function sin_bereich(p1: number, p2: number): [number, number] {
+    //----------------------------------------------------------------------------------------------------
+    // kleinster und größter Wert von sin(p) für p1 <= p <= p2
+    if (p2 - p1 >= 2.0 * Math.PI) return [-1.0, 1.0]
+    const s1 = Math.sin(p1), s2 = Math.sin(p2)
+    let lo = Math.min(s1, s2), hi = Math.max(s1, s2)
+    const zpi = 2.0 * Math.PI
+    if (Math.PI / 2.0 + zpi * Math.ceil((p1 - Math.PI / 2.0) / zpi) <= p2) hi = 1.0
+    if (1.5 * Math.PI + zpi * Math.ceil((p1 - 1.5 * Math.PI) / zpi) <= p2) lo = -1.0
+    return [lo, hi]
+}
+
+//--------------------------------------------------------------------------------------------------------
+function anim_bild(jetzt: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Ein Bild der schwingenden Eigenform. Alle Punkte bewegen sich mit demselben Faktor sin(2π·f·t), deshalb
+    // ist die in der Bildzeit überstrichene Fläche genau der Bereich zwischen den Formen zum kleinsten und
+    // größten Faktor in diesem Zeitraum. Diese Fläche wird hellgrau gefüllt (Bewegungsunschärfe ohne
+    // Streifen), darüber die aktuelle Lage als Linie. Langsam: nur die Linie, schnell: ein Band zwischen den
+    // Extremlagen mit Knoten, die Linie wird dann blasser.
+    anim_raf = 0
+    if (!show_dyn_animate_eigenformen || anim_linien.length === 0) { anim_stoppen(); return }
+    anim_raf = requestAnimationFrame(anim_bild)
+    const w = 2.0 * Math.PI * anzeige_frequenz() / 1000.0     // rad/ms
     if (anim_t_letzt > 0.0) {
         const dt = jetzt - anim_t_letzt
         if (dt > 0.0 && dt < 1000.0) anim_dt_mittel = 0.9 * anim_dt_mittel + 0.1 * dt
+        // Phase weiterzählen; nach langer Pause (Tab im Hintergrund) nicht springen
+        if (dt > 0.0) anim_phase = (anim_phase + w * Math.min(dt, 100.0)) % (2.0 * Math.PI)
     }
     anim_t_letzt = jetzt
-    return Math.sin(2.0 * Math.PI * anzeige_frequenz() * (jetzt - anim_t0) / 1000.0)
+    const c = anim_ueberlagerung()
+    if (!c || c.clientWidth === 0) return                     // Grafik nicht sichtbar
+    const ctx = c.getContext('2d')
+    if (!ctx) return
+    const r = c.width / c.clientWidth
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, c.width, c.height)
+    ctx.setTransform(r, 0, 0, r, 0, 0)
+
+    const phi = anim_phase
+    const [lo, hi] = sin_bereich(phi - w * anim_dt_mittel, phi)
+    const f = Math.sin(phi)
+
+    if (hi - lo > 0.02) {                                     // überstrichene Fläche
+        // Jeder Stab einzeln deckend in ein Hilfsbild, dann das Ganze einmal halbtransparent darüber. So gibt es
+        // weder Löcher (gegenläufige Flächen in einem Pfad heben sich auf) noch dunklere Überlappungen.
+        if (!anim_maske) anim_maske = document.createElement('canvas')
+        const m = anim_maske
+        if (m.width !== c.width) m.width = c.width
+        if (m.height !== c.height) m.height = c.height
+        const mc = m.getContext('2d')
+        if (mc) {
+            mc.setTransform(1, 0, 0, 1, 0, 0)
+            mc.clearRect(0, 0, m.width, m.height)
+            mc.setTransform(r, 0, 0, r, 0, 0)
+            mc.fillStyle = '#000000'
+            for (const p of anim_linien) {
+                mc.beginPath()
+                for (let i = 0; i < p.length; i += 4) {
+                    const x = p[i] + hi * p[i + 2], z = p[i + 1] + hi * p[i + 3]
+                    if (i === 0) mc.moveTo(x, z); else mc.lineTo(x, z)
+                }
+                for (let i = p.length - 4; i >= 0; i -= 4) mc.lineTo(p[i] + lo * p[i + 2], p[i + 1] + lo * p[i + 3])
+                mc.closePath()
+                mc.fill()
+            }
+            ctx.setTransform(1, 0, 0, 1, 0, 0)
+            ctx.globalAlpha = 0.10
+            ctx.drawImage(m, 0, 0)
+            ctx.globalAlpha = 1.0
+            ctx.setTransform(r, 0, 0, r, 0, 0)
+        }
+    }
+
+    ctx.strokeStyle = '#000000'
+    ctx.lineWidth = 4
+    ctx.lineJoin = 'round'
+    ctx.lineCap = 'round'
+    // Überstreicht die Form in einer Bildzeit mehr als etwa eine halbe Schwingung, kann die Linie der Bewegung
+    // nicht mehr folgen: sie träfe nur noch wenige Lagen (Stroboskop) und wird deshalb ausgeblendet.
+    const deckung = Math.max(0.0, Math.min(1.0, 1.0 - (hi - lo - 0.5)))
+    if (deckung < 1.0) {                                      // statt dessen die Extremlagen als feste Umrisse
+        ctx.strokeStyle = '#555555'
+        ctx.lineWidth = 2
+        ctx.lineJoin = 'round'
+        ctx.globalAlpha = 1.0 - deckung
+        ctx.beginPath()
+        for (const g of [1.0, -1.0]) {
+            for (const p of anim_linien) {
+                for (let i = 0; i < p.length; i += 4) {
+                    const x = p[i] + g * p[i + 2], z = p[i + 1] + g * p[i + 3]
+                    if (i === 0) ctx.moveTo(x, z); else ctx.lineTo(x, z)
+                }
+            }
+        }
+        ctx.stroke()
+        ctx.globalAlpha = 1.0
+    }
+    if (deckung <= 0.0) return
+    ctx.globalAlpha = deckung
+    ctx.beginPath()
+    for (const p of anim_linien) {
+        for (let i = 0; i < p.length; i += 4) {
+            const x = p[i] + f * p[i + 2], z = p[i + 1] + f * p[i + 3]
+            if (i === 0) ctx.moveTo(x, z); else ctx.lineTo(x, z)
+        }
+    }
+    ctx.stroke()
+    ctx.globalAlpha = 1.0
 }
 
 //--------------------------------------------------------------------------------------------------------
 function draw_frequenz_text(x: number, z: number) {
     //----------------------------------------------------------------------------------------------------
-    // Frequenz der Eigenform; bei der Animation dazu die Anzeigefrequenz und ein Hinweis, wenn die Bildrate
-    // für die Schwingung nicht reicht (weniger als 8 Bilder je Schwingung: die Bewegung wirkt ruckelig, langsamer
-    // oder sogar rückwärts, Stroboskopeffekt)
+    // Frequenz der Eigenform; bei der Animation dazu ein Hinweis, ob sie fürs Auge zu schnell ist
     const f = dyn_omega[draw_dyn_eigenform - 1] / 2.0 / Math.PI
     let text = msg('Frequenz') + ' f = ' + myFormat(f, 2, 2) + ' Hz'
-    let warnung = ''
     if (show_dyn_animate_eigenformen) {
         const fa = anzeige_frequenz()
-        const bilder = 1000.0 / anim_dt_mittel
-        if (anim_tempo !== 1.0) text += ', ' + msg('Anzeige') + ' ' + myFormat(fa, 2, 2) + ' Hz'
-        if (bilder < 8.0 * fa) warnung = msg('zu schnell für') + ' ' + Math.round(bilder) + ' ' + msg('Bilder/s, langsamer wählen')
+        if (fa > 10.0) text += ' – ' + msg('fürs Auge zu schnell, Tempo verringern')
+        else if (fa <= 0.0) text += ' – ' + msg('angehalten')
+        else if (fa < 0.999 * f) text += ' – ' + (f > 10.0 ? msg('fürs Auge zu schnell, verlangsamt dargestellt') : msg('verlangsamt dargestellt'))
     }
     const txt = two.makeText(text, x, z, style_txt);
     txt.fill = '#000000'
     txt.baseline = 'bottom'
     txt.alignment = 'left'
-    if (warnung) {
-        const tw = two.makeText(warnung, x, z + 1.3 * style_txt.size, style_txt);
-        tw.fill = '#cc0000'
-        tw.baseline = 'bottom'
-        tw.alignment = 'left'
+}
+
+//--------------------------------------------------------------------------------------------------------
+function tempo_regler(): [HTMLInputElement | null, HTMLElement | null, HTMLElement | null] {
+    //----------------------------------------------------------------------------------------------------
+    const sr = document.getElementById('id_haupt')?.shadowRoot
+    return [sr?.getElementById('id_range_eigenform_tempo') as HTMLInputElement | null,
+    sr?.getElementById('id_text_eigenform_tempo') ?? null, sr?.getElementById('id_div_eigenform_tempo') ?? null]
+}
+
+//--------------------------------------------------------------------------------------------------------
+function regler_fmin(f: number): number {
+    //----------------------------------------------------------------------------------------------------
+    // Anzeigefrequenz knapp rechts vom Stillstand; der Regler überstreicht logarithmisch fmin ... f
+    return Math.min(0.1, f / 10.0)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function regler_text() {
+    //----------------------------------------------------------------------------------------------------
+    const [, txt] = tempo_regler()
+    if (!txt) return
+    const f = dyn_omega[draw_dyn_eigenform - 1] / 2.0 / Math.PI
+    const fa = anzeige_frequenz()
+    if (fa <= 0.0) txt.textContent = msg('steht')
+    else if (fa >= 0.999 * f) txt.textContent = msg('Echtzeit')
+    else txt.textContent = myFormat(fa, fa < 1.0 ? 2 : 1, fa < 1.0 ? 2 : 1) + ' Hz'
+}
+
+//--------------------------------------------------------------------------------------------------------
+function regler_setzen() {
+    //----------------------------------------------------------------------------------------------------
+    // Reglerstellung aus der gewählten Anzeigefrequenz (nach Wechsel der Eigenform oder beim Einblenden)
+    const [el] = tempo_regler()
+    if (!el) return
+    const f = dyn_omega[draw_dyn_eigenform - 1] / 2.0 / Math.PI
+    const fa = anzeige_frequenz()
+    let v = 0
+    if (f > 0.0 && fa > 0.0) {
+        const fmin = regler_fmin(f)
+        v = fa >= 0.999 * f ? 1000 : Math.round(1000.0 * Math.log(fa / fmin) / Math.log(f / fmin))
+        v = Math.max(1, Math.min(1000, v))
     }
+    el.value = String(v)
+    regler_text()
 }
 
 //--------------------------------------------------------------------------------------------------------
 function tempo_auswahl_zeigen() {
     //----------------------------------------------------------------------------------------------------
-    const el = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_select_eigenform_tempo') as HTMLSelectElement | null
-    if (el) el.style.display = show_dyn_animate_eigenformen ? 'block' : 'none'
+    const [, , div] = tempo_regler()
+    if (div) div.style.display = show_dyn_animate_eigenformen ? 'flex' : 'none'
+    if (show_dyn_animate_eigenformen) regler_setzen()
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function select_eigenform_tempo_changed(ev: Event) {
+export function eigenform_tempo_input(ev: Event) {
     //----------------------------------------------------------------------------------------------------
-    // Phase beim Umschalten erhalten, damit die Form nicht springt
-    const jetzt = performance.now()
-    const phase = anzeige_frequenz() * (jetzt - anim_t0)
-    anim_tempo = Number((ev.target as HTMLSelectElement).value)
-    const fa = anzeige_frequenz()
-    anim_t0 = fa > 0.0 ? jetzt - phase / fa : jetzt
+    // Regler bewegt: Anzeigefrequenz logarithmisch zwischen fmin und der Eigenfrequenz, 0 = Stillstand.
+    // Die Phase wird je Bild weitergezählt, die Form springt deshalb beim Verschieben nicht.
+    const v = Number((ev.target as HTMLInputElement).value)
+    const f = dyn_omega[draw_dyn_eigenform - 1] / 2.0 / Math.PI
+    anim_echtzeit = v >= 1000
+    if (v <= 0) anim_fa_wahl = 0.0
+    else if (!anim_echtzeit && f > 0.0) {
+        const fmin = regler_fmin(f)
+        anim_fa_wahl = fmin * Math.pow(f / fmin, v / 1000.0)
+    }
+    regler_text()
 }
 
+//--------------------------------------------------------------------------------------------------------
+export function eigenform_tempo_change(ev: Event) {
+    //----------------------------------------------------------------------------------------------------
+    eigenform_tempo_input(ev)
+    drawsystem()                                              // Hinweistext unten links erneuern
+}
 
 //--------------------------------------------------------------------------------------------------------
 function zv_massstab_u(): number {
@@ -7377,7 +7444,7 @@ function draw_label_grafik() {
     //console.log("in draw_label_grafik");
     show_labels = !show_labels;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 //--------------------------------------------------------------------------------------------------------
 function draw_systemlinien_grafik() {
@@ -7388,7 +7455,7 @@ function draw_systemlinien_grafik() {
 
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7400,7 +7467,7 @@ function draw_verformungen_grafik() {
 
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7415,8 +7482,7 @@ function draw_momentenlinien_grafik() {
     show_querkraftlinien = false;
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (show_dyn_animate_eigenformen) return;
-    else if (!draw_group) drawsystem();
+    if (!draw_group) drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7431,8 +7497,7 @@ function draw_querkraftlinien_grafik() {
     show_momentenlinien = false;
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (show_dyn_animate_eigenformen) return;
-    else if (!draw_group) drawsystem();
+    if (!draw_group) drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7447,8 +7512,7 @@ function draw_normalkraftlinien_grafik() {
     show_momentenlinien = false;
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (show_dyn_animate_eigenformen) return;
-    else if (!draw_group) drawsystem();
+    if (!draw_group) drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7460,7 +7524,7 @@ function draw_eigenformen_grafik() {
 
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7472,7 +7536,7 @@ function draw_schiefstellung_grafik() {
 
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 //--------------------------------------------------------------------------------------------------------
 function draw_stabvorverformung_grafik() {
@@ -7483,7 +7547,7 @@ function draw_stabvorverformung_grafik() {
 
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7507,13 +7571,13 @@ function draw_lagerkraefte_grafik() {
 
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
 function draw_alle_flaechen_grafik() {
     show_alle_flaechen = !show_alle_flaechen;
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7525,7 +7589,7 @@ function draw_umriss_grafik() {
 
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7537,7 +7601,7 @@ function draw_gesamtverformung_grafik() {
 
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7549,7 +7613,7 @@ function draw_gleichgewicht_SG_grafik() {
 
     //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 
@@ -7770,7 +7834,7 @@ function scale_factor() {
 
     scaleFactor_panel = get_scale_factor();
     //console.log("stressFactor=", scaleFactor_panel)
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 //--------------------------------------------------------------------------------------------------------
 function reset_grafik() {
@@ -7817,8 +7881,7 @@ function draw_dyn_animate_eigenformen_grafik() {
 
     //console.log("in draw_dyn_animate_eigenformen_grafik");
     show_dyn_animate_eigenformen = !show_dyn_animate_eigenformen;
-    anim_t0 = performance.now(); anim_t_letzt = 0.0; anim_dt_mittel = 1000.0 / 60.0
-    if (show_dyn_animate_eigenformen) start_animation = true;
+    anim_phase = Math.PI / 2.0; anim_t_letzt = 0.0; anim_dt_mittel = 1000.0 / 60.0
     tempo_auswahl_zeigen()
 
     if (two) two.unbind('update')
@@ -7826,24 +7889,31 @@ function draw_dyn_animate_eigenformen_grafik() {
 }
 
 //--------------------------------------------------------------------------------------------------------
+function draw_dyn_huellkurve_grafik() {
+    //----------------------------------------------------------------------------------------------------
+    show_dyn_huellkurve = !show_dyn_huellkurve
+    drawsystem();
+}
+
+//--------------------------------------------------------------------------------------------------------
 function draw_zv_huellkurven_grafik() {
     //----------------------------------------------------------------------------------------------------
     zv_huellkurven = !zv_huellkurven
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
 function draw_bau_zuwachs_grafik() {
     //----------------------------------------------------------------------------------------------------
     bau_zuwachs = !bau_zuwachs
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
 function draw_zv_absolut_grafik() {
     //----------------------------------------------------------------------------------------------------
     zv_absolut = !zv_absolut
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7853,7 +7923,7 @@ function draw_knotenmassen_grafik() {
     //console.log("in draw_knotenmassen_grafik");
     show_knotenmassen = !show_knotenmassen;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7863,7 +7933,7 @@ function draw_bodenpressung_grafik() {
     //console.log("in draw_bodenpressung_grafik");
     show_bodenpressung = !show_bodenpressung;
 
-    if (!show_dyn_animate_eigenformen) drawsystem();
+    drawsystem();
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -7871,13 +7941,16 @@ export function reset_dyn_eigenformen() {
 
     show_dyn_eigenformen = false;
     show_dyn_animate_eigenformen = false;
+    show_dyn_huellkurve = false;
     reset_panel_dyn_eigenformen();
+    anim_stoppen();
     tempo_auswahl_zeigen();
 
 }
 //---------------------------------------------------------------------------------- a d d E v e n t L i s t e n e r
 
 window.addEventListener('draw_label_grafik', draw_label_grafik);
+window.addEventListener('draw_dyn_huellkurve_grafik', draw_dyn_huellkurve_grafik);
 window.addEventListener('draw_systemlinien_grafik', draw_systemlinien_grafik);
 window.addEventListener('draw_verformungen_grafik', draw_verformungen_grafik);
 window.addEventListener('draw_eigenformen_grafik', draw_eigenformen_grafik);

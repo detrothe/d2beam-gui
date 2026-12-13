@@ -349,6 +349,11 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_animate_eigenformen" @sl-change="${this._checkbox_animate_eigenformen}"></sl-checkbox>
             </div>
 
+            <div class="item1 zeile_dynamik" title="${msg('animierte Eigenform: beide Extremlagen (±Amplitude) als gestrichelte Linien')}">${msg('Hüllkurve')}</div>
+            <div class="zeile_dynamik">
+               <sl-checkbox id="id_huellkurve_eigenform" @sl-change="${this._checkbox_huellkurve_eigenform}"></sl-checkbox>
+            </div>
+
             <div class="item1 zeile_dynamik" title="${msg('Zeitverlauf mit Bodenverschiebung aus der Aufzeichnung: System um u_g(t) verschoben zeichnen')}">${msg('Bewegung absolut')}</div>
             <div class="zeile_dynamik">
                <sl-checkbox id="id_zv_absolut" @sl-change="${this._checkbox_zv_absolut}"></sl-checkbox>
@@ -696,6 +701,10 @@ export class drControlPanel extends LitElement {
         }
     }
 
+    _checkbox_huellkurve_eigenform() {
+        window.dispatchEvent(new Event("draw_dyn_huellkurve_grafik"));
+    }
+
     _checkbox_knotenmassen() {
         let el = this.shadowRoot?.getElementById('id_knotenmassen') as SlCheckbox;
         if (el) {
@@ -890,6 +899,8 @@ export class drControlPanel extends LitElement {
         el.removeAttribute('checked')
         el = this.shadowRoot?.getElementById('id_animate_eigenformen') as SlCheckbox;
         el.removeAttribute('checked')
+        el = this.shadowRoot?.getElementById('id_huellkurve_eigenform') as SlCheckbox;
+        el.removeAttribute('checked')
     }
 
     resetControllers() {
@@ -908,6 +919,8 @@ export class drControlPanel extends LitElement {
         el = this.shadowRoot?.getElementById('id_eigenformen') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_animate_eigenformen') as SlCheckbox;
+        el.checked = false;
+        el = this.shadowRoot?.getElementById('id_huellkurve_eigenform') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_knotenmassen') as SlCheckbox;
         el.checked = false;

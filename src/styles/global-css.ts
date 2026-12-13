@@ -345,8 +345,7 @@ export const global_css = css`
    }
 
    #id_select_eigenvalue,
-   #id_select_dyn_eigenvalue,
-   #id_select_eigenform_tempo {
+   #id_select_dyn_eigenvalue {
       font-size: 1rem;
       width: 9.375rem;
       max-width: 100%;
@@ -355,6 +354,32 @@ export const global_css = css`
       margin: 0;
       padding: 4px;
       height: 2rem;
+   }
+   #id_div_eigenform_tempo {
+      align-items: center;
+      gap: 0.4rem;
+      width: 17rem;
+      max-width: 100%;
+      height: 2rem;
+      padding: 0 6px;
+      box-sizing: border-box;
+      background-color: #181818;
+      color: #f1f1f1;
+      font-size: 0.9rem;
+   }
+   #id_range_eigenform_tempo {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      height: 1.8rem;
+      accent-color: #f1f1f1;
+      touch-action: none;
+      cursor: pointer;
+   }
+   #id_text_eigenform_tempo {
+      width: 4.6rem;
+      text-align: right;
+      white-space: nowrap;
    }
    #id_einstellungen {
       padding: 0;
