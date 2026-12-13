@@ -313,7 +313,7 @@ export function set_show_lastfall(wert: number) {
    init_cad(2);
 }
 export const style_txt = {
-   family: 'system-ui, sans-serif',
+   family: "'d2beam-phi', system-ui, sans-serif",
    size: 14,
    fill: 'black',
    //opacity: 0.5,

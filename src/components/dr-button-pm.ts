@@ -44,7 +44,7 @@ export class drButtonPM extends LitElement {
          --dr-text-color: var(--dr-text-color-light);
          --dr-bg-color: transparent;
 
-         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+         font-family: 'd2beam-phi', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
             Helvetica, Arial, sans-serif, 'Apple Color Emoji',
             'Segoe UI Emoji', 'Segoe UI Symbol';
       }

@@ -2020,10 +2020,10 @@ export function modal_bericht(): { kopf: [string, string][], zeilen: string[][],
         ["m<sub>n</sub>", msg("generalisierte Masse m = φᵀ M φ (hängt von der Normierung der Eigenform ab)")],
         ["Γ<sub>x</sub>", msg("Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in x")],
         ["Γ<sub>z</sub>", msg("Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in z")],
-        ["M*<sub>x</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in x, in % der Gesamtmasse")],
-        ["M*<sub>z</sub>&nbsp;[%]", msg("effektive modale Masse (φᵀ M r)² / m in z, in % der Gesamtmasse")],
-        ["ΣM*<sub>x</sub>&nbsp;[%]", msg("Summe der effektiven modalen Massen in x bis zu dieser Eigenform")],
-        ["ΣM*<sub>z</sub>&nbsp;[%]", msg("Summe der effektiven modalen Massen in z bis zu dieser Eigenform")]]
+        ["M*<sub>x</sub><br>[%]", msg("effektive modale Masse (φᵀ M r)² / m in x, in % der Gesamtmasse")],
+        ["M*<sub>z</sub><br>[%]", msg("effektive modale Masse (φᵀ M r)² / m in z, in % der Gesamtmasse")],
+        ["ΣM*<sub>x</sub><br>[%]", msg("Summe der effektiven modalen Massen in x bis zu dieser Eigenform")],
+        ["ΣM*<sub>z</sub><br>[%]", msg("Summe der effektiven modalen Massen in z bis zu dieser Eigenform")]]
     const zeilen: string[][] = []
     let sum_x = 0.0, sum_z = 0.0
     const Lmax = Math.max(...md.Lx.map(Math.abs), ...md.Lz.map(Math.abs))

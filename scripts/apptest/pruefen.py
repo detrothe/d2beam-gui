@@ -723,7 +723,8 @@ def zv_text(z, muster):
 
 def eigenwert_spalte(z, nr, spalte):
     kopf, rows = tabelle_mit_kopf(z, 'Eigenwerte')
-    j = [k.replace('\xa0', ' ') for k in kopf].index(spalte)
+    ohne = lambda t: re.sub(r'\s', '', t)                 # Kopf mit Zeilenumbruch vor der Einheit [%] (Bildschirm)
+    j = [ohne(k) for k in kopf].index(ohne(spalte))
     return zahl(rows[nr - 1][j])
 
 

@@ -22,7 +22,7 @@ const style_pfeil = {
 }
 
 const style_txt_knotenlast = {
-    family: 'system-ui, sans-serif',
+    family: "'d2beam-phi', system-ui, sans-serif",
     size: 14,
     fill: '#0000ba',
     weight: 'bold'

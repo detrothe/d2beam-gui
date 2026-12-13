@@ -181,7 +181,7 @@ const draw_wert = {
 export let opacity = 0.5
 
 const style_txt = {
-    family: 'system-ui, sans-serif',
+    family: "'d2beam-phi', system-ui, sans-serif",
     size: 14,
     fill: 'black',
     //opacity: 0.5,
@@ -190,7 +190,7 @@ const style_txt = {
 };
 
 const style_txt_werte = {
-    family: 'system-ui, sans-serif',
+    family: "'d2beam-phi', system-ui, sans-serif",
     size: 14,
     fill: '#006666',
     //opacity: 0.5,
@@ -198,21 +198,21 @@ const style_txt_werte = {
     weight: 'normal'
 };
 const style_txt_lager = {
-    family: 'system-ui, sans-serif',
+    family: "'d2beam-phi', system-ui, sans-serif",
     size: 14,
     fill: '#006666',
     weight: 'bold'
 };
 
 export const style_txt_knotenlast = {
-    family: 'system-ui, sans-serif',
+    family: "'d2beam-phi', system-ui, sans-serif",
     size: 14,
     fill: '#ba0000',
     weight: 'bold'
 };
 
 export const style_txt_knotenlast_element = {
-    family: 'system-ui, sans-serif',
+    family: "'d2beam-phi', system-ui, sans-serif",
     size: 14,
     fill: '#ba0000',
     weight: 'bold'
@@ -761,10 +761,14 @@ export function init_grafik(flag: number) {
                 huelle_optionen(el_select, +nkombinationen + 1)
             }
 
-            el_select_eigv.style.display = "block"
-
-            for (let i = 0; i < neigv; i++) {
-                el_select_eigv.appendChild(create_option('knickfigur', +i + 1, +i + 1));
+            // Knickfiguren gibt es nur nach Th. II. O. (nichtlineares Material allein rechnet keine Eigenwerte)
+            if (THIIO_flag === 1 && neigv > 0) {
+                el_select_eigv.style.display = "block"
+                for (let i = 0; i < neigv; i++) {
+                    el_select_eigv.appendChild(create_option('knickfigur', +i + 1, +i + 1));
+                }
+            } else {
+                el_select_eigv.style.display = "none"
             }
         }
     }

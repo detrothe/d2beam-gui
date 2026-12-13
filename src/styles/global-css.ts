@@ -175,6 +175,7 @@ export const global_css = css`
       height: 100%;
       font-size: 0.875rem;
       font-family:
+         'd2beam-phi',
          system-ui,
          -apple-system,
          BlinkMacSystemFont,
@@ -194,11 +195,25 @@ export const global_css = css`
       border-width: 0;
    }
 
+   /* Spaltenüberschriften der Ausgabe: langes Drücken zeigt die Erläuterung (touch_hint), ohne Textauswahl */
+   #id_results th {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+   }
+
+   /* breite Tabellen (Smartphone): seitlich scrollen statt abschneiden */
+   #id_results {
+      overflow-x: auto;
+   }
+
    .output_table td,
    .output_table th {
       padding: 0px;
       padding-top: 3px;
       padding-bottom: 3px;
+      padding-left: 0.25rem;      /* Zahlen benachbarter Spalten stoßen sonst aneinander */
+      padding-right: 0.25rem;
       margin: 0px;
       width: 6rem;
    }

@@ -2129,7 +2129,7 @@ function pdf_tabelle(titel: string, kopf: [string, string][], zeilen: string[][]
   // Tabelle mit Überschrift; Spaltenbreiten aus dem breitesten Eintrag, bei mehr als 175 mm kleinere Schrift.
   // Erste Spalte zentriert, die anderen rechtsbündig und als Block unter dem Kopf zentriert; der Kopf wird auf
   // jeder neuen Seite wiederholt. &nbsp; misst htmlToPdfmake bei Text ohne Tags als sechs Zeichen, daher ersetzt.
-  kopf = kopf.map(([k, t]) => [k.replaceAll('&nbsp;', ' '), t]);
+  kopf = kopf.map(([k, t]) => [k.replaceAll('&nbsp;', ' ').replaceAll('<br>', ' '), t]);   // Zeilenumbruch nur am Bildschirm
   let fst = fs;
   let breiten: number[] = [], zelle: number[] = [];
   for (; ; fst--) {

@@ -34,7 +34,7 @@ export const style_pfeil_moment = {
 }
 
 export const style_txt_knotenlast = {
-    family: 'system-ui, sans-serif',
+    family: "'d2beam-phi', system-ui, sans-serif",
     size: 14,
     fill: '#ba0000',
     weight: 'bold'
@@ -42,7 +42,7 @@ export const style_txt_knotenlast = {
 
 
 const style_txt = {
-    family: 'system-ui, sans-serif',
+    family: "'d2beam-phi', system-ui, sans-serif",
     size: 14,
     fill: 'black',
     //opacity: 0.5,

@@ -9,6 +9,8 @@
 //     die Button-Aktion wird also nicht ausgelöst
 //   - Maus: Anzeige beim Überfahren (title wird währenddessen entfernt, damit der
 //     Browser-Tooltip nicht doppelt erscheint)
+//   - selector: nur diese Elemente (z. B. Tabellenköpfe der Ausgabe); auswahl_sperren = false lässt die
+//     Textauswahl im übrigen Container zu (die Elemente selbst sperren sie dann per CSS)
 //------------------------------------------------------------------------------------------------
 
 const LONG_PRESS_MS = 300;   // so lange muss gedrückt werden, bis der Hinweis erscheint
@@ -80,7 +82,7 @@ function getBubble(): HTMLDivElement {
             borderRadius: '6px',
             background: '#333',
             color: '#fff',
-            font: '0.9rem/1.3 system-ui, sans-serif',
+            font: "0.9rem/1.3 'd2beam-phi', system-ui, sans-serif",
             boxShadow: '0 2px 8px rgba(0,0,0,0.35)',
             pointerEvents: 'none',
         });
@@ -137,18 +139,20 @@ export function hideTouchHint() {
 }
 
 //------------------------------------------------------------------------------------------------
-export function enableTouchHints(root: HTMLElement) {
+export function enableTouchHints(root: HTMLElement, selector = HINT_SELECTOR, auswahl_sperren = true) {
     //--------------------------------------------------------------------------------------------
 
     // langes Drücken soll kein Kontextmenü / keine Textauswahl / keine iOS-Lupe auslösen
-    root.style.setProperty('-webkit-touch-callout', 'none');
-    root.style.setProperty('-webkit-user-select', 'none');
-    root.style.setProperty('user-select', 'none');
+    if (auswahl_sperren) {
+        root.style.setProperty('-webkit-touch-callout', 'none');
+        root.style.setProperty('-webkit-user-select', 'none');
+        root.style.setProperty('user-select', 'none');
+    }
 
     // Maus: Hinweis beim Überfahren (ersetzt den title-Tooltip, der auf iPadOS fehlt)
     root.addEventListener('pointerover', (ev: PointerEvent) => {
         if (ev.pointerType !== 'mouse') return;
-        const target = (ev.target as Element).closest<HTMLElement>(HINT_SELECTOR);
+        const target = (ev.target as Element).closest<HTMLElement>(selector);
         if (target === hoverTarget) return;
         endHover();
         if (target && root.contains(target)) startHover(target);
@@ -156,7 +160,7 @@ export function enableTouchHints(root: HTMLElement) {
 
     root.addEventListener('pointerout', (ev: PointerEvent) => {
         if (ev.pointerType !== 'mouse' || !hoverTarget) return;
-        const to = (ev.relatedTarget as Element | null)?.closest?.(HINT_SELECTOR);
+        const to = (ev.relatedTarget as Element | null)?.closest?.(selector);
         if (to === hoverTarget) return;   // nur innerhalb des Buttons bewegt (z.B. auf das SVG)
         endHover();
     });
@@ -170,7 +174,7 @@ export function enableTouchHints(root: HTMLElement) {
             return;
         }
 
-        const target = (ev.target as Element).closest<HTMLElement>(HINT_SELECTOR);
+        const target = (ev.target as Element).closest<HTMLElement>(selector);
         if (!target || !root.contains(target)) return;
         const text = hintText(target);
         if (!text) return;
@@ -199,7 +203,7 @@ export function enableTouchHints(root: HTMLElement) {
 
     // click nach langem Drücken unterdrücken (capture: läuft vor den Handlern der Buttons)
     root.addEventListener('click', (ev: MouseEvent) => {
-        if (hintShownFor && (ev.target as Element).closest(HINT_SELECTOR) === hintShownFor) {
+        if (hintShownFor && (ev.target as Element).closest(selector) === hintShownFor) {
             ev.stopPropagation();
             ev.preventDefault();
         }

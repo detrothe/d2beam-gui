@@ -17,9 +17,21 @@
   --dialog-open-dark: rgb(155, 155, 155);
 }
 
+/*
+  φ (U+03C6) überall in der geschwungenen Form wie im Theorie-Handbuch (\varphi): die Systemschriften zeichnen
+  das Zeichen verschieden (iPadOS gestrichen, Android geschwungen). Die Schrift wird nur für dieses eine Zeichen
+  geladen (unicode-range) und steht vorn in allen Schriftlisten (body, Shoelace, Protokoll, Grafik).
+*/
+@font-face {
+  font-family: 'd2beam-phi';
+  src: url('/fonts/phi.woff2') format('woff2');   /* nur φ aus DejaVuMathTeXGyre.ttf (subset-font), 1 KB */
+  unicode-range: U+03C6;
+  font-display: swap;
+}
+
 html,
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  font-family: 'd2beam-phi', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   padding: 0;
   margin: 0;
   font-size: var(--fsize);

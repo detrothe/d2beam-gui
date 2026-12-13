@@ -124,7 +124,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.5.3, 13-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.5.4, 13-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -333,6 +333,9 @@ export class drHaupt extends LitElement {
     // Hilfetexte (Hover/langes Drücken) für Neu/Einlesen/Speichern
     const el_toolbar = this.shadowRoot?.getElementById('id_file_toolbar');
     if (el_toolbar) enableTouchHints(el_toolbar);
+    // Ausgabe: Erläuterung der Spaltenüberschriften (title) bei langem Drücken bzw. Überfahren
+    const el_results = this.shadowRoot?.getElementById('id_results');
+    if (el_results) enableTouchHints(el_results, 'th[title],th[data-hint],th[data-hint-title]', false);
   }
 
   // Tab-Leiste der Haupt-Tab-Gruppe bleibt beim Scrollen des Tab-Inhalts oben sichtbar.

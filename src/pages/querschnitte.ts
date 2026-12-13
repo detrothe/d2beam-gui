@@ -11,6 +11,10 @@ import { myFormat, write } from "./utility"
 import { AlertDialog, ConfirmDialog } from "./confirm_dialog"
 import { berechnungErforderlich } from "./globals"
 import { drHaupt } from "../components/dr-haupt"
+import { schichtquerschnitte } from "./schichtquerschnitt"
+import { STABTYP_SCHICHT_1, default_stabtyp, ist_schichtenstab } from "./stabtypen"
+import { cad_boxen_default_stabtyp } from "./cad_boxen"
+import { System } from "./rechnen"
 
 export let nQuerschnittSets = 0
 export let querschnitts_zaehler = -1
@@ -104,6 +108,8 @@ export function remove_def_querschnitt(str: string) {
                 break;
             }
         }
+        // war es die Voreinstellung für neue Stäbe: der nächste Querschnitt der Liste (oder keiner)
+        if (default_querschnitt === str) default_querschnitt = select.value;
     }
 }
 
@@ -507,6 +513,20 @@ function show_cross_section_dialog(ev: Event) {
 
 
 //---------------------------------------------------------------------------------------------------------------
+function schichtenstab_voreinstellen() {
+    //-----------------------------------------------------------------------------------------------------------
+    // Letzter normaler Querschnitt gelöscht, es gibt aber Schichtenquerschnitte: neue Stäbe als Schichtenstab
+    // (Typ eines vorhandenen Schichtenstabes, sonst Schichtenstab 3), damit die Voreinstellung nicht leer ist
+    if (nQuerschnittSets > 0 || schichtquerschnitte.length === 0 || System !== 0 || ist_schichtenstab(default_stabtyp)) return;
+    let typ = STABTYP_SCHICHT_1 + 2;
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Stab;
+        if (obj.elTyp === CAD_STAB && ist_schichtenstab(obj.stabTyp)) { typ = obj.stabTyp; break; }
+    }
+    cad_boxen_default_stabtyp(typ);
+}
+
+//---------------------------------------------------------------------------------------------------------------
 export async function button_delete_querschnitt(ev: any) {
     //-------------------------------------------------------------------------------------------------------------
 
@@ -554,6 +574,7 @@ export async function button_delete_querschnitt(ev: any) {
             // element?.removeChild(el.parentElement.parentElement);
 
             remove_def_querschnitt(qname);
+            schichtenstab_voreinstellen();
         }
     }
 
