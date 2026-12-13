@@ -179,7 +179,7 @@ gebraucht wird.
 | $\omega$, $f$, $T$ | Kreisfrequenz, Eigenfrequenz, Periode | 13.1 |
 | $\boldsymbol{\phi}_j$ | $j$-te Eigenform (auch Knickeigenform in 12.1) | 13.1 |
 | $m$, $\theta_y$ | Knotenmasse, Massenträgheitsmoment am Knoten | 13.4 |
-| $\Gamma_j$, $m_{eff,j}$ | Beteiligungsfaktor, effektive Masse | 13.6, 16.2 |
+| $\Gamma_j$, $m_{eff,j}$ | Beteiligungsfaktor, effektive Masse | 13.7, 16.2 |
 
 ## Nichtlineare Berechnung {-}
 
@@ -2341,6 +2341,49 @@ Freiheitsgrade ganz ohne Masse machen $\mathbf{M}$ singulär. Für diesen Fall k
 Mindestmasse angegeben werden, die auf alle Diagonalglieder mit dem Wert null gesetzt wird. Sie sollte klein
 gegenüber den übrigen Massen sein, damit sie die Ergebnisse nicht verfälscht.
 
+## Massen aus Lasten
+
+Für eine Erdbebenberechnung zählen nach EN 1998-1, 3.2.4 [19] nicht nur das Eigengewicht, sondern alle ständigen
+Lasten und ein Teil der veränderlichen Lasten als Masse:
+
+$$
+m = \frac{1}{g}\Big(\sum G_{k,j} + \sum \psi_{E,i}\cdot Q_{k,i}\Big), \qquad \psi_{E,i} = \varphi\cdot\psi_{2,i} .
+$$
+
+Dafür hat die Lastfalltabelle die Spalten **Kategorie**, $\psi_0$, $\psi_1$, $\psi_2$, **liefert Masse** und
+$\varphi$. Die Kategorie belegt die $\psi$-Werte vor. Du wählst über der Tabelle, ob nach DIN EN 1990/NA,
+Tabelle NA.A.1.1 (gilt nur in Deutschland), oder nach den empfohlenen Werten der EN 1990, Tabelle A1.1 [18].
+Für andere Länder trägst du die Werte des Nationalen Anhangs von Hand ein. $\varphi$ hängt nach EN 1998-1,
+Tabelle 4.2, davon ab, ob ein Geschoss das Dach ist und ob die Geschosse unabhängig genutzt werden. Ein leeres Feld
+gilt als $\varphi = 1$.
+
+Jeder Lastfall mit Häkchen „liefert Masse“ geht mit dem Faktor
+
+- $1$, wenn er keine $\psi$-Werte hat (ständige Lasten, Kategorie G),
+- $\varphi\cdot\psi_2$, wenn er $\psi$-Werte hat (veränderliche Lasten),
+
+in die Masse ein. Masse geben nur die senkrechten, nach unten gerichteten Anteile der Lasten, also $P_z$ bzw. die
+$z$-Komponente einer Streckenlast:
+
+- **Knotenlasten** und **Einzellasten** auf dem Stab werden zu Knotenmassen $m = P_z/g$. Sie wirken wie die
+  eingegebenen Knotenmassen in beiden Verschiebungsrichtungen, ohne Drehträgheit. Eine Einzellast am Rand des
+  elastischen Stabteils wird nach dem Hebelgesetz auf die beiden Elementknoten verteilt.
+- **Streckenlasten** werden zu einer zusätzlichen Massenbelegung $\mu_{Last}$ des Teilelements. Sie geht wie
+  $\mu = \gamma\cdot A/g$ in die konsistente Massenmatrix ein. Bei einer Streckenlast senkrecht auf den Stab
+  ist die $z$-Komponente $p\cdot\cos\alpha$, bei einer Last auf die Projektion $p\cdot|\Delta x|/L$. Eine
+  Trapezlast wird über das Teilelement gemittelt. Die Gesamtmasse stimmt dann, die Verteilung innerhalb des
+  Teilelements ist konstant. Mit der Elementteilung wird sie beliebig genau.
+- Lasten in $x$-Richtung, Momente, Temperatur, Vorspannung, Spannschloss und vorgegebene Verformungen geben keine
+  Masse. Überwiegt in einem Knoten oder Element eine nach oben gerichtete Last, ist die Masse dort null.
+
+Das Eigengewicht aus der Wichte der Querschnitte ist bereits Masse. Steht dasselbe Eigengewicht zusätzlich als
+Streckenlast in einem Lastfall, nimmst du dort das Häkchen „liefert Masse“ heraus, sonst zählt es doppelt. Der
+Bauablauf geht nicht ein: Jeder Lastfall zählt einmal mit dem Faktor oben, unabhängig von den Faktoren der Bauphasen.
+
+d2beam gibt die Massen aus Lasten je Knoten und je Teilelement sowie ihre Summe im Protokoll und im PDF aus. Sie
+stecken in den Eigenfrequenzen, den Beteiligungsfaktoren und effektiven Massen (Abschnitt 13.7) und im Zeitverlauf
+(Kapitel 16).
+
 ## Genauigkeit und Elementteilung
 
 Die konsistente Massenmatrix liefert Eigenfrequenzen, die zu groß sind und mit feinerer Teilung von oben gegen
@@ -4115,4 +4158,10 @@ foundation with semi-rigid connections and rigid offsets. Computers and Structur
 
 \[17\] Vallabhan, C. V. G.; Das, Y. C.: Modified Vlasov Model for Beams on Elastic Foundations. Journal of
 Geotechnical Engineering 117 (1991), Nr. 6, S. 956–966.
+
+\[18\] DIN EN 1990: Eurocode: Grundlagen der Tragwerksplanung, mit DIN EN 1990/NA:2010-12. Anhang A1,
+Tabelle A1.1 bzw. NA.A.1.1 (Kombinationsbeiwerte $\psi$).
+
+\[19\] DIN EN 1998-1: Eurocode 8: Auslegung von Bauwerken gegen Erdbeben – Teil 1. Abschnitte 3.2.4 und 4.2.4
+(Massen, $\psi_E = \varphi\cdot\psi_2$).
 :::

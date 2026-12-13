@@ -1,3 +1,4 @@
+import { hat_lastmassen, lastmassen_zeilen, summe_lastmassen } from './lastmassen';
 import { el_name } from './elementnamen';
 import { knotenfeder_eingabe_zeilen } from './ausgabe';
 import { msg } from '@lit/localize';
@@ -579,6 +580,34 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         tag.appendChild(text);
         tag.innerHTML = "&nbsp;&nbsp;  " + msg('Summe der Elementmassen') + " = " + myFormat(sum_mass, 1, 2) + ' [t]';
         newDiv?.appendChild(tag);
+
+        // Massen aus Lasten (Stufe 7)
+        if (hat_lastmassen()) {
+            const z = lastmassen_zeilen(el_name);
+            const p = document.createElement("p");
+            p.innerHTML = "<b>" + msg('Massen aus Lasten') + "</b> (" + msg('Lastfälle mit „liefert Masse“, veränderliche mit ψ_E = φ·ψ2') + ")";
+            newDiv?.appendChild(p);
+            const tabelle = (kopf: string[], zeilen: string[][]) => {
+                const table = document.createElement("TABLE") as HTMLTableElement;
+                table.setAttribute("class", "output_table_ein");
+                table.style.border = "none";
+                const row0 = table.createTHead().insertRow();
+                for (const k of kopf) {
+                    const th = document.createElement("th"); th.innerHTML = k; th.setAttribute("class", "table_ein_cell_center"); row0.appendChild(th);
+                }
+                for (const zeile of zeilen) {
+                    const row = table.insertRow(-1);
+                    zeile.forEach((t, j) => { const c = row.insertCell(j); c.textContent = t; c.setAttribute("class", j === 0 ? "table_ein_cell_center" : "table_cell_right"); });
+                }
+                newDiv?.appendChild(table);
+            };
+            if (z.knoten.length > 0) tabelle([msg('Knoten'), msg('Masse') + ' [t]'], z.knoten.map(([k, m]) => [k, myFormat(m, 2, 3)]));
+            if (z.elemente.length > 0) tabelle([msg('Element'), msg('Massenbelegung') + ' [t/m]', msg('Masse') + ' [t]'],
+                z.elemente.map(([n, mu, m]) => [n, myFormat(mu, 2, 3), myFormat(m, 2, 3)]));
+            const q = document.createElement("p");
+            q.innerHTML = "&nbsp;&nbsp;  " + msg('Summe der Massen aus Lasten') + " = " + myFormat(summe_lastmassen(), 1, 2) + ' [t]';
+            newDiv?.appendChild(q);
+        }
 
     }
 

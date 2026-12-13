@@ -1,22 +1,36 @@
 // Lastfall-Kategorien nach EC 0 (Stufe 7, Schritt 1): Kategorie, ψ0/ψ1/ψ2, Gruppe und „liefert Masse“ je Lastfall.
 //
 // Die Werte stehen in der Lastfalltabelle (id_lastfaelle_tabelle) in den Spalten
-//   1 Bezeichnung, 2 Kategorie, 3 ψ0, 4 ψ1, 5 ψ2, 6 Gruppe, 7 liefert Masse
+//   1 Bezeichnung, 2 Kategorie, 3 ψ0, 4 ψ1, 5 ψ2, 6 Gruppe, 7 liefert Masse, 8 φ nach EN 1998-1, 4.2.4
 // und in der Datei als Zeilen von loadcases in derselben Reihenfolge (ab Dateiversion 11; ältere Dateien haben nur
 // die Bezeichnung, dann gilt: keine Kategorie, keine ψ, keine Gruppe, keine Masse).
 //
-// ψ-Werte nach DIN EN 1990/NA:2010-12, Tabelle NA.A.1.1 (stimmen für diese Kategorien mit den empfohlenen Werten
-// der EN 1990, Tabelle A1.1, überein). Ohne Kategorie verhält sich ein Lastfall wie bisher.
-// Ausgewertet werden die Werte erst in den nächsten Schritten (Massen aus Lasten, Faktoren nach EC 0).
+// Vorbelegung der ψ-Werte wählbar (Auswahl über der Tabelle, Datei: psi_norm):
+//   'DE' DIN EN 1990/NA:2010-12, Tabelle NA.A.1.1 (gilt nur in Deutschland),
+//   'EN' empfohlene Werte der EN 1990, Tabelle A1.1 (dieselben Zahlen, aber ohne Baugrundsetzungen und sonstige
+//        veränderliche, die gibt es dort nicht); andere Länder: Werte des Nationalen Anhangs selbst eintragen.
+// Ohne Kategorie verhält sich ein Lastfall wie bisher.
+// „liefert Masse“, ψ2 und φ bestimmen die Massen aus Lasten (Schritt 2, lastmassen.ts): Faktor ψ_E = φ·ψ2 für
+// Lastfälle mit ψ-Werten, sonst 1. Kombinationen und Faktoren nach EC 0 folgen in Schritt 3.
 
 import { msg } from '@lit/localize';
 import { testNumber } from './utility';
+import { getLocale } from './localization';
 
 export interface TKategorie {
     kuerzel: string;                       // gespeicherter Wert, '' = keine Kategorie
     text: () => string;                    // angezeigter Text (übersetzt)
     psi: [number, number, number] | null;  // ψ0, ψ1, ψ2 (null: ständig, Vorspannung, außergewöhnlich, Erdbeben)
     masse: boolean;                        // Voreinstellung „liefert Masse“ (EC 8, 3.2.4)
+}
+
+export type TPsiNorm = 'DE' | 'EN';
+let psi_norm: TPsiNorm = 'DE';
+export function get_psi_norm(): TPsiNorm { return psi_norm; }
+
+/** Voreinstellung aus der Sprache: Deutsch -> NA Deutschland, sonst empfohlene Werte */
+export function psi_norm_aus_sprache(): TPsiNorm {
+    return getLocale().startsWith('de') ? 'DE' : 'EN';
 }
 
 export const KATEGORIEN: TKategorie[] = [
@@ -42,12 +56,18 @@ export const KATEGORIEN: TKategorie[] = [
 ];
 
 // Spalten der Lastfalltabelle
-export const SP_BEZ = 1, SP_KAT = 2, SP_PSI0 = 3, SP_GRUPPE = 6, SP_MASSE = 7;
-export const N_SPALTEN_LASTFALL = 7;
+export const SP_BEZ = 1, SP_KAT = 2, SP_PSI0 = 3, SP_GRUPPE = 6, SP_MASSE = 7, SP_PHI = 8;
+export const N_SPALTEN_LASTFALL = 8;
 
 /** Kategorie zum Kürzel, unbekannte Kürzel wie „keine Kategorie“ */
 export function kategorie(kuerzel: string): TKategorie {
     return KATEGORIEN.find((k) => k.kuerzel === kuerzel) ?? KATEGORIEN[0];
+}
+
+/** Vorbelegung der ψ-Werte einer Kategorie nach der gewählten Norm */
+export function psi_vorbelegung(kat: TKategorie, norm: TPsiNorm = psi_norm): [number, number, number] | null {
+    if (norm === 'EN' && (kat.kuerzel === 'SE' || kat.kuerzel === 'Q')) return null;   // nur im NA Deutschland
+    return kat.psi;
 }
 
 /** ψ-Wert als Text für das Zahlenfeld der Tabelle (Dezimalpunkt, '' für keinen Wert) */
@@ -58,7 +78,7 @@ export function psi_text(wert: number | null): string {
 /** Überschriften der Lastfalltabelle als Attributwert für columns bzw. columns_languagechanged */
 export function lastfall_columns(): string {
     return JSON.stringify([msg('Lastfall'), msg('Bezeichnung (optional)'), msg('Kategorie (EC 0)'),
-        'ψ<sub>0</sub>', 'ψ<sub>1</sub>', 'ψ<sub>2</sub>', msg('Gruppe'), msg('liefert Masse')]);
+        'ψ<sub>0</sub>', 'ψ<sub>1</sub>', 'ψ<sub>2</sub>', msg('Gruppe'), msg('liefert Masse'), 'φ (EC 8)']);
 }
 
 function tabelle(shadow: ShadowRoot): any {
@@ -77,8 +97,35 @@ export function lastfall_zelle_geaendert(ev: CustomEvent) {
     if (spalte !== SP_KAT) return;
     const tab = (ev.currentTarget ?? ev.target) as any;
     const kat = kategorie(wert);
-    for (let j = 0; j < 3; j++) tab.set_wert(zeile, SP_PSI0 + j, kat.psi ? psi_text(kat.psi[j]) : '');
+    const psi = psi_vorbelegung(kat);
+    for (let j = 0; j < 3; j++) tab.set_wert(zeile, SP_PSI0 + j, psi ? psi_text(psi[j]) : '');
     tab.set_wert(zeile, SP_MASSE, kat.masse);
+    tab.set_wert(zeile, SP_PHI, psi && kat.masse ? '1' : '');
+}
+
+/**
+ * Norm der ψ-Vorbelegung setzen (Auswahl, Datei). Mit umstellen = true werden Zeilen, deren ψ-Werte noch der
+ * Vorbelegung der alten Norm entsprechen, auf die neue umgestellt; von Hand geänderte Werte bleiben.
+ */
+export function set_psi_norm(shadow: ShadowRoot, norm: string | undefined | null, umstellen = false) {
+    const neu: TPsiNorm = norm === 'EN' || norm === 'DE' ? norm : psi_norm_aus_sprache();
+    const alt = psi_norm;
+    psi_norm = neu;
+    const sel = shadow.getElementById('id_psi_norm') as HTMLSelectElement | null;
+    if (sel) sel.value = neu;
+    if (!umstellen || alt === neu) return;
+    const tab = tabelle(shadow);
+    const n = Number(tab?.nZeilen ?? 0);
+    for (let i = 1; i <= n; i++) {
+        const kat = kategorie(tab.get_wert(i, SP_KAT));
+        const pa = psi_vorbelegung(kat, alt), pn = psi_vorbelegung(kat, neu);
+        const ist = [0, 1, 2].map((j) => String(tab.get_wert(i, SP_PSI0 + j)).trim());
+        const war = [0, 1, 2].map((j) => pa ? psi_text(pa[j]) : '');
+        if (ist.some((t, j) => t !== war[j] && !(t !== '' && war[j] !== '' && Number(t) === Number(war[j])))) continue;
+        for (let j = 0; j < 3; j++) tab.set_wert(i, SP_PSI0 + j, pn ? psi_text(pn[j]) : '');
+        if (!pn && String(tab.get_wert(i, SP_PHI)).trim() === '1') tab.set_wert(i, SP_PHI, '');
+        else if (pn && !pa && kat.masse && String(tab.get_wert(i, SP_PHI)).trim() === '') tab.set_wert(i, SP_PHI, '1');
+    }
 }
 
 /** Zeile von loadcases aus der Datei in die Tabelle (fehlende Spalten älterer Dateien: leer bzw. ohne Masse) */
@@ -109,12 +156,13 @@ export let lastfall_kategorie: string[] = [];
 export let lastfall_psi: ([number, number, number] | null)[] = [];   // null: keine ψ eingegeben
 export let lastfall_gruppe: string[] = [];
 export let lastfall_masse: boolean[] = [];
+export let lastfall_phi: (number | null)[] = [];                       // null: nicht eingegeben (= 1)
 
 /** Kategorie, ψ, Gruppe und Masse aller Lastfälle aus der Tabelle lesen */
 export function lastfall_daten_lesen(shadow: ShadowRoot, nlastfaelle: number) {
     const tab = tabelle(shadow);
     const shad = tab?.shadowRoot?.getElementById('mytable');
-    lastfall_kategorie = []; lastfall_psi = []; lastfall_gruppe = []; lastfall_masse = [];
+    lastfall_kategorie = []; lastfall_psi = []; lastfall_gruppe = []; lastfall_masse = []; lastfall_phi = [];
     for (let i = 1; i <= nlastfaelle; i++) {
         lastfall_kategorie.push(kategorie(tab?.get_wert(i, SP_KAT) ?? '').kuerzel);
         const psi: number[] = [];
@@ -127,11 +175,24 @@ export function lastfall_daten_lesen(shadow: ShadowRoot, nlastfaelle: number) {
         lastfall_psi.push(leer ? null : psi as [number, number, number]);
         lastfall_gruppe.push(String(tab?.get_wert(i, SP_GRUPPE) ?? '').trim());
         lastfall_masse.push(tab?.get_wert(i, SP_MASSE) === 'true');
+        const t = String(tab?.get_wert(i, SP_PHI) ?? '').trim();
+        lastfall_phi.push(t === '' ? null : Number(testNumber(t, i, SP_PHI, shad)));
     }
+}
+
+/**
+ * Faktor, mit dem die Lasten des Lastfalls i (0-basiert) als Masse zählen (EN 1998-1, 3.2.4 (2)):
+ * 0 ohne „liefert Masse“, φ·ψ2 bei Lastfällen mit ψ-Werten (veränderliche), sonst 1 (ständige).
+ */
+export function lastfall_massenfaktor(i: number): number {
+    if (!lastfall_masse[i]) return 0.0;
+    const psi = lastfall_psi[i];
+    if (!psi) return 1.0;
+    return (lastfall_phi[i] ?? 1.0) * psi[2];
 }
 
 /** true, wenn irgendein Lastfall Kategorie, ψ, Gruppe oder Masse hat (dann erweiterte Ausgabe) */
 export function hat_lastfall_kategorien(): boolean {
     return lastfall_kategorie.some((k) => k !== '') || lastfall_psi.some((p) => p !== null)
-        || lastfall_gruppe.some((g) => g !== '') || lastfall_masse.some((m) => m);
+        || lastfall_gruppe.some((g) => g !== '') || lastfall_masse.some((m) => m) || lastfall_phi.some((p) => p !== null);
 }

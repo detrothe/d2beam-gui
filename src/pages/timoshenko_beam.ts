@@ -122,6 +122,14 @@ export class CTimoshenko_beam extends CElement {
     emass: number[][] = []
     mue = 0.0                     // Dichte * Area für Dynamik Massenmatrix
     mass_gesamt = 0.0             // Gesamtmasse des Elementes
+    mue_last = 0.0                // Massenbelegung aus Lasten in t/m (Stufe 7, lastmassen.ts), nicht in mass_gesamt
+
+    /** Massenbelegung aus Lasten setzen und die lokale Massenmatrix neu aufstellen (nur bei Dynamik) */
+    set_lastmasse(mue_last: number) {
+        if (mue_last === this.mue_last || !this.emass.length) return
+        this.mue_last = mue_last
+        this.berechneLokaleElementmassenmatrix()
+    }
 
     transU: number[][] = []       // Transformation von global nach lokal
     transF: number[][] = []       // Transformation von lokal nach global = transU ^T
@@ -1029,8 +1037,9 @@ export class CTimoshenko_beam extends CElement {
         const sl = this.sl
         const L2 = sl * sl
 
-        let fac = this.mue * sl / 840
-        let EAL = this.mue * sl / 6
+        const mue = this.mue + this.mue_last          // Masse aus Wichte und aus Lasten (Stufe 7)
+        let fac = mue * sl / 840
+        let EAL = mue * sl / 6
 
         const psi = this.psi
         const psi2 = psi * psi

@@ -6,7 +6,8 @@ import { hat_schichtstaebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, hau
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
-import { hat_lastfall_kategorien, kategorie, lastfall_gruppe, lastfall_kategorie, lastfall_masse, lastfall_psi } from './lastfall_kategorien';
+import { hat_lastmassen, lastmassen_zeilen, summe_lastmassen } from './lastmassen';
+import { hat_lastfall_kategorien, kategorie, lastfall_gruppe, lastfall_kategorie, lastfall_masse, lastfall_phi, lastfall_psi } from './lastfall_kategorien';
 import { jsPDF, jsPDFAPI } from "jspdf";
 //import autoTable from "jspdf-autotable";
 import { Canvg } from "canvg";
@@ -760,6 +761,45 @@ export async function my_jspdf() {
       doc.text(msg('Summe der Elementmassen') + " = " + myFormat(sum_mass, 1, 2) + ' [t]', links, yy);
       yy = neueZeile(yy, fs, 1);
 
+      // Massen aus Lasten (Stufe 7)
+      if (hat_lastmassen()) {
+        const z = lastmassen_zeilen(el_name);
+        yy = neueZeile(yy, fs, 1);
+        yy = testSeite(yy, fs1, 1, 6 + z.knoten.length + z.elemente.length);
+        yy = pdf_absatz('<b>' + msg('Massen aus Lasten') + '</b> (' + msg('Lastfälle mit „liefert Masse“, veränderliche mit ψ_E = φ·ψ2') + ')', yy, links, fs);
+        if (z.knoten.length > 0) {
+          doc.setFont("freesans_bold");
+          let tab = new pdf_table(doc, links, [20, 25]);
+          tab.htmlText(msg('Knoten'), 0, "center", yy);
+          tab.htmlText(msg('Masse') + " [t]", 1, "center", yy);
+          doc.setFont("freesans_normal");
+          yy = neueZeile(yy, fs, 1);
+          for (const [k, m] of z.knoten) {
+            tab.htmlText(k, 0, "center", yy);
+            tab.htmlText(myFormat(m, 2, 3), 1, "right", yy, 5);
+            yy = neueZeile(yy, fs, 1);
+          }
+        }
+        if (z.elemente.length > 0) {
+          yy = testSeite(yy, fs, 1, 2 + z.elemente.length);
+          doc.setFont("freesans_bold");
+          let tab = new pdf_table(doc, links, [20, 35, 25]);
+          tab.htmlText(msg('Element'), 0, "center", yy);
+          tab.htmlText(msg('Massenbelegung') + " [t/m]", 1, "center", yy);
+          tab.htmlText(msg('Masse') + " [t]", 2, "center", yy);
+          doc.setFont("freesans_normal");
+          yy = neueZeile(yy, fs, 1);
+          for (const [n, mu, m] of z.elemente) {
+            tab.htmlText(n, 0, "center", yy);
+            tab.htmlText(myFormat(mu, 2, 3), 1, "right", yy, 5);
+            tab.htmlText(myFormat(m, 2, 3), 2, "right", yy, 5);
+            yy = neueZeile(yy, fs, 1);
+          }
+        }
+        doc.text(msg('Summe der Massen aus Lasten') + " = " + myFormat(summe_lastmassen(), 1, 2) + ' [t]', links, yy);
+        yy = neueZeile(yy, fs, 1);
+      }
+
       // Stufe 5c: Eingabe des Zeitverlaufs
       const zv_text = zeitverlauf_eingabe_text();
       if (zv_text.length > 0) {
@@ -1028,7 +1068,7 @@ export async function my_jspdf() {
           doc.setFont("freesans_bold");
           yy = neueZeile(yy, fs, 2);
 
-          let el_table = new pdf_table(doc, links, [10, 45, 55, 10, 10, 10, 20, 15]);
+          let el_table = new pdf_table(doc, links, [10, 42, 52, 10, 10, 10, 18, 14, 10]);
           el_table.htmlText(msg('Lf'), 0, "center", yy);
           el_table.htmlText(msg('Bezeichnung'), 1, "left", yy);
           el_table.htmlText(msg('Kategorie (EC 0)'), 2, "left", yy);
@@ -1037,6 +1077,7 @@ export async function my_jspdf() {
           el_table.htmlText('ψ<sub>2</sub>', 5, "center", yy);
           el_table.htmlText(msg('Gruppe'), 6, "left", yy);
           el_table.htmlText(msg('Masse'), 7, "center", yy);
+          el_table.htmlText('φ', 8, "center", yy);
 
           doc.setFontSize(fs);
           doc.setFont("freesans_normal");
@@ -1050,6 +1091,8 @@ export async function my_jspdf() {
             for (let j = 0; j < 3; j++) el_table.htmlText(psi ? myFormat(psi[j], 0, 3) : '–', 3 + j, "center", yy);
             el_table.htmlText(lastfall_gruppe[i], 6, "left", yy);
             el_table.htmlText(lastfall_masse[i] ? msg('ja') : msg('nein'), 7, "center", yy);
+            const phi = lastfall_phi[i];
+            el_table.htmlText(phi === null ? '–' : myFormat(phi, 0, 3), 8, "center", yy);
             yy = neueZeile(yy, fs, 1);
           }
         } else if (nBezeichnungen > 0) {

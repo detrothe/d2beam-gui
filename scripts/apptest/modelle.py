@@ -1632,4 +1632,32 @@ for lf in range(1, 3): m.streckenlast(st, lf, 1, 10.0, 10.0)
 m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}
 m.save("t50b_lastfaelle_alte_datei.d2beam")
 
+# t51: Massen aus Lasten (Stufe 7, Schritt 2), m = (ΣG + Σ φ ψ2 Q)/g, g = 10
+#   a) wie t10a ohne Wichte, dafür LF 1 „G ständig“ mit Streckenlast 7,5 kN/m (global z) -> μ = 0,75 t/m wie t10a;
+#      LF 2 Wind mit Streckenlast in x (liefert keine Masse)
+#   b) Einfeldträger L = 5 m ohne Wichte (EI = 750000 kNm²), Einzellasten in Feldmitte: LF 1 G 100 kN -> 10 t,
+#      LF 2 Nutzlast B 100 kN, φ = 0,5 -> 100·0,5·0,3/10 = 1,5 t, LF 3 Wind (Knotenlast in x, keine Masse),
+#      LF 4 Nutzlast A ohne „liefert Masse“; m = 11,5 t, f1 = √(48 EI/L³ / m)/(2π)
+#   c) wie t39a (Schichtenstab 4, ein Element) ohne Wichte, LF 1 G 4,5 kN/m -> 0,45 t/m wie t39a
+QS10_0 = list(QS10); QS10_0[8] = 0
+m = M("t51a", nlf=2); m.d["version"] = 11; m.d["qswerte"] = [QS10_0]; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 4
+m.d["drehmasse"] = "false"
+m.d["loadcases"] = [["Ausbau", "G", "", "", "", "", "true", ""], ["Wind", "W", "0.6", "0.2", "0", "", "false", ""]]
+a = m.knoten(0, 0); b = m.knoten(5, 0); st = m.stab(a, b, nTeil=16); st["name_querschnitt"] = "d"
+m.streckenlast(st, 1, 1, 7.5, 7.5); m.streckenlast(st, 2, 3, 5.0, 5.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}
+m.save("t51a_lastmassen_streckenlast.d2beam")
+m = M("t51b", nlf=4); m.d["version"] = 11; m.d["qswerte"] = [QS10_0]; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1
+m.d["drehmasse"] = "false"; m.d["eig_solver"] = "0"; m.d["minMass"] = "1e-6"
+m.d["loadcases"] = [["Ausbau", "G", "", "", "", "", "true", ""], ["Büro", "QB", "0.7", "0.5", "0.3", "", "true", "0.5"],
+                    ["Wind", "W", "0.6", "0.2", "0", "", "false", ""], ["Wohnen", "QA", "0.7", "0.5", "0.3", "", "false", "1"]]
+a = m.knoten(0, 0); b = m.knoten(5, 0); st = m.stab(a, b, nTeil=2); st["name_querschnitt"] = "d"
+m.einzellast(st, 1, 2.5, 100.0); m.einzellast(st, 2, 2.5, 100.0); m.einzellast(st, 4, 2.5, 100.0); m.knotenlast(b, 3, 10.0, 0.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}
+m.save("t51b_lastmassen_einzellast.d2beam")
+m, a, b, st = dyn_schicht("t51c", 7, 6.0, wichte=0)
+m.d["version"] = max(m.d["version"], 11); m.d["loadcases"] = [["Ausbau", "G", "", "", "", "", "true", ""]]
+m.streckenlast(st, 1, 1, 4.5, 4.5)
+m.save("t51c_lastmassen_schichtenstab.d2beam")
+
 print("Modelle geschrieben")

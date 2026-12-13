@@ -1362,7 +1362,11 @@ Je Lastfall zusätzlich `kategorie` (Kürzel, leer = keine), `psi` ($[\psi_0, \p
    `loadcases` bleibt eine Liste von Tabellenzeilen [Bezeichnung, Kategorie, ψ0, ψ1, ψ2, Gruppe, Masse]
    (Dateiversion 11); „liefert Masse“ vorbelegt für G, Nutzlasten A–G und Schnee, nicht für P, H, Wind,
    Temperatur, Setzungen, A, AE.
-2. Massen aus Lastfällen für Eigenformen, Zeitverlauf und später das Antwortspektrum.
+2. Massen aus Lastfällen für Eigenformen, Zeitverlauf und später das Antwortspektrum – umgesetzt 13.12.2026
+   (V3.6.1, App-Test t51a–c, Theorie-Handbuch 13.5). φ je Lastfall als eigene Spalte (leer = 1), Streckenlasten
+   über das Teilelement gemittelt als `mue_last`, Einzellasten als Knotenmassen. Abweichend: der Bauablauf geht
+   noch nicht ein (jeder Lastfall einmal). ψ-Vorbelegung umschaltbar DIN EN 1990/NA ↔ EN 1990 empfohlen, weil die
+   NA-Werte nur in Deutschland gelten (Nutzer, 13.12.2026).
 3. „Faktoren nach EC 0“ für Kombinationen und den Bauablauf.
 4. Mit 6d: automatische Kombinatorik und Umhüllende.
 

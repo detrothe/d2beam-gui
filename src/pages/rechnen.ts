@@ -1,3 +1,4 @@
+import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
 import { lastfall_daten_lesen } from './lastfall_kategorien';
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
@@ -2282,6 +2283,8 @@ async function calculate() {
         }
         find_maxValues_eloads(neloads);  // Skalierung für grafiache Darstellung der Streckenlasten, jetzt mit Eigengewicht
 
+        if (stadyn > 0) lastmassen_berechnen();   // Massen aus Lasten (Stufe 7, EN 1998-1, 3.2.4)
+
         // Federn addieren
 
         for (let ifeder = 0; ifeder < nelem_Federn; ifeder++) {
@@ -3016,6 +3019,15 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
         if (lmj >= 0) mass_matrix[lmj][lmj] += nodalmass[i].theta;
     }
 
+    // Knotenmassen aus Lasten (Stufe 7), translatorisch in x und z
+    for (let k = 0; k < lastmasse_knoten.length; k++) {
+        if (!(lastmasse_knoten[k] > 0.0)) continue
+        for (let j = 0; j < 2; j++) {
+            lmj = node[k].L[j]
+            if (lmj >= 0) mass_matrix[lmj][lmj] += lastmasse_knoten[k];
+        }
+    }
+
     if (min_mass > 0.0) {
         for (i = 0; i < neq; i++) {  // Diagonalelemente ohne Masse mit min_mass belegen
             if (mass_matrix[i][i] === 0.0) mass_matrix[i][i] = min_mass;
@@ -3630,6 +3642,18 @@ function einfluss_Mr() {
             bz[ieq] += nodalmass[i].mass * rz[ieq]
             mx += nodalmass[i].mass * rx[ieq] ** 2
             mz += nodalmass[i].mass * rz[ieq] ** 2
+        }
+    }
+    for (let k = 0; k < lastmasse_knoten.length; k++) {     // Knotenmassen aus Lasten (Stufe 7)
+        const m = lastmasse_knoten[k]
+        if (!(m > 0.0)) continue
+        for (let j = 0; j < 2; j++) {
+            const ieq = node[k].L[j]
+            if (ieq < 0) continue
+            bx[ieq] += m * rx[ieq]
+            bz[ieq] += m * rz[ieq]
+            mx += m * rx[ieq] ** 2
+            mz += m * rz[ieq] ** 2
         }
     }
     return { x: bx, z: bz, rx: rx, rz: rz, mx: mx, mz: mz }

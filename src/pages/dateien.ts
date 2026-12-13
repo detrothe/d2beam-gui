@@ -1,4 +1,4 @@
-import { lastfall_zeile_lesen, lastfall_zeile_setzen } from './lastfall_kategorien';
+import { get_psi_norm, lastfall_zeile_lesen, lastfall_zeile_setzen, set_psi_norm } from './lastfall_kategorien';
 //import './listener.js';
 
 import { umhuellende_fuer_datei, umhuellende_laden } from './umhuellende';
@@ -511,7 +511,8 @@ export function read_daten(eingabedaten: string): boolean {
                         'mytable'
                     ) as HTMLTableElement;
 
-                    // ab Version 11 Bezeichnung, Kategorie, ψ0, ψ1, ψ2, Gruppe, Masse; vorher nur die Bezeichnung
+                    set_psi_norm(shadow!, jobj.psi_norm);   // Vorbelegung der ψ-Werte (fehlt: aus der Sprache)
+                    // ab Version 11 Bezeichnung, Kategorie, ψ0, ψ1, ψ2, Gruppe, Masse, φ; vorher nur die Bezeichnung
                     for (i = 1; i < tabelle.rows.length; i++) lastfall_zeile_setzen(shadow!, i, jobj.loadcases[i - 1]);
                 }
 
@@ -1185,7 +1186,8 @@ export function str_inputToJSON() {
                                     //    lambda_sr im Schichtenquerschnitt (Rissabstand im Zuggurtmodell, fehlt = 2/3)
                                     // 10: Stab.k_1 (Schubbettung in kN, Zwei-Parameter-Modell; fehlt = 0)
                                     // 11: loadcases je Zeile [Bezeichnung, Kategorie (Kürzel, '' = keine), ψ0, ψ1, ψ2, Gruppe,
-                                    //     Masse ('true'/'false')] (Stufe 7; fehlen die Spalten: keine Kategorie, keine Masse)
+                                    //     Masse ('true'/'false'), φ ('' = 1)] (Stufe 7; fehlen die Spalten: keine Kategorie,
+                                    //     keine Masse); psi_norm 'DE' | 'EN' (Vorbelegung der ψ-Werte, fehlt = aus der Sprache)
 
             system: system,
             dateiname: currentFilename,
@@ -1196,6 +1198,7 @@ export function str_inputToJSON() {
             norm: (schichtquerschnitte.length || bewehrungssaetze.length) ? get_norm_id() : undefined,
             default_schichtquerschnitt: default_schichtquerschnitt || undefined,
 
+            psi_norm: get_psi_norm(),
             nloadcases: nlastfaelle,
             ncombinations: nkombinationen,
             nquerschnittsets: nQuerschnittSets,

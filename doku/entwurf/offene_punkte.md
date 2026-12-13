@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 13. Dezember 2026, V3.6.0. Zusammengestellt aus den Entwürfen `federgelenke_entwurf.md` und
+Stand 13. Dezember 2026, V3.6.1. Zusammengestellt aus den Entwürfen `federgelenke_entwurf.md` und
 `schichtenstab_entwurf.md` sowie den Arbeitsnotizen. Vor dem Beginn eines Punkts mit `git log` prüfen, ob er
 inzwischen erledigt ist.
 
@@ -15,7 +15,11 @@ Entwurf: `federgelenke_entwurf.md`, Abschnitt „Lastfall-Kategorien, ψ-Werte u
 - Schritt 1 erledigt (V3.6.0, 13.12.2026): Spalten Kategorie, ψ0/ψ1/ψ2 (aus der Kategorie vorbelegt), Gruppe,
   „liefert Masse“ in der Lastfalltabelle, `lastfall_kategorien.ts`, Dateiversion 11, PDF-Tabelle „Lastfälle“,
   App-Test t50a/b. Die Werte werden noch nirgends ausgewertet (Hinweis unter der Tabelle).
-- Schritt 2: Massen aus Lasten für Eigenformen und Zeitverlauf nach EC 8: m = (ΣG + Σφ·ψ2·Q)/g.
+- Schritt 2 erledigt (V3.6.1, 13.12.2026): Massen aus Lasten nach EC 8, m = (ΣG + Σφ·ψ2·Q)/g (`lastmassen.ts`,
+  Spalte φ, Knotenmassen aus Knoten-/Einzellasten, Massenbelegung `mue_last` aus Streckenlasten), Ausgabe in
+  Protokoll und PDF, Theorie-Handbuch 13.5, App-Test t51a–c. ψ-Vorbelegung wählbar: DIN EN 1990/NA (nur
+  Deutschland) oder EN 1990 empfohlen (`psi_norm`). Offen: Faktoren des Bauablaufs bei den Massen (Frischbeton
+  mit −1), Nationale Anhänge anderer Länder als Vorbelegung.
 - Schritt 3: Knopf „Faktoren nach EC 0“ für Kombinationen und den Bauablauf (6.10, 6.11, 6.12,
   charakteristisch/häufig/quasi-ständig). Am Bauablauf dann γ_G und γ_Q getrennt.
 - Schritt 4: automatische Kombinatorik mit Gruppen (Wind links/rechts schließen sich aus) und Umhüllender.

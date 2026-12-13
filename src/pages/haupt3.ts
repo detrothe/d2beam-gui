@@ -1,4 +1,4 @@
-import { lastfall_tabelle_init } from './lastfall_kategorien';
+import { lastfall_tabelle_init, set_psi_norm } from './lastfall_kategorien';
 import { cad_buttons, set_pan_button_titles, set_svg_button_texts } from './cad_buttons';
 import { enableTouchHints } from './touch_hint';
 import { addListener_filesave } from './dateien';
@@ -209,7 +209,7 @@ export function init_haupt3() {
     init_tabellen();
     {
         const sh = document.getElementById('id_haupt')?.shadowRoot;
-        if (sh) lastfall_tabelle_init(sh);
+        if (sh) { lastfall_tabelle_init(sh); set_psi_norm(sh, undefined); }
     }
 
     //update_button_language();

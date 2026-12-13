@@ -73,6 +73,14 @@ export class CTruss extends CElement {
     emass: number[][] = []
     mue = 0.0                     // Dichte * Area für Dynamik Massenmatrix
     mass_gesamt = 0.0             // Gesamtmasse des Elementes
+    mue_last = 0.0                // Massenbelegung aus Lasten in t/m (Stufe 7, lastmassen.ts), nicht in mass_gesamt
+
+    /** Massenbelegung aus Lasten setzen und die lokale Massenmatrix neu aufstellen (nur bei Dynamik) */
+    set_lastmasse(mue_last: number) {
+        if (mue_last === this.mue_last || !this.emass.length) return
+        this.mue_last = mue_last
+        this.berechneLokaleElementmassenmatrix()
+    }
 
     transU: number[][] = []       // Transformation von global nach lokal
     //transF: number[][] = []       // Transformation von lokal nach global = transU ^T
@@ -534,7 +542,7 @@ export class CTruss extends CElement {
     //---------------------------------------------------------------------------------------------
     berechneLokaleElementmassenmatrix() {
 
-        let EAL = this.mue * this.sl / 6
+        let EAL = (this.mue + this.mue_last) * this.sl / 6
         //console.log("EAL", EAL, this.mue)
 
         this.emass[0][0] = 2 * EAL

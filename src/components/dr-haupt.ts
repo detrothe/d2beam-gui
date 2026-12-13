@@ -69,7 +69,12 @@ import { verbinde_doku_iframe } from '../pages/dokument_overlay';
 import { alertdialog } from '../pages/confirm_dialog';
 import { global_css } from '../styles/global-css';
 import { willkommen_ist_ausgeblendet, willkommen_ausblenden, drDialogWillkommen } from './dr-dialog_willkommen';
-import { lastfall_columns, lastfall_zelle_geaendert } from '../pages/lastfall_kategorien';
+import { lastfall_columns, lastfall_zelle_geaendert, set_psi_norm } from '../pages/lastfall_kategorien';
+
+function psi_norm_geaendert(ev: Event) {
+  const sh = document.getElementById('id_haupt')?.shadowRoot;
+  if (sh) set_psi_norm(sh, (ev.target as HTMLSelectElement).value, true);
+}
 
 document.adoptedStyleSheets = [
   ...document.adoptedStyleSheets,
@@ -125,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.6.0, 13-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.6.1, 13-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -991,17 +996,25 @@ export class drHaupt extends LitElement {
           ${msg('Anzahl Lastfälle :')}
           <dr-button-pm id="id_button_nlastfaelle" @change=${tabellenAnpassen} nel="${nlastfaelle_init}" inputid="nlastfaelle"></dr-button-pm>
         </p>
+        <p>
+          ${msg('ψ-Beiwerte vorbelegen nach')}
+          <select id="id_psi_norm" @change=${psi_norm_geaendert}>
+            <option value="DE">${msg('DIN EN 1990/NA (nur Deutschland)')}</option>
+            <option value="EN">${msg('EN 1990, empfohlene Werte (Tabelle A1.1)')}</option>
+          </select>
+          <br>${msg('Für andere Länder die Werte des Nationalen Anhangs prüfen und in der Tabelle ändern.')}
+        </p>
         <dr-tabelle
           id="id_lastfaelle_tabelle"
           nzeilen="${nlastfaelle_init}"
-          nspalten="7"
+          nspalten="8"
           columns=${lastfall_columns()}
-          colwidth='["6","16","14","4","4","4","8","6"]'
-          typs='["-", "text", "auswahl", "number", "number", "number", "text", "checkbox"]'
+          colwidth='["6","16","14","4","4","4","8","6","5"]'
+          typs='["-", "text", "auswahl", "number", "number", "number", "text", "checkbox", "number"]'
           @zelle-geaendert=${lastfall_zelle_geaendert}
         ></dr-tabelle>
         <p>
-          ${msg('Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe und „liefert Masse“ sind optional. Sie werden zurzeit gespeichert und ausgegeben und später für Faktoren nach EC 0 und Massen aus Lasten (EC 8) gebraucht. Lastfälle derselben Gruppe schließen sich aus (z. B. Wind von links und von rechts).')}
+          ${msg('Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe, „liefert Masse“ und φ sind optional. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit „liefert Masse“ zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1). Die Gruppe (sich ausschließende Lastfälle, z. B. Wind von links und von rechts) wird später für Faktoren nach EC 0 gebraucht.')}
         </p>
 
         <br>

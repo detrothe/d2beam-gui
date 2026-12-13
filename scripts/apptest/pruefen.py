@@ -2087,15 +2087,32 @@ for _text, _el, _zeile, _spalte in (('w Feldmitte', '1.2', -1, 5), ('w am Ende',
 def pdf_hat(z, muster):
     return 1.0 if any(re.search(muster, r.strip()) for r in pdf_zeilen(z)) else 0.0
 for _muster, _text in ((r'^Lf\s+Bezeichnung\s+Kategorie \(EC 0\)', 'Kopf mit Kategorie'),
-                       (r'^1\s+Eigengewicht\s+G ständig\s+–\s+–\s+–\s+ja$', 'LF 1 ständig, Masse'),
-                       (r'^2\s+Büro\s+Nutzlast B Büros\s+0,7\s+0,5\s+0,3\s+ja$', 'LF 2 Nutzlast B'),
-                       (r'^3\s+Wind links\s+Wind\s+0,6\s+0,2\s+0\s+Wind\s+nein$', 'LF 3 Wind, Gruppe'),
-                       (r'^4\s+Wind rechts\s+Wind\s+0,6\s+0,25\s+0,05\s+Wind\s+nein$', 'LF 4 geänderte ψ')):
+                       (r'^1\s+Eigengewicht\s+G ständig\s+–\s+–\s+–\s+ja\s+–$', 'LF 1 ständig, Masse'),
+                       (r'^2\s+Büro\s+Nutzlast B Büros\s+0,7\s+0,5\s+0,3\s+ja\s+–$', 'LF 2 Nutzlast B'),
+                       (r'^3\s+Wind links\s+Wind\s+0,6\s+0,2\s+0\s+Wind\s+nein\s+–$', 'LF 3 Wind, Gruppe'),
+                       (r'^4\s+Wind rechts\s+Wind\s+0,6\s+0,25\s+0,05\s+Wind\s+nein\s+–$', 'LF 4 geänderte ψ')):
     PRUEFUNGEN.append(('t50a_lastfall_kategorien', 'PDF-Text: ' + _text, 1.0, 0.0, lambda z, mu=_muster: pdf_hat(z, mu)))
 PRUEFUNGEN.append(('t50b_lastfaelle_alte_datei', 'PDF-Text: alte Datei ohne Kategorie-Spalte', 0.0, 0.0,
                    lambda z: pdf_hat(z, r'Kategorie \(EC 0\)')))
 PRUEFUNGEN.append(('t50b_lastfaelle_alte_datei', 'PDF-Text: Bezeichnung LF 2', 1.0, 0.0,
                    lambda z: pdf_hat(z, r'^2\s+Nutzlast$')))
+
+
+# t51: Massen aus Lasten (Stufe 7, Schritt 2)
+PRUEFUNGEN.append(('t51a_lastmassen_streckenlast', 'Masse aus Streckenlast wie t10a: f1 [Hz]', 62.832, 0.006 * 62.832, _freq(0)))
+PRUEFUNGEN.append(('t51a_lastmassen_streckenlast', 'Masse aus Streckenlast wie t10a: f3 [Hz]', 251.327, 0.006 * 251.327, _freq(2)))
+PRUEFUNGEN.append(('t51a_lastmassen_streckenlast', 'Γz der Eigenform 1 = √(8/π² m L), m L = 3,75 t', math.sqrt(8 / math.pi ** 2 * 3.75), 0.0005,
+                   lambda z: eigenwert_spalte(z, 1, 'Γz')))
+PRUEFUNGEN.append(('t51a_lastmassen_streckenlast', 'PDF-Text: Summe der Massen aus Lasten 3,75 t', 1.0, 0.0,
+                   lambda z: pdf_hat(z, r'^Summe der Massen aus Lasten = 3,75 \[t\]')))
+PRUEFUNGEN.append(('t51b_lastmassen_einzellast', 'Einmassenschwinger m = 10 + 0,5·0,3·10 = 11,5 t: f1 [Hz]',
+                   math.sqrt(48 * 750000 / 125 / 11.5) / (2 * math.pi), 0.006, _freq(0)))  # Ausgabe auf 0,01 Hz
+PRUEFUNGEN.append(('t51b_lastmassen_einzellast', 'PDF-Text: Summe der Massen aus Lasten 11,5 t', 1.0, 0.0,
+                   lambda z: pdf_hat(z, r'^Summe der Massen aus Lasten = 11,5 \[t\]')))
+PRUEFUNGEN.append(('t51b_lastmassen_einzellast', 'PDF-Text: Knotenmasse 11,50 t in Feldmitte', 1.0, 0.0,
+                   lambda z: pdf_hat(z, r'^3\s+11,50$')))
+PRUEFUNGEN.append(('t51c_lastmassen_schichtenstab', 'Schichtenstab, Masse aus Last wie t39a: f1 [Hz]', _fE(1, 6), 0.01, _freq(0)))
+PRUEFUNGEN.append(('t51c_lastmassen_schichtenstab', 'Schichtenstab, Masse aus Last wie t39a: Längsschwingung [Hz]', _fL, 0.01, _freq(2)))
 
 
 def main():

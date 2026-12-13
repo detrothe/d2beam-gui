@@ -218,6 +218,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     // konsistente Massenmatrix über alle Freiheitsgrade (Gauss mit 8 Punkten: Polynome bis Grad 15 exakt)
     berechneLokaleElementmassenmatrix() {
         const n = this.nfg, L = this.sl, rho = this.wichte / 10                    // t/m³
+        const mue_last = this.mue_last                                              // t/m aus Lasten (Stufe 7)
         const M = Array.from(Array(n), () => new Array(n).fill(0.0))
         for (let g = 0; g < GAUSS_LAST.xi.length; g++) {
             const xi = GAUSS_LAST.xi[g], wg = GAUSS_LAST.w[g] * L
@@ -234,7 +235,7 @@ export class CSchichtStab extends CTimoshenko_beam {
                         else if (fa.u && !fb.u) s -= q.S * N[a] * d[b]
                         else if (!fa.u && fb.u) s -= q.S * d[a] * N[b]
                     }
-                    M[a][b] += wg * rho * s
+                    M[a][b] += wg * (rho * s + (fa.u === fb.u ? mue_last * N[a] * N[b] : 0.0))
                 }
             }
         }

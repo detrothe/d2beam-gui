@@ -316,9 +316,10 @@ Eigenformen</a>
 <li><a href="#transformation-starre-enden-und-gelenke" id="toc-transformation-starre-enden-und-gelenke"><span class="toc-section-number">13.3</span> Transformation, starre Enden und
 Gelenke</a></li>
 <li><a href="#knotenmassen" id="toc-knotenmassen"><span class="toc-section-number">13.4</span> Knotenmassen</a></li>
-<li><a href="#genauigkeit-und-elementteilung-1" id="toc-genauigkeit-und-elementteilung-1"><span class="toc-section-number">13.5</span> Genauigkeit und
+<li><a href="#massen-aus-lasten" id="toc-massen-aus-lasten"><span class="toc-section-number">13.5</span> Massen aus Lasten</a></li>
+<li><a href="#genauigkeit-und-elementteilung-1" id="toc-genauigkeit-und-elementteilung-1"><span class="toc-section-number">13.6</span> Genauigkeit und
 Elementteilung</a></li>
-<li><a href="#beteiligungsfaktoren-und-erweiterungen" id="toc-beteiligungsfaktoren-und-erweiterungen"><span class="toc-section-number">13.6</span> Beteiligungsfaktoren und
+<li><a href="#beteiligungsfaktoren-und-erweiterungen" id="toc-beteiligungsfaktoren-und-erweiterungen"><span class="toc-section-number">13.7</span> Beteiligungsfaktoren und
 Erweiterungen</a></li>
 </ul></li>
 <li><a href="#nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck" id="toc-nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="toc-section-number">14</span> Nichtlineare Berechnung: Stäbe nur
@@ -1338,7 +1339,7 @@ Knoten</td>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Γ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\Gamma_j</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>e</mi><mi>f</mi><mi>f</mi><mo>,</mo><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">m_{eff,j}</annotation></semantics></math></td>
 <td style="text-align: left;">Beteiligungsfaktor, effektive Masse</td>
-<td style="text-align: center;">13.6, 16.2</td>
+<td style="text-align: center;">13.7, 16.2</td>
 </tr>
 </tbody>
 </table>
@@ -5496,7 +5497,85 @@ singulär. Für diesen Fall kann in den Voreinstellungen eine Mindestmasse
 angegeben werden, die auf alle Diagonalglieder mit dem Wert null gesetzt
 wird. Sie sollte klein gegenüber den übrigen Massen sein, damit sie die
 Ergebnisse nicht verfälscht.</p>
-<h2 data-number="13.5" id="genauigkeit-und-elementteilung-1"><span class="header-section-number">13.5</span> Genauigkeit und
+<h2 data-number="13.5" id="massen-aus-lasten"><span class="header-section-number">13.5</span> Massen aus Lasten</h2>
+<p>Für eine Erdbebenberechnung zählen nach EN 1998-1, 3.2.4 [19] nicht
+nur das Eigengewicht, sondern alle ständigen Lasten und ein Teil der
+veränderlichen Lasten als Masse:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mfrac><mn>1</mn><mi>g</mi></mfrac><mo minsize="1.8" maxsize="1.8" stretchy="false" form="prefix">(</mo><mo>∑</mo><msub><mi>G</mi><mrow><mi>k</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>+</mo><mo>∑</mo><msub><mi>ψ</mi><mrow><mi>E</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>⋅</mo><msub><mi>Q</mi><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub><mo minsize="1.8" maxsize="1.8" stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ψ</mi><mrow><mi>E</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><mi>φ</mi><mo>⋅</mo><msub><mi>ψ</mi><mrow><mn>2</mn><mo>,</mo><mi>i</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m = \frac{1}{g}\Big(\sum G_{k,j} + \sum \psi_{E,i}\cdot Q_{k,i}\Big), \qquad \psi_{E,i} = \varphi\cdot\psi_{2,i} .
+</annotation></semantics></math></p>
+<p>Dafür hat die Lastfalltabelle die Spalten <strong>Kategorie</strong>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\psi_0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\psi_1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\psi_2</annotation></semantics></math>,
+<strong>liefert Masse</strong> und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>.
+Die Kategorie belegt die
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>-Werte
+vor. Du wählst über der Tabelle, ob nach DIN EN 1990/NA, Tabelle
+NA.A.1.1 (gilt nur in Deutschland), oder nach den empfohlenen Werten der
+EN 1990, Tabelle A1.1 [18]. Für andere Länder trägst du die Werte des
+Nationalen Anhangs von Hand ein.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+hängt nach EN 1998-1, Tabelle 4.2, davon ab, ob ein Geschoss das Dach
+ist und ob die Geschosse unabhängig genutzt werden. Ein leeres Feld gilt
+als
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varphi = 1</annotation></semantics></math>.</p>
+<p>Jeder Lastfall mit Häkchen „liefert Masse“ geht mit dem Faktor</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>,
+wenn er keine
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>-Werte
+hat (ständige Lasten, Kategorie G),</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>⋅</mo><msub><mi>ψ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\varphi\cdot\psi_2</annotation></semantics></math>,
+wenn er
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>-Werte
+hat (veränderliche Lasten),</li>
+</ul>
+<p>in die Masse ein. Masse geben nur die senkrechten, nach unten
+gerichteten Anteile der Lasten, also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>z</mi></msub><annotation encoding="application/x-tex">P_z</annotation></semantics></math>
+bzw. die
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-Komponente
+einer Streckenlast:</p>
+<ul>
+<li><strong>Knotenlasten</strong> und <strong>Einzellasten</strong> auf
+dem Stab werden zu Knotenmassen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><msub><mi>P</mi><mi>z</mi></msub><mi>/</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">m = P_z/g</annotation></semantics></math>.
+Sie wirken wie die eingegebenen Knotenmassen in beiden
+Verschiebungsrichtungen, ohne Drehträgheit. Eine Einzellast am Rand des
+elastischen Stabteils wird nach dem Hebelgesetz auf die beiden
+Elementknoten verteilt.</li>
+<li><strong>Streckenlasten</strong> werden zu einer zusätzlichen
+Massenbelegung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mrow><mi>L</mi><mi>a</mi><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\mu_{Last}</annotation></semantics></math>
+des Teilelements. Sie geht wie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>γ</mi><mo>⋅</mo><mi>A</mi><mi>/</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">\mu = \gamma\cdot A/g</annotation></semantics></math>
+in die konsistente Massenmatrix ein. Bei einer Streckenlast senkrecht
+auf den Stab ist die
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-Komponente
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>⋅</mo><mi>cos</mi><mo>⁡</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">p\cdot\cos\alpha</annotation></semantics></math>,
+bei einer Last auf die Projektion
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>⋅</mo><mo stretchy="false" form="prefix">|</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><mo stretchy="false" form="prefix">|</mo><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">p\cdot|\Delta x|/L</annotation></semantics></math>.
+Eine Trapezlast wird über das Teilelement gemittelt. Die Gesamtmasse
+stimmt dann, die Verteilung innerhalb des Teilelements ist konstant. Mit
+der Elementteilung wird sie beliebig genau.</li>
+<li>Lasten in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-Richtung,
+Momente, Temperatur, Vorspannung, Spannschloss und vorgegebene
+Verformungen geben keine Masse. Überwiegt in einem Knoten oder Element
+eine nach oben gerichtete Last, ist die Masse dort null.</li>
+</ul>
+<p>Das Eigengewicht aus der Wichte der Querschnitte ist bereits Masse.
+Steht dasselbe Eigengewicht zusätzlich als Streckenlast in einem
+Lastfall, nimmst du dort das Häkchen „liefert Masse“ heraus, sonst zählt
+es doppelt. Der Bauablauf geht nicht ein: Jeder Lastfall zählt einmal
+mit dem Faktor oben, unabhängig von den Faktoren der Bauphasen.</p>
+<p>d2beam gibt die Massen aus Lasten je Knoten und je Teilelement sowie
+ihre Summe im Protokoll und im PDF aus. Sie stecken in den
+Eigenfrequenzen, den Beteiligungsfaktoren und effektiven Massen
+(Abschnitt 13.7) und im Zeitverlauf (Kapitel 16).</p>
+<h2 data-number="13.6" id="genauigkeit-und-elementteilung-1"><span class="header-section-number">13.6</span> Genauigkeit und
 Elementteilung</h2>
 <p>Die konsistente Massenmatrix liefert Eigenfrequenzen, die zu groß
 sind und mit feinerer Teilung von oben gegen den exakten Wert gehen. Die
@@ -5576,7 +5655,7 @@ Eigenform sollte ein Stab in mindestens
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>⋅</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">4\cdot j</annotation></semantics></math>
 Elemente geteilt sein (schubstarr). Bei ausgeprägter Schubverformung ist
 eine feinere Teilung nötig.</p>
-<h2 data-number="13.6" id="beteiligungsfaktoren-und-erweiterungen"><span class="header-section-number">13.6</span> Beteiligungsfaktoren und
+<h2 data-number="13.7" id="beteiligungsfaktoren-und-erweiterungen"><span class="header-section-number">13.7</span> Beteiligungsfaktoren und
 Erweiterungen</h2>
 <p>Für eine Anregung in Richtung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐫</mi><annotation encoding="application/x-tex">\mathbf{r}</annotation></semantics></math>
@@ -8639,6 +8718,13 @@ connections and rigid offsets. Computers and Structures 80 (2002), S.
 <p>[17] Vallabhan, C. V. G.; Das, Y. C.: Modified Vlasov Model for Beams
 on Elastic Foundations. Journal of Geotechnical Engineering 117 (1991),
 Nr. 6, S. 956–966.</p>
+<p>[18] DIN EN 1990: Eurocode: Grundlagen der Tragwerksplanung, mit DIN
+EN 1990/NA:2010-12. Anhang A1, Tabelle A1.1 bzw. NA.A.1.1
+(Kombinationsbeiwerte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>).</p>
+<p>[19] DIN EN 1998-1: Eurocode 8: Auslegung von Bauwerken gegen
+Erdbeben – Teil 1. Abschnitte 3.2.4 und 4.2.4 (Massen,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>E</mi></msub><mo>=</mo><mi>φ</mi><mo>⋅</mo><msub><mi>ψ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\psi_E = \varphi\cdot\psi_2</annotation></semantics></math>).</p>
 </div>
 </body>
 </html>

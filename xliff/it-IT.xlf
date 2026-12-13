@@ -5320,10 +5320,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>steht</source>
   <target>fermo</target>
 </trans-unit>
-<trans-unit id="sb69b93b425a91a52">
-  <source>Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe und „liefert Masse“ sind optional. Sie werden zurzeit gespeichert und ausgegeben und später für Faktoren nach EC 0 und Massen aus Lasten (EC 8) gebraucht. Lastfälle derselben Gruppe schließen sich aus (z. B. Wind von links und von rechts).</source>
-  <target>Categoria, coefficienti ψ (preimpostati dalla categoria, modificabili), gruppo e «fornisce massa» sono facoltativi. Per ora vengono salvati e stampati; in seguito serviranno per i coefficienti secondo l’EC 0 e per le masse dai carichi (EC 8). I casi di carico dello stesso gruppo si escludono a vicenda (ad es. vento da sinistra e da destra).</target>
-</trans-unit>
 <trans-unit id="s9d03dacfc7f18a75">
   <source>G ständig</source>
   <target>G permanente</target>
@@ -5403,6 +5399,42 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s37437f5d3b0a2f7d">
   <source>liefert Masse</source>
   <target>fornisce massa</target>
+</trans-unit>
+<trans-unit id="s7ffbaeb17ba0845a">
+  <source>ψ-Beiwerte vorbelegen nach</source>
+  <target>Preimpostare i coefficienti ψ secondo</target>
+</trans-unit>
+<trans-unit id="s374180eadcd87e75">
+  <source>DIN EN 1990/NA (nur Deutschland)</source>
+  <target>DIN EN 1990/NA (solo Germania)</target>
+</trans-unit>
+<trans-unit id="s6990dc2c9bed6814">
+  <source>EN 1990, empfohlene Werte (Tabelle A1.1)</source>
+  <target>EN 1990, valori raccomandati (tabella A1.1)</target>
+</trans-unit>
+<trans-unit id="sdc6f1b46f9366099">
+  <source>Für andere Länder die Werte des Nationalen Anhangs prüfen und in der Tabelle ändern.</source>
+  <target>Per altri paesi, verifica i valori dell’Appendice nazionale e modificali nella tabella.</target>
+</trans-unit>
+<trans-unit id="s8055b9a06467d367">
+  <source>Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe, „liefert Masse“ und φ sind optional. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit „liefert Masse“ zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1). Die Gruppe (sich ausschließende Lastfälle, z. B. Wind von links und von rechts) wird später für Faktoren nach EC 0 gebraucht.</source>
+  <target>Categoria, coefficienti ψ (preimpostati dalla categoria, modificabili), gruppo, «fornisce massa» e φ sono facoltativi. In dinamica, i carichi verticali diretti verso il basso dei casi di carico con «fornisce massa» diventano masse: i carichi permanenti per intero, quelli variabili con ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ vuoto = 1). Il gruppo (casi di carico che si escludono, ad es. vento da sinistra e da destra) servirà in seguito per i coefficienti secondo l’EC 0.</target>
+</trans-unit>
+<trans-unit id="s96c784c49a27ab90">
+  <source>Massen aus Lasten</source>
+  <target>Masse dai carichi</target>
+</trans-unit>
+<trans-unit id="s058f11c2b13ed379">
+  <source>Lastfälle mit „liefert Masse“, veränderliche mit ψ_E = φ·ψ2</source>
+  <target>casi di carico con «fornisce massa», variabili con ψ_E = φ·ψ2</target>
+</trans-unit>
+<trans-unit id="s71fe84d461b638d7">
+  <source>Massenbelegung</source>
+  <target>Massa per unità di lunghezza</target>
+</trans-unit>
+<trans-unit id="se8bf5618c738d45e">
+  <source>Summe der Massen aus Lasten</source>
+  <target>Somma delle masse dai carichi</target>
 </trans-unit>
 </body>
 </file>
