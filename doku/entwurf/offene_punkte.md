@@ -1,0 +1,73 @@
+# d2beam-gui: offene und geplante Punkte
+
+Stand 13. Dezember 2026, V3.5.7. Zusammengestellt aus den Entwürfen `federgelenke_entwurf.md` und
+`schichtenstab_entwurf.md` sowie den Arbeitsnotizen. Vor dem Beginn eines Punkts mit `git log` prüfen, ob er
+inzwischen erledigt ist.
+
+**Arbeitsweise:** Wir entwickeln auf dem Branch `federgelenke` weiter. main wird nur auf Wunsch per Fast-Forward
+nachgezogen, dann werden beide nach `d2beam-gui` gepusht. Nach Änderungen `npm run build`, dann das ganze `dist/`
+auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de hochladen.
+
+## 1. Stufe 7: Lastfall-Kategorien nach EC 0 (geplant, noch nicht begonnen)
+
+Entwurf: `federgelenke_entwurf.md`, Abschnitt „Lastfall-Kategorien, ψ-Werte und Massen“.
+
+- Schritt 1: neue Spalten in der Lastfalltabelle: Kategorie, ψ0/ψ1/ψ2 (aus der Kategorie vorbelegt), Gruppe,
+  „liefert Masse“. Dazu Dateiformat und Ausgabe. Die nötigen Spaltentypen in dr-tabelle gibt es schon (Auswahl,
+  Häkchen, Ereignis bei Zellenänderung).
+- Schritt 2: Massen aus Lasten für Eigenformen und Zeitverlauf nach EC 8: m = (ΣG + Σφ·ψ2·Q)/g.
+- Schritt 3: Knopf „Faktoren nach EC 0“ für Kombinationen und den Bauablauf (6.10, 6.11, 6.12,
+  charakteristisch/häufig/quasi-ständig). Am Bauablauf dann γ_G und γ_Q getrennt.
+- Schritt 4: automatische Kombinatorik mit Gruppen (Wind links/rechts schließen sich aus) und Umhüllender.
+- Vorher die ψ- und φ-Werte gegen DIN EN 1990/NA und EN 1998-1/NA prüfen.
+
+## 2. Schichtenstab: offene Punkte
+
+Entwurf: `schichtenstab_entwurf.md`.
+
+- Th. II. O. Art B (von Kármán) auch bei linearem Material wählbar machen.
+- Vorspannung und Spannschloss beim Schichtenstab (werden zurzeit abgewiesen).
+- Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
+- Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
+- Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.
+- Verbund/Schlupf V2 (Schlupf am Stabende als Federgelenk).
+- Verankerung als Spannungsgrenze σs ≤ 4·f_bd·a/Ø, mit Schalter „verankert (Haken)“.
+- Rissbreiten gegen EC2 7.3.4 vergleichen.
+- Snap-back am Erstriss mit Wegsteuerung: braucht Bogenlänge oder eine örtliche Kontrollgröße.
+- GUI-Reste vom 10.12. (prüfen, ob noch offen): eigener Dialog „Bewehrung zuordnen“, Bewehrung ausblenden,
+  Verteilung bei Elementteilung.
+
+## 3. Federn, Nichtlinear, Dynamik
+
+- Antwortspektrum (EC 8): Grundzustand Bk plus ±E aus modaler Überlagerung am System von Bk.
+- FNA: P-Δ, starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
+- Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
+- Bogenlängensteuerung nur bei Bedarf.
+- Kriechen: Kelvin- oder Dirichlet-Ketten statt voller Spannungsgeschichte.
+
+## 4. Schubbettung
+
+- Idee: Schalter „Bodenstab“ (EI = EA = 0 intern, Schnittgrößen ausblenden).
+
+## 5. Bekannte Schwachstellen (notiert, nicht behoben)
+
+- Lasten auf ausgefallenen Stäben fehlen bei nichtlinearer Rechnung (rechnen.ts, ca. Zeile 4286).
+- Bauzustände: Eine vorgegebene Knotenverformung am Ende eines Stabs, dessen Gelenk geschlossen wird, geht nicht in
+  s_ref ein.
+
+## 6. Dokumentation und Übersetzung
+
+- Theorie-Handbuch (101 Seiten, Kap. 1–20) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Tutorial Bauzustände übersetzen.
+- Kurzdokumentation ergänzen: Eigenform-Animation mit Tempo-Regler und Hüllkurve, Schichtenstab, Schubbettung,
+  Extremwerte (prüfen, was schon drinsteht).
+
+## 7. Langfristige Ausbauziele
+
+- Weitere Elemente mit höherwertigen Ansätzen (innere Knoten).
+- Erdbebennachweis nach EC 8 (baut auf Stufe 7 und dem Antwortspektrum auf).
+
+## Erledigt (zur Einordnung)
+
+- Stufe 6d Umhüllende (Commits e5842a0 bis 79e50f9).
+- Eigenform-Animation in Echtzeit mit Bewegungsunschärfe, Hüllkurve und verschiebbarem Tempo-Regler (V3.5.5–V3.5.7).
