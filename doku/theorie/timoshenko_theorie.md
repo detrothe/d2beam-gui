@@ -3482,13 +3482,19 @@ Extremwert hat, jeweils mit der maßgebenden Kombination.
 Welche Kombinationen in eine Umhüllende gehören, legt die Norm fest. Damit d2beam die Lastfaktoren einer Kombination
 selbst füllen kann, bekommt jeder Lastfall in der Lastfalltabelle eine **Kategorie** (ständig G, Vorspannung P,
 Nutzlast A bis H, Schnee, Wind, Temperatur, Baugrundsetzungen, sonstige veränderliche, außergewöhnlich A, Erdbeben
-AE) mit den Kombinationsbeiwerten $\psi_0$, $\psi_1$, $\psi_2$ und optional eine **Gruppe**. Lastfälle derselben
-Gruppe schließen sich aus, z. B. Wind von links und Wind von rechts. Die $\psi$-Werte werden nach DIN EN 1990/NA
+AE) mit den Kombinationsbeiwerten $\psi_0$, $\psi_1$, $\psi_2$ und optional eine **Gruppe** und eine
+**Einwirkung**. Lastfälle derselben Gruppe schließen sich aus, z. B. Wind von links und Wind von rechts. Lastfälle
+mit demselben Namen in der Spalte Einwirkung sind **eine** Einwirkung im Sinn der EN 1990, typisch die feldweise
+angeordnete Nutzlast mit einem Lastfall je Feld. Die Nutzlast einer Kategorie ist eine einzige Einwirkung, auch
+wenn sie nur in einzelnen Feldern steht: Alle belasteten Felder bekommen denselben Faktor, $\psi_0$ gilt nur
+gegenüber *anderen* Einwirkungen wie Schnee oder Wind. Ohne Namen ist eine Gruppe eine Einwirkung (der Wind mit
+seinen Richtungen), sonst jeder Lastfall für sich. Die $\psi$-Werte werden nach DIN EN 1990/NA
 (nur Deutschland) oder nach den empfohlenen Werten der EN 1990 vorbelegt [18]. Für andere Länder trägst du die
 Werte des Nationalen Anhangs ein.
 
 Der Knopf **Faktoren nach EC 0** unter der Kombinationstabelle füllt eine neue oder eine vorhandene Kombination. Du
-wählst die Bemessungssituation, die Leiteinwirkung $Q_1$ und die beteiligten veränderlichen Lastfälle:
+wählst die Bemessungssituation, die Leiteinwirkung $Q_1$ und die beteiligten veränderlichen Lastfälle. Die
+Leiteinwirkung gilt für alle beteiligten Lastfälle derselben Einwirkung:
 
 | Situation | $G$ | $P$ | Leiteinwirkung $Q_1$ | begleitend $Q_i$ | $A_d$, $A_{Ed}$ |
 |------------------------------|------|------|------------------|--------------|--------|
@@ -3513,33 +3519,60 @@ diese Berechnungen vorsehen.
 ganze Kombinatorik einer Bemessungssituation auf einmal. Die gewählten veränderlichen Lastfälle (Kategorie,
 $\psi_0$, $\psi_1$, $\psi_2$ und Gruppe wie oben) werden so kombiniert:
 
-- In 6.10, 6.11, charakteristisch und häufig wird jeder beteiligte veränderliche Lastfall einmal Leiteinwirkung,
-  alle anderen sind begleitend. In 6.12 und quasi-ständig gibt es keine Leiteinwirkung.
+- In 6.10, 6.11, charakteristisch und häufig wird jede beteiligte veränderliche Einwirkung einmal
+  Leiteinwirkung, mit allen ihren aktiven Lastfällen; alle anderen Einwirkungen sind begleitend. In 6.12 und
+  quasi-ständig gibt es keine Leiteinwirkung.
+- Die Lastfälle einer benannten Einwirkung werden immer einzeln an und aus geschaltet. Das ist die **feldweise
+  Anordnung**: Bei $n$ Feldern entstehen $2^n$ Lastbilder der Nutzlast, darunter die Schachbrettmuster für die
+  größten Feldmomente und die Muster für die Stützmomente. Die Umhüllende sucht das maßgebende heraus.
 - Lastfälle derselben Gruppe kommen nie zusammen in einer Kombination vor. Wind von links und Wind von rechts in
   der Gruppe „W“ werden also abwechselnd angesetzt, nie beide.
 - Mit **veränderliche Lastfälle einzeln an und aus** entsteht jede Auswahl der veränderlichen Lastfälle, auch die
-  ganz ohne veränderliche Lasten. Damit wird eine Last, die an der betrachteten Stelle günstig wirkt, auch
-  weggelassen, z. B. die Nutzlast im Nachbarfeld eines Durchlaufträgers für das größte Feldmoment. Ohne diese
-  Option sind immer alle gewählten Lastfälle beteiligt (je Gruppe einer).
+  ganz ohne veränderliche Lasten. Damit wird eine Einwirkung, die an der betrachteten Stelle günstig wirkt, auch
+  ganz weggelassen. Ohne diese Option ist jede gewählte Einwirkung beteiligt (je Gruppe ein Lastfall, bei einer
+  benannten Einwirkung mindestens einer ihrer Lastfälle).
 - Mit **zusätzlich alle mit ständigen Lasten günstig** gibt es in 6.10 jede Kombination ein zweites Mal mit
   $\gamma_G = 1{,}0$. Das braucht man, wenn eine ständige Last günstig wirkt, z. B. für die kleinste Auflagerkraft.
 - Je außergewöhnlichem Lastfall (6.11) bzw. Erdbeben-Lastfall (6.12) entsteht ein eigener Satz Kombinationen.
 - Kombinationen mit denselben Faktoren werden nur einmal angelegt. Mehr als 500 Kombinationen werden abgewiesen.
 
-Die neuen Kombinationen werden hinten an die Tabelle angehängt und heißen z. B. „EC 0 6.10, Leit Lf 2, G günstig“.
+Die neuen Kombinationen werden hinten an die Tabelle angehängt und heißen z. B. „EC 0 6.10, Leit Nutzlast, G günstig“
+(Name der Einwirkung) oder „EC 0 6.10, Leit Lf 4“.
 Dazu kommt eine Zeile in der Tabelle **Umhüllende** mit den Nummern der neuen Kombinationen, z. B. „4-13“. Die
 Umhüllende zeigt dann je Stelle den größten und kleinsten Wert der Schnittgrößen und Auflagerkräfte
 aus diesen Kombinationen und die maßgebende Kombination, wie am Anfang dieses Kapitels beschrieben. Mit Bauzuständen wählst du zusätzlich den
 Ausgangszustand „Bauablauf, Ende von B$k$“; jede neue Kombination geht dann davon aus, wie bei einer einzelnen
 Kombination oben beschrieben.
 
-Beispiel: Zweifeldträger $2 \times 6$ m, Eigengewicht $g = 10$ kN/m und je Feld eine Nutzlast $q = 10$ kN/m
-(Kategorie A, keine Gruppe), 6.10 mit beiden Optionen. Das ergibt zehn Kombinationen (ohne Nutzlast, Feld 1 allein,
-Feld 2 allein, beide mit Leit Feld 1, beide mit Leit Feld 2, jeweils mit $\gamma_G = 1{,}35$ und $1{,}0$). Die
-kleinste Auflagerkraft am Endauflager stammt aus $1{,}0\,g + 1{,}5\,q$ nur im Nachbarfeld:
-$A = 1{,}0 \cdot 22{,}5 - 1{,}5 \cdot 3{,}75 = 16{,}88$ kN. Die größte Kraft am Mittelauflager stammt aus
-$1{,}35\,g + 1{,}5\,q_1 + 1{,}05\,q_2$: $B = 1{,}35 \cdot 75 + 2{,}55 \cdot 37{,}5 = 196{,}88$ kN
-(App-Test t53a).
+Beispiel: Zweifeldträger $2 \times 6$ m, Eigengewicht $g = 10$ kN/m, Nutzlast $q = 10$ kN/m (Kategorie A) als
+Lastfall 2 in Feld 1 und Lastfall 3 in Feld 2, beide mit der Einwirkung „Nutzlast“, und Schnee $s = 5$ kN/m in
+beiden Feldern (Lastfall 4, $\psi_0 = 0{,}5$), 6.10 mit beiden Optionen. Die Nutzlast hat drei Lastbilder (Feld 1,
+Feld 2, beide), der Schnee ist an oder aus. Das ergibt ohne veränderliche Lasten 1, nur Nutzlast 3, nur Schnee 1
+und Nutzlast mit Schnee $3 \times 2$ Leiteinwirkungen, zusammen 11 Kombinationen, mit $\gamma_G = 1{,}35$ und
+$1{,}0$ also 22. Die Auflagerkräfte und das Stützmoment aus den einzelnen Lasten sind
+
+| Last | $A$ [kN] | $B$ [kN] | $M_B$ [kNm] |
+|------------------------|---------|---------|---------|
+| $g$ in beiden Feldern | 22,5 | 75 | −45 |
+| $q$ in Feld 1 | 26,25 | 37,5 | −22,5 |
+| $q$ in Feld 2 | −3,75 | 37,5 | −22,5 |
+| $s$ in beiden Feldern | 11,25 | 37,5 | −22,5 |
+
+Maßgebend sind:
+
+- größte Kraft am Mittelauflager mit Leiteinwirkung Nutzlast in beiden Feldern:
+  $B = 1{,}35 \cdot 75 + 1{,}5 \cdot 75 + 1{,}5 \cdot 0{,}5 \cdot 37{,}5 = 241{,}88$ kN. Mit dem Schnee als
+  Leiteinwirkung wären es nur $101{,}25 + 1{,}05 \cdot 75 + 1{,}5 \cdot 37{,}5 = 236{,}25$ kN.
+- kleinstes Stützmoment entsprechend $M_B = -(1{,}35 \cdot 45 + 1{,}5 \cdot 45 + 0{,}75 \cdot 22{,}5) = -145{,}13$ kNm.
+- größte Kraft am Endauflager mit der Nutzlast nur in Feld 1:
+  $A = 1{,}35 \cdot 22{,}5 + 1{,}5 \cdot 26{,}25 + 0{,}75 \cdot 11{,}25 = 78{,}19$ kN.
+- kleinste Kraft am Endauflager mit $\gamma_G = 1{,}0$, Nutzlast nur in Feld 2 und ohne Schnee:
+  $A = 1{,}0 \cdot 22{,}5 - 1{,}5 \cdot 3{,}75 = 16{,}88$ kN.
+
+Wären die beiden Nutzlast-Lastfälle getrennte Einwirkungen (Spalte Einwirkung leer), bekäme das zweite Feld nur
+$\gamma_Q \psi_0 = 1{,}05$. Mit der Nutzlast als Leiteinwirkung ergäbe sich dann nur
+$B = 101{,}25 + 1{,}5 \cdot 37{,}5 + 1{,}05 \cdot 37{,}5 + 0{,}75 \cdot 37{,}5 = 225{,}0$ kN, maßgebend wäre der
+Schnee mit 236,25 kN, 2,3 % zu wenig, auf der unsicheren Seite (App-Test t53a).
 
 # Schichtenstab
 

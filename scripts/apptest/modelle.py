@@ -1679,20 +1679,29 @@ m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a"), knl(),
 m.save("t52a_bau_faktor_g_q.d2beam")
 
 # t53a: alle Kombinationen nach EC 0 mit Umhüllender (Stufe 7, Schritt 4), über den Dialog erzeugt (apptest.ec0).
-#       Zweifeldträger 2 × 6 m, LF 1 G g = 10, LF 2/3 Nutzlast A q = 10 kN/m feldweise; 6.10 mit „einzeln an und aus“ und
-#       „ständige günstig“: K1 (vorhanden) + 10 Kombinationen K2–K11. Lager A: G 22,5; q Feld 1 26,25; q Feld 2 −3,75 ->
-#       max A = 1,35·22,5 + 1,5·26,25 = 69,75 (Feld 2 aus), min A = 1,0·22,5 − 1,5·3,75 = 16,875; Lager B: G 75, q je Feld
-#       37,5 -> max B = 1,35·75 + (1,5 + 1,05)·37,5 = 196,875; M_B: G −45, q je Feld −22,5 -> min M_B = −118,125
-m = M("t53a", nlf=3, kombis=[["K1", "1", "1", "1"]])
+#       Zweifeldträger 2 × 6 m, LF 1 G g = 10, LF 2/3 Nutzlast A q = 10 kN/m feldweise als eine Einwirkung
+#       „Nutzlast“ (gleicher Faktor in beiden Feldern, kein ψ0 dazwischen), LF 4 Schnee s = 5 kN/m in beiden Feldern
+#       (ψ0 = 0,5); 6.10 mit „einzeln an und aus“ und „ständige günstig“: 11 Auswahlen/Leiteinwirkungen × 2 =
+#       22 Kombinationen K2–K23 (K1 vorhanden).
+#       Einheitswerte: Lager A: g 22,5; q Feld 1 26,25; q Feld 2 −3,75; s 11,25. Lager B: g 75; q je Feld 37,5; s 37,5.
+#       M_B: g −45; q je Feld −22,5; s −22,5.
+#       max A = 1,35·22,5 + 1,5·26,25 + 1,5·0,5·11,25 = 78,1875 (Leit Nutzlast nur Feld 1, Schnee begleitend);
+#       min A = 1,0·22,5 − 1,5·3,75 = 16,875 (nur Feld 2, Schnee aus);
+#       max B = 1,35·75 + 1,5·75 + 0,75·37,5 = 241,875 (Leit Nutzlast; Leit Schnee: 101,25 + 1,05·75 + 1,5·37,5 = 236,25);
+#       min M_B = −(60,75 + 1,5·45 + 0,75·22,5) = −145,125. Vor der Spalte Einwirkung ergab sich hier für das
+#       Nachbarfeld fälschlich γ_Q·ψ0 = 1,05.
+m = M("t53a", nlf=4, kombis=[["K1", "1", "1", "1", "1"]])
 m.d["version"] = 11
-m.d["loadcases"] = [["Eigengewicht", "G", "", "", "", "", "true", ""], ["Nutzlast Feld 1", "QA", "0.7", "0.5", "0.3", "", "true", "0.5"],
-                    ["Nutzlast Feld 2", "QA", "0.7", "0.5", "0.3", "", "true", "0.5"]]
+m.d["loadcases"] = [["Eigengewicht", "G", "", "", "", "", "true", ""],
+                    ["Nutzlast Feld 1", "QA", "0.7", "0.5", "0.3", "", "true", "0.5", "Nutzlast"],
+                    ["Nutzlast Feld 2", "QA", "0.7", "0.5", "0.3", "", "true", "0.5", "Nutzlast"],
+                    ["Schnee", "S1", "0.5", "0.2", "0", "", "true", "1"]]
 A = m.knoten(0, 0); B = m.knoten(6, 0); C = m.knoten(12, 0)
 s1 = m.stab(A, B); s2 = m.stab(B, C)
 m.lager(A, (1, 1, 0)); m.lager(B, (0, 1, 0)); m.lager(C, (0, 1, 0))
-for _st in (s1, s2): m.streckenlast(_st, 1, 0, 10.0, 10.0)
+for _st in (s1, s2): m.streckenlast(_st, 1, 0, 10.0, 10.0); m.streckenlast(_st, 4, 0, 5.0, 5.0)
 m.streckenlast(s1, 2, 0, 10.0, 10.0); m.streckenlast(s2, 3, 0, 10.0, 10.0)
-m.d["apptest"] = {"ec0": [{"situation": "6.10", "ein_aus": True, "guenstig_auch": True}]}
+m.d["apptest"] = {"ec0": [{"situation": "6.10", "ein_aus": True, "guenstig_auch": True}], "pdf": True}
 m.save("t53a_ec0_alle_kombinationen.d2beam")
 
 print("Modelle geschrieben")

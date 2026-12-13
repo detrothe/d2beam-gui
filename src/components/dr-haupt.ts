@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.6.3, 13-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.6.4, 14-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -1007,14 +1007,14 @@ export class drHaupt extends LitElement {
         <dr-tabelle
           id="id_lastfaelle_tabelle"
           nzeilen="${nlastfaelle_init}"
-          nspalten="8"
+          nspalten="9"
           columns=${lastfall_columns()}
-          colwidth='["6","16","14","4","4","4","8","6","5"]'
-          typs='["-", "text", "auswahl", "number", "number", "number", "text", "checkbox", "number"]'
+          colwidth='["6","16","14","4","4","4","6","8","6","5"]'
+          typs='["-", "text", "auswahl", "number", "number", "number", "text", "text", "checkbox", "number"]'
           @zelle-geaendert=${lastfall_zelle_geaendert}
         ></dr-tabelle>
         <p>
-          ${msg('Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe, „liefert Masse“ und φ sind optional. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit „liefert Masse“ zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1). Die Gruppe (sich ausschließende Lastfälle, z. B. Wind von links und von rechts) wird später für Faktoren nach EC 0 gebraucht.')}
+          ${msg('Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe, „liefert Masse“ und φ sind optional. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit „liefert Masse“ zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1). Für die Faktoren nach EC 0: Lastfälle derselben Gruppe schließen sich aus (z. B. Wind von links und von rechts). Lastfälle mit derselben Einwirkung sind eine Einwirkung, z. B. die feldweise angeordnete Nutzlast: jedes Feld wird einzeln an und aus geschaltet, alle Felder bekommen denselben Faktor (kein ψ0 zwischen ihnen).')}
         </p>
 
         <br>

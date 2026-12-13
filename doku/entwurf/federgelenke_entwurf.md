@@ -1375,6 +1375,10 @@ Je Lastfall zusätzlich `kategorie` (Kürzel, leer = keine), `psi` ($[\psi_0, \p
    Theorie-Handbuch 19.5). Im Dialog „Faktoren nach EC 0“ als zweite Wahl „alle Kombinationen und Umhüllende“:
    Kombinationen werden angehängt (nicht ersetzt), die Umhüllende als Zeile in der Tabelle „Umhüllende“. Begleitende
    veränderliche einzeln an/aus und „ständige günstig“ als Schalter, weil die Anzahl sonst schnell wächst.
+   Nachtrag 14.12.2026 (V3.6.4): Spalte „Einwirkung“ in der Lastfalltabelle. Feldweise Lastfälle derselben
+   Nutzlast sind eine Einwirkung nach EN 1990 (gleicher Faktor, kein ψ0 untereinander) und werden immer einzeln
+   an und aus geschaltet; Leiteinwirkung ist die Einwirkung, nicht der Lastfall. Ohne Namen bildet eine Gruppe eine
+   Einwirkung, sonst jeder Lastfall.
 
 ## Kennlinien als eigene Liste
 

@@ -31,6 +31,10 @@ Entwurf: `federgelenke_entwurf.md`, Abschnitt „Lastfall-Kategorien, ψ-Werte u
   6.10 zusätzlich mit γ_G = 1,0, Ausgangszustand Bauablauf; neue Kombinationen angehängt, dazu eine Zeile
   „Umhüllende“. Höchstens 500. Handbuch 19.5, App-Test t53a. Offen: früher erzeugte Kombinationen beim erneuten
   Erzeugen ersetzen statt anhängen, γ_G günstig je Lastfall, Setzungen mit eigenem γ.
+- Spalte Einwirkung (V3.6.4, 14.12.2026): Lastfälle mit demselben Namen sind eine Einwirkung (feldweise
+  Nutzlast): einzeln an/aus, Leiteinwirkung für alle ihre Lastfälle, kein ψ0 zwischen den Feldern. Vorher bekam
+  das Nachbarfeld γ_Q·ψ0 (unsichere Seite). In der Datei als 9. Eintrag der loadcases-Zeile (keine neue
+  Dateiversion), PDF-Spalte, t53a korrigiert (22 Kombinationen, max B = 241,875 kN).
 - Vorher die ψ- und φ-Werte gegen DIN EN 1990/NA und EN 1998-1/NA prüfen.
 
 ## 2. Schichtenstab: offene Punkte

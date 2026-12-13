@@ -1,9 +1,17 @@
 // Lastfall-Kategorien nach EC 0 (Stufe 7, Schritt 1): Kategorie, ψ0/ψ1/ψ2, Gruppe und „liefert Masse“ je Lastfall.
 //
 // Die Werte stehen in der Lastfalltabelle (id_lastfaelle_tabelle) in den Spalten
-//   1 Bezeichnung, 2 Kategorie, 3 ψ0, 4 ψ1, 5 ψ2, 6 Gruppe, 7 liefert Masse, 8 φ nach EN 1998-1, 4.2.4
-// und in der Datei als Zeilen von loadcases in derselben Reihenfolge (ab Dateiversion 11; ältere Dateien haben nur
-// die Bezeichnung, dann gilt: keine Kategorie, keine ψ, keine Gruppe, keine Masse).
+//   1 Bezeichnung, 2 Kategorie, 3 ψ0, 4 ψ1, 5 ψ2, 6 Gruppe, 7 Einwirkung, 8 liefert Masse, 9 φ nach EN 1998-1, 4.2.4
+// und in der Datei als Zeilen von loadcases (ab Dateiversion 11) in der Reihenfolge
+//   Bezeichnung, Kategorie, ψ0, ψ1, ψ2, Gruppe, Masse, φ, Einwirkung
+// (die Einwirkung kam nach Version 11 dazu und steht hinten, damit alte Dateien und ältere Programmstände passen;
+// ältere Dateien haben nur die Bezeichnung, dann gilt: keine Kategorie, keine ψ, keine Gruppe, keine Masse).
+//
+// Gruppe: Lastfälle derselben Gruppe schließen sich aus (Wind von links / von rechts).
+// Einwirkung: Lastfälle mit demselben Namen sind eine Einwirkung nach EN 1990, z. B. die feldweise angeordnete
+// Nutzlast; jeder ihrer Lastfälle wird einzeln an und aus geschaltet, ist sie Leiteinwirkung, gilt das für alle ihre
+// Lastfälle (kein ψ0 zwischen den Feldern einer Nutzlast). Ohne Namen ist jeder Lastfall bzw. jede Gruppe eine
+// eigene Einwirkung.
 //
 // Vorbelegung der ψ-Werte wählbar (Auswahl über der Tabelle, Datei: psi_norm):
 //   'DE' DIN EN 1990/NA:2010-12, Tabelle NA.A.1.1 (gilt nur in Deutschland),
@@ -56,8 +64,10 @@ export const KATEGORIEN: TKategorie[] = [
 ];
 
 // Spalten der Lastfalltabelle
-export const SP_BEZ = 1, SP_KAT = 2, SP_PSI0 = 3, SP_GRUPPE = 6, SP_MASSE = 7, SP_PHI = 8;
-export const N_SPALTEN_LASTFALL = 8;
+export const SP_BEZ = 1, SP_KAT = 2, SP_PSI0 = 3, SP_GRUPPE = 6, SP_EINWIRKUNG = 7, SP_MASSE = 8, SP_PHI = 9;
+export const N_SPALTEN_LASTFALL = 9;
+/** Tabellenspalte je Eintrag einer Zeile von loadcases in der Datei */
+const DATEI_SPALTEN = [SP_BEZ, SP_KAT, SP_PSI0, SP_PSI0 + 1, SP_PSI0 + 2, SP_GRUPPE, SP_MASSE, SP_PHI, SP_EINWIRKUNG];
 
 /** Kategorie zum Kürzel, unbekannte Kürzel wie „keine Kategorie“ */
 export function kategorie(kuerzel: string): TKategorie {
@@ -78,7 +88,7 @@ export function psi_text(wert: number | null): string {
 /** Überschriften der Lastfalltabelle als Attributwert für columns bzw. columns_languagechanged */
 export function lastfall_columns(): string {
     return JSON.stringify([msg('Lastfall'), msg('Bezeichnung (optional)'), msg('Kategorie (EC 0)'),
-        'ψ<sub>0</sub>', 'ψ<sub>1</sub>', 'ψ<sub>2</sub>', msg('Gruppe'), msg('liefert Masse'), 'φ (EC 8)']);
+        'ψ<sub>0</sub>', 'ψ<sub>1</sub>', 'ψ<sub>2</sub>', msg('Gruppe'), msg('Einwirkung'), msg('liefert Masse'), 'φ (EC 8)']);
 }
 
 function tabelle(shadow: ShadowRoot): any {
@@ -132,20 +142,18 @@ export function set_psi_norm(shadow: ShadowRoot, norm: string | undefined | null
 export function lastfall_zeile_setzen(shadow: ShadowRoot, iZeile: number, zeile: unknown) {
     const tab = tabelle(shadow);
     const z = Array.isArray(zeile) ? zeile : [zeile];
-    for (let j = 1; j <= N_SPALTEN_LASTFALL; j++) {
-        let wert = z[j - 1];
+    DATEI_SPALTEN.forEach((j, i) => {
+        let wert = z[i];
         if (wert === undefined || wert === null) wert = j === SP_MASSE ? 'false' : '';
         if (j === SP_KAT && !KATEGORIEN.some((k) => k.kuerzel === wert)) wert = '';
         tab?.set_wert(iZeile, j, String(wert));
-    }
+    });
 }
 
 /** Zeile der Tabelle für loadcases in der Datei */
 export function lastfall_zeile_lesen(shadow: ShadowRoot, iZeile: number): string[] {
     const tab = tabelle(shadow);
-    const z: string[] = [];
-    for (let j = 1; j <= N_SPALTEN_LASTFALL; j++) z.push(tab?.get_wert(iZeile, j) ?? '');
-    return z;
+    return DATEI_SPALTEN.map((j) => tab?.get_wert(iZeile, j) ?? '');
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -155,6 +163,7 @@ export function lastfall_zeile_lesen(shadow: ShadowRoot, iZeile: number): string
 export let lastfall_kategorie: string[] = [];
 export let lastfall_psi: ([number, number, number] | null)[] = [];   // null: keine ψ eingegeben
 export let lastfall_gruppe: string[] = [];
+export let lastfall_einwirkung: string[] = [];                         // '' = eigene Einwirkung
 export let lastfall_masse: boolean[] = [];
 export let lastfall_phi: (number | null)[] = [];                       // null: nicht eingegeben (= 1)
 
@@ -162,7 +171,7 @@ export let lastfall_phi: (number | null)[] = [];                       // null: 
 export function lastfall_daten_lesen(shadow: ShadowRoot, nlastfaelle: number) {
     const tab = tabelle(shadow);
     const shad = tab?.shadowRoot?.getElementById('mytable');
-    lastfall_kategorie = []; lastfall_psi = []; lastfall_gruppe = []; lastfall_masse = []; lastfall_phi = [];
+    lastfall_kategorie = []; lastfall_psi = []; lastfall_gruppe = []; lastfall_einwirkung = []; lastfall_masse = []; lastfall_phi = [];
     for (let i = 1; i <= nlastfaelle; i++) {
         lastfall_kategorie.push(kategorie(tab?.get_wert(i, SP_KAT) ?? '').kuerzel);
         const psi: number[] = [];
@@ -174,6 +183,7 @@ export function lastfall_daten_lesen(shadow: ShadowRoot, nlastfaelle: number) {
         }
         lastfall_psi.push(leer ? null : psi as [number, number, number]);
         lastfall_gruppe.push(String(tab?.get_wert(i, SP_GRUPPE) ?? '').trim());
+        lastfall_einwirkung.push(String(tab?.get_wert(i, SP_EINWIRKUNG) ?? '').trim());
         lastfall_masse.push(tab?.get_wert(i, SP_MASSE) === 'true');
         const t = String(tab?.get_wert(i, SP_PHI) ?? '').trim();
         lastfall_phi.push(t === '' ? null : Number(testNumber(t, i, SP_PHI, shad)));
@@ -194,5 +204,5 @@ export function lastfall_massenfaktor(i: number): number {
 /** true, wenn irgendein Lastfall Kategorie, ψ, Gruppe oder Masse hat (dann erweiterte Ausgabe) */
 export function hat_lastfall_kategorien(): boolean {
     return lastfall_kategorie.some((k) => k !== '') || lastfall_psi.some((p) => p !== null)
-        || lastfall_gruppe.some((g) => g !== '') || lastfall_masse.some((m) => m) || lastfall_phi.some((p) => p !== null);
+        || lastfall_gruppe.some((g) => g !== '') || lastfall_einwirkung.some((g) => g !== '') || lastfall_masse.some((m) => m) || lastfall_phi.some((p) => p !== null);
 }

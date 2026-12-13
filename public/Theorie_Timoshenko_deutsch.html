@@ -7519,8 +7519,18 @@ außergewöhnlich A, Erdbeben AE) mit den Kombinationsbeiwerten
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\psi_0</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\psi_1</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\psi_2</annotation></semantics></math>
-und optional eine <strong>Gruppe</strong>. Lastfälle derselben Gruppe
-schließen sich aus, z. B. Wind von links und Wind von rechts. Die
+und optional eine <strong>Gruppe</strong> und eine
+<strong>Einwirkung</strong>. Lastfälle derselben Gruppe schließen sich
+aus, z. B. Wind von links und Wind von rechts. Lastfälle mit demselben
+Namen in der Spalte Einwirkung sind <strong>eine</strong> Einwirkung im
+Sinn der EN 1990, typisch die feldweise angeordnete Nutzlast mit einem
+Lastfall je Feld. Die Nutzlast einer Kategorie ist eine einzige
+Einwirkung, auch wenn sie nur in einzelnen Feldern steht: Alle
+belasteten Felder bekommen denselben Faktor,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\psi_0</annotation></semantics></math>
+gilt nur gegenüber <em>anderen</em> Einwirkungen wie Schnee oder Wind.
+Ohne Namen ist eine Gruppe eine Einwirkung (der Wind mit seinen
+Richtungen), sonst jeder Lastfall für sich. Die
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>-Werte
 werden nach DIN EN 1990/NA (nur Deutschland) oder nach den empfohlenen
 Werten der EN 1990 vorbelegt [18]. Für andere Länder trägst du die Werte
@@ -7529,7 +7539,8 @@ des Nationalen Anhangs ein.</p>
 Kombinationstabelle füllt eine neue oder eine vorhandene Kombination. Du
 wählst die Bemessungssituation, die Leiteinwirkung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mn>1</mn></msub><annotation encoding="application/x-tex">Q_1</annotation></semantics></math>
-und die beteiligten veränderlichen Lastfälle:</p>
+und die beteiligten veränderlichen Lastfälle. Die Leiteinwirkung gilt
+für alle beteiligten Lastfälle derselben Einwirkung:</p>
 <table>
 <colgroup>
 <col style="width: 36%" />
@@ -7634,19 +7645,27 @@ veränderlichen Lastfälle (Kategorie,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\psi_2</annotation></semantics></math>
 und Gruppe wie oben) werden so kombiniert:</p>
 <ul>
-<li>In 6.10, 6.11, charakteristisch und häufig wird jeder beteiligte
-veränderliche Lastfall einmal Leiteinwirkung, alle anderen sind
-begleitend. In 6.12 und quasi-ständig gibt es keine Leiteinwirkung.</li>
+<li>In 6.10, 6.11, charakteristisch und häufig wird jede beteiligte
+veränderliche Einwirkung einmal Leiteinwirkung, mit allen ihren aktiven
+Lastfällen; alle anderen Einwirkungen sind begleitend. In 6.12 und
+quasi-ständig gibt es keine Leiteinwirkung.</li>
+<li>Die Lastfälle einer benannten Einwirkung werden immer einzeln an und
+aus geschaltet. Das ist die <strong>feldweise Anordnung</strong>: Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+Feldern entstehen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>n</mi></msup><annotation encoding="application/x-tex">2^n</annotation></semantics></math>
+Lastbilder der Nutzlast, darunter die Schachbrettmuster für die größten
+Feldmomente und die Muster für die Stützmomente. Die Umhüllende sucht
+das maßgebende heraus.</li>
 <li>Lastfälle derselben Gruppe kommen nie zusammen in einer Kombination
 vor. Wind von links und Wind von rechts in der Gruppe „W“ werden also
 abwechselnd angesetzt, nie beide.</li>
 <li>Mit <strong>veränderliche Lastfälle einzeln an und aus</strong>
 entsteht jede Auswahl der veränderlichen Lastfälle, auch die ganz ohne
-veränderliche Lasten. Damit wird eine Last, die an der betrachteten
-Stelle günstig wirkt, auch weggelassen, z. B. die Nutzlast im
-Nachbarfeld eines Durchlaufträgers für das größte Feldmoment. Ohne diese
-Option sind immer alle gewählten Lastfälle beteiligt (je Gruppe
-einer).</li>
+veränderliche Lasten. Damit wird eine Einwirkung, die an der
+betrachteten Stelle günstig wirkt, auch ganz weggelassen. Ohne diese
+Option ist jede gewählte Einwirkung beteiligt (je Gruppe ein Lastfall,
+bei einer benannten Einwirkung mindestens einer ihrer Lastfälle).</li>
 <li>Mit <strong>zusätzlich alle mit ständigen Lasten günstig</strong>
 gibt es in 6.10 jede Kombination ein zweites Mal mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>G</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\gamma_G = 1{,}0</annotation></semantics></math>.
@@ -7658,13 +7677,14 @@ entsteht ein eigener Satz Kombinationen.</li>
 Mehr als 500 Kombinationen werden abgewiesen.</li>
 </ul>
 <p>Die neuen Kombinationen werden hinten an die Tabelle angehängt und
-heißen z. B. „EC 0 6.10, Leit Lf 2, G günstig“. Dazu kommt eine Zeile in
-der Tabelle <strong>Umhüllende</strong> mit den Nummern der neuen
-Kombinationen, z. B. „4-13“. Die Umhüllende zeigt dann je Stelle den
-größten und kleinsten Wert der Schnittgrößen und Auflagerkräfte aus
-diesen Kombinationen und die maßgebende Kombination, wie am Anfang
-dieses Kapitels beschrieben. Mit Bauzuständen wählst du zusätzlich den
-Ausgangszustand „Bauablauf, Ende von
+heißen z. B. „EC 0 6.10, Leit Nutzlast, G günstig“ (Name der Einwirkung)
+oder „EC 0 6.10, Leit Lf 4“. Dazu kommt eine Zeile in der Tabelle
+<strong>Umhüllende</strong> mit den Nummern der neuen Kombinationen, z.
+B. „4-13“. Die Umhüllende zeigt dann je Stelle den größten und kleinsten
+Wert der Schnittgrößen und Auflagerkräfte aus diesen Kombinationen und
+die maßgebende Kombination, wie am Anfang dieses Kapitels beschrieben.
+Mit Bauzuständen wählst du zusätzlich den Ausgangszustand „Bauablauf,
+Ende von
 B<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>“;
 jede neue Kombination geht dann davon aus, wie bei einer einzelnen
 Kombination oben beschrieben.</p>
@@ -7672,22 +7692,93 @@ Kombination oben beschrieben.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">2 \times 6</annotation></semantics></math>
 m, Eigengewicht
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">g = 10</annotation></semantics></math>
-kN/m und je Feld eine Nutzlast
+kN/m, Nutzlast
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
-kN/m (Kategorie A, keine Gruppe), 6.10 mit beiden Optionen. Das ergibt
-zehn Kombinationen (ohne Nutzlast, Feld 1 allein, Feld 2 allein, beide
-mit Leit Feld 1, beide mit Leit Feld 2, jeweils mit
+kN/m (Kategorie A) als Lastfall 2 in Feld 1 und Lastfall 3 in Feld 2,
+beide mit der Einwirkung „Nutzlast“, und Schnee
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">s = 5</annotation></semantics></math>
+kN/m in beiden Feldern (Lastfall 4,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\psi_0 = 0{,}5</annotation></semantics></math>),
+6.10 mit beiden Optionen. Die Nutzlast hat drei Lastbilder (Feld 1, Feld
+2, beide), der Schnee ist an oder aus. Das ergibt ohne veränderliche
+Lasten 1, nur Nutzlast 3, nur Schnee 1 und Nutzlast mit Schnee
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3 \times 2</annotation></semantics></math>
+Leiteinwirkungen, zusammen 11 Kombinationen, mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>G</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>35</mn></mrow><annotation encoding="application/x-tex">\gamma_G = 1{,}35</annotation></semantics></math>
 und
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1{,}0</annotation></semantics></math>).
-Die kleinste Auflagerkraft am Endauflager stammt aus
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>0</mn><mspace width="0.167em"></mspace><mi>g</mi><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mspace width="0.167em"></mspace><mi>q</mi></mrow><annotation encoding="application/x-tex">1{,}0\,g + 1{,}5\,q</annotation></semantics></math>
-nur im Nachbarfeld:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1{,}0</annotation></semantics></math>
+also 22. Die Auflagerkräfte und das Stützmoment aus den einzelnen Lasten
+sind</p>
+<table>
+<thead>
+<tr>
+<th>Last</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+[kN]</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+[kN]</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>B</mi></msub><annotation encoding="application/x-tex">M_B</annotation></semantics></math>
+[kNm]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+in beiden Feldern</td>
+<td>22,5</td>
+<td>75</td>
+<td>−45</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+in Feld 1</td>
+<td>26,25</td>
+<td>37,5</td>
+<td>−22,5</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+in Feld 2</td>
+<td>−3,75</td>
+<td>37,5</td>
+<td>−22,5</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+in beiden Feldern</td>
+<td>11,25</td>
+<td>37,5</td>
+<td>−22,5</td>
+</tr>
+</tbody>
+</table>
+<p>Maßgebend sind:</p>
+<ul>
+<li>größte Kraft am Mittelauflager mit Leiteinwirkung Nutzlast in beiden
+Feldern:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>35</mn><mo>⋅</mo><mn>75</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>75</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>37</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>241</mn><mo>,</mo><mn>88</mn></mrow><annotation encoding="application/x-tex">B = 1{,}35 \cdot 75 + 1{,}5 \cdot 75 + 1{,}5 \cdot 0{,}5 \cdot 37{,}5 = 241{,}88</annotation></semantics></math>
+kN. Mit dem Schnee als Leiteinwirkung wären es nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>101</mn><mo>,</mo><mn>25</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>05</mn><mo>⋅</mo><mn>75</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>37</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>236</mn><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">101{,}25 + 1{,}05 \cdot 75 + 1{,}5 \cdot 37{,}5 = 236{,}25</annotation></semantics></math>
+kN.</li>
+<li>kleinstes Stützmoment entsprechend
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>35</mn><mo>⋅</mo><mn>45</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>45</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>75</mn><mo>⋅</mo><mn>22</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>145</mn><mo>,</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">M_B = -(1{,}35 \cdot 45 + 1{,}5 \cdot 45 + 0{,}75 \cdot 22{,}5) = -145{,}13</annotation></semantics></math>
+kNm.</li>
+<li>größte Kraft am Endauflager mit der Nutzlast nur in Feld 1:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>35</mn><mo>⋅</mo><mn>22</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>26</mn><mo>,</mo><mn>25</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>75</mn><mo>⋅</mo><mn>11</mn><mo>,</mo><mn>25</mn><mo>=</mo><mn>78</mn><mo>,</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">A = 1{,}35 \cdot 22{,}5 + 1{,}5 \cdot 26{,}25 + 0{,}75 \cdot 11{,}25 = 78{,}19</annotation></semantics></math>
+kN.</li>
+<li>kleinste Kraft am Endauflager mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>G</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\gamma_G = 1{,}0</annotation></semantics></math>,
+Nutzlast nur in Feld 2 und ohne Schnee:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>⋅</mo><mn>22</mn><mo>,</mo><mn>5</mn><mo>−</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>3</mn><mo>,</mo><mn>75</mn><mo>=</mo><mn>16</mn><mo>,</mo><mn>88</mn></mrow><annotation encoding="application/x-tex">A = 1{,}0 \cdot 22{,}5 - 1{,}5 \cdot 3{,}75 = 16{,}88</annotation></semantics></math>
-kN. Die größte Kraft am Mittelauflager stammt aus
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>35</mn><mspace width="0.167em"></mspace><mi>g</mi><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mspace width="0.167em"></mspace><msub><mi>q</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo>,</mo><mn>05</mn><mspace width="0.167em"></mspace><msub><mi>q</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">1{,}35\,g + 1{,}5\,q_1 + 1{,}05\,q_2</annotation></semantics></math>:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>35</mn><mo>⋅</mo><mn>75</mn><mo>+</mo><mn>2</mn><mo>,</mo><mn>55</mn><mo>⋅</mo><mn>37</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>196</mn><mo>,</mo><mn>88</mn></mrow><annotation encoding="application/x-tex">B = 1{,}35 \cdot 75 + 2{,}55 \cdot 37{,}5 = 196{,}88</annotation></semantics></math>
-kN (App-Test t53a).</p>
+kN.</li>
+</ul>
+<p>Wären die beiden Nutzlast-Lastfälle getrennte Einwirkungen (Spalte
+Einwirkung leer), bekäme das zweite Feld nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>Q</mi></msub><msub><mi>ψ</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">\gamma_Q \psi_0 = 1{,}05</annotation></semantics></math>.
+Mit der Nutzlast als Leiteinwirkung ergäbe sich dann nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>101</mn><mo>,</mo><mn>25</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>37</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>05</mn><mo>⋅</mo><mn>37</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>75</mn><mo>⋅</mo><mn>37</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>225</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B = 101{,}25 + 1{,}5 \cdot 37{,}5 + 1{,}05 \cdot 37{,}5 + 0{,}75 \cdot 37{,}5 = 225{,}0</annotation></semantics></math>
+kN, maßgebend wäre der Schnee mit 236,25 kN, 2,3 % zu wenig, auf der
+unsicheren Seite (App-Test t53a).</p>
 <h1 data-number="20" id="schichtenstab-1"><span class="header-section-number">20</span> Schichtenstab</h1>
 <h2 data-number="20.1" id="wozu-ein-schichtenstab"><span class="header-section-number">20.1</span> Wozu ein Schichtenstab?</h2>
 <p>Bis hierher hatte jeder Stab einen Querschnitt mit festen Werten

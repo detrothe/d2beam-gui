@@ -512,7 +512,7 @@ export function read_daten(eingabedaten: string): boolean {
                     ) as HTMLTableElement;
 
                     set_psi_norm(shadow!, jobj.psi_norm);   // Vorbelegung der ψ-Werte (fehlt: aus der Sprache)
-                    // ab Version 11 Bezeichnung, Kategorie, ψ0, ψ1, ψ2, Gruppe, Masse, φ; vorher nur die Bezeichnung
+                    // ab Version 11 Bezeichnung, Kategorie, ψ0, ψ1, ψ2, Gruppe, Masse, φ, Einwirkung (hinten, später dazugekommen); vorher nur die Bezeichnung
                     for (i = 1; i < tabelle.rows.length; i++) lastfall_zeile_setzen(shadow!, i, jobj.loadcases[i - 1]);
                 }
 

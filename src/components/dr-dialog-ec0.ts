@@ -7,8 +7,8 @@ import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 
-import { EC0_MAX_KOMBINATIONEN, ec0_faktoren, ec0_varianten, faktor_text, kategorie_art, type TEc0Variante, type TSituation } from '../pages/ec0_faktoren';
-import { kategorie, lastfall_daten_lesen, lastfall_gruppe, lastfall_kategorie, lastfall_psi } from '../pages/lastfall_kategorien';
+import { EC0_MAX_KOMBINATIONEN, ec0_faktoren, ec0_varianten, leit_menge, faktor_text, kategorie_art, type TEc0Variante, type TSituation } from '../pages/ec0_faktoren';
+import { kategorie, lastfall_daten_lesen, lastfall_einwirkung, lastfall_gruppe, lastfall_kategorie, lastfall_psi } from '../pages/lastfall_kategorien';
 import { bau_modus, get_kombination_nl, kombination_nl_anzeige_aktualisieren } from '../pages/kombination_nl';
 import { tabellenAnpassen } from '../pages/haupt_2';
 import { berechnungErforderlich } from '../pages/globals';
@@ -168,11 +168,11 @@ export class drDialogEc0 extends LitElement {
                </tr>
             </table>
             <p class="hinweis" ?hidden=${!this.alle}>
-               ${msg('Alle Kombinationen: jeder gewählte veränderliche Lastfall wird einmal Leiteinwirkung, Lastfälle einer Gruppe kommen nie zusammen vor. Mit „einzeln an und aus“ gibt es jede Auswahl der veränderlichen Lastfälle (auch keinen), damit auch günstig wirkende weggelassen werden. Die Kombinationen werden angehängt, dazu eine Zeile in der Tabelle „Umhüllende“.')}
+               ${msg('Alle Kombinationen: jede gewählte veränderliche Einwirkung wird einmal Leiteinwirkung, Lastfälle einer Gruppe kommen nie zusammen vor. Lastfälle mit derselben Einwirkung (z. B. feldweise Nutzlast) werden immer einzeln an und aus geschaltet und bekommen denselben Faktor. Mit „einzeln an und aus“ gibt es jede Auswahl der veränderlichen Lastfälle (auch keinen), damit auch günstig wirkende weggelassen werden. Die Kombinationen werden angehängt, dazu eine Zeile in der Tabelle „Umhüllende“.')}
                <b>${this.anzahl_text()}</b>
             </p>
             <p class="hinweis" ?hidden=${this.alle}>
-               ${msg('Ständige Lastfälle (G, P) sind immer beteiligt, veränderliche nur mit Häkchen. Lastfälle derselben Gruppe schließen sich aus, voreingestellt ist je Gruppe einer. Lastfälle ohne Kategorie bleiben unverändert. Die γ-Werte sind die des NA Deutschland und der empfohlenen Werte, bitte für andere Länder prüfen.')}
+               ${msg('Ständige Lastfälle (G, P) sind immer beteiligt, veränderliche nur mit Häkchen. Lastfälle derselben Gruppe schließen sich aus, voreingestellt ist je Gruppe einer. Die Leiteinwirkung gilt für alle beteiligten Lastfälle derselben Einwirkung. Lastfälle ohne Kategorie bleiben unverändert. Die γ-Werte sind die des NA Deutschland und der empfohlenen Werte, bitte für andere Länder prüfen.')}
             </p>
             <p class="hinweis" ?hidden=${!bau}>
                ${msg('Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1.')}
@@ -229,7 +229,7 @@ export class drDialogEc0 extends LitElement {
       const n = this.lf.length;
       const [gamma_G, gamma_Q, gamma_P] = this.gammas();
       return ec0_varianten({
-         situation: this.situation, kategorien: [...lastfall_kategorie], psi: [...lastfall_psi], gruppen: [...lastfall_gruppe],
+         situation: this.situation, kategorien: [...lastfall_kategorie], psi: [...lastfall_psi], gruppen: [...lastfall_gruppe], einwirkungen: [...lastfall_einwirkung],
          auswahl: this.beteiligt, ein_aus: this.ein_aus, guenstig_auch: this.guenstig_auch,
          gamma_G: gamma_G > 0 ? gamma_G : 1.35, gamma_Q: gamma_Q > 0 ? gamma_Q : 1.5, gamma_P: gamma_P > 0 ? gamma_P : 1.0,
          psi_leit_611: this.psi_611(),
@@ -260,10 +260,11 @@ export class drDialogEc0 extends LitElement {
       this.lf = Array.from({ length: n }, (_, j) => {
          const bez = String(tab?.get_wert(j + 1, 1) ?? '').trim();
          const kat = lastfall_kategorie[j];
-         const gruppe = lastfall_gruppe[j];
+         const gruppe = lastfall_gruppe[j], ew = lastfall_einwirkung[j];
+         const zusatz = [gruppe ? msg('Gruppe') + ' ' + gruppe : '', ew ? msg('Einwirkung') + ' ' + ew : ''].filter((t) => t).join(', ');
          return {
             j, art: kategorie_art(kat), gruppe,
-            name: 'Lf ' + (j + 1) + (bez ? ' ' + bez : '') + ' – ' + kategorie(kat).text() + (gruppe ? ' (' + msg('Gruppe') + ' ' + gruppe + ')' : ''),
+            name: 'Lf ' + (j + 1) + (bez ? ' ' + bez : '') + ' – ' + kategorie(kat).text() + (zusatz ? ' (' + zusatz + ')' : ''),
          };
       });
       if (!this.lf.some((l) => l.art !== '')) {
@@ -313,8 +314,10 @@ export class drDialogEc0 extends LitElement {
       const leit = mit_leit ? this.leit : -1;
       const beteiligt = [...this.beteiligt];
       if (leit >= 0) beteiligt[leit] = true;
+      // Leiteinwirkung: der gewählte Lastfall und die beteiligten Lastfälle derselben Einwirkung (feldweise)
+      const menge = leit_menge(leit, lastfall_gruppe, lastfall_einwirkung).map((m, j) => m && beteiligt[j]);
       const erg = ec0_faktoren({
-         situation: s, kategorien: [...lastfall_kategorie], psi: [...lastfall_psi], leit, beteiligt,
+         situation: s, kategorien: [...lastfall_kategorie], psi: [...lastfall_psi], leit, leit_menge: menge, beteiligt,
          gamma_G, gamma_Q, gamma_P, psi_leit_611: Number(this._el<HTMLSelectElement>('id_psi_611').value) === 2 ? 2 : 1,
          im_bauablauf: bau_k > 0 ? this.im_bauablauf(bau_k, n) : new Array(n).fill(false),
       });
@@ -329,7 +332,7 @@ export class drDialogEc0 extends LitElement {
       }
       const tab = this.tabelle('id_kombinationen_tabelle');
       const kurz: Record<TSituation, string> = { '6.10': '6.10', '6.11': '6.11', '6.12': '6.12', char: msg('char.'), haeufig: msg('häufig'), quasi: msg('quasi-ständig') };
-      tab?.set_wert(zeile, 1, 'EC 0 ' + kurz[s] + (leit >= 0 ? ', ' + msg('Leit') + ' Lf ' + (leit + 1) : '')
+      tab?.set_wert(zeile, 1, 'EC 0 ' + kurz[s] + (leit >= 0 ? ', ' + msg('Leit') + ' ' + (lastfall_einwirkung[leit] || 'Lf ' + (leit + 1)) : '')
          + (s === '6.10' && this.guenstig ? ', G ' + msg('günstig') : ''));
       for (let j = 0; j < n; j++) {
          const f = erg.faktoren[j];
@@ -371,7 +374,7 @@ export class drDialogEc0 extends LitElement {
       const kurz: Record<TSituation, string> = { '6.10': '6.10', '6.11': '6.11', '6.12': '6.12', char: msg('char.'), haeufig: msg('häufig'), quasi: msg('quasi-ständig') };
       v.forEach((va, i) => {
          const zeile = erste + i;
-         tab?.set_wert(zeile, 1, 'EC 0 ' + kurz[s] + (va.leit >= 0 ? ', ' + msg('Leit') + ' Lf ' + (va.leit + 1) : '')
+         tab?.set_wert(zeile, 1, 'EC 0 ' + kurz[s] + (va.leit_text ? ', ' + msg('Leit') + ' ' + va.leit_text : '')
             + (va.a >= 0 ? ', Lf ' + (va.a + 1) : '') + (va.guenstig ? ', G ' + msg('günstig') : ''));
          for (let j = 0; j < n; j++) {
             const f = va.faktoren[j];

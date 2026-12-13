@@ -30,6 +30,7 @@ export interface TEc0Eingabe {
     kategorien: string[];                              // je Lastfall
     psi: ([number, number, number] | null)[];          // je Lastfall
     leit: number;                                      // Leiteinwirkung (Lastfall-Index) oder -1
+    leit_menge?: boolean[];                            // statt leit: alle Lastfälle der Leiteinwirkung
     beteiligt: boolean[];                              // je Lastfall: veränderliche, A und AE nur wenn true
     gamma_G: number;
     gamma_Q: number;
@@ -60,7 +61,7 @@ export function ec0_faktoren(e: TEc0Eingabe): TEc0Ergebnis {
         if (!e.beteiligt[j]) return 0.0;
         const psi = e.psi[j];
         if (!psi) { fehlende_psi.push(j); return 0.0; }
-        const leit = j === e.leit && s !== '6.12' && s !== 'quasi';
+        const leit = (e.leit_menge ? e.leit_menge[j] : j === e.leit) && s !== '6.12' && s !== 'quasi';
         switch (s) {
             case '6.10': return e.gamma_Q * (leit ? 1.0 : psi[0]);
             case '6.11': return leit ? psi[e.psi_leit_611] : psi[2];
@@ -84,14 +85,34 @@ export function faktor_text(f: number): string {
     return String(Math.round(f * 1e6) / 1e6);
 }
 
+/**
+ * Schlüssel der Einwirkung je Lastfall: Lastfälle mit gleichem Namen in der Spalte Einwirkung sind eine Einwirkung,
+ * ohne Namen bildet eine Gruppe eine Einwirkung (Wind von links / von rechts), sonst jeder Lastfall für sich.
+ */
+export function einwirkung_schluessel(j: number, gruppen: string[], einwirkungen: string[]): string {
+    if (einwirkungen[j]) return 'E:' + einwirkungen[j];
+    if (gruppen[j]) return 'G:' + gruppen[j];
+    return 'L:' + j;
+}
+
+/** Leitmenge zum Lastfall leit: alle Lastfälle derselben Einwirkung (für eine einzelne Kombination) */
+export function leit_menge(leit: number, gruppen: string[], einwirkungen: string[]): boolean[] {
+    const n = gruppen.length;
+    if (leit < 0) return new Array(n).fill(false);
+    const k = einwirkung_schluessel(leit, gruppen, einwirkungen);
+    return Array.from({ length: n }, (_, j) => einwirkung_schluessel(j, gruppen, einwirkungen) === k);
+}
+
 //---------------------------------------------------------------------------------------------------------------
 // Schritt 4: automatische Kombinatorik. Alle Kombinationen einer Bemessungssituation aus den gewählten Lastfällen:
 //
-// - Jeder veränderliche Lastfall ohne Gruppe ist eine Einheit mit den Möglichkeiten „aus“ und „an“, jede Gruppe eine
-//   Einheit mit „aus“ oder genau einem ihrer Lastfälle (Lastfälle einer Gruppe schließen sich aus). Mit
-//   ein_aus = false sind alle Einheiten an (Gruppe: einer ihrer Lastfälle).
-// - Für jede Auswahl ist jeder aktive veränderliche Lastfall einmal Leiteinwirkung (6.10, 6.11, charakteristisch,
-//   häufig), in 6.12 und quasi-ständig gibt es keine Leiteinwirkung.
+// - Einheiten der Aufzählung: jeder veränderliche Lastfall ohne Gruppe mit „aus“ und „an“, jede Gruppe mit „aus“
+//   oder genau einem ihrer Lastfälle (Lastfälle einer Gruppe schließen sich aus).
+// - Einwirkungen (Spalte Einwirkung, sonst Gruppe, sonst der Lastfall): Die Lastfälle einer benannten Einwirkung
+//   werden immer einzeln an und aus geschaltet (feldweise Anordnung). Mit ein_aus = false muss jede Einwirkung
+//   mit mindestens einem Lastfall beteiligt sein, Einheiten ohne benannte Einwirkung sind dann immer an.
+// - Für jede Auswahl ist jede aktive Einwirkung einmal Leiteinwirkung, mit allen ihren aktiven Lastfällen
+//   (6.10, 6.11, charakteristisch, häufig); in 6.12 und quasi-ständig gibt es keine Leiteinwirkung.
 // - 6.11: je gewähltem außergewöhnlichem Lastfall eigene Kombinationen (nicht zwei gleichzeitig), 6.12 ebenso je
 //   Erdbebenlastfall.
 // - 6.10 mit guenstig_auch: jede Kombination zusätzlich mit γ_G = 1,0 (ständige Lasten günstig).
@@ -99,7 +120,8 @@ export function faktor_text(f: number): string {
 
 export interface TEc0Variante {
     faktoren: (number | null)[];
-    leit: number;                  // Leiteinwirkung oder -1
+    leit: number;                  // ein Lastfall der Leiteinwirkung oder -1
+    leit_text: string;             // Leiteinwirkung für die Bezeichnung: Name der Einwirkung bzw. „Lf j“, '' = keine
     a: number;                     // außergewöhnlicher bzw. Erdbebenlastfall oder -1
     guenstig: boolean;
 }
@@ -109,6 +131,7 @@ export interface TEc0Kombinatorik {
     kategorien: string[];
     psi: ([number, number, number] | null)[];
     gruppen: string[];
+    einwirkungen: string[];
     auswahl: boolean[];            // je Lastfall: veränderliche bzw. A/AE berücksichtigen
     ein_aus: boolean;
     guenstig_auch: boolean;
@@ -126,17 +149,22 @@ export function ec0_varianten(e: TEc0Kombinatorik): TEc0Variante[] | null {
     const n = e.kategorien.length;
     const art = e.kategorien.map(kategorie_art);
     const s = e.situation;
+    const ew = (j: number) => einwirkung_schluessel(j, e.gruppen, e.einwirkungen);
 
     // Einheiten der veränderlichen Lastfälle (Lastfälle aus dem Bauablauf kommen nicht noch einmal dazu)
     const einheiten: number[][] = [];          // je Einheit die Möglichkeiten: -1 = aus, sonst Lastfall
     const gruppe_einheit = new Map<string, number>();
+    const einwirkungen = new Set<string>();    // alle beteiligten Einwirkungen
     for (let j = 0; j < n; j++) {
         if (art[j] !== 'Q' || !e.auswahl[j] || e.im_bauablauf[j]) continue;
+        einwirkungen.add(ew(j));
         const g = e.gruppen[j];
         if (g && gruppe_einheit.has(g)) { einheiten[gruppe_einheit.get(g)!].push(j); continue; }
         if (g) gruppe_einheit.set(g, einheiten.length);
-        einheiten.push(e.ein_aus ? [-1, j] : [j]);
+        einheiten.push([-1, j]);
     }
+    // ohne „einzeln an und aus“: Einheiten ohne benannte Einwirkung immer an
+    if (!e.ein_aus) for (const m of einheiten) if (!m.slice(1).some((j) => e.einwirkungen[j])) m.shift();
     const a_liste: number[] = [];
     if (s === '6.11' || s === '6.12') {
         for (let j = 0; j < n; j++) if (art[j] === (s === '6.11' ? 'A' : 'AE') && e.auswahl[j] && !e.im_bauablauf[j]) a_liste.push(j);
@@ -148,7 +176,7 @@ export function ec0_varianten(e: TEc0Kombinatorik): TEc0Variante[] | null {
     // Anzahl vorab abschätzen (ohne Duplikate), damit nichts Riesiges aufgezählt wird
     let anzahl = a_liste.length * guenstig_liste.length;
     for (const m of einheiten) anzahl *= m.length;
-    if (mit_leit) anzahl *= Math.max(1, einheiten.length);
+    if (mit_leit) anzahl *= Math.max(1, einwirkungen.size);
     if (anzahl > 50 * EC0_MAX_KOMBINATIONEN) return null;
 
     const ergebnis: TEc0Variante[] = [];
@@ -156,21 +184,27 @@ export function ec0_varianten(e: TEc0Kombinatorik): TEc0Variante[] | null {
     const wahl = new Array(einheiten.length).fill(0);
     for (; ;) {
         const aktiv = einheiten.map((m, i) => m[wahl[i]]).filter((j) => j >= 0);
-        const leits = mit_leit && aktiv.length > 0 ? aktiv : [-1];
-        for (const a of a_liste) for (const leit of leits) for (const guenstig of guenstig_liste) {
-            const beteiligt = new Array(n).fill(false);
-            for (const j of aktiv) beteiligt[j] = true;
-            if (a >= 0) beteiligt[a] = true;
-            const erg = ec0_faktoren({
-                situation: s, kategorien: e.kategorien, psi: e.psi, leit, beteiligt,
-                gamma_G: guenstig ? 1.0 : e.gamma_G, gamma_Q: e.gamma_Q, gamma_P: e.gamma_P,
-                psi_leit_611: e.psi_leit_611, im_bauablauf: e.im_bauablauf,
-            });
-            const schluessel = erg.faktoren.map((f) => f === null ? 'x' : faktor_text(f)).join('|')
-            if (gesehen.has(schluessel)) continue;
-            gesehen.add(schluessel);
-            ergebnis.push({ faktoren: erg.faktoren, leit, a, guenstig });
-            if (ergebnis.length > EC0_MAX_KOMBINATIONEN) return null;
+        const aktive_ew = [...new Set(aktiv.map(ew))];
+        if (e.ein_aus || aktive_ew.length === einwirkungen.size) {
+            const leits: (string | null)[] = mit_leit && aktive_ew.length > 0 ? aktive_ew : [null];
+            for (const a of a_liste) for (const leit of leits) for (const guenstig of guenstig_liste) {
+                const beteiligt = new Array(n).fill(false);
+                for (const j of aktiv) beteiligt[j] = true;
+                if (a >= 0) beteiligt[a] = true;
+                const menge = Array.from({ length: n }, (_, j) => leit !== null && beteiligt[j] && art[j] === 'Q' && ew(j) === leit);
+                const erg = ec0_faktoren({
+                    situation: s, kategorien: e.kategorien, psi: e.psi, leit: -1, leit_menge: menge, beteiligt,
+                    gamma_G: guenstig ? 1.0 : e.gamma_G, gamma_Q: e.gamma_Q, gamma_P: e.gamma_P,
+                    psi_leit_611: e.psi_leit_611, im_bauablauf: e.im_bauablauf,
+                });
+                const schluessel = erg.faktoren.map((f) => f === null ? 'x' : faktor_text(f)).join('|');
+                if (gesehen.has(schluessel)) continue;
+                gesehen.add(schluessel);
+                const l = menge.indexOf(true);
+                const leit_text = l < 0 ? '' : e.einwirkungen[l] ? e.einwirkungen[l] : 'Lf ' + (l + 1);
+                ergebnis.push({ faktoren: erg.faktoren, leit: l, leit_text, a, guenstig });
+                if (ergebnis.length > EC0_MAX_KOMBINATIONEN) return null;
+            }
         }
         // nächste Auswahl (Zähler über die Einheiten)
         let i = 0;

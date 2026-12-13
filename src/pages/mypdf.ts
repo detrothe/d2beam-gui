@@ -7,7 +7,7 @@ import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import { hat_lastmassen, lastmassen_zeilen, summe_lastmassen } from './lastmassen';
-import { hat_lastfall_kategorien, kategorie, lastfall_gruppe, lastfall_kategorie, lastfall_masse, lastfall_phi, lastfall_psi } from './lastfall_kategorien';
+import { hat_lastfall_kategorien, kategorie, lastfall_einwirkung, lastfall_gruppe, lastfall_kategorie, lastfall_masse, lastfall_phi, lastfall_psi } from './lastfall_kategorien';
 import { jsPDF, jsPDFAPI } from "jspdf";
 //import autoTable from "jspdf-autotable";
 import { Canvg } from "canvg";
@@ -1068,7 +1068,7 @@ export async function my_jspdf() {
           doc.setFont("freesans_bold");
           yy = neueZeile(yy, fs, 2);
 
-          let el_table = new pdf_table(doc, links, [10, 42, 52, 10, 10, 10, 18, 14, 10]);
+          let el_table = new pdf_table(doc, links, [10, 32, 46, 10, 10, 10, 16, 23, 13, 8]);
           el_table.htmlText(msg('Lf'), 0, "center", yy);
           el_table.htmlText(msg('Bezeichnung'), 1, "left", yy);
           el_table.htmlText(msg('Kategorie (EC 0)'), 2, "left", yy);
@@ -1076,8 +1076,9 @@ export async function my_jspdf() {
           el_table.htmlText('ψ<sub>1</sub>', 4, "center", yy);
           el_table.htmlText('ψ<sub>2</sub>', 5, "center", yy);
           el_table.htmlText(msg('Gruppe'), 6, "left", yy);
-          el_table.htmlText(msg('Masse'), 7, "center", yy);
-          el_table.htmlText('φ', 8, "center", yy);
+          el_table.htmlText(msg('Einwirkung'), 7, "left", yy);
+          el_table.htmlText(msg('Masse'), 8, "center", yy);
+          el_table.htmlText('φ', 9, "center", yy);
 
           doc.setFontSize(fs);
           doc.setFont("freesans_normal");
@@ -1090,9 +1091,10 @@ export async function my_jspdf() {
             el_table.htmlText(lastfall_kategorie[i] ? kategorie(lastfall_kategorie[i]).text() : '–', 2, "left", yy);
             for (let j = 0; j < 3; j++) el_table.htmlText(psi ? myFormat(psi[j], 0, 3) : '–', 3 + j, "center", yy);
             el_table.htmlText(lastfall_gruppe[i], 6, "left", yy);
-            el_table.htmlText(lastfall_masse[i] ? msg('ja') : msg('nein'), 7, "center", yy);
+            el_table.htmlText(lastfall_einwirkung[i], 7, "left", yy);
+            el_table.htmlText(lastfall_masse[i] ? msg('ja') : msg('nein'), 8, "center", yy);
             const phi = lastfall_phi[i];
-            el_table.htmlText(phi === null ? '–' : myFormat(phi, 0, 3), 8, "center", yy);
+            el_table.htmlText(phi === null ? '–' : myFormat(phi, 0, 3), 9, "center", yy);
             yy = neueZeile(yy, fs, 1);
           }
         } else if (nBezeichnungen > 0) {

@@ -5416,10 +5416,6 @@ The file is saved in the default download folder</target>
   <source>Für andere Länder die Werte des Nationalen Anhangs prüfen und in der Tabelle ändern.</source>
   <target>For other countries, check the values of the National Annex and change them in the table.</target>
 </trans-unit>
-<trans-unit id="s8055b9a06467d367">
-  <source>Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe, „liefert Masse“ und φ sind optional. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit „liefert Masse“ zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1). Die Gruppe (sich ausschließende Lastfälle, z. B. Wind von links und von rechts) wird später für Faktoren nach EC 0 gebraucht.</source>
-  <target>Category, ψ factors (preset from the category, can be changed), group, “provides mass” and φ are optional. In dynamics, the vertical, downward loads of the load cases with “provides mass” become masses: permanent loads fully, variable loads with ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; empty φ = 1). The group (mutually exclusive load cases, e.g. wind from the left and from the right) will be needed later for factors according to EC 0.</target>
-</trans-unit>
 <trans-unit id="s96c784c49a27ab90">
   <source>Massen aus Lasten</source>
   <target>Masses from loads</target>
@@ -5508,10 +5504,6 @@ The file is saved in the default download folder</target>
   <source>außergewöhnliche Lastfälle</source>
   <target>accidental load cases</target>
 </trans-unit>
-<trans-unit id="s83fa38327b7fd25c">
-  <source>Ständige Lastfälle (G, P) sind immer beteiligt, veränderliche nur mit Häkchen. Lastfälle derselben Gruppe schließen sich aus, voreingestellt ist je Gruppe einer. Lastfälle ohne Kategorie bleiben unverändert. Die γ-Werte sind die des NA Deutschland und der empfohlenen Werte, bitte für andere Länder prüfen.</source>
-  <target>Permanent load cases (G, P) always take part, variable ones only when ticked. Load cases of the same group exclude each other; by default one per group is selected. Load cases without a category remain unchanged. The γ values are those of the German NA and the recommended values; please check them for other countries.</target>
-</trans-unit>
 <trans-unit id="s27c015e8ac91b15e">
   <source>Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1.</source>
   <target>The combination starts from the construction sequence: load cases already contained in the construction phases up to that point are not added again. The factor on the construction sequence is set to γ_G (variable load cases: γ_Q) in 6.10, otherwise to 1.</target>
@@ -5592,10 +5584,6 @@ The file is saved in the default download folder</target>
   <source>veränderliche Lastfälle einzeln an und aus</source>
   <target>switch variable load cases on and off individually</target>
 </trans-unit>
-<trans-unit id="sc6f00f4a78d0152a">
-  <source>Alle Kombinationen: jeder gewählte veränderliche Lastfall wird einmal Leiteinwirkung, Lastfälle einer Gruppe kommen nie zusammen vor. Mit „einzeln an und aus“ gibt es jede Auswahl der veränderlichen Lastfälle (auch keinen), damit auch günstig wirkende weggelassen werden. Die Kombinationen werden angehängt, dazu eine Zeile in der Tabelle „Umhüllende“.</source>
-  <target>All combinations: each selected variable load case becomes the leading action once; load cases of one group never occur together. With “on and off individually” every selection of the variable load cases is generated (including none), so that favourable ones are also left out. The combinations are appended, together with a row in the table “Envelope”.</target>
-</trans-unit>
 <trans-unit id="s6a4dcf4954c13431">
   <source>zu viele Kombinationen (mehr als</source>
   <target>too many combinations (more than</target>
@@ -5607,6 +5595,22 @@ The file is saved in the default download folder</target>
 <trans-unit id="se85205ee5e51e277">
   <source>Das ergibt zu viele Kombinationen. Bitte weniger veränderliche Lastfälle wählen, Gruppen bilden oder „einzeln an und aus“ abschalten.</source>
   <target>This gives too many combinations. Please select fewer variable load cases, form groups or switch off “on and off individually”.</target>
+</trans-unit>
+<trans-unit id="sdc21c19b601a42ad">
+  <source>Alle Kombinationen: jede gewählte veränderliche Einwirkung wird einmal Leiteinwirkung, Lastfälle einer Gruppe kommen nie zusammen vor. Lastfälle mit derselben Einwirkung (z. B. feldweise Nutzlast) werden immer einzeln an und aus geschaltet und bekommen denselben Faktor. Mit „einzeln an und aus“ gibt es jede Auswahl der veränderlichen Lastfälle (auch keinen), damit auch günstig wirkende weggelassen werden. Die Kombinationen werden angehängt, dazu eine Zeile in der Tabelle „Umhüllende“.</source>
+  <target>All combinations: each selected variable action becomes the leading action once; load cases of one group never occur together. Load cases with the same action (e.g. imposed load arranged span by span) are always switched on and off individually and get the same factor. With “on and off individually” every selection of the variable load cases is generated (including none), so that favourable ones are also left out. The combinations are appended, together with a row in the table “Envelope”.</target>
+</trans-unit>
+<trans-unit id="s388a900d410faf79">
+  <source>Ständige Lastfälle (G, P) sind immer beteiligt, veränderliche nur mit Häkchen. Lastfälle derselben Gruppe schließen sich aus, voreingestellt ist je Gruppe einer. Die Leiteinwirkung gilt für alle beteiligten Lastfälle derselben Einwirkung. Lastfälle ohne Kategorie bleiben unverändert. Die γ-Werte sind die des NA Deutschland und der empfohlenen Werte, bitte für andere Länder prüfen.</source>
+  <target>Permanent load cases (G, P) always take part, variable ones only when ticked. Load cases of the same group exclude each other; by default one per group is selected. The leading action applies to all participating load cases of the same action. Load cases without a category remain unchanged. The γ values are those of the German NA and the recommended values; please check them for other countries.</target>
+</trans-unit>
+<trans-unit id="sf0e72abb4cf87dce">
+  <source>Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe, „liefert Masse“ und φ sind optional. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit „liefert Masse“ zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1). Für die Faktoren nach EC 0: Lastfälle derselben Gruppe schließen sich aus (z. B. Wind von links und von rechts). Lastfälle mit derselben Einwirkung sind eine Einwirkung, z. B. die feldweise angeordnete Nutzlast: jedes Feld wird einzeln an und aus geschaltet, alle Felder bekommen denselben Faktor (kein ψ0 zwischen ihnen).</source>
+  <target>Category, ψ factors (preset from the category, editable), group, “provides mass” and φ are optional. In dynamics, the vertical downward loads of load cases with “provides mass” become masses: permanent loads fully, variable ones with ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ empty = 1). For the factors according to EC 0: load cases of the same group exclude each other (e.g. wind from the left and from the right). Load cases with the same action form one action, e.g. the imposed load arranged span by span: each span is switched on and off individually, all spans get the same factor (no ψ0 between them).</target>
+</trans-unit>
+<trans-unit id="s58387f06c1655894">
+  <source>Einwirkung</source>
+  <target>Action</target>
 </trans-unit>
 </body>
 </file>
