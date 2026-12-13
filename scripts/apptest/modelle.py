@@ -1660,4 +1660,22 @@ m.d["version"] = max(m.d["version"], 11); m.d["loadcases"] = [["Ausbau", "G", ""
 m.streckenlast(st, 1, 1, 4.5, 4.5)
 m.save("t51c_lastmassen_schichtenstab.d2beam")
 
+# t52a: Faktor auf den Bauablauf getrennt nach Kategorie (Stufe 7, Schritt 3): wie t30h, LF 1 „G“ (B1, gelenkig:
+#       M_B = 0, B = 60 kN), LF 2 Nutzlast B als Montagelast (B2, durchlaufend: M_B = -45, B = 75), LF 3 Nutzlast B.
+#       Kombination 2 (Rechenliste K4) = Bauablauf mit γ_G = 1,35 / γ_Q = 1,5 ohne eigene Last: M_B = 1,5·(-45) = -67,5 kNm,
+#       B = 1,35·60 + 1,5·75 = 193,5 kN; Kombination 3 (K5) = Bauablauf mit 1,35 für alles (wie t30h K5): M_B = -60,75, B = 182,25
+m = M("t52a", nlf=3, kombis=[["G1", "1", "", ""], ["G2", "", "1", ""], ["Endsystem", "1", "1", ""], ["γG/γQ", "", "", ""],
+                             ["1,35", "", "", ""]])
+m.d["version"] = 11
+m.d["loadcases"] = [["Eigengewicht", "G", "", "", "", "", "true", ""], ["Montage", "QB", "0.7", "0.5", "0.3", "", "true", "1"],
+                    ["Nutzlast", "QB", "0.7", "0.5", "0.3", "", "true", "1"]]
+A = m.knoten(0, 0); B = m.knoten(6, 0); C = m.knoten(12, 0)
+s1 = m.stab(A, B); s2 = m.stab(B, C, gelenk=(0, 0, 1, 0, 0, 0))
+m.lager(A, (1, 1, 0)); m.lager(B, (0, 1, 0)); m.lager(C, (0, 1, 0))
+for _lf, _q in ((1, 10.0), (2, 10.0), (3, 5.0)):
+    for _st in (s1, s2): m.streckenlast(_st, _lf, 0, _q, _q)
+m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a"), knl(),
+                         dict(knl(ausgang=2), faktor_bau=1.35, faktor_bau_q=1.5), dict(knl(ausgang=2), faktor_bau=1.35)]
+m.save("t52a_bau_faktor_g_q.d2beam")
+
 print("Modelle geschrieben")

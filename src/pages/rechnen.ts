@@ -1,5 +1,6 @@
 import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
-import { lastfall_daten_lesen } from './lastfall_kategorien';
+import { lastfall_daten_lesen, lastfall_kategorie } from './lastfall_kategorien';
+import { kategorie_art } from './ec0_faktoren';
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
 import { zustand_kopie, zustand_laden } from "./zustand";
@@ -5830,8 +5831,8 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     // Schlüssel: Phase und Faktor auf den Bauablauf. Gesichert wird am Ende jeder Phase der Kette, auch in der Kette
     // einer Kombination (Faktor ≠ 1), außer die Kombination hat einen eigenen Kontrollknoten (dann wäre der
     // Kontrollknoten der Schritttabelle ein anderer als in der Rechnung der Phase selbst)
-    const bau_schluessel = (k: number, faktor: number) => k + '|' + faktor
-    const bau_sicherung = (iKomb: number, faktor: number): TBauSicherung | undefined => {
+    const bau_schluessel = (k: number, faktor: number | string) => k + '|' + faktor
+    const bau_sicherung = (iKomb: number, faktor: number | string): TBauSicherung | undefined => {
         if (!bau || nur_komb > 0) return undefined
         return {
             sichern: (k, ls) => {
@@ -6432,8 +6433,13 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         const setze = (f: number[]) => { for (let j = 0; j < nlastfaelle; j++) zeile[j] = f[j] }
         // Faktor auf den Bauablauf (Stufe 6c): trägt die erste Kombination der Kette nach den Bauphasen
         const k_nach_bau = glieder.find((k) => k >= nbau_r)
-        const faktor_bau = glieder[0] < nbau_r && k_nach_bau !== undefined ? get_komb_r(k_nach_bau).faktor_bau : 1.0
-        const ke = faktor_bau === 1.0 ? kombi_eingabe : kombi_eingabe.map((z, k) => k < nbau_r ? z.map((v) => v * faktor_bau) : z)
+        // Stufe 7: mit faktor_bau_q getrennt für veränderliche Lastfälle (Kategorie) und alle übrigen
+        const k_bau = glieder[0] < nbau_r && k_nach_bau !== undefined ? get_komb_r(k_nach_bau) : undefined
+        const faktor_bau = k_bau ? k_bau.faktor_bau : 1.0
+        const faktor_bau_q = k_bau && k_bau.faktor_bau_q !== null ? k_bau.faktor_bau_q : faktor_bau
+        const fb = Array.from({ length: nlastfaelle }, (_, j) => kategorie_art(lastfall_kategorie[j] ?? '') === 'Q' ? faktor_bau_q : faktor_bau)
+        const faktor_bau_schluessel = faktor_bau_q === faktor_bau ? faktor_bau : faktor_bau + '/' + faktor_bau_q
+        const ke = fb.every((f) => f === 1.0) ? kombi_eingabe : kombi_eingabe.map((z, k) => k < nbau_r ? z.map((v, j) => v * fb[j]) : z)
         const f_ges = new Array(nlastfaelle).fill(0.0)
         for (const k of glieder) for (let j = 0; j < nlastfaelle; j++) f_ges[j] += ke[k][j]
         stabvorverformung_komb_berechnen(iKomb - 1, f_ges)
@@ -6483,7 +6489,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             if (gestaffelt) innere_kraefte(iKomb)
 
             const erg = laststeigerung_rechnen(iKomb, glieder, ke, setze, iteriere, innere_kraefte, u, u_gesamt,
-                gestaffelt ? bau_anwenden : undefined, gestaffelt ? bau_sicherung(iKomb, faktor_bau) : undefined,
+                gestaffelt ? bau_anwenden : undefined, gestaffelt ? bau_sicherung(iKomb, faktor_bau_schluessel) : undefined,
                 ist_standard(get_komb_r(iKomb - 1)))
             abbruch_text = erg.abbruch_text
             laststeigerung[iKomb - 1] = erg.ergebnis
@@ -6566,7 +6572,8 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         if (!trivial) {
             const ls = laststeigerung[iKomb - 1]
             if (ls) write(msg('Laststeigerung') + ': ' + ls.schritte.length + ' ' + msg('Schritte') + ', λ = ' + myFormat(ls.lambda_ende, 3, 4))
-            if (faktor_bau !== 1.0) write(msg('Lasten des Bauablaufs mit Faktor') + ' ' + myFormat(faktor_bau, 2, 3))
+            if (faktor_bau_q !== faktor_bau) write(msg('Lasten des Bauablaufs mit Faktor') + ' ' + myFormat(faktor_bau, 2, 3) + ', ' + msg('veränderliche Lastfälle mit Faktor') + ' ' + myFormat(faktor_bau_q, 2, 3))
+            else if (faktor_bau !== 1.0) write(msg('Lasten des Bauablaufs mit Faktor') + ' ' + myFormat(faktor_bau, 2, 3))
             if (ls && (ls.linear_aus ?? -1) >= 0) write(msg(str`Linear überlagert: Zustand am Ende von ${komb_titel(ls.linear_aus!)} und lineare Rechnung der eigenen Lasten am System dieser Bauphase (eine Laststufe)`))
             if (abbruch_text !== '') write(abbruch_text)
         } else if (eps_disp < epsDisp_tol) {

@@ -37,6 +37,8 @@ export class TKombinationNL {
     richtung = 1;                            // 0 = x, 1 = z, 2 = phi
     ausgang_bau = 0;                         // Stufe 6c: Ausgangszustand Ende der Bauphase B(ausgang_bau), 0 = keine
     faktor_bau = 1.0;                        // Stufe 6c: Faktor auf alle Lasten des Bauablaufs (nur mit ausgang_bau)
+    faktor_bau_q: number | null = null;      // Stufe 7: Faktor auf die veränderlichen Lastfälle (Kategorie) des Bauablaufs,
+                                             // null = wie faktor_bau
     // nur in der Rechenliste komb_r (aus dem Bauablauf), nicht in der Eingabe der Kombinationen:
     bauphase = false;                        // Stufe 6a: Bauphase mit Systemänderung
     stab_ein = '';                           // Nummern der Eingabestäbe, die in dieser Phase eingebaut werden ("3; 5-7")
@@ -105,6 +107,7 @@ export function rechenliste_aufbauen(nbau: number, nkomb: number) {
         k.ausgangszustand = (e.ausgang_bau > 0 && e.ausgang_bau <= nbau) ? e.ausgang_bau
             : (e.ausgangszustand > 0 && e.ausgangszustand <= j) ? nbau + e.ausgangszustand : 0;
         k.faktor_bau = e.ausgang_bau > 0 && e.ausgang_bau <= nbau && e.faktor_bau > 0 ? e.faktor_bau : 1.0;
+        k.faktor_bau_q = e.ausgang_bau > 0 && e.ausgang_bau <= nbau && e.faktor_bau_q !== null && e.faktor_bau_q > 0 ? e.faktor_bau_q : null;
         k.ausgang_bau = 0;
         k.bauphase = false;
         k.stab_ein = ''; k.stab_aus = ''; k.lager_ein = ''; k.lager_aus = ''; k.gelenk_zu = ''; k.gelenk_auf = '';
@@ -251,7 +254,9 @@ export function ist_standard(k: TKombinationNL): boolean {
 export function kombination_nl_text(k: TKombinationNL): string {
     //--------------------------------------------------------------------------------------------
     let t = k.ausgang_bau > 0 && bau_modus > 0 ? msg('Bauablauf, Ende von') + ' B' + k.ausgang_bau
-        + (k.faktor_bau !== 1.0 ? ' (' + msg('Faktor') + ' ' + k.faktor_bau + ')' : '')
+        + (k.faktor_bau_q !== null && k.faktor_bau_q !== k.faktor_bau
+            ? ' (' + msg('Faktor') + ' ' + k.faktor_bau + ', ' + msg('veränderliche') + ' ' + k.faktor_bau_q + ')'
+            : k.faktor_bau !== 1.0 ? ' (' + msg('Faktor') + ' ' + k.faktor_bau + ')' : '')
         : k.ausgangszustand === 0 ? msg('unbelastet') : msg('Ausgangszustand') + ' K' + k.ausgangszustand;
     if (k.aufbringen === 'voll') {
         t += ', ' + msg('voll');
@@ -335,6 +340,7 @@ export function kombination_nl_aus_datei(daten: any[] | undefined) {
         k.kontrollknoten = String(k.kontrollknoten ?? '');
         k.ausgang_bau = Number(k.ausgang_bau) > 0 ? Math.round(Number(k.ausgang_bau)) : 0;
         k.faktor_bau = Number.isFinite(Number(k.faktor_bau)) && Number(k.faktor_bau) > 0 ? Number(k.faktor_bau) : 1.0;
+        k.faktor_bau_q = d.faktor_bau_q !== null && d.faktor_bau_q !== undefined && Number(d.faktor_bau_q) > 0 ? Number(d.faktor_bau_q) : null;
         k.dauer = Number.isFinite(Number(k.dauer)) && Number(k.dauer) > 0 ? Number(k.dauer) : 0.0;
         k.dphi = Number.isFinite(Number(k.dphi)) && Number(k.dphi) > 0 ? Number(k.dphi) : 0.1;
         k.bis_unendlich = k.bis_unendlich === true;

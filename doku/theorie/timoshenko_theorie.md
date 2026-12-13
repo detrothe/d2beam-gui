@@ -3202,6 +3202,12 @@ Beispiel (App-Test t30h, Zweifeldträger wie oben, Nutzlast $5$ kN/m am fertigen
 $M_B = 1{,}35 \cdot (-45) + 1{,}5 \cdot (-22{,}5) = -94{,}5$ kNm. Das gilt streng nur, solange alles linear ist; mit
 Kriechen oder Fließen läuft der vergrößerte Bauablauf tatsächlich mit den vergrößerten Lasten durch.
 
+Haben die Lastfälle eine Kategorie (Lastfalltabelle, Abschnitt 19.5), kann im selben Dialog ein zweiter Faktor für
+die **veränderlichen** Lastfälle des Bauablaufs angegeben werden, z. B. $\gamma_G = 1{,}35$ für das Eigengewicht und
+$\gamma_Q = 1{,}5$ für Montagelasten. Beispiel (App-Test t52a, Zweifeldträger wie oben, die Last der Phase B2 ist
+eine Montagelast): $M_B = 1{,}35 \cdot 0 + 1{,}5 \cdot (-45) = -67{,}5$ kNm, $B = 1{,}35 \cdot 60 + 1{,}5 \cdot 75
+= 193{,}5$ kN.
+
 **Theorie II. Ordnung.** Schiefstellung und Stabvorverformungen hängen von der Gesamtlast ab. Dem gesicherten
 Bauablauf liegt die Imperfektion der jeweiligen Phase zugrunde, die Kombination setzt ihre eigene für ihren Teil an.
 
@@ -3470,6 +3476,38 @@ Lager nicht gesetzt ist, zählen nicht mit.
 Die Tabellen im Tab Ausdruck und im PDF zeigen je Umhüllende die Lagerreaktionen und je Element max und min von
 $N$, $V$, $M$, $\sigma_o$, $\sigma_u$ an den Stützstellen, dazu die Stellen, an denen die Umhüllende im Inneren einen
 Extremwert hat, jeweils mit der maßgebenden Kombination.
+
+## Kombinationen nach EC 0
+
+Welche Kombinationen in eine Umhüllende gehören, legt die Norm fest. Damit d2beam die Lastfaktoren einer Kombination
+selbst füllen kann, bekommt jeder Lastfall in der Lastfalltabelle eine **Kategorie** (ständig G, Vorspannung P,
+Nutzlast A bis H, Schnee, Wind, Temperatur, Baugrundsetzungen, sonstige veränderliche, außergewöhnlich A, Erdbeben
+AE) mit den Kombinationsbeiwerten $\psi_0$, $\psi_1$, $\psi_2$ und optional eine **Gruppe**. Lastfälle derselben
+Gruppe schließen sich aus, z. B. Wind von links und Wind von rechts. Die $\psi$-Werte werden nach DIN EN 1990/NA
+(nur Deutschland) oder nach den empfohlenen Werten der EN 1990 vorbelegt [18]. Für andere Länder trägst du die
+Werte des Nationalen Anhangs ein.
+
+Der Knopf **Faktoren nach EC 0** unter der Kombinationstabelle füllt eine neue oder eine vorhandene Kombination. Du
+wählst die Bemessungssituation, die Leiteinwirkung $Q_1$ und die beteiligten veränderlichen Lastfälle:
+
+| Situation | $G$ | $P$ | Leiteinwirkung $Q_1$ | begleitend $Q_i$ | $A_d$, $A_{Ed}$ |
+|------------------------------|------|------|------------------|--------------|--------|
+| ständig/vorübergehend (6.10) | $\gamma_G$ | $\gamma_P$ | $\gamma_Q$ | $\gamma_Q\cdot\psi_{0,i}$ | – |
+| außergewöhnlich (6.11) | 1 | 1 | $\psi_{1,1}$ oder $\psi_{2,1}$ | $\psi_{2,i}$ | 1 |
+| Erdbeben (6.12) | 1 | 1 | – | $\psi_{2,i}$ | 1 |
+| charakteristisch (6.14) | 1 | 1 | 1 | $\psi_{0,i}$ | – |
+| häufig (6.15) | 1 | 1 | $\psi_{1,1}$ | $\psi_{2,i}$ | – |
+| quasi-ständig (6.16) | 1 | 1 | – | $\psi_{2,i}$ | – |
+
+Voreingestellt sind $\gamma_G = 1{,}35$ (mit „ständige Lasten günstig“ $1{,}0$), $\gamma_Q = 1{,}5$ und
+$\gamma_P = 1{,}0$. Nicht gewählte veränderliche Lastfälle und Lastfälle ohne Kategorie sind nicht beteiligt (leere
+Zelle) bzw. bleiben unverändert. Geht die Kombination vom Bauablauf aus, kommen Lastfälle, die schon in den
+Bauphasen bis dorthin stehen, nicht noch einmal dazu. Stattdessen wird der Faktor auf den Bauablauf in 6.10 auf
+$\gamma_G$ und für die veränderlichen Lastfälle auf $\gamma_Q$ gesetzt, in den anderen Situationen auf 1.
+
+Die Faktoren gelten für eine lineare Überlagerung. Bei Theorie II. Ordnung oder nichtlinearem Material werden die
+Lasten der Kombination mit diesen Faktoren aufgebracht und das System damit gerechnet, wie es EC 3 und EC 2 für
+diese Berechnungen vorsehen.
 
 # Schichtenstab
 

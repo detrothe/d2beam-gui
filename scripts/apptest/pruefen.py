@@ -2115,6 +2115,17 @@ PRUEFUNGEN.append(('t51c_lastmassen_schichtenstab', 'Schichtenstab, Masse aus La
 PRUEFUNGEN.append(('t51c_lastmassen_schichtenstab', 'Schichtenstab, Masse aus Last wie t39a: Längsschwingung [Hz]', _fL, 0.01, _freq(2)))
 
 
+# t52a: Faktor auf den Bauablauf getrennt für ständige (γ_G) und veränderliche (γ_Q) Lastfälle, Handrechnung in modelle.py
+# (Nummern der Rechenliste: B1 = 1, B2 = 2, dann die Kombinationen)
+for _k, _tab, _z, _sp, _soll in ((4, 'Stabendkräfte', '1', 6, -67.5), (4, 'Lagerreaktionen', '2', 2, 193.5),
+                                 (5, 'Stabendkräfte', '1', 6, -60.75), (5, 'Lagerreaktionen', '2', 2, 182.25),
+                                 (2, 'Stabendkräfte', '1', 6, -45.0)):
+    PRUEFUNGEN.append(('t52a_bau_faktor_g_q', f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, 0.01,
+                       lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
+PRUEFUNGEN.append(('t52a_bau_faktor_g_q', 'Hinweis „Faktor 1,35, veränderliche Lastfälle mit Faktor 1,5“', 1.0, 0.0,
+                   lambda z: float(sum('Lasten des Bauablaufs mit Faktor 1,35, veränderliche Lastfälle mit Faktor 1,5' in r for r in z))))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

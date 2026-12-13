@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 13. Dezember 2026, V3.6.1. Zusammengestellt aus den Entwürfen `federgelenke_entwurf.md` und
+Stand 13. Dezember 2026, V3.6.2. Zusammengestellt aus den Entwürfen `federgelenke_entwurf.md` und
 `schichtenstab_entwurf.md` sowie den Arbeitsnotizen. Vor dem Beginn eines Punkts mit `git log` prüfen, ob er
 inzwischen erledigt ist.
 
@@ -20,8 +20,12 @@ Entwurf: `federgelenke_entwurf.md`, Abschnitt „Lastfall-Kategorien, ψ-Werte u
   Protokoll und PDF, Theorie-Handbuch 13.5, App-Test t51a–c. ψ-Vorbelegung wählbar: DIN EN 1990/NA (nur
   Deutschland) oder EN 1990 empfohlen (`psi_norm`). Offen: Faktoren des Bauablaufs bei den Massen (Frischbeton
   mit −1), Nationale Anhänge anderer Länder als Vorbelegung.
-- Schritt 3: Knopf „Faktoren nach EC 0“ für Kombinationen und den Bauablauf (6.10, 6.11, 6.12,
-  charakteristisch/häufig/quasi-ständig). Am Bauablauf dann γ_G und γ_Q getrennt.
+- Schritt 3 erledigt (V3.6.2, 13.12.2026): Knopf „Faktoren nach EC 0 …“ unter der Kombinationstabelle
+  (`dr-dialog-ec0.ts`, `ec0_faktoren.ts`): 6.10, 6.11, 6.12, charakteristisch, häufig, quasi-ständig, Leiteinwirkung,
+  beteiligte veränderliche Lastfälle (je Gruppe einer), neue oder vorhandene Kombination. Faktor auf den Bauablauf
+  getrennt für veränderliche Lastfälle (`faktor_bau_q`), Lastfälle aus dem Bauablauf nicht doppelt. Handbuch Kap. 17
+  und 19.5, App-Test t52a. Offen: Setzungen mit eigenem γ (heute wie veränderliche), γ_G günstig je Lastfall,
+  andere Nationale Anhänge.
 - Schritt 4: automatische Kombinatorik mit Gruppen (Wind links/rechts schließen sich aus) und Umhüllender.
 - Vorher die ψ- und φ-Werte gegen DIN EN 1990/NA und EN 1998-1/NA prüfen.
 

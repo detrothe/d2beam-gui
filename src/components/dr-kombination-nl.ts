@@ -176,6 +176,10 @@ export class drKombinationNL extends LitElement {
                   <td>${msg('Faktor auf die Lasten des Bauablaufs')}</td>
                   <td><input type="text" id="id_faktor_bau" style="width: 6rem" /></td>
                </tr>
+               <tr ?hidden=${!this.ausgang_bau}>
+                  <td>${msg('davon veränderliche Lastfälle (Kategorie)')}</td>
+                  <td><input type="text" id="id_faktor_bau_q" style="width: 6rem" placeholder=${msg('wie oben')} /></td>
+               </tr>
                <tr>
                   <td>${msg('Lasten aufbringen')}</td>
                   <td>
@@ -235,6 +239,7 @@ export class drKombinationNL extends LitElement {
             <p class="hinweis" ?hidden=${this.nbau === 0}>
                ${msg('Ausgangszustand „Bauablauf, Ende von Bk“: die Kombination setzt den Bauablauf am Ende der Bauphase Bk fort, mit dem System dieser Phase. Ohne Ausgangszustand im Bauablauf rechnet sie am Endsystem (ohne ausgebaute Stäbe).')}
                ${msg('Faktor: alle Lastfaktoren der Bauphasen B1 … Bk werden damit multipliziert (z. B. 1,35 für die Tragfähigkeit). Der Bauablauf wird dafür einmal mit diesem Faktor gerechnet, Kombinationen mit demselben Faktor setzen ihn fort.')}
+               ${msg('Mit einem Faktor für veränderliche Lastfälle (z. B. 1,5 für Montagelasten) gilt der erste nur noch für die übrigen Lastfälle. Veränderlich ist ein Lastfall, dessen Kategorie in der Lastfalltabelle eine veränderliche Einwirkung ist.')}
             </p>
             <p class="hinweis" ?hidden=${!this.kriechen}>
                ${msg('Dauer: Zeit in Tagen, die nach dem Aufbringen der Lasten dieser Kombination vergeht, bevor die nächste Kombination der Kette beginnt. In dieser Zeit kriechen und schwinden die Stäbe, deren Querschnitt Betonparameter (EC 2, Anhang B) hat. Die Zeitschritte werden so gewählt, dass die Kriechzahl der Lastspannungen je Schritt höchstens um Δφ wächst und das Betonalter um höchstens 50 %. 0 = keine Zeit.')}
@@ -276,6 +281,7 @@ export class drKombinationNL extends LitElement {
          : String(k.ausgangszustand < i + 1 ? k.ausgangszustand : 0);
       this.ausgang_bau = this._el<HTMLSelectElement>('id_ausgang').value.startsWith('b');
       this._el<HTMLInputElement>('id_faktor_bau').value = String(k.faktor_bau);
+      this._el<HTMLInputElement>('id_faktor_bau_q').value = k.faktor_bau_q === null ? '' : String(k.faktor_bau_q);
       this._el<HTMLSelectElement>('id_aufbringen').value = k.aufbringen;
       this._el<HTMLInputElement>('id_n').value = String(k.n_schritte);
       this._el<HTMLInputElement>('id_dlambda').value = String(k.dlambda);
@@ -316,12 +322,16 @@ export class drKombinationNL extends LitElement {
       neu.ausgang_bau = ausgang.startsWith('b') ? Number(ausgang.slice(1)) : 0;
       neu.ausgangszustand = ausgang.startsWith('b') ? 0 : Number(ausgang);
       neu.faktor_bau = neu.ausgang_bau > 0 ? zahl('id_faktor_bau') : 1.0;
+      const q_text = this._el<HTMLInputElement>('id_faktor_bau_q').value.trim();
+      neu.faktor_bau_q = neu.ausgang_bau > 0 && q_text !== '' ? zahl('id_faktor_bau_q') : null;
       const alt = get_kombination_nl(this.index);
       if (this.nbau === 0 && ausgang === '0' && alt.ausgang_bau > 0) {
          // Bauzustände „nein“: der Ausgang im (ausgeblendeten) Bauablauf bleibt für später erhalten
-         neu.ausgang_bau = alt.ausgang_bau; neu.faktor_bau = alt.faktor_bau;
+         neu.ausgang_bau = alt.ausgang_bau; neu.faktor_bau = alt.faktor_bau; neu.faktor_bau_q = alt.faktor_bau_q;
       }
-      if (!(neu.faktor_bau > 0)) { alertdialog('ok', msg('Der Faktor auf den Bauablauf muss größer als null sein.')); return; }
+      if (!(neu.faktor_bau > 0) || (neu.faktor_bau_q !== null && !(neu.faktor_bau_q > 0))) {
+         alertdialog('ok', msg('Der Faktor auf den Bauablauf muss größer als null sein.')); return;
+      }
       neu.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as Aufbringen;
       neu.n_schritte = Math.round(zahl('id_n'));
       neu.dlambda = zahl('id_dlambda');

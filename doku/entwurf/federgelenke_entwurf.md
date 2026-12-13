@@ -1367,7 +1367,10 @@ Je Lastfall zusätzlich `kategorie` (Kürzel, leer = keine), `psi` ($[\psi_0, \p
    über das Teilelement gemittelt als `mue_last`, Einzellasten als Knotenmassen. Abweichend: der Bauablauf geht
    noch nicht ein (jeder Lastfall einmal). ψ-Vorbelegung umschaltbar DIN EN 1990/NA ↔ EN 1990 empfohlen, weil die
    NA-Werte nur in Deutschland gelten (Nutzer, 13.12.2026).
-3. „Faktoren nach EC 0“ für Kombinationen und den Bauablauf.
+3. „Faktoren nach EC 0“ für Kombinationen und den Bauablauf – umgesetzt 13.12.2026 (V3.6.2, App-Test t52a,
+   Theorie-Handbuch 19.5). Eigener Knopf mit Dialog unter der Kombinationstabelle statt im Dialog der Kombination;
+   füllt eine neue oder eine vorhandene Zeile. Am Bauablauf `faktor_bau_q` für veränderliche Lastfälle
+   (null = wie `faktor_bau`); Lastfälle, die schon im Bauablauf stehen, bekommen in der Kombination keinen Faktor.
 4. Mit 6d: automatische Kombinatorik und Umhüllende.
 
 ## Kennlinien als eigene Liste
