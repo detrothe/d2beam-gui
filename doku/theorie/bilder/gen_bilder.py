@@ -944,7 +944,7 @@ def bild_laengsstab():
     s.arrow(xr + 6, yd, xr + 120, yd, ROT, 3.5, head=14)
     s.text(xr + 132, yd + 6, '<tspan font-style="italic">N</tspan> + d<tspan font-style="italic">N</tspan>', 18, ROT, anchor='start')
     s.arrow(xl + 12, yd - 36, xr - 12, yd - 36, BLAU, 1.6, head=8)
-    s.text((xl + xr) / 2, yd - 46, '<tspan font-style="italic">n</tspan> d<tspan font-style="italic">x</tspan>', 17, BLAU)
+    s.text((xl + xr) / 2, yd - 46, '<tspan font-style="italic">n</tspan> · d<tspan font-style="italic">x</tspan>', 17, BLAU)
     s.dim(xl, xr, yd + 52, 'dx', ext_from=yd + 26)
     s.save('laengsstab')
 
@@ -1054,10 +1054,10 @@ def bild_vorspannung_zustaende():
     s.line(x0 + L0 + 70, 145, x0 + L0 + 70, 285, GRAU, 0.8, dash='4,3')
     s.arrow(x0 + L0 + 35, 128, x0 + L0, 128, GRAU, 1, head=7)
     s.arrow(x0 + L0 + 35, 128, x0 + L0 + 70, 128, GRAU, 1, head=7)
-    s.text(x0 + L0 + 35, 120, fmt('ε_V L', 13), 13, GRAU)
+    s.text(x0 + L0 + 35, 120, fmt('ε_V · L', 13), 13, GRAU)
     s.arrow(x0 + L0 + 56, 232, x0 + L0 + 42, 232, GRAU, 1, head=7)
     s.arrow(x0 + L0 + 56, 232, x0 + L0 + 70, 232, GRAU, 1, head=7)
-    s.text(x0 + L0 + 82, 226, fmt('|ε_t| L', 13), 13, GRAU, anchor='start')
+    s.text(x0 + L0 + 82, 226, fmt('|ε_t| · L', 13), 13, GRAU, anchor='start')
     s.save('vorspannung_zustaende')
 
 
@@ -1075,7 +1075,7 @@ def bild_sigma_epsilon():
     s.line(ox, oy, x2, oy - sk * (x2 - ox), ROT, 3)
     s.arc(ox, oy, 60, 0, math.degrees(math.atan(sk)), SCHWARZ, 1)
     s.text(ox + 72, oy - 16, 'E', 15, SCHWARZ, italic=True, anchor='start')
-    s.text(x2 - 30, oy - sk * (x2 - ox) - 18, fmt('σ = σ_V + E (ε_t − ε_0)', 15), 15, ROT, anchor='end', italic=True)
+    s.text(x2 - 30, oy - sk * (x2 - ox) - 18, fmt('σ = σ_V + E · (ε_t − ε_0)', 15), 15, ROT, anchor='end', italic=True)
     # Punkt 2: Berechnungsbeginn
     xv = 330
     yv = oy - sk * (xv - ox)
@@ -1622,8 +1622,9 @@ def bild_schicht_querschnitt():
     s.text(X(bf)[1] + 72, Y(zr) + 5, 'Bezugsachse', 13, BLAU, anchor='start')
     s.arrow(xm, Y(zr), xm, Y(zr) + 70, BLAU, 1.8, head=9)
     s.text(xm + 8, Y(zr) + 66, 'z', 16, BLAU, anchor='start', italic=True)
-    s.text(xm - 70, Y(zr) - 6, 'offset', 12, BLAU, anchor='middle')
-    s.line(xm - 70, Y(0) + 2, xm - 70, Y(zr) - 18, BLAU, 0.8)
+    # offset: Abstand der Bezugsachse von der Oberkante, als Pfeil von oben bis zur Achse
+    s.arrow(xm - 40, Y(0), xm - 40, Y(zr), BLAU, 1.4, head=8)
+    s.text(xm - 60, Y(zr) - 7, 'offset', 12, BLAU, anchor='end', halo=True)
     # Dehnungen
     ox = 600
     eo, eu = -1.0, 2.3                        # Dehnung oben, unten (Bildmaß)
@@ -1634,8 +1635,8 @@ def bild_schicht_querschnitt():
           f'fill="#dbe4f3" stroke="{BLAU}" stroke-width="1.8"/>')
     s.line(ox - 40, Y(zr), ox + 90, Y(zr), BLAU, 1.0, dash='14,4,3,4')
     s.arrow(ox, Y(zr), ox + se * ez(zr), Y(zr), ROT, 2.2, head=8)
-    s.text(ox + se * ez(zr) + 6, Y(zr) - 6, fmt('ε_0', 15), 15, ROT, anchor='start', italic=True)
-    s.text(ox + 20, Y(h) + 34, 'ε(z) = ε' + '<tspan dy="4" font-size="11">0</tspan><tspan dy="-4"> + z κ</tspan>', 15,
+    s.text(ox + se * ez(zr) + 6, Y(zr) - 6, fmt('ε_ref', 15), 15, ROT, anchor='start', italic=True)
+    s.text(ox - 10, Y(h) + 34, 'ε(z) = ε' + '<tspan dy="4" font-size="11">ref</tspan><tspan dy="-4"> + z · κ</tspan>', 15,
            SCHWARZ, italic=True)
     s.text(ox + 64, Y(42), 'κ', 16, SCHWARZ, anchor='start', italic=True)
     s.text(ox, Y(0) - 30, 'Dehnung', 13, SCHWARZ)
@@ -1648,10 +1649,10 @@ def bild_schicht_querschnitt():
     for zb in (55, 4):
         e = ez(zb)
         s.arrow(ox2, Y(zb), ox2 + 1.5 * ss * e, Y(zb), SCHWARZ, 2.4, head=9)
-    s.text(ox2 + 8, Y(55) - 10, fmt('(σ_s − σ_c) A_s', 13), 13, SCHWARZ, anchor='start', italic=True, halo=True)
+    s.text(ox2 + 8, Y(55) - 10, fmt('(σ_s − σ_c) · A_s', 13), 13, SCHWARZ, anchor='start', italic=True, halo=True)
     s.text(ox2 + ss * eo - 4, Y(0) - 4, fmt('σ_c', 14), 14, ROT, anchor='end', italic=True)
     s.text(ox2, Y(0) - 30, 'Spannung', 13, SCHWARZ)
-    s.text(ox2 - 4, Y(h) + 34, 'N, M um die Bezugsachse', 13, SCHWARZ)
+    s.text(ox2 + 10, Y(h) + 34, 'N, M um die Bezugsachse', 13, SCHWARZ)
     s.save('schicht_querschnitt')
 
 
@@ -1709,7 +1710,7 @@ def bild_ansatz_u():
     for j in range(4):
         kurven.append((blase_u(j), FARBEN_J[j], None if j < 2 else '7,4', f'j = {j}', xl[j]))
     funktions_panel(s, 500, 215, bx, by * 0.95, [(f, c, d, None, x) for f, c, d, lab, x in kurven],
-                    'b)  Blasen ξ(1 − ξ)(2ξ − 1)<tspan dy="-7" font-size="11">j</tspan><tspan dy="7">, skaliert</tspan>',
+                    'b)  Blasen ξ·(1 − ξ)·(2·ξ − 1)<tspan dy="-7" font-size="11">j</tspan><tspan dy="7">, skaliert</tspan>',
                     ymin=-1.0)
     legende(s, 830, 60, kurven)
     s.save('ansatz_u')
@@ -1735,7 +1736,7 @@ def bild_ansatz_w():
     for j in range(3):
         kurven.append((blase_w(j), FARBEN_J[j], None if j < 2 else '7,4', f'j = {j}', None))
     funktions_panel(s, 500, 215, bx, by * 0.95, [(f, c, d, None, x) for f, c, d, lab, x in kurven],
-                    'b)  Blasen ξ²(1 − ξ)²(2ξ − 1)<tspan dy="-7" font-size="11">j</tspan><tspan dy="7">, skaliert</tspan>',
+                    'b)  Blasen ξ²·(1 − ξ)²·(2·ξ − 1)<tspan dy="-7" font-size="11">j</tspan><tspan dy="7">, skaliert</tspan>',
                     ymin=-1.0)
     legende(s, 830, 60, kurven)
     s.save('ansatz_w')
@@ -1793,7 +1794,7 @@ def bild_blase_beispiel():
             s.text(P(0.06, 0)[0], y0 - 8, 'Hermite-Anteil = 0', 13, BLAU, anchor='start')
             s.text(xa + Lp / 2, 338, 'Schichtenstab 1: w = 0 im Element', 13, BLAU)
         s.text(xe + 8, y0 + 5, 'w', 16, SCHWARZ, anchor='start', italic=True)
-    s.text(450, 372, fmt('Zahlen: Durchbiegung in Feldmitte in q L⁴/EI', 13), 13, GRAU)
+    s.text(450, 372, fmt('Zahlen: Durchbiegung in Feldmitte in q·L⁴/EI_y', 13), 13, GRAU)
     s.save('blase_beispiel')
 
 

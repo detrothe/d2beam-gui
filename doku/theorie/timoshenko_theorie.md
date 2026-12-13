@@ -43,14 +43,14 @@ gebraucht wird.
 
 | Zeichen | Bedeutung | Abschn. |
 |:----------------|:--------------------------------------------|:------:|
-| $E$, $G$ | Elastizitätsmodul, Schubmodul $G = E/(2(1+\nu))$ | 3.3 |
+| $E$, $G$ | Elastizitätsmodul, Schubmodul $G = E/(2\cdot(1+\nu))$ | 3.3 |
 | $\nu$ | Querdehnzahl | 3.3 |
 | $A$, $I_y$ | Querschnittsfläche, Flächenträgheitsmoment | 3.3 |
-| $A_s$, $\kappa_s$ | Schubfläche $A_s = \kappa_s A$, Schubfaktor | 3.3 |
+| $A_s$, $\kappa_s$ | Schubfläche $A_s = \kappa_s\cdot A$, Schubfaktor | 3.3 |
 | $EA$, $EI_y$, $GA_s$ | Dehn-, Biege- und Schubsteifigkeit | 3.3 |
 | $\eta$ | Schubverformungsparameter $EI_y/(GA_s)$ in m² | 3.3 |
-| $\psi$ | Schubparameter $1/(1 + 12\eta/L^2)$, schubstarr $\psi = 1$ | 4.1 |
-| $\lambda$ | Abkürzung $12\eta/L^2$ | 4.4 |
+| $\psi$ | Schubparameter $1/(1 + 12\cdot\eta/L^2)$, schubstarr $\psi = 1$ | 4.1 |
+| $\lambda$ | Abkürzung $12\cdot\eta/L^2$ | 4.4 |
 | $h$, $z_{so}$ | Querschnittshöhe, Abstand des Schwerpunkts vom oberen Rand | 7.5 |
 | $\alpha_T$ | Temperaturdehnzahl | 7.5 |
 | $\gamma$ | Wichte | 7.2 |
@@ -96,7 +96,7 @@ gebraucht wird.
 | $\mathbf{T}_a$, $\mathbf{T}_e$ | Drehmatrizen am Stabanfang und -ende, Winkel $\alpha + \vartheta$ | 5.2 |
 | $\mathbf{S}_a$, $\mathbf{S}_e$ | Transformation über die starren Enden | 5.3 |
 | $\mathbf{G}$ | Einbau der Gelenke | 5.4 |
-| $\mathbf{T}_U$ | gesamte Transformation $\boldsymbol{\delta} = \mathbf{T}_U\boldsymbol{\Delta}$ (`transU`) | 5.4 |
+| $\mathbf{T}_U$ | gesamte Transformation $\boldsymbol{\delta} = \mathbf{T}_U\,\boldsymbol{\Delta}$ (`transU`) | 5.4 |
 | $\mathbf{T}_F$ | Rücktransformation der Kräfte (`TfG2L`) | 5.6 |
 | $n_G$, $\Delta_G$ | Anzahl der Gelenke eines Stabes, Gelenkfreiheitsgrad | 5.4 |
 | $\boldsymbol{\Delta}$, $\mathbf{F}$ | Freiheitsgrade und Stabendkräfte eines Stabes im Knotensystem | 5.1 |
@@ -117,7 +117,7 @@ gebraucht wird.
 | $n$, $n_a$, $n_e$ | Längslast (Richtung $x_L$) | 7.4 |
 | $L_x$, $L_z$ | Projektionslängen | 7.2 |
 | $P$, $M$, $x_P$ | Einzellast, Einzelmoment und ihr Angriffspunkt | 7.6 |
-| $\alpha_P$ | Abkürzung $L^3 + 12\eta L$ | 7.6 |
+| $\alpha_P$ | Abkürzung $L^3 + 12\cdot\eta\cdot L$ | 7.6 |
 | $N_0$ | Normalkraft aus Vorspannung oder Spannschloss im festgehaltenen Stab | 7.7 |
 | $\delta_s$ | Verkürzung durch ein Spannschloss | 7.7 |
 | $\boldsymbol{\delta}_0$ | vorgegebene Knotenverformungen bzw. Vorverformungen, lokal | 7.8, 11.4 |
@@ -141,20 +141,20 @@ gebraucht wird.
 | $p_B$ | Bettungspressung | 10.3 |
 | $L_c$, $\ell_{el}$ | charakteristische Länge, Elementlänge | 10.4 |
 | $k_1$ | Schubbettung je Stab in kN ($k_G \cdot b$) | 10.5 |
-| $p$ | Bodenpressung $k_0\,w - k_1\,w''$ | 10.5 |
+| $p$ | Bodenpressung $k_0\cdot w - k_1\cdot w''$ | 10.5 |
 | $E_s$, $G$, $\nu$, $H$ | Steifemodul, Schubmodul, Querdehnzahl, Schichtdicke des Bodens | 10.6 |
 | $\Phi(z)$, $\gamma$ | Verlauf der Setzung über die Tiefe, Abklingparameter nach Vlasov | 10.6 |
 | $u$, $v$ | waagerechte und lotrechte Verschiebung im Boden (Herleitung nach Vlasov) | 10.6 |
-| $\mathbf{k}_T$ | Matrix der Schubbettung ($k_1\,\mathbf{k}_\sigma$) | 10.7 |
-| $V_G$ | verallgemeinerte Querkraft $V + k_1\,w'$ | 10.8 |
-| $\lambda$, $k_E$ | $\sqrt{k_0/k_1}$, Endfeder $\sqrt{k_0\,k_1}$ | 10.9 |
+| $\mathbf{k}_T$ | Matrix der Schubbettung ($k_1\cdot\mathbf{k}_\sigma$) | 10.7 |
+| $V_G$ | verallgemeinerte Querkraft $V + k_1\cdot w'$ | 10.8 |
+| $\lambda$, $k_E$ | $\sqrt{k_0/k_1}$, Endfeder $\sqrt{k_0\cdot k_1}$ | 10.9 |
 
 ## Theorie II. Ordnung und Knickeigenwerte {-}
 
 | Zeichen | Bedeutung | Abschn. |
 |:----------------|:--------------------------------------------|:------:|
 | $\mathbf{k}_\sigma$ | geometrische Steifigkeitsmatrix (für $N = 1$) | 11.2 |
-| $\mathbf{k}_{II}$ | $\mathbf{k} + N\,\mathbf{k}_\sigma$ | 11.2 |
+| $\mathbf{k}_{II}$ | $\mathbf{k} + N\cdot\mathbf{k}_\sigma$ | 11.2 |
 | $N_E$, $N_{cr}$ | Euler-Knicklast, Knicklast mit Schubverformung | 11.2 |
 | $\varepsilon_u$, $\varepsilon_F$ | Abbruchkriterien der Iteration | 11.3 |
 | $\mathbf{R}_{int}$ | Vektor der inneren Kräfte | 11.3 |
@@ -172,9 +172,9 @@ gebraucht wird.
 | Zeichen | Bedeutung | Abschn. |
 |:----------------|:--------------------------------------------|:------:|
 | $\mathbf{M}$, $\mathbf{m}$ | Massenmatrix des Gesamtsystems bzw. eines Elements | 13.1, 13.2 |
-| $\mu$ | Masse je m, $\mu = \gamma A/g$ | 13.2 |
+| $\mu$ | Masse je m, $\mu = \gamma\cdot A/g$ | 13.2 |
 | $g$ | Erdbeschleunigung, im Bauwesen $10\ \mathrm{m/s^2}$ | 13.2 |
-| $\rho$, $J$ | Dichte, Drehmasse je m $J = \rho I_y$ | 13.2 |
+| $\rho$, $J$ | Dichte, Drehmasse je m $J = \rho\cdot I_y$ | 13.2 |
 | $\mathbf{m}_\varphi$ | Massenmatrix der Drehträgheit | 13.2 |
 | $\omega$, $f$, $T$ | Kreisfrequenz, Eigenfrequenz, Periode | 13.1 |
 | $\boldsymbol{\phi}_j$ | $j$-te Eigenform (auch Knickeigenform in 12.1) | 13.1 |
@@ -233,7 +233,7 @@ gebraucht wird.
 | $e_x$, $e_z$ | Versatz des Stabendes gegenüber dem Knoten | 17.3 |
 | $s_{ref}$ | Federverformung beim Schließen eines Gelenks | 17.4 |
 | $J(t,\tau)$ | Kriechfunktion | 18.1 |
-| $\varphi(t,\tau)$ | Kriechzahl (EC 2, bezogen auf $1{,}05\,E_{cm}$) | 18.1 |
+| $\varphi(t,\tau)$ | Kriechzahl (EC 2, bezogen auf $1{,}05\cdot E_{cm}$) | 18.1 |
 | $\varepsilon_{cs}$, $\varepsilon_{cd}$, $\varepsilon_{ca}$ | Schwindmaß, Trocknungs- und autogenes Schwinden | 18.2 |
 | $t$, $\tau$, $t_0$, $t_s$ | Betonalter in Tagen, Belastungsalter, Ende der Nachbehandlung | 18.1, 18.2 |
 | $f_{ck}$, $f_{cm}$, $RH$, $h_0$ | Festigkeit, relative Luftfeuchte, wirksame Dicke | 18.2 |
@@ -245,25 +245,25 @@ gebraucht wird.
 
 | Zeichen | Bedeutung | Abschn. |
 |:----------------|:--------------------------------------------|:------:|
-| $p$ | Nummer des Schichtenstabes 1 bis 4, Grad von $\varepsilon_0$ und $\kappa$ | 20.1, 20.4 |
+| $p$ | Nummer des Schichtenstabes 1 bis 4, Grad von $\varepsilon_{ref}$ und $\kappa$ | 20.1, 20.4 |
 | $b_i$, $\bar z_i$ | Breite und Höhe (ab Oberkante) einer Polygonzeile | 20.2 |
 | $A_{s,j}$, $\bar z_j$, $\varnothing$ | Fläche, Höhe und Stabdurchmesser einer Bewehrungslage | 20.2, 20.10 |
 | $z$ | Abstand von der Bezugsachse, nach unten positiv | 20.2 |
-| $\varepsilon_0$, $\kappa$ | Dehnung der Bezugsachse, Krümmung $-w''$ | 20.2 |
-| $EA$, $ES$, $EI$ | Dehn-, Koppel- und Biegesteifigkeit um die Bezugsachse | 20.2 |
+| $\varepsilon_{ref}$, $\kappa$ | Dehnung der Bezugsachse (Referenzachse), Krümmung $-w''$ | 20.2 |
+| $EA$, $ES_y$, $EI_y$ | Dehn-, Koppel- und Biegesteifigkeit um die Bezugsachse ($S_y = \int z\,dA$, $I_y = \int z^2\,dA$) | 20.2 |
 | $N_T$, $M_T$ | Schnittgrößen der behinderten Wärmedehnung | 20.2 |
 | $h_1 \ldots h_4$ | Hermite-Funktionen der Stabenden | 20.4 |
 | $a_k$, $b_k$ | Amplituden der Blasen für $u$ bzw. $w$ (innere Freiheitsgrade) | 20.4 |
-| $\mathbf{b}_u$, $\mathbf{b}_\kappa$, $\mathbf{b}_w$ | $\varepsilon_0$, $\kappa$ bzw. $w'$ aus den Elementfreiheitsgraden | 20.6, 20.8 |
+| $\mathbf{b}_u$, $\mathbf{b}_\kappa$, $\mathbf{b}_w$ | $\varepsilon_{ref}$, $\kappa$ bzw. $w'$ aus den Elementfreiheitsgraden | 20.6, 20.8 |
 | $n$, $\xi_g$, $w_g$ | Zahl, Lage und Gewicht der Integrationspunkte | 20.5 |
-| $\mathbf{G}$ | geometrische Matrix $\int \mathbf{b}_w \mathbf{b}_w^T dx$ | 20.8 |
+| $\mathbf{G}$ | geometrische Matrix $\int \mathbf{b}_w\,\mathbf{b}_w^T\,dx$ | 20.8 |
 | $f_{cm}$, $f_{ctm}$, $E_{cm}$ | mittlere Druck- und Zugfestigkeit, E-Modul des Betons | 20.10 |
 | $\varepsilon_{c1}$, $\varepsilon_{cu1}$ | Stauchung beim Höchstwert, Bruchstauchung | 20.10 |
 | $f_{yk}$, $k$, $\varepsilon_{uk}$ | Streckgrenze, Verhältnis $f_t/f_y$, Dehnung bei Höchstlast des Betonstahls | 20.10 |
 | $\tau_{b0}$, $\tau_{b1}$ | Verbundspannung vor und nach dem Fließen (Zuggurt) | 20.10 |
 | $s_r$, $\lambda$, $\rho$ | Rissabstand, Faktor auf $s_{r0}$, Bewehrungsgrad der wirksamen Zugzone | 20.10 |
 | $\sigma_{sr}$, $\varepsilon_{sm}$, $w_r$ | Stahlspannung im Riss, mittlere Stahldehnung, Rissbreite | 20.10 |
-| $k_{11}$, $k_{12}$, $k_{22}$ | Tangente des Querschnitts $EA_t$, $ES_t$, $EI_t$ | 20.10 |
+| $k_{11}$, $k_{12}$, $k_{22}$ | Tangente des Querschnitts $EA_t$, $ES_{y,t}$, $EI_{y,t}$ | 20.10 |
 | $P_i$, $n_i$ | Legendre-Polynome und Koeffizienten des Normalkraftfeldes | 20.10 |
 
 **Doppelte Belegungen.** Einige Buchstaben sind in der Literatur so fest vergeben, dass sie hier je nach Kapitel
@@ -277,7 +277,7 @@ etwas anderes bedeuten. Der Zusammenhang macht es eindeutig:
 - $N$: Normalkraft; fett $\mathbf{N}_w$, $\mathbf{N}_\varphi$ für die Ansatzfunktionen.
 - $A$: Querschnittsfläche; fett $\mathbf{A}$ für die Matrix in 4.1 und $\mathbf{A}_j$ für Lagerkräfte.
 - $m$: Knotenmasse; fett $\mathbf{m}$ für die Elementmassenmatrix.
-- $\lambda$: Abkürzung $12\eta/L^2$ (4.4); Laststeigerungsfaktor (15.6).
+- $\lambda$: Abkürzung $12\cdot\eta/L^2$ (4.4); Laststeigerungsfaktor (15.6).
 - $\varphi$: Drehwinkel (Freiheitsgrad); $\varphi(t,\tau)$ Kriechzahl (18.1).
 - $\tau$: Betonalter bei Belastung (18.1); sonst nicht belegt.
 - $\xi$: bezogene Koordinate $x/L$; mit Index $\xi_j$ Dämpfungsgrad (16.2).
@@ -459,9 +459,9 @@ $$
 
 - **Schub:** Die Querkraft $V$ verzerrt das Element zum Parallelogramm. Die Querschnitte bleiben dabei
   senkrecht, sie drehen sich nicht. Das rechte Ufer verschiebt sich gegenüber dem linken um
-  $dw_v = \gamma_m\,dx$, also ist $dw_v/dx = \gamma_m$.
+  $dw_v = \gamma_m\cdot dx$, also ist $dw_v/dx = \gamma_m$.
 - **Biegung:** Der Querschnitt dreht sich um $\beta$ und bleibt senkrecht zur Biegelinie $w_b$. Das rechte Ufer
-  liegt deshalb um $dw_b = \beta\,dx$ tiefer als das linke, also ist $dw_b/dx = \beta$. Die Gleitung $\gamma_m$
+  liegt deshalb um $dw_b = \beta\cdot dx$ tiefer als das linke, also ist $dw_b/dx = \beta$. Die Gleitung $\gamma_m$
   beim Schub und die Querschnittsdrehung $\beta$ bei der Biegung spielen damit dieselbe Rolle.
 
 Ableiten von $w$ nach $x$ ergibt
@@ -477,7 +477,7 @@ Normalkraft, Moment und Querkraft hängen über die Steifigkeiten mit den Verzer
 $$
 \frac{du}{dx} = \frac{N}{EA}, \qquad
 \frac{d\beta}{dx} = -\frac{M}{EI_y} - \kappa_T, \qquad
-\gamma_m = \frac{V}{G A_s} .
+\gamma_m = \frac{V}{GA_s} .
 $$
 
 Zum Minuszeichen in der mittleren Gleichung: Ein positives Moment $M$ (Zug unten) krümmt das Element so, dass
@@ -487,16 +487,16 @@ wird ein Minuszeichen eingeführt.
 
 Dabei ist
 
-- $\kappa_T = \alpha_T \, \Delta T / h$ die Krümmung aus einem Temperaturunterschied $\Delta T = T_u - T_o$
+- $\kappa_T = \alpha_T\cdot\Delta T / h$ die Krümmung aus einem Temperaturunterschied $\Delta T = T_u - T_o$
   (wird bei den Elementlasten behandelt),
-- $G = \dfrac{E}{2\,(1+\nu)}$ der Schubmodul mit der Querdehnzahl $\nu$,
+- $G = \dfrac{E}{2\cdot(1+\nu)}$ der Schubmodul mit der Querdehnzahl $\nu$,
 - $A_s = \kappa_s \cdot A$ die Schubfläche mit dem **Schubfaktor** $\kappa_s$ aus der Querschnittseingabe
   (z. B. $5/6$ für das Rechteck).
 
 Für die Schubverformung führen wir die Abkürzung
 
 $$
-\eta = \frac{E I_y}{G A_s} \qquad (\text{Einheit } \mathrm{m}^2)
+\eta = \frac{EI_y}{GA_s} \qquad (\text{Einheit } \mathrm{m}^2)
 $$
 
 ein. Beim schubstarren Stab (Schubfaktor $0$ in d2beam) ist $\eta = 0$.
@@ -512,10 +512,10 @@ Elementlasten hinzu. Mit den Integrationskonstanten $C_1 \ldots C_4$ erhält man
 $$
 \begin{aligned}
 V(x) &= C_1 , \\
-M(x) &= C_1\, x + C_2 , \\
-\beta(x) &= -\frac{1}{E I_y}\left( C_1 \frac{x^2}{2} + C_2\, x \right) + C_3 , \\
-w(x) &= -\frac{1}{E I_y}\left( C_1 \frac{x^3}{6} + C_2 \frac{x^2}{2} \right) + C_3\, x + C_4
-        + \frac{\eta}{E I_y}\, C_1\, x .
+M(x) &= C_1\cdot x + C_2 , \\
+\beta(x) &= -\frac{1}{EI_y}\cdot\left( C_1\cdot\frac{x^2}{2} + C_2\cdot x \right) + C_3 , \\
+w(x) &= -\frac{1}{EI_y}\cdot\left( C_1\cdot\frac{x^3}{6} + C_2\cdot\frac{x^2}{2} \right) + C_3\cdot x + C_4
+        + \frac{\eta}{EI_y}\cdot C_1\cdot x .
 \end{aligned}
 $$
 
@@ -535,8 +535,8 @@ $$
 \begin{bmatrix}
 0 & 0 & 0 & 1 \\
 0 & 0 & -1 & 0 \\
-\dfrac{L\,\eta}{E I_y} - \dfrac{L^3}{6 E I_y} & -\dfrac{L^2}{2 E I_y} & L & 1 \\
-\dfrac{L^2}{2 E I_y} & \dfrac{L}{E I_y} & -1 & 0
+\dfrac{L\cdot\eta}{EI_y} - \dfrac{L^3}{6\cdot EI_y} & -\dfrac{L^2}{2\cdot EI_y} & L & 1 \\
+\dfrac{L^2}{2\cdot EI_y} & \dfrac{L}{EI_y} & -1 & 0
 \end{bmatrix}
 \begin{bmatrix} C_1 \\ C_2 \\ C_3 \\ C_4 \end{bmatrix}
 \qquad \text{kurz} \quad \boldsymbol{\delta}_b = \mathbf{A}\,\mathbf{C} .
@@ -545,7 +545,7 @@ $$
 Mit dem **Schubparameter**
 
 $$
-\psi = \frac{1}{1 + \dfrac{12\,\eta}{L^2}} = \frac{1}{1 + \dfrac{12\, E I_y}{G A_s\, L^2}}
+\psi = \frac{1}{1 + \dfrac{12\cdot\eta}{L^2}} = \frac{1}{1 + \dfrac{12\cdot EI_y}{GA_s\cdot L^2}}
 \qquad (\psi = 1 \text{ beim schubstarren Stab})
 $$
 
@@ -553,8 +553,8 @@ lautet die Lösung $\mathbf{C} = \mathbf{A}^{-1}\boldsymbol{\delta}_b$:
 
 $$
 \begin{aligned}
-C_1 &= \frac{E I_y\,\psi}{L^3}\left( -12\, w_a + 6L\,\varphi_a + 12\, w_e + 6L\,\varphi_e \right), \\
-C_2 &= \frac{E I_y}{L^2}\left( 6\psi\, w_a - (1+3\psi)\,L\,\varphi_a - 6\psi\, w_e + (1-3\psi)\,L\,\varphi_e \right), \\
+C_1 &= \frac{EI_y\cdot\psi}{L^3}\cdot\left( -12\cdot w_a + 6\cdot L\cdot\varphi_a + 12\cdot w_e + 6\cdot L\cdot\varphi_e \right), \\
+C_2 &= \frac{EI_y}{L^2}\cdot\left( 6\cdot\psi\cdot w_a - (1+3\cdot\psi)\cdot L\cdot\varphi_a - 6\cdot\psi\cdot w_e + (1-3\cdot\psi)\cdot L\cdot\varphi_e \right), \\
 C_3 &= -\varphi_a , \qquad C_4 = w_a .
 \end{aligned}
 $$
@@ -562,7 +562,7 @@ $$
 Die Stabendgrößen folgen aus $V$ und $M$ an den Stabenden mit den Beziehungen aus Abschnitt 2.3:
 
 $$
-V_a = -C_1, \quad M_a = -C_2, \quad V_e = C_1, \quad M_e = C_1 L + C_2 .
+V_a = -C_1, \quad M_a = -C_2, \quad V_e = C_1, \quad M_e = C_1\cdot L + C_2 .
 $$
 
 ## Längsanteil
@@ -579,29 +579,29 @@ der spannungsfreien Dehnung zusammen, $\varepsilon_t = (\sigma - \sigma_V)/E + \
 aufgelöst:
 
 $$
-N = \sigma A = EA\,\big(u' - \varepsilon_0\big) + \sigma_V A .
+N = \sigma\cdot A = EA\cdot\big(u' - \varepsilon_0\big) + \sigma_V\cdot A .
 $$
 
-**Gleichgewicht** am Element $dx$ (Bild 4.1, unten): $-N + (N + dN) + n\,dx = 0$, also $N' = -n$. Mit dem
+**Gleichgewicht** am Element $dx$ (Bild 4.1, unten): $-N + (N + dN) + n\cdot dx = 0$, also $N' = -n$. Mit dem
 Werkstoffgesetz und konstantem $EA$, $\varepsilon_0$, $\sigma_V$ folgt die Differentialgleichung
 
 $$
-EA\,u'' = -n .
+EA\cdot u'' = -n .
 $$
 
 **Integration** zweimal nach $x$:
 
 $$
-u(x) = -\frac{n}{EA}\,\frac{x^2}{2} + C_1\,x + C_2 .
+u(x) = -\frac{n}{EA}\cdot\frac{x^2}{2} + C_1\cdot x + C_2 .
 $$
 
 **Randbedingungen** $u(0) = u_a$ und $u(L) = u_e$ liefern $C_2 = u_a$ und
-$C_1 = (u_e - u_a)/L + nL/(2EA)$, also
+$C_1 = (u_e - u_a)/L + n\cdot L/(2\cdot EA)$, also
 
 $$
 \begin{aligned}
-u(x) &= \Big(1 - \frac{x}{L}\Big)\,u_a + \frac{x}{L}\,u_e + \frac{n\,x\,(L - x)}{2\,EA}, \\
-N(x) &= EA\,\frac{u_e - u_a}{L} + n\,\Big(\frac{L}{2} - x\Big) - EA\,\varepsilon_0 + \sigma_V A .
+u(x) &= \Big(1 - \frac{x}{L}\Big)\cdot u_a + \frac{x}{L}\cdot u_e + \frac{n\cdot x\cdot(L - x)}{2\cdot EA}, \\
+N(x) &= EA\cdot\frac{u_e - u_a}{L} + n\cdot\Big(\frac{L}{2} - x\Big) - EA\cdot\varepsilon_0 + \sigma_V\cdot A .
 \end{aligned}
 $$
 
@@ -610,16 +610,16 @@ $F_e - N(L) = 0$ (Konvention II, beide Kräfte positiv in $x$-Richtung). Damit:
 
 $$
 \begin{bmatrix} F_a \\ F_e \end{bmatrix} =
-\frac{EA}{L}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}
+\frac{EA}{L}\cdot\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}
 \begin{bmatrix} u_a \\ u_e \end{bmatrix}
-+ EA\,\varepsilon_0 \begin{bmatrix} 1 \\ -1 \end{bmatrix}
-+ \sigma_V A \begin{bmatrix} -1 \\ 1 \end{bmatrix}
-+ \frac{nL}{2} \begin{bmatrix} -1 \\ -1 \end{bmatrix} .
++ EA\cdot\varepsilon_0\cdot\begin{bmatrix} 1 \\ -1 \end{bmatrix}
++ \sigma_V\cdot A\cdot\begin{bmatrix} -1 \\ 1 \end{bmatrix}
++ \frac{n\cdot L}{2}\cdot\begin{bmatrix} -1 \\ -1 \end{bmatrix} .
 $$
 
 Der erste Term ist die Steifigkeitsmatrix des Längsanteils, die übrigen sind die Volleinspanngrößen der Lasten.
 Sie kommen in Kapitel 7 wieder: Längslast (Abschnitt 7.4, dort auch trapezförmig), Temperatur mit
-$\varepsilon_0 = \alpha_T T_s$ (Abschnitt 7.5) und Vorspannung (Abschnitt 7.7). Die konstanten Größen
+$\varepsilon_0 = \alpha_T\cdot T_s$ (Abschnitt 7.5) und Vorspannung (Abschnitt 7.7). Die konstanten Größen
 $\varepsilon_0$ und $\sigma_V$ ändern den Verlauf von $u(x)$ nicht, nur die Normalkraft.
 
 ## Die Steifigkeitsbeziehung
@@ -631,22 +631,22 @@ $$
 \mathbf{k} =
 \begin{bmatrix}
 \dfrac{EA}{L} & 0 & 0 & -\dfrac{EA}{L} & 0 & 0 \\[2mm]
-0 & \dfrac{12 EI_y\psi}{L^3} & -\dfrac{6 EI_y\psi}{L^2} & 0 & -\dfrac{12 EI_y\psi}{L^3} & -\dfrac{6 EI_y\psi}{L^2} \\[2mm]
-0 & -\dfrac{6 EI_y\psi}{L^2} & \dfrac{(1+3\psi)\,EI_y}{L} & 0 & \dfrac{6 EI_y\psi}{L^2} & \dfrac{(3\psi-1)\,EI_y}{L} \\[2mm]
+0 & \dfrac{12\cdot EI_y\cdot\psi}{L^3} & -\dfrac{6\cdot EI_y\cdot\psi}{L^2} & 0 & -\dfrac{12\cdot EI_y\cdot\psi}{L^3} & -\dfrac{6\cdot EI_y\cdot\psi}{L^2} \\[2mm]
+0 & -\dfrac{6\cdot EI_y\cdot\psi}{L^2} & \dfrac{(1+3\cdot\psi)\cdot EI_y}{L} & 0 & \dfrac{6\cdot EI_y\cdot\psi}{L^2} & \dfrac{(3\cdot\psi-1)\cdot EI_y}{L} \\[2mm]
 -\dfrac{EA}{L} & 0 & 0 & \dfrac{EA}{L} & 0 & 0 \\[2mm]
-0 & -\dfrac{12 EI_y\psi}{L^3} & \dfrac{6 EI_y\psi}{L^2} & 0 & \dfrac{12 EI_y\psi}{L^3} & \dfrac{6 EI_y\psi}{L^2} \\[2mm]
-0 & -\dfrac{6 EI_y\psi}{L^2} & \dfrac{(3\psi-1)\,EI_y}{L} & 0 & \dfrac{6 EI_y\psi}{L^2} & \dfrac{(1+3\psi)\,EI_y}{L}
+0 & -\dfrac{12\cdot EI_y\cdot\psi}{L^3} & \dfrac{6\cdot EI_y\cdot\psi}{L^2} & 0 & \dfrac{12\cdot EI_y\cdot\psi}{L^3} & \dfrac{6\cdot EI_y\cdot\psi}{L^2} \\[2mm]
+0 & -\dfrac{6\cdot EI_y\cdot\psi}{L^2} & \dfrac{(3\cdot\psi-1)\cdot EI_y}{L} & 0 & \dfrac{6\cdot EI_y\cdot\psi}{L^2} & \dfrac{(1+3\cdot\psi)\cdot EI_y}{L}
 \end{bmatrix} .
 $$
 
 Im Programm: `berechneLokaleElementsteifigkeitmatrix`, Matrix `estm`.
 
-**Kontrolle schubstarr:** Mit $\psi = 1$ wird $(1+3\psi) = 4$ und $(3\psi-1) = 2$. Man erhält die bekannte
-Steifigkeitsmatrix des Bernoulli-Balkens mit $4EI/L$, $2EI/L$, $6EI/L^2$ und $12EI/L^3$.
+**Kontrolle schubstarr:** Mit $\psi = 1$ wird $(1+3\cdot\psi) = 4$ und $(3\cdot\psi-1) = 2$. Man erhält die bekannte
+Steifigkeitsmatrix des Bernoulli-Balkens mit $4\cdot EI_y/L$, $2\cdot EI_y/L$, $6\cdot EI_y/L^2$ und $12\cdot EI_y/L^3$.
 
-**Einfluss der Schubverformung:** In der Literatur wird oft $\Phi = 12EI/(GA_sL^2)$ verwendet, also
-$\psi = 1/(1+\Phi)$. Dann lauten die Biegeterme $\frac{(4+\Phi)EI}{(1+\Phi)L}$ und
-$\frac{(2-\Phi)EI}{(1+\Phi)L}$. Für einen Rechteckquerschnitt aus Stahlbeton mit $h/L = 1/10$ ist
+**Einfluss der Schubverformung:** In der Literatur wird oft $\Phi = 12\cdot EI_y/(GA_s\cdot L^2)$ verwendet, also
+$\psi = 1/(1+\Phi)$. Dann lauten die Biegeterme $\frac{(4+\Phi)\cdot EI_y}{(1+\Phi)\cdot L}$ und
+$\frac{(2-\Phi)\cdot EI_y}{(1+\Phi)\cdot L}$. Für einen Rechteckquerschnitt aus Stahlbeton mit $h/L = 1/10$ ist
 $\Phi \approx 0{,}03$; die Schubverformung spielt erst bei gedrungenen Stäben ($h/L \gtrsim 1/5$) eine
 nennenswerte Rolle.
 
@@ -660,14 +660,14 @@ w(x) = \mathbf{N}_w(x)\,\boldsymbol{\delta}_b , \qquad \varphi(x) = \mathbf{N}_\
 \qquad \boldsymbol{\delta}_b = [w_a,\ \varphi_a,\ w_e,\ \varphi_e]^T .
 $$
 
-Mit $\xi = x/L$ und $\lambda = 12\,\eta / L^2$ (also $\psi = 1/(1+\lambda)$):
+Mit $\xi = x/L$ und $\lambda = 12\cdot\eta / L^2$ (also $\psi = 1/(1+\lambda)$):
 
 $$
 \begin{aligned}
-N_{w,1} &= \psi\left(1 - 3\xi^2 + 2\xi^3 + \lambda\,(1-\xi)\right), \\
-N_{w,2} &= -\psi\, L\,\xi\left( 1 - 2\xi + \xi^2 + \tfrac{\lambda}{2}\,(1-\xi) \right), \\
-N_{w,3} &= \psi\left(3\xi^2 - 2\xi^3 + \lambda\,\xi\right), \\
-N_{w,4} &= \psi\, L\,\xi\left( \xi - \xi^2 + \tfrac{\lambda}{2}\,(1-\xi) \right).
+N_{w,1} &= \psi\cdot\left(1 - 3\cdot\xi^2 + 2\cdot\xi^3 + \lambda\cdot(1-\xi)\right), \\
+N_{w,2} &= -\psi\cdot L\cdot\xi\cdot\left( 1 - 2\cdot\xi + \xi^2 + \tfrac{\lambda}{2}\cdot(1-\xi) \right), \\
+N_{w,3} &= \psi\cdot\left(3\cdot\xi^2 - 2\cdot\xi^3 + \lambda\cdot\xi\right), \\
+N_{w,4} &= \psi\cdot L\cdot\xi\cdot\left( \xi - \xi^2 + \tfrac{\lambda}{2}\cdot(1-\xi) \right).
 \end{aligned}
 $$
 
@@ -774,8 +774,8 @@ $$
 mit den Elementen
 
 $$
-t_{00} = \cos\alpha\cos\vartheta - \sin\alpha\sin\vartheta = \cos(\alpha+\vartheta), \qquad
-t_{01} = \sin\alpha\cos\vartheta + \cos\alpha\sin\vartheta = \sin(\alpha+\vartheta).
+t_{00} = \cos\alpha\cdot\cos\vartheta - \sin\alpha\cdot\sin\vartheta = \cos(\alpha+\vartheta), \qquad
+t_{01} = \sin\alpha\cdot\cos\vartheta + \cos\alpha\cdot\sin\vartheta = \sin(\alpha+\vartheta).
 $$
 
 So steht es auch im Programm (`t00`, `t01` bzw. `t33`, `t34`). Ohne gedrehtes Lager ist $\vartheta = 0$.
@@ -793,14 +793,14 @@ $$
 
 Das starre Ende ist ein Stück Stab ohne Verformung. Der Punkt $a$ macht deshalb die Starrkörperbewegung des
 Knotens mit. Dreht sich der Knoten um $\varphi_K$ (entgegen dem Uhrzeigersinn), hebt sich der Punkt $a$ im
-Abstand $\ell_a$ um $\ell_a\,\varphi_K$, also entgegen der positiven $w$-Richtung (Bild 5.4):
+Abstand $\ell_a$ um $\ell_a\cdot\varphi_K$, also entgegen der positiven $w$-Richtung (Bild 5.4):
 
 $$
-u_a = u_K, \qquad w_a = w_K - \ell_a\,\varphi_K, \qquad \varphi_a = \varphi_K .
+u_a = u_K, \qquad w_a = w_K - \ell_a\cdot\varphi_K, \qquad \varphi_a = \varphi_K .
 $$
 
 Am Stabende liegt der Punkt $e$ **vor** dem Knoten $K_e$, das Vorzeichen kehrt sich um:
-$w_e = w_K + \ell_e\,\varphi_K$. In Matrizenform:
+$w_e = w_K + \ell_e\cdot\varphi_K$. In Matrizenform:
 
 $$
 \mathbf{S}_a = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -\ell_a \\ 0 & 0 & 1 \end{bmatrix}, \qquad
@@ -934,10 +934,10 @@ Kräfte mit umgekehrter Richtung. Kräftegleichgewicht und Momentengleichgewicht
 liefern
 
 $$
-F_a = F_K, \qquad V_a = V_K, \qquad M_a = M_K + \ell_a\, V_K .
+F_a = F_K, \qquad V_a = V_K, \qquad M_a = M_K + \ell_a\cdot V_K .
 $$
 
-Am Stabende entsprechend $M_e = M_K - \ell_e\, V_K$. In Matrizenform ist das gerade die inverse transponierte
+Am Stabende entsprechend $M_e = M_K - \ell_e\cdot V_K$. In Matrizenform ist das gerade die inverse transponierte
 Matrix des starren Endes:
 
 $$
@@ -963,8 +963,8 @@ einem Querkraftgelenk an einem schrägen Stab enthält z. B. die globale Kraft $
 Normalkraft, der bei der Rücktransformation gebraucht wird.
 
 **Kontrolle Momentengelenk:** Die Spalte von $\mathbf{T}_U$ für $\Phi_a$ enthält nur noch den Eintrag
-$-\ell_a$ in der Zeile von $w_a$. Damit ist $M_{K} = -\ell_a\,V_a$ und
-$M_a = M_K + \ell_a V_a = 0$, wie es sein muss.
+$-\ell_a$ in der Zeile von $w_a$. Damit ist $M_{K} = -\ell_a\cdot V_a$ und
+$M_a = M_K + \ell_a\cdot V_a = 0$, wie es sein muss.
 
 Zum Schluss werden die Vorzeichen am Stabanfang umgedreht (Konvention II → I, Abschnitt 2.3). Die Ergebnisse
 stehen in `FL` und als Anfangswerte $N_L$, $V_L$, $M_L$ für die Zustandslinien zur Verfügung.
@@ -1000,20 +1000,20 @@ direkt im Lösungsvektor. Die Rückrechnung $\boldsymbol{\delta} = \mathbf{T}_U\
 $\mathbf{f} = \mathbf{k}\,\boldsymbol{\delta} + \mathbf{p}$ ist für alle Stäbe gleich (Abschnitt 5.6).
 
 **2. Knickeigenwerte bleiben ein lineares Eigenwertproblem.** Für $\alpha_{cr}$ (Kapitel 12) gehört zu jedem
-Element die Matrix $\mathbf{k} + \alpha\,N\,\mathbf{k}_\sigma$. Dabei ist $\mathbf{k}_\sigma$ die geometrische
+Element die Matrix $\mathbf{k} + \alpha\cdot N\cdot\mathbf{k}_\sigma$. Dabei ist $\mathbf{k}_\sigma$ die geometrische
 Steifigkeitsmatrix eines Elements für $N = 1$ (Abschnitt 11.2). Aus ihr entsteht die Gesamtmatrix
 $\mathbf{K}_G$ des Systems (Kapitel 12). Streng genommen müsste man diese ganze Matrix
 kondensieren:
 
 $$
-\mathbf{k}^*(\alpha) = \left(\mathbf{k}_{rr} + \alpha N \mathbf{k}_{\sigma,rr}\right)
-- \left(\mathbf{k}_{rc} + \alpha N \mathbf{k}_{\sigma,rc}\right)
-\left(\mathbf{k}_{cc} + \alpha N \mathbf{k}_{\sigma,cc}\right)^{-1}
-\left(\mathbf{k}_{cr} + \alpha N \mathbf{k}_{\sigma,cr}\right) .
+\mathbf{k}^*(\alpha) = \left(\mathbf{k}_{rr} + \alpha\cdot N\cdot\mathbf{k}_{\sigma,rr}\right)
+- \left(\mathbf{k}_{rc} + \alpha\cdot N\cdot\mathbf{k}_{\sigma,rc}\right)
+\left(\mathbf{k}_{cc} + \alpha\cdot N\cdot\mathbf{k}_{\sigma,cc}\right)^{-1}
+\left(\mathbf{k}_{cr} + \alpha\cdot N\cdot\mathbf{k}_{\sigma,cr}\right) .
 $$
 
 Wegen der Inversen hängt $\mathbf{k}^*$ nicht mehr linear von $\alpha$ ab, das Eigenwertproblem ist nicht mehr
-von der Form $(\mathbf{K} - \alpha\,\mathbf{K}_G)\,\boldsymbol{\phi} = \mathbf{0}$. Die übliche Abhilfe ist,
+von der Form $(\mathbf{K} - \alpha\cdot\mathbf{K}_G)\,\boldsymbol{\phi} = \mathbf{0}$. Die übliche Abhilfe ist,
 $\mathbf{k}_\sigma$ mit derselben Transformation wie $\mathbf{k}$ zu reduzieren. Damit wird für die gelenkigen
 Verformungen der Zusammenhang aus Theorie I. Ordnung erzwungen. Das ist eine Ritz-Näherung: Der Knickeigenwert
 wird **überschätzt**, also auf der unsicheren Seite. Mit zusätzlichen Freiheitsgraden werden $\mathbf{k}$ und
@@ -1023,7 +1023,7 @@ frei. Das Eigenwertproblem bleibt linear und ist im Rahmen der Elementansätze e
 **Beispiel:** Eine Pendelstütze (Momentengelenke an beiden Enden, schubstarr) mit einem Element. Kondensiert
 bleibt vom Biegeanteil nur die Starrkörperdrehung übrig. Die Pendelstütze kann dann selbst nicht knicken,
 erfasst wird nur ihre abtreibende Wirkung auf das übrige System. Mit zusätzlichen Freiheitsgraden ergibt sich
-mit einem Element $N_{cr} = 12\,EI/L^2$, also 22 % über der Eulerlast $\pi^2 EI/L^2$. Mit zwei Elementen
+mit einem Element $N_{cr} = 12\cdot EI_y/L^2$, also 22 % über der Eulerlast $\pi^2\cdot EI_y/L^2$. Mit zwei Elementen
 liegt der Wert noch 0,8 % darüber, mit vier Elementen 0,05 %.
 
 **3. Massenmatrix in der Dynamik.** Für die Eigenfrequenzen (Kapitel 13) gilt dasselbe: Eine Massenmatrix lässt
@@ -1032,7 +1032,7 @@ Guyan-Reduktion [6]. Sie überschätzt die Eigenfrequenzen. Mit zusätzlichen Fr
 konsistente Massenmatrix unverändert über $\mathbf{T}_U^T\,\mathbf{m}\,\mathbf{T}_U$ in das Gesamtsystem ein.
 
 **4. Nichtlineare Berechnungen.** Bei Theorie II. Ordnung (Kapitel 11) ändert sich die Normalkraft $N$ in
-jedem Iterationsschritt und damit auch $\mathbf{k} + N\,\mathbf{k}_\sigma$. Kondensierte Matrizen müssten in
+jedem Iterationsschritt und damit auch $\mathbf{k} + N\cdot\mathbf{k}_\sigma$. Kondensierte Matrizen müssten in
 jedem Schritt neu gebildet werden, und die Rückrechnung muss genau mit den Matrizen desselben Schritts
 erfolgen. Sonst ist die Gelenkbedingung nicht mehr genau erfüllt, und das Gleichgewicht zwischen äußeren und
 inneren Kräften im Abbruchkriterium (Abschnitt 11.3) passt nicht mehr zusammen. Mit zusätzlichen
@@ -1099,10 +1099,10 @@ Summiert wird über alle Stäbe $e$ und deren Stabendkräfte $i$ mit $\mathrm{lm
 $\mathrm{lm}_e[j]$: $\Delta^e_j = \Delta_{\mathrm{lm}_e[j]}$.
 
 **Einsetzen.** Mit der Steifigkeitsbeziehung des Stabes
-$F^e_i = \sum_j K_e[i][j]\,\Delta^e_j + P_e[i]$ (Abschnitt 5.5) wird aus dem Gleichgewicht
+$F^e_i = \sum_j K_e[i][j]\cdot\Delta^e_j + P_e[i]$ (Abschnitt 5.5) wird aus dem Gleichgewicht
 
 $$
-\sum_e \sum_j K_e[i][j]\;\Delta_{\mathrm{lm}_e[j]} \;=\; P_n - \sum_e P_e[i] .
+\sum_e \sum_j K_e[i][j]\cdot\Delta_{\mathrm{lm}_e[j]} \;=\; P_n - \sum_e P_e[i] .
 $$
 
 Daran lässt sich der Einbau direkt ablesen: Der Eintrag $K_e[i][j]$ steht in der Gesamtsteifigkeitsmatrix
@@ -1221,10 +1221,10 @@ Stablänge:
 | Art | Richtung und Bezugslänge | $q$ (quer) | $n$ (längs) |
 |:---:|:---|:---:|:---:|
 | 0 | senkrecht auf den Stab | $p$ | $0$ |
-| 1 | global $z$, je m Stablänge | $p\cos\alpha$ | $p\sin\alpha$ |
-| 2 | global $z$, je m Grundrissprojektion | $p\cos^2\alpha$ | $p\sin\alpha\cos\alpha$ |
-| 3 | global $x$, je m Stablänge | $-p\sin\alpha$ | $p\cos\alpha$ |
-| 4 | global $x$, je m Projektion auf die $z$-Achse | $-p\sin^2\alpha$ | $p\sin\alpha\cos\alpha$ |
+| 1 | global $z$, je m Stablänge | $p\cdot\cos\alpha$ | $p\cdot\sin\alpha$ |
+| 2 | global $z$, je m Grundrissprojektion | $p\cdot\cos^2\alpha$ | $p\cdot\sin\alpha\cdot\cos\alpha$ |
+| 3 | global $x$, je m Stablänge | $-p\cdot\sin\alpha$ | $p\cdot\cos\alpha$ |
+| 4 | global $x$, je m Projektion auf die $z$-Achse | $-p\cdot\sin^2\alpha$ | $p\cdot\sin\alpha\cdot\cos\alpha$ |
 
 Bei den Projektionslasten (Art 2 und 4) wird die Last zuerst mit dem Verhältnis Projektionslänge zu Stablänge
 ($L_x/L_0 = \cos\alpha$ bzw. $L_z/L_0 = \sin\alpha$) auf die Stablänge umgerechnet. Das **Eigengewicht**
@@ -1232,15 +1232,15 @@ wird automatisch als Last der Art 1 mit $p = \gamma \cdot A$ angesetzt.
 
 ## Querlast (Trapezlast)
 
-Für die Querlast $q(x) = q_a + m_q\,x$ mit $m_q = (q_e - q_a)/L$ liefern die Gleichungen aus Kapitel 3
+Für die Querlast $q(x) = q_a + m_q\cdot x$ mit $m_q = (q_e - q_a)/L$ liefern die Gleichungen aus Kapitel 3
 
 $$
 \begin{aligned}
-V(x) &= -q_a\,x - m_q\,\frac{x^2}{2} + C_1 , \\
-M(x) &= -q_a\,\frac{x^2}{2} - m_q\,\frac{x^3}{6} + C_1\,x + C_2 , \\
-E I_y\,\beta(x) &= q_a\,\frac{x^3}{6} + m_q\,\frac{x^4}{24} - C_1\,\frac{x^2}{2} - C_2\,x + E I_y\, C_3 , \\
-E I_y\,w(x) &= q_a\,\frac{x^4}{24} + m_q\,\frac{x^5}{120} - C_1\,\frac{x^3}{6} - C_2\,\frac{x^2}{2} \\
-  &\quad + \eta\left( -q_a\,\frac{x^2}{2} - m_q\,\frac{x^3}{6} + C_1\,x \right) + E I_y\,(C_3\,x + C_4) .
+V(x) &= -q_a\cdot x - m_q\cdot\frac{x^2}{2} + C_1 , \\
+M(x) &= -q_a\cdot\frac{x^2}{2} - m_q\cdot\frac{x^3}{6} + C_1\cdot x + C_2 , \\
+EI_y\cdot\beta(x) &= q_a\cdot\frac{x^3}{6} + m_q\cdot\frac{x^4}{24} - C_1\cdot\frac{x^2}{2} - C_2\cdot x + EI_y\cdot C_3 , \\
+EI_y\cdot w(x) &= q_a\cdot\frac{x^4}{24} + m_q\cdot\frac{x^5}{120} - C_1\cdot\frac{x^3}{6} - C_2\cdot\frac{x^2}{2} \\
+  &\quad + \eta\cdot\left( -q_a\cdot\frac{x^2}{2} - m_q\cdot\frac{x^3}{6} + C_1\cdot x \right) + EI_y\cdot(C_3\cdot x + C_4) .
 \end{aligned}
 $$
 
@@ -1251,10 +1251,10 @@ Volleinspanngrößen
 
 $$
 \begin{aligned}
-V_a &= -\frac{L}{60}\Big[ (20+\psi)\, q_a + (10-\psi)\, q_e \Big], &
-M_a &= \frac{L^2}{120}\Big[ (5+\psi)\, q_a + (5-\psi)\, q_e \Big], \\
-V_e &= -\frac{L}{60}\Big[ (10-\psi)\, q_a + (20+\psi)\, q_e \Big], &
-M_e &= -\frac{L^2}{120}\Big[ (5-\psi)\, q_a + (5+\psi)\, q_e \Big],
+V_a &= -\frac{L}{60}\cdot\Big[ (20+\psi)\cdot q_a + (10-\psi)\cdot q_e \Big], &
+M_a &= \frac{L^2}{120}\cdot\Big[ (5+\psi)\cdot q_a + (5-\psi)\cdot q_e \Big], \\
+V_e &= -\frac{L}{60}\cdot\Big[ (10-\psi)\cdot q_a + (20+\psi)\cdot q_e \Big], &
+M_e &= -\frac{L^2}{120}\cdot\Big[ (5-\psi)\cdot q_a + (5+\psi)\cdot q_e \Big],
 \end{aligned}
 $$
 
@@ -1262,9 +1262,9 @@ und $C_1 = -V_a$, $C_2 = -M_a$.
 
 **Kontrollen:**
 
-- Gleichlast ($q_a = q_e = q$): $V_a = V_e = -qL/2$, $M_a = -M_e = qL^2/12$, unabhängig von der
+- Gleichlast ($q_a = q_e = q$): $V_a = V_e = -q\cdot L/2$, $M_a = -M_e = q\cdot L^2/12$, unabhängig von der
   Schubverformung.
-- Schubstarr ($\psi = 1$): $V_a = -L(7q_a + 3q_e)/20$, $M_a = L^2(3q_a + 2q_e)/60$, die bekannten Werte
+- Schubstarr ($\psi = 1$): $V_a = -L\cdot(7\cdot q_a + 3\cdot q_e)/20$, $M_a = L^2\cdot(3\cdot q_a + 2\cdot q_e)/60$, die bekannten Werte
   aus den Tabellenwerken.
 
 Im Programm: `berechneElementlasten`, Arten 0 bis 4 (Volleinspanngrößen und $C_1$, $C_2$ für die
@@ -1272,19 +1272,19 @@ Zustandslinien).
 
 ## Längslast
 
-Für die Längslast $n(x) = n_a + (n_e - n_a)\,x/L$ folgt aus $EA\,u'' = -n$ mit $u(0) = u(L) = 0$
+Für die Längslast $n(x) = n_a + (n_e - n_a)\cdot x/L$ folgt aus $EA\cdot u'' = -n$ mit $u(0) = u(L) = 0$
 
 $$
-F_a = -\frac{L}{6}\,(2 n_a + n_e), \qquad F_e = -\frac{L}{6}\,(n_a + 2 n_e)
+F_a = -\frac{L}{6}\cdot(2\cdot n_a + n_e), \qquad F_e = -\frac{L}{6}\cdot(n_a + 2\cdot n_e)
 $$
 
 und die Partikulärlösung
 
 $$
-u_p(x) = \frac{x\,(L-x)}{6\,EA\,L}\Big[ (2L - x)\, n_a + (L + x)\, n_e \Big] .
+u_p(x) = \frac{x\cdot(L-x)}{6\cdot EA\cdot L}\cdot\Big[ (2\cdot L - x)\cdot n_a + (L + x)\cdot n_e \Big] .
 $$
 
-Bei konstanter Längslast ist $u_p = n\,x\,(L-x)/(2EA)$.
+Bei konstanter Längslast ist $u_p = n\cdot x\cdot(L-x)/(2\cdot EA)$.
 
 ## Temperatur
 
@@ -1292,15 +1292,15 @@ Ein linear über die Querschnittshöhe veränderlicher Temperaturverlauf mit $T_
 Rand bewirkt eine Dehnung der Schwerachse und eine Krümmung:
 
 $$
-\varepsilon_T = \alpha_T\,T_s, \quad T_s = T_o + (T_u - T_o)\,\frac{z_{so}}{h}, \qquad
-\kappa_T = \alpha_T\,\frac{T_u - T_o}{h} .
+\varepsilon_T = \alpha_T\cdot T_s, \quad T_s = T_o + (T_u - T_o)\cdot\frac{z_{so}}{h}, \qquad
+\kappa_T = \alpha_T\cdot\frac{T_u - T_o}{h} .
 $$
 
 $z_{so}$ ist der Abstand des Schwerpunkts vom oberen Rand. Im eingespannten Stab sind die Verformungen null,
 also $u' = N/EA + \varepsilon_T = 0$ und $\beta' = -M/EI_y - \kappa_T = 0$:
 
 $$
-F_a = -F_e = EA\,\varepsilon_T, \qquad M_a = -M_e = EI_y\,\kappa_T, \qquad V_a = V_e = 0 .
+F_a = -F_e = EA\cdot\varepsilon_T, \qquad M_a = -M_e = EI_y\cdot\kappa_T, \qquad V_a = V_e = 0 .
 $$
 
 Weil keine Querkraft entsteht, hat die Schubverformung keinen Einfluss. Die Partikulärlösung ist null.
@@ -1311,24 +1311,24 @@ Weil keine Querkraft entsteht, hat die Schubverformung keinen Einfluss. Die Part
 
 Eine Einzellast $P$ in Richtung $z_L$ und ein Einzelmoment $M$ (positiv entgegen dem Uhrzeigersinn) greifen an
 der Stelle $x_P$ an. Die Lösung setzt sich aus zwei Bereichen zusammen, die bei $x_P$ stetig ($w$, $\beta$)
-aneinander anschließen. Mit $\alpha_P = L^3 + 12\,\eta\,L$ erhält man
+aneinander anschließen. Mit $\alpha_P = L^3 + 12\cdot\eta\cdot L$ erhält man
 
 $$
 \begin{aligned}
-V_a &= -\frac{P}{\alpha_P}\Big[ L^3 - 3L\,x_P^2 + 2x_P^3 + 12\,\eta\,(L - x_P) \Big]
-       - \frac{6\,M}{\alpha_P}\,x_P\,(L - x_P) , \\
-M_a &= \frac{P}{\alpha_P}\,x_P\,(L - x_P)\Big[ L\,(L - x_P) + 6\,\eta \Big]
-       - \frac{M}{\alpha_P}\Big[ L^3 - 4L^2 x_P + 3L\,x_P^2 + 12\,\eta\,(L - x_P) \Big] ,
+V_a &= -\frac{P}{\alpha_P}\cdot\Big[ L^3 - 3\cdot L\cdot x_P^2 + 2\cdot x_P^3 + 12\cdot\eta\cdot(L - x_P) \Big]
+       - \frac{6\cdot M}{\alpha_P}\cdot x_P\cdot(L - x_P) , \\
+M_a &= \frac{P}{\alpha_P}\cdot x_P\cdot(L - x_P)\cdot\Big[ L\cdot(L - x_P) + 6\cdot\eta \Big]
+       - \frac{M}{\alpha_P}\cdot\Big[ L^3 - 4\cdot L^2\cdot x_P + 3\cdot L\cdot x_P^2 + 12\cdot\eta\cdot(L - x_P) \Big] ,
 \end{aligned}
 $$
 
 und aus dem Gleichgewicht des ganzen Stabes
 
 $$
-V_e = -V_a - P, \qquad M_e = V_e\,L + P\,x_P - M_a - M .
+V_e = -V_a - P, \qquad M_e = V_e\cdot L + P\cdot x_P - M_a - M .
 $$
 
-Für $\eta = 0$ ergeben sich die bekannten Werte, z. B. $M_a = P\,x_P\,(L - x_P)^2/L^2$.
+Für $\eta = 0$ ergeben sich die bekannten Werte, z. B. $M_a = P\cdot x_P\cdot(L - x_P)^2/L^2$.
 
 Für die Zustandslinien werden zusätzlich Durchbiegung $w_P$ und Drehwinkel $\varphi_P$ des eingespannten
 Stabes am Lastangriffspunkt gebraucht (`CwP`, `CphiP`, `CwM`, `CphiM` im Programm). Die Partikulärlösung
@@ -1343,7 +1343,7 @@ $x_P = L$) erhalten, siehe Abschnitt 8.3.
 ## Vorspannung und Spannschloss
 
 Eine zentrische Vorspannung $\sigma_V$ und ein Spannschloss, das den Stab um $\delta_s$ verkürzt, erzeugen im
-beidseitig festgehaltenen Stab die Normalkraft $N_0 = \sigma_V A$ bzw. $N_0 = EA\,\delta_s/L$ (Zug).
+beidseitig festgehaltenen Stab die Normalkraft $N_0 = \sigma_V\cdot A$ bzw. $N_0 = EA\cdot\delta_s/L$ (Zug).
 Damit ist
 
 $$
@@ -1368,7 +1368,7 @@ aus Temperatur, gehört nicht dazu. Die Berechnung arbeitet im verschobenen Achs
 Punkt 2:
 
 $$
-\sigma - \sigma_V = E\,\big(\varepsilon_t - \varepsilon_0\big) .
+\sigma - \sigma_V = E\cdot\big(\varepsilon_t - \varepsilon_0\big) .
 $$
 
 Das ist das Werkstoffgesetz aus Abschnitt 4.2.
@@ -1378,7 +1378,7 @@ Das ist das Werkstoffgesetz aus Abschnitt 4.2.
 Zwei Grenzfälle machen das anschaulich:
 
 - **Starre Umgebung:** Die Knoten bewegen sich nicht, also $\varepsilon_t = 0$ und $\sigma = \sigma_V$. Das ist
-  genau die Volleinspanngröße $N_0 = \sigma_V A$ von oben.
+  genau die Volleinspanngröße $N_0 = \sigma_V\cdot A$ von oben.
 - **Frei verschieblicher Stab** (statisch bestimmt gelagert, ohne $\varepsilon_0$): Die Normalkraft ist null,
   der Stab verkürzt sich um $\varepsilon_t = -\varepsilon_V$, und der Zustand liegt wieder im Punkt 1.
 
@@ -1466,13 +1466,13 @@ Stabendgrößen am Stabanfang in Konvention I ($N_L = -F_a$, $V_L = -V_a$, $M_L 
 
 $$
 \begin{aligned}
-N(x) &= N_L - n_a\,x - (n_e - n_a)\,\frac{x^2}{2L} , \\
-V(x) &= V_L - q_a\,x - (q_e - q_a)\,\frac{x^2}{2L} , \\
-M(x) &= M_L + V_L\,x - q_a\,\frac{x^2}{2} - (q_e - q_a)\,\frac{x^3}{6L} .
+N(x) &= N_L - n_a\cdot x - (n_e - n_a)\cdot\frac{x^2}{2\cdot L} , \\
+V(x) &= V_L - q_a\cdot x - (q_e - q_a)\cdot\frac{x^2}{2\cdot L} , \\
+M(x) &= M_L + V_L\cdot x - q_a\cdot\frac{x^2}{2} - (q_e - q_a)\cdot\frac{x^3}{6\cdot L} .
 \end{aligned}
 $$
 
-Hinter einer Einzellast ($x > x_P$) kommen $-P$ in $V$ und $-M - P\,(x - x_P)$ in $M$ hinzu. An der Stelle
+Hinter einer Einzellast ($x > x_P$) kommen $-P$ in $V$ und $-M - P\cdot(x - x_P)$ in $M$ hinzu. An der Stelle
 $x_P$ legt d2beam deshalb zwei Ausgabepunkte direkt hintereinander, um den Sprung darzustellen.
 
 ## Verformungen
@@ -1481,7 +1481,7 @@ Die Verformungen entlang des Stabes sind
 
 $$
 \begin{aligned}
-u(x) &= \left(1 - \frac{x}{L}\right) u_a + \frac{x}{L}\,u_e + u_p(x) , \\
+u(x) &= \left(1 - \frac{x}{L}\right)\cdot u_a + \frac{x}{L}\cdot u_e + u_p(x) , \\
 w(x) &= \mathbf{N}_w(x)\,\boldsymbol{\delta}_b + w_p(x) , \\
 \beta(x) &= -\mathbf{N}_\varphi(x)\,\boldsymbol{\delta}_b + \beta_p(x) .
 \end{aligned}
@@ -1500,7 +1500,7 @@ Auf den starren Enden wirken keine Lasten. Normal- und Querkraft sind dort konst
 Rand des elastischen Bereichs, das Moment verläuft linear (`sg_starre_enden` in `grafik.ts`):
 
 $$
-M_{K_a} = M(0) - V(0)\,\ell_a, \qquad M_{K_e} = M(L) + V(L)\,\ell_e .
+M_{K_a} = M(0) - V(0)\cdot\ell_a, \qquad M_{K_e} = M(L) + V(L)\cdot\ell_e .
 $$
 
 Die Verformungen der starren Enden sind Starrkörperbewegungen der Knoten.
@@ -1512,11 +1512,11 @@ Die Verformungen der starren Enden sind Starrkörperbewegungen der Knoten.
 ![Bild 10.1: Stab auf elastischer Bettung](bilder/bettung){width=70%}
 
 Bei der Bettung nach Winkler ist die Bettungspressung proportional zur Durchbiegung. Je Meter Stablänge
-wirkt die Rückstellkraft $-k_0\,w$, wobei $k_0$ in kN/m² der Bettungsmodul mal der Breite des Stabes ist
+wirkt die Rückstellkraft $-k_0\cdot w$, wobei $k_0$ in kN/m² der Bettungsmodul mal der Breite des Stabes ist
 (z. B. $k_0 = k_s \cdot b$ für einen Streifenfundament-Balken). Die Gleichgewichtsbedingung lautet damit
 
 $$
-\frac{dV}{dx} = -q(x) + k_0\,w(x) .
+\frac{dV}{dx} = -q(x) + k_0\cdot w(x) .
 $$
 
 Die Bettung wirkt nur quer zur Stabachse.
@@ -1527,7 +1527,7 @@ Die Arbeit der Bettungskräfte bei einer virtuellen Verschiebung
 $\delta w = \mathbf{N}_w\,\delta\boldsymbol{\delta}_b$ führt auf die zusätzliche Steifigkeitsmatrix
 
 $$
-\mathbf{k}_B = k_0 \int_0^L \mathbf{N}_w^T\,\mathbf{N}_w\,dx ,
+\mathbf{k}_B = k_0\cdot\int_0^L \mathbf{N}_w^T\,\mathbf{N}_w\,dx ,
 $$
 
 die zur Biegesteifigkeitsmatrix addiert wird. Mit den Timoshenko-Ansatzfunktionen und dem
@@ -1536,17 +1536,17 @@ die Matrix ist symmetrisch):
 
 $$
 \begin{aligned}
-k_{B,11} = k_{B,33} &= k_0\,\psi^2\,\frac{13L^4 + 294\,\eta L^2 + 1680\,\eta^2}{35\,L^3} , \\
-k_{B,12} = -k_{B,34} &= -k_0\,\psi^2\,\frac{11L^4 + 231\,\eta L^2 + 1260\,\eta^2}{210\,L^2} , \\
-k_{B,13} &= k_0\,\psi^2\,\frac{9L^4 + 252\,\eta L^2 + 1680\,\eta^2}{70\,L^3} , \\
-k_{B,14} = -k_{B,23} &= k_0\,\psi^2\,\frac{13L^4 + 378\,\eta L^2 + 2520\,\eta^2}{420\,L^2} , \\
-k_{B,22} = k_{B,44} &= k_0\,\psi^2\,\frac{L^4 + 21\,\eta L^2 + 126\,\eta^2}{105\,L} , \\
-k_{B,24} &= -k_0\,\psi^2\,\frac{L^4 + 28\,\eta L^2 + 168\,\eta^2}{140\,L} .
+k_{B,11} = k_{B,33} &= k_0\cdot\psi^2\cdot\frac{13\cdot L^4 + 294\cdot\eta\cdot L^2 + 1680\cdot\eta^2}{35\cdot L^3} , \\
+k_{B,12} = -k_{B,34} &= -k_0\cdot\psi^2\cdot\frac{11\cdot L^4 + 231\cdot\eta\cdot L^2 + 1260\cdot\eta^2}{210\cdot L^2} , \\
+k_{B,13} &= k_0\cdot\psi^2\cdot\frac{9\cdot L^4 + 252\cdot\eta\cdot L^2 + 1680\cdot\eta^2}{70\cdot L^3} , \\
+k_{B,14} = -k_{B,23} &= k_0\cdot\psi^2\cdot\frac{13\cdot L^4 + 378\cdot\eta\cdot L^2 + 2520\cdot\eta^2}{420\cdot L^2} , \\
+k_{B,22} = k_{B,44} &= k_0\cdot\psi^2\cdot\frac{L^4 + 21\cdot\eta\cdot L^2 + 126\cdot\eta^2}{105\cdot L} , \\
+k_{B,24} &= -k_0\cdot\psi^2\cdot\frac{L^4 + 28\cdot\eta\cdot L^2 + 168\cdot\eta^2}{140\cdot L} .
 \end{aligned}
 $$
 
 Schubstarr ($\eta = 0$) ist das die bekannte konsistente Matrix
-$\frac{k_0 L}{420}\left[\begin{smallmatrix} 156 & -22L & 54 & 13L \\ & 4L^2 & -13L & -3L^2 \\ & & 156 & 22L \\ & & & 4L^2 \end{smallmatrix}\right]$
+$\frac{k_0\cdot L}{420}\cdot\left[\begin{smallmatrix} 156 & -22\cdot L & 54 & 13\cdot L \\ & 4\cdot L^2 & -13\cdot L & -3\cdot L^2 \\ & & 156 & 22\cdot L \\ & & & 4\cdot L^2 \end{smallmatrix}\right]$
 (mit $\varphi = -w'$). Im Programm: `berechneLokaleElementsteifigkeitmatrix`, Abschnitt `k_0 > 0`.
 
 ## Zustandslinien mit Bettung
@@ -1555,12 +1555,12 @@ Die Bettungskraft wird mit derselben Näherung $w_h(x) = \mathbf{N}_w(x)\,\bolds
 Bettungsmatrix über den Stab integriert. Zu Querkraft und Moment aus Abschnitt 9.1 kommen
 
 $$
-\Delta V(x) = k_0 \int_0^x w_h(s)\,ds, \qquad
-\Delta M(x) = k_0 \int_0^x w_h(s)\,(x - s)\,ds
+\Delta V(x) = k_0\cdot\int_0^x w_h(s)\,ds, \qquad
+\Delta M(x) = k_0\cdot\int_0^x w_h(s)\cdot(x - s)\,ds
 $$
 
 hinzu. So passen $V$ und $M$ am Stabende genau zu den Stabendgrößen. Die ausgegebene Bettungspressung ist
-$p_B(x) = -k_0\,w(x)$.
+$p_B(x) = -k_0\cdot w(x)$.
 
 ## Genauigkeit und Elementteilung
 
@@ -1568,10 +1568,10 @@ Die Ansatzfunktionen sind für den gebetteten Stab nicht mehr exakt. Maßgebend 
 der Elementlänge $\ell_{el}$ zur **charakteristischen Länge**
 
 $$
-L_c = \sqrt[4]{\frac{4\,E I_y}{k_0}} .
+L_c = \sqrt[4]{\frac{4\cdot EI_y}{k_0}} .
 $$
 
-Die folgende Tabelle zeigt einen frei liegenden Balken ($L = 10$ m, $EI = 10^5$ kNm², $k_0 = 5\cdot10^4$ kN/m²,
+Die folgende Tabelle zeigt einen frei liegenden Balken ($L = 10$ m, $EI_y = 10^5$ kNm², $k_0 = 5\cdot10^4$ kN/m²,
 $L_c = 1{,}68$ m) mit einer Einzellast $P = 500$ kN in Feldmitte. Verglichen werden Durchbiegung und Moment in
 Feldmitte mit der exakten Lösung der Differentialgleichung (Skript `bettung_konvergenz.py`):
 
@@ -1602,7 +1602,7 @@ Die Zwei-Parameter-Modelle (Filonenko-Borodich, Pasternak, Vlasov) koppeln die F
 Krümmung:
 
 $$
-p(x) = k_0\,w(x) - k_1\,w''(x) .
+p(x) = k_0\cdot w(x) - k_1\cdot w''(x) .
 $$
 
 Darin ist
@@ -1617,17 +1617,17 @@ Mit $k_1 = 0$ ist das wieder die Bettung nach Winkler (Abschnitt 10.1).
 Die Gleichgewichtsbedingung am Element (Konvention I, $z$ nach unten, Querlast $q$ positiv nach unten) lautet
 
 $$
-\frac{dV}{dx} = -q(x) + k_0\,w(x) - k_1\,w''(x), \qquad \frac{dM}{dx} = V ,
+\frac{dV}{dx} = -q(x) + k_0\cdot w(x) - k_1\cdot w''(x), \qquad \frac{dM}{dx} = V ,
 $$
 
-und für den schubstarren Stab mit $M = -EI\,w''$ folgt die Differentialgleichung
+und für den schubstarren Stab mit $M = -EI_y\cdot w''$ folgt die Differentialgleichung
 
 $$
-EI\,w'''' - k_1\,w'' + k_0\,w = q(x) .
+EI_y\cdot w'''' - k_1\cdot w'' + k_0\cdot w = q(x) .
 $$
 
-Das Glied $-k_1\,w''$ hat dieselbe Form wie das Glied einer **Zugkraft** $N$ bei Theorie II. Ordnung
-($EI\,w'''' - N\,w'' = q$). Die Schubschicht wirkt auf den Stab wie eine vorgespannte Membran mit der
+Das Glied $-k_1\cdot w''$ hat dieselbe Form wie das Glied einer **Zugkraft** $N$ bei Theorie II. Ordnung
+($EI_y\cdot w'''' - N\cdot w'' = q$). Die Schubschicht wirkt auf den Stab wie eine vorgespannte Membran mit der
 Zugkraft $k_1$. Diese Ähnlichkeit nutzen wir in Abschnitt 10.7 für die Steifigkeitsmatrix.
 
 ## Kennwerte $k_0$ und $k_1$ aus dem Boden
@@ -1646,10 +1646,10 @@ Gesamtpotential ist die Verzerrungsenergie von Balken und Boden minus der Arbeit
 
 $$
 \begin{aligned}
-\Pi = {} & \frac{1}{2}\int_0^L E_b I_b \left(\frac{d^2 w}{dx^2}\right)^2 dx
-+ \frac{1}{2}\int_{-\infty}^{+\infty}\!\int_0^H b\,\big(\sigma_x\,\varepsilon_x + \sigma_z\,\varepsilon_z
-+ \tau_{xz}\,\gamma_{xz}\big)\,dz\,dx \\
-& - \int_0^L q(x)\,w\,dx - P\,w(x_P) .
+\Pi = {} & \frac{1}{2}\cdot\int_0^L E_b I_b\cdot\left(\frac{d^2 w}{dx^2}\right)^2 dx
++ \frac{1}{2}\cdot\int_{-\infty}^{+\infty}\!\int_0^H b\cdot\big(\sigma_x\cdot\varepsilon_x + \sigma_z\cdot\varepsilon_z
++ \tau_{xz}\cdot\gamma_{xz}\big)\,dz\,dx \\
+& - \int_0^L q(x)\cdot w\,dx - P\cdot w(x_P) .
 \end{aligned}
 $$
 
@@ -1667,7 +1667,7 @@ die Arbeit der Streckenlast $q(x)$ und einer Einzellast $P$ an der Stelle $x_P$.
 2. Die lotrechte Verschiebung ist ein Produkt aus der Setzung $w(x)$ der Oberfläche und einem Verlauf
    $\Phi(z)$ über die Tiefe:
    $$
-   v(x, z) = w(x)\,\Phi(z), \qquad \Phi(0) = 1, \quad \Phi(H) = 0 .
+   v(x, z) = w(x)\cdot\Phi(z), \qquad \Phi(0) = 1, \quad \Phi(H) = 0 .
    $$
    Die Randbedingungen sind wesentlich: $\Phi(0) = 1$ sorgt dafür, dass sich die Oberfläche unter dem
    Balken genau um die Balkendurchbiegung $w$ setzt, $\Phi(H) = 0$ hält den Boden auf dem starren Grund fest.
@@ -1676,13 +1676,13 @@ die Arbeit der Streckenlast $q(x)$ und einer Einzellast $P$ an der Stelle $x_P$.
 Daraus folgen die Verzerrungen im Boden, die lotrechte Dehnung
 
 $$
-\varepsilon_z(x, z) = \frac{\partial v}{\partial z} = w(x)\,\frac{d\Phi}{dz} = w\,\Phi'
+\varepsilon_z(x, z) = \frac{\partial v}{\partial z} = w(x)\cdot\frac{d\Phi}{dz} = w\cdot\Phi'
 $$
 
 und die Gleitung
 
 $$
-\gamma_{xz}(x, z) = \frac{\partial u}{\partial z} + \frac{\partial v}{\partial x} = \frac{dw}{dx}\,\Phi(z) = w'\,\Phi .
+\gamma_{xz}(x, z) = \frac{\partial u}{\partial z} + \frac{\partial v}{\partial x} = \frac{dw}{dx}\cdot\Phi(z) = w'\cdot\Phi .
 $$
 
 ![Bild 10.3: Bodenelement $dx \cdot dz$: unverformt und verformt mit $u = 0$ (links), Spannungen am Element (rechts)](bilder/boden_element){width=100%}
@@ -1699,27 +1699,27 @@ ebener Verzerrungszustand ($\varepsilon_y = 0$):
 
 $$
 \begin{bmatrix} \sigma_x \\ \sigma_z \\ \tau_{xz} \end{bmatrix}
-= \frac{E\,(1-\nu)}{(1+\nu)(1-2\nu)}
-\begin{bmatrix} 1 & \dfrac{\nu}{1-\nu} & 0 \\[2mm] \dfrac{\nu}{1-\nu} & 1 & 0 \\[2mm] 0 & 0 & \dfrac{1-2\nu}{2\,(1-\nu)} \end{bmatrix}
+= \frac{E\cdot(1-\nu)}{(1+\nu)\cdot(1-2\cdot\nu)}\cdot
+\begin{bmatrix} 1 & \dfrac{\nu}{1-\nu} & 0 \\[2mm] \dfrac{\nu}{1-\nu} & 1 & 0 \\[2mm] 0 & 0 & \dfrac{1-2\cdot\nu}{2\cdot(1-\nu)} \end{bmatrix}
 \begin{bmatrix} \varepsilon_x \\ \varepsilon_z \\ \gamma_{xz} \end{bmatrix} ,
-\qquad \sigma_y = \nu\,(\sigma_x + \sigma_z) .
+\qquad \sigma_y = \nu\cdot(\sigma_x + \sigma_z) .
 $$
 
 Mit $\varepsilon_x = 0$ bleiben
 
 $$
-\sigma_z = E_s\,\varepsilon_z , \qquad \tau_{xz} = G\,\gamma_{xz} , \qquad \sigma_x = \frac{\nu}{1-\nu}\,\sigma_z
+\sigma_z = E_s\cdot\varepsilon_z , \qquad \tau_{xz} = G\cdot\gamma_{xz} , \qquad \sigma_x = \frac{\nu}{1-\nu}\cdot\sigma_z
 $$
 
 mit dem **Steifemodul** $E_s$ (Zusammendrückung ohne seitliche Ausdehnung, wie im Ödometer) und dem
 **Schubmodul** $G$ des Bodens:
 
 $$
-E_s = \frac{E\,(1-\nu)}{(1+\nu)(1-2\nu)} , \qquad G = \frac{E}{2\,(1+\nu)} .
+E_s = \frac{E\cdot(1-\nu)}{(1+\nu)\cdot(1-2\cdot\nu)} , \qquad G = \frac{E}{2\cdot(1+\nu)} .
 $$
 
 Zur Probe: Das Element rechts unten in der Matrix mal dem Vorfaktor ergibt
-$\frac{E\,(1-\nu)}{(1+\nu)(1-2\nu)}\cdot\frac{1-2\nu}{2\,(1-\nu)} = \frac{E}{2\,(1+\nu)} = G$.
+$\frac{E\cdot(1-\nu)}{(1+\nu)\cdot(1-2\cdot\nu)}\cdot\frac{1-2\cdot\nu}{2\cdot(1-\nu)} = \frac{E}{2\cdot(1+\nu)} = G$.
 
 Die Spannung $\sigma_x$ ist also **nicht** null, sie leistet aber wegen $\varepsilon_x = 0$ keine Arbeit. Das
 Gleichgewicht in $x$-Richtung, $\partial\sigma_x/\partial x + \partial\tau_{xz}/\partial z = 0$, wird mit dem
@@ -1730,40 +1730,40 @@ eigentliche Näherung des Modells (siehe „Grenzen der Annahme $u = 0$“ am En
 die Energiedichte des Bodens
 
 $$
-\sigma_z\,\varepsilon_z + \tau_{xz}\,\gamma_{xz} = E_s\,w^2\,\Phi'^2 + G\,w'^2\,\Phi^2 .
+\sigma_z\cdot\varepsilon_z + \tau_{xz}\cdot\gamma_{xz} = E_s\cdot w^2\cdot\Phi'^2 + G\cdot w'^2\cdot\Phi^2 .
 $$
 
 Da $w$ nur von $x$ und $\Phi$ nur von $z$ abhängt, lässt sich über die Tiefe getrennt integrieren:
 
 $$
-\Pi = \frac{1}{2}\int_0^L E_b I_b\,w''^2\,dx + \frac{1}{2}\int_{-\infty}^{+\infty}\big(k_0\,w^2 + k_1\,w'^2\big)\,dx
-- \int_0^L q\,w\,dx - P\,w(x_P)
+\Pi = \frac{1}{2}\cdot\int_0^L E_b I_b\cdot w''^2\,dx + \frac{1}{2}\cdot\int_{-\infty}^{+\infty}\big(k_0\cdot w^2 + k_1\cdot w'^2\big)\,dx
+- \int_0^L q\cdot w\,dx - P\cdot w(x_P)
 $$
 
 mit
 
 $$
-k_0 = b\,E_s \int_0^H \Phi'^2\,dz , \qquad k_1 = b\,G \int_0^H \Phi^2\,dz .
+k_0 = b\cdot E_s\cdot\int_0^H \Phi'^2\,dz , \qquad k_1 = b\cdot G\cdot\int_0^H \Phi^2\,dz .
 $$
 
-Das Glied $\frac{1}{2}k_0 w^2$ ist die Energie der Federn nach Winkler, das Glied $\frac{1}{2}k_1 w'^2$ die
+Das Glied $\frac{1}{2}\cdot k_0\cdot w^2$ ist die Energie der Federn nach Winkler, das Glied $\frac{1}{2}\cdot k_1\cdot w'^2$ die
 Energie der Schubschicht. Die Variation $\delta\Pi = 0$ nach $w$ liefert unter dem Balken die
-Differentialgleichung aus Abschnitt 10.5, $E_b I_b\,w'''' - k_1\,w'' + k_0\,w = q$, und neben dem Balken
-$-k_1\,w'' + k_0\,w = 0$ mit der abklingenden Lösung $w = w_e\,e^{-\lambda |x - x_e|}$,
+Differentialgleichung aus Abschnitt 10.5, $E_b I_b\cdot w'''' - k_1\cdot w'' + k_0\cdot w = q$, und neben dem Balken
+$-k_1\cdot w'' + k_0\cdot w = 0$ mit der abklingenden Lösung $w = w_e\cdot e^{-\lambda\cdot|x - x_e|}$,
 $\lambda = \sqrt{k_0/k_1}$ (Abschnitt 10.9). Die Variation nach $\Phi$ liefert die Gleichung für den
 Tiefenverlauf und den Abklingparameter $\gamma$ (siehe unten).
 
 **Linearer Verlauf** $\Phi = 1 - z/H$ (Pasternak):
 
 $$
-k_0 = \frac{b\,E_s}{H} , \qquad k_1 = \frac{b\,G\,H}{3} .
+k_0 = \frac{b\cdot E_s}{H} , \qquad k_1 = \frac{b\cdot G\cdot H}{3} .
 $$
 
-**Verlauf nach Vlasov** $\Phi = \sinh\!\big(\gamma\,(1 - z/H)\big) / \sinh\gamma$:
+**Verlauf nach Vlasov** $\Phi = \sinh\!\big(\gamma\cdot(1 - z/H)\big) / \sinh\gamma$:
 
 $$
-k_0 = \frac{b\,E_s\,\gamma}{2H}\cdot\frac{\sinh\gamma\,\cosh\gamma + \gamma}{\sinh^2\gamma} , \qquad
-k_1 = \frac{b\,G\,H}{2\gamma}\cdot\frac{\sinh\gamma\,\cosh\gamma - \gamma}{\sinh^2\gamma} .
+k_0 = \frac{b\cdot E_s\cdot\gamma}{2\cdot H}\cdot\frac{\sinh\gamma\cdot\cosh\gamma + \gamma}{\sinh^2\gamma} , \qquad
+k_1 = \frac{b\cdot G\cdot H}{2\cdot\gamma}\cdot\frac{\sinh\gamma\cdot\cosh\gamma - \gamma}{\sinh^2\gamma} .
 $$
 
 Für $\gamma \to 0$ geht das in den linearen Verlauf über. Mit wachsendem $\gamma$ klingt $\Phi$ schneller mit der
@@ -1777,7 +1777,7 @@ Tiefe ab: $k_0$ wird größer, $k_1$ kleiner. Ein Beispiel ($E = 8$ MN/m², $\nu
 Streng genommen hängt $\gamma$ von der Biegelinie ab,
 
 $$
-\gamma^2 = H^2\,\frac{1-2\nu}{2\,(1-\nu)}\cdot\frac{\int w'^2\,dx}{\int w^2\,dx} ,
+\gamma^2 = H^2\cdot\frac{1-2\cdot\nu}{2\cdot(1-\nu)}\cdot\frac{\int w'^2\,dx}{\int w^2\,dx} ,
 $$
 
 (Vallabhan/Das [17]) und müsste iterativ bestimmt werden. Dabei zählt auch der Boden neben dem Stab mit (Abschnitt 10.9). Für die
@@ -1818,7 +1818,7 @@ Daraus lässt sich ablesen:
   Verschiebung beträgt 10,2 mm in etwa 2,3 m Tiefe dicht neben dem Lastrand, das sind gut 20 % der Setzung in
   der Mitte. An der Oberfläche verschiebt sich der Boden neben der Last um bis zu 3,8 mm nach außen.
 - Neben der Last hebt sich die Oberfläche leicht. Das Zwei-Parameter-Modell kann das nicht abbilden, seine
-  Setzung $w = w_e\,e^{-\lambda x}$ ist neben dem Stab immer positiv.
+  Setzung $w = w_e\cdot e^{-\lambda\cdot x}$ ist neben dem Stab immer positiv.
 - Das Modell ist **zu steif**: Die Setzung in der Mitte ist hier um 11 % zu klein. Das ist kein Zufall. Wer
   die möglichen Verschiebungen einschränkt ($u = 0$), erhält nach dem Prinzip vom Minimum des Gesamtpotentials
   immer ein zu steifes System. Dazu passt, dass mit $\varepsilon_x = 0$ der Steifemodul $E_s$ wirkt und nicht
@@ -1833,10 +1833,10 @@ und am Rand).
 ## Matrix der Schubbettung
 
 Die Arbeit der Schubschicht bei einer virtuellen Verschiebung $\delta w = \mathbf{N}_w\,\delta\boldsymbol{\delta}_b$
-ist $\int_0^L k_1\,w'\,\delta w'\,dx$. Daraus folgt die zusätzliche Steifigkeitsmatrix
+ist $\int_0^L k_1\cdot w'\cdot\delta w'\,dx$. Daraus folgt die zusätzliche Steifigkeitsmatrix
 
 $$
-\mathbf{k}_T = k_1 \int_0^L \mathbf{N}_w'^T\,\mathbf{N}_w'\,dx = k_1\,\mathbf{k}_\sigma .
+\mathbf{k}_T = k_1\cdot\int_0^L \mathbf{N}_w'^T\,\mathbf{N}_w'\,dx = k_1\cdot\mathbf{k}_\sigma .
 $$
 
 Das ist die geometrische Steifigkeitsmatrix $\mathbf{k}_\sigma$ aus Abschnitt 11.2, mit $k_1$ multipliziert.
@@ -1844,24 +1844,24 @@ Mit den Timoshenko-Ansatzfunktionen und dem Schubparameter $\psi$ aus Abschnitt 
 $w_a, \varphi_a, w_e, \varphi_e$
 
 $$
-\mathbf{k}_T = \frac{k_1}{60\,L}
+\mathbf{k}_T = \frac{k_1}{60\cdot L}\cdot
 \begin{bmatrix}
-60 + 12\psi^2 & -6\psi^2 L & -(60 + 12\psi^2) & -6\psi^2 L \\
--6\psi^2 L & (5 + 3\psi^2)\,L^2 & 6\psi^2 L & (3\psi^2 - 5)\,L^2 \\
--(60 + 12\psi^2) & 6\psi^2 L & 60 + 12\psi^2 & 6\psi^2 L \\
--6\psi^2 L & (3\psi^2 - 5)\,L^2 & 6\psi^2 L & (5 + 3\psi^2)\,L^2
+60 + 12\cdot\psi^2 & -6\cdot\psi^2\cdot L & -(60 + 12\cdot\psi^2) & -6\cdot\psi^2\cdot L \\
+-6\cdot\psi^2\cdot L & (5 + 3\cdot\psi^2)\cdot L^2 & 6\cdot\psi^2\cdot L & (3\cdot\psi^2 - 5)\cdot L^2 \\
+-(60 + 12\cdot\psi^2) & 6\cdot\psi^2\cdot L & 60 + 12\cdot\psi^2 & 6\cdot\psi^2\cdot L \\
+-6\cdot\psi^2\cdot L & (3\cdot\psi^2 - 5)\cdot L^2 & 6\cdot\psi^2\cdot L & (5 + 3\cdot\psi^2)\cdot L^2
 \end{bmatrix} .
 $$
 
 Schubstarr ($\psi = 1$) wird daraus
 
 $$
-\mathbf{k}_T = \frac{k_1}{30\,L}
+\mathbf{k}_T = \frac{k_1}{30\cdot L}\cdot
 \begin{bmatrix}
-36 & -3L & -36 & -3L \\
--3L & 4L^2 & 3L & -L^2 \\
--36 & 3L & 36 & 3L \\
--3L & -L^2 & 3L & 4L^2
+36 & -3\cdot L & -36 & -3\cdot L \\
+-3\cdot L & 4\cdot L^2 & 3\cdot L & -L^2 \\
+-36 & 3\cdot L & 36 & 3\cdot L \\
+-3\cdot L & -L^2 & 3\cdot L & 4\cdot L^2
 \end{bmatrix} .
 $$
 
@@ -1879,7 +1879,7 @@ bisher eingearbeitet. Wie $k_0$ wirkt $k_1$ nur auf der elastischen Länge $L$, 
 Programm: `berechneLokaleElementsteifigkeitmatrix`, Abschnitt `k_1 !== 0`.
 
 Beim **Schichtenstab** gilt dasselbe mit seinen eigenen Ansätzen: Die Matrizen
-$k_0 \int_0^L N_{w,a}\,N_{w,b}\,dx$ und $k_1 \int_0^L N_{w,a}'\,N_{w,b}'\,dx$ laufen über alle Ansatzfunktionen für
+$k_0\cdot\int_0^L N_{w,a}\cdot N_{w,b}\,dx$ und $k_1\cdot\int_0^L N_{w,a}'\cdot N_{w,b}'\,dx$ laufen über alle Ansatzfunktionen für
 $w$, auch über die inneren Freiheitsgrade. Weil $w$ dort ein Polynom höheren Grades ist, genügen wenige Elemente:
 Der Fundamentbalken aus Abschnitt 10.9 trifft mit vier Elementen Schichtenstab 3 die exakte Lösung auf alle
 angegebenen Stellen, auch die Pressung (App-Test t48). Bei nichtlinearem Material sind Bettung und Schubbettung
@@ -1888,33 +1888,33 @@ weiter linear, sie stehen in den inneren Kräften und in der Tangente.
 Für die übrigen Berechnungsarten gilt:
 
 - **Theorie II. Ordnung:** Die Elementmatrix wird
-  $\mathbf{k}_{II} = \mathbf{k} + \mathbf{k}_B + (N + k_1)\,\mathbf{k}_\sigma$. Die Schubbettung gehört zur
+  $\mathbf{k}_{II} = \mathbf{k} + \mathbf{k}_B + (N + k_1)\cdot\mathbf{k}_\sigma$. Die Schubbettung gehört zur
   elastischen Steifigkeit. Die Regel „Zugkräfte versteifen nicht“ (Abschnitt 11.1) gilt nur für $N$, nicht für
   $k_1$.
 - **P-Δ-Option:** $\mathbf{k}_T$ wird immer mit der vollständigen Matrix $\mathbf{k}_\sigma$ gebildet, nie mit
   $\mathbf{k}_\sigma^{P\Delta}$.
-- **Knickeigenwerte:** $k_1\,\mathbf{k}_\sigma$ steht auf der Seite der elastischen Steifigkeit und wird nicht
+- **Knickeigenwerte:** $k_1\cdot\mathbf{k}_\sigma$ steht auf der Seite der elastischen Steifigkeit und wird nicht
   mit dem Lastfaktor multipliziert.
 - **Dynamik:** Die Schubbettung ist reine Steifigkeit. Die Massenmatrix bleibt unverändert.
 
 Die Ansatzfunktionen sind mit Schubbettung nicht mehr exakt, genauso wie bei der Bettung nach Winkler
 (Abschnitt 10.4). Im Beispiel von Abschnitt 10.9 mit der charakteristischen Länge
-$L_c = \sqrt[4]{4\,EI_y/k_0} = 4{,}47$ m liegt der Fehler von Durchbiegung und Moment in Feldmitte bei 2 Elementen
-($\ell_{el} = 1{,}12\,L_c$) unter 1 % und bei 4 Elementen ($\ell_{el} = 0{,}56\,L_c$) unter 0,1 %. Die Empfehlung
+$L_c = \sqrt[4]{4\cdot EI_y/k_0} = 4{,}47$ m liegt der Fehler von Durchbiegung und Moment in Feldmitte bei 2 Elementen
+($\ell_{el} = 1{,}12\cdot L_c$) unter 1 % und bei 4 Elementen ($\ell_{el} = 0{,}56\cdot L_c$) unter 0,1 %. Die Empfehlung
 $\ell_{el} \le L_c$ aus Abschnitt 10.4 kann also bleiben.
 
 ## Verallgemeinerte Querkraft und Zustandslinien
 
-Durch die Schubschicht wird an jedem Schnitt neben der Querkraft $V$ des Stabes auch die Schubkraft $k_1\,w'$ der
+Durch die Schubschicht wird an jedem Schnitt neben der Querkraft $V$ des Stabes auch die Schubkraft $k_1\cdot w'$ der
 Bodenschicht übertragen. Die Stabendkräfte aus $(\mathbf{k} + \mathbf{k}_B + \mathbf{k}_T)\,\boldsymbol{\delta}$
 sind deshalb **verallgemeinerte Querkräfte**
 
 $$
-V_G(x) = V(x) + k_1\,w'(x) .
+V_G(x) = V(x) + k_1\cdot w'(x) .
 $$
 
-Das folgt aus der partiellen Integration von $\int k_1\,w'\,\delta w'\,dx$, die am Stabende das Randglied
-$k_1\,w'\,\delta w$ liefert. Für das Gleichgewicht am Knoten ist $V_G$ maßgebend, für die Bemessung des Stabes
+Das folgt aus der partiellen Integration von $\int k_1\cdot w'\cdot\delta w'\,dx$, die am Stabende das Randglied
+$k_1\cdot w'\cdot\delta w$ liefert. Für das Gleichgewicht am Knoten ist $V_G$ maßgebend, für die Bemessung des Stabes
 die Querkraft $V$.
 
 Mit $V_{G,L} = -V_a$ und $M_L = -M_a$ am Stabanfang (Konvention I, Abschnitt 9.1) und der Biegelinie
@@ -1923,19 +1923,19 @@ Elementlasten hinzu:
 
 $$
 \begin{aligned}
-\Delta V(x) &= k_0 \int_0^x w_h(s)\,ds \;-\; k_1\,w_h'(x) , \\
-\Delta M(x) &= k_0 \int_0^x w_h(s)\,(x - s)\,ds \;-\; k_1\,\big(w_h(x) - w_h(0)\big) ,
+\Delta V(x) &= k_0\cdot\int_0^x w_h(s)\,ds \;-\; k_1\cdot w_h'(x) , \\
+\Delta M(x) &= k_0\cdot\int_0^x w_h(s)\cdot(x - s)\,ds \;-\; k_1\cdot\big(w_h(x) - w_h(0)\big) ,
 \end{aligned}
 $$
 
 wobei die Zustandslinien mit $V_{G,L}$ statt $V_L$ beginnen:
 
 $$
-V(x) = V_{G,L} + \ldots + \Delta V(x), \qquad M(x) = M_L + V_{G,L}\,x + \ldots + \Delta M(x) .
+V(x) = V_{G,L} + \ldots + \Delta V(x), \qquad M(x) = M_L + V_{G,L}\cdot x + \ldots + \Delta M(x) .
 $$
 
 Da $w_h'$ exakt integriert wird, passen $M(L)$ genau zum Stabendmoment $M_e$ und $V(L)$ genau zu
-$V_e - k_1\,w_h'(L)$ (im Skript bis auf Rundungsfehler nachgeprüft). Im Programm: `sg_wert`, Abschnitt
+$V_e - k_1\cdot w_h'(L)$ (im Skript bis auf Rundungsfehler nachgeprüft). Im Programm: `sg_wert`, Abschnitt
 „Bettung berücksichtigen“.
 
 In der Ausgabe stehen deshalb zwei verschiedene Querkräfte: Die Tabelle der Stabendkräfte enthält die
@@ -1943,11 +1943,11 @@ verallgemeinerte Querkraft $V_G$ (damit gehen die Knotengleichgewichte auf), die
 entlang des Stabes enthalten die Querkraft $V$ des Stabes.
 
 **Einzelkraft am Stabrand:** Am Ende eines gebetteten Stabes ist die Querkraft $V$ auch ohne äußere Last nicht
-null. Ohne Boden jenseits des Stabendes ist dort $V_G = 0$, also $V = -k_1\,w'$. Die Schubschicht endet am
+null. Ohne Boden jenseits des Stabendes ist dort $V_G = 0$, also $V = -k_1\cdot w'$. Die Schubschicht endet am
 Stabrand und gibt ihre Schubkraft als Einzelkraft an den Stab ab. Das ist eine Eigenheit aller
 Zwei-Parameter-Modelle. In der Zustandslinie der Querkraft siehst du sie als Wert $V(0) \ne 0$ am Stabende.
 
-**Bodenpressung:** Ausgegeben wird $p_B(x) = k_0\,w_h(x) - k_1\,w_h''(x)$. Mit den kubischen Ansätzen ist
+**Bodenpressung:** Ausgegeben wird $p_B(x) = k_0\cdot w_h(x) - k_1\cdot w_h''(x)$. Mit den kubischen Ansätzen ist
 $w_h''$ im Element linear und springt an den Elementgrenzen. Bei feinerer Elementteilung werden die Sprünge
 kleiner.
 
@@ -1958,18 +1958,18 @@ Er wird über die Schubschicht mitgenommen und hält den Stab am Ende fest. Morf
 genau dieser Anteil den Unterschied zwischen dem Pasternak- und dem Vlasov-Modell ausmacht. Es gibt zwei
 Möglichkeiten, ihn zu erfassen.
 
-**Endfeder.** Jenseits des Stabendes gibt es keinen Stab, also $EI = 0$. Aus $k_1\,w'' = k_0\,w$ folgt mit dem
+**Endfeder.** Jenseits des Stabendes gibt es keinen Stab, also $EI_y = 0$. Aus $k_1\cdot w'' = k_0\cdot w$ folgt mit dem
 Abstand $s$ vom Stabende eine abklingende Setzung
 
 $$
-w(s) = w_e\,e^{-\lambda s}, \qquad \lambda = \sqrt{\frac{k_0}{k_1}} .
+w(s) = w_e\cdot e^{-\lambda\cdot s}, \qquad \lambda = \sqrt{\frac{k_0}{k_1}} .
 $$
 
-Die verallgemeinerte Querkraft $V_G = k_1\,w'$ des Bodenstücks am Stabende ist $-\sqrt{k_0 k_1}\,w_e$. Der Boden
+Die verallgemeinerte Querkraft $V_G = k_1\cdot w'$ des Bodenstücks am Stabende ist $-\sqrt{k_0\cdot k_1}\cdot w_e$. Der Boden
 wirkt also wie eine **Knotenfeder** in Richtung $z_L$ mit
 
 $$
-k_E = \sqrt{k_0\,k_1} \quad \text{in kN/m} .
+k_E = \sqrt{k_0\cdot k_1} \quad \text{in kN/m} .
 $$
 
 Sie kann als Knotenfeder (Kapitel 15) an jedes Stabende gesetzt werden, an dem kein weiterer gebetteter Stab
@@ -1978,11 +1978,11 @@ abgefallen, im Abstand $3/\lambda$ auf 5 %.
 
 **Bodenstäbe.** Wie bei Plattenprogrammen kann man den Boden neben dem Fundament auch mit Stäben modellieren,
 deren Biegesteifigkeit null oder vernachlässigbar ist und die nur $k_0$ und $k_1$ tragen. Ihre Elementmatrix ist
-$\mathbf{k}_B + \mathbf{k}_T$ und bleibt auch mit $EI = 0$ regulär, denn $\int (k_0\,w^2 + k_1\,w'^2)\,dx$ ist für
+$\mathbf{k}_B + \mathbf{k}_T$ und bleibt auch mit $EI_y = 0$ regulär, denn $\int (k_0\cdot w^2 + k_1\cdot w'^2)\,dx$ ist für
 jede Biegelinie außer $w = 0$ positiv. Dabei ist wichtig:
 
 - **Momentengelenk am Übergang.** Die Neigung der Bodenoberfläche springt am Fundamentrand: Im Beispiel unten
-  hat der Stab am Ende $w' = 0{,}0033$, der Boden daneben $w' = \lambda\,w_e = 0{,}0055$. Ein biegesteifer
+  hat der Stab am Ende $w' = 0{,}0033$, der Boden daneben $w' = \lambda\cdot w_e = 0{,}0055$. Ein biegesteifer
   Anschluss erzwingt gleiche Neigungen und verfälscht das Ergebnis um etwa 1 %. Feineres Teilen hilft nur
   langsam. Mit einem Gelenk zwischen Stab und erstem Bodenstab ist die Kette praktisch exakt.
 - **Länge der Kette** mindestens $4/\lambda$. Das freie Ende darf frei bleiben.
@@ -1997,7 +1997,7 @@ jede Biegelinie außer $w = 0$ positiv. Dabei ist wichtig:
 Bodenstäbe zeigen die Setzungsmulde neben dem Fundament und erlauben außen andere Kennwerte als unter dem
 Stab. Die Endfeder ist die einfachere Wahl, wenn nur der Stab interessiert.
 
-**Beispiel.** Fundamentbalken $1{,}0 \times 0{,}6$ m, $E = 30\,000$ MN/m² ($EI = 540$ MNm²), $L = 10$ m, frei
+**Beispiel.** Fundamentbalken $1{,}0 \times 0{,}6$ m, $E = 30\,000$ MN/m² ($EI_y = 540$ MNm²), $L = 10$ m, frei
 aufliegend, Einzellast $P = 1000$ kN in Feldmitte. Boden $E = 20$ MN/m², $\nu = 0{,}3$, $H = 5$ m,
 $b = 1$ m, linearer Verlauf: $k_0 = 5385$ kN/m², $k_1 = 12\,821$ kN, $1/\lambda = 1{,}54$ m,
 $k_E = 8309$ kN/m. Exakte Lösung der Differentialgleichung gegen FE mit 16 Elementen:
@@ -2013,7 +2013,7 @@ $k_E = 8309$ kN/m. Exakte Lösung der Differentialgleichung gegen FE mit 16 Elem
 Der Boden neben dem Fundament verringert die Setzung am Rand um ein Drittel und vergrößert das Feldmoment um
 12 %. Die Fehler der Bodenstäbe hängen von Kettenlänge und Elementlänge ab:
 
-| Kettenlänge | Elemente | $\ell_{el}\,\lambda$ | $w$ Ende, Gelenk | $w$ Ende, biegesteif |
+| Kettenlänge | Elemente | $\ell_{el}\cdot\lambda$ | $w$ Ende, Gelenk | $w$ Ende, biegesteif |
 |:---:|:---:|:---:|:---:|:---:|
 | $1/\lambda$ | 2 | 0,5 | +8,5 % | +7,9 % |
 | $2/\lambda$ | 4 | 0,5 | +1,2 % | +0,3 % |
@@ -2048,7 +2048,7 @@ Im Prinzip der virtuellen Verschiebungen kommt bei Theorie II. Ordnung die Arbei
 Verdrehung der Stabachse hinzu:
 
 $$
-\delta W_N = \int_0^L N\, w'\,\delta w'\,dx .
+\delta W_N = \int_0^L N\cdot w'\cdot\delta w'\,dx .
 $$
 
 Mit $w = \mathbf{N}_w\,\boldsymbol{\delta}_b$ und konstantem $N$ folgt die **geometrische
@@ -2056,23 +2056,23 @@ Steifigkeitsmatrix**
 
 $$
 \mathbf{k}_\sigma = \int_0^L \mathbf{N}_w'^T\,\mathbf{N}_w'\,dx , \qquad
-\mathbf{k}_{II} = \mathbf{k} + N\,\mathbf{k}_\sigma .
+\mathbf{k}_{II} = \mathbf{k} + N\cdot\mathbf{k}_\sigma .
 $$
 
 Mit den Timoshenko-Ansatzfunktionen aus Abschnitt 4.4 erhält man für $w_a, \varphi_a, w_e, \varphi_e$
 
 $$
-\mathbf{k}_\sigma = \frac{1}{60\,L}
+\mathbf{k}_\sigma = \frac{1}{60\cdot L}\cdot
 \begin{bmatrix}
-60 + 12\psi^2 & -6\psi^2 L & -(60 + 12\psi^2) & -6\psi^2 L \\
--6\psi^2 L & (5 + 3\psi^2)\,L^2 & 6\psi^2 L & (3\psi^2 - 5)\,L^2 \\
--(60 + 12\psi^2) & 6\psi^2 L & 60 + 12\psi^2 & 6\psi^2 L \\
--6\psi^2 L & (3\psi^2 - 5)\,L^2 & 6\psi^2 L & (5 + 3\psi^2)\,L^2
+60 + 12\cdot\psi^2 & -6\cdot\psi^2\cdot L & -(60 + 12\cdot\psi^2) & -6\cdot\psi^2\cdot L \\
+-6\cdot\psi^2\cdot L & (5 + 3\cdot\psi^2)\cdot L^2 & 6\cdot\psi^2\cdot L & (3\cdot\psi^2 - 5)\cdot L^2 \\
+-(60 + 12\cdot\psi^2) & 6\cdot\psi^2\cdot L & 60 + 12\cdot\psi^2 & 6\cdot\psi^2\cdot L \\
+-6\cdot\psi^2\cdot L & (3\cdot\psi^2 - 5)\cdot L^2 & 6\cdot\psi^2\cdot L & (5 + 3\cdot\psi^2)\cdot L^2
 \end{bmatrix} .
 $$
 
 Die Längsverschiebungen kommen in $\mathbf{k}_\sigma$ nicht vor. Schubstarr ($\psi = 1$) ist das die bekannte
-Matrix $\frac{1}{30L}\left[\begin{smallmatrix} 36 & -3L & -36 & -3L \\ & 4L^2 & 3L & -L^2 \\ & & 36 & 3L \\ & & & 4L^2 \end{smallmatrix}\right]$.
+Matrix $\frac{1}{30\cdot L}\cdot\left[\begin{smallmatrix} 36 & -3\cdot L & -36 & -3\cdot L \\ & 4\cdot L^2 & 3\cdot L & -L^2 \\ & & 36 & 3\cdot L \\ & & & 4\cdot L^2 \end{smallmatrix}\right]$.
 Bei Druck ist $N < 0$, die Steifigkeit nimmt also ab. Im Programm: Matrix `ksig` in
 `berechneLokaleElementsteifigkeitmatrix`, $\mathbf{k}_{II}$ als `estmL2` in
 `berechneElementsteifigkeitsmatrix`. Die geometrische Steifigkeitsmatrix des Timoshenko-Balkens findet sich
@@ -2081,7 +2081,7 @@ auch bei Knothe/Wessels [5].
 **P-Δ-Option:** Mit der Option „P-Δ“ verwendet d2beam statt dessen nur
 
 $$
-\mathbf{k}_\sigma^{P\Delta} = \frac{1}{L}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}
+\mathbf{k}_\sigma^{P\Delta} = \frac{1}{L}\cdot\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}
 \quad \text{für } w_a, w_e .
 $$
 
@@ -2089,8 +2089,8 @@ Damit wird nur die Schiefstellung der Stabsehne erfasst (P-Δ-Effekt), nicht die
 zwischen den Knoten (P-δ-Effekt).
 
 **Genauigkeit:** Die Ansatzfunktionen sind bei Theorie II. Ordnung nicht mehr exakt. Wie gut die Näherung ist,
-zeigt die Knicklast eines beidseitig gelenkig gelagerten Stabes ($L = 5$ m, $EI = 10^4$ kNm², Skript
-`knicken_konvergenz.py`). Verglichen wird mit der Euler-Knicklast $N_E = \pi^2 EI/L^2$ bzw. beim
+zeigt die Knicklast eines beidseitig gelenkig gelagerten Stabes ($L = 5$ m, $EI_y = 10^4$ kNm², Skript
+`knicken_konvergenz.py`). Verglichen wird mit der Euler-Knicklast $N_E = \pi^2\cdot EI_y/L^2$ bzw. beim
 Timoshenko-Stab mit der Knicklast nach Engesser $N_{cr} = N_E/(1 + N_E/GA_s)$:
 
 | Elemente | schubstarr | Fehler | $\eta = 0{,}25$ m² | Fehler |
@@ -2110,8 +2110,8 @@ Die Normalkräfte hängen von den Verformungen ab und umgekehrt. Für jede Kombi
 iterativ (`calculate` in `rechnen.ts`):
 
 1. **Schritt 0:** Berechnung nach Theorie I. Ordnung. Daraus die Normalkraft jedes Elements
-   $N = \tfrac{1}{2}\,(N(0) + N(L))$, bei Zug $N = 0$.
-2. **Weitere Schritte:** Gesamtsteifigkeitsmatrix mit $\mathbf{k}_{II} = \mathbf{k} + N\,\mathbf{k}_\sigma$,
+   $N = \tfrac{1}{2}\cdot(N(0) + N(L))$, bei Zug $N = 0$.
+2. **Weitere Schritte:** Gesamtsteifigkeitsmatrix mit $\mathbf{k}_{II} = \mathbf{k} + N\cdot\mathbf{k}_\sigma$,
    Lastvektor einschließlich der Ersatzlasten aus Imperfektionen (Abschnitt 11.4), Lösen, neue
    Normalkräfte.
 3. **Abbruch**, wenn sich die Verformungen nicht mehr ändern und das Gleichgewicht erfüllt ist:
@@ -2123,7 +2123,7 @@ $$
 $$
 
 oder wenn die eingestellte Höchstzahl der Iterationen erreicht ist. $\mathbf{R}_{int}$ sind die inneren
-Kräfte $\sum \mathbf{K}_e\boldsymbol{\Delta}$ des aktuellen Schritts. Die Toleranzen und die Zahl der
+Kräfte $\sum \mathbf{K}_e\,\boldsymbol{\Delta}$ des aktuellen Schritts. Die Toleranzen und die Zahl der
 Iterationen stellst du in den Voreinstellungen ein; das Protokoll zeigt beide Werte für jeden Schritt.
 
 ## Ersatzimperfektionen
@@ -2140,7 +2140,7 @@ $\boldsymbol{\Delta}_0$ von Knotenvorverformungen.
 **Stabvorverformung.** Für einzelne Stäbe kann eine Vorkrümmung als Parabel vorgegeben werden:
 
 $$
-w_0(x) = w_{0a} + (w_{0e} - w_{0a})\,\xi + 4\,w_{0m}\,\xi\,(1 - \xi), \qquad \xi = x/L .
+w_0(x) = w_{0a} + (w_{0e} - w_{0a})\cdot\xi + 4\cdot w_{0m}\cdot\xi\cdot(1 - \xi), \qquad \xi = x/L .
 $$
 
 $w_{0a}$ und $w_{0e}$ sind die Vorverformungen an den Stabenden, $w_{0m}$ der Stich der Parabel gegenüber der
@@ -2150,19 +2150,19 @@ Bei der Elementteilung erhält jedes Teilelement die Werte $w_0$ an seinen Enden
 seiner Sehne (`vorverformung_teil` in `cad_netz.ts`).
 
 **Ersatzlasten.** Eine Vorverformung $w_0$ ändert die Neigung der Stabachse. In der virtuellen Arbeit der
-Normalkraft steht dann $\int N\,(w' + w_0')\,\delta w'\,dx$. Der Anteil mit $w_0'$ hängt nicht von den
+Normalkraft steht dann $\int N\cdot(w' + w_0')\cdot\delta w'\,dx$. Der Anteil mit $w_0'$ hängt nicht von den
 Unbekannten ab und wirkt wie eine Last. Wird $w_0$ mit den Ansatzfunktionen beschrieben, erhält man
 
 $$
-\mathbf{p}_0 = N\,\mathbf{k}_\sigma\,\boldsymbol{\delta}_0 ,
+\mathbf{p}_0 = N\cdot\mathbf{k}_\sigma\,\boldsymbol{\delta}_0 ,
 $$
 
 mit den lokalen Vorverformungen $\boldsymbol{\delta}_0$ des Elements. Für die Schiefstellung ist
 $\boldsymbol{\delta}_0 = \mathbf{T}_U\,\boldsymbol{\Delta}_0$. Für die Parabel ist
 
 $$
-\boldsymbol{\delta}_{0,b} = \left[\, w_{0a},\ -\frac{w_{0e} - w_{0a}}{L} - \frac{4 w_{0m}}{L},\
-w_{0e},\ -\frac{w_{0e} - w_{0a}}{L} + \frac{4 w_{0m}}{L} \,\right]^T .
+\boldsymbol{\delta}_{0,b} = \left[\, w_{0a},\ -\frac{w_{0e} - w_{0a}}{L} - \frac{4\cdot w_{0m}}{L},\
+w_{0e},\ -\frac{w_{0e} - w_{0a}}{L} + \frac{4\cdot w_{0m}}{L} \,\right]^T .
 $$
 
 Beim schubstarren Stab ist das für die Parabel exakt (Skript `vorverformung.py`). Die Ersatzlasten werden
@@ -2178,7 +2178,7 @@ den Kraftrichtungen der unverformten Achse (Bild 11.2) kommt zum Moment nach Abs
 Normalkraft hinzu:
 
 $$
-M(x) = M_L + V_L\,x - (\text{Lastanteile}) - N_L\,\big( w_G(x) - w_G(0) \big) .
+M(x) = M_L + V_L\cdot x - (\text{Lastanteile}) - N_L\cdot\big( w_G(x) - w_G(0) \big) .
 $$
 
 $w_G$ ist die Gesamtverformung einschließlich Schiefstellung und Stabvorverformung. Bei Längslasten wird die
@@ -2188,7 +2188,7 @@ Die Querkraft in dieser Darstellung ist die **Transversalkraft** $T$ senkrecht z
 Bemessung braucht man Normal- und Querkraft bezogen auf die verformte Achse (Querschnittsdrehung $\beta_G$):
 
 $$
-N_b = N + T\,\beta_G, \qquad V_b = T - N\,\beta_G .
+N_b = N + T\cdot\beta_G, \qquad V_b = T - N\cdot\beta_G .
 $$
 
 In den Voreinstellungen wählst du, ob $N$, $T$ (Gleichgewichtsschnittgrößen) oder $N_b$, $V_b$
@@ -2202,9 +2202,9 @@ Der Faktor $\alpha_{cr}$, mit dem die Normalkräfte einer Kombination erhöht we
 System instabil wird, folgt aus dem Eigenwertproblem
 
 $$
-\left( \mathbf{K} - \alpha_{cr}\,\mathbf{K}_G \right) \boldsymbol{\phi} = \mathbf{0},
+\left( \mathbf{K} - \alpha_{cr}\cdot\mathbf{K}_G \right) \boldsymbol{\phi} = \mathbf{0},
 \qquad
-\mathbf{K}_G = -\sum_e \mathbf{T}_U^T\, N_e\,\mathbf{k}_\sigma\,\mathbf{T}_U .
+\mathbf{K}_G = -\sum_e N_e\cdot\mathbf{T}_U^T\,\mathbf{k}_\sigma\,\mathbf{T}_U .
 $$
 
 $\mathbf{K}$ ist die Steifigkeitsmatrix nach Theorie I. Ordnung, $\mathbf{K}_G$ die geometrische Matrix mit
@@ -2245,11 +2245,11 @@ $$
 \mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{K}\,\mathbf{u} = \mathbf{0} .
 $$
 
-Mit dem Ansatz $\mathbf{u}(t) = \boldsymbol{\phi}\,\sin(\omega t)$ folgt das allgemeine Eigenwertproblem
+Mit dem Ansatz $\mathbf{u}(t) = \boldsymbol{\phi}\cdot\sin(\omega\cdot t)$ folgt das allgemeine Eigenwertproblem
 
 $$
-\left( \mathbf{K} - \omega^2\,\mathbf{M} \right) \boldsymbol{\phi} = \mathbf{0} ,
-\qquad f = \frac{\omega}{2\pi}, \qquad T = \frac{1}{f} .
+\left( \mathbf{K} - \omega^2\cdot\mathbf{M} \right) \boldsymbol{\phi} = \mathbf{0} ,
+\qquad f = \frac{\omega}{2\cdot\pi}, \qquad T = \frac{1}{f} .
 $$
 
 $\mathbf{K}$ ist die Steifigkeitsmatrix nach Theorie I. Ordnung (einschließlich Bettung, Federn und
@@ -2262,20 +2262,20 @@ $f_j$, die Perioden $T_j$ und die Eigenformen $\boldsymbol{\phi}_j$ (Programm: `
 
 ## Elementmassenmatrix
 
-Die kinetische Energie des Stabes $\tfrac12 \int \mu\,(\dot u^2 + \dot w^2)\,dx$ führt mit denselben
+Die kinetische Energie des Stabes $\tfrac12\cdot\int \mu\cdot(\dot u^2 + \dot w^2)\,dx$ führt mit denselben
 Ansatzfunktionen wie für die Steifigkeit auf die **konsistente Massenmatrix**
 
 $$
-\mathbf{m} = \mu \int_0^L \mathbf{N}^T\,\mathbf{N}\,dx .
+\mathbf{m} = \mu\cdot\int_0^L \mathbf{N}^T\,\mathbf{N}\,dx .
 $$
 
-Die Masse je Meter ist $\mu = \gamma\,A / g$ mit dem im Bauwesen üblichen Wert $g = 10\ \mathrm{m/s^2}$
+Die Masse je Meter ist $\mu = \gamma\cdot A / g$ mit dem im Bauwesen üblichen Wert $g = 10\ \mathrm{m/s^2}$
 (`mue` in `initialisiereElementdaten`).
 
 **Längsanteil** (lineare Ansatzfunktionen):
 
 $$
-\mathbf{m}_u = \frac{\mu L}{6}\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} .
+\mathbf{m}_u = \frac{\mu\cdot L}{6}\cdot\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} .
 $$
 
 **Biegeanteil** mit den Timoshenko-Ansatzfunktionen aus Abschnitt 4.4 (für $w_a, \varphi_a, w_e,
@@ -2283,37 +2283,37 @@ $$
 
 $$
 \begin{aligned}
-m_{11} = m_{33} &= \frac{\mu L}{840}\,(280 + 28\psi + 4\psi^2), &
-m_{12} = -m_{34} &= -\frac{\mu L^2}{840}\,(35 + 7\psi + 2\psi^2), \\
-m_{13} &= \frac{\mu L}{840}\,(140 - 28\psi - 4\psi^2), &
-m_{14} = -m_{23} &= \frac{\mu L^2}{840}\,(35 - 7\psi - 2\psi^2), \\
-m_{22} = m_{44} &= \frac{\mu L^3}{840}\,(7 + \psi^2), &
-m_{24} &= -\frac{\mu L^3}{840}\,(7 - \psi^2) .
+m_{11} = m_{33} &= \frac{\mu\cdot L}{840}\cdot(280 + 28\cdot\psi + 4\cdot\psi^2), &
+m_{12} = -m_{34} &= -\frac{\mu\cdot L^2}{840}\cdot(35 + 7\cdot\psi + 2\cdot\psi^2), \\
+m_{13} &= \frac{\mu\cdot L}{840}\cdot(140 - 28\cdot\psi - 4\cdot\psi^2), &
+m_{14} = -m_{23} &= \frac{\mu\cdot L^2}{840}\cdot(35 - 7\cdot\psi - 2\cdot\psi^2), \\
+m_{22} = m_{44} &= \frac{\mu\cdot L^3}{840}\cdot(7 + \psi^2), &
+m_{24} &= -\frac{\mu\cdot L^3}{840}\cdot(7 - \psi^2) .
 \end{aligned}
 $$
 
-Schubstarr ($\psi = 1$) ist das die bekannte Matrix $\frac{\mu L}{420}\left[\begin{smallmatrix} 156 & -22L & 54 & 13L \\ & 4L^2 & -13L & -3L^2 \\ & & 156 & 22L \\ & & & 4L^2 \end{smallmatrix}\right]$
+Schubstarr ($\psi = 1$) ist das die bekannte Matrix $\frac{\mu\cdot L}{420}\cdot\left[\begin{smallmatrix} 156 & -22\cdot L & 54 & 13\cdot L \\ & 4\cdot L^2 & -13\cdot L & -3\cdot L^2 \\ & & 156 & 22\cdot L \\ & & & 4\cdot L^2 \end{smallmatrix}\right]$
 (mit $\varphi = -w'$). Die Formeln wurden mit SymPy aus den Ansatzfunktionen nachgerechnet
 (`bettung_ksig_masse.py`). Im Programm: `berechneLokaleElementmassenmatrix`. Die Massenmatrizen des
 Timoshenko-Balkens stehen auch bei Knothe/Wessels [5].
 
 **Drehträgheit (Option).** Wahlweise berücksichtigt d2beam auch die Massenträgheit der Querschnitte bei
-ihrer Drehung (Tab Dynamik, „Drehträgheit der Querschnitte“). Mit $J = \rho\,I_y = \gamma\,I_y/g$ kommt hinzu
+ihrer Drehung (Tab Dynamik, „Drehträgheit der Querschnitte“). Mit $J = \rho\cdot I_y = \gamma\cdot I_y/g$ kommt hinzu
 
 $$
-\mathbf{m}_\varphi = J \int_0^L \mathbf{N}_\varphi^T\,\mathbf{N}_\varphi\,dx
-= \frac{J}{30\,L}
+\mathbf{m}_\varphi = J\cdot\int_0^L \mathbf{N}_\varphi^T\,\mathbf{N}_\varphi\,dx
+= \frac{J}{30\cdot L}\cdot
 \begin{bmatrix}
-36\psi^2 & b & -36\psi^2 & b \\
+36\cdot\psi^2 & b & -36\cdot\psi^2 & b \\
 b & c & -b & d \\
--36\psi^2 & -b & 36\psi^2 & -b \\
+-36\cdot\psi^2 & -b & 36\cdot\psi^2 & -b \\
 b & d & -b & c
 \end{bmatrix}
 $$
 
-mit $b = L\,(15\psi - 18\psi^2)$, $c = L^2\,(10 - 15\psi + 9\psi^2)$ und $d = L^2\,(5 - 15\psi + 9\psi^2)$
+mit $b = L\cdot(15\cdot\psi - 18\cdot\psi^2)$, $c = L^2\cdot(10 - 15\cdot\psi + 9\cdot\psi^2)$ und $d = L^2\cdot(5 - 15\cdot\psi + 9\cdot\psi^2)$
 (Skript `drehmasse.py`). Schubstarr ($\psi = 1$) ist das die bekannte Matrix
-$\frac{J}{30L}\left[\begin{smallmatrix} 36 & -3L & -36 & -3L \\ & 4L^2 & 3L & -L^2 \\ & & 36 & 3L \\ & & & 4L^2 \end{smallmatrix}\right]$.
+$\frac{J}{30\cdot L}\cdot\left[\begin{smallmatrix} 36 & -3\cdot L & -36 & -3\cdot L \\ & 4\cdot L^2 & 3\cdot L & -L^2 \\ & & 36 & 3\cdot L \\ & & & 4\cdot L^2 \end{smallmatrix}\right]$.
 Bei schlanken Stäben ist der Einfluss vernachlässigbar. Bei gedrungenen Stäben und höheren Eigenformen ist er
 von gleicher Größenordnung wie der Einfluss der Schubverformung: Beim Einfeldträger mit $L = 5$ m und
 $h = 1$ m sinkt die dritte Biegeeigenfrequenz durch die Drehträgheit um 12 % (App-Test `t10`).
@@ -2344,9 +2344,9 @@ gegenüber den übrigen Massen sein, damit sie die Ergebnisse nicht verfälscht.
 ## Genauigkeit und Elementteilung
 
 Die konsistente Massenmatrix liefert Eigenfrequenzen, die zu groß sind und mit feinerer Teilung von oben gegen
-den exakten Wert gehen. Die Tabelle zeigt einen Einfeldträger ($L = 5$ m, $EI = 10^4$ kNm², $\mu = 0{,}25$ t/m,
-Skript `dynamik_konvergenz.py`). Exakt ist $f_j = \frac{j^2\pi}{2L^2}\sqrt{EI/\mu}$, beim Timoshenko-Stab ohne
-Drehträgheit geteilt durch $\sqrt{1 + (j\pi/L)^2\,\eta}$:
+den exakten Wert gehen. Die Tabelle zeigt einen Einfeldträger ($L = 5$ m, $EI_y = 10^4$ kNm², $\mu = 0{,}25$ t/m,
+Skript `dynamik_konvergenz.py`). Exakt ist $f_j = \frac{j^2\cdot\pi}{2\cdot L^2}\cdot\sqrt{EI_y/\mu}$, beim Timoshenko-Stab ohne
+Drehträgheit geteilt durch $\sqrt{1 + (j\cdot\pi/L)^2\cdot\eta}$:
 
 | Elemente | $f_1$ schubstarr | $f_2$ schubstarr | $f_3$ schubstarr | $f_3$, $\eta = 0{,}25$ m² |
 |:---:|:---:|:---:|:---:|:---:|
@@ -2356,7 +2356,7 @@ Drehträgheit geteilt durch $\sqrt{1 + (j\pi/L)^2\,\eta}$:
 | 8 | 0,00 % | +0,03 % | +0,13 % | +2,7 % |
 | exakt | 12,57 Hz | 50,27 Hz | 113,10 Hz | 82,30 Hz |
 
-**Faustregel:** Für die $j$-te Eigenform sollte ein Stab in mindestens $4\,j$ Elemente geteilt sein
+**Faustregel:** Für die $j$-te Eigenform sollte ein Stab in mindestens $4\cdot j$ Elemente geteilt sein
 (schubstarr). Bei ausgeprägter Schubverformung ist eine feinere Teilung nötig.
 
 ## Beteiligungsfaktoren und Erweiterungen
@@ -2390,7 +2390,7 @@ durchgeführt. Beide Optionen lassen sich kombinieren.
 Der Fachwerkstab hat an jedem Ende die Verschiebungen $u$ und $w$. Steif ist er nur in Längsrichtung:
 
 $$
-\mathbf{k} = \frac{E_t A}{L}
+\mathbf{k} = \frac{E_t\cdot A}{L}\cdot
 \begin{bmatrix} 1 & 0 & -1 & 0 \\ 0 & 0 & 0 & 0 \\ -1 & 0 & 1 & 0 \\ 0 & 0 & 0 & 0 \end{bmatrix}
 \quad \text{für } u_a, w_a, u_e, w_e .
 $$
@@ -2402,7 +2402,7 @@ Transformation entspricht Abschnitt 5.1 ohne den Drehfreiheitsgrad (Programm: `t
 
 Maßgebend ist die Längenänderung des Stabes aus den gesamten Knotenverschiebungen (einschließlich
 vorgegebener Knotenverformungen), ergänzt um eine Ersatzverlängerung $u_0$ aus Vorspannung
-($u_0 = \sigma_V L/E$) oder Spannschloss ($u_0 = \delta_s$):
+($u_0 = \sigma_V\cdot L/E$) oder Spannschloss ($u_0 = \delta_s$):
 
 $$
 \Delta L = u_e - u_a + u_0 .
@@ -2447,7 +2447,7 @@ Fachwerk mit
 
 $$
 \begin{aligned}
-N_{\text{Diag}} &= \sqrt{2}\,H = 141{,}4\ \mathrm{kN}, \\
+N_{\text{Diag}} &= \sqrt{2}\cdot H = 141{,}4\ \mathrm{kN}, \\
 N_{\text{Riegel}} = N_{\text{Stütze, rechts}} &= -100\ \mathrm{kN} .
 \end{aligned}
 $$
@@ -2549,7 +2549,7 @@ $\Pi_F = \tfrac{1}{2}\,c\,s^2 = \tfrac{1}{2}\,c\,\boldsymbol{\Delta}_{Stab}^T\,\
 Elementsteifigkeitsmatrix und zu den inneren Kräften:
 
 $$
-\mathbf{K}_F = c\,\mathbf{b}\,\mathbf{b}^T, \qquad \mathbf{F}_F = c\,s\,\mathbf{b} = F_F\,\mathbf{b} .
+\mathbf{K}_F = c\cdot\mathbf{b}\,\mathbf{b}^T, \qquad \mathbf{F}_F = c\cdot s\cdot\mathbf{b} = F_F\cdot\mathbf{b} .
 $$
 
 Nichtlinear tritt die Tangente $c_T$ an die Stelle von $c$ in $\mathbf{K}_F$, und $F_F(s)$ kommt aus der
@@ -2578,17 +2578,17 @@ negatives, z. B. bei Stahlbeton mit unterschiedlicher Bewehrung oben und unten. 
 $\chi = +1$ am Stabanfang und $\chi = -1$ am Stabende ist
 
 $$
-s_K = \chi\,s, \qquad F_F = \chi\,F_K(\chi\,s), \qquad c_T = \frac{dF_F}{ds} = F_K'(\chi\,s) .
+s_K = \chi\cdot s, \qquad F_F = \chi\cdot F_K(\chi\cdot s), \qquad c_T = \frac{dF_F}{ds} = F_K'(\chi\cdot s) .
 $$
 
 Die Tabelle „Federgelenke“ der Ausgabe zeigt genau diese Werte: $s_K$ als $s$ und $S_G$ als $F_F$.
 
-**Beispiel.** Ein Kragarm der Länge $L$ (Biegesteifigkeit $EI$) ist über eine Momentenfeder $c$ an der Einspannung
-angeschlossen und am freien Ende durch eine Querlast $P$ belastet. Das Moment an der Feder ist $M = -PL$, die Feder
-verdreht sich um $s = M/c$, das Stabende verschiebt sich zusätzlich um $|s|\,L$:
+**Beispiel.** Ein Kragarm der Länge $L$ (Biegesteifigkeit $EI_y$) ist über eine Momentenfeder $c$ an der Einspannung
+angeschlossen und am freien Ende durch eine Querlast $P$ belastet. Das Moment an der Feder ist $M = -P\cdot L$, die Feder
+verdreht sich um $s = M/c$, das Stabende verschiebt sich zusätzlich um $|s|\cdot L$:
 
 $$
-w_e = \frac{P L^3}{3EI} + \frac{P L^2}{c} .
+w_e = \frac{P\cdot L^3}{3\cdot EI_y} + \frac{P\cdot L^2}{c} .
 $$
 
 Das Skript `federgelenk_kontrolle_moment.py` (Anhang A) rechnet das mit Stabwinkel 30° und starrem Ende über die
@@ -2611,7 +2611,7 @@ mit eigenem Zustand (`federkennlinien.ts`). Seine wichtigsten Methoden sind `kra
 `bestaetigen(s)`. Der Unterschied zwischen Iterationsstand und bestätigtem Zustand ist in Abschnitt 15.5
 erklärt.
 
-**Linear.** $F = c\,s$, $c_T = c$, kein Zustand.
+**Linear.** $F = c\cdot s$, $c_T = c$, kein Zustand.
 
 **Elastisch-plastisch** (Bild 15.2 a). Parameter: Steifigkeit $c$, Fließgrenzen $F_{y+} > 0$ und $F_{y-} < 0$ (die
 symmetrische Feder ist der Sonderfall $F_{y-} = -F_{y+}$). Zustand ist die plastische Verformung $s_{pl}$. Zu einer
@@ -2619,7 +2619,7 @@ Verformung $s$ rechnet das Federgesetz vom zuletzt bestätigten $s_{pl,n}$ aus z
 Versuchskraft und projiziert sie, wenn nötig, auf die Fließgrenze zurück:
 
 $$
-F^{tr} = c\,(s - s_{pl,n}) , \qquad
+F^{tr} = c\cdot(s - s_{pl,n}) , \qquad
 \begin{cases}
 F = F_{y+},\ c_T = 0,\ s_{pl} = s - F_{y+}/c & \text{für } F^{tr} > F_{y+}, \\
 F = F_{y-},\ c_T = 0,\ s_{pl} = s - F_{y-}/c & \text{für } F^{tr} < F_{y-}, \\
@@ -2630,10 +2630,10 @@ $$
 Entlastet wird also mit der elastischen Steigung $c$, und es bleibt die Verformung $s_{pl}$ (Bild 15.2 a, blau).
 
 **M-N-Interaktion.** Bei Momentenfedern können beide Fließgrenzen von der Normalkraft $N$ im Stab am Gelenk
-abhängen: $F_{y\pm}(N) = \eta(N)\,F_{y\pm}$. Zur Wahl stehen
+abhängen: $F_{y\pm}(N) = \eta(N)\cdot F_{y\pm}$. Zur Wahl stehen
 
 - Rechteckquerschnitt: $\eta = 1 - (N/N_{pl})^2$,
-- I-Querschnitt (Näherung): $\eta = \min\{1;\ 1{,}11\,(1 - |N|/N_{pl})\}$,
+- I-Querschnitt (Näherung): $\eta = \min\{1;\ 1{,}11\cdot(1 - |N|/N_{pl})\}$,
 - ein Polygon $(N, \eta)$ nach Eingabe, z. B. für Stahlbeton.
 
 $N_{pl}$ wird für Zug und Druck getrennt angegeben, für $|N| \ge N_{pl}$ ist $\eta = 0$. Die Steigung $c$ bleibt.
@@ -2656,8 +2656,8 @@ Für die lineare Rechnung verwendet d2beam als $c$ die Sekante zum ersten Punkt 
 Versagen bleibt nach dem Bestätigen bestehen.
 
 **Starr bis zur Fließgrenze.** Eine Feder mit $c = \infty$ gibt es nicht. Für ein starr-plastisches Gelenk nimmst
-du ein großes, endliches $c$, z. B. $c = 10^4\,EI/L$. Die Nachrechnung `fliessgelenk.py` zeigt, dass schon
-$c = 10^3\,EI/L$ den Traglastfaktor exakt und die Zwischenzustände auf etwa 0,1 % genau trifft.
+du ein großes, endliches $c$, z. B. $c = 10^4\cdot EI_y/L$. Die Nachrechnung `fliessgelenk.py` zeigt, dass schon
+$c = 10^3\cdot EI_y/L$ den Traglastfaktor exakt und die Zwischenzustände auf etwa 0,1 % genau trifft.
 
 ## Nichtlineare Rechnung
 
@@ -2670,7 +2670,7 @@ $$
 $$
 
 $\mathbf{K}_T$ enthält von jedem Federgelenk $c_T\,\mathbf{b}\,\mathbf{b}^T$ und von jeder Knotenfeder $c_T$ auf der
-Diagonale. $\mathbf{R}_{int}$ enthält die inneren Kräfte der Stäbe und von jeder Feder $F_F(s)\,\mathbf{b}$ bzw.
+Diagonale. $\mathbf{R}_{int}$ enthält die inneren Kräfte der Stäbe und von jeder Feder $F_F(s)\cdot\mathbf{b}$ bzw.
 $F_F(s)$, jeweils über den Zuordnungsvektor `lm` eingebaut. Abgebrochen wird mit denselben Kriterien wie bei
 Theorie II. Ordnung (Abschnitt 11.3). Ist auch Theorie II. Ordnung gewählt, laufen die Iteration über die
 Normalkräfte und die Iteration über die Federn in derselben Schleife.
@@ -2689,7 +2689,7 @@ von $k$, die Verformungen und die bestätigten Zustände aller Federn. Die eigen
 dann gesteigert:
 
 $$
-\mathbf{R}(\lambda) = \mathbf{R}_{fest} + \lambda\,\mathbf{R}_{eigen} .
+\mathbf{R}(\lambda) = \mathbf{R}_{fest} + \lambda\cdot\mathbf{R}_{eigen} .
 $$
 
 $\mathbf{R}_{fest}$ ist die Gesamtlast am Ende der Ausgangskombination, $\mathbf{R}_{eigen}$ der Lastvektor der
@@ -2697,7 +2697,7 @@ eigenen Lastfälle mit ihren Faktoren. So werden z. B. erst die ständigen Laste
 Horizontallast gesteigert (Pushover). Zur Wahl stehen
 
 - **voll**: $\lambda = 1$ in einem oder in $n$ gleichen Schritten,
-- **steigern** (Laststeuerung): $\lambda = \Delta\lambda, 2\Delta\lambda, \ldots$ bis $\lambda_{max}$ oder bis
+- **steigern** (Laststeuerung): $\lambda = \Delta\lambda, 2\cdot\Delta\lambda, \ldots$ bis $\lambda_{max}$ oder bis
   zum Versagen,
 - **Wegsteuerung** und **zyklisch** (Abschnitte 15.7 und 15.8).
 
@@ -2713,19 +2713,19 @@ für die Gesamtlast $\mathbf{R}_{fest} + \mathbf{R}_{eigen}$. Sie bleibt über a
 
 ![Bild 15.3: Beidseitig eingespannter Träger mit Fließgelenken: a) Momentenlinien beim ersten Fließen und bei der Traglast, b) Last-Verformungs-Kurve](bilder/fliessgelenke){width=100%}
 
-**Beispiel.** Ein beidseitig eingespannter Träger (Länge $L$, Biegesteifigkeit $EI$, Fließmoment $M_{pl}$) mit
-elastisch-plastischen Momentenfedern an beiden Enden und in Feldmitte wird durch $q = \lambda\,M_{pl}/L^2$
-belastet (Bild 15.3, Skript `fliessgelenk.py`). Bis zum ersten Fließen ist das Einspannmoment $qL^2/12$, die
+**Beispiel.** Ein beidseitig eingespannter Träger (Länge $L$, Biegesteifigkeit $EI_y$, Fließmoment $M_{pl}$) mit
+elastisch-plastischen Momentenfedern an beiden Enden und in Feldmitte wird durch $q = \lambda\cdot M_{pl}/L^2$
+belastet (Bild 15.3, Skript `fliessgelenk.py`). Bis zum ersten Fließen ist das Einspannmoment $q\cdot L^2/12$, die
 Gelenke an den Enden fließen bei $\lambda = 12$. Danach trägt der Träger zusätzliche Last wie ein Einfeldträger,
 bis auch in Feldmitte $M_{pl}$ erreicht ist:
 
 $$
--M_{pl} + \frac{qL^2}{8} = M_{pl} \quad\Rightarrow\quad \lambda_u = 16 .
+-M_{pl} + \frac{q\cdot L^2}{8} = M_{pl} \quad\Rightarrow\quad \lambda_u = 16 .
 $$
 
-Die Durchbiegung in Feldmitte ist bis $\lambda = 12$ gleich $qL^4/(384\,EI) = \lambda\,M_{pl}L^2/(384\,EI)$, also
-$M_{pl}L^2/(32\,EI)$ beim ersten Fließen. Im zweiten Abschnitt kommt $5\,\Delta q\,L^4/(384\,EI)$ hinzu; bei
-$\lambda_u$ ist $w = M_{pl}L^2/(12\,EI)$. Danach bleibt $\lambda$ konstant, das System ist eine kinematische Kette.
+Die Durchbiegung in Feldmitte ist bis $\lambda = 12$ gleich $q\cdot L^4/(384\cdot EI_y) = \lambda\cdot M_{pl}\cdot L^2/(384\cdot EI_y)$, also
+$M_{pl}\cdot L^2/(32\cdot EI_y)$ beim ersten Fließen. Im zweiten Abschnitt kommt $5\cdot\Delta q\cdot L^4/(384\cdot EI_y)$ hinzu; bei
+$\lambda_u$ ist $w = M_{pl}\cdot L^2/(12\cdot EI_y)$. Danach bleibt $\lambda$ konstant, das System ist eine kinematische Kette.
 
 ## Wegsteuerung
 
@@ -2741,7 +2741,7 @@ $$
 \begin{bmatrix} \mathbf{R}(\lambda) - \mathbf{R}_{int}(\mathbf{u}) \\ u_{Ziel} - u_k \end{bmatrix} .
 $$
 
-Die erste Zeile ist die Newton-Gleichung, bei der sich jetzt auch die Last um $\delta\lambda\,\mathbf{R}_{eigen}$
+Die erste Zeile ist die Newton-Gleichung, bei der sich jetzt auch die Last um $\delta\lambda\cdot\mathbf{R}_{eigen}$
 ändern darf. Die zweite Zeile verlangt, dass die Kontrollverschiebung nach dem Schritt den Zielwert hat. Das
 erweiterte System wird mit dem Gauß-Verfahren mit Pivotsuche gelöst. Es bleibt regulär, auch wenn $\mathbf{K}_T$
 singulär ist, solange sich der Kontrollknoten im Mechanismus bewegt. Damit lassen sich Plateaus und fallende Äste
@@ -2758,14 +2758,14 @@ Bei Polygon-Kennlinien kann eingestellt werden, wie die Feder entlastet wird:
 - **Masing** (Bild 15.4 a): Nach einer Umkehr im Punkt $(s_r, F_r)$ folgt die Feder der um den Faktor 2
   vergrößerten Erstbelastungskurve $F_R$ (dem Rückgrat) [11]:
   $$
-  F = F_r + 2\,F_R\!\left(\frac{s - s_r}{2}\right) .
+  F = F_r + 2\cdot F_R\!\left(\frac{s - s_r}{2}\right) .
   $$
   Erreicht ein Ast den Umkehrpunkt, an dem der vorige Ast begann, ist die innere Schleife geschlossen, und die Feder
   folgt wieder dem älteren Ast. Hinter der bisher größten Verformung geht es auf dem Rückgrat weiter. Ein
   elastisch-plastisches Polygon ergibt genau die Schleife der elastisch-plastischen Feder.
 - **Takeda** (vereinfacht, Bild 15.4 b), für Stahlbeton: Entlastung geradlinig mit der abgeminderten Steifigkeit
   $$
-  k_u = k_0 \left(\frac{s_y}{s_{max}}\right)^{\alpha}
+  k_u = k_0\cdot\left(\frac{s_y}{s_{max}}\right)^{\alpha}
   $$
   bis $F = 0$ ($s_y$: Verformung des ersten Polygonpunkts mit $F \ne 0$ auf dieser Seite, $k_0$: Sekante zu
   diesem Punkt, $s_{max}$: bisher größte Verformung auf dieser Seite, $\alpha$ standardmäßig 0,4) [12]. Danach
@@ -2787,12 +2787,12 @@ Kapitel 13 behandelt die freie, ungedämpfte Schwingung. Für einen Zeitverlauf 
 
 $$
 \mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{C}\,\dot{\mathbf{u}} + \mathbf{K}\,\mathbf{u}
-= \mathbf{P}\,f(t) - \mathbf{M}\,\mathbf{r}_x\,a_{gx}(t) - \mathbf{M}\,\mathbf{r}_z\,a_{gz}(t) .
+= \mathbf{P}\cdot f(t) - \mathbf{M}\,\mathbf{r}_x\cdot a_{gx}(t) - \mathbf{M}\,\mathbf{r}_z\cdot a_{gz}(t) .
 $$
 
 - $\mathbf{M}$, $\mathbf{K}$: Massen- und Steifigkeitsmatrix wie in Kapitel 13 (Theorie I. Ordnung; Federn
   mit ihrer Anfangssteifigkeit $c$).
-- $\mathbf{P}\,f(t)$: **Kraftanregung**, ein Lastfall $\mathbf{P}$ mal einer Zeitfunktion $f(t)$ (Sprung,
+- $\mathbf{P}\cdot f(t)$: **Kraftanregung**, ein Lastfall $\mathbf{P}$ mal einer Zeitfunktion $f(t)$ (Sprung,
   Rechteck, Halbsinus, Sinus oder Tabelle).
 - $a_{gx}(t)$, $a_{gz}(t)$: **Bodenbeschleunigung** (Aufzeichnung aus einer Datei, auch im PEER-Format, oder
   Generator). $\mathbf{u}$ ist dann die Bewegung **relativ zum Boden**.
@@ -2815,7 +2815,7 @@ Mit den Eigenformen $\boldsymbol{\phi}_j$ und Kreisfrequenzen $\omega_j$ aus Kap
 Summe über die gewählten $n$ Eigenformen angesetzt:
 
 $$
-\mathbf{u}(t) = \sum_{j=1}^{n} \boldsymbol{\phi}_j\,q_j(t) .
+\mathbf{u}(t) = \sum_{j=1}^{n} \boldsymbol{\phi}_j\cdot q_j(t) .
 $$
 
 Weil die Eigenformen bezüglich $\mathbf{M}$ und $\mathbf{K}$ orthogonal sind
@@ -2823,9 +2823,9 @@ Weil die Eigenformen bezüglich $\mathbf{M}$ und $\mathbf{K}$ orthogonal sind
 Multiplikation mit $\boldsymbol{\phi}_j^T$ in $n$ unabhängige Einmassenschwinger:
 
 $$
-\ddot q_j + 2\,\xi_j\,\omega_j\,\dot q_j + \omega_j^2\,q_j = p_j(t), \qquad
-p_j(t) = \frac{1}{m_j}\,\boldsymbol{\phi}_j^T
-\left( \mathbf{P}\,f(t) - \mathbf{M}\,\mathbf{r}_x\,a_{gx}(t) - \mathbf{M}\,\mathbf{r}_z\,a_{gz}(t) \right) ,
+\ddot q_j + 2\cdot\xi_j\cdot\omega_j\cdot\dot q_j + \omega_j^2\cdot q_j = p_j(t), \qquad
+p_j(t) = \frac{1}{m_j}\cdot\boldsymbol{\phi}_j^T
+\left( \mathbf{P}\cdot f(t) - \mathbf{M}\,\mathbf{r}_x\cdot a_{gx}(t) - \mathbf{M}\,\mathbf{r}_z\cdot a_{gz}(t) \right) ,
 $$
 
 mit der **generalisierten Masse** $m_j = \boldsymbol{\phi}_j^T\mathbf{M}\boldsymbol{\phi}_j$ und dem
@@ -2838,7 +2838,7 @@ Verdrehungen) gleich $+1$ ist. $m_j$ wird in jedem Fall selbst ausgerechnet. Die
 Schnittgrößen hängen von der Normierung nicht ab, $m_j$, $\Gamma_j$ und die gezeichneten Eigenformen schon.
 
 **Beteiligungsfaktoren und effektive Massen.** Für die Bodenbeschleunigung in $x$-Richtung ist
-$p_j = -\Gamma_{x,j}\,a_{gx}(t)$ mit dem Beteiligungsfaktor und der effektiven Masse
+$p_j = -\Gamma_{x,j}\cdot a_{gx}(t)$ mit dem Beteiligungsfaktor und der effektiven Masse
 
 $$
 \Gamma_{x,j} = \frac{\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x}{m_j}, \qquad
@@ -2852,17 +2852,17 @@ Eigenformen summiert ergibt $m_{eff,x,j}$ die **erreichbare Masse**
 $(\mathbf{M}\,\mathbf{r}_x)^T\,\mathbf{M}_{ff}^{-1}\,(\mathbf{M}\,\mathbf{r}_x)$ (mit $\mathbf{M}\,\mathbf{r}_x$ wie oben). Sie ist
 etwas kleiner als die Gesamtmasse, weil ein Teil der Stabmasse an den Lagern unmittelbar mit dem Boden geht, und
 nähert sich ihr mit feinerer Teilung. Beim Einfeldträger mit der Masse $mL$ ist die effektive Masse der ersten
-Biegeeigenform genau $8/\pi^2\,mL = 0{,}811\,mL$; d2beam trifft das schon mit einem Element Schichtenstab 4 oder acht
+Biegeeigenform genau $8/\pi^2\cdot m\cdot L = 0{,}811\cdot m\cdot L$; d2beam trifft das schon mit einem Element Schichtenstab 4 oder acht
 Timoshenko-Elementen. Bleibt die Summe der gewählten Eigenformen unter 90 % der Gesamtmasse, gibt es einen Hinweis,
 dass Eigenformen fehlen; ist schon die erreichbare Masse kleiner als 90 %, helfen mehr Eigenformen nicht, dann
 heißt der Hinweis, die Stäbe feiner zu teilen.
 
 **Dämpfung.** Der Dämpfungsgrad ist für alle Eigenformen gleich (Voreinstellung 5 %), als Liste je Eigenform
-angegeben oder aus der Rayleigh-Dämpfung $\mathbf{C} = a_0\,\mathbf{M} + a_1\,\mathbf{K}$ umgerechnet (in der App
+angegeben oder aus der Rayleigh-Dämpfung $\mathbf{C} = a_0\cdot\mathbf{M} + a_1\cdot\mathbf{K}$ umgerechnet (in der App
 heißen die Beiwerte $\alpha$ und $\beta$):
 
 $$
-\xi_j = \frac{a_0}{2\,\omega_j} + \frac{a_1\,\omega_j}{2} .
+\xi_j = \frac{a_0}{2\cdot\omega_j} + \frac{a_1\cdot\omega_j}{2} .
 $$
 
 **Anfangswerte.** Beim **Ausschwingen** wird ein Lastfall statisch gerechnet, $\mathbf{u}_0 = \mathbf{K}^{-1}
@@ -2873,39 +2873,39 @@ $$
 q_j(0) = \frac{\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{u}_0}{m_j}, \qquad \dot q_j(0) = 0 .
 $$
 
-Weil $n$ Eigenformen $\mathbf{u}_0$ nur annähern, zeigt die Ausgabe, wie gut $\sum\boldsymbol{\phi}_j\,q_j(0)$ die
+Weil $n$ Eigenformen $\mathbf{u}_0$ nur annähern, zeigt die Ausgabe, wie gut $\sum\boldsymbol{\phi}_j\cdot q_j(0)$ die
 statische Verschiebung am Kontrollknoten trifft.
 
 ## Lösung nach Nigam-Jennings
 
-Die Anregung liegt nur zu den Zeitpunkten $t_i = i\,\Delta t$ vor. Zwischen zwei Zeitpunkten wird $p_j(t)$ linear
+Die Anregung liegt nur zu den Zeitpunkten $t_i = i\cdot\Delta t$ vor. Zwischen zwei Zeitpunkten wird $p_j(t)$ linear
 angenommen. Für eine lineare rechte Seite lässt sich der Einmassenschwinger **exakt** lösen (Nigam und Jennings
 [8], Koeffizienten auch bei Chopra [10]). Das ergibt eine Rekursion, die von $(q_i, \dot q_i)$ zu $(q_{i+1}, \dot q_{i+1})$ führt (Index $j$ der
 Eigenform weggelassen):
 
 $$
 \begin{aligned}
-q_{i+1} &= A\,q_i + B\,\dot q_i + C\,p_i + D\,p_{i+1}, \\
-\dot q_{i+1} &= A'\,q_i + B'\,\dot q_i + C'\,p_i + D'\,p_{i+1} .
+q_{i+1} &= A\cdot q_i + B\cdot\dot q_i + C\cdot p_i + D\cdot p_{i+1}, \\
+\dot q_{i+1} &= A'\cdot q_i + B'\cdot\dot q_i + C'\cdot p_i + D'\cdot p_{i+1} .
 \end{aligned}
 $$
 
-Mit den Abkürzungen $\omega_D = \omega\sqrt{1-\xi^2}$ (gedämpfte Kreisfrequenz), $e = \exp(-\xi\omega\Delta t)$,
-$\bar s = \sin\omega_D\Delta t$, $\bar c = \cos\omega_D\Delta t$ und $\bar\xi = \xi/\sqrt{1-\xi^2}$ sind die
+Mit den Abkürzungen $\omega_D = \omega\cdot\sqrt{1-\xi^2}$ (gedämpfte Kreisfrequenz), $e = \exp(-\xi\cdot\omega\cdot\Delta t)$,
+$\bar s = \sin(\omega_D\cdot\Delta t)$, $\bar c = \cos(\omega_D\cdot\Delta t)$ und $\bar\xi = \xi/\sqrt{1-\xi^2}$ sind die
 Koeffizienten
 
 $$
 \begin{aligned}
-A &= e\,(\bar\xi\,\bar s + \bar c), \qquad B = \frac{e\,\bar s}{\omega_D}, \\
-C &= \frac{1}{\omega^2}\left[\frac{2\xi}{\omega\Delta t}
- + e\left(\left(\frac{1-2\xi^2}{\omega_D\Delta t} - \bar\xi\right)\bar s
- - \left(1 + \frac{2\xi}{\omega\Delta t}\right)\bar c\right)\right], \\
-D &= \frac{1}{\omega^2}\left[1 - \frac{2\xi}{\omega\Delta t}
- + e\left(\frac{2\xi^2-1}{\omega_D\Delta t}\,\bar s + \frac{2\xi}{\omega\Delta t}\,\bar c\right)\right], \\
-A' &= -\frac{e\,\omega\,\bar s}{\sqrt{1-\xi^2}}, \qquad B' = e\,(\bar c - \bar\xi\,\bar s), \\
-C' &= \frac{1}{\omega^2}\left[-\frac{1}{\Delta t}
- + e\left(\left(\frac{\omega}{\sqrt{1-\xi^2}} + \frac{\bar\xi}{\Delta t}\right)\bar s + \frac{\bar c}{\Delta t}\right)\right], \qquad
-D' = \frac{1 - e\,(\bar\xi\,\bar s + \bar c)}{\omega^2\,\Delta t} .
+A &= e\cdot(\bar\xi\cdot\bar s + \bar c), \qquad B = \frac{e\cdot\bar s}{\omega_D}, \\
+C &= \frac{1}{\omega^2}\cdot\left[\frac{2\cdot\xi}{\omega\cdot\Delta t}
+ + e\cdot\left(\left(\frac{1-2\cdot\xi^2}{\omega_D\cdot\Delta t} - \bar\xi\right)\cdot\bar s
+ - \left(1 + \frac{2\cdot\xi}{\omega\cdot\Delta t}\right)\cdot\bar c\right)\right], \\
+D &= \frac{1}{\omega^2}\cdot\left[1 - \frac{2\cdot\xi}{\omega\cdot\Delta t}
+ + e\cdot\left(\frac{2\cdot\xi^2-1}{\omega_D\cdot\Delta t}\cdot\bar s + \frac{2\cdot\xi}{\omega\cdot\Delta t}\cdot\bar c\right)\right], \\
+A' &= -\frac{e\cdot\omega\cdot\bar s}{\sqrt{1-\xi^2}}, \qquad B' = e\cdot(\bar c - \bar\xi\cdot\bar s), \\
+C' &= \frac{1}{\omega^2}\cdot\left[-\frac{1}{\Delta t}
+ + e\cdot\left(\left(\frac{\omega}{\sqrt{1-\xi^2}} + \frac{\bar\xi}{\Delta t}\right)\cdot\bar s + \frac{\bar c}{\Delta t}\right)\right], \qquad
+D' = \frac{1 - e\cdot(\bar\xi\cdot\bar s + \bar c)}{\omega^2\cdot\Delta t} .
 \end{aligned}
 $$
 
@@ -2921,7 +2921,7 @@ Gespeichert werden nur die modalen Verläufe $q_j(t)$. Stabendgrößen und Lager
 $q_j = 1$ aus $\mathbf{K}\,\boldsymbol{\phi}_j$ berechnet (ohne Elementlasten) und dann überlagert, z. B.
 
 $$
-M(t) = M_{stat} + \sum_{j} M_j\,q_j(t) .
+M(t) = M_{stat} + \sum_{j} M_j\cdot q_j(t) .
 $$
 
 $M_{stat}$ ist ein wählbarer statischer **Ausgangszustand** (Lastfall oder Kombination, z. B. Eigengewicht), der in
@@ -2934,7 +2934,7 @@ Endwerte sind nicht gleichzeitig extrem. Im App-Test t28f ist z. B. an einer Ste
 lineare Interpolation der Extremwerte an den Stabenden ergäbe $1192{,}04$ kNm.
 
 Liegt die Bodenverschiebung $u_g(t)$ als Spalte der Aufzeichnung vor, zeigt d2beam auch die absolute Bewegung
-$\mathbf{u} + \mathbf{r}\,u_g$. Die Beschleunigung wird dafür nicht zweimal integriert.
+$\mathbf{u} + \mathbf{r}\cdot u_g$. Die Beschleunigung wird dafür nicht zweimal integriert.
 
 ## Nichtlinear: Fast Nonlinear Analysis
 
@@ -2944,7 +2944,7 @@ linear bis auf wenige Federn. Jede nichtlineare Feder $j$ mit der Verformung $s_
 Kraft $F_j(s_j)$ wird in einen linearen Teil mit der Anfangssteifigkeit $c_j$ und einen Rest zerlegt:
 
 $$
-F_j(s_j)\,\mathbf{b}_j = c_j\,s_j\,\mathbf{b}_j + r_j\,\mathbf{b}_j, \qquad r_j = F_j(s_j) - c_j\,s_j .
+F_j(s_j)\cdot\mathbf{b}_j = c_j\cdot s_j\cdot\mathbf{b}_j + r_j\cdot\mathbf{b}_j, \qquad r_j = F_j(s_j) - c_j\cdot s_j .
 $$
 
 Der lineare Teil steckt in der Steifigkeitsmatrix $\mathbf{K}_L$ (dieselbe wie im linearen Zeitverlauf), der Rest
@@ -2952,8 +2952,8 @@ $r_j$ wird als **Pseudokraft** auf die rechte Seite gebracht:
 
 $$
 \mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{C}\,\dot{\mathbf{u}} + \mathbf{K}_L\,\mathbf{u}
-= \mathbf{P}\,f(t) - \mathbf{M}\,\mathbf{r}_x\,a_{gx}(t) - \mathbf{M}\,\mathbf{r}_z\,a_{gz}(t)
-- \sum_j \mathbf{b}_j\,r_j(t) .
+= \mathbf{P}\cdot f(t) - \mathbf{M}\,\mathbf{r}_x\cdot a_{gx}(t) - \mathbf{M}\,\mathbf{r}_z\cdot a_{gz}(t)
+- \sum_j \mathbf{b}_j\cdot r_j(t) .
 $$
 
 Bleiben alle Federn elastisch, ist $r_j = 0$ und das Ergebnis gleich dem linearen.
@@ -2968,7 +2968,7 @@ ohne Masse werden quasistatisch behandelt.
 **Zeitschritt.** Mit Nigam-Jennings je Ansatzvektor $n$ ist die Koordinate am Ende des Schritts
 
 $$
-q_{n,i+1} = \hat a_n - d_n \sum_j G_{nj}\,r_j(s_{i+1}), \qquad G_{nj} = \mathbf{y}_n^T\,\mathbf{b}_j .
+q_{n,i+1} = \hat a_n - d_n\cdot\sum_j G_{nj}\cdot r_j(s_{i+1}), \qquad G_{nj} = \mathbf{y}_n^T\,\mathbf{b}_j .
 $$
 
 $\hat a_n$ enthält alles Bekannte (Werte am Schrittanfang und die äußere Anregung am Schrittende), $d_n$ ist der
@@ -2995,7 +2995,7 @@ Pseudokräfte beziehen sich auf den Unterschied dazu.
 abzüglich der am Ende elastisch gespeicherten:
 
 $$
-E_{hyst} = \int F\,ds - \frac{F_{Ende}^2 - F_0^2}{2\,c} .
+E_{hyst} = \int F\,ds - \frac{F_{Ende}^2 - F_0^2}{2\cdot c} .
 $$
 
 **Grenzen.** Theorie II. Ordnung gibt es im Zeitverlauf nicht. Starre Lager mit Ausfall bleiben im Zeitverlauf
@@ -3059,16 +3059,16 @@ Gleichgewicht wird aber (Theorie I. Ordnung) an den Sollknoten gebildet. Das Sta
 Knoten einen **Versatz** $\mathbf{e} = (e_x, e_z)$.
 
 Der Versatz wird wie ein starres Ende behandelt (Abschnitt 5.3), nur in beliebiger Richtung. Dreht sich der Knoten
-um $\Phi$ (entgegen dem Uhrzeigersinn), verschiebt sich das Stabende um $\Phi\,e_z$ in $x$ und um $-\Phi\,e_x$ in
+um $\Phi$ (entgegen dem Uhrzeigersinn), verschiebt sich das Stabende um $\Phi\,e_z$ in $x$ und um $-\Phi\cdot e_x$ in
 $z$. In lokaler Richtung des Stabes (Winkel $\alpha$, $c = \cos\alpha$, $s = \sin\alpha$) wird daraus
 
 $$
 \begin{bmatrix} u \\ w \\ \varphi \end{bmatrix}_{Stabende} =
-\begin{bmatrix} c & s & c\,e_z - s\,e_x \\ -s & c & -s\,e_z - c\,e_x \\ 0 & 0 & 1 \end{bmatrix}
+\begin{bmatrix} c & s & c\cdot e_z - s\cdot e_x \\ -s & c & -s\cdot e_z - c\cdot e_x \\ 0 & 0 & 1 \end{bmatrix}
 \begin{bmatrix} U \\ W \\ \Phi \end{bmatrix}_{Knoten} .
 $$
 
-Mit $\mathbf{e} = \ell_a\,(c, s)$ ist das genau die Matrix $\mathbf{S}_a\mathbf{T}_a$ aus Abschnitt 5.3 (dritte Spalte
+Mit $\mathbf{e} = \ell_a\cdot(c, s)$ ist das genau die Matrix $\mathbf{S}_a\mathbf{T}_a$ aus Abschnitt 5.3 (dritte Spalte
 $0$ und $-\ell_a$). In d2beam enthält $\mathbf{e}$ beides, starres Ende und Versatz; das Programm stellt die
 Transformation in `transformation_aufstellen` damit neu auf. Der Versatz ist abschaltbar (dann wird der Stab
 zwischen den Sollknoten eingebaut, nur spannungslos), z. B. zum Vergleich mit Programmen, die ihn nicht kennen.
@@ -3099,7 +3099,7 @@ Elementsteifigkeiten. Beim **Setzen** merkt sich die Feder die Verschiebung $u_{
 wo er gerade ist, nicht bei $u = 0$:
 
 $$
-F = c\,(u - u_{akt}) .
+F = c\cdot(u - u_{akt}) .
 $$
 
 Beim **Entfernen** wird die Feder abgeschaltet. Ihre Kraft fehlt in $\mathbf{R}_{int}$ und geht wie beim Ausbau
@@ -3108,17 +3108,17 @@ eines Stabes als Last auf das System.
 **Gelenke schließen und öffnen.** Der Gelenkfreiheitsgrad $\Delta_G$ (Abschnitt 5.4) bleibt erhalten. Ein
 geschlossenes Gelenk ist eine sehr steife lineare Feder zwischen $\Delta_G$ und dem Knoten, genau wie ein Federgelenk
 (Abschnitt 15.3) mit $s = \mathbf{b}^T\boldsymbol{\Delta}$. Ihre Steifigkeit ist $10^6$ mal die Steifigkeit des
-Stabendes in dieser Richtung (z. B. $4EI/L$). Spannungslos ist sie bei der Federverformung $s_{ref}$ beim Schließen:
+Stabendes in dieser Richtung (z. B. $4\cdot EI_y/L$). Spannungslos ist sie bei der Federverformung $s_{ref}$ beim Schließen:
 
 $$
-F = c\,(\mathbf{b}^T\boldsymbol{\Delta} - s_{ref}) .
+F = c\cdot(\mathbf{b}^T\boldsymbol{\Delta} - s_{ref}) .
 $$
 
 Beim Öffnen wird die Feder abgeschaltet, das Gelenkmoment wird über das Residuum zur Last.
 
 Bei diesen steifen Federn ist die Federkraft die Differenz großer Zahlen. Ihr Rundungsfehler (etwa
-$10^{-16}\,c\,|s|$) begrenzt, wie klein das Residuum werden kann. Die Kraftkonvergenz gilt deshalb als erreicht, wenn
-das Residuum unter $10^{-14}\sum c\,|s|$ liegt.
+$10^{-16}\cdot c\cdot|s|$) begrenzt, wie klein das Residuum werden kann. Die Kraftkonvergenz gilt deshalb als erreicht, wenn
+das Residuum unter $10^{-14}\cdot\sum c\cdot|s|$ liegt.
 
 ![Bild 17.1: Zweifeldträger aus zwei Einfeldträgern, das Gelenk über der Mittelstütze wird nach $B_1$ geschlossen](bilder/bauzustand_gelenk){width=90%}
 
@@ -3127,7 +3127,7 @@ $q = 10$ kN/m. In $B_2$ wird das Gelenk über der Mittelstütze geschlossen und 
 zweite Last wirkt am Zweifeldträger:
 
 $$
-M_B = 0 - \frac{q L^2}{8} = -45\ \mathrm{kNm}, \qquad B = 2 \cdot \frac{qL}{2} + \frac{5}{4}\,qL = 135\ \mathrm{kN} .
+M_B = 0 - \frac{q\cdot L^2}{8} = -45\ \mathrm{kNm}, \qquad B = 2 \cdot \frac{q\cdot L}{2} + \frac{5}{4}\cdot q\cdot L = 135\ \mathrm{kN} .
 $$
 
 Am fertigen Zweifeldträger in einem Zug wären es $M_B = -90$ kNm und $B = 150$ kN.
@@ -3174,26 +3174,26 @@ Beton verformt sich unter dauernder Spannung weiter (Kriechen) und verkürzt sic
 eine Spannung $\sigma$, die zum Betonalter $\tau$ aufgebracht wird, ist die Dehnung zur Zeit $t$
 
 $$
-\varepsilon(t) = \sigma\,J(t,\tau), \qquad J(t,\tau) = \frac{1}{E(\tau)} + \frac{\varphi(t,\tau)}{1{,}05\,E} .
+\varepsilon(t) = \sigma\cdot J(t,\tau), \qquad J(t,\tau) = \frac{1}{E(\tau)} + \frac{\varphi(t,\tau)}{1{,}05\cdot E} .
 $$
 
 $J$ heißt **Kriechfunktion**, $\varphi(t,\tau)$ ist die Kriechzahl. Nach EC 2 [13] ist sie auf den Tangentenmodul
-$E_c = 1{,}05\,E_{cm}$ bezogen; d2beam rechnet mit dem eingegebenen $E = E_{cm}$, deshalb steht $1{,}05$ im Nenner.
+$E_c = 1{,}05\cdot E_{cm}$ bezogen; d2beam rechnet mit dem eingegebenen $E = E_{cm}$, deshalb steht $1{,}05$ im Nenner.
 Ohne „$E(t)$“ ist $E(\tau) = E$.
 
 Ändert sich die Spannung, werden die Zuwächse $\Delta\sigma_i$ zu den Zeitpunkten $\tau_i$ überlagert (Prinzip von
 Boltzmann), dazu kommt das Schwinden:
 
 $$
-\varepsilon(t) = \sum_i \Delta\sigma_i\,J(t,\tau_i) + \varepsilon_{cs}(t) .
+\varepsilon(t) = \sum_i \Delta\sigma_i\cdot J(t,\tau_i) + \varepsilon_{cs}(t) .
 $$
 
-Für Stäbe gilt dasselbe mit den Schnittgrößen: Dehnung $N/(EA)$, Krümmung $M/(EI)$, Gleitung $V/(GA_s)$.
+Für Stäbe gilt dasselbe mit den Schnittgrößen: Dehnung $N/(EA)$, Krümmung $M/(EI_y)$, Gleitung $V/(GA_s)$.
 
 ## Kriechzahl und Schwindmaß nach EC 2
 
 Die Betonparameter stehen am Querschnitt: Festigkeitsklasse ($f_{ck}$, $f_{cm} = f_{ck} + 8$ N/mm²), Zementklasse
-(S, N, R), relative Luftfeuchte $RH$ in %, wirksame Dicke $h_0 = 2A_c/u$ in mm (beim Rechteck aus Breite und Höhe),
+(S, N, R), relative Luftfeuchte $RH$ in %, wirksame Dicke $h_0 = 2\cdot A_c/u$ in mm (beim Rechteck aus Breite und Höhe),
 Betonalter beim Einbau und Ende der Nachbehandlung $t_s$. Alle Zeiten sind Betonalter in Tagen. Der Einfluss der
 Temperatur (EC 2, B.10) ist nicht berücksichtigt.
 
@@ -3201,30 +3201,31 @@ Temperatur (EC 2, B.10) ist nicht berücksichtigt.
 
 $$
 \begin{aligned}
-\varphi(t,t_0) &= \varphi_{RH}\,\beta(f_{cm})\,\beta(t_0)\,\beta_c(t,t_0), \\
-\varphi_{RH} &= 1 + \frac{1 - RH/100}{0{,}1\,\sqrt[3]{h_0}} \quad (f_{cm} \le 35), \qquad
-\varphi_{RH} = \left(1 + \frac{1 - RH/100}{0{,}1\,\sqrt[3]{h_0}}\,\alpha_1\right)\alpha_2 \quad (f_{cm} > 35), \\
+\varphi(t,t_0) &= \varphi_{RH}\cdot\beta(f_{cm})\cdot\beta(t_0)\cdot\beta_c(t,t_0), \\
+\varphi_{RH} &= 1 + \frac{1 - RH/100}{0{,}1\cdot\sqrt[3]{h_0}} \quad (f_{cm} \le 35), \\
+\varphi_{RH} &= \left(1 + \frac{1 - RH/100}{0{,}1\cdot\sqrt[3]{h_0}}\cdot\alpha_1\right)\cdot\alpha_2 \quad (f_{cm} > 35), \\
 \beta(f_{cm}) &= \frac{16{,}8}{\sqrt{f_{cm}}}, \qquad
 \beta(t_0) = \frac{1}{0{,}1 + t_0^{0{,}2}}, \qquad
 \beta_c(t,t_0) = \left(\frac{t - t_0}{\beta_H + t - t_0}\right)^{0{,}3}, \\
-\beta_H &= 1{,}5\,\left(1 + (0{,}012\,RH)^{18}\right) h_0 + 250\,\alpha_3 \le 1500\,\alpha_3 ,
+\beta_H &= 1{,}5\cdot\left(1 + (0{,}012\cdot RH)^{18}\right)\cdot h_0 + 250\cdot\alpha_3 \le 1500\cdot\alpha_3 ,
 \end{aligned}
 $$
 
 mit $\alpha_1 = (35/f_{cm})^{0{,}7}$, $\alpha_2 = (35/f_{cm})^{0{,}2}$, $\alpha_3 = (35/f_{cm})^{0{,}5}$ (für
 $f_{cm} \le 35$ ist $\alpha_3 = 1$ zu setzen). Die Zementklasse geht über ein wirksames Belastungsalter ein:
-$t_0 \leftarrow t_0\,\big(9/(2 + t_0^{1{,}2}) + 1\big)^{\alpha} \ge 0{,}5$ mit $\alpha = -1$, $0$, $1$ für S, N, R.
+$t_0 \leftarrow t_0\cdot\big(9/(2 + t_0^{1{,}2}) + 1\big)^{\alpha} \ge 0{,}5$ mit $\alpha = -1$, $0$, $1$ für S, N, R.
 
 **Schwindmaß** (EC 2, 3.1.4 und Anhang B): $\varepsilon_{cs} = \varepsilon_{cd} + \varepsilon_{ca}$ aus
 Trocknungs- und autogenem Schwinden,
 
 $$
 \begin{aligned}
-\varepsilon_{cd}(t) &= \beta_{ds}(t,t_s)\,k_h\,\varepsilon_{cd,0}, \qquad
-\beta_{ds} = \frac{t - t_s}{(t - t_s) + 0{,}04\,\sqrt{h_0^3}}, \\
-\varepsilon_{cd,0} &= 0{,}85\left[(220 + 110\,\alpha_{ds1})\,\exp\!\left(-\alpha_{ds2}\,\frac{f_{cm}}{10}\right)\right]
-10^{-6}\;\beta_{RH}, \qquad \beta_{RH} = 1{,}55\left[1 - \left(\frac{RH}{100}\right)^3\right], \\
-\varepsilon_{ca}(t) &= \left(1 - e^{-0{,}2\sqrt{t}}\right)\cdot 2{,}5\,(f_{ck} - 10)\cdot 10^{-6} ,
+\varepsilon_{cd}(t) &= \beta_{ds}(t,t_s)\cdot k_h\cdot\varepsilon_{cd,0}, \qquad
+\beta_{ds} = \frac{t - t_s}{(t - t_s) + 0{,}04\cdot\sqrt{h_0^3}}, \\
+\varepsilon_{cd,0} &= 0{,}85\cdot\left[(220 + 110\cdot\alpha_{ds1})\cdot\exp\!\left(-\alpha_{ds2}\cdot\frac{f_{cm}}{10}\right)\right]
+\cdot 10^{-6}\cdot\beta_{RH}, \\
+\beta_{RH} &= 1{,}55\cdot\left[1 - \left(\frac{RH}{100}\right)^3\right], \\
+\varepsilon_{ca}(t) &= \left(1 - e^{-0{,}2\cdot\sqrt{t}}\right)\cdot 2{,}5\cdot(f_{ck} - 10)\cdot 10^{-6} ,
 \end{aligned}
 $$
 
@@ -3233,7 +3234,7 @@ mit $\alpha_{ds1} = 3$, $4$, $6$ und $\alpha_{ds2} = 0{,}13$, $0{,}12$, $0{,}11$
 $\beta_c = \beta_{ds} = 1$ und $\varepsilon_{ca}$ der Endwert.
 
 **E-Modul abhängig vom Alter** (Schalter $E(t)$, EC 2, 3.1.2):
-$E_{cm}(t) = \beta_{cc}(t)^{0{,}3}\,E_{cm}$ mit $\beta_{cc}(t) = \exp\!\big(s\,(1 - \sqrt{28/t})\big)$ und
+$E_{cm}(t) = \beta_{cc}(t)^{0{,}3}\cdot E_{cm}$ mit $\beta_{cc}(t) = \exp\!\big(s\cdot(1 - \sqrt{28/t})\big)$ und
 $s = 0{,}38$, $0{,}25$, $0{,}20$ für S, N, R.
 
 **Schwinden vor dem Einbau.** Bei Fertigteilen ist ein Teil des Schwindens schon vor dem Einbau abgelaufen. Mit
@@ -3251,9 +3252,9 @@ $\Delta\varphi_i = \big[\varphi(t_{n+1},\tau_i) - \varphi(t_n,\tau_i)\big]/1{,}0
 Vordehnung, Vorgleitung und Vorkrümmung
 
 $$
-\Delta\varepsilon_0 = \sum_i \frac{\Delta N_i}{EA}\,\Delta\varphi_i + \Delta\varepsilon_{cs}, \qquad
-\Delta\gamma_0 = \sum_i \frac{\Delta V_i}{GA_s}\,\Delta\varphi_i, \qquad
-\Delta\kappa_0 = \sum_i \frac{\Delta M_i}{EI}\,\Delta\varphi_i .
+\Delta\varepsilon_0 = \sum_i \frac{\Delta N_i}{EA}\cdot\Delta\varphi_i + \Delta\varepsilon_{cs}, \qquad
+\Delta\gamma_0 = \sum_i \frac{\Delta V_i}{GA_s}\cdot\Delta\varphi_i, \qquad
+\Delta\kappa_0 = \sum_i \frac{\Delta M_i}{EI_y}\cdot\Delta\varphi_i .
 $$
 
 Die Geschichte wird an drei Stellen je Abschnitt gespeichert (Anfang, Mitte, Ende; Abschnitte zwischen Einzellasten),
@@ -3279,23 +3280,23 @@ Auch der Zuwachs der Schnittgrößen **im** laufenden Schritt kriecht schon, son
 Schrittweite ab. d2beam setzt ihn ab der Schrittmitte an (Mittelpunktregel nach Bažant [14]) mit
 
 $$
-\varphi_h = \frac{\varphi\big(t_{n+1},\ \sqrt{t_n\,t_{n+1}}\big)}{1{,}05} .
+\varphi_h = \frac{\varphi\big(t_{n+1},\ \sqrt{t_n\cdot t_{n+1}}\big)}{1{,}05} .
 $$
 
 Sind $\mathbf{S}$ die Stabendkräfte am Ende und $\mathbf{S}_n$ am Anfang des Schritts, setzt sich die Verformung
 $\mathbf{e}$ des Stabes aus dem elastischen Anteil, den Vordehnungen und dem Kriechen des Zuwachses zusammen:
 
 $$
-\mathbf{e} = \mathbf{k}^{-1}(\mathbf{S} - \mathbf{r}) + \varphi_h\,\mathbf{k}^{-1}(\mathbf{S} - \mathbf{S}_n)
+\mathbf{e} = \mathbf{k}^{-1}(\mathbf{S} - \mathbf{r}) + \varphi_h\cdot\mathbf{k}^{-1}(\mathbf{S} - \mathbf{S}_n)
 \quad\Rightarrow\quad
-\mathbf{S} = \frac{\mathbf{k}\,\mathbf{e} + \mathbf{r} + \varphi_h\,\mathbf{S}_n}{1 + \varphi_h} .
+\mathbf{S} = \frac{\mathbf{k}\,\mathbf{e} + \mathbf{r} + \varphi_h\cdot\mathbf{S}_n}{1 + \varphi_h} .
 $$
 
 Der Stab wirkt im Schritt also mit dem **effektiven Modul** $E/(1 + \varphi_h)$; seine Tangentensteifigkeit ist
 $\mathbf{k}/(1 + \varphi_h)$. Gelöst wird in der normalen Newton-Iteration. Nach der Konvergenz geht der Zuwachs
-$\mathbf{S} - \mathbf{S}_n$ mit dem Alter $\sqrt{t_n t_{n+1}}$ in die Spannungsgeschichte ein, und sein Kriechen
-$\varphi_h\,(\mathbf{S} - \mathbf{S}_n)$ wird zu den Vordehnungen addiert. Mit $E(t)$ kommt
-$E/E(\sqrt{t_n t_{n+1}}) - 1$ zu $\varphi_h$ hinzu.
+$\mathbf{S} - \mathbf{S}_n$ mit dem Alter $\sqrt{t_n\cdot t_{n+1}}$ in die Spannungsgeschichte ein, und sein Kriechen
+$\varphi_h\cdot(\mathbf{S} - \mathbf{S}_n)$ wird zu den Vordehnungen addiert. Mit $E(t)$ kommt
+$E/E(\sqrt{t_n\cdot t_{n+1}}) - 1$ zu $\varphi_h$ hinzu.
 
 **Bettung kriecht nicht.** Bei einem gebetteten Stab gilt das alles nur für den Stab selbst. Die Bettung $k_0$ und
 die Schubbettung $k_1$ (Kapitel 10) gehören zum Boden, nicht zum Beton. Ihre Matrix $\mathbf{k}_B + \mathbf{k}_T$ steht
@@ -3303,7 +3304,7 @@ deshalb im Schritt ohne den Faktor $1/(1 + \varphi_h)$ in der Steifigkeit, und i
 $\mathbf{S}$ noch in die Spannungsgeschichte:
 
 $$
-\mathbf{F} = \frac{\mathbf{k}\,\mathbf{e} + \mathbf{r} + \varphi_h\,\mathbf{S}_n}{1 + \varphi_h}
+\mathbf{F} = \frac{\mathbf{k}\,\mathbf{e} + \mathbf{r} + \varphi_h\cdot\mathbf{S}_n}{1 + \varphi_h}
 + (\mathbf{k}_B + \mathbf{k}_T)\,\mathbf{e} ,
 $$
 
@@ -3337,7 +3338,7 @@ Die Ausgabe zeigt die Zeitschritte in der Tabelle der Laststeigerung und die Kon
 
 **Konstante Spannung** (App-Test t31a). Einfeldträger 9 m, $b/h = 25/40$ cm, C20/25, $RH = 50$ %,
 $h_0 = 153{,}8$ mm, Einzellast 30 kN in Feldmitte, belastet mit 10 Tagen, nach 50 Jahren. Bei konstanter Spannung
-gilt einfach $w(t) = w_0\,\big(1 + \varphi(t,t_0)/1{,}05\big)$:
+gilt einfach $w(t) = w_0\cdot\big(1 + \varphi(t,t_0)/1{,}05\big)$:
 
 $$
 w = 11{,}405 \cdot \left(1 + \frac{3{,}6144}{1{,}05}\right) = 50{,}66\ \mathrm{mm} .
@@ -3381,7 +3382,7 @@ Kombination gehören als die Werte an den Enden.
 ![Bild 19.1: Umhüllende der Momente eines Zweifeldträgers aus drei Kombinationen](bilder/umhuellende){width=95%}
 
 **Beispiel** (Bild 19.1). Zweifeldträger mit $2 \times 6$ m, ständige Last $g = 10$ kN/m und Nutzlast
-$q = 15$ kN/m, Kombinationen K1 ($1{,}35\,g + 1{,}5\,q$ in beiden Feldern), K2 (Nutzlast nur links), K3 (nur rechts).
+$q = 15$ kN/m, Kombinationen K1 ($1{,}35\cdot g + 1{,}5\cdot q$ in beiden Feldern), K2 (Nutzlast nur links), K3 (nur rechts).
 Das Stützmoment ist am größten, wenn beide Felder belastet sind:
 
 $$
@@ -3399,7 +3400,7 @@ Umhüllende einen Knick. Für zwei lineare Verläufe $f_1(x)$, $f_2(x)$ zwischen
 Schnittpunkt bei
 
 $$
-x^* = x_a + (x_e - x_a)\,\frac{f_1(x_a) - f_2(x_a)}{\big(f_1(x_a) - f_2(x_a)\big) - \big(f_1(x_e) - f_2(x_e)\big)} .
+x^* = x_a + (x_e - x_a)\cdot\frac{f_1(x_a) - f_2(x_a)}{\big(f_1(x_a) - f_2(x_a)\big) - \big(f_1(x_e) - f_2(x_e)\big)} .
 $$
 
 Diese Stellen werden eingefügt. Tabellen und PDF bleiben wie bei den einzelnen Kombinationen beim elastischen Teil.
@@ -3410,7 +3411,7 @@ Die Normalspannung am oberen und unteren Rand ist ($z_{so}$: Abstand des Schwerp
 Querschnittshöhe, $M$ positiv mit Zug unten)
 
 $$
-\sigma_o = \frac{N}{A} - \frac{M}{I_y}\,z_{so}, \qquad \sigma_u = \frac{N}{A} + \frac{M}{I_y}\,(h - z_{so}) .
+\sigma_o = \frac{N}{A} - \frac{M}{I_y}\cdot z_{so}, \qquad \sigma_u = \frac{N}{A} + \frac{M}{I_y}\cdot(h - z_{so}) .
 $$
 
 Die Umhüllende der Spannungen wird je Kombination aus deren $N$ und $M$ an derselben Stelle gebildet und erst dann
@@ -3431,9 +3432,9 @@ Extremwert hat, jeweils mit der maßgebenden Kombination.
 
 ## Wozu ein Schichtenstab?
 
-Bis hierher hatte jeder Stab einen Querschnitt mit festen Werten $A$, $I$ und $E$. Für Stahlbeton reicht das oft
+Bis hierher hatte jeder Stab einen Querschnitt mit festen Werten $A$, $I_y$ und $E$. Für Stahlbeton reicht das oft
 nicht: Der Querschnitt besteht aus Beton und Bewehrung, der Beton reißt auf Zug, und unter hoher Druckspannung ist
-er nicht mehr linear-elastisch. Der **Schichtenstab** rechnet deshalb nicht mit $EA$ und $EI$ als festen Zahlen.
+er nicht mehr linear-elastisch. Der **Schichtenstab** rechnet deshalb nicht mit $EA$ und $EI_y$ als festen Zahlen.
 Er zerlegt den Querschnitt in dünne Schichten, bestimmt in jeder Schicht die Dehnung und daraus mit dem
 Werkstoffgesetz die Spannung und summiert die Spannungen zu Normalkraft und Moment.
 
@@ -3464,7 +3465,7 @@ der Platte zum Steg eines Plattenbalkens, sind zwei Zeilen mit demselben $\bar z
 und der Höhe $\bar z_j$, gemessen von der Oberkante oder von der Unterkante. Jede Lage wirkt als Punktfläche in
 ihrer Höhe. Weil der Beton an dieser Stelle schon voll mitgezählt ist, rechnet d2beam mit der Differenz
 $\sigma_s - \sigma_c$ (Nettoquerschnitt). Bei linearem Material ergibt das die bekannten ideellen Werte mit
-$(E_s - E_c)\,A_s$. Mehrere Bewehrungssätze auf einem Stab überlagern sich, z. B. eine durchgehende
+$(E_s - E_c)\cdot A_s$. Mehrere Bewehrungssätze auf einem Stab überlagern sich, z. B. eine durchgehende
 Grundbewehrung und eine Zulage über der Stütze.
 
 **Bezugsachse.** Die Systemlinie des Stabes, auf der Knoten, Lager und Lasten liegen, ist die **Bezugsachse**. Ihr
@@ -3473,7 +3474,7 @@ legt d2beam die Bezugsachse in die **ideelle Schwerachse** aus Beton und der Bew
 durchläuft:
 
 $$
-\bar z_s = \frac{E_c \int \bar z\,dA + \sum_j (E_s - E_c)\,A_{s,j}\,\bar z_j}{E_c\,A + \sum_j (E_s - E_c)\,A_{s,j}} .
+\bar z_s = \frac{E_c\cdot\int \bar z\,dA + \sum_j (E_s - E_c)\cdot A_{s,j}\cdot\bar z_j}{E_c\cdot A + \sum_j (E_s - E_c)\cdot A_{s,j}} .
 $$
 
 Mit einem festen `offset` kannst du z. B. zwei übereinanderliegende Träger mit gemeinsamer Systemlinie oder einen
@@ -3482,50 +3483,50 @@ Rahmen mit Systemlinie an der Oberkante modellieren.
 **Kinematik und Schnittgrößen.** Beim Bernoulli-Balken ist die Dehnung linear über die Höhe:
 
 $$
-\varepsilon(x,z) = \varepsilon_0(x) + z\,\kappa(x), \qquad \varepsilon_0 = u', \qquad \kappa = -w'' .
+\varepsilon(x,z) = \varepsilon_{ref}(x) + z\cdot\kappa(x), \qquad \varepsilon_{ref} = u', \qquad \kappa = -w'' .
 $$
 
-$\varepsilon_0$ ist die Dehnung der Bezugsachse, $\kappa$ die Krümmung, $u$ die Längs- und $w$ die
+$\varepsilon_{ref}$ ist die Dehnung der Bezugsachse (Referenzachse), $\kappa$ die Krümmung, $u$ die Längs- und $w$ die
 Querverschiebung der Bezugsachse ($z$ nach unten). Normalkraft und Moment um die Bezugsachse sind
 
 $$
-N = \int_A \sigma\,dA, \qquad M = \int_A \sigma\,z\,dA .
+N = \int_A \sigma\,dA, \qquad M = \int_A \sigma\cdot z\,dA .
 $$
 
-Bei linearem Material mit $\sigma = E\,\varepsilon$ wird daraus
+Bei linearem Material mit $\sigma = E\cdot\varepsilon$ wird daraus
 
 $$
 \begin{bmatrix} N \\ M \end{bmatrix} =
-\begin{bmatrix} EA & ES \\ ES & EI \end{bmatrix}
-\begin{bmatrix} \varepsilon_0 \\ \kappa \end{bmatrix},
-\qquad EA = \int_A E\,dA, \quad ES = \int_A E\,z\,dA, \quad EI = \int_A E\,z^2\,dA ,
+\begin{bmatrix} EA & ES_y \\ ES_y & EI_y \end{bmatrix}
+\begin{bmatrix} \varepsilon_{ref} \\ \kappa \end{bmatrix},
+\qquad EA = \int_A E\,dA, \quad ES_y = \int_A E\cdot z\,dA, \quad EI_y = \int_A E\cdot z^2\,dA ,
 $$
 
-jeweils mit den Lagen als $(E_s - E_c)\,A_{s,j}$. $ES$ koppelt Normalkraft und Biegung. Es verschwindet nur, wenn
-die Bezugsachse in der ideellen Schwerachse liegt. Mit festem `offset` ist $ES \ne 0$: Dann erzeugt schon eine
+jeweils mit den Lagen als $(E_s - E_c)\cdot A_{s,j}$. $ES_y$ koppelt Normalkraft und Biegung. Es verschwindet nur, wenn
+die Bezugsachse in der ideellen Schwerachse liegt. Mit festem `offset` ist $ES_y \ne 0$: Dann erzeugt schon eine
 reine Längskraft eine Krümmung, und ein reines Moment dehnt die Bezugsachse.
 
 **Integration über die Höhe.** Zwischen zwei Polygonzeilen integriert d2beam mit der Simpsonregel
 
 $$
-\int_{z_1}^{z_2} f(z)\,dz \approx \frac{z_2 - z_1}{6} \Big( f(z_1) + 4\,f\big(\tfrac{z_1 + z_2}{2}\big) + f(z_2) \Big) .
+\int_{z_1}^{z_2} f(z)\,dz \approx \frac{z_2 - z_1}{6}\cdot\Big( f(z_1) + 4\cdot f\big(\tfrac{z_1 + z_2}{2}\big) + f(z_2) \Big) .
 $$
 
-Bei linearem Material ist der Integrand von $EI$ das Produkt aus der linearen Breite $b(z)$ und $z^2$, also ein
+Bei linearem Material ist der Integrand von $EI_y$ das Produkt aus der linearen Breite $b(z)$ und $z^2$, also ein
 Polynom 3. Grades, und die Simpsonregel ist exakt. Für nichtlineares Material teilt d2beam jede Schicht in
 Teilschichten von höchstens `dz_max` (Voreinstellung 5 cm) und zusätzlich an den Höhen, an denen die Dehnung einen
 Knick der Betonkennlinie erreicht (Rissdehnung, $\varepsilon = 0$, Bruchstauchung). So ist der Spannungsverlauf in
 jedem Stück glatt.
 
 **Temperatur.** Mit $T_o$ an der Oberkante und $T_u$ an der Unterkante ist die Temperatur linear über die Höhe. Die
-mechanische Dehnung einer Faser ist $\varepsilon - \alpha_T\,T(z)$, mit eigenem $\alpha_T$ für Beton und für jeden
+mechanische Dehnung einer Faser ist $\varepsilon - \alpha_T\cdot T(z)$, mit eigenem $\alpha_T$ für Beton und für jeden
 Bewehrungssatz. Die Schnittgrößen der behinderten Wärmedehnung
 
 $$
-N_T = \int_A E\,\alpha_T\,T\,dA, \qquad M_T = \int_A E\,\alpha_T\,T\,z\,dA
+N_T = \int_A E\cdot\alpha_T\cdot T\,dA, \qquad M_T = \int_A E\cdot\alpha_T\cdot T\cdot z\,dA
 $$
 
-(die Lagen wieder mit $E_s\alpha_s - E_c\alpha_c$) gehen in den Lastvektor (Abschnitt 20.6). Haben Beton und
+(die Lagen wieder mit $E_s\cdot\alpha_s - E_c\cdot\alpha_c$) gehen in den Lastvektor (Abschnitt 20.6). Haben Beton und
 Stahl verschiedene $\alpha_T$, erzeugt schon eine gleichmäßige Erwärmung Eigenspannungen zwischen Beton und
 Bewehrung.
 
@@ -3537,20 +3538,20 @@ eine Gerade zwischen den Werten an den Enden. Lagen mit Bezug von unten folgen d
 ## Kinematik des Elements: warum $w$ einen Grad höher ist als $u$
 
 Die Dehnung einer Schicht hängt an **einer** Ableitung von $u$ und an **zwei** Ableitungen von $w$. Damit
-$\varepsilon_0 = u'$ und $\kappa = -w''$ denselben Polynomgrad $p$ haben, muss $w$ einen Grad höher sein als $u$:
+$\varepsilon_{ref} = u'$ und $\kappa = -w''$ denselben Polynomgrad $p$ haben, muss $w$ einen Grad höher sein als $u$:
 
 $$
-u \text{ vom Grad } p + 1, \qquad w \text{ vom Grad } p + 2, \qquad \varepsilon_0,\ \kappa \text{ vom Grad } p .
+u \text{ vom Grad } p + 1, \qquad w \text{ vom Grad } p + 2, \qquad \varepsilon_{ref},\ \kappa \text{ vom Grad } p .
 $$
 
-Warum ist der gleiche Grad wichtig? Bei $ES \ne 0$ folgen $\varepsilon_0$ und $\kappa$ aus $N$ und $M$ gemeinsam:
+Warum ist der gleiche Grad wichtig? Bei $ES_y \ne 0$ folgen $\varepsilon_{ref}$ und $\kappa$ aus $N$ und $M$ gemeinsam:
 
 $$
-\varepsilon_0 = \frac{EI\,N - ES\,M}{EA\,EI - ES^2}, \qquad \kappa = \frac{EA\,M - ES\,N}{EA\,EI - ES^2} .
+\varepsilon_{ref} = \frac{EI_y\cdot N - ES_y\cdot M}{EA\cdot EI_y - ES_y^2}, \qquad \kappa = \frac{EA\cdot M - ES_y\cdot N}{EA\cdot EI_y - ES_y^2} .
 $$
 
-Unter einer Trapezlast ist $M$ kubisch und $N$ konstant. Dann sind **beide**, $\varepsilon_0$ und $\kappa$, kubisch.
-Ein Element, in dem $\varepsilon_0$ nur linear sein kann, würde hier falsch rechnen, obwohl $\kappa$ richtig wäre.
+Unter einer Trapezlast ist $M$ kubisch und $N$ konstant. Dann sind **beide**, $\varepsilon_{ref}$ und $\kappa$, kubisch.
+Ein Element, in dem $\varepsilon_{ref}$ nur linear sein kann, würde hier falsch rechnen, obwohl $\kappa$ richtig wäre.
 
 ## Ansatzfunktionen und Blasen
 
@@ -3577,8 +3578,8 @@ Mit der bezogenen Koordinate $\xi = x/L$ ($L$ Länge des elastischen Elements) s
 linear (Bild 20.2 a) und für $w$ die kubischen Hermite-Funktionen (Bild 20.3 a), wie beim Bernoulli-Balken:
 
 $$
-h_1 = 1 - 3\xi^2 + 2\xi^3, \quad h_2 = \xi - 2\xi^2 + \xi^3, \quad
-h_3 = 3\xi^2 - 2\xi^3, \quad h_4 = -\xi^2 + \xi^3 .
+h_1 = 1 - 3\cdot\xi^2 + 2\cdot\xi^3, \quad h_2 = \xi - 2\cdot\xi^2 + \xi^3, \quad
+h_3 = 3\cdot\xi^2 - 2\cdot\xi^3, \quad h_4 = -\xi^2 + \xi^3 .
 $$
 
 $h_1$ und $h_3$ gehören zu den Durchbiegungen $w_1$ und $w_2$ (Wert 1 am eigenen Ende, Neigung null an beiden
@@ -3590,15 +3591,16 @@ Enden). $h_2$ und $h_4$ gehören zu den Verdrehungen (Wert null an beiden Enden,
 Die Blasen sind
 
 $$
-\text{für } u: \quad \xi\,(1-\xi)\,(2\xi - 1)^j, \quad j = 0 \ldots p-1 ,
-\qquad
-\text{für } w: \quad \xi^2(1-\xi)^2\,(2\xi - 1)^j, \quad j = 0 \ldots p-2 .
+\begin{aligned}
+&\text{für } u: \quad \xi\cdot(1-\xi)\cdot(2\cdot\xi - 1)^j, & j &= 0 \ldots p-1 , \\
+&\text{für } w: \quad \xi^2\cdot(1-\xi)^2\cdot(2\cdot\xi - 1)^j, & j &= 0 \ldots p-2 .
+\end{aligned}
 $$
 
-- Der Faktor $\xi(1-\xi)$ ist an beiden Enden null. Das macht aus jeder Funktion eine Blase für $u$.
-- Der Faktor $\xi^2(1-\xi)^2$ ist an beiden Enden null **und** hat dort die Neigung null (doppelte Nullstelle). Das
+- Der Faktor $\xi\cdot(1-\xi)$ ist an beiden Enden null. Das macht aus jeder Funktion eine Blase für $u$.
+- Der Faktor $\xi^2\cdot(1-\xi)^2$ ist an beiden Enden null **und** hat dort die Neigung null (doppelte Nullstelle). Das
   macht aus jeder Funktion eine Blase für $w$.
-- Der Faktor $(2\xi - 1)^j$ läuft von $-1$ am Anfang über $0$ in der Mitte bis $+1$ am Ende. Er erhöht mit jedem
+- Der Faktor $(2\cdot\xi - 1)^j$ läuft von $-1$ am Anfang über $0$ in der Mitte bis $+1$ am Ende. Er erhöht mit jedem
   $j$ den Grad um eins. Bei geradem $j$ ist die Blase symmetrisch zur Mitte, bei ungeradem $j$ antisymmetrisch
   (Bild 20.2 b und 20.3 b).
 
@@ -3609,11 +3611,11 @@ $$
 Zusammen lauten die Ansätze
 
 $$
-u(\xi) = (1-\xi)\,u_1 + \xi\,u_2 + \sum_{j=0}^{p-1} a_{j+1}\;\xi(1-\xi)(2\xi-1)^j ,
+u(\xi) = (1-\xi)\cdot u_1 + \xi\cdot u_2 + \sum_{j=0}^{p-1} a_{j+1}\cdot\xi\cdot(1-\xi)\cdot(2\cdot\xi-1)^j ,
 $$
 
 $$
-w(\xi) = h_1\,w_1 - L\,h_2\,\varphi_1 + h_3\,w_2 - L\,h_4\,\varphi_2 + \sum_{j=0}^{p-2} b_{j+1}\;\xi^2(1-\xi)^2(2\xi-1)^j .
+w(\xi) = h_1\cdot w_1 - L\cdot h_2\cdot\varphi_1 + h_3\cdot w_2 - L\cdot h_4\cdot\varphi_2 + \sum_{j=0}^{p-2} b_{j+1}\cdot\xi^2\cdot(1-\xi)^2\cdot(2\cdot\xi-1)^j .
 $$
 
 $a_k$ und $b_k$ sind die inneren Freiheitsgrade (Amplituden der Blasen). Der Vektor der Elementfreiheitsgrade ist
@@ -3622,12 +3624,12 @@ $$
 \mathbf{d} = \big[\,u_1,\ w_1,\ \varphi_1,\ u_2,\ w_2,\ \varphi_2,\ a_1 \ldots a_p,\ b_1 \ldots b_{p-1}\,\big]^T .
 $$
 
-| Stabtyp | $u$ | $w$ | $\varepsilon_0$, $\kappa$ | Freiheits­grade (innen) | exakt bei linearem Material und konstantem Querschnitt für |
+| Stabtyp | $u$ | $w$ | $\varepsilon_{ref}$, $\kappa$ | Freiheits­grade (innen) | exakt bei linearem Material und konstantem Querschnitt für |
 |:-----------------------|:----:|:----:|:--------------:|:-----------:|:----------------------------------------|
 | Schichtenstab 1 | $\xi^2$ | $\xi^3$ | linear | 7 (1) | Knotenlasten, konstante Längslast $n$ |
 | Schichtenstab 2 | $\xi^3$ | $\xi^4$ | quadratisch | 9 (3) | konstante Querlast $q$, trapezförmige Längslast $n$ |
 | Schichtenstab 3 | $\xi^4$ | $\xi^5$ | kubisch | 11 (5) | trapezförmige Querlast $q$ und Längslast $n$ |
-| Schichtenstab 4 | $\xi^5$ | $\xi^6$ | $\xi^4$ | 13 (7) | quadratische Querlast $q$, kubische Längslast $n$ |
+| Schichtenstab 4 | $\xi^5$ | $\xi^6$ | quartisch | 13 (7) | quadratische Querlast $q$, kubische Längslast $n$ |
 
 Die Ansätze sind **hierarchisch**: Schichtenstab $p+1$ enthält alle Funktionen von Schichtenstab $p$ und dazu eine
 Blase für $u$ und eine für $w$. Ein höherer Stabtyp kann also nie schlechter rechnen als ein niedrigerer.
@@ -3637,7 +3639,7 @@ Blase für $u$ und eine für $w$. Ein höherer Stabtyp kann also nie schlechter 
 Die Lösung eines Stabes setzt sich immer aus zwei Teilen zusammen:
 
 1. dem Anteil aus den Verschiebungen und Verdrehungen der Stabenden, bei unbelastetem Stab. Beim Bernoulli-Balken
-   mit konstantem $EI$ ist das ein Polynom 3. Grades, also genau der Raum der Hermite-Funktionen,
+   mit konstantem $EI_y$ ist das ein Polynom 3. Grades, also genau der Raum der Hermite-Funktionen,
 2. dem Anteil aus den Lasten **bei festgehaltenen Enden**. Er ist an beiden Enden null und hat dort die Neigung
    null, er ist also selbst eine Blase.
 
@@ -3648,43 +3650,43 @@ Beim Schichtenstab übernehmen das die Blasen. Bild 20.4 zeigt es am Träger unt
   Biegelinie ist
 
   $$
-  w = \frac{q L^4}{24\,EI}\;\xi^2(1-\xi)^2 ,
+  w = \frac{q\cdot L^4}{24\cdot EI_y}\cdot\xi^2\cdot(1-\xi)^2 ,
   $$
 
   also genau die erste Blase für $w$ ($j = 0$). Schichtenstab 2 trifft sie exakt. Schichtenstab 1 hat keine Blase
   für $w$ und liefert im Element $w = 0$.
-- **Gelenkig gelagert** (b): Die Enden verdrehen sich um $\varphi = \mp q L^3/(24\,EI)$. Der Hermite-Anteil ist
-  $\frac{qL^4}{24 EI}\,\xi(1-\xi)$ mit $4/384\;qL^4/EI$ in Feldmitte. Dazu kommt **dieselbe** Blase wie in a mit
-  $1/384\;qL^4/EI$. Zusammen ergibt das die exakte Durchbiegung $5/384\;qL^4/EI$.
+- **Gelenkig gelagert** (b): Die Enden verdrehen sich um $\varphi = \mp q\cdot L^3/(24\cdot EI_y)$. Der Hermite-Anteil ist
+  $\frac{q\cdot L^4}{24\cdot EI_y}\cdot\xi\cdot(1-\xi)$ mit $4/384\cdot q\cdot L^4/EI_y$ in Feldmitte. Dazu kommt **dieselbe** Blase wie in a mit
+  $1/384\cdot q\cdot L^4/EI_y$. Zusammen ergibt das die exakte Durchbiegung $5/384\cdot q\cdot L^4/EI_y$.
 
 ![Bild 20.4: Biegelinie eines Elements unter Gleichstreckenlast als Summe aus Hermite-Anteil (Endverformungen) und Blase (Verformung bei festgehaltenen Enden)](bilder/blase_beispiel){width=100%}
 
 Für $u$ gilt dasselbe: Ein Stab mit konstanter Längslast $n$, der an beiden Enden längs gehalten ist, hat die
-Verschiebung $u = \frac{n L^2}{2\,EA}\,\xi(1-\xi)$, die erste Blase für $u$. Schon Schichtenstab 1 rechnet sie
+Verschiebung $u = \frac{n\cdot L^2}{2\cdot EA}\cdot\xi\cdot(1-\xi)$, die erste Blase für $u$. Schon Schichtenstab 1 rechnet sie
 exakt.
 
 **Was bei zu niedrigem Grad passiert.** Mit einem Element und Gleichstreckenlast liefert Schichtenstab 1 am
-gelenkig gelagerten Träger nur den Hermite-Anteil: $w = 1/96\;qL^4/EI$ statt $5/384$ in Feldmitte (80 %), und das
-Moment aus der zweiten Ableitung des Ansatzes wäre konstant $qL^2/12$ statt $qL^2/8$ in Feldmitte. Die
+gelenkig gelagerten Träger nur den Hermite-Anteil: $w = 1/96\cdot q\cdot L^4/EI_y$ statt $5/384$ in Feldmitte (80 %), und das
+Moment aus der zweiten Ableitung des Ansatzes wäre konstant $q\cdot L^2/12$ statt $q\cdot L^2/8$ in Feldmitte. Die
 Knotenverdrehungen sind trotzdem exakt, und die Zustandslinien von $N$, $V$ und $M$, die d2beam aus dem
 Gleichgewicht mit den Stabendkräften bestimmt (Abschnitt 20.7), stimmen ebenfalls. Unter der Dreieckslast
-$q\,\xi$ ist die Durchbiegung bei $L/4$ mit Schichtenstab 1, 2 und 3 das 0,85-, 1,016- und 1,000-Fache des exakten
-Werts $109/24576\;qL^4/EI$ (Skript `schichtenstab_ansatz.py`).
+$q\cdot\xi$ ist die Durchbiegung bei $L/4$ mit Schichtenstab 1, 2 und 3 das 0,85-, 1,016- und 1,000-Fache des exakten
+Werts $109/24576\cdot q\cdot L^4/EI_y$ (Skript `schichtenstab_ansatz.py`).
 
 **Blasen und Endfreiheitsgrade sind entkoppelt.** Bei konstantem Querschnitt und Bezugsachse in der ideellen
-Schwerachse ($ES = 0$) sind alle Einträge der Steifigkeitsmatrix zwischen Blasen und Endfreiheitsgraden null. Für
+Schwerachse ($ES_y = 0$) sind alle Einträge der Steifigkeitsmatrix zwischen Blasen und Endfreiheitsgraden null. Für
 Schichtenstab 1 ist
 
 $$
 \mathbf{k} =
 \begin{bmatrix}
 \frac{EA}{L} & 0 & 0 & -\frac{EA}{L} & 0 & 0 & 0 \\
-0 & \frac{12EI}{L^3} & -\frac{6EI}{L^2} & 0 & -\frac{12EI}{L^3} & -\frac{6EI}{L^2} & 0 \\
-0 & -\frac{6EI}{L^2} & \frac{4EI}{L} & 0 & \frac{6EI}{L^2} & \frac{2EI}{L} & 0 \\
+0 & \frac{12\cdot EI_y}{L^3} & -\frac{6\cdot EI_y}{L^2} & 0 & -\frac{12\cdot EI_y}{L^3} & -\frac{6\cdot EI_y}{L^2} & 0 \\
+0 & -\frac{6\cdot EI_y}{L^2} & \frac{4\cdot EI_y}{L} & 0 & \frac{6\cdot EI_y}{L^2} & \frac{2\cdot EI_y}{L} & 0 \\
 -\frac{EA}{L} & 0 & 0 & \frac{EA}{L} & 0 & 0 & 0 \\
-0 & -\frac{12EI}{L^3} & \frac{6EI}{L^2} & 0 & \frac{12EI}{L^3} & \frac{6EI}{L^2} & 0 \\
-0 & -\frac{6EI}{L^2} & \frac{2EI}{L} & 0 & \frac{6EI}{L^2} & \frac{4EI}{L} & 0 \\
-0 & 0 & 0 & 0 & 0 & 0 & \frac{EA}{3L}
+0 & -\frac{12\cdot EI_y}{L^3} & \frac{6\cdot EI_y}{L^2} & 0 & \frac{12\cdot EI_y}{L^3} & \frac{6\cdot EI_y}{L^2} & 0 \\
+0 & -\frac{6\cdot EI_y}{L^2} & \frac{2\cdot EI_y}{L} & 0 & \frac{6\cdot EI_y}{L^2} & \frac{4\cdot EI_y}{L} & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & \frac{EA}{3\cdot L}
 \end{bmatrix} .
 $$
 
@@ -3692,7 +3694,7 @@ Der obere Block ist die bekannte Matrix des Bernoulli-Balkens. Der Grund: Die Ab
 Element das Integral null (sie beginnt und endet bei null), und die Ableitungen der Endfunktionen sind dort, wo sie
 mit ihr multipliziert werden, konstant bzw. linear. Für dich heißt das: Unter reinen Knotenlasten bleiben die
 Blasen null, und der Schichtenstab rechnet wie der Bernoulli-Balken. Die Blasen werden nur von Lasten im Feld
-angeregt. Mit $ES \ne 0$, mit Voute oder mit nichtlinearem Material koppeln sie, dann rechnet d2beam beides
+angeregt. Mit $ES_y \ne 0$, mit Voute oder mit nichtlinearem Material koppeln sie, dann rechnet d2beam beides
 zusammen.
 
 ### Innere Freiheitsgrade im Gesamtsystem
@@ -3706,17 +3708,17 @@ konsistent, und die Verformungen im Feld lassen sich direkt aus den Ansätzen au
 
 ## Numerische Integration entlang des Stabes
 
-Die Steifigkeit wird entlang des Stabes numerisch integriert, weil sich bei nichtlinearem Material $EA$, $ES$ und
-$EI$ von Punkt zu Punkt ändern. In den Stabeigenschaften wählst du unter **Integration entlang des Stabes** das
+Die Steifigkeit wird entlang des Stabes numerisch integriert, weil sich bei nichtlinearem Material $EA$, $ES_y$ und
+$EI_y$ von Punkt zu Punkt ändern. In den Stabeigenschaften wählst du unter **Integration entlang des Stabes** das
 Verfahren und die Zahl der Punkte $n$:
 
-- **Gauss** integriert Polynome bis zum Grad $2n - 1$ exakt. Die Punkte liegen im Inneren.
-- **Lobatto** integriert Polynome bis zum Grad $2n - 3$ exakt. Zwei Punkte liegen an den Stabenden. Das ist bei
+- **Gauss** integriert Polynome bis zum Grad $2\cdot n - 1$ exakt. Die Punkte liegen im Inneren.
+- **Lobatto** integriert Polynome bis zum Grad $2\cdot n - 3$ exakt. Zwei Punkte liegen an den Stabenden. Das ist bei
   nichtlinearem Material nützlich, weil am Stabende oft das größte Moment und damit der stärkste Riss liegt.
 
 ![Bild 20.5: Integrationspunkte für Schichtenstab 3; die Größe der Punkte zeigt das Gewicht](bilder/int_punkte){width=85%}
 
-Bei konstantem Querschnitt und linearem Material hat der Integrand von $\mathbf{k}$ den Grad $2p$. Daraus folgt die
+Bei konstantem Querschnitt und linearem Material hat der Integrand von $\mathbf{k}$ den Grad $2\cdot p$. Daraus folgt die
 Mindestzahl der Punkte:
 
 | Stabtyp | Grad des Integranden | Gauss mindestens | Lobatto mindestens |
@@ -3726,7 +3728,7 @@ Mindestzahl der Punkte:
 | Schichtenstab 3 | 6 | 4 | 5 |
 | Schichtenstab 4 | 8 | 5 | 6 |
 
-Bei einer Voute ist $EI \sim b\,h^3$ bis zu vier Grade höher, d2beam empfiehlt dann zwei Punkte mehr. Voreingestellt
+Bei einer Voute ist $EI_y \sim b\cdot h^3$ bis zu vier Grade höher, d2beam empfiehlt dann zwei Punkte mehr. Voreingestellt
 ist Lobatto mit der Mindestzahl. Nimmst du weniger Punkte, erscheint ein Hinweis. Bei nichtlinearem Material
 erfassen mehr Punkte die Rissbereiche feiner. Lastvektor, Massenmatrix, Bettung und geometrische Matrix
 integriert d2beam immer mit 8 Gauss-Punkten (exakt bis Grad 15).
@@ -3737,7 +3739,7 @@ integriert d2beam immer mit 8 Gauss-Punkten (exakt bis Grad 15).
 Funktion $k$ zur anderen Verschiebung gehört) sind Dehnung und Krümmung
 
 $$
-\varepsilon_0 = \mathbf{b}_u^T\,\mathbf{d}, \quad b_{u,k} = \frac{1}{L}\,\frac{dN_{u,k}}{d\xi},
+\varepsilon_{ref} = \mathbf{b}_u^T\,\mathbf{d}, \quad b_{u,k} = \frac{1}{L}\,\frac{dN_{u,k}}{d\xi},
 \qquad
 \kappa = \mathbf{b}_\kappa^T\,\mathbf{d}, \quad b_{\kappa,k} = -\frac{1}{L^2}\,\frac{d^2N_{w,k}}{d\xi^2} ,
 $$
@@ -3747,12 +3749,12 @@ und die Elementsteifigkeitsmatrix ist
 $$
 \mathbf{k} = \int_0^L
 \begin{bmatrix} \mathbf{b}_u & \mathbf{b}_\kappa \end{bmatrix}
-\begin{bmatrix} EA & ES \\ ES & EI \end{bmatrix}
+\begin{bmatrix} EA & ES_y \\ ES_y & EI_y \end{bmatrix}
 \begin{bmatrix} \mathbf{b}_u^T \\ \mathbf{b}_\kappa^T \end{bmatrix} dx
-\approx \sum_g w_g\,L\; \big( \ldots \big)_{\xi_g} .
+\approx \sum_g w_g\cdot L\cdot \big( \ldots \big)_{\xi_g} .
 $$
 
-$EA$, $ES$ und $EI$ kommen in jedem Integrationspunkt $\xi_g$ aus der Integration über die Schichten. Bei linearem
+$EA$, $ES_y$ und $EI_y$ kommen in jedem Integrationspunkt $\xi_g$ aus der Integration über die Schichten. Bei linearem
 Material sind sie im spannungslosen Zustand berechnet, bei nichtlinearem Material sind es die Tangenten im
 aktuellen Zustand (Abschnitt 20.10).
 
@@ -3764,13 +3766,13 @@ konstant, und die exakte Lösung bleibt ein Polynom.
 Teilelements, gilt
 
 $$
-f_k = \int_0^L \big( N_{u,k}\,p_x + N_{w,k}\,p_z \big)\,dx ,
+f_k = \int_0^L \big( N_{u,k}\cdot p_x + N_{w,k}\cdot p_z \big)\,dx ,
 $$
 
 für die Temperatur
 
 $$
-f_k = \int_0^L \big( b_{u,k}\,N_T + b_{\kappa,k}\,M_T \big)\,dx .
+f_k = \int_0^L \big( b_{u,k}\cdot N_T + b_{\kappa,k}\cdot M_T \big)\,dx .
 $$
 
 Die Lasten wirken auch auf die Blasen. Gerade dort entsteht der Anteil bei festgehaltenen Enden aus
@@ -3784,7 +3786,7 @@ Gleichgewicht mit den Stabendkräften und den Lasten (Kapitel 9). Sie sind damit
 zu grob ist. Die Verformungen $u$, $w$ und $\varphi$ kommen dagegen aus den Ansatzfunktionen mit den Endwerten
 **und** den Amplituden der Blasen.
 
-**Spannungen.** Zu $N$ und $M$ an einer Stelle $x$ sucht d2beam $\varepsilon_0$ und $\kappa$ so, dass der
+**Spannungen.** Zu $N$ und $M$ an einer Stelle $x$ sucht d2beam $\varepsilon_{ref}$ und $\kappa$ so, dass der
 Querschnitt genau diese Schnittgrößen liefert (Newton am Querschnitt). Bei linearem Material ist das eine
 $2 \times 2$-Gleichung, bei nichtlinearem Material eine Iteration. Daraus folgen die Spannungen im Beton an jeder
 Polygonzeile und in jeder Lage. Im Bedienfeld **Zustand II (gerissen)** kannst du die Spannungen der linearen
@@ -3795,14 +3797,14 @@ aber gerissener Querschnitt.
 die Längskraft aller Fasern oberhalb der Höhe $z$, dann ist
 
 $$
-\tau(z)\,b(z) = -\frac{\partial F(x,z)}{\partial x} .
+\tau(z)\cdot b(z) = -\frac{\partial F(x,z)}{\partial x} .
 $$
 
-Im ungerissenen Zustand ist das das bekannte $\tau = V S/(I\,b)$. Im gerissenen Zustand folgt es von selbst der
+Im ungerissenen Zustand ist das das bekannte $\tau = V\cdot S_y/(I_y\cdot b)$. Im gerissenen Zustand folgt es von selbst der
 verschobenen Nulllinie: In der gerissenen Zugzone ändert sich $F$ nur über die Stahlkraft, $\tau$ ist dort bis zur
-Bewehrung etwa $V/(b\,z)$. d2beam bildet $\partial F/\partial x$ als Differenzenquotient. An den Stellen
+Bewehrung etwa $V/(b\cdot z)$. d2beam bildet $\partial F/\partial x$ als Differenzenquotient. An den Stellen
 $x - \delta$, $x$ und $x + \delta$ wird jeweils der Querschnitt für die linear fortgesetzten Schnittgrößen
-$N + \Delta x\,N'$ und $M + \Delta x\,V$ gelöst. Aus $\sigma_x$ und $\tau$ ergeben sich die Hauptspannungen
+$N + \Delta x\cdot N'$ und $M + \Delta x\cdot V$ gelöst. Aus $\sigma_x$ und $\tau$ ergeben sich die Hauptspannungen
 $\sigma_1$, $\sigma_2$ und ihre Richtung. Die Grafik **Hauptspannungen, Risse** zeigt einen Rissstrich senkrecht zu
 $\sigma_1$, wo $\sigma_1 \ge f_{ctm}$ ist. Mit **Zustand II** zeigt sie dort, wo der Beton schon durch Biegung
 gerissen ist, den Biegeriss senkrecht zur Stabachse. Die Hauptspannungen sind eine Anzeige: Sie wirken nicht auf die Steifigkeit zurück, und
@@ -3816,30 +3818,30 @@ d2beam kennt zwei Arten.
 Normalkraft $N$ des Teilelements aus dem vorigen Iterationsschritt korrigiert:
 
 $$
-\mathbf{k} = \mathbf{k}_0 + N\,\mathbf{G}, \qquad \mathbf{G} = \int_0^L \mathbf{b}_w\,\mathbf{b}_w^T\,dx,
+\mathbf{k} = \mathbf{k}_0 + N\cdot\mathbf{G}, \qquad \mathbf{G} = \int_0^L \mathbf{b}_w\,\mathbf{b}_w^T\,dx,
 \qquad w' = \mathbf{b}_w^T\,\mathbf{d} .
 $$
 
 $\mathbf{G}$ läuft über **alle** Ansatzfunktionen für $w$, auch über die Blasen. Druck ist negativ, eine
 Druckkraft macht den Stab also weicher. Zugkräfte versteifen wie beim Timoshenko-Stab nicht. Mit der Option
 P-Δ enthält $\mathbf{G}$ nur die Sehnendrehung. Die Knickeigenwerte folgen aus Kapitel 12 mit
-$\mathbf{K}_G = -N\,\mathbf{G}$ über alle Freiheitsgrade. Ersatzimperfektionen wirken als Ersatzlast
-$N\,\mathbf{G}\,\mathbf{d}_0$. Die parabelförmige Stabvorverformung liegt dabei schon im Raum der Hermite-Funktionen.
+$\mathbf{K}_G = -N\cdot\mathbf{G}$ über alle Freiheitsgrade. Ersatzimperfektionen wirken als Ersatzlast
+$N\cdot\mathbf{G}\,\mathbf{d}_0$. Die parabelförmige Stabvorverformung liegt dabei schon im Raum der Hermite-Funktionen.
 
 **Art B, von Kármán (nichtlineares Material).** Mit nichtlinearem Material rechnet d2beam geometrisch nichtlinear
 mit der Dehnung
 
 $$
-\varepsilon_0 = u' + w_0'\,w' + \tfrac12\,w'^2 ,
+\varepsilon_{ref} = u' + w_0'\cdot w' + \tfrac12\cdot w'^2 ,
 $$
 
 $w_0$ ist die Vorverformung (Schiefstellung und Stabvorverformung). Die Normalkraft $N(x)$ darf sich dabei entlang
 des Stabes ändern, und Zug versteift, wie es aus der Dehnung folgt. Die Tangente enthält den Anteil
-$\int N(x)\,\mathbf{b}_w\mathbf{b}_w^T\,dx$. Für $\alpha_{cr}$ im erreichten Zustand löst d2beam
+$\int N(x)\cdot\mathbf{b}_w\,\mathbf{b}_w^T\,dx$. Für $\alpha_{cr}$ im erreichten Zustand löst d2beam
 
 $$
-\big(\mathbf{K}_{T,0} - \alpha_{cr}\,\mathbf{K}_G\big)\,\boldsymbol\phi = \mathbf{0}, \qquad
-\mathbf{K}_G = -\int_0^L N(x)\,\mathbf{b}_w\,\mathbf{b}_w^T\,dx ,
+\big(\mathbf{K}_{T,0} - \alpha_{cr}\cdot\mathbf{K}_G\big)\,\boldsymbol\phi = \mathbf{0}, \qquad
+\mathbf{K}_G = -\int_0^L N(x)\cdot\mathbf{b}_w\,\mathbf{b}_w^T\,dx ,
 $$
 
 mit der Tangente $\mathbf{K}_{T,0}$ ohne diesen Anteil. Bei linearem Material und kleinen Verformungen ist das
@@ -3852,12 +3854,12 @@ Die konsistente Massenmatrix kommt aus dem Bruttoquerschnitt des Betons mit der 
 $g = 10\ \mathrm{m/s^2}$, und läuft über alle Ansatzfunktionen:
 
 $$
-m_{ab} = \int_0^L \rho\,\Big( A\,(N_{u,a}N_{u,b} + N_{w,a}N_{w,b}) + I\,N_{w,a}'N_{w,b}' - S\,(N_{u,a}N_{w,b}' + N_{w,a}'N_{u,b}) \Big)\,dx .
+m_{ab} = \int_0^L \rho\cdot\Big( A\cdot(N_{u,a}\cdot N_{u,b} + N_{w,a}\cdot N_{w,b}) + I_y\cdot N_{w,a}'\cdot N_{w,b}' - S_y\cdot(N_{u,a}\cdot N_{w,b}' + N_{w,a}'\cdot N_{u,b}) \Big)\,dx .
 $$
 
-$A$, $S$ und $I$ sind Fläche, statisches Moment und Trägheitsmoment des Bruttoquerschnitts um die Bezugsachse. Die
-Glieder mit $I$ und $S$ (Drehträgheit aus $u(z) = u_0 - z\,w'$) rechnet d2beam nur mit der Option
-**Drehträgheit der Querschnitte**. Liegt die Bezugsachse nicht im Schwerpunkt, koppelt $-\rho S$ Längs- und
+$A$, $S_y$ und $I_y$ sind Fläche, statisches Moment und Trägheitsmoment des Bruttoquerschnitts um die Bezugsachse. Die
+Glieder mit $I_y$ und $S_y$ (Drehträgheit aus $u(z) = u_0 - z\cdot w'$) rechnet d2beam nur mit der Option
+**Drehträgheit der Querschnitte**. Liegt die Bezugsachse nicht im Schwerpunkt, koppelt $-\rho\cdot S_y$ Längs- und
 Biegeschwingung.
 
 Bei der Bodenbeschleunigung (Kapitel 16) bewegt sich das ganze Bauwerk als starrer Körper. Diese Bewegung
@@ -3873,10 +3875,10 @@ Werte kommen aus der Festigkeitsklasse des Schichtenquerschnitts und der Stahlso
 (Mittel- bzw. charakteristische Werte, ohne Teilsicherheitsbeiwerte).
 
 **Beton auf Druck** nach EC 2, 3.1.5, mit $\eta = \varepsilon_c/\varepsilon_{c1}$ und
-$k = 1{,}05\,E_{cm}\,\varepsilon_{c1}/f_{cm}$ (Stauchung und Spannung hier als Beträge):
+$k = 1{,}05\cdot E_{cm}\cdot\varepsilon_{c1}/f_{cm}$ (Stauchung und Spannung hier als Beträge):
 
 $$
-\frac{\sigma_c}{f_{cm}} = \frac{k\,\eta - \eta^2}{1 + (k - 2)\,\eta}, \qquad 0 \le \varepsilon_c \le \varepsilon_{cu1} .
+\frac{\sigma_c}{f_{cm}} = \frac{k\cdot\eta - \eta^2}{1 + (k - 2)\cdot\eta}, \qquad 0 \le \varepsilon_c \le \varepsilon_{cu1} .
 $$
 
 Jenseits von $\varepsilon_{cu1}$ trägt die Faser nicht mehr, d2beam meldet Druckversagen.
@@ -3886,7 +3888,7 @@ gibt bewusst keinen abfallenden Ast: Die Mitwirkung des Betons zwischen den Riss
 Bewehrung (unten), so wird sie genau einmal gezählt. Ohne Betonklasse (freie Werte) hat der Beton keine
 Zugfestigkeit und ist auf Druck linear.
 
-**Betonstahl** bilinear: $E_s$ bis $f_{yk}$, dann Verfestigung bis $k\,f_{yk}$ bei $\varepsilon_{uk}$, für Zug und
+**Betonstahl** bilinear: $E_s$ bis $f_{yk}$, dann Verfestigung bis $k\cdot f_{yk}$ bei $\varepsilon_{uk}$, für Zug und
 Druck gleich.
 
 ![Bild 20.6: Kennlinien: a) Beton nach EC 2 (Zugast überhöht), b) Betonstahl bilinear und mit Zuggurt](bilder/schicht_material){width=100%}
@@ -3895,8 +3897,8 @@ Druck gleich.
 
 Reißt der Beton in der Höhe einer Lage, rechnet die Lage mit dem **Zuggurtmodell** (Marti u. a.). Zwischen zwei
 Rissen im Abstand $s_r$ gibt der Stahl über den Verbund Kraft an den Beton ab (Bild 20.7). Die Verbundspannung ist
-starr-plastisch: $\tau_{b0} = 2 f_{ctm}$, solange der Stahl elastisch ist, und $\tau_{b1} = f_{ctm}$, wenn er fließt.
-Damit fällt die Stahlspannung vom Wert $\sigma_{sr}$ im Riss linear mit der Steigung $4\tau_b/\varnothing$ zur
+starr-plastisch: $\tau_{b0} = 2\cdot f_{ctm}$, solange der Stahl elastisch ist, und $\tau_{b1} = f_{ctm}$, wenn er fließt.
+Damit fällt die Stahlspannung vom Wert $\sigma_{sr}$ im Riss linear mit der Steigung $4\cdot\tau_b/\varnothing$ zur
 Mitte hin ab.
 
 ![Bild 20.7: Zuggurt zwischen zwei Rissen: Stahlspannung mit dem Höchstwert im Riss, mittlere Stahldehnung und Betonspannung](bilder/zuggurt){width=85%}
@@ -3905,24 +3907,24 @@ Für die Kinematik zählt die **mittlere** Stahldehnung $\varepsilon_{sm}$, für
 Spannung $\sigma_{sr}$. Solange der Stahl elastisch ist, gilt
 
 $$
-\varepsilon_{sm} = \frac{\sigma_{sr}}{E_s} - \frac{\tau_{b0}\,s_r}{E_s\,\varnothing} .
+\varepsilon_{sm} = \frac{\sigma_{sr}}{E_s} - \frac{\tau_{b0}\cdot s_r}{E_s\cdot\varnothing} .
 $$
 
 Die Kennlinie der Lage ist also gegenüber dem blanken Stahl nach links verschoben, der Querschnitt wird steifer
 (Bild 20.6 b). Fließt der Stahl im Riss schon, während er zwischen den Rissen noch elastisch ist, mittelt d2beam
-über beide Bereiche. Für $\varepsilon_{sm}$ über dem Wert bei $k f_{yk}$ reißt die Lage.
+über beide Bereiche. Für $\varepsilon_{sm}$ über dem Wert bei $k\cdot f_{yk}$ reißt die Lage.
 
 Der Rissabstand ist
 
 $$
-s_r = \lambda\,s_{r0}, \qquad s_{r0} = \frac{\varnothing\,(1 - \rho)}{4\,\rho}, \qquad \rho = \frac{A_s}{A_{c,wirk}} ,
+s_r = \lambda\cdot s_{r0}, \qquad s_{r0} = \frac{\varnothing\cdot(1 - \rho)}{4\cdot\rho}, \qquad \rho = \frac{A_s}{A_{c,wirk}} ,
 $$
 
 mit $\lambda$ zwischen 0,5 und 1 (Voreinstellung 2/3, im Schichtenquerschnitt einstellbar). $A_{c,wirk}$ ist der
-Streifen der Höhe $h_{c,eff} = \min(2{,}5\,(h - d),\ h/2)$ am näheren Rand, aber nur so weit, wie der Beton dort
+Streifen der Höhe $h_{c,eff} = \min(2{,}5\cdot(h - d),\ h/2)$ am näheren Rand, aber nur so weit, wie der Beton dort
 gerissen ist. Alle Lagen im selben Streifen tragen gemeinsam. Die Rissbreite ist
-$w_r = s_r\,(\varepsilon_{sm} - \varepsilon_{cm})$ mit der mittleren Betondehnung
-$\varepsilon_{cm} = \tau_{b0}\,s_r\,\rho/\big(\varnothing\,(1-\rho)\,E_{cm}\big)$. Im Spannungsschnitt siehst du je
+$w_r = s_r\cdot(\varepsilon_{sm} - \varepsilon_{cm})$ mit der mittleren Betondehnung
+$\varepsilon_{cm} = \tau_{b0}\cdot s_r\cdot\rho/\big(\varnothing\cdot(1-\rho)\cdot E_{cm}\big)$. Im Spannungsschnitt siehst du je
 Lage $\sigma_{sr}$, $s_r$ und $w_r$. Ohne Durchmesser der Lage oder ohne Betonklasse rechnet die Lage auch im
 gerissenen Beton mit blankem Stahl.
 
@@ -3937,15 +3939,15 @@ ein Lastschritt konvergiert, wird der neue Stand bestätigt.
 
 ### Normalkraft im gerissenen Querschnitt: gemischte Formulierung
 
-Im reinen Weggrößenelement kommt $\varepsilon_0 = u'$ aus dem Ansatz, und im Integrationspunkt ist
+Im reinen Weggrößenelement kommt $\varepsilon_{ref} = u'$ aus dem Ansatz, und im Integrationspunkt ist
 
 $$
-N(x) = EA_t(x)\,\varepsilon_0(x) + ES_t(x)\,\kappa(x)
+N(x) = EA_t(x)\cdot\varepsilon_{ref}(x) + ES_{y,t}(x)\cdot\kappa(x)
 $$
 
-mit den Tangenten $EA_t$, $ES_t$ des Querschnitts. Reißt der Querschnitt, wandert die Nulllinie weit von der
-Bezugsachse weg, $ES_t$ wird groß und ändert sich mit der Risstiefe von Punkt zu Punkt. Damit z. B. in einem
-Biegeträger $N = 0$ bleibt, müsste $\varepsilon_0 = -ES_t\,\kappa/EA_t$ sein, eine gebrochen rationale Funktion, die
+mit den Tangenten $EA_t$, $ES_{y,t}$ des Querschnitts. Reißt der Querschnitt, wandert die Nulllinie weit von der
+Bezugsachse weg, $ES_{y,t}$ wird groß und ändert sich mit der Risstiefe von Punkt zu Punkt. Damit z. B. in einem
+Biegeträger $N = 0$ bleibt, müsste $\varepsilon_{ref} = -ES_{y,t}\cdot\kappa/EA_t$ sein, eine gebrochen rationale Funktion, die
 kein Polynomansatz für $u$ darstellen kann. Der Rest erscheint als Fehler in $N$ von der Größenordnung der
 Stahlzugkraft, und der Querschnitt rechnet mit einer falschen Risstiefe.
 
@@ -3953,35 +3955,35 @@ d2beam verwendet deshalb voreingestellt eine **gemischte Formulierung**. Die Nor
 Grad $p$ (Legendre-Polynome $P_i$):
 
 $$
-N(x) = \sum_i n_i\,P_i(x) .
+N(x) = \sum_i n_i\cdot P_i(x) .
 $$
 
-In jedem Integrationspunkt folgt $\varepsilon_0$ aus der Bedingung, dass der Querschnitt zu $\varepsilon_0$ und
+In jedem Integrationspunkt folgt $\varepsilon_{ref}$ aus der Bedingung, dass der Querschnitt zu $\varepsilon_{ref}$ und
 $\kappa = -w''$ genau die Normalkraft $N(x)$ liefert. Die Verträglichkeit mit $u$ gilt im Mittel,
 
 $$
-\int_0^L P_i\,\big(u' - \varepsilon_0\big)\,dx = 0 .
+\int_0^L P_i\cdot\big(u' - \varepsilon_{ref}\big)\,dx = 0 .
 $$
 
-Mit der Querschnittstangente $k_{11} = EA_t$, $k_{12} = ES_t$, $k_{22} = EI_t$ ist linearisiert
+Mit der Querschnittstangente $k_{11} = EA_t$, $k_{12} = ES_{y,t}$, $k_{22} = EI_{y,t}$ ist linearisiert
 
 $$
-d\varepsilon_0 = \frac{dN - k_{12}\,d\kappa}{k_{11}}, \qquad
-dM = \frac{k_{12}}{k_{11}}\,dN + \bar k_{22}\,d\kappa, \qquad \bar k_{22} = k_{22} - \frac{k_{12}^2}{k_{11}} .
+d\varepsilon_{ref} = \frac{dN - k_{12}\cdot d\kappa}{k_{11}}, \qquad
+dM = \frac{k_{12}}{k_{11}}\cdot dN + \bar k_{22}\cdot d\kappa, \qquad \bar k_{22} = k_{22} - \frac{k_{12}^2}{k_{11}} .
 $$
 
 Die Koeffizienten $n_i$ bestimmt d2beam im Element und kondensiert sie heraus. Die Elementtangente ist
 
 $$
-\mathbf{k}_T = \mathbf{G}_N^T\,\mathbf{H}^{-1}\,\mathbf{G}_N + \int_0^L \mathbf{b}_\kappa\,\bar k_{22}\,\mathbf{b}_\kappa^T\,dx,
+\mathbf{k}_T = \mathbf{G}_N^T\,\mathbf{H}^{-1}\,\mathbf{G}_N + \int_0^L \bar k_{22}\cdot\mathbf{b}_\kappa\,\mathbf{b}_\kappa^T\,dx,
 \qquad
 \mathbf{H} = \int_0^L \frac{\mathbf{P}\,\mathbf{P}^T}{k_{11}}\,dx, \qquad
-\mathbf{G}_N = \int_0^L \mathbf{P}\,\Big(\mathbf{b}_u + \frac{k_{12}}{k_{11}}\,\mathbf{b}_\kappa\Big)^T dx .
+\mathbf{G}_N = \int_0^L \mathbf{P}\,\Big(\mathbf{b}_u + \frac{k_{12}}{k_{11}}\cdot\mathbf{b}_\kappa\Big)^T dx .
 $$
 
-Nach außen hat das Element dieselbe Schnittstelle wie vorher. Bei linearem Material ist $N = EA\,u' + ES\,\kappa$
+Nach außen hat das Element dieselbe Schnittstelle wie vorher. Bei linearem Material ist $N = EA\cdot u' + ES_y\cdot\kappa$
 ohnehin ein Polynom vom Grad $p$, und beide Formulierungen liefern dasselbe. Nach Theorie II. Ordnung steht in der
-Verträglichkeit $u' + w_0' w' + \frac12 w'^2$ statt $u'$. Weil $\frac12 w'^2$ dabei nur im Mittel auf den Grad von
+Verträglichkeit $u' + w_0'\cdot w' + \frac12\cdot w'^2$ statt $u'$. Weil $\frac12\cdot w'^2$ dabei nur im Mittel auf den Grad von
 $N$ projiziert wird, wird das Element bei längs gehaltenen Stäben mit großer Durchbiegung nicht zu steif
 (kein Membranlocking).
 
@@ -4009,7 +4011,7 @@ $\varepsilon_{cu1}$, hat der Beton auf Druck versagt.
 Schichtenstab über alle Ansatzfunktionen für $w$, auch über die Blasen:
 
 $$
-\mathbf{k}_B = \int_0^L \big( k_0\,\mathbf{n}_w\,\mathbf{n}_w^T + k_1\,\mathbf{b}_w\,\mathbf{b}_w^T \big)\,dx .
+\mathbf{k}_B = \int_0^L \big( k_0\cdot\mathbf{n}_w\,\mathbf{n}_w^T + k_1\cdot\mathbf{b}_w\,\mathbf{b}_w^T \big)\,dx .
 $$
 
 Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
@@ -4036,8 +4038,8 @@ Skripte liegen im Quellcode von d2beam auf GitHub im Ordner `doku/theorie/sympy`
 - `elementlasten.py`: Volleinspanngrößen und Partikulärlösungen von Trapezlast, Längslast, Einzellast und
   Einzelmoment, Vergleich mit dem Programmcode.
 - `bettung_konvergenz.py`: Genauigkeit der Bettungsmatrix in Abhängigkeit von der Elementteilung.
-- `schubbettung.py`: Matrix der Schubbettung gegen $k_1\,\mathbf{k}_\sigma$ und Teodoru/Mușat, Kennwerte nach
-  Vlasov, Endfeder $\sqrt{k_0 k_1}$, Fundamentbalken exakt gegen FE mit Endfeder und mit Bodenstäben (mit und ohne
+- `schubbettung.py`: Matrix der Schubbettung gegen $k_1\cdot\mathbf{k}_\sigma$ und Teodoru/Mușat, Kennwerte nach
+  Vlasov, Endfeder $\sqrt{k_0\cdot k_1}$, Fundamentbalken exakt gegen FE mit Endfeder und mit Bodenstäben (mit und ohne
   Gelenk), Zustandslinien mit verallgemeinerter Querkraft.
 - `schubbettung_fe.py`: Streifenlast auf einer Bodenschicht, ebene FE-Rechnung mit und ohne waagerechte
   Verschiebung gegen das Zwei-Parameter-Modell (Grenzen der Annahme $u = 0$, Bild 10.4).
@@ -4049,7 +4051,7 @@ Skripte liegen im Quellcode von d2beam auf GitHub im Ordner `doku/theorie/sympy`
 - `dynamik_konvergenz.py`: Eigenfrequenzen des Einfeldträgers in Abhängigkeit von der Elementteilung.
 - `drehmasse.py`: Drehträgheitsmatrix aus den Ansatzfunktionen.
 - `federgelenk_Ke_normal.py`, `federgelenk_Ke_quer.py`, `federgelenk_Ke_moment.py`: Elementsteifigkeitsmatrix
-  mit Federgelenk ($\mathbf{K}_e = \mathbf{T}^T\mathbf{k}\,\mathbf{T}$ mit der Feder als zusätzlicher Zeile)
+  mit Federgelenk ($\mathbf{K}_e = \mathbf{T}^T\,\mathbf{k}\,\mathbf{T}$ mit der Feder als zusätzlicher Zeile)
   symbolisch.
 - `federgelenk_kontrolle_moment.py`, `federgelenk_kontrolle_quer.py`: Kragarm mit Momenten- bzw. Querkraftfeder,
   Stabwinkel 30° und starrem Ende gegen die Handformel.

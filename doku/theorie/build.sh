@@ -19,12 +19,14 @@ for f in bilder/*.svg; do
   inkscape "$f" --export-type=pdf --export-filename="bilder/pdf/$b.pdf" 2>/dev/null
 done
 
-GEMEINSAM=(--number-sections --toc --toc-depth=2 -M toc-title="Inhalt")
+GEMEINSAM=(--lua-filter strich.lua --number-sections --toc --toc-depth=2 -M toc-title="Inhalt")
 
 # HTML (SVG-Bilder)
 "$PANDOC" "$QUELLE" -s --mathml --embed-resources --css theorie.css "${GEMEINSAM[@]}" \
   -H html_kopf.html -B html_anfang.html \
   --default-image-extension=svg -o "../../public/$NAME.html"
+# Ableitungsstrich (strich.lua): texmath macht aus \text{'} ein typographisches ’, zurück zum geraden '
+sed -i "s#<mtext mathvariant=\"normal\">’</mtext>#<mtext mathvariant=\"normal\">'</mtext>#g" "../../public/$NAME.html"
 # canonical erst nachträglich einfügen, sonst versucht --embed-resources die Seite zu laden
 sed -i "s#</title>#</title>\n  <link rel=\"canonical\" href=\"https://d2beam-gui.statikverstehen.de/$NAME.html\">#" "../../public/$NAME.html"
 # Mathe-Schrift mit OpenType-MATH-Tabelle (public/fonts/), sonst wachsen Klammern von Matrizen auf Android

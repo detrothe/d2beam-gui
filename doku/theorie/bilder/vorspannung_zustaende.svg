@@ -29,10 +29,10 @@
 <polygon points="500.0,128.0 507.0,130.9 507.0,125.1" fill="#808080"/>
 <line x1="535.0" y1="128.0" x2="563.0" y2="128.0" stroke="#808080" stroke-width="1" stroke-linecap="butt"/>
 <polygon points="570.0,128.0 563.0,125.1 563.0,130.9" fill="#808080"/>
-<text x="535.0" y="120.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#808080" text-anchor="middle" font-weight="normal">ε<tspan dy="3" font-size="9">V</tspan><tspan dy="-3"> </tspan> L</text>
+<text x="535.0" y="120.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#808080" text-anchor="middle" font-weight="normal">ε<tspan dy="3" font-size="9">V</tspan><tspan dy="-3"> </tspan> · L</text>
 <line x1="556.0" y1="232.0" x2="549.0" y2="232.0" stroke="#808080" stroke-width="1" stroke-linecap="butt"/>
 <polygon points="542.0,232.0 549.0,234.9 549.0,229.1" fill="#808080"/>
 <line x1="556.0" y1="232.0" x2="563.0" y2="232.0" stroke="#808080" stroke-width="1" stroke-linecap="butt"/>
 <polygon points="570.0,232.0 563.0,229.1 563.0,234.9" fill="#808080"/>
-<text x="582.0" y="226.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#808080" text-anchor="start" font-weight="normal">|ε<tspan dy="3" font-size="9">t</tspan><tspan dy="-3"> </tspan>| L</text>
+<text x="582.0" y="226.0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#808080" text-anchor="start" font-weight="normal">|ε<tspan dy="3" font-size="9">t</tspan><tspan dy="-3"> </tspan>| · L</text>
 </svg>
