@@ -156,9 +156,13 @@ let show_gleichgewichtSG = true;
 
 let show_dyn_eigenformen = false;
 let show_dyn_animate_eigenformen = false;
-let animate_scale = 0.0;
-let animate_scale_dx = 0.04;
 let start_animation = false;
+// Animation der Eigenformen: Auslenkung sin(2π·f_Anzeige·t) nach der Uhr, nicht nach der Zahl der Bilder.
+// Kann ein Bild nicht rechtzeitig gezeichnet werden, fallen Bilder aus, die Schwingung bleibt aber zeitrichtig.
+let anim_tempo = 1.0                    // 1 = Echtzeit, 0.1 = zehnfach verlangsamt, 0 = langsam (immer 1 Hz)
+let anim_t0 = 0.0                       // Startzeit der Animation in ms
+let anim_t_letzt = 0.0                  // Zeit des letzten Bildes in ms
+let anim_dt_mittel = 1000.0 / 60.0      // gleitendes Mittel des Bildabstands in ms
 let show_knotenmassen = false;
 
 class TWerte {
@@ -330,9 +334,8 @@ export function reset_controlpanel_grafik() {
 
     show_dyn_eigenformen = false;
     show_dyn_animate_eigenformen = false;
-    animate_scale = 0.0;
-    animate_scale_dx = 0.04;
     start_animation = false;
+    tempo_auswahl_zeigen();
     show_knotenmassen = false;
     show_kurve = true;
     zv_absolut = false;
@@ -391,7 +394,11 @@ export function select_dyn_eigenvalue_changed() {
     if (shadow) {
         const el_select_dyn_eigenvalue = shadow.getElementById("id_select_dyn_eigenvalue") as HTMLSelectElement
         //console.log("option", el_select_eigenvalue.value)
+        const jetzt = performance.now()
+        const phase = anzeige_frequenz() * (jetzt - anim_t0)       // Phase erhalten, die Form springt nicht
         draw_dyn_eigenform = Number(el_select_dyn_eigenvalue.value)
+        const fa = anzeige_frequenz()
+        if (fa > 0.0) anim_t0 = jetzt - phase / fa
         if (!show_dyn_animate_eigenformen) drawsystem();
     }
 }
@@ -3525,22 +3532,7 @@ export function drawsystem(svg_id = 'artboard') {
 
             scalefactor *= scaleFactor_panel
 
-            if (show_dyn_animate_eigenformen) {
-
-                animate_scale += animate_scale_dx
-
-                if (animate_scale > 1.0) {
-
-                    animate_scale = 1.0
-                    animate_scale_dx = -animate_scale_dx
-
-                } else if (animate_scale < -1.0) {
-                    animate_scale = -1.0
-                    animate_scale_dx = -animate_scale_dx
-                }
-
-                scalefactor *= animate_scale
-            }
+            if (show_dyn_animate_eigenformen) scalefactor *= animate_faktor()   // Schwingung in Echtzeit (bzw. verlangsamt)
 
             //console.log("scalefaktor", scalefactor, slmax)
             //console.log("draw_dyn_eigenform", draw_dyn_eigenform)
@@ -4488,11 +4480,7 @@ export function drawsystem(svg_id = 'artboard') {
         let rand = tr.World0(30)
         let xl = x_min + 2 * rand
         let zl = z_max - rand / devicePixelRatio
-        let text = 'Frequenz f = ' + myFormat(dyn_omega[draw_dyn_eigenform - 1] / 2 / Math.PI, 2, 2) + ' Hz'
-        let txt = two.makeText(text, tr.xPix(xl), tr.zPix(zl), style_txt);
-        txt.fill = '#000000'
-        txt.baseline = 'bottom'
-        txt.alignment = 'left'
+        draw_frequenz_text(tr.xPix(xl), tr.zPix(zl))
     }
 
     if (show_knotenmassen && show_selection) draw_knotenmassen(two);
@@ -4688,22 +4676,7 @@ function draw_dyn_eigenformen(_frameCount: any, _timeDelta: any) {
 
         scalefactor *= scaleFactor_panel
 
-        if (show_dyn_animate_eigenformen) {
-
-            animate_scale += animate_scale_dx
-
-            if (animate_scale > 1.0) {
-
-                animate_scale = 1.0
-                animate_scale_dx = -animate_scale_dx
-
-            } else if (animate_scale < -1.0) {
-                animate_scale = -1.0
-                animate_scale_dx = -animate_scale_dx
-            }
-
-            scalefactor *= animate_scale
-        }
+        if (show_dyn_animate_eigenformen) scalefactor *= animate_faktor()   // Schwingung in Echtzeit (bzw. verlangsamt)
 
         //console.log("scalefaktor", scalefactor, slmax)
         //console.log("draw_dyn_eigenform", draw_dyn_eigenform)
@@ -4811,8 +4784,78 @@ function draw_dyn_eigenformen(_frameCount: any, _timeDelta: any) {
             }
 
         }
+
+        const [x_min, , , z_max_w] = tr.getMinMax();
+        const rand = tr.World0(30)
+        draw_frequenz_text(tr.xPix(x_min + 2 * rand), tr.zPix(z_max_w - rand / devicePixelRatio))
     }
 
+}
+
+//--------------------------------------------------------------------------------------------------------
+function anzeige_frequenz(): number {
+    //----------------------------------------------------------------------------------------------------
+    // Frequenz, mit der die Eigenform auf dem Bildschirm schwingt
+    const f = dyn_omega[draw_dyn_eigenform - 1] / 2.0 / Math.PI
+    return anim_tempo > 0.0 ? f * anim_tempo : 1.0
+}
+
+//--------------------------------------------------------------------------------------------------------
+function animate_faktor(): number {
+    //----------------------------------------------------------------------------------------------------
+    // Auslenkung zur aktuellen Uhrzeit; nebenbei wird der Bildabstand gemessen
+    const jetzt = performance.now()
+    if (anim_t_letzt > 0.0) {
+        const dt = jetzt - anim_t_letzt
+        if (dt > 0.0 && dt < 1000.0) anim_dt_mittel = 0.9 * anim_dt_mittel + 0.1 * dt
+    }
+    anim_t_letzt = jetzt
+    return Math.sin(2.0 * Math.PI * anzeige_frequenz() * (jetzt - anim_t0) / 1000.0)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_frequenz_text(x: number, z: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Frequenz der Eigenform; bei der Animation dazu die Anzeigefrequenz und ein Hinweis, wenn die Bildrate
+    // für die Schwingung nicht reicht (weniger als 8 Bilder je Schwingung: die Bewegung wirkt ruckelig, langsamer
+    // oder sogar rückwärts, Stroboskopeffekt)
+    const f = dyn_omega[draw_dyn_eigenform - 1] / 2.0 / Math.PI
+    let text = msg('Frequenz') + ' f = ' + myFormat(f, 2, 2) + ' Hz'
+    let warnung = ''
+    if (show_dyn_animate_eigenformen) {
+        const fa = anzeige_frequenz()
+        const bilder = 1000.0 / anim_dt_mittel
+        if (anim_tempo !== 1.0) text += ', ' + msg('Anzeige') + ' ' + myFormat(fa, 2, 2) + ' Hz'
+        if (bilder < 8.0 * fa) warnung = msg('zu schnell für') + ' ' + Math.round(bilder) + ' ' + msg('Bilder/s, langsamer wählen')
+    }
+    const txt = two.makeText(text, x, z, style_txt);
+    txt.fill = '#000000'
+    txt.baseline = 'bottom'
+    txt.alignment = 'left'
+    if (warnung) {
+        const tw = two.makeText(warnung, x, z + 1.3 * style_txt.size, style_txt);
+        tw.fill = '#cc0000'
+        tw.baseline = 'bottom'
+        tw.alignment = 'left'
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function tempo_auswahl_zeigen() {
+    //----------------------------------------------------------------------------------------------------
+    const el = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_select_eigenform_tempo') as HTMLSelectElement | null
+    if (el) el.style.display = show_dyn_animate_eigenformen ? 'block' : 'none'
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function select_eigenform_tempo_changed(ev: Event) {
+    //----------------------------------------------------------------------------------------------------
+    // Phase beim Umschalten erhalten, damit die Form nicht springt
+    const jetzt = performance.now()
+    const phase = anzeige_frequenz() * (jetzt - anim_t0)
+    anim_tempo = Number((ev.target as HTMLSelectElement).value)
+    const fa = anzeige_frequenz()
+    anim_t0 = fa > 0.0 ? jetzt - phase / fa : jetzt
 }
 
 
@@ -7774,8 +7817,9 @@ function draw_dyn_animate_eigenformen_grafik() {
 
     //console.log("in draw_dyn_animate_eigenformen_grafik");
     show_dyn_animate_eigenformen = !show_dyn_animate_eigenformen;
-    animate_scale = 0.0
+    anim_t0 = performance.now(); anim_t_letzt = 0.0; anim_dt_mittel = 1000.0 / 60.0
     if (show_dyn_animate_eigenformen) start_animation = true;
+    tempo_auswahl_zeigen()
 
     if (two) two.unbind('update')
     drawsystem();
@@ -7828,6 +7872,7 @@ export function reset_dyn_eigenformen() {
     show_dyn_eigenformen = false;
     show_dyn_animate_eigenformen = false;
     reset_panel_dyn_eigenformen();
+    tempo_auswahl_zeigen();
 
 }
 //---------------------------------------------------------------------------------- a d d E v e n t L i s t e n e r

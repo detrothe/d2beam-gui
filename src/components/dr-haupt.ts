@@ -124,7 +124,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.5.4, 13-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.5.5, 13-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -560,6 +560,14 @@ export class drHaupt extends LitElement {
             </div>
             <div id="id_div_select_dyn_eigv">
               <select id="id_select_dyn_eigenvalue" on></select>
+              <select id="id_select_eigenform_tempo" style="display:none" title="${msg('Geschwindigkeit der animierten Eigenform: Echtzeit schwingt mit der Eigenfrequenz, langsamer für hohe Frequenzen')}">
+                <option value="1" selected>${msg('Echtzeit')}</option>
+                <option value="0.5">½</option>
+                <option value="0.25">¼</option>
+                <option value="0.1">1/10</option>
+                <option value="0.01">1/100</option>
+                <option value="0">${msg('langsam (1 Hz)')}</option>
+              </select>
             </div>
           </div>
           </div>

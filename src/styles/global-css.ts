@@ -345,7 +345,8 @@ export const global_css = css`
    }
 
    #id_select_eigenvalue,
-   #id_select_dyn_eigenvalue {
+   #id_select_dyn_eigenvalue,
+   #id_select_eigenform_tempo {
       font-size: 1rem;
       width: 9.375rem;
       max-width: 100%;
