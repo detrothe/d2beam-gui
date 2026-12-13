@@ -1,3 +1,4 @@
+import { lastfall_zeile_lesen, lastfall_zeile_setzen } from './lastfall_kategorien';
 //import './listener.js';
 
 import { umhuellende_fuer_datei, umhuellende_laden } from './umhuellende';
@@ -100,7 +101,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 10;
+const DATEI_VERSION = 11;
 
 // import { capabilities, isAbortError } from './saveFile'
 
@@ -510,15 +511,8 @@ export function read_daten(eingabedaten: string): boolean {
                         'mytable'
                     ) as HTMLTableElement;
 
-                    let nSpalten = tabelle.rows[0].cells.length;
-
-                    for (i = 1; i < tabelle.rows.length; i++) {
-                        for (j = 1; j < nSpalten; j++) {
-                            let child = tabelle.rows[i].cells[j]
-                                .firstElementChild as HTMLInputElement;
-                            child.value = jobj.loadcases[i - 1][j - 1];
-                        }
-                    }
+                    // ab Version 11 Bezeichnung, Kategorie, ψ0, ψ1, ψ2, Gruppe, Masse; vorher nur die Bezeichnung
+                    for (i = 1; i < tabelle.rows.length; i++) lastfall_zeile_setzen(shadow!, i, jobj.loadcases[i - 1]);
                 }
 
                 let el = shadow?.getElementById(
@@ -1116,15 +1110,7 @@ export function str_inputToJSON() {
         let nZeilen = tabelle.rows.length - 1;
         let nSpalten = tabelle.rows[0].cells.length - 1;
         const nlastfaelle = nZeilen;
-        const lastfaelle = Array.from(Array(nZeilen), () => new Array(nSpalten));
-
-        for (i = 0; i < nZeilen; i++) {
-            for (j = 0; j < nSpalten; j++) {
-                let child = tabelle.rows[i + 1].cells[j + 1]
-                    .firstElementChild as HTMLInputElement;
-                lastfaelle[i][j] = child.value;
-            }
-        }
+        const lastfaelle = Array.from(Array(nZeilen), (_, i) => lastfall_zeile_lesen(shadow, i + 1));
 
         el = shadow.getElementById('id_kombinationen_tabelle') as HTMLElement;
         tabelle = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
@@ -1198,6 +1184,8 @@ export function str_inputToJSON() {
                                     //    alpha_T im Schichtenquerschnitt bzw. Bewehrungssatz (fehlt = 1,0e-5 bzw. 1,2e-5 1/K)
                                     //    lambda_sr im Schichtenquerschnitt (Rissabstand im Zuggurtmodell, fehlt = 2/3)
                                     // 10: Stab.k_1 (Schubbettung in kN, Zwei-Parameter-Modell; fehlt = 0)
+                                    // 11: loadcases je Zeile [Bezeichnung, Kategorie (Kürzel, '' = keine), ψ0, ψ1, ψ2, Gruppe,
+                                    //     Masse ('true'/'false')] (Stufe 7; fehlen die Spalten: keine Kategorie, keine Masse)
 
             system: system,
             dateiname: currentFilename,

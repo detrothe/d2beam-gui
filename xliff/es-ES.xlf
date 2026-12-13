@@ -5321,6 +5321,90 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>steht</source>
   <target>parado</target>
 </trans-unit>
+<trans-unit id="sb69b93b425a91a52">
+  <source>Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe und „liefert Masse“ sind optional. Sie werden zurzeit gespeichert und ausgegeben und später für Faktoren nach EC 0 und Massen aus Lasten (EC 8) gebraucht. Lastfälle derselben Gruppe schließen sich aus (z. B. Wind von links und von rechts).</source>
+  <target>La categoría, los coeficientes ψ (predefinidos según la categoría, modificables), el grupo y «aporta masa» son opcionales. Por ahora se guardan y se imprimen; más adelante se usarán para los coeficientes según EC 0 y las masas a partir de las cargas (EC 8). Las hipótesis de carga del mismo grupo se excluyen entre sí (p. ej. viento desde la izquierda y desde la derecha).</target>
+</trans-unit>
+<trans-unit id="s9d03dacfc7f18a75">
+  <source>G ständig</source>
+  <target>G permanente</target>
+</trans-unit>
+<trans-unit id="s1efaf841cd12e802">
+  <source>P Vorspannung</source>
+  <target>P pretensado</target>
+</trans-unit>
+<trans-unit id="s5a2a5ada046bb5c6">
+  <source>Nutzlast A Wohnräume</source>
+  <target>Sobrecarga de uso A viviendas</target>
+</trans-unit>
+<trans-unit id="sc14171d3dbc9869a">
+  <source>Nutzlast B Büros</source>
+  <target>Sobrecarga de uso B oficinas</target>
+</trans-unit>
+<trans-unit id="sf603907cf3991308">
+  <source>Nutzlast C Versammlungsräume</source>
+  <target>Sobrecarga de uso C zonas de reunión</target>
+</trans-unit>
+<trans-unit id="s46e274d1e9bfb368">
+  <source>Nutzlast D Verkaufsräume</source>
+  <target>Sobrecarga de uso D zonas comerciales</target>
+</trans-unit>
+<trans-unit id="s0263c8436ee5acc2">
+  <source>Nutzlast E Lager</source>
+  <target>Sobrecarga de uso E almacenes</target>
+</trans-unit>
+<trans-unit id="s78dd78a324fbca81">
+  <source>Nutzlast F Fahrzeuge ≤ 30 kN</source>
+  <target>Sobrecarga de uso F vehículos ≤ 30 kN</target>
+</trans-unit>
+<trans-unit id="sa166c509732eb08c">
+  <source>Nutzlast G Fahrzeuge 30–160 kN</source>
+  <target>Sobrecarga de uso G vehículos 30–160 kN</target>
+</trans-unit>
+<trans-unit id="sd926aa7087a3c976">
+  <source>Nutzlast H Dächer</source>
+  <target>Sobrecarga de uso H cubiertas</target>
+</trans-unit>
+<trans-unit id="s770b5a46fda19137">
+  <source>Schnee bis 1000 m ü. NN</source>
+  <target>Nieve hasta 1000 m s. n. m.</target>
+</trans-unit>
+<trans-unit id="s016cfde57b65319c">
+  <source>Schnee über 1000 m ü. NN</source>
+  <target>Nieve por encima de 1000 m s. n. m.</target>
+</trans-unit>
+<trans-unit id="scd48100253ee2fe7">
+  <source>Wind</source>
+  <target>Viento</target>
+</trans-unit>
+<trans-unit id="sb49f29bfd2e16900">
+  <source>Baugrundsetzungen</source>
+  <target>Asientos del terreno</target>
+</trans-unit>
+<trans-unit id="s880390e1aa641ce2">
+  <source>sonstige veränderliche</source>
+  <target>otras variables</target>
+</trans-unit>
+<trans-unit id="s8930ab35ebaa38db">
+  <source>A außergewöhnlich</source>
+  <target>A accidental</target>
+</trans-unit>
+<trans-unit id="s3b4f2c10da5e0120">
+  <source>AE Erdbeben</source>
+  <target>AE sísmica</target>
+</trans-unit>
+<trans-unit id="sddfba86eea4cadd3">
+  <source>Kategorie (EC 0)</source>
+  <target>Categoría (EC 0)</target>
+</trans-unit>
+<trans-unit id="s433f8adf191beab2">
+  <source>Gruppe</source>
+  <target>Grupo</target>
+</trans-unit>
+<trans-unit id="s37437f5d3b0a2f7d">
+  <source>liefert Masse</source>
+  <target>aporta masa</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

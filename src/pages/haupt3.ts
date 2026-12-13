@@ -1,3 +1,4 @@
+import { lastfall_tabelle_init } from './lastfall_kategorien';
 import { cad_buttons, set_pan_button_titles, set_svg_button_texts } from './cad_buttons';
 import { enableTouchHints } from './touch_hint';
 import { addListener_filesave } from './dateien';
@@ -206,6 +207,10 @@ export function init_haupt3() {
     cad_buttons();
 
     init_tabellen();
+    {
+        const sh = document.getElementById('id_haupt')?.shadowRoot;
+        if (sh) lastfall_tabelle_init(sh);
+    }
 
     //update_button_language();
 

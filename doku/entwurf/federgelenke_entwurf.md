@@ -1357,7 +1357,11 @@ Je Lastfall zusätzlich `kategorie` (Kürzel, leer = keine), `psi` ($[\psi_0, \p
 
 ### Schritte
 
-1. Kategorie, $\psi$, Gruppe, Masse in der Lastfalltabelle (`dr-tabelle` zuerst), Dateiformat, Ausgabe.
+1. Kategorie, $\psi$, Gruppe, Masse in der Lastfalltabelle (`dr-tabelle` zuerst), Dateiformat, Ausgabe – umgesetzt
+   13.12.2026 (V3.6.0, App-Test t50a/b). Abweichend vom Entwurf: Nutzlast A/B und C/D getrennt wählbar;
+   `loadcases` bleibt eine Liste von Tabellenzeilen [Bezeichnung, Kategorie, ψ0, ψ1, ψ2, Gruppe, Masse]
+   (Dateiversion 11); „liefert Masse“ vorbelegt für G, Nutzlasten A–G und Schnee, nicht für P, H, Wind,
+   Temperatur, Setzungen, A, AE.
 2. Massen aus Lastfällen für Eigenformen, Zeitverlauf und später das Antwortspektrum.
 3. „Faktoren nach EC 0“ für Kombinationen und den Bauablauf.
 4. Mit 6d: automatische Kombinatorik und Umhüllende.

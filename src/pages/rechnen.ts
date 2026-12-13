@@ -1,3 +1,4 @@
+import { lastfall_daten_lesen } from './lastfall_kategorien';
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
 import { zustand_kopie, zustand_laden } from "./zustand";
@@ -1710,23 +1711,9 @@ function read_kombinationen() {
         lastfall_bezeichnung = new Array(nlastfaelle);
 
         {
-            const el = shadow.getElementById('id_lastfaelle_tabelle');
-            const table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-            let nRowTab = table.rows.length;
-            let nColTab = table.rows[0].cells.length;
-            let wert: any;
-            const shad = el?.shadowRoot?.getElementById('mytable')
-
-            for (let izeile = 1; izeile < nRowTab; izeile++) {
-                for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-                    let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-                    wert = child.value;
-                    lastfall_bezeichnung[izeile - 1] = wert;
-                }
-
-                console.log("lastfaelle_tabelle", izeile, lastfall_bezeichnung[izeile - 1])
-            }
+            const el = shadow.getElementById('id_lastfaelle_tabelle') as any;
+            for (let i = 0; i < nlastfaelle; i++) lastfall_bezeichnung[i] = el?.get_wert(i + 1, 1) ?? '';
+            lastfall_daten_lesen(shadow, nlastfaelle);   // Kategorie, ψ, Gruppe, Masse (Stufe 7)
         }
     }
 }

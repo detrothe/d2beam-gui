@@ -1613,4 +1613,23 @@ kriech_bettung("t49b").save("t49b_kriechen_bettung_einzellast.d2beam")
 kriech_bettung("t49b_f", federn=True).save("t49b_f_kriechen_knotenfedern_zwilling.d2beam")
 kriech_bettung("t49c", n=10).save("t49c_kriechen_bettung_10_elemente.d2beam")
 
+# t50a: Lastfall-Kategorien nach EC 0 (Stufe 7, Schritt 1, Dateiversion 11): Kategorie, ψ, Gruppe, Masse werden gelesen
+#       und im PDF ausgegeben; LF 4 mit geänderten ψ-Werten. t50b: alte Datei nur mit Bezeichnungen -> alte Tabelle
+m = M("t50a", nlf=4)
+m.d["version"] = 11
+m.d["loadcases"] = [["Eigengewicht", "G", "", "", "", "", "true"],
+                    ["Büro", "QB", "0.7", "0.5", "0.3", "", "true"],
+                    ["Wind links", "W", "0.6", "0.2", "0", "Wind", "false"],
+                    ["Wind rechts", "W", "0.6", "0.25", "0.05", "Wind", "false"]]
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b)
+for lf in range(1, 5): m.streckenlast(st, lf, 1, 10.0 * lf, 10.0 * lf)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}
+m.save("t50a_lastfall_kategorien.d2beam")
+m = M("t50b", nlf=2)
+m.d["loadcases"] = [["Eigengewicht"], ["Nutzlast"]]
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b)
+for lf in range(1, 3): m.streckenlast(st, lf, 1, 10.0, 10.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}
+m.save("t50b_lastfaelle_alte_datei.d2beam")
+
 print("Modelle geschrieben")

@@ -1,3 +1,4 @@
+import { lastfall_columns, lastfall_tabelle_init } from './lastfall_kategorien';
 import { msg, str } from '@lit/localize';
 import { getLocale, setLocaleFromUrl } from './localization';
 import { enableTouchHints } from './touch_hint';
@@ -932,8 +933,8 @@ export function update_button_language() {
 
     const el = shadow.getElementById("id_lastfaelle_tabelle");
     console.log("el", el)
-    let columns = '["' + msg('Lastfall') + '", "' + msg('Bezeichnung (optional)') + '"]'
-    el?.setAttribute("columns_languagechanged", columns);
+    el?.setAttribute("columns_languagechanged", lastfall_columns());
+    lastfall_tabelle_init(shadow);
 
     const ele = shadow.getElementById("id_kombinationen_tabelle");
     console.log("ele", ele)

@@ -69,6 +69,7 @@ import { verbinde_doku_iframe } from '../pages/dokument_overlay';
 import { alertdialog } from '../pages/confirm_dialog';
 import { global_css } from '../styles/global-css';
 import { willkommen_ist_ausgeblendet, willkommen_ausblenden, drDialogWillkommen } from './dr-dialog_willkommen';
+import { lastfall_columns, lastfall_zelle_geaendert } from '../pages/lastfall_kategorien';
 
 document.adoptedStyleSheets = [
   ...document.adoptedStyleSheets,
@@ -124,7 +125,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.5.7, 13-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.6.0, 13-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -993,11 +994,15 @@ export class drHaupt extends LitElement {
         <dr-tabelle
           id="id_lastfaelle_tabelle"
           nzeilen="${nlastfaelle_init}"
-          nspalten="1"
-          columns='["Lastfall", "Bezeichnung (optional)"]'
-          colwidth='["10","20"]'
-          typs='["-", "text"]'
+          nspalten="7"
+          columns=${lastfall_columns()}
+          colwidth='["6","16","14","4","4","4","8","6"]'
+          typs='["-", "text", "auswahl", "number", "number", "number", "text", "checkbox"]'
+          @zelle-geaendert=${lastfall_zelle_geaendert}
         ></dr-tabelle>
+        <p>
+          ${msg('Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe und „liefert Masse“ sind optional. Sie werden zurzeit gespeichert und ausgegeben und später für Faktoren nach EC 0 und Massen aus Lasten (EC 8) gebraucht. Lastfälle derselben Gruppe schließen sich aus (z. B. Wind von links und von rechts).')}
+        </p>
 
         <br>
 

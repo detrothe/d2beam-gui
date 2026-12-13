@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 13. Dezember 2026, V3.5.7. Zusammengestellt aus den Entwürfen `federgelenke_entwurf.md` und
+Stand 13. Dezember 2026, V3.6.0. Zusammengestellt aus den Entwürfen `federgelenke_entwurf.md` und
 `schichtenstab_entwurf.md` sowie den Arbeitsnotizen. Vor dem Beginn eines Punkts mit `git log` prüfen, ob er
 inzwischen erledigt ist.
 
@@ -8,13 +8,13 @@ inzwischen erledigt ist.
 nachgezogen, dann werden beide nach `d2beam-gui` gepusht. Nach Änderungen `npm run build`, dann das ganze `dist/`
 auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de hochladen.
 
-## 1. Stufe 7: Lastfall-Kategorien nach EC 0 (geplant, noch nicht begonnen)
+## 1. Stufe 7: Lastfall-Kategorien nach EC 0 (begonnen)
 
 Entwurf: `federgelenke_entwurf.md`, Abschnitt „Lastfall-Kategorien, ψ-Werte und Massen“.
 
-- Schritt 1: neue Spalten in der Lastfalltabelle: Kategorie, ψ0/ψ1/ψ2 (aus der Kategorie vorbelegt), Gruppe,
-  „liefert Masse“. Dazu Dateiformat und Ausgabe. Die nötigen Spaltentypen in dr-tabelle gibt es schon (Auswahl,
-  Häkchen, Ereignis bei Zellenänderung).
+- Schritt 1 erledigt (V3.6.0, 13.12.2026): Spalten Kategorie, ψ0/ψ1/ψ2 (aus der Kategorie vorbelegt), Gruppe,
+  „liefert Masse“ in der Lastfalltabelle, `lastfall_kategorien.ts`, Dateiversion 11, PDF-Tabelle „Lastfälle“,
+  App-Test t50a/b. Die Werte werden noch nirgends ausgewertet (Hinweis unter der Tabelle).
 - Schritt 2: Massen aus Lasten für Eigenformen und Zeitverlauf nach EC 8: m = (ΣG + Σφ·ψ2·Q)/g.
 - Schritt 3: Knopf „Faktoren nach EC 0“ für Kombinationen und den Bauablauf (6.10, 6.11, 6.12,
   charakteristisch/häufig/quasi-ständig). Am Bauablauf dann γ_G und γ_Q getrennt.
@@ -40,6 +40,8 @@ Entwurf: `schichtenstab_entwurf.md`.
 ## 3. Federn, Nichtlinear, Dynamik
 
 - Antwortspektrum (EC 8): Grundzustand Bk plus ±E aus modaler Überlagerung am System von Bk.
+- Einfluss der Normalkraft auf die Eigenfrequenzen: Eigenwertproblem mit K − K_G aus einer wählbaren Kombination
+  (Theorie-Handbuch Kap. 13, Abschnitt „Beteiligungsfaktoren und Erweiterungen“).
 - FNA: P-Δ, starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.

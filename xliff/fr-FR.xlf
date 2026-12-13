@@ -5320,6 +5320,90 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>steht</source>
   <target>arrêt</target>
 </trans-unit>
+<trans-unit id="sb69b93b425a91a52">
+  <source>Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe und „liefert Masse“ sind optional. Sie werden zurzeit gespeichert und ausgegeben und später für Faktoren nach EC 0 und Massen aus Lasten (EC 8) gebraucht. Lastfälle derselben Gruppe schließen sich aus (z. B. Wind von links und von rechts).</source>
+  <target>La catégorie, les coefficients ψ (prédéfinis selon la catégorie, modifiables), le groupe et « fournit une masse » sont facultatifs. Pour l’instant, ils sont enregistrés et imprimés ; plus tard, ils serviront aux coefficients selon l’EC 0 et aux masses issues des charges (EC 8). Les cas de charge d’un même groupe s’excluent mutuellement (p. ex. vent de gauche et vent de droite).</target>
+</trans-unit>
+<trans-unit id="s9d03dacfc7f18a75">
+  <source>G ständig</source>
+  <target>G permanente</target>
+</trans-unit>
+<trans-unit id="s1efaf841cd12e802">
+  <source>P Vorspannung</source>
+  <target>P précontrainte</target>
+</trans-unit>
+<trans-unit id="s5a2a5ada046bb5c6">
+  <source>Nutzlast A Wohnräume</source>
+  <target>Charge d’exploitation A habitation</target>
+</trans-unit>
+<trans-unit id="sc14171d3dbc9869a">
+  <source>Nutzlast B Büros</source>
+  <target>Charge d’exploitation B bureaux</target>
+</trans-unit>
+<trans-unit id="sf603907cf3991308">
+  <source>Nutzlast C Versammlungsräume</source>
+  <target>Charge d’exploitation C lieux de réunion</target>
+</trans-unit>
+<trans-unit id="s46e274d1e9bfb368">
+  <source>Nutzlast D Verkaufsräume</source>
+  <target>Charge d’exploitation D commerces</target>
+</trans-unit>
+<trans-unit id="s0263c8436ee5acc2">
+  <source>Nutzlast E Lager</source>
+  <target>Charge d’exploitation E stockage</target>
+</trans-unit>
+<trans-unit id="s78dd78a324fbca81">
+  <source>Nutzlast F Fahrzeuge ≤ 30 kN</source>
+  <target>Charge d’exploitation F véhicules ≤ 30 kN</target>
+</trans-unit>
+<trans-unit id="sa166c509732eb08c">
+  <source>Nutzlast G Fahrzeuge 30–160 kN</source>
+  <target>Charge d’exploitation G véhicules 30–160 kN</target>
+</trans-unit>
+<trans-unit id="sd926aa7087a3c976">
+  <source>Nutzlast H Dächer</source>
+  <target>Charge d’exploitation H toitures</target>
+</trans-unit>
+<trans-unit id="s770b5a46fda19137">
+  <source>Schnee bis 1000 m ü. NN</source>
+  <target>Neige jusqu’à 1000 m d’altitude</target>
+</trans-unit>
+<trans-unit id="s016cfde57b65319c">
+  <source>Schnee über 1000 m ü. NN</source>
+  <target>Neige au-delà de 1000 m d’altitude</target>
+</trans-unit>
+<trans-unit id="scd48100253ee2fe7">
+  <source>Wind</source>
+  <target>Vent</target>
+</trans-unit>
+<trans-unit id="sb49f29bfd2e16900">
+  <source>Baugrundsetzungen</source>
+  <target>Tassements du sol</target>
+</trans-unit>
+<trans-unit id="s880390e1aa641ce2">
+  <source>sonstige veränderliche</source>
+  <target>autres variables</target>
+</trans-unit>
+<trans-unit id="s8930ab35ebaa38db">
+  <source>A außergewöhnlich</source>
+  <target>A accidentelle</target>
+</trans-unit>
+<trans-unit id="s3b4f2c10da5e0120">
+  <source>AE Erdbeben</source>
+  <target>AE sismique</target>
+</trans-unit>
+<trans-unit id="sddfba86eea4cadd3">
+  <source>Kategorie (EC 0)</source>
+  <target>Catégorie (EC 0)</target>
+</trans-unit>
+<trans-unit id="s433f8adf191beab2">
+  <source>Gruppe</source>
+  <target>Groupe</target>
+</trans-unit>
+<trans-unit id="s37437f5d3b0a2f7d">
+  <source>liefert Masse</source>
+  <target>fournit une masse</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

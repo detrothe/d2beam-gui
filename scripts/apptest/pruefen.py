@@ -2083,6 +2083,21 @@ for _text, _el, _zeile, _spalte in (('w Feldmitte', '1.2', -1, 5), ('w am Ende',
                        1.0, 0.002, _f))
 
 
+# t50: Lastfall-Kategorien (Stufe 7, Schritt 1), PDF-Tabelle „Lastfälle“
+def pdf_hat(z, muster):
+    return 1.0 if any(re.search(muster, r.strip()) for r in pdf_zeilen(z)) else 0.0
+for _muster, _text in ((r'^Lf\s+Bezeichnung\s+Kategorie \(EC 0\)', 'Kopf mit Kategorie'),
+                       (r'^1\s+Eigengewicht\s+G ständig\s+–\s+–\s+–\s+ja$', 'LF 1 ständig, Masse'),
+                       (r'^2\s+Büro\s+Nutzlast B Büros\s+0,7\s+0,5\s+0,3\s+ja$', 'LF 2 Nutzlast B'),
+                       (r'^3\s+Wind links\s+Wind\s+0,6\s+0,2\s+0\s+Wind\s+nein$', 'LF 3 Wind, Gruppe'),
+                       (r'^4\s+Wind rechts\s+Wind\s+0,6\s+0,25\s+0,05\s+Wind\s+nein$', 'LF 4 geänderte ψ')):
+    PRUEFUNGEN.append(('t50a_lastfall_kategorien', 'PDF-Text: ' + _text, 1.0, 0.0, lambda z, mu=_muster: pdf_hat(z, mu)))
+PRUEFUNGEN.append(('t50b_lastfaelle_alte_datei', 'PDF-Text: alte Datei ohne Kategorie-Spalte', 0.0, 0.0,
+                   lambda z: pdf_hat(z, r'Kategorie \(EC 0\)')))
+PRUEFUNGEN.append(('t50b_lastfaelle_alte_datei', 'PDF-Text: Bezeichnung LF 2', 1.0, 0.0,
+                   lambda z: pdf_hat(z, r'^2\s+Nutzlast$')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner
