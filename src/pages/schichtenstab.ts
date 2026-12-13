@@ -831,6 +831,17 @@ export class CSchichtStab extends CTimoshenko_beam {
         return [...d, ...(ctx.innen ?? new Array(this.nfg - 6).fill(0.0))]
     }
 
+    // u, w an der Stelle x mit allen Ansätzen (Endwerte und innere Freiheitsgrade), Eigenformen in der Grafik
+    uw_lokal(d: number[], x: number): [number, number] {
+        const xi = this.sl > 0 ? x / this.sl : 0
+        let u = 0.0, w = 0.0
+        for (let a = 0; a < this.nfg; a++) {
+            const fn = this.ansatz[a], v = p_wert(fn.N, xi) * (d[a] ?? 0.0)
+            if (fn.u) u += v; else w += v
+        }
+        return [u, w]
+    }
+
     sg_kontext(ielem: number, iLastf: number): any {
         return Object.assign(super.sg_kontext(ielem, iLastf), { innen: this.u.slice(this.io, this.io + this.nfg - 6) })
     }

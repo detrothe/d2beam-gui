@@ -3438,6 +3438,7 @@ export function drawsystem(svg_id = 'artboard') {
                             Nw[3] = -((sl * x ** 3 + (6 * eta - sl ** 2) * x ** 2 - 6 * eta * sl * x) / nenner);
                             u = Nu[0] * edispL[0] + Nu[1] * edispL[3]
                             w = Nw[0] * edispL[1] + Nw[1] * edispL[2] + Nw[2] * edispL[4] + Nw[3] * edispL[5];
+                            const uw = element[ielem].uw_lokal(edispL, x); if (uw) [u, w] = uw     // Schichtenstab: mit inneren FG
                         } else if (stab[ielem].elTyp > 0 && stab[ielem].elTyp < 4) {
                             Nu[0] = (1.0 - x / sl);
                             Nu[1] = x / sl
@@ -3571,6 +3572,7 @@ export function drawsystem(svg_id = 'artboard') {
                             Nw[3] = -((sl * x ** 3 + (6 * eta - sl ** 2) * x ** 2 - 6 * eta * sl * x) / nenner);
                             u = Nu[0] * edispL[0] + Nu[1] * edispL[3]
                             w = Nw[0] * edispL[1] + Nw[1] * edispL[2] + Nw[2] * edispL[4] + Nw[3] * edispL[5];
+                            const uw = element[ielem].uw_lokal(edispL, x); if (uw) [u, w] = uw     // Schichtenstab: mit inneren FG
                         } else if (stab[ielem].elTyp > 0 && stab[ielem].elTyp < 4) {
                             Nu[0] = (1.0 - x / sl);
                             Nu[1] = x / sl
@@ -3585,6 +3587,7 @@ export function drawsystem(svg_id = 'artboard') {
                     }
                     uG = element[ielem].cosinus * u - element[ielem].sinus * w
                     wG = element[ielem].sinus * u + element[ielem].cosinus * w
+                    efg_punkte?.push([ielem + 1, x, u, w])
 
                     //console.log("x, w", x, uG, wG, tr.xPix(uG * scalefactor), tr.zPix(wG * scalefactor))
                     xx1 = xx2; zz1 = zz2;
@@ -4750,6 +4753,7 @@ function draw_dyn_eigenformen(_frameCount: any, _timeDelta: any) {
                         Nw[3] = -((sl * x ** 3 + (6 * eta - sl ** 2) * x ** 2 - 6 * eta * sl * x) / nenner);
                         u = Nu[0] * edispL[0] + Nu[1] * edispL[3]
                         w = Nw[0] * edispL[1] + Nw[1] * edispL[2] + Nw[2] * edispL[4] + Nw[3] * edispL[5];
+                        const uw = element[ielem].uw_lokal(edispL, x); if (uw) [u, w] = uw     // Schichtenstab: mit inneren FG
                     } else if (stab[ielem].elTyp > 0 && stab[ielem].elTyp < 4) {
                         Nu[0] = (1.0 - x / sl);
                         Nu[1] = x / sl
@@ -4879,6 +4883,27 @@ export function zv_zeitpunkt_setzen(t: number) {
     //----------------------------------------------------------------------------------------------------
     // Zeitpunkt von außen setzen (App-Test); wie Klicken in den Kurvenkasten
     zv_zeit_setzen(zv_index_zu_zeit(t))
+}
+
+// App-Test: gezeichnete Punkte der dynamischen Eigenform [Element, x, u, w] (lokal, unskaliert)
+let efg_punkte: [number, number, number, number][] | null = null
+
+//--------------------------------------------------------------------------------------------------------
+export function dyn_eigenform_werte(n: number): { max: number, punkte: [number, number, number, number][] } {
+    //----------------------------------------------------------------------------------------------------
+    // Dynamische Eigenform n (1-basiert) zeichnen und die gezeichneten Punkte sowie den Maßstab
+    // (scalefactor = 0,1 slmax / max) zurückgeben (App-Test)
+    const alt = [show_dyn_eigenformen, draw_dyn_eigenform, show_dyn_animate_eigenformen] as const
+    show_dyn_eigenformen = true; draw_dyn_eigenform = n; show_dyn_animate_eigenformen = false
+    efg_punkte = []
+    try {
+        drawsystem()
+        return { max: maxValue_dyn_eigenform[n - 1], punkte: efg_punkte }
+    } finally {
+        efg_punkte = null;
+        [show_dyn_eigenformen, draw_dyn_eigenform, show_dyn_animate_eigenformen] = alt
+        drawsystem()
+    }
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -5042,7 +5067,8 @@ function draw_zv_zustand(two: Two) {
         for (let ielem = 0; ielem < nelem; ielem++) {
             if (!stab[ielem].isActive || !element[ielem].isActive) continue
             const modal = zv_edispL(ielem)
-            for (let k = 0; k < 6; k++) {
+            edispL.length = 6
+            for (let k = 0; k < modal[0].length; k++) {
                 let s = 0.0
                 for (let n = 0; n < nm; n++) s += modal[n][k] * qi[n]
                 edispL[k] = s
@@ -5064,6 +5090,7 @@ function draw_zv_zustand(two: Two) {
                     Nw[3] = -((sl * x ** 3 + (6 * eta - sl ** 2) * x ** 2 - 6 * eta * sl * x) / nenner);
                     u = Nu[0] * edispL[0] + Nu[1] * edispL[3]
                     w = Nw[0] * edispL[1] + Nw[1] * edispL[2] + Nw[2] * edispL[4] + Nw[3] * edispL[5]
+                    const uw = el.uw_lokal(edispL, x); if (uw) [u, w] = uw     // Schichtenstab: mit inneren FG
                 } else {
                     u = (1.0 - x / sl) * edispL[0] + x / sl * edispL[2]
                     w = (1.0 - x / sl) * edispL[1] + x / sl * edispL[3]

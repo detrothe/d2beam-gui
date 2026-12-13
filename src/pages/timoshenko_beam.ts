@@ -2123,6 +2123,7 @@ export class CTimoshenko_beam extends CElement {
             }
             edispL[i] = sum
         }
+        this.innere_anhaengen(edispL, edisp)
         //console.log("eigen, dispL", edispL)
     }
 
@@ -2150,7 +2151,30 @@ export class CTimoshenko_beam extends CElement {
             }
             edispL[i] = sum
         }
+        this.innere_anhaengen(edispL, edisp)
         // console.log("eigen, dispL", edispL)
+    }
+
+    // innere Freiheitsgrade (Schichtenstab) hinter die 6 lokalen Endwerte hängen, für uw_lokal
+    private innere_anhaengen(edispL: number[], edisp: number[]) {
+        const ni = this.anzahl_innere_fg()
+        edispL.length = 6
+        for (let i = 0; i < ni; i++) edispL.push(edisp[this.neqeG - ni + i])
+    }
+
+    // lokale Verschiebungen u, w an der Stelle x aus den Endwerten d[0..5] und den inneren Freiheitsgraden d[6..];
+    // null = Biegelinie mit den Hermite-Ansätzen des Timoshenko-Stabes (Grafik)
+    uw_lokal(_d: number[], _x: number): [number, number] | null { return null }
+
+    // größte Verschiebung im Element aus d wie bei uw_lokal (Maßstab der Eigenformen), 0 ohne innere Freiheitsgrade
+    max_uw_innen(d: number[], n = 20): number {
+        if (this.anzahl_innere_fg() === 0) return 0.0
+        let m = 0.0
+        for (let i = 0; i <= n; i++) {
+            const uw = this.uw_lokal(d, i * this.sl / n)
+            if (uw) m = Math.max(m, Math.hypot(uw[0], uw[1]))
+        }
+        return m
     }
 
     //---------------------------------------------------------------------------------------------

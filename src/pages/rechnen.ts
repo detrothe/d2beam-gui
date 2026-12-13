@@ -3101,8 +3101,8 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
 
         for (i = 0; i < neq; i++) {
             eigenform_dyn[ieigv][i] = eigenform_array[i + offset]
-            if (Math.abs(eigenform_array[i + offset]) > maxValue_dyn_eigenform[ieigv]) maxValue_dyn_eigenform[ieigv] = Math.abs(eigenform_array[i + offset]);
         }
+        maxValue_dyn_eigenform[ieigv] = max_eigenform(eigenform_dyn[ieigv], ieigv)
         offset = offset + neq
         // console.log(" maxValue_dyn_eigenform[ieigv+1] = ", +ieigv + 1, maxValue_dyn_eigenform[ieigv])
 
@@ -3649,6 +3649,30 @@ function einfluss_Mr() {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function max_eigenform(phi: number[], n: number): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // Maßstab einer Eigenform für die Grafik: größte Knotenverschiebung (ohne Verdrehungen und ohne die inneren
+    // Freiheitsgrade des Schichtenstabes, das sind Beiwerte der Blasenfunktionen), dazu die größte Verschiebung im
+    // Schichtenstab. Bewegen sich nur Verdrehungen (z. B. ein Element zwischen zwei Lagern), alle Freiheitsgrade.
+    let m = 0.0
+    for (let i = 0; i < nnodesTotal; i++) {
+        for (let j = 0; j < 2; j++) {
+            const ieq = node[i].L[j]
+            if (ieq >= 0) m = Math.max(m, Math.abs(phi[ieq]))
+        }
+    }
+    const d: number[] = []
+    for (let ielem = 0; ielem < nelemTotal; ielem++) {
+        const e = el[ielem]
+        if (!e.isActive || !(e.anzahl_innere_fg?.() > 0)) continue
+        e.get_edispL_dyn_eigenform(d, n, phi)
+        m = Math.max(m, e.max_uw_innen(d))
+    }
+    if (m === 0.0) for (let i = 0; i < neq; i++) m = Math.max(m, Math.abs(phi[i]))
+    return m
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function dyn_modal_rechnen(mass: number[][]): number[][] {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5c: Eigenformen normieren (m_n = 1 oder größte Verschiebung = +1), generalisierte Massen,
@@ -3706,8 +3730,7 @@ function dyn_modal_rechnen(mass: number[][]): number[][] {
         Lx.push(dot(phi, bx))
         Lz.push(dot(phi, bz))
 
-        maxValue_dyn_eigenform[n] = 0.0
-        for (let i = 0; i < neq; i++) maxValue_dyn_eigenform[n] = Math.max(maxValue_dyn_eigenform[n], Math.abs(phi[i]))
+        maxValue_dyn_eigenform[n] = max_eigenform(phi, n)
         for (let i = 0; i < nnodes; i++) {
             for (let j = 0; j < 3; j++) {
                 const ieq = node[i].L[j]
@@ -4341,6 +4364,14 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
 
                 for (i = 0; i < neq; i++) {
                     eigenform_container_u[iKomb - 1].set(i, ieigv, eigenform_array[i + offset])
+                }
+                // Schichtenstab: größte Verschiebung im Element mit den inneren Freiheitsgraden (Maßstab der Grafik)
+                for (let ielem = 0; ielem < nelemTotal; ielem++) {
+                    const e = el[ielem]
+                    if (!e.isActive || !(e.anzahl_innere_fg?.() > 0)) continue
+                    const d: number[] = []
+                    e.get_edispL_eigenform(d, iKomb, ieigv)
+                    maxValue_eigv[iKomb - 1][ieigv - 1] = Math.max(maxValue_eigv[iKomb - 1][ieigv - 1], e.max_uw_innen(d))
                 }
                 offset = offset + neq
                 console.log(" maxValue_eigv[iKomb - 1][ieigv-1] = ", maxValue_eigv[iKomb - 1][ieigv - 1])
