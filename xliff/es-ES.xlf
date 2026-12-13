@@ -5573,6 +5573,42 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>veränderliche Lastfälle mit Faktor</source>
   <target>hipótesis variables con coeficiente</target>
 </trans-unit>
+<trans-unit id="s4e62e4d4e34501d0">
+  <source>Erzeugen</source>
+  <target>Generar</target>
+</trans-unit>
+<trans-unit id="s90da157bb4d8d255">
+  <source>eine Kombination</source>
+  <target>una combinación</target>
+</trans-unit>
+<trans-unit id="sdc51e96dea21aef0">
+  <source>alle Kombinationen und Umhüllende</source>
+  <target>todas las combinaciones y envolvente</target>
+</trans-unit>
+<trans-unit id="sb6ac62c0d8f6d308">
+  <source>zusätzlich alle mit ständigen Lasten günstig (γ_G = 1,0)</source>
+  <target>además todas con cargas permanentes favorables (γ_G = 1,0)</target>
+</trans-unit>
+<trans-unit id="s93f440d5a619b2a1">
+  <source>veränderliche Lastfälle einzeln an und aus</source>
+  <target>activar y desactivar las hipótesis variables una a una</target>
+</trans-unit>
+<trans-unit id="sc6f00f4a78d0152a">
+  <source>Alle Kombinationen: jeder gewählte veränderliche Lastfall wird einmal Leiteinwirkung, Lastfälle einer Gruppe kommen nie zusammen vor. Mit „einzeln an und aus“ gibt es jede Auswahl der veränderlichen Lastfälle (auch keinen), damit auch günstig wirkende weggelassen werden. Die Kombinationen werden angehängt, dazu eine Zeile in der Tabelle „Umhüllende“.</source>
+  <target>Todas las combinaciones: cada hipótesis variable elegida es una vez acción determinante; las hipótesis de un grupo nunca aparecen juntas. Con «una a una» se genera cada selección de las hipótesis variables (también ninguna), de modo que también se omiten las favorables. Las combinaciones se añaden, junto con una fila en la tabla «Envolvente».</target>
+</trans-unit>
+<trans-unit id="s6a4dcf4954c13431">
+  <source>zu viele Kombinationen (mehr als</source>
+  <target>demasiadas combinaciones (más de</target>
+</trans-unit>
+<trans-unit id="s4812bfbaaed024a0">
+  <source>ergibt</source>
+  <target>da</target>
+</trans-unit>
+<trans-unit id="se85205ee5e51e277">
+  <source>Das ergibt zu viele Kombinationen. Bitte weniger veränderliche Lastfälle wählen, Gruppen bilden oder „einzeln an und aus“ abschalten.</source>
+  <target>Esto da demasiadas combinaciones. Elige menos hipótesis variables, forma grupos o desactiva «una a una».</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

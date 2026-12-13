@@ -26,7 +26,11 @@ Entwurf: `federgelenke_entwurf.md`, Abschnitt „Lastfall-Kategorien, ψ-Werte u
   getrennt für veränderliche Lastfälle (`faktor_bau_q`), Lastfälle aus dem Bauablauf nicht doppelt. Handbuch Kap. 17
   und 19.5, App-Test t52a. Offen: Setzungen mit eigenem γ (heute wie veränderliche), γ_G günstig je Lastfall,
   andere Nationale Anhänge.
-- Schritt 4: automatische Kombinatorik mit Gruppen (Wind links/rechts schließen sich aus) und Umhüllender.
+- Schritt 4 erledigt (V3.6.3, 13.12.2026): im Dialog „Faktoren nach EC 0“ Wahl „alle Kombinationen und
+  Umhüllende“ (`ec0_varianten`): jede Leiteinwirkung, Gruppen schließen sich aus, begleitende einzeln an/aus,
+  6.10 zusätzlich mit γ_G = 1,0, Ausgangszustand Bauablauf; neue Kombinationen angehängt, dazu eine Zeile
+  „Umhüllende“. Höchstens 500. Handbuch 19.5, App-Test t53a. Offen: früher erzeugte Kombinationen beim erneuten
+  Erzeugen ersetzen statt anhängen, γ_G günstig je Lastfall, Setzungen mit eigenem γ.
 - Vorher die ψ- und φ-Werte gegen DIN EN 1990/NA und EN 1998-1/NA prüfen.
 
 ## 2. Schichtenstab: offene Punkte

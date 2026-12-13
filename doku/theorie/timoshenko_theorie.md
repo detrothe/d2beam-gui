@@ -3509,6 +3509,38 @@ Die Faktoren gelten für eine lineare Überlagerung. Bei Theorie II. Ordnung ode
 Lasten der Kombination mit diesen Faktoren aufgebracht und das System damit gerechnet, wie es EC 3 und EC 2 für
 diese Berechnungen vorsehen.
 
+**Alle Kombinationen einer Situation.** Im selben Dialog erzeugt die Wahl **alle Kombinationen und Umhüllende** die
+ganze Kombinatorik einer Bemessungssituation auf einmal. Die gewählten veränderlichen Lastfälle (Kategorie,
+$\psi_0$, $\psi_1$, $\psi_2$ und Gruppe wie oben) werden so kombiniert:
+
+- In 6.10, 6.11, charakteristisch und häufig wird jeder beteiligte veränderliche Lastfall einmal Leiteinwirkung,
+  alle anderen sind begleitend. In 6.12 und quasi-ständig gibt es keine Leiteinwirkung.
+- Lastfälle derselben Gruppe kommen nie zusammen in einer Kombination vor. Wind von links und Wind von rechts in
+  der Gruppe „W“ werden also abwechselnd angesetzt, nie beide.
+- Mit **veränderliche Lastfälle einzeln an und aus** entsteht jede Auswahl der veränderlichen Lastfälle, auch die
+  ganz ohne veränderliche Lasten. Damit wird eine Last, die an der betrachteten Stelle günstig wirkt, auch
+  weggelassen, z. B. die Nutzlast im Nachbarfeld eines Durchlaufträgers für das größte Feldmoment. Ohne diese
+  Option sind immer alle gewählten Lastfälle beteiligt (je Gruppe einer).
+- Mit **zusätzlich alle mit ständigen Lasten günstig** gibt es in 6.10 jede Kombination ein zweites Mal mit
+  $\gamma_G = 1{,}0$. Das braucht man, wenn eine ständige Last günstig wirkt, z. B. für die kleinste Auflagerkraft.
+- Je außergewöhnlichem Lastfall (6.11) bzw. Erdbeben-Lastfall (6.12) entsteht ein eigener Satz Kombinationen.
+- Kombinationen mit denselben Faktoren werden nur einmal angelegt. Mehr als 500 Kombinationen werden abgewiesen.
+
+Die neuen Kombinationen werden hinten an die Tabelle angehängt und heißen z. B. „EC 0 6.10, Leit Lf 2, G günstig“.
+Dazu kommt eine Zeile in der Tabelle **Umhüllende** mit den Nummern der neuen Kombinationen, z. B. „4-13“. Die
+Umhüllende zeigt dann je Stelle den größten und kleinsten Wert der Schnittgrößen und Auflagerkräfte
+aus diesen Kombinationen und die maßgebende Kombination, wie am Anfang dieses Kapitels beschrieben. Mit Bauzuständen wählst du zusätzlich den
+Ausgangszustand „Bauablauf, Ende von B$k$“; jede neue Kombination geht dann davon aus, wie bei einer einzelnen
+Kombination oben beschrieben.
+
+Beispiel: Zweifeldträger $2 \times 6$ m, Eigengewicht $g = 10$ kN/m und je Feld eine Nutzlast $q = 10$ kN/m
+(Kategorie A, keine Gruppe), 6.10 mit beiden Optionen. Das ergibt zehn Kombinationen (ohne Nutzlast, Feld 1 allein,
+Feld 2 allein, beide mit Leit Feld 1, beide mit Leit Feld 2, jeweils mit $\gamma_G = 1{,}35$ und $1{,}0$). Die
+kleinste Auflagerkraft am Endauflager stammt aus $1{,}0\,g + 1{,}5\,q$ nur im Nachbarfeld:
+$A = 1{,}0 \cdot 22{,}5 - 1{,}5 \cdot 3{,}75 = 16{,}88$ kN. Die größte Kraft am Mittelauflager stammt aus
+$1{,}35\,g + 1{,}5\,q_1 + 1{,}05\,q_2$: $B = 1{,}35 \cdot 75 + 2{,}55 \cdot 37{,}5 = 196{,}88$ kN
+(App-Test t53a).
+
 # Schichtenstab
 
 ## Wozu ein Schichtenstab?

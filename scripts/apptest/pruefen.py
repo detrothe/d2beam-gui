@@ -2126,6 +2126,20 @@ PRUEFUNGEN.append(('t52a_bau_faktor_g_q', 'Hinweis „Faktor 1,35, veränderlich
                    lambda z: float(sum('Lasten des Bauablaufs mit Faktor 1,35, veränderliche Lastfälle mit Faktor 1,5' in r for r in z))))
 
 
+# t53a: alle Kombinationen nach EC 0 und Umhüllende (Handrechnung in modelle.py)
+_U = 't53a_ec0_alle_kombinationen'
+_N = 'EC 0 ständig/vorübergehend (6.10)'
+for _knoten, _sp, _soll, _text in (('1', 2, 69.75, 'max Az A'), ('1', 3, 16.875, 'min Az A (G günstig, Feld 2 allein)'),
+                                   ('2', 2, 196.875, 'max Az B')):
+    PRUEFUNGEN.append((_U, f'Umhüllende {_N}: {_text} [kN]', _soll, 0.01,
+                       lambda z, kn=_knoten, sp=_sp, n=_N: zahl([r for r in tabelle(huelle_teil(z, n), 'Lagerreaktionen')
+                                                           if r[0].strip() == kn and 'Az' in r[1]][0][sp].split('(')[0])))
+PRUEFUNGEN.append((_U, 'Umhüllende über K2–K11', 1.0, 0.0,
+                   lambda z, n=_N: float(any(x.strip().startswith('## Umhüllende: ' + n + ' (K2') and 'K11)' in x for x in z))))
+PRUEFUNGEN.append((_U, 'Stabendmoment min M_B = −118,125 kNm (Umhüllende, Stab 1 Ende)', -118.125, 0.01,
+                   lambda z, n=_N: min(huelle(z, n, '6,00', 6)[0], huelle(z, n, '6,00', 5)[0])))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

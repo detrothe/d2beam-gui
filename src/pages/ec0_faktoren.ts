@@ -83,3 +83,99 @@ export function faktor_text(f: number): string {
     if (f === 0) return '';
     return String(Math.round(f * 1e6) / 1e6);
 }
+
+//---------------------------------------------------------------------------------------------------------------
+// Schritt 4: automatische Kombinatorik. Alle Kombinationen einer Bemessungssituation aus den gewählten Lastfällen:
+//
+// - Jeder veränderliche Lastfall ohne Gruppe ist eine Einheit mit den Möglichkeiten „aus“ und „an“, jede Gruppe eine
+//   Einheit mit „aus“ oder genau einem ihrer Lastfälle (Lastfälle einer Gruppe schließen sich aus). Mit
+//   ein_aus = false sind alle Einheiten an (Gruppe: einer ihrer Lastfälle).
+// - Für jede Auswahl ist jeder aktive veränderliche Lastfall einmal Leiteinwirkung (6.10, 6.11, charakteristisch,
+//   häufig), in 6.12 und quasi-ständig gibt es keine Leiteinwirkung.
+// - 6.11: je gewähltem außergewöhnlichem Lastfall eigene Kombinationen (nicht zwei gleichzeitig), 6.12 ebenso je
+//   Erdbebenlastfall.
+// - 6.10 mit guenstig_auch: jede Kombination zusätzlich mit γ_G = 1,0 (ständige Lasten günstig).
+// Gleiche Faktorvektoren werden nur einmal erzeugt.
+
+export interface TEc0Variante {
+    faktoren: (number | null)[];
+    leit: number;                  // Leiteinwirkung oder -1
+    a: number;                     // außergewöhnlicher bzw. Erdbebenlastfall oder -1
+    guenstig: boolean;
+}
+
+export interface TEc0Kombinatorik {
+    situation: TSituation;
+    kategorien: string[];
+    psi: ([number, number, number] | null)[];
+    gruppen: string[];
+    auswahl: boolean[];            // je Lastfall: veränderliche bzw. A/AE berücksichtigen
+    ein_aus: boolean;
+    guenstig_auch: boolean;
+    gamma_G: number;
+    gamma_Q: number;
+    gamma_P: number;
+    psi_leit_611: 1 | 2;
+    im_bauablauf: boolean[];
+}
+
+export const EC0_MAX_KOMBINATIONEN = 500;
+
+/** alle Varianten; null, wenn es mehr als EC0_MAX_KOMBINATIONEN würden */
+export function ec0_varianten(e: TEc0Kombinatorik): TEc0Variante[] | null {
+    const n = e.kategorien.length;
+    const art = e.kategorien.map(kategorie_art);
+    const s = e.situation;
+
+    // Einheiten der veränderlichen Lastfälle (Lastfälle aus dem Bauablauf kommen nicht noch einmal dazu)
+    const einheiten: number[][] = [];          // je Einheit die Möglichkeiten: -1 = aus, sonst Lastfall
+    const gruppe_einheit = new Map<string, number>();
+    for (let j = 0; j < n; j++) {
+        if (art[j] !== 'Q' || !e.auswahl[j] || e.im_bauablauf[j]) continue;
+        const g = e.gruppen[j];
+        if (g && gruppe_einheit.has(g)) { einheiten[gruppe_einheit.get(g)!].push(j); continue; }
+        if (g) gruppe_einheit.set(g, einheiten.length);
+        einheiten.push(e.ein_aus ? [-1, j] : [j]);
+    }
+    const a_liste: number[] = [];
+    if (s === '6.11' || s === '6.12') {
+        for (let j = 0; j < n; j++) if (art[j] === (s === '6.11' ? 'A' : 'AE') && e.auswahl[j] && !e.im_bauablauf[j]) a_liste.push(j);
+    }
+    if (a_liste.length === 0) a_liste.push(-1);
+    const mit_leit = s !== '6.12' && s !== 'quasi';
+    const guenstig_liste = s === '6.10' && e.guenstig_auch ? [false, true] : [false];
+
+    // Anzahl vorab abschätzen (ohne Duplikate), damit nichts Riesiges aufgezählt wird
+    let anzahl = a_liste.length * guenstig_liste.length;
+    for (const m of einheiten) anzahl *= m.length;
+    if (mit_leit) anzahl *= Math.max(1, einheiten.length);
+    if (anzahl > 50 * EC0_MAX_KOMBINATIONEN) return null;
+
+    const ergebnis: TEc0Variante[] = [];
+    const gesehen = new Set<string>();
+    const wahl = new Array(einheiten.length).fill(0);
+    for (; ;) {
+        const aktiv = einheiten.map((m, i) => m[wahl[i]]).filter((j) => j >= 0);
+        const leits = mit_leit && aktiv.length > 0 ? aktiv : [-1];
+        for (const a of a_liste) for (const leit of leits) for (const guenstig of guenstig_liste) {
+            const beteiligt = new Array(n).fill(false);
+            for (const j of aktiv) beteiligt[j] = true;
+            if (a >= 0) beteiligt[a] = true;
+            const erg = ec0_faktoren({
+                situation: s, kategorien: e.kategorien, psi: e.psi, leit, beteiligt,
+                gamma_G: guenstig ? 1.0 : e.gamma_G, gamma_Q: e.gamma_Q, gamma_P: e.gamma_P,
+                psi_leit_611: e.psi_leit_611, im_bauablauf: e.im_bauablauf,
+            });
+            const schluessel = erg.faktoren.map((f) => f === null ? 'x' : faktor_text(f)).join('|')
+            if (gesehen.has(schluessel)) continue;
+            gesehen.add(schluessel);
+            ergebnis.push({ faktoren: erg.faktoren, leit, a, guenstig });
+            if (ergebnis.length > EC0_MAX_KOMBINATIONEN) return null;
+        }
+        // nächste Auswahl (Zähler über die Einheiten)
+        let i = 0;
+        while (i < einheiten.length && ++wahl[i] >= einheiten[i].length) { wahl[i] = 0; i++; }
+        if (i >= einheiten.length) break;
+    }
+    return ergebnis;
+}

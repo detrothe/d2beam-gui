@@ -1678,4 +1678,21 @@ m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a"), knl(),
                          dict(knl(ausgang=2), faktor_bau=1.35, faktor_bau_q=1.5), dict(knl(ausgang=2), faktor_bau=1.35)]
 m.save("t52a_bau_faktor_g_q.d2beam")
 
+# t53a: alle Kombinationen nach EC 0 mit Umhüllender (Stufe 7, Schritt 4), über den Dialog erzeugt (apptest.ec0).
+#       Zweifeldträger 2 × 6 m, LF 1 G g = 10, LF 2/3 Nutzlast A q = 10 kN/m feldweise; 6.10 mit „einzeln an und aus“ und
+#       „ständige günstig“: K1 (vorhanden) + 10 Kombinationen K2–K11. Lager A: G 22,5; q Feld 1 26,25; q Feld 2 −3,75 ->
+#       max A = 1,35·22,5 + 1,5·26,25 = 69,75 (Feld 2 aus), min A = 1,0·22,5 − 1,5·3,75 = 16,875; Lager B: G 75, q je Feld
+#       37,5 -> max B = 1,35·75 + (1,5 + 1,05)·37,5 = 196,875; M_B: G −45, q je Feld −22,5 -> min M_B = −118,125
+m = M("t53a", nlf=3, kombis=[["K1", "1", "1", "1"]])
+m.d["version"] = 11
+m.d["loadcases"] = [["Eigengewicht", "G", "", "", "", "", "true", ""], ["Nutzlast Feld 1", "QA", "0.7", "0.5", "0.3", "", "true", "0.5"],
+                    ["Nutzlast Feld 2", "QA", "0.7", "0.5", "0.3", "", "true", "0.5"]]
+A = m.knoten(0, 0); B = m.knoten(6, 0); C = m.knoten(12, 0)
+s1 = m.stab(A, B); s2 = m.stab(B, C)
+m.lager(A, (1, 1, 0)); m.lager(B, (0, 1, 0)); m.lager(C, (0, 1, 0))
+for _st in (s1, s2): m.streckenlast(_st, 1, 0, 10.0, 10.0)
+m.streckenlast(s1, 2, 0, 10.0, 10.0); m.streckenlast(s2, 3, 0, 10.0, 10.0)
+m.d["apptest"] = {"ec0": [{"situation": "6.10", "ein_aus": True, "guenstig_auch": True}]}
+m.save("t53a_ec0_alle_kombinationen.d2beam")
+
 print("Modelle geschrieben")

@@ -5572,6 +5572,42 @@ The file is saved in the default download folder</target>
   <source>veränderliche Lastfälle mit Faktor</source>
   <target>variable load cases with factor</target>
 </trans-unit>
+<trans-unit id="s4e62e4d4e34501d0">
+  <source>Erzeugen</source>
+  <target>Generate</target>
+</trans-unit>
+<trans-unit id="s90da157bb4d8d255">
+  <source>eine Kombination</source>
+  <target>one combination</target>
+</trans-unit>
+<trans-unit id="sdc51e96dea21aef0">
+  <source>alle Kombinationen und Umhüllende</source>
+  <target>all combinations and envelope</target>
+</trans-unit>
+<trans-unit id="sb6ac62c0d8f6d308">
+  <source>zusätzlich alle mit ständigen Lasten günstig (γ_G = 1,0)</source>
+  <target>additionally all with permanent loads favourable (γ_G = 1.0)</target>
+</trans-unit>
+<trans-unit id="s93f440d5a619b2a1">
+  <source>veränderliche Lastfälle einzeln an und aus</source>
+  <target>switch variable load cases on and off individually</target>
+</trans-unit>
+<trans-unit id="sc6f00f4a78d0152a">
+  <source>Alle Kombinationen: jeder gewählte veränderliche Lastfall wird einmal Leiteinwirkung, Lastfälle einer Gruppe kommen nie zusammen vor. Mit „einzeln an und aus“ gibt es jede Auswahl der veränderlichen Lastfälle (auch keinen), damit auch günstig wirkende weggelassen werden. Die Kombinationen werden angehängt, dazu eine Zeile in der Tabelle „Umhüllende“.</source>
+  <target>All combinations: each selected variable load case becomes the leading action once; load cases of one group never occur together. With “on and off individually” every selection of the variable load cases is generated (including none), so that favourable ones are also left out. The combinations are appended, together with a row in the table “Envelope”.</target>
+</trans-unit>
+<trans-unit id="s6a4dcf4954c13431">
+  <source>zu viele Kombinationen (mehr als</source>
+  <target>too many combinations (more than</target>
+</trans-unit>
+<trans-unit id="s4812bfbaaed024a0">
+  <source>ergibt</source>
+  <target>gives</target>
+</trans-unit>
+<trans-unit id="se85205ee5e51e277">
+  <source>Das ergibt zu viele Kombinationen. Bitte weniger veränderliche Lastfälle wählen, Gruppen bilden oder „einzeln an und aus“ abschalten.</source>
+  <target>This gives too many combinations. Please select fewer variable load cases, form groups or switch off “on and off individually”.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

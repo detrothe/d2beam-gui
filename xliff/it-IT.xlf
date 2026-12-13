@@ -5572,6 +5572,42 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>veränderliche Lastfälle mit Faktor</source>
   <target>casi di carico variabili con coefficiente</target>
 </trans-unit>
+<trans-unit id="s4e62e4d4e34501d0">
+  <source>Erzeugen</source>
+  <target>Generare</target>
+</trans-unit>
+<trans-unit id="s90da157bb4d8d255">
+  <source>eine Kombination</source>
+  <target>una combinazione</target>
+</trans-unit>
+<trans-unit id="sdc51e96dea21aef0">
+  <source>alle Kombinationen und Umhüllende</source>
+  <target>tutte le combinazioni e inviluppo</target>
+</trans-unit>
+<trans-unit id="sb6ac62c0d8f6d308">
+  <source>zusätzlich alle mit ständigen Lasten günstig (γ_G = 1,0)</source>
+  <target>in più tutte con carichi permanenti favorevoli (γ_G = 1,0)</target>
+</trans-unit>
+<trans-unit id="s93f440d5a619b2a1">
+  <source>veränderliche Lastfälle einzeln an und aus</source>
+  <target>attivare e disattivare i casi di carico variabili singolarmente</target>
+</trans-unit>
+<trans-unit id="sc6f00f4a78d0152a">
+  <source>Alle Kombinationen: jeder gewählte veränderliche Lastfall wird einmal Leiteinwirkung, Lastfälle einer Gruppe kommen nie zusammen vor. Mit „einzeln an und aus“ gibt es jede Auswahl der veränderlichen Lastfälle (auch keinen), damit auch günstig wirkende weggelassen werden. Die Kombinationen werden angehängt, dazu eine Zeile in der Tabelle „Umhüllende“.</source>
+  <target>Tutte le combinazioni: ogni caso variabile scelto diventa una volta azione principale; i casi di un gruppo non compaiono mai insieme. Con «singolarmente» viene generata ogni selezione dei casi variabili (anche nessuno), così vengono omessi anche quelli favorevoli. Le combinazioni vengono aggiunte, insieme a una riga nella tabella «Inviluppo».</target>
+</trans-unit>
+<trans-unit id="s6a4dcf4954c13431">
+  <source>zu viele Kombinationen (mehr als</source>
+  <target>troppe combinazioni (più di</target>
+</trans-unit>
+<trans-unit id="s4812bfbaaed024a0">
+  <source>ergibt</source>
+  <target>dà</target>
+</trans-unit>
+<trans-unit id="se85205ee5e51e277">
+  <source>Das ergibt zu viele Kombinationen. Bitte weniger veränderliche Lastfälle wählen, Gruppen bilden oder „einzeln an und aus“ abschalten.</source>
+  <target>Questo dà troppe combinazioni. Scegli meno casi variabili, forma gruppi o disattiva «singolarmente».</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

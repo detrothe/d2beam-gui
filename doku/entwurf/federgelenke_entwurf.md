@@ -1371,7 +1371,10 @@ Je Lastfall zusätzlich `kategorie` (Kürzel, leer = keine), `psi` ($[\psi_0, \p
    Theorie-Handbuch 19.5). Eigener Knopf mit Dialog unter der Kombinationstabelle statt im Dialog der Kombination;
    füllt eine neue oder eine vorhandene Zeile. Am Bauablauf `faktor_bau_q` für veränderliche Lastfälle
    (null = wie `faktor_bau`); Lastfälle, die schon im Bauablauf stehen, bekommen in der Kombination keinen Faktor.
-4. Mit 6d: automatische Kombinatorik und Umhüllende.
+4. Mit 6d: automatische Kombinatorik und Umhüllende – umgesetzt 13.12.2026 (V3.6.3, App-Test t53a,
+   Theorie-Handbuch 19.5). Im Dialog „Faktoren nach EC 0“ als zweite Wahl „alle Kombinationen und Umhüllende“:
+   Kombinationen werden angehängt (nicht ersetzt), die Umhüllende als Zeile in der Tabelle „Umhüllende“. Begleitende
+   veränderliche einzeln an/aus und „ständige günstig“ als Schalter, weil die Anzahl sonst schnell wächst.
 
 ## Kennlinien als eigene Liste
 

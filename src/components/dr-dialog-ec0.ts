@@ -1,11 +1,13 @@
 // Faktoren nach EC 0 (Stufe 7, Schritt 3): Knopf unter der Kombinationstabelle und Dialog, der die Lastfaktoren
 // einer Kombination aus den Kategorien und ψ-Werten der Lastfälle füllt (Rechnung in pages/ec0_faktoren.ts).
+// Schritt 4: „alle Kombinationen“ erzeugt die Kombinatorik einer Bemessungssituation (Leiteinwirkungen, Gruppen,
+// begleitende ein/aus, ständige günstig) als neue Kombinationen und dazu eine Zeile in der Tabelle „Umhüllende“.
 
 import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 
-import { ec0_faktoren, faktor_text, kategorie_art, type TSituation } from '../pages/ec0_faktoren';
+import { EC0_MAX_KOMBINATIONEN, ec0_faktoren, ec0_varianten, faktor_text, kategorie_art, type TEc0Variante, type TSituation } from '../pages/ec0_faktoren';
 import { kategorie, lastfall_daten_lesen, lastfall_gruppe, lastfall_kategorie, lastfall_psi } from '../pages/lastfall_kategorien';
 import { bau_modus, get_kombination_nl, kombination_nl_anzeige_aktualisieren } from '../pages/kombination_nl';
 import { tabellenAnpassen } from '../pages/haupt_2';
@@ -25,6 +27,11 @@ export class drDialogEc0 extends LitElement {
    @state() private leit = -1;
    @state() private beteiligt: boolean[] = [];
    @state() private guenstig = false;
+   @state() private alle = false;                // Schritt 4: alle Kombinationen der Situation erzeugen
+   @state() private ein_aus = true;              // begleitende veränderliche einzeln an und aus
+   @state() private guenstig_auch = false;       // 6.10 zusätzlich mit γ_G = 1,0
+   @state() private nbau = 0;                    // Bauphasen (nur mit Bauzuständen)
+   @state() private ausgang = 0;                 // alle Kombinationen: Ausgangszustand Ende von B(ausgang), 0 = unbelastet
 
    static get styles() {
       return [global_css, css`
@@ -77,8 +84,8 @@ export class drDialogEc0 extends LitElement {
       const q = this.lf.filter((l) => l.art === 'Q');
       const a = this.lf.filter((l) => l.art === (s === '6.12' ? 'AE' : 'A'));
       const mit_leit = s !== '6.12' && s !== 'quasi';
-      const bau = this.ziel > 0 && bau_modus > 0 && get_kombination_nl(this.ziel - 1).ausgang_bau > 0;
-      const kette = this.ziel > 0 && get_kombination_nl(this.ziel - 1).ausgangszustand > 0;
+      const bau = this.alle ? this.ausgang > 0 : this.ziel > 0 && bau_modus > 0 && get_kombination_nl(this.ziel - 1).ausgang_bau > 0;
+      const kette = !this.alle && this.ziel > 0 && get_kombination_nl(this.ziel - 1).ausgangszustand > 0;
       return html`
          <p>
             <sl-button size="small" @click=${this._oeffnen}
@@ -89,6 +96,13 @@ export class drDialogEc0 extends LitElement {
             <h2>${msg('Faktoren nach EC 0')}</h2>
             <table>
                <tr>
+                  <td>${msg('Erzeugen')}</td>
+                  <td><select id="id_alle" @change=${this._alle_geaendert}>
+                     <option value="0" ?selected=${!this.alle}>${msg('eine Kombination')}</option>
+                     <option value="1" ?selected=${this.alle}>${msg('alle Kombinationen und Umhüllende')}</option>
+                  </select></td>
+               </tr>
+               <tr ?hidden=${this.alle}>
                   <td>${msg('Kombination')}</td>
                   <td><select id="id_ziel" @change=${() => { this.ziel = Number(this._el<HTMLSelectElement>('id_ziel').value); }}>
                      <option value="0">${msg('neue Kombination anhängen')}</option>
@@ -102,7 +116,7 @@ export class drDialogEc0 extends LitElement {
                         html`<option value=${x} ?selected=${x === s}>${this.situation_text(x)}</option>`)}
                   </select></td>
                </tr>
-               <tr ?hidden=${!mit_leit}>
+               <tr ?hidden=${!mit_leit || this.alle}>
                   <td>${msg('Leiteinwirkung')}</td>
                   <td><select id="id_leit" @change=${this._leit_geaendert}>
                      <option value="-1">${msg('keine')}</option>
@@ -120,14 +134,30 @@ export class drDialogEc0 extends LitElement {
                   <td>γ<sub>G</sub>, γ<sub>Q</sub>, γ<sub>P</sub></td>
                   <td><input type="text" id="id_gG" value="1.35" ?disabled=${this.guenstig} />
                      <input type="text" id="id_gQ" value="1.5" /> <input type="text" id="id_gP" value="1.0" /><br>
-                     <label><input type="checkbox" style="width:auto" .checked=${this.guenstig}
+                     <label ?hidden=${this.alle}><input type="checkbox" style="width:auto" .checked=${this.guenstig}
                         @change=${(e: Event) => { this.guenstig = (e.target as HTMLInputElement).checked; }} />
-                        ${msg('ständige Lasten günstig (γ_G = 1,0)')}</label></td>
+                        ${msg('ständige Lasten günstig (γ_G = 1,0)')}</label>
+                     <label ?hidden=${!this.alle}><input type="checkbox" style="width:auto" .checked=${this.guenstig_auch}
+                        @change=${(e: Event) => { this.guenstig_auch = (e.target as HTMLInputElement).checked; }} />
+                        ${msg('zusätzlich alle mit ständigen Lasten günstig (γ_G = 1,0)')}</label></td>
+               </tr>
+               <tr ?hidden=${!this.alle}>
+                  <td></td>
+                  <td><label><input type="checkbox" style="width:auto" .checked=${this.ein_aus}
+                        @change=${(e: Event) => { this.ein_aus = (e.target as HTMLInputElement).checked; }} />
+                        ${msg('veränderliche Lastfälle einzeln an und aus')}</label></td>
+               </tr>
+               <tr ?hidden=${!this.alle || this.nbau === 0}>
+                  <td>${msg('Ausgangszustand')}</td>
+                  <td><select id="id_ausgang_alle" @change=${() => { this.ausgang = Number(this._el<HTMLSelectElement>('id_ausgang_alle').value); }}>
+                     <option value="0">${msg('unbelastet')}</option>
+                     ${Array.from({ length: this.nbau }, (_, k) => html`<option value=${k + 1} ?selected=${k + 1 === this.ausgang}>${msg('Bauablauf, Ende von')} B${k + 1}</option>`)}
+                  </select></td>
                </tr>
                <tr ?hidden=${q.length === 0}>
                   <td>${msg('veränderliche Lastfälle')}</td>
                   <td class="lf">${q.map((l) => html`<label><input type="checkbox" style="width:auto"
-                        .checked=${this.beteiligt[l.j] ?? false} ?disabled=${l.j === this.leit}
+                        .checked=${this.beteiligt[l.j] ?? false} ?disabled=${!this.alle && l.j === this.leit}
                         @change=${(e: Event) => this._beteiligt(l.j, (e.target as HTMLInputElement).checked)} /> ${l.name}</label>`)}</td>
                </tr>
                <tr ?hidden=${(s !== '6.11' && s !== '6.12') || a.length === 0}>
@@ -137,7 +167,11 @@ export class drDialogEc0 extends LitElement {
                         @change=${(e: Event) => this._beteiligt(l.j, (e.target as HTMLInputElement).checked)} /> ${l.name}</label>`)}</td>
                </tr>
             </table>
-            <p class="hinweis">
+            <p class="hinweis" ?hidden=${!this.alle}>
+               ${msg('Alle Kombinationen: jeder gewählte veränderliche Lastfall wird einmal Leiteinwirkung, Lastfälle einer Gruppe kommen nie zusammen vor. Mit „einzeln an und aus“ gibt es jede Auswahl der veränderlichen Lastfälle (auch keinen), damit auch günstig wirkende weggelassen werden. Die Kombinationen werden angehängt, dazu eine Zeile in der Tabelle „Umhüllende“.')}
+               <b>${this.anzahl_text()}</b>
+            </p>
+            <p class="hinweis" ?hidden=${this.alle}>
                ${msg('Ständige Lastfälle (G, P) sind immer beteiligt, veränderliche nur mit Häkchen. Lastfälle derselben Gruppe schließen sich aus, voreingestellt ist je Gruppe einer. Lastfälle ohne Kategorie bleiben unverändert. Die γ-Werte sind die des NA Deutschland und der empfohlenen Werte, bitte für andere Länder prüfen.')}
             </p>
             <p class="hinweis" ?hidden=${!bau}>
@@ -157,10 +191,57 @@ export class drDialogEc0 extends LitElement {
    private _beteiligt(j: number, an: boolean) {
       const b = [...this.beteiligt];
       b[j] = an;
-      // in einer Gruppe höchstens einer
+      // eine Kombination: in einer Gruppe höchstens einer (bei „alle“ wechseln sie sich ab)
       const g = this.lf[j]?.gruppe;
-      if (an && g) for (const l of this.lf) if (l.j !== j && l.gruppe === g) b[l.j] = false;
+      if (!this.alle && an && g) for (const l of this.lf) if (l.j !== j && l.gruppe === g) b[l.j] = false;
       this.beteiligt = b;
+   }
+
+   private voreinstellung_beteiligt() {
+      const b: boolean[] = new Array(this.lf.length).fill(false);
+      const gruppen = new Set<string>();
+      for (const l of this.lf) {
+         if (l.art === 'A' || l.art === 'AE') b[l.j] = true;
+         if (l.art !== 'Q') continue;
+         if (!this.alle && l.gruppe && gruppen.has(l.gruppe)) continue;
+         if (l.gruppe) gruppen.add(l.gruppe);
+         b[l.j] = true;
+      }
+      this.beteiligt = b;
+   }
+
+   private _alle_geaendert() {
+      this.alle = this._el<HTMLSelectElement>('id_alle').value === '1';
+      this.voreinstellung_beteiligt();
+   }
+
+   private gammas(): [number, number, number] {
+      const zahl = (id: string) => Number(this._el<HTMLInputElement>(id)?.value.replace(/,/g, '.'));
+      return [zahl('id_gG'), zahl('id_gQ'), zahl('id_gP')];
+   }
+
+   private psi_611(): 1 | 2 {
+      return Number(this._el<HTMLSelectElement>('id_psi_611')?.value) === 2 ? 2 : 1;
+   }
+
+   /** Varianten für „alle Kombinationen“ mit den aktuellen Einstellungen (null: zu viele) */
+   private varianten(): TEc0Variante[] | null {
+      const n = this.lf.length;
+      const [gamma_G, gamma_Q, gamma_P] = this.gammas();
+      return ec0_varianten({
+         situation: this.situation, kategorien: [...lastfall_kategorie], psi: [...lastfall_psi], gruppen: [...lastfall_gruppe],
+         auswahl: this.beteiligt, ein_aus: this.ein_aus, guenstig_auch: this.guenstig_auch,
+         gamma_G: gamma_G > 0 ? gamma_G : 1.35, gamma_Q: gamma_Q > 0 ? gamma_Q : 1.5, gamma_P: gamma_P > 0 ? gamma_P : 1.0,
+         psi_leit_611: this.psi_611(),
+         im_bauablauf: this.ausgang > 0 ? this.im_bauablauf(this.ausgang, n) : new Array(n).fill(false),
+      });
+   }
+
+   private anzahl_text(): string {
+      if (!this.alle || this.lf.length === 0) return '';
+      const v = this.varianten();
+      return v === null ? msg('zu viele Kombinationen (mehr als') + ' ' + EC0_MAX_KOMBINATIONEN + ')'
+         : msg('ergibt') + ' ' + v.length + ' ' + msg('Kombinationen');
    }
 
    private _leit_geaendert() {
@@ -191,17 +272,10 @@ export class drDialogEc0 extends LitElement {
       }
       this.nkomb = this.anzahl_zeilen('id_kombinationen_tabelle');
       if (this.ziel > this.nkomb) this.ziel = 0;
-      // voreingestellt: je Gruppe der erste veränderliche, alle A/AE; Leiteinwirkung der erste veränderliche
-      const b: boolean[] = new Array(n).fill(false);
-      const gruppen = new Set<string>();
-      for (const l of this.lf) {
-         if (l.art === 'A' || l.art === 'AE') b[l.j] = true;
-         if (l.art !== 'Q') continue;
-         if (l.gruppe && gruppen.has(l.gruppe)) continue;
-         if (l.gruppe) gruppen.add(l.gruppe);
-         b[l.j] = true;
-      }
-      this.beteiligt = b;
+      this.nbau = bau_modus > 0 ? this.anzahl_zeilen('id_bauablauf_tabelle') : 0;
+      if (this.ausgang > this.nbau) this.ausgang = 0;
+      // voreingestellt: je Gruppe der erste veränderliche (bei „alle“ alle), alle A/AE; Leiteinwirkung der erste
+      this.voreinstellung_beteiligt();
       const q = this.lf.filter((l) => l.art === 'Q');
       if (!q.some((l) => l.j === this.leit)) this.leit = q.length > 0 ? q[0].j : -1;
       await this.updateComplete;
@@ -224,6 +298,7 @@ export class drDialogEc0 extends LitElement {
    }
 
    private _ok() {
+      if (this.alle) { this.alle_erzeugen(); return; }
       const zahl = (id: string) => Number(this._el<HTMLInputElement>(id).value.replace(/,/g, '.'));
       const s = this.situation;
       const n = this.lf.length;
@@ -272,5 +347,58 @@ export class drDialogEc0 extends LitElement {
          alertdialog('ok', msg('Diese veränderlichen Lastfälle haben keine ψ-Werte und sind nicht beteiligt:') + ' '
             + erg.fehlende_psi.map((j) => 'Lf ' + (j + 1)).join(', '));
       }
+   }
+
+   /** Schritt 4: alle Kombinationen anhängen und eine Umhüllende über sie anlegen */
+   private alle_erzeugen() {
+      const s = this.situation;
+      const [gamma_G, gamma_Q, gamma_P] = this.gammas();
+      if (s === '6.10' && !([gamma_G, gamma_Q, gamma_P].every((g) => g > 0))) {
+         alertdialog('ok', msg('Die Teilsicherheitsbeiwerte müssen Zahlen größer als null sein.')); return;
+      }
+      const v = this.varianten();
+      if (v === null) {
+         alertdialog('ok', msg('Das ergibt zu viele Kombinationen. Bitte weniger veränderliche Lastfälle wählen, Gruppen bilden oder „einzeln an und aus“ abschalten.'));
+         return;
+      }
+      if (v.length === 0) return;
+      const n = this.lf.length;
+      const erste = this.nkomb + 1;
+      const btn = this.root().getElementById('id_button_nkombinationen') as any;
+      btn?.setValue?.(this.nkomb + v.length);
+      tabellenAnpassen();
+      const tab = this.tabelle('id_kombinationen_tabelle');
+      const kurz: Record<TSituation, string> = { '6.10': '6.10', '6.11': '6.11', '6.12': '6.12', char: msg('char.'), haeufig: msg('häufig'), quasi: msg('quasi-ständig') };
+      v.forEach((va, i) => {
+         const zeile = erste + i;
+         tab?.set_wert(zeile, 1, 'EC 0 ' + kurz[s] + (va.leit >= 0 ? ', ' + msg('Leit') + ' Lf ' + (va.leit + 1) : '')
+            + (va.a >= 0 ? ', Lf ' + (va.a + 1) : '') + (va.guenstig ? ', G ' + msg('günstig') : ''));
+         for (let j = 0; j < n; j++) {
+            const f = va.faktoren[j];
+            tab?.set_wert(zeile, j + 2, f === null ? '' : faktor_text(f));
+         }
+         const k = get_kombination_nl(zeile - 1);
+         if (this.ausgang > 0) {
+            const erg = ec0_faktoren({
+               situation: s, kategorien: [...lastfall_kategorie], psi: [...lastfall_psi], leit: -1, beteiligt: new Array(n).fill(false),
+               gamma_G: va.guenstig ? 1.0 : gamma_G, gamma_Q, gamma_P, psi_leit_611: this.psi_611(), im_bauablauf: new Array(n).fill(false),
+            });
+            k.ausgang_bau = this.ausgang;
+            k.ausgangszustand = 0;
+            k.faktor_bau = erg.faktor_bau;
+            k.faktor_bau_q = erg.faktor_bau_q !== erg.faktor_bau ? erg.faktor_bau_q : null;
+         }
+      });
+      // Umhüllende über die neuen Kombinationen
+      const nu = this.anzahl_zeilen('id_umhuellende_tabelle');
+      const btn_u = this.root().getElementById('id_button_numhuellende') as any;
+      btn_u?.setValue?.(nu + 1);
+      tabellenAnpassen();
+      const tab_u = this.tabelle('id_umhuellende_tabelle');
+      tab_u?.set_wert(nu + 1, 1, 'EC 0 ' + this.situation_text(s) + (this.ausgang > 0 ? ', B' + this.ausgang : ''));
+      tab_u?.set_wert(nu + 1, 2, v.length > 1 ? erste + '-' + (erste + v.length - 1) : String(erste));
+      kombination_nl_anzeige_aktualisieren();
+      berechnungErforderlich(true);
+      this._el<HTMLDialogElement>('dialog_ec0').close('ok');
    }
 }
