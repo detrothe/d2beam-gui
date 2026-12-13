@@ -4625,7 +4625,7 @@ export function drawsystem(svg_id = 'artboard') {
 
     two.update();
     if (svg_id === 'artboard') {
-        if (show_dyn_animate_eigenformen && anim_linien.length > 0) anim_starten()
+        if (show_dyn_animate_eigenformen && anim_linien.length > 0) { anim_starten(); tempo_box_platzieren() }
         else anim_stoppen()
     }
     // if (svg_id === 'artboard') {
@@ -4900,7 +4900,83 @@ function tempo_auswahl_zeigen() {
     //----------------------------------------------------------------------------------------------------
     const [, , div] = tempo_regler()
     if (div) div.style.display = show_dyn_animate_eigenformen ? 'flex' : 'none'
-    if (show_dyn_animate_eigenformen) regler_setzen()
+    if (show_dyn_animate_eigenformen) {
+        tempo_box_einrichten()
+        regler_setzen()
+        tempo_box_platzieren()
+    }
+}
+
+// Die Tempo-Box liegt frei in id_grafik und lässt sich am Griff verschieben (auf schmalen Smartphones reicht der
+// Platz neben dem Bedienfeld nicht). Standardstelle: unter der Eigenform-Auswahl, rechts bündig am Fensterrand,
+// wenn sie dort nicht ganz hineinpasst. Eine verschobene Lage wird als Anteil der Grafikgröße gemerkt und nach
+// Drehen des Bildschirms oder Größenänderung so angepasst, dass die Box ganz sichtbar bleibt.
+let tempo_box_pos: { fx: number, fy: number } | null = null     // null = Standardstelle
+let tempo_box_bereit = false
+
+//--------------------------------------------------------------------------------------------------------
+function tempo_box_einrichten() {
+    //----------------------------------------------------------------------------------------------------
+    if (tempo_box_bereit) return
+    const sr = document.getElementById('id_haupt')?.shadowRoot
+    const div = sr?.getElementById('id_div_eigenform_tempo') as HTMLDivElement | null
+    const griff = sr?.getElementById('id_griff_eigenform_tempo') as HTMLElement | null
+    const grafik = sr?.getElementById('id_grafik') as HTMLDivElement | null
+    if (!div || !griff || !grafik) return
+    tempo_box_bereit = true
+    griff.title = msg('verschieben (Doppelklick: zurück an die Standardstelle)')
+
+    let dx = 0, dy = 0, zieht = false
+    griff.addEventListener('pointerdown', (ev: PointerEvent) => {
+        ev.preventDefault()
+        ev.stopPropagation()
+        griff.setPointerCapture(ev.pointerId)
+        dx = ev.clientX - div.offsetLeft
+        dy = ev.clientY - div.offsetTop
+        zieht = true
+    })
+    griff.addEventListener('pointermove', (ev: PointerEvent) => {
+        if (!zieht) return
+        ev.preventDefault()
+        const x = Math.min(Math.max(ev.clientX - dx, 0), Math.max(0, grafik.clientWidth - div.offsetWidth))
+        const y = Math.min(Math.max(ev.clientY - dy, 0), Math.max(0, grafik.clientHeight - div.offsetHeight))
+        div.style.left = x + 'px'
+        div.style.top = y + 'px'
+    })
+    const loslassen = (ev: PointerEvent) => {
+        if (!zieht) return
+        zieht = false
+        if (griff.hasPointerCapture(ev.pointerId)) griff.releasePointerCapture(ev.pointerId)
+        const w = Math.max(1, grafik.clientWidth - div.offsetWidth), h = Math.max(1, grafik.clientHeight - div.offsetHeight)
+        tempo_box_pos = { fx: div.offsetLeft / w, fy: div.offsetTop / h }
+    }
+    griff.addEventListener('pointerup', loslassen)
+    griff.addEventListener('pointercancel', loslassen)
+    griff.addEventListener('dblclick', () => { tempo_box_pos = null; tempo_box_platzieren() })
+    new ResizeObserver(() => tempo_box_platzieren()).observe(grafik)   // Drehen, Fenstergröße, Fullscreen
+}
+
+//--------------------------------------------------------------------------------------------------------
+function tempo_box_platzieren() {
+    //----------------------------------------------------------------------------------------------------
+    const sr = document.getElementById('id_haupt')?.shadowRoot
+    const div = sr?.getElementById('id_div_eigenform_tempo') as HTMLDivElement | null
+    const grafik = sr?.getElementById('id_grafik') as HTMLDivElement | null
+    if (!div || !grafik || div.style.display === 'none' || grafik.clientWidth === 0) return
+    const x_max = Math.max(0, grafik.clientWidth - div.offsetWidth - 2)
+    const y_max = Math.max(0, grafik.clientHeight - div.offsetHeight - 2)
+    let x = 0, y = 0
+    if (tempo_box_pos) {
+        x = tempo_box_pos.fx * (grafik.clientWidth - div.offsetWidth)
+        y = tempo_box_pos.fy * (grafik.clientHeight - div.offsetHeight)
+    } else {
+        const sel = sr?.getElementById('id_div_select_dyn_eigv') as HTMLElement | null
+        const g = grafik.getBoundingClientRect()
+        const s = sel?.getBoundingClientRect()
+        if (s && s.width > 0) { x = s.left - g.left; y = s.bottom - g.top }
+    }
+    div.style.left = Math.min(Math.max(x, 0), x_max) + 'px'
+    div.style.top = Math.min(Math.max(y, 0), y_max) + 'px'
 }
 
 //--------------------------------------------------------------------------------------------------------

@@ -124,7 +124,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.5.6, 13-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.5.7, 13-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -560,12 +560,14 @@ export class drHaupt extends LitElement {
             </div>
             <div id="id_div_select_dyn_eigv">
               <select id="id_select_dyn_eigenvalue" on></select>
-              <div id="id_div_eigenform_tempo" style="display:none" title="${msg('Geschwindigkeit der animierten Eigenform: ganz links steht sie, ganz rechts schwingt sie in Echtzeit mit der Eigenfrequenz')}">
-                <input type="range" id="id_range_eigenform_tempo" min="0" max="1000" step="1" value="500">
-                <span id="id_text_eigenform_tempo"></span>
-              </div>
             </div>
           </div>
+          </div>
+          <!-- Tempo der animierten Eigenform, verschiebbar am Griff, grafik.ts tempo_box_platzieren() -->
+          <div id="id_div_eigenform_tempo" style="display:none" title="${msg('Geschwindigkeit der animierten Eigenform: ganz links steht sie, ganz rechts schwingt sie in Echtzeit mit der Eigenfrequenz')}">
+            <span class="cad_box_griff" id="id_griff_eigenform_tempo">⠿</span>
+            <input type="range" id="id_range_eigenform_tempo" min="0" max="1000" step="1" value="500">
+            <span id="id_text_eigenform_tempo"></span>
           </div>
           <button id="id_button_zurueck_grafik">Fullscreen</button>
           <button id="id_button_pan_grafik">Pan</button>

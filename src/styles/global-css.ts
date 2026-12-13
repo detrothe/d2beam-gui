@@ -356,12 +356,16 @@ export const global_css = css`
       height: 2rem;
    }
    #id_div_eigenform_tempo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 91;
       align-items: center;
       gap: 0.4rem;
       width: 17rem;
-      max-width: 100%;
+      max-width: calc(100% - 4px);
       height: 2rem;
-      padding: 0 6px;
+      padding: 0 6px 0 0;
       box-sizing: border-box;
       background-color: #181818;
       color: #f1f1f1;
