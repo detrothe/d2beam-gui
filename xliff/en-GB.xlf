@@ -5576,10 +5576,6 @@ The file is saved in the default download folder</target>
   <source>Antwortspektrum bearbeiten</source>
   <target>Edit response spectrum</target>
 </trans-unit>
-<trans-unit id="s2cd448a2b60fec6b">
-  <source>Die Berechnung mit dem Spektrum (Ersatzkraftverfahren, multimodal) folgt in den nächsten Schritten.</source>
-  <target>The analysis with the spectrum (lateral force method, multimodal) follows in the next steps.</target>
-</trans-unit>
 <trans-unit id="s667210c6d2b6b6af">
   <source>Norm</source>
   <target>Standard</target>
@@ -5755,6 +5751,162 @@ The file is saved in the default download folder</target>
 <trans-unit id="s6c71c1558e0dea14">
   <source>Spektrum beim GFZ abfragen</source>
   <target>Look up spectrum at GFZ</target>
+</trans-unit>
+<trans-unit id="s5687c34b1256af77">
+  <source>Ersatzkraftverfahren aus; das multimodale Verfahren folgt im nächsten Schritt.</source>
+  <target>Lateral force method off; the multimodal method follows in the next step.</target>
+</trans-unit>
+<trans-unit id="s6e05f26b61ef6401">
+  <source>Ersatzkraftverfahren in x an: die Rechnung (Dynamik) legt den Lastfall E an.</source>
+  <target>Lateral force method in x on: the analysis (dynamics) creates load case E.</target>
+</trans-unit>
+<trans-unit id="sb6b7095837097f91">
+  <source>Letzte Rechnung</source>
+  <target>Last analysis</target>
+</trans-unit>
+<trans-unit id="s14f15778c17868be">
+  <source>Ersatzkraftverfahren in x</source>
+  <target>Lateral force method in x</target>
+</trans-unit>
+<trans-unit id="s1d49630b8c1ccab4">
+  <source>bei der Rechnung (Dynamik) Ersatzkräfte ermitteln und als Lastfall E anlegen</source>
+  <target>determine lateral forces in the analysis (dynamics) and create them as load case E</target>
+</trans-unit>
+<trans-unit id="se9fddb3007d78954">
+  <source>Verteilung</source>
+  <target>Distribution</target>
+</trans-unit>
+<trans-unit id="s1637a6ab2d9dbd11">
+  <source>Grundeigenform s_i (Gl. 4.10)</source>
+  <target>fundamental mode shape s_i (eq. 4.10)</target>
+</trans-unit>
+<trans-unit id="sbb25ee0727670abc">
+  <source>linear mit der Höhe z_i (Gl. 4.11)</source>
+  <target>linear with height z_i (eq. 4.11)</target>
+</trans-unit>
+<trans-unit id="s713a89dee40b68b9">
+  <source>Korrekturbeiwert λ</source>
+  <target>Correction factor λ</target>
+</trans-unit>
+<trans-unit id="s9c0d2d8cb44c5aa5">
+  <source>0,85 nur bei T_1 ≤ 2 T_C und mehr als zwei Geschossen</source>
+  <target>0.85 only if T_1 ≤ 2 T_C and more than two storeys</target>
+</trans-unit>
+<trans-unit id="s478ed6cc2c7f3e25">
+  <source>T_1 von Hand</source>
+  <target>T_1 by hand</target>
+</trans-unit>
+<trans-unit id="sbe9e74cc1b6ce0e9">
+  <source>aus der Rechnung</source>
+  <target>from the analysis</target>
+</trans-unit>
+<trans-unit id="s9ebdebf2b85835e4">
+  <source>Den Lastfall E legt das Programm an (Kategorie AE); seine Lasten werden bei jeder Rechnung ersetzt. Kombinieren (EC 0, 6.12) und statisch rechnen machst du selbst.</source>
+  <target>The program creates load case E (category AE); its loads are replaced in every analysis. You do the combination (EC 0, 6.12) and the static analysis yourself.</target>
+</trans-unit>
+<trans-unit id="s109f589457783052">
+  <source>Ersatzkraft x</source>
+  <target>lateral force x</target>
+</trans-unit>
+<trans-unit id="se7f46a9b4d7676a3">
+  <source>Lastfall <x id="0" equiv-text="${lf}"/> „<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>“ enthält schon diese Ersatzkräfte.</source>
+  <target>Load case <x id="0" equiv-text="${lf}"/> “<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>” already contains these lateral forces.</target>
+</trans-unit>
+<trans-unit id="s25873514e9b7bfa5">
+  <source>Lastfall <x id="0" equiv-text="${lf}"/> „<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>“ angelegt bzw. ersetzt (Lasten: <x id="2" equiv-text="${soll.length}"/>); für die Schnittgrößen statisch rechnen (Kombination nach EC 0, 6.12).</source>
+  <target>Load case <x id="0" equiv-text="${lf}"/> “<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>” created or replaced (loads: <x id="2" equiv-text="${soll.length}"/>); for the internal forces run a static analysis (combination according to EC 0, 6.12).</target>
+</trans-unit>
+<trans-unit id="s026ffba9529f8772">
+  <source>(von Hand)</source>
+  <target>(by hand)</target>
+</trans-unit>
+<trans-unit id="s0b388d5c76f96cf8">
+  <source>(Eigenform <x id="0" equiv-text="${erg.eigenform}"/>, größte effektive Masse in x)</source>
+  <target>(mode <x id="0" equiv-text="${erg.eigenform}"/>, largest effective mass in x)</target>
+</trans-unit>
+<trans-unit id="s9928aec29a81c5c3">
+  <source>Höhe über dem Fußpunkt</source>
+  <target>height above the base</target>
+</trans-unit>
+<trans-unit id="sc938102ffe13a4c6">
+  <source>x-Verschiebung in Eigenform <x id="0" equiv-text="${erg.eigenform}"/> (größte = 1)</source>
+  <target>x displacement in mode <x id="0" equiv-text="${erg.eigenform}"/> (largest = 1)</target>
+</trans-unit>
+<trans-unit id="se977ea421b54cfc6">
+  <source>m = Σ m_i: Massen der freien Knoten in x (Zeilensummen der Massenmatrix); Masse, die an den Lagern unmittelbar mit dem Boden geht, zählt nicht.</source>
+  <target>m = Σ m_i: masses of the free nodes in x (row sums of the mass matrix); mass that moves directly with the ground at the supports does not count.</target>
+</trans-unit>
+<trans-unit id="s76e198110cc94d78">
+  <source>Knotennummer der Berechnung</source>
+  <target>node number of the analysis</target>
+</trans-unit>
+<trans-unit id="s04ce8eedec7350a5">
+  <source>Masse des Knotens in x</source>
+  <target>mass of the node in x</target>
+</trans-unit>
+<trans-unit id="sec0dfe43429ad397">
+  <source>x-Verschiebung in der Eigenform</source>
+  <target>x displacement in the mode shape</target>
+</trans-unit>
+<trans-unit id="s914694a302dcb971">
+  <source>Ersatzkraft in x</source>
+  <target>lateral force in x</target>
+</trans-unit>
+<trans-unit id="s2cc1f35aef83e1b1">
+  <source>im Lastfall E als</source>
+  <target>in load case E as</target>
+</trans-unit>
+<trans-unit id="sbaac9eb5785c6c6d">
+  <source>Ersatzkraftverfahren: keine Masse, die sich in x bewegen kann</source>
+  <target>Lateral force method: no mass that can move in x</target>
+</trans-unit>
+<trans-unit id="s0ba028e9e316fe10">
+  <source>Ersatzkraftverfahren: T_1 von Hand muss eine Zahl größer null sein</source>
+  <target>Lateral force method: T_1 by hand must be a number greater than zero</target>
+</trans-unit>
+<trans-unit id="s4d3c72596caa2010">
+  <source>Ersatzkraftverfahren: keine Eigenform mit Bewegung in x</source>
+  <target>Lateral force method: no mode shape with motion in x</target>
+</trans-unit>
+<trans-unit id="s38a132465daa24b3">
+  <source>Ersatzkraftverfahren: Σ s_i m_i ist null (Massen nur am Fußpunkt?)</source>
+  <target>Lateral force method: Σ s_i m_i is zero (masses only at the base?)</target>
+</trans-unit>
+<trans-unit id="se30f17f74add144b">
+  <source>Hinweis: T_1 = <x id="0" equiv-text="${myFormat(erg.T1, 2, 3)}"/> s ist größer als <x id="1" equiv-text="${myFormat(g.T, 2, 3)}"/> s, Bedingung <x id="2" equiv-text="${g.text}"/> nicht erfüllt; das multimodale Verfahren verwenden.</source>
+  <target>Note: T_1 = <x id="0" equiv-text="${myFormat(erg.T1, 2, 3)}"/> s is greater than <x id="1" equiv-text="${myFormat(g.T, 2, 3)}"/> s, condition <x id="2" equiv-text="${g.text}"/> not met; use the multimodal method.</target>
+</trans-unit>
+<trans-unit id="sd81462114e24eb5a">
+  <source>Hinweis: λ = 0,85 gilt nur für T_1 ≤ 2 T_C = <x id="0" equiv-text="${myFormat(2 * tc, 2, 3)}"/> s und mehr als zwei Geschosse, sonst λ = 1,0.</source>
+  <target>Note: λ = 0.85 applies only for T_1 ≤ 2 T_C = <x id="0" equiv-text="${myFormat(2 * tc, 2, 3)}"/> s and more than two storeys, otherwise λ = 1.0.</target>
+</trans-unit>
+<trans-unit id="s3dbfb87c96933016">
+  <source>Hinweis: bei einer Wertetabelle kennt das Programm T_C nicht; die Anwendungsgrenze T_1 ≤ 4 T_C selbst prüfen.</source>
+  <target>Note: with a table of values the program does not know T_C; check the limit T_1 ≤ 4 T_C yourself.</target>
+</trans-unit>
+<trans-unit id="sb10b64e45d9ad4e9">
+  <source>Hinweis: T_1 von Hand, die Verteilung folgt der Eigenform <x id="0" equiv-text="${n1 + 1}"/> der Rechnung.</source>
+  <target>Note: T_1 by hand, the distribution follows mode <x id="0" equiv-text="${n1 + 1}"/> of the analysis.</target>
+</trans-unit>
+<trans-unit id="s71fbc4bb158341e4">
+  <source>Antwortspektrum: Ersatzkraftverfahren in x</source>
+  <target>Response spectrum: lateral force method in x</target>
+</trans-unit>
+<trans-unit id="scf274cdd97611fdf">
+  <source>Ersatzkraftverfahren</source>
+  <target>Lateral force method</target>
+</trans-unit>
+<trans-unit id="s56346da3a791b90d">
+  <source>Zone des Bauorts: GFZ-Abfrage oder Karte des NA (Bild NA.1)</source>
+  <target>Zone of the site: GFZ query or map of the NA (Figure NA.1)</target>
+</trans-unit>
+<trans-unit id="s62175b550b6aee22">
+  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S (Bild NA.2)</source>
+  <target>Ground class A–C and geological subsoil class R, T, S (Figure NA.2)</target>
+</trans-unit>
+<trans-unit id="s754521fd8e7681ec">
+  <source>Abschnitte 5 bis 9 der Norm mit NA</source>
+  <target>Sections 5 to 9 of the standard with NA</target>
 </trans-unit>
 </body>
 </file>

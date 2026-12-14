@@ -1,6 +1,6 @@
 // Antwortspektrum (Entwurf doku/entwurf/antwortspektrum_entwurf.md), Schritt 1: gewähltes Spektrum mit seinen
 // Parametern, Quelle der Standortwerte, Datei. Eingabe im Tab Dynamik (components/dr-antwortspektrum.ts).
-// Die Rechnung (Ersatzkraftverfahren, multimodal) folgt in den Schritten 2 und 3.
+// Schritt 2: Einstellungen des Ersatzkraftverfahrens (Rechnung in ersatzkraft.ts). Multimodal folgt in Schritt 3.
 
 import { SPEKTREN, spektrum_zu } from './spektren/liste';
 import { mit_vorgaben, type TRichtung, type TSpektrum, type TWerte } from './spektren/spektrum';
@@ -10,6 +10,12 @@ export class TAntwortspektrum {
     werte: Record<string, TWerte> = {};   // Parameter je Spektrum (beim Umschalten bleibt die Eingabe erhalten)
     quelle_text = '';                     // z. B. „GFZ Erdbebenzonenabfrage, Darmstadt“
     quelle_datum = '';                    // Datum der Abfrage
+    // Ersatzkraftverfahren (vereinfachtes Antwortspektrumverfahren), Richtung x
+    ersatz_aktiv = false;                 // bei der Rechnung (Dynamik) Kräfte ermitteln und Lastfall E anlegen
+    ersatz_verteilung: 'eigenform' | 'linear' = 'eigenform';   // s_i aus der Grundeigenform oder Höhe über dem Fußpunkt
+    ersatz_lambda = '1.0';                // Korrekturbeiwert λ: '1.0' oder '0.85'
+    ersatz_T1 = '';                       // T_1 von Hand in s, '' = aus der Eigenwertberechnung
+    ersatz_lf = 0;                        // Nummer des angelegten Lastfalls E, 0 = noch keiner
 }
 
 export let antwortspektrum = new TAntwortspektrum();
@@ -40,8 +46,11 @@ export function antwortspektrum_fuer_datei(): any | undefined {
     const a = antwortspektrum;
     const s = spektrum_gewaehlt();
     const p = a.werte[a.id];
-    if (!p && a.quelle_text === '' && a.quelle_datum === '') return undefined;
-    return { id: a.id, p: s ? spektrum_werte(s) : { ...(p ?? {}) }, quelle_text: a.quelle_text, quelle_datum: a.quelle_datum };
+    if (!p && a.quelle_text === '' && a.quelle_datum === '' && !a.ersatz_aktiv && a.ersatz_lf === 0) return undefined;
+    return {
+        id: a.id, p: s ? spektrum_werte(s) : { ...(p ?? {}) }, quelle_text: a.quelle_text, quelle_datum: a.quelle_datum,
+        ersatzkraft: { aktiv: a.ersatz_aktiv, verteilung: a.ersatz_verteilung, lambda: a.ersatz_lambda, T1: a.ersatz_T1, lf: a.ersatz_lf },
+    };
 }
 
 //------------------------------------------------------------------------------------------------
@@ -58,6 +67,14 @@ export function antwortspektrum_aus_datei(d: any) {
         }
         a.quelle_text = String(d.quelle_text ?? '');
         a.quelle_datum = String(d.quelle_datum ?? '');
+        const e = d.ersatzkraft;
+        if (e && typeof e === 'object') {
+            a.ersatz_aktiv = e.aktiv === true;
+            a.ersatz_verteilung = e.verteilung === 'linear' ? 'linear' : 'eigenform';
+            a.ersatz_lambda = e.lambda === '0.85' ? '0.85' : '1.0';
+            a.ersatz_T1 = String(e.T1 ?? '');
+            a.ersatz_lf = Number.isInteger(e.lf) && e.lf > 0 ? e.lf : 0;
+        }
     }
     antwortspektrum = a;
 }

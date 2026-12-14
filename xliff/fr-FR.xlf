@@ -5576,10 +5576,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Antwortspektrum bearbeiten</source>
   <target>Modifier le spectre de réponse</target>
 </trans-unit>
-<trans-unit id="s2cd448a2b60fec6b">
-  <source>Die Berechnung mit dem Spektrum (Ersatzkraftverfahren, multimodal) folgt in den nächsten Schritten.</source>
-  <target>Le calcul avec le spectre (méthode des forces latérales, multimodal) suivra dans les prochaines étapes.</target>
-</trans-unit>
 <trans-unit id="s667210c6d2b6b6af">
   <source>Norm</source>
   <target>Norme</target>
@@ -5755,6 +5751,162 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s6c71c1558e0dea14">
   <source>Spektrum beim GFZ abfragen</source>
   <target>Consulter le spectre au GFZ</target>
+</trans-unit>
+<trans-unit id="s5687c34b1256af77">
+  <source>Ersatzkraftverfahren aus; das multimodale Verfahren folgt im nächsten Schritt.</source>
+  <target>Méthode des forces latérales désactivée ; la méthode multimodale suivra à la prochaine étape.</target>
+</trans-unit>
+<trans-unit id="s6e05f26b61ef6401">
+  <source>Ersatzkraftverfahren in x an: die Rechnung (Dynamik) legt den Lastfall E an.</source>
+  <target>Méthode des forces latérales en x activée : le calcul (dynamique) crée le cas de charge E.</target>
+</trans-unit>
+<trans-unit id="sb6b7095837097f91">
+  <source>Letzte Rechnung</source>
+  <target>Dernier calcul</target>
+</trans-unit>
+<trans-unit id="s14f15778c17868be">
+  <source>Ersatzkraftverfahren in x</source>
+  <target>Méthode des forces latérales en x</target>
+</trans-unit>
+<trans-unit id="s1d49630b8c1ccab4">
+  <source>bei der Rechnung (Dynamik) Ersatzkräfte ermitteln und als Lastfall E anlegen</source>
+  <target>déterminer les forces latérales lors du calcul (dynamique) et les créer comme cas de charge E</target>
+</trans-unit>
+<trans-unit id="se9fddb3007d78954">
+  <source>Verteilung</source>
+  <target>Répartition</target>
+</trans-unit>
+<trans-unit id="s1637a6ab2d9dbd11">
+  <source>Grundeigenform s_i (Gl. 4.10)</source>
+  <target>mode fondamental s_i (éq. 4.10)</target>
+</trans-unit>
+<trans-unit id="sbb25ee0727670abc">
+  <source>linear mit der Höhe z_i (Gl. 4.11)</source>
+  <target>linéaire avec la hauteur z_i (éq. 4.11)</target>
+</trans-unit>
+<trans-unit id="s713a89dee40b68b9">
+  <source>Korrekturbeiwert λ</source>
+  <target>Coefficient de correction λ</target>
+</trans-unit>
+<trans-unit id="s9c0d2d8cb44c5aa5">
+  <source>0,85 nur bei T_1 ≤ 2 T_C und mehr als zwei Geschossen</source>
+  <target>0,85 seulement si T_1 ≤ 2 T_C et plus de deux étages</target>
+</trans-unit>
+<trans-unit id="s478ed6cc2c7f3e25">
+  <source>T_1 von Hand</source>
+  <target>T_1 à la main</target>
+</trans-unit>
+<trans-unit id="sbe9e74cc1b6ce0e9">
+  <source>aus der Rechnung</source>
+  <target>du calcul</target>
+</trans-unit>
+<trans-unit id="s9ebdebf2b85835e4">
+  <source>Den Lastfall E legt das Programm an (Kategorie AE); seine Lasten werden bei jeder Rechnung ersetzt. Kombinieren (EC 0, 6.12) und statisch rechnen machst du selbst.</source>
+  <target>Le programme crée le cas de charge E (catégorie AE) ; ses charges sont remplacées à chaque calcul. La combinaison (EC 0, 6.12) et le calcul statique, c’est à toi de les faire.</target>
+</trans-unit>
+<trans-unit id="s109f589457783052">
+  <source>Ersatzkraft x</source>
+  <target>force latérale x</target>
+</trans-unit>
+<trans-unit id="se7f46a9b4d7676a3">
+  <source>Lastfall <x id="0" equiv-text="${lf}"/> „<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>“ enthält schon diese Ersatzkräfte.</source>
+  <target>Le cas de charge <x id="0" equiv-text="${lf}"/> « <x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/> » contient déjà ces forces latérales.</target>
+</trans-unit>
+<trans-unit id="s25873514e9b7bfa5">
+  <source>Lastfall <x id="0" equiv-text="${lf}"/> „<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>“ angelegt bzw. ersetzt (Lasten: <x id="2" equiv-text="${soll.length}"/>); für die Schnittgrößen statisch rechnen (Kombination nach EC 0, 6.12).</source>
+  <target>Cas de charge <x id="0" equiv-text="${lf}"/> « <x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/> » créé ou remplacé (charges : <x id="2" equiv-text="${soll.length}"/>) ; pour les efforts, faire un calcul statique (combinaison selon l’EC 0, 6.12).</target>
+</trans-unit>
+<trans-unit id="s026ffba9529f8772">
+  <source>(von Hand)</source>
+  <target>(à la main)</target>
+</trans-unit>
+<trans-unit id="s0b388d5c76f96cf8">
+  <source>(Eigenform <x id="0" equiv-text="${erg.eigenform}"/>, größte effektive Masse in x)</source>
+  <target>(mode <x id="0" equiv-text="${erg.eigenform}"/>, plus grande masse effective en x)</target>
+</trans-unit>
+<trans-unit id="s9928aec29a81c5c3">
+  <source>Höhe über dem Fußpunkt</source>
+  <target>hauteur au-dessus de la base</target>
+</trans-unit>
+<trans-unit id="sc938102ffe13a4c6">
+  <source>x-Verschiebung in Eigenform <x id="0" equiv-text="${erg.eigenform}"/> (größte = 1)</source>
+  <target>déplacement x dans le mode <x id="0" equiv-text="${erg.eigenform}"/> (plus grand = 1)</target>
+</trans-unit>
+<trans-unit id="se977ea421b54cfc6">
+  <source>m = Σ m_i: Massen der freien Knoten in x (Zeilensummen der Massenmatrix); Masse, die an den Lagern unmittelbar mit dem Boden geht, zählt nicht.</source>
+  <target>m = Σ m_i : masses des nœuds libres en x (sommes des lignes de la matrice de masse) ; la masse qui suit directement le sol aux appuis ne compte pas.</target>
+</trans-unit>
+<trans-unit id="s76e198110cc94d78">
+  <source>Knotennummer der Berechnung</source>
+  <target>numéro de nœud du calcul</target>
+</trans-unit>
+<trans-unit id="s04ce8eedec7350a5">
+  <source>Masse des Knotens in x</source>
+  <target>masse du nœud en x</target>
+</trans-unit>
+<trans-unit id="sec0dfe43429ad397">
+  <source>x-Verschiebung in der Eigenform</source>
+  <target>déplacement x dans le mode propre</target>
+</trans-unit>
+<trans-unit id="s914694a302dcb971">
+  <source>Ersatzkraft in x</source>
+  <target>force latérale en x</target>
+</trans-unit>
+<trans-unit id="s2cc1f35aef83e1b1">
+  <source>im Lastfall E als</source>
+  <target>dans le cas de charge E comme</target>
+</trans-unit>
+<trans-unit id="sbaac9eb5785c6c6d">
+  <source>Ersatzkraftverfahren: keine Masse, die sich in x bewegen kann</source>
+  <target>Méthode des forces latérales : aucune masse ne peut se déplacer en x</target>
+</trans-unit>
+<trans-unit id="s0ba028e9e316fe10">
+  <source>Ersatzkraftverfahren: T_1 von Hand muss eine Zahl größer null sein</source>
+  <target>Méthode des forces latérales : T_1 à la main doit être un nombre supérieur à zéro</target>
+</trans-unit>
+<trans-unit id="s4d3c72596caa2010">
+  <source>Ersatzkraftverfahren: keine Eigenform mit Bewegung in x</source>
+  <target>Méthode des forces latérales : aucun mode avec mouvement en x</target>
+</trans-unit>
+<trans-unit id="s38a132465daa24b3">
+  <source>Ersatzkraftverfahren: Σ s_i m_i ist null (Massen nur am Fußpunkt?)</source>
+  <target>Méthode des forces latérales : Σ s_i m_i est nul (masses seulement à la base ?)</target>
+</trans-unit>
+<trans-unit id="se30f17f74add144b">
+  <source>Hinweis: T_1 = <x id="0" equiv-text="${myFormat(erg.T1, 2, 3)}"/> s ist größer als <x id="1" equiv-text="${myFormat(g.T, 2, 3)}"/> s, Bedingung <x id="2" equiv-text="${g.text}"/> nicht erfüllt; das multimodale Verfahren verwenden.</source>
+  <target>Remarque : T_1 = <x id="0" equiv-text="${myFormat(erg.T1, 2, 3)}"/> s est supérieur à <x id="1" equiv-text="${myFormat(g.T, 2, 3)}"/> s, condition <x id="2" equiv-text="${g.text}"/> non remplie ; utiliser la méthode multimodale.</target>
+</trans-unit>
+<trans-unit id="sd81462114e24eb5a">
+  <source>Hinweis: λ = 0,85 gilt nur für T_1 ≤ 2 T_C = <x id="0" equiv-text="${myFormat(2 * tc, 2, 3)}"/> s und mehr als zwei Geschosse, sonst λ = 1,0.</source>
+  <target>Remarque : λ = 0,85 ne vaut que pour T_1 ≤ 2 T_C = <x id="0" equiv-text="${myFormat(2 * tc, 2, 3)}"/> s et plus de deux étages, sinon λ = 1,0.</target>
+</trans-unit>
+<trans-unit id="s3dbfb87c96933016">
+  <source>Hinweis: bei einer Wertetabelle kennt das Programm T_C nicht; die Anwendungsgrenze T_1 ≤ 4 T_C selbst prüfen.</source>
+  <target>Remarque : avec un tableau de valeurs, le programme ne connaît pas T_C ; vérifie toi-même la limite T_1 ≤ 4 T_C.</target>
+</trans-unit>
+<trans-unit id="sb10b64e45d9ad4e9">
+  <source>Hinweis: T_1 von Hand, die Verteilung folgt der Eigenform <x id="0" equiv-text="${n1 + 1}"/> der Rechnung.</source>
+  <target>Remarque : T_1 à la main, la répartition suit le mode <x id="0" equiv-text="${n1 + 1}"/> du calcul.</target>
+</trans-unit>
+<trans-unit id="s71fbc4bb158341e4">
+  <source>Antwortspektrum: Ersatzkraftverfahren in x</source>
+  <target>Spectre de réponse : méthode des forces latérales en x</target>
+</trans-unit>
+<trans-unit id="scf274cdd97611fdf">
+  <source>Ersatzkraftverfahren</source>
+  <target>Méthode des forces latérales</target>
+</trans-unit>
+<trans-unit id="s56346da3a791b90d">
+  <source>Zone des Bauorts: GFZ-Abfrage oder Karte des NA (Bild NA.1)</source>
+  <target>Zone du site : requête GFZ ou carte de l’AN (figure NA.1)</target>
+</trans-unit>
+<trans-unit id="s62175b550b6aee22">
+  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S (Bild NA.2)</source>
+  <target>Classe de sol A–C et classe géologique R, T, S (figure NA.2)</target>
+</trans-unit>
+<trans-unit id="s754521fd8e7681ec">
+  <source>Abschnitte 5 bis 9 der Norm mit NA</source>
+  <target>Sections 5 à 9 de la norme avec AN</target>
 </trans-unit>
 </body>
 </file>

@@ -2146,6 +2146,86 @@ PRUEFUNGEN.append(('t54a_antwortspektrum', 'Datei: Spektrum und Quelle wieder au
                    lambda z: float(any(r.startswith('SPKD') and '"id":"DIN4149"' in r and '"zone":"3"' in r and
                                        '"quelle_datum":"14.12.2026"' in r for r in z))))
 
+# t54b–e: Ersatzkraftverfahren (Antwortspektrum Schritt 2), Handrechnung in modelle.py
+def ek_abschnitt(zeilen):
+    """Zeilen des Abschnitts „Antwortspektrum: Ersatzkraftverfahren in x“ (bis zur Meldung zum Lastfall)"""
+    for i, z in enumerate(zeilen):
+        if z.startswith('## Antwortspektrum: Ersatzkraftverfahren in x'):
+            erg = []
+            for w in zeilen[i + 1:]:
+                if w.startswith('## Lastfall') or w.startswith('LFE') or w.startswith('====='):
+                    break
+                erg.append(w)
+            return erg
+    return []
+
+
+def ek_wert(zeilen, anfang):
+    """letzte Zahl der Zeile „## <anfang> …“ im Abschnitt, z. B. 'Fb' oder 'T1'"""
+    for z in ek_abschnitt(zeilen):
+        if z.startswith('## ' + ('T1' if anfang == 'Sd' else anfang)):
+            if anfang == 'T1':
+                return zahl(re.search(r'T1 = ([-\d.,]+)', z).group(1))
+            if anfang == 'Sd':
+                return zahl(re.search(r'Sd\(T1\) = ([-\d.,]+)', z).group(1))
+            return zahl(re.findall(r'([-\d.,]+) kN', z)[-1])
+    return float('nan')
+
+
+def lfe(zeilen, tag, *schluessel):
+    """Px der Zeile tag (LFE1K/LFE1S/LFE2K) mit den ersten Feldern schluessel"""
+    for z in zeilen:
+        t = z.split('\t')
+        if t[0] == tag and all(t[1 + i] == k for i, k in enumerate(schluessel)):
+            return float(t[3] if tag.endswith('K') else t[4])
+    return float('nan')
+
+
+def zaehle(zeilen, text):
+    return float(sum(text in z for z in zeilen))
+
+
+def ek_pdf(zeilen):
+    if '=====PDF=====' not in zeilen:
+        return float('nan')
+    pdf = zeilen[zeilen.index('=====PDF====='):]
+    return float(any('Ersatzkraftverfahren in x' in r for r in pdf)) + float(any(re.search(r'10,000 +1,000 +15,000', r) for r in pdf))
+
+
+_HL = 'Hinweis: λ = 0,85 gilt nur'
+_HT = 'nicht erfüllt; das multimodale Verfahren verwenden'
+for _m, _text, _soll, _tol, _f in (
+        ('t54b_ersatzkraft_einmassenschwinger', 'T_1 [s]', 0.41888, 0.0005, lambda z: ek_wert(z, 'T1')),
+        ('t54b_ersatzkraft_einmassenschwinger', 'S_d(T_1) Plateau [m/s²]', 1.5, 1e-4, lambda z: ek_wert(z, 'Sd')),
+        ('t54b_ersatzkraft_einmassenschwinger', 'F_b [kN]', 15.0, 0.001, lambda z: ek_wert(z, 'Fb')),
+        ('t54b_ersatzkraft_einmassenschwinger', 'PDF: Abschnitt und Zeile m = 10, s = 1, F = 15', 2.0, 0.0, lambda z: ek_pdf(z)),
+        ('t54c_ersatzkraft_T1_von_hand', 'T_1 von Hand 1,2 s, λ 0,85: F_b [kN]', 5.3125, 0.001, lambda z: ek_wert(z, 'Fb')),
+        ('t54c_ersatzkraft_T1_von_hand', 'Lastfall E: Knotenlast am Kopf Px [kN]', 5.3125, 1e-5, lambda z: lfe(z, 'LFE1K', '1', '2')),
+        ('t54c_ersatzkraft_T1_von_hand', 'Hinweis λ (T_1 > 2 T_C)', 1.0, 0.0, lambda z: zaehle(ek_abschnitt(z), _HL)),
+        ('t54c_ersatzkraft_T1_von_hand', 'zweite Rechnung: „enthält schon“, Last unverändert', 5.3125, 1e-5,
+         lambda z: lfe(z, 'LFE2K', '1', '2') if 'LFE2MELDUNG\t1' in z else float('nan')),
+        ('t54c_ersatzkraft_T1_von_hand', 'zweite Rechnung: nur eine Last in Lastfall 2', 1.0, 0.0,
+         lambda z: float(sum(r.startswith('LFE2K') for r in z) + sum(r.startswith('LFE2S') for r in z))),
+        ('t54d_ersatzkraft_eigenform_na2011', 'T_1 [s]', 0.844592, 0.0005, lambda z: ek_wert(z, 'T1')),
+        ('t54d_ersatzkraft_eigenform_na2011', 'NA 2011: S_d(T_1) [m/s²]', 0.532803, 0.0005, lambda z: ek_wert(z, 'Sd')),
+        ('t54d_ersatzkraft_eigenform_na2011', 'F_b [kN]', 15.98410, 0.001, lambda z: ek_wert(z, 'Fb')),
+        ('t54d_ersatzkraft_eigenform_na2011', 'Lastfall E: F_1 bei 3 m (Eigenform) [kN]', 6.32449, 0.001, lambda z: lfe(z, 'LFE1K', '1', '2')),
+        ('t54d_ersatzkraft_eigenform_na2011', 'Lastfall E: F_2 bei 6 m (Eigenform) [kN]', 9.65961, 0.001, lambda z: lfe(z, 'LFE1K', '2', '2')),
+        ('t54d_ersatzkraft_eigenform_na2011', 'keine Hinweise (T_1 ≤ 4 T_C, λ = 1)', 0.0, 0.0, lambda z: zaehle(ek_abschnitt(z), 'Hinweis')),
+        ('t54e_ersatzkraft_linear_zwischenknoten', 'F_b mit λ = 0,85 [kN]', 6.038426, 0.001, lambda z: ek_wert(z, 'Fb')),
+        ('t54e_ersatzkraft_linear_zwischenknoten', 'Lastfall E: Einzellast am Stab bei x = 3 m (global x) [kN]', 3.019213, 0.001, lambda z: lfe(z, 'LFE1S', '1', '2', '3')),
+        ('t54e_ersatzkraft_linear_zwischenknoten', 'Lastfall E: Knotenlast am Kopf [kN]', 3.019213, 0.001, lambda z: lfe(z, 'LFE1K', '1', '2')),
+        ('t54e_ersatzkraft_linear_zwischenknoten', 'Hinweise T_1 > 4 T_C und λ', 2.0, 0.0, lambda z: zaehle(ek_abschnitt(z), _HT) + zaehle(ek_abschnitt(z), _HL)),
+        ('t54e_ersatzkraft_linear_zwischenknoten', 'Lastfall E: Lastfall 2 von 2, Kategorie AE', 1.0, 0.0,
+         lambda z: float('LFE\t2\t2\tE Ersatzkraft x\tAE' in z)),
+        ('t54e_ersatzkraft_linear_zwischenknoten', 'zweite Rechnung: „enthält schon“', 1.0, 0.0, lambda z: float('LFE2MELDUNG\t1' in z)),
+        ('t54e_ersatzkraft_linear_zwischenknoten', 'statisch LF 2: M_Fuß [kNm]', -27.17, 0.011,
+         lambda z: wert(z[z.index('=====STATISCH====='):], 'Lagerreaktionen', '1', 3, '## Lastfall 2')),
+        ('t54f_ersatzkraft_lastfall_ersetzen', 'alte Last 99 kN ersetzt: Px [kN]', 15.0, 1e-5, lambda z: lfe(z, 'LFE1K', '1', '2')),
+        ('t54f_ersatzkraft_lastfall_ersetzen', 'eine Last, kein neuer Lastfall', 1.0, 0.0,
+         lambda z: float(sum(r.startswith('LFE1K') for r in z) == 1 and 'LFE\t2\t2\tE Ersatzkraft x\tAE' in z))):
+    PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

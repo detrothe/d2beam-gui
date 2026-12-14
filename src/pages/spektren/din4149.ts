@@ -66,4 +66,6 @@ export const din4149: TSpektrum = {
         return f;
     },
     quelle: { text: () => msg('Erdbebenzone beim GFZ abfragen'), url: 'https://www.gfz.de/din4149-erdbebenzonenabfrage' },
+    tc: (p: TWerte) => werte(p, 'h').TC,
+    t1_grenze: (p: TWerte) => ({ T: 4 * werte(p, 'h').TC, text: 'T_1 ≤ 4 T_C (DIN 4149, 6.2.2.1, Gl. 13)' }),
 };

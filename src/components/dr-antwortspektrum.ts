@@ -9,7 +9,7 @@ import { msg, localized } from '@lit/localize';
 import { antwortspektrum, spektrum_gewaehlt, spektrum_werte, TAntwortspektrum } from '../pages/antwortspektrum';
 import { SPEKTREN, spektrum_zu } from '../pages/spektren/liste';
 import { mit_vorgaben, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from '../pages/spektren/spektrum';
-import { dyn_omega } from '../pages/rechnen';
+import { dyn_omega, ersatz_erg } from '../pages/rechnen';
 import { berechnungErforderlich } from '../pages/globals';
 import { myFormat } from '../pages/utility';
 import { global_css } from '../styles/global-css';
@@ -95,7 +95,7 @@ export class drAntwortspektrum extends LitElement {
             <sl-button size="small" @click=${this._oeffnen}>${msg('Antwortspektrum bearbeiten')}</sl-button>
          </p>
          <p class="info">${mit_index(this.kurztext())}</p>
-         <p class="hinweis">${msg('Die Berechnung mit dem Spektrum (Ersatzkraftverfahren, multimodal) folgt in den nächsten Schritten.')}</p>
+         ${this.ersatz_kurztext()}
          ${this.dialog()}
       `;
    }
@@ -131,6 +131,7 @@ export class drAntwortspektrum extends LitElement {
                         @change=${(ev: Event) => { this.entwurf = Object.assign(new TAntwortspektrum(), e, { quelle_datum: (ev.target as HTMLInputElement).value.trim() }); }} />
                   </div>
                   ${fehler.map((f) => html`<div class="fehler">${f}</div>`)}
+                  ${this.ersatz_eingabe()}
                </div>
                <div>
                   <details ?open=${this.grafik_offen} @toggle=${(ev: Event) => { this.grafik_offen = (ev.target as HTMLDetailsElement).open; }}>
@@ -219,6 +220,56 @@ export class drAntwortspektrum extends LitElement {
       </svg>
       <div class="grau">${s.richtungen.length > 1 ? html`<span style="color:#06c">━ ${msg('horizontal')}</span> <span style="color:#090">╍ ${msg('vertikal')}</span>` : ''}
          ${perioden.length > 0 ? html` <span style="color:#c60">| ${msg('Eigenperioden der letzten Rechnung')}</span>` : ''}</div>`;
+   }
+
+   private _setze(w: Partial<TAntwortspektrum>) {
+      this.entwurf = Object.assign(new TAntwortspektrum(), this.entwurf, w);
+   }
+
+   private ersatz_kurztext() {
+      const a = antwortspektrum;
+      if (!a.ersatz_aktiv) return html`<p class="hinweis">${msg('Ersatzkraftverfahren aus; das multimodale Verfahren folgt im nächsten Schritt.')}</p>`;
+      const e = ersatz_erg;
+      return html`<p class="info">${msg('Ersatzkraftverfahren in x an: die Rechnung (Dynamik) legt den Lastfall E an.')}
+         ${e && !e.fehler ? html`<br />${msg('Letzte Rechnung')}: T<sub>1</sub> = ${myFormat(e.T1, 3, 3)} s, S<sub>d</sub> = ${myFormat(e.Sd, 3, 4)} m/s²,
+            F<sub>b</sub> = ${myFormat(e.Fb, 2, 3)} kN${a.ersatz_lf > 0 ? html`, ${msg('Lastfall')} ${a.ersatz_lf}` : ''}` : ''}
+         ${e?.fehler ? html`<br /><span class="fehler">${e.fehler}</span>` : ''}</p>`;
+   }
+
+   private ersatz_eingabe() {
+      const e = this.entwurf;
+      return html`
+         <hr />
+         <div class="zeile"><b>${msg('Ersatzkraftverfahren in x')}</b><span class="grau">EN 1998-1, 4.3.3.2 / DIN 4149, 6.2.2</span></div>
+         <div class="zeile">
+            <label style="min-width:100%; display:flex; gap:0.5rem; align-items:baseline"><input type="checkbox" id="id_ersatz_aktiv" .checked=${e.ersatz_aktiv}
+               @change=${(ev: Event) => this._setze({ ersatz_aktiv: (ev.target as HTMLInputElement).checked })} />
+               ${msg('bei der Rechnung (Dynamik) Ersatzkräfte ermitteln und als Lastfall E anlegen')}</label>
+         </div>
+         ${e.ersatz_aktiv ? html`
+         <div class="zeile">
+            <label for="id_ersatz_verteilung">${msg('Verteilung')}</label>
+            <select id="id_ersatz_verteilung" @change=${(ev: Event) => this._setze({ ersatz_verteilung: (ev.target as HTMLSelectElement).value as 'eigenform' | 'linear' })}>
+               <option value="eigenform" ?selected=${e.ersatz_verteilung === 'eigenform'}>${msg('Grundeigenform s_i (Gl. 4.10)').replace('_', '')}</option>
+               <option value="linear" ?selected=${e.ersatz_verteilung === 'linear'}>${msg('linear mit der Höhe z_i (Gl. 4.11)').replace('_', '')}</option>
+            </select>
+         </div>
+         <div class="zeile">
+            <label for="id_ersatz_lambda">${msg('Korrekturbeiwert λ')}</label>
+            <select id="id_ersatz_lambda" @change=${(ev: Event) => this._setze({ ersatz_lambda: (ev.target as HTMLSelectElement).value })}>
+               <option value="1.0" ?selected=${e.ersatz_lambda !== '0.85'}>1,0</option>
+               <option value="0.85" ?selected=${e.ersatz_lambda === '0.85'}>0,85</option>
+            </select>
+            <span class="grau">${mit_index(msg('0,85 nur bei T_1 ≤ 2 T_C und mehr als zwei Geschossen'))}</span>
+         </div>
+         <div class="zeile">
+            <label for="id_ersatz_T1">${mit_index(msg('T_1 von Hand'))}</label>
+            <input type="text" inputmode="decimal" id="id_ersatz_T1" style="width:9rem" .value=${e.ersatz_T1.replace('.', ',')} placeholder=${msg('aus der Rechnung')}
+               @change=${(ev: Event) => this._setze({ ersatz_T1: (ev.target as HTMLInputElement).value.trim().replace(',', '.') })} /> s
+         </div>
+         <div class="grau">${msg('Den Lastfall E legt das Programm an (Kategorie AE); seine Lasten werden bei jeder Rechnung ersetzt. Kombinieren (EC 0, 6.12) und statisch rechnen machst du selbst.')}</div>
+         ` : ''}
+      `;
    }
 
    private _norm_geaendert() {

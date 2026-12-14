@@ -275,7 +275,18 @@ Spektrum.
    `src/pages/spektren/`, `src/pages/antwortspektrum.ts`, `src/components/dr-antwortspektrum.ts` (Tab Dynamik
    unter dem Zeitverlauf), Dateiversion 12, App-Test t54a. DIN 4149-Werte aus der Norm in `vorlagen/` (Tab. 2–5,
    Gl. (6)–(9)); die EN-1998-1-Werte (Tab. 3.2/3.3/3.4) sind noch gegen den Normtext zu prüfen.
-2. **Vereinfachtes Verfahren:** $T_1$, $F_b$, Verteilung, Lastfall „E“ erzeugen, Ausgabe, Tests.
+2. **Vereinfachtes Verfahren:** $T_1$, $F_b$, Verteilung, Lastfall „E“ erzeugen, Ausgabe, Tests. **Erledigt V3.6.8**
+   (14.12.2026): `src/pages/ersatzkraft.ts` (Rechnung), `src/pages/ersatzkraft_lastfall.ts` (Lastfall E, Tabelle),
+   Aufruf in `rechnen.ts` nach der Eigenwertberechnung, PDF, App-Tests t54b–f. Festlegungen:
+   - nur Richtung x; $T_1$ = Eigenform mit der größten effektiven Masse in x oder von Hand;
+   - $m_i$ = Massen der freien Knoten in x, $m_i = \mathbf r_i^T(\mathbf M\mathbf r)_i$ (Zeilensummen der Massenmatrix),
+     $m = \sum m_i$ (Masse an den Lagern zählt nicht);
+   - $s_i$ = x-Verschiebung der Grundeigenform (größte = 1) oder Höhe über dem tiefsten gelagerten Knoten;
+   - $\lambda$ = 1,0 oder 0,85 zur Wahl, Hinweis bei $T_1 > 2T_C$; Hinweis bei $T_1$ über der Grenze der Norm
+     (DIN 4149: $4T_C$, EN/NA: $\min(4T_C;\,2\,\mathrm s)$);
+   - Lastfall „E Ersatzkraft x“, Kategorie AE, ohne Masse; Kräfte an CAD-Knoten als Knotenlast, an Zwischenknoten als
+     Einzellast in globaler x-Richtung am Stab; bei jeder Rechnung ersetzt, unverändert, wenn die Kräfte gleich sind;
+   - zusätzlich das Spektrum DIN EN 1998-1/NA:2011-01 (Gl. NA.10–NA.13, $T_B$ = 0,01 s, $\beta$ = 0).
 3. **Multimodal:** $\mathbf u_n$, Elementrechnung je Eigenform, SRSS/CQC, Massenkontrolle, $S_{stat} \pm E$,
    Ausgabe in Tab Ergebnisse, Grafik und PDF, Tests.
 4. **Handbuch-Kapitel**, Übersetzungen, Kurzdoku.
@@ -285,7 +296,8 @@ Spektrum.
 # Zu entscheiden
 
 Beantwortet (14.12.2026): 1. NA 2023-11 zunächst über die Wertetabelle; 2. DIN 4149:2005-04 liegt in `vorlagen/`;
-3. der GFZ-Knopf reicht; 5. erst das Ersatzkraftverfahren. Offen: 4, 6, 7.
+3. der GFZ-Knopf reicht; 5. erst das Ersatzkraftverfahren; 4. die App legt den Lastfall E selbst an, die Tabelle wird
+trotzdem ausgegeben. Offen: 6, 7.
 
 1. **DIN EN 1998-1/NA:** Ausgabe 2021-07 oder 2023-11? Gleich als eigenes Spektrum (dann brauche ich die Formeln
    aus dem NA) oder zuerst über die Wertetabelle?

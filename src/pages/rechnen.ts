@@ -1,4 +1,7 @@
 import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
+import { antwortspektrum_anzeige_aktualisieren } from './antwortspektrum';
+import { ersatzkraft_rechnen, type TErsatzErgebnis } from './ersatzkraft';
+import { ausgabe_ersatzkraft, lastfall_E_anlegen } from './ersatzkraft_lastfall';
 import { kategorie_art, lastfall_daten_lesen, lastfall_kategorie } from './lastfall_kategorien';
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
@@ -145,6 +148,7 @@ export let lastfall_bezeichnung = [] as string[]
 export let alpha_cr = [] as number[][]
 export let nodalmass = [] as TMass[]
 export let dyn_omega = [] as number[]
+export let ersatz_erg: TErsatzErgebnis | null = null      // Ersatzkraftverfahren der letzten Rechnung (Antwortspektrum)
 export let maxU_schief = 0.03
 export let maxU_node = -1
 export function set_maxU_node(wert: number) { maxU_node = wert; }
@@ -2343,6 +2347,7 @@ async function calculate() {
 
         set_zv_erg(null);
         set_dyn_modal(null);
+        ersatz_erg = null
 
         if (stadyn === 0) {
 
@@ -2890,6 +2895,20 @@ async function calculate() {
             }
             dyn_ausgabe(newDiv)
 
+            // Antwortspektrum, Ersatzkraftverfahren (Schritt 2): Kräfte, Ausgabe und Lastfall E
+            ersatz_erg = keineKonvergenzErreicht_eigv ? null : ersatzkraft_rechnen({
+                omega: dyn_omega, phi: eigenform_dyn, Lx: dyn_modal!.Lx, m: dyn_modal!.m, bx: dyn_Mr.x, rx: dyn_Mr.rx,
+                knoten: node.slice(0, nnodesTotal).map((k) => ({
+                    x: k.x, z: k.z, L: k.L,
+                    gelagert: k.L_org[0] === 1 || k.L_org[1] === 1 || k.L_org[2] === 1 || k.kx > 0 || k.kz > 0 || k.kphi > 0
+                })),
+            })
+            if (ersatz_erg) {
+                const meldung = ersatz_erg.fehler ? '' : await lastfall_E_anlegen(ersatz_erg)
+                ausgabe_ersatzkraft(newDiv, ersatz_erg, meldung)
+                antwortspektrum_anzeige_aktualisieren()
+                write(msg('Ersatzkraftverfahren') + ': ' + (ersatz_erg.fehler || 'F_b = ' + myFormat(ersatz_erg.Fb, 2, 3) + ' kN. ' + meldung))
+            }
         }
 
 

@@ -41,6 +41,10 @@ export interface TSpektrum {
     pruefen(p: TWerte): string[];
     /** externe Abfrage der Standortwerte (eigenes Fenster) */
     quelle?: { text: () => string; url: string };
+    /** Ersatzkraftverfahren: Kontrollperiode T_C (für λ und die Grenze von T_1), undefined = nicht bekannt */
+    tc?(p: TWerte): number | undefined;
+    /** Ersatzkraftverfahren: größte zulässige Periode T_1 mit Fundstelle, z. B. min(4 T_C, 2 s) nach EN 1998-1 (4.4) */
+    t1_grenze?(p: TWerte): { T: number; text: string } | undefined;
 }
 
 /** Zahl aus einem Parametertext (Komma oder Punkt), NaN wenn keine Zahl */

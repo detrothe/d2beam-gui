@@ -2,8 +2,8 @@
 //   Tabelle 3.2 (Typ 1) und 3.3 (Typ 2) für S, T_B, T_C, T_D, β = 0,2, a_g = γ_I · a_gR.
 //   Vertikal (3.2.2.5 (6)): a_vg statt a_g (a_vg/a_g = 0,90 Typ 1, 0,45 Typ 2, Tabelle 3.4), S = 1,0,
 //   T_B = 0,05, T_C = 0,15, T_D = 1,0 s.
-// Die Zahlen sind die empfohlenen Werte der EN; Nationale Anhänge können abweichen (dann Wertetabelle).
-// Vor der Freigabe gegen den Normtext geprüft werden: siehe doku/entwurf/antwortspektrum_entwurf.md.
+// Die Zahlen sind die empfohlenen Werte der EN (geprüft am Text von DIN EN 1998-1:2010-12 in vorlagen/);
+// Nationale Anhänge können abweichen (Deutschland: na2011.ts, sonst Wertetabelle).
 
 import { msg } from '@lit/localize';
 import { sd_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
@@ -66,4 +66,6 @@ export const en1998_1: TSpektrum = {
         if (!(zahl_aus(p.beta) >= 0)) f.push(msg('β muss eine Zahl ≥ 0 sein.'));
         return f;
     },
+    tc: (p: TWerte) => werte(p, 'h').TC,
+    t1_grenze: (p: TWerte) => ({ T: Math.min(4 * werte(p, 'h').TC, 2.0), text: 'T_1 ≤ min(4 T_C; 2,0 s) (EN 1998-1, 4.3.3.2.1, Gl. 4.4)' }),
 };

@@ -1703,4 +1703,53 @@ m.d["apptest"] = {"spektrum": [
      "r": "h", "T": [0, 0.6, 2]}]}
 m.save("t54a_antwortspektrum.d2beam")
 
+# t54b–e: Ersatzkraftverfahren in x (Antwortspektrum Schritt 2), Stützen masselos (EI = 48000), Handrechnung:
+# t54b: Kragstütze h = 4 m, Kopfmasse 10 t: k = 3EI/h³ = 2250 kN/m, ω = 15 rad/s, T_1 = 0,41888 s; DIN 4149 Zone 3, C-S,
+#       Plateau 0,1 … 0,5 s: S_d = 1,5 m/s², F_b = 1,5·10·1,0 = 15 kN als Knotenlast am Kopf (Lastfall 2 „E“);
+#       Abschnitt im PDF.
+# t54c: wie t54b, T_1 = 1,2 s von Hand, λ = 0,85: S_d = 1,5·0,5/1,2 = 0,625, F_b = 0,625·10·0,85 = 5,3125 kN;
+#       Hinweis λ (T_1 > 2 T_C = 1,0 s).
+# t54d: Stütze 2 × 3 m mit 20 t bei 3 m und 10 t bei 6 m (wie t28d, Knotenmassen an CAD-Knoten): T_1 = 0,844592 s,
+#       Eigenform s = (0,327362; 1); DIN EN 1998-1/NA:2011 Zone 2, C-R (S = 1,5, T_C = 0,3), q = 1,5:
+#       S_d = 0,6·1,5·2,5/1,5·0,3/T_1 = 0,532803, F_b = 15,98410 kN, F_1 = F_b·6,54724/16,54724 = 6,32449,
+#       F_2 = F_b·10/16,54724 = 9,65961 kN.
+# t54e: dieselbe Stütze als ein Stab mit zwei Teilen; 20 t bei 3 m aus einer Einzellast 200 kN (Lastfall G mit Masse, g = 10)
+#       am Zwischenknoten, 10 t Kopfmasse; DIN 4149 Zone 1, A-R (T_C = 0,2): T_1 = 0,844592 > 4 T_C = 0,8 (Hinweis),
+#       S_d = 1,0·0,2/T_1 = 0,236801, λ = 0,85 (Hinweis): F_b = 0,236801·30·0,85 = 6,038426 kN; linear mit der Höhe:
+#       F_1 = F_b·60/120 = 3,019213 (Einzellast am Stab bei x = 3 m), F_2 = 3,019213 kN; statisch LF 2:
+#       M_Fuß = 3,019213·3 + 3,019213·6 = 27,17292 kNm.
+def as_spektrum(id, p, **e):
+    d = {"aktiv": True, "verteilung": "eigenform", "lambda": "1.0", "T1": "", "lf": 0}; d.update(e)
+    return {"id": id, "p": p, "quelle_text": "", "quelle_datum": "", "ersatzkraft": d}
+DIN_Z3_CS = {"zone": "3", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.0"}
+for _name, _e in (("t54b_ersatzkraft_einmassenschwinger", {}), ("t54c_ersatzkraft_T1_von_hand", {"T1": "1.2", "lambda": "0.85"})):
+    m = M(_name[:4], nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
+    m.d["antwortspektrum"] = as_spektrum("DIN4149", DIN_Z3_CS, **_e)
+    m.d["apptest"] = {"pdf": True} if _name.startswith("t54b") else {"lastfall_e": True}   # t54b: PDF der Dynamik
+    m.save(_name + ".d2beam")
+# t54f: wie t54b, Lastfall 2 „E Ersatzkraft x“ (AE) gibt es schon mit einer alten Last 99 kN: wird ersetzt, nicht verdoppelt
+m = M("t54f", nlf=2); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+m.d["loadcases"] = [["", "", "", "", "", "", "false", ""], ["E Ersatzkraft x", "AE", "", "", "", "", "false", ""]]
+a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
+m.knotenlast(b, 2, 99.0, 0.0)
+m.d["antwortspektrum"] = as_spektrum("DIN4149", DIN_Z3_CS, lf=2)
+m.d["apptest"] = {"lastfall_e": True}
+m.save("t54f_ersatzkraft_lastfall_ersetzen.d2beam")
+m = M("t54d", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); m.stab(a, c); m.stab(c, b); m.lager(a, (1, 1, 1))
+knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)
+m.d["antwortspektrum"] = as_spektrum("NA2011", {"zone": "2", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.5"})
+m.d["apptest"] = {"lastfall_e": True}
+m.save("t54d_ersatzkraft_eigenform_na2011.d2beam")
+m = M("t54e", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+m.d["loadcases"] = [["Ausbau", "G", "", "", "", "", "true", ""]]
+a = m.knoten(0, 0); b = m.knoten(0, -6); st = m.stab(a, b, nTeil=2); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
+st["elast"].append({"seq": m.s(), "className": "TCAD_Einzellast", "lastfall": 1, "isActive": True, "isSelected": False,
+                    "multiSelected": False, "typ": 1, "xe": 3.0, "Pz": 200.0, "Px": 0.0, "M": 0.0, "alpha": 0.0, "stabbezug": False})
+m.d["antwortspektrum"] = as_spektrum("DIN4149", {"zone": "1", "untergrund": "A-R", "gamma_I": "1.0", "q": "1.0"},
+                                     verteilung="linear", **{"lambda": "0.85"})
+m.d["apptest"] = {"lastfall_e": True}
+m.save("t54e_ersatzkraft_linear_zwischenknoten.d2beam")
+
 print("Modelle geschrieben")

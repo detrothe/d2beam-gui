@@ -50,6 +50,11 @@ export function get_anzahl_fehler_cad() { return anzahl_fehler_cad; }
 
 const kennlinien_hinweis = new Set<string>()
 
+/** Herkunft der FE-Knoten (Index = FE-Knotennummer): CAD-Knoten bzw. Zwischenknoten eines Stabes an der Stelle x
+ *  ab Beginn des elastischen Stabteils; für Lasten, die die Rechnung selbst anlegt (Ersatzkraftverfahren) */
+export type TKnotenOrt = { cad: number } | { stab: TCAD_Stab, x: number }
+export let fe_knoten_ort: TKnotenOrt[] = []
+
 export function cad_rechnen() {
     kennlinien_hinweis.clear()
 
@@ -137,6 +142,7 @@ export function cad_rechnen() {
 
     set_nnodes(0);
     node.length = 0
+    fe_knoten_ort = []
 
     // alte FE-Nummern verwerfen: ein Knoten, der früher an einem Stab hing, behielt sonst seine
     // Nummer, und Lager/Lasten daran landeten nach dem Löschen von Stäben auf einem anderen Knoten
@@ -149,6 +155,7 @@ export function cad_rechnen() {
             node[nnodes].z = CADNodes[i].z
             node[nnodes].is_used = true
             CADNodes[i].index_FE = nnodes
+            fe_knoten_ort.push({ cad: i })
             if (System === FACHWERK) node[nnodes].L_org[2] = node[nnodes].L[2] = 1;   // Drehfreiheitsgrad festhalten
             inc_nnodes();
         }
@@ -270,6 +277,7 @@ export function cad_rechnen() {
                 node[nnodes].z = node[nodA].z + si * s
                 node[nnodes].is_used = true
                 nod.push(nnodes)
+                fe_knoten_ort.push({ stab: obj, x: teilung.xs[k] })
                 inc_nnodes();
             }
             nod.push(nodB)
