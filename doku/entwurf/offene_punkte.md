@@ -50,7 +50,9 @@ Entwurf: `schichtenstab_entwurf.md`.
 
 ## 3. Federn, Nichtlinear, Dynamik
 
-- Antwortspektrum (EC 8): Grundzustand Bk plus ±E aus modaler Überlagerung am System von Bk.
+- Antwortspektrum (EC 8): Entwurf `antwortspektrum_entwurf.md` (14.12.2026, Entscheidungen offen): Spektren als
+  Bausteine (EN 1998-1, DIN 4149, NA, Wertetabelle), GFZ-Abfrage im eigenen Fenster, Ersatzkraft als Lastfall,
+  multimodal SRSS/CQC, Grundzustand Bk ± E.
 - Einfluss der Normalkraft auf die Eigenfrequenzen: Eigenwertproblem mit K − K_G aus einer wählbaren Kombination
   (Theorie-Handbuch Kap. 13, Abschnitt „Beteiligungsfaktoren und Erweiterungen“).
 - FNA: P-Δ, starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
