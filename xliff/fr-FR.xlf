@@ -6084,17 +6084,37 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Spektralbeschleunigung S_aP,R</source>
   <target>Accélération spectrale S_aP,R</target>
 </trans-unit>
-<trans-unit id="sebb70a0d7c5926e8">
-  <source>Plateauwert für A-R und 475 Jahre: GFZ-Abfrage (Wert über dem Diagramm) oder Karte Bild NA.1</source>
-  <target>Valeur du plateau pour A-R et 475 ans : requête GFZ (valeur au-dessus du diagramme) ou carte Figure NA.1</target>
-</trans-unit>
-<trans-unit id="sec0ed8df9b028c37">
-  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S</source>
-  <target>Classe de sol A–C et classe géologique du sous-sol R, T, S</target>
-</trans-unit>
 <trans-unit id="s66018fbd29588a45">
   <source>Bitte die Spektralbeschleunigung S_aP,R eingeben (größer als null).</source>
   <target>Saisis l’accélération spectrale S_aP,R (supérieure à zéro).</target>
+</trans-unit>
+<trans-unit id="se3a090e2aeaf9705">
+  <source>Plateauwert für A-R: GFZ-Abfrage (Wert über dem Diagramm) oder Karte Bild NA.1 (475 Jahre), NA.E.1, NA.E.2</source>
+  <target>Valeur du plateau pour A-R : requête GFZ (valeur au-dessus du diagramme) ou carte Figure NA.1 (475 ans), NA.E.1, NA.E.2</target>
+</trans-unit>
+<trans-unit id="sbcfb01a23a701d1b">
+  <source>Wiederkehrperiode</source>
+  <target>Période de retour</target>
+</trans-unit>
+<trans-unit id="s472f1a3a1fcd48b5">
+  <source>Jahre</source>
+  <target>ans</target>
+</trans-unit>
+<trans-unit id="s32b84612bfbd8999">
+  <source>975 und 2 475 Jahre: T_C nach Tabelle NA.E.1 (informativ), S_aP,R für diese Wiederkehrperiode eingeben</source>
+  <target>975 et 2 475 ans : T_C selon le tableau NA.E.1 (informatif), saisis S_aP,R pour cette période de retour</target>
+</trans-unit>
+<trans-unit id="s1275313c4047ed97">
+  <source>geologische Klasse unbekannt</source>
+  <target>classe géologique inconnue</target>
+</trans-unit>
+<trans-unit id="s186d9ee6c6ed5c7c">
+  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S; unbekannt: S wie R, T_C wie S</source>
+  <target>Classe de sol A–C et classe géologique du sous-sol R, T, S ; inconnue : S comme R, T_C comme S</target>
+</trans-unit>
+<trans-unit id="s548f08f074c56f49">
+  <source>a_g·S ist nicht größer als 0,5 m/s²: Fall sehr geringer Seismizität (NDP zu 3.2.1(5)P, Anmerkung 1 beachten).</source>
+  <target>a_g·S n’est pas supérieur à 0,5 m/s² : cas de très faible sismicité (NDP au 3.2.1(5)P, voir la note 1).</target>
 </trans-unit>
 </body>
 </file>

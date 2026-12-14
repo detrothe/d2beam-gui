@@ -6085,17 +6085,37 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Spektralbeschleunigung S_aP,R</source>
   <target>Aceleración espectral S_aP,R</target>
 </trans-unit>
-<trans-unit id="sebb70a0d7c5926e8">
-  <source>Plateauwert für A-R und 475 Jahre: GFZ-Abfrage (Wert über dem Diagramm) oder Karte Bild NA.1</source>
-  <target>Valor de meseta para A-R y 475 años: consulta GFZ (valor sobre el diagrama) o mapa Figura NA.1</target>
-</trans-unit>
-<trans-unit id="sec0ed8df9b028c37">
-  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S</source>
-  <target>Clase de terreno A–C y clase geológica del subsuelo R, T, S</target>
-</trans-unit>
 <trans-unit id="s66018fbd29588a45">
   <source>Bitte die Spektralbeschleunigung S_aP,R eingeben (größer als null).</source>
   <target>Introduce la aceleración espectral S_aP,R (mayor que cero).</target>
+</trans-unit>
+<trans-unit id="se3a090e2aeaf9705">
+  <source>Plateauwert für A-R: GFZ-Abfrage (Wert über dem Diagramm) oder Karte Bild NA.1 (475 Jahre), NA.E.1, NA.E.2</source>
+  <target>Valor de meseta para A-R: consulta GFZ (valor sobre el diagrama) o mapa Figura NA.1 (475 años), NA.E.1, NA.E.2</target>
+</trans-unit>
+<trans-unit id="sbcfb01a23a701d1b">
+  <source>Wiederkehrperiode</source>
+  <target>Periodo de retorno</target>
+</trans-unit>
+<trans-unit id="s472f1a3a1fcd48b5">
+  <source>Jahre</source>
+  <target>años</target>
+</trans-unit>
+<trans-unit id="s32b84612bfbd8999">
+  <source>975 und 2 475 Jahre: T_C nach Tabelle NA.E.1 (informativ), S_aP,R für diese Wiederkehrperiode eingeben</source>
+  <target>975 y 2 475 años: T_C según la Tabla NA.E.1 (informativa), introduce S_aP,R para este periodo de retorno</target>
+</trans-unit>
+<trans-unit id="s1275313c4047ed97">
+  <source>geologische Klasse unbekannt</source>
+  <target>clase geológica desconocida</target>
+</trans-unit>
+<trans-unit id="s186d9ee6c6ed5c7c">
+  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S; unbekannt: S wie R, T_C wie S</source>
+  <target>Clase de terreno A–C y clase geológica del subsuelo R, T, S; desconocida: S como R, T_C como S</target>
+</trans-unit>
+<trans-unit id="s548f08f074c56f49">
+  <source>a_g·S ist nicht größer als 0,5 m/s²: Fall sehr geringer Seismizität (NDP zu 3.2.1(5)P, Anmerkung 1 beachten).</source>
+  <target>a_g·S no es mayor que 0,5 m/s²: caso de sismicidad muy baja (NDP a 3.2.1(5)P, ten en cuenta la nota 1).</target>
 </trans-unit>
 </body>
 </file>

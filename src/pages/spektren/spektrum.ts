@@ -39,6 +39,8 @@ export interface TSpektrum {
     kennwerte(p: TWerte, richtung: TRichtung): TKennwert[];
     /** Fehlermeldungen, leer = in Ordnung */
     pruefen(p: TWerte): string[];
+    /** Hinweise zu gültigen Werten (z. B. sehr geringe Seismizität), leer = keine */
+    hinweise?(p: TWerte): string[];
     /** externe Abfrage der Standortwerte (eigenes Fenster) */
     quelle?: { text: () => string; url: string };
     /** Ersatzkraftverfahren: Kontrollperiode T_C (für λ und die Grenze von T_1), undefined = nicht bekannt */

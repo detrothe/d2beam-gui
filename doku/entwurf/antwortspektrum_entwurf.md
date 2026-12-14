@@ -310,13 +310,17 @@ Spektrum.
      stat., E, max, min; Grafik: Grundzustand als Fläche, max/min als Linien (statt der Zustandslinien, solange kein
      Zeitverlauf gerechnet ist); PDF wie der Tab;
    - $d_s = q_d d_e$ nur als Hinweis, $\theta$ später.
-   **Spektrum NA 2020, V3.7.1:** `spektren/na2020.ts` nach `vorlagen/DIN EN 1998-1-NA 2020.pptx` (Gl. NA.1, Tab. NA.2,
-   NA.3) und `vorlagen/Antwortspektrum.xlsm` (VBA `SD_2020`, Blatt „DIN EN 2020“): Eingabe S_aP,R (GFZ), a_g = S_aP,R/2,5,
-   T_B = 0,1 s, erster Ast ab a_g γ_I S (wie die VBA-Funktion), keine Untergrenze; B-S wie C-S; vertikal elastisch nach
-   „Hilfswerte 2020“ (0,7 a_g γ_I, β0 = 3,0, T_D = 1,2 s). Abweichungen offen: Bild der Folien und Hilfswerte haben
-   bis T_A konstant a_g·S (ohne γ_I, Bemessung 2/3 a_g S), die VBA-Funktion nicht; Normtext zum Bemessungsspektrum fehlt.
+   **Spektrum DIN EN 1998-1/NA:2021-07, V3.7.2** (V3.7.1 hieß es „NA 2020“, nach Folien und Excel-Tabelle):
+   `spektren/na2021.ts`, id `NA2021`, nach dem Normtext `vorlagen/DIN EN 1998-1-NA - 2021.pdf`: Eingabe S_aP,R (GFZ),
+   a_gR = S_aP,R/2,5 (Gl. NA.1), a_g = γ_I a_gR, γ_I nach Tab. NA.5; T_B/T_C/T_D nach Tab. NA.1, für 975 und 2 475 Jahre
+   nach Tab. NA.E.1 (Auswahl Wiederkehrperiode); S nach Tab. NA.2 in drei Stufen, B-S wie C-S; geologische Klasse
+   unbekannt (B-?, C-?): S der Klasse R, T_C der Klasse S. Bemessungsspektrum nach EN Gl. 3.13–3.16 (der NA ändert nur
+   β = 0), also erster Ast ab 2/3 a_g S (die VBA-Funktion `SD_2020` beginnt bei a_g S); T_A = 0,02 s aus Bild NA.2 nur
+   für die Darstellung im Frequenzbereich, nicht verwendet. Vertikal elastisch nach Tab. NA.3 (0,7 a_g, S = 1, β0 = 3,0,
+   T_B 0,05 s, T_C 0,2 s, T_D 1,2 s). Hinweis im Dialog bei a_g S ≤ 0,5 m/s² (sehr geringe Seismizität, NDP 3.2.1(5)P).
+   Neue optionale Schnittstelle `TSpektrum.hinweise`. Noch nicht: Anhang NA.D (vereinfachtes Verfahren, λ, q ≤ 1,5).
 4. **Handbuch-Kapitel**, Übersetzungen, Kurzdoku.
-5. Später: Vertikalspektrum je Norm, DIN EN 1998-1/NA als eigenes Spektrum, $\theta$-Beiwert, Pushover nach N2
+5. Später: Vertikalspektrum je Norm, $\theta$-Beiwert, Pushover nach N2
    (Anhang B), weitere Länder.
 
 # Zu entscheiden

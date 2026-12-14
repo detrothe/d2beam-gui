@@ -6084,17 +6084,37 @@ The file is saved in the default download folder</target>
   <source>Spektralbeschleunigung S_aP,R</source>
   <target>Spectral acceleration S_aP,R</target>
 </trans-unit>
-<trans-unit id="sebb70a0d7c5926e8">
-  <source>Plateauwert für A-R und 475 Jahre: GFZ-Abfrage (Wert über dem Diagramm) oder Karte Bild NA.1</source>
-  <target>Plateau value for A-R and 475 years: GFZ query (value above the diagram) or map Figure NA.1</target>
-</trans-unit>
-<trans-unit id="sec0ed8df9b028c37">
-  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S</source>
-  <target>Ground class A–C and geological subsoil class R, T, S</target>
-</trans-unit>
 <trans-unit id="s66018fbd29588a45">
   <source>Bitte die Spektralbeschleunigung S_aP,R eingeben (größer als null).</source>
   <target>Please enter the spectral acceleration S_aP,R (greater than zero).</target>
+</trans-unit>
+<trans-unit id="se3a090e2aeaf9705">
+  <source>Plateauwert für A-R: GFZ-Abfrage (Wert über dem Diagramm) oder Karte Bild NA.1 (475 Jahre), NA.E.1, NA.E.2</source>
+  <target>Plateau value for A-R: GFZ query (value above the diagram) or map Figure NA.1 (475 years), NA.E.1, NA.E.2</target>
+</trans-unit>
+<trans-unit id="sbcfb01a23a701d1b">
+  <source>Wiederkehrperiode</source>
+  <target>Return period</target>
+</trans-unit>
+<trans-unit id="s472f1a3a1fcd48b5">
+  <source>Jahre</source>
+  <target>years</target>
+</trans-unit>
+<trans-unit id="s32b84612bfbd8999">
+  <source>975 und 2 475 Jahre: T_C nach Tabelle NA.E.1 (informativ), S_aP,R für diese Wiederkehrperiode eingeben</source>
+  <target>975 and 2 475 years: T_C from Table NA.E.1 (informative), enter S_aP,R for this return period</target>
+</trans-unit>
+<trans-unit id="s1275313c4047ed97">
+  <source>geologische Klasse unbekannt</source>
+  <target>geological class unknown</target>
+</trans-unit>
+<trans-unit id="s186d9ee6c6ed5c7c">
+  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S; unbekannt: S wie R, T_C wie S</source>
+  <target>Ground class A–C and geological subsoil class R, T, S; unknown: S as for R, T_C as for S</target>
+</trans-unit>
+<trans-unit id="s548f08f074c56f49">
+  <source>a_g·S ist nicht größer als 0,5 m/s²: Fall sehr geringer Seismizität (NDP zu 3.2.1(5)P, Anmerkung 1 beachten).</source>
+  <target>a_g·S is not greater than 0.5 m/s²: case of very low seismicity (NDP to 3.2.1(5)P, note 1 applies).</target>
 </trans-unit>
 </body>
 </file>

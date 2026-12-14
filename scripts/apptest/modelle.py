@@ -1718,15 +1718,23 @@ m.d["apptest"] = {"spektrum": [
     {"id": "NA2023_TABELLE", "p": {"tabelle": GFZ_CSV, "einheit": "g", "faktor": "1", "fraktil": "mean"}, "r": "h", "T": [0.1, 0.125, 5]},
     {"id": "NA2023_TABELLE", "p": {"tabelle": GFZ_CSV, "einheit": "ms2", "faktor": "1", "fraktil": "fractile84"}, "r": "h", "T": [0.1]},
     {"id": "NA2023_TABELLE", "p": {"tabelle": GFZ_JSON, "einheit": "ms2", "faktor": "0.5", "fraktil": "mean"}, "r": "h", "T": [0.1]},
-    # NA 2020 (vorlagen/Antwortspektrum.xlsm, Blatt „DIN EN 2020“): S_aP,R = 0,99, C-S, II, q = 1,5: a_g = 0,396, S = 1,3,
-    # S_d(0) = 0,5148, S_d(0,05) = 0,6864, S_d(0,5) = 0,858 (Blatt D36), S_d(1) = 0,429, S_d(3) = 0,0953333 (Hilfswerte C21);
-    # q = 1: S(0,5) = 1,287 (Blatt D35); C-R mit S_aP,R = 1,5 bzw. 2,5, q = 1: Plateau 0,6·1,3·2,5 = 1,95 bzw. 1,0·1,15·2,5 = 2,875;
-    # vertikal (Hilfswerte 2020): 0,7·0,396·3 = 0,8316 bei 0,1 s, 0,8316·0,2·1,2/1,4² = 0,1018286 bei 1,4 s
-    {"id": "NA2020", "p": {"SaPR": "0.99", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "h", "T": [0, 0.05, 0.5, 1, 3]},
-    {"id": "NA2020", "p": {"SaPR": "0.99", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.5]},
-    {"id": "NA2020", "p": {"SaPR": "1.5", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.2]},
-    {"id": "NA2020", "p": {"SaPR": "2.5", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.2]},
-    {"id": "NA2020", "p": {"SaPR": "0.99", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "v", "T": [0.1, 1.4]}]}
+    # DIN EN 1998-1/NA:2021-07: S_aP,R = 0,99, C-S, II, q = 1,5: a_g = 0,396, S = 1,3, a_g S = 0,5148,
+    # S_d(0) = 2/3·0,5148 = 0,3432, S_d(0,05) = 0,5148·(2/3 + 0,5·(2,5/1,5 − 2/3)) = 0,6006 (EN Gl. 3.13),
+    # S_d(0,5) = 0,858, S_d(1) = 0,429, S_d(3) = 0,0953333 (wie Antwortspektrum.xlsm, Blatt „DIN EN 2020“);
+    # q = 1: S(0,5) = 1,287; C-R mit S_aP,R = 1,5 bzw. 2,5, q = 1: Plateau 0,6·1,3·2,5 = 1,95 bzw. 1,0·1,15·2,5 = 2,875;
+    # 975 Jahre (Tab. NA.E.1, C-S: T_C = 0,6): S_d(1) = 0,858·0,6 = 0,5148; γ_I = 1,4: Plateau 1,4·0,858 = 1,2012;
+    # B, geologisch unbekannt, q = 1: S = 1,25 (B-R), T_C = 0,4 (B-S): S_d(1) = 0,396·1,25·2,5·0,4 = 0,495, mit 2 475 Jahren
+    # T_C = 0,5 (B-S in NA.E.1): 0,61875;
+    # vertikal (Tabelle NA.3, elastisch): 0,7·0,396·3 = 0,8316 bei 0,1 s, 0,8316·0,2·1,2/1,4² = 0,1018286 bei 1,4 s
+    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "h", "T": [0, 0.05, 0.5, 1, 3]},
+    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.5]},
+    {"id": "NA2021", "p": {"SaPR": "1.5", "wiederkehr": "475", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.2]},
+    {"id": "NA2021", "p": {"SaPR": "2.5", "wiederkehr": "475", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.2]},
+    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "v", "T": [0.1, 1.4]},
+    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "975", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "h", "T": [1]},
+    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.4", "q": "1.5"}, "r": "h", "T": [0.3]},
+    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "2475", "untergrund": "B-?", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [1]},
+    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "B-?", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [1]}]}
 m.save("t54a_antwortspektrum.d2beam")
 
 # t54b–e: Ersatzkraftverfahren in x (Antwortspektrum Schritt 2), Stützen masselos (EI = 48000), Handrechnung:
