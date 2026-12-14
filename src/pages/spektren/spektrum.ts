@@ -47,6 +47,8 @@ export interface TSpektrum {
     tc?(p: TWerte): number | undefined;
     /** Ersatzkraftverfahren: größte zulässige Periode T_1 mit Fundstelle, z. B. min(4 T_C, 2 s) nach EN 1998-1 (4.4) */
     t1_grenze?(p: TWerte): { T: number; text: string } | undefined;
+    /** DIN EN 1998-1/NA Anhang NA.D, Gl. NA.D.4: S_dmax = S_aP,R · S · γ_I / 1,5 in m/s² (nur Spektren mit S_aP,R) */
+    sd_max_na_d?(p: TWerte): number;
 }
 
 /** Zahl aus einem Parametertext (Komma oder Punkt), NaN wenn keine Zahl */

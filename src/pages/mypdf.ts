@@ -1,5 +1,5 @@
 import { komb_name, komb_titel } from './kombination_nl';
-import { ersatzkraft_tabelle, ersatzkraft_texte } from './ersatzkraft_lastfall';
+import { ersatzkraft_tabelle, ersatzkraft_texte, mit_sub } from './ersatzkraft_lastfall';
 import { multimodal_bericht } from './multimodal';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
 import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
@@ -1644,7 +1644,7 @@ export async function my_jspdf() {
         if (!ersatz_erg.fehler) {
           const tb = ersatzkraft_tabelle(ersatz_erg);
           yy = pdf_tabelle('', tb.kopf, tb.zeilen, yy, links, fs);
-          for (const h of ersatz_erg.hinweise) yy = pdf_absatz(h.replace(/T_1/g, 'T<sub>1</sub>').replace(/T_C/g, 'T<sub>C</sub>'), yy, links, fs);
+          for (const h of ersatz_erg.hinweise) yy = pdf_absatz(mit_sub(h), yy, links, fs);
         }
         yy = neueZeile(yy, fs, 1);
       }

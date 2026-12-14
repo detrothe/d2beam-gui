@@ -5784,14 +5784,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>0,85 nur bei T_1 ≤ 2 T_C und mehr als zwei Geschossen</source>
   <target>0,85 solo se T_1 ≤ 2 T_C e più di due piani</target>
 </trans-unit>
-<trans-unit id="s478ed6cc2c7f3e25">
-  <source>T_1 von Hand</source>
-  <target>T_1 a mano</target>
-</trans-unit>
-<trans-unit id="sbe9e74cc1b6ce0e9">
-  <source>aus der Rechnung</source>
-  <target>dal calcolo</target>
-</trans-unit>
 <trans-unit id="s9ebdebf2b85835e4">
   <source>Den Lastfall E legt das Programm an (Kategorie AE); seine Lasten werden bei jeder Rechnung ersetzt. Kombinieren (EC 0, 6.12) und statisch rechnen machst du selbst.</source>
   <target>Il programma crea il caso di carico E (categoria AE); i suoi carichi vengono sostituiti a ogni calcolo. La combinazione (EC 0, 6.12) e il calcolo statico li fai tu.</target>
@@ -5875,10 +5867,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s3dbfb87c96933016">
   <source>Hinweis: bei einer Wertetabelle kennt das Programm T_C nicht; die Anwendungsgrenze T_1 ≤ 4 T_C selbst prüfen.</source>
   <target>Nota: con una tabella dei valori il programma non conosce T_C; verifica tu il limite T_1 ≤ 4 T_C.</target>
-</trans-unit>
-<trans-unit id="sb10b64e45d9ad4e9">
-  <source>Hinweis: T_1 von Hand, die Verteilung folgt der Eigenform <x id="0" equiv-text="${n1 + 1}"/> der Rechnung.</source>
-  <target>Nota: T_1 a mano, la distribuzione segue il modo <x id="0" equiv-text="${n1 + 1}"/> del calcolo.</target>
 </trans-unit>
 <trans-unit id="s71fbc4bb158341e4">
   <source>Antwortspektrum: Ersatzkraftverfahren in x</source>
@@ -6115,6 +6103,98 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s548f08f074c56f49">
   <source>a_g·S ist nicht größer als 0,5 m/s²: Fall sehr geringer Seismizität (NDP zu 3.2.1(5)P, Anmerkung 1 beachten).</source>
   <target>a_g·S non è maggiore di 0,5 m/s²: caso di sismicità molto bassa (NDP a 3.2.1(5)P, vedi nota 1).</target>
+</trans-unit>
+<trans-unit id="s974b8bec33ddf3d8">
+  <source>EN 1998-1, 4.3.3.2: F_b = S_d(T_1) · m · λ</source>
+  <target>EN 1998-1, 4.3.3.2: F_b = S_d(T_1) · m · λ</target>
+</trans-unit>
+<trans-unit id="se5397fe50a2352c8">
+  <source>NA, Anhang NA.D, Gl. NA.D.1: F_b = S_d(T_1) · M · λ</source>
+  <target>NA, Allegato NA.D, eq. NA.D.1: F_b = S_d(T_1) · M · λ</target>
+</trans-unit>
+<trans-unit id="s98dcd3e246f974eb">
+  <source>NA, Anhang NA.D, Gl. NA.D.3: F_b = S_dmax · M</source>
+  <target>NA, Allegato NA.D, eq. NA.D.3: F_b = S_dmax · M</target>
+</trans-unit>
+<trans-unit id="s811c87d0bc3e503c">
+  <source>vereinfachte Auslegungsregeln für Hochbauten der Kategorien I–III bis sechs Geschosse und 20 m; q ≤ 1,5</source>
+  <target>regole di progetto semplificate per edifici delle categorie I–III fino a sei piani e 20 m; q ≤ 1,5</target>
+</trans-unit>
+<trans-unit id="s84887c58001d0b80">
+  <source>S_dmax = S_aP,R · S · γ_I / 1,5 (Gl. NA.D.4), nur mit DIN EN 1998-1/NA:2021-07</source>
+  <target>S_dmax = S_aP,R · S · γ_I / 1,5 (eq. NA.D.4), solo con DIN EN 1998-1/NA:2021-07</target>
+</trans-unit>
+<trans-unit id="s3ea97f939ca36e2a">
+  <source>linear mit der Höhe z_i (Gl. NA.D.5)</source>
+  <target>lineare con l’altezza z_i (eq. NA.D.5)</target>
+</trans-unit>
+<trans-unit id="s9fa44e2440dbddfb">
+  <source>Periode T_1</source>
+  <target>Periodo T_1</target>
+</trans-unit>
+<trans-unit id="s95480105962bc858">
+  <source>Eigenform mit der größten effektiven Masse in x</source>
+  <target>modo con la massa efficace maggiore in x</target>
+</trans-unit>
+<trans-unit id="sa3d3483672f1f5dd">
+  <source>von Hand</source>
+  <target>a mano</target>
+</trans-unit>
+<trans-unit id="s296863bf607410ef">
+  <source>bei Gl. NA.D.3 nur für die Verteilung nach der Eigenform</source>
+  <target>con l’eq. NA.D.3 solo per la distribuzione secondo il modo</target>
+</trans-unit>
+<trans-unit id="s762616b4c8054548">
+  <source>Torsion: Ersatzkräfte um 15 % erhöhen (NA.D.4(1), nahezu symmetrischer Grundriss)</source>
+  <target>Torsione: aumentare le forze equivalenti del 15 % (NA.D.4(1), pianta quasi simmetrica)</target>
+</trans-unit>
+<trans-unit id="s9447fd82ab3dee2a">
+  <source>DIN EN 1998-1/NA, Anhang NA.D (vereinfachte Auslegungsregeln)</source>
+  <target>DIN EN 1998-1/NA, Allegato NA.D (regole di progetto semplificate)</target>
+</trans-unit>
+<trans-unit id="s7a9a6416cb02fe3e">
+  <source>(Knoten <x id="0" equiv-text="${erg.u_knoten + 1}"/>, Gewichtskräfte g·m in x; EN Gl. 4.9, NA.D.2)</source>
+  <target>(nodo <x id="0" equiv-text="${erg.u_knoten + 1}"/>, carichi gravitazionali g·m in x; EN eq. 4.9, NA.D.2)</target>
+</trans-unit>
+<trans-unit id="s711e2aad5cb8635e">
+  <source>Torsion nach NA.D.4(1): F_i um 15 % erhöht, Σ F_i = 1,15 F_b</source>
+  <target>Torsione secondo NA.D.4(1): F_i aumentate del 15 %, Σ F_i = 1,15 F_b</target>
+</trans-unit>
+<trans-unit id="s347ff9abefaf2144">
+  <source>Ersatzkraftverfahren: die Verschiebung u unter den Gewichtskräften lässt sich nicht berechnen (Steifigkeitsmatrix singulär)</source>
+  <target>Metodo delle forze laterali: lo spostamento u sotto i carichi gravitazionali non si può calcolare (matrice di rigidezza singolare)</target>
+</trans-unit>
+<trans-unit id="s9f18ad2221fe9868">
+  <source>Ersatzkraftverfahren: die Oberkante verschiebt sich unter den Gewichtskräften nicht in x</source>
+  <target>Metodo delle forze laterali: la sommità non si sposta in x sotto i carichi gravitazionali</target>
+</trans-unit>
+<trans-unit id="scaa595cbbecb918e">
+  <source>Ersatzkraftverfahren: Gl. NA.D.3 braucht das Spektrum DIN EN 1998-1/NA:2021-07 (S_aP,R)</source>
+  <target>Metodo delle forze laterali: l’eq. NA.D.3 richiede lo spettro DIN EN 1998-1/NA:2021-07 (S_aP,R)</target>
+</trans-unit>
+<trans-unit id="s5f45d7805242c229">
+  <source>Hinweis: nach NA.D.2(4) ist q höchstens 1,5 (im Spektrum q = <x id="0" equiv-text="${myFormat(q, 1, 2)}"/>).</source>
+  <target>Nota: secondo NA.D.2(4) q è al massimo 1,5 (nello spettro q = <x id="0" equiv-text="${myFormat(q, 1, 2)}"/>).</target>
+</trans-unit>
+<trans-unit id="sa3d95d5ef5b84ce8">
+  <source>Hinweis: Anhang NA.D gilt nur für die Bedeutungskategorien I bis III (NA.D.1(2)).</source>
+  <target>Nota: l’Allegato NA.D vale solo per le categorie di importanza da I a III (NA.D.1(2)).</target>
+</trans-unit>
+<trans-unit id="s5f63bc574a791e3c">
+  <source>Hinweis: Anhang NA.D gilt nur bis 20 m Gebäudehöhe (Massen bis <x id="0" equiv-text="${myFormat(hoehe, 1, 2)}"/> m über dem Fußpunkt) und höchstens sechs Geschosse (NA.D.1(2)).</source>
+  <target>Nota: l’Allegato NA.D vale solo fino a 20 m di altezza (masse fino a <x id="0" equiv-text="${myFormat(hoehe, 1, 2)}"/> m sopra la base) e al massimo sei piani (NA.D.1(2)).</target>
+</trans-unit>
+<trans-unit id="s9deec51a7d4d6549">
+  <source>Hinweis: die Voraussetzungen von NA.D.1 (Baugrund, Regelmäßigkeit, höchstens sechs Geschosse) und die Massen nach NA.D.2(2) (30 % bzw. 80 % der Nutzlasten, 50 % Schnee) selbst prüfen; Verformungen d_s = q · d_e (NA.D.6).</source>
+  <target>Nota: verifica tu stesso le condizioni di NA.D.1 (terreno, regolarità, al massimo sei piani) e le masse secondo NA.D.2(2) (30 % o 80 % dei carichi variabili, 50 % neve); spostamenti d_s = q · d_e (NA.D.6).</target>
+</trans-unit>
+<trans-unit id="s6f03dde548e624c5">
+  <source>Hinweis: T_1 nicht aus der Eigenform, die Verteilung folgt der Eigenform <x id="0" equiv-text="${n1 + 1}"/> der Rechnung.</source>
+  <target>Nota: T_1 non deriva dal modo; la distribuzione segue il modo <x id="0" equiv-text="${n1 + 1}"/> del calcolo.</target>
+</trans-unit>
+<trans-unit id="s4a63fe1f9e26612f">
+  <source>2 √u, Gewichtslasten in x (EN Gl. 4.9, NA.D.2)</source>
+  <target>2 √u, carichi gravitazionali in x (EN eq. 4.9, NA.D.2)</target>
 </trans-unit>
 </body>
 </file>

@@ -15,7 +15,10 @@ export class TAntwortspektrum {
     ersatz_aktiv = false;                 // bei der Rechnung (Dynamik) Kräfte ermitteln und Lastfall E anlegen
     ersatz_verteilung: 'eigenform' | 'linear' = 'eigenform';   // s_i aus der Grundeigenform oder Höhe über dem Fußpunkt
     ersatz_lambda = '1.0';                // Korrekturbeiwert λ: '1.0' oder '0.85'
-    ersatz_T1 = '';                       // T_1 von Hand in s, '' = aus der Eigenwertberechnung
+    ersatz_T1_art: 'eigenform' | 'u' | 'hand' = 'eigenform';   // T_1 aus der Eigenform, 2√u (EN Gl. 4.9, NA.D.2) oder von Hand
+    ersatz_T1 = '';                       // T_1 von Hand in s (nur bei ersatz_T1_art = 'hand')
+    ersatz_verfahren: 'en' | 'na_d1' | 'na_d3' = 'en';   // EN 4.3.3.2 oder DIN EN 1998-1/NA Anhang NA.D, Gl. NA.D.1 bzw. NA.D.3
+    ersatz_torsion = false;               // NA.D.4(1): Ersatzkräfte um 15 % erhöhen (nur bei NA.D)
     ersatz_lf = 0;                        // Nummer des angelegten Lastfalls E, 0 = noch keiner
     // multimodales Antwortspektrumverfahren, Richtung x
     modal_aktiv = false;
@@ -56,7 +59,8 @@ export function antwortspektrum_fuer_datei(): any | undefined {
     if (!p && a.quelle_text === '' && a.quelle_datum === '' && !a.ersatz_aktiv && a.ersatz_lf === 0 && !a.modal_aktiv) return undefined;
     return {
         id: a.id, p: s ? spektrum_werte(s) : { ...(p ?? {}) }, quelle_text: a.quelle_text, quelle_datum: a.quelle_datum,
-        ersatzkraft: { aktiv: a.ersatz_aktiv, verteilung: a.ersatz_verteilung, lambda: a.ersatz_lambda, T1: a.ersatz_T1, lf: a.ersatz_lf },
+        ersatzkraft: { aktiv: a.ersatz_aktiv, verteilung: a.ersatz_verteilung, lambda: a.ersatz_lambda, T1_art: a.ersatz_T1_art, T1: a.ersatz_T1,
+            verfahren: a.ersatz_verfahren, torsion: a.ersatz_torsion, lf: a.ersatz_lf },
         multimodal: { aktiv: a.modal_aktiv, ueberlagerung: a.modal_ueberlagerung, xi: a.modal_xi, grund_art: a.modal_grund_art, grund_nr: a.modal_grund_nr },
     };
 }
@@ -81,6 +85,9 @@ export function antwortspektrum_aus_datei(d: any) {
             a.ersatz_verteilung = e.verteilung === 'linear' ? 'linear' : 'eigenform';
             a.ersatz_lambda = e.lambda === '0.85' ? '0.85' : '1.0';
             a.ersatz_T1 = String(e.T1 ?? '');
+            a.ersatz_T1_art = e.T1_art === 'u' || e.T1_art === 'hand' ? e.T1_art : 'eigenform';
+            a.ersatz_verfahren = e.verfahren === 'na_d1' || e.verfahren === 'na_d3' ? e.verfahren : 'en';
+            a.ersatz_torsion = e.torsion === true;
             a.ersatz_lf = Number.isInteger(e.lf) && e.lf > 0 ? e.lf : 0;
         }
         const m = d.multimodal;

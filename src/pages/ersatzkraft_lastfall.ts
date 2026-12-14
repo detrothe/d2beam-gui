@@ -131,19 +131,34 @@ export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<string> 
     return msg(str`Lastfall ${lf} „${tab.get_wert(lf, SP_BEZ)}“ angelegt bzw. ersetzt (Lasten: ${soll.length}); für die Schnittgrößen statisch rechnen (Kombination nach EC 0, 6.12).`);
 }
 
+/** Indizes in Hinweisen: „T_1“ → T<sub>1</sub> */
+export function mit_sub(t: string): string {
+    return t.replace(/\b([A-Za-z])_([A-Za-z0-9]+)\b/g, '$1<sub>$2</sub>');
+}
+
 /** Text der Kopfzeilen (für Ergebnis-Tab und PDF) */
 export function ersatzkraft_texte(erg: TErsatzErgebnis): string[] {
     const t: string[] = [];
     t.push(msg('Spektrum') + ': ' + erg.spektrum + (antwortspektrum.quelle_text ? ' (' + antwortspektrum.quelle_text
         + (antwortspektrum.quelle_datum ? ', ' + antwortspektrum.quelle_datum : '') + ')' : ''));
     if (erg.fehler) { t.push(erg.fehler); return t; }
-    t.push('T<sub>1</sub> = ' + myFormat(erg.T1, 3, 3) + ' s ' + (erg.T1_hand ? msg('(von Hand)') : msg(str`(Eigenform ${erg.eigenform}, größte effektive Masse in x)`))
-        + ', S<sub>d</sub>(T<sub>1</sub>) = ' + myFormat(erg.Sd, 3, 4) + ' m/s²');
-    t.push('F<sub>b</sub> = S<sub>d</sub>(T<sub>1</sub>) · m · λ = ' + myFormat(erg.Sd, 3, 4) + ' · ' + myFormat(erg.m, 3, 3) + ' · '
-        + myFormat(erg.lambda, 2, 2) + ' = ' + myFormat(erg.Fb, 2, 3) + ' kN');
+    if (erg.verfahren !== 'en') t.push(msg('DIN EN 1998-1/NA, Anhang NA.D (vereinfachte Auslegungsregeln)'));
+    const t1_text = erg.T1_art === 'hand' ? msg('(von Hand)')
+        : erg.T1_art === 'u' ? '= 2 √u, u = ' + myFormat(erg.u * 1000, 2, 3) + ' mm ' + msg(str`(Knoten ${erg.u_knoten + 1}, Gewichtskräfte g·m in x; EN Gl. 4.9, NA.D.2)`)
+        : msg(str`(Eigenform ${erg.eigenform}, größte effektive Masse in x)`);
+    if (erg.verfahren === 'na_d3') {
+        if (erg.T1_art !== 'eigenform' || erg.verteilung === 'eigenform') t.push('T<sub>1</sub> = ' + myFormat(erg.T1, 3, 3) + ' s ' + t1_text);
+        t.push('S<sub>dmax</sub> = S<sub>aP,R</sub> · S · γ<sub>I</sub> / 1,5 = ' + myFormat(erg.Sd, 3, 4) + ' m/s² (Gl. NA.D.4)');
+        t.push('F<sub>b</sub> = S<sub>dmax</sub> · M = ' + myFormat(erg.Sd, 3, 4) + ' · ' + myFormat(erg.m, 3, 3) + ' = ' + myFormat(erg.Fb, 2, 3) + ' kN (Gl. NA.D.3)');
+    } else {
+        t.push('T<sub>1</sub> = ' + myFormat(erg.T1, 3, 3) + ' s ' + t1_text + ', S<sub>d</sub>(T<sub>1</sub>) = ' + myFormat(erg.Sd, 3, 4) + ' m/s²');
+        t.push('F<sub>b</sub> = S<sub>d</sub>(T<sub>1</sub>) · m · λ = ' + myFormat(erg.Sd, 3, 4) + ' · ' + myFormat(erg.m, 3, 3) + ' · '
+            + myFormat(erg.lambda, 2, 2) + ' = ' + myFormat(erg.Fb, 2, 3) + ' kN' + (erg.verfahren === 'na_d1' ? ' (Gl. NA.D.1)' : ''));
+    }
     t.push(erg.verteilung === 'linear'
-        ? msg('Verteilung') + ': F<sub>i</sub> = F<sub>b</sub> · z<sub>i</sub> m<sub>i</sub> / Σ z<sub>j</sub> m<sub>j</sub>, z<sub>i</sub> = ' + msg('Höhe über dem Fußpunkt') + ' (z = ' + myFormat(erg.fuss_z, 2, 3) + ' m)'
+        ? msg('Verteilung') + ': F<sub>i</sub> = F<sub>b</sub> · z<sub>i</sub> m<sub>i</sub> / Σ z<sub>j</sub> m<sub>j</sub>, z<sub>i</sub> = ' + msg('Höhe über dem Fußpunkt') + ' (z = ' + myFormat(erg.fuss_z, 2, 3) + ' m' + (erg.verfahren !== 'en' ? '; Gl. NA.D.5' : '') + ')'
         : msg('Verteilung') + ': F<sub>i</sub> = F<sub>b</sub> · s<sub>i</sub> m<sub>i</sub> / Σ s<sub>j</sub> m<sub>j</sub>, s<sub>i</sub> = ' + msg(str`x-Verschiebung in Eigenform ${erg.eigenform} (größte = 1)`));
+    if (erg.torsion !== 1.0) t.push(msg('Torsion nach NA.D.4(1): F_i um 15 % erhöht, Σ F_i = 1,15 F_b').replace(/F_([ib])/g, 'F<sub>$1</sub>'));
     t.push(msg('m = Σ m_i: Massen der freien Knoten in x (Zeilensummen der Massenmatrix); Masse, die an den Lagern unmittelbar mit dem Boden geht, zählt nicht.').replace('m_i', 'm<sub>i</sub>'));
     return t;
 }
@@ -191,6 +206,6 @@ export function ausgabe_ersatzkraft(newDiv: HTMLDivElement, erg: TErsatzErgebnis
         });
     }
     newDiv.appendChild(table);
-    for (const h of erg.hinweise) p(h.replace(/T_1/g, 'T<sub>1</sub>').replace(/T_C/g, 'T<sub>C</sub>'));
+    for (const h of erg.hinweise) p(mit_sub(h));
     if (meldung) p(meldung);
 }

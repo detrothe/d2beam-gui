@@ -2252,6 +2252,30 @@ for _m, _text, _soll, _tol, _f in (
          lambda z: float(sum(r.startswith('LFE1K') for r in z) == 1 and 'LFE\t2\t2\tE Ersatzkraft x\tAE' in z))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
+# t54k–m: Anhang NA.D, Handrechnung in modelle.py
+_HV = 'die Voraussetzungen von NA.D.1'
+for _m, _text, _soll, _tol, _f in (
+        ('t54k_ersatzkraft_na_d1_u_torsion', 'T_1 = 2 √u [s]', 0.417612, 0.0005, lambda z: ek_wert(z, 'T1')),
+        ('t54k_ersatzkraft_na_d1_u_torsion', 'u = 9,81·10/2250 [mm]', 43.6, 0.01,
+         lambda z: next((zahl(re.search(r'u = ([-\d.,]+) mm', r).group(1)) for r in ek_abschnitt(z) if 'u = ' in r and ' mm' in r), float('nan'))),
+        ('t54k_ersatzkraft_na_d1_u_torsion', 'S_d Plateau mit q = 2 [m/s²]', 0.6435, 1e-4, lambda z: ek_wert(z, 'Sd')),
+        ('t54k_ersatzkraft_na_d1_u_torsion', 'F_b (Gl. NA.D.1) [kN]', 6.435, 0.001,
+         lambda z: next((zahl(re.findall(r'([-\d.,]+) kN', r)[-1]) for r in ek_abschnitt(z) if r.startswith('## Fb')), float('nan'))),
+        ('t54k_ersatzkraft_na_d1_u_torsion', 'Lastfall E mit Torsion 1,15 F_b [kN]', 7.40025, 1e-4, lambda z: lfe(z, 'LFE1K', '1', '2')),
+        ('t54k_ersatzkraft_na_d1_u_torsion', 'Hinweise q ≤ 1,5, Voraussetzungen, Torsionszeile', 3.0, 0.0,
+         lambda z: zaehle(ek_abschnitt(z), 'q höchstens 1,5') + zaehle(ek_abschnitt(z), _HV) + zaehle(ek_abschnitt(z), 'Torsion nach NA.D.4(1)')),
+        ('t54l_ersatzkraft_na_d3_linear', 'S_dmax = S_aP,R S γ_I / 1,5 [m/s²]', 1.188, 1e-4,
+         lambda z: next((zahl(re.search(r'= ([-\d.,]+) m/s²', r).group(1)) for r in ek_abschnitt(z) if r.startswith('## Sdmax')), float('nan'))),
+        ('t54l_ersatzkraft_na_d3_linear', 'F_b = S_dmax M (Gl. NA.D.3) [kN]', 35.64, 0.001,
+         lambda z: next((zahl(re.findall(r'([-\d.,]+) kN', r)[-1]) for r in ek_abschnitt(z) if r.startswith('## Fb')), float('nan'))),
+        ('t54l_ersatzkraft_na_d3_linear', 'Lastfall E: F bei 3 m [kN]', 17.82, 1e-4, lambda z: lfe(z, 'LFE1K', '1', '2')),
+        ('t54l_ersatzkraft_na_d3_linear', 'Lastfall E: F am Kopf [kN]', 17.82, 1e-4, lambda z: lfe(z, 'LFE1K', '2', '2')),
+        ('t54l_ersatzkraft_na_d3_linear', 'nur Hinweis Voraussetzungen (kein T_1-, q-, γ_I-Hinweis)', 1.0, 0.0,
+         lambda z: float(sum(r.startswith('## Hinweis') for r in ek_abschnitt(z)))),
+        ('t54m_ersatzkraft_na_d3_falsches_spektrum', 'Fehler: Gl. NA.D.3 braucht NA:2021-07, kein Lastfall E', 1.0, 0.0,
+         lambda z: float(zaehle(ek_abschnitt(z), 'Gl. NA.D.3 braucht') == 1 and not any(r.startswith('LFE1K') for r in z)))):
+    PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
+
 # t54g–j: multimodales Antwortspektrumverfahren (Schritt 3), Nachrechnung mit 2 Freiheitsgraden in modelle.py
 def mm(zeilen, tag, schluessel, spalte):
     """Wert der Zeile tag (MMF/MMK/MML/MMS) mit dem ersten Feld schluessel, Spalte 0-basiert nach dem Schlüssel;

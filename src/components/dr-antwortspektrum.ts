@@ -261,7 +261,7 @@ export class drAntwortspektrum extends LitElement {
       const a = antwortspektrum;
       if (!a.ersatz_aktiv) return html`<p class="hinweis">${msg('Ersatzkraftverfahren aus.')}</p>`;
       const e = ersatz_erg;
-      return html`<p class="info">${msg('Ersatzkraftverfahren in x an: die Rechnung (Dynamik) legt den Lastfall E an.')}
+      return html`<p class="info">${msg('Ersatzkraftverfahren in x an: die Rechnung (Dynamik) legt den Lastfall E an.')}${a.ersatz_verfahren !== 'en' ? ' (' + (a.ersatz_verfahren === 'na_d1' ? 'Gl. NA.D.1' : 'Gl. NA.D.3') + (a.ersatz_torsion ? ', +15 %' : '') + ')' : ''}
          ${e && !e.fehler ? html`<br />${msg('Letzte Rechnung')}: T<sub>1</sub> = ${myFormat(e.T1, 3, 3)} s, S<sub>d</sub> = ${myFormat(e.Sd, 3, 4)} m/s²,
             F<sub>b</sub> = ${myFormat(e.Fb, 2, 3)} kN${a.ersatz_lf > 0 ? html`, ${msg('Lastfall')} ${a.ersatz_lf}` : ''}` : ''}
          ${e?.fehler ? html`<br /><span class="fehler">${e.fehler}</span>` : ''}</p>`;
@@ -271,7 +271,7 @@ export class drAntwortspektrum extends LitElement {
       const e = this.entwurf;
       return html`
          <hr />
-         <div class="zeile"><b>${msg('Ersatzkraftverfahren in x')}</b><span class="grau">EN 1998-1, 4.3.3.2 / DIN 4149, 6.2.2</span></div>
+         <div class="zeile"><b>${msg('Ersatzkraftverfahren in x')}</b><span class="grau">EN 1998-1, 4.3.3.2 / DIN 4149, 6.2.2 / NA, Anhang NA.D</span></div>
          <div class="zeile">
             <label style="min-width:100%; display:flex; gap:0.5rem; align-items:baseline"><input type="checkbox" id="id_ersatz_aktiv" .checked=${e.ersatz_aktiv}
                @change=${(ev: Event) => this._setze({ ersatz_aktiv: (ev.target as HTMLInputElement).checked })} />
@@ -279,12 +279,23 @@ export class drAntwortspektrum extends LitElement {
          </div>
          ${e.ersatz_aktiv ? html`
          <div class="zeile">
+            <label for="id_ersatz_verfahren">${msg('Verfahren')}</label>
+            <select id="id_ersatz_verfahren" @change=${(ev: Event) => this._setze({ ersatz_verfahren: (ev.target as HTMLSelectElement).value as 'en' | 'na_d1' | 'na_d3' })}>
+               <option value="en" ?selected=${e.ersatz_verfahren === 'en'}>${ohne_index(msg('EN 1998-1, 4.3.3.2: F_b = S_d(T_1) · m · λ'))}</option>
+               <option value="na_d1" ?selected=${e.ersatz_verfahren === 'na_d1'}>${ohne_index(msg('NA, Anhang NA.D, Gl. NA.D.1: F_b = S_d(T_1) · M · λ'))}</option>
+               <option value="na_d3" ?selected=${e.ersatz_verfahren === 'na_d3'}>${ohne_index(msg('NA, Anhang NA.D, Gl. NA.D.3: F_b = S_dmax · M'))}</option>
+            </select>
+            ${e.ersatz_verfahren !== 'en' ? html`<span class="grau">${mit_index(msg('vereinfachte Auslegungsregeln für Hochbauten der Kategorien I–III bis sechs Geschosse und 20 m; q ≤ 1,5'))}</span>` : ''}
+            ${e.ersatz_verfahren === 'na_d3' ? html`<span class="grau">${mit_index(msg('S_dmax = S_aP,R · S · γ_I / 1,5 (Gl. NA.D.4), nur mit DIN EN 1998-1/NA:2021-07'))}</span>` : ''}
+         </div>
+         <div class="zeile">
             <label for="id_ersatz_verteilung">${msg('Verteilung')}</label>
             <select id="id_ersatz_verteilung" @change=${(ev: Event) => this._setze({ ersatz_verteilung: (ev.target as HTMLSelectElement).value as 'eigenform' | 'linear' })}>
                <option value="eigenform" ?selected=${e.ersatz_verteilung === 'eigenform'}>${msg('Grundeigenform s_i (Gl. 4.10)').replace('_', '')}</option>
-               <option value="linear" ?selected=${e.ersatz_verteilung === 'linear'}>${msg('linear mit der Höhe z_i (Gl. 4.11)').replace('_', '')}</option>
+               <option value="linear" ?selected=${e.ersatz_verteilung === 'linear'}>${e.ersatz_verfahren === 'en' ? msg('linear mit der Höhe z_i (Gl. 4.11)').replace('_', '') : msg('linear mit der Höhe z_i (Gl. NA.D.5)').replace('_', '')}</option>
             </select>
          </div>
+         ${e.ersatz_verfahren !== 'na_d3' ? html`
          <div class="zeile">
             <label for="id_ersatz_lambda">${msg('Korrekturbeiwert λ')}</label>
             <select id="id_ersatz_lambda" @change=${(ev: Event) => this._setze({ ersatz_lambda: (ev.target as HTMLSelectElement).value })}>
@@ -292,12 +303,24 @@ export class drAntwortspektrum extends LitElement {
                <option value="0.85" ?selected=${e.ersatz_lambda === '0.85'}>0,85</option>
             </select>
             <span class="grau">${mit_index(msg('0,85 nur bei T_1 ≤ 2 T_C und mehr als zwei Geschossen'))}</span>
-         </div>
+         </div>` : ''}
          <div class="zeile">
-            <label for="id_ersatz_T1">${mit_index(msg('T_1 von Hand'))}</label>
-            <input type="text" inputmode="decimal" id="id_ersatz_T1" style="width:9rem" .value=${e.ersatz_T1.replace('.', ',')} placeholder=${msg('aus der Rechnung')}
-               @change=${(ev: Event) => this._setze({ ersatz_T1: (ev.target as HTMLInputElement).value.trim().replace(',', '.') })} /> s
+            <label for="id_ersatz_T1_art">${mit_index(msg('Periode T_1'))}</label>
+            <select id="id_ersatz_T1_art" @change=${(ev: Event) => this._setze({ ersatz_T1_art: (ev.target as HTMLSelectElement).value as 'eigenform' | 'u' | 'hand' })}>
+               <option value="eigenform" ?selected=${e.ersatz_T1_art === 'eigenform'}>${msg('Eigenform mit der größten effektiven Masse in x')}</option>
+               <option value="u" ?selected=${e.ersatz_T1_art === 'u'}>${msg('2 √u, Gewichtslasten in x (EN Gl. 4.9, NA.D.2)')}</option>
+               <option value="hand" ?selected=${e.ersatz_T1_art === 'hand'}>${msg('von Hand')}</option>
+            </select>
+            ${e.ersatz_T1_art === 'hand' ? html`<input type="text" inputmode="decimal" id="id_ersatz_T1" style="width:6rem" .value=${e.ersatz_T1.replace('.', ',')}
+               @change=${(ev: Event) => this._setze({ ersatz_T1: (ev.target as HTMLInputElement).value.trim().replace(',', '.') })} /> s` : ''}
+            ${e.ersatz_verfahren === 'na_d3' ? html`<span class="grau">${msg('bei Gl. NA.D.3 nur für die Verteilung nach der Eigenform')}</span>` : ''}
          </div>
+         ${e.ersatz_verfahren !== 'en' ? html`
+         <div class="zeile">
+            <label style="min-width:100%; display:flex; gap:0.5rem; align-items:baseline"><input type="checkbox" id="id_ersatz_torsion" .checked=${e.ersatz_torsion}
+               @change=${(ev: Event) => this._setze({ ersatz_torsion: (ev.target as HTMLInputElement).checked })} />
+               ${msg('Torsion: Ersatzkräfte um 15 % erhöhen (NA.D.4(1), nahezu symmetrischer Grundriss)')}</label>
+         </div>` : ''}
          <div class="grau">${msg('Den Lastfall E legt das Programm an (Kategorie AE); seine Lasten werden bei jeder Rechnung ersetzt. Kombinieren (EC 0, 6.12) und statisch rechnen machst du selbst.')}</div>
          ` : ''}
       `;

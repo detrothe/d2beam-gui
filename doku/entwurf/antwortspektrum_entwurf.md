@@ -318,7 +318,14 @@ Spektrum.
    β = 0), also erster Ast ab 2/3 a_g S (die VBA-Funktion `SD_2020` beginnt bei a_g S); T_A = 0,02 s aus Bild NA.2 nur
    für die Darstellung im Frequenzbereich, nicht verwendet. Vertikal elastisch nach Tab. NA.3 (0,7 a_g, S = 1, β0 = 3,0,
    T_B 0,05 s, T_C 0,2 s, T_D 1,2 s). Hinweis im Dialog bei a_g S ≤ 0,5 m/s² (sehr geringe Seismizität, NDP 3.2.1(5)P).
-   Neue optionale Schnittstelle `TSpektrum.hinweise`. Noch nicht: Anhang NA.D (vereinfachtes Verfahren, λ, q ≤ 1,5).
+   Neue optionale Schnittstelle `TSpektrum.hinweise`.
+   **Anhang NA.D im Ersatzkraftverfahren, V3.7.3:** Auswahl Verfahren EN 4.3.3.2 / Gl. NA.D.1 (F_b = S_d(T_1) M λ, wie EN,
+   aber mit Hinweisen: q ≤ 1,5, Kategorie I–III, Höhe ≤ 20 m, Voraussetzungen NA.D.1 und Massen NA.D.2(2) selbst
+   prüfen, d_s = q d_e) / Gl. NA.D.3 (F_b = S_dmax M, S_dmax = S_aP,R S γ_I/1,5 über `TSpektrum.sd_max_na_d`, nur NA2021;
+   ohne λ und ohne T_1-Grenze). T_1 wahlweise aus der Eigenform, als 2 √u (EN Gl. 4.9, NA.D.2: u = x-Verschiebung der
+   Oberkante, d. h. größte unter den Massenknoten mit kleinstem z, unter g·M r_x, K⁻¹ aus der elastischen Steifigkeit)
+   oder von Hand. Verteilung NA.D.5 = linear mit der Höhe. Torsion NA.D.4(1): auf Wunsch F_i · 1,15. Nicht gebaut:
+   Exzentrizitäten NA.D.4(2)/(3) (räumlich), Richtungskombination NA.D.5, NA.D.7–10. Tests t54k–m.
 4. **Handbuch-Kapitel**, Übersetzungen, Kurzdoku.
 5. Später: Vertikalspektrum je Norm, $\theta$-Beiwert, Pushover nach N2
    (Anhang B), weitere Länder.

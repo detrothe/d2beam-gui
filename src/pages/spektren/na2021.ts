@@ -94,6 +94,7 @@ export const na2021: TSpektrum = {
         return [msg('a_g·S ist nicht größer als 0,5 m/s²: Fall sehr geringer Seismizität (NDP zu 3.2.1(5)P, Anmerkung 1 beachten).')];
     },
     quelle: { text: () => msg('Spektrum beim GFZ abfragen'), url: 'https://d-eqhaz16.gfz.de/' },
+    sd_max_na_d: (p: TWerte) => { const w = werte(p, 'h'); return w.a * w.S * BETA0 / 1.5; },
     tc: (p: TWerte) => werte(p, 'h').TC,
     t1_grenze: (p: TWerte) => ({ T: Math.min(4 * werte(p, 'h').TC, 2.0), text: 'T_1 ≤ min(4 T_C; 2,0 s) (EN 1998-1, 4.3.3.2.1, Gl. 4.4)' }),
 };
