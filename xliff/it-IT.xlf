@@ -5748,10 +5748,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spektrum beim GFZ abfragen</source>
   <target>Consulta lo spettro presso il GFZ</target>
 </trans-unit>
-<trans-unit id="s5687c34b1256af77">
-  <source>Ersatzkraftverfahren aus; das multimodale Verfahren folgt im nächsten Schritt.</source>
-  <target>Metodo delle forze laterali disattivato; il metodo multimodale seguirà nel prossimo passo.</target>
-</trans-unit>
 <trans-unit id="s6e05f26b61ef6401">
   <source>Ersatzkraftverfahren in x an: die Rechnung (Dynamik) legt den Lastfall E an.</source>
   <target>Metodo delle forze laterali in x attivo: il calcolo (dinamica) crea il caso di carico E.</target>
@@ -5947,6 +5943,142 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s930c9a28cb0da777">
   <source>GFZ-Daten, Perioden</source>
   <target>dati GFZ, periodi</target>
+</trans-unit>
+<trans-unit id="sb1ce48baaa24325a">
+  <source>Ersatzkraftverfahren aus.</source>
+  <target>Metodo delle forze laterali disattivato.</target>
+</trans-unit>
+<trans-unit id="s01996c0271edf9a9">
+  <source>Multimodales Verfahren aus.</source>
+  <target>Analisi modale con spettro di risposta disattivata.</target>
+</trans-unit>
+<trans-unit id="sfdb33010faac3dfc">
+  <source>Multimodales Verfahren in x an</source>
+  <target>Analisi modale con spettro di risposta in x attivata</target>
+</trans-unit>
+<trans-unit id="scb39d4bba9ed0da5">
+  <source>Multimodales Verfahren in x</source>
+  <target>Analisi modale con spettro di risposta in x</target>
+</trans-unit>
+<trans-unit id="sa7412c4581becbac">
+  <source>bei der Rechnung (Dynamik) alle Eigenformen mit dem Spektrum überlagern</source>
+  <target>nel calcolo (dinamica) combinare tutti i modi propri con lo spettro</target>
+</trans-unit>
+<trans-unit id="s137c72bed323c7ad">
+  <source>Überlagerung</source>
+  <target>Combinazione</target>
+</trans-unit>
+<trans-unit id="sf831eee80505969c">
+  <source>Grundzustand</source>
+  <target>Stato di base</target>
+</trans-unit>
+<trans-unit id="sc8ea69f5ee3433a3">
+  <source>Ergebnis: E je Größe (SRSS bzw. CQC, immer positiv) und max/min = Grundzustand ± E im Tab Ergebnisse, im PDF und als Hüllkurven in der Grafik. Die Eigenformen werden mit allen gerechneten Eigenformen überlagert; ihre Anzahl stellst du im Tab Dynamik ein.</source>
+  <target>Risultato: E per grandezza (SRSS o CQC, sempre positivo) e max/min = stato di base ± E nella scheda Risultati, nel PDF e come inviluppi nel grafico. Si combinano tutti i modi calcolati; il loro numero lo imposti nella scheda Dinamica.</target>
+</trans-unit>
+<trans-unit id="s22bc1cc23a6e7878">
+  <source>Multimodales Verfahren: der Dämpfungsgrad ξ für die CQC muss zwischen 0 und 100 % liegen</source>
+  <target>Analisi modale: lo smorzamento ξ per la CQC deve essere tra 0 e 100 %</target>
+</trans-unit>
+<trans-unit id="s51fd323755c71292">
+  <source>Multimodales Verfahren: keine Masse, die sich in x bewegen kann</source>
+  <target>Analisi modale: nessuna massa che possa muoversi in x</target>
+</trans-unit>
+<trans-unit id="se16776bc52d27df3">
+  <source>Multimodales Verfahren: keine Eigenform mit ω &gt; 0</source>
+  <target>Analisi modale: nessun modo con ω &gt; 0</target>
+</trans-unit>
+<trans-unit id="sa91b7e1f504cd7b7">
+  <source>Multimodales Verfahren: keine Eigenform mit Bewegung in x</source>
+  <target>Analisi modale: nessun modo con movimento in x</target>
+</trans-unit>
+<trans-unit id="s291413e482de0b04">
+  <source>Hinweis: die effektiven Massen erreichen <x id="0" equiv-text="${myFormat(anteil * 100.0, 1, 1)}"/> % der Gesamtmasse; ein Teil der Masse geht an den Lagern unmittelbar mit dem Boden (erreichbar <x id="1" equiv-text="${myFormat(e.Mall / e.Mtot * 100.0, 1, 1)}"/> %). Dann gilt EN 1998-1, 4.3.3.3.1(5).</source>
+  <target>Nota: le masse efficaci raggiungono il <x id="0" equiv-text="${myFormat(anteil * 100.0, 1, 1)}"/> % della massa totale; parte della massa si muove direttamente con il suolo agli appoggi (raggiungibile <x id="1" equiv-text="${myFormat(e.Mall / e.Mtot * 100.0, 1, 1)}"/> %). Vale allora EN 1998-1, 4.3.3.3.1(5).</target>
+</trans-unit>
+<trans-unit id="s63fcad328951e195">
+  <source>Hinweis: die effektiven Massen erreichen nur <x id="0" equiv-text="${myFormat(anteil * 100.0, 1, 1)}"/> % der Gesamtmasse, gefordert sind 90 % (EN 1998-1, 4.3.3.3.1(3)). Mehr Eigenformen rechnen.</source>
+  <target>Nota: le masse efficaci raggiungono solo il <x id="0" equiv-text="${myFormat(anteil * 100.0, 1, 1)}"/> % della massa totale, è richiesto il 90 % (EN 1998-1, 4.3.3.3.1(3)). Calcolare più modi.</target>
+</trans-unit>
+<trans-unit id="s8e6412483684e4fb">
+  <source>Hinweis: die letzte gerechnete Eigenform <x id="0" equiv-text="${letzte.n + 1}"/> hat noch <x id="1" equiv-text="${myFormat(letzte.anteil * 100.0, 1, 1)}"/> % effektive Masse und es fehlen noch <x id="2" equiv-text="${myFormat(rest * 100.0, 1, 1)}"/> %; alle Eigenformen über 5 % müssen dabei sein. Mehr Eigenformen rechnen.</source>
+  <target>Nota: l’ultimo modo calcolato <x id="0" equiv-text="${letzte.n + 1}"/> ha ancora il <x id="1" equiv-text="${myFormat(letzte.anteil * 100.0, 1, 1)}"/> % di massa efficace e manca ancora il <x id="2" equiv-text="${myFormat(rest * 100.0, 1, 1)}"/> %; devono essere inclusi tutti i modi oltre il 5 %. Calcolare più modi.</target>
+</trans-unit>
+<trans-unit id="s5f92fee5e4fcf70e">
+  <source>Hinweis: die Perioden der Eigenformen <x id="0" equiv-text="${paare.join(', ')}"/> liegen dichter als T_j ≤ 0,9 T_i; SRSS ist dann nicht zulässig, CQC verwenden (EN 1998-1, 4.3.3.3.2).</source>
+  <target>Nota: i periodi dei modi <x id="0" equiv-text="${paare.join(', ')}"/> sono più vicini di T_j ≤ 0,9 T_i; SRSS allora non è ammesso, usare CQC (EN 1998-1, 4.3.3.3.2).</target>
+</trans-unit>
+<trans-unit id="s2f0b8152e4f6ee0b">
+  <source>Antwortspektrum: multimodales Verfahren in x</source>
+  <target>Spettro di risposta: analisi modale in x</target>
+</trans-unit>
+<trans-unit id="s863ed4f869efbb5b">
+  <source>(statisch, Th. I. O.)</source>
+  <target>(statico, 1° ordine)</target>
+</trans-unit>
+<trans-unit id="s9531ceb72ad08b96">
+  <source>Bemessungsspektrum bei T</source>
+  <target>spettro di progetto a T</target>
+</trans-unit>
+<trans-unit id="s1f24885e8f693aba">
+  <source>effektive modale Masse (φᵀ M r)² / m in x</source>
+  <target>massa modale efficace (φᵀ M r)² / m in x</target>
+</trans-unit>
+<trans-unit id="s82c0da699c53cd29">
+  <source>in % der Gesamtmasse in x</source>
+  <target>in % della massa totale in x</target>
+</trans-unit>
+<trans-unit id="s5ac8e5a9f7989fa2">
+  <source>Koordinate der Eigenform q = Γ S_d / ω² (hängt wie Γ von der Normierung ab)</source>
+  <target>coordinata modale q = Γ S_d / ω² (dipende dalla normalizzazione come Γ)</target>
+</trans-unit>
+<trans-unit id="s19fbb46ea54c2716">
+  <source>Eigenformen und Spektralwerte</source>
+  <target>Modi propri e valori spettrali</target>
+</trans-unit>
+<trans-unit id="sdad518c0e6160e02">
+  <source>Gesamtmasse in x</source>
+  <target>massa totale in x</target>
+</trans-unit>
+<trans-unit id="s8383e52e782f70d6">
+  <source>Fußschub</source>
+  <target>Taglio alla base</target>
+</trans-unit>
+<trans-unit id="s13b32eddba41c08e">
+  <source>Die Verschiebungen d_e sind elastisch aus dem Bemessungsspektrum; d_s = q_d · d_e (EN 1998-1, 4.3.4).</source>
+  <target>Gli spostamenti d_e sono elastici dallo spettro di progetto; d_s = q_d · d_e (EN 1998-1, 4.3.4).</target>
+</trans-unit>
+<trans-unit id="sa0cec71e75a5e2aa">
+  <source>überlagerte Antwort aus dem Spektrum (immer positiv)</source>
+  <target>risposta combinata dallo spettro (sempre positiva)</target>
+</trans-unit>
+<trans-unit id="sfefed0685e55d192">
+  <source>Knotenverschiebungen</source>
+  <target>Spostamenti dei nodi</target>
+</trans-unit>
+<trans-unit id="s59268e4de8ac5943">
+  <source>Stabendgrößen</source>
+  <target>Sollecitazioni di estremità delle aste</target>
+</trans-unit>
+<trans-unit id="s9d02ab9265247da7">
+  <source>Schnittgröße <x id="0" equiv-text="${g}"/></source>
+  <target>Sollecitazione <x id="0" equiv-text="${g}"/></target>
+</trans-unit>
+<trans-unit id="s065ffdab58074f3e">
+  <source>an den Stellen der Zustandslinie</source>
+  <target>nei punti del diagramma</target>
+</trans-unit>
+<trans-unit id="s6adc8ab08d302a6d">
+  <source>Antwortspektrum: den Grundzustand <x id="0" equiv-text="${name}"/> gibt es nicht, gerechnet ohne Grundzustand</source>
+  <target>Spettro di risposta: lo stato di base <x id="0" equiv-text="${name}"/> non esiste, calcolato senza stato di base</target>
+</trans-unit>
+<trans-unit id="s11f8474154be9603">
+  <source>Antwortspektrum: mit einem nichtlinearen Ausgangszustand des Zeitverlaufs geht kein Grundzustand, gerechnet ohne Grundzustand</source>
+  <target>Spettro di risposta: con uno stato iniziale non lineare dell’analisi temporale non è possibile uno stato di base, calcolato senza stato di base</target>
+</trans-unit>
+<trans-unit id="s780d8edf09f5ff5e">
+  <source>Multimodales Antwortspektrumverfahren</source>
+  <target>Analisi modale con spettro di risposta</target>
 </trans-unit>
 </body>
 </file>

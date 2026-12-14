@@ -1,5 +1,7 @@
 import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
-import { antwortspektrum_anzeige_aktualisieren } from './antwortspektrum';
+import { antwortspektrum, antwortspektrum_anzeige_aktualisieren } from './antwortspektrum';
+import { multimodal_vorbereiten, ueberlagern, type TMMErgebnis } from './multimodal';
+import { ausgabe_multimodal } from './ausgabe';
 import { ersatzkraft_rechnen, type TErsatzErgebnis } from './ersatzkraft';
 import { ausgabe_ersatzkraft, lastfall_E_anlegen } from './ersatzkraft_lastfall';
 import { kategorie_art, lastfall_daten_lesen, lastfall_kategorie } from './lastfall_kategorien';
@@ -11,7 +13,7 @@ import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall
 import { el_name } from "./elementnamen";
 import {
     zeitverlauf, zv_index, daempfung_werte, zeitfunktion_werte, interpolieren, nj_antwort, extrem_neu, extrem_dazu,
-    set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, type TExtrem, type TZVStatik, type TZVHuelle, type TZVFeder
+    set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, type TExtrem, type TZVStatik, type TZVHuelle, type TZVFeder, type Ausgangsart
 } from "./zeitverlauf";
 import { cad_boxen_system } from "./cad_boxen";
 import { ModalNJ, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
@@ -149,6 +151,7 @@ export let alpha_cr = [] as number[][]
 export let nodalmass = [] as TMass[]
 export let dyn_omega = [] as number[]
 export let ersatz_erg: TErsatzErgebnis | null = null      // Ersatzkraftverfahren der letzten Rechnung (Antwortspektrum)
+export let mm_erg: TMMErgebnis | null = null              // multimodales Antwortspektrumverfahren der letzten Rechnung
 export let maxU_schief = 0.03
 export let maxU_node = -1
 export function set_maxU_node(wert: number) { maxU_node = wert; }
@@ -2348,6 +2351,7 @@ async function calculate() {
         set_zv_erg(null);
         set_dyn_modal(null);
         ersatz_erg = null
+        mm_erg = null
 
         if (stadyn === 0) {
 
@@ -2864,6 +2868,7 @@ async function calculate() {
             // statischer Ausgangszustand des Zeitverlaufs (Th. I. O., eigene Matrix, ohne Ausgabe der Statik)
             let statik: TZVStatik | null = null
             let statik_ok = true
+            let statik_gerechnet = false          // statik_th1 lief (lineare Ergebnisse der Lastfälle und Kombinationen)
             // nichtlineare Federn des Zeitverlaufs (FNA, Stufe 5d), eigene Federgesetze mit Zustand
             const nl: TZVNL = zeitverlauf.aktiv ? zv_nl_federn() : { federn: [], herkunft: [] }
             // Ende einer Kette mit Bauphasen bzw. Kriechen (Stufe 6b): Ausgangszustand aus nonlinear(), Dynamik mit dem
@@ -2882,7 +2887,27 @@ async function calculate() {
                 } else {
                     const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
                     if (await statik_th1(st, R, u, newDiv, false) !== 0) return 1;
+                    statik_gerechnet = true
                     statik = zv_ausgangszustand()
+                }
+            }
+            // Grundzustand des multimodalen Antwortspektrumverfahrens (Lastfall oder Kombination, Th. I. O.)
+            let as_statik: TZVStatik | null = null
+            const am = antwortspektrum
+            if (am.modal_aktiv && am.modal_grund_art !== 'keiner') {
+                const anzahl = am.modal_grund_art === 'lastfall' ? nlastfaelle : nkombinationen - nbau_r
+                const name = zv_ausgang_name(am.modal_grund_art, am.modal_grund_nr)
+                if (!(am.modal_grund_nr >= 1 && am.modal_grund_nr <= anzahl)) {
+                    write(msg(str`Antwortspektrum: den Grundzustand ${name} gibt es nicht, gerechnet ohne Grundzustand`))
+                } else if (statik?.nichtlinear || (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner' && !statik_gerechnet)) {
+                    write(msg('Antwortspektrum: mit einem nichtlinearen Ausgangszustand des Zeitverlaufs geht kein Grundzustand, gerechnet ohne Grundzustand'))
+                } else {
+                    if (!statik_gerechnet) {
+                        const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
+                        if (await statik_th1(st, R, u, newDiv, false) !== 0) return 1;
+                        statik_gerechnet = true
+                    }
+                    as_statik = zv_ausgangszustand(false, am.modal_grund_art, am.modal_grund_nr)
                 }
             }
             if (statik && zv_bau_zustand) zv_endsystem(zv_bau_zustand)
@@ -2908,6 +2933,15 @@ async function calculate() {
                 ausgabe_ersatzkraft(newDiv, ersatz_erg, meldung)
                 antwortspektrum_anzeige_aktualisieren()
                 write(msg('Ersatzkraftverfahren') + ': ' + (ersatz_erg.fehler || 'F_b = ' + myFormat(ersatz_erg.Fb, 2, 3) + ' kN. ' + meldung))
+            }
+
+            // Antwortspektrum, multimodales Verfahren (Schritt 3)
+            as_multimodal(as_statik)
+            const mm = mm_erg as TMMErgebnis | null
+            if (mm) {
+                ausgabe_multimodal(newDiv)
+                antwortspektrum_anzeige_aktualisieren()
+                write(msg('Multimodales Antwortspektrumverfahren') + ': ' + (mm.fehler || 'E(ΣA_x) = ' + myFormat(mm.Vx, 2, 3) + ' kN'))
             }
         }
 
@@ -3479,16 +3513,15 @@ export function zv_ausgang_intern(): number {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function zv_ausgang_name(): string {
+function zv_ausgang_name(art: Ausgangsart = zeitverlauf.ausgang_art, nr = zeitverlauf.ausgang_nr): string {
     //-----------------------------------------------------------------------------------------------------------
-    const z = zeitverlauf
-    if (z.ausgang_art === 'lastfall') return msg('Lastfall') + ' ' + z.ausgang_nr
-    if (z.ausgang_art === 'bauablauf') return msg('Bauphase') + ' ' + z.ausgang_nr
-    return msg('Kombination') + ' ' + z.ausgang_nr
+    if (art === 'lastfall') return msg('Lastfall') + ' ' + nr
+    if (art === 'bauablauf') return msg('Bauphase') + ' ' + nr
+    return msg('Kombination') + ' ' + nr
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function zv_ausgangszustand(nichtlinear = false): TZVStatik {
+function zv_ausgangszustand(nichtlinear = false, art: Ausgangsart = zeitverlauf.ausgang_art, nr = zeitverlauf.ausgang_nr): TZVStatik {
     //-----------------------------------------------------------------------------------------------------------
     // Ergebnisse des Lastfalls bzw. der Kombination aus statik_th1() als Ausgangszustand des Zeitverlaufs:
     // Knotenverschiebungen (mit vorgegebenen Knotenverformungen), Stabendgrößen und Lagerkräfte; bei
@@ -3496,7 +3529,7 @@ function zv_ausgangszustand(nichtlinear = false): TZVStatik {
     // nichtlinear (Stufe 5d): Ergebnisse der Kombination aus nonlinear(…, nur_komb) direkt; die Elemente haben
     // sie unter dem Index der Kombination abgelegt, das ist bei „linear“ gelesen nlastfaelle + k (siehe
     // get_elementSchnittgroesse_*), dorthin auch die Extremstellen.
-    const z = zeitverlauf
+    // art, nr: anderer Zustand als der des Zeitverlaufs (Grundzustand des Antwortspektrums, nur linear)
     if (nichtlinear) {
         const k = zv_ausgang_intern()
         const knoten = Array.from({ length: nnodes }, (_, n) => [0, 1, 2].map((j) => disp_print._(n + 1, j + 1, k) / 1000.0))
@@ -3511,9 +3544,10 @@ function zv_ausgangszustand(nichtlinear = false): TZVStatik {
         }
         return { name: komb_titel(k - 1), lf_index: nlastfaelle + k - 1, knoten: knoten, stab: stab, lager: lager, nichtlinear: true }
     }
+    const intern = art === 'bauablauf' ? nr : art === 'kombination' ? nbau_r + nr : 0
     const faktoren = new Array(nlastfaelle).fill(0.0)
-    if (z.ausgang_art === 'lastfall') faktoren[z.ausgang_nr - 1] = 1.0
-    else for (let lf = 0; lf < nlastfaelle; lf++) faktoren[lf] = kombiTabelle[zv_ausgang_intern() - 1][lf]
+    if (art === 'lastfall') faktoren[nr - 1] = 1.0
+    else for (let lf = 0; lf < nlastfaelle; lf++) faktoren[lf] = kombiTabelle[intern - 1][lf]
     const summe = (f: (lf: number) => number) => {
         let s = 0.0
         for (let lf = 0; lf < nlastfaelle; lf++) if (faktoren[lf] !== 0.0) s += faktoren[lf] * f(lf)
@@ -3526,8 +3560,8 @@ function zv_ausgangszustand(nichtlinear = false): TZVStatik {
     })
     const lager = Array.from({ length: nnodes }, (_, k) => [0, 1, 2].map((j) => node[k].L_org[j] !== 0 ? summe((lf) => lagerkraefte._(k, j, lf)) : 0.0))
     return {
-        name: zv_ausgang_name(),
-        lf_index: z.ausgang_art === 'lastfall' ? z.ausgang_nr - 1 : nlastfaelle + zv_ausgang_intern() - 1,
+        name: zv_ausgang_name(art, nr),
+        lf_index: art === 'lastfall' ? nr - 1 : nlastfaelle + intern - 1,
         knoten: knoten, stab: stab, lager: lager, nichtlinear: false
     }
 }
@@ -3892,6 +3926,109 @@ function zv_normalkraft_kopplung(nl: TZVNL) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function zv_gelagert(k: number, j: number): boolean {
+    //-----------------------------------------------------------------------------------------------------------
+    return node[k].L_org[j] !== 0 && !zv_lager_weg.has(3 * k + j)
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function form_stabendgroessen(phi: number[]): number[][] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Stabendgrößen [Element][Na, Va, Ma, Ne, Ve, Me] für die Verschiebungsform phi (ohne Elementlasten, Federn
+    // linear mit c); die Lagerkräfte stehen danach in lagerkraft (lager_aus_lagerkraft)
+    const nst = nelem_Balken
+    for (let i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
+    const FL: number[][] = Array.from({ length: nst }, () => [0, 0, 0, 0, 0, 0])
+    const federkraft = new Map<number, number[]>()
+    for (let ielem = 0; ielem < nelemTotal; ielem++) {
+        if (!el[ielem].isActive) continue
+        const F = el[ielem].berechneInterneKraefte(ielem, 0, 0, phi, true) as number[]
+        if (ielem < nst) {
+            if (el[ielem].neqe === 4) FL[ielem] = [F[0], F[1], 0.0, F[2], F[3], 0.0]
+            else FL[ielem] = [F[0], F[1], F[2], F[3], F[4], F[5]]
+        }
+        if (ielem >= nelem_Balken + nelem_koppelfedern) federkraft.set(ielem, [F[0], F[1], F[2]])
+        el[ielem].berechneLagerkraefte()
+    }
+    for (const [iFeder, F] of federkraft) {
+        const nodi = el[iFeder].nod
+        for (let j = 0; j < 3; j++) if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = F[j]
+    }
+    return FL
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function lager_aus_lagerkraft(): { RL: number[][], vx: number, vz: number } {
+    //-----------------------------------------------------------------------------------------------------------
+    // Lagerkräfte [Knoten][Ax', Az', My] der gelagerten Richtungen und ihre Summen in globaler x- und z-Richtung
+    const RL: number[][] = []
+    let vx = 0.0, vz = 0.0
+    for (let k = 0; k < nnodes; k++) {
+        const r = [0, 1, 2].map((j) => zv_gelagert(k, j) ? lagerkraft[k][j] : 0.0)
+        RL.push(r)
+        vx += node[k].co * r[0] + node[k].si * r[1]
+        vz += -node[k].si * r[0] + node[k].co * r[1]
+    }
+    return { RL, vx, vz }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function as_multimodal(statik: TZVStatik | null) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Antwortspektrum Schritt 3: multimodales Verfahren in x (multimodal.ts). Je beteiligter Eigenform die
+    // Größen für q_n (Verschiebungen, Stabendgrößen, Lagerkräfte, Schnittgrößen an den Stellen der Hüllkurve),
+    // dann je Größe SRSS bzw. CQC. Der Grundzustand wird nur mitgegeben (max/min = stat ± E).
+    mm_erg = keineKonvergenzErreicht_eigv || !dyn_modal ? null : multimodal_vorbereiten({
+        omega: dyn_omega, Lx: dyn_modal.Lx, m: dyn_modal.m, Mtot: dyn_modal.Mtot_x, Mall: dyn_modal.Mall_x
+    })
+    const e = mm_erg
+    if (!e || e.fehler) return
+    e.statik = statik
+    const nst = nelem_Balken
+    const formen = e.formen.filter((f) => f.q !== 0.0)
+    const nf = formen.length
+    const rho = e.rho ? formen.map((fi) => formen.map((fj) => e.rho![fi.n][fj.n])) : null
+    R_internal = new Array(neq).fill(0.0)
+    // Anteile je Eigenform
+    const FLm: number[][][] = [], RLm: number[][][] = [], Vxm: number[] = [], Vzm: number[] = []
+    for (const f of formen) {
+        const FL = form_stabendgroessen(eigenform_dyn[f.n])
+        const { RL, vx, vz } = lager_aus_lagerkraft()
+        FLm.push(FL.map((r) => r.map((w) => w * f.q))); RLm.push(RL.map((r) => r.map((w) => w * f.q)))
+        Vxm.push(vx * f.q); Vzm.push(vz * f.q)
+    }
+    const v = new Array(nf).fill(0.0)
+    const E = (wert: (k: number) => number) => { for (let k = 0; k < nf; k++) v[k] = wert(k); return ueberlagern(v, rho) }
+    e.knoten = Array.from({ length: nnodes }, (_, i) => [0, 1, 2].map((j) => {
+        const ieq = node[i].L[j]
+        return ieq < 0 ? 0.0 : E((k) => eigenform_dyn[formen[k].n][ieq] * formen[k].q)
+    }))
+    e.lager = Array.from({ length: nnodes }, (_, i) => [0, 1, 2].map((j) => zv_gelagert(i, j) ? E((k) => RLm[k][i][j]) : null))
+    e.stab = Array.from({ length: nst }, (_, ie) => [0, 1, 2, 3, 4, 5].map((c) => el[ie].isActive ? E((k) => FLm[k][ie][c]) : 0.0))
+    e.Vx = E((k) => Vxm[k]); e.Vz = E((k) => Vzm[k])
+    // Schnittgrößen entlang der Stäbe: Anteil je Eigenform linear zwischen den Stabenden (wie beim Zeitverlauf)
+    e.huelle = []
+    for (let ie = 0; ie < nst; ie++) {
+        if (!el[ie].isActive) { e.huelle.push({ x: [], E: [], stat: null }); continue }
+        const sl = el[ie].sl
+        let xs: number[], stat: number[][] | null = null
+        if (statik) {
+            const zeilen = sg_zeilen(el[ie], statik.lf_index, true, false)
+            xs = zeilen.map((zl) => zl.x)
+            stat = zeilen.map((zl) => [zl.N, zl.V, zl.M])
+        } else {
+            const n = Math.max(1, el[ie].nTeilungen - 1)
+            xs = Array.from({ length: n + 1 }, (_, k) => sl * k / n)
+        }
+        const werte = xs.map((x) => {
+            const xi_ = sl > 0.0 ? Math.min(Math.max(x / sl, 0.0), 1.0) : 0.0
+            return [0, 1, 2].map((c) => E((k) => (1.0 - xi_) * FLm[k][ie][c] + xi_ * FLm[k][ie][c + 3]))
+        })
+        e.huelle.push({ x: xs, E: werte, stat: stat })
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], statik: TZVStatik | null, nl: TZVNL) {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5c: linearer Zeitverlauf durch modale Superposition. Je Eigenform
@@ -4049,27 +4186,14 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     const FLm: number[][][] = []                  // [n][Element][6]
     const RLm: number[][][] = []                  // [n][Knoten][3]
     const Vxm: number[] = [], Vzm: number[] = []
-    const gelagert = (k: number, j: number) => node[k].L_org[j] !== 0 && !zv_lager_weg.has(3 * k + j)
+    const gelagert = zv_gelagert
     for (let n = 0; n < nk; n++) {
-        for (let i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
-        const FL: number[][] = Array.from({ length: nst }, () => [0, 0, 0, 0, 0, 0])
+        let FL: number[][]
         if (n < nb) {
-            const federkraft = new Map<number, number[]>()
-            for (let ielem = 0; ielem < nelemTotal; ielem++) {
-                if (!el[ielem].isActive) continue
-                const F = el[ielem].berechneInterneKraefte(ielem, 0, 0, formen[n], true) as number[]
-                if (ielem < nst) {
-                    if (el[ielem].neqe === 4) FL[ielem] = [F[0], F[1], 0.0, F[2], F[3], 0.0]
-                    else FL[ielem] = [F[0], F[1], F[2], F[3], F[4], F[5]]
-                }
-                if (ielem >= nelem_Balken + nelem_koppelfedern) federkraft.set(ielem, [F[0], F[1], F[2]])
-                el[ielem].berechneLagerkraefte()
-            }
-            for (const [iFeder, F] of federkraft) {
-                const nodi = el[iFeder].nod
-                for (let j = 0; j < 3; j++) if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = F[j]
-            }
+            FL = form_stabendgroessen(formen[n])
         } else {
+            for (let i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
+            FL = Array.from({ length: nst }, () => [0, 0, 0, 0, 0, 0])
             // Pseudokraft 1 in der Feder: innere Kraft b im Element bzw. Federkraft 1 am Knoten
             const h = nl.herkunft[n - nb]
             if (h.art === 'gelenk') {
@@ -4083,14 +4207,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
                 if (node[nodi].L_org[h.index] > 1) lagerkraft[nodi][h.index] = 1.0
             }
         }
-        const RL: number[][] = []
-        let vx = 0.0, vz = 0.0
-        for (let k = 0; k < nnodes; k++) {
-            const r = [0, 1, 2].map((j) => gelagert(k, j) ? lagerkraft[k][j] : 0.0)
-            RL.push(r)
-            vx += node[k].co * r[0] + node[k].si * r[1]
-            vz += -node[k].si * r[0] + node[k].co * r[1]
-        }
+        const { RL, vx, vz } = lager_aus_lagerkraft()
         FLm.push(FL); RLm.push(RL); Vxm.push(vx); Vzm.push(vz)
     }
 

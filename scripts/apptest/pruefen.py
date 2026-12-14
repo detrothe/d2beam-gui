@@ -2246,6 +2246,65 @@ for _m, _text, _soll, _tol, _f in (
          lambda z: float(sum(r.startswith('LFE1K') for r in z) == 1 and 'LFE\t2\t2\tE Ersatzkraft x\tAE' in z))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
+# t54g–j: multimodales Antwortspektrumverfahren (Schritt 3), Nachrechnung mit 2 Freiheitsgraden in modelle.py
+def mm(zeilen, tag, schluessel, spalte):
+    """Wert der Zeile tag (MMF/MMK/MML/MMS) mit dem ersten Feld schluessel, Spalte 0-basiert nach dem Schlüssel;
+    bei MMV ohne Schlüssel (schluessel None)"""
+    for z in zeilen:
+        t = z.split('\t')
+        if t[0] != tag:
+            continue
+        if schluessel is None:
+            return float(t[1 + spalte])
+        if t[1] == schluessel:
+            return float(t[2 + spalte])
+    return float('nan')
+
+
+def mmh(zeilen, stab, x, was):
+    """Momentenhüllkurve wie gezeichnet: was = 'stat' ((max+min)/2) oder 'E' ((max-min)/2)"""
+    for z in zeilen:
+        t = z.split('\t')
+        if t[0] == 'MMH' and t[1] == stab and abs(float(t[2]) - x) < 1e-6:
+            mx, mn = float(t[3]), float(t[4])
+            return (mx + mn) / 2 if was == 'stat' else (mx - mn) / 2
+    return float('nan')
+
+
+_MG, _MH, _MI, _MJ = 't54g_multimodal_cqc', 't54h_multimodal_srss_kombination', 't54i_multimodal_eine_eigenform', 't54j_multimodal_srss_hinweis'
+for _m, _text, _soll, _tol, _f in (
+        (_MG, 'T_1 [s]', 0.844592, 1e-5, lambda z: mm(z, 'MMF', '1', 0)),
+        (_MG, 'T_2 [s]', 0.163964, 1e-5, lambda z: mm(z, 'MMF', '2', 0)),
+        (_MG, 'S_d(T_2) Plateau [m/s²]', 1.5, 1e-9, lambda z: mm(z, 'MMF', '2', 1)),
+        (_MG, 'M*_1 [t]', 22.54829, 1e-4, lambda z: mm(z, 'MMF', '1', 3)),
+        (_MG, 'M*_2 [t]', 7.45171, 1e-4, lambda z: mm(z, 'MMF', '2', 3)),
+        (_MG, 'CQC: Fußschub E(ΣA_x) [kN]', 16.42739, 1e-4, lambda z: mm(z, 'MMV', None, 0)),
+        (_MG, 'CQC: Lager Ax\' [kN]', 16.42739, 1e-4, lambda z: mm(z, 'MML', '1', 0)),
+        (_MG, 'CQC: M_Fuß (Stab 1 Ma) [kNm]', 60.36606, 1e-4, lambda z: mm(z, 'MMS', '1', 2)),
+        (_MG, 'CQC: M bei 3 m (Stab 2 Ma) [kNm]', 27.18782, 1e-4, lambda z: mm(z, 'MMS', '2', 2)),
+        (_MG, 'CQC: u Kopf [mm]', 13.12303, 1e-4, lambda z: mm(z, 'MMK', '3', 0) * 1000),
+        (_MG, 'CQC: u bei 3 m [mm]', 4.33288, 1e-4, lambda z: mm(z, 'MMK', '2', 0) * 1000),
+        (_MG, 'Hüllkurve ohne Grundzustand: max = −min = E(M_Fuß)', 60.36606, 1e-4, lambda z: mmh(z, '1', 0.0, 'E') if abs(mmh(z, '1', 0.0, 'stat')) < 1e-9 else float('nan')),
+        (_MG, 'keine Hinweise (100 % Masse, CQC)', 0.0, 0.0, lambda z: float(sum(r.startswith('MMHINWEIS') for r in z))),
+        (_MG, 'Ergebnis-Tab und PDF: Abschnitt', 2.0, 0.0,
+         lambda z: float('## Antwortspektrum: multimodales Verfahren in x' in z) + float(any('multimodales Verfahren in x' in r for r in z[z.index('=====PDF====='):]) if '=====PDF=====' in z else 0)),
+        (_MH, 'SRSS: Fußschub [kN]', 16.40940, 1e-4, lambda z: mm(z, 'MMV', None, 0)),
+        (_MH, 'SRSS: M_Fuß [kNm]', 60.32979, 1e-4, lambda z: mm(z, 'MMS', '1', 2)),
+        (_MH, 'SRSS: M bei 3 m [kNm]', 27.21656, 1e-4, lambda z: mm(z, 'MMS', '2', 2)),
+        (_MH, 'SRSS: u Kopf [mm]', 13.12385, 1e-4, lambda z: mm(z, 'MMK', '3', 0) * 1000),
+        (_MH, 'Grundzustand Kombination 1', 1.0, 0.0, lambda z: float('MMSTATIK\tKombination 1' in z)),
+        (_MH, 'Hüllkurve: (max+min)/2 = stat M_Fuß (1,5·10·6, Konv. I) [kNm]', -90.0, 1e-6, lambda z: mmh(z, '1', 0.0, 'stat')),
+        (_MH, 'Hüllkurve: (max−min)/2 = E(M_Fuß) [kNm]', 60.32979, 1e-4, lambda z: mmh(z, '1', 0.0, 'E')),
+        (_MH, 'Hüllkurve bei 3 m: stat [kNm]', -45.0, 1e-6, lambda z: mmh(z, '1', 3.0, 'stat')),
+        (_MH, 'keine Hinweise (Perioden getrennt)', 0.0, 0.0, lambda z: float(sum(r.startswith('MMHINWEIS') for r in z))),
+        (_MI, 'eine Eigenform: M_Fuß = Eigenform 1 [kNm]', 57.82214, 1e-4, lambda z: mm(z, 'MMS', '1', 2)),
+        (_MI, 'Hinweis < 90 % Masse', 1.0, 0.0, lambda z: float(sum(r.startswith('MMHINWEIS') and 'gefordert sind 90 %' in r for r in z))),
+        (_MI, 'Grundzustand Lastfall 1: stat M_Fuß [kNm]', -60.0, 1e-6, lambda z: mmh(z, '1', 0.0, 'stat')),
+        (_MI, 'mit Ersatzkraftverfahren: Lastfall E angelegt', 1.0, 0.0, lambda z: float(any('Ersatzkraftverfahren: F_b' in r for r in z))),
+        (_MJ, 'SRSS-Hinweis T_2 > 0,9 T_1', 1.0, 0.0, lambda z: float(sum(r.startswith('MMHINWEIS') and 'CQC verwenden' in r for r in z))),
+        (_MJ, 'getrennte Stützen: M_Fuß Stütze 2 nur aus ihrer Eigenform [kNm]', 42.44455, 1e-3, lambda z: mm(z, 'MML', '3', 2))):
+    PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

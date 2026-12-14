@@ -295,7 +295,21 @@ Spektrum.
    (`db_access/db_autocomplete.php`, `plugins/plotly/gshap_plotly.php?id=…&retper=R475a`). Ganz automatisch nur
    über einen Proxy auf dem eigenen Server oder mitgelieferte Daten, beides nur mit Zustimmung des GFZ.
 3. **Multimodal:** $\mathbf u_n$, Elementrechnung je Eigenform, SRSS/CQC, Massenkontrolle, $S_{stat} \pm E$,
-   Ausgabe in Tab Ergebnisse, Grafik und PDF, Tests.
+   Ausgabe in Tab Ergebnisse, Grafik und PDF, Tests. **Erledigt V3.7.0** (14.12.2026): `src/pages/multimodal.ts`
+   (Γ, q_n, ρ nach Der Kiureghian, Überlagerung, Kontrollen, Bericht), `as_multimodal` in `rechnen.ts` (Stabendgrößen
+   und Lagerkräfte je Eigenform mit denselben Hilfsfunktionen wie der Zeitverlauf), Grafik `draw_as_huelle`,
+   App-Tests t54g–j. Festlegungen:
+   - nur Richtung x; SRSS und CQC beide, CQC vorgegeben, ξ für die CQC einstellbar (5 %);
+   - alle gerechneten Eigenformen werden überlagert, die Anzahl kommt aus dem Tab Dynamik;
+   - Kontrollen als Hinweise: Σ M* < 90 % (mit Unterscheidung, ob Masse an den Lagern hängt, 4.3.3.3.1(5)); letzte
+     Eigenform noch > 5 % und mehr als 5 % fehlen; bei SRSS maßgebende Eigenformen (M* ≥ 1 %) mit T_j > 0,9 T_i;
+   - Grundzustand keiner, Lastfall oder Kombination (Th. I. O.); Bauablauf noch nicht;
+   - Schnittgrößen entlang der Stäbe: je Eigenform linear zwischen den Stabenden (wie beim Zeitverlauf), an den
+     Stellen der Zustandslinie des Grundzustands bzw. an den Teilungspunkten;
+   - Ausgabe: Tabelle der Eigenformen (T, S_d, Γ, M*, q), Fußschub, Knoten, Lager, Stabenden, Schnittgrößen mit
+     stat., E, max, min; Grafik: Grundzustand als Fläche, max/min als Linien (statt der Zustandslinien, solange kein
+     Zeitverlauf gerechnet ist); PDF wie der Tab;
+   - $d_s = q_d d_e$ nur als Hinweis, $\theta$ später.
 4. **Handbuch-Kapitel**, Übersetzungen, Kurzdoku.
 5. Später: Vertikalspektrum je Norm, DIN EN 1998-1/NA als eigenes Spektrum, $\theta$-Beiwert, Pushover nach N2
    (Anhang B), weitere Länder.
@@ -304,7 +318,7 @@ Spektrum.
 
 Beantwortet (14.12.2026): 1. NA 2023-11 zunächst über die Wertetabelle; 2. DIN 4149:2005-04 liegt in `vorlagen/`;
 3. der GFZ-Knopf reicht; 5. erst das Ersatzkraftverfahren; 4. die App legt den Lastfall E selbst an, die Tabelle wird
-trotzdem ausgegeben. Offen: 6, 7.
+trotzdem ausgegeben; 6. SRSS und CQC beide gleich (V3.7.0). Offen: 7.
 
 1. **DIN EN 1998-1/NA:** Ausgabe 2021-07 oder 2023-11? Gleich als eigenes Spektrum (dann brauche ich die Formeln
    aus dem NA) oder zuerst über die Wertetabelle?

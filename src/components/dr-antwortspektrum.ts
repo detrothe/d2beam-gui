@@ -10,7 +10,7 @@ import { antwortspektrum, spektrum_gewaehlt, spektrum_werte, TAntwortspektrum } 
 import { SPEKTREN, spektrum_zu } from '../pages/spektren/liste';
 import { gfz_lesen, gfz_quelle } from '../pages/spektren/gfz';
 import { mit_vorgaben, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from '../pages/spektren/spektrum';
-import { dyn_omega, ersatz_erg } from '../pages/rechnen';
+import { dyn_omega, ersatz_erg, mm_erg } from '../pages/rechnen';
 import { berechnungErforderlich } from '../pages/globals';
 import { myFormat } from '../pages/utility';
 import { global_css } from '../styles/global-css';
@@ -97,6 +97,7 @@ export class drAntwortspektrum extends LitElement {
          </p>
          <p class="info">${mit_index(this.kurztext())}</p>
          ${this.ersatz_kurztext()}
+         ${this.modal_kurztext()}
          ${this.dialog()}
       `;
    }
@@ -133,6 +134,7 @@ export class drAntwortspektrum extends LitElement {
                   </div>
                   ${fehler.map((f) => html`<div class="fehler">${f}</div>`)}
                   ${this.ersatz_eingabe()}
+                  ${this.modal_eingabe()}
                </div>
                <div>
                   <details ?open=${this.grafik_offen} @toggle=${(ev: Event) => { this.grafik_offen = (ev.target as HTMLDetailsElement).open; }}>
@@ -256,7 +258,7 @@ export class drAntwortspektrum extends LitElement {
 
    private ersatz_kurztext() {
       const a = antwortspektrum;
-      if (!a.ersatz_aktiv) return html`<p class="hinweis">${msg('Ersatzkraftverfahren aus; das multimodale Verfahren folgt im nächsten Schritt.')}</p>`;
+      if (!a.ersatz_aktiv) return html`<p class="hinweis">${msg('Ersatzkraftverfahren aus.')}</p>`;
       const e = ersatz_erg;
       return html`<p class="info">${msg('Ersatzkraftverfahren in x an: die Rechnung (Dynamik) legt den Lastfall E an.')}
          ${e && !e.fehler ? html`<br />${msg('Letzte Rechnung')}: T<sub>1</sub> = ${myFormat(e.T1, 3, 3)} s, S<sub>d</sub> = ${myFormat(e.Sd, 3, 4)} m/s²,
@@ -296,6 +298,52 @@ export class drAntwortspektrum extends LitElement {
                @change=${(ev: Event) => this._setze({ ersatz_T1: (ev.target as HTMLInputElement).value.trim().replace(',', '.') })} /> s
          </div>
          <div class="grau">${msg('Den Lastfall E legt das Programm an (Kategorie AE); seine Lasten werden bei jeder Rechnung ersetzt. Kombinieren (EC 0, 6.12) und statisch rechnen machst du selbst.')}</div>
+         ` : ''}
+      `;
+   }
+
+   private modal_kurztext() {
+      const a = antwortspektrum;
+      if (!a.modal_aktiv) return html`<p class="hinweis">${msg('Multimodales Verfahren aus.')}</p>`;
+      const e = mm_erg;
+      return html`<p class="info">${msg('Multimodales Verfahren in x an')} (${a.modal_ueberlagerung}).
+         ${e && !e.fehler ? html`<br />${msg('Letzte Rechnung')}: ${e.formen.length} ${msg('Eigenformen')}, ΣM*<sub>x</sub> = ${myFormat(e.summe / e.Mtot * 100, 1, 1)} %,
+            E(ΣA<sub>x</sub>) = ${myFormat(e.Vx, 2, 3)} kN` : ''}
+         ${e?.fehler ? html`<br /><span class="fehler">${e.fehler}</span>` : ''}</p>`;
+   }
+
+   private modal_eingabe() {
+      const e = this.entwurf;
+      return html`
+         <hr />
+         <div class="zeile"><b>${msg('Multimodales Verfahren in x')}</b><span class="grau">EN 1998-1, 4.3.3.3 / DIN 4149, 6.2.3</span></div>
+         <div class="zeile">
+            <label style="min-width:100%; display:flex; gap:0.5rem; align-items:baseline"><input type="checkbox" id="id_modal_aktiv" .checked=${e.modal_aktiv}
+               @change=${(ev: Event) => this._setze({ modal_aktiv: (ev.target as HTMLInputElement).checked })} />
+               ${msg('bei der Rechnung (Dynamik) alle Eigenformen mit dem Spektrum überlagern')}</label>
+         </div>
+         ${e.modal_aktiv ? html`
+         <div class="zeile">
+            <label for="id_modal_ueberlagerung">${msg('Überlagerung')}</label>
+            <select id="id_modal_ueberlagerung" @change=${(ev: Event) => this._setze({ modal_ueberlagerung: (ev.target as HTMLSelectElement).value as 'CQC' | 'SRSS' })}>
+               <option value="CQC" ?selected=${e.modal_ueberlagerung === 'CQC'}>CQC</option>
+               <option value="SRSS" ?selected=${e.modal_ueberlagerung === 'SRSS'}>SRSS</option>
+            </select>
+            ${e.modal_ueberlagerung === 'CQC' ? html`<span>ξ</span>
+            <input type="text" inputmode="decimal" id="id_modal_xi" style="width:4rem" .value=${e.modal_xi.replace('.', ',')}
+               @change=${(ev: Event) => this._setze({ modal_xi: (ev.target as HTMLInputElement).value.trim().replace(',', '.') })} /> %` : ''}
+         </div>
+         <div class="zeile">
+            <label for="id_modal_grund_art">${msg('Grundzustand')}</label>
+            <select id="id_modal_grund_art" @change=${(ev: Event) => this._setze({ modal_grund_art: (ev.target as HTMLSelectElement).value as 'keiner' | 'lastfall' | 'kombination' })}>
+               <option value="keiner" ?selected=${e.modal_grund_art === 'keiner'}>${msg('keiner')}</option>
+               <option value="lastfall" ?selected=${e.modal_grund_art === 'lastfall'}>${msg('Lastfall')}</option>
+               <option value="kombination" ?selected=${e.modal_grund_art === 'kombination'}>${msg('Kombination')}</option>
+            </select>
+            ${e.modal_grund_art !== 'keiner' ? html`<input type="number" min="1" step="1" id="id_modal_grund_nr" style="width:4rem" .value=${String(e.modal_grund_nr)}
+               @change=${(ev: Event) => this._setze({ modal_grund_nr: Math.max(1, Math.round(Number((ev.target as HTMLInputElement).value) || 1)) })} />` : ''}
+         </div>
+         <div class="grau">${msg('Ergebnis: E je Größe (SRSS bzw. CQC, immer positiv) und max/min = Grundzustand ± E im Tab Ergebnisse, im PDF und als Hüllkurven in der Grafik. Die Eigenformen werden mit allen gerechneten Eigenformen überlagert; ihre Anzahl stellst du im Tab Dynamik ein.')}</div>
          ` : ''}
       `;
    }

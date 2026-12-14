@@ -33,12 +33,14 @@ import {
     matprop_flag,
     einheit_kraft,
     faktor_einheit_kraft,
+    mm_erg,
 } from "./rechnen";
 
 import { prot_eingabe } from "./prot_eingabe"
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
 import { ausgabe_schichtspannungen } from "./ausgabe_schicht"
 import { dyn_modal, zv_erg, zeitverlauf, type TExtrem, type TZeitfunktion } from "./zeitverlauf"
+import { multimodal_bericht } from "./multimodal"
 
 //---------------------------------------------------------------------------------------------------------------
 // Spalte „Extremwert“ im Tabellenkopf der Schnittgrößen: ohne Überschrift und ohne eigene Hintergrundfarbe
@@ -2380,8 +2382,25 @@ export type TZVBlock =
 //-----------------------------------------------------------------------------------------------------------
 function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
     //-------------------------------------------------------------------------------------------------------
+    bloecke_ausgeben(newDiv, zeitverlauf_bericht())
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function ausgabe_multimodal(newDiv: HTMLDivElement) {
+    //-------------------------------------------------------------------------------------------------------
+    // Antwortspektrum Schritt 3 (multimodal.ts), Tabellen mit id für den App-Test
+    if (!mm_erg) return
+    const div = document.createElement('div')
+    div.id = 'id_multimodal'
+    newDiv?.appendChild(div)
+    bloecke_ausgeben(div, multimodal_bericht(mm_erg))
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function bloecke_ausgeben(newDiv: HTMLDivElement, bl: TZVBlock[]) {
+    //-------------------------------------------------------------------------------------------------------
     const absatz = (html: string) => { const p = document.createElement("p"); p.innerHTML = html; newDiv?.appendChild(p); }
-    for (const b of zeitverlauf_bericht()) {
+    for (const b of bl) {
         if (b.art === 'diagramm') {
             // im Tab nur die Diagramme der Federn (die übrigen zeigt der Kurvenkasten), als SVG
             if (b.feder === undefined) continue

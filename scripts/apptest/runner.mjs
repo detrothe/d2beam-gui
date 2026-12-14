@@ -227,6 +227,30 @@ for (const f of files) {
         else for (const row of node.rows) txt += Array.from(row.cells).map(c => c.innerText.trim()).join(tab) + nl;
       }
     }
+    // multimodales Antwortspektrum (Modell-Feld apptest.multimodal): Werte mit voller Genauigkeit
+    // MMF n T Sd Γ M* q; MMK Knoten E(u w φ); MML Knoten E(Ax' Az' My); MMS Stab E(Na Va Ma Ne Ve Me); MMV E(ΣAx) E(ΣAz);
+    // MMH Stab x max min (Momentenhüllkurve wie gezeichnet, Grafik vorher geöffnet); MMFEHLER, MMHINWEIS
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).multimodal)}) {
+      const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
+      const R = await imp('/src/pages/rechnen.ts');
+      const e = R.mm_erg;
+      const f = (x) => x === null ? '-' : Number(x).toExponential(9);
+      if (!e) txt += 'MMFEHLER' + tab + 'kein Ergebnis' + nl;
+      else {
+        txt += 'MMFEHLER' + tab + (e.fehler || '-') + nl;
+        for (const h of e.hinweise) txt += 'MMHINWEIS' + tab + h + nl;
+        for (const fo of e.formen) txt += 'MMF' + tab + (fo.n + 1) + tab + [fo.T, fo.Sd, fo.Gamma, fo.meff, fo.q].map(f).join(tab) + nl;
+        e.knoten.forEach((k, i) => { txt += 'MMK' + tab + (i + 1) + tab + k.map(f).join(tab) + nl; });
+        e.lager.forEach((l, i) => { if (l.some((x) => x !== null)) txt += 'MML' + tab + (i + 1) + tab + l.map(f).join(tab) + nl; });
+        e.stab.forEach((st, i) => { txt += 'MMS' + tab + (i + 1) + tab + st.map(f).join(tab) + nl; });
+        txt += 'MMV' + tab + f(e.Vx) + tab + f(e.Vz) + nl;
+        txt += 'MMSTATIK' + tab + (e.statik ? e.statik.name : '-') + nl;
+        haupt.shadowRoot.getElementById('id_panel_grafik').click();
+        await sleep(1500);
+        const g = await imp('/src/pages/grafik.ts');
+        for (const l of g.as_huelle_werte(2)) l.x.forEach((x, p) => { txt += 'MMH' + tab + (l.ielem + 1) + tab + [x, l.max[p], l.min[p]].map(f).join(tab) + nl; });
+      }
+    }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
     let pdf = '';
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).pdf)}) {

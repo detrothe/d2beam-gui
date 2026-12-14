@@ -1769,4 +1769,38 @@ m.d["antwortspektrum"] = as_spektrum("DIN4149", {"zone": "1", "untergrund": "A-R
 m.d["apptest"] = {"lastfall_e": True}
 m.save("t54e_ersatzkraft_linear_zwischenknoten.d2beam")
 
+# t54g–j: multimodales Antwortspektrumverfahren in x (Schritt 3), Stütze wie t54d (2 × 3 m, 20 t bei 3 m, 10 t bei 6 m),
+#   NA 2011 Zone 2, C-R, q = 1,5. Nachrechnung mit 2 Freiheitsgraden (Nachgiebigkeit des Kragarms, EI = 48000):
+#   T = 0,844592 / 0,163964 s, S_d = 0,532801 / 1,5 m/s², M* = 22,54829 / 7,45171 t, ρ_12 = 0,0021994 (ξ = 5 %);
+#   je Eigenform Fußschub V = 12,01376 / 11,17756 kN, Fußmoment 57,82214 / 17,21288 kNm, Moment bei 3 m
+#   21,78085 / −16,31980 kNm, Kopfverschiebung 13,11862 / −0,37045 mm, bei 3 m 4,29454 / 0,56581 mm.
+#   SRSS: V 16,40940, M_Fuß 60,32979, M_3 27,21656, u_Kopf 13,12385 mm, u_3 4,33165 mm;
+#   CQC:  V 16,42739, M_Fuß 60,36606, M_3 27,18782, u_Kopf 13,12303 mm, u_3 4,33288 mm.
+# t54g: CQC, ohne Grundzustand, PDF. t54h: SRSS, Grundzustand Kombination 1 = 1,5 · LF 1 (10 kN am Kopf): stat M_Fuß 90.
+# t54i: nur 1 Eigenform (Hinweis < 90 %), CQC = Eigenform 1: M_Fuß 57,82214; Grundzustand LF 1 (stat 60); dazu das
+#   Ersatzkraftverfahren (legt LF 2 an). t54j: zwei getrennte Kragstützen 4 m und 4,1 m mit je 10 t, SRSS: Hinweis
+#   (T_2 > 0,9 T_1).
+def as_modal(id, p, ersatz=None, **mm):
+    d = {"aktiv": True, "ueberlagerung": "CQC", "xi": "5", "grund_art": "keiner", "grund_nr": 1}; d.update(mm)
+    e = {"aktiv": False, "verteilung": "eigenform", "lambda": "1.0", "T1": "", "lf": 0}; e.update(ersatz or {})
+    return {"id": id, "p": p, "quelle_text": "", "quelle_datum": "", "ersatzkraft": e, "multimodal": d}
+NA_Z2_CR = {"zone": "2", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.5"}
+for _name, _nlf, _kombis, _neigv, _mm, _ersatz, _at in (
+        ("t54g_multimodal_cqc", 1, None, 2, {}, None, {"multimodal": True, "pdf": True}),
+        ("t54h_multimodal_srss_kombination", 1, [["K1", "1.5"]], 2, {"ueberlagerung": "SRSS", "grund_art": "kombination", "grund_nr": 1}, None, {"multimodal": True}),
+        ("t54i_multimodal_eine_eigenform", 1, None, 1, {"grund_art": "lastfall", "grund_nr": 1}, {"aktiv": True}, {"multimodal": True})):
+    m = M(_name[:4], nlf=_nlf, kombis=_kombis); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = _neigv; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); m.stab(a, c); m.stab(c, b); m.lager(a, (1, 1, 1))
+    knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)
+    if _name[:4] != "t54g": m.knotenlast(b, 1, 10.0, 0.0)
+    m.d["antwortspektrum"] = as_modal("NA2011", NA_Z2_CR, _ersatz, **_mm)
+    m.d["apptest"] = _at
+    m.save(_name + ".d2beam")
+m = M("t54j", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
+c = m.knoten(3, 0); d = m.knoten(3, -4.1); m.stab(c, d); m.lager(c, (1, 1, 1)); knotenmasse(m, d, 10.0, 1.0e-6)
+m.d["antwortspektrum"] = as_modal("NA2011", NA_Z2_CR, ueberlagerung="SRSS")
+m.d["apptest"] = {"multimodal": True}
+m.save("t54j_multimodal_srss_hinweis.d2beam")
+
 print("Modelle geschrieben")

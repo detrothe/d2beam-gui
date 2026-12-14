@@ -20,7 +20,7 @@ import { ist_schichtenstab } from "./stabtypen"
 import type { THauptspannung, TSchichtSpannungen } from "./schicht_rechnen"
 import { maxValue_lf, maxValue_komb, maxValue_eigv, maxValue_u0, maxValue_eload, lagerkraefte, lagerkraefte_kombi, THIIO_flag, maxValue_w0 } from "./rechnen";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all, kombiTabelle, nNodeDisps, nodeDisp0, System, STABWERK, FACHWERK } from "./rechnen";
-import { maxValue_dyn_eigenform, eigenform_dyn, dyn_neigv, nnodalMass, nodalmass, stabvorverformung_komb } from "./rechnen";
+import { maxValue_dyn_eigenform, eigenform_dyn, dyn_neigv, nnodalMass, nodalmass, stabvorverformung_komb, mm_erg } from "./rechnen";
 
 //import { myPanel } from './mypanelgui'
 import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, verformungen_einschalten } from '../components/dr-control-panel'
@@ -3101,6 +3101,8 @@ export function drawsystem(svg_id = 'artboard') {
     const zv_aktiv = zv_zustand_aktiv() && show_selection
     const zv_sichtbar = zv_aktiv && zv_zustand_sichtbar()
     const zv_versatz = zv_sichtbar && zv_absolut ? zv_bodenversatz() : null
+    // multimodales Antwortspektrum (ohne Zeitverlauf): Hüllkurven stat ± E statt der Zustandslinien
+    const as_aktiv = !zv_aktiv && as_huelle_vorhanden() && show_selection && flag_eingabe !== 0
 
     //                              B o d e n p r e s s u n g     B o d e n p r e s s u n g     B o d e n p r e s s u n g
 
@@ -3795,7 +3797,7 @@ export function drawsystem(svg_id = 'artboard') {
         // Zustandslinien   Zustandslinien   Zustandslinien   Zustandslinien
         // -----------------------------------------------------------------
 
-        if (show_selection && !zv_aktiv) {
+        if (show_selection && !zv_aktiv && !as_aktiv) {
             if (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien) {
 
                 show_lasten_temp = false
@@ -4237,6 +4239,7 @@ export function drawsystem(svg_id = 'artboard') {
 
 
     if (zv_sichtbar) mit_versatz(zv_versatz, () => draw_zv_zustand(two))
+    if (as_aktiv && (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien)) draw_as_huelle(two)
 
     // ---------------------------  S Y S T E M L I N I E N  --------------------------
     // ---------------------------  S Y S T E M L I N I E N  --------------------------
@@ -5234,6 +5237,91 @@ function zv_linie(two: Two, ielem: number, xs: number[], ws: number[], sf: numbe
     l.noFill()
     l.stroke = farbe
     l.linewidth = 2 / devicePixelRatio
+}
+
+//--------------------------------------------------------------------------------------------------------
+function as_huelle_vorhanden(): boolean {
+    //----------------------------------------------------------------------------------------------------
+    const e = mm_erg
+    return stadyn === 1 && e !== null && !e.fehler && e.huelle.length > 0
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function as_huelle_werte(c: number): { ielem: number, x: number[], max: number[], min: number[] }[] {
+    //----------------------------------------------------------------------------------------------------
+    // Hüllkurven des multimodalen Antwortspektrums, wie sie gezeichnet werden (auch App-Test): c = 0 N, 1 V, 2 M
+    const e = mm_erg
+    if (!e || e.fehler) return []
+    const r: { ielem: number, x: number[], max: number[], min: number[] }[] = []
+    e.huelle.forEach((h, ielem) => {
+        if (h.x.length === 0) return
+        const st = (p: number) => h.stat ? h.stat[p][c] : 0.0
+        r.push({ ielem, x: h.x, max: h.x.map((_, p) => st(p) + h.E[p][c]), min: h.x.map((_, p) => st(p) - h.E[p][c]) })
+    })
+    return r
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_as_huelle(two: Two) {
+    //----------------------------------------------------------------------------------------------------
+    // multimodales Antwortspektrum (Schritt 3): Zustandslinie des Grundzustands als Fläche (falls gewählt),
+    // max = stat + E blau und min = stat − E rot als Linien, beschriftet mit dem betragsgrößten Wert je Linie
+    const e = mm_erg!
+    show_lasten_temp = false
+    needMouseMoveForInfo = true
+    const c = show_momentenlinien ? 2 : (show_querkraftlinien ? 1 : 0)
+    const linien = as_huelle_werte(c)
+    let smax = 0.0
+    for (const l of linien) for (let p = 0; p < l.x.length; p++) smax = Math.max(smax, Math.abs(l.max[p]), Math.abs(l.min[p]))
+    const sf = smax > 0.0 ? 0.05 * slmax / smax * scaleFactor_panel : 0.0
+    const fk = faktor_einheit_kraft
+    const unit = unit_force === '' ? '' : (show_momentenlinien ? unit_moment_grafik : unit_force_grafik)
+    const beschriften = (ielem: number, x: number, w: number, farbe: string, vor: string, oben: boolean) => {
+        const si = stab[ielem].sinus, co = stab[ielem].cosinus
+        const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
+        const px = tr.xPix(xs1 + x * co - si * w * sf), pz = tr.zPix(zs1 + x * si + co * w * sf)
+        werte.push(new TWerte())
+        werte[index_werte].x = px
+        werte[index_werte].z = pz
+        werte[index_werte].wert = vor + myFormat(w * fk, 1, 2) + ' ' + unit
+        index_werte++
+        if (Math.abs(w) > 1e-6 * smax) {
+            // vom Stab weg ausgerichtet (wie beim Zeitverlauf), max über, min unter dem Punkt
+            const dx = px - tr.xPix(xs1 + x * co), dz = pz - tr.zPix(zs1 + x * si)
+            const txt = two.makeText(vor + myFormat(w * fk, 1, 2) + ' ' + unit, px, pz, style_txt)
+            if (Math.abs(dx) >= Math.abs(dz)) txt.alignment = dx < 0.0 ? 'right' : 'left'
+            else txt.alignment = 'left'
+            txt.baseline = oben ? 'bottom' : 'top'
+            txt.fill = farbe
+        }
+    }
+    if (sf > 0.0) {
+        for (const l of linien) {
+            const ielem = l.ielem
+            if (ielem >= nelem || !stab[ielem].isActive || !element[ielem].isActive) continue
+            const h = e.huelle[ielem]
+            if (h.stat) zv_flaeche(two, ielem, h.x, h.stat.map((w) => w[c]), sf)
+            zv_linie(two, ielem, l.x, l.max, sf, '#0b3d91')
+            zv_linie(two, ielem, l.x, l.min, sf, '#8b0000')
+            // beschriftet: betragsgrößter Wert jeder Linie
+            let kmax = 0, kmin = 0
+            for (let k = 1; k < l.x.length; k++) {
+                if (Math.abs(l.max[k]) > Math.abs(l.max[kmax])) kmax = k
+                if (Math.abs(l.min[k]) > Math.abs(l.min[kmin])) kmin = k
+            }
+            beschriften(ielem, l.x[kmax], l.max[kmax], '#0b3d91', 'max ', true)
+            beschriften(ielem, l.x[kmin], l.min[kmin], '#8b0000', 'min ', false)
+        }
+    }
+    {
+        const [x_min, , , z_max] = tr.getMinMax()
+        const rand = tr.World0(30)
+        const text = msg('Antwortspektrum') + ' ' + e.ueberlagerung + ': max/min = ' + (e.statik ? e.statik.name + ' ± E' : '± E')
+        const txt = two.makeText(text, tr.xPix(x_min + 2 * rand), tr.zPix(z_max - rand / devicePixelRatio), style_txt)
+        txt.fill = '#000000'
+        txt.baseline = 'bottom'
+        txt.alignment = 'left'
+    }
 }
 
 //--------------------------------------------------------------------------------------------------------

@@ -5748,10 +5748,6 @@ The file is saved in the default download folder</target>
   <source>Spektrum beim GFZ abfragen</source>
   <target>Look up spectrum at GFZ</target>
 </trans-unit>
-<trans-unit id="s5687c34b1256af77">
-  <source>Ersatzkraftverfahren aus; das multimodale Verfahren folgt im nächsten Schritt.</source>
-  <target>Lateral force method off; the multimodal method follows in the next step.</target>
-</trans-unit>
 <trans-unit id="s6e05f26b61ef6401">
   <source>Ersatzkraftverfahren in x an: die Rechnung (Dynamik) legt den Lastfall E an.</source>
   <target>Lateral force method in x on: the analysis (dynamics) creates load case E.</target>
@@ -5947,6 +5943,142 @@ The file is saved in the default download folder</target>
 <trans-unit id="s930c9a28cb0da777">
   <source>GFZ-Daten, Perioden</source>
   <target>GFZ data, periods</target>
+</trans-unit>
+<trans-unit id="sb1ce48baaa24325a">
+  <source>Ersatzkraftverfahren aus.</source>
+  <target>Lateral force method off.</target>
+</trans-unit>
+<trans-unit id="s01996c0271edf9a9">
+  <source>Multimodales Verfahren aus.</source>
+  <target>Modal response spectrum analysis off.</target>
+</trans-unit>
+<trans-unit id="sfdb33010faac3dfc">
+  <source>Multimodales Verfahren in x an</source>
+  <target>Modal response spectrum analysis in x on</target>
+</trans-unit>
+<trans-unit id="scb39d4bba9ed0da5">
+  <source>Multimodales Verfahren in x</source>
+  <target>Modal response spectrum analysis in x</target>
+</trans-unit>
+<trans-unit id="sa7412c4581becbac">
+  <source>bei der Rechnung (Dynamik) alle Eigenformen mit dem Spektrum überlagern</source>
+  <target>combine all mode shapes with the spectrum in the analysis (dynamics)</target>
+</trans-unit>
+<trans-unit id="s137c72bed323c7ad">
+  <source>Überlagerung</source>
+  <target>Combination</target>
+</trans-unit>
+<trans-unit id="sf831eee80505969c">
+  <source>Grundzustand</source>
+  <target>Base state</target>
+</trans-unit>
+<trans-unit id="sc8ea69f5ee3433a3">
+  <source>Ergebnis: E je Größe (SRSS bzw. CQC, immer positiv) und max/min = Grundzustand ± E im Tab Ergebnisse, im PDF und als Hüllkurven in der Grafik. Die Eigenformen werden mit allen gerechneten Eigenformen überlagert; ihre Anzahl stellst du im Tab Dynamik ein.</source>
+  <target>Result: E for each quantity (SRSS or CQC, always positive) and max/min = base state ± E in the Results tab, in the PDF and as envelopes in the graphics. All computed mode shapes are combined; you set their number in the Dynamics tab.</target>
+</trans-unit>
+<trans-unit id="s22bc1cc23a6e7878">
+  <source>Multimodales Verfahren: der Dämpfungsgrad ξ für die CQC muss zwischen 0 und 100 % liegen</source>
+  <target>Modal analysis: the damping ratio ξ for the CQC must be between 0 and 100 %</target>
+</trans-unit>
+<trans-unit id="s51fd323755c71292">
+  <source>Multimodales Verfahren: keine Masse, die sich in x bewegen kann</source>
+  <target>Modal analysis: no mass that can move in x</target>
+</trans-unit>
+<trans-unit id="se16776bc52d27df3">
+  <source>Multimodales Verfahren: keine Eigenform mit ω &gt; 0</source>
+  <target>Modal analysis: no mode shape with ω &gt; 0</target>
+</trans-unit>
+<trans-unit id="sa91b7e1f504cd7b7">
+  <source>Multimodales Verfahren: keine Eigenform mit Bewegung in x</source>
+  <target>Modal analysis: no mode shape with motion in x</target>
+</trans-unit>
+<trans-unit id="s291413e482de0b04">
+  <source>Hinweis: die effektiven Massen erreichen <x id="0" equiv-text="${myFormat(anteil * 100.0, 1, 1)}"/> % der Gesamtmasse; ein Teil der Masse geht an den Lagern unmittelbar mit dem Boden (erreichbar <x id="1" equiv-text="${myFormat(e.Mall / e.Mtot * 100.0, 1, 1)}"/> %). Dann gilt EN 1998-1, 4.3.3.3.1(5).</source>
+  <target>Note: the effective masses reach <x id="0" equiv-text="${myFormat(anteil * 100.0, 1, 1)}"/> % of the total mass; part of the mass moves directly with the ground at the supports (reachable <x id="1" equiv-text="${myFormat(e.Mall / e.Mtot * 100.0, 1, 1)}"/> %). EN 1998-1, 4.3.3.3.1(5) then applies.</target>
+</trans-unit>
+<trans-unit id="s63fcad328951e195">
+  <source>Hinweis: die effektiven Massen erreichen nur <x id="0" equiv-text="${myFormat(anteil * 100.0, 1, 1)}"/> % der Gesamtmasse, gefordert sind 90 % (EN 1998-1, 4.3.3.3.1(3)). Mehr Eigenformen rechnen.</source>
+  <target>Note: the effective masses reach only <x id="0" equiv-text="${myFormat(anteil * 100.0, 1, 1)}"/> % of the total mass, 90 % are required (EN 1998-1, 4.3.3.3.1(3)). Compute more mode shapes.</target>
+</trans-unit>
+<trans-unit id="s8e6412483684e4fb">
+  <source>Hinweis: die letzte gerechnete Eigenform <x id="0" equiv-text="${letzte.n + 1}"/> hat noch <x id="1" equiv-text="${myFormat(letzte.anteil * 100.0, 1, 1)}"/> % effektive Masse und es fehlen noch <x id="2" equiv-text="${myFormat(rest * 100.0, 1, 1)}"/> %; alle Eigenformen über 5 % müssen dabei sein. Mehr Eigenformen rechnen.</source>
+  <target>Note: the last computed mode shape <x id="0" equiv-text="${letzte.n + 1}"/> still has <x id="1" equiv-text="${myFormat(letzte.anteil * 100.0, 1, 1)}"/> % effective mass and <x id="2" equiv-text="${myFormat(rest * 100.0, 1, 1)}"/> % are still missing; all mode shapes above 5 % must be included. Compute more mode shapes.</target>
+</trans-unit>
+<trans-unit id="s5f92fee5e4fcf70e">
+  <source>Hinweis: die Perioden der Eigenformen <x id="0" equiv-text="${paare.join(', ')}"/> liegen dichter als T_j ≤ 0,9 T_i; SRSS ist dann nicht zulässig, CQC verwenden (EN 1998-1, 4.3.3.3.2).</source>
+  <target>Note: the periods of the mode shapes <x id="0" equiv-text="${paare.join(', ')}"/> are closer than T_j ≤ 0.9 T_i; SRSS is then not permitted, use CQC (EN 1998-1, 4.3.3.3.2).</target>
+</trans-unit>
+<trans-unit id="s2f0b8152e4f6ee0b">
+  <source>Antwortspektrum: multimodales Verfahren in x</source>
+  <target>Response spectrum: modal analysis in x</target>
+</trans-unit>
+<trans-unit id="s863ed4f869efbb5b">
+  <source>(statisch, Th. I. O.)</source>
+  <target>(static, 1st order)</target>
+</trans-unit>
+<trans-unit id="s9531ceb72ad08b96">
+  <source>Bemessungsspektrum bei T</source>
+  <target>design spectrum at T</target>
+</trans-unit>
+<trans-unit id="s1f24885e8f693aba">
+  <source>effektive modale Masse (φᵀ M r)² / m in x</source>
+  <target>effective modal mass (φᵀ M r)² / m in x</target>
+</trans-unit>
+<trans-unit id="s82c0da699c53cd29">
+  <source>in % der Gesamtmasse in x</source>
+  <target>in % of the total mass in x</target>
+</trans-unit>
+<trans-unit id="s5ac8e5a9f7989fa2">
+  <source>Koordinate der Eigenform q = Γ S_d / ω² (hängt wie Γ von der Normierung ab)</source>
+  <target>modal coordinate q = Γ S_d / ω² (depends on the normalisation like Γ)</target>
+</trans-unit>
+<trans-unit id="s19fbb46ea54c2716">
+  <source>Eigenformen und Spektralwerte</source>
+  <target>Mode shapes and spectral values</target>
+</trans-unit>
+<trans-unit id="sdad518c0e6160e02">
+  <source>Gesamtmasse in x</source>
+  <target>total mass in x</target>
+</trans-unit>
+<trans-unit id="s8383e52e782f70d6">
+  <source>Fußschub</source>
+  <target>Base shear</target>
+</trans-unit>
+<trans-unit id="s13b32eddba41c08e">
+  <source>Die Verschiebungen d_e sind elastisch aus dem Bemessungsspektrum; d_s = q_d · d_e (EN 1998-1, 4.3.4).</source>
+  <target>The displacements d_e are elastic from the design spectrum; d_s = q_d · d_e (EN 1998-1, 4.3.4).</target>
+</trans-unit>
+<trans-unit id="sa0cec71e75a5e2aa">
+  <source>überlagerte Antwort aus dem Spektrum (immer positiv)</source>
+  <target>combined response from the spectrum (always positive)</target>
+</trans-unit>
+<trans-unit id="sfefed0685e55d192">
+  <source>Knotenverschiebungen</source>
+  <target>Nodal displacements</target>
+</trans-unit>
+<trans-unit id="s59268e4de8ac5943">
+  <source>Stabendgrößen</source>
+  <target>Member end forces</target>
+</trans-unit>
+<trans-unit id="s9d02ab9265247da7">
+  <source>Schnittgröße <x id="0" equiv-text="${g}"/></source>
+  <target>Internal force <x id="0" equiv-text="${g}"/></target>
+</trans-unit>
+<trans-unit id="s065ffdab58074f3e">
+  <source>an den Stellen der Zustandslinie</source>
+  <target>at the points of the diagram</target>
+</trans-unit>
+<trans-unit id="s6adc8ab08d302a6d">
+  <source>Antwortspektrum: den Grundzustand <x id="0" equiv-text="${name}"/> gibt es nicht, gerechnet ohne Grundzustand</source>
+  <target>Response spectrum: the base state <x id="0" equiv-text="${name}"/> does not exist, computed without base state</target>
+</trans-unit>
+<trans-unit id="s11f8474154be9603">
+  <source>Antwortspektrum: mit einem nichtlinearen Ausgangszustand des Zeitverlaufs geht kein Grundzustand, gerechnet ohne Grundzustand</source>
+  <target>Response spectrum: no base state is possible with a nonlinear initial state of the time history, computed without base state</target>
+</trans-unit>
+<trans-unit id="s780d8edf09f5ff5e">
+  <source>Multimodales Antwortspektrumverfahren</source>
+  <target>Modal response spectrum analysis</target>
 </trans-unit>
 </body>
 </file>

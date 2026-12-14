@@ -52,8 +52,9 @@ Entwurf: `schichtenstab_entwurf.md`.
 
 - Antwortspektrum (EC 8): Entwurf `antwortspektrum_entwurf.md`. Schritt 1 (Spektren DIN 4149, EN 1998-1,
   Wertetabelle für NA 2023-11, Dialog mit Grafik, GFZ-Knopf, Datei) erledigt in V3.6.7, Schritt 2
-  (Ersatzkraftverfahren in x, Lastfall E, Spektrum NA 2011) in V3.6.8. Als Nächstes Schritt 3 multimodal;
-  offen: SRSS/CQC, Vertikalspektrum, Handbuch-Kapitel.
+  (Ersatzkraftverfahren in x, Lastfall E, Spektrum NA 2011) in V3.6.8, GFZ-Daten einfügen in V3.6.9, Schritt 3
+  (multimodal in x mit CQC/SRSS, Grundzustand ± E) in V3.7.0. Offen: Vertikalspektrum und Richtungsüberlagerung,
+  Grundzustand Bauablauf, Verschiebungen d_s = q_d d_e, Handbuch-Kapitel.
 - Einfluss der Normalkraft auf die Eigenfrequenzen: Eigenwertproblem mit K − K_G aus einer wählbaren Kombination
   (Theorie-Handbuch Kap. 13, Abschnitt „Beteiligungsfaktoren und Erweiterungen“).
 - FNA: P-Δ, starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
