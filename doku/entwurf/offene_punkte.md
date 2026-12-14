@@ -1,8 +1,26 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 13. Dezember 2026, V3.6.2. Zusammengestellt aus den Entwürfen `federgelenke_entwurf.md` und
-`schichtenstab_entwurf.md` sowie den Arbeitsnotizen. Vor dem Beginn eines Punkts mit `git log` prüfen, ob er
-inzwischen erledigt ist.
+Stand 14. Dezember 2026, V3.7.7 (Branch `federgelenke`, Commit 237f6df). Zusammengestellt aus den Entwürfen
+`federgelenke_entwurf.md`, `schichtenstab_entwurf.md` und `antwortspektrum_entwurf.md` sowie den Arbeitsnotizen.
+Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
+`doku/theorie/ausgabe/Chat_Stufe7_Antwortspektrum_2026-12-14.pdf` (nur lokal, nicht im Repo).
+
+## Zum Weitermachen in einem neuen Chat
+
+- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11) liegt
+  nur auf `federgelenke`. Nachziehen nur auf Wunsch per Fast-Forward, danach `dist/` hochladen.
+- **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
+  schon in main war, bleibt kompatibel.
+- **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
+  `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
+  (V3.7.6): 1228 von 1228. Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
+  „Cannot read properties of null“ ab; einzeln wiederholen.
+- **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, rund 115 Seiten).
+- **Vorschläge für den nächsten Schritt:**
+  1. main per Fast-Forward nachziehen und `dist/` hochladen (d2beam-gui.statikverstehen.de, d2beam.fea-apps.de).
+  2. Ein Beispiel „statisch + Erdbeben“ mit zwei Kombinationen ±E und Bauzuständen durchspielen (Umhüllende mit E).
+  3. Kurzdokumentation und Tutorial für das Antwortspektrum (Berechnungsart, Dialog, GFZ, Lastfall E, Grafik).
 
 **Arbeitsweise:** Wir entwickeln auf dem Branch `federgelenke` weiter. main wird nur auf Wunsch per Fast-Forward
 nachgezogen, dann werden beide nach `d2beam-gui` gepusht. Nach Änderungen `npm run build`, dann das ganze `dist/`
@@ -29,6 +47,7 @@ selbst aufstellen. Mehr ist in Stufe 7 nicht geplant.
 - Wieder eingebaut (V3.6.6, 14.12.2026, Wunsch des Nutzers): Dialog „Faktoren nach EC 0“ für *eine* Kombination,
   ohne Gruppe/Einwirkung. Beteiligte Lastfälle und Leiteinwirkung je Lastfall ankreuzen; mehrere Lastfälle als
   Leiteinwirkung = eine Einwirkung (feldweise Nutzlast). Keine automatische Kombinatorik.
+- Erdbeben (Kategorie AE) liefert nie Masse (V3.7.5), auch mit Häkchen „Masse“.
 - Offen: Faktoren des Bauablaufs bei den Massen (Frischbeton mit −1), ψ- und φ-Werte gegen DIN EN 1990/NA und
   EN 1998-1/NA prüfen, Nationale Anhänge anderer Länder als Vorbelegung.
 
@@ -50,17 +69,35 @@ Entwurf: `schichtenstab_entwurf.md`.
 
 ## 3. Federn, Nichtlinear, Dynamik
 
-- Antwortspektrum (EC 8): Entwurf `antwortspektrum_entwurf.md`. Schritt 1 (Spektren DIN 4149, EN 1998-1,
-  Wertetabelle für NA 2023-11, Dialog mit Grafik, GFZ-Knopf, Datei) erledigt in V3.6.7, Schritt 2
-  (Ersatzkraftverfahren in x, Lastfall E, Spektrum NA 2011) in V3.6.8, GFZ-Daten einfügen in V3.6.9, Schritt 3
-  (multimodal in x mit CQC/SRSS, Grundzustand ± E) in V3.7.0. Offen: Vertikalspektrum und Richtungsüberlagerung,
-  Grundzustand Bauablauf, Verschiebungen d_s = q_d d_e, Handbuch-Kapitel.
+- Antwortspektrum (EC 8): siehe Abschnitt 3a.
 - Einfluss der Normalkraft auf die Eigenfrequenzen: Eigenwertproblem mit K − K_G aus einer wählbaren Kombination
   (Theorie-Handbuch Kap. 13, Abschnitt „Beteiligungsfaktoren und Erweiterungen“).
 - FNA: P-Δ, starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.
 - Kriechen: Kelvin- oder Dirichlet-Ketten statt voller Spannungsgeschichte.
+
+## 3a. Antwortspektrum (EC 8)
+
+Entwurf: `antwortspektrum_entwurf.md`, Handbuch Kap. 21. Erledigt (V3.6.7–V3.7.7): Spektren DIN 4149:2005,
+DIN EN 1998-1/NA:2011-01, DIN EN 1998-1/NA:2023-11 (S_aP,R, 475/975/2 475 Jahre, geologische Klasse unbekannt),
+EN 1998-1 empfohlen, Wertetabelle frei und aus der GFZ-Abfrage (Text/CSV, JSON einfügen); Ersatzkraftverfahren in x
+nach EN 4.3.3.2 und Anhang NA.D (Gl. NA.D.1/NA.D.3, T_1 = 2√u, Torsion +15 %) mit Lastfall „E Ersatzkraft x“;
+multimodal in x mit SRSS/CQC, Grundzustand ± E; Berechnungsart „statisch + Erdbeben“ (Eigenwerte linear → Lastfall E
+→ Statik wie eingestellt → Ausgabe, bei geänderten Ersatzkräften zweiter Durchlauf). Tests t54a–n.
+
+Offen:
+- Vertikalspektrum in der Rechnung (heute nur angezeigt) und Richtungsüberlagerung (EN 4.3.3.5, NA.D.5).
+- Grundzustand des multimodalen Verfahrens als Bauablauf; Grundzustand bei Th. II. O. bzw. nichtlinear (heute nur
+  Hinweis, ±E ohne Grundzustand).
+- Verschiebungen d_s = q_d · d_e ausrechnen (heute nur Hinweis) und Stockwerksverschiebung (EN 4.4.3.2).
+- θ-Beiwert für Th. II. O. (EN 4.4.2.2); Pushover nach N2 (EN Anhang B, NCI im NA).
+- Exzentrizitäten NA.D.4(2)/(3) sind räumlich, für 2D eher nicht.
+- Optional: Hinweis nach NA:2023-11, NDP 3.2.1(5)P, Anmerkungen 3/4 (S_aP,R < 0,6 bzw. < 0,84 m/s²: immer sehr
+  geringe Seismizität).
+- Bedienfeld: bei „statisch + Erdbeben“ werden die Zeitverlauf-Zeilen im Abschnitt Dynamik noch gezeigt (harmlos).
+- Handbuch-Kap. 21 und Kurzdoku übersetzen; Tutorial.
+- GFZ-Abruf direkt aus der App nur über Proxy bzw. mitgelieferte Daten, beides nur mit Zustimmung des GFZ.
 
 ## 4. Schubbettung
 
@@ -74,7 +111,7 @@ Entwurf: `schichtenstab_entwurf.md`.
 
 ## 6. Dokumentation und Übersetzung
 
-- Theorie-Handbuch (101 Seiten, Kap. 1–20) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Theorie-Handbuch (rund 115 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorial Bauzustände übersetzen.
 - Kurzdokumentation ergänzen: Eigenform-Animation mit Tempo-Regler und Hüllkurve, Schichtenstab, Schubbettung,
   Extremwerte (prüfen, was schon drinsteht).
@@ -82,9 +119,12 @@ Entwurf: `schichtenstab_entwurf.md`.
 ## 7. Langfristige Ausbauziele
 
 - Weitere Elemente mit höherwertigen Ansätzen (innere Knoten).
-- Erdbebennachweis nach EC 8 (baut auf Stufe 7 und dem Antwortspektrum auf).
+- Erdbebennachweis nach EC 8 weiter ausbauen (Nachweise, Duktilität, Kapazitätsbemessung).
 
 ## Erledigt (zur Einordnung)
+
+- Stufe 7 Lastfall-Kategorien und Massen aus Lasten (V3.6.0–V3.6.6).
+- Antwortspektrum EC 8 und Berechnungsart „statisch + Erdbeben“ (V3.6.7–V3.7.7).
 
 - Stufe 6d Umhüllende (Commits e5842a0 bis 79e50f9).
 - Eigenform-Animation in Echtzeit mit Bewegungsunschärfe, Hüllkurve und verschiebbarem Tempo-Regler (V3.5.5–V3.5.7).
