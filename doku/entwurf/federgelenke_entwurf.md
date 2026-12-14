@@ -1383,6 +1383,8 @@ Je Lastfall zusätzlich `kategorie` (Kürzel, leer = keine), `psi` ($[\psi_0, \p
 **Nachtrag 14.12.2026 (V3.6.5):** Schritte 3 und 4 (Dialog „Faktoren nach EC 0“, automatische Kombinatorik,
 Spalten Gruppe und Einwirkung) wieder entfernt. Die Kategorien dienen nur dem Erdbebennachweis; Kombinationen
 stellen die Studierenden selbst auf (Entscheidung des Nutzers). `faktor_bau_q` bleibt.
+V3.6.6: Der Dialog „Faktoren nach EC 0“ für eine einzelne Kombination ist wieder da (Nutzer), ohne Gruppe und
+Einwirkung: die Leiteinwirkung wird je Lastfall angekreuzt, mehrere bilden zusammen eine Einwirkung.
 
 ## Kennlinien als eigene Liste
 

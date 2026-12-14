@@ -7511,10 +7511,12 @@ Inneren einen Extremwert hat, jeweils mit der maßgebenden
 Kombination.</p>
 <h2 data-number="19.5" id="kombinationen-nach-ec-0"><span class="header-section-number">19.5</span> Kombinationen nach EC 0</h2>
 <p>Welche Kombinationen in eine Umhüllende gehören, legt die Norm fest
-[18]. d2beam erzeugt sie nicht selbst: Du gibst die Lastfaktoren jeder
-Kombination in der Kombinationstabelle ein und fasst die Kombinationen
-in der Tabelle <strong>Umhüllende</strong> zusammen. Für die
-Bemessungssituationen der EN 1990 gilt:</p>
+[18]. d2beam stellt sie nicht selbst auf: Du entscheidest, welche
+Kombinationen nötig sind, gibst ihre Lastfaktoren in der
+Kombinationstabelle ein (von Hand oder mit dem Knopf <strong>Faktoren
+nach EC 0</strong>, siehe unten) und fasst sie in der Tabelle
+<strong>Umhüllende</strong> zusammen. Für die Bemessungssituationen der
+EN 1990 gilt:</p>
 <table>
 <colgroup>
 <col style="width: 36%" />
@@ -7714,6 +7716,25 @@ kN aus K6. Hätte das zweite Feld nur
 bekommen, läge das Stützmoment bei
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>115</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-115{,}1</annotation></semantics></math>
 kNm, also auf der unsicheren Seite.</p>
+<p><strong>Knopf „Faktoren nach EC 0“.</strong> Unter der
+Kombinationstabelle füllt dieser Knopf die Faktoren <em>einer</em>
+Kombination aus den Kategorien und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>-Werten
+der Lastfälle. Du wählst die Bemessungssituation, welche veränderlichen
+Lastfälle beteiligt sind und welche die Leiteinwirkung bilden, und ob
+eine neue Kombination angehängt oder eine vorhandene überschrieben wird.
+Bei feldweiser Nutzlast kreuzt du bei der Leiteinwirkung alle
+beteiligten Felder an, im Beispiel für K7 Lf 3 und Lf 4: Beide bekommen
+1,5. Kreuzt du nur Lf 3 an, bekommt Lf 4 als begleitende Einwirkung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>Q</mi></msub><msub><mi>ψ</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">\gamma_Q \psi_0 = 1{,}05</annotation></semantics></math>.
+Das ist nur richtig, wenn Lf 4 eine andere Einwirkung ist, z. B. Schnee.
+Geht die Kombination vom Bauablauf aus, kommen Lastfälle, die schon in
+den Bauphasen bis dorthin stehen, nicht noch einmal dazu; der Faktor auf
+den Bauablauf wird in 6.10 auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\gamma_G</annotation></semantics></math>
+und für die veränderlichen Lastfälle auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>Q</mi></msub><annotation encoding="application/x-tex">\gamma_Q</annotation></semantics></math>
+gesetzt (Kapitel 17), sonst auf 1.</p>
 <p>Die Faktoren gelten für eine lineare Überlagerung. Bei Theorie II.
 Ordnung oder nichtlinearem Material werden die Lasten der Kombination
 mit diesen Faktoren aufgebracht und das System damit gerechnet, wie es

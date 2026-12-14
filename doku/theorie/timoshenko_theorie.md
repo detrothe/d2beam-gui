@@ -3479,9 +3479,9 @@ Extremwert hat, jeweils mit der maßgebenden Kombination.
 
 ## Kombinationen nach EC 0
 
-Welche Kombinationen in eine Umhüllende gehören, legt die Norm fest [18]. d2beam erzeugt sie nicht selbst: Du gibst
-die Lastfaktoren jeder Kombination in der Kombinationstabelle ein und fasst die Kombinationen in der Tabelle
-**Umhüllende** zusammen. Für die Bemessungssituationen der EN 1990 gilt:
+Welche Kombinationen in eine Umhüllende gehören, legt die Norm fest [18]. d2beam stellt sie nicht selbst auf: Du
+entscheidest, welche Kombinationen nötig sind, gibst ihre Lastfaktoren in der Kombinationstabelle ein (von Hand
+oder mit dem Knopf **Faktoren nach EC 0**, siehe unten) und fasst sie in der Tabelle **Umhüllende** zusammen. Für die Bemessungssituationen der EN 1990 gilt:
 
 | Situation | $G$ | $P$ | Leiteinwirkung $Q_1$ | begleitend $Q_i$ | $A_d$, $A_{Ed}$ |
 |------------------------------|------|------|------------------|--------------|--------|
@@ -3523,6 +3523,16 @@ $M_B = -(1{,}35 \cdot 9{,}5 + 1{,}5 \cdot 10) \cdot 6^2/8 = -125{,}2$ kNm aus K7
 $A_{\max} = 68{,}2$ kN aus K3 und $A_{\min} = 1{,}0 \cdot 21{,}375 - 1{,}5 \cdot 3{,}75 = 15{,}75$ kN aus K6.
 Hätte das zweite Feld nur $\gamma_Q \psi_0 = 1{,}05$ bekommen, läge das Stützmoment bei $-115{,}1$ kNm, also auf der
 unsicheren Seite.
+
+**Knopf „Faktoren nach EC 0“.** Unter der Kombinationstabelle füllt dieser Knopf die Faktoren *einer* Kombination
+aus den Kategorien und $\psi$-Werten der Lastfälle. Du wählst die Bemessungssituation, welche veränderlichen
+Lastfälle beteiligt sind und welche die Leiteinwirkung bilden, und ob eine neue Kombination angehängt oder eine
+vorhandene überschrieben wird. Bei feldweiser Nutzlast kreuzt du bei der Leiteinwirkung alle beteiligten Felder an,
+im Beispiel für K7 Lf 3 und Lf 4: Beide bekommen 1,5. Kreuzt du nur Lf 3 an, bekommt Lf 4 als begleitende
+Einwirkung $\gamma_Q \psi_0 = 1{,}05$. Das ist nur richtig, wenn Lf 4 eine andere Einwirkung ist, z. B. Schnee.
+Geht die Kombination vom Bauablauf aus, kommen Lastfälle, die schon in den Bauphasen bis dorthin stehen, nicht noch
+einmal dazu; der Faktor auf den Bauablauf wird in 6.10 auf $\gamma_G$ und für die veränderlichen Lastfälle auf
+$\gamma_Q$ gesetzt (Kapitel 17), sonst auf 1.
 
 Die Faktoren gelten für eine lineare Überlagerung. Bei Theorie II. Ordnung oder nichtlinearem Material werden die
 Lasten der Kombination mit diesen Faktoren aufgebracht und das System damit gerechnet, wie es EC 3 und EC 2 für

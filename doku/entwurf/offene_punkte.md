@@ -26,6 +26,9 @@ selbst aufstellen. Mehr ist in Stufe 7 nicht geplant.
   (V3.6.2–V3.6.4, `dr-dialog-ec0.ts`, `ec0_faktoren.ts`, t53a) und die Spalten Gruppe und Einwirkung. In der Datei
   bleibt der Platz der Gruppe leer (6. Eintrag der loadcases-Zeile), damit alte Dateien passen. Handbuch 19.5
   beschreibt die Kombinationen nach EC 0 jetzt für die Eingabe von Hand, mit Beispiel feldweiser Nutzlast.
+- Wieder eingebaut (V3.6.6, 14.12.2026, Wunsch des Nutzers): Dialog „Faktoren nach EC 0“ für *eine* Kombination,
+  ohne Gruppe/Einwirkung. Beteiligte Lastfälle und Leiteinwirkung je Lastfall ankreuzen; mehrere Lastfälle als
+  Leiteinwirkung = eine Einwirkung (feldweise Nutzlast). Keine automatische Kombinatorik.
 - Offen: Faktoren des Bauablaufs bei den Massen (Frischbeton mit −1), ψ- und φ-Werte gegen DIN EN 1990/NA und
   EN 1998-1/NA prüfen, Nationale Anhänge anderer Länder als Vorbelegung.
 

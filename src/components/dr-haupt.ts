@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.6.5, 14-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.6.6, 14-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -1014,7 +1014,7 @@ export class drHaupt extends LitElement {
           @zelle-geaendert=${lastfall_zelle_geaendert}
         ></dr-tabelle>
         <p>
-          ${msg('Kategorie nach EC 0, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Masse und φ sind optional und für den Erdbebennachweis gedacht. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit Haken bei Masse zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1).')}
+          ${msg('Kategorie nach EC 0, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Masse und φ sind optional. Kategorie und ψ nutzt der Knopf „Faktoren nach EC 0“ unter der Kombinationstabelle. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit Haken bei Masse zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1).')}
         </p>
 
         <br>
@@ -1082,6 +1082,8 @@ export class drHaupt extends LitElement {
           allow_insert_row
           @rows-changed=${tabelleZeilenGeaendert}
         ></dr-tabelle>
+
+        <dr-dialog-ec0 id="id_dialog_ec0"></dr-dialog-ec0>
 
         <dr-kombination-nl id="id_kombination_nl"></dr-kombination-nl>
 
