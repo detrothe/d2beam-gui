@@ -198,7 +198,7 @@ export function lastfall_daten_lesen(shadow: ShadowRoot, nlastfaelle: number) {
  * 0 ohne „liefert Masse“, φ·ψ2 bei Lastfällen mit ψ-Werten (veränderliche), sonst 1 (ständige).
  */
 export function lastfall_massenfaktor(i: number): number {
-    if (!lastfall_masse[i]) return 0.0;
+    if (!lastfall_masse[i] || lastfall_kategorie[i] === 'AE') return 0.0;   // Erdbeben ist keine Masse
     const psi = lastfall_psi[i];
     if (!psi) return 1.0;
     return (lastfall_phi[i] ?? 1.0) * psi[2];

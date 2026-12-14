@@ -12,6 +12,7 @@ import { gfz_lesen, gfz_quelle } from '../pages/spektren/gfz';
 import { mit_vorgaben, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from '../pages/spektren/spektrum';
 import { dyn_omega, ersatz_erg, mm_erg } from '../pages/rechnen';
 import { berechnungErforderlich } from '../pages/globals';
+import { lastfall_E_zeile } from '../pages/ersatzkraft_lastfall';
 import { myFormat } from '../pages/utility';
 import { global_css } from '../styles/global-css';
 
@@ -385,11 +386,13 @@ export class drAntwortspektrum extends LitElement {
       this._el<HTMLDialogElement>('dialog_as').showModal();
    }
 
-   private _ok() {
+   private async _ok() {
       const e = this.entwurf;
       Object.assign(antwortspektrum, JSON.parse(JSON.stringify(e)));
       berechnungErforderlich(true);
       this._el<HTMLDialogElement>('dialog_as').close('ok');
+      // Lastfall E gleich anlegen (ohne Lasten), damit er in Kombinationen eingetragen werden kann
+      if (antwortspektrum.ersatz_aktiv) await lastfall_E_zeile();
       this.version++;
    }
 }

@@ -13,7 +13,7 @@ import { add_element_nodes, remove_element_nodes } from './cad_node';
 import { TCAD_Knotenlast, type TCAD_Stab } from './CCAD_element';
 import { TLoads } from './rechnen';
 import { find_max_Lastfall, find_maxValues_eloads } from './cad_draw_elementlasten';
-import { lastfall_zeile_setzen, SP_BEZ, SP_KAT } from './lastfall_kategorien';
+import { lastfall_zeile_setzen, SP_BEZ, SP_KAT, SP_MASSE } from './lastfall_kategorien';
 import { resizeTables } from './haupt_2';
 import { myFormat } from './utility';
 import type { drButtonPM } from '../components/dr-button-pm';
@@ -78,12 +78,16 @@ function lasten_entfernen(lf: number) {
  * Lastfall E anlegen oder aktualisieren; Rückgabe: Meldung für die Ausgabe.
  * Ändert die Eingabe nur, wenn sich die Lasten geändert haben (sonst bliebe „Neue Berechnung erforderlich“ stehen).
  */
-export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<string> {
+/**
+ * Zeile des Lastfalls E suchen bzw. anlegen (ohne Lasten); Rückgabe: Nummer, 0 = Tabelle nicht da.
+ * Gleich nach „ok“ im Dialog Antwortspektrum aufgerufen, damit der Lastfall für Kombinationen schon da ist.
+ */
+export async function lastfall_E_zeile(): Promise<{ lf: number; neu: boolean }> {
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
-    if (!shadow) return '';
+    if (!shadow) return { lf: 0, neu: false };
     const tab = shadow.getElementById('id_lastfaelle_tabelle') as any;
     const btn = shadow.getElementById('id_button_nlastfaelle') as drButtonPM | null;
-    if (!tab || !btn) return '';
+    if (!tab || !btn) return { lf: 0, neu: false };
     const n = btn.getValue();
     const ist_E = (i: number) => i >= 1 && i <= n && tab.get_wert(i, SP_KAT) === 'AE' && String(tab.get_wert(i, SP_BEZ)).trim().startsWith('E');
     let lf = antwortspektrum.ersatz_lf;
@@ -91,6 +95,32 @@ export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<string> 
         lf = 0;
         for (let i = 1; i <= n; i++) if (ist_E(i) && String(tab.get_wert(i, SP_BEZ)).trim() === bezeichnung_E()) { lf = i; break; }
     }
+    let neu = false;
+    if (lf === 0) {
+        lf = n + 1;
+        btn.setValue(lf);
+        resizeTables();
+        await tab.updateComplete;
+        lastfall_zeile_setzen(shadow, lf, [bezeichnung_E(), 'AE', '', '', '', '', 'false', '']);
+        neu = true;
+    }
+    // Erdbeben liefert keine Masse (auch wenn das Häkchen von Hand gesetzt wurde)
+    if (tab.get_wert(lf, SP_MASSE) === 'true') tab.set_wert(lf, SP_MASSE, 'false');
+    antwortspektrum.ersatz_lf = lf;
+    return { lf, neu };
+}
+
+/**
+ * Lastfall E anlegen oder aktualisieren; Rückgabe: Meldung für die Ausgabe.
+ * Ändert die Eingabe nur, wenn sich die Lasten geändert haben (sonst bliebe „Neue Berechnung erforderlich“ stehen).
+ */
+export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<string> {
+    const shadow = document.getElementById('id_haupt')?.shadowRoot;
+    if (!shadow) return '';
+    const tab = shadow.getElementById('id_lastfaelle_tabelle') as any;
+    const z = await lastfall_E_zeile();
+    if (z.lf === 0) return '';
+    const lf = z.lf;
 
     const soll: TLast[] = [];
     for (const z of erg.zeilen) {
@@ -99,19 +129,12 @@ export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<string> 
         soll.push('cad' in o ? { cad: o.cad, Px: z.F } : { stab: o.stab, x: o.x, Px: z.F });
     }
 
-    if (lf > 0) {
+    if (!z.neu) {
         const ist = vorhandene_lasten(lf);
         if (ist && signatur(ist) === signatur(soll)) {
-            antwortspektrum.ersatz_lf = lf;
             return msg(str`Lastfall ${lf} „${tab.get_wert(lf, SP_BEZ)}“ enthält schon diese Ersatzkräfte.`);
         }
         lasten_entfernen(lf);
-    } else {
-        lf = n + 1;
-        btn.setValue(lf);
-        resizeTables();
-        await tab.updateComplete;
-        lastfall_zeile_setzen(shadow, lf, [bezeichnung_E(), 'AE', '', '', '', '', 'false', '']);
     }
 
     for (const l of soll) {
