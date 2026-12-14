@@ -5784,10 +5784,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>0,85 nur bei T_1 ≤ 2 T_C und mehr als zwei Geschossen</source>
   <target>0,85 seulement si T_1 ≤ 2 T_C et plus de deux étages</target>
 </trans-unit>
-<trans-unit id="s9ebdebf2b85835e4">
-  <source>Den Lastfall E legt das Programm an (Kategorie AE); seine Lasten werden bei jeder Rechnung ersetzt. Kombinieren (EC 0, 6.12) und statisch rechnen machst du selbst.</source>
-  <target>Le programme crée le cas de charge E (catégorie AE) ; ses charges sont remplacées à chaque calcul. La combinaison (EC 0, 6.12) et le calcul statique, c’est à toi de les faire.</target>
-</trans-unit>
 <trans-unit id="s109f589457783052">
   <source>Ersatzkraft x</source>
   <target>force latérale x</target>
@@ -5795,10 +5791,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="se7f46a9b4d7676a3">
   <source>Lastfall <x id="0" equiv-text="${lf}"/> „<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>“ enthält schon diese Ersatzkräfte.</source>
   <target>Le cas de charge <x id="0" equiv-text="${lf}"/> « <x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/> » contient déjà ces forces latérales.</target>
-</trans-unit>
-<trans-unit id="s25873514e9b7bfa5">
-  <source>Lastfall <x id="0" equiv-text="${lf}"/> „<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>“ angelegt bzw. ersetzt (Lasten: <x id="2" equiv-text="${soll.length}"/>); für die Schnittgrößen statisch rechnen (Kombination nach EC 0, 6.12).</source>
-  <target>Cas de charge <x id="0" equiv-text="${lf}"/> « <x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/> » créé ou remplacé (charges : <x id="2" equiv-text="${soll.length}"/>) ; pour les efforts, faire un calcul statique (combinaison selon l’EC 0, 6.12).</target>
 </trans-unit>
 <trans-unit id="s026ffba9529f8772">
   <source>(von Hand)</source>
@@ -6060,10 +6052,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Antwortspektrum: den Grundzustand <x id="0" equiv-text="${name}"/> gibt es nicht, gerechnet ohne Grundzustand</source>
   <target>Spectre de réponse : l’état de base <x id="0" equiv-text="${name}"/> n’existe pas, calculé sans état de base</target>
 </trans-unit>
-<trans-unit id="s11f8474154be9603">
-  <source>Antwortspektrum: mit einem nichtlinearen Ausgangszustand des Zeitverlaufs geht kein Grundzustand, gerechnet ohne Grundzustand</source>
-  <target>Spectre de réponse : pas d’état de base possible avec un état initial non linéaire du calcul temporel, calculé sans état de base</target>
-</trans-unit>
 <trans-unit id="s780d8edf09f5ff5e">
   <source>Multimodales Antwortspektrumverfahren</source>
   <target>Analyse modale spectrale</target>
@@ -6195,6 +6183,26 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s4a63fe1f9e26612f">
   <source>2 √u, Gewichtslasten in x (EN Gl. 4.9, NA.D.2)</source>
   <target>2 √u, charges de gravité en x (EN éq. 4.9, NA.D.2)</target>
+</trans-unit>
+<trans-unit id="s38b8c932c54be2f2">
+  <source>statisch + Erdbeben</source>
+  <target>statique + séisme</target>
+</trans-unit>
+<trans-unit id="s4a1b641e9476ae09">
+  <source>Lastfall <x id="0" equiv-text="${lf}"/> „<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>“ mit den Ersatzkräften angelegt bzw. ersetzt (Lasten: <x id="2" equiv-text="${soll.length}"/>).</source>
+  <target>Cas de charge <x id="0" equiv-text="${lf}"/> « <x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/> » créé ou remplacé avec les forces équivalentes (charges : <x id="2" equiv-text="${soll.length}"/>).</target>
+</trans-unit>
+<trans-unit id="s7dd8870233ca4586">
+  <source>Antwortspektrum (multimodal)</source>
+  <target>Spectre de réponse (multimodal)</target>
+</trans-unit>
+<trans-unit id="sf8665e6acdd634fd">
+  <source>Antwortspektrum: einen Grundzustand gibt es nur bei Theorie I. Ordnung mit linearen Materialeigenschaften, gerechnet ohne Grundzustand</source>
+  <target>Spectre de réponse : un état de base n’existe qu’en théorie du premier ordre avec des propriétés de matériau linéaires ; calculé sans état de base</target>
+</trans-unit>
+<trans-unit id="s28143888da0192e8">
+  <source>Den Lastfall E legt das Programm beim Schließen mit „ok“ an (Kategorie AE, ohne Masse); seine Lasten werden bei jeder Rechnung ersetzt und in derselben Rechnung statisch mitgerechnet. Die Kombination für die Erdbebensituation (EC 0, 6.12) legst du selbst an.</source>
+  <target>Le programme crée le cas de charge E à la fermeture avec « ok » (catégorie AE, sans masse) ; ses charges sont remplacées à chaque calcul et prises en compte dans le calcul statique du même calcul. La combinaison pour la situation sismique (EC 0, 6.12), c’est toi qui la crées.</target>
 </trans-unit>
 </body>
 </file>

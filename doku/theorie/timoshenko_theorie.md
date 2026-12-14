@@ -4146,15 +4146,27 @@ berücksichtigt pauschal, dass ein duktiles Tragwerk Energie durch plastische Ve
 Kräfte aufnehmen muss als ein elastisch bleibendes. $q = 1$ bedeutet elastisches Verhalten. Welches $q$ zulässig ist,
 regeln die Abschnitte 5 bis 9 der EN 1998-1 [19] für die Bauarten.
 
-d2beam bietet zwei Verfahren an (Tab Dynamik, Knopf „Antwortspektrum bearbeiten“):
+d2beam bietet zwei Verfahren an (Berechnungsart „statisch + Erdbeben“ im Tab Haupt, dann Tab Dynamik, Knopf
+„Antwortspektrum bearbeiten“):
 
 - das **Ersatzkraftverfahren** (vereinfachtes Antwortspektrumverfahren, EN 1998-1, 4.3.3.2, auch nach Anhang NA.D
   des deutschen Nationalen Anhangs). Es legt einen Lastfall E mit statischen Ersatzkräften an, den du wie jeden anderen
-  Lastfall kombinierst und statisch rechnest;
+  Lastfall kombinierst;
 - das **multimodale Antwortspektrumverfahren** (EN 1998-1, 4.3.3.3). Es überlagert die größten Antworten aller
   Eigenformen mit SRSS oder CQC und gibt die Ergebnisse als $\pm E$ um einen statischen Grundzustand aus.
 
-Beide wirken in **$x$-Richtung**, also horizontal in der Ebene des Tragwerks. Das vertikale Spektrum wird nur
+Eine Rechnung mit der Berechnungsart **„statisch + Erdbeben“** läuft in drei Schritten:
+
+1. Eigenwerte und Eigenformen, immer linear nach Theorie I. Ordnung (Kapitel 13);
+2. Ersatzkräfte und Lastfall E, dazu die Anteile der Eigenformen für das multimodale Verfahren;
+3. die Statik aller Lastfälle und Kombinationen, so wie im Tab Haupt eingestellt (Theorie I. oder II. Ordnung,
+   linear oder nichtlinear), mit dem Lastfall E.
+
+Haben sich die Ersatzkräfte geändert (bei der ersten Rechnung immer), schreibt d2beam sie in den Lastfall E und
+rechnet von selbst ein zweites Mal, damit die Statik die neuen Kräfte enthält. Die Berechnungsart „dynamisch“ bleibt
+für den Zeitverlauf (Kapitel 16); dort gibt es kein Antwortspektrum.
+
+Beide Verfahren wirken in **$x$-Richtung**, also horizontal in der Ebene des Tragwerks. Das vertikale Spektrum wird nur
 angezeigt. Grundlage sind die Eigenformen aus Kapitel 13; die Massen setzen sich aus der Wichte der Querschnitte,
 den Knotenmassen und den Massen aus Lasten zusammen (Abschnitt 13.5).
 
@@ -4334,11 +4346,15 @@ $d_s = q\cdot d_e$ aus den elastisch berechneten $d_e$ zu bestimmen.
 ### Lastfall E
 
 Die Ersatzkräfte schreibt d2beam als **Lastfall „E Ersatzkraft x“** der Kategorie AE (Erdbeben) in die
-Lastfalltabelle. Kräfte an Knoten des Systems werden Knotenlasten; Kräfte an Zwischenknoten eines geteilten Stabes
+Lastfalltabelle, sobald du den Dialog „Antwortspektrum“ mit „ok“ schließt, zunächst ohne Lasten; so kannst du ihn
+gleich in Kombinationen verwenden. Kräfte an Knoten des Systems werden Knotenlasten; Kräfte an Zwischenknoten eines geteilten Stabes
 werden Einzellasten in globaler $x$-Richtung an derselben Stelle, damit sich die Elementteilung nicht ändert. Der
-Lastfall gehört dem Programm: Bei jeder Rechnung mit Ersatzkraftverfahren werden seine Lasten ersetzt. Die
-Kombination für die Erdbebensituation nach EN 1990, 6.4.3.4 (Gl. 6.12b), und die statische Rechnung machst du selbst
-(Kapitel 19); für die Gegenrichtung genügt ein Faktor $-1$.
+Lastfall gehört dem Programm: Bei jeder Rechnung mit Ersatzkraftverfahren werden seine Lasten ersetzt. Er liefert
+keine Masse, auch wenn in der Spalte „Masse“ ein Haken steht: Die Massen kommen aus den Gewichtslasten der anderen
+Lastfälle (Abschnitt 13.5), und die Ersatzkräfte sind waagerecht. Die Kombination für die Erdbebensituation nach
+EN 1990, 6.4.3.4 (Gl. 6.12b), legst du selbst an (Kapitel 19); für die Gegenrichtung genügt eine zweite Kombination
+mit dem Faktor $-1$. Gerechnet wird sie in derselben Rechnung, bei Theorie II. Ordnung mit der Normalkraft aus der
+ganzen Kombination.
 
 ### Beispiel
 
@@ -4423,20 +4439,23 @@ gerechneten Eigenformen (Anzahl im Tab Dynamik) und gibt einen Hinweis,
 
 Die überlagerten Werte haben kein Vorzeichen und gehören nicht zusammen: Das größte Moment am Fuß und die größte
 Kopfverschiebung treten nicht im selben Augenblick auf. Ausgegeben wird deshalb je Größe $E \ge 0$, um einen
-wählbaren **Grundzustand** (kein, ein Lastfall oder eine Kombination, Theorie I. Ordnung):
+wählbaren **Grundzustand** (kein, ein Lastfall oder eine Kombination):
 
 $$
 \max = E_{stat} + E, \qquad \min = E_{stat} - E .
 $$
 
 Für die Erdbebensituation ist der Grundzustand die quasi-ständige Kombination $\sum G_{k,j} + \sum\psi_{2,i}\cdot Q_{k,i}$
-(EN 1990, Gl. 6.12b ohne $A_{Ed}$), die du als Kombination anlegst.
+(EN 1990, Gl. 6.12b ohne $A_{Ed}$), die du als Kombination anlegst. Überlagern lassen sich $E_{stat}$ und $E$ nur,
+wenn die Statik linear nach Theorie I. Ordnung rechnet. Bei Theorie II. Ordnung oder nichtlinearen
+Materialeigenschaften rechnet d2beam ohne Grundzustand (mit Hinweis) und gibt nur $\pm E$ aus; die Erdbebensituation
+rechnest du dann mit dem Lastfall E in einer Kombination.
 
 Die Tabellen im Tab Ergebnisse und im PDF zeigen die Eigenformen ($T_j$, $S_d(T_j)$, $\Gamma_j$, $M^*_j$, $q_j$) mit
 ihrer Summe und dem Fußschub, dann für Knoten, Lager, Stabenden und die Schnittgrößen entlang der Stäbe jeweils
 stat., $E$, max und min. Entlang eines Stabes ist $E$ je Eigenform linear zwischen den Stabenden (wie beim
-Zeitverlauf, Abschnitt 16.4); überlagert wird an jeder Stelle. In der Grafik zeichnet d2beam den Grundzustand als
-Fläche und max und min als Linien, solange kein Zeitverlauf gerechnet ist.
+Zeitverlauf, Abschnitt 16.4); überlagert wird an jeder Stelle. In der Grafik zeichnet d2beam unter der Auswahl
+„Antwortspektrum (multimodal)“ den Grundzustand als Fläche und max und min als Linien.
 
 Die Verschiebungen sind die elastischen $d_e$ aus dem Bemessungsspektrum. Die wirklichen Verschiebungen sind nach
 EN 1998-1, 4.3.4 $d_s = q_d\cdot d_e$ (meist $q_d = q$); d2beam weist darauf hin, rechnet sie aber nicht um.
@@ -4465,8 +4484,8 @@ bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden nachgerechnet (
   (EN 1998-1, 4.3.3.5) fehlen noch.
 - Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen Modell gibt es nur den pauschalen Zuschlag nach
   NA.D.4(1).
-- Theorie II. Ordnung über den Beiwert $\theta$ (EN 1998-1, 4.4.2.2) und nichtlineare statische Verfahren (Pushover)
-  sind nicht eingebaut. Für nichtlineares Verhalten bleibt der Zeitverlauf (Kapitel 16).
+- Theorie II. Ordnung geht nur über den Lastfall E in einer Kombination; der Beiwert $\theta$ (EN 1998-1, 4.4.2.2)
+  und nichtlineare statische Verfahren (Pushover) sind nicht eingebaut. Für nichtlineares Verhalten bleibt der Zeitverlauf (Kapitel 16).
 - Beim multimodalen Verfahren ist der Grundzustand ein Lastfall oder eine Kombination, noch kein Bauablauf.
 
 # Anhang A: Nachrechnung mit SymPy {-}

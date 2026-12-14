@@ -190,7 +190,7 @@ for (const f of files) {
     }
     // Ersatzkraftverfahren (Modell-Feld apptest.lastfall_e): Lasten des angelegten Lastfalls E ausgeben
     // (LFE nr anzahl Bezeichnung Kategorie; LFE1K cad-Knoten lf Px Pz; LFE1S Stab-ID lf xe Px Pz stabbezug), zweite
-    // Rechnung (Lastfall bleibt, Meldung „enthält schon“, LFE2…), dann statisch rechnen und die Ergebnisse anhängen
+    // Rechnung (Lastfall bleibt, Meldung „enthält schon“, LFE2…), dann die Ergebnisse (mit der Statik) anhängen
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).lastfall_e)}) {
       const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
       const C = await imp('/src/pages/cad.ts');
@@ -215,12 +215,7 @@ for (const f of files) {
       await sleep(6000);
       walk(document);
       txt += 'LFE2MELDUNG' + tab + (resEl.innerText.includes('enthält schon diese Ersatzkräfte') ? 1 : 0) + nl + lfe() + dump('LFE2');
-      const sel = haupt.shadowRoot.getElementById('id_stadyn');
-      sel.value = '0'; sel.dispatchEvent(new Event('change'));
-      await sleep(500);
-      haupt.shadowRoot.getElementById('rechnen').click();
-      await sleep(6000);
-      walk(document);
+      // statisch + Erdbeben: die Statik mit dem Lastfall E steht schon in den Ergebnissen
       txt += '=====STATISCH=====' + nl;
       for (const node of haupt.shadowRoot.getElementById('id_results').querySelectorAll('p, table')) {
         if (node.tagName === 'P') txt += '## ' + node.innerText + nl;

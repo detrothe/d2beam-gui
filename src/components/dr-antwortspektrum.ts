@@ -322,7 +322,7 @@ export class drAntwortspektrum extends LitElement {
                @change=${(ev: Event) => this._setze({ ersatz_torsion: (ev.target as HTMLInputElement).checked })} />
                ${msg('Torsion: Ersatzkräfte um 15 % erhöhen (NA.D.4(1), nahezu symmetrischer Grundriss)')}</label>
          </div>` : ''}
-         <div class="grau">${msg('Den Lastfall E legt das Programm an (Kategorie AE); seine Lasten werden bei jeder Rechnung ersetzt. Kombinieren (EC 0, 6.12) und statisch rechnen machst du selbst.')}</div>
+         <div class="grau">${msg('Den Lastfall E legt das Programm beim Schließen mit „ok“ an (Kategorie AE, ohne Masse); seine Lasten werden bei jeder Rechnung ersetzt und in derselben Rechnung statisch mitgerechnet. Die Kombination für die Erdbebensituation (EC 0, 6.12) legst du selbst an.')}</div>
          ` : ''}
       `;
    }

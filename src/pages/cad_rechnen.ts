@@ -1,6 +1,7 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
 import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, hat_bauphasen, hat_zeiteffekte, ist_standard, komb_r, komb_titel, kontrollknoten_index, stabliste } from './kombination_nl';
 import { zeitverlauf, zv_index, ausschwingen_aktiv } from './zeitverlauf';
+import { antwortspektrum } from './antwortspektrum';
 import { el_name, set_elementnamen } from './elementnamen';
 import { ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { bewehrung_grenzen, bezugsachse, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
@@ -1153,6 +1154,18 @@ export function cad_rechnen() {
 
         if (max_Lastfall === 0) set_max_lastfall(1);
 
+        // statisch + Erdbeben: der Lastfall E bleibt, auch solange er noch keine Lasten hat (die Ersatzkräfte legt erst
+        // das Rechnen an, die Kombinationen mit E sollen aber stehen bleiben)
+        {
+            const lfE = antwortspektrum.ersatz_lf
+            const nlf_tab = (shadow.getElementById('id_button_nlastfaelle') as drButtonPM | null)?.getValue() ?? 0
+            if ((shadow.getElementById('id_stadyn') as HTMLSelectElement | null)?.value === '2' && antwortspektrum.ersatz_aktiv
+                && lfE > 0 && lfE <= nlf_tab) {
+                if (lfE > check_max_lastfall) check_max_lastfall = lfE
+                set_max_lastfall(lfE)
+            }
+        }
+
         console.log("check_max_lastfall , max_Lastfall", check_max_lastfall, max_Lastfall)
         if (check_max_lastfall < max_Lastfall) new_max_lastfall(check_max_lastfall);  // es wurden Lastfälle gelöscht
 
@@ -1175,7 +1188,7 @@ export function cad_rechnen() {
         let stadyn = 0
 
         const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
-        if (sel.value === '1') stadyn = 1;
+        if (sel.value !== '0') stadyn = 1;   // dynamisch bzw. statisch + Erdbeben
         set_nnodalMass(nnodalMass);
 
         if (stadyn === 1 && nnodalMass > 0) {  // Dynamik

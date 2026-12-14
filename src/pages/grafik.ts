@@ -365,11 +365,18 @@ export function select_loadcase_changed() {
         const el_select_loadcase = shadow.getElementById("id_select_loadcase") as HTMLSelectElement
         //console.log("select_loadcase_changed option", el_select_loadcase.value)
         const option = el_select_loadcase.selectedOptions[0]
+        draw_as = false
         if (option?.dataset.art === 'umhuellende') {
             // Umhüllende: wie „alle Kombinationen“, aber nur die gewählten
             draw_lastfall = Number(option.dataset.alle)
             draw_huelle = Number(option.dataset.nr)
             huelle_lfs_gew = huelle_lfs(draw_huelle)
+        } else if (option?.dataset.art === 'antwortspektrum') {
+            // multimodales Antwortspektrum: Hüllkurven stat ± E, Verformungen des Grundzustands
+            draw_as = true
+            draw_lastfall = (mm_erg?.statik?.lf_index ?? 0) + 1
+            draw_huelle = -1
+            huelle_lfs_gew = null
         } else {
             draw_lastfall = Number(el_select_loadcase.value)
             draw_huelle = -1
@@ -583,7 +590,10 @@ export function init_panel() {
 // und nicht von Lit gerendert. Art und Nummer werden deshalb an der Option gespeichert, damit
 // update_select_texts() sie nach einem Sprachwechsel neu beschriften kann.
 
-type TOptionArt = 'lastfall' | 'kombination' | 'alle_kombinationen' | 'umhuellende' | 'eigenform' | 'knickfigur';
+type TOptionArt = 'lastfall' | 'kombination' | 'alle_kombinationen' | 'umhuellende' | 'eigenform' | 'knickfigur' | 'antwortspektrum';
+
+// Auswahl „Antwortspektrum“ (statisch + Erdbeben): Hüllkurven des multimodalen Verfahrens zeichnen
+let draw_as = false
 
 function option_text(art: string, nr: number) {
     switch (art) {
@@ -593,6 +603,7 @@ function option_text(art: string, nr: number) {
         case 'umhuellende': return umhuellende_lesen()[nr]?.name ?? '';
         case 'eigenform': return msg('Eigenform') + ' ' + nr;
         case 'knickfigur': return msg('Knickfigur') + ' ' + nr;
+        case 'antwortspektrum': return msg('Antwortspektrum (multimodal)');
     }
     return '';
 }
@@ -716,6 +727,7 @@ export function init_grafik(flag: number) {
         draw_lastfall = 1
         draw_huelle = -1
         huelle_lfs_gew = null
+        draw_as = false
 
         const el_select_eigv = shadow.getElementById('id_select_eigenvalue') as HTMLSelectElement;
         const el_select_dyn_eigv = shadow.getElementById('id_select_dyn_eigenvalue') as HTMLSelectElement;
@@ -748,6 +760,8 @@ export function init_grafik(flag: number) {
                 huelle_optionen(el_select, +nkombinationen + 1 + nlastfaelle)
             }
 
+            if (stadyn === 2) as_option(el_select)
+
             if (stadyn === 0) { // Statik, Th. I. Ordnung: keine Knickfiguren
                 el_select_dyn_eigv.style.display = "none"
                 el_select_eigv.style.display = "none"
@@ -764,6 +778,12 @@ export function init_grafik(flag: number) {
         } else if (THIIO_flag === 1 || matprop_flag > 0) {
 
             el_select_dyn_eigv.style.display = "none"
+            if (stadyn === 2) {   // statisch + Erdbeben: Eigenformen der linearen Eigenwertberechnung
+                el_select_dyn_eigv.style.display = "block"
+                for (let i = 0; i < dyn_neigv; i++) {
+                    el_select_dyn_eigv.appendChild(create_option('eigenform', +i + 1, +i + 1));
+                }
+            }
 
             for (let i = 0; i < nkombinationen; i++) {
                 el_select.appendChild(create_option('kombination', +i + 1, +i + 1));
@@ -774,6 +794,7 @@ export function init_grafik(flag: number) {
                 el_select.appendChild(create_option('alle_kombinationen', +nkombinationen + 1, 0));
                 huelle_optionen(el_select, +nkombinationen + 1)
             }
+            if (stadyn === 2) as_option(el_select)
 
             // Knickfiguren gibt es nur nach Th. II. O. (nichtlineares Material allein rechnet keine Eigenwerte)
             if (THIIO_flag === 1 && neigv > 0) {
@@ -1265,6 +1286,12 @@ function in_huelle(lf: number): boolean {
     // bei gewählter Umhüllender nur deren Kombinationen (Verformungen, Spannungen bei „alle“)
     return draw_huelle < 0 || (huelle_lfs_gew?.includes(lf) ?? false)
 }
+function as_option(el_select: HTMLSelectElement) {
+    // statisch + Erdbeben: Hüllkurven des multimodalen Antwortspektrumverfahrens als letzte Auswahl
+    if (as_huelle_vorhanden()) el_select.appendChild(create_option('antwortspektrum', 'as', 0))
+}
+
+//--------------------------------------------------------------------------------------------------------
 function huelle_optionen(el_select: HTMLSelectElement, alle: number) {
     // je gültiger Zeile der Tabelle „Umhüllende“ eine Option hinter „alle Kombinationen“
     const linear = THIIO_flag === 0 && matprop_flag === 0
@@ -3102,7 +3129,7 @@ export function drawsystem(svg_id = 'artboard') {
     const zv_sichtbar = zv_aktiv && zv_zustand_sichtbar()
     const zv_versatz = zv_sichtbar && zv_absolut ? zv_bodenversatz() : null
     // multimodales Antwortspektrum (ohne Zeitverlauf): Hüllkurven stat ± E statt der Zustandslinien
-    const as_aktiv = !zv_aktiv && as_huelle_vorhanden() && show_selection && flag_eingabe !== 0
+    const as_aktiv = draw_as && !zv_aktiv && as_huelle_vorhanden() && show_selection && flag_eingabe !== 0
 
     //                              B o d e n p r e s s u n g     B o d e n p r e s s u n g     B o d e n p r e s s u n g
 
@@ -4556,7 +4583,7 @@ export function drawsystem(svg_id = 'artboard') {
         draw_spannungslinien(two)
     }
 
-    if (draw_sg.HS && show_selection && !zv_aktiv && flag_eingabe !== 0 && stadyn === 0) {
+    if (draw_sg.HS && show_selection && !zv_aktiv && !as_aktiv && flag_eingabe !== 0 && stadyn !== 1) {
         show_lasten_temp = false
         draw_hauptspannungen(two)
     }
@@ -4588,7 +4615,7 @@ export function drawsystem(svg_id = 'artboard') {
         mit_versatz(zv_versatz, () => draw_lagerkraefte(two, (k, j) => zv_summe(z.lager_modal, k, j, i) + (z.statik ? z.statik.lager[k][j] : 0.0)))
     }
 
-    if (stadyn === 0) {
+    if (stadyn !== 1 && !as_aktiv) {
         if (show_lasten_temp && show_selection) {
             draw_elementlasten(two);
             draw_knotenkraefte(two);
@@ -5243,7 +5270,7 @@ function zv_linie(two: Two, ielem: number, xs: number[], ws: number[], sf: numbe
 function as_huelle_vorhanden(): boolean {
     //----------------------------------------------------------------------------------------------------
     const e = mm_erg
-    return stadyn === 1 && e !== null && !e.fehler && e.huelle.length > 0
+    return stadyn === 2 && e !== null && !e.fehler && e.huelle.length > 0
 }
 
 //--------------------------------------------------------------------------------------------------------

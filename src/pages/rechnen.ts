@@ -163,8 +163,11 @@ export let ndivsl = 3;
 export let art = 1;
 export let intArt = 2;
 export let THIIO_flag = 0;
-export let stadyn = 0;
+export let stadyn = 0;   // Berechnungsart: 0 statisch, 1 dynamisch, 2 statisch + Erdbeben
 export function set_stadyn(wert: number) { stadyn = wert; };
+// statisch + Erdbeben: zweiter Durchlauf, nachdem der erste die Lasten des Lastfalls E geändert hat
+let erdbeben_wiederholung = false
+let erdbeben_meldung_vorlauf = ''
 export let System = 0;             // Stabwerk = 0, Fachwerk = 1
 export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear
 export let matprop_zv = 0;
@@ -713,13 +716,14 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
 
         const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
         if (sel.value === '0') stadyn = 0;
+        else if (sel.value === '2') stadyn = 2;   // statisch + Erdbeben: Statik wie eingestellt
         else {
             stadyn = 1;
             THIIO_flag = 0;   // Dynamik ist immer Th.I. Ordnung
             matprop_zv = zeitverlauf.aktiv ? matprop_flag : 0   // nichtlineare Federn nur im Zeitverlauf (FNA)
             matprop_flag = 0; // und linear (Federgelenke und Knotenfedern mit der Anfangssteifigkeit)
         }
-        if (stadyn === 0) matprop_zv = 0
+        if (stadyn !== 1) matprop_zv = 0
         {
             const zk = zeitverlauf
             const ki = zv_ausgang_intern()
@@ -731,7 +735,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         // Bauzustände (Stufe 6a) gehen über die Kette der Kombinationen in nonlinear(): auch bei Th. I. O. und
         // linearen Materialeigenschaften nichtlinear rechnen (lineare Federn bleiben linear)
         bauphasen_erzwungen = false
-        if (stadyn === 0 && matprop_flag === 0 && (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen))) { matprop_flag = 1; bauphasen_erzwungen = true }
+        if (stadyn !== 1 && matprop_flag === 0 && (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen))) { matprop_flag = 1; bauphasen_erzwungen = true }
         console.log("== stadyn =", stadyn)
 
 
@@ -784,6 +788,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         if (flag === 1) {
 
             nur_eingabe_ueberpruefen = false
+            if (!erdbeben_wiederholung) erdbeben_meldung_vorlauf = ''
 
             let fehler = check_input();
             if (fatal_error || fehler > 0) {
@@ -791,7 +796,14 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
             } else {
                 init_panel();
                 status = calculate().then(
-                    (ret): RechenStatus => (ret === 0 && berechnung_erfolgreich) ? 'ok' : 'fehler_gemeldet',
+                    async (ret): Promise<RechenStatus> => {
+                        // statisch + Erdbeben: Lastfall E geändert, die Eingabe neu lesen und noch einmal rechnen
+                        if (ret === 2 && !erdbeben_wiederholung) {
+                            erdbeben_wiederholung = true
+                            try { return await rechnen(1) } finally { erdbeben_wiederholung = false }
+                        }
+                        return (ret === 0 && berechnung_erfolgreich) ? 'ok' : 'fehler_gemeldet'
+                    },
                     (e): RechenStatus => { console.error('Fehler in calculate', e); return 'fehler'; });
                 if (stadyn === 0) reset_dyn_eigenformen();
                 show_controller_results(true);
@@ -2328,7 +2340,7 @@ async function calculate() {
 
         lagerkraft = Array.from(Array(nnodesTotal), () => new Array(3).fill(0.0));
 
-        if (stadyn === 1) {
+        if (stadyn > 0) {
             print_mass = Array.from(Array(neq), () => new Array(neq));    // Gesamtmassenmatrix für Ausdruck
         }
 
@@ -2353,7 +2365,18 @@ async function calculate() {
         ersatz_erg = null
         mm_erg = null
 
-        if (stadyn === 0) {
+        mm_anteile = null
+
+        // statisch + Erdbeben (Stufe 7): erst Eigenwerte und Antwortspektrum (linear, Th. I. O.), dann die Statik
+        // aller Lastfälle und Kombinationen wie eingestellt, mit dem Lastfall E aus dem Ersatzkraftverfahren
+        let erdbeben_meldung = ''
+        if (stadyn === 2) {
+            const m = await erdbeben_vorab(stiff)
+            if (m === null) return 2
+            erdbeben_meldung = m
+        }
+
+        if (stadyn !== 1) {
 
 
             if (matprop_flag === 1) {   // nichtlineare Berechnung
@@ -2864,11 +2887,11 @@ async function calculate() {
             }
 
             ausgabe_umhuellende(newDiv)   // Umhüllende über Kombinationen (Stufe 6d)
-        } else if (stadyn === 1) {
+        }
+        if (stadyn === 1) {
             // statischer Ausgangszustand des Zeitverlaufs (Th. I. O., eigene Matrix, ohne Ausgabe der Statik)
             let statik: TZVStatik | null = null
             let statik_ok = true
-            let statik_gerechnet = false          // statik_th1 lief (lineare Ergebnisse der Lastfälle und Kombinationen)
             // nichtlineare Federn des Zeitverlaufs (FNA, Stufe 5d), eigene Federgesetze mit Zustand
             const nl: TZVNL = zeitverlauf.aktiv ? zv_nl_federn() : { federn: [], herkunft: [] }
             // Ende einer Kette mit Bauphasen bzw. Kriechen (Stufe 6b): Ausgangszustand aus nonlinear(), Dynamik mit dem
@@ -2887,27 +2910,7 @@ async function calculate() {
                 } else {
                     const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
                     if (await statik_th1(st, R, u, newDiv, false) !== 0) return 1;
-                    statik_gerechnet = true
                     statik = zv_ausgangszustand()
-                }
-            }
-            // Grundzustand des multimodalen Antwortspektrumverfahrens (Lastfall oder Kombination, Th. I. O.)
-            let as_statik: TZVStatik | null = null
-            const am = antwortspektrum
-            if (am.modal_aktiv && am.modal_grund_art !== 'keiner') {
-                const anzahl = am.modal_grund_art === 'lastfall' ? nlastfaelle : nkombinationen - nbau_r
-                const name = zv_ausgang_name(am.modal_grund_art, am.modal_grund_nr)
-                if (!(am.modal_grund_nr >= 1 && am.modal_grund_nr <= anzahl)) {
-                    write(msg(str`Antwortspektrum: den Grundzustand ${name} gibt es nicht, gerechnet ohne Grundzustand`))
-                } else if (statik?.nichtlinear || (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner' && !statik_gerechnet)) {
-                    write(msg('Antwortspektrum: mit einem nichtlinearen Ausgangszustand des Zeitverlaufs geht kein Grundzustand, gerechnet ohne Grundzustand'))
-                } else {
-                    if (!statik_gerechnet) {
-                        const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
-                        if (await statik_th1(st, R, u, newDiv, false) !== 0) return 1;
-                        statik_gerechnet = true
-                    }
-                    as_statik = zv_ausgangszustand(false, am.modal_grund_art, am.modal_grund_nr)
                 }
             }
             if (statik && zv_bau_zustand) zv_endsystem(zv_bau_zustand)
@@ -2919,38 +2922,8 @@ async function calculate() {
                 else dyn_zeitverlauf(stiff, mass_matrix, Mphi, statik, nl);
             }
             dyn_ausgabe(newDiv)
-
-            // Antwortspektrum, Ersatzkraftverfahren (Schritt 2): Kräfte, Ausgabe und Lastfall E
-            // T_1 = 2 √u (EN Gl. 4.9, NA.D.2): Verschiebungen unter den Gewichtskräften g · M r_x in x, g = 10 m/s² wie
-            // bei den Massen aus Wichte und Lasten (lastmassen.ts), damit die Kräfte die eingegebenen Gewichte sind
-            let u_g: number[] | undefined = undefined
-            if (antwortspektrum.ersatz_aktiv && antwortspektrum.ersatz_T1_art === 'u') {
-                const K = stm.map((zeile) => zeile.slice(0, neq)), f = dyn_Mr.x.map((b) => 10.0 * b)
-                if (gauss(neq, K, f) === 0) u_g = f
-            }
-            ersatz_erg = keineKonvergenzErreicht_eigv ? null : ersatzkraft_rechnen({
-                omega: dyn_omega, phi: eigenform_dyn, Lx: dyn_modal!.Lx, m: dyn_modal!.m, bx: dyn_Mr.x, rx: dyn_Mr.rx, u_g,
-                knoten: node.slice(0, nnodesTotal).map((k) => ({
-                    x: k.x, z: k.z, L: k.L,
-                    gelagert: k.L_org[0] === 1 || k.L_org[1] === 1 || k.L_org[2] === 1 || k.kx > 0 || k.kz > 0 || k.kphi > 0
-                })),
-            })
-            if (ersatz_erg) {
-                const meldung = ersatz_erg.fehler ? '' : await lastfall_E_anlegen(ersatz_erg)
-                ausgabe_ersatzkraft(newDiv, ersatz_erg, meldung)
-                antwortspektrum_anzeige_aktualisieren()
-                write(msg('Ersatzkraftverfahren') + ': ' + (ersatz_erg.fehler || 'F_b = ' + myFormat(ersatz_erg.Fb, 2, 3) + ' kN. ' + meldung))
-            }
-
-            // Antwortspektrum, multimodales Verfahren (Schritt 3)
-            as_multimodal(as_statik)
-            const mm = mm_erg as TMMErgebnis | null
-            if (mm) {
-                ausgabe_multimodal(newDiv)
-                antwortspektrum_anzeige_aktualisieren()
-                write(msg('Multimodales Antwortspektrumverfahren') + ': ' + (mm.fehler || 'E(ΣA_x) = ' + myFormat(mm.Vx, 2, 3) + ' kN'))
-            }
         }
+        if (stadyn === 2) await erdbeben_nachlauf(newDiv, erdbeben_meldung)
 
 
         endTime = performance.now();
@@ -3979,18 +3952,22 @@ function lager_aus_lagerkraft(): { RL: number[][], vx: number, vz: number } {
     return { RL, vx, vz }
 }
 
+// Anteile je Eigenform des multimodalen Verfahrens (as_multimodal_formen), für die Hüllkurven nach der Statik
+let mm_anteile: { FLm: number[][][], nf: number, rho: number[][] | null } | null = null
+
 //---------------------------------------------------------------------------------------------------------------
-function as_multimodal(statik: TZVStatik | null) {
+function as_multimodal_formen() {
     //-----------------------------------------------------------------------------------------------------------
     // Antwortspektrum Schritt 3: multimodales Verfahren in x (multimodal.ts). Je beteiligter Eigenform die
-    // Größen für q_n (Verschiebungen, Stabendgrößen, Lagerkräfte, Schnittgrößen an den Stellen der Hüllkurve),
-    // dann je Größe SRSS bzw. CQC. Der Grundzustand wird nur mitgegeben (max/min = stat ± E).
+    // Größen für q_n (Verschiebungen, Stabendgrößen, Lagerkräfte), dann je Größe SRSS bzw. CQC.
+    // Läuft vor der Statik: die Elemente haben dann noch die lineare Steifigkeit aus dyn_eigenwert (Th. I. O.),
+    // auch wenn die Statik nach Th. II. O. bzw. nichtlinear rechnet.
+    mm_anteile = null
     mm_erg = keineKonvergenzErreicht_eigv || !dyn_modal ? null : multimodal_vorbereiten({
         omega: dyn_omega, Lx: dyn_modal.Lx, m: dyn_modal.m, Mtot: dyn_modal.Mtot_x, Mall: dyn_modal.Mall_x
     })
     const e = mm_erg
     if (!e || e.fehler) return
-    e.statik = statik
     const nst = nelem_Balken
     const formen = e.formen.filter((f) => f.q !== 0.0)
     const nf = formen.length
@@ -4013,9 +3990,24 @@ function as_multimodal(statik: TZVStatik | null) {
     e.lager = Array.from({ length: nnodes }, (_, i) => [0, 1, 2].map((j) => zv_gelagert(i, j) ? E((k) => RLm[k][i][j]) : null))
     e.stab = Array.from({ length: nst }, (_, ie) => [0, 1, 2, 3, 4, 5].map((c) => el[ie].isActive ? E((k) => FLm[k][ie][c]) : 0.0))
     e.Vx = E((k) => Vxm[k]); e.Vz = E((k) => Vzm[k])
-    // Schnittgrößen entlang der Stäbe: Anteil je Eigenform linear zwischen den Stabenden (wie beim Zeitverlauf)
+    mm_anteile = { FLm, nf, rho }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function as_multimodal_huelle(statik: TZVStatik | null) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Antwortspektrum Schritt 3, nach der Statik: Schnittgrößen entlang der Stäbe an den Stellen der Hüllkurve.
+    // Anteil je Eigenform linear zwischen den Stabenden (wie beim Zeitverlauf). Der Grundzustand wird nur
+    // mitgegeben (max/min = stat ± E).
+    const e = mm_erg
+    const a = mm_anteile
+    if (!e || e.fehler || !a) return
+    e.statik = statik
+    const { FLm, nf, rho } = a
+    const v = new Array(nf).fill(0.0)
+    const E = (wert: (k: number) => number) => { for (let k = 0; k < nf; k++) v[k] = wert(k); return ueberlagern(v, rho) }
     e.huelle = []
-    for (let ie = 0; ie < nst; ie++) {
+    for (let ie = 0; ie < nelem_Balken; ie++) {
         if (!el[ie].isActive) { e.huelle.push({ x: [], E: [], stat: null }); continue }
         const sl = el[ie].sl
         let xs: number[], stat: number[][] | null = null
@@ -4033,6 +4025,83 @@ function as_multimodal(statik: TZVStatik | null) {
         })
         e.huelle.push({ x: xs, E: werte, stat: stat })
     }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+async function erdbeben_vorab(stiff: number[][]): Promise<string | null> {
+    //-----------------------------------------------------------------------------------------------------------
+    // Berechnungsart „statisch + Erdbeben“, vor der Statik: Eigenwerte (linear, Th. I. O.), Ersatzkraftverfahren
+    // mit Lastfall E und die Anteile je Eigenform des multimodalen Verfahrens.
+    // Rückgabe: Meldung zum Lastfall E; null = die Lasten des Lastfalls E haben sich geändert, rechnen() rechnet
+    // noch einmal (die Eingabe ist schon gelesen).
+    const mass_matrix = Array.from(Array(neq), () => new Array(neq).fill(0.0));
+    dyn_eigenwert(stiff, mass_matrix);
+    dyn_modal_rechnen(mass_matrix);
+
+    // Ersatzkraftverfahren: T_1 = 2 √u (EN Gl. 4.9, NA.D.2): Verschiebungen unter den Gewichtskräften g · M r_x in
+    // x, g = 10 m/s² wie bei den Massen aus Wichte und Lasten (lastmassen.ts), damit die Kräfte die eingegebenen
+    // Gewichte sind. stm ist die lineare Steifigkeitsmatrix aus dyn_eigenwert.
+    let meldung = ''
+    if (antwortspektrum.ersatz_aktiv) {
+        let u_g: number[] | undefined = undefined
+        if (antwortspektrum.ersatz_T1_art === 'u') {
+            const K = stm.map((zeile) => zeile.slice(0, neq)), f = dyn_Mr.x.map((b) => 10.0 * b)
+            if (gauss(neq, K, f) === 0) u_g = f
+        }
+        ersatz_erg = keineKonvergenzErreicht_eigv ? null : ersatzkraft_rechnen({
+            omega: dyn_omega, phi: eigenform_dyn, Lx: dyn_modal!.Lx, m: dyn_modal!.m, bx: dyn_Mr.x, rx: dyn_Mr.rx, u_g,
+            knoten: node.slice(0, nnodesTotal).map((k) => ({
+                x: k.x, z: k.z, L: k.L,
+                gelagert: k.L_org[0] === 1 || k.L_org[1] === 1 || k.L_org[2] === 1 || k.kx > 0 || k.kz > 0 || k.kphi > 0
+            })),
+        })
+        if (ersatz_erg && !ersatz_erg.fehler) {
+            const r = await lastfall_E_anlegen(ersatz_erg)
+            if (r.geaendert && !erdbeben_wiederholung) {
+                erdbeben_meldung_vorlauf = r.meldung
+                return null
+            }
+            meldung = erdbeben_meldung_vorlauf || r.meldung
+        }
+    }
+    erdbeben_meldung_vorlauf = ''
+
+    as_multimodal_formen()
+    return meldung
+}
+
+//---------------------------------------------------------------------------------------------------------------
+async function erdbeben_nachlauf(newDiv: HTMLDivElement, meldung: string) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Berechnungsart „statisch + Erdbeben“, nach der Statik: Ausgabe der Eigenwerte, des Ersatzkraftverfahrens
+    // und des multimodalen Verfahrens mit dem Grundzustand (nur bei Th. I. O. linear)
+    dyn_ausgabe(newDiv)
+
+    if (ersatz_erg) {
+        ausgabe_ersatzkraft(newDiv, ersatz_erg, meldung)
+        write(msg('Ersatzkraftverfahren') + ': ' + (ersatz_erg.fehler || 'F_b = ' + myFormat(ersatz_erg.Fb, 2, 3) + ' kN. ' + meldung))
+    }
+
+    let as_statik: TZVStatik | null = null
+    const am = antwortspektrum
+    if (mm_erg && !mm_erg.fehler && am.modal_grund_art !== 'keiner') {
+        const anzahl = am.modal_grund_art === 'lastfall' ? nlastfaelle : nkombinationen - nbau_r
+        const name = zv_ausgang_name(am.modal_grund_art, am.modal_grund_nr)
+        if (!(am.modal_grund_nr >= 1 && am.modal_grund_nr <= anzahl)) {
+            write(msg(str`Antwortspektrum: den Grundzustand ${name} gibt es nicht, gerechnet ohne Grundzustand`))
+        } else if (THIIO_flag !== 0 || matprop_flag !== 0) {
+            write(msg('Antwortspektrum: einen Grundzustand gibt es nur bei Theorie I. Ordnung mit linearen Materialeigenschaften, gerechnet ohne Grundzustand'))
+        } else {
+            as_statik = zv_ausgangszustand(false, am.modal_grund_art, am.modal_grund_nr)
+        }
+    }
+    as_multimodal_huelle(as_statik)
+    const mm = mm_erg as TMMErgebnis | null
+    if (mm) {
+        ausgabe_multimodal(newDiv)
+        write(msg('Multimodales Antwortspektrumverfahren') + ': ' + (mm.fehler || 'E(ΣA_x) = ' + myFormat(mm.Vx, 2, 3) + ' kN'))
+    }
+    antwortspektrum_anzeige_aktualisieren()
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -4858,7 +4927,7 @@ export function show_gleichungssystem(checked: boolean) {
                 }
             }
 
-            if (stadyn === 1) {
+            if (stadyn > 0) {
 
                 let tag = document.createElement("p");
                 let text = document.createTextNode("Elementmassenmatrix");
@@ -5057,7 +5126,7 @@ export function show_gleichungssystem(checked: boolean) {
             //console.log("U_",U_)
             //console.log("R_",R_)
 
-            if (stadyn === 0) {
+            if (stadyn !== 1) {
 
                 tag = document.createElement("p");
                 text = document.createTextNode("Gesamtsteifigkeitsmatrix");

@@ -307,8 +307,8 @@ Spektrum.
    - Schnittgrößen entlang der Stäbe: je Eigenform linear zwischen den Stabenden (wie beim Zeitverlauf), an den
      Stellen der Zustandslinie des Grundzustands bzw. an den Teilungspunkten;
    - Ausgabe: Tabelle der Eigenformen (T, S_d, Γ, M*, q), Fußschub, Knoten, Lager, Stabenden, Schnittgrößen mit
-     stat., E, max, min; Grafik: Grundzustand als Fläche, max/min als Linien (statt der Zustandslinien, solange kein
-     Zeitverlauf gerechnet ist); PDF wie der Tab;
+     stat., E, max, min; Grafik: Grundzustand als Fläche, max/min als Linien (seit V3.7.6 unter der Auswahl
+     „Antwortspektrum (multimodal)“); PDF wie der Tab;
    - $d_s = q_d d_e$ nur als Hinweis, $\theta$ später.
    **Spektrum DIN EN 1998-1/NA:2021-07, V3.7.2** (V3.7.1 hieß es „NA 2020“, nach Folien und Excel-Tabelle):
    `spektren/na2021.ts`, id `NA2021`, nach dem Normtext `vorlagen/DIN EN 1998-1-NA - 2021.pdf`: Eingabe S_aP,R (GFZ),
@@ -326,6 +326,17 @@ Spektrum.
    Oberkante, d. h. größte unter den Massenknoten mit kleinstem z, unter g·M r_x, K⁻¹ aus der elastischen Steifigkeit)
    oder von Hand. Verteilung NA.D.5 = linear mit der Höhe. Torsion NA.D.4(1): auf Wunsch F_i · 1,15. Nicht gebaut:
    Exzentrizitäten NA.D.4(2)/(3) (räumlich), Richtungskombination NA.D.5, NA.D.7–10. Tests t54k–m.
+   **Berechnungsart „statisch + Erdbeben“, V3.7.6** (`stadyn` = 2, Wunsch des Nutzers, weil das Umschalten zwischen
+   statisch und dynamisch verwirrte): Tab Dynamik sichtbar, dort nur das Antwortspektrum (der Zeitverlauf nur bei
+   „dynamisch“, dort kein Antwortspektrum mehr). Ablauf in `calculate()`: `erdbeben_vorab` (Massenmatrix,
+   Eigenwerte linear Th. I. O., u_g, Ersatzkräfte, Lastfall E, `as_multimodal_formen` mit der linearen Elementsteifigkeit),
+   dann die Statik wie eingestellt (Th. I./II. O., linear/nichtlinear), dann `erdbeben_nachlauf` (Ausgabe Eigenwerte,
+   Ersatzkraft, `as_multimodal_huelle` mit dem Grundzustand nur bei Th. I. O. linear, sonst Hinweis). Haben sich die
+   Lasten des Lastfalls E geändert, gibt `calculate()` 2 zurück und `rechnen()` rechnet einmal neu (die Eingabe ist
+   vorher gelesen). Lastfall E legt schon „ok“ im Dialog an (leer); `cad_rechnen` lässt ihn bei „statisch + Erdbeben“
+   stehen, auch ohne Lasten (sonst fielen der letzte Lastfall und seine Spalte in den Kombinationen weg). Grafik:
+   Auswahl „Antwortspektrum (multimodal)“ im Lastfall-Menü für die Hüllkurven. Test t54n (Th. II. O., Kombination
+   mit E, Hinweis zum Grundzustand); t54b–m rechnen mit `stadyn` 2.
 4. **Handbuch-Kapitel**, Übersetzungen, Kurzdoku.
 5. Später: Vertikalspektrum je Norm, $\theta$-Beiwert, Pushover nach N2
    (Anhang B), weitere Länder.

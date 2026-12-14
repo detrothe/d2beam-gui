@@ -972,7 +972,7 @@ export function init_cad(flag: number) {
          }
       }
 
-      if (stadyn === 1) {
+      if (stadyn > 0) {
          for (let i = 0; i < list.size; i++) {
 
             let obj: TCAD_Element = list.getNext(i);

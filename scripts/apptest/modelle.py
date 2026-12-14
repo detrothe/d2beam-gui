@@ -1757,26 +1757,26 @@ def as_spektrum(id, p, **e):
     return {"id": id, "p": p, "quelle_text": "", "quelle_datum": "", "ersatzkraft": d}
 DIN_Z3_CS = {"zone": "3", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.0"}
 for _name, _e in (("t54b_ersatzkraft_einmassenschwinger", {}), ("t54c_ersatzkraft_T1_von_hand", {"T1_art": "hand", "T1": "1.2", "lambda": "0.85"})):
-    m = M(_name[:4], nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+    m = M(_name[:4], nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
     a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
     m.d["antwortspektrum"] = as_spektrum("DIN4149", DIN_Z3_CS, **_e)
     m.d["apptest"] = {"pdf": True} if _name.startswith("t54b") else {"lastfall_e": True}   # t54b: PDF der Dynamik
     m.save(_name + ".d2beam")
 # t54f: wie t54b, Lastfall 2 „E Ersatzkraft x“ (AE) gibt es schon mit einer alten Last 99 kN: wird ersetzt, nicht verdoppelt
-m = M("t54f", nlf=2); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+m = M("t54f", nlf=2); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
 m.d["loadcases"] = [["", "", "", "", "", "", "false", ""], ["E Ersatzkraft x", "AE", "", "", "", "", "false", ""]]
 a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
 m.knotenlast(b, 2, 99.0, 0.0)
 m.d["antwortspektrum"] = as_spektrum("DIN4149", DIN_Z3_CS, lf=2)
 m.d["apptest"] = {"lastfall_e": True}
 m.save("t54f_ersatzkraft_lastfall_ersetzen.d2beam")
-m = M("t54d", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+m = M("t54d", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
 a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); m.stab(a, c); m.stab(c, b); m.lager(a, (1, 1, 1))
 knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)
 m.d["antwortspektrum"] = as_spektrum("NA2011", {"zone": "2", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.5"})
 m.d["apptest"] = {"lastfall_e": True}
 m.save("t54d_ersatzkraft_eigenform_na2011.d2beam")
-m = M("t54e", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+m = M("t54e", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
 m.d["loadcases"] = [["Ausbau", "G", "", "", "", "", "true", ""]]
 a = m.knoten(0, 0); b = m.knoten(0, -6); st = m.stab(a, b, nTeil=2); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
 st["elast"].append({"seq": m.s(), "className": "TCAD_Einzellast", "lastfall": 1, "isActive": True, "isSelected": False,
@@ -1794,19 +1794,19 @@ m.save("t54e_ersatzkraft_linear_zwischenknoten.d2beam")
 #       S_dmax = 0,99·1,5·1,2/1,5 = 1,188, F_b = 1,188·30 = 35,64 kN; linear (NA.D.5): z m = 60 / 60, F_1 = F_2 = 17,82 kN.
 # t54m: wie t54b mit Gl. NA.D.3 und dem Spektrum DIN 4149: Fehler (S_aP,R fehlt), kein Lastfall E.
 NA21 = {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "2.0"}
-m = M("t54k", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+m = M("t54k", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
 a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
 m.d["antwortspektrum"] = as_spektrum("NA2021", NA21, verfahren="na_d1", T1_art="u", torsion=True)
 m.d["apptest"] = {"lastfall_e": True}
 m.save("t54k_ersatzkraft_na_d1_u_torsion.d2beam")
-m = M("t54l", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+m = M("t54l", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
 a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); m.stab(a, c); m.stab(c, b); m.lager(a, (1, 1, 1))
 knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)
 m.d["antwortspektrum"] = as_spektrum("NA2021", dict(NA21, untergrund="C-R", gamma_I="1.2", q="1.5"), verfahren="na_d3",
                                      verteilung="linear")
 m.d["apptest"] = {"lastfall_e": True}
 m.save("t54l_ersatzkraft_na_d3_linear.d2beam")
-m = M("t54m", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+m = M("t54m", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
 a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
 m.d["antwortspektrum"] = as_spektrum("DIN4149", DIN_Z3_CS, verfahren="na_d3")
 m.d["apptest"] = {"lastfall_e": True}
@@ -1832,18 +1832,30 @@ for _name, _nlf, _kombis, _neigv, _mm, _ersatz, _at in (
         ("t54g_multimodal_cqc", 1, None, 2, {}, None, {"multimodal": True, "pdf": True}),
         ("t54h_multimodal_srss_kombination", 1, [["K1", "1.5"]], 2, {"ueberlagerung": "SRSS", "grund_art": "kombination", "grund_nr": 1}, None, {"multimodal": True}),
         ("t54i_multimodal_eine_eigenform", 1, None, 1, {"grund_art": "lastfall", "grund_nr": 1}, {"aktiv": True}, {"multimodal": True})):
-    m = M(_name[:4], nlf=_nlf, kombis=_kombis); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = _neigv; m.d["eig_solver"] = "0"
+    m = M(_name[:4], nlf=_nlf, kombis=_kombis); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = _neigv; m.d["eig_solver"] = "0"
     a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); m.stab(a, c); m.stab(c, b); m.lager(a, (1, 1, 1))
     knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)
     if _name[:4] != "t54g": m.knotenlast(b, 1, 10.0, 0.0)
     m.d["antwortspektrum"] = as_modal("NA2011", NA_Z2_CR, _ersatz, **_mm)
     m.d["apptest"] = _at
     m.save(_name + ".d2beam")
-m = M("t54j", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+m = M("t54j", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
 a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
 c = m.knoten(3, 0); d = m.knoten(3, -4.1); m.stab(c, d); m.lager(c, (1, 1, 1)); knotenmasse(m, d, 10.0, 1.0e-6)
 m.d["antwortspektrum"] = as_modal("NA2011", NA_Z2_CR, ueberlagerung="SRSS")
 m.d["apptest"] = {"multimodal": True}
 m.save("t54j_multimodal_srss_hinweis.d2beam")
+
+# t54n: Berechnungsart „statisch + Erdbeben“ mit Th. II. O.: Kragstütze wie t54b (F_b = 15 kN), LF 1 = 500 kN Druck am Kopf
+#   (ohne Masse), LF 2 „E“ (AE) noch leer, Kombination K1 = LF 1 + LF 2. Die erste Rechnung legt die Ersatzkraft an und
+#   rechnet noch einmal; Th. II. O. (EI = 48000, schubstarr): ε = √(500/48000), M_Fuß = 15 · tan(4 ε)/ε = 63,57163 kNm.
+#   Multimodal mit Grundzustand K1: Hinweis (Grundzustand nur bei Th. I. O. linear), gerechnet ohne.
+m = M("t54n", th2=True, nlf=2, kombis=[["K1", "1", "1"]]); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+m.d["loadcases"] = [["Auflast", "G", "", "", "", "", "false", ""], ["E Ersatzkraft x", "AE", "", "", "", "", "false", ""]]
+a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
+m.knotenlast(b, 1, 0.0, 500.0)
+m.d["antwortspektrum"] = as_modal("DIN4149", DIN_Z3_CS, {"aktiv": True, "lf": 2}, grund_art="kombination", grund_nr=1)
+m.d["apptest"] = {"lastfall_e": True, "multimodal": True}
+m.save("t54n_erdbeben_statisch_th2.d2beam")
 
 print("Modelle geschrieben")

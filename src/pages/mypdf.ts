@@ -715,7 +715,7 @@ export async function my_jspdf() {
     let sum_mass = 0.0
     let sum_theta = 0.0
 
-    if ((stadyn === 1) && (nnodalMass > 0)) {
+    if ((stadyn > 0) && (nnodalMass > 0)) {
 
       yy = testSeite(yy, fs, 1, 5);
       doc.setFont("freesans_bold");
@@ -746,7 +746,7 @@ export async function my_jspdf() {
 
     }
 
-    if (stadyn === 1) {
+    if (stadyn > 0) {
 
       yy = testSeite(yy, fs, 1, 4);
       doc.setFont("freesans_normal");
@@ -803,7 +803,7 @@ export async function my_jspdf() {
       }
 
       // Stufe 5c: Eingabe des Zeitverlaufs
-      const zv_text = zeitverlauf_eingabe_text();
+      const zv_text = stadyn === 1 ? zeitverlauf_eingabe_text() : [];
       if (zv_text.length > 0) {
         yy = neueZeile(yy, fs, 1);
         yy = testSeite(yy, fs, 1, 2 + zv_text.length);
@@ -814,7 +814,7 @@ export async function my_jspdf() {
 
 
 
-    if (stadyn === 0 || (stadyn === 1 && zeitverlauf_lasten_noetig())) {
+    if (stadyn !== 1 || zeitverlauf_lasten_noetig()) {
 
       if (nloads > 0) {   // Knotenlasten
 
@@ -1123,7 +1123,7 @@ export async function my_jspdf() {
 
       // Kombinationen ausdrucken (bei Dynamik nur, wenn es welche gibt)
 
-      if (stadyn === 0 || nkombinationen > 0) {
+      if (stadyn !== 1 || nkombinationen > 0) {
         yy = testSeite(yy, fs1, 1, 4 + nkombinationen);
         doc.text(msg('Kombinationen und Last-Multiplikatoren') + '    , ' + msg('Lf') + ' = ' + msg('Lastfall'), links, yy);
 
@@ -1178,7 +1178,7 @@ export async function my_jspdf() {
     //yy = neueZeile(yy, fs, 2)
     yy = neueZeile(yy, fs1, 1);
 
-    if (stadyn === 0) {
+    if (stadyn !== 1) {
 
       // Schnittgrößen ausdrucken
 
@@ -1617,11 +1617,11 @@ export async function my_jspdf() {
 
       // Umhüllende über Kombinationen (Stufe 6d)
       yy = pdf_umhuellende(yy, links, fs);
-    }  // Ende stadyn === 0   STATIK
+    }  // Ende stadyn !== 1   STATIK
 
     //   Eigenwerte
 
-    if ((stadyn === 1) && (dyn_neigv > 0)) {
+    if ((stadyn > 0) && (dyn_neigv > 0)) {
 
       yy = testSeite(yy, fs, 1, 5);
       {

@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.7.5, 14-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.7.6, 14-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -436,6 +436,7 @@ export class drHaupt extends LitElement {
                 <select @change="${berechnungsart_changed}" name="stadyn" id="id_stadyn" style="min-width:100%;">
                   <option value="0" selected>${msg('statisch')}</option>
                   <option value="1">${msg('dynamisch')}</option>
+                  <option value="2">${msg('statisch + Erdbeben')}</option>
                 </select>
               </td>
               <td></td>
@@ -1398,10 +1399,14 @@ export class drHaupt extends LitElement {
               <option value='true' >${msg('berücksichtigen')}</option>
            </select>
         </p>
-        <hr />
-        <dr-zeitverlauf id="id_zeitverlauf"></dr-zeitverlauf>
-        <hr />
-        <dr-antwortspektrum id="id_antwortspektrum"></dr-antwortspektrum>
+        <div id="id_block_zeitverlauf">
+          <hr />
+          <dr-zeitverlauf id="id_zeitverlauf"></dr-zeitverlauf>
+        </div>
+        <div id="id_block_antwortspektrum" hidden>
+          <hr />
+          <dr-antwortspektrum id="id_antwortspektrum"></dr-antwortspektrum>
+        </div>
 
 
 

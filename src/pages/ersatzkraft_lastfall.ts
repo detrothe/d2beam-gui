@@ -111,15 +111,16 @@ export async function lastfall_E_zeile(): Promise<{ lf: number; neu: boolean }> 
 }
 
 /**
- * Lastfall E anlegen oder aktualisieren; Rückgabe: Meldung für die Ausgabe.
+ * Lastfall E anlegen oder aktualisieren; Rückgabe: Meldung für die Ausgabe und ob sich die Lasten geändert
+ * haben (dann rechnet rechnen.ts noch einmal, damit die Statik die neuen Ersatzkräfte enthält).
  * Ändert die Eingabe nur, wenn sich die Lasten geändert haben (sonst bliebe „Neue Berechnung erforderlich“ stehen).
  */
-export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<string> {
+export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<{ meldung: string; geaendert: boolean }> {
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
-    if (!shadow) return '';
+    if (!shadow) return { meldung: '', geaendert: false };
     const tab = shadow.getElementById('id_lastfaelle_tabelle') as any;
     const z = await lastfall_E_zeile();
-    if (z.lf === 0) return '';
+    if (z.lf === 0) return { meldung: '', geaendert: false };
     const lf = z.lf;
 
     const soll: TLast[] = [];
@@ -132,7 +133,7 @@ export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<string> 
     if (!z.neu) {
         const ist = vorhandene_lasten(lf);
         if (ist && signatur(ist) === signatur(soll)) {
-            return msg(str`Lastfall ${lf} „${tab.get_wert(lf, SP_BEZ)}“ enthält schon diese Ersatzkräfte.`);
+            return { meldung: msg(str`Lastfall ${lf} „${tab.get_wert(lf, SP_BEZ)}“ enthält schon diese Ersatzkräfte.`), geaendert: false };
         }
         lasten_entfernen(lf);
     }
@@ -151,7 +152,7 @@ export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<string> 
     find_max_Lastfall();
     find_maxValues_eloads();
     init_cad(2);
-    return msg(str`Lastfall ${lf} „${tab.get_wert(lf, SP_BEZ)}“ angelegt bzw. ersetzt (Lasten: ${soll.length}); für die Schnittgrößen statisch rechnen (Kombination nach EC 0, 6.12).`);
+    return { meldung: msg(str`Lastfall ${lf} „${tab.get_wert(lf, SP_BEZ)}“ mit den Ersatzkräften angelegt bzw. ersetzt (Lasten: ${soll.length}).`), geaendert: true };
 }
 
 /** Indizes in Hinweisen: „T_1“ → T<sub>1</sub> */

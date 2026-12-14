@@ -116,7 +116,7 @@ export function tabellenAnpassen() {
 export function tabs_sichtbarkeit() {
   //-------------------------------------------------------------------------------------------------------------
   // Übersicht bei vielen Optionen: nur zeigen, was zur gewählten Berechnung gehört
-  // - Tab Vorverformungen nur bei Theorie II. Ordnung (wie Tab Dynamik nur bei dynamischer Berechnung)
+  // - Tab Vorverformungen nur bei Theorie II. Ordnung (wie Tab Dynamik nur bei dynamisch bzw. statisch + Erdbeben)
   // - Bauablauf im Tab Kombinationen und „Zuwachs der Bauphase“ nur, wenn Bauzustände berücksichtigt werden
   const shadow = document.getElementById('id_haupt')?.shadowRoot;
   if (!shadow) return;
@@ -128,6 +128,18 @@ export function tabs_sichtbarkeit() {
   const block = shadow.getElementById('id_block_bauablauf');
   if (block) block.hidden = bau_modus === 0;
   shadow.getElementById('id_control_panel')?.toggleAttribute('ohne_bau', bau_modus === 0);
+
+  // Berechnungsart: Tab Dynamik bei dynamisch und statisch + Erdbeben,
+  // Zeitverlauf nur bei dynamisch, Antwortspektrum nur bei statisch + Erdbeben
+  const art = (shadow.getElementById('id_stadyn') as HTMLSelectElement | null)?.value ?? '0';
+  const tab_mass = shadow.getElementById('id_tab_mass') as SlSelect | null;
+  if (tab_mass) tab_mass.disabled = art === '0';
+  const btn_mass = shadow.getElementById('id_cad_knotenmasse_button') as HTMLButtonElement | null;
+  if (btn_mass) btn_mass.style.display = art === '0' ? 'none' : 'inline-block';
+  const b_zv = shadow.getElementById('id_block_zeitverlauf');
+  if (b_zv) b_zv.hidden = art !== '1';
+  const b_as = shadow.getElementById('id_block_antwortspektrum');
+  if (b_as) b_as.hidden = art !== '2';
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -637,21 +649,9 @@ export function berechnungsart_changed() {
   const shadow = document.getElementById('id_haupt')?.shadowRoot;
   if (shadow) {
     const sel = shadow.getElementById('id_stadyn') as HTMLSelectElement;
-    const id_mass = shadow.getElementById('id_tab_mass') as SlSelect;
-    const id_btn_mass = shadow.getElementById('id_cad_knotenmasse_button') as HTMLButtonElement;
-    //let ele = document.getElementById('id_dialog_knotenmasse') as drDialogKnotenmasse;
 
-    if (sel.value === '0') {
-      id_mass.disabled = true;
-      id_btn_mass.style.display = 'none';
-      set_stadyn(0);
-      //ele.set_system(0);
-    } else {
-      id_mass.disabled = false;
-      id_btn_mass.style.display = 'inline-block';
-      set_stadyn(1);
-      //ele.set_system(1);
-    }
+    set_stadyn(Number(sel.value));
+    tabs_sichtbarkeit();
     init_cad(2);
     berechnungErforderlich();
   }

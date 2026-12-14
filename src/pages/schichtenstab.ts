@@ -198,7 +198,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         super.initialisiereElementdaten(ielem)
         if (!this.isActive) return
         this.io = this.neqeG - this.anzahl_innere_fg()
-        this.nl = matprop_flag === 1 && stadyn === 0
+        this.nl = matprop_flag === 1 && stadyn !== 1
         this.KT = null
         // Eigengewicht aus der Bruttofläche am Anfang und Ende des Teilelements (Voute: trapezförmig)
         eload[ielem].pL = brutto_flaeche(this.sd, this.sd.xa) * this.wichte

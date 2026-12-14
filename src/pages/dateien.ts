@@ -323,7 +323,7 @@ export function read_daten(eingabedaten: string): boolean {
                 els.value = jobj.stadyn;
                 set_stadyn(Number(jobj.stadyn));
             }
-            if (jobj.stadyn === '1') {
+            if (jobj.stadyn === '1' || jobj.stadyn === '2') {
                 // Dynamik : tab clickbar machen
                 (shadow?.getElementById('id_tab_mass') as SlSelect).disabled = false;
                 (

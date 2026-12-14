@@ -5784,10 +5784,6 @@ The file is saved in the default download folder</target>
   <source>0,85 nur bei T_1 ≤ 2 T_C und mehr als zwei Geschossen</source>
   <target>0.85 only if T_1 ≤ 2 T_C and more than two storeys</target>
 </trans-unit>
-<trans-unit id="s9ebdebf2b85835e4">
-  <source>Den Lastfall E legt das Programm an (Kategorie AE); seine Lasten werden bei jeder Rechnung ersetzt. Kombinieren (EC 0, 6.12) und statisch rechnen machst du selbst.</source>
-  <target>The program creates load case E (category AE); its loads are replaced in every analysis. You do the combination (EC 0, 6.12) and the static analysis yourself.</target>
-</trans-unit>
 <trans-unit id="s109f589457783052">
   <source>Ersatzkraft x</source>
   <target>lateral force x</target>
@@ -5795,10 +5791,6 @@ The file is saved in the default download folder</target>
 <trans-unit id="se7f46a9b4d7676a3">
   <source>Lastfall <x id="0" equiv-text="${lf}"/> „<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>“ enthält schon diese Ersatzkräfte.</source>
   <target>Load case <x id="0" equiv-text="${lf}"/> “<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>” already contains these lateral forces.</target>
-</trans-unit>
-<trans-unit id="s25873514e9b7bfa5">
-  <source>Lastfall <x id="0" equiv-text="${lf}"/> „<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>“ angelegt bzw. ersetzt (Lasten: <x id="2" equiv-text="${soll.length}"/>); für die Schnittgrößen statisch rechnen (Kombination nach EC 0, 6.12).</source>
-  <target>Load case <x id="0" equiv-text="${lf}"/> “<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>” created or replaced (loads: <x id="2" equiv-text="${soll.length}"/>); for the internal forces run a static analysis (combination according to EC 0, 6.12).</target>
 </trans-unit>
 <trans-unit id="s026ffba9529f8772">
   <source>(von Hand)</source>
@@ -6060,10 +6052,6 @@ The file is saved in the default download folder</target>
   <source>Antwortspektrum: den Grundzustand <x id="0" equiv-text="${name}"/> gibt es nicht, gerechnet ohne Grundzustand</source>
   <target>Response spectrum: the base state <x id="0" equiv-text="${name}"/> does not exist, computed without base state</target>
 </trans-unit>
-<trans-unit id="s11f8474154be9603">
-  <source>Antwortspektrum: mit einem nichtlinearen Ausgangszustand des Zeitverlaufs geht kein Grundzustand, gerechnet ohne Grundzustand</source>
-  <target>Response spectrum: no base state is possible with a nonlinear initial state of the time history, computed without base state</target>
-</trans-unit>
 <trans-unit id="s780d8edf09f5ff5e">
   <source>Multimodales Antwortspektrumverfahren</source>
   <target>Modal response spectrum analysis</target>
@@ -6195,6 +6183,26 @@ The file is saved in the default download folder</target>
 <trans-unit id="s4a63fe1f9e26612f">
   <source>2 √u, Gewichtslasten in x (EN Gl. 4.9, NA.D.2)</source>
   <target>2 √u, gravity loads in x (EN Eq. 4.9, NA.D.2)</target>
+</trans-unit>
+<trans-unit id="s38b8c932c54be2f2">
+  <source>statisch + Erdbeben</source>
+  <target>static + earthquake</target>
+</trans-unit>
+<trans-unit id="s4a1b641e9476ae09">
+  <source>Lastfall <x id="0" equiv-text="${lf}"/> „<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>“ mit den Ersatzkräften angelegt bzw. ersetzt (Lasten: <x id="2" equiv-text="${soll.length}"/>).</source>
+  <target>Load case <x id="0" equiv-text="${lf}"/> “<x id="1" equiv-text="${tab.get_wert(lf, SP_BEZ)}"/>” created or replaced with the equivalent forces (loads: <x id="2" equiv-text="${soll.length}"/>).</target>
+</trans-unit>
+<trans-unit id="s7dd8870233ca4586">
+  <source>Antwortspektrum (multimodal)</source>
+  <target>Response spectrum (multimodal)</target>
+</trans-unit>
+<trans-unit id="sf8665e6acdd634fd">
+  <source>Antwortspektrum: einen Grundzustand gibt es nur bei Theorie I. Ordnung mit linearen Materialeigenschaften, gerechnet ohne Grundzustand</source>
+  <target>Response spectrum: a base state is only available with first-order theory and linear material properties; calculated without base state</target>
+</trans-unit>
+<trans-unit id="s28143888da0192e8">
+  <source>Den Lastfall E legt das Programm beim Schließen mit „ok“ an (Kategorie AE, ohne Masse); seine Lasten werden bei jeder Rechnung ersetzt und in derselben Rechnung statisch mitgerechnet. Die Kombination für die Erdbebensituation (EC 0, 6.12) legst du selbst an.</source>
+  <target>The program creates load case E when you close with “ok” (category AE, no mass); its loads are replaced in every calculation and included in the static analysis of the same calculation. You set up the combination for the seismic design situation (EC 0, 6.12) yourself.</target>
 </trans-unit>
 </body>
 </file>

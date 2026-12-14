@@ -2276,6 +2276,20 @@ for _m, _text, _soll, _tol, _f in (
          lambda z: float(zaehle(ek_abschnitt(z), 'Gl. NA.D.3 braucht') == 1 and not any(r.startswith('LFE1K') for r in z)))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
+# t54n: Berechnungsart „statisch + Erdbeben“ mit Th. II. O., Handrechnung in modelle.py
+_GZ = 'einen Grundzustand gibt es nur bei Theorie I. Ordnung'
+for _m, _text, _soll, _tol, _f in (
+        ('t54n_erdbeben_statisch_th2', 'Lastfall E angelegt (leerer Lastfall 2 bleibt): Px [kN]', 15.0, 1e-5, lambda z: lfe(z, 'LFE1K', '1', '2')),
+        ('t54n_erdbeben_statisch_th2', 'Kombination 1 = LF 1 + E nach Th. II. O.: M_Fuß [kNm]', -63.572, 0.011,
+         lambda z: wert(z[z.index('=====STATISCH====='):], 'Lagerreaktionen', '1', 3)),
+        ('t54n_erdbeben_statisch_th2', 'Kombination 1: Ax\' = −F_b [kN]', 15.0, 0.006,
+         lambda z: abs(wert(z[z.index('=====STATISCH====='):], 'Lagerreaktionen', '1', 1))),
+        ('t54n_erdbeben_statisch_th2', 'Hinweis: Grundzustand nur Th. I. O. linear', 1.0, 0.0, lambda z: float(any(_GZ in r for r in z))),
+        ('t54n_erdbeben_statisch_th2', 'multimodal ohne Grundzustand, Ma = 15 · 4 [kNm]', 60.0, 1e-5,
+         lambda z: mm(z, 'MMS', '1', 2) if 'MMSTATIK\t-' in z else float('nan')),
+        ('t54n_erdbeben_statisch_th2', 'zweite Rechnung: „enthält schon“', 1.0, 0.0, lambda z: float('LFE2MELDUNG\t1' in z))):
+    PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
+
 # t54g–j: multimodales Antwortspektrumverfahren (Schritt 3), Nachrechnung mit 2 Freiheitsgraden in modelle.py
 def mm(zeilen, tag, schluessel, spalte):
     """Wert der Zeile tag (MMF/MMK/MML/MMS) mit dem ersten Feld schluessel, Spalte 0-basiert nach dem Schlüssel;
