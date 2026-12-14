@@ -407,6 +407,16 @@ Knicken</a></li>
 <li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.11</span> Bettung, Kriechen und
 Grenzen</a></li>
 </ul></li>
+<li><a href="#dynamik-antwortspektrum" id="toc-dynamik-antwortspektrum"><span class="toc-section-number">21</span> Dynamik: Antwortspektrum</a>
+<ul>
+<li><a href="#grundgedanke-3" id="toc-grundgedanke-3"><span class="toc-section-number">21.1</span> Grundgedanke</a></li>
+<li><a href="#das-bemessungsspektrum" id="toc-das-bemessungsspektrum"><span class="toc-section-number">21.2</span> Das Bemessungsspektrum</a></li>
+<li><a href="#spektren-in-d2beam" id="toc-spektren-in-d2beam"><span class="toc-section-number">21.3</span> Spektren in d2beam</a></li>
+<li><a href="#ersatzkraftverfahren" id="toc-ersatzkraftverfahren"><span class="toc-section-number">21.4</span> Ersatzkraftverfahren</a></li>
+<li><a href="#multimodales-antwortspektrumverfahren" id="toc-multimodales-antwortspektrumverfahren"><span class="toc-section-number">21.5</span> Multimodales
+Antwortspektrumverfahren</a></li>
+<li><a href="#grenzen" id="toc-grenzen"><span class="toc-section-number">21.6</span> Grenzen</a></li>
+</ul></li>
 <li><a href="#anhang-a-nachrechnung-mit-sympy" id="toc-anhang-a-nachrechnung-mit-sympy">Anhang A: Nachrechnung mit
 SymPy</a></li>
 <li><a href="#literatur" id="toc-literatur">Literatur</a></li>
@@ -5672,17 +5682,12 @@ jeder Eigenform aus. Daran lässt sich ablesen, wie viele Eigenformen für
 eine Erdbebenberechnung nötig sind (Summe der effektiven Massen
 mindestens 90 % der Gesamtmasse). Die Formeln und die
 Zeitverlaufsberechnung stehen in Kapitel 16.</p>
-<p>Noch nicht eingebaut sind</p>
-<ul>
-<li>das <strong>Antwortspektrenverfahren:</strong> maximale modale
-Antworten aus einem Bemessungsspektrum
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_d(T_j)</annotation></semantics></math>,
-Überlagerung mit SRSS oder CQC,</li>
-<li>der <strong>Einfluss der Normalkraft auf die
+<p>Das <strong>Antwortspektrumverfahren</strong> (Ersatzkraftverfahren
+und multimodal mit SRSS oder CQC) beschreibt Kapitel 21. Noch nicht
+eingebaut ist der <strong>Einfluss der Normalkraft auf die
 Eigenfrequenzen</strong> mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>
-(Kapitel 12).</li>
-</ul>
+(Kapitel 12).</p>
 <h1 data-number="14" id="nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="header-section-number">14</span> Nichtlineare Berechnung: Stäbe
 nur für Zug oder nur für Druck</h1>
 <h2 data-number="14.1" id="anwendungsbereich"><span class="header-section-number">14.1</span> Anwendungsbereich</h2>
@@ -8835,6 +8840,723 @@ Hauptspannungen sind nur eine Anzeige,</li>
 <li>Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab
 ihrem Anfang sofort mit voller Fläche.</li>
 </ul>
+<h1 data-number="21" id="dynamik-antwortspektrum"><span class="header-section-number">21</span> Dynamik: Antwortspektrum</h1>
+<h2 data-number="21.1" id="grundgedanke-3"><span class="header-section-number">21.1</span> Grundgedanke</h2>
+<p>Ein Zeitverlauf (Kapitel 16) braucht eine Aufzeichnung der
+Bodenbeschleunigung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a_g(t)</annotation></semantics></math>
+und liefert die Antwort zu jedem Zeitpunkt. Für die Bemessung genügen
+meist die <strong>größten</strong> Werte. Das
+<strong>Antwortspektrum</strong> gibt sie für einen Einmassenschwinger
+an: Für jede Periode
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+und einen Dämpfungsgrad (in den Normen 5 %) ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_e(T)</annotation></semantics></math>
+die größte (Pseudo-)Beschleunigung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>⋅</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false" form="prefix">|</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">\omega^2\cdot\max|q(t)|</annotation></semantics></math>
+eines Einmassenschwingers mit dieser Periode unter dem Erdbeben des
+Standorts. Die Normen geben geglättete Spektren an, die viele
+Aufzeichnungen einhüllen.</p>
+<p>Das <strong>Bemessungsspektrum</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_d(T)</annotation></semantics></math>
+ist das elastische Spektrum geteilt durch den
+<strong>Verhaltensbeiwert</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.
+Er berücksichtigt pauschal, dass ein duktiles Tragwerk Energie durch
+plastische Verformungen abbaut und deshalb kleinere Kräfte aufnehmen
+muss als ein elastisch bleibendes.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q = 1</annotation></semantics></math>
+bedeutet elastisches Verhalten. Welches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+zulässig ist, regeln die Abschnitte 5 bis 9 der EN 1998-1 [19] für die
+Bauarten.</p>
+<p>d2beam bietet zwei Verfahren an (Tab Dynamik, Knopf „Antwortspektrum
+bearbeiten“):</p>
+<ul>
+<li>das <strong>Ersatzkraftverfahren</strong> (vereinfachtes
+Antwortspektrumverfahren, EN 1998-1, 4.3.3.2, auch nach Anhang NA.D des
+deutschen Nationalen Anhangs). Es legt einen Lastfall E mit statischen
+Ersatzkräften an, den du wie jeden anderen Lastfall kombinierst und
+statisch rechnest;</li>
+<li>das <strong>multimodale Antwortspektrumverfahren</strong> (EN
+1998-1, 4.3.3.3). Es überlagert die größten Antworten aller Eigenformen
+mit SRSS oder CQC und gibt die Ergebnisse als
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">\pm E</annotation></semantics></math>
+um einen statischen Grundzustand aus.</li>
+</ul>
+<p>Beide wirken in
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-Richtung</strong>,
+also horizontal in der Ebene des Tragwerks. Das vertikale Spektrum wird
+nur angezeigt. Grundlage sind die Eigenformen aus Kapitel 13; die Massen
+setzen sich aus der Wichte der Querschnitte, den Knotenmassen und den
+Massen aus Lasten zusammen (Abschnitt 13.5).</p>
+<h2 data-number="21.2" id="das-bemessungsspektrum"><span class="header-section-number">21.2</span> Das Bemessungsspektrum</h2>
+<p>Alle Normspektren in d2beam haben dieselbe Form aus vier Ästen (EN
+1998-1, Gl. 3.13 bis 3.16):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mi>a</mi><mo>⋅</mo><mi>S</mi><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><mstyle displaystyle="true"><mfrac><mi>T</mi><msub><mi>T</mi><mi>B</mi></msub></mfrac></mstyle><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="true"><mfrac><msub><mi>β</mi><mn>0</mn></msub><mi>q</mi></mfrac></mstyle><mo>−</mo><msub><mi>a</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>≤</mo><mi>T</mi><mo>≤</mo><msub><mi>T</mi><mi>B</mi></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>a</mi><mo>⋅</mo><mi>S</mi><mo>⋅</mo><mstyle displaystyle="true"><mfrac><msub><mi>β</mi><mn>0</mn></msub><mi>q</mi></mfrac></mstyle></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>T</mi><mi>B</mi></msub><mo>≤</mo><mi>T</mi><mo>≤</mo><msub><mi>T</mi><mi>C</mi></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>max</mi><mo>⁡</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>⋅</mo><mi>S</mi><mo>⋅</mo><mstyle displaystyle="true"><mfrac><msub><mi>β</mi><mn>0</mn></msub><mi>q</mi></mfrac></mstyle><mo>⋅</mo><mstyle displaystyle="true"><mfrac><msub><mi>T</mi><mi>C</mi></msub><mi>T</mi></mfrac></mstyle><mo>;</mo><mspace width="0.222em"></mspace><mi>β</mi><mo>⋅</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>T</mi><mi>C</mi></msub><mo>≤</mo><mi>T</mi><mo>≤</mo><msub><mi>T</mi><mi>D</mi></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>max</mi><mo>⁡</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>⋅</mo><mi>S</mi><mo>⋅</mo><mstyle displaystyle="true"><mfrac><msub><mi>β</mi><mn>0</mn></msub><mi>q</mi></mfrac></mstyle><mo>⋅</mo><mstyle displaystyle="true"><mfrac><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>⋅</mo><msub><mi>T</mi><mi>D</mi></msub></mrow><msup><mi>T</mi><mn>2</mn></msup></mfrac></mstyle><mo>;</mo><mspace width="0.222em"></mspace><mi>β</mi><mo>⋅</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>T</mi><mi>D</mi></msub><mo>≤</mo><mi>T</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+S_d(T) = \begin{cases}
+a\cdot S\cdot\left[a_0 + \dfrac{T}{T_B}\cdot\left(\dfrac{\beta_0}{q} - a_0\right)\right] &amp; 0 \le T \le T_B \\[2ex]
+a\cdot S\cdot\dfrac{\beta_0}{q} &amp; T_B \le T \le T_C \\[2ex]
+\max\left(a\cdot S\cdot\dfrac{\beta_0}{q}\cdot\dfrac{T_C}{T};\ \beta\cdot a\right) &amp; T_C \le T \le T_D \\[2ex]
+\max\left(a\cdot S\cdot\dfrac{\beta_0}{q}\cdot\dfrac{T_C\cdot T_D}{T^2};\ \beta\cdot a\right) &amp; T_D \le T
+\end{cases}
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>:
+Bemessungswert der Bodenbeschleunigung,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msub><mi>γ</mi><mi>I</mi></msub><mo>⋅</mo><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub></mrow><annotation encoding="application/x-tex">a = \gamma_I\cdot a_{gR}</annotation></semantics></math>
+mit der Referenz-Bodenbeschleunigung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">a_{gR}</annotation></semantics></math>
+des Standorts und dem <strong>Bedeutungsbeiwert</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>I</mi></msub><annotation encoding="application/x-tex">\gamma_I</annotation></semantics></math>
+(0,8 / 1,0 / 1,2 / 1,4 für die Kategorien I bis IV);</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>:
+Bodenparameter (Verstärkung durch den Baugrund);</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub><annotation encoding="application/x-tex">T_B</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>D</mi></msub><annotation encoding="application/x-tex">T_D</annotation></semantics></math>:
+Kontrollperioden. Zwischen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub><annotation encoding="application/x-tex">T_B</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>
+liegt das <strong>Plateau</strong>, dahinter fällt das Spektrum mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">1/T</annotation></semantics></math>
+(konstante Geschwindigkeit) und ab
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>D</mi></msub><annotation encoding="application/x-tex">T_D</annotation></semantics></math>
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msup><mi>T</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1/T^2</annotation></semantics></math>
+(konstante Verschiebung);</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\beta_0 = 2{,}5</annotation></semantics></math>:
+Überhöhung des Plateaus gegenüber der Bodenbeschleunigung;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>0</mn></msub><annotation encoding="application/x-tex">a_0</annotation></semantics></math>:
+Beginn des ersten Astes. Die EN hat
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">a_0 = 2/3</annotation></semantics></math>,
+DIN 4149 und DIN EN 1998-1/NA:2011 haben
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a_0 = 1</annotation></semantics></math>;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>:
+Untergrenze (EN-Empfehlung 0,2; in Deutschland
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta = 0</annotation></semantics></math>,
+keine Untergrenze).</li>
+</ul>
+<p>Bild 21.1 zeigt das Spektrum für einen Standort mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>99</mn></mrow><annotation encoding="application/x-tex">S_{aP,R} = 0{,}99</annotation></semantics></math>
+m/s² auf dem Untergrund C-S. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 1{,}5</annotation></semantics></math>
+sinkt das Plateau von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>287</mn></mrow><annotation encoding="application/x-tex">1{,}287</annotation></semantics></math>
+auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>858</mn></mrow><annotation encoding="application/x-tex">0{,}858</annotation></semantics></math>
+m/s². Der erste Ast beginnt bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mn>3</mn><mo>⋅</mo><msub><mi>a</mi><mi>g</mi></msub><mo>⋅</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">2/3\cdot a_g\cdot S</annotation></semantics></math>;
+bei sehr steifen Tragwerken
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T \to 0</annotation></semantics></math>)
+bewegt sich das Tragwerk wie der Boden.</p>
+<figure>
+<img role="img" aria-label="Bild 21.1: Elastisches Spektrum und Bemessungsspektrum nach DIN EN 1998-1/NA:2021-07" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4ODAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgODgwIDM2MCI+CjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IndoaXRlIi8+CjxsaW5lIHgxPSI5MC4wIiB5MT0iMjkwLjAiIHgyPSI4MDEuMCIgeTI9IjI5MC4wIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8cG9seWdvbiBwb2ludHM9IjgxMC4wLDI5MC4wIDgwMS4wLDI4Ni4yIDgwMS4wLDI5My44IiBmaWxsPSIjMDAwMDAwIi8+CjxsaW5lIHgxPSI5MC4wIiB5MT0iMjkwLjAiIHgyPSI5MC4wIiB5Mj0iNDQuMCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBvbHlnb24gcG9pbnRzPSI5MC4wLDM1LjAgODYuMiw0NC4wIDkzLjgsNDQuMCIgZmlsbD0iIzAwMDAwMCIvPgo8dGV4dCB4PSI4MDguMCIgeT0iMzE0LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC13ZWlnaHQ9Im5vcm1hbCIgZm9udC1zdHlsZT0iaXRhbGljIj48L3RleHQ+Cjx0ZXh0IHg9IjgwLjAiIHk9IjQzLjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC13ZWlnaHQ9Im5vcm1hbCIgZm9udC1zdHlsZT0iaXRhbGljIj48L3RleHQ+Cjx0ZXh0IHg9IjgyNS4wIiB5PSIyOTYuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiIGZvbnQtc3R5bGU9Iml0YWxpYyI+VCBbc108L3RleHQ+Cjx0ZXh0IHg9Ijk4LjAiIHk9IjUwLjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIiBmb250LXN0eWxlPSJpdGFsaWMiPlM8dHNwYW4gZHk9IjQiIGZvbnQtc2l6ZT0iMTEiPmQ8L3RzcGFuPjx0c3BhbiBkeT0iLTQiPuKAijwvdHNwYW4+IFttL3PCsl08L3RleHQ+CjxwYXRoIGQ9Ik0gOTAuMCAyMDIuNSBMIDkxLjIgMTk1LjkgTCA5Mi4zIDE4OS40IEwgOTMuNSAxODIuOCBMIDk0LjYgMTc2LjIgTCA5NS44IDE2OS43IEwgOTYuOSAxNjMuMSBMIDk4LjAgMTU2LjUgTCA5OS4yIDE1MC4wIEwgMTAwLjMgMTQzLjQgTCAxMDEuNSAxMzYuOCBMIDEwMi43IDEzMC4zIEwgMTAzLjggMTIzLjcgTCAxMDUuMCAxMTcuMiBMIDEwNi4xIDExMC42IEwgMTA3LjIgMTA0LjAgTCAxMDguNCA5Ny41IEwgMTA5LjUgOTAuOSBMIDExMC43IDg0LjMgTCAxMTEuOCA3Ny44IEwgMTEzLjAgNzEuMiBMIDExNC4yIDcxLjIgTCAxMTUuMyA3MS4yIEwgMTE2LjUgNzEuMiBMIDExNy42IDcxLjIgTCAxMTguOCA3MS4yIEwgMTE5LjkgNzEuMiBMIDEyMS4wIDcxLjIgTCAxMjIuMiA3MS4yIEwgMTIzLjMgNzEuMiBMIDEyNC41IDcxLjIgTCAxMjUuNyA3MS4yIEwgMTI2LjggNzEuMiBMIDEyOC4wIDcxLjIgTCAxMjkuMSA3MS4yIEwgMTMwLjIgNzEuMiBMIDEzMS40IDcxLjIgTCAxMzIuNiA3MS4yIEwgMTMzLjcgNzEuMiBMIDEzNC44IDcxLjIgTCAxMzYuMCA3MS4yIEwgMTM3LjIgNzEuMiBMIDEzOC4zIDcxLjIgTCAxMzkuNCA3MS4yIEwgMTQwLjYgNzEuMiBMIDE0MS44IDcxLjIgTCAxNDIuOSA3MS4yIEwgMTQ0LjEgNzEuMiBMIDE0NS4yIDcxLjIgTCAxNDYuMyA3MS4yIEwgMTQ3LjUgNzEuMiBMIDE0OC43IDcxLjIgTCAxNDkuOCA3MS4yIEwgMTUwLjkgNzEuMiBMIDE1Mi4xIDcxLjIgTCAxNTMuMiA3MS4yIEwgMTU0LjQgNzEuMiBMIDE1NS42IDcxLjIgTCAxNTYuNyA3MS4yIEwgMTU3LjggNzEuMiBMIDE1OS4wIDcxLjIgTCAxNjAuMSA3MS4yIEwgMTYxLjMgNzEuMiBMIDE2Mi40IDcxLjIgTCAxNjMuNiA3MS4yIEwgMTY0LjggNzEuMiBMIDE2NS45IDcxLjIgTCAxNjcuMSA3MS4yIEwgMTY4LjIgNzEuMiBMIDE2OS4zIDcxLjIgTCAxNzAuNSA3MS4yIEwgMTcxLjYgNzEuMiBMIDE3Mi44IDcxLjIgTCAxNzMuOSA3MS4yIEwgMTc1LjEgNzEuMiBMIDE3Ni4yIDcxLjIgTCAxNzcuNCA3MS4yIEwgMTc4LjYgNzEuMiBMIDE3OS43IDcxLjIgTCAxODAuOSA3MS4yIEwgMTgyLjAgNzEuMiBMIDE4My4yIDcxLjIgTCAxODQuMyA3MS4yIEwgMTg1LjQgNzEuMiBMIDE4Ni42IDcxLjIgTCAxODcuOCA3MS4yIEwgMTg4LjkgNzEuMiBMIDE5MC4xIDcxLjIgTCAxOTEuMiA3MS4yIEwgMTkyLjQgNzEuMiBMIDE5My41IDcxLjIgTCAxOTQuNyA3MS4yIEwgMTk1LjggNzEuMiBMIDE5Ni45IDcxLjIgTCAxOTguMSA3MS4yIEwgMTk5LjIgNzEuMiBMIDIwMC40IDcxLjIgTCAyMDEuNiA3MS4yIEwgMjAyLjcgNzEuMiBMIDIwMy44IDcxLjIgTCAyMDUuMCA3MS4yIEwgMjA2LjIgNzMuNCBMIDIwNy4zIDc1LjUgTCAyMDguNCA3Ny42IEwgMjA5LjYgNzkuNiBMIDIxMC44IDgxLjYgTCAyMTEuOSA4My42IEwgMjEzLjEgODUuNSBMIDIxNC4yIDg3LjQgTCAyMTUuNCA4OS4zIEwgMjE2LjUgOTEuMSBMIDIxNy43IDkyLjkgTCAyMTguOCA5NC43IEwgMjE5LjkgOTYuNCBMIDIyMS4xIDk4LjEgTCAyMjIuMiA5OS43IEwgMjIzLjQgMTAxLjQgTCAyMjQuNSAxMDMuMCBMIDIyNS43IDEwNC42IEwgMjI2LjggMTA2LjEgTCAyMjguMCAxMDcuNyBMIDIyOS4yIDEwOS4yIEwgMjMwLjMgMTEwLjcgTCAyMzEuNCAxMTIuMSBMIDIzMi42IDExMy42IEwgMjMzLjggMTE1LjAgTCAyMzQuOSAxMTYuNCBMIDIzNi4xIDExNy43IEwgMjM3LjIgMTE5LjEgTCAyMzguMyAxMjAuNCBMIDIzOS41IDEyMS43IEwgMjQwLjcgMTIzLjAgTCAyNDEuOCAxMjQuMiBMIDI0My4wIDEyNS41IEwgMjQ0LjEgMTI2LjcgTCAyNDUuMiAxMjcuOSBMIDI0Ni40IDEyOS4xIEwgMjQ3LjYgMTMwLjMgTCAyNDguNyAxMzEuNSBMIDI0OS44IDEzMi42IEwgMjUxLjAgMTMzLjcgTCAyNTIuMSAxMzQuOCBMIDI1My4zIDEzNS45IEwgMjU0LjQgMTM3LjAgTCAyNTUuNiAxMzguMSBMIDI1Ni44IDEzOS4xIEwgMjU3LjkgMTQwLjEgTCAyNTkuMCAxNDEuMiBMIDI2MC4yIDE0Mi4yIEwgMjYxLjQgMTQzLjIgTCAyNjIuNSAxNDQuMSBMIDI2My42IDE0NS4xIEwgMjY0LjggMTQ2LjEgTCAyNjYuMCAxNDcuMCBMIDI2Ny4xIDE0Ny45IEwgMjY4LjIgMTQ4LjggTCAyNjkuNCAxNDkuOCBMIDI3MC42IDE1MC42IEwgMjcxLjcgMTUxLjUgTCAyNzIuOSAxNTIuNCBMIDI3NC4wIDE1My4zIEwgMjc1LjEgMTU0LjEgTCAyNzYuMyAxNTQuOSBMIDI3Ny40IDE1NS44IEwgMjc4LjYgMTU2LjYgTCAyNzkuOCAxNTcuNCBMIDI4MC45IDE1OC4yIEwgMjgyLjAgMTU5LjAgTCAyODMuMiAxNTkuOCBMIDI4NC40IDE2MC41IEwgMjg1LjUgMTYxLjMgTCAyODYuNiAxNjIuMSBMIDI4Ny44IDE2Mi44IEwgMjg4LjkgMTYzLjUgTCAyOTAuMSAxNjQuMyBMIDI5MS4yIDE2NS4wIEwgMjkyLjQgMTY1LjcgTCAyOTMuNiAxNjYuNCBMIDI5NC43IDE2Ny4xIEwgMjk1LjkgMTY3LjggTCAyOTcuMCAxNjguNCBMIDI5OC4xIDE2OS4xIEwgMjk5LjMgMTY5LjggTCAzMDAuNSAxNzAuNCBMIDMwMS42IDE3MS4xIEwgMzAyLjggMTcxLjcgTCAzMDMuOSAxNzIuNCBMIDMwNS4xIDE3My4wIEwgMzA2LjIgMTczLjYgTCAzMDcuNCAxNzQuMiBMIDMwOC41IDE3NC44IEwgMzA5LjYgMTc1LjUgTCAzMTAuOCAxNzYuMCBMIDMxMS45IDE3Ni42IEwgMzEzLjEgMTc3LjIgTCAzMTQuMiAxNzcuOCBMIDMxNS40IDE3OC40IEwgMzE2LjUgMTc4LjkgTCAzMTcuNyAxNzkuNSBMIDMxOC45IDE4MC4xIEwgMzIwLjAgMTgwLjYgTCAzMjEuMSAxODEuMSBMIDMyMi4zIDE4MS43IEwgMzIzLjQgMTgyLjIgTCAzMjQuNiAxODIuOCBMIDMyNS44IDE4My4zIEwgMzI2LjkgMTgzLjggTCAzMjguMCAxODQuMyBMIDMyOS4yIDE4NC44IEwgMzMwLjQgMTg1LjMgTCAzMzEuNSAxODUuOCBMIDMzMi42IDE4Ni4zIEwgMzMzLjggMTg2LjggTCAzMzQuOSAxODcuMyBMIDMzNi4xIDE4Ny44IEwgMzM3LjIgMTg4LjIgTCAzMzguNCAxODguNyBMIDMzOS41IDE4OS4yIEwgMzQwLjcgMTg5LjYgTCAzNDEuOSAxOTAuMSBMIDM0My4wIDE5MC42IEwgMzQ0LjEgMTkxLjAgTCAzNDUuMyAxOTEuNCBMIDM0Ni40IDE5MS45IEwgMzQ3LjYgMTkyLjMgTCAzNDguOCAxOTIuOCBMIDM0OS45IDE5My4yIEwgMzUxLjEgMTkzLjYgTCAzNTIuMiAxOTQuMCBMIDM1My40IDE5NC41IEwgMzU0LjUgMTk0LjkgTCAzNTUuNyAxOTUuMyBMIDM1Ni44IDE5NS43IEwgMzU3LjkgMTk2LjEgTCAzNTkuMSAxOTYuNSBMIDM2MC4yIDE5Ni45IEwgMzYxLjQgMTk3LjMgTCAzNjIuNiAxOTcuNyBMIDM2My43IDE5OC4xIEwgMzY0LjkgMTk4LjUgTCAzNjYuMCAxOTguOCBMIDM2Ny4yIDE5OS4yIEwgMzY4LjMgMTk5LjYgTCAzNjkuNSAyMDAuMCBMIDM3MC42IDIwMC4zIEwgMzcxLjggMjAwLjcgTCAzNzIuOSAyMDEuMSBMIDM3NC4xIDIwMS40IEwgMzc1LjIgMjAxLjggTCAzNzYuNCAyMDIuMSBMIDM3Ny41IDIwMi41IEwgMzc4LjYgMjAyLjggTCAzNzkuOCAyMDMuMiBMIDM4MC45IDIwMy41IEwgMzgyLjEgMjAzLjkgTCAzODMuMiAyMDQuMiBMIDM4NC40IDIwNC41IEwgMzg1LjUgMjA0LjkgTCAzODYuNyAyMDUuMiBMIDM4Ny44IDIwNS41IEwgMzg5LjAgMjA1LjggTCAzOTAuMSAyMDYuMiBMIDM5MS4zIDIwNi41IEwgMzkyLjQgMjA2LjggTCAzOTMuNiAyMDcuMSBMIDM5NC44IDIwNy40IEwgMzk1LjkgMjA3LjcgTCAzOTcuMSAyMDguMSBMIDM5OC4yIDIwOC40IEwgMzk5LjMgMjA4LjcgTCA0MDAuNSAyMDkuMCBMIDQwMS42IDIwOS4zIEwgNDAyLjggMjA5LjYgTCA0MDMuOSAyMDkuOSBMIDQwNS4xIDIxMC4xIEwgNDA2LjIgMjEwLjQgTCA0MDcuNCAyMTAuNyBMIDQwOC42IDIxMS4wIEwgNDA5LjcgMjExLjMgTCA0MTAuOSAyMTEuNiBMIDQxMi4wIDIxMS45IEwgNDEzLjIgMjEyLjEgTCA0MTQuMyAyMTIuNCBMIDQxNS40IDIxMi43IEwgNDE2LjYgMjEzLjAgTCA0MTcuOCAyMTMuMiBMIDQxOC45IDIxMy41IEwgNDIwLjEgMjEzLjggTCA0MjEuMiAyMTQuMCBMIDQyMi40IDIxNC4zIEwgNDIzLjUgMjE0LjYgTCA0MjQuNyAyMTQuOCBMIDQyNS44IDIxNS4xIEwgNDI3LjAgMjE1LjMgTCA0MjguMSAyMTUuNiBMIDQyOS4yIDIxNS44IEwgNDMwLjQgMjE2LjEgTCA0MzEuNiAyMTYuMyBMIDQzMi43IDIxNi42IEwgNDMzLjkgMjE2LjggTCA0MzUuMCAyMTcuMSBMIDQzNi4xIDIxNy4zIEwgNDM3LjMgMjE3LjYgTCA0MzguNCAyMTcuOCBMIDQzOS42IDIxOC4wIEwgNDQwLjggMjE4LjMgTCA0NDEuOSAyMTguNSBMIDQ0My4wIDIxOC43IEwgNDQ0LjIgMjE5LjAgTCA0NDUuMyAyMTkuMiBMIDQ0Ni41IDIxOS40IEwgNDQ3LjYgMjE5LjYgTCA0NDguOCAyMTkuOSBMIDQ0OS45IDIyMC4xIEwgNDUxLjEgMjIwLjMgTCA0NTIuMiAyMjAuNSBMIDQ1My40IDIyMC44IEwgNDU0LjYgMjIxLjAgTCA0NTUuNyAyMjEuMiBMIDQ1Ni44IDIyMS40IEwgNDU4LjAgMjIxLjYgTCA0NTkuMSAyMjEuOCBMIDQ2MC4zIDIyMi4xIEwgNDYxLjQgMjIyLjMgTCA0NjIuNiAyMjIuNSBMIDQ2My44IDIyMi43IEwgNDY0LjkgMjIyLjkgTCA0NjYuMSAyMjMuMSBMIDQ2Ny4yIDIyMy4zIEwgNDY4LjQgMjIzLjUgTCA0NjkuNSAyMjMuNyBMIDQ3MC43IDIyMy45IEwgNDcxLjggMjI0LjEgTCA0NzIuOSAyMjQuMyBMIDQ3NC4xIDIyNC41IEwgNDc1LjIgMjI0LjcgTCA0NzYuNCAyMjQuOSBMIDQ3Ny42IDIyNS4xIEwgNDc4LjcgMjI1LjMgTCA0NzkuOSAyMjUuNSBMIDQ4MS4wIDIyNS42IEwgNDgyLjIgMjI1LjggTCA0ODMuMyAyMjYuMCBMIDQ4NC41IDIyNi4yIEwgNDg1LjYgMjI2LjQgTCA0ODYuOCAyMjYuNiBMIDQ4Ny45IDIyNi44IEwgNDg5LjEgMjI2LjkgTCA0OTAuMiAyMjcuMSBMIDQ5MS40IDIyNy4zIEwgNDkyLjUgMjI3LjUgTCA0OTMuNiAyMjcuNyBMIDQ5NC44IDIyNy44IEwgNDk1LjkgMjI4LjAgTCA0OTcuMSAyMjguMiBMIDQ5OC4yIDIyOC40IEwgNDk5LjQgMjI4LjUgTCA1MDAuNSAyMjguNyBMIDUwMS43IDIyOC45IEwgNTAyLjggMjI5LjEgTCA1MDQuMCAyMjkuMiBMIDUwNS4xIDIyOS40IEwgNTA2LjMgMjI5LjYgTCA1MDcuNCAyMjkuNyBMIDUwOC42IDIyOS45IEwgNTA5LjggMjMwLjEgTCA1MTAuOSAyMzAuMiBMIDUxMi4wIDIzMC40IEwgNTEzLjIgMjMwLjUgTCA1MTQuMyAyMzAuNyBMIDUxNS41IDIzMC45IEwgNTE2LjYgMjMxLjAgTCA1MTcuOCAyMzEuMiBMIDUxOS4wIDIzMS4zIEwgNTIwLjEgMjMxLjUgTCA1MjEuMiAyMzEuNyBMIDUyMi40IDIzMS44IEwgNTIzLjUgMjMyLjAgTCA1MjQuNyAyMzIuMSBMIDUyNS45IDIzMi4zIEwgNTI3LjAgMjMyLjQgTCA1MjguMiAyMzIuNiBMIDUyOS4zIDIzMi43IEwgNTMwLjUgMjMyLjkgTCA1MzEuNiAyMzMuMCBMIDUzMi44IDIzMy4yIEwgNTMzLjkgMjMzLjMgTCA1MzUuMCAyMzMuNSBMIDUzNi4yIDIzMy42IEwgNTM3LjQgMjMzLjggTCA1MzguNSAyMzMuOSBMIDUzOS43IDIzNC4wIEwgNTQwLjggMjM0LjIgTCA1NDIuMCAyMzQuMyBMIDU0My4xIDIzNC41IEwgNTQ0LjIgMjM0LjYgTCA1NDUuNCAyMzQuOCBMIDU0Ni41IDIzNC45IEwgNTQ3LjcgMjM1LjAgTCA1NDguOSAyMzUuMiBMIDU1MC4wIDIzNS4zIEwgNTUxLjEgMjM1LjYgTCA1NTIuMyAyMzUuOCBMIDU1My41IDIzNi4xIEwgNTU0LjYgMjM2LjQgTCA1NTUuOCAyMzYuNiBMIDU1Ni45IDIzNi45IEwgNTU4LjAgMjM3LjIgTCA1NTkuMiAyMzcuNCBMIDU2MC4zIDIzNy43IEwgNTYxLjUgMjM3LjkgTCA1NjIuNyAyMzguMiBMIDU2My44IDIzOC40IEwgNTY1LjAgMjM4LjcgTCA1NjYuMSAyMzguOSBMIDU2Ny4yIDIzOS4yIEwgNTY4LjQgMjM5LjQgTCA1NjkuNSAyMzkuNyBMIDU3MC43IDIzOS45IEwgNTcxLjkgMjQwLjIgTCA1NzMuMCAyNDAuNCBMIDU3NC4xIDI0MC42IEwgNTc1LjMgMjQwLjkgTCA1NzYuNSAyNDEuMSBMIDU3Ny42IDI0MS4zIEwgNTc4LjggMjQxLjUgTCA1NzkuOSAyNDEuOCBMIDU4MS4wIDI0Mi4wIEwgNTgyLjIgMjQyLjIgTCA1ODMuNCAyNDIuNCBMIDU4NC41IDI0Mi43IEwgNTg1LjYgMjQyLjkgTCA1ODYuOCAyNDMuMSBMIDU4OC4wIDI0My4zIEwgNTg5LjEgMjQzLjUgTCA1OTAuMiAyNDMuOCBMIDU5MS40IDI0NC4wIEwgNTkyLjUgMjQ0LjIgTCA1OTMuNyAyNDQuNCBMIDU5NC44IDI0NC42IEwgNTk2LjAgMjQ0LjggTCA1OTcuMiAyNDUuMCBMIDU5OC4zIDI0NS4yIEwgNTk5LjUgMjQ1LjQgTCA2MDAuNiAyNDUuNiBMIDYwMS44IDI0NS44IEwgNjAyLjkgMjQ2LjAgTCA2MDQuMCAyNDYuMiBMIDYwNS4yIDI0Ni40IEwgNjA2LjQgMjQ2LjYgTCA2MDcuNSAyNDYuOCBMIDYwOC42IDI0Ny4wIEwgNjA5LjggMjQ3LjIgTCA2MTEuMCAyNDcuNCBMIDYxMi4xIDI0Ny41IEwgNjEzLjIgMjQ3LjcgTCA2MTQuNCAyNDcuOSBMIDYxNS42IDI0OC4xIEwgNjE2LjcgMjQ4LjMgTCA2MTcuOSAyNDguNSBMIDYxOS4wIDI0OC42IEwgNjIwLjIgMjQ4LjggTCA2MjEuMyAyNDkuMCBMIDYyMi40IDI0OS4yIEwgNjIzLjYgMjQ5LjQgTCA2MjQuOCAyNDkuNSBMIDYyNS45IDI0OS43IEwgNjI3LjAgMjQ5LjkgTCA2MjguMiAyNTAuMCBMIDYyOS40IDI1MC4yIEwgNjMwLjUgMjUwLjQgTCA2MzEuNiAyNTAuNiBMIDYzMi44IDI1MC43IEwgNjM0LjAgMjUwLjkgTCA2MzUuMSAyNTEuMCBMIDYzNi4yIDI1MS4yIEwgNjM3LjQgMjUxLjQgTCA2MzguNSAyNTEuNSBMIDYzOS43IDI1MS43IEwgNjQwLjkgMjUxLjkgTCA2NDIuMCAyNTIuMCBMIDY0My4xIDI1Mi4yIEwgNjQ0LjMgMjUyLjMgTCA2NDUuNSAyNTIuNSBMIDY0Ni42IDI1Mi42IEwgNjQ3LjggMjUyLjggTCA2NDguOSAyNTIuOSBMIDY1MC4xIDI1My4xIEwgNjUxLjIgMjUzLjMgTCA2NTIuMyAyNTMuNCBMIDY1My41IDI1My42IEwgNjU0LjYgMjUzLjcgTCA2NTUuOCAyNTMuOCBMIDY1Ni45IDI1NC4wIEwgNjU4LjEgMjU0LjEgTCA2NTkuMiAyNTQuMyBMIDY2MC40IDI1NC40IEwgNjYxLjUgMjU0LjYgTCA2NjIuNyAyNTQuNyBMIDY2My45IDI1NC45IEwgNjY1LjAgMjU1LjAgTCA2NjYuMSAyNTUuMSBMIDY2Ny4zIDI1NS4zIEwgNjY4LjUgMjU1LjQgTCA2NjkuNiAyNTUuNSBMIDY3MC44IDI1NS43IEwgNjcxLjkgMjU1LjggTCA2NzMuMSAyNTYuMCBMIDY3NC4yIDI1Ni4xIEwgNjc1LjQgMjU2LjIgTCA2NzYuNSAyNTYuNCBMIDY3Ny43IDI1Ni41IEwgNjc4LjggMjU2LjYgTCA2NzkuOSAyNTYuNyBMIDY4MS4xIDI1Ni45IEwgNjgyLjIgMjU3LjAgTCA2ODMuNCAyNTcuMSBMIDY4NC41IDI1Ny4zIEwgNjg1LjcgMjU3LjQgTCA2ODYuOSAyNTcuNSBMIDY4OC4wIDI1Ny42IEwgNjg5LjEgMjU3LjggTCA2OTAuMyAyNTcuOSBMIDY5MS41IDI1OC4wIEwgNjkyLjYgMjU4LjEgTCA2OTMuOCAyNTguMiBMIDY5NC45IDI1OC40IEwgNjk2LjAgMjU4LjUgTCA2OTcuMiAyNTguNiBMIDY5OC40IDI1OC43IEwgNjk5LjUgMjU4LjggTCA3MDAuNiAyNTkuMCBMIDcwMS44IDI1OS4xIEwgNzAzLjAgMjU5LjIgTCA3MDQuMSAyNTkuMyBMIDcwNS4yIDI1OS40IEwgNzA2LjQgMjU5LjUgTCA3MDcuNiAyNTkuNyBMIDcwOC43IDI1OS44IEwgNzA5LjggMjU5LjkgTCA3MTEuMCAyNjAuMCBMIDcxMi4xIDI2MC4xIEwgNzEzLjMgMjYwLjIgTCA3MTQuNCAyNjAuMyBMIDcxNS42IDI2MC40IEwgNzE2LjggMjYwLjUgTCA3MTcuOSAyNjAuNiBMIDcxOS4wIDI2MC44IEwgNzIwLjIgMjYwLjkgTCA3MjEuNCAyNjEuMCBMIDcyMi41IDI2MS4xIEwgNzIzLjYgMjYxLjIgTCA3MjQuOCAyNjEuMyBMIDcyNi4wIDI2MS40IEwgNzI3LjEgMjYxLjUgTCA3MjguMiAyNjEuNiBMIDcyOS40IDI2MS43IEwgNzMwLjYgMjYxLjggTCA3MzEuNyAyNjEuOSBMIDczMi45IDI2Mi4wIEwgNzM0LjAgMjYyLjEgTCA3MzUuMiAyNjIuMiBMIDczNi4zIDI2Mi4zIEwgNzM3LjQgMjYyLjQgTCA3MzguNiAyNjIuNSBMIDczOS44IDI2Mi42IEwgNzQwLjkgMjYyLjcgTCA3NDIuMCAyNjIuOCBMIDc0My4yIDI2Mi45IEwgNzQ0LjQgMjYzLjAgTCA3NDUuNSAyNjMuMSBMIDc0Ni42IDI2My4yIEwgNzQ3LjggMjYzLjMgTCA3NDkuMCAyNjMuMyBMIDc1MC4xIDI2My40IEwgNzUxLjIgMjYzLjUgTCA3NTIuNCAyNjMuNiBMIDc1My41IDI2My43IEwgNzU0LjcgMjYzLjggTCA3NTUuOSAyNjMuOSBMIDc1Ny4wIDI2NC4wIEwgNzU4LjEgMjY0LjEgTCA3NTkuMyAyNjQuMiBMIDc2MC41IDI2NC4zIEwgNzYxLjYgMjY0LjMgTCA3NjIuOCAyNjQuNCBMIDc2My45IDI2NC41IEwgNzY1LjEgMjY0LjYgTCA3NjYuMiAyNjQuNyBMIDc2Ny4zIDI2NC44IEwgNzY4LjUgMjY0LjkgTCA3NjkuNiAyNjQuOSBMIDc3MC44IDI2NS4wIEwgNzcxLjkgMjY1LjEgTCA3NzMuMSAyNjUuMiBMIDc3NC4yIDI2NS4zIEwgNzc1LjQgMjY1LjQgTCA3NzYuNSAyNjUuNCBMIDc3Ny43IDI2NS41IEwgNzc4LjkgMjY1LjYgTCA3ODAuMCAyNjUuNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWRhc2hhcnJheT0iNyw1Ii8+CjxwYXRoIGQ9Ik0gOTAuMCAyMzEuNyBMIDkxLjIgMjI3LjMgTCA5Mi4zIDIyMi45IEwgOTMuNSAyMTguNSBMIDk0LjYgMjE0LjIgTCA5NS44IDIwOS44IEwgOTYuOSAyMDUuNCBMIDk4LjAgMjAxLjAgTCA5OS4yIDE5Ni42IEwgMTAwLjMgMTkyLjMgTCAxMDEuNSAxODcuOSBMIDEwMi43IDE4My41IEwgMTAzLjggMTc5LjEgTCAxMDUuMCAxNzQuOCBMIDEwNi4xIDE3MC40IEwgMTA3LjIgMTY2LjAgTCAxMDguNCAxNjEuNiBMIDEwOS41IDE1Ny4zIEwgMTEwLjcgMTUyLjkgTCAxMTEuOCAxNDguNSBMIDExMy4wIDE0NC4xIEwgMTE0LjIgMTQ0LjEgTCAxMTUuMyAxNDQuMSBMIDExNi41IDE0NC4xIEwgMTE3LjYgMTQ0LjEgTCAxMTguOCAxNDQuMSBMIDExOS45IDE0NC4xIEwgMTIxLjAgMTQ0LjEgTCAxMjIuMiAxNDQuMSBMIDEyMy4zIDE0NC4xIEwgMTI0LjUgMTQ0LjEgTCAxMjUuNyAxNDQuMSBMIDEyNi44IDE0NC4xIEwgMTI4LjAgMTQ0LjEgTCAxMjkuMSAxNDQuMSBMIDEzMC4yIDE0NC4xIEwgMTMxLjQgMTQ0LjEgTCAxMzIuNiAxNDQuMSBMIDEzMy43IDE0NC4xIEwgMTM0LjggMTQ0LjEgTCAxMzYuMCAxNDQuMSBMIDEzNy4yIDE0NC4xIEwgMTM4LjMgMTQ0LjEgTCAxMzkuNCAxNDQuMSBMIDE0MC42IDE0NC4xIEwgMTQxLjggMTQ0LjEgTCAxNDIuOSAxNDQuMSBMIDE0NC4xIDE0NC4xIEwgMTQ1LjIgMTQ0LjEgTCAxNDYuMyAxNDQuMSBMIDE0Ny41IDE0NC4xIEwgMTQ4LjcgMTQ0LjEgTCAxNDkuOCAxNDQuMSBMIDE1MC45IDE0NC4xIEwgMTUyLjEgMTQ0LjEgTCAxNTMuMiAxNDQuMSBMIDE1NC40IDE0NC4xIEwgMTU1LjYgMTQ0LjEgTCAxNTYuNyAxNDQuMSBMIDE1Ny44IDE0NC4xIEwgMTU5LjAgMTQ0LjEgTCAxNjAuMSAxNDQuMSBMIDE2MS4zIDE0NC4xIEwgMTYyLjQgMTQ0LjEgTCAxNjMuNiAxNDQuMSBMIDE2NC44IDE0NC4xIEwgMTY1LjkgMTQ0LjEgTCAxNjcuMSAxNDQuMSBMIDE2OC4yIDE0NC4xIEwgMTY5LjMgMTQ0LjEgTCAxNzAuNSAxNDQuMSBMIDE3MS42IDE0NC4xIEwgMTcyLjggMTQ0LjEgTCAxNzMuOSAxNDQuMSBMIDE3NS4xIDE0NC4xIEwgMTc2LjIgMTQ0LjEgTCAxNzcuNCAxNDQuMSBMIDE3OC42IDE0NC4xIEwgMTc5LjcgMTQ0LjEgTCAxODAuOSAxNDQuMSBMIDE4Mi4wIDE0NC4xIEwgMTgzLjIgMTQ0LjEgTCAxODQuMyAxNDQuMSBMIDE4NS40IDE0NC4xIEwgMTg2LjYgMTQ0LjEgTCAxODcuOCAxNDQuMSBMIDE4OC45IDE0NC4xIEwgMTkwLjEgMTQ0LjEgTCAxOTEuMiAxNDQuMSBMIDE5Mi40IDE0NC4xIEwgMTkzLjUgMTQ0LjEgTCAxOTQuNyAxNDQuMSBMIDE5NS44IDE0NC4xIEwgMTk2LjkgMTQ0LjEgTCAxOTguMSAxNDQuMSBMIDE5OS4yIDE0NC4xIEwgMjAwLjQgMTQ0LjEgTCAyMDEuNiAxNDQuMSBMIDIwMi43IDE0NC4xIEwgMjAzLjggMTQ0LjEgTCAyMDUuMCAxNDQuMSBMIDIwNi4yIDE0NS42IEwgMjA3LjMgMTQ3LjAgTCAyMDguNCAxNDguNCBMIDIwOS42IDE0OS44IEwgMjEwLjggMTUxLjEgTCAyMTEuOSAxNTIuNCBMIDIxMy4xIDE1My43IEwgMjE0LjIgMTU0LjkgTCAyMTUuNCAxNTYuMiBMIDIxNi41IDE1Ny40IEwgMjE3LjcgMTU4LjYgTCAyMTguOCAxNTkuOCBMIDIxOS45IDE2MC45IEwgMjIxLjEgMTYyLjEgTCAyMjIuMiAxNjMuMiBMIDIyMy40IDE2NC4zIEwgMjI0LjUgMTY1LjMgTCAyMjUuNyAxNjYuNCBMIDIyNi44IDE2Ny40IEwgMjI4LjAgMTY4LjQgTCAyMjkuMiAxNjkuNSBMIDIzMC4zIDE3MC40IEwgMjMxLjQgMTcxLjQgTCAyMzIuNiAxNzIuNCBMIDIzMy44IDE3My4zIEwgMjM0LjkgMTc0LjIgTCAyMzYuMSAxNzUuMSBMIDIzNy4yIDE3Ni4wIEwgMjM4LjMgMTc2LjkgTCAyMzkuNSAxNzcuOCBMIDI0MC43IDE3OC43IEwgMjQxLjggMTc5LjUgTCAyNDMuMCAxODAuMyBMIDI0NC4xIDE4MS4xIEwgMjQ1LjIgMTgyLjAgTCAyNDYuNCAxODIuOCBMIDI0Ny42IDE4My41IEwgMjQ4LjcgMTg0LjMgTCAyNDkuOCAxODUuMSBMIDI1MS4wIDE4NS44IEwgMjUyLjEgMTg2LjYgTCAyNTMuMyAxODcuMyBMIDI1NC40IDE4OC4wIEwgMjU1LjYgMTg4LjcgTCAyNTYuOCAxODkuNCBMIDI1Ny45IDE5MC4xIEwgMjU5LjAgMTkwLjggTCAyNjAuMiAxOTEuNCBMIDI2MS40IDE5Mi4xIEwgMjYyLjUgMTkyLjggTCAyNjMuNiAxOTMuNCBMIDI2NC44IDE5NC4wIEwgMjY2LjAgMTk0LjcgTCAyNjcuMSAxOTUuMyBMIDI2OC4yIDE5NS45IEwgMjY5LjQgMTk2LjUgTCAyNzAuNiAxOTcuMSBMIDI3MS43IDE5Ny43IEwgMjcyLjkgMTk4LjMgTCAyNzQuMCAxOTguOCBMIDI3NS4xIDE5OS40IEwgMjc2LjMgMjAwLjAgTCAyNzcuNCAyMDAuNSBMIDI3OC42IDIwMS4xIEwgMjc5LjggMjAxLjYgTCAyODAuOSAyMDIuMSBMIDI4Mi4wIDIwMi43IEwgMjgzLjIgMjAzLjIgTCAyODQuNCAyMDMuNyBMIDI4NS41IDIwNC4yIEwgMjg2LjYgMjA0LjcgTCAyODcuOCAyMDUuMiBMIDI4OC45IDIwNS43IEwgMjkwLjEgMjA2LjIgTCAyOTEuMiAyMDYuNyBMIDI5Mi40IDIwNy4xIEwgMjkzLjYgMjA3LjYgTCAyOTQuNyAyMDguMSBMIDI5NS45IDIwOC41IEwgMjk3LjAgMjA5LjAgTCAyOTguMSAyMDkuNCBMIDI5OS4zIDIwOS45IEwgMzAwLjUgMjEwLjMgTCAzMDEuNiAyMTAuNyBMIDMwMi44IDIxMS4yIEwgMzAzLjkgMjExLjYgTCAzMDUuMSAyMTIuMCBMIDMwNi4yIDIxMi40IEwgMzA3LjQgMjEyLjggTCAzMDguNSAyMTMuMiBMIDMwOS42IDIxMy42IEwgMzEwLjggMjE0LjAgTCAzMTEuOSAyMTQuNCBMIDMxMy4xIDIxNC44IEwgMzE0LjIgMjE1LjIgTCAzMTUuNCAyMTUuNiBMIDMxNi41IDIxNi4wIEwgMzE3LjcgMjE2LjMgTCAzMTguOSAyMTYuNyBMIDMyMC4wIDIxNy4xIEwgMzIxLjEgMjE3LjQgTCAzMjIuMyAyMTcuOCBMIDMyMy40IDIxOC4xIEwgMzI0LjYgMjE4LjUgTCAzMjUuOCAyMTguOCBMIDMyNi45IDIxOS4yIEwgMzI4LjAgMjE5LjUgTCAzMjkuMiAyMTkuOSBMIDMzMC40IDIyMC4yIEwgMzMxLjUgMjIwLjUgTCAzMzIuNiAyMjAuOSBMIDMzMy44IDIyMS4yIEwgMzM0LjkgMjIxLjUgTCAzMzYuMSAyMjEuOCBMIDMzNy4yIDIyMi4yIEwgMzM4LjQgMjIyLjUgTCAzMzkuNSAyMjIuOCBMIDM0MC43IDIyMy4xIEwgMzQxLjkgMjIzLjQgTCAzNDMuMCAyMjMuNyBMIDM0NC4xIDIyNC4wIEwgMzQ1LjMgMjI0LjMgTCAzNDYuNCAyMjQuNiBMIDM0Ny42IDIyNC45IEwgMzQ4LjggMjI1LjIgTCAzNDkuOSAyMjUuNSBMIDM1MS4xIDIyNS43IEwgMzUyLjIgMjI2LjAgTCAzNTMuNCAyMjYuMyBMIDM1NC41IDIyNi42IEwgMzU1LjcgMjI2LjkgTCAzNTYuOCAyMjcuMSBMIDM1Ny45IDIyNy40IEwgMzU5LjEgMjI3LjcgTCAzNjAuMiAyMjcuOSBMIDM2MS40IDIyOC4yIEwgMzYyLjYgMjI4LjUgTCAzNjMuNyAyMjguNyBMIDM2NC45IDIyOS4wIEwgMzY2LjAgMjI5LjIgTCAzNjcuMiAyMjkuNSBMIDM2OC4zIDIyOS43IEwgMzY5LjUgMjMwLjAgTCAzNzAuNiAyMzAuMiBMIDM3MS44IDIzMC41IEwgMzcyLjkgMjMwLjcgTCAzNzQuMSAyMzAuOSBMIDM3NS4yIDIzMS4yIEwgMzc2LjQgMjMxLjQgTCAzNzcuNSAyMzEuNyBMIDM3OC42IDIzMS45IEwgMzc5LjggMjMyLjEgTCAzODAuOSAyMzIuMyBMIDM4Mi4xIDIzMi42IEwgMzgzLjIgMjMyLjggTCAzODQuNCAyMzMuMCBMIDM4NS41IDIzMy4yIEwgMzg2LjcgMjMzLjUgTCAzODcuOCAyMzMuNyBMIDM4OS4wIDIzMy45IEwgMzkwLjEgMjM0LjEgTCAzOTEuMyAyMzQuMyBMIDM5Mi40IDIzNC41IEwgMzkzLjYgMjM0LjggTCAzOTQuOCAyMzUuMCBMIDM5NS45IDIzNS4yIEwgMzk3LjEgMjM1LjQgTCAzOTguMiAyMzUuNiBMIDM5OS4zIDIzNS44IEwgNDAwLjUgMjM2LjAgTCA0MDEuNiAyMzYuMiBMIDQwMi44IDIzNi40IEwgNDAzLjkgMjM2LjYgTCA0MDUuMSAyMzYuOCBMIDQwNi4yIDIzNy4wIEwgNDA3LjQgMjM3LjIgTCA0MDguNiAyMzcuMyBMIDQwOS43IDIzNy41IEwgNDEwLjkgMjM3LjcgTCA0MTIuMCAyMzcuOSBMIDQxMy4yIDIzOC4xIEwgNDE0LjMgMjM4LjMgTCA0MTUuNCAyMzguNSBMIDQxNi42IDIzOC42IEwgNDE3LjggMjM4LjggTCA0MTguOSAyMzkuMCBMIDQyMC4xIDIzOS4yIEwgNDIxLjIgMjM5LjQgTCA0MjIuNCAyMzkuNSBMIDQyMy41IDIzOS43IEwgNDI0LjcgMjM5LjkgTCA0MjUuOCAyNDAuMCBMIDQyNy4wIDI0MC4yIEwgNDI4LjEgMjQwLjQgTCA0MjkuMiAyNDAuNiBMIDQzMC40IDI0MC43IEwgNDMxLjYgMjQwLjkgTCA0MzIuNyAyNDEuMSBMIDQzMy45IDI0MS4yIEwgNDM1LjAgMjQxLjQgTCA0MzYuMSAyNDEuNSBMIDQzNy4zIDI0MS43IEwgNDM4LjQgMjQxLjkgTCA0MzkuNiAyNDIuMCBMIDQ0MC44IDI0Mi4yIEwgNDQxLjkgMjQyLjMgTCA0NDMuMCAyNDIuNSBMIDQ0NC4yIDI0Mi42IEwgNDQ1LjMgMjQyLjggTCA0NDYuNSAyNDIuOSBMIDQ0Ny42IDI0My4xIEwgNDQ4LjggMjQzLjIgTCA0NDkuOSAyNDMuNCBMIDQ1MS4xIDI0My41IEwgNDUyLjIgMjQzLjcgTCA0NTMuNCAyNDMuOCBMIDQ1NC42IDI0NC4wIEwgNDU1LjcgMjQ0LjEgTCA0NTYuOCAyNDQuMyBMIDQ1OC4wIDI0NC40IEwgNDU5LjEgMjQ0LjYgTCA0NjAuMyAyNDQuNyBMIDQ2MS40IDI0NC44IEwgNDYyLjYgMjQ1LjAgTCA0NjMuOCAyNDUuMSBMIDQ2NC45IDI0NS4zIEwgNDY2LjEgMjQ1LjQgTCA0NjcuMiAyNDUuNSBMIDQ2OC40IDI0NS43IEwgNDY5LjUgMjQ1LjggTCA0NzAuNyAyNDUuOSBMIDQ3MS44IDI0Ni4xIEwgNDcyLjkgMjQ2LjIgTCA0NzQuMSAyNDYuMyBMIDQ3NS4yIDI0Ni41IEwgNDc2LjQgMjQ2LjYgTCA0NzcuNiAyNDYuNyBMIDQ3OC43IDI0Ni44IEwgNDc5LjkgMjQ3LjAgTCA0ODEuMCAyNDcuMSBMIDQ4Mi4yIDI0Ny4yIEwgNDgzLjMgMjQ3LjQgTCA0ODQuNSAyNDcuNSBMIDQ4NS42IDI0Ny42IEwgNDg2LjggMjQ3LjcgTCA0ODcuOSAyNDcuOCBMIDQ4OS4xIDI0OC4wIEwgNDkwLjIgMjQ4LjEgTCA0OTEuNCAyNDguMiBMIDQ5Mi41IDI0OC4zIEwgNDkzLjYgMjQ4LjQgTCA0OTQuOCAyNDguNiBMIDQ5NS45IDI0OC43IEwgNDk3LjEgMjQ4LjggTCA0OTguMiAyNDguOSBMIDQ5OS40IDI0OS4wIEwgNTAwLjUgMjQ5LjEgTCA1MDEuNyAyNDkuMyBMIDUwMi44IDI0OS40IEwgNTA0LjAgMjQ5LjUgTCA1MDUuMSAyNDkuNiBMIDUwNi4zIDI0OS43IEwgNTA3LjQgMjQ5LjggTCA1MDguNiAyNDkuOSBMIDUwOS44IDI1MC4wIEwgNTEwLjkgMjUwLjEgTCA1MTIuMCAyNTAuMyBMIDUxMy4yIDI1MC40IEwgNTE0LjMgMjUwLjUgTCA1MTUuNSAyNTAuNiBMIDUxNi42IDI1MC43IEwgNTE3LjggMjUwLjggTCA1MTkuMCAyNTAuOSBMIDUyMC4xIDI1MS4wIEwgNTIxLjIgMjUxLjEgTCA1MjIuNCAyNTEuMiBMIDUyMy41IDI1MS4zIEwgNTI0LjcgMjUxLjQgTCA1MjUuOSAyNTEuNSBMIDUyNy4wIDI1MS42IEwgNTI4LjIgMjUxLjcgTCA1MjkuMyAyNTEuOCBMIDUzMC41IDI1MS45IEwgNTMxLjYgMjUyLjAgTCA1MzIuOCAyNTIuMSBMIDUzMy45IDI1Mi4yIEwgNTM1LjAgMjUyLjMgTCA1MzYuMiAyNTIuNCBMIDUzNy40IDI1Mi41IEwgNTM4LjUgMjUyLjYgTCA1MzkuNyAyNTIuNyBMIDU0MC44IDI1Mi44IEwgNTQyLjAgMjUyLjkgTCA1NDMuMSAyNTMuMCBMIDU0NC4yIDI1My4xIEwgNTQ1LjQgMjUzLjIgTCA1NDYuNSAyNTMuMyBMIDU0Ny43IDI1My40IEwgNTQ4LjkgMjUzLjQgTCA1NTAuMCAyNTMuNSBMIDU1MS4xIDI1My43IEwgNTUyLjMgMjUzLjkgTCA1NTMuNSAyNTQuMSBMIDU1NC42IDI1NC4zIEwgNTU1LjggMjU0LjQgTCA1NTYuOSAyNTQuNiBMIDU1OC4wIDI1NC44IEwgNTU5LjIgMjU1LjAgTCA1NjAuMyAyNTUuMSBMIDU2MS41IDI1NS4zIEwgNTYyLjcgMjU1LjUgTCA1NjMuOCAyNTUuNiBMIDU2NS4wIDI1NS44IEwgNTY2LjEgMjU2LjAgTCA1NjcuMiAyNTYuMSBMIDU2OC40IDI1Ni4zIEwgNTY5LjUgMjU2LjQgTCA1NzAuNyAyNTYuNiBMIDU3MS45IDI1Ni44IEwgNTczLjAgMjU2LjkgTCA1NzQuMSAyNTcuMSBMIDU3NS4zIDI1Ny4yIEwgNTc2LjUgMjU3LjQgTCA1NzcuNiAyNTcuNSBMIDU3OC44IDI1Ny43IEwgNTc5LjkgMjU3LjkgTCA1ODEuMCAyNTguMCBMIDU4Mi4yIDI1OC4yIEwgNTgzLjQgMjU4LjMgTCA1ODQuNSAyNTguNCBMIDU4NS42IDI1OC42IEwgNTg2LjggMjU4LjcgTCA1ODguMCAyNTguOSBMIDU4OS4xIDI1OS4wIEwgNTkwLjIgMjU5LjIgTCA1OTEuNCAyNTkuMyBMIDU5Mi41IDI1OS40IEwgNTkzLjcgMjU5LjYgTCA1OTQuOCAyNTkuNyBMIDU5Ni4wIDI1OS45IEwgNTk3LjIgMjYwLjAgTCA1OTguMyAyNjAuMSBMIDU5OS41IDI2MC4zIEwgNjAwLjYgMjYwLjQgTCA2MDEuOCAyNjAuNSBMIDYwMi45IDI2MC43IEwgNjA0LjAgMjYwLjggTCA2MDUuMiAyNjAuOSBMIDYwNi40IDI2MS4xIEwgNjA3LjUgMjYxLjIgTCA2MDguNiAyNjEuMyBMIDYwOS44IDI2MS40IEwgNjExLjAgMjYxLjYgTCA2MTIuMSAyNjEuNyBMIDYxMy4yIDI2MS44IEwgNjE0LjQgMjYxLjkgTCA2MTUuNiAyNjIuMSBMIDYxNi43IDI2Mi4yIEwgNjE3LjkgMjYyLjMgTCA2MTkuMCAyNjIuNCBMIDYyMC4yIDI2Mi41IEwgNjIxLjMgMjYyLjcgTCA2MjIuNCAyNjIuOCBMIDYyMy42IDI2Mi45IEwgNjI0LjggMjYzLjAgTCA2MjUuOSAyNjMuMSBMIDYyNy4wIDI2My4yIEwgNjI4LjIgMjYzLjQgTCA2MjkuNCAyNjMuNSBMIDYzMC41IDI2My42IEwgNjMxLjYgMjYzLjcgTCA2MzIuOCAyNjMuOCBMIDYzNC4wIDI2My45IEwgNjM1LjEgMjY0LjAgTCA2MzYuMiAyNjQuMSBMIDYzNy40IDI2NC4yIEwgNjM4LjUgMjY0LjQgTCA2MzkuNyAyNjQuNSBMIDY0MC45IDI2NC42IEwgNjQyLjAgMjY0LjcgTCA2NDMuMSAyNjQuOCBMIDY0NC4zIDI2NC45IEwgNjQ1LjUgMjY1LjAgTCA2NDYuNiAyNjUuMSBMIDY0Ny44IDI2NS4yIEwgNjQ4LjkgMjY1LjMgTCA2NTAuMSAyNjUuNCBMIDY1MS4yIDI2NS41IEwgNjUyLjMgMjY1LjYgTCA2NTMuNSAyNjUuNyBMIDY1NC42IDI2NS44IEwgNjU1LjggMjY1LjkgTCA2NTYuOSAyNjYuMCBMIDY1OC4xIDI2Ni4xIEwgNjU5LjIgMjY2LjIgTCA2NjAuNCAyNjYuMyBMIDY2MS41IDI2Ni40IEwgNjYyLjcgMjY2LjUgTCA2NjMuOSAyNjYuNiBMIDY2NS4wIDI2Ni43IEwgNjY2LjEgMjY2LjggTCA2NjcuMyAyNjYuOCBMIDY2OC41IDI2Ni45IEwgNjY5LjYgMjY3LjAgTCA2NzAuOCAyNjcuMSBMIDY3MS45IDI2Ny4yIEwgNjczLjEgMjY3LjMgTCA2NzQuMiAyNjcuNCBMIDY3NS40IDI2Ny41IEwgNjc2LjUgMjY3LjYgTCA2NzcuNyAyNjcuNyBMIDY3OC44IDI2Ny43IEwgNjc5LjkgMjY3LjggTCA2ODEuMSAyNjcuOSBMIDY4Mi4yIDI2OC4wIEwgNjgzLjQgMjY4LjEgTCA2ODQuNSAyNjguMiBMIDY4NS43IDI2OC4zIEwgNjg2LjkgMjY4LjMgTCA2ODguMCAyNjguNCBMIDY4OS4xIDI2OC41IEwgNjkwLjMgMjY4LjYgTCA2OTEuNSAyNjguNyBMIDY5Mi42IDI2OC44IEwgNjkzLjggMjY4LjggTCA2OTQuOSAyNjguOSBMIDY5Ni4wIDI2OS4wIEwgNjk3LjIgMjY5LjEgTCA2OTguNCAyNjkuMiBMIDY5OS41IDI2OS4yIEwgNzAwLjYgMjY5LjMgTCA3MDEuOCAyNjkuNCBMIDcwMy4wIDI2OS41IEwgNzA0LjEgMjY5LjUgTCA3MDUuMiAyNjkuNiBMIDcwNi40IDI2OS43IEwgNzA3LjYgMjY5LjggTCA3MDguNyAyNjkuOCBMIDcwOS44IDI2OS45IEwgNzExLjAgMjcwLjAgTCA3MTIuMSAyNzAuMSBMIDcxMy4zIDI3MC4xIEwgNzE0LjQgMjcwLjIgTCA3MTUuNiAyNzAuMyBMIDcxNi44IDI3MC40IEwgNzE3LjkgMjcwLjQgTCA3MTkuMCAyNzAuNSBMIDcyMC4yIDI3MC42IEwgNzIxLjQgMjcwLjYgTCA3MjIuNSAyNzAuNyBMIDcyMy42IDI3MC44IEwgNzI0LjggMjcwLjkgTCA3MjYuMCAyNzAuOSBMIDcyNy4xIDI3MS4wIEwgNzI4LjIgMjcxLjEgTCA3MjkuNCAyNzEuMSBMIDczMC42IDI3MS4yIEwgNzMxLjcgMjcxLjMgTCA3MzIuOSAyNzEuMyBMIDczNC4wIDI3MS40IEwgNzM1LjIgMjcxLjUgTCA3MzYuMyAyNzEuNSBMIDczNy40IDI3MS42IEwgNzM4LjYgMjcxLjcgTCA3MzkuOCAyNzEuNyBMIDc0MC45IDI3MS44IEwgNzQyLjAgMjcxLjkgTCA3NDMuMiAyNzEuOSBMIDc0NC40IDI3Mi4wIEwgNzQ1LjUgMjcyLjAgTCA3NDYuNiAyNzIuMSBMIDc0Ny44IDI3Mi4yIEwgNzQ5LjAgMjcyLjIgTCA3NTAuMSAyNzIuMyBMIDc1MS4yIDI3Mi40IEwgNzUyLjQgMjcyLjQgTCA3NTMuNSAyNzIuNSBMIDc1NC43IDI3Mi41IEwgNzU1LjkgMjcyLjYgTCA3NTcuMCAyNzIuNyBMIDc1OC4xIDI3Mi43IEwgNzU5LjMgMjcyLjggTCA3NjAuNSAyNzIuOCBMIDc2MS42IDI3Mi45IEwgNzYyLjggMjczLjAgTCA3NjMuOSAyNzMuMCBMIDc2NS4xIDI3My4xIEwgNzY2LjIgMjczLjEgTCA3NjcuMyAyNzMuMiBMIDc2OC41IDI3My4yIEwgNzY5LjYgMjczLjMgTCA3NzAuOCAyNzMuNCBMIDc3MS45IDI3My40IEwgNzczLjEgMjczLjUgTCA3NzQuMiAyNzMuNSBMIDc3NS40IDI3My42IEwgNzc2LjUgMjczLjYgTCA3NzcuNyAyNzMuNyBMIDc3OC45IDI3My43IEwgNzgwLjAgMjczLjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2MwMDAwMCIgc3Ryb2tlLXdpZHRoPSIzIi8+CjxsaW5lIHgxPSIxMTMuMCIgeTE9IjI5MC4wIiB4Mj0iMTEzLjAiIHkyPSI2MC4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWRhc2hhcnJheT0iMyw0Ii8+Cjx0ZXh0IHg9IjExMy4wIiB5PSIzMTYuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0ibm9ybWFsIiBmb250LXN0eWxlPSJpdGFsaWMiPlQ8dHNwYW4gZHk9IjQiIGZvbnQtc2l6ZT0iMTEiPkI8L3RzcGFuPjx0c3BhbiBkeT0iLTQiPuKAijwvdHNwYW4+PC90ZXh0Pgo8bGluZSB4MT0iMjA1LjAiIHkxPSIyOTAuMCIgeDI9IjIwNS4wIiB5Mj0iNjAuMCIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjAuOCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1kYXNoYXJyYXk9IjMsNCIvPgo8dGV4dCB4PSIyMDUuMCIgeT0iMzE2LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9Im5vcm1hbCIgZm9udC1zdHlsZT0iaXRhbGljIj5UPHRzcGFuIGR5PSI0IiBmb250LXNpemU9IjExIj5DPC90c3Bhbj48dHNwYW4gZHk9Ii00Ij7igIo8L3RzcGFuPjwvdGV4dD4KPGxpbmUgeDE9IjU1MC4wIiB5MT0iMjkwLjAiIHgyPSI1NTAuMCIgeTI9IjYwLjAiIHN0cm9rZT0iIzgwODA4MCIgc3Ryb2tlLXdpZHRoPSIwLjgiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtZGFzaGFycmF5PSIzLDQiLz4KPHRleHQgeD0iNTUwLjAiIHk9IjMxNi4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJub3JtYWwiIGZvbnQtc3R5bGU9Iml0YWxpYyI+VDx0c3BhbiBkeT0iNCIgZm9udC1zaXplPSIxMSI+RDwvdHNwYW4+PHRzcGFuIGR5PSItNCI+4oCKPC90c3Bhbj48L3RleHQ+CjxsaW5lIHgxPSIzMjAuMCIgeTE9IjI5MC4wIiB4Mj0iMzIwLjAiIHkyPSIyOTYuMCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+Cjx0ZXh0IHg9IjMyMC4wIiB5PSIzMTQuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0ibm9ybWFsIj4xPC90ZXh0Pgo8bGluZSB4MT0iNzgwLjAiIHkxPSIyOTAuMCIgeDI9Ijc4MC4wIiB5Mj0iMjk2LjAiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8dGV4dCB4PSI3ODAuMCIgeT0iMzE0LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+MzwvdGV4dD4KPGxpbmUgeDE9Ijg0LjAiIHkxPSIyMDUuMCIgeDI9IjkwLjAiIHkyPSIyMDUuMCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+Cjx0ZXh0IHg9IjgwLjAiIHk9IjIxMC4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPjAsNTwvdGV4dD4KPGxpbmUgeDE9Ijg0LjAiIHkxPSIxMjAuMCIgeDI9IjkwLjAiIHkyPSIxMjAuMCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+Cjx0ZXh0IHg9IjgwLjAiIHk9IjEyNS4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPjEsMDwvdGV4dD4KPHRleHQgeD0iMjE4LjgiIHk9IjEzNS42IiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiNjMDAwMDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCIgZm9udC1zdHlsZT0iaXRhbGljIj5hPHRzcGFuIGR5PSI0IiBmb250LXNpemU9IjEwIj5nPC90c3Bhbj48dHNwYW4gZHk9Ii00Ij7igIo8L3RzcGFuPsK3U8K3Miw1L3EgPSAwLDg1ODwvdGV4dD4KPHRleHQgeD0iMjE4LjgiIHk9IjY0LjQiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzgwODA4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIiBmb250LXN0eWxlPSJpdGFsaWMiPmVsYXN0aXNjaCAocSA9IDEpOiBhPHRzcGFuIGR5PSI0IiBmb250LXNpemU9IjEwIj5nPC90c3Bhbj48dHNwYW4gZHk9Ii00Ij7igIo8L3RzcGFuPsK3U8K3Miw1ID0gMSwyODc8L3RleHQ+Cjx0ZXh0IHg9IjExOS45IiB5PSIyNDguNyIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmaWxsPSIjYzAwMDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiIGZvbnQtc3R5bGU9Iml0YWxpYyI+Mi8zwrdhPHRzcGFuIGR5PSI0IiBmb250LXNpemU9IjEwIj5nPC90c3Bhbj48dHNwYW4gZHk9Ii00Ij7igIo8L3RzcGFuPsK3UzwvdGV4dD4KPHRleHQgeD0iMzc3LjUiIHk9IjI2MC42IiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiNjMDAwMDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCIgZm9udC1zdHlsZT0iaXRhbGljIj5+IFQ8dHNwYW4gZHk9IjQiIGZvbnQtc2l6ZT0iMTAiPkM8L3RzcGFuPjx0c3BhbiBkeT0iLTQiPuKAijwvdHNwYW4+L1Q8L3RleHQ+Cjx0ZXh0IHg9IjU5Ni4wIiB5PSIyODAuMyIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmaWxsPSIjYzAwMDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiIGZvbnQtc3R5bGU9Iml0YWxpYyI+fiBUPHRzcGFuIGR5PSI0IiBmb250LXNpemU9IjEwIj5DPC90c3Bhbj48dHNwYW4gZHk9Ii00Ij7igIo8L3RzcGFuPsK3VDx0c3BhbiBkeT0iNCIgZm9udC1zaXplPSIxMCI+RDwvdHNwYW4+PHRzcGFuIGR5PSItNCI+4oCKPC90c3Bhbj4vVMKyPC90ZXh0Pgo8dGV4dCB4PSIzMC4wIiB5PSIzNTAuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmaWxsPSIjODA4MDgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPkRJTiBFTiAxOTk4LTEvTkE6MjAyMS0wNywgQy1TLCBTPHRzcGFuIGR5PSIzIiBmb250LXNpemU9IjkiPmFQLFI8L3RzcGFuPjx0c3BhbiBkeT0iLTMiPiA9IDAsOTkgbS9zwrIsIM6zPC90c3Bhbj48dHNwYW4gZHk9IjMiIGZvbnQtc2l6ZT0iOSI+STwvdHNwYW4+PHRzcGFuIGR5PSItMyI+ID0gMSwwOyByb3Q6IEJlbWVzc3VuZyBtaXQgcSA9IDEsNSwgZ3JhdTogZWxhc3Rpc2NoPC90c3Bhbj48L3RleHQ+Cjwvc3ZnPgo=" style="width:95.0%" alt="Bild 21.1: Elastisches Spektrum und Bemessungsspektrum nach DIN EN 1998-1/NA:2021-07" />
+<figcaption aria-hidden="true">Bild 21.1: Elastisches Spektrum und
+Bemessungsspektrum nach DIN EN 1998-1/NA:2021-07</figcaption>
+</figure>
+<p>Programm: <code>sd_vier_aeste</code> in
+<code>spektren/spektrum.ts</code>; jede Norm ist eine eigene Datei im
+Ordner <code>spektren/</code>.</p>
+<h2 data-number="21.3" id="spektren-in-d2beam"><span class="header-section-number">21.3</span> Spektren in d2beam</h2>
+<p>Im Dialog wählst du die Norm und gibst ihre Parameter ein. Daneben
+zeigt d2beam das Spektrum horizontal und vertikal und die Eigenperioden
+der letzten Rechnung, darunter die Kennwerte
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>g</mi></msub><annotation encoding="application/x-tex">a_g</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub><annotation encoding="application/x-tex">T_B</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>D</mi></msub><annotation encoding="application/x-tex">T_D</annotation></semantics></math>,
+Plateau). Die Werte des Standorts (Erdbebenzone,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">a_{gR}</annotation></semantics></math>
+oder
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">S_{aP,R}</annotation></semantics></math>)
+liefert für Deutschland das Deutsche GeoForschungsZentrum (GFZ, [24]).
+Der Knopf „Spektrum beim GFZ abfragen“ öffnet dessen Seite in einem
+eigenen Fenster; eine Abfrage aus der App heraus ist nicht möglich, weil
+der Server des GFZ das nicht erlaubt. Für die Quelle gibt es ein Text-
+und ein Datumsfeld, die in Ausgabe und PDF erscheinen.</p>
+<p><strong>DIN 4149:2005-04</strong> [21]. Erdbebenzone 1 bis 3 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>4</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>6</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">a_g = 0{,}4 / 0{,}6 / 0{,}8</annotation></semantics></math>
+m/s², Untergrundverhältnisse A-R bis C-S (Baugrundklasse A bis C und
+geologische Untergrundklasse R, T, S) nach Tabelle 4,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>I</mi></msub><annotation encoding="application/x-tex">\gamma_I</annotation></semantics></math>
+nach Tabelle 3,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a_0 = 1</annotation></semantics></math>,
+keine Untergrenze. Vertikal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>7</mn><mo>⋅</mo><msub><mi>a</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">0{,}7\cdot a_g</annotation></semantics></math>
+mit den Werten der Tabelle 5.</p>
+<p><strong>DIN EN 1998-1/NA:2011-01</strong> [22]. Dieselben Zonen
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">a_{gR}</annotation></semantics></math>)
+und Untergrundverhältnisse,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>D</mi></msub><annotation encoding="application/x-tex">T_D</annotation></semantics></math>
+nach Tabelle NA.4, für das Bemessungsspektrum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>01</mn></mrow><annotation encoding="application/x-tex">T_B = 0{,}01</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a_0 = 1</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta = 0</annotation></semantics></math>
+(Gl. NA.10 bis NA.13). Vertikal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>v</mi><mi>g</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub><mo>⋅</mo><msub><mi>γ</mi><mi>I</mi></msub></mrow><annotation encoding="application/x-tex">a_{vg} = 0{,}5\cdot a_{gR}\cdot\gamma_I</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S = 1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">T_B = 0{,}05</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T_C = 0{,}2</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>D</mi></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T_D = 2{,}0</annotation></semantics></math>
+s.</p>
+<p><strong>DIN EN 1998-1/NA:2021-07</strong> [20]. Statt Erdbebenzonen
+gibt dieser Nationale Anhang die <strong>spektrale Antwortbeschleunigung
+im Plateau</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">S_{aP,R}</annotation></semantics></math>
+für das Untergrundverhältnis A-R an (Karte Bild NA.1 für die
+Wiederkehrperiode 475 Jahre, digital beim GFZ: der Wert über dem
+Diagramm der Abfrage). Daraus folgt mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\beta_0 = 2{,}5</annotation></semantics></math>
+(Gl. NA.1)</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><mrow><mn>2</mn><mo>,</mo><mn>5</mn></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>a</mi><mi>g</mi></msub><mo>=</mo><msub><mi>γ</mi><mi>I</mi></msub><mo>⋅</mo><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a_{gR} = \frac{S_{aP,R}}{2{,}5}, \qquad a_g = \gamma_I\cdot a_{gR} .
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">T_B = 0{,}10</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>D</mi></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T_D = 2{,}0</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>
+je Untergrundverhältnis nach Tabelle NA.1 (0,20 s für A-R bis 0,50 s für
+C-S).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+nach Tabelle NA.2 in drei Stufen von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">S_{aP,R}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\le 1{,}0</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>2</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\le 2{,}0</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>2</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">&gt; 2{,}0</annotation></semantics></math>
+m/s²); bei kräftigeren Beben verstärkt weicher Baugrund weniger (C-S:
+1,30 / 1,15 / 0,95). Für B-S gilt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+wie für C-S (Fußnote a).</li>
+<li>Ist die geologische Untergrundklasse unbekannt, darf ein
+einhüllendes Spektrum verwendet werden:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+der Klasse R und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>
+der Klasse S. In d2beam heißen diese Fälle „B, geologische Klasse
+unbekannt“ und „C, geologische Klasse unbekannt“.</li>
+<li>Für die Wiederkehrperioden 975 und 2 475 Jahre (Anhang NA.E,
+informativ) gelten größere
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>
+nach Tabelle NA.E.1;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">S_{aP,R}</annotation></semantics></math>
+ist dann der Wert für diese Wiederkehrperiode.</li>
+<li>Das Bemessungsspektrum ändert der NA nur bei der Untergrenze
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta = 0</annotation></semantics></math>,
+NDP zu 3.2.2.5(4)P). Es gilt also EN-Gl. 3.13 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">a_0 = 2/3</annotation></semantics></math>.
+Die Periode
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>02</mn></mrow><annotation encoding="application/x-tex">T_A = 0{,}02</annotation></semantics></math>
+s aus Bild NA.2 ist nur für die Darstellung im Frequenzbereich gedacht
+und wird nicht verwendet.</li>
+<li>Vertikal (Tabelle NA.3, elastisch):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>v</mi><mi>g</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>7</mn><mo>⋅</mo><msub><mi>a</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">a_{vg} = 0{,}7\cdot a_g</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S = 1{,}0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mn>0</mn></msub><mo>=</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta_0 = 3{,}0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">T_B = 0{,}05</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">T_C = 0{,}20</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>D</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">T_D = 1{,}20</annotation></semantics></math>
+s.</li>
+<li>Ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>⋅</mo><mi>S</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">a_g\cdot S \le 0{,}5</annotation></semantics></math>
+m/s², liegt nach NDP zu 3.2.1(5)P ein Fall <strong>sehr geringer
+Seismizität</strong> vor. Der Dialog weist darauf hin; Anmerkung 1 des
+NA nennt Fälle, in denen trotzdem ein Nachweis nötig sein kann.</li>
+</ul>
+<p><strong>EN 1998-1 (empfohlene Werte)</strong> [19]. Spektrum Typ 1
+oder 2, Baugrundklasse A bis E nach Tabelle 3.2 bzw. 3.3,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">a_{gR}</annotation></semantics></math>
+als Zahl,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">a_0 = 2/3</annotation></semantics></math>
+und Untergrenze
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>⋅</mo><msub><mi>a</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\beta\cdot a_g</annotation></semantics></math>.
+Für Länder, deren Nationaler Anhang die empfohlenen Werte übernimmt.</p>
+<p><strong>Wertetabelle.</strong> Ein Spektrum als Tabelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo>,</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(T, S_d)</annotation></semantics></math>,
+eingefügt aus der Zwischenablage (Tabulator, Semikolon oder Leerzeichen;
+Komma oder Punkt). Zwischen den Stützstellen wird linear interpoliert,
+außerhalb gilt der erste bzw. letzte Wert. Die Werte dürfen in m/s² oder
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+angegeben werden; ein Faktor rechnet ein elastisches Spektrum um, etwa
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>I</mi></msub><mi>/</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">\gamma_I/q</annotation></semantics></math>.
+Die Daten der GFZ-Seite (Download als Text/CSV oder JSON) erkennt d2beam
+selbst und bietet die Fraktile zur Auswahl an (Mittelwert, Median, 84
+%). Den Eintrag gibt es zweimal: frei und als „DIN EN
+1998-1/NA:2023-11“; deren Spektrum gibst du als Werte des GFZ ein, ein
+eigenes Formelspektrum dafür hat d2beam noch nicht.</p>
+<h2 data-number="21.4" id="ersatzkraftverfahren"><span class="header-section-number">21.4</span> Ersatzkraftverfahren</h2>
+<p>Das Ersatzkraftverfahren ersetzt die Erdbebenwirkung durch statische
+Horizontalkräfte. Es setzt voraus, dass die Grundeigenform das Verhalten
+bestimmt: regelmäßige Tragwerke, deren höhere Eigenformen wenig
+beitragen.</p>
+<p><strong>Massen.</strong> Die Masse des Knotens
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-Richtung
+ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>r</mi><mrow><mi>x</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>⋅</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>k</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+m_i = \sum_{k} r_{x,k}\cdot\left(\mathbf{M}\,\mathbf{r}_x\right)_k ,
+</annotation></semantics></math></p>
+<p>summiert über die beiden Verschiebungsfreiheitsgrade
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+des Knotens, mit dem Einflussvektor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐫</mi><mi>x</mi></msub><annotation encoding="application/x-tex">\mathbf{r}_x</annotation></semantics></math>
+aus Kapitel 16
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{M}\,\mathbf{r}_x</annotation></semantics></math>
+einschließlich des Anteils
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐌</mi><mrow><mi>f</mi><mi>s</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mrow><mi>x</mi><mo>,</mo><mi>s</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{M}_{fs}\,\mathbf{r}_{x,s}</annotation></semantics></math>
+der gehaltenen Freiheitsgrade). Bei der konsistenten Massenmatrix ist
+das die Zeilensumme. Die Masse eines Stabes verteilt sich dadurch auf
+seine Knoten; der Anteil an den Lagerknoten geht unmittelbar mit dem
+Boden und zählt nicht mit. Die Gesamtmasse ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mo>∑</mo><msub><mi>m</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">m = \sum m_i</annotation></semantics></math>.</p>
+<p><strong>Grundperiode
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>.</strong>
+d2beam bietet drei Wege an:</p>
+<ul>
+<li><p>die <strong>Eigenform mit der größten effektiven Masse</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>e</mi><mi>f</mi><mi>f</mi><mo>,</mo><mi>x</mi><mo>,</mo><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">m_{eff,x,j}</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+(Voreinstellung);</p></li>
+<li><p>die Näherung nach EN 1998-1, Gl. 4.9 bzw. DIN EN 1998-1/NA, Gl.
+NA.D.2:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mo>⋅</mo><msqrt><mi>u</mi></msqrt><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> in s</mtext></mrow><mo>,</mo><mi>u</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> in m</mtext></mrow><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+T_1 = 2\cdot\sqrt{u} \qquad (T_1 \text{ in s}, u \text{ in m}).
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+ist die horizontale Verschiebung der Oberkante, wenn die Gewichtskräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>⋅</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">g\cdot m</annotation></semantics></math>
+der Massen in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-Richtung
+angesetzt werden. d2beam löst dafür
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mo>=</mo><mi>g</mi><mo>⋅</mo><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\mathbf{u} = g\cdot\mathbf{M}\,\mathbf{r}_x</annotation></semantics></math>
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">g = 10</annotation></semantics></math>
+m/s², also mit genau den Gewichten, aus denen die Massen entstanden sind
+(Abschnitt 13.2 und 13.5). Als Oberkante gelten die Knoten mit Masse auf
+der obersten Höhe; maßgebend ist dort die größte Verschiebung. Die
+Formel folgt aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mo>⋅</mo><mi>π</mi><mo>⋅</mo><msqrt><mrow><mi>m</mi><mi>/</mi><mi>k</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">T = 2\cdot\pi\cdot\sqrt{m/k}</annotation></semantics></math>
+für einen Einmassenschwinger mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>m</mi><mo>⋅</mo><mi>g</mi><mi>/</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">u = m\cdot g/k</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mo>⋅</mo><mi>π</mi><mi>/</mi><msqrt><mi>g</mi></msqrt><mo>⋅</mo><msqrt><mi>u</mi></msqrt><mo>≈</mo><mn>2</mn><mo>⋅</mo><msqrt><mi>u</mi></msqrt></mrow><annotation encoding="application/x-tex">T = 2\cdot\pi/\sqrt{g}\cdot\sqrt{u} \approx 2\cdot\sqrt{u}</annotation></semantics></math>.
+Bei mehreren Massen ist sie eine Näherung, weil nur die Verschiebung der
+Oberkante eingeht; das Beispiel unten zeigt den Unterschied zur
+Eigenwertberechnung;</p></li>
+<li><p><strong>von Hand</strong>.</p></li>
+</ul>
+<p><strong>Gesamterdbebenkraft</strong> (EN 1998-1, Gl. 4.5;
+NA.D.1):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>m</mi><mo>⋅</mo><mi>λ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_b = S_d(T_1)\cdot m\cdot\lambda .
+</annotation></semantics></math></p>
+<p>Der Korrekturbeiwert ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>85</mn></mrow><annotation encoding="application/x-tex">\lambda = 0{,}85</annotation></semantics></math>
+für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>≤</mo><mn>2</mn><mo>⋅</mo><msub><mi>T</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">T_1 \le 2\cdot T_C</annotation></semantics></math>
+bei Gebäuden mit mehr als zwei Geschossen, sonst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda = 1{,}0</annotation></semantics></math>.
+Die Geschosse kennt d2beam nicht; du wählst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>,
+und d2beam weist darauf hin, wenn
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>&gt;</mo><mn>2</mn><mo>⋅</mo><msub><mi>T</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">T_1 &gt; 2\cdot T_C</annotation></semantics></math>
+ist.</p>
+<p><strong>Verteilung</strong> auf die Knoten (EN 1998-1, Gl. 4.10 bzw.
+4.11):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>i</mi></msub><mo>=</mo><msub><mi>F</mi><mi>b</mi></msub><mo>⋅</mo><mfrac><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>m</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>s</mi><mi>j</mi></msub><mo>⋅</mo><msub><mi>m</mi><mi>j</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_i = F_b\cdot\frac{s_i\cdot m_i}{\sum_j s_j\cdot m_j} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math>
+ist entweder die
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-Verschiebung
+des Knotens in der Grundeigenform (größte Verschiebung einer Masse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">= 1</annotation></semantics></math>)
+oder die Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math>
+über dem Fußpunkt. Als Fußpunkt gilt der tiefste gelagerte Knoten
+(größtes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+weil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+nach unten zeigt).</p>
+<p><strong>Anwendungsgrenze.</strong> Nach EN 1998-1, 4.3.3.2.1 gilt das
+Verfahren für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>≤</mo><mi>min</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>⋅</mo><msub><mi>T</mi><mi>C</mi></msub><mo>;</mo><mspace width="0.222em"></mspace><mn>2</mn><mo>,</mo><mn>0</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">T_1 \le \min(4\cdot T_C;\ 2{,}0\ \mathrm{s})</annotation></semantics></math>.
+Ist die Bedingung verletzt, gibt d2beam einen Hinweis und rechnet
+trotzdem; dann ist das multimodale Verfahren zu verwenden. Bei einer
+Wertetabelle kennt d2beam
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>
+nicht und erinnert daran, die Grenze selbst zu prüfen.</p>
+<h3 data-number="21.4.1" id="anhang-na.d-vereinfachte-auslegungsregeln"><span class="header-section-number">21.4.1</span> Anhang NA.D: vereinfachte
+Auslegungsregeln</h3>
+<p>DIN EN 1998-1/NA:2021-07 [20] enthält im normativen Anhang NA.D
+vereinfachte Regeln für übliche Hochbauten der Bedeutungskategorien I
+bis III mit höchstens sechs Geschossen und höchstens 20 m Höhe, wenn
+Baugrund und Regelmäßigkeit die Bedingungen von NA.D.1 erfüllen. In
+d2beam wählst du dafür beim Verfahren eine der beiden Gleichungen:</p>
+<ul>
+<li><p><strong>Gl. NA.D.1:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>M</mi><mo>⋅</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">F_b = S_d(T_1)\cdot M\cdot\lambda</annotation></semantics></math>,
+dieselbe Formel wie oben. Der Verhaltensbeiwert ist höchstens
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 1{,}5</annotation></semantics></math>
+(NA.D.2(4)); ist im Spektrum ein größeres
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+eingetragen, gibt es einen Hinweis.</p></li>
+<li><p><strong>Gl. NA.D.3:</strong> auf der sicheren Seite ohne
+Grundperiode, mit dem Plateauwert für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 1{,}5</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>⋅</mo><mi>M</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><mo>⋅</mo><mi>S</mi><mo>⋅</mo><msub><mi>γ</mi><mi>I</mi></msub></mrow><mrow><mn>1</mn><mo>,</mo><mn>5</mn></mrow></mfrac><mspace width="1.0em"></mspace><mtext mathvariant="normal">(Gl. NA.D.4)</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_b = S_{d,max}\cdot M, \qquad S_{d,max} = \frac{S_{aP,R}\cdot S\cdot\gamma_I}{1{,}5} \quad \text{(Gl. NA.D.4)}.
+</annotation></semantics></math></p>
+<p>Das geht nur mit dem Spektrum DIN EN 1998-1/NA:2021-07, weil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">S_{aP,R}</annotation></semantics></math>
+gebraucht wird.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+und die Grenze für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+entfallen;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+wird nur noch für die Verteilung nach der Eigenform gebraucht.</p></li>
+</ul>
+<p>Die Verteilung nach NA.D.5 ist die lineare mit der Höhe,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>i</mi></msub><mo>=</mo><msub><mi>F</mi><mi>b</mi></msub><mo>⋅</mo><msub><mi>z</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>m</mi><mi>i</mi></msub><mi>/</mi><mo>∑</mo><msub><mi>z</mi><mi>j</mi></msub><mo>⋅</mo><msub><mi>m</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">F_i = F_b\cdot z_i\cdot m_i/\sum z_j\cdot m_j</annotation></semantics></math>.
+Bei nahezu symmetrischem Grundriss deckt nach NA.D.4(1) eine Erhöhung
+der Erdbebenschnittgrößen um 15 % die Torsion ab; mit dem Haken
+„Torsion“ multipliziert d2beam alle Ersatzkräfte mit 1,15. Die
+Exzentrizitäten nach NA.D.4(2) und (3) sind räumlich und in einem ebenen
+Modell nicht abbildbar.</p>
+<p>d2beam prüft, was es prüfen kann:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≤</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q \le 1{,}5</annotation></semantics></math>
+(bei Gl. NA.D.1), Kategorie I bis III
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>I</mi></msub><mo>≤</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\gamma_I \le 1{,}2</annotation></semantics></math>)
+und die Höhe der Massen über dem Fußpunkt bis 20 m. Die übrigen
+Voraussetzungen von NA.D.1 und die Massen nach NA.D.2(2) (ständige
+Lasten, 30 % der Nutzlasten bzw. 80 % bei Lagern, Bibliotheken,
+Parkhäusern usw., 50 % des Schnees) bleiben bei dir; die Massen gibst du
+über die Lastfälle ein (Abschnitt 13.5). Die Verformungen sind nach
+NA.D.6 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><mi>q</mi><mo>⋅</mo><msub><mi>d</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">d_s = q\cdot d_e</annotation></semantics></math>
+aus den elastisch berechneten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>e</mi></msub><annotation encoding="application/x-tex">d_e</annotation></semantics></math>
+zu bestimmen.</p>
+<h3 data-number="21.4.2" id="lastfall-e"><span class="header-section-number">21.4.2</span> Lastfall E</h3>
+<p>Die Ersatzkräfte schreibt d2beam als <strong>Lastfall „E Ersatzkraft
+x“</strong> der Kategorie AE (Erdbeben) in die Lastfalltabelle. Kräfte
+an Knoten des Systems werden Knotenlasten; Kräfte an Zwischenknoten
+eines geteilten Stabes werden Einzellasten in globaler
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-Richtung
+an derselben Stelle, damit sich die Elementteilung nicht ändert. Der
+Lastfall gehört dem Programm: Bei jeder Rechnung mit
+Ersatzkraftverfahren werden seine Lasten ersetzt. Die Kombination für
+die Erdbebensituation nach EN 1990, 6.4.3.4 (Gl. 6.12b), und die
+statische Rechnung machst du selbst (Kapitel 19); für die Gegenrichtung
+genügt ein Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>.</p>
+<h3 data-number="21.4.3" id="beispiel-1"><span class="header-section-number">21.4.3</span> Beispiel</h3>
+<p>Eine Kragstütze von 6 m Höhe
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI_y = 48\,000</annotation></semantics></math>
+kNm², masselos, Elementteilung 2 × 3 m) trägt 20 t bei 3 m und 10 t am
+Kopf. Spektrum DIN EN 1998-1/NA:2011, Zone 2, C-R
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">a_{gR} = 0{,}6</annotation></semantics></math>
+m/s²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">S = 1{,}5</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">T_C = 0{,}3</annotation></semantics></math>
+s),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 1{,}5</annotation></semantics></math>:
+Plateau
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>6</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>2</mn><mo>,</mo><mn>5</mn><mi>/</mi><mn>1</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">0{,}6\cdot 1{,}5\cdot 2{,}5/1{,}5 = 1{,}5</annotation></semantics></math>
+m/s².</p>
+<ul>
+<li>Eigenwerte:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>8446</mn></mrow><annotation encoding="application/x-tex">T_1 = 0{,}8446</annotation></semantics></math>
+s mit der Eigenform
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>3274</mn><mo>;</mo><mspace width="0.222em"></mspace><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s = (0{,}3274;\ 1)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>1640</mn></mrow><annotation encoding="application/x-tex">T_2 = 0{,}1640</annotation></semantics></math>
+s.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>3</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>8446</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>5328</mn></mrow><annotation encoding="application/x-tex">S_d(T_1) = 1{,}5\cdot 0{,}3/0{,}8446 = 0{,}5328</annotation></semantics></math>
+m/s²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>5328</mn><mo>⋅</mo><mn>30</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>=</mo><mn>15</mn><mo>,</mo><mn>984</mn></mrow><annotation encoding="application/x-tex">F_b = 0{,}5328\cdot 30\cdot 1{,}0 = 15{,}984</annotation></semantics></math>
+kN (zwei Geschosse,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lambda = 1</annotation></semantics></math>).</li>
+<li>Verteilung nach der Eigenform:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>m</mi><mi>i</mi></msub><mo>=</mo><mn>6</mn><mo>,</mo><mn>547</mn></mrow><annotation encoding="application/x-tex">s_i\cdot m_i = 6{,}547</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>,
+also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>6</mn><mo>,</mo><mn>324</mn></mrow><annotation encoding="application/x-tex">F_1 = 6{,}324</annotation></semantics></math>
+kN bei 3 m und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>2</mn></msub><mo>=</mo><mn>9</mn><mo>,</mo><mn>660</mn></mrow><annotation encoding="application/x-tex">F_2 = 9{,}660</annotation></semantics></math>
+kN am Kopf. Fußmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>6</mn><mo>,</mo><mn>324</mn><mo>⋅</mo><mn>3</mn><mo>+</mo><mn>9</mn><mo>,</mo><mn>660</mn><mo>⋅</mo><mn>6</mn><mo>=</mo><mn>76</mn><mo>,</mo><mn>93</mn></mrow><annotation encoding="application/x-tex">M = 6{,}324\cdot 3 + 9{,}660\cdot 6 = 76{,}93</annotation></semantics></math>
+kNm.</li>
+<li>Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mo>⋅</mo><msqrt><mi>u</mi></msqrt></mrow><annotation encoding="application/x-tex">T_1 = 2\cdot\sqrt{u}</annotation></semantics></math>:
+Die Gewichte 200 kN und 100 kN verschieben den Kopf um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>2438</mn></mrow><annotation encoding="application/x-tex">u = 0{,}2438</annotation></semantics></math>
+m, also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>987</mn></mrow><annotation encoding="application/x-tex">T_1 = 0{,}987</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>4557</mn></mrow><annotation encoding="application/x-tex">S_d = 0{,}4557</annotation></semantics></math>
+m/s² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><mn>13</mn><mo>,</mo><mn>67</mn></mrow><annotation encoding="application/x-tex">F_b = 13{,}67</annotation></semantics></math>
+kN. Die Näherung ergibt hier eine längere Periode als die
+Eigenwertberechnung und damit, weil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+auf dem fallenden Ast liegt, eine kleinere Kraft.</li>
+</ul>
+<p>Die Werte stehen im App-Test <code>t54d</code>; <code>t54k</code> und
+<code>t54l</code> prüfen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mo>⋅</mo><msqrt><mi>u</mi></msqrt></mrow><annotation encoding="application/x-tex">T_1 = 2\cdot\sqrt{u}</annotation></semantics></math>,
+die Torsion und Gl. NA.D.3.</p>
+<h2 data-number="21.5" id="multimodales-antwortspektrumverfahren"><span class="header-section-number">21.5</span> Multimodales
+Antwortspektrumverfahren</h2>
+<p>Jede Eigenform
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+verhält sich wie ein Einmassenschwinger (Abschnitt 16.2). Unter der
+Bodenbeschleunigung in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-Richtung
+gilt für ihre Koordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>q</mi><mo accent="true">̈</mo></mover><mi>j</mi></msub><mo>+</mo><mn>2</mn><mo>⋅</mo><mi>ξ</mi><mo>⋅</mo><msub><mi>ω</mi><mi>j</mi></msub><mo>⋅</mo><msub><mover><mi>q</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub><mo>+</mo><msubsup><mi>ω</mi><mi>j</mi><mn>2</mn></msubsup><mo>⋅</mo><msub><mi>q</mi><mi>j</mi></msub><mo>=</mo><mi>−</mi><msub><mi mathvariant="normal">Γ</mi><mi>j</mi></msub><mo>⋅</mo><msub><mi>a</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ddot q_j + 2\cdot\xi\cdot\omega_j\cdot\dot q_j + \omega_j^2\cdot q_j = -\Gamma_j\cdot a_g(t)</annotation></semantics></math>
+mit dem Beteiligungsfaktor und der effektiven Masse</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Γ</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>𝛟</mi><mi>j</mi><mi>T</mi></msubsup><mspace width="0.167em"></mspace><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub></mrow><msub><mi>m</mi><mi>j</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>M</mi><mi>j</mi><mo>*</mo></msubsup><mo>=</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>𝛟</mi><mi>j</mi><mi>T</mi></msubsup><mspace width="0.167em"></mspace><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msub><mi>m</mi><mi>j</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>m</mi><mi>j</mi></msub><mo>=</mo><msubsup><mi>𝛟</mi><mi>j</mi><mi>T</mi></msubsup><mspace width="0.167em"></mspace><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Gamma_j = \frac{\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x}{m_j}, \qquad
+M^*_j = \frac{\left(\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x\right)^2}{m_j}, \qquad
+m_j = \boldsymbol{\phi}_j^T\,\mathbf{M}\,\boldsymbol{\phi}_j .
+</annotation></semantics></math></p>
+<p>Die größte Antwort liest man am Spektrum ab:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msub><mi mathvariant="normal">Γ</mi><mi>j</mi></msub><mo>⋅</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><msubsup><mi>ω</mi><mi>j</mi><mn>2</mn></msubsup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+q_j = \frac{\Gamma_j\cdot S_d(T_j)}{\omega_j^2} .
+</annotation></semantics></math></p>
+<p>Damit ist die größte Antwort einer Größe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+(Verschiebung, Stabendgröße, Lagerkraft) in der Eigenform
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>j</mi></msub><mo>=</mo><msub><mi>q</mi><mi>j</mi></msub><mo>⋅</mo><mi>E</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝛟</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+E_j = q_j\cdot E(\boldsymbol{\phi}_j),
+</annotation></semantics></math></p>
+<p>wobei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝛟</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E(\boldsymbol{\phi}_j)</annotation></semantics></math>
+die Größe für den Verschiebungszustand
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝛟</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\boldsymbol{\phi}_j</annotation></semantics></math>
+ist, wie beim Zeitverlauf aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\boldsymbol{\phi}_j</annotation></semantics></math>
+ohne Elementlasten berechnet. Die Normierung der Eigenformen kürzt sich
+heraus. Die Fußschubkraft der Eigenform ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Γ</mi><mi>j</mi></msub><mo>⋅</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msubsup><mi>𝛟</mi><mi>j</mi><mi>T</mi></msubsup><mspace width="0.167em"></mspace><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub><mo>=</mo><msubsup><mi>M</mi><mi>j</mi><mo>*</mo></msubsup><mo>⋅</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Gamma_j\cdot S_d(T_j)\cdot\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x = M^*_j\cdot S_d(T_j)</annotation></semantics></math>.</p>
+<h3 data-number="21.5.1" id="überlagerung-1"><span class="header-section-number">21.5.1</span> Überlagerung</h3>
+<p>Die Größtwerte der Eigenformen treten nicht gleichzeitig auf. Die
+Normen überlagern sie statistisch:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SRSS:</mtext><mspace width="1.0em"></mspace><mi>E</mi><mo>=</mo><msqrt><mrow><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>E</mi><mi>j</mi><mn>2</mn></msubsup></mrow></msqrt><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">CQC:</mtext><mspace width="1.0em"></mspace><mi>E</mi><mo>=</mo><msqrt><mrow><munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>⋅</mo><msub><mi>E</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>E</mi><mi>j</mi></msub></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\text{SRSS:}\quad E = \sqrt{\sum_j E_j^2}, \qquad
+\text{CQC:}\quad E = \sqrt{\sum_i\sum_j \rho_{ij}\cdot E_i\cdot E_j} .
+</annotation></semantics></math></p>
+<p>Der Korrelationsbeiwert der CQC (Complete Quadratic Combination) nach
+Der Kiureghian [23] ist für gleiche Dämpfung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msub><mi>ω</mi><mi>j</mi></msub><mi>/</mi><msub><mi>ω</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r = \omega_j/\omega_i</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mo>⋅</mo><msup><mi>ξ</mi><mn>2</mn></msup><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msup><mi>r</mi><mrow><mn>1</mn><mo>,</mo><mn>5</mn></mrow></msup></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mn>4</mn><mo>⋅</mo><msup><mi>ξ</mi><mn>2</mn></msup><mo>⋅</mo><mi>r</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\rho_{ij} = \frac{8\cdot\xi^2\cdot(1 + r)\cdot r^{1{,}5}}{(1 - r^2)^2 + 4\cdot\xi^2\cdot r\cdot(1 + r)^2} .
+</annotation></semantics></math></p>
+<p>Es ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho_{ii} = 1</annotation></semantics></math>,
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\rho_{ij}</annotation></semantics></math>
+fällt schnell ab, wenn die Perioden auseinanderliegen; dann geht die CQC
+in die SRSS über. Liegen zwei Perioden dicht beieinander, ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\rho_{ij}</annotation></semantics></math>
+groß und die Vorzeichen der
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>i</mi></msub><annotation encoding="application/x-tex">E_i</annotation></semantics></math>
+zählen. Die SRSS ist nach EN 1998-1, 4.3.3.3.2(2) nur zulässig, wenn
+alle maßgebenden Eigenformen unabhängig sind,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>j</mi></msub><mo>≤</mo><mn>0</mn><mo>,</mo><mn>9</mn><mo>⋅</mo><msub><mi>T</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">T_j \le 0{,}9\cdot T_i</annotation></semantics></math>.
+d2beam prüft das für alle Eigenformen mit mindestens 1 % effektiver
+Masse und gibt sonst einen Hinweis. Voreinstellung ist die CQC mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\xi = 5</annotation></semantics></math>
+%.</p>
+<h3 data-number="21.5.2" id="anzahl-der-eigenformen"><span class="header-section-number">21.5.2</span> Anzahl der Eigenformen</h3>
+<p>Nach EN 1998-1, 4.3.3.3.1(3) müssen die berücksichtigten Eigenformen
+zusammen mindestens 90 % der Gesamtmasse aktivieren, und alle
+Eigenformen mit mehr als 5 % effektiver Masse müssen dabei sein. d2beam
+überlagert alle gerechneten Eigenformen (Anzahl im Tab Dynamik) und gibt
+einen Hinweis,</p>
+<ul>
+<li>wenn
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msubsup><mi>M</mi><mi>j</mi><mo>*</mo></msubsup></mrow><annotation encoding="application/x-tex">\sum M^*_j</annotation></semantics></math>
+unter 90 % der Gesamtmasse bleibt. Ist schon die mit allen Eigenformen
+erreichbare Masse (Abschnitt 16.2) kleiner als 90 %, weil ein Teil der
+Masse an den Lagern unmittelbar mit dem Boden geht, verweist der Hinweis
+auf 4.3.3.3.1(5);</li>
+<li>wenn die letzte gerechnete Eigenform noch mehr als 5 % hat und von
+der erreichbaren Masse noch mehr als 5 % fehlen: Dann kann eine nicht
+gerechnete Eigenform über 5 % liegen.</li>
+</ul>
+<h3 data-number="21.5.3" id="grundzustand-und-ergebnisse"><span class="header-section-number">21.5.3</span> Grundzustand und
+Ergebnisse</h3>
+<p>Die überlagerten Werte haben kein Vorzeichen und gehören nicht
+zusammen: Das größte Moment am Fuß und die größte Kopfverschiebung
+treten nicht im selben Augenblick auf. Ausgegeben wird deshalb je Größe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E \ge 0</annotation></semantics></math>,
+um einen wählbaren <strong>Grundzustand</strong> (kein, ein Lastfall
+oder eine Kombination, Theorie I. Ordnung):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo>=</mo><msub><mi>E</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>t</mi></mrow></msub><mo>+</mo><mi>E</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>min</mi><mo>⁡</mo><mo>=</mo><msub><mi>E</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>t</mi></mrow></msub><mo>−</mo><mi>E</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max = E_{stat} + E, \qquad \min = E_{stat} - E .
+</annotation></semantics></math></p>
+<p>Für die Erdbebensituation ist der Grundzustand die quasi-ständige
+Kombination
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>G</mi><mrow><mi>k</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>+</mo><mo>∑</mo><msub><mi>ψ</mi><mrow><mn>2</mn><mo>,</mo><mi>i</mi></mrow></msub><mo>⋅</mo><msub><mi>Q</mi><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum G_{k,j} + \sum\psi_{2,i}\cdot Q_{k,i}</annotation></semantics></math>
+(EN 1990, Gl. 6.12b ohne
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>E</mi><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">A_{Ed}</annotation></semantics></math>),
+die du als Kombination anlegst.</p>
+<p>Die Tabellen im Tab Ergebnisse und im PDF zeigen die Eigenformen
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>j</mi></msub><annotation encoding="application/x-tex">T_j</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_d(T_j)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Γ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\Gamma_j</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>M</mi><mi>j</mi><mo>*</mo></msubsup><annotation encoding="application/x-tex">M^*_j</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>j</mi></msub><annotation encoding="application/x-tex">q_j</annotation></semantics></math>)
+mit ihrer Summe und dem Fußschub, dann für Knoten, Lager, Stabenden und
+die Schnittgrößen entlang der Stäbe jeweils stat.,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>,
+max und min. Entlang eines Stabes ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+je Eigenform linear zwischen den Stabenden (wie beim Zeitverlauf,
+Abschnitt 16.4); überlagert wird an jeder Stelle. In der Grafik zeichnet
+d2beam den Grundzustand als Fläche und max und min als Linien, solange
+kein Zeitverlauf gerechnet ist.</p>
+<p>Die Verschiebungen sind die elastischen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>e</mi></msub><annotation encoding="application/x-tex">d_e</annotation></semantics></math>
+aus dem Bemessungsspektrum. Die wirklichen Verschiebungen sind nach EN
+1998-1, 4.3.4
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><msub><mi>q</mi><mi>d</mi></msub><mo>⋅</mo><msub><mi>d</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">d_s = q_d\cdot d_e</annotation></semantics></math>
+(meist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q_d = q</annotation></semantics></math>);
+d2beam weist darauf hin, rechnet sie aber nicht um.</p>
+<h3 data-number="21.5.4" id="beispiel-2"><span class="header-section-number">21.5.4</span> Beispiel</h3>
+<p>Dieselbe Stütze wie oben (2 × 3 m, 20 t bei 3 m, 10 t am Kopf, NA
+2011, Zone 2, C-R,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 1{,}5</annotation></semantics></math>).
+Die beiden Eigenformen aktivieren zusammen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msubsup><mi>M</mi><mi>j</mi><mo>*</mo></msubsup><mo>=</mo><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">\sum M^*_j = 30{,}000</annotation></semantics></math>
+t, also 100 % der Masse.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mtext mathvariant="normal">Fuß</mtext></msub><annotation encoding="application/x-tex">V_{\text{Fuß}}</annotation></semantics></math>
+ist die Fußschubkraft,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>3</mn></msub><annotation encoding="application/x-tex">M_3</annotation></semantics></math>
+das Moment bei 3 m:</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>j</mi></msub><annotation encoding="application/x-tex">T_j</annotation></semantics></math>
+[s]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>d</mi></msub><annotation encoding="application/x-tex">S_d</annotation></semantics></math>
+[m/s²]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>M</mi><mi>j</mi><mo>*</mo></msubsup><annotation encoding="application/x-tex">M^*_j</annotation></semantics></math>
+[t]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mtext mathvariant="normal">Fuß</mtext></msub><annotation encoding="application/x-tex">V_{\text{Fuß}}</annotation></semantics></math>
+[kN]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mtext mathvariant="normal">Fuß</mtext></msub><annotation encoding="application/x-tex">M_{\text{Fuß}}</annotation></semantics></math>
+[kNm]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>3</mn></msub><annotation encoding="application/x-tex">M_3</annotation></semantics></math>
+[kNm]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mtext mathvariant="normal">Kopf</mtext></msub><annotation encoding="application/x-tex">u_{\text{Kopf}}</annotation></semantics></math>
+[mm]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: right;">0,8446</td>
+<td style="text-align: right;">0,5328</td>
+<td style="text-align: right;">22,548</td>
+<td style="text-align: right;">12,014</td>
+<td style="text-align: right;">57,822</td>
+<td style="text-align: right;">21,781</td>
+<td style="text-align: right;">13,119</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: right;">0,1640</td>
+<td style="text-align: right;">1,5000</td>
+<td style="text-align: right;">7,452</td>
+<td style="text-align: right;">11,178</td>
+<td style="text-align: right;">17,213</td>
+<td style="text-align: right;">−16,320</td>
+<td style="text-align: right;">−0,370</td>
+</tr>
+<tr>
+<td style="text-align: center;">SRSS</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">16,409</td>
+<td style="text-align: right;">60,330</td>
+<td style="text-align: right;">27,217</td>
+<td style="text-align: right;">13,124</td>
+</tr>
+<tr>
+<td style="text-align: center;">CQC</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">16,427</td>
+<td style="text-align: right;">60,366</td>
+<td style="text-align: right;">27,188</td>
+<td style="text-align: right;">13,123</td>
+</tr>
+</tbody>
+</table>
+<p>Die Perioden liegen weit auseinander
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>5</mn><mo>,</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">r = 5{,}15</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mn>12</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>0022</mn></mrow><annotation encoding="application/x-tex">\rho_{12} = 0{,}0022</annotation></semantics></math>);
+CQC und SRSS unterscheiden sich kaum. Das Ersatzkraftverfahren lieferte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><mn>15</mn><mo>,</mo><mn>98</mn></mrow><annotation encoding="application/x-tex">F_b = 15{,}98</annotation></semantics></math>
+kN, aber ein Fußmoment von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>76</mn><mo>,</mo><mn>93</mn></mrow><annotation encoding="application/x-tex">76{,}93</annotation></semantics></math>
+kNm: Es setzt die ganze Masse in der Grundeigenform an, die das größte
+Hebelmoment hat, während die zweite Eigenform viel Schub, aber wenig
+Moment bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden
+nachgerechnet (App-Tests <code>t54g</code> bis <code>t54j</code>).</p>
+<h2 data-number="21.6" id="grenzen"><span class="header-section-number">21.6</span> Grenzen</h2>
+<ul>
+<li>Nur die horizontale Komponente in der Ebene
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>).
+Die Vertikalkomponente und die Überlagerung der Richtungen (EN 1998-1,
+4.3.3.5) fehlen noch.</li>
+<li>Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen
+Modell gibt es nur den pauschalen Zuschlag nach NA.D.4(1).</li>
+<li>Theorie II. Ordnung über den Beiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+(EN 1998-1, 4.4.2.2) und nichtlineare statische Verfahren (Pushover)
+sind nicht eingebaut. Für nichtlineares Verhalten bleibt der Zeitverlauf
+(Kapitel 16).</li>
+<li>Beim multimodalen Verfahren ist der Grundzustand ein Lastfall oder
+eine Kombination, noch kein Bauablauf.</li>
+</ul>
 <h1 class="unnumbered" id="anhang-a-nachrechnung-mit-sympy">Anhang A:
 Nachrechnung mit SymPy</h1>
 <p>Die Formeln dieses Handbuchs wurden mit Python-Skripten und dem
@@ -8968,7 +9690,27 @@ EN 1990/NA:2010-12. Anhang A1, Tabelle A1.1 bzw. NA.A.1.1
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>).</p>
 <p>[19] DIN EN 1998-1: Eurocode 8: Auslegung von Bauwerken gegen
 Erdbeben – Teil 1. Abschnitte 3.2.4 und 4.2.4 (Massen,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>E</mi></msub><mo>=</mo><mi>φ</mi><mo>⋅</mo><msub><mi>ψ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\psi_E = \varphi\cdot\psi_2</annotation></semantics></math>).</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>E</mi></msub><mo>=</mo><mi>φ</mi><mo>⋅</mo><msub><mi>ψ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\psi_E = \varphi\cdot\psi_2</annotation></semantics></math>),
+3.2.2 (Spektren), 4.3.3.2 und 4.3.3.3 (Ersatzkraftverfahren und
+multimodales Antwortspektrumverfahren).</p>
+<p>[20] DIN EN 1998-1/NA:2021-07: Nationaler Anhang – National
+festgelegte Parameter – Eurocode 8: Auslegung von Bauwerken gegen
+Erdbeben – Teil 1. Spektrale Antwortbeschleunigung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">S_{aP,R}</annotation></semantics></math>,
+Tabellen NA.1 bis NA.3, Anhang NA.D (vereinfachte Auslegungsregeln) und
+NA.E (975 und 2 475 Jahre).</p>
+<p>[21] DIN 4149:2005-04: Bauten in deutschen Erdbebengebieten –
+Lastannahmen, Bemessung und Ausführung üblicher Hochbauten.</p>
+<p>[22] DIN EN 1998-1/NA:2011-01: Nationaler Anhang zu Eurocode 8, Teil
+1 (Fassung mit Erdbebenzonen).</p>
+<p>[23] Der Kiureghian, A.: A response spectrum method for random
+vibration analysis of MDF systems. Earthquake Engineering and Structural
+Dynamics 9 (1981), S. 419–435.</p>
+<p>[24] Grünthal, G.; Stromeyer, D.; Bosse, C.; Cotton, F.; Bindi, D.:
+The probabilistic seismic hazard assessment of Germany – version 2016,
+considering the range of epistemic uncertainties and aleatory
+variability. Bulletin of Earthquake Engineering 16 (2018), S. 4339–4395.
+Abfrage der Standortwerte: <a href="https://d-eqhaz16.gfz.de/" class="uri">https://d-eqhaz16.gfz.de/</a>.</p>
 </div>
 </body>
 </html>

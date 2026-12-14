@@ -1787,8 +1787,8 @@ m.d["apptest"] = {"lastfall_e": True}
 m.save("t54e_ersatzkraft_linear_zwischenknoten.d2beam")
 
 # t54k–m: DIN EN 1998-1/NA:2021-07, Anhang NA.D (Spektrum NA2021, S_aP,R = 0,99 m/s², a_g = 0,396 m/s²):
-# t54k: Kragstütze wie t54b (k = 2250 kN/m, 10 t), Gl. NA.D.1, T_1 = 2 √u (NA.D.2): u = 9,81·10/2250 = 0,0436 m,
-#       T_1 = 2·√0,0436 = 0,417612 s (Plateau, T_C = 0,5); C-S (S = 1,3), q = 2,0 (Hinweis q ≤ 1,5):
+# t54k: Kragstütze wie t54b (k = 2250 kN/m, 10 t), Gl. NA.D.1, T_1 = 2 √u (NA.D.2): u = 10·10/2250 = 0,044444 m (g = 10),
+#       T_1 = 2·√0,044444 = 0,421637 s (Plateau, T_C = 0,5); C-S (S = 1,3), q = 2,0 (Hinweis q ≤ 1,5):
 #       S_d = 0,396·1,3·2,5/2 = 0,6435, F_b = 6,435 kN; Torsion NA.D.4(1): F = 1,15·6,435 = 7,40025 kN.
 # t54l: Stütze wie t54d (20 t bei 3 m, 10 t bei 6 m), Gl. NA.D.3, C-R (S = 1,5), γ_I = 1,2:
 #       S_dmax = 0,99·1,5·1,2/1,5 = 1,188, F_b = 1,188·30 = 35,64 kN; linear (NA.D.5): z m = 60 / 60, F_1 = F_2 = 17,82 kN.

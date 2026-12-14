@@ -2255,8 +2255,8 @@ for _m, _text, _soll, _tol, _f in (
 # t54k–m: Anhang NA.D, Handrechnung in modelle.py
 _HV = 'die Voraussetzungen von NA.D.1'
 for _m, _text, _soll, _tol, _f in (
-        ('t54k_ersatzkraft_na_d1_u_torsion', 'T_1 = 2 √u [s]', 0.417612, 0.0005, lambda z: ek_wert(z, 'T1')),
-        ('t54k_ersatzkraft_na_d1_u_torsion', 'u = 9,81·10/2250 [mm]', 43.6, 0.01,
+        ('t54k_ersatzkraft_na_d1_u_torsion', 'T_1 = 2 √u [s]', 0.421637, 0.0005, lambda z: ek_wert(z, 'T1')),
+        ('t54k_ersatzkraft_na_d1_u_torsion', 'u = 10·10/2250 [mm]', 44.444, 0.01,
          lambda z: next((zahl(re.search(r'u = ([-\d.,]+) mm', r).group(1)) for r in ek_abschnitt(z) if 'u = ' in r and ' mm' in r), float('nan'))),
         ('t54k_ersatzkraft_na_d1_u_torsion', 'S_d Plateau mit q = 2 [m/s²]', 0.6435, 1e-4, lambda z: ek_wert(z, 'Sd')),
         ('t54k_ersatzkraft_na_d1_u_torsion', 'F_b (Gl. NA.D.1) [kN]', 6.435, 0.001,

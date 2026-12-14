@@ -2409,11 +2409,9 @@ Eigenwerttabelle den Beteiligungsfaktor $\Gamma_j$ und die effektive Masse $m_{e
 lässt sich ablesen, wie viele Eigenformen für eine Erdbebenberechnung nötig sind (Summe der effektiven Massen
 mindestens 90 % der Gesamtmasse). Die Formeln und die Zeitverlaufsberechnung stehen in Kapitel 16.
 
-Noch nicht eingebaut sind
-
-- das **Antwortspektrenverfahren:** maximale modale Antworten aus einem Bemessungsspektrum $S_d(T_j)$,
-  Überlagerung mit SRSS oder CQC,
-- der **Einfluss der Normalkraft auf die Eigenfrequenzen** mit $\mathbf{K} - \mathbf{K}_G$ (Kapitel 12).
+Das **Antwortspektrumverfahren** (Ersatzkraftverfahren und multimodal mit SRSS oder CQC) beschreibt Kapitel 21.
+Noch nicht eingebaut ist der **Einfluss der Normalkraft auf die Eigenfrequenzen** mit $\mathbf{K} - \mathbf{K}_G$
+(Kapitel 12).
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 
@@ -4133,6 +4131,344 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.
 
+# Dynamik: Antwortspektrum
+
+## Grundgedanke
+
+Ein Zeitverlauf (Kapitel 16) braucht eine Aufzeichnung der Bodenbeschleunigung $a_g(t)$ und liefert die Antwort zu
+jedem Zeitpunkt. Für die Bemessung genügen meist die **größten** Werte. Das **Antwortspektrum** gibt sie für einen
+Einmassenschwinger an: Für jede Periode $T$ und einen Dämpfungsgrad (in den Normen 5 %) ist $S_e(T)$ die größte
+(Pseudo-)Beschleunigung $\omega^2\cdot\max|q(t)|$ eines Einmassenschwingers mit dieser Periode unter dem Erdbeben des
+Standorts. Die Normen geben geglättete Spektren an, die viele Aufzeichnungen einhüllen.
+
+Das **Bemessungsspektrum** $S_d(T)$ ist das elastische Spektrum geteilt durch den **Verhaltensbeiwert** $q$. Er
+berücksichtigt pauschal, dass ein duktiles Tragwerk Energie durch plastische Verformungen abbaut und deshalb kleinere
+Kräfte aufnehmen muss als ein elastisch bleibendes. $q = 1$ bedeutet elastisches Verhalten. Welches $q$ zulässig ist,
+regeln die Abschnitte 5 bis 9 der EN 1998-1 [19] für die Bauarten.
+
+d2beam bietet zwei Verfahren an (Tab Dynamik, Knopf „Antwortspektrum bearbeiten“):
+
+- das **Ersatzkraftverfahren** (vereinfachtes Antwortspektrumverfahren, EN 1998-1, 4.3.3.2, auch nach Anhang NA.D
+  des deutschen Nationalen Anhangs). Es legt einen Lastfall E mit statischen Ersatzkräften an, den du wie jeden anderen
+  Lastfall kombinierst und statisch rechnest;
+- das **multimodale Antwortspektrumverfahren** (EN 1998-1, 4.3.3.3). Es überlagert die größten Antworten aller
+  Eigenformen mit SRSS oder CQC und gibt die Ergebnisse als $\pm E$ um einen statischen Grundzustand aus.
+
+Beide wirken in **$x$-Richtung**, also horizontal in der Ebene des Tragwerks. Das vertikale Spektrum wird nur
+angezeigt. Grundlage sind die Eigenformen aus Kapitel 13; die Massen setzen sich aus der Wichte der Querschnitte,
+den Knotenmassen und den Massen aus Lasten zusammen (Abschnitt 13.5).
+
+## Das Bemessungsspektrum
+
+Alle Normspektren in d2beam haben dieselbe Form aus vier Ästen (EN 1998-1, Gl. 3.13 bis 3.16):
+
+$$
+S_d(T) = \begin{cases}
+a\cdot S\cdot\left[a_0 + \dfrac{T}{T_B}\cdot\left(\dfrac{\beta_0}{q} - a_0\right)\right] & 0 \le T \le T_B \\[2ex]
+a\cdot S\cdot\dfrac{\beta_0}{q} & T_B \le T \le T_C \\[2ex]
+\max\left(a\cdot S\cdot\dfrac{\beta_0}{q}\cdot\dfrac{T_C}{T};\ \beta\cdot a\right) & T_C \le T \le T_D \\[2ex]
+\max\left(a\cdot S\cdot\dfrac{\beta_0}{q}\cdot\dfrac{T_C\cdot T_D}{T^2};\ \beta\cdot a\right) & T_D \le T
+\end{cases}
+$$
+
+- $a$: Bemessungswert der Bodenbeschleunigung, $a = \gamma_I\cdot a_{gR}$ mit der Referenz-Bodenbeschleunigung
+  $a_{gR}$ des Standorts und dem **Bedeutungsbeiwert** $\gamma_I$ (0,8 / 1,0 / 1,2 / 1,4 für die Kategorien I bis IV);
+- $S$: Bodenparameter (Verstärkung durch den Baugrund);
+- $T_B$, $T_C$, $T_D$: Kontrollperioden. Zwischen $T_B$ und $T_C$ liegt das **Plateau**, dahinter fällt das Spektrum
+  mit $1/T$ (konstante Geschwindigkeit) und ab $T_D$ mit $1/T^2$ (konstante Verschiebung);
+- $\beta_0 = 2{,}5$: Überhöhung des Plateaus gegenüber der Bodenbeschleunigung;
+- $a_0$: Beginn des ersten Astes. Die EN hat $a_0 = 2/3$, DIN 4149 und DIN EN 1998-1/NA:2011 haben $a_0 = 1$;
+- $\beta$: Untergrenze (EN-Empfehlung 0,2; in Deutschland $\beta = 0$, keine Untergrenze).
+
+Bild 21.1 zeigt das Spektrum für einen Standort mit $S_{aP,R} = 0{,}99$ m/s² auf dem Untergrund C-S. Mit $q = 1{,}5$
+sinkt das Plateau von $1{,}287$ auf $0{,}858$ m/s². Der erste Ast beginnt bei $2/3\cdot a_g\cdot S$; bei sehr steifen
+Tragwerken ($T \to 0$) bewegt sich das Tragwerk wie der Boden.
+
+![Bild 21.1: Elastisches Spektrum und Bemessungsspektrum nach DIN EN 1998-1/NA:2021-07](bilder/spektrum){width=95%}
+
+Programm: `sd_vier_aeste` in `spektren/spektrum.ts`; jede Norm ist eine eigene Datei im Ordner `spektren/`.
+
+## Spektren in d2beam
+
+Im Dialog wählst du die Norm und gibst ihre Parameter ein. Daneben zeigt d2beam das Spektrum horizontal und vertikal
+und die Eigenperioden der letzten Rechnung, darunter die Kennwerte ($a_g$, $S$, $T_B$, $T_C$, $T_D$, Plateau). Die
+Werte des Standorts (Erdbebenzone, $a_{gR}$ oder $S_{aP,R}$) liefert für Deutschland das Deutsche
+GeoForschungsZentrum (GFZ, [24]). Der Knopf „Spektrum beim GFZ abfragen“ öffnet dessen Seite in einem eigenen
+Fenster; eine Abfrage aus der App heraus ist nicht möglich, weil der Server des GFZ das nicht erlaubt. Für die Quelle
+gibt es ein Text- und ein Datumsfeld, die in Ausgabe und PDF erscheinen.
+
+**DIN 4149:2005-04** [21]. Erdbebenzone 1 bis 3 mit $a_g = 0{,}4 / 0{,}6 / 0{,}8$ m/s², Untergrundverhältnisse A-R
+bis C-S (Baugrundklasse A bis C und geologische Untergrundklasse R, T, S) nach Tabelle 4, $\gamma_I$ nach Tabelle 3,
+$a_0 = 1$, keine Untergrenze. Vertikal $0{,}7\cdot a_g$ mit den Werten der Tabelle 5.
+
+**DIN EN 1998-1/NA:2011-01** [22]. Dieselben Zonen ($a_{gR}$) und Untergrundverhältnisse, $S$, $T_C$, $T_D$ nach
+Tabelle NA.4, für das Bemessungsspektrum $T_B = 0{,}01$ s, $a_0 = 1$ und $\beta = 0$ (Gl. NA.10 bis NA.13). Vertikal
+$a_{vg} = 0{,}5\cdot a_{gR}\cdot\gamma_I$, $S = 1$, $T_B = 0{,}05$ s, $T_C = 0{,}2$ s, $T_D = 2{,}0$ s.
+
+**DIN EN 1998-1/NA:2021-07** [20]. Statt Erdbebenzonen gibt dieser Nationale Anhang die **spektrale
+Antwortbeschleunigung im Plateau** $S_{aP,R}$ für das Untergrundverhältnis A-R an (Karte Bild NA.1 für die
+Wiederkehrperiode 475 Jahre, digital beim GFZ: der Wert über dem Diagramm der Abfrage). Daraus folgt mit
+$\beta_0 = 2{,}5$ (Gl. NA.1)
+
+$$
+a_{gR} = \frac{S_{aP,R}}{2{,}5}, \qquad a_g = \gamma_I\cdot a_{gR} .
+$$
+
+- $T_B = 0{,}10$ s, $T_D = 2{,}0$ s, $T_C$ je Untergrundverhältnis nach Tabelle NA.1 (0,20 s für A-R bis 0,50 s für
+  C-S).
+- $S$ nach Tabelle NA.2 in drei Stufen von $S_{aP,R}$ ($\le 1{,}0$; $\le 2{,}0$; $> 2{,}0$ m/s²); bei kräftigeren
+  Beben verstärkt weicher Baugrund weniger (C-S: 1,30 / 1,15 / 0,95). Für B-S gilt $S$ wie für C-S (Fußnote a).
+- Ist die geologische Untergrundklasse unbekannt, darf ein einhüllendes Spektrum verwendet werden: $S$ der Klasse R
+  und $T_C$ der Klasse S. In d2beam heißen diese Fälle „B, geologische Klasse unbekannt“ und „C, geologische Klasse
+  unbekannt“.
+- Für die Wiederkehrperioden 975 und 2 475 Jahre (Anhang NA.E, informativ) gelten größere $T_C$ nach Tabelle NA.E.1;
+  $S_{aP,R}$ ist dann der Wert für diese Wiederkehrperiode.
+- Das Bemessungsspektrum ändert der NA nur bei der Untergrenze ($\beta = 0$, NDP zu 3.2.2.5(4)P). Es gilt also
+  EN-Gl. 3.13 mit $a_0 = 2/3$. Die Periode $T_A = 0{,}02$ s aus Bild NA.2 ist nur für die Darstellung im
+  Frequenzbereich gedacht und wird nicht verwendet.
+- Vertikal (Tabelle NA.3, elastisch): $a_{vg} = 0{,}7\cdot a_g$, $S = 1{,}0$, $\beta_0 = 3{,}0$, $T_B = 0{,}05$ s,
+  $T_C = 0{,}20$ s, $T_D = 1{,}20$ s.
+- Ist $a_g\cdot S \le 0{,}5$ m/s², liegt nach NDP zu 3.2.1(5)P ein Fall **sehr geringer Seismizität** vor. Der Dialog
+  weist darauf hin; Anmerkung 1 des NA nennt Fälle, in denen trotzdem ein Nachweis nötig sein kann.
+
+**EN 1998-1 (empfohlene Werte)** [19]. Spektrum Typ 1 oder 2, Baugrundklasse A bis E nach Tabelle 3.2 bzw. 3.3,
+$a_{gR}$ als Zahl, $a_0 = 2/3$ und Untergrenze $\beta\cdot a_g$. Für Länder, deren Nationaler Anhang die empfohlenen
+Werte übernimmt.
+
+**Wertetabelle.** Ein Spektrum als Tabelle $(T, S_d)$, eingefügt aus der Zwischenablage (Tabulator, Semikolon oder
+Leerzeichen; Komma oder Punkt). Zwischen den Stützstellen wird linear interpoliert, außerhalb gilt der erste bzw.
+letzte Wert. Die Werte dürfen in m/s² oder in $g$ angegeben werden; ein Faktor rechnet ein elastisches Spektrum um,
+etwa mit $\gamma_I/q$. Die Daten der GFZ-Seite (Download als Text/CSV oder JSON) erkennt d2beam selbst und bietet
+die Fraktile zur Auswahl an (Mittelwert, Median, 84 %). Den Eintrag gibt es zweimal: frei und als
+„DIN EN 1998-1/NA:2023-11“; deren Spektrum gibst du als Werte des GFZ ein, ein eigenes Formelspektrum dafür hat
+d2beam noch nicht.
+
+## Ersatzkraftverfahren
+
+Das Ersatzkraftverfahren ersetzt die Erdbebenwirkung durch statische Horizontalkräfte. Es setzt voraus, dass die
+Grundeigenform das Verhalten bestimmt: regelmäßige Tragwerke, deren höhere Eigenformen wenig beitragen.
+
+**Massen.** Die Masse des Knotens $i$ in $x$-Richtung ist
+
+$$
+m_i = \sum_{k} r_{x,k}\cdot\left(\mathbf{M}\,\mathbf{r}_x\right)_k ,
+$$
+
+summiert über die beiden Verschiebungsfreiheitsgrade $k$ des Knotens, mit dem Einflussvektor $\mathbf{r}_x$ aus
+Kapitel 16 ($\mathbf{M}\,\mathbf{r}_x$ einschließlich des Anteils $\mathbf{M}_{fs}\,\mathbf{r}_{x,s}$ der gehaltenen
+Freiheitsgrade). Bei der konsistenten Massenmatrix ist das die Zeilensumme. Die Masse eines Stabes verteilt sich
+dadurch auf seine Knoten; der Anteil an den Lagerknoten geht unmittelbar mit dem Boden und zählt nicht mit. Die
+Gesamtmasse ist $m = \sum m_i$.
+
+**Grundperiode $T_1$.** d2beam bietet drei Wege an:
+
+- die **Eigenform mit der größten effektiven Masse** $m_{eff,x,j}$ in $x$ (Voreinstellung);
+- die Näherung nach EN 1998-1, Gl. 4.9 bzw. DIN EN 1998-1/NA, Gl. NA.D.2:
+
+  $$
+  T_1 = 2\cdot\sqrt{u} \qquad (T_1 \text{ in s}, u \text{ in m}).
+  $$
+
+  $u$ ist die horizontale Verschiebung der Oberkante, wenn die Gewichtskräfte $g\cdot m$ der Massen in $x$-Richtung
+  angesetzt werden. d2beam löst dafür $\mathbf{K}\,\mathbf{u} = g\cdot\mathbf{M}\,\mathbf{r}_x$ mit $g = 10$ m/s², also
+  mit genau den Gewichten, aus denen die Massen entstanden sind (Abschnitt 13.2 und 13.5). Als Oberkante gelten die
+  Knoten mit Masse auf der obersten Höhe; maßgebend ist dort die größte Verschiebung. Die Formel folgt aus
+  $T = 2\cdot\pi\cdot\sqrt{m/k}$ für einen Einmassenschwinger mit $u = m\cdot g/k$: $T = 2\cdot\pi/\sqrt{g}\cdot\sqrt{u} \approx 2\cdot\sqrt{u}$.
+  Bei mehreren Massen ist sie eine Näherung, weil nur die Verschiebung der Oberkante eingeht; das Beispiel unten
+  zeigt den Unterschied zur Eigenwertberechnung;
+- **von Hand**.
+
+**Gesamterdbebenkraft** (EN 1998-1, Gl. 4.5; NA.D.1):
+
+$$
+F_b = S_d(T_1)\cdot m\cdot\lambda .
+$$
+
+Der Korrekturbeiwert ist $\lambda = 0{,}85$ für $T_1 \le 2\cdot T_C$ bei Gebäuden mit mehr als zwei Geschossen, sonst
+$\lambda = 1{,}0$. Die Geschosse kennt d2beam nicht; du wählst $\lambda$, und d2beam weist darauf hin, wenn
+$T_1 > 2\cdot T_C$ ist.
+
+**Verteilung** auf die Knoten (EN 1998-1, Gl. 4.10 bzw. 4.11):
+
+$$
+F_i = F_b\cdot\frac{s_i\cdot m_i}{\sum_j s_j\cdot m_j} .
+$$
+
+$s_i$ ist entweder die $x$-Verschiebung des Knotens in der Grundeigenform (größte Verschiebung einer Masse $= 1$)
+oder die Höhe $z_i$ über dem Fußpunkt. Als Fußpunkt gilt der tiefste gelagerte Knoten (größtes $z$, weil $z$ nach
+unten zeigt).
+
+**Anwendungsgrenze.** Nach EN 1998-1, 4.3.3.2.1 gilt das Verfahren für $T_1 \le \min(4\cdot T_C;\ 2{,}0\ \mathrm{s})$.
+Ist die Bedingung verletzt, gibt d2beam einen Hinweis und rechnet trotzdem; dann ist das multimodale Verfahren zu
+verwenden. Bei einer Wertetabelle kennt d2beam $T_C$ nicht und erinnert daran, die Grenze selbst zu prüfen.
+
+### Anhang NA.D: vereinfachte Auslegungsregeln
+
+DIN EN 1998-1/NA:2021-07 [20] enthält im normativen Anhang NA.D vereinfachte Regeln für übliche Hochbauten der
+Bedeutungskategorien I bis III mit höchstens sechs Geschossen und höchstens 20 m Höhe, wenn Baugrund und
+Regelmäßigkeit die Bedingungen von NA.D.1 erfüllen. In d2beam wählst du dafür beim Verfahren eine der beiden
+Gleichungen:
+
+- **Gl. NA.D.1:** $F_b = S_d(T_1)\cdot M\cdot\lambda$, dieselbe Formel wie oben. Der Verhaltensbeiwert ist
+  höchstens $q = 1{,}5$ (NA.D.2(4)); ist im Spektrum ein größeres $q$ eingetragen, gibt es einen Hinweis.
+- **Gl. NA.D.3:** auf der sicheren Seite ohne Grundperiode, mit dem Plateauwert für $q = 1{,}5$:
+
+  $$
+  F_b = S_{d,max}\cdot M, \qquad S_{d,max} = \frac{S_{aP,R}\cdot S\cdot\gamma_I}{1{,}5} \quad \text{(Gl. NA.D.4)}.
+  $$
+
+  Das geht nur mit dem Spektrum DIN EN 1998-1/NA:2021-07, weil $S_{aP,R}$ gebraucht wird. $\lambda$ und die
+  Grenze für $T_1$ entfallen; $T_1$ wird nur noch für die Verteilung nach der Eigenform gebraucht.
+
+Die Verteilung nach NA.D.5 ist die lineare mit der Höhe, $F_i = F_b\cdot z_i\cdot m_i/\sum z_j\cdot m_j$. Bei nahezu
+symmetrischem Grundriss deckt nach NA.D.4(1) eine Erhöhung der Erdbebenschnittgrößen um 15 % die Torsion ab; mit dem
+Haken „Torsion“ multipliziert d2beam alle Ersatzkräfte mit 1,15. Die Exzentrizitäten nach NA.D.4(2) und (3) sind
+räumlich und in einem ebenen Modell nicht abbildbar.
+
+d2beam prüft, was es prüfen kann: $q \le 1{,}5$ (bei Gl. NA.D.1), Kategorie I bis III ($\gamma_I \le 1{,}2$) und die
+Höhe der Massen über dem Fußpunkt bis 20 m. Die übrigen Voraussetzungen von NA.D.1 und die Massen nach NA.D.2(2)
+(ständige Lasten, 30 % der Nutzlasten bzw. 80 % bei Lagern, Bibliotheken, Parkhäusern usw., 50 % des Schnees) bleiben
+bei dir; die Massen gibst du über die Lastfälle ein (Abschnitt 13.5). Die Verformungen sind nach NA.D.6 mit
+$d_s = q\cdot d_e$ aus den elastisch berechneten $d_e$ zu bestimmen.
+
+### Lastfall E
+
+Die Ersatzkräfte schreibt d2beam als **Lastfall „E Ersatzkraft x“** der Kategorie AE (Erdbeben) in die
+Lastfalltabelle. Kräfte an Knoten des Systems werden Knotenlasten; Kräfte an Zwischenknoten eines geteilten Stabes
+werden Einzellasten in globaler $x$-Richtung an derselben Stelle, damit sich die Elementteilung nicht ändert. Der
+Lastfall gehört dem Programm: Bei jeder Rechnung mit Ersatzkraftverfahren werden seine Lasten ersetzt. Die
+Kombination für die Erdbebensituation nach EN 1990, 6.4.3.4 (Gl. 6.12b), und die statische Rechnung machst du selbst
+(Kapitel 19); für die Gegenrichtung genügt ein Faktor $-1$.
+
+### Beispiel
+
+Eine Kragstütze von 6 m Höhe ($EI_y = 48\,000$ kNm², masselos, Elementteilung 2 × 3 m) trägt 20 t bei 3 m und 10 t am
+Kopf. Spektrum DIN EN 1998-1/NA:2011, Zone 2, C-R ($a_{gR} = 0{,}6$ m/s², $S = 1{,}5$, $T_C = 0{,}3$ s), $q = 1{,}5$:
+Plateau $0{,}6\cdot 1{,}5\cdot 2{,}5/1{,}5 = 1{,}5$ m/s².
+
+- Eigenwerte: $T_1 = 0{,}8446$ s mit der Eigenform $s = (0{,}3274;\ 1)$, $T_2 = 0{,}1640$ s.
+- $S_d(T_1) = 1{,}5\cdot 0{,}3/0{,}8446 = 0{,}5328$ m/s², $F_b = 0{,}5328\cdot 30\cdot 1{,}0 = 15{,}984$ kN
+  (zwei Geschosse, $\lambda = 1$).
+- Verteilung nach der Eigenform: $s_i\cdot m_i = 6{,}547$ und $10$, also $F_1 = 6{,}324$ kN bei 3 m und
+  $F_2 = 9{,}660$ kN am Kopf. Fußmoment $M = 6{,}324\cdot 3 + 9{,}660\cdot 6 = 76{,}93$ kNm.
+- Mit $T_1 = 2\cdot\sqrt{u}$: Die Gewichte 200 kN und 100 kN verschieben den Kopf um $u = 0{,}2438$ m, also
+  $T_1 = 0{,}987$ s, $S_d = 0{,}4557$ m/s² und $F_b = 13{,}67$ kN. Die Näherung ergibt hier eine längere Periode
+  als die Eigenwertberechnung und damit, weil $T_1$ auf dem fallenden Ast liegt, eine kleinere Kraft.
+
+Die Werte stehen im App-Test `t54d`; `t54k` und `t54l` prüfen $T_1 = 2\cdot\sqrt{u}$, die Torsion und Gl. NA.D.3.
+
+## Multimodales Antwortspektrumverfahren
+
+Jede Eigenform $j$ verhält sich wie ein Einmassenschwinger (Abschnitt 16.2). Unter der Bodenbeschleunigung in
+$x$-Richtung gilt für ihre Koordinate $\ddot q_j + 2\cdot\xi\cdot\omega_j\cdot\dot q_j + \omega_j^2\cdot q_j = -\Gamma_j\cdot a_g(t)$
+mit dem Beteiligungsfaktor und der effektiven Masse
+
+$$
+\Gamma_j = \frac{\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x}{m_j}, \qquad
+M^*_j = \frac{\left(\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x\right)^2}{m_j}, \qquad
+m_j = \boldsymbol{\phi}_j^T\,\mathbf{M}\,\boldsymbol{\phi}_j .
+$$
+
+Die größte Antwort liest man am Spektrum ab:
+
+$$
+q_j = \frac{\Gamma_j\cdot S_d(T_j)}{\omega_j^2} .
+$$
+
+Damit ist die größte Antwort einer Größe $E$ (Verschiebung, Stabendgröße, Lagerkraft) in der Eigenform $j$
+
+$$
+E_j = q_j\cdot E(\boldsymbol{\phi}_j),
+$$
+
+wobei $E(\boldsymbol{\phi}_j)$ die Größe für den Verschiebungszustand $\boldsymbol{\phi}_j$ ist, wie beim Zeitverlauf
+aus $\mathbf{K}\,\boldsymbol{\phi}_j$ ohne Elementlasten berechnet. Die Normierung der Eigenformen kürzt sich heraus.
+Die Fußschubkraft der Eigenform ist $\Gamma_j\cdot S_d(T_j)\cdot\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x = M^*_j\cdot S_d(T_j)$.
+
+### Überlagerung
+
+Die Größtwerte der Eigenformen treten nicht gleichzeitig auf. Die Normen überlagern sie statistisch:
+
+$$
+\text{SRSS:}\quad E = \sqrt{\sum_j E_j^2}, \qquad
+\text{CQC:}\quad E = \sqrt{\sum_i\sum_j \rho_{ij}\cdot E_i\cdot E_j} .
+$$
+
+Der Korrelationsbeiwert der CQC (Complete Quadratic Combination) nach Der Kiureghian [23] ist für gleiche Dämpfung
+$\xi$ und $r = \omega_j/\omega_i$
+
+$$
+\rho_{ij} = \frac{8\cdot\xi^2\cdot(1 + r)\cdot r^{1{,}5}}{(1 - r^2)^2 + 4\cdot\xi^2\cdot r\cdot(1 + r)^2} .
+$$
+
+Es ist $\rho_{ii} = 1$, und $\rho_{ij}$ fällt schnell ab, wenn die Perioden auseinanderliegen; dann geht die CQC in die
+SRSS über. Liegen zwei Perioden dicht beieinander, ist $\rho_{ij}$ groß und die Vorzeichen der $E_i$ zählen. Die
+SRSS ist nach EN 1998-1, 4.3.3.3.2(2) nur zulässig, wenn alle maßgebenden Eigenformen unabhängig sind,
+$T_j \le 0{,}9\cdot T_i$. d2beam prüft das für alle Eigenformen mit mindestens 1 % effektiver Masse und gibt sonst
+einen Hinweis. Voreinstellung ist die CQC mit $\xi = 5$ %.
+
+### Anzahl der Eigenformen
+
+Nach EN 1998-1, 4.3.3.3.1(3) müssen die berücksichtigten Eigenformen zusammen mindestens 90 % der Gesamtmasse
+aktivieren, und alle Eigenformen mit mehr als 5 % effektiver Masse müssen dabei sein. d2beam überlagert alle
+gerechneten Eigenformen (Anzahl im Tab Dynamik) und gibt einen Hinweis,
+
+- wenn $\sum M^*_j$ unter 90 % der Gesamtmasse bleibt. Ist schon die mit allen Eigenformen erreichbare Masse
+  (Abschnitt 16.2) kleiner als 90 %, weil ein Teil der Masse an den Lagern unmittelbar mit dem Boden geht, verweist
+  der Hinweis auf 4.3.3.3.1(5);
+- wenn die letzte gerechnete Eigenform noch mehr als 5 % hat und von der erreichbaren Masse noch mehr als 5 % fehlen:
+  Dann kann eine nicht gerechnete Eigenform über 5 % liegen.
+
+### Grundzustand und Ergebnisse
+
+Die überlagerten Werte haben kein Vorzeichen und gehören nicht zusammen: Das größte Moment am Fuß und die größte
+Kopfverschiebung treten nicht im selben Augenblick auf. Ausgegeben wird deshalb je Größe $E \ge 0$, um einen
+wählbaren **Grundzustand** (kein, ein Lastfall oder eine Kombination, Theorie I. Ordnung):
+
+$$
+\max = E_{stat} + E, \qquad \min = E_{stat} - E .
+$$
+
+Für die Erdbebensituation ist der Grundzustand die quasi-ständige Kombination $\sum G_{k,j} + \sum\psi_{2,i}\cdot Q_{k,i}$
+(EN 1990, Gl. 6.12b ohne $A_{Ed}$), die du als Kombination anlegst.
+
+Die Tabellen im Tab Ergebnisse und im PDF zeigen die Eigenformen ($T_j$, $S_d(T_j)$, $\Gamma_j$, $M^*_j$, $q_j$) mit
+ihrer Summe und dem Fußschub, dann für Knoten, Lager, Stabenden und die Schnittgrößen entlang der Stäbe jeweils
+stat., $E$, max und min. Entlang eines Stabes ist $E$ je Eigenform linear zwischen den Stabenden (wie beim
+Zeitverlauf, Abschnitt 16.4); überlagert wird an jeder Stelle. In der Grafik zeichnet d2beam den Grundzustand als
+Fläche und max und min als Linien, solange kein Zeitverlauf gerechnet ist.
+
+Die Verschiebungen sind die elastischen $d_e$ aus dem Bemessungsspektrum. Die wirklichen Verschiebungen sind nach
+EN 1998-1, 4.3.4 $d_s = q_d\cdot d_e$ (meist $q_d = q$); d2beam weist darauf hin, rechnet sie aber nicht um.
+
+### Beispiel
+
+Dieselbe Stütze wie oben (2 × 3 m, 20 t bei 3 m, 10 t am Kopf, NA 2011, Zone 2, C-R, $q = 1{,}5$). Die beiden
+Eigenformen aktivieren zusammen $\sum M^*_j = 30{,}000$ t, also 100 % der Masse. $V_{\text{Fuß}}$ ist die
+Fußschubkraft, $M_3$ das Moment bei 3 m:
+
+| $j$ | $T_j$ [s] | $S_d$ [m/s²] | $M^*_j$ [t] | $V_{\text{Fuß}}$ [kN] | $M_{\text{Fuß}}$ [kNm] | $M_3$ [kNm] | $u_{\text{Kopf}}$ [mm] |
+|:---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0,8446 | 0,5328 | 22,548 | 12,014 | 57,822 | 21,781 | 13,119 |
+| 2 | 0,1640 | 1,5000 | 7,452 | 11,178 | 17,213 | −16,320 | −0,370 |
+| SRSS | | | | 16,409 | 60,330 | 27,217 | 13,124 |
+| CQC | | | | 16,427 | 60,366 | 27,188 | 13,123 |
+
+Die Perioden liegen weit auseinander ($r = 5{,}15$, $\rho_{12} = 0{,}0022$); CQC und SRSS unterscheiden sich kaum. Das
+Ersatzkraftverfahren lieferte $F_b = 15{,}98$ kN, aber ein Fußmoment von $76{,}93$ kNm: Es setzt die ganze Masse in
+der Grundeigenform an, die das größte Hebelmoment hat, während die zweite Eigenform viel Schub, aber wenig Moment
+bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden nachgerechnet (App-Tests `t54g` bis `t54j`).
+
+## Grenzen
+
+- Nur die horizontale Komponente in der Ebene ($x$). Die Vertikalkomponente und die Überlagerung der Richtungen
+  (EN 1998-1, 4.3.3.5) fehlen noch.
+- Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen Modell gibt es nur den pauschalen Zuschlag nach
+  NA.D.4(1).
+- Theorie II. Ordnung über den Beiwert $\theta$ (EN 1998-1, 4.4.2.2) und nichtlineare statische Verfahren (Pushover)
+  sind nicht eingebaut. Für nichtlineares Verhalten bleibt der Zeitverlauf (Kapitel 16).
+- Beim multimodalen Verfahren ist der Grundzustand ein Lastfall oder eine Kombination, noch kein Bauablauf.
+
 # Anhang A: Nachrechnung mit SymPy {-}
 
 Die Formeln dieses Handbuchs wurden mit Python-Skripten und dem Computeralgebra-Paket SymPy nachgerechnet. Die
@@ -4230,5 +4566,22 @@ Geotechnical Engineering 117 (1991), Nr. 6, S. 956–966.
 Tabelle A1.1 bzw. NA.A.1.1 (Kombinationsbeiwerte $\psi$).
 
 \[19\] DIN EN 1998-1: Eurocode 8: Auslegung von Bauwerken gegen Erdbeben – Teil 1. Abschnitte 3.2.4 und 4.2.4
-(Massen, $\psi_E = \varphi\cdot\psi_2$).
+(Massen, $\psi_E = \varphi\cdot\psi_2$), 3.2.2 (Spektren), 4.3.3.2 und 4.3.3.3 (Ersatzkraftverfahren und
+multimodales Antwortspektrumverfahren).
+
+\[20\] DIN EN 1998-1/NA:2021-07: Nationaler Anhang – National festgelegte Parameter – Eurocode 8: Auslegung von
+Bauwerken gegen Erdbeben – Teil 1. Spektrale Antwortbeschleunigung $S_{aP,R}$, Tabellen NA.1 bis NA.3, Anhang NA.D
+(vereinfachte Auslegungsregeln) und NA.E (975 und 2 475 Jahre).
+
+\[21\] DIN 4149:2005-04: Bauten in deutschen Erdbebengebieten – Lastannahmen, Bemessung und Ausführung üblicher
+Hochbauten.
+
+\[22\] DIN EN 1998-1/NA:2011-01: Nationaler Anhang zu Eurocode 8, Teil 1 (Fassung mit Erdbebenzonen).
+
+\[23\] Der Kiureghian, A.: A response spectrum method for random vibration analysis of MDF systems. Earthquake
+Engineering and Structural Dynamics 9 (1981), S. 419–435.
+
+\[24\] Grünthal, G.; Stromeyer, D.; Bosse, C.; Cotton, F.; Bindi, D.: The probabilistic seismic hazard assessment of
+Germany – version 2016, considering the range of epistemic uncertainties and aleatory variability. Bulletin of
+Earthquake Engineering 16 (2018), S. 4339–4395. Abfrage der Standortwerte: <https://d-eqhaz16.gfz.de/>.
 :::

@@ -1935,6 +1935,53 @@ def bild_zuggurt():
     s.save('zuggurt')
 
 
+
+# ======================================================================================
+# Kapitel 21: Antwortspektrum
+def spektrum_sd(T, a, S, TB, TC, TD, q, a0, beta0=2.5):
+    """Bemessungsspektrum mit vier Ästen (EN 1998-1, Gl. 3.13 bis 3.16, ohne Untergrenze)."""
+    pl = a * S * beta0 / q
+    if T <= TB:
+        return a * S * (a0 + T / TB * (beta0 / q - a0))
+    if T <= TC:
+        return pl
+    if T <= TD:
+        return pl * TC / T
+    return pl * TC * TD / T ** 2
+
+
+def bild_spektrum():
+    """DIN EN 1998-1/NA:2021-07, C-S, S_aP,R = 0,99 m/s²: elastisch (q = 1) und Bemessung (q = 1,5)."""
+    s = Svg(880, 360)
+    ox, oy, kx, ky = 90, 290, 230, 170      # Ursprung, Pixel je s bzw. je m/s²
+    a, S, TB, TC, TD = 0.396, 1.3, 0.1, 0.5, 2.0
+    achsen(s, ox, oy, 0, 720, 255, 0, xt='', yt='')
+    s.text(ox + 735, oy + 6, 'T [s]', 16, SCHWARZ, anchor='start', italic=True)
+    s.text(ox + 8, oy - 240, fmt('S_d [m/s²]', 16), 16, SCHWARZ, anchor='start', italic=True)
+    P = lambda T, v: (ox + kx * T, oy - ky * v)
+    X = [3.0 * i / 600 for i in range(601)]
+    polyline(s, [P(T, spektrum_sd(T, a, S, TB, TC, TD, 1.0, 1.0)) for T in X], GRAU, 2.2, dash='7,5')
+    polyline(s, [P(T, spektrum_sd(T, a, S, TB, TC, TD, 1.5, 2 / 3)) for T in X], ROT, 3)
+    for T, name in ((TB, 'T_B'), (TC, 'T_C'), (TD, 'T_D')):
+        s.line(*P(T, 0), P(T, 0)[0], oy - 230, GRAU, 0.8, dash='3,4')
+        s.text(P(T, 0)[0], oy + 26, fmt(name, 16), 16, SCHWARZ, italic=True)
+    for T in (1.0, 3.0):
+        s.line(*P(T, 0), P(T, 0)[0], oy + 6, SCHWARZ, 1)
+        s.text(P(T, 0)[0], oy + 24, f'{T:.0f}', 14)
+    for v in (0.5, 1.0):
+        s.line(ox - 6, P(0, v)[1], ox, P(0, v)[1], SCHWARZ, 1)
+        s.text(ox - 10, P(0, v)[1] + 5, f'{v:.1f}'.replace('.', ','), 14, anchor='end')
+    pl = a * S * 2.5 / 1.5
+    s.text(*P(0.56, pl + 0.05), fmt('a_g·S·2,5/q = 0,858', 15), 15, ROT, anchor='start', italic=True)
+    s.text(*P(0.56, a * S * 2.5 + 0.04), fmt('elastisch (q = 1): a_g·S·2,5 = 1,287', 15), 15, GRAU, anchor='start', italic=True)
+    s.text(*P(0.13, 2 / 3 * a * S - 0.1), fmt('2/3·a_g·S', 14), 14, ROT, anchor='start', italic=True)
+    s.text(*P(1.25, pl * TC / 1.25 - 0.17), fmt('~ T_C/T', 15), 15, ROT, anchor='start', italic=True)
+    s.text(*P(2.2, pl * TC * TD / 2.2 ** 2 - 0.12), fmt('~ T_C·T_D/T²', 15), 15, ROT, anchor='start', italic=True)
+    s.text(ox - 60, 350, 'DIN EN 1998-1/NA:2021-07, C-S, S<tspan dy="3" font-size="9">aP,R</tspan><tspan dy="-3"> = 0,99 m/s², γ</tspan>'
+           '<tspan dy="3" font-size="9">I</tspan><tspan dy="-3"> = 1,0; rot: Bemessung mit q = 1,5, grau: elastisch</tspan>', 13, GRAU, anchor='start')
+    s.save('spektrum')
+
+
 if __name__ == '__main__':
     bild_stab_uebersicht()
     bild_stabendgroessen()
@@ -1975,4 +2022,5 @@ if __name__ == '__main__':
     bild_int_punkte()
     bild_schicht_material()
     bild_zuggurt()
+    bild_spektrum()
     print('SVG geschrieben')

@@ -2921,10 +2921,11 @@ async function calculate() {
             dyn_ausgabe(newDiv)
 
             // Antwortspektrum, Ersatzkraftverfahren (Schritt 2): Kräfte, Ausgabe und Lastfall E
-            // T_1 = 2 √u (EN Gl. 4.9, NA.D.2): Verschiebungen unter den Gewichtskräften g · M r_x in x
+            // T_1 = 2 √u (EN Gl. 4.9, NA.D.2): Verschiebungen unter den Gewichtskräften g · M r_x in x, g = 10 m/s² wie
+            // bei den Massen aus Wichte und Lasten (lastmassen.ts), damit die Kräfte die eingegebenen Gewichte sind
             let u_g: number[] | undefined = undefined
             if (antwortspektrum.ersatz_aktiv && antwortspektrum.ersatz_T1_art === 'u') {
-                const K = stm.map((zeile) => zeile.slice(0, neq)), f = dyn_Mr.x.map((b) => 9.81 * b)
+                const K = stm.map((zeile) => zeile.slice(0, neq)), f = dyn_Mr.x.map((b) => 10.0 * b)
                 if (gauss(neq, K, f) === 0) u_g = f
             }
             ersatz_erg = keineKonvergenzErreicht_eigv ? null : ersatzkraft_rechnen({
