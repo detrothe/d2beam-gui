@@ -319,6 +319,11 @@ Spektrum.
    für die Darstellung im Frequenzbereich, nicht verwendet. Vertikal elastisch nach Tab. NA.3 (0,7 a_g, S = 1, β0 = 3,0,
    T_B 0,05 s, T_C 0,2 s, T_D 1,2 s). Hinweis im Dialog bei a_g S ≤ 0,5 m/s² (sehr geringe Seismizität, NDP 3.2.1(5)P).
    Neue optionale Schnittstelle `TSpektrum.hinweise`.
+   **Spektrum DIN EN 1998-1/NA:2023-11, V3.7.7:** Die Ausgabe 2021-07 wurde nie eingeführt; ersetzt durch die
+   Ausgabe 2023-11 (`vorlagen/DIN EN 1998-1-NA.pdf`), `spektren/na2023.ts`, id `NA2023`. Wortweiser Vergleich der
+   Normtexte: Tabellen NA.1–NA.5, NA.E.1, die Regel „geologische Klasse unbekannt“ und Anhang NA.D sind gleich; neu
+   sind nur die Baugrundklassen (NDP 3.1.2(1), Text), die Karte der geologischen Untergrundklassen (Bild NA.G.1, digital
+   NA.K) und NDP 5.4.3.5.2(1). Die Wertetabelle „NA:2023-11“ heißt jetzt „aus der GFZ-Abfrage“ (id `GFZ_TABELLE`).
    **Anhang NA.D im Ersatzkraftverfahren, V3.7.3:** Auswahl Verfahren EN 4.3.3.2 / Gl. NA.D.1 (F_b = S_d(T_1) M λ, wie EN,
    aber mit Hinweisen: q ≤ 1,5, Kategorie I–III, Höhe ≤ 20 m, Voraussetzungen NA.D.1 und Massen NA.D.2(2) selbst
    prüfen, d_s = q d_e) / Gl. NA.D.3 (F_b = S_dmax M, S_dmax = S_aP,R S γ_I/1,5 über `TSpektrum.sd_max_na_d`, nur NA2021;

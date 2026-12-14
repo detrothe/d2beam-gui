@@ -1,6 +1,6 @@
 // Spektrum als Wertetabelle (T, S_d), eingefügt aus der Zwischenablage, linear interpoliert, außerhalb konstant.
-// Zwei Einträge in der Liste: frei und „DIN EN 1998-1/NA:2023-11“ mit der GFZ-Abfrage als Quelle (die Werte des
-// Standorts gibt das GFZ aus; wie daraus das Bemessungsspektrum wird, regelt der NA, z. B. Faktor γ_I/q).
+// Zwei Einträge in der Liste: frei und „aus der GFZ-Abfrage“ mit dem GFZ als Quelle (Standortspektrum des GFZ;
+// das Normspektrum nach DIN EN 1998-1/NA:2023-11 steht in na2023.ts, dort genügt S_aP,R; Faktor z. B. γ_I/q).
 // Eingefügte Daten der GFZ-Seite (gfz.ts) werden erkannt; dann gilt die gewählte Fraktile, Einheit m/s².
 
 import { msg } from '@lit/localize';
@@ -74,5 +74,5 @@ function tabellen_spektrum(id: string, name: () => string, quelle?: { text: () =
 
 export const tabelle_frei = tabellen_spektrum('TABELLE', () => msg('Wertetabelle'));
 
-export const tabelle_na2023 = tabellen_spektrum('NA2023_TABELLE', () => msg('DIN EN 1998-1/NA:2023-11 (Wertetabelle aus der GFZ-Abfrage)'),
+export const tabelle_gfz = tabellen_spektrum('GFZ_TABELLE', () => msg('Wertetabelle aus der GFZ-Abfrage (Standortspektrum)'),
     { text: () => msg('Spektrum beim GFZ abfragen'), url: 'https://d-eqhaz16.gfz.de/' }, true);

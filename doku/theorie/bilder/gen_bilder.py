@@ -1951,7 +1951,7 @@ def spektrum_sd(T, a, S, TB, TC, TD, q, a0, beta0=2.5):
 
 
 def bild_spektrum():
-    """DIN EN 1998-1/NA:2021-07, C-S, S_aP,R = 0,99 m/s²: elastisch (q = 1) und Bemessung (q = 1,5)."""
+    """DIN EN 1998-1/NA:2023-11, C-S, S_aP,R = 0,99 m/s²: elastisch (q = 1) und Bemessung (q = 1,5)."""
     s = Svg(880, 360)
     ox, oy, kx, ky = 90, 290, 230, 170      # Ursprung, Pixel je s bzw. je m/s²
     a, S, TB, TC, TD = 0.396, 1.3, 0.1, 0.5, 2.0
@@ -1977,7 +1977,7 @@ def bild_spektrum():
     s.text(*P(0.13, 2 / 3 * a * S - 0.1), fmt('2/3·a_g·S', 14), 14, ROT, anchor='start', italic=True)
     s.text(*P(1.25, pl * TC / 1.25 - 0.17), fmt('~ T_C/T', 15), 15, ROT, anchor='start', italic=True)
     s.text(*P(2.2, pl * TC * TD / 2.2 ** 2 - 0.12), fmt('~ T_C·T_D/T²', 15), 15, ROT, anchor='start', italic=True)
-    s.text(ox - 60, 350, 'DIN EN 1998-1/NA:2021-07, C-S, S<tspan dy="3" font-size="9">aP,R</tspan><tspan dy="-3"> = 0,99 m/s², γ</tspan>'
+    s.text(ox - 60, 350, 'DIN EN 1998-1/NA:2023-11, C-S, S<tspan dy="3" font-size="9">aP,R</tspan><tspan dy="-3"> = 0,99 m/s², γ</tspan>'
            '<tspan dy="3" font-size="9">I</tspan><tspan dy="-3"> = 1,0; rot: Bemessung mit q = 1,5, grau: elastisch</tspan>', 13, GRAU, anchor='start')
     s.save('spektrum')
 

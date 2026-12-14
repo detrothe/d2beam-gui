@@ -2139,7 +2139,7 @@ for _id, _r, _T, _soll in (('datei', 'h', 0, 0.6), ('datei', 'h', 0.05, 1.05), (
                            ('datei', 'v', 1, 0.21), ('DIN4149', 'h', 0, 0.72), ('DIN4149', 'h', 0.2, 1.2), ('DIN4149', 'h', 0.6, 0.6),
                            ('EN1998_1', 'h', 0, 0.766667), ('EN1998_1', 'h', 0.4, 1.916667), ('EN1998_1', 'h', 1, 1.15),
                            ('EN1998_1', 'h', 2, 0.575), ('EN1998_1', 'h', 4, 0.2),
-                           ('NA2023_TABELLE', 'h', 0, 0.4905), ('NA2023_TABELLE', 'h', 0.6, 0.858375), ('NA2023_TABELLE', 'h', 2, 0.4905)):
+                           ('GFZ_TABELLE', 'h', 0, 0.4905), ('GFZ_TABELLE', 'h', 0.6, 0.858375), ('GFZ_TABELLE', 'h', 2, 0.4905)):
     PRUEFUNGEN.append(('t54a_antwortspektrum', f'{_id} {_r}: S_d({_T}) [m/s²]', _soll, 1e-5,
                        lambda z, i=_id, r=_r, T=_T: spk(z, i, r, T)))
 
@@ -2158,16 +2158,16 @@ def spk_alle(zeilen, id, r, T):
 for _k, _text, _soll in ((0, 'GFZ-CSV mean S(0,1), Einheit g übergangen', 0.9924), (1, 'GFZ-CSV 84 % S(0,1) (Zeilenumbruch)', 1.4905),
                          (2, 'GFZ-JSON mean S(0,1)·0,5', 0.4962)):
     PRUEFUNGEN.append(('t54a_antwortspektrum', _text, _soll, 1e-6,
-                       lambda z, k=_k: (spk_alle(z, 'NA2023_TABELLE', 'h', 0.1) + [float('nan')] * 9)[k]))
+                       lambda z, k=_k: (spk_alle(z, 'GFZ_TABELLE', 'h', 0.1) + [float('nan')] * 9)[k]))
 for _T, _soll in ((0.125, 0.977), (5, 0.019)):
     PRUEFUNGEN.append(('t54a_antwortspektrum', f'GFZ-CSV mean S({_T})', _soll, 1e-6,
-                       lambda z, T=_T: spk(z, 'NA2023_TABELLE', 'h', T)))
-# DIN EN 1998-1/NA:2021-07, Handrechnung in modelle.py
+                       lambda z, T=_T: spk(z, 'GFZ_TABELLE', 'h', T)))
+# DIN EN 1998-1/NA:2023-11, Handrechnung in modelle.py
 for _r, _T, _k, _soll in (('h', 0, 0, 0.3432), ('h', 0.05, 0, 0.6006), ('h', 0.5, 0, 0.858), ('h', 1, 0, 0.429), ('h', 3, 0, 0.0953333),
                           ('h', 0.5, 1, 1.287), ('h', 0.2, 0, 1.95), ('h', 0.2, 1, 2.875), ('v', 0.1, 0, 0.8316), ('v', 1.4, 0, 0.1018286),
                           ('h', 1, 1, 0.5148), ('h', 0.3, 0, 1.2012), ('h', 1, 2, 0.61875), ('h', 1, 3, 0.495)):
-    PRUEFUNGEN.append(('t54a_antwortspektrum', f'NA2021 {_r}: S_d({_T}) Nr. {_k + 1} [m/s²]', _soll, 1e-6,
-                       lambda z, r=_r, T=_T, k=_k: (spk_alle(z, 'NA2021', r, T) + [float('nan')] * 5)[k]))
+    PRUEFUNGEN.append(('t54a_antwortspektrum', f'NA2023 {_r}: S_d({_T}) Nr. {_k + 1} [m/s²]', _soll, 1e-6,
+                       lambda z, r=_r, T=_T, k=_k: (spk_alle(z, 'NA2023', r, T) + [float('nan')] * 5)[k]))
 PRUEFUNGEN.append(('t54a_antwortspektrum', 'Datei: Spektrum und Quelle wieder ausgegeben', 1.0, 0.0,
                    lambda z: float(any(r.startswith('SPKD') and '"id":"DIN4149"' in r and '"zone":"3"' in r and
                                        '"quelle_datum":"14.12.2026"' in r for r in z))))
@@ -2272,7 +2272,7 @@ for _m, _text, _soll, _tol, _f in (
         ('t54l_ersatzkraft_na_d3_linear', 'Lastfall E: F am Kopf [kN]', 17.82, 1e-4, lambda z: lfe(z, 'LFE1K', '2', '2')),
         ('t54l_ersatzkraft_na_d3_linear', 'nur Hinweis Voraussetzungen (kein T_1-, q-, γ_I-Hinweis)', 1.0, 0.0,
          lambda z: float(sum(r.startswith('## Hinweis') for r in ek_abschnitt(z)))),
-        ('t54m_ersatzkraft_na_d3_falsches_spektrum', 'Fehler: Gl. NA.D.3 braucht NA:2021-07, kein Lastfall E', 1.0, 0.0,
+        ('t54m_ersatzkraft_na_d3_falsches_spektrum', 'Fehler: Gl. NA.D.3 braucht NA:2023-11, kein Lastfall E', 1.0, 0.0,
          lambda z: float(zaehle(ek_abschnitt(z), 'Gl. NA.D.3 braucht') == 1 and not any(r.startswith('LFE1K') for r in z)))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 

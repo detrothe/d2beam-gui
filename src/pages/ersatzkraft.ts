@@ -1,5 +1,5 @@
 // Antwortspektrum Schritt 2: vereinfachtes Antwortspektrumverfahren (Ersatzkraftverfahren) in x-Richtung,
-// EN 1998-1, 4.3.3.2 bzw. DIN 4149, 6.2.2, oder DIN EN 1998-1/NA:2021-07, Anhang NA.D
+// EN 1998-1, 4.3.3.2 bzw. DIN 4149, 6.2.2, oder DIN EN 1998-1/NA:2023-11, Anhang NA.D
 // (Entwurf doku/entwurf/antwortspektrum_entwurf.md).
 //
 //   T_1   Periode der Eigenform mit der größten effektiven Masse in x, T_1 = 2 √u (EN Gl. 4.9, NA.D.2) oder von Hand;
@@ -140,7 +140,7 @@ export function ersatzkraft_rechnen(e: TErsatzEingang): TErsatzErgebnis | null {
     if (!(Math.abs(summe) > 0)) { erg.fehler = msg('Ersatzkraftverfahren: Σ s_i m_i ist null (Massen nur am Fußpunkt?)'); return erg; }
 
     if (a.ersatz_verfahren === 'na_d3') {
-        if (!s.sd_max_na_d) { erg.fehler = msg('Ersatzkraftverfahren: Gl. NA.D.3 braucht das Spektrum DIN EN 1998-1/NA:2021-07 (S_aP,R)'); return erg; }
+        if (!s.sd_max_na_d) { erg.fehler = msg('Ersatzkraftverfahren: Gl. NA.D.3 braucht das Spektrum DIN EN 1998-1/NA:2023-11 (S_aP,R)'); return erg; }
         erg.Sd = s.sd_max_na_d(p);
     } else erg.Sd = s.sd(erg.T1, p, 'h');
     erg.Fb = erg.Sd * m_ges * erg.lambda;

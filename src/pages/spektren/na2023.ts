@@ -1,6 +1,8 @@
-// Bemessungsspektrum nach DIN EN 1998-1/NA:2021-07 (spektrale Antwortbeschleunigung S_aP,R statt Erdbebenzonen).
-// Grundlage: Normtext vorlagen/DIN EN 1998-1-NA - 2021.pdf; zum Abgleich Folien (DIN EN 1998-1-NA 2020.pptx) und
-// vorlagen/Antwortspektrum.xlsm (VBA SD_2020, erster Ast dort mit 1 statt 2/3).
+// Bemessungsspektrum nach DIN EN 1998-1/NA:2023-11 (spektrale Antwortbeschleunigung S_aP,R statt Erdbebenzonen).
+// Grundlage: Normtext vorlagen/DIN EN 1998-1-NA.pdf (Ausgabe 2023-11; die Ausgabe 2021-07 wurde nie eingeführt,
+// ihre Tabellen NA.1–NA.5 und NA.E.1 sind gleich, 2023 sind nur die Baugrundklassen und die Karte der geologischen
+// Untergrundklassen neu). Zum Abgleich Folien (DIN EN 1998-1-NA 2020.pptx) und vorlagen/Antwortspektrum.xlsm
+// (VBA SD_2020, erster Ast dort mit 1 statt 2/3).
 //   a_gR = S_aP,R / 2,5 (Gl. NA.1), a_g = γ_I a_gR (NDP 3.2.1(5)P, Anm. 2), γ_I nach Tabelle NA.5
 //   T_B, T_C, T_D nach Tabelle NA.1 (475 Jahre) bzw. Tabelle NA.E.1 (975 und 2 475 Jahre, informativ)
 //   S nach Tabelle NA.2 in drei Stufen von S_aP,R (≤ 1,0; ≤ 2,0; > 2,0), B-S wie C-S (Fußnote a)
@@ -36,9 +38,9 @@ function werte(p: TWerte, r: TRichtung) {
     return { a: ag, q: zahl_aus(p.q), S, TB: 0.10, TC, TD: 2.0, beta0: BETA0, ag };
 }
 
-export const na2021: TSpektrum = {
-    id: 'NA2021',
-    name: () => 'DIN EN 1998-1/NA:2021-07',
+export const na2023: TSpektrum = {
+    id: 'NA2023',
+    name: () => 'DIN EN 1998-1/NA:2023-11',
     parameter: [
         {
             id: 'SaPR', text: () => msg('Spektralbeschleunigung S_aP,R'), art: 'zahl', einheit: 'm/s²', vorgabe: '',
@@ -54,7 +56,7 @@ export const na2021: TSpektrum = {
             auswahl: Object.keys(TAB).map((k) => ({
                 wert: k, text: () => k.endsWith('?') ? k[0] + ', ' + msg('geologische Klasse unbekannt') : k,
             })),
-            hilfe: () => msg('Baugrundklasse A–C und geologische Untergrundklasse R, T, S; unbekannt: S wie R, T_C wie S'),
+            hilfe: () => msg('Baugrundklasse A–C und geologische Untergrundklasse R, T, S (Karte Bild NA.G.1, digital Anhang NA.K); unbekannt: S wie R, T_C wie S'),
         },
         {
             id: 'gamma_I', text: () => msg('Bedeutungsbeiwert γ_I'), art: 'auswahl', vorgabe: '1.0',

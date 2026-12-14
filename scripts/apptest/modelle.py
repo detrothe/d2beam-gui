@@ -1710,15 +1710,15 @@ m.d["apptest"] = {"spektrum": [
     {"id": "DIN4149", "p": {"zone": "2", "untergrund": "B-T", "gamma_I": "1.2", "q": "1.5"}, "r": "h", "T": [0, 0.2, 0.6]},
     {"id": "EN1998_1", "p": {"typ": "1", "baugrund": "C", "agR": "1.0", "gamma_I": "1.0", "q": "1.5", "beta": "0.2"},
      "r": "h", "T": [0, 0.4, 1, 2, 4]},
-    {"id": "NA2023_TABELLE", "p": {"tabelle": "T\tS\n0\t0,1\n0,2\t0,25\n1;0.1", "einheit": "g", "faktor": "0.5"},
+    {"id": "GFZ_TABELLE", "p": {"tabelle": "T\tS\n0\t0,1\n0,2\t0,25\n1;0.1", "einheit": "g", "faktor": "0.5"},
      "r": "h", "T": [0, 0.6, 2]},
     # GFZ-Daten Darmstadt (D-EQHAZ16, 475 a) als Text/CSV (mit Zeilenumbruch in der Zahlenreihe) bzw. JSON:
     # mean S(0,1) = 0,9924, S(0,125) = (0,9924 + 0,9616)/2 = 0,977, 84 % S(0,1) = 1,4905; Einheit „g“ wird bei GFZ-Daten
     # übergangen (m/s²), Faktor 0,5: 0,4962; außerhalb konstant: S(5) = mean bei 3 s = 0,019
-    {"id": "NA2023_TABELLE", "p": {"tabelle": GFZ_CSV, "einheit": "g", "faktor": "1", "fraktil": "mean"}, "r": "h", "T": [0.1, 0.125, 5]},
-    {"id": "NA2023_TABELLE", "p": {"tabelle": GFZ_CSV, "einheit": "ms2", "faktor": "1", "fraktil": "fractile84"}, "r": "h", "T": [0.1]},
-    {"id": "NA2023_TABELLE", "p": {"tabelle": GFZ_JSON, "einheit": "ms2", "faktor": "0.5", "fraktil": "mean"}, "r": "h", "T": [0.1]},
-    # DIN EN 1998-1/NA:2021-07: S_aP,R = 0,99, C-S, II, q = 1,5: a_g = 0,396, S = 1,3, a_g S = 0,5148,
+    {"id": "GFZ_TABELLE", "p": {"tabelle": GFZ_CSV, "einheit": "g", "faktor": "1", "fraktil": "mean"}, "r": "h", "T": [0.1, 0.125, 5]},
+    {"id": "GFZ_TABELLE", "p": {"tabelle": GFZ_CSV, "einheit": "ms2", "faktor": "1", "fraktil": "fractile84"}, "r": "h", "T": [0.1]},
+    {"id": "GFZ_TABELLE", "p": {"tabelle": GFZ_JSON, "einheit": "ms2", "faktor": "0.5", "fraktil": "mean"}, "r": "h", "T": [0.1]},
+    # DIN EN 1998-1/NA:2023-11: S_aP,R = 0,99, C-S, II, q = 1,5: a_g = 0,396, S = 1,3, a_g S = 0,5148,
     # S_d(0) = 2/3·0,5148 = 0,3432, S_d(0,05) = 0,5148·(2/3 + 0,5·(2,5/1,5 − 2/3)) = 0,6006 (EN Gl. 3.13),
     # S_d(0,5) = 0,858, S_d(1) = 0,429, S_d(3) = 0,0953333 (wie Antwortspektrum.xlsm, Blatt „DIN EN 2020“);
     # q = 1: S(0,5) = 1,287; C-R mit S_aP,R = 1,5 bzw. 2,5, q = 1: Plateau 0,6·1,3·2,5 = 1,95 bzw. 1,0·1,15·2,5 = 2,875;
@@ -1726,15 +1726,15 @@ m.d["apptest"] = {"spektrum": [
     # B, geologisch unbekannt, q = 1: S = 1,25 (B-R), T_C = 0,4 (B-S): S_d(1) = 0,396·1,25·2,5·0,4 = 0,495, mit 2 475 Jahren
     # T_C = 0,5 (B-S in NA.E.1): 0,61875;
     # vertikal (Tabelle NA.3, elastisch): 0,7·0,396·3 = 0,8316 bei 0,1 s, 0,8316·0,2·1,2/1,4² = 0,1018286 bei 1,4 s
-    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "h", "T": [0, 0.05, 0.5, 1, 3]},
-    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.5]},
-    {"id": "NA2021", "p": {"SaPR": "1.5", "wiederkehr": "475", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.2]},
-    {"id": "NA2021", "p": {"SaPR": "2.5", "wiederkehr": "475", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.2]},
-    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "v", "T": [0.1, 1.4]},
-    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "975", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "h", "T": [1]},
-    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.4", "q": "1.5"}, "r": "h", "T": [0.3]},
-    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "2475", "untergrund": "B-?", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [1]},
-    {"id": "NA2021", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "B-?", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [1]}]}
+    {"id": "NA2023", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "h", "T": [0, 0.05, 0.5, 1, 3]},
+    {"id": "NA2023", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.5]},
+    {"id": "NA2023", "p": {"SaPR": "1.5", "wiederkehr": "475", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.2]},
+    {"id": "NA2023", "p": {"SaPR": "2.5", "wiederkehr": "475", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.2]},
+    {"id": "NA2023", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "v", "T": [0.1, 1.4]},
+    {"id": "NA2023", "p": {"SaPR": "0.99", "wiederkehr": "975", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "h", "T": [1]},
+    {"id": "NA2023", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.4", "q": "1.5"}, "r": "h", "T": [0.3]},
+    {"id": "NA2023", "p": {"SaPR": "0.99", "wiederkehr": "2475", "untergrund": "B-?", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [1]},
+    {"id": "NA2023", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "B-?", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [1]}]}
 m.save("t54a_antwortspektrum.d2beam")
 
 # t54b–e: Ersatzkraftverfahren in x (Antwortspektrum Schritt 2), Stützen masselos (EI = 48000), Handrechnung:
@@ -1786,23 +1786,23 @@ m.d["antwortspektrum"] = as_spektrum("DIN4149", {"zone": "1", "untergrund": "A-R
 m.d["apptest"] = {"lastfall_e": True}
 m.save("t54e_ersatzkraft_linear_zwischenknoten.d2beam")
 
-# t54k–m: DIN EN 1998-1/NA:2021-07, Anhang NA.D (Spektrum NA2021, S_aP,R = 0,99 m/s², a_g = 0,396 m/s²):
+# t54k–m: DIN EN 1998-1/NA:2023-11, Anhang NA.D (Spektrum NA2023, S_aP,R = 0,99 m/s², a_g = 0,396 m/s²):
 # t54k: Kragstütze wie t54b (k = 2250 kN/m, 10 t), Gl. NA.D.1, T_1 = 2 √u (NA.D.2): u = 10·10/2250 = 0,044444 m (g = 10),
 #       T_1 = 2·√0,044444 = 0,421637 s (Plateau, T_C = 0,5); C-S (S = 1,3), q = 2,0 (Hinweis q ≤ 1,5):
 #       S_d = 0,396·1,3·2,5/2 = 0,6435, F_b = 6,435 kN; Torsion NA.D.4(1): F = 1,15·6,435 = 7,40025 kN.
 # t54l: Stütze wie t54d (20 t bei 3 m, 10 t bei 6 m), Gl. NA.D.3, C-R (S = 1,5), γ_I = 1,2:
 #       S_dmax = 0,99·1,5·1,2/1,5 = 1,188, F_b = 1,188·30 = 35,64 kN; linear (NA.D.5): z m = 60 / 60, F_1 = F_2 = 17,82 kN.
 # t54m: wie t54b mit Gl. NA.D.3 und dem Spektrum DIN 4149: Fehler (S_aP,R fehlt), kein Lastfall E.
-NA21 = {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "2.0"}
+NA23 = {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "2.0"}
 m = M("t54k", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
 a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
-m.d["antwortspektrum"] = as_spektrum("NA2021", NA21, verfahren="na_d1", T1_art="u", torsion=True)
+m.d["antwortspektrum"] = as_spektrum("NA2023", NA23, verfahren="na_d1", T1_art="u", torsion=True)
 m.d["apptest"] = {"lastfall_e": True}
 m.save("t54k_ersatzkraft_na_d1_u_torsion.d2beam")
 m = M("t54l", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
 a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); m.stab(a, c); m.stab(c, b); m.lager(a, (1, 1, 1))
 knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)
-m.d["antwortspektrum"] = as_spektrum("NA2021", dict(NA21, untergrund="C-R", gamma_I="1.2", q="1.5"), verfahren="na_d3",
+m.d["antwortspektrum"] = as_spektrum("NA2023", dict(NA23, untergrund="C-R", gamma_I="1.2", q="1.5"), verfahren="na_d3",
                                      verteilung="linear")
 m.d["apptest"] = {"lastfall_e": True}
 m.save("t54l_ersatzkraft_na_d3_linear.d2beam")

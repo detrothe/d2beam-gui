@@ -4196,7 +4196,7 @@ Bild 21.1 zeigt das Spektrum für einen Standort mit $S_{aP,R} = 0{,}99$ m/s² a
 sinkt das Plateau von $1{,}287$ auf $0{,}858$ m/s². Der erste Ast beginnt bei $2/3\cdot a_g\cdot S$; bei sehr steifen
 Tragwerken ($T \to 0$) bewegt sich das Tragwerk wie der Boden.
 
-![Bild 21.1: Elastisches Spektrum und Bemessungsspektrum nach DIN EN 1998-1/NA:2021-07](bilder/spektrum){width=95%}
+![Bild 21.1: Elastisches Spektrum und Bemessungsspektrum nach DIN EN 1998-1/NA:2023-11](bilder/spektrum){width=95%}
 
 Programm: `sd_vier_aeste` in `spektren/spektrum.ts`; jede Norm ist eine eigene Datei im Ordner `spektren/`.
 
@@ -4217,9 +4217,10 @@ $a_0 = 1$, keine Untergrenze. Vertikal $0{,}7\cdot a_g$ mit den Werten der Tabel
 Tabelle NA.4, für das Bemessungsspektrum $T_B = 0{,}01$ s, $a_0 = 1$ und $\beta = 0$ (Gl. NA.10 bis NA.13). Vertikal
 $a_{vg} = 0{,}5\cdot a_{gR}\cdot\gamma_I$, $S = 1$, $T_B = 0{,}05$ s, $T_C = 0{,}2$ s, $T_D = 2{,}0$ s.
 
-**DIN EN 1998-1/NA:2021-07** [20]. Statt Erdbebenzonen gibt dieser Nationale Anhang die **spektrale
+**DIN EN 1998-1/NA:2023-11** [20]. Statt Erdbebenzonen gibt dieser Nationale Anhang die **spektrale
 Antwortbeschleunigung im Plateau** $S_{aP,R}$ für das Untergrundverhältnis A-R an (Karte Bild NA.1 für die
-Wiederkehrperiode 475 Jahre, digital beim GFZ: der Wert über dem Diagramm der Abfrage). Daraus folgt mit
+Wiederkehrperiode 475 Jahre, digital beim GFZ: der Wert über dem Diagramm der Abfrage). Die geologische
+Untergrundklasse R, T oder S zeigt die Karte Bild NA.G.1 (digital Anhang NA.K). Daraus folgt mit
 $\beta_0 = 2{,}5$ (Gl. NA.1)
 
 $$
@@ -4251,9 +4252,9 @@ Werte übernimmt.
 Leerzeichen; Komma oder Punkt). Zwischen den Stützstellen wird linear interpoliert, außerhalb gilt der erste bzw.
 letzte Wert. Die Werte dürfen in m/s² oder in $g$ angegeben werden; ein Faktor rechnet ein elastisches Spektrum um,
 etwa mit $\gamma_I/q$. Die Daten der GFZ-Seite (Download als Text/CSV oder JSON) erkennt d2beam selbst und bietet
-die Fraktile zur Auswahl an (Mittelwert, Median, 84 %). Den Eintrag gibt es zweimal: frei und als
-„DIN EN 1998-1/NA:2023-11“; deren Spektrum gibst du als Werte des GFZ ein, ein eigenes Formelspektrum dafür hat
-d2beam noch nicht.
+die Fraktile zur Auswahl an (Mittelwert, Median, 84 %). Den Eintrag gibt es zweimal: frei und „aus der GFZ-Abfrage“ für das
+Standortspektrum des GFZ. Für das Normspektrum nach DIN EN 1998-1/NA:2023-11 genügt dagegen der Plateauwert
+$S_{aP,R}$ (siehe oben).
 
 ## Ersatzkraftverfahren
 
@@ -4316,7 +4317,7 @@ verwenden. Bei einer Wertetabelle kennt d2beam $T_C$ nicht und erinnert daran, d
 
 ### Anhang NA.D: vereinfachte Auslegungsregeln
 
-DIN EN 1998-1/NA:2021-07 [20] enthält im normativen Anhang NA.D vereinfachte Regeln für übliche Hochbauten der
+DIN EN 1998-1/NA:2023-11 [20] enthält im normativen Anhang NA.D vereinfachte Regeln für übliche Hochbauten der
 Bedeutungskategorien I bis III mit höchstens sechs Geschossen und höchstens 20 m Höhe, wenn Baugrund und
 Regelmäßigkeit die Bedingungen von NA.D.1 erfüllen. In d2beam wählst du dafür beim Verfahren eine der beiden
 Gleichungen:
@@ -4329,7 +4330,7 @@ Gleichungen:
   F_b = S_{d,max}\cdot M, \qquad S_{d,max} = \frac{S_{aP,R}\cdot S\cdot\gamma_I}{1{,}5} \quad \text{(Gl. NA.D.4)}.
   $$
 
-  Das geht nur mit dem Spektrum DIN EN 1998-1/NA:2021-07, weil $S_{aP,R}$ gebraucht wird. $\lambda$ und die
+  Das geht nur mit dem Spektrum DIN EN 1998-1/NA:2023-11, weil $S_{aP,R}$ gebraucht wird. $\lambda$ und die
   Grenze für $T_1$ entfallen; $T_1$ wird nur noch für die Verteilung nach der Eigenform gebraucht.
 
 Die Verteilung nach NA.D.5 ist die lineare mit der Höhe, $F_i = F_b\cdot z_i\cdot m_i/\sum z_j\cdot m_j$. Bei nahezu
@@ -4588,9 +4589,10 @@ Tabelle A1.1 bzw. NA.A.1.1 (Kombinationsbeiwerte $\psi$).
 (Massen, $\psi_E = \varphi\cdot\psi_2$), 3.2.2 (Spektren), 4.3.3.2 und 4.3.3.3 (Ersatzkraftverfahren und
 multimodales Antwortspektrumverfahren).
 
-\[20\] DIN EN 1998-1/NA:2021-07: Nationaler Anhang – National festgelegte Parameter – Eurocode 8: Auslegung von
+\[20\] DIN EN 1998-1/NA:2023-11: Nationaler Anhang – National festgelegte Parameter – Eurocode 8: Auslegung von
 Bauwerken gegen Erdbeben – Teil 1. Spektrale Antwortbeschleunigung $S_{aP,R}$, Tabellen NA.1 bis NA.3, Anhang NA.D
-(vereinfachte Auslegungsregeln) und NA.E (975 und 2 475 Jahre).
+(vereinfachte Auslegungsregeln), NA.E (975 und 2 475 Jahre) und NA.G/NA.K (geologische Untergrundklassen). Die
+Vorgängerausgabe 2021-07 mit denselben Spektrumswerten wurde bauaufsichtlich nicht eingeführt.
 
 \[21\] DIN 4149:2005-04: Bauten in deutschen Erdbebengebieten – Lastannahmen, Bemessung und Ausführung üblicher
 Hochbauten.

@@ -5740,10 +5740,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Wertetabelle</source>
   <target>Tableau de valeurs</target>
 </trans-unit>
-<trans-unit id="s8d56091d26f8dedf">
-  <source>DIN EN 1998-1/NA:2023-11 (Wertetabelle aus der GFZ-Abfrage)</source>
-  <target>DIN EN 1998-1/NA:2023-11 (tableau de valeurs de la requête GFZ)</target>
-</trans-unit>
 <trans-unit id="s6c71c1558e0dea14">
   <source>Spektrum beim GFZ abfragen</source>
   <target>Consulter le spectre au GFZ</target>
@@ -6084,10 +6080,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>geologische Klasse unbekannt</source>
   <target>classe géologique inconnue</target>
 </trans-unit>
-<trans-unit id="s186d9ee6c6ed5c7c">
-  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S; unbekannt: S wie R, T_C wie S</source>
-  <target>Classe de sol A–C et classe géologique du sous-sol R, T, S ; inconnue : S comme R, T_C comme S</target>
-</trans-unit>
 <trans-unit id="s548f08f074c56f49">
   <source>a_g·S ist nicht größer als 0,5 m/s²: Fall sehr geringer Seismizität (NDP zu 3.2.1(5)P, Anmerkung 1 beachten).</source>
   <target>a_g·S n’est pas supérieur à 0,5 m/s² : cas de très faible sismicité (NDP au 3.2.1(5)P, voir la note 1).</target>
@@ -6107,10 +6099,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s811c87d0bc3e503c">
   <source>vereinfachte Auslegungsregeln für Hochbauten der Kategorien I–III bis sechs Geschosse und 20 m; q ≤ 1,5</source>
   <target>règles de conception simplifiées pour les bâtiments de catégories I–III jusqu’à six niveaux et 20 m ; q ≤ 1,5</target>
-</trans-unit>
-<trans-unit id="s84887c58001d0b80">
-  <source>S_dmax = S_aP,R · S · γ_I / 1,5 (Gl. NA.D.4), nur mit DIN EN 1998-1/NA:2021-07</source>
-  <target>S_dmax = S_aP,R · S · γ_I / 1,5 (éq. NA.D.4), uniquement avec DIN EN 1998-1/NA:2021-07</target>
 </trans-unit>
 <trans-unit id="s3ea97f939ca36e2a">
   <source>linear mit der Höhe z_i (Gl. NA.D.5)</source>
@@ -6156,10 +6144,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Ersatzkraftverfahren: die Oberkante verschiebt sich unter den Gewichtskräften nicht in x</source>
   <target>Méthode des forces latérales : le sommet ne se déplace pas en x sous les charges de gravité</target>
 </trans-unit>
-<trans-unit id="scaa595cbbecb918e">
-  <source>Ersatzkraftverfahren: Gl. NA.D.3 braucht das Spektrum DIN EN 1998-1/NA:2021-07 (S_aP,R)</source>
-  <target>Méthode des forces latérales : l’éq. NA.D.3 nécessite le spectre DIN EN 1998-1/NA:2021-07 (S_aP,R)</target>
-</trans-unit>
 <trans-unit id="s5f45d7805242c229">
   <source>Hinweis: nach NA.D.2(4) ist q höchstens 1,5 (im Spektrum q = <x id="0" equiv-text="${myFormat(q, 1, 2)}"/>).</source>
   <target>Remarque : selon NA.D.2(4), q vaut au plus 1,5 (dans le spectre q = <x id="0" equiv-text="${myFormat(q, 1, 2)}"/>).</target>
@@ -6203,6 +6187,22 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s28143888da0192e8">
   <source>Den Lastfall E legt das Programm beim Schließen mit „ok“ an (Kategorie AE, ohne Masse); seine Lasten werden bei jeder Rechnung ersetzt und in derselben Rechnung statisch mitgerechnet. Die Kombination für die Erdbebensituation (EC 0, 6.12) legst du selbst an.</source>
   <target>Le programme crée le cas de charge E à la fermeture avec « ok » (catégorie AE, sans masse) ; ses charges sont remplacées à chaque calcul et prises en compte dans le calcul statique du même calcul. La combinaison pour la situation sismique (EC 0, 6.12), c’est toi qui la crées.</target>
+</trans-unit>
+<trans-unit id="s7518fe46de4b41e5">
+  <source>S_dmax = S_aP,R · S · γ_I / 1,5 (Gl. NA.D.4), nur mit DIN EN 1998-1/NA:2023-11</source>
+  <target>S_dmax = S_aP,R · S · γ_I / 1,5 (éq. NA.D.4), uniquement avec DIN EN 1998-1/NA:2023-11</target>
+</trans-unit>
+<trans-unit id="s6af561ac86689ce1">
+  <source>Ersatzkraftverfahren: Gl. NA.D.3 braucht das Spektrum DIN EN 1998-1/NA:2023-11 (S_aP,R)</source>
+  <target>Méthode des forces latérales : l’éq. NA.D.3 nécessite le spectre DIN EN 1998-1/NA:2023-11 (S_aP,R)</target>
+</trans-unit>
+<trans-unit id="sd4ac49a883d57933">
+  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S (Karte Bild NA.G.1, digital Anhang NA.K); unbekannt: S wie R, T_C wie S</source>
+  <target>Classe de sol A–C et classe géologique du sous-sol R, T, S (carte figure NA.G.1, numérique annexe NA.K) ; inconnue : S comme R, T_C comme S</target>
+</trans-unit>
+<trans-unit id="s0558d3660754ce04">
+  <source>Wertetabelle aus der GFZ-Abfrage (Standortspektrum)</source>
+  <target>Tableau de valeurs de la requête GFZ (spectre du site)</target>
 </trans-unit>
 </body>
 </file>

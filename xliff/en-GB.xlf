@@ -5740,10 +5740,6 @@ The file is saved in the default download folder</target>
   <source>Wertetabelle</source>
   <target>Table of values</target>
 </trans-unit>
-<trans-unit id="s8d56091d26f8dedf">
-  <source>DIN EN 1998-1/NA:2023-11 (Wertetabelle aus der GFZ-Abfrage)</source>
-  <target>DIN EN 1998-1/NA:2023-11 (table of values from the GFZ query)</target>
-</trans-unit>
 <trans-unit id="s6c71c1558e0dea14">
   <source>Spektrum beim GFZ abfragen</source>
   <target>Look up spectrum at GFZ</target>
@@ -6084,10 +6080,6 @@ The file is saved in the default download folder</target>
   <source>geologische Klasse unbekannt</source>
   <target>geological class unknown</target>
 </trans-unit>
-<trans-unit id="s186d9ee6c6ed5c7c">
-  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S; unbekannt: S wie R, T_C wie S</source>
-  <target>Ground class A–C and geological subsoil class R, T, S; unknown: S as for R, T_C as for S</target>
-</trans-unit>
 <trans-unit id="s548f08f074c56f49">
   <source>a_g·S ist nicht größer als 0,5 m/s²: Fall sehr geringer Seismizität (NDP zu 3.2.1(5)P, Anmerkung 1 beachten).</source>
   <target>a_g·S is not greater than 0.5 m/s²: case of very low seismicity (NDP to 3.2.1(5)P, note 1 applies).</target>
@@ -6107,10 +6099,6 @@ The file is saved in the default download folder</target>
 <trans-unit id="s811c87d0bc3e503c">
   <source>vereinfachte Auslegungsregeln für Hochbauten der Kategorien I–III bis sechs Geschosse und 20 m; q ≤ 1,5</source>
   <target>simplified design rules for buildings of categories I–III up to six storeys and 20 m; q ≤ 1.5</target>
-</trans-unit>
-<trans-unit id="s84887c58001d0b80">
-  <source>S_dmax = S_aP,R · S · γ_I / 1,5 (Gl. NA.D.4), nur mit DIN EN 1998-1/NA:2021-07</source>
-  <target>S_dmax = S_aP,R · S · γ_I / 1.5 (Eq. NA.D.4), only with DIN EN 1998-1/NA:2021-07</target>
 </trans-unit>
 <trans-unit id="s3ea97f939ca36e2a">
   <source>linear mit der Höhe z_i (Gl. NA.D.5)</source>
@@ -6156,10 +6144,6 @@ The file is saved in the default download folder</target>
   <source>Ersatzkraftverfahren: die Oberkante verschiebt sich unter den Gewichtskräften nicht in x</source>
   <target>Lateral force method: the top does not move in x under the gravity loads</target>
 </trans-unit>
-<trans-unit id="scaa595cbbecb918e">
-  <source>Ersatzkraftverfahren: Gl. NA.D.3 braucht das Spektrum DIN EN 1998-1/NA:2021-07 (S_aP,R)</source>
-  <target>Lateral force method: Eq. NA.D.3 needs the spectrum DIN EN 1998-1/NA:2021-07 (S_aP,R)</target>
-</trans-unit>
 <trans-unit id="s5f45d7805242c229">
   <source>Hinweis: nach NA.D.2(4) ist q höchstens 1,5 (im Spektrum q = <x id="0" equiv-text="${myFormat(q, 1, 2)}"/>).</source>
   <target>Note: according to NA.D.2(4), q is at most 1.5 (spectrum q = <x id="0" equiv-text="${myFormat(q, 1, 2)}"/>).</target>
@@ -6203,6 +6187,22 @@ The file is saved in the default download folder</target>
 <trans-unit id="s28143888da0192e8">
   <source>Den Lastfall E legt das Programm beim Schließen mit „ok“ an (Kategorie AE, ohne Masse); seine Lasten werden bei jeder Rechnung ersetzt und in derselben Rechnung statisch mitgerechnet. Die Kombination für die Erdbebensituation (EC 0, 6.12) legst du selbst an.</source>
   <target>The program creates load case E when you close with “ok” (category AE, no mass); its loads are replaced in every calculation and included in the static analysis of the same calculation. You set up the combination for the seismic design situation (EC 0, 6.12) yourself.</target>
+</trans-unit>
+<trans-unit id="s7518fe46de4b41e5">
+  <source>S_dmax = S_aP,R · S · γ_I / 1,5 (Gl. NA.D.4), nur mit DIN EN 1998-1/NA:2023-11</source>
+  <target>S_dmax = S_aP,R · S · γ_I / 1.5 (Eq. NA.D.4), only with DIN EN 1998-1/NA:2023-11</target>
+</trans-unit>
+<trans-unit id="s6af561ac86689ce1">
+  <source>Ersatzkraftverfahren: Gl. NA.D.3 braucht das Spektrum DIN EN 1998-1/NA:2023-11 (S_aP,R)</source>
+  <target>Lateral force method: Eq. NA.D.3 needs the spectrum DIN EN 1998-1/NA:2023-11 (S_aP,R)</target>
+</trans-unit>
+<trans-unit id="sd4ac49a883d57933">
+  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S (Karte Bild NA.G.1, digital Anhang NA.K); unbekannt: S wie R, T_C wie S</source>
+  <target>Ground class A–C and geological subsoil class R, T, S (map Figure NA.G.1, digital Annex NA.K); unknown: S as for R, T_C as for S</target>
+</trans-unit>
+<trans-unit id="s0558d3660754ce04">
+  <source>Wertetabelle aus der GFZ-Abfrage (Standortspektrum)</source>
+  <target>Table of values from the GFZ query (site spectrum)</target>
 </trans-unit>
 </body>
 </file>

@@ -287,7 +287,7 @@ export class drAntwortspektrum extends LitElement {
                <option value="na_d3" ?selected=${e.ersatz_verfahren === 'na_d3'}>${ohne_index(msg('NA, Anhang NA.D, Gl. NA.D.3: F_b = S_dmax · M'))}</option>
             </select>
             ${e.ersatz_verfahren !== 'en' ? html`<span class="grau">${mit_index(msg('vereinfachte Auslegungsregeln für Hochbauten der Kategorien I–III bis sechs Geschosse und 20 m; q ≤ 1,5'))}</span>` : ''}
-            ${e.ersatz_verfahren === 'na_d3' ? html`<span class="grau">${mit_index(msg('S_dmax = S_aP,R · S · γ_I / 1,5 (Gl. NA.D.4), nur mit DIN EN 1998-1/NA:2021-07'))}</span>` : ''}
+            ${e.ersatz_verfahren === 'na_d3' ? html`<span class="grau">${mit_index(msg('S_dmax = S_aP,R · S · γ_I / 1,5 (Gl. NA.D.4), nur mit DIN EN 1998-1/NA:2023-11'))}</span>` : ''}
          </div>
          <div class="zeile">
             <label for="id_ersatz_verteilung">${msg('Verteilung')}</label>
