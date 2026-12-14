@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.7.0, 14-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.7.1, 14-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())

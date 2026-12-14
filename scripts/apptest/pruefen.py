@@ -2162,6 +2162,11 @@ for _k, _text, _soll in ((0, 'GFZ-CSV mean S(0,1), Einheit g übergangen', 0.992
 for _T, _soll in ((0.125, 0.977), (5, 0.019)):
     PRUEFUNGEN.append(('t54a_antwortspektrum', f'GFZ-CSV mean S({_T})', _soll, 1e-6,
                        lambda z, T=_T: spk(z, 'NA2023_TABELLE', 'h', T)))
+# NA 2020 gegen die Excel-Tabelle (vorlagen/Antwortspektrum.xlsm), Werte in modelle.py
+for _r, _T, _k, _soll in (('h', 0, 0, 0.5148), ('h', 0.05, 0, 0.6864), ('h', 0.5, 0, 0.858), ('h', 1, 0, 0.429), ('h', 3, 0, 0.0953333),
+                          ('h', 0.5, 1, 1.287), ('h', 0.2, 0, 1.95), ('h', 0.2, 1, 2.875), ('v', 0.1, 0, 0.8316), ('v', 1.4, 0, 0.1018286)):
+    PRUEFUNGEN.append(('t54a_antwortspektrum', f'NA2020 {_r}: S_d({_T}) Nr. {_k + 1} [m/s²]', _soll, 1e-6,
+                       lambda z, r=_r, T=_T, k=_k: (spk_alle(z, 'NA2020', r, T) + [float('nan')] * 3)[k]))
 PRUEFUNGEN.append(('t54a_antwortspektrum', 'Datei: Spektrum und Quelle wieder ausgegeben', 1.0, 0.0,
                    lambda z: float(any(r.startswith('SPKD') and '"id":"DIN4149"' in r and '"zone":"3"' in r and
                                        '"quelle_datum":"14.12.2026"' in r for r in z))))

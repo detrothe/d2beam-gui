@@ -17,7 +17,7 @@ import { global_css } from '../styles/global-css';
 
 /** „a_g“ → a<sub>g</sub>, „γ_I“ → γ<sub>I</sub> (nur für Text aus dem Programm) */
 function mit_index(t: string) {
-   const teile = t.split(/(_[A-Za-z0-9]+)/);
+   const teile = t.split(/(_[A-Za-z0-9]+(?:,[A-Za-z0-9]+)?)/);
    return html`${teile.map((x) => x.startsWith('_') ? html`<sub>${x.slice(1)}</sub>` : x)}`;
 }
 

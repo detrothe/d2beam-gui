@@ -310,6 +310,11 @@ Spektrum.
      stat., E, max, min; Grafik: Grundzustand als Fläche, max/min als Linien (statt der Zustandslinien, solange kein
      Zeitverlauf gerechnet ist); PDF wie der Tab;
    - $d_s = q_d d_e$ nur als Hinweis, $\theta$ später.
+   **Spektrum NA 2020, V3.7.1:** `spektren/na2020.ts` nach `vorlagen/DIN EN 1998-1-NA 2020.pptx` (Gl. NA.1, Tab. NA.2,
+   NA.3) und `vorlagen/Antwortspektrum.xlsm` (VBA `SD_2020`, Blatt „DIN EN 2020“): Eingabe S_aP,R (GFZ), a_g = S_aP,R/2,5,
+   T_B = 0,1 s, erster Ast ab a_g γ_I S (wie die VBA-Funktion), keine Untergrenze; B-S wie C-S; vertikal elastisch nach
+   „Hilfswerte 2020“ (0,7 a_g γ_I, β0 = 3,0, T_D = 1,2 s). Abweichungen offen: Bild der Folien und Hilfswerte haben
+   bis T_A konstant a_g·S (ohne γ_I, Bemessung 2/3 a_g S), die VBA-Funktion nicht; Normtext zum Bemessungsspektrum fehlt.
 4. **Handbuch-Kapitel**, Übersetzungen, Kurzdoku.
 5. Später: Vertikalspektrum je Norm, DIN EN 1998-1/NA als eigenes Spektrum, $\theta$-Beiwert, Pushover nach N2
    (Anhang B), weitere Länder.

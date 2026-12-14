@@ -6080,6 +6080,22 @@ The file is saved in the default download folder</target>
   <source>Multimodales Antwortspektrumverfahren</source>
   <target>Modal response spectrum analysis</target>
 </trans-unit>
+<trans-unit id="sa418c213415877d3">
+  <source>Spektralbeschleunigung S_aP,R</source>
+  <target>Spectral acceleration S_aP,R</target>
+</trans-unit>
+<trans-unit id="sebb70a0d7c5926e8">
+  <source>Plateauwert für A-R und 475 Jahre: GFZ-Abfrage (Wert über dem Diagramm) oder Karte Bild NA.1</source>
+  <target>Plateau value for A-R and 475 years: GFZ query (value above the diagram) or map Figure NA.1</target>
+</trans-unit>
+<trans-unit id="sec0ed8df9b028c37">
+  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S</source>
+  <target>Ground class A–C and geological subsoil class R, T, S</target>
+</trans-unit>
+<trans-unit id="s66018fbd29588a45">
+  <source>Bitte die Spektralbeschleunigung S_aP,R eingeben (größer als null).</source>
+  <target>Please enter the spectral acceleration S_aP,R (greater than zero).</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

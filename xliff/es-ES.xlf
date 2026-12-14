@@ -6081,6 +6081,22 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Multimodales Antwortspektrumverfahren</source>
   <target>Análisis modal espectral</target>
 </trans-unit>
+<trans-unit id="sa418c213415877d3">
+  <source>Spektralbeschleunigung S_aP,R</source>
+  <target>Aceleración espectral S_aP,R</target>
+</trans-unit>
+<trans-unit id="sebb70a0d7c5926e8">
+  <source>Plateauwert für A-R und 475 Jahre: GFZ-Abfrage (Wert über dem Diagramm) oder Karte Bild NA.1</source>
+  <target>Valor de meseta para A-R y 475 años: consulta GFZ (valor sobre el diagrama) o mapa Figura NA.1</target>
+</trans-unit>
+<trans-unit id="sec0ed8df9b028c37">
+  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S</source>
+  <target>Clase de terreno A–C y clase geológica del subsuelo R, T, S</target>
+</trans-unit>
+<trans-unit id="s66018fbd29588a45">
+  <source>Bitte die Spektralbeschleunigung S_aP,R eingeben (größer als null).</source>
+  <target>Introduce la aceleración espectral S_aP,R (mayor que cero).</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
