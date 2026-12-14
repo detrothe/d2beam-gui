@@ -257,13 +257,13 @@ Spektrum.
 - PDF: dieselben Blöcke, Spektrum als Grafik (wie die Diagramme des Zeitverlaufs per Canvg).
 - Theorie-Handbuch: neues Kapitel „Antwortspektrum“ mit Herleitung, SRSS/CQC, Ersatzkraftverfahren, Beispiel.
 
-# Tests (App-Test t53 ff.)
+# Tests (App-Test t54 ff.)
 
 - Einmassenschwinger (Kragstütze mit Kopfmasse): $F = m\,S_d(T)$, $M_{Fuß} = F h$, je Norm ein Punkt in jedem
   Ast des Spektrums (Handrechnung).
 - Spektrum allein: $S_d(T)$ an festen Perioden für jede Norm und Bodenklasse gegen eine Tabelle in `pruefen.py`
   (Werte aus dem Normtext).
-- Kragstütze mit zwei Massen: SRSS und CQC gegen `nachrechnung/t53_nachrechnung.py` (geschlossene Eigenformen).
+- Kragstütze mit zwei Massen: SRSS und CQC gegen `nachrechnung/t55_nachrechnung.py` (geschlossene Eigenformen).
 - Ersatzkraftverfahren: erzeugter Lastfall (Knotenlasten) und Schnittgrößen.
 - Grundzustand B$k$ ± E: max/min = stat ± E.
 - Datei: alte Datei ohne Feld, unbekannte Norm-`id`.
@@ -271,7 +271,10 @@ Spektrum.
 # Schritte
 
 1. **Spektren und Dialog:** Schnittstelle, EN 1998-1, DIN 4149, Wertetabelle (NA zunächst über die
-   Wertetabelle), Grafik, GFZ-Knopf, Datei, Tests der Spektrenwerte.
+   Wertetabelle), Grafik, GFZ-Knopf, Datei, Tests der Spektrenwerte. **Erledigt V3.6.7** (14.12.2026):
+   `src/pages/spektren/`, `src/pages/antwortspektrum.ts`, `src/components/dr-antwortspektrum.ts` (Tab Dynamik
+   unter dem Zeitverlauf), Dateiversion 12, App-Test t54a. DIN 4149-Werte aus der Norm in `vorlagen/` (Tab. 2–5,
+   Gl. (6)–(9)); die EN-1998-1-Werte (Tab. 3.2/3.3/3.4) sind noch gegen den Normtext zu prüfen.
 2. **Vereinfachtes Verfahren:** $T_1$, $F_b$, Verteilung, Lastfall „E“ erzeugen, Ausgabe, Tests.
 3. **Multimodal:** $\mathbf u_n$, Elementrechnung je Eigenform, SRSS/CQC, Massenkontrolle, $S_{stat} \pm E$,
    Ausgabe in Tab Ergebnisse, Grafik und PDF, Tests.
@@ -280,6 +283,9 @@ Spektrum.
    (Anhang B), weitere Länder.
 
 # Zu entscheiden
+
+Beantwortet (14.12.2026): 1. NA 2023-11 zunächst über die Wertetabelle; 2. DIN 4149:2005-04 liegt in `vorlagen/`;
+3. der GFZ-Knopf reicht; 5. erst das Ersatzkraftverfahren. Offen: 4, 6, 7.
 
 1. **DIN EN 1998-1/NA:** Ausgabe 2021-07 oder 2023-11? Gleich als eigenes Spektrum (dann brauche ich die Formeln
    aus dem NA) oder zuerst über die Wertetabelle?

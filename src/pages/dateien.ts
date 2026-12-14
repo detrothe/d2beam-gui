@@ -5,6 +5,7 @@ import { umhuellende_fuer_datei, umhuellende_laden } from './umhuellende';
 import { federkennlinien_anzeige_aktualisieren, federkennlinien_aus_datei, federkennlinien_fuer_datei } from './federkennlinien';
 import { bau_modus, bau_modus_aus_datei, set_bau_modus, bau_versatz, bauablauf_aus_datei, bauablauf_fuer_datei, bauphasen_aus_alter_datei, kombination_nl_anzeige_aktualisieren, kombination_nl_aus_datei, kombination_nl_fuer_datei, set_bau_versatz } from './kombination_nl';
 import { zeitverlauf_anzeige_aktualisieren, zeitverlauf_aus_datei, zeitverlauf_fuer_datei } from './zeitverlauf';
+import { antwortspektrum_anzeige_aktualisieren, antwortspektrum_aus_datei, antwortspektrum_fuer_datei } from './antwortspektrum';
 import '@shoelace-style/shoelace/dist/components/select/select.js';
 
 import { alertdialog, confirmdialog } from "./confirm_dialog"
@@ -101,7 +102,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 11;
+const DATEI_VERSION = 12;
 
 // import { capabilities, isAbortError } from './saveFile'
 
@@ -486,6 +487,7 @@ export function read_daten(eingabedaten: string): boolean {
         set_bau_versatz(jobj.bau_versatz !== false);        // Bauzustände (Stufe 6a), fehlt = Versatz ansetzen
         set_bau_modus(bau_modus_aus_datei(jobj));           // Auswahl im Tab Haupt, fehlt = aus dem Inhalt
         zeitverlauf_aus_datei(jobj.zeitverlauf);            // ab Version 7 (Stufe 5c), fehlt = Standard
+        antwortspektrum_aus_datei(jobj.antwortspektrum);    // ab Version 12, fehlt = Standard
 
         // {
         //     let el = document.getElementById('id_nnodedisps_tabelle_gui') as HTMLElement;
@@ -601,6 +603,7 @@ export function read_daten(eingabedaten: string): boolean {
         tabs_sichtbarkeit();
         kombination_nl_anzeige_aktualisieren();
         zeitverlauf_anzeige_aktualisieren();
+        antwortspektrum_anzeige_aktualisieren();
     }
     else {
         return false;
@@ -1188,6 +1191,8 @@ export function str_inputToJSON() {
                                     // 11: loadcases je Zeile [Bezeichnung, Kategorie (Kürzel, '' = keine), ψ0, ψ1, ψ2, Gruppe (seit V3.6.5 leer),
                                     //     Masse ('true'/'false'), φ ('' = 1)] (Stufe 7; fehlen die Spalten: keine Kategorie,
                                     //     keine Masse); psi_norm 'DE' | 'EN' (Vorbelegung der ψ-Werte, fehlt = aus der Sprache)
+                                    // 12: antwortspektrum {id (Norm, pages/spektren/liste.ts), p (Parameter als Texte), quelle_text,
+                                    //     quelle_datum} (fehlt = nichts eingegeben, DIN 4149 mit Vorgaben)
 
             system: system,
             dateiname: currentFilename,
@@ -1249,6 +1254,7 @@ export function str_inputToJSON() {
             bau_versatz: bau_versatz ? undefined : false,
             bauzustaende: bau_modus,
             zeitverlauf: zeitverlauf_fuer_datei(),
+            antwortspektrum: antwortspektrum_fuer_datei(),
             cadNodes: CADNodes,
             elements: elements,
             max_value_lasten: max_value_lasten,

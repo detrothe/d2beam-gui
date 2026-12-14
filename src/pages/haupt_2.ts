@@ -4,6 +4,7 @@ console.log("Anfang haupt_2.ts")
 import { federkennlinien_anzeige_aktualisieren, federkennlinien_loeschen } from './federkennlinien';
 import { bau_modus, kombination_nl_anzeige_aktualisieren, kombination_nl_loeschen, set_bau_modus } from './kombination_nl';
 import { zeitverlauf_anzeige_aktualisieren, zeitverlauf_loeschen } from './zeitverlauf';
+import { antwortspektrum_anzeige_aktualisieren, antwortspektrum_loeschen } from './antwortspektrum';
 import SlSelect from '@shoelace-style/shoelace/dist/components/select/select.js';
 
 import './globals';
@@ -377,6 +378,8 @@ export function clearTables() {
     kombination_nl_anzeige_aktualisieren();
     zeitverlauf_loeschen();
     zeitverlauf_anzeige_aktualisieren();
+    antwortspektrum_loeschen();
+    antwortspektrum_anzeige_aktualisieren();
 
     two_cad_clear();
   }

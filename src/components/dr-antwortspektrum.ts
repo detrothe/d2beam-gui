@@ -1,0 +1,244 @@
+// Antwortspektrum (Entwurf doku/entwurf/antwortspektrum_entwurf.md), Schritt 1: Auswahl des Spektrums (Norm),
+// Parameter, Kennwerte, Grafik S_d(T) mit den Eigenperioden und Knopf zur Standortabfrage beim GFZ (eigenes Fenster).
+// Steht im Tab Dynamik unter dem Zeitverlauf (Daten in pages/antwortspektrum.ts, Spektren in pages/spektren/).
+
+import { LitElement, css, html, svg } from 'lit';
+import { customElement, state } from 'lit/decorators.js';
+import { msg, localized } from '@lit/localize';
+
+import { antwortspektrum, spektrum_gewaehlt, spektrum_werte, TAntwortspektrum } from '../pages/antwortspektrum';
+import { SPEKTREN, spektrum_zu } from '../pages/spektren/liste';
+import { mit_vorgaben, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from '../pages/spektren/spektrum';
+import { dyn_omega } from '../pages/rechnen';
+import { berechnungErforderlich } from '../pages/globals';
+import { myFormat } from '../pages/utility';
+import { global_css } from '../styles/global-css';
+
+/** „a_g“ → a<sub>g</sub>, „γ_I“ → γ<sub>I</sub> (nur für Text aus dem Programm) */
+function mit_index(t: string) {
+   const teile = t.split(/(_[A-Za-z0-9]+)/);
+   return html`${teile.map((x) => x.startsWith('_') ? html`<sub>${x.slice(1)}</sub>` : x)}`;
+}
+
+/** für <option>, dort gehen keine Tiefstellungen: „a_g“ → „ag“ */
+function ohne_index(t: string) {
+   return t.replace(/_/g, '');
+}
+
+@localized()
+@customElement('dr-antwortspektrum')
+export class drAntwortspektrum extends LitElement {
+   @state() private version = 0;
+   @state() private entwurf: TAntwortspektrum = new TAntwortspektrum();   // Kopie, erst mit ok übernommen
+   @state() private grafik_offen = true;
+
+   static get styles() {
+      return [global_css, css`
+         input, select, textarea { font-size: 1rem; }
+         input[type="text"] { width: 5.5rem; }
+         select { border-radius: 4px; border-width: 1px; padding: 0.3rem; max-width: 100%; }
+         textarea { width: 100%; box-sizing: border-box; font-family: monospace; }
+         .info, .hinweis { font-size: 0.875rem; }
+         .grau { color: #777; font-size: 0.875rem; }
+         .fehler { color: #b00; font-size: 0.875rem; }
+         .zeile { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; margin: 0.35rem 0; }
+         .zeile > label { min-width: 10rem; }
+         .inhalt { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.5rem 1.5rem; }
+         a.gfz { display: inline-block; padding: 0.25rem 0.6rem; border: 1px solid #888; border-radius: 4px;
+                 text-decoration: none; font-size: 0.875rem; margin: 0.2rem 0; }
+         svg { width: 100%; height: auto; display: block; }
+         dialog:not([open]) { display: none; }
+         dialog[open] {
+            width: min(52rem, 95vw);
+            background: light-dark(var(--dialog-open-light), var(--dialog-open-dark));
+            border: thin solid #e7c157;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            max-height: 90vh;
+            overflow-y: auto;
+         }
+         @media (max-width: 40rem) {
+            dialog[open] { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; box-sizing: border-box; }
+            .zeile > label { min-width: 100%; }
+         }
+         dialog::backdrop { background: hsl(201 50% 40% /0.5); }
+      `];
+   }
+
+   /** nach Einlesen einer Datei oder neuer Rechnung (Eigenperioden) */
+   aktualisieren() {
+      this.version++;
+   }
+
+   private _el<T extends HTMLElement>(id: string): T {
+      return this.shadowRoot?.getElementById(id) as T;
+   }
+
+   private kurztext(): string {
+      const s = spektrum_gewaehlt();
+      if (!s) return msg('Spektrum dieser Norm gibt es in dieser Version nicht:') + ' ' + antwortspektrum.id;
+      const p = spektrum_werte(s);
+      const f = s.pruefen(p);
+      let t = s.name();
+      if (f.length > 0) return t + ' – ' + f[0];
+      const plateau = Math.max(...Array.from({ length: 41 }, (_, i) => s.sd(i * 0.05, p, 'h')));
+      t += ', max S_d = ' + myFormat(plateau, 2, 3) + ' m/s²';
+      if (antwortspektrum.quelle_text) t += ' (' + antwortspektrum.quelle_text + (antwortspektrum.quelle_datum ? ', ' + antwortspektrum.quelle_datum : '') + ')';
+      return t;
+   }
+
+   render() {
+      void this.version;
+      return html`
+         <p><b>${msg('Antwortspektrum')}</b></p>
+         <p>
+            <sl-button size="small" @click=${this._oeffnen}>${msg('Antwortspektrum bearbeiten')}</sl-button>
+         </p>
+         <p class="info">${mit_index(this.kurztext())}</p>
+         <p class="hinweis">${msg('Die Berechnung mit dem Spektrum (Ersatzkraftverfahren, multimodal) folgt in den nächsten Schritten.')}</p>
+         ${this.dialog()}
+      `;
+   }
+
+   private dialog() {
+      const e = this.entwurf;
+      const s = spektrum_zu(e.id) ?? SPEKTREN[0];
+      const p = mit_vorgaben(s, e.werte[s.id]);
+      const fehler = s.pruefen(p);
+      return html`
+         <dialog id="dialog_as">
+            <h2>${msg('Antwortspektrum')}</h2>
+            <div class="inhalt">
+               <div>
+                  <div class="zeile">
+                     <label for="id_norm">${msg('Norm')}</label>
+                     <select id="id_norm" @change=${this._norm_geaendert}>
+                        ${SPEKTREN.map((x) => html`<option value=${x.id} ?selected=${x.id === s.id}>${x.name()}</option>`)}
+                     </select>
+                  </div>
+                  ${s.quelle ? html`<div class="zeile">
+                     <a class="gfz" href=${s.quelle.url} target="_blank" rel="noopener">${s.quelle.text()} ↗</a>
+                     <span class="grau">${msg('öffnet ein eigenes Fenster; Werte dann hier eintragen')}</span></div>` : ''}
+                  ${s.parameter.map((par) => this.parameter_zeile(s, par.id, p))}
+                  ${this.kennwerte_zeile(s, p, 'h')}
+                  ${s.richtungen.includes('v') ? this.kennwerte_zeile(s, p, 'v') : ''}
+                  <div class="zeile">
+                     <label for="id_quelle" style="min-width:100%">${msg('Quelle der Standortwerte')}</label>
+                     <input type="text" id="id_quelle" style="width:12rem" .value=${e.quelle_text}
+                        placeholder=${msg('z. B. GFZ-Abfrage, Ort')}
+                        @change=${(ev: Event) => { this.entwurf = Object.assign(new TAntwortspektrum(), e, { quelle_text: (ev.target as HTMLInputElement).value.trim() }); }} />
+                     <input type="text" id="id_datum" style="width:7rem" .value=${e.quelle_datum} placeholder=${msg('Datum')}
+                        @change=${(ev: Event) => { this.entwurf = Object.assign(new TAntwortspektrum(), e, { quelle_datum: (ev.target as HTMLInputElement).value.trim() }); }} />
+                  </div>
+                  ${fehler.map((f) => html`<div class="fehler">${f}</div>`)}
+               </div>
+               <div>
+                  <details ?open=${this.grafik_offen} @toggle=${(ev: Event) => { this.grafik_offen = (ev.target as HTMLDetailsElement).open; }}>
+                     <summary>${msg('Spektrum zeigen')}</summary>
+                     ${fehler.length === 0 ? this.grafik(s, p) : html`<p class="grau">${msg('Keine Grafik, solange Eingaben fehlen.')}</p>`}
+                  </details>
+               </div>
+            </div>
+            <form method="dialog">
+               <sl-button @click=${this._ok}>${msg('ok')}</sl-button>
+               <sl-button @click=${() => this._el<HTMLDialogElement>('dialog_as').close()}>${msg('Abbrechen')}</sl-button>
+            </form>
+         </dialog>
+      `;
+   }
+
+   private parameter_zeile(s: TSpektrum, id: string, p: TWerte) {
+      const par = s.parameter.find((x) => x.id === id)!;
+      const setzen = (wert: string) => {
+         const e = this.entwurf;
+         const werte = { ...e.werte, [s.id]: { ...p, [id]: wert } };
+         this.entwurf = Object.assign(new TAntwortspektrum(), e, { werte });
+      };
+      if (par.art === 'tabelle') {
+         return html`<div class="zeile" style="display:block">
+            <label for=${'id_p_' + id}>${par.text()}</label>
+            <textarea id=${'id_p_' + id} rows="5" .value=${p[id]} placeholder="0.0  1.2&#10;0.1  2.5&#10;…"
+               @change=${(ev: Event) => setzen((ev.target as HTMLTextAreaElement).value)}></textarea>
+            ${par.hilfe ? html`<div class="grau">${par.hilfe()}</div>` : ''}
+         </div>`;
+      }
+      return html`<div class="zeile">
+         <label for=${'id_p_' + id}>${mit_index(par.text())}</label>
+         ${par.art === 'auswahl'
+            ? html`<select id=${'id_p_' + id} @change=${(ev: Event) => setzen((ev.target as HTMLSelectElement).value)}>
+                  ${par.auswahl!.map((a) => html`<option value=${a.wert} ?selected=${a.wert === p[id]}>${ohne_index(a.text())}</option>`)}
+               </select>`
+            : html`<input type="text" inputmode="decimal" id=${'id_p_' + id} .value=${String(p[id]).replace('.', ',')}
+                  @change=${(ev: Event) => setzen((ev.target as HTMLInputElement).value.trim().replace(',', '.'))} />`}
+         ${par.einheit ?? ''}
+         ${par.hilfe ? html`<span class="grau">${mit_index(par.hilfe())}</span>` : ''}
+      </div>`;
+   }
+
+   private kennwerte_zeile(s: TSpektrum, p: TWerte, r: TRichtung) {
+      if (s.pruefen(p).length > 0) return '';
+      const k: TKennwert[] = s.kennwerte(p, r);
+      if (k.length === 0) return '';
+      return html`<div class="grau">${r === 'v' ? msg('vertikal') : msg('horizontal')}:
+         ${k.map((x, i) => html`${i > 0 ? ', ' : ''}${mit_index(x.name)} = ${myFormat(x.wert, 0, 3)}${x.einheit ? ' ' + x.einheit : ''}`)}</div>`;
+   }
+
+   /** Grafik S_d(T) horizontal (durchgezogen) und vertikal (gestrichelt), Eigenperioden als senkrechte Striche */
+   private grafik(s: TSpektrum, p: TWerte) {
+      const B = 400, H = 244, l = 42, r = 10, o = 24, u = 30;
+      const perioden = (dyn_omega ?? []).filter((w) => w > 0).map((w) => 2 * Math.PI / w);
+      let tmax = 4.0;
+      if (s.parameter.some((x) => x.art === 'tabelle')) {
+         const zeilen = String(p.tabelle ?? '').trim().split(/\r?\n/);
+         const letzte = Number(String(zeilen[zeilen.length - 1] ?? '').trim().split(/[\t; ]+/)[0]?.replace(',', '.'));
+         if (letzte > 0) tmax = Math.min(10, Math.max(1, letzte));
+      }
+      const n = 200;
+      const kurven = s.richtungen.map((rr) => ({ rr, pkt: Array.from({ length: n + 1 }, (_, i) => [i * tmax / n, s.sd(i * tmax / n, p, rr)]) }));
+      const ymax0 = Math.max(1e-6, ...kurven.flatMap((k) => k.pkt.map((q) => q[1])));
+      const schritt = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20].find((d) => ymax0 / d <= 5) ?? 50;
+      const ymax = Math.ceil(ymax0 / schritt) * schritt;
+      const X = (t: number) => l + (B - l - r) * t / tmax;
+      const Y = (v: number) => o + (H - o - u) * (1 - v / ymax);
+      const tschritt = tmax <= 4 ? 0.5 : 1;
+      return html`<svg viewBox="0 0 ${B} ${H}" role="img" aria-label=${msg('Bemessungsspektrum')}>
+         ${svg`<rect x=${l} y=${o} width=${B - l - r} height=${H - o - u} fill="none" stroke="#999" stroke-width="0.8" />`}
+         ${Array.from({ length: Math.round(ymax / schritt) + 1 }, (_, i) => i * schritt).map((v) => svg`
+            <line x1=${l} x2=${B - r} y1=${Y(v)} y2=${Y(v)} stroke="#ddd" stroke-width="0.6" />
+            <text x=${l - 4} y=${Y(v) + 4} font-size="11" text-anchor="end" fill="currentColor">${myFormat(v, 0, 2)}</text>`)}
+         ${Array.from({ length: Math.round(tmax / tschritt) + 1 }, (_, i) => i * tschritt).map((t) => svg`
+            <text x=${X(t)} y=${H - u + 14} font-size="11" text-anchor="middle" fill="currentColor">${myFormat(t, 0, 1)}</text>`)}
+         ${svg`<text x=${B - r} y=${H - 3} font-size="11" text-anchor="end" fill="currentColor">T [s]</text>`}
+         ${svg`<text x=${l - 30} y=${o - 10} font-size="11" fill="currentColor">S<tspan font-size="8" dy="2">d</tspan><tspan dy="-2"> [m/s²]</tspan></text>`}
+         ${perioden.filter((t) => t <= tmax).map((t, i) => svg`
+            <line x1=${X(t)} x2=${X(t)} y1=${o} y2=${H - u} stroke="#c60" stroke-width="1" />
+            <text x=${X(t) + 2} y=${o + 12 + 11 * (i % 4)} font-size="10" fill="#c60">T${i + 1}</text>`)}
+         ${kurven.map((k) => svg`<polyline fill="none" stroke=${k.rr === 'h' ? '#06c' : '#090'} stroke-width="1.6"
+               stroke-dasharray=${k.rr === 'v' ? '5 3' : 'none'}
+               points=${k.pkt.map((q) => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ')} />`)}
+      </svg>
+      <div class="grau">${s.richtungen.length > 1 ? html`<span style="color:#06c">━ ${msg('horizontal')}</span> <span style="color:#090">╍ ${msg('vertikal')}</span>` : ''}
+         ${perioden.length > 0 ? html` <span style="color:#c60">| ${msg('Eigenperioden der letzten Rechnung')}</span>` : ''}</div>`;
+   }
+
+   private _norm_geaendert() {
+      const id = this._el<HTMLSelectElement>('id_norm').value;
+      this.entwurf = Object.assign(new TAntwortspektrum(), this.entwurf, { id });
+   }
+
+   private async _oeffnen() {
+      this.entwurf = JSON.parse(JSON.stringify(antwortspektrum));
+      this.entwurf = Object.assign(new TAntwortspektrum(), this.entwurf);
+      this.grafik_offen = window.matchMedia('(min-width: 40rem)').matches;
+      await this.updateComplete;
+      this._el<HTMLDialogElement>('dialog_as').showModal();
+   }
+
+   private _ok() {
+      const e = this.entwurf;
+      Object.assign(antwortspektrum, JSON.parse(JSON.stringify(e)));
+      berechnungErforderlich(true);
+      this._el<HTMLDialogElement>('dialog_as').close('ok');
+      this.version++;
+   }
+}

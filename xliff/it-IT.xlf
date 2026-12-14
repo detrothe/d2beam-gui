@@ -5564,6 +5564,198 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Kategorie nach EC 0, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Masse und φ sind optional. Kategorie und ψ nutzt der Knopf „Faktoren nach EC 0“ unter der Kombinationstabelle. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit Haken bei Masse zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1).</source>
   <target>Categoria secondo l’EC 0, coefficienti ψ (preimpostati dalla categoria, modificabili), massa e φ sono facoltativi. Categoria e ψ servono al pulsante «Coefficienti secondo l’EC 0» sotto la tabella delle combinazioni. In dinamica, i carichi verticali verso il basso dei casi spuntati in massa diventano masse: i permanenti per intero, i variabili con ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ vuoto = 1).</target>
 </trans-unit>
+<trans-unit id="s19db343125255771">
+  <source>Spektrum dieser Norm gibt es in dieser Version nicht:</source>
+  <target>Questa versione non contiene lo spettro di questa norma:</target>
+</trans-unit>
+<trans-unit id="s889fb785578795b5">
+  <source>Antwortspektrum</source>
+  <target>Spettro di risposta</target>
+</trans-unit>
+<trans-unit id="s5590f9f22ff92362">
+  <source>Antwortspektrum bearbeiten</source>
+  <target>Modifica spettro di risposta</target>
+</trans-unit>
+<trans-unit id="s2cd448a2b60fec6b">
+  <source>Die Berechnung mit dem Spektrum (Ersatzkraftverfahren, multimodal) folgt in den nächsten Schritten.</source>
+  <target>Il calcolo con lo spettro (metodo delle forze laterali, multimodale) seguirà nei prossimi passi.</target>
+</trans-unit>
+<trans-unit id="s667210c6d2b6b6af">
+  <source>Norm</source>
+  <target>Norma</target>
+</trans-unit>
+<trans-unit id="se77111dafa5cebd3">
+  <source>öffnet ein eigenes Fenster; Werte dann hier eintragen</source>
+  <target>apre una finestra separata; poi inserisci qui i valori</target>
+</trans-unit>
+<trans-unit id="sa97540d60da5f2ea">
+  <source>Quelle der Standortwerte</source>
+  <target>Fonte dei valori del sito</target>
+</trans-unit>
+<trans-unit id="s635800e7b8ea4048">
+  <source>z. B. GFZ-Abfrage, Ort</source>
+  <target>ad es. interrogazione GFZ, luogo</target>
+</trans-unit>
+<trans-unit id="s50836db92ccc3f2c">
+  <source>Datum</source>
+  <target>Data</target>
+</trans-unit>
+<trans-unit id="se5e6829ec81ef4fc">
+  <source>Spektrum zeigen</source>
+  <target>Mostra spettro</target>
+</trans-unit>
+<trans-unit id="sea1afd1d87a3070b">
+  <source>Keine Grafik, solange Eingaben fehlen.</source>
+  <target>Nessun grafico finché mancano dati.</target>
+</trans-unit>
+<trans-unit id="s5ad58ca96df5a803">
+  <source>vertikal</source>
+  <target>verticale</target>
+</trans-unit>
+<trans-unit id="s8d8470caaf8c22a9">
+  <source>horizontal</source>
+  <target>orizzontale</target>
+</trans-unit>
+<trans-unit id="s82dacd348be732b6">
+  <source>Bemessungsspektrum</source>
+  <target>Spettro di progetto</target>
+</trans-unit>
+<trans-unit id="s944d9d2e9250c776">
+  <source>Eigenperioden der letzten Rechnung</source>
+  <target>Periodi propri dell’ultimo calcolo</target>
+</trans-unit>
+<trans-unit id="s7c98b63c5574c0ca">
+  <source>Erdbebenzone</source>
+  <target>Zona sismica</target>
+</trans-unit>
+<trans-unit id="s734d77bd7f7c6bc9">
+  <source>Zone des Bauorts: GFZ-Abfrage oder Karte der Norm (Bild 2)</source>
+  <target>Zona del sito: interrogazione GFZ o mappa della norma (figura 2)</target>
+</trans-unit>
+<trans-unit id="s6c3addf71b0d5900">
+  <source>Untergrundverhältnisse</source>
+  <target>Condizioni del sottosuolo</target>
+</trans-unit>
+<trans-unit id="s3eecf40409607d9b">
+  <source>Baugrundklasse A–C und geologische Untergrundklasse R, T, S (Karten der Landesämter)</source>
+  <target>Classe di terreno A–C e classe geologica del sottosuolo R, T, S (mappe dei servizi geologici regionali)</target>
+</trans-unit>
+<trans-unit id="sb5a61fadb8139696">
+  <source>Bedeutungsbeiwert γ_I</source>
+  <target>Fattore di importanza γ_I</target>
+</trans-unit>
+<trans-unit id="sc9aec34ee50f50d0">
+  <source>Verhaltensbeiwert q</source>
+  <target>Fattore di comportamento q</target>
+</trans-unit>
+<trans-unit id="se59339d039c50cec">
+  <source>Abschnitte 8 bis 12 der Norm</source>
+  <target>Sezioni da 8 a 12 della norma</target>
+</trans-unit>
+<trans-unit id="sbe927b8c189d94ce">
+  <source>Der Verhaltensbeiwert q muss größer als null sein.</source>
+  <target>Il fattore di comportamento q deve essere maggiore di zero.</target>
+</trans-unit>
+<trans-unit id="sc10e8437353cc007">
+  <source>Bitte eine Erdbebenzone wählen.</source>
+  <target>Scegli una zona sismica.</target>
+</trans-unit>
+<trans-unit id="s07c5aff0c4d9ea3c">
+  <source>Erdbebenzone beim GFZ abfragen</source>
+  <target>Consulta la zona sismica presso il GFZ</target>
+</trans-unit>
+<trans-unit id="s3d0e07b1011f3a06">
+  <source>EN 1998-1 (empfohlene Werte)</source>
+  <target>EN 1998-1 (valori raccomandati)</target>
+</trans-unit>
+<trans-unit id="s288568a194132c82">
+  <source>Spektrum</source>
+  <target>Spettro</target>
+</trans-unit>
+<trans-unit id="s478d190c96d430a7">
+  <source>Typ 1 (M_s &gt; 5,5)</source>
+  <target>Tipo 1 (M_s &gt; 5,5)</target>
+</trans-unit>
+<trans-unit id="s80dd4627360ec05c">
+  <source>Typ 2 (M_s ≤ 5,5)</source>
+  <target>Tipo 2 (M_s ≤ 5,5)</target>
+</trans-unit>
+<trans-unit id="sfb9425034348de84">
+  <source>Baugrundklasse</source>
+  <target>Categoria di sottosuolo</target>
+</trans-unit>
+<trans-unit id="sedecb2423b646d19">
+  <source>Referenz-Bodenbeschleunigung a_gR</source>
+  <target>Accelerazione di riferimento del suolo a_gR</target>
+</trans-unit>
+<trans-unit id="s3c5c9ffc57ad3926">
+  <source>Klasse</source>
+  <target>Classe</target>
+</trans-unit>
+<trans-unit id="s26b367252b7169b0">
+  <source>Untergrenze β</source>
+  <target>Limite inferiore β</target>
+</trans-unit>
+<trans-unit id="s1c100639bd333950">
+  <source>a_gR muss eine Zahl ≥ 0 sein.</source>
+  <target>a_gR deve essere un numero ≥ 0.</target>
+</trans-unit>
+<trans-unit id="s3bba10bbb4ee59ff">
+  <source>β muss eine Zahl ≥ 0 sein.</source>
+  <target>β deve essere un numero ≥ 0.</target>
+</trans-unit>
+<trans-unit id="se70bf91f8c8bc013">
+  <source>Wertetabelle T [s], S</source>
+  <target>Tabella dei valori T [s], S</target>
+</trans-unit>
+<trans-unit id="s008883f4dbd89066">
+  <source>Zwei Spalten T und S je Zeile, aus der Zwischenablage einfügen (Tabulator, Semikolon oder Leerzeichen; Komma oder Punkt).</source>
+  <target>Due colonne T e S per riga, incolla dagli appunti (tabulazione, punto e virgola o spazio; virgola o punto).</target>
+</trans-unit>
+<trans-unit id="s108899073bf246cb">
+  <source>Einheit von S</source>
+  <target>Unità di S</target>
+</trans-unit>
+<trans-unit id="s5641fbca605fb002">
+  <source>z. B. γ_I/q, wenn ein elastisches Spektrum eingefügt wird</source>
+  <target>ad es. γ_I/q se si incolla uno spettro elastico</target>
+</trans-unit>
+<trans-unit id="s58ae6e6167407992">
+  <source>Zeilen</source>
+  <target>Righe</target>
+</trans-unit>
+<trans-unit id="sbf0cda0e3ce1030d">
+  <source>Wertetabelle: Zahlen nicht lesbar in</source>
+  <target>Tabella dei valori: numeri illeggibili in</target>
+</trans-unit>
+<trans-unit id="s396413c4ba1e7b20">
+  <source>Die Wertetabelle braucht mindestens zwei Zeilen.</source>
+  <target>La tabella dei valori deve avere almeno due righe.</target>
+</trans-unit>
+<trans-unit id="s963f32a9ca4b2dab">
+  <source>Die Perioden T müssen aufsteigend sein.</source>
+  <target>I periodi T devono essere crescenti.</target>
+</trans-unit>
+<trans-unit id="sb2d1c11f9cef7b7e">
+  <source>Die Spektralwerte dürfen nicht negativ sein.</source>
+  <target>I valori spettrali non possono essere negativi.</target>
+</trans-unit>
+<trans-unit id="sd10fbbfcebd48d7a">
+  <source>Der Faktor muss größer als null sein.</source>
+  <target>Il fattore deve essere maggiore di zero.</target>
+</trans-unit>
+<trans-unit id="s757bf2cfad45c6ff">
+  <source>Wertetabelle</source>
+  <target>Tabella dei valori</target>
+</trans-unit>
+<trans-unit id="s8d56091d26f8dedf">
+  <source>DIN EN 1998-1/NA:2023-11 (Wertetabelle aus der GFZ-Abfrage)</source>
+  <target>DIN EN 1998-1/NA:2023-11 (tabella dei valori dall’interrogazione GFZ)</target>
+</trans-unit>
+<trans-unit id="s6c71c1558e0dea14">
+  <source>Spektrum beim GFZ abfragen</source>
+  <target>Consulta lo spettro presso il GFZ</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

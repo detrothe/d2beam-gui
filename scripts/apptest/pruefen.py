@@ -2125,6 +2125,27 @@ for _k, _tab, _z, _sp, _soll in ((4, 'Stabendkräfte', '1', 6, -67.5), (4, 'Lage
 PRUEFUNGEN.append(('t52a_bau_faktor_g_q', 'Hinweis „Faktor 1,35, veränderliche Lastfälle mit Faktor 1,5“', 1.0, 0.0,
                    lambda z: float(sum('Lasten des Bauablaufs mit Faktor 1,35, veränderliche Lastfälle mit Faktor 1,5' in r for r in z))))
 
+# t54a: Antwortspektren (Schritt 1), Handrechnung in modelle.py
+def spk(zeilen, id, r, T):
+    for z in zeilen:
+        t = z.split('\t')
+        if t[0] == 'SPK' and t[1] == id and t[2] == r and abs(float(t[3]) - T) < 1e-9:
+            return float(t[4])
+    return float('nan')
+
+
+for _id, _r, _T, _soll in (('datei', 'h', 0, 0.6), ('datei', 'h', 0.05, 1.05), ('datei', 'h', 0.1, 1.5), ('datei', 'h', 0.5, 1.5),
+                           ('datei', 'h', 1, 0.75), ('datei', 'h', 3, 0.166667), ('datei', 'v', 0, 0.42), ('datei', 'v', 0.1, 1.05),
+                           ('datei', 'v', 1, 0.21), ('DIN4149', 'h', 0, 0.72), ('DIN4149', 'h', 0.2, 1.2), ('DIN4149', 'h', 0.6, 0.6),
+                           ('EN1998_1', 'h', 0, 0.766667), ('EN1998_1', 'h', 0.4, 1.916667), ('EN1998_1', 'h', 1, 1.15),
+                           ('EN1998_1', 'h', 2, 0.575), ('EN1998_1', 'h', 4, 0.2),
+                           ('NA2023_TABELLE', 'h', 0, 0.4905), ('NA2023_TABELLE', 'h', 0.6, 0.858375), ('NA2023_TABELLE', 'h', 2, 0.4905)):
+    PRUEFUNGEN.append(('t54a_antwortspektrum', f'{_id} {_r}: S_d({_T}) [m/s²]', _soll, 1e-5,
+                       lambda z, i=_id, r=_r, T=_T: spk(z, i, r, T)))
+PRUEFUNGEN.append(('t54a_antwortspektrum', 'Datei: Spektrum und Quelle wieder ausgegeben', 1.0, 0.0,
+                   lambda z: float(any(r.startswith('SPKD') and '"id":"DIN4149"' in r and '"zone":"3"' in r and
+                                       '"quelle_datum":"14.12.2026"' in r for r in z))))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

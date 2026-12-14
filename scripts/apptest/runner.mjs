@@ -173,6 +173,21 @@ for (const f of files) {
         r.p.forEach((p, k) => { txt += 'HS' + tab + iel + tab + f(x) + tab + (k + 1) + tab + [p.zbar, p.sx, p.tau, p.s1, p.s2, p.theta * 180 / Math.PI].map(f).join(tab) + tab + (p.biegeriss ? 1 : 0) + nl; });
       }
     }
+    // Antwortspektrum (Modell-Feld apptest.spektrum: [{id, p, r, T: […]}, …]; ohne id das aus der Datei gelesene Spektrum):
+    // SPK id r T S_d[m/s²]; dazu SPKD = Eintrag für die Datei nach dem Einlesen
+    const spk = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).spektrum ?? [])};
+    if (spk.length > 0) {
+      const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
+      const L = await imp('/src/pages/spektren/liste.ts');
+      const A = await imp('/src/pages/antwortspektrum.ts');
+      txt += 'SPKD' + tab + JSON.stringify(A.antwortspektrum_fuer_datei() ?? null) + nl;
+      for (const e of spk) {
+        for (const T of e.T) {
+          const v = e.id ? L.spektrum_zu(e.id).sd(T, e.p, e.r) : A.sd_gewaehlt(T, e.r);
+          txt += 'SPK' + tab + (e.id ?? 'datei') + tab + e.r + tab + T + tab + v.toFixed(6) + nl;
+        }
+      }
+    }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
     let pdf = '';
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).pdf)}) {

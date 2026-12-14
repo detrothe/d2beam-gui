@@ -1678,4 +1678,29 @@ m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a"), knl(),
                          dict(knl(ausgang=2), faktor_bau=1.35, faktor_bau_q=1.5), dict(knl(ausgang=2), faktor_bau=1.35)]
 m.save("t52a_bau_faktor_g_q.d2beam")
 
+# t54a: Antwortspektren (Antwortspektrum Schritt 1, Dateiversion 12), Handrechnung:
+#   DIN 4149:2005 Zone 3 (a_g = 0,8), Untergrund C-S (S = 0,75, T_B = 0,1, T_C = 0,5, T_D = 2,0), γ_I = 1,0, q = 1,0
+#   (aus der Datei): S_d(0) = 0,8·0,75 = 0,6; S_d(0,05) = 0,6·(1 + 0,5·1,5) = 1,05; Plateau 0,8·0,75·2,5 = 1,5;
+#   S_d(1) = 1,5·0,5/1 = 0,75; S_d(3) = 1,5·0,5·2/9 = 0,16667. Vertikal a_vg = 0,7·0,8 = 0,56, T_C = 0,2:
+#   S_d(0) = 0,42; Plateau 1,05; S_d(1) = 1,05·0,2 = 0,21.
+#   DIN 4149 Zone 2, B-T (S = 1,0, T_B = 0,1, T_C = 0,3), γ_I = 1,2, q = 1,5: Plateau 0,6·1,2·1,0·2,5/1,5 = 1,2;
+#   S_d(0) = 0,72; S_d(0,6) = 1,2·0,3/0,6 = 0,6.
+#   EN 1998-1 Typ 1, C (S = 1,15, T_B = 0,2, T_C = 0,6, T_D = 2,0), a_gR = 1,0, γ_I = 1,0, q = 1,5, β = 0,2:
+#   S_d(0) = 1,15·2/3 = 0,76667; Plateau 1,15·2,5/1,5 = 1,91667; S_d(1) = 1,15; S_d(2) = 0,575;
+#   S_d(4) = max(1,91667·0,6·2/16, 0,2) = 0,2 (Untergrenze β·a_g).
+#   Wertetabelle in g mit Faktor 0,5 (Kopfzeile, Komma, Semikolon): S_d(0) = 0,1·9,81·0,5 = 0,4905;
+#   S_d(0,6) = (0,25 − 0,15·0,5)·4,905 = 0,858375; S_d(2) = 0,4905 (außerhalb konstant).
+m = M("t54a", nlf=1); m.d["version"] = 12
+a = m.knoten(0, 0); b = m.knoten(4, 0); st = m.stab(a, b); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 10.0)
+m.d["antwortspektrum"] = {"id": "DIN4149", "p": {"zone": "3", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.0"},
+                          "quelle_text": "Handrechnung", "quelle_datum": "14.12.2026"}
+m.d["apptest"] = {"spektrum": [
+    {"r": "h", "T": [0, 0.05, 0.1, 0.5, 1, 3]}, {"r": "v", "T": [0, 0.1, 1]},
+    {"id": "DIN4149", "p": {"zone": "2", "untergrund": "B-T", "gamma_I": "1.2", "q": "1.5"}, "r": "h", "T": [0, 0.2, 0.6]},
+    {"id": "EN1998_1", "p": {"typ": "1", "baugrund": "C", "agR": "1.0", "gamma_I": "1.0", "q": "1.5", "beta": "0.2"},
+     "r": "h", "T": [0, 0.4, 1, 2, 4]},
+    {"id": "NA2023_TABELLE", "p": {"tabelle": "T\tS\n0\t0,1\n0,2\t0,25\n1;0.1", "einheit": "g", "faktor": "0.5"},
+     "r": "h", "T": [0, 0.6, 2]}]}
+m.save("t54a_antwortspektrum.d2beam")
+
 print("Modelle geschrieben")
