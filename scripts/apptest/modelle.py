@@ -1690,6 +1690,17 @@ m.save("t52a_bau_faktor_g_q.d2beam")
 #   S_d(4) = max(1,91667·0,6·2/16, 0,2) = 0,2 (Untergrenze β·a_g).
 #   Wertetabelle in g mit Faktor 0,5 (Kopfzeile, Komma, Semikolon): S_d(0) = 0,1·9,81·0,5 = 0,4905;
 #   S_d(0,6) = (0,25 − 0,15·0,5)·4,905 = 0,858375; S_d(2) = 0,4905 (außerhalb konstant).
+GFZ_X = [0.02, 0.04, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.3, 1.5, 1.8, 2, 2.6, 3]
+GFZ_84 = [0.6063, 0.792, 1.4905, 1.4081, 1.1298, 0.713, 0.4848, 0.3687, 0.2905, 0.2375, 0.1973, 0.1685, 0.1502, 0.1085, 0.0887, 0.0674, 0.0575, 0.0366, 0.029]
+GFZ_MEAN = [0.409, 0.5412, 0.9924, 0.9616, 0.7749, 0.4998, 0.3516, 0.2628, 0.2069, 0.1651, 0.135, 0.1158, 0.1021, 0.0731, 0.0592, 0.0447, 0.0368, 0.0237, 0.019]
+GFZ_MED = [0.3563, 0.4593, 0.8363, 0.8259, 0.6786, 0.4376, 0.3076, 0.2289, 0.1771, 0.1458, 0.1176, 0.1017, 0.0874, 0.0626, 0.0506, 0.0373, 0.0304, 0.0199, 0.0163]
+_l = lambda v: ",".join(str(x) for x in v)
+GFZ_CSV = ("location,Darmstadt, Wissenschaftsstadt\nlon,8.65\nlat,49.87\nreturnperiod,10% in 50a: RP=475a\n"
+           "xvalues_spectralperiod," + _l(GFZ_X) + "\nyvalues_fractile84," + _l(GFZ_84[:10]) + "\n" + _l(GFZ_84[10:])
+           + "\nyvalues_mean," + _l(GFZ_MEAN) + "\nyvalues_median," + _l(GFZ_MED) + "\n")
+GFZ_JSON = json.dumps({"location": "Darmstadt, Wissenschaftsstadt", "lon": 8.65, "lat": 49.87, "returnperiod": "10% in 50a: RP=475a",
+                       "xvalues": {"spectralperiod": GFZ_X}, "yvalues": {"fractile84": GFZ_84, "mean": GFZ_MEAN, "median": GFZ_MED},
+                       "unit": {"xvalues": "s", "yvalues": "m/s/s"}})
 m = M("t54a", nlf=1); m.d["version"] = 12
 a = m.knoten(0, 0); b = m.knoten(4, 0); st = m.stab(a, b); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 10.0)
 m.d["antwortspektrum"] = {"id": "DIN4149", "p": {"zone": "3", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.0"},
@@ -1700,7 +1711,13 @@ m.d["apptest"] = {"spektrum": [
     {"id": "EN1998_1", "p": {"typ": "1", "baugrund": "C", "agR": "1.0", "gamma_I": "1.0", "q": "1.5", "beta": "0.2"},
      "r": "h", "T": [0, 0.4, 1, 2, 4]},
     {"id": "NA2023_TABELLE", "p": {"tabelle": "T\tS\n0\t0,1\n0,2\t0,25\n1;0.1", "einheit": "g", "faktor": "0.5"},
-     "r": "h", "T": [0, 0.6, 2]}]}
+     "r": "h", "T": [0, 0.6, 2]},
+    # GFZ-Daten Darmstadt (D-EQHAZ16, 475 a) als Text/CSV (mit Zeilenumbruch in der Zahlenreihe) bzw. JSON:
+    # mean S(0,1) = 0,9924, S(0,125) = (0,9924 + 0,9616)/2 = 0,977, 84 % S(0,1) = 1,4905; Einheit „g“ wird bei GFZ-Daten
+    # übergangen (m/s²), Faktor 0,5: 0,4962; außerhalb konstant: S(5) = mean bei 3 s = 0,019
+    {"id": "NA2023_TABELLE", "p": {"tabelle": GFZ_CSV, "einheit": "g", "faktor": "1", "fraktil": "mean"}, "r": "h", "T": [0.1, 0.125, 5]},
+    {"id": "NA2023_TABELLE", "p": {"tabelle": GFZ_CSV, "einheit": "ms2", "faktor": "1", "fraktil": "fractile84"}, "r": "h", "T": [0.1]},
+    {"id": "NA2023_TABELLE", "p": {"tabelle": GFZ_JSON, "einheit": "ms2", "faktor": "0.5", "fraktil": "mean"}, "r": "h", "T": [0.1]}]}
 m.save("t54a_antwortspektrum.d2beam")
 
 # t54b–e: Ersatzkraftverfahren in x (Antwortspektrum Schritt 2), Stützen masselos (EI = 48000), Handrechnung:

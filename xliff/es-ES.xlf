@@ -5705,10 +5705,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Wertetabelle T [s], S</source>
   <target>Tabla de valores T [s], S</target>
 </trans-unit>
-<trans-unit id="s008883f4dbd89066">
-  <source>Zwei Spalten T und S je Zeile, aus der Zwischenablage einfügen (Tabulator, Semikolon oder Leerzeichen; Komma oder Punkt).</source>
-  <target>Dos columnas T y S por fila, pegar desde el portapapeles (tabulador, punto y coma o espacio; coma o punto).</target>
-</trans-unit>
 <trans-unit id="s108899073bf246cb">
   <source>Einheit von S</source>
   <target>Unidad de S</target>
@@ -5908,6 +5904,50 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s754521fd8e7681ec">
   <source>Abschnitte 5 bis 9 der Norm mit NA</source>
   <target>Apartados 5 a 9 de la norma con AN</target>
+</trans-unit>
+<trans-unit id="sd35a6f332b5ed5a8">
+  <source>GFZ-Daten erkannt</source>
+  <target>Datos GFZ reconocidos</target>
+</trans-unit>
+<trans-unit id="s481e822b7c337567">
+  <source>Perioden</source>
+  <target>periodos</target>
+</trans-unit>
+<trans-unit id="sea7c060c99180268">
+  <source>Elastische Spektralwerte für den Referenzuntergrund, kein Bemessungsspektrum: Faktor nach NA (z. B. Baugrund, γ_I/q) setzen.</source>
+  <target>Valores espectrales elásticos para el terreno de referencia, no un espectro de cálculo: fija el factor según el AN (p. ej. terreno, γ_I/q).</target>
+</trans-unit>
+<trans-unit id="s6d1f464a89d6939b">
+  <source>GFZ-Daten: zu den Perioden fehlen Werte der gewählten Fraktile</source>
+  <target>Datos GFZ: faltan valores del fractil elegido para los periodos</target>
+</trans-unit>
+<trans-unit id="s22d23f2e295e3cf2">
+  <source>Zwei Spalten T und S je Zeile, aus der Zwischenablage einfügen (Tabulator, Semikolon oder Leerzeichen; Komma oder Punkt). Daten der GFZ-Seite (download as Text/CSV oder JSON) werden erkannt.</source>
+  <target>Dos columnas T y S por fila, pegar desde el portapapeles (tabulador, punto y coma o espacio; coma o punto). Se reconocen los datos de la página GFZ (download as Text/CSV o JSON).</target>
+</trans-unit>
+<trans-unit id="s3910fe947274d04a">
+  <source>GFZ-Werte</source>
+  <target>Valores GFZ</target>
+</trans-unit>
+<trans-unit id="s641bd193cfd03fb8">
+  <source>Mittelwert (mean)</source>
+  <target>media (mean)</target>
+</trans-unit>
+<trans-unit id="sac94bb71f7737997">
+  <source>Median</source>
+  <target>mediana</target>
+</trans-unit>
+<trans-unit id="s4be92c4b6822c857">
+  <source>84%-Fraktile</source>
+  <target>fractil 84 %</target>
+</trans-unit>
+<trans-unit id="s082faeadd6ed946d">
+  <source>nur bei eingefügten GFZ-Daten; welcher Wert gilt, regelt der Nationale Anhang</source>
+  <target>solo con datos GFZ pegados; qué valor vale lo regula el Anexo Nacional</target>
+</trans-unit>
+<trans-unit id="s930c9a28cb0da777">
+  <source>GFZ-Daten, Perioden</source>
+  <target>datos GFZ, periodos</target>
 </trans-unit>
 </body>
 </file>

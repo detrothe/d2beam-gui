@@ -5704,10 +5704,6 @@ The file is saved in the default download folder</target>
   <source>Wertetabelle T [s], S</source>
   <target>Table of values T [s], S</target>
 </trans-unit>
-<trans-unit id="s008883f4dbd89066">
-  <source>Zwei Spalten T und S je Zeile, aus der Zwischenablage einfügen (Tabulator, Semikolon oder Leerzeichen; Komma oder Punkt).</source>
-  <target>Two columns T and S per line, paste from the clipboard (tab, semicolon or space; comma or point).</target>
-</trans-unit>
 <trans-unit id="s108899073bf246cb">
   <source>Einheit von S</source>
   <target>Unit of S</target>
@@ -5907,6 +5903,50 @@ The file is saved in the default download folder</target>
 <trans-unit id="s754521fd8e7681ec">
   <source>Abschnitte 5 bis 9 der Norm mit NA</source>
   <target>Sections 5 to 9 of the standard with NA</target>
+</trans-unit>
+<trans-unit id="sd35a6f332b5ed5a8">
+  <source>GFZ-Daten erkannt</source>
+  <target>GFZ data recognised</target>
+</trans-unit>
+<trans-unit id="s481e822b7c337567">
+  <source>Perioden</source>
+  <target>periods</target>
+</trans-unit>
+<trans-unit id="sea7c060c99180268">
+  <source>Elastische Spektralwerte für den Referenzuntergrund, kein Bemessungsspektrum: Faktor nach NA (z. B. Baugrund, γ_I/q) setzen.</source>
+  <target>Elastic spectral values for the reference ground, not a design spectrum: set the factor according to the NA (e.g. ground, γ_I/q).</target>
+</trans-unit>
+<trans-unit id="s6d1f464a89d6939b">
+  <source>GFZ-Daten: zu den Perioden fehlen Werte der gewählten Fraktile</source>
+  <target>GFZ data: values of the chosen fractile are missing for the periods</target>
+</trans-unit>
+<trans-unit id="s22d23f2e295e3cf2">
+  <source>Zwei Spalten T und S je Zeile, aus der Zwischenablage einfügen (Tabulator, Semikolon oder Leerzeichen; Komma oder Punkt). Daten der GFZ-Seite (download as Text/CSV oder JSON) werden erkannt.</source>
+  <target>Two columns T and S per line, paste from the clipboard (tab, semicolon or space; comma or point). Data from the GFZ page (download as Text/CSV or JSON) are recognised.</target>
+</trans-unit>
+<trans-unit id="s3910fe947274d04a">
+  <source>GFZ-Werte</source>
+  <target>GFZ values</target>
+</trans-unit>
+<trans-unit id="s641bd193cfd03fb8">
+  <source>Mittelwert (mean)</source>
+  <target>mean</target>
+</trans-unit>
+<trans-unit id="sac94bb71f7737997">
+  <source>Median</source>
+  <target>median</target>
+</trans-unit>
+<trans-unit id="s4be92c4b6822c857">
+  <source>84%-Fraktile</source>
+  <target>84% fractile</target>
+</trans-unit>
+<trans-unit id="s082faeadd6ed946d">
+  <source>nur bei eingefügten GFZ-Daten; welcher Wert gilt, regelt der Nationale Anhang</source>
+  <target>only for pasted GFZ data; which value applies is governed by the National Annex</target>
+</trans-unit>
+<trans-unit id="s930c9a28cb0da777">
+  <source>GFZ-Daten, Perioden</source>
+  <target>GFZ data, periods</target>
 </trans-unit>
 </body>
 </file>

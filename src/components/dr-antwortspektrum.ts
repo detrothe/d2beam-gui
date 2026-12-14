@@ -8,6 +8,7 @@ import { msg, localized } from '@lit/localize';
 
 import { antwortspektrum, spektrum_gewaehlt, spektrum_werte, TAntwortspektrum } from '../pages/antwortspektrum';
 import { SPEKTREN, spektrum_zu } from '../pages/spektren/liste';
+import { gfz_lesen, gfz_quelle } from '../pages/spektren/gfz';
 import { mit_vorgaben, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from '../pages/spektren/spektrum';
 import { dyn_omega, ersatz_erg } from '../pages/rechnen';
 import { berechnungErforderlich } from '../pages/globals';
@@ -159,7 +160,8 @@ export class drAntwortspektrum extends LitElement {
          return html`<div class="zeile" style="display:block">
             <label for=${'id_p_' + id}>${par.text()}</label>
             <textarea id=${'id_p_' + id} rows="5" .value=${p[id]} placeholder="0.0  1.2&#10;0.1  2.5&#10;…"
-               @change=${(ev: Event) => setzen((ev.target as HTMLTextAreaElement).value)}></textarea>
+               @change=${(ev: Event) => this._tabelle_geaendert(s, id, p, (ev.target as HTMLTextAreaElement).value)}></textarea>
+            ${this.gfz_zeile(p[id])}
             ${par.hilfe ? html`<div class="grau">${par.hilfe()}</div>` : ''}
          </div>`;
       }
@@ -174,6 +176,32 @@ export class drAntwortspektrum extends LitElement {
          ${par.einheit ?? ''}
          ${par.hilfe ? html`<span class="grau">${mit_index(par.hilfe())}</span>` : ''}
       </div>`;
+   }
+
+   /** eingefügte Tabelle; Daten der GFZ-Seite: Einheit m/s², Quelle und Datum eintragen (Quelle nur, wenn leer oder schon GFZ) */
+   private _tabelle_geaendert(s: TSpektrum, id: string, p: TWerte, wert: string) {
+      const e = this.entwurf;
+      const neu: TWerte = { ...p, [id]: wert };
+      const g = gfz_lesen(wert);
+      const w: Partial<TAntwortspektrum> = {};
+      if (g) {
+         if ('einheit' in neu) neu.einheit = 'ms2';
+         if (e.quelle_text === '' || e.quelle_text.startsWith('GFZ D-EQHAZ16')) {
+            w.quelle_text = gfz_quelle(g);
+            const d = new Date();
+            w.quelle_datum = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+         }
+      }
+      this._setze({ ...w, werte: { ...e.werte, [s.id]: neu } });
+   }
+
+   private gfz_zeile(text: string) {
+      const g = gfz_lesen(text);
+      if (!g) return '';
+      const fr = Object.keys(g.werte).map((k) => k === 'fractile84' ? '84 %' : k).join(', ');
+      return html`<div class="info">${msg('GFZ-Daten erkannt')}: ${g.ort}${g.wiederkehr ? ', ' + g.wiederkehr : ''};
+         ${g.T.length} ${msg('Perioden')} ${myFormat(g.T[0], 2, 3)}–${myFormat(g.T[g.T.length - 1], 2, 3)} s (${fr}).
+         <span class="grau">${msg('Elastische Spektralwerte für den Referenzuntergrund, kein Bemessungsspektrum: Faktor nach NA (z. B. Baugrund, γ_I/q) setzen.').replace('γ_I', 'γI')}</span></div>`;
    }
 
    private kennwerte_zeile(s: TSpektrum, p: TWerte, r: TRichtung) {

@@ -2142,6 +2142,26 @@ for _id, _r, _T, _soll in (('datei', 'h', 0, 0.6), ('datei', 'h', 0.05, 1.05), (
                            ('NA2023_TABELLE', 'h', 0, 0.4905), ('NA2023_TABELLE', 'h', 0.6, 0.858375), ('NA2023_TABELLE', 'h', 2, 0.4905)):
     PRUEFUNGEN.append(('t54a_antwortspektrum', f'{_id} {_r}: S_d({_T}) [m/s²]', _soll, 1e-5,
                        lambda z, i=_id, r=_r, T=_T: spk(z, i, r, T)))
+
+
+def spk_alle(zeilen, id, r, T):
+    """alle Werte S_d(T) eines Spektrums in der Reihenfolge der Ausgabe"""
+    w = []
+    for z in zeilen:
+        t = z.split('\t')
+        if t[0] == 'SPK' and t[1] == id and t[2] == r and abs(float(t[3]) - T) < 1e-9:
+            w.append(float(t[4]))
+    return w
+
+
+# GFZ-Daten (Text/CSV, JSON): Reihenfolge der Einträge mit T = 0,1: CSV mean, CSV 84 %, JSON mean · 0,5
+for _k, _text, _soll in ((0, 'GFZ-CSV mean S(0,1), Einheit g übergangen', 0.9924), (1, 'GFZ-CSV 84 % S(0,1) (Zeilenumbruch)', 1.4905),
+                         (2, 'GFZ-JSON mean S(0,1)·0,5', 0.4962)):
+    PRUEFUNGEN.append(('t54a_antwortspektrum', _text, _soll, 1e-6,
+                       lambda z, k=_k: (spk_alle(z, 'NA2023_TABELLE', 'h', 0.1) + [float('nan')] * 9)[k]))
+for _T, _soll in ((0.125, 0.977), (5, 0.019)):
+    PRUEFUNGEN.append(('t54a_antwortspektrum', f'GFZ-CSV mean S({_T})', _soll, 1e-6,
+                       lambda z, T=_T: spk(z, 'NA2023_TABELLE', 'h', T)))
 PRUEFUNGEN.append(('t54a_antwortspektrum', 'Datei: Spektrum und Quelle wieder ausgegeben', 1.0, 0.0,
                    lambda z: float(any(r.startswith('SPKD') and '"id":"DIN4149"' in r and '"zone":"3"' in r and
                                        '"quelle_datum":"14.12.2026"' in r for r in z))))

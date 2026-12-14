@@ -287,6 +287,13 @@ Spektrum.
    - Lastfall „E Ersatzkraft x“, Kategorie AE, ohne Masse; Kräfte an CAD-Knoten als Knotenlast, an Zwischenknoten als
      Einzellast in globaler x-Richtung am Stab; bei jeder Rechnung ersetzt, unverändert, wenn die Kräfte gleich sind;
    - zusätzlich das Spektrum DIN EN 1998-1/NA:2011-01 (Gl. NA.10–NA.13, $T_B$ = 0,01 s, $\beta$ = 0).
+
+   **GFZ-Daten einfügen, V3.6.9:** Die Seite https://d-eqhaz16.gfz.de/ zeigt nach „Search“/„Plot“ die Werte unter
+   „download as“ (Text/CSV oder JSON). Der Text wird in die Wertetabelle eingefügt und erkannt (`spektren/gfz.ts`):
+   Perioden 0,02–3 s, Fraktile mean/median/84 % wählbar, Einheit m/s², Quelle (Ort, Koordinaten, Wiederkehrperiode) und
+   Datum werden eingetragen. Ein Abruf direkt aus der App geht nicht: der GFZ-Server sendet keine CORS-Freigabe
+   (`db_access/db_autocomplete.php`, `plugins/plotly/gshap_plotly.php?id=…&retper=R475a`). Ganz automatisch nur
+   über einen Proxy auf dem eigenen Server oder mitgelieferte Daten, beides nur mit Zustimmung des GFZ.
 3. **Multimodal:** $\mathbf u_n$, Elementrechnung je Eigenform, SRSS/CQC, Massenkontrolle, $S_{stat} \pm E$,
    Ausgabe in Tab Ergebnisse, Grafik und PDF, Tests.
 4. **Handbuch-Kapitel**, Übersetzungen, Kurzdoku.
