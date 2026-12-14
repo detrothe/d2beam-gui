@@ -1380,6 +1380,10 @@ Je Lastfall zusätzlich `kategorie` (Kürzel, leer = keine), `psi` ($[\psi_0, \p
    an und aus geschaltet; Leiteinwirkung ist die Einwirkung, nicht der Lastfall. Ohne Namen bildet eine Gruppe eine
    Einwirkung, sonst jeder Lastfall.
 
+**Nachtrag 14.12.2026 (V3.6.5):** Schritte 3 und 4 (Dialog „Faktoren nach EC 0“, automatische Kombinatorik,
+Spalten Gruppe und Einwirkung) wieder entfernt. Die Kategorien dienen nur dem Erdbebennachweis; Kombinationen
+stellen die Studierenden selbst auf (Entscheidung des Nutzers). `faktor_bau_q` bleibt.
+
 ## Kennlinien als eigene Liste
 
 **Entschieden:** wie die Querschnitte. Kennlinien werden einmal mit Namen definiert und dann an Stabenden

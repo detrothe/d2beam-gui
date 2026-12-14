@@ -1,6 +1,5 @@
 import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
-import { lastfall_daten_lesen, lastfall_kategorie } from './lastfall_kategorien';
-import { kategorie_art } from './ec0_faktoren';
+import { kategorie_art, lastfall_daten_lesen, lastfall_kategorie } from './lastfall_kategorien';
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
 import { zustand_kopie, zustand_laden } from "./zustand";
@@ -1715,7 +1714,7 @@ function read_kombinationen() {
         {
             const el = shadow.getElementById('id_lastfaelle_tabelle') as any;
             for (let i = 0; i < nlastfaelle; i++) lastfall_bezeichnung[i] = el?.get_wert(i + 1, 1) ?? '';
-            lastfall_daten_lesen(shadow, nlastfaelle);   // Kategorie, ψ, Gruppe, Masse (Stufe 7)
+            lastfall_daten_lesen(shadow, nlastfaelle);   // Kategorie, ψ, Masse, φ (Stufe 7)
         }
     }
 }

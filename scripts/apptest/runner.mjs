@@ -76,14 +76,6 @@ for (const f of files) {
       haupt.shadowRoot.querySelector('sl-tab[panel="tab-haupt"]').click();
       await sleep(300);
     }
-    // Kombinationen nach EC 0 über den Dialog erzeugen (Modell-Feld apptest.ec0: [{situation, ein_aus, guenstig_auch,
-    // ausgang}, …], Modus „alle Kombinationen und Umhüllende“, alle veränderlichen Lastfälle gewählt)
-    for (const e of ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).ec0 ?? [])}) {
-      const c = haupt.shadowRoot.getElementById('id_dialog_ec0');
-      await c._oeffnen(); c.situation = e.situation; c.alle = true; c.voreinstellung_beteiligt();
-      c.ein_aus = e.ein_aus ?? true; c.guenstig_auch = e.guenstig_auch ?? false; c.ausgang = e.ausgang ?? 0;
-      await c.updateComplete; c._ok(); await sleep(500); walk(document);
-    }
     haupt.shadowRoot.getElementById('rechnen').click();
     await sleep(6000);
     walk(document);

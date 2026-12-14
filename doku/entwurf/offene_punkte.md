@@ -8,34 +8,26 @@ inzwischen erledigt ist.
 nachgezogen, dann werden beide nach `d2beam-gui` gepusht. Nach Änderungen `npm run build`, dann das ganze `dist/`
 auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de hochladen.
 
-## 1. Stufe 7: Lastfall-Kategorien nach EC 0 (begonnen)
+## 1. Stufe 7: Lastfall-Kategorien nach EC 0 (abgeschlossen)
 
 Entwurf: `federgelenke_entwurf.md`, Abschnitt „Lastfall-Kategorien, ψ-Werte und Massen“.
 
-- Schritt 1 erledigt (V3.6.0, 13.12.2026): Spalten Kategorie, ψ0/ψ1/ψ2 (aus der Kategorie vorbelegt), Gruppe,
-  „liefert Masse“ in der Lastfalltabelle, `lastfall_kategorien.ts`, Dateiversion 11, PDF-Tabelle „Lastfälle“,
-  App-Test t50a/b. Die Werte werden noch nirgends ausgewertet (Hinweis unter der Tabelle).
-- Schritt 2 erledigt (V3.6.1, 13.12.2026): Massen aus Lasten nach EC 8, m = (ΣG + Σφ·ψ2·Q)/g (`lastmassen.ts`,
-  Spalte φ, Knotenmassen aus Knoten-/Einzellasten, Massenbelegung `mue_last` aus Streckenlasten), Ausgabe in
-  Protokoll und PDF, Theorie-Handbuch 13.5, App-Test t51a–c. ψ-Vorbelegung wählbar: DIN EN 1990/NA (nur
-  Deutschland) oder EN 1990 empfohlen (`psi_norm`). Offen: Faktoren des Bauablaufs bei den Massen (Frischbeton
-  mit −1), Nationale Anhänge anderer Länder als Vorbelegung.
-- Schritt 3 erledigt (V3.6.2, 13.12.2026): Knopf „Faktoren nach EC 0 …“ unter der Kombinationstabelle
-  (`dr-dialog-ec0.ts`, `ec0_faktoren.ts`): 6.10, 6.11, 6.12, charakteristisch, häufig, quasi-ständig, Leiteinwirkung,
-  beteiligte veränderliche Lastfälle (je Gruppe einer), neue oder vorhandene Kombination. Faktor auf den Bauablauf
-  getrennt für veränderliche Lastfälle (`faktor_bau_q`), Lastfälle aus dem Bauablauf nicht doppelt. Handbuch Kap. 17
-  und 19.5, App-Test t52a. Offen: Setzungen mit eigenem γ (heute wie veränderliche), γ_G günstig je Lastfall,
-  andere Nationale Anhänge.
-- Schritt 4 erledigt (V3.6.3, 13.12.2026): im Dialog „Faktoren nach EC 0“ Wahl „alle Kombinationen und
-  Umhüllende“ (`ec0_varianten`): jede Leiteinwirkung, Gruppen schließen sich aus, begleitende einzeln an/aus,
-  6.10 zusätzlich mit γ_G = 1,0, Ausgangszustand Bauablauf; neue Kombinationen angehängt, dazu eine Zeile
-  „Umhüllende“. Höchstens 500. Handbuch 19.5, App-Test t53a. Offen: früher erzeugte Kombinationen beim erneuten
-  Erzeugen ersetzen statt anhängen, γ_G günstig je Lastfall, Setzungen mit eigenem γ.
-- Spalte Einwirkung (V3.6.4, 14.12.2026): Lastfälle mit demselben Namen sind eine Einwirkung (feldweise
-  Nutzlast): einzeln an/aus, Leiteinwirkung für alle ihre Lastfälle, kein ψ0 zwischen den Feldern. Vorher bekam
-  das Nachbarfeld γ_Q·ψ0 (unsichere Seite). In der Datei als 9. Eintrag der loadcases-Zeile (keine neue
-  Dateiversion), PDF-Spalte, t53a korrigiert (22 Kombinationen, max B = 241,875 kN).
-- Vorher die ψ- und φ-Werte gegen DIN EN 1990/NA und EN 1998-1/NA prüfen.
+**Entscheidung des Nutzers (14.12.2026):** Die Kategorien sind nur für den Erdbebennachweis (Massen aus Lasten)
+gedacht. Eine automatische Erzeugung von Kombinationen ist nicht geplant, die Kombinationen sollen Studierende
+selbst aufstellen. Mehr ist in Stufe 7 nicht geplant.
+
+- Schritt 1 (V3.6.0): Spalten Kategorie, ψ0/ψ1/ψ2 (aus der Kategorie vorbelegt), „liefert Masse“ in der
+  Lastfalltabelle, `lastfall_kategorien.ts`, Dateiversion 11, PDF-Tabelle „Lastfälle“, App-Test t50a/b.
+- Schritt 2 (V3.6.1): Massen aus Lasten nach EC 8, m = (ΣG + Σφ·ψ2·Q)/g (`lastmassen.ts`, Spalte φ),
+  Theorie-Handbuch 13.5, App-Test t51a–c. ψ-Vorbelegung wählbar: DIN EN 1990/NA (nur Deutschland) oder EN 1990
+  empfohlen (`psi_norm`).
+- Vom Bauablauf geblieben: Faktor getrennt für veränderliche Lastfälle (`faktor_bau_q`, Handbuch Kap. 17, t52a).
+- Wieder entfernt (V3.6.5, 14.12.2026): Dialog „Faktoren nach EC 0“ mit einzelner und automatischer Kombinatorik
+  (V3.6.2–V3.6.4, `dr-dialog-ec0.ts`, `ec0_faktoren.ts`, t53a) und die Spalten Gruppe und Einwirkung. In der Datei
+  bleibt der Platz der Gruppe leer (6. Eintrag der loadcases-Zeile), damit alte Dateien passen. Handbuch 19.5
+  beschreibt die Kombinationen nach EC 0 jetzt für die Eingabe von Hand, mit Beispiel feldweiser Nutzlast.
+- Offen: Faktoren des Bauablaufs bei den Massen (Frischbeton mit −1), ψ- und φ-Werte gegen DIN EN 1990/NA und
+  EN 1998-1/NA prüfen, Nationale Anhänge anderer Länder als Vorbelegung.
 
 ## 2. Schichtenstab: offene Punkte
 

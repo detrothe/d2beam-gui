@@ -2089,8 +2089,8 @@ def pdf_hat(z, muster):
 for _muster, _text in ((r'^Lf\s+Bezeichnung\s+Kategorie \(EC 0\)', 'Kopf mit Kategorie'),
                        (r'^1\s+Eigengewicht\s+G ständig\s+–\s+–\s+–\s+ja\s+–$', 'LF 1 ständig, Masse'),
                        (r'^2\s+Büro\s+Nutzlast B Büros\s+0,7\s+0,5\s+0,3\s+ja\s+–$', 'LF 2 Nutzlast B'),
-                       (r'^3\s+Wind links\s+Wind\s+0,6\s+0,2\s+0\s+Wind\s+nein\s+–$', 'LF 3 Wind, Gruppe'),
-                       (r'^4\s+Wind rechts\s+Wind\s+0,6\s+0,25\s+0,05\s+Wind\s+nein\s+–$', 'LF 4 geänderte ψ')):
+                       (r'^3\s+Wind links\s+Wind\s+0,6\s+0,2\s+0\s+nein\s+–$', 'LF 3 Wind (Gruppe der Datei übergangen)'),
+                       (r'^4\s+Wind rechts\s+Wind\s+0,6\s+0,25\s+0,05\s+nein\s+–$', 'LF 4 geänderte ψ')):
     PRUEFUNGEN.append(('t50a_lastfall_kategorien', 'PDF-Text: ' + _text, 1.0, 0.0, lambda z, mu=_muster: pdf_hat(z, mu)))
 PRUEFUNGEN.append(('t50b_lastfaelle_alte_datei', 'PDF-Text: alte Datei ohne Kategorie-Spalte', 0.0, 0.0,
                    lambda z: pdf_hat(z, r'Kategorie \(EC 0\)')))
@@ -2124,24 +2124,6 @@ for _k, _tab, _z, _sp, _soll in ((4, 'Stabendkräfte', '1', 6, -67.5), (4, 'Lage
                        lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
 PRUEFUNGEN.append(('t52a_bau_faktor_g_q', 'Hinweis „Faktor 1,35, veränderliche Lastfälle mit Faktor 1,5“', 1.0, 0.0,
                    lambda z: float(sum('Lasten des Bauablaufs mit Faktor 1,35, veränderliche Lastfälle mit Faktor 1,5' in r for r in z))))
-
-
-# t53a: alle Kombinationen nach EC 0 und Umhüllende, feldweise Nutzlast als eine Einwirkung (Handrechnung in modelle.py)
-_U = 't53a_ec0_alle_kombinationen'
-_N = 'EC 0 ständig/vorübergehend (6.10)'
-for _knoten, _sp, _soll, _text in (('1', 2, 78.1875, 'max Az A (Leit Nutzlast Feld 1, Schnee begleitend)'),
-                                   ('1', 3, 16.875, 'min Az A (G günstig, Feld 2 allein)'),
-                                   ('2', 2, 241.875, 'max Az B (beide Felder 1,5, Schnee 0,75)')):
-    PRUEFUNGEN.append((_U, f'Umhüllende {_N}: {_text} [kN]', _soll, 0.01,
-                       lambda z, kn=_knoten, sp=_sp, n=_N: zahl([r for r in tabelle(huelle_teil(z, n), 'Lagerreaktionen')
-                                                                 if r[0].strip() == kn and 'Az' in r[1]][0][sp].split('(')[0])))
-PRUEFUNGEN.append((_U, 'Umhüllende über K2–K23', 1.0, 0.0,
-                   lambda z, n=_N: float(any(x.strip().startswith('## Umhüllende: ' + n + ' (K2,') and x.strip().endswith(' K23)')
-                                             for x in z))))
-PRUEFUNGEN.append((_U, 'Stabendmoment min M_B = −145,125 kNm (Umhüllende, Stab 1 Ende)', -145.125, 0.01,
-                   lambda z, n=_N: min(huelle(z, n, '6,00', 6)[0], huelle(z, n, '6,00', 5)[0])))
-PRUEFUNGEN.append((_U, 'PDF-Text: Spalte Einwirkung, LF 2 „Nutzlast“', 1.0, 0.0,
-                   lambda z: pdf_hat(z, r'^2\s+Nutzlast Feld 1\s+Nutzlast A Wohnräume\s+0,7\s+0,5\s+0,3\s+Nutzlast\s+ja\s+0,5$')))
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

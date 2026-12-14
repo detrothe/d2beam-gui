@@ -1081,10 +1081,6 @@
   <source>Lastfall</source>
   <target>Cas de charge</target>
 </trans-unit>
-<trans-unit id="sf526b80172d34180">
-  <source>Bezeichnung (optional)</source>
-  <target>Désignation (facultatif)</target>
-</trans-unit>
 <trans-unit id="sb5cba5aac7e66bcf">
   <source>Kombi</source>
   <target>Comb.</target>
@@ -5392,14 +5388,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Kategorie (EC 0)</source>
   <target>Catégorie (EC 0)</target>
 </trans-unit>
-<trans-unit id="s433f8adf191beab2">
-  <source>Gruppe</source>
-  <target>Groupe</target>
-</trans-unit>
-<trans-unit id="s37437f5d3b0a2f7d">
-  <source>liefert Masse</source>
-  <target>fournit une masse</target>
-</trans-unit>
 <trans-unit id="s7ffbaeb17ba0845a">
   <source>ψ-Beiwerte vorbelegen nach</source>
   <target>Prédéfinir les coefficients ψ selon</target>
@@ -5432,118 +5420,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Summe der Massen aus Lasten</source>
   <target>Somme des masses issues des charges</target>
 </trans-unit>
-<trans-unit id="s36f474de44114fc8">
-  <source>ständig/vorübergehend (6.10)</source>
-  <target>durable/transitoire (6.10)</target>
-</trans-unit>
-<trans-unit id="s8a33cc1422751d49">
-  <source>außergewöhnlich (6.11)</source>
-  <target>accidentelle (6.11)</target>
-</trans-unit>
-<trans-unit id="s1f1ebfcfd6624716">
-  <source>Erdbeben (6.12)</source>
-  <target>sismique (6.12)</target>
-</trans-unit>
-<trans-unit id="sc459da27e354d541">
-  <source>charakteristisch (6.14)</source>
-  <target>caractéristique (6.14)</target>
-</trans-unit>
-<trans-unit id="s79d537056ca0f1cf">
-  <source>häufig (6.15)</source>
-  <target>fréquente (6.15)</target>
-</trans-unit>
-<trans-unit id="s8f93aac117461c72">
-  <source>quasi-ständig (6.16)</source>
-  <target>quasi permanente (6.16)</target>
-</trans-unit>
-<trans-unit id="saf8fc91bb7535bfc">
-  <source>Lastfaktoren einer Kombination aus den Kategorien und ψ-Werten der Lastfälle füllen</source>
-  <target>Remplir les coefficients d’une combinaison à partir des catégories et des valeurs ψ des cas de charge</target>
-</trans-unit>
-<trans-unit id="s107a28be48f0b289">
-  <source>Faktoren nach EC 0 …</source>
-  <target>Coefficients selon l’EC 0 …</target>
-</trans-unit>
-<trans-unit id="sbb14acdc8f36da97">
-  <source>Faktoren nach EC 0</source>
-  <target>Coefficients selon l’EC 0</target>
-</trans-unit>
-<trans-unit id="s130bdaaa16995024">
-  <source>neue Kombination anhängen</source>
-  <target>ajouter une nouvelle combinaison</target>
-</trans-unit>
-<trans-unit id="s627c10b1031c2ceb">
-  <source>überschreiben</source>
-  <target>écraser</target>
-</trans-unit>
-<trans-unit id="sfe9268422b268aa3">
-  <source>Bemessungssituation</source>
-  <target>Situation de projet</target>
-</trans-unit>
-<trans-unit id="s6ad0db4cd13dd84e">
-  <source>Leiteinwirkung</source>
-  <target>Action dominante</target>
-</trans-unit>
-<trans-unit id="s8096091ccb055a30">
-  <source>Leiteinwirkung mit</source>
-  <target>Action dominante avec</target>
-</trans-unit>
-<trans-unit id="se7caaebf1ed501f4">
-  <source>ständige Lasten günstig (γ_G = 1,0)</source>
-  <target>charges permanentes favorables (γ_G = 1,0)</target>
-</trans-unit>
-<trans-unit id="s00f810d03cbf348f">
-  <source>veränderliche Lastfälle</source>
-  <target>cas de charge variables</target>
-</trans-unit>
-<trans-unit id="se77acb04d542942c">
-  <source>Erdbeben-Lastfälle</source>
-  <target>cas de charge sismiques</target>
-</trans-unit>
-<trans-unit id="sd98d7c2e2a475baa">
-  <source>außergewöhnliche Lastfälle</source>
-  <target>cas de charge accidentels</target>
-</trans-unit>
-<trans-unit id="s27c015e8ac91b15e">
-  <source>Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1.</source>
-  <target>La combinaison part du phasage de construction : les cas de charge déjà présents dans les phases jusqu’à ce point ne sont pas ajoutés une seconde fois. Le coefficient sur le phasage est mis à γ_G (cas variables : γ_Q) en 6.10, sinon à 1.</target>
-</trans-unit>
-<trans-unit id="s9642f5b463753fa6">
-  <source>Achtung: die Kombination geht vom Ende einer anderen Kombination aus, deren Lasten bleiben stehen. Die Faktoren hier kommen dazu.</source>
-  <target>Attention : la combinaison part de la fin d’une autre combinaison dont les charges restent appliquées. Les coefficients ici s’y ajoutent.</target>
-</trans-unit>
-<trans-unit id="s4ce873012c560224">
-  <source>Kein Lastfall hat eine Kategorie. Bitte zuerst in der Lastfalltabelle die Kategorien wählen.</source>
-  <target>Aucun cas de charge n’a de catégorie. Choisis d’abord les catégories dans le tableau des cas de charge.</target>
-</trans-unit>
-<trans-unit id="sdf80716b3e4671c0">
-  <source>Die Teilsicherheitsbeiwerte müssen Zahlen größer als null sein.</source>
-  <target>Les coefficients partiels doivent être des nombres supérieurs à zéro.</target>
-</trans-unit>
-<trans-unit id="sa73252764c0b53c9">
-  <source>char.</source>
-  <target>caract.</target>
-</trans-unit>
-<trans-unit id="se6a1805f956dff3e">
-  <source>häufig</source>
-  <target>fréquente</target>
-</trans-unit>
-<trans-unit id="sc45be539c0056d84">
-  <source>quasi-ständig</source>
-  <target>quasi permanente</target>
-</trans-unit>
-<trans-unit id="sa5a483b4bb5b5397">
-  <source>Leit</source>
-  <target>dom.</target>
-</trans-unit>
-<trans-unit id="sc371e10ab6621dd7">
-  <source>günstig</source>
-  <target>favorable</target>
-</trans-unit>
-<trans-unit id="s973f932dd2b54609">
-  <source>Diese veränderlichen Lastfälle haben keine ψ-Werte und sind nicht beteiligt:</source>
-  <target>Ces cas de charge variables n’ont pas de valeurs ψ et ne participent pas :</target>
-</trans-unit>
 <trans-unit id="s420f241d7e805b07">
   <source>davon veränderliche Lastfälle (Kategorie)</source>
   <target>dont cas de charge variables (catégorie)</target>
@@ -5564,53 +5440,13 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>veränderliche Lastfälle mit Faktor</source>
   <target>cas de charge variables avec coefficient</target>
 </trans-unit>
-<trans-unit id="s4e62e4d4e34501d0">
-  <source>Erzeugen</source>
-  <target>Générer</target>
+<trans-unit id="sec9dc63f2e933814">
+  <source>Kategorie nach EC 0, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Masse und φ sind optional und für den Erdbebennachweis gedacht. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit Haken bei Masse zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1).</source>
+  <target>Catégorie selon l’EC 0, coefficients ψ (prédéfinis par la catégorie, modifiables), masse et φ sont facultatifs et prévus pour la vérification sismique. En dynamique, les charges verticales vers le bas des cas cochés en masse deviennent des masses : charges permanentes entièrement, variables avec ψ_E = φ·ψ2 (EN 1998-1, 3.2.4 ; φ vide = 1).</target>
 </trans-unit>
-<trans-unit id="s90da157bb4d8d255">
-  <source>eine Kombination</source>
-  <target>une combinaison</target>
-</trans-unit>
-<trans-unit id="sdc51e96dea21aef0">
-  <source>alle Kombinationen und Umhüllende</source>
-  <target>toutes les combinaisons et enveloppe</target>
-</trans-unit>
-<trans-unit id="sb6ac62c0d8f6d308">
-  <source>zusätzlich alle mit ständigen Lasten günstig (γ_G = 1,0)</source>
-  <target>en plus toutes avec charges permanentes favorables (γ_G = 1,0)</target>
-</trans-unit>
-<trans-unit id="s93f440d5a619b2a1">
-  <source>veränderliche Lastfälle einzeln an und aus</source>
-  <target>activer et désactiver les cas de charge variables un par un</target>
-</trans-unit>
-<trans-unit id="s6a4dcf4954c13431">
-  <source>zu viele Kombinationen (mehr als</source>
-  <target>trop de combinaisons (plus de</target>
-</trans-unit>
-<trans-unit id="s4812bfbaaed024a0">
-  <source>ergibt</source>
-  <target>donne</target>
-</trans-unit>
-<trans-unit id="se85205ee5e51e277">
-  <source>Das ergibt zu viele Kombinationen. Bitte weniger veränderliche Lastfälle wählen, Gruppen bilden oder „einzeln an und aus“ abschalten.</source>
-  <target>Cela donne trop de combinaisons. Choisis moins de cas variables, forme des groupes ou désactive « un par un ».</target>
-</trans-unit>
-<trans-unit id="sdc21c19b601a42ad">
-  <source>Alle Kombinationen: jede gewählte veränderliche Einwirkung wird einmal Leiteinwirkung, Lastfälle einer Gruppe kommen nie zusammen vor. Lastfälle mit derselben Einwirkung (z. B. feldweise Nutzlast) werden immer einzeln an und aus geschaltet und bekommen denselben Faktor. Mit „einzeln an und aus“ gibt es jede Auswahl der veränderlichen Lastfälle (auch keinen), damit auch günstig wirkende weggelassen werden. Die Kombinationen werden angehängt, dazu eine Zeile in der Tabelle „Umhüllende“.</source>
-  <target>Toutes les combinaisons : chaque action variable choisie devient une fois l’action dominante ; les cas d’un même groupe n’apparaissent jamais ensemble. Les cas de charge de la même action (p. ex. charge d’exploitation travée par travée) sont toujours activés et désactivés un par un et reçoivent le même coefficient. Avec « un par un », chaque sélection des cas variables est générée (y compris aucun), afin d’omettre aussi ceux qui sont favorables. Les combinaisons sont ajoutées, avec une ligne dans le tableau « Enveloppe ».</target>
-</trans-unit>
-<trans-unit id="s388a900d410faf79">
-  <source>Ständige Lastfälle (G, P) sind immer beteiligt, veränderliche nur mit Häkchen. Lastfälle derselben Gruppe schließen sich aus, voreingestellt ist je Gruppe einer. Die Leiteinwirkung gilt für alle beteiligten Lastfälle derselben Einwirkung. Lastfälle ohne Kategorie bleiben unverändert. Die γ-Werte sind die des NA Deutschland und der empfohlenen Werte, bitte für andere Länder prüfen.</source>
-  <target>Les cas de charge permanents (G, P) participent toujours, les variables seulement s’ils sont cochés. Les cas d’un même groupe s’excluent ; par défaut, un seul par groupe est choisi. L’action dominante s’applique à tous les cas participants de la même action. Les cas sans catégorie restent inchangés. Les valeurs γ sont celles de l’AN allemande et les valeurs recommandées ; vérifie-les pour les autres pays.</target>
-</trans-unit>
-<trans-unit id="sf0e72abb4cf87dce">
-  <source>Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe, „liefert Masse“ und φ sind optional. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit „liefert Masse“ zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1). Für die Faktoren nach EC 0: Lastfälle derselben Gruppe schließen sich aus (z. B. Wind von links und von rechts). Lastfälle mit derselben Einwirkung sind eine Einwirkung, z. B. die feldweise angeordnete Nutzlast: jedes Feld wird einzeln an und aus geschaltet, alle Felder bekommen denselben Faktor (kein ψ0 zwischen ihnen).</source>
-  <target>Catégorie, coefficients ψ (prédéfinis par la catégorie, modifiables), groupe, « fournit une masse » et φ sont facultatifs. En dynamique, les charges verticales vers le bas des cas avec « fournit une masse » deviennent des masses : charges permanentes entièrement, variables avec ψ_E = φ·ψ2 (EN 1998-1, 3.2.4 ; φ vide = 1). Pour les coefficients selon l’EC 0 : les cas d’un même groupe s’excluent (p. ex. vent de gauche et de droite). Les cas de la même action forment une action, p. ex. la charge d’exploitation travée par travée : chaque travée est activée et désactivée séparément, toutes reçoivent le même coefficient (pas de ψ0 entre elles).</target>
-</trans-unit>
-<trans-unit id="s58387f06c1655894">
-  <source>Einwirkung</source>
-  <target>Action</target>
+<trans-unit id="s6fd4bfb456141584">
+  <source>Kategorie</source>
+  <target>Catégorie</target>
 </trans-unit>
 </body>
 </file>

@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.6.4, 14-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.6.5, 14-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -1007,14 +1007,14 @@ export class drHaupt extends LitElement {
         <dr-tabelle
           id="id_lastfaelle_tabelle"
           nzeilen="${nlastfaelle_init}"
-          nspalten="9"
+          nspalten="7"
           columns=${lastfall_columns()}
-          colwidth='["6","16","14","4","4","4","6","8","6","5"]'
-          typs='["-", "text", "auswahl", "number", "number", "number", "text", "text", "checkbox", "number"]'
+          colwidth='["2","8","8","2.8","2.8","2.8","3.5","2.8"]'
+          typs='["-", "text", "auswahl", "number", "number", "number", "checkbox", "number"]'
           @zelle-geaendert=${lastfall_zelle_geaendert}
         ></dr-tabelle>
         <p>
-          ${msg('Kategorie, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Gruppe, „liefert Masse“ und φ sind optional. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit „liefert Masse“ zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1). Für die Faktoren nach EC 0: Lastfälle derselben Gruppe schließen sich aus (z. B. Wind von links und von rechts). Lastfälle mit derselben Einwirkung sind eine Einwirkung, z. B. die feldweise angeordnete Nutzlast: jedes Feld wird einzeln an und aus geschaltet, alle Felder bekommen denselben Faktor (kein ψ0 zwischen ihnen).')}
+          ${msg('Kategorie nach EC 0, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Masse und φ sind optional und für den Erdbebennachweis gedacht. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit Haken bei Masse zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1).')}
         </p>
 
         <br>
@@ -1082,8 +1082,6 @@ export class drHaupt extends LitElement {
           allow_insert_row
           @rows-changed=${tabelleZeilenGeaendert}
         ></dr-tabelle>
-
-        <dr-dialog-ec0 id="id_dialog_ec0"></dr-dialog-ec0>
 
         <dr-kombination-nl id="id_kombination_nl"></dr-kombination-nl>
 
