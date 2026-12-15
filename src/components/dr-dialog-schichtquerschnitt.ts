@@ -77,6 +77,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
 
    // wie die anderen Dialoge (z. B. Stab-Eigenschaften): Größen in rem, gerundete Ecken, Farben aus den Variablen
    static styles = css`
+      :host { --sl-button-font-size-medium: 1rem; }   /* Knöpfe in Schriftgröße 1rem wie der übrige Text */
       h2, p { color: inherit; }
       input, label { font-size: 1rem; }
       input { width: 5rem; padding: 0.2rem; border-radius: 4px; border: 1px solid #888; }
@@ -86,7 +87,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
       input[type='number'] { -moz-appearance: textfield; }
 
-      button, select { font-size: 0.875rem; border-radius: 4px; border-width: 1px; padding: 0.4rem; }
+      button, select { font-size: 1rem; border-radius: 4px; border-width: 1px; padding: 0.4rem; }
       @media (prefers-color-scheme: dark) {
          button, select, input { border-color: #43434a; color: #b6b6be; background-color: #1a1a1e; }
       }
@@ -244,8 +245,11 @@ export class drDialogSchichtQuerschnitt extends LitElement {
             ${fehler === '' ? html`<div id="id_gen_grafik" class="grafik"></div>` : html`<p class="fehler">${fehler}</p>`}
             ${vr ? (Z_e.length ? ansicht_svg(Z, Z_e, 240, 140) : html`<p class="fehler">${fehler_e}</p>`) : ''}
          </div>
-         <sl-button size="small" ?disabled=${fehler !== '' || fehler_e !== ''}
-            @click=${() => this.tabelle_schreiben(vorlage_zeilen(this.vorlage), vr ? vorlage_zeilen(vorlage_ende(this.vorlage)) : null, true)}>
+         <sl-button ?disabled=${fehler !== '' || fehler_e !== ''}
+            @click=${() => {
+               this.tabelle_schreiben(vorlage_zeilen(this.vorlage), vr ? vorlage_zeilen(vorlage_ende(this.vorlage)) : null, true);
+               this.generator_offen = false;     // zuklappen, „Querschnitt erzeugen“ öffnet wieder
+            }}>
             ${msg('in die Tabelle übernehmen')}</sl-button>
       </div>`;
    }
@@ -309,7 +313,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          <p><sl-checkbox ?checked=${vr} @sl-change=${(e: Event) => this.veraenderlich_umschalten((e.target as HTMLInputElement).checked)}
             title=${msg('Querschnitt am Stabanfang und Stabende mit gleicher Zeilenzahl, dazwischen wird jede Zeile linear interpoliert (z. B. Voute)')}>
             ${msg('über die Stablänge veränderlich')}</sl-checkbox></p>
-         <p><sl-button size="small" @click=${() => (this.generator_offen = !this.generator_offen)}>
+         <p><sl-button @click=${() => (this.generator_offen = !this.generator_offen)}>
             ${this.generator_offen ? '▾' : '▸'} ${msg('Querschnitt erzeugen')}</sl-button></p>
          ${this.generator_offen ? this.generator() : ''}
 

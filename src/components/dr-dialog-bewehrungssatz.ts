@@ -25,6 +25,7 @@ export class drDialogBewehrungssatz extends LitElement {
 
    // wie die anderen Dialoge: Größen in rem, gerundete Ecken, Farben aus den Variablen
    static styles = css`
+      :host { --sl-button-font-size-medium: 1rem; }   /* Knöpfe in Schriftgröße 1rem wie der übrige Text */
       h2, p { color: inherit; }
       input, label { font-size: 1rem; }
       input { width: 6rem; padding: 0.2rem; border-radius: 4px; border: 1px solid #888; }
@@ -32,7 +33,7 @@ export class drDialogBewehrungssatz extends LitElement {
       input[type='number']::-webkit-inner-spin-button,
       input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
       input[type='number'] { -moz-appearance: textfield; }
-      button, select { font-size: 0.875rem; border-radius: 4px; border-width: 1px; padding: 0.4rem; }
+      button, select { font-size: 1rem; border-radius: 4px; border-width: 1px; padding: 0.4rem; }
       @media (prefers-color-scheme: dark) {
          button, select, input { border-color: #43434a; color: #b6b6be; background-color: #1a1a1e; }
       }

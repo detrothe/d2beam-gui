@@ -36,6 +36,7 @@ export class drKombinationNL extends LitElement {
 
    static get styles() {
       return [global_css, css`
+         :host { --sl-button-font-size-medium: 1rem; }   /* Knöpfe in Schriftgröße 1rem wie der übrige Text */
          input,
          select {
             font-size: 1rem;
@@ -226,7 +227,7 @@ export class drKombinationNL extends LitElement {
                const k = get_kombination_nl(i);
                const name = z[0] ? ' (' + z[0] + ')' : '';
                return html`<div class="zeile">
-                  <sl-button size="small" title=${msg('Ausgangszustand und Laststeigerung ändern')}
+                  <sl-button title=${msg('Ausgangszustand und Laststeigerung ändern')}
                      @click=${() => this._aendern(i)}>K${i + 1}</sl-button>
                   <span class="info">${name} ${ist_standard(k) && k.kontrollknoten === '' ? msg('unbelastet, voll') : kombination_nl_text(k)}</span>
                   ${(this.doppelt[i]?.length ?? 0) > 0 ? html`<span class="info warnung">${msg('Lf')} ${this.doppelt[i].join(', ')}: ${msg('steht schon im Bauablauf und kommt hier ein zweites Mal dazu')}</span>` : ''}

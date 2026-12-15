@@ -34,6 +34,7 @@ export class drBauablauf extends LitElement {
 
    static get styles() {
       return [global_css, css`
+         :host { --sl-button-font-size-medium: 1rem; }   /* Knöpfe in Schriftgröße 1rem wie der übrige Text */
          input,
          select {
             font-size: 1rem;
@@ -152,7 +153,7 @@ export class drBauablauf extends LitElement {
             ${zeilen.map((z, i) => {
                const name = z[0] ? ' (' + z[0] + ')' : '';
                return html`<div class="zeile">
-                  <sl-button size="small" title=${msg('Systemänderung und Dauer der Bauphase ändern')}
+                  <sl-button title=${msg('Systemänderung und Dauer der Bauphase ändern')}
                      @click=${() => this._aendern(i)}>B${i + 1}</sl-button>
                   <span class="info">${name} ${bauphase_text(get_bauphase(i))}</span>
                </div>`;

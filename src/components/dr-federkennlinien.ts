@@ -51,6 +51,7 @@ export class drFederkennlinien extends LitElement {
 
    static get styles() {
       return [global_css, css`
+         :host { --sl-button-font-size-medium: 1rem; }   /* Knöpfe in Schriftgröße 1rem wie der übrige Text */
          input,
          select {
             font-size: 1rem;
@@ -285,10 +286,10 @@ export class drFederkennlinien extends LitElement {
             ${liste.map((p, i) => html`<tr>
                <td><input type="text" inputmode="decimal" .value=${p.a} @input=${(e: Event) => aendern(i, 'a', (e.target as HTMLInputElement).value)} /></td>
                <td><input type="text" inputmode="decimal" .value=${p.b} @input=${(e: Event) => aendern(i, 'b', (e.target as HTMLInputElement).value)} /></td>
-               <td><sl-button size="small" variant="text" title=${msg('Punkt löschen')} @click=${() => setzen(liste.filter((_q, j) => j !== i))}>✕</sl-button></td>
+               <td><sl-button variant="text" title=${msg('Punkt löschen')} @click=${() => setzen(liste.filter((_q, j) => j !== i))}>✕</sl-button></td>
             </tr>`)}
          </table>
-         <sl-button size="small" @click=${() => setzen([...liste, { a: '', b: '' }])}>+ ${msg('Punkt')}</sl-button>`;
+         <sl-button @click=${() => setzen([...liste, { a: '', b: '' }])}>+ ${msg('Punkt')}</sl-button>`;
    }
 
    private _polygon_eingabe() {

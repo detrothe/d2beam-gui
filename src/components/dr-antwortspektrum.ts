@@ -44,6 +44,7 @@ export class drAntwortspektrum extends LitElement {
 
    static get styles() {
       return [global_css, css`
+         :host { --sl-button-font-size-medium: 1rem; }   /* Knöpfe in Schriftgröße 1rem wie der übrige Text */
          input, select, textarea { font-size: 1rem; }
          input[type="text"] { width: 5.5rem; }
          select { border-radius: 4px; border-width: 1px; padding: 0.3rem; max-width: 100%; }
@@ -102,7 +103,7 @@ export class drAntwortspektrum extends LitElement {
       return html`
          <p><b>${msg('Antwortspektrum')}</b></p>
          <p>
-            <sl-button size="small" @click=${this._oeffnen}>${msg('Antwortspektrum bearbeiten')}</sl-button>
+            <sl-button @click=${this._oeffnen}>${msg('Antwortspektrum bearbeiten')}</sl-button>
          </p>
          <p class="info">${mit_index(this.kurztext())}</p>
          ${this.ersatz_kurztext()}

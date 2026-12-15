@@ -206,7 +206,7 @@ export class drRechteckQuerSchnitt extends LitElement {
 
    static get styles() {
       return css`
-         :host { color-scheme: light dark; }
+         :host { color-scheme: light dark; --sl-button-font-size-medium: 1rem; }
 
          input,
          label {
@@ -649,11 +649,11 @@ export class drRechteckQuerSchnitt extends LitElement {
 
             <div id="id_rechteck_grafik_bereich">
                <div class="grafik_buttons">
-                  <sl-button size="small" @click="${this._toggle_grafik_rechteck}">
+                  <sl-button @click="${this._toggle_grafik_rechteck}">
                      ${this.grafik_rechteck_an ? msg('Grafik ausblenden') : msg('Querschnitt anzeigen')}
                   </sl-button>
                   ${this.grafik_rechteck_an
-            ? html`<sl-button size="small" ?disabled=${!this.grafik_rechteck_ok} @click="${this._export_rechteck}">${msg('SVG speichern')}</sl-button>`
+            ? html`<sl-button ?disabled=${!this.grafik_rechteck_ok} @click="${this._export_rechteck}">${msg('SVG speichern')}</sl-button>`
             : ''}
                </div>
                <div id="id_rechteck_grafik" class="grafik" ?hidden=${!this.grafik_rechteck_an}></div>
@@ -733,11 +733,11 @@ export class drRechteckQuerSchnitt extends LitElement {
             </table>
 
             <div class="grafik_buttons">
-               <sl-button size="small" @click="${this._toggle_grafik_TQ}">
+               <sl-button @click="${this._toggle_grafik_TQ}">
                   ${this.grafik_TQ_an ? msg('Grafik ausblenden') : msg('Querschnitt anzeigen')}
                </sl-button>
                ${this.grafik_TQ_an
-            ? html`<sl-button size="small" ?disabled=${!this.grafik_TQ_ok} @click="${this._export_TQ}">${msg('SVG speichern')}</sl-button>`
+            ? html`<sl-button ?disabled=${!this.grafik_TQ_ok} @click="${this._export_TQ}">${msg('SVG speichern')}</sl-button>`
             : ''}
             </div>
             <div id="id_TQ_grafik" class="grafik" ?hidden=${!this.grafik_TQ_an}></div>

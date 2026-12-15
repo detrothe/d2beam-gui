@@ -45,6 +45,7 @@ export class drZeitverlauf extends LitElement {
 
    static get styles() {
       return [global_css, css`
+         :host { --sl-button-font-size-medium: 1rem; }   /* Knöpfe in Schriftgröße 1rem wie der übrige Text */
          input,
          select,
          textarea {
@@ -135,7 +136,7 @@ export class drZeitverlauf extends LitElement {
          <p>
             <label><input type="checkbox" style="width:auto" .checked=${z.aktiv} @change=${this._aktiv_geaendert} />
                ${msg('Zeitverlauf berechnen')}</label>
-            <sl-button size="small" style="margin-left:1rem" @click=${this._oeffnen}>${msg('Zeitverlauf bearbeiten')}</sl-button>
+            <sl-button style="margin-left:1rem" @click=${this._oeffnen}>${msg('Zeitverlauf bearbeiten')}</sl-button>
          </p>
          <p class="info">
             Δt = ${z.dt} s, ${msg('Dauer')} ${z.dauer} s, ${this._daempfung_text(z)}; ${this._anregung_text(z)}
