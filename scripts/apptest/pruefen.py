@@ -2432,6 +2432,42 @@ for _m, _text, _soll, _tol, _f in (
         ('t55d_erdbeben_bau_lager_gesetzt', 'multimodal (CQC, 3 Eigenformen): Fußschub [kN]', 5.702341, 1e-4, lambda z: mm(z, 'MMV', None, 0))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
+# t56a/b: Verschiebungen d_s = q_d · d_e und Stockwerksverschiebung, nachrechnung/t56_nachrechnung.py
+def vs(zeilen, tag, z, spalte):
+    """Zeile tag (VSEEB, VSMGS, …), deren z (bei GS z_oben) gleich z ist; Spalte 0-basiert ab dem ersten Wert"""
+    for r in zeilen:
+        t = r.split('\t')
+        if t[0] != tag:
+            continue
+        zz = float(t[2] if tag.endswith('GS') else t[1])
+        if abs(zz - z) < 1e-6:
+            return float(t[1 + spalte])
+    return float('nan')
+def vs_anzahl(zeilen, tag):
+    return float(sum(1 for r in zeilen if r.split('\t')[0] == tag))
+_A, _B = 't56a_stockwerk_cqc_ersatzkraft', 't56b_stockwerk_srss_ebene'
+for _m, _text, _soll, _tol, _f in (
+        (_A, 'multimodal: q_d = q = 1,5', 1.5, 1e-12, lambda z: mm(z, 'VSM', None, 0)),
+        (_A, 'multimodal: Ebenen automatisch 0, −3, −6', 3.0, 0.0, lambda z: vs_anzahl(z, 'VSMEB')),
+        (_A, 'multimodal: d_e Ebene −3 (CQC) [mm]', 4.332882, 1e-6, lambda z: 1000 * vs(z, 'VSMEB', -3.0, 1)),
+        (_A, 'multimodal: d_e Ebene −6 (CQC) [mm]', 13.123034, 1e-6, lambda z: 1000 * vs(z, 'VSMEB', -6.0, 1)),
+        (_A, 'multimodal: d_s Ebene −6 = 1,5 d_e [mm]', 19.684551, 2e-6, lambda z: 1000 * vs(z, 'VSMEB', -6.0, 2)),
+        (_A, 'multimodal: d_r Geschoss 1 [mm]', 6.499323, 1e-6, lambda z: 1000 * vs(z, 'VSMGS', -3.0, 3)),
+        (_A, 'multimodal: d_r Geschoss 2 je Eigenform überlagert [mm]', 13.307350, 1e-6, lambda z: 1000 * vs(z, 'VSMGS', -6.0, 3)),
+        (_A, 'multimodal: d_r ν / h Geschoss 2', 0.0022179, 1e-7, lambda z: vs(z, 'VSMGS', -6.0, 4)),
+        (_A, 'multimodal: Nachweis erfüllt', 1.0, 0.0, lambda z: vs(z, 'VSMGS', -6.0, 5)),
+        (_A, 'Ersatzkraft: d_e Ebene −3 = K⁻¹F [mm]', 5.244764, 1e-6, lambda z: 1000 * vs(z, 'VSEEB', -3.0, 1)),
+        (_A, 'Ersatzkraft: d_e Ebene −6 [mm]', 15.734292, 1e-6, lambda z: 1000 * vs(z, 'VSEEB', -6.0, 1)),
+        (_A, 'Ersatzkraft: d_r Geschoss 2 [mm]', 15.734292, 1e-6, lambda z: 1000 * vs(z, 'VSEGS', -6.0, 3)),
+        (_A, 'Ersatzkraft: größtes d_s am Kopf (Knoten 3) [mm]', 23.601438, 2e-6, lambda z: 1000 * mm(z, 'VSEMAX', None, 0)),
+        (_B, 'q_d aus der Eingabe', 3.0, 1e-12, lambda z: mm(z, 'VSM', None, 0)),
+        (_B, 'Ebene „-6“ und Fußpunkt', 2.0, 0.0, lambda z: vs_anzahl(z, 'VSMEB')),
+        (_B, 'd_r über 6 m (SRSS, q_d = 3) [mm]', 39.371545, 2e-6, lambda z: 1000 * vs(z, 'VSMGS', -6.0, 3)),
+        (_B, 'd_r ν / h = 0,0065619', 0.0065619, 1e-7, lambda z: vs(z, 'VSMGS', -6.0, 4)),
+        (_B, 'Nachweis nicht erfüllt (α = 0,005)', 0.0, 0.0, lambda z: vs(z, 'VSMGS', -6.0, 5)),
+        (_B, 'kein Ersatzkraftverfahren', 1.0, 0.0, lambda z: float('VSE\t-' in z))):
+    PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

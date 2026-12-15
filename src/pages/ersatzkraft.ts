@@ -21,6 +21,7 @@ import { msg, str } from '@lit/localize';
 import { antwortspektrum, spektrum_gewaehlt, spektrum_werte } from './antwortspektrum';
 import { zahl_aus } from './spektren/spektrum';
 import { myFormat } from './utility';
+import type { TVsErgebnis } from './stockwerk';
 
 export interface TErsatzEingang {
     omega: number[];                     // Kreisfrequenzen der Eigenformen [rad/s]
@@ -60,6 +61,7 @@ export interface TErsatzErgebnis {
     zeilen: TErsatzZeile[];
     hinweise: string[];
     fehler: string;                      // '' = in Ordnung, sonst nicht gerechnet
+    verschiebung?: TVsErgebnis | null;   // d_s und Stockwerksverschiebung (stockwerk.ts, rechnen.ts)
 }
 
 /** Ersatzkräfte; null, wenn das Verfahren nicht gewählt ist */

@@ -26,6 +26,11 @@ export class TAntwortspektrum {
     modal_xi = '5';                       // Dämpfungsgrad in % für die CQC
     modal_grund_art: 'keiner' | 'lastfall' | 'kombination' | 'bauablauf' = 'keiner';   // Grundzustand, um den ±E gilt
     modal_grund_nr = 1;
+    // Verschiebungen d_s = q_d · d_e (EN 4.3.4) und Stockwerksverschiebung (EN 4.4.3.2), beide Verfahren (stockwerk.ts)
+    vs_qd = '';                           // q_d, leer = q des Spektrums
+    vs_nu = '0.5';                        // Abminderungsbeiwert ν (EN-Empfehlung 0,5 bzw. 0,4 für Bedeutungskategorie III, IV)
+    vs_grenze: '0.005' | '0.0075' | '0.010' = '0.005';   // α nach EN 4.4.3.2(1) a, b, c
+    vs_ebenen = '';                       // z der Geschossebenen, leer = alle Knotenhöhen
 }
 
 export let antwortspektrum = new TAntwortspektrum();
@@ -62,6 +67,7 @@ export function antwortspektrum_fuer_datei(): any | undefined {
         ersatzkraft: { aktiv: a.ersatz_aktiv, verteilung: a.ersatz_verteilung, lambda: a.ersatz_lambda, T1_art: a.ersatz_T1_art, T1: a.ersatz_T1,
             verfahren: a.ersatz_verfahren, torsion: a.ersatz_torsion, lf: a.ersatz_lf },
         multimodal: { aktiv: a.modal_aktiv, ueberlagerung: a.modal_ueberlagerung, xi: a.modal_xi, grund_art: a.modal_grund_art, grund_nr: a.modal_grund_nr },
+        verschiebung: { qd: a.vs_qd, nu: a.vs_nu, grenze: a.vs_grenze, ebenen: a.vs_ebenen },
     };
 }
 
@@ -97,6 +103,13 @@ export function antwortspektrum_aus_datei(d: any) {
             a.modal_xi = String(m.xi ?? '5');
             a.modal_grund_art = m.grund_art === 'lastfall' || m.grund_art === 'kombination' || m.grund_art === 'bauablauf' ? m.grund_art : 'keiner';
             a.modal_grund_nr = Number.isInteger(m.grund_nr) && m.grund_nr > 0 ? m.grund_nr : 1;
+        }
+        const v = d.verschiebung;
+        if (v && typeof v === 'object') {
+            a.vs_qd = String(v.qd ?? '');
+            a.vs_nu = String(v.nu ?? '0.5');
+            a.vs_grenze = v.grenze === '0.0075' || v.grenze === '0.010' ? v.grenze : '0.005';
+            a.vs_ebenen = String(v.ebenen ?? '');
         }
     }
     antwortspektrum = a;

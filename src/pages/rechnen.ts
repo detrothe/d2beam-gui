@@ -1,8 +1,9 @@
 import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
 import { antwortspektrum, antwortspektrum_anzeige_aktualisieren } from './antwortspektrum';
 import { multimodal_vorbereiten, ueberlagern, type TMMErgebnis } from './multimodal';
-import { ausgabe_multimodal } from './ausgabe';
+import { ausgabe_multimodal, ausgabe_verschiebung } from './ausgabe';
 import { ersatzkraft_rechnen, type TErsatzErgebnis } from './ersatzkraft';
+import { verschiebung_rechnen, type TVsKnoten } from './stockwerk';
 import { ausgabe_ersatzkraft, lastfall_E_anlegen } from './ersatzkraft_lastfall';
 import { kategorie_art, lastfall_daten_lesen, lastfall_kategorie } from './lastfall_kategorien';
 declare let Module: any;
@@ -45,7 +46,7 @@ import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe } from "./ausgabe"
 import { ausgabe_umhuellende } from "./umhuellende"
 import { alertdialog, AlertDialog } from "../pages/confirm_dialog";
 import { SlCheckbox } from "@shoelace-style/shoelace";
-import { cad_rechnen, get_anzahl_fehler_cad } from "./cad_rechnen";
+import { cad_rechnen, get_anzahl_fehler_cad, fe_knoten_ort } from "./cad_rechnen";
 import {
     default_querschnitt, incr_querschnittSets, nQuerschnittSets, querschnitts_zaehler, querschnittset,
     set_default_querschnitt, set_querschnitts_zaehler, add_new_cross_section,
@@ -4068,7 +4069,28 @@ function as_multimodal_formen() {
     e.lager = Array.from({ length: nnodes }, (_, i) => [0, 1, 2].map((j) => zv_gelagert(i, j) ? E((k) => RLm[k][i][j]) : null))
     e.stab = Array.from({ length: nst }, (_, ie) => [0, 1, 2, 3, 4, 5].map((c) => el[ie].isActive ? E((k) => FLm[k][ie][c]) : 0.0))
     e.Vx = E((k) => Vxm[k]); e.Vz = E((k) => Vzm[k])
+    e.verschiebung = verschiebung_rechnen(vs_knoten(), formen.map((f) => vs_ux(eigenform_dyn[f.n], f.q)), (w) => ueberlagern(w, rho))
     mm_anteile = { FLm, nf, rho }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function vs_knoten(): TVsKnoten[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Knoten für Verschiebungen und Stockwerke (stockwerk.ts); gelagert wie beim Ersatzkraftverfahren
+    return node.slice(0, nnodesTotal).map((k, i) => ({
+        x: k.x, z: k.z, system: !!fe_knoten_ort[i] && 'cad' in fe_knoten_ort[i],
+        gelagert: k.L_org[0] === 1 || k.L_org[1] === 1 || k.L_org[2] === 1 || k.kx > 0 || k.kz > 0 || k.kphi > 0
+    }))
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function vs_ux(d: number[], faktor: number): number[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Verschiebung in globaler x-Richtung je Knoten aus dem Vektor d auf den Gleichungen (gedrehte Lager: Projektion)
+    return node.slice(0, nnodesTotal).map((k) => {
+        const L0 = k.L[0], L1 = k.L[1]
+        return faktor * ((L0 >= 0 ? d[L0] * k.co : 0.0) + (L1 >= 0 ? d[L1] * k.si : 0.0))
+    })
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -4148,6 +4170,16 @@ async function erdbeben_vorab_rechnen(stiff: number[][]): Promise<string | null>
             })),
         })
         if (ersatz_erg && !ersatz_erg.fehler) {
+            // d_e aus den Ersatzkräften: K⁻¹ F (lineare Steifigkeit, System der Eigenwerte), dann d_s und Stockwerke
+            const K = stm.map((zeile) => zeile.slice(0, neq)), f = new Array(neq).fill(0.0)
+            for (const z of ersatz_erg.zeilen) {
+                const k = node[z.knoten], L0 = k.L[0], L1 = k.L[1]
+                if (L0 >= 0) f[L0] += z.F * k.co
+                if (L1 >= 0) f[L1] += z.F * k.si
+            }
+            ersatz_erg.verschiebung = gauss(neq, K, f) === 0
+                ? verschiebung_rechnen(vs_knoten(), [vs_ux(f, 1.0)], (v) => Math.abs(v[0]))
+                : null
             const r = await lastfall_E_anlegen(ersatz_erg)
             if (r.geaendert && !erdbeben_wiederholung) {
                 erdbeben_meldung_vorlauf = r.meldung
@@ -4172,6 +4204,7 @@ async function erdbeben_nachlauf(newDiv: HTMLDivElement, meldung: string) {
 
     if (ersatz_erg) {
         ausgabe_ersatzkraft(newDiv, ersatz_erg, meldung)
+        if (!ersatz_erg.fehler) ausgabe_verschiebung(newDiv, ersatz_erg.verschiebung, msg('Ersatzkraftverfahren: Verschiebungen und Stockwerksverschiebung'))
         write(msg('Ersatzkraftverfahren') + ': ' + (ersatz_erg.fehler || 'F_b = ' + myFormat(ersatz_erg.Fb, 2, 3) + ' kN. ' + meldung))
     }
 

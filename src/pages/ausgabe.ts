@@ -41,6 +41,7 @@ import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
 import { ausgabe_schichtspannungen } from "./ausgabe_schicht"
 import { dyn_modal, zv_erg, zeitverlauf, type TExtrem, type TZeitfunktion } from "./zeitverlauf"
 import { multimodal_bericht } from "./multimodal"
+import { verschiebung_bericht, type TVsErgebnis } from "./stockwerk"
 
 //---------------------------------------------------------------------------------------------------------------
 // Spalte „Extremwert“ im Tabellenkopf der Schnittgrößen: ohne Überschrift und ohne eigene Hintergrundfarbe
@@ -2394,6 +2395,14 @@ export function ausgabe_multimodal(newDiv: HTMLDivElement) {
     div.id = 'id_multimodal'
     newDiv?.appendChild(div)
     bloecke_ausgeben(div, multimodal_bericht(mm_erg))
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function ausgabe_verschiebung(newDiv: HTMLDivElement, v: TVsErgebnis | null | undefined, titel: string) {
+    //-------------------------------------------------------------------------------------------------------
+    // Antwortspektrum: d_s und Stockwerksverschiebung (stockwerk.ts)
+    if (!v) return
+    bloecke_ausgeben(newDiv, verschiebung_bericht(v, titel))
 }
 
 //-----------------------------------------------------------------------------------------------------------

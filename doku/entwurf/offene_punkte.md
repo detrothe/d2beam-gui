@@ -7,7 +7,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11, V3.7.8–3.7.12)
+- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11, V3.7.8–3.7.13)
   liegt nur auf `federgelenke`. Nachziehen nur auf Wunsch per Fast-Forward, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
@@ -89,7 +89,9 @@ Offen:
 - Vertikalspektrum in der Rechnung (heute nur angezeigt) und Richtungsüberlagerung (EN 4.3.3.5, NA.D.5).
 - Grundzustand des multimodalen Verfahrens als Bauablauf; Grundzustand bei Th. II. O. bzw. nichtlinear (heute nur
   Hinweis, ±E ohne Grundzustand).
-- Verschiebungen d_s = q_d · d_e ausrechnen (heute nur Hinweis) und Stockwerksverschiebung (EN 4.4.3.2).
+- V3.7.13: Verschiebungen d_s = q_d · d_e und Stockwerksverschiebung (EN 4.3.4, 4.4.3.2) für Ersatzkraft (d_e = K⁻¹F)
+  und multimodal (d_r je Eigenform, dann überlagert); Eingabe q_d, ν, α, Geschossebenen im Dialog (stockwerk.ts),
+  Tests t56a/b. Offen dazu: θ-Beiwert aus d_r (braucht P_tot und V_tot je Geschoss).
 - θ-Beiwert für Th. II. O. (EN 4.4.2.2); Pushover nach N2 (EN Anhang B, NCI im NA).
 - Exzentrizitäten NA.D.4(2)/(3) sind räumlich, für 2D eher nicht.
 - Optional: Hinweis nach NA:2023-11, NDP 3.2.1(5)P, Anmerkungen 3/4 (S_aP,R < 0,6 bzw. < 0,84 m/s²: immer sehr

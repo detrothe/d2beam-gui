@@ -415,7 +415,9 @@ Grenzen</a></li>
 <li><a href="#ersatzkraftverfahren" id="toc-ersatzkraftverfahren"><span class="toc-section-number">21.4</span> Ersatzkraftverfahren</a></li>
 <li><a href="#multimodales-antwortspektrumverfahren" id="toc-multimodales-antwortspektrumverfahren"><span class="toc-section-number">21.5</span> Multimodales
 Antwortspektrumverfahren</a></li>
-<li><a href="#grenzen" id="toc-grenzen"><span class="toc-section-number">21.6</span> Grenzen</a></li>
+<li><a href="#verschiebungen-und-stockwerksverschiebung" id="toc-verschiebungen-und-stockwerksverschiebung"><span class="toc-section-number">21.6</span> Verschiebungen und
+Stockwerksverschiebung</a></li>
+<li><a href="#grenzen" id="toc-grenzen"><span class="toc-section-number">21.7</span> Grenzen</a></li>
 </ul></li>
 <li><a href="#anhang-a-nachrechnung-mit-sympy" id="toc-anhang-a-nachrechnung-mit-sympy">Anhang A: Nachrechnung mit
 SymPy</a></li>
@@ -9286,7 +9288,8 @@ NA.D.6 mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><mi>q</mi><mo>⋅</mo><msub><mi>d</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">d_s = q\cdot d_e</annotation></semantics></math>
 aus den elastisch berechneten
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>e</mi></msub><annotation encoding="application/x-tex">d_e</annotation></semantics></math>
-zu bestimmen.</p>
+zu bestimmen; d2beam gibt sie mit der Stockwerksverschiebung aus
+(Abschnitt „Verschiebungen und Stockwerksverschiebung“ unten).</p>
 <h3 data-number="21.4.2" id="lastfall-e"><span class="header-section-number">21.4.2</span> Lastfall E</h3>
 <p>Die Ersatzkräfte schreibt d2beam als <strong>Lastfall „E Ersatzkraft
 x“</strong> der Kategorie AE (Erdbeben) in die Lastfalltabelle, sobald
@@ -9504,14 +9507,12 @@ je Eigenform linear zwischen den Stabenden (wie beim Zeitverlauf,
 Abschnitt 16.4); überlagert wird an jeder Stelle. In der Grafik zeichnet
 d2beam unter der Auswahl „Antwortspektrum (multimodal)“ den Grundzustand
 als Fläche und max und min als Linien.</p>
-<p>Die Verschiebungen sind die elastischen
+<p>Die Verschiebungen in den Tabellen sind die elastischen
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>e</mi></msub><annotation encoding="application/x-tex">d_e</annotation></semantics></math>
-aus dem Bemessungsspektrum. Die wirklichen Verschiebungen sind nach EN
-1998-1, 4.3.4
+aus dem Bemessungsspektrum. Die wirklichen Verschiebungen
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><msub><mi>q</mi><mi>d</mi></msub><mo>⋅</mo><msub><mi>d</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">d_s = q_d\cdot d_e</annotation></semantics></math>
-(meist
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q_d = q</annotation></semantics></math>);
-d2beam weist darauf hin, rechnet sie aber nicht um.</p>
+und die Stockwerksverschiebungen stehen im eigenen Abschnitt am Ende
+(unten).</p>
 <h3 data-number="21.5.4" id="beispiel-2"><span class="header-section-number">21.5.4</span> Beispiel</h3>
 <p>Dieselbe Stütze wie oben (2 × 3 m, 20 t bei 3 m, 10 t am Kopf, NA
 2011, Zone 2, C-R,
@@ -9607,7 +9608,166 @@ kNm: Es setzt die ganze Masse in der Grundeigenform an, die das größte
 Hebelmoment hat, während die zweite Eigenform viel Schub, aber wenig
 Moment bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden
 nachgerechnet (App-Tests <code>t54g</code> bis <code>t54j</code>).</p>
-<h2 data-number="21.6" id="grenzen"><span class="header-section-number">21.6</span> Grenzen</h2>
+<h2 data-number="21.6" id="verschiebungen-und-stockwerksverschiebung"><span class="header-section-number">21.6</span> Verschiebungen und
+Stockwerksverschiebung</h2>
+<p>Die Rechnung mit dem Bemessungsspektrum ist linear und um den
+Verhaltensbeiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+abgemindert. Ihre Verschiebungen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>e</mi></msub><annotation encoding="application/x-tex">d_e</annotation></semantics></math>
+sind deshalb zu klein: Das Tragwerk plastiziert und verformt sich etwa
+so weit wie ein elastisches Tragwerk unter dem unabgeminderten Spektrum
+(„Prinzip gleicher Verschiebungen“). EN 1998-1, 4.3.4 setzt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><msub><mi>q</mi><mi>d</mi></msub><mo>⋅</mo><msub><mi>d</mi><mi>e</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+d_s = q_d \cdot d_e ,
+</annotation></semantics></math></p>
+<p>mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q_d = q</annotation></semantics></math>,
+wenn nichts anderes festgelegt ist. Im Dialog Antwortspektrum gibst du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>d</mi></msub><annotation encoding="application/x-tex">q_d</annotation></semantics></math>
+an; leer heißt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q_d = q</annotation></semantics></math>
+des gewählten Spektrums. Hat das Spektrum kein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+(Wertetabelle), nimmt d2beam
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q_d = 1</annotation></semantics></math>
+an und weist darauf hin.</p>
+<p><strong>Stockwerksverschiebung.</strong> Für die Schadensbegrenzung
+(EN 1998-1, 4.4.3.2) zählt der Unterschied der Verschiebungen zwischen
+Ober- und Unterkante eines Geschosses, die Stockwerksverschiebung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>.
+EN 1998-1, 4.4.2.2(2) bildet sie aus den <strong>mittleren</strong>
+seitlichen Verschiebungen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>s</mi></msub><annotation encoding="application/x-tex">d_s</annotation></semantics></math>
+der beiden Decken. Der Nachweis lautet</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>r</mi></msub><mspace width="0.167em"></mspace><mi>ν</mi><mo>≤</mo><mi>α</mi><mspace width="0.167em"></mspace><mi>h</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>α</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>005</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> (spröde nichttragende Bauteile am Tragwerk)</mtext></mrow><mo>,</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>,</mo><mn>0075</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> (duktile)</mtext></mrow><mo>,</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>,</mo><mn>010</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> (ohne Einfluss)</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+d_r \, \nu \le \alpha \, h ,
+\qquad
+\alpha = 0{,}005 \text{ (spröde nichttragende Bauteile am Tragwerk)}, \; 0{,}0075 \text{ (duktile)}, \; 0{,}010
+\text{ (ohne Einfluss)} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+ist die Geschosshöhe. Der Abminderungsbeiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+berücksichtigt, dass die Schadensbegrenzung für ein häufigeres Erdbeben
+gilt; EN empfiehlt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\nu = 0{,}5</annotation></semantics></math>
+für die Bedeutungskategorien I und II und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">0{,}4</annotation></semantics></math>
+für III und IV. Den Wert des Nationalen Anhangs prüfst du selbst.</p>
+<p><strong>Geschossebenen.</strong> Ein ebenes Stabwerk kennt keine
+Decken. d2beam nimmt deshalb als Ebenen entweder die
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-Werte,
+die du im Dialog angibst, oder automatisch alle Höhen der Knoten des
+Systems (ohne die Zwischenknoten, die nur die Rechnung anlegt). Der
+Fußpunkt ist der tiefste gelagerte Knoten und kommt immer dazu. Die
+mittlere Verschiebung einer Ebene ist das Mittel der Verschiebungen in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+aller Knoten auf dieser Höhe (gedrehte Lager auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+projiziert). Liegen Knoten zwischen den Decken, z. B. in Stützen, gibst
+du die Ebenen besser von Hand an, sonst entstehen Zwischengeschosse.</p>
+<p><strong>Ersatzkraftverfahren.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>e</mi></msub><annotation encoding="application/x-tex">d_e</annotation></semantics></math>
+ist die Verformung unter den Ersatzkräften,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐝</mi><mi>e</mi></msub><mo>=</mo><msup><mi>𝐊</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐅</mi></mrow><annotation encoding="application/x-tex">\mathbf{d}_e = \mathbf{K}^{-1}\mathbf{F}</annotation></semantics></math>,
+mit der linearen Steifigkeit des Systems der Eigenwerte (mit Bauablauf
+das System am Ende). Das sind dieselben Werte wie die Verschiebungen des
+Lastfalls E nach Theorie I. Ordnung. Die Stockwerksverschiebung ist der
+Unterschied der Mittelwerte.</p>
+<p><strong>Multimodales Verfahren.</strong> Hier darf man die
+Stockwerksverschiebung <strong>nicht</strong> aus den überlagerten
+Verschiebungen bilden:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mrow><mi>o</mi><mi>b</mi><mi>e</mi><mi>n</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>E</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mrow><mi>u</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>n</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E(u_{oben}) - E(u_{unten})</annotation></semantics></math>
+ist keine Größe, die je zusammen auftritt, und die Vorzeichen sind bei
+der Überlagerung verloren. Wie jede andere Größe wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+je Eigenform gebildet und dann überlagert:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>=</mo><msub><mi>q</mi><mi>d</mi></msub><mo>⋅</mo><mi>E</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mover><mi>u</mi><mo accent="true">‾</mo></mover><mrow><mi>o</mi><mi>b</mi><mi>e</mi><mi>n</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mover><mi>u</mi><mo accent="true">‾</mo></mover><mrow><mi>u</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>n</mi><mo>,</mo><mi>j</mi></mrow></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>u</mi><mo accent="true">‾</mo></mover><mrow><mi>…</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>q</mi><mi>j</mi></msub><mo>⋅</mo><mrow><mtext mathvariant="normal">Mittel der </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>φ</mi><mi>j</mi></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> in </mtext><mspace width="0.333em"></mspace></mrow><mi>x</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+d_{r} = q_d \cdot E\big(\bar u_{oben,j} - \bar u_{unten,j}\big), \qquad \bar u_{\dots,j} = q_j \cdot
+\text{Mittel der } \varphi_j \text{ in } x ,
+</annotation></semantics></math></p>
+<p>mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+= SRSS bzw. CQC über die Eigenformen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.
+Ohne Grundzustand: Die statischen Verschiebungen aus den Gewichtslasten
+gehören nicht zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>s</mi></msub><annotation encoding="application/x-tex">d_s</annotation></semantics></math>.</p>
+<p><strong>Beispiel.</strong> Dieselbe Stütze wie oben,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q_d = q = 1{,}5</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\nu = 0{,}5</annotation></semantics></math>,
+Ebenen bei 3 m und 6 m:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Geschoss</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>e</mi></msub><annotation encoding="application/x-tex">d_e</annotation></semantics></math>
+oben [mm]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>s</mi></msub><annotation encoding="application/x-tex">d_s</annotation></semantics></math>
+oben [mm]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+[mm]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>r</mi></msub><mspace width="0.167em"></mspace><mi>ν</mi><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">d_r\,\nu/h</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">multimodal (CQC), 0–3 m</td>
+<td style="text-align: right;">4,333</td>
+<td style="text-align: right;">6,499</td>
+<td style="text-align: right;">6,499</td>
+<td style="text-align: right;">0,00108</td>
+</tr>
+<tr>
+<td style="text-align: left;">multimodal (CQC), 3–6 m</td>
+<td style="text-align: right;">13,123</td>
+<td style="text-align: right;">19,685</td>
+<td style="text-align: right;">13,307</td>
+<td style="text-align: right;">0,00222</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ersatzkraft, 0–3 m</td>
+<td style="text-align: right;">5,245</td>
+<td style="text-align: right;">7,867</td>
+<td style="text-align: right;">7,867</td>
+<td style="text-align: right;">0,00131</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ersatzkraft, 3–6 m</td>
+<td style="text-align: right;">15,734</td>
+<td style="text-align: right;">23,601</td>
+<td style="text-align: right;">15,734</td>
+<td style="text-align: right;">0,00262</td>
+</tr>
+</tbody>
+</table>
+<p>Beim multimodalen Verfahren ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+im oberen Geschoss mit 13,307 mm größer als
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>13</mn><mo>,</mo><mn>123</mn><mo>−</mo><mn>4</mn><mo>,</mo><mn>333</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>13</mn><mo>,</mo><mn>185</mn></mrow><annotation encoding="application/x-tex">1{,}5\cdot(13{,}123 - 4{,}333) =
+13{,}185</annotation></semantics></math> mm: In der zweiten Eigenform
+bewegen sich die beiden Ebenen gegeneinander
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>566</mn></mrow><annotation encoding="application/x-tex">0{,}566</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>370</mn></mrow><annotation encoding="application/x-tex">-0{,}370</annotation></semantics></math>
+mm), das vergrößert den Unterschied. Die Ersatzkräfte sind hier
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><msub><mi>F</mi><mn>2</mn></msub><mo>=</mo><mn>7</mn><mo>,</mo><mn>992</mn></mrow><annotation encoding="application/x-tex">F_1 = F_2 = 7{,}992</annotation></semantics></math>
+kN (lineare Verteilung,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><msub><mi>m</mi><mi>i</mi></msub><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">z_i m_i = 60</annotation></semantics></math>
+je Knoten),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>e</mi></msub><mo>=</mo><msup><mi>𝐊</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐅</mi></mrow><annotation encoding="application/x-tex">d_e = \mathbf{K}^{-1}\mathbf{F}</annotation></semantics></math>
+mit der Nachgiebigkeit des Kragarms. Alle Werte sind mit
+<code>nachrechnung/t56_nachrechnung.py</code> nachgerechnet (App-Tests
+<code>t56a</code>, <code>t56b</code>).</p>
+<h2 data-number="21.7" id="grenzen"><span class="header-section-number">21.7</span> Grenzen</h2>
 <ul>
 <li>Nur die horizontale Komponente in der Ebene
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>).
@@ -9619,8 +9779,12 @@ Modell gibt es nur den pauschalen Zuschlag nach NA.D.4(1).</li>
 Kombination; der Beiwert
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
 (EN 1998-1, 4.4.2.2) und nichtlineare statische Verfahren (Pushover)
-sind nicht eingebaut. Für nichtlineares Verhalten bleibt der Zeitverlauf
-(Kapitel 16).</li>
+sind nicht eingebaut.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>r</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>V</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\theta = P_{tot}\,d_r/(V_{tot}\,h)</annotation></semantics></math>
+könnte man aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+bilden; d2beam rechnet ihn noch nicht aus. Für nichtlineares Verhalten
+bleibt der Zeitverlauf (Kapitel 16).</li>
 <li>Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie
 jeder andere Lastfall in Kombinationen ab dem Ende einer Bauphase, z. B.
 „Ende von B2

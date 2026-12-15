@@ -4349,7 +4349,8 @@ d2beam prüft, was es prüfen kann: $q \le 1{,}5$ (bei Gl. NA.D.1), Kategorie I 
 Höhe der Massen über dem Fußpunkt bis 20 m. Die übrigen Voraussetzungen von NA.D.1 und die Massen nach NA.D.2(2)
 (ständige Lasten, 30 % der Nutzlasten bzw. 80 % bei Lagern, Bibliotheken, Parkhäusern usw., 50 % des Schnees) bleiben
 bei dir; die Massen gibst du über die Lastfälle ein (Abschnitt 13.5). Die Verformungen sind nach NA.D.6 mit
-$d_s = q\cdot d_e$ aus den elastisch berechneten $d_e$ zu bestimmen.
+$d_s = q\cdot d_e$ aus den elastisch berechneten $d_e$ zu bestimmen; d2beam gibt sie mit der Stockwerksverschiebung aus
+(Abschnitt „Verschiebungen und Stockwerksverschiebung“ unten).
 
 ### Lastfall E
 
@@ -4471,8 +4472,8 @@ stat., $E$, max und min. Entlang eines Stabes ist $E$ je Eigenform linear zwisch
 Zeitverlauf, Abschnitt 16.4); überlagert wird an jeder Stelle. In der Grafik zeichnet d2beam unter der Auswahl
 „Antwortspektrum (multimodal)“ den Grundzustand als Fläche und max und min als Linien.
 
-Die Verschiebungen sind die elastischen $d_e$ aus dem Bemessungsspektrum. Die wirklichen Verschiebungen sind nach
-EN 1998-1, 4.3.4 $d_s = q_d\cdot d_e$ (meist $q_d = q$); d2beam weist darauf hin, rechnet sie aber nicht um.
+Die Verschiebungen in den Tabellen sind die elastischen $d_e$ aus dem Bemessungsspektrum. Die wirklichen
+Verschiebungen $d_s = q_d\cdot d_e$ und die Stockwerksverschiebungen stehen im eigenen Abschnitt am Ende (unten).
 
 ### Beispiel
 
@@ -4492,6 +4493,72 @@ Ersatzkraftverfahren lieferte $F_b = 15{,}98$ kN, aber ein Fußmoment von $76{,}
 der Grundeigenform an, die das größte Hebelmoment hat, während die zweite Eigenform viel Schub, aber wenig Moment
 bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden nachgerechnet (App-Tests `t54g` bis `t54j`).
 
+## Verschiebungen und Stockwerksverschiebung
+
+Die Rechnung mit dem Bemessungsspektrum ist linear und um den Verhaltensbeiwert $q$ abgemindert. Ihre Verschiebungen
+$d_e$ sind deshalb zu klein: Das Tragwerk plastiziert und verformt sich etwa so weit wie ein elastisches Tragwerk unter
+dem unabgeminderten Spektrum („Prinzip gleicher Verschiebungen“). EN 1998-1, 4.3.4 setzt
+
+$$
+d_s = q_d \cdot d_e ,
+$$
+
+mit $q_d = q$, wenn nichts anderes festgelegt ist. Im Dialog Antwortspektrum gibst du $q_d$ an; leer heißt $q_d = q$
+des gewählten Spektrums. Hat das Spektrum kein $q$ (Wertetabelle), nimmt d2beam $q_d = 1$ an und weist darauf hin.
+
+**Stockwerksverschiebung.** Für die Schadensbegrenzung (EN 1998-1, 4.4.3.2) zählt der Unterschied der Verschiebungen
+zwischen Ober- und Unterkante eines Geschosses, die Stockwerksverschiebung $d_r$. EN 1998-1, 4.4.2.2(2) bildet sie aus
+den **mittleren** seitlichen Verschiebungen $d_s$ der beiden Decken. Der Nachweis lautet
+
+$$
+d_r \, \nu \le \alpha \, h ,
+\qquad
+\alpha = 0{,}005 \text{ (spröde nichttragende Bauteile am Tragwerk)}, \; 0{,}0075 \text{ (duktile)}, \; 0{,}010
+\text{ (ohne Einfluss)} .
+$$
+
+$h$ ist die Geschosshöhe. Der Abminderungsbeiwert $\nu$ berücksichtigt, dass die Schadensbegrenzung für ein häufigeres
+Erdbeben gilt; EN empfiehlt $\nu = 0{,}5$ für die Bedeutungskategorien I und II und $0{,}4$ für III und IV. Den Wert des
+Nationalen Anhangs prüfst du selbst.
+
+**Geschossebenen.** Ein ebenes Stabwerk kennt keine Decken. d2beam nimmt deshalb als Ebenen entweder die $z$-Werte, die
+du im Dialog angibst, oder automatisch alle Höhen der Knoten des Systems (ohne die Zwischenknoten, die nur die Rechnung
+anlegt). Der Fußpunkt ist der tiefste gelagerte Knoten und kommt immer dazu. Die mittlere Verschiebung einer Ebene ist
+das Mittel der Verschiebungen in $x$ aller Knoten auf dieser Höhe (gedrehte Lager auf $x$ projiziert). Liegen Knoten
+zwischen den Decken, z. B. in Stützen, gibst du die Ebenen besser von Hand an, sonst entstehen Zwischengeschosse.
+
+**Ersatzkraftverfahren.** $d_e$ ist die Verformung unter den Ersatzkräften, $\mathbf{d}_e = \mathbf{K}^{-1}\mathbf{F}$,
+mit der linearen Steifigkeit des Systems der Eigenwerte (mit Bauablauf das System am Ende). Das sind dieselben Werte wie
+die Verschiebungen des Lastfalls E nach Theorie I. Ordnung. Die Stockwerksverschiebung ist der Unterschied der
+Mittelwerte.
+
+**Multimodales Verfahren.** Hier darf man die Stockwerksverschiebung **nicht** aus den überlagerten Verschiebungen
+bilden: $E(u_{oben}) - E(u_{unten})$ ist keine Größe, die je zusammen auftritt, und die Vorzeichen sind bei der
+Überlagerung verloren. Wie jede andere Größe wird $d_r$ je Eigenform gebildet und dann überlagert:
+
+$$
+d_{r} = q_d \cdot E\big(\bar u_{oben,j} - \bar u_{unten,j}\big), \qquad \bar u_{\dots,j} = q_j \cdot
+\text{Mittel der } \varphi_j \text{ in } x ,
+$$
+
+mit $E$ = SRSS bzw. CQC über die Eigenformen $j$. Ohne Grundzustand: Die statischen Verschiebungen aus den Gewichtslasten
+gehören nicht zu $d_s$.
+
+**Beispiel.** Dieselbe Stütze wie oben, $q_d = q = 1{,}5$, $\nu = 0{,}5$, Ebenen bei 3 m und 6 m:
+
+| Geschoss | $d_e$ oben [mm] | $d_s$ oben [mm] | $d_r$ [mm] | $d_r\,\nu/h$ |
+|:---|---:|---:|---:|---:|
+| multimodal (CQC), 0–3 m | 4,333 | 6,499 | 6,499 | 0,00108 |
+| multimodal (CQC), 3–6 m | 13,123 | 19,685 | 13,307 | 0,00222 |
+| Ersatzkraft, 0–3 m | 5,245 | 7,867 | 7,867 | 0,00131 |
+| Ersatzkraft, 3–6 m | 15,734 | 23,601 | 15,734 | 0,00262 |
+
+Beim multimodalen Verfahren ist $d_r$ im oberen Geschoss mit 13,307 mm größer als $1{,}5\cdot(13{,}123 - 4{,}333) =
+13{,}185$ mm: In der zweiten Eigenform bewegen sich die beiden Ebenen gegeneinander ($0{,}566$ und $-0{,}370$ mm), das
+vergrößert den Unterschied. Die Ersatzkräfte sind hier $F_1 = F_2 = 7{,}992$ kN (lineare Verteilung,
+$z_i m_i = 60$ je Knoten), $d_e = \mathbf{K}^{-1}\mathbf{F}$ mit der Nachgiebigkeit des Kragarms. Alle Werte sind mit
+`nachrechnung/t56_nachrechnung.py` nachgerechnet (App-Tests `t56a`, `t56b`).
+
 ## Grenzen
 
 - Nur die horizontale Komponente in der Ebene ($x$). Die Vertikalkomponente und die Überlagerung der Richtungen
@@ -4499,7 +4566,8 @@ bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden nachgerechnet (
 - Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen Modell gibt es nur den pauschalen Zuschlag nach
   NA.D.4(1).
 - Theorie II. Ordnung geht nur über den Lastfall E in einer Kombination; der Beiwert $\theta$ (EN 1998-1, 4.4.2.2)
-  und nichtlineare statische Verfahren (Pushover) sind nicht eingebaut. Für nichtlineares Verhalten bleibt der Zeitverlauf (Kapitel 16).
+  und nichtlineare statische Verfahren (Pushover) sind nicht eingebaut. $\theta = P_{tot}\,d_r/(V_{tot}\,h)$ könnte man aus
+  $d_r$ bilden; d2beam rechnet ihn noch nicht aus. Für nichtlineares Verhalten bleibt der Zeitverlauf (Kapitel 16).
 - Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie jeder andere Lastfall in Kombinationen ab dem Ende
   einer Bauphase, z. B. „Ende von B2 $+$ E“ und „Ende von B2 $-$ E“ (Faktor $-1$); die Umhüllende über beide
   Kombinationen gibt die Grenzwerte (App-Test `t55a`). Eigenwerte, Ersatzkräfte und multimodales Verfahren rechnen

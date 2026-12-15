@@ -6020,10 +6020,6 @@ The file is saved in the default download folder</target>
   <source>Fußschub</source>
   <target>Base shear</target>
 </trans-unit>
-<trans-unit id="s13b32eddba41c08e">
-  <source>Die Verschiebungen d_e sind elastisch aus dem Bemessungsspektrum; d_s = q_d · d_e (EN 1998-1, 4.3.4).</source>
-  <target>The displacements d_e are elastic from the design spectrum; d_s = q_d · d_e (EN 1998-1, 4.3.4).</target>
-</trans-unit>
 <trans-unit id="sa0cec71e75a5e2aa">
   <source>überlagerte Antwort aus dem Spektrum (immer positiv)</source>
   <target>combined response from the spectrum (always positive)</target>
@@ -6235,6 +6231,162 @@ The file is saved in the default download folder</target>
 <trans-unit id="s18cbd452d162c4dd">
   <source>B1, B2, … in der Tabelle: dieser Lastfall steht schon im Bauablauf (in dieser Bauphase) und steckt damit im Ausgangszustand der Kombination. Er wird nicht noch einmal aufgebracht, die Zelle ist gesperrt. Einen Teilsicherheitsbeiwert darauf gibst du als Faktor auf den Bauablauf im Dialog der Kombination an.</source>
   <target>B1, B2, … in the table: this load case is already in the construction sequence (in this stage) and is therefore part of the initial state of the combination. It is not applied again, the cell is locked. A partial safety factor on it is entered as the factor on the construction sequence in the dialog of the combination.</target>
+</trans-unit>
+<trans-unit id="scdd4079db5d7a7f1">
+  <source>Verschiebungen und Stockwerksverschiebung</source>
+  <target>Displacements and interstorey drift</target>
+</trans-unit>
+<trans-unit id="sf9a1ec8d9e2da2f0">
+  <source>d_s = q_d · d_e; leer = Verhaltensbeiwert q des Spektrums</source>
+  <target>d_s = q_d · d_e; empty = behaviour factor q of the spectrum</target>
+</trans-unit>
+<trans-unit id="sa81d334a65b4a605">
+  <source>Abminderung für die Schadensbegrenzung; EN empfiehlt 0,5 (Bedeutungskategorie I, II) bzw. 0,4 (III, IV), Wert des Nationalen Anhangs prüfen</source>
+  <target>Reduction for damage limitation; EN recommends 0.5 (importance class I, II) or 0.4 (III, IV), check the value of the National Annex</target>
+</trans-unit>
+<trans-unit id="s68e7d83ed4e55aa0">
+  <source>Grenze d_r · ν / h</source>
+  <target>Limit d_r · ν / h</target>
+</trans-unit>
+<trans-unit id="s42a77083c83b4bd9">
+  <source>spröde nichttragende Bauteile am Tragwerk</source>
+  <target>brittle non-structural elements attached to the structure</target>
+</trans-unit>
+<trans-unit id="sda2d734cfdeefb50">
+  <source>duktile nichttragende Bauteile</source>
+  <target>ductile non-structural elements</target>
+</trans-unit>
+<trans-unit id="s8c7ea3b313508a84">
+  <source>nichttragende Bauteile ohne Einfluss auf die Verformung</source>
+  <target>non-structural elements not interfering with deformations</target>
+</trans-unit>
+<trans-unit id="sbaf5117058804792">
+  <source>Geschossebenen z [m]</source>
+  <target>Storey levels z [m]</target>
+</trans-unit>
+<trans-unit id="s24aae87daf6242e2">
+  <source>leer = alle Knotenhöhen</source>
+  <target>empty = all node heights</target>
+</trans-unit>
+<trans-unit id="s28c0db11c534e1c5">
+  <source>z. B. -3,5; -7 (z nach unten), der Fußpunkt kommt dazu</source>
+  <target>e.g. -3.5; -7 (z downwards), the base is added</target>
+</trans-unit>
+<trans-unit id="sbac12451d15ef7a8">
+  <source>d_e aus der linearen Rechnung mit dem Bemessungsspektrum (ohne Grundzustand), beim Ersatzkraftverfahren aus den Ersatzkräften. d_r ist der Unterschied der mittleren Verschiebungen d_s der Knoten an Ober- und Unterkante eines Geschosses; beim multimodalen Verfahren wird er je Eigenform gebildet und dann überlagert.</source>
+  <target>d_e from the linear analysis with the design spectrum (without initial state), for the lateral force method from the equivalent forces. d_r is the difference of the average displacements d_s of the nodes at the top and bottom of a storey; in the modal method it is formed for each mode and then combined.</target>
+</trans-unit>
+<trans-unit id="sb2ab4baa877e2b46">
+  <source>Die Verschiebungen d_e sind elastisch aus dem Bemessungsspektrum; d_s = q_d · d_e (EN 1998-1, 4.3.4), siehe Verschiebungen und Stockwerksverschiebung am Ende.</source>
+  <target>The displacements d_e are elastic from the design spectrum; d_s = q_d · d_e (EN 1998-1, 4.3.4), see displacements and interstorey drift at the end.</target>
+</trans-unit>
+<trans-unit id="sdc8b6e1a536bdfea">
+  <source>Multimodales Verfahren: Verschiebungen und Stockwerksverschiebung</source>
+  <target>Modal method: displacements and interstorey drift</target>
+</trans-unit>
+<trans-unit id="s626fd4cbecbd6fb9">
+  <source>Ersatzkraftverfahren: Verschiebungen und Stockwerksverschiebung</source>
+  <target>Lateral force method: displacements and interstorey drift</target>
+</trans-unit>
+<trans-unit id="s21ed3cf1e232460a">
+  <source>Eingabe</source>
+  <target>input</target>
+</trans-unit>
+<trans-unit id="s15c9823bdf33bf7a">
+  <source>Spektrum ohne q, angenommen</source>
+  <target>spectrum without q, assumed</target>
+</trans-unit>
+<trans-unit id="sfd351164d3782399">
+  <source>Hinweis: das Spektrum hat keinen Verhaltensbeiwert q; q_d = 1 angenommen. Bei einem Bemessungsspektrum mit q &gt; 1 gib q_d im Dialog an.</source>
+  <target>Note: the spectrum has no behaviour factor q; q_d = 1 assumed. For a design spectrum with q &gt; 1 enter q_d in the dialog.</target>
+</trans-unit>
+<trans-unit id="sc4018da6bf25264c">
+  <source>Verschiebungen: q_d muss größer als null sein</source>
+  <target>Displacements: q_d must be greater than zero</target>
+</trans-unit>
+<trans-unit id="s28202b04024fb786">
+  <source>Stockwerksverschiebung: ν muss zwischen 0 und 1 liegen</source>
+  <target>Interstorey drift: ν must be between 0 and 1</target>
+</trans-unit>
+<trans-unit id="saa2a6f2cb5667c0c">
+  <source>Stockwerksverschiebung: kein gelagerter Knoten</source>
+  <target>Interstorey drift: no supported node</target>
+</trans-unit>
+<trans-unit id="s57e8e4986be10d62">
+  <source>Stockwerksverschiebung: die Geschossebenen sind keine Zahlen</source>
+  <target>Interstorey drift: the storey levels are not numbers</target>
+</trans-unit>
+<trans-unit id="s0fe7a610db0f68a9">
+  <source>Hinweis: auf der Ebene z = <x id="0" equiv-text="${myFormat(z, 2, 3)}"/> m liegt kein Knoten, sie wird übergangen</source>
+  <target>Note: there is no node on the level z = <x id="0" equiv-text="${myFormat(z, 2, 3)}"/> m, it is skipped</target>
+</trans-unit>
+<trans-unit id="se864534af4d72f84">
+  <source>Stockwerksverschiebung: es gibt keine Geschossebene oberhalb des Fußpunkts</source>
+  <target>Interstorey drift: there is no storey level above the base</target>
+</trans-unit>
+<trans-unit id="s2a245fa233583c28">
+  <source>Hinweis: Geschossebenen automatisch aus allen Knotenhöhen. Liegen Knoten zwischen den Decken (z. B. in Stützen), gib die Ebenen im Dialog Antwortspektrum an.</source>
+  <target>Note: storey levels taken automatically from all node heights. If there are nodes between the floors (e.g. in columns), enter the levels in the response spectrum dialog.</target>
+</trans-unit>
+<trans-unit id="sf802c29c55921bc6">
+  <source>Nachweis d_r · ν ≤ α · h (EN 1998-1, 4.4.3.2), ν = </source>
+  <target>check d_r · ν ≤ α · h (EN 1998-1, 4.4.3.2), ν = </target>
+</trans-unit>
+<trans-unit id="s72f8e9a149d64a89">
+  <source>d_e: mittlere Verschiebung in x aller Knoten der Ebene, d_r: Unterschied der mittleren d_s an Ober- und Unterkante des Geschosses</source>
+  <target>d_e: average displacement in x of all nodes of the level, d_r: difference of the average d_s at the top and bottom of the storey</target>
+</trans-unit>
+<trans-unit id="se13b3b9cce2ea51d">
+  <source>Höhe der Ebene (z nach unten)</source>
+  <target>height of the level (z downwards)</target>
+</trans-unit>
+<trans-unit id="s1e7bc68c2cda373c">
+  <source>Knoten der Ebene</source>
+  <target>nodes of the level</target>
+</trans-unit>
+<trans-unit id="s818e300e3fa075d8">
+  <source>mittlere elastische Verschiebung in x</source>
+  <target>average elastic displacement in x</target>
+</trans-unit>
+<trans-unit id="s4f3994afb0471e94">
+  <source>Geschosshöhe bis zur Ebene darunter</source>
+  <target>storey height down to the level below</target>
+</trans-unit>
+<trans-unit id="sd20c718660ce9b8a">
+  <source>Stockwerksverschiebung</source>
+  <target>interstorey drift</target>
+</trans-unit>
+<trans-unit id="se2744e8ad02d3945">
+  <source>bezogene Stockwerksverschiebung</source>
+  <target>relative interstorey drift</target>
+</trans-unit>
+<trans-unit id="sd2ca9ea985a5aa51">
+  <source>Grenzwert</source>
+  <target>limit</target>
+</trans-unit>
+<trans-unit id="s9ca6e2d5362014af">
+  <source>Nachweis</source>
+  <target>Check</target>
+</trans-unit>
+<trans-unit id="sdd71b9099ff7db78">
+  <source>erfüllt</source>
+  <target>satisfied</target>
+</trans-unit>
+<trans-unit id="s22594014fc3e6276">
+  <source>nicht erfüllt</source>
+  <target>not satisfied</target>
+</trans-unit>
+<trans-unit id="s12a904c44cfb746b">
+  <source>Fußpunkt</source>
+  <target>base</target>
+</trans-unit>
+<trans-unit id="sdf876631979b3673">
+  <source>Geschosse</source>
+  <target>Storeys</target>
+</trans-unit>
+<trans-unit id="s7a1346352950f585">
+  <source>größte Verschiebung d_s eines Knotens</source>
+  <target>largest displacement d_s of a node</target>
 </trans-unit>
 </body>
 </file>

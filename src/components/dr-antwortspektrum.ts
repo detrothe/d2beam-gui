@@ -137,6 +137,7 @@ export class drAntwortspektrum extends LitElement {
                   ${fehler.length === 0 && s.hinweise ? s.hinweise(p).map((h) => html`<div class="hinweis">${mit_index(h)}</div>`) : ''}
                   ${this.ersatz_eingabe()}
                   ${this.modal_eingabe()}
+                  ${this.verschiebung_eingabe()}
                </div>
                <div>
                   <details ?open=${this.grafik_offen} @toggle=${(ev: Event) => { this.grafik_offen = (ev.target as HTMLDetailsElement).open; }}>
@@ -371,6 +372,45 @@ export class drAntwortspektrum extends LitElement {
          </div>
          <div class="grau">${msg('Ergebnis: E je Größe (SRSS bzw. CQC, immer positiv) und max/min = Grundzustand ± E im Tab Ergebnisse, im PDF und als Hüllkurven in der Grafik. Die Eigenformen werden mit allen gerechneten Eigenformen überlagert; ihre Anzahl stellst du im Tab Dynamik ein.')}</div>
          ` : ''}
+      `;
+   }
+
+   private verschiebung_eingabe() {
+      const e = this.entwurf;
+      if (!e.ersatz_aktiv && !e.modal_aktiv) return '';
+      const s = spektrum_zu(e.id);
+      const q = s && s.parameter.some((p) => p.id === 'q') ? mit_vorgaben(s, e.werte[s.id]).q : '';
+      return html`
+         <hr />
+         <div class="zeile"><b>${msg('Verschiebungen und Stockwerksverschiebung')}</b><span class="grau">EN 1998-1, 4.3.4 / 4.4.3.2</span></div>
+         <div class="zeile">
+            <label for="id_vs_qd">q<sub>d</sub></label>
+            <input type="text" inputmode="decimal" id="id_vs_qd" style="width:5rem" .value=${e.vs_qd.replace('.', ',')}
+               placeholder=${q ? '= q = ' + String(q).replace('.', ',') : '1'}
+               @change=${(ev: Event) => this._setze({ vs_qd: (ev.target as HTMLInputElement).value.trim().replace(',', '.') })} />
+            <span class="grau">${mit_index(msg('d_s = q_d · d_e; leer = Verhaltensbeiwert q des Spektrums'))}</span>
+         </div>
+         <div class="zeile">
+            <label for="id_vs_nu">ν</label>
+            <input type="text" inputmode="decimal" id="id_vs_nu" style="width:5rem" .value=${e.vs_nu.replace('.', ',')}
+               @change=${(ev: Event) => this._setze({ vs_nu: (ev.target as HTMLInputElement).value.trim().replace(',', '.') })} />
+            <span class="grau">${msg('Abminderung für die Schadensbegrenzung; EN empfiehlt 0,5 (Bedeutungskategorie I, II) bzw. 0,4 (III, IV), Wert des Nationalen Anhangs prüfen')}</span>
+         </div>
+         <div class="zeile">
+            <label for="id_vs_grenze">${mit_index(msg('Grenze d_r · ν / h'))}</label>
+            <select id="id_vs_grenze" @change=${(ev: Event) => this._setze({ vs_grenze: (ev.target as HTMLSelectElement).value as '0.005' | '0.0075' | '0.010' })}>
+               <option value="0.005" ?selected=${e.vs_grenze === '0.005'}>0,005 – ${msg('spröde nichttragende Bauteile am Tragwerk')}</option>
+               <option value="0.0075" ?selected=${e.vs_grenze === '0.0075'}>0,0075 – ${msg('duktile nichttragende Bauteile')}</option>
+               <option value="0.010" ?selected=${e.vs_grenze === '0.010'}>0,010 – ${msg('nichttragende Bauteile ohne Einfluss auf die Verformung')}</option>
+            </select>
+         </div>
+         <div class="zeile">
+            <label for="id_vs_ebenen">${msg('Geschossebenen z [m]')}</label>
+            <input type="text" id="id_vs_ebenen" style="width:12rem" .value=${e.vs_ebenen} placeholder=${msg('leer = alle Knotenhöhen')}
+               @change=${(ev: Event) => this._setze({ vs_ebenen: (ev.target as HTMLInputElement).value.trim() })} />
+            <span class="grau">${msg('z. B. -3,5; -7 (z nach unten), der Fußpunkt kommt dazu')}</span>
+         </div>
+         <div class="grau">${mit_index(msg('d_e aus der linearen Rechnung mit dem Bemessungsspektrum (ohne Grundzustand), beim Ersatzkraftverfahren aus den Ersatzkräften. d_r ist der Unterschied der mittleren Verschiebungen d_s der Knoten an Ober- und Unterkante eines Geschosses; beim multimodalen Verfahren wird er je Eigenform gebildet und dann überlagert.'))}</div>
       `;
    }
 

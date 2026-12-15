@@ -17,6 +17,7 @@ import { msg, str } from '@lit/localize';
 import { antwortspektrum, spektrum_gewaehlt, spektrum_werte } from './antwortspektrum';
 import { zahl_aus } from './spektren/spektrum';
 import { myFormat } from './utility';
+import { verschiebung_bericht, type TVsErgebnis } from './stockwerk';
 import type { TZVStatik } from './zeitverlauf';
 import type { TZVBlock } from './ausgabe';
 import { el, System, einheit_kraft, faktor_einheit_kraft } from './rechnen';
@@ -57,6 +58,7 @@ export interface TMMErgebnis {
     Vx: number;                          // E der Summe der Lagerkräfte in x (Fußschub)
     Vz: number;
     statik: TZVStatik | null;            // Grundzustand
+    verschiebung?: TVsErgebnis | null;   // d_s und Stockwerksverschiebung (stockwerk.ts)
     hinweise: string[];
     fehler: string;                      // '' = in Ordnung
 }
@@ -198,7 +200,7 @@ export function multimodal_bericht(e: TMMErgebnis): TZVBlock[] {
     for (const h of e.hinweise) absatz(h.replace(/T_j/g, 'T<sub>j</sub>').replace(/T_i/g, 'T<sub>i</sub>'));
     absatz(msg('Fußschub') + ' E(ΣA<sub>x</sub>) = ' + myFormat(e.Vx * fk, 2, 3) + ' ' + einheit_kraft
         + ', E(ΣA<sub>z</sub>) = ' + myFormat(e.Vz * fk, 2, 3) + ' ' + einheit_kraft);
-    absatz(msg('Die Verschiebungen d_e sind elastisch aus dem Bemessungsspektrum; d_s = q_d · d_e (EN 1998-1, 4.3.4).').replace(/\b([dq])_([a-z])\b/g, '$1<sub>$2</sub>'));
+    absatz(msg('Die Verschiebungen d_e sind elastisch aus dem Bemessungsspektrum; d_s = q_d · d_e (EN 1998-1, 4.3.4), siehe Verschiebungen und Stockwerksverschiebung am Ende.').replace(/\b([dq])_([a-z])\b/g, '$1<sub>$2</sub>'));
 
     const groesst = (w: number[]) => w.reduce((m, x) => (Number.isFinite(x) ? Math.max(m, Math.abs(x)) : m), 0.0);
     const rein = (x: number, s: number) => (Math.abs(x) <= 1e-7 * s ? 0.0 : x);
@@ -275,5 +277,6 @@ export function multimodal_bericht(e: TMMErgebnis): TZVBlock[] {
                 [['El No', msg('Stabnummer')], ['x&nbsp;[m]', msg('Stelle im Stab')], ...kopf_werte('&nbsp;' + g + '&nbsp;[' + ein + ']')], zeilen);
         }
     }
+    if (e.verschiebung) bl.push(...verschiebung_bericht(e.verschiebung, msg('Multimodales Verfahren: Verschiebungen und Stockwerksverschiebung')));
     return bl;
 }

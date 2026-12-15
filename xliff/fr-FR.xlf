@@ -6020,10 +6020,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Fußschub</source>
   <target>Effort tranchant à la base</target>
 </trans-unit>
-<trans-unit id="s13b32eddba41c08e">
-  <source>Die Verschiebungen d_e sind elastisch aus dem Bemessungsspektrum; d_s = q_d · d_e (EN 1998-1, 4.3.4).</source>
-  <target>Les déplacements d_e sont élastiques à partir du spectre de calcul ; d_s = q_d · d_e (EN 1998-1, 4.3.4).</target>
-</trans-unit>
 <trans-unit id="sa0cec71e75a5e2aa">
   <source>überlagerte Antwort aus dem Spektrum (immer positiv)</source>
   <target>réponse combinée issue du spectre (toujours positive)</target>
@@ -6235,6 +6231,162 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s18cbd452d162c4dd">
   <source>B1, B2, … in der Tabelle: dieser Lastfall steht schon im Bauablauf (in dieser Bauphase) und steckt damit im Ausgangszustand der Kombination. Er wird nicht noch einmal aufgebracht, die Zelle ist gesperrt. Einen Teilsicherheitsbeiwert darauf gibst du als Faktor auf den Bauablauf im Dialog der Kombination an.</source>
   <target>B1, B2, … dans le tableau : ce cas de charge figure déjà dans le phasage (dans cette phase) et fait donc partie de l’état initial de la combinaison. Il n’est pas appliqué une seconde fois, la cellule est verrouillée. Un coefficient partiel de sécurité sur ce cas se saisit comme facteur sur le phasage dans le dialogue de la combinaison.</target>
+</trans-unit>
+<trans-unit id="scdd4079db5d7a7f1">
+  <source>Verschiebungen und Stockwerksverschiebung</source>
+  <target>Déplacements et déplacement entre étages</target>
+</trans-unit>
+<trans-unit id="sf9a1ec8d9e2da2f0">
+  <source>d_s = q_d · d_e; leer = Verhaltensbeiwert q des Spektrums</source>
+  <target>d_s = q_d · d_e ; vide = coefficient de comportement q du spectre</target>
+</trans-unit>
+<trans-unit id="sa81d334a65b4a605">
+  <source>Abminderung für die Schadensbegrenzung; EN empfiehlt 0,5 (Bedeutungskategorie I, II) bzw. 0,4 (III, IV), Wert des Nationalen Anhangs prüfen</source>
+  <target>Réduction pour la limitation des dommages ; l’EN recommande 0,5 (classe d’importance I, II) ou 0,4 (III, IV), vérifier la valeur de l’Annexe nationale</target>
+</trans-unit>
+<trans-unit id="s68e7d83ed4e55aa0">
+  <source>Grenze d_r · ν / h</source>
+  <target>Limite d_r · ν / h</target>
+</trans-unit>
+<trans-unit id="s42a77083c83b4bd9">
+  <source>spröde nichttragende Bauteile am Tragwerk</source>
+  <target>éléments non structuraux fragiles fixés à la structure</target>
+</trans-unit>
+<trans-unit id="sda2d734cfdeefb50">
+  <source>duktile nichttragende Bauteile</source>
+  <target>éléments non structuraux ductiles</target>
+</trans-unit>
+<trans-unit id="s8c7ea3b313508a84">
+  <source>nichttragende Bauteile ohne Einfluss auf die Verformung</source>
+  <target>éléments non structuraux sans influence sur les déformations</target>
+</trans-unit>
+<trans-unit id="sbaf5117058804792">
+  <source>Geschossebenen z [m]</source>
+  <target>Niveaux d’étage z [m]</target>
+</trans-unit>
+<trans-unit id="s24aae87daf6242e2">
+  <source>leer = alle Knotenhöhen</source>
+  <target>vide = toutes les hauteurs des nœuds</target>
+</trans-unit>
+<trans-unit id="s28c0db11c534e1c5">
+  <source>z. B. -3,5; -7 (z nach unten), der Fußpunkt kommt dazu</source>
+  <target>p. ex. -3,5 ; -7 (z vers le bas), la base est ajoutée</target>
+</trans-unit>
+<trans-unit id="sbac12451d15ef7a8">
+  <source>d_e aus der linearen Rechnung mit dem Bemessungsspektrum (ohne Grundzustand), beim Ersatzkraftverfahren aus den Ersatzkräften. d_r ist der Unterschied der mittleren Verschiebungen d_s der Knoten an Ober- und Unterkante eines Geschosses; beim multimodalen Verfahren wird er je Eigenform gebildet und dann überlagert.</source>
+  <target>d_e issu du calcul linéaire avec le spectre de calcul (sans état initial), pour la méthode des forces latérales à partir des forces équivalentes. d_r est la différence des déplacements moyens d_s des nœuds en haut et en bas d’un étage ; dans la méthode modale, il est formé pour chaque mode puis combiné.</target>
+</trans-unit>
+<trans-unit id="sb2ab4baa877e2b46">
+  <source>Die Verschiebungen d_e sind elastisch aus dem Bemessungsspektrum; d_s = q_d · d_e (EN 1998-1, 4.3.4), siehe Verschiebungen und Stockwerksverschiebung am Ende.</source>
+  <target>Les déplacements d_e sont élastiques à partir du spectre de calcul ; d_s = q_d · d_e (EN 1998-1, 4.3.4), voir déplacements et déplacement entre étages à la fin.</target>
+</trans-unit>
+<trans-unit id="sdc8b6e1a536bdfea">
+  <source>Multimodales Verfahren: Verschiebungen und Stockwerksverschiebung</source>
+  <target>Méthode modale : déplacements et déplacement entre étages</target>
+</trans-unit>
+<trans-unit id="s626fd4cbecbd6fb9">
+  <source>Ersatzkraftverfahren: Verschiebungen und Stockwerksverschiebung</source>
+  <target>Méthode des forces latérales : déplacements et déplacement entre étages</target>
+</trans-unit>
+<trans-unit id="s21ed3cf1e232460a">
+  <source>Eingabe</source>
+  <target>saisie</target>
+</trans-unit>
+<trans-unit id="s15c9823bdf33bf7a">
+  <source>Spektrum ohne q, angenommen</source>
+  <target>spectre sans q, supposé</target>
+</trans-unit>
+<trans-unit id="sfd351164d3782399">
+  <source>Hinweis: das Spektrum hat keinen Verhaltensbeiwert q; q_d = 1 angenommen. Bei einem Bemessungsspektrum mit q &gt; 1 gib q_d im Dialog an.</source>
+  <target>Remarque : le spectre n’a pas de coefficient de comportement q ; q_d = 1 supposé. Pour un spectre de calcul avec q &gt; 1, saisis q_d dans le dialogue.</target>
+</trans-unit>
+<trans-unit id="sc4018da6bf25264c">
+  <source>Verschiebungen: q_d muss größer als null sein</source>
+  <target>Déplacements : q_d doit être supérieur à zéro</target>
+</trans-unit>
+<trans-unit id="s28202b04024fb786">
+  <source>Stockwerksverschiebung: ν muss zwischen 0 und 1 liegen</source>
+  <target>Déplacement entre étages : ν doit être compris entre 0 et 1</target>
+</trans-unit>
+<trans-unit id="saa2a6f2cb5667c0c">
+  <source>Stockwerksverschiebung: kein gelagerter Knoten</source>
+  <target>Déplacement entre étages : aucun nœud appuyé</target>
+</trans-unit>
+<trans-unit id="s57e8e4986be10d62">
+  <source>Stockwerksverschiebung: die Geschossebenen sind keine Zahlen</source>
+  <target>Déplacement entre étages : les niveaux d’étage ne sont pas des nombres</target>
+</trans-unit>
+<trans-unit id="s0fe7a610db0f68a9">
+  <source>Hinweis: auf der Ebene z = <x id="0" equiv-text="${myFormat(z, 2, 3)}"/> m liegt kein Knoten, sie wird übergangen</source>
+  <target>Remarque : aucun nœud sur le niveau z = <x id="0" equiv-text="${myFormat(z, 2, 3)}"/> m, il est ignoré</target>
+</trans-unit>
+<trans-unit id="se864534af4d72f84">
+  <source>Stockwerksverschiebung: es gibt keine Geschossebene oberhalb des Fußpunkts</source>
+  <target>Déplacement entre étages : aucun niveau d’étage au-dessus de la base</target>
+</trans-unit>
+<trans-unit id="s2a245fa233583c28">
+  <source>Hinweis: Geschossebenen automatisch aus allen Knotenhöhen. Liegen Knoten zwischen den Decken (z. B. in Stützen), gib die Ebenen im Dialog Antwortspektrum an.</source>
+  <target>Remarque : niveaux d’étage pris automatiquement de toutes les hauteurs des nœuds. S’il y a des nœuds entre les planchers (p. ex. dans les poteaux), saisis les niveaux dans le dialogue du spectre de réponse.</target>
+</trans-unit>
+<trans-unit id="sf802c29c55921bc6">
+  <source>Nachweis d_r · ν ≤ α · h (EN 1998-1, 4.4.3.2), ν = </source>
+  <target>vérification d_r · ν ≤ α · h (EN 1998-1, 4.4.3.2), ν = </target>
+</trans-unit>
+<trans-unit id="s72f8e9a149d64a89">
+  <source>d_e: mittlere Verschiebung in x aller Knoten der Ebene, d_r: Unterschied der mittleren d_s an Ober- und Unterkante des Geschosses</source>
+  <target>d_e : déplacement moyen en x de tous les nœuds du niveau, d_r : différence des d_s moyens en haut et en bas de l’étage</target>
+</trans-unit>
+<trans-unit id="se13b3b9cce2ea51d">
+  <source>Höhe der Ebene (z nach unten)</source>
+  <target>hauteur du niveau (z vers le bas)</target>
+</trans-unit>
+<trans-unit id="s1e7bc68c2cda373c">
+  <source>Knoten der Ebene</source>
+  <target>nœuds du niveau</target>
+</trans-unit>
+<trans-unit id="s818e300e3fa075d8">
+  <source>mittlere elastische Verschiebung in x</source>
+  <target>déplacement élastique moyen en x</target>
+</trans-unit>
+<trans-unit id="s4f3994afb0471e94">
+  <source>Geschosshöhe bis zur Ebene darunter</source>
+  <target>hauteur d’étage jusqu’au niveau inférieur</target>
+</trans-unit>
+<trans-unit id="sd20c718660ce9b8a">
+  <source>Stockwerksverschiebung</source>
+  <target>déplacement entre étages</target>
+</trans-unit>
+<trans-unit id="se2744e8ad02d3945">
+  <source>bezogene Stockwerksverschiebung</source>
+  <target>déplacement entre étages rapporté à la hauteur</target>
+</trans-unit>
+<trans-unit id="sd2ca9ea985a5aa51">
+  <source>Grenzwert</source>
+  <target>limite</target>
+</trans-unit>
+<trans-unit id="s9ca6e2d5362014af">
+  <source>Nachweis</source>
+  <target>Vérification</target>
+</trans-unit>
+<trans-unit id="sdd71b9099ff7db78">
+  <source>erfüllt</source>
+  <target>satisfait</target>
+</trans-unit>
+<trans-unit id="s22594014fc3e6276">
+  <source>nicht erfüllt</source>
+  <target>non satisfait</target>
+</trans-unit>
+<trans-unit id="s12a904c44cfb746b">
+  <source>Fußpunkt</source>
+  <target>base</target>
+</trans-unit>
+<trans-unit id="sdf876631979b3673">
+  <source>Geschosse</source>
+  <target>Étages</target>
+</trans-unit>
+<trans-unit id="s7a1346352950f585">
+  <source>größte Verschiebung d_s eines Knotens</source>
+  <target>plus grand déplacement d_s d’un nœud</target>
 </trans-unit>
 </body>
 </file>
