@@ -3548,6 +3548,21 @@ function zv_ausgangszustand(nichtlinear = false, art: Ausgangsart = zeitverlauf.
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function grundzustand_kette(k: number, name: string): TZVStatik {
+    //-----------------------------------------------------------------------------------------------------------
+    // Grundzustand des multimodalen Antwortspektrums aus dem Ergebnis der Rechenliste (Bauphase bzw. Kombination,
+    // 1-basiert k) bei Rechnung über die Kette (Bauablauf, Kriechen). Die Elemente haben die Schnittgrößen unter
+    // dem Index k − 1 (nichtlinearer Pfad), dorthin zeigt lf_index; die Grafik zeichnet Kombination k.
+    const knoten = Array.from({ length: nnodes }, (_, n) => [0, 1, 2].map((j) => disp_print._(n + 1, j + 1, k) / 1000.0))
+    const stab = Array.from({ length: nelem_Balken }, (_, e) => {
+        const F = [0, 1, 2, 3, 4, 5].map((c) => stabendkraefte._(c + 1, e + 1, k) || 0.0)
+        return el[e].neqe === 4 ? [F[0], F[1], 0.0, F[2], F[3], 0.0] : F
+    })
+    const lager = Array.from({ length: nnodes }, (_, n) => [0, 1, 2].map((j) => node[n].L_org[j] !== 0 ? lagerkraefte._(n, j, k - 1) : 0.0))
+    return { name, lf_index: k - 1, knoten, stab, lager, nichtlinear: true }
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTMLDivElement): TZVStatik | null {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5d: nichtlinearer statischer Ausgangszustand mit derselben Newton-Iteration wie die Kombinationen
@@ -4160,14 +4175,22 @@ async function erdbeben_nachlauf(newDiv: HTMLDivElement, meldung: string) {
     let as_statik: TZVStatik | null = null
     const am = antwortspektrum
     if (mm_erg && !mm_erg.fehler && am.modal_grund_art !== 'keiner') {
-        const anzahl = am.modal_grund_art === 'lastfall' ? nlastfaelle : nkombinationen - nbau_r
-        const name = zv_ausgang_name(am.modal_grund_art, am.modal_grund_nr)
+        const art = am.modal_grund_art
+        const anzahl = art === 'lastfall' ? nlastfaelle : art === 'bauablauf' ? nbau_r : nkombinationen - nbau_r
+        const name = zv_ausgang_name(art, am.modal_grund_nr)
+        // Bauablauf bzw. Kriechen ohne „nichtlinear“: die Kombinationen laufen über die Kette (bauphasen_erzwungen),
+        // gerechnet wird aber linear; der Grundzustand ist dann das Ergebnis der Kombination bzw. Bauphase selbst
+        const kette = bauphasen_erzwungen && THIIO_flag === 0
         if (!(am.modal_grund_nr >= 1 && am.modal_grund_nr <= anzahl)) {
             write(msg(str`Antwortspektrum: den Grundzustand ${name} gibt es nicht, gerechnet ohne Grundzustand`))
+        } else if (kette && art === 'lastfall') {
+            write(msg('Antwortspektrum: mit Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand'))
+        } else if (kette) {
+            as_statik = grundzustand_kette(art === 'bauablauf' ? am.modal_grund_nr : nbau_r + am.modal_grund_nr, name)
         } else if (THIIO_flag !== 0 || matprop_flag !== 0) {
             write(msg('Antwortspektrum: einen Grundzustand gibt es nur bei Theorie I. Ordnung mit linearen Materialeigenschaften, gerechnet ohne Grundzustand'))
         } else {
-            as_statik = zv_ausgangszustand(false, am.modal_grund_art, am.modal_grund_nr)
+            as_statik = zv_ausgangszustand(false, art, am.modal_grund_nr)
         }
     }
     as_multimodal_huelle(as_statik)

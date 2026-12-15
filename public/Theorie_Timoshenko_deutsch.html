@@ -9437,8 +9437,8 @@ Ergebnisse</h3>
 zusammen: Das größte Moment am Fuß und die größte Kopfverschiebung
 treten nicht im selben Augenblick auf. Ausgegeben wird deshalb je Größe
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E \ge 0</annotation></semantics></math>,
-um einen wählbaren <strong>Grundzustand</strong> (kein, ein Lastfall
-oder eine Kombination):</p>
+um einen wählbaren <strong>Grundzustand</strong> (kein, ein Lastfall,
+eine Kombination oder das Ende einer Bauphase):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo>=</mo><msub><mi>E</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>t</mi></mrow></msub><mo>+</mo><mi>E</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>min</mi><mo>⁡</mo><mo>=</mo><msub><mi>E</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>t</mi></mrow></msub><mo>−</mo><mi>E</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \max = E_{stat} + E, \qquad \min = E_{stat} - E .
 </annotation></semantics></math></p>
@@ -9457,6 +9457,23 @@ Grundzustand (mit Hinweis) und gibt nur
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">\pm E</annotation></semantics></math>
 aus; die Erdbebensituation rechnest du dann mit dem Lastfall E in einer
 Kombination.</p>
+<p>Mit <strong>Bauablauf</strong> (Kapitel 17) ist der Grundzustand das
+Ergebnis einer Kombination oder das Ende einer Bauphase, so wie die
+Kette es gerechnet hat, also mit allen Systemwechseln (z. B. Riegel erst
+gelenkig, dann biegesteif). Ein einzelner Lastfall geht dann nicht, weil
+d2beam mit Bauphasen keine Ergebnisse je Lastfall rechnet.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+kommt aus den Eigenformen des Systems am Ende des Bauablaufs. Beispiel
+(App-Test <code>t55a</code>): Am Stützenfuß ist der Grundzustand am Ende
+von B2
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mo>,</mo><mn>17</mn></mrow><annotation encoding="application/x-tex">11{,}17</annotation></semantics></math>
+kNm und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>17</mn><mo>,</mo><mn>08</mn></mrow><annotation encoding="application/x-tex">E = 17{,}08</annotation></semantics></math>
+kNm, also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo>=</mo><mn>28</mn><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">\max = 28{,}25</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo>=</mo><mi>−</mi><mn>5</mn><mo>,</mo><mn>91</mn></mrow><annotation encoding="application/x-tex">\min = -5{,}91</annotation></semantics></math>
+kNm.</p>
 <p>Die Tabellen im Tab Ergebnisse und im PDF zeigen die Eigenformen
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>j</mi></msub><annotation encoding="application/x-tex">T_j</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_d(T_j)</annotation></semantics></math>,
@@ -9589,11 +9606,6 @@ Kombination; der Beiwert
 (EN 1998-1, 4.4.2.2) und nichtlineare statische Verfahren (Pushover)
 sind nicht eingebaut. Für nichtlineares Verhalten bleibt der Zeitverlauf
 (Kapitel 16).</li>
-<li>Beim multimodalen Verfahren ist der Grundzustand ein Lastfall oder
-eine Kombination, noch kein Bauablauf. Hat das Modell Bauphasen, rechnet
-d2beam die Kombinationen immer über die nichtlineare Kette; dann gibt es
-keinen Grundzustand, das multimodale Verfahren liefert nur
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">\pm E</annotation></semantics></math>.</li>
 <li>Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie
 jeder andere Lastfall in Kombinationen ab dem Ende einer Bauphase, z. B.
 „Ende von B2

@@ -2392,7 +2392,13 @@ for _text, _soll, _tol, _f in (
          lambda z: zahl([r for r in tabelle(huelle_teil(z, 'Erdbeben'), 'Lagerreaktionen') if r[0].strip() == '1' and 'Ax' in r[1]][0][3].split('(')[0])),
         ('multimodal (CQC): Fußschub [kN]', 14.186597, 1e-4, lambda z: mm(z, 'MMV', None, 0)),
         ('multimodal: M_Fuß Stütze 1 [kNm]', 17.081227, 1e-4, lambda z: mm(z, 'MML', '1', 2)),
-        ('Hinweis: Grundzustand mit Bauablauf nicht möglich (gerechnet ohne)', 1.0, 0.0, lambda z: float(any(_GZ in r for r in z)))):
+        ('Grundzustand ± E mit Bauablauf (V3.7.10): Kombination 3', 1.0, 0.0, lambda z: float('MMSTATIK\tKombination 3' in z)),
+        ('kein Hinweis „Grundzustand nur Th. I. O.“', 0.0, 0.0, lambda z: float(any(_GZ in r for r in z))),
+        ('Hüllkurve Stütze 1 Fuß: stat = M_Fuß Ende B2 [kNm]', 11.171157, 1e-4, lambda z: mmh(z, '1', 0.0, 'stat')),
+        ('Hüllkurve Stütze 1 Fuß: E [kNm]', 17.081227, 1e-4, lambda z: mmh(z, '1', 0.0, 'E')),
+        ('Hüllkurve Riegelanfang: stat = Rahmenecke Ende B2 [kNm]', -22.468463, 1e-4, lambda z: mmh(z, '3', 0.0, 'stat')),
+        ('Hüllkurve Riegelanfang: E = E(Stützenkopf) [kNm]', 11.292087, 1e-4, lambda z: mmh(z, '3', 0.0, 'E')),
+        ('Hüllkurve Riegelmitte: stat [kNm]', 112.531537, 1e-4, lambda z: mmh(z, '3', 3.0, 'stat'))):
     PRUEFUNGEN.append((_E, _text, _soll, _tol, _f))
 
 # t55b–d: Eigenwerte bei „statisch + Erdbeben“ am System am Ende des Bauablaufs (V3.7.9), nachrechnung/t55_nachrechnung.py
@@ -2407,9 +2413,15 @@ for _m, _text, _soll, _tol, _f in (
          lambda z: wert(z, 'Lagerreaktionen', '4', 1, '## Kombination 3') - wert(z, 'Lagerreaktionen', '4', 1, '## Kombination 4')),
         ('t55b_erdbeben_bau_verband_ausgebaut', 'Eigenform 1 an Knoten 2 wie t55a (ψu)', 0.235, 0.001, lambda z: eigenform_wert(z, 1, '2', 1)),
         ('t55b_erdbeben_bau_verband_ausgebaut', 'Hinweis Endsystem', 1.0, 0.0, lambda z: float(any(_HE in r for r in z))),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'Grundzustand Ende von Bauphase 2', 1.0, 0.0, lambda z: float('MMSTATIK\tBauphase 2' in z)),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'Hüllkurve Stütze 1 Fuß: stat = Ma Stab 1 in B2 [kNm]', 0.0, 0.006,
+         lambda z: mmh(z, '1', 0.0, 'stat') - wert(z, 'Stabendkräfte', '1', 3, '## Kombination 2')),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'Hüllkurve Stütze 1 Fuß: E wie t55a [kNm]', 17.081227, 1e-4, lambda z: mmh(z, '1', 0.0, 'E')),
         ('t55c_erdbeben_bau_lager_entfernt', 'Hilfslager entfernt: T_1 wie t55a [s]', 0.2522808, 2e-6, lambda z: mm(z, 'MMF', '1', 0)),
         ('t55c_erdbeben_bau_lager_entfernt', 'F_b wie t55a [kN]', 14.2698, 0.006, lambda z: ek_wert(z, 'Fb')),
         ('t55c_erdbeben_bau_lager_entfernt', 'multimodal: Fußschub wie t55a [kN]', 14.186597, 1e-4, lambda z: mm(z, 'MMV', None, 0)),
+        ('t55c_erdbeben_bau_lager_entfernt', 'Grundzustand Lastfall mit Bauablauf: Hinweis, ohne Grundzustand', 1.0, 0.0,
+         lambda z: float(any('kein Lastfall; gerechnet ohne Grundzustand' in r for r in z) and 'MMSTATIK\t-' in z)),
         ('t55d_erdbeben_bau_lager_gesetzt', 'Lager in x an C gesetzt: T_1 = Eigenform 3 [s]', 0.0197060, 2e-6, lambda z: mm(z, 'MMF', '3', 0)),
         ('t55d_erdbeben_bau_lager_gesetzt', 'm = Masse am freien Knoten B in x [t]', 9.0, 1e-4,
          lambda z: next((zahl(re.findall(r'· ([-\d.,]+) ·', r)[0]) for r in ek_abschnitt(z) if r.startswith('## Fb')), float('nan'))),

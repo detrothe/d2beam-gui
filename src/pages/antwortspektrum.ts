@@ -24,7 +24,7 @@ export class TAntwortspektrum {
     modal_aktiv = false;
     modal_ueberlagerung: 'CQC' | 'SRSS' = 'CQC';
     modal_xi = '5';                       // Dämpfungsgrad in % für die CQC
-    modal_grund_art: 'keiner' | 'lastfall' | 'kombination' = 'keiner';   // Grundzustand, um den ±E gilt
+    modal_grund_art: 'keiner' | 'lastfall' | 'kombination' | 'bauablauf' = 'keiner';   // Grundzustand, um den ±E gilt
     modal_grund_nr = 1;
 }
 
@@ -95,7 +95,7 @@ export function antwortspektrum_aus_datei(d: any) {
             a.modal_aktiv = m.aktiv === true;
             a.modal_ueberlagerung = m.ueberlagerung === 'SRSS' ? 'SRSS' : 'CQC';
             a.modal_xi = String(m.xi ?? '5');
-            a.modal_grund_art = m.grund_art === 'lastfall' || m.grund_art === 'kombination' ? m.grund_art : 'keiner';
+            a.modal_grund_art = m.grund_art === 'lastfall' || m.grund_art === 'kombination' || m.grund_art === 'bauablauf' ? m.grund_art : 'keiner';
             a.modal_grund_nr = Number.isInteger(m.grund_nr) && m.grund_nr > 0 ? m.grund_nr : 1;
         }
     }

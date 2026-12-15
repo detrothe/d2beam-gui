@@ -189,3 +189,15 @@ for n in range(3):                                    # wie die App mit dyn_neig
     u = np.zeros(6); u[frei] = p * q_n
     V.append((K @ u)[0])                              # Fußschub = Ersatzkraft am einzigen freien x-Freiheitsgrad (B)
 print(f"multimodal (CQC, 3 Eigenformen): Fußschub E(ΣA_x) = {cqc(V, om[:3]):.6f} kN")
+
+print("\n=== t55a: multimodal am Riegelanfang (Grundzustand ± E) ===")
+# Endmoment des Riegels = Kopfmoment der Stütze (Knotengleichgewicht, der Knoten selbst hat keine Masse). K_e·u am
+# Riegelende enthielte noch das äquivalente Knotenträgheitsmoment der konsistenten Riegelmasse (11,517 kNm).
+K, M = rahmen(False)
+om, phi = eigen(K, M); r = r_x(6)
+Mr = []
+for n in range(len(om)):
+    p = phi[:, n]; mn = p @ M @ p; G = (p @ M @ r) / mn
+    u = p * G * sd_din4149(2 * math.pi / om[n]) / om[n] ** 2
+    Mr.append(stabenden(u, False)[0][5])
+print(f"E(M Riegelanfang) = E(M Stützenkopf) = {cqc(Mr[:3], om[:3]):.6f} kNm; Grundzustand (Ende B2) M = {-(f1[2][2] + f2[2][2]):.6f} kNm")

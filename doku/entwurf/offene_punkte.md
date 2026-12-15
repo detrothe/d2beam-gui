@@ -1,13 +1,13 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 15. Dezember 2026, V3.7.9 (Branch `federgelenke`). Zusammengestellt aus den Entwürfen
+Stand 15. Dezember 2026, V3.7.10 (Branch `federgelenke`). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md` und `antwortspektrum_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
 `doku/theorie/ausgabe/Chat_Stufe7_Antwortspektrum_2026-12-14.pdf` (nur lokal, nicht im Repo).
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11, V3.7.8/9)
+- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11, V3.7.8–3.7.10)
   liegt nur auf `federgelenke`. Nachziehen nur auf Wunsch per Fast-Forward, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
@@ -19,7 +19,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, rund 115 Seiten).
 - **Vorschläge für den nächsten Schritt:**
   1. main per Fast-Forward nachziehen und `dist/` hochladen (d2beam-gui.statikverstehen.de, d2beam.fea-apps.de).
-  2. Grundzustand ± E des multimodalen Verfahrens mit Bauablauf (siehe 3a).
+  2. Grafik der Eigenformen mit Bauablauf prüfen (ausgebaute Stäbe), siehe 3a.
   3. Kurzdokumentation und Tutorial für das Antwortspektrum (Berechnungsart, Dialog, GFZ, Lastfall E, Grafik).
 
 **Arbeitsweise:** Wir entwickeln auf dem Branch `federgelenke` weiter. main wird nur auf Wunsch per Fast-Forward
@@ -101,8 +101,9 @@ Offen:
   V3.7.9: Eigenwerte, Ersatzkräfte und multimodales Verfahren am System am Ende des Bauablaufs
   (erdbeben_endsystem_setzen/zurueck in rechnen.ts: zv_endsystem vor der Statik, Nummerierung danach zurück,
   Eigenformen auf die volle Nummerierung erweitert), Tests t55b–d (Verband ausgebaut, Lager entfernt, Lager gesetzt).
-  Offen: Grundzustand des multimodalen Verfahrens mit Bauablauf (Bauphasen erzwingen den nichtlinearen Pfad;
-  Ergebnis einer Kombination direkt übernehmen). Prüfen: Grafik der Eigenformen zeichnet ausgebaute Stäbe vermutlich
+  V3.7.10: Grundzustand ± E mit Bauablauf: Kombination oder neu „Bauablauf, Ende der Bauphase“, Ergebnis der Kette
+  direkt (grundzustand_kette in rechnen.ts, lf_index = k − 1); Lastfall geht mit Bauablauf nicht (Hinweis). Nur bei
+  Th. I. O. ohne „nichtlinear“ (bauphasen_erzwungen). Tests t55a–c. Prüfen: Grafik der Eigenformen zeichnet ausgebaute Stäbe vermutlich
   noch mit (Ergebnisse stimmen, nur die Zeichnung).
 - Bedienfeld: bei „statisch + Erdbeben“ werden die Zeitverlauf-Zeilen im Abschnitt Dynamik noch gezeigt (harmlos).
 - Handbuch-Kap. 21 und Kurzdoku übersetzen; Tutorial.
@@ -133,7 +134,7 @@ Offen:
 ## Erledigt (zur Einordnung)
 
 - Stufe 7 Lastfall-Kategorien und Massen aus Lasten (V3.6.0–V3.6.6).
-- Antwortspektrum EC 8 und Berechnungsart „statisch + Erdbeben“ (V3.6.7–V3.7.7), Beispiel mit Bauablauf und ±E (V3.7.8), Eigenwerte am Endsystem des Bauablaufs (V3.7.9).
+- Antwortspektrum EC 8 und Berechnungsart „statisch + Erdbeben“ (V3.6.7–V3.7.7), Beispiel mit Bauablauf und ±E (V3.7.8), Eigenwerte am Endsystem des Bauablaufs (V3.7.9), Grundzustand ± E mit Bauablauf (V3.7.10).
 
 - Stufe 6d Umhüllende (Commits e5842a0 bis 79e50f9).
 - Eigenform-Animation in Echtzeit mit Bewegungsunschärfe, Hüllkurve und verschiebbarem Tempo-Regler (V3.5.5–V3.5.7).

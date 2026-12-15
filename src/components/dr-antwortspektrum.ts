@@ -360,10 +360,11 @@ export class drAntwortspektrum extends LitElement {
          </div>
          <div class="zeile">
             <label for="id_modal_grund_art">${msg('Grundzustand')}</label>
-            <select id="id_modal_grund_art" @change=${(ev: Event) => this._setze({ modal_grund_art: (ev.target as HTMLSelectElement).value as 'keiner' | 'lastfall' | 'kombination' })}>
+            <select id="id_modal_grund_art" @change=${(ev: Event) => this._setze({ modal_grund_art: (ev.target as HTMLSelectElement).value as 'keiner' | 'lastfall' | 'kombination' | 'bauablauf' })}>
                <option value="keiner" ?selected=${e.modal_grund_art === 'keiner'}>${msg('keiner')}</option>
                <option value="lastfall" ?selected=${e.modal_grund_art === 'lastfall'}>${msg('Lastfall')}</option>
                <option value="kombination" ?selected=${e.modal_grund_art === 'kombination'}>${msg('Kombination')}</option>
+               <option value="bauablauf" ?selected=${e.modal_grund_art === 'bauablauf'}>${msg('Bauablauf, Ende der Bauphase')}</option>
             </select>
             ${e.modal_grund_art !== 'keiner' ? html`<input type="number" min="1" step="1" id="id_modal_grund_nr" style="width:4rem" .value=${String(e.modal_grund_nr)}
                @change=${(ev: Event) => this._setze({ modal_grund_nr: Math.max(1, Math.round(Number((ev.target as HTMLInputElement).value) || 1)) })} />` : ''}

@@ -6208,6 +6208,14 @@ The file is saved in the default download folder</target>
   <source>Eigenwerte und Antwortspektrum mit dem System am Ende des Bauablaufs: ausgebaute Stäbe und entfernte Lager fehlen, Lager mit Bauphase sind sonst starr</source>
   <target>Eigenvalues and response spectrum with the system at the end of the construction sequence: removed members and removed supports are omitted, supports with a construction phase are otherwise rigid</target>
 </trans-unit>
+<trans-unit id="s379c4d58c951e38e">
+  <source>(statisch, über den Bauablauf)</source>
+  <target>(static, via the construction sequence)</target>
+</trans-unit>
+<trans-unit id="s1443fa221e0722e1">
+  <source>Antwortspektrum: mit Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand</source>
+  <target>Response spectrum: with a construction sequence the base state is a combination or the end of a construction phase, not a load case; calculated without base state</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

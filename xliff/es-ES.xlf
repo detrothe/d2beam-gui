@@ -6209,6 +6209,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Eigenwerte und Antwortspektrum mit dem System am Ende des Bauablaufs: ausgebaute Stäbe und entfernte Lager fehlen, Lager mit Bauphase sind sonst starr</source>
   <target>Valores propios y espectro de respuesta con el sistema al final de la secuencia constructiva: faltan las barras desmontadas y los apoyos retirados; los apoyos con fase constructiva son rígidos en los demás casos</target>
 </trans-unit>
+<trans-unit id="s379c4d58c951e38e">
+  <source>(statisch, über den Bauablauf)</source>
+  <target>(estático, a través de la secuencia constructiva)</target>
+</trans-unit>
+<trans-unit id="s1443fa221e0722e1">
+  <source>Antwortspektrum: mit Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand</source>
+  <target>Espectro de respuesta: con secuencia constructiva el estado base es una combinación o el final de una fase constructiva, no un caso de carga; calculado sin estado base</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

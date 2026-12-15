@@ -177,7 +177,7 @@ export function multimodal_bericht(e: TMMErgebnis): TZVBlock[] {
     absatz('<b>' + msg('Antwortspektrum: multimodales Verfahren in x') + '</b>');
     absatz(multimodal_einstellung_text(e));
     if (e.fehler) { absatz('<span style="color:#b00">' + e.fehler + '</span>'); return bl; }
-    absatz(msg('Grundzustand') + ': ' + (st ? st.name + ' ' + msg('(statisch, Th. I. O.)') : msg('keiner'))
+    absatz(msg('Grundzustand') + ': ' + (st ? st.name + ' ' + (st.nichtlinear ? msg('(statisch, über den Bauablauf)') : msg('(statisch, Th. I. O.)')) : msg('keiner'))
         + '; max = ' + (st ? 'stat + E' : '+E') + ', min = ' + (st ? 'stat − E' : '−E'));
 
     // Eigenformen

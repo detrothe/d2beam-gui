@@ -1861,7 +1861,7 @@ m.save("t54n_erdbeben_statisch_th2.d2beam")
 # t55a: „statisch + Erdbeben“ mit Bauablauf und Umhüllender ±E (Entwurf). Rahmen A(0,0)-B(0,-4)-C(6,-4)-D(6,0),
 #   Füße eingespannt, alle EI = 48000. Riegel mit Gelenken an beiden Enden, B1: G1 = 20 kN/m auf den Riegel als
 #   Einfeldträger, B2: Gelenke geschlossen, G2 = 10 kN/m. Massen aus G1 + G2 (18 t). DIN 4149 Zone 1, A-R, q = 1.
-#   K1 = Ende B2 + E, K2 = Ende B2 − E, K3 = Ende B2 (Grundzustand); Umhüllende „Erdbeben“ = K1; K2.
+#   K1 = Ende B2 + E, K2 = Ende B2 − E, K3 = Ende B2 (Grundzustand des multimodalen Verfahrens); Umhüllende „Erdbeben“ = K1; K2.
 m = M("t55a", nlf=3, kombis=[["B1 Rohbau", "1", "", ""], ["B2 Ausbau", "", "1", ""], ["G + E", "", "", "1"],
                              ["G - E", "", "", "-1"], ["G", "", "", ""]])
 m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 3; m.d["eig_solver"] = "0"
@@ -1882,6 +1882,8 @@ m.save("t55a_erdbeben_bauablauf_umhuellende.d2beam")
 #      (bis V3.7.8 mit Verband: T_1 = 0,225 s, F_b = 15,98 kN)
 #   c) Hilfslager in x an C (Knoten 3) in B1, in B2 entfernt: wie t55a
 #   d) Lager in x an C erst in B2 gesetzt: im Endsystem starr, Eigenwerte und F_b aus nachrechnung/t55_nachrechnung.py
+#   Grundzustand ± E mit Bauablauf (V3.7.10): a) Kombination 3 (= Ende B2 ohne eigene Last), b) Ende von Bauphase 2,
+#   c) Lastfall 1: Hinweis, gerechnet ohne (mit Bauablauf gibt es keine Ergebnisse je Lastfall)
 for _name, _verband, _lager in (("t55b_erdbeben_bau_verband_ausgebaut", True, None),
                                 ("t55c_erdbeben_bau_lager_entfernt", False, "aus"),
                                 ("t55d_erdbeben_bau_lager_gesetzt", False, "ein")):
@@ -1904,7 +1906,9 @@ for _name, _verband, _lager in (("t55b_erdbeben_bau_verband_ausgebaut", True, No
     m.d["kombination_nl"] = [b1, b2, knl(ausgang=2), knl(ausgang=2), knl(ausgang=2)]
     m.d["umhuellende"] = [["Erdbeben", "1; 2"]]
     m.d["antwortspektrum"] = as_modal("DIN4149", {"zone": "1", "untergrund": "A-R", "gamma_I": "1.0", "q": "1.0"},
-                                      {"aktiv": True, "lf": 3}, grund_art="keiner")
+                                      {"aktiv": True, "lf": 3},
+                                      **({"grund_art": "bauablauf", "grund_nr": 2} if _verband else
+                                         {"grund_art": "lastfall", "grund_nr": 1} if _lager == "aus" else {"grund_art": "keiner"}))
     m.d["apptest"] = {"lastfall_e": True, "multimodal": True}
     m.save(_name + ".d2beam")
 

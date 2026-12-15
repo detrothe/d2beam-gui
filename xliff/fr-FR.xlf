@@ -6208,6 +6208,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Eigenwerte und Antwortspektrum mit dem System am Ende des Bauablaufs: ausgebaute Stäbe und entfernte Lager fehlen, Lager mit Bauphase sind sonst starr</source>
   <target>Valeurs propres et spectre de réponse avec le système à la fin du phasage : les barres démontées et les appuis retirés sont omis, les appuis avec phase de construction sont sinon rigides</target>
 </trans-unit>
+<trans-unit id="s379c4d58c951e38e">
+  <source>(statisch, über den Bauablauf)</source>
+  <target>(statique, via le phasage)</target>
+</trans-unit>
+<trans-unit id="s1443fa221e0722e1">
+  <source>Antwortspektrum: mit Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand</source>
+  <target>Spectre de réponse : avec phasage, l'état de base est une combinaison ou la fin d'une phase de construction, pas un cas de charge ; calculé sans état de base</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

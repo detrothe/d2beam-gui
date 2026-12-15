@@ -4440,7 +4440,7 @@ gerechneten Eigenformen (Anzahl im Tab Dynamik) und gibt einen Hinweis,
 
 Die überlagerten Werte haben kein Vorzeichen und gehören nicht zusammen: Das größte Moment am Fuß und die größte
 Kopfverschiebung treten nicht im selben Augenblick auf. Ausgegeben wird deshalb je Größe $E \ge 0$, um einen
-wählbaren **Grundzustand** (kein, ein Lastfall oder eine Kombination):
+wählbaren **Grundzustand** (kein, ein Lastfall, eine Kombination oder das Ende einer Bauphase):
 
 $$
 \max = E_{stat} + E, \qquad \min = E_{stat} - E .
@@ -4451,6 +4451,12 @@ Für die Erdbebensituation ist der Grundzustand die quasi-ständige Kombination 
 wenn die Statik linear nach Theorie I. Ordnung rechnet. Bei Theorie II. Ordnung oder nichtlinearen
 Materialeigenschaften rechnet d2beam ohne Grundzustand (mit Hinweis) und gibt nur $\pm E$ aus; die Erdbebensituation
 rechnest du dann mit dem Lastfall E in einer Kombination.
+
+Mit **Bauablauf** (Kapitel 17) ist der Grundzustand das Ergebnis einer Kombination oder das Ende einer Bauphase, so
+wie die Kette es gerechnet hat, also mit allen Systemwechseln (z. B. Riegel erst gelenkig, dann biegesteif). Ein
+einzelner Lastfall geht dann nicht, weil d2beam mit Bauphasen keine Ergebnisse je Lastfall rechnet. $E$ kommt aus
+den Eigenformen des Systems am Ende des Bauablaufs. Beispiel (App-Test `t55a`): Am Stützenfuß ist der Grundzustand am
+Ende von B2 $11{,}17$ kNm und $E = 17{,}08$ kNm, also $\max = 28{,}25$ und $\min = -5{,}91$ kNm.
 
 Die Tabellen im Tab Ergebnisse und im PDF zeigen die Eigenformen ($T_j$, $S_d(T_j)$, $\Gamma_j$, $M^*_j$, $q_j$) mit
 ihrer Summe und dem Fußschub, dann für Knoten, Lager, Stabenden und die Schnittgrößen entlang der Stäbe jeweils
@@ -4487,9 +4493,6 @@ bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden nachgerechnet (
   NA.D.4(1).
 - Theorie II. Ordnung geht nur über den Lastfall E in einer Kombination; der Beiwert $\theta$ (EN 1998-1, 4.4.2.2)
   und nichtlineare statische Verfahren (Pushover) sind nicht eingebaut. Für nichtlineares Verhalten bleibt der Zeitverlauf (Kapitel 16).
-- Beim multimodalen Verfahren ist der Grundzustand ein Lastfall oder eine Kombination, noch kein Bauablauf. Hat das
-  Modell Bauphasen, rechnet d2beam die Kombinationen immer über die nichtlineare Kette; dann gibt es keinen
-  Grundzustand, das multimodale Verfahren liefert nur $\pm E$.
 - Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie jeder andere Lastfall in Kombinationen ab dem Ende
   einer Bauphase, z. B. „Ende von B2 $+$ E“ und „Ende von B2 $-$ E“ (Faktor $-1$); die Umhüllende über beide
   Kombinationen gibt die Grenzwerte (App-Test `t55a`). Eigenwerte, Ersatzkräfte und multimodales Verfahren rechnen
