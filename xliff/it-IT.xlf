@@ -6449,6 +6449,33 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s414b4b822969cb05">
   <source>Hinweis: P_tot aus den Massen (G + ψ_E · Q), EN 1998-1 meint die Gewichtskraft in der Erdbeben-Bemessungssituation (G + ψ_2 · Q); mit φ &lt; 1 liegt P_tot etwas zu niedrig. Bei 0,2 &lt; θ ≤ 0,3 die Kombination mit Lastfall E nach Theorie II. Ordnung rechnen.</source><target>Nota: P_tot dalle masse (G + ψ_E · Q); la EN 1998-1 intende il carico gravitazionale nella situazione sismica di progetto (G + ψ_2 · Q); con φ &lt; 1, P_tot risulta un po' basso. Per 0,2 &lt; θ ≤ 0,3, calcolare la combinazione con il caso di carico E al secondo ordine.</target>
 </trans-unit>
+<trans-unit id="sd4f6399bdee19166">
+  <source>bei 0,1 &lt; θ ≤ 0,2 Erdbebengrößen mit 1/(1 − θ) vergrößern</source><target>per 0,1 &lt; θ ≤ 0,2 amplificare gli effetti sismici con 1/(1 − θ)</target>
+</trans-unit>
+<trans-unit id="s8ecd1c7719f57bc1">
+  <source>EN 1998-1, 4.4.2.2(3); θ = P_tot · d_r / (V_tot · h), größtes θ der Geschosse; Lastfall E bzw. E des multimodalen Verfahrens</source><target>EN 1998-1, 4.4.2.2(3); θ = P_tot · d_r / (V_tot · h), θ massimo dei piani; caso di carico E o E dell'analisi modale con spettro di risposta</target>
+</trans-unit>
+<trans-unit id="sbf99af2f2a36f8d4">
+  <source>Lastfall E: F_i × 1/(1 − θ_max) =</source><target>Caso di carico E: F_i × 1/(1 − θ_max) =</target>
+</trans-unit>
+<trans-unit id="s0eda4aa65ea52600">
+  <source>die Tabelle zeigt F_i ohne Faktor</source><target>la tabella mostra F_i senza il fattore</target>
+</trans-unit>
+<trans-unit id="s8fc1f0b84693c0bc">
+  <source>Erdbebengrößen dieses Verfahrens (Ersatzkraft: Lastfall E, multimodal: E) × 1/(1 − θ_max) =</source><target>Effetti sismici di questo metodo (forze laterali: caso di carico E, modale: E) × 1/(1 − θ_max) =</target>
+</trans-unit>
+<trans-unit id="s62bdb31c533f377b">
+  <source>die Verschiebungen dieser Tabellen sind ohne Faktor</source><target>gli spostamenti di queste tabelle sono senza il fattore</target>
+</trans-unit>
+<trans-unit id="sdf7f40198d85f265">
+  <source>kein Faktor nötig</source><target>nessun fattore necessario</target>
+</trans-unit>
+<trans-unit id="s4e65090b73bb859a">
+  <source>Faktor 1/(1 − θ) im Dialog Antwortspektrum abgeschaltet, nicht angewandt</source><target>fattore 1/(1 − θ) disattivato nella finestra spettro di risposta, non applicato</target>
+</trans-unit>
+<trans-unit id="s322662328c477ada">
+  <source>der Faktor 1/(1 − θ) reicht nicht, Theorie II. Ordnung rechnen bzw. Tragwerk steifer machen</source><target>il fattore 1/(1 − θ) non basta; calcolare al secondo ordine o irrigidire la struttura</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

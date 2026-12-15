@@ -6449,6 +6449,33 @@ The file is saved in the default download folder</target>
 <trans-unit id="s414b4b822969cb05">
   <source>Hinweis: P_tot aus den Massen (G + ψ_E · Q), EN 1998-1 meint die Gewichtskraft in der Erdbeben-Bemessungssituation (G + ψ_2 · Q); mit φ &lt; 1 liegt P_tot etwas zu niedrig. Bei 0,2 &lt; θ ≤ 0,3 die Kombination mit Lastfall E nach Theorie II. Ordnung rechnen.</source><target>Note: P_tot from the masses (G + ψ_E · Q), EN 1998-1 means the gravity load in the seismic design situation (G + ψ_2 · Q); with φ &lt; 1, P_tot is slightly too low. For 0.2 &lt; θ ≤ 0.3, compute the combination with load case E using second-order theory.</target>
 </trans-unit>
+<trans-unit id="sd4f6399bdee19166">
+  <source>bei 0,1 &lt; θ ≤ 0,2 Erdbebengrößen mit 1/(1 − θ) vergrößern</source><target>for 0.1 &lt; θ ≤ 0.2 increase seismic action effects by 1/(1 − θ)</target>
+</trans-unit>
+<trans-unit id="s8ecd1c7719f57bc1">
+  <source>EN 1998-1, 4.4.2.2(3); θ = P_tot · d_r / (V_tot · h), größtes θ der Geschosse; Lastfall E bzw. E des multimodalen Verfahrens</source><target>EN 1998-1, 4.4.2.2(3); θ = P_tot · d_r / (V_tot · h), largest θ of the storeys; load case E or E of the modal response spectrum analysis</target>
+</trans-unit>
+<trans-unit id="sbf99af2f2a36f8d4">
+  <source>Lastfall E: F_i × 1/(1 − θ_max) =</source><target>Load case E: F_i × 1/(1 − θ_max) =</target>
+</trans-unit>
+<trans-unit id="s0eda4aa65ea52600">
+  <source>die Tabelle zeigt F_i ohne Faktor</source><target>the table shows F_i without the factor</target>
+</trans-unit>
+<trans-unit id="s8fc1f0b84693c0bc">
+  <source>Erdbebengrößen dieses Verfahrens (Ersatzkraft: Lastfall E, multimodal: E) × 1/(1 − θ_max) =</source><target>Seismic action effects of this method (lateral force: load case E, modal: E) × 1/(1 − θ_max) =</target>
+</trans-unit>
+<trans-unit id="s62bdb31c533f377b">
+  <source>die Verschiebungen dieser Tabellen sind ohne Faktor</source><target>the displacements in these tables are without the factor</target>
+</trans-unit>
+<trans-unit id="sdf7f40198d85f265">
+  <source>kein Faktor nötig</source><target>no factor needed</target>
+</trans-unit>
+<trans-unit id="s4e65090b73bb859a">
+  <source>Faktor 1/(1 − θ) im Dialog Antwortspektrum abgeschaltet, nicht angewandt</source><target>factor 1/(1 − θ) switched off in the response spectrum dialog, not applied</target>
+</trans-unit>
+<trans-unit id="s322662328c477ada">
+  <source>der Faktor 1/(1 − θ) reicht nicht, Theorie II. Ordnung rechnen bzw. Tragwerk steifer machen</source><target>the factor 1/(1 − θ) is not sufficient, compute second-order theory or stiffen the structure</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

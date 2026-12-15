@@ -421,6 +421,12 @@ export class drAntwortspektrum extends LitElement {
                @change=${(ev: Event) => this._setze({ vs_ebenen: (ev.target as HTMLInputElement).value.trim() })} />
             <span class="grau">${msg('z. B. -3,5; -7 (z nach unten), der Fußpunkt kommt dazu')}</span>
          </div>
+         <div class="zeile">
+            <input type="checkbox" id="id_vs_theta_faktor" .checked=${e.vs_theta_faktor}
+               @change=${(ev: Event) => this._setze({ vs_theta_faktor: (ev.target as HTMLInputElement).checked })} />
+            <label for="id_vs_theta_faktor">${msg('bei 0,1 < θ ≤ 0,2 Erdbebengrößen mit 1/(1 − θ) vergrößern')}</label>
+            <span class="grau">${mit_index(msg('EN 1998-1, 4.4.2.2(3); θ = P_tot · d_r / (V_tot · h), größtes θ der Geschosse; Lastfall E bzw. E des multimodalen Verfahrens'))}</span>
+         </div>
          <div class="grau">${mit_index(msg('d_e aus der linearen Rechnung mit dem Bemessungsspektrum (ohne Grundzustand), beim Ersatzkraftverfahren aus den Ersatzkräften. d_r ist der Unterschied der mittleren Verschiebungen d_s der Knoten an Ober- und Unterkante eines Geschosses; beim multimodalen Verfahren wird er je Eigenform gebildet und dann überlagert.'))}</div>
       `;
    }

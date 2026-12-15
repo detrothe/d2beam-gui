@@ -31,6 +31,7 @@ export class TAntwortspektrum {
     vs_nu = '';                           // Abminderungsbeiwert ν, leer = nach Norm (stockwerk.ts, nu_norm)
     vs_grenze: '0.005' | '0.0075' | '0.010' = '0.005';   // α nach EN 4.4.3.2(1) a, b, c
     vs_ebenen = '';                       // z der Geschossebenen, leer = alle Knotenhöhen
+    vs_theta_faktor = true;               // bei 0,1 < θ_max ≤ 0,2 Lastfall E bzw. E des multimodalen Verfahrens × 1/(1 − θ_max) (EN 4.4.2.2(3))
 }
 
 export let antwortspektrum = new TAntwortspektrum();
@@ -67,7 +68,7 @@ export function antwortspektrum_fuer_datei(): any | undefined {
         ersatzkraft: { aktiv: a.ersatz_aktiv, verteilung: a.ersatz_verteilung, lambda: a.ersatz_lambda, T1_art: a.ersatz_T1_art, T1: a.ersatz_T1,
             verfahren: a.ersatz_verfahren, torsion: a.ersatz_torsion, lf: a.ersatz_lf },
         multimodal: { aktiv: a.modal_aktiv, ueberlagerung: a.modal_ueberlagerung, xi: a.modal_xi, grund_art: a.modal_grund_art, grund_nr: a.modal_grund_nr },
-        verschiebung: { qd: a.vs_qd, nu: a.vs_nu, grenze: a.vs_grenze, ebenen: a.vs_ebenen },
+        verschiebung: { qd: a.vs_qd, nu: a.vs_nu, grenze: a.vs_grenze, ebenen: a.vs_ebenen, theta_faktor: a.vs_theta_faktor },
     };
 }
 
@@ -110,6 +111,7 @@ export function antwortspektrum_aus_datei(d: any) {
             a.vs_nu = String(v.nu ?? '');
             a.vs_grenze = v.grenze === '0.0075' || v.grenze === '0.010' ? v.grenze : '0.005';
             a.vs_ebenen = String(v.ebenen ?? '');
+            a.vs_theta_faktor = v.theta_faktor !== false;
         }
     }
     antwortspektrum = a;

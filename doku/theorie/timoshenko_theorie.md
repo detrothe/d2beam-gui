@@ -4616,6 +4616,20 @@ Für das Beispiel oben ($P_{tot} = 300$ kN im unteren, $100$ kN im oberen Gescho
 Alle $\theta \le 0{,}1$. Mit nur einer Ebene bei 6 m und $q_d = 3$ (SRSS, App-Test `t56b`) wird $\theta = 0{,}120$,
 die Erdbebenschnittgrößen sind dann mit $1/(1 - 0{,}120) = 1{,}136$ zu vergrößern.
 
+**Faktor $1/(1-\theta)$.** Liegt das größte $\theta$ aller Geschosse zwischen 0,1 und 0,2, vergrößert d2beam die
+Erdbebengrößen des Verfahrens mit $1/(1-\theta_{max})$ (EN 1998-1, 4.4.2.2(3)); im Dialog Antwortspektrum kannst du
+das abschalten. Beim Ersatzkraftverfahren bekommt der Lastfall E die Kräfte $F_i/(1-\theta_{max})$, die Tabelle der
+Ersatzkräfte zeigt $F_i$ ohne Faktor, und eine Zeile darüber nennt ihn. Beim multimodalen Verfahren werden alle
+Größen $E$ (Verschiebungen, Lagerkräfte, Schnittgrößen, Hüllkurven) mit dem Faktor multipliziert. $\theta$ selbst und
+die Tabellen der Verschiebungen und Stockwerke bleiben ohne Faktor, sonst hinge $\theta$ von sich selbst ab. Bei
+$\theta_{max} > 0{,}2$ wendet d2beam keinen Faktor an und schreibt die Zeile rot: dann ist Theorie II. Ordnung zu rechnen
+(Kombination mit Lastfall E nach Th. II. O.) bzw. das Tragwerk steifer zu machen.
+
+Im Beispiel mit einer Ebene bei 6 m und $q_d = 3$ wird beim Ersatzkraftverfahren $d_r = 3\cdot 15{,}734 = 47{,}203$ mm
+und $\theta = 300\cdot 0{,}047203/(15{,}984\cdot 6) = 0{,}1477$; der Lastfall E bekommt
+$F_i = 7{,}992\cdot 1{,}1732 = 9{,}377$ kN (App-Tests `t56d`, abgeschaltet `t56e`). Beim multimodalen Verfahren mit SRSS
+(`t56b`) wird $E(\Sigma A_x) = 16{,}409\cdot 1{,}1363 = 18{,}646$ kN.
+
 ## Grenzen
 
 - Nur die horizontale Komponente in der Ebene ($x$). Die Vertikalkomponente und die Überlagerung der Richtungen
@@ -4623,8 +4637,8 @@ die Erdbebenschnittgrößen sind dann mit $1/(1 - 0{,}120) = 1{,}136$ zu vergrö
 - Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen Modell gibt es nur den pauschalen Zuschlag nach
   NA.D.4(1).
 - Theorie II. Ordnung geht nur über den Lastfall E in einer Kombination; den Beiwert $\theta$ (EN 1998-1, 4.4.2.2)
-  rechnet d2beam je Geschoss aus, den Faktor $1/(1-\theta)$ musst du aber selbst anbringen (z. B. als Faktor des
-  Lastfalls E in der Kombination). Nichtlineare statische Verfahren (Pushover) sind nicht eingebaut; für nichtlineares
+  rechnet d2beam je Geschoss aus und bringt bei $0{,}1 < \theta \le 0{,}2$ den Faktor $1/(1-\theta_{max})$ an, für
+  alle Geschosse derselbe. Nichtlineare statische Verfahren (Pushover) sind nicht eingebaut; für nichtlineares
   Verhalten bleibt der Zeitverlauf (Kapitel 16).
 - Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie jeder andere Lastfall in Kombinationen ab dem Ende
   einer Bauphase, z. B. „Ende von B2 $+$ E“ und „Ende von B2 $-$ E“ (Faktor $-1$); die Umhüllende über beide

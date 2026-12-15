@@ -248,7 +248,7 @@ for (const f of files) {
     }
     // Verschiebungen und Stockwerksverschiebung (Modell-Feld apptest.stockwerk), je Verfahren (E = Ersatzkraft,
     // M = multimodal): VS<v> q_d ν α Fehler; VS<v>EB z d_e d_s Knoten; VS<v>GS z_unten z_oben h d_r Wert ok P_tot V_tot θ; VS<v>MAX d_s Knoten;
-    // VS<v>HINWEIS
+    // VS<v>FAKTOR θ_max 1/(1 − θ_max) bzw. 1; VS<v>HINWEIS
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).stockwerk)}) {
       const R = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/rechnen.ts')));
       const f = (x) => Number(x).toExponential(9);
@@ -258,6 +258,7 @@ for (const f of files) {
         for (const eb of e.ebenen) txt += 'VS' + v + 'EB' + tab + [eb.z, eb.de, eb.ds].map(f).join(tab) + tab + eb.knoten.map((k) => k + 1).join(',') + nl;
         for (const g of e.geschosse) txt += 'VS' + v + 'GS' + tab + [e.ebenen[g.unten].z, e.ebenen[g.oben].z, g.h, g.dr, g.wert].map(f).join(tab) + tab + (g.ok ? 1 : 0) + tab + [g.P, g.V, g.theta].map(f).join(tab) + nl;
         txt += 'VS' + v + 'MAX' + tab + f(e.ds_max) + tab + (e.ds_max_knoten + 1) + nl;
+        txt += 'VS' + v + 'FAKTOR' + tab + f(e.theta_max) + tab + f(e.faktor) + nl;
         for (const h of e.hinweise) txt += 'VS' + v + 'HINWEIS' + tab + h + nl;
       }
     }

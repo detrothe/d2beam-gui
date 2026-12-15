@@ -76,3 +76,13 @@ theta('Ersatzkraft', None, 1.5, [1.5 * de[0], 1.5 * (de[1] - de[0])], [Fi.sum(),
 # t56b: SRSS, ein Geschoss 0..6 m, q_d = 3: P = 300, V = SRSS Fußschub, h = 6
 Vb = srss(Fm.sum(axis=1)); drb = 3.0 * srss(U[:, 1])
 print(f'  t56b: V = {Vb:.6f}, d_r = {drb*1000:.6f} mm, θ = {300.0*drb/(Vb*6.0):.7f}')
+
+# Faktor 1/(1 − θ_max) bei 0,1 < θ_max ≤ 0,2 (EN 4.4.2.2(3)), V3.7.16
+print('--- Faktor 1/(1 − θ)')
+thb = 300.0 * drb / (Vb * 6.0); fb = 1.0 / (1.0 - thb)
+Mb = srss(np.array([Fm[n, 0] * 3.0 + Fm[n, 1] * 6.0 for n in range(2)]))   # Einspannmoment SRSS
+print(f'  t56b (SRSS, multimodal): Faktor = {fb:.7f}, E(ΣA_x) = {Vb*fb:.6f} kN, E(M_Fuß) = {Mb*fb:.6f} kNm, '
+      f'E(u 6 m) = {srss(U[:, 1])*fb*1000:.6f} mm')
+dr_d = 3.0 * de[1]; th_d = 300.0 * dr_d / (Fi.sum() * 6.0); f_d = 1.0 / (1.0 - th_d)
+print(f'  t56d (Ersatzkraft, Ebene -6, q_d = 3): θ = {th_d:.7f}, Faktor = {f_d:.7f}, Lastfall E: F_i = {Fi[0]*f_d:.6f} kN je Knoten '
+      f'(ohne Faktor {Fi[0]:.6f}), M_Fuß = {(Fi[0]*3+Fi[1]*6)*f_d:.6f} kNm')

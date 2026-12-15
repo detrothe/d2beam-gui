@@ -1923,10 +1923,16 @@ for _name, _verband, _lager in (("t55b_erdbeben_bau_verband_ausgebaut", True, No
 #   c) NA:2023-11 (q = 2,0): ν = 0,4 und Hinweis, dass der Nachweis für Kategorie I bis III entfällt
 #   θ = P_tot d_r / (V_tot h) (V3.7.15): a) multimodal 0,0395639 / 0,0489460 (V_tot = 16,427386 / 9,062607 kN),
 #   Ersatzkraft 0,0492187 / 0,0656250 (V_tot = F_b bzw. F_2, P_tot = 300 / 100 kN); b) 0,1199665 → Faktor 1/(1 − θ)
+#   Faktor 1/(1 − θ_max) automatisch (V3.7.16): b) multimodal × 1,1363203 (E(ΣA_x) = 18,646332 kN, E(M_Fuß) = 68,553962);
+#   d) Ersatzkraft, Ebene -6, q_d = 3: θ = 0,1476563, Lastfall E F_i = 7,992021 × 1,1732356 = 9,376524 kN;
+#   e) wie d, Faktor im Dialog abgeschaltet: F_i = 7,992021 kN
 for _name, _mm, _ersatz, _vs in (
         ("t56a_stockwerk_cqc_ersatzkraft", {}, {"aktiv": True, "verteilung": "linear"}, None),
         ("t56b_stockwerk_srss_ebene", {"ueberlagerung": "SRSS"}, None, {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6"}),
-        ("t56c_stockwerk_na2023_nu", {}, None, None)):
+        ("t56c_stockwerk_na2023_nu", {}, None, None),
+        ("t56d_theta_faktor_ersatzkraft", {}, {"aktiv": True, "verteilung": "linear"}, {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6"}),
+        ("t56e_theta_faktor_aus", {}, {"aktiv": True, "verteilung": "linear"},
+         {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6", "theta_faktor": False})):
     m = M(_name[:4], nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
     a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); m.stab(a, c); m.stab(c, b); m.lager(a, (1, 1, 1))
     knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)

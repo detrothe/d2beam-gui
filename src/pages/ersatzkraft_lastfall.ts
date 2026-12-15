@@ -124,10 +124,12 @@ export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<{ meldun
     const lf = z.lf;
 
     const soll: TLast[] = [];
+    const fak = erg.verschiebung?.faktor ?? 1.0;       // 1/(1 − θ_max) nach EN 4.4.2.2(3), sonst 1 (stockwerk.ts)
     for (const z of erg.zeilen) {
         const o = fe_knoten_ort[z.knoten];
         if (!o || z.F === 0) continue;
-        soll.push('cad' in o ? { cad: o.cad, Px: z.F } : { stab: o.stab, x: o.x, Px: z.F });
+        const Px = z.F * fak;
+        soll.push('cad' in o ? { cad: o.cad, Px } : { stab: o.stab, x: o.x, Px });
     }
 
     if (!z.neu) {
@@ -183,6 +185,10 @@ export function ersatzkraft_texte(erg: TErsatzErgebnis): string[] {
         ? msg('Verteilung') + ': F<sub>i</sub> = F<sub>b</sub> · z<sub>i</sub> m<sub>i</sub> / Σ z<sub>j</sub> m<sub>j</sub>, z<sub>i</sub> = ' + msg('Höhe über dem Fußpunkt') + ' (z = ' + myFormat(erg.fuss_z, 2, 3) + ' m' + (erg.verfahren !== 'en' ? '; Gl. NA.D.5' : '') + ')'
         : msg('Verteilung') + ': F<sub>i</sub> = F<sub>b</sub> · s<sub>i</sub> m<sub>i</sub> / Σ s<sub>j</sub> m<sub>j</sub>, s<sub>i</sub> = ' + msg(str`x-Verschiebung in Eigenform ${erg.eigenform} (größte = 1)`));
     if (erg.torsion !== 1.0) t.push(msg('Torsion nach NA.D.4(1): F_i um 15 % erhöht, Σ F_i = 1,15 F_b').replace(/F_([ib])/g, 'F<sub>$1</sub>'));
+    if (erg.verschiebung && erg.verschiebung.faktor !== 1.0) {
+        t.push('<b>' + msg('Lastfall E: F_i × 1/(1 − θ_max) =').replace('F_i', 'F<sub>i</sub>').replace('θ_max', 'θ<sub>max</sub>') + ' ' + myFormat(erg.verschiebung.faktor, 4, 4)
+            + ' (θ<sub>max</sub> = ' + myFormat(erg.verschiebung.theta_max, 4, 4) + ', EN 1998-1, 4.4.2.2(3); ' + msg('die Tabelle zeigt F_i ohne Faktor').replace('F_i', 'F<sub>i</sub>') + ')</b>');
+    }
     t.push(msg('m = Σ m_i: Massen der freien Knoten in x (Zeilensummen der Massenmatrix); Masse, die an den Lagern unmittelbar mit dem Boden geht, zählt nicht.').replace('m_i', 'm<sub>i</sub>'));
     return t;
 }

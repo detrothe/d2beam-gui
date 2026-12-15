@@ -9929,6 +9929,44 @@ Mit nur einer Ebene bei 6 m und
 die Erdbebenschnittgrößen sind dann mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>120</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mn>136</mn></mrow><annotation encoding="application/x-tex">1/(1 - 0{,}120) = 1{,}136</annotation></semantics></math>
 zu vergrößern.</p>
+<p><strong>Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\theta)</annotation></semantics></math>.</strong>
+Liegt das größte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+aller Geschosse zwischen 0,1 und 0,2, vergrößert d2beam die
+Erdbebengrößen des Verfahrens mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>θ</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\theta_{max})</annotation></semantics></math>
+(EN 1998-1, 4.4.2.2(3)); im Dialog Antwortspektrum kannst du das
+abschalten. Beim Ersatzkraftverfahren bekommt der Lastfall E die Kräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>i</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>θ</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_i/(1-\theta_{max})</annotation></semantics></math>,
+die Tabelle der Ersatzkräfte zeigt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>i</mi></msub><annotation encoding="application/x-tex">F_i</annotation></semantics></math>
+ohne Faktor, und eine Zeile darüber nennt ihn. Beim multimodalen
+Verfahren werden alle Größen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+(Verschiebungen, Lagerkräfte, Schnittgrößen, Hüllkurven) mit dem Faktor
+multipliziert.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+selbst und die Tabellen der Verschiebungen und Stockwerke bleiben ohne
+Faktor, sonst hinge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+von sich selbst ab. Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>&gt;</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\theta_{max} &gt; 0{,}2</annotation></semantics></math>
+wendet d2beam keinen Faktor an und schreibt die Zeile rot: dann ist
+Theorie II. Ordnung zu rechnen (Kombination mit Lastfall E nach Th. II.
+O.) bzw. das Tragwerk steifer zu machen.</p>
+<p>Im Beispiel mit einer Ebene bei 6 m und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">q_d = 3</annotation></semantics></math>
+wird beim Ersatzkraftverfahren
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>=</mo><mn>3</mn><mo>⋅</mo><mn>15</mn><mo>,</mo><mn>734</mn><mo>=</mo><mn>47</mn><mo>,</mo><mn>203</mn></mrow><annotation encoding="application/x-tex">d_r = 3\cdot 15{,}734 = 47{,}203</annotation></semantics></math>
+mm und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>300</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>047203</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>15</mn><mo>,</mo><mn>984</mn><mo>⋅</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mn>1477</mn></mrow><annotation encoding="application/x-tex">\theta = 300\cdot 0{,}047203/(15{,}984\cdot 6) = 0{,}1477</annotation></semantics></math>;
+der Lastfall E bekommt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>i</mi></msub><mo>=</mo><mn>7</mn><mo>,</mo><mn>992</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>1732</mn><mo>=</mo><mn>9</mn><mo>,</mo><mn>377</mn></mrow><annotation encoding="application/x-tex">F_i = 7{,}992\cdot 1{,}1732 = 9{,}377</annotation></semantics></math>
+kN (App-Tests <code>t56d</code>, abgeschaltet <code>t56e</code>). Beim
+multimodalen Verfahren mit SRSS (<code>t56b</code>) wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Σ</mi><msub><mi>A</mi><mi>x</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>16</mn><mo>,</mo><mn>409</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>1363</mn><mo>=</mo><mn>18</mn><mo>,</mo><mn>646</mn></mrow><annotation encoding="application/x-tex">E(\Sigma A_x) = 16{,}409\cdot 1{,}1363 = 18{,}646</annotation></semantics></math>
+kN.</p>
 <h2 data-number="21.7" id="grenzen"><span class="header-section-number">21.7</span> Grenzen</h2>
 <ul>
 <li>Nur die horizontale Komponente in der Ebene
@@ -9940,12 +9978,13 @@ Modell gibt es nur den pauschalen Zuschlag nach NA.D.4(1).</li>
 <li>Theorie II. Ordnung geht nur über den Lastfall E in einer
 Kombination; den Beiwert
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
-(EN 1998-1, 4.4.2.2) rechnet d2beam je Geschoss aus, den Faktor
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\theta)</annotation></semantics></math>
-musst du aber selbst anbringen (z. B. als Faktor des Lastfalls E in der
-Kombination). Nichtlineare statische Verfahren (Pushover) sind nicht
-eingebaut; für nichtlineares Verhalten bleibt der Zeitverlauf (Kapitel
-16).</li>
+(EN 1998-1, 4.4.2.2) rechnet d2beam je Geschoss aus und bringt bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>&lt;</mo><mi>θ</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0{,}1 &lt; \theta \le 0{,}2</annotation></semantics></math>
+den Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>θ</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\theta_{max})</annotation></semantics></math>
+an, für alle Geschosse derselbe. Nichtlineare statische Verfahren
+(Pushover) sind nicht eingebaut; für nichtlineares Verhalten bleibt der
+Zeitverlauf (Kapitel 16).</li>
 <li>Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie
 jeder andere Lastfall in Kombinationen ab dem Ende einer Bauphase, z. B.
 „Ende von B2

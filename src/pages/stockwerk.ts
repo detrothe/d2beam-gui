@@ -62,6 +62,8 @@ export interface TVsErgebnis {
     geschosse: TVsGeschoss[];
     ds_max: number;                      // größtes d_s eines Knotens [m]
     ds_max_knoten: number;
+    theta_max: number;                   // größtes θ der Geschosse (NaN: keins)
+    faktor: number;                      // auf die Erdbebengrößen angewandter Faktor 1/(1 − θ_max), sonst 1
     hinweise: string[];
     fehler: string;
 }
@@ -112,7 +114,7 @@ export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi:
     const a = antwortspektrum;
     const erg: TVsErgebnis = {
         qd: NaN, qd_text: '', nu: NaN, nu_text: '', alpha: Number(a.vs_grenze), automatisch: a.vs_ebenen.trim() === '',
-        fuss_z: NaN, ebenen: [], geschosse: [], ds_max: 0.0, ds_max_knoten: -1, hinweise: [], fehler: '',
+        fuss_z: NaN, ebenen: [], geschosse: [], ds_max: 0.0, ds_max_knoten: -1, theta_max: NaN, faktor: 1.0, hinweise: [], fehler: '',
     };
 
     // q_d: Eingabe, sonst q des Spektrums (Wertetabelle ohne q: 1)
@@ -191,6 +193,10 @@ export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi:
         const theta = V > 0.0 && h > 0.0 ? P * dr / (V * h) : NaN;
         erg.geschosse.push({ unten: i - 1, oben: i, h, dr, wert, ok: wert <= erg.alpha * (1 + 1e-9), P, V, theta });
     }
+    // EN 4.4.2.2(3): bei 0,1 < θ ≤ 0,2 Erdbebengrößen × 1/(1 − θ); maßgebend das größte θ über alle Geschosse
+    const thetas = erg.geschosse.map((g) => g.theta).filter((t) => Number.isFinite(t));
+    if (thetas.length > 0) erg.theta_max = Math.max(...thetas);
+    if (a.vs_theta_faktor && erg.theta_max > 0.1 + 1e-12 && erg.theta_max <= 0.2 + 1e-12) erg.faktor = 1.0 / (1.0 - erg.theta_max);
     if (erg.automatisch && erg.ebenen.length > 2) {
         erg.hinweise.push(msg('Hinweis: Geschossebenen automatisch aus allen Knotenhöhen. Liegen Knoten zwischen den Decken (z. B. in Stützen), gib die Ebenen im Dialog Antwortspektrum an.'));
     }
@@ -243,6 +249,8 @@ export function verschiebung_bericht(e: TVsErgebnis, titel: string): TZVBlock[] 
             myFormat(g.P, 2, 3), myFormat(g.V, 2, 3), mm(g.dr), Number.isFinite(g.theta) ? myFormat(g.theta, 4, 4) : '–', theta_text(g.theta)]);
     }
     bl.push({ art: 'tabelle', titel: '<b>' + msg('Empfindlichkeitsbeiwert θ je Geschoss') + '</b>', kopf: kopf2, zeilen: zeilen2 });
+    const tf = theta_faktor_text(e);
+    if (tf) absatz(tf);
     for (const h of theta_hinweise()) absatz(h);
     return bl;
 }
@@ -254,6 +262,16 @@ export function theta_text(theta: number): string {
     if (theta <= 0.2 + 1e-12) return msg('Erdbebenschnittgrößen × 1/(1 − θ) =') + ' ' + myFormat(1.0 / (1.0 - theta), 3, 3);
     if (theta <= 0.3 + 1e-12) return msg('0,2 < θ ≤ 0,3: Th. II. O. rechnen');
     return msg('θ > 0,3: unzulässig');
+}
+
+/** Satz zum Faktor 1/(1 − θ_max) (Ausgabe unter der θ-Tabelle, Ersatzkraftverfahren) */
+export function theta_faktor_text(e: TVsErgebnis): string {
+    if (!Number.isFinite(e.theta_max)) return '';
+    const t = 'θ<sub>max</sub> = ' + myFormat(e.theta_max, 4, 4) + ': ';
+    if (e.faktor !== 1.0) return '<b>' + t + msg('Erdbebengrößen dieses Verfahrens (Ersatzkraft: Lastfall E, multimodal: E) × 1/(1 − θ_max) =').replace('θ_max', 'θ<sub>max</sub>') + ' ' + myFormat(e.faktor, 4, 4) + ' (EN 1998-1, 4.4.2.2(3)); ' + msg('die Verschiebungen dieser Tabellen sind ohne Faktor') + '</b>';
+    if (e.theta_max <= 0.1 + 1e-12) return t + msg('kein Faktor nötig');
+    if (e.theta_max <= 0.2 + 1e-12) return t + msg('Faktor 1/(1 − θ) im Dialog Antwortspektrum abgeschaltet, nicht angewandt');
+    return '<span style="color:#b00">' + t + msg('der Faktor 1/(1 − θ) reicht nicht, Theorie II. Ordnung rechnen bzw. Tragwerk steifer machen') + '</span>';
 }
 
 function theta_hinweise(): string[] {

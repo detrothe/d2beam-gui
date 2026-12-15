@@ -4052,27 +4052,29 @@ function as_multimodal_formen() {
     const nf = formen.length
     const rho = e.rho ? formen.map((fi) => formen.map((fj) => e.rho![fi.n][fj.n])) : null
     R_internal = new Array(neq).fill(0.0)
+    // Verschiebungen, Stockwerke und θ aus den Eigenformen selbst; bei 0,1 < θ_max ≤ 0,2 alle Größen E × 1/(1 − θ_max)
+    // Kräfte je Eigenform K φ_n q_n (= ω² M φ_n q_n, Trägheitskräfte) für die Geschossquerkraft V_tot
+    const Kphi = (phi: number[]) => Array.from({ length: neq }, (_, i) => { let s = 0.0; const z = stm[i]; for (let j = 0; j < neq; j++) s += z[j] * phi[j]; return s })
+    e.verschiebung = verschiebung_rechnen(vs_knoten(), formen.map((f) => vs_ux(eigenform_dyn[f.n], f.q)), (w) => ueberlagern(w, rho),
+        formen.map((f) => vs_ux(Kphi(eigenform_dyn[f.n]), f.q)), vs_gewicht())
+    const fak = e.verschiebung.faktor
     // Anteile je Eigenform
     const FLm: number[][][] = [], RLm: number[][][] = [], Vxm: number[] = [], Vzm: number[] = []
     for (const f of formen) {
         const FL = form_stabendgroessen(eigenform_dyn[f.n])
         const { RL, vx, vz } = lager_aus_lagerkraft()
-        FLm.push(FL.map((r) => r.map((w) => w * f.q))); RLm.push(RL.map((r) => r.map((w) => w * f.q)))
-        Vxm.push(vx * f.q); Vzm.push(vz * f.q)
+        FLm.push(FL.map((r) => r.map((w) => w * f.q * fak))); RLm.push(RL.map((r) => r.map((w) => w * f.q * fak)))
+        Vxm.push(vx * f.q * fak); Vzm.push(vz * f.q * fak)
     }
     const v = new Array(nf).fill(0.0)
     const E = (wert: (k: number) => number) => { for (let k = 0; k < nf; k++) v[k] = wert(k); return ueberlagern(v, rho) }
     e.knoten = Array.from({ length: nnodes }, (_, i) => [0, 1, 2].map((j) => {
         const ieq = node[i].L[j]
-        return ieq < 0 ? 0.0 : E((k) => eigenform_dyn[formen[k].n][ieq] * formen[k].q)
+        return ieq < 0 ? 0.0 : E((k) => eigenform_dyn[formen[k].n][ieq] * formen[k].q * fak)
     }))
     e.lager = Array.from({ length: nnodes }, (_, i) => [0, 1, 2].map((j) => zv_gelagert(i, j) ? E((k) => RLm[k][i][j]) : null))
     e.stab = Array.from({ length: nst }, (_, ie) => [0, 1, 2, 3, 4, 5].map((c) => el[ie].isActive ? E((k) => FLm[k][ie][c]) : 0.0))
     e.Vx = E((k) => Vxm[k]); e.Vz = E((k) => Vzm[k])
-    // Kräfte je Eigenform K φ_n q_n (= ω² M φ_n q_n, Trägheitskräfte) für die Geschossquerkraft V_tot
-    const Kphi = (phi: number[]) => Array.from({ length: neq }, (_, i) => { let s = 0.0; const z = stm[i]; for (let j = 0; j < neq; j++) s += z[j] * phi[j]; return s })
-    e.verschiebung = verschiebung_rechnen(vs_knoten(), formen.map((f) => vs_ux(eigenform_dyn[f.n], f.q)), (w) => ueberlagern(w, rho),
-        formen.map((f) => vs_ux(Kphi(eigenform_dyn[f.n]), f.q)), vs_gewicht())
     mm_anteile = { FLm, nf, rho }
 }
 
@@ -4193,6 +4195,7 @@ async function erdbeben_vorab_rechnen(stiff: number[][]): Promise<string | null>
                 if (L0 >= 0) f[L0] += z.F * k.co
                 if (L1 >= 0) f[L1] += z.F * k.si
             }
+            // θ aus den Ersatzkräften selbst; Lastfall E bekommt dann F · 1/(1 − θ_max) (lastfall_E_anlegen)
             const Fx = vs_ux(f, 1.0)          // vor gauss: f ist hier noch die Kraft, danach d_e
             ersatz_erg.verschiebung = gauss(neq, K, f) === 0
                 ? verschiebung_rechnen(vs_knoten(), [vs_ux(f, 1.0)], (v) => Math.abs(v[0]), [Fx], vs_gewicht())
