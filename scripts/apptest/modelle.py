@@ -1725,7 +1725,8 @@ m.d["apptest"] = {"spektrum": [
     # 975 Jahre (Tab. NA.E.1, C-S: T_C = 0,6): S_d(1) = 0,858·0,6 = 0,5148; γ_I = 1,4: Plateau 1,4·0,858 = 1,2012;
     # B, geologisch unbekannt, q = 1: S = 1,25 (B-R), T_C = 0,4 (B-S): S_d(1) = 0,396·1,25·2,5·0,4 = 0,495, mit 2 475 Jahren
     # T_C = 0,5 (B-S in NA.E.1): 0,61875;
-    # vertikal (Tabelle NA.3, elastisch): 0,7·0,396·3 = 0,8316 bei 0,1 s, 0,8316·0,2·1,2/1,4² = 0,1018286 bei 1,4 s
+    # vertikal (Tabelle NA.3, Bemessung nach EN 3.2.2.5(5) mit β0 = 2,5 und q = 1,5): 0,7·0,396·2,5/1,5 = 0,462 bei 0,1 s,
+    # 0,462·0,2·1,2/1,4² = 0,0565714 bei 1,4 s (bis V3.7.17 elastisch 0,7·0,396·3,0 = 0,8316)
     {"id": "NA2023", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.5"}, "r": "h", "T": [0, 0.05, 0.5, 1, 3]},
     {"id": "NA2023", "p": {"SaPR": "0.99", "wiederkehr": "475", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.5]},
     {"id": "NA2023", "p": {"SaPR": "1.5", "wiederkehr": "475", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.0"}, "r": "h", "T": [0.2]},
@@ -1952,6 +1953,24 @@ for _name, _mm, _ersatz, _vs in (
                               else as_modal("NA2011", NA_Z2_CR, _ersatz, **_mm))
     if _vs: m.d["antwortspektrum"]["verschiebung"] = _vs
     m.d["apptest"] = {"multimodal": True, "stockwerk": True, **({"lastfall_e": True} if _ersatz else {})}
+    m.save(_name + ".d2beam")
+
+# t57a–c: Vertikalkomponente des multimodalen Verfahrens und Kombination der Richtungen (EN 3.2.2.3, 3.2.2.5(5),
+#   4.3.3.5), Kragträger auf Stütze: A(0,0) eingespannt, C(0,-3) 20 t, D(4,-3) 5 t, EI = 48000, EA = 3,6e6, 4 Eigenformen,
+#   CQC; Sollwerte aus nachrechnung/t57_nachrechnung.py:
+#   a) NA:2011 Zone 3, C-R, q = 1,5, q_v = 1,0, max(E_x + 0,3 E_z; 0,3 E_x + E_z)
+#   b) wie a, q_v = 1,5, Richtungen mit SRSS
+#   c) DIN 4149 Zone 2, C-R (vertikal S = 1,5, a_vg = 0,7 a_g), q = 1,5, q_v = 1,0, Gl. 4.20–4.22
+for _name, _id, _p, _qv, _komb in (
+        ("t57a_vertikal_na2011_30", "NA2011", {"zone": "3", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.5"}, "1.0", "30"),
+        ("t57b_vertikal_srss", "NA2011", {"zone": "3", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.5"}, "1.5", "SRSS"),
+        ("t57c_vertikal_din4149", "DIN4149", {"zone": "2", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.5"}, "1.0", "30")):
+    m = M(_name[:4], nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 4; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); c = m.knoten(0, -3); d = m.knoten(4, -3); m.stab(a, c); m.stab(c, d); m.lager(a, (1, 1, 1))
+    knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, d, 5.0, 1.0e-6)
+    m.knotenlast(d, 1, 0.0, 10.0)
+    m.d["antwortspektrum"] = as_modal(_id, _p, None, vertikal=True, qv=_qv, kombination=_komb)
+    m.d["apptest"] = {"multimodal": True}
     m.save(_name + ".d2beam")
 
 print("Modelle geschrieben")

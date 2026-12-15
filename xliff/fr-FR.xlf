@@ -5932,10 +5932,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Multimodales Verfahren in x an</source>
   <target>Analyse modale spectrale en x activée</target>
 </trans-unit>
-<trans-unit id="scb39d4bba9ed0da5">
-  <source>Multimodales Verfahren in x</source>
-  <target>Analyse modale spectrale en x</target>
-</trans-unit>
 <trans-unit id="sa7412c4581becbac">
   <source>bei der Rechnung (Dynamik) alle Eigenformen mit dem Spektrum überlagern</source>
   <target>lors du calcul (dynamique), combiner tous les modes propres avec le spectre</target>
@@ -6511,6 +6507,93 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 </trans-unit>
 <trans-unit id="s4b9a889cf1e9c34d">
   <source>auf 3 · d_s,el begrenzt (EN 1998-1, Gl. B.11)</source><target>limité à 3 · d_s,el (EN 1998-1, éq. B.11)</target>
+</trans-unit>
+<trans-unit id="s8870c247e16ef765">
+  <source>vertikal (Bemessung mit q_v)</source><target>vertical (calcul avec q_v)</target>
+</trans-unit>
+<trans-unit id="s2e21f229c38bf119">
+  <source>Multimodales Verfahren in x und z an</source><target>Analyse modale en x et z activée</target>
+</trans-unit>
+<trans-unit id="sda55a991cb2e02de">
+  <source>Multimodales Verfahren</source><target>Analyse modale spectrale</target>
+</trans-unit>
+<trans-unit id="se9be93b613431825">
+  <source>Vertikalkomponente (z) dazu und die Richtungen kombinieren (EN 1998-1, 3.2.2.3, 4.3.3.5)</source><target>ajouter la composante verticale (z) et combiner les directions (EN 1998-1, 3.2.2.3, 4.3.3.5)</target>
+</trans-unit>
+<trans-unit id="sb81f133849605f2f">
+  <source>Verhaltensbeiwert vertikal, im Normalfall höchstens 1,5 (EN 1998-1, 3.2.2.5(6))</source><target>coefficient de comportement vertical, normalement au plus 1,5 (EN 1998-1, 3.2.2.5(6))</target>
+</trans-unit>
+<trans-unit id="s8bcc1240d235d5ac">
+  <source>Richtungen</source><target>Directions</target>
+</trans-unit>
+<trans-unit id="s31d6db4b0c35f6a7">
+  <source>E_x ⊕ 0,3 E_z bzw. 0,3 E_x ⊕ E_z (Gl. 4.20–4.22)</source><target>E_x ⊕ 0,3 E_z ou 0,3 E_x ⊕ E_z (éq. 4.20–4.22)</target>
+</trans-unit>
+<trans-unit id="s5cbb2800be887eac">
+  <source>SRSS √(E_x² + E_z²) (4.3.3.5.1(2))</source><target>SRSS √(E_x² + E_z²) (4.3.3.5.1(2))</target>
+</trans-unit>
+<trans-unit id="s435742d2d566d674">
+  <source>Nötig nach EN 1998-1, 4.3.3.5.2(1) bei a_vg &gt; 2,5 m/s² für weit gespannte (≥ 20 m) oder lange auskragende (&gt; 5 m) Bauteile, vorgespannte Bauteile, Balken, die Stützen tragen, und schwingungsisolierte Bauwerke; nach NA.D.5(2) und DIN 4149, 6.2.4.2 bei Balken und Decken, die Stützen oder Wände tragen. Die Verschiebungen und Stockwerke bleiben aus x allein.</source><target>Nécessaire selon l'EN 1998-1, 4.3.3.5.2(1) pour a_vg &gt; 2,5 m/s² pour les éléments de grande portée (≥ 20 m) ou les longs porte-à-faux (&gt; 5 m), les éléments précontraints, les poutres portant des poteaux et les structures isolées ; selon NA.D.5(2) et DIN 4149, 6.2.4.2 pour les poutres et dalles portant des poteaux ou des murs. Les déplacements et les étages restent issus de x seul.</target>
+</trans-unit>
+<trans-unit id="s50d09495eb7338d8">
+  <source>Vertikalkomponente: dieses Spektrum hat kein vertikales Spektrum</source><target>Composante verticale : ce spectre n'a pas de spectre vertical</target>
+</trans-unit>
+<trans-unit id="se8048c64d024cf4b">
+  <source>Vertikalkomponente: der Verhaltensbeiwert q_v muss größer als null sein</source><target>Composante verticale : le coefficient de comportement q_v doit être supérieur à zéro</target>
+</trans-unit>
+<trans-unit id="sf8f2a048942b9b8d">
+  <source>Hinweis: q_v &gt; 1,5 in vertikaler Richtung ist durch geeignete Nachweise zu belegen (EN 1998-1, 3.2.2.5(6), (7)).</source><target>Remarque : q_v &gt; 1,5 en direction verticale doit être justifié par une analyse appropriée (EN 1998-1, 3.2.2.5(6), (7)).</target>
+</trans-unit>
+<trans-unit id="s462b13a030dab15d">
+  <source>Vertikalkomponente: keine Masse, die sich in z bewegen kann</source><target>Composante verticale : aucune masse ne peut se déplacer en z</target>
+</trans-unit>
+<trans-unit id="s31b65db4099faa20">
+  <source>Vertikalkomponente: keine Eigenform mit Bewegung in z</source><target>Composante verticale : aucun mode avec mouvement en z</target>
+</trans-unit>
+<trans-unit id="s4e61b3f583361e8b">
+  <source>mit Vertikalkomponente</source><target>avec composante verticale</target>
+</trans-unit>
+<trans-unit id="sfdf1db56f6162c61">
+  <source>Richtungen mit SRSS: √(E_x² + E_z²) (EN 1998-1, 4.3.3.5.1(2), 4.3.3.5.2(4))</source><target>directions avec SRSS : √(E_x² + E_z²) (EN 1998-1, 4.3.3.5.1(2), 4.3.3.5.2(4))</target>
+</trans-unit>
+<trans-unit id="s258dcbe246493c26">
+  <source>Richtungen: max(E_x + 0,3 E_z; 0,3 E_x + E_z) (EN 1998-1, Gl. 4.20 bis 4.22)</source><target>directions : max(E_x + 0,3 E_z ; 0,3 E_x + E_z) (EN 1998-1, éq. 4.20 à 4.22)</target>
+</trans-unit>
+<trans-unit id="s07549537002e1f98">
+  <source>Antwortspektrum: multimodales Verfahren in x und z</source><target>Spectre de réponse : analyse modale en x et z</target>
+</trans-unit>
+<trans-unit id="sda5c1d3f7b18f8e7">
+  <source>vertikales Bemessungsspektrum bei T (EN 1998-1, 3.2.2.5(5))</source><target>spectre de calcul vertical à T (EN 1998-1, 3.2.2.5(5))</target>
+</trans-unit>
+<trans-unit id="s1f24865e8f693754">
+  <source>effektive modale Masse (φᵀ M r)² / m in z</source><target>masse modale effective (φᵀ M r)² / m en z</target>
+</trans-unit>
+<trans-unit id="s82c0d8699c53c9c3">
+  <source>in % der Gesamtmasse in z</source><target>en % de la masse totale en z</target>
+</trans-unit>
+<trans-unit id="seed0034b165c5ce8">
+  <source>Vertikalkomponente: Eigenformen und Spektralwerte</source><target>Composante verticale : modes et valeurs spectrales</target>
+</trans-unit>
+<trans-unit id="sdad516c0e6160a9c">
+  <source>Gesamtmasse in z</source><target>masse totale en z</target>
+</trans-unit>
+<trans-unit id="s248bc803164cb579">
+  <source>Vertikalkomponente</source><target>Composante verticale</target>
+</trans-unit>
+<trans-unit id="s6fa47f20fbabde8d">
+  <source>gerechnet nur mit x</source><target>calculé avec x seulement</target>
+</trans-unit>
+<trans-unit id="s72be3fc3b5fcbaf5">
+  <source>Vertikalkomponente: S_d nach EN 1998-1, 3.2.2.5(5) mit a_vg und den Parametern des vertikalen Spektrums, q_v =</source><target>Composante verticale : S_d selon l'EN 1998-1, 3.2.2.5(5) avec a_vg et les paramètres du spectre vertical, q_v =</target>
+</trans-unit>
+<trans-unit id="s49feec8e6b79a8f0">
+  <source>alle Tabellen unten und die Hüllkurven zeigen die kombinierten Werte</source><target>tous les tableaux ci-dessous et les enveloppes montrent les valeurs combinées</target>
+</trans-unit>
+<trans-unit id="s4bf0f7af9002285d">
+  <source>aus x allein</source><target>de x seul</target>
+</trans-unit>
+<trans-unit id="sc2f04289fdcf4d8b">
+  <source>aus z allein</source><target>de z seul</target>
 </trans-unit>
 </body>
 </file>

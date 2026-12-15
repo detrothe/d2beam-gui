@@ -132,7 +132,7 @@ export class drAntwortspektrum extends LitElement {
                      <span class="grau">${msg('öffnet ein eigenes Fenster; Werte dann hier eintragen')}</span></div>` : ''}
                   ${s.parameter.map((par) => this.parameter_zeile(s, par.id, p))}
                   ${this.kennwerte_zeile(s, p, 'h')}
-                  ${s.richtungen.includes('v') ? this.kennwerte_zeile(s, p, 'v') : ''}
+                  ${s.richtungen.includes('v') ? this.kennwerte_zeile(s, { ...p, q: e.modal_qv }, 'v') : ''}
                   <div class="zeile">
                      <label for="id_quelle" style="min-width:100%">${msg('Quelle der Standortwerte')}</label>
                      <input type="text" id="id_quelle" style="width:12rem" .value=${e.quelle_text}
@@ -221,7 +221,7 @@ export class drAntwortspektrum extends LitElement {
       if (s.pruefen(p).length > 0) return '';
       const k: TKennwert[] = s.kennwerte(p, r);
       if (k.length === 0) return '';
-      return html`<div class="grau">${r === 'v' ? msg('vertikal') : msg('horizontal')}:
+      return html`<div class="grau">${r === 'v' ? msg('vertikal (Bemessung mit q_v)').replace('q_v', 'qv') : msg('horizontal')}:
          ${k.map((x, i) => html`${i > 0 ? ', ' : ''}${mit_index(x.name)} = ${myFormat(x.wert, 0, 3)}${x.einheit ? ' ' + x.einheit : ''}`)}</div>`;
    }
 
@@ -236,7 +236,9 @@ export class drAntwortspektrum extends LitElement {
          if (letzte > 0) tmax = Math.min(10, Math.max(1, letzte));
       }
       const n = 200;
-      const kurven = s.richtungen.map((rr) => ({ rr, pkt: Array.from({ length: n + 1 }, (_, i) => [i * tmax / n, s.sd(i * tmax / n, p, rr)]) }));
+      // vertikal mit q_v (EN 3.2.2.5(5), (6))
+      const pv = { ...p, q: this.entwurf.modal_qv };
+      const kurven = s.richtungen.map((rr) => ({ rr, pkt: Array.from({ length: n + 1 }, (_, i) => [i * tmax / n, s.sd(i * tmax / n, rr === 'v' ? pv : p, rr)]) }));
       const ymax0 = Math.max(1e-6, ...kurven.flatMap((k) => k.pkt.map((q) => q[1])));
       const schritt = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20].find((d) => ymax0 / d <= 5) ?? 50;
       const ymax = Math.ceil(ymax0 / schritt) * schritt;
@@ -340,7 +342,7 @@ export class drAntwortspektrum extends LitElement {
       const a = antwortspektrum;
       if (!a.modal_aktiv) return html`<p class="hinweis">${msg('Multimodales Verfahren aus.')}</p>`;
       const e = mm_erg;
-      return html`<p class="info">${msg('Multimodales Verfahren in x an')} (${a.modal_ueberlagerung}).
+      return html`<p class="info">${a.modal_vertikal ? msg('Multimodales Verfahren in x und z an') : msg('Multimodales Verfahren in x an')} (${a.modal_ueberlagerung}).
          ${e && !e.fehler ? html`<br />${msg('Letzte Rechnung')}: ${e.formen.length} ${msg('Eigenformen')}, ΣM*<sub>x</sub> = ${myFormat(e.summe / e.Mtot * 100, 1, 1)} %,
             E(ΣA<sub>x</sub>) = ${myFormat(e.Vx, 2, 3)} kN` : ''}
          ${e?.fehler ? html`<br /><span class="fehler">${e.fehler}</span>` : ''}</p>`;
@@ -350,7 +352,7 @@ export class drAntwortspektrum extends LitElement {
       const e = this.entwurf;
       return html`
          <hr />
-         <div class="zeile"><b>${msg('Multimodales Verfahren in x')}</b><span class="grau">EN 1998-1, 4.3.3.3 / DIN 4149, 6.2.3</span></div>
+         <div class="zeile"><b>${msg('Multimodales Verfahren')}</b><span class="grau">EN 1998-1, 4.3.3.3 / DIN 4149, 6.2.3</span></div>
          <div class="zeile">
             <label style="min-width:100%; display:flex; gap:0.5rem; align-items:baseline"><input type="checkbox" id="id_modal_aktiv" .checked=${e.modal_aktiv}
                @change=${(ev: Event) => this._setze({ modal_aktiv: (ev.target as HTMLInputElement).checked })} />
@@ -378,6 +380,27 @@ export class drAntwortspektrum extends LitElement {
             ${e.modal_grund_art !== 'keiner' ? html`<input type="number" min="1" step="1" id="id_modal_grund_nr" style="width:4rem" .value=${String(e.modal_grund_nr)}
                @change=${(ev: Event) => this._setze({ modal_grund_nr: Math.max(1, Math.round(Number((ev.target as HTMLInputElement).value) || 1)) })} />` : ''}
          </div>
+         <div class="zeile">
+            <label style="min-width:100%; display:flex; gap:0.5rem; align-items:baseline"><input type="checkbox" id="id_modal_vertikal" .checked=${e.modal_vertikal}
+               @change=${(ev: Event) => this._setze({ modal_vertikal: (ev.target as HTMLInputElement).checked })} />
+               ${msg('Vertikalkomponente (z) dazu und die Richtungen kombinieren (EN 1998-1, 3.2.2.3, 4.3.3.5)')}</label>
+         </div>
+         ${e.modal_vertikal ? html`
+         <div class="zeile">
+            <label for="id_modal_qv">q<sub>v</sub></label>
+            <input type="text" inputmode="decimal" id="id_modal_qv" style="width:4rem" .value=${e.modal_qv.replace('.', ',')}
+               @change=${(ev: Event) => this._setze({ modal_qv: (ev.target as HTMLInputElement).value.trim().replace(',', '.') || '1.0' })} />
+            <span class="grau">${msg('Verhaltensbeiwert vertikal, im Normalfall höchstens 1,5 (EN 1998-1, 3.2.2.5(6))')}</span>
+         </div>
+         <div class="zeile">
+            <label for="id_modal_kombination">${msg('Richtungen')}</label>
+            <select id="id_modal_kombination" @change=${(ev: Event) => this._setze({ modal_kombination: (ev.target as HTMLSelectElement).value as '30' | 'SRSS' })}>
+               <option value="30" ?selected=${e.modal_kombination === '30'}>${msg('E_x ⊕ 0,3 E_z bzw. 0,3 E_x ⊕ E_z (Gl. 4.20–4.22)').replace(/_([xz])/g, '$1')}</option>
+               <option value="SRSS" ?selected=${e.modal_kombination === 'SRSS'}>${msg('SRSS √(E_x² + E_z²) (4.3.3.5.1(2))').replace(/_([xz])/g, '$1')}</option>
+            </select>
+         </div>
+         <div class="grau">${msg('Nötig nach EN 1998-1, 4.3.3.5.2(1) bei a_vg > 2,5 m/s² für weit gespannte (≥ 20 m) oder lange auskragende (> 5 m) Bauteile, vorgespannte Bauteile, Balken, die Stützen tragen, und schwingungsisolierte Bauwerke; nach NA.D.5(2) und DIN 4149, 6.2.4.2 bei Balken und Decken, die Stützen oder Wände tragen. Die Verschiebungen und Stockwerke bleiben aus x allein.').replace('a_vg', 'avg')}</div>
+         ` : ''}
          <div class="grau">${msg('Ergebnis: E je Größe (SRSS bzw. CQC, immer positiv) und max/min = Grundzustand ± E im Tab Ergebnisse, im PDF und als Hüllkurven in der Grafik. Die Eigenformen werden mit allen gerechneten Eigenformen überlagert; ihre Anzahl stellst du im Tab Dynamik ein.')}</div>
          ` : ''}
       `;

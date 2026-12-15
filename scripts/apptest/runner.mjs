@@ -240,6 +240,18 @@ for (const f of files) {
         e.stab.forEach((st, i) => { txt += 'MMS' + tab + (i + 1) + tab + st.map(f).join(tab) + nl; });
         txt += 'MMV' + tab + f(e.Vx) + tab + f(e.Vz) + nl;
         txt += 'MMSTATIK' + tab + (e.statik ? e.statik.name : '-') + nl;
+        // MMHE Stab x E(N V M) der Hüllkurve am Anfang und in der Mitte (kombiniert, wenn mit z)
+        e.huelle.forEach((h, i) => { if (h.x.length > 0) for (const p of [0, Math.floor((h.x.length - 1) / 2)]) txt += 'MMHE' + tab + (i + 1) + tab + [h.x[p], ...h.E[p]].map(f).join(tab) + nl; });
+        // Vertikalkomponente: MMZFEHLER, MMZF wie MMF, MMZS/MMXS Stab E aus z bzw. x allein, MMZV/MMXV Fußschub
+        if (e.z) {
+          txt += 'MMZFEHLER' + tab + (e.z.fehler || '-') + tab + f(e.z.qv ?? NaN) + tab + (e.kombination ?? '-') + nl;
+          for (const fo of e.z.formen) txt += 'MMZF' + tab + (fo.n + 1) + tab + [fo.T, fo.Sd, fo.Gamma, fo.meff, fo.q].map(f).join(tab) + nl;
+          if (!e.z.fehler) {
+            e.z.stab.forEach((st, i) => { txt += 'MMZS' + tab + (i + 1) + tab + st.map(f).join(tab) + nl; });
+            e.ex.stab.forEach((st, i) => { txt += 'MMXS' + tab + (i + 1) + tab + st.map(f).join(tab) + nl; });
+            txt += 'MMZV' + tab + f(e.z.Vx) + tab + f(e.z.Vz) + nl + 'MMXV' + tab + f(e.ex.Vx) + tab + f(e.ex.Vz) + nl;
+          }
+        }
         haupt.shadowRoot.getElementById('id_panel_grafik').click();
         await sleep(1500);
         const g = await imp('/src/pages/grafik.ts');

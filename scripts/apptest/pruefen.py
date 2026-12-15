@@ -2162,9 +2162,10 @@ for _k, _text, _soll in ((0, 'GFZ-CSV mean S(0,1), Einheit g übergangen', 0.992
 for _T, _soll in ((0.125, 0.977), (5, 0.019)):
     PRUEFUNGEN.append(('t54a_antwortspektrum', f'GFZ-CSV mean S({_T})', _soll, 1e-6,
                        lambda z, T=_T: spk(z, 'GFZ_TABELLE', 'h', T)))
-# DIN EN 1998-1/NA:2023-11, Handrechnung in modelle.py
+# DIN EN 1998-1/NA:2023-11, Handrechnung in modelle.py; vertikal seit V3.7.18 Bemessungsspektrum nach EN 3.2.2.5(5):
+# a_vg · 2,5/q (hier q = 1,5 des Spektrums, in der Rechnung q_v), vorher elastisch a_vg · 3,0
 for _r, _T, _k, _soll in (('h', 0, 0, 0.3432), ('h', 0.05, 0, 0.6006), ('h', 0.5, 0, 0.858), ('h', 1, 0, 0.429), ('h', 3, 0, 0.0953333),
-                          ('h', 0.5, 1, 1.287), ('h', 0.2, 0, 1.95), ('h', 0.2, 1, 2.875), ('v', 0.1, 0, 0.8316), ('v', 1.4, 0, 0.1018286),
+                          ('h', 0.5, 1, 1.287), ('h', 0.2, 0, 1.95), ('h', 0.2, 1, 2.875), ('v', 0.1, 0, 0.462), ('v', 1.4, 0, 0.0565714),
                           ('h', 1, 1, 0.5148), ('h', 0.3, 0, 1.2012), ('h', 1, 2, 0.61875), ('h', 1, 3, 0.495)):
     PRUEFUNGEN.append(('t54a_antwortspektrum', f'NA2023 {_r}: S_d({_T}) Nr. {_k + 1} [m/s²]', _soll, 1e-6,
                        lambda z, r=_r, T=_T, k=_k: (spk_alle(z, 'NA2023', r, T) + [float('nan')] * 5)[k]))
@@ -2514,6 +2515,40 @@ for _m, _text, _soll, _tol, _f in (
         ('t56c_stockwerk_na2023_nu', 'q_d = q = 2,0', 2.0, 1e-12, lambda z: mm(z, 'VSM', None, 0)),
         ('t56c_stockwerk_na2023_nu', 'Hinweis: Nachweis entfällt für Kategorie I–III', 1.0, 0.0,
          lambda z: float(any(r.startswith('VSMHINWEIS') and 'entfällt der Nachweis der Schadensbegrenzung' in r for r in z)))):
+    PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
+
+# t57: Vertikalkomponente des multimodalen Verfahrens und Kombination der Richtungen, nachrechnung/t57_nachrechnung.py
+def mmhe(zeilen, stab, x, spalte):
+    for r in zeilen:
+        t = r.split('\t')
+        if t[0] == 'MMHE' and t[1] == stab and abs(float(t[2]) - x) < 1e-6:
+            return float(t[3 + spalte])
+    return float('nan')
+_A, _B, _C = 't57a_vertikal_na2011_30', 't57b_vertikal_srss', 't57c_vertikal_din4149'
+for _m, _text, _soll, _tol, _f in (
+        (_A, 'z: S_d(T_1) vertikal, a_vg = 0,4, T_C = 0,2, q_v = 1 [m/s²]', 0.3130640, 1e-6, lambda z: mm(z, 'MMZF', '1', 1)),
+        (_A, 'z: S_d(T_2) im abfallenden Ast [m/s²]', 0.8015355, 1e-6, lambda z: mm(z, 'MMZF', '2', 1)),
+        (_A, 'z: q_1 der Vertikalkomponente', 5.820730e-3, 1e-9, lambda z: mm(z, 'MMZF', '1', 4)),
+        (_A, 'x allein: M am Fuß [kNm]', 70.630382, 1e-5, lambda z: mm(z, 'MMXS', '1', 2)),
+        (_A, 'z allein: N der Stütze [kN]', 14.231130, 1e-5, lambda z: mm(z, 'MMZS', '1', 0)),
+        (_A, 'z allein: M Kragträger an der Stütze [kNm]', 7.064330, 1e-5, lambda z: mm(z, 'MMZS', '2', 2)),
+        (_A, 'kombiniert M am Fuß = E_x + 0,3 E_z [kNm]', 74.099407, 1e-5, lambda z: mm(z, 'MMS', '1', 2)),
+        (_A, 'kombiniert N Stütze = 0,3 E_x + E_z [kN]', 17.797104, 1e-5, lambda z: mm(z, 'MMS', '1', 0)),
+        (_A, 'kombiniert M Kragträger [kNm]', 49.236911, 1e-5, lambda z: mm(z, 'MMS', '2', 2)),
+        (_A, 'kombiniert u Kragende [mm]', 4.247278, 1e-5, lambda z: 1000 * mm(z, 'MMK', '3', 0)),
+        (_A, 'kombiniert w Kragende [mm]', 11.537283, 1e-5, lambda z: 1000 * mm(z, 'MMK', '3', 1)),
+        (_A, 'kombiniert E(ΣA_x) [kN]', 34.767928, 1e-5, lambda z: mm(z, 'MMV', None, 0)),
+        (_A, 'kombiniert E(ΣA_z) [kN]', 17.797104, 1e-5, lambda z: mm(z, 'MMV', None, 1)),
+        (_A, 'Hüllkurve M am Fuß kombiniert [kNm]', 74.099407, 1e-5, lambda z: mmhe(z, '1', 0.0, 2)),
+        (_A, 'Hüllkurve N Stütze kombiniert [kN]', 17.797104, 1e-5, lambda z: mmhe(z, '1', 0.0, 0)),
+        (_B, 'z: S_d(T_1) mit q_v = 1,5 [m/s²]', 0.2087093, 1e-6, lambda z: mm(z, 'MMZF', '1', 1)),
+        (_B, 'SRSS der Richtungen: M am Fuß [kNm]', 71.049833, 1e-5, lambda z: mm(z, 'MMS', '1', 2)),
+        (_B, 'SRSS der Richtungen: N Stütze [kN]', 16.043254, 1e-5, lambda z: mm(z, 'MMS', '1', 0)),
+        (_B, 'SRSS der Richtungen: w Kragende [mm]', 10.987625, 1e-5, lambda z: 1000 * mm(z, 'MMK', '3', 1)),
+        (_C, 'DIN 4149: S_d vertikal mit S = 1,5, 0,7 a_g, Plateau [m/s²]', 1.2624184, 1e-6, lambda z: mm(z, 'MMZF', '2', 1)),
+        (_C, 'DIN 4149: N Stütze 0,3 E_x + E_z [kN]', 25.088481, 1e-5, lambda z: mm(z, 'MMS', '1', 0)),
+        (_C, 'DIN 4149: M am Fuß [kNm]', 58.436500, 1e-5, lambda z: mm(z, 'MMS', '1', 2)),
+        (_C, 'DIN 4149: V Stütze [kN]', 27.222661, 1e-5, lambda z: mm(z, 'MMS', '1', 1))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
 def main():

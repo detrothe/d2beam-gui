@@ -26,6 +26,9 @@ export class TAntwortspektrum {
     modal_xi = '5';                       // Dämpfungsgrad in % für die CQC
     modal_grund_art: 'keiner' | 'lastfall' | 'kombination' | 'bauablauf' = 'keiner';   // Grundzustand, um den ±E gilt
     modal_grund_nr = 1;
+    modal_vertikal = false;               // Vertikalkomponente (z) dazu (EN 3.2.2.3, 3.2.2.5(5), 4.3.3.5.2)
+    modal_qv = '1.0';                     // Verhaltensbeiwert vertikal (EN 3.2.2.5(6): im Normalfall ≤ 1,5)
+    modal_kombination: '30' | 'SRSS' = '30';   // Richtungen: E_x ⊕ 0,3 E_z bzw. 0,3 E_x ⊕ E_z (4.20/4.22) oder SRSS (4.3.3.5.1(2))
     // Verschiebungen d_s = q_d · d_e (EN 4.3.4) und Stockwerksverschiebung (EN 4.4.3.2), beide Verfahren (stockwerk.ts)
     vs_qd = '';                           // q_d, leer = q des Spektrums
     vs_nu = '';                           // Abminderungsbeiwert ν, leer = nach Norm (stockwerk.ts, nu_norm)
@@ -69,7 +72,8 @@ export function antwortspektrum_fuer_datei(): any | undefined {
         id: a.id, p: s ? spektrum_werte(s) : { ...(p ?? {}) }, quelle_text: a.quelle_text, quelle_datum: a.quelle_datum,
         ersatzkraft: { aktiv: a.ersatz_aktiv, verteilung: a.ersatz_verteilung, lambda: a.ersatz_lambda, T1_art: a.ersatz_T1_art, T1: a.ersatz_T1,
             verfahren: a.ersatz_verfahren, torsion: a.ersatz_torsion, lf: a.ersatz_lf },
-        multimodal: { aktiv: a.modal_aktiv, ueberlagerung: a.modal_ueberlagerung, xi: a.modal_xi, grund_art: a.modal_grund_art, grund_nr: a.modal_grund_nr },
+        multimodal: { aktiv: a.modal_aktiv, ueberlagerung: a.modal_ueberlagerung, xi: a.modal_xi, grund_art: a.modal_grund_art, grund_nr: a.modal_grund_nr,
+            vertikal: a.modal_vertikal, qv: a.modal_qv, kombination: a.modal_kombination },
         verschiebung: { qd: a.vs_qd, nu: a.vs_nu, grenze: a.vs_grenze, ebenen: a.vs_ebenen, theta_faktor: a.vs_theta_faktor, qd_b: a.vs_qd_b, elastisch: a.vs_elastisch },
     };
 }
@@ -106,6 +110,9 @@ export function antwortspektrum_aus_datei(d: any) {
             a.modal_xi = String(m.xi ?? '5');
             a.modal_grund_art = m.grund_art === 'lastfall' || m.grund_art === 'kombination' || m.grund_art === 'bauablauf' ? m.grund_art : 'keiner';
             a.modal_grund_nr = Number.isInteger(m.grund_nr) && m.grund_nr > 0 ? m.grund_nr : 1;
+            a.modal_vertikal = m.vertikal === true;
+            a.modal_qv = String(m.qv ?? '1.0');
+            a.modal_kombination = m.kombination === 'SRSS' ? 'SRSS' : '30';
         }
         const v = d.verschiebung;
         if (v && typeof v === 'object') {

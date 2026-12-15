@@ -10,8 +10,8 @@
 //   S_d nach EN 1998-1, Gl. (3.13)–(3.16), der NA ändert nur β = 0 (NDP 3.2.2.5(4)P):
 //     0 ≤ T ≤ T_B: a_g S [2/3 + T/T_B (2,5/q − 2/3)], dann a_g S 2,5/q · (1; T_C/T; T_C T_D/T²), keine Untergrenze
 //   T_A = 0,02 s aus Bild NA.2 nur „zur Darstellung im Frequenzbereich“ (darf), hier nicht verwendet
-// Vertikal elastisch nach Tabelle NA.3: a_vg = 0,7 a_g, S = 1, β0 = 3,0 (EN 3.2.2.3), T_B = 0,05 s, T_C = 0,2 s,
-// T_D = 1,2 s. Ersatzkraftverfahren wie EN 1998-1, 4.3.3.2: T_1 ≤ min(4 T_C; 2,0 s).
+// Vertikal nach Tabelle NA.3: a_vg = 0,7 a_g, S = 1, T_B = 0,05 s, T_C = 0,2 s, T_D = 1,2 s; elastisch β0 = 3,0
+// (EN 3.2.2.3), Bemessung nach EN 3.2.2.5(5) mit Gl. (3.13)–(3.16), β0 = 2,5 und q = q_v (der Aufrufer setzt p.q). Ersatzkraftverfahren wie EN 1998-1, 4.3.3.2: T_1 ≤ min(4 T_C; 2,0 s).
 
 import { msg } from '@lit/localize';
 import { sd_vier_aeste, se_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
@@ -31,7 +31,8 @@ const TAB: Record<string, { TC: [number, number]; S: [number, number, number] }>
 function werte(p: TWerte, r: TRichtung) {
     const sap = zahl_aus(p.SaPR);
     const ag = sap / BETA0 * zahl_aus(p.gamma_I);
-    if (r === 'v') return { a: 0.7 * ag, q: 1.0, S: 1.0, TB: 0.05, TC: 0.2, TD: 1.2, beta0: 3.0, ag };
+    // vertikal: Bemessungsspektrum nach EN 3.2.2.5(5) (Gl. 3.13–3.16 mit a_vg, S = 1, β0 = 2,5, q = q_v vom Aufrufer)
+    if (r === 'v') return { a: 0.7 * ag, q: zahl_aus(p.q), S: 1.0, TB: 0.05, TC: 0.2, TD: 1.2, beta0: BETA0, ag };
     const t = TAB[p.untergrund];
     const S = t ? t.S[sap <= 1.0 ? 0 : sap <= 2.0 ? 1 : 2] : NaN;
     const TC = t ? t.TC[(p.wiederkehr ?? '475') === '475' ? 0 : 1] : NaN;
@@ -69,18 +70,18 @@ export const na2023: TSpektrum = {
     sd(T: number, p: TWerte, r: TRichtung): number {
         const w = werte(p, r);
         // horizontal Bemessungsspektrum (EN Gl. 3.13: 2/3), vertikal elastisch (Beginn bei a_vg)
-        return sd_vier_aeste(T, w.a, w.S, w.TB, w.TC, w.TD, w.q, w.beta0, r === 'v' ? 1.0 : 2 / 3, 0.0);
+        return sd_vier_aeste(T, w.a, w.S, w.TB, w.TC, w.TD, w.q, w.beta0, 2 / 3, 0.0);
     },
     se(T: number, p: TWerte, r: TRichtung): number {
-        const w = werte(p, r);           // T_B = 0,10 s (Tabelle NA.1)
-        return se_vier_aeste(T, w.a, w.S, w.TB, w.TC, w.TD, w.beta0);
+        const w = werte(p, r);           // T_B = 0,10 s (Tabelle NA.1), vertikal β0 = 3,0 (EN 3.2.2.3)
+        return se_vier_aeste(T, w.a, w.S, w.TB, w.TC, w.TD, r === 'v' ? 3.0 : w.beta0);
     },
     kennwerte(p: TWerte, r: TRichtung): TKennwert[] {
         const w = werte(p, r);
         if (r === 'v') return [
             { name: 'a_vg', wert: w.a, einheit: 'm/s²' }, { name: 'T_B', wert: w.TB, einheit: 's' },
             { name: 'T_C', wert: w.TC, einheit: 's' }, { name: 'T_D', wert: w.TD, einheit: 's' },
-            { name: 'a_vg·3,0', wert: w.a * w.beta0, einheit: 'm/s²' },
+            { name: 'a_vg·2,5/q_v', wert: w.a * w.beta0 / w.q, einheit: 'm/s²' },
         ];
         return [
             { name: 'a_gR', wert: zahl_aus(p.SaPR) / BETA0, einheit: 'm/s²' }, { name: 'a_g', wert: w.ag, einheit: 'm/s²' }, { name: 'S', wert: w.S, einheit: '' },

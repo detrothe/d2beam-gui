@@ -41,7 +41,18 @@ export interface TMMHuelle {
     stat: number[][] | null;             // Grundzustand an den Stellen
 }
 
+/** Werte einer Richtung (bzw. kombiniert) */
+export interface TMMWerte {
+    knoten: number[][];
+    lager: (number | null)[][];
+    stab: number[][];
+    huelle: TMMHuelle[];
+    Vx: number;
+    Vz: number;
+}
+
 export interface TMMErgebnis {
+    richtung: 'x' | 'z';                 // Richtung der Bodenbewegung dieses Ergebnisses
     spektrum: string;
     ueberlagerung: TUeberlagerung;
     xi: number;
@@ -59,6 +70,10 @@ export interface TMMErgebnis {
     Vz: number;
     statik: TZVStatik | null;            // Grundzustand
     verschiebung?: TVsErgebnis | null;   // d_s und Stockwerksverschiebung (stockwerk.ts)
+    qv?: number;                         // nur z: Verhaltensbeiwert vertikal
+    z?: TMMErgebnis | null;              // nur x: Vertikalkomponente (eigene Eigenform-Tabelle und Werte)
+    ex?: TMMWerte | null;                // nur x mit z: Werte aus x allein (knoten … huelle sind dann kombiniert)
+    kombination?: '30' | 'SRSS';         // nur x mit z: Kombination der Richtungen
     hinweise: string[];
     fehler: string;                      // '' = in Ordnung
 }
@@ -95,31 +110,46 @@ export function ueberlagern(v: number[], rho: number[][] | null): number {
     return Math.sqrt(Math.max(s, 0.0));
 }
 
+/** Kombination der Richtungen je Größe (alle E ≥ 0, Vorzeichen jeweils ungünstig, EN 4.3.3.5.1(5)P):
+ *  '30': max(E_x + 0,3 E_z; 0,3 E_x + E_z) (EN Gl. 4.20 bis 4.22 in der Ebene), 'SRSS': √(E_x² + E_z²) (4.3.3.5.1(2)) */
+export function richtungen_kombinieren(ex: number, ez: number, art: '30' | 'SRSS'): number {
+    return art === 'SRSS' ? Math.sqrt(ex * ex + ez * ez) : Math.max(ex + 0.3 * ez, 0.3 * ex + ez);
+}
+
 /** Eigenformen, Koordinaten q_n und ρ; null, wenn das Verfahren nicht gewählt ist. Die Elementwerte (knoten, stab,
- *  lager, huelle) füllt rechnen.ts. */
-export function multimodal_vorbereiten(e: TMMEingang): TMMErgebnis | null {
+ *  lager, huelle) füllt rechnen.ts. richtung 'z': Vertikalkomponente mit S_d nach EN 3.2.2.5(5) und q_v. */
+export function multimodal_vorbereiten(e: TMMEingang, richtung: 'x' | 'z' = 'x'): TMMErgebnis | null {
     const a = antwortspektrum;
     if (!a.modal_aktiv) return null;
     const s = spektrum_gewaehlt();
+    const rt = richtung;
     const erg: TMMErgebnis = {
+        richtung,
         spektrum: s ? s.name() : a.id, ueberlagerung: a.modal_ueberlagerung, xi: zahl_aus(a.modal_xi) / 100.0,
         formen: [], q: new Array(e.omega.length).fill(0.0), rho: null, Mtot: e.Mtot, Mall: e.Mall, summe: 0.0,
         knoten: [], lager: [], stab: [], huelle: [], Vx: 0.0, Vz: 0.0, statik: null, hinweise: [], fehler: '',
     };
     if (!s) { erg.fehler = msg('Spektrum dieser Norm gibt es in dieser Version nicht:') + ' ' + a.id; return erg; }
-    const p = spektrum_werte(s);
+    let p = spektrum_werte(s);
     const f = s.pruefen(p);
     if (f.length > 0) { erg.fehler = f[0]; return erg; }
+    if (rt === 'z') {
+        if (!s.richtungen.includes('v')) { erg.fehler = msg('Vertikalkomponente: dieses Spektrum hat kein vertikales Spektrum'); return erg; }
+        erg.qv = zahl_aus(a.modal_qv);
+        if (!(erg.qv! > 0.0)) { erg.fehler = msg('Vertikalkomponente: der Verhaltensbeiwert q_v muss größer als null sein'); return erg; }
+        p = { ...p, q: String(erg.qv) };
+        if (erg.qv! > 1.5 + 1e-9) erg.hinweise.push(msg('Hinweis: q_v > 1,5 in vertikaler Richtung ist durch geeignete Nachweise zu belegen (EN 1998-1, 3.2.2.5(6), (7)).'));
+    }
     if (erg.ueberlagerung === 'CQC' && !(erg.xi > 0.0 && erg.xi < 1.0)) {
         erg.fehler = msg('Multimodales Verfahren: der Dämpfungsgrad ξ für die CQC muss zwischen 0 und 100 % liegen'); return erg;
     }
-    if (!(e.Mtot > 0.0)) { erg.fehler = msg('Multimodales Verfahren: keine Masse, die sich in x bewegen kann'); return erg; }
+    if (!(e.Mtot > 0.0)) { erg.fehler = rt === 'z' ? msg('Vertikalkomponente: keine Masse, die sich in z bewegen kann') : msg('Multimodales Verfahren: keine Masse, die sich in x bewegen kann'); return erg; }
 
     for (let n = 0; n < e.omega.length; n++) {
         const w = e.omega[n];
         if (!(Number.isFinite(w) && w > 0.0 && e.m[n] > 0.0)) continue;
         const T = 2.0 * Math.PI / w;
-        const Sd = s.sd(T, p, 'h');
+        const Sd = s.sd(T, p, rt === 'z' ? 'v' : 'h');
         const G = e.Lx[n] / e.m[n];
         const q = G * Sd / (w * w);
         erg.q[n] = q;
@@ -128,7 +158,7 @@ export function multimodal_vorbereiten(e: TMMEingang): TMMErgebnis | null {
         erg.formen.push({ n, T, Sd, Gamma: G, meff, anteil: meff / e.Mtot, q });
     }
     if (erg.formen.length === 0) { erg.fehler = msg('Multimodales Verfahren: keine Eigenform mit ω > 0'); return erg; }
-    if (!(erg.summe > 1e-9 * e.Mtot)) { erg.fehler = msg('Multimodales Verfahren: keine Eigenform mit Bewegung in x'); return erg; }
+    if (!(erg.summe > 1e-9 * e.Mtot)) { erg.fehler = rt === 'z' ? msg('Vertikalkomponente: keine Eigenform mit Bewegung in z') : msg('Multimodales Verfahren: keine Eigenform mit Bewegung in x'); return erg; }
 
     if (erg.ueberlagerung === 'CQC') {
         const nm = e.omega.length;
@@ -162,7 +192,15 @@ export function multimodal_vorbereiten(e: TMMEingang): TMMErgebnis | null {
 /** kurzer Text der Einstellungen (Ergebnis-Tab, PDF, Tab Dynamik) */
 export function multimodal_einstellung_text(e: TMMErgebnis): string {
     return msg('Spektrum') + ': ' + e.spektrum + '; ' + msg('Überlagerung') + ' ' + e.ueberlagerung
-        + (e.ueberlagerung === 'CQC' ? ' (ξ = ' + myFormat(e.xi * 100.0, 0, 2) + ' %)' : '');
+        + (e.ueberlagerung === 'CQC' ? ' (ξ = ' + myFormat(e.xi * 100.0, 0, 2) + ' %)' : '')
+        + (e.z ? '; ' + msg('mit Vertikalkomponente') + (e.z.qv ? ', q<sub>v</sub> = ' + myFormat(e.z.qv, 2, 2) : '')
+            + ', ' + kombination_text(antwortspektrum.modal_kombination) : '');
+}
+
+/** Text der Kombination der Richtungen */
+export function kombination_text(art: '30' | 'SRSS'): string {
+    return art === 'SRSS' ? msg('Richtungen mit SRSS: √(E_x² + E_z²) (EN 1998-1, 4.3.3.5.1(2), 4.3.3.5.2(4))').replace(/E_([xz])/g, 'E<sub>$1</sub>')
+        : msg('Richtungen: max(E_x + 0,3 E_z; 0,3 E_x + E_z) (EN 1998-1, Gl. 4.20 bis 4.22)').replace(/E_([xz])/g, 'E<sub>$1</sub>');
 }
 
 //------------------------------------------------------------------------------------------------
@@ -176,28 +214,46 @@ export function multimodal_bericht(e: TMMErgebnis): TZVBlock[] {
     const mit_phi = System === 0;
     const st = e.statik;
 
-    absatz('<b>' + msg('Antwortspektrum: multimodales Verfahren in x') + '</b>');
+    absatz('<b>' + (e.z ? msg('Antwortspektrum: multimodales Verfahren in x und z') : msg('Antwortspektrum: multimodales Verfahren in x')) + '</b>');
     absatz(multimodal_einstellung_text(e));
     if (e.fehler) { absatz('<span style="color:#b00">' + e.fehler + '</span>'); return bl; }
     absatz(msg('Grundzustand') + ': ' + (st ? st.name + ' ' + (st.nichtlinear ? msg('(statisch, über den Bauablauf)') : msg('(statisch, Th. I. O.)')) : msg('keiner'))
         + '; max = ' + (st ? 'stat + E' : '+E') + ', min = ' + (st ? 'stat − E' : '−E'));
 
-    // Eigenformen
-    {
-        const kopf: [string, string][] = [['n', msg('Eigenform')], ['T&nbsp;[s]', msg('Periode')], ['S<sub>d</sub>&nbsp;[m/s²]', msg('Bemessungsspektrum bei T')],
-            ['Γ<sub>x</sub>', msg('Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in x')],
-            ['M*<sub>x</sub>&nbsp;[t]', msg('effektive modale Masse (φᵀ M r)² / m in x')], ['M*<sub>x</sub>&nbsp;[%]', msg('in % der Gesamtmasse in x')],
+    // Eigenformen je Richtung
+    const formen_tabelle = (r: TMMErgebnis) => {
+        const d = r.richtung;
+        const kopf: [string, string][] = [['n', msg('Eigenform')], ['T&nbsp;[s]', msg('Periode')],
+            ['S<sub>d</sub>&nbsp;[m/s²]', d === 'z' ? msg('vertikales Bemessungsspektrum bei T (EN 1998-1, 3.2.2.5(5))') : msg('Bemessungsspektrum bei T')],
+            ['Γ<sub>' + d + '</sub>', d === 'z' ? msg('Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in z') : msg('Beteiligungsfaktor Γ = φᵀ M r / m für Bodenbewegung in x')],
+            ['M*<sub>' + d + '</sub>&nbsp;[t]', d === 'z' ? msg('effektive modale Masse (φᵀ M r)² / m in z') : msg('effektive modale Masse (φᵀ M r)² / m in x')],
+            ['M*<sub>' + d + '</sub>&nbsp;[%]', d === 'z' ? msg('in % der Gesamtmasse in z') : msg('in % der Gesamtmasse in x')],
             ['q<sub>n</sub>', msg('Koordinate der Eigenform q = Γ S_d / ω² (hängt wie Γ von der Normierung ab)')]];
         let summe = 0.0;
-        const zeilen = e.formen.map((f) => {
+        const zeilen = r.formen.map((f) => {
             summe += f.anteil;
             return [String(f.n + 1), myFormat(f.T, 3, 4), myFormat(f.Sd, 3, 4), myFormat(f.Gamma, 3, 4), myFormat(f.meff, 3, 4),
                 myFormat(f.anteil * 100.0, 1, 2), myFormat(f.q, 3, 4)];
         });
-        zeilen.push(['Σ', '', '', '', myFormat(e.summe, 3, 4), myFormat(summe * 100.0, 1, 2), '']);
-        tabelle('<b>' + msg('Eigenformen und Spektralwerte') + '</b> (' + msg('Gesamtmasse in x') + ' ' + myFormat(e.Mtot, 3, 4) + ' t)', kopf, zeilen);
+        zeilen.push(['Σ', '', '', '', myFormat(r.summe, 3, 4), myFormat(summe * 100.0, 1, 2), '']);
+        tabelle('<b>' + (d === 'z' ? msg('Vertikalkomponente: Eigenformen und Spektralwerte') : msg('Eigenformen und Spektralwerte')) + '</b> ('
+            + (d === 'z' ? msg('Gesamtmasse in z') : msg('Gesamtmasse in x')) + ' ' + myFormat(r.Mtot, 3, 4) + ' t)', kopf, zeilen);
+        for (const h of r.hinweise) absatz((d === 'z' ? msg('Vertikalkomponente') + ': ' : '') + h.replace(/T_j/g, 'T<sub>j</sub>').replace(/T_i/g, 'T<sub>i</sub>').replace(/q_v/g, 'q<sub>v</sub>'));
+    };
+    formen_tabelle(e);
+    if (e.z) {
+        if (e.z.fehler) absatz('<span style="color:#b00">' + e.z.fehler.replace(/q_v/g, 'q<sub>v</sub>') + '; ' + msg('gerechnet nur mit x') + '</span>');
+        else {
+            absatz(msg('Vertikalkomponente: S_d nach EN 1998-1, 3.2.2.5(5) mit a_vg und den Parametern des vertikalen Spektrums, q_v =').replace(/([Sa])_([a-z]+)/g, '$1<sub>$2</sub>').replace('q_v', 'q<sub>v</sub>')
+                + ' ' + myFormat(e.z.qv ?? NaN, 2, 2));
+            formen_tabelle(e.z);
+        }
     }
-    for (const h of e.hinweise) absatz(h.replace(/T_j/g, 'T<sub>j</sub>').replace(/T_i/g, 'T<sub>i</sub>'));
+    if (e.ex && e.z && !e.z.fehler) {
+        absatz('<b>' + kombination_text(e.kombination ?? '30') + '</b>; ' + msg('alle Tabellen unten und die Hüllkurven zeigen die kombinierten Werte')
+            + '. ' + msg('Fußschub') + ' ' + msg('aus x allein') + ': E(ΣA<sub>x</sub>) = ' + myFormat(e.ex.Vx * fk, 2, 3) + ' ' + einheit_kraft
+            + ', ' + msg('aus z allein') + ': E(ΣA<sub>z</sub>) = ' + myFormat(e.z.Vz * fk, 2, 3) + ' ' + einheit_kraft + '.');
+    }
     absatz(msg('Fußschub') + ' E(ΣA<sub>x</sub>) = ' + myFormat(e.Vx * fk, 2, 3) + ' ' + einheit_kraft
         + ', E(ΣA<sub>z</sub>) = ' + myFormat(e.Vz * fk, 2, 3) + ' ' + einheit_kraft);
     absatz(msg('Die Verschiebungen d_e sind elastisch aus dem Bemessungsspektrum; d_s = q_d · d_e (EN 1998-1, 4.3.4), siehe Verschiebungen und Stockwerksverschiebung am Ende.').replace(/\b([dq])_([a-z])\b/g, '$1<sub>$2</sub>'));

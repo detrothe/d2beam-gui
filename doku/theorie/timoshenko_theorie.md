@@ -4666,10 +4666,72 @@ und $\theta = 300\cdot 0{,}047203/(15{,}984\cdot 6) = 0{,}1477$; der Lastfall E 
 $F_i = 7{,}992\cdot 1{,}1732 = 9{,}377$ kN (App-Tests `t56d`, abgeschaltet `t56e`). Beim multimodalen Verfahren mit SRSS
 (`t56b`) wird $E(\Sigma A_x) = 16{,}409\cdot 1{,}1363 = 18{,}646$ kN.
 
+## Vertikalkomponente und Kombination der Richtungen
+
+**Wann nötig.** Nach EN 1998-1, 4.3.3.5.2(1) sollte die Vertikalkomponente berücksichtigt werden, wenn
+$a_{vg} > 0{,}25\,g = 2{,}5$ m/s² ist, und zwar für horizontale oder fast horizontale Bauteile mit 20 m Spannweite oder
+mehr, für auskragende Bauteile über 5 m, für vorgespannte Bauteile, für Balken, die Stützen tragen, und für
+schwingungsisolierte Bauwerke. In Deutschland ist $a_{vg}$ immer kleiner; dort sagen DIN 4149:2005, 6.2.4.2 und der NA
+(NA.D.5(2), 2011 und 2023 gleich), dass die Vertikalkomponente üblicherweise vernachlässigt werden darf, außer bei Balken
+und Decken, die Stützen oder aussteifende bzw. tragende Wände tragen. Die Schnittgrößen daraus brauchen nur für diese
+Bauteile und die unmittelbar angeschlossenen gebildet zu werden (4.3.3.5.2(3)).
+
+**Spektrum.** Elastisch gilt EN 1998-1, 3.2.2.3 mit $\beta_0 = 3{,}0$. Für die Bemessung nimmt EN 1998-1, 3.2.2.5(5)
+die Gleichungen (3.13) bis (3.16) des horizontalen Bemessungsspektrums, mit $a_{vg}$ statt $a_g$, $S = 1$ und den
+Kontrollperioden des vertikalen Spektrums; der Verhaltensbeiwert $q_v$ sollte im Normalfall nicht größer als 1,5 sein
+(3.2.2.5(6)). Die Werte je Norm:
+
+| Norm | $a_{vg}$ | $S$ | $T_B$ | $T_C$ | $T_D$ |
+|:---|:---|:---|---:|---:|---:|
+| EN 1998-1 (Tabelle 3.4) | $0{,}90\,a_g$ (Typ 1), $0{,}45\,a_g$ (Typ 2) | 1 | 0,05 | 0,15 | 1,0 |
+| NA:2011 (NDP zu 3.2.2.3) | $0{,}5\,a_{gR}\gamma_I$ | 1 | 0,05 | 0,20 | 2,0 |
+| NA:2023 (Tabelle NA.3) | $0{,}7\,a_g$ | 1 | 0,05 | 0,20 | 1,20 |
+| DIN 4149 (5.4.1(4), Tabelle 5) | $0{,}7\,a_g\gamma_I$ | wie Tabelle 5 (1,0 bis 1,5) | 0,05/0,1 | 0,20 | 2,0 |
+
+DIN 4149 nimmt ausdrücklich das horizontale Spektrum (Gl. 6 bis 9) mit abgeminderter Beschleunigung, also auch mit
+$S$ nach Tabelle 5. Im Dialog Antwortspektrum gibst du $q_v$ an (Vorgabe 1,0); die gestrichelte Kurve der Grafik ist das
+vertikale Bemessungsspektrum mit diesem $q_v$.
+
+**Rechnung.** Die Eigenformen sind dieselben; nur der Einflussvektor ist $\mathbf{r}_z$ statt $\mathbf{r}_x$:
+
+$$
+\Gamma_{z,n} = \frac{\boldsymbol{\varphi}_n^T \mathbf{M}\,\mathbf{r}_z}{m_n}, \qquad
+q_{z,n} = \Gamma_{z,n}\,\frac{S_{d,v}(T_n)}{\omega_n^2} ,
+$$
+
+und jede Größe wird wie in $x$ über die Eigenformen überlagert (SRSS bzw. CQC), das gibt $E_z$. Die Bemessungswerte
+aus beiden Richtungen kombiniert d2beam je Größe, wahlweise nach EN 1998-1, Gl. (4.20) bis (4.22), in der Ebene ohne
+$E_y$:
+
+$$
+E = \max\big(E_x + 0{,}3\,E_z;\; 0{,}3\,E_x + E_z\big) ,
+$$
+
+oder nach 4.3.3.5.1(2) b), auf die Vertikale erweitert (4.3.3.5.2(4)): $E = \sqrt{E_x^2 + E_z^2}$. Weil $E_x$ und $E_z$
+immer positiv sind, ist damit das ungünstigste Vorzeichen jeder Komponente gewählt (4.3.3.5.1(5)P). Kombiniert werden
+Knotenverschiebungen, Lagerkräfte, Stabendgrößen, Fußschub und die Hüllkurven an jeder Stelle; max/min = Grundzustand
+$\pm E$ wie bisher. Die Verschiebungen $d_s$, die Stockwerksverschiebungen und $\theta$ bleiben aus $x$ allein, der
+Faktor $1/(1-\theta)$ wirkt nur auf $E_x$.
+
+**Beispiel (App-Tests `t57a` bis `t57c`).** Stütze 3 m (eingespannt) mit 20 t am Kopf und einem 4 m langen Kragträger
+mit 5 t am Ende, $EI = 48\,000$ kNm², $EA = 3{,}6\cdot 10^6$ kN, vier Eigenformen, CQC. NA:2011, Zone 3, C-R, $q = 1{,}5$,
+$q_v = 1{,}0$: $T_1 = 0{,}639$ s, $T_2 = 0{,}250$ s; vertikal $S_{d,v}(T_1) = 0{,}4\cdot 2{,}5\cdot 0{,}2/0{,}639 = 0{,}313$
+m/s². Am Fuß der Stütze:
+
+| Größe | $E_x$ | $E_z$ | $E_x + 0{,}3E_z$ | $0{,}3E_x + E_z$ | $\sqrt{E_x^2+E_z^2}$ ($q_v = 1{,}5$) |
+|:---|---:|---:|---:|---:|---:|
+| $M$ [kNm] | 70,630 | 11,563 | **74,099** | 32,753 | 71,050 |
+| $N$ [kN] | 11,887 | 14,231 | 16,156 | **17,797** | 16,043 |
+
+Beim Moment ist $x$ maßgebend, bei der Normalkraft die Vertikale. Mit DIN 4149 (Zone 2, C-R, vertikal $S = 1{,}5$) wird
+die Normalkraft der Stütze $0{,}3\cdot 8{,}915 + 22{,}414 = 25{,}088$ kN. Nachgerechnet mit
+`nachrechnung/t57_nachrechnung.py` (Stabwerk mit Euler-Bernoulli-Stäben, Eigenformen mit numpy).
+
 ## Grenzen
 
-- Nur die horizontale Komponente in der Ebene ($x$). Die Vertikalkomponente und die Überlagerung der Richtungen
-  (EN 1998-1, 4.3.3.5) fehlen noch.
+- Die Vertikalkomponente gibt es nur beim multimodalen Verfahren, nicht beim Ersatzkraftverfahren und nicht für die
+  Verschiebungen und Stockwerke. Sie wirkt im ganzen Modell, ein Teilmodell nach EN 1998-1, 4.3.3.5.2(2) musst du
+  selbst bilden.
 - Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen Modell gibt es nur den pauschalen Zuschlag nach
   NA.D.4(1).
 - Theorie II. Ordnung geht nur über den Lastfall E in einer Kombination; den Beiwert $\theta$ (EN 1998-1, 4.4.2.2)

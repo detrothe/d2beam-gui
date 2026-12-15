@@ -86,7 +86,6 @@ multimodal in x mit SRSS/CQC, Grundzustand ± E; Berechnungsart „statisch + Er
 → Statik wie eingestellt → Ausgabe, bei geänderten Ersatzkräften zweiter Durchlauf). Tests t54a–n.
 
 Offen:
-- Vertikalspektrum in der Rechnung (heute nur angezeigt) und Richtungsüberlagerung (EN 4.3.3.5, NA.D.5).
 - Grundzustand des multimodalen Verfahrens als Bauablauf; Grundzustand bei Th. II. O. bzw. nichtlinear (heute nur
   Hinweis, ±E ohne Grundzustand).
 - V3.7.13: Verschiebungen d_s = q_d · d_e und Stockwerksverschiebung (EN 4.3.4, 4.4.3.2) für Ersatzkraft (d_e = K⁻¹F)
@@ -97,6 +96,9 @@ Offen:
   Eigenform überlagert. V3.7.16: Faktor 1/(1 − θ_max) bei 0,1 < θ ≤ 0,2 auf Lastfall E bzw. alle E des multimodalen
   Verfahrens, abschaltbar, Tests t56d/e. V3.7.17: d_s ≤ Wert aus dem elastischen Spektrum (je Eigenform S_e/S_d,
   abschaltbar) und q_d = 1 + (q − 1) T_C/T_1 nach Anhang B (einschaltbar, dann Grenze 3-fach, B.11), Tests t56f–h.
+- V3.7.18: Vertikalkomponente im multimodalen Verfahren (S_d nach EN 3.2.2.5(5) mit q_v, Parameter je Norm) und
+  Kombination der Richtungen (Gl. 4.20–4.22 oder SRSS), Tests t57a–c. Offen: Vertikale beim Ersatzkraftverfahren,
+  Teilmodell nach 4.3.3.5.2(2).
 - Pushover nach N2 (EN Anhang B, NCI im NA).
 - Exzentrizitäten NA.D.4(2)/(3) sind räumlich, für 2D eher nicht.
 - Optional: Hinweis nach NA:2023-11, NDP 3.2.1(5)P, Anmerkungen 3/4 (S_aP,R < 0,6 bzw. < 0,84 m/s²: immer sehr

@@ -1,6 +1,6 @@
 import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
 import { antwortspektrum, antwortspektrum_anzeige_aktualisieren } from './antwortspektrum';
-import { multimodal_vorbereiten, ueberlagern, type TMMErgebnis } from './multimodal';
+import { multimodal_vorbereiten, richtungen_kombinieren, ueberlagern, type TMMErgebnis, type TMMHuelle } from './multimodal';
 import { ausgabe_multimodal, ausgabe_verschiebung } from './ausgabe';
 import { ersatzkraft_rechnen, type TErsatzErgebnis } from './ersatzkraft';
 import { verschiebung_rechnen, type TVsKnoten } from './stockwerk';
@@ -4031,35 +4031,64 @@ function lager_aus_lagerkraft(): { RL: number[][], vx: number, vz: number } {
     return { RL, vx, vz }
 }
 
-// Anteile je Eigenform des multimodalen Verfahrens (as_multimodal_formen), für die Hüllkurven nach der Statik
-let mm_anteile: { FLm: number[][][], nf: number, rho: number[][] | null } | null = null
+// Anteile je Eigenform des multimodalen Verfahrens (as_multimodal_formen), für die Hüllkurven nach der Statik;
+// z nur mit Vertikalkomponente
+type TMMAnteile = { FLm: number[][][], nf: number, rho: number[][] | null }
+let mm_anteile: { x: TMMAnteile, z: TMMAnteile | null } | null = null
 
 //---------------------------------------------------------------------------------------------------------------
 function as_multimodal_formen() {
     //-----------------------------------------------------------------------------------------------------------
-    // Antwortspektrum Schritt 3: multimodales Verfahren in x (multimodal.ts). Je beteiligter Eigenform die
-    // Größen für q_n (Verschiebungen, Stabendgrößen, Lagerkräfte), dann je Größe SRSS bzw. CQC.
+    // Antwortspektrum Schritt 3: multimodales Verfahren in x (multimodal.ts), auf Wunsch dazu die Vertikal-
+    // komponente z. Je beteiligter Eigenform die Größen für q_n (Verschiebungen, Stabendgrößen, Lagerkräfte), dann
+    // je Größe SRSS bzw. CQC, mit z dann die Richtungen kombiniert (EN 4.3.3.5).
     // Läuft vor der Statik: die Elemente haben dann noch die lineare Steifigkeit aus dyn_eigenwert (Th. I. O.),
     // auch wenn die Statik nach Th. II. O. bzw. nichtlinear rechnet.
     mm_anteile = null
-    mm_erg = keineKonvergenzErreicht_eigv || !dyn_modal ? null : multimodal_vorbereiten({
-        omega: dyn_omega, Lx: dyn_modal.Lx, m: dyn_modal.m, Mtot: dyn_modal.Mtot_x, Mall: dyn_modal.Mall_x
-    })
+    const dm = dyn_modal
+    mm_erg = keineKonvergenzErreicht_eigv || !dm ? null : multimodal_vorbereiten({
+        omega: dyn_omega, Lx: dm.Lx, m: dm.m, Mtot: dm.Mtot_x, Mall: dm.Mall_x
+    }, 'x')
     const e = mm_erg
-    if (!e || e.fehler) return
+    if (!e || e.fehler || !dm) return
+    const formen = e.formen.filter((f) => f.q !== 0.0)
+    const rho = e.rho ? formen.map((fi) => formen.map((fj) => e.rho![fi.n][fj.n])) : null
+    // Verschiebungen, Stockwerke und θ aus den Eigenformen selbst (nur x); bei 0,1 < θ_max ≤ 0,2 alle Größen
+    // E aus x × 1/(1 − θ_max). Kräfte je Eigenform K φ_n q_n (= ω² M φ_n q_n, Trägheitskräfte) für V_tot
+    const Kphi = (phi: number[]) => Array.from({ length: neq }, (_, i) => { let s = 0.0; const z = stm[i]; for (let j = 0; j < neq; j++) s += z[j] * phi[j]; return s })
+    e.verschiebung = verschiebung_rechnen(vs_knoten(), formen.map((f) => vs_ux(eigenform_dyn[f.n], f.q)), (w) => ueberlagern(w, rho),
+        formen.map((f) => vs_ux(Kphi(eigenform_dyn[f.n]), f.q)), vs_gewicht(),
+        { T: formen.map((f) => f.T), Sd: formen.map((f) => f.Sd), T1: e.formen.reduce((b, f) => f.meff > b.meff ? f : b, e.formen[0]).T })
+    const ax = mm_komponente(e, e.verschiebung.faktor)
+    let az: TMMAnteile | null = null
+    if (antwortspektrum.modal_vertikal) {
+        const ez = multimodal_vorbereiten({ omega: dyn_omega, Lx: dm.Lz, m: dm.m, Mtot: dm.Mtot_z, Mall: dm.Mall_z }, 'z')
+        e.z = ez
+        if (ez && !ez.fehler) {
+            az = mm_komponente(ez, 1.0)
+            // e enthält danach die kombinierten Werte, e.ex die aus x allein
+            const art = antwortspektrum.modal_kombination
+            e.kombination = art
+            e.ex = { knoten: e.knoten, lager: e.lager, stab: e.stab, huelle: [], Vx: e.Vx, Vz: e.Vz }
+            const K = (x: number, z: number) => richtungen_kombinieren(x, z, art)
+            e.knoten = e.knoten.map((k, i) => k.map((x, j) => K(x, ez.knoten[i][j])))
+            e.lager = e.lager.map((l, i) => l.map((x, j) => x === null ? null : K(x, ez.lager[i][j] ?? 0.0)))
+            e.stab = e.stab.map((st, i) => st.map((x, j) => K(x, ez.stab[i][j])))
+            e.Vx = K(e.Vx, ez.Vx); e.Vz = K(e.Vz, ez.Vz)
+        }
+    }
+    mm_anteile = { x: ax, z: az }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function mm_komponente(e: TMMErgebnis, fak: number): TMMAnteile {
+    //-----------------------------------------------------------------------------------------------------------
+    // Werte einer Richtung (x oder z): Anteile je Eigenform q_n · fak, dann SRSS bzw. CQC je Größe
     const nst = nelem_Balken
     const formen = e.formen.filter((f) => f.q !== 0.0)
     const nf = formen.length
     const rho = e.rho ? formen.map((fi) => formen.map((fj) => e.rho![fi.n][fj.n])) : null
     R_internal = new Array(neq).fill(0.0)
-    // Verschiebungen, Stockwerke und θ aus den Eigenformen selbst; bei 0,1 < θ_max ≤ 0,2 alle Größen E × 1/(1 − θ_max)
-    // Kräfte je Eigenform K φ_n q_n (= ω² M φ_n q_n, Trägheitskräfte) für die Geschossquerkraft V_tot
-    const Kphi = (phi: number[]) => Array.from({ length: neq }, (_, i) => { let s = 0.0; const z = stm[i]; for (let j = 0; j < neq; j++) s += z[j] * phi[j]; return s })
-    e.verschiebung = verschiebung_rechnen(vs_knoten(), formen.map((f) => vs_ux(eigenform_dyn[f.n], f.q)), (w) => ueberlagern(w, rho),
-        formen.map((f) => vs_ux(Kphi(eigenform_dyn[f.n]), f.q)), vs_gewicht(),
-        { T: formen.map((f) => f.T), Sd: formen.map((f) => f.Sd), T1: e.formen.reduce((b, f) => f.meff > b.meff ? f : b, e.formen[0]).T })
-    const fak = e.verschiebung.faktor
-    // Anteile je Eigenform
     const FLm: number[][][] = [], RLm: number[][][] = [], Vxm: number[] = [], Vzm: number[] = []
     for (const f of formen) {
         const FL = form_stabendgroessen(eigenform_dyn[f.n])
@@ -4076,7 +4105,7 @@ function as_multimodal_formen() {
     e.lager = Array.from({ length: nnodes }, (_, i) => [0, 1, 2].map((j) => zv_gelagert(i, j) ? E((k) => RLm[k][i][j]) : null))
     e.stab = Array.from({ length: nst }, (_, ie) => [0, 1, 2, 3, 4, 5].map((c) => el[ie].isActive ? E((k) => FLm[k][ie][c]) : 0.0))
     e.Vx = E((k) => Vxm[k]); e.Vz = E((k) => Vzm[k])
-    mm_anteile = { FLm, nf, rho }
+    return { FLm, nf, rho }
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -4116,18 +4145,25 @@ function vs_ux(d: number[], faktor: number): number[] {
 function as_multimodal_huelle(statik: TZVStatik | null) {
     //-----------------------------------------------------------------------------------------------------------
     // Antwortspektrum Schritt 3, nach der Statik: Schnittgrößen entlang der Stäbe an den Stellen der Hüllkurve.
-    // Anteil je Eigenform linear zwischen den Stabenden (wie beim Zeitverlauf). Der Grundzustand wird nur
-    // mitgegeben (max/min = stat ± E).
+    // Anteil je Eigenform linear zwischen den Stabenden (wie beim Zeitverlauf); mit Vertikalkomponente je Stelle
+    // die Richtungen kombiniert. Der Grundzustand wird nur mitgegeben (max/min = stat ± E).
     const e = mm_erg
     const a = mm_anteile
     if (!e || e.fehler || !a) return
     e.statik = statik
-    const { FLm, nf, rho } = a
-    const v = new Array(nf).fill(0.0)
-    const E = (wert: (k: number) => number) => { for (let k = 0; k < nf; k++) v[k] = wert(k); return ueberlagern(v, rho) }
+    const E_an = (an: TMMAnteile) => {
+        const v = new Array(an.nf).fill(0.0)
+        return (ie: number, xi_: number, c: number) => {
+            for (let k = 0; k < an.nf; k++) v[k] = (1.0 - xi_) * an.FLm[k][ie][c] + xi_ * an.FLm[k][ie][c + 3]
+            return ueberlagern(v, an.rho)
+        }
+    }
+    const Ex = E_an(a.x), Ez = a.z ? E_an(a.z) : null
+    const art = antwortspektrum.modal_kombination
     e.huelle = []
+    const hx: TMMHuelle[] = [], hz: TMMHuelle[] = []
     for (let ie = 0; ie < nelem_Balken; ie++) {
-        if (!el[ie].isActive) { e.huelle.push({ x: [], E: [], stat: null }); continue }
+        if (!el[ie].isActive) { e.huelle.push({ x: [], E: [], stat: null }); hx.push({ x: [], E: [], stat: null }); hz.push({ x: [], E: [], stat: null }); continue }
         const sl = el[ie].sl
         let xs: number[], stat: number[][] | null = null
         if (statik) {
@@ -4138,12 +4174,15 @@ function as_multimodal_huelle(statik: TZVStatik | null) {
             const n = Math.max(1, el[ie].nTeilungen - 1)
             xs = Array.from({ length: n + 1 }, (_, k) => sl * k / n)
         }
-        const werte = xs.map((x) => {
-            const xi_ = sl > 0.0 ? Math.min(Math.max(x / sl, 0.0), 1.0) : 0.0
-            return [0, 1, 2].map((c) => E((k) => (1.0 - xi_) * FLm[k][ie][c] + xi_ * FLm[k][ie][c + 3]))
-        })
-        e.huelle.push({ x: xs, E: werte, stat: stat })
+        const xi = xs.map((x) => sl > 0.0 ? Math.min(Math.max(x / sl, 0.0), 1.0) : 0.0)
+        const wx = xi.map((t) => [0, 1, 2].map((c) => Ex(ie, t, c)))
+        if (Ez) {
+            const wz = xi.map((t) => [0, 1, 2].map((c) => Ez(ie, t, c)))
+            hx.push({ x: xs, E: wx, stat }); hz.push({ x: xs, E: wz, stat })
+            e.huelle.push({ x: xs, E: wx.map((w, p) => w.map((x, c) => richtungen_kombinieren(x, wz[p][c], art))), stat })
+        } else e.huelle.push({ x: xs, E: wx, stat })
     }
+    if (Ez && e.ex && e.z) { e.ex.huelle = hx; e.z.huelle = hz }
 }
 
 //---------------------------------------------------------------------------------------------------------------
