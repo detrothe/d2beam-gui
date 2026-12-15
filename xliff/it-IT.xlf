@@ -6204,6 +6204,10 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Wertetabelle aus der GFZ-Abfrage (Standortspektrum)</source>
   <target>Tabella dei valori dall’interrogazione GFZ (spettro del sito)</target>
 </trans-unit>
+<trans-unit id="s7955f860ed0fa126">
+  <source>Eigenwerte und Antwortspektrum mit dem System am Ende des Bauablaufs: ausgebaute Stäbe und entfernte Lager fehlen, Lager mit Bauphase sind sonst starr</source>
+  <target>Autovalori e spettro di risposta con il sistema alla fine della sequenza costruttiva: le aste smontate e i vincoli rimossi mancano, i vincoli con fase costruttiva sono altrimenti rigidi</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

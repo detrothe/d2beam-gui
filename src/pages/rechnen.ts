@@ -168,6 +168,7 @@ export function set_stadyn(wert: number) { stadyn = wert; };
 // statisch + Erdbeben: zweiter Durchlauf, nachdem der erste die Lasten des Lastfalls E geändert hat
 let erdbeben_wiederholung = false
 let erdbeben_meldung_vorlauf = ''
+let erdbeben_endsystem_text = ''        // Hinweis: Eigenwerte am Endsystem des Bauablaufs
 export let System = 0;             // Stabwerk = 0, Fachwerk = 1
 export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear
 export let matprop_zv = 0;
@@ -3602,7 +3603,7 @@ function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTML
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function zv_endsystem(zst: TBauZustand) {
+function zv_endsystem(zst: TBauZustand): number[] {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 6b: Eigenformen und Zeitverlauf mit dem System am Ende der Kette des Ausgangszustands. Stäbe nach ihrem
     // Status, Lager mit Bauphase gesetzt (starr) bzw. nicht da, Gelenke mit Bauphase geschlossen (steife Feder wie in
@@ -3638,6 +3639,66 @@ function zv_endsystem(zst: TBauZustand) {
         for (let j = 0; j < lm.length; j++) if (lm[j] >= 0) lm[j] = neu[lm[j]]
     }
     neq = n_neu
+    return neu          // alte Gleichung -> neue (-1 = weggefallen)
+}
+
+//---------------------------------------------------------------------------------------------------------------
+type TErdbebenSicherung = { neu: number[], neq: number, L: number[][], lm: number[][], aktiv: boolean[] }
+
+//---------------------------------------------------------------------------------------------------------------
+function erdbeben_endsystem_setzen(): TErdbebenSicherung | null {
+    //-----------------------------------------------------------------------------------------------------------
+    // „statisch + Erdbeben“ mit Bauablauf: Eigenwerte, Ersatzkräfte und multimodales Verfahren mit dem System am Ende
+    // des Bauablaufs (nach allen Bauphasen B1 … Bn). Stäbe, die ausgebaut werden, fehlen; Lager mit Bauphase sind
+    // gesetzt (starr) oder fehlen; Gelenke mit Bauphase haben schon den Endzustand (bau_gelenk_anfang(false)).
+    // Wie zv_endsystem beim Zeitverlauf, aber vor der Statik: die Nummerierung wird gesichert und danach wieder
+    // hergestellt (erdbeben_endsystem_zurueck). null = kein Bauablauf, nichts zu ändern.
+    if (!hat_bauphasen(nkombinationen)) return null
+    const nst = Math.min(nelem_Balken, bau_ein_el.length)
+    const imEnde = (ein: number, aus: number) => {
+        let aktiv = ein < 0
+        for (let k = 0; k < nbau_r; k++) {
+            if (ein === k) aktiv = true
+            if (aus === k) aktiv = false
+        }
+        return aktiv
+    }
+    const stab: number[] = []
+    for (let ie = 0; ie < nst; ie++) stab.push(el[ie].isActive && !imEnde(bau_ein_el[ie], bau_aus_el[ie]) ? 2 : 0)
+    const lager = new Map<number, boolean>()
+    for (let n = 0; n < nnodesTotal; n++) {
+        const ein = bau_lager_ein[n] ?? -1, aus = bau_lager_aus[n] ?? -1
+        if ((ein >= 0 || aus >= 0) && node[n].spring_index >= 0) lager.set(n, imEnde(ein, aus))
+    }
+    if (!stab.some((s) => s !== 0) && lager.size === 0) return null
+    const sich: TErdbebenSicherung = {
+        neu: [], neq: neq,
+        L: node.slice(0, nnodesTotal).map((k) => k.L.slice()),
+        lm: el.map((e: any) => (e.lm as number[]).slice()),
+        aktiv: el.map((e: any) => e.isActive as boolean),
+    }
+    zv_lager_weg = new Set<number>()
+    sich.neu = zv_endsystem({ stab, lager, gelenk: new Map(), ausgang: -1, gestaffelt: false })
+    return sich
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function erdbeben_endsystem_zurueck(sich: TErdbebenSicherung) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Nummerierung und Elementzustand für die Statik wiederherstellen; Eigenformen, Massenmatrix für den Ausdruck und
+    // Einflussvektoren auf die volle Nummerierung erweitern (weggefallene Gleichungen = 0)
+    const { neu } = sich
+    const voll = (v: number[]) => Array.from({ length: sich.neq }, (_, i) => neu[i] >= 0 ? v[neu[i]] ?? 0.0 : 0.0)
+    eigenform_dyn = eigenform_dyn.map(voll)
+    dyn_Mr = { ...dyn_Mr, x: voll(dyn_Mr.x), z: voll(dyn_Mr.z), rx: voll(dyn_Mr.rx), rz: voll(dyn_Mr.rz) }
+    if (print_mass.length > 0) {
+        const pm = print_mass
+        print_mass = Array.from({ length: sich.neq }, (_, i) =>
+            Array.from({ length: sich.neq }, (_, j) => neu[i] >= 0 && neu[j] >= 0 ? pm[neu[i]][neu[j]] ?? 0.0 : 0.0))
+    }
+    for (let n = 0; n < sich.L.length; n++) sich.L[n].forEach((v, j) => { node[n].L[j] = v })     // an Ort und Stelle
+    el.forEach((e: any, ie: number) => { sich.lm[ie].forEach((v, j) => { e.lm[j] = v }); e.isActive = sich.aktiv[ie] })
+    neq = sich.neq
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -4034,6 +4095,19 @@ async function erdbeben_vorab(stiff: number[][]): Promise<string | null> {
     // mit Lastfall E und die Anteile je Eigenform des multimodalen Verfahrens.
     // Rückgabe: Meldung zum Lastfall E; null = die Lasten des Lastfalls E haben sich geändert, rechnen() rechnet
     // noch einmal (die Eingabe ist schon gelesen).
+    erdbeben_endsystem_text = ''
+    const sich = erdbeben_endsystem_setzen()
+    try {
+        if (sich) erdbeben_endsystem_text = msg('Eigenwerte und Antwortspektrum mit dem System am Ende des Bauablaufs: ausgebaute Stäbe und entfernte Lager fehlen, Lager mit Bauphase sind sonst starr')
+        return await erdbeben_vorab_rechnen(stiff)
+    } finally {
+        if (sich) erdbeben_endsystem_zurueck(sich)
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+async function erdbeben_vorab_rechnen(stiff: number[][]): Promise<string | null> {
+    //-----------------------------------------------------------------------------------------------------------
     const mass_matrix = Array.from(Array(neq), () => new Array(neq).fill(0.0));
     dyn_eigenwert(stiff, mass_matrix);
     dyn_modal_rechnen(mass_matrix);
@@ -4075,6 +4149,7 @@ async function erdbeben_nachlauf(newDiv: HTMLDivElement, meldung: string) {
     //-----------------------------------------------------------------------------------------------------------
     // Berechnungsart „statisch + Erdbeben“, nach der Statik: Ausgabe der Eigenwerte, des Ersatzkraftverfahrens
     // und des multimodalen Verfahrens mit dem Grundzustand (nur bei Th. I. O. linear)
+    if (erdbeben_endsystem_text) write(erdbeben_endsystem_text)
     dyn_ausgabe(newDiv)
 
     if (ersatz_erg) {

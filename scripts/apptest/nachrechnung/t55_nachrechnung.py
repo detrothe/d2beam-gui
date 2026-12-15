@@ -157,7 +157,8 @@ for n in range(nf):
     V.append(f[0][0 + 1] * 0 + (-(f[0][1]) - f[1][1]))       # Fußschub: Querkräfte der Stützen am Fuß
     Mfuss.append(f[0][2])
     qn.append(q_n)
-def cqc(werte):
+def cqc(werte, om=om):
+    nf = len(werte)
     s = 0.0
     for i in range(nf):
         for j in range(nf):
@@ -166,3 +167,25 @@ def cqc(werte):
             s += werte[i] * rho * werte[j]
     return math.sqrt(s)
 print(f"Fußschub E(ΣA_x) = {cqc(V):.6f} kN, M_Fuß Stütze 1 = {cqc(Mfuss):.6f} kNm")
+
+print("\n=== t55d: Lager in x an C erst in B2 gesetzt (Endsystem: u_C = 0) ===")
+# Einflussvektor der Bodenbewegung: b = M_ff r_f + M_fs 1 (das Lager an C bewegt sich mit dem Boden)
+K, M = rahmen(False)
+frei = [0, 1, 2, 4, 5]
+Kf = K[np.ix_(frei, frei)]; Mf = M[np.ix_(frei, frei)]
+r = r_x(6); b = (M @ r)[frei]; rf = r[frei]
+om, phi = eigen(Kf, Mf)
+eff = []
+for n in range(len(om)):
+    p = phi[:, n]; mn = p @ Mf @ p; Lx = p @ b
+    eff.append(Lx * Lx / mn)
+    if n < 3: print(f"n={n + 1} f={om[n] / 2 / math.pi:.5f} Hz T={2 * math.pi / om[n]:.7f} s M*x={Lx * Lx / mn:.5f} t")
+n1 = int(np.argmax(eff)); T1 = 2 * math.pi / om[n1]; m = rf @ b
+print(f"T1 = {T1:.7f} s (Eigenform {n1 + 1}), Sd = {sd_din4149(T1):.6f}, m = {m:.4f} t, Fb = F_B = {sd_din4149(T1) * m:.6f} kN")
+V = []
+for n in range(3):                                    # wie die App mit dyn_neigv = 3 Eigenformen
+    p = phi[:, n]; mn = p @ Mf @ p; G = (p @ b) / mn
+    q_n = G * sd_din4149(2 * math.pi / om[n]) / om[n] ** 2
+    u = np.zeros(6); u[frei] = p * q_n
+    V.append((K @ u)[0])                              # Fußschub = Ersatzkraft am einzigen freien x-Freiheitsgrad (B)
+print(f"multimodal (CQC, 3 Eigenformen): Fußschub E(ΣA_x) = {cqc(V, om[:3]):.6f} kN")

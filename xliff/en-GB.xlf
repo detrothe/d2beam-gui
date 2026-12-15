@@ -6204,6 +6204,10 @@ The file is saved in the default download folder</target>
   <source>Wertetabelle aus der GFZ-Abfrage (Standortspektrum)</source>
   <target>Table of values from the GFZ query (site spectrum)</target>
 </trans-unit>
+<trans-unit id="s7955f860ed0fa126">
+  <source>Eigenwerte und Antwortspektrum mit dem System am Ende des Bauablaufs: ausgebaute Stäbe und entfernte Lager fehlen, Lager mit Bauphase sind sonst starr</source>
+  <target>Eigenvalues and response spectrum with the system at the end of the construction sequence: removed members and removed supports are omitted, supports with a construction phase are otherwise rigid</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -2395,6 +2395,29 @@ for _text, _soll, _tol, _f in (
         ('Hinweis: Grundzustand mit Bauablauf nicht möglich (gerechnet ohne)', 1.0, 0.0, lambda z: float(any(_GZ in r for r in z)))):
     PRUEFUNGEN.append((_E, _text, _soll, _tol, _f))
 
+# t55b–d: Eigenwerte bei „statisch + Erdbeben“ am System am Ende des Bauablaufs (V3.7.9), nachrechnung/t55_nachrechnung.py
+_HE = 'Eigenwerte und Antwortspektrum mit dem System am Ende des Bauablaufs'
+for _m, _text, _soll, _tol, _f in (
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'Verband ausgebaut: T_1 wie t55a [s] (bis V3.7.8 0,225)', 0.2522808, 2e-6, lambda z: mm(z, 'MMF', '1', 0)),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'F_b wie t55a [kN] (bis V3.7.8 15,98)', 14.2698, 0.006, lambda z: ek_wert(z, 'Fb')),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'Lastfall E an Knoten 2 [kN]', 7.134907, 1e-4, lambda z: lfe(z, 'LFE1K', '1', '3')),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'multimodal: Fußschub wie t55a [kN]', 14.186597, 1e-4, lambda z: mm(z, 'MMV', None, 0)),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'multimodal: Verband (Stab 4) ohne Anteil', 0.0, 1e-9, lambda z: abs(mm(z, 'MMS', '4', 0))),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'K1 − K2: Ax Lager 4 = 2 · F_b/2 (Rahmen ohne Verband) [kN]', 14.2698, 0.011,
+         lambda z: wert(z, 'Lagerreaktionen', '4', 1, '## Kombination 3') - wert(z, 'Lagerreaktionen', '4', 1, '## Kombination 4')),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'Eigenform 1 an Knoten 2 wie t55a (ψu)', 0.235, 0.001, lambda z: eigenform_wert(z, 1, '2', 1)),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'Hinweis Endsystem', 1.0, 0.0, lambda z: float(any(_HE in r for r in z))),
+        ('t55c_erdbeben_bau_lager_entfernt', 'Hilfslager entfernt: T_1 wie t55a [s]', 0.2522808, 2e-6, lambda z: mm(z, 'MMF', '1', 0)),
+        ('t55c_erdbeben_bau_lager_entfernt', 'F_b wie t55a [kN]', 14.2698, 0.006, lambda z: ek_wert(z, 'Fb')),
+        ('t55c_erdbeben_bau_lager_entfernt', 'multimodal: Fußschub wie t55a [kN]', 14.186597, 1e-4, lambda z: mm(z, 'MMV', None, 0)),
+        ('t55d_erdbeben_bau_lager_gesetzt', 'Lager in x an C gesetzt: T_1 = Eigenform 3 [s]', 0.0197060, 2e-6, lambda z: mm(z, 'MMF', '3', 0)),
+        ('t55d_erdbeben_bau_lager_gesetzt', 'm = Masse am freien Knoten B in x [t]', 9.0, 1e-4,
+         lambda z: next((zahl(re.findall(r'· ([-\d.,]+) ·', r)[0]) for r in ek_abschnitt(z) if r.startswith('## Fb')), float('nan'))),
+        ('t55d_erdbeben_bau_lager_gesetzt', 'F_b = S_d(T_1) · 9 t [kN]', 5.728248, 0.002, lambda z: ek_wert(z, 'Fb')),
+        ('t55d_erdbeben_bau_lager_gesetzt', 'Lastfall E: nur Knoten 2 [kN]', 5.728248, 1e-4, lambda z: lfe(z, 'LFE1K', '1', '3')),
+        ('t55d_erdbeben_bau_lager_gesetzt', 'multimodal (CQC, 3 Eigenformen): Fußschub [kN]', 5.702341, 1e-4, lambda z: mm(z, 'MMV', None, 0))):
+    PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

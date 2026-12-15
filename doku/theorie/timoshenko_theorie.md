@@ -4492,9 +4492,9 @@ bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden nachgerechnet (
   Grundzustand, das multimodale Verfahren liefert nur $\pm E$.
 - Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie jeder andere Lastfall in Kombinationen ab dem Ende
   einer Bauphase, z. B. „Ende von B2 $+$ E“ und „Ende von B2 $-$ E“ (Faktor $-1$); die Umhüllende über beide
-  Kombinationen gibt die Grenzwerte (App-Test `t55a`). Die Eigenwerte rechnet d2beam mit den Gelenken im Zustand am
-  Ende des Bauablaufs. Stäbe, die im Bauablauf ausgebaut werden, und Lager, die gesetzt oder entfernt werden, gehen
-  in die Eigenwerte noch wie in der Eingabe ein.
+  Kombinationen gibt die Grenzwerte (App-Test `t55a`). Eigenwerte, Ersatzkräfte und multimodales Verfahren rechnen
+  mit dem System am Ende des Bauablaufs: Stäbe, die ausgebaut werden (z. B. ein Montageverband), fehlen; Lager mit
+  Bauphase sind gesetzt (dann starr) oder fehlen; Gelenke haben ihren Endzustand (App-Tests `t55b` bis `t55d`).
 
 # Anhang A: Nachrechnung mit SymPy {-}
 

@@ -1877,5 +1877,35 @@ m.d["antwortspektrum"] = as_modal("DIN4149", {"zone": "1", "untergrund": "A-R", 
                                   {"aktiv": True, "lf": 3}, grund_art="kombination", grund_nr=3)
 m.d["apptest"] = {"lastfall_e": True, "multimodal": True}
 m.save("t55a_erdbeben_bauablauf_umhuellende.d2beam")
+# t55b–d: wie t55a, Eigenwerte am System am Ende des Bauablaufs (V3.7.9):
+#   b) Montageverband A–C (Fachwerkstab 4) in B1, in B2 ausgebaut: Eigenwerte, F_b und multimodal wie t55a
+#      (bis V3.7.8 mit Verband: T_1 = 0,225 s, F_b = 15,98 kN)
+#   c) Hilfslager in x an C (Knoten 3) in B1, in B2 entfernt: wie t55a
+#   d) Lager in x an C erst in B2 gesetzt: im Endsystem starr, Eigenwerte und F_b aus nachrechnung/t55_nachrechnung.py
+for _name, _verband, _lager in (("t55b_erdbeben_bau_verband_ausgebaut", True, None),
+                                ("t55c_erdbeben_bau_lager_entfernt", False, "aus"),
+                                ("t55d_erdbeben_bau_lager_gesetzt", False, "ein")):
+    m = M(_name[:4], nlf=3, kombis=[["B1 Rohbau", "1", "", ""], ["B2 Ausbau", "", "1", ""], ["G + E", "", "", "1"],
+                                    ["G - E", "", "", "-1"], ["G", "", "", ""]])
+    m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 3; m.d["eig_solver"] = "0"
+    m.d["loadcases"] = [["G1 Rohbau", "G", "", "", "", "", "true", ""], ["G2 Ausbau", "G", "", "", "", "", "true", ""],
+                        ["E Ersatzkraft x", "AE", "", "", "", "", "false", ""]]
+    A = m.knoten(0, 0); B = m.knoten(0, -4); C = m.knoten(6, -4); D = m.knoten(6, 0)
+    m.stab(A, B); m.stab(D, C); r = m.stab(B, C, gelenk=(0, 0, 1, 0, 0, 1))
+    if _verband:
+        qs(m, "fw", 30000, 1.0, 10.0)
+        v = m.stab(A, C); v["stabTyp"] = 1; v["name_querschnitt"] = "fw"
+    m.lager(A, (1, 1, 1)); m.lager(D, (1, 1, 1))
+    if _lager: m.lager(C, (1, 0, 0))
+    m.streckenlast(r, 1, 0, 20.0, 20.0); m.streckenlast(r, 2, 0, 10.0, 10.0)
+    b1 = bau(knl()); b2 = bau(knl(ausgang=1), gelenk_zu="3", aus="4" if _verband else "")
+    if _lager == "aus": b2["lager_aus"] = "3"
+    if _lager == "ein": b2["lager_ein"] = "3"
+    m.d["kombination_nl"] = [b1, b2, knl(ausgang=2), knl(ausgang=2), knl(ausgang=2)]
+    m.d["umhuellende"] = [["Erdbeben", "1; 2"]]
+    m.d["antwortspektrum"] = as_modal("DIN4149", {"zone": "1", "untergrund": "A-R", "gamma_I": "1.0", "q": "1.0"},
+                                      {"aktiv": True, "lf": 3}, grund_art="keiner")
+    m.d["apptest"] = {"lastfall_e": True, "multimodal": True}
+    m.save(_name + ".d2beam")
 
 print("Modelle geschrieben")

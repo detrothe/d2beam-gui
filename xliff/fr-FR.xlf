@@ -6204,6 +6204,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Wertetabelle aus der GFZ-Abfrage (Standortspektrum)</source>
   <target>Tableau de valeurs de la requête GFZ (spectre du site)</target>
 </trans-unit>
+<trans-unit id="s7955f860ed0fa126">
+  <source>Eigenwerte und Antwortspektrum mit dem System am Ende des Bauablaufs: ausgebaute Stäbe und entfernte Lager fehlen, Lager mit Bauphase sind sonst starr</source>
+  <target>Valeurs propres et spectre de réponse avec le système à la fin du phasage : les barres démontées et les appuis retirés sont omis, les appuis avec phase de construction sont sinon rigides</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
