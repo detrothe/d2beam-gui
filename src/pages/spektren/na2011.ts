@@ -8,7 +8,7 @@
 // Ersatzkraftverfahren nach EN 1998-1, 4.3.3.2 (der NA ändert dort nichts): T_1 ≤ min(4 T_C; 2,0 s).
 
 import { msg } from '@lit/localize';
-import { sd_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
+import { sd_vier_aeste, se_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
 
 const AGR: Record<string, number> = { '1': 0.4, '2': 0.6, '3': 0.8 };                      // Tabelle NA.3, m/s²
 
@@ -52,6 +52,12 @@ export const na2011: TSpektrum = {
     sd(T: number, p: TWerte, r: TRichtung): number {
         const w = werte(p, r);
         return sd_vier_aeste(T, w.a, w.S, w.TB, w.TC, w.TD, w.q, BETA0, 1.0, 0.0);
+    },
+    se(T: number, p: TWerte, r: TRichtung): number {
+        // elastisch: T_B nach Tabelle NA.4 (0,05 s für R, 0,1 s für T und S), vertikal 0,05 s (NA.3.2)
+        const w = werte(p, r);
+        const TB = r === 'v' ? 0.05 : (p.untergrund ?? '').endsWith('R') ? 0.05 : 0.1;
+        return se_vier_aeste(T, w.a, w.S, TB, w.TC, w.TD, r === 'v' ? 3.0 : BETA0);
     },
     kennwerte(p: TWerte, r: TRichtung): TKennwert[] {
         const w = werte(p, r);

@@ -3,7 +3,7 @@
 //   Tabelle 5 (vertikal, a_g · 0,7 nach 5.4.1 (4)), β0 = 2,5, keine Untergrenze.
 
 import { msg } from '@lit/localize';
-import { sd_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
+import { sd_vier_aeste, se_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
 
 const AG: Record<string, number> = { '1': 0.4, '2': 0.6, '3': 0.8 };                       // Tabelle 2, m/s²
 
@@ -50,6 +50,10 @@ export const din4149: TSpektrum = {
     sd(T: number, p: TWerte, r: TRichtung): number {
         const w = werte(p, r);
         return sd_vier_aeste(T, w.ag * w.gI, w.S, w.TB, w.TC, w.TD, w.q, BETA0, 1.0, 0.0);
+    },
+    se(T: number, p: TWerte, r: TRichtung): number {
+        const w = werte(p, r);
+        return se_vier_aeste(T, w.ag * w.gI, w.S, w.TB, w.TC, w.TD, BETA0);
     },
     kennwerte(p: TWerte, r: TRichtung): TKennwert[] {
         const w = werte(p, r);

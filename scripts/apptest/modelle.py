@@ -1918,7 +1918,7 @@ for _name, _verband, _lager in (("t55b_erdbeben_bau_verband_ausgebaut", True, No
 #   a) CQC und Ersatzkraft (linear, T_1 aus Eigenform 1), Ebenen automatisch, q_d = q = 1,5, ν = 0,5, α = 0,005.
 #      multimodal: d_e = 4,332882 / 13,123034 mm; d_r = 6,499323 / 13,307350 mm (je Eigenform gebildet, nicht
 #      1,5 · (13,12 − 4,33) = 13,18); Ersatzkraft: d_e = 5,244764 / 15,734292 mm, d_r = 7,867146 / 15,734292 mm.
-#   b) SRSS, Ebene nur „-6“ (Fußpunkt kommt dazu), q_d = 3, ν = 1: d_r = 39,371545 mm, d_r ν / h = 0,0065619 > 0,005
+#   b) SRSS, Ebene nur „-6“ (Fußpunkt kommt dazu), q_d = 3 (Grenze elastisches Spektrum aus, sie gäbe 1,5 d_e), ν = 1: d_r = 39,371545 mm, d_r ν / h = 0,0065619 > 0,005
 #   ν ohne Eingabe nach Norm (V3.7.14): a) NA:2011-01 legt keinen Wert fest, EN-Empfehlung 0,5 (γ_I = 1,0) mit Hinweis;
 #   c) NA:2023-11 (q = 2,0): ν = 0,4 und Hinweis, dass der Nachweis für Kategorie I bis III entfällt
 #   θ = P_tot d_r / (V_tot h) (V3.7.15): a) multimodal 0,0395639 / 0,0489460 (V_tot = 16,427386 / 9,062607 kN),
@@ -1926,18 +1926,29 @@ for _name, _verband, _lager in (("t55b_erdbeben_bau_verband_ausgebaut", True, No
 #   Faktor 1/(1 − θ_max) automatisch (V3.7.16): b) multimodal × 1,1363203 (E(ΣA_x) = 18,646332 kN, E(M_Fuß) = 68,553962);
 #   d) Ersatzkraft, Ebene -6, q_d = 3: θ = 0,1476563, Lastfall E F_i = 7,992021 × 1,1732356 = 9,376524 kN;
 #   e) wie d, Faktor im Dialog abgeschaltet: F_i = 7,992021 kN
+#   Begrenzungen EN 4.3.4 (V3.7.17): f) EN Typ 1, C, q = 6, Massen × 4: T_1 = 1,689 s, S_d = β a_g = 0,2,
+#      S_e/S_d = 5,106 < q: d_s auf den elastischen Wert begrenzt (multimodal Ebene 6: 100,609927 statt 118,213316 mm,
+#      Ersatzkraft 120,629573 statt 141,75 mm); h) wie f ohne Begrenzung; g) NA 2011 C-R, q = 1,5, Massen / 10:
+#      T_1 = 0,267 s < T_C = 0,3 s, q_d = 1 + 0,5 · 0,3/T_1 = 1,5616220 (Anhang B), Grenze 3-fach greift nicht
 for _name, _mm, _ersatz, _vs in (
         ("t56a_stockwerk_cqc_ersatzkraft", {}, {"aktiv": True, "verteilung": "linear"}, None),
-        ("t56b_stockwerk_srss_ebene", {"ueberlagerung": "SRSS"}, None, {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6"}),
+        ("t56b_stockwerk_srss_ebene", {"ueberlagerung": "SRSS"}, None, {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6", "elastisch": False}),
         ("t56c_stockwerk_na2023_nu", {}, None, None),
-        ("t56d_theta_faktor_ersatzkraft", {}, {"aktiv": True, "verteilung": "linear"}, {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6"}),
+        ("t56d_theta_faktor_ersatzkraft", {}, {"aktiv": True, "verteilung": "linear"}, {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6", "elastisch": False}),
         ("t56e_theta_faktor_aus", {}, {"aktiv": True, "verteilung": "linear"},
-         {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6", "theta_faktor": False})):
+         {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6", "elastisch": False, "theta_faktor": False}),
+        ("t56f_ds_elastisch_begrenzt", {}, {"aktiv": True, "verteilung": "linear"}, {"qd": "", "nu": "", "grenze": "0.005", "ebenen": ""}),
+        ("t56g_qd_anhang_b", {}, {"aktiv": True, "verteilung": "linear"}, {"qd": "", "nu": "", "grenze": "0.005", "ebenen": "", "qd_b": True}),
+        ("t56h_ds_ohne_begrenzung", {}, {"aktiv": True, "verteilung": "linear"},
+         {"qd": "", "nu": "", "grenze": "0.005", "ebenen": "", "elastisch": False})):
     m = M(_name[:4], nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
     a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); m.stab(a, c); m.stab(c, b); m.lager(a, (1, 1, 1))
-    knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)
+    _mf = 4.0 if _name[:4] in ("t56f", "t56h") else 0.1 if _name[:4] == "t56g" else 1.0
+    knotenmasse(m, c, 20.0 * _mf, 1.0e-6); knotenmasse(m, b, 10.0 * _mf, 1.0e-6)
     m.knotenlast(b, 1, 10.0, 0.0)
     m.d["antwortspektrum"] = (as_modal("NA2023", NA23, _ersatz, **_mm) if _name.startswith("t56c")
+                              else as_modal("EN1998_1", {"typ": "1", "baugrund": "C", "agR": "1.0", "gamma_I": "1.0", "q": "6", "beta": "0.2"},
+                                            _ersatz, **_mm) if _name[:4] in ("t56f", "t56h")
                               else as_modal("NA2011", NA_Z2_CR, _ersatz, **_mm))
     if _vs: m.d["antwortspektrum"]["verschiebung"] = _vs
     m.d["apptest"] = {"multimodal": True, "stockwerk": True, **({"lastfall_e": True} if _ersatz else {})}

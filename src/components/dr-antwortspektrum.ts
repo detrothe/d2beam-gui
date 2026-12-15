@@ -400,6 +400,18 @@ export class drAntwortspektrum extends LitElement {
             <span class="grau">${mit_index(msg('d_s = q_d · d_e; leer = Verhaltensbeiwert q des Spektrums'))}</span>
          </div>
          <div class="zeile">
+            <input type="checkbox" id="id_vs_qd_b" .checked=${e.vs_qd_b} ?disabled=${e.vs_qd.trim() !== ''}
+               @change=${(ev: Event) => this._setze({ vs_qd_b: (ev.target as HTMLInputElement).checked })} />
+            <label for="id_vs_qd_b">${mit_index(msg('q_d leer: bei T_1 < T_C nach Anhang B, q_d = 1 + (q − 1) · T_C/T_1'))}</label>
+            <span class="grau">${msg('Anmerkung zu EN 1998-1, 4.3.4; B.10 mit q_u = q')}</span>
+         </div>
+         <div class="zeile">
+            <input type="checkbox" id="id_vs_elastisch" .checked=${e.vs_elastisch}
+               @change=${(ev: Event) => this._setze({ vs_elastisch: (ev.target as HTMLInputElement).checked })} />
+            <label for="id_vs_elastisch">${mit_index(msg('d_s höchstens wie aus dem elastischen Spektrum'))}</label>
+            <span class="grau">${mit_index(msg('EN 1998-1, 4.3.4; mit Anhang B höchstens 3-fach (B.11)'))}</span>
+         </div>
+         <div class="zeile">
             <label for="id_vs_nu">ν</label>
             <input type="text" inputmode="decimal" id="id_vs_nu" style="width:5rem" .value=${e.vs_nu.replace('.', ',')}
                placeholder=${String(nu.nu).replace('.', ',')}

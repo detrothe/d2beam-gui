@@ -6476,6 +6476,42 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s322662328c477ada">
   <source>der Faktor 1/(1 − θ) reicht nicht, Theorie II. Ordnung rechnen bzw. Tragwerk steifer machen</source><target>le facteur 1/(1 − θ) ne suffit pas ; calculer au second ordre ou rigidifier la structure</target>
 </trans-unit>
+<trans-unit id="s3dfbe53d2d6441fc">
+  <source>q_d leer: bei T_1 &lt; T_C nach Anhang B, q_d = 1 + (q − 1) · T_C/T_1</source><target>q_d vide : pour T_1 &lt; T_C selon l'annexe B, q_d = 1 + (q − 1) · T_C/T_1</target>
+</trans-unit>
+<trans-unit id="s65ad8488c81fadb8">
+  <source>Anmerkung zu EN 1998-1, 4.3.4; B.10 mit q_u = q</source><target>Note de l'EN 1998-1, 4.3.4 ; B.10 avec q_u = q</target>
+</trans-unit>
+<trans-unit id="s14ab8299a42b1359">
+  <source>d_s höchstens wie aus dem elastischen Spektrum</source><target>d_s au plus comme avec le spectre élastique</target>
+</trans-unit>
+<trans-unit id="sd3cae6248639929d">
+  <source>EN 1998-1, 4.3.4; mit Anhang B höchstens 3-fach (B.11)</source><target>EN 1998-1, 4.3.4 ; avec l'annexe B au plus 3 fois (B.11)</target>
+</trans-unit>
+<trans-unit id="sb147a620b7542530">
+  <source>Hinweis: q_d nach Anhang B geht nur mit bekannter Kontrollperiode T_C und Grundperiode T_1; gerechnet mit q_d = q.</source><target>Remarque : q_d selon l'annexe B nécessite la période de coin T_C et la période fondamentale T_1 ; calculé avec q_d = q.</target>
+</trans-unit>
+<trans-unit id="s15f1fb1fac2296dc">
+  <source>Anhang B, B.10 mit q_u = q</source><target>annexe B, B.10 avec q_u = q</target>
+</trans-unit>
+<trans-unit id="sfe7a05841334d617">
+  <source>Hinweis: d_s wird nicht auf den Wert aus dem elastischen Spektrum begrenzt, weil das elastische Spektrum (z. B. bei einer Wertetabelle) oder die Periode nicht bekannt ist.</source><target>Remarque : d_s n'est pas limité à la valeur du spectre élastique, car le spectre élastique (p. ex. pour un tableau de valeurs) ou la période n'est pas connu.</target>
+</trans-unit>
+<trans-unit id="s7cc25c608286a6df">
+  <source>d_s braucht nicht größer zu sein als der Wert aus dem elastischen Spektrum (EN 1998-1, 4.3.4): d_s,el = Überlagerung der Anteile d_e · S_e(T)/S_d(T) je Eigenform bzw. bei T_1 (Ersatzkraft)</source><target>d_s n'a pas besoin d'être supérieur à la valeur du spectre élastique (EN 1998-1, 4.3.4) : d_s,el = combinaison des contributions d_e · S_e(T)/S_d(T) par mode ou à T_1 (forces latérales)</target>
+</trans-unit>
+<trans-unit id="s8fc8e87e7f15e1fd">
+  <source>mit Anhang B: d_s höchstens 3 · d_s,el (EN 1998-1, Gl. B.11), d_s,el = Überlagerung der Anteile d_e · S_e(T)/S_d(T) je Eigenform bzw. bei T_1 (Ersatzkraft)</source><target>avec l'annexe B : d_s au plus 3 · d_s,el (EN 1998-1, éq. B.11), d_s,el = combinaison des contributions d_e · S_e(T)/S_d(T) par mode ou à T_1 (forces latérales)</target>
+</trans-unit>
+<trans-unit id="sf2fba228a1989e6f">
+  <source>Grenze aus dem elastischen Spektrum</source><target>Limite du spectre élastique</target>
+</trans-unit>
+<trans-unit id="s45cef3918f467084">
+  <source>auf den Wert aus dem elastischen Spektrum begrenzt (EN 1998-1, 4.3.4)</source><target>limité à la valeur du spectre élastique (EN 1998-1, 4.3.4)</target>
+</trans-unit>
+<trans-unit id="s4b9a889cf1e9c34d">
+  <source>auf 3 · d_s,el begrenzt (EN 1998-1, Gl. B.11)</source><target>limité à 3 · d_s,el (EN 1998-1, éq. B.11)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

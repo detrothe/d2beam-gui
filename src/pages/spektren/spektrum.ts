@@ -35,6 +35,8 @@ export interface TSpektrum {
     richtungen: TRichtung[];
     /** Bemessungsspektrum S_d(T) in m/s² */
     sd(T: number, p: TWerte, richtung: TRichtung): number;
+    /** elastisches Spektrum S_e(T) in m/s², 5 % Dämpfung (η = 1); für die Begrenzung von d_s (EN 4.3.4), undefined = nicht bekannt */
+    se?(T: number, p: TWerte, richtung: TRichtung): number;
     /** Kennwerte für Anzeige und Protokoll */
     kennwerte(p: TWerte, richtung: TRichtung): TKennwert[];
     /** Fehlermeldungen, leer = in Ordnung */
@@ -81,6 +83,17 @@ export function sd_vier_aeste(T: number, a: number, S: number, TB: number, TC: n
     if (T <= TC) return plateau;
     if (T <= TD) return Math.max(plateau * TC / T, untergrenze);
     return Math.max(plateau * TC * TD / (T * T), untergrenze);
+}
+
+/**
+ * Elastisches Spektrum EN 1998-1 (3.2)–(3.5), DIN 4149 (2)–(5), η = 1:
+ *   0 ≤ T ≤ T_B: a S [1 + T/T_B (β0 − 1)],  T_B ≤ T ≤ T_C: a S β0,  T_C ≤ T ≤ T_D: a S β0 T_C/T,  T_D ≤ T: a S β0 T_C T_D/T²
+ */
+export function se_vier_aeste(T: number, a: number, S: number, TB: number, TC: number, TD: number, beta0: number): number {
+    if (T <= TB) return a * S * (1.0 + (TB > 0 ? T / TB : 1) * (beta0 - 1.0));
+    if (T <= TC) return a * S * beta0;
+    if (T <= TD) return a * S * beta0 * TC / T;
+    return a * S * beta0 * TC * TD / (T * T);
 }
 
 /** Zeilen „T  S“ aus eingefügtem Text: Tabulator, Semikolon oder Leerzeichen trennen, Komma oder Punkt als Dezimalzeichen */

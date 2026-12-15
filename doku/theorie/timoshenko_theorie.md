@@ -4506,9 +4506,45 @@ $$
 mit $q_d = q$, wenn nichts anderes festgelegt ist. DIN 4149:2005, 6.3 (Gl. 33) und Anhang NA.D.6 des NA (Gl. NA.D.8
 bzw. NA.D.11) schreiben dasselbe mit $q$. Im Dialog Antwortspektrum gibst du $q_d$ an; leer heißt $q_d = q$ des
 gewählten Spektrums. Hat das Spektrum kein $q$ (Wertetabelle), nimmt d2beam $q_d = 1$ an und weist darauf hin.
-Zwei Einschränkungen der EN begrenzt d2beam nicht: $d_s$ braucht nicht größer zu sein als der Wert aus dem
-elastischen Spektrum, und bei Grundperioden unter $T_C$ ist $q_d$ im Allgemeinen größer als $q$ (EN 1998-1, 4.3.4,
-Anmerkung, Bild B.2).
+
+**Begrenzung durch das elastische Spektrum.** Nach EN 1998-1, 4.3.4 braucht $d_s$ nicht größer zu sein als der Wert,
+der sich aus dem elastischen Spektrum ergibt. Im Plateau und im abfallenden Ast ist $S_e = q\,S_d$, die Grenze ist dann
+genau $q\,d_e$. Sie greift dort, wo das Bemessungsspektrum nicht einfach $S_e/q$ ist: unterhalb von $T_B$ und vor allem
+an der Untergrenze $\beta\,a_g$ bei langen Perioden. d2beam bildet je Eigenform bzw. beim Ersatzkraftverfahren bei
+$T_1$ das Verhältnis $S_e(T)/S_d(T)$ und überlagert die Anteile $d_e\,S_e/S_d$ genauso wie $d_e$:
+
+$$
+d_s = \min\big(q_d \cdot E(d_{e,j}),\; E(d_{e,j}\,S_e(T_j)/S_d(T_j))\big) .
+$$
+
+Das gilt für jede Ebene, jede Stockwerksverschiebung $d_r$ und das größte $d_s$ eines Knotens; begrenzte Werte sind in
+der Tabelle mit * markiert, die Spalte $d_{s,el}$ zeigt die Grenze. Das elastische Spektrum (5 % Dämpfung, $\eta = 1$)
+kennt d2beam für EN 1998-1, DIN 4149 und beide NA; beim NA:2011 mit $T_B = 0{,}05$ bzw. $0{,}1$ s aus Tabelle NA.4 (das
+Bemessungsspektrum hat $T_B = 0{,}01$ s). Bei einer Wertetabelle gibt es keine Grenze, d2beam weist darauf hin. Die
+Begrenzung ist im Dialog abschaltbar; sie gilt auch für ein eingegebenes $q_d$ (z. B. wird $q_d = 3$ bei $q = 1{,}5$ im
+abfallenden Ast auf $1{,}5\,d_e$ zurückgenommen).
+
+**$q_d$ nach Anhang B.** Die Anmerkung zu 4.3.4 sagt, dass $q_d$ im Allgemeinen größer als $q$ ist, wenn die
+Grundperiode kleiner als $T_C$ ist (Bild B.2). Anhang B (informativ) gibt dafür für den äquivalenten Einmassenschwinger
+Gl. (B.10): $d_t^* = d_{et}^*/q_u\,\big(1 + (q_u - 1)\,T_C/T^*\big)$. Mit $q_u = q$ und $d_e = d_{et}^*/q$ folgt
+
+$$
+q_d = 1 + (q - 1)\,\frac{T_C}{T_1} \quad (T_1 < T_C), \qquad q_d = q \quad (T_1 \ge T_C) .
+$$
+
+$q_u = q$ liegt auf der sicheren Seite: $q_d$ wächst mit $q_u$, und die tatsächliche Überfestigkeit macht $q_u$ eher
+kleiner als $q$. Diese Regel schaltest du im Dialog ein (nur bei leerem $q_d$). $T_1$ ist beim Ersatzkraftverfahren
+dessen Grundperiode, beim multimodalen Verfahren die Periode der Eigenform mit der größten effektiven Masse in $x$;
+$T_C$ kommt aus dem Spektrum. Statt der Grenze aus dem elastischen Spektrum gilt dann Gl. (B.11): $d_t^* \le 3\,d_{et}^*$,
+also $d_s \le 3\,E(d_{e,j}\,S_e/S_d)$, sonst höbe die Grenze die Vergrößerung wieder auf.
+
+**Beispiele (App-Tests `t56f` bis `t56h`).** Dieselbe Stütze mit vierfachen Massen (80 t und 40 t) und dem Spektrum der
+EN, Typ 1, Baugrund C, $a_g = 1{,}0$ m/s², $q = 6$: $T_1 = 1{,}689$ s, dort ist die Untergrenze $S_d = \beta\,a_g = 0{,}2$
+m/s² maßgebend, $S_e = 1{,}021$ m/s², also $S_e/S_d = 5{,}106 < q$. Die zweite Eigenform ($T = 0{,}328$ s, Plateau) hat
+$S_e/S_d = 6$. Am Kopf wird $d_s$ beim multimodalen Verfahren (CQC) von $6\cdot 19{,}702 = 118{,}213$ mm auf
+$100{,}610$ mm begrenzt, beim Ersatzkraftverfahren von $6\cdot 23{,}625 = 141{,}750$ mm auf $5{,}106\cdot 23{,}625 =
+120{,}630$ mm. Mit einem Zehntel der Massen und dem NA:2011 (C-R, $q = 1{,}5$, $T_C = 0{,}3$ s) wird $T_1 = 0{,}267$ s
+und nach Anhang B $q_d = 1 + 0{,}5\cdot 0{,}3/0{,}267 = 1{,}562$; die Grenze $3 \cdot 1{,}5\,d_e$ greift nicht.
 
 **Stockwerksverschiebung.** Für die Schadensbegrenzung (EN 1998-1, 4.4.3.2) zählt der Unterschied der Verschiebungen
 zwischen Ober- und Unterkante eines Geschosses, die Stockwerksverschiebung $d_r$. EN 1998-1, 4.4.2.2(2) bildet sie aus

@@ -6,7 +6,7 @@
 // Nationale Anhänge können abweichen (Deutschland: na2011.ts, sonst Wertetabelle).
 
 import { msg } from '@lit/localize';
-import { sd_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
+import { sd_vier_aeste, se_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
 
 const TAB: Record<string, Record<string, [number, number, number, number]>> = {
     '1': { A: [1.0, 0.15, 0.4, 2.0], B: [1.2, 0.15, 0.5, 2.0], C: [1.15, 0.20, 0.6, 2.0], D: [1.35, 0.20, 0.8, 2.0], E: [1.4, 0.15, 0.5, 2.0] },
@@ -49,6 +49,10 @@ export const en1998_1: TSpektrum = {
     sd(T: number, p: TWerte, r: TRichtung): number {
         const w = werte(p, r);
         return sd_vier_aeste(T, w.a, w.S, w.TB, w.TC, w.TD, w.q, BETA0, 2 / 3, w.beta * w.a);
+    },
+    se(T: number, p: TWerte, r: TRichtung): number {
+        const w = werte(p, r);           // EN (3.2)–(3.5), vertikal (3.8)–(3.11) mit 3,0
+        return se_vier_aeste(T, w.a, w.S, w.TB, w.TC, w.TD, r === 'v' ? 3.0 : BETA0);
     },
     kennwerte(p: TWerte, r: TRichtung): TKennwert[] {
         const w = werte(p, r);

@@ -4056,7 +4056,8 @@ function as_multimodal_formen() {
     // Kräfte je Eigenform K φ_n q_n (= ω² M φ_n q_n, Trägheitskräfte) für die Geschossquerkraft V_tot
     const Kphi = (phi: number[]) => Array.from({ length: neq }, (_, i) => { let s = 0.0; const z = stm[i]; for (let j = 0; j < neq; j++) s += z[j] * phi[j]; return s })
     e.verschiebung = verschiebung_rechnen(vs_knoten(), formen.map((f) => vs_ux(eigenform_dyn[f.n], f.q)), (w) => ueberlagern(w, rho),
-        formen.map((f) => vs_ux(Kphi(eigenform_dyn[f.n]), f.q)), vs_gewicht())
+        formen.map((f) => vs_ux(Kphi(eigenform_dyn[f.n]), f.q)), vs_gewicht(),
+        { T: formen.map((f) => f.T), Sd: formen.map((f) => f.Sd), T1: e.formen.reduce((b, f) => f.meff > b.meff ? f : b, e.formen[0]).T })
     const fak = e.verschiebung.faktor
     // Anteile je Eigenform
     const FLm: number[][][] = [], RLm: number[][][] = [], Vxm: number[] = [], Vzm: number[] = []
@@ -4198,7 +4199,8 @@ async function erdbeben_vorab_rechnen(stiff: number[][]): Promise<string | null>
             // θ aus den Ersatzkräften selbst; Lastfall E bekommt dann F · 1/(1 − θ_max) (lastfall_E_anlegen)
             const Fx = vs_ux(f, 1.0)          // vor gauss: f ist hier noch die Kraft, danach d_e
             ersatz_erg.verschiebung = gauss(neq, K, f) === 0
-                ? verschiebung_rechnen(vs_knoten(), [vs_ux(f, 1.0)], (v) => Math.abs(v[0]), [Fx], vs_gewicht())
+                ? verschiebung_rechnen(vs_knoten(), [vs_ux(f, 1.0)], (v) => Math.abs(v[0]), [Fx], vs_gewicht(),
+                    { T: [ersatz_erg.T1], Sd: [ersatz_erg.Sd], T1: ersatz_erg.T1 })
                 : null
             const r = await lastfall_E_anlegen(ersatz_erg)
             if (r.geaendert && !erdbeben_wiederholung) {

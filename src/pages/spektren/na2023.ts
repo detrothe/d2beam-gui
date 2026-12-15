@@ -14,7 +14,7 @@
 // T_D = 1,2 s. Ersatzkraftverfahren wie EN 1998-1, 4.3.3.2: T_1 ≤ min(4 T_C; 2,0 s).
 
 import { msg } from '@lit/localize';
-import { sd_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
+import { sd_vier_aeste, se_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
 
 const BETA0 = 2.5;
 
@@ -70,6 +70,10 @@ export const na2023: TSpektrum = {
         const w = werte(p, r);
         // horizontal Bemessungsspektrum (EN Gl. 3.13: 2/3), vertikal elastisch (Beginn bei a_vg)
         return sd_vier_aeste(T, w.a, w.S, w.TB, w.TC, w.TD, w.q, w.beta0, r === 'v' ? 1.0 : 2 / 3, 0.0);
+    },
+    se(T: number, p: TWerte, r: TRichtung): number {
+        const w = werte(p, r);           // T_B = 0,10 s (Tabelle NA.1)
+        return se_vier_aeste(T, w.a, w.S, w.TB, w.TC, w.TD, w.beta0);
     },
     kennwerte(p: TWerte, r: TRichtung): TKennwert[] {
         const w = werte(p, r);

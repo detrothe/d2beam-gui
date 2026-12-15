@@ -2,7 +2,10 @@
 // (EN 1998-1, 4.4.3.2), für das Ersatzkraftverfahren und das multimodale Verfahren in x.
 //
 //   d_e   Verschiebung aus der linearen Rechnung mit dem Bemessungsspektrum (Th. I. O., ohne Grundzustand)
-//   d_s = q_d · d_e,  q_d = q, wenn nichts anderes angegeben ist (EN 4.3.4(1)P mit Anmerkung)
+//   d_s = q_d · d_e,  q_d = q, wenn nichts anderes angegeben ist (EN 4.3.4(1)P mit Anmerkung); auf Wunsch bei
+//   T_1 < T_C q_d = 1 + (q − 1) T_C/T_1 (Anhang B, Gl. B.10 mit q_u = q). d_s braucht nicht größer zu sein als der
+//   Wert aus dem elastischen Spektrum (EN 4.3.4): d_s,el = Überlagerung der Anteile · S_e(T)/S_d(T) je Fall; mit
+//   Anhang B ist die Grenze 3 · d_s,el (Gl. B.11).
 //   d_r = Unterschied der mittleren Verschiebungen d_s an Ober- und Unterkante des Geschosses (EN 4.4.2.2(2))
 //   Nachweis d_r · ν ≤ α · h,  α = 0,005 / 0,0075 / 0,010 (EN 4.4.3.2(1) a, b, c), ν nach EN 4.4.3.2(2)
 //   θ = P_tot · d_r / (V_tot · h) (EN 4.4.2.2(2), DIN 4149 Gl. 39): ≤ 0,1 Th. II. O. entbehrlich, bis 0,2 Faktor
@@ -35,14 +38,18 @@ export interface TVsEbene {
     z: number;
     knoten: number[];                    // 0-basiert
     de: number;                          // mittlere Verschiebung d_e in x [m] (überlagert, ≥ 0)
-    ds: number;                          // q_d · d_e
+    ds: number;                          // q_d · d_e, ggf. begrenzt
+    ds_el: number;                       // Grenze el_faktor · d_s,el [m], NaN = keine
+    begrenzt: boolean;                   // ds = ds_el
 }
 
 export interface TVsGeschoss {
     unten: number;                       // Index der Ebene
     oben: number;
     h: number;                           // Geschosshöhe [m]
-    dr: number;                          // d_r = q_d · (Unterschied der mittleren d_e) [m]
+    dr: number;                          // d_r = q_d · (Unterschied der mittleren d_e) [m], ggf. begrenzt
+    dr_el: number;                       // Grenze aus dem elastischen Spektrum [m], NaN = keine
+    begrenzt: boolean;
     wert: number;                        // d_r · ν / h
     ok: boolean;
     P: number;                           // P_tot [kN]
@@ -53,6 +60,9 @@ export interface TVsGeschoss {
 export interface TVsErgebnis {
     qd: number;
     qd_text: string;                     // Herkunft von q_d
+    T1: number;                          // Grundperiode [s] (Ersatzkraft: T_1, multimodal: größte effektive Masse in x)
+    TC: number;                          // Kontrollperiode T_C des Spektrums [s], NaN = nicht bekannt
+    el_faktor: number;                   // Grenze d_s ≤ el_faktor · d_s,el: 1 (EN 4.3.4), 3 (Anhang B, B.11), 0 = keine
     nu: number;
     nu_text: string;                     // Herkunft von ν
     alpha: number;
@@ -110,20 +120,36 @@ const TOL = 1e-3;                        // Knoten gehören zu einer Ebene, wenn
  * kombi: Überlagerung der Anteile eines Werts über die Fälle (Ersatzkraft |v₀|, multimodal SRSS bzw. CQC).
  */
 export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi: (v: number[]) => number,
-    fx: number[][], gewicht: number[]): TVsErgebnis {
+    fx: number[][], gewicht: number[], spek: { T: number[]; Sd: number[]; T1: number }): TVsErgebnis {
     const a = antwortspektrum;
     const erg: TVsErgebnis = {
-        qd: NaN, qd_text: '', nu: NaN, nu_text: '', alpha: Number(a.vs_grenze), automatisch: a.vs_ebenen.trim() === '',
+        qd: NaN, qd_text: '', T1: spek.T1, TC: NaN, el_faktor: 0, nu: NaN, nu_text: '', alpha: Number(a.vs_grenze), automatisch: a.vs_ebenen.trim() === '',
         fuss_z: NaN, ebenen: [], geschosse: [], ds_max: 0.0, ds_max_knoten: -1, theta_max: NaN, faktor: 1.0, hinweise: [], fehler: '',
     };
 
     // q_d: Eingabe, sonst q des Spektrums (Wertetabelle ohne q: 1)
     const s = spektrum_gewaehlt();
-    const q_spektrum = s && s.parameter.some((p) => p.id === 'q') ? zahl_aus(spektrum_werte(s).q) : NaN;
+    const pw = s ? spektrum_werte(s) : {};
+    const q_spektrum = s && s.parameter.some((p) => p.id === 'q') ? zahl_aus(pw.q) : NaN;
+    const tc = s?.tc?.(pw);
+    erg.TC = tc !== undefined && tc > 0 ? tc : NaN;
+    let anhang_b = false;
     if (a.vs_qd.trim() !== '') {
         erg.qd = zahl_aus(a.vs_qd); erg.qd_text = msg('Eingabe');
     } else if (Number.isFinite(q_spektrum)) {
         erg.qd = q_spektrum; erg.qd_text = '= q';
+        if (a.vs_qd_b) {
+            const tt = ', T_1 = ' + myFormat(erg.T1, 3, 3) + ' s, T_C = ' + myFormat(erg.TC, 2, 3) + ' s';
+            if (!Number.isFinite(erg.TC) || !(erg.T1 > 0)) {
+                erg.hinweise.push(msg('Hinweis: q_d nach Anhang B geht nur mit bekannter Kontrollperiode T_C und Grundperiode T_1; gerechnet mit q_d = q.'));
+            } else if (erg.T1 < erg.TC && q_spektrum > 1.0) {
+                anhang_b = true;
+                erg.qd = 1.0 + (q_spektrum - 1.0) * erg.TC / erg.T1;
+                erg.qd_text = '= 1 + (q − 1) · T_C/T_1, ' + msg('Anhang B, B.10 mit q_u = q') + tt;
+            } else {
+                erg.qd_text = '= q, ' + (q_spektrum > 1.0 ? 'T_1 ≥ T_C' : 'q = 1') + tt;
+            }
+        }
     } else {
         erg.qd = 1.0; erg.qd_text = msg('Spektrum ohne q, angenommen');
         erg.hinweise.push(msg('Hinweis: das Spektrum hat keinen Verhaltensbeiwert q; q_d = 1 angenommen. Bei einem Bemessungsspektrum mit q > 1 gib q_d im Dialog an.'));
@@ -141,9 +167,22 @@ export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi:
     const v = new Array(nf).fill(0.0);
     const E = (wert: (f: number) => number) => { for (let f = 0; f < nf; f++) v[f] = wert(f); return kombi(v); };
 
+    // Grenze aus dem elastischen Spektrum: je Fall S_e(T)/S_d(T), mit Anhang B das Dreifache (B.11)
+    const r_el = spek.T.map((T, f) => s?.se && spek.Sd[f] > 0.0 && T > 0.0 ? s.se(T, pw, 'h') / spek.Sd[f] : NaN);
+    if (a.vs_elastisch) {
+        if (r_el.length > 0 && r_el.every((r) => Number.isFinite(r) && r > 0.0)) erg.el_faktor = anhang_b ? 3.0 : 1.0;
+        else erg.hinweise.push(msg('Hinweis: d_s wird nicht auf den Wert aus dem elastischen Spektrum begrenzt, weil das elastische Spektrum (z. B. bei einer Wertetabelle) oder die Periode nicht bekannt ist.'));
+    }
+    const ds_von = (w: (f: number) => number) => {
+        const d = erg.qd * E(w);
+        if (erg.el_faktor === 0) return { d, el: NaN, b: false };
+        const el = erg.el_faktor * E((f) => r_el[f] * w(f));
+        return el < d * (1.0 - 1e-12) ? { d: el, el, b: true } : { d, el, b: false };
+    };
+
     // größtes d_s eines Knotens (z. B. für Fugen, EN 4.4.2.7)
     knoten.forEach((_, k) => {
-        const d = erg.qd * E((f) => ux[f][k]);
+        const d = ds_von((f) => ux[f][k]).d;
         if (d > erg.ds_max) { erg.ds_max = d; erg.ds_max_knoten = k; }
     });
 
@@ -172,26 +211,28 @@ export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi:
             erg.hinweise.push(msg(str`Hinweis: auf der Ebene z = ${myFormat(z, 2, 3)} m liegt kein Knoten, sie wird übergangen`));
             continue;
         }
-        erg.ebenen.push({ z, knoten: im, de: 0.0, ds: 0.0 });
+        erg.ebenen.push({ z, knoten: im, de: 0.0, ds: 0.0, ds_el: NaN, begrenzt: false });
     }
     if (erg.ebenen.length < 2) { erg.fehler = msg('Stockwerksverschiebung: es gibt keine Geschossebene oberhalb des Fußpunkts'); return erg; }
 
     const mittel = (e: TVsEbene, f: number) => e.knoten.reduce((sum, k) => sum + ux[f][k], 0.0) / e.knoten.length;
     for (const e of erg.ebenen) {
         e.de = E((f) => mittel(e, f));
-        e.ds = erg.qd * e.de;
+        const w = ds_von((f) => mittel(e, f));
+        e.ds = w.d; e.ds_el = w.el; e.begrenzt = w.b;
     }
     for (let i = 1; i < erg.ebenen.length; i++) {
         const u = erg.ebenen[i - 1], o = erg.ebenen[i];
         const h = u.z - o.z;
-        const dr = erg.qd * E((f) => mittel(o, f) - mittel(u, f));
+        const wr = ds_von((f) => mittel(o, f) - mittel(u, f));
+        const dr = wr.d;
         const wert = dr * erg.nu / h;
         // Knoten oberhalb der Unterkante des Geschosses (die Knoten der Unterkante trägt das Geschoss darunter)
         const ueber = knoten.map((k, j) => ({ k, j })).filter(({ k }) => k.z < u.z - TOL).map(({ j }) => j);
         const P = ueber.reduce((sum, j) => sum + gewicht[j], 0.0);
         const V = E((f) => ueber.reduce((sum, j) => sum + fx[f][j], 0.0));
         const theta = V > 0.0 && h > 0.0 ? P * dr / (V * h) : NaN;
-        erg.geschosse.push({ unten: i - 1, oben: i, h, dr, wert, ok: wert <= erg.alpha * (1 + 1e-9), P, V, theta });
+        erg.geschosse.push({ unten: i - 1, oben: i, h, dr, dr_el: wr.el, begrenzt: wr.b, wert, ok: wert <= erg.alpha * (1 + 1e-9), P, V, theta });
     }
     // EN 4.4.2.2(3): bei 0,1 < θ ≤ 0,2 Erdbebengrößen × 1/(1 − θ); maßgebend das größte θ über alle Geschosse
     const thetas = erg.geschosse.map((g) => g.theta).filter((t) => Number.isFinite(t));
@@ -207,17 +248,22 @@ export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi:
 export function verschiebung_bericht(e: TVsErgebnis, titel: string): TZVBlock[] {
     const bl: TZVBlock[] = [];
     const absatz = (html: string) => { bl.push({ art: 'absatz', html }); };
-    const sub = (t: string) => t.replace(/\b([dqh])_([a-z])\b/g, '$1<sub>$2</sub>');
+    const sub = (t: string) => t.replace(/\b([dqhT])_([a-zC1]|s,el)(?![\w,])/g, '$1<sub>$2</sub>');
     absatz('<b>' + titel + '</b>');
     if (e.fehler) { absatz('<span style="color:#b00">' + e.fehler + '</span>'); return bl; }
-    absatz(sub('d_s = q_d · d_e (EN 1998-1, 4.3.4), q_d = ') + myFormat(e.qd, 2, 3) + ' (' + e.qd_text + '); '
+    absatz(sub('d_s = q_d · d_e (EN 1998-1, 4.3.4), q_d = ') + myFormat(e.qd, 3, 4) + ' (' + sub(e.qd_text) + '); '
         + sub(msg('Nachweis d_r · ν ≤ α · h (EN 1998-1, 4.4.3.2), ν = ')) + myFormat(e.nu, 2, 3) + ' (' + e.nu_text + '), α = ' + myFormat(e.alpha, 3, 4)
         + ' (' + grenze_text(e.alpha) + ')');
     absatz(sub(msg('d_e: mittlere Verschiebung in x aller Knoten der Ebene, d_r: Unterschied der mittleren d_s an Ober- und Unterkante des Geschosses')));
+    const el = e.el_faktor > 0;
+    if (el) absatz(sub(e.el_faktor === 1
+        ? msg('d_s braucht nicht größer zu sein als der Wert aus dem elastischen Spektrum (EN 1998-1, 4.3.4): d_s,el = Überlagerung der Anteile d_e · S_e(T)/S_d(T) je Eigenform bzw. bei T_1 (Ersatzkraft)')
+        : msg('mit Anhang B: d_s höchstens 3 · d_s,el (EN 1998-1, Gl. B.11), d_s,el = Überlagerung der Anteile d_e · S_e(T)/S_d(T) je Eigenform bzw. bei T_1 (Ersatzkraft)')).replace(/S_([ed])\b/g, 'S<sub>$1</sub>'));
     const mm = (x: number) => myFormat(x * 1000.0, 2, 3);
     const kopf: [string, string][] = [
         ['z&nbsp;[m]', msg('Höhe der Ebene (z nach unten)')], [msg('Knoten'), msg('Knoten der Ebene')],
         ['d<sub>e</sub>&nbsp;[mm]', msg('mittlere elastische Verschiebung in x')], ['d<sub>s</sub>&nbsp;[mm]', 'q_d · d_e'.replace(/_([a-z])/g, '$1')],
+        ...(el ? [['d<sub>s,el</sub>&nbsp;[mm]', msg('Grenze aus dem elastischen Spektrum')] as [string, string]] : []),
         ['h&nbsp;[m]', msg('Geschosshöhe bis zur Ebene darunter')], ['d<sub>r</sub>&nbsp;[mm]', msg('Stockwerksverschiebung')],
         ['d<sub>r</sub>·ν/h', msg('bezogene Stockwerksverschiebung')], ['α', msg('Grenzwert')], [msg('Nachweis'), ''],
     ];
@@ -226,11 +272,16 @@ export function verschiebung_bericht(e: TVsErgebnis, titel: string): TZVBlock[] 
         const eb = e.ebenen[i];
         const g = e.geschosse.find((x) => x.oben === i);
         const kn = eb.knoten.length <= 6 ? eb.knoten.map((k) => String(k + 1)).join(', ') : eb.knoten.length + ' ' + msg('Knoten');
-        zeilen.push([myFormat(eb.z, 2, 3), kn, mm(eb.de), mm(eb.ds),
-            g ? myFormat(g.h, 2, 3) : '', g ? mm(g.dr) : '', g ? myFormat(g.wert, 4, 5) : '', g ? myFormat(e.alpha, 3, 4) : '',
+        const stern = (b: boolean) => b ? '&nbsp;*' : '';
+        zeilen.push([myFormat(eb.z, 2, 3), kn, mm(eb.de), mm(eb.ds) + stern(eb.begrenzt), ...(el ? [mm(eb.ds_el)] : []),
+            g ? myFormat(g.h, 2, 3) : '', g ? mm(g.dr) + stern(g.begrenzt) : '', g ? myFormat(g.wert, 4, 5) : '', g ? myFormat(e.alpha, 3, 4) : '',
             g ? (g.ok ? msg('erfüllt') : msg('nicht erfüllt')) : msg('Fußpunkt')]);
     }
     bl.push({ art: 'tabelle', titel: '<b>' + msg('Geschosse') + '</b>', kopf, zeilen });
+    if (e.ebenen.some((x) => x.begrenzt) || e.geschosse.some((x) => x.begrenzt)) {
+        absatz(sub('* ' + (e.el_faktor === 1 ? msg('auf den Wert aus dem elastischen Spektrum begrenzt (EN 1998-1, 4.3.4)')
+            : msg('auf 3 · d_s,el begrenzt (EN 1998-1, Gl. B.11)'))));
+    }
     if (e.ds_max_knoten >= 0) absatz(sub(msg('größte Verschiebung d_s eines Knotens')) + ': ' + mm(e.ds_max) + ' mm (' + msg('Knoten') + ' ' + (e.ds_max_knoten + 1) + ')');
     for (const h of e.hinweise) absatz(sub(h));
 
