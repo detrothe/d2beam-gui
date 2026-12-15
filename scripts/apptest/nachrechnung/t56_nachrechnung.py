@@ -59,3 +59,20 @@ print(f'  Ebene 3: d_s = {qd*de[0]*1000:.6f}, Ebene 6: d_s = {qd*de[1]*1000:.6f}
 for (a, b, hh) in ((0.0, de[0], 3.0), (de[0], de[1], 3.0)):
     dr = qd * (b - a)
     print(f'  d_r = {dr*1000:.6f} mm, d_r ν / h = {dr*nu/hh:.7f}')
+
+# θ = P_tot d_r / (V_tot h) (EN 4.4.2.2(2)), P_tot = 10 · Masse oberhalb der Unterkante, V_tot = Erdbebenkräfte darüber
+print('--- θ')
+mm_ = np.array([20.0, 10.0])
+Fm = np.array([mm_ * om[n] ** 2 * U[n] for n in range(2)])   # Trägheitskräfte je Eigenform [kN]
+def theta(name, kombi, qd, drift, V):
+    for i, (P, h) in enumerate(((300.0, 3.0), (100.0, 3.0))):
+        print(f'  {name} Geschoss {i+1}: P = {P}, V = {V[i]:.6f} kN, d_r = {drift[i]*1000:.6f} mm, θ = {P*drift[i]/(V[i]*h):.7f}')
+# multimodal CQC (t56a)
+V_mm = [cqc(Fm.sum(axis=1)), cqc(Fm[:, 1])]
+dr_mm = [1.5 * cqc(U[:, 0]), 1.5 * cqc(U[:, 1] - U[:, 0])]
+theta('multimodal CQC', cqc, 1.5, dr_mm, V_mm)
+# Ersatzkraft (t56a)
+theta('Ersatzkraft', None, 1.5, [1.5 * de[0], 1.5 * (de[1] - de[0])], [Fi.sum(), Fi[1]])
+# t56b: SRSS, ein Geschoss 0..6 m, q_d = 3: P = 300, V = SRSS Fußschub, h = 6
+Vb = srss(Fm.sum(axis=1)); drb = 3.0 * srss(U[:, 1])
+print(f'  t56b: V = {Vb:.6f}, d_r = {drb*1000:.6f} mm, θ = {300.0*drb/(Vb*6.0):.7f}')

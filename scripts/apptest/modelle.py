@@ -1921,6 +1921,8 @@ for _name, _verband, _lager in (("t55b_erdbeben_bau_verband_ausgebaut", True, No
 #   b) SRSS, Ebene nur „-6“ (Fußpunkt kommt dazu), q_d = 3, ν = 1: d_r = 39,371545 mm, d_r ν / h = 0,0065619 > 0,005
 #   ν ohne Eingabe nach Norm (V3.7.14): a) NA:2011-01 legt keinen Wert fest, EN-Empfehlung 0,5 (γ_I = 1,0) mit Hinweis;
 #   c) NA:2023-11 (q = 2,0): ν = 0,4 und Hinweis, dass der Nachweis für Kategorie I bis III entfällt
+#   θ = P_tot d_r / (V_tot h) (V3.7.15): a) multimodal 0,0395639 / 0,0489460 (V_tot = 16,427386 / 9,062607 kN),
+#   Ersatzkraft 0,0492187 / 0,0656250 (V_tot = F_b bzw. F_2, P_tot = 300 / 100 kN); b) 0,1199665 → Faktor 1/(1 − θ)
 for _name, _mm, _ersatz, _vs in (
         ("t56a_stockwerk_cqc_ersatzkraft", {}, {"aktiv": True, "verteilung": "linear"}, None),
         ("t56b_stockwerk_srss_ebene", {"ueberlagerung": "SRSS"}, None, {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6"}),

@@ -6404,6 +6404,51 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Hinweis: DIN 4149:2005 begrenzt die Stockwerksverschiebung nicht (6.3: d_s = q · d_e, Gl. 33; 6.4(2): nichttragende Bauteile müssen standhalten). Die Tabelle ist nur zur Information, ν nach der Empfehlung der EN 1998-1.</source>
   <target>Remarque : DIN 4149:2005 ne limite pas le déplacement entre étages (6.3 : d_s = q · d_e, éq. 33 ; 6.4(2) : les éléments non structuraux doivent résister). Le tableau est donné à titre d’information, ν selon la recommandation de l’EN 1998-1.</target>
 </trans-unit>
+<trans-unit id="sea570a27dcf620ab">
+  <source>Theorie II. Ordnung (P-Δ): θ = P_tot · d_r / (V_tot · h) (EN 1998-1, 4.4.2.2(2); DIN 4149, Gl. 39)</source><target>Théorie du second ordre (P-Δ) : θ = P_tot · d_r / (V_tot · h) (EN 1998-1, 4.4.2.2(2) ; DIN 4149, éq. 39)</target>
+</trans-unit>
+<trans-unit id="sc6f931851dc61824">
+  <source>Geschoss</source><target>Étage</target>
+</trans-unit>
+<trans-unit id="s4c526054ece40c02">
+  <source>z der Unter- und Oberkante [m]</source><target>z du bas et du haut [m]</target>
+</trans-unit>
+<trans-unit id="s83ae45d33c31318d">
+  <source>Geschosshöhe</source><target>Hauteur d'étage</target>
+</trans-unit>
+<trans-unit id="s7d931567f106d804">
+  <source>Gewicht aller Knoten oberhalb der Unterkante (g = 10 m/s² mal Masse)</source><target>Poids de tous les nœuds au-dessus du bas (g = 10 m/s² fois la masse)</target>
+</trans-unit>
+<trans-unit id="s5374c5668ebbafa6">
+  <source>Geschossquerkraft aus Erdbeben: Erdbebenkräfte in x der Knoten oberhalb der Unterkante</source><target>Effort tranchant sismique d'étage : forces sismiques en x des nœuds au-dessus du bas</target>
+</trans-unit>
+<trans-unit id="sf222a63db20e9918">
+  <source>Folgerung</source><target>Conséquence</target>
+</trans-unit>
+<trans-unit id="s9d4962877c640238">
+  <source>Empfindlichkeitsbeiwert θ je Geschoss</source><target>Coefficient de sensibilité θ par étage</target>
+</trans-unit>
+<trans-unit id="sf3619dea22c2f85c">
+  <source>keine Querkraft</source><target>pas d'effort tranchant</target>
+</trans-unit>
+<trans-unit id="sf946de560adb58a3">
+  <source>≤ 0,1: Th. II. O. entbehrlich</source><target>≤ 0,1 : second ordre non nécessaire</target>
+</trans-unit>
+<trans-unit id="s5ac84fb01f65d864">
+  <source>Erdbebenschnittgrößen × 1/(1 − θ) =</source><target>Effets sismiques × 1/(1 − θ) =</target>
+</trans-unit>
+<trans-unit id="se070c274b1b1f15e">
+  <source>0,2 &lt; θ ≤ 0,3: Th. II. O. rechnen</source><target>0,2 &lt; θ ≤ 0,3 : calculer au second ordre</target>
+</trans-unit>
+<trans-unit id="s997b187cbba404e6">
+  <source>θ &gt; 0,3: unzulässig</source><target>θ &gt; 0,3 : non admissible</target>
+</trans-unit>
+<trans-unit id="sa7774f4410ff1824">
+  <source>Hinweis: mit den vereinfachten Regeln nach Anhang NA.D brauchen Effekte nach Theorie II. Ordnung bei der Ermittlung der Erdbebeneinwirkung nicht berücksichtigt zu werden (NA.D.8(1)); θ ist dann nur zur Information.</source><target>Remarque : avec les règles simplifiées de l'annexe NA.D, les effets du second ordre n'ont pas à être pris en compte pour déterminer l'action sismique (NA.D.8(1)) ; θ n'est alors donné qu'à titre indicatif.</target>
+</trans-unit>
+<trans-unit id="s414b4b822969cb05">
+  <source>Hinweis: P_tot aus den Massen (G + ψ_E · Q), EN 1998-1 meint die Gewichtskraft in der Erdbeben-Bemessungssituation (G + ψ_2 · Q); mit φ &lt; 1 liegt P_tot etwas zu niedrig. Bei 0,2 &lt; θ ≤ 0,3 die Kombination mit Lastfall E nach Theorie II. Ordnung rechnen.</source><target>Remarque : P_tot à partir des masses (G + ψ_E · Q) ; l'EN 1998-1 vise la charge gravitaire en situation sismique de calcul (G + ψ_2 · Q) ; avec φ &lt; 1, P_tot est un peu trop faible. Pour 0,2 &lt; θ ≤ 0,3, calculer la combinaison avec le cas de charge E au second ordre.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -6404,6 +6404,51 @@ The file is saved in the default download folder</target>
   <source>Hinweis: DIN 4149:2005 begrenzt die Stockwerksverschiebung nicht (6.3: d_s = q · d_e, Gl. 33; 6.4(2): nichttragende Bauteile müssen standhalten). Die Tabelle ist nur zur Information, ν nach der Empfehlung der EN 1998-1.</source>
   <target>Note: DIN 4149:2005 does not limit the interstorey drift (6.3: d_s = q · d_e, eq. 33; 6.4(2): non-structural elements must withstand). The table is for information only, ν according to the recommendation of EN 1998-1.</target>
 </trans-unit>
+<trans-unit id="sea570a27dcf620ab">
+  <source>Theorie II. Ordnung (P-Δ): θ = P_tot · d_r / (V_tot · h) (EN 1998-1, 4.4.2.2(2); DIN 4149, Gl. 39)</source><target>Second-order theory (P-Δ): θ = P_tot · d_r / (V_tot · h) (EN 1998-1, 4.4.2.2(2); DIN 4149, eq. 39)</target>
+</trans-unit>
+<trans-unit id="sc6f931851dc61824">
+  <source>Geschoss</source><target>Storey</target>
+</trans-unit>
+<trans-unit id="s4c526054ece40c02">
+  <source>z der Unter- und Oberkante [m]</source><target>z of bottom and top [m]</target>
+</trans-unit>
+<trans-unit id="s83ae45d33c31318d">
+  <source>Geschosshöhe</source><target>Storey height</target>
+</trans-unit>
+<trans-unit id="s7d931567f106d804">
+  <source>Gewicht aller Knoten oberhalb der Unterkante (g = 10 m/s² mal Masse)</source><target>Weight of all nodes above the bottom (g = 10 m/s² times mass)</target>
+</trans-unit>
+<trans-unit id="s5374c5668ebbafa6">
+  <source>Geschossquerkraft aus Erdbeben: Erdbebenkräfte in x der Knoten oberhalb der Unterkante</source><target>Seismic storey shear: seismic forces in x of the nodes above the bottom</target>
+</trans-unit>
+<trans-unit id="sf222a63db20e9918">
+  <source>Folgerung</source><target>Consequence</target>
+</trans-unit>
+<trans-unit id="s9d4962877c640238">
+  <source>Empfindlichkeitsbeiwert θ je Geschoss</source><target>Interstorey drift sensitivity coefficient θ per storey</target>
+</trans-unit>
+<trans-unit id="sf3619dea22c2f85c">
+  <source>keine Querkraft</source><target>no shear</target>
+</trans-unit>
+<trans-unit id="sf946de560adb58a3">
+  <source>≤ 0,1: Th. II. O. entbehrlich</source><target>≤ 0.1: second-order effects need not be considered</target>
+</trans-unit>
+<trans-unit id="s5ac84fb01f65d864">
+  <source>Erdbebenschnittgrößen × 1/(1 − θ) =</source><target>Seismic action effects × 1/(1 − θ) =</target>
+</trans-unit>
+<trans-unit id="se070c274b1b1f15e">
+  <source>0,2 &lt; θ ≤ 0,3: Th. II. O. rechnen</source><target>0.2 &lt; θ ≤ 0.3: compute second-order theory</target>
+</trans-unit>
+<trans-unit id="s997b187cbba404e6">
+  <source>θ &gt; 0,3: unzulässig</source><target>θ &gt; 0.3: not permitted</target>
+</trans-unit>
+<trans-unit id="sa7774f4410ff1824">
+  <source>Hinweis: mit den vereinfachten Regeln nach Anhang NA.D brauchen Effekte nach Theorie II. Ordnung bei der Ermittlung der Erdbebeneinwirkung nicht berücksichtigt zu werden (NA.D.8(1)); θ ist dann nur zur Information.</source><target>Note: with the simplified rules of Annex NA.D, second-order effects need not be considered when determining the seismic action (NA.D.8(1)); θ is then for information only.</target>
+</trans-unit>
+<trans-unit id="s414b4b822969cb05">
+  <source>Hinweis: P_tot aus den Massen (G + ψ_E · Q), EN 1998-1 meint die Gewichtskraft in der Erdbeben-Bemessungssituation (G + ψ_2 · Q); mit φ &lt; 1 liegt P_tot etwas zu niedrig. Bei 0,2 &lt; θ ≤ 0,3 die Kombination mit Lastfall E nach Theorie II. Ordnung rechnen.</source><target>Note: P_tot from the masses (G + ψ_E · Q), EN 1998-1 means the gravity load in the seismic design situation (G + ψ_2 · Q); with φ &lt; 1, P_tot is slightly too low. For 0.2 &lt; θ ≤ 0.3, compute the combination with load case E using second-order theory.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -92,9 +92,11 @@ Offen:
 - V3.7.13: Verschiebungen d_s = q_d · d_e und Stockwerksverschiebung (EN 4.3.4, 4.4.3.2) für Ersatzkraft (d_e = K⁻¹F)
   und multimodal (d_r je Eigenform, dann überlagert); Eingabe q_d, ν, α, Geschossebenen im Dialog (stockwerk.ts),
   Tests t56a/b. V3.7.14: ν leer = nach Norm (NA:2023-11 0,4 und Nachweis entfällt für Kategorie I–III, NA:2011 ohne
-  Wert, DIN 4149 ohne Begrenzung; Normtexte in vorlagen/), Test t56c. Offen dazu: θ-Beiwert aus d_r (braucht P_tot
-  und V_tot je Geschoss); Begrenzung d_s ≤ elastisches Spektrum und q_d > q für T < T_C (EN 4.3.4) nicht eingebaut.
-- θ-Beiwert für Th. II. O. (EN 4.4.2.2); Pushover nach N2 (EN Anhang B, NCI im NA).
+  Wert, DIN 4149 ohne Begrenzung; Normtexte in vorlagen/), Test t56c. V3.7.15: θ = P_tot d_r/(V_tot h) je Geschoss
+  (EN 4.4.2.2, DIN 4149 Gl. 39; NA ohne NDP, NA.D.8(1): mit NA.D nicht nötig), P_tot aus Massen·g, V_tot je
+  Eigenform überlagert. Offen: Faktor 1/(1 − θ) automatisch anbringen; Begrenzung d_s ≤ elastisches Spektrum und
+  q_d > q für T < T_C (EN 4.3.4) nicht eingebaut.
+- Pushover nach N2 (EN Anhang B, NCI im NA).
 - Exzentrizitäten NA.D.4(2)/(3) sind räumlich, für 2D eher nicht.
 - Optional: Hinweis nach NA:2023-11, NDP 3.2.1(5)P, Anmerkungen 3/4 (S_aP,R < 0,6 bzw. < 0,84 m/s²: immer sehr
   geringe Seismizität).

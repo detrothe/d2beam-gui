@@ -4069,7 +4069,10 @@ function as_multimodal_formen() {
     e.lager = Array.from({ length: nnodes }, (_, i) => [0, 1, 2].map((j) => zv_gelagert(i, j) ? E((k) => RLm[k][i][j]) : null))
     e.stab = Array.from({ length: nst }, (_, ie) => [0, 1, 2, 3, 4, 5].map((c) => el[ie].isActive ? E((k) => FLm[k][ie][c]) : 0.0))
     e.Vx = E((k) => Vxm[k]); e.Vz = E((k) => Vzm[k])
-    e.verschiebung = verschiebung_rechnen(vs_knoten(), formen.map((f) => vs_ux(eigenform_dyn[f.n], f.q)), (w) => ueberlagern(w, rho))
+    // Kräfte je Eigenform K φ_n q_n (= ω² M φ_n q_n, Trägheitskräfte) für die Geschossquerkraft V_tot
+    const Kphi = (phi: number[]) => Array.from({ length: neq }, (_, i) => { let s = 0.0; const z = stm[i]; for (let j = 0; j < neq; j++) s += z[j] * phi[j]; return s })
+    e.verschiebung = verschiebung_rechnen(vs_knoten(), formen.map((f) => vs_ux(eigenform_dyn[f.n], f.q)), (w) => ueberlagern(w, rho),
+        formen.map((f) => vs_ux(Kphi(eigenform_dyn[f.n]), f.q)), vs_gewicht())
     mm_anteile = { FLm, nf, rho }
 }
 
@@ -4081,6 +4084,19 @@ function vs_knoten(): TVsKnoten[] {
         x: k.x, z: k.z, system: !!fe_knoten_ort[i] && 'cad' in fe_knoten_ort[i],
         gelagert: k.L_org[0] === 1 || k.L_org[1] === 1 || k.L_org[2] === 1 || k.kx > 0 || k.kz > 0 || k.kphi > 0
     }))
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function vs_gewicht(): number[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Gewichtskraft je Knoten [kN] für P_tot: Masse in z wie m_i beim Ersatzkraftverfahren (r_zᵀ (M r_z) auf den
+    // Freiheitsgraden des Knotens) mal g = 10 m/s² (wie die Massen aus Lasten, lastmassen.ts)
+    const bz = dyn_Mr.z, rz = dyn_Mr.rz
+    return node.slice(0, nnodesTotal).map((k) => {
+        let m = 0.0
+        for (let j = 0; j < 2; j++) { const L = k.L[j]; if (L >= 0) m += rz[L] * bz[L] }
+        return 10.0 * m
+    })
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -4177,8 +4193,9 @@ async function erdbeben_vorab_rechnen(stiff: number[][]): Promise<string | null>
                 if (L0 >= 0) f[L0] += z.F * k.co
                 if (L1 >= 0) f[L1] += z.F * k.si
             }
+            const Fx = vs_ux(f, 1.0)          // vor gauss: f ist hier noch die Kraft, danach d_e
             ersatz_erg.verschiebung = gauss(neq, K, f) === 0
-                ? verschiebung_rechnen(vs_knoten(), [vs_ux(f, 1.0)], (v) => Math.abs(v[0]))
+                ? verschiebung_rechnen(vs_knoten(), [vs_ux(f, 1.0)], (v) => Math.abs(v[0]), [Fx], vs_gewicht())
                 : null
             const r = await lastfall_E_anlegen(ersatz_erg)
             if (r.geaendert && !erdbeben_wiederholung) {

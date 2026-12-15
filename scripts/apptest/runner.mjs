@@ -247,7 +247,7 @@ for (const f of files) {
       }
     }
     // Verschiebungen und Stockwerksverschiebung (Modell-Feld apptest.stockwerk), je Verfahren (E = Ersatzkraft,
-    // M = multimodal): VS<v> q_d ν α Fehler; VS<v>EB z d_e d_s Knoten; VS<v>GS z_unten z_oben h d_r Wert ok; VS<v>MAX d_s Knoten;
+    // M = multimodal): VS<v> q_d ν α Fehler; VS<v>EB z d_e d_s Knoten; VS<v>GS z_unten z_oben h d_r Wert ok P_tot V_tot θ; VS<v>MAX d_s Knoten;
     // VS<v>HINWEIS
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).stockwerk)}) {
       const R = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/rechnen.ts')));
@@ -256,7 +256,7 @@ for (const f of files) {
         if (!e) { txt += 'VS' + v + tab + '-' + nl; continue; }
         txt += 'VS' + v + tab + [e.qd, e.nu, e.alpha].map(f).join(tab) + tab + (e.fehler || '-') + nl;
         for (const eb of e.ebenen) txt += 'VS' + v + 'EB' + tab + [eb.z, eb.de, eb.ds].map(f).join(tab) + tab + eb.knoten.map((k) => k + 1).join(',') + nl;
-        for (const g of e.geschosse) txt += 'VS' + v + 'GS' + tab + [e.ebenen[g.unten].z, e.ebenen[g.oben].z, g.h, g.dr, g.wert].map(f).join(tab) + tab + (g.ok ? 1 : 0) + nl;
+        for (const g of e.geschosse) txt += 'VS' + v + 'GS' + tab + [e.ebenen[g.unten].z, e.ebenen[g.oben].z, g.h, g.dr, g.wert].map(f).join(tab) + tab + (g.ok ? 1 : 0) + tab + [g.P, g.V, g.theta].map(f).join(tab) + nl;
         txt += 'VS' + v + 'MAX' + tab + f(e.ds_max) + tab + (e.ds_max_knoten + 1) + nl;
         for (const h of e.hinweise) txt += 'VS' + v + 'HINWEIS' + tab + h + nl;
       }

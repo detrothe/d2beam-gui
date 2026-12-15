@@ -5,6 +5,10 @@
 //   d_s = q_d · d_e,  q_d = q, wenn nichts anderes angegeben ist (EN 4.3.4(1)P mit Anmerkung)
 //   d_r = Unterschied der mittleren Verschiebungen d_s an Ober- und Unterkante des Geschosses (EN 4.4.2.2(2))
 //   Nachweis d_r · ν ≤ α · h,  α = 0,005 / 0,0075 / 0,010 (EN 4.4.3.2(1) a, b, c), ν nach EN 4.4.3.2(2)
+//   θ = P_tot · d_r / (V_tot · h) (EN 4.4.2.2(2), DIN 4149 Gl. 39): ≤ 0,1 Th. II. O. entbehrlich, bis 0,2 Faktor
+//   1/(1 − θ), bis 0,3 Th. II. O. rechnen, darüber unzulässig. P_tot = Gewicht (g = 10 m/s², wie die Massen aus
+//   Lasten) aller Knoten oberhalb der Unterkante des Geschosses, V_tot = Summe der Erdbebenkräfte in x dieser Knoten
+//   (Ersatzkraft: F_i; multimodal: K φ_n q_n je Eigenform, dann überlagert).
 //
 // Ebenen: z-Werte der Geschossdecken, aus der Eingabe oder automatisch alle Höhen der Knoten des Systems
 // (ohne die Zwischenknoten, die nur die Rechnung anlegt) oberhalb des Fußpunkts. Mittel über alle Knoten
@@ -41,6 +45,9 @@ export interface TVsGeschoss {
     dr: number;                          // d_r = q_d · (Unterschied der mittleren d_e) [m]
     wert: number;                        // d_r · ν / h
     ok: boolean;
+    P: number;                           // P_tot [kN]
+    V: number;                           // V_tot [kN]
+    theta: number;                       // P_tot d_r / (V_tot h)
 }
 
 export interface TVsErgebnis {
@@ -100,7 +107,8 @@ const TOL = 1e-3;                        // Knoten gehören zu einer Ebene, wenn
  * ux[f][k]: Verschiebung in x des Knotens k im Fall f (Ersatzkraft: ein Fall, multimodal: je Eigenform q_n φ_n),
  * kombi: Überlagerung der Anteile eines Werts über die Fälle (Ersatzkraft |v₀|, multimodal SRSS bzw. CQC).
  */
-export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi: (v: number[]) => number): TVsErgebnis {
+export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi: (v: number[]) => number,
+    fx: number[][], gewicht: number[]): TVsErgebnis {
     const a = antwortspektrum;
     const erg: TVsErgebnis = {
         qd: NaN, qd_text: '', nu: NaN, nu_text: '', alpha: Number(a.vs_grenze), automatisch: a.vs_ebenen.trim() === '',
@@ -176,7 +184,12 @@ export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi:
         const h = u.z - o.z;
         const dr = erg.qd * E((f) => mittel(o, f) - mittel(u, f));
         const wert = dr * erg.nu / h;
-        erg.geschosse.push({ unten: i - 1, oben: i, h, dr, wert, ok: wert <= erg.alpha * (1 + 1e-9) });
+        // Knoten oberhalb der Unterkante des Geschosses (die Knoten der Unterkante trägt das Geschoss darunter)
+        const ueber = knoten.map((k, j) => ({ k, j })).filter(({ k }) => k.z < u.z - TOL).map(({ j }) => j);
+        const P = ueber.reduce((sum, j) => sum + gewicht[j], 0.0);
+        const V = E((f) => ueber.reduce((sum, j) => sum + fx[f][j], 0.0));
+        const theta = V > 0.0 && h > 0.0 ? P * dr / (V * h) : NaN;
+        erg.geschosse.push({ unten: i - 1, oben: i, h, dr, wert, ok: wert <= erg.alpha * (1 + 1e-9), P, V, theta });
     }
     if (erg.automatisch && erg.ebenen.length > 2) {
         erg.hinweise.push(msg('Hinweis: Geschossebenen automatisch aus allen Knotenhöhen. Liegen Knoten zwischen den Decken (z. B. in Stützen), gib die Ebenen im Dialog Antwortspektrum an.'));
@@ -214,7 +227,42 @@ export function verschiebung_bericht(e: TVsErgebnis, titel: string): TZVBlock[] 
     bl.push({ art: 'tabelle', titel: '<b>' + msg('Geschosse') + '</b>', kopf, zeilen });
     if (e.ds_max_knoten >= 0) absatz(sub(msg('größte Verschiebung d_s eines Knotens')) + ': ' + mm(e.ds_max) + ' mm (' + msg('Knoten') + ' ' + (e.ds_max_knoten + 1) + ')');
     for (const h of e.hinweise) absatz(sub(h));
+
+    // Theorie II. Ordnung: θ je Geschoss
+    absatz(msg('Theorie II. Ordnung (P-Δ): θ = P_tot · d_r / (V_tot · h) (EN 1998-1, 4.4.2.2(2); DIN 4149, Gl. 39)').replace(/_(tot|r)\b/g, '<sub>$1</sub>'));
+    const kopf2: [string, string][] = [
+        [msg('Geschoss'), msg('z der Unter- und Oberkante [m]')], ['h&nbsp;[m]', msg('Geschosshöhe')],
+        ['P<sub>tot</sub>&nbsp;[kN]', msg('Gewicht aller Knoten oberhalb der Unterkante (g = 10 m/s² mal Masse)')],
+        ['V<sub>tot</sub>&nbsp;[kN]', msg('Geschossquerkraft aus Erdbeben: Erdbebenkräfte in x der Knoten oberhalb der Unterkante')],
+        ['d<sub>r</sub>&nbsp;[mm]', msg('Stockwerksverschiebung')], ['θ', ''], [msg('Folgerung'), ''],
+    ];
+    const zeilen2: string[][] = [];
+    for (let i = e.geschosse.length - 1; i >= 0; i--) {
+        const g = e.geschosse[i];
+        zeilen2.push([myFormat(e.ebenen[g.unten].z, 2, 3) + ' … ' + myFormat(e.ebenen[g.oben].z, 2, 3), myFormat(g.h, 2, 3),
+            myFormat(g.P, 2, 3), myFormat(g.V, 2, 3), mm(g.dr), Number.isFinite(g.theta) ? myFormat(g.theta, 4, 4) : '–', theta_text(g.theta)]);
+    }
+    bl.push({ art: 'tabelle', titel: '<b>' + msg('Empfindlichkeitsbeiwert θ je Geschoss') + '</b>', kopf: kopf2, zeilen: zeilen2 });
+    for (const h of theta_hinweise()) absatz(h);
     return bl;
+}
+
+/** Folgerung aus θ nach EN 1998-1, 4.4.2.2(2) bis (4) bzw. DIN 4149, 7.2.2(2) bis (4) */
+export function theta_text(theta: number): string {
+    if (!Number.isFinite(theta)) return msg('keine Querkraft');
+    if (theta <= 0.1 + 1e-12) return msg('≤ 0,1: Th. II. O. entbehrlich');
+    if (theta <= 0.2 + 1e-12) return msg('Erdbebenschnittgrößen × 1/(1 − θ) =') + ' ' + myFormat(1.0 / (1.0 - theta), 3, 3);
+    if (theta <= 0.3 + 1e-12) return msg('0,2 < θ ≤ 0,3: Th. II. O. rechnen');
+    return msg('θ > 0,3: unzulässig');
+}
+
+function theta_hinweise(): string[] {
+    const h: string[] = [];
+    if (antwortspektrum.ersatz_aktiv && antwortspektrum.ersatz_verfahren !== 'en') {
+        h.push(msg('Hinweis: mit den vereinfachten Regeln nach Anhang NA.D brauchen Effekte nach Theorie II. Ordnung bei der Ermittlung der Erdbebeneinwirkung nicht berücksichtigt zu werden (NA.D.8(1)); θ ist dann nur zur Information.'));
+    }
+    h.push(msg('Hinweis: P_tot aus den Massen (G + ψ_E · Q), EN 1998-1 meint die Gewichtskraft in der Erdbeben-Bemessungssituation (G + ψ_2 · Q); mit φ < 1 liegt P_tot etwas zu niedrig. Bei 0,2 < θ ≤ 0,3 die Kombination mit Lastfall E nach Theorie II. Ordnung rechnen.').replace(/_(tot|E|2)\b/g, '<sub>$1</sub>'));
+    return h;
 }
 
 export function grenze_text(alpha: number): string {

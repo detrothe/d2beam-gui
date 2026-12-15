@@ -4572,15 +4572,60 @@ vergrößert den Unterschied. Die Ersatzkräfte sind hier $F_1 = F_2 = 7{,}992$ 
 $z_i m_i = 60$ je Knoten), $d_e = \mathbf{K}^{-1}\mathbf{F}$ mit der Nachgiebigkeit des Kragarms. Alle Werte sind mit
 `nachrechnung/t56_nachrechnung.py` nachgerechnet (App-Tests `t56a` bis `t56c`).
 
+**Theorie II. Ordnung: Empfindlichkeitsbeiwert $\theta$.** Aus der Stockwerksverschiebung folgt nach EN 1998-1,
+4.4.2.2(2) je Geschoss
+
+$$
+\theta = \frac{P_{tot}\, d_r}{V_{tot}\, h} .
+$$
+
+$P_{tot}$ ist die gesamte Gewichtskraft am und oberhalb des betrachteten Geschosses in der
+Erdbeben-Bemessungssituation, $V_{tot}$ der gesamte Erdbebenschub des Geschosses (die Geschossquerkraft), $d_r$ die
+Stockwerksverschiebung von oben und $h$ die Geschosshöhe. Die Folgerungen (4.4.2.2(2) bis (4)):
+
+- $\theta \le 0{,}10$: Theorie II. Ordnung braucht nicht berücksichtigt zu werden.
+- $0{,}10 < \theta \le 0{,}20$: Es reicht, die Erdbebenschnittgrößen mit $1/(1-\theta)$ zu vergrößern.
+- $0{,}20 < \theta \le 0{,}30$: Theorie II. Ordnung ist zu rechnen (in d2beam: Kombination mit Lastfall E nach
+  Th. II. O.).
+- $\theta > 0{,}30$: nicht zulässig.
+
+DIN 4149:2005, 7.2.2(2) bis (4) mit Gl. (39) ist gleich. Die nationalen Anhänge DIN EN 1998-1/NA:2011-01 und
+NA:2023-11 legen zu 4.4.2.2 nichts fest. Wer aber nach den vereinfachten Regeln des Anhangs NA.D rechnet, braucht Effekte
+nach Theorie II. Ordnung bei der Ermittlung der Erdbebeneinwirkung nicht zu berücksichtigen (NA.D.8(1)); dann sagt
+d2beam, dass $\theta$ nur zur Information dasteht.
+
+d2beam bildet die Werte so:
+
+- $P_{tot}$ ist die Summe der Gewichte aller Knoten über der Unterkante des Geschosses, Masse mal $g = 10$ m/s²
+  (wie bei den Massen aus Lasten). Die Massen enthalten $G + \psi_{E}\,Q$, die EN meint $G + \psi_{2}\,Q$; mit
+  $\varphi < 1$ liegt $P_{tot}$ deshalb etwas zu niedrig. d2beam weist darauf hin.
+- $V_{tot}$ ist die Summe der Erdbebenkräfte in $x$ derselben Knoten. Beim Ersatzkraftverfahren sind das die
+  Ersatzkräfte $F_i$, beim multimodalen Verfahren die Trägheitskräfte $\mathbf{K}\,\boldsymbol{\varphi}_j\,q_j$ je
+  Eigenform, deren Summe erst je Eigenform gebildet und dann mit SRSS bzw. CQC überlagert wird (wie $d_r$).
+- $d_r$ ist die Stockwerksverschiebung aus der Tabelle davor, also schon mit $q_d$ vergrößert.
+
+Für das Beispiel oben ($P_{tot} = 300$ kN im unteren, $100$ kN im oberen Geschoss, $h = 3$ m):
+
+| Geschoss | $V_{tot}$ [kN] | $d_r$ [mm] | $\theta$ |
+|:---|---:|---:|---:|
+| multimodal (CQC), 0–3 m | 16,427 | 6,499 | 0,0396 |
+| multimodal (CQC), 3–6 m | 9,063 | 13,307 | 0,0489 |
+| Ersatzkraft, 0–3 m | 15,984 | 7,867 | 0,0492 |
+| Ersatzkraft, 3–6 m | 7,992 | 15,734 | 0,0656 |
+
+Alle $\theta \le 0{,}1$. Mit nur einer Ebene bei 6 m und $q_d = 3$ (SRSS, App-Test `t56b`) wird $\theta = 0{,}120$,
+die Erdbebenschnittgrößen sind dann mit $1/(1 - 0{,}120) = 1{,}136$ zu vergrößern.
+
 ## Grenzen
 
 - Nur die horizontale Komponente in der Ebene ($x$). Die Vertikalkomponente und die Überlagerung der Richtungen
   (EN 1998-1, 4.3.3.5) fehlen noch.
 - Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen Modell gibt es nur den pauschalen Zuschlag nach
   NA.D.4(1).
-- Theorie II. Ordnung geht nur über den Lastfall E in einer Kombination; der Beiwert $\theta$ (EN 1998-1, 4.4.2.2)
-  und nichtlineare statische Verfahren (Pushover) sind nicht eingebaut. $\theta = P_{tot}\,d_r/(V_{tot}\,h)$ könnte man aus
-  $d_r$ bilden; d2beam rechnet ihn noch nicht aus. Für nichtlineares Verhalten bleibt der Zeitverlauf (Kapitel 16).
+- Theorie II. Ordnung geht nur über den Lastfall E in einer Kombination; den Beiwert $\theta$ (EN 1998-1, 4.4.2.2)
+  rechnet d2beam je Geschoss aus, den Faktor $1/(1-\theta)$ musst du aber selbst anbringen (z. B. als Faktor des
+  Lastfalls E in der Kombination). Nichtlineare statische Verfahren (Pushover) sind nicht eingebaut; für nichtlineares
+  Verhalten bleibt der Zeitverlauf (Kapitel 16).
 - Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie jeder andere Lastfall in Kombinationen ab dem Ende
   einer Bauphase, z. B. „Ende von B2 $+$ E“ und „Ende von B2 $-$ E“ (Faktor $-1$); die Umhüllende über beide
   Kombinationen gibt die Grenzwerte (App-Test `t55a`). Eigenwerte, Ersatzkräfte und multimodales Verfahren rechnen

@@ -9808,6 +9808,127 @@ je Knoten),
 mit der Nachgiebigkeit des Kragarms. Alle Werte sind mit
 <code>nachrechnung/t56_nachrechnung.py</code> nachgerechnet (App-Tests
 <code>t56a</code> bis <code>t56c</code>).</p>
+<p><strong>Theorie II. Ordnung: Empfindlichkeitsbeiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.</strong>
+Aus der Stockwerksverschiebung folgt nach EN 1998-1, 4.4.2.2(2) je
+Geschoss</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>r</mi></msub></mrow><mrow><msub><mi>V</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><mi>h</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\theta = \frac{P_{tot}\, d_r}{V_{tot}\, h} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">P_{tot}</annotation></semantics></math>
+ist die gesamte Gewichtskraft am und oberhalb des betrachteten
+Geschosses in der Erdbeben-Bemessungssituation,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">V_{tot}</annotation></semantics></math>
+der gesamte Erdbebenschub des Geschosses (die Geschossquerkraft),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+die Stockwerksverschiebung von oben und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+die Geschosshöhe. Die Folgerungen (4.4.2.2(2) bis (4)):</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\theta \le 0{,}10</annotation></semantics></math>:
+Theorie II. Ordnung braucht nicht berücksichtigt zu werden.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>10</mn><mo>&lt;</mo><mi>θ</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">0{,}10 &lt; \theta \le 0{,}20</annotation></semantics></math>:
+Es reicht, die Erdbebenschnittgrößen mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\theta)</annotation></semantics></math>
+zu vergrößern.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>20</mn><mo>&lt;</mo><mi>θ</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">0{,}20 &lt; \theta \le 0{,}30</annotation></semantics></math>:
+Theorie II. Ordnung ist zu rechnen (in d2beam: Kombination mit Lastfall
+E nach Th. II. O.).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">\theta &gt; 0{,}30</annotation></semantics></math>:
+nicht zulässig.</li>
+</ul>
+<p>DIN 4149:2005, 7.2.2(2) bis (4) mit Gl. (39) ist gleich. Die
+nationalen Anhänge DIN EN 1998-1/NA:2011-01 und NA:2023-11 legen zu
+4.4.2.2 nichts fest. Wer aber nach den vereinfachten Regeln des Anhangs
+NA.D rechnet, braucht Effekte nach Theorie II. Ordnung bei der
+Ermittlung der Erdbebeneinwirkung nicht zu berücksichtigen (NA.D.8(1));
+dann sagt d2beam, dass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+nur zur Information dasteht.</p>
+<p>d2beam bildet die Werte so:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">P_{tot}</annotation></semantics></math>
+ist die Summe der Gewichte aller Knoten über der Unterkante des
+Geschosses, Masse mal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">g = 10</annotation></semantics></math>
+m/s² (wie bei den Massen aus Lasten). Die Massen enthalten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>+</mo><msub><mi>ψ</mi><mi>E</mi></msub><mspace width="0.167em"></mspace><mi>Q</mi></mrow><annotation encoding="application/x-tex">G + \psi_{E}\,Q</annotation></semantics></math>,
+die EN meint
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>+</mo><msub><mi>ψ</mi><mn>2</mn></msub><mspace width="0.167em"></mspace><mi>Q</mi></mrow><annotation encoding="application/x-tex">G + \psi_{2}\,Q</annotation></semantics></math>;
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varphi &lt; 1</annotation></semantics></math>
+liegt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">P_{tot}</annotation></semantics></math>
+deshalb etwas zu niedrig. d2beam weist darauf hin.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">V_{tot}</annotation></semantics></math>
+ist die Summe der Erdbebenkräfte in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+derselben Knoten. Beim Ersatzkraftverfahren sind das die Ersatzkräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>i</mi></msub><annotation encoding="application/x-tex">F_i</annotation></semantics></math>,
+beim multimodalen Verfahren die Trägheitskräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><msub><mi>𝛗</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>q</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\boldsymbol{\varphi}_j\,q_j</annotation></semantics></math>
+je Eigenform, deren Summe erst je Eigenform gebildet und dann mit SRSS
+bzw. CQC überlagert wird (wie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+ist die Stockwerksverschiebung aus der Tabelle davor, also schon mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>d</mi></msub><annotation encoding="application/x-tex">q_d</annotation></semantics></math>
+vergrößert.</li>
+</ul>
+<p>Für das Beispiel oben
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><mo>=</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">P_{tot} = 300</annotation></semantics></math>
+kN im unteren,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math>
+kN im oberen Geschoss,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">h = 3</annotation></semantics></math>
+m):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Geschoss</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">V_{tot}</annotation></semantics></math>
+[kN]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+[mm]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">multimodal (CQC), 0–3 m</td>
+<td style="text-align: right;">16,427</td>
+<td style="text-align: right;">6,499</td>
+<td style="text-align: right;">0,0396</td>
+</tr>
+<tr>
+<td style="text-align: left;">multimodal (CQC), 3–6 m</td>
+<td style="text-align: right;">9,063</td>
+<td style="text-align: right;">13,307</td>
+<td style="text-align: right;">0,0489</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ersatzkraft, 0–3 m</td>
+<td style="text-align: right;">15,984</td>
+<td style="text-align: right;">7,867</td>
+<td style="text-align: right;">0,0492</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ersatzkraft, 3–6 m</td>
+<td style="text-align: right;">7,992</td>
+<td style="text-align: right;">15,734</td>
+<td style="text-align: right;">0,0656</td>
+</tr>
+</tbody>
+</table>
+<p>Alle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\theta \le 0{,}1</annotation></semantics></math>.
+Mit nur einer Ebene bei 6 m und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">q_d = 3</annotation></semantics></math>
+(SRSS, App-Test <code>t56b</code>) wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">\theta = 0{,}120</annotation></semantics></math>,
+die Erdbebenschnittgrößen sind dann mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>120</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mn>136</mn></mrow><annotation encoding="application/x-tex">1/(1 - 0{,}120) = 1{,}136</annotation></semantics></math>
+zu vergrößern.</p>
 <h2 data-number="21.7" id="grenzen"><span class="header-section-number">21.7</span> Grenzen</h2>
 <ul>
 <li>Nur die horizontale Komponente in der Ebene
@@ -9817,15 +9938,14 @@ Die Vertikalkomponente und die Überlagerung der Richtungen (EN 1998-1,
 <li>Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen
 Modell gibt es nur den pauschalen Zuschlag nach NA.D.4(1).</li>
 <li>Theorie II. Ordnung geht nur über den Lastfall E in einer
-Kombination; der Beiwert
+Kombination; den Beiwert
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
-(EN 1998-1, 4.4.2.2) und nichtlineare statische Verfahren (Pushover)
-sind nicht eingebaut.
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>r</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>V</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\theta = P_{tot}\,d_r/(V_{tot}\,h)</annotation></semantics></math>
-könnte man aus
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
-bilden; d2beam rechnet ihn noch nicht aus. Für nichtlineares Verhalten
-bleibt der Zeitverlauf (Kapitel 16).</li>
+(EN 1998-1, 4.4.2.2) rechnet d2beam je Geschoss aus, den Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\theta)</annotation></semantics></math>
+musst du aber selbst anbringen (z. B. als Faktor des Lastfalls E in der
+Kombination). Nichtlineare statische Verfahren (Pushover) sind nicht
+eingebaut; für nichtlineares Verhalten bleibt der Zeitverlauf (Kapitel
+16).</li>
 <li>Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie
 jeder andere Lastfall in Kombinationen ab dem Ende einer Bauphase, z. B.
 „Ende von B2
