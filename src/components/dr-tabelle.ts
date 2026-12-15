@@ -783,6 +783,48 @@ class DrTabelle extends HTMLElement {
    }
 
    /**
+    * Zelle sperren: keine Eingabe, statt eines Werts steht `anzeige` in der Zelle (Platzhalter, z. B. 'B2' oder '✓'),
+    * `hinweis` als Tooltip. Ein vorhandener Wert wird gelöscht, get_wert liefert ''. null hebt die Sperre auf.
+    * Die Sperre hängt an der Position (Zeile, Spalte), nicht am Inhalt: nach Löschen/Einfügen von Zeilen,
+    * Rückgängig usw. setzt die Anwendung sie neu. Kontextmenü (Kopieren, Hochzählen, Einfügen) überspringt
+    * gesperrte Zellen, die Pfeiltasten auch.
+    */
+   set_sperre(iZeile: number, iSpalte: number, sperre: { anzeige?: string; hinweis?: string } | null) {
+      const el = this.zellelement(iZeile, iSpalte) as Zellelement | null;
+      if (!el) return;
+      const cell = el.parentElement as HTMLTableCellElement | null;
+      if (sperre) {
+         if (!(el instanceof HTMLInputElement && el.type === 'checkbox')) wert_setzen(el, '');
+         el.disabled = true;
+         if (el instanceof HTMLInputElement) el.placeholder = sperre.anzeige ?? '';
+         if (cell) cell.title = sperre.hinweis ?? '';
+      } else if (el.disabled) {
+         el.disabled = false;
+         if (el instanceof HTMLInputElement) el.placeholder = '';
+         if (cell) cell.title = '';
+      }
+   }
+
+   /** true, wenn die Zelle mit set_sperre gesperrt ist */
+   ist_gesperrt(iZeile: number, iSpalte: number): boolean {
+      return (this.zellelement(iZeile, iSpalte) as Zellelement | null)?.disabled === true;
+   }
+
+   /** Zelle als fraglich kennzeichnen (rötlich, `hinweis` als Tooltip); null hebt das auf. Eingabe bleibt möglich. */
+   set_warnung(iZeile: number, iSpalte: number, hinweis: string | null) {
+      const el = this.zellelement(iZeile, iSpalte) as Zellelement | null;
+      if (!el) return;
+      const cell = el.parentElement as HTMLTableCellElement | null;
+      if (hinweis !== null) {
+         el.setAttribute('data-warnung', '');
+         if (cell) cell.title = hinweis;
+      } else if (el.hasAttribute('data-warnung')) {
+         el.removeAttribute('data-warnung');
+         if (cell) cell.title = '';
+      }
+   }
+
+   /**
     * Einträge einer Spalte mit typs 'auswahl' setzen, als Texte oder als {wert, text}
     * (wert wird gespeichert, text angezeigt, z.B. für Übersetzungen). Darf vor dem Aufbau der Tabelle
     * aufgerufen werden und gilt auch für später angehängte Zeilen. Gewählte Werte bleiben erhalten,
@@ -980,8 +1022,13 @@ class DrTabelle extends HTMLElement {
    // Tastatur
    //---------------------------------------------------------------------------------------------------------------
 
-   private focusCell(zeile: number, spalte: number) {
-      const el = this.shadow.getElementById(`idtable-${zeile}-${spalte}`) as HTMLElement | null;
+   /** Zelle fokussieren; gesperrte Zellen (set_sperre) in Richtung schritt (+1/−1 Zeilen) überspringen */
+   private focusCell(zeile: number, spalte: number, schritt = 1) {
+      let el = this.shadow.getElementById(`idtable-${zeile}-${spalte}`) as HTMLInputElement | null;
+      while (el?.disabled) {
+         zeile += schritt;
+         el = this.shadow.getElementById(`idtable-${zeile}-${spalte}`) as HTMLInputElement | null;
+      }
       if (!el) return;
       el.focus();
       const evt = new Event('mousedown', { bubbles: true, cancelable: false }) as any;
@@ -1024,7 +1071,7 @@ class DrTabelle extends HTMLElement {
          case 'PageUp': {
             if (isSelect && ev.key === 'ArrowUp') return;
             ev.preventDefault();
-            if (zeile - 1 > 0) this.focusCell(zeile - 1, spalte);
+            if (zeile - 1 > 0) this.focusCell(zeile - 1, spalte, -1);
             return;
          }
       }
@@ -1189,6 +1236,7 @@ class DrTabelle extends HTMLElement {
          const nSpalten = tabelle.rows[0].cells.length;
          const input = (i: number, j: number) => tabelle.rows[i].cells[j].firstElementChild as any;
          const setze = (i: number, j: number, wert: string) => {
+            if (input(i, j).disabled) return;     // gesperrte Zelle (set_sperre)
             wert_setzen(input(i, j), wert);
             this.melde_aenderung(i, j);
          };

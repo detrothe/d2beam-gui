@@ -3180,6 +3180,13 @@ Phase weiter, mit allen Lasten, Verformungen, Federzuständen und der Kriechgesc
 und Wind von links, Anprall oder ein Zeitverlauf (Kapitel 16) auf das halb oder ganz fertige Bauwerk rechnen.
 Kombinationen ohne Ausgangszustand rechnen am **Endsystem**, also am System nach allen Phasen.
 
+Die Lastfälle, die in den Bauphasen $B_1 \ldots B_k$ schon einen Faktor haben, stecken im Ausgangszustand. In der
+Kombinationstabelle sind ihre Zellen deshalb gesperrt und zeigen die Bauphase, in der der Lastfall aufgebracht wird
+(z. B. „B1“). Die Kombination bringt nur noch ihre eigenen Lasten auf, etwa die Erdbebenlast mit $+1$ oder $-1$. Ein
+Teilsicherheitsbeiwert auf das Eigengewicht gehört in den Faktor auf den Bauablauf (unten). Steht in einer solchen
+Zelle aus einer älteren Datei noch ein Faktor, wird sie rot markiert: Der Lastfall käme dann ein zweites Mal dazu,
+am System von $B_k$.
+
 **Zustand sichern.** Am Ende jeder Phase wird der ganze Zustand gesichert: Verschiebungen, je Element alle eigenen
 Daten (Einbaulage, Federgesetze, Kriechgeschichte, Gelenke) und die Zeit $t$. Jede Kombination lädt den Zustand ihrer
 Phase und rechnet nur ihren eigenen Teil. Der Bauablauf wird also einmal gerechnet, wie auf der Baustelle.

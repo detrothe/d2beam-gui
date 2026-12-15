@@ -31,6 +31,8 @@ export class drKombinationNL extends LitElement {
    @state() private kriechen = false;            // Bauzustände mit Kriechen und Schwinden (Tab Haupt): Dauer zeigen
 
    private zeilen_alt: string[][] = [];          // Inhalt der Kombinationstabelle beim letzten Abgleich
+   private doppelt: number[][] = [];             // je Kombination: Lastfälle mit Faktor, die schon im Bauablauf stehen
+   private mit_bau = false;                      // mindestens eine Kombination geht vom Bauablauf aus
 
    static get styles() {
       return [global_css, css`
@@ -72,6 +74,10 @@ export class drKombinationNL extends LitElement {
             font-size: 0.875rem;
          }
 
+         .warnung {
+            color: rgb(200, 0, 0);
+         }
+
          td {
             padding: 2px 4px;
          }
@@ -104,9 +110,77 @@ export class drKombinationNL extends LitElement {
          const tab = root.getElementById?.('id_kombinationen_tabelle');
          tab?.addEventListener('rows-changed', () => this.abgleichen());
          tab?.addEventListener('input', () => { this.zeilen_alt = this.tabellenzeilen(); this.version++; });
+         tab?.addEventListener('zelle-geaendert', () => { this.zeilen_alt = this.tabellenzeilen(); this.version++; });
+         // Lastfaktoren des Bauablaufs bestimmen, welche Zellen der Kombinationen gesperrt sind
+         const bau = root.getElementById?.('id_bauablauf_tabelle');
+         for (const ev of ['input', 'zelle-geaendert', 'rows-changed']) bau?.addEventListener(ev, () => this.version++);
          this.zeilen_alt = this.tabellenzeilen();
          this.version++;
       }, 0);
+   }
+
+   // vor dem Zeichnen: Zellen sperren und die Warnungen der Liste bestimmen (ohne zweites Update)
+   willUpdate() {
+      this.sperren();
+   }
+
+   /**
+    * Bauphase je Lastfall, in der er im Bauablauf bis Bk zuletzt einen Faktor ≠ 0 hat (0 = kommt nicht vor).
+    * Spalte 1 der Tabellen ist der Kommentar, Spalte j+2 der Lastfall j+1.
+    */
+   private bauphase_je_lf(k: number, nlf: number): number[] {
+      const root = this.getRootNode() as ShadowRoot;
+      const tab = root.getElementById?.('id_bauablauf_tabelle') as any;
+      const b = new Array(nlf).fill(0);
+      for (let p = 1; p <= Math.min(k, this.bauzeilen()); p++) {
+         for (let j = 0; j < nlf; j++) {
+            const t = String(tab?.get_wert?.(p, j + 2) ?? '').trim().replace(/,/g, '.');
+            if (t !== '' && Number(t) !== 0) b[j] = p;
+         }
+      }
+      return b;
+   }
+
+   /**
+    * Geht eine Kombination vom Bauablauf (Ende von Bk) aus, stecken die Lastfälle der Bauphasen B1 … Bk schon im
+    * Ausgangszustand. Ihre Zellen werden gesperrt und zeigen die Bauphase. Steht dort aus älteren Dateien noch ein
+    * Faktor ≠ 0, bleibt die Zelle offen und wird rot markiert (der Lastfall käme doppelt), siehe doppelte_lf().
+    */
+   private sperren() {
+      const root = this.getRootNode() as ShadowRoot;
+      const tab = root.getElementById?.('id_kombinationen_tabelle') as any;
+      const table = tab?.shadowRoot?.getElementById('mytable') as HTMLTableElement | null;
+      if (!table || typeof tab.set_sperre !== 'function') return;
+      const nzeilen = table.rows.length - 1;
+      const nlf = (table.rows[0]?.cells.length ?? 2) - 2;
+      const nbau = bau_modus === 0 ? 0 : this.bauzeilen();
+      this.doppelt = [];
+      for (let i = 1; i <= nzeilen; i++) {
+         const k = get_kombination_nl(i - 1).ausgang_bau;
+         const phase = k > 0 && k <= nbau ? this.bauphase_je_lf(k, nlf) : new Array(nlf).fill(0);
+         const doppelt: number[] = [];
+         for (let j = 0; j < nlf; j++) {
+            const p = phase[j];
+            const t = String(tab.get_wert(i, j + 2) ?? '').trim().replace(/,/g, '.');
+            const wert = !tab.ist_gesperrt(i, j + 2) && t !== '' && Number(t) !== 0;
+            if (p > 0 && !wert) {
+               tab.set_warnung(i, j + 2, null);
+               tab.set_sperre(i, j + 2, {
+                  anzeige: 'B' + p,
+                  hinweis: msg('Lastfall steht schon im Bauablauf') + ' (B' + p + '), ' + msg('Ausgangszustand Ende von') + ' B' + k,
+               });
+            } else if (p > 0) {
+               tab.set_sperre(i, j + 2, null);
+               tab.set_warnung(i, j + 2, msg('Lastfall steht schon im Bauablauf und käme doppelt dazu'));
+               doppelt.push(j + 1);
+            } else {
+               tab.set_sperre(i, j + 2, null);
+               tab.set_warnung(i, j + 2, null);
+            }
+         }
+         this.doppelt.push(doppelt);
+      }
+      this.mit_bau = Array.from({ length: nzeilen }, (_, i) => get_kombination_nl(i).ausgang_bau).some((k) => k > 0 && k <= nbau);
    }
 
    private tabellenzeilen(): string[][] {
@@ -155,9 +229,13 @@ export class drKombinationNL extends LitElement {
                   <sl-button size="small" title=${msg('Ausgangszustand und Laststeigerung ändern')}
                      @click=${() => this._aendern(i)}>K${i + 1}</sl-button>
                   <span class="info">${name} ${ist_standard(k) && k.kontrollknoten === '' ? msg('unbelastet, voll') : kombination_nl_text(k)}</span>
+                  ${(this.doppelt[i]?.length ?? 0) > 0 ? html`<span class="info warnung">${msg('Lf')} ${this.doppelt[i].join(', ')}: ${msg('steht schon im Bauablauf und kommt hier ein zweites Mal dazu')}</span>` : ''}
                </div>`;
             })}
          </div>
+         <p class="hinweis" ?hidden=${!this.mit_bau}>
+            ${msg('B1, B2, … in der Tabelle: dieser Lastfall steht schon im Bauablauf (in dieser Bauphase) und steckt damit im Ausgangszustand der Kombination. Er wird nicht noch einmal aufgebracht, die Zelle ist gesperrt. Einen Teilsicherheitsbeiwert darauf gibst du als Faktor auf den Bauablauf im Dialog der Kombination an.')}
+         </p>
 
          <dialog id="dialog_kombination_nl">
             <h2>${msg('Kombination')} ${this.index + 1}</h2>

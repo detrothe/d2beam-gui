@@ -6216,6 +6216,26 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Antwortspektrum: mit Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand</source>
   <target>Spettro di risposta: con sequenza costruttiva lo stato di base è una combinazione o la fine di una fase costruttiva, non un caso di carico; calcolato senza stato di base</target>
 </trans-unit>
+<trans-unit id="sb64ce4322b505772">
+  <source>Lastfall steht schon im Bauablauf</source>
+  <target>Il caso di carico è già nella sequenza costruttiva</target>
+</trans-unit>
+<trans-unit id="s58059870e72ba40e">
+  <source>Ausgangszustand Ende von</source>
+  <target>stato iniziale fine di</target>
+</trans-unit>
+<trans-unit id="s3ddb561b29f95a56">
+  <source>Lastfall steht schon im Bauablauf und käme doppelt dazu</source>
+  <target>Il caso di carico è già nella sequenza costruttiva e verrebbe aggiunto due volte</target>
+</trans-unit>
+<trans-unit id="se7db16b4b30d76b7">
+  <source>steht schon im Bauablauf und kommt hier ein zweites Mal dazu</source>
+  <target>è già nella sequenza costruttiva e qui viene aggiunto una seconda volta</target>
+</trans-unit>
+<trans-unit id="s18cbd452d162c4dd">
+  <source>B1, B2, … in der Tabelle: dieser Lastfall steht schon im Bauablauf (in dieser Bauphase) und steckt damit im Ausgangszustand der Kombination. Er wird nicht noch einmal aufgebracht, die Zelle ist gesperrt. Einen Teilsicherheitsbeiwert darauf gibst du als Faktor auf den Bauablauf im Dialog der Kombination an.</source>
+  <target>B1, B2, … nella tabella: questo caso di carico è già nella sequenza costruttiva (in questa fase) e fa quindi parte dello stato iniziale della combinazione. Non viene applicato di nuovo, la cella è bloccata. Un coefficiente parziale di sicurezza su di esso si inserisce come fattore sulla sequenza costruttiva nel dialogo della combinazione.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

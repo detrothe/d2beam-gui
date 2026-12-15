@@ -6216,6 +6216,26 @@ The file is saved in the default download folder</target>
   <source>Antwortspektrum: mit Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand</source>
   <target>Response spectrum: with a construction sequence the base state is a combination or the end of a construction phase, not a load case; calculated without base state</target>
 </trans-unit>
+<trans-unit id="sb64ce4322b505772">
+  <source>Lastfall steht schon im Bauablauf</source>
+  <target>Load case is already in the construction sequence</target>
+</trans-unit>
+<trans-unit id="s58059870e72ba40e">
+  <source>Ausgangszustand Ende von</source>
+  <target>initial state end of</target>
+</trans-unit>
+<trans-unit id="s3ddb561b29f95a56">
+  <source>Lastfall steht schon im Bauablauf und käme doppelt dazu</source>
+  <target>Load case is already in the construction sequence and would be added twice</target>
+</trans-unit>
+<trans-unit id="se7db16b4b30d76b7">
+  <source>steht schon im Bauablauf und kommt hier ein zweites Mal dazu</source>
+  <target>is already in the construction sequence and is added a second time here</target>
+</trans-unit>
+<trans-unit id="s18cbd452d162c4dd">
+  <source>B1, B2, … in der Tabelle: dieser Lastfall steht schon im Bauablauf (in dieser Bauphase) und steckt damit im Ausgangszustand der Kombination. Er wird nicht noch einmal aufgebracht, die Zelle ist gesperrt. Einen Teilsicherheitsbeiwert darauf gibst du als Faktor auf den Bauablauf im Dialog der Kombination an.</source>
+  <target>B1, B2, … in the table: this load case is already in the construction sequence (in this stage) and is therefore part of the initial state of the combination. It is not applied again, the cell is locked. A partial safety factor on it is entered as the factor on the construction sequence in the dialog of the combination.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -45,6 +45,23 @@ table {
   font-size: 1rem;
 }
 
+/* gesperrte Zelle (set_sperre): grau, Anzeige als Platzhalter */
+input.input_normal:disabled,
+select.input_normal:disabled {
+  background-color: rgb(232, 232, 232);
+}
+
+input:disabled::placeholder {
+  color: rgb(0, 90, 160);
+  opacity: 1;
+}
+
+/* fragliche Zelle (set_warnung) */
+input.input_normal[data-warnung],
+select.input_normal[data-warnung] {
+  background-color: rgb(255, 200, 200);
+}
+
 /* Zeile löschen (Attribut allow_delete_row) */
 button.del_row,
 button.ins_row {

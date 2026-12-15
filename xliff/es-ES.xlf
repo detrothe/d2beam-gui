@@ -6217,6 +6217,26 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Antwortspektrum: mit Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand</source>
   <target>Espectro de respuesta: con secuencia constructiva el estado base es una combinación o el final de una fase constructiva, no un caso de carga; calculado sin estado base</target>
 </trans-unit>
+<trans-unit id="sb64ce4322b505772">
+  <source>Lastfall steht schon im Bauablauf</source>
+  <target>El caso de carga ya está en la secuencia constructiva</target>
+</trans-unit>
+<trans-unit id="s58059870e72ba40e">
+  <source>Ausgangszustand Ende von</source>
+  <target>estado inicial final de</target>
+</trans-unit>
+<trans-unit id="s3ddb561b29f95a56">
+  <source>Lastfall steht schon im Bauablauf und käme doppelt dazu</source>
+  <target>El caso de carga ya está en la secuencia constructiva y se sumaría dos veces</target>
+</trans-unit>
+<trans-unit id="se7db16b4b30d76b7">
+  <source>steht schon im Bauablauf und kommt hier ein zweites Mal dazu</source>
+  <target>ya está en la secuencia constructiva y aquí se suma una segunda vez</target>
+</trans-unit>
+<trans-unit id="s18cbd452d162c4dd">
+  <source>B1, B2, … in der Tabelle: dieser Lastfall steht schon im Bauablauf (in dieser Bauphase) und steckt damit im Ausgangszustand der Kombination. Er wird nicht noch einmal aufgebracht, die Zelle ist gesperrt. Einen Teilsicherheitsbeiwert darauf gibst du als Faktor auf den Bauablauf im Dialog der Kombination an.</source>
+  <target>B1, B2, … en la tabla: este caso de carga ya está en la secuencia constructiva (en esta fase) y forma parte del estado inicial de la combinación. No se aplica otra vez, la celda está bloqueada. Un coeficiente parcial de seguridad sobre él se introduce como factor sobre la secuencia constructiva en el diálogo de la combinación.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
