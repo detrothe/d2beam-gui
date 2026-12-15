@@ -14,6 +14,7 @@ import { dyn_omega, ersatz_erg, mm_erg } from '../pages/rechnen';
 import { berechnungErforderlich } from '../pages/globals';
 import { lastfall_E_zeile } from '../pages/ersatzkraft_lastfall';
 import { myFormat } from '../pages/utility';
+import { nu_norm } from '../pages/stockwerk';
 import { global_css } from '../styles/global-css';
 
 /** „a_g“ → a<sub>g</sub>, „γ_I“ → γ<sub>I</sub> (nur für Text aus dem Programm) */
@@ -25,6 +26,13 @@ function mit_index(t: string) {
 /** für <option>, dort gehen keine Tiefstellungen: „a_g“ → „ag“ */
 function ohne_index(t: string) {
    return t.replace(/_/g, '');
+}
+
+/** ν nach Norm für den Entwurf im Dialog (nu_norm liest das gespeicherte Antwortspektrum) */
+function nu_norm_fuer(e: TAntwortspektrum) {
+   const alt = { id: antwortspektrum.id, werte: antwortspektrum.werte };
+   Object.assign(antwortspektrum, { id: e.id, werte: e.werte });
+   try { return nu_norm(); } finally { Object.assign(antwortspektrum, alt); }
 }
 
 @localized()
@@ -380,6 +388,7 @@ export class drAntwortspektrum extends LitElement {
       if (!e.ersatz_aktiv && !e.modal_aktiv) return '';
       const s = spektrum_zu(e.id);
       const q = s && s.parameter.some((p) => p.id === 'q') ? mit_vorgaben(s, e.werte[s.id]).q : '';
+      const nu = nu_norm_fuer(e);
       return html`
          <hr />
          <div class="zeile"><b>${msg('Verschiebungen und Stockwerksverschiebung')}</b><span class="grau">EN 1998-1, 4.3.4 / 4.4.3.2</span></div>
@@ -393,9 +402,11 @@ export class drAntwortspektrum extends LitElement {
          <div class="zeile">
             <label for="id_vs_nu">ν</label>
             <input type="text" inputmode="decimal" id="id_vs_nu" style="width:5rem" .value=${e.vs_nu.replace('.', ',')}
+               placeholder=${String(nu.nu).replace('.', ',')}
                @change=${(ev: Event) => this._setze({ vs_nu: (ev.target as HTMLInputElement).value.trim().replace(',', '.') })} />
-            <span class="grau">${msg('Abminderung für die Schadensbegrenzung; EN empfiehlt 0,5 (Bedeutungskategorie I, II) bzw. 0,4 (III, IV), Wert des Nationalen Anhangs prüfen')}</span>
+            <span class="grau">${msg('Abminderung für die Schadensbegrenzung; leer = nach Norm')} (${nu.text})</span>
          </div>
+         ${nu.hinweis ? html`<div class="hinweis">${mit_index(nu.hinweis)}</div>` : ''}
          <div class="zeile">
             <label for="id_vs_grenze">${mit_index(msg('Grenze d_r · ν / h'))}</label>
             <select id="id_vs_grenze" @change=${(ev: Event) => this._setze({ vs_grenze: (ev.target as HTMLSelectElement).value as '0.005' | '0.0075' | '0.010' })}>

@@ -1913,20 +1913,24 @@ for _name, _verband, _lager in (("t55b_erdbeben_bau_verband_ausgebaut", True, No
     m.d["apptest"] = {"lastfall_e": True, "multimodal": True, **({"eigenform_grafik": [1]} if _verband else {})}
     m.save(_name + ".d2beam")
 
-# t56a/b: Verschiebungen d_s = q_d · d_e (EN 4.3.4) und Stockwerksverschiebung (EN 4.4.3.2), Stütze wie t54g
+# t56a–c: Verschiebungen d_s = q_d · d_e (EN 4.3.4) und Stockwerksverschiebung (EN 4.4.3.2), Stütze wie t54g
 #   (2 × 3 m, 20 t bei 3 m, 10 t bei 6 m, NA 2011 Zone 2 C-R, q = 1,5), nachrechnung/t56_nachrechnung.py:
 #   a) CQC und Ersatzkraft (linear, T_1 aus Eigenform 1), Ebenen automatisch, q_d = q = 1,5, ν = 0,5, α = 0,005.
 #      multimodal: d_e = 4,332882 / 13,123034 mm; d_r = 6,499323 / 13,307350 mm (je Eigenform gebildet, nicht
 #      1,5 · (13,12 − 4,33) = 13,18); Ersatzkraft: d_e = 5,244764 / 15,734292 mm, d_r = 7,867146 / 15,734292 mm.
 #   b) SRSS, Ebene nur „-6“ (Fußpunkt kommt dazu), q_d = 3, ν = 1: d_r = 39,371545 mm, d_r ν / h = 0,0065619 > 0,005
+#   ν ohne Eingabe nach Norm (V3.7.14): a) NA:2011-01 legt keinen Wert fest, EN-Empfehlung 0,5 (γ_I = 1,0) mit Hinweis;
+#   c) NA:2023-11 (q = 2,0): ν = 0,4 und Hinweis, dass der Nachweis für Kategorie I bis III entfällt
 for _name, _mm, _ersatz, _vs in (
         ("t56a_stockwerk_cqc_ersatzkraft", {}, {"aktiv": True, "verteilung": "linear"}, None),
-        ("t56b_stockwerk_srss_ebene", {"ueberlagerung": "SRSS"}, None, {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6"})):
+        ("t56b_stockwerk_srss_ebene", {"ueberlagerung": "SRSS"}, None, {"qd": "3", "nu": "1", "grenze": "0.005", "ebenen": "-6"}),
+        ("t56c_stockwerk_na2023_nu", {}, None, None)):
     m = M(_name[:4], nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
     a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); m.stab(a, c); m.stab(c, b); m.lager(a, (1, 1, 1))
     knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)
     m.knotenlast(b, 1, 10.0, 0.0)
-    m.d["antwortspektrum"] = as_modal("NA2011", NA_Z2_CR, _ersatz, **_mm)
+    m.d["antwortspektrum"] = (as_modal("NA2023", NA23, _ersatz, **_mm) if _name.startswith("t56c")
+                              else as_modal("NA2011", NA_Z2_CR, _ersatz, **_mm))
     if _vs: m.d["antwortspektrum"]["verschiebung"] = _vs
     m.d["apptest"] = {"multimodal": True, "stockwerk": True, **({"lastfall_e": True} if _ersatz else {})}
     m.save(_name + ".d2beam")

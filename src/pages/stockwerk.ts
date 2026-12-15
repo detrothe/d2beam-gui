@@ -47,6 +47,7 @@ export interface TVsErgebnis {
     qd: number;
     qd_text: string;                     // Herkunft von q_d
     nu: number;
+    nu_text: string;                     // Herkunft von ν
     alpha: number;
     automatisch: boolean;                // Ebenen aus den Knotenhöhen
     fuss_z: number;
@@ -63,6 +64,36 @@ export function ebenen_aus_text(t: string): number[] {
     return t.split(/[;\s]+/).map((s) => s.trim()).filter((s) => s !== '').map((s) => Number(s.replace(',', '.')));
 }
 
+/**
+ * ν nach der Norm des gewählten Spektrums (Eingabe leer) und Hinweise zur Schadensbegrenzung (Normtexte in vorlagen/):
+ * - EN 1998-1, 4.4.3.2(2), Anmerkung: empfohlen 0,5 für Bedeutungskategorie I, II und 0,4 für III, IV (γ_I ≥ 1,2).
+ * - DIN EN 1998-1/NA:2023-11, NDP zu 4.4.3.2(2): ν = 0,4 für Kategorie IV; für I bis III entfällt der Nachweis der
+ *   Schadensbegrenzung (NDP zu 2.1(1)P).
+ * - DIN EN 1998-1/NA:2011-01, NDP zu 4.4.3.2(2): kein Wert, nur „nichttragende Bauteile müssen standhalten“.
+ * - DIN 4149:2005: keine Begrenzung der Stockwerksverschiebung, nur d_s = q · d_e (6.3, Gl. 33) und 6.4(2).
+ */
+export function nu_norm(): { nu: number; text: string; hinweis: string } {
+    const s = spektrum_gewaehlt();
+    const p = s ? spektrum_werte(s) : {};
+    const gI = zahl_aus(p.gamma_I);
+    const kat = !Number.isFinite(gI) ? '' : gI >= 1.4 - 1e-9 ? 'IV' : gI >= 1.2 - 1e-9 ? 'III' : gI >= 1.0 - 1e-9 ? 'II' : 'I';
+    const empfohlen = Number.isFinite(gI) && gI >= 1.2 - 1e-9 ? 0.4 : 0.5;
+    const en_text = msg('Empfehlung EN 1998-1, 4.4.3.2(2)') + (kat ? ', ' + msg('Kategorie') + ' ' + kat : '');
+    switch (s?.id) {
+        case 'NA2023':
+            return {
+                nu: 0.4, text: 'NA:2023-11, NDP 4.4.3.2(2)',
+                hinweis: kat === 'IV' ? '' : msg('Hinweis: nach DIN EN 1998-1/NA:2023-11 (NDP zu 2.1(1)P) entfällt der Nachweis der Schadensbegrenzung für die Bedeutungskategorien I bis III; ν = 0,4 gilt für Kategorie IV. Die Stockwerksverschiebung ist hier nur zur Information.'),
+            };
+        case 'NA2011':
+            return { nu: empfohlen, text: en_text, hinweis: msg('Hinweis: DIN EN 1998-1/NA:2011-01 legt ν nicht fest (NDP zu 4.4.3.2(2): nichttragende Bauteile müssen den Verformungen standhalten); ν nach der Empfehlung der EN.') };
+        case 'DIN4149':
+            return { nu: empfohlen, text: en_text, hinweis: msg('Hinweis: DIN 4149:2005 begrenzt die Stockwerksverschiebung nicht (6.3: d_s = q · d_e, Gl. 33; 6.4(2): nichttragende Bauteile müssen standhalten). Die Tabelle ist nur zur Information, ν nach der Empfehlung der EN 1998-1.') };
+        default:
+            return { nu: empfohlen, text: en_text, hinweis: '' };
+    }
+}
+
 const TOL = 1e-3;                        // Knoten gehören zu einer Ebene, wenn |z − z_E| ≤ 1 mm
 
 /**
@@ -72,7 +103,7 @@ const TOL = 1e-3;                        // Knoten gehören zu einer Ebene, wenn
 export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi: (v: number[]) => number): TVsErgebnis {
     const a = antwortspektrum;
     const erg: TVsErgebnis = {
-        qd: NaN, qd_text: '', nu: zahl_aus(a.vs_nu), alpha: Number(a.vs_grenze), automatisch: a.vs_ebenen.trim() === '',
+        qd: NaN, qd_text: '', nu: NaN, nu_text: '', alpha: Number(a.vs_grenze), automatisch: a.vs_ebenen.trim() === '',
         fuss_z: NaN, ebenen: [], geschosse: [], ds_max: 0.0, ds_max_knoten: -1, hinweise: [], fehler: '',
     };
 
@@ -87,6 +118,11 @@ export function verschiebung_rechnen(knoten: TVsKnoten[], ux: number[][], kombi:
         erg.qd = 1.0; erg.qd_text = msg('Spektrum ohne q, angenommen');
         erg.hinweise.push(msg('Hinweis: das Spektrum hat keinen Verhaltensbeiwert q; q_d = 1 angenommen. Bei einem Bemessungsspektrum mit q > 1 gib q_d im Dialog an.'));
     }
+    const norm = nu_norm();
+    if (a.vs_nu.trim() !== '') { erg.nu = zahl_aus(a.vs_nu); erg.nu_text = msg('Eingabe'); }
+    else { erg.nu = norm.nu; erg.nu_text = norm.text; }
+    // NA:2011 nur ohne Eingabe (der Hinweis begründet den Wert), die anderen sagen, ob der Nachweis gefordert ist
+    if (norm.hinweis && !(spektrum_gewaehlt()?.id === 'NA2011' && a.vs_nu.trim() !== '')) erg.hinweise.push(norm.hinweis);
     if (!(erg.qd > 0.0)) { erg.fehler = msg('Verschiebungen: q_d muss größer als null sein'); return erg; }
     if (!(erg.nu > 0.0 && erg.nu <= 1.0)) { erg.fehler = msg('Stockwerksverschiebung: ν muss zwischen 0 und 1 liegen'); return erg; }
     if (!(erg.alpha > 0.0)) erg.alpha = 0.005;
@@ -156,7 +192,7 @@ export function verschiebung_bericht(e: TVsErgebnis, titel: string): TZVBlock[] 
     absatz('<b>' + titel + '</b>');
     if (e.fehler) { absatz('<span style="color:#b00">' + e.fehler + '</span>'); return bl; }
     absatz(sub('d_s = q_d · d_e (EN 1998-1, 4.3.4), q_d = ') + myFormat(e.qd, 2, 3) + ' (' + e.qd_text + '); '
-        + sub(msg('Nachweis d_r · ν ≤ α · h (EN 1998-1, 4.4.3.2), ν = ')) + myFormat(e.nu, 2, 3) + ', α = ' + myFormat(e.alpha, 3, 4)
+        + sub(msg('Nachweis d_r · ν ≤ α · h (EN 1998-1, 4.4.3.2), ν = ')) + myFormat(e.nu, 2, 3) + ' (' + e.nu_text + '), α = ' + myFormat(e.alpha, 3, 4)
         + ' (' + grenze_text(e.alpha) + ')');
     absatz(sub(msg('d_e: mittlere Verschiebung in x aller Knoten der Ebene, d_r: Unterschied der mittleren d_s an Ober- und Unterkante des Geschosses')));
     const mm = (x: number) => myFormat(x * 1000.0, 2, 3);

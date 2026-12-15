@@ -4503,8 +4503,12 @@ $$
 d_s = q_d \cdot d_e ,
 $$
 
-mit $q_d = q$, wenn nichts anderes festgelegt ist. Im Dialog Antwortspektrum gibst du $q_d$ an; leer heißt $q_d = q$
-des gewählten Spektrums. Hat das Spektrum kein $q$ (Wertetabelle), nimmt d2beam $q_d = 1$ an und weist darauf hin.
+mit $q_d = q$, wenn nichts anderes festgelegt ist. DIN 4149:2005, 6.3 (Gl. 33) und Anhang NA.D.6 des NA (Gl. NA.D.8
+bzw. NA.D.11) schreiben dasselbe mit $q$. Im Dialog Antwortspektrum gibst du $q_d$ an; leer heißt $q_d = q$ des
+gewählten Spektrums. Hat das Spektrum kein $q$ (Wertetabelle), nimmt d2beam $q_d = 1$ an und weist darauf hin.
+Zwei Einschränkungen der EN begrenzt d2beam nicht: $d_s$ braucht nicht größer zu sein als der Wert aus dem
+elastischen Spektrum, und bei Grundperioden unter $T_C$ ist $q_d$ im Allgemeinen größer als $q$ (EN 1998-1, 4.3.4,
+Anmerkung, Bild B.2).
 
 **Stockwerksverschiebung.** Für die Schadensbegrenzung (EN 1998-1, 4.4.3.2) zählt der Unterschied der Verschiebungen
 zwischen Ober- und Unterkante eines Geschosses, die Stockwerksverschiebung $d_r$. EN 1998-1, 4.4.2.2(2) bildet sie aus
@@ -4518,8 +4522,17 @@ d_r \, \nu \le \alpha \, h ,
 $$
 
 $h$ ist die Geschosshöhe. Der Abminderungsbeiwert $\nu$ berücksichtigt, dass die Schadensbegrenzung für ein häufigeres
-Erdbeben gilt; EN empfiehlt $\nu = 0{,}5$ für die Bedeutungskategorien I und II und $0{,}4$ für III und IV. Den Wert des
-Nationalen Anhangs prüfst du selbst.
+Erdbeben gilt; EN empfiehlt $\nu = 0{,}5$ für die Bedeutungskategorien I und II und $0{,}4$ für III und IV. Lässt du $\nu$
+im Dialog leer, nimmt d2beam den Wert nach der Norm des Spektrums:
+
+- **DIN EN 1998-1/NA:2023-11:** $\nu = 0{,}4$ (NDP zu 4.4.3.2(2), Bedeutungskategorie IV). Für die Kategorien I bis III
+  entfällt der Nachweis der Schadensbegrenzung ganz (NDP zu 2.1(1)P); d2beam gibt die Tabelle dann nur zur Information
+  aus und sagt das.
+- **DIN EN 1998-1/NA:2011-01:** Das NDP zu 4.4.3.2(2) nennt keinen Wert, es verlangt nur, dass nichttragende Bauteile
+  und ihre Befestigungen den Einwirkungen standhalten. d2beam nimmt die Empfehlung der EN (nach $\gamma_I$).
+- **DIN 4149:2005:** keine Begrenzung der Stockwerksverschiebung, nur $d_s = q\cdot d_e$ (6.3) und die Forderung an
+  nichttragende Bauteile (6.4(2)); Tabelle zur Information, $\nu$ nach der Empfehlung der EN.
+- **EN 1998-1 und Wertetabellen:** Empfehlung der EN, Kategorie aus $\gamma_I$ ($\ge 1{,}2$: $0{,}4$, sonst $0{,}5$).
 
 **Geschossebenen.** Ein ebenes Stabwerk kennt keine Decken. d2beam nimmt deshalb als Ebenen entweder die $z$-Werte, die
 du im Dialog angibst, oder automatisch alle Höhen der Knoten des Systems (ohne die Zwischenknoten, die nur die Rechnung
@@ -4557,7 +4570,7 @@ Beim multimodalen Verfahren ist $d_r$ im oberen Geschoss mit 13,307 mm größer 
 13{,}185$ mm: In der zweiten Eigenform bewegen sich die beiden Ebenen gegeneinander ($0{,}566$ und $-0{,}370$ mm), das
 vergrößert den Unterschied. Die Ersatzkräfte sind hier $F_1 = F_2 = 7{,}992$ kN (lineare Verteilung,
 $z_i m_i = 60$ je Knoten), $d_e = \mathbf{K}^{-1}\mathbf{F}$ mit der Nachgiebigkeit des Kragarms. Alle Werte sind mit
-`nachrechnung/t56_nachrechnung.py` nachgerechnet (App-Tests `t56a`, `t56b`).
+`nachrechnung/t56_nachrechnung.py` nachgerechnet (App-Tests `t56a` bis `t56c`).
 
 ## Grenzen
 

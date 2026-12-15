@@ -9623,7 +9623,10 @@ d_s = q_d \cdot d_e ,
 </annotation></semantics></math></p>
 <p>mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q_d = q</annotation></semantics></math>,
-wenn nichts anderes festgelegt ist. Im Dialog Antwortspektrum gibst du
+wenn nichts anderes festgelegt ist. DIN 4149:2005, 6.3 (Gl. 33) und
+Anhang NA.D.6 des NA (Gl. NA.D.8 bzw. NA.D.11) schreiben dasselbe mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.
+Im Dialog Antwortspektrum gibst du
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>d</mi></msub><annotation encoding="application/x-tex">q_d</annotation></semantics></math>
 an; leer heißt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q_d = q</annotation></semantics></math>
@@ -9631,7 +9634,17 @@ des gewählten Spektrums. Hat das Spektrum kein
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
 (Wertetabelle), nimmt d2beam
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q_d = 1</annotation></semantics></math>
-an und weist darauf hin.</p>
+an und weist darauf hin. Zwei Einschränkungen der EN begrenzt d2beam
+nicht:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>s</mi></msub><annotation encoding="application/x-tex">d_s</annotation></semantics></math>
+braucht nicht größer zu sein als der Wert aus dem elastischen Spektrum,
+und bei Grundperioden unter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>d</mi></msub><annotation encoding="application/x-tex">q_d</annotation></semantics></math>
+im Allgemeinen größer als
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+(EN 1998-1, 4.3.4, Anmerkung, Bild B.2).</p>
 <p><strong>Stockwerksverschiebung.</strong> Für die Schadensbegrenzung
 (EN 1998-1, 4.4.3.2) zählt der Unterschied der Verschiebungen zwischen
 Ober- und Unterkante eines Geschosses, die Stockwerksverschiebung
@@ -9654,7 +9667,35 @@ gilt; EN empfiehlt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\nu = 0{,}5</annotation></semantics></math>
 für die Bedeutungskategorien I und II und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">0{,}4</annotation></semantics></math>
-für III und IV. Den Wert des Nationalen Anhangs prüfst du selbst.</p>
+für III und IV. Lässt du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+im Dialog leer, nimmt d2beam den Wert nach der Norm des Spektrums:</p>
+<ul>
+<li><strong>DIN EN 1998-1/NA:2023-11:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\nu = 0{,}4</annotation></semantics></math>
+(NDP zu 4.4.3.2(2), Bedeutungskategorie IV). Für die Kategorien I bis
+III entfällt der Nachweis der Schadensbegrenzung ganz (NDP zu 2.1(1)P);
+d2beam gibt die Tabelle dann nur zur Information aus und sagt das.</li>
+<li><strong>DIN EN 1998-1/NA:2011-01:</strong> Das NDP zu 4.4.3.2(2)
+nennt keinen Wert, es verlangt nur, dass nichttragende Bauteile und ihre
+Befestigungen den Einwirkungen standhalten. d2beam nimmt die Empfehlung
+der EN (nach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>I</mi></msub><annotation encoding="application/x-tex">\gamma_I</annotation></semantics></math>).</li>
+<li><strong>DIN 4149:2005:</strong> keine Begrenzung der
+Stockwerksverschiebung, nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><mi>q</mi><mo>⋅</mo><msub><mi>d</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">d_s = q\cdot d_e</annotation></semantics></math>
+(6.3) und die Forderung an nichttragende Bauteile (6.4(2)); Tabelle zur
+Information,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+nach der Empfehlung der EN.</li>
+<li><strong>EN 1998-1 und Wertetabellen:</strong> Empfehlung der EN,
+Kategorie aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>I</mi></msub><annotation encoding="application/x-tex">\gamma_I</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ge 1{,}2</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">0{,}4</annotation></semantics></math>,
+sonst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">0{,}5</annotation></semantics></math>).</li>
+</ul>
 <p><strong>Geschossebenen.</strong> Ein ebenes Stabwerk kennt keine
 Decken. d2beam nimmt deshalb als Ebenen entweder die
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-Werte,
@@ -9766,7 +9807,7 @@ je Knoten),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>e</mi></msub><mo>=</mo><msup><mi>𝐊</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐅</mi></mrow><annotation encoding="application/x-tex">d_e = \mathbf{K}^{-1}\mathbf{F}</annotation></semantics></math>
 mit der Nachgiebigkeit des Kragarms. Alle Werte sind mit
 <code>nachrechnung/t56_nachrechnung.py</code> nachgerechnet (App-Tests
-<code>t56a</code>, <code>t56b</code>).</p>
+<code>t56a</code> bis <code>t56c</code>).</p>
 <h2 data-number="21.7" id="grenzen"><span class="header-section-number">21.7</span> Grenzen</h2>
 <ul>
 <li>Nur die horizontale Komponente in der Ebene

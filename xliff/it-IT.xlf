@@ -6240,10 +6240,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>d_s = q_d · d_e; leer = Verhaltensbeiwert q des Spektrums</source>
   <target>d_s = q_d · d_e; vuoto = fattore di struttura q dello spettro</target>
 </trans-unit>
-<trans-unit id="sa81d334a65b4a605">
-  <source>Abminderung für die Schadensbegrenzung; EN empfiehlt 0,5 (Bedeutungskategorie I, II) bzw. 0,4 (III, IV), Wert des Nationalen Anhangs prüfen</source>
-  <target>Riduzione per la limitazione del danno; la EN raccomanda 0,5 (classe d’importanza I, II) o 0,4 (III, IV), verificare il valore dell’Appendice nazionale</target>
-</trans-unit>
 <trans-unit id="s68e7d83ed4e55aa0">
   <source>Grenze d_r · ν / h</source>
   <target>Limite d_r · ν / h</target>
@@ -6387,6 +6383,26 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s7a1346352950f585">
   <source>größte Verschiebung d_s eines Knotens</source>
   <target>massimo spostamento d_s di un nodo</target>
+</trans-unit>
+<trans-unit id="s552e1a8fc659f0d3">
+  <source>Abminderung für die Schadensbegrenzung; leer = nach Norm</source>
+  <target>Riduzione per la limitazione del danno; vuoto = secondo la norma</target>
+</trans-unit>
+<trans-unit id="s5185b9005341fa0e">
+  <source>Empfehlung EN 1998-1, 4.4.3.2(2)</source>
+  <target>raccomandazione EN 1998-1, 4.4.3.2(2)</target>
+</trans-unit>
+<trans-unit id="se6b071502fdf0042">
+  <source>Hinweis: nach DIN EN 1998-1/NA:2023-11 (NDP zu 2.1(1)P) entfällt der Nachweis der Schadensbegrenzung für die Bedeutungskategorien I bis III; ν = 0,4 gilt für Kategorie IV. Die Stockwerksverschiebung ist hier nur zur Information.</source>
+  <target>Nota: secondo DIN EN 1998-1/NA:2023-11 (NDP a 2.1(1)P) la verifica di limitazione del danno non è richiesta per le classi d’importanza da I a III; ν = 0,4 vale per la classe IV. Lo spostamento di interpiano è solo informativo.</target>
+</trans-unit>
+<trans-unit id="sbe3d0beaf0b90452">
+  <source>Hinweis: DIN EN 1998-1/NA:2011-01 legt ν nicht fest (NDP zu 4.4.3.2(2): nichttragende Bauteile müssen den Verformungen standhalten); ν nach der Empfehlung der EN.</source>
+  <target>Nota: DIN EN 1998-1/NA:2011-01 non fissa ν (NDP a 4.4.3.2(2): gli elementi non strutturali devono resistere alle deformazioni); ν secondo la raccomandazione della EN.</target>
+</trans-unit>
+<trans-unit id="sa2c8058993071ce0">
+  <source>Hinweis: DIN 4149:2005 begrenzt die Stockwerksverschiebung nicht (6.3: d_s = q · d_e, Gl. 33; 6.4(2): nichttragende Bauteile müssen standhalten). Die Tabelle ist nur zur Information, ν nach der Empfehlung der EN 1998-1.</source>
+  <target>Nota: DIN 4149:2005 non limita lo spostamento di interpiano (6.3: d_s = q · d_e, eq. 33; 6.4(2): gli elementi non strutturali devono resistere). La tabella è solo informativa, ν secondo la raccomandazione della EN 1998-1.</target>
 </trans-unit>
 </body>
 </file>

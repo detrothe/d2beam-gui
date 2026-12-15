@@ -28,7 +28,7 @@ export class TAntwortspektrum {
     modal_grund_nr = 1;
     // Verschiebungen d_s = q_d · d_e (EN 4.3.4) und Stockwerksverschiebung (EN 4.4.3.2), beide Verfahren (stockwerk.ts)
     vs_qd = '';                           // q_d, leer = q des Spektrums
-    vs_nu = '0.5';                        // Abminderungsbeiwert ν (EN-Empfehlung 0,5 bzw. 0,4 für Bedeutungskategorie III, IV)
+    vs_nu = '';                           // Abminderungsbeiwert ν, leer = nach Norm (stockwerk.ts, nu_norm)
     vs_grenze: '0.005' | '0.0075' | '0.010' = '0.005';   // α nach EN 4.4.3.2(1) a, b, c
     vs_ebenen = '';                       // z der Geschossebenen, leer = alle Knotenhöhen
 }
@@ -107,7 +107,7 @@ export function antwortspektrum_aus_datei(d: any) {
         const v = d.verschiebung;
         if (v && typeof v === 'object') {
             a.vs_qd = String(v.qd ?? '');
-            a.vs_nu = String(v.nu ?? '0.5');
+            a.vs_nu = String(v.nu ?? '');
             a.vs_grenze = v.grenze === '0.0075' || v.grenze === '0.010' ? v.grenze : '0.005';
             a.vs_ebenen = String(v.ebenen ?? '');
         }

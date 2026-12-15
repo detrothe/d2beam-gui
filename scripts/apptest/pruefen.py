@@ -2465,7 +2465,13 @@ for _m, _text, _soll, _tol, _f in (
         (_B, 'd_r über 6 m (SRSS, q_d = 3) [mm]', 39.371545, 2e-6, lambda z: 1000 * vs(z, 'VSMGS', -6.0, 3)),
         (_B, 'd_r ν / h = 0,0065619', 0.0065619, 1e-7, lambda z: vs(z, 'VSMGS', -6.0, 4)),
         (_B, 'Nachweis nicht erfüllt (α = 0,005)', 0.0, 0.0, lambda z: vs(z, 'VSMGS', -6.0, 5)),
-        (_B, 'kein Ersatzkraftverfahren', 1.0, 0.0, lambda z: float('VSE\t-' in z))):
+        (_B, 'kein Ersatzkraftverfahren', 1.0, 0.0, lambda z: float('VSE\t-' in z)),
+        (_A, 'ν nach Norm: NA:2011 ohne Wert, Empfehlung EN 0,5', 0.5, 1e-12, lambda z: mm(z, 'VSM', None, 1)),
+        (_A, 'Hinweis NA:2011 legt ν nicht fest', 1.0, 0.0, lambda z: float(any(r.startswith('VSMHINWEIS') and 'NA:2011-01 legt ν nicht fest' in r for r in z))),
+        ('t56c_stockwerk_na2023_nu', 'ν nach NA:2023-11 = 0,4', 0.4, 1e-12, lambda z: mm(z, 'VSM', None, 1)),
+        ('t56c_stockwerk_na2023_nu', 'q_d = q = 2,0', 2.0, 1e-12, lambda z: mm(z, 'VSM', None, 0)),
+        ('t56c_stockwerk_na2023_nu', 'Hinweis: Nachweis entfällt für Kategorie I–III', 1.0, 0.0,
+         lambda z: float(any(r.startswith('VSMHINWEIS') and 'entfällt der Nachweis der Schadensbegrenzung' in r for r in z)))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
 def main():
