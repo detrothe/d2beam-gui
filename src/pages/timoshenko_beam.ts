@@ -412,7 +412,6 @@ export class CTimoshenko_beam extends CElement {
                 b[indG] = 1.0
                 this.bau_gelenke.push({ i: i, b: b, c: 0.0, zu: zu, auf: auf, zu_ist: false, s_ref: 0.0 })
             }
-            this.bau_gelenk_anfang(false)
         }
 
         {   // auch gebettete Balken mit voller Ausgabeteilung (früher nur Anfang und Ende)
@@ -514,6 +513,9 @@ export class CTimoshenko_beam extends CElement {
         }
 
         this.berechneLokaleElementsteifigkeitmatrix()
+        // Gelenke mit Bauphase: Zustand im Endsystem, c aus der eben berechneten estm (vorher fehlte sie, c war dann
+        // 10^6 statt 10^6 · 4EI/L, zu weich für die Eigenwerte bei „statisch + Erdbeben“)
+        if (this.bau_gelenke.length > 0) this.bau_gelenk_anfang(false)
 
         // Eigengewicht
         this.stabgewicht = this.area * this.wichte
@@ -2429,6 +2431,9 @@ export class CTimoshenko_beam extends CElement {
         const ielem = ctx.ielem, iLastf = ctx.iLastf
         const edisp = ctx.edisp, edispG = ctx.edispG, wLG = ctx.wLG, bw = ctx.bw
         const NL = ctx.NL, VL = ctx.VL, ML = ctx.ML
+        // Anteil −N·w der Elementlasten nur nach Th. II. O.; nichtlinear nach Th. I. O. (auch Bauphasen, Kriechen)
+        // geht der Kombinationspfad sonst mit N·w (bis V3.7.7: Feldmoment um N·w_Last zu groß)
+        const NL2 = THIIO_flag === 1 ? NL : 0.0
 
         let EI = this.emodul * this.Iy
         let EA = this.emodul * this.area * this.faktor_dehn
@@ -2738,7 +2743,7 @@ export class CTimoshenko_beam extends CElement {
                             let wl = pL / 24.0 * x ** 4 + dp / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
                             wl = (wl + this.eta * (-pL / 2 * x * x - dp / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
                             //console.log("wl0", THIIO_flag, ielem, ieload, wl, - NL * wl, Mx, Mx - NL * wl)
-                            if (NL < 0.0) Mx = Mx - NL * wl
+                            if (NL2 < 0.0) Mx = Mx - NL2 * wl
 
                             wx += wl
                             wxG += wl
@@ -2772,7 +2777,7 @@ export class CTimoshenko_beam extends CElement {
 
                             let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
                             wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                            if (NL < 0.0) Mx = Mx - NL * wl + (pxL + pxR) * x / 4 * dwx
+                            if (NL2 < 0.0) Mx = Mx - NL2 * wl + (pxL + pxR) * x / 4 * dwx
                             //console.log("wl1", ielem, x, ieload, wl, - NL * wl, Mx)
 
                             wx += wl
@@ -2808,7 +2813,7 @@ export class CTimoshenko_beam extends CElement {
                             let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
                             wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
                             //console.log("wl2", THIIO_flag, ielem, ieload, wl, - NL * wl, Mx, Mx - Nx * wl)
-                            if (NL < 0.0) Mx = Mx - NL * wl + (pxL + pxR) * x / 4 * dwx
+                            if (NL2 < 0.0) Mx = Mx - NL2 * wl + (pxL + pxR) * x / 4 * dwx
                             //if (Nm < 0.0) Mx = Mx - Nm * wl + (pxL + pxR) * x / 4 * dwx
 
                             wx += wl
@@ -2843,7 +2848,7 @@ export class CTimoshenko_beam extends CElement {
                             let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
                             wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
                             //console.log("wl",THIIO_flag,ielem,ieload,wl,- NL * wl)
-                            if (NL < 0.0) Mx = Mx - NL * wl + (pxL + pxR) * x / 4 * dwxG
+                            if (NL2 < 0.0) Mx = Mx - NL2 * wl + (pxL + pxR) * x / 4 * dwxG
                             //console.log("Mx3", ielem, x, Mx)
 
                             wx += wl
@@ -2885,7 +2890,7 @@ export class CTimoshenko_beam extends CElement {
                             phix += dphi
                             phixG += dphi
 
-                            if (NL < 0.0) Mx = Mx - NL * wl + (pxL + pxR) * x / 4 * dwx
+                            if (NL2 < 0.0) Mx = Mx - NL2 * wl + (pxL + pxR) * x / 4 * dwx
                         }
                         else if (eload[ieload].art === 6) {         // Einzellast oder Moment
 
@@ -2943,7 +2948,7 @@ export class CTimoshenko_beam extends CElement {
                                     phixG -= dphi
 
                                 }
-                                if (NL < 0.0) Mx = Mx - NL * wl
+                                if (NL2 < 0.0) Mx = Mx - NL2 * wl
                                 wxG += wl
 
                             }

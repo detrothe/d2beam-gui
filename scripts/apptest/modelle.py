@@ -1858,4 +1858,24 @@ m.d["antwortspektrum"] = as_modal("DIN4149", DIN_Z3_CS, {"aktiv": True, "lf": 2}
 m.d["apptest"] = {"lastfall_e": True, "multimodal": True}
 m.save("t54n_erdbeben_statisch_th2.d2beam")
 
+# t55a: „statisch + Erdbeben“ mit Bauablauf und Umhüllender ±E (Entwurf). Rahmen A(0,0)-B(0,-4)-C(6,-4)-D(6,0),
+#   Füße eingespannt, alle EI = 48000. Riegel mit Gelenken an beiden Enden, B1: G1 = 20 kN/m auf den Riegel als
+#   Einfeldträger, B2: Gelenke geschlossen, G2 = 10 kN/m. Massen aus G1 + G2 (18 t). DIN 4149 Zone 1, A-R, q = 1.
+#   K1 = Ende B2 + E, K2 = Ende B2 − E, K3 = Ende B2 (Grundzustand); Umhüllende „Erdbeben“ = K1; K2.
+m = M("t55a", nlf=3, kombis=[["B1 Rohbau", "1", "", ""], ["B2 Ausbau", "", "1", ""], ["G + E", "", "", "1"],
+                             ["G - E", "", "", "-1"], ["G", "", "", ""]])
+m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 3; m.d["eig_solver"] = "0"
+m.d["loadcases"] = [["G1 Rohbau", "G", "", "", "", "", "true", ""], ["G2 Ausbau", "G", "", "", "", "", "true", ""],
+                    ["E Ersatzkraft x", "AE", "", "", "", "", "false", ""]]
+A = m.knoten(0, 0); B = m.knoten(0, -4); C = m.knoten(6, -4); D = m.knoten(6, 0)
+m.stab(A, B); m.stab(D, C); r = m.stab(B, C, gelenk=(0, 0, 1, 0, 0, 1))
+m.lager(A, (1, 1, 1)); m.lager(D, (1, 1, 1))
+m.streckenlast(r, 1, 0, 20.0, 20.0); m.streckenlast(r, 2, 0, 10.0, 10.0)
+m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="3"), knl(ausgang=2), knl(ausgang=2), knl(ausgang=2)]
+m.d["umhuellende"] = [["Erdbeben", "1; 2"]]
+m.d["antwortspektrum"] = as_modal("DIN4149", {"zone": "1", "untergrund": "A-R", "gamma_I": "1.0", "q": "1.0"},
+                                  {"aktiv": True, "lf": 3}, grund_art="kombination", grund_nr=3)
+m.d["apptest"] = {"lastfall_e": True, "multimodal": True}
+m.save("t55a_erdbeben_bauablauf_umhuellende.d2beam")
+
 print("Modelle geschrieben")

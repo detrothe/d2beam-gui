@@ -4487,7 +4487,14 @@ bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden nachgerechnet (
   NA.D.4(1).
 - Theorie II. Ordnung geht nur über den Lastfall E in einer Kombination; der Beiwert $\theta$ (EN 1998-1, 4.4.2.2)
   und nichtlineare statische Verfahren (Pushover) sind nicht eingebaut. Für nichtlineares Verhalten bleibt der Zeitverlauf (Kapitel 16).
-- Beim multimodalen Verfahren ist der Grundzustand ein Lastfall oder eine Kombination, noch kein Bauablauf.
+- Beim multimodalen Verfahren ist der Grundzustand ein Lastfall oder eine Kombination, noch kein Bauablauf. Hat das
+  Modell Bauphasen, rechnet d2beam die Kombinationen immer über die nichtlineare Kette; dann gibt es keinen
+  Grundzustand, das multimodale Verfahren liefert nur $\pm E$.
+- Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie jeder andere Lastfall in Kombinationen ab dem Ende
+  einer Bauphase, z. B. „Ende von B2 $+$ E“ und „Ende von B2 $-$ E“ (Faktor $-1$); die Umhüllende über beide
+  Kombinationen gibt die Grenzwerte (App-Test `t55a`). Die Eigenwerte rechnet d2beam mit den Gelenken im Zustand am
+  Ende des Bauablaufs. Stäbe, die im Bauablauf ausgebaut werden, und Lager, die gesetzt oder entfernt werden, gehen
+  in die Eigenwerte noch wie in der Eingabe ein.
 
 # Anhang A: Nachrechnung mit SymPy {-}
 

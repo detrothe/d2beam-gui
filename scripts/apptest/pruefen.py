@@ -2349,6 +2349,52 @@ for _m, _text, _soll, _tol, _f in (
         (_MJ, 'getrennte Stützen: M_Fuß Stütze 2 nur aus ihrer Eigenform [kNm]', 42.44455, 1e-3, lambda z: mm(z, 'MML', '3', 2))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
+# t55a: „statisch + Erdbeben“ mit Bauablauf (Gelenke schließen) und Umhüllender ±E, Sollwerte aus
+# nachrechnung/t55_nachrechnung.py (eigenes Stabwerksprogramm, konsistente Masse des Riegels). Interne Nummern
+# (interne_nummern): B1, B2 = Kombination 1, 2; K1, K2 = Kombination 3, 4
+_E = 't55a_erdbeben_bauablauf_umhuellende'
+
+
+def huelle_el(zeilen, name, element, zeile, spalte):
+    """Wert und maßgebende Kombination aus der Tabelle der Umhüllenden name, Element element"""
+    t = tabelle(huelle_teil(zeilen, name), None, element)
+    zelle = [r for r in t if r[0].strip() == zeile][0][spalte].strip()
+    m = re.match(r'([-\d.,]+)\s*(?:\((\w+)\))?', zelle)
+    return zahl(m.group(1)), m.group(2) or ''
+
+
+for _text, _soll, _tol, _f in (
+        ('B1: Riegel als Einfeldträger, M Mitte = 20·6²/8 [kNm]', 90.0, 0.006,
+         lambda z: zahl([r for r in tabelle(ab_ueberschrift(z, '## Kombination 1'), None, 3) if r[0] == '3,00'][0][3])),
+        ('B2: Rahmenecke M [kNm]', -22.4685, 0.006, lambda z: wert(z, 'Stabendkräfte', '3', 3, '## Kombination 2')),
+        ('B2: Riegel M Mitte = 90 + 45 − 22,4685 (ohne N·w, bis V3.7.7 112,55) [kNm]', 112.5315, 0.006,
+         lambda z: zahl([r for r in tabelle(ab_ueberschrift(z, '## Kombination 2'), None, 3) if r[0] == '3,00'][0][3])),
+        ('Eigenwerte am Endsystem (Gelenke zu): T_1 [s] (bis V3.7.7 0,25403, Gelenkfeder zu weich)', 0.2522808, 2e-6,
+         lambda z: mm(z, 'MMF', '1', 0)),
+        ('T_2 symmetrische Riegelschwingung [s]', 0.0838003, 2e-6, lambda z: mm(z, 'MMF', '2', 0)),
+        ('M*_x Eigenform 1 [t]', 17.89469, 1e-4, lambda z: mm(z, 'MMF', '1', 3)),
+        ('F_b = S_d(T_1) · 18 t [kN]', 14.2698, 0.006, lambda z: ek_wert(z, 'Fb')),
+        ('Lastfall E: F an Knoten 2 = F_b/2 [kN]', 7.134907, 1e-4, lambda z: lfe(z, 'LFE1K', '1', '3')),
+        ('Lastfall E: F an Knoten 3 = F_b/2 [kN]', 7.134907, 1e-4, lambda z: lfe(z, 'LFE1K', '2', '3')),
+        ('K1 = Ende B2 + E: My Lager 1 [kNm]', -5.9661, 0.006, lambda z: wert(z, 'Lagerreaktionen', '1', 3, '## Kombination 3')),
+        ('K1: Ax Lager 4 [kN]', 15.5448, 0.006, lambda z: wert(z, 'Lagerreaktionen', '4', 1, '## Kombination 3')),
+        ('K1: My Lager 4 [kNm]', -28.3084, 0.006, lambda z: wert(z, 'Lagerreaktionen', '4', 3, '## Kombination 3')),
+        ('K2 = Ende B2 − E: Ax Lager 1 [kN]', -15.5448, 0.006, lambda z: wert(z, 'Lagerreaktionen', '1', 1, '## Kombination 4')),
+        ('K2: Riegel M Anfang [kNm]', -33.8708, 0.006, lambda z: wert(z, 'Stabendkräfte', '3', 3, '## Kombination 4')),
+        ('Umhüllende Erdbeben: Stütze 1 Fuß max M (K2) [kNm]', 28.3084, 0.006, lambda z: huelle_el(z, 'Erdbeben', 1, '0,00', 5)[0]),
+        ('Umhüllende Erdbeben: Stütze 1 Fuß min M (K1) [kNm]', -5.9661, 0.006, lambda z: huelle_el(z, 'Erdbeben', 1, '0,00', 6)[0]),
+        ('Umhüllende Erdbeben: maßgebend K2 / K1 am Fuß', 1.0, 0.0,
+         lambda z: float(huelle_el(z, 'Erdbeben', 1, '0,00', 5)[1] == 'K2' and huelle_el(z, 'Erdbeben', 1, '0,00', 6)[1] == 'K1')),
+        ('Umhüllende Erdbeben: Riegel Anfang min M (K2) [kNm]', -33.8708, 0.006, lambda z: huelle_el(z, 'Erdbeben', 3, '0,00', 6)[0]),
+        ('Umhüllende Erdbeben: Riegel max M bei x = 2,873 (K1) [kNm]', 112.7737, 0.006,
+         lambda z: huelle_el(z, 'Erdbeben', 3, '2,873', 5)[0] if huelle_el(z, 'Erdbeben', 3, '2,873', 5)[1] == 'K1' else float('nan')),
+        ('Umhüllende Erdbeben: Lager 1 min Ax (K2) [kN]', -15.5448, 0.006,
+         lambda z: zahl([r for r in tabelle(huelle_teil(z, 'Erdbeben'), 'Lagerreaktionen') if r[0].strip() == '1' and 'Ax' in r[1]][0][3].split('(')[0])),
+        ('multimodal (CQC): Fußschub [kN]', 14.186597, 1e-4, lambda z: mm(z, 'MMV', None, 0)),
+        ('multimodal: M_Fuß Stütze 1 [kNm]', 17.081227, 1e-4, lambda z: mm(z, 'MML', '1', 2)),
+        ('Hinweis: Grundzustand mit Bauablauf nicht möglich (gerechnet ohne)', 1.0, 0.0, lambda z: float(any(_GZ in r for r in z)))):
+    PRUEFUNGEN.append((_E, _text, _soll, _tol, _f))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

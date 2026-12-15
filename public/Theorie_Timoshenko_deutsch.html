@@ -9590,7 +9590,23 @@ Kombination; der Beiwert
 sind nicht eingebaut. Für nichtlineares Verhalten bleibt der Zeitverlauf
 (Kapitel 16).</li>
 <li>Beim multimodalen Verfahren ist der Grundzustand ein Lastfall oder
-eine Kombination, noch kein Bauablauf.</li>
+eine Kombination, noch kein Bauablauf. Hat das Modell Bauphasen, rechnet
+d2beam die Kombinationen immer über die nichtlineare Kette; dann gibt es
+keinen Grundzustand, das multimodale Verfahren liefert nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">\pm E</annotation></semantics></math>.</li>
+<li>Mit Bauablauf geht der Lastfall E des Ersatzkraftverfahrens wie
+jeder andere Lastfall in Kombinationen ab dem Ende einer Bauphase, z. B.
+„Ende von B2
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>+</mi><annotation encoding="application/x-tex">+</annotation></semantics></math>
+E“ und „Ende von B2
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>−</mi><annotation encoding="application/x-tex">-</annotation></semantics></math>
+E“ (Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>);
+die Umhüllende über beide Kombinationen gibt die Grenzwerte (App-Test
+<code>t55a</code>). Die Eigenwerte rechnet d2beam mit den Gelenken im
+Zustand am Ende des Bauablaufs. Stäbe, die im Bauablauf ausgebaut
+werden, und Lager, die gesetzt oder entfernt werden, gehen in die
+Eigenwerte noch wie in der Eingabe ein.</li>
 </ul>
 <h1 class="unnumbered" id="anhang-a-nachrechnung-mit-sympy">Anhang A:
 Nachrechnung mit SymPy</h1>

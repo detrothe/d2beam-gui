@@ -1,14 +1,14 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 14. Dezember 2026, V3.7.7 (Branch `federgelenke`, Commit 237f6df). Zusammengestellt aus den Entwürfen
+Stand 15. Dezember 2026, V3.7.8 (Branch `federgelenke`). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md` und `antwortspektrum_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
 `doku/theorie/ausgabe/Chat_Stufe7_Antwortspektrum_2026-12-14.pdf` (nur lokal, nicht im Repo).
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11) liegt
-  nur auf `federgelenke`. Nachziehen nur auf Wunsch per Fast-Forward, danach `dist/` hochladen.
+- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11, V3.7.8)
+  liegt nur auf `federgelenke`. Nachziehen nur auf Wunsch per Fast-Forward, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
@@ -19,7 +19,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, rund 115 Seiten).
 - **Vorschläge für den nächsten Schritt:**
   1. main per Fast-Forward nachziehen und `dist/` hochladen (d2beam-gui.statikverstehen.de, d2beam.fea-apps.de).
-  2. Ein Beispiel „statisch + Erdbeben“ mit zwei Kombinationen ±E und Bauzuständen durchspielen (Umhüllende mit E).
+  2. Eigenwerte bei „statisch + Erdbeben“ am Endsystem des Bauablaufs (ausgebaute Stäbe, gesetzte/entfernte Lager),
+     siehe 3a; Grundzustand ± E mit Bauablauf.
   3. Kurzdokumentation und Tutorial für das Antwortspektrum (Berechnungsart, Dialog, GFZ, Lastfall E, Grafik).
 
 **Arbeitsweise:** Wir entwickeln auf dem Branch `federgelenke` weiter. main wird nur auf Wunsch per Fast-Forward
@@ -95,6 +96,14 @@ Offen:
 - Exzentrizitäten NA.D.4(2)/(3) sind räumlich, für 2D eher nicht.
 - Optional: Hinweis nach NA:2023-11, NDP 3.2.1(5)P, Anmerkungen 3/4 (S_aP,R < 0,6 bzw. < 0,84 m/s²: immer sehr
   geringe Seismizität).
+- Bauablauf (Beispiel t55a, V3.7.8, 15.12.2026): ±E über Ersatzkraft-Lastfall E in K1/K2 ab Ende einer Bauphase
+  und Umhüllende funktioniert. Behoben: Gelenke mit Bauphase waren in den Eigenwerten zu weich (Feder 10⁶ statt
+  10⁶ · 4EI/L, T_1 0,7 % zu groß); Feldmomente im nichtlinearen Pfad bei Th. I. O. mit −N·w der Elementlasten.
+  Offen: Eigenwerte am Endsystem des Bauablaufs. Heute gehen ausgebaute Stäbe (z. B. Montageverband) und
+  gesetzte/entfernte Lager wie in der Eingabe ein (geprüft: Verband in B2 ausgebaut → T_1 0,225 statt 0,252 s,
+  F_b 12 % zu groß). Lösung wie zv_endsystem beim Zeitverlauf, aber vor der Statik (Nummerierung sichern und
+  zurücksetzen, Eigenformen auf die volle Nummerierung erweitern). Ebenso: Grundzustand des multimodalen Verfahrens
+  mit Bauablauf (Bauphasen erzwingen den nichtlinearen Pfad; Ergebnis einer Kombination direkt übernehmen).
 - Bedienfeld: bei „statisch + Erdbeben“ werden die Zeitverlauf-Zeilen im Abschnitt Dynamik noch gezeigt (harmlos).
 - Handbuch-Kap. 21 und Kurzdoku übersetzen; Tutorial.
 - GFZ-Abruf direkt aus der App nur über Proxy bzw. mitgelieferte Daten, beides nur mit Zustimmung des GFZ.
@@ -124,7 +133,7 @@ Offen:
 ## Erledigt (zur Einordnung)
 
 - Stufe 7 Lastfall-Kategorien und Massen aus Lasten (V3.6.0–V3.6.6).
-- Antwortspektrum EC 8 und Berechnungsart „statisch + Erdbeben“ (V3.6.7–V3.7.7).
+- Antwortspektrum EC 8 und Berechnungsart „statisch + Erdbeben“ (V3.6.7–V3.7.7), Beispiel mit Bauablauf und ±E (V3.7.8).
 
 - Stufe 6d Umhüllende (Commits e5842a0 bis 79e50f9).
 - Eigenform-Animation in Echtzeit mit Bewegungsunschärfe, Hüllkurve und verschiebbarem Tempo-Regler (V3.5.5–V3.5.7).
