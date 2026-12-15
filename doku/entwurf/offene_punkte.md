@@ -7,7 +7,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11, V3.7.8–3.7.10)
+- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11, V3.7.8–3.7.12)
   liegt nur auf `federgelenke`. Nachziehen nur auf Wunsch per Fast-Forward, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
@@ -19,8 +19,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, rund 115 Seiten).
 - **Vorschläge für den nächsten Schritt:**
   1. main per Fast-Forward nachziehen und `dist/` hochladen (d2beam-gui.statikverstehen.de, d2beam.fea-apps.de).
-  2. Grafik der Eigenformen mit Bauablauf prüfen (ausgebaute Stäbe), siehe 3a.
-  3. Kurzdokumentation und Tutorial für das Antwortspektrum (Berechnungsart, Dialog, GFZ, Lastfall E, Grafik).
+  2. Kurzdokumentation und Tutorial für das Antwortspektrum (Berechnungsart, Dialog, GFZ, Lastfall E, Grafik).
 
 **Arbeitsweise:** Wir entwickeln auf dem Branch `federgelenke` weiter. main wird nur auf Wunsch per Fast-Forward
 nachgezogen, dann werden beide nach `d2beam-gui` gepusht. Nach Änderungen `npm run build`, dann das ganze `dist/`
@@ -103,8 +102,10 @@ Offen:
   Eigenformen auf die volle Nummerierung erweitert), Tests t55b–d (Verband ausgebaut, Lager entfernt, Lager gesetzt).
   V3.7.10: Grundzustand ± E mit Bauablauf: Kombination oder neu „Bauablauf, Ende der Bauphase“, Ergebnis der Kette
   direkt (grundzustand_kette in rechnen.ts, lf_index = k − 1); Lastfall geht mit Bauablauf nicht (Hinweis). Nur bei
-  Th. I. O. ohne „nichtlinear“ (bauphasen_erzwungen). Tests t55a–c. Prüfen: Grafik der Eigenformen zeichnet ausgebaute Stäbe vermutlich
-  noch mit (Ergebnisse stimmen, nur die Zeichnung).
+  Th. I. O. ohne „nichtlinear“ (bauphasen_erzwungen). Tests t55a–c.
+  V3.7.11: Kombinationen mit Ausgangszustand „Ende von Bk“ sperren in der Tabelle die Lastfälle von B1 … Bk
+  (Anzeige der Bauphase, alte Faktoren rot mit Warnung; dr-tabelle set_sperre/set_warnung).
+  V3.7.12: Grafik der Eigenformen ohne Linie an Stäben, die im Bauablauf ausgebaut sind (dyn_el_aus), Test t55b.
 - Bedienfeld: bei „statisch + Erdbeben“ werden die Zeitverlauf-Zeilen im Abschnitt Dynamik noch gezeigt (harmlos).
 - Handbuch-Kap. 21 und Kurzdoku übersetzen; Tutorial.
 - GFZ-Abruf direkt aus der App nur über Proxy bzw. mitgelieferte Daten, beides nur mit Zustimmung des GFZ.

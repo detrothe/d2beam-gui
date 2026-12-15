@@ -112,6 +112,7 @@ export function set_nnodalMass(wert: number) { nnodalMass = wert; }
 
 export let eigenform_dyn = [] as number[][]
 export let maxValue_dyn_eigenform = [] as number[]
+export let dyn_el_aus = [] as boolean[]   // „statisch + Erdbeben“ mit Bauablauf: Element fehlt im System der Eigenwerte (Grafik)
 export let dyn_neigv = 1;
 export let min_mass = 0.0;
 export let drehmasse = false;      // Drehträgheit der Querschnitte in der Massenmatrix
@@ -624,6 +625,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         (shadow.getElementById('output') as HTMLTextAreaElement).value = ''; // Textarea output löschewn
 
         fatal_error = false;
+        dyn_el_aus = [];
 
         // let el = shadow.getElementById('id_button_nnodes') as any;
         // nnodes = Number(el.nel);
@@ -4112,6 +4114,7 @@ async function erdbeben_vorab(stiff: number[][]): Promise<string | null> {
     // noch einmal (die Eingabe ist schon gelesen).
     erdbeben_endsystem_text = ''
     const sich = erdbeben_endsystem_setzen()
+    dyn_el_aus = sich ? sich.aktiv.map((a, ie) => a && !el[ie].isActive) : []
     try {
         if (sich) erdbeben_endsystem_text = msg('Eigenwerte und Antwortspektrum mit dem System am Ende des Bauablaufs: ausgebaute Stäbe und entfernte Lager fehlen, Lager mit Bauphase sind sonst starr')
         return await erdbeben_vorab_rechnen(stiff)

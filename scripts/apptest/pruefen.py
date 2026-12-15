@@ -2413,6 +2413,8 @@ for _m, _text, _soll, _tol, _f in (
          lambda z: wert(z, 'Lagerreaktionen', '4', 1, '## Kombination 3') - wert(z, 'Lagerreaktionen', '4', 1, '## Kombination 4')),
         ('t55b_erdbeben_bau_verband_ausgebaut', 'Eigenform 1 an Knoten 2 wie t55a (ψu)', 0.235, 0.001, lambda z: eigenform_wert(z, 1, '2', 1)),
         ('t55b_erdbeben_bau_verband_ausgebaut', 'Hinweis Endsystem', 1.0, 0.0, lambda z: float(any(_HE in r for r in z))),
+        ('t55b_erdbeben_bau_verband_ausgebaut', 'Grafik Eigenform 1: Linie nur an Stab 1–3, nicht am ausgebauten Verband', 1.0, 0.0,
+         lambda z: float(sorted({r.split('\t')[2] for r in z if r.startswith('EFG\t1\t')}) == ['1', '2', '3'])),
         ('t55b_erdbeben_bau_verband_ausgebaut', 'Grundzustand Ende von Bauphase 2', 1.0, 0.0, lambda z: float('MMSTATIK\tBauphase 2' in z)),
         ('t55b_erdbeben_bau_verband_ausgebaut', 'Hüllkurve Stütze 1 Fuß: stat = Ma Stab 1 in B2 [kNm]', 0.0, 0.006,
          lambda z: mmh(z, '1', 0.0, 'stat') - wert(z, 'Stabendkräfte', '1', 3, '## Kombination 2')),

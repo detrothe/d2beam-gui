@@ -1882,6 +1882,7 @@ m.save("t55a_erdbeben_bauablauf_umhuellende.d2beam")
 #      (bis V3.7.8 mit Verband: T_1 = 0,225 s, F_b = 15,98 kN)
 #   c) Hilfslager in x an C (Knoten 3) in B1, in B2 entfernt: wie t55a
 #   d) Lager in x an C erst in B2 gesetzt: im Endsystem starr, Eigenwerte und F_b aus nachrechnung/t55_nachrechnung.py
+#   b) zusätzlich Grafik der Eigenform 1: der ausgebaute Verband bekommt keine Linie (V3.7.12)
 #   Grundzustand ± E mit Bauablauf (V3.7.10): a) Kombination 3 (= Ende B2 ohne eigene Last), b) Ende von Bauphase 2,
 #   c) Lastfall 1: Hinweis, gerechnet ohne (mit Bauablauf gibt es keine Ergebnisse je Lastfall)
 for _name, _verband, _lager in (("t55b_erdbeben_bau_verband_ausgebaut", True, None),
@@ -1909,7 +1910,7 @@ for _name, _verband, _lager in (("t55b_erdbeben_bau_verband_ausgebaut", True, No
                                       {"aktiv": True, "lf": 3},
                                       **({"grund_art": "bauablauf", "grund_nr": 2} if _verband else
                                          {"grund_art": "lastfall", "grund_nr": 1} if _lager == "aus" else {"grund_art": "keiner"}))
-    m.d["apptest"] = {"lastfall_e": True, "multimodal": True}
+    m.d["apptest"] = {"lastfall_e": True, "multimodal": True, **({"eigenform_grafik": [1]} if _verband else {})}
     m.save(_name + ".d2beam")
 
 print("Modelle geschrieben")
