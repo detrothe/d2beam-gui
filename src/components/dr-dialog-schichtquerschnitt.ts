@@ -118,6 +118,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       .fehler { color: #c0392b; }
       .hinweis { font-size: 0.875rem; font-weight: normal; }
       .titel { font-weight: bold; margin: 0 0 0.5rem 0; }
+      sl-button.uebernehmen { margin-top: 0.75rem; }   /* Abstand zur Grafik darüber */
    `;
 
    private get tabelle(): any { return this.shadowRoot?.getElementById('id_sq_tabelle'); }
@@ -244,7 +245,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
             ${fehler === '' ? html`<div id="id_gen_grafik" class="grafik"></div>` : html`<p class="fehler">${fehler}</p>`}
             ${vr ? (Z_e.length ? ansicht_svg(Z, Z_e, 240, 140) : html`<p class="fehler">${fehler_e}</p>`) : ''}
          </div>
-         <sl-button ?disabled=${fehler !== '' || fehler_e !== ''}
+         <sl-button class="uebernehmen" ?disabled=${fehler !== '' || fehler_e !== ''}
             @click=${() => {
                this.tabelle_schreiben(vorlage_zeilen(this.vorlage), vr ? vorlage_zeilen(vorlage_ende(this.vorlage)) : null, true);
                this.generator_offen = false;     // zuklappen, „Querschnitt erzeugen“ öffnet wieder
