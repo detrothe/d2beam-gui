@@ -1,25 +1,25 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 15. Dezember 2026, V3.7.10 (Branch `federgelenke`). Zusammengestellt aus den Entwürfen
+Stand 16. Dezember 2026, V3.7.23 (Branch `federgelenke`). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md` und `antwortspektrum_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
 `doku/theorie/ausgabe/Chat_Stufe7_Antwortspektrum_2026-12-14.pdf` (nur lokal, nicht im Repo).
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11, V3.7.8–3.7.14)
+- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11, V3.7.8–3.7.23)
   liegt nur auf `federgelenke`. Nachziehen nur auf Wunsch per Fast-Forward, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.7.6): 1228 von 1228. Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
+  (V3.7.18): alles außerhalb des Antwortspektrums unverändert; t54–t57 in V3.7.23 alle Prüfungen bestanden. Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
 - **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, rund 115 Seiten).
 - **Vorschläge für den nächsten Schritt:**
   1. main per Fast-Forward nachziehen und `dist/` hochladen (d2beam-gui.statikverstehen.de, d2beam.fea-apps.de).
-  2. Kurzdokumentation und Tutorial für das Antwortspektrum (Berechnungsart, Dialog, GFZ, Lastfall E, Grafik).
+  2. Tutorial Antwortspektrum und Kap. 21 übersetzen (en/es/fr/it) bzw. Vertikale beim Ersatzkraftverfahren.
 
 **Arbeitsweise:** Wir entwickeln auf dem Branch `federgelenke` weiter. main wird nur auf Wunsch per Fast-Forward
 nachgezogen, dann werden beide nach `d2beam-gui` gepusht. Nach Änderungen `npm run build`, dann das ganze `dist/`
@@ -85,9 +85,10 @@ nach EN 4.3.3.2 und Anhang NA.D (Gl. NA.D.1/NA.D.3, T_1 = 2√u, Torsion +15 %) 
 multimodal in x mit SRSS/CQC, Grundzustand ± E; Berechnungsart „statisch + Erdbeben“ (Eigenwerte linear → Lastfall E
 → Statik wie eingestellt → Ausgabe, bei geänderten Ersatzkräften zweiter Durchlauf). Tests t54a–n.
 
-Offen:
-- Grundzustand des multimodalen Verfahrens als Bauablauf; Grundzustand bei Th. II. O. bzw. nichtlinear (heute nur
-  Hinweis, ±E ohne Grundzustand).
+Offen und erledigt (chronologisch):
+- V3.7.23: Grundzustand bei Th. II. O. bzw. nichtlinear: Kombination bzw. Ende einer Bauphase aus der Kette
+  (grundzustand_kette), E linear Th. I. O., Hinweis „Näherung, P-Δ über θ“; Lastfall geht dann nicht (Hinweis).
+  Tests t54n (Hinweis), t54o (Th. II. O., M_Fuß stat 42,381), t54p (nichtlinear, 40,0).
 - V3.7.13: Verschiebungen d_s = q_d · d_e und Stockwerksverschiebung (EN 4.3.4, 4.4.3.2) für Ersatzkraft (d_e = K⁻¹F)
   und multimodal (d_r je Eigenform, dann überlagert); Eingabe q_d, ν, α, Geschossebenen im Dialog (stockwerk.ts),
   Tests t56a/b. V3.7.14: ν leer = nach Norm (NA:2023-11 0,4 und Nachweis entfällt für Kategorie I–III, NA:2011 ohne
@@ -115,8 +116,10 @@ Offen:
   V3.7.11: Kombinationen mit Ausgangszustand „Ende von Bk“ sperren in der Tabelle die Lastfälle von B1 … Bk
   (Anzeige der Bauphase, alte Faktoren rot mit Warnung; dr-tabelle set_sperre/set_warnung).
   V3.7.12: Grafik der Eigenformen ohne Linie an Stäben, die im Bauablauf ausgebaut sind (dyn_el_aus), Test t55b.
-- Bedienfeld: bei „statisch + Erdbeben“ werden die Zeitverlauf-Zeilen im Abschnitt Dynamik noch gezeigt (harmlos).
-- Handbuch-Kap. 21 und Kurzdoku übersetzen; Tutorial.
+- V3.7.23: Bedienfeld zeigt „Bewegung absolut“ und „max/min-Linien“ (Klasse nur_zv) nur bei „dynamisch“.
+- V3.7.23: Kurzdoku-Abschnitt „Antwortspektrum“ und Tutorial Antwortspektrum (doku/tutorial_antwortspektrum,
+  build.sh nach public/, Beispiele per beispiele/gen_beispiele.py, Bilder per screenshots.sh).
+- Offen: Handbuch-Kap. 21, Kurzdoku-Abschnitt und Tutorial übersetzen.
 - GFZ-Abruf direkt aus der App nur über Proxy bzw. mitgelieferte Daten, beides nur mit Zustimmung des GFZ.
 
 ## 4. Schubbettung
@@ -132,7 +135,7 @@ Offen:
 ## 6. Dokumentation und Übersetzung
 
 - Theorie-Handbuch (rund 115 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
-- Tutorial Bauzustände übersetzen.
+- Tutorials Bauzustände und Antwortspektrum übersetzen.
 - Kurzdokumentation ergänzen: Eigenform-Animation mit Tempo-Regler und Hüllkurve, Schichtenstab, Schubbettung,
   Extremwerte (prüfen, was schon drinsteht).
 
@@ -144,7 +147,7 @@ Offen:
 ## Erledigt (zur Einordnung)
 
 - Stufe 7 Lastfall-Kategorien und Massen aus Lasten (V3.6.0–V3.6.6).
-- Antwortspektrum EC 8 und Berechnungsart „statisch + Erdbeben“ (V3.6.7–V3.7.7), Beispiel mit Bauablauf und ±E (V3.7.8), Eigenwerte am Endsystem des Bauablaufs (V3.7.9), Grundzustand ± E mit Bauablauf (V3.7.10).
+- Antwortspektrum EC 8 und Berechnungsart „statisch + Erdbeben“ (V3.6.7–V3.7.7), Beispiel mit Bauablauf und ±E (V3.7.8), Eigenwerte am Endsystem des Bauablaufs (V3.7.9), Grundzustand ± E mit Bauablauf (V3.7.10), Verschiebungen, θ, EN 4.3.4, Vertikale (V3.7.13–3.7.18), Grundzustand Th. II. O./nichtlinear, Kurzdoku, Tutorial (V3.7.23).
 
 - Stufe 6d Umhüllende (Commits e5842a0 bis 79e50f9).
 - Eigenform-Animation in Echtzeit mit Bewegungsunschärfe, Hüllkurve und verschiebbarem Tempo-Regler (V3.5.5–V3.5.7).

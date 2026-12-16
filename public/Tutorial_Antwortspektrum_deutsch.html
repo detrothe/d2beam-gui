@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Erdbeben mit dem Antwortspektrum – ein Tutorial für d2beam</title>
+  <style>@font-face { font-family: "DejaVu Math TeX Gyre"; src: local("DejaVu Math TeX Gyre"), url("fonts/DejaVuMathTeXGyre.ttf") format("truetype"); font-display: swap; }
+  math { font-family: "DejaVu Math TeX Gyre", math; }</style>
+  <link rel="canonical" href="https://d2beam-gui.statikverstehen.de/Tutorial_Antwortspektrum_deutsch.html">
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  /* Stil des Theorie-Handbuchs, angelehnt an die Kurzdokumentation */
+  body {
+    font-family: "FreeSans", "DejaVu Sans", Arial, sans-serif;
+    font-size: 1em;
+    line-height: 150%;
+    max-width: 52em;
+    margin: 0 auto;
+    padding: 1em 1.5em 4em 1.5em;
+    color: #111;
+  }
+  h1, h2, h3 { color: #1c1c6a; line-height: 120%; }
+  h1 { font-size: 1.35em; margin-top: 2em; }
+  h2 { font-size: 1.15em; margin-top: 1.4em; }
+  h3 { font-size: 1.05em; }
+  header h1.title { font-size: 1.8em; margin-top: 0.5em; }
+  header .subtitle { font-size: 1.2em; color: #1c1c6a; }
+  header .author, header .date { color: #555; margin: 0.2em 0; }
+  a { color: #1c1c6a; text-decoration: none; }
+  nav#TOC { border: 1px solid #ccc; border-radius: 6px; padding: 0.5em 1em; background: #fafafa; }
+  nav#TOC ul { list-style: none; padding-left: 1.2em; }
+  nav#TOC > ul { padding-left: 0; }
+  figure { margin: 1.5em 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; }
+  figcaption { font-size: 0.92em; color: #333; margin-top: 0.4em; }
+  math[display="block"] { margin: 0.8em 0; overflow-x: auto; overflow-y: hidden; }
+  code { font-size: 0.92em; background: #f2f2f2; padding: 0 0.2em; border-radius: 3px; }
+  span.header-section-number { margin-right: 0.4em; }
+  @media print {
+    body { max-width: none; padding: 0; font-size: 10.5pt; }
+    nav#TOC { border: none; background: none; }
+    figure, math[display="block"] { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+  }
+
+  /* Literaturverzeichnis: Nummer [n] hängend */
+  .literatur p {
+    padding-left: 2.2em;
+    text-indent: -2.2em;
+    margin: 0.3em 0;
+  }
+
+  /* Schmale Bildschirme (Handy): weniger Rand, Formeln etwas kleiner. Breite Formeln (Matrizen) bleiben
+     waagerecht verschiebbar, die Bildlaufleiste darunter wird schmal und hell gehalten. */
+  math[display="block"] { scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; padding-bottom: 2px; }
+  @media (max-width: 600px) {
+    body { padding: 0.8em 0.8em 3em 0.8em; }
+    math[display="block"] { font-size: 0.85em; }
+  }
+
+  /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
+  table { border-collapse: collapse; margin: 1em 0; border-top: 1.5px solid #555; border-bottom: 1.5px solid #555; }
+  th, td { padding: 0.3em 0.7em; vertical-align: top; }
+  thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
+  tbody tr { border-bottom: 1px solid #d8d8d8; }
+  tbody tr:nth-child(even) { background: #f6f6f6; }
+  </style>
+  <meta name="description" content="Tutorial zu d2beam: Erdbeben nach EC 8 mit dem Antwortspektrum an einer Kragstütze – Massen aus Lasten, Ersatzkraftverfahren, multimodales Verfahren, Verschiebungen, Stockwerksverschiebung und θ.">
+</head>
+<body>
+<!-- Link zur App nur, wenn die Seite direkt (z. B. aus einer Suchmaschine) und nicht aus der App heraus geöffnet ist -->
+<p id="app_link" hidden><a href="/"><b>&#9654; d2beam öffnen – ebene Stabwerke und Fachwerke berechnen</b></a></p>
+<script>if (window.self === window.top && document.referrer.indexOf(location.origin + '/') !== 0) document.getElementById('app_link').hidden = false;</script>
+<p class="pdf_link"><a href="Tutorial_Antwortspektrum_deutsch.pdf" target="_blank">Tutorial als PDF (zum Ausdrucken)</a></p>
+<header id="title-block-header">
+<h1 class="title">Erdbeben mit dem Antwortspektrum – ein Tutorial für
+d2beam</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<h2 id="toc-title">Inhalt</h2>
+<ul>
+<li><a href="#worum-geht-es" id="toc-worum-geht-es"><span
+class="toc-section-number">1</span> Worum geht es?</a>
+<ul>
+<li><a href="#die-idee-in-d2beam" id="toc-die-idee-in-d2beam"><span
+class="toc-section-number">1.1</span> Die Idee in d2beam</a></li>
+</ul></li>
+<li><a href="#beispiel-1-kragstütze-mit-dem-ersatzkraftverfahren"
+id="toc-beispiel-1-kragstütze-mit-dem-ersatzkraftverfahren"><span
+class="toc-section-number">2</span> Beispiel 1: Kragstütze mit dem
+Ersatzkraftverfahren</a>
+<ul>
+<li><a href="#die-aufgabe" id="toc-die-aufgabe"><span
+class="toc-section-number">2.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-system-und-lasten"
+id="toc-schritt-1-system-und-lasten"><span
+class="toc-section-number">2.2</span> Schritt 1: System und
+Lasten</a></li>
+<li><a href="#schritt-2-massen-aus-den-lasten"
+id="toc-schritt-2-massen-aus-den-lasten"><span
+class="toc-section-number">2.3</span> Schritt 2: Massen aus den
+Lasten</a></li>
+<li><a href="#schritt-3-berechnungsart-und-spektrum"
+id="toc-schritt-3-berechnungsart-und-spektrum"><span
+class="toc-section-number">2.4</span> Schritt 3: Berechnungsart und
+Spektrum</a></li>
+<li><a href="#schritt-4-kombinationen-für-die-erdbebensituation"
+id="toc-schritt-4-kombinationen-für-die-erdbebensituation"><span
+class="toc-section-number">2.5</span> Schritt 4: Kombinationen für die
+Erdbebensituation</a></li>
+<li><a href="#schritt-5-rechnen" id="toc-schritt-5-rechnen"><span
+class="toc-section-number">2.6</span> Schritt 5: Rechnen</a></li>
+<li><a href="#schritt-6-mit-der-handrechnung-vergleichen"
+id="toc-schritt-6-mit-der-handrechnung-vergleichen"><span
+class="toc-section-number">2.7</span> Schritt 6: Mit der Handrechnung
+vergleichen</a></li>
+<li><a href="#schritt-7-ergebnisse-ansehen"
+id="toc-schritt-7-ergebnisse-ansehen"><span
+class="toc-section-number">2.8</span> Schritt 7: Ergebnisse
+ansehen</a></li>
+<li><a href="#was-du-daraus-lernst" id="toc-was-du-daraus-lernst"><span
+class="toc-section-number">2.9</span> Was du daraus lernst</a></li>
+<li><a href="#typische-fehler" id="toc-typische-fehler"><span
+class="toc-section-number">2.10</span> Typische Fehler</a></li>
+</ul></li>
+<li><a href="#beispiel-2-dieselbe-stütze-multimodal"
+id="toc-beispiel-2-dieselbe-stütze-multimodal"><span
+class="toc-section-number">3</span> Beispiel 2: dieselbe Stütze
+multimodal</a>
+<ul>
+<li><a href="#die-aufgabe-1" id="toc-die-aufgabe-1"><span
+class="toc-section-number">3.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-multimodales-verfahren-einschalten"
+id="toc-schritt-1-multimodales-verfahren-einschalten"><span
+class="toc-section-number">3.2</span> Schritt 1: Multimodales Verfahren
+einschalten</a></li>
+<li><a href="#schritt-2-rechnen-und-ergebnisse"
+id="toc-schritt-2-rechnen-und-ergebnisse"><span
+class="toc-section-number">3.3</span> Schritt 2: Rechnen und
+Ergebnisse</a></li>
+<li><a href="#schritt-3-vergleich-der-verfahren"
+id="toc-schritt-3-vergleich-der-verfahren"><span
+class="toc-section-number">3.4</span> Schritt 3: Vergleich der
+Verfahren</a></li>
+<li><a href="#was-du-daraus-lernst-1"
+id="toc-was-du-daraus-lernst-1"><span
+class="toc-section-number">3.5</span> Was du daraus lernst</a></li>
+<li><a href="#typische-fehler-1" id="toc-typische-fehler-1"><span
+class="toc-section-number">3.6</span> Typische Fehler</a></li>
+</ul></li>
+<li><a href="#beispiel-3-verschiebungen-stockwerksverschiebung-und-θ"
+id="toc-beispiel-3-verschiebungen-stockwerksverschiebung-und-θ"><span
+class="toc-section-number">4</span> Beispiel 3: Verschiebungen,
+Stockwerksverschiebung und θ</a>
+<ul>
+<li><a href="#die-aufgabe-2" id="toc-die-aufgabe-2"><span
+class="toc-section-number">4.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-eingaben-im-dialog"
+id="toc-schritt-1-eingaben-im-dialog"><span
+class="toc-section-number">4.2</span> Schritt 1: Eingaben im
+Dialog</a></li>
+<li><a href="#schritt-2-ergebnis" id="toc-schritt-2-ergebnis"><span
+class="toc-section-number">4.3</span> Schritt 2: Ergebnis</a></li>
+<li><a href="#schritt-3-mit-der-handrechnung-vergleichen"
+id="toc-schritt-3-mit-der-handrechnung-vergleichen"><span
+class="toc-section-number">4.4</span> Schritt 3: Mit der Handrechnung
+vergleichen</a></li>
+<li><a href="#was-du-daraus-lernst-2"
+id="toc-was-du-daraus-lernst-2"><span
+class="toc-section-number">4.5</span> Was du daraus lernst</a></li>
+</ul></li>
+<li><a href="#wie-geht-es-weiter" id="toc-wie-geht-es-weiter"><span
+class="toc-section-number">5</span> Wie geht es weiter?</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="worum-geht-es"><span
+class="header-section-number">1</span> Worum geht es?</h1>
+<p>Ein Erdbeben bewegt den Boden, und das Tragwerk schwingt mit. Wie
+stark es dabei beansprucht wird, hängt von seinen
+<strong>Eigenperioden</strong> ab: Ein steifes Tragwerk mit kurzer
+Periode schwingt anders mit als ein weiches mit langer Periode. Das
+<strong>Antwortspektrum</strong> fasst das für die Bemessung zusammen.
+Für jede Periode
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+gibt es die größte Beschleunigung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_d(T)</annotation></semantics></math>
+an, die ein Einmassenschwinger mit dieser Periode am Standort erfährt,
+schon abgemindert um den Verhaltensbeiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.</p>
+<p>Dieses Tutorial zeigt dir an einer einfachen Kragstütze, wie du in
+d2beam</p>
+<ol type="1">
+<li>die <strong>Massen aus den Lasten</strong> gewinnst,</li>
+<li>mit dem <strong>Ersatzkraftverfahren</strong> einen Lastfall E
+rechnest und ihn kombinierst (Beispiel 1),</li>
+<li>dieselbe Stütze mit dem <strong>multimodalen
+Antwortspektrumverfahren</strong> rechnest und beide Verfahren
+vergleichst (Beispiel 2),</li>
+<li>die <strong>Verschiebungen</strong>, die
+<strong>Stockwerksverschiebung</strong> und den Beiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+für die Theorie II. Ordnung ausrechnest (Beispiel 3).</li>
+</ol>
+<p>Alle drei Beispiele benutzen dieselbe Stütze. So siehst du, was sich
+von Verfahren zu Verfahren ändert und was gleich bleibt. Die Zahlen sind
+von Hand nachgerechnet; du kannst sie mit dem Taschenrechner
+nachvollziehen.</p>
+<p>Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und
+Lasten eingeben, Lastfälle und Kombinationen). Die Theorie dahinter
+steht im Theorie-Handbuch, Kapitel 13 (Eigenwerte, Massen aus Lasten)
+und Kapitel 21 (Antwortspektrum).</p>
+<h2 data-number="1.1" id="die-idee-in-d2beam"><span
+class="header-section-number">1.1</span> Die Idee in d2beam</h2>
+<ul>
+<li>Im Register <strong>Haupt</strong> stellst du die
+<strong>Berechnungsart</strong> auf <strong>statisch +
+Erdbeben</strong>. Dann erscheint das Register <strong>Dynamik</strong>;
+dort stehen die Anzahl der Eigenwerte und der Knopf
+<strong>Antwortspektrum bearbeiten</strong>.</li>
+<li>Die <strong>Massen</strong> kommen aus den Lasten: In der
+Lastfalltabelle bekommt jeder Lastfall eine <strong>Kategorie</strong>
+nach EC 0, die Werte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>
+und den Haken <strong>Masse</strong>. d2beam rechnet daraus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo>+</mo><mi>φ</mi><mo>⋅</mo><msub><mi>ψ</mi><mn>2</mn></msub><mo>⋅</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">m = (G + \varphi\cdot\psi_2\cdot Q)/g</annotation></semantics></math>
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">g = 10</annotation></semantics></math>
+m/s² (EN 1998-1, 3.2.4). Knotenmassen und die Wichte der Querschnitte
+gehen genauso.</li>
+<li>Eine Rechnung läuft in drei Schritten: zuerst die
+<strong>Eigenwerte</strong> (immer linear, Theorie I. Ordnung), dann das
+<strong>Antwortspektrum</strong> (Ersatzkräfte bzw. die Anteile aller
+Eigenformen), zuletzt die <strong>Statik</strong> aller Lastfälle und
+Kombinationen so, wie im Register Haupt eingestellt.</li>
+<li>Das <strong>Ersatzkraftverfahren</strong> schreibt seine Kräfte in
+einen eigenen <strong>Lastfall E</strong>. Den kombinierst du selbst,
+wie jeden anderen Lastfall.</li>
+<li>Das <strong>multimodale Verfahren</strong> gibt je Größe einen Wert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E \ge 0</annotation></semantics></math>
+aus und dazu max/min = Grundzustand ± E.</li>
+</ul>
+<h1 data-number="2"
+id="beispiel-1-kragstütze-mit-dem-ersatzkraftverfahren"><span
+class="header-section-number">2</span> Beispiel 1: Kragstütze mit dem
+Ersatzkraftverfahren</h1>
+<h2 data-number="2.1" id="die-aufgabe"><span
+class="header-section-number">2.1</span> Die Aufgabe</h2>
+<p>Eine Stütze aus Stahlbeton, 6 m hoch, unten eingespannt, trägt in 3 m
+Höhe eine Geschossdecke und oben das Dach.</p>
+<ul>
+<li>Querschnitt Rechteck
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>/</mi><mi>h</mi><mo>=</mo><mn>30</mn><mi>/</mi><mn>40</mn></mrow><annotation encoding="application/x-tex">b/h = 30/40</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>30</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 30\,000</annotation></semantics></math>
+MN/m², also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI = 48\,000</annotation></semantics></math>
+kNm². Die Stütze selbst rechnen wir masselos (keine Wichte).</li>
+<li>Geschossdecke in 3 m: ständige Last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>179</mn></mrow><annotation encoding="application/x-tex">G = 179</annotation></semantics></math>
+kN, Nutzlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">Q = 100</annotation></semantics></math>
+kN (Kategorie A, Wohnräume).</li>
+<li>Dach in 6 m: ständige Last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">G = 100</annotation></semantics></math>
+kN.</li>
+<li>Standort in Erdbebenzone 2, Untergrund C-R, Bedeutungskategorie II
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>I</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\gamma_I = 1{,}0</annotation></semantics></math>),
+Verhaltensbeiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 1{,}5</annotation></semantics></math>.
+Gerechnet wird mit DIN EN 1998-1/NA:2011-01.</li>
+</ul>
+<p>Die Beispieldatei <a
+href="tutorial_antwortspektrum/beispiele/antwortspektrum_beispiel_1.d2beam">antwortspektrum_beispiel_1.d2beam</a>
+enthält alles, was in den Schritten 1 bis 5 eingegeben wird.</p>
+<h2 data-number="2.2" id="schritt-1-system-und-lasten"><span
+class="header-section-number">2.2</span> Schritt 1: System und
+Lasten</h2>
+<p>Gib die Stütze als zwei Stäbe von je 3 m ein (Knoten 1 unten, Knoten
+2 in 3 m, Knoten 3 oben) und spanne Knoten 1 ein. Die Lasten sind
+Knotenlasten in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-Richtung:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Lastfall</th>
+<th style="text-align: left;">Bezeichnung</th>
+<th style="text-align: right;">Knoten 2</th>
+<th style="text-align: right;">Knoten 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Eigengewicht und Ausbau</td>
+<td style="text-align: right;">179 kN</td>
+<td style="text-align: right;">100 kN</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">Nutzlast Geschossdecke</td>
+<td style="text-align: right;">100 kN</td>
+<td style="text-align: right;">–</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b1_system.png"
+style="width:70.0%"
+alt="System mit den Knotenlasten der Lastfälle 1 und 2. Am Knoten in 3 m Höhe stehen beide Lasten übereinander." />
+<figcaption aria-hidden="true">System mit den Knotenlasten der Lastfälle
+1 und 2. Am Knoten in 3 m Höhe stehen beide Lasten
+übereinander.</figcaption>
+</figure>
+<p>Den Knoten zwischen den Stäben brauchst du nicht nur für die Last: An
+ihm sitzt später auch die Masse der Decke. Für das Antwortspektrum gilt
+allgemein: <strong>Masse gibt es nur an Knoten und in Stäben.</strong>
+Eine Decke, die im ebenen Modell nur als Last vorkommt, braucht einen
+Knoten, an dem ihre Last angreift.</p>
+<h2 data-number="2.3" id="schritt-2-massen-aus-den-lasten"><span
+class="header-section-number">2.3</span> Schritt 2: Massen aus den
+Lasten</h2>
+<p>Im Register <strong>Kombinationen</strong> hat die Lastfalltabelle
+die Spalten <strong>Kategorie</strong>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\psi_0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\psi_1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\psi_2</annotation></semantics></math>,
+<strong>Masse</strong> und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>:</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b1_lastfaelle.png"
+style="width:80.0%"
+alt="Lastfalltabelle mit Kategorie, ψ-Werten, Masse und φ" />
+<figcaption aria-hidden="true">Lastfalltabelle mit Kategorie, ψ-Werten,
+Masse und φ</figcaption>
+</figure>
+<ul>
+<li>Lastfall 1 ist <strong>G ständig</strong>. Ständige Lasten zählen
+voll: Masse =
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi>/</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">G/g</annotation></semantics></math>.</li>
+<li>Lastfall 2 ist <strong>Nutzlast A Wohnräume</strong>. Die
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>-Werte
+füllt d2beam aus der Kategorie vor (0,7 / 0,5 / 0,3). Für die Masse
+zählt nur der quasi-ständige Anteil, und zwar mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>E</mi></msub><mo>=</mo><mi>φ</mi><mo>⋅</mo><msub><mi>ψ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\psi_E = \varphi\cdot\psi_2</annotation></semantics></math>
+(EN 1998-1, 4.2.4). Der Nationale Anhang setzt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">\varphi = 0{,}7</annotation></semantics></math>
+für Geschosse unter dem obersten Vollgeschoss (Tabelle NA.5), also
+trägst du in der Spalte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+den Wert 0,7 ein.</li>
+<li>Lastfall 3 „E Ersatzkraft x“ legt das Programm in Schritt 3 selbst
+an. Er liefert nie Masse.</li>
+</ul>
+<p>Damit ergeben sich die Massen</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><mn>179</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>7</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo>⋅</mo><mn>100</mn></mrow><mn>10</mn></mfrac><mo>=</mo><mn>17</mn><mo>,</mo><mn>9</mn><mo>+</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>=</mo><mn>20</mn><mo>,</mo><mn>0</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">t</mtext><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>m</mi><mn>3</mn></msub><mo>=</mo><mfrac><mn>100</mn><mn>10</mn></mfrac><mo>=</mo><mn>10</mn><mo>,</mo><mn>0</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">t</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m_2 = \frac{179 + 0{,}7\cdot 0{,}3\cdot 100}{10} = 17{,}9 + 2{,}1 = 20{,}0\ \text{t}, \qquad
+m_3 = \frac{100}{10} = 10{,}0\ \text{t} .
+</annotation></semantics></math></p>
+<p>d2beam gibt sie im Protokoll unter „Massen aus Lasten“ aus (je Knoten
+und als Summe, hier 30,0 t).</p>
+<h2 data-number="2.4" id="schritt-3-berechnungsart-und-spektrum"><span
+class="header-section-number">2.4</span> Schritt 3: Berechnungsart und
+Spektrum</h2>
+<p>Stell im Register <strong>Haupt</strong> die
+<strong>Berechnungsart</strong> auf <strong>statisch +
+Erdbeben</strong>. Theorie I. Ordnung und lineare Materialeigenschaften
+bleiben so.</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b1_haupt.png"
+style="width:55.0%"
+alt="Register Haupt: Berechnungsart „statisch + Erdbeben“" />
+<figcaption aria-hidden="true">Register Haupt: Berechnungsart „statisch
++ Erdbeben“</figcaption>
+</figure>
+<p>Im Register <strong>Dynamik</strong> setzt du die <strong>Anzahl
+Eigenwerte</strong> auf 2 (die Stütze hat zwei Massen, also zwei
+Eigenformen in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>)
+und klickst auf <strong>Antwortspektrum bearbeiten</strong>. Im Dialog
+wählst du die Norm und gibst die Werte des Standorts ein:</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b1_dialog_spektrum.png"
+alt="Dialog Antwortspektrum: Norm, Erdbebenzone, Untergrund, γI und q, rechts das Spektrum" />
+<figcaption aria-hidden="true">Dialog Antwortspektrum: Norm,
+Erdbebenzone, Untergrund, γI und q, rechts das Spektrum</figcaption>
+</figure>
+<ul>
+<li><strong>Norm:</strong> DIN EN 1998-1/NA:2011-01. Die Erdbebenzone
+deines Standorts liefert das GFZ (Knopf „Erdbebenzone beim GFZ
+abfragen“, öffnet die Seite in einem eigenen Fenster).</li>
+<li><strong>Erdbebenzone</strong> 2
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">a_{gR} = 0{,}6</annotation></semantics></math>
+m/s²), <strong>Untergrundverhältnisse</strong> C-R,
+<strong>Bedeutungsbeiwert</strong> 1,0,
+<strong>Verhaltensbeiwert</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 1{,}5</annotation></semantics></math>.</li>
+<li>Unter <strong>Spektrum zeigen</strong> siehst du das
+Bemessungsspektrum. Darunter stehen die Kennwerte:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">S = 1{,}5</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>01</mn></mrow><annotation encoding="application/x-tex">T_B = 0{,}01</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">T_C = 0{,}3</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>D</mi></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T_D = 2</annotation></semantics></math>
+s und das Plateau</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>=</mo><msub><mi>a</mi><mi>g</mi></msub><mo>⋅</mo><mi>S</mi><mo>⋅</mo><mfrac><mrow><mn>2</mn><mo>,</mo><mn>5</mn></mrow><mi>q</mi></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>6</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mfrac><mrow><mn>2</mn><mo>,</mo><mn>5</mn></mrow><mrow><mn>1</mn><mo>,</mo><mn>5</mn></mrow></mfrac><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">m/s</mtext><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_{d,max} = a_g\cdot S\cdot\frac{2{,}5}{q} = 0{,}6\cdot 1{,}5\cdot\frac{2{,}5}{1{,}5} = 1{,}5\ \text{m/s}^2 .
+</annotation></semantics></math></p>
+<p>Weiter unten im Dialog schaltest du das <strong>Ersatzkraftverfahren
+in x</strong> ein:</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b1_dialog_ersatzkraft.png"
+alt="Dialog Antwortspektrum: Ersatzkraftverfahren" />
+<figcaption aria-hidden="true">Dialog Antwortspektrum:
+Ersatzkraftverfahren</figcaption>
+</figure>
+<ul>
+<li>Haken bei <strong>bei der Rechnung (Dynamik) Ersatzkräfte ermitteln
+und als Lastfall E anlegen</strong>.</li>
+<li><strong>Verfahren</strong> EN 1998-1, 4.3.3.2:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>m</mi><mo>⋅</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">F_b = S_d(T_1)\cdot m\cdot\lambda</annotation></semantics></math>.</li>
+<li><strong>Verteilung</strong> nach der Grundeigenform (Gl. 4.10),
+<strong>Korrekturbeiwert</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda = 1{,}0</annotation></semantics></math>
+(bei nur zwei Geschossen ist 0,85 nicht erlaubt),
+<strong>Periode</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+aus der Eigenform mit der größten effektiven Masse.</li>
+</ul>
+<p>Schließt du den Dialog mit <strong>ok</strong>, legt d2beam den
+Lastfall 3 „E Ersatzkraft x“ an (Kategorie AE, noch ohne Lasten). So
+kannst du ihn gleich in Kombinationen verwenden.</p>
+<h2 data-number="2.5"
+id="schritt-4-kombinationen-für-die-erdbebensituation"><span
+class="header-section-number">2.5</span> Schritt 4: Kombinationen für
+die Erdbebensituation</h2>
+<p>Die Erdbebensituation nach EN 1990, Gl. 6.12b, lautet
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>G</mi><mrow><mi>k</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>A</mi><mrow><mi>E</mi><mi>d</mi></mrow></msub><mo>+</mo><mo>∑</mo><msub><mi>ψ</mi><mrow><mn>2</mn><mo>,</mo><mi>i</mi></mrow></msub><mo>⋅</mo><msub><mi>Q</mi><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum G_{k,j} + A_{Ed} + \sum\psi_{2,i}\cdot Q_{k,i}</annotation></semantics></math>.
+Weil das Beben in beide Richtungen wirkt, legst du zwei Kombinationen
+an, dazu eine dritte ohne E, die das multimodale Verfahren in Beispiel 2
+als Grundzustand braucht:</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b1_kombinationen.png"
+style="width:55.0%"
+alt="Kombinationen: E mit +1 und −1, dazu der quasi-ständige Grundzustand" />
+<figcaption aria-hidden="true">Kombinationen: E mit +1 und −1, dazu der
+quasi-ständige Grundzustand</figcaption>
+</figure>
+<p>Unter <strong>Umhüllende</strong> im Register Kombinationen fasst du
+die Kombinationen 1 und 2 zusammen: Bezeichnung „Erdbeben“,
+Kombinationen „1; 2“.</p>
+<h2 data-number="2.6" id="schritt-5-rechnen"><span
+class="header-section-number">2.6</span> Schritt 5: Rechnen</h2>
+<p>Klick im Register Haupt auf <strong>Rechnen</strong>. d2beam rechnet
+zuerst die Eigenwerte, schreibt dann die Ersatzkräfte in den Lastfall E
+und rechnet von selbst noch einmal, damit die Statik sie enthält. Im
+Register <strong>Ausdruck</strong> steht der Abschnitt zum
+Ersatzkraftverfahren:</p>
+<figure>
+<img
+src="tutorial_antwortspektrum/bilder/app/b1_ausdruck_ersatzkraft.png"
+alt="Ausdruck: Ersatzkraftverfahren mit T1, Sd, Fb und der Verteilung auf die Knoten" />
+<figcaption aria-hidden="true">Ausdruck: Ersatzkraftverfahren mit T1,
+Sd, Fb und der Verteilung auf die Knoten</figcaption>
+</figure>
+<h2 data-number="2.7"
+id="schritt-6-mit-der-handrechnung-vergleichen"><span
+class="header-section-number">2.7</span> Schritt 6: Mit der Handrechnung
+vergleichen</h2>
+<p><strong>Eigenperiode.</strong> Die Stütze ist ein Kragarm mit zwei
+Massen. Die Nachgiebigkeiten (Verschiebung in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+infolge einer Kraft 1 in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+Höhen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">a = 3</annotation></semantics></math>
+m und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m) sind</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>22</mn></msub><mo>=</mo><mfrac><msup><mi>a</mi><mn>3</mn></msup><mrow><mn>3</mn><mi>E</mi><mi>I</mi></mrow></mfrac><mo>=</mo><mn>1</mn><mo>,</mo><mn>875</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>f</mi><mn>33</mn></msub><mo>=</mo><mfrac><msup><mi>L</mi><mn>3</mn></msup><mrow><mn>3</mn><mi>E</mi><mi>I</mi></mrow></mfrac><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>f</mi><mn>23</mn></msub><mo>=</mo><mfrac><mrow><msup><mi>a</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>L</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>6</mn><mi>E</mi><mi>I</mi></mrow></mfrac><mo>=</mo><mn>4</mn><mo>,</mo><mn>6875</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><mspace width="0.222em"></mspace><mtext mathvariant="normal">m/kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f_{22} = \frac{a^3}{3EI} = 1{,}875\cdot 10^{-4},\quad
+f_{33} = \frac{L^3}{3EI} = 1{,}5\cdot 10^{-3},\quad
+f_{23} = \frac{a^2\,(3L - a)}{6EI} = 4{,}6875\cdot 10^{-4}\ \text{m/kN} .
+</annotation></semantics></math></p>
+<p>Die Eigenwerte von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐅</mi><mspace width="0.167em"></mspace><mi>𝐌</mi></mrow><annotation encoding="application/x-tex">\mathbf F\,\mathbf M</annotation></semantics></math>
+geben
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>8446</mn></mrow><annotation encoding="application/x-tex">T_1 = 0{,}8446</annotation></semantics></math>
+s und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>1640</mn></mrow><annotation encoding="application/x-tex">T_2 = 0{,}1640</annotation></semantics></math>
+s, die Grundeigenform ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>3274</mn><mo>;</mo><mspace width="0.222em"></mspace><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s = (0{,}3274;\ 1)</annotation></semantics></math>.
+Im Ausdruck stehen dieselben Werte (Tabelle der Eigenwerte und Eigenform
+1). Die Eigenform 1 aktiviert 75 % der Masse, die Eigenform 2 die
+übrigen 25 %.</p>
+<p><strong>Spektralwert.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+liegt zwischen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">T_C = 0{,}3</annotation></semantics></math>
+s und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>D</mi></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T_D = 2</annotation></semantics></math>
+s, also auf dem fallenden Ast:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mfrac><msub><mi>T</mi><mi>C</mi></msub><msub><mi>T</mi><mn>1</mn></msub></mfrac><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>3</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>8446</mn></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>5328</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">m/s</mtext><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_d(T_1) = 1{,}5\cdot\frac{T_C}{T_1} = 1{,}5\cdot\frac{0{,}3}{0{,}8446} = 0{,}5328\ \text{m/s}^2 .
+</annotation></semantics></math></p>
+<p><strong>Gesamterdbebenkraft und Verteilung</strong> (EN 1998-1, Gl.
+4.5 und 4.10):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>m</mi><mo>⋅</mo><mi>λ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5328</mn><mo>⋅</mo><mn>30</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>=</mo><mn>15</mn><mo>,</mo><mn>984</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>F</mi><mi>i</mi></msub><mo>=</mo><msub><mi>F</mi><mi>b</mi></msub><mo>⋅</mo><mfrac><mrow><msub><mi>s</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>m</mi><mi>i</mi></msub></mrow><mrow><mo>∑</mo><msub><mi>s</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>m</mi><mi>j</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_b = S_d(T_1)\cdot m\cdot\lambda = 0{,}5328\cdot 30\cdot 1{,}0 = 15{,}984\ \text{kN},
+\qquad F_i = F_b\cdot\frac{s_i\,m_i}{\sum s_j\,m_j} .
+</annotation></semantics></math></p>
+<p>Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>2</mn></msub><msub><mi>m</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>3274</mn><mo>⋅</mo><mn>20</mn><mo>=</mo><mn>6</mn><mo>,</mo><mn>547</mn></mrow><annotation encoding="application/x-tex">s_2 m_2 = 0{,}3274\cdot 20 = 6{,}547</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>3</mn></msub><msub><mi>m</mi><mn>3</mn></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">s_3 m_3 = 10</annotation></semantics></math>
+wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>2</mn></msub><mo>=</mo><mn>6</mn><mo>,</mo><mn>324</mn></mrow><annotation encoding="application/x-tex">F_2 = 6{,}324</annotation></semantics></math>
+kN und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>3</mn></msub><mo>=</mo><mn>9</mn><mo>,</mo><mn>660</mn></mrow><annotation encoding="application/x-tex">F_3 = 9{,}660</annotation></semantics></math>
+kN. Das Fußmoment aus E ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mtext mathvariant="normal">Fuß</mtext></msub><mo>=</mo><mn>6</mn><mo>,</mo><mn>324</mn><mo>⋅</mo><mn>3</mn><mo>+</mo><mn>9</mn><mo>,</mo><mn>660</mn><mo>⋅</mo><mn>6</mn><mo>=</mo><mn>76</mn><mo>,</mo><mn>93</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M_\text{Fuß} = 6{,}324\cdot 3 + 9{,}660\cdot 6 = 76{,}93\ \text{kNm} .
+</annotation></semantics></math></p>
+<h2 data-number="2.8" id="schritt-7-ergebnisse-ansehen"><span
+class="header-section-number">2.8</span> Schritt 7: Ergebnisse
+ansehen</h2>
+<p>Im Register <strong>Ergebnisse</strong> wählst du die Umhüllende
+<strong>Erdbeben</strong> und im Bedienfeld das Moment. Die Grafik zeigt
+die max- und min-Linien aus den Kombinationen 1 und 2, am Fuß
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>76</mn><mo>,</mo><mn>93</mn></mrow><annotation encoding="application/x-tex">\pm 76{,}93</annotation></semantics></math>
+kNm, dazu die Lagerkräfte:</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b1_grafik_umhuellende.png"
+alt="Umhüllende „Erdbeben“: Moment mit max/min und maßgebender Kombination" />
+<figcaption aria-hidden="true">Umhüllende „Erdbeben“: Moment mit max/min
+und maßgebender Kombination</figcaption>
+</figure>
+<p>Die Tabelle dazu steht im Ausdruck. Die Normalkraft ist in beiden
+Kombinationen gleich,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>179</mn><mo>+</mo><mn>100</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo>⋅</mo><mn>100</mn><mo>=</mo><mn>309</mn></mrow><annotation encoding="application/x-tex">179 + 100 + 0{,}3\cdot 100 = 309</annotation></semantics></math>
+kN; das waagerechte Beben ändert sie bei einer einzelnen Stütze
+nicht.</p>
+<figure>
+<img
+src="tutorial_antwortspektrum/bilder/app/b1_ausdruck_umhuellende.png"
+style="width:55.0%"
+alt="Ausdruck: Umhüllende „Erdbeben“, Lagerreaktionen" />
+<figcaption aria-hidden="true">Ausdruck: Umhüllende „Erdbeben“,
+Lagerreaktionen</figcaption>
+</figure>
+<h2 data-number="2.9" id="was-du-daraus-lernst"><span
+class="header-section-number">2.9</span> Was du daraus lernst</h2>
+<ul>
+<li>Das Ersatzkraftverfahren ist eine <strong>statische
+Rechnung</strong> mit Horizontalkräften. Der Lastfall E gehört dem
+Programm: Bei jeder Rechnung ersetzt d2beam seine Lasten. Kombinieren
+musst du ihn selbst, mit +1 und −1.</li>
+<li>Die <strong>Masse</strong> bestimmt alles: Sie geht in die Periode
+und in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>b</mi></msub><annotation encoding="application/x-tex">F_b</annotation></semantics></math>
+ein. Von der Nutzlast zählt nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>⋅</mo><msub><mi>ψ</mi><mn>2</mn></msub><mo>⋅</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">\varphi\cdot\psi_2\cdot Q</annotation></semantics></math>.</li>
+<li>Liegt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+auf dem fallenden Ast, macht eine <strong>weichere</strong> Stütze die
+Kraft kleiner, aber die Verschiebungen größer (Beispiel 3).</li>
+</ul>
+<h2 data-number="2.10" id="typische-fehler"><span
+class="header-section-number">2.10</span> Typische Fehler</h2>
+<ul>
+<li><strong>Haken „Masse“ vergessen:</strong> Dann fehlt die Masse, die
+Periode wird zu kurz, und d2beam meldet keine oder eine zu kleine
+Masse.</li>
+<li><strong>Kombination nur mit +E:</strong> Das Beben wirkt in beide
+Richtungen; ohne die Kombination mit −1 fehlt bei unsymmetrischen
+Tragwerken die maßgebende Seite.</li>
+<li><strong>Zu wenige Eigenwerte:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+ist die Eigenform mit der größten effektiven Masse in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+Rechnest du nur eine Eigenform und ist das eine vertikale, stimmt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+nicht. Die Tabelle der Eigenwerte zeigt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msup><mi>M</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">\sum M^*</annotation></semantics></math>
+in %.</li>
+</ul>
+<h1 data-number="3" id="beispiel-2-dieselbe-stütze-multimodal"><span
+class="header-section-number">3</span> Beispiel 2: dieselbe Stütze
+multimodal</h1>
+<h2 data-number="3.1" id="die-aufgabe-1"><span
+class="header-section-number">3.1</span> Die Aufgabe</h2>
+<p>Das Ersatzkraftverfahren setzt die ganze Masse in der Grundeigenform
+an. Das multimodale Verfahren rechnet jede Eigenform mit ihrem eigenen
+Spektralwert und überlagert die Antworten. Wir rechnen dieselbe Stütze
+noch einmal und vergleichen.</p>
+<p>Die Beispieldatei <a
+href="tutorial_antwortspektrum/beispiele/antwortspektrum_beispiel_2.d2beam">antwortspektrum_beispiel_2.d2beam</a>
+ist Beispiel 1 mit eingeschaltetem multimodalen Verfahren (und den
+Angaben zu den Verschiebungen für Beispiel 3).</p>
+<h2 data-number="3.2"
+id="schritt-1-multimodales-verfahren-einschalten"><span
+class="header-section-number">3.2</span> Schritt 1: Multimodales
+Verfahren einschalten</h2>
+<p>Im Dialog <strong>Antwortspektrum</strong> setzt du den Haken bei
+<strong>Multimodales Verfahren</strong>:</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b2_dialog_multimodal.png"
+alt="Dialog Antwortspektrum: multimodales Verfahren" />
+<figcaption aria-hidden="true">Dialog Antwortspektrum: multimodales
+Verfahren</figcaption>
+</figure>
+<ul>
+<li><strong>Überlagerung CQC</strong> mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\xi = 5</annotation></semantics></math>
+% (wie das Spektrum). SRSS ginge hier auch, weil die Perioden weit
+auseinanderliegen; CQC ist nie schlechter.</li>
+<li><strong>Grundzustand:</strong> Kombination 3, die quasi-ständige
+Kombination
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>+</mo><mn>0</mn><mo>,</mo><mn>3</mn><mspace width="0.167em"></mspace><mi>Q</mi></mrow><annotation encoding="application/x-tex">G + 0{,}3\,Q</annotation></semantics></math>
+aus Beispiel 1. Ausgegeben werden dann max/min = Grundzustand ± E.</li>
+</ul>
+<p>Das Ersatzkraftverfahren darf eingeschaltet bleiben; beide Verfahren
+laufen in derselben Rechnung.</p>
+<h2 data-number="3.3" id="schritt-2-rechnen-und-ergebnisse"><span
+class="header-section-number">3.3</span> Schritt 2: Rechnen und
+Ergebnisse</h2>
+<p>Nach dem Rechnen steht im Ausdruck ein eigener Abschnitt zum
+multimodalen Verfahren. Zuerst die Eigenformen mit ihren
+Spektralwerten:</p>
+<figure>
+<img
+src="tutorial_antwortspektrum/bilder/app/b2_ausdruck_eigenformen.png"
+alt="Ausdruck: Eigenformen und Spektralwerte des multimodalen Verfahrens" />
+<figcaption aria-hidden="true">Ausdruck: Eigenformen und Spektralwerte
+des multimodalen Verfahrens</figcaption>
+</figure>
+<p>Eigenform 1 liegt auf dem fallenden Ast
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>5328</mn></mrow><annotation encoding="application/x-tex">S_d = 0{,}5328</annotation></semantics></math>
+m/s²), Eigenform 2 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>164</mn></mrow><annotation encoding="application/x-tex">T_2 = 0{,}164</annotation></semantics></math>
+s auf dem Plateau
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">S_d = 1{,}5</annotation></semantics></math>
+m/s²). Beide zusammen aktivieren 100 % der Masse; die Norm verlangt
+mindestens 90 % (EN 1998-1, 4.3.3.3.1(3)).</p>
+<p>Dann folgen Knotenverschiebungen, Lagerreaktionen, Stabendgrößen und
+die Schnittgrößen entlang der Stäbe, jeweils mit stat., E, max und
+min:</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b2_ausdruck_stabenden.png"
+style="width:70.0%"
+alt="Ausdruck: Stabendgrößen mit Grundzustand, E, max und min" />
+<figcaption aria-hidden="true">Ausdruck: Stabendgrößen mit Grundzustand,
+E, max und min</figcaption>
+</figure>
+<p>Im Register Ergebnisse zeigt die Auswahl <strong>Antwortspektrum
+(multimodal)</strong> die Hüllkurven:</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b2_grafik_multimodal.png"
+alt="Hüllkurve des Moments aus dem multimodalen Verfahren" />
+<figcaption aria-hidden="true">Hüllkurve des Moments aus dem
+multimodalen Verfahren</figcaption>
+</figure>
+<h2 data-number="3.4" id="schritt-3-vergleich-der-verfahren"><span
+class="header-section-number">3.4</span> Schritt 3: Vergleich der
+Verfahren</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Fußschub [kN]</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mtext mathvariant="normal">Fuß</mtext></msub><annotation encoding="application/x-tex">M_\text{Fuß}</annotation></semantics></math>
+[kNm]</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+bei 3 m [kNm]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Eigenform 1</td>
+<td style="text-align: right;">12,014</td>
+<td style="text-align: right;">57,822</td>
+<td style="text-align: right;">21,781</td>
+</tr>
+<tr>
+<td style="text-align: left;">Eigenform 2</td>
+<td style="text-align: right;">11,178</td>
+<td style="text-align: right;">17,213</td>
+<td style="text-align: right;">−16,320</td>
+</tr>
+<tr>
+<td style="text-align: left;">CQC (d2beam)</td>
+<td style="text-align: right;">16,427</td>
+<td style="text-align: right;">60,366</td>
+<td style="text-align: right;">27,188</td>
+</tr>
+<tr>
+<td style="text-align: left;">SRSS</td>
+<td style="text-align: right;">16,409</td>
+<td style="text-align: right;">60,330</td>
+<td style="text-align: right;">27,217</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ersatzkraftverfahren</td>
+<td style="text-align: right;">15,984</td>
+<td style="text-align: right;">76,93</td>
+<td style="text-align: right;">28,98</td>
+</tr>
+</tbody>
+</table>
+<p>Die Werte je Eigenform sind
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>j</mi></msub><mo>=</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msubsup><mi>M</mi><mi>j</mi><mo>*</mo></msubsup></mrow><annotation encoding="application/x-tex">V_j = S_d(T_j)\cdot M^*_j</annotation></semantics></math>,
+also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>5328</mn><mo>⋅</mo><mn>22</mn><mo>,</mo><mn>548</mn><mo>=</mo><mn>12</mn><mo>,</mo><mn>01</mn></mrow><annotation encoding="application/x-tex">0{,}5328\cdot 22{,}548 = 12{,}01</annotation></semantics></math>
+kN und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>7</mn><mo>,</mo><mn>452</mn><mo>=</mo><mn>11</mn><mo>,</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">1{,}5\cdot 7{,}452 = 11{,}18</annotation></semantics></math>
+kN. SRSS ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>57</mn><mo>,</mo><msup><mn>822</mn><mn>2</mn></msup><mo>+</mo><mn>17</mn><mo>,</mo><msup><mn>213</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>60</mn><mo>,</mo><mn>33</mn></mrow><annotation encoding="application/x-tex">\sqrt{57{,}822^2 + 17{,}213^2} = 60{,}33</annotation></semantics></math>
+kNm. CQC nimmt die Kopplung der Eigenformen dazu; bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mi>/</mi><msub><mi>T</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn><mo>,</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">T_1/T_2 = 5{,}15</annotation></semantics></math>
+ist sie mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mn>12</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>0022</mn></mrow><annotation encoding="application/x-tex">\rho_{12} = 0{,}0022</annotation></semantics></math>
+verschwindend klein.</p>
+<p>Beim <strong>Fußschub</strong> liegen beide Verfahren nahe
+beieinander. Beim <strong>Fußmoment</strong> liefert das
+Ersatzkraftverfahren 27 % mehr: Es setzt die ganze Masse mit dem
+Hebelarm der Grundeigenform an, während die zweite Eigenform viel Schub,
+aber wenig Moment bringt.</p>
+<h2 data-number="3.5" id="was-du-daraus-lernst-1"><span
+class="header-section-number">3.5</span> Was du daraus lernst</h2>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+hat <strong>kein Vorzeichen</strong>, und die Werte verschiedener Größen
+gehören nicht zusammen: Das größte Fußmoment und die größte
+Kopfverschiebung treten nicht im selben Augenblick auf. Deshalb gibt
+d2beam je Größe max/min aus.</li>
+<li>Das Ersatzkraftverfahren liegt bei regelmäßigen Tragwerken meist
+<strong>auf der sicheren Seite</strong>. Das multimodale Verfahren ist
+genauer und bei unregelmäßigen Tragwerken vorgeschrieben (EN 1998-1,
+4.3.3.1).</li>
+<li>Der Grundzustand wird nur addiert: max = stat + E, min = stat − E.
+Er sollte deshalb die quasi-ständige Kombination sein, nicht eine
+Kombination mit Teilsicherheitsbeiwerten.</li>
+</ul>
+<h2 data-number="3.6" id="typische-fehler-1"><span
+class="header-section-number">3.6</span> Typische Fehler</h2>
+<ul>
+<li><strong>Grundzustand mit E darin:</strong> Enthält die Kombination
+schon den Lastfall E, zählt das Beben doppelt.</li>
+<li><strong>Zu wenige Eigenformen:</strong> Bei größeren Systemen die
+Anzahl der Eigenwerte erhöhen, bis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msubsup><mi>M</mi><mi>x</mi><mo>*</mo></msubsup><mo>≥</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">\sum M^*_x \ge 90</annotation></semantics></math>
+% ist; d2beam weist darauf hin.</li>
+</ul>
+<h1 data-number="4"
+id="beispiel-3-verschiebungen-stockwerksverschiebung-und-θ"><span
+class="header-section-number">4</span> Beispiel 3: Verschiebungen,
+Stockwerksverschiebung und θ</h1>
+<h2 data-number="4.1" id="die-aufgabe-2"><span
+class="header-section-number">4.1</span> Die Aufgabe</h2>
+<p>Die Rechnung mit dem Bemessungsspektrum ist um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+abgemindert. Ihre Verschiebungen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>e</mi></msub><annotation encoding="application/x-tex">d_e</annotation></semantics></math>
+sind deshalb zu klein: Das Tragwerk plastiziert und verformt sich etwa
+so weit wie ein elastisches unter dem vollen Spektrum. EN 1998-1, 4.3.4,
+setzt dafür</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><msub><mi>q</mi><mi>d</mi></msub><mo>⋅</mo><msub><mi>d</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">
+d_s = q_d\cdot d_e
+</annotation></semantics></math></p>
+<p>mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q_d = q</annotation></semantics></math>,
+wenn nichts anderes festgelegt ist. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>s</mi></msub><annotation encoding="application/x-tex">d_s</annotation></semantics></math>
+werden die <strong>Stockwerksverschiebung</strong> für die
+Schadensbegrenzung (4.4.3.2) und der Beiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+für die Theorie II. Ordnung (4.4.2.2) nachgewiesen. Wir bleiben bei der
+Stütze aus Beispiel 2.</p>
+<h2 data-number="4.2" id="schritt-1-eingaben-im-dialog"><span
+class="header-section-number">4.2</span> Schritt 1: Eingaben im
+Dialog</h2>
+<p>Ganz unten im Dialog <strong>Antwortspektrum</strong> steht der
+Abschnitt <strong>Verschiebungen und
+Stockwerksverschiebung</strong>:</p>
+<figure>
+<img
+src="tutorial_antwortspektrum/bilder/app/b3_dialog_verschiebung.png"
+alt="Dialog Antwortspektrum: Verschiebungen und Stockwerksverschiebung" />
+<figcaption aria-hidden="true">Dialog Antwortspektrum: Verschiebungen
+und Stockwerksverschiebung</figcaption>
+</figure>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>d</mi></msub><annotation encoding="application/x-tex">q_d</annotation></semantics></math>
+leer: d2beam nimmt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 1{,}5</annotation></semantics></math>
+des Spektrums.</li>
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>s</mi></msub><annotation encoding="application/x-tex">d_s</annotation></semantics></math>
+höchstens wie aus dem elastischen Spektrum</strong> bleibt eingeschaltet
+(EN 1998-1, 4.3.4). Hier greift die Grenze nicht: Beide Perioden liegen
+über
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub><annotation encoding="application/x-tex">T_B</annotation></semantics></math>,
+und dort ist das elastische Spektrum genau
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>-mal
+so groß wie das Bemessungsspektrum.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\nu = 0{,}5</annotation></semantics></math>:
+Der Nationale Anhang 2011 legt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+nicht fest, d2beam weist darauf hin; 0,5 ist die Empfehlung der EN für
+Bedeutungskategorie II.</li>
+<li><strong>Grenze</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>⋅</mo><mi>ν</mi><mi>/</mi><mi>h</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>005</mn></mrow><annotation encoding="application/x-tex">d_r\cdot\nu/h \le 0{,}005</annotation></semantics></math>
+für spröde nichttragende Bauteile am Tragwerk.</li>
+<li><strong>Geschossebenen</strong> −3; −6. Ohne Eingabe nimmt d2beam
+alle Knotenhöhen; das wäre hier dasselbe, aber bei Knoten in Stützen
+zwischen den Decken nicht.</li>
+</ul>
+<p>Die Verschiebungen rechnet d2beam bei beiden Verfahren mit;
+einschalten musst du nichts.</p>
+<h2 data-number="4.3" id="schritt-2-ergebnis"><span
+class="header-section-number">4.3</span> Schritt 2: Ergebnis</h2>
+<p>Im Ausdruck steht am Ende des multimodalen Abschnitts die Tabelle der
+Geschosse und die Tabelle für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>:</p>
+<figure>
+<img
+src="tutorial_antwortspektrum/bilder/app/b3_ausdruck_verschiebung.png"
+alt="Ausdruck: Verschiebungen, Stockwerksverschiebung und θ je Geschoss" />
+<figcaption aria-hidden="true">Ausdruck: Verschiebungen,
+Stockwerksverschiebung und θ je Geschoss</figcaption>
+</figure>
+<h2 data-number="4.4"
+id="schritt-3-mit-der-handrechnung-vergleichen"><span
+class="header-section-number">4.4</span> Schritt 3: Mit der Handrechnung
+vergleichen</h2>
+<p><strong>Verschiebungen.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>e</mi></msub><annotation encoding="application/x-tex">d_e</annotation></semantics></math>
+sind die überlagerten Verschiebungen aus Beispiel 2: 4,333 mm in 3 m und
+13,123 mm oben. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>d</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q_d = 1{,}5</annotation></semantics></math>
+wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><mn>6</mn><mo>,</mo><mn>499</mn></mrow><annotation encoding="application/x-tex">d_s = 6{,}499</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>19</mn><mo>,</mo><mn>685</mn></mrow><annotation encoding="application/x-tex">19{,}685</annotation></semantics></math>
+mm.</p>
+<p><strong>Stockwerksverschiebung.</strong> Im oberen Geschoss ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>=</mo><mn>13</mn><mo>,</mo><mn>307</mn></mrow><annotation encoding="application/x-tex">d_r = 13{,}307</annotation></semantics></math>
+mm und nicht
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>19</mn><mo>,</mo><mn>685</mn><mo>−</mo><mn>6</mn><mo>,</mo><mn>499</mn><mo>=</mo><mn>13</mn><mo>,</mo><mn>186</mn></mrow><annotation encoding="application/x-tex">19{,}685 - 6{,}499 = 13{,}186</annotation></semantics></math>
+mm. Beim multimodalen Verfahren bildet d2beam den Unterschied <strong>je
+Eigenform</strong> und überlagert erst dann. Das ist richtig, weil die
+größten Verschiebungen der beiden Decken nicht gleichzeitig auftreten.
+Der Nachweis:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>⋅</mo><mi>ν</mi></mrow><mi>h</mi></mfrac><mo>=</mo><mfrac><mrow><mn>13</mn><mo>,</mo><mn>307</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><mn>3000</mn></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>00222</mn><mo>≤</mo><mn>0</mn><mo>,</mo><mn>005</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{d_r\cdot\nu}{h} = \frac{13{,}307\cdot 0{,}5}{3000} = 0{,}00222 \le 0{,}005 .
+</annotation></semantics></math></p>
+<p><strong>Beiwert θ</strong> (EN 1998-1, Gl. 4.4) je Geschoss:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><mo>⋅</mo><msub><mi>d</mi><mi>r</mi></msub></mrow><mrow><msub><mi>V</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><mo>⋅</mo><mi>h</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>θ</mi><mrow><mi>o</mi><mi>b</mi><mi>e</mi><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>100</mn><mo>⋅</mo><mn>13</mn><mo>,</mo><mn>307</mn></mrow><mrow><mn>9</mn><mo>,</mo><mn>063</mn><mo>⋅</mo><mn>3000</mn></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>049</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>θ</mi><mrow><mi>u</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>300</mn><mo>⋅</mo><mn>6</mn><mo>,</mo><mn>499</mn></mrow><mrow><mn>16</mn><mo>,</mo><mn>427</mn><mo>⋅</mo><mn>3000</mn></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>040</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\theta = \frac{P_{tot}\cdot d_r}{V_{tot}\cdot h}, \qquad
+\theta_{oben} = \frac{100\cdot 13{,}307}{9{,}063\cdot 3000} = 0{,}049, \qquad
+\theta_{unten} = \frac{300\cdot 6{,}499}{16{,}427\cdot 3000} = 0{,}040 .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">P_{tot}</annotation></semantics></math>
+ist die Gewichtskraft über dem Geschoss,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">V_{tot}</annotation></semantics></math>
+die Geschossquerkraft aus E. Beide
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+liegen unter 0,1, die Theorie II. Ordnung braucht also nicht
+berücksichtigt zu werden. Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>&lt;</mo><mi>θ</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0{,}1 &lt; \theta \le 0{,}2</annotation></semantics></math>
+würde d2beam alle Erdbebengrößen mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>θ</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\theta_{max})</annotation></semantics></math>
+vergrößern (Haken im Dialog), über 0,2 musst du die Kombination mit dem
+Lastfall E nach Theorie II. Ordnung rechnen.</p>
+<p>d2beam nimmt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">P_{tot}</annotation></semantics></math>
+aus den Massen, also 300 kN unter dem unteren Geschoss. Gemeint ist in
+der Norm die Gewichtskraft der Erdbebensituation,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>179</mn><mo>+</mo><mn>100</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo>⋅</mo><mn>100</mn><mo>=</mo><mn>309</mn></mrow><annotation encoding="application/x-tex">179 + 100 + 0{,}3\cdot 100 = 309</annotation></semantics></math>
+kN. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varphi &lt; 1</annotation></semantics></math>
+liegt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">P_{tot}</annotation></semantics></math>
+daher etwas zu niedrig; der Ausdruck weist darauf hin. Hier ändert das
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>u</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">\theta_{unten}</annotation></semantics></math>
+nur von 0,040 auf 0,041.</p>
+<p>Das <strong>Ersatzkraftverfahren</strong> gibt im selben Ausdruck
+eine eigene Tabelle aus. Weil es die ganze Masse in der Grundeigenform
+ansetzt, sind die Verschiebungen größer
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><mn>26</mn><mo>,</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">d_s = 26{,}18</annotation></semantics></math>
+mm oben,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>o</mi><mi>b</mi><mi>e</mi><mi>n</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>061</mn></mrow><annotation encoding="application/x-tex">\theta_{oben} = 0{,}061</annotation></semantics></math>).</p>
+<h2 data-number="4.5" id="was-du-daraus-lernst-2"><span
+class="header-section-number">4.5</span> Was du daraus lernst</h2>
+<ul>
+<li>Die Verschiebungen aus dem Bemessungsspektrum sind
+<strong>nicht</strong> die wirklichen: Erst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><msub><mi>q</mi><mi>d</mi></msub><mo>⋅</mo><msub><mi>d</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">d_s = q_d\cdot d_e</annotation></semantics></math>
+geht in die Nachweise.</li>
+<li>Die Stockwerksverschiebung ist beim multimodalen Verfahren
+<strong>nicht</strong> die Differenz der überlagerten
+Verschiebungen.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+zeigt, ob die Normalkraft das Tragwerk im Beben merklich weicher macht.
+Bei schlanken, hoch belasteten Stützen kommt man schnell über 0,1.</li>
+</ul>
+<h1 data-number="5" id="wie-geht-es-weiter"><span
+class="header-section-number">5</span> Wie geht es weiter?</h1>
+<ul>
+<li><strong>Vertikalkomponente:</strong> Bei weit gespannten oder lang
+auskragenden Bauteilen verlangt EN 1998-1, 4.3.3.5.2, auch das vertikale
+Spektrum. Der Haken <strong>Vertikalkomponente (z)</strong> im
+multimodalen Verfahren rechnet es mit und kombiniert die Richtungen nach
+Gl. 4.20 bis 4.22.</li>
+<li><strong>Theorie II. Ordnung und nichtlineares Material:</strong> Die
+Kombinationen mit Lastfall E rechnen so, wie im Register Haupt
+eingestellt. Der Grundzustand des multimodalen Verfahrens ist dann das
+Ergebnis der Kombination nach Theorie II. Ordnung bzw. nichtlinear;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+bleibt linear.</li>
+<li><strong>Bauablauf:</strong> Mit Bauzuständen rechnen Eigenwerte und
+Antwortspektrum am System am Ende des Bauablaufs; der Grundzustand kann
+das Ende einer Bauphase sein (Tutorial Bauzustände, Theorie-Handbuch
+Kapitel 17 und 21).</li>
+<li><strong>Andere Normen:</strong> Im Dialog gibt es auch DIN
+4149:2005, DIN EN 1998-1/NA:2023-11 (mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">S_{aP,R}</annotation></semantics></math>
+vom GFZ), die empfohlenen Werte der EN 1998-1 und eine freie
+Wertetabelle.</li>
+</ul>
+</body>
+</html>

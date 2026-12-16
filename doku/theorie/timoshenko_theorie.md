@@ -4173,9 +4173,10 @@ Haben sich die Ersatzkräfte geändert (bei der ersten Rechnung immer), schreibt
 rechnet von selbst ein zweites Mal, damit die Statik die neuen Kräfte enthält. Die Berechnungsart „dynamisch“ bleibt
 für den Zeitverlauf (Kapitel 16); dort gibt es kein Antwortspektrum.
 
-Beide Verfahren wirken in **$x$-Richtung**, also horizontal in der Ebene des Tragwerks. Das vertikale Spektrum wird nur
-angezeigt. Grundlage sind die Eigenformen aus Kapitel 13; die Massen setzen sich aus der Wichte der Querschnitte,
-den Knotenmassen und den Massen aus Lasten zusammen (Abschnitt 13.5).
+Beide Verfahren wirken in **$x$-Richtung**, also horizontal in der Ebene des Tragwerks. Das multimodale Verfahren kann
+auf Wunsch zusätzlich die **Vertikalkomponente** in $z$ rechnen und die Richtungen kombinieren (Abschnitt
+„Vertikalkomponente und Kombination der Richtungen“). Grundlage sind die Eigenformen aus Kapitel 13; die Massen
+setzen sich aus der Wichte der Querschnitte, den Knotenmassen und den Massen aus Lasten zusammen (Abschnitt 13.5).
 
 ## Das Bemessungsspektrum
 
@@ -4456,9 +4457,17 @@ $$
 
 Für die Erdbebensituation ist der Grundzustand die quasi-ständige Kombination $\sum G_{k,j} + \sum\psi_{2,i}\cdot Q_{k,i}$
 (EN 1990, Gl. 6.12b ohne $A_{Ed}$), die du als Kombination anlegst. Überlagern lassen sich $E_{stat}$ und $E$ nur,
-wenn die Statik linear nach Theorie I. Ordnung rechnet. Bei Theorie II. Ordnung oder nichtlinearen
-Materialeigenschaften rechnet d2beam ohne Grundzustand (mit Hinweis) und gibt nur $\pm E$ aus; die Erdbebensituation
-rechnest du dann mit dem Lastfall E in einer Kombination.
+wenn die Statik linear nach Theorie I. Ordnung rechnet; streng genommen gilt das Superpositionsprinzip nur dann.
+Bei **Theorie II. Ordnung** oder **nichtlinearen Materialeigenschaften** ist der Grundzustand das Ergebnis einer
+Kombination (bzw. mit Bauablauf das Ende einer Bauphase) so, wie d2beam sie nach Theorie II. Ordnung bzw. nichtlinear
+gerechnet hat; ein einzelner Lastfall geht dann nicht, weil d2beam in diesem Fall nur Kombinationen rechnet. $E$
+bleibt linear nach Theorie I. Ordnung, denn die Eigenformen sind die des linearen Systems. max/min = Grundzustand
+$\pm E$ ist deshalb eine Näherung, auf die d2beam im Ausdruck hinweist: Die Verformung des Grundzustands und die
+Normalkräfte (P-$\Delta$) wirken nicht auf $E$ zurück. Den P-$\Delta$-Effekt für $E$ erfasst die Norm über den
+Beiwert $\theta$ (EN 1998-1, 4.4.2.2, Abschnitt „Verschiebungen und Stockwerksverschiebung“). Beispiel: Eine 4 m hohe
+Kragstütze ($EI = 48\,000$ kNm²) mit $P_x = 10$ kN und $P_z = 500$ kN am Kopf hat nach Theorie II. Ordnung das
+Fußmoment $10\cdot\tan(4\varepsilon)/\varepsilon = 42{,}38$ kNm statt 40 kNm; dieser Wert ist der Grundzustand, $E$
+kommt unverändert dazu (App-Tests `t54o`, nichtlinear `t54p`).
 
 Mit **Bauablauf** (Kapitel 17) ist der Grundzustand das Ergebnis einer Kombination oder das Ende einer Bauphase, so
 wie die Kette es gerechnet hat, also mit allen Systemwechseln (z. B. Riegel erst gelenkig, dann biegesteif). Ein
@@ -4734,7 +4743,9 @@ die Normalkraft der Stütze $0{,}3\cdot 8{,}915 + 22{,}414 = 25{,}088$ kN. Nachg
   selbst bilden.
 - Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen Modell gibt es nur den pauschalen Zuschlag nach
   NA.D.4(1).
-- Theorie II. Ordnung geht nur über den Lastfall E in einer Kombination; den Beiwert $\theta$ (EN 1998-1, 4.4.2.2)
+- $E$ des multimodalen Verfahrens ist immer linear nach Theorie I. Ordnung, auch wenn der Grundzustand nach
+  Theorie II. Ordnung gerechnet ist. Den Lastfall E des Ersatzkraftverfahrens rechnet d2beam in Kombinationen so wie
+  im Register Haupt eingestellt, also auch nach Theorie II. Ordnung. Den Beiwert $\theta$ (EN 1998-1, 4.4.2.2)
   rechnet d2beam je Geschoss aus und bringt bei $0{,}1 < \theta \le 0{,}2$ den Faktor $1/(1-\theta_{max})$ an, für
   alle Geschosse derselbe. Nichtlineare statische Verfahren (Pushover) sind nicht eingebaut; für nichtlineares
   Verhalten bleibt der Zeitverlauf (Kapitel 16).

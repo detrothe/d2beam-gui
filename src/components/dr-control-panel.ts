@@ -354,13 +354,13 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_huellkurve_eigenform" @sl-change="${this._checkbox_huellkurve_eigenform}"></sl-checkbox>
             </div>
 
-            <div class="item1 zeile_dynamik" title="${msg('Zeitverlauf mit Bodenverschiebung aus der Aufzeichnung: System um u_g(t) verschoben zeichnen')}">${msg('Bewegung absolut')}</div>
-            <div class="zeile_dynamik">
+            <div class="item1 zeile_dynamik nur_zv" title="${msg('Zeitverlauf mit Bodenverschiebung aus der Aufzeichnung: System um u_g(t) verschoben zeichnen')}">${msg('Bewegung absolut')}</div>
+            <div class="zeile_dynamik nur_zv">
                <sl-checkbox id="id_zv_absolut" @sl-change="${this._checkbox_zv_absolut}"></sl-checkbox>
             </div>
 
-            <div class="item1 zeile_dynamik" title="${msg('Zeitverlauf: größte und kleinste Schnittgröße über die ganze Zeit (Hüllkurven) als Linien zur Zustandslinie')}">${msg('max/min-Linien')}</div>
-            <div class="zeile_dynamik">
+            <div class="item1 zeile_dynamik nur_zv" title="${msg('Zeitverlauf: größte und kleinste Schnittgröße über die ganze Zeit (Hüllkurven) als Linien zur Zustandslinie')}">${msg('max/min-Linien')}</div>
+            <div class="zeile_dynamik nur_zv">
                <sl-checkbox id="id_zv_huellkurven" @sl-change="${this._checkbox_zv_huellkurven}"></sl-checkbox>
             </div>
 
@@ -480,11 +480,9 @@ export class drControlPanel extends LitElement {
         if (elall) {
             for (let el of elall) {
                 //console.log(el);
-                if (this.show_dynamik) {
-                    (el as HTMLElement).style.display = 'none';
-                } else {
-                    (el as HTMLElement).style.display = 'block';
-                }
+                // Zeilen nur für den Zeitverlauf (Klasse nur_zv) bei Eigenwerten und „statisch + Erdbeben“ nicht zeigen
+                const zeigen = !this.show_dynamik && (stadyn === 1 || !el.classList.contains('nur_zv'));
+                (el as HTMLElement).style.display = zeigen ? 'block' : 'none';
             }
             this.show_dynamik = !this.show_dynamik;
         }

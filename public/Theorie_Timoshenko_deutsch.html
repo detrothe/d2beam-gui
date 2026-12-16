@@ -8920,10 +8920,13 @@ Mal, damit die Statik die neuen Kräfte enthält. Die Berechnungsart
 Antwortspektrum.</p>
 <p>Beide Verfahren wirken in
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-Richtung</strong>,
-also horizontal in der Ebene des Tragwerks. Das vertikale Spektrum wird
-nur angezeigt. Grundlage sind die Eigenformen aus Kapitel 13; die Massen
-setzen sich aus der Wichte der Querschnitte, den Knotenmassen und den
-Massen aus Lasten zusammen (Abschnitt 13.5).</p>
+also horizontal in der Ebene des Tragwerks. Das multimodale Verfahren
+kann auf Wunsch zusätzlich die <strong>Vertikalkomponente</strong> in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+rechnen und die Richtungen kombinieren (Abschnitt „Vertikalkomponente
+und Kombination der Richtungen“). Grundlage sind die Eigenformen aus
+Kapitel 13; die Massen setzen sich aus der Wichte der Querschnitte, den
+Knotenmassen und den Massen aus Lasten zusammen (Abschnitt 13.5).</p>
 <h2 data-number="21.2" id="das-bemessungsspektrum"><span class="header-section-number">21.2</span> Das Bemessungsspektrum</h2>
 <p>Alle Normspektren in d2beam haben dieselbe Form aus vier Ästen (EN
 1998-1, Gl. 3.13 bis 3.16):</p>
@@ -9471,12 +9474,42 @@ die du als Kombination anlegst. Überlagern lassen sich
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">E_{stat}</annotation></semantics></math>
 und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
-nur, wenn die Statik linear nach Theorie I. Ordnung rechnet. Bei Theorie
-II. Ordnung oder nichtlinearen Materialeigenschaften rechnet d2beam ohne
-Grundzustand (mit Hinweis) und gibt nur
+nur, wenn die Statik linear nach Theorie I. Ordnung rechnet; streng
+genommen gilt das Superpositionsprinzip nur dann. Bei <strong>Theorie
+II. Ordnung</strong> oder <strong>nichtlinearen
+Materialeigenschaften</strong> ist der Grundzustand das Ergebnis einer
+Kombination (bzw. mit Bauablauf das Ende einer Bauphase) so, wie d2beam
+sie nach Theorie II. Ordnung bzw. nichtlinear gerechnet hat; ein
+einzelner Lastfall geht dann nicht, weil d2beam in diesem Fall nur
+Kombinationen rechnet.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+bleibt linear nach Theorie I. Ordnung, denn die Eigenformen sind die des
+linearen Systems. max/min = Grundzustand
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">\pm E</annotation></semantics></math>
-aus; die Erdbebensituation rechnest du dann mit dem Lastfall E in einer
-Kombination.</p>
+ist deshalb eine Näherung, auf die d2beam im Ausdruck hinweist: Die
+Verformung des Grundzustands und die Normalkräfte
+(P-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>)
+wirken nicht auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+zurück. Den
+P-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>-Effekt
+für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+erfasst die Norm über den Beiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+(EN 1998-1, 4.4.2.2, Abschnitt „Verschiebungen und
+Stockwerksverschiebung“). Beispiel: Eine 4 m hohe Kragstütze
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI = 48\,000</annotation></semantics></math>
+kNm²) mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>x</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">P_x = 10</annotation></semantics></math>
+kN und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>z</mi></msub><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">P_z = 500</annotation></semantics></math>
+kN am Kopf hat nach Theorie II. Ordnung das Fußmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>⋅</mo><mi>tan</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mi>ε</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>ε</mi><mo>=</mo><mn>42</mn><mo>,</mo><mn>38</mn></mrow><annotation encoding="application/x-tex">10\cdot\tan(4\varepsilon)/\varepsilon = 42{,}38</annotation></semantics></math>
+kNm statt 40 kNm; dieser Wert ist der Grundzustand,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+kommt unverändert dazu (App-Tests <code>t54o</code>, nichtlinear
+<code>t54p</code>).</p>
 <p>Mit <strong>Bauablauf</strong> (Kapitel 17) ist der Grundzustand das
 Ergebnis einer Kombination oder das Ende einer Bauphase, so wie die
 Kette es gerechnet hat, also mit allen Systemwechseln (z. B. Riegel erst
@@ -10296,8 +10329,12 @@ Stockwerke. Sie wirkt im ganzen Modell, ein Teilmodell nach EN 1998-1,
 4.3.3.5.2(2) musst du selbst bilden.</li>
 <li>Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen
 Modell gibt es nur den pauschalen Zuschlag nach NA.D.4(1).</li>
-<li>Theorie II. Ordnung geht nur über den Lastfall E in einer
-Kombination; den Beiwert
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+des multimodalen Verfahrens ist immer linear nach Theorie I. Ordnung,
+auch wenn der Grundzustand nach Theorie II. Ordnung gerechnet ist. Den
+Lastfall E des Ersatzkraftverfahrens rechnet d2beam in Kombinationen so
+wie im Register Haupt eingestellt, also auch nach Theorie II. Ordnung.
+Den Beiwert
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
 (EN 1998-1, 4.4.2.2) rechnet d2beam je Geschoss aus und bringt bei
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>&lt;</mo><mi>θ</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0{,}1 &lt; \theta \le 0{,}2</annotation></semantics></math>

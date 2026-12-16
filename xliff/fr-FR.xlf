@@ -6160,10 +6160,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Antwortspektrum (multimodal)</source>
   <target>Spectre de réponse (multimodal)</target>
 </trans-unit>
-<trans-unit id="sf8665e6acdd634fd">
-  <source>Antwortspektrum: einen Grundzustand gibt es nur bei Theorie I. Ordnung mit linearen Materialeigenschaften, gerechnet ohne Grundzustand</source>
-  <target>Spectre de réponse : un état de base n’existe qu’en théorie du premier ordre avec des propriétés de matériau linéaires ; calculé sans état de base</target>
-</trans-unit>
 <trans-unit id="s28143888da0192e8">
   <source>Den Lastfall E legt das Programm beim Schließen mit „ok“ an (Kategorie AE, ohne Masse); seine Lasten werden bei jeder Rechnung ersetzt und in derselben Rechnung statisch mitgerechnet. Die Kombination für die Erdbebensituation (EC 0, 6.12) legst du selbst an.</source>
   <target>Le programme crée le cas de charge E à la fermeture avec « ok » (catégorie AE, sans masse) ; ses charges sont remplacées à chaque calcul et prises en compte dans le calcul statique du même calcul. La combinaison pour la situation sismique (EC 0, 6.12), c’est toi qui la crées.</target>
@@ -6191,10 +6187,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s379c4d58c951e38e">
   <source>(statisch, über den Bauablauf)</source>
   <target>(statique, via le phasage)</target>
-</trans-unit>
-<trans-unit id="s1443fa221e0722e1">
-  <source>Antwortspektrum: mit Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand</source>
-  <target>Spectre de réponse : avec phasage, l'état de base est une combinaison ou la fin d'une phase de construction, pas un cas de charge ; calculé sans état de base</target>
 </trans-unit>
 <trans-unit id="sb64ce4322b505772">
   <source>Lastfall steht schon im Bauablauf</source>
@@ -6582,6 +6574,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 </trans-unit>
 <trans-unit id="sc2f04289fdcf4d8b">
   <source>aus z allein</source><target>de z seul</target>
+</trans-unit>
+<trans-unit id="s04123eebe8ec1efb">
+  <source>Antwortspektrum: bei Theorie II. Ordnung, nichtlinearen Materialeigenschaften oder Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand</source>
+  <target>Spectre de réponse : en théorie du second ordre, avec des propriétés de matériau non linéaires ou un phasage de construction, l'état initial est une combinaison ou la fin d'une phase de construction, pas un cas de charge ; calculé sans état initial</target>
+</trans-unit>
+<trans-unit id="s36b26f042cef0302">
+  <source>Antwortspektrum: Grundzustand nach Theorie II. Ordnung bzw. nichtlinear, E linear nach Theorie I. Ordnung; max/min = Grundzustand ± E ist eine Näherung (P-Δ für E über den Beiwert θ, EN 1998-1, 4.4.2.2)</source>
+  <target>Spectre de réponse : état initial selon la théorie du second ordre ou non linéaire, E linéaire selon la théorie du premier ordre ; max/min = état initial ± E est une approximation (P-Δ pour E via le coefficient θ, EN 1998-1, 4.4.2.2)</target>
 </trans-unit>
 </body>
 </file>

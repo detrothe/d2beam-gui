@@ -4259,7 +4259,7 @@ async function erdbeben_vorab_rechnen(stiff: number[][]): Promise<string | null>
 async function erdbeben_nachlauf(newDiv: HTMLDivElement, meldung: string) {
     //-----------------------------------------------------------------------------------------------------------
     // Berechnungsart „statisch + Erdbeben“, nach der Statik: Ausgabe der Eigenwerte, des Ersatzkraftverfahrens
-    // und des multimodalen Verfahrens mit dem Grundzustand (nur bei Th. I. O. linear)
+    // und des multimodalen Verfahrens mit dem Grundzustand (bei Th. II. O. bzw. nichtlinear aus der Kette)
     if (erdbeben_endsystem_text) write(erdbeben_endsystem_text)
     dyn_ausgabe(newDiv)
 
@@ -4275,17 +4275,18 @@ async function erdbeben_nachlauf(newDiv: HTMLDivElement, meldung: string) {
         const art = am.modal_grund_art
         const anzahl = art === 'lastfall' ? nlastfaelle : art === 'bauablauf' ? nbau_r : nkombinationen - nbau_r
         const name = zv_ausgang_name(art, am.modal_grund_nr)
-        // Bauablauf bzw. Kriechen ohne „nichtlinear“: die Kombinationen laufen über die Kette (bauphasen_erzwungen),
-        // gerechnet wird aber linear; der Grundzustand ist dann das Ergebnis der Kombination bzw. Bauphase selbst
-        const kette = bauphasen_erzwungen && THIIO_flag === 0
+        // Th. II. O., nichtlinear sowie Bauablauf bzw. Kriechen (bauphasen_erzwungen setzt matprop_flag): die
+        // Kombinationen laufen über die Kette, es gibt nur Ergebnisse je Kombination bzw. Bauphase; der Grundzustand
+        // ist dann das Ergebnis der Kombination bzw. Bauphase selbst. E bleibt linear nach Th. I. O.
+        const kette = THIIO_flag !== 0 || matprop_flag !== 0
         if (!(am.modal_grund_nr >= 1 && am.modal_grund_nr <= anzahl)) {
             write(msg(str`Antwortspektrum: den Grundzustand ${name} gibt es nicht, gerechnet ohne Grundzustand`))
         } else if (kette && art === 'lastfall') {
-            write(msg('Antwortspektrum: mit Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand'))
+            write(msg('Antwortspektrum: bei Theorie II. Ordnung, nichtlinearen Materialeigenschaften oder Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand'))
         } else if (kette) {
             as_statik = grundzustand_kette(art === 'bauablauf' ? am.modal_grund_nr : nbau_r + am.modal_grund_nr, name)
-        } else if (THIIO_flag !== 0 || matprop_flag !== 0) {
-            write(msg('Antwortspektrum: einen Grundzustand gibt es nur bei Theorie I. Ordnung mit linearen Materialeigenschaften, gerechnet ohne Grundzustand'))
+            if (THIIO_flag !== 0 || !bauphasen_erzwungen)
+                write(msg('Antwortspektrum: Grundzustand nach Theorie II. Ordnung bzw. nichtlinear, E linear nach Theorie I. Ordnung; max/min = Grundzustand ± E ist eine Näherung (P-Δ für E über den Beiwert θ, EN 1998-1, 4.4.2.2)'))
         } else {
             as_statik = zv_ausgangszustand(false, art, am.modal_grund_nr)
         }

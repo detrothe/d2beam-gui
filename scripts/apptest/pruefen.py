@@ -2278,16 +2278,16 @@ for _m, _text, _soll, _tol, _f in (
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
 # t54n: Berechnungsart „statisch + Erdbeben“ mit Th. II. O., Handrechnung in modelle.py
-_GZ = 'einen Grundzustand gibt es nur bei Theorie I. Ordnung'
+_GZ = 'Grundzustand nach Theorie II. Ordnung bzw. nichtlinear, E linear'
 for _m, _text, _soll, _tol, _f in (
         ('t54n_erdbeben_statisch_th2', 'Lastfall E angelegt (leerer Lastfall 2 bleibt): Px [kN]', 15.0, 1e-5, lambda z: lfe(z, 'LFE1K', '1', '2')),
         ('t54n_erdbeben_statisch_th2', 'Kombination 1 = LF 1 + E nach Th. II. O.: M_Fuß [kNm]', -63.572, 0.011,
          lambda z: wert(z[z.index('=====STATISCH====='):], 'Lagerreaktionen', '1', 3)),
         ('t54n_erdbeben_statisch_th2', 'Kombination 1: Ax\' = −F_b [kN]', 15.0, 0.006,
          lambda z: abs(wert(z[z.index('=====STATISCH====='):], 'Lagerreaktionen', '1', 1))),
-        ('t54n_erdbeben_statisch_th2', 'Hinweis: Grundzustand nur Th. I. O. linear', 1.0, 0.0, lambda z: float(any(_GZ in r for r in z))),
-        ('t54n_erdbeben_statisch_th2', 'multimodal ohne Grundzustand, Ma = 15 · 4 [kNm]', 60.0, 1e-5,
-         lambda z: mm(z, 'MMS', '1', 2) if 'MMSTATIK\t-' in z else float('nan')),
+        ('t54n_erdbeben_statisch_th2', 'Grundzustand K1 nach Th. II. O. (seit V3.7.23, Hinweis Näherung)', 1.0, 0.0,
+         lambda z: float('MMSTATIK\tKombination 1' in z and any(_GZ in r for r in z))),
+        ('t54n_erdbeben_statisch_th2', 'multimodal E: Ma = 15 · 4 [kNm]', 60.0, 1e-5, lambda z: mm(z, 'MMS', '1', 2)),
         ('t54n_erdbeben_statisch_th2', 'zweite Rechnung: „enthält schon“', 1.0, 0.0, lambda z: float('LFE2MELDUNG\t1' in z))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
@@ -2315,6 +2315,16 @@ def mmh(zeilen, stab, x, was):
             return (mx + mn) / 2 if was == 'stat' else (mx - mn) / 2
     return float('nan')
 
+
+# t54o/p: Grundzustand bei Th. II. O. bzw. nichtlinear (Handrechnung in modelle.py)
+for _m, _stat in (('t54o_grundzustand_th2', -42.38109), ('t54p_grundzustand_nichtlinear', -40.0)):
+    for _text, _soll, _tol, _f in (
+            ('Grundzustand Kombination 1', 1.0, 0.0, lambda z: float('MMSTATIK\tKombination 1' in z)),
+            ('Hinweis Näherung (E linear)', 1.0, 0.0, lambda z: float(any(_GZ in r for r in z))),
+            ('E: M_Fuß = 15 · 4 [kNm]', 60.0, 1e-5, lambda z: mm(z, 'MMS', '1', 2)),
+            ('Hüllkurve: (max+min)/2 = stat M_Fuß [kNm]', _stat, 0.02, lambda z: mmh(z, '1', 0.0, 'stat')),
+            ('Hüllkurve: (max−min)/2 = E(M_Fuß) [kNm]', 60.0, 1e-4, lambda z: mmh(z, '1', 0.0, 'E'))):
+        PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
 _MG, _MH, _MI, _MJ = 't54g_multimodal_cqc', 't54h_multimodal_srss_kombination', 't54i_multimodal_eine_eigenform', 't54j_multimodal_srss_hinweis'
 for _m, _text, _soll, _tol, _f in (

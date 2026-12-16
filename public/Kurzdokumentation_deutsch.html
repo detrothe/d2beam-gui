@@ -87,7 +87,7 @@
 			<br>
 			<a href="#vorzeichen">Koordinatensystem und Vorzeichen</a>
 			<br>
-			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf</a>
+			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum</a>
 			<br>
 			<a href="#hinweiseApp">Hinweise zur Bedienung der App</a>
 			<br>
@@ -122,6 +122,11 @@
 				– vier Beispiele vom Fertigteil-Zweifeldträger bis zum Kriechen nach EC 2
 				(öffnet in einem neuen Fenster, auch als <a href="Tutorial_Bauzustaende_deutsch.pdf" target="_blank">PDF</a>)
 			</p>
+			<p>
+				<a href="Tutorial_Antwortspektrum_deutsch.html" target="_blank"><b>Tutorial: Erdbeben mit dem Antwortspektrum</b></a>
+				– Ersatzkraftverfahren, multimodales Verfahren und Verschiebungen nach EC 8 an einer Kragstütze
+				(öffnet in einem neuen Fenster, auch als <a href="Tutorial_Antwortspektrum_deutsch.pdf" target="_blank">PDF</a>)
+			</p>
 			<h1 id="uebersicht">
 				<a href="#">Übersicht</a>
 			</h1>
@@ -134,6 +139,7 @@
 				werden. Bei dynamischen Berechnungen
 				werden Eigenwerte und Eigenformen bestimmt und auf Wunsch ein Zeitverlauf
 				(Bodenbeschleunigung, Kraftanregung, Ausschwingen) gerechnet, auch mit nichtlinearen Federn.
+				Für Erdbeben nach EC 8 gibt es das Antwortspektrumverfahren (Ersatzkraftverfahren und multimodal).
 				Das Stabelement mit Namen d2beam (Typ 0) kann Schubverformungen nach der
 				Theorie von Timoshenko berücksichtigen.
 				Der Fachwerkstab ist ein klassisches 2-knotiges Element.
@@ -482,12 +488,12 @@
 				class="bild" width="175">
 			<p style="text-align: center;">Lagerfedern gedreht</p>
 			<h1 id="erweitert">
-				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf</a>
+				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum</a>
 			</h1>
 			<p>
 				Die Rechenverfahren hinter diesen Funktionen erklärt das
 				<a href="Theorie_Timoshenko_deutsch.html" target="_blank">Theorie-Handbuch</a>
-				(Kapitel 15 und 16).
+				(Kapitel 14 bis 21).
 			</p>
 
 			<h2 id="federn">
@@ -639,6 +645,46 @@
 			<p>
 				Zwischen den Knoten verlaufen die dynamischen Schnittgrößen linear. Für genauere Verläufe teilst du
 				die Stäbe in mehrere Elemente.
+			</p>
+
+			<h2 id="antwortspektrum">
+				<a href="#">Antwortspektrum (Erdbeben nach EC 8)</a>
+			</h2>
+			<p>
+				Mit der Berechnungsart <i>statisch + Erdbeben</i> im Tab Haupt rechnet d2beam zuerst die Eigenwerte,
+				dann das Antwortspektrum und zuletzt die Statik aller Lastfälle und Kombinationen. Im Tab Dynamik
+				stellst du die Anzahl der Eigenwerte ein und öffnest den Dialog „Antwortspektrum bearbeiten“:
+			</p>
+			<ul>
+				<li>
+					<b>Spektrum:</b> DIN EN 1998-1/NA:2011-01 (Erdbebenzone, Untergrund), DIN EN 1998-1/NA:2023-11
+					(Spektralwerte vom GFZ, per Einfügen), DIN 4149:2005, die Empfehlung der EN 1998-1 oder eine freie
+					Wertetabelle; dazu Bedeutungsbeiwert γ<sub>I</sub> und Verhaltensbeiwert q.
+				</li>
+				<li>
+					<b>Ersatzkraftverfahren in x</b> (EN 1998-1, 4.3.3.2): Die Kräfte F<sub>i</sub> stehen in einem
+					eigenen Lastfall E, den das Programm anlegt und bei jeder Rechnung neu füllt. Die Kombinationen für
+					die Erdbebensituation (mit +E und −E) legst du selbst an.
+				</li>
+				<li>
+					<b>Multimodales Verfahren</b> (EN 1998-1, 4.3.3.3): alle gerechneten Eigenformen mit SRSS oder
+					CQC überlagert, auf Wunsch mit der Vertikalkomponente. Ausgegeben werden E je Größe und
+					max/min = Grundzustand ± E; der Grundzustand ist ein Lastfall, eine Kombination oder das Ende
+					einer Bauphase.
+				</li>
+				<li>
+					<b>Verschiebungen:</b> d<sub>s</sub> = q<sub>d</sub> · d<sub>e</sub>, die Stockwerksverschiebung
+					d<sub>r</sub> mit dem Nachweis d<sub>r</sub> · ν ≤ α · h und der Beiwert θ je Geschoss für die
+					Theorie II. Ordnung (bei 0,1 &lt; θ ≤ 0,2 werden die Erdbebengrößen mit 1/(1 − θ) vergrößert).
+				</li>
+			</ul>
+			<p>
+				Die Massen kommen aus den Knotenmassen, der Wichte der Querschnitte und aus den Lasten: In der
+				Lastfalltabelle (Tab Kombinationen) bekommt jeder Lastfall eine Kategorie nach EC 0, die ψ-Werte, den
+				Haken „Masse“ und φ; veränderliche Lasten zählen mit ψ<sub>E</sub> = φ · ψ<sub>2</sub>. Im Tab
+				Ergebnisse zeigt „Antwortspektrum (multimodal)“ die Hüllkurven, die Tabellen stehen im Tab Ausdruck
+				und im PDF. Ein durchgerechnetes Beispiel mit Handrechnung steht im
+				<a href="Tutorial_Antwortspektrum_deutsch.html" target="_blank">Tutorial Antwortspektrum</a>.
 			</p>
 			<br>
 			<p>

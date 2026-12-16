@@ -1859,6 +1859,19 @@ m.d["antwortspektrum"] = as_modal("DIN4149", DIN_Z3_CS, {"aktiv": True, "lf": 2}
 m.d["apptest"] = {"lastfall_e": True, "multimodal": True}
 m.save("t54n_erdbeben_statisch_th2.d2beam")
 
+# t54o/p: Grundzustand des multimodalen Verfahrens bei Th. II. O. bzw. nichtlinearen Materialeigenschaften (V3.7.23).
+#   Kragstütze wie t54n (4 m, EI = 48000, 10 t am Kopf), LF 1 = 500 kN Druck + 10 kN horizontal am Kopf, K1 = LF 1.
+#   E aus einer Eigenform linear: M_Fuß = F_b · 4 = 60 kNm (wie t54n). Grundzustand K1:
+#   t54o Th. II. O.: M_Fuß = 10 · tan(4 ε)/ε = 42,38109 kNm (ε = √(500/48000)); t54p Th. I. O. nichtlinear: 40 kNm.
+for _name, _th2, _nl in (("t54o_grundzustand_th2", True, False), ("t54p_grundzustand_nichtlinear", False, True)):
+    m = M(_name[:4], th2=_th2, nlf=1, kombis=[["K1", "1"]]); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+    if _nl: m.d["matprop_flag"] = "1"
+    a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
+    m.knotenlast(b, 1, 10.0, 500.0)
+    m.d["antwortspektrum"] = as_modal("DIN4149", DIN_Z3_CS, grund_art="kombination", grund_nr=1)
+    m.d["apptest"] = {"multimodal": True}
+    m.save(_name + ".d2beam")
+
 # t55a: „statisch + Erdbeben“ mit Bauablauf und Umhüllender ±E (Entwurf). Rahmen A(0,0)-B(0,-4)-C(6,-4)-D(6,0),
 #   Füße eingespannt, alle EI = 48000. Riegel mit Gelenken an beiden Enden, B1: G1 = 20 kN/m auf den Riegel als
 #   Einfeldträger, B2: Gelenke geschlossen, G2 = 10 kN/m. Massen aus G1 + G2 (18 t). DIN 4149 Zone 1, A-R, q = 1.
