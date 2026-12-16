@@ -82,8 +82,6 @@ function set_font_size() {
     if (shadow) {
         const el = shadow.getElementById("id_fontsize") as HTMLInputElement;
         my_fontsize = el.value
-        console.log("my_fontsize", my_fontsize)
-        document.body.style.fontSize = my_fontsize
         set_font_size_root(my_fontsize);
 
         let elements: any
@@ -421,10 +419,6 @@ export function readLocalStorage() {
             if (el.value !== default_fontsize) {
                 el.value = default_fontsize
                 my_fontsize = default_fontsize
-                document.body.style.fontSize = my_fontsize
-                // set css variable
-                const root = shadow.querySelector(':root') as HTMLElement;
-                root?.style.setProperty('size-size', my_fontsize);
                 set_font_size_root(my_fontsize);
             }
         } else {
@@ -435,24 +429,24 @@ export function readLocalStorage() {
                 let size = '0.625em'    // 10
                 el.value = size
                 my_fontsize = size
-                document.body.style.fontSize = size
+                set_font_size_root(size)
             }
             else if (width < 420) {
                 let size = '0.7em'    // 11
                 el.value = size
                 my_fontsize = size
-                document.body.style.fontSize = size
+                set_font_size_root(size)
             } else if (width < 450) {
                 let size = '0.75em'    // 12
                 el.value = size
                 my_fontsize = size
-                document.body.style.fontSize = size
+                set_font_size_root(size)
             }
             else if (width < 535) {
                 let size = '0.875em'  // 14
                 el.value = size
                 my_fontsize = size
-                document.body.style.fontSize = size
+                set_font_size_root(size)
             }
         }
 
@@ -579,12 +573,10 @@ function get_font_size_root() {
 
 // Create a function for setting a variable value
 function set_font_size_root(em: string) {
-    // Get the root element
-    let r = document.querySelector(':root');
-    //@ts-ignore
-    r.style.setProperty('--fsize', em);
-    //@ts-ignore
-    //r.style.setProperty('--sl-line-height-normal', '14px');
+    // Schriftgröße nur an der Wurzel setzen: :root { font-size: var(--fsize) } (global.css), damit skalieren
+    // alle rem-Angaben (auch Shoelace) und alles, was erbt, in allen Shadow-DOMs gleich. Nicht zusätzlich
+    // am body setzen, sonst wirkt der Faktor bei geerbten Größen zweimal (0,75em → 9 statt 12 px).
+    document.documentElement.style.setProperty('--fsize', em);
 }
 
 

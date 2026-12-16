@@ -206,7 +206,7 @@ export class drRechteckQuerSchnitt extends LitElement {
 
    static get styles() {
       return css`
-         :host { color-scheme: light dark; --sl-button-font-size-medium: 1rem; }
+         :host { color-scheme: light dark; }
 
          input,
          label {

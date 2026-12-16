@@ -36,7 +36,7 @@ export class drMyDrawer extends LitElement {
       }
 
       button {
-         font-size: 0.875rem;
+         font-size: 1rem;
          border: 0;
          border-radius: 4px;
          padding: 0.4rem;

@@ -51,7 +51,6 @@ export class drFederkennlinien extends LitElement {
 
    static get styles() {
       return [global_css, css`
-         :host { --sl-button-font-size-medium: 1rem; }   /* Knöpfe in Schriftgröße 1rem wie der übrige Text */
          input,
          select {
             font-size: 1rem;

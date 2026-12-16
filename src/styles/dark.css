@@ -415,7 +415,7 @@
 
   /* Buttons */
   --sl-button-font-size-small: var(--sl-font-size-x-small);
-  --sl-button-font-size-medium: var(--sl-font-size-small);
+  --sl-button-font-size-medium: var(--sl-font-size-medium);   /* d2beam: Knöpfe wie der Text 1rem */
   --sl-button-font-size-large: var(--sl-font-size-medium);
 
   /* Inputs */

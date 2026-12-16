@@ -32,7 +32,7 @@ export class LocalePicker extends LitElement {
          @media (prefers-color-scheme: dark) {
             select {
                 /* height: 2rem; */
-                font-size: 0.875rem;
+                font-size: 1rem;
                 border-radius: 4px;
                 border-width: 1px;
                 padding: 0.4rem;
@@ -44,7 +44,7 @@ export class LocalePicker extends LitElement {
          @media (prefers-color-scheme: light) {
             select {
                 /* height: 2rem; */
-                font-size: 0.875rem;
+                font-size: 1rem;
                 border-radius: 4px;
                 border-width: 1px;
                 background-color: #ffffff;

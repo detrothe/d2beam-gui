@@ -196,12 +196,12 @@ export class drDialogWillkommen extends LitElement {
       .d2-start h1 {
          margin: 0;
          padding-right: 40px;
-         font-size: 28px;
+         font-size: 1.75rem;
          font-weight: 700;
       }
       .d2-start p {
          margin: 6px 0 0;
-         font-size: 15px;
+         font-size: 0.9375rem;
          color: var(--d2-muted);
       }
 
@@ -215,7 +215,7 @@ export class drDialogWillkommen extends LitElement {
          border-radius: 8px;
          background: transparent;
          color: var(--d2-muted);
-         font-size: 26px;
+         font-size: 1.625rem;
          line-height: 1;
          cursor: pointer;
       }
@@ -253,11 +253,11 @@ export class drDialogWillkommen extends LitElement {
          stroke: var(--d2-accent);
       }
       .d2-start-tile .d2-title {
-         font-size: 18px;
+         font-size: 1.125rem;
          font-weight: 700;
       }
       .d2-start-tile .d2-desc {
-         font-size: 13px;
+         font-size: 0.8125rem;
          line-height: 1.45;
          color: var(--d2-muted);
          overflow-wrap: anywhere;
@@ -280,7 +280,7 @@ export class drDialogWillkommen extends LitElement {
 
       .d2-start p.d2-start-tipp {
          margin: 0;
-         font-size: 13px;
+         font-size: 0.8125rem;
          line-height: 1.5;
       }
       .d2-inline-link {
@@ -303,7 +303,7 @@ export class drDialogWillkommen extends LitElement {
          gap: 12px;
          padding-top: 18px;
          border-top: 1px solid var(--d2-line);
-         font-size: 13px;
+         font-size: 0.8125rem;
          color: var(--d2-muted);
       }
       .d2-start-links {
@@ -320,7 +320,7 @@ export class drDialogWillkommen extends LitElement {
          border: 0;
          background: transparent;
          font: inherit;
-         font-size: 13px;
+         font-size: 0.8125rem;
          color: var(--d2-accent);
          cursor: pointer;
       }
@@ -357,7 +357,7 @@ export class drDialogWillkommen extends LitElement {
             gap: 16px;
          }
          .d2-start h1 {
-            font-size: 24px;
+            font-size: 1.5rem;
          }
          .d2-start-grid,
          .d2-start-grid.d2-drei {
@@ -369,7 +369,7 @@ export class drDialogWillkommen extends LitElement {
          .d2-start-links button,
          .d2-start-nicht-mehr {
             min-height: 44px;
-            font-size: 14px;
+            font-size: 0.875rem;
          }
       }
    `;

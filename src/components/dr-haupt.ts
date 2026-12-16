@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.7.19, 15-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.7.20, 16-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -283,6 +283,7 @@ export class drHaupt extends LitElement {
     height: 100dvh;
   }
   #freetext {
+    font-size: 1rem;
     max-width: 100%;
     box-sizing: border-box;
   }

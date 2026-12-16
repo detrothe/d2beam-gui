@@ -22,7 +22,7 @@ export class drDialogNeueEingabe extends LitElement {
 
          button,
             select {
-               font-size: 0.875rem;
+               font-size: 1rem;
                border-radius: 4px;
                border-width: 1px;
                padding: 0.4rem;

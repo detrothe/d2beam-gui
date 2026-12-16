@@ -29,7 +29,7 @@ export const global_css = css`
 
    @media (prefers-color-scheme: dark) {
       button {
-         font-size: 0.875rem;
+         font-size: 1rem;
          border-radius: 4px;
          border-width: 1px;
          border-color: #43434a;
@@ -39,8 +39,7 @@ export const global_css = css`
       }
 
       select {
-         height: 2rem;
-         font-size: 0.875rem;
+         font-size: 1rem;
          border-radius: 4px;
          border-width: 1px;
          padding: 0.4rem;
@@ -64,7 +63,7 @@ export const global_css = css`
    @media (prefers-color-scheme: light) {
       button,
       select {
-         font-size: 0.875rem;
+         font-size: 1rem;
          border-radius: 4px;
          border-width: 1px;
          background-color: #ffffff;
@@ -95,7 +94,7 @@ export const global_css = css`
    }
 
    #id_fontsize {
-      font-size: 0.875rem;
+      font-size: 1rem;
       border-radius: 4px;
       border-width: 1px;
       padding: 0.4rem;

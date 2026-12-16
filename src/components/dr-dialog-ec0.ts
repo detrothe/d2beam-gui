@@ -30,7 +30,6 @@ export class drDialogEc0 extends LitElement {
 
    static get styles() {
       return [global_css, css`
-         :host { --sl-button-font-size-medium: 1rem; }   /* Knöpfe in Schriftgröße 1rem wie der übrige Text */
          input, select { font-size: 1rem; }
          select { border-radius: 4px; border-width: 1px; padding: 0.3rem; }
          input[type="text"] { width: 5rem; }

@@ -77,7 +77,6 @@ export class drDialogSchichtQuerschnitt extends LitElement {
 
    // wie die anderen Dialoge (z. B. Stab-Eigenschaften): Größen in rem, gerundete Ecken, Farben aus den Variablen
    static styles = css`
-      :host { --sl-button-font-size-medium: 1rem; }   /* Knöpfe in Schriftgröße 1rem wie der übrige Text */
       h2, p { color: inherit; }
       input, label { font-size: 1rem; }
       input { width: 5rem; padding: 0.2rem; border-radius: 4px; border: 1px solid #888; }
