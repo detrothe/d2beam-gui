@@ -17,9 +17,15 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
 - **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, rund 115 Seiten).
+- **Hochladen ausstehend (Stand 16.12.2026, nicht bestätigt):** ganzes `dist/` von V3.7.23 (main = federgelenke =
+  2e331c8, mit Tutorial Antwortspektrum) auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch
+  Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab).
 - **Vorschläge für den nächsten Schritt:**
-  1. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
-  2. Tutorial Antwortspektrum und Kap. 21 übersetzen (en/es/fr/it) bzw. Vertikale beim Ersatzkraftverfahren.
+  1. Nach dem Hochladen den Server-Abgleich.
+  2. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
+  3. Tutorial Antwortspektrum, Kap. 21 und Kurzdoku-Abschnitt Antwortspektrum übersetzen (en/es/fr/it).
+- **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
+  Memory, committen).
 
 **Arbeitsweise:** Wir entwickeln auf dem Branch `federgelenke` weiter. main wird nur auf Wunsch per Fast-Forward
 nachgezogen, dann werden beide nach `d2beam-gui` gepusht. Nach Änderungen `npm run build`, dann das ganze `dist/`
@@ -119,6 +125,8 @@ Offen und erledigt (chronologisch):
 - V3.7.23: Bedienfeld zeigt „Bewegung absolut“ und „max/min-Linien“ (Klasse nur_zv) nur bei „dynamisch“.
 - V3.7.23: Kurzdoku-Abschnitt „Antwortspektrum“ und Tutorial Antwortspektrum (doku/tutorial_antwortspektrum,
   build.sh nach public/, Beispiele per beispiele/gen_beispiele.py, Bilder per screenshots.sh).
+  Grafik-Screenshots mit Skalierung 2,5 und 700 px breitem Ausschnitt um die Stütze (Funktion grafik in
+  screenshots.mjs). Kosmetisch offen: die Auswahl „Eigenform 1“ steht noch oben im Bild.
 - Offen: Handbuch-Kap. 21, Kurzdoku-Abschnitt und Tutorial übersetzen.
 - GFZ-Abruf direkt aus der App nur über Proxy bzw. mitgelieferte Daten, beides nur mit Zustimmung des GFZ.
 
