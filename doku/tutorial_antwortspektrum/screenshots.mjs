@@ -86,9 +86,12 @@ const grafik = async (auswahl_text, name) => {
     const o = Array.from(s.options).find((o) => o.text.startsWith(${JSON.stringify(auswahl_text)}));
     s.value = o.value; s.dispatchEvent(new Event('change')); await __sleep(900);
     await __check('id_moment', true); await __check('id_beschriftung', true);
+    const sk = __cp().getElementById('id_skalierung'); sk.value = 2.5; sk.dispatchEvent(new Event('sl-change')); await __sleep(700);
     const hb = __cp().getElementById('id_header_button'); if (hb.getAttribute('aria-expanded') === 'true') { hb.click(); await __sleep(400); }
     return true })()`);
-  await bild(name, { x: 0, y: 50, width: 1280, height: 645 });
+  // eng um die Stütze (x = 640 in der Mitte), die Auswahl „Erdbeben“ oben bleibt im Bild
+  await bild(name, { x: 290, y: 50, width: 700, height: 645 });
+  await ev(`(async () => { const sk = __cp().getElementById('id_skalierung'); sk.value = 1.0; sk.dispatchEvent(new Event('sl-change')); await __sleep(400); return true })()`);
   await ev(`(async () => { const hb = __cp().getElementById('id_header_button'); if (hb.getAttribute('aria-expanded') !== 'true') { hb.click(); await __sleep(400); } return true })()`);
 };
 

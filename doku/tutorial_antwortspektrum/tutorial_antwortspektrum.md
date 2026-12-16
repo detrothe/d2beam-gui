@@ -191,7 +191,7 @@ $$
 Im Register **Ergebnisse** wählst du die Umhüllende **Erdbeben** und im Bedienfeld das Moment. Die Grafik zeigt die
 max- und min-Linien aus den Kombinationen 1 und 2, am Fuß $\pm 76{,}93$ kNm, dazu die Lagerkräfte:
 
-![Umhüllende „Erdbeben“: Moment mit max/min und maßgebender Kombination](bilder/app/b1_grafik_umhuellende.png)
+![Umhüllende „Erdbeben“: Moment mit max/min und maßgebender Kombination](bilder/app/b1_grafik_umhuellende.png){width=60%}
 
 Die Tabelle dazu steht im Ausdruck. Die Normalkraft ist in beiden Kombinationen gleich,
 $179 + 100 + 0{,}3\cdot 100 = 309$ kN; das waagerechte Beben ändert sie bei einer einzelnen Stütze nicht.
@@ -257,7 +257,7 @@ mit stat., E, max und min:
 
 Im Register Ergebnisse zeigt die Auswahl **Antwortspektrum (multimodal)** die Hüllkurven:
 
-![Hüllkurve des Moments aus dem multimodalen Verfahren](bilder/app/b2_grafik_multimodal.png)
+![Hüllkurve des Moments aus dem multimodalen Verfahren](bilder/app/b2_grafik_multimodal.png){width=60%}
 
 ## Schritt 3: Vergleich der Verfahren
 
