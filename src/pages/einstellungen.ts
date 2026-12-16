@@ -421,34 +421,8 @@ export function readLocalStorage() {
                 my_fontsize = default_fontsize
                 set_font_size_root(my_fontsize);
             }
-        } else {
-            const width = Math.min(document.documentElement.clientWidth, document.documentElement.clientHeight)
-            const el = shadow.getElementById("id_fontsize") as HTMLInputElement
-            console.log("$$$$", width, el)
-            if (width < 380) {
-                let size = '0.625em'    // 10
-                el.value = size
-                my_fontsize = size
-                set_font_size_root(size)
-            }
-            else if (width < 420) {
-                let size = '0.7em'    // 11
-                el.value = size
-                my_fontsize = size
-                set_font_size_root(size)
-            } else if (width < 450) {
-                let size = '0.75em'    // 12
-                el.value = size
-                my_fontsize = size
-                set_font_size_root(size)
-            }
-            else if (width < 535) {
-                let size = '0.875em'  // 14
-                el.value = size
-                my_fontsize = size
-                set_font_size_root(size)
-            }
         }
+        // ohne gespeicherten Wert: Voreinstellung 16 px = 1rem (früher bei schmalen Bildschirmen kleiner)
 
         let color = window.localStorage.getItem('color_table_out');
         if (color) {
@@ -490,10 +464,13 @@ export function readLocalStorage() {
             apply_accent_color(accent_color);
         }
 
-        const cad_button_size = window.localStorage.getItem('cad_button_size');
-        if (cad_button_size) {
+        const cad_button_size_gespeichert = window.localStorage.getItem('cad_button_size');
+        if (cad_button_size_gespeichert) {
             const el = shadow.getElementById("id_cad_button_size") as HTMLSelectElement | null;
             if (el) {
+                // bis V3.7.20 in rem gespeichert (wuchs mit der Schriftgröße), jetzt in px
+                const alt_rem: Record<string, string> = { '1.75rem': '28px', '2rem': '32px', '2.5rem': '40px', '3rem': '48px' };
+                const cad_button_size = alt_rem[cad_button_size_gespeichert] ?? cad_button_size_gespeichert;
                 el.value = cad_button_size;
                 if (el.value === cad_button_size) apply_cad_button_size(cad_button_size);   // nur gültige Werte
             }

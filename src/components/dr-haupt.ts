@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.7.20, 16-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.7.21, 16-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -1515,10 +1515,19 @@ export class drHaupt extends LitElement {
                 <td>${msg('Größe der Buttons im Tab System:')}</td>
                 <td>
                   <select name="cadButtonSize" id="id_cad_button_size">
-                    <option value="1.75rem">${msg('klein')}</option>
-                    <option value="2rem" selected>${msg('normal')}</option>
-                    <option value="2.5rem">${msg('groß')}</option>
-                    <option value="3rem">${msg('sehr groß')}</option>
+                    <option value="24px">24 px</option>
+                    <option value="26px">26 px</option>
+                    <option value="28px">28 px</option>
+                    <option value="30px">30 px</option>
+                    <option value="32px" selected>32 px (${msg('normal')})</option>
+                    <option value="34px">34 px</option>
+                    <option value="36px">36 px</option>
+                    <option value="40px">40 px</option>
+                    <option value="44px">44 px</option>
+                    <option value="48px">48 px</option>
+                    <option value="52px">52 px</option>
+                    <option value="56px">56 px</option>
+                    <option value="64px">64 px</option>
                   </select>
                 </td>
               </tr>

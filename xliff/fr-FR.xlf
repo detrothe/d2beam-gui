@@ -1839,21 +1839,9 @@ Réalisé par : Alex Exemple</target>
   <source>Größe der Buttons im Tab System:</source>
   <target>Taille des boutons dans l'onglet Système :</target>
 </trans-unit>
-<trans-unit id="s7fc67ba5acbb8f4e">
-  <source>klein</source>
-  <target>petit</target>
-</trans-unit>
 <trans-unit id="s61053f0e3ebbd272">
   <source>normal</source>
   <target>normal</target>
-</trans-unit>
-<trans-unit id="sfb4d047243d64522">
-  <source>groß</source>
-  <target>grand</target>
-</trans-unit>
-<trans-unit id="s5c48fa4765ab5b8a">
-  <source>sehr groß</source>
-  <target>très grand</target>
 </trans-unit>
 <trans-unit id="sfcff2de7b62009df">
   <source>Name der Datei mit Extension, z.B. test.d2beam

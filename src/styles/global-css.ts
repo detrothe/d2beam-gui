@@ -588,9 +588,9 @@ export const global_css = css`
    }
 
    /* Werkzeug-Buttons im Tab System (undo … A): alle gleich groß, Inhalt zentriert.
-      Größe über --cad_btn_size, einstellbar im Tab ꔷꔷꔷ */
+      Größe über --cad_btn_size, einstellbar im Tab ꔷꔷꔷ, in px: unabhängig von der Schriftgröße */
    .btn_cad {
-      --cad_btn_size_eff: var(--cad_btn_size, 2rem);
+      --cad_btn_size_eff: var(--cad_btn_size, 32px);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -599,7 +599,7 @@ export const global_css = css`
       width: var(--cad_btn_size_eff);
       height: var(--cad_btn_size_eff);
       padding: 0;
-      margin: 0.1875rem 0 0.1875rem 0.25rem;
+      margin: 3px 0 3px 4px;
       background-color: light-dark(var(--button_cad), rgb(64, 64, 64));
       border: 1px solid #5a5a62;
       border-radius: 4px;
