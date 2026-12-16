@@ -7,8 +7,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand von main:** V3.5.6. Alles ab V3.5.7 (Stufe 7, Antwortspektrum, „statisch + Erdbeben“, NA:2023-11, V3.7.8–3.7.23)
-  liegt nur auf `federgelenke`. Nachziehen nur auf Wunsch per Fast-Forward, danach `dist/` hochladen.
+- **Stand von main:** V3.7.23 (16.12.2026 per Fast-Forward von `federgelenke`). Weiter auf `federgelenke` entwickeln,
+  main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
@@ -18,7 +18,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
 - **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, rund 115 Seiten).
 - **Vorschläge für den nächsten Schritt:**
-  1. main per Fast-Forward nachziehen und `dist/` hochladen (d2beam-gui.statikverstehen.de, d2beam.fea-apps.de).
+  1. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
   2. Tutorial Antwortspektrum und Kap. 21 übersetzen (en/es/fr/it) bzw. Vertikale beim Ersatzkraftverfahren.
 
 **Arbeitsweise:** Wir entwickeln auf dem Branch `federgelenke` weiter. main wird nur auf Wunsch per Fast-Forward
