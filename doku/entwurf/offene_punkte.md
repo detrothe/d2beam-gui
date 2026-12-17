@@ -80,6 +80,9 @@ Entwurf: `schichtenstab_entwurf.md`.
   gleich. Wegsteuerung unverändert.
 - V3.7.26: Spannungsschnitt des Schichtenstabs zeigt neben σx den Verlauf τ(z) (grün, eigener Maßstab, max |τ|
   mit Höhenbereich z̄). τ b = −dF/dx wie bei den Hauptspannungen; im gerissenen Bereich konstant ≈ V/(b z).
+  Probe Zweifeldträger t40g, λ = 40: ∫τ b dz = V auf 0,1 % (800 Streifen; Stab 1/2: 27,39, Stab 3: −12,61, Stab 6:
+  −52,61, Stab 7: 52,61 kN). V3.7.27: Spannungen in der Grafik ohne Einheit, „Spannungen in N/mm²“ einmal unten
+  links; Rissbreite w nicht mehr an der Stahllage.
 - Geplant (Nutzer 2026-12-17): Verlaufsdialog für alle NL-Rechnungen (λ-w, λ, Iterationszähler, eps_force/eps_disp
   je Schritt, Abbrechen zeigt den letzten Zustand); Zustände je Laststufe im Arbeitsspeicher speichern und mit
   Regler/Abspielen Risse und Spannungen über die Laststeigerung zeigen.

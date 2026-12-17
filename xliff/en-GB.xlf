@@ -6595,6 +6595,10 @@ The file is saved in the default download folder</target>
   <source>davon <x id="0" equiv-text="${ls.n_ohne_konvergenz}"/> Schritte ohne Konvergenz übernommen (siehe Ereignisse)</source>
   <target>of which <x id="0" equiv-text="${ls.n_ohne_konvergenz}"/> steps accepted without convergence (see events)</target>
 </trans-unit>
+<trans-unit id="sb9fa0c9185dec706">
+  <source>Spannungen in N/mm²</source>
+  <target>Stresses in N/mm²</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

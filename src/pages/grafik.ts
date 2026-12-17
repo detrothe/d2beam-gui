@@ -1487,8 +1487,15 @@ function spannungs_zeilen(ielem: number, lf: number, bau_a: number, th2: boolean
     return { x, so, su }
 }
 
+// Spannungen in der Grafik ohne Einheit, die steht einmal unten links (spannung_einheit_zeichnen)
 function spannung_text(s: number): string {
-    return myFormat(s, 1, 2) + ' N/mm²'
+    return myFormat(s, 1, 2)
+}
+
+function spannung_einheit_zeichnen(two: Two, hoehe: number) {
+    const txt = two.makeText(msg('Spannungen in N/mm²'), 60, hoehe - 45, { ...style_txt_werte, size: 14, weight: 'bold', fill: '#000000' })
+    txt.alignment = 'left'
+    txt.baseline = 'middle'
 }
 
 function draw_spannungslinien(two: Two) {
@@ -1826,8 +1833,8 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         punkt.fill = '#000000'; punkt.stroke = 'none'
         group.add(punkt)
         const [tx, tz] = P(l.z, s_bild)
-        // Zuggurt (Zustand II, Beton an der Lage gerissen): Spannung im Riss und Rissbreite
-        const st_text = l.riss ? 'σsr = ' + spannung_text(l.s) + (l.w !== undefined ? ', w = ' + myFormat(l.w, 2, 2) + ' mm' : '') : 'σs = ' + spannung_text(l.s)
+        // Zuggurt (Zustand II, Beton an der Lage gerissen): Spannung im Riss (Rissbreite steht nicht mehr dabei)
+        const st_text = (l.riss ? 'σsr = ' : 'σs = ') + spannung_text(l.s)
         const txt = new Two.Text(st_text, tx + (l.s >= 0 ? 6 : -6) / dpr, tz, { ...style_txt_werte, size: 11, fill: l.s >= 0.0 ? FARBE_ZUG : FARBE_DRUCK })
         txt.alignment = l.s >= 0 ? 'left' : 'right'
         txt.baseline = 'middle'
@@ -1842,7 +1849,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         rechts = Math.max(rechts, tr.Pix0(Math.max(so, su, 0.0) * sf))
         for (const l of lagen) if (l.s > 0) {
             const lp = Math.min(tr.Pix0(l.s * sf), s_max_pix)
-            const n_zeichen = l.riss ? 28 : 16
+            const n_zeichen = 13
             rechts = Math.max(rechts, lp + 6 / dpr + 6.2 * n_zeichen)     // Text in Größe 11 nicht skaliert
         }
         const d0 = rechts + 30 / dpr                                // Grundlinie von τ in Pixeln
@@ -2044,7 +2051,7 @@ function draw_hauptspannungen(two: Two) {
             werte[index_werte].x = px
             werte[index_werte].z = pz
             werte[index_werte].wert = 'σ1 = ' + myFormat(q.h.s1, 2, 2) + ', σ2 = ' + myFormat(q.h.s2, 2, 2) + ', τ = ' +
-                myFormat(q.h.tau, 2, 2) + ' N/mm², θ1 = ' + myFormat(q.h.theta * 180 / Math.PI, 1, 1) + '° (z̄ = ' + myFormat(q.h.zbar, 1, 1) + ' cm)' +
+                myFormat(q.h.tau, 2, 2) + ', θ1 = ' + myFormat(q.h.theta * 180 / Math.PI, 1, 1) + '° (z̄ = ' + myFormat(q.h.zbar, 1, 1) + ' cm)' +
                 (q.h.biegeriss ? ', ' + msg('Biegeriss') : '')
             index_werte++
             if (q.h.s1 > s1max.wert) {
@@ -4650,6 +4657,9 @@ export function drawsystem(svg_id = 'artboard') {
     if (draw_sg.HS && show_selection && !zv_aktiv && !as_aktiv && flag_eingabe !== 0 && stadyn !== 1) {
         show_lasten_temp = false
         draw_hauptspannungen(two)
+    }
+    if (((show_spannungen && !zv_aktiv) || (draw_sg.HS && !zv_aktiv && !as_aktiv && stadyn !== 1)) && show_selection && flag_eingabe !== 0) {
+        spannung_einheit_zeichnen(two, hoehe)
     }
 
     if (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien) {
