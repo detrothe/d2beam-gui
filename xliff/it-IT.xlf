@@ -6599,6 +6599,18 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannungen in N/mm²</source>
   <target>Tensioni in N/mm²</target>
 </trans-unit>
+<trans-unit id="s2546b3e56c5a58ea">
+  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck und TQ: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
+  <target>Con il mouse: andamento della tensione tangenziale τ sull’altezza della sezione nella posizione del cursore (verde, scala propria). Rettangolo e sezione a T: τ = V S/(I b); asta a strati: τ b = −dF/dx dall’equilibrio di un concio d’asta, costante nella zona fessurata.</target>
+</trans-unit>
+<trans-unit id="s26a258ae7dd277cf">
+  <source>Schubspannungen τ</source>
+  <target>Tensioni tangenziali τ</target>
+</trans-unit>
+<trans-unit id="s6471a5ce7db1cc2a">
+  <source>τ-Verlauf nur für Rechteck, TQ und Schichtenstab</source>
+  <target>Andamento di τ solo per rettangolo, sezione a T e asta a strati</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -17,6 +17,7 @@ export const draw_sg = {
     Vz: true,
     N: true,
     S: false,
+    T: false,       // Schubspannung τ(z) im Spannungsschnitt
     HS: false,      // Hauptspannungen und Risse im Schichtenstab
 }
 
@@ -276,6 +277,11 @@ export class drControlPanel extends LitElement {
             <div class="item1 zeile zeile_S">${msg('Spannungen σ')}</div>
             <div class="zeile zeile_S">
                <sl-checkbox id="id_spannungen" @sl-change="${this._checkbox_spannungen}"></sl-checkbox>
+            </div>
+
+            <div class="item1 zeile zeile_S" title="${msg('Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck und TQ: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.')}">${msg('Schubspannungen τ')}</div>
+            <div class="zeile zeile_S">
+               <sl-checkbox id="id_schubspannungen" @sl-change="${this._checkbox_schub}"></sl-checkbox>
             </div>
 
             <div class="item1 zeile zeile_HS" title="${msg('Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.')}">${msg('Hauptspannungen, Risse')}</div>
@@ -587,6 +593,12 @@ export class drControlPanel extends LitElement {
         const el = this.shadowRoot?.getElementById('id_zustand2') as SlCheckbox;
         schicht_optionen.gerissen = el.checked;
         window.dispatchEvent(new Event("draw_hauptspannungen_grafik"));
+    }
+
+    _checkbox_schub() {
+        const el = this.shadowRoot?.getElementById('id_schubspannungen') as SlCheckbox;
+        draw_sg.T = el.checked;
+        window.dispatchEvent(new Event("draw_spannungen_grafik"));
     }
 
     _checkbox_hauptspannungen() {
@@ -906,6 +918,9 @@ export class drControlPanel extends LitElement {
         this._setController_V(false);
         this._setController_M(false);
         this._setController_S(false);
+        const el_t = this.shadowRoot?.getElementById('id_schubspannungen') as SlCheckbox;
+        if (el_t) el_t.checked = false;
+        draw_sg.T = false;
         let el = this.shadowRoot?.getElementById('id_verformungen') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_knickfigur') as SlCheckbox;

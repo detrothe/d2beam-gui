@@ -6599,6 +6599,18 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Spannungen in N/mm²</source>
   <target>Contraintes en N/mm²</target>
 </trans-unit>
+<trans-unit id="s2546b3e56c5a58ea">
+  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck und TQ: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
+  <target>Avec la souris : répartition de la contrainte de cisaillement τ sur la hauteur de la section à la position du curseur (vert, échelle propre). Rectangle et section en T : τ = V S/(I b) ; barre multicouche : τ b = −dF/dx par l’équilibre d’un tronçon de barre, constante dans la zone fissurée.</target>
+</trans-unit>
+<trans-unit id="s26a258ae7dd277cf">
+  <source>Schubspannungen τ</source>
+  <target>Contraintes de cisaillement τ</target>
+</trans-unit>
+<trans-unit id="s6471a5ce7db1cc2a">
+  <source>τ-Verlauf nur für Rechteck, TQ und Schichtenstab</source>
+  <target>Répartition de τ uniquement pour rectangle, section en T et barre multicouche</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

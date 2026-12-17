@@ -83,6 +83,9 @@ Entwurf: `schichtenstab_entwurf.md`.
   Probe Zweifeldträger t40g, λ = 40: ∫τ b dz = V auf 0,1 % (800 Streifen; Stab 1/2: 27,39, Stab 3: −12,61, Stab 6:
   −52,61, Stab 7: 52,61 kN). V3.7.27: Spannungen in der Grafik ohne Einheit, „Spannungen in N/mm²“ einmal unten
   links; Rissbreite w nicht mehr an der Stahllage.
+  V3.7.28: eigener Eintrag „Schubspannungen τ“ im Bedienfeld (auch ohne σ); Timoshenko-Stab mit Rechteck und TQ:
+  τ = −V S/(I b) aus der Geometrie (Schwerpunkt und I numerisch, damit ∫τ b dz = V), Querschnittsumriss im Schnitt;
+  Querschnittswerte und Profile ohne Geometrie: Hinweis. Offen: Profile (Blechdicken fehlen in der Profiltabelle).
 - Geplant (Nutzer 2026-12-17): Verlaufsdialog für alle NL-Rechnungen (λ-w, λ, Iterationszähler, eps_force/eps_disp
   je Schritt, Abbrechen zeigt den letzten Zustand); Zustände je Laststufe im Arbeitsspeicher speichern und mit
   Regler/Abspielen Risse und Spannungen über die Laststeigerung zeigen.

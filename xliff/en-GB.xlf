@@ -6599,6 +6599,18 @@ The file is saved in the default download folder</target>
   <source>Spannungen in N/mm²</source>
   <target>Stresses in N/mm²</target>
 </trans-unit>
+<trans-unit id="s2546b3e56c5a58ea">
+  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck und TQ: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
+  <target>With the mouse: distribution of the shear stress τ over the depth of the cross-section at the cursor position (green, own scale). Rectangle and T-section: τ = V S/(I b); layered beam: τ b = −dF/dx from equilibrium of a member slice, constant in the cracked zone.</target>
+</trans-unit>
+<trans-unit id="s26a258ae7dd277cf">
+  <source>Schubspannungen τ</source>
+  <target>Shear stresses τ</target>
+</trans-unit>
+<trans-unit id="s6471a5ce7db1cc2a">
+  <source>τ-Verlauf nur für Rechteck, TQ und Schichtenstab</source>
+  <target>τ distribution only for rectangle, T-section and layered beam</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -16,6 +16,7 @@ import { bettung_text, myFormat, write, body_padding_vertikal } from './utility'
 import { xmin, xmax, zmin, zmax, slmax, nlastfaelle, nkombinationen, neigv, nelTeilungen, load, maxValue_eload_komb, stadyn, nur_eingabe_ueberpruefen, matprop_flag, nelem_koppelfedern, nelem_Balken, maxBettung, maxpress_all, max_press_kombi, dyn_omega, faktor_einheit_kraft, einheit_kraft } from "./rechnen";
 import { el as element, node, nelem, nnodes, nloads, neloads, eload, nstabvorverfomungen, stabvorverformung } from "./rechnen";
 import { element as stab } from "./rechnen"
+import { querschnittset } from "./querschnitte"
 import { ist_schichtenstab } from "./stabtypen"
 import type { THauptspannung, TSchichtSpannungen } from "./schicht_rechnen"
 import { maxValue_lf, maxValue_komb, maxValue_eigv, maxValue_u0, maxValue_eload, lagerkraefte, lagerkraefte_kombi, THIIO_flag, maxValue_w0 } from "./rechnen";
@@ -139,7 +140,8 @@ let show_eigenformen = false;
 let show_momentenlinien = false;
 let show_querkraftlinien = false;
 let show_normalkraftlinien = false;
-let show_spannungen = false;              // Normalspannungen oben/unten entlang der Stäbe, Schnitt mit Maus/Finger
+let show_spannungen = false;
+let show_schub = false;                     // Schubspannung τ(z) im Spannungsschnitt (Bedienfeld „Schubspannungen τ“)              // Normalspannungen oben/unten entlang der Stäbe, Schnitt mit Maus/Finger
 let cursorSchnitt: any = null;
 let spannung_sf = 0.0                        // Maßstab der Spannungslinien [m je N/mm²], auch für den Schnitt
 let show_schiefstellung = false;
@@ -330,6 +332,7 @@ export function reset_controlpanel_grafik() {
     show_querkraftlinien = false;
     show_normalkraftlinien = false;
     show_spannungen = false;
+    show_schub = false;
     show_schiefstellung = false;
     show_lasten = true;
     show_lagerkraefte = true;
@@ -897,7 +900,7 @@ function touchmove(ev: TouchEvent) {
             let len = view_diagonale / 20  //tr.Pix0(view_diagonale / 20);
             cursorLineh = two.makeLine(xo - len, yo, xo + len, yo);
             cursorLinev = two.makeLine(xo, yo - len, xo, yo + len);
-            if (show_spannungen) draw_spannungsschnitt(xo, yo);
+            if (show_spannungen || show_schub) draw_spannungsschnitt(xo, yo);
             draw_werte(xo, yo);
         } else {
             if (allow_pan_grafik) {
@@ -935,7 +938,7 @@ function touchmove(ev: TouchEvent) {
                 cursorLineh = two.makeLine(xo - len, yo, xo + len, yo);
                 cursorLinev = two.makeLine(xo, yo - len, xo, yo + len);
 
-                if (show_spannungen) draw_spannungsschnitt(xo, yo);
+                if (show_spannungen || show_schub) draw_spannungsschnitt(xo, yo);
                 draw_werte(xo, yo);
             }
         }
@@ -1077,7 +1080,7 @@ function mousemove(ev: MouseEvent) {
     }
     else {
         stabgruppe_hervorheben(ev.offsetX, ev.offsetY);
-        if (show_spannungen) draw_spannungsschnitt(ev.offsetX, ev.offsetY);
+        if (show_spannungen || show_schub) draw_spannungsschnitt(ev.offsetX, ev.offsetY);
         if (werte.length > 0) {
             let x0 = ev.offsetX
             let y0 = ev.offsetY
@@ -1139,7 +1142,7 @@ function ergebnislinien_angezeigt(): boolean {
     // Verformungen, Zustandslinien, Eigenformen usw. sichtbar? (dann keine Hervorhebung der Stabgruppe)
     return show_verformungen || show_eigenformen || show_momentenlinien || show_querkraftlinien ||
         show_normalkraftlinien || show_schiefstellung || show_stabvorverformung || show_gesamtverformung ||
-        show_bodenpressung || show_dyn_eigenformen || show_dyn_animate_eigenformen || werte.length > 0 || show_spannungen
+        show_bodenpressung || show_dyn_eigenformen || show_dyn_animate_eigenformen || werte.length > 0 || show_spannungen || show_schub
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1274,6 +1277,7 @@ const FARBE_ZUG = '#0050dc'
 const FARBE_DRUCK = '#dc0000'
 
 function draw_spannungen_grafik() {
+    show_schub = draw_sg.T
     show_spannungen = draw_sg.S
     if (show_spannungen) { show_momentenlinien = false; show_querkraftlinien = false; show_normalkraftlinien = false }
     if (!draw_group) drawsystem();
@@ -1485,6 +1489,53 @@ function spannungs_zeilen(ielem: number, lf: number, bau_a: number, th2: boolean
         x.push(r.x); so.push(o); su.push(u)
     }
     return { x, so, su }
+}
+
+// Geometrie eines Querschnitts für τ(z) beim Timoshenko-Stab: Lagen von oben (z0..z1 [m], Breite b0..b1 [m] linear),
+// Schwerpunkt zs [m von oben] und I [m⁴] aus der Geometrie (damit ∫τ b dz = V genau); null ohne Geometrie
+// (Querschnittswerte, Profil)
+type TQsGeometrie = { lagen: { z0: number, z1: number, b0: number, b1: number }[], zs: number, I: number }
+function qs_geometrie(qname: string): TQsGeometrie | null {
+    const q = querschnittset.find((qs) => qs.name === qname)
+    if (!q || q.className !== 'QuerschnittRechteck') return null
+    let lagen: TQsGeometrie['lagen']
+    if (q.definedQuerschnitt === 1 && q.height > 0 && q.width > 0) {
+        lagen = [{ z0: 0, z1: q.height / 100, b0: q.width / 100, b1: q.width / 100 }]
+    } else if (q.definedQuerschnitt === 4 && q.flanschbreite > 0 && q.flanschhoehe > 0 && q.steghoehe > 0) {
+        const hf = q.flanschhoehe / 100
+        lagen = [{ z0: 0, z1: hf, b0: q.flanschbreite / 100, b1: q.flanschbreite / 100 },
+        { z0: hf, z1: hf + q.steghoehe / 100, b0: q.stegbreite_oben / 100, b1: q.stegbreite_unten / 100 }]
+    } else return null
+    // Schwerpunkt und I je Lage (Trapez) numerisch, 200 Streifen je Lage
+    let A = 0, Sz = 0, Jz = 0
+    for (const l of lagen) {
+        const n = 200, dz = (l.z1 - l.z0) / n
+        for (let k = 0; k < n; k++) {
+            const z = l.z0 + (k + 0.5) * dz, b = l.b0 + (l.b1 - l.b0) * (k + 0.5) / n
+            A += b * dz; Sz += b * z * dz; Jz += b * (z * z + dz * dz / 12) * dz
+        }
+    }
+    const zs = Sz / A
+    return { lagen, zs, I: Jz - A * zs * zs }
+}
+
+// τ(z) [N/mm²] = −V S(z) / (I b(z)) mit S(z) = ∫ oben bis z von b (t − zs) dt (V in kN); z [m von oben], zbar [cm];
+// 60 Teile je Lage, Lagengrenzen doppelt (Sprung der Breite)
+function schub_timoshenko(g: TQsGeometrie, V: number): { z: number, zbar: number, tau: number }[] {
+    const erg: { z: number, zbar: number, tau: number }[] = []
+    let S = 0
+    for (const l of g.lagen) {
+        const n = 60, dz = (l.z1 - l.z0) / n
+        const b_bei = (z: number) => l.b0 + (l.b1 - l.b0) * (z - l.z0) / (l.z1 - l.z0)
+        const punkt = (z: number) => { const b = b_bei(z); erg.push({ z, zbar: z * 100, tau: b > 0 ? -V * S / (g.I * b) / 1000 : 0 }) }
+        punkt(l.z0)
+        for (let k = 0; k < n; k++) {
+            const za = l.z0 + k * dz, zm = za + dz / 2
+            S += b_bei(zm) * (zm - g.zs) * dz                  // Mittelpunktregel (b linear: genau bis auf dz²)
+            punkt(za + dz)
+        }
+    }
+    return erg
 }
 
 // Spannungen in der Grafik ohne Einheit, die steht einmal unten links (spannung_einheit_zeichnen)
@@ -1703,7 +1754,8 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     let umriss: { z: number, b: number }[] = []
     let verlauf: { z: number, s: number }[] = []
     let zustand: TSchichtSpannungen['zustand'] = undefined
-    let schub: THauptspannung[] = []
+    let schub: { z: number, zbar: number, tau: number }[] = []
+    let schub_hinweis = ''
     if (typeof schicht.spannungen_bei === 'function') {
         const zl = bau_sg_zeilen(best, lf_index, bau_a, show_gleichgewichtSG, th2)
         const N = zl[i - 1].N + t * (zl[i].N - zl[i - 1].N), M = zl[i - 1].M + t * (zl[i].M - zl[i - 1].M)
@@ -1712,7 +1764,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         verlauf = sp.verlauf; zustand = sp.zustand
         // Schubspannung τ(z) aus dem Gleichgewicht (τ b = −dF/dx, wie bei den Hauptspannungen): V und dN/dx aus der
         // Zustandslinie; 60 Höhen, an jeder Bewehrungslage knapp darüber und darunter (Sprung der Kraft F)
-        if (typeof schicht.hauptspannungen_bei === 'function' && au > ao) {
+        if (show_schub && typeof schicht.hauptspannungen_bei === 'function' && au > ao) {
             const dxz = zl[i].x - zl[i - 1].x
             const V = zl[i - 1].V + t * (zl[i].V - zl[i - 1].V)
             const dN = dxz > 0 ? (zl[i].N - zl[i - 1].N) / dxz : 0.0
@@ -1726,9 +1778,23 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         const qs = spannung_qs(best)
         if (!qs) { two.update(); return }
         ao = -qs.zo; au = qs.zu
+        // Timoshenko-Stab: Umriss und τ(z) = −V S(z)/(I b(z)) aus der Geometrie (Rechteck, TQ), sonst Hinweis
+        const geo = qs_geometrie(stab[best].qname)
+        if (geo) {
+            const top = ao                                       // Oberkante in a-Koordinaten (Achse aus dem Element)
+            for (const l of geo.lagen) umriss.push({ z: top + l.z0, b: l.b0 }, { z: top + l.z1, b: l.b1 })
+            if (show_schub) {
+                const zl = bau_sg_zeilen(best, lf_index, bau_a, show_gleichgewichtSG, th2)
+                if (zl.length > 1) {
+                    const V = zl[i - 1].V + t * (zl[i].V - zl[i - 1].V)
+                    schub = schub_timoshenko(geo, V).map((p) => ({ ...p, z: top + p.z }))
+                }
+            }
+        } else if (show_schub) schub_hinweis = msg('τ-Verlauf nur für Rechteck, TQ und Schichtenstab')
     }
 
-    if (!(spannung_sf > 0.0)) { two.update(); return }
+    const mit_sigma = show_spannungen && spannung_sf > 0.0
+    if (!mit_sigma && !show_schub) { two.update(); return }
     const group = new Two.Group()
     const dpr = devicePixelRatio
     // Verteilung über die Höhe an der Stelle im Stab, im selben Maßstab wie die Spannungslinien: Querschnittshöhe
@@ -1738,7 +1804,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     const xs = stab[best].x1 + co * (stab[best].aL + x), zs = stab[best].z1 + si * (stab[best].aL + x)
     const h_pix = tr.Pix0(au - ao)
     const hf = h_pix > 0.0 && h_pix < 40 / dpr ? 40 / dpr / h_pix : 1.0
-    const sf = spannung_sf
+    const sf = mit_sigma ? spannung_sf : 0.0                // ohne σ: alle σ-Punkte auf der Schnittlinie
     // Pixelpunkt im Abstand a [m] von der Achse (a > 0 Unterseite) und s [N/mm²] in Achsrichtung
     const P = (a: number, sg: number): [number, number] => [tr.xPix(xs - si * a * hf + co * sg * sf), tr.zPix(zs + co * a * hf + si * sg * sf)]
     // Schichtenstab: Querschnittsumriss in die Zeichenebene geklappt (Breite in Stabrichtung, wahre Form im Maßstab
@@ -1763,7 +1829,9 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         pfad.linewidth = 1.5 / dpr
         group.add(pfad)
     }
-    if (verlauf.length > 1) {
+    if (!mit_sigma) {
+        // nur τ: keine σ-Flächen
+    } else if (verlauf.length > 1) {
         // nichtlinear (Zustand II): Verlauf über die Höhe, je Vorzeichenbereich eine Fläche
         const pkt: { z: number, s: number }[] = []
         for (const p of verlauf) {
@@ -1834,6 +1902,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         group.add(punkt)
         const [tx, tz] = P(l.z, s_bild)
         // Zuggurt (Zustand II, Beton an der Lage gerissen): Spannung im Riss (Rissbreite steht nicht mehr dabei)
+        if (!mit_sigma) continue
         const st_text = (l.riss ? 'σsr = ' : 'σs = ') + spannung_text(l.s)
         const txt = new Two.Text(st_text, tx + (l.s >= 0 ? 6 : -6) / dpr, tz, { ...style_txt_werte, size: 11, fill: l.s >= 0.0 ? FARBE_ZUG : FARBE_DRUCK })
         txt.alignment = l.s >= 0 ? 'left' : 'right'
@@ -1852,7 +1921,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
             const n_zeichen = 13
             rechts = Math.max(rechts, lp + 6 / dpr + 6.2 * n_zeichen)     // Text in Größe 11 nicht skaliert
         }
-        const d0 = rechts + 30 / dpr                                // Grundlinie von τ in Pixeln
+        const d0 = mit_sigma ? rechts + 30 / dpr : 0.0              // Grundlinie von τ in Pixeln (ohne σ: Schnittlinie)
         const tau_max = Math.max(...schub.map((p) => Math.abs(p.tau)))
         if (tau_max > 0.0) {
             // Pixel je N/mm²; Vorzeichen so, dass das Bild vom σ-Bild weg zeigt (Seite des betragsgrößten Werts)
@@ -1878,7 +1947,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
             while (k2 < schub.length - 1 && Math.abs(schub[k2 + 1].tau) > 0.99 * tau_max) k2++
             const pm = schub[imax]
             const [mx, mz] = PT(au, d0)
-            const txt = new Two.Text('max |τ| = ' + spannung_text(Math.abs(pm.tau)) + (k2 > k1 ? ' (z̄ = ' + myFormat(schub[k1].zbar, 1, 1) + '…' + myFormat(schub[k2].zbar, 1, 1) + ' cm)' : ' (z̄ = ' + myFormat(pm.zbar, 1, 1) + ' cm)'),
+            const txt = new Two.Text('max |τ| = ' + myFormat(Math.abs(pm.tau), 1, Math.abs(pm.tau) < 1 ? 3 : 2) + (k2 > k1 ? ' (z̄ = ' + myFormat(schub[k1].zbar, 1, 1) + '…' + myFormat(schub[k2].zbar, 1, 1) + ' cm)' : ' (z̄ = ' + myFormat(pm.zbar, 1, 1) + ' cm)'),
                 mx - si * 14 / dpr, mz + co * 14 / dpr, { ...style_txt_werte, size: 11, fill: FARBE_TAU })
             txt.alignment = 'left'
             txt.baseline = 'middle'
@@ -1902,8 +1971,11 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         txt.baseline = 'middle'
         group.add(txt)
     }
-    text_bei(ao, 12, msg('σ oben') + ' = ' + spannung_text(so), so >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
-    text_bei(au, 12, msg('σ unten') + ' = ' + spannung_text(su), su >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
+    if (mit_sigma) {
+        text_bei(ao, 12, msg('σ oben') + ' = ' + spannung_text(so), so >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
+        text_bei(au, 12, msg('σ unten') + ' = ' + spannung_text(su), su >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
+    }
+    if (schub_hinweis !== '') text_bei(ao, 12, schub_hinweis, '#c00000', 11)
     text_bei(au, Math.abs(nx) < 0.5 ? 27 : 12, (Math.abs(nx) < 0.5 ? '' : '  ') + msg('Element') + ' ' + el_name(best) + ', x = ' + myFormat(stab[best].aL + x, 2, 2) + ' m', '#333333', 11, 15)
     if (zustand) {
         // Zustand II: Nulllinie (gestrichelt), Rissbereich, Fließen; ohne Gleichgewicht ein Hinweis
@@ -4658,7 +4730,7 @@ export function drawsystem(svg_id = 'artboard') {
         show_lasten_temp = false
         draw_hauptspannungen(two)
     }
-    if (((show_spannungen && !zv_aktiv) || (draw_sg.HS && !zv_aktiv && !as_aktiv && stadyn !== 1)) && show_selection && flag_eingabe !== 0) {
+    if ((((show_spannungen || show_schub) && !zv_aktiv) || (draw_sg.HS && !zv_aktiv && !as_aktiv && stadyn !== 1)) && show_selection && flag_eingabe !== 0) {
         spannung_einheit_zeichnen(two, hoehe)
     }
 
