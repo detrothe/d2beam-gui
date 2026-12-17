@@ -5570,6 +5570,7 @@ export interface TLaststeigerung {
     lambda_hoechst: number       // größter λ der letzten Kombination
     u_hoechst: number            // Kontrollverschiebung dabei
     linear_aus?: number          // lineare Überlagerung (Stufe 6c): Index der Bauphase des Ausgangszustands, sonst -1
+    n_ohne_konvergenz?: number   // übernommene Schritte ohne Konvergenz (Schichtenstäbe nichtlinear)
 }
 
 // Wegsteuerung (Stufe 4a): Freiheitsgrad ieq soll den Wert ziel annehmen, λ wird mitbestimmt
@@ -5692,10 +5693,15 @@ interface TBauSicherung {
     linear: (k: number) => boolean      // Kombination k verhält sich vom geladenen Zustand aus linear
 }
 
+// Ergebnis einer Gleichgewichtsiteration; aussichtslos: kein brauchbarer Stand (NaN, kein ε0 zu N), eps_force: Residuum
+// am Ende eines nicht konvergierten Versuchs
+type TIterErgebnis = { konvergiert: boolean, singulaer: boolean, aussichtslos?: boolean, eps_force?: number }
+
 function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe: number[][], setze: (f: number[]) => void,
-    iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => { konvergiert: boolean, singulaer: boolean },
+    iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => TIterErgebnis,
     innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[],
-    bauphase_anwenden?: (k: number) => boolean, sicherung?: TBauSicherung, stufen_auto = false): { ergebnis: TLaststeigerung, abbruch_text: string } {
+    bauphase_anwenden?: (k: number) => boolean, sicherung?: TBauSicherung, stufen_auto = false,
+    weiter_ohne_konvergenz = false): { ergebnis: TLaststeigerung, abbruch_text: string } {
     //-----------------------------------------------------------------------------------------------------------
     // Rechnet die Kette glieder (0-basierte Kombinationen) nacheinander: Lasten der vorherigen Glieder fest, die des
     // aktuellen Glieds mit λ (voll: λ = 1/n, 2/n, …, 1; steigern: Δλ, 2Δλ, … bis λmax). Nach jedem konvergierten
@@ -5706,6 +5712,11 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
     // Am Ende steht der letzte konvergierte Stand in u, R_internal, Stabend- und Lagerkräften und kombiTabelle.
     // stufen_auto: „voll, 1 Schritt“ ging in einem Schritt nicht (Schichtenstäbe nichtlinear) -> mit Δλ = 1/8 beginnen,
     // Verdoppeln bis Δλ = 1, Halbieren bis Δλ = 1/512.
+    // weiter_ohne_konvergenz (Schichtenstäbe nichtlinear, nicht bei Wegsteuerung): ein Schritt, der die Toleranz nicht
+    // erreicht, wird wie in s3d trotzdem übernommen (Ereignis „nicht konvergiert“), der Rest des Ungleichgewichts geht
+    // in den nächsten Schritt ein. Halbiert und abgebrochen wird nur, wenn der Versuch keinen brauchbaren Stand liefert
+    // (singulär, NaN, kein ε0 zu N) oder die Verformungen aus dem Ruder laufen: Zuwachs je Δλ über das 1000-Fache des
+    // ersten Schritts.
 
     const f_fest = new Array(nlastfaelle).fill(0.0)
     const faktoren = (k: number, lam: number) => f_fest.map((f, j) => f + lam * kombi_eingabe[k][j])
@@ -5786,6 +5797,12 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
         }
         let t = 0.0                                             // Fortschritt der Wegsteuerung 0 … 1
         let hoechst_gesetzt = false
+        let du_ref = 0.0                                        // größter Verschiebungszuwachs je Δλ im ersten Schritt
+        const du_je_dlam = (dl: number) => {
+            let m = 0.0
+            for (let i = 0; i < neq; i++) m = Math.max(m, Math.abs(U_total[i] - ut_konv[i]))
+            return dl > 0.0 ? m / dl : 0.0
+        }
 
         const schritt_bestaetigen = () => {
             for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].bestaetigen_schritt()
@@ -5849,15 +5866,26 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
                 const lam_neu = Math.min(lam + dlam, lam_max)
                 setze(faktoren(k, lam_neu))
                 const r = iteriere(iKomb, false, false)
-                if (r.konvergiert) {
+                const dl = lam_neu - lam
+                const zuwachs = weiter_ohne_konvergenz ? du_je_dlam(dl) : 0.0
+                const ruder = weiter_ohne_konvergenz && du_ref > 0.0 && (!Number.isFinite(zuwachs) || zuwachs > 1000.0 * du_ref)
+                const uebernehmen = !ruder && (r.konvergiert || (weiter_ohne_konvergenz && !r.singulaer && !r.aussichtslos))
+                if (uebernehmen) {
+                    if (du_ref === 0.0) du_ref = zuwachs
                     lam = lam_neu
                     schritt_bestaetigen()
-                    vergroessern()
+                    if (r.konvergiert) vergroessern()
+                    else {
+                        in_folge = 0
+                        erg.n_ohne_konvergenz = (erg.n_ohne_konvergenz ?? 0) + 1
+                        erg.schritte[erg.schritte.length - 1].ereignisse.unshift(msg('nicht konvergiert') +
+                            (r.eps_force !== undefined ? ' (eps_force = ' + myFormat(r.eps_force, 2, 2, 1) + ')' : ''))
+                    }
                 } else {
                     zurueck()
                     in_folge = 0
                     if (dlam / 2.0 >= dlam_min * (1.0 - 1e-12)) { dlam /= 2.0; continue }
-                    grund = r.singulaer ? msg('Steifigkeitsmatrix nicht positiv definit') : msg('keine Konvergenz')
+                    grund = ruder ? msg('Verformungen laufen aus dem Ruder') : r.singulaer ? msg('Steifigkeitsmatrix nicht positiv definit') : msg('keine Konvergenz')
                     break
                 }
             }
@@ -6379,7 +6407,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     const n_iter_max = schicht_nl ? Math.max(n_iterationen, 50) : n_iterationen
     if (schicht_nl && n_iterationen < 50 && nur_komb === 0) write(msg('Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt'))
 
-    const iteriere = (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung): { konvergiert: boolean, singulaer: boolean } => {
+    const iteriere = (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung): TIterErgebnis => {
 
         let rest_alt = Infinity
         let eps_f_alt = Infinity, eps_f_min = Infinity, n_wachsend = 0
@@ -6742,19 +6770,19 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             // dann den Schritt), wenn ein Element zu N kein ε0 findet oder das Residuum fünfmal hintereinander wächst
             // und dabei über das Zehnfache seines kleinsten Werts steigt
             if (schicht_nl && iter > 0) {
-                if (!Number.isFinite(eps_force) || !Number.isFinite(eps_disp)) return { konvergiert: false, singulaer: false }
+                if (!Number.isFinite(eps_force) || !Number.isFinite(eps_disp)) return { konvergiert: false, singulaer: false, aussichtslos: true }
                 for (let ie = 0; ie < nelem_Balken; ie++) {
                     const e = el[ie]
-                    if (e.isActive && e instanceof CSchichtStab && e.ohne_loesung) return { konvergiert: false, singulaer: false }
+                    if (e.isActive && e instanceof CSchichtStab && e.ohne_loesung) return { konvergiert: false, singulaer: false, aussichtslos: true }
                 }
                 n_wachsend = eps_force > eps_f_alt ? n_wachsend + 1 : 0
                 eps_f_alt = eps_force
                 eps_f_min = Math.min(eps_f_min, eps_force)
-                if (n_wachsend >= 5 && eps_force > 10.0 * eps_f_min) return { konvergiert: false, singulaer: false }
+                if (n_wachsend >= 5 && eps_force > 10.0 * eps_f_min) return { konvergiert: false, singulaer: false, eps_force: eps_force }
             }
 
         }  // ende iter
-        return { konvergiert: false, singulaer: false };
+        return { konvergiert: false, singulaer: false, eps_force: eps_force };
     }
 
     const knotenverformungen_speichern = (iKomb: number) => {
@@ -6897,7 +6925,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
             const erg = laststeigerung_rechnen(iKomb, glieder, ke, setze, iteriere, innere_kraefte, u, u_gesamt,
                 gestaffelt ? bau_anwenden : undefined, gestaffelt ? bau_sicherung(iKomb, faktor_bau_schluessel) : undefined,
-                ist_standard(get_komb_r(iKomb - 1)))
+                ist_standard(get_komb_r(iKomb - 1)), schicht_nl)
             abbruch_text = erg.abbruch_text
             laststeigerung[iKomb - 1] = erg.ergebnis
             eps_disp = 0.0; eps_force = 0.0     // Meldungen stehen in der Schritttabelle
@@ -6979,6 +7007,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         if (!trivial) {
             const ls = laststeigerung[iKomb - 1]
             if (ls) write(msg('Laststeigerung') + ': ' + ls.schritte.length + ' ' + msg('Schritte') + ', λ = ' + myFormat(ls.lambda_ende, 3, 4))
+            if (ls?.n_ohne_konvergenz) write(msg(str`davon ${ls.n_ohne_konvergenz} Schritte ohne Konvergenz übernommen (siehe Ereignisse)`))
             if (faktor_bau_q !== faktor_bau) write(msg('Lasten des Bauablaufs mit Faktor') + ' ' + myFormat(faktor_bau, 2, 3) + ', ' + msg('veränderliche Lastfälle mit Faktor') + ' ' + myFormat(faktor_bau_q, 2, 3))
             else if (faktor_bau !== 1.0) write(msg('Lasten des Bauablaufs mit Faktor') + ' ' + myFormat(faktor_bau, 2, 3))
             if (ls && (ls.linear_aus ?? -1) >= 0) write(msg(str`Linear überlagert: Zustand am Ende von ${komb_titel(ls.linear_aus!)} und lineare Rechnung der eigenen Lasten am System dieser Bauphase (eine Laststufe)`))

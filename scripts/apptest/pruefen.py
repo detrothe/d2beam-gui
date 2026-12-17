@@ -1902,6 +1902,11 @@ def _hinweis_stufen(z):
 def _volle_last(z):
     r = next(r for r in z if r.startswith('Laststeigerung:'))
     return zahl(r.split('λ =')[1])
+# t40g: Zweifeldträger, Riss über der Mittelstütze bei λ ≈ 21 -> Laststeigerung läuft bis λmax = 40 weiter
+# (nicht konvergierte Schritte übernommen); w Knoten 3 aus der Rechnung mit Δλ = 0,5 (0,704 mm), ±3 %
+PRUEFUNGEN.append(('t40g_schicht_nl_zweifeld_stuetzriss', 'Zweifeldträger nichtlinear: λmax = 40 erreicht', 40.0, 1e-9, _volle_last))
+PRUEFUNGEN.append(('t40g_schicht_nl_zweifeld_stuetzriss', 'Zweifeldträger nichtlinear: w Knoten 3 bei λ = 40 [mm] (±3 %)', 0.704, 0.03 * 0.704,
+                   lambda z: _kv_knoten(z, '3', 2)))
 for _name, _text, _soll, _tol, _f in (
         ('t44a_schicht_ein_schritt_th2', 'wie t43a in einem Schritt: w Mitte [mm] (±1 %)', 8.1556, 0.01, lambda z: _kv_knoten(z, '7', 2)),
         ('t44a_schicht_ein_schritt_th2', 'wie t43a: konvergiert in einem Schritt, keine Laststufen', 0.0, 0.0, _hinweis_stufen),

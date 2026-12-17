@@ -6584,6 +6584,18 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Antwortspektrum: Grundzustand nach Theorie II. Ordnung bzw. nichtlinear, E linear nach Theorie I. Ordnung; max/min = Grundzustand ± E ist eine Näherung (P-Δ für E über den Beiwert θ, EN 1998-1, 4.4.2.2)</source>
   <target>Espectro de respuesta: estado inicial según teoría de segundo orden o no lineal, E lineal según teoría de primer orden; máx/mín = estado inicial ± E es una aproximación (P-Δ para E mediante el coeficiente θ, EN 1998-1, 4.4.2.2)</target>
 </trans-unit>
+<trans-unit id="se7925afaaac3fbab">
+  <source>nicht konvergiert</source>
+  <target>no convergido</target>
+</trans-unit>
+<trans-unit id="sa8387d111ffcd24f">
+  <source>Verformungen laufen aus dem Ruder</source>
+  <target>las deformaciones se descontrolan</target>
+</trans-unit>
+<trans-unit id="sa3d086f2b2407c56">
+  <source>davon <x id="0" equiv-text="${ls.n_ohne_konvergenz}"/> Schritte ohne Konvergenz übernommen (siehe Ereignisse)</source>
+  <target>de ellos, <x id="0" equiv-text="${ls.n_ohne_konvergenz}"/> pasos aceptados sin convergencia (ver eventos)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -227,6 +227,10 @@ m.einzellast(st, 1, 10.0, 100.0); m.lager(a, (1, 0, 0)); m.save("t15_extremwerte
 # und Stabvorverformung (Anfang 0, Stich 3, Ende 5 mm) auf dem in 4 Teile geteilten Stab 1; in der App
 # erstelltes Modell, Sollwerte aus nachrechnung/t16_nachrechnung.py
 shutil.copy(os.path.join("..", "feste_modelle", "t16_th2_vorverformung_rahmen.d2beam"), "t16_th2_vorverformung_rahmen.d2beam")
+# T40g: Zweifeldträger 2 × 3 m, Schichtenstab 3 nichtlinear, je zwei Einzellasten im Feld, Laststeigerung Δλ = 1 bis 40,
+# Kraft-Toleranz 1e-12 (Datei des Nutzers, Feldbewehrung unten auf z = 35 cm korrigiert): früher Abbruch beim
+# ersten Riss über der Mittelstütze (λ ≈ 21), Schritte ohne Konvergenz werden jetzt übernommen
+shutil.copy(os.path.join("..", "feste_modelle", "t40g_schicht_nl_zweifeld_stuetzriss.d2beam"), "t40g_schicht_nl_zweifeld_stuetzriss.d2beam")
 
 # T17: Federgelenke (Stufe 1, linear), Sollwerte aus nachrechnung/t17_nachrechnung.py
 # t17a: Kragarm L = 4 m, Drehfeder am eingespannten Anfang c = 24000 kNm/rad, Pz = 10 kN am Ende

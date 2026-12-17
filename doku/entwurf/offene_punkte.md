@@ -69,6 +69,12 @@ Entwurf: `schichtenstab_entwurf.md`.
 - Verankerung als Spannungsgrenze σs ≤ 4·f_bd·a/Ø, mit Schalter „verankert (Haken)“.
 - Rissbreiten gegen EC2 7.3.4 vergleichen.
 - Snap-back am Erstriss mit Wegsteuerung: braucht Bogenlänge oder eine örtliche Kontrollgröße.
+- V3.7.24: Laststeigerung (Kraftsteuerung) mit Schichtenstab nichtlinear übernimmt nicht konvergierte Schritte wie
+  s3d (Ereignis „nicht konvergiert (eps_force = …)“, Zähler im Protokoll); halbiert/abgebrochen wird nur bei
+  singulär, NaN, kein ε0 zu N oder Verformungszuwachs je Δλ > 1000 × erster Schritt („Verformungen laufen aus dem
+  Ruder“). Anlass: Zweifeldträger des Nutzers brach beim ersten Stützriss ab (λ ≈ 21, Residuum linear konvergent,
+  Toleranz 1e-12 nicht in 50 Iterationen), jetzt bis λ ≈ 213 (Feldbewehrung z = 35). Test t40g.
+  Offen: Rechenzeit (nicht konvergierte Schritte rechnen immer 50 Iterationen), Wegsteuerung unverändert.
 - GUI-Reste vom 10.12. (prüfen, ob noch offen): eigener Dialog „Bewehrung zuordnen“, Bewehrung ausblenden,
   Verteilung bei Elementteilung.
 
