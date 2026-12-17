@@ -6699,6 +6699,10 @@ The file is saved in the default download folder</target>
   <source>ε_e ≤ ε_cr: kein Ast</source>
   <target>ε_e ≤ ε_cr: no branch</target>
 </trans-unit>
+<trans-unit id="s26288949a467da1a">
+  <source>Der abfallende Ast ist nur ein Ersatz für die Zugversteifung: Mit 1 ‰ passt die Durchbiegung im Gebrauchszustand etwa zum Zuggurtmodell, kurz über dem Rissmoment ist der Querschnitt aber zu steif. Genauer rechnest du, wenn du in den Lagen den Ø angibst (Zuggurtmodell).</source>
+  <target>The descending branch is only a substitute for tension stiffening: with 1 ‰ the deflection under service loads roughly matches the tension chord model, but just above the cracking moment the cross-section is too stiff. You get more accurate results if you enter the Ø of the layers (tension chord model).</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

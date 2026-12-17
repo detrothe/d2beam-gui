@@ -287,7 +287,8 @@ export class drDialogSchichtQuerschnitt extends LitElement {
                ${msg('Abfallender Ast ohne Ø bis')} ε<sub>e</sub>: <input type="number" step="any" min="0" style="width:5em"
                .value=${String(this.q.eps_e ?? EPS_E_AST)}
                @change=${(e: Event) => { const v = this.zahl(e); this.setze({ eps_e: v > 0 ? v : undefined }); }} />
-               ‰ (${msg('ε_e ≤ ε_cr: kein Ast')})</p></details>` : ''}
+               ‰ (${msg('ε_e ≤ ε_cr: kein Ast')})</p>
+            <p class="hinweis">${msg('Der abfallende Ast ist nur ein Ersatz für die Zugversteifung: Mit 1 ‰ passt die Durchbiegung im Gebrauchszustand etwa zum Zuggurtmodell, kurz über dem Rissmoment ist der Querschnitt aber zu steif. Genauer rechnest du, wenn du in den Lagen den Ø angibst (Zuggurtmodell).')}</p></details>` : ''}
       </div>`;
    }
 

@@ -6699,6 +6699,10 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>ε_e ≤ ε_cr: kein Ast</source>
   <target>ε_e ≤ ε_cr: nessun ramo</target>
 </trans-unit>
+<trans-unit id="s26288949a467da1a">
+  <source>Der abfallende Ast ist nur ein Ersatz für die Zugversteifung: Mit 1 ‰ passt die Durchbiegung im Gebrauchszustand etwa zum Zuggurtmodell, kurz über dem Rissmoment ist der Querschnitt aber zu steif. Genauer rechnest du, wenn du in den Lagen den Ø angibst (Zuggurtmodell).</source>
+  <target>Il ramo discendente è solo un sostituto del tension stiffening: con 1 ‰ la freccia in esercizio corrisponde circa al modello del tirante, ma appena sopra il momento di fessurazione la sezione è troppo rigida. Calcoli in modo più preciso se indichi il Ø negli strati (modello del tirante).</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

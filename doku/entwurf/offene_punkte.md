@@ -108,6 +108,10 @@ Entwurf: `schichtenstab_entwurf.md`.
   (5 %), sprung_tangente entfällt mit Ast. Mit Ø in einer Lage unverändert (Zuggurt, keine doppelte Zugversteifung).
   Ältere App-Test-Modelle ohne Ø mit eps_e = 0,01 (ohne Ast); neu t40i/j (Kragarm M = 80/150 kNm gegen pruefen.py),
   Probe nachrechnung/beton_ast.ts. t37–t45: 87/87.
+- V3.7.32: Vergleich der M-κ-Linien (30/60, 4 Ø 20, N = 0): Ast mit ε_e = 1 ‰ trifft das Zuggurtmodell bei
+  M = 150 kNm (κ 2,64 gegen 2,65 ‰/m), ist kurz über M_cr zu steif (bei 100 kNm 30 %) und darüber etwas weicher
+  (Zuggurt: konstanter Versatz ≈ 14 kNm, Ast: abklingend). ε_e = 1 ‰ bleibt Voreinstellung (Nutzer 2026-12-17);
+  Hinweis im Dialog Schichtquerschnitt: Ast nur Ersatz, mit Ø genauer.
 - GUI-Reste vom 10.12. (prüfen, ob noch offen): eigener Dialog „Bewehrung zuordnen“, Bewehrung ausblenden,
   Verteilung bei Elementteilung.
 

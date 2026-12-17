@@ -6700,6 +6700,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>ε_e ≤ ε_cr: kein Ast</source>
   <target>ε_e ≤ ε_cr: sin rama</target>
 </trans-unit>
+<trans-unit id="s26288949a467da1a">
+  <source>Der abfallende Ast ist nur ein Ersatz für die Zugversteifung: Mit 1 ‰ passt die Durchbiegung im Gebrauchszustand etwa zum Zuggurtmodell, kurz über dem Rissmoment ist der Querschnitt aber zu steif. Genauer rechnest du, wenn du in den Lagen den Ø angibst (Zuggurtmodell).</source>
+  <target>La rama descendente es solo un sustituto de la rigidización por tracción: con 1 ‰ la flecha en servicio coincide aproximadamente con el modelo de tirante, pero justo por encima del momento de fisuración la sección es demasiado rígida. Calculas con más precisión si indicas el Ø en las capas (modelo de tirante).</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
