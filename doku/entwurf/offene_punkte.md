@@ -78,6 +78,11 @@ Entwurf: `schichtenstab_entwurf.md`.
   5 Iterationen nicht mehr sinkt oder die gemessene Abnahme g < 1 nicht mehr innerhalb der Iterationsgrenze
   erreicht (nur Kraftsteuerung). Rechenzeit 2,2- bis 5-mal kürzer (Originaldatei Δλ = 0,1: 798 → 157 s), Ergebnisse
   gleich. Wegsteuerung unverändert.
+- V3.7.26: Spannungsschnitt des Schichtenstabs zeigt neben σx den Verlauf τ(z) (grün, eigener Maßstab, max |τ|
+  mit Höhenbereich z̄). τ b = −dF/dx wie bei den Hauptspannungen; im gerissenen Bereich konstant ≈ V/(b z).
+- Geplant (Nutzer 2026-12-17): Verlaufsdialog für alle NL-Rechnungen (λ-w, λ, Iterationszähler, eps_force/eps_disp
+  je Schritt, Abbrechen zeigt den letzten Zustand); Zustände je Laststufe im Arbeitsspeicher speichern und mit
+  Regler/Abspielen Risse und Spannungen über die Laststeigerung zeigen.
 - GUI-Reste vom 10.12. (prüfen, ob noch offen): eigener Dialog „Bewehrung zuordnen“, Bewehrung ausblenden,
   Verteilung bei Elementteilung.
 

@@ -1696,12 +1696,25 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     let umriss: { z: number, b: number }[] = []
     let verlauf: { z: number, s: number }[] = []
     let zustand: TSchichtSpannungen['zustand'] = undefined
+    let schub: THauptspannung[] = []
     if (typeof schicht.spannungen_bei === 'function') {
         const zl = bau_sg_zeilen(best, lf_index, bau_a, show_gleichgewichtSG, th2)
         const N = zl[i - 1].N + t * (zl[i].N - zl[i - 1].N), M = zl[i - 1].M + t * (zl[i].M - zl[i - 1].M)
         const sp = schicht.spannungen_bei(x, N, M, lf_index)
         ao = sp.zo; au = sp.zu; so = sp.so; su = sp.su; stahl = sp.stahl; umriss = sp.zeilen
         verlauf = sp.verlauf; zustand = sp.zustand
+        // Schubspannung τ(z) aus dem Gleichgewicht (τ b = −dF/dx, wie bei den Hauptspannungen): V und dN/dx aus der
+        // Zustandslinie; 60 Höhen, an jeder Bewehrungslage knapp darüber und darunter (Sprung der Kraft F)
+        if (typeof schicht.hauptspannungen_bei === 'function' && au > ao) {
+            const dxz = zl[i].x - zl[i - 1].x
+            const V = zl[i - 1].V + t * (zl[i].V - zl[i - 1].V)
+            const dN = dxz > 0 ? (zl[i].N - zl[i - 1].N) / dxz : 0.0
+            const eps = 1e-4 * (au - ao)
+            const zs = Array.from({ length: 61 }, (_, k) => ao + k / 60 * (au - ao))
+            for (const l of stahl) if (l.z > ao + eps && l.z < au - eps) zs.push(l.z - eps, l.z + eps)
+            zs.sort((a, b) => a - b)
+            schub = schicht.hauptspannungen_bei(x, N, M, dN, V, zs, lf_index)
+        }
     } else {
         const qs = spannung_qs(best)
         if (!qs) { two.update(); return }
@@ -1820,6 +1833,56 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         txt.baseline = 'middle'
         group.add(txt)
     }
+    // Schubspannung τ(z) neben dem σ-Bild (Schichtenstab): eigene Grundlinie in Stabrichtung hinter der Zugseite
+    // (σ-Flächen, Stahlpfeile und deren Beschriftung), eigener Maßstab (größtes |τ| = 50 Pixel), grün
+    if (schub.length > 1) {
+        const ppm = tr.Pix0(1.0)                                    // Pixel je m
+        let rechts = 0.0                                            // Ausdehnung der Zugseite in Pixeln
+        for (const p of verlauf) if (p.s > 0) rechts = Math.max(rechts, tr.Pix0(p.s * sf))
+        rechts = Math.max(rechts, tr.Pix0(Math.max(so, su, 0.0) * sf))
+        for (const l of lagen) if (l.s > 0) {
+            const lp = Math.min(tr.Pix0(l.s * sf), s_max_pix)
+            const n_zeichen = l.riss ? 28 : 16
+            rechts = Math.max(rechts, lp + 6 / dpr + 6.2 * n_zeichen)     // Text in Größe 11 nicht skaliert
+        }
+        const d0 = rechts + 30 / dpr                                // Grundlinie von τ in Pixeln
+        const tau_max = Math.max(...schub.map((p) => Math.abs(p.tau)))
+        if (tau_max > 0.0) {
+            // Pixel je N/mm²; Vorzeichen so, dass das Bild vom σ-Bild weg zeigt (Seite des betragsgrößten Werts)
+            const imax = schub.reduce((b, p, k) => Math.abs(p.tau) > Math.abs(schub[b].tau) ? k : b, 0)
+            const tf = 50 / dpr / tau_max * Math.sign(schub[imax].tau)
+            const PT = (a: number, d_pix: number): [number, number] => {
+                const w = d_pix / ppm
+                return [tr.xPix(xs - si * a * hf + co * w), tr.zPix(zs + co * a * hf + si * w)]
+            }
+            const FARBE_TAU = '#008040'
+            const pts: [number, number][] = [PT(schub[0].z, d0), ...schub.map((p) => PT(p.z, d0 + p.tau * tf)), PT(schub[schub.length - 1].z, d0)]
+            const pfad = new Two.Path(pts.map(([a, b]) => new Two.Anchor(a, b)), true)
+            pfad.fill = 'rgba(0,128,64,0.25)'; pfad.stroke = FARBE_TAU; pfad.linewidth = 1.5 / dpr
+            group.add(pfad)
+            const [gx1, gz1] = PT(ao, d0), [gx2, gz2] = PT(au, d0)
+            const g = new Two.Line(gx1, gz1, gx2, gz2)
+            g.stroke = '#000000'; g.linewidth = 1.5 / dpr
+            group.add(g)
+            // größter Wert mit dem Höhenbereich z̄, in dem er (fast) erreicht wird (im Riss ist τ dort konstant),
+            // als Text unter der Grundlinie
+            let k1 = imax, k2 = imax
+            while (k1 > 0 && Math.abs(schub[k1 - 1].tau) > 0.99 * tau_max) k1--
+            while (k2 < schub.length - 1 && Math.abs(schub[k2 + 1].tau) > 0.99 * tau_max) k2++
+            const pm = schub[imax]
+            const [mx, mz] = PT(au, d0)
+            const txt = new Two.Text('max |τ| = ' + spannung_text(Math.abs(pm.tau)) + (k2 > k1 ? ' (z̄ = ' + myFormat(schub[k1].zbar, 1, 1) + '…' + myFormat(schub[k2].zbar, 1, 1) + ' cm)' : ' (z̄ = ' + myFormat(pm.zbar, 1, 1) + ' cm)'),
+                mx - si * 14 / dpr, mz + co * 14 / dpr, { ...style_txt_werte, size: 11, fill: FARBE_TAU })
+            txt.alignment = 'left'
+            txt.baseline = 'middle'
+            group.add(txt)
+            const [lx, lz] = PT(ao, d0)
+            const kopf = new Two.Text('τ', lx, lz - 10 / dpr, { ...style_txt_werte, size: 12, fill: FARBE_TAU })
+            kopf.baseline = 'bottom'
+            group.add(kopf)
+        }
+    }
+
     // Werte an Ober- und Unterseite außerhalb des Querschnitts, darunter die Stelle
     const nx = -si, nz = co                     // Richtung zur Unterseite in Pixeln
     const text_bei = (a: number, abstand: number, inhalt: string, farbe: string, groesse: number, quer = 0) => {
