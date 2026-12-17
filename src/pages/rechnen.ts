@@ -42,8 +42,9 @@ import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
 import { init_grafik, drawsystem, init_two, init_panel, set_unit_grafik, reset_dyn_eigenformen, ergebnisse_grafik_loeschen } from "./grafik";
 import { show_controller_THIIO, show_controller_bettung, show_controller_pruefen, show_controller_results, show_controller_truss } from "../components/dr-control-panel"
-import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, kontroll_text } from "./ausgabe"
+import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, kontroll_text, kurve_laststeigerung } from "./ausgabe"
 import { verlauf, verlauf_start, verlauf_kombination, verlauf_schritt, verlauf_iteration, verlauf_punkt, verlauf_pause, verlauf_ende, abbruch_grund } from "./nl_verlauf"
+import { stufen_loeschen, stufe_merken, stufen_ende } from "./nl_stufen"
 import { ausgabe_umhuellende } from "./umhuellende"
 import { alertdialog, AlertDialog } from "../pages/confirm_dialog";
 import { SlCheckbox } from "@shoelace-style/shoelace";
@@ -2017,6 +2018,8 @@ function getMaterialIndex(ielem: number) {
 //---------------------------------------------------------------------------------------------------------------
 
 async function calculate() {
+
+    stufen_loeschen()                   // Laststufen der letzten nichtlinearen Rechnung (nl_stufen.ts)
 
 
     //-----------------------------------------------------------------------------------------------------------
@@ -5706,7 +5709,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
     iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => Promise<TIterErgebnis>,
     innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[],
     bauphase_anwenden?: (k: number) => boolean, sicherung?: TBauSicherung, stufen_auto = false,
-    weiter_ohne_konvergenz = false): Promise<{ ergebnis: TLaststeigerung, abbruch_text: string }> {
+    weiter_ohne_konvergenz = false, merken?: (lam: number, neu: boolean) => void): Promise<{ ergebnis: TLaststeigerung, abbruch_text: string }> {
     //-----------------------------------------------------------------------------------------------------------
     // Rechnet die Kette glieder (0-basierte Kombinationen) nacheinander: Lasten der vorherigen Glieder fest, die des
     // aktuellen Glieds mit λ (voll: λ = 1/n, 2/n, …, 1; steigern: Δλ, 2Δλ, … bis λmax). Nach jedem konvergierten
@@ -5722,6 +5725,8 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
     // in den nächsten Schritt ein. Halbiert und abgebrochen wird nur, wenn der Versuch keinen brauchbaren Stand liefert
     // (singulär, NaN, kein ε0 zu N) oder die Verformungen aus dem Ruder laufen: Zuwachs je Δλ über das 1000-Fache des
     // ersten Schritts.
+    // merken (Laststufen zum Abspielen, nl_stufen.ts): in der letzten Kombination der Kette zu Beginn (λ = 0, neu) und
+    // nach jedem übernommenen Schritt.
 
     const f_fest = new Array(nlastfaelle).fill(0.0)
     const faktoren = (k: number, lam: number) => f_fest.map((f, j) => f + lam * kombi_eingabe[k][j])
@@ -5828,7 +5833,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
             zustaende = neu
             const uk = ieq_k >= 0 ? U_total[ieq_k] : 0.0
             erg.schritte.push({ kombi: k + 1, lambda: lam, u: uk, ereignisse: ereignisse, t: kr_el.length > 0 ? kr_zeit : undefined })
-            if (letztes) verlauf_punkt(uk * 1000.0, lam, konvergiert, kontroll_text(erg))
+            if (letztes) { verlauf_punkt(uk * 1000.0, lam, konvergiert, kontroll_text(erg)); merken?.(lam, false) }
             if (letztes && (!hoechst_gesetzt || lam > erg.lambda_hoechst + 1e-6 * Math.abs(lam))) { erg.lambda_hoechst = lam; erg.u_hoechst = uk; hoechst_gesetzt = true }
         }
 
@@ -5839,6 +5844,8 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
             setze(faktoren(k, lam))
             innere_kraefte(iKomb)
         }
+
+        if (letztes && merken) { setze(faktoren(k, 0.0)); merken(0.0, true) }
 
         if (weg) {
             set_wegsteuerung(true); set_wahre_tangente(true)
@@ -6055,7 +6062,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     const kombi_eingabe = kombiTabelle.map((z) => [...z])       // Faktoren aus der Eingabe (Zeilen werden überschrieben)
     kombiTabelle_eingabe = kombi_eingabe
     laststeigerung = Array(nkombinationen).fill(null)
-    if (nur_komb === 0) bau_zustand_komb = []
+    if (nur_komb === 0) { bau_zustand_komb = []; stufen_loeschen() }
     const R_ref = new Array(neq).fill(0.0)   // Referenzlastvektor der Wegsteuerung
     let it_global = 0                   // Iterationen seit Beginn der Kombination (0: lineare Steifigkeit, Schiefstellung)
     let ausgabe_iterationen = true
@@ -6879,6 +6886,76 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             }
         }
 
+    // Ergebnisse der Kombination iKomb in ihren Ergebnisplatz: Knotenverformungen, Schnittgrößen, Extremwerte,
+    // Lagerkräfte (am Ende der Kombination und für jede Laststufe zum Abspielen, nl_stufen.ts)
+    const komb_nachlauf = (iKomb: number) => {
+        knotenverformungen_speichern(iKomb)
+        for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
+            if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iKomb - 1);
+        }
+        berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iKomb - 1, true)
+
+        for (i = 0; i < nloads; i++) {                          // Knotenlasten am Knoten abziehen
+
+            const index = load[i].lf - 1
+            if (kombiTabelle[iKomb - 1][index] !== 0.0) {
+                nodi = load[i].node
+                lagerkraft[nodi][0] = lagerkraft[nodi][0] + load[i].p[0] * kombiTabelle[iKomb - 1][index]
+                lagerkraft[nodi][1] = lagerkraft[nodi][1] + load[i].p[1] * kombiTabelle[iKomb - 1][index]
+                lagerkraft[nodi][2] = lagerkraft[nodi][2] + load[i].p[2] * kombiTabelle[iKomb - 1][index]
+            }
+        }
+
+        if (nNodeDisps > 0) {
+            for (let k = 0; k < nNodeDisps; k++) {
+                let index = nodeDisp0[k].lf - 1
+                //console.log("nodeDisp0 index", k, index, iKomb, kombiTabelle[iKomb - 1][index])
+                if (kombiTabelle[iKomb - 1][index] !== 0.0) {
+                    for (let j = 0; j < 3; j++) {
+                        if (nodeDisp0[k].dispL[j]) {
+                            nodi = nodeDisp0[k].node
+                            //console.log("nodeDisp0Force", k, j, iKomb, lagerkraft[nodi][j])
+                            nodeDisp0Force.set(k, j, iKomb - 1, -lagerkraft[nodi][j]);
+                            if (node[nodi].L_org[j] !== 1) lagerkraft[nodi][j] = 0.0   // kein starres Lager
+                        }
+                    }
+                }
+            }
+        }
+
+        if (nelem_Federn > 0) {                        // Federkraefte in lagerkraft[] Tabelle eintragen
+            for (i = 0; i < nelem_Federn; i++) {
+
+                let iFeder = i + nelem_Balken + nelem_koppelfedern
+                //console.log("FEDER hängt an Knoten", el[iFeder].nod)
+                nodi = el[iFeder].nod
+                for (let j = 0; j < 3; j++) {
+                    if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = stabendkraefte._(j + 1, iFeder + 1, iKomb);
+                }
+            }
+        }
+
+
+        for (let inode = 0; inode < nnodes; inode++) {
+            lagerkraefte.set(inode, 0, iKomb - 1, lagerkraft[inode][0]);
+            lagerkraefte.set(inode, 1, iKomb - 1, lagerkraft[inode][1]);
+            lagerkraefte.set(inode, 2, iKomb - 1, lagerkraft[inode][2]);
+        }
+        //for (i = 0; i < nnodesTotal; i++) {
+        //    console.log("Lager", i + 1, lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
+        //}
+    }
+    // Laststufe merken: Nachlauf in den Ergebnisplatz, dort speichern; Größtwerte und lagerkraft bleiben wie vorher
+    const stufe_merken_nl = (iKomb: number) => (lam: number, neu: boolean) => {
+        const K = iKomb - 1
+        const mv = { ...maxValue_komb[K] }
+        const lk = lagerkraft.map((r) => [...r])
+        komb_nachlauf(iKomb)
+        stufe_merken(K, lam, neu)
+        Object.assign(maxValue_komb[K], mv)
+        for (let n = 0; n < lk.length; n++) for (let j = 0; j < lk[n].length; j++) lagerkraft[n][j] = lk[n][j]
+    }
+
     nl_ausgang_text = ''
     if (bauphasen_erzwungen && nur_komb === 0) {
         write(msg('Hinweis: Bauphasen werden immer über die nichtlineare Rechnung der Kombinationen gerechnet (wie „Materialeigenschaften nichtlinear“), nichtlineare Federkennlinien wirken dabei nichtlinear.'))
@@ -6980,70 +7057,15 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
 
             const erg = await laststeigerung_rechnen(iKomb, glieder, ke, setze, iteriere, innere_kraefte, u, u_gesamt,
                 gestaffelt ? bau_anwenden : undefined, gestaffelt ? bau_sicherung(iKomb, faktor_bau_schluessel) : undefined,
-                ist_standard(get_komb_r(iKomb - 1)), schicht_nl)
+                ist_standard(get_komb_r(iKomb - 1)), schicht_nl, still ? undefined : stufe_merken_nl(iKomb))
             abbruch_text = erg.abbruch_text
             laststeigerung[iKomb - 1] = erg.ergebnis
             eps_disp = 0.0; eps_force = 0.0     // Meldungen stehen in der Schritttabelle
         }
 
-        knotenverformungen_speichern(iKomb)
-
-        for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
-            if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iKomb - 1);
-        }
-        berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iKomb - 1, true)
+        komb_nachlauf(iKomb)
         if (bau) bau_zustand_merken(iKomb - 1, glieder, gestaffelt, still)
-
-
-        for (i = 0; i < nloads; i++) {                          // Knotenlasten am Knoten abziehen
-
-            const index = load[i].lf - 1
-            if (kombiTabelle[iKomb - 1][index] !== 0.0) {
-                nodi = load[i].node
-                lagerkraft[nodi][0] = lagerkraft[nodi][0] + load[i].p[0] * kombiTabelle[iKomb - 1][index]
-                lagerkraft[nodi][1] = lagerkraft[nodi][1] + load[i].p[1] * kombiTabelle[iKomb - 1][index]
-                lagerkraft[nodi][2] = lagerkraft[nodi][2] + load[i].p[2] * kombiTabelle[iKomb - 1][index]
-            }
-        }
-
-        if (nNodeDisps > 0) {
-            for (let k = 0; k < nNodeDisps; k++) {
-                let index = nodeDisp0[k].lf - 1
-                //console.log("nodeDisp0 index", k, index, iKomb, kombiTabelle[iKomb - 1][index])
-                if (kombiTabelle[iKomb - 1][index] !== 0.0) {
-                    for (let j = 0; j < 3; j++) {
-                        if (nodeDisp0[k].dispL[j]) {
-                            nodi = nodeDisp0[k].node
-                            //console.log("nodeDisp0Force", k, j, iKomb, lagerkraft[nodi][j])
-                            nodeDisp0Force.set(k, j, iKomb - 1, -lagerkraft[nodi][j]);
-                            if (node[nodi].L_org[j] !== 1) lagerkraft[nodi][j] = 0.0   // kein starres Lager
-                        }
-                    }
-                }
-            }
-        }
-
-        if (nelem_Federn > 0) {                        // Federkraefte in lagerkraft[] Tabelle eintragen
-            for (i = 0; i < nelem_Federn; i++) {
-
-                let iFeder = i + nelem_Balken + nelem_koppelfedern
-                //console.log("FEDER hängt an Knoten", el[iFeder].nod)
-                nodi = el[iFeder].nod
-                for (let j = 0; j < 3; j++) {
-                    if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = stabendkraefte._(j + 1, iFeder + 1, iKomb);
-                }
-            }
-        }
-
-
-        for (let inode = 0; inode < nnodes; inode++) {
-            lagerkraefte.set(inode, 0, iKomb - 1, lagerkraft[inode][0]);
-            lagerkraefte.set(inode, 1, iKomb - 1, lagerkraft[inode][1]);
-            lagerkraefte.set(inode, 2, iKomb - 1, lagerkraft[inode][2]);
-        }
-        //for (i = 0; i < nnodesTotal; i++) {
-        //    console.log("Lager", i + 1, lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
-        //}
+        if (!still && !trivial) stufen_ende(iKomb - 1, kurve_laststeigerung(laststeigerung[iKomb - 1]!).length)
 
         // Berechnung alpha_cr, Knickformen
 

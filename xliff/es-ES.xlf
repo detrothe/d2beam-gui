@@ -6668,6 +6668,26 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source><x id="0" equiv-text="${komb_titel(iKomb - 1)}"/>: vom Benutzer abgebrochen</source>
   <target><x id="0" equiv-text="${komb_titel(iKomb - 1)}"/>: detenido por el usuario</target>
 </trans-unit>
+<trans-unit id="s44d4db1e39ee94c7">
+  <source>Laststufen abspielen bzw. anhalten</source>
+  <target>Reproducir o pausar los escalones de carga</target>
+</trans-unit>
+<trans-unit id="s803d6cb983298ed2">
+  <source>Laststufe wählen (auch durch Klicken auf die Kurve)</source>
+  <target>Elegir escalón de carga (también haciendo clic en la curva)</target>
+</trans-unit>
+<trans-unit id="s7b16034cdc39cb08">
+  <source>Dauer des Abspielens</source>
+  <target>Duración de la reproducción</target>
+</trans-unit>
+<trans-unit id="s71b1c99d1f628085">
+  <source>Laststufen zum Abspielen nicht gespeichert (zu viele Daten)</source>
+  <target>Escalones de carga no guardados para reproducir (demasiados datos)</target>
+</trans-unit>
+<trans-unit id="s543811167952bf69">
+  <source>Endzustand</source>
+  <target>estado final</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -6667,6 +6667,26 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source><x id="0" equiv-text="${komb_titel(iKomb - 1)}"/>: vom Benutzer abgebrochen</source>
   <target><x id="0" equiv-text="${komb_titel(iKomb - 1)}"/>: interrotto dall’utente</target>
 </trans-unit>
+<trans-unit id="s44d4db1e39ee94c7">
+  <source>Laststufen abspielen bzw. anhalten</source>
+  <target>Riproduci o metti in pausa i passi di carico</target>
+</trans-unit>
+<trans-unit id="s803d6cb983298ed2">
+  <source>Laststufe wählen (auch durch Klicken auf die Kurve)</source>
+  <target>Scegli il passo di carico (anche cliccando sulla curva)</target>
+</trans-unit>
+<trans-unit id="s7b16034cdc39cb08">
+  <source>Dauer des Abspielens</source>
+  <target>Durata della riproduzione</target>
+</trans-unit>
+<trans-unit id="s71b1c99d1f628085">
+  <source>Laststufen zum Abspielen nicht gespeichert (zu viele Daten)</source>
+  <target>Passi di carico non salvati per la riproduzione (troppi dati)</target>
+</trans-unit>
+<trans-unit id="s543811167952bf69">
+  <source>Endzustand</source>
+  <target>stato finale</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

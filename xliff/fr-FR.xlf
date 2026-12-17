@@ -6667,6 +6667,26 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source><x id="0" equiv-text="${komb_titel(iKomb - 1)}"/>: vom Benutzer abgebrochen</source>
   <target><x id="0" equiv-text="${komb_titel(iKomb - 1)}"/> : arrêté par l’utilisateur</target>
 </trans-unit>
+<trans-unit id="s44d4db1e39ee94c7">
+  <source>Laststufen abspielen bzw. anhalten</source>
+  <target>Lire ou mettre en pause les paliers de charge</target>
+</trans-unit>
+<trans-unit id="s803d6cb983298ed2">
+  <source>Laststufe wählen (auch durch Klicken auf die Kurve)</source>
+  <target>Choisir le palier de charge (aussi en cliquant sur la courbe)</target>
+</trans-unit>
+<trans-unit id="s7b16034cdc39cb08">
+  <source>Dauer des Abspielens</source>
+  <target>Durée de la lecture</target>
+</trans-unit>
+<trans-unit id="s71b1c99d1f628085">
+  <source>Laststufen zum Abspielen nicht gespeichert (zu viele Daten)</source>
+  <target>Paliers de charge non enregistrés pour la lecture (trop de données)</target>
+</trans-unit>
+<trans-unit id="s543811167952bf69">
+  <source>Endzustand</source>
+  <target>état final</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

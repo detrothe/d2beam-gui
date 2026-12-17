@@ -474,6 +474,15 @@ export const global_css = css`
       min-height: 1.2em;
       font-variant-numeric: tabular-nums;
    }
+   /* Laststufen abspielen (grafik.ts ls_steuerung_einrichten) */
+   #id_kurve_grafik .kurve_steuer .ls_regler {
+      flex: 1 1 8rem;
+      min-width: 6rem;
+   }
+   #id_kurve_grafik .ls_wert {
+      min-height: 1.2em;
+      font-variant-numeric: tabular-nums;
+   }
    #id_kurve_grafik .kurve_tip {
       position: absolute;
       z-index: 96;

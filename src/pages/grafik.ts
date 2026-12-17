@@ -3,7 +3,8 @@
 import { komb_titel, nbau_r } from './kombination_nl';
 import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, huelle_lager, KOMP, qs_oben_unten, spannung_qs, spannungen_el, hat_spannungen, type THuelleEl, type TStarr } from './umhuellende';
 import { sg_zeilen, type TZeile } from "./extremwerte";
-import { kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
+import { stufen_anzahl, stufen_voll, stufe_gezeigt, stufe_zeigen, stufe_lambda, stufen_endzustand_ausser } from "./nl_stufen";
+import { kurve_laststeigerung, kontroll_text, kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
 import { laststeigerung, type TLaststeigerung, bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status } from "./rechnen";
 import { el_gruppe, el_name } from './elementnamen';
@@ -108,6 +109,12 @@ const kurve_groesse = { b: 0, h: 0 }     // vom Anwender gewählte Breite des Ka
 let kurve_lage: { fx: number, fy: number } | null = null   // relative Lage des verschobenen Kastens (null = unten rechts)
 let kurve_ls: TLaststeigerung | null = null                 // angezeigte Laststeigerung
 let kurve_zv = false                                        // angezeigt: Zeitverlauf (Stufe 5c) statt Laststeigerung
+// Laststufen abspielen (nl_stufen.ts): Regler, Abspielknopf und Marke auf der Kurve im Kurvenkasten
+let ls_spielt = false
+let ls_K = -1                             // abgespielte Kombination
+let ls_t0 = 0.0, ls_i0 = 0
+let ls_dauer = 10                         // Dauer des ganzen Ablaufs in s
+let ls_bild_angefordert = false
 
 // Zeitverlauf (Stufe 5c, Schritt 2): Zustand zum gewählten Zeitpunkt zv_zeit.i, Abspielen, absolute Bewegung
 let zv_absolut = false                    // System um die Bodenverschiebung u_g(t) verschoben zeichnen (Bedienfeld)
@@ -2366,6 +2373,10 @@ function kurve_grafik_aktualisieren() {
     if (!box) return
     const zv = stadyn === 1 && grafik_hat_inhalt && zv_erg !== null
     const ls = !zv && (THIIO_flag !== 0 || matprop_flag > 0) && grafik_hat_inhalt && draw_lastfall >= 1 ? laststeigerung[draw_lastfall - 1] : null
+    // abgespielte Laststufen nur in der gezeigten Kombination, sonst überall wieder der Endzustand
+    const K_ls = !zv && show_kurve && kurve_zeigen(ls) ? draw_lastfall - 1 : -1
+    stufen_endzustand_ausser(K_ls)
+    if (K_ls !== ls_K) ls_spielt = false
     if (!show_kurve || (!zv && !kurve_zeigen(ls))) {
         box.style.display = 'none'
         box.replaceChildren()
@@ -2401,9 +2412,18 @@ function kurve_grafik_aktualisieren() {
         + unten.map(([w, t]) => `<option value="${w}"${w === zv_unten ? ' selected' : ''}>${t}</option>`).join('') + `</select>`
         + feder_wahl
         + `</div><div class="kurve_text zv_wert"></div>`
+    const n_st = K_ls >= 0 ? stufen_anzahl(K_ls) : 0
+    const dauer = [5, 10, 20, 40]
+    const steuer_ls = n_st >= 2 ? `<div class="kurve_steuer">`
+        + `<button class="ls_spielen" title="${msg('Laststufen abspielen bzw. anhalten')}">${ls_spielt ? '⏸' : '▶'}</button>`
+        + `<input type="range" class="ls_regler" min="0" max="${n_st - 1}" step="1" value="${stufe_gezeigt(K_ls)}" title="${msg('Laststufe wählen (auch durch Klicken auf die Kurve)')}">`
+        + `<select class="ls_dauer" title="${msg('Dauer des Abspielens')}">`
+        + dauer.map((d) => `<option value="${d}"${d === ls_dauer ? ' selected' : ''}>${d} s</option>`).join('') + `</select>`
+        + `</div><div class="kurve_text ls_wert"></div>`
+        : K_ls >= 0 && stufen_voll(K_ls) ? `<div class="kurve_text">${msg('Laststufen zum Abspielen nicht gespeichert (zu viele Daten)')}</div>` : ''
     box.innerHTML = `<div class="kurve_kopf">${kopf}</div>`
         + texte.map((t) => `<div class="kurve_text">${t}</div>`).join('')
-        + steuer
+        + steuer + steuer_ls
         + `<div class="kurve_bild"></div>`
         + `<div class="kurve_tip" style="display:none"></div>`
         + `<div class="kurve_groesse" title="${msg('Größe ändern')}"></div>`
@@ -2412,7 +2432,109 @@ function kurve_grafik_aktualisieren() {
     kurve_svg_zeichnen(box)
     kurve_box_einrichten(box)
     if (zv) zv_steuerung_einrichten(box)
+    if (n_st >= 2) ls_steuerung_einrichten(box)
     kurve_box_platzieren(box)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function ls_steuerung_einrichten(box: HTMLDivElement) {
+    //----------------------------------------------------------------------------------------------------
+    // Laststufen: Abspielen/Anhalten, Regler, Dauer
+    ls_K = draw_lastfall - 1
+    box.querySelector('.ls_spielen')?.addEventListener('click', () => ls_spielen_umschalten())
+    const regler = box.querySelector('.ls_regler') as HTMLInputElement | null
+    regler?.addEventListener('input', () => {
+        ls_spielt = false
+        ls_stufe_setzen(Number(regler.value))
+    })
+    const dauer = box.querySelector('.ls_dauer') as HTMLSelectElement | null
+    dauer?.addEventListener('change', () => {
+        ls_dauer = Number(dauer.value) || 10
+        ls_t0 = performance.now(); ls_i0 = stufe_gezeigt(ls_K)
+    })
+    ls_anzeige_aktualisieren()
+}
+
+//--------------------------------------------------------------------------------------------------------
+function ls_box(): HTMLDivElement | null {
+    //----------------------------------------------------------------------------------------------------
+    const box = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kurve_grafik') as HTMLDivElement | null
+    return box && box.style.display !== 'none' && kurve_ls && !kurve_zv ? box : null
+}
+
+//--------------------------------------------------------------------------------------------------------
+function ls_stufe_setzen(i: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Stufe i in den Ergebnisplatz der Kombination, Regler, Text und Marke sofort, Grafik höchstens einmal je Bild
+    const K = draw_lastfall - 1
+    if (stufen_anzahl(K) < 2) return
+    stufe_zeigen(K, i)
+    ls_anzeige_aktualisieren()
+    if (ls_bild_angefordert) return
+    ls_bild_angefordert = true
+    requestAnimationFrame(() => {
+        ls_bild_angefordert = false
+        zv_nur_bild = true
+        try { drawsystem() } finally { zv_nur_bild = false }
+    })
+}
+
+//--------------------------------------------------------------------------------------------------------
+function ls_anzeige_aktualisieren() {
+    //----------------------------------------------------------------------------------------------------
+    const box = ls_box()
+    if (!box || !kurve_ls) return
+    const K = draw_lastfall - 1, n = stufen_anzahl(K), i = stufe_gezeigt(K)
+    if (n < 2) return
+    const regler = box.querySelector('.ls_regler') as HTMLInputElement | null
+    if (regler && Number(regler.value) !== i) regler.value = String(i)
+    const knopf = box.querySelector('.ls_spielen')
+    if (knopf) knopf.textContent = ls_spielt ? '⏸' : '▶'
+    const kurve = kurve_laststeigerung(kurve_ls)
+    const einheit = kurve_ls.kontroll_richtung === 2 ? 'mrad' : 'mm'
+    const wert = box.querySelector('.ls_wert')
+    if (wert) wert.textContent = msg('Laststufe') + ' ' + i + ' / ' + (n - 1) + ': λ = ' + myFormat(stufe_lambda(K, i), 3, 4)
+        + (kurve[i] ? ', ' + kontroll_text(kurve_ls) + ' = ' + myFormat(kurve[i].u, 3, 3) + ' ' + einheit : '')
+        + (i === n - 1 ? ' (' + msg('Endzustand') + ')' : '')
+    // Marke auf der Kurve
+    const svg = box.querySelector('.kurve_bild svg') as SVGSVGElement | null
+    const p = svg?.querySelectorAll('.kurvenpunkt')[i] as SVGCircleElement | undefined
+    if (!svg || !p) return
+    let m = svg.querySelector('.ls_marke') as SVGCircleElement | null
+    if (!m) {
+        m = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+        m.setAttribute('class', 'ls_marke'); m.setAttribute('r', '6'); m.setAttribute('fill', 'none')
+        m.setAttribute('stroke', '#000000'); m.setAttribute('stroke-width', '2'); m.setAttribute('pointer-events', 'none')
+        svg.appendChild(m)
+    }
+    m.setAttribute('cx', p.getAttribute('cx') ?? '0'); m.setAttribute('cy', p.getAttribute('cy') ?? '0')
+}
+
+//--------------------------------------------------------------------------------------------------------
+function ls_spielen_umschalten() {
+    //----------------------------------------------------------------------------------------------------
+    if (ls_spielt) { ls_spielt = false; ls_anzeige_aktualisieren(); return }
+    const K = draw_lastfall - 1, n = stufen_anzahl(K)
+    if (n < 2) return
+    if (stufe_gezeigt(K) >= n - 1) ls_stufe_setzen(0)
+    ls_spielt = true
+    ls_K = K
+    ls_t0 = performance.now(); ls_i0 = stufe_gezeigt(K)
+    ls_anzeige_aktualisieren()
+    requestAnimationFrame(ls_bild)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function ls_bild(jetzt: number) {
+    //----------------------------------------------------------------------------------------------------
+    if (!ls_spielt) return
+    const K = draw_lastfall - 1, n = stufen_anzahl(K)
+    if (K !== ls_K || n < 2 || !ls_box()) { ls_spielt = false; ls_anzeige_aktualisieren(); return }
+    let i = ls_i0 + Math.floor(Math.max(0.0, jetzt - ls_t0) / 1000.0 / ls_dauer * (n - 1))
+    if (i >= n - 1) { i = n - 1; ls_spielt = false }
+    if (i !== stufe_gezeigt(K)) ls_stufe_setzen(i)
+    if (ls_spielt) requestAnimationFrame(ls_bild)
+    else ls_anzeige_aktualisieren()
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -2458,6 +2580,7 @@ function kurve_svg_zeichnen(box: HTMLDivElement) {
     else if (kurve_ls) bild.innerHTML = kurve_svg(kurve_ls, B, H, `width="${B}" height="${H}"`, false)
     else return
     kurve_tooltip_einrichten(box)
+    ls_anzeige_aktualisieren()
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -2863,6 +2986,11 @@ function kurve_tooltip_einrichten(box: HTMLDivElement) {
     for (let i = 1; i < px.length; i++) bogen.push(bogen[i - 1] + Math.hypot(px[i] - px[i - 1], py[i] - py[i - 1]))
     const lges = bogen[bogen.length - 1]
     let aktiv: SVGCircleElement | null = null
+    // Laststufen gespeichert: der gewählte Punkt wird auch in der Grafik gezeigt
+    const K_ls = draw_lastfall - 1
+    const mit_stufen = !!kurve_ls && !kurve_zv && stufen_anzahl(K_ls) === punkte.length
+    const waehlen = (i: number) => { if (mit_stufen && i >= 0) { ls_spielt = false; ls_stufe_setzen(i) } }
+    let maus_zieht = false
 
     const markieren = (p: SVGCircleElement | null) => {
         if (aktiv && aktiv !== p) aktiv.setAttribute('stroke', 'none')
@@ -2873,21 +3001,23 @@ function kurve_tooltip_einrichten(box: HTMLDivElement) {
     const tip_text = (p: SVGCircleElement) => { tip.textContent = p.dataset.tip ?? ''; tip.style.display = 'block' }
 
     // Maus: Tooltip am Punkt
-    const zeigen_maus = (ev: PointerEvent) => {
-        let best: SVGCircleElement | null = null, dmin = 16.0
-        for (const p of punkte) {
+    const zeigen_maus = (ev: PointerEvent): number => {
+        let best: SVGCircleElement | null = null, dmin = 16.0, ibest = -1
+        punkte.forEach((p, i) => {
             const r = p.getBoundingClientRect()
             const d = Math.hypot(ev.clientX - (r.left + r.width / 2), ev.clientY - (r.top + r.height / 2))
-            if (d < dmin) { dmin = d; best = p }
-        }
+            if (d < dmin) { dmin = d; best = p; ibest = i }
+        })
         markieren(best)
-        if (!best) { tip.style.display = 'none'; return }
-        tip_text(best)
-        const rb = box.getBoundingClientRect(), rp = best.getBoundingClientRect()
+        if (!best) { tip.style.display = 'none'; return -1 }
+        const bp: SVGCircleElement = best
+        tip_text(bp)
+        const rb = box.getBoundingClientRect(), rp = bp.getBoundingClientRect()
         let x = rp.left + rp.width / 2 - rb.left + 10, y = rp.top - rb.top - tip.offsetHeight - 6
         if (x + tip.offsetWidth > box.clientWidth) x = Math.max(0, rp.left - rb.left - tip.offsetWidth - 6)
         if (y < 0) y = rp.bottom - rb.top + 6
         tip.style.left = x + 'px'; tip.style.top = y + 'px'
+        return ibest
     }
 
     // Finger/Stift: Schiebe-Cursor
@@ -2897,7 +3027,7 @@ function kurve_tooltip_einrichten(box: HTMLDivElement) {
     linie.setAttribute('stroke', '#d02020'); linie.setAttribute('stroke-width', '1')
     linie.style.display = 'none'
     svg.insertBefore(linie, svg.firstChild)
-    let pc = lges                            // Cursor als Bogenlänge, anfangs am Endzustand
+    let pc = mit_stufen ? bogen[Math.min(stufe_gezeigt(K_ls), bogen.length - 1)] : lges   // Cursor als Bogenlänge, anfangs an der gezeigten Stufe
     let x_start = 0, pc_start = 0, weg = 0, finger = false
 
     const cursor_setzen = () => {
@@ -2906,6 +3036,7 @@ function kurve_tooltip_einrichten(box: HTMLDivElement) {
         for (let i = 1; i < px.length; i++) if (Math.abs(bogen[i] - pc) < Math.abs(bogen[best] - pc)) best = i
         const p = punkte[best]
         markieren(p)
+        waehlen(best)
         linie.setAttribute('x1', String(px[best])); linie.setAttribute('x2', String(px[best]))
         linie.style.display = ''
         tip_text(p)
@@ -2928,14 +3059,22 @@ function kurve_tooltip_einrichten(box: HTMLDivElement) {
     }
 
     svg.addEventListener('pointerdown', (ev) => {
-        if (ev.pointerType === 'mouse') { zeigen_maus(ev); return }
+        if (ev.pointerType === 'mouse') {
+            const i = zeigen_maus(ev)
+            if (mit_stufen) { ev.preventDefault(); ev.stopPropagation(); maus_zieht = true; waehlen(i) }
+            return
+        }
         ev.preventDefault(); ev.stopPropagation()
         finger = true; x_start = ev.clientX; pc_start = pc; weg = 0
         svg.setPointerCapture(ev.pointerId)
         cursor_setzen()
     })
     svg.addEventListener('pointermove', (ev) => {
-        if (ev.pointerType === 'mouse') { zeigen_maus(ev); return }
+        if (ev.pointerType === 'mouse') {
+            const i = zeigen_maus(ev)
+            if (maus_zieht && (ev.buttons & 1)) waehlen(i); else maus_zieht = false
+            return
+        }
         if (!finger) return
         weg = Math.max(weg, Math.abs(ev.clientX - x_start))
         pc = pc_start + (ev.clientX - x_start)
