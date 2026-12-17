@@ -6411,6 +6411,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
         let rest_alt = Infinity
         let eps_f_alt = Infinity, eps_f_min = Infinity, n_wachsend = 0
+        const verlauf: number[] = []                            // Konvergenzmaß je Iteration (< 1: konvergiert)
         for (iter = 0; iter < n_iter_max; iter++) {
 
             console.log("_________________  I T E R  = ", iter, " ___________________")
@@ -6779,6 +6780,22 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 eps_f_alt = eps_force
                 eps_f_min = Math.min(eps_f_min, eps_force)
                 if (n_wachsend >= 5 && eps_force > 10.0 * eps_f_min) return { konvergiert: false, singulaer: false, eps_force: eps_force }
+
+                // Residuum sinkt nicht mehr bzw. zu langsam (Kraftsteuerung): g = größtes Verhältnis Fehler/Toleranz.
+                // Kleinster Wert der letzten 5 Iterationen gegen den kleinsten davor; ohne Abnahme oder wenn die
+                // gemessene Abnahme bis g < 1 mehr Iterationen bräuchte als übrig sind, endet der Versuch jetzt
+                // (die Laststeigerung übernimmt den Schritt dann als „nicht konvergiert“, wie nach allen Iterationen)
+                if (!weg) {
+                    const g = Math.max(eps_force / epsForce_tol, eps_disp / epsDisp_tol)
+                    verlauf.push(g)
+                    const w = 5
+                    if (verlauf.length >= 2 * w) {
+                        const g_alt = Math.min(...verlauf.slice(0, verlauf.length - w))
+                        const g_neu = Math.min(...verlauf.slice(verlauf.length - w))
+                        const noetig = g_neu < g_alt ? w * Math.log(g_neu) / Math.log(g_alt / g_neu) : Infinity
+                        if (iter + noetig > n_iter_max - 1) return { konvergiert: false, singulaer: false, eps_force: eps_force }
+                    }
+                }
             }
 
         }  // ende iter

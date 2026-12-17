@@ -74,7 +74,10 @@ Entwurf: `schichtenstab_entwurf.md`.
   singulär, NaN, kein ε0 zu N oder Verformungszuwachs je Δλ > 1000 × erster Schritt („Verformungen laufen aus dem
   Ruder“). Anlass: Zweifeldträger des Nutzers brach beim ersten Stützriss ab (λ ≈ 21, Residuum linear konvergent,
   Toleranz 1e-12 nicht in 50 Iterationen), jetzt bis λ ≈ 213 (Feldbewehrung z = 35). Test t40g.
-  Offen: Rechenzeit (nicht konvergierte Schritte rechnen immer 50 Iterationen), Wegsteuerung unverändert.
+  V3.7.25: Ein Versuch endet früher, wenn das Konvergenzmaß g = max(eps_force/tol, eps_disp/tol) in den letzten
+  5 Iterationen nicht mehr sinkt oder die gemessene Abnahme g < 1 nicht mehr innerhalb der Iterationsgrenze
+  erreicht (nur Kraftsteuerung). Rechenzeit 2,2- bis 5-mal kürzer (Originaldatei Δλ = 0,1: 798 → 157 s), Ergebnisse
+  gleich. Wegsteuerung unverändert.
 - GUI-Reste vom 10.12. (prüfen, ob noch offen): eigener Dialog „Bewehrung zuordnen“, Bewehrung ausblenden,
   Verteilung bei Elementteilung.
 
