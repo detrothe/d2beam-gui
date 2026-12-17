@@ -6611,6 +6611,62 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>τ-Verlauf nur für Rechteck, TQ und Schichtenstab</source>
   <target>Répartition de τ uniquement pour rectangle, section en T et barre multicouche</target>
 </trans-unit>
+<trans-unit id="s655865982ea9fbcb">
+  <source>Verlauf der nichtlinearen Rechnung</source>
+  <target>Déroulement du calcul non linéaire</target>
+</trans-unit>
+<trans-unit id="s7b41dfef99e4cad0">
+  <source>Laststufe</source>
+  <target>Palier de charge</target>
+</trans-unit>
+<trans-unit id="s91d885d62a5d972c">
+  <source>Iteration</source>
+  <target>Itération</target>
+</trans-unit>
+<trans-unit id="s5c3968a51c1740f8">
+  <source>ohne Konvergenz</source>
+  <target>sans convergence</target>
+</trans-unit>
+<trans-unit id="sd67bbbe1c203d6b3">
+  <source>Fehler Kraft eps_force</source>
+  <target>Erreur en forces eps_force</target>
+</trans-unit>
+<trans-unit id="s47c94297343f6e4b">
+  <source>Fehler Verformung eps_disp</source>
+  <target>Erreur en déplacements eps_disp</target>
+</trans-unit>
+<trans-unit id="s02c1fb69eb1997bd">
+  <source>wird abgebrochen …</source>
+  <target>arrêt en cours …</target>
+</trans-unit>
+<trans-unit id="s4bdef7a2f66435ff">
+  <source>Kontrollverschiebung</source>
+  <target>Déplacement de contrôle</target>
+</trans-unit>
+<trans-unit id="sb2960d48ed57f0fa">
+  <source>grau: vorheriger Schritt</source>
+  <target>gris : pas précédent</target>
+</trans-unit>
+<trans-unit id="se76e4e68cd7e154e">
+  <source>vom Benutzer abgebrochen</source>
+  <target>arrêté par l’utilisateur</target>
+</trans-unit>
+<trans-unit id="s3e51b1eff2e8d1e7">
+  <source><x id="0" equiv-text="${komb_titel(k)}"/>: vom Benutzer abgebrochen, letzter Zustand bei λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/></source>
+  <target><x id="0" equiv-text="${komb_titel(k)}"/> : arrêté par l’utilisateur, dernier état à λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/></target>
+</trans-unit>
+<trans-unit id="s37ca54a50d48157b">
+  <source>Abgebrochen. Ausgegeben wird der letzte Zustand.</source>
+  <target>Arrêté. Le dernier état est affiché.</target>
+</trans-unit>
+<trans-unit id="sacf413dc6f2a60dc">
+  <source>Rechnung beendet.</source>
+  <target>Calcul terminé.</target>
+</trans-unit>
+<trans-unit id="se4962c7b5bbacb90">
+  <source><x id="0" equiv-text="${komb_titel(iKomb - 1)}"/>: vom Benutzer abgebrochen</source>
+  <target><x id="0" equiv-text="${komb_titel(iKomb - 1)}"/> : arrêté par l’utilisateur</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

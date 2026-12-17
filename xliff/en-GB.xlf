@@ -6611,6 +6611,62 @@ The file is saved in the default download folder</target>
   <source>τ-Verlauf nur für Rechteck, TQ und Schichtenstab</source>
   <target>τ distribution only for rectangle, T-section and layered beam</target>
 </trans-unit>
+<trans-unit id="s655865982ea9fbcb">
+  <source>Verlauf der nichtlinearen Rechnung</source>
+  <target>Progress of the nonlinear analysis</target>
+</trans-unit>
+<trans-unit id="s7b41dfef99e4cad0">
+  <source>Laststufe</source>
+  <target>Load step</target>
+</trans-unit>
+<trans-unit id="s91d885d62a5d972c">
+  <source>Iteration</source>
+  <target>Iteration</target>
+</trans-unit>
+<trans-unit id="s5c3968a51c1740f8">
+  <source>ohne Konvergenz</source>
+  <target>without convergence</target>
+</trans-unit>
+<trans-unit id="sd67bbbe1c203d6b3">
+  <source>Fehler Kraft eps_force</source>
+  <target>Force error eps_force</target>
+</trans-unit>
+<trans-unit id="s47c94297343f6e4b">
+  <source>Fehler Verformung eps_disp</source>
+  <target>Displacement error eps_disp</target>
+</trans-unit>
+<trans-unit id="s02c1fb69eb1997bd">
+  <source>wird abgebrochen …</source>
+  <target>stopping …</target>
+</trans-unit>
+<trans-unit id="s4bdef7a2f66435ff">
+  <source>Kontrollverschiebung</source>
+  <target>Control displacement</target>
+</trans-unit>
+<trans-unit id="sb2960d48ed57f0fa">
+  <source>grau: vorheriger Schritt</source>
+  <target>grey: previous step</target>
+</trans-unit>
+<trans-unit id="se76e4e68cd7e154e">
+  <source>vom Benutzer abgebrochen</source>
+  <target>stopped by the user</target>
+</trans-unit>
+<trans-unit id="s3e51b1eff2e8d1e7">
+  <source><x id="0" equiv-text="${komb_titel(k)}"/>: vom Benutzer abgebrochen, letzter Zustand bei λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/></source>
+  <target><x id="0" equiv-text="${komb_titel(k)}"/>: stopped by the user, last state at λ = <x id="1" equiv-text="${myFormat(lam, 3, 4)}"/></target>
+</trans-unit>
+<trans-unit id="s37ca54a50d48157b">
+  <source>Abgebrochen. Ausgegeben wird der letzte Zustand.</source>
+  <target>Stopped. The last state is output.</target>
+</trans-unit>
+<trans-unit id="sacf413dc6f2a60dc">
+  <source>Rechnung beendet.</source>
+  <target>Analysis finished.</target>
+</trans-unit>
+<trans-unit id="se4962c7b5bbacb90">
+  <source><x id="0" equiv-text="${komb_titel(iKomb - 1)}"/>: vom Benutzer abgebrochen</source>
+  <target><x id="0" equiv-text="${komb_titel(iKomb - 1)}"/>: stopped by the user</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

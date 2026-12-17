@@ -42,7 +42,8 @@ import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
 import { init_grafik, drawsystem, init_two, init_panel, set_unit_grafik, reset_dyn_eigenformen, ergebnisse_grafik_loeschen } from "./grafik";
 import { show_controller_THIIO, show_controller_bettung, show_controller_pruefen, show_controller_results, show_controller_truss } from "../components/dr-control-panel"
-import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe } from "./ausgabe"
+import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, kontroll_text } from "./ausgabe"
+import { verlauf, verlauf_start, verlauf_kombination, verlauf_schritt, verlauf_iteration, verlauf_punkt, verlauf_pause, verlauf_ende, abbruch_grund } from "./nl_verlauf"
 import { ausgabe_umhuellende } from "./umhuellende"
 import { alertdialog, AlertDialog } from "../pages/confirm_dialog";
 import { SlCheckbox } from "@shoelace-style/shoelace";
@@ -618,6 +619,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
     console.log("in rechnen");
 
     let status: Promise<RechenStatus> = Promise.resolve('fehler');
+    if (verlauf.laeuft) return status            // nichtlineare Rechnung läuft noch (Verlaufsdialog)
 
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
@@ -809,6 +811,9 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
                         return (ret === 0 && berechnung_erfolgreich) ? 'ok' : 'fehler_gemeldet'
                     },
                     (e): RechenStatus => { console.error('Fehler in calculate', e); return 'fehler'; });
+                // App-Test und Screenshots: Rechnung läuft (nichtlinear asynchron, siehe nl_verlauf.ts)
+                ;(globalThis as any).__d2beam_rechnet = true
+                status = status.finally(() => { (globalThis as any).__d2beam_rechnet = false })
                 if (stadyn === 0) reset_dyn_eigenformen();
                 show_controller_results(true);
                 // if (THIIO_flag === 0) show_controller_THIIO(false);
@@ -2384,7 +2389,7 @@ async function calculate() {
 
 
             if (matprop_flag === 1) {   // nichtlineare Berechnung
-                nonlinear(stiff, R, u, newDiv)
+                await nonlinear(stiff, R, u, newDiv)
             }
 
             else if (THIIO_flag === 0) { // Theorie I.Ordnung
@@ -2903,7 +2908,7 @@ async function calculate() {
             zv_bau_zustand = null
             zv_lager_weg = new Set<number>()
             if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner' && (nl.federn.length > 0 || zv_kette_nl)) {
-                statik = zv_ausgangszustand_nl(nl, R, u, newDiv)
+                statik = await zv_ausgangszustand_nl(nl, R, u, newDiv)
                 statik_ok = statik !== null
             } else if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner') {
                 const z = zeitverlauf
@@ -3566,7 +3571,7 @@ function grundzustand_kette(k: number, name: string): TZVStatik {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTMLDivElement): TZVStatik | null {
+async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTMLDivElement): Promise<TZVStatik | null> {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5d: nichtlinearer statischer Ausgangszustand mit derselben Newton-Iteration wie die Kombinationen
     // (nonlinear(), auch Ketten „Ende von Kombination k“). Dafür bekommen die Elemente vorübergehend die
@@ -3597,7 +3602,7 @@ function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTML
     matprop_flag = 1
     let statik: TZVStatik | null = null
     try {
-        nonlinear(st, R, u, newDiv, zv_ausgang_intern())
+        await nonlinear(st, R, u, newDiv, zv_ausgang_intern())
         if (nl_ausgang_text !== '') {
             write(msg(str`Zeitverlauf: der nichtlineare Ausgangszustand ${zv_ausgang_name()} wurde nicht erreicht (${nl_ausgang_text}), nicht gerechnet`))
             keineKonvergenzErreicht = true
@@ -5695,13 +5700,13 @@ interface TBauSicherung {
 
 // Ergebnis einer Gleichgewichtsiteration; aussichtslos: kein brauchbarer Stand (NaN, kein ε0 zu N), eps_force: Residuum
 // am Ende eines nicht konvergierten Versuchs
-type TIterErgebnis = { konvergiert: boolean, singulaer: boolean, aussichtslos?: boolean, eps_force?: number }
+type TIterErgebnis = { konvergiert: boolean, singulaer: boolean, aussichtslos?: boolean, eps_force?: number, abgebrochen?: boolean }
 
-function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe: number[][], setze: (f: number[]) => void,
-    iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => TIterErgebnis,
+async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe: number[][], setze: (f: number[]) => void,
+    iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => Promise<TIterErgebnis>,
     innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[],
     bauphase_anwenden?: (k: number) => boolean, sicherung?: TBauSicherung, stufen_auto = false,
-    weiter_ohne_konvergenz = false): { ergebnis: TLaststeigerung, abbruch_text: string } {
+    weiter_ohne_konvergenz = false): Promise<{ ergebnis: TLaststeigerung, abbruch_text: string }> {
     //-----------------------------------------------------------------------------------------------------------
     // Rechnet die Kette glieder (0-basierte Kombinationen) nacheinander: Lasten der vorherigen Glieder fest, die des
     // aktuellen Glieds mit λ (voll: λ = 1/n, 2/n, …, 1; steigern: Δλ, 2Δλ, … bis λmax). Nach jedem konvergierten
@@ -5804,7 +5809,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
             return dl > 0.0 ? m / dl : 0.0
         }
 
-        const schritt_bestaetigen = () => {
+        const schritt_bestaetigen = (konvergiert = true) => {
             for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].bestaetigen_schritt()
             for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
             if (ieq_k < 0) {
@@ -5823,6 +5828,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
             zustaende = neu
             const uk = ieq_k >= 0 ? U_total[ieq_k] : 0.0
             erg.schritte.push({ kombi: k + 1, lambda: lam, u: uk, ereignisse: ereignisse, t: kr_el.length > 0 ? kr_zeit : undefined })
+            if (letztes) verlauf_punkt(uk * 1000.0, lam, konvergiert, kontroll_text(erg))
             if (letztes && (!hoechst_gesetzt || lam > erg.lambda_hoechst + 1e-6 * Math.abs(lam))) { erg.lambda_hoechst = lam; erg.u_hoechst = uk; hoechst_gesetzt = true }
         }
 
@@ -5840,11 +5846,14 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
                 // Abschnitt: vom erreichten Wert u0 in n Schritten auf das Ziel
                 if (iz > 0) { u0 = u[weg.ieq]; t = 0.0; dlam = dlam0; in_folge = 0 }
                 while (t < 1.0 - 1e-12) {
+                    if (verlauf.abbrechen) { grund = abbruch_grund(); break }
                     const t_neu = Math.min(t + dlam, 1.0)
                     weg.ziel = u0 + t_neu * (ziele[iz] - u0)
                     weg.lam = lam
                     setze(faktoren(k, lam))
-                    const r = iteriere(iKomb, false, false, weg)
+                    verlauf_schritt(lam, dlam)
+                    const r = await iteriere(iKomb, false, false, weg)
+                    if (r.abgebrochen) { zurueck(); grund = abbruch_grund(); break }
                     if (r.konvergiert) {
                         t = t_neu
                         lam = weg.lam
@@ -5863,9 +5872,12 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
             if (letztes) erg.ziel_erreicht = grund === ''
         } else if (!ist_weg) {
             while (lam < lam_max - 1e-12 * lam_max) {
+                if (verlauf.abbrechen) { grund = abbruch_grund(); break }
                 const lam_neu = Math.min(lam + dlam, lam_max)
                 setze(faktoren(k, lam_neu))
-                const r = iteriere(iKomb, false, false)
+                verlauf_schritt(lam_neu, dlam)
+                const r = await iteriere(iKomb, false, false)
+                if (r.abgebrochen) { zurueck(); grund = abbruch_grund(); break }
                 const dl = lam_neu - lam
                 const zuwachs = weiter_ohne_konvergenz ? du_je_dlam(dl) : 0.0
                 const ruder = weiter_ohne_konvergenz && du_ref > 0.0 && (!Number.isFinite(zuwachs) || zuwachs > 1000.0 * du_ref)
@@ -5873,7 +5885,7 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
                 if (uebernehmen) {
                     if (du_ref === 0.0) du_ref = zuwachs
                     lam = lam_neu
-                    schritt_bestaetigen()
+                    schritt_bestaetigen(r.konvergiert)
                     if (r.konvergiert) vergroessern()
                     else {
                         in_folge = 0
@@ -5899,8 +5911,9 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
                 for (const ie of kr_el) if (el[ie].isActive) d = Math.max(d, el[ie].kr_et_korrektur(kr_zeit, iKomb - 1))
                 if (d < 1e-8) break
                 setze(faktoren(k, lam))
-                const r = iteriere(iKomb, false, false)
-                if (!r.konvergiert) grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz')
+                const r = await iteriere(iKomb, false, false)
+                if (r.abgebrochen) grund = abbruch_grund()
+                else if (!r.konvergiert) grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz')
             }
             for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_merken(kr_zeit, iKomb - 1)
             // bis t = ∞ (Stufe 6c): Zeitschritte wie sonst (Δφ, Betonalter höchstens × 1,5), bis in allen Stäben
@@ -5917,7 +5930,9 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
                 } else T1 = kr_naechster_zeitpunkt(kr_zeit, T_ende, p.dphi)
                 for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_schritt(kr_zeit, T1)
                 setze(faktoren(k, lam))
-                const r = iteriere(iKomb, false, false)
+                verlauf_schritt(lam, 0.0)
+                const r = await iteriere(iKomb, false, false)
+                if (r.abgebrochen) { grund = abbruch_grund(); break }
                 if (!r.konvergiert) { grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz'); break }
                 for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_bestaetigen()
                 kr_zeit = T1
@@ -5932,7 +5947,9 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
         if (letztes) {
             erg.lambda_ende = lam
             erg.abbruch = grund
-            if (ist_weg) {
+            if (grund === abbruch_grund()) {
+                abbruch_text = '++++ ' + msg(str`${komb_titel(k)}: vom Benutzer abgebrochen, letzter Zustand bei λ = ${myFormat(lam, 3, 4)}`) + ' ++++'
+            } else if (ist_weg) {
                 if (grund !== '') {
                     const uk = ieq_k >= 0 ? U_total[ieq_k] * 1000.0 : 0.0
                     abbruch_text = '++++ ' + msg(str`${komb_titel(k)}: Zielverschiebung nicht erreicht, u = ${myFormat(uk, 2, 3)} mm bzw. mrad, λ = ${myFormat(lam, 3, 4)} (${grund})`) + ' ++++'
@@ -5958,7 +5975,17 @@ function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe:
 //---------------------------------------------------------------------------------------------------------------
 //---------------------------------------------------------------------------------------------------------------
 
-function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivElement, nur_komb = 0): number {
+async function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivElement, nur_komb = 0): Promise<number> {
+    // Verlaufsdialog (nl_verlauf.ts): Rechnung gibt regelmäßig an den Browser ab, Dialog ab 0,5 s Rechenzeit
+    verlauf_start(epsDisp_tol, epsForce_tol, n_iterationen)
+    try {
+        return await nonlinear_intern(stiff, R, u, newDiv, nur_komb)
+    } finally {
+        verlauf_ende(verlauf.abbrechen ? msg('Abgebrochen. Ausgegeben wird der letzte Zustand.') : msg('Rechnung beendet.'))
+    }
+}
+
+async function nonlinear_intern(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivElement, nur_komb = 0): Promise<number> {
 
     //---------------------------------------------------------------------------------------------------------------
     // nur_komb > 0 (Stufe 5d): nur diese Kombination rechnen, ohne Ausgabe (Ausgangszustand des nichtlinearen
@@ -6405,14 +6432,19 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
     // Schritte (die Tangente kennt den Sprung nicht) -> mindestens 50 Iterationen
     const schicht_nl = el.some((e: any, ie: number) => ie < nelemTotal && e.isActive && e instanceof CSchichtStab && e.nl)
     const n_iter_max = schicht_nl ? Math.max(n_iterationen, 50) : n_iterationen
+    verlauf.n_iter_max = n_iter_max
     if (schicht_nl && n_iterationen < 50 && nur_komb === 0) write(msg('Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt'))
 
-    const iteriere = (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung): TIterErgebnis => {
+    const iteriere = async (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung): Promise<TIterErgebnis> => {
 
         let rest_alt = Infinity
         let eps_f_alt = Infinity, eps_f_min = Infinity, n_wachsend = 0
-        const verlauf: number[] = []                            // Konvergenzmaß je Iteration (< 1: konvergiert)
+        const g_verlauf: number[] = []                          // Konvergenzmaß je Iteration (< 1: konvergiert)
         for (iter = 0; iter < n_iter_max; iter++) {
+
+            // Verlaufsdialog: an den Browser abgeben, „Abbrechen“ beendet den Versuch ohne Ergebnis
+            await verlauf_pause()
+            if (verlauf.abbrechen) return { konvergiert: false, singulaer: false, aussichtslos: true, abgebrochen: true }
 
             console.log("_________________  I T E R  = ", iter, " ___________________")
             console.log("nodedosp0", nodeDisp0.length)
@@ -6763,6 +6795,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             }
 
             it_global++
+            if (!nur_schiefstellung) verlauf_iteration(iter, eps_disp, eps_force)
 
             if (nur_schiefstellung) return { konvergiert: true, singulaer: false };
             if (eps_disp < epsDisp_tol && eps_force < epsForce_tol) return { konvergiert: true, singulaer: false };
@@ -6787,11 +6820,11 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 // (die Laststeigerung übernimmt den Schritt dann als „nicht konvergiert“, wie nach allen Iterationen)
                 if (!weg) {
                     const g = Math.max(eps_force / epsForce_tol, eps_disp / epsDisp_tol)
-                    verlauf.push(g)
+                    g_verlauf.push(g)
                     const w = 5
-                    if (verlauf.length >= 2 * w) {
-                        const g_alt = Math.min(...verlauf.slice(0, verlauf.length - w))
-                        const g_neu = Math.min(...verlauf.slice(verlauf.length - w))
+                    if (g_verlauf.length >= 2 * w) {
+                        const g_alt = Math.min(...g_verlauf.slice(0, g_verlauf.length - w))
+                        const g_neu = Math.min(...g_verlauf.slice(g_verlauf.length - w))
                         const noetig = g_neu < g_alt ? w * Math.log(g_neu) / Math.log(g_alt / g_neu) : Infinity
                         if (iter + noetig > n_iter_max - 1) return { konvergiert: false, singulaer: false, eps_force: eps_force }
                     }
@@ -6870,6 +6903,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
 
         console.log("\n***************  K O M B I N A T I O N ", iKomb, "\n\n")
         if (!still) write("\n***************  " + komb_titel(iKomb - 1).toUpperCase().split("").join(" ") + "\n")
+        verlauf_kombination(komb_titel(iKomb - 1))
 
         // Kette der Kombinationen (Ausgangszustände) bis iKomb, Faktoren der Gesamtlast (alle λ = 1)
         const glieder = kette(iKomb - 1, nkombinationen)
@@ -6904,8 +6938,8 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
         if (trivial) {
 
             setze(f_ges)
-            const r = iteriere(iKomb, false, !still && !schicht_nl)
-            if (schicht_nl && !r.konvergiert) {
+            const r = await iteriere(iKomb, false, !still && !schicht_nl)
+            if (schicht_nl && !r.konvergiert && !r.abgebrochen) {
                 // Schichtenstäbe mit nichtlinearem Material: die volle Last in einem Schritt reißt so viel auf einmal,
                 // dass der Newton nicht konvergiert oder die Tangente nicht positiv definit wird -> vom unbelasteten
                 // Zustand aus in Laststufen (Start Δλ = 1/8, Halbieren und Verdoppeln wie bei der Laststeigerung)
@@ -6919,6 +6953,10 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 det_melden = false
                 it_global = 0
             } else {
+                if (r.abgebrochen) {
+                    if (still) nl_ausgang_text = abbruch_grund()
+                    else write('++++ ' + msg(str`${komb_titel(iKomb - 1)}: vom Benutzer abgebrochen`) + ' ++++')
+                }
                 if (r.singulaer) { det_melden = true; if (still) nl_ausgang_text = msg('Gleichungssystem singulär'); bau_ende(); return 1; }
                 if (still && !(eps_disp < epsDisp_tol && eps_force < epsForce_tol)) nl_ausgang_text = msg('keine Konvergenz')
             }
@@ -6931,7 +6969,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
                 // Kette), danach wieder unbelastet
                 if (gestaffelt) bau_endsystem_der_kette(glieder)
                 setze(f_ges)
-                const r = iteriere(iKomb, true, true)
+                const r = await iteriere(iKomb, true, true)
                 if (r.singulaer) { det_melden = true; bau_ende(); return 1; }
                 u.fill(0.0); u_gesamt.fill(0.0); u_last.fill(0.0)
                 if (gestaffelt) bau_anfangssystem(true)
@@ -6940,7 +6978,7 @@ function nonlinear(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivE
             }
             if (gestaffelt) innere_kraefte(iKomb)
 
-            const erg = laststeigerung_rechnen(iKomb, glieder, ke, setze, iteriere, innere_kraefte, u, u_gesamt,
+            const erg = await laststeigerung_rechnen(iKomb, glieder, ke, setze, iteriere, innere_kraefte, u, u_gesamt,
                 gestaffelt ? bau_anwenden : undefined, gestaffelt ? bau_sicherung(iKomb, faktor_bau_schluessel) : undefined,
                 ist_standard(get_komb_r(iKomb - 1)), schicht_nl)
             abbruch_text = erg.abbruch_text

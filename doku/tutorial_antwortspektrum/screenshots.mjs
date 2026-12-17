@@ -72,7 +72,7 @@ async function laden(datei) {
 const rect = async (expr) => await ev(`(async () => { const el = ${expr}; return __rect(el); })()`);
 const TAB = (id) => `(() => { const e = __H.getElementById('${id}'); return e.shadowRoot?.querySelector('table') ?? e })()`;
 const rechnen = async () => {
-  await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(6000); __walk(document); return true })()`);
+  await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(6000); while (globalThis.__d2beam_rechnet) await __sleep(200); __walk(document); return true })()`);
 };
 const dialog_auf = async () => {
   await ev(`(async () => { await __tab('tab-mass'); await __AS()._oeffnen(); await __sleep(900);

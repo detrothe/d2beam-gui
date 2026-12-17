@@ -86,9 +86,14 @@ Entwurf: `schichtenstab_entwurf.md`.
   V3.7.28: eigener Eintrag „Schubspannungen τ“ im Bedienfeld (auch ohne σ); Timoshenko-Stab mit Rechteck und TQ:
   τ = −V S/(I b) aus der Geometrie (Schwerpunkt und I numerisch, damit ∫τ b dz = V), Querschnittsumriss im Schnitt;
   Querschnittswerte und Profile ohne Geometrie: Hinweis. Offen: Profile (Blechdicken fehlen in der Profiltabelle).
-- Geplant (Nutzer 2026-12-17): Verlaufsdialog für alle NL-Rechnungen (λ-w, λ, Iterationszähler, eps_force/eps_disp
-  je Schritt, Abbrechen zeigt den letzten Zustand); Zustände je Laststufe im Arbeitsspeicher speichern und mit
-  Regler/Abspielen Risse und Spannungen über die Laststeigerung zeigen.
+- V3.7.29: Verlaufsdialog der nichtlinearen Rechnung (nl_verlauf.ts): nonlinear()/laststeigerung_rechnen/iteriere
+  asynchron, Abgabe an den Browser höchstens alle 30 ms (MessageChannel, im Hintergrund-Tab nicht gedrosselt),
+  Dialog ab 0,5 s: Laststufe, λ, Δλ, Iteration, ohne Konvergenz, Zeit, λ-w-Kurve (nicht konvergiert rot),
+  eps_force/eps_disp logarithmisch je Schritt (vorheriger grau, Toleranz grün). Abbrechen: letzter übernommener
+  Zustand wird ausgegeben, weitere Kombinationen mit Abbruchmeldung. globalThis.__d2beam_rechnet für App-Test und
+  Screenshot-Skripte (runner.mjs wartet darauf). Kostet etwa 10 % Rechenzeit (32 → 35,6 s beim Zweifeldträger).
+- Geplant (Nutzer 2026-12-17): Zustände je Laststufe im Arbeitsspeicher speichern und mit Regler/Abspielen Risse
+  und Spannungen über die Laststeigerung zeigen.
 - GUI-Reste vom 10.12. (prüfen, ob noch offen): eigener Dialog „Bewehrung zuordnen“, Bewehrung ausblenden,
   Verteilung bei Elementteilung.
 

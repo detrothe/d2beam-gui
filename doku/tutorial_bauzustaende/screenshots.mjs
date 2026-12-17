@@ -100,7 +100,7 @@ await dialog_bau(2, ['id_gelenk_zu'], B('dialog_b2'));
 
 // Rechnen, Hinweis im Protokoll
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 2, mobile: false });
-await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(5000); __walk(document); return true })()`);
+await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(5000); while (globalThis.__d2beam_rechnet) await __sleep(200); __walk(document); return true })()`);
 await bild(B('rechnen'), await ev(`(() => { const r = __H.getElementById('output').getBoundingClientRect(); return { x: 0, y: r.y - 10, width: 1280, height: 150 } })()`));
 
 // Ergebnisse je Kombination (niedrigeres Fenster, damit der Träger das Bild füllt; Auswahl Knickfigur ausblenden)
@@ -166,7 +166,7 @@ await dialog_bau(2, ['id_stab_aus'], B2('dialog_b2'));
 
 // Rechnen und Ergebnisse
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 2, mobile: false });
-await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(5000); __walk(document); return true })()`);
+await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(5000); while (globalThis.__d2beam_rechnet) await __sleep(200); __walk(document); return true })()`);
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 620, deviceScaleFactor: 2, mobile: false });
 await sleep(800);
 await ev(`(async () => { await __tab('tab-grafik');
@@ -203,7 +203,7 @@ await bild(B3('liste_bau'), await ev(LISTE_BAU));
 await dialog_bau(4, ['id_stab_ein', 'id_einbau'], B3('dialog_b4'));
 
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 2, mobile: false });
-await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(6000); __walk(document); return true })()`);
+await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(6000); while (globalThis.__d2beam_rechnet) await __sleep(200); __walk(document); return true })()`);
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1000, deviceScaleFactor: 2, mobile: false });
 await sleep(800);
 await ev(`(async () => { await __tab('tab-grafik');
@@ -257,7 +257,7 @@ await ev(`__tab('tab-kombinationen')`);
 await bild(B1N('kombinationen'), await rect(TAB('id_kombinationen_tabelle'), 10));
 await dialog_komb(2, ['id_ausgang', 'id_faktor_bau'], B1N('dialog_k2'));
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 2, mobile: false });
-await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(5000); __walk(document); return true })()`);
+await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(5000); while (globalThis.__d2beam_rechnet) await __sleep(200); __walk(document); return true })()`);
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 520, deviceScaleFactor: 2, mobile: false });
 await sleep(800);
 await ev(`(async () => { await __tab('tab-grafik');
@@ -297,7 +297,7 @@ await dialog_komb(1, ['id_ausgang', 'id_dauer'], B4('dialog_k1'));
 
 // Rechnen und Ergebnisse
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 2, mobile: false });
-await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(8000); __walk(document); return true })()`);
+await ev(`(async () => { await __tab('tab-haupt'); __H.getElementById('rechnen').click(); await __sleep(8000); while (globalThis.__d2beam_rechnet) await __sleep(200); __walk(document); return true })()`);
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 520, deviceScaleFactor: 2, mobile: false });
 await sleep(800);
 await ev(`(async () => { await __tab('tab-grafik');

@@ -78,6 +78,9 @@ for (const f of files) {
     }
     haupt.shadowRoot.getElementById('rechnen').click();
     await sleep(6000);
+    // nichtlineare Rechnung läuft asynchron (Verlaufsdialog): warten, bis sie fertig ist
+    while (globalThis.__d2beam_rechnet) await sleep(200);
+    await sleep(500);
     walk(document);
     const out = haupt.shadowRoot.getElementById('output').value;
     const resEl = haupt.shadowRoot.getElementById('id_results');
