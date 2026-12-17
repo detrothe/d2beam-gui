@@ -98,8 +98,8 @@ Entwurf: `schichtenstab_entwurf.md`.
   Größtwerte (Maßstab) bleiben die des Endzustands. Kurvenkasten: Abspielknopf, Regler, Dauer 5–40 s, Marke auf der
   Kurve, Klicken/Ziehen auf der Kurve wählt die Stufe. Andere Kombination/Kurve aus: zurück auf den Endzustand.
   Grenze geschätzt 400 MB; Zweifeldträger 427 Stufen: Heap gesamt 84 MB, keine messbare Mehrzeit.
-  Stufe 0 ohne eigene Auswertung der inneren Kräfte (störte die Hysterese-Federn, t27). Offen: PDF/Export zeigt die
-  gerade gewählte Stufe (gewollt?). Regression 1379/1379.
+  Stufe 0 ohne eigene Auswertung der inneren Kräfte (störte die Hysterese-Federn, t27). PDF/Export zeigen die
+  gerade gewählte Stufe (so gewollt, Nutzer 2026-12-17). Regression 1379/1379.
 - GUI-Reste vom 10.12. (prüfen, ob noch offen): eigener Dialog „Bewehrung zuordnen“, Bewehrung ausblenden,
   Verteilung bei Elementteilung.
 
