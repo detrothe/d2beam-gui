@@ -250,15 +250,17 @@ const lage_z_m = (q: TQuerschnittZustand, l: TSchichtLage) => (lage_z(l.lage, q.
 // Ergebnis: Kraft [MN], Moment um die Bezugsachse [MNm] und Tangente [MN, MNm, MNm²] (EA, ES, EI)
 function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infinity, zst?: TFaserZustaende) {
     let N = 0, M = 0, EA = 0, ES = 0, EI = 0
-    const add = (z: number, A: number, s: number, Et: number) => {
+    let nEA = 0, nES = 0, nEI = 0               // Anteil negativer Tangenten (abfallender Ast des Betons)
+    const add = (z: number, A: number, s: number, Et: number, Et_neg = 0) => {
         N += s * A; M += s * A * z; EA += Et * A; ES += Et * A * z; EI += Et * A * z * z
+        nEA += Et_neg * A; nES += Et_neg * A * z; nEI += Et_neg * A * z * z
     }
     for (const st of beton_stuecke(q, mat, z_bis)) {
         const dz = st.zb - st.za, zm = (st.za + st.zb) / 2
         for (const [z, g] of [[st.za, 1], [zm, 4], [st.zb, 1]]) {
             const e = eps_innen(q, z, zm)
             const r = mat.beton(e, q.zr + z * 100)
-            add(z, g / 6 * dz * st.b(z), r.s, r.Et)
+            add(z, g / 6 * dz * st.b(z), r.s, r.Et, Math.min(r.Et, 0))
             if (zst) { if (r.riss) zst.riss = true; if (r.versagt) zst.versagt = true; if (e < zst.eps_c_min) zst.eps_c_min = e }
         }
     }
@@ -267,10 +269,10 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
         if (!(z < z_bis)) continue
         const ec = eps_beton(q, z)
         const rs = mat.stahl(eps_stahl(q, z, l), l, ec, q), rc = mat.beton(ec, q.zr + z * 100)
-        add(z, l.As / 1e4, rs.s - rc.s, rs.Et - rc.Et)
+        add(z, l.As / 1e4, rs.s - rc.s, rs.Et - rc.Et, -Math.min(rc.Et, 0))
         if (zst) { if (rs.fliesst) zst.fliesst = true; if (rs.bruch) zst.bruch = true }
     }
-    return { N, M, EA, ES, EI }
+    return { N, M, EA, ES, EI, neg: { EA: nEA, ES: nES, EI: nEI } }
 }
 
 // Zustände der Fasern eines Querschnitts: Beton gerissen bzw. auf Druck versagt, Stahl fließt bzw. über ε_uk
@@ -296,7 +298,13 @@ export function querschnitt_antwort(sd: TSchichtElement, x: number, eps0: number
     // waagerecht), dann wird die Biegesteifigkeit k22 − k12²/k11 auf 5 % des Werts ohne diesen Anteil begrenzt: so
     // findet der Newton unter Laststeuerung den ansteigenden Ast, und auf einem fast waagerechten Stück konvergiert er
     // nicht nur mit dem Faktor 1 − k_wahr/k (ganz ohne den Anteil wäre das fast 1)
-    const sp = mat.sprung_tangente?.(q)
+    // Der abfallende Ast des Betons (ohne Zuggurt) wirkt genauso: sein negativer Anteil r.neg wird wie der der
+    // Risskante behandelt (Bezug für die 5 % ist die Tangente ohne ihn)
+    let sp = mat.sprung_tangente?.(q) ?? null
+    if (r.neg.EA !== 0 || r.neg.EI !== 0) {
+        sp = { EA: (sp?.EA ?? 0) + r.neg.EA, ES: (sp?.ES ?? 0) + r.neg.ES, EI: (sp?.EI ?? 0) + r.neg.EI }
+        r.EA -= r.neg.EA; r.ES -= r.neg.ES; r.EI -= r.neg.EI
+    }
     // Tangente mit dem Anteil der Risskante, ungefiltert (gemischte Formulierung: dort wird nur gebraucht, dass k11 und
     // k22 − k12²/k11 positiv sind)
     const roh = sp ? { EA: (r.EA + sp.EA) * 1000, ES: (r.ES + sp.ES) * 1000, EI: (r.EI + sp.EI) * 1000 }

@@ -24,6 +24,7 @@ export interface TSchichtQuerschnitt {
     dz_max: number;         // größte Schichtdicke [cm] für die Integration über die Höhe
     alpha_T?: number;       // Wärmedehnzahl Beton [1/K], fehlt = ALPHA_T_BETON
     lambda_sr?: number;     // Zuggurtmodell: Rissabstand s_r = λ s_r0 (0,5 … 1), fehlt = 2/3
+    eps_e?: number;         // Ende des abfallenden Astes auf Zug [‰], nur ohne Ø in allen Lagen; fehlt = EPS_E_AST (1 ‰)
 }
 
 export const ES_DEFAULT = 200000.0;   // MN/m², Betonstahl

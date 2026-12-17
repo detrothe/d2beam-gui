@@ -100,6 +100,14 @@ Entwurf: `schichtenstab_entwurf.md`.
   Grenze geschätzt 400 MB; Zweifeldträger 427 Stufen: Heap gesamt 84 MB, keine messbare Mehrzeit.
   Stufe 0 ohne eigene Auswertung der inneren Kräfte (störte die Hysterese-Federn, t27). PDF/Export zeigen die
   gerade gewählte Stufe (so gewollt, Nutzer 2026-12-17). Regression 1379/1379.
+- V3.7.31: Beton ohne Zuggurt (keine Lage des Teilelements mit Ø, mit Betonklasse): abfallender Ast auf Zug statt
+  Ausfall, σ = a/ε² + b ε + c mit σ(ε_cr) = f_ctm, σ(ε_e) = 0 (σ_e = 0), Steigung −E_cm bei ε_cr (Formel des Nutzers
+  aus dem Fortran-Programm, symbolisch geprüft; monoton fallend für alle ε_e > ε_cr). ε_e im Schichtquerschnitt
+  (eps_e in ‰, fehlt = 1 ‰; ε_e ≤ ε_cr: kein Ast). Gedächtnis: obere Hülle der Dehnungsebenen je Integrationspunkt,
+  Entlastung/Wiederbelastung über die Sekante zum Ursprung. Negativer Tangentenanteil wie die Risskante begrenzt
+  (5 %), sprung_tangente entfällt mit Ast. Mit Ø in einer Lage unverändert (Zuggurt, keine doppelte Zugversteifung).
+  Ältere App-Test-Modelle ohne Ø mit eps_e = 0,01 (ohne Ast); neu t40i/j (Kragarm M = 80/150 kNm gegen pruefen.py),
+  Probe nachrechnung/beton_ast.ts. t37–t45: 87/87.
 - GUI-Reste vom 10.12. (prüfen, ob noch offen): eigener Dialog „Bewehrung zuordnen“, Bewehrung ausblenden,
   Verteilung bei Elementteilung.
 

@@ -1187,7 +1187,7 @@ C3037 = {"name": "C30/37", "fck": 30, "fcm": 38, "fctm": 2.9, "Ecm": 33000, "eps
 for _n, _bew, _hs in (("t36a_schicht_hauptspannungen", (), [[1, 0.0, 1], [1, 1.2, 4], [1, 6.0, 1]]),
                       ("t36b_schicht_hauptspannungen_bew", (("unten", 0, -1),), [[1, 0.0, 1]])):
     m = schicht_modell(_n, 6, None, _bew)
-    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "eps_e": 0.01})
     a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
     m.streckenlast(st, 1, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
     m.d["apptest"] = {"hs": _hs, "pdf": _n.endswith("hauptspannungen")}; m.save(_n + ".d2beam")
@@ -1203,7 +1203,7 @@ m.save("t36c_schicht_hauptspannungen_voute.d2beam")
 #   Sollwerte: Querschnitt in pruefen.py unabhängig gelöst (Streifen, Newton)
 B500B = {"name": "B500B", "fyk": 500, "k": 1.08, "eps_uk": 50, "Es": 200000}
 m = schicht_modell("t37a_schicht_zustand2", 6, None, (("unten", 0, -1),))
-m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "eps_e": 0.01})
 m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
 a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.schicht(st)
 m.streckenlast(st, 1, 1, 30.0, 30.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
@@ -1327,7 +1327,7 @@ def nl_kragarm(name, klasse, M, kombi_nl, typ=4):
     m = schicht_modell(name, typ, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
     m.d["matprop_flag"] = "1"      # n_iter 20 aus basis(): die App rechnet mit mindestens 50 (Hinweis)
     if klasse:
-        m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+        m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "eps_e": 0.01})
         m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
     a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st)
     m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 0.0, M)
@@ -1343,7 +1343,7 @@ nl_kragarm("t40c", True, 100.0, knl(aufbringen="steigern", dl=0.25, lmax=10.0, k
 for _n, _typ, _nt in (("t40d_schicht_nl_einfeld_s4_2", 7, 2), ("t40d_schicht_nl_einfeld_s4_6", 7, 6), ("t40d_schicht_nl_einfeld_s1_12", 4, 12)):
     m = schicht_modell(_n, _typ, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
     m.d["matprop_flag"] = "1"
-    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "eps_e": 0.01})
     m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
     a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, nTeil=_nt); m.schicht(st)
     m.streckenlast(st, 1, 1, 30.0, 30.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
@@ -1362,6 +1362,12 @@ st = next(e for e in m.d["elements"] if e.get("className") == "TCAD_Stab")
 st["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall": 1, "isActive": True, "isSelected": False,
                     "multiSelected": False, "typ": 2, "To": 0.0, "Tu": 20.0})
 m.save("t40f_schicht_nl_temperatur.d2beam")
+#   i, j) wie b ohne Ø, aber mit abfallendem Ast des Betons auf Zug (ε_e = 1 ‰, Voreinstellung): σ = a/ε² + b ε + c
+#      mit σ(ε_cr) = f_ctm, σ(ε_e) = 0, Steigung −E_cm bei ε_cr; i) M = 80 kNm in 4 Schritten, j) M = 150 kNm in 6
+for _n, _M, _s in (("t40i_schicht_nl_ast_80", 80.0, 4), ("t40j_schicht_nl_ast_150", 150.0, 6)):
+    m = nl_kragarm(_n[:4], True, _M, knl(n=_s))
+    del m.d["schichtquerschnitte"][0]["eps_e"]
+    m.save(_n + ".d2beam")
 
 # t41: gemischte Formulierung (Normalkraft als eigenes Feld, Weg (b)) gegen das Weggrößenelement (Weg (a), Modell-Feld
 #      apptest.schicht_formulierung = "weg"): Einfeldträger wie t40d mit Normalkraft N = −300 kN (Längslast am
@@ -1370,7 +1376,7 @@ m.save("t40f_schicht_nl_temperatur.d2beam")
 def nl_einfeld_N(name, typ, nTeil, N, form=None):
     m = schicht_modell(name, typ, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
     m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"
-    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "eps_e": 0.01})
     m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
     a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, nTeil=nTeil); m.schicht(st)
     m.streckenlast(st, 1, 1, 30.0, 30.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
@@ -1390,7 +1396,7 @@ def nl_einfeld_N_fest(name, N, ged=None):
     m = schicht_modell(name, 4, None, (("unten", 0, -1),), wichte=0, kombis=[["K1 N", "1", ""], ["K2 q", "", "1"]])
     m.d.update({"nloadcases": 2, "max_Lastfall": 2, "loadcases": [[""], [""]], "max_value_lasten": [{"eload": 0}, {"eload": 0}]})
     m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"
-    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "eps_e": 0.01})
     m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
     a = m.knoten(0, 0); c = m.knoten(3, 0); b = m.knoten(6, 0)
     for st in (m.stab(a, c, nTeil=6), m.stab(c, b, nTeil=6)):
@@ -1412,7 +1418,7 @@ nl_einfeld_N_fest("t42b", -300.0, "wachsend").save("t42b_schicht_nl_N_fest_wachs
 def nl_th2(name, typ, nTeil, L, q, N=0.0, w0m=0.0, fest=False, th2=True, form=None, n=6):
     m = schicht_modell(name, typ, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
     m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"; m.d["THIIO_flag"] = "1" if th2 else "0"
-    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "eps_e": 0.01})
     m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
     a = m.knoten(0, 0); b = m.knoten(L, 0); st = m.stab(a, b, nTeil=nTeil); m.schicht(st)
     if q: m.streckenlast(st, 1, 1, q, q)
@@ -1432,7 +1438,7 @@ nl_th2("t43f", 4, 10, 10.0, 10.0, N=-1500.0, form="weg").save("t43f_schicht_th2_
 #    λu hinaus), zwei Stäbe mit je 5 Elementen (Schichtenstab 1)
 m = schicht_modell("t43g", 4, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
 m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"; m.d["THIIO_flag"] = "1"
-m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "eps_e": 0.01})
 m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
 a = m.knoten(0, 0); c = m.knoten(5, 0); b = m.knoten(10, 0)
 for st in (m.stab(a, c, nTeil=5), m.stab(c, b, nTeil=5)):
@@ -1454,7 +1460,7 @@ nl_th2("t45a", 4, 10, 10.0, 0.0, N=-100.0).save("t45a_schicht_alpha_druckstab.d2
 for _n, _uz in (("b", 52.0), ("c", 56.0), ("d", 60.0)):
     m = schicht_modell("t45" + _n, 4, None, (("unten", 0, -1),), wichte=0, kombis=[["K1", "1"]])
     m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-10"; m.d["THIIO_flag"] = "1"
-    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037})
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "eps_e": 0.01})
     m.d["bewehrungssaetze"][0].update({"sorte": "B500B", "norm": "DE", "stahl_nl": B500B})
     a = m.knoten(0, 0); c = m.knoten(5, 0); b = m.knoten(10, 0)
     for st in (m.stab(a, c, nTeil=5), m.stab(c, b, nTeil=5)):

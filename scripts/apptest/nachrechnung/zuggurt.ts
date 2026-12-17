@@ -16,7 +16,7 @@ const C30: TBetonKlasse = { name: 'C30/37', fck: 30, fcm: 38, fctm: 2.9, Ecm: 33
 const B500B: TStahlSorte = { name: 'B500B', fyk: 500, k: 1.08, eps_uk: 50, Es: 200000 }
 const As = 4 * Math.PI * 20 * 20 / 400
 const sd_mit = (d: number | null): TSchichtElement => ({
-  q: { name: 'R', zeilen: [{ b: 30, z: 0 }, { b: 30, z: 60 }], Ecm: C30.Ecm, wichte: 0, klasse: C30.name, beton_nl: C30, offset: 30, dz_max: 2 } as any,
+  q: { name: 'R', zeilen: [{ b: 30, z: 0 }, { b: 30, z: 60 }], Ecm: C30.Ecm, wichte: 0, klasse: C30.name, beton_nl: C30, offset: 30, dz_max: 2, eps_e: 0.01 } as any,   // eps_e ≤ ε_cr: ohne abfallenden Ast (Beton fällt nach dem Reißen aus)
   lagen: [{ lage: { n: 4, d, As, z: 5, bezug: 'u' } as any, As, Es: 200000, satz: 'u', stahl: B500B }],
   L: 6, xa: 0, xe: 6, umgekehrt: false, zref_a: 30, zref_e: 30, p: 3, int_art: 1, n_int: 5, stab: '1',
 })

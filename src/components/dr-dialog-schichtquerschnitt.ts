@@ -10,7 +10,7 @@ import {
    ALPHA_T_BETON, TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_pruefen, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
 } from '../pages/schichtquerschnitt';
 import { aktive_norm } from '../pages/normen';
-import { LAMBDA_SR } from '../pages/schicht_material';
+import { LAMBDA_SR, EPS_E_AST } from '../pages/schicht_material';
 import { TQuerschnittGrafik, draw_querschnitt, grafik_TQ, grafik_trapez } from '../pages/querschnitt_grafik';
 
 export function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
@@ -282,7 +282,12 @@ export class drDialogSchichtQuerschnitt extends LitElement {
                ${msg('Rissabstand')} λ: <input type="number" step="any" min="0.5" max="1" style="width:5em"
                .value=${String(+(this.q.lambda_sr ?? LAMBDA_SR).toFixed(3))}
                @change=${(e: Event) => { const v = this.zahl(e); this.setze({ lambda_sr: v >= 0.5 && v <= 1 ? v : undefined }); }} />
-               (0,5 … 1)</p></details>` : ''}
+               (0,5 … 1)</p>
+            <p class="hinweis" title=${msg('Hat keine Lage des Stabes ein Ø (kein Zuggurt), fällt der Beton nach dem Reißen nicht schlagartig aus, sondern entfestigt: σ = a/ε² + b ε + c mit σ(ε_cr) = f_ctm, Anfangssteigung −E_cm und σ(ε_e) = 0.')}>
+               ${msg('Abfallender Ast ohne Ø bis')} ε<sub>e</sub>: <input type="number" step="any" min="0" style="width:5em"
+               .value=${String(this.q.eps_e ?? EPS_E_AST)}
+               @change=${(e: Event) => { const v = this.zahl(e); this.setze({ eps_e: v > 0 ? v : undefined }); }} />
+               ‰ (${msg('ε_e ≤ ε_cr: kein Ast')})</p></details>` : ''}
       </div>`;
    }
 

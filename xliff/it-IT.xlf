@@ -6687,6 +6687,18 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Endzustand</source>
   <target>stato finale</target>
 </trans-unit>
+<trans-unit id="sec2fa5624c6dadff">
+  <source>Hat keine Lage des Stabes ein Ø (kein Zuggurt), fällt der Beton nach dem Reißen nicht schlagartig aus, sondern entfestigt: σ = a/ε² + b ε + c mit σ(ε_cr) = f_ctm, Anfangssteigung −E_cm und σ(ε_e) = 0.</source>
+  <target>Se nessuno strato dell'asta ha un Ø (nessun tirante), il calcestruzzo non viene meno di colpo dopo la fessurazione, ma si rammollisce: σ = a/ε² + b ε + c con σ(ε_cr) = f_ctm, pendenza iniziale −E_cm e σ(ε_e) = 0.</target>
+</trans-unit>
+<trans-unit id="s74ce1c8149f69bd1">
+  <source>Abfallender Ast ohne Ø bis</source>
+  <target>Ramo discendente senza Ø fino a</target>
+</trans-unit>
+<trans-unit id="s8f6bc22de6d90ad4">
+  <source>ε_e ≤ ε_cr: kein Ast</source>
+  <target>ε_e ≤ ε_cr: nessun ramo</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

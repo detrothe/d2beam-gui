@@ -5,6 +5,8 @@
 //   Druck   σ = −f_cm (k η − η²) / (1 + (k − 2) η),  η = |ε| / ε_c1,  k = 1,05 E_cm ε_c1 / f_cm,  bis ε_cu1,
 //           darüber σ = 0 (Druckversagen)
 //   Zug     σ = E_cm ε bis zur Rissdehnung ε_cr = f_ctm / E_cm, danach σ = 0 (gerissen; die Zugversteifung steckt im Zuggurt der Lagen)
+//           Hat keine Lage des Teilelements ein Ø (kein Zuggurt), abfallender Ast bis ε_e (Eingabe im Querschnitt, ‰):
+//           σ = a/ε² + b ε + c mit σ(ε_cr) = f_ctm, σ(ε_e) = 0 und dσ/dε(ε_cr) = −E_cm, darüber σ = 0
 // Ohne Betonklasse (freie Werte): Druck linear mit E_cm, keine Zugfestigkeit.
 //
 // Betonstahl bilinear mit Verfestigung (wie DIN_Stahl_7_01 in s3d, charakteristische Werte der Sorte):
@@ -28,11 +30,34 @@ import { lage_z, type TPolygonZeile } from './schichtquerschnitt';
 import type { TBetonKlasse, TStahlSorte } from './normen';
 
 export const LAMBDA_SR = 2 / 3          // Voreinstellung Rissabstand s_r = λ s_r0 (Bandbreite 0,5 … 1)
+export const EPS_E_AST = 1.0            // Voreinstellung Ende des abfallenden Astes ε_e [‰] (Beton ohne Zuggurt)
 
-export function beton_ec2(eps: number, Ec: number, k: TBetonKlasse | null | undefined): TMaterialPunkt {
+// abfallender Ast des Betons auf Zug nach dem Reißen: σ = a/ε² + b ε + c zwischen ε_r = f_ct/E_c und ε_e mit
+// σ(ε_r) = f_ct, σ(ε_e) = σ_e = 0 und der Anfangssteigung dσ/dε(ε_r) = −E_cf (E_cf = E_c)
+export interface TAst { er: number; ee: number; a: number; b: number; c: number }
+export function abfallender_ast(fct: number, Ec: number, ee: number): TAst | null {
+    const er = fct / Ec, se = 0, Ecf = Ec
+    if (!(er > 0) || !(ee > er)) return null
+    const a = (fct - se + Ecf * (er - ee)) / (3 / (er * er) - 1 / (ee * ee) - 2 * ee / (er * er * er))
+    const b = -Ecf + 2 * a / (er * er * er)
+    const c = fct - a / (er * er) - b * er
+    return { er, ee, a, b, c }
+}
+// Spannung und Tangente auf dem Ast (ε_r ≤ ε ≤ ε_e)
+const ast_punkt = (p: TAst, eps: number) => ({ s: Math.max(0, p.a / (eps * eps) + p.b * eps + p.c), Et: -2 * p.a / (eps * eps * eps) + p.b })
+
+// Ast des Teilelements: nur mit Betonklasse und wenn keine Lage ein Ø hat (sonst Zugversteifung im Zuggurt)
+export function ast_fuer(sd: TSchichtElement): TAst | null {
+    const k = sd.q.beton_nl ?? null
+    if (!k || !(k.fctm > 0) || sd.lagen.some((l) => (l.lage.d ?? 0) > 0)) return null
+    return abfallender_ast(k.fctm, sd.q.Ecm, (sd.q.eps_e ?? EPS_E_AST) / 1000)
+}
+
+export function beton_ec2(eps: number, Ec: number, k: TBetonKlasse | null | undefined, ast: TAst | null = null): TMaterialPunkt {
     if (eps >= 0) {
         const fct = k ? k.fctm : 0
         if (Ec * eps <= fct) return { s: Ec * eps, Et: Ec }
+        if (ast && eps < ast.ee) return { ...ast_punkt(ast, eps), riss: true }
         return { s: 0, Et: 0, riss: true }
     }
     if (!k) return { s: Ec * eps, Et: Ec }
@@ -173,11 +198,30 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
     const Ec = sd.q.Ecm, k = sd.q.beton_nl ?? null
     const knicke = [0]                                        // Knicke und Sprünge der Betonkennlinie (mechanische Dehnung)
     const ecr = k && k.fctm > 0 ? k.fctm / Ec : 0
+    const ast = ast_fuer(sd)
     if (ecr > 0) knicke.push(ecr)
+    if (ast) knicke.push(ast.ee)
     if (k) knicke.push(-k.eps_cu1 / 1000)
     const best: TRissGedaechtnis = { oben: null, unten: null }      // bestätigt
     const vers: TRissGedaechtnis = { oben: null, unten: null }      // Versuch (seit dem letzten bestätigten Schritt)
     const schritt: TRissGedaechtnis = { oben: null, unten: null }   // bis zum Schrittende gemerkt (Sprung von N)
+    // Gedächtnis des abfallenden Astes: größte mechanische Dehnung je Höhe als obere Hülle der gemerkten Dehnungsebenen
+    // ε(z̄) = a + c z̄ (z̄ [cm], am Integrationspunkt fest); Entlastung und Wiederbelastung über die Sekante zum Ursprung
+    type TGerade = [number, number]
+    let best_h: TGerade[] = [], vers_h: TGerade[] = [], schritt_h: TGerade[] = []
+    const huelle = (h: TGerade[], zb: number) => h.reduce((m, [a, c]) => Math.max(m, a + c * zb), -Infinity)
+    const gerade_dazu = (h: TGerade[], g: TGerade, zo: number, zu: number): TGerade[] => {
+        const w = (x: TGerade, z: number) => x[0] + x[1] * z
+        if (h.some((x) => w(x, zo) >= w(g, zo) && w(x, zu) >= w(g, zu))) return h      // schon darunter
+        return [...h.filter((x) => !(w(g, zo) >= w(x, zo) && w(g, zu) >= w(x, zu))), g]
+    }
+    const beton_ast = (eps: number, zbar: number): TMaterialPunkt => {
+        if (eps <= 0 || !ast) return beton_ec2(eps, Ec, k, ast)
+        const emax = huelle(vers_h, zbar)
+        if (!(emax > ast.er) || eps >= emax) return beton_ec2(eps, Ec, k, ast)     // ungerissen oder auf dem Ast
+        const Es = beton_ec2(emax, Ec, k, ast).s / emax                             // Sekante (0 nach ε_e)
+        return { s: Es * eps, Et: Es, riss: true }
+    }
     const gerissen = (zb: number) => mit_gedaechtnis && ((vers.oben !== null && zb < vers.oben) || (vers.unten !== null && zb > vers.unten))
     const zone = (q: TQuerschnittZustand): [number, number] | undefined => {      // Risszone für den Zuggurt (mit Gedächtnis)
         const rz = risszone(q, ecr)
@@ -189,7 +233,8 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
         return b > a ? [a, b] : undefined
     }
     const mat: TSchichtMaterial = {
-        beton: (eps, zbar) => eps > 0 && gerissen(zbar) ? { s: 0, Et: 0, riss: true } : beton_ec2(eps, Ec, k),
+        beton: (eps, zbar) => ast ? (mit_gedaechtnis ? beton_ast(eps, zbar) : beton_ec2(eps, Ec, k, ast))
+            : eps > 0 && gerissen(zbar) ? { s: 0, Et: 0, riss: true } : beton_ec2(eps, Ec, k),
         stahl: (eps, l: TSchichtLage, eps_c?: number, q?: TQuerschnittZustand) => {
             const an_riss = eps_c !== undefined && (eps_c > ecr || (q !== undefined && gerissen(lage_z(l.lage, q.Z))))
             if (zg.get(l) && an_riss && eps > 0) {
@@ -213,17 +258,27 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
             const rz = risszone(q, ecr)                          // ohne Betonklasse: ecr = 0, Risszone = Zugzone
             if (!rz) return
             const zo = q.Z[0].z, zu = q.Z[q.Z.length - 1].z
+            if (ast) {                                           // Dehnungsebene in z̄ [cm] für die Hülle
+                const e0 = eps_beton(q, 0), c = (eps_beton(q, 1) - e0) / 100
+                const g: TGerade = [e0 - c * q.zr, c]
+                vers_h = gerade_dazu(vers_h, g, zo, zu)
+                if (bis_schrittende) schritt_h = gerade_dazu(schritt_h, g, zo, zu)
+            }
             const o = rz[0] <= zo + 1e-9 ? rz[1] : null, u = rz[1] >= zu - 1e-9 ? rz[0] : null
             vereinigen(vers, o, u)
             if (bis_schrittende) vereinigen(schritt, o, u)
         }
         // neue Iteration: Gedächtnis = bestätigter Stand und die bis zum Schrittende gemerkten Risse
-        mat.iteration_beginnen = () => { vers.oben = best.oben; vers.unten = best.unten; vereinigen(vers, schritt.oben, schritt.unten) }
+        mat.iteration_beginnen = () => {
+            vers.oben = best.oben; vers.unten = best.unten; vereinigen(vers, schritt.oben, schritt.unten)
+            vers_h = best_h
+            for (const g of schritt_h) vers_h = gerade_dazu(vers_h, g, -1e9, 1e9)
+        }
         // wandernde Risskante: ε(z) = a + c z mechanisch (linear, auch mit Temperatur); Kante z_f bei ε = ε_cr. Sie
         // wandert beim Weiterbelasten, wenn sie nicht hinter der gemerkten Kante liegt (Riss wächst gerade); dabei
         // fällt die Spannung f_ctm auf der Breite b(z_f) weg: dN = −f_ctm b/|c| (dε0 + z_f dκ), dM = z_f dN
         mat.sprung_tangente = (q) => {
-            if (!(ecr > 0) || !k) return null
+            if (!(ecr > 0) || !k || ast) return null             // mit abfallendem Ast springt σ nicht
             const a = eps_beton(q, 0), c = eps_beton(q, 1) - a
             if (Math.abs(c) < 1e-12) return null
             const zf = (ecr - a) / c
@@ -234,8 +289,8 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
             const f = -k.fctm * breite_bei(q, zf) / Math.abs(c)
             return { EA: f, ES: f * zf, EI: f * zf * zf }
         }
-        mat.bestaetigen = () => { best.oben = vers.oben; best.unten = vers.unten; schritt.oben = schritt.unten = null }
-        mat.verwerfen = () => { vers.oben = best.oben; vers.unten = best.unten; schritt.oben = schritt.unten = null }
+        mat.bestaetigen = () => { best.oben = vers.oben; best.unten = vers.unten; schritt.oben = schritt.unten = null; best_h = vers_h; schritt_h = [] }
+        mat.verwerfen = () => { vers.oben = best.oben; vers.unten = best.unten; schritt.oben = schritt.unten = null; vers_h = best_h; schritt_h = [] }
     }
     return mat
 }

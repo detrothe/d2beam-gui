@@ -6687,6 +6687,18 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Endzustand</source>
   <target>état final</target>
 </trans-unit>
+<trans-unit id="sec2fa5624c6dadff">
+  <source>Hat keine Lage des Stabes ein Ø (kein Zuggurt), fällt der Beton nach dem Reißen nicht schlagartig aus, sondern entfestigt: σ = a/ε² + b ε + c mit σ(ε_cr) = f_ctm, Anfangssteigung −E_cm und σ(ε_e) = 0.</source>
+  <target>Si aucune nappe de la barre n'a de Ø (pas de tirant), le béton ne disparaît pas brusquement après la fissuration, mais s'adoucit : σ = a/ε² + b ε + c avec σ(ε_cr) = f_ctm, pente initiale −E_cm et σ(ε_e) = 0.</target>
+</trans-unit>
+<trans-unit id="s74ce1c8149f69bd1">
+  <source>Abfallender Ast ohne Ø bis</source>
+  <target>Branche descendante sans Ø jusqu'à</target>
+</trans-unit>
+<trans-unit id="s8f6bc22de6d90ad4">
+  <source>ε_e ≤ ε_cr: kein Ast</source>
+  <target>ε_e ≤ ε_cr : pas de branche</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

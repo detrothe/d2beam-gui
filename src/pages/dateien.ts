@@ -1187,6 +1187,7 @@ export function str_inputToJSON() {
                                     //    Stab.qs_umgekehrt, Stab.bewehrung (Liste TBewehrungZuordnung, fehlt = false bzw. keine)
                                     //    alpha_T im Schichtenquerschnitt bzw. Bewehrungssatz (fehlt = 1,0e-5 bzw. 1,2e-5 1/K)
                                     //    lambda_sr im Schichtenquerschnitt (Rissabstand im Zuggurtmodell, fehlt = 2/3)
+                                    //    eps_e im Schichtenquerschnitt (Ende des abfallenden Astes ohne Ø [‰], fehlt = 1)
                                     // 10: Stab.k_1 (Schubbettung in kN, Zwei-Parameter-Modell; fehlt = 0)
                                     // 11: loadcases je Zeile [Bezeichnung, Kategorie (Kürzel, '' = keine), ψ0, ψ1, ψ2, Gruppe (seit V3.6.5 leer),
                                     //     Masse ('true'/'false'), φ ('' = 1)] (Stufe 7; fehlen die Spalten: keine Kategorie,

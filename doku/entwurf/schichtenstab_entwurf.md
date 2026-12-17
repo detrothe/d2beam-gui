@@ -806,7 +806,13 @@ Damit Modell 3 später nur ergänzt werden muss:
    - **Begonnen am 10. Dezember 2026: Kennlinien und Zustand II als Nachlauf.** `schicht_material.ts`:
      Beton nach EC 2 3.1.5 auf Druck ($f_{cm}$, $\varepsilon_{c1}$, $k = 1{,}05\,E_{cm}\varepsilon_{c1}/f_{cm}$, über
      $\varepsilon_{cu1}$ $\sigma = 0$ und „versagt“), auf Zug linear bis $f_{ctm}$, danach $\sigma = 0$ (Zugversteifung
-     über das Zuggurtmodell V1 am Stahl, siehe unten; Entscheidung 2 damit gefallen). Betonstahl
+     über das Zuggurtmodell V1 am Stahl, siehe unten; Entscheidung 2 damit gefallen). Seit V3.7.31: hat keine Lage
+     des Teilelements ein Ø (kein Zuggurt), abfallender Ast
+     $\sigma = a/\varepsilon^2 + b\,\varepsilon + c$ mit $\sigma(\varepsilon_{cr}) = f_{ctm}$,
+     $\sigma(\varepsilon_e) = 0$ und $\mathrm d\sigma/\mathrm d\varepsilon(\varepsilon_{cr}) = -E_{cm}$, also
+     $a = \dfrac{f_{ctm} + E_{cm}(\varepsilon_{cr} - \varepsilon_e)}{3/\varepsilon_{cr}^2 - 1/\varepsilon_e^2 - 2\varepsilon_e/\varepsilon_{cr}^3}$,
+     $b = -E_{cm} + 2a/\varepsilon_{cr}^3$, $c = f_{ctm} - a/\varepsilon_{cr}^2 - b\,\varepsilon_{cr}$;
+     $\varepsilon_e$ im Schichtquerschnitt (Voreinstellung 1 ‰), Entlastung über die Sekante zum Ursprung. Betonstahl
      bilinear mit Verfestigung bis $f_t = k f_{yk}$ bei $\varepsilon_{uk}$ (wie `DIN_Stahl_7_01`). Vorläufig zu
      Entscheidung 4: Beton mit Mittelwerten, Stahl mit charakteristischen Werten der Sorte. Ohne Betonklasse: Beton
      ohne Zug, auf Druck linear; ohne Stahlsorte: Stahl linear. Noch ohne Gedächtnis (Entscheidung 1).

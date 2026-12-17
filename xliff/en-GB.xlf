@@ -6687,6 +6687,18 @@ The file is saved in the default download folder</target>
   <source>Endzustand</source>
   <target>final state</target>
 </trans-unit>
+<trans-unit id="sec2fa5624c6dadff">
+  <source>Hat keine Lage des Stabes ein Ø (kein Zuggurt), fällt der Beton nach dem Reißen nicht schlagartig aus, sondern entfestigt: σ = a/ε² + b ε + c mit σ(ε_cr) = f_ctm, Anfangssteigung −E_cm und σ(ε_e) = 0.</source>
+  <target>If no layer of the member has a Ø (no tension chord), the concrete does not drop out abruptly after cracking but softens: σ = a/ε² + b ε + c with σ(ε_cr) = f_ctm, initial slope −E_cm and σ(ε_e) = 0.</target>
+</trans-unit>
+<trans-unit id="s74ce1c8149f69bd1">
+  <source>Abfallender Ast ohne Ø bis</source>
+  <target>Descending branch without Ø up to</target>
+</trans-unit>
+<trans-unit id="s8f6bc22de6d90ad4">
+  <source>ε_e ≤ ε_cr: kein Ast</source>
+  <target>ε_e ≤ ε_cr: no branch</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

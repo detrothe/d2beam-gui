@@ -1567,9 +1567,19 @@ PRUEFUNGEN.append(('t36c_schicht_hauptspannungen_voute', 'Hauptspannungen Voute:
 # t37a: Zustand II (Nachlauf). Querschnitt 30/60, C30/37 (Werte wie im Modell), 10 cm² B500B bei d = 55 cm, unabhängig
 # gelöst: 6000 Streifen, Newton mit Differenzenquotienten; Beton EC 2 3.1.5 auf Druck, Zug bis f_ctm, dann 0
 _C = {"fcm": 38.0, "fctm": 2.9, "Ecm": 33000.0, "eps_c1": 2.2e-3, "eps_cu1": 3.5e-3}
+_AST = None                           # abfallender Ast (a, b, c, ε_e) oder None: Beton fällt nach dem Reißen aus
+def _ast(ee, se=0.0):                 # σ = a/ε² + b ε + c: σ(ε_r) = f_ctm, σ(ε_e) = σ_e, dσ/dε(ε_r) = −E_cm
+    sr, Ec = _C["fctm"], _C["Ecm"]; er = sr / Ec
+    a = (sr - se + Ec * (er - ee)) / (3 / er**2 - 1 / ee**2 - 2 * ee / er**3)
+    b = -Ec + 2 * a / er**3
+    return (a, b, sr - a / er**2 - b * er, ee)
 def _beton(e):
     if e >= 0:
-        return _C["Ecm"] * e if _C["Ecm"] * e <= _C["fctm"] else 0.0
+        if _C["Ecm"] * e <= _C["fctm"]:
+            return _C["Ecm"] * e
+        if _AST and e < _AST[3]:
+            return _AST[0] / e**2 + _AST[1] * e + _AST[2]
+        return 0.0
     if -e > _C["eps_cu1"]:
         return 0.0
     k = 1.05 * _C["Ecm"] * _C["eps_c1"] / _C["fcm"]; eta = -e / _C["eps_c1"]
@@ -1586,7 +1596,7 @@ def _nm(eo, k):                       # eo: Dehnung Oberkante, k: Krümmung [1/m
     # Beton stückweise zwischen den Knicken der Kennlinie (Riss, 0, ε_cu1), je Stück 40 × Gauß mit 5 Punkten
     p = [0.0, 0.6]
     if k != 0:
-        for ek in (_C["fctm"] / _C["Ecm"], 0.0, -_C["eps_cu1"]):
+        for ek in (_C["fctm"] / _C["Ecm"], 0.0, -_C["eps_cu1"]) + ((_AST[3],) if _AST else ()):
             z = (ek - eo) / k
             if 0 < z < 0.6:
                 p.append(z)
@@ -1799,6 +1809,14 @@ def _M_hoechst():
         best = max(best, _nm(eo_null(k), k)[1])
     return best
 _Mu = _M_hoechst()
+_AST = _ast(1e-3)                     # t40i, j: mit abfallendem Ast (ε_e = 1 ‰)
+_k_ast = {M: _loese(M)[1] for M in (80.0, 150.0)}
+_AST = None
+for _name, _M in (('t40i_schicht_nl_ast_80', 80.0), ('t40j_schicht_nl_ast_150', 150.0)):
+    PRUEFUNGEN.append((_name, f'Schichtenstab nichtlinear: abfallender Ast, M = {_M:.0f} kNm: φ Ende = κ L [mrad]',
+                       _k_ast[_M] * 3 * 1000, 0.01, lambda z: _kv(z, 3)))
+    PRUEFUNGEN.append((_name, f'Schichtenstab nichtlinear: abfallender Ast, M = {_M:.0f} kNm: w Ende = −κ L²/2 [mm]',
+                       -_k_ast[_M] * 4.5 * 1000, 0.01, lambda z: _kv(z, 2)))
 for _name, _text, _soll, _tol, _f in (
         ('t40a_schicht_nl_zustand2_linear', 'Beton ohne Zug: φ Ende = κ_II L [mrad]', _k2 * 3 * 1000, 0.01, lambda z: _kv(z, 3)),
         ('t40a_schicht_nl_zustand2_linear', 'Beton ohne Zug: w Ende = −κ_II L²/2 [mm]', -_k2 * 4.5 * 1000, 0.01, lambda z: _kv(z, 2)),
