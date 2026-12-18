@@ -2158,4 +2158,12 @@ for i, j in ((a, b), (b, c)):
 m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.d["apptest"] = {"spannglied": {"staebe": [0, 1]}}
 m.save("t60h_ideell_bedienung.d2beam")
 
+#   i) Reihenfolge der Elementlasten: Vorspannung vor zwei Streckenlasten auf einem Stab mit zwei Teilelementen
+#      (eload muss nach der Art geordnet sein, sonst „Lastart muss zwischen 0 und 4 sein“; Fehler seit der Elementteilung)
+m = M("t60i", nlf=3, kombis=[["K1", "1", "1", "1"]])
+a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=2)
+vorspannung(m, st, 1, 10.0); m.streckenlast(st, 2, 0, 10.0, 10.0); m.streckenlast(st, 3, 0, 6.0, 6.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+m.save("t60i_elementlasten_reihenfolge.d2beam")
+
 print("Modelle geschrieben")

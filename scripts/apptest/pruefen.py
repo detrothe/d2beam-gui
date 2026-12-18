@@ -2774,6 +2774,14 @@ PRUEFUNGEN.append(('t60h_ideell_bedienung', 'Biegestab ideell, Spannglied über 
 PRUEFUNGEN.append(('t60f_ideell_th2_meldung', 'Spannglied-Vorspannung beim Biegestab nach Th. II. O. abgewiesen', 1.0, 0.0,
                    lambda z: 1.0 if any('beim Biegestab nur nach Theorie I. Ordnung' in l for l in z) else 0.0))
 
+# i) Reihenfolge der Elementlasten (Vorspannung vor Streckenlasten): keine Fehlermeldung, Lasten wirken
+PRUEFUNGEN.append(('t60i_elementlasten_reihenfolge', 'Vorspannung vor Streckenlasten: keine Meldung „Lastart“', 0.0, 0.0,
+                   lambda z: 1.0 if any('Lastart muss' in l for l in z) else 0.0))
+PRUEFUNGEN.append(('t60i_elementlasten_reihenfolge', 'Vorspannung vor Streckenlasten: Az = (10 + 6) · 10 / 2 [kN]', 80.0, 0.006,
+                   lambda z: wert(z, 'Lagerreaktionen', '1', 2, '## Kombination 1')))
+PRUEFUNGEN.append(('t60i_elementlasten_reihenfolge', 'Vorspannung vor Streckenlasten: u(L) = −σ_v L / E [mm]', -10.0 / 30000.0 * 10 * 1000, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '2', 1, '## Lastfall 1')))
+
 # t59/t60: Tabelle Spannglieder (σ_p0, Δσ_p, σ_p, P = σ_p A_p an der Lauflänge s), Schichtenstab und Biegestab ideell
 def sg_tab(z, ue, s, spalte, name='SG1'):
     """Wert der Tabelle 'Spannglied name' (Spalten: Element, x, s, z̄, σ_p0, Δσ_p, σ_p, P) in der Zeile mit s"""

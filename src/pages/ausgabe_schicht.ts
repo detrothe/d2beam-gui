@@ -19,8 +19,14 @@ function linear<T>(f: () => T): T {
     try { return f() } finally { schicht_optionen.gerissen = alt }
 }
 
-// N und M an der Stelle x, linear zwischen den Zeilen der Zustandslinie
-function n_m_bei(zeilen: TZeile[], x: number): [number, number] {
+// N und M an der Stelle x: beim Biegestab exakt aus dem Element (sg_punkt), sonst linear zwischen den Zeilen der
+// Zustandslinie (in der Mitte eines Teilelements liegt nicht immer eine Zeile)
+type TSGOrt = { e: any; lf: number; gleichgewicht: boolean; theorie2: boolean }
+function n_m_bei(zeilen: TZeile[], x: number, o?: TSGOrt): [number, number] {
+    if (o && typeof o.e.sg_punkt === 'function' && o.e.hat_sg_punkt?.(o.lf)) {
+        const p = o.e.sg_punkt(o.lf, x)
+        return [o.theorie2 && !o.gleichgewicht ? p.Nb : p.N, p.M]
+    }
     let i = 1
     while (i < zeilen.length - 1 && zeilen[i].x < x) i++
     const a = zeilen[i - 1], b = zeilen[i]
@@ -117,7 +123,7 @@ function schicht_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean
         const zeilen = sg_zeilen(e, lf, gleichgewicht, theorie2)
         if (zeilen.length < 2) continue
         const { xs, zm } = stellen(zeilen)
-        const sp: TIdeellSpannung[][] = xs.map((x) => { const [N, M] = n_m_bei(zeilen, x); return e.ideell_spannungen_bei(x, N, M, lf) })
+        const sp: TIdeellSpannung[][] = xs.map((x) => { const [N, M] = n_m_bei(zeilen, x, { e, lf, gleichgewicht, theorie2 }); return e.ideell_spannungen_bei(x, N, M, lf) })
         if (sp[0].length === 0) continue
         const rund = (v: number) => Math.abs(v) < 0.005 ? 0 : v
         const t: TSchichtTabelle = {
@@ -165,7 +171,7 @@ function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean, 
         const x0 = zeilen[0].x, x1 = zeilen[zeilen.length - 1].x
         for (let k = 0; k < n; k++) {
             const x = x0 + (x1 - x0) * k / (n - 1)
-            const [N, M] = n_m_bei(zeilen, x)
+            const [N, M] = n_m_bei(zeilen, x, { e, lf, gleichgewicht, theorie2 })
             const reihen: { spann?: string; satz?: string; As?: number; zbar: number; s: number; s0?: number }[] =
                 schicht ? e.spannungen_bei(x, N, M, lf).stahl : e.ideell_spannungen_bei(x, N, M, lf)
             // Stelle global, daraus die Lauflänge auf der Geraden des Spannglieds

@@ -901,6 +901,16 @@ export function cad_rechnen() {
             z_einzel.push([e6.element + 1, e6.lf, e6.x, e6.P, e6.M])
         }
 
+        // Elementlasten nach der Art ordnen (stabil, hinter dem Eigengewicht): Streckenlasten, Einzellasten, Temperatur,
+        // Vorspannung, Spannschloss. Die Prüfung in rechnen.ts und das PDF lesen eload in dieser Reihenfolge; in der
+        // Schleife oben kommen sie in der Reihenfolge der Eingabe je Stab
+        {
+            const rang = (art: number) => art <= 4 ? 0 : art === 6 ? 1 : art === 5 ? 2 : art === 9 ? 3 : 4
+            const rest = eload.slice(nelem_Balken).map((e, i) => ({ e, i }))
+            rest.sort((a, b) => rang(a.e.art) - rang(b.e.art) || a.i - b.i)
+            rest.forEach((r, i) => { eload[nelem_Balken + i] = r.e })
+        }
+
         // Tabellen füllen (nur Anzeige)
         const fuelle = (id_button: string, id_tabelle: string, zeilen: number[][]) => {
             const b = shadow.getElementById(id_button) as drButtonPM;
