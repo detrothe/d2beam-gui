@@ -7,11 +7,12 @@
 //   Zug     σ = E_cm ε bis zur Rissdehnung ε_cr = f_ctm / E_cm, danach σ = 0 (gerissen; die Zugversteifung steckt im Zuggurt der Lagen)
 //           Hat keine Lage des Teilelements ein Ø (kein Zuggurt), abfallender Ast bis ε_e (Eingabe im Querschnitt, ‰):
 //           σ = a/ε² + b ε + c mit σ(ε_cr) = f_ctm, σ(ε_e) = 0 und dσ/dε(ε_cr) = −E_cm, darüber σ = 0
-// Ohne Betonklasse (freie Werte): Druck linear mit E_cm, keine Zugfestigkeit.
+// Ohne Betonklasse („frei (linear)“): Druck linear mit E_cm, keine Zugfestigkeit. „Eigene Werte“ (klasse = EIGENE_WERTE):
+// f_cm, f_ctm, ε_c1, ε_cu1 frei eingegeben, sonst wie eine Klasse (Versuche nachrechnen).
 //
 // Betonstahl bilinear mit Verfestigung (wie DIN_Stahl_7_01 in s3d, charakteristische Werte der Sorte):
 //   σ = E_s ε bis f_yk, dann linear bis f_t = k f_yk bei ε_uk, darüber σ = f_t (Bruch, gemeldet)
-// Ohne Stahlsorte (freie Werte): linear.
+// Ohne Stahlsorte („frei (linear)“): linear. „Eigene Werte“: f_y, k, ε_u, E_s frei eingegeben.
 //
 // Zugversteifung mit dem Zuggurtmodell (Entwurf, „Ausblick: Verbund“, V1; Marti, Alvarez, Kaufmann & Sigrist 1998)
 // als Kennlinie der Lage, sobald der Beton auf ihrer Höhe gerissen ist: Die Dehnung aus der Kinematik ist die

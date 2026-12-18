@@ -4784,10 +4784,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Schichtenquerschnitt</source>
   <target>Sezione a strati</target>
 </trans-unit>
-<trans-unit id="s7f625078d788da4f">
-  <source>frei</source>
-  <target>libero</target>
-</trans-unit>
 <trans-unit id="sac546a8e5a18ed50">
   <source>Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.</source>
   <target>Distanza dell'asse di riferimento (linea del sistema) dal bordo superiore. Vuoto: asse baricentrico ideale, calcolato da calcestruzzo e armatura continua.</target>
@@ -6702,6 +6698,46 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s26288949a467da1a">
   <source>Der abfallende Ast ist nur ein Ersatz für die Zugversteifung: Mit 1 ‰ passt die Durchbiegung im Gebrauchszustand etwa zum Zuggurtmodell, kurz über dem Rissmoment ist der Querschnitt aber zu steif. Genauer rechnest du, wenn du in den Lagen den Ø angibst (Zuggurtmodell).</source>
   <target>Il ramo discendente è solo un sostituto del tension stiffening: con 1 ‰ la freccia in esercizio corrisponde circa al modello del tirante, ma appena sopra il momento di fessurazione la sezione è troppo rigida. Calcoli in modo più preciso se indichi il Ø negli strati (modello del tirante).</target>
+</trans-unit>
+<trans-unit id="sa256a2c3d17c08f1">
+  <source>frei: Stahl bleibt linear elastisch. Für Versuche „eigene Werte“ wählen.</source>
+  <target>libero: l'acciaio resta elastico lineare. Per le prove scegli «valori propri».</target>
+</trans-unit>
+<trans-unit id="s3bdf457af911ecab">
+  <source>Eigene Werte, zum Beispiel gemessene Werte aus dem Zugversuch. E_s oben gehört dazu.</source>
+  <target>Valori propri, per esempio misurati in una prova di trazione. E_s sopra ne fa parte.</target>
+</trans-unit>
+<trans-unit id="s3dd7b195b9ddee5a">
+  <source>Werte der Sorte (charakteristisch); wenn du einen Wert änderst, wird daraus „eigene Werte“.</source>
+  <target>Valori della classe (caratteristici); se modifichi un valore, diventano «valori propri».</target>
+</trans-unit>
+<trans-unit id="sa2b706fc504ccc36">
+  <source>Bilinear: E_s bis f_y, dann linear bis f_t = k f_y bei ε_u.</source>
+  <target>Bilineare: E_s fino a f_y, poi lineare fino a f_t = k f_y a ε_u.</target>
+</trans-unit>
+<trans-unit id="sb6471641249bc4b1">
+  <source>frei (linear)</source>
+  <target>libero (lineare)</target>
+</trans-unit>
+<trans-unit id="sf71854cbe421c0ff">
+  <source>eigene Werte</source>
+  <target>valori propri</target>
+</trans-unit>
+<trans-unit id="sb5510ca86865aeb1">
+  <source>frei: nichtlinear ohne Zugfestigkeit und auf Druck linear. Für Versuche „eigene Werte“ wählen.</source>
+  <target>libero: non lineare senza resistenza a trazione e lineare a compressione. Per le prove scegli «valori propri».</target>
+</trans-unit>
+<trans-unit id="s22b997e9b3cd633f">
+  <source>Eigene Werte, zum Beispiel aus einem Versuch. E_cm oben gehört dazu.</source>
+  <target>Valori propri, per esempio da una prova. E_cm sopra ne fa parte.</target>
+</trans-unit>
+<trans-unit id="s3e1b2ba24d35c2ff">
+  <source>Werte der Klasse; wenn du einen Wert änderst, wird daraus „eigene Werte“.</source>
+  <target>Valori della classe; se modifichi un valore, diventano «valori propri».</target>
+</trans-unit>
+<trans-unit id="s5af39f59b10a2ac1">
+  <source>Druck: Parabel nach EC 2, 3.1.5 mit f_cm, ε_c1, E_cm bis ε_cu1; Zug linear bis f_ctm.</source>
+  <target>Compressione: parabola secondo EC 2, 3.1.5 con f_cm, ε_c1, E_cm fino a ε_cu1; trazione lineare fino a f_ctm.</target>
 </trans-unit>
 </body>
 </file>

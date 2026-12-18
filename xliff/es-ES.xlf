@@ -4785,10 +4785,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Schichtenquerschnitt</source>
   <target>Sección por capas</target>
 </trans-unit>
-<trans-unit id="s7f625078d788da4f">
-  <source>frei</source>
-  <target>libre</target>
-</trans-unit>
 <trans-unit id="sac546a8e5a18ed50">
   <source>Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.</source>
   <target>Distancia del eje de referencia (línea del sistema) al borde superior. Vacío: eje baricéntrico homogeneizado, calculado con el hormigón y la armadura continua.</target>
@@ -6703,6 +6699,46 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s26288949a467da1a">
   <source>Der abfallende Ast ist nur ein Ersatz für die Zugversteifung: Mit 1 ‰ passt die Durchbiegung im Gebrauchszustand etwa zum Zuggurtmodell, kurz über dem Rissmoment ist der Querschnitt aber zu steif. Genauer rechnest du, wenn du in den Lagen den Ø angibst (Zuggurtmodell).</source>
   <target>La rama descendente es solo un sustituto de la rigidización por tracción: con 1 ‰ la flecha en servicio coincide aproximadamente con el modelo de tirante, pero justo por encima del momento de fisuración la sección es demasiado rígida. Calculas con más precisión si indicas el Ø en las capas (modelo de tirante).</target>
+</trans-unit>
+<trans-unit id="sa256a2c3d17c08f1">
+  <source>frei: Stahl bleibt linear elastisch. Für Versuche „eigene Werte“ wählen.</source>
+  <target>libre: el acero permanece elástico lineal. Para ensayos elige «valores propios».</target>
+</trans-unit>
+<trans-unit id="s3bdf457af911ecab">
+  <source>Eigene Werte, zum Beispiel gemessene Werte aus dem Zugversuch. E_s oben gehört dazu.</source>
+  <target>Valores propios, por ejemplo medidos en un ensayo de tracción. E_s de arriba forma parte de ellos.</target>
+</trans-unit>
+<trans-unit id="s3dd7b195b9ddee5a">
+  <source>Werte der Sorte (charakteristisch); wenn du einen Wert änderst, wird daraus „eigene Werte“.</source>
+  <target>Valores del tipo (característicos); si cambias un valor, se convierten en «valores propios».</target>
+</trans-unit>
+<trans-unit id="sa2b706fc504ccc36">
+  <source>Bilinear: E_s bis f_y, dann linear bis f_t = k f_y bei ε_u.</source>
+  <target>Bilineal: E_s hasta f_y, luego lineal hasta f_t = k f_y en ε_u.</target>
+</trans-unit>
+<trans-unit id="sb6471641249bc4b1">
+  <source>frei (linear)</source>
+  <target>libre (lineal)</target>
+</trans-unit>
+<trans-unit id="sf71854cbe421c0ff">
+  <source>eigene Werte</source>
+  <target>valores propios</target>
+</trans-unit>
+<trans-unit id="sb5510ca86865aeb1">
+  <source>frei: nichtlinear ohne Zugfestigkeit und auf Druck linear. Für Versuche „eigene Werte“ wählen.</source>
+  <target>libre: no lineal sin resistencia a tracción y lineal a compresión. Para ensayos elige «valores propios».</target>
+</trans-unit>
+<trans-unit id="s22b997e9b3cd633f">
+  <source>Eigene Werte, zum Beispiel aus einem Versuch. E_cm oben gehört dazu.</source>
+  <target>Valores propios, por ejemplo de un ensayo. E_cm de arriba forma parte de ellos.</target>
+</trans-unit>
+<trans-unit id="s3e1b2ba24d35c2ff">
+  <source>Werte der Klasse; wenn du einen Wert änderst, wird daraus „eigene Werte“.</source>
+  <target>Valores de la clase; si cambias un valor, se convierten en «valores propios».</target>
+</trans-unit>
+<trans-unit id="s5af39f59b10a2ac1">
+  <source>Druck: Parabel nach EC 2, 3.1.5 mit f_cm, ε_c1, E_cm bis ε_cu1; Zug linear bis f_ctm.</source>
+  <target>Compresión: parábola según EC 2, 3.1.5 con f_cm, ε_c1, E_cm hasta ε_cu1; tracción lineal hasta f_ctm.</target>
 </trans-unit>
 </body>
 </file>

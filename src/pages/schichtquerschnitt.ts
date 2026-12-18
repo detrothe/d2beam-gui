@@ -17,7 +17,7 @@ export interface TSchichtQuerschnitt {
     zeilen_e?: TPolygonZeile[];         // am Stabende, gleiche Zeilenzahl; jede Zeile wird linear interpoliert
     Ecm: number;            // [MN/m²]
     wichte: number;         // [kN/m³]
-    klasse: string;         // Festigkeitsklasse (Eingabehilfe), '' = frei
+    klasse: string;         // Festigkeitsklasse (Eingabehilfe), '' = frei (linear, ohne Zug), EIGENE_WERTE = beton_nl frei eingegeben
     norm?: string;          // Norm, aus der die Klasse stammt (normen.ts)
     beton_nl?: TBetonKlasse | null;   // Werte der Klasse für die nichtlineare Rechnung (kopiert), null = frei
     offset: number | null;  // Bezugsachse ab Oberkante [cm], null = ideelle Schwerachse
@@ -27,6 +27,7 @@ export interface TSchichtQuerschnitt {
     eps_e?: number;         // Ende des abfallenden Astes auf Zug [‰], nur ohne Ø in allen Lagen; fehlt = EPS_E_AST (1 ‰)
 }
 
+export const EIGENE_WERTE = '*';     // klasse bzw. sorte mit frei eingegebenen Werten für die nichtlineare Rechnung
 export const ES_DEFAULT = 200000.0;   // MN/m², Betonstahl
 export const ALPHA_T_BETON = 1.0e-5;   // Wärmedehnzahl Beton [1/K] (EC 2, 3.1.3)
 export const ALPHA_T_STAHL = 1.2e-5;   // Wärmedehnzahl Betonstahl [1/K] (wie Baustahl, EC 3)

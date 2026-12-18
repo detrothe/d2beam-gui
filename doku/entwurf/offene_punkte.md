@@ -112,6 +112,11 @@ Entwurf: `schichtenstab_entwurf.md`.
   M = 150 kNm (κ 2,64 gegen 2,65 ‰/m), ist kurz über M_cr zu steif (bei 100 kNm 30 %) und darüber etwas weicher
   (Zuggurt: konstanter Versatz ≈ 14 kNm, Ast: abklingend). ε_e = 1 ‰ bleibt Voreinstellung (Nutzer 2026-12-17);
   Hinweis im Dialog Schichtquerschnitt: Ast nur Ersatz, mit Ø genauer.
+- V3.7.33: eigene Materialwerte für Versuche: Auswahl „eigene Werte“ (klasse/sorte = EIGENE_WERTE = '*') bei
+  Beton (f_cm, f_ctm ≥ 0, ε_c1, ε_cu1, dazu E_cm) und Betonstahl (f_y, k = f_t/f_y ≥ 1, ε_u, dazu E_s); jeder
+  geänderte Wert einer Klasse/Sorte macht daraus „eigene Werte“, E_cm bzw. E_s ändern sie nicht mehr auf „frei“
+  (früher: Ecm/Es ändern = frei, also nichtlinear ohne Zug bzw. linear). „frei“ heißt jetzt „frei (linear)“.
+  Datenformat unverändert (beton_nl/stahl_nl waren schon Kopien).
 - GUI-Reste vom 10.12. (prüfen, ob noch offen): eigener Dialog „Bewehrung zuordnen“, Bewehrung ausblenden,
   Verteilung bei Elementteilung.
 

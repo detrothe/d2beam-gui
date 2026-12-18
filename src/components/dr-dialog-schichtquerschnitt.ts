@@ -9,7 +9,8 @@ import { msg, localized, str } from '@lit/localize';
 import {
    ALPHA_T_BETON, TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_pruefen, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
 } from '../pages/schichtquerschnitt';
-import { aktive_norm } from '../pages/normen';
+import { aktive_norm, type TBetonKlasse } from '../pages/normen';
+import { EIGENE_WERTE } from '../pages/schichtquerschnitt';
 import { LAMBDA_SR, EPS_E_AST } from '../pages/schicht_material';
 import { TQuerschnittGrafik, draw_querschnitt, grafik_TQ, grafik_trapez } from '../pages/querschnitt_grafik';
 
@@ -258,26 +259,41 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    private beton_auswahl() {
       // Klassen der gewählten Norm; eine gespeicherte Klasse aus einer anderen Norm bleibt als eigener Eintrag sichtbar
       const norm = aktive_norm();
-      const fremd = this.q.klasse !== '' && !norm.beton.some((k) => k.name === this.q.klasse);
+      const eigen = this.q.klasse === EIGENE_WERTE;
+      const fremd = this.q.klasse !== '' && !eigen && !norm.beton.some((k) => k.name === this.q.klasse);
       const nl = this.q.beton_nl;
-      const f = (x: number, n = 1) => x.toFixed(n);
+      // eigene Werte (Versuche nachrechnen): ein geänderter Wert macht aus der Klasse „eigene Werte“
+      const eigen_setzen = (feld: Partial<TBetonKlasse>, Ecm = this.q.Ecm) => {
+         const basis = this.q.beton_nl ?? norm.beton.find((k) => k.name === norm.beton_default)!;
+         this.setze({ klasse: EIGENE_WERTE, norm: undefined, Ecm, beton_nl: { ...basis, Ecm, ...feld, name: EIGENE_WERTE } });
+      };
+      const wert = (key: 'fcm' | 'fctm' | 'eps_c1' | 'eps_cu1', min_null = false) => html`<input type="number" step="any" style="width:5em"
+         .value=${String(+nl![key].toPrecision(6))}
+         @change=${(e: Event) => { const v = this.zahl(e); if (v > 0 || (min_null && v === 0)) eigen_setzen({ [key]: v }); else this.requestUpdate(); }} />`;
       return html`<div class="kasten">
          <p class="titel">${msg('Beton')} <span class="hinweis">(${norm.name})</span></p>
          <p>${msg('Festigkeitsklasse')}:
             <select @change=${(e: Event) => {
                const k = norm.beton.find((k) => k.name === (e.target as HTMLSelectElement).value);
+               const v = (e.target as HTMLSelectElement).value;
                if (k) this.setze({ klasse: k.name, norm: norm.id, Ecm: k.Ecm, beton_nl: { ...k } });
-               else if ((e.target as HTMLSelectElement).value === '') this.setze({ klasse: '', beton_nl: null });
+               else if (v === EIGENE_WERTE) eigen_setzen({});
+               else if (v === '') this.setze({ klasse: '', beton_nl: null });
             }}>
-               <option value="" ?selected=${this.q.klasse === ''}>${msg('frei')}</option>
+               <option value="" ?selected=${this.q.klasse === ''}>${msg('frei (linear)')}</option>
+               <option value=${EIGENE_WERTE} ?selected=${eigen}>${msg('eigene Werte')}</option>
                ${fremd ? html`<option value=${this.q.klasse} selected>${this.q.klasse} (${this.q.norm ?? ''})</option>` : ''}
                ${norm.beton.map((k) => html`<option value=${k.name} ?selected=${this.q.klasse === k.name}>${k.name}</option>`)}
             </select>
-            E<sub>cm</sub>: <input type="number" step="any" .value=${String(this.q.Ecm)} @change=${(e: Event) => this.setze({ Ecm: this.zahl(e), klasse: '', beton_nl: null })} /> MN/m²
+            E<sub>cm</sub>: <input type="number" step="any" .value=${String(this.q.Ecm)} @change=${(e: Event) => { const v = this.zahl(e); if (!(v > 0)) { this.requestUpdate(); return; } if (nl) eigen_setzen({}, v); else this.setze({ Ecm: v }); }} /> MN/m²
          </p>
-         ${nl ? html`<details><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung')}</summary>
-            <p class="hinweis">f<sub>ck</sub> = ${f(nl.fck)}, f<sub>cm</sub> = ${f(nl.fcm)}, f<sub>ctm</sub> = ${f(nl.fctm, 2)} MN/m²,
-               ε<sub>c1</sub> = ${f(nl.eps_c1, 2)} ‰, ε<sub>cu1</sub> = ${f(nl.eps_cu1, 2)} ‰</p>
+         ${this.q.klasse === '' ? html`<p class="hinweis">${msg('frei: nichtlinear ohne Zugfestigkeit und auf Druck linear. Für Versuche „eigene Werte“ wählen.')}</p>` : ''}
+         ${nl ? html`<details ?open=${eigen}><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung')}</summary>
+            <p class="hinweis">f<sub>cm</sub> ${wert('fcm')} f<sub>ctm</sub> ${wert('fctm', true)} MN/m²,
+               ε<sub>c1</sub> ${wert('eps_c1')} ε<sub>cu1</sub> ${wert('eps_cu1')} ‰</p>
+            <p class="hinweis">${eigen ? msg('Eigene Werte, zum Beispiel aus einem Versuch. E_cm oben gehört dazu.')
+               : msg('Werte der Klasse; wenn du einen Wert änderst, wird daraus „eigene Werte“.')}
+               ${msg('Druck: Parabel nach EC 2, 3.1.5 mit f_cm, ε_c1, E_cm bis ε_cu1; Zug linear bis f_ctm.')}</p>
             <p class="hinweis" title=${msg('Zuggurtmodell: Rissabstand s_r = λ s_r0 mit s_r0 = Ø (1 − ρ)/(4 ρ). λ = 1 größter, 0,5 kleinster möglicher Abstand; Voreinstellung 2/3 für mittlere Werte.')}>
                ${msg('Rissabstand')} λ: <input type="number" step="any" min="0.5" max="1" style="width:5em"
                .value=${String(+(this.q.lambda_sr ?? LAMBDA_SR).toFixed(3))}
