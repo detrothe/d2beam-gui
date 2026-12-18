@@ -418,6 +418,7 @@ export class TElLoads {
     eps_Ts: number = 0.0
     sigmaV: number = 0.0
     delta_s: number = 0.0
+    spannglied: string = ''             // Vorspannung beim Schichtenstab: Name des Spannglieds, '' = alle im Stab
 
     dispx0 = 0.0
     dispz0 = 0.0

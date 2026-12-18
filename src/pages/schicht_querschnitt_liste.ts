@@ -6,6 +6,12 @@ import type { drDialogSchichtQuerschnitt } from '../components/dr-dialog-schicht
 import type { drDialogBewehrungssatz } from '../components/dr-dialog-bewehrungssatz';
 import '../components/dr-dialog-schichtquerschnitt';
 import '../components/dr-dialog-bewehrungssatz';
+import '../components/dr-dialog-spannglied';
+import type { drDialogSpannglied } from '../components/dr-dialog-spannglied';
+import { spannglieder, stab_auf_gerade, type TSpannglied } from './spannglied';
+import { CADNodes } from './cad_node';
+import type { TCAD_Vorspannung } from './CCAD_element';
+import { ist_schichtenstab } from './stabtypen';
 import { bewehrungssaetze, default_schichtquerschnitt, schicht_name_frei, schichtquerschnitte, set_default_schichtquerschnitt } from './schichtquerschnitt';
 export { default_schichtquerschnitt, set_default_schichtquerschnitt };
 import { set_n_schicht_daten } from './schicht_eingabe';
@@ -56,6 +62,10 @@ export function schicht_querschnitte_anzeigen() {
     const liste = s?.getElementById('id_liste_bewehrung');
     if (liste) {
         liste.replaceChildren(...bewehrungssaetze.map((b) => eintrag(b.name, () => bewehrungssatz_bearbeiten(b.name), () => bewehrungssatz_loeschen(b.name))));
+    }
+    const liste_sg = s?.getElementById('id_liste_spannglied');
+    if (liste_sg) {
+        liste_sg.replaceChildren(...spannglieder.map((g) => eintrag(g.name, () => spannglied_bearbeiten(g.name), () => spannglied_loeschen(g.name))));
     }
 
     // Voreinstellung für neue Schichtenstäbe
@@ -172,6 +182,7 @@ async function bewehrungssatz_bearbeiten(name: string) {
     if (!b) return;
     if (b.name !== name) {
         for (const st of staebe_mit_bewehrung(name)) for (const z of st.bewehrung) if (z.satz === name) z.satz = b.name;
+        for (const g of spannglieder) if (g.satz === name) g.satz = b.name;
     }
     bewehrungssaetze[i] = b;
     berechnungErforderlich(true);
@@ -188,8 +199,98 @@ async function bewehrungssatz_loeschen(name: string) {
         alertdialog('ok', msg(str`Der Bewehrungssatz ${name} liegt noch auf Stab ${ids} und kann nicht gelöscht werden.`));
         return;
     }
+    const sg = spannglieder.filter((g) => g.satz === name);
+    if (sg.length > 0) {
+        const namen = sg.map((g) => g.name).join(', ');
+        alertdialog('ok', msg(str`Der Spannstahlsatz ${name} wird noch vom Spannglied ${namen} benutzt und kann nicht gelöscht werden.`));
+        return;
+    }
     const i = bewehrungssaetze.findIndex((b) => b.name === name);
     if (i >= 0) bewehrungssaetze.splice(i, 1);
     berechnungErforderlich(true);
     schicht_querschnitte_anzeigen();
+}
+
+//------------------------------------------------------------------------------------------------
+// Spannglieder (vorspannung_entwurf.md, P1): anlegen über „Selektierte Stäbe editieren“, ändern und löschen in der Liste
+//------------------------------------------------------------------------------------------------
+
+// Grenzen der Stäbe auf der Geraden (Lauflänge) und Höhe des ersten Schichtenquerschnitts dort, für die Skizze
+function spannglied_info(g: TSpannglied): { grenzen: number[]; h: number } {
+    const grenzen: number[] = [];
+    let h = 0;
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Stab;
+        if (obj.elTyp !== CAD_STAB) continue
+        const a = CADNodes[obj.index1], e = CADNodes[obj.index2];
+        const st = stab_auf_gerade(g, a.x, a.z, e.x, e.z);
+        if (!st) continue;
+        grenzen.push(st.sa, st.se);
+        const q = ist_schichtenstab(obj.get_stabtyp()) ? schichtquerschnitte.find((q) => q.name === obj.name_querschnitt) : undefined;
+        if (q && h === 0 && q.zeilen.length > 1) h = q.zeilen[q.zeilen.length - 1].z - q.zeilen[0].z;
+    }
+    return { grenzen: [...new Set(grenzen.map((s) => Math.round(s * 1e6) / 1e6))], h };
+}
+
+function vorspannungen_mit(name: string): TCAD_Vorspannung[] {
+    const erg: TCAD_Vorspannung[] = [];
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Stab;
+        if (obj.elTyp !== CAD_STAB) continue
+        for (const l of obj.elast) if (l.typ === 3 && (l as TCAD_Vorspannung).spannglied === name) erg.push(l as TCAD_Vorspannung);
+    }
+    return erg;
+}
+
+function spannglied_name_frei(ausser: string | null) {
+    return (n: string) => n.trim() !== '' && !spannglieder.some((g) => g.name === n && g.name !== ausser);
+}
+
+// neues Spannglied auf einer Geraden (aus dem Strang der selektierten Stäbe): Vorbelegung Parabel mit Tiefpunkt in
+// der Mitte, Enden auf halber Höhe
+export async function spannglied_anlegen(xa: number, za: number, xe: number, ze: number): Promise<boolean> {
+    const dlg = sh()?.getElementById('id_dialog_spannglied') as drDialogSpannglied | null;
+    if (!dlg) return false;
+    let n = spannglieder.length + 1;
+    while (spannglieder.some((g) => g.name === 'SG ' + n)) n++;
+    const L = Math.hypot(xe - xa, ze - za);
+    const satz = bewehrungssaetze.find((b) => b.art === 'spann')?.name ?? '';
+    const g0: TSpannglied = { name: 'SG ' + n, satz, xa, za, xe, ze, bezug: 'o', punkte: [], lpt_a: 0, lpt_e: 0 };
+    const info = spannglied_info(g0);
+    const h = info.h > 0 ? info.h : 60;
+    const r = (v: number) => Math.round(v * 1000) / 1000;
+    g0.punkte = [{ s: 0, z: r(h / 2), waagerecht: false, w: 0.5 }, { s: r(L / 2), z: r(Math.max(h - 10, h * 0.8)), waagerecht: true, w: 0.5 },
+    { s: r(L), z: r(h / 2), waagerecht: false, w: 0.5 }];
+    const g = await dlg.oeffnen(g0, info, spannglied_name_frei(null));
+    if (!g) return false;
+    spannglieder.push(g);
+    berechnungErforderlich(true);
+    schicht_querschnitte_anzeigen();
+    init_cad(2);
+    return true;
+}
+
+async function spannglied_bearbeiten(name: string) {
+    const i = spannglieder.findIndex((g) => g.name === name);
+    const dlg = sh()?.getElementById('id_dialog_spannglied') as drDialogSpannglied | null;
+    if (i < 0 || !dlg) return;
+    const g = await dlg.oeffnen(spannglieder[i], spannglied_info(spannglieder[i]), spannglied_name_frei(name));
+    if (!g) return;
+    if (g.name !== name) for (const l of vorspannungen_mit(name)) l.spannglied = g.name;
+    spannglieder[i] = g;
+    berechnungErforderlich(true);
+    schicht_querschnitte_anzeigen();
+    init_cad(2);
+}
+
+async function spannglied_loeschen(name: string) {
+    if (vorspannungen_mit(name).length > 0) {
+        alertdialog('ok', msg(str`Eine Vorspannung nennt das Spannglied ${name}; es kann nicht gelöscht werden.`));
+        return;
+    }
+    const i = spannglieder.findIndex((g) => g.name === name);
+    if (i >= 0) spannglieder.splice(i, 1);
+    berechnungErforderlich(true);
+    schicht_querschnitte_anzeigen();
+    init_cad(2);
 }

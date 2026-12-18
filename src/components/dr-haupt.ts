@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.7.34, 18-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.7.35, 18-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -631,6 +631,9 @@ export class drHaupt extends LitElement {
             <sl-button @click="${click_neuer_bewehrungssatz}" title=${msg('Bewehrungslagen für Schichtenstäbe, werden später wie Streckenlasten auf Stäbe gelegt')}>${msg('neuer Bewehrungssatz')}</sl-button>
           </p>
           <sl-tree id="id_liste_bewehrung"></sl-tree>
+          <h3 class="abschnitt">${msg('Spannglieder')}</h3>
+          <p class="hinweis_sg">&nbsp;&nbsp;${msg('Neues Spannglied: Schichtenstäbe auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.')}</p>
+          <sl-tree id="id_liste_spannglied"></sl-tree>
         </div>
 
         <h3 class="abschnitt">${msg('Federn')}</h3>
@@ -1618,6 +1621,7 @@ export class drHaupt extends LitElement {
     <!-- Dialoge außerhalb der Tab-Panels: werden auch geöffnet, während ein anderer Tab aktiv ist;
          in einem ausgeblendeten Panel wären sie modal, aber unsichtbar -->
     <dr-dialog_info id="id_dialog_info"></dr-dialog_info>
+    <dr-dialog-spannglied id="id_dialog_spannglied"></dr-dialog-spannglied>
     <dr-dialog_willkommen id="id_dialog_willkommen" @willkommen-ausgeblendet="${this._willkommen_ausgeblendet}"
       @willkommen-zu-einstellungen="${this._willkommen_zu_einstellungen}"></dr-dialog_willkommen>
 

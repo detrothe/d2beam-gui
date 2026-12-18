@@ -1,6 +1,7 @@
 import Two, { BoundingBox } from 'two.js'
 import { ist_schichtenstab } from './stabtypen';
-import { satz_seite, zuordnung_bereich } from './schichtquerschnitt';
+import { satz_seite, schichtquerschnitte, zuordnung_bereich } from './schichtquerschnitt';
+import { kurve_wert, spannglied_kurve, spannglied_pruefen, spannglieder, stab_auf_gerade } from './spannglied';
 
 import { System, STABWERK, TMass, maxBettung, set_maxBettung } from './rechnen'
 
@@ -1676,6 +1677,52 @@ function draw_bewehrung(obj: TCAD_Stab, tr: CTrans, x1: number, z1: number, sinu
         t.alignment = 'center';
         t.baseline = 'middle';
         t.rotation = Math.atan2(sinus, cosinus);
+        group.add(t);
+    }
+    return group;
+}
+
+//-------------------------------------------------------------------------------------------------------
+export function draw_spannglieder(tr: CTrans, staebe: TCAD_Stab[]) {
+    //-------------------------------------------------------------------------------------------------------
+    // Spannglieder (Schichtenstab) schematisch: Verlauf über die Höhe auf ±12 px um die Systemlinie abgebildet
+    // (Oberkante oben, Unterkante auf der Seite der gestrichelten Faser), Name in der Mitte
+    const group = new Two.Group();
+    for (const g of spannglieder) {
+        const L = Math.hypot(g.xe - g.xa, g.ze - g.za);
+        if (!(L > 0) || spannglied_pruefen(g) !== '') continue;
+        const ex = (g.xe - g.xa) / L, ez = (g.ze - g.za) / L;
+        let h = 0;
+        for (const st of staebe) {
+            if (!ist_schichtenstab(st.stabTyp)) continue;
+            const a = CADNodes[st.index1], e = CADNodes[st.index2];
+            if (!stab_auf_gerade(g, a.x, a.z, e.x, e.z)) continue;
+            const q = schichtquerschnitte.find((q) => q.name === st.name_querschnitt);
+            if (q && q.zeilen.length > 1) { h = q.zeilen[q.zeilen.length - 1].z - q.zeilen[0].z; break; }
+        }
+        if (!(h > 0)) h = Math.max(...g.punkte.map((p) => p.z), 1);
+        const k = spannglied_kurve(g.punkte);
+        const sa = g.punkte[0].s, se = g.punkte[g.punkte.length - 1].s, n = 60;
+        const punkt = (s: number) => {
+            const z = kurve_wert(k, s), zo = g.bezug === 'u' ? h - z : z;
+            const off = 24 * (zo / h - 0.5) / devicePixelRatio;
+            return [tr.xPix(g.xa + ex * s) - ez * off, tr.zPix(g.za + ez * s) + ex * off];
+        };
+        let alt = punkt(sa);
+        for (let i = 1; i <= n; i++) {
+            const p = punkt(sa + (se - sa) * i / n);
+            const line = new Two.Line(alt[0], alt[1], p[0], p[1]);
+            line.linewidth = 2 / devicePixelRatio;
+            line.stroke = '#8e44ad';
+            group.add(line);
+            alt = p;
+        }
+        const m = punkt((sa + se) / 2), ot = 22 / devicePixelRatio;
+        const t = new Two.Text(g.name, m[0] - ez * ot, m[1] + ex * ot, style_txt);
+        t.fill = '#8e44ad';
+        t.alignment = 'center';
+        t.baseline = 'middle';
+        t.rotation = Math.atan2(ez, ex);
         group.add(t);
     }
     return group;

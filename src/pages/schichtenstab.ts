@@ -40,7 +40,7 @@ import {
     hauptspannungen, type THauptspannung, material_linear, type TSchichtMaterial,
 } from './schicht_rechnen';
 import { material_nichtlinear, zuggurte } from './schicht_material';
-import { querschnitt_antwort, type TFaserZustaende } from './schicht_rechnen';
+import { querschnitt_antwort, type TFaserZustaende, type TZwang } from './schicht_rechnen';
 import { msg } from '@lit/localize';
 
 // Anzeige der Spannungen im Schichtenstab: gerissen = Nachlauf mit den nichtlinearen Kennlinien (Stufe 4, Beton mit
@@ -150,7 +150,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     // Kombination lf (Index wie in der Grafik: Lastfälle, dann Kombinationen) (Grafik, Umhüllende)
     spannungen_bei(x: number, N: number, M: number, lf: number): TSchichtSpannungen {
         const [To, Tu] = this.temperatur(lf)
-        return schichtspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, To, Tu, this.material())
+        return schichtspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, To, Tu, this.material(), this.zwang(lf))
     }
 
     // Materialgesetz der Spannungsanzeige (linear oder gerissen, schicht_optionen)
@@ -165,7 +165,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     // dN/dx und V = dM/dx (Grafik, Ausgabe)
     hauptspannungen_bei(x: number, N: number, M: number, dN: number, V: number, zs: number[], lf: number): THauptspannung[] {
         const [To, Tu] = this.temperatur(lf)
-        return hauptspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, dN, V, zs, To, Tu, this.material())
+        return hauptspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, dN, V, zs, To, Tu, this.material(), this.zwang(lf))
     }
 
     // Abstand der Bezugsachse (Systemlinie) von Ober- und Unterkante [m] an der Stelle x im elastischen Teil
@@ -185,12 +185,41 @@ export class CSchichtStab extends CTimoshenko_beam {
         for (let ie = 0; ie < neloads; ie++) {
             const l = eload[ie]
             if (l.element !== this.ielem || l.art !== 5) continue
-            // Th. I. O.: Lastfälle, dann Kombinationen; Th. II. O.: nur Kombinationen
-            const f = !(THIIO_flag === 0 && matprop_flag === 0) ? (kombiTabelle[lf]?.[l.lf - 1] ?? 0)
-                : lf < nlastfaelle ? (l.lf - 1 === lf ? 1 : 0) : (kombiTabelle[lf - nlastfaelle]?.[l.lf - 1] ?? 0)
+            const f = this.lastfaktor(lf, l.lf)
             To += f * l.To; Tu += f * l.Tu
         }
         return [To, Tu]
+    }
+
+    // Faktor des Lastfalls lf_last (1 …) im Lastfall bzw. in der Kombination lf (Index wie bei temperatur)
+    private lastfaktor(lf: number, lf_last: number): number {
+        // Th. I. O.: Lastfälle, dann Kombinationen; Th. II. O. und nichtlinear: nur Kombinationen
+        return !(THIIO_flag === 0 && matprop_flag === 0) ? (kombiTabelle[lf]?.[lf_last - 1] ?? 0)
+            : lf < nlastfaelle ? (lf_last - 1 === lf ? 1 : 0) : (kombiTabelle[lf - nlastfaelle]?.[lf_last - 1] ?? 0)
+    }
+
+    // Vorspannung (Vordehnung der Spannglieder) und Spannschloss des Elements im Lastfall bzw. in der Kombination lf
+    // (Index wie bei temperatur), lf < 0: ohne
+    zwang(lf: number): TZwang {
+        if (lf < 0) return {}
+        let zw: TZwang = {}
+        for (let ie = 0; ie < neloads; ie++) {
+            const l = eload[ie]
+            if (l.element !== this.ielem || (l.art !== 9 && l.art !== 10)) continue
+            const f = this.lastfaktor(lf, l.lf)
+            if (f !== 0) zw = this.zwang_addieren(zw, l.art, l.sigmaV, l.delta_s, l.spannglied, f)
+        }
+        return zw
+    }
+
+    // σ_V [kN/m²] auf die Spannglieder (name '' = alle im Element): ε_p0 = σ_V / E_p; Spannschloss δ_s [m]: δ_s / L
+    private zwang_addieren(zw: TZwang, art: number, sigmaV: number, delta_s: number, name: string, f: number): TZwang {
+        if (art === 10) return { ...zw, ef: (zw.ef ?? 0) + f * delta_s / this.sl }
+        const vd = zw.vd ? zw.vd.slice() : new Array(this.sd.lagen.length).fill(0.0)
+        this.sd.lagen.forEach((la, j) => {
+            if (la.spann && (name === '' || name === la.spann)) vd[j] += f * sigmaV / 1000 / la.Es
+        })
+        return { ...zw, vd }
     }
 
     //---------------------------------------------------------------------------------------------
@@ -397,6 +426,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     private nl_weg(d: number[], lf: number) {
         const n = this.nfg, L = this.sl
         const [To, Tu] = lf >= 0 ? this.temperatur(lf) : [0, 0]
+        const zw = this.zwang(lf)
         const F = new Array(n).fill(0.0)
         const K = Array.from(Array(n), () => new Array(n).fill(0.0))
         const KG = this.karman() ? Array.from(Array(n), () => new Array(n).fill(0.0)) : null
@@ -418,7 +448,7 @@ export class CSchichtStab extends CTimoshenko_beam {
                 e0 += (geo.w0p + 0.5 * geo.wp) * geo.wp
                 for (let a = 0; a < n; a++) Be[a] += (geo.wp + geo.w0p) * geo.bw[a]
             }
-            const r = querschnitt_antwort(this.sd, this.sd.xa + xi * (this.sd.xe - this.sd.xa), e0, ka, To, Tu, this.mat_ip[g])
+            const r = querschnitt_antwort(this.sd, this.sd.xa + xi * (this.sd.xe - this.sd.xa), e0, ka, To, Tu, this.mat_ip[g], true, zw)
             zst.push(r.zst)
             this.N_ip[g] = r.N
             for (let a = 0; a < n; a++) {
@@ -452,6 +482,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     private nl_gemischt(d: number[], lf: number) {
         const n = this.nfg, L = this.sl
         const [To, Tu] = lf >= 0 ? this.temperatur(lf) : [0, 0]
+        const zw = this.zwang(lf)
         const ip = integrationspunkte(this.sd.int_art, this.sd.n_int)
         const ng = ip.xi.length
         const np = Math.min(this.sd.p + 1, ng)          // Grad des Normalkraftfeldes höchstens wie die Integration erlaubt
@@ -496,7 +527,7 @@ export class CSchichtStab extends CTimoshenko_beam {
             return { EA: Math.max(q.EA, 1e-6 * k_ref), ES: q.ES, EI: q.EI }
         }
         const antwort = (g: number, e: number, merken: boolean | 'schritt' = false) =>
-            querschnitt_antwort(this.sd, x[g], e, ka[g], To, Tu, this.mat_ip[g], merken)
+            querschnitt_antwort(this.sd, x[g], e, ka[g], To, Tu, this.mat_ip[g], merken, zw)
         const k_ref = Math.max(this.ideell.EA * 1000, 1e-12)            // Bezug der Toleranzen [kN]
         const tolN = 1e-17 * k_ref, tolc = 1e-13 * L
         // ε0 im Integrationspunkt g zu N_QS(ε0, κ_g) = Nz: Newton mit Einschluss (Halbieren, wenn der Schritt das
@@ -653,7 +684,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         this.vektor_auf_element(this.Fint, this.F)
         for (let ie = 0; ie < neloads; ie++) {
             const l = eload[ie]
-            if (l.element !== this.ielem || l.art !== 5) continue
+            if (l.element !== this.ielem || (l.art !== 5 && l.art !== 9 && l.art !== 10)) continue
             const f = kombiTabelle[iLastf - 1]?.[l.lf - 1] ?? 0.0
             if (f !== 0.0) for (let j = 0; j < this.neqeG; j++) this.F[j] -= f * l.el_r[j]
         }
@@ -779,7 +810,6 @@ export class CSchichtStab extends CTimoshenko_beam {
             }
             return
         }
-        if (art === 9 || art === 10) { super.berechneElementlasten(ieload); return }   // in cad_rechnen abgewiesen
 
         const L = this.sl, n = this.nfg
         const f = new Array(n).fill(0.0)
@@ -794,12 +824,16 @@ export class CSchichtStab extends CTimoshenko_beam {
                 for (let a = 0; a < n; a++) f[a] += wg * p_wert(this.ansatz[a].N, xi) * (this.ansatz[a].u ? px : pz)
             }
         }
-        else if (art === 5) {                    // Temperatur: To oben, Tu unten, linear über die Höhe
-            const ip = integrationspunkte(0, Math.max(4, this.sd.p + 3))
+        else if (art === 5 || art === 9 || art === 10) {
+            // Temperatur (To oben, Tu unten, linear über die Höhe), Vorspannung (Vordehnung der Spannglieder, z̄ der
+            // Spannglieder quadratisch in x, daher mehr Punkte) und Spannschloss: Schnittgrößen des Zwangs bei ε0 = κ = 0
+            const ip = integrationspunkte(0, Math.max(4, this.sd.p + 3) + (art === 9 ? 2 : 0))
+            const zw = art === 5 ? {} : this.zwang_addieren({}, art, l.sigmaV, l.delta_s, l.spannglied, 1.0)
+            const [To, Tu] = art === 5 ? [l.To, l.Tu] : [0, 0]
             for (let g = 0; g < ip.xi.length; g++) {
                 const xi = ip.xi[g], wg = ip.w[g] * L
                 const x = this.sd.xa + xi * (this.sd.xe - this.sd.xa)
-                const { NT, MT } = temperatur_schnittgroessen(this.sd, x, l.To, l.Tu)   // α_T je Faser (Beton, Stahl)
+                const { NT, MT } = temperatur_schnittgroessen(this.sd, x, To, Tu, undefined, zw)   // α_T je Faser (Beton, Stahl)
                 for (let a = 0; a < n; a++) {
                     const fn = this.ansatz[a]
                     f[a] += wg * (fn.u ? p_wert(fn.d1, xi) / L * NT : -p_wert(fn.d2, xi) / (L * L) * MT)

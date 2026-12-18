@@ -631,7 +631,7 @@ export class drDialogStabEigenschaften extends LitElement {
     // bei einer Änderung der Tabelle auf alle selektierten Stäbe übertragen
     (this.shadowRoot?.getElementById('id_qs_umgekehrt') as SlCheckbox).checked = umgekehrt;
     const t = this.bw_tabelle;
-    t.set_auswahl(1, [{ wert: '', text: '—' }, ...bewehrungssaetze.map((b) => b.name),
+    t.set_auswahl(1, [{ wert: '', text: '—' }, ...bewehrungssaetze.filter((b) => b.art !== 'spann').map((b) => b.name),
       ...bewehrung.map((z) => z.satz).filter((n) => !bewehrungssaetze.some((b) => b.name === n))]);
     t.set_auswahl(4, [{ wert: 'a', text: msg('Stabanfang') }, { wert: 'e', text: msg('Stabende') }]);
     t.setAttribute('nzeilen', String(Math.max(1, bewehrung.length)));

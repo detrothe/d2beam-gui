@@ -1095,8 +1095,8 @@ m.save("t34a_umhuellende_einfeldtraeger.d2beam")
 #   e) Kragarm L = 3 m, Schichtenstab 1, P = 50 kN am Ende: w = P L³ / (3 EI)
 #   f) Einfeldträger, Schichtenstab 1, Temperatur oben 0, unten 20 K: w = α ΔT L² / (8 h), u = α T_m L
 #   g) beidseitig eingespannt, Schichtenstab 1, q = 10 kN/m: M_Einspannung = -q L²/12
-def schicht_modell(name, typ=6, offset=None, bew=(), wichte=25, kombis=None):
-    m = M(name, kombis=kombis)
+def schicht_modell(name, typ=6, offset=None, bew=(), wichte=25, kombis=None, nlf=1):
+    m = M(name, kombis=kombis, nlf=nlf)
     m.d["version"] = 9
     m.d["schichtquerschnitte"] = [{"name": "R30/60", "zeilen": [{"b": 30, "z": 0}, {"b": 30, "z": 60}], "Ecm": 33000,
                                    "wichte": wichte, "klasse": "", "offset": offset, "dz_max": 5}]
@@ -2034,5 +2034,75 @@ m.save("t58c_strang_bedienung.d2beam")
 _K = [(0, 0), (0, -2), (0, -5)]
 strang_stuetze("t58b", _K, [(0, 1), (2, 1)], [8, 12]).save("t58b_strang_senkrecht.d2beam")
 strang_stuetze("t58b", [_K[0], _K[2]], None, [8, 12], zwilling=True).save("t58b_strang_senkrecht_zwilling.d2beam")
+
+# t59: Vorspannung beim Schichtenstab (Stufe P1, sofortiger Verbund; src/pages/spannglied.ts), Rechteck 30/60,
+#   Ec = 33000, ohne Betonstahl und Eigengewicht, Spannstahlsatz 10 cm², E_p = 195000, σ_p0 = 1000 MN/m² (LF 1).
+#   Sollwerte in pruefen.py aus dem Querschnitt unabhängig gelöst (ideelle Werte, Gleichgewicht der Vordehnung)
+#   a) Einfeldträger 10 m, gerades Spannglied 20 cm unter der Schwerachse: N = M = 0, σ_c oben/unten, σ_p, Stich, u
+#   b) wie a mit Parabel (Mitte z̄ = 50 cm, Enden 30 cm): Stich aus ∫ M̄ κ dx
+#   c) Zweifeldträger 2 × 10 m, ein Spannglied über beide Stäbe (Strang, Hoch- und Tiefpunkte, Wendepunkte):
+#      Zwangmoment über der Stütze aus δ10 + X δ11 = 0
+#   d) Spannschloss δ_s = 5 mm im beidseitig festgehaltenen Schichtenstab: N = EA δ_s / L, σ überall gleich
+#   e) wie a mit Kombinationen K1 = 1,0 · LF 1, K2 = 0,9 · LF 1 (Faktor auf die Vordehnung)
+SPANN = {"name": "Litze", "art": "spann", "sorte": "St 1660/1860 Litze", "norm": "DE", "Es": 195000,
+         "stahl_nl": {"name": "St 1660/1860 Litze", "fyk": 1600, "k": 1860 / 1600, "eps_uk": 35, "Es": 195000},
+         "lagen": [{"n": None, "d": None, "As": 10, "z": 0, "bezug": "o"}]}
+def spann_modell(name, punkte, L=10.0, kombis=None, nlf=1):
+    m = schicht_modell(name, 6, wichte=0, kombis=kombis, nlf=nlf)
+    m.d["bewehrungssaetze"].append(dict(SPANN))
+    m.d["spannglieder"] = [{"name": "SG1", "satz": "Litze", "xa": 0.0, "za": 0.0, "xe": L, "ze": 0.0, "bezug": "o",
+                            "punkte": [{"s": s_, "z": z_, "waagerecht": w_, "w": a_} for s_, z_, w_, a_ in punkte],
+                            "lpt_a": 0.0, "lpt_e": 0.0}]
+    return m
+def vorspannung(m, st, lf, sigma, sg=""):
+    st["elast"].append({"seq": m.s(), "className": "TCAD_Vorspannung", "lastfall": lf, "isActive": True,
+                        "isSelected": False, "multiSelected": False, "typ": 3, "sigmaV": sigma, "spannglied": sg})
+for _n, _p, _k in (("t59a_spann_gerade", [(0, 50, False, 0.5), (10, 50, False, 0.5)], None),
+                   ("t59b_spann_parabel", [(0, 30, False, 0.5), (5, 50, True, 0.5), (10, 30, False, 0.5)], None),
+                   ("t59e_spann_kombination", [(0, 50, False, 0.5), (10, 50, False, 0.5)], [["K1", "1.0"], ["K2", "0.9"]])):
+    m = spann_modell(_n, _p, kombis=_k)
+    a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=10); m.schicht(st); vorspannung(m, st, 1, 1000.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"sp": [[5, 0.0], [5, 1.0]]}
+    m.save(_n + ".d2beam")
+m = spann_modell("t59c", [(0, 30, False, 0.5), (4, 50, True, 0.8), (10, 15, True, 0.2), (16, 50, True, 0.5), (20, 30, False, 0.5)], L=20.0)
+a = m.knoten(0, 0); b = m.knoten(10, 0); c = m.knoten(20, 0)
+for i, j in ((a, b), (b, c)):
+    st = m.stab(i, j, nTeil=10); m.schicht(st); vorspannung(m, st, 1, 1000.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.lager(c, (0, 1, 0))
+m.save("t59c_spann_zweifeld.d2beam")
+m = schicht_modell("t59d", 6, wichte=0)
+a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=4); m.schicht(st)
+st["elast"].append({"seq": m.s(), "className": "TCAD_Spannschloss", "lastfall": 1, "isActive": True, "isSelected": False,
+                    "multiSelected": False, "typ": 4, "ds": 5.0})
+m.lager(a, (1, 1, 0)); m.lager(b, (1, 1, 0)); m.d["apptest"] = {"sp": [[1, 0.5], [3, 1.0]]}
+m.save("t59d_spann_spannschloss.d2beam")
+#   h) Spannglied über die Bedienung (Option 6, Vorbelegung des Dialogs: Enden h/2 = 30 cm frei, Mitte h − 10 = 50 cm
+#      Tiefpunkt) auf zwei Stäben 2 × 5 m, Einfeldträger; Zwilling mit demselben Spannglied in der Datei (wie b)
+for _n, _ui in (("t59h_spann_bedienung", True), ("t59h_spann_bedienung_zwilling", False)):
+    m = spann_modell(_n, [(0, 30, False, 0.5), (5, 50, True, 0.5), (10, 30, False, 0.5)])
+    if _ui: m.d["spannglieder"] = []
+    a = m.knoten(0, 0); b = m.knoten(5, 0); c = m.knoten(10, 0)
+    for i, j in ((a, b), (b, c)):
+        st = m.stab(i, j, nTeil=5); m.schicht(st); vorspannung(m, st, 1, 1000.0)
+    m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0))
+    if _ui: m.d["apptest"] = {"spannglied": {"staebe": [0, 1]}}
+    m.save(_n + ".d2beam")
+#   i) Meldungen: Stab 1 läuft gegen das Spannglied (abgewiesen), Stab 2 liegt außerhalb des Spannglieds und hat eine
+#      Vorspannung (abgewiesen: beim Schichtenstab nur über ein Spannglied)
+m = spann_modell("t59i_spann_meldungen", [(0, 30, False, 0.5), (5, 50, True, 0.5), (10, 30, False, 0.5)])
+a = m.knoten(0, 0); b = m.knoten(10, 0); c = m.knoten(15, 0)
+st = m.stab(b, a, nTeil=2); m.schicht(st); vorspannung(m, st, 1, 1000.0)
+st = m.stab(b, c, nTeil=2); m.schicht(st); vorspannung(m, st, 1, 1000.0)
+m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.save("t59i_spann_meldungen.d2beam")
+#   f) wie a, nichtlinear: Beton linear ohne Zug (Klasse frei), Spannstahl bilinear (bleibt elastisch), K1 = Vorspannung
+#      + q = 40 kN/m (M = 500 kNm in Feldmitte, gerissen); Querschnitt in pruefen.py mit Druckzone gelöst.
+#      Weg (a) und gemischt (b)
+for _n, _f in (("t59f_spann_nl_weg", "weg"), ("t59g_spann_nl_gemischt", "gemischt")):
+    m = spann_modell(_n, [(0, 50, False, 0.5), (10, 50, False, 0.5)], kombis=[["K1", "1", "1"]], nlf=2)
+    m.d["matprop_flag"] = "1"
+    a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=10); m.schicht(st); vorspannung(m, st, 1, 1000.0)
+    m.streckenlast(st, 2, 1, 40.0, 40.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"sp": [[5, 1.0]], "schicht_formulierung": _f}
+    m.save(_n + ".d2beam")
 
 print("Modelle geschrieben")

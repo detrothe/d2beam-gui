@@ -1,4 +1,5 @@
 import { msg, str } from '@lit/localize';
+import { ist_schichtenstab } from "./stabtypen";
 import { drDialogEdit_selected_elementlasten } from "../components/dr-dialog_edit_selected_elementlasten"
 import { drDialogEdit_selected_staebe } from "../components/dr-dialog_edit_selected_staebe"
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten"
@@ -21,6 +22,7 @@ import { federkennlinie_in_staeben_ersetzen, federkennlinien, get_federkennlinie
 import { System, TLoads, TMass, TNode } from "./rechnen"
 import { alertdialog } from "./confirm_dialog"
 import { strang_bilden, strang_vorverformung, type TStrangStab } from "./strang"
+import { spannglied_anlegen } from "./schicht_querschnitt_liste"
 
 
 
@@ -222,7 +224,7 @@ export function copy_selected(dx0: number, dz0: number) {
                                     stab_obj.add_temperaturlast(ob.lastfall, ob.To, ob.Tu);
                                 } else if ((obj as TCAD_Stab).elast[j].className === "TCAD_Vorspannung") {
                                     let ob = (obj as TCAD_Stab).elast[j] as TCAD_Vorspannung
-                                    stab_obj.add_vorspannung(ob.lastfall, ob.sigmaV);
+                                    stab_obj.add_vorspannung(ob.lastfall, ob.sigmaV, ob.spannglied ?? '');
                                 } else if ((obj as TCAD_Stab).elast[j].className === "TCAD_Spannschloss") {
                                     let ob = (obj as TCAD_Stab).elast[j] as TCAD_Spannschloss
                                     stab_obj.add_spannschloss(ob.lastfall, ob.ds);
@@ -871,6 +873,7 @@ export function update_multi_selected_elementlast() {
                                 obj.elast[j].lastfall = lf;
                                 set_max_lastfall(lf);
                                 (obj.elast[j] as TCAD_Vorspannung).sigmaV = el.get_sigmaV();
+                                (obj.elast[j] as TCAD_Vorspannung).spannglied = el.get_spannglied();
                             }
                             else if (typ === 4 && obj.elast[j].typ === typ) {  // Spannschloss
                                 obj.elast[j].lastfall = lf;
@@ -1023,6 +1026,9 @@ function dialog_edit_selected_staebe_closed(this: HTMLDialogElement) {
     }
     else if (option === 5) {
         showDialog_strang_vorverformung();
+    }
+    else if (option === 6) {
+        spannglied_aus_selektion();
     }
     else if (option === 4) {
         const { alt, neu } = el.get_federtausch();
@@ -1236,6 +1242,26 @@ function strang_fehlertext(fehler: string): string {
     if (fehler === 'luecke') return msg('Die selektierten Stäbe hängen nicht lückenlos zusammen (Lücke oder Überlappung).');
     if (fehler === 'null_laenge') return msg('Ein selektierter Stab hat die Länge null.');
     return msg('Es sind keine Stäbe selektiert.');
+}
+
+// Spannglied über die selektierten Schichtenstäbe (Strang); alle Stäbe müssen in Strangrichtung laufen
+function spannglied_aus_selektion() {
+    const { staebe, geo } = strang_staebe();
+    const st = strang_bilden(geo);
+    if (!st.ok) {
+        alertdialog('ok', strang_fehlertext(st.fehler));
+        return;
+    }
+    if (staebe.some((s) => !ist_schichtenstab(s.get_stabtyp()))) {
+        alertdialog('ok', msg('Ein Spannglied ist nur in Schichtenstäben möglich. Wähle nur Schichtenstäbe aus.'));
+        return;
+    }
+    const gegen = st.glieder.filter((g) => g.richtung === -1).map((g) => staebe[g.index].ID);
+    if (gegen.length > 0) {
+        alertdialog('ok', msg(str`Stab ${gegen.join(', ')} läuft gegen die Richtung der übrigen Stäbe. Für ein Spannglied müssen alle Stäbe in dieselbe Richtung laufen (Stab umdrehen).`));
+        return;
+    }
+    spannglied_anlegen(st.x0, st.z0, st.x0 + st.L * st.ex, st.z0 + st.L * st.ez);
 }
 
 function showDialog_strang_vorverformung() {

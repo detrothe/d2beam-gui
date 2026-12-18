@@ -4132,6 +4132,93 @@ Laststeigerungsfaktor des letzten konvergierten Schritts ist dann die Traglast d
 größte Betonstauchung im letzten Zustand und den Stab, in dem sie auftritt. Liegt sie nahe an
 $\varepsilon_{cu1}$, hat der Beton auf Druck versagt.
 
+## Vorspannung mit sofortigem Verbund und Spannschloss
+
+**Spannglied.** Ein Spannglied liegt auf einer Geraden, auf der ein oder mehrere Schichtenstäbe lückenlos
+hintereinander liegen und in dieselbe Richtung laufen. Du legst es über **Selektierte Stäbe editieren → Spannglied
+anlegen** an. Sein Verlauf ist die Höhe $\bar z(s)$ der Spanngliedachse (Abstand von der Ober- bzw. Unterkante des
+Querschnitts) über der Lauflänge $s$ ab dem Anfang der Geraden. Du gibst Punkte $(s_i, \bar z_i)$ ein, jeder ist
+entweder ein Hoch- oder Tiefpunkt (Tangente parallel zur Stabachse) oder frei (Anker, Knick). Zwischen zwei Punkten
+mit $d = s_{i+1} - s_i$ gilt:
+
+- beide Hoch-/Tiefpunkte: zwei Parabeln mit gemeinsamer Tangente im Wendepunkt bei $s_i + w\cdot d$
+  ($0 < w < 1$). Mit $d_1 = w\cdot d$ und $d_2 = d - d_1$ ist
+  $$
+  \bar z = \bar z_i + a_1\,(s - s_i)^2 \;\text{ bis zum Wendepunkt}, \qquad
+  \bar z = \bar z_{i+1} + a_2\,(s - s_{i+1})^2 \;\text{ danach},
+  $$
+  $$
+  a_2 = \frac{\bar z_i - \bar z_{i+1}}{d_2\cdot d}, \qquad a_1 = -a_2\cdot\frac{d_2}{d_1} .
+  $$
+  Der Wendepunkt liegt dann auf der Sehne zwischen den beiden Punkten.
+- ein Hoch-/Tiefpunkt: eine Parabel mit dem Scheitel dort, $\bar z = \bar z_S + (\bar z_F - \bar z_S)\,(s - s_S)^2/d^2$
+  ($S$ = Scheitelpunkt, $F$ = freier Punkt),
+- beide frei: eine Gerade.
+
+So hat das Spannglied über alle Stäbe eine stetige Tangente, auch dort, wo zwei Stäbe aneinanderstoßen. Beim
+Rechnen bekommt jeder Stab sein Stück. Die Punkte, Wendepunkte und Enden der Übertragungslängen sind zusätzliche
+Teilungspunkte, damit $\bar z(x)$ in jedem Teilelement ein Polynom 2. Grades ist.
+
+**Spannstahl.** Die Fläche $A_p$ und das Material kommen aus einem Bewehrungssatz der Art **Spannstahl**: $A_p$ ist
+die Summe seiner Zeilen, $E_p$ und die Sorte (Kennwerte $f_{p0,1k}$, $f_{pk}$, $\varepsilon_{uk}$) stehen im Satz. Das
+Spannglied ist im Querschnitt eine Lage wie eine Bewehrungslage: eine Punktfläche $A_p$ in der Höhe $\bar z(x)$, an der
+der Beton abgezogen wird (Nettoquerschnitt). Es wirkt mit seiner Steifigkeit in $EA$, $ES_y$ und $EI_y$ mit. Zur
+ideellen Bezugsachse zählt es nicht, damit die Systemlinie nicht vom Spannglied abhängt.
+
+**Vorspannung als Vordehnung.** Die Vorspannung $\sigma_{p0}$ ist eine Elementlast **Vorspannung** im Lastfall. Sie
+gilt für alle Spannglieder im Stab oder für ein gewähltes. Beim sofortigen Verbund (Spannbett) wird der Spannstahl
+gespannt, der Beton betoniert, und beim Lösen verkürzen sich Beton und Spannstahl gemeinsam. Das beschreibt eine
+Vordehnung des Spannstahls
+
+$$
+\varepsilon_{p0} = \frac{\sigma_{p0}}{E_p} .
+$$
+
+Die mechanische Dehnung der Spannstahllage ist dann $\varepsilon_{ref} + z_p\cdot\kappa + \varepsilon_{p0}$, die des
+Betons bleibt $\varepsilon_{ref} + z\cdot\kappa$ ($z$ ab Bezugsachse, nach unten positiv). Über die Übertragungslänge
+$\ell_{pt}$ am Anfang und Ende des Spannglieds steigt $\varepsilon_{p0}$ linear von null auf den vollen Wert. Das ist
+derselbe Weg wie bei der Temperatur: Der Lastvektor ist
+
+$$
+f_k = \int_0^L \big( b_{u,k}\cdot N_V + b_{\kappa,k}\cdot M_V \big)\,dx ,
+$$
+
+$N_V$ und $M_V$ sind die Schnittgrößen, die der Querschnitt bei $\varepsilon_{ref} = \kappa = 0$ mit der Vordehnung
+liefert, mit umgekehrtem Vorzeichen. Für eine Lage allein ist das $N_V = E_p A_p\,\varepsilon_{p0} = P_0$ und
+$M_V = P_0\cdot z_p$. In einer Kombination wird $\varepsilon_{p0}$ mit dem Faktor des Lastfalls multipliziert
+(z. B. $0{,}9\cdot P$). Bei nichtlinearem Material steckt die Vordehnung in der Spannung des Spannstahls, der
+bilinear bis $f_{p0,1k}$ und dann bis $f_{pk}$ bei $\varepsilon_{uk}$ läuft (ohne Zugversteifung).
+
+**Was die Schnittgrößen bedeuten.** $N$ und $M$ sind die Schnittgrößen des **Gesamtquerschnitts** aus Beton,
+Betonstahl und Spannstahl. Die Vorspannung ist eine innere Kraft: Im statisch bestimmten Träger sind $N = M = 0$, der
+Träger verkürzt sich und hebt sich, Beton und Spannstahl stehen unter Eigenspannungen. Du siehst sie in den
+Schichtspannungen (Zeile „Spannglied …“). Im statisch unbestimmten System entstehen aus der behinderten Verformung
+Zwangschnittgrößen, das sind die bekannten statisch unbestimmten Anteile $M_{p,ind}$ der Vorspannung. Nach
+Th. II. O. (Art A) erzeugt die innere Vorspannung deshalb auch keine Druckkraft, die knicken könnte, so wie es sein
+soll.
+
+**Beispiel.** Rechteck $30/60$ cm, $E_c = 33\,000$ MN/m², ein gerades Spannglied mit $A_p = 10$ cm², $E_p = 195\,000$
+MN/m² und $\sigma_{p0} = 1000$ MN/m² ($P_0 = 1$ MN), $e = 20$ cm unter der Schwerachse, Einfeldträger $L = 10$ m. Mit
+$k = E_p - E_c$:
+
+$$
+EA = E_c\cdot A_c + k\cdot A_p = 6102 \text{ MN}, \quad ES_y = k\cdot A_p\cdot e = 32{,}4 \text{ MNm}, \quad
+EI_y = E_c\cdot I_c + k\cdot A_p\cdot e^2 = 184{,}68 \text{ MNm}^2 .
+$$
+
+Aus $EA\cdot\varepsilon_{ref} + ES_y\cdot\kappa = -P_0$ und $ES_y\cdot\varepsilon_{ref} + EI_y\cdot\kappa = -P_0\cdot e$
+folgen $\varepsilon_{ref} = -0{,}158$ ‰ und $\kappa = -1{,}055\cdot 10^{-3}$ 1/m. Damit hebt sich der Träger in der
+Mitte um $\kappa\cdot L^2/8 = 13{,}19$ mm, die Randspannungen sind $+5{,}22$ (oben) und $-15{,}67$ MN/m² (unten), und
+im Spannstahl bleiben $\sigma_p = \sigma_{p0} + E_p\,(\varepsilon_{ref} + e\cdot\kappa) = 927{,}98$ MN/m² (Test t59a).
+
+**Spannschloss.** Ein Spannschloss $\delta_s$ verkürzt den Stab spannungsfrei um $\delta_s$. Beim Schichtenstab ist
+es eine zusätzliche mechanische Dehnung $\delta_s/L$ aller Fasern (Beton, Betonstahl und Spannstahl), gleichmäßig
+über den elastischen Teil verteilt. Im beidseitig festgehaltenen Stab ist $N = EA\cdot\delta_s/L$ (Test t59d).
+
+**Was es noch nicht gibt.** Nachträglicher Verbund (Spannen gegen den erhärteten Beton, Reibung), Spannglieder ohne
+Verbund, Verluste aus Kriechen, Schwinden und Relaxation (pauschal über den Faktor in der Kombination) und der
+Zuggurt um das Spannglied.
+
 ## Bettung, Kriechen und Grenzen
 
 **Bettung und Schubbettung.** Die Matrix der elastischen Bettung und der Schubbettung (Kapitel 10) läuft beim
@@ -4145,7 +4232,7 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 
 **Was es noch nicht gibt.**
 
-- Vorspannung und Spannschloss,
+- Vorspannung mit nachträglichem Verbund und ohne Verbund,
 - Bauphasen sowie Kriechen und Schwinden,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.

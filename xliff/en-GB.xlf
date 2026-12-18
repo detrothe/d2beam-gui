@@ -5012,10 +5012,6 @@ The file is saved in the default download folder</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${q.name}"/> ist fehlerhaft (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</source>
         <target>Member <x id="0" equiv-text="${obj.ID}"/>: layered cross-section <x id="1" equiv-text="${q.name}"/> is invalid (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</target>
 </trans-unit>
-<trans-unit id="sf82fa248b2c3fc30">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich</source>
-        <target>Member <x id="0" equiv-text="${obj.ID}"/>: prestressing and turnbuckle are not yet possible for the layered beam</target>
-</trans-unit>
 <trans-unit id="saf499c8b8c5dcc68">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bewehrung <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></source>
         <target>Member <x id="0" equiv-text="${obj.ID}"/>: reinforcement <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></target>
@@ -6766,6 +6762,146 @@ The file is saved in the default download folder</target>
 <trans-unit id="s0d6fa6ff1d0dfc51">
   <source>Ungültige Eingabe</source>
   <target>Invalid input</target>
+</trans-unit>
+<trans-unit id="sfc5de57ba6be068b">
+  <source>Spannglied anlegen (Strang, Schichtenstab)</source>
+  <target>Create tendon (line, layered member)</target>
+</trans-unit>
+<trans-unit id="sf5596a3bd854e68f">
+  <source>Die Schichtenstäbe müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben.</source>
+  <target>The layered members must lie on one straight line without gaps and run in the same direction. In the next dialog you enter the tendon profile over the whole length; in the analysis each member gets its part. The prestress itself is then a member load (prestress) on the members.</target>
+</trans-unit>
+<trans-unit id="sd32b30ee72cfd3d1">
+  <source>Schichtenstab: σ_v ist σ_p0 im Spannglied</source>
+  <target>Layered member: σ_v is σ_p0 in the tendon</target>
+</trans-unit>
+<trans-unit id="sa2f44d9ffd3c0031">
+  <source>alle im Stab</source>
+  <target>all in the member</target>
+</trans-unit>
+<trans-unit id="s6f28474833245905">
+  <source>Spannstahl</source>
+  <target>Prestressing steel</target>
+</trans-unit>
+<trans-unit id="s524762ab450f19ff">
+  <source>Spannstahl (für ein Spannglied)</source>
+  <target>Prestressing steel (for a tendon)</target>
+</trans-unit>
+<trans-unit id="s7b7ae18e7a9c8ada">
+  <source>Spannstahl: die Summe A_p aller Zeilen ist die Fläche des Spannglieds. z̄ und Bezug zählen hier nicht, die Höhe kommt aus dem Verlauf des Spannglieds. Der Satz wird nicht als Bewehrung zugeordnet, sondern im Spannglied gewählt (Stäbe selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“).</source>
+  <target>Prestressing steel: the sum A_p of all rows is the area of the tendon. z̄ and reference do not count here, the height comes from the tendon profile. The set is not assigned as reinforcement but chosen in the tendon (select members, “Edit selected members”, “Create tendon”).</target>
+</trans-unit>
+<trans-unit id="s0fb0bd9e77305529">
+  <source>Hoch-/Tiefpunkt</source>
+  <target>high/low point</target>
+</trans-unit>
+<trans-unit id="s7f625078d788da4f">
+  <source>frei</source>
+  <target>free</target>
+</trans-unit>
+<trans-unit id="s0c1afe595f01d85b">
+  <source>Spannstahlsatz wählen (Tab Querschnitte, Bewehrungssatz mit Art Spannstahl)</source>
+  <target>Choose a prestressing steel set (tab Cross sections, reinforcement set of type prestressing steel)</target>
+</trans-unit>
+<trans-unit id="s823faeb9aed84a77">
+  <source>Spannstahlsatz</source>
+  <target>Prestressing steel set</target>
+</trans-unit>
+<trans-unit id="s68fd24194ecb52f4">
+  <source>von</source>
+  <target>from</target>
+</trans-unit>
+<trans-unit id="s6fc5b5b4a65cf8f7">
+  <source>oben</source>
+  <target>top</target>
+</trans-unit>
+<trans-unit id="s1ff58d4e821eb4a9">
+  <source>unten</source>
+  <target>bottom</target>
+</trans-unit>
+<trans-unit id="s21804b7287108275">
+  <source>Gerade des Spannglieds</source>
+  <target>Line of the tendon</target>
+</trans-unit>
+<trans-unit id="s95cbb7d96959ec6a">
+  <source>Wendepunkt (Anteil)</source>
+  <target>Inflection point (ratio)</target>
+</trans-unit>
+<trans-unit id="sc8a4095ef845cf4f">
+  <source>Übertragungslänge</source>
+  <target>Transmission length</target>
+</trans-unit>
+<trans-unit id="s0a8515975b94c194">
+  <source>am Anfang</source>
+  <target>at the start</target>
+</trans-unit>
+<trans-unit id="s2fe843103f9cf0d1">
+  <source>am Ende</source>
+  <target>at the end</target>
+</trans-unit>
+<trans-unit id="sa84965ddb10b38b6">
+  <source>s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall; die Vorspannung wirkt im sofortigen Verbund. Über die Übertragungslänge steigt sie linear an.</source>
+  <target>s is the distance along the line from its start, z̄ the distance of the tendon axis from the top or bottom edge of the cross section. Between two high/low points there are two parabolas with a common tangent at the inflection point; the ratio gives its position between the two points (0.5 = middle). Next to a free point (anchor, kink) there is one parabola with its vertex at the high/low point, between two free points a straight line. The tendon only lies between the first and the last point. The prestress σ_p0 is a member load (prestress) on the members in the load case; it acts with immediate bond. Over the transmission length it rises linearly.</target>
+</trans-unit>
+<trans-unit id="sa16982a495200af3">
+  <source>Spannglieder</source>
+  <target>Tendons</target>
+</trans-unit>
+<trans-unit id="sf6bd1cc277a84000">
+  <source>Neues Spannglied: Schichtenstäbe auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
+  <target>New tendon: select layered members on a straight line, “Edit selected members”, “Create tendon”.</target>
+</trans-unit>
+<trans-unit id="s7707a0523b669064">
+  <source>Spannglied</source>
+  <target>Tendon</target>
+</trans-unit>
+<trans-unit id="sdcfdba2e48e21ce1">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: läuft gegen die Richtung des Spannglieds <x id="1" equiv-text="${s.g.name}"/> (Stab umdrehen)</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: runs against the direction of tendon <x id="1" equiv-text="${s.g.name}"/> (reverse the member)</target>
+</trans-unit>
+<trans-unit id="sff4ce767640c0f1c">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung beim Schichtenstab nur über ein Spannglied, durch diesen Stab läuft keins</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: prestress on a layered member only via a tendon, none runs through this member</target>
+</trans-unit>
+<trans-unit id="sd2f721decc09701d">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: das Spannglied <x id="1" equiv-text="${name}"/> läuft nicht durch diesen Stab</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: tendon <x id="1" equiv-text="${name}"/> does not run through this member</target>
+</trans-unit>
+<trans-unit id="s1056b311a331a065">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/>: den Spannstahlsatz <x id="1" equiv-text="${g.satz}"/> gibt es nicht</source>
+  <target>Tendon <x id="0" equiv-text="${g.name}"/>: the prestressing steel set <x id="1" equiv-text="${g.satz}"/> does not exist</target>
+</trans-unit>
+<trans-unit id="s5832f8e0db494679">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${g.satz}"/> ist kein Spannstahlsatz</source>
+  <target>Tendon <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${g.satz}"/> is not a prestressing steel set</target>
+</trans-unit>
+<trans-unit id="s3e8bccd79af0afb6">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${f}"/></source>
+  <target>Tendon <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${f}"/></target>
+</trans-unit>
+<trans-unit id="s51aa1ecd77409eb6">
+  <source>Hinweis: das Spannglied <x id="0" equiv-text="${g.name}"/> läuft durch Stab <x id="1" equiv-text="${obj.ID}"/>, der kein Schichtenstab ist; dort wirkt es nicht</source>
+  <target>Note: tendon <x id="0" equiv-text="${g.name}"/> runs through member <x id="1" equiv-text="${obj.ID}"/>, which is not a layered member; it has no effect there</target>
+</trans-unit>
+<trans-unit id="sa409abd120a9723a">
+  <source>Ein Spannglied ist nur in Schichtenstäben möglich. Wähle nur Schichtenstäbe aus.</source>
+  <target>A tendon is only possible in layered members. Select only layered members.</target>
+</trans-unit>
+<trans-unit id="s5d64e22d8763f9f7">
+  <source>Stab <x id="0" equiv-text="${gegen.join(', ')}"/> läuft gegen die Richtung der übrigen Stäbe. Für ein Spannglied müssen alle Stäbe in dieselbe Richtung laufen (Stab umdrehen).</source>
+  <target>Member <x id="0" equiv-text="${gegen.join(', ')}"/> runs against the direction of the other members. For a tendon all members must run in the same direction (reverse the member).</target>
+</trans-unit>
+<trans-unit id="sf068884d90c0ea4b">
+  <source>Der Spannstahlsatz <x id="0" equiv-text="${name}"/> wird noch vom Spannglied <x id="1" equiv-text="${namen}"/> benutzt und kann nicht gelöscht werden.</source>
+  <target>The prestressing steel set <x id="0" equiv-text="${name}"/> is still used by tendon <x id="1" equiv-text="${namen}"/> and cannot be deleted.</target>
+</trans-unit>
+<trans-unit id="s01e97ed434e3e6b7">
+  <source>Eine Vorspannung nennt das Spannglied <x id="0" equiv-text="${name}"/>; es kann nicht gelöscht werden.</source>
+  <target>A prestress names tendon <x id="0" equiv-text="${name}"/>; it cannot be deleted.</target>
+</trans-unit>
+<trans-unit id="sd8d40061246c16ee">
+  <source>Ein Spannstahlsatz wird über ein Spannglied auf die Stäbe gelegt, nicht als Bewehrung</source>
+  <target>A prestressing steel set is placed on the members via a tendon, not as reinforcement</target>
 </trans-unit>
 </body>
 </file>

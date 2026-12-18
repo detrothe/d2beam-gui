@@ -1,3 +1,4 @@
+import { spannglieder } from '../pages/spannglied';
 import { SlRadioButton, SlRadioGroup, SlSelect } from "@shoelace-style/shoelace";
 import { LitElement, css, html } from "lit";
 import { property, customElement } from "lit/decorators.js";
@@ -254,6 +255,10 @@ export class drDialogElementlasten extends LitElement {
           <input type="number" step="any" id="id_sigmaV" name="sigmaV" pattern="[0-9.,eE+-]*" value="" />
           [N/mm²]
         </p>
+        <p id="id_p_spannglied" style="display:none;">
+          ${msg('Schichtenstab: σ_v ist σ_p0 im Spannglied')}
+          <select id="id_spannglied" @pointerdown=${() => this.spannglieder_fuellen()} @focus=${() => this.spannglieder_fuellen()}></select>
+        </p>
       </div>
 
       <div id="id_spannschloss" style="display:none;">
@@ -451,6 +456,23 @@ export class drDialogElementlasten extends LitElement {
     let wert = Number((shadow?.getElementById("id_M") as HTMLInputElement).value.replace(/,/g, "."));
     return wert;
   }
+  // Auswahl der Spannglieder (Schichtenstab) aus der aktuellen Liste, '' = alle im Stab; Wert bleibt erhalten
+  spannglieder_fuellen(wert?: string) {
+    const sel = this.shadowRoot?.getElementById("id_spannglied") as HTMLSelectElement | null;
+    const p = this.shadowRoot?.getElementById("id_p_spannglied") as HTMLElement | null;
+    if (!sel || !p) return;
+    const alt = wert ?? sel.value;
+    sel.replaceChildren(new Option(msg('alle im Stab'), ''), ...spannglieder.map((g) => new Option(g.name, g.name)));
+    if (alt !== '' && !spannglieder.some((g) => g.name === alt)) sel.appendChild(new Option(alt, alt));
+    sel.value = alt;
+    p.style.display = spannglieder.length > 0 || alt !== '' ? 'block' : 'none';
+  }
+  get_spannglied(): string {
+    return (this.shadowRoot?.getElementById("id_spannglied") as HTMLSelectElement | null)?.value ?? '';
+  }
+  set_spannglied(name: string) {
+    this.spannglieder_fuellen(name);
+  }
   get_sigmaV() {
     const shadow = this.shadowRoot;
     let wert = Number((shadow?.getElementById("id_sigmaV") as HTMLInputElement).value.replace(/,/g, "."));
@@ -567,6 +589,7 @@ export class drDialogElementlasten extends LitElement {
     } else if (wert === "3") {
       el = this.shadowRoot?.getElementById("id_vorspannung") as HTMLDivElement;
       el.style.display = "block";
+      this.spannglieder_fuellen();
     } else if (wert === "4") {
       el = this.shadowRoot?.getElementById("id_spannschloss") as HTMLDivElement;
       el.style.display = "block";

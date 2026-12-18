@@ -6,6 +6,7 @@ import { el_name, set_elementnamen } from './elementnamen';
 import { ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { bewehrung_grenzen, bezugsachse, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
+import { spannglied_im_stab, spannglied_im_teil, spannglied_lage, spannglied_pruefen, spannglied_teilung, spannglieder, type TSpannglied } from './spannglied';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
 
@@ -83,12 +84,31 @@ export function cad_rechnen() {
             const q = schichtquerschnitt_von(obj.name_querschnitt)
             if (!q) fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${obj.name_querschnitt} gibt es nicht`))
             else if (schicht_pruefen(q) !== '') fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${q.name} ist fehlerhaft (${schicht_pruefen(q)})`))
+            const sg = spannglieder_im_stab(obj)
+            for (const s of sg) if (s.richtung !== 1)
+                fehler(msg(str`Stab ${obj.ID}: läuft gegen die Richtung des Spannglieds ${s.g.name} (Stab umdrehen)`))
             for (const last of obj.elast) {
-                if (last.typ === 3 || last.typ === 4) fehler(msg(str`Stab ${obj.ID}: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich`))
+                if (last.typ !== 3) continue
+                const name = (last as TCAD_Vorspannung).spannglied ?? ''
+                if (sg.length === 0) fehler(msg(str`Stab ${obj.ID}: Vorspannung beim Schichtenstab nur über ein Spannglied, durch diesen Stab läuft keins`))
+                else if (name !== '' && !sg.some((s) => s.g.name === name)) fehler(msg(str`Stab ${obj.ID}: das Spannglied ${name} läuft nicht durch diesen Stab`))
             }
             for (const z of obj.bewehrung ?? []) {
                 const f = zuordnung_pruefen(z)
                 if (f !== '') fehler(msg(str`Stab ${obj.ID}: Bewehrung ${z.satz}: ${f}`))
+            }
+        }
+        for (const g of spannglieder) {
+            const satz = bewehrungssaetze.find((b) => b.name === g.satz)
+            if (!satz) fehler(msg(str`Spannglied ${g.name}: den Spannstahlsatz ${g.satz} gibt es nicht`))
+            else if (satz.art !== 'spann') fehler(msg(str`Spannglied ${g.name}: ${g.satz} ist kein Spannstahlsatz`))
+            const f = spannglied_pruefen(g)
+            if (f !== '') fehler(msg(str`Spannglied ${g.name}: ${f}`))
+            for (let i = 0; i < list.size; i++) {
+                const obj = list.getNext(i) as TCAD_Stab;
+                if (obj.elTyp !== CAD_STAB || ist_schichtenstab(obj.get_stabtyp())) continue
+                if (spannglieder_im_stab(obj).some((s) => s.g === g))
+                    write(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, der kein Schichtenstab ist; dort wirkt es nicht`))
             }
         }
         if (hat_schicht) {
@@ -265,6 +285,7 @@ export function cad_rechnen() {
                     }
                 }
                 if (schicht) p_strecke.push(...bewehrung_grenzen(obj.bewehrung ?? [], L_el))   // konstante Bewehrung je Teilelement
+                if (schicht) for (const s of spannglieder_im_stab(obj)) p_strecke.push(...spannglied_teilung(s.g, s.s0, L_el))   // Verlauf je Teilelement ein Polynom
                 teilung = stab_teilen(L_el, obj.nTeil, tol, p_einzel, p_strecke)
                 for (const h of teilung.hinweise) write(msg(str`Stab ${obj.elNo}: Lastpunkt zusammengefasst (Abstand kleiner ${myFormat(tol, 1, 4)} m): ${h}`))
             }
@@ -568,8 +589,13 @@ export function cad_rechnen() {
                     const bew = obj.bewehrung ?? []
                     const [za, ze] = bezugsachse(q, bew, plan.L_el, obj.qs_umgekehrt)
                     const x0 = plan.xs[k], x1 = plan.xs[k + 1]
+                    const lagen = lagen_im_bereich(bew, plan.L_el, x0, x1, plan.tol)
+                    for (const s of spannglieder_im_stab(obj)) {
+                        const satz = bewehrungssaetze.find((b) => b.name === s.g.satz)
+                        if (satz && spannglied_im_teil(s.g, s.s0, x0, x1)) lagen.push(spannglied_lage(s.g, satz, s.s0))
+                    }
                     element[ielem].schicht = {
-                        q: structuredClone(q), lagen: lagen_im_bereich(bew, plan.L_el, x0, x1, plan.tol), L: plan.L_el,
+                        q: structuredClone(q), lagen, L: plan.L_el,
                         xa: x0, xe: x1, umgekehrt: obj.qs_umgekehrt, zref_a: za, zref_e: ze, p: schicht_grad(obj.get_stabtyp()),
                         int_art: obj.int_art, n_int: Math.min(N_INT_MAX, Math.max(min_int_moeglich(obj.int_art), obj.n_int)),
                         stab: String(obj.ID),
@@ -782,7 +808,21 @@ export function cad_rechnen() {
                         eload[ie].lf = lf
                         eload[ie].art = 9
                         eload[ie].sigmaV = sigmaV * 1000.0; //von MN/m² in kN/m²
+                        eload[ie].spannglied = (obj.elast[j] as TCAD_Vorspannung).spannglied ?? ''   // Schichtenstab
                         z_vorsp.push([plan.elem0 + k + 1, lf, sigmaV])
+                    }
+                }
+                else if (typ === 4 && ist_schichtenstab(obj.get_stabtyp())) {
+                    // Schichtenstab: Spannschloss als Dehnung δ_s / L_el in allen Teilelementen (Spannungen überall richtig)
+                    const ds = (obj.elast[j] as TCAD_Spannschloss).ds
+                    for (let k = 0; k < n; k++) {
+                        const ie = eload.length
+                        eload.push(new TElLoads())
+                        eload[ie].element = plan.elem0 + k
+                        eload[ie].lf = lf
+                        eload[ie].art = 10
+                        eload[ie].delta_s = ds / 1000. * (plan.xs[k + 1] - plan.xs[k]) / plan.L_el;  // von mm in m, Anteil
+                        z_spann.push([plan.elem0 + k + 1, lf, ds * (plan.xs[k + 1] - plan.xs[k]) / plan.L_el])
                     }
                 }
                 else if (typ === 4) {                                // Spannschloss: nur einmal, mittleres Teilelement
@@ -1321,4 +1361,16 @@ export function cad_rechnen() {
 
     return fatal_error;
 
+}
+
+//------------------------------------------------------------------------------------------------
+// Spannglieder, die durch den elastischen Teil des Stabes laufen, mit der Lauflänge s0 bei x = 0
+function spannglieder_im_stab(obj: TCAD_Stab): { g: TSpannglied; s0: number; richtung: 1 | -1 }[] {
+    const erg: { g: TSpannglied; s0: number; richtung: 1 | -1 }[] = []
+    const a = CADNodes[obj.index1], e = CADNodes[obj.index2]
+    for (const g of spannglieder) {
+        const s = spannglied_im_stab(g, a.x, a.z, e.x, e.z, obj.aL, obj.aR)
+        if (s) erg.push({ g, s0: s.s0, richtung: s.richtung })
+    }
+    return erg
 }

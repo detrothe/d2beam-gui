@@ -27,7 +27,8 @@ import {
    show_selected_element,
    set_right_mousebutton_pressed,
 } from './cad_buttons';
-import { draw_knoten, draw_knotenlast, draw_knotenmasse, draw_lager, drawStab } from './cad_draw_elemente';
+import { draw_knoten, draw_knotenlast, draw_knotenmasse, draw_lager, drawStab, draw_spannglieder } from './cad_draw_elemente';
+import { spannglieder } from './spannglied';
 
 import '../components/dr-dialog_knoten';
 import {
@@ -970,6 +971,11 @@ export function init_cad(flag: number) {
             two.add(group);
             obj.setTwoObj(group);
          }
+      }
+      if (show_bewehrung && spannglieder.length > 0) {
+         const staebe: TCAD_Stab[] = [];
+         for (let i = 0; i < list.size; i++) { const o = list.getNext(i); if (o.elTyp === CAD_STAB) staebe.push(o as TCAD_Stab); }
+         two.add(draw_spannglieder(tr, staebe));
       }
 
       if (stadyn > 0) {

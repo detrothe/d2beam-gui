@@ -2598,6 +2598,114 @@ for _m in ('t58a_strang_vorverformung', 't58b_strang_senkrecht', 't58c_strang_be
                        lambda z, m=_m: max(abs(r[5]) for r in schnittgroessen(z))
                        - max(abs(r[5]) for r in schnittgroessen(zwilling(ZW58.get(m, m + '_zwilling'))))))
 
+
+# t59: Vorspannung beim Schichtenstab (Stufe P1, sofortiger Verbund). Rechteck 30/60, Ec = 33000, A_p = 10 cm²,
+#   E_p = 195000, σ_p0 = 1000 MN/m² (P0 = 1 MN). Querschnitt um die Betonschwerachse (Spannglieder zählen nicht zur
+#   ideellen Bezugsachse), ideelle Werte mit (E_p − Ec) A_p in e; Gleichgewicht der Vordehnung bei N = M = 0:
+#   EA ε0 + ES κ = −P0, ES ε0 + EI κ = −P0 e (ε = ε0 + z κ, z nach unten). Unabhängig von der App gerechnet.
+_EC, _EP, _AP, _P0 = 33000.0, 195000.0, 10e-4, 1.0
+def _spann_qs(e):
+    k = _EP - _EC
+    return _EC * 0.18 + k * _AP, k * _AP * e, _EC * 0.3 * 0.6 ** 3 / 12 + k * _AP * e * e
+def _spann_eps(e, f=1.0):
+    EA, ES, EI = _spann_qs(e)
+    d = EA * EI - ES * ES
+    return (-f * _P0 * EI + f * _P0 * e * ES) / d, (-EA * f * _P0 * e + ES * f * _P0) / d
+def _spann_z(pts, s):
+    """Spanngliedverlauf wie in spannglied.ts beschrieben (Parabelzug), unabhängig programmiert; z̄ [cm]"""
+    for a, e in zip(pts, pts[1:]):
+        if a[0] <= s <= e[0]:
+            d = e[0] - a[0]
+            if a[2] and e[2]:
+                d1 = a[3] * d; d2 = d - d1; a2 = (a[1] - e[1]) / (d2 * d); a1 = -a2 * d2 / d1
+                return a[1] + a1 * (s - a[0]) ** 2 if s <= a[0] + d1 else e[1] + a2 * (s - e[0]) ** 2
+            if a[2]: return a[1] + (e[1] - a[1]) / d ** 2 * (s - a[0]) ** 2
+            if e[2]: return e[1] + (a[1] - e[1]) / d ** 2 * (s - e[0]) ** 2
+            return a[1] + (e[1] - a[1]) * (s - a[0]) / d
+def _simpson(f, a, b, n=2000):
+    h = (b - a) / n
+    return h / 3 * (f(a) + f(b) + sum((4 if i % 2 else 2) * f(a + i * h) for i in range(1, n)))
+def _spann_sp(e, f=1.0):
+    e0, k = _spann_eps(e, f)
+    return _EC * (e0 - 0.3 * k), _EC * (e0 + 0.3 * k), f * 1000.0 + _EP * (e0 + e * k)
+# a) gerade, e = 20 cm: κ konstant, w(L/2) = κ L²/8, u(L) = ε0 L
+_e0, _k = _spann_eps(0.2)
+for _m, _f, _ue in (('t59a_spann_gerade', 1.0, '## Lastfall 1'), ('t59e_spann_kombination', 0.9, '## Kombination 2')):
+    PRUEFUNGEN.append((_m, f'gerades Spannglied ({_ue[3:]}): w(L/2) = κ L²/8 [mm]', _f * _k * 100 / 8 * 1000, 0.006,
+                       lambda z, u=_ue: wert(z, 'Knotenverformungen', '7', 2, u)))
+    PRUEFUNGEN.append((_m, f'gerades Spannglied ({_ue[3:]}): u(L) = ε0 L [mm]', _f * _e0 * 10 * 1000, 0.006,
+                       lambda z, u=_ue: wert(z, 'Knotenverformungen', '2', 1, u)))
+    PRUEFUNGEN.append((_m, f'gerades Spannglied ({_ue[3:]}): N = M = 0 (statisch bestimmt) [kN, kNm]', 0.0, 0.006,
+                       lambda z, u=_ue: max(abs(wert(z, 'Stabendkräfte', '1.5', 1, u)), abs(wert(z, 'Stabendkräfte', '1.5', 6, u)))
+                       if u == '## Lastfall 1' else max(abs(r[1]) + abs(r[3]) for r in schnittgroessen(z))))
+for _i, _t in enumerate(('σc oben', 'σc unten', 'σp')):
+    PRUEFUNGEN.append(('t59a_spann_gerade', f'gerades Spannglied: {_t} [N/mm²]', _spann_sp(0.2)[_i], 0.001 if _i < 2 else 0.01,
+                       lambda z, i=_i: sp_wert(z, 1.0, i)))
+PRUEFUNGEN.append(('t59e_spann_kombination', 'K2 = 0,9 · LF 1: σp in der Tabelle der Schichtspannungen [N/mm²]',
+                   _spann_sp(0.2, 0.9)[2], 0.006,
+                   lambda z: zahl(tabelle(ab_ueberschrift(z, '## Kombination 2'), 'Schichtspannungen')[3][2])))
+# b) Parabel 30 → 50 → 30 cm: w(L/2) = ∫ M̄ κ dx, M̄ = x/2 (Einheitslast in Feldmitte)
+_PB = [(0, 30, False, .5), (5, 50, True, .5), (10, 30, False, .5)]
+_wb = 2 * _simpson(lambda x: x / 2 * _spann_eps((_spann_z(_PB, x) - 30) / 100)[1], 0, 5) * 1000
+PRUEFUNGEN.append(('t59b_spann_parabel', 'Parabel: w(L/2) = ∫ M̄ κ dx [mm]', _wb, 0.006, lambda z: wert(z, 'Knotenverformungen', '7', 2, '## Lastfall 1')))
+PRUEFUNGEN.append(('t59b_spann_parabel', 'Parabel: σp bei x = 4 m (e = 19,2 cm) [N/mm²]', _spann_sp(0.192)[2], 0.01, lambda z: sp_wert(z, 0.0, 2)))
+PRUEFUNGEN.append(('t59b_spann_parabel', 'Parabel: σc unten bei x = 4 m [N/mm²]', _spann_sp(0.192)[1], 0.001, lambda z: sp_wert(z, 0.0, 1)))
+# c) Zweifeldträger, Strang über beide Stäbe: Grundsystem Einfeldträger 20 m, X = Auflagerkraft in der Mitte,
+#   M̄ = −x/2; δ10 = ∫ M̄ κ0 dx, δ11 = ∫ M̄² / (EI − ES²/EA) dx (N = 0); Stützmoment = −5 X (Zwangmoment)
+_PC = [(0, 30, False, .5), (4, 50, True, .8), (10, 15, True, .2), (16, 50, True, .5), (20, 30, False, .5)]
+def _ei_red(e):
+    EA, ES, EI = _spann_qs(e)
+    return EI - ES * ES / EA
+_brk = [0, 4, 8.8, 10, 11.2, 16, 20]
+_d10 = sum(_simpson(lambda x: -min(x, 20 - x) / 2 * _spann_eps((_spann_z(_PC, x) - 30) / 100)[1], a, b, 400) for a, b in zip(_brk, _brk[1:]))
+_d11 = sum(_simpson(lambda x: (min(x, 20 - x) / 2) ** 2 / _ei_red((_spann_z(_PC, x) - 30) / 100), a, b, 400) for a, b in zip(_brk, _brk[1:]))
+_X = -_d10 / _d11
+PRUEFUNGEN.append(('t59c_spann_zweifeld', 'Strang über zwei Felder: Zwangmoment über der Stütze [kNm]', -5 * _X * 1000, 0.01,
+                   lambda z: wert(z, 'Stabendkräfte', '1.11', 6, '## Lastfall 1')))
+PRUEFUNGEN.append(('t59c_spann_zweifeld', 'Strang über zwei Felder: Auflagerkraft Mitte [kN]', _X * 1000, 0.01,
+                   lambda z: wert(z, 'Lagerreaktionen', '2', 2, '## Lastfall 1')))
+# d) Spannschloss δ_s = 5 mm, beidseitig festgehalten: N = EA δ_s / L = 5940 MN · 0,0005 = 2970 kN, σ = Ec δ_s / L
+PRUEFUNGEN.append(('t59d_spann_spannschloss', 'Spannschloss: N = EA δ_s / L [kN]', 2970.0, 0.006, lambda z: wert(z, 'Stabendkräfte', '1.2', 1, '## Lastfall 1')))
+for _x in (0.5, 1.0):
+    PRUEFUNGEN.append(('t59d_spann_spannschloss', f'Spannschloss: σ = Ec δ_s / L überall (SP x = {_x}) [N/mm²]', 16.5, 1e-4, lambda z, x=_x: sp_wert(z, x, 0)))
+
+# f/g) nichtlinear (Weg bzw. gemischt): Beton linear ohne Zug, Spannstahl elastisch, M = 500 kNm, N = 0 in Feldmitte;
+#   Querschnitt mit Druckzone (exakt integriert) und Newton gelöst
+def _spann_riss(M):
+    def r(e0, k):
+        zn = min(max(-e0 / k, -0.3), 0.3) if k != 0 else (0.3 if e0 < 0 else -0.3)
+        Nc = _EC * 0.3 * (e0 * (zn + 0.3) + k * (zn * zn - 0.09) / 2)
+        Mc = _EC * 0.3 * (e0 * (zn * zn - 0.09) / 2 + k * (zn ** 3 + 0.027) / 3)
+        sp = 1000.0 + _EP * (e0 + 0.2 * k)
+        return Nc + sp * _AP, Mc + sp * _AP * 0.2 - M, sp
+    x = [-1e-4, 1e-3]
+    for _ in range(60):
+        F = r(*x)[:2]
+        J = [[0, 0], [0, 0]]
+        for j in range(2):
+            y = x[:]; y[j] += 1e-10; G = r(*y)[:2]
+            J[0][j] = (G[0] - F[0]) / 1e-10; J[1][j] = (G[1] - F[1]) / 1e-10
+        d = J[0][0] * J[1][1] - J[0][1] * J[1][0]
+        x = [x[0] - (J[1][1] * F[0] - J[0][1] * F[1]) / d, x[1] - (-J[1][0] * F[0] + J[0][0] * F[1]) / d]
+    e0, k = x
+    return _EC * (e0 - 0.3 * k), r(e0, k)[2], -e0 / k
+_so, _sp, _nl = _spann_riss(0.5)
+for _m in ('t59f_spann_nl_weg', 't59g_spann_nl_gemischt'):
+    PRUEFUNGEN.append((_m, 'nichtlinear gerissen: σc oben [N/mm²]', _so, 0.002, lambda z: sp_wert(z, 1.0, 0)))
+    PRUEFUNGEN.append((_m, 'nichtlinear gerissen: σp [N/mm²]', _sp, 0.02, lambda z: sp_wert(z, 1.0, 2)))
+    PRUEFUNGEN.append((_m, 'nichtlinear gerissen: Nulllinie [m ab Achse]', _nl, 1e-4, lambda z: sp_wert(z, 1.0, 3)))
+
+# h) Spannglied über die Bedienung angelegt (Vorbelegung) gleich dem Zwilling aus der Datei und gleich b (Stich)
+PRUEFUNGEN.append(('t59h_spann_bedienung', 'Spannglied über die Bedienung: w(L/2) wie Zwilling, Differenz [mm]', 0.0, 1e-3,
+                   lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1') - wert(zwilling('t59h_spann_bedienung_zwilling'), 'Knotenverformungen', '2', 2, '## Lastfall 1')))
+PRUEFUNGEN.append(('t59h_spann_bedienung_zwilling', 'Parabel auf zwei Stäben: w(L/2) wie t59b [mm]', _wb, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1')))
+
+# i) Meldungen
+for _t, _such in (('Stab gegen die Richtung des Spannglieds abgewiesen', 'läuft gegen die Richtung des Spannglieds'),
+                  ('Vorspannung ohne Spannglied im Stab abgewiesen', 'nur über ein Spannglied')):
+    PRUEFUNGEN.append(('t59i_spann_meldungen', _t, 1.0, 0.0, lambda z, s=_such: 1.0 if any(s in l for l in z) else 0.0))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

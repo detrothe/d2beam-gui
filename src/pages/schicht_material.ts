@@ -50,7 +50,7 @@ const ast_punkt = (p: TAst, eps: number) => ({ s: Math.max(0, p.a / (eps * eps) 
 // Ast des Teilelements: nur mit Betonklasse und wenn keine Lage ein Ø hat (sonst Zugversteifung im Zuggurt)
 export function ast_fuer(sd: TSchichtElement): TAst | null {
     const k = sd.q.beton_nl ?? null
-    if (!k || !(k.fctm > 0) || sd.lagen.some((l) => (l.lage.d ?? 0) > 0)) return null
+    if (!k || !(k.fctm > 0) || sd.lagen.some((l) => !l.spann && (l.lage.d ?? 0) > 0)) return null
     return abfallender_ast(k.fctm, sd.q.Ecm, (sd.q.eps_e ?? EPS_E_AST) / 1000)
 }
 
@@ -146,7 +146,7 @@ export function zuggurt_aus(sd: TSchichtElement, l: TSchichtLage, Z: TPolygonZei
     const zo = Z[0].z, h = Z[Z.length - 1].z - zo
     const lambda = Math.min(1, Math.max(0.5, sd.q.lambda_sr ?? LAMBDA_SR))
     const d = l.lage.d ?? 0
-    if (!k || !(k.fctm > 0) || !(d > 0) || !(h > 0)) return null
+    if (l.spann || !k || !(k.fctm > 0) || !(d > 0) || !(h > 0)) return null      // Spannglied: ohne Zuggurt (P1)
     const zl = lage_z(l.lage, Z) - zo
     const unten = zl > h / 2
     const c = unten ? h - zl : zl                               // Abstand vom näheren Rand (h − d)
@@ -154,7 +154,7 @@ export function zuggurt_aus(sd: TSchichtElement, l: TSchichtLage, Z: TPolygonZei
     const [b1, b2] = unten ? [zo + h - hc, zo + h] : [zo, zo + hc]
     const Ac = risszone ? flaeche_zwischen(Z, Math.max(b1, risszone[0]), Math.min(b2, risszone[1])) : flaeche_zwischen(Z, b1, b2)
     // alle Lagen im selben Zuggurt tragen gemeinsam
-    const As = sd.lagen.filter((m) => { const z = lage_z(m.lage, Z); return z >= b1 - 1e-9 && z <= b2 + 1e-9 }).reduce((s, m) => s + m.As, 0)
+    const As = sd.lagen.filter((m) => { if (m.spann) return false; const z = lage_z(m.lage, Z); return z >= b1 - 1e-9 && z <= b2 + 1e-9 }).reduce((s, m) => s + m.As, 0)
     const rho = Ac > 0 ? Math.min(As / Ac, 0.5) : 0
     if (!(rho > 0)) return null
     const sr = lambda * d * (1 - rho) / (4 * rho)
@@ -237,6 +237,7 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
         beton: (eps, zbar) => ast ? (mit_gedaechtnis ? beton_ast(eps, zbar) : beton_ec2(eps, Ec, k, ast))
             : eps > 0 && gerissen(zbar) ? { s: 0, Et: 0, riss: true } : beton_ec2(eps, Ec, k),
         stahl: (eps, l: TSchichtLage, eps_c?: number, q?: TQuerschnittZustand) => {
+            if (l.spann) return stahl_bilinear(eps, l.Es, l.stahl)       // Spannstahl blank (Kennlinie nach EC 2 3.3.6)
             const an_riss = eps_c !== undefined && (eps_c > ecr || (q !== undefined && gerissen(lage_z(l.lage, q.Z))))
             if (zg.get(l) && an_riss && eps > 0) {
                 const p = q ? zuggurt_aus(sd, l, q.Z, zone(q)) : zg.get(l)!

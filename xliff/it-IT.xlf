@@ -5012,10 +5012,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${q.name}"/> ist fehlerhaft (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</source>
         <target>Asta <x id="0" equiv-text="${obj.ID}"/>: la sezione a strati <x id="1" equiv-text="${q.name}"/> non è corretta (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</target>
 </trans-unit>
-<trans-unit id="sf82fa248b2c3fc30">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich</source>
-        <target>Asta <x id="0" equiv-text="${obj.ID}"/>: precompressione e tenditore non sono ancora possibili per l'asta a strati</target>
-</trans-unit>
 <trans-unit id="saf499c8b8c5dcc68">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bewehrung <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></source>
         <target>Asta <x id="0" equiv-text="${obj.ID}"/>: armatura <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></target>
@@ -6766,6 +6762,146 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s0d6fa6ff1d0dfc51">
   <source>Ungültige Eingabe</source>
   <target>Input non valido</target>
+</trans-unit>
+<trans-unit id="sfc5de57ba6be068b">
+  <source>Spannglied anlegen (Strang, Schichtenstab)</source>
+  <target>Crea cavo (linea, asta a strati)</target>
+</trans-unit>
+<trans-unit id="sf5596a3bd854e68f">
+  <source>Die Schichtenstäbe müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben.</source>
+  <target>Le aste a strati devono trovarsi senza interruzioni su una retta e avere lo stesso verso. Nel dialogo seguente inserisci il tracciato del cavo su tutta la lunghezza; nel calcolo ogni asta riceve il suo tratto. La precompressione stessa è poi un carico d'asta (precompressione) sulle aste.</target>
+</trans-unit>
+<trans-unit id="sd32b30ee72cfd3d1">
+  <source>Schichtenstab: σ_v ist σ_p0 im Spannglied</source>
+  <target>Asta a strati: σ_v è σ_p0 nel cavo</target>
+</trans-unit>
+<trans-unit id="sa2f44d9ffd3c0031">
+  <source>alle im Stab</source>
+  <target>tutti nell'asta</target>
+</trans-unit>
+<trans-unit id="s6f28474833245905">
+  <source>Spannstahl</source>
+  <target>Acciaio da precompressione</target>
+</trans-unit>
+<trans-unit id="s524762ab450f19ff">
+  <source>Spannstahl (für ein Spannglied)</source>
+  <target>Acciaio da precompressione (per un cavo)</target>
+</trans-unit>
+<trans-unit id="s7b7ae18e7a9c8ada">
+  <source>Spannstahl: die Summe A_p aller Zeilen ist die Fläche des Spannglieds. z̄ und Bezug zählen hier nicht, die Höhe kommt aus dem Verlauf des Spannglieds. Der Satz wird nicht als Bewehrung zugeordnet, sondern im Spannglied gewählt (Stäbe selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“).</source>
+  <target>Acciaio da precompressione: la somma A_p di tutte le righe è l'area del cavo. z̄ e riferimento qui non contano, l'altezza viene dal tracciato del cavo. Il set non viene assegnato come armatura, ma scelto nel cavo (selezionare le aste, «Modifica aste selezionate», «Crea cavo»).</target>
+</trans-unit>
+<trans-unit id="s0fb0bd9e77305529">
+  <source>Hoch-/Tiefpunkt</source>
+  <target>punto alto/basso</target>
+</trans-unit>
+<trans-unit id="s7f625078d788da4f">
+  <source>frei</source>
+  <target>libero</target>
+</trans-unit>
+<trans-unit id="s0c1afe595f01d85b">
+  <source>Spannstahlsatz wählen (Tab Querschnitte, Bewehrungssatz mit Art Spannstahl)</source>
+  <target>Scegli un set di acciaio da precompressione (scheda Sezioni, set di armatura del tipo acciaio da precompressione)</target>
+</trans-unit>
+<trans-unit id="s823faeb9aed84a77">
+  <source>Spannstahlsatz</source>
+  <target>Set di acciaio da precompressione</target>
+</trans-unit>
+<trans-unit id="s68fd24194ecb52f4">
+  <source>von</source>
+  <target>da</target>
+</trans-unit>
+<trans-unit id="s6fc5b5b4a65cf8f7">
+  <source>oben</source>
+  <target>sopra</target>
+</trans-unit>
+<trans-unit id="s1ff58d4e821eb4a9">
+  <source>unten</source>
+  <target>sotto</target>
+</trans-unit>
+<trans-unit id="s21804b7287108275">
+  <source>Gerade des Spannglieds</source>
+  <target>Retta del cavo</target>
+</trans-unit>
+<trans-unit id="s95cbb7d96959ec6a">
+  <source>Wendepunkt (Anteil)</source>
+  <target>Punto di flesso (quota)</target>
+</trans-unit>
+<trans-unit id="sc8a4095ef845cf4f">
+  <source>Übertragungslänge</source>
+  <target>Lunghezza di trasmissione</target>
+</trans-unit>
+<trans-unit id="s0a8515975b94c194">
+  <source>am Anfang</source>
+  <target>all'inizio</target>
+</trans-unit>
+<trans-unit id="s2fe843103f9cf0d1">
+  <source>am Ende</source>
+  <target>alla fine</target>
+</trans-unit>
+<trans-unit id="sa84965ddb10b38b6">
+  <source>s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall; die Vorspannung wirkt im sofortigen Verbund. Über die Übertragungslänge steigt sie linear an.</source>
+  <target>s è l'ascissa lungo la retta dal suo inizio, z̄ la distanza dell'asse del cavo dal bordo superiore o inferiore della sezione. Tra due punti alti/bassi ci sono due parabole con tangente comune nel punto di flesso; la quota ne indica la posizione tra i due punti (0,5 = metà). Accanto a un punto libero (ancoraggio, spigolo) c'è una parabola con il vertice nel punto alto/basso, tra due punti liberi una retta. Il cavo si trova solo tra il primo e l'ultimo punto. La precompressione σ_p0 è un carico d'asta (precompressione) sulle aste nel caso di carico; agisce con aderenza immediata. Lungo la lunghezza di trasmissione cresce linearmente.</target>
+</trans-unit>
+<trans-unit id="sa16982a495200af3">
+  <source>Spannglieder</source>
+  <target>Cavi</target>
+</trans-unit>
+<trans-unit id="sf6bd1cc277a84000">
+  <source>Neues Spannglied: Schichtenstäbe auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
+  <target>Nuovo cavo: seleziona aste a strati su una retta, «Modifica aste selezionate», «Crea cavo».</target>
+</trans-unit>
+<trans-unit id="s7707a0523b669064">
+  <source>Spannglied</source>
+  <target>Cavo</target>
+</trans-unit>
+<trans-unit id="sdcfdba2e48e21ce1">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: läuft gegen die Richtung des Spannglieds <x id="1" equiv-text="${s.g.name}"/> (Stab umdrehen)</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: va in senso contrario al cavo <x id="1" equiv-text="${s.g.name}"/> (invertire l'asta)</target>
+</trans-unit>
+<trans-unit id="sff4ce767640c0f1c">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung beim Schichtenstab nur über ein Spannglied, durch diesen Stab läuft keins</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: precompressione nell'asta a strati solo tramite un cavo, nessuno attraversa quest'asta</target>
+</trans-unit>
+<trans-unit id="sd2f721decc09701d">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: das Spannglied <x id="1" equiv-text="${name}"/> läuft nicht durch diesen Stab</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: il cavo <x id="1" equiv-text="${name}"/> non attraversa quest'asta</target>
+</trans-unit>
+<trans-unit id="s1056b311a331a065">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/>: den Spannstahlsatz <x id="1" equiv-text="${g.satz}"/> gibt es nicht</source>
+  <target>Cavo <x id="0" equiv-text="${g.name}"/>: il set di acciaio da precompressione <x id="1" equiv-text="${g.satz}"/> non esiste</target>
+</trans-unit>
+<trans-unit id="s5832f8e0db494679">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${g.satz}"/> ist kein Spannstahlsatz</source>
+  <target>Cavo <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${g.satz}"/> non è un set di acciaio da precompressione</target>
+</trans-unit>
+<trans-unit id="s3e8bccd79af0afb6">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${f}"/></source>
+  <target>Cavo <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${f}"/></target>
+</trans-unit>
+<trans-unit id="s51aa1ecd77409eb6">
+  <source>Hinweis: das Spannglied <x id="0" equiv-text="${g.name}"/> läuft durch Stab <x id="1" equiv-text="${obj.ID}"/>, der kein Schichtenstab ist; dort wirkt es nicht</source>
+  <target>Nota: il cavo <x id="0" equiv-text="${g.name}"/> attraversa l'asta <x id="1" equiv-text="${obj.ID}"/>, che non è un'asta a strati; lì non agisce</target>
+</trans-unit>
+<trans-unit id="sa409abd120a9723a">
+  <source>Ein Spannglied ist nur in Schichtenstäben möglich. Wähle nur Schichtenstäbe aus.</source>
+  <target>Un cavo è possibile solo in aste a strati. Seleziona solo aste a strati.</target>
+</trans-unit>
+<trans-unit id="s5d64e22d8763f9f7">
+  <source>Stab <x id="0" equiv-text="${gegen.join(', ')}"/> läuft gegen die Richtung der übrigen Stäbe. Für ein Spannglied müssen alle Stäbe in dieselbe Richtung laufen (Stab umdrehen).</source>
+  <target>L'asta <x id="0" equiv-text="${gegen.join(', ')}"/> va in senso contrario alle altre. Per un cavo tutte le aste devono avere lo stesso verso (invertire l'asta).</target>
+</trans-unit>
+<trans-unit id="sf068884d90c0ea4b">
+  <source>Der Spannstahlsatz <x id="0" equiv-text="${name}"/> wird noch vom Spannglied <x id="1" equiv-text="${namen}"/> benutzt und kann nicht gelöscht werden.</source>
+  <target>Il set di acciaio da precompressione <x id="0" equiv-text="${name}"/> è ancora usato dal cavo <x id="1" equiv-text="${namen}"/> e non può essere cancellato.</target>
+</trans-unit>
+<trans-unit id="s01e97ed434e3e6b7">
+  <source>Eine Vorspannung nennt das Spannglied <x id="0" equiv-text="${name}"/>; es kann nicht gelöscht werden.</source>
+  <target>Una precompressione nomina il cavo <x id="0" equiv-text="${name}"/>; non può essere cancellato.</target>
+</trans-unit>
+<trans-unit id="sd8d40061246c16ee">
+  <source>Ein Spannstahlsatz wird über ein Spannglied auf die Stäbe gelegt, nicht als Bewehrung</source>
+  <target>Un set di acciaio da precompressione viene posto sulle aste tramite un cavo, non come armatura</target>
 </trans-unit>
 </body>
 </file>

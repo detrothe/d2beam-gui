@@ -111,6 +111,32 @@ for (const f of files) {
       haupt.shadowRoot.querySelector('sl-tab[panel="tab-haupt"]').click();
       await sleep(500);
     }
+    // Spannglied über die Bedienung (Modell-Feld apptest.spannglied: {staebe: [Index in der Elementliste]}): Stäbe
+    // selektieren, „Selektierte Stäbe editieren“ → Option 6, Dialog Spannglied mit der Vorbelegung, ok
+    const sg_ui = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).spannglied ?? null)};
+    if (sg_ui) {
+      const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
+      const C = await imp('/src/pages/cad.ts');
+      const S = await imp('/src/pages/cad_select.ts');
+      const G = await imp('/src/pages/spannglied.ts');
+      haupt.shadowRoot.getElementById('id_panel_CAD').click();
+      await sleep(800);
+      for (let i = 0; i < C.list.size; i++) { const o = C.list.getNext(i); o.multiSelected = sg_ui.staebe.includes(i); }
+      S.edit_selected_button();
+      await sleep(500);
+      const vor = haupt.shadowRoot.getElementById('id_dialog_edit_selected_staebe');
+      vor.option = '6';
+      await vor.updateComplete;
+      vor._dialog_ok();
+      await sleep(800);
+      const dlg = haupt.shadowRoot.getElementById('id_dialog_spannglied');
+      console.log('DBG Spannglied Dialog offen ' + dlg.shadowRoot.getElementById('dialog').open);
+      dlg.schliessen(true);
+      await sleep(500);
+      console.log('DBG Spannglieder ' + JSON.stringify(G.spannglieder));
+      haupt.shadowRoot.querySelector('sl-tab[panel="tab-haupt"]').click();
+      await sleep(500);
+    }
     haupt.shadowRoot.getElementById('rechnen').click();
     await sleep(6000);
     // nichtlineare Rechnung läuft asynchron (Verlaufsdialog): warten, bis sie fertig ist

@@ -250,8 +250,8 @@ export class TCAD_Stab extends TCAD_Element {
     }
 
     //―――――――――――――――――――――――――――――――――――――――――――――
-    add_vorspannung(lf: number, sigmaV: number): void {
-        this.elast.push(new TCAD_Vorspannung(lf, sigmaV))
+    add_vorspannung(lf: number, sigmaV: number, spannglied = ''): void {
+        this.elast.push(new TCAD_Vorspannung(lf, sigmaV, spannglied))
         berechnungErforderlich(true);   // Elementlasten gehen nicht über LinkedList.append
         //this.nStreckenlasten++;
         console.log("add_vorspannung, lf,art= ", lf, sigmaV)
@@ -550,10 +550,12 @@ export class TCAD_Vorspannung extends TCAD_ElLast {
     //―――――――――――――――――――――――――――――――――――――――――
 
     sigmaV = 0.0
+    spannglied = ''        // Schichtenstab: Name des Spannglieds, '' = alle Spannglieder im Stab
 
-    constructor(lf: number, sigmaV: number) {
+    constructor(lf: number, sigmaV: number, spannglied = '') {
         super(lf, 3)
         this.sigmaV = sigmaV
+        this.spannglied = spannglied
         this.className = 'TCAD_Vorspannung'
     }
 

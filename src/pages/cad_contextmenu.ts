@@ -241,7 +241,7 @@ function dialog_addElementlast_closed(this: any, e: any) {
                 (picked_obj as TCAD_Stab).add_temperaturlast(lf, ele.get_To(), ele.get_Tu());
             }
             else if (typ === 3) {
-                (picked_obj as TCAD_Stab).add_vorspannung(lf, ele.get_sigmaV());
+                (picked_obj as TCAD_Stab).add_vorspannung(lf, ele.get_sigmaV(), ele.get_spannglied());
             }
             else if (typ === 4) {
                 (picked_obj as TCAD_Stab).add_spannschloss(lf, ele.get_ds());

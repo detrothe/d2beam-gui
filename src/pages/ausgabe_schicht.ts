@@ -85,7 +85,10 @@ function schicht_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean
         // Stahl je Lage, nach z̄ sortiert
         const lagen = sp[0].stahl.map((l, k) => ({ l, k })).sort((a, b) => a.l.zbar - b.l.zbar)
         for (const { l, k } of lagen) {
-            t.zeilen.push({ zbar: l.zbar, text: msg('Stahl') + ' ' + l.satz + ' (' + myFormat(l.As, 2, 2) + ' cm²)',
+            // Spannglied: z̄ an der ersten Stelle (der Verlauf ist im Element gekrümmt)
+            const text = l.spann ? msg('Spannglied') + ' ' + l.spann + ' (' + l.satz + ', ' + myFormat(l.As, 2, 2) + ' cm²)'
+                : msg('Stahl') + ' ' + l.satz + ' (' + myFormat(l.As, 2, 2) + ' cm²)'
+            t.zeilen.push({ zbar: l.zbar, text,
                 werte: sp.map((s) => rund(s.stahl[k].s)), stahl: true })
         }
         erg.push(t)

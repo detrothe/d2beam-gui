@@ -169,6 +169,7 @@ export interface TBewehrungsLage {
 
 export interface TBewehrungssatz {
     name: string;
+    art?: 'spann';          // fehlt = Betonstahl; 'spann' = Spannstahl (Lage nur über ein Spannglied, Höhe aus dem Spannglied)
     sorte: string;          // Bezeichnung nach der gewählten Norm, '' = frei
     norm?: string;          // Norm, aus der die Sorte stammt (normen.ts)
     Es: number;             // [MN/m²]
@@ -191,7 +192,7 @@ export function bewehrungssatz_pruefen(b: TBewehrungssatz): string {
     for (let i = 0; i < b.lagen.length; i++) {
         const l = b.lagen[i];
         if (!(l.As > 0)) return `Lage ${i + 1}: A_s > 0`;
-        if (!(l.z >= 0)) return `Lage ${i + 1}: z̄ ≥ 0`;
+        if (!(l.z >= 0) && b.art !== 'spann') return `Lage ${i + 1}: z̄ ≥ 0`;
     }
     if (!(b.Es > 0)) return 'E_s > 0';
     return '';
@@ -224,7 +225,9 @@ export function zuordnung_bereich(z: TBewehrungZuordnung, L: number): [number, n
 }
 
 export function zuordnung_pruefen(z: TBewehrungZuordnung): string {
-    if (!bewehrungssaetze.some((b) => b.name === z.satz)) return msg('Bewehrungssatz fehlt');
+    const satz = bewehrungssaetze.find((b) => b.name === z.satz);
+    if (!satz) return msg('Bewehrungssatz fehlt');
+    if (satz.art === 'spann') return msg('Ein Spannstahlsatz wird über ein Spannglied auf die Stäbe gelegt, nicht als Bewehrung');
     if (!isFinite(z.xa) || z.xa < 0) return msg('x_a muss ≥ 0 sein');
     if (z.xe >= 0 && z.xe <= z.xa) return msg('x_e muss größer als x_a sein (oder leer = bis zum Ende)');
     return '';

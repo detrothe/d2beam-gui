@@ -2078,7 +2078,7 @@ export function add_elementlast(xc: number, zc: number) {
           obj.add_temperaturlast(lf, ele.get_To(), ele.get_Tu())
         }
         else if (typ === 3) {
-          obj.add_vorspannung(lf, ele.get_sigmaV())
+          obj.add_vorspannung(lf, ele.get_sigmaV(), ele.get_spannglied())
         }
         else if (typ === 4) {
           obj.add_spannschloss(lf, ele.get_ds())
@@ -3042,6 +3042,7 @@ export function write_elementlast_dialog(elast: TCAD_ElLast) {
   }
   else if (elast.typ === 3) {
     ele.set_sigmaV((elast as TCAD_Vorspannung).sigmaV)
+    ele.set_spannglied((elast as TCAD_Vorspannung).spannglied ?? '')
   }
   else if (elast.typ === 4) {
     ele.set_ds((elast as TCAD_Spannschloss).ds)
@@ -3320,6 +3321,7 @@ function update_elementlast() {
           } else {
 
             (obj_ellast.elast[index_ellast] as TCAD_Vorspannung).sigmaV = sigmaV;
+            (obj_ellast.elast[index_ellast] as TCAD_Vorspannung).spannglied = ele.get_spannglied();
             (obj_ellast.elast[index_ellast] as TCAD_Vorspannung).lastfall = lf;
           }
         }

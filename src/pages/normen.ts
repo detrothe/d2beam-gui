@@ -31,8 +31,10 @@ export interface TNorm {
     name: string;           // Anzeige, nicht übersetzt (Normbezeichnung)
     beton: TBetonKlasse[];
     stahl: TStahlSorte[];
+    spannstahl: TStahlSorte[];   // fyk = f_p0,1k, k = f_pk / f_p0,1k (EN 1992-1-1, 3.3.6, Bild 3.10)
     beton_default: string;
     stahl_default: string;
+    spannstahl_default: string;
     alpha_cc: number; gamma_c: number; gamma_s: number;
 }
 
@@ -59,33 +61,46 @@ const ec2_klassen = (zusatz: [number, number][] = []) =>
 
 const stahl = (name: string, fyk: number, k: number, eps_uk: number): TStahlSorte => ({ name, fyk, k, eps_uk, Es: 200000 });
 
+// Spannstahl: f_p0,1k und f_pk, ε_uk = 35 ‰ (EN 1992-1-1, 3.3.6(7)), E_p Litzen 195 000, Drähte 205 000 MN/m².
+// Deutschland: Bezeichnungen und f_p0,1k der allgemeinen bauaufsichtlichen Zulassungen (St 1570/1770: 1500,
+// St 1660/1860: 1600); EN 10138 (Y…): f_p0,1k ≈ 0,88 f_pk; ASTM A416 Grade 270: f_py = 0,9 f_pu. Vorläufig, beim
+// Einbau der Bemessung gegen die Normen prüfen.
+const spann = (name: string, fp01k: number, fpk: number, Ep: number): TStahlSorte => ({ name, fyk: fp01k, k: fpk / fp01k, eps_uk: 35, Es: Ep });
+const SPANN_EN = [spann('Y1770S7', 1560, 1770, 195000), spann('Y1860S7', 1640, 1860, 195000), spann('Y1570C', 1380, 1570, 205000), spann('Y1770C', 1560, 1770, 205000)];
+
 export const NORMEN: TNorm[] = [
     {
         id: 'DE', name: 'EN 1992-1-1 + NA Deutschland, DIN 488',
         beton: ec2_klassen(), stahl: [stahl('B500A', 500, 1.05, 25), stahl('B500B', 500, 1.08, 50)],
-        beton_default: 'C30/37', stahl_default: 'B500B', alpha_cc: 0.85, gamma_c: 1.5, gamma_s: 1.15,
+        spannstahl: [spann('St 1570/1770 Litze', 1500, 1770, 195000), spann('St 1660/1860 Litze', 1600, 1860, 195000),
+            spann('St 1470/1670 Draht', 1420, 1670, 205000), spann('St 1570/1770 Draht', 1500, 1770, 205000)],
+        beton_default: 'C30/37', stahl_default: 'B500B', spannstahl_default: 'St 1660/1860 Litze', alpha_cc: 0.85, gamma_c: 1.5, gamma_s: 1.15,
     },
     {
         id: 'UK', name: 'EN 1992-1-1 + UK NA, BS 4449',
         beton: ec2_klassen([[28, 35], [32, 40]]),
         stahl: [stahl('B500A', 500, 1.05, 25), stahl('B500B', 500, 1.08, 50), stahl('B500C', 500, 1.15, 75)],
+        spannstahl: SPANN_EN, spannstahl_default: 'Y1860S7',
         beton_default: 'C30/37', stahl_default: 'B500B', alpha_cc: 0.85, gamma_c: 1.5, gamma_s: 1.15,
     },
     {
         id: 'FR', name: 'EN 1992-1-1 + AN France, NF A 35-080',
         beton: ec2_klassen(),
         stahl: [stahl('B500A', 500, 1.05, 25), stahl('B500B', 500, 1.08, 50), stahl('B500C', 500, 1.15, 75)],
+        spannstahl: SPANN_EN, spannstahl_default: 'Y1860S7',
         beton_default: 'C30/37', stahl_default: 'B500B', alpha_cc: 1.0, gamma_c: 1.5, gamma_s: 1.15,
     },
     {
         id: 'IT', name: 'NTC 2018 / EN 1992-1-1 + NA Italia',
         beton: ec2_klassen([[28, 35], [32, 40]]), stahl: [stahl('B450A', 450, 1.05, 25), stahl('B450C', 450, 1.15, 75)],
+        spannstahl: SPANN_EN, spannstahl_default: 'Y1860S7',
         beton_default: 'C28/35', stahl_default: 'B450C', alpha_cc: 0.85, gamma_c: 1.5, gamma_s: 1.15,
     },
     {
         id: 'ES', name: 'Código Estructural 2021 (EN 1992-1-1), UNE 36068',
         beton: [20, 25, 30, 35, 40, 45, 50].map((fck) => ec2_beton(`HA-${fck}`, fck, EC2_KLASSEN.find((k) => k[0] === fck)?.[2])),
         stahl: [stahl('B 400 S', 400, 1.05, 50), stahl('B 400 SD', 400, 1.20, 90), stahl('B 500 S', 500, 1.05, 50), stahl('B 500 SD', 500, 1.15, 80)],
+        spannstahl: SPANN_EN, spannstahl_default: 'Y1860S7',
         beton_default: 'HA-30', stahl_default: 'B 500 SD', alpha_cc: 1.0, gamma_c: 1.5, gamma_s: 1.15,
     },
     {
@@ -96,6 +111,8 @@ export const NORMEN: TNorm[] = [
             return { ...k, Ecm: Math.round(4700 * Math.sqrt(fck) / 100) * 100 };
         }),
         stahl: [stahl('Grade 60', 420, 1.48, 90), stahl('Grade 80', 550, 1.25, 70)],
+        spannstahl: [spann('Grade 250 strand', 1550, 1725, 197000), spann('Grade 270 strand', 1675, 1860, 197000)],
+        spannstahl_default: 'Grade 270 strand',
         beton_default: "f'c = 4000 psi", stahl_default: 'Grade 60', alpha_cc: 0.85, gamma_c: 1.0, gamma_s: 1.0,
     },
 ];

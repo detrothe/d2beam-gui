@@ -91,7 +91,8 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
                 ) {
                     obj.add_vorspannung(
                         elements[i].elast[j].lastfall,
-                        elements[i].elast[j].sigmaV
+                        elements[i].elast[j].sigmaV,
+                        elements[i].elast[j].spannglied ?? ''
                     );
                 } else if (
                     elements[i].elast[j].className === 'TCAD_Spannschloss'

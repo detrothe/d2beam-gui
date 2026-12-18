@@ -10,9 +10,16 @@ import { ALPHA_T_STAHL, EIGENE_WERTE, TBewehrungssatz, TBewehrungsLage, as_aus_n
 import { aktive_norm, type TStahlSorte } from '../pages/normen';
 
 
-export function bewehrungssatz_standard(name: string): TBewehrungssatz {
-   const n = aktive_norm(), s = n.stahl.find((s) => s.name === n.stahl_default)!;
+export function bewehrungssatz_standard(name: string, art?: 'spann'): TBewehrungssatz {
+   const n = aktive_norm(), s = sorten_von(art).find((s) => s.name === (art === 'spann' ? n.spannstahl_default : n.stahl_default))!;
+   if (art === 'spann') return { name, art, sorte: s.name, norm: n.id, Es: s.Es, stahl_nl: { ...s }, lagen: [{ n: null, d: null, As: 10, z: 0 }] };
    return { name, sorte: s.name, norm: n.id, Es: s.Es, stahl_nl: { ...s }, lagen: [{ n: 4, d: 20, As: as_aus_n_d(4, 20), z: 55 }] };
+}
+
+// Sorten der aktiven Norm: Betonstahl oder Spannstahl
+function sorten_von(art?: 'spann'): TStahlSorte[] {
+   const n = aktive_norm();
+   return art === 'spann' ? n.spannstahl : n.stahl;
 }
 
 @localized()
@@ -124,23 +131,25 @@ export class drDialogBewehrungssatz extends LitElement {
    private stahl_auswahl() {
       // Sorten der gewählten Norm; eine gespeicherte Sorte aus einer anderen Norm bleibt als eigener Eintrag sichtbar
       const norm = aktive_norm();
+      const spann = this.b.art === 'spann';
+      const sorten = sorten_von(this.b.art);
       const eigen = this.b.sorte === EIGENE_WERTE;
-      const fremd = this.b.sorte !== '' && !eigen && !norm.stahl.some((s) => s.name === this.b.sorte);
+      const fremd = this.b.sorte !== '' && !eigen && !sorten.some((s) => s.name === this.b.sorte);
       const nl = this.b.stahl_nl;
       const zahl = (e: Event) => Number((e.target as HTMLInputElement).value.replace(/,/g, '.'));
       // eigene Werte (Versuche nachrechnen): ein geänderter Wert macht aus der Sorte „eigene Werte“
       const eigen_setzen = (feld: Partial<TStahlSorte>, Es = this.b.Es) => {
-         const basis = this.b.stahl_nl ?? norm.stahl.find((s) => s.name === norm.stahl_default)!;
+         const basis = this.b.stahl_nl ?? sorten.find((s) => s.name === (spann ? norm.spannstahl_default : norm.stahl_default))!;
          this.b = { ...this.b, sorte: EIGENE_WERTE, norm: undefined, Es, stahl_nl: { ...basis, Es, ...feld, name: EIGENE_WERTE } };
       };
       const wert = (key: 'fyk' | 'k' | 'eps_uk', min = 0) => html`<input type="number" step="any" style="width:5em"
          .value=${String(+nl![key].toPrecision(6))}
          @change=${(e: Event) => { const v = zahl(e); if (v > min) eigen_setzen({ [key]: v }); else this.requestUpdate(); }} />`;
       return html`<div class="kasten">
-         <p class="titel">${msg('Betonstahl')} <span class="hinweis">(${norm.name})</span></p>
+         <p class="titel">${spann ? msg('Spannstahl') : msg('Betonstahl')} <span class="hinweis">(${norm.name})</span></p>
          <p>${msg('Stahlsorte')}:
             <select @change=${(e: Event) => {
-               const s = norm.stahl.find((s) => s.name === (e.target as HTMLSelectElement).value);
+               const s = sorten.find((s) => s.name === (e.target as HTMLSelectElement).value);
                const v = (e.target as HTMLSelectElement).value;
                if (s) this.b = { ...this.b, sorte: s.name, norm: norm.id, Es: s.Es, stahl_nl: { ...s } };
                else if (v === EIGENE_WERTE) eigen_setzen({});
@@ -149,7 +158,7 @@ export class drDialogBewehrungssatz extends LitElement {
                <option value="" ?selected=${this.b.sorte === ''}>${msg('frei (linear)')}</option>
                <option value=${EIGENE_WERTE} ?selected=${eigen}>${msg('eigene Werte')}</option>
                ${fremd ? html`<option value=${this.b.sorte} selected>${this.b.sorte} (${this.b.norm ?? ''})</option>` : ''}
-               ${norm.stahl.map((s) => html`<option value=${s.name} ?selected=${this.b.sorte === s.name}>${s.name}</option>`)}
+               ${sorten.map((s) => html`<option value=${s.name} ?selected=${this.b.sorte === s.name}>${s.name}</option>`)}
             </select>
             E<sub>s</sub>: <input type="number" step="any" .value=${String(this.b.Es)}
                @change=${(e: Event) => { const v = zahl(e); if (!(v > 0)) { this.requestUpdate(); return; } if (nl) eigen_setzen({}, v); else this.b = { ...this.b, Es: v }; }} /> MN/m²
@@ -158,7 +167,7 @@ export class drDialogBewehrungssatz extends LitElement {
          </p>
          ${this.b.sorte === '' ? html`<p class="hinweis">${msg('frei: Stahl bleibt linear elastisch. Für Versuche „eigene Werte“ wählen.')}</p>` : ''}
          ${nl ? html`<details ?open=${eigen}><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung')}</summary>
-            <p class="hinweis">f<sub>y</sub> ${wert('fyk')} MN/m², f<sub>t</sub>/f<sub>y</sub> ${wert('k', 0.999999)},
+            <p class="hinweis">${spann ? html`f<sub>p0,1</sub>` : html`f<sub>y</sub>`} ${wert('fyk')} MN/m², ${spann ? html`f<sub>p</sub>/f<sub>p0,1</sub>` : html`f<sub>t</sub>/f<sub>y</sub>`} ${wert('k', 0.999999)},
                ε<sub>u</sub> ${wert('eps_uk')} ‰</p>
             <p class="hinweis">${eigen ? msg('Eigene Werte, zum Beispiel gemessene Werte aus dem Zugversuch. E_s oben gehört dazu.')
                : msg('Werte der Sorte (charakteristisch); wenn du einen Wert änderst, wird daraus „eigene Werte“.')}
@@ -175,6 +184,14 @@ export class drDialogBewehrungssatz extends LitElement {
          <p>${msg('Name')}: <input class="name" .value=${this.b.name}
             @input=${(e: Event) => { this.b = { ...this.b, name: (e.target as HTMLInputElement).value }; this.name_fehler = ''; }} />
             <span class="fehler">${this.name_fehler}</span></p>
+         <p>${msg('Art')}: <select @change=${(e: Event) => {
+               const art = (e.target as HTMLSelectElement).value === 'spann' ? 'spann' as const : undefined;
+               const std = bewehrungssatz_standard(this.b.name, art);
+               this.b = { ...this.b, art, sorte: std.sorte, norm: std.norm, Es: std.Es, stahl_nl: std.stahl_nl };
+            }}>
+            <option value="" ?selected=${this.b.art !== 'spann'}>${msg('Betonstahl')}</option>
+            <option value="spann" ?selected=${this.b.art === 'spann'}>${msg('Spannstahl (für ein Spannglied)')}</option>
+         </select></p>
 
          ${this.stahl_auswahl()}
 
@@ -184,9 +201,10 @@ export class drDialogBewehrungssatz extends LitElement {
             @rows-changed=${() => this.tabelle_lesen()} @input=${this.input_geaendert}
             @zelle-geaendert=${this.zelle_geaendert}></dr-tabelle>
 
-         <p>${msg('Summe')} A<sub>s</sub> = ${summe.toFixed(2)} cm²</p>
+         <p>${msg('Summe')} ${this.b.art === 'spann' ? html`A<sub>p</sub>` : html`A<sub>s</sub>`} = ${summe.toFixed(2)} cm²</p>
          <p class="fehler">${fehler}</p>
-         <p class="hinweis">${msg('Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. Ø braucht auch die Zugversteifung im Zustand II (Zuggurtmodell); ohne Ø rechnet die Lage dort mit blankem Stahl. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.')}</p>
+         ${this.b.art === 'spann' ? html`<p class="hinweis">${msg('Spannstahl: die Summe A_p aller Zeilen ist die Fläche des Spannglieds. z̄ und Bezug zählen hier nicht, die Höhe kommt aus dem Verlauf des Spannglieds. Der Satz wird nicht als Bewehrung zugeordnet, sondern im Spannglied gewählt (Stäbe selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“).')}</p>` : html`
+         <p class="hinweis">${msg('Je Zeile eine Lage. Mit n und Ø wird A_s berechnet, sonst A_s direkt eingeben. Ø braucht auch die Zugversteifung im Zustand II (Zuggurtmodell); ohne Ø rechnet die Lage dort mit blankem Stahl. z̄ ist der Abstand der Lage von der Oberkante (Bezug von oben) oder von der Unterkante (Bezug von unten) des Querschnitts; bei veränderlichem Querschnitt folgt eine Lage mit Bezug von unten dem unteren Rand. Der Bewehrungssatz kennt den Querschnitt nicht und kann an verschiedenen Stäben liegen.')}</p>`}
 
          <sl-button @click=${() => this.schliessen(true)} ?disabled=${fehler !== ''}>${msg('ok')}</sl-button>
          <sl-button @click=${() => this.schliessen(false)}>${msg('Abbrechen')}</sl-button>

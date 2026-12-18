@@ -5012,10 +5012,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Schichtenquerschnitt <x id="1" equiv-text="${q.name}"/> ist fehlerhaft (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</source>
         <target>Barre <x id="0" equiv-text="${obj.ID}"/> : la section multicouche <x id="1" equiv-text="${q.name}"/> est incorrecte (<x id="2" equiv-text="${schicht_pruefen(q)}"/>)</target>
 </trans-unit>
-<trans-unit id="sf82fa248b2c3fc30">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung und Spannschloss sind beim Schichtenstab noch nicht möglich</source>
-        <target>Barre <x id="0" equiv-text="${obj.ID}"/> : la précontrainte et le tendeur ne sont pas encore possibles pour la barre multicouche</target>
-</trans-unit>
 <trans-unit id="saf499c8b8c5dcc68">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bewehrung <x id="1" equiv-text="${z.satz}"/>: <x id="2" equiv-text="${f}"/></source>
         <target>Barre <x id="0" equiv-text="${obj.ID}"/> : armature <x id="1" equiv-text="${z.satz}"/> : <x id="2" equiv-text="${f}"/></target>
@@ -6766,6 +6762,146 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s0d6fa6ff1d0dfc51">
   <source>Ungültige Eingabe</source>
   <target>Saisie non valide</target>
+</trans-unit>
+<trans-unit id="sfc5de57ba6be068b">
+  <source>Spannglied anlegen (Strang, Schichtenstab)</source>
+  <target>Créer un câble (ligne, barre multicouche)</target>
+</trans-unit>
+<trans-unit id="sf5596a3bd854e68f">
+  <source>Die Schichtenstäbe müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben.</source>
+  <target>Les barres multicouches doivent se trouver sans interruption sur une droite et avoir le même sens. Dans le dialogue suivant, tu saisis le tracé du câble sur toute la longueur ; au calcul, chaque barre reçoit sa partie. La précontrainte elle-même est ensuite une charge de barre (précontrainte) sur les barres.</target>
+</trans-unit>
+<trans-unit id="sd32b30ee72cfd3d1">
+  <source>Schichtenstab: σ_v ist σ_p0 im Spannglied</source>
+  <target>Barre multicouche : σ_v est σ_p0 dans le câble</target>
+</trans-unit>
+<trans-unit id="sa2f44d9ffd3c0031">
+  <source>alle im Stab</source>
+  <target>tous dans la barre</target>
+</trans-unit>
+<trans-unit id="s6f28474833245905">
+  <source>Spannstahl</source>
+  <target>Acier de précontrainte</target>
+</trans-unit>
+<trans-unit id="s524762ab450f19ff">
+  <source>Spannstahl (für ein Spannglied)</source>
+  <target>Acier de précontrainte (pour un câble)</target>
+</trans-unit>
+<trans-unit id="s7b7ae18e7a9c8ada">
+  <source>Spannstahl: die Summe A_p aller Zeilen ist die Fläche des Spannglieds. z̄ und Bezug zählen hier nicht, die Höhe kommt aus dem Verlauf des Spannglieds. Der Satz wird nicht als Bewehrung zugeordnet, sondern im Spannglied gewählt (Stäbe selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“).</source>
+  <target>Acier de précontrainte : la somme A_p de toutes les lignes est l'aire du câble. z̄ et la référence ne comptent pas ici, la hauteur vient du tracé du câble. Le jeu n'est pas affecté comme armature, mais choisi dans le câble (sélectionner les barres, « Modifier les barres sélectionnées », « Créer un câble »).</target>
+</trans-unit>
+<trans-unit id="s0fb0bd9e77305529">
+  <source>Hoch-/Tiefpunkt</source>
+  <target>point haut/bas</target>
+</trans-unit>
+<trans-unit id="s7f625078d788da4f">
+  <source>frei</source>
+  <target>libre</target>
+</trans-unit>
+<trans-unit id="s0c1afe595f01d85b">
+  <source>Spannstahlsatz wählen (Tab Querschnitte, Bewehrungssatz mit Art Spannstahl)</source>
+  <target>Choisis un jeu d'acier de précontrainte (onglet Sections, jeu d'armatures du type acier de précontrainte)</target>
+</trans-unit>
+<trans-unit id="s823faeb9aed84a77">
+  <source>Spannstahlsatz</source>
+  <target>Jeu d'acier de précontrainte</target>
+</trans-unit>
+<trans-unit id="s68fd24194ecb52f4">
+  <source>von</source>
+  <target>depuis</target>
+</trans-unit>
+<trans-unit id="s6fc5b5b4a65cf8f7">
+  <source>oben</source>
+  <target>le haut</target>
+</trans-unit>
+<trans-unit id="s1ff58d4e821eb4a9">
+  <source>unten</source>
+  <target>le bas</target>
+</trans-unit>
+<trans-unit id="s21804b7287108275">
+  <source>Gerade des Spannglieds</source>
+  <target>Droite du câble</target>
+</trans-unit>
+<trans-unit id="s95cbb7d96959ec6a">
+  <source>Wendepunkt (Anteil)</source>
+  <target>Point d'inflexion (proportion)</target>
+</trans-unit>
+<trans-unit id="sc8a4095ef845cf4f">
+  <source>Übertragungslänge</source>
+  <target>Longueur de transmission</target>
+</trans-unit>
+<trans-unit id="s0a8515975b94c194">
+  <source>am Anfang</source>
+  <target>au début</target>
+</trans-unit>
+<trans-unit id="s2fe843103f9cf0d1">
+  <source>am Ende</source>
+  <target>à la fin</target>
+</trans-unit>
+<trans-unit id="sa84965ddb10b38b6">
+  <source>s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall; die Vorspannung wirkt im sofortigen Verbund. Über die Übertragungslänge steigt sie linear an.</source>
+  <target>s est l'abscisse le long de la droite depuis son début, z̄ la distance de l'axe du câble au bord supérieur ou inférieur de la section. Entre deux points hauts/bas se trouvent deux paraboles avec une tangente commune au point d'inflexion ; la proportion donne sa position entre les deux points (0,5 = milieu). À côté d'un point libre (ancrage, coude) se trouve une parabole avec son sommet au point haut/bas, entre deux points libres une droite. Le câble ne se trouve qu'entre le premier et le dernier point. La précontrainte σ_p0 est une charge de barre (précontrainte) sur les barres dans le cas de charge ; elle agit avec adhérence immédiate. Sur la longueur de transmission, elle croît linéairement.</target>
+</trans-unit>
+<trans-unit id="sa16982a495200af3">
+  <source>Spannglieder</source>
+  <target>Câbles</target>
+</trans-unit>
+<trans-unit id="sf6bd1cc277a84000">
+  <source>Neues Spannglied: Schichtenstäbe auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
+  <target>Nouveau câble : sélectionne des barres multicouches sur une droite, « Modifier les barres sélectionnées », « Créer un câble ».</target>
+</trans-unit>
+<trans-unit id="s7707a0523b669064">
+  <source>Spannglied</source>
+  <target>Câble</target>
+</trans-unit>
+<trans-unit id="sdcfdba2e48e21ce1">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: läuft gegen die Richtung des Spannglieds <x id="1" equiv-text="${s.g.name}"/> (Stab umdrehen)</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : va dans le sens contraire du câble <x id="1" equiv-text="${s.g.name}"/> (inverser la barre)</target>
+</trans-unit>
+<trans-unit id="sff4ce767640c0f1c">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung beim Schichtenstab nur über ein Spannglied, durch diesen Stab läuft keins</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : précontrainte sur une barre multicouche seulement par un câble, aucun ne traverse cette barre</target>
+</trans-unit>
+<trans-unit id="sd2f721decc09701d">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: das Spannglied <x id="1" equiv-text="${name}"/> läuft nicht durch diesen Stab</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : le câble <x id="1" equiv-text="${name}"/> ne traverse pas cette barre</target>
+</trans-unit>
+<trans-unit id="s1056b311a331a065">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/>: den Spannstahlsatz <x id="1" equiv-text="${g.satz}"/> gibt es nicht</source>
+  <target>Câble <x id="0" equiv-text="${g.name}"/> : le jeu d'acier de précontrainte <x id="1" equiv-text="${g.satz}"/> n'existe pas</target>
+</trans-unit>
+<trans-unit id="s5832f8e0db494679">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${g.satz}"/> ist kein Spannstahlsatz</source>
+  <target>Câble <x id="0" equiv-text="${g.name}"/> : <x id="1" equiv-text="${g.satz}"/> n'est pas un jeu d'acier de précontrainte</target>
+</trans-unit>
+<trans-unit id="s3e8bccd79af0afb6">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${f}"/></source>
+  <target>Câble <x id="0" equiv-text="${g.name}"/> : <x id="1" equiv-text="${f}"/></target>
+</trans-unit>
+<trans-unit id="s51aa1ecd77409eb6">
+  <source>Hinweis: das Spannglied <x id="0" equiv-text="${g.name}"/> läuft durch Stab <x id="1" equiv-text="${obj.ID}"/>, der kein Schichtenstab ist; dort wirkt es nicht</source>
+  <target>Remarque : le câble <x id="0" equiv-text="${g.name}"/> traverse la barre <x id="1" equiv-text="${obj.ID}"/>, qui n'est pas une barre multicouche ; il n'y agit pas</target>
+</trans-unit>
+<trans-unit id="sa409abd120a9723a">
+  <source>Ein Spannglied ist nur in Schichtenstäben möglich. Wähle nur Schichtenstäbe aus.</source>
+  <target>Un câble n'est possible que dans des barres multicouches. Sélectionne uniquement des barres multicouches.</target>
+</trans-unit>
+<trans-unit id="s5d64e22d8763f9f7">
+  <source>Stab <x id="0" equiv-text="${gegen.join(', ')}"/> läuft gegen die Richtung der übrigen Stäbe. Für ein Spannglied müssen alle Stäbe in dieselbe Richtung laufen (Stab umdrehen).</source>
+  <target>La barre <x id="0" equiv-text="${gegen.join(', ')}"/> va dans le sens contraire des autres. Pour un câble, toutes les barres doivent avoir le même sens (inverser la barre).</target>
+</trans-unit>
+<trans-unit id="sf068884d90c0ea4b">
+  <source>Der Spannstahlsatz <x id="0" equiv-text="${name}"/> wird noch vom Spannglied <x id="1" equiv-text="${namen}"/> benutzt und kann nicht gelöscht werden.</source>
+  <target>Le jeu d'acier de précontrainte <x id="0" equiv-text="${name}"/> est encore utilisé par le câble <x id="1" equiv-text="${namen}"/> et ne peut pas être supprimé.</target>
+</trans-unit>
+<trans-unit id="s01e97ed434e3e6b7">
+  <source>Eine Vorspannung nennt das Spannglied <x id="0" equiv-text="${name}"/>; es kann nicht gelöscht werden.</source>
+  <target>Une précontrainte nomme le câble <x id="0" equiv-text="${name}"/> ; il ne peut pas être supprimé.</target>
+</trans-unit>
+<trans-unit id="sd8d40061246c16ee">
+  <source>Ein Spannstahlsatz wird über ein Spannglied auf die Stäbe gelegt, nicht als Bewehrung</source>
+  <target>Un jeu d'acier de précontrainte est placé sur les barres par un câble, pas comme armature</target>
 </trans-unit>
 </body>
 </file>

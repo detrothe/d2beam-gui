@@ -95,6 +95,7 @@ import { cad_boxen_aus_datei, cad_boxen_default_stabtyp, cad_boxen_fuer_datei } 
 import { default_stabtyp } from './stabtypen';
 import { get_norm_id, set_norm_id } from './normen';
 import { bewehrungssaetze, bewehrungssaetze_aus_datei, schichtquerschnitte, schichtquerschnitte_aus_datei } from './schichtquerschnitt';
+import { spannglieder, spannglieder_aus_datei } from './spannglied';
 import { default_schichtquerschnitt, schicht_querschnitte_anzeigen, set_default_schichtquerschnitt } from './schicht_querschnitt_liste';
 import { verlauf_zuruecksetzen } from './verlauf';
 import { drHaupt } from '../components/dr-haupt';
@@ -207,6 +208,7 @@ export function read_daten(eingabedaten: string): boolean {
             cad_boxen_aus_datei(jobj.cad_boxen);
             schichtquerschnitte_aus_datei(jobj.schichtquerschnitte);   // ab Version 9, fehlt = keine
             bewehrungssaetze_aus_datei(jobj.bewehrungssaetze);
+            spannglieder_aus_datei(jobj.spannglieder);
             set_norm_id(jobj.norm);                                      // fehlt = aus der Sprache
             set_default_schichtquerschnitt(jobj.default_schichtquerschnitt ?? '');
             schicht_querschnitte_anzeigen();
@@ -1194,6 +1196,8 @@ export function str_inputToJSON() {
                                     //     keine Masse); psi_norm 'DE' | 'EN' (Vorbelegung der ψ-Werte, fehlt = aus der Sprache)
                                     // 12: antwortspektrum {id (Norm, pages/spektren/liste.ts), p (Parameter als Texte), quelle_text,
                                     //     quelle_datum} (fehlt = nichts eingegeben, DIN 4149 mit Vorgaben)
+                                    //     spannglieder (Liste TSpannglied, fehlt = keine), Bewehrungssatz.art ('spann' = Spannstahl),
+                                    //     Vorspannung.spannglied (Name, fehlt bzw. '' = alle im Stab)
 
             system: system,
             dateiname: currentFilename,
@@ -1201,6 +1205,7 @@ export function str_inputToJSON() {
             cad_boxen: cad_boxen_fuer_datei(),
             schichtquerschnitte: schichtquerschnitte.length ? schichtquerschnitte : undefined,
             bewehrungssaetze: bewehrungssaetze.length ? bewehrungssaetze : undefined,
+            spannglieder: spannglieder.length ? spannglieder : undefined,
             norm: (schichtquerschnitte.length || bewehrungssaetze.length) ? get_norm_id() : undefined,
             default_schichtquerschnitt: default_schichtquerschnitt || undefined,
 

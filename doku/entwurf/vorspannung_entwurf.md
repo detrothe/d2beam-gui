@@ -357,7 +357,47 @@ darum in P1.
 3. **P3 – ohne Verbund:** Rang-1-Kopplung über das Spannglied, Th. II. O. mit Umlenkstellen. Nur bei Bedarf.
 4. **P4 – zeitabhängig:** Relaxation, mit Kriechen und Schwinden beim Schichtenstab.
 
+## Umsetzung P1 (V3.7.35, 18. Dezember 2026)
+
+Entschieden (Fragen 1, 2, 3, 6): $\sigma_{p0}$ als Elementlast Vorspannung je Lastfall mit Auswahl des Spannglieds
+(„alle im Stab“ oder ein Name); Spannstahl als Art des Bewehrungssatzes; Spanngliedverlauf als gespeicherter Strang
+(Parabelzug); die alte zentrische Vorspannung $\sigma_V$ auf einem Schichtenstab ohne Spannglied wird abgewiesen.
+
+- `normen.ts`: Spannstahlsorten je Norm (DE: St 1470/1670 … St 1660/1860, Litze und Draht nach Zulassung; EN:
+  Y1770S7, Y1860S7, Y1570C, Y1770C; US: Grade 250/270 strand), $f_{p0,1k}$ als `fyk`, $k = f_{pk}/f_{p0,1k}$,
+  $\varepsilon_{uk} = 35$ ‰, $E_p$ 195 000 (Litze) bzw. 205 000 (Draht). **Werte vor der Bemessung gegen die
+  Normen prüfen.**
+- `schichtquerschnitt.ts`: `TBewehrungssatz.art = 'spann'`; $A_p$ = Summe der Lagen, $\bar z$ und Bezug der Lagen
+  zählen nicht. Ein Spannstahlsatz lässt sich nicht als Bewehrung zuordnen.
+- `spannglied.ts`: `TSpannglied {name, satz, xa, za, xe, ze, bezug, punkte [{s, z, waagerecht, w}], lpt_a, lpt_e}`,
+  Liste `spannglieder` in der Datei (`spannglieder`). Kurvenstücke $\bar z(s)$ als Polynome 2. Grades
+  (`spannglied_kurve`), Grenzen (Punkte, Wendepunkte, Enden der Übertragungslängen) werden in `cad_rechnen.ts`
+  Teilungspunkte, damit $\bar z(x)$ und der Anteil der Vorspannung je Teilelement glatt sind.
+- `cad_rechnen.ts`: jedes Spannglied, das durch den elastischen Teil eines Schichtenstabs läuft, wird in jedem
+  Teilelement innerhalb des Spannglieds eine Lage `TSchichtLage` mit `spann`, `z_bei(x, Z)` und `vd_anteil(x)`.
+  Spannglieder zählen nicht zur ideellen Bezugsachse. Stäbe gegen die Richtung des Spannglieds werden abgewiesen.
+  Spannschloss beim Schichtenstab: Anteil $\delta_s\,\ell_k/L$ auf jedem Teilelement.
+- `schicht_rechnen.ts`: Zwang `TZwang {vd: ε_p0 je Lage, ef: δ_s/L}` neben der Temperatur in `querschnitt_antwort`,
+  `querschnitt_loesen`, `schichtspannungen`, `hauptspannungen`, `temperatur_schnittgroessen`. Mechanische Dehnung
+  Beton $\varepsilon + \delta_s/L$, Lage $\varepsilon + \delta_s/L + \varepsilon_{p0}\cdot$Anteil.
+- `schicht_material.ts`: Spannstahllagen blank bilinear, ohne Zuggurt und ohne Einfluss auf die Erkennung „mit Ø“.
+- `schichtenstab.ts`: `zwang(lf)` mit den Faktoren wie bei der Temperatur; Lastvektor von Art 9/10 wie Art 5 über
+  `temperatur_schnittgroessen` mit dem Zwang dieser einen Last; nichtlinear wird er in `kraft_aus_verformung`
+  wieder addiert.
+- Bedienung: „Selektierte Stäbe editieren“ → „Spannglied anlegen (Strang, Schichtenstab)“ → Dialog Spannglied
+  (Name, Spannstahlsatz, $\bar z$ von oben/unten, Punkte, Übertragungslängen, Skizze); Liste „Spannglieder“ im Tab
+  Querschnitte (ändern, löschen); Auswahl des Spannglieds im Dialog Elementlast (Vorspannung); Spannglieder im
+  System schematisch (violett) bei „Bewehrung zeigen“; Zeile „Spannglied SG … (Satz, A_p)“ in den Schichtspannungen.
+
+Noch offen aus P1: Tabelle „Spannglieder“ ($\sigma_p(x)$, $P(x)$), Hinweise auf σ-Grenzen, Zuggurt mit
+$\varnothing_p$, Test der Übertragungslänge.
+
 # Tests (Vorschlag)
+
+Umgesetzt in P1 (`scripts/apptest`, Sollwerte unabhängig in `pruefen.py`): t59a gerade, t59b Parabel, t59c
+Zweifeldträger mit Strang über zwei Stäbe (Zwangmoment über das Kraftgrößenverfahren), t59d Spannschloss, t59e
+Faktor 0,9 in der Kombination, t59f/g nichtlinear gerissen (Weg und gemischt), t59h Spannglied über die Bedienung,
+t59i Meldungen. Die Vorschläge unten sind die ursprüngliche Liste.
 
 - **t59a** Einfeldträger, gerades exzentrisches Spannglied, sofortiger Verbund, linear: $\sigma_p$ nach dem Lösen
   gegen $\sigma_{p0}/(1 + n\rho_p(1 + e^2/i_i^2))$ mit den ideellen Werten (ohne Spannstahl), Randspannungen
