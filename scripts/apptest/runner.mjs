@@ -76,6 +76,41 @@ for (const f of files) {
       haupt.shadowRoot.querySelector('sl-tab[panel="tab-haupt"]').click();
       await sleep(300);
     }
+    // Strang über die Bedienung (Modell-Feld apptest.strang: {staebe: [Index in der Elementliste], lf, w0a, w0m, w0e,
+    // eingabeart}): Stäbe selektieren, „Selektierte Stäbe editieren“ → Option 5, Dialog Elementlast ausfüllen, ok
+    const strang = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).strang ?? null)};
+    if (strang) {
+      const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
+      const C = await imp('/src/pages/cad.ts');
+      const S = await imp('/src/pages/cad_select.ts');
+      haupt.shadowRoot.getElementById('id_panel_CAD').click();
+      await sleep(800);
+      for (let i = 0; i < C.list.size; i++) { const o = C.list.getNext(i); o.multiSelected = strang.staebe.includes(i); }
+      S.edit_selected_button();
+      await sleep(500);
+      const vor = haupt.shadowRoot.getElementById('id_dialog_edit_selected_staebe');
+      vor.option = '5';
+      await vor.updateComplete;
+      vor._dialog_ok();
+      await sleep(800);
+      const el = haupt.shadowRoot.getElementById('id_dialog_elementlast');
+      const es = el.shadowRoot;
+      es.getElementById('id_lf').value = String(strang.lf);
+      el.set_w0_eingabeart(strang.eingabeart ?? 0);
+      es.getElementById('id_w0a').value = String(strang.w0a);
+      es.getElementById('id_w0m').value = String(strang.w0m);
+      es.getElementById('id_w0e').value = String(strang.w0e);
+      es.getElementById('dialog_elementlast').close('ok');
+      await sleep(800);
+      walk(document);
+      const tab = String.fromCharCode(9);
+      for (let i = 0; i < C.list.size; i++) {
+        const o = C.list.getNext(i);
+        for (const l of o.elast ?? []) if (l.typ === 5) console.log('DBG Strang Stab ' + (i + 1) + tab + l.eingabeart + tab + l.w0a + tab + l.w0m + tab + l.w0e);
+      }
+      haupt.shadowRoot.querySelector('sl-tab[panel="tab-haupt"]').click();
+      await sleep(500);
+    }
     haupt.shadowRoot.getElementById('rechnen').click();
     await sleep(6000);
     // nichtlineare Rechnung läuft asynchron (Verlaufsdialog): warten, bis sie fertig ist

@@ -2584,6 +2584,20 @@ for _m, _text, _soll, _tol, _f in (
         (_C, 'DIN 4149: V Stütze [kN]', 27.222661, 1e-5, lambda z: mm(z, 'MMS', '1', 1))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
+# t58: Strang für die Stabvorverformung (src/pages/strang.ts): mehrere Stäbe, einer umgekehrt, gleich dem Zwilling
+#   aus einem Stab mit derselben Parabel und gleicher Elementteilung. M wechselt im umgekehrten Stab das Vorzeichen,
+#   darum |M| und |w|.
+def max_abs_m(z):
+    return max(abs(r[3]) for r in schnittgroessen(z))
+ZW58 = {'t58c_strang_bedienung': 't58a_strang_vorverformung_zwilling'}
+for _m in ('t58a_strang_vorverformung', 't58b_strang_senkrecht', 't58c_strang_bedienung'):
+    PRUEFUNGEN.append((_m, 'Strang: max |M| wie Zwilling (ein Stab), Differenz [kNm]', 0.0, 1e-3,
+                       lambda z, m=_m: max_abs_m(z) - max_abs_m(zwilling(ZW58.get(m, m + '_zwilling')))))
+    PRUEFUNGEN.append((_m, 'Strang: max |M| (wie t6) [kNm]', 21.150, 0.005, max_abs_m))
+    PRUEFUNGEN.append((_m, 'Strang: max |w| wie Zwilling, Differenz [mm]', 0.0, 1e-3,
+                       lambda z, m=_m: max(abs(r[5]) for r in schnittgroessen(z))
+                       - max(abs(r[5]) for r in schnittgroessen(zwilling(ZW58.get(m, m + '_zwilling'))))))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

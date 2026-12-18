@@ -6740,6 +6740,34 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Druck: Parabel nach EC 2, 3.1.5 mit f_cm, ε_c1, E_cm bis ε_cu1; Zug linear bis f_ctm.</source>
   <target>Compresión: parábola según EC 2, 3.1.5 con f_cm, ε_c1, E_cm hasta ε_cu1; tracción lineal hasta f_ctm.</target>
 </trans-unit>
+<trans-unit id="s29a36529ae6e4c4c">
+  <source>Stabvorverformung über alle (Strang)</source>
+  <target>Imperfección local sobre todas (cadena)</target>
+</trans-unit>
+<trans-unit id="s5b7b56054a65b1d7">
+  <source>Die Stäbe müssen lückenlos auf einer Geraden liegen. Im folgenden Dialog gibst du die Vorverformung für den ganzen Strang ein (Anfang, Stich bzw. Mitte, Ende). Jeder Stab bekommt sein Stück der Parabel als Stabvorverformung mit drei Ordinaten. Anfang und Richtung des Strangs folgen der Richtung der meisten Stäbe. Vorhandene Stabvorverformungen der Stäbe im gewählten Lastfall werden ersetzt.</source>
+  <target>Las barras deben estar sobre una recta sin huecos. En el siguiente diálogo introduces la imperfección para toda la cadena (inicio, flecha o centro, final). Cada barra recibe su tramo de la parábola como imperfección local con tres ordenadas. El inicio y el sentido de la cadena siguen el sentido de la mayoría de las barras. Las imperfecciones locales existentes de estas barras en el caso de carga elegido se sustituyen.</target>
+</trans-unit>
+<trans-unit id="s88a6d85ebc9dbedd">
+  <source>Die selektierten Stäbe liegen nicht auf einer Geraden.</source>
+  <target>Las barras seleccionadas no están sobre una recta.</target>
+</trans-unit>
+<trans-unit id="s5dc8a4624127b1ef">
+  <source>Die selektierten Stäbe hängen nicht lückenlos zusammen (Lücke oder Überlappung).</source>
+  <target>Las barras seleccionadas no están unidas sin huecos (hueco o solape).</target>
+</trans-unit>
+<trans-unit id="s0eefeef57d37ae66">
+  <source>Ein selektierter Stab hat die Länge null.</source>
+  <target>Una barra seleccionada tiene longitud cero.</target>
+</trans-unit>
+<trans-unit id="see1171d1a38beba5">
+  <source>Es sind keine Stäbe selektiert.</source>
+  <target>No hay barras seleccionadas.</target>
+</trans-unit>
+<trans-unit id="s0d6fa6ff1d0dfc51">
+  <source>Ungültige Eingabe</source>
+  <target>Entrada no válida</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -61,7 +61,13 @@ selbst aufstellen. Mehr ist in Stufe 7 nicht geplant.
 Entwurf: `schichtenstab_entwurf.md`.
 
 - Th. II. O. Art B (von Kármán) auch bei linearem Material wählbar machen.
-- Vorspannung und Spannschloss beim Schichtenstab (werden zurzeit abgewiesen).
+- Vorspannung und Spannschloss beim Schichtenstab (werden zurzeit abgewiesen). Entwurf vom 18.12.2026:
+  `vorspannung_entwurf.md` (Stufen P1–P4, sieben offene Fragen). Darin auch die Idee „Strang“: Verlauf über
+  mehrere Stäbe auf einer Geraden definieren und auf die Stäbe verteilen, ebenso für Stabvorverformungen nach
+  Th. II. O. (Parabel über ein Bauteil aus mehreren Stäben, exakt als Stabvorverformung je Stab darstellbar).
+  V3.7.34: Strang für die Stabvorverformung umgesetzt (`strang.ts`, „Selektierte Stäbe editieren“ → Option 5,
+  erzeugt je Stab eine Stabvorverformung mit drei Ordinaten, Strang selbst nicht gespeichert), Tests t58a–c und
+  Probe `nachrechnung/strang.ts`.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.

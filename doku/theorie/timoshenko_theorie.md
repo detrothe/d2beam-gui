@@ -2149,6 +2149,18 @@ Sehne in Stabmitte (Bild 11.1, rechts).
 Bei der Elementteilung erhält jedes Teilelement die Werte $w_0$ an seinen Enden und den Stich gegenüber
 seiner Sehne (`vorverformung_teil` in `cad_netz.ts`).
 
+**Vorverformung über mehrere Stäbe (Strang).** Besteht ein Bauteil aus mehreren Stäben auf einer Geraden, z. B.
+eine Stütze mit Zwischenknoten, gibst du die Parabel einmal für das ganze Bauteil ein: Stäbe selektieren,
+„Selektierte Stäbe editieren“, Option „Stabvorverformung über alle (Strang)“. Die Stäbe müssen lückenlos
+aneinander liegen. Mit der Lauflänge $s$ ab dem Anfang des Strangs und seiner Länge $L_S$ gilt dieselbe Formel
+wie oben mit $\xi = s/L_S$. Jeder Stab bekommt sein Stück als Stabvorverformung mit drei Ordinaten (Anfang, Mitte,
+Ende des elastischen Teils). Das ist exakt, weil jedes Stück einer Parabel wieder eine Parabel ist; der Stich
+des Stücks gegenüber seiner Sehne ist $w_{0m}\,(\ell/L_S)^2$. Ein Stab, der entgegen dem Strang gezeichnet ist,
+bekommt die Werte mit umgekehrtem Vorzeichen, weil sein lokales $z$ in die andere Richtung zeigt. Anfang und
+Richtung des Strangs folgen der Richtung der meisten Stäbe (nach Länge). Starre Enden bleiben gerade.
+Vorhandene Stabvorverformungen der Stäbe im gewählten Lastfall werden ersetzt; geändert wird ein Strang, indem
+du ihn neu anlegst (`strang.ts`, App-Test t58).
+
 **Ersatzlasten.** Eine Vorverformung $w_0$ ändert die Neigung der Stabachse. In der virtuellen Arbeit der
 Normalkraft steht dann $\int N\cdot(w' + w_0')\cdot\delta w'\,dx$. Der Anteil mit $w_0'$ hängt nicht von den
 Unbekannten ab und wirkt wie eine Last. Wird $w_0$ mit den Ansatzfunktionen beschrieben, erhält man

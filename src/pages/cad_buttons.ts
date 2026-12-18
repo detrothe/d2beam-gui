@@ -94,7 +94,7 @@ import { drDialogBemassung } from "../components/dr-dialog_bemassung";
 import { draw_knotenverformung, Knotenverformung_button, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung";
 import { drDrawer_1 } from "../components/dr-drawer_1";
 import { set_verlauf_buttons, verlauf_aenderung, verlauf_redo, verlauf_undo } from "./verlauf";
-import { mode_multi_selected_elementlast_aendern, mode_multi_selected_knotenlast_aendern, mode_multi_selected_knotenmasse_aendern, mode_multi_selected_lager_aendern, reset_multi_selected_modes, update_multi_selected_elementlast, update_multi_selected_lager, update_multi_selected_knotenlast, update_multi_selected_knotenmasse } from "./cad_select";
+import { mode_multi_selected_elementlast_aendern, mode_multi_selected_knotenlast_aendern, mode_multi_selected_knotenmasse_aendern, mode_multi_selected_lager_aendern, mode_strang_vorverformung, reset_multi_selected_modes, update_multi_selected_elementlast, update_strang_vorverformung, update_multi_selected_lager, update_multi_selected_knotenlast, update_multi_selected_knotenmasse } from "./cad_select";
 // import { LitElement } from "lit";
 // import { drMyDrawer } from "../components/dr-my_drawer";
 // import { AlertDialog } from "./confirm_dialog";
@@ -3218,6 +3218,7 @@ function dialog_elementlast_closed(this: any, e: any) {
 
       if (mode_elementlast_aendern) update_elementlast();
       else if (mode_multi_selected_elementlast_aendern) update_multi_selected_elementlast();
+      else if (mode_strang_vorverformung) update_strang_vorverformung();
     } else {
       // Abbruch
       (ele?.shadowRoot?.getElementById("dialog_elementlast") as HTMLDialogElement).removeEventListener("close", dialog_elementlast_closed);

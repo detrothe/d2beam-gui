@@ -49,10 +49,10 @@ class M:
         st["elast"].append({"seq": self.s(), "className": "TCAD_Einzellast", "lastfall": lf, "isActive": True,
                             "isSelected": False, "multiSelected": False, "typ": 1, "xe": xe, "Pz": Pz, "Px": Px,
                             "M": My, "alpha": 0.0, "stabbezug": True})
-    def vorverformung(self, st, lf, w0a, w0m, w0e):
+    def vorverformung(self, st, lf, w0a, w0m, w0e, eingabeart=0):
         st["elast"].append({"seq": self.s(), "className": "TCAD_Stabvorverformung", "lastfall": lf, "isActive": True,
                             "isSelected": False, "multiSelected": False, "typ": 5, "w0a": w0a, "w0m": w0m, "w0e": w0e,
-                            "eingabeart": 0})
+                            "eingabeart": eingabeart})
     def lager(self, i, Lorg, kx=0, kz=0, kphi=0, feder=(None,) * 3, ausfall=(0, 0, 0)):
         """Lorg[j] = 1 starr, 0 frei bzw. Feder kx, kz, kphi; feder: Kennlinie je Richtung, ausfall: -1/+1 fällt bei
         negativer/positiver Verschiebung aus (Stufe 3a)"""
@@ -1995,5 +1995,44 @@ for _name, _id, _p, _qv, _komb in (
     m.d["antwortspektrum"] = as_modal(_id, _p, None, vertikal=True, qv=_qv, kombination=_komb)
     m.d["apptest"] = {"multimodal": True}
     m.save(_name + ".d2beam")
+
+# t58a/b: Strang (src/pages/strang.ts) für die Stabvorverformung: gelenkige Stütze L = 5 m wie t6, Druck 1000 kN,
+#   Parabel mit Stich 20 mm über den ganzen Strang. Der Strang besteht aus mehreren Stäben, ein Stab ist umgekehrt
+#   gezeichnet (lokales z andersherum); jedes Stück ist als Stabvorverformung mit drei Ordinaten (eingabeart 1)
+#   eingegeben, so wie strang_vorverformung sie erzeugt (Ordinate = Richtung · Parabel an Anfang/Mitte/Ende).
+#   Zwilling: ein Stab mit derselben Parabel und gleicher Elementteilung (Elemente 0,25 m). Soll: gleiche Ergebnisse.
+#   a) waagerecht, Stäbe 0–1,5, 3,5→1,5 (umgekehrt), 3,5–5; b) senkrecht (z nach unten), Stäbe 0→−2, −5→−2 (umgekehrt)
+def strang_stuetze(name, knoten, staebe, teil, zwilling=False):
+    """knoten: [(x, z)], staebe: [(i, j)] von Knoten i nach j; Strang von knoten[0] nach knoten[-1]"""
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1"]])
+    idx = [m.knoten(x, z) for x, z in knoten]
+    x0, z0 = knoten[0]; x1, z1 = knoten[-1]; L = ((x1 - x0) ** 2 + (z1 - z0) ** 2) ** 0.5
+    ex, ez = (x1 - x0) / L, (z1 - z0) / L
+    s = lambda k: (knoten[k][0] - x0) * ex + (knoten[k][1] - z0) * ez
+    w = lambda t: 4 * 20.0 * t / L * (1 - t / L)
+    if zwilling:
+        st = m.stab(idx[0], idx[-1], nTeil=sum(teil)); m.vorverformung(st, 1, 0.0, 20.0, 0.0)
+    else:
+        for (i, j), n in zip(staebe, teil):
+            st = m.stab(idx[i], idx[j], nTeil=n)
+            r = 1 if s(j) > s(i) else -1
+            m.vorverformung(st, 1, r * w(s(i)), r * w((s(i) + s(j)) / 2), r * w(s(j)), eingabeart=1)
+    m.lager(idx[0], (1, 1, 0)); m.lager(idx[-1], (0, 1, 0) if ez == 0 else (1, 0, 0))
+    m.knotenlast(idx[-1], 1, -1000.0 * ex, -1000.0 * ez)
+    return m
+
+_K = [(0, 0), (1.5, 0), (3.5, 0), (5, 0)]
+strang_stuetze("t58a", _K, [(0, 1), (2, 1), (2, 3)], [6, 8, 6]).save("t58a_strang_vorverformung.d2beam")
+strang_stuetze("t58a", [_K[0], _K[3]], None, [6, 8, 6], zwilling=True).save("t58a_strang_vorverformung_zwilling.d2beam")
+# c) wie a, aber ohne Stabvorverformungen in der Datei: der Runner legt den Strang über die Bedienung an
+#   (Selektion, „Selektierte Stäbe editieren“, Option 5, Dialog Elementlast mit Stich 20 mm); Zwilling wie a
+m = strang_stuetze("t58c", _K, [(0, 1), (2, 1), (2, 3)], [6, 8, 6])
+for e in m.d["elements"]:
+    if "elast" in e: e["elast"] = [l for l in e["elast"] if l.get("typ") != 5]
+m.d["apptest"] = {"strang": {"staebe": [0, 1, 2], "lf": 1, "w0a": 0, "w0m": 20, "w0e": 0, "eingabeart": 0}}
+m.save("t58c_strang_bedienung.d2beam")
+_K = [(0, 0), (0, -2), (0, -5)]
+strang_stuetze("t58b", _K, [(0, 1), (2, 1)], [8, 12]).save("t58b_strang_senkrecht.d2beam")
+strang_stuetze("t58b", [_K[0], _K[2]], None, [8, 12], zwilling=True).save("t58b_strang_senkrecht_zwilling.d2beam")
 
 print("Modelle geschrieben")

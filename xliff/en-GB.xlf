@@ -6739,6 +6739,34 @@ The file is saved in the default download folder</target>
   <source>Druck: Parabel nach EC 2, 3.1.5 mit f_cm, ε_c1, E_cm bis ε_cu1; Zug linear bis f_ctm.</source>
   <target>Compression: parabola to EC 2, 3.1.5 with f_cm, ε_c1, E_cm up to ε_cu1; tension linear up to f_ctm.</target>
 </trans-unit>
+<trans-unit id="s29a36529ae6e4c4c">
+  <source>Stabvorverformung über alle (Strang)</source>
+  <target>Member imperfection over all (chain)</target>
+</trans-unit>
+<trans-unit id="s5b7b56054a65b1d7">
+  <source>Die Stäbe müssen lückenlos auf einer Geraden liegen. Im folgenden Dialog gibst du die Vorverformung für den ganzen Strang ein (Anfang, Stich bzw. Mitte, Ende). Jeder Stab bekommt sein Stück der Parabel als Stabvorverformung mit drei Ordinaten. Anfang und Richtung des Strangs folgen der Richtung der meisten Stäbe. Vorhandene Stabvorverformungen der Stäbe im gewählten Lastfall werden ersetzt.</source>
+  <target>The members must lie on one straight line without gaps. In the next dialog you enter the imperfection for the whole chain (start, camber or middle, end). Each member gets its part of the parabola as a member imperfection with three ordinates. Start and direction of the chain follow the direction of most members. Existing member imperfections of these members in the chosen load case are replaced.</target>
+</trans-unit>
+<trans-unit id="s88a6d85ebc9dbedd">
+  <source>Die selektierten Stäbe liegen nicht auf einer Geraden.</source>
+  <target>The selected members do not lie on one straight line.</target>
+</trans-unit>
+<trans-unit id="s5dc8a4624127b1ef">
+  <source>Die selektierten Stäbe hängen nicht lückenlos zusammen (Lücke oder Überlappung).</source>
+  <target>The selected members are not connected without gaps (gap or overlap).</target>
+</trans-unit>
+<trans-unit id="s0eefeef57d37ae66">
+  <source>Ein selektierter Stab hat die Länge null.</source>
+  <target>A selected member has zero length.</target>
+</trans-unit>
+<trans-unit id="see1171d1a38beba5">
+  <source>Es sind keine Stäbe selektiert.</source>
+  <target>No members are selected.</target>
+</trans-unit>
+<trans-unit id="s0d6fa6ff1d0dfc51">
+  <source>Ungültige Eingabe</source>
+  <target>Invalid input</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

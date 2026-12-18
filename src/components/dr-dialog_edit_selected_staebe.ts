@@ -6,7 +6,8 @@ import { SlRadioGroup } from '@shoelace-style/shoelace';
 
 // Vordialog beim Editieren selektierter Stäbe (Seitenmenü): was soll für alle selektierten Stäbe geändert werden?
 //   0 = nur FE-Elementteilung, 1 = nur Querschnitt, 2 = alles (danach Dialog Stab-Eigenschaften),
-//   3 = nur Gelenke und Federn (danach Dialog Stab-Eigenschaften), 4 = Federkennlinie A durch B ersetzen
+//   3 = nur Gelenke und Federn (danach Dialog Stab-Eigenschaften), 4 = Federkennlinie A durch B ersetzen,
+//   5 = Stabvorverformung über alle Stäbe als Strang (danach Dialog Elementlast, Stabvorverformung)
 
 @localized()
 @customElement('dr-dialog_edit_selected_staebe')
@@ -84,6 +85,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
             <sl-radio value="2">${msg('alle Stab-Eigenschaften')}</sl-radio>
             ${this.mitTeilung ? html`<sl-radio value="3">${msg('nur Gelenke und Federn')}</sl-radio>` : ''}
             ${this.mitTeilung && this.nKennlinien > 0 ? html`<sl-radio value="4">${msg('Federkennlinie austauschen')}</sl-radio>` : ''}
+            ${this.mitTeilung ? html`<sl-radio value="5">${msg('Stabvorverformung über alle (Strang)')}</sl-radio>` : ''}
          </sl-radio-group>
 
          <p ?hidden=${this.option !== '0'}>
@@ -101,6 +103,10 @@ export class drDialogEdit_selected_staebe extends LitElement {
 
          <p class="hinweis" ?hidden=${this.option !== '3'}>
             ${msg('Im folgenden Dialog werden nur die Gelenke und Federn für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.')}
+         </p>
+
+         <p class="hinweis" ?hidden=${this.option !== '5'}>
+            ${msg('Die Stäbe müssen lückenlos auf einer Geraden liegen. Im folgenden Dialog gibst du die Vorverformung für den ganzen Strang ein (Anfang, Stich bzw. Mitte, Ende). Jeder Stab bekommt sein Stück der Parabel als Stabvorverformung mit drei Ordinaten. Anfang und Richtung des Strangs folgen der Richtung der meisten Stäbe. Vorhandene Stabvorverformungen der Stäbe im gewählten Lastfall werden ersetzt.')}
          </p>
 
          <div ?hidden=${this.option !== '4'}>
@@ -137,7 +143,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
       this.nStaebe = nStaebe;
       this.mitTeilung = mitTeilung;
       this.nKennlinien = kennlinien.length;
-      if (!mitTeilung && (this.option === '0' || this.option === '3')) this.option = '1';
+      if (!mitTeilung && (this.option === '0' || this.option === '3' || this.option === '5')) this.option = '1';
       if (this.option === '4' && (kennlinien.length === 0 || !mitTeilung)) this.option = '1';
       await this.updateComplete;
 

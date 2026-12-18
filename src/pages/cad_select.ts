@@ -20,6 +20,7 @@ import { querschnittset } from "./querschnitte"
 import { federkennlinie_in_staeben_ersetzen, federkennlinien, get_federkennlinie } from "./federkennlinien"
 import { System, TLoads, TMass, TNode } from "./rechnen"
 import { alertdialog } from "./confirm_dialog"
+import { strang_bilden, strang_vorverformung, type TStrangStab } from "./strang"
 
 
 
@@ -34,6 +35,7 @@ export let mode_multi_selected_knotenlast_aendern = false;
 export let mode_multi_selected_knotenmasse_aendern = false;
 export let mode_multi_selected_knotenverformung_aendern = false;
 export let mode_multi_selected_lager_aendern = false;
+export let mode_strang_vorverformung = false;     // Dialog Elementlast für eine Stabvorverformung über den Strang
 
 //------------------------------------------------------------------------------------------------------
 export function select_multi_button(art: number) {
@@ -503,6 +505,10 @@ export function reset_multi_selected_modes() {
     mode_multi_selected_knotenmasse_aendern = false;
     mode_multi_selected_knotenverformung_aendern = false;
     mode_multi_selected_lager_aendern = false;
+    if (mode_strang_vorverformung) {   // Abbruch: Auswahl des Lasttyps wieder zeigen
+        (document.getElementById('id_haupt')?.shadowRoot?.getElementById("id_dialog_elementlast") as drDialogElementlasten | null)?.set_display_group_typ(true);
+    }
+    mode_strang_vorverformung = false;
 }
 
 // Dialoge beim Editieren selektierter Elemente werden nacheinander gezeigt, nicht übereinander
@@ -1015,6 +1021,9 @@ function dialog_edit_selected_staebe_closed(this: HTMLDialogElement) {
     else if (option === 3) {
         showDialog_stab_eigenschaften_selektiert(true);
     }
+    else if (option === 5) {
+        showDialog_strang_vorverformung();
+    }
     else if (option === 4) {
         const { alt, neu } = el.get_federtausch();
         if (alt === '' || alt === neu) return;
@@ -1202,4 +1211,73 @@ export function update_multi_selected_knotenverformung() {
         berechnungErforderlich(true);
         init_cad(2);
     }
+}
+
+
+//---------------------------------------------------------------------------------------------------------------
+// Stabvorverformung über einen Strang (doku/entwurf/vorspannung_entwurf.md, Abschnitt „Strang“): die selektierten
+// Stäbe liegen lückenlos auf einer Geraden; die Parabel wird einmal für den ganzen Strang eingegeben und als
+// Stabvorverformung mit drei Ordinaten (eingabeart 1) auf jeden Stab gelegt.
+//---------------------------------------------------------------------------------------------------------------
+
+function strang_staebe(): { staebe: TCAD_Stab[]; geo: TStrangStab[] } {
+    const staebe: TCAD_Stab[] = [];
+    fuer_selektierte_staebe((stab) => staebe.push(stab));
+    const geo = staebe.map((st) => ({
+        xa: get_cad_node_X(st.index1), za: get_cad_node_Z(st.index1),
+        xe: get_cad_node_X(st.index2), ze: get_cad_node_Z(st.index2),
+        aL: st.get_starrA(), aR: st.get_starrE(),
+    }));
+    return { staebe, geo };
+}
+
+function strang_fehlertext(fehler: string): string {
+    if (fehler === 'nicht_gerade') return msg('Die selektierten Stäbe liegen nicht auf einer Geraden.');
+    if (fehler === 'luecke') return msg('Die selektierten Stäbe hängen nicht lückenlos zusammen (Lücke oder Überlappung).');
+    if (fehler === 'null_laenge') return msg('Ein selektierter Stab hat die Länge null.');
+    return msg('Es sind keine Stäbe selektiert.');
+}
+
+function showDialog_strang_vorverformung() {
+    const { geo } = strang_staebe();
+    const st = strang_bilden(geo);
+    if (!st.ok) {
+        alertdialog('ok', strang_fehlertext(st.fehler));
+        return;
+    }
+    const el = document.getElementById('id_haupt')?.shadowRoot?.getElementById("id_dialog_elementlast") as drDialogElementlasten | null;
+    if (!el) return;
+    el.set_typ('5');
+    el.set_display_group_typ(false);
+    mode_strang_vorverformung = true;
+    showDialog_elementlast();
+}
+
+export function update_strang_vorverformung() {
+    mode_strang_vorverformung = false;
+    const el = document.getElementById('id_haupt')?.shadowRoot?.getElementById("id_dialog_elementlast") as drDialogElementlasten | null;
+    if (!el) return;
+    el.set_display_group_typ(true);
+
+    const lf = el.get_lastfall();
+    const w0a = el.get_w0a(), w0m = el.get_w0m(), w0e = el.get_w0e();
+    if (lf <= 0) { alertdialog('ok', msg('Lastfall muss größer 0 sein')); return; }
+    if (![w0a, w0m, w0e].every(isFinite)) { alertdialog('ok', msg('Ungültige Eingabe')); return; }
+    if (w0a === 0 && w0m === 0 && w0e === 0) { alertdialog('ok', msg('mind. eine Stabverformung muss ungleich null sein')); return; }
+    const stich = el.get_w0_eingabeart() === 1 ? w0m - (w0a + w0e) / 2 : w0m;
+
+    const { staebe, geo } = strang_staebe();
+    const r = strang_vorverformung(geo, w0a, stich, w0e);
+    if (!r.ok) { alertdialog('ok', strang_fehlertext(r.fehler)); return; }
+
+    const rund = (v: number) => Math.round(v * 1e6) / 1e6;   // mm, Rundungsreste der Geometrie weg
+    for (const s of r.stuecke) {
+        const stab = staebe[s.index];
+        stab.elast = stab.elast.filter((l) => !(l.typ === 5 && l.lastfall === lf));
+        if (s.w0a !== 0 || s.w0m !== 0 || s.w0e !== 0) stab.add_stabvorverformung(lf, rund(s.w0a), rund(s.w0m), rund(s.w0e), 1);
+    }
+    set_max_lastfall(lf);
+    find_maxValues_eloads();
+    berechnungErforderlich(true);
+    init_cad(2);
 }
