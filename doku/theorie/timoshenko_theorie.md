@@ -1390,7 +1390,12 @@ dasselbe mit $\varepsilon_V = \delta_s/L$.
 Zustand 2. Bei einem Spannbetonfertigteil ist aber nur der Spannstahl vorgedehnt, nach dem Lösen der
 Verankerung wird der Beton gedrückt. Ein einzelner Stab mit $\sigma_V$ auf dem ganzen Querschnitt und nur einem
 E-Modul beschreibt das nur vereinfacht. Das Bild des vorgespannten Stahlstabes trifft dagegen genau, was
-d2beam rechnet.
+d2beam mit der zentrischen Vorspannung rechnet. Für ein Fertigteil mit Spannstahl gibt es das **Spannglied**: Der
+Spannstahl ist ein eigener Bewehrungssatz mit $A_p$ und $E_p$, sein Verlauf $\bar z(s)$ liegt im Querschnitt, und
+$\sigma_V$ ist dann die Spannung $\sigma_{p0}$ im Spannstahl allein (Vordehnung $\varepsilon_{p0} = \sigma_{p0}/E_p$).
+Das geht beim Schichtenstab und beim Biegestab d2beam mit ideellen Querschnittswerten, siehe Kapitel Schichtenstab,
+Abschnitte „Vorspannung mit sofortigem Verbund und Spannschloss“ und „Biegestab mit Bewehrung und Spannglied“. Ein
+durchgerechnetes Beispiel mit Handrechnung steht im Tutorial Vorspannung.
 
 ## Vorgegebene Knotenverformungen
 
@@ -3577,7 +3582,10 @@ welchen Polynomgrad Dehnung und Krümmung im Element haben (Abschnitt 20.4). Kur
   EC 2 und fließendem Betonstahl, auch nach Theorie II. Ordnung, mit Laststeigerung und Wegsteuerung.
 - Theorie II. Ordnung, Knickeigenwerte, Dynamik, Zeitverlauf, Temperatur, Einzellasten, Gelenke, Federgelenke,
   starre Enden, Bettung und Schubbettung gibt es wie beim Timoshenko-Stab.
-- Noch nicht möglich sind Vorspannung und Spannschloss, Bauphasen sowie Kriechen und Schwinden.
+- Vorspannung mit sofortigem Verbund (Spannglieder) und Spannschloss gibt es, siehe Abschnitt „Vorspannung mit
+  sofortigem Verbund und Spannschloss“ unten.
+- Noch nicht möglich sind Vorspannung mit nachträglichem Verbund oder ohne Verbund, Bauphasen sowie Kriechen und
+  Schwinden.
 
 ## Querschnitt aus Schichten
 
@@ -4202,7 +4210,9 @@ MN/m² und $\sigma_{p0} = 1000$ MN/m² ($P_0 = 1$ MN), $e = 20$ cm unter der Sch
 $k = E_p - E_c$:
 
 $$
-EA = E_c\cdot A_c + k\cdot A_p = 6102 \text{ MN}, \quad ES_y = k\cdot A_p\cdot e = 32{,}4 \text{ MNm}, \quad
+EA = E_c\cdot A_c + k\cdot A_p = 6102 \text{ MN}, \qquad ES_y = k\cdot A_p\cdot e = 32{,}4 \text{ MNm},
+$$
+$$
 EI_y = E_c\cdot I_c + k\cdot A_p\cdot e^2 = 184{,}68 \text{ MNm}^2 .
 $$
 
@@ -4214,6 +4224,10 @@ im Spannstahl bleiben $\sigma_p = \sigma_{p0} + E_p\,(\varepsilon_{ref} + e\cdot
 **Spannschloss.** Ein Spannschloss $\delta_s$ verkürzt den Stab spannungsfrei um $\delta_s$. Beim Schichtenstab ist
 es eine zusätzliche mechanische Dehnung $\delta_s/L$ aller Fasern (Beton, Betonstahl und Spannstahl), gleichmäßig
 über den elastischen Teil verteilt. Im beidseitig festgehaltenen Stab ist $N = EA\cdot\delta_s/L$ (Test t59d).
+
+**Zum Üben.** Das Tutorial Vorspannung rechnet drei Beispiele mit dem Biegestab d2beam von Hand nach: ein gerades
+Spannglied mit Übertragungslänge, ein parabelförmiges Spannglied mit Lastausgleich ($u = 8\,P_0\,f/L^2$) und einen
+Zweifeldträger mit dem Zwangmoment $1{,}5\cdot P_0\cdot e_p$ über der Mittelstütze.
 
 **Was es noch nicht gibt.** Nachträglicher Verbund (Spannen gegen den erhärteten Beton, Reibung), Spannglieder ohne
 Verbund, Verluste aus Kriechen, Schwinden und Relaxation (pauschal über den Faktor in der Kombination) und der

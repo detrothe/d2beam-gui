@@ -404,7 +404,12 @@ Spannungen</a></li>
 Knicken</a></li>
 <li><a href="#dynamik-1" id="toc-dynamik-1"><span class="toc-section-number">20.9</span> Dynamik</a></li>
 <li><a href="#nichtlineares-material" id="toc-nichtlineares-material"><span class="toc-section-number">20.10</span> Nichtlineares Material</a></li>
-<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.11</span> Bettung, Kriechen und
+<li><a href="#vorspannung-mit-sofortigem-verbund-und-spannschloss" id="toc-vorspannung-mit-sofortigem-verbund-und-spannschloss"><span class="toc-section-number">20.11</span> Vorspannung mit sofortigem
+Verbund und Spannschloss</a></li>
+<li><a href="#biegestab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte" id="toc-biegestab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte"><span class="toc-section-number">20.12</span> Biegestab mit Bewehrung und
+Spannglied (ideelle Querschnittswerte)</a></li>
+<li><a href="#tabelle-spannglieder" id="toc-tabelle-spannglieder"><span class="toc-section-number">20.13</span> Tabelle Spannglieder</a></li>
+<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.14</span> Bettung, Kriechen und
 Grenzen</a></li>
 </ul></li>
 <li><a href="#dynamik-antwortspektrum" id="toc-dynamik-antwortspektrum"><span class="toc-section-number">21</span> Dynamik: Antwortspektrum</a>
@@ -3798,7 +3803,25 @@ Lösen der Verankerung wird der Beton gedrückt. Ein einzelner Stab mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>V</mi></msub><annotation encoding="application/x-tex">\sigma_V</annotation></semantics></math>
 auf dem ganzen Querschnitt und nur einem E-Modul beschreibt das nur
 vereinfacht. Das Bild des vorgespannten Stahlstabes trifft dagegen
-genau, was d2beam rechnet.</p>
+genau, was d2beam mit der zentrischen Vorspannung rechnet. Für ein
+Fertigteil mit Spannstahl gibt es das <strong>Spannglied</strong>: Der
+Spannstahl ist ein eigener Bewehrungssatz mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>p</mi></msub><annotation encoding="application/x-tex">A_p</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>p</mi></msub><annotation encoding="application/x-tex">E_p</annotation></semantics></math>,
+sein Verlauf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar z(s)</annotation></semantics></math>
+liegt im Querschnitt, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>V</mi></msub><annotation encoding="application/x-tex">\sigma_V</annotation></semantics></math>
+ist dann die Spannung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+im Spannstahl allein (Vordehnung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mi>/</mi><msub><mi>E</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\varepsilon_{p0} = \sigma_{p0}/E_p</annotation></semantics></math>).
+Das geht beim Schichtenstab und beim Biegestab d2beam mit ideellen
+Querschnittswerten, siehe Kapitel Schichtenstab, Abschnitte „Vorspannung
+mit sofortigem Verbund und Spannschloss“ und „Biegestab mit Bewehrung
+und Spannglied“. Ein durchgerechnetes Beispiel mit Handrechnung steht im
+Tutorial Vorspannung.</p>
 <h2 data-number="7.8" id="vorgegebene-knotenverformungen"><span class="header-section-number">7.8</span> Vorgegebene
 Knotenverformungen</h2>
 <p>Eine vorgegebene Verschiebung oder Verdrehung eines gehaltenen
@@ -5252,6 +5275,30 @@ rechts).</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>0</mn></msub><annotation encoding="application/x-tex">w_0</annotation></semantics></math>
 an seinen Enden und den Stich gegenüber seiner Sehne
 (<code>vorverformung_teil</code> in <code>cad_netz.ts</code>).</p>
+<p><strong>Vorverformung über mehrere Stäbe (Strang).</strong> Besteht
+ein Bauteil aus mehreren Stäben auf einer Geraden, z. B. eine Stütze mit
+Zwischenknoten, gibst du die Parabel einmal für das ganze Bauteil ein:
+Stäbe selektieren, „Selektierte Stäbe editieren“, Option
+„Stabvorverformung über alle (Strang)“. Die Stäbe müssen lückenlos
+aneinander liegen. Mit der Lauflänge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+ab dem Anfang des Strangs und seiner Länge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>S</mi></msub><annotation encoding="application/x-tex">L_S</annotation></semantics></math>
+gilt dieselbe Formel wie oben mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mo>=</mo><mi>s</mi><mi>/</mi><msub><mi>L</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">\xi = s/L_S</annotation></semantics></math>.
+Jeder Stab bekommt sein Stück als Stabvorverformung mit drei Ordinaten
+(Anfang, Mitte, Ende des elastischen Teils). Das ist exakt, weil jedes
+Stück einer Parabel wieder eine Parabel ist; der Stich des Stücks
+gegenüber seiner Sehne ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mn>0</mn><mi>m</mi></mrow></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mi>/</mi><msub><mi>L</mi><mi>S</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">w_{0m}\,(\ell/L_S)^2</annotation></semantics></math>.
+Ein Stab, der entgegen dem Strang gezeichnet ist, bekommt die Werte mit
+umgekehrtem Vorzeichen, weil sein lokales
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+in die andere Richtung zeigt. Anfang und Richtung des Strangs folgen der
+Richtung der meisten Stäbe (nach Länge). Starre Enden bleiben gerade.
+Vorhandene Stabvorverformungen der Stäbe im gewählten Lastfall werden
+ersetzt; geändert wird ein Strang, indem du ihn neu anlegst
+(<code>strang.ts</code>, App-Test t58).</p>
 <p><strong>Ersatzlasten.</strong> Eine Vorverformung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>0</mn></msub><annotation encoding="application/x-tex">w_0</annotation></semantics></math>
 ändert die Neigung der Stabachse. In der virtuellen Arbeit der
@@ -7802,8 +7849,11 @@ und Wegsteuerung.</li>
 <li>Theorie II. Ordnung, Knickeigenwerte, Dynamik, Zeitverlauf,
 Temperatur, Einzellasten, Gelenke, Federgelenke, starre Enden, Bettung
 und Schubbettung gibt es wie beim Timoshenko-Stab.</li>
-<li>Noch nicht möglich sind Vorspannung und Spannschloss, Bauphasen
-sowie Kriechen und Schwinden.</li>
+<li>Vorspannung mit sofortigem Verbund (Spannglieder) und Spannschloss
+gibt es, siehe Abschnitt „Vorspannung mit sofortigem Verbund und
+Spannschloss“ unten.</li>
+<li>Noch nicht möglich sind Vorspannung mit nachträglichem Verbund oder
+ohne Verbund, Bauphasen sowie Kriechen und Schwinden.</li>
 </ul>
 <h2 data-number="20.2" id="querschnitt-aus-schichten"><span class="header-section-number">20.2</span> Querschnitt aus Schichten</h2>
 <p><strong>Polygonzeilen.</strong> Der Querschnitt ist symmetrisch zur
@@ -8838,7 +8888,511 @@ Betonstauchung im letzten Zustand und den Stab, in dem sie auftritt.
 Liegt sie nahe an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mrow><mi>c</mi><mi>u</mi><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\varepsilon_{cu1}</annotation></semantics></math>,
 hat der Beton auf Druck versagt.</p>
-<h2 data-number="20.11" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.11</span> Bettung, Kriechen und
+<h2 data-number="20.11" id="vorspannung-mit-sofortigem-verbund-und-spannschloss"><span class="header-section-number">20.11</span> Vorspannung mit sofortigem
+Verbund und Spannschloss</h2>
+<p><strong>Spannglied.</strong> Ein Spannglied liegt auf einer Geraden,
+auf der ein oder mehrere Schichtenstäbe lückenlos hintereinander liegen
+und in dieselbe Richtung laufen. Du legst es über <strong>Selektierte
+Stäbe editieren → Spannglied anlegen</strong> an. Sein Verlauf ist die
+Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar z(s)</annotation></semantics></math>
+der Spanngliedachse (Abstand von der Ober- bzw. Unterkante des
+Querschnitts) über der Lauflänge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+ab dem Anfang der Geraden. Du gibst Punkte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(s_i, \bar z_i)</annotation></semantics></math>
+ein, jeder ist entweder ein Hoch- oder Tiefpunkt (Tangente parallel zur
+Stabachse) oder frei (Anker, Knick). Zwischen zwei Punkten mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>s</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">d = s_{i+1} - s_i</annotation></semantics></math>
+gilt:</p>
+<ul>
+<li>beide Hoch-/Tiefpunkte: zwei Parabeln mit gemeinsamer Tangente im
+Wendepunkt bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><mi>w</mi><mo>⋅</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">s_i + w\cdot d</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>w</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 &lt; w &lt; 1</annotation></semantics></math>).
+Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>=</mo><mi>w</mi><mo>⋅</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">d_1 = w\cdot d</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>2</mn></msub><mo>=</mo><mi>d</mi><mo>−</mo><msub><mi>d</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">d_2 = d - d_1</annotation></semantics></math>
+ist
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo>=</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>+</mo><msub><mi>a</mi><mn>1</mn></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><msub><mi>s</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mspace width="0.278em"></mspace><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> bis zum Wendepunkt</mtext></mrow><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo>=</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mspace width="0.278em"></mspace><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> danach</mtext></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\bar z = \bar z_i + a_1\,(s - s_i)^2 \;\text{ bis zum Wendepunkt}, \qquad
+\bar z = \bar z_{i+1} + a_2\,(s - s_{i+1})^2 \;\text{ danach},
+</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><mrow><msub><mi>d</mi><mn>2</mn></msub><mo>⋅</mo><mi>d</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>a</mi><mn>1</mn></msub><mo>=</mo><mi>−</mi><msub><mi>a</mi><mn>2</mn></msub><mo>⋅</mo><mfrac><msub><mi>d</mi><mn>2</mn></msub><msub><mi>d</mi><mn>1</mn></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a_2 = \frac{\bar z_i - \bar z_{i+1}}{d_2\cdot d}, \qquad a_1 = -a_2\cdot\frac{d_2}{d_1} .
+</annotation></semantics></math> Der Wendepunkt liegt dann auf der Sehne
+zwischen den beiden Punkten.</li>
+<li>ein Hoch-/Tiefpunkt: eine Parabel mit dem Scheitel dort,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo>=</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>S</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>F</mi></msub><mo>−</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>S</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><msub><mi>s</mi><mi>S</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\bar z = \bar z_S + (\bar z_F - \bar z_S)\,(s - s_S)^2/d^2</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+= Scheitelpunkt,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+= freier Punkt),</li>
+<li>beide frei: eine Gerade.</li>
+</ul>
+<p>So hat das Spannglied über alle Stäbe eine stetige Tangente, auch
+dort, wo zwei Stäbe aneinanderstoßen. Beim Rechnen bekommt jeder Stab
+sein Stück. Die Punkte, Wendepunkte und Enden der Übertragungslängen
+sind zusätzliche Teilungspunkte, damit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar z(x)</annotation></semantics></math>
+in jedem Teilelement ein Polynom 2. Grades ist.</p>
+<p><strong>Spannstahl.</strong> Die Fläche
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>p</mi></msub><annotation encoding="application/x-tex">A_p</annotation></semantics></math>
+und das Material kommen aus einem Bewehrungssatz der Art
+<strong>Spannstahl</strong>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>p</mi></msub><annotation encoding="application/x-tex">A_p</annotation></semantics></math>
+ist die Summe seiner Zeilen,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>p</mi></msub><annotation encoding="application/x-tex">E_p</annotation></semantics></math>
+und die Sorte (Kennwerte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>p</mi><mn>0</mn><mo>,</mo><mn>1</mn><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">f_{p0,1k}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">f_{pk}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mrow><mi>u</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">\varepsilon_{uk}</annotation></semantics></math>)
+stehen im Satz. Das Spannglied ist im Querschnitt eine Lage wie eine
+Bewehrungslage: eine Punktfläche
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>p</mi></msub><annotation encoding="application/x-tex">A_p</annotation></semantics></math>
+in der Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar z(x)</annotation></semantics></math>,
+an der der Beton abgezogen wird (Nettoquerschnitt). Es wirkt mit seiner
+Steifigkeit in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">EA</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>S</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">ES_y</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">EI_y</annotation></semantics></math>
+mit. Zur ideellen Bezugsachse zählt es nicht, damit die Systemlinie
+nicht vom Spannglied abhängt.</p>
+<p><strong>Vorspannung als Vordehnung.</strong> Die Vorspannung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+ist eine Elementlast <strong>Vorspannung</strong> im Lastfall. Sie gilt
+für alle Spannglieder im Stab oder für ein gewähltes. Beim sofortigen
+Verbund (Spannbett) wird der Spannstahl gespannt, der Beton betoniert,
+und beim Lösen verkürzen sich Beton und Spannstahl gemeinsam. Das
+beschreibt eine Vordehnung des Spannstahls</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mfrac><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><msub><mi>E</mi><mi>p</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\varepsilon_{p0} = \frac{\sigma_{p0}}{E_p} .
+</annotation></semantics></math></p>
+<p>Die mechanische Dehnung der Spannstahllage ist dann
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>+</mo><msub><mi>z</mi><mi>p</mi></msub><mo>⋅</mo><mi>κ</mi><mo>+</mo><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\varepsilon_{ref} + z_p\cdot\kappa + \varepsilon_{p0}</annotation></semantics></math>,
+die des Betons bleibt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>+</mo><mi>z</mi><mo>⋅</mo><mi>κ</mi></mrow><annotation encoding="application/x-tex">\varepsilon_{ref} + z\cdot\kappa</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+ab Bezugsachse, nach unten positiv). Über die Übertragungslänge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>p</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{pt}</annotation></semantics></math>
+am Anfang und Ende des Spannglieds steigt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\varepsilon_{p0}</annotation></semantics></math>
+linear von null auf den vollen Wert. Das ist derselbe Weg wie bei der
+Temperatur: Der Lastvektor ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>k</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mrow><mi>u</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>⋅</mo><msub><mi>N</mi><mi>V</mi></msub><mo>+</mo><msub><mi>b</mi><mrow><mi>κ</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>⋅</mo><msub><mi>M</mi><mi>V</mi></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+f_k = \int_0^L \big( b_{u,k}\cdot N_V + b_{\kappa,k}\cdot M_V \big)\,dx ,
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>V</mi></msub><annotation encoding="application/x-tex">N_V</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>V</mi></msub><annotation encoding="application/x-tex">M_V</annotation></semantics></math>
+sind die Schnittgrößen, die der Querschnitt bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>=</mo><mi>κ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon_{ref} = \kappa = 0</annotation></semantics></math>
+mit der Vordehnung liefert, mit umgekehrtem Vorzeichen. Für eine Lage
+allein ist das
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>V</mi></msub><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><msub><mi>A</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>P</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">N_V = E_p A_p\,\varepsilon_{p0} = P_0</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>V</mi></msub><mo>=</mo><msub><mi>P</mi><mn>0</mn></msub><mo>⋅</mo><msub><mi>z</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">M_V = P_0\cdot z_p</annotation></semantics></math>.
+In einer Kombination wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\varepsilon_{p0}</annotation></semantics></math>
+mit dem Faktor des Lastfalls multipliziert (z. B.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>9</mn><mo>⋅</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">0{,}9\cdot P</annotation></semantics></math>).
+Bei nichtlinearem Material steckt die Vordehnung in der Spannung des
+Spannstahls, der bilinear bis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>p</mi><mn>0</mn><mo>,</mo><mn>1</mn><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">f_{p0,1k}</annotation></semantics></math>
+und dann bis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">f_{pk}</annotation></semantics></math>
+bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mrow><mi>u</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">\varepsilon_{uk}</annotation></semantics></math>
+läuft (ohne Zugversteifung).</p>
+<p><strong>Was die Schnittgrößen bedeuten.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+sind die Schnittgrößen des <strong>Gesamtquerschnitts</strong> aus
+Beton, Betonstahl und Spannstahl. Die Vorspannung ist eine innere Kraft:
+Im statisch bestimmten Träger sind
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>M</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N = M = 0</annotation></semantics></math>,
+der Träger verkürzt sich und hebt sich, Beton und Spannstahl stehen
+unter Eigenspannungen. Du siehst sie in den Schichtspannungen (Zeile
+„Spannglied …“). Im statisch unbestimmten System entstehen aus der
+behinderten Verformung Zwangschnittgrößen, das sind die bekannten
+statisch unbestimmten Anteile
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>p</mi><mo>,</mo><mi>i</mi><mi>n</mi><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">M_{p,ind}</annotation></semantics></math>
+der Vorspannung. Nach Th. II. O. (Art A) erzeugt die innere Vorspannung
+deshalb auch keine Druckkraft, die knicken könnte, so wie es sein
+soll.</p>
+<p><strong>Beispiel.</strong> Rechteck
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>c</mi></msub><mo>=</mo><mn>33</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E_c = 33\,000</annotation></semantics></math>
+MN/m², ein gerades Spannglied mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_p = 10</annotation></semantics></math>
+cm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>p</mi></msub><mo>=</mo><mn>195</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E_p = 195\,000</annotation></semantics></math>
+MN/m² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1000</annotation></semantics></math>
+MN/m²
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">P_0 = 1</annotation></semantics></math>
+MN),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">e = 20</annotation></semantics></math>
+cm unter der Schwerachse, Einfeldträger
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><mo>−</mo><msub><mi>E</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">k = E_p - E_c</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi><mo>=</mo><msub><mi>E</mi><mi>c</mi></msub><mo>⋅</mo><msub><mi>A</mi><mi>c</mi></msub><mo>+</mo><mi>k</mi><mo>⋅</mo><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><mn>6102</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> MN</mtext></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><msub><mi>S</mi><mi>y</mi></msub><mo>=</mo><mi>k</mi><mo>⋅</mo><msub><mi>A</mi><mi>p</mi></msub><mo>⋅</mo><mi>e</mi><mo>=</mo><mn>32</mn><mo>,</mo><mn>4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> MNm</mtext></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+EA = E_c\cdot A_c + k\cdot A_p = 6102 \text{ MN}, \qquad ES_y = k\cdot A_p\cdot e = 32{,}4 \text{ MNm},
+</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><msub><mi>E</mi><mi>c</mi></msub><mo>⋅</mo><msub><mi>I</mi><mi>c</mi></msub><mo>+</mo><mi>k</mi><mo>⋅</mo><msub><mi>A</mi><mi>p</mi></msub><mo>⋅</mo><msup><mi>e</mi><mn>2</mn></msup><mo>=</mo><mn>184</mn><mo>,</mo><mn>68</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> MNm</mtext></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+EI_y = E_c\cdot I_c + k\cdot A_p\cdot e^2 = 184{,}68 \text{ MNm}^2 .
+</annotation></semantics></math></p>
+<p>Aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi><mo>⋅</mo><msub><mi>ε</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>+</mo><mi>E</mi><msub><mi>S</mi><mi>y</mi></msub><mo>⋅</mo><mi>κ</mi><mo>=</mo><mi>−</mi><msub><mi>P</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">EA\cdot\varepsilon_{ref} + ES_y\cdot\kappa = -P_0</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>S</mi><mi>y</mi></msub><mo>⋅</mo><msub><mi>ε</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>+</mo><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>⋅</mo><mi>κ</mi><mo>=</mo><mi>−</mi><msub><mi>P</mi><mn>0</mn></msub><mo>⋅</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">ES_y\cdot\varepsilon_{ref} + EI_y\cdot\kappa = -P_0\cdot e</annotation></semantics></math>
+folgen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>158</mn></mrow><annotation encoding="application/x-tex">\varepsilon_{ref} = -0{,}158</annotation></semantics></math>
+‰ und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>055</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\kappa = -1{,}055\cdot 10^{-3}</annotation></semantics></math>
+1/m. Damit hebt sich der Träger in der Mitte um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>8</mn><mo>=</mo><mn>13</mn><mo>,</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">\kappa\cdot L^2/8 = 13{,}19</annotation></semantics></math>
+mm, die Randspannungen sind
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>5</mn><mo>,</mo><mn>22</mn></mrow><annotation encoding="application/x-tex">+5{,}22</annotation></semantics></math>
+(oben) und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>15</mn><mo>,</mo><mn>67</mn></mrow><annotation encoding="application/x-tex">-15{,}67</annotation></semantics></math>
+MN/m² (unten), und im Spannstahl bleiben
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>+</mo><msub><mi>E</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>ε</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>+</mo><mi>e</mi><mo>⋅</mo><mi>κ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>927</mn><mo>,</mo><mn>98</mn></mrow><annotation encoding="application/x-tex">\sigma_p = \sigma_{p0} + E_p\,(\varepsilon_{ref} + e\cdot\kappa) = 927{,}98</annotation></semantics></math>
+MN/m² (Test t59a).</p>
+<p><strong>Spannschloss.</strong> Ein Spannschloss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\delta_s</annotation></semantics></math>
+verkürzt den Stab spannungsfrei um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\delta_s</annotation></semantics></math>.
+Beim Schichtenstab ist es eine zusätzliche mechanische Dehnung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>s</mi></msub><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">\delta_s/L</annotation></semantics></math>
+aller Fasern (Beton, Betonstahl und Spannstahl), gleichmäßig über den
+elastischen Teil verteilt. Im beidseitig festgehaltenen Stab ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>E</mi><mi>A</mi><mo>⋅</mo><msub><mi>δ</mi><mi>s</mi></msub><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">N = EA\cdot\delta_s/L</annotation></semantics></math>
+(Test t59d).</p>
+<p><strong>Zum Üben.</strong> Das Tutorial Vorspannung rechnet drei
+Beispiele mit dem Biegestab d2beam von Hand nach: ein gerades Spannglied
+mit Übertragungslänge, ein parabelförmiges Spannglied mit Lastausgleich
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>8</mn><mspace width="0.167em"></mspace><msub><mi>P</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mi>f</mi><mi>/</mi><msup><mi>L</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">u = 8\,P_0\,f/L^2</annotation></semantics></math>)
+und einen Zweifeldträger mit dem Zwangmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><msub><mi>P</mi><mn>0</mn></msub><mo>⋅</mo><msub><mi>e</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">1{,}5\cdot P_0\cdot e_p</annotation></semantics></math>
+über der Mittelstütze.</p>
+<p><strong>Was es noch nicht gibt.</strong> Nachträglicher Verbund
+(Spannen gegen den erhärteten Beton, Reibung), Spannglieder ohne
+Verbund, Verluste aus Kriechen, Schwinden und Relaxation (pauschal über
+den Faktor in der Kombination) und der Zuggurt um das Spannglied.</p>
+<h2 data-number="20.12" id="biegestab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte"><span class="header-section-number">20.12</span> Biegestab mit Bewehrung und
+Spannglied (ideelle Querschnittswerte)</h2>
+<p>Bewehrungssätze und Spannglieder gibt es auch für den
+<strong>Biegestab d2beam</strong> mit einem linear-elastischen
+Querschnitt (Rechteck, Plattenbalken oder allgemein mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>,
+Schwerpunktabstand
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>s</mi><mi>o</mi></mrow></msub><annotation encoding="application/x-tex">z_{so}</annotation></semantics></math>
+von der Oberkante, Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+und E-Modul
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>).
+Die Bewehrung legst du im Dialog Stab-Eigenschaften wie beim
+Schichtenstab auf den Stab, das Spannglied über <strong>Selektierte
+Stäbe editieren → Spannglied anlegen</strong>. Der Stab rechnet dann
+linear mit <strong>ideellen Querschnittswerten</strong>.</p>
+<p><strong>Ideelle Werte.</strong> Jede Bewehrungslage ist eine
+Punktfläche
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>s</mi></msub><annotation encoding="application/x-tex">A_s</annotation></semantics></math>
+in der Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><annotation encoding="application/x-tex">\bar z_s</annotation></semantics></math>
+(ab Oberkante) mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><msub><mi>E</mi><mi>s</mi></msub><mi>/</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">n = E_s/E</annotation></semantics></math>,
+das Spannglied eine Punktfläche
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>p</mi></msub><annotation encoding="application/x-tex">A_p</annotation></semantics></math>
+in der Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar z_p(x)</annotation></semantics></math>
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>p</mi></msub><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><mi>/</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">n_p = E_p/E</annotation></semantics></math>.
+Weil der Beton an der Stelle der Lage schon in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>
+steckt, zählt jede Lage mit dem Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n - 1</annotation></semantics></math>.
+Die ideelle Schwerachse kommt aus Beton und Betonstahl,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mi>A</mi><mo>⋅</mo><msub><mi>z</mi><mrow><mi>s</mi><mi>o</mi></mrow></msub><mo>+</mo><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub></mrow><mrow><mi>A</mi><mo>+</mo><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>s</mi></msub></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\bar z_i = \frac{A\cdot z_{so} + \sum (n - 1)\,A_s\,\bar z_s}{A + \sum (n - 1)\,A_s} ,
+</annotation></semantics></math></p>
+<p>und die Systemlinie liegt dort. Dass sie etwas unter dem
+Betonschwerpunkt liegt, wird nicht als Exzentrizität angesetzt (übliche
+Näherung). Das Spannglied läuft im Stab schräg oder gekrümmt; es zählt
+wie beim Schichtenstab nicht zur Schwerachse, aber zur Steifigkeit:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mi>A</mi><mo>+</mo><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>s</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>p</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>p</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+A_i = A + \sum (n - 1)\,A_s + (n_p - 1)\,A_p ,
+</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mi>I</mi><mo>+</mo><mi>A</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>s</mi><mi>o</mi></mrow></msub><mo>−</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><mo>−</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>p</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>p</mi></msub><mo>⋅</mo><mover><msup><mi>e</mi><mn>2</mn></msup><mo accent="true">¯</mo></mover><mo>,</mo></mrow><annotation encoding="application/x-tex">
+I_i = I + A\,(z_{so} - \bar z_i)^2 + \sum (n - 1)\,A_s\,(\bar z_s - \bar z_i)^2 + (n_p - 1)\,A_p\cdot
+\overline{e^2} ,
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">e(x) = \bar z_p(x) - \bar z_i</annotation></semantics></math>
+ist der Abstand des Spannglieds von der Systemlinie (nach unten positiv)
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><msup><mi>e</mi><mn>2</mn></msup><mo accent="true">¯</mo></mover><annotation encoding="application/x-tex">\overline{e^2}</annotation></semantics></math>
+sein quadratisches Mittel über das Teilelement. Der Biegestab hat je
+Teilelement konstante Werte. Die Kopplung von Normalkraft und Biegung,
+die ein Spannglied außerhalb der Achse eigentlich bringt
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>S</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">ES_y</annotation></semantics></math>),
+fehlt hier; der Schichtenstab hat sie. Eigengewicht und Masse kommen
+weiter aus der Bruttofläche
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>.</p>
+<p><strong>Vorspannung.</strong> Die Elementlast Vorspannung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+wirkt wie beim Schichtenstab als Vordehnung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mi>/</mi><msub><mi>E</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\varepsilon_{p0} = \sigma_{p0}/E_p</annotation></semantics></math>
+des Spannstahls (sofortiger Verbund). Im Querschnitt sind das die
+Schnittgrößen</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>V</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>P</mi><mn>0</mn></msub><mo>⋅</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><mi>V</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>P</mi><mn>0</mn></msub><mo>⋅</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>⋅</mo><msub><mi>A</mi><mi>p</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+N_V(x) = P_0\cdot a(x), \qquad M_V(x) = P_0\cdot a(x)\cdot e(x), \qquad P_0 = \sigma_{p0}\cdot A_p ,
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a(x)</annotation></semantics></math>
+ist der Anteil der Vorspannung (über die Übertragungslänge linear von 0
+auf 1). Die Schnittgrößen des Gesamtquerschnitts sind
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><mi>ε</mi><mo>+</mo><msub><mi>N</mi><mi>V</mi></msub></mrow><annotation encoding="application/x-tex">N = EA_i\,\varepsilon + N_V</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><mi>κ</mi><mo>+</mo><msub><mi>M</mi><mi>V</mi></msub></mrow><annotation encoding="application/x-tex">M = EI_i\,\kappa + M_V</annotation></semantics></math>.
+Im Teilelement ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">e(x)</annotation></semantics></math>
+eine Parabel und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a(x)</annotation></semantics></math>
+linear,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>V</mi></msub><annotation encoding="application/x-tex">M_V</annotation></semantics></math>
+also ein Polynom 3. Grades. d2beam rechnet den beidseitig eingespannten
+Timoshenko-Stab damit geschlossen: Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mover><mi>N</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">N = \bar N</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mover><mi>V</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">V = \bar V</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><msub><mover><mi>M</mi><mo accent="true">‾</mo></mover><mn>0</mn></msub><mo>+</mo><mover><mi>V</mi><mo accent="true">‾</mo></mover><mi>x</mi></mrow><annotation encoding="application/x-tex">M = \bar M_0 + \bar V x</annotation></semantics></math>
+und</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mfrac><mrow><mi>N</mi><mo>−</mo><msub><mi>N</mi><mi>V</mi></msub></mrow><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>β</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>κ</mi><mo>=</mo><mfrac><mrow><mi>M</mi><mo>−</mo><msub><mi>M</mi><mi>V</mi></msub></mrow><mrow><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>w</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>−</mi><mi>β</mi><mo>+</mo><mfrac><mi>V</mi><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\varepsilon = \frac{N - N_V}{EA_i}, \qquad \beta\text{&#39;} = \kappa = \frac{M - M_V}{EI_i}, \qquad
+w\text{&#39;} = -\beta + \frac{V}{GA_s}
+</annotation></semantics></math></p>
+<p>(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
+Verdrehung des Querschnitts) folgen aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>β</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u(L) = \beta(L) = w(L) = 0</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>N</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>L</mi></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><msub><mi>N</mi><mi>V</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>V</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mrow><mn>12</mn><mspace width="0.167em"></mspace><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>I</mi><mn>1</mn></msub><mo>−</mo><msub><mi>I</mi><mn>0</mn></msub><mi>L</mi><mi>/</mi><mn>2</mn><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><mrow><msup><mi>L</mi><mn>3</mn></msup><mo>+</mo><mn>12</mn><mspace width="0.167em"></mspace><mi>η</mi><mi>L</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>M</mi><mo accent="true">‾</mo></mover><mn>0</mn></msub><mo>=</mo><mfrac><msub><mi>I</mi><mn>0</mn></msub><mi>L</mi></mfrac><mo>−</mo><mfrac><mrow><mover><mi>V</mi><mo accent="true">‾</mo></mover><mi>L</mi></mrow><mn>2</mn></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\bar N = \frac{1}{L}\int_0^L N_V\,dx, \qquad
+\bar V = \frac{12\,\big(I_1 - I_0 L/2\big)}{L^3 + 12\,\eta L}, \qquad \bar M_0 = \frac{I_0}{L} - \frac{\bar V L}{2},
+</annotation></semantics></math></p>
+<p>mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>0</mn></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><msub><mi>M</mi><mi>V</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">I_0 = \int_0^L M_V\,dx</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mi>x</mi><mspace width="0.167em"></mspace><msub><mi>M</mi><mi>V</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">I_1 = \int_0^L x\,M_V\,dx</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub><mi>/</mi><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\eta = EI_i/GA_s</annotation></semantics></math>.
+Diese Einspannkräfte sind der Lastvektor; die Verformungen im Stab sind
+die Formfunktionen plus die Verformung des eingespannten Stabes. Weil
+die Vorspannung keine äußere Last ist, sind die Schnittgrößen linear
+über den Stab (keine Umlenkkräfte im Gesamtquerschnitt): im statisch
+bestimmten Träger
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>M</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N = M = 0</annotation></semantics></math>,
+im unbestimmten System die Zwangschnittgrößen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>p</mi><mo>,</mo><mi>i</mi><mi>n</mi><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">M_{p,ind}</annotation></semantics></math>.
+Das gilt nach Th. I. O.; nach Th. II. O. weist d2beam die Vorspannung
+über ein Spannglied beim Biegestab ab (dafür ist der Schichtenstab da).
+Ohne Spannglied im Stab bleibt die Vorspannung beim Biegestab zentrisch,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>V</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>V</mi></msub><mo>⋅</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">N_V = \sigma_V\cdot A</annotation></semantics></math>,
+wie bisher.</p>
+<p><strong>Spannungen.</strong> Die Tabelle „Schichtspannungen“ zeigt
+für den Biegestab mit Bewehrung die Spannungen an Anfang, Mitte und Ende
+jedes Teilelements:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>N</mi><mo>−</mo><msub><mi>N</mi><mi>V</mi></msub></mrow><msub><mi>A</mi><mi>i</mi></msub></mfrac><mo>+</mo><mfrac><mrow><mi>M</mi><mo>−</mo><msub><mi>M</mi><mi>V</mi></msub></mrow><msub><mi>I</mi><mi>i</mi></msub></mfrac><mspace width="0.167em"></mspace><mi>e</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mi>s</mi></msub><mo>=</mo><mi>n</mi><mo>⋅</mo><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>n</mi><mi>p</mi></msub><mo>⋅</mo><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>p</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>⋅</mo><mi>a</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\sigma_c(e) = \frac{N - N_V}{A_i} + \frac{M - M_V}{I_i}\,e, \qquad \sigma_s = n\cdot\sigma_c(e_s), \qquad
+\sigma_p = n_p\cdot\sigma_c(e_p) + \sigma_{p0}\cdot a ,
+</annotation></semantics></math></p>
+<p>Beton an Ober- und Unterkante
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>−</mi><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">e = -\bar z_i</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>h</mi><mo>−</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">e = h - \bar z_i</annotation></semantics></math>).
+Eine Temperatur linear über die Höhe macht mit gleichem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>T</mi></msub><annotation encoding="application/x-tex">\alpha_T</annotation></semantics></math>
+für Beton und Stahl keine Eigenspannungen, sie steckt schon in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.</p>
+<p><strong>Beispiel.</strong> Rechteck
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>33</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 33\,000</annotation></semantics></math>
+MN/m², unten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_s = 10</annotation></semantics></math>
+cm² bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><mo>=</mo><mn>55</mn></mrow><annotation encoding="application/x-tex">\bar z_s = 55</annotation></semantics></math>
+cm
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>s</mi></msub><mo>=</mo><mn>200</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E_s = 200\,000</annotation></semantics></math>),
+gerades Spannglied
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_p = 10</annotation></semantics></math>
+cm² bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>p</mi></msub><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">\bar z_p = 50</annotation></semantics></math>
+cm
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>p</mi></msub><mo>=</mo><mn>195</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E_p = 195\,000</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1000</annotation></semantics></math>
+MN/m²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">P_0 = 1</annotation></semantics></math>
+MN), Einfeldträger
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>=</mo><mn>5</mn><mo>,</mo><mn>061</mn></mrow><annotation encoding="application/x-tex">n - 1 = 5{,}061</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>p</mi></msub><mo>−</mo><mn>1</mn><mo>=</mo><mn>4</mn><mo>,</mo><mn>909</mn></mrow><annotation encoding="application/x-tex">n_p - 1 = 4{,}909</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>=</mo><mn>30</mn><mo>,</mo><mn>68</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> cm</mtext></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>1900</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow><mn>2</mn></msup><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>005891</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow><mn>4</mn></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>e</mi><mo>=</mo><mn>19</mn><mo>,</mo><mn>32</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> cm</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\bar z_i = 30{,}68 \text{ cm}, \quad A_i = 0{,}1900 \text{ m}^2, \quad I_i = 0{,}005891 \text{ m}^4, \quad
+e = 19{,}32 \text{ cm} .
+</annotation></semantics></math></p>
+<p>Statisch bestimmt ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>M</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N = M = 0</annotation></semantics></math>,
+also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mi>−</mi><msub><mi>P</mi><mn>0</mn></msub><mi>e</mi><mi>/</mi><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>994</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\kappa = -P_0 e/EI_i = -0{,}994\cdot 10^{-3}</annotation></semantics></math>
+1/m: der Träger hebt sich in der Mitte um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>8</mn><mo>=</mo><mn>12</mn><mo>,</mo><mn>42</mn></mrow><annotation encoding="application/x-tex">\kappa L^2/8 = 12{,}42</annotation></semantics></math>
+mm und verkürzt sich um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mi>L</mi><mi>/</mi><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">P_0 L/EA_i = 1{,}60</annotation></semantics></math>
+mm. Die Spannungen sind
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>4</mn><mo>,</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">+4{,}80</annotation></semantics></math>
+(oben) und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>14</mn><mo>,</mo><mn>88</mn></mrow><annotation encoding="application/x-tex">-14{,}88</annotation></semantics></math>
+MN/m² (unten), im Betonstahl
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>80</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-80{,}2</annotation></semantics></math>
+und im Spannstahl
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>931</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">931{,}5</annotation></semantics></math>
+MN/m² (Test t60a). Der Schichtenstab gibt für dasselbe Spannglied ohne
+Betonstahl
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>,</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">13{,}19</annotation></semantics></math>
+mm (Test t59a).</p>
+<h2 data-number="20.13" id="tabelle-spannglieder"><span class="header-section-number">20.13</span> Tabelle Spannglieder</h2>
+<p>Für jeden Lastfall und jede Kombination zeigt die Ausgabe (und das
+PDF) nach den Schichtspannungen je Spannglied eine Tabelle entlang des
+Spannglieds, beim Schichtenstab wie beim Biegestab d2beam. Die Zeilen
+liegen an Anfang, Mitte und Ende jedes Teilelements, nach der Lauflänge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+geordnet; am Stoß zweier Elemente steht nur eine Zeile, wenn beide
+Seiten dieselben Werte haben (ein Sprung bleibt sichtbar). Die
+Spalten:</p>
+<ul>
+<li>Element und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>:
+Teilelement und Stelle im elastischen Teil des Elements [m],</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>:
+Lauflänge ab dem Anfang der Geraden des Spannglieds [m] (Projektion der
+Stelle auf die Gerade),</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>z</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar z</annotation></semantics></math>:
+Höhe der Spanngliedachse ab Oberkante [cm],</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>:
+eingeprägte Vorspannung mit dem Anteil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a(s)</annotation></semantics></math>
+aus der Übertragungslänge, also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>⋅</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">\sigma_{p0}\cdot a</annotation></semantics></math>;
+in einer Kombination mit dem Faktor des Lastfalls,</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>p</mi></msub><mo>−</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>⋅</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">\Delta\sigma_p = \sigma_p - \sigma_{p0}\cdot a</annotation></semantics></math>:
+Spannungsänderung aus dem Verbund, also aus der elastischen Verkürzung
+des Betons unter der Vorspannung und aus den übrigen Lasten des
+Lastfalls,</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>:
+Spannung im Spannstahl [N/mm²], Zug positiv,</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><msub><mi>σ</mi><mi>p</mi></msub><mo>⋅</mo><msub><mi>A</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">P = \sigma_p\cdot A_p</annotation></semantics></math>:
+Kraft im Spannglied [kN]; mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+in N/mm² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>p</mi></msub><annotation encoding="application/x-tex">A_p</annotation></semantics></math>
+in cm² ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><msub><mi>σ</mi><mi>p</mi></msub><mo>⋅</mo><msub><mi>A</mi><mi>p</mi></msub><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">P = \sigma_p\cdot A_p / 10</annotation></semantics></math>.</li>
+</ul>
+<p>Beim Biegestab d2beam (ideelle Querschnittswerte) ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>n</mi><mi>p</mi></msub><mo>⋅</mo><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>p</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>⋅</mo><mi>a</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>N</mi><mo>−</mo><msub><mi>N</mi><mi>V</mi></msub></mrow><msub><mi>A</mi><mi>i</mi></msub></mfrac><mo>+</mo><mfrac><mrow><mi>M</mi><mo>−</mo><msub><mi>M</mi><mi>V</mi></msub></mrow><msub><mi>I</mi><mi>i</mi></msub></mfrac><mspace width="0.167em"></mspace><mi>e</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>n</mi><mi>p</mi></msub><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><mi>/</mi><mi>E</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\sigma_p = n_p\cdot\sigma_c(e_p) + \sigma_{p0}\cdot a, \qquad
+\sigma_c(e) = \frac{N - N_V}{A_i} + \frac{M - M_V}{I_i}\,e, \qquad n_p = E_p / E ,
+</annotation></semantics></math></p>
+<p>mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+den Schnittgrößen des Gesamtquerschnitts,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>V</mi></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><msub><mi>A</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mi>a</mi></mrow><annotation encoding="application/x-tex">N_V = \sigma_{p0} A_p\,a</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>V</mi></msub><mo>=</mo><msub><mi>N</mi><mi>V</mi></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">M_V = N_V\,e_p</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>p</mi></msub><annotation encoding="application/x-tex">e_p</annotation></semantics></math>
+dem Abstand des Spannglieds von der ideellen Schwerachse (nach unten
+positiv). Beim Schichtenstab ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>ε</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>p</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mspace width="0.167em"></mspace><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma_p = E_p\,(\varepsilon(e_p) + \varepsilon_{p0}\,a)</annotation></semantics></math>
+mit der Dehnung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
+des Querschnitts an der Stelle des Spannglieds und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mi>/</mi><msub><mi>E</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\varepsilon_{p0} = \sigma_{p0}/E_p</annotation></semantics></math>
+(bei „Materialeigenschaften nichtlinear“ mit dem Spannstahlgesetz).</p>
+<p><strong>Beispiel.</strong> Das gerade Spannglied aus dem Beispiel
+oben
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_p = 10</annotation></semantics></math>
+cm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1000</annotation></semantics></math>
+N/mm², Einfeldträger
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m, Biegestab d2beam), jetzt mit der Übertragungslänge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mrow><mi>p</mi><mi>t</mi></mrow></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">l_{pt} = 2</annotation></semantics></math>
+m an beiden Enden: bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s = 1</annotation></semantics></math>
+m ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">a = 0{,}5</annotation></semantics></math>,
+also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>⋅</mo><mi>a</mi><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0}\cdot a = 500</annotation></semantics></math>
+N/mm². Statisch bestimmt ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>M</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N = M = 0</annotation></semantics></math>,
+damit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>p</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>1900</mn><mo>+</mo><mn>0</mn><mo>,</mo><msup><mn>1932</mn><mn>2</mn></msup><mi>/</mi><mn>0</mn><mo>,</mo><mn>005891</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma_c(e_p) = -0{,}5\cdot(1/0{,}1900 + 0{,}1932^2/0{,}005891)</annotation></semantics></math>
+MN/m²
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>−</mi><mn>5</mn><mo>,</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">= -5{,}80</annotation></semantics></math>
+N/mm² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>n</mi><mi>p</mi></msub><mo>⋅</mo><msub><mi>σ</mi><mi>c</mi></msub><mo>=</mo><mn>5</mn><mo>,</mo><mn>909</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>5</mn><mo>,</mo><mn>80</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>34</mn><mo>,</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">\Delta\sigma_p = n_p\cdot\sigma_c = 5{,}909\cdot(-5{,}80) = -34{,}27</annotation></semantics></math>
+N/mm²:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><mn>465</mn><mo>,</mo><mn>73</mn></mrow><annotation encoding="application/x-tex">\sigma_p = 465{,}73</annotation></semantics></math>
+N/mm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>465</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">P = 465{,}7</annotation></semantics></math>
+kN. Ab
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s = 2</annotation></semantics></math>
+m ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><mn>931</mn><mo>,</mo><mn>47</mn></mrow><annotation encoding="application/x-tex">\sigma_p = 931{,}47</annotation></semantics></math>
+N/mm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>931</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">P = 931{,}5</annotation></semantics></math>
+kN (Test t60e, auch im PDF).</p>
+<p><strong>Grafik.</strong> Im Tab Ergebnisse zeigt das Bedienfeld die
+Zeile „Spannglieder σ_p“, sobald ein Stab ein Spannglied hat.
+Eingeschaltet zeichnet die Grafik für den gewählten Lastfall bzw. die
+gewählte Kombination
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+als Fläche auf der Unterseite der Stäbe, senkrecht zur Stabachse, an 11
+Stellen je Teilelement, je Spannglied in einer eigenen Farbe.
+Gestrichelt dazu die eingeprägte Vorspannung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>⋅</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">\sigma_{p0}\cdot a</annotation></semantics></math>
+(mit der Übertragungslänge); der Abstand der beiden Linien ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>p</mi></msub><mo>−</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>⋅</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">\Delta\sigma_p = \sigma_p - \sigma_{p0}\cdot a</annotation></semantics></math>
+aus dem Verbund. Das größte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+jedes Spannglieds ist mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><msub><mi>σ</mi><mi>p</mi></msub><mo>⋅</mo><msub><mi>A</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">P = \sigma_p\cdot A_p</annotation></semantics></math>
+beschriftet, mit der Maus erscheinen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+an jeder Stelle. Im Beispiel steigt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+auf den ersten 2 m linear von 0 auf 931,47 N/mm², bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s = 1</annotation></semantics></math>
+m zeigt die Maus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><mn>465</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">\sigma_p = 465{,}7</annotation></semantics></math>
+N/mm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>465</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">P = 465{,}7</annotation></semantics></math>
+kN. Für „alle Kombinationen“ (Umhüllende) zeichnet die Grafik
+nichts.</p>
+<h2 data-number="20.14" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.14</span> Bettung, Kriechen und
 Grenzen</h2>
 <p><strong>Bettung und Schubbettung.</strong> Die Matrix der elastischen
 Bettung und der Schubbettung (Kapitel 10) läuft beim Schichtenstab über
@@ -8852,7 +9406,7 @@ auch über die Blasen:</p>
 Stabes.</p>
 <p><strong>Was es noch nicht gibt.</strong></p>
 <ul>
-<li>Vorspannung und Spannschloss,</li>
+<li>Vorspannung mit nachträglichem Verbund und ohne Verbund,</li>
 <li>Bauphasen sowie Kriechen und Schwinden,</li>
 <li>Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die
 Hauptspannungen sind nur eine Anzeige,</li>
