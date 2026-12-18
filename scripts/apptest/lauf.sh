@@ -10,7 +10,8 @@
 #   J=1 scripts/apptest/lauf.sh neu        # nacheinander (Standard: halbe Zahl der Prozessoren)
 #   python3 scripts/apptest/pruefen.py neu
 #
-# Je Instanz ein eigenes Profil (eigener localStorage) und nur ein Tab im Vordergrund, damit Timer nicht
+# Je Instanz ein eigenes, frisches Profil (eigener localStorage) in einem temporären Ordner außerhalb des Repos
+# (sonst überwacht VS Code zehntausende Cache-Dateien, ENOSPC), am Ende gelöscht. Nur ein Tab im Vordergrund, damit Timer nicht
 # gedrosselt werden. Der Runner wartet feste Zeiten; bei voller Last kann eine lange Rechnung die Wartezeit
 # überschreiten, dann J verkleinern.
 set -e
@@ -33,13 +34,14 @@ echo "$N Modelle, $J parallel"
 # --bypass-lock: läuft parallel zu einem eigenen „npm run dev“
 "$REPO/node_modules/.bin/vite" --port $VPORT --strictPort --bypass-lock > "$OUT/vite.log" 2>&1 &
 PIDS=($!)
+PROFILE=$(mktemp -d "${TMPDIR:-/tmp}/d2beam-apptest.XXXXXX")
 for ((i = 0; i < J; i++)); do
   google-chrome --headless=new --remote-debugging-port=$((9333 + i)) \
-    --user-data-dir="$HIER/ergebnisse/chrome-profil-$i" \
+    --user-data-dir="$PROFILE/chrome-profil-$i" \
     --no-first-run about:blank > "$OUT/chrome-$i.log" 2>&1 &
   PIDS+=($!)
 done
-aufraeumen() { kill "${PIDS[@]}" 2>/dev/null || true; wait 2>/dev/null || true; }
+aufraeumen() { kill "${PIDS[@]}" 2>/dev/null || true; wait 2>/dev/null || true; rm -rf "$PROFILE"; }
 trap aufraeumen EXIT
 for t in $(seq 1 30); do
   bereit=1
