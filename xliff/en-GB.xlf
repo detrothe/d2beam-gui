@@ -6927,6 +6927,34 @@ The file is saved in the default download folder</target>
   <source>Ein Spannglied ist nur in Schichtenstäben und Biegestäben d2beam möglich, nicht in Fachwerkstäben.</source>
         <target>A tendon is only possible in layered members and d2beam beams, not in truss members.</target>
 </trans-unit>
+<trans-unit id="sc5d712799f9cc3e4">
+  <source>Spannglieder: σ_p und P = σ_p · A_p</source>
+  <target>Tendons: σ_p and P = σ_p · A_p</target>
+</trans-unit>
+<trans-unit id="s31286f53d529cdb1">
+  <source>x im Element, s = Lauflänge ab dem Anfang des Spannglieds, z̄ ab Oberkante; σ_p0 = eingeprägte Vorspannung (mit Übertragungslänge), Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten), Zug positiv</source>
+  <target>x within the element, s = length along the tendon from its start, z̄ from the top; σ_p0 = applied prestress (with transmission length), Δσ_p = σ_p − σ_p0 from bond (elastic shortening and loads), tension positive</target>
+</trans-unit>
+<trans-unit id="s93b14d0acba511ae">
+  <source>Stelle im Element</source>
+  <target>position within the element</target>
+</trans-unit>
+<trans-unit id="s31eb1d21b325b5ad">
+  <source>Lauflänge ab dem Anfang des Spannglieds</source>
+  <target>length along the tendon from its start</target>
+</trans-unit>
+<trans-unit id="s2c76274567f2b28b">
+  <source>eingeprägte Vorspannung mit dem Anteil aus der Übertragungslänge</source>
+  <target>applied prestress with the share from the transmission length</target>
+</trans-unit>
+<trans-unit id="s92d4b4dbd6ab98f3">
+  <source>aus dem Verbund: elastische Verkürzung und Lasten</source>
+  <target>from bond: elastic shortening and loads</target>
+</trans-unit>
+<trans-unit id="s6011653f8277df9f">
+  <source>P = σ_p · A_p, Zug positiv</source>
+  <target>P = σ_p · A_p, tension positive</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -5,7 +5,8 @@ import { verschiebung_bericht } from './stockwerk';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
 import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { zv_erg, zeitverlauf } from "./zeitverlauf";
-import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS } from "./ausgabe_schicht";
+import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
+  spann_tabellen, SPANN_TITEL, SPANN_HINWEIS, SPANN_KOPF, spann_untertitel, spann_zeile_text } from "./ausgabe_schicht";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -2046,7 +2047,34 @@ function pdf_schichtspannungen(lf_index: number, theorie2: boolean, yy: number, 
       yy = neueZeile(yy, fs, 1);
     }
   }
+  yy = pdf_spannglieder(lf_index, theorie2, yy, links, fs)
   return pdf_hauptspannungen(lf_index, theorie2, yy, links, fs)
+}
+
+//----------------------------------------------------------------------------------------------
+// Spannglieder: σ_p und P = σ_p · A_p entlang der Lauflänge, Tabellen wie in der Ausgabe (ausgabe_schicht.ts)
+function pdf_spannglieder(lf_index: number, theorie2: boolean, yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+  const tabellen = spann_tabellen(lf_index, ausgabe_gleichgewichtSG, theorie2)
+  if (tabellen.length === 0) return yy
+  yy = neueZeile(yy, fs, 1);
+  yy = testSeite(yy, fs, 1, 6);
+  doc.setFont("freesans_bold");
+  doc.text(SPANN_TITEL(), links, yy);
+  doc.setFont("freesans_normal");
+  yy = neueZeile(yy, fs, 1);
+  for (const t of tabellen) {
+    yy = pdf_tabelle('<b>' + spann_untertitel(t) + '</b>', SPANN_KOPF(), t.zeilen.map(spann_zeile_text), yy, links, fs,
+      t.zeilen.map(() => [false, false, false, false, false, false, true, false]));
+  }
+  doc.setFontSize(fs - 1);
+  for (const zeile of doc.splitTextToSize(SPANN_HINWEIS(), 180)) {
+    yy = testSeite(yy, fs, 1, 1);
+    doc.text(zeile, links, yy);
+    yy = neueZeile(yy, fs, 1);
+  }
+  doc.setFontSize(fs);
+  return yy
 }
 
 //----------------------------------------------------------------------------------------------

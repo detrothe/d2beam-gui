@@ -6927,6 +6927,34 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Ein Spannglied ist nur in Schichtenstäben und Biegestäben d2beam möglich, nicht in Fachwerkstäben.</source>
         <target>Un câble n’est possible que dans les barres multicouches et les barres fléchies d2beam, pas dans les barres de treillis.</target>
 </trans-unit>
+<trans-unit id="sc5d712799f9cc3e4">
+  <source>Spannglieder: σ_p und P = σ_p · A_p</source>
+  <target>Câbles de précontrainte : σ_p et P = σ_p · A_p</target>
+</trans-unit>
+<trans-unit id="s31286f53d529cdb1">
+  <source>x im Element, s = Lauflänge ab dem Anfang des Spannglieds, z̄ ab Oberkante; σ_p0 = eingeprägte Vorspannung (mit Übertragungslänge), Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten), Zug positiv</source>
+  <target>x dans l’élément, s = longueur depuis le début du câble, z̄ depuis la fibre supérieure ; σ_p0 = précontrainte appliquée (avec longueur de transmission), Δσ_p = σ_p − σ_p0 due à l’adhérence (raccourcissement élastique et charges), traction positive</target>
+</trans-unit>
+<trans-unit id="s93b14d0acba511ae">
+  <source>Stelle im Element</source>
+  <target>position dans l’élément</target>
+</trans-unit>
+<trans-unit id="s31eb1d21b325b5ad">
+  <source>Lauflänge ab dem Anfang des Spannglieds</source>
+  <target>longueur depuis le début du câble</target>
+</trans-unit>
+<trans-unit id="s2c76274567f2b28b">
+  <source>eingeprägte Vorspannung mit dem Anteil aus der Übertragungslänge</source>
+  <target>précontrainte appliquée avec la part due à la longueur de transmission</target>
+</trans-unit>
+<trans-unit id="s92d4b4dbd6ab98f3">
+  <source>aus dem Verbund: elastische Verkürzung und Lasten</source>
+  <target>due à l’adhérence : raccourcissement élastique et charges</target>
+</trans-unit>
+<trans-unit id="s6011653f8277df9f">
+  <source>P = σ_p · A_p, Zug positiv</source>
+  <target>P = σ_p · A_p, traction positive</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

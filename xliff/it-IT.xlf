@@ -6927,6 +6927,34 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Ein Spannglied ist nur in Schichtenstäben und Biegestäben d2beam möglich, nicht in Fachwerkstäben.</source>
         <target>Un cavo è possibile solo nelle aste a strati e nelle aste inflesse d2beam, non nelle aste reticolari.</target>
 </trans-unit>
+<trans-unit id="sc5d712799f9cc3e4">
+  <source>Spannglieder: σ_p und P = σ_p · A_p</source>
+  <target>Cavi di precompressione: σ_p e P = σ_p · A_p</target>
+</trans-unit>
+<trans-unit id="s31286f53d529cdb1">
+  <source>x im Element, s = Lauflänge ab dem Anfang des Spannglieds, z̄ ab Oberkante; σ_p0 = eingeprägte Vorspannung (mit Übertragungslänge), Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten), Zug positiv</source>
+  <target>x nell’elemento, s = lunghezza dall’inizio del cavo, z̄ dal lembo superiore; σ_p0 = precompressione impressa (con lunghezza di trasmissione), Δσ_p = σ_p − σ_p0 dovuta all’aderenza (accorciamento elastico e carichi), trazione positiva</target>
+</trans-unit>
+<trans-unit id="s93b14d0acba511ae">
+  <source>Stelle im Element</source>
+  <target>posizione nell’elemento</target>
+</trans-unit>
+<trans-unit id="s31eb1d21b325b5ad">
+  <source>Lauflänge ab dem Anfang des Spannglieds</source>
+  <target>lunghezza dall’inizio del cavo</target>
+</trans-unit>
+<trans-unit id="s2c76274567f2b28b">
+  <source>eingeprägte Vorspannung mit dem Anteil aus der Übertragungslänge</source>
+  <target>precompressione impressa con la quota dovuta alla lunghezza di trasmissione</target>
+</trans-unit>
+<trans-unit id="s92d4b4dbd6ab98f3">
+  <source>aus dem Verbund: elastische Verkürzung und Lasten</source>
+  <target>dovuta all’aderenza: accorciamento elastico e carichi</target>
+</trans-unit>
+<trans-unit id="s6011653f8277df9f">
+  <source>P = σ_p · A_p, Zug positiv</source>
+  <target>P = σ_p · A_p, trazione positiva</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

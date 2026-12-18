@@ -214,7 +214,7 @@ export class drDialogStabEigenschaften extends LitElement {
             <dr-tabelle id="id_bw_zuordnung" nzeilen="1" nspalten="6"
                columns=${JSON.stringify(['No', msg('Satz'), 'x<sub>a</sub> [m]', 'x<sub>e</sub> [m]', msg('ab'), msg('verankert a'), msg('verankert e')])}
                typs='["-", "auswahl", "number", "number", "auswahl", "checkbox", "checkbox"]'
-               colwidth='["2","7","4","4","6","3","3"]' allow_delete_row allow_insert_row
+               colwidth='["2","7","4","4","8","3","3"]' allow_delete_row allow_insert_row
                @input=${this._bw_geaendert} @zelle-geaendert=${this._bw_geaendert} @rows-changed=${this._bw_geaendert}></dr-tabelle>
             <p id="id_bw_fehler" style="color:#c0392b"></p>
             <p class="hinweis">${msg('x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Biegestab d2beam gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.')}</p>

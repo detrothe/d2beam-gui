@@ -70,9 +70,10 @@ Entwurf: `schichtenstab_entwurf.md`.
   Probe `nachrechnung/strang.ts`.
   V3.7.35: Stufe P1 umgesetzt (sofortiger Verbund und Spannschloss, linear und nichtlinear): Spannstahl als Art
   des Bewehrungssatzes, Spannglied als gespeicherter Strang mit Parabelzug, Vorspannung als Elementlast mit Auswahl
-  des Spannglieds, Tests t59a–i. Offen: P2 (nachträglicher Verbund), P3, P4, Tabelle „Spannglieder“, σ-Grenzen.
+  des Spannglieds, Tests t59a–i. Offen: P2 (nachträglicher Verbund), P3, P4, σ-Grenzen.
   V3.7.36: Bewehrungssätze und Spannglieder auch beim Biegestab d2beam (ideelle Querschnittswerte, `ideell.ts`,
   Vorspannung nur Th. I. O.), Tests t60a–h. Offen dort: Th. II. O. und Kriechen mit Spannglied.
+  V3.7.37: Tabelle „Spannglieder“ (σ_p0·a, Δσ_p, σ_p, P über die Lauflänge s) in Ausgabe und PDF.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.

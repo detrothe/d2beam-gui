@@ -18,6 +18,7 @@ HIER=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HIER/../.." && pwd)
 NAME=${1:-neu}
 MUSTER=${2:-'t*.d2beam'}
+VPORT=${VPORT:-5199}   # Port des vite-Servers (anderer Port, wenn 5199 schon belegt ist)
 J=${J:-$(( ($(nproc) + 1) / 2 ))}
 OUT=$HIER/ergebnisse/$NAME; mkdir -p "$OUT"
 cd "$REPO"
@@ -30,7 +31,7 @@ N=${#DATEIEN[@]}
 echo "$N Modelle, $J parallel"
 # vite direkt starten (nicht über npx), damit kill am Ende den Server selbst trifft;
 # --bypass-lock: läuft parallel zu einem eigenen „npm run dev“
-"$REPO/node_modules/.bin/vite" --port 5199 --strictPort --bypass-lock > "$OUT/vite.log" 2>&1 &
+"$REPO/node_modules/.bin/vite" --port $VPORT --strictPort --bypass-lock > "$OUT/vite.log" 2>&1 &
 PIDS=($!)
 for ((i = 0; i < J; i++)); do
   google-chrome --headless=new --remote-debugging-port=$((9333 + i)) \
@@ -42,7 +43,7 @@ aufraeumen() { kill "${PIDS[@]}" 2>/dev/null || true; wait 2>/dev/null || true; 
 trap aufraeumen EXIT
 for t in $(seq 1 30); do
   bereit=1
-  curl -s http://localhost:5199/ >/dev/null 2>&1 || bereit=0
+  curl -s http://localhost:$VPORT/ >/dev/null 2>&1 || bereit=0
   for ((i = 0; i < J; i++)); do
     curl -s http://127.0.0.1:$((9333 + i))/json/version >/dev/null 2>&1 || bereit=0
   done
@@ -50,13 +51,13 @@ for t in $(seq 1 30); do
   sleep 1
 done
 # vite einmal vorwärmen (Module transformieren), damit nicht alle Instanzen gleichzeitig darauf warten
-curl -s http://localhost:5199/src/pages/haupt.ts >/dev/null 2>&1 || true
+curl -s http://localhost:$VPORT/src/pages/haupt.ts >/dev/null 2>&1 || true
 # Modelle reihum verteilen (benachbarte Modelle sind oft ähnlich aufwendig)
 RUNNER=()
 for ((i = 0; i < J; i++)); do
   TEIL=()
   for ((k = i; k < N; k += J)); do TEIL+=("${DATEIEN[$k]}"); done
-  node "$HIER/runner.mjs" $((9333 + i)) "$OUT" "${TEIL[@]}" &
+  VPORT=$VPORT node "$HIER/runner.mjs" $((9333 + i)) "$OUT" "${TEIL[@]}" &
   RUNNER+=($!)
 done
 for p in "${RUNNER[@]}"; do wait "$p" || true; done

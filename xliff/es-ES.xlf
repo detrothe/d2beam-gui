@@ -6928,6 +6928,34 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Ein Spannglied ist nur in Schichtenstäben und Biegestäben d2beam möglich, nicht in Fachwerkstäben.</source>
         <target>Un tendón solo es posible en barras por capas y vigas d2beam, no en barras de celosía.</target>
 </trans-unit>
+<trans-unit id="sc5d712799f9cc3e4">
+  <source>Spannglieder: σ_p und P = σ_p · A_p</source>
+  <target>Tendones: σ_p y P = σ_p · A_p</target>
+</trans-unit>
+<trans-unit id="s31286f53d529cdb1">
+  <source>x im Element, s = Lauflänge ab dem Anfang des Spannglieds, z̄ ab Oberkante; σ_p0 = eingeprägte Vorspannung (mit Übertragungslänge), Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten), Zug positiv</source>
+  <target>x en el elemento, s = longitud desde el inicio del tendón, z̄ desde el borde superior; σ_p0 = pretensado aplicado (con longitud de transmisión), Δσ_p = σ_p − σ_p0 por adherencia (acortamiento elástico y cargas), tracción positiva</target>
+</trans-unit>
+<trans-unit id="s93b14d0acba511ae">
+  <source>Stelle im Element</source>
+  <target>posición en el elemento</target>
+</trans-unit>
+<trans-unit id="s31eb1d21b325b5ad">
+  <source>Lauflänge ab dem Anfang des Spannglieds</source>
+  <target>longitud desde el inicio del tendón</target>
+</trans-unit>
+<trans-unit id="s2c76274567f2b28b">
+  <source>eingeprägte Vorspannung mit dem Anteil aus der Übertragungslänge</source>
+  <target>pretensado aplicado con la fracción de la longitud de transmisión</target>
+</trans-unit>
+<trans-unit id="s92d4b4dbd6ab98f3">
+  <source>aus dem Verbund: elastische Verkürzung und Lasten</source>
+  <target>por adherencia: acortamiento elástico y cargas</target>
+</trans-unit>
+<trans-unit id="s6011653f8277df9f">
+  <source>P = σ_p · A_p, Zug positiv</source>
+  <target>P = σ_p · A_p, tracción positiva</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

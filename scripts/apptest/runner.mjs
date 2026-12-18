@@ -25,10 +25,10 @@ const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.se
 const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) return 'EXC: ' + JSON.stringify(r.result.exceptionDetails).slice(0, 500); return r.result?.result?.value; };
 await send('Page.enable'); await send('Runtime.enable');
 for (const f of files) {
-  await send('Page.navigate', { url: 'http://localhost:5199/' });
+  await send('Page.navigate', { url: `http://localhost:${process.env.VPORT ?? 5199}/` });
   await sleep(3000);
   await ev('Storage.prototype.setItem = function () {}; localStorage.clear(); true');
-  await send('Page.navigate', { url: 'http://localhost:5199/' });
+  await send('Page.navigate', { url: `http://localhost:${process.env.VPORT ?? 5199}/` });
   await sleep(5000);
   const inhalt = fs.readFileSync(f, 'utf8');
   const res = await ev(`(async () => {

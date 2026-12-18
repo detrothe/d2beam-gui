@@ -400,8 +400,12 @@ Spannungen (Beton oben/unten, Stahl, Spannglied) in der Tabelle der Schichtspann
 werden abgewiesen, Kriechen auch bei Bewehrung allein. Ohne Spannglied im Stab bleibt $\sigma_V$ beim Biegestab
 zentrisch. Tests t60a–h (u. a. Zwangmoment mit und ohne Schubverformung, Übertragungslänge, Bedienung).
 
-Noch offen aus P1: Tabelle „Spannglieder“ ($\sigma_p(x)$, $P(x)$), Hinweise auf σ-Grenzen, Zuggurt mit
-$\varnothing_p$ (Test der Übertragungslänge beim Biegestab in t60e).
+**Tabelle Spannglieder (V3.7.37).** Je Spannglied und Lastfall bzw. Kombination nach den Schichtspannungen, in der
+Ausgabe und im PDF, für Schichtenstab und Biegestab d2beam: Zeilen an Anfang, Mitte und Ende jedes Teilelements nach
+der Lauflänge $s$, Spalten Element, $x$, $s$, $\bar z$, $\sigma_{p0}\cdot a$, $\Delta\sigma_p$ (Verbund),
+$\sigma_p$, $P = \sigma_p A_p$ (`spann_tabellen` in `ausgabe_schicht.ts`). Tests in t59a/b/e und t60b/e.
+
+Noch offen aus P1: Hinweise auf σ-Grenzen, Zuggurt mit $\varnothing_p$, Verlauf $\sigma_p(s)$ als Grafik.
 
 # Tests (Vorschlag)
 

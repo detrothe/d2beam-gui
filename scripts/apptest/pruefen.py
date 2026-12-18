@@ -2774,6 +2774,30 @@ PRUEFUNGEN.append(('t60h_ideell_bedienung', 'Biegestab ideell, Spannglied über 
 PRUEFUNGEN.append(('t60f_ideell_th2_meldung', 'Spannglied-Vorspannung beim Biegestab nach Th. II. O. abgewiesen', 1.0, 0.0,
                    lambda z: 1.0 if any('beim Biegestab nur nach Theorie I. Ordnung' in l for l in z) else 0.0))
 
+# t59/t60: Tabelle Spannglieder (σ_p0, Δσ_p, σ_p, P = σ_p A_p an der Lauflänge s), Schichtenstab und Biegestab ideell
+def sg_tab(z, ue, s, spalte, name='SG1'):
+    """Wert der Tabelle 'Spannglied name' (Spalten: Element, x, s, z̄, σ_p0, Δσ_p, σ_p, P) in der Zeile mit s"""
+    t = tabelle(ab_ueberschrift(z, ue), 'Spannglied ' + name + ' ')
+    return zahl([r for r in t if abs(zahl(r[2]) - s) < 1e-6][0][spalte])
+for _m, _ue, _s, _soll, _s0 in (('t59a_spann_gerade', '## Lastfall 1', 1.0, _spann_sp(0.2)[2], 1000.0),
+                                ('t59e_spann_kombination', '## Kombination 2', 1.0, _spann_sp(0.2, 0.9)[2], 900.0),
+                                ('t59b_spann_parabel', '## Lastfall 1', 4.0, _spann_sp(0.192)[2], 1000.0),
+                                ('t60b_ideell_parabel', '## Lastfall 1', 2.5, _spb[3], 1000.0),
+                                ('t60e_ideell_uebertragung', '## Lastfall 1', 1.0, _isp(_PG, 1.0, _EIa, f=0.5)[3], 500.0),
+                                ('t60e_ideell_uebertragung', '## Lastfall 1', 0.0, 0.0, 0.0)):
+    _w = f'Tabelle Spannglieder ({_ue[3:]}), s = {_s:g} m:'
+    PRUEFUNGEN.append((_m, f'{_w} σ_p [N/mm²]', _soll, 0.01, lambda z, u=_ue, s=_s: sg_tab(z, u, s, 6)))
+    PRUEFUNGEN.append((_m, f'{_w} σ_p0 [N/mm²]', _s0, 0.006, lambda z, u=_ue, s=_s: sg_tab(z, u, s, 4)))
+    PRUEFUNGEN.append((_m, f'{_w} σ_p0 + Δσ_p − σ_p [N/mm²]', 0.0, 0.011, lambda z, u=_ue, s=_s: sg_tab(z, u, s, 4) + sg_tab(z, u, s, 5) - sg_tab(z, u, s, 6)))
+    PRUEFUNGEN.append((_m, f'{_w} P = σ_p A_p (A_p = 10 cm²) [kN]', _soll, 0.01, lambda z, u=_ue, s=_s: sg_tab(z, u, s, 7)))
+# PDF (t60e): Tabelle Spannglieder, Zeile s = 1 m (Element 1.1, x = 1 m): σ_p0 = 500, σ_p, P
+PRUEFUNGEN.append(('t60e_ideell_uebertragung', 'PDF: Tabelle Spannglieder, Zeile s = 1 m: σ_p [N/mm²]', _isp(_PG, 1.0, _EIa, f=0.5)[3], 0.01,
+                   lambda z: zahl([r.split() for r in pdf_teil(z) if r.split()[:3] == ['1.1', '1,00', '1,00']][0][6])))
+PRUEFUNGEN.append(('t60e_ideell_uebertragung', 'PDF: Überschrift Spannglieder vorhanden', 1.0, 0.0,
+                   lambda z: float(any('Spannglieder' in r and 'A_p' in r for r in pdf_teil(z)))))
+PRUEFUNGEN.append(('t60b_ideell_parabel', 'Tabelle Spannglieder, s = 2,5 m: z̄ des Spannglieds [cm]', _spann_z(_PP, 2.5), 0.06,
+                   lambda z: sg_tab(z, '## Lastfall 1', 2.5, 3)))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

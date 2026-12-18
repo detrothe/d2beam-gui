@@ -139,7 +139,10 @@ export function einspannung_vordehnung(NV: number[], MV: number[], L: number, EA
 // der Vorspannung sigma_f [kN/m²] je Spannglied (schon mit dem Faktor des Lastfalls bzw. der Kombination):
 //   σ(e) = (N − N_V) / A_i + (M − M_V) e / I_i   im Beton, n σ(e) im Betonstahl, n_p σ(e_p) + σ_p0 a im Spannglied
 // (Temperatur linear über die Höhe und gleiches α_T für Beton und Stahl: keine Eigenspannungen)
-export interface TIdeellSpannung { zbar: number; text: string; s: number; stahl: boolean; spann?: string; As?: number; satz?: string }
+export interface TIdeellSpannung {
+    zbar: number; text: string; s: number; stahl: boolean; spann?: string; As?: number; satz?: string
+    s0?: number                     // Spannglied: eingeprägte Vorspannung σ_p0 · a(x) [N/mm²] (ohne Verbundanteil)
+}
 
 export function ideell_spannungen(w: TIdeellWerte, x: number, L: number, N: number, M: number,
     sigma: { name: string; s: number }[]): TIdeellSpannung[] {
@@ -161,7 +164,7 @@ export function ideell_spannungen(w: TIdeellWerte, x: number, L: number, N: numb
     for (const st of w.stahl) erg.push({ zbar: (st.e + w.zi) * 100, text: 'Stahl', s: st.Es / w.Ec * sc(st.e), stahl: true, As: st.As * 1e4, satz: st.satz })
     w.spann.forEach((sp, i) => erg.push({
         zbar: (ep[i] + w.zi) * 100, text: 'Spannglied', s: w.Es_p[i] / w.Ec * sc(ep[i]) + s0[i] * ap[i] / 1000, stahl: true,
-        spann: sp.name, As: sp.Ap * 1e4, satz: sp.satz,
+        spann: sp.name, As: sp.Ap * 1e4, satz: sp.satz, s0: s0[i] * ap[i] / 1000,
     }))
     return erg
 }

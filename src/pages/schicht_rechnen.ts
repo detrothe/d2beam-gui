@@ -111,7 +111,9 @@ export interface TSchichtSpannungen {
     so: number; su: number;          // Beton oben und unten
     eps0: number; kappa: number;     // Gesamtdehnung in der Bezugsachse, Krümmung [1/m]
     stahl: { z: number; zbar: number; s: number; As: number; satz: string; fliesst?: boolean; bruch?: boolean
-        riss?: boolean; sr?: number; w?: number; Ac?: number; spann?: string }[];   // spann: Name des Spannglieds   // nichtlinear: s im Riss, Rissabstand, Rissbreite [mm], A_c,wirk [cm²]   // As [cm²], z̄ [cm] ab Oberkante
+        riss?: boolean; sr?: number; w?: number; Ac?: number; spann?: string; s0?: number }[];
+    // spann: Name des Spannglieds, s0: dort die eingeprägte Vorspannung σ_p0 · Anteil (Übertragungslänge) [N/mm²]
+    // nichtlinear: s im Riss, Rissabstand, Rissbreite [mm], A_c,wirk [cm²]   // As [cm²], z̄ [cm] ab Oberkante
     zeilen: { z: number; zbar: number; b: number; s: number }[];   // Polygonzeilen: z [m], z̄ [cm], b [m], σ Beton
     // nur nichtlinear: Betonspannung über die Höhe (Ränder und Mitte jedes Stücks, am Riss beide Seiten) und Zustand
     verlauf: { z: number; s: number }[];
@@ -131,7 +133,8 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
     const stahl = sd.lagen.map((l, j) => {
         const z = lage_z_m(q, l)
         const r = mat.stahl(eps_stahl(q, z, l, j), l, eps_beton(q, z), q)
-        return { z, zbar: q.zr + z * 100, s: r.s, As: l.As, satz: l.satz ?? '', fliesst: r.fliesst, bruch: r.bruch, riss: r.riss, sr: r.sr, w: r.w, Ac: r.Ac, spann: l.spann }
+        return { z, zbar: q.zr + z * 100, s: r.s, As: l.As, satz: l.satz ?? '', fliesst: r.fliesst, bruch: r.bruch, riss: r.riss, sr: r.sr, w: r.w, Ac: r.Ac, spann: l.spann,
+            s0: l.spann ? (q.zw.vd?.[j] ?? 0) * (l.vd_anteil ? l.vd_anteil(q.x) : 1) * l.Es : undefined }
     })
     const erg: TSchichtSpannungen = {
         zo: q.zo, zu: q.zu, so: beton_spannung(q, q.zo, mat), su: beton_spannung(q, q.zu, mat), eps0: q.eps0, kappa: q.kappa,

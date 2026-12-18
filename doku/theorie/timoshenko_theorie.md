@@ -4310,6 +4310,44 @@ Mitte um $\kappa L^2/8 = 12{,}42$ mm und verkürzt sich um $P_0 L/EA_i = 1{,}60$
 $+4{,}80$ (oben) und $-14{,}88$ MN/m² (unten), im Betonstahl $-80{,}2$ und im Spannstahl $931{,}5$ MN/m²
 (Test t60a). Der Schichtenstab gibt für dasselbe Spannglied ohne Betonstahl $13{,}19$ mm (Test t59a).
 
+## Tabelle Spannglieder
+
+Für jeden Lastfall und jede Kombination zeigt die Ausgabe (und das PDF) nach den Schichtspannungen je Spannglied eine
+Tabelle entlang des Spannglieds, beim Schichtenstab wie beim Biegestab d2beam. Die Zeilen liegen an Anfang, Mitte und
+Ende jedes Teilelements, nach der Lauflänge $s$ geordnet; am Stoß zweier Elemente steht nur eine Zeile, wenn beide
+Seiten dieselben Werte haben (ein Sprung bleibt sichtbar). Die Spalten:
+
+- Element und $x$: Teilelement und Stelle im elastischen Teil des Elements [m],
+- $s$: Lauflänge ab dem Anfang der Geraden des Spannglieds [m] (Projektion der Stelle auf die Gerade),
+- $\bar z$: Höhe der Spanngliedachse ab Oberkante [cm],
+- $\sigma_{p0}$: eingeprägte Vorspannung mit dem Anteil $a(s)$ aus der Übertragungslänge, also $\sigma_{p0}\cdot a$;
+  in einer Kombination mit dem Faktor des Lastfalls,
+- $\Delta\sigma_p = \sigma_p - \sigma_{p0}\cdot a$: Spannungsänderung aus dem Verbund, also aus der elastischen
+  Verkürzung des Betons unter der Vorspannung und aus den übrigen Lasten des Lastfalls,
+- $\sigma_p$: Spannung im Spannstahl [N/mm²], Zug positiv,
+- $P = \sigma_p\cdot A_p$: Kraft im Spannglied [kN]; mit $\sigma_p$ in N/mm² und $A_p$ in cm² ist
+  $P = \sigma_p\cdot A_p / 10$.
+
+Beim Biegestab d2beam (ideelle Querschnittswerte) ist
+
+$$
+\sigma_p = n_p\cdot\sigma_c(e_p) + \sigma_{p0}\cdot a, \qquad
+\sigma_c(e) = \frac{N - N_V}{A_i} + \frac{M - M_V}{I_i}\,e, \qquad n_p = E_p / E ,
+$$
+
+mit $N$, $M$ den Schnittgrößen des Gesamtquerschnitts, $N_V = \sigma_{p0} A_p\,a$ und $M_V = N_V\,e_p$, $e_p$ dem
+Abstand des Spannglieds von der ideellen Schwerachse (nach unten positiv). Beim Schichtenstab ist
+$\sigma_p = E_p\,(\varepsilon(e_p) + \varepsilon_{p0}\,a)$ mit der Dehnung $\varepsilon$ des Querschnitts an der
+Stelle des Spannglieds und $\varepsilon_{p0} = \sigma_{p0}/E_p$ (bei „Materialeigenschaften nichtlinear“ mit dem
+Spannstahlgesetz).
+
+**Beispiel.** Das gerade Spannglied aus dem Beispiel oben ($A_p = 10$ cm², $\sigma_{p0} = 1000$ N/mm², Einfeldträger
+$L = 10$ m, Biegestab d2beam), jetzt mit der Übertragungslänge $l_{pt} = 2$ m an beiden Enden: bei $s = 1$ m ist
+$a = 0{,}5$, also $\sigma_{p0}\cdot a = 500$ N/mm². Statisch bestimmt ist $N = M = 0$, damit
+$\sigma_c(e_p) = -0{,}5\cdot(1/0{,}1900 + 0{,}1932^2/0{,}005891)$ MN/m² $= -5{,}80$ N/mm² und
+$\Delta\sigma_p = n_p\cdot\sigma_c = 5{,}909\cdot(-5{,}80) = -34{,}27$ N/mm²: $\sigma_p = 465{,}73$ N/mm²,
+$P = 465{,}7$ kN. Ab $s = 2$ m ist $\sigma_p = 931{,}47$ N/mm², $P = 931{,}5$ kN (Test t60e, auch im PDF).
+
 ## Bettung, Kriechen und Grenzen
 
 **Bettung und Schubbettung.** Die Matrix der elastischen Bettung und der Schubbettung (Kapitel 10) läuft beim

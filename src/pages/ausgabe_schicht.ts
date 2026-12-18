@@ -10,6 +10,7 @@ import { sg_zeilen, type TZeile } from './extremwerte';
 import type { THauptspannung, TSchichtSpannungen } from './schicht_rechnen';
 import type { TIdeellSpannung } from './ideell';
 import { schicht_optionen } from './schichtenstab';
+import { spannglieder } from './spannglied';
 
 // Tabellen in Ausgabe und PDF bleiben linear (Zustand I), auch wenn die Grafik Zustand II zeigt
 function linear<T>(f: () => T): T {
@@ -127,6 +128,103 @@ function schicht_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean
 
 export const SCHICHT_TITEL = () => msg('Schichtspannungen σ [N/mm²]')
 
+//------------------------------------------------------------------------------------------------
+// Spannglieder: je Spannglied σ_p und P = σ_p · A_p entlang der Lauflänge s, an Anfang, Mitte und Ende jedes
+// Teilelements (Schichtenstab und Biegestab mit ideellen Querschnittswerten). σ_p0 = eingeprägte Vorspannung mit dem
+// Anteil aus der Übertragungslänge, Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten).
+export interface TSpannZeile { elem: string; x: number; s: number; zbar: number; s0: number; sp: number; P: number }
+export interface TSpannTabelle { name: string; satz: string; Ap: number; zeilen: TSpannZeile[] }
+
+export const SPANN_TITEL = () => msg('Spannglieder: σ_p und P = σ_p · A_p')
+export const SPANN_HINWEIS = () => msg('x im Element, s = Lauflänge ab dem Anfang des Spannglieds, z̄ ab Oberkante; σ_p0 = eingeprägte Vorspannung (mit Übertragungslänge), Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten), Zug positiv')
+
+export function spann_tabellen(lf: number, gleichgewicht: boolean, theorie2: boolean): TSpannTabelle[] {
+    return linear(() => spann_tabellen_(lf, gleichgewicht, theorie2))
+}
+function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean): TSpannTabelle[] {
+    const tab = new Map<string, TSpannTabelle>()
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        const schicht = ist_schicht(ielem)
+        if (!schicht && !ist_ideell(ielem)) continue
+        const e = el[ielem] as any
+        if (schicht && !e.sd?.lagen?.some((l: any) => l.spann)) continue
+        if (!schicht && !(e.spann_ideell?.length > 0)) continue
+        const zeilen = sg_zeilen(e, lf, gleichgewicht, theorie2)
+        if (zeilen.length < 2) continue
+        const x0 = zeilen[0].x, x1 = zeilen[zeilen.length - 1].x
+        for (const x of [x0, (x0 + x1) / 2, x1]) {
+            const [N, M] = n_m_bei(zeilen, x)
+            const reihen: { spann?: string; satz?: string; As?: number; zbar: number; s: number; s0?: number }[] =
+                schicht ? e.spannungen_bei(x, N, M, lf).stahl : e.ideell_spannungen_bei(x, N, M, lf)
+            // Stelle global, daraus die Lauflänge auf der Geraden des Spannglieds
+            const px = e.x1 + (e.aL + x) * e.cosinus, pz = e.z1 + (e.aL + x) * e.sinus
+            for (const r of reihen) {
+                if (!r.spann) continue
+                const g = spannglieder.find((sg) => sg.name === r.spann)
+                const Lg = g ? Math.hypot(g.xe - g.xa, g.ze - g.za) : 0
+                const s = g && Lg > 0 ? ((px - g.xa) * (g.xe - g.xa) + (pz - g.za) * (g.ze - g.za)) / Lg : 0
+                let t = tab.get(r.spann)
+                if (!t) tab.set(r.spann, t = { name: r.spann, satz: r.satz ?? '', Ap: r.As ?? 0, zeilen: [] })
+                t.zeilen.push({ elem: el_name(ielem), x, s, zbar: r.zbar, s0: r.s0 ?? 0, sp: r.s, P: r.s * (r.As ?? 0) / 10 })
+            }
+        }
+    }
+    const erg = [...tab.values()].sort((a, b) => a.name.localeCompare(b.name))
+    for (const t of erg) {
+        t.zeilen.sort((a, b) => a.s - b.s)
+        // Stoß zweier Elemente: nur eine Zeile, wenn beide Seiten gleich sind (ein Sprung bleibt sichtbar)
+        t.zeilen = t.zeilen.filter((z, i, a) => i === 0 || Math.abs(z.s - a[i - 1].s) > 1e-6 || Math.abs(z.sp - a[i - 1].sp) > 0.005
+            || Math.abs(z.s0 - a[i - 1].s0) > 0.005)
+    }
+    return erg
+}
+export const spann_werte = (z: TSpannZeile) => [z.s0, z.sp - z.s0, z.sp, z.P]
+
+// Indizes am Bildschirm tiefgestellt (die Texte selbst bleiben für das PDF und die Übersetzung schlicht)
+const tief = (t: string) => t.replace(/σ_p0/g, 'σ<sub>p0</sub>').replace(/Δσ_p/g, 'Δσ<sub>p</sub>').replace(/σ_p/g, 'σ<sub>p</sub>').replace(/A_p/g, 'A<sub>p</sub>')
+
+function ausgabe_spannglieder(newDiv: HTMLDivElement, lf: number, gleichgewicht: boolean, theorie2: boolean) {
+    const tabellen = spann_tabellen(lf, gleichgewicht, theorie2)
+    if (tabellen.length === 0) return
+    const kopf = document.createElement('p')
+    kopf.innerHTML = '<b>' + tief(SPANN_TITEL()) + '</b>'
+    kopf.title = SPANN_HINWEIS()
+    newDiv.appendChild(kopf)
+    for (const t of tabellen) {
+        const tag = document.createElement('p')
+        tag.innerHTML = '<b>' + tief(spann_untertitel(t)) + '</b>'
+        newDiv.appendChild(tag)
+        const table = document.createElement('table')
+        table.setAttribute('class', 'output_table')
+        table.style.border = 'none'
+        newDiv.appendChild(table)
+        const row = table.createTHead().insertRow()
+        for (const [k, title] of SPANN_KOPF()) {
+            const c = document.createElement('th'); c.innerHTML = k; c.title = title
+            c.setAttribute('class', 'table_cell_center'); row.appendChild(c)
+        }
+        for (const z of t.zeilen) {
+            const r = table.insertRow(-1)
+            spann_zeile_text(z).forEach((w, k) => {
+                const c = r.insertCell(k); c.textContent = w; c.setAttribute('class', k === 0 ? 'table_cell_center' : 'table_cell_right')
+                if (k === 6) c.style.fontWeight = 'bold'
+            })
+        }
+    }
+    const p = document.createElement('p')
+    p.innerHTML = tief(SPANN_HINWEIS())
+    p.style.fontSize = '0.9rem'
+    newDiv.appendChild(p)
+}
+export const spann_untertitel = (t: TSpannTabelle) => msg('Spannglied') + ' ' + t.name + '  (' + t.satz + ', A_p = ' + myFormat(t.Ap, 2, 2) + ' cm²)'
+export const SPANN_KOPF = (): [string, string][] => [
+    [msg('Element'), ''], ['x&nbsp;[m]', msg('Stelle im Element')], ['s&nbsp;[m]', msg('Lauflänge ab dem Anfang des Spannglieds')],
+    ['z̄&nbsp;[cm]', msg('Abstand von der Oberkante')], ['σ<sub>p0</sub>&nbsp;[N/mm²]', msg('eingeprägte Vorspannung mit dem Anteil aus der Übertragungslänge')],
+    ['Δσ<sub>p</sub>&nbsp;[N/mm²]', msg('aus dem Verbund: elastische Verkürzung und Lasten')], ['σ<sub>p</sub>&nbsp;[N/mm²]', ''],
+    ['P&nbsp;[kN]', msg('P = σ_p · A_p, Zug positiv')]]
+export const spann_zeile_text = (z: TSpannZeile) => [z.elem, myFormat(z.x, 2, 2), myFormat(z.s, 2, 2), myFormat(z.zbar, 1, 1),
+    ...spann_werte(z).map((v) => myFormat(Math.abs(v) < 0.005 ? 0 : v, 2, 2))]
+
 export function ausgabe_schichtspannungen(newDiv: HTMLDivElement, lf: number, gleichgewicht: boolean, theorie2: boolean) {
     if (!hat_schichtstaebe() && !hat_ideell_staebe()) return
     const kopf = document.createElement('p')
@@ -162,6 +260,7 @@ export function ausgabe_schichtspannungen(newDiv: HTMLDivElement, lf: number, gl
             })
         }
     }
+    ausgabe_spannglieder(newDiv, lf, gleichgewicht, theorie2)
     ausgabe_hauptspannungen(newDiv, lf, gleichgewicht, theorie2)
 }
 

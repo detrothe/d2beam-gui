@@ -2137,6 +2137,7 @@ for _n, _p, _k, _nt, _lpt, _th2, _nl in (("t60a_ideell_gerade", _PG, [["K1", "1.
     if _nl: m.d["matprop_flag"] = "1"
     a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=_nt); m.ideell(st); vorspannung(m, st, 1, 1000.0)
     m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+    if _n == "t60e_ideell_uebertragung": m.d["apptest"] = {"pdf": True}     # Tabelle Spannglieder im PDF
     m.save(_n + ".d2beam")
 for _n, _schub in (("t60c_ideell_zweifeld", 0.0), ("t60d_ideell_zweifeld_schub", 0.833)):
     m = ideell_modell(_n, [(0, 30, False, 0.5), (4, 50, True, 0.8), (10, 15, True, 0.2), (16, 50, True, 0.5), (20, 30, False, 0.5)],
