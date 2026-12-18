@@ -2706,6 +2706,74 @@ for _t, _such in (('Stab gegen die Richtung des Spannglieds abgewiesen', 'läuft
                   ('Vorspannung ohne Spannglied im Stab abgewiesen', 'nur über ein Spannglied')):
     PRUEFUNGEN.append(('t59i_spann_meldungen', _t, 1.0, 0.0, lambda z, s=_such: 1.0 if any(s in l for l in z) else 0.0))
 
+# t60: Biegestab d2beam mit Bewehrung und Spannglied (ideelle Querschnittswerte, ideell.ts), unabhängig gerechnet:
+#   Schwerachse z_i aus Beton und Betonstahl, I_i um z_i mit dem Spannglied ((n_p − 1) A_p · Mittel von e² je
+#   Teilelement), A_i mit beiden; Vorspannung als Vordehnung: N_V = P a(x), M_V = P a(x) e(x), κ = (M − M_V) / EI_i
+_IE, _IES, _IEP, _IP = 33000.0, 200000.0, 195000.0, 1000.0          # MN/m², kN
+_in, _inp = _IES / _IE - 1, _IEP / _IE - 1
+_izi = (0.18 * 0.3 + _in * 1e-3 * 0.55) / (0.18 + _in * 1e-3)
+_iIc = 0.3 * 0.6 ** 3 / 12 + 0.18 * (0.3 - _izi) ** 2 + _in * 1e-3 * (0.55 - _izi) ** 2
+_iA = 0.18 + (_in + _inp) * 1e-3
+def _ie(pts, x): return _spann_z(pts, x) / 100 - _izi
+def _iEI(pts, a, b): return _IE * 1000 * (_iIc + _inp * 1e-3 * _simpson(lambda x: _ie(pts, x) ** 2, a, b, 200) / (b - a))
+def _ianteil(x, L, lpt): return 1.0 if lpt <= 0 else max(0.0, min(1.0, x / lpt, (L - x) / lpt))
+def _isp(pts, x, EI, N=0.0, M=0.0, f=1.0):
+    """Spannungen [N/mm²]: Beton oben, Beton unten, Stahl unten, Spannglied (Gesamtschnittgrößen N, M)"""
+    e = _ie(pts, x); I = EI / (_IE * 1000)
+    sc = lambda z: ((N - f * _IP) / _iA + (M - f * _IP * e) * z / I) / 1000
+    return sc(-_izi), sc(0.6 - _izi), (_in + 1) * sc(0.55 - _izi), (_inp + 1) * sc(e) + f * 1000.0
+# a) gerade: w(L/2) = κ L²/8, u(L) = −P L / EA_i; Spannungen in Feldmitte; K2 = 0,9 · LF 1
+_EIa = _iEI(_PG := [(0, 50, False, .5), (10, 50, False, .5)], 0, 10)
+_ka = -_IP * _ie(_PG, 5) / _EIa
+for _ue, _f in (('## Lastfall 1', 1.0), ('## Kombination 2', 0.9)):
+    PRUEFUNGEN.append(('t60a_ideell_gerade', f'Biegestab ideell, gerade ({_ue[3:]}): w(L/2) = κ L²/8 [mm]', _f * _ka * 100 / 8 * 1000, 0.006,
+                       lambda z, u=_ue: wert(z, 'Knotenverformungen', '7', 2, u)))
+    PRUEFUNGEN.append(('t60a_ideell_gerade', f'Biegestab ideell, gerade ({_ue[3:]}): u(L) = −P L / EA_i [mm]', -_f * _IP * 10 / (_IE * 1000 * _iA) * 1000, 0.006,
+                       lambda z, u=_ue: wert(z, 'Knotenverformungen', '2', 1, u)))
+    for _i, _t in enumerate(('Beton oben', 'Beton unten', 'Stahl unten', 'Spannglied')):
+        _beg = {'Beton oben': 'Beton', 'Beton unten': 'Beton', 'Stahl unten': 'Stahl', 'Spannglied': 'Spannglied'}[_t]
+        PRUEFUNGEN.append(('t60a_ideell_gerade', f'Biegestab ideell, gerade ({_ue[3:]}): σ {_t} bei x = 1 m [N/mm²]', _isp(_PG, 1.0, _EIa, f=_f)[_i], 0.006,
+                           lambda z, u=_ue, b=_beg, i=_i: zahl([r for r in tabelle(ab_ueberschrift(ab_ueberschrift(z, u), '## Schichtspannungen σ [N/mm²]'), 'Element 1.2 ')
+                                                             if r[1].startswith(b)][1 if i == 1 else 0][2])))
+# b) Parabel, Teilelemente 0–5 und 5–10 m: w(L/2) = 2 ∫0^5 x/2 κ dx; σ bei x = 2,5 m; g) dasselbe nichtlinear (K1)
+_EIb = _iEI(_PP := [(0, 30, False, .5), (5, 50, True, .5), (10, 30, False, .5)], 0, 5)
+_wbi = 2 * _simpson(lambda x: x / 2 * -_IP * _ie(_PP, x) / _EIb, 0, 5) * 1000
+for _m, _ue in (('t60b_ideell_parabel', '## Lastfall 1'), ('t60g_ideell_parabel_nl', '## Kombination 1')):
+    PRUEFUNGEN.append((_m, f'Biegestab ideell, Parabel ({_ue[3:]}): w(L/2) = ∫ M̄ κ dx [mm]', _wbi, 0.006,
+                       lambda z, u=_ue: wert(z, 'Knotenverformungen', '3', 2, u)))
+_spb = _isp(_PP, 2.5, _EIb)
+for _i, _beg, _r in ((0, 'Beton', 0), (1, 'Beton', 1), (2, 'Stahl', 0), (3, 'Spannglied', 0)):
+    PRUEFUNGEN.append(('t60b_ideell_parabel', f'Biegestab ideell, Parabel: σ {_beg}{" unten" if _i == 1 else ""} bei x = 2,5 m [N/mm²]', _spb[_i], 0.006,
+                       lambda z, b=_beg, r=_r: zahl([q for q in tabelle(ab_ueberschrift(ab_ueberschrift(z, '## Lastfall 1'), '## Schichtspannungen σ [N/mm²]'), 'Element 1.1 ')
+                                                    if q[1].startswith(b)][r][3])))
+# c/d) Zweifeldträger 2 × 10 m, Teilelemente an den Punkten des Strangs: Grundsystem Einfeldträger 20 m, X = Auflager
+#   Mitte, M̄ = −x/2; δ10 = ∫ M̄ κ0 dx, δ11 = ∫ M̄² / EI_k dx (+ ∫ V̄² / G A_s dx mit V̄ = ∓1/2, A_s = 0,833 A_i in d)
+_PCi = [(0, 30, False, .5), (4, 50, True, .8), (10, 15, True, .2), (16, 50, True, .5), (20, 30, False, .5)]
+_bci = [0, 4, 8.8, 10, 11.2, 16, 20]
+_EIc = [_iEI(_PCi, a, b) for a, b in zip(_bci, _bci[1:])]
+_d10i = sum(_simpson(lambda x, EI=EI: -min(x, 20 - x) / 2 * -_IP * _ie(_PCi, x) / EI, a, b, 400) for (a, b), EI in zip(zip(_bci, _bci[1:]), _EIc))
+_d11i = sum(_simpson(lambda x, EI=EI: (min(x, 20 - x) / 2) ** 2 / EI, a, b, 400) for (a, b), EI in zip(zip(_bci, _bci[1:]), _EIc))
+_GAs = _IE * 1000 / (2 * 1.3) * 0.833 * _iA
+for _m, _d11 in (('t60c_ideell_zweifeld', _d11i), ('t60d_ideell_zweifeld_schub', _d11i + 20 * 0.25 / _GAs)):
+    _Xi = -_d10i / _d11
+    PRUEFUNGEN.append((_m, 'Biegestab ideell, Strang über zwei Felder: Zwangmoment über der Stütze [kNm]', -5 * _Xi, 0.01,
+                       lambda z: wert(z, 'Stabendkräfte', '1.3', 6, '## Lastfall 1')))
+    PRUEFUNGEN.append((_m, 'Biegestab ideell, Strang über zwei Felder: Auflagerkraft Mitte [kN]', _Xi, 0.01,
+                       lambda z: wert(z, 'Lagerreaktionen', '2', 2, '## Lastfall 1')))
+# e) Übertragungslänge 2 m an beiden Enden: w(L/2) = 2 ∫0^5 x/2 κ dx mit κ = −P a(x) e / EI_i, u(L) = −P ∫ a dx / EA_i
+_wei = _simpson(lambda x: min(x * 0.8, 2 * (10 - x) / 10) * -_IP * _ianteil(x, 10, 2) * _ie(_PG, x) / _EIa, 0, 2, 400) * 1000 \
+    + _simpson(lambda x: min(x * 0.8, 2 * (10 - x) / 10) * -_IP * _ianteil(x, 10, 2) * _ie(_PG, x) / _EIa, 2, 8, 400) * 1000 \
+    + _simpson(lambda x: min(x * 0.8, 2 * (10 - x) / 10) * -_IP * _ianteil(x, 10, 2) * _ie(_PG, x) / _EIa, 8, 10, 400) * 1000
+PRUEFUNGEN.append(('t60e_ideell_uebertragung', 'Biegestab ideell, Übertragungslänge 2 m: w(2 m) = ∫ M̄ κ dx [mm]', _wei, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '3', 2, '## Lastfall 1')))
+PRUEFUNGEN.append(('t60e_ideell_uebertragung', 'Biegestab ideell, Übertragungslänge 2 m: u(L) [mm]', -_IP * 8 / (_IE * 1000 * _iA) * 1000, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '2', 1, '## Lastfall 1')))
+PRUEFUNGEN.append(('t60h_ideell_bedienung', 'Biegestab ideell, Spannglied über die Bedienung: w(L/2) wie b [mm]', _wbi, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1')))
+# f) Meldung bei Th. II. O.
+PRUEFUNGEN.append(('t60f_ideell_th2_meldung', 'Spannglied-Vorspannung beim Biegestab nach Th. II. O. abgewiesen', 1.0, 0.0,
+                   lambda z: 1.0 if any('beim Biegestab nur nach Theorie I. Ordnung' in l for l in z) else 0.0))
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

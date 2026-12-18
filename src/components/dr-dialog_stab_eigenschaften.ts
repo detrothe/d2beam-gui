@@ -4,7 +4,7 @@ import { property, customElement } from 'lit/decorators.js';
 import {msg, localized, str} from '@lit/localize';
 import { art_der_freigabe, federkennlinien_namen } from '../pages/federkennlinien';
 import {
-  N_INT_MAX, default_integration, ist_fachwerkstab, ist_schichtenstab, min_int_moeglich, min_int_punkte, stabtyp_optionen,
+  N_INT_MAX, STABTYP_BIEGESTAB, default_integration, ist_fachwerkstab, ist_schichtenstab, min_int_moeglich, min_int_punkte, stabtyp_optionen,
 } from '../pages/stabtypen';
 import { TBewehrungZuordnung, bewehrungssaetze, schichtquerschnitte, zuordnung_pruefen } from '../pages/schichtquerschnitt';
 
@@ -205,7 +205,9 @@ export class drDialogStabEigenschaften extends LitElement {
                   title=${msg('Der veränderliche Querschnitt beginnt am Stabende: sein Anfangspolygon liegt am Stabende, sein Endpolygon am Stabanfang. Für Stäbe, die andersherum gezeichnet sind.')}
                   >${msg('Querschnitt umgekehrt (Ende ↔ Anfang)')}</sl-checkbox>
             </p>
+         </div>
 
+         <div id="id_div_bw" style="display:none">
             <p title=${msg('Bewehrungssätze auf diesen Stab legen, wie eine Teilstreckenlast. Mehrere Zeilen überlagern sich, z. B. Grundbewehrung über die ganze Länge und eine Zulage an der Stütze.')}>
                <b>${msg('Bewehrung')}</b>
             </p>
@@ -215,7 +217,7 @@ export class drDialogStabEigenschaften extends LitElement {
                colwidth='["2","7","4","4","6","3","3"]' allow_delete_row allow_insert_row
                @input=${this._bw_geaendert} @zelle-geaendert=${this._bw_geaendert} @rows-changed=${this._bw_geaendert}></dr-tabelle>
             <p id="id_bw_fehler" style="color:#c0392b"></p>
-            <p class="hinweis">${msg('x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material.')}</p>
+            <p class="hinweis">${msg('x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Biegestab d2beam gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.')}</p>
          </div>
 
          <div id="id_div">
@@ -294,7 +296,7 @@ export class drDialogStabEigenschaften extends LitElement {
   _dialog_ok() {
     console.log('dialog_ok');
     const shadow = this.shadowRoot;
-    if (ist_schichtenstab(this.get_stabtyp()) && this._bw_fehler() !== '') return;
+    if (this._mit_bewehrung() && this._bw_fehler() !== '') return;
     if (shadow) {
       (shadow.getElementById('dialog_stabeigenschaften') as HTMLDialogElement).close('ok');
     }
@@ -549,6 +551,9 @@ export class drDialogStabEigenschaften extends LitElement {
     const typ = this.get_stabtyp();
     el.style.display = (this.system === 0 && !ist_fachwerkstab(typ)) ? 'block' : 'none';
     el_int.style.display = ist_schichtenstab(typ) ? 'block' : 'none';
+    // Bewehrung: Schichtenstab und Biegestab d2beam (dort ideelle Querschnittswerte)
+    const el_bw = shadow?.getElementById('id_div_bw') as HTMLDivElement | null;
+    if (el_bw) el_bw.style.display = this._mit_bewehrung() ? 'block' : 'none';
     this._int_hinweis();
   }
 
@@ -604,6 +609,11 @@ export class drDialogStabEigenschaften extends LitElement {
   }
 
   //---------------------------------------------------------------------------------------------------------------
+  private _mit_bewehrung(): boolean {
+    const typ = this.get_stabtyp();
+    return this.system === 0 && (ist_schichtenstab(typ) || typ === STABTYP_BIEGESTAB);
+  }
+
   private get bw_tabelle(): any { return this.shadowRoot?.getElementById('id_bw_zuordnung'); }
 
   private _veraenderlich(): boolean {
@@ -675,7 +685,7 @@ export class drDialogStabEigenschaften extends LitElement {
     //-------------------------------------------------------------------------------------------------------------
     // bewehrung null: nicht ändern (mehrere Stäbe, Tabelle unverändert) oder kein Schichtenstab
     const umgekehrt = this._veraenderlich() && (this.shadowRoot?.getElementById('id_qs_umgekehrt') as SlCheckbox).checked;
-    if (!ist_schichtenstab(this.get_stabtyp())) return { umgekehrt: false, bewehrung: null };
+    if (!this._mit_bewehrung()) return { umgekehrt: false, bewehrung: null };
     return { umgekehrt, bewehrung: this.mehrere && !this.bw_geaendert ? null : this._bw_lesen() };
   }
 

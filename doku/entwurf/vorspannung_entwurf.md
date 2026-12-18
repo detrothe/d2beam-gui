@@ -389,8 +389,19 @@ Entschieden (Fragen 1, 2, 3, 6): $\sigma_{p0}$ als Elementlast Vorspannung je La
   Querschnitte (ändern, löschen); Auswahl des Spannglieds im Dialog Elementlast (Vorspannung); Spannglieder im
   System schematisch (violett) bei „Bewehrung zeigen“; Zeile „Spannglied SG … (Satz, A_p)“ in den Schichtspannungen.
 
+**Biegestab mit Bewehrung und Spannglied (V3.7.36).** Bewehrungssätze und Spannglieder auch beim Biegestab d2beam
+mit linear-elastischem Querschnitt: ideelle Querschnittswerte (`ideell.ts`), Systemlinie in der ideellen Schwerachse
+aus Beton und Betonstahl (Verschiebung gegen den Betonschwerpunkt nicht als Exzentrizität), Spannglied in $A_i$ und
+$I_i$ (Mittel von $e^2$ je Teilelement), nicht in der Achse; Eigengewicht und Masse aus der Bruttofläche. Vorspannung
+über das Spannglied als Vordehnung: Einspannkräfte des Timoshenko-Stabes mit $N_V$, $M_V$ (Polynome) geschlossen,
+Verformung im Stab dazu (`einspannung_vordehnung`); Schnittgrößen des Gesamtquerschnitts wie beim Schichtenstab.
+Spannungen (Beton oben/unten, Stahl, Spannglied) in der Tabelle der Schichtspannungen. Nur Th. I. O. (auch mit
+„Materialeigenschaften nichtlinear“ für Federn); Th. II. O., Bauphasen und Kriechen mit Spannglied-Vorspannung
+werden abgewiesen, Kriechen auch bei Bewehrung allein. Ohne Spannglied im Stab bleibt $\sigma_V$ beim Biegestab
+zentrisch. Tests t60a–h (u. a. Zwangmoment mit und ohne Schubverformung, Übertragungslänge, Bedienung).
+
 Noch offen aus P1: Tabelle „Spannglieder“ ($\sigma_p(x)$, $P(x)$), Hinweise auf σ-Grenzen, Zuggurt mit
-$\varnothing_p$, Test der Übertragungslänge.
+$\varnothing_p$ (Test der Übertragungslänge beim Biegestab in t60e).
 
 # Tests (Vorschlag)
 

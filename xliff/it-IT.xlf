@@ -4888,10 +4888,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Name leer oder schon vergeben</source>
   <target>Nome vuoto o già usato</target>
 </trans-unit>
-<trans-unit id="sffb9c79d326f5acf">
-  <source>Bewehrungslagen für Schichtenstäbe, werden später wie Streckenlasten auf Stäbe gelegt</source>
-  <target>Strati di armatura per aste a strati, poi assegnati alle aste come carichi distribuiti</target>
-</trans-unit>
 <trans-unit id="s4b875fe4aab82fc4">
   <source>neuer Bewehrungssatz</source>
   <target>nuovo set di armatura</target>
@@ -4959,10 +4955,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sfc9640c413bfa66c">
   <source>verankert e</source>
         <target>ancorato f</target>
-</trans-unit>
-<trans-unit id="s233962bd1489e583">
-  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material.</source>
-        <target>x in m dall'inizio della parte elastica dell'asta, misurato dall'inizio o dalla fine dell'asta; x_e vuoto = fino all'altra estremità. Set „—“ = riga senza armatura. ancorato: estremità con uncino o piastra di ancoraggio, agisce solo con materiale non lineare.</target>
 </trans-unit>
 <trans-unit id="s238625661c46f70c">
   <source>Stabanfang</source>
@@ -6763,18 +6755,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Ungültige Eingabe</source>
   <target>Input non valido</target>
 </trans-unit>
-<trans-unit id="sfc5de57ba6be068b">
-  <source>Spannglied anlegen (Strang, Schichtenstab)</source>
-  <target>Crea cavo (linea, asta a strati)</target>
-</trans-unit>
-<trans-unit id="sf5596a3bd854e68f">
-  <source>Die Schichtenstäbe müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben.</source>
-  <target>Le aste a strati devono trovarsi senza interruzioni su una retta e avere lo stesso verso. Nel dialogo seguente inserisci il tracciato del cavo su tutta la lunghezza; nel calcolo ogni asta riceve il suo tratto. La precompressione stessa è poi un carico d'asta (precompressione) sulle aste.</target>
-</trans-unit>
-<trans-unit id="sd32b30ee72cfd3d1">
-  <source>Schichtenstab: σ_v ist σ_p0 im Spannglied</source>
-  <target>Asta a strati: σ_v è σ_p0 nel cavo</target>
-</trans-unit>
 <trans-unit id="sa2f44d9ffd3c0031">
   <source>alle im Stab</source>
   <target>tutti nell'asta</target>
@@ -6847,10 +6827,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannglieder</source>
   <target>Cavi</target>
 </trans-unit>
-<trans-unit id="sf6bd1cc277a84000">
-  <source>Neues Spannglied: Schichtenstäbe auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
-  <target>Nuovo cavo: seleziona aste a strati su una retta, «Modifica aste selezionate», «Crea cavo».</target>
-</trans-unit>
 <trans-unit id="s7707a0523b669064">
   <source>Spannglied</source>
   <target>Cavo</target>
@@ -6879,14 +6855,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannglied <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${f}"/></source>
   <target>Cavo <x id="0" equiv-text="${g.name}"/>: <x id="1" equiv-text="${f}"/></target>
 </trans-unit>
-<trans-unit id="s51aa1ecd77409eb6">
-  <source>Hinweis: das Spannglied <x id="0" equiv-text="${g.name}"/> läuft durch Stab <x id="1" equiv-text="${obj.ID}"/>, der kein Schichtenstab ist; dort wirkt es nicht</source>
-  <target>Nota: il cavo <x id="0" equiv-text="${g.name}"/> attraversa l'asta <x id="1" equiv-text="${obj.ID}"/>, che non è un'asta a strati; lì non agisce</target>
-</trans-unit>
-<trans-unit id="sa409abd120a9723a">
-  <source>Ein Spannglied ist nur in Schichtenstäben möglich. Wähle nur Schichtenstäbe aus.</source>
-  <target>Un cavo è possibile solo in aste a strati. Seleziona solo aste a strati.</target>
-</trans-unit>
 <trans-unit id="s5d64e22d8763f9f7">
   <source>Stab <x id="0" equiv-text="${gegen.join(', ')}"/> läuft gegen die Richtung der übrigen Stäbe. Für ein Spannglied müssen alle Stäbe in dieselbe Richtung laufen (Stab umdrehen).</source>
   <target>L'asta <x id="0" equiv-text="${gegen.join(', ')}"/> va in senso contrario alle altre. Per un cavo tutte le aste devono avere lo stesso verso (invertire l'asta).</target>
@@ -6902,6 +6870,62 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sd8d40061246c16ee">
   <source>Ein Spannstahlsatz wird über ein Spannglied auf die Stäbe gelegt, nicht als Bewehrung</source>
   <target>Un set di acciaio da precompressione viene posto sulle aste tramite un cavo, non come armatura</target>
+</trans-unit>
+<trans-unit id="s761101f17c7ab11e">
+  <source>Spannglied anlegen (Strang)</source>
+        <target>Crea cavo (allineamento di aste)</target>
+</trans-unit>
+<trans-unit id="s1ddac201e2dee3aa">
+  <source>Die Stäbe (Schichtenstäbe oder Biegestäbe d2beam) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Biegestab rechnet d2beam mit ideellen Querschnittswerten.</source>
+        <target>Le aste (aste a strati o aste inflesse d2beam) devono stare senza interruzioni su una retta ed essere orientate nello stesso verso. Nel dialogo seguente inserisci il tracciato del cavo su tutta la lunghezza; nel calcolo ogni asta riceve il suo tratto. La precompressione stessa è poi un carico di elemento (precompressione) sulle aste. Per le aste inflesse d2beam calcola con le caratteristiche della sezione omogeneizzata.</target>
+</trans-unit>
+<trans-unit id="s4a5019c30e7d56d6">
+  <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Biegestab zentrisch)</source>
+        <target>Con un cavo nell’asta, σ_v è la tensione σ_p0 nel cavo (senza cavo, centrata per le aste inflesse)</target>
+</trans-unit>
+<trans-unit id="sc438dbbeb27bc8d2">
+  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Biegestab d2beam gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
+        <target>x in m dall’inizio della parte elastica dell’asta, misurato dall’inizio o dalla fine dell’asta; x_e vuoto = fino all’altra estremità. Set „—“ = riga senza armatura. ancorato: estremità con uncino o piastra di ancoraggio, agisce solo con materiale non lineare. Per le aste inflesse d2beam gli strati entrano nella sezione omogeneizzata con n = E_s / E.</target>
+</trans-unit>
+<trans-unit id="s1024c5027dd12dcf">
+  <source>Bewehrungslagen für Schichtenstäbe und Biegestäbe d2beam (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
+        <target>Strati di armatura per aste a strati e aste inflesse d2beam (lì sezione omogeneizzata), posati poi sulle aste come carichi distribuiti</target>
+</trans-unit>
+<trans-unit id="s7f4c718afc136b0b">
+  <source>Neues Spannglied: Schichtenstäbe oder Biegestäbe d2beam auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
+        <target>Nuovo cavo: selezionare aste a strati o aste inflesse d2beam su una retta, „Modifica aste selezionate“, „Crea cavo“.</target>
+</trans-unit>
+<trans-unit id="s242244c7d728763b">
+  <source>ideelle Querschnittswerte</source>
+        <target>sezione omogeneizzata</target>
+</trans-unit>
+<trans-unit id="s38df560deadabe6e">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: für Bewehrung und Spannglied braucht der Querschnitt <x id="1" equiv-text="${ql.name}"/> eine Höhe h</source>
+        <target>Asta <x id="0" equiv-text="${obj.ID}"/>: per armatura e cavo la sezione <x id="1" equiv-text="${ql.name}"/> deve avere un’altezza h</target>
+</trans-unit>
+<trans-unit id="s7bb08d27908c7d76">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: für Bewehrung und Spannglied braucht der Querschnitt <x id="1" equiv-text="${ql.name}"/> einen E-Modul</source>
+        <target>Asta <x id="0" equiv-text="${obj.ID}"/>: per armatura e cavo la sezione <x id="1" equiv-text="${ql.name}"/> deve avere un modulo elastico</target>
+</trans-unit>
+<trans-unit id="sfaa06e4e821e159f">
+  <source>Hinweis: das Spannglied <x id="0" equiv-text="${g.name}"/> läuft durch Stab <x id="1" equiv-text="${obj.ID}"/>, einen Fachwerkstab; dort wirkt es nicht</source>
+        <target>Nota: il cavo <x id="0" equiv-text="${g.name}"/> passa per l’asta <x id="1" equiv-text="${obj.ID}"/>, un’asta reticolare; lì non agisce</target>
+</trans-unit>
+<trans-unit id="saef9c645ddea8a1c">
+  <source>Biegestab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
+        <target>Asta inflessa con armatura o cavo: la viscosità verrà in una fase successiva</target>
+</trans-unit>
+<trans-unit id="s51ef2f4a59fb0b05">
+  <source>Vorspannung über ein Spannglied beim Biegestab nur nach Theorie I. Ordnung; für Th. II. O. den Schichtenstab nehmen</source>
+        <target>Precompressione tramite cavo nelle aste inflesse solo con la teoria del primo ordine; per il secondo ordine usa l’asta a strati</target>
+</trans-unit>
+<trans-unit id="se6a5a3a36148351c">
+  <source>Vorspannung über ein Spannglied beim Biegestab: Bauphasen kommen in einer späteren Ausbaustufe</source>
+        <target>Precompressione tramite cavo nelle aste inflesse: le fasi costruttive verranno in una fase successiva</target>
+</trans-unit>
+<trans-unit id="saaee93a87ed1aaf7">
+  <source>Ein Spannglied ist nur in Schichtenstäben und Biegestäben d2beam möglich, nicht in Fachwerkstäben.</source>
+        <target>Un cavo è possibile solo nelle aste a strati e nelle aste inflesse d2beam, non nelle aste reticolari.</target>
 </trans-unit>
 </body>
 </file>

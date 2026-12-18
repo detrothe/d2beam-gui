@@ -8,6 +8,7 @@ import { el_name } from './elementnamen';
 import { myFormat } from './utility';
 import { sg_zeilen, type TZeile } from './extremwerte';
 import type { THauptspannung, TSchichtSpannungen } from './schicht_rechnen';
+import type { TIdeellSpannung } from './ideell';
 import { schicht_optionen } from './schichtenstab';
 
 // Tabellen in Ausgabe und PDF bleiben linear (Zustand I), auch wenn die Grafik Zustand II zeigt
@@ -56,6 +57,12 @@ export function hat_schichtstaebe(): boolean {
     for (let ielem = 0; ielem < nelem; ielem++) if (ist_schicht(ielem)) return true
     return false
 }
+// Biegestab mit Bewehrung bzw. Spannglied (ideell.ts)
+const ist_ideell = (ielem: number) => !!(el[ielem] as any)?.ideell_bs && el[ielem].isActive
+export function hat_ideell_staebe(): boolean {
+    for (let ielem = 0; ielem < nelem; ielem++) if (ist_ideell(ielem)) return true
+    return false
+}
 const ist_schicht = (ielem: number) => typeof (el[ielem] as any)?.spannungen_bei === 'function' && el[ielem].isActive
 
 export function schicht_tabellen(lf: number, gleichgewicht: boolean, theorie2: boolean): TSchichtTabelle[] {
@@ -93,13 +100,35 @@ function schicht_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean
         }
         erg.push(t)
     }
+    // Biegestab mit Bewehrung bzw. Spannglied (ideelle Querschnittswerte): Beton oben und unten, Stahl, Spannglied
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        if (!ist_ideell(ielem)) continue
+        const e = el[ielem] as any
+        const zeilen = sg_zeilen(e, lf, gleichgewicht, theorie2)
+        if (zeilen.length < 2) continue
+        const { xs, zm } = stellen(zeilen)
+        const sp: TIdeellSpannung[][] = xs.map((x) => { const [N, M] = n_m_bei(zeilen, x); return e.ideell_spannungen_bei(x, N, M, lf) })
+        if (sp[0].length === 0) continue
+        const rund = (v: number) => Math.abs(v) < 0.005 ? 0 : v
+        const t: TSchichtTabelle = {
+            ielem, titel: 'Element ' + el_name(ielem) + '  (' + msg('ideelle Querschnittswerte') + ')',
+            xs, x_max_M: Math.abs(zm.M) > 0 ? xs.find((x) => Math.abs(x - zm.x) <= 1e-6) ?? null : null, zeilen: [],
+        }
+        sp[0].forEach((z, k) => {
+            const text = z.spann ? msg('Spannglied') + ' ' + z.spann + ' (' + z.satz + ', ' + myFormat(z.As ?? 0, 2, 2) + ' cm²)'
+                : z.stahl ? msg('Stahl') + ' ' + z.satz + ' (' + myFormat(z.As ?? 0, 2, 2) + ' cm²)' : msg('Beton')
+            t.zeilen.push({ zbar: z.zbar, text, werte: sp.map((s) => rund(s[k].s)), stahl: z.stahl })
+        })
+        t.zeilen.sort((a, b) => a.zbar - b.zbar)
+        erg.push(t)
+    }
     return erg
 }
 
 export const SCHICHT_TITEL = () => msg('Schichtspannungen σ [N/mm²]')
 
 export function ausgabe_schichtspannungen(newDiv: HTMLDivElement, lf: number, gleichgewicht: boolean, theorie2: boolean) {
-    if (!hat_schichtstaebe()) return
+    if (!hat_schichtstaebe() && !hat_ideell_staebe()) return
     const kopf = document.createElement('p')
     kopf.innerHTML = '<b>' + SCHICHT_TITEL() + '</b>'
     kopf.title = msg('Beton an den Schichtgrenzen, Stahl je Bewehrungslage, Zug positiv; z̄ ab Oberkante')

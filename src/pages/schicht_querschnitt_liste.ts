@@ -228,6 +228,9 @@ function spannglied_info(g: TSpannglied): { grenzen: number[]; h: number } {
         grenzen.push(st.sa, st.se);
         const q = ist_schichtenstab(obj.get_stabtyp()) ? schichtquerschnitte.find((q) => q.name === obj.name_querschnitt) : undefined;
         if (q && h === 0 && q.zeilen.length > 1) h = q.zeilen[q.zeilen.length - 1].z - q.zeilen[0].z;
+        // Biegestab d2beam: Höhe des linear-elastischen Querschnitts [cm]
+        const ql = obj.get_stabtyp() === 0 ? querschnittset.find((q) => q.name === obj.name_querschnitt) : undefined;
+        if (ql && h === 0 && ql.height > 0) h = ql.height;
     }
     return { grenzen: [...new Set(grenzen.map((s) => Math.round(s * 1e6) / 1e6))], h };
 }

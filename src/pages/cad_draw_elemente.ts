@@ -2,6 +2,7 @@ import Two, { BoundingBox } from 'two.js'
 import { ist_schichtenstab } from './stabtypen';
 import { satz_seite, schichtquerschnitte, zuordnung_bereich } from './schichtquerschnitt';
 import { kurve_wert, spannglied_kurve, spannglied_pruefen, spannglieder, stab_auf_gerade } from './spannglied';
+import { querschnittset } from './querschnitte';
 
 import { System, STABWERK, TMass, maxBettung, set_maxBettung } from './rechnen'
 
@@ -108,7 +109,7 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
     line2.dashes = [10, 4];
     group.add(line2);
 
-    if (show_bewehrung && ist_schichtenstab(obj.stabTyp) && obj.bewehrung?.length) group.add(draw_bewehrung(obj, tr, x1, z1, sinus, cosinus, dsl));
+    if (show_bewehrung && (ist_schichtenstab(obj.stabTyp) || obj.stabTyp === 0) && obj.bewehrung?.length) group.add(draw_bewehrung(obj, tr, x1, z1, sinus, cosinus, dsl));
 
 
     // mit Stab-ID wie im Tab Ergebnisse: ID im Kreis auf der Stabmitte, Querschnittsname daneben
@@ -1685,7 +1686,7 @@ function draw_bewehrung(obj: TCAD_Stab, tr: CTrans, x1: number, z1: number, sinu
 //-------------------------------------------------------------------------------------------------------
 export function draw_spannglieder(tr: CTrans, staebe: TCAD_Stab[]) {
     //-------------------------------------------------------------------------------------------------------
-    // Spannglieder (Schichtenstab) schematisch: Verlauf über die Höhe auf ±12 px um die Systemlinie abgebildet
+    // Spannglieder (Schichtenstab, Biegestab) schematisch: Verlauf über die Höhe auf ±12 px um die Systemlinie abgebildet
     // (Oberkante oben, Unterkante auf der Seite der gestrichelten Faser), Name in der Mitte
     const group = new Two.Group();
     for (const g of spannglieder) {
@@ -1694,11 +1695,13 @@ export function draw_spannglieder(tr: CTrans, staebe: TCAD_Stab[]) {
         const ex = (g.xe - g.xa) / L, ez = (g.ze - g.za) / L;
         let h = 0;
         for (const st of staebe) {
-            if (!ist_schichtenstab(st.stabTyp)) continue;
+            if (!ist_schichtenstab(st.stabTyp) && st.stabTyp !== 0) continue;
             const a = CADNodes[st.index1], e = CADNodes[st.index2];
             if (!stab_auf_gerade(g, a.x, a.z, e.x, e.z)) continue;
-            const q = schichtquerschnitte.find((q) => q.name === st.name_querschnitt);
+            const q = ist_schichtenstab(st.stabTyp) ? schichtquerschnitte.find((q) => q.name === st.name_querschnitt) : undefined;
             if (q && q.zeilen.length > 1) { h = q.zeilen[q.zeilen.length - 1].z - q.zeilen[0].z; break; }
+            const ql = st.stabTyp === 0 ? querschnittset.find((q) => q.name === st.name_querschnitt) : undefined;
+            if (ql && ql.height > 0) { h = ql.height; break; }
         }
         if (!(h > 0)) h = Math.max(...g.punkte.map((p) => p.z), 1);
         const k = spannglied_kurve(g.punkte);

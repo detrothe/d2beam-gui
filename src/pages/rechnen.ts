@@ -35,6 +35,7 @@ import { cholesky, det_cholesky } from "./cholesky"
 import { CTimoshenko_beam } from "./timoshenko_beam"
 import { CSchichtStab } from "./schichtenstab"
 import type { TSchichtElement } from "./schicht_rechnen"
+import { ideelle_werte, type TIdeellElement } from "./ideell"
 import { set_wahre_tangente } from "./schicht_rechnen"
 import { beton_aktiv, h0_rechteck } from "./kriechen_ec2"
 import { CTruss } from "./truss"
@@ -323,6 +324,7 @@ export class TElement {
     isActive = true;
     elTyp: number = 0           // Stabtyp (stabtypen.ts): 0 Biegestab, 1–3 Fachwerkstab, 4–7 Schichtenstab
     schicht: TSchichtElement | null = null   // Schichtenstab: Querschnitt und Bewehrung des Teilelements (cad_rechnen)
+    ideell: TIdeellElement | null = null     // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
     nknoten: number = 2
     EModul: number = 0.0
     querdehnzahl: number = 0.3
@@ -2297,6 +2299,12 @@ async function calculate() {
             }
 
             el[ielem].setQuerschnittsdaten(emodul, Iy, area, wichte, ks, querdehnzahl, schubfaktor, height, zso, alphaT)
+            const idl = element[ielem].ideell
+            if (idl && el[ielem] instanceof CTimoshenko_beam) {
+                // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte, Systemlinie in der ideellen Schwerachse
+                const w = ideelle_werte(area, Iy, zso, height, emodul / 1000.0, idl)
+                ;(el[ielem] as CTimoshenko_beam).set_ideell(w, idl.mit_spannglied)
+            }
             if ((el[ielem] instanceof CTimoshenko_beam || el[ielem] instanceof CTruss) && bau_modus === 2 && beton_aktiv(querschnittset[index].beton)) {
                 // Kriechen und Schwinden (Stufe 6b); h0 = 0: 2 A / u aus Breite und Höhe
                 const b = querschnittset[index].beton!

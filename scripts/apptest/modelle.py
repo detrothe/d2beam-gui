@@ -2105,4 +2105,56 @@ for _n, _f in (("t59f_spann_nl_weg", "weg"), ("t59g_spann_nl_gemischt", "gemisch
     m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"sp": [[5, 1.0]], "schicht_formulierung": _f}
     m.save(_n + ".d2beam")
 
+# t60: Biegestab d2beam mit Bewehrung und Spannglied, ideelle Querschnittswerte (ideell.ts). Rechteck 30/60, E = 33000,
+#   schubstarr (d: mit Schub), Bewehrung „unten“ 10 cm² bei z̄ = 55 cm, Spannglied A_p = 10 cm², σ_p0 = 1000 N/mm²
+#   a) gerade z̄ = 50 cm, Einfeldträger 10 m (mit K1 = 1,0 und K2 = 0,9 · LF 1)
+#   b) Parabel 30 → 50 → 30 cm, nTeil = 1 (Teilelemente 0–5, 5–10 m)
+#   c) Zweifeldträger 2 × 10 m, Strang wie t59c, nTeil = 1; d) wie c mit Schubverformung (Schubfaktor 0,833)
+#   e) gerade, Übertragungslänge 2 m an beiden Enden
+#   f) Th. II. O. mit Spannglied-Vorspannung: Meldung; g) wie b mit „Materialeigenschaften nichtlinear“ (K1 = LF 1)
+QS_R = ["R", "mat-1", 33000, 540000, 1800, 60, 30, 1, 0, 0, 0.3, 30, 1e-05, 0, 0, 0, 0, 0, 1]
+def ideell_modell(name, punkte, L=10.0, kombis=None, nlf=1, schub=0.0, lpt=0.0, th2=False):
+    m = M(name, kombis=kombis, nlf=nlf, th2=th2)
+    m.d["version"] = 9
+    q = list(QS_R); q[9] = schub
+    m.d["qswerte"] = [q]
+    m.d["bewehrungssaetze"] = [{"name": "unten", "sorte": "", "Es": 200000, "lagen": [{"n": None, "d": None, "As": 10, "z": 5, "bezug": "u"}]},
+                               dict(SPANN)]
+    m.d["spannglieder"] = [{"name": "SG1", "satz": "Litze", "xa": 0.0, "za": 0.0, "xe": L, "ze": 0.0, "bezug": "o",
+                            "punkte": [{"s": s_, "z": z_, "waagerecht": w_, "w": a_} for s_, z_, w_, a_ in punkte],
+                            "lpt_a": lpt, "lpt_e": lpt}]
+    m.ideell = lambda st: st.update({"name_querschnitt": "R", "bewehrung": [{"satz": "unten", "xa": 0, "xe": -1, "vom_ende": False,
+                                     "verankert_a": False, "verankert_e": False}]})
+    return m
+_PG = [(0, 50, False, 0.5), (10, 50, False, 0.5)]
+_PP = [(0, 30, False, 0.5), (5, 50, True, 0.5), (10, 30, False, 0.5)]
+for _n, _p, _k, _nt, _lpt, _th2, _nl in (("t60a_ideell_gerade", _PG, [["K1", "1.0"], ["K2", "0.9"]], 10, 0.0, False, False),
+                                        ("t60b_ideell_parabel", _PP, None, 1, 0.0, False, False),
+                                        ("t60e_ideell_uebertragung", _PG, None, 1, 2.0, False, False),
+                                        ("t60f_ideell_th2_meldung", _PG, [["K1", "1.0"]], 1, 0.0, True, False),
+                                        ("t60g_ideell_parabel_nl", _PP, [["K1", "1.0"]], 1, 0.0, False, True)):
+    m = ideell_modell(_n, _p, kombis=_k, lpt=_lpt, th2=_th2)
+    if _nl: m.d["matprop_flag"] = "1"
+    a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=_nt); m.ideell(st); vorspannung(m, st, 1, 1000.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+    m.save(_n + ".d2beam")
+for _n, _schub in (("t60c_ideell_zweifeld", 0.0), ("t60d_ideell_zweifeld_schub", 0.833)):
+    m = ideell_modell(_n, [(0, 30, False, 0.5), (4, 50, True, 0.8), (10, 15, True, 0.2), (16, 50, True, 0.5), (20, 30, False, 0.5)],
+                      L=20.0, schub=_schub)
+    a = m.knoten(0, 0); b = m.knoten(10, 0); c = m.knoten(20, 0)
+    for i, j in ((a, b), (b, c)):
+        st = m.stab(i, j, nTeil=1); m.ideell(st); vorspannung(m, st, 1, 1000.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.lager(c, (0, 1, 0))
+    m.save(_n + ".d2beam")
+
+#   h) Spannglied über die Bedienung auf zwei Biegestäben 2 × 5 m (Vorbelegung des Dialogs mit h = 60 cm aus dem
+#      Querschnitt: Enden 30 cm frei, Mitte 50 cm Tiefpunkt), Einfeldträger: w(L/2) wie b
+m = ideell_modell("t60h_ideell_bedienung", _PP)
+m.d["spannglieder"] = []
+a = m.knoten(0, 0); b = m.knoten(5, 0); c = m.knoten(10, 0)
+for i, j in ((a, b), (b, c)):
+    st = m.stab(i, j, nTeil=1); m.ideell(st); vorspannung(m, st, 1, 1000.0)
+m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.d["apptest"] = {"spannglied": {"staebe": [0, 1]}}
+m.save("t60h_ideell_bedienung.d2beam")
+
 print("Modelle geschrieben")

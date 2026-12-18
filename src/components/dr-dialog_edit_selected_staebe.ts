@@ -3,7 +3,6 @@ import { customElement, state } from 'lit/decorators.js';
 import { msg, str, localized } from '@lit/localize';
 
 import { SlRadioGroup } from '@shoelace-style/shoelace';
-import { schichtquerschnitte } from '../pages/schichtquerschnitt';
 
 // Vordialog beim Editieren selektierter Stäbe (Seitenmenü): was soll für alle selektierten Stäbe geändert werden?
 //   0 = nur FE-Elementteilung, 1 = nur Querschnitt, 2 = alles (danach Dialog Stab-Eigenschaften),
@@ -88,7 +87,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
             ${this.mitTeilung ? html`<sl-radio value="3">${msg('nur Gelenke und Federn')}</sl-radio>` : ''}
             ${this.mitTeilung && this.nKennlinien > 0 ? html`<sl-radio value="4">${msg('Federkennlinie austauschen')}</sl-radio>` : ''}
             ${this.mitTeilung ? html`<sl-radio value="5">${msg('Stabvorverformung über alle (Strang)')}</sl-radio>` : ''}
-            ${this.mitTeilung && schichtquerschnitte.length > 0 ? html`<sl-radio value="6">${msg('Spannglied anlegen (Strang, Schichtenstab)')}</sl-radio>` : ''}
+            ${this.mitTeilung ? html`<sl-radio value="6">${msg('Spannglied anlegen (Strang)')}</sl-radio>` : ''}
          </sl-radio-group>
 
          <p ?hidden=${this.option !== '0'}>
@@ -113,7 +112,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
          </p>
 
          <p class="hinweis" ?hidden=${this.option !== '6'}>
-            ${msg('Die Schichtenstäbe müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben.')}
+            ${msg('Die Stäbe (Schichtenstäbe oder Biegestäbe d2beam) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Biegestab rechnet d2beam mit ideellen Querschnittswerten.')}
          </p>
 
          <div ?hidden=${this.option !== '4'}>
@@ -151,7 +150,6 @@ export class drDialogEdit_selected_staebe extends LitElement {
       this.mitTeilung = mitTeilung;
       this.nKennlinien = kennlinien.length;
       if (!mitTeilung && (this.option === '0' || this.option === '3' || this.option === '5' || this.option === '6')) this.option = '1';
-      if (this.option === '6' && schichtquerschnitte.length === 0) this.option = '1';
       if (this.option === '4' && (kennlinien.length === 0 || !mitTeilung)) this.option = '1';
       await this.updateComplete;
 

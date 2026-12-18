@@ -4219,6 +4219,97 @@ es eine zusätzliche mechanische Dehnung $\delta_s/L$ aller Fasern (Beton, Beton
 Verbund, Verluste aus Kriechen, Schwinden und Relaxation (pauschal über den Faktor in der Kombination) und der
 Zuggurt um das Spannglied.
 
+## Biegestab mit Bewehrung und Spannglied (ideelle Querschnittswerte)
+
+Bewehrungssätze und Spannglieder gibt es auch für den **Biegestab d2beam** mit einem linear-elastischen Querschnitt
+(Rechteck, Plattenbalken oder allgemein mit $A$, $I$, Schwerpunktabstand $z_{so}$ von der Oberkante, Höhe $h$ und
+E-Modul $E$). Die Bewehrung legst du im Dialog Stab-Eigenschaften wie beim Schichtenstab auf den Stab, das Spannglied
+über **Selektierte Stäbe editieren → Spannglied anlegen**. Der Stab rechnet dann linear mit **ideellen
+Querschnittswerten**.
+
+**Ideelle Werte.** Jede Bewehrungslage ist eine Punktfläche $A_s$ in der Höhe $\bar z_s$ (ab Oberkante) mit
+$n = E_s/E$, das Spannglied eine Punktfläche $A_p$ in der Höhe $\bar z_p(x)$ mit $n_p = E_p/E$. Weil der Beton an
+der Stelle der Lage schon in $A$ und $I$ steckt, zählt jede Lage mit dem Faktor $n - 1$. Die ideelle Schwerachse
+kommt aus Beton und Betonstahl,
+
+$$
+\bar z_i = \frac{A\cdot z_{so} + \sum (n - 1)\,A_s\,\bar z_s}{A + \sum (n - 1)\,A_s} ,
+$$
+
+und die Systemlinie liegt dort. Dass sie etwas unter dem Betonschwerpunkt liegt, wird nicht als Exzentrizität
+angesetzt (übliche Näherung). Das Spannglied läuft im Stab schräg oder gekrümmt; es zählt wie beim Schichtenstab
+nicht zur Schwerachse, aber zur Steifigkeit:
+
+$$
+A_i = A + \sum (n - 1)\,A_s + (n_p - 1)\,A_p ,
+$$
+$$
+I_i = I + A\,(z_{so} - \bar z_i)^2 + \sum (n - 1)\,A_s\,(\bar z_s - \bar z_i)^2 + (n_p - 1)\,A_p\cdot
+\overline{e^2} ,
+$$
+
+$e(x) = \bar z_p(x) - \bar z_i$ ist der Abstand des Spannglieds von der Systemlinie (nach unten positiv) und
+$\overline{e^2}$ sein quadratisches Mittel über das Teilelement. Der Biegestab hat je Teilelement konstante Werte. Die
+Kopplung von Normalkraft und Biegung, die ein Spannglied außerhalb der Achse eigentlich bringt ($ES_y$), fehlt hier;
+der Schichtenstab hat sie. Eigengewicht und Masse kommen weiter aus der Bruttofläche $A$.
+
+**Vorspannung.** Die Elementlast Vorspannung $\sigma_{p0}$ wirkt wie beim Schichtenstab als Vordehnung
+$\varepsilon_{p0} = \sigma_{p0}/E_p$ des Spannstahls (sofortiger Verbund). Im Querschnitt sind das die Schnittgrößen
+
+$$
+N_V(x) = P_0\cdot a(x), \qquad M_V(x) = P_0\cdot a(x)\cdot e(x), \qquad P_0 = \sigma_{p0}\cdot A_p ,
+$$
+
+$a(x)$ ist der Anteil der Vorspannung (über die Übertragungslänge linear von 0 auf 1). Die Schnittgrößen des
+Gesamtquerschnitts sind $N = EA_i\,\varepsilon + N_V$ und $M = EI_i\,\kappa + M_V$. Im Teilelement ist $e(x)$ eine
+Parabel und $a(x)$ linear, $M_V$ also ein Polynom 3. Grades. d2beam rechnet den beidseitig eingespannten
+Timoshenko-Stab damit geschlossen: Mit $N = \bar N$, $V = \bar V$, $M = \bar M_0 + \bar V x$ und
+
+$$
+\varepsilon = \frac{N - N_V}{EA_i}, \qquad \beta' = \kappa = \frac{M - M_V}{EI_i}, \qquad
+w' = -\beta + \frac{V}{GA_s}
+$$
+
+($\beta$ Verdrehung des Querschnitts) folgen aus $u(L) = \beta(L) = w(L) = 0$
+
+$$
+\bar N = \frac{1}{L}\int_0^L N_V\,dx, \qquad
+\bar V = \frac{12\,\big(I_1 - I_0 L/2\big)}{L^3 + 12\,\eta L}, \qquad \bar M_0 = \frac{I_0}{L} - \frac{\bar V L}{2},
+$$
+
+mit $I_0 = \int_0^L M_V\,dx$, $I_1 = \int_0^L x\,M_V\,dx$ und $\eta = EI_i/GA_s$. Diese Einspannkräfte sind der
+Lastvektor; die Verformungen im Stab sind die Formfunktionen plus die Verformung des eingespannten Stabes. Weil die
+Vorspannung keine äußere Last ist, sind die Schnittgrößen linear über den Stab (keine Umlenkkräfte im
+Gesamtquerschnitt): im statisch bestimmten Träger $N = M = 0$, im unbestimmten System die Zwangschnittgrößen
+$M_{p,ind}$. Das gilt nach Th. I. O.; nach Th. II. O. weist d2beam die Vorspannung über ein Spannglied beim Biegestab
+ab (dafür ist der Schichtenstab da). Ohne Spannglied im Stab bleibt die Vorspannung beim Biegestab zentrisch,
+$N_V = \sigma_V\cdot A$, wie bisher.
+
+**Spannungen.** Die Tabelle „Schichtspannungen“ zeigt für den Biegestab mit Bewehrung die Spannungen an Anfang, Mitte
+und Ende jedes Teilelements:
+
+$$
+\sigma_c(e) = \frac{N - N_V}{A_i} + \frac{M - M_V}{I_i}\,e, \qquad \sigma_s = n\cdot\sigma_c(e_s), \qquad
+\sigma_p = n_p\cdot\sigma_c(e_p) + \sigma_{p0}\cdot a ,
+$$
+
+Beton an Ober- und Unterkante ($e = -\bar z_i$ und $e = h - \bar z_i$). Eine Temperatur linear über die Höhe macht
+mit gleichem $\alpha_T$ für Beton und Stahl keine Eigenspannungen, sie steckt schon in $N$ und $M$.
+
+**Beispiel.** Rechteck $30/60$ cm, $E = 33\,000$ MN/m², unten $A_s = 10$ cm² bei $\bar z_s = 55$ cm
+($E_s = 200\,000$), gerades Spannglied $A_p = 10$ cm² bei $\bar z_p = 50$ cm ($E_p = 195\,000$,
+$\sigma_{p0} = 1000$ MN/m², $P_0 = 1$ MN), Einfeldträger $L = 10$ m. Mit $n - 1 = 5{,}061$ und $n_p - 1 = 4{,}909$:
+
+$$
+\bar z_i = 30{,}68 \text{ cm}, \quad A_i = 0{,}1900 \text{ m}^2, \quad I_i = 0{,}005891 \text{ m}^4, \quad
+e = 19{,}32 \text{ cm} .
+$$
+
+Statisch bestimmt ist $N = M = 0$, also $\kappa = -P_0 e/EI_i = -0{,}994\cdot 10^{-3}$ 1/m: der Träger hebt sich in der
+Mitte um $\kappa L^2/8 = 12{,}42$ mm und verkürzt sich um $P_0 L/EA_i = 1{,}60$ mm. Die Spannungen sind
+$+4{,}80$ (oben) und $-14{,}88$ MN/m² (unten), im Betonstahl $-80{,}2$ und im Spannstahl $931{,}5$ MN/m²
+(Test t60a). Der Schichtenstab gibt für dasselbe Spannglied ohne Betonstahl $13{,}19$ mm (Test t59a).
+
 ## Bettung, Kriechen und Grenzen
 
 **Bettung und Schubbettung.** Die Matrix der elastischen Bettung und der Schubbettung (Kapitel 10) läuft beim

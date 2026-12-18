@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.7.35, 18-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.7.36, 18-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -606,7 +606,7 @@ export class drHaupt extends LitElement {
             title=${msg('Schichtenquerschnitt für Schichtenstäbe')}>${msg('neuer Schichtenquerschnitt')}</sl-button>
           <br /><br />
         </p>
-        <p class="nur_schicht" style="display:none" title=${msg('Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.')}>
+        <p title=${msg('Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.')}>
           &nbsp;&nbsp;${msg('Norm für Beton und Betonstahl')}:
           <select id="id_norm_schicht" @change=${(e: Event) => set_norm_id((e.target as HTMLSelectElement).value)}>
             ${NORMEN.map((n) => html`<option value=${n.id}>${n.name}</option>`)}
@@ -624,15 +624,15 @@ export class drHaupt extends LitElement {
 
         </sl-tree>
 
-        <div class="nur_schicht" style="display:none">
+        <div>
           <h3 class="abschnitt">${msg('Bewehrungssätze')}</h3>
           <p>
             &nbsp;&nbsp;
-            <sl-button @click="${click_neuer_bewehrungssatz}" title=${msg('Bewehrungslagen für Schichtenstäbe, werden später wie Streckenlasten auf Stäbe gelegt')}>${msg('neuer Bewehrungssatz')}</sl-button>
+            <sl-button @click="${click_neuer_bewehrungssatz}" title=${msg('Bewehrungslagen für Schichtenstäbe und Biegestäbe d2beam (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt')}>${msg('neuer Bewehrungssatz')}</sl-button>
           </p>
           <sl-tree id="id_liste_bewehrung"></sl-tree>
           <h3 class="abschnitt">${msg('Spannglieder')}</h3>
-          <p class="hinweis_sg">&nbsp;&nbsp;${msg('Neues Spannglied: Schichtenstäbe auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.')}</p>
+          <p class="hinweis_sg">&nbsp;&nbsp;${msg('Neues Spannglied: Schichtenstäbe oder Biegestäbe d2beam auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.')}</p>
           <sl-tree id="id_liste_spannglied"></sl-tree>
         </div>
 

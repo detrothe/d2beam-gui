@@ -1,5 +1,5 @@
 import { msg, str } from '@lit/localize';
-import { ist_schichtenstab } from "./stabtypen";
+import { STABTYP_BIEGESTAB, ist_schichtenstab } from "./stabtypen";
 import { drDialogEdit_selected_elementlasten } from "../components/dr-dialog_edit_selected_elementlasten"
 import { drDialogEdit_selected_staebe } from "../components/dr-dialog_edit_selected_staebe"
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten"
@@ -1252,8 +1252,8 @@ function spannglied_aus_selektion() {
         alertdialog('ok', strang_fehlertext(st.fehler));
         return;
     }
-    if (staebe.some((s) => !ist_schichtenstab(s.get_stabtyp()))) {
-        alertdialog('ok', msg('Ein Spannglied ist nur in Schichtenstäben möglich. Wähle nur Schichtenstäbe aus.'));
+    if (staebe.some((s) => !ist_schichtenstab(s.get_stabtyp()) && s.get_stabtyp() !== STABTYP_BIEGESTAB)) {
+        alertdialog('ok', msg('Ein Spannglied ist nur in Schichtenstäben und Biegestäben d2beam möglich, nicht in Fachwerkstäben.'));
         return;
     }
     const gegen = st.glieder.filter((g) => g.richtung === -1).map((g) => staebe[g.index].ID);

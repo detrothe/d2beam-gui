@@ -1,5 +1,6 @@
 import { msg } from '@lit/localize';
 import { CElement } from "./element"
+import { einspannung_vordehnung, ideell_spannungen, vorspann_polynome, type TIdeellSpann, type TIdeellSpannung, type TIdeellWerte } from "./ideell"
 
 import {
     node, element, eload, lagerkraft, neloads, kombiTabelle, THIIO_flag, incr_neq, neq, u_lf, u0_komb, eigenform_container_u,
@@ -46,6 +47,9 @@ export class CTimoshenko_beam extends CElement {
     ks = 0.0
     Iy = 0.0
     area = 0.0
+    area_g = 0.0        // Bruttofläche für Eigengewicht und Masse (area ist mit Bewehrung die ideelle Fläche)
+    ideell_bs: TIdeellWerte | null = null   // Biegestab mit Bewehrung bzw. Spannglied (ideell.ts)
+    spann_ideell: TIdeellSpann[] | null = null   // Spannglieder im Teilelement; null = Vorspannung zentrisch (σ_V A)
     zso = 0.0
     alphaT = 0.0
     h = 0.0
@@ -257,6 +261,7 @@ export class CTimoshenko_beam extends CElement {
         this.emodul = emodul
         this.Iy = Iy
         this.area = area
+        this.area_g = area
         this.wichte = wichte
         this.ks = ks
         this.querdehnzahl = querdehnzahl
@@ -264,6 +269,14 @@ export class CTimoshenko_beam extends CElement {
         this.h = height
         this.zso = zso
         this.alphaT = alphaT
+    }
+
+    // ideelle Querschnittswerte (nach setQuerschnittsdaten); mit_spannglied: Vorspannung über die Spannglieder
+    set_ideell(w: TIdeellWerte, mit_spannglied: boolean) {
+        this.ideell_bs = w
+        this.area = w.A
+        this.Iy = w.I
+        this.spann_ideell = mit_spannglied ? w.spann : null
     }
 
     // Zahl der inneren Freiheitsgrade (Unterklassen, z. B. Schichtenstab); der Timoshenko-Stab hat keine
@@ -369,7 +382,7 @@ export class CTimoshenko_beam extends CElement {
         if (stadyn > 0) {
             this.emass = Array.from(Array(6), () => new Array(6));
             this.emassG = Array.from(Array(this.neqeG), () => new Array(this.neqeG));
-            this.mue = this.wichte * this.area / 10   // in Tonnen/m
+            this.mue = this.wichte * this.area_g / 10   // in Tonnen/m
             this.mass_gesamt = this.mue * this.sl
         }
 
@@ -518,7 +531,7 @@ export class CTimoshenko_beam extends CElement {
         if (this.bau_gelenke.length > 0) this.bau_gelenk_anfang(false)
 
         // Eigengewicht
-        this.stabgewicht = this.area * this.wichte
+        this.stabgewicht = this.area_g * this.wichte
         eload[ielem].pL = this.stabgewicht
         eload[ielem].pR = this.stabgewicht
 
@@ -1827,6 +1840,13 @@ export class CTimoshenko_beam extends CElement {
             //console.log("dispL0", eload[ieload].dispL0)
         }
 
+        else if (eload[ieload].art === 9 && this.spann_ideell) {   // Vorspannung über Spannglieder (ideell.ts)
+
+            const ez = this.vorspann_einspannung(ieload)
+            const re = eload[ieload].re
+            re[0] = -ez.N; re[1] = -ez.V; re[2] = -ez.M0
+            re[3] = ez.N; re[4] = ez.V; re[5] = ez.ML
+        }
         else if (eload[ieload].art === 9) {              // zentrische Vorspannung
 
             eload[ieload].re[0] = -this.area * eload[ieload].sigmaV * this.faktor_dehn
@@ -1899,6 +1919,29 @@ export class CTimoshenko_beam extends CElement {
 
         //console.log("elementload global ", eload[ieload].el_r)
 
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Biegestab mit ideellen Querschnittswerten: Spannungen an der Stelle x aus N, M im Lastfall bzw. in der Kombination
+    // lf (Th. I. O.: Lastfälle, dann Kombinationen; sonst nur Kombinationen)
+    ideell_spannungen_bei(x: number, N: number, M: number, lf: number): TIdeellSpannung[] {
+        if (!this.ideell_bs) return []
+        const sigma: { name: string; s: number }[] = []
+        if (this.spann_ideell && lf >= 0) for (let ie = 0; ie < neloads; ie++) {
+            const l = eload[ie]
+            if (l.element !== this.ielem || l.art !== 9) continue
+            const f = !(THIIO_flag === 0 && matprop_flag === 0) ? (kombiTabelle[lf]?.[l.lf - 1] ?? 0)
+                : lf < nlastfaelle ? (l.lf - 1 === lf ? 1 : 0) : (kombiTabelle[lf - nlastfaelle]?.[l.lf - 1] ?? 0)
+            if (f !== 0) sigma.push({ name: l.spannglied, s: f * l.sigmaV })
+        }
+        return ideell_spannungen(this.ideell_bs, Math.min(Math.max(x, 0), this.sl), this.sl, N, M, sigma)
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Vorspannung über die Spannglieder des Teilelements: eingespannter Stab mit den Schnittgrößen aus der Vordehnung
+    vorspann_einspannung(ieload: number) {
+        const { NV, MV } = vorspann_polynome(this.spann_ideell ?? [], eload[ieload].sigmaV, eload[ieload].spannglied, this.sl)
+        return einspannung_vordehnung(NV, MV, this.sl, this.emodul * this.area * this.faktor_dehn, this.emodul * this.Iy, this.eta)
     }
 
     //---------------------------------------------------------------------------------------------
@@ -2693,6 +2736,10 @@ export class CTimoshenko_beam extends CElement {
                             }
                         }
                     }
+                    else if (eload[ieload].art === 9 && this.spann_ideell) {   // Vorspannung über Spannglieder
+                        const f = this.vorspann_einspannung(ieload).feld(x)
+                        ux += f.u; wx += f.w; phix += f.phi
+                    }
                     else if (eload[ieload].art === 8) {         // Knotenverformung
 
                         let edisp0 = Array(6)
@@ -2958,6 +3005,12 @@ export class CTimoshenko_beam extends CElement {
                                     Mx = Mx - M
                                 }
                             }
+                        }
+                        else if (eload[ieload].art === 9 && this.spann_ideell) {   // Vorspannung über Spannglieder
+                            const f = this.vorspann_einspannung(ieload).feld(x)
+                            ux += f.u * fact; uxG += f.u * fact
+                            wx += f.w * fact; wxG += f.w * fact
+                            phix += f.phi * fact; phixG += f.phi * fact
                         }
                         else if (eload[ieload].art === 8) {         // Knotenverformung
 

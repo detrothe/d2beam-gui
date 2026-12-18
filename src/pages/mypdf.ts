@@ -5,7 +5,7 @@ import { verschiebung_bericht } from './stockwerk';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
 import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { zv_erg, zeitverlauf } from "./zeitverlauf";
-import { hat_schichtstaebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS } from "./ausgabe_schicht";
+import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS } from "./ausgabe_schicht";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -2011,7 +2011,7 @@ function pdf_knotenfedern(index: number, yy: number, links: number, fs: number):
 function pdf_schichtspannungen(lf_index: number, theorie2: boolean, yy: number, links: number, fs: number): number {
   //--------------------------------------------------------------------------------------------
   // Tabellen wie in der Ausgabe (ausgabe_schicht.ts): Beton an den Schichtgrenzen, Stahl je Lage, σ in N/mm²
-  if (!hat_schichtstaebe()) return yy
+  if (!hat_schichtstaebe() && !hat_ideell_staebe()) return yy
   const tabellen = schicht_tabellen(lf_index, ausgabe_gleichgewichtSG, theorie2)
   if (tabellen.length === 0) return yy
   yy = neueZeile(yy, fs, 1);

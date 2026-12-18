@@ -3,10 +3,11 @@ import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_z
 import { zeitverlauf, zv_index, ausschwingen_aktiv } from './zeitverlauf';
 import { antwortspektrum } from './antwortspektrum';
 import { el_name, set_elementnamen } from './elementnamen';
-import { ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
+import { STABTYP_BIEGESTAB, ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { bewehrung_grenzen, bezugsachse, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
 import { spannglied_im_stab, spannglied_im_teil, spannglied_lage, spannglied_pruefen, spannglied_teilung, spannglieder, type TSpannglied } from './spannglied';
+import { querschnittset } from './querschnitte';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
 
@@ -76,21 +77,33 @@ export function cad_rechnen() {
     {
         let fehler_schicht = 0
         const fehler = (t: string) => { write(t); fehler_schicht++ }
-        let hat_schicht = false
+        let hat_schicht = false, ideell_vorsp = false, ideell_bew = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
-            if (obj.elTyp !== CAD_STAB || !ist_schichtenstab(obj.get_stabtyp())) continue
-            hat_schicht = true
-            const q = schichtquerschnitt_von(obj.name_querschnitt)
-            if (!q) fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${obj.name_querschnitt} gibt es nicht`))
-            else if (schicht_pruefen(q) !== '') fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${q.name} ist fehlerhaft (${schicht_pruefen(q)})`))
+            if (obj.elTyp !== CAD_STAB) continue
+            const ist_schicht = ist_schichtenstab(obj.get_stabtyp())
+            const ist_biege = System !== FACHWERK && obj.get_stabtyp() === STABTYP_BIEGESTAB
+            if (!ist_schicht && !ist_biege) continue
             const sg = spannglieder_im_stab(obj)
+            if (ist_schicht) {
+                hat_schicht = true
+                const q = schichtquerschnitt_von(obj.name_querschnitt)
+                if (!q) fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${obj.name_querschnitt} gibt es nicht`))
+                else if (schicht_pruefen(q) !== '') fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${q.name} ist fehlerhaft (${schicht_pruefen(q)})`))
+            } else if (sg.length > 0 || (obj.bewehrung ?? []).length > 0) {
+                // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
+                ideell_bew = true
+                const ql = querschnittset.find((q) => q.name === obj.name_querschnitt)
+                if (ql && !(ql.height > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} eine Höhe h`))
+                if (ql && !(ql.emodul > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} einen E-Modul`))
+                if (sg.length > 0 && obj.elast.some((l) => l.typ === 3)) ideell_vorsp = true
+            }
             for (const s of sg) if (s.richtung !== 1)
                 fehler(msg(str`Stab ${obj.ID}: läuft gegen die Richtung des Spannglieds ${s.g.name} (Stab umdrehen)`))
             for (const last of obj.elast) {
                 if (last.typ !== 3) continue
                 const name = (last as TCAD_Vorspannung).spannglied ?? ''
-                if (sg.length === 0) fehler(msg(str`Stab ${obj.ID}: Vorspannung beim Schichtenstab nur über ein Spannglied, durch diesen Stab läuft keins`))
+                if (ist_schicht && sg.length === 0) fehler(msg(str`Stab ${obj.ID}: Vorspannung beim Schichtenstab nur über ein Spannglied, durch diesen Stab läuft keins`))
                 else if (name !== '' && !sg.some((s) => s.g.name === name)) fehler(msg(str`Stab ${obj.ID}: das Spannglied ${name} läuft nicht durch diesen Stab`))
             }
             for (const z of obj.bewehrung ?? []) {
@@ -107,13 +120,20 @@ export function cad_rechnen() {
             for (let i = 0; i < list.size; i++) {
                 const obj = list.getNext(i) as TCAD_Stab;
                 if (obj.elTyp !== CAD_STAB || ist_schichtenstab(obj.get_stabtyp())) continue
+                if (System !== FACHWERK && obj.get_stabtyp() === STABTYP_BIEGESTAB) continue
                 if (spannglieder_im_stab(obj).some((s) => s.g === g))
-                    write(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, der kein Schichtenstab ist; dort wirkt es nicht`))
+                    write(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, einen Fachwerkstab; dort wirkt es nicht`))
             }
         }
         if (hat_schicht) {
             // nichtlineares Material (Stufe 4b), nach Th. II. O. mit Art B (von Kármán, Stufe 4c)
             if (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen)) fehler(msg('Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
+        }
+        if (ideell_bew && hat_zeiteffekte(nkombinationen)) fehler(msg('Biegestab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe'))
+        if (ideell_vorsp) {
+            // Vorspannung über ein Spannglied beim Biegestab: Einspannkräfte und Verformungen im Stab nach Th. I. O.
+            if (THIIO_flag === 1) fehler(msg('Vorspannung über ein Spannglied beim Biegestab nur nach Theorie I. Ordnung; für Th. II. O. den Schichtenstab nehmen'))
+            if (hat_bauphasen(nkombinationen)) fehler(msg('Vorspannung über ein Spannglied beim Biegestab: Bauphasen kommen in einer späteren Ausbaustufe'))
         }
         if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
     }
@@ -284,8 +304,8 @@ export function cad_rechnen() {
                         if ((last as TCAD_Streckenlast).xb >= 0.0) p_strecke.push((last as TCAD_Streckenlast).xb)
                     }
                 }
-                if (schicht) p_strecke.push(...bewehrung_grenzen(obj.bewehrung ?? [], L_el))   // konstante Bewehrung je Teilelement
-                if (schicht) for (const s of spannglieder_im_stab(obj)) p_strecke.push(...spannglied_teilung(s.g, s.s0, L_el))   // Verlauf je Teilelement ein Polynom
+                if (schicht || obj.get_stabtyp() === STABTYP_BIEGESTAB) p_strecke.push(...bewehrung_grenzen(obj.bewehrung ?? [], L_el))   // konstante Bewehrung je Teilelement
+                if (schicht || obj.get_stabtyp() === STABTYP_BIEGESTAB) for (const s of spannglieder_im_stab(obj)) p_strecke.push(...spannglied_teilung(s.g, s.s0, L_el))   // Verlauf je Teilelement ein Polynom
                 teilung = stab_teilen(L_el, obj.nTeil, tol, p_einzel, p_strecke)
                 for (const h of teilung.hinweise) write(msg(str`Stab ${obj.elNo}: Lastpunkt zusammengefasst (Abstand kleiner ${myFormat(tol, 1, 4)} m): ${h}`))
             }
@@ -583,6 +603,19 @@ export function cad_rechnen() {
                 }
                 element[ielem].elTyp = obj.get_stabtyp();
                 element[ielem].schicht = null
+                element[ielem].ideell = null
+                if (obj.get_stabtyp() === STABTYP_BIEGESTAB) {
+                    // Biegestab mit Bewehrung bzw. Spannglied: Lagen des Teilelements für die ideellen Querschnittswerte
+                    const x0 = plan.xs[k], x1 = plan.xs[k + 1]
+                    const lagen = lagen_im_bereich(obj.bewehrung ?? [], plan.L_el, x0, x1, plan.tol)
+                    const sg = spannglieder_im_stab(obj)
+                    for (const s of sg) {
+                        const satz = bewehrungssaetze.find((b) => b.name === s.g.satz)
+                        if (satz && spannglied_im_teil(s.g, s.s0, x0, x1)) lagen.push(spannglied_lage(s.g, satz, s.s0))
+                    }
+                    if (lagen.length > 0 || sg.length > 0)
+                        element[ielem].ideell = { lagen, x0, x1, mit_spannglied: sg.length > 0, stab: String(obj.ID) }
+                }
                 if (ist_schichtenstab(obj.get_stabtyp())) {
                     // Schichtenstab: Querschnitt, Bezugsachse und die im Teilelement wirksame Bewehrung
                     const q = schichtquerschnitt_von(obj.name_querschnitt)!
