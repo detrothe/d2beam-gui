@@ -5,7 +5,7 @@ import { msg, localized, updateWhenLocaleChanges } from '@lit/localize';
 import { SlCheckbox, SlRange } from '@shoelace-style/shoelace';
 import { stadyn, System, THIIO_flag, matprop_flag } from '../pages/rechnen';
 import { reset_dyn_eigenformen } from '../pages/grafik';
-import { hat_schichtstaebe } from '../pages/ausgabe_schicht';
+import { hat_schichtstaebe, hat_spannglieder } from '../pages/ausgabe_schicht';
 import { schicht_optionen } from '../pages/schichtenstab';
 
 
@@ -19,6 +19,7 @@ export const draw_sg = {
     S: false,
     T: false,       // Schubspannung τ(z) im Spannungsschnitt
     HS: false,      // Hauptspannungen und Risse im Schichtenstab
+    SP: false,      // Spannglieder: σ_p über die Lauflänge
 }
 
 export let draw_group = false;
@@ -294,6 +295,11 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_zustand2" @sl-change="${this._checkbox_zustand2}"></sl-checkbox>
             </div>
 
+            <div class="item1 zeile zeile_SP" title="${msg('Spannglieder: σ_p entlang der Stäbe (Fläche, je Spannglied eine Farbe) und die eingeprägte Vorspannung σ_p0 mit Übertragungslänge (gestrichelt); der Abstand ist Δσ_p aus dem Verbund. Mit der Maus Werte anzeigen.')}">${msg('Spannglieder')} σ<sub>p</sub></div>
+            <div class="zeile zeile_SP">
+               <sl-checkbox id="id_spannglieder" @sl-change="${this._checkbox_spannglieder}"></sl-checkbox>
+            </div>
+
             <div class="item1 zeile zeile_thiio">${msg('Knickfigur')}</div>
             <div class="zeile  zeile_thiio">
                <sl-checkbox id="id_knickfigur" @sl-change="${this._checkbox_knickfigur}"></sl-checkbox>
@@ -447,6 +453,7 @@ export class drControlPanel extends LitElement {
             }
             this.showController(!this.show_main && (THIIO_flag !== 0 || matprop_flag > 0 || stadyn === 1), 'kurve');
             this.showController(!this.show_main && stadyn !== 1 && hat_schichtstaebe(), 'HS');
+            this.showController(!this.show_main && stadyn !== 1 && hat_spannglieder(), 'SP');
             this.kurve_label();
 
             if (System !== 0) {   // Fachwerk: keine Querkraft und kein Moment
@@ -599,6 +606,12 @@ export class drControlPanel extends LitElement {
         const el = this.shadowRoot?.getElementById('id_schubspannungen') as SlCheckbox;
         draw_sg.T = el.checked;
         window.dispatchEvent(new Event("draw_spannungen_grafik"));
+    }
+
+    _checkbox_spannglieder() {
+        const el = this.shadowRoot?.getElementById('id_spannglieder') as SlCheckbox;
+        draw_sg.SP = el.checked;
+        window.dispatchEvent(new Event("draw_hauptspannungen_grafik"));
     }
 
     _checkbox_hauptspannungen() {
@@ -1023,6 +1036,7 @@ export function show_controller_results(wert: boolean) {
             else (shad).showController_thiio(true);
             (shad).showController(wert && (THIIO_flag !== 0 || matprop_flag > 0 || stadyn === 1), 'kurve');
             (shad).showController(wert && stadyn !== 1 && hat_schichtstaebe(), 'HS');
+            (shad).showController(wert && stadyn !== 1 && hat_spannglieder(), 'SP');
             (shad).kurve_label();
 
         }

@@ -74,6 +74,7 @@ Entwurf: `schichtenstab_entwurf.md`.
   V3.7.36: Bewehrungssätze und Spannglieder auch beim Biegestab d2beam (ideelle Querschnittswerte, `ideell.ts`,
   Vorspannung nur Th. I. O.), Tests t60a–h. Offen dort: Th. II. O. und Kriechen mit Spannglied.
   V3.7.37: Tabelle „Spannglieder“ (σ_p0·a, Δσ_p, σ_p, P über die Lauflänge s) in Ausgabe und PDF.
+  V3.7.38: Grafik „Spannglieder σ_p“ im Tab Ergebnisse (σ_p als Fläche, σ_p0·a gestrichelt, Werte mit der Maus).
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.

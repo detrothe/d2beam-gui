@@ -65,6 +65,15 @@ export function hat_ideell_staebe(): boolean {
     return false
 }
 const ist_schicht = (ielem: number) => typeof (el[ielem] as any)?.spannungen_bei === 'function' && el[ielem].isActive
+// Element mit Spannglied (Schichtenstab oder Biegestab mit ideellen Querschnittswerten)
+export function hat_spannglieder(): boolean {
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        const e = el[ielem] as any
+        if (ist_schicht(ielem) && e.sd?.lagen?.some((l: any) => l.spann)) return true
+        if (ist_ideell(ielem) && e.spann_ideell?.length > 0) return true
+    }
+    return false
+}
 
 export function schicht_tabellen(lf: number, gleichgewicht: boolean, theorie2: boolean): TSchichtTabelle[] {
     return linear(() => schicht_tabellen_(lf, gleichgewicht, theorie2))
@@ -132,16 +141,18 @@ export const SCHICHT_TITEL = () => msg('Schichtspannungen σ [N/mm²]')
 // Spannglieder: je Spannglied σ_p und P = σ_p · A_p entlang der Lauflänge s, an Anfang, Mitte und Ende jedes
 // Teilelements (Schichtenstab und Biegestab mit ideellen Querschnittswerten). σ_p0 = eingeprägte Vorspannung mit dem
 // Anteil aus der Übertragungslänge, Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten).
-export interface TSpannZeile { elem: string; x: number; s: number; zbar: number; s0: number; sp: number; P: number }
+export interface TSpannZeile { ielem: number; elem: string; x: number; s: number; zbar: number; s0: number; sp: number; P: number }
 export interface TSpannTabelle { name: string; satz: string; Ap: number; zeilen: TSpannZeile[] }
 
 export const SPANN_TITEL = () => msg('Spannglieder: σ_p und P = σ_p · A_p')
 export const SPANN_HINWEIS = () => msg('x im Element, s = Lauflänge ab dem Anfang des Spannglieds, z̄ ab Oberkante; σ_p0 = eingeprägte Vorspannung (mit Übertragungslänge), Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten), Zug positiv')
 
-export function spann_tabellen(lf: number, gleichgewicht: boolean, theorie2: boolean): TSpannTabelle[] {
-    return linear(() => spann_tabellen_(lf, gleichgewicht, theorie2))
+// n = Stellen je Teilelement (Tabelle 3: Anfang, Mitte, Ende; Grafik mehr), die Grafik braucht auch an den Stößen
+// die Zeilen beider Elemente (zusammenfassen = false)
+export function spann_tabellen(lf: number, gleichgewicht: boolean, theorie2: boolean, n = 3, zusammenfassen = true): TSpannTabelle[] {
+    return linear(() => spann_tabellen_(lf, gleichgewicht, theorie2, Math.max(2, n), zusammenfassen))
 }
-function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean): TSpannTabelle[] {
+function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean, n: number, zusammenfassen: boolean): TSpannTabelle[] {
     const tab = new Map<string, TSpannTabelle>()
     for (let ielem = 0; ielem < nelem; ielem++) {
         const schicht = ist_schicht(ielem)
@@ -152,7 +163,8 @@ function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean):
         const zeilen = sg_zeilen(e, lf, gleichgewicht, theorie2)
         if (zeilen.length < 2) continue
         const x0 = zeilen[0].x, x1 = zeilen[zeilen.length - 1].x
-        for (const x of [x0, (x0 + x1) / 2, x1]) {
+        for (let k = 0; k < n; k++) {
+            const x = x0 + (x1 - x0) * k / (n - 1)
             const [N, M] = n_m_bei(zeilen, x)
             const reihen: { spann?: string; satz?: string; As?: number; zbar: number; s: number; s0?: number }[] =
                 schicht ? e.spannungen_bei(x, N, M, lf).stahl : e.ideell_spannungen_bei(x, N, M, lf)
@@ -165,7 +177,7 @@ function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean):
                 const s = g && Lg > 0 ? ((px - g.xa) * (g.xe - g.xa) + (pz - g.za) * (g.ze - g.za)) / Lg : 0
                 let t = tab.get(r.spann)
                 if (!t) tab.set(r.spann, t = { name: r.spann, satz: r.satz ?? '', Ap: r.As ?? 0, zeilen: [] })
-                t.zeilen.push({ elem: el_name(ielem), x, s, zbar: r.zbar, s0: r.s0 ?? 0, sp: r.s, P: r.s * (r.As ?? 0) / 10 })
+                t.zeilen.push({ ielem, elem: el_name(ielem), x, s, zbar: r.zbar, s0: r.s0 ?? 0, sp: r.s, P: r.s * (r.As ?? 0) / 10 })
             }
         }
     }
@@ -173,7 +185,7 @@ function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean):
     for (const t of erg) {
         t.zeilen.sort((a, b) => a.s - b.s)
         // Stoß zweier Elemente: nur eine Zeile, wenn beide Seiten gleich sind (ein Sprung bleibt sichtbar)
-        t.zeilen = t.zeilen.filter((z, i, a) => i === 0 || Math.abs(z.s - a[i - 1].s) > 1e-6 || Math.abs(z.sp - a[i - 1].sp) > 0.005
+        if (zusammenfassen) t.zeilen = t.zeilen.filter((z, i, a) => i === 0 || Math.abs(z.s - a[i - 1].s) > 1e-6 || Math.abs(z.sp - a[i - 1].sp) > 0.005
             || Math.abs(z.s0 - a[i - 1].s0) > 0.005)
     }
     return erg

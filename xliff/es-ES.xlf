@@ -6956,6 +6956,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>P = σ_p · A_p, Zug positiv</source>
   <target>P = σ_p · A_p, tracción positiva</target>
 </trans-unit>
+<trans-unit id="s72c78ced7e6986e1">
+  <source>Spannglieder: σ_p entlang der Stäbe (Fläche, je Spannglied eine Farbe) und die eingeprägte Vorspannung σ_p0 mit Übertragungslänge (gestrichelt); der Abstand ist Δσ_p aus dem Verbund. Mit der Maus Werte anzeigen.</source>
+  <target>Tendones: σ_p a lo largo de las barras (área, un color por tendón) y el pretensado impuesto σ_p0 con longitud de transmisión (discontinuo); la diferencia es Δσ_p por adherencia. Mover el ratón para ver valores.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

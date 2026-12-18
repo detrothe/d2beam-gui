@@ -8,6 +8,7 @@ import { kurve_laststeigerung, kontroll_text, kurve_svg, kurve_zeigen, laststeig
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
 import { laststeigerung, type TLaststeigerung, bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status } from "./rechnen";
 import { el_gruppe, el_name } from './elementnamen';
+import { spann_tabellen } from './ausgabe_schicht';
 import { msg } from '@lit/localize';
 import Two from 'two.js'
 
@@ -1635,6 +1636,77 @@ function draw_spannungslinien(two: Two) {
         txt.alignment = 'left'
         txt.baseline = 'middle'
     }
+}
+
+//--------------------------------------------------------------------------------------------------------
+// Spannglieder: σ_p entlang der Stäbe als Fläche auf der Unterseite (Zug positiv), je Spannglied eine Farbe, dazu die
+// eingeprägte Vorspannung σ_p0 mit Übertragungslänge gestrichelt; der Abstand der Linien ist Δσ_p aus dem Verbund.
+// Nur für einen Lastfall bzw. eine Kombination (nicht für die Umhüllende). Werte mit der Maus.
+//--------------------------------------------------------------------------------------------------------
+const FARBEN_SPANN = ['#7b1fa2', '#00897b', '#e65100', '#5d4037', '#1565c0']
+
+function draw_spannglieder(two: Two) {
+    const { lf_index, nLoop, th2 } = sg_auswahl()
+    if (nLoop > 1) return
+    const tabellen = spann_tabellen(lf_index, show_gleichgewichtSG, th2, 11, false)
+    const bau_k = bau_ikomb()
+    let smax = 0.0
+    for (const t of tabellen) for (const z of t.zeilen) smax = Math.max(smax, Math.abs(z.sp), Math.abs(z.s0))
+    if (!(smax > 0.0)) return
+    const sf = 0.08 * slmax / smax * scaleFactor_panel
+    const lw = 2 / devicePixelRatio
+    tabellen.forEach((t, it) => {
+        const farbe = FARBEN_SPANN[it % FARBEN_SPANN.length]
+        let gr = { wert: -Infinity, x: 0.0, z: 0.0, tx: 0.0, tz: 0.0, P: 0.0 }
+        const elemente = [...new Set(t.zeilen.map((z) => z.ielem))]
+        for (const ielem of elemente) {
+            if (!stab[ielem].isActive || !bau_aktiv(ielem, bau_k)) continue
+            const zl = t.zeilen.filter((z) => z.ielem === ielem).sort((a, b) => a.x - b.x)
+            if (zl.length < 2) continue
+            const si = element[ielem].sinus, co = element[ielem].cosinus
+            const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
+            // Punkt im Abstand a (Weltkoordinaten) senkrecht zur Stabachse an der Stelle x, a > 0 auf der Unterseite
+            const punkt = (x: number, a: number): [number, number] => [tr.xPix(xs1 + co * x - si * a), tr.zPix(zs1 + si * x + co * a)]
+            const ecken: any[] = zl.map((z) => new Two.Anchor(...punkt(z.x, 0.0)))
+            for (let i = zl.length - 1; i >= 0; i--) ecken.push(new Two.Anchor(...punkt(zl[i].x, zl[i].sp * sf)))
+            const flaeche = two.makePath(ecken)
+            flaeche.fill = farbe
+            flaeche.opacity = 0.25
+            flaeche.noStroke()
+            const linie = two.makePath(zl.map((z) => new Two.Anchor(...punkt(z.x, z.sp * sf))))
+            linie.closed = false
+            linie.noFill()
+            linie.stroke = farbe
+            linie.linewidth = lw
+            const p0 = two.makePath(zl.map((z) => new Two.Anchor(...punkt(z.x, z.s0 * sf))))
+            p0.closed = false
+            p0.noFill()
+            p0.stroke = farbe
+            p0.linewidth = 1 / devicePixelRatio
+            p0.dashes = [6 / devicePixelRatio, 4 / devicePixelRatio]
+            for (const z of zl) {
+                const [px, pz] = punkt(z.x, z.sp * sf)
+                werte.push(new TWerte())
+                werte[index_werte].x = px
+                werte[index_werte].z = pz
+                werte[index_werte].wert = t.name + ': σp = ' + myFormat(z.sp, 1, 1) + ' N/mm², P = ' + myFormat(z.P, 1, 1) + ' kN'
+                index_werte++
+                if (z.sp > gr.wert) {
+                    const [tx, tz] = punkt(z.x, Math.max(z.sp, z.s0) * sf)   // Text unter beiden Linien
+                    gr = { wert: z.sp, x: px, z: pz, tx, tz, P: z.P }
+                }
+            }
+        }
+        if (gr.wert === -Infinity) return
+        const kreis = two.makeCircle(gr.x, gr.z, 3 / devicePixelRatio, 10)
+        kreis.fill = farbe
+        kreis.stroke = 'none'
+        const txt = two.makeText(t.name + ': max σp = ' + myFormat(gr.wert, 1, 1) + ' N/mm² (P = ' + myFormat(gr.P, 1, 1) + ' kN)',
+            gr.tx + 6, gr.tz + 6, style_txt_werte)
+        txt.fill = farbe
+        txt.alignment = 'left'
+        txt.baseline = 'top'
+    })
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -4868,6 +4940,10 @@ export function drawsystem(svg_id = 'artboard') {
     if (draw_sg.HS && show_selection && !zv_aktiv && !as_aktiv && flag_eingabe !== 0 && stadyn !== 1) {
         show_lasten_temp = false
         draw_hauptspannungen(two)
+    }
+    if (draw_sg.SP && show_selection && !zv_aktiv && !as_aktiv && flag_eingabe !== 0 && stadyn !== 1) {
+        show_lasten_temp = false
+        draw_spannglieder(two)
     }
     if ((((show_spannungen || show_schub) && !zv_aktiv) || (draw_sg.HS && !zv_aktiv && !as_aktiv && stadyn !== 1)) && show_selection && flag_eingabe !== 0) {
         spannung_einheit_zeichnen(two, hoehe)

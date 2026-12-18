@@ -4348,6 +4348,15 @@ $\sigma_c(e_p) = -0{,}5\cdot(1/0{,}1900 + 0{,}1932^2/0{,}005891)$ MN/m² $= -5{,
 $\Delta\sigma_p = n_p\cdot\sigma_c = 5{,}909\cdot(-5{,}80) = -34{,}27$ N/mm²: $\sigma_p = 465{,}73$ N/mm²,
 $P = 465{,}7$ kN. Ab $s = 2$ m ist $\sigma_p = 931{,}47$ N/mm², $P = 931{,}5$ kN (Test t60e, auch im PDF).
 
+**Grafik.** Im Tab Ergebnisse zeigt das Bedienfeld die Zeile „Spannglieder σ_p“, sobald ein Stab ein Spannglied hat.
+Eingeschaltet zeichnet die Grafik für den gewählten Lastfall bzw. die gewählte Kombination $\sigma_p$ als Fläche auf
+der Unterseite der Stäbe, senkrecht zur Stabachse, an 11 Stellen je Teilelement, je Spannglied in einer eigenen
+Farbe. Gestrichelt dazu die eingeprägte Vorspannung $\sigma_{p0}\cdot a$ (mit der Übertragungslänge); der Abstand der
+beiden Linien ist $\Delta\sigma_p = \sigma_p - \sigma_{p0}\cdot a$ aus dem Verbund. Das größte $\sigma_p$ jedes
+Spannglieds ist mit $P = \sigma_p\cdot A_p$ beschriftet, mit der Maus erscheinen $\sigma_p$ und $P$ an jeder Stelle.
+Im Beispiel steigt $\sigma_p$ auf den ersten 2 m linear von 0 auf 931,47 N/mm², bei $s = 1$ m zeigt die Maus
+$\sigma_p = 465{,}7$ N/mm², $P = 465{,}7$ kN. Für „alle Kombinationen“ (Umhüllende) zeichnet die Grafik nichts.
+
 ## Bettung, Kriechen und Grenzen
 
 **Bettung und Schubbettung.** Die Matrix der elastischen Bettung und der Schubbettung (Kapitel 10) läuft beim

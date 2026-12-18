@@ -405,7 +405,12 @@ Ausgabe und im PDF, für Schichtenstab und Biegestab d2beam: Zeilen an Anfang, M
 der Lauflänge $s$, Spalten Element, $x$, $s$, $\bar z$, $\sigma_{p0}\cdot a$, $\Delta\sigma_p$ (Verbund),
 $\sigma_p$, $P = \sigma_p A_p$ (`spann_tabellen` in `ausgabe_schicht.ts`). Tests in t59a/b/e und t60b/e.
 
-Noch offen aus P1: Hinweise auf σ-Grenzen, Zuggurt mit $\varnothing_p$, Verlauf $\sigma_p(s)$ als Grafik.
+**Grafik Spannglieder (V3.7.38).** Im Tab Ergebnisse, Bedienfeld „Spannglieder σ_p“ (nur wenn ein Spannglied
+existiert): $\sigma_p$ als Fläche auf der Unterseite der Stäbe, je Spannglied eine Farbe, $\sigma_{p0}\cdot a$
+gestrichelt, größtes $\sigma_p$ mit $P$ beschriftet, Werte mit der Maus; 11 Stellen je Teilelement, nur für einen
+Lastfall bzw. eine Kombination (`draw_spannglieder` in `grafik.ts`).
+
+Noch offen aus P1: Hinweise auf σ-Grenzen, Zuggurt mit $\varnothing_p$.
 
 # Tests (Vorschlag)
 

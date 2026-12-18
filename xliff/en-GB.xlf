@@ -6955,6 +6955,10 @@ The file is saved in the default download folder</target>
   <source>P = σ_p · A_p, Zug positiv</source>
   <target>P = σ_p · A_p, tension positive</target>
 </trans-unit>
+<trans-unit id="s72c78ced7e6986e1">
+  <source>Spannglieder: σ_p entlang der Stäbe (Fläche, je Spannglied eine Farbe) und die eingeprägte Vorspannung σ_p0 mit Übertragungslänge (gestrichelt); der Abstand ist Δσ_p aus dem Verbund. Mit der Maus Werte anzeigen.</source>
+  <target>Tendons: σ_p along the members (area, one colour per tendon) and the applied prestress σ_p0 with transmission length (dashed); the gap is Δσ_p from bond. Move the mouse to show values.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
