@@ -13,7 +13,7 @@ import { drButtonPM } from "../components/dr-button-pm";
 
 import { alertdialog } from "./confirm_dialog"
 
-import { CAD_BEMASSUNG, CAD_KNLAST, CAD_KNMASSE, CAD_KNOTEN, CAD_KNOTVERFORMUNG, CAD_LAGER, CAD_STAB, list } from "./cad";
+import { CAD_BEMASSUNG, CAD_KNLAST, CAD_KNMASSE, CAD_KNOTEN, CAD_KNOTVERFORMUNG, CAD_LAGER, CAD_STAB, list } from "./cad_zustand";
 import { TCAD_Bemassung } from "./cad_bemassung";
 import { cad_buttons } from "./cad_buttons";
 import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_draw_elementlasten";

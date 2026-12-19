@@ -111,13 +111,13 @@ await ev(`(async () => { __H.getElementById('id_liste_bewehrung').querySelector(
 await bild(B1('dialog_bewehrungssatz'), await ev(`__dlg('id_dialog_bewehrungssatz')`));
 await ev(`(async () => { __H.getElementById('id_dialog_bewehrungssatz').schliessen(false); await __sleep(400); __walk(document); return true })()`);
 // Stäbe selektieren, „Selektierte Stäbe editieren“ mit der Option „Spannglied anlegen (Strang)“
-await ev(`(async () => { await __tab('tab-cad'); const C = await __imp('/src/pages/cad.ts'); const S = await __imp('/src/pages/cad_select.ts');
+await ev(`(async () => { await __tab('tab-cad'); const C = await __imp('/src/pages/cad_zustand.ts'); const S = await __imp('/src/pages/cad_select.ts');
   for (let i = 0; i < C.list.size; i++) { const o = C.list.getNext(i); o.multiSelected = o.elTyp === C.CAD_STAB; }
   S.edit_selected_button(); await __sleep(800);
   const vor = __H.getElementById('id_dialog_edit_selected_staebe'); vor.option = '6'; await vor.updateComplete; await __sleep(400); return true })()`);
 await bild(B1('editieren'), await ev(`__dlg('id_dialog_edit_selected_staebe')`));
 await ev(`(async () => { __H.getElementById('id_dialog_edit_selected_staebe')._dialog_abbruch(); await __sleep(400); __walk(document);
-  const C = await __imp('/src/pages/cad.ts'); for (let i = 0; i < C.list.size; i++) C.list.getNext(i).multiSelected = false; return true })()`);
+  const C = await __imp('/src/pages/cad_zustand.ts'); for (let i = 0; i < C.list.size; i++) C.list.getNext(i).multiSelected = false; return true })()`);
 await dialog_spannglied(B1('dialog_spannglied'));
 // Dialog Elementlast mit der Vorspannung (wie beim Bearbeiten der Last)
 await ev(`(async () => { await __tab('tab-cad'); const d = __H.getElementById('id_dialog_elementlast');

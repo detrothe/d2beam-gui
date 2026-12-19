@@ -6,7 +6,20 @@ import { testeZahl } from "./utility.js";
 import { touch_support_table, set_touch_support_table } from './globals';
 import SlCheckbox from "@shoelace-style/shoelace/dist/components/checkbox/checkbox.js";
 import { drDialogEinstellungen } from "../components/dr-dialog_einstellungen.js";
-import { set_dx_offset_touch_factor, set_dz_offset_touch_factor, set_fangweite_cursor, set_penLikeTouch, set_raster_dx, set_raster_dz, set_raster_xmax, set_raster_xmin, set_raster_zmax, set_raster_zmin, set_show_units, set_touch_support } from "./cad.js";
+import {
+    set_dx_offset_touch_factor,
+    set_dz_offset_touch_factor,
+    set_fangweite_cursor,
+    set_penLikeTouch,
+    set_raster_dx,
+    set_raster_dz,
+    set_raster_xmax,
+    set_raster_xmin,
+    set_raster_zmax,
+    set_raster_zmin,
+    set_show_units,
+    set_touch_support
+} from "./cad_zustand";
 import { drHaupt } from "../components/dr-haupt.js";
 //console.log("vor getElementId")
 //document.getElementById("unitLength")?.addEventListener('change', einstellungen);

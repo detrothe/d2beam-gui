@@ -1,6 +1,6 @@
 import { msg } from '@lit/localize';
 import Two from "two.js";
-import { CAD_BEMASSUNG, einheit_bemassung, list, select_color, slmax_cad, style_txt, timer } from "./cad"
+import { CAD_BEMASSUNG, einheit_bemassung, list, select_color, slmax_cad, style_txt, timer } from "./cad_zustand"
 import { buttons_control, set_help_text } from "./cad_buttons"
 import { add_cad_node, add_element_nodes, get_cad_node_X, get_cad_node_Z } from "./cad_node";
 import { TCAD_Element } from "./CCAD_element";

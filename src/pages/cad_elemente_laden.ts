@@ -10,7 +10,7 @@ import {
     stab_ID_counter_setzen,
 } from './CCAD_element';
 import { TCAD_Bemassung } from './cad_bemassung';
-import { list } from './cad';
+import { list } from './cad_zustand';
 import { System } from './globals';
 import { TLoads } from './rechnen_typen';
 import { default_integration } from './stabtypen';

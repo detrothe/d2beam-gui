@@ -7,7 +7,7 @@
 //   - es gibt schon Daten (Schichtenquerschnitt, Bewehrungssatz), damit nichts Eingegebenes unsichtbar wird.
 
 import { default_stabtyp, ist_schichtenstab } from './stabtypen';
-import { list, CAD_STAB } from './cad';
+import { list, CAD_STAB } from './cad_zustand';
 import type { TCAD_Stab } from './CCAD_element';
 
 // Anzahl vorhandener Schichtenquerschnitte und Bewehrungssätze, wird von deren Listen gesetzt (Stufe 1, folgt)

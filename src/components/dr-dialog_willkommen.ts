@@ -4,7 +4,7 @@ import { msg, localized } from '@lit/localize';
 
 import { button_neue_eingabe, show_video } from '../pages/haupt_2';
 import { standard_querschnitt_anlegen } from '../pages/querschnitte';
-import { list } from '../pages/cad';
+import { list } from '../pages/cad_zustand';
 import { showDialog_info } from '../pages/cad_buttons';
 
 // Willkommensdialog beim Start der App.

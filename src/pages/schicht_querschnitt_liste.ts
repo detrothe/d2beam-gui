@@ -20,7 +20,8 @@ import { get_norm_id } from './normen';
 import { ICON_LOESCHEN } from './icon_loeschen';
 import { alertdialog } from './confirm_dialog';
 import { querschnittset } from './querschnitte';
-import { list, CAD_STAB, init_cad } from './cad';
+import { init_cad } from './cad';
+import { list, CAD_STAB } from './cad_zustand';
 import type { TCAD_Stab } from './CCAD_element';
 
 function sh() { return document.getElementById('id_haupt')?.shadowRoot ?? null; }

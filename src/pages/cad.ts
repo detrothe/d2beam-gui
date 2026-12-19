@@ -5,7 +5,6 @@ import Two from 'two.js';
 import { CTrans } from './trans';
 import { draw_arrow_alpha } from './grafik';
 import { myFormat, write, body_padding_vertikal } from './utility';
-import { LinkedList } from '../components/linkedlist';
 import { stadyn } from './rechnen_optionen';
 import { System } from './globals';
 import { TLoads, TMass, TNode, TNodeDisp } from './rechnen_typen';
@@ -63,37 +62,66 @@ import { CNodeDisp, draw_knotenverformung, read_knotenverformung_dialog } from '
 import { copy_selected } from './cad_select';
 import { drHaupt } from '../components/dr-haupt';
 import { cad_min_max } from './cad_min_max';
+import {
+   CAD_KNOTEN,
+   CAD_STAB,
+   CAD_KNLAST,
+   CAD_LAGER,
+   CAD_KNMASSE,
+   CAD_BEMASSUNG,
+   CAD_KNOTVERFORMUNG,
+   two,
+   tr,
+   list,
+   selected_element,
+   timer,
+   get_fangweite_cursor,
+   zoomIsActive,
+   set_zoomIsActive,
+   penLikeTouch,
+   dx_offset_touch,
+   dz_offset_touch,
+   dx_offset_touch_fact,
+   dz_offset_touch_fact,
+   touch_support,
+   rubberband,
+   rubberband_drawn,
+   set_rubberband_drawn,
+   masslinien_band,
+   masslinien_drawn,
+   set_masslinien_drawn,
+   raster_xmin,
+   raster_xmax,
+   raster_zmin,
+   raster_zmax,
+   raster_offset_x,
+   raster_offset_z,
+   raster_dx,
+   raster_dz,
+   show_raster,
+   show_bewehrung,
+   show_knotenlasten,
+   show_knotenmassen,
+   show_bemassung,
+   show_lager,
+   show_knotenverformung,
+   style_txt,
+   set_two,
+   set_tr,
+   set_dx_offset_touch,
+   set_dz_offset_touch,
+   set_rubberband,
+   set_masslinien_band,
+   set_slmax_cad,
+   set_init_cad_hook,
+} from './cad_zustand';
 
-export const CAD_KNOTEN = 1;
-export const CAD_STAB = 2;
-export const CAD_KNLAST = 3;
-export const CAD_LAGER = 4;
-export const CAD_ELLAST = 5;
-export const CAD_EINSTELLUNGEN = 6;
-export const CAD_INFO = 7;
-export const CAD_KNMASSE = 8;
-export const CAD_DRAWER = 9;
-export const CAD_MESSEN = 10;
-export const CAD_BEMASSUNG = 11;
-export const CAD_KNOTVERFORMUNG = 12;
 
-export const CAD_SELECT_MULTI = 13;
-export const CAD_COPY_SELECTED = 14;
-export const CAD_UNSELECT_MULTI = 15;
-
-export let two: any = null;
 let domElement: any = null;
-export let tr: CTrans;
 
 let devicePixelRatio = 1;
 let time_call = 0;
 
-let fangweite_cursor = 20;
-export function set_fangweite_cursor(wert: number) { fangweite_cursor = wert; }
-export function get_fangweite_cursor() {
-   return tr.World0(fangweite_cursor);
-}
-export function get_fangweite_cursor_org() { return fangweite_cursor; }
 
 let fullscreen = false;
 let grafik_top = 0;
@@ -113,13 +141,9 @@ let curDiff = 0.0
 let deltaXY = 0.0
 let deltaXY_alt = 0.0
 
-let zoomIsActive = false;
-export function set_zoomIsActive(wert: boolean) { zoomIsActive = wert; }
 
 let isPen = false;
 let isTouch = false;
-let penLikeTouch = false;
-export function set_penLikeTouch(wert: boolean) { penLikeTouch = wert; }
 
 let allow_pan_cad = true;
 
@@ -128,33 +152,6 @@ let centerY = 0.0;
 let centerX_last = 0.0;
 let centerY_last = 0.0;
 
-export let dx_offset_touch = 0;
-export let dz_offset_touch = 0;
-let dx_offset_touch_fact = 0;
-let dz_offset_touch_fact = -1;
-export function set_dx_offset_touch_factor(dx: number) { dx_offset_touch_fact = dx; }
-export function set_dz_offset_touch_factor(dz: number) { dz_offset_touch_fact = dz; }
-
-let touch_support = true;
-export function set_touch_support(wert: boolean) { touch_support = wert; }
-
-export let unit_force = 'kN';
-export let unit_moment = 'kNm';
-
-export let show_units = true;
-export function set_show_units(wert: boolean) {
-   show_units = wert;
-   if (wert) {
-      unit_force = 'kN';
-      unit_moment = 'kNm';
-   } else {
-      unit_force = '';
-      unit_moment = '';
-   }
-}
-
-export let einheit_bemassung = 'm'
-export function set_einheit_bemassung(wert: string) { einheit_bemassung = wert; }
 
 class CPointer {
    id = -1
@@ -172,14 +169,8 @@ class CPointer {
 let pointer = [] as CPointer[]
 export function reset_pointer_length() { pointer.length = 0; }
 
-export let rubberband: any = null;
 let input_active = false;
-export let rubberband_drawn = false;
-export function set_rubberband_drawn(wert: boolean) { rubberband_drawn = wert; }
 
-export let masslinien_band: any = null;
-export let masslinien_drawn = false;
-export function set_masslinien_drawn(wert: boolean) { masslinien_drawn = wert; }
 
 let start_x = 0
 let start_y = 0
@@ -203,17 +194,7 @@ let xminv = 0.0,
    zminv = 0.0,
    zmaxv = 0.0;
 
-export let raster_xmin = -1.0,
-   raster_xmax = 15.0,
-   raster_zmin = -10.0,
-   raster_zmax = 10.0;
 
-export let raster_offset_x = 0.0;
-export let raster_offset_z = 0.0;
-
-export let slmax_cad = 10.0;
-
-export let raster_dx = 1.0, raster_dz = 1.0;
 let xRasterPoint = 0.0, zRasterPoint = 0.0;
 let xNodePoint = 0.0, zNodePoint = 0.0;
 
@@ -224,14 +205,6 @@ let foundNodePoint = false;
 let foundSelectNode = false;
 let selectNode: any = null;
 
-export function set_raster_dx(dx: number) { raster_dx = dx; }
-export function set_raster_dz(dz: number) { raster_dz = dz; }
-export function set_raster_xmin(xz: number) { raster_xmin = xz; }
-export function set_raster_xmax(xz: number) { raster_xmax = xz; }
-export function set_raster_zmin(xz: number) { raster_zmin = xz; }
-export function set_raster_zmax(xz: number) { raster_zmax = xz; }
-export function set_raster_offset_x(x: number) { raster_offset_x = x; }
-export function set_raster_offset_z(z: number) { raster_offset_z = z; }
 
 // let cad_eingabe_aktiv = false
 // let stab_eingabe_aktiv = false
@@ -239,116 +212,12 @@ export function set_raster_offset_z(z: number) { raster_offset_z = z; }
 // let typ_cad_element = 0
 // let n_input_points = 0
 
-export let faktor_lagersymbol = 1.0
-export function set_faktor_lagersymbol(wert: number) { faktor_lagersymbol = wert; }
 
 export let picked_element = -1;
 
-let show_raster = true;
-export function set_show_raster(wert: boolean) {
-   show_raster = wert;
-   init_cad(2);
-}
-
-export let show_stab_qname = true;
-export function set_show_stab_qname(wert: boolean) {
-   show_stab_qname = wert;
-   init_cad(2);
-}
-
-export let show_bewehrung = true;        // Schichtenstab: zugeordnete Bewehrung zeichnen
-export function set_show_bewehrung(wert: boolean) {
-   show_bewehrung = wert;
-   init_cad(2);
-}
-
-export let show_qs_hoehe = false;        // Biegestab, Schichtenstab: Querschnittshöhe maßstäblich, Spannglieder darin
-export function set_show_qs_hoehe(wert: boolean) {
-   show_qs_hoehe = wert;
-   init_cad(2);
-}
-
-export let show_knoten_id = false;
-export function set_show_knoten_id(wert: boolean) {
-   show_knoten_id = wert;
-   init_cad(2);
-}
-
-export let show_stab_id = false;
-export function set_show_stab_id(wert: boolean) {
-   show_stab_id = wert;
-   init_cad(2);
-}
-
-export let show_knotenlasten = true;
-export function set_show_knotenlasten(wert: boolean) {
-   show_knotenlasten = wert;
-   init_cad(2);
-}
-
-export let show_elementlasten = true;
-export function set_show_elementlasten(wert: boolean) {
-   show_elementlasten = wert;
-   init_cad(2);
-}
-
-export let show_knotenmassen = true;
-export function set_show_knotenmassen(wert: boolean) {
-   show_knotenmassen = wert;
-   init_cad(2);
-}
-
-export let show_bemassung = true;
-export function set_show_bemassung(wert: boolean) {
-   show_bemassung = wert;
-   init_cad(2);
-}
-
-export let show_lager = true;
-export function set_show_lager(wert: boolean) {
-   show_lager = wert;
-   init_cad(2);
-}
-
-export let show_knotenverformung = true;
-export function set_show_knotenverformung(wert: boolean) {
-   show_knotenverformung = wert;
-   init_cad(2);
-}
-
-export let show_lastfall = 0;
-export function set_show_lastfall(wert: number) {
-   show_lastfall = wert;
-   init_cad(2);
-}
-export const style_txt = {
-   family: "'d2beam-phi', system-ui, sans-serif",
-   size: 14,
-   fill: 'black',
-   //opacity: 0.5,
-   //leading: 50
-   weight: 'normal',
-};
-
-class Tselected_element {
-   group: any = null
-};
-export const selected_element = new Tselected_element
-
-export const timer = {
-   id: -1,
-   set: false,
-   xc: -1,
-   zc: -1,
-   element_selected: false,
-   index_ellast: -1,
-};
-export const select_color = '#ff7f50'  //'#ffa000'
-export const multiselect_color = '#84b56e'
-
-export let list: LinkedList = new LinkedList(); // Empty list
 
 window.addEventListener('draw_cad_knoten', draw_cad_knoten);
+set_init_cad_hook(init_cad);   // Setter in cad_zustand.ts zeichnen über diesen Hook neu
 
 
 //--------------------------------------------------------------------------------------------------------
@@ -651,10 +520,10 @@ export function init_two_cad(svg_id = 'artboard_cad') {
          type: (svg_id === 'svg_artboard_cad') ? Two.Types.svg : Two.Types.canvas,
       };
 
-      two = null;
+      set_two(null);
       const artboard = shadow.getElementById(svg_id) as any;
 
-      two = new Two(params).appendTo(artboard);
+      set_two(new Two(params).appendTo(artboard));
 
       if (svg_id === 'artboard_cad') {
          domElement = two.renderer.domElement;
@@ -698,7 +567,7 @@ export function init_cad(flag: number) {
 
 
    if (flag < 2) {
-      zoomIsActive = false
+      set_zoomIsActive(false)
 
       centerX = 0.0
       centerY = 0.0
@@ -782,7 +651,7 @@ export function init_cad(flag: number) {
 
       if (tr === undefined) {
          //console.log('in undefined');
-         tr = new CTrans(xminv, zminv, xmaxv, zmaxv, breite, hoehe);
+         set_tr(new CTrans(xminv, zminv, xmaxv, zmaxv, breite, hoehe));
       } else {
          //if (init) {
          tr.init(xminv, zminv, xmaxv, zmaxv, breite, hoehe);
@@ -930,7 +799,7 @@ export function init_cad(flag: number) {
       }
       if (show_raster) drawRaster();
 
-      slmax_cad = Math.sqrt((raster_xmax - raster_xmin) ** 2 + (raster_zmax - raster_zmin) ** 2)
+      set_slmax_cad(Math.sqrt((raster_xmax - raster_xmin) ** 2 + (raster_zmax - raster_zmin) ** 2))
 
       // Zeichne vorhandenes System
 
@@ -1005,8 +874,8 @@ export function init_cad(flag: number) {
       // dz_offset_touch = -tr.Pix0(raster_dz) * devicePixelRatio;
       // let sl = Math.sqrt((xmaxv - xminv) ** 2 + (zmaxv - zminv) ** 2)
       let sl = Math.sqrt(breite * breite + hoehe * hoehe)
-      dx_offset_touch = sl / 10 * devicePixelRatio * dx_offset_touch_fact //* devicePixelRatio;
-      dz_offset_touch = sl / 10 * devicePixelRatio * dz_offset_touch_fact //* devicePixelRatio;
+      set_dx_offset_touch(sl / 10 * devicePixelRatio * dx_offset_touch_fact) //* devicePixelRatio;
+      set_dz_offset_touch(sl / 10 * devicePixelRatio * dz_offset_touch_fact) //* devicePixelRatio;
       //   dx_offset_touch = tr.Pix0(sl) / 7 * devicePixelRatio * dx_offset_touch_fact //* devicePixelRatio;
       //   dz_offset_touch = tr.Pix0(sl) / 7 * devicePixelRatio * dz_offset_touch_fact //* devicePixelRatio;
       //write("dxz_offset_touch " + dx_offset_touch + '  ' + dz_offset_touch + '  ' + devicePixelRatio)
@@ -1064,7 +933,7 @@ function pointerdown(ev: PointerEvent) {
       case 'pen':
          isPen = true;
          if (eingabe) {
-            zoomIsActive = false;
+            set_zoomIsActive(false);
          }
          // penDown(ev);
          // mousedown(ev);
@@ -1079,10 +948,10 @@ function pointerdown(ev: PointerEvent) {
          touchLoop = 0
 
          if (eingabe) {
-            zoomIsActive = false;
+            set_zoomIsActive(false);
          } else {
             // if (allow_pan_cad) {
-            if (allow_pan_cad) zoomIsActive = true;
+            if (allow_pan_cad) set_zoomIsActive(true);
 
             mouseOffsetX = ev.offsetX;
             mouseOffsetY = ev.offsetY;
@@ -1137,7 +1006,7 @@ function pointermove(ev: PointerEvent) {
       case 'pen':
          isPen = true;
          if (eingabe) {
-            zoomIsActive = false;
+            set_zoomIsActive(false);
             mousemove(ev);
          }
          //         mousemove(ev);
@@ -1145,7 +1014,7 @@ function pointermove(ev: PointerEvent) {
       case 'touch':
          isTouch = true;
          if (eingabe) {
-            zoomIsActive = false;
+            set_zoomIsActive(false);
             if (touch_support) mousemove(ev);
          }
          else {
@@ -1250,7 +1119,7 @@ function pointerup(ev: PointerEvent) {
             }
          }
          else {     // if (!buttons_control.button_pressed)
-            zoomIsActive = false;
+            set_zoomIsActive(false);
 
             centerX_last = centerX;
             centerY_last = centerY;
@@ -1279,7 +1148,6 @@ function penDown(ev: PointerEvent) {
    //console.log('in penDown', ev);
 
    ev.preventDefault();
-
 
 
    let dx_offset = 0.0, dy_offset = 0.0;
@@ -1503,7 +1371,7 @@ function penDown(ev: PointerEvent) {
 
             buttons_control.input_started = 0;
             input_active = false;
-            rubberband_drawn = false;
+            set_rubberband_drawn(false);
          }
       }
    }
@@ -1564,7 +1432,7 @@ function mousedown(ev: any) {
    // }
    if ((ev.button === 1) || (ev.button === 0 && !buttons_control.cad_eingabe_aktiv)) {
       if (allow_pan_cad) {
-         zoomIsActive = true;
+         set_zoomIsActive(true);
 
          mouseOffsetX = ev.offsetX;
          mouseOffsetY = ev.offsetY;
@@ -1637,7 +1505,6 @@ function mousemove(ev: MouseEvent) {
       if (cursorLinev) two.remove(cursorLinev);
 
 
-
       if (foundSelectNode) {
          two.remove(selectNode);
          foundSelectNode = false;
@@ -1663,11 +1530,11 @@ function mousemove(ev: MouseEvent) {
          }
          if (masslinien_drawn) {
             two.remove(masslinien_band);
-            masslinien_drawn = false;
+            set_masslinien_drawn(false);
          }
 
          if (buttons_control.input_started === 1) {
-            rubberband = new Two.Group();
+            set_rubberband(new Two.Group());
 
             let dx = xo - start_x
             let dy = yo - start_y
@@ -1719,21 +1586,21 @@ function mousemove(ev: MouseEvent) {
 
             two.add(rubberband);
 
-            rubberband_drawn = true;
+            set_rubberband_drawn(true);
          }
          else if (buttons_control.input_started === 2) {
             if (buttons_control.bemassung_aktiv) {
-               rubberband = new Two.Group();
+               set_rubberband(new Two.Group());
                let band = new Two.Line((start_x + end_x) / 2, (start_y + end_y) / 2, xo, yo);
                band.linewidth = 1; /// devicePixelRatio;
                band.dashes = [2, 2];
                rubberband.add(band);
                two.add(rubberband);
 
-               rubberband_drawn = true;
-               masslinien_drawn = true;
+               set_rubberband_drawn(true);
+               set_masslinien_drawn(true);
 
-               masslinien_band = drawBemassung_band(tr, start_x_wc, start_z_wc, end_x_wc, end_z_wc, tr.xWorld(xo), tr.zWorld(yo), buttons_control.art);
+               set_masslinien_band(drawBemassung_band(tr, start_x_wc, start_z_wc, end_x_wc, end_z_wc, tr.xWorld(xo), tr.zWorld(yo), buttons_control.art));
                two.add(masslinien_band);
             }
          }
@@ -1800,7 +1667,7 @@ function mouseup(ev: any) {
    console.log('in mouseup', ev.button);
    ev.preventDefault();
 
-   zoomIsActive = false;
+   set_zoomIsActive(false);
 
    centerX_last = centerX;
    centerY_last = centerY;
@@ -2032,11 +1899,11 @@ function mouseup(ev: any) {
 
                buttons_control.input_started = 0;
                input_active = false;
-               rubberband_drawn = false;
+               set_rubberband_drawn(false);
             }
          } else if (buttons_control.input_started === 1) {          // Eingabe Stabende
             two.remove(rubberband);
-            rubberband_drawn = false;
+            set_rubberband_drawn(false);
 
             if (foundNodePoint) {
                end_x_wc = xNodePoint;
@@ -2243,8 +2110,8 @@ export function cad_aktion_beenden() {
    if (rubberband_drawn || masslinien_drawn) two.update();
 
    input_active = false;
-   rubberband_drawn = false;
-   masslinien_drawn = false;
+   set_rubberband_drawn(false);
+   set_masslinien_drawn(false);
    buttons_control.reset();
    delete_help_text();
 }
@@ -2653,7 +2520,7 @@ export function reset_cad() {
    centerY_last = 0.0
 
    pointer.length = 0
-   zoomIsActive = false
+   set_zoomIsActive(false)
 
    cad_min_max();
 

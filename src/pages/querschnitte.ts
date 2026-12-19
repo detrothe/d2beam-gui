@@ -5,7 +5,8 @@ import { TBeton, beton_aktiv, beton_aus_datei } from "./kriechen_ec2";
 
 import { SlButton } from "@shoelace-style/shoelace"
 import { drRechteckQuerSchnitt } from "../components/dr-dialog-rechteckquerschnitt"
-import { CAD_STAB, list, redraw_stab, two_cad_update } from "./cad"
+import { redraw_stab, two_cad_update } from "./cad"
+import { CAD_STAB, list } from "./cad_zustand"
 import { TCAD_Stab } from "./CCAD_element"
 import { myFormat, write } from "./utility"
 import { AlertDialog, ConfirmDialog } from "./confirm_dialog"

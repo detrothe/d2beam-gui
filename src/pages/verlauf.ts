@@ -9,14 +9,14 @@
 // Querschnitte, Lastfälle, Kombinationen und Einstellungen gehören nicht zum Verlauf.
 
 import { msg, str } from '@lit/localize';
-import { init_cad, list, selected_element, two } from './cad';
+import { init_cad } from './cad';
+import { list, selected_element, two, CAD_LAGER, CAD_STAB } from './cad_zustand';
 import { CADNodes, reset_ID_counter } from './cad_node';
 import { elemente_aufbauen } from './cad_elemente_laden';
 import { find_max_Lastfall, find_maxValues_eloads } from './cad_draw_elementlasten';
 import { berechnungErforderlich, set_aenderungs_hook } from './globals';
 import { querschnittset } from './querschnitte';
 import { alertdialog } from './confirm_dialog';
-import { CAD_LAGER, CAD_STAB } from './cad';
 import { set_federkennlinien_hooks } from './federkennlinien';
 import type { TCAD_Lager, TCAD_Stab } from './CCAD_element';
 

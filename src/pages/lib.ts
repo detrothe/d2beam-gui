@@ -1,4 +1,4 @@
-import { get_fangweite_cursor } from "./cad"
+import { get_fangweite_cursor } from "./cad_zustand"
 
 const X = 0, Y = 1, Z = 2
 

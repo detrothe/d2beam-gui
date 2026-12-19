@@ -57,6 +57,8 @@ import {
 import {
     init_cad,
     init_two_cad,
+} from './cad';
+import {
     list,
     raster_dx,
     raster_dz,
@@ -77,8 +79,8 @@ import {
     set_raster_offset_z,
     raster_offset_x,
     raster_offset_z,
-    set_einheit_bemassung,
-} from './cad';
+    set_einheit_bemassung
+} from './cad_zustand';
 import {
     CMAXVALUESLOAD,
     max_Lastfall,

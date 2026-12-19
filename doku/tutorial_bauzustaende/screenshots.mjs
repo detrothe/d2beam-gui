@@ -77,7 +77,7 @@ const pt = await ev(`(async () => {
   const finde = (root, f) => { for (const e of root.querySelectorAll('*')) { if (f(e)) return e; if (e.shadowRoot) { const r = finde(e.shadowRoot, f); if (r) return r; } } return null; };
   const knopf = finde(document, (e) => e.title === 'Element auswählen und danach editieren');
   const r = knopf.getBoundingClientRect();
-  const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/cad.ts'));
+  const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/cad_zustand.ts'));
   const cad = await import(url);
   const svg = __H.getElementById('artboard_cad');
   const s = svg.getBoundingClientRect();
@@ -143,7 +143,7 @@ const pt2 = await ev(`(async () => {
   const finde = (root, f) => { for (const e of root.querySelectorAll('*')) { if (f(e)) return e; if (e.shadowRoot) { const r = finde(e.shadowRoot, f); if (r) return r; } } return null; };
   const knopf = finde(document, (e) => e.title === 'Element auswählen und danach editieren');
   const r = knopf.getBoundingClientRect();
-  const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/cad.ts'));
+  const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/cad_zustand.ts'));
   const cad = await import(url);
   const s = __H.getElementById('artboard_cad').getBoundingClientRect();
   return { kx: r.x + r.width / 2, ky: r.y + r.height / 2, sx: s.x + cad.tr.xPix(4.0), sy: s.y + cad.tr.zPix(1.5) };

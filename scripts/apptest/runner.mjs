@@ -81,7 +81,7 @@ for (const f of files) {
     const strang = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).strang ?? null)};
     if (strang) {
       const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
-      const C = await imp('/src/pages/cad.ts');
+      const C = await imp('/src/pages/cad_zustand.ts');
       const S = await imp('/src/pages/cad_select.ts');
       haupt.shadowRoot.getElementById('id_panel_CAD').click();
       await sleep(800);
@@ -116,7 +116,7 @@ for (const f of files) {
     const sg_ui = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).spannglied ?? null)};
     if (sg_ui) {
       const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
-      const C = await imp('/src/pages/cad.ts');
+      const C = await imp('/src/pages/cad_zustand.ts');
       const S = await imp('/src/pages/cad_select.ts');
       const G = await imp('/src/pages/spannglied.ts');
       haupt.shadowRoot.getElementById('id_panel_CAD').click();
@@ -257,7 +257,7 @@ for (const f of files) {
     // Rechnung (Lastfall bleibt, Meldung „enthält schon“, LFE2…), dann die Ergebnisse (mit der Statik) anhängen
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).lastfall_e)}) {
       const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
-      const C = await imp('/src/pages/cad.ts');
+      const C = await imp('/src/pages/cad_zustand.ts');
       const A = await imp('/src/pages/antwortspektrum.ts');
       const tabLf = haupt.shadowRoot.getElementById('id_lastfaelle_tabelle');
       const lfe = () => {
