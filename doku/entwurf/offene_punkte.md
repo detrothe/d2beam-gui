@@ -1,29 +1,39 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 16. Dezember 2026, V3.7.23 (Branch `federgelenke`). Zusammengestellt aus den Entwürfen
-`federgelenke_entwurf.md`, `schichtenstab_entwurf.md` und `antwortspektrum_entwurf.md` sowie den Arbeitsnotizen.
+Stand 19. Dezember 2026, V3.7.39 (Branch `federgelenke`, gepusht bis 6fdf66c). Zusammengestellt aus den Entwürfen
+`federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
+sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
 `doku/theorie/ausgabe/Chat_Stufe7_Antwortspektrum_2026-12-14.pdf` (nur lokal, nicht im Repo).
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand von main:** V3.7.23 (16.12.2026 per Fast-Forward von `federgelenke`). Weiter auf `federgelenke` entwickeln,
-  main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
+- **Stand von main:** V3.7.23 (16.12.2026 per Fast-Forward von `federgelenke`). `federgelenke` ist mit V3.7.24–3.7.39
+  weiter (Schichtenstab nichtlinear, Laststufen, Strang, Vorspannung). Weiter auf `federgelenke` entwickeln, main nur
+  auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.7.18): alles außerhalb des Antwortspektrums unverändert; t54–t57 in V3.7.23 alle Prüfungen bestanden. Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
+  (V3.7.39, 19.12.2026): 1476/1476 Prüfungen bestanden. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
+  ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, rund 115 Seiten).
-- **Hochladen ausstehend (Stand 16.12.2026, nicht bestätigt):** ganzes `dist/` von V3.7.23 (main = federgelenke =
-  2e331c8, mit Tutorial Antwortspektrum) auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch
-  Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab).
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, 124 Seiten, Stand 19.12.2026). Vor jedem Build das Datum
+  „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
+- **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
+  Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
+- **Hochladen ausstehend (Stand 19.12.2026, nicht bestätigt):** ganzes `dist/` von V3.7.39 (federgelenke 6fdf66c,
+  mit Tutorial Vorspannung und neuem Handbuch) auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
+  Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). Hinweis: dist/
+  aus dem Branch enthält Funktionen, die in main noch nicht sind.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich.
-  2. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
-  3. Tutorial Antwortspektrum, Kap. 21 und Kurzdoku-Abschnitt Antwortspektrum übersetzen (en/es/fr/it).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main.
+  2. Vorspannung Stufe P2: nachträglicher Verbund mit Reibungsverlusten (`vorspannung_entwurf.md`).
+  3. Kurzdoku-Abschnitt „Vorspannung“ (fehlt noch, bisher nur der Link aufs Tutorial).
+  4. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
+  5. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
 
@@ -75,6 +85,15 @@ Entwurf: `schichtenstab_entwurf.md`.
   Vorspannung nur Th. I. O.), Tests t60a–h. Offen dort: Th. II. O. und Kriechen mit Spannglied.
   V3.7.37: Tabelle „Spannglieder“ (σ_p0·a, Δσ_p, σ_p, P über die Lauflänge s) in Ausgabe und PDF.
   V3.7.38: Grafik „Spannglieder σ_p“ im Tab Ergebnisse (σ_p als Fläche, σ_p0·a gestrichelt, Werte mit der Maus).
+  V3.7.39: Tutorial Vorspannung (doku/tutorial_vorspannung: gerade mit l_pt, Parabel/Lastausgleich, Zweifeldträger
+  mit Zwangmoment). Dabei behoben: Reihenfolge der Elementlasten (eload) seit der Elementteilung (8f5d604) nicht mehr
+  Streckenlast, Einzellast, Temperatur, Vorspannung, Spannschloss, wenn die Lasten in anderer Reihenfolge eingegeben
+  waren (falsche Meldung „Lastart muss zwischen 0 und 4 sein“, Elementlasten im PDF verschoben); jetzt stabil
+  sortiert in cad_rechnen.ts, Test t60i. Spannungs- und Spannglied-Tabellen des Biegestabs nehmen N, M exakt über
+  sg_punkt statt linear zwischen den Ausgabezeilen (Schichtenstab interpoliert weiter, hat kein sg_punkt).
+  Offen bei der Vorspannung: P2 nachträglicher Verbund (Reibung, Keilschlupf), P3 ohne Verbund, P4 zeitabhängige
+  Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O., Prüfung der σ_p-Grenzen
+  nach EC 2 5.10.2/5.10.3 und 7.2(5), Kurzdoku-Abschnitt.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.
@@ -203,10 +222,10 @@ Offen und erledigt (chronologisch):
 
 ## 6. Dokumentation und Übersetzung
 
-- Theorie-Handbuch (rund 115 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
-- Tutorials Bauzustände und Antwortspektrum übersetzen.
+- Theorie-Handbuch (124 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
 - Kurzdokumentation ergänzen: Eigenform-Animation mit Tempo-Regler und Hüllkurve, Schichtenstab, Schubbettung,
-  Extremwerte (prüfen, was schon drinsteht).
+  Extremwerte, Vorspannung/Spannglieder, Laststufen abspielen (prüfen, was schon drinsteht).
 
 ## 7. Langfristige Ausbauziele
 
@@ -217,6 +236,9 @@ Offen und erledigt (chronologisch):
 
 - Stufe 7 Lastfall-Kategorien und Massen aus Lasten (V3.6.0–V3.6.6).
 - Antwortspektrum EC 8 und Berechnungsart „statisch + Erdbeben“ (V3.6.7–V3.7.7), Beispiel mit Bauablauf und ±E (V3.7.8), Eigenwerte am Endsystem des Bauablaufs (V3.7.9), Grundzustand ± E mit Bauablauf (V3.7.10), Verschiebungen, θ, EN 4.3.4, Vertikale (V3.7.13–3.7.18), Grundzustand Th. II. O./nichtlinear, Kurzdoku, Tutorial (V3.7.23).
+- Schichtenstab nichtlinear robuster, Verlaufsdialog, Laststufen abspielen, Beton ohne Zuggurt, eigene Materialwerte
+  (V3.7.24–3.7.33); Strang für Stabvorverformung (V3.7.34); Vorspannung P1 mit Tabelle, Grafik und Tutorial
+  (V3.7.35–3.7.39).
 
 - Stufe 6d Umhüllende (Commits e5842a0 bis 79e50f9).
 - Eigenform-Animation in Echtzeit mit Bewegungsunschärfe, Hüllkurve und verschiebbarem Tempo-Regler (V3.5.5–V3.5.7).
