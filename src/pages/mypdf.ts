@@ -30,7 +30,6 @@ import { stadyn, matprop_flag } from "./rechnen_optionen";
 import { nnodes, nelem, nnodalMass, nodalmass, nelem_Balken, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System } from "./globals";
 import {
-  el,
   neigv,
   disp_print,
   disp_print_kombi,
@@ -38,13 +37,13 @@ import {
   lagerkraefte_kombi,
   alpha_cr,
   lastfall_bezeichnung,
-  kombiTabelle,
   kombiTabelle_txt,
   kombiTabelle_eingabe,
   laststeigerung,
   ausgabe_gleichgewichtSG,
   bau_stab_status,
 } from "./rechnen";
+import { el, kombiTabelle } from "./rechnen_system";
 import { THIIO_flag } from "./rechnen_optionen";
 import {
     element as stab, node, nlastfaelle, nkombinationen, nloads, load, nstreckenlasten, ntemperaturlasten, neinzellasten, nvorspannungen, nspannschloesser, eload

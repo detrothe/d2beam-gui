@@ -3,10 +3,9 @@ import { CElement } from "./element"
 import { e_faktor, kriechzahl, schwindmass } from "./kriechen_ec2"
 
 import {
-    lagerkraft, kombiTabelle, incr_neq, neq, u_lf, u0_komb, eigenform_container_u,
-    nelTeilungen, maxValue_komb, maxValue_lf, eigenform_dyn, stabvorverformung_komb, R_internal,
-    U_total
-} from "./rechnen"
+    lagerkraft, kombiTabelle, incr_neq, neq, u_lf, u0_komb, eigenform_container_u, maxValue_komb, maxValue_lf, eigenform_dyn, stabvorverformung_komb, R_internal, U_total
+} from "./rechnen_system"
+import { nelTeilungen } from "./rechnen_optionen"
 import { THIIO_flag, stadyn, matprop_flag } from "./rechnen_optionen"
 import { node, element, eload, neloads, ntotalEloads, nlastfaelle, nkombinationen, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand"
 

@@ -24,7 +24,7 @@ import { msg, str } from '@lit/localize';
 import { TFVector, TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
 
 import { berechnungErfolgreich, berechnungErforderlich, berechnung_erfolgreich, System, set_System, STABWERK, FACHWERK } from './globals'
-import { TNode, TNodeDisp, TElement, TLoads, TMass, TElLoads, TStabvorverformung } from './rechnen_typen'
+import { TNode, TNodeDisp, TElement, TLoads, TMass, TElLoads, TStabvorverformung, TStabvorverformung_komb, TMaxValues } from './rechnen_typen'
 import {
     nnodes, nelem, nelem_Balken, nelem_Balken_Bettung, nnodesTotal, nelemTotal, nloads, neloads, ntotalEloads, nstabvorverfomungen, nNodeDisps, nnodalMass, nlastfaelle, nkombinationen, nstreckenlasten, neinzellasten, ntemperaturlasten, nvorspannungen, nspannschloesser, node, element, nodeDisp0, load, eload, stabvorverformung, nodalmass, maxU_node, maxBettung,
     set_nnodes, inc_nnodes, set_nelem, inc_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nnodesTotal, set_nelemTotal, set_nloads, set_neloads, set_ntotalEloads, set_nstabvorverfomungen, set_nNodeDisps, set_nnodalMass, set_nlastfaelle, set_nkombinationen, set_nstreckenlasten, set_neinzellasten, set_ntemperaturlasten, set_nvorspannungen, set_nspannschloesser, set_maxU_node, set_maxBettung,
@@ -32,8 +32,11 @@ import {
 } from './rechnen_zustand'
 import {
     stadyn, THIIO_flag, matprop_flag, matprop_zv, P_delta, einheit_kraft, faktor_einheit_kraft,
-    set_stadyn, set_THIIO_flag, set_matprop_flag, set_matprop_zv, set_P_delta, set_einheit_kraft, set_faktor_einheit_kraft,
+    set_stadyn, set_THIIO_flag, set_matprop_flag, set_matprop_zv, set_P_delta, set_einheit_kraft, set_faktor_einheit_kraft, nelTeilungen, set_nelTeilungen, drehmasse, set_drehmasse,
 } from './rechnen_optionen'
+import {
+    el, set_el, neq, set_neq, kombiTabelle, set_kombiTabelle, u_lf, set_u_lf, u0_komb, set_u0_komb, U_total, set_U_total, R_internal, set_R_internal, lagerkraft, set_lagerkraft, stabvorverformung_komb, set_stabvorverformung_komb, eigenform_container_u, set_eigenform_container_u, eigenform_dyn, set_eigenform_dyn, maxValue_lf, set_maxValue_lf, maxValue_komb, set_maxValue_komb, incr_neq,
+} from './rechnen_system'
 
 import { testNumber, myFormat, write } from './utility'
 //import {Module} from '../../d2beam_wasm.js'
@@ -80,21 +83,15 @@ export let nelem_Federn = 0;
 export let nelem_koppelfedern = 0;
 
 
-export let neq: number;
-
-
-export let nelTeilungen = 10;
 export let n_iterationen = 5;
 export let ausgabe_gleichgewichtSG = true      // Ausgabe der Gleichgewichtsschnittgrößen
 export let epsDisp_tol = 1.e-5
 export let epsForce_tol = 1.e-8
 
-export let eigenform_dyn = [] as number[][]
 export let maxValue_dyn_eigenform = [] as number[]
 export let dyn_el_aus = [] as boolean[]   // „statisch + Erdbeben“ mit Bauablauf: Element fehlt im System der Eigenwerte (Grafik)
 export let dyn_neigv = 1;
 export let min_mass = 0.0;
-export let drehmasse = false;      // Drehträgheit der Querschnitte in der Massenmatrix
 
 export let neigv: number = 2;
 export let keineKonvergenzErreicht = false;
@@ -102,7 +99,6 @@ export let keineKonvergenzErreicht_eigv = false;
 export let alpha_cr_2_low = false;
 let alpha_cr_erreicht_unter_1 = false     // Art B, Schichtenstab nichtlinear: α_cr < 1 im erreichten Zustand (fallender Ast)
 
-export let lagerkraft = [] as number[][];
 export let disp_lf: TFArray3D;
 export let disp_print: TFArray3D;
 export let disp_print_kombi: TFArray3D;
@@ -111,12 +107,8 @@ export let stabendkraefte: TFArray3D
 export let lagerkraefte: TFArray3D
 export let nodeDisp0Force: TFArray3D_0
 export let lagerkraefte_kombi: TFArray3D
-export let u_lf = [] as number[][]
-export let u0_komb = [] as number[][]   // berechnete Schiefstellung
 export let eigenform_container_node = [] as TFArray3D[]
-export let eigenform_container_u = [] as TFArray2D[]
 export let feder = [] as TSpring[]
-export let kombiTabelle = [] as number[][]
 export let kombiTabelle_txt = [] as string[]
 export let lastfall_bezeichnung = [] as string[]
 export let alpha_cr = [] as number[][]
@@ -144,10 +136,7 @@ export let zv_bau_zustand: TBauZustand | null = null
 let zv_lager_weg = new Set<number>()
 let nl_ausgang_text = ''           // Ergebnis von nonlinear(…, nur_komb): '' = in Ordnung, sonst Grund         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
 
-export let el = [] as any
 
-export let maxValue_lf = [] as TMaxValues[]
-export let maxValue_komb = [] as TMaxValues[]
 export let maxValue_eigv = [] as number[][]
 export let maxValue_u0 = [] as TMaxU0[]
 export let maxValue_eload_komb = [] as number[]
@@ -171,13 +160,9 @@ export let stm = [] as number[][];
 export let U_ = [] as number[];
 export let R_ = [] as number[];
 
-export let R_internal = [] as number[];
-
-export let U_total = [] as number[];   // enthält auch Knotenverformungen
 
 export let print_mass = [] as number[][];
 
-export let stabvorverformung_komb = [] as TStabvorverformung_komb[][]
 
 export let eig_solver = 1;
 export let equation_solver = 3;  // 0 = cholesky Fortran, 1 = gauss, 3 = cholesky javascript
@@ -236,30 +221,6 @@ class TSpring {
 
 }
 
-class TStabvorverformung_komb {
-    w0a: number = 0
-    w0e: number = 0
-    w0m: number = 0
-    defined = false
-}
-
-class TMaxValues {
-    disp = 0.0
-    N = 0.0
-    Vz = 0.0
-    My = 0.0
-    eload = 0.0
-    press = 0.0
-
-    zero() {
-        this.disp = 0.0
-        this.N = 0.0
-        this.Vz = 0.0
-        this.My = 0.0
-        this.eload = 0.0
-        this.press = 0.0
-    }
-}
 
 class TMaxU0 {
     ieq = -1
@@ -369,12 +330,6 @@ export function showColumnsForStabwerk() {
 
 
 //---------------------------------------------------------------------------------------------------------------
-export function incr_neq() {
-    //-----------------------------------------------------------------------------------------------------------
-    neq++;
-}
-
-//---------------------------------------------------------------------------------------------------------------
 // Ergebnis von rechnen(1):
 //   'ok'              Berechnung erfolgreich
 //   'fehler'          Eingabefehler (bzw. Abbruch), Meldungen stehen nur im Ausgabefenster des Tab Haupt
@@ -481,7 +436,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         neigv = Number(el.nel);
 
         el = shadow.getElementById('id_button_nteilungen') as any;
-        nelTeilungen = Number(el.nel);
+        set_nelTeilungen(Number(el.nel));
 
         el = shadow.getElementById('id_einheit_kraft_option') as HTMLOptionElement;
         set_einheit_kraft(el.value);
@@ -550,7 +505,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         min_mass = Number(el.value) / 1000.;  // von kg zu Tonnen
 
         el = shadow.getElementById('id_drehmasse_option') as HTMLSelectElement;
-        drehmasse = (el?.value === 'true');
+        set_drehmasse((el?.value === 'true'));
 
         console.log("niter_neigv = ", niter_neigv)
 
@@ -1504,7 +1459,7 @@ function read_kombinationen() {
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
 
-        kombiTabelle = Array.from(Array(nkombinationen), () => new Array(nlastfaelle).fill(0.0));
+        set_kombiTabelle(Array.from(Array(nkombinationen), () => new Array(nlastfaelle).fill(0.0)));
         kombiTabelle_txt = Array(nkombinationen).fill('');
 
         // Bauablauf (Stufe 6c) in die Zeilen 0 … nbau_r - 1, die Kombinationen dahinter
@@ -1745,7 +1700,7 @@ function calc_neq_and_springs() {
         }
     }
 
-    neq = 0;
+    set_neq(0);
     for (i = 0; i < nnodesTotal; i++) {
 
         if (node[i].is_used) {   // nur Knoten berücksichtigen, an denen Stäbe oder Federn hängen
@@ -1755,7 +1710,7 @@ function calc_neq_and_springs() {
                     node[i].L[j] = -1;
                 } else {
                     node[i].L[j] = neq;
-                    neq = neq + 1;
+                    set_neq(neq + 1);
                 }
             }
         } else {
@@ -1910,7 +1865,7 @@ async function calculate() {
         if (THIIO_flag === 1 || matprop_flag === 1 || matprop_zv > 0 || zv_kette_nl) {     // matprop_zv, zv_kette_nl: Ausgangszustand des Zeitverlaufs
 
             stabvorverformung_komb.length = 0
-            stabvorverformung_komb = Array(nelem);
+            set_stabvorverformung_komb(Array(nelem));
             for (i = 0; i < nelem; i++) {
                 stabvorverformung_komb[i] = Array(nkombinationen);
                 for (j = 0; j < nkombinationen; j++) {
@@ -2137,12 +2092,12 @@ async function calculate() {
         R_ = Array(neq);
         U_ = Array(neq);
 
-        R_internal = Array(neq);
+        set_R_internal(Array(neq));
 
         const R = Array(neq);
         const u = Array(neq);
 
-        lagerkraft = Array.from(Array(nnodesTotal), () => new Array(3).fill(0.0));
+        set_lagerkraft(Array.from(Array(nnodesTotal), () => new Array(3).fill(0.0)));
 
         if (stadyn > 0) {
             print_mass = Array.from(Array(neq), () => new Array(neq));    // Gesamtmassenmatrix für Ausdruck
@@ -2213,8 +2168,8 @@ async function calculate() {
 
                 disp_lf = new TFArray3D(1, nnodesTotal, 1, 3, 1, nkombinationen);
                 disp_print = new TFArray3D(1, nnodesTotal, 1, 3, 1, nkombinationen);
-                u_lf = Array.from(Array(neq), () => new Array(nkombinationen).fill(0.0));
-                u0_komb = Array.from(Array(neq), () => new Array(nkombinationen).fill(0.0));
+                set_u_lf(Array.from(Array(neq), () => new Array(nkombinationen).fill(0.0)));
+                set_u0_komb(Array.from(Array(neq), () => new Array(nkombinationen).fill(0.0)));
 
                 const u_last = Array(neq);
 
@@ -2927,7 +2882,7 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
     let eigenform_array = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * dyn_neigv);
 
     eigenform_dyn.length = 0;
-    eigenform_dyn = Array.from(Array(dyn_neigv), () => new Array(neq).fill(0.0));
+    set_eigenform_dyn(Array.from(Array(dyn_neigv), () => new Array(neq).fill(0.0)));
     maxValue_dyn_eigenform.length = 0
     maxValue_dyn_eigenform = new Array(dyn_neigv).fill(0.0)
 
@@ -2982,7 +2937,7 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
     stabendkraefte = new TFArray3D(1, 6, 1, nelemTotal, 1, nlastfaelle);   // nlastfaelle
     lagerkraefte = new TFArray3D(0, nnodes - 1, 0, 2, 0, nlastfaelle - 1);
     if (nNodeDisps > 0) { nodeDisp0Force = new TFArray3D_0(nNodeDisps, 3, nlastfaelle); nodeDisp0Force.zero(); }
-    u_lf = Array.from(Array(neq), () => new Array(nlastfaelle).fill(0.0));
+    set_u_lf(Array.from(Array(neq), () => new Array(nlastfaelle).fill(0.0)));
 
     for (let iLastfall = 1; iLastfall <= nlastfaelle; iLastfall++) {
 
@@ -3455,7 +3410,7 @@ function zv_endsystem(zst: TBauZustand): number[] {
         const lm = el[ie].lm
         for (let j = 0; j < lm.length; j++) if (lm[j] >= 0) lm[j] = neu[lm[j]]
     }
-    neq = n_neu
+    set_neq(n_neu)
     return neu          // alte Gleichung -> neue (-1 = weggefallen)
 }
 
@@ -3506,7 +3461,7 @@ function erdbeben_endsystem_zurueck(sich: TErdbebenSicherung) {
     // Einflussvektoren auf die volle Nummerierung erweitern (weggefallene Gleichungen = 0)
     const { neu } = sich
     const voll = (v: number[]) => Array.from({ length: sich.neq }, (_, i) => neu[i] >= 0 ? v[neu[i]] ?? 0.0 : 0.0)
-    eigenform_dyn = eigenform_dyn.map(voll)
+    set_eigenform_dyn(eigenform_dyn.map(voll))
     dyn_Mr = { ...dyn_Mr, x: voll(dyn_Mr.x), z: voll(dyn_Mr.z), rx: voll(dyn_Mr.rx), rz: voll(dyn_Mr.rz) }
     if (print_mass.length > 0) {
         const pm = print_mass
@@ -3515,7 +3470,7 @@ function erdbeben_endsystem_zurueck(sich: TErdbebenSicherung) {
     }
     for (let n = 0; n < sich.L.length; n++) sich.L[n].forEach((v, j) => { node[n].L[j] = v })     // an Ort und Stelle
     el.forEach((e: any, ie: number) => { sich.lm[ie].forEach((v, j) => { e.lm[j] = v }); e.isActive = sich.aktiv[ie] })
-    neq = sich.neq
+    set_neq(sich.neq)
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -3756,7 +3711,7 @@ function zv_normalkraft_kopplung(nl: TZVNL) {
     // Verschiebungen (relativ zum Ausgangszustand) und der Pseudokräfte der Federn im selben Stab:
     // N = N0 + a·u + Σ d_k r_k. a aus Einheitsverschiebungen der Freiheitsgrade des Stabs (K·u ohne Elementlasten),
     // d wie die Stabendkräfte der Pseudokraft-Koordinaten in dyn_zeitverlauf. N0 aus dem Ausgangszustand.
-    if (!R_internal || R_internal.length !== neq) R_internal = new Array(neq).fill(0.0)
+    if (!R_internal || R_internal.length !== neq) set_R_internal(new Array(neq).fill(0.0))
     const pseudo_fl = (e: CTimoshenko_beam, b: number[]) =>
         [0, 1, 2, 3, 4, 5].map((i) => { let w = 0.0; for (let j = 0; j < e.neqe; j++) w += e.TfG2L[i][j] * b[j]; return i < 3 ? -w : w })
     nl.federn.forEach((fe, j) => {
@@ -3887,7 +3842,7 @@ function mm_komponente(e: TMMErgebnis, fak: number): TMMAnteile {
     const formen = e.formen.filter((f) => f.q !== 0.0)
     const nf = formen.length
     const rho = e.rho ? formen.map((fi) => formen.map((fj) => e.rho![fi.n][fj.n])) : null
-    R_internal = new Array(neq).fill(0.0)
+    set_R_internal(new Array(neq).fill(0.0))
     const FLm: number[][][] = [], RLm: number[][][] = [], Vxm: number[] = [], Vzm: number[] = []
     for (const f of formen) {
         const FL = form_stabendgroessen(eigenform_dyn[f.n])
@@ -4252,7 +4207,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     }
 
     // Stabendgrößen und Lagerkräfte je Koordinate für den Wert 1 (ohne Elementlasten, Federn linear mit c)
-    R_internal = new Array(neq).fill(0.0)
+    set_R_internal(new Array(neq).fill(0.0))
     const nst = nelem_Balken
     const FLm: number[][][] = []                  // [n][Element][6]
     const RLm: number[][][] = []                  // [n][Knoten][3]
@@ -5812,8 +5767,8 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
 
     disp_lf = new TFArray3D(1, nnodesTotal, 1, 3, 1, nkombinationen);
     disp_print = new TFArray3D(1, nnodesTotal, 1, 3, 1, nkombinationen);
-    u_lf = Array.from(Array(neq), () => new Array(nkombinationen).fill(0.0));
-    u0_komb = Array.from(Array(neq), () => new Array(nkombinationen).fill(0.0));
+    set_u_lf(Array.from(Array(neq), () => new Array(nkombinationen).fill(0.0)));
+    set_u0_komb(Array.from(Array(neq), () => new Array(nkombinationen).fill(0.0)));
 
     const u_last = Array(neq);
 
@@ -5845,7 +5800,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     let u_gesamt = new Array(neq)
     let R_last = new Array(neq)
 
-    U_total = new Array(neq).fill(0.0)
+    set_U_total(new Array(neq).fill(0.0))
 
 
     const kombi_eingabe = kombiTabelle.map((z) => [...z])       // Faktoren aus der Eingabe (Zeilen werden überschrieben)

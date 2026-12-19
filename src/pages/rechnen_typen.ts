@@ -152,3 +152,28 @@ export class TStabvorverformung {
     lf: number = -1
     p = [0.0, 0.0, 0.0]
 }
+
+export class TStabvorverformung_komb {
+    w0a: number = 0
+    w0e: number = 0
+    w0m: number = 0
+    defined = false
+}
+
+export class TMaxValues {
+    disp = 0.0
+    N = 0.0
+    Vz = 0.0
+    My = 0.0
+    eload = 0.0
+    press = 0.0
+
+    zero() {
+        this.disp = 0.0
+        this.N = 0.0
+        this.Vz = 0.0
+        this.My = 0.0
+        this.eload = 0.0
+        this.press = 0.0
+    }
+}

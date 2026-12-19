@@ -2,9 +2,7 @@ import { hat_lastmassen, lastmassen_zeilen, summe_lastmassen } from './lastmasse
 import { el_name } from './elementnamen';
 import { knotenfeder_eingabe_zeilen } from './ausgabe';
 import { msg } from '@lit/localize';
-import {
-    el,
-} from "./rechnen";
+import { el } from "./rechnen_system";
 import { stadyn } from "./rechnen_optionen";
 import { element as stab, node, nelem, nnodes, nelem_Balken, nnodalMass, nodalmass } from "./rechnen_zustand";
 import { System } from "./globals";

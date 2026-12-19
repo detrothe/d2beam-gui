@@ -16,3 +16,9 @@ export let einheit_kraft = 'kN';
 export function set_einheit_kraft(wert: string) { einheit_kraft = wert; }
 export let faktor_einheit_kraft = 1.0;
 export function set_faktor_einheit_kraft(wert: number) { faktor_einheit_kraft = wert; }
+
+// Ausgabeteilung und Massenmatrix
+export let nelTeilungen = 10;
+export function set_nelTeilungen(wert: number) { nelTeilungen = wert; }
+export let drehmasse = false;      // Drehträgheit der Querschnitte in der Massenmatrix
+export function set_drehmasse(wert: boolean) { drehmasse = wert; }

@@ -2,9 +2,9 @@ import { CElement } from "./element"
 
 
 import {
-    lagerkraft, kombiTabelle, incr_neq, neq, u_lf, u0_komb, eigenform_container_u,
-    nelTeilungen, maxValue_komb, maxValue_lf, R_internal
-} from "./rechnen"
+    lagerkraft, kombiTabelle, incr_neq, neq, u_lf, u0_komb, eigenform_container_u, maxValue_komb, maxValue_lf, R_internal
+} from "./rechnen_system"
+import { nelTeilungen } from "./rechnen_optionen"
 import { THIIO_flag, matprop_flag } from "./rechnen_optionen"
 import { node, element, eload, neloads, ntotalEloads, nlastfaelle, nkombinationen, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand"
 

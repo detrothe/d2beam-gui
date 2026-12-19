@@ -30,9 +30,8 @@
 // ρI w_a' w_b' und −ρS (u_a w_b' + w_a' u_b), S und I bezogen auf die Bezugsachse.
 
 import { CTimoshenko_beam } from './timoshenko_beam';
-import {
-    kombiTabelle, stabvorverformung_komb, drehmasse,
-} from './rechnen';
+import { kombiTabelle, stabvorverformung_komb } from './rechnen_system';
+import { drehmasse } from './rechnen_optionen';
 import { THIIO_flag, matprop_flag, P_delta, stadyn } from './rechnen_optionen';
 import { eload, neloads, nlastfaelle, stabvorverformung, nstabvorverfomungen } from './rechnen_zustand';
 import {

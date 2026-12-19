@@ -6,9 +6,10 @@
 
 import { msg } from '@lit/localize';
 import {
-    el as element, lagerkraefte, lagerkraefte_kombi,
+    lagerkraefte, lagerkraefte_kombi,
     bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, ausgabe_gleichgewichtSG
 } from './rechnen';
+import { el as element } from './rechnen_system';
 import { THIIO_flag, matprop_flag, faktor_einheit_kraft, einheit_kraft } from './rechnen_optionen';
 import { nelem, nnodes, node, nlastfaelle, nkombinationen } from './rechnen_zustand';
 import { System } from './globals';
