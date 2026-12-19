@@ -4,9 +4,7 @@ import { msg, str } from '@lit/localize';
 //import { app } from "./haupt"
 import { myFormat } from './utility'
 
-import {
-    zv_ausgang_intern,
-} from "./rechnen";
+import { zv_ausgang_intern } from "./zeitverlauf";
 import {
     nodeDisp0Force, laststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, disp_print, stabendkraefte, alpha_cr, dyn_omega, eigenform_print, disp_print_kombi, lagerkraefte_kombi, mm_erg
 } from "./rechnen_ergebnisse";

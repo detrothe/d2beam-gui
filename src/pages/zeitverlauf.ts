@@ -8,6 +8,8 @@
 //
 // Keine Importe aus cad oder rechnen: wird von Dialogen früh geladen.
 
+import { nbau_r } from './kombination_nl';   // importiert selbst nichts aus dem Projekt
+
 export type Normierung = 'masse' | 'max';
 export type Daempfungsart = 'einheitlich' | 'liste' | 'rayleigh';
 export type Form = 'sprung' | 'rechteck' | 'halbsinus' | 'sinus' | 'tabelle';
@@ -471,4 +473,14 @@ export function extrem_dazu(e: TExtrem, w: number, t: number) {
     //--------------------------------------------------------------------------------------------
     if (w > e.max) { e.max = w; e.tmax = t; }
     if (w < e.min) { e.min = w; e.tmin = t; }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+export function zv_ausgang_intern(): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // Ausgangszustand des Zeitverlaufs als Nummer (1-basiert) in der Rechenliste: Bauphase k = k, Kombination j = nbau + j
+    const z = zeitverlauf
+    if (z.ausgang_art === 'bauablauf') return z.ausgang_nr
+    if (z.ausgang_art === 'kombination') return nbau_r + z.ausgang_nr
+    return 0
 }

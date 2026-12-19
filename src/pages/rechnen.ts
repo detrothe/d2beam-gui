@@ -14,7 +14,7 @@ import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall
 import { el_name } from "./elementnamen";
 import {
     zeitverlauf, zv_index, daempfung_werte, zeitfunktion_werte, interpolieren, nj_antwort, extrem_neu, extrem_dazu,
-    set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, type TExtrem, type TZVStatik, type TZVHuelle, type TZVFeder, type Ausgangsart
+    set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, zv_ausgang_intern, type TExtrem, type TZVStatik, type TZVHuelle, type TZVFeder, type Ausgangsart
 } from "./zeitverlauf";
 import { cad_boxen_system } from "./cad_boxen";
 import { ModalNJ, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
@@ -3197,16 +3197,6 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
     }
 
     return 0;
-}
-
-//---------------------------------------------------------------------------------------------------------------
-export function zv_ausgang_intern(): number {
-    //-----------------------------------------------------------------------------------------------------------
-    // Ausgangszustand des Zeitverlaufs als Nummer (1-basiert) in der Rechenliste: Bauphase k = k, Kombination j = nbau + j
-    const z = zeitverlauf
-    if (z.ausgang_art === 'bauablauf') return z.ausgang_nr
-    if (z.ausgang_art === 'kombination') return nbau_r + z.ausgang_nr
-    return 0
 }
 
 //---------------------------------------------------------------------------------------------------------------
