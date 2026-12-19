@@ -1902,10 +1902,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Letztes System öffnen</source>
   <target>Apri l’ultimo sistema</target>
 </trans-unit>
-<trans-unit id="s8c5885814d8e3b43">
-  <source>Willkommen bei D2Beam</source>
-  <target>Benvenuto in D2Beam</target>
-</trans-unit>
 <trans-unit id="s25a12c30a4450a08">
   <source>Ebene Stab- und Fachwerke nach Theorie I. und II. Ordnung. Wie möchtest du beginnen?</source>
   <target>Telai e travature reticolari piane secondo la teoria del primo e del secondo ordine. Come vuoi iniziare?</target>
@@ -7022,6 +7018,10 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s5b3d374a88357d2a">
   <source>Werte prüfen: Modul &gt; 0, 0 ≤ ν &lt; 0,5, γ ≥ 0, b &gt; 0, H &gt; 0</source>
   <target>Controlla i valori: modulo &gt; 0, 0 ≤ ν &lt; 0,5, γ ≥ 0, b &gt; 0, H &gt; 0</target>
+</trans-unit>
+<trans-unit id="sce7db37974c34943">
+  <source>Willkommen bei d2beam</source>
+  <target>Benvenuto in d2beam</target>
 </trans-unit>
 </body>
 </file>

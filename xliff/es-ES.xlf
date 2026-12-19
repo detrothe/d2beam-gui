@@ -1903,10 +1903,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Letztes System öffnen</source>
   <target>Abrir el último sistema</target>
 </trans-unit>
-<trans-unit id="s8c5885814d8e3b43">
-  <source>Willkommen bei D2Beam</source>
-  <target>Bienvenido a D2Beam</target>
-</trans-unit>
 <trans-unit id="s25a12c30a4450a08">
   <source>Ebene Stab- und Fachwerke nach Theorie I. und II. Ordnung. Wie möchtest du beginnen?</source>
   <target>Pórticos y celosías planos según la teoría de primer y segundo orden. ¿Cómo quieres empezar?</target>
@@ -7023,6 +7019,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s5b3d374a88357d2a">
   <source>Werte prüfen: Modul &gt; 0, 0 ≤ ν &lt; 0,5, γ ≥ 0, b &gt; 0, H &gt; 0</source>
   <target>Comprueba los valores: módulo &gt; 0, 0 ≤ ν &lt; 0,5, γ ≥ 0, b &gt; 0, H &gt; 0</target>
+</trans-unit>
+<trans-unit id="sce7db37974c34943">
+  <source>Willkommen bei d2beam</source>
+  <target>Bienvenido a d2beam</target>
 </trans-unit>
 </body>
 </file>

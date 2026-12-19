@@ -519,7 +519,7 @@ export class drDialogWillkommen extends LitElement {
                   title="${msg('Schließen')}" aria-label="${msg('Schließen')}">×</button>
 
                <div>
-                  <h1 id="d2-start-title">${msg('Willkommen bei D2Beam')}</h1>
+                  <h1 id="d2-start-title">${msg('Willkommen bei d2beam')}</h1>
                   <p>${msg('Ebene Stab- und Fachwerke nach Theorie I. und II. Ordnung. Wie möchtest du beginnen?')}</p>
                </div>
 

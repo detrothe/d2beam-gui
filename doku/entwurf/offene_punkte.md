@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 19. Dezember 2026, V3.7.46 (Branch `federgelenke`, gepusht bis 6fdf66c). Zusammengestellt aus den Entwürfen
+Stand 19. Dezember 2026, V3.7.47 (Branch `federgelenke`, gepusht bis 6fdf66c). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -222,6 +222,7 @@ Offen und erledigt (chronologisch):
 - V3.7.45: Dialog Stab-Eigenschaften, aufklappbar „k₀, k₁ aus Bodenkennwerten“ (E oder Eₛ, ν, γ, b, H nach
   Handbuch 10.6, linear bzw. Vlasov), Knopf „Werte übernehmen“. Handbuch-Tabelle 10.6: k₀(γ = 1) = 2,41 statt 2,42.
 - V3.7.46: Bodenkennwerte als Tabelle ausgerichtet, Kasten in den Tabellenfarben (Tab ꔷꔷꔷ).
+- V3.7.47: Begrüßungsdialog „Willkommen bei d2beam“ (klein), auch en/fr/es/it.
 
 - Idee: Schalter „Bodenstab“ (EI = EA = 0 intern, Schnittgrößen ausblenden).
 
