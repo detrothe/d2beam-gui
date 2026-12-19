@@ -87,6 +87,8 @@
 			<br>
 			<a href="#vorzeichen">Repère et conventions de signe</a>
 			<br>
+			<a href="#vorspannung">Précontrainte par câbles</a>
+			<br>
 			<a href="#hinweiseApp">Remarques sur l'utilisation de l'application</a>
 			<br>
 			<a href="#darstellung_2D">Représentations 2D</a>
@@ -433,6 +435,61 @@
 				title="Définition des ressorts"
 				class="bild" width="175">
 			<p style="text-align: center;">Ressorts d'appui inclinés</p>
+			<h2 id="vorspannung">
+				<a href="#">Précontrainte par câbles</a>
+			</h2>
+			<p>
+				d2beam calcule la précontrainte avec <b>adhérence immédiate</b> (banc de précontrainte) : après la
+				détension, l'acier de précontrainte adhère au béton et suit chaque déformation du béton. Les câbles sont
+				disponibles dans la <i>barre multicouche</i> et dans la <i>barre fléchie d2beam</i> ; la section doit pour
+				cela avoir la hauteur h et le module d'élasticité. La saisie se fait en trois étapes :
+			</p>
+			<ul>
+				<li>
+					<b>Jeu d'acier de précontrainte :</b> dans l'onglet Sections, sous « Jeux d'armatures », créer un
+					nouveau jeu d'armatures du type « Acier de précontrainte (pour un câble) », choisir la nuance d'acier et
+					saisir l'aire A<sub>p</sub> (somme de toutes les lignes). z̄ ne compte pas ici, la hauteur vient du
+					câble.
+				</li>
+				<li>
+					<b>Câble :</b> sélectionner les barres qui se suivent sans interruption sur une droite et sont
+					orientées dans le même sens, puis « Modifier les barres sélectionnées » → « Créer un câble (file de
+					barres) ». Dans le dialogue Câble, tu choisis le jeu d'acier de précontrainte et tu saisis le tracé
+					par points (s ; z̄) : s est l'abscisse curviligne depuis le début, z̄ la distance à la fibre
+					supérieure ou inférieure. Chaque point est un point haut/bas (tangente parallèle à l'axe de la barre)
+					ou libre (ancrage, cassure) ; d2beam en déduit des paraboles et des droites à tangente continue sur
+					toutes les barres. S'y ajoute la longueur de transmission ℓ<sub>pt</sub> au début et à la fin. Tu
+					peux ensuite modifier ou supprimer le câble dans la liste « Câbles » de l'onglet Sections.
+				</li>
+				<li>
+					<b>Précontrainte :</b> charge sur élément « Précontrainte » sur les barres, dans un cas de charge
+					propre, avec la contrainte σ<sub>p0</sub> au banc et le choix du câble. Tu combines ce cas de charge
+					comme tout autre (p. ex. avec le coefficient 0,9 pour les pertes). Sans câble dans la barre, la
+					précontrainte agit de façon centrée sur toute la section de la barre fléchie.
+				</li>
+			</ul>
+			<p>
+				La précontrainte est un <b>effort interne</b>. N et M se rapportent à la section totale béton plus
+				acier : dans une poutre isostatique ils sont nuls, la poutre se raccourcit et se soulève ; dans un
+				système hyperstatique apparaissent des efforts de contrainte (effets hyperstatiques). Ce que subissent le
+				béton et l'acier de précontrainte figure dans l'onglet Impression et dans le PDF, dans les tableaux
+				« Contraintes par couches » (béton en haut et en bas, armatures, câble) et « Câbles » (σ<sub>p0</sub>
+				avec longueur de transmission, perte Δσ<sub>p</sub> due au raccourcissement élastique et aux charges,
+				σ<sub>p</sub> et P = σ<sub>p</sub> · A<sub>p</sub> le long de s). Dans l'onglet Résultats, « Câbles
+				σ<sub>p</sub> » dans le panneau de commande montre la répartition de σ<sub>p</sub> ; avec la souris, tu
+				vois les valeurs.
+			</p>
+			<p>
+				Pour la <b>barre fléchie d2beam</b>, d2beam calcule linéairement avec les caractéristiques de la section
+				homogénéisée (acier de précontrainte et acier de béton armé avec n = E<sub>s</sub>/E), uniquement au
+				premier ordre. Pour le second ordre, l'état fissuré et un matériau non linéaire, tu prends la
+				<b>barre multicouche</b>. La charge sur élément « Ridoir » raccourcit une barre sans contrainte de
+				δ<sub>s</sub>. Pas encore possible : la post-tension avec frottement, les câbles non adhérents et les
+				pertes différées. Trois exemples avec calcul à la main (câble droit avec longueur de transmission,
+				parabole avec compensation des charges, moment hyperstatique d'une poutre à deux travées) se trouvent
+				dans le <a href="Tutorial_Vorspannung_deutsch.html" target="_blank">tutoriel sur la précontrainte</a>
+				(en allemand, aussi en <a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>).
+			</p>
 			<p>
 				<h1 id="hinweiseApp">
 					<a href="#">
