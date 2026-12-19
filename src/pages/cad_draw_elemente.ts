@@ -8,7 +8,7 @@ import { querschnittset } from './querschnitte';
 import { System, STABWERK, TMass, maxBettung, set_maxBettung } from './rechnen'
 
 import { CTrans } from './trans';
-import { bettung_text, myFormat, write } from './utility';
+import { bettung_text, myFormat, write, zeilen_mitten } from './utility';
 import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Stab } from './CCAD_element';
 import { draw_elementlasten, max_Lastfall } from './cad_draw_elementlasten';
 //import { two } from './cad';
@@ -264,12 +264,14 @@ function draw_bettungsmodul(obj: TCAD_Stab, tr: CTrans) {
 
     let xpix = (xtr[0] + xtr[1] + xtr[2] + xtr[3]) / 4
     let zpix = (ztr[0] + ztr[1] + ztr[2] + ztr[3]) / 4
-    let str = bettung_text(obj.k_0, obj.k_1 ?? 0.0)
-    let txt = new Two.Text(str, xpix, zpix, style_txt)
-    txt.alignment = 'center'
-    txt.baseline = 'middle'
-    txt.rotation = obj.alpha
-    group.add(txt)
+    const zeilen = bettung_text(obj.k_0, obj.k_1 ?? 0.0)
+    zeilen_mitten(zeilen.length, xpix, zpix, obj.alpha, style_txt.size * 1.2).forEach(([xt, zt], i) => {
+        const txt = new Two.Text(zeilen[i], xt, zt, style_txt)
+        txt.alignment = 'center'
+        txt.baseline = 'middle'
+        txt.rotation = obj.alpha
+        group.add(txt)
+    })
 
     return group;
 }

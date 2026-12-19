@@ -14,7 +14,7 @@ import { msg } from '@lit/localize';
 import Two from 'two.js'
 
 import { CTrans } from './trans';
-import { bettung_text, myFormat, write, body_padding_vertikal } from './utility'
+import { bettung_text, myFormat, write, body_padding_vertikal, zeilen_mitten } from './utility'
 //import { CTimoshenko_beam } from "./timoshenko_beam"
 import { xmin, xmax, zmin, zmax, slmax, nlastfaelle, nkombinationen, neigv, nelTeilungen, load, maxValue_eload_komb, stadyn, nur_eingabe_ueberpruefen, matprop_flag, nelem_koppelfedern, nelem_Balken, maxBettung, maxpress_all, max_press_kombi, dyn_omega, faktor_einheit_kraft, einheit_kraft } from "./rechnen";
 import { el as element, node, nelem, nnodes, nloads, neloads, eload, nstabvorverfomungen, stabvorverformung } from "./rechnen";
@@ -4834,6 +4834,7 @@ export function drawsystem(svg_id = 'artboard') {
 
         }
 
+        bettung_beschriftungen_zeichnen()      // über den Flächen und den Knotennummern
 
         {
             // -----------------  Masslinien darstellen  -----------------------
@@ -8219,6 +8220,12 @@ function draw_gleichgewicht_SG_grafik() {
 
 
 //--------------------------------------------------------------------------------------------------------
+const bettung_beschriftungen: (() => void)[] = []
+function bettung_beschriftungen_zeichnen() {
+    for (const f of bettung_beschriftungen) f()
+    bettung_beschriftungen.length = 0
+}
+
 function draw_bettungsmodul(ielem: number, onlyLabels: boolean, show_selection: boolean) {
     //----------------------------------------------------------------------------------------------------
 
@@ -8252,15 +8259,25 @@ function draw_bettungsmodul(ielem: number, onlyLabels: boolean, show_selection: 
         flaeche.fill = color_load;
         flaeche.opacity = opacity
 
-        if ((show_labels && onlyLabels) || !show_selection || nur_eingabe_ueberpruefen) {
+        // Beschriftung einmal je Eingabestab (Elementteilung): am mittleren Teilelement, in der Mitte des ganzen Stabes
+        const gr = el_gruppe(ielem)
+        let ia = ielem, ie = ielem
+        while (ia > 0 && el_gruppe(ia - 1) === gr && gr >= 0) ia--
+        while (ie < nelem - 1 && el_gruppe(ie + 1) === gr && gr >= 0) ie++
+        if (((show_labels && onlyLabels) || !show_selection || nur_eingabe_ueberpruefen) && ielem === Math.floor((ia + ie) / 2)) {
 
-            let xpix = (xtr[0] + xtr[1] + xtr[2] + xtr[3]) / 4
-            let zpix = (ztr[0] + ztr[1] + ztr[2] + ztr[3]) / 4
-            let str = bettung_text(stab[ielem].k_0, stab[ielem].k_1)
-            let txt = two.makeText(str, xpix, zpix, style_txt)
-            txt.alignment = 'center'
-            txt.baseline = 'middle'
-            txt.rotation = stab[ielem].alpha
+            const xm = (stab[ia].x1 + stab[ie].x2) / 2, zm = (stab[ia].z1 + stab[ie].z2) / 2
+            let xpix = tr.xPix(xm + si * (a - p / 2))
+            let zpix = tr.zPix(zm - co * (a - p / 2))
+            const zeilen = bettung_text(stab[ielem].k_0, stab[ielem].k_1)
+            const alpha = stab[ielem].alpha
+            // erst nach allen Flächen zeichnen, sonst verdecken die Flächen der folgenden Teilelemente den Text
+            bettung_beschriftungen.push(() => zeilen_mitten(zeilen.length, xpix, zpix, alpha, style_txt.size * 1.2).forEach(([xt, zt], i) => {
+                const txt = two.makeText(zeilen[i], xt, zt, style_txt)
+                txt.alignment = 'center'
+                txt.baseline = 'middle'
+                txt.rotation = alpha
+            }))
         }
     }
 }

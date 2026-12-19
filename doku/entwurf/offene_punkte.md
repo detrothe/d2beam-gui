@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 19. Dezember 2026, V3.7.40 (Branch `federgelenke`, gepusht bis 6fdf66c). Zusammengestellt aus den Entwürfen
+Stand 19. Dezember 2026, V3.7.41 (Branch `federgelenke`, gepusht bis 6fdf66c). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -92,7 +92,9 @@ Entwurf: `schichtenstab_entwurf.md`.
   sg_punkt statt linear zwischen den Ausgabezeilen (Schichtenstab interpoliert weiter, hat kein sg_punkt).
   V3.7.40: Tab System → Einblenden „Querschnittshöhe“: Biegestäbe und Schichtenstäbe maßstäblich mit ihrer Höhe
   (Bezugsachse wie beim Rechnen, Voute), Spannglieder darin in wahrer Lage; im Tab Ergebnisse dasselbe bei „Umriss
-  anzeigen“ ohne Verformungen (mit Verformungen noch nicht).
+  anzeigen“ ohne Verformungen (mit Verformungen bewusst nicht, Nutzer 19.12.2026).
+  V3.7.41: Beschriftung der Bettung k₀ und k₁ in zwei Zeilen (Wert 0 entfällt), im Tab Ergebnisse einmal je
+  Eingabestab und über den Flächen.
   Offen bei der Vorspannung: P2 nachträglicher Verbund (Reibung, Keilschlupf), P3 ohne Verbund, P4 zeitabhängige
   Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O., Prüfung der σ_p-Grenzen
   nach EC 2 5.10.2/5.10.3 und 7.2(5). Kurzdoku-Abschnitt „Vorspannung mit Spanngliedern“ erledigt (19.12.2026).
