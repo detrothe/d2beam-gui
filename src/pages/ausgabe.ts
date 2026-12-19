@@ -16,7 +16,7 @@ import { THIIO_flag, matprop_flag, einheit_kraft, faktor_einheit_kraft } from ".
 import { nelem, nnodes, node, nodeDisp0, nelem_Balken, nNodeDisps, nkombinationen, nlastfaelle, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System } from "./globals";
 
-import { prot_eingabe } from "./prot_eingabe"
+import { prot_eingabe, ausfall_text } from "./prot_eingabe"
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
 import { ausgabe_schichtspannungen } from "./ausgabe_schicht"
 import { dyn_modal, zv_erg, zeitverlauf, type TExtrem, type TZeitfunktion } from "./zeitverlauf"
@@ -1235,35 +1235,6 @@ export function knotenfeder_zeilen(index: number) {
     const zeilen: { nod: number, richtung: number, kennlinie: string, ausfall: number, c: number, starr: boolean, F: number, s: number, zustand: string, ausgefallen: boolean }[] = []
     for (const e of el) {
         if (e.isActive && typeof e.get_knotenfeder_werte === 'function') zeilen.push(...e.get_knotenfeder_werte(index))
-    }
-    return zeilen
-}
-
-//-----------------------------------------------------------------------------------------------------------
-export function ausfall_text(richtung: number, ausfall: number): string {
-    //-------------------------------------------------------------------------------------------------------
-    if (ausfall === 0) return '-'
-    return ['u', 'w', 'φ'][richtung] + (ausfall < 0 ? ' < 0' : ' > 0')
-}
-
-//-----------------------------------------------------------------------------------------------------------
-export function knotenfeder_eingabe_zeilen(): string[] {
-    //-------------------------------------------------------------------------------------------------------
-    // für die Eingabeprotokolle: Lagerfedern mit Kennlinie oder Ausfall, je Knoten eine Zeile
-    const zeilen: string[] = []
-    for (let i = 0; i < nnodes; i++) {
-        const teile: string[] = []
-        for (let j = 0; j < 3; j++) {
-            const name = node[i].feder?.[j], aus = node[i].ausfall?.[j] ?? 0
-            if (!name && aus === 0) continue
-            let t = ["x'", "z'", 'φ'][j] + ': '
-            if (name) t += msg('Kennlinie') + ' ' + name
-            else if (node[i].L_org[j] === 1) t += msg('starr') + ', '
-            if (name && aus !== 0) t += ', '
-            if (aus !== 0) t += msg('fällt aus bei') + ' ' + ausfall_text(j, aus)
-            teile.push(t)
-        }
-        if (teile.length > 0) zeilen.push(msg(str`Knoten ${i + 1}`) + ': ' + teile.join('; '))
     }
     return zeilen
 }

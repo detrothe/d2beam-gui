@@ -1,4 +1,4 @@
-import { CNodeDisp } from "./cad_knotenverformung";
+import type { CNodeDisp } from "./cad_knotenverformung";
 import { testArea4 } from "./lib";
 import { System } from "./globals";
 import { TLoads, TMass, TNode } from "./rechnen_typen";

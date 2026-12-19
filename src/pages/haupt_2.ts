@@ -69,7 +69,7 @@ import { set_max_lastfall, zero_max_lastfall } from './cad_draw_elementlasten';
 import { reset_cad_nodes } from './cad_node';
 // import { info_Eigenwertberechnung, info_Materialeigenschaften } from './infos';
 import { set_current_filename } from './haupt';
-import { drHaupt } from '../components/dr-haupt';
+import type { drHaupt } from '../components/dr-haupt';
 import { spaltenbreiten_setzen } from '../components/dr-tabelle';
 import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
 

@@ -1,17 +1,17 @@
 import { ICON_LOESCHEN } from "./icon_loeschen";
-import { verlauf_querschnitt_umbenannt } from './verlauf';
+import { verlauf_querschnitt_umbenannt, set_querschnitt_namen_quelle } from './verlauf';
 import { msg } from '@lit/localize';
 import { TBeton, beton_aktiv, beton_aus_datei } from "./kriechen_ec2";
 
 import { SlButton } from "@shoelace-style/shoelace"
-import { drRechteckQuerSchnitt } from "../components/dr-dialog-rechteckquerschnitt"
+import type { drRechteckQuerSchnitt } from "../components/dr-dialog-rechteckquerschnitt"
 import { two_cad_update, CAD_STAB, list } from "./cad_zustand"
 import { redraw_stab } from "./cad_aufrufe"
 import { TCAD_Stab } from "./CCAD_element"
 import { myFormat, write } from "./utility"
 import { AlertDialog, ConfirmDialog } from "./confirm_dialog"
 import { berechnungErforderlich } from "./globals"
-import { drHaupt } from "../components/dr-haupt"
+import type { drHaupt } from "../components/dr-haupt"
 import { schichtquerschnitte } from "./schichtquerschnitt"
 import { STABTYP_SCHICHT_1, default_stabtyp, ist_schichtenstab } from "./stabtypen"
 import { cad_boxen_default_stabtyp } from "./cad_boxen"
@@ -24,6 +24,7 @@ export let default_querschnitt = ''
 export function set_default_querschnitt(wert: string) { default_querschnitt = wert };
 
 export let querschnittset = [] as TQuerschnittRechteck[]
+set_querschnitt_namen_quelle(() => querschnittset.map(q => q.name));
 
 let dialog_querschnitt_new = true;
 export function set_dialog_querschnitt_new(wert: boolean) { dialog_querschnitt_new = wert };

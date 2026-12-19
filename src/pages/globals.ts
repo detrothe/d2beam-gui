@@ -50,3 +50,25 @@ export function set_System(wert: number) { System = wert; }
 // Sprache der Oberfläche (aus index.ts, V3.8.8)
 export let user_language = 'en_GB';
 export function set_user_language(wert: string) { user_language = wert; }
+
+// App-Eigenschaften (Dateizugriff, Browsersprache), aus haupt.ts (V3.8.9)
+const canUseSecureContext = typeof window !== 'undefined' && window.isSecureContext;
+
+export const app = {
+  appName: 'd2beam-gui',
+  browserLanguage: 'de',
+  file: {
+    handle: null,
+    name: null,
+    isModified: false,
+  },
+  options: {
+    captureTabs: true,
+    fontSize: 16,
+    monoSpace: false,
+    wordWrap: true,
+  },
+  hasSaveFS_Access: canUseSecureContext && typeof (window as any).showSaveFilePicker === 'function',
+  hasOpenFS_Access: 'showOpenFilePicker' in window,
+  isMac: navigator.userAgent.includes('Mac OS X'),
+};

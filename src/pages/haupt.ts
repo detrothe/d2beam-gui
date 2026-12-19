@@ -1,7 +1,7 @@
 
 console.log("Anfang haupt.ts")
 
-import './globals';
+import { app } from './globals';
 
 import '../components/dr-button-pm';
 
@@ -48,27 +48,6 @@ console.log("in haupt")
 const nlastfaelle_init = '1';
 
 export let currentFilename = 'empty';
-
-const canUseSecureContext = typeof window !== 'undefined' && window.isSecureContext;
-
-export const app = {
-  appName: 'd2beam-gui',
-  browserLanguage: 'de',
-  file: {
-    handle: null,
-    name: null,
-    isModified: false,
-  },
-  options: {
-    captureTabs: true,
-    fontSize: 16,
-    monoSpace: false,
-    wordWrap: true,
-  },
-  hasSaveFS_Access: canUseSecureContext && typeof (window as any).showSaveFilePicker === 'function',
-  hasOpenFS_Access: 'showOpenFilePicker' in window,
-  isMac: navigator.userAgent.includes('Mac OS X'),
-};
 
 export const Detect = new DetectOS();
 {

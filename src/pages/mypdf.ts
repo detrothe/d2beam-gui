@@ -3,7 +3,8 @@ import { ersatzkraft_tabelle, ersatzkraft_texte, mit_sub } from './ersatzkraft_l
 import { multimodal_bericht } from './multimodal';
 import { verschiebung_bericht } from './stockwerk';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
-import { bau_zustand_text, ausfall_text, knotenfeder_eingabe_zeilen, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
+import { bau_zustand_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
+import { ausfall_text, knotenfeder_eingabe_zeilen } from "./prot_eingabe";
 import { zv_erg, zeitverlauf } from "./zeitverlauf";
 import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
   spann_tabellen, SPANN_TITEL, SPANN_HINWEIS, SPANN_KOPF, spann_untertitel, spann_zeile_text } from "./ausgabe_schicht";
@@ -30,7 +31,7 @@ import { nelem_koppelfedern } from "./rechnen_system";
 import { dyn_neigv } from "./rechnen_optionen";
 import { stadyn, matprop_flag } from "./rechnen_optionen";
 import { nnodes, nelem, nnodalMass, nodalmass, nelem_Balken, nelem_Balken_Bettung } from "./rechnen_zustand";
-import { System } from "./globals";
+import { System, app } from "./globals";
 import {
   lastfall_bezeichnung,
   kombiTabelle_txt,
@@ -48,7 +49,6 @@ import { nQuerschnittSets, querschnittset } from "./querschnitte.js"
 
 import { myFormat } from "./utility";
 import { federkennlinien, einheit_federsteifigkeit, einheit_federkraft, fy_minus, kennlinie_typ_text, hat_interaktion, interaktion_text, polygon_text } from "./federkennlinien";
-import { app } from "./haupt";
 import { unit_length_factor, current_unit_length } from "./einstellungen";
 import { svg_pdf_ratio } from "./grafik.js";
 

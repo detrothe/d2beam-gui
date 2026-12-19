@@ -37,7 +37,7 @@ import { maxValue_eload } from "./rechnen_zustand";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all } from "./rechnen_ergebnisse";
 import { kombiTabelle } from "./rechnen_system";
 import { nNodeDisps, nodeDisp0 } from "./rechnen_zustand";
-import { System, STABWERK, FACHWERK } from "./globals";
+import { System, STABWERK, FACHWERK, app } from "./globals";
 import { maxValue_dyn_eigenform, dyn_el_aus, mm_erg } from "./rechnen_ergebnisse";
 import { dyn_neigv } from "./rechnen_optionen";
 import { eigenform_dyn, stabvorverformung_komb } from "./rechnen_system";
@@ -45,7 +45,6 @@ import { nnodalMass, nodalmass } from "./rechnen_zustand";
 
 //import { myPanel } from './mypanelgui'
 import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, verformungen_einschalten } from '../components/dr-control-panel'
-import { app } from "./haupt";
 import { saveAs } from 'file-saver';
 import { init_cad, init_two_cad } from './cad_aufrufe';
 import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, unit_force, unit_moment } from './cad_zustand';

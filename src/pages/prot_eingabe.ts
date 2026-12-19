@@ -1,7 +1,6 @@
 import { hat_lastmassen, lastmassen_zeilen, summe_lastmassen } from './lastmassen';
 import { el_name } from './elementnamen';
-import { knotenfeder_eingabe_zeilen } from './ausgabe';
-import { msg } from '@lit/localize';
+import { msg, str } from '@lit/localize';
 import { el } from "./rechnen_system";
 import { stadyn } from "./rechnen_optionen";
 import { element as stab, node, nelem, nnodes, nelem_Balken, nnodalMass, nodalmass } from "./rechnen_zustand";
@@ -604,4 +603,34 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
     }
 
     return newDiv;
+}
+
+// Lagerfedern für die Eingabeprotokolle, aus ausgabe.ts (V3.8.9)
+//-----------------------------------------------------------------------------------------------------------
+export function ausfall_text(richtung: number, ausfall: number): string {
+    //-------------------------------------------------------------------------------------------------------
+    if (ausfall === 0) return '-'
+    return ['u', 'w', 'φ'][richtung] + (ausfall < 0 ? ' < 0' : ' > 0')
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function knotenfeder_eingabe_zeilen(): string[] {
+    //-------------------------------------------------------------------------------------------------------
+    // für die Eingabeprotokolle: Lagerfedern mit Kennlinie oder Ausfall, je Knoten eine Zeile
+    const zeilen: string[] = []
+    for (let i = 0; i < nnodes; i++) {
+        const teile: string[] = []
+        for (let j = 0; j < 3; j++) {
+            const name = node[i].feder?.[j], aus = node[i].ausfall?.[j] ?? 0
+            if (!name && aus === 0) continue
+            let t = ["x'", "z'", 'φ'][j] + ': '
+            if (name) t += msg('Kennlinie') + ' ' + name
+            else if (node[i].L_org[j] === 1) t += msg('starr') + ', '
+            if (name && aus !== 0) t += ', '
+            if (aus !== 0) t += msg('fällt aus bei') + ' ' + ausfall_text(j, aus)
+            teile.push(t)
+        }
+        if (teile.length > 0) zeilen.push(msg(str`Knoten ${i + 1}`) + ': ' + teile.join('; '))
+    }
+    return zeilen
 }

@@ -13,7 +13,7 @@ import SlTabGroup from '@shoelace-style/shoelace/dist/components/tab-group/tab-g
 import { set_touch_support_table } from './globals';
 import { click_pan_button_cad, init_cad, init_two_cad } from './cad';
 import { click_pan_button_grafik, click_zurueck_grafik, copy_svg, init_panel, set_artboard_hoehe, select_dyn_eigenvalue_changed, eigenform_tempo_input, eigenform_tempo_change, select_eigenvalue_changed, select_loadcase_changed } from './grafik';
-import { drHaupt } from '../components/dr-haupt';
+import type { drHaupt } from '../components/dr-haupt';
 import { set_unterdrueckeKontextmenue } from '..';
 
 console.log('in haupt3');

@@ -12,7 +12,7 @@ import { alertdialog, confirmdialog } from "./confirm_dialog"
 import { msg } from '@lit/localize';
 
 import { drButtonPM } from '../components/dr-button-pm';
-import { app, currentFilename, set_current_filename } from './haupt';
+import { currentFilename, set_current_filename } from './haupt';
 //import { testeZahl } from "./utility";
 import {
     resizeTables,
@@ -41,7 +41,7 @@ import {
 } from './rechnen';
 import { set_stadyn, stadyn } from './rechnen_optionen';
 import { maxBettung, set_maxBettung } from './rechnen_zustand';
-import { System } from './globals';
+import { System, app } from './globals';
 import { TLoads } from './rechnen_typen';
 import SlSelect from '@shoelace-style/shoelace/dist/components/select/select.js';
 import { CADNodes, reset_ID_counter, TCADNode } from './cad_node';

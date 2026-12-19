@@ -15,7 +15,6 @@ import { CADNodes, reset_ID_counter } from './cad_node';
 import { elemente_aufbauen } from './cad_elemente_laden';
 import { find_max_Lastfall, find_maxValues_eloads } from './cad_draw_elementlasten';
 import { berechnungErforderlich, set_aenderungs_hook } from './globals';
-import { querschnittset } from './querschnitte';
 import { alertdialog } from './confirm_dialog';
 import { set_federkennlinien_hooks } from './federkennlinien';
 import type { TCAD_Lager, TCAD_Stab } from './CCAD_element';
@@ -27,6 +26,10 @@ let schluessel: string[] = [];   // Zustand ohne Auswahl und Zeichenhilfswerte, 
 let pos = -1;                    // aktueller Stand in staende
 let geplant = false;
 let laedt = false;
+
+// Namen der vorhandenen Querschnitte, meldet querschnitte.ts beim Laden an (V3.8.9, ohne Rückimport)
+let querschnitt_namen: () => string[] = () => { throw new Error('verlauf: querschnitt_namen nicht angemeldet'); };
+export function set_querschnitt_namen_quelle(fn: () => string[]) { querschnitt_namen = fn; }
 
 let buttons_aktualisieren: (undo_moeglich: boolean, redo_moeglich: boolean) => void = () => { };
 
@@ -186,7 +189,7 @@ function stand_laden(daten: string) {
     init_cad(2);
 
     // Querschnitt eines früheren Standes inzwischen gelöscht?
-    const namen = new Set(querschnittset.map((q: any) => q.name));
+    const namen = new Set(querschnitt_namen());
     const fehlend = new Set<string>();
     for (const obj of list) {
         if (obj.elTyp === CAD_STAB && !namen.has((obj as any).name_querschnitt)) fehlend.add((obj as any).name_querschnitt);
