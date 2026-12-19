@@ -89,6 +89,8 @@
 			<br>
 			<a href="#vorspannung">Précontrainte par câbles</a>
 			<br>
+			<a href="#bettung">Appui élastique, appui en cisaillement et pression du sol</a>
+			<br>
 			<a href="#hinweiseApp">Remarques sur l'utilisation de l'application</a>
 			<br>
 			<a href="#darstellung_2D">Représentations 2D</a>
@@ -489,6 +491,94 @@
 				parabole avec compensation des charges, moment hyperstatique d'une poutre à deux travées) se trouvent
 				dans le <a href="Tutorial_Vorspannung_deutsch.html" target="_blank">tutoriel sur la précontrainte</a>
 				(en allemand, aussi en <a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>).
+			</p>
+
+			<h2 id="bettung">
+				<a href="#">Appui élastique, appui en cisaillement et pression du sol</a>
+			</h2>
+			<p>
+				Tu saisis l'appui élastique dans le dialogue Propriétés de la barre, sous <b>Appui élastique de la
+				barre</b> :
+			</p>
+			<ul>
+				<li>
+					<b>k<sub>0</sub></b> en kN/m² : appui de Winkler, module de réaction du sol multiplié par la largeur
+					(k<sub>0</sub> = k<sub>s</sub> · b). Le sol pousse contre la barre avec k<sub>0</sub> · w.
+				</li>
+				<li>
+					<b>k<sub>1</sub></b> en kN : appui en cisaillement (modèle à deux paramètres de Pasternak/Vlasov),
+					paramètre de cisaillement du sol multiplié par la largeur. Les bandes de sol voisines s'entraînent
+					mutuellement, la pression du sol vaut p = k<sub>0</sub> · w − k<sub>1</sub> · w″. Avec
+					k<sub>1</sub> = 0, on reste chez Winkler.
+				</li>
+			</ul>
+			<p>
+				Pour plusieurs barres sélectionnées, « Modifier les barres sélectionnées » propose l'entrée
+				« uniquement l’appui élastique (k₀, k₁) ». Dans l'onglet Système, k<sub>0</sub> et k<sub>1</sub>
+				s'affichent à côté de la barre ; une valeur nulle est omise.
+			</p>
+			<p>
+				<b>k₀, k₁ à partir des caractéristiques du sol :</b> sous les deux champs, tu déplies un calculateur.
+				Il s'applique à une couche de sol d'épaisseur H sur un substratum rigide. Tu saisis :
+			</p>
+			<ul>
+				<li>le module d’Young E ou le module œdométrique E<sub>s</sub> du sol en MN/m² (au choix),</li>
+				<li>le coefficient de Poisson ν (0 ≤ ν &lt; 0,5),</li>
+				<li>
+					γ pour la variation du tassement avec la profondeur : 0 = linéaire (Pasternak), sinon selon Vlasov.
+					Plus γ est grand, plus k<sub>0</sub> augmente et k<sub>1</sub> diminue,
+				</li>
+				<li>la largeur b et l'épaisseur de la couche de sol H en m.</li>
+			</ul>
+			<p>
+				Avec E<sub>s</sub> = E (1 − ν)/((1 + ν)(1 − 2ν)) et G = E/(2 (1 + ν)), la variation linéaire donne
+				k<sub>0</sub> = b · E<sub>s</sub>/H et k<sub>1</sub> = b · G · H/3. Tu vois le résultat tout de suite ;
+				« Reprendre les valeurs » l'inscrit (arrondi à 0,1) dans les champs k<sub>0</sub> et k<sub>1</sub>.
+				Exemple : E = 20 MN/m², ν = 0,3, H = 5 m, b = 1 m, γ = 0 donne k<sub>0</sub> = 5385 kN/m² et
+				k<sub>1</sub> = 12 821 kN.
+			</p>
+			<p>
+				<b>Sol au-delà des extrémités de la barre :</b> avec l'appui en cisaillement, le sol à côté de la
+				fondation participe aussi. Sans autre saisie, il s'arrête à l'extrémité de la barre. Il y a deux façons
+				de le prendre en compte :
+			</p>
+			<ul>
+				<li>
+					<b>Ressort d'extrémité :</b> un ressort nodal perpendiculaire à l'axe de la barre (en z pour une barre
+					horizontale) avec k<sub>E</sub> = √(k<sub>0</sub> · k<sub>1</sub>) en kN/m à chaque extrémité où
+					aucune autre barre sur appui élastique n'est raccordée. d2beam écrit k<sub>E</sub> et la longueur
+					d'amortissement 1/λ = √(k<sub>1</sub>/k<sub>0</sub>) dans le protocole pour chaque barre avec appui
+					en cisaillement.
+				</li>
+				<li>
+					<b>Barres de sol :</b> des barres à côté de la fondation avec leur propre section, très petite
+					(p. ex. rectangle 1 × 1 cm), qui ne portent que k<sub>0</sub> et k<sub>1</sub>. Place une rotule à
+					la transition, fais une chaîne d'au moins 4/λ avec des éléments d'au plus 1/λ, et bloque l'extrémité
+					extérieure en x. Les efforts internes des barres de sol n'ont pas de signification, seuls le tassement
+					et la pression du sol comptent. En échange, tu vois la cuvette de tassement à côté de la fondation.
+				</li>
+			</ul>
+			<p>
+				<b>Pression du sol :</b> dans l'onglet Résultats, le panneau de commande propose l'interrupteur
+				« Pression du sol » dès qu'une barre est sur appui élastique. La surface est tracée sur tous les points
+				de subdivision, la compression se trouve du côté inférieur (côté de la fibre en pointillés). La plus
+				grande valeur est indiquée pour chaque barre saisie ; avec la souris, tu vois les valeurs en tout point.
+				Comme dans la colonne « press » des tableaux de l'onglet Impression, c'est −p qui est affiché, la
+				compression est donc négative. Comme w″ est linéaire dans un élément et saute aux limites des éléments,
+				la pression du sol devient plus régulière avec plus d'éléments (dialogue Propriétés de la barre,
+				Subdivision en éléments finis).
+			</p>
+			<p>
+				<b>Deux efforts tranchants :</b> avec l'appui en cisaillement, le tableau des efforts aux extrémités des
+				barres contient l'effort tranchant généralisé V<sub>G</sub> = V + k<sub>1</sub> · w′, pour que
+				l'équilibre des nœuds soit vérifié. Les diagrammes et les tableaux le long de la barre montrent l'effort
+				tranchant V de la barre. À l'extrémité libre d'une barre sur appui élastique, V ≠ 0 même sans charge à
+				cet endroit : la couche de cisaillement transmet sa force à la barre au bord comme une force concentrée.
+			</p>
+			<p>
+				La théorie avec la dérivation des paramètres, des exemples et la précision en fonction de la subdivision
+				en éléments se trouve dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#elastische-bettung-1" target="_blank">manuel théorique, chapitre 10</a> (en
+				allemand).
 			</p>
 			<p>
 				<h1 id="hinweiseApp">

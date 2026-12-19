@@ -90,6 +90,8 @@
 		<br>
 		<a href="#vorspannung">Prestressing with tendons</a>
 		<br>
+		<a href="#bettung">Elastic foundation, shear foundation and soil pressure</a>
+		<br>
 		<a href="#hinweiseApp">Notes on using the app</a>
 		<br>
 		<a href="#darstellung_2D">2D representations</a>
@@ -435,6 +437,85 @@
 		with load balancing, restraint moment in a two-span beam) are given in the
 		<a href="Tutorial_Vorspannung_deutsch.html" target="_blank">tutorial on prestressing</a> (in German, also as
 		<a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>).
+	</p>
+
+	<h2 id="bettung">
+		<a href="#">Elastic foundation, shear foundation and soil pressure</a>
+	</h2>
+	<p>
+		You enter the foundation in the dialog Member properties under <b>Elastic foundation</b>:
+	</p>
+	<ul>
+		<li>
+			<b>k<sub>0</sub></b> in kN/m²: Winkler foundation, modulus of subgrade reaction times width
+			(k<sub>0</sub> = k<sub>s</sub> · b). The soil pushes against the member with k<sub>0</sub> · w.
+		</li>
+		<li>
+			<b>k<sub>1</sub></b> in kN: shear foundation (two-parameter model after Pasternak/Vlasov), shear parameter
+			of the soil times width. Neighbouring strips of soil drag each other along, the soil pressure is
+			p = k<sub>0</sub> · w − k<sub>1</sub> · w″. With k<sub>1</sub> = 0 it remains a Winkler foundation.
+		</li>
+	</ul>
+	<p>
+		For several selected members, “Edit selected members” offers the entry “only elastic foundation (k₀, k₁)”. In
+		the System tab, k<sub>0</sub> and k<sub>1</sub> are shown next to the member; a value of 0 is omitted.
+	</p>
+	<p>
+		<b>k₀, k₁ from soil properties:</b> Below the two fields you can expand a calculator. It applies to a soil
+		layer of thickness H on a rigid base. You enter:
+	</p>
+	<ul>
+		<li>Young’s modulus E or the constrained modulus E<sub>s</sub> of the soil in MN/m² (selection),</li>
+		<li>Poisson’s ratio ν (0 ≤ ν &lt; 0.5),</li>
+		<li>
+			γ for the variation of the settlement with depth: 0 = linear (Pasternak), otherwise after Vlasov. As γ
+			increases, k<sub>0</sub> becomes larger and k<sub>1</sub> smaller,
+		</li>
+		<li>the width b and the thickness of the soil layer H in m.</li>
+	</ul>
+	<p>
+		With E<sub>s</sub> = E (1 − ν)/((1 + ν)(1 − 2ν)) and G = E/(2 (1 + ν)), the linear variation gives
+		k<sub>0</sub> = b · E<sub>s</sub>/H and k<sub>1</sub> = b · G · H/3. You see the result immediately; “Apply
+		values” enters it (rounded to 0.1) in the fields k<sub>0</sub> and k<sub>1</sub>. Example: E = 20 MN/m²,
+		ν = 0.3, H = 5 m, b = 1 m, γ = 0 gives k<sub>0</sub> = 5385 kN/m² and k<sub>1</sub> = 12,821 kN.
+	</p>
+	<p>
+		<b>Soil beyond the member ends:</b> With a shear foundation, the soil next to the footing also contributes.
+		Without further input, it ends at the end of the member. There are two ways to include it:
+	</p>
+	<ul>
+		<li>
+			<b>End spring:</b> a nodal spring transverse to the member axis (in z for a horizontal member) with
+			k<sub>E</sub> = √(k<sub>0</sub> · k<sub>1</sub>) in kN/m at every member end where no further member on an
+			elastic foundation is connected. d2beam writes k<sub>E</sub> and the decay length
+			1/λ = √(k<sub>1</sub>/k<sub>0</sub>) to the log for every member with a shear foundation.
+		</li>
+		<li>
+			<b>Soil members:</b> members next to the footing with their own very small cross-section (e.g. rectangle
+			1 × 1 cm) that only carry k<sub>0</sub> and k<sub>1</sub>. Put a moment hinge at the transition, make the
+			chain at least 4/λ long with elements at most 1/λ long, and fix the outer end in x. The internal forces of
+			the soil members have no meaning, only settlement and soil pressure do. In return you see the settlement
+			trough next to the footing.
+		</li>
+	</ul>
+	<p>
+		<b>Soil pressure:</b> In the Results tab, the control panel has the switch “Soil pressure” as soon as a member
+		is on an elastic foundation. The area is drawn over all subdivision points, compression lies on the underside
+		(the side of the dashed fibre). The largest value is labelled for each input member; move the mouse to see the
+		values at any point. As in the column “press” of the tables in the Output tab, −p is output, so compression is
+		negative. Because w″ is linear within an element and jumps at the element boundaries, the soil pressure
+		becomes smoother with more elements (dialog Member properties, FE subdivision).
+	</p>
+	<p>
+		<b>Two shear forces:</b> With a shear foundation, the table of member end forces contains the generalised shear
+		force V<sub>G</sub> = V + k<sub>1</sub> · w′, so that the nodal equilibrium is satisfied. The diagrams and the
+		tables along the member show the shear force V of the member. At the free end of a member on an elastic
+		foundation, V ≠ 0 even without a load there: the shear layer transfers its force to the member at the edge as
+		a point load.
+	</p>
+	<p>
+		The theory with the derivation of the parameters, examples and the accuracy depending on the element
+		subdivision is given in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#elastische-bettung-1" target="_blank">theory manual, chapter 10</a> (in German).
 	</p>
 	<p>
 	<h1 id="hinweiseApp">
