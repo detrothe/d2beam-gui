@@ -13,6 +13,7 @@ import {
    set_show_knotenlasten,
    set_show_knotenmassen,
    set_show_knoten_id,
+   set_show_qs_hoehe,
    set_show_knotenverformung,
    set_show_lager,
    set_show_stab_id,
@@ -57,6 +58,7 @@ interface Toggle {
    label: () => string;
    set: (show: boolean) => void;
    nur_schicht?: boolean;   // nur sichtbar, wenn der Schichtenstab im Spiel ist
+   title?: () => string;
 }
 
 const TOGGLES: Toggle[] = [
@@ -75,6 +77,10 @@ const TOGGLES: Toggle[] = [
 const EINBLENDEN: Toggle[] = [
    { id: 'knoten_id', label: () => msg('Knoten-IDs'), set: set_show_knoten_id },
    { id: 'stab_id', label: () => msg('Stab-IDs'), set: set_show_stab_id },
+   {
+      id: 'qs_hoehe', label: () => msg('Querschnittshöhe'), set: set_show_qs_hoehe,
+      title: () => msg('Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage'),
+   },
 ];
 
 @localized()
@@ -195,7 +201,7 @@ export class drDrawer_1 extends LitElement {
          <div class="toggles">
             ${EINBLENDEN.map(
          (t) => html`
-                  <sl-checkbox id="id_show_${t.id}" @sl-change=${(e: Event) => t.set((e.target as SlCheckbox).checked)}>
+                  <sl-checkbox id="id_show_${t.id}" title=${t.title?.() ?? ''} @sl-change=${(e: Event) => t.set((e.target as SlCheckbox).checked)}>
                      ${t.label()}
                   </sl-checkbox>
                `,

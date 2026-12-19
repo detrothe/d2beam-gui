@@ -1,7 +1,8 @@
 import Two, { BoundingBox } from 'two.js'
 import { ist_schichtenstab } from './stabtypen';
-import { satz_seite, schichtquerschnitte, zuordnung_bereich } from './schichtquerschnitt';
-import { kurve_wert, spannglied_kurve, spannglied_pruefen, spannglieder, stab_auf_gerade } from './spannglied';
+import { polygon_bei, satz_seite, schichtquerschnitte, zuordnung_bereich } from './schichtquerschnitt';
+import { bezugsachse } from './schicht_rechnen';
+import { kurve_wert, spannglied_kurve, spannglied_pruefen, spannglieder, stab_auf_gerade, type TSpannglied } from './spannglied';
 import { querschnittset } from './querschnitte';
 
 import { System, STABWERK, TMass, maxBettung, set_maxBettung } from './rechnen'
@@ -14,7 +15,7 @@ import { draw_elementlasten, max_Lastfall } from './cad_draw_elementlasten';
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from './cad_node';
 //import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
 import { opacity } from './grafik';
-import { faktor_lagersymbol, multiselect_color, select_color, show_elementlasten, show_knoten_id, show_lastfall, show_stab_id, show_stab_qname, show_bewehrung, slmax_cad, timer, unit_force, unit_moment } from './cad';
+import { faktor_lagersymbol, multiselect_color, select_color, show_elementlasten, show_knoten_id, show_lastfall, show_stab_id, show_stab_qname, show_bewehrung, show_qs_hoehe, slmax_cad, timer, unit_force, unit_moment } from './cad';
 import { buttons_control } from './cad_buttons';
 
 
@@ -71,13 +72,17 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
 
     let group = new Two.Group();
 
+    // Querschnittshöhe maßstäblich (Einblenden): graue Fläche von der Ober- bis zur Unterkante, Systemlinie dünn
+    const hoehen = show_qs_hoehe ? stab_hoehen(obj) : null;
+    if (hoehen) group.add(draw_qs_band(obj, tr, hoehen));
+
     let line1 = new Two.Line(tr.xPix(x1), tr.zPix(z1), tr.xPix(x2), tr.zPix(z2));
-    line1.linewidth = 7 / devicePixelRatio;
+    line1.linewidth = (hoehen ? 2 : 7) / devicePixelRatio;
     if (select) line1.stroke = select_color;
     else if (obj.multiSelected) line1.stroke = multiselect_color;
     group.add(line1);
 
-    if (ist_schichtenstab(obj.stabTyp)) {   // Schichtenstab: helle Mittellinie, der Stab wirkt zweilagig
+    if (ist_schichtenstab(obj.stabTyp) && !hoehen) {   // Schichtenstab: helle Mittellinie, der Stab wirkt zweilagig
         const line_s = new Two.Line(tr.xPix(x1), tr.zPix(z1), tr.xPix(x2), tr.zPix(z2));
         line_s.linewidth = 2 / devicePixelRatio;
         line_s.stroke = '#ffffff';
@@ -1684,6 +1689,108 @@ function draw_bewehrung(obj: TCAD_Stab, tr: CTrans, x1: number, z1: number, sinu
 }
 
 //-------------------------------------------------------------------------------------------------------
+// Abstände der Ober- und Unterkante von der Systemlinie [m] an der Stelle x im elastischen Teil des Stabes
+// (Biegestab: Schwerpunkt zso; Schichtenstab: Bezugsachse wie beim Rechnen, mit Voute); null = Höhe unbekannt
+type THoehen = (x: number) => [number, number];
+export function stab_hoehen(st: TCAD_Stab): THoehen | null {
+    if (ist_schichtenstab(st.stabTyp)) {
+        const q = schichtquerschnitte.find((q) => q.name === st.name_querschnitt);
+        if (!q || q.zeilen.length < 2) return null;
+        const L = stab_laenge(st) - st.aL - st.aR;
+        if (!(L > 0)) return null;
+        let za: number, ze: number;
+        try { [za, ze] = bezugsachse(q, st.bewehrung ?? [], L, st.qs_umgekehrt); } catch { return null; }
+        if (!Number.isFinite(za) || !Number.isFinite(ze)) return null;
+        return (x: number) => {
+            const xi = Math.min(1, Math.max(0, x / L));
+            const Z = polygon_bei(q, st.qs_umgekehrt ? 1 - xi : xi), zr = za + (ze - za) * xi;
+            return [(zr - Z[0].z) / 100, (Z[Z.length - 1].z - zr) / 100];
+        };
+    }
+    if (st.stabTyp !== 0) return null;
+    const ql = querschnittset.find((q) => q.name === st.name_querschnitt);
+    const h = (ql?.height ?? 0) / 100;                       // Höhe und zso in cm
+    if (!(h > 0)) return null;
+    const zso = ql!.zso / 100 > 0 && ql!.zso / 100 < h ? ql!.zso / 100 : h / 2;
+    return () => [zso, h - zso];
+}
+
+function stab_laenge(st: TCAD_Stab) {
+    return Math.hypot(get_cad_node_X(st.index2) - get_cad_node_X(st.index1), get_cad_node_Z(st.index2) - get_cad_node_Z(st.index1));
+}
+
+// Punkt im Abstand a [m] senkrecht zur Stabachse (a > 0 auf der Unterseite = Seite der gestrichelten Faser) an der
+// Stelle x [m] ab dem Anfangsknoten
+function stab_punkt(st: TCAD_Stab, tr: CTrans, x: number, a: number): [number, number] {
+    const x1 = get_cad_node_X(st.index1), z1 = get_cad_node_Z(st.index1), L = stab_laenge(st);
+    const co = (get_cad_node_X(st.index2) - x1) / L, si = (get_cad_node_Z(st.index2) - z1) / L;
+    return [tr.xPix(x1 + co * x - si * a), tr.zPix(z1 + si * x + co * a)];
+}
+
+function draw_qs_band(st: TCAD_Stab, tr: CTrans, hoehen: THoehen) {
+    const L = stab_laenge(st), n = 16, oben: any[] = [], unten: any[] = [];
+    for (let i = 0; i <= n; i++) {
+        const x = L * i / n, [ho, hu] = hoehen(x - st.aL);
+        oben.push(new Two.Anchor(...stab_punkt(st, tr, x, -ho)));
+        unten.unshift(new Two.Anchor(...stab_punkt(st, tr, x, hu)));
+    }
+    const flaeche = new Two.Path([...oben, ...unten], true);
+    flaeche.fill = '#dddddd';
+    flaeche.stroke = '#909090';
+    flaeche.linewidth = 1 / devicePixelRatio;
+    return flaeche;
+}
+
+//-------------------------------------------------------------------------------------------------------
+function draw_spannglied_massstaeblich(g: TSpannglied, tr: CTrans, staebe: TCAD_Stab[], group: any) {
+    //-------------------------------------------------------------------------------------------------------
+    // Spannglied maßstäblich in der Querschnittshöhe: je Stab auf der Geraden die Höhe z̄(s) ab Ober- bzw. Unterkante
+    // des Querschnitts an dieser Stelle; ohne bekannte Höhe zurück zur schematischen Darstellung (false)
+    const k = spannglied_kurve(g.punkte);
+    const pa = g.punkte[0].s, pe = g.punkte[g.punkte.length - 1].s;
+    let gezeichnet = false, mitte: [number, number] | null = null, mitte_d = Infinity;
+    for (const st of staebe) {
+        if (!ist_schichtenstab(st.stabTyp) && st.stabTyp !== 0) continue;
+        const a = CADNodes[st.index1], e = CADNodes[st.index2];
+        const lage = stab_auf_gerade(g, a.x, a.z, e.x, e.z);
+        if (!lage) continue;
+        const hoehen = stab_hoehen(st);
+        if (!hoehen) return false;
+        const lo = Math.max(pa, Math.min(lage.sa, lage.se)), hi = Math.min(pe, Math.max(lage.sa, lage.se));
+        if (!(hi > lo)) continue;
+        const n = Math.max(8, Math.ceil(40 * (hi - lo) / Math.max(1e-9, pe - pa)));
+        const pts: any[] = [];
+        for (let i = 0; i <= n; i++) {
+            const s = lo + (hi - lo) * i / n;
+            const x = lage.richtung === 1 ? s - lage.sa : lage.sa - s;     // ab dem Anfangsknoten
+            const [ho, hu] = hoehen(x - st.aL);
+            const z = kurve_wert(k, s) / 100;
+            const ab = g.bezug === 'u' ? hu - z : z - ho;               // Abstand von der Systemlinie, unten positiv
+            const p = stab_punkt(st, tr, x, ab);
+            pts.push(new Two.Anchor(...p));
+            const d = Math.abs(s - (pa + 0.25 * (pe - pa)));     // Name im ersten Viertel, nicht über einer Stütze
+            if (d < mitte_d) { mitte_d = d; mitte = p; }
+        }
+        const linie = new Two.Path(pts, false);
+        linie.noFill();
+        linie.stroke = '#8e44ad';
+        linie.linewidth = 2 / devicePixelRatio;
+        group.add(linie);
+        gezeichnet = true;
+    }
+    if (!gezeichnet || !mitte) return false;
+    const L = Math.hypot(g.xe - g.xa, g.ze - g.za), ex = (g.xe - g.xa) / L, ez = (g.ze - g.za) / L;
+    const ot = 12 / devicePixelRatio;
+    const t = new Two.Text(g.name, mitte[0] - ez * ot, mitte[1] + ex * ot, style_txt);
+    t.fill = '#8e44ad';
+    t.alignment = 'center';
+    t.baseline = 'middle';
+    t.rotation = Math.atan2(ez, ex);
+    group.add(t);
+    return true;
+}
+
+//-------------------------------------------------------------------------------------------------------
 export function draw_spannglieder(tr: CTrans, staebe: TCAD_Stab[]) {
     //-------------------------------------------------------------------------------------------------------
     // Spannglieder (Schichtenstab, Biegestab) schematisch: Verlauf über die Höhe auf ±12 px um die Systemlinie abgebildet
@@ -1692,6 +1799,7 @@ export function draw_spannglieder(tr: CTrans, staebe: TCAD_Stab[]) {
     for (const g of spannglieder) {
         const L = Math.hypot(g.xe - g.xa, g.ze - g.za);
         if (!(L > 0) || spannglied_pruefen(g) !== '') continue;
+        if (show_qs_hoehe && draw_spannglied_massstaeblich(g, tr, staebe, group)) continue;
         const ex = (g.xe - g.xa) / L, ez = (g.ze - g.za) / L;
         let h = 0;
         for (const st of staebe) {

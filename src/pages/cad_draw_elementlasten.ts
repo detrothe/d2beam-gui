@@ -1127,8 +1127,9 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
 
                     xpix = (xtr[0] + xtr[1] + xtr[2] + xtr[3]) / 4.
                     zpix = (ztr[0] + ztr[1] + ztr[2] + ztr[3]) / 4.
-                    let str = 'w0 a,m,e ' + w0a + ',' + w0m + ',' + w0e + 'mm';
-                    if ((obj.elast[j] as TCAD_Stabvorverformung).eingabeart === 1) str = 'w0 Ord. a,m,e ' + w0a + ',' + w0m + ',' + w0e + 'mm';
+                    // höchstens eine Nachkommastelle; Trenner „;“, weil das Komma Dezimalzeichen sein kann
+                    const f1 = (v: number) => myFormat(v, 0, 1)
+                    let str = 'w0 a;m;e ' + f1(w0a) + '; ' + f1(w0m) + '; ' + f1(w0e) + ' mm';
                     if (max_Lastfall > 1) str = iLastfall + '|' + str
 
                     let txt = new Two.Text(str, xpix, zpix, style_txt_knotenlast)

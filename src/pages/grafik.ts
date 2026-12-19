@@ -9,6 +9,7 @@ import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
 import { laststeigerung, type TLaststeigerung, bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status } from "./rechnen";
 import { el_gruppe, el_name } from './elementnamen';
 import { spann_tabellen } from './ausgabe_schicht';
+import { kurve_wert, spannglied_im_stab, spannglied_kurve, spannglied_pruefen, spannglieder } from './spannglied';
 import { msg } from '@lit/localize';
 import Two from 'two.js'
 
@@ -1706,6 +1707,54 @@ function draw_spannglieder(two: Two) {
         txt.fill = farbe
         txt.alignment = 'left'
         txt.baseline = 'top'
+    })
+}
+
+//--------------------------------------------------------------------------------------------------------
+// „Umriss anzeigen“ ohne Verformungen: Spannglieder maßstäblich in der Querschnittshöhe, z̄(s) ab Ober- bzw.
+// Unterkante des Querschnitts an der Stelle (qs_oben_unten, mit Voute), wie im Tab System mit „Querschnittshöhe“
+//--------------------------------------------------------------------------------------------------------
+function draw_spannglieder_umriss(two: Two) {
+    const bau_k = bau_ikomb()
+    spannglieder.forEach((g) => {
+        if (spannglied_pruefen(g) !== '') return
+        const k = spannglied_kurve(g.punkte)
+        const pa = g.punkte[0].s, pe = g.punkte[g.punkte.length - 1].s
+        let mitte: [number, number] | null = null, mitte_d = Infinity, ex = 1, ez = 0
+        for (let ielem = 0; ielem < nelem; ielem++) {
+            if (!stab[ielem].isActive || !bau_aktiv(ielem, bau_k)) continue
+            if (!(element[ielem].h > 0)) continue
+            const lage = spannglied_im_stab(g, stab[ielem].x1, stab[ielem].z1, stab[ielem].x2, stab[ielem].z2, stab[ielem].aL, stab[ielem].aR)
+            if (!lage || lage.richtung !== 1) continue
+            const x0 = Math.max(0, pa - lage.s0), x1 = Math.min(lage.L_el, pe - lage.s0)
+            if (!(x1 > x0)) continue
+            const si = stab[ielem].sinus, co = stab[ielem].cosinus
+            const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
+            const n = 12, pts: any[] = []
+            for (let i = 0; i <= n; i++) {
+                const x = x0 + (x1 - x0) * i / n, s = lage.s0 + x
+                const [ho, hu] = qs_oben_unten(ielem, x)
+                const z = kurve_wert(k, s) / 100
+                const a = g.bezug === 'u' ? hu - z : z - ho          // Abstand von der Systemlinie, unten positiv
+                const p: [number, number] = [tr.xPix(xs1 + co * x - si * a), tr.zPix(zs1 + si * x + co * a)]
+                pts.push(new Two.Anchor(...p))
+                const d = Math.abs(s - (pa + 0.25 * (pe - pa)))     // Name im ersten Viertel, nicht über einer Stütze
+                if (d < mitte_d) { mitte_d = d; mitte = p; ex = co; ez = si }
+            }
+            const linie = two.makePath(pts)
+            linie.closed = false
+            linie.noFill()
+            linie.stroke = '#8e44ad'
+            linie.linewidth = 2 / devicePixelRatio
+        }
+        if (!mitte) return
+        const [mx, mz] = mitte as [number, number]
+        const ot = 12 / devicePixelRatio
+        const txt = two.makeText(g.name, mx - ez * ot, mz + ex * ot, style_txt)
+        txt.fill = '#8e44ad'
+        txt.alignment = 'center'
+        txt.baseline = 'middle'
+        txt.rotation = Math.atan2(ez, ex)
     })
 }
 
@@ -4757,7 +4806,7 @@ export function drawsystem(svg_id = 'artboard') {
 
         }
 
-
+        if (show_umriss && !show_verformungen && flag_eingabe !== 0) draw_spannglieder_umriss(two)
 
         if ((show_labels && onlyLabels) || !show_selection || nur_eingabe_ueberpruefen) {
 

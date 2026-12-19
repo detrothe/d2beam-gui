@@ -6960,6 +6960,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Spannglieder: σ_p entlang der Stäbe (Fläche, je Spannglied eine Farbe) und die eingeprägte Vorspannung σ_p0 mit Übertragungslänge (gestrichelt); der Abstand ist Δσ_p aus dem Verbund. Mit der Maus Werte anzeigen.</source>
   <target>Tendones: σ_p a lo largo de las barras (área, un color por tendón) y el pretensado impuesto σ_p0 con longitud de transmisión (discontinuo); la diferencia es Δσ_p por adherencia. Mover el ratón para ver valores.</target>
 </trans-unit>
+<trans-unit id="s7fba537307b4390d">
+  <source>Querschnittshöhe</source>
+  <target>Canto de la sección</target>
+</trans-unit>
+<trans-unit id="s87ed88308f9b5c00">
+  <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
+  <target>Dibujar las barras a flexión y las barras multicapa a escala con el canto de su sección, con los tendones en su posición real</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

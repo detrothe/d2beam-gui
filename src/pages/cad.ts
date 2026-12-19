@@ -260,6 +260,12 @@ export function set_show_bewehrung(wert: boolean) {
    init_cad(2);
 }
 
+export let show_qs_hoehe = false;        // Biegestab, Schichtenstab: Querschnittshöhe maßstäblich, Spannglieder darin
+export function set_show_qs_hoehe(wert: boolean) {
+   show_qs_hoehe = wert;
+   init_cad(2);
+}
+
 export let show_knoten_id = false;
 export function set_show_knoten_id(wert: boolean) {
    show_knoten_id = wert;

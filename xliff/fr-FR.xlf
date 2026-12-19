@@ -6959,6 +6959,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Spannglieder: σ_p entlang der Stäbe (Fläche, je Spannglied eine Farbe) und die eingeprägte Vorspannung σ_p0 mit Übertragungslänge (gestrichelt); der Abstand ist Δσ_p aus dem Verbund. Mit der Maus Werte anzeigen.</source>
   <target>Câbles : σ_p le long des barres (surface, une couleur par câble) et la précontrainte imposée σ_p0 avec longueur de transmission (en tirets) ; l’écart est Δσ_p dû à l’adhérence. Déplacer la souris pour afficher les valeurs.</target>
 </trans-unit>
+<trans-unit id="s7fba537307b4390d">
+  <source>Querschnittshöhe</source>
+  <target>Hauteur de section</target>
+</trans-unit>
+<trans-unit id="s87ed88308f9b5c00">
+  <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
+  <target>Dessiner les barres fléchies et les barres multicouches à l’échelle avec leur hauteur de section, les câbles à leur position réelle</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

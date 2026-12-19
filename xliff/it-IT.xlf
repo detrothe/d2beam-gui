@@ -6959,6 +6959,14 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannglieder: σ_p entlang der Stäbe (Fläche, je Spannglied eine Farbe) und die eingeprägte Vorspannung σ_p0 mit Übertragungslänge (gestrichelt); der Abstand ist Δσ_p aus dem Verbund. Mit der Maus Werte anzeigen.</source>
   <target>Cavi: σ_p lungo le aste (area, un colore per cavo) e la precompressione impressa σ_p0 con lunghezza di trasmissione (tratteggiata); la differenza è Δσ_p dall’aderenza. Muovere il mouse per vedere i valori.</target>
 </trans-unit>
+<trans-unit id="s7fba537307b4390d">
+  <source>Querschnittshöhe</source>
+  <target>Altezza della sezione</target>
+</trans-unit>
+<trans-unit id="s87ed88308f9b5c00">
+  <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
+  <target>Disegnare le aste inflesse e le aste a strati in scala con l’altezza della sezione, con i cavi nella loro posizione reale</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
