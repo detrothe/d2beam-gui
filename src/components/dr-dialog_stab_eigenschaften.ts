@@ -260,11 +260,11 @@ export class drDialogStabEigenschaften extends LitElement {
 
             <p><b>${msg('Stabbettung')}</b></p>
             <p title=${msg('Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b')}>
-               k<sub>b</sub>:
+               k<sub>0</sub>:
                <input type="number" step="any" id="id_kb" name="kb" pattern="[0-9.,eE+-]*" value="" />
                [kN/m²]
             </p>
-            <p title=${msg('Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_b w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_b k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).')}>
+            <p title=${msg('Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).')}>
                k<sub>1</sub>:
                <input type="number" step="any" id="id_k1" name="k1" pattern="[0-9.,eE+-]*" value="" />
                [kN]

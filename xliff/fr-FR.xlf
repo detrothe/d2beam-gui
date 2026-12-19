@@ -5192,10 +5192,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b</source>
   <target>Appui élastique de Winkler par m de longueur de barre : module de réaction k_s fois la largeur b</target>
 </trans-unit>
-<trans-unit id="s16023dd21692e9b6">
-  <source>Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_b w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_b k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).</source>
-  <target>Appui en cisaillement (modèle à deux paramètres selon Pasternak/Vlasov), paramètre de cisaillement du sol fois la largeur b. Pression du sol p = k_b w − k_1 w″. Sol au-delà des extrémités de la barre : ressort nodal √(k_b k_1) ou barres de sol avec articulation de moment à la transition (manuel de théorie 10.9).</target>
-</trans-unit>
 <trans-unit id="s7d569d4924294746">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
   <target>Barre <x id="0" equiv-text="${obj.elNo}"/> : appui en cisaillement, longueur d'amortissement √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, ressort d'extrémité √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
@@ -6978,6 +6974,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s647c1563d041a251">
   <source>Bettung: bitte Zahlen eingeben</source>
   <target>Appui élastique : saisir des nombres</target>
+</trans-unit>
+<trans-unit id="sf75f92e99df97806">
+  <source>Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).</source>
+  <target>Appui en cisaillement (modèle à deux paramètres selon Pasternak/Vlasov), paramètre de cisaillement du sol fois la largeur b. Pression du sol p = k_0 w − k_1 w″. Sol au-delà des extrémités de la barre : ressort nodal √(k_0 k_1) ou barres de sol avec articulation de moment à la transition (manuel de théorie 10.9).</target>
 </trans-unit>
 </body>
 </file>
