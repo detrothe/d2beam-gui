@@ -23,7 +23,8 @@ import { msg, str } from '@lit/localize';
 //import { app, nlastfaelle_init} from "./haupt"
 import { TFVector, TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
 
-import { berechnungErfolgreich, berechnungErforderlich, berechnung_erfolgreich } from './globals'
+import { berechnungErfolgreich, berechnungErforderlich, berechnung_erfolgreich, System, set_System, STABWERK, FACHWERK, TLoads } from './globals'
+export { System, STABWERK, FACHWERK, TLoads } from './globals'   // bisherige Importe aus rechnen.ts bleiben gültig
 
 import { testNumber, myFormat, write } from './utility'
 //import {Module} from '../../d2beam_wasm.js'
@@ -174,7 +175,6 @@ export function set_stadyn(wert: number) { stadyn = wert; };
 let erdbeben_wiederholung = false
 let erdbeben_meldung_vorlauf = ''
 let erdbeben_endsystem_text = ''        // Hinweis: Eigenwerte am Endsystem des Bauablaufs
-export let System = 0;             // Stabwerk = 0, Fachwerk = 1
 export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear
 export let matprop_zv = 0;
 let bauphasen_erzwungen = false     // Bauzustände ohne „Materialeigenschaften nichtlinear“: nichtlinear gerechnet
@@ -273,8 +273,6 @@ c_speed = Module.cwrap("c_speed");
 const bytes_8 = 8;
 const bytes_4 = 4;
 
-export const STABWERK = 0;
-export const FACHWERK = 1;
 
 //__________________________________________________________________________________________________
 
@@ -388,17 +386,6 @@ class TSpring {
 
 }
 
-export class TLoads {
-    node: number = -1
-    lf: number = -1
-    p = [0.0, 0.0, 0.0]
-    Px = 0.0                                 // Last in globale x-Richtung
-    Pz = 0.0                                 // Last in globale z-Richtung
-    alpha = 0.0
-    Px_org = 0.0                             // im gedrehten Koordinatensystem des Eingabedialogs
-    Pz_org = 0.0
-}
-
 export class TMass {
     node: number = -1
     mass = 0.0
@@ -483,7 +470,7 @@ class TMaxU0 {
 export function setSystem(system: number) {
     //-----------------------------------------------------------------------------------------------------------
 
-    System = system;
+    set_System(system);
 
     init_panel()
     cad_boxen_system(system);   // Box Voreinstellung Stabtyp nur bei Stabwerken

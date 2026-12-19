@@ -11,7 +11,7 @@ import { fe_knoten_ort } from './cad_rechnen';
 import { CAD_KNLAST, CAD_STAB, init_cad, list } from './cad';
 import { add_element_nodes, remove_element_nodes } from './cad_node';
 import { TCAD_Knotenlast, type TCAD_Stab } from './CCAD_element';
-import { TLoads } from './rechnen';
+import { TLoads } from './globals';
 import { find_max_Lastfall, find_maxValues_eloads } from './cad_draw_elementlasten';
 import { lastfall_zeile_setzen, SP_BEZ, SP_KAT, SP_MASSE } from './lastfall_kategorien';
 import { resizeTables } from './haupt_2';

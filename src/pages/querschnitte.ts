@@ -14,7 +14,7 @@ import { drHaupt } from "../components/dr-haupt"
 import { schichtquerschnitte } from "./schichtquerschnitt"
 import { STABTYP_SCHICHT_1, default_stabtyp, ist_schichtenstab } from "./stabtypen"
 import { cad_boxen_default_stabtyp } from "./cad_boxen"
-import { System } from "./rechnen"
+import { System } from "./globals"
 
 export let nQuerschnittSets = 0
 export let querschnitts_zaehler = -1
