@@ -36,11 +36,10 @@ import {
     add_rechteck_querschnitt,
 } from './querschnitte';
 import {
-    set_stadyn,
     setSystem,
-    stadyn,
     alte_ergebnisse_loeschen,
 } from './rechnen';
+import { set_stadyn, stadyn } from './rechnen_optionen';
 import { maxBettung, set_maxBettung } from './rechnen_zustand';
 import { System } from './globals';
 import { TLoads } from './rechnen_typen';

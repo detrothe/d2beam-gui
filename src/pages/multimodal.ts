@@ -20,7 +20,8 @@ import { myFormat } from './utility';
 import { verschiebung_bericht, type TVsErgebnis } from './stockwerk';
 import type { TZVStatik } from './zeitverlauf';
 import type { TZVBlock } from './ausgabe';
-import { el, einheit_kraft, faktor_einheit_kraft } from './rechnen';
+import { el } from './rechnen';
+import { einheit_kraft, faktor_einheit_kraft } from './rechnen_optionen';
 import { System } from './globals';
 import { el_name } from './elementnamen';
 

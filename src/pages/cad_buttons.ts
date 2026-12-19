@@ -72,7 +72,7 @@ import "../components/dr-dialog_messen";
 import "../components/dr-dialog_bemassung";
 import "../components/dr-dialog_knotenverformung";
 
-import { stadyn } from "./rechnen";
+import { stadyn } from "./rechnen_optionen";
 import { TLoads, TMass, TNode, TNodeDisp } from "./rechnen_typen";
 import { abstandPunktGerade_2D, test_point_inside_area_2D } from "./lib";
 import { drawStab, draw_knoten, draw_knotenlast, draw_knotenmasse, draw_lager } from "./cad_draw_elemente";

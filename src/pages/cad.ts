@@ -6,7 +6,7 @@ import { CTrans } from './trans';
 import { draw_arrow_alpha } from './grafik';
 import { myFormat, write, body_padding_vertikal } from './utility';
 import { LinkedList } from '../components/linkedlist';
-import { stadyn } from './rechnen';
+import { stadyn } from './rechnen_optionen';
 import { System } from './globals';
 import { TLoads, TMass, TNode, TNodeDisp } from './rechnen_typen';
 import { alertdialog } from './confirm_dialog';

@@ -9,7 +9,6 @@ import {
     neigv,
     nodeDisp0Force,
     laststeigerung, type TLaststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, type TBauZustand, zv_ausgang_intern,
-    THIIO_flag,
     disp_print,
     lagerkraft,
     stabendkraefte,
@@ -22,11 +21,9 @@ import {
     nelem_koppelfedern,
     disp_print_kombi,
     lagerkraefte_kombi,
-    matprop_flag,
-    einheit_kraft,
-    faktor_einheit_kraft,
     mm_erg,
 } from "./rechnen";
+import { THIIO_flag, matprop_flag, einheit_kraft, faktor_einheit_kraft } from "./rechnen_optionen";
 import { nelem, nnodes, node, nodeDisp0, nelem_Balken, nNodeDisps, nkombinationen, nlastfaelle, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System } from "./globals";
 

@@ -1,0 +1,18 @@
+// Rechenoptionen aus dem Tab Haupt (Berechnungsart, Theorie, Materialeigenschaften, Einheit der Kraft), aus
+// rechnen.ts ausgelagert. rechnen() liest sie zu Beginn jeder Berechnung aus der Oberfläche und kann sie für einzelne
+// Rechenschritte umschalten (z. B. Dynamik immer Th. I. O. und linear). Änderungen außerhalb dieser Datei über die
+// set_…-Funktionen. Diese Datei importiert nichts.
+export let stadyn = 0;   // Berechnungsart: 0 statisch, 1 dynamisch, 2 statisch + Erdbeben
+export function set_stadyn(wert: number) { stadyn = wert; }
+export let THIIO_flag = 0;
+export function set_THIIO_flag(wert: number) { THIIO_flag = wert; }
+export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear
+export function set_matprop_flag(wert: number) { matprop_flag = wert; }
+export let matprop_zv = 0;
+export function set_matprop_zv(wert: number) { matprop_zv = wert; }
+export let P_delta = false;
+export function set_P_delta(wert: boolean) { P_delta = wert; }
+export let einheit_kraft = 'kN';
+export function set_einheit_kraft(wert: string) { einheit_kraft = wert; }
+export let faktor_einheit_kraft = 1.0;
+export function set_faktor_einheit_kraft(wert: number) { faktor_einheit_kraft = wert; }

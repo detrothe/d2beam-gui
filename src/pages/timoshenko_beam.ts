@@ -3,12 +3,11 @@ import { CElement } from "./element"
 import { einspannung_vordehnung, ideell_spannungen, vorspann_polynome, type TIdeellSpann, type TIdeellSpannung, type TIdeellWerte } from "./ideell"
 
 import {
-    lagerkraft, kombiTabelle, THIIO_flag, incr_neq, neq, u_lf, u0_komb, eigenform_container_u,
-    nelTeilungen, maxValue_komb, maxValue_lf, P_delta,
-    stadyn, eigenform_dyn, stabvorverformung_komb, drehmasse,
-    R_internal,
-    matprop_flag
+    lagerkraft, kombiTabelle, incr_neq, neq, u_lf, u0_komb, eigenform_container_u,
+    nelTeilungen, maxValue_komb, maxValue_lf, eigenform_dyn, stabvorverformung_komb, drehmasse,
+    R_internal
 } from "./rechnen"
+import { THIIO_flag, P_delta, stadyn, matprop_flag } from "./rechnen_optionen"
 import { node, element, eload, neloads, ntotalEloads, nlastfaelle, nkombinationen, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand"
 import { bau_gelenk_auf, bau_gelenk_zu } from "./kombination_nl"
 

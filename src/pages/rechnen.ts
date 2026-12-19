@@ -28,7 +28,12 @@ import { TNode, TNodeDisp, TElement, TLoads, TMass, TElLoads, TStabvorverformung
 import {
     nnodes, nelem, nelem_Balken, nelem_Balken_Bettung, nnodesTotal, nelemTotal, nloads, neloads, ntotalEloads, nstabvorverfomungen, nNodeDisps, nnodalMass, nlastfaelle, nkombinationen, nstreckenlasten, neinzellasten, ntemperaturlasten, nvorspannungen, nspannschloesser, node, element, nodeDisp0, load, eload, stabvorverformung, nodalmass, maxU_node, maxBettung,
     set_nnodes, inc_nnodes, set_nelem, inc_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nnodesTotal, set_nelemTotal, set_nloads, set_neloads, set_ntotalEloads, set_nstabvorverfomungen, set_nNodeDisps, set_nnodalMass, set_nlastfaelle, set_nkombinationen, set_nstreckenlasten, set_neinzellasten, set_ntemperaturlasten, set_nvorspannungen, set_nspannschloesser, set_maxU_node, set_maxBettung,
+    maxValue_eload, set_maxValue_eload,
 } from './rechnen_zustand'
+import {
+    stadyn, THIIO_flag, matprop_flag, matprop_zv, P_delta, einheit_kraft, faktor_einheit_kraft,
+    set_stadyn, set_THIIO_flag, set_matprop_flag, set_matprop_zv, set_P_delta, set_einheit_kraft, set_faktor_einheit_kraft,
+} from './rechnen_optionen'
 
 import { testNumber, myFormat, write } from './utility'
 //import {Module} from '../../d2beam_wasm.js'
@@ -81,7 +86,6 @@ export let neq: number;
 export let nelTeilungen = 10;
 export let n_iterationen = 5;
 export let ausgabe_gleichgewichtSG = true      // Ausgabe der Gleichgewichtsschnittgrößen
-export let P_delta = false;
 export let epsDisp_tol = 1.e-5
 export let epsForce_tol = 1.e-8
 
@@ -127,15 +131,10 @@ export let nur_eingabe_ueberpruefen = false;
 export let ndivsl = 3;
 export let art = 1;
 export let intArt = 2;
-export let THIIO_flag = 0;
-export let stadyn = 0;   // Berechnungsart: 0 statisch, 1 dynamisch, 2 statisch + Erdbeben
-export function set_stadyn(wert: number) { stadyn = wert; };
 // statisch + Erdbeben: zweiter Durchlauf, nachdem der erste die Lasten des Lastfalls E geändert hat
 let erdbeben_wiederholung = false
 let erdbeben_meldung_vorlauf = ''
 let erdbeben_endsystem_text = ''        // Hinweis: Eigenwerte am Endsystem des Bauablaufs
-export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear
-export let matprop_zv = 0;
 let bauphasen_erzwungen = false     // Bauzustände ohne „Materialeigenschaften nichtlinear“: nichtlinear gerechnet
 // Zeitverlauf aus einer Kombination in einem Modell mit Bauphasen (Stufe 6b): Lager mit Bauphase wie in nonlinear()
 // als steife Federn; System am Ende der Kette des Ausgangszustands; im Endsystem fehlende Lager (Knoten · 3 + Richtung)
@@ -151,7 +150,6 @@ export let maxValue_lf = [] as TMaxValues[]
 export let maxValue_komb = [] as TMaxValues[]
 export let maxValue_eigv = [] as number[][]
 export let maxValue_u0 = [] as TMaxU0[]
-export let maxValue_eload = [] as number[]
 export let maxValue_eload_komb = [] as number[]
 export let maxValue_w0 = [] as number[]                // Stabvorverformung
 
@@ -185,9 +183,6 @@ export let eig_solver = 1;
 export let equation_solver = 3;  // 0 = cholesky Fortran, 1 = gauss, 3 = cholesky javascript
 export let niter_neigv = 500;
 
-export let einheit_kraft = 'kN';
-export let faktor_einheit_kraft = 1.0;
-export function set_faktor_einheit_kraft(wert: number) { faktor_einheit_kraft = wert; };
 
 // @ts-ignore
 //var cmult = Module.cwrap("cmult", null, null);
@@ -467,10 +462,10 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         */
 
         el = shadow.getElementById('id_THIIO') as HTMLSelectElement;
-        THIIO_flag = Number(el.value);
+        set_THIIO_flag(Number(el.value));
 
         el = shadow.getElementById('id_matprop') as HTMLSelectElement;
-        matprop_flag = Number(el.value);
+        set_matprop_flag(Number(el.value));
 
         // el = shadow.getElementById('id_maxu_node_ID') as HTMLInputElement;
         //console.log("id_maxu_node_ID|",el.value,'|')
@@ -489,9 +484,9 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         nelTeilungen = Number(el.nel);
 
         el = shadow.getElementById('id_einheit_kraft_option') as HTMLOptionElement;
-        einheit_kraft = el.value;
-        if (einheit_kraft === 'kN') faktor_einheit_kraft = 1.0;
-        else faktor_einheit_kraft = 1000.0;
+        set_einheit_kraft(el.value);
+        if (einheit_kraft === 'kN') set_faktor_einheit_kraft(1.0);
+        else set_faktor_einheit_kraft(1000.0);
         set_unit_grafik(faktor_einheit_kraft);
 
         el = shadow.getElementById('id_button_niter') as any;
@@ -512,20 +507,20 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         ausgabe_gleichgewichtSG = el.value !== 'false';
 
         el = shadow.getElementById('id_P_delta_option') as any;
-        if (el.value === 'true') P_delta = true;
-        else P_delta = false;
+        if (el.value === 'true') set_P_delta(true);
+        else set_P_delta(false);
         console.log("== P_delta =", P_delta)
 
         const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
-        if (sel.value === '0') stadyn = 0;
-        else if (sel.value === '2') stadyn = 2;   // statisch + Erdbeben: Statik wie eingestellt
+        if (sel.value === '0') set_stadyn(0);
+        else if (sel.value === '2') set_stadyn(2);   // statisch + Erdbeben: Statik wie eingestellt
         else {
-            stadyn = 1;
-            THIIO_flag = 0;   // Dynamik ist immer Th.I. Ordnung
-            matprop_zv = zeitverlauf.aktiv ? matprop_flag : 0   // nichtlineare Federn nur im Zeitverlauf (FNA)
-            matprop_flag = 0; // und linear (Federgelenke und Knotenfedern mit der Anfangssteifigkeit)
+            set_stadyn(1);
+            set_THIIO_flag(0);   // Dynamik ist immer Th.I. Ordnung
+            set_matprop_zv(zeitverlauf.aktiv ? matprop_flag : 0)   // nichtlineare Federn nur im Zeitverlauf (FNA)
+            set_matprop_flag(0); // und linear (Federgelenke und Knotenfedern mit der Anfangssteifigkeit)
         }
-        if (stadyn !== 1) matprop_zv = 0
+        if (stadyn !== 1) set_matprop_zv(0)
         {
             const zk = zeitverlauf
             const ki = zv_ausgang_intern()
@@ -537,7 +532,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         // Bauzustände (Stufe 6a) gehen über die Kette der Kombinationen in nonlinear(): auch bei Th. I. O. und
         // linearen Materialeigenschaften nichtlinear rechnen (lineare Federn bleiben linear)
         bauphasen_erzwungen = false
-        if (stadyn !== 1 && matprop_flag === 0 && (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen))) { matprop_flag = 1; bauphasen_erzwungen = true }
+        if (stadyn !== 1 && matprop_flag === 0 && (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen))) { set_matprop_flag(1); bauphasen_erzwungen = true }
         console.log("== stadyn =", stadyn)
 
 
@@ -972,7 +967,7 @@ function find_maxValues_eloads(ieload: number) {
 export function init_maxValues_eload() {
     //-----------------------------------------------------------------------------------------------------------
 
-    maxValue_eload = new Array(nlastfaelle).fill(0.0)
+    set_maxValue_eload(new Array(nlastfaelle).fill(0.0))
 
     // jetzt die max. Streckenlasten bei Kombinationen bestimmen
 
@@ -3398,7 +3393,7 @@ async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv
         }
     })
     const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
-    matprop_flag = 1
+    set_matprop_flag(1)
     let statik: TZVStatik | null = null
     try {
         await nonlinear(st, R, u, newDiv, zv_ausgang_intern())
@@ -3417,7 +3412,7 @@ async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv
             statik = zv_ausgangszustand(true)
         }
     } finally {
-        matprop_flag = 0
+        set_matprop_flag(0)
         for (const f of alt) f()
         for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].reset_element()
     }

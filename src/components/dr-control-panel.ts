@@ -3,7 +3,7 @@ import { property, customElement } from 'lit/decorators.js';
 import { msg, localized, updateWhenLocaleChanges } from '@lit/localize';
 
 import { SlCheckbox, SlRange } from '@shoelace-style/shoelace';
-import { stadyn, THIIO_flag, matprop_flag } from '../pages/rechnen';
+import { stadyn, THIIO_flag, matprop_flag } from '../pages/rechnen_optionen';
 import { nelem_Balken_Bettung } from '../pages/rechnen_zustand';
 import { System } from '../pages/globals';
 import { reset_dyn_eigenformen } from '../pages/grafik';

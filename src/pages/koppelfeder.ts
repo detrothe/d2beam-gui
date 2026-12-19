@@ -1,9 +1,10 @@
 import { CElement } from "./element"
 
 import {
-    lagerkraft, kombiTabelle, THIIO_flag, incr_neq, neq, u_lf, u0_komb, eigenform_container_u,
-    maxValue_komb, maxValue_lf, stadyn, eigenform_dyn, stabvorverformung_komb, R_internal, matprop_flag
+    lagerkraft, kombiTabelle, incr_neq, neq, u_lf, u0_komb, eigenform_container_u,
+    maxValue_komb, maxValue_lf, eigenform_dyn, stabvorverformung_komb, R_internal
 } from "./rechnen"
+import { THIIO_flag, stadyn, matprop_flag } from "./rechnen_optionen"
 import { node, element, eload, neloads, ntotalEloads, nlastfaelle, nkombinationen, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand"
 
 //import { BubbleSort } from "./lib"

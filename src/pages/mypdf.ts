@@ -25,13 +25,13 @@ import { fontBold } from "../fonts/FreeSans-bold.js";
 import htmlToPdfmake from "html-to-pdfmake";
 //import { tabQWerte, schnittgroesse, bezugswerte } from "./duennQ"
 
-import { stadyn, dyn_neigv, dyn_omega, eigenform_print, nelem_koppelfedern, matprop_flag, ersatz_erg, mm_erg } from "./rechnen";
+import { dyn_neigv, dyn_omega, eigenform_print, nelem_koppelfedern, ersatz_erg, mm_erg } from "./rechnen";
+import { stadyn, matprop_flag } from "./rechnen_optionen";
 import { nnodes, nelem, nnodalMass, nodalmass, nelem_Balken, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System } from "./globals";
 import {
   el,
   neigv,
-  THIIO_flag,
   disp_print,
   disp_print_kombi,
   lagerkraefte,
@@ -45,6 +45,7 @@ import {
   ausgabe_gleichgewichtSG,
   bau_stab_status,
 } from "./rechnen";
+import { THIIO_flag } from "./rechnen_optionen";
 import {
     element as stab, node, nlastfaelle, nkombinationen, nloads, load, nstreckenlasten, ntemperaturlasten, neinzellasten, nvorspannungen, nspannschloesser, eload
 } from "./rechnen_zustand";

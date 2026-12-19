@@ -63,3 +63,5 @@ export let maxU_node = -1
 export function set_maxU_node(wert: number) { maxU_node = wert; }
 export let maxBettung = 0.0
 export function set_maxBettung(wert: number) { maxBettung = wert; }
+export let maxValue_eload = [] as number[]                // größte Streckenlast je Lastfall (Maßstab der Grafik)
+export function set_maxValue_eload(wert: number[]) { maxValue_eload = wert; }

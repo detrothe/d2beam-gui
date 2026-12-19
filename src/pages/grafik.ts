@@ -16,7 +16,8 @@ import Two from 'two.js'
 import { CTrans } from './trans';
 import { bettung_text, myFormat, write, body_padding_vertikal, zeilen_mitten } from './utility'
 //import { CTimoshenko_beam } from "./timoshenko_beam"
-import { xmin, xmax, zmin, zmax, slmax, neigv, nelTeilungen, maxValue_eload_komb, stadyn, nur_eingabe_ueberpruefen, matprop_flag, nelem_koppelfedern, maxpress_all, max_press_kombi, dyn_omega, faktor_einheit_kraft, einheit_kraft } from "./rechnen";
+import { xmin, xmax, zmin, zmax, slmax, neigv, nelTeilungen, maxValue_eload_komb, nur_eingabe_ueberpruefen, nelem_koppelfedern, maxpress_all, max_press_kombi, dyn_omega } from "./rechnen";
+import { stadyn, matprop_flag, faktor_einheit_kraft, einheit_kraft } from "./rechnen_optionen";
 import { nlastfaelle, nkombinationen, load, nelem_Balken, maxBettung } from "./rechnen_zustand";
 import { el as element } from "./rechnen";
 import { node, nelem, nnodes, nloads, neloads, eload, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand";
@@ -24,7 +25,9 @@ import { element as stab } from "./rechnen_zustand"
 import { querschnittset } from "./querschnitte"
 import { ist_schichtenstab } from "./stabtypen"
 import type { THauptspannung, TSchichtSpannungen } from "./schicht_rechnen"
-import { maxValue_lf, maxValue_komb, maxValue_eigv, maxValue_u0, maxValue_eload, lagerkraefte, lagerkraefte_kombi, THIIO_flag, maxValue_w0 } from "./rechnen";
+import { maxValue_lf, maxValue_komb, maxValue_eigv, maxValue_u0, lagerkraefte, lagerkraefte_kombi, maxValue_w0 } from "./rechnen";
+import { THIIO_flag } from "./rechnen_optionen";
+import { maxValue_eload } from "./rechnen_zustand";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all, kombiTabelle } from "./rechnen";
 import { nNodeDisps, nodeDisp0 } from "./rechnen_zustand";
 import { System, STABWERK, FACHWERK } from "./globals";

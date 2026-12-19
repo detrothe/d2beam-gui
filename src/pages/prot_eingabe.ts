@@ -4,8 +4,8 @@ import { knotenfeder_eingabe_zeilen } from './ausgabe';
 import { msg } from '@lit/localize';
 import {
     el,
-    stadyn,
 } from "./rechnen";
+import { stadyn } from "./rechnen_optionen";
 import { element as stab, node, nelem, nnodes, nelem_Balken, nnodalMass, nodalmass } from "./rechnen_zustand";
 import { System } from "./globals";
 

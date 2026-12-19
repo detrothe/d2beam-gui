@@ -37,7 +37,8 @@ import { my_jspdf } from './mypdf';
 
 //import { init_contextmenu } from '../components/dr-tabelle';
 
-import { rechnen, show_gleichungssystem, setSystem, hideColumnsForFachwerk, set_stadyn, alte_ergebnisse_loeschen } from './rechnen';
+import { rechnen, show_gleichungssystem, setSystem, hideColumnsForFachwerk, alte_ergebnisse_loeschen } from './rechnen';
+import { set_stadyn } from './rechnen_optionen';
 import { System } from './globals';
 
 import { nQuerschnittSets, del_last_querschnittSet, dialog_querschnitt_closed, removeAll_def_querschnitt, set_querschnitts_zaehler } from './querschnitte';
