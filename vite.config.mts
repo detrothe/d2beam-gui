@@ -80,7 +80,7 @@ export default defineConfig({
       injectRegister: false,
       strategies: "generateSW",
       manifest: {
-        name: "D2Beam GUI",
+        name: "d2beam GUI",
         short_name: "d2beam gui",
         start_url: "/",
         display: "standalone",
