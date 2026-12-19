@@ -33,7 +33,7 @@ import {
     unit_force,
     unit_moment
 } from './cad_zustand';
-import { buttons_control } from './cad_buttons';
+import { buttons_control } from './cad_modus';
 
 
 const style_pfeil_knotenlast = {

@@ -13,21 +13,19 @@ import { alertdialog } from './confirm_dialog';
 //import { abstandPunktGerade_2D } from './lib';
 import {
    delete_element,
-   buttons_control,
    read_lager_dialog,
    showDialog_lager,
    read_knotenlast_dialog,
    select_element,
    add_elementlast,
-   set_help_text,
-   delete_help_text,
    select_node,
    read_knotenmasse_dialog,
-   drawer_1_control,
    showDialog_messen,
    show_selected_element,
    set_right_mousebutton_pressed,
 } from './cad_buttons';
+import { buttons_control } from './cad_modus';
+import { set_help_text, delete_help_text, drawer_1_control } from './cad_hilfe';
 import { draw_knoten, draw_knotenlast, draw_knotenmasse, draw_lager, drawStab, draw_spannglieder } from './cad_draw_elemente';
 import { spannglieder } from './spannglied';
 

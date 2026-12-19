@@ -46,3 +46,7 @@ export const STABWERK = 0;
 export const FACHWERK = 1;
 export let System = STABWERK;      // Stabwerk = 0, Fachwerk = 1
 export function set_System(wert: number) { System = wert; }
+
+// Sprache der Oberfläche (aus index.ts, V3.8.8)
+export let user_language = 'en_GB';
+export function set_user_language(wert: string) { user_language = wert; }

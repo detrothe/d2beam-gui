@@ -14,7 +14,8 @@ import {
     two
 } from "./cad_zustand";
 import { init_cad } from "./cad_aufrufe";
-import { buttons_control, drawer_1_control, mode_knotenverformung_aendern, obj_knotverform, set_help_text, set_mode_knotenverformung_aendern } from "./cad_buttons";
+import { buttons_control, mode_knotenverformung_aendern, obj_knotverform, set_mode_knotenverformung_aendern } from "./cad_modus";
+import { drawer_1_control, set_help_text } from "./cad_hilfe";
 import { find_max_Lastfall, max_Lastfall, set_max_lastfall } from "./cad_draw_elementlasten";
 import { TCAD_Knotenverformung } from "./CCAD_element";
 import { CTrans } from "./trans";

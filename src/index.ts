@@ -1,6 +1,7 @@
 console.log("Anfang 0 index.ts")
 
 import { msg } from '@lit/localize';
+import { set_user_language } from './pages/globals';
 import { allLocales } from './generated/locale-codes.js';
 
 
@@ -20,8 +21,6 @@ export function set_unterdrueckeKontextmenue(wert: boolean) {
     unterdrueckeKontextmenue = wert;
 }
 
-export let user_language = 'en_GB';
-export function set_user_language(wert: string) { user_language = wert; };
 
 console.log("Anfang index.ts")
 
@@ -35,7 +34,7 @@ window.addEventListener('lit-localize-status', (event) => {
         console.log(`******************** Loading new locale: ${event.detail.loadingLocale}`);
     } else if (event.detail.status === 'ready') {
         console.log(`******************** Loaded new locale: ${event.detail.readyLocale}`);
-        user_language = event.detail.readyLocale;
+        set_user_language(event.detail.readyLocale);
         update_button_language();
         update_select_texts();
         // check_for_new_version();

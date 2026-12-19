@@ -18,7 +18,7 @@ import {
 } from "./cad_zustand"
 import { draw_arrow, draw_BoundingClientRect_xz, draw_moment_arrow } from "./cad_draw_elemente"
 import { get_cad_node_X, get_cad_node_Z } from "./cad_node"
-import { buttons_control } from "./cad_buttons"
+import { buttons_control } from "./cad_modus"
 import { tausche_0_1_und_2_3 } from "./lib"
 
 

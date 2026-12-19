@@ -102,38 +102,34 @@ import { draw_elementlasten, find_max_Lastfall, find_maxValues_eloads, max_Lastf
 import { drDialogEinstellungen } from "../components/dr-dialog_einstellungen";
 import { drDialogKnotenmasse } from "../components/dr-dialog_knotenmasse";
 import { drDialogKnotenlast } from "../components/dr-dialog_knotenlast";
-import { berechnungErforderlich } from "./globals";
+import { berechnungErforderlich, user_language } from "./globals";
 import { drawBemassung, TCAD_Bemassung } from "./cad_bemassung";
 import { drDialogBemassung } from "../components/dr-dialog_bemassung";
 // import { drDialogKnotenverformung } from "../components/dr-dialog_knotenverformung";
 import { draw_knotenverformung, Knotenverformung_button, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung";
-import { drDrawer_1 } from "../components/dr-drawer_1";
+import type { drDrawer_1 } from "../components/dr-drawer_1";
 import { set_verlauf_buttons, verlauf_aenderung, verlauf_redo, verlauf_undo } from "./verlauf";
-import { mode_multi_selected_elementlast_aendern, mode_multi_selected_knotenlast_aendern, mode_multi_selected_knotenmasse_aendern, mode_multi_selected_lager_aendern, mode_strang_vorverformung, reset_multi_selected_modes, update_multi_selected_elementlast, update_strang_vorverformung, update_multi_selected_lager, update_multi_selected_knotenlast, update_multi_selected_knotenmasse } from "./cad_select";
 // import { LitElement } from "lit";
 // import { drMyDrawer } from "../components/dr-my_drawer";
 // import { AlertDialog } from "./confirm_dialog";
 import { drHaupt } from "../components/dr-haupt";
-import { user_language } from '..';
 import { show_property_dialog } from './cad_contextmenu';
 import { alertdialog, ConfirmDialog } from "./confirm_dialog"
 
 import type { drMyDrawer } from '../components/dr-my_drawer';
+import {
+    buttons_control, picked_obj, set_picked_obj, index_stab, set_index_stab,
+    mode_knotenverformung_aendern, set_mode_knotenverformung_aendern, obj_knotverform, set_obj_knotverform,
+    set_init_obj_mode_hook, multi_selected_aktiv, multi_selected_uebernehmen,
+} from './cad_modus';
+import { drawer_1_control, set_help_text, delete_help_text } from './cad_hilfe';
 
-let backgroundColor_button = 'rgb(64, 64, 64)';
-let backgroundColor_button_light = 'rgb(64, 64, 64)';
-
-if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-  backgroundColor_button = backgroundColor_button_light;
-}
 
 let lastLocale = 'de'
 
 export let hide_drawer = true;
 export function set_hide_drawer(wert: boolean) { hide_drawer = wert; }
 
-export let picked_obj: TCAD_Element;
-export let index_stab = -1
 
 let esc_button: HTMLButtonElement;
 let zurueck_button: HTMLButtonElement;
@@ -183,156 +179,12 @@ let index_obj_knoten = -1
 let CADPunkt_gefunden = false
 let index_CADPunkt = -1
 
-export let mode_knotenverformung_aendern = false;
-export function set_mode_knotenverformung_aendern(wert: boolean) { mode_knotenverformung_aendern = wert; }
-export let obj_knotverform: any
 
 let obj_bemassung: any = null;
 
 let right_mousebutton_pressed = false;
 export function set_right_mousebutton_pressed(wert: boolean) { right_mousebutton_pressed = wert; }
 
-class CDrawer_1_control {
-  drawer_eingabe_aktiv = false;
-
-  reset() {
-    this.drawer_eingabe_aktiv = false;
-    const elHaupt = document.getElementById('id_haupt');
-    let shadow = elHaupt?.shadowRoot;
-    if (shadow) {
-      let el = shadow.getElementById("id_cad_drawer_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor_button;
-    }
-  }
-}
-
-class Cbuttons_control {
-  delete_element = false;
-  select_element = false;
-  select_node = false;
-  cad_eingabe_aktiv = false;
-  knoten_eingabe_aktiv = false;
-  stab_eingabe_aktiv = false;
-  lager_eingabe_aktiv = false;
-  knotenlast_eingabe_aktiv = false;
-  elementlast_eingabe_aktiv = false;
-  knotenmasse_eingabe_aktiv = false;
-  einstellungen_eingabe_aktiv = false;
-  knotenverformung_eingabe_aktiv = false;
-  messen_aktiv = false;
-  bemassung_aktiv = false;
-  bemassung_parallel_aktiv = false;
-  bemassung_horizontal_aktiv = false;
-  bemassung_vertikal_aktiv = false;
-  info_eingabe_aktiv = false;
-  typ_cad_element = 0;
-  n_input_points = 0;
-  button_pressed = false;
-  input_started = 0;
-  art = -1;
-  show_boundingRect = false;
-
-  select_multi_aktiv = false;
-  unselect_multi_aktiv = false;
-  unselect_all_aktiv = false;
-  copy_selected_aktiv = false;
-  edit_selected_aktiv = false;
-
-  reset(flag = 1) {
-    this.delete_element = false;
-    this.select_element = false;
-    this.select_node = false;
-    this.cad_eingabe_aktiv = false;
-    this.knoten_eingabe_aktiv = false;
-    this.stab_eingabe_aktiv = false;
-    this.lager_eingabe_aktiv = false;
-    this.knotenlast_eingabe_aktiv = false;
-    this.elementlast_eingabe_aktiv = false;
-    this.knotenmasse_eingabe_aktiv = false;
-    this.einstellungen_eingabe_aktiv = false;
-    this.knotenverformung_eingabe_aktiv = false;
-    this.typ_cad_element = 0;
-    this.n_input_points = 0;
-    this.button_pressed = false;
-    this.input_started = 0;
-    this.info_eingabe_aktiv = false;
-
-    this.messen_aktiv = false;
-    this.bemassung_aktiv = false;
-    this.bemassung_parallel_aktiv = false;
-    this.bemassung_horizontal_aktiv = false;
-    this.bemassung_vertikal_aktiv = false;
-
-    this.art = -1;
-    this.show_boundingRect = false;
-
-    this.select_multi_aktiv = false;
-    this.unselect_multi_aktiv = false;
-    this.unselect_all_aktiv = false;
-    this.copy_selected_aktiv = false;
-    this.edit_selected_aktiv = false;
-
-    reset_multi_selected_modes();
-
-    const elHaupt = document.getElementById('id_haupt');
-    let shadow = elHaupt?.shadowRoot;
-    if (shadow) {
-
-      //const myDrawer = (shadow.getElementById("id_drawer_1") as drDrawer_1);
-      if (flag === 1) {
-        const myDrawer = shadow.querySelector('.class-my-drawer') as HTMLElement;
-        //console.log("reset", myDrawer);
-        let elm = (myDrawer?.shadowRoot?.getElementById("id_drawer_1") as drDrawer_1);
-        elm.reset_buttons();
-        //console.log("hier id_drawer_1", elm);
-      }
-
-      let backgroundColor = backgroundColor_button
-      let el = shadow.getElementById("id_cad_stab_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_lager_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_delete_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_select_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_knoten_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_knotenlast_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_knotenmasse_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_elementlast_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_knotenverformung_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_einstellungen_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_info_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-      el = shadow.getElementById("id_cad_edit_knoten_button") as HTMLButtonElement;
-      el.style.backgroundColor = backgroundColor;
-
-      if (rubberband_drawn) {
-        two.remove(rubberband);
-        set_rubberband_drawn(false);
-      }
-      if (masslinien_drawn) {
-        two.remove(masslinien_band);
-        set_masslinien_drawn(false);
-      }
-
-      timer.element_selected = false;
-      timer.index_ellast = -1;
-
-      set_help_text('    ');
-
-      init_obj_mode();
-
-      init_cad(2);
-    }
-  }
-}
 
 //--------------------------------------------------------------------------------------------------------
 function remove_elementlast(stab: TCAD_Stab, index: number) {
@@ -411,8 +263,6 @@ function entferne_knotenelement(obj: TCAD_Element) {
   remove_element_nodes(obj.index1);
 }
 
-export const buttons_control = new Cbuttons_control();
-export const drawer_1_control = new CDrawer_1_control();
 
 const button_color_help_text = '#ffd400';
 
@@ -421,8 +271,8 @@ const button_color_help_text = '#ffd400';
 function init_obj_mode() {
   //--------------------------------------------------------------------------------------------------------
 
-  (picked_obj as any) = null;
-  index_stab = -1
+  set_picked_obj(null as any);
+  set_index_stab(-1);
 
   mode_elementlast_aendern = false;
   element_einzellast_gefunden = false
@@ -448,12 +298,13 @@ function init_obj_mode() {
   CADPunkt_gefunden = false
   index_CADPunkt = -1
 
-  obj_knotverform = null;
+  set_obj_knotverform(null);
 
   obj_bemassung = null;
 
-  mode_knotenverformung_aendern = false;
+  set_mode_knotenverformung_aendern(false);
 }
+set_init_obj_mode_hook(init_obj_mode);   // buttons_control.reset() in cad_modus.ts ruft es auf
 
 //--------------------------------------------------------------------------------------------------------
 export function cad_buttons() {
@@ -1001,30 +852,6 @@ export function set_svg_button_texts() {
   }
 }
 
-//--------------------------------------------------------------------------------------------------------
-export function set_help_text(txt: string, color = "#ffffff") {
-  //------------------------------------------------------------------------------------------------------
-  const elHaupt = document.getElementById('id_haupt');
-  let shadow = elHaupt?.shadowRoot;
-  if (shadow) {
-
-    let el = shadow.getElementById("id_cad_helptext") as HTMLSpanElement
-    el.innerHTML = txt;
-    el.style.color = color;
-  }
-}
-
-//--------------------------------------------------------------------------------------------------------
-export function delete_help_text() {
-  //------------------------------------------------------------------------------------------------------
-  const elHaupt = document.getElementById('id_haupt');
-  let shadow = elHaupt?.shadowRoot;
-  if (shadow) {
-
-    let el = shadow.getElementById("id_cad_helptext") as HTMLSpanElement
-    el.innerHTML = ' ';
-  }
-}
 
 //--------------------------------------------------------------------------------------------------------
 export function unDo_button() {
@@ -1166,7 +993,7 @@ export async function delete_element(xc: number, zc: number) {
       if (abstand > -1.0) {
         if (abstand < min_abstand) {
           min_abstand = abstand;
-          index_stab = i;
+          set_index_stab(i);
           stab_gefunden = true
         }
       }
@@ -1539,7 +1366,7 @@ export function select_node(xc: number, zc: number) {
       (shadow.getElementById('id_dialog_knoten') as drDialogKnoten).set_mode(true);
       showDialog_knoten();
 
-      picked_obj = obj_knoten
+      set_picked_obj(obj_knoten);
       mode_knoten_aendern = true
 
     }
@@ -1650,7 +1477,7 @@ export function select_element(xc: number, zc: number) {
           //console.log("select_element Px KNLAST, inside ", i, inside)
           if (inside) {
             knotenverformung_gefunden = true
-            obj_knotverform = obj
+            set_obj_knotverform(obj);
           }
         }
 
@@ -1661,7 +1488,7 @@ export function select_element(xc: number, zc: number) {
           //console.log("select_element Pz KNLAST, inside ", i, inside)
           if (inside) {
             knotenverformung_gefunden = true
-            obj_knotverform = obj
+            set_obj_knotverform(obj);
           }
         }
 
@@ -1672,7 +1499,7 @@ export function select_element(xc: number, zc: number) {
           //console.log("select_element My KNLAST, inside ", i, inside)
           if (inside) {
             knotenverformung_gefunden = true
-            obj_knotverform = obj
+            set_obj_knotverform(obj);
           }
         }
       }
@@ -1683,7 +1510,7 @@ export function select_element(xc: number, zc: number) {
         if (abstand > -1.0) {
           if (abstand < min_abstand) {
             min_abstand = abstand;
-            index_stab = i;
+            set_index_stab(i);
             //stab_gefunden = true
           }
         }
@@ -1810,7 +1637,7 @@ export function select_element(xc: number, zc: number) {
         write_knotenlast_dialog((obj_knlast as TCAD_Knotenlast).knlast)
         showDialog_knotenlast()
 
-        picked_obj = obj_knlast
+        set_picked_obj(obj_knlast);
         mode_knotenlast_aendern = true
       }
 
@@ -1821,8 +1648,8 @@ export function select_element(xc: number, zc: number) {
         write_knotenverformung_dialog((obj_knotverform as TCAD_Knotenverformung).nodeDisp)
         showDialog_knotenverformung();
 
-        picked_obj = obj_knotverform
-        mode_knotenverformung_aendern = true
+        set_picked_obj(obj_knotverform);
+        set_mode_knotenverformung_aendern(true);
       }
 
       else if (element_einzellast_gefunden) {
@@ -1855,7 +1682,7 @@ export function select_element(xc: number, zc: number) {
       else if (lager_gefunden) {
         console.log("Knotenlager gefunden")
         gefunden = true
-        picked_obj = obj_knlager
+        set_picked_obj(obj_knlager);
         mode_knotenlager_aendern = true;
 
         let node = (obj_knlager as TCAD_Lager).node
@@ -1876,7 +1703,7 @@ export function select_element(xc: number, zc: number) {
         write_knotenmasse_dialog((obj_knmasse as TCAD_Knotenmasse).masse)
         showDialog_knotenmasse()
 
-        picked_obj = obj_knmasse
+        set_picked_obj(obj_knmasse);
         mode_knotenmasse_aendern = true
 
       }
@@ -1896,7 +1723,7 @@ export function select_element(xc: number, zc: number) {
 
           //buttons_control.reset();
           gefunden = true
-          picked_obj = obj;
+          set_picked_obj(obj);
           console.log("picked obj", picked_obj)
 
           // let divi = shadow.getElementById("id_context_menu");
@@ -1922,7 +1749,7 @@ export function select_element(xc: number, zc: number) {
           el.set_art_hilfslinie(hl);
           showDialog_bemassung();
 
-          picked_obj = obj_knmasse
+          set_picked_obj(obj_knmasse);
           mode_knotenmasse_aendern = true
 
 
@@ -2116,7 +1943,7 @@ export function add_elementlast(xc: number, zc: number) {
 
         // buttons_control.reset();
         gefunden = true
-        picked_obj = obj;
+        set_picked_obj(obj);
       }
     }
   }
@@ -2180,7 +2007,7 @@ function dialog_lager_closed(this: any, e: any) {
       //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus", mode_knotenlager_aendern);
       if (mode_knotenlager_aendern) update_knotenlager();
-      else if (mode_multi_selected_lager_aendern) update_multi_selected_lager();
+      else if (multi_selected_aktiv('lager')) multi_selected_uebernehmen('lager');
 
     } else {
       // Abbruch
@@ -2869,7 +2696,7 @@ function dialog_knotenmasse_closed(this: any, e: any) {
       //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus");
       if (mode_knotenmasse_aendern) update_knotenmasse();
-      else if (mode_multi_selected_knotenmasse_aendern) update_multi_selected_knotenmasse();
+      else if (multi_selected_aktiv('knotenmasse')) multi_selected_uebernehmen('knotenmasse');
 
     } else {
       // Abbruch
@@ -2961,7 +2788,7 @@ function dialog_knotenlast_closed(this: any, e: any) {
       //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus");
       if (mode_knotenlast_aendern) update_knotenlast();
-      else if (mode_multi_selected_knotenlast_aendern) update_multi_selected_knotenlast();
+      else if (multi_selected_aktiv('knotenlast')) multi_selected_uebernehmen('knotenlast');
     } else {
       // Abbruch
       (ele?.shadowRoot?.getElementById("dialog_knotenlast") as HTMLDialogElement).removeEventListener("close", dialog_knotenlast_closed);
@@ -3233,8 +3060,8 @@ function dialog_elementlast_closed(this: any, e: any) {
       console.log("sieht gut aus");
 
       if (mode_elementlast_aendern) update_elementlast();
-      else if (mode_multi_selected_elementlast_aendern) update_multi_selected_elementlast();
-      else if (mode_strang_vorverformung) update_strang_vorverformung();
+      else if (multi_selected_aktiv('elementlast')) multi_selected_uebernehmen('elementlast');
+      else if (multi_selected_aktiv('strang')) multi_selected_uebernehmen('strang');
     } else {
       // Abbruch
       (ele?.shadowRoot?.getElementById("dialog_elementlast") as HTMLDialogElement).removeEventListener("close", dialog_elementlast_closed);
@@ -3603,9 +3430,9 @@ export function show_selected_element(xc: number, zc: number) {
   //let gefunden = false
 
   mode_knoten_aendern = false;
-  mode_knotenverformung_aendern = false;
+  set_mode_knotenverformung_aendern(false);
 
-  index_stab = -1;
+  set_index_stab(-1);
   element_einzellast_gefunden = false
 
   for (let i = 0; i < list.size; i++) {
@@ -3662,7 +3489,7 @@ export function show_selected_element(xc: number, zc: number) {
         //console.log("select_element Px KNLAST, inside ", i, inside)
         if (inside) {
           knotenverformung_gefunden = true
-          obj_knotverform = obj
+          set_obj_knotverform(obj);
         }
       }
 
@@ -3673,7 +3500,7 @@ export function show_selected_element(xc: number, zc: number) {
         //console.log("select_element Pz KNLAST, inside ", i, inside)
         if (inside) {
           knotenverformung_gefunden = true
-          obj_knotverform = obj
+          set_obj_knotverform(obj);
         }
       }
 
@@ -3684,7 +3511,7 @@ export function show_selected_element(xc: number, zc: number) {
         //console.log("select_element My KNLAST, inside ", i, inside)
         if (inside) {
           knotenverformung_gefunden = true
-          obj_knotverform = obj
+          set_obj_knotverform(obj);
         }
       }
     }
@@ -3695,7 +3522,7 @@ export function show_selected_element(xc: number, zc: number) {
       if (abstand > -1.0) {
         if (abstand < min_abstand) {
           min_abstand = abstand;
-          index_stab = i;
+          set_index_stab(i);
           //stab_gefunden = true
         }
       }

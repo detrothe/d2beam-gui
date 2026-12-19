@@ -26,16 +26,17 @@ import {
     two
 } from "./cad_zustand"
 import { init_cad } from "./cad_aufrufe"
-import { buttons_control, drawer_1_control, set_help_text, showDialog_elementlast, showDialog_knotenlast, showDialog_knotenmasse, showDialog_lager, read_lager_dialog, uebernimm_lagerwerte, write_elementlast_dialog, write_knotenlast_dialog, write_knotenmasse_dialog, write_lager_dialog } from "./cad_buttons"
+import { showDialog_elementlast, showDialog_knotenlast, showDialog_knotenmasse, showDialog_lager, read_lager_dialog, uebernimm_lagerwerte, write_elementlast_dialog, write_knotenlast_dialog, write_knotenmasse_dialog, write_lager_dialog } from "./cad_buttons"
+import { buttons_control, set_multi_select_aufrufe } from "./cad_modus"
+import { drawer_1_control, set_help_text } from "./cad_hilfe"
 import { draw_knotenlast, draw_knotenmasse, draw_lager, drawStab } from "./cad_draw_elemente"
 import { find_max_Lastfall, find_maxValues_eloads, set_max_lastfall } from "./cad_draw_elementlasten"
 import { CNodeDisp, draw_knotenverformung, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung"
 import { add_cad_node, add_element_nodes, find_nearest_stab_node, get_cad_node_X, get_cad_node_Z } from "./cad_node"
 import { TCAD_Element, TCAD_ElLast, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"
-import { berechnungErforderlich } from "./globals"
+import { berechnungErforderlich, System } from "./globals"
 import { querschnittset } from "./querschnitte"
 import { federkennlinie_in_staeben_ersetzen, federkennlinien, get_federkennlinie } from "./federkennlinien"
-import { System } from "./globals"
 import { TLoads, TMass, TNode } from "./rechnen_typen"
 import { alertdialog } from "./confirm_dialog"
 import { strang_bilden, strang_vorverformung, type TStrangStab } from "./strang"
@@ -55,6 +56,26 @@ export let mode_multi_selected_knotenmasse_aendern = false;
 export let mode_multi_selected_knotenverformung_aendern = false;
 export let mode_multi_selected_lager_aendern = false;
 export let mode_strang_vorverformung = false;     // Dialog Elementlast für eine Stabvorverformung über den Strang
+
+// cad_buttons.ts fragt nach „ok“ in den Dialogen über cad_modus.ts, ob ein Änderungsmodus der Mehrfachauswahl
+// aktiv ist, und lässt die Werte übernehmen (ohne cad_select.ts zu importieren)
+set_multi_select_aufrufe({
+    aktiv: (art) => ({
+        lager: mode_multi_selected_lager_aendern,
+        knotenmasse: mode_multi_selected_knotenmasse_aendern,
+        knotenlast: mode_multi_selected_knotenlast_aendern,
+        elementlast: mode_multi_selected_elementlast_aendern,
+        strang: mode_strang_vorverformung,
+    })[art],
+    uebernehmen: (art) => {
+        if (art === 'lager') update_multi_selected_lager();
+        else if (art === 'knotenmasse') update_multi_selected_knotenmasse();
+        else if (art === 'knotenlast') update_multi_selected_knotenlast();
+        else if (art === 'elementlast') update_multi_selected_elementlast();
+        else update_strang_vorverformung();
+    },
+    reset: reset_multi_selected_modes,
+});
 
 //------------------------------------------------------------------------------------------------------
 export function select_multi_button(art: number) {
