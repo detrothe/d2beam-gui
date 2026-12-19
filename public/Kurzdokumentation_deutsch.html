@@ -87,7 +87,7 @@
 			<br>
 			<a href="#vorzeichen">Koordinatensystem und Vorzeichen</a>
 			<br>
-			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum</a>
+			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung</a>
 			<br>
 			<a href="#hinweiseApp">Hinweise zur Bedienung der App</a>
 			<br>
@@ -494,7 +494,7 @@
 				class="bild" width="175">
 			<p style="text-align: center;">Lagerfedern gedreht</p>
 			<h1 id="erweitert">
-				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum</a>
+				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung</a>
 			</h1>
 			<p>
 				Die Rechenverfahren hinter diesen Funktionen erklärt das
@@ -691,6 +691,59 @@
 				Ergebnisse zeigt „Antwortspektrum (multimodal)“ die Hüllkurven, die Tabellen stehen im Tab Ausdruck
 				und im PDF. Ein durchgerechnetes Beispiel mit Handrechnung steht im
 				<a href="Tutorial_Antwortspektrum_deutsch.html" target="_blank">Tutorial Antwortspektrum</a>.
+			</p>
+
+			<h2 id="vorspannung">
+				<a href="#">Vorspannung mit Spanngliedern</a>
+			</h2>
+			<p>
+				d2beam rechnet Vorspannung mit <b>sofortigem Verbund</b> (Spannbett): Der Spannstahl haftet nach dem
+				Lösen am Beton und macht jede Dehnung des Betons mit. Spannglieder gibt es im <i>Schichtenstab</i>
+				und im <i>Biegestab d2beam</i>; der Querschnitt braucht dafür die Höhe h und den E-Modul. Die
+				Eingabe geht in drei Schritten:
+			</p>
+			<ul>
+				<li>
+					<b>Spannstahlsatz:</b> Im Tab Querschnitte unter „Bewehrungssätze“ einen neuen Bewehrungssatz mit
+					der Art „Spannstahl (für ein Spannglied)“ anlegen, Stahlsorte wählen und die Fläche A<sub>p</sub>
+					eintragen (Summe aller Zeilen). z̄ zählt hier nicht, die Höhe kommt aus dem Spannglied.
+				</li>
+				<li>
+					<b>Spannglied:</b> Die Stäbe selektieren, die lückenlos auf einer Geraden liegen und in dieselbe
+					Richtung laufen, dann „Selektierte Stäbe editieren“ → „Spannglied anlegen (Strang)“. Im Dialog
+					Spannglied gibst du den Spannstahlsatz und den Verlauf als Punkte (s; z̄) ein: s ist die Lauflänge
+					ab dem Anfang, z̄ der Abstand von der Ober- oder Unterkante. Jeder Punkt ist ein Hoch-/Tiefpunkt
+					(Tangente parallel zur Stabachse) oder frei (Anker, Knick); daraus werden Parabeln und Geraden mit
+					stetiger Tangente über alle Stäbe. Dazu kommt die Übertragungslänge ℓ<sub>pt</sub> an Anfang und
+					Ende. Bearbeiten und Löschen geht später in der Liste „Spannglieder“ im Tab Querschnitte.
+				</li>
+				<li>
+					<b>Vorspannung:</b> Elementlast „Vorspannung“ auf den Stäben in einem eigenen Lastfall, mit der
+					Spannung σ<sub>p0</sub> im Spannbett und der Auswahl des Spannglieds. Den Lastfall kombinierst du
+					wie jeden anderen (z. B. mit dem Faktor 0,9 für Verluste). Ohne Spannglied im Stab wirkt die
+					Vorspannung beim Biegestab zentrisch über den ganzen Querschnitt.
+				</li>
+			</ul>
+			<p>
+				Die Vorspannung ist eine <b>innere Kraft</b>. N und M gehören zum Gesamtquerschnitt aus Beton und
+				Stahl: Im statisch bestimmten Träger sind sie null, der Träger verkürzt sich und hebt sich; im statisch
+				unbestimmten System entstehen Zwangschnittgrößen. Was der Beton und der Spannstahl spüren, steht im
+				Tab Ausdruck und im PDF in den Tabellen „Schichtspannungen“ (Beton oben und unten, Bewehrung,
+				Spannglied) und „Spannglieder“ (σ<sub>p0</sub> mit Übertragungslänge, Verlust Δσ<sub>p</sub> aus der
+				elastischen Verkürzung und den Lasten, σ<sub>p</sub> und P = σ<sub>p</sub> · A<sub>p</sub> über s). Im
+				Tab Ergebnisse zeigt „Spannglieder σ_p“ im Bedienfeld den Verlauf von σ<sub>p</sub>; mit der Maus
+				siehst du die Werte.
+			</p>
+			<p>
+				Beim <b>Biegestab d2beam</b> rechnet d2beam linear mit ideellen Querschnittswerten (Spannstahl und
+				Betonstahl mit n = E<sub>s</sub>/E), nur nach Theorie I. Ordnung. Für Theorie II. Ordnung, den
+				gerissenen Zustand und nichtlineares Material nimmst du den <b>Schichtenstab</b>. Die Elementlast
+				„Spannschloss“ verkürzt einen Stab spannungsfrei um δ<sub>s</sub>. Noch nicht möglich sind
+				nachträglicher Verbund mit Reibung, Spannglieder ohne Verbund und zeitabhängige Verluste. Drei
+				Beispiele mit Handrechnung (gerades Spannglied mit Übertragungslänge, Parabel mit Lastausgleich,
+				Zwangmoment am Zweifeldträger) stehen im
+				<a href="Tutorial_Vorspannung_deutsch.html" target="_blank">Tutorial Vorspannung</a>, die Theorie im
+				Theorie-Handbuch, Kapitel 20.
 			</p>
 			<br>
 			<p>

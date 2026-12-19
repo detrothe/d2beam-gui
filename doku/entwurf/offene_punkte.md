@@ -31,9 +31,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Vorschläge für den nächsten Schritt:**
   1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main.
   2. Vorspannung Stufe P2: nachträglicher Verbund mit Reibungsverlusten (`vorspannung_entwurf.md`).
-  3. Kurzdoku-Abschnitt „Vorspannung“ (fehlt noch, bisher nur der Link aufs Tutorial).
-  4. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
-  5. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
+  3. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
+  4. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
 
@@ -93,7 +92,7 @@ Entwurf: `schichtenstab_entwurf.md`.
   sg_punkt statt linear zwischen den Ausgabezeilen (Schichtenstab interpoliert weiter, hat kein sg_punkt).
   Offen bei der Vorspannung: P2 nachträglicher Verbund (Reibung, Keilschlupf), P3 ohne Verbund, P4 zeitabhängige
   Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O., Prüfung der σ_p-Grenzen
-  nach EC 2 5.10.2/5.10.3 und 7.2(5), Kurzdoku-Abschnitt.
+  nach EC 2 5.10.2/5.10.3 und 7.2(5). Kurzdoku-Abschnitt „Vorspannung mit Spanngliedern“ erledigt (19.12.2026).
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.
@@ -225,7 +224,7 @@ Offen und erledigt (chronologisch):
 - Theorie-Handbuch (124 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
 - Kurzdokumentation ergänzen: Eigenform-Animation mit Tempo-Regler und Hüllkurve, Schichtenstab, Schubbettung,
-  Extremwerte, Vorspannung/Spannglieder, Laststufen abspielen (prüfen, was schon drinsteht).
+  Extremwerte, Laststufen abspielen (prüfen, was schon drinsteht).
 
 ## 7. Langfristige Ausbauziele
 
