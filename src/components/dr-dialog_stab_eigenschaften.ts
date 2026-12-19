@@ -151,11 +151,21 @@ export class drDialogStabEigenschaften extends LitElement {
             background: hsl(201 50% 40% /0.5);
          }
          .hinweis { font-size: 0.8rem; color: #666; max-width: 24rem; }
-         details { margin: 0.3rem 0 0.6rem 0; max-width: 24rem; }
+         details { margin: 0.3rem 0 0.6rem 0; max-width: 28rem; }
          summary { cursor: pointer; color: black; }
-         .boden { border-left: 3px solid #e7c157; padding-left: 0.6rem; margin-top: 0.3rem; }
-         .boden p { margin: 0.4rem 0; }
+         /* Kasten wie die Tabellen, Farben einstellbar im Tab ꔷꔷꔷ */
+         .boden {
+            background-color: var(--table_bg, light-dark(var(--table-bgcolor-light), var(--table-bgcolor-dark)));
+            color: var(--table_fg, black);
+            border-radius: 0.375rem; padding: 0.5rem 0.75rem; margin-top: 0.3rem;
+         }
+         .boden table { border-collapse: collapse; background: none; padding: 0; margin: 0; border-radius: 0; }
+         .boden td { padding: 0.15rem 0.3rem; vertical-align: middle; }
+         .boden td.r { text-align: right; white-space: nowrap; }
+         .boden td:last-child { white-space: nowrap; }
+         .boden td.umbruch { white-space: normal; }
          .boden input { width: 5rem; }
+         .boden p { margin: 0.4rem 0 0 0; }
       `;
   }
 
@@ -280,19 +290,38 @@ export class drDialogStabEigenschaften extends LitElement {
                   ${msg('k₀, k₁ aus Bodenkennwerten')}
                </summary>
                <div class="boden" @input=${this._boden_rechnen}>
-                  <p>
-                     <select id="id_boden_art" @change=${this._boden_rechnen}>
-                        <option value="E">${msg('E-Modul E')}</option>
-                        <option value="Es">${msg('Steifemodul Eₛ')}</option>
-                     </select>
-                     <input type="number" step="any" id="id_boden_modul" value="20" /> [MN/m²]
-                  </p>
-                  <p>${msg('Querdehnzahl')} ν: <input type="number" step="any" id="id_boden_nu" value="0.3" /></p>
-                  <p title=${msg('Abklingparameter des Tiefenverlaufs: 0 = linear (Pasternak), sonst Φ = sinh(γ (1 − z/H)) / sinh γ nach Vlasov; mit wachsendem γ wird k₀ größer und k₁ kleiner')}>
-                     γ: <input type="number" step="any" min="0" id="id_boden_gamma" value="0" /> ${msg('(0 = linear)')}
-                  </p>
-                  <p>${msg('Breite')} b: <input type="number" step="any" id="id_boden_b" value="1" /> [m]</p>
-                  <p>${msg('Dicke der Bodenschicht')} H: <input type="number" step="any" id="id_boden_H" value="5" /> [m]</p>
+                  <table>
+                     <tr>
+                        <td class="r">
+                           <select id="id_boden_art" @change=${this._boden_rechnen}>
+                              <option value="E">${msg('E-Modul E')}</option>
+                              <option value="Es">${msg('Steifemodul Eₛ')}</option>
+                           </select>
+                        </td>
+                        <td><input type="number" step="any" id="id_boden_modul" value="20" /></td>
+                        <td>[MN/m²]</td>
+                     </tr>
+                     <tr>
+                        <td class="r">${msg('Querdehnzahl')} ν:</td>
+                        <td><input type="number" step="any" id="id_boden_nu" value="0.3" /></td>
+                        <td></td>
+                     </tr>
+                     <tr title=${msg('Abklingparameter des Tiefenverlaufs: 0 = linear (Pasternak), sonst Φ = sinh(γ (1 − z/H)) / sinh γ nach Vlasov; mit wachsendem γ wird k₀ größer und k₁ kleiner')}>
+                        <td class="r">γ:</td>
+                        <td><input type="number" step="any" min="0" id="id_boden_gamma" value="0" /></td>
+                        <td class="umbruch">${msg('(0 = linear)')}</td>
+                     </tr>
+                     <tr>
+                        <td class="r">${msg('Breite')} b:</td>
+                        <td><input type="number" step="any" id="id_boden_b" value="1" /></td>
+                        <td>[m]</td>
+                     </tr>
+                     <tr>
+                        <td class="r">${msg('Dicke der Bodenschicht')} H:</td>
+                        <td><input type="number" step="any" id="id_boden_H" value="5" /></td>
+                        <td>[m]</td>
+                     </tr>
+                  </table>
                   <p id="id_boden_erg"></p>
                   <p><button type="button" id="id_boden_ok" @click=${this._boden_uebernehmen}>${msg('Werte übernehmen')}</button></p>
                </div>
