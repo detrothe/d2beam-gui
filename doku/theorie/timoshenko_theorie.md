@@ -1776,7 +1776,7 @@ Tiefe ab: $k_0$ wird größer, $k_1$ kleiner. Ein Beispiel ($E = 8$ MN/m², $\nu
 
 | $\gamma$ | 0 (linear) | 1 | 2 | 4 | 8 | 12 |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| $k_0$ [MN/m²] | 2,37 | 2,42 | 2,82 | 4,77 | 9,48 | 14,22 |
+| $k_0$ [MN/m²] | 2,37 | 2,41 | 2,82 | 4,77 | 9,48 | 14,22 |
 | $k_1$ [MN] | 5,01 | 4,43 | 3,33 | 1,87 | 0,94 | 0,63 |
 
 Streng genommen hängt $\gamma$ von der Biegelinie ab,

@@ -6984,6 +6984,46 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Bodenpressung p = k₀ w − k₁ w″ an den gebetteten Stäben (Druck auf der Unterseite, Seite der gestrichelten Faser), Ausgabe mit dem Vorzeichen −p wie in der Tabelle. Mit der Maus Werte anzeigen.</source>
   <target>Presión del suelo p = k₀ w − k₁ w″ en las barras con lecho elástico (compresión en la cara inferior, lado de la fibra discontinua), con el signo −p como en la tabla. Mueve el ratón para ver los valores.</target>
 </trans-unit>
+<trans-unit id="s5240bf4a91c7a9c1">
+  <source>k₀ und k₁ aus einer Bodenschicht der Dicke H auf starrem Grund (Vlasov, Theorie-Handbuch 10.6)</source>
+  <target>k₀ y k₁ de un estrato de suelo de espesor H sobre base rígida (Vlasov, manual de teoría 10.6)</target>
+</trans-unit>
+<trans-unit id="sed4a5e538aad0442">
+  <source>k₀, k₁ aus Bodenkennwerten</source>
+  <target>k₀, k₁ a partir de las propiedades del suelo</target>
+</trans-unit>
+<trans-unit id="s1d2089e1d892870b">
+  <source>E-Modul E</source>
+  <target>Módulo de Young E</target>
+</trans-unit>
+<trans-unit id="s533d65aae0879062">
+  <source>Steifemodul Eₛ</source>
+  <target>Módulo edométrico Eₛ</target>
+</trans-unit>
+<trans-unit id="sc01cc10e06b5053d">
+  <source>Abklingparameter des Tiefenverlaufs: 0 = linear (Pasternak), sonst Φ = sinh(γ (1 − z/H)) / sinh γ nach Vlasov; mit wachsendem γ wird k₀ größer und k₁ kleiner</source>
+  <target>Parámetro de decaimiento en profundidad: 0 = lineal (Pasternak), si no Φ = sinh(γ (1 − z/H)) / sinh γ según Vlasov; al aumentar γ, k₀ crece y k₁ disminuye</target>
+</trans-unit>
+<trans-unit id="s5afcaa48bd7ef54e">
+  <source>(0 = linear)</source>
+  <target>(0 = lineal)</target>
+</trans-unit>
+<trans-unit id="s48f3e5e6baeac248">
+  <source>Breite</source>
+  <target>Ancho</target>
+</trans-unit>
+<trans-unit id="s2b5c791256d58270">
+  <source>Dicke der Bodenschicht</source>
+  <target>Espesor del estrato de suelo</target>
+</trans-unit>
+<trans-unit id="s2e6f3bd96be119d6">
+  <source>Werte übernehmen</source>
+  <target>Aplicar valores</target>
+</trans-unit>
+<trans-unit id="s5b3d374a88357d2a">
+  <source>Werte prüfen: Modul &gt; 0, 0 ≤ ν &lt; 0,5, γ ≥ 0, b &gt; 0, H &gt; 0</source>
+  <target>Comprueba los valores: módulo &gt; 0, 0 ≤ ν &lt; 0,5, γ ≥ 0, b &gt; 0, H &gt; 0</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

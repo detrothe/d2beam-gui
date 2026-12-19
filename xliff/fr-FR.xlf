@@ -6983,6 +6983,46 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Bodenpressung p = k₀ w − k₁ w″ an den gebetteten Stäben (Druck auf der Unterseite, Seite der gestrichelten Faser), Ausgabe mit dem Vorzeichen −p wie in der Tabelle. Mit der Maus Werte anzeigen.</source>
   <target>Pression du sol p = k₀ w − k₁ w″ le long des barres sur appui élastique (compression en dessous, côté de la fibre en tirets), affichée avec le signe −p comme dans le tableau. Déplacer la souris pour afficher les valeurs.</target>
 </trans-unit>
+<trans-unit id="s5240bf4a91c7a9c1">
+  <source>k₀ und k₁ aus einer Bodenschicht der Dicke H auf starrem Grund (Vlasov, Theorie-Handbuch 10.6)</source>
+  <target>k₀ et k₁ d’une couche de sol d’épaisseur H sur substratum rigide (Vlasov, manuel de théorie 10.6)</target>
+</trans-unit>
+<trans-unit id="sed4a5e538aad0442">
+  <source>k₀, k₁ aus Bodenkennwerten</source>
+  <target>k₀, k₁ à partir des caractéristiques du sol</target>
+</trans-unit>
+<trans-unit id="s1d2089e1d892870b">
+  <source>E-Modul E</source>
+  <target>Module d’Young E</target>
+</trans-unit>
+<trans-unit id="s533d65aae0879062">
+  <source>Steifemodul Eₛ</source>
+  <target>Module œdométrique Eₛ</target>
+</trans-unit>
+<trans-unit id="sc01cc10e06b5053d">
+  <source>Abklingparameter des Tiefenverlaufs: 0 = linear (Pasternak), sonst Φ = sinh(γ (1 − z/H)) / sinh γ nach Vlasov; mit wachsendem γ wird k₀ größer und k₁ kleiner</source>
+  <target>Paramètre d’amortissement en profondeur : 0 = linéaire (Pasternak), sinon Φ = sinh(γ (1 − z/H)) / sinh γ selon Vlasov ; quand γ augmente, k₀ augmente et k₁ diminue</target>
+</trans-unit>
+<trans-unit id="s5afcaa48bd7ef54e">
+  <source>(0 = linear)</source>
+  <target>(0 = linéaire)</target>
+</trans-unit>
+<trans-unit id="s48f3e5e6baeac248">
+  <source>Breite</source>
+  <target>Largeur</target>
+</trans-unit>
+<trans-unit id="s2b5c791256d58270">
+  <source>Dicke der Bodenschicht</source>
+  <target>Épaisseur de la couche de sol</target>
+</trans-unit>
+<trans-unit id="s2e6f3bd96be119d6">
+  <source>Werte übernehmen</source>
+  <target>Reprendre les valeurs</target>
+</trans-unit>
+<trans-unit id="s5b3d374a88357d2a">
+  <source>Werte prüfen: Modul &gt; 0, 0 ≤ ν &lt; 0,5, γ ≥ 0, b &gt; 0, H &gt; 0</source>
+  <target>Vérifier les valeurs : module &gt; 0, 0 ≤ ν &lt; 0,5, γ ≥ 0, b &gt; 0, H &gt; 0</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

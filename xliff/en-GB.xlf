@@ -6983,6 +6983,46 @@ The file is saved in the default download folder</target>
   <source>Bodenpressung p = k₀ w − k₁ w″ an den gebetteten Stäben (Druck auf der Unterseite, Seite der gestrichelten Faser), Ausgabe mit dem Vorzeichen −p wie in der Tabelle. Mit der Maus Werte anzeigen.</source>
   <target>Soil pressure p = k₀ w − k₁ w″ along the bedded members (compression on the underside, side of the dashed fibre), shown with the sign −p as in the table. Move the mouse to show values.</target>
 </trans-unit>
+<trans-unit id="s5240bf4a91c7a9c1">
+  <source>k₀ und k₁ aus einer Bodenschicht der Dicke H auf starrem Grund (Vlasov, Theorie-Handbuch 10.6)</source>
+  <target>k₀ and k₁ from a soil layer of thickness H on a rigid base (Vlasov, theory manual 10.6)</target>
+</trans-unit>
+<trans-unit id="sed4a5e538aad0442">
+  <source>k₀, k₁ aus Bodenkennwerten</source>
+  <target>k₀, k₁ from soil properties</target>
+</trans-unit>
+<trans-unit id="s1d2089e1d892870b">
+  <source>E-Modul E</source>
+  <target>Young’s modulus E</target>
+</trans-unit>
+<trans-unit id="s533d65aae0879062">
+  <source>Steifemodul Eₛ</source>
+  <target>Constrained modulus Eₛ</target>
+</trans-unit>
+<trans-unit id="sc01cc10e06b5053d">
+  <source>Abklingparameter des Tiefenverlaufs: 0 = linear (Pasternak), sonst Φ = sinh(γ (1 − z/H)) / sinh γ nach Vlasov; mit wachsendem γ wird k₀ größer und k₁ kleiner</source>
+  <target>Decay parameter of the depth function: 0 = linear (Pasternak), otherwise Φ = sinh(γ (1 − z/H)) / sinh γ after Vlasov; with increasing γ, k₀ becomes larger and k₁ smaller</target>
+</trans-unit>
+<trans-unit id="s5afcaa48bd7ef54e">
+  <source>(0 = linear)</source>
+  <target>(0 = linear)</target>
+</trans-unit>
+<trans-unit id="s48f3e5e6baeac248">
+  <source>Breite</source>
+  <target>Width</target>
+</trans-unit>
+<trans-unit id="s2b5c791256d58270">
+  <source>Dicke der Bodenschicht</source>
+  <target>Thickness of the soil layer</target>
+</trans-unit>
+<trans-unit id="s2e6f3bd96be119d6">
+  <source>Werte übernehmen</source>
+  <target>Apply values</target>
+</trans-unit>
+<trans-unit id="s5b3d374a88357d2a">
+  <source>Werte prüfen: Modul &gt; 0, 0 ≤ ν &lt; 0,5, γ ≥ 0, b &gt; 0, H &gt; 0</source>
+  <target>Check values: modulus &gt; 0, 0 ≤ ν &lt; 0.5, γ ≥ 0, b &gt; 0, H &gt; 0</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -151,6 +151,11 @@ export class drDialogStabEigenschaften extends LitElement {
             background: hsl(201 50% 40% /0.5);
          }
          .hinweis { font-size: 0.8rem; color: #666; max-width: 24rem; }
+         details { margin: 0.3rem 0 0.6rem 0; max-width: 24rem; }
+         summary { cursor: pointer; color: black; }
+         .boden { border-left: 3px solid #e7c157; padding-left: 0.6rem; margin-top: 0.3rem; }
+         .boden p { margin: 0.4rem 0; }
+         .boden input { width: 5rem; }
       `;
   }
 
@@ -270,6 +275,29 @@ export class drDialogStabEigenschaften extends LitElement {
                [kN]
             </p>
 
+            <details id="id_boden_details" @toggle=${this._boden_rechnen}>
+               <summary title=${msg('k₀ und k₁ aus einer Bodenschicht der Dicke H auf starrem Grund (Vlasov, Theorie-Handbuch 10.6)')}>
+                  ${msg('k₀, k₁ aus Bodenkennwerten')}
+               </summary>
+               <div class="boden" @input=${this._boden_rechnen}>
+                  <p>
+                     <select id="id_boden_art" @change=${this._boden_rechnen}>
+                        <option value="E">${msg('E-Modul E')}</option>
+                        <option value="Es">${msg('Steifemodul Eₛ')}</option>
+                     </select>
+                     <input type="number" step="any" id="id_boden_modul" value="20" /> [MN/m²]
+                  </p>
+                  <p>${msg('Querdehnzahl')} ν: <input type="number" step="any" id="id_boden_nu" value="0.3" /></p>
+                  <p title=${msg('Abklingparameter des Tiefenverlaufs: 0 = linear (Pasternak), sonst Φ = sinh(γ (1 − z/H)) / sinh γ nach Vlasov; mit wachsendem γ wird k₀ größer und k₁ kleiner')}>
+                     γ: <input type="number" step="any" min="0" id="id_boden_gamma" value="0" /> ${msg('(0 = linear)')}
+                  </p>
+                  <p>${msg('Breite')} b: <input type="number" step="any" id="id_boden_b" value="1" /> [m]</p>
+                  <p>${msg('Dicke der Bodenschicht')} H: <input type="number" step="any" id="id_boden_H" value="5" /> [m]</p>
+                  <p id="id_boden_erg"></p>
+                  <p><button type="button" id="id_boden_ok" @click=${this._boden_uebernehmen}>${msg('Werte übernehmen')}</button></p>
+               </div>
+            </details>
+
             <p><b>${msg('FE-Elementteilung')}</b></p>
             <p title=${msg('Der elastische Teil des Stabes wird für die Berechnung in so viele finite Elemente geteilt. Bei Theorie II. Ordnung und Bettung werden die Ergebnisse mit mehr Elementen genauer.')}>
                ${msg('Anzahl Elemente:')}
@@ -362,6 +390,46 @@ export class drDialogStabEigenschaften extends LitElement {
   setBettung(wert: number) {
     //-------------------------------------------------------------------------------------------------------------
     (this.shadowRoot?.getElementById('id_kb') as HTMLInputElement).value = String(wert);
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  // k_0 [kN/m²] und k_1 [kN] aus den Bodenkennwerten (Theorie-Handbuch 10.6), null bei unzulässigen Werten
+  private _boden_werte(): { k0: number; k1: number } | null {
+    const zahl = (id: string) => Number((this.shadowRoot?.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.'));
+    const art = (this.shadowRoot?.getElementById('id_boden_art') as HTMLSelectElement).value;
+    const modul = zahl('id_boden_modul'), nu = zahl('id_boden_nu'), gamma = zahl('id_boden_gamma'), b = zahl('id_boden_b'), H = zahl('id_boden_H');
+    if (![modul, nu, gamma, b, H].every(Number.isFinite) || !(modul > 0) || !(nu >= 0 && nu < 0.5) || !(gamma >= 0) || !(b > 0) || !(H > 0)) return null;
+    const f = (1 + nu) * (1 - 2 * nu) / (1 - nu);
+    const E = art === 'Es' ? modul * f : modul, Es = art === 'Es' ? modul : modul / f;   // MN/m²
+    const G = E / (2 * (1 + nu));
+    let k0: number, k1: number;
+    if (gamma < 1e-6) {                              // linearer Verlauf Φ = 1 − z/H (Pasternak)
+      k0 = b * Es / H;
+      k1 = b * G * H / 3;
+    } else {                                         // Vlasov Φ = sinh(γ (1 − z/H)) / sinh γ
+      const sh = Math.sinh(gamma), ch = Math.cosh(gamma);
+      k0 = b * Es * gamma / (2 * H) * (sh * ch + gamma) / (sh * sh);
+      k1 = b * G * H / (2 * gamma) * (sh * ch - gamma) / (sh * sh);
+    }
+    return { k0: k0 * 1000, k1: k1 * 1000 };       // MN → kN
+  }
+
+  private _boden_rechnen() {
+    const erg = this.shadowRoot?.getElementById('id_boden_erg') as HTMLElement;
+    const ok = this.shadowRoot?.getElementById('id_boden_ok') as HTMLButtonElement;
+    if (!erg || !ok) return;
+    const w = this._boden_werte();
+    ok.disabled = w === null;
+    const f = (x: number) => new Intl.NumberFormat(navigator.language, { maximumFractionDigits: 1 }).format(x);
+    erg.textContent = w ? `k₀ = ${f(w.k0)} kN/m², k₁ = ${f(w.k1)} kN` : msg('Werte prüfen: Modul > 0, 0 ≤ ν < 0,5, γ ≥ 0, b > 0, H > 0');
+  }
+
+  private _boden_uebernehmen() {
+    const w = this._boden_werte();
+    if (!w) return;
+    this.setBettung(Math.round(w.k0 * 10) / 10);
+    this.setSchubbettung(Math.round(w.k1 * 10) / 10);
+    (this.shadowRoot?.getElementById('id_boden_details') as HTMLDetailsElement).open = false;
   }
 
   //---------------------------------------------------------------------------------------------------------------
