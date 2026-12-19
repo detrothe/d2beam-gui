@@ -87,7 +87,7 @@
 			<br>
 			<a href="#vorzeichen">Koordinatensystem und Vorzeichen</a>
 			<br>
-			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung</a>
+			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
 			<br>
 			<a href="#hinweiseApp">Hinweise zur Bedienung der App</a>
 			<br>
@@ -494,12 +494,12 @@
 				class="bild" width="175">
 			<p style="text-align: center;">Lagerfedern gedreht</p>
 			<h1 id="erweitert">
-				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung</a>
+				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
 			</h1>
 			<p>
 				Die Rechenverfahren hinter diesen Funktionen erklärt das
 				<a href="Theorie_Timoshenko_deutsch.html" target="_blank">Theorie-Handbuch</a>
-				(Kapitel 14 bis 21).
+				(Kapitel 10 und 14 bis 21).
 			</p>
 
 			<h2 id="federn">
@@ -744,6 +744,89 @@
 				Zwangmoment am Zweifeldträger) stehen im
 				<a href="Tutorial_Vorspannung_deutsch.html" target="_blank">Tutorial Vorspannung</a>, die Theorie im
 				Theorie-Handbuch, Kapitel 20.
+			</p>
+
+			<h2 id="bettung">
+				<a href="#">Bettung, Schubbettung und Bodenpressung</a>
+			</h2>
+			<p>
+				Die Bettung gibst du im Dialog Stab-Eigenschaften unter <b>Stabbettung</b> ein:
+			</p>
+			<ul>
+				<li>
+					<b>k<sub>0</sub></b> in kN/m²: Bettung nach Winkler, Bettungsmodul mal Breite
+					(k<sub>0</sub> = k<sub>s</sub> · b). Der Boden drückt mit k<sub>0</sub> · w gegen den Stab.
+				</li>
+				<li>
+					<b>k<sub>1</sub></b> in kN: Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov),
+					Schubparameter des Bodens mal Breite. Benachbarte Bodenstreifen nehmen sich gegenseitig mit, die
+					Bodenpressung ist p = k<sub>0</sub> · w − k<sub>1</sub> · w″. Mit k<sub>1</sub> = 0 bleibt es
+					bei Winkler.
+				</li>
+			</ul>
+			<p>
+				Für mehrere selektierte Stäbe gibt es unter „Selektierte Stäbe editieren“ den Eintrag „nur Bettung
+				(k₀, k₁)“. Im Tab System stehen k<sub>0</sub> und k<sub>1</sub> neben dem Stab, ein Wert 0
+				entfällt.
+			</p>
+			<p>
+				<b>k₀ und k₁ aus Bodenkennwerten:</b> Unter den beiden Feldern klappst du einen Rechner auf. Er
+				gilt für eine Bodenschicht der Dicke H auf starrem Grund. Du gibst ein:
+			</p>
+			<ul>
+				<li>den E-Modul E oder den Steifemodul E<sub>s</sub> des Bodens in MN/m² (Auswahl),</li>
+				<li>die Querdehnzahl ν (0 ≤ ν &lt; 0,5),</li>
+				<li>
+					γ für den Verlauf der Setzung über die Tiefe: 0 = linear (Pasternak), sonst nach Vlasov. Mit
+					wachsendem γ wird k<sub>0</sub> größer und k<sub>1</sub> kleiner,
+				</li>
+				<li>die Breite b und die Dicke der Bodenschicht H in m.</li>
+			</ul>
+			<p>
+				Mit E<sub>s</sub> = E (1 − ν)/((1 + ν)(1 − 2ν)) und G = E/(2 (1 + ν)) ist beim linearen Verlauf
+				k<sub>0</sub> = b · E<sub>s</sub>/H und k<sub>1</sub> = b · G · H/3. Das Ergebnis siehst du
+				sofort, „Werte übernehmen“ trägt es (auf 0,1 gerundet) in die Felder k<sub>0</sub> und
+				k<sub>1</sub> ein. Beispiel: E = 20 MN/m², ν = 0,3, H = 5 m, b = 1 m, γ = 0 ergibt
+				k<sub>0</sub> = 5385 kN/m² und k<sub>1</sub> = 12 821 kN.
+			</p>
+			<p>
+				<b>Boden über die Stabenden hinaus:</b> Mit Schubbettung trägt auch der Boden neben dem Fundament mit.
+				Ohne weitere Eingabe endet er am Stabende. Dafür gibt es zwei Wege:
+			</p>
+			<ul>
+				<li>
+					<b>Endfeder:</b> eine Knotenfeder quer zur Stabachse (beim waagerechten Stab in z) mit k<sub>E</sub> = √(k<sub>0</sub> ·
+					k<sub>1</sub>) in kN/m an jedem Stabende, an dem kein weiterer gebetteter Stab anschließt. d2beam
+					schreibt k<sub>E</sub> und die Abklinglänge 1/λ = √(k<sub>1</sub>/k<sub>0</sub>) für jeden Stab
+					mit Schubbettung ins Protokoll.
+				</li>
+				<li>
+					<b>Bodenstäbe:</b> Stäbe neben dem Fundament mit eigenem, sehr kleinem Querschnitt (z. B.
+					Rechteck 1 × 1 cm), die nur k<sub>0</sub> und k<sub>1</sub> tragen. Am Übergang ein
+					Momentengelenk setzen, die Kette mindestens 4/λ lang machen, Elemente höchstens 1/λ lang, und das
+					äußere Ende in x festhalten. Die Schnittgrößen der Bodenstäbe haben keine Bedeutung, nur Setzung
+					und Bodenpressung. Dafür siehst du die Setzungsmulde neben dem Fundament.
+				</li>
+			</ul>
+			<p>
+				<b>Bodenpressung:</b> Im Tab Ergebnisse gibt es im Bedienfeld den Schalter „Bodenpressung“, sobald
+				ein Stab gebettet ist. Die Fläche ist über alle Teilungspunkte gezeichnet, Druck liegt auf der
+				Unterseite (Seite der gestrichelten Faser). Je Eingabestab steht der größte Wert dran, mit der Maus
+				siehst du die Werte an jeder Stelle. Wie in der Spalte „press“ der Tabellen im Tab Ausdruck wird
+				−p ausgegeben, Druck ist also negativ. Weil w″ im Element linear ist und an den Elementgrenzen
+				springt, wird die Bodenpressung mit mehr Elementen (Dialog Stab-Eigenschaften, FE-Elementteilung)
+				glatter.
+			</p>
+			<p>
+				<b>Zwei Querkräfte:</b> Mit Schubbettung enthält die Tabelle der Stabendkräfte die verallgemeinerte
+				Querkraft V<sub>G</sub> = V + k<sub>1</sub> · w′, damit die Knotengleichgewichte aufgehen. Die
+				Zustandslinien und die Tabellen entlang des Stabes zeigen die Querkraft V des Stabes. Am freien Ende
+				eines gebetteten Stabes ist deshalb V ≠ 0, auch ohne Last dort: Die Schubschicht gibt ihre Kraft am
+				Rand als Einzelkraft an den Stab ab.
+			</p>
+			<p>
+				Die Theorie mit Herleitung der Kennwerte, Beispielen und der Genauigkeit in Abhängigkeit von der
+				Elementteilung steht im Theorie-Handbuch, Kapitel 10.
 			</p>
 			<br>
 			<p>

@@ -5188,10 +5188,6 @@ The file is saved in the default download folder</target>
   <source>Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b</source>
   <target>Winkler foundation per m of member length: modulus of subgrade reaction k_s times width b</target>
 </trans-unit>
-<trans-unit id="s7d569d4924294746">
-  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
-  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: shear foundation, decay length √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, end spring √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
-</trans-unit>
 <trans-unit id="s59a5e2a311ae8b23">
   <source>Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g) oder acc-Format (Kopf: Δt; Anzahl der Spalten Beschleunigung und Verschiebung; Anzahl der Messpunkte, Werte in m und s). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.</source>
   <target>Text file with columns of numbers (separator space, tab, semicolon or comma; lines with text are skipped) or PEER format (AT2, acceleration in g) or acc format (header: Δt; number of acceleration and displacement columns; number of samples, values in m and s). The ground displacement may belong to the accelerations in x and z (corrected records); it is output for comparison. The scale factor applies to acceleration and displacement. Preferably choose the time step Δt equal to the sampling step.</target>
@@ -7022,6 +7018,10 @@ The file is saved in the default download folder</target>
 <trans-unit id="sce7db37974c34943">
   <source>Willkommen bei d2beam</source>
   <target>Welcome to d2beam</target>
+</trans-unit>
+<trans-unit id="sede49482e9b2d956">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: shear foundation, decay length √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, end spring √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
 </trans-unit>
 </body>
 </file>

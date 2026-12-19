@@ -666,7 +666,7 @@ export function cad_rechnen() {
             if (obj.k_0 > 0.0 && (obj.k_1 ?? 0.0) > 0.0) {
                 // Schubbettung: Abklinglänge der Setzung neben dem Stab und Ersatzfeder für den Boden jenseits eines
                 // freien Stabendes (Theorie-Handbuch 10.9)
-                write(msg(str`Stab ${obj.elNo}: Schubbettung, Abklinglänge √(k1/kb) = ${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)} m, Endfeder √(kb·k1) = ${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)} kN/m`))
+                write(msg(str`Stab ${obj.elNo}: Schubbettung, Abklinglänge √(k1/k0) = ${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)} m, Endfeder √(k0·k1) = ${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)} kN/m`))
             }
         }
 

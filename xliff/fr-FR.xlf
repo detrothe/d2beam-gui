@@ -5188,10 +5188,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b</source>
   <target>Appui élastique de Winkler par m de longueur de barre : module de réaction k_s fois la largeur b</target>
 </trans-unit>
-<trans-unit id="s7d569d4924294746">
-  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
-  <target>Barre <x id="0" equiv-text="${obj.elNo}"/> : appui en cisaillement, longueur d'amortissement √(k1/kb) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, ressort d'extrémité √(kb·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
-</trans-unit>
 <trans-unit id="s59a5e2a311ae8b23">
   <source>Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g) oder acc-Format (Kopf: Δt; Anzahl der Spalten Beschleunigung und Verschiebung; Anzahl der Messpunkte, Werte in m und s). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.</source>
   <target>Fichier texte avec des colonnes de nombres (séparateur espace, tabulation, point-virgule ou virgule ; les lignes de texte sont ignorées) ou format PEER (AT2, accélération en g) ou format acc (en-tête : Δt ; nombre de colonnes d’accélération et de déplacement ; nombre de points de mesure, valeurs en m et s). Le déplacement du sol peut accompagner les accélérations en x et z (enregistrements corrigés) ; il est affiché pour comparaison. Le facteur d’échelle s’applique à l’accélération et au déplacement. Choisir de préférence le pas de temps Δt égal au pas d’échantillonnage.</target>
@@ -7022,6 +7018,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sce7db37974c34943">
   <source>Willkommen bei d2beam</source>
   <target>Bienvenue dans d2beam</target>
+</trans-unit>
+<trans-unit id="sede49482e9b2d956">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
+  <target>Barre <x id="0" equiv-text="${obj.elNo}"/> : appui en cisaillement, longueur d'amortissement √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, ressort d'extrémité √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
 </trans-unit>
 </body>
 </file>

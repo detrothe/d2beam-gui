@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 19. Dezember 2026, V3.7.49 (Branch `federgelenke`, gepusht bis 6fdf66c). Zusammengestellt aus den Entwürfen
+Stand 19. Dezember 2026, V3.7.50 (Branch `federgelenke`, gepusht bis 6fdf66c). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -225,6 +225,7 @@ Offen und erledigt (chronologisch):
 - V3.7.47: Begrüßungsdialog „Willkommen bei d2beam“ (klein), auch en/fr/es/it.
 - V3.7.48: d2beam klein auch in index.html (apple-mobile-web-app-title, alternateName) und about.html.
 - V3.7.49: Manifest-Name „d2beam GUI“ (vite.config.mts).
+- V3.7.50: Kurzdoku Abschnitt „Bettung, Schubbettung und Bodenpressung“ (deutsch); Protokoll Schubbettung k0 statt kb.
 
 - Idee: Schalter „Bodenstab“ (EI = EA = 0 intern, Schnittgrößen ausblenden).
 
