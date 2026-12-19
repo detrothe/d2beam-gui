@@ -5,7 +5,9 @@ import { bezugsachse } from './schicht_rechnen';
 import { kurve_wert, spannglied_kurve, spannglied_pruefen, spannglieder, stab_auf_gerade, type TSpannglied } from './spannglied';
 import { querschnittset } from './querschnitte';
 
-import { System, STABWERK, TMass, maxBettung, set_maxBettung } from './rechnen'
+import { maxBettung, set_maxBettung } from './rechnen'
+import { System, STABWERK } from './globals'
+import { TMass } from './rechnen_typen'
 
 import { CTrans } from './trans';
 import { bettung_text, myFormat, write, zeilen_mitten } from './utility';

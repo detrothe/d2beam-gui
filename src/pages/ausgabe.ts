@@ -18,7 +18,6 @@ import {
     nelem_Balken,
     nelem_Federn,
     nNodeDisps,
-    System,
     alpha_cr,
     ausgabe_gleichgewichtSG,
     dyn_neigv,
@@ -35,6 +34,7 @@ import {
     faktor_einheit_kraft,
     mm_erg,
 } from "./rechnen";
+import { System } from "./globals";
 
 import { prot_eingabe } from "./prot_eingabe"
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte"

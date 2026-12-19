@@ -23,7 +23,8 @@ import { querschnittset } from "./querschnitte"
 import { ist_schichtenstab } from "./stabtypen"
 import type { THauptspannung, TSchichtSpannungen } from "./schicht_rechnen"
 import { maxValue_lf, maxValue_komb, maxValue_eigv, maxValue_u0, maxValue_eload, lagerkraefte, lagerkraefte_kombi, THIIO_flag, maxValue_w0 } from "./rechnen";
-import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all, kombiTabelle, nNodeDisps, nodeDisp0, System, STABWERK, FACHWERK } from "./rechnen";
+import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all, kombiTabelle, nNodeDisps, nodeDisp0 } from "./rechnen";
+import { System, STABWERK, FACHWERK } from "./globals";
 import { maxValue_dyn_eigenform, dyn_el_aus, eigenform_dyn, dyn_neigv, nnodalMass, nodalmass, stabvorverformung_komb, mm_erg } from "./rechnen";
 
 //import { myPanel } from './mypanelgui'

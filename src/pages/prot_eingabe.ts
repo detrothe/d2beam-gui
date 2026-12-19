@@ -9,11 +9,11 @@ import {
     nelem,
     nnodes,
     nelem_Balken,
-    System,
     stadyn,
     nnodalMass,
     nodalmass,
 } from "./rechnen";
+import { System } from "./globals";
 
 import { nQuerschnittSets, querschnittset } from "./querschnitte"
 import { federkennlinien, einheit_federsteifigkeit, einheit_federkraft, fy_minus, kennlinie_typ_text, hat_interaktion, interaktion_text, polygon_text, TFederkennlinie } from "./federkennlinien";

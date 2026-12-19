@@ -20,13 +20,13 @@ import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_draw_ele
 import { CADNodes } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knoten, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
 import {
-    element, eload, FACHWERK, matprop_flag, stadyn as stadyn_rechnen, nkombinationen, matprop_zv, THIIO_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
+    element, eload, matprop_flag, stadyn as stadyn_rechnen, nkombinationen, matprop_zv, THIIO_flag, inc_nelem, inc_nnodes, load, maxValue_eload, nelem, nelem_Balken, nnodes, nodalmass, node,
     nodeDisp0,
     nstreckenlasten, ntemperaturlasten, set_maxBettung, set_maxU_node, set_neinzellasten, set_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nelemTotal, set_neloads, set_nkombinationen,
-    set_nlastfaelle, set_nloads, set_nnodalMass, set_nNodeDisps, set_nnodes, set_nnodesTotal, set_nspannschloesser, set_nstabvorverfomungen, set_nstreckenlasten, set_ntemperaturlasten, set_ntotalEloads, set_nvorspannungen, stabvorverformung, System, TElement, TElLoads, TLoads, TMass, TNode,
-    TNodeDisp,
-    TStabvorverformung
+    set_nlastfaelle, set_nloads, set_nnodalMass, set_nNodeDisps, set_nnodes, set_nnodesTotal, set_nspannschloesser, set_nstabvorverfomungen, set_nstreckenlasten, set_ntemperaturlasten, set_ntotalEloads, set_nvorspannungen, stabvorverformung
 } from "./rechnen";
+import { FACHWERK, System } from "./globals";
+import { TElement, TElLoads, TLoads, TMass, TNode, TNodeDisp, TStabvorverformung } from "./rechnen_typen";
 import { myFormat, myFormat_en, testNumber, write } from "./utility";
 import { fange_punkt, stab_teilen, vorverformung_teil } from "./cad_netz";
 

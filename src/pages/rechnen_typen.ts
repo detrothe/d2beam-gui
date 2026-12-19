@@ -1,0 +1,154 @@
+// Datenklassen des Rechenmodells (Knoten, Elemente, Lasten, Massen, Vorverformungen), aus rechnen.ts ausgelagert,
+// damit Eingabe-, CAD- und Elementmodule sie ohne Importzyklus über rechnen.ts nutzen können.
+// Diese Datei darf nur Typen importieren.
+
+import type { TSchichtElement } from "./schicht_rechnen"
+import type { TIdeellElement } from "./ideell"
+
+export class TNode {
+    x: number = 1.0                                 // Knotenkoordinaten bezogen auf Hilfskoordinatensystem
+    z: number = 1.0
+
+    L = [0, 0, 0]                                   // Lagerbedingung  bei Eingabe: 0=frei, 1=fest, später enthält L() die Gleichungsnummern
+    L_org = [0, 0, 0]                               // Lagerbedingung  bei Eingabe unverändert
+    kx = 0.0
+    kz = 0.0
+    kphi = 0.0
+    // Knotenfedern nichtlinear (Stufe 3a, nur bei „Materialeigenschaften nichtlinear“), je Richtung x', z', phi:
+    // Name einer Federkennlinie (sonst linear mit k) und Ausfall: 0 = wirkt immer, -1 = fällt bei negativer,
+    // +1 = bei positiver Verschiebung aus (z nach unten positiv: Abheben nach oben = -1)
+    feder: (string | null)[] = [null, null, null]
+    ausfall = [0, 0, 0]
+    starr_aus = [false, false, false]               // starre Richtung mit Ausfall, nichtlinear als steife Feder (calc_neq_and_springs)
+    nel: number = 0                                 // Anzahl der Elemente, die an dem Knoten hängen
+
+    is_used = false
+
+    phi = 0.0                                       // Drehung des Lagers im Gegenuhrzeigersinn
+    co = 1.0
+    si = 0.0
+    show_phi = true
+    spring_index = -1                               // interne Federnummer , index in el[]
+}
+
+export class TNodeDisp {                                   // Knotenzwangsverformungen, analog zu Knotenkräften
+    node = 0                                        // werden aber mit TElDisp0 wie Elementlasten verarbeitet
+    lf = 0
+    dispx0 = 0.0                                    // Knotenvorverformungen gedreht in Richtung eines gedrehten Lagers
+    dispz0 = 0.0
+    phi0 = 0.0
+    ux = 0.0                                        // Knotenvorverformungen in globale x-Richtung
+    uz = 0.0                                        // Knotenvorverformungen in globale z-Richtung
+    dispL = [false, false, false]                   // leere Zellen enthalten keine vorverformungen
+    //dispzL = false
+    //phiL = false
+}
+
+export class TElement {
+    qname: string = ''
+    isActive = true;
+    elTyp: number = 0           // Stabtyp (stabtypen.ts): 0 Biegestab, 1–3 Fachwerkstab, 4–7 Schichtenstab
+    schicht: TSchichtElement | null = null   // Schichtenstab: Querschnitt und Bewehrung des Teilelements (cad_rechnen)
+    ideell: TIdeellElement | null = null     // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
+    nknoten: number = 2
+    EModul: number = 0.0
+    querdehnzahl: number = 0.3
+    schubfaktor: number = 0.833
+    gmodul: number = 0.0
+    dicke: number = 0.0
+    faktor_dehn = 1.0
+    k_0 = 0.0                          // Bettungsmodul nach Winkler
+    k_1 = 0.0                          // Schubbettung in kN (Zwei-Parameter-Modell)
+    teil_anteil = 1.0                  // Länge des Teilelements / Länge des elastischen Eingabestabes (Ausgabeteilung)
+    x1: number = 0.0
+    x2: number = 0.0
+    z1: number = 0.0
+    z2: number = 0.0
+    sl: number = 0.0                    // Stablänge
+    aL = 0.0                             // starres Stabende limks (Stabanfang)
+    aR = 0.0                            // starres Stabende rechts
+    nod = [0, 0, 0, 0]                  // globale Knotennummer der Stabenden
+    lm: number[] = []
+    gelenk = [0, 0, 0, 0, 0, 0]
+    feder: (string | null)[] = [null, null, null, null, null, null]   // Federkennlinie je Gelenk (Federgelenk)
+    nGelenke = 0
+    estiff: number[][] = []
+    estm: number[][] = []
+    ksig: number[][] = []
+    trans: number[][] = []
+    F: number[] = Array(14)             // Stabendgrößen nach WGV im globalen Koordinatensystem
+    FL: number[] = Array(14)            // Stabendgrößen nach KGV im lokalen Koordinatensystem
+    F34 = [0.0, 0.0]
+    cosinus: number = 0.0
+    sinus: number = 0.0
+    alpha: number = 0.0
+    normalkraft: number = 0.0
+    u: number[] = Array(14)
+    prop_ptr: any
+    npar_ptr: any
+    xz_ptr: any
+    brAbst_ptr: any
+    stress_ptr: any
+
+    mat_koppelfeder: number[] = Array(7)  // Eigenschaften der Koppelfeder
+}
+
+export class TLoads {
+    node: number = -1
+    lf: number = -1
+    p = [0.0, 0.0, 0.0]
+    Px = 0.0                                 // Last in globale x-Richtung
+    Pz = 0.0                                 // Last in globale z-Richtung
+    alpha = 0.0
+    Px_org = 0.0                             // im gedrehten Koordinatensystem des Eingabedialogs
+    Pz_org = 0.0
+}
+
+export class TMass {
+    node: number = -1
+    mass = 0.0
+    theta = 0.0
+}
+
+export class TElLoads {
+    element: number = 0
+    lf: number = 0
+    art: number = 0
+    pL: number = 0.0
+    pR: number = 0.0
+    x: number = 0.0
+    P: number = 0.0
+    M: number = 0.0
+    Tu: number = 0.0
+    To: number = 0.0
+    kappa_dT: number = 0.0
+    eps_Ts: number = 0.0
+    sigmaV: number = 0.0
+    delta_s: number = 0.0
+    spannglied: string = ''             // Vorspannung beim Schichtenstab: Name des Spannglieds, '' = alle im Stab
+
+    dispx0 = 0.0
+    dispz0 = 0.0
+    phi0 = 0.0
+    node0 = 0
+    dispL0: number[] = Array(6)
+    ieq0 = [-1, -1, -1]                 // Gleichungsnummern für vordefinierte Knotenverformungen
+
+    C1: number = 0.0                    // Integrationskonstante C1 für beidseitig eingespannt
+    C2: number = 0.0                    // Integrationskonstante C2 für beidseitig eingespannt
+    CwP: number = 0.0                   // Durchbiegung w infolge P beidseitig eingespannter Balken
+    CphiP: number = 0.0                 // Verdrehung phi infolge P beidseitig eingespannter Balken
+    CwM: number = 0.0                   // Durchbiegung w infolge M beidseitig eingespannter Balken
+    CphiM: number = 0.0                 // Verdrehung phi infolge M beidseitig eingespannter Balken
+
+    re: number[] = Array(6)             // Elementlastvektor lokal
+    el_r: number[] = Array(10)          // Elementlastvektor im globalen Koordinatensystem, enthält Gelenke
+
+    u0 = 0.0                            // Längsverschiebung aus Vorspannung oder Spannscloss
+}
+
+export class TStabvorverformung {
+    element: number = -1
+    lf: number = -1
+    p = [0.0, 0.0, 0.0]
+}

@@ -25,7 +25,8 @@ import { fontBold } from "../fonts/FreeSans-bold.js";
 import htmlToPdfmake from "html-to-pdfmake";
 //import { tabQWerte, schnittgroesse, bezugswerte } from "./duennQ"
 
-import { nnodes, nelem, System, stadyn, nnodalMass, nodalmass, dyn_neigv, dyn_omega, eigenform_print, nelem_koppelfedern, nelem_Balken, nelem_Balken_Bettung, matprop_flag, ersatz_erg, mm_erg } from "./rechnen";
+import { nnodes, nelem, stadyn, nnodalMass, nodalmass, dyn_neigv, dyn_omega, eigenform_print, nelem_koppelfedern, nelem_Balken, nelem_Balken_Bettung, matprop_flag, ersatz_erg, mm_erg } from "./rechnen";
+import { System } from "./globals";
 import {
   el,
   element as stab,

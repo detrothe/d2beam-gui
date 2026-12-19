@@ -20,7 +20,8 @@ import { myFormat } from './utility';
 import { verschiebung_bericht, type TVsErgebnis } from './stockwerk';
 import type { TZVStatik } from './zeitverlauf';
 import type { TZVBlock } from './ausgabe';
-import { el, System, einheit_kraft, faktor_einheit_kraft } from './rechnen';
+import { el, einheit_kraft, faktor_einheit_kraft } from './rechnen';
+import { System } from './globals';
 import { el_name } from './elementnamen';
 
 export type TUeberlagerung = 'CQC' | 'SRSS';

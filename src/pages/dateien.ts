@@ -41,10 +41,10 @@ import {
     set_stadyn,
     setSystem,
     stadyn,
-    System,
-    TLoads,
     alte_ergebnisse_loeschen,
 } from './rechnen';
+import { System } from './globals';
+import { TLoads } from './rechnen_typen';
 import SlSelect from '@shoelace-style/shoelace/dist/components/select/select.js';
 import { CADNodes, reset_ID_counter, TCADNode } from './cad_node';
 import {

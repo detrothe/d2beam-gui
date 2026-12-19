@@ -1,6 +1,7 @@
 import { CNodeDisp } from "./cad_knotenverformung";
 import { testArea4 } from "./lib";
-import { System, TLoads, TMass, TNode } from "./rechnen";
+import { System } from "./globals";
+import { TLoads, TMass, TNode } from "./rechnen_typen";
 import { berechnungErforderlich } from "./globals";
 import { default_integration, default_stabtyp } from "./stabtypen";
 import type { TBewehrungZuordnung } from "./schichtquerschnitt";
