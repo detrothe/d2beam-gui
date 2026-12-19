@@ -25,14 +25,11 @@ import { fontBold } from "../fonts/FreeSans-bold.js";
 import htmlToPdfmake from "html-to-pdfmake";
 //import { tabQWerte, schnittgroesse, bezugswerte } from "./duennQ"
 
-import { nnodes, nelem, stadyn, nnodalMass, nodalmass, dyn_neigv, dyn_omega, eigenform_print, nelem_koppelfedern, nelem_Balken, nelem_Balken_Bettung, matprop_flag, ersatz_erg, mm_erg } from "./rechnen";
+import { stadyn, dyn_neigv, dyn_omega, eigenform_print, nelem_koppelfedern, matprop_flag, ersatz_erg, mm_erg } from "./rechnen";
+import { nnodes, nelem, nnodalMass, nodalmass, nelem_Balken, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System } from "./globals";
 import {
   el,
-  element as stab,
-  node,
-  nlastfaelle,
-  nkombinationen,
   neigv,
   THIIO_flag,
   disp_print,
@@ -45,13 +42,12 @@ import {
   kombiTabelle_txt,
   kombiTabelle_eingabe,
   laststeigerung,
-  nloads,
-  load,
-  nstreckenlasten, ntemperaturlasten, neinzellasten, nvorspannungen, nspannschloesser,
-  eload,
   ausgabe_gleichgewichtSG,
   bau_stab_status,
 } from "./rechnen";
+import {
+    element as stab, node, nlastfaelle, nkombinationen, nloads, load, nstreckenlasten, ntemperaturlasten, neinzellasten, nvorspannungen, nspannschloesser, eload
+} from "./rechnen_zustand";
 
 import { nQuerschnittSets, querschnittset } from "./querschnitte.js"
 

@@ -31,9 +31,9 @@
 
 import { CTimoshenko_beam } from './timoshenko_beam';
 import {
-    eload, neloads, THIIO_flag, matprop_flag, nlastfaelle, kombiTabelle, P_delta, stabvorverformung, nstabvorverfomungen,
-    stabvorverformung_komb, stadyn, drehmasse,
+    THIIO_flag, matprop_flag, kombiTabelle, P_delta, stabvorverformung_komb, stadyn, drehmasse,
 } from './rechnen';
+import { eload, neloads, nlastfaelle, stabvorverformung, nstabvorverfomungen } from './rechnen_zustand';
 import {
     alpha_beton, TAnsatz, TSchichtElement, ansatzfunktionen, brutto_flaeche, brutto_momente, integrationspunkte,
     p_wert, schichtspannungen, querschnitt_steifigkeit, temperatur_schnittgroessen, zeilen_bei, zref_bei, type TSchichtSpannungen,

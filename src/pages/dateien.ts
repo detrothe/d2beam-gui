@@ -36,13 +36,12 @@ import {
     add_rechteck_querschnitt,
 } from './querschnitte';
 import {
-    maxBettung,
-    set_maxBettung,
     set_stadyn,
     setSystem,
     stadyn,
     alte_ergebnisse_loeschen,
 } from './rechnen';
+import { maxBettung, set_maxBettung } from './rechnen_zustand';
 import { System } from './globals';
 import { TLoads } from './rechnen_typen';
 import SlSelect from '@shoelace-style/shoelace/dist/components/select/select.js';

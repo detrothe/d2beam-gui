@@ -4,15 +4,9 @@ import { knotenfeder_eingabe_zeilen } from './ausgabe';
 import { msg } from '@lit/localize';
 import {
     el,
-    element as stab,
-    node,
-    nelem,
-    nnodes,
-    nelem_Balken,
     stadyn,
-    nnodalMass,
-    nodalmass,
 } from "./rechnen";
+import { element as stab, node, nelem, nnodes, nelem_Balken, nnodalMass, nodalmass } from "./rechnen_zustand";
 import { System } from "./globals";
 
 import { nQuerschnittSets, querschnittset } from "./querschnitte"

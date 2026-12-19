@@ -18,7 +18,8 @@
 // wird hier übersprungen. Ein negativer Saldo je Knoten oder Element (z. B. Sog) gibt keine Masse.
 // Der Bauablauf geht nicht ein: jeder Lastfall zählt einfach (nicht mit den Faktoren der Bauphasen).
 
-import { eload, load, el, nelem_Balken, neloads, nloads, nnodesTotal } from './rechnen';
+import { el } from './rechnen';
+import { eload, load, nelem_Balken, neloads, nloads, nnodesTotal } from './rechnen_zustand';
 import { lastfall_massenfaktor } from './lastfall_kategorien';
 
 const G = 10.0;                       // m/s², wie die Masse aus der Wichte

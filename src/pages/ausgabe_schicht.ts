@@ -3,7 +3,8 @@
 // Moments. Spannungen aus N, M und der Temperatur des Lastfalls bzw. der Kombination (schicht_rechnen.ts).
 
 import { msg } from '@lit/localize';
-import { el, nelem } from './rechnen';
+import { el } from './rechnen';
+import { nelem } from './rechnen_zustand';
 import { el_name } from './elementnamen';
 import { myFormat } from './utility';
 import { sg_zeilen, type TZeile } from './extremwerte';

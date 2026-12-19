@@ -25,6 +25,10 @@ import { TFVector, TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
 
 import { berechnungErfolgreich, berechnungErforderlich, berechnung_erfolgreich, System, set_System, STABWERK, FACHWERK } from './globals'
 import { TNode, TNodeDisp, TElement, TLoads, TMass, TElLoads, TStabvorverformung } from './rechnen_typen'
+import {
+    nnodes, nelem, nelem_Balken, nelem_Balken_Bettung, nnodesTotal, nelemTotal, nloads, neloads, ntotalEloads, nstabvorverfomungen, nNodeDisps, nnodalMass, nlastfaelle, nkombinationen, nstreckenlasten, neinzellasten, ntemperaturlasten, nvorspannungen, nspannschloesser, node, element, nodeDisp0, load, eload, stabvorverformung, nodalmass, maxU_node, maxBettung,
+    set_nnodes, inc_nnodes, set_nelem, inc_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nnodesTotal, set_nelemTotal, set_nloads, set_neloads, set_ntotalEloads, set_nstabvorverfomungen, set_nNodeDisps, set_nnodalMass, set_nlastfaelle, set_nkombinationen, set_nstreckenlasten, set_neinzellasten, set_ntemperaturlasten, set_nvorspannungen, set_nspannschloesser, set_maxU_node, set_maxBettung,
+} from './rechnen_zustand'
 
 import { testNumber, myFormat, write } from './utility'
 //import {Module} from '../../d2beam_wasm.js'
@@ -66,45 +70,13 @@ import { drDialogElementlasten } from "../components/dr-dialog_elementlasten";
 
 let fatal_error = false;
 
-export let nnodes: number;
-export function set_nnodes(wert: number) { nnodes = wert; }
-export function inc_nnodes() { nnodes++; }
-
-export let nelem: number;
-export function set_nelem(wert: number) { nelem = wert; }
-export function inc_nelem() { nelem++; }
-
-export let nelem_Balken = 0;
-export function set_nelem_Balken(wert: number) { nelem_Balken = wert; }
-
-export let nelem_Balken_Bettung = 0;      // Anzahl Balken mit Bettung
-export function set_nelem_Balken_Bettung(wert: number) { nelem_Balken_Bettung = wert; }
 
 export let nelem_Federn = 0;
 export let nelem_koppelfedern = 0;
-export let nloads: number = 0;
-export function set_nloads(wert: number) { nloads = wert; }
 
-export let neloads: number = 0;
-export function set_neloads(wert: number) { neloads = wert; }
-
-export let ntotalEloads: number = 0;
-export function set_ntotalEloads(wert: number) { ntotalEloads = wert; }
-export let nstabvorverfomungen = 0;
-export function set_nstabvorverfomungen(wert: number) { nstabvorverfomungen = wert; }
 
 export let neq: number;
-export let nnodesTotal: number = 0;
-export function set_nnodesTotal(wert: number): void { nnodesTotal = wert; }
 
-export let nelemTotal: number = 0;
-export function set_nelemTotal(wert: number) { nelemTotal = wert; }
-
-export let nlastfaelle: number = 0;
-export function set_nlastfaelle(wert: number) { nlastfaelle = wert; }
-
-export let nkombinationen: number = 0;
-export function set_nkombinationen(wert: number) { nkombinationen = wert; }
 
 export let nelTeilungen = 10;
 export let n_iterationen = 5;
@@ -112,8 +84,6 @@ export let ausgabe_gleichgewichtSG = true      // Ausgabe der Gleichgewichtsschn
 export let P_delta = false;
 export let epsDisp_tol = 1.e-5
 export let epsForce_tol = 1.e-8
-export let nnodalMass: number = 0;
-export function set_nnodalMass(wert: number) { nnodalMass = wert; }
 
 export let eigenform_dyn = [] as number[][]
 export let maxValue_dyn_eigenform = [] as number[]
@@ -123,8 +93,6 @@ export let min_mass = 0.0;
 export let drehmasse = false;      // Drehträgheit der Querschnitte in der Massenmatrix
 
 export let neigv: number = 2;
-export let nNodeDisps = 0;
-export function set_nNodeDisps(wert: number) { nNodeDisps = wert; }
 export let keineKonvergenzErreicht = false;
 export let keineKonvergenzErreicht_eigv = false;
 export let alpha_cr_2_low = false;
@@ -143,24 +111,15 @@ export let u_lf = [] as number[][]
 export let u0_komb = [] as number[][]   // berechnete Schiefstellung
 export let eigenform_container_node = [] as TFArray3D[]
 export let eigenform_container_u = [] as TFArray2D[]
-export let node = [] as TNode[]
-export let element = [] as TElement[]
 export let feder = [] as TSpring[]
-export let nodeDisp0 = [] as TNodeDisp[]
-export let load = [] as TLoads[]
-export let eload = [] as TElLoads[]
-export let stabvorverformung = [] as TStabvorverformung[]
 export let kombiTabelle = [] as number[][]
 export let kombiTabelle_txt = [] as string[]
 export let lastfall_bezeichnung = [] as string[]
 export let alpha_cr = [] as number[][]
-export let nodalmass = [] as TMass[]
 export let dyn_omega = [] as number[]
 export let ersatz_erg: TErsatzErgebnis | null = null      // Ersatzkraftverfahren der letzten Rechnung (Antwortspektrum)
 export let mm_erg: TMMErgebnis | null = null              // multimodales Antwortspektrumverfahren der letzten Rechnung
 export let maxU_schief = 0.03
-export let maxU_node = -1
-export function set_maxU_node(wert: number) { maxU_node = wert; }
 export let maxU_dir = 1
 
 export let nur_eingabe_ueberpruefen = false;
@@ -206,21 +165,9 @@ export let maxN_all = 0.0
 export let maxdisp_all = 0.0
 export let maxpress_all = 0.0
 
-export let maxBettung = 0.0
-export function set_maxBettung(wert: number) { maxBettung = wert; }
 
 export let xmin = -50.0, zmin = -50.0, xmax = 50.0, zmax = 50.0, slmax = 0.0;
 
-export let nstreckenlasten = 0;
-export function set_nstreckenlasten(wert: number) { nstreckenlasten = wert; }
-export let neinzellasten = 0;
-export function set_neinzellasten(wert: number) { neinzellasten = wert; }
-export let ntemperaturlasten = 0;
-export function set_ntemperaturlasten(wert: number) { ntemperaturlasten = wert; }
-export let nvorspannungen = 0;
-export function set_nvorspannungen(wert: number) { nvorspannungen = wert; }
-export let nspannschloesser = 0;
-export function set_nspannschloesser(wert: number) { nspannschloesser = wert; }
 
 export let stm = [] as number[][];
 export let U_ = [] as number[];
@@ -254,8 +201,6 @@ let c_cholesky_decomp: any
 let c_cholesky_2: any
 let c_speed: any
 let arpack_iteration: any
-
-
 
 
 //let result = Module.onRuntimeInitialized = () => {
@@ -509,7 +454,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         const nkomb_tabelle = Number(el.nel);
         const nbau = bau_modus === 0 ? 0 : Number((shadow.getElementById('id_button_nbauphasen') as any)?.nel ?? 0) || 0;   // Bauzustände „nein“: Bauablauf nicht rechnen
         rechenliste_aufbauen(nbau, nkomb_tabelle);
-        nkombinationen = nbau + nkomb_tabelle;
+        set_nkombinationen(nbau + nkomb_tabelle);
         /*
             el = shadow.getElementById('id_ndivsl') as HTMLInputElement;
             ndivsl = Number(el.value);
@@ -597,7 +542,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
 
 
         el = shadow.getElementById('id_button_nnodalmass') as any;
-        nnodalMass = Number(el.nel);
+        set_nnodalMass(Number(el.nel));
 
         el = shadow.getElementById('id_button_dyn_neigv') as any;
         dyn_neigv = Number(el.nel);
@@ -713,7 +658,6 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
 
     return status;
 }
-
 
 
 //---------------------------------------------------------------------------------------------------------------
@@ -852,7 +796,6 @@ function check_input() {
 //             node[iz].L_org[2] = node[iz].L[2]
 //         }
 //     }
-
 
 
 //     nnodesTotal = nnodes;
@@ -1604,7 +1547,6 @@ export function init_tabellen() {
     //-----------------------------------------------------------------------------------------------------------
 
 
-
     // Querschnitt hinzufügen
     {
 
@@ -1802,7 +1744,7 @@ function calc_neq_and_springs() {
             feder.push(new TSpring(i, kx, kz, kphi))
             node[i].spring_index = nelem + nelem_Federn;                  // index in el[]
             node[i].is_used = true
-            nelemTotal++;
+            set_nelemTotal(nelemTotal + 1);
             nelem_Federn++;
 
         }
@@ -1917,7 +1859,6 @@ async function calculate() {
         calc_neq_and_springs();
 
 
-
         // vorgegebene Knotenverformungen den Elementlasten zuordnen
 
         let nElNodeDisps = 0
@@ -1941,7 +1882,7 @@ async function calculate() {
                     if (eload[ntotalEloads].dispz0 !== 0) eload[ntotalEloads].ieq0[1] = node[nodeDisp0[i].node].L[1];
                     if (eload[ntotalEloads].phi0 !== 0) eload[ntotalEloads].ieq0[2] = node[nodeDisp0[i].node].L[2];
 
-                    ntotalEloads++;
+                    set_ntotalEloads(ntotalEloads + 1);
                 }
             }
         }
@@ -1964,12 +1905,12 @@ async function calculate() {
                     if (nodeDisp0[i].dispz0 !== 0 && !sa[1]) eload[ntotalEloads].ieq0[1] = node[nodeDisp0[i].node].L[1];
                     if (nodeDisp0[i].phi0 !== 0 && !sa[2]) eload[ntotalEloads].ieq0[2] = node[nodeDisp0[i].node].L[2];
 
-                    ntotalEloads++;
+                    set_ntotalEloads(ntotalEloads + 1);
                 }
             }
         }
 
-        neloads = ntotalEloads;
+        set_neloads(ntotalEloads);
 
         if (THIIO_flag === 1 || matprop_flag === 1 || matprop_zv > 0 || zv_kette_nl) {     // matprop_zv, zv_kette_nl: Ausgangszustand des Zeitverlaufs
 
@@ -2450,7 +2391,6 @@ async function calculate() {
                                 }
                             }
                         }
-
 
 
                         for (i = 0; i < neq; i++) {
@@ -5112,8 +5052,6 @@ export function show_gleichungssystem(checked: boolean) {
             }
 
 
-
-
             tag = document.createElement("p");
             text = document.createTextNode("Elementsteifigkeitsmatrix");
             tag.appendChild(text);
@@ -6401,7 +6339,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             }
 
 
-
             if (bau_eq) {      // Bauzustände: Freiheitsgrade ohne aktives Element festhalten
                 for (i = 0; i < neq; i++) {
                     if (bau_eq[i]) continue
@@ -6523,7 +6460,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                     }
                 }
             }
-
 
 
             //console.log("U_TOTAL", u, U_total)
@@ -6960,7 +6896,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             write('++++ ' + msg('keine Konvergenz bei den Kräften erreicht, Anzahl der Iterationen erhöhen') + ' ++++')
             keineKonvergenzErreicht = true
         }
-
 
 
     }   //ende iKomb
