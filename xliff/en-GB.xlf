@@ -6967,6 +6967,18 @@ The file is saved in the default download folder</target>
   <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
   <target>Draw beams and layered beams with their section depth to scale, with the tendons in their true position</target>
 </trans-unit>
+<trans-unit id="s35749b4ff47ec249">
+  <source>nur Bettung (k₀, k₁)</source>
+  <target>only elastic foundation (k₀, k₁)</target>
+</trans-unit>
+<trans-unit id="sf404efaa886d02e7">
+  <source>Beide Werte werden für alle selektierten Stäbe übernommen, 0 = ohne. Vorbelegt mit den Werten des ersten selektierten Stabes.</source>
+  <target>Both values are applied to all selected members, 0 = none. Preset with the values of the first selected member.</target>
+</trans-unit>
+<trans-unit id="s647c1563d041a251">
+  <source>Bettung: bitte Zahlen eingeben</source>
+  <target>Elastic foundation: please enter numbers</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

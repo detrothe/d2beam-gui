@@ -6967,6 +6967,18 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
   <target>Disegnare le aste inflesse e le aste a strati in scala con l’altezza della sezione, con i cavi nella loro posizione reale</target>
 </trans-unit>
+<trans-unit id="s35749b4ff47ec249">
+  <source>nur Bettung (k₀, k₁)</source>
+  <target>solo il suolo elastico (k₀, k₁)</target>
+</trans-unit>
+<trans-unit id="sf404efaa886d02e7">
+  <source>Beide Werte werden für alle selektierten Stäbe übernommen, 0 = ohne. Vorbelegt mit den Werten des ersten selektierten Stabes.</source>
+  <target>Entrambi i valori vengono applicati a tutte le aste selezionate, 0 = senza. Valori iniziali della prima asta selezionata.</target>
+</trans-unit>
+<trans-unit id="s647c1563d041a251">
+  <source>Bettung: bitte Zahlen eingeben</source>
+  <target>Suolo elastico: inserisci dei numeri</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

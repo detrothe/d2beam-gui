@@ -6967,6 +6967,18 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
   <target>Dessiner les barres fléchies et les barres multicouches à l’échelle avec leur hauteur de section, les câbles à leur position réelle</target>
 </trans-unit>
+<trans-unit id="s35749b4ff47ec249">
+  <source>nur Bettung (k₀, k₁)</source>
+  <target>uniquement l’appui élastique (k₀, k₁)</target>
+</trans-unit>
+<trans-unit id="sf404efaa886d02e7">
+  <source>Beide Werte werden für alle selektierten Stäbe übernommen, 0 = ohne. Vorbelegt mit den Werten des ersten selektierten Stabes.</source>
+  <target>Les deux valeurs sont appliquées à toutes les barres sélectionnées, 0 = sans. Valeurs initiales de la première barre sélectionnée.</target>
+</trans-unit>
+<trans-unit id="s647c1563d041a251">
+  <source>Bettung: bitte Zahlen eingeben</source>
+  <target>Appui élastique : saisir des nombres</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

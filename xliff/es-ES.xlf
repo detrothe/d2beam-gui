@@ -6968,6 +6968,18 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
   <target>Dibujar las barras a flexión y las barras multicapa a escala con el canto de su sección, con los tendones en su posición real</target>
 </trans-unit>
+<trans-unit id="s35749b4ff47ec249">
+  <source>nur Bettung (k₀, k₁)</source>
+  <target>solo el lecho elástico (k₀, k₁)</target>
+</trans-unit>
+<trans-unit id="sf404efaa886d02e7">
+  <source>Beide Werte werden für alle selektierten Stäbe übernommen, 0 = ohne. Vorbelegt mit den Werten des ersten selektierten Stabes.</source>
+  <target>Ambos valores se aplican a todas las barras seleccionadas, 0 = sin. Valores iniciales de la primera barra seleccionada.</target>
+</trans-unit>
+<trans-unit id="s647c1563d041a251">
+  <source>Bettung: bitte Zahlen eingeben</source>
+  <target>Lecho elástico: introduce números</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

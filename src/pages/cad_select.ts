@@ -980,7 +980,8 @@ function showDialog_edit_selected_staebe(nStaebe: number): HTMLDialogElement | n
     if (!el || !dlg || !stab) return null;
 
     const names = querschnittset.map((q) => q.name);
-    el.init(nStaebe, System === 0, stab.nTeil, names, stab.get_name_querschnitt(), federkennlinien.map((k) => k.name)).then(() => {
+    el.init(nStaebe, System === 0, stab.nTeil, names, stab.get_name_querschnitt(), federkennlinien.map((k) => k.name),
+        stab.get_bettung(), stab.get_schubbettung() ?? 0.0).then(() => {
         dlg.addEventListener("close", dialog_edit_selected_staebe_closed, { once: true });
         el.show();
     });
@@ -1023,6 +1024,16 @@ function dialog_edit_selected_staebe_closed(this: HTMLDialogElement) {
     }
     else if (option === 3) {
         showDialog_stab_eigenschaften_selektiert(true);
+    }
+    else if (option === 7) {
+        const b = el.get_bettung();
+        if (b === null) {
+            alertdialog('ok', msg('Bettung: bitte Zahlen eingeben'));
+            return;
+        }
+        fuer_selektierte_staebe((stab) => { stab.set_bettung(b.k0); stab.set_schubbettung(b.k1); });
+        berechnungErforderlich(true);
+        init_cad(2);
     }
     else if (option === 5) {
         showDialog_strang_vorverformung();

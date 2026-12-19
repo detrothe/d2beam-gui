@@ -8,7 +8,7 @@ import { SlRadioGroup } from '@shoelace-style/shoelace';
 //   0 = nur FE-Elementteilung, 1 = nur Querschnitt, 2 = alles (danach Dialog Stab-Eigenschaften),
 //   3 = nur Gelenke und Federn (danach Dialog Stab-Eigenschaften), 4 = Federkennlinie A durch B ersetzen,
 //   5 = Stabvorverformung über alle Stäbe als Strang (danach Dialog Elementlast, Stabvorverformung),
-//   6 = Spannglied über alle Stäbe (Schichtenstab, danach Dialog Spannglied)
+//   6 = Spannglied über alle Stäbe (Schichtenstab, danach Dialog Spannglied), 7 = nur Bettung k_0 und Schubbettung k_1
 
 @localized()
 @customElement('dr-dialog_edit_selected_staebe')
@@ -86,6 +86,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
             <sl-radio value="2">${msg('alle Stab-Eigenschaften')}</sl-radio>
             ${this.mitTeilung ? html`<sl-radio value="3">${msg('nur Gelenke und Federn')}</sl-radio>` : ''}
             ${this.mitTeilung && this.nKennlinien > 0 ? html`<sl-radio value="4">${msg('Federkennlinie austauschen')}</sl-radio>` : ''}
+            ${this.mitTeilung ? html`<sl-radio value="7">${msg('nur Bettung (k₀, k₁)')}</sl-radio>` : ''}
             ${this.mitTeilung ? html`<sl-radio value="5">${msg('Stabvorverformung über alle (Strang)')}</sl-radio>` : ''}
             ${this.mitTeilung ? html`<sl-radio value="6">${msg('Spannglied anlegen (Strang)')}</sl-radio>` : ''}
          </sl-radio-group>
@@ -106,6 +107,16 @@ export class drDialogEdit_selected_staebe extends LitElement {
          <p class="hinweis" ?hidden=${this.option !== '3'}>
             ${msg('Im folgenden Dialog werden nur die Gelenke und Federn für alle selektierten Stäbe übernommen. Vorbelegt ist er mit den Werten des ersten selektierten Stabes.')}
          </p>
+
+         <div ?hidden=${this.option !== '7'}>
+            <p title=${msg('Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b')}>
+               k<sub>0</sub>: <input type="number" step="any" id="id_k0" pattern="[0-9.,eE+-]*" value="0" /> [kN/m²]
+            </p>
+            <p title=${msg('Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_b w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_b k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).')}>
+               k<sub>1</sub>: <input type="number" step="any" id="id_k1" pattern="[0-9.,eE+-]*" value="0" /> [kN]
+            </p>
+            <p class="hinweis">${msg('Beide Werte werden für alle selektierten Stäbe übernommen, 0 = ohne. Vorbelegt mit den Werten des ersten selektierten Stabes.')}</p>
+         </div>
 
          <p class="hinweis" ?hidden=${this.option !== '5'}>
             ${msg('Die Stäbe müssen lückenlos auf einer Geraden liegen. Im folgenden Dialog gibst du die Vorverformung für den ganzen Strang ein (Anfang, Stich bzw. Mitte, Ende). Jeder Stab bekommt sein Stück der Parabel als Stabvorverformung mit drei Ordinaten. Anfang und Richtung des Strangs folgen der Richtung der meisten Stäbe. Vorhandene Stabvorverformungen der Stäbe im gewählten Lastfall werden ersetzt.')}
@@ -145,11 +156,12 @@ export class drDialogEdit_selected_staebe extends LitElement {
    }
 
    /** vor showModal aufrufen */
-   async init(nStaebe: number, mitTeilung: boolean, nTeil: number, querschnitte: string[], querschnitt: string, kennlinien: string[] = []) {
+   async init(nStaebe: number, mitTeilung: boolean, nTeil: number, querschnitte: string[], querschnitt: string, kennlinien: string[] = [],
+      k0 = 0.0, k1 = 0.0) {
       this.nStaebe = nStaebe;
       this.mitTeilung = mitTeilung;
       this.nKennlinien = kennlinien.length;
-      if (!mitTeilung && (this.option === '0' || this.option === '3' || this.option === '5' || this.option === '6')) this.option = '1';
+      if (!mitTeilung && ['0', '3', '5', '6', '7'].includes(this.option)) this.option = '1';
       if (this.option === '4' && (kennlinien.length === 0 || !mitTeilung)) this.option = '1';
       await this.updateComplete;
 
@@ -159,6 +171,8 @@ export class drDialogEdit_selected_staebe extends LitElement {
       neu.replaceChildren(...kennlinien.map((name) => new Option(name, name)));
 
       (this.shadowRoot?.getElementById('id_nteil') as HTMLInputElement).value = String(nTeil);
+      (this.shadowRoot?.getElementById('id_k0') as HTMLInputElement).value = String(k0 ?? 0.0);
+      (this.shadowRoot?.getElementById('id_k1') as HTMLInputElement).value = String(k1 ?? 0.0);
 
       const sel = this.shadowRoot?.getElementById('id_querschnitt') as HTMLSelectElement;
       sel.replaceChildren(...querschnitte.map((name) => new Option(name, name)));
@@ -174,6 +188,17 @@ export class drDialogEdit_selected_staebe extends LitElement {
       const wert = Number((this.shadowRoot?.getElementById('id_nteil') as HTMLInputElement).value.replace(/,/g, '.'));
       if (!Number.isInteger(wert) || wert < 1) return null;
       return wert;
+   }
+
+   /** Bettung k_0 [kN/m²] und Schubbettung k_1 [kN], leer = 0; null bei ungültiger Eingabe */
+   get_bettung(): { k0: number; k1: number } | null {
+      const wert = (id: string) => {
+         const t = (this.shadowRoot?.getElementById(id) as HTMLInputElement).value.trim().replace(/,/g, '.');
+         return t === '' ? 0.0 : Number(t);
+      };
+      const k0 = wert('id_k0'), k1 = wert('id_k1');
+      if (!Number.isFinite(k0) || !Number.isFinite(k1)) return null;
+      return { k0, k1 };
    }
 
    get_federtausch(): { alt: string; neu: string } {
