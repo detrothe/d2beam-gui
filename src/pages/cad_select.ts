@@ -65,6 +65,7 @@ set_multi_select_aufrufe({
         knotenmasse: mode_multi_selected_knotenmasse_aendern,
         knotenlast: mode_multi_selected_knotenlast_aendern,
         elementlast: mode_multi_selected_elementlast_aendern,
+        knotenverformung: mode_multi_selected_knotenverformung_aendern,
         strang: mode_strang_vorverformung,
     })[art],
     uebernehmen: (art) => {
@@ -72,6 +73,7 @@ set_multi_select_aufrufe({
         else if (art === 'knotenmasse') update_multi_selected_knotenmasse();
         else if (art === 'knotenlast') update_multi_selected_knotenlast();
         else if (art === 'elementlast') update_multi_selected_elementlast();
+        else if (art === 'knotenverformung') update_multi_selected_knotenverformung();
         else update_strang_vorverformung();
     },
     reset: reset_multi_selected_modes,

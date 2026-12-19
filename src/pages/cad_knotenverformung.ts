@@ -14,17 +14,17 @@ import {
     two
 } from "./cad_zustand";
 import { init_cad } from "./cad_aufrufe";
-import { buttons_control, mode_knotenverformung_aendern, obj_knotverform, set_mode_knotenverformung_aendern } from "./cad_modus";
+import { buttons_control, mode_knotenverformung_aendern, obj_knotverform, set_mode_knotenverformung_aendern, multi_selected_aktiv, multi_selected_uebernehmen } from "./cad_modus";
 import { drawer_1_control, set_help_text } from "./cad_hilfe";
 import { find_max_Lastfall, max_Lastfall, set_max_lastfall } from "./cad_draw_elementlasten";
 import type { TCAD_Knotenverformung } from "./CCAD_element";
 import { CTrans } from "./trans";
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from "./cad_node";
-import { draw_arrow, draw_BoundingClientRect_xz, draw_moment_arrow, style_pfeil_moment } from "./cad_draw_elemente";
+import { style_pfeil_moment } from "./cad_draw_elemente";
+import { draw_arrow, draw_BoundingClientRect_xz, draw_moment_arrow } from "./cad_draw_pfeile";
 import { myFormat } from "./utility";
 import { berechnungErforderlich } from "./globals";
 import { alertdialog } from "./confirm_dialog";
-import { mode_multi_selected_knotenverformung_aendern, update_multi_selected_knotenverformung } from "./cad_select";
 
 
 const style_pfeil = {
@@ -117,7 +117,7 @@ function dialog_knotenverformung_closed(this: any, e: any) {
             //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
             console.log("sieht gut aus");
             if (mode_knotenverformung_aendern) update_knotenverformung();
-            else if (mode_multi_selected_knotenverformung_aendern) update_multi_selected_knotenverformung();
+            else if (multi_selected_aktiv('knotenverformung')) multi_selected_uebernehmen('knotenverformung');
         } else {
             // Abbruch
             (ele?.shadowRoot?.getElementById("dialog_knotenverformung") as HTMLDialogElement).removeEventListener("close", dialog_knotenverformung_closed);

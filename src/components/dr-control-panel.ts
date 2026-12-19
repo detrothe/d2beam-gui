@@ -6,7 +6,6 @@ import { SlCheckbox, SlRange } from '@shoelace-style/shoelace';
 import { stadyn, THIIO_flag, matprop_flag } from '../pages/rechnen_optionen';
 import { nelem_Balken_Bettung } from '../pages/rechnen_zustand';
 import { System } from '../pages/globals';
-import { reset_dyn_eigenformen } from '../pages/grafik';
 import { hat_schichtstaebe, hat_spannglieder } from '../pages/ausgabe_schicht';
 import { schicht_optionen } from '../pages/schichtenstab';
 
@@ -25,6 +24,10 @@ export const draw_sg = {
 }
 
 export let draw_group = false;
+
+// Zurücksetzen der Eigenform-Animation in grafik.ts; grafik meldet die Funktion beim Laden an (V3.8.10, ohne Rückimport)
+let reset_dyn_eigenformen: () => void = () => { throw new Error('dr-control-panel: reset_dyn_eigenformen nicht angemeldet'); };
+export function set_reset_dyn_eigenformen_hook(fn: () => void) { reset_dyn_eigenformen = fn; }
 
 // let controller_N: any
 // let controller_V: any

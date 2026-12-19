@@ -19,6 +19,7 @@ import {
     clearTables,
     button_eingabe_ueberpruefen,
     tabs_sichtbarkeit,
+    set_verwerfen_bestaetigt_hook,
 } from './haupt_2';
 import { saveAs } from 'file-saver';
 import { myFormat, write } from './utility';
@@ -673,6 +674,7 @@ export async function verwerfen_bestaetigt(neue_eingabe = false, beiJa?: () => v
         beiJa
     )) as boolean;
 }
+set_verwerfen_bestaetigt_hook(verwerfen_bestaetigt);
 
 //------------------------------------------------------------------------------------------------
 function datei_einlesen(f: File) {

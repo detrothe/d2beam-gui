@@ -8,7 +8,7 @@ import { TCAD_Element } from "./CCAD_element";
 import { crossProd } from "./lib";
 import { CTrans } from "./trans";
 import { myFormat } from "./utility";
-import { draw_BoundingClientRect_xz } from "./cad_draw_elemente";
+import { draw_BoundingClientRect_xz } from "./cad_draw_pfeile";
 
 
 const PARALLEL = 1;

@@ -29,7 +29,9 @@ import { reset_gui } from '../components/dr-control-panel';
 
 // import { addListener_filesave } from './dateien';
 import { reset_controlpanel_grafik } from './grafik';
-import { verwerfen_bestaetigt } from './dateien';
+// Rückfrage „Änderungen verwerfen?“ aus dateien.ts; dateien meldet sie beim Laden an (V3.8.10, ohne Rückimport)
+let verwerfen_bestaetigt: (neue_eingabe?: boolean, beiJa?: () => void) => Promise<boolean> = () => { throw new Error('haupt_2: verwerfen_bestaetigt nicht angemeldet'); };
+export function set_verwerfen_bestaetigt_hook(fn: (neue_eingabe?: boolean, beiJa?: () => void) => Promise<boolean>) { verwerfen_bestaetigt = fn; }
 import { getLocale } from './localization';
 // import { set_info, write } from './utility';
 

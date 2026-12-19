@@ -237,3 +237,6 @@ export function check_doppelter_Stab(index1: number, index2: number): boolean {
    }
    return false;
 }
+
+// Deckkraft der Füllflächen in CAD und Grafik (aus grafik.ts, V3.8.10)
+export const opacity = 0.5

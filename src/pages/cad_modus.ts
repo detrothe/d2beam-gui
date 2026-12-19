@@ -12,7 +12,7 @@ let init_obj_mode_hook: () => void = () => { throw new Error('cad_buttons.ts noc
 export function set_init_obj_mode_hook(f: () => void) { init_obj_mode_hook = f; }
 
 // Mehrfachauswahl in cad_select.ts: ist ein Änderungsmodus aktiv, Werte aus dem Dialog übernehmen, Modi zurücksetzen
-export type TMultiArt = 'lager' | 'knotenmasse' | 'knotenlast' | 'elementlast' | 'strang';
+export type TMultiArt = 'lager' | 'knotenmasse' | 'knotenlast' | 'elementlast' | 'knotenverformung' | 'strang';
 interface TMultiSelectAufrufe {
     aktiv(art: TMultiArt): boolean;
     uebernehmen(art: TMultiArt): void;
