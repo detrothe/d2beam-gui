@@ -397,21 +397,21 @@
 	</p>
 	<ul>
 		<li>
-			<b>Prestressing steel set:</b> in the Cross-sections tab, under “Reinforcement sets“, create a new
-			reinforcement set of type “Prestressing steel (for a tendon)“, choose the steel grade and enter the area
+			<b>Prestressing steel set:</b> in the Cross-sections tab, under “Reinforcement sets”, create a new
+			reinforcement set of type “Prestressing steel (for a tendon)”, choose the steel grade and enter the area
 			A<sub>p</sub> (sum of all rows). z̄ does not count here, the height comes from the tendon.
 		</li>
 		<li>
 			<b>Tendon:</b> select the members that lie on a straight line without gaps and run in the same direction,
-			then “Edit selected members“ → “Create tendon (line of members)“. In the Tendon dialog you enter the
+			then “Edit selected members” → “Create tendon (line of members)”. In the Tendon dialog you enter the
 			prestressing steel set and the profile as points (s; z̄): s is the length along the tendon from its start,
 			z̄ the distance from the top or bottom edge. Each point is a high/low point (tangent parallel to the member
 			axis) or free (anchor, kink); from these, d2beam builds parabolas and straight lines with a continuous
 			tangent across all members. In addition you set the transmission length ℓ<sub>pt</sub> at the start and
-			the end. Later you can edit or delete the tendon in the list “Tendons“ in the Cross-sections tab.
+			the end. Later you can edit or delete the tendon in the list “Tendons” in the Cross-sections tab.
 		</li>
 		<li>
-			<b>Prestress:</b> element load “Prestress“ on the members in a load case of its own, with the stress
+			<b>Prestress:</b> element load “Prestress” on the members in a load case of its own, with the stress
 			σ<sub>p0</sub> in the pretensioning bed and the choice of the tendon. You combine this load case like any
 			other (e.g. with a factor of 0.9 for losses). Without a tendon in the member, the prestress acts centrically
 			on the whole cross-section of a Beam d2beam.
@@ -421,15 +421,15 @@
 		Prestressing is an <b>internal force</b>. N and M belong to the total cross-section of concrete and steel: in a
 		statically determinate beam they are zero, the beam shortens and cambers upwards; in a statically indeterminate
 		system, restraint forces arise. What the concrete and the prestressing steel feel is shown in the Output tab
-		and in the PDF in the tables “Layer stresses“ (concrete at top and bottom, reinforcement, tendon) and “Tendons“
+		and in the PDF in the tables “Layer stresses” (concrete at top and bottom, reinforcement, tendon) and “Tendons”
 		(σ<sub>p0</sub> with transmission length, loss Δσ<sub>p</sub> from elastic shortening and the loads,
-		σ<sub>p</sub> and P = σ<sub>p</sub> · A<sub>p</sub> along s). In the Results tab, “Tendons σ<sub>p</sub>“ in
+		σ<sub>p</sub> and P = σ<sub>p</sub> · A<sub>p</sub> along s). In the Results tab, “Tendons σ<sub>p</sub>” in
 		the control panel shows the distribution of σ<sub>p</sub>; move the mouse to see the values.
 	</p>
 	<p>
 		For the <b>Beam d2beam</b>, d2beam calculates linearly with transformed cross-section values (prestressing steel
 		and reinforcing steel with n = E<sub>s</sub>/E), first-order theory only. For second-order theory, the cracked
-		state and nonlinear material, use the <b>layered beam</b>. The element load “Turnbuckle“ shortens a member
+		state and nonlinear material, use the <b>layered beam</b>. The element load “Turnbuckle” shortens a member
 		stress-free by δ<sub>s</sub>. Not yet possible: post-tensioning with friction, unbonded tendons and
 		time-dependent losses. Three examples with hand calculations (straight tendon with transmission length, parabola
 		with load balancing, restraint moment in a two-span beam) are given in the
