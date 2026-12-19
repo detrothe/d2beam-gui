@@ -33,3 +33,9 @@ export function set_maxValue_lf(wert: TMaxValues[]) { maxValue_lf = wert; }
 export let maxValue_komb = [] as TMaxValues[]
 export function set_maxValue_komb(wert: TMaxValues[]) { maxValue_komb = wert; }
 export function incr_neq() { neq++; }
+
+// Anzahl interner Elemente
+export let nelem_Federn = 0;
+export function set_nelem_Federn(wert: number) { nelem_Federn = wert; }
+export let nelem_koppelfedern = 0;
+export function set_nelem_koppelfedern(wert: number) { nelem_koppelfedern = wert; }

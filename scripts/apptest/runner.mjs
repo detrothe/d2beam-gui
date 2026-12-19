@@ -291,7 +291,7 @@ for (const f of files) {
     // MMH Stab x max min (Momentenhüllkurve wie gezeichnet, Grafik vorher geöffnet); MMFEHLER, MMHINWEIS
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).multimodal)}) {
       const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
-      const R = await imp('/src/pages/rechnen.ts');
+      const R = await imp('/src/pages/rechnen_ergebnisse.ts');
       const e = R.mm_erg;
       const f = (x) => x === null ? '-' : Number(x).toExponential(9);
       if (!e) txt += 'MMFEHLER' + tab + 'kein Ergebnis' + nl;
@@ -326,7 +326,7 @@ for (const f of files) {
     // M = multimodal): VS<v> q_d ν α Fehler T_1 T_C Grenzfaktor; VS<v>EB z d_e d_s Knoten d_s,el begrenzt; VS<v>GS z_unten z_oben h d_r Wert ok P_tot V_tot θ d_r,el begrenzt; VS<v>MAX d_s Knoten;
     // VS<v>FAKTOR θ_max 1/(1 − θ_max) bzw. 1; VS<v>HINWEIS
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).stockwerk)}) {
-      const R = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/rechnen.ts')));
+      const R = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/rechnen_ergebnisse.ts')));
       const f = (x) => Number(x).toExponential(9);
       for (const [v, e] of [['E', R.ersatz_erg?.verschiebung], ['M', R.mm_erg?.verschiebung]]) {
         if (!e) { txt += 'VS' + v + tab + '-' + nl; continue; }

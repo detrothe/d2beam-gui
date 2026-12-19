@@ -5,22 +5,14 @@ import { msg, str } from '@lit/localize';
 import { myFormat } from './utility'
 
 import {
-    neigv,
-    nodeDisp0Force,
-    laststeigerung, type TLaststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, type TBauZustand, zv_ausgang_intern,
-    disp_print,
-    stabendkraefte,
-    nelem_Federn,
-    alpha_cr,
-    ausgabe_gleichgewichtSG,
-    dyn_neigv,
-    dyn_omega,
-    eigenform_print,
-    nelem_koppelfedern,
-    disp_print_kombi,
-    lagerkraefte_kombi,
-    mm_erg,
+    zv_ausgang_intern,
 } from "./rechnen";
+import {
+    nodeDisp0Force, laststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, disp_print, stabendkraefte, alpha_cr, dyn_omega, eigenform_print, disp_print_kombi, lagerkraefte_kombi, mm_erg
+} from "./rechnen_ergebnisse";
+import { nelem_Federn, nelem_koppelfedern } from "./rechnen_system";
+import { neigv, ausgabe_gleichgewichtSG, dyn_neigv } from "./rechnen_optionen";
+import { type TLaststeigerung, type TBauZustand } from "./rechnen_typen";
 import { el, lagerkraft } from "./rechnen_system";
 import { THIIO_flag, matprop_flag, einheit_kraft, faktor_einheit_kraft } from "./rechnen_optionen";
 import { nelem, nnodes, node, nodeDisp0, nelem_Balken, nNodeDisps, nkombinationen, nlastfaelle, nelem_Balken_Bettung } from "./rechnen_zustand";

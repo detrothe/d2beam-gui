@@ -22,3 +22,13 @@ export let nelTeilungen = 10;
 export function set_nelTeilungen(wert: number) { nelTeilungen = wert; }
 export let drehmasse = false;      // Drehträgheit der Querschnitte in der Massenmatrix
 export function set_drehmasse(wert: boolean) { drehmasse = wert; }
+
+// Eigenwerte und Ausgabe
+export let neigv: number = 2;
+export function set_neigv(wert: number) { neigv = wert; }
+export let dyn_neigv = 1;
+export function set_dyn_neigv(wert: number) { dyn_neigv = wert; }
+export let ausgabe_gleichgewichtSG = true      // Ausgabe der Gleichgewichtsschnittgrößen
+export function set_ausgabe_gleichgewichtSG(wert: boolean) { ausgabe_gleichgewichtSG = wert; }
+export let nur_eingabe_ueberpruefen = false;
+export function set_nur_eingabe_ueberpruefen(wert: boolean) { nur_eingabe_ueberpruefen = wert; }

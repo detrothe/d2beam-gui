@@ -6,7 +6,8 @@ import { sg_zeilen, type TZeile } from "./extremwerte";
 import { stufen_anzahl, stufen_voll, stufe_gezeigt, stufe_zeigen, stufe_lambda, stufen_endzustand_ausser } from "./nl_stufen";
 import { kurve_laststeigerung, kontroll_text, kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
-import { laststeigerung, type TLaststeigerung, bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status } from "./rechnen";
+import { laststeigerung, bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status } from "./rechnen_ergebnisse";
+import { type TLaststeigerung } from "./rechnen_typen";
 import { el_gruppe, el_name } from './elementnamen';
 import { spann_tabellen } from './ausgabe_schicht';
 import { kurve_wert, spannglied_im_stab, spannglied_kurve, spannglied_pruefen, spannglieder } from './spannglied';
@@ -16,7 +17,10 @@ import Two from 'two.js'
 import { CTrans } from './trans';
 import { bettung_text, myFormat, write, body_padding_vertikal, zeilen_mitten } from './utility'
 //import { CTimoshenko_beam } from "./timoshenko_beam"
-import { xmin, xmax, zmin, zmax, slmax, neigv, maxValue_eload_komb, nur_eingabe_ueberpruefen, nelem_koppelfedern, maxpress_all, max_press_kombi, dyn_omega } from "./rechnen";
+import { maxValue_eload_komb, maxpress_all, max_press_kombi, dyn_omega } from "./rechnen_ergebnisse";
+import { xmin, xmax, zmin, zmax, slmax } from "./rechnen_zustand";
+import { nelem_koppelfedern } from "./rechnen_system";
+import { neigv, nur_eingabe_ueberpruefen } from "./rechnen_optionen";
 import { nelTeilungen } from "./rechnen_optionen";
 import { stadyn, matprop_flag, faktor_einheit_kraft, einheit_kraft } from "./rechnen_optionen";
 import { nlastfaelle, nkombinationen, load, nelem_Balken, maxBettung } from "./rechnen_zustand";
@@ -26,15 +30,16 @@ import { element as stab } from "./rechnen_zustand"
 import { querschnittset } from "./querschnitte"
 import { ist_schichtenstab } from "./stabtypen"
 import type { THauptspannung, TSchichtSpannungen } from "./schicht_rechnen"
-import { maxValue_eigv, maxValue_u0, lagerkraefte, lagerkraefte_kombi, maxValue_w0 } from "./rechnen";
+import { maxValue_eigv, maxValue_u0, lagerkraefte, lagerkraefte_kombi, maxValue_w0 } from "./rechnen_ergebnisse";
 import { maxValue_lf, maxValue_komb } from "./rechnen_system";
 import { THIIO_flag } from "./rechnen_optionen";
 import { maxValue_eload } from "./rechnen_zustand";
-import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all } from "./rechnen";
+import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all } from "./rechnen_ergebnisse";
 import { kombiTabelle } from "./rechnen_system";
 import { nNodeDisps, nodeDisp0 } from "./rechnen_zustand";
 import { System, STABWERK, FACHWERK } from "./globals";
-import { maxValue_dyn_eigenform, dyn_el_aus, dyn_neigv, mm_erg } from "./rechnen";
+import { maxValue_dyn_eigenform, dyn_el_aus, mm_erg } from "./rechnen_ergebnisse";
+import { dyn_neigv } from "./rechnen_optionen";
 import { eigenform_dyn, stabvorverformung_komb } from "./rechnen_system";
 import { nnodalMass, nodalmass } from "./rechnen_zustand";
 

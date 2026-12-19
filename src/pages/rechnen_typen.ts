@@ -177,3 +177,39 @@ export class TMaxValues {
         this.press = 0.0
     }
 }
+
+export class TMaxU0 {
+    ieq = -1
+    u0 = 0.0
+}
+
+export interface TLastschritt {
+    kombi: number                // Nummer der Kombination der Kette, deren Lasten gesteigert werden (1-basiert)
+    lambda: number               // Faktor auf deren Lasten
+    u: number                    // Kontrollverschiebung in m bzw. rad
+    ereignisse: string[]
+    t?: number                   // Kriechen und Schwinden: Zeit in Tagen ab Beginn der Kette (nur mit Betonstäben)
+}
+
+export interface TLaststeigerung {
+    schritte: TLastschritt[]
+    lambda_ende: number          // erreichter Faktor der letzten Kombination der Kette
+    gesteigert: boolean          // letzte Kombination mit „steigern“
+    lambda_max: number
+    abbruch: string              // '' = λmax bzw. volle Last erreicht, sonst Grund
+    kontroll_knoten: number      // FE-Knotenindex (-1: keiner)
+    kontroll_richtung: number
+    weg: boolean                 // letzte Kombination mit Wegsteuerung (auch zyklisch)
+    zyklisch: boolean            // letzte Kombination zyklisch (Stufe 5b)
+    u_ziel: number               // Zielverschiebung in m bzw. rad (nur weg; zyklisch: letzte)
+    ziel_erreicht: boolean
+    lambda_hoechst: number       // größter λ der letzten Kombination
+    u_hoechst: number            // Kontrollverschiebung dabei
+    linear_aus?: number          // lineare Überlagerung (Stufe 6c): Index der Bauphase des Ausgangszustands, sonst -1
+    n_ohne_konvergenz?: number   // übernommene Schritte ohne Konvergenz (Schichtenstäbe nichtlinear)
+}
+
+// Bauzustände (Stufe 6a, Schritt 3): System je Kombination für Grafik und PDF (nach der Rechnung sind wieder
+// alle Teile aktiv). stab je FE-Stab: 0 = aktiv, 1 = noch nicht eingebaut, 2 = ausgebaut; lager: Knoten mit
+// Lager-Bauphase -> gesetzt; gelenk: "ie,i" -> geschlossen; ausgang: 0-basierte Kombination des Ausgangszustands
+export interface TBauZustand { stab: number[], lager: Map<number, boolean>, gelenk: Map<string, boolean>, ausgang: number, gestaffelt: boolean }

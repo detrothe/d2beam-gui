@@ -5,10 +5,8 @@
 // aus den Ergebnissen der Kombinationen gebildet (max/min je Stelle mit der maßgebenden Kombination).
 
 import { msg } from '@lit/localize';
-import {
-    lagerkraefte, lagerkraefte_kombi,
-    bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, ausgabe_gleichgewichtSG
-} from './rechnen';
+import { lagerkraefte, lagerkraefte_kombi, bau_zustand_komb, bau_stab_status, bau_lager_gesetzt } from './rechnen_ergebnisse';
+import { ausgabe_gleichgewichtSG } from './rechnen_optionen';
 import { el as element } from './rechnen_system';
 import { THIIO_flag, matprop_flag, faktor_einheit_kraft, einheit_kraft } from './rechnen_optionen';
 import { nelem, nnodes, node, nlastfaelle, nkombinationen } from './rechnen_zustand';

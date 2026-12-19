@@ -10,7 +10,7 @@ import { antwortspektrum, spektrum_gewaehlt, spektrum_werte, TAntwortspektrum } 
 import { SPEKTREN, spektrum_zu } from '../pages/spektren/liste';
 import { gfz_lesen, gfz_quelle } from '../pages/spektren/gfz';
 import { mit_vorgaben, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from '../pages/spektren/spektrum';
-import { dyn_omega, ersatz_erg, mm_erg } from '../pages/rechnen';
+import { dyn_omega, ersatz_erg, mm_erg } from '../pages/rechnen_ergebnisse';
 import { berechnungErforderlich } from '../pages/globals';
 import { lastfall_E_zeile } from '../pages/ersatzkraft_lastfall';
 import { myFormat } from '../pages/utility';

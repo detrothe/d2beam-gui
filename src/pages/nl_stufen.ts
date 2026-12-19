@@ -9,7 +9,7 @@
 // Zählung wie die Punkte der Last-Verformungs-Kurve. Die letzte Stufe ist der Endzustand der Rechnung.
 // Alles bleibt im Arbeitsspeicher; über GRENZE_BYTE (geschätzt) wird nicht weiter gespeichert.
 
-import { disp_lf, disp_print, lagerkraefte, stabendkraefte, nodeDisp0Force } from './rechnen'
+import { disp_lf, disp_print, lagerkraefte, stabendkraefte, nodeDisp0Force } from './rechnen_ergebnisse'
 import { el, kombiTabelle } from './rechnen_system'
 import { nelemTotal, nNodeDisps } from './rechnen_zustand'
 

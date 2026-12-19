@@ -65,3 +65,15 @@ export let maxBettung = 0.0
 export function set_maxBettung(wert: number) { maxBettung = wert; }
 export let maxValue_eload = [] as number[]                // größte Streckenlast je Lastfall (Maßstab der Grafik)
 export function set_maxValue_eload(wert: number[]) { maxValue_eload = wert; }
+
+// Abmessungen des Systems
+export let xmin = -50.0;
+export function set_xmin(wert: number) { xmin = wert; }
+export let zmin = -50.0;
+export function set_zmin(wert: number) { zmin = wert; }
+export let xmax = 50.0;
+export function set_xmax(wert: number) { xmax = wert; }
+export let zmax = 50.0;
+export function set_zmax(wert: number) { zmax = wert; }
+export let slmax = 0.0;
+export function set_slmax(wert: number) { slmax = wert; }
