@@ -6979,6 +6979,10 @@ The file is saved in the default download folder</target>
   <source>Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).</source>
   <target>Shear foundation (two-parameter model after Pasternak/Vlasov), shear parameter of the soil times width b. Soil pressure p = k_0 w − k_1 w″. Soil beyond the member ends: nodal spring √(k_0 k_1) or soil members with a moment hinge at the transition (theory manual 10.9).</target>
 </trans-unit>
+<trans-unit id="s0aa42fd5e544496e">
+  <source>Bodenpressung p = k₀ w − k₁ w″ an den gebetteten Stäben (Druck auf der Unterseite, Seite der gestrichelten Faser), Ausgabe mit dem Vorzeichen −p wie in der Tabelle. Mit der Maus Werte anzeigen.</source>
+  <target>Soil pressure p = k₀ w − k₁ w″ along the bedded members (compression on the underside, side of the dashed fibre), shown with the sign −p as in the table. Move the mouse to show values.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

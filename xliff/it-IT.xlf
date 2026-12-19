@@ -6979,6 +6979,10 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).</source>
   <target>Suolo a taglio (modello a due parametri secondo Pasternak/Vlasov), parametro di taglio del terreno per la larghezza b. Pressione del terreno p = k_0 w − k_1 w″. Terreno oltre le estremità dell'asta: molla nodale √(k_0 k_1) o aste di terreno con cerniera a momento nella transizione (manuale di teoria 10.9).</target>
 </trans-unit>
+<trans-unit id="s0aa42fd5e544496e">
+  <source>Bodenpressung p = k₀ w − k₁ w″ an den gebetteten Stäben (Druck auf der Unterseite, Seite der gestrichelten Faser), Ausgabe mit dem Vorzeichen −p wie in der Tabelle. Mit der Maus Werte anzeigen.</source>
+  <target>Pressione sul terreno p = k₀ w − k₁ w″ lungo le aste su suolo elastico (compressione sul lato inferiore, lato della fibra tratteggiata), con il segno −p come nella tabella. Muovi il mouse per vedere i valori.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

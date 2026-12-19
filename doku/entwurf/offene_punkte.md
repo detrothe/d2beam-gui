@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 19. Dezember 2026, V3.7.42 (Branch `federgelenke`, gepusht bis 6fdf66c). Zusammengestellt aus den Entwürfen
+Stand 19. Dezember 2026, V3.7.44 (Branch `federgelenke`, gepusht bis 6fdf66c). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -217,6 +217,8 @@ Offen und erledigt (chronologisch):
 ## 4. Schubbettung
 
 - V3.7.42: „Selektierte Stäbe editieren“ → „nur Bettung (k₀, k₁)“ setzt k₀ und k₁ für alle selektierten Stäbe.
+- V3.7.43/44: k₀ statt k_b in Dialog, Tab Tabellen, PDF und Handbuch 10.9; Bedienfeld „Bodenpressung“ im Tab
+  Ergebnisse (gab es nur noch ohne Schalter): Fläche über alle Teilungspunkte, Wert je Eingabestab, Maus.
 
 - Idee: Schalter „Bodenstab“ (EI = EA = 0 intern, Schnittgrößen ausblenden).
 

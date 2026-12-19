@@ -347,6 +347,7 @@ export function reset_controlpanel_grafik() {
     show_lagerkraefte = true;
     show_stabvorverformung = false;
     show_umriss = false;
+    show_bodenpressung = false;
     show_alle_flaechen = false;
     show_gesamtverformung = false;
 
@@ -8335,114 +8336,56 @@ function draw_bodenpressung() {
 
     //console.log("scalefaktor", scalefactor, slmax, maxValue_lf[iLastfall - 1].disp)
 
-    for (let ielem = 0; ielem < nelem_Balken; ielem++) {
+    // Fläche zwischen Stabachse und Pressungslinie über alle Teilungspunkte; Druck (press < 0, Ausgabe −p) auf der
+    // Unterseite. Beschriftung einmal je Eingabestab am größten Betrag, nur bei einem Lastfall bzw. einer Kombination.
+    const groesste = new Map<number, { wert: number, x: number, z: number, xa: number, za: number }>()
+    const bau_k = bau_ikomb()
+    for (let ielem = 0; ielem < nelem; ielem++) {
 
-        if (!stab[ielem].isActive) continue
-        if (stab[ielem].k_0 === 0.0 && stab[ielem].k_1 === 0.0) continue
-
-        maxPress = 0.0
+        if (!stab[ielem].isActive || !bau_aktiv(ielem, bau_k)) continue
+        if (stab[ielem].k_0 === 0.0 && (stab[ielem].k_1 ?? 0.0) === 0.0) continue
 
         const nelTeilungen = element[ielem].nTeilungen
-        let press: number[] = new Array(nelTeilungen)   // L = Verformung lokal
-
-
-        // let umriss_x: number[] = new Array(2 * nelTeilungen)
-        // let umriss_z: number[] = new Array(2 * nelTeilungen)
-
-
-        let aL = stab[ielem].aL
-        let aR = stab[ielem].aR
-
-        let si = stab[ielem].sinus
-        let co = stab[ielem].cosinus
-
-
-        let xs1 = stab[ielem].x1 + co * aL;
-        let zs1 = stab[ielem].z1 + si * aL;
-        let xs2 = stab[ielem].x2 - co * aR;
-        let zs2 = stab[ielem].z2 - si * aR;
-
-        let x1 = Math.round(tr.xPix(xs1));
-        let z1 = Math.round(tr.zPix(zs1));
-        let x2 = Math.round(tr.xPix(xs2));
-        let z2 = Math.round(tr.zPix(zs2));
-
-        let h = element[ielem].h / 2.
-
-        dx = element[ielem].sl / nelTeilungen
-        eta = element[ielem].eta
-        sl = element[ielem].sl
-        nenner = sl ** 3 + 12 * eta * sl
+        const press: number[] = new Array(nelTeilungen)
+        const si = stab[ielem].sinus, co = stab[ielem].cosinus
+        const xs1 = stab[ielem].x1 + co * stab[ielem].aL, zs1 = stab[ielem].z1 + si * stab[ielem].aL
+        const gr = el_gruppe(ielem) >= 0 ? el_gruppe(ielem) : -1 - ielem
 
         for (let loop = 0; loop < nLoop; loop++) {
-
+            if (nLoop > 1 && !in_huelle(lf_index + loop)) continue
             element[ielem].get_elementSchnittgroesse_bettung(press, lf_index + loop);
-            console.log("press", press)
-
-            xx2 = 0.0; zz2 = 0.0
+            const achse: any[] = [], linie: any[] = []
             for (let i = 0; i < nelTeilungen; i++) {
-
-                x = element[ielem].x_[i]
-
-                uG = - element[ielem].sinus * press[i] * (-1.0)
-                wG = element[ielem].cosinus * press[i] * (-1.0)
-
-                xx1 = xx2; zz1 = zz2;
-                xx2 = xs1 + x * element[ielem].cosinus + uG * scalefactor
-                zz2 = zs1 + x * element[ielem].sinus + wG * scalefactor
-
-                xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
-
-                // if (i > 0) {
-                //     let line = two.makeLine(xx1, zz1, xx2, zz2);
-                //     line.linewidth = 1;
-                // }
-
-                dispG = Math.sqrt(uG * uG + wG * wG)
-                if (Math.abs(press[i]) > maxPress) {
-                    maxPress = dispG
-                    maxPressSign = press[i]
-                    x_max = xx2
-                    z_max = zz2
-                    xmem = tr.xPix(xs1 + x * element[ielem].cosinus)
-                    zmem = tr.zPix(zs1 + x * element[ielem].sinus)
-                }
-
+                const x = element[ielem].x_[i]
+                const xa = xs1 + x * co, za = zs1 + x * si
+                const a = -press[i] * scalefactor                       // Abstand nach unten (Seite der gestrichelten Faser)
+                const xp = tr.xPix(xa - si * a), zp = tr.zPix(za + co * a)
+                achse.push(new Two.Anchor(tr.xPix(xa), tr.zPix(za)))
+                linie.push(new Two.Anchor(xp, zp))
                 werte.push(new TWerte())
-                werte[index_werte].x = xx2
-                werte[index_werte].z = zz2
-                werte[index_werte].wert = myFormat(press[i], 1, 2) + 'kN/m'
+                werte[index_werte].x = xp
+                werte[index_werte].z = zp
+                werte[index_werte].wert = myFormat(press[i] * faktor_einheit_kraft, 1, 2) + ' ' + einheit_kraft + '/m'
                 index_werte++
-
-                x = x + dx
+                const g = groesste.get(gr)
+                if (nLoop === 1 && (!g || Math.abs(press[i]) > Math.abs(g.wert)))
+                    groesste.set(gr, { wert: press[i], x: xp, z: zp, xa: tr.xPix(xa), za: tr.zPix(za) })
             }
-
-            var vertices = [];
-            vertices.push(new Two.Anchor(x1, z1));
-            vertices.push(new Two.Anchor(x2, z2));
-            vertices.push(new Two.Anchor(xx2, zz2));
-            vertices.push(new Two.Anchor(xx1, zz1));
-
-            let umriss = two.makePath(vertices);
-            umriss.linewidth = 2;
-            umriss.fill = '#006600'
-            umriss.opacity = 0.2  //  opacity
-
+            const flaeche = two.makePath([...achse, ...linie.reverse()])
+            flaeche.fill = '#006600'
+            flaeche.opacity = 0.2
+            flaeche.stroke = '#006600'
+            flaeche.linewidth = 1 / devicePixelRatio
         }
+    }
 
-        draw_arrowPix(two, x_max, z_max, xmem, zmem, style_pfeil_pix)
-
-        if (show_labels && maxPress > 0.0) {
-
-            //const pfeil = two.makeArrow(xmem, zmem, x_max, z_max, 10)
-            //pfeil.stroke = '#111111'     //'#D3D3D3'
-
-            const str = myFormat(maxPressSign, 1, 1) + 'kN/m'
-            const txt = two.makeText(str, x_max + 5, z_max, style_txt)
-            txt.alignment = 'left'
-            txt.baseline = 'bottom'
-
-        }
+    if (!show_labels) return
+    for (const g of groesste.values()) {
+        if (g.wert === 0.0) continue
+        draw_arrowPix(two, g.x, g.z, g.xa, g.za, style_pfeil_pix)
+        const txt = two.makeText(myFormat(g.wert * faktor_einheit_kraft, 1, 1) + ' ' + einheit_kraft + '/m', g.x + 5, g.z, style_txt)
+        txt.alignment = 'left'
+        txt.baseline = g.z >= g.za ? 'top' : 'bottom'
     }
 }
 

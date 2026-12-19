@@ -6980,6 +6980,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).</source>
   <target>Lecho de cortante (modelo de dos parámetros según Pasternak/Vlasov), parámetro de cortante del suelo por el ancho b. Presión del suelo p = k_0 w − k_1 w″. Suelo más allá de los extremos de la barra: resorte nodal √(k_0 k_1) o barras de suelo con articulación de momento en la transición (manual de teoría 10.9).</target>
 </trans-unit>
+<trans-unit id="s0aa42fd5e544496e">
+  <source>Bodenpressung p = k₀ w − k₁ w″ an den gebetteten Stäben (Druck auf der Unterseite, Seite der gestrichelten Faser), Ausgabe mit dem Vorzeichen −p wie in der Tabelle. Mit der Maus Werte anzeigen.</source>
+  <target>Presión del suelo p = k₀ w − k₁ w″ en las barras con lecho elástico (compresión en la cara inferior, lado de la fibra discontinua), con el signo −p como en la tabla. Mueve el ratón para ver los valores.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

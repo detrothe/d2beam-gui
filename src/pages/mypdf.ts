@@ -568,7 +568,7 @@ export async function my_jspdf() {
         el_table.htmlText("", 0, "center", yy);
         el_table.htmlText(msg('Gelenke'), 1, "center", yy);
         //doc.text("Gelenke", links + 70 + 30 - texWid / 2, yy);
-        el_table.htmlText("k<sub>b</sub>", 2, "center", yy);
+        el_table.htmlText("k<sub>0</sub>", 2, "center", yy);
         el_table.htmlText("k<sub>1</sub>", 3, "center", yy);
         yy = neueZeile(yy, fs, 1);
       }

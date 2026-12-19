@@ -1594,7 +1594,7 @@ sind ($\ell_{el} \le L_c$). Dann liegen die Fehler unter 0,5 %.
 ## Schubbettung (Zwei-Parameter-Modell)
 
 Die Schubbettung gibst du im Dialog Stabeigenschaften unter „Stabbettung“ als $k_1$ in kN ein, neben der
-Bettung $k_b = k_0$ in kN/m². Alle Formeln und Zahlen dieser Abschnitte sind mit dem Skript `schubbettung.py`
+Bettung $k_0$ in kN/m². Alle Formeln und Zahlen dieser Abschnitte sind mit dem Skript `schubbettung.py`
 nachgerechnet (Anhang A), die App selbst prüft der App-Test t47.
 
 Bei der Bettung nach Winkler sind die Federn unter dem Stab nicht miteinander verbunden. Eine Feder setzt sich

@@ -6979,6 +6979,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).</source>
   <target>Appui en cisaillement (modèle à deux paramètres selon Pasternak/Vlasov), paramètre de cisaillement du sol fois la largeur b. Pression du sol p = k_0 w − k_1 w″. Sol au-delà des extrémités de la barre : ressort nodal √(k_0 k_1) ou barres de sol avec articulation de moment à la transition (manuel de théorie 10.9).</target>
 </trans-unit>
+<trans-unit id="s0aa42fd5e544496e">
+  <source>Bodenpressung p = k₀ w − k₁ w″ an den gebetteten Stäben (Druck auf der Unterseite, Seite der gestrichelten Faser), Ausgabe mit dem Vorzeichen −p wie in der Tabelle. Mit der Maus Werte anzeigen.</source>
+  <target>Pression du sol p = k₀ w − k₁ w″ le long des barres sur appui élastique (compression en dessous, côté de la fibre en tirets), affichée avec le signe −p comme dans le tableau. Déplacer la souris pour afficher les valeurs.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

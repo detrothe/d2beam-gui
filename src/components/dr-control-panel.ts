@@ -3,7 +3,7 @@ import { property, customElement } from 'lit/decorators.js';
 import { msg, localized, updateWhenLocaleChanges } from '@lit/localize';
 
 import { SlCheckbox, SlRange } from '@shoelace-style/shoelace';
-import { stadyn, System, THIIO_flag, matprop_flag } from '../pages/rechnen';
+import { stadyn, System, THIIO_flag, matprop_flag, nelem_Balken_Bettung } from '../pages/rechnen';
 import { reset_dyn_eigenformen } from '../pages/grafik';
 import { hat_schichtstaebe, hat_spannglieder } from '../pages/ausgabe_schicht';
 import { schicht_optionen } from '../pages/schichtenstab';
@@ -285,6 +285,11 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_schubspannungen" @sl-change="${this._checkbox_schub}"></sl-checkbox>
             </div>
 
+            <div class="item1 zeile zeile_bettung" title="${msg('Bodenpressung p = k₀ w − k₁ w″ an den gebetteten Stäben (Druck auf der Unterseite, Seite der gestrichelten Faser), Ausgabe mit dem Vorzeichen −p wie in der Tabelle. Mit der Maus Werte anzeigen.')}">${msg('Bodenpressung')}</div>
+            <div class="zeile zeile_bettung">
+               <sl-checkbox id="id_bodenpressung" @sl-change="${this._checkbox_bodenpressung}"></sl-checkbox>
+            </div>
+
             <div class="item1 zeile zeile_HS" title="${msg('Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.')}">${msg('Hauptspannungen, Risse')}</div>
             <div class="zeile zeile_HS">
                <sl-checkbox id="id_hauptspannungen" @sl-change="${this._checkbox_hauptspannungen}"></sl-checkbox>
@@ -454,6 +459,7 @@ export class drControlPanel extends LitElement {
             this.showController(!this.show_main && (THIIO_flag !== 0 || matprop_flag > 0 || stadyn === 1), 'kurve');
             this.showController(!this.show_main && stadyn !== 1 && hat_schichtstaebe(), 'HS');
             this.showController(!this.show_main && stadyn !== 1 && hat_spannglieder(), 'SP');
+            this.showController(!this.show_main && stadyn !== 1 && hat_bettung(), 'bettung');
             this.kurve_label();
 
             if (System !== 0) {   // Fachwerk: keine Querkraft und kein Moment
@@ -606,6 +612,10 @@ export class drControlPanel extends LitElement {
         const el = this.shadowRoot?.getElementById('id_schubspannungen') as SlCheckbox;
         draw_sg.T = el.checked;
         window.dispatchEvent(new Event("draw_spannungen_grafik"));
+    }
+
+    _checkbox_bodenpressung() {
+        window.dispatchEvent(new Event("draw_bodenpressung_grafik"));
     }
 
     _checkbox_spannglieder() {
@@ -960,6 +970,8 @@ export class drControlPanel extends LitElement {
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_umriss') as SlCheckbox;
         el.checked = false;
+        el = this.shadowRoot?.getElementById('id_bodenpressung') as SlCheckbox;
+        el.checked = false;
         el = this.shadowRoot?.getElementById('id_alle_flaechen') as SlCheckbox;
         el.checked = false;
         el = this.shadowRoot?.getElementById('id_gleichgewicht_SG') as SlCheckbox;
@@ -1130,4 +1142,9 @@ export function verformungen_einschalten() {
     //----------------------------------------------------------------------------------------------------
     const shad = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_control_panel') as drControlPanel | null;
     shad?.verformungen_einschalten();
+}
+
+// gebettete Stäbe (k_0 oder Schubbettung k_1) im gerechneten System: Zeile „Bodenpressung“ im Bedienfeld
+function hat_bettung(): boolean {
+    return nelem_Balken_Bettung > 0
 }

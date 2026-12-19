@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.7.43, 19-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.7.44, 19-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -747,7 +747,7 @@ export class drHaupt extends LitElement {
           starr e = starres Stabende am Elementende in Meter
         </p>
         <p>
-          k<sub>b</sub> = Bettung nach Winkler in kN/m²<br />
+          k<sub>0</sub> = Bettung nach Winkler in kN/m²<br />
           k<sub>1</sub> = Schubbettung (Zwei-Parameter-Modell) in kN
         </p>
         <p>
@@ -773,7 +773,7 @@ export class drHaupt extends LitElement {
                 id="id_element_tabelle"
                 nzeilen="${nelem_init}"
                 nspalten="14"
-                columns='["No", "Querschnitt", "Typ", "nod a", "nod e", "N<sub>a</sub>", "V<sub>a</sub>", "M<sub>a</sub>", "N<sub>e</sub>", "V<sub>e</sub>", "M<sub>e</sub>", "starr a<br>[m]", "starr e<br>[m]","k<sub>b</sub><br>[kN/m²]","k<sub>1</sub><br>[kN]"]'
+                columns='["No", "Querschnitt", "Typ", "nod a", "nod e", "N<sub>a</sub>", "V<sub>a</sub>", "M<sub>a</sub>", "N<sub>e</sub>", "V<sub>e</sub>", "M<sub>e</sub>", "starr a<br>[m]", "starr e<br>[m]","k<sub>0</sub><br>[kN/m²]","k<sub>1</sub><br>[kN]"]'
                 typs='["-", "select", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]'
                 colwidth='["4","8","2","3","3","2","2","2","2","2","2","3","3","4","4"]'
               ></dr-tabelle>
