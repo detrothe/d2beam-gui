@@ -2,10 +2,8 @@
 // Aus cad.ts ausgelagert (V3.8.6), damit die CAD-Werkzeuge cad.ts nicht importieren müssen.
 import type { CTrans } from './trans';
 import { LinkedList } from '../components/linkedlist';
+import { init_cad } from './cad_aufrufe';   // Anzeige-Setter zeichnen neu
 
-// Neuzeichnen: cad.ts meldet init_cad beim Laden an, damit dieses Modul cad.ts nicht importiert
-let init_cad_hook: (flag: number) => void = () => { };
-export function set_init_cad_hook(f: (flag: number) => void) { init_cad_hook = f; }
 
 // CAD-Modi (aktuelle Eingabeart)
 export const CAD_KNOTEN = 1;
@@ -42,6 +40,25 @@ export const timer = {
    element_selected: false,
    index_ellast: -1,
 };
+
+export function two_cad_update() { two.update(); }
+
+// Aktive Zeiger (Touch/Stift)
+export class CPointer {
+   id = -1
+   isPrimary = false;
+   x = 0;
+   y = 0;
+
+   constructor(id: number, primary: boolean, x: number, y: number) {
+      this.id = id;
+      this.isPrimary = primary;
+      this.x = x;
+      this.y = y;
+   }
+}
+export const pointer = [] as CPointer[]
+export function reset_pointer_length() { pointer.length = 0; }
 
 // Fangweite, Zoom, Stift und Touch
 export let fangweite_cursor = 20;
@@ -95,7 +112,7 @@ export function set_raster_zmax(xz: number) { raster_zmax = xz; }
 export function set_raster_offset_x(x: number) { raster_offset_x = x; }
 export function set_raster_offset_z(z: number) { raster_offset_z = z; }
 
-// Anzeige-Einstellungen (Setter zeichnen über init_cad_hook neu)
+// Anzeige-Einstellungen (Setter zeichnen über init_cad neu)
 export let unit_force = 'kN';
 export let unit_moment = 'kNm';
 export let show_units = true;
@@ -116,67 +133,67 @@ export function set_faktor_lagersymbol(wert: number) { faktor_lagersymbol = wert
 export let show_raster = true;
 export function set_show_raster(wert: boolean) {
    show_raster = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_stab_qname = true;
 export function set_show_stab_qname(wert: boolean) {
    show_stab_qname = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_bewehrung = true;        // Schichtenstab: zugeordnete Bewehrung zeichnen
 export function set_show_bewehrung(wert: boolean) {
    show_bewehrung = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_qs_hoehe = false;        // Biegestab, Schichtenstab: Querschnittshöhe maßstäblich, Spannglieder darin
 export function set_show_qs_hoehe(wert: boolean) {
    show_qs_hoehe = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_knoten_id = false;
 export function set_show_knoten_id(wert: boolean) {
    show_knoten_id = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_stab_id = false;
 export function set_show_stab_id(wert: boolean) {
    show_stab_id = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_knotenlasten = true;
 export function set_show_knotenlasten(wert: boolean) {
    show_knotenlasten = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_elementlasten = true;
 export function set_show_elementlasten(wert: boolean) {
    show_elementlasten = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_knotenmassen = true;
 export function set_show_knotenmassen(wert: boolean) {
    show_knotenmassen = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_bemassung = true;
 export function set_show_bemassung(wert: boolean) {
    show_bemassung = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_lager = true;
 export function set_show_lager(wert: boolean) {
    show_lager = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_knotenverformung = true;
 export function set_show_knotenverformung(wert: boolean) {
    show_knotenverformung = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export let show_lastfall = 0;
 export function set_show_lastfall(wert: number) {
    show_lastfall = wert;
-   init_cad_hook(2);
+   init_cad(2);
 }
 export const style_txt = {
    family: "'d2beam-phi', system-ui, sans-serif",
@@ -188,3 +205,35 @@ export const style_txt = {
 };
 export const select_color = '#ff7f50'  //'#ffa000'
 export const multiselect_color = '#84b56e'
+
+// Prüfungen auf doppelte Eingabe
+export function check_doppeltes_Lager(index1: number): boolean {
+   //-----------------------------------------------------------------------------------------------------
+   // eigener Iterator statt getNext, damit die Prüfung auch innerhalb einer getNext-Schleife sicher ist
+   for (const obj of list) {
+      if (obj.elTyp === CAD_LAGER && obj.index1 === index1) return true;
+   }
+   return false;
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function check_doppelte_Masse(index1: number): boolean {
+   //-----------------------------------------------------------------------------------------------------
+   for (const obj of list) {
+      if (obj.elTyp === CAD_KNMASSE && obj.index1 === index1) return true;
+   }
+   return false;
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function check_doppelter_Stab(index1: number, index2: number): boolean {
+   //-----------------------------------------------------------------------------------------------------
+   // zwei Stäbe zwischen denselben Knoten ergäben doppelte Steifigkeit
+   for (const obj of list) {
+      if (obj.elTyp === CAD_STAB) {
+         const i1 = obj.index1, i2 = (obj as unknown as { index2: number }).index2;
+         if ((i1 === index1 && i2 === index2) || (i1 === index2 && i2 === index1)) return true;
+      }
+   }
+   return false;
+}

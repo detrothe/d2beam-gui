@@ -47,7 +47,7 @@ import { nnodalMass, nodalmass } from "./rechnen_zustand";
 import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, verformungen_einschalten } from '../components/dr-control-panel'
 import { app } from "./haupt";
 import { saveAs } from 'file-saver';
-import { init_cad, init_two_cad } from './cad';
+import { init_cad, init_two_cad } from './cad_aufrufe';
 import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, unit_force, unit_moment } from './cad_zustand';
 
 /** Biegestab oder Schichtenstab (Biegelinie mit Hermite-Ansätzen) */

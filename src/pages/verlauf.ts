@@ -9,7 +9,7 @@
 // Querschnitte, Lastfälle, Kombinationen und Einstellungen gehören nicht zum Verlauf.
 
 import { msg, str } from '@lit/localize';
-import { init_cad } from './cad';
+import { init_cad } from './cad_aufrufe';
 import { list, selected_element, two, CAD_LAGER, CAD_STAB } from './cad_zustand';
 import { CADNodes, reset_ID_counter } from './cad_node';
 import { elemente_aufbauen } from './cad_elemente_laden';

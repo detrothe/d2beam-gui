@@ -9,8 +9,10 @@ import { drDialogKnotenverformung } from "../components/dr-dialog_knotenverformu
 import { drDialogKopieren } from "../components/dr-dialog_kopieren"
 import { drDialogSelektTyp } from "../components/dr-dialog_selekt_typ"
 import { drDialogStabEigenschaften } from "../components/dr-dialog_stab_eigenschaften"
-import { check_doppelte_Masse, check_doppeltes_Lager, check_doppelter_Stab, init_cad } from "./cad"
 import {
+    check_doppelte_Masse,
+    check_doppeltes_Lager,
+    check_doppelter_Stab,
     CAD_COPY_SELECTED,
     CAD_KNLAST,
     CAD_KNMASSE,
@@ -23,6 +25,7 @@ import {
     tr,
     two
 } from "./cad_zustand"
+import { init_cad } from "./cad_aufrufe"
 import { buttons_control, drawer_1_control, set_help_text, showDialog_elementlast, showDialog_knotenlast, showDialog_knotenmasse, showDialog_lager, read_lager_dialog, uebernimm_lagerwerte, write_elementlast_dialog, write_knotenlast_dialog, write_knotenmasse_dialog, write_lager_dialog } from "./cad_buttons"
 import { draw_knotenlast, draw_knotenmasse, draw_lager, drawStab } from "./cad_draw_elemente"
 import { find_max_Lastfall, find_maxValues_eloads, set_max_lastfall } from "./cad_draw_elementlasten"

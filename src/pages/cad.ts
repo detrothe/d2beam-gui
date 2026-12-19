@@ -113,8 +113,14 @@ import {
    set_rubberband,
    set_masslinien_band,
    set_slmax_cad,
-   set_init_cad_hook,
+   CPointer,
+   pointer,
+   reset_pointer_length,
+   check_doppeltes_Lager,
+   check_doppelte_Masse,
+   check_doppelter_Stab,
 } from './cad_zustand';
+import { set_cad_funktionen } from './cad_aufrufe';
 
 
 let domElement: any = null;
@@ -152,22 +158,6 @@ let centerY = 0.0;
 let centerX_last = 0.0;
 let centerY_last = 0.0;
 
-
-class CPointer {
-   id = -1
-   isPrimary = false;
-   x = 0;
-   y = 0;
-
-   constructor(id: number, primary: boolean, x: number, y: number) {
-      this.id = id;
-      this.isPrimary = primary;
-      this.x = x;
-      this.y = y;
-   }
-}
-let pointer = [] as CPointer[]
-export function reset_pointer_length() { pointer.length = 0; }
 
 let input_active = false;
 
@@ -217,16 +207,19 @@ export let picked_element = -1;
 
 
 window.addEventListener('draw_cad_knoten', draw_cad_knoten);
-set_init_cad_hook(init_cad);   // Setter in cad_zustand.ts zeichnen über diesen Hook neu
+// Funktionen, die CAD-Werkzeuge und Einstellungen über cad_aufrufe.ts aufrufen (ohne cad.ts zu importieren)
+set_cad_funktionen({
+   init_cad, init_two_cad,
+   redraw_stab, redraw_knotenlast, redraw_knotenmasse, redraw_lager, redraw_bemassung,
+   Stab_button, lager_eingabe_beenden, click_zurueck_cad, keydown, cad_aktion_beenden, reset_cad,
+});
 
 
 //--------------------------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------------------------
 
-//--------------------------------------------------------------------------------------------------------
-export function two_cad_update() { two.update(); }
-//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------//--------------------------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------------------------
 export function two_cad_clear() {
@@ -1385,38 +1378,6 @@ function fang_nur_stabknoten(): boolean {
    return buttons_control.lager_eingabe_aktiv || buttons_control.knotenlast_eingabe_aktiv ||
       buttons_control.knotenmasse_eingabe_aktiv || buttons_control.knotenverformung_eingabe_aktiv ||
       (buttons_control.bemassung_aktiv && buttons_control.input_started < 2);
-}
-
-//--------------------------------------------------------------------------------------------------------
-export function check_doppeltes_Lager(index1: number): boolean {
-   //-----------------------------------------------------------------------------------------------------
-   // eigener Iterator statt getNext, damit die Prüfung auch innerhalb einer getNext-Schleife sicher ist
-   for (const obj of list) {
-      if (obj.elTyp === CAD_LAGER && obj.index1 === index1) return true;
-   }
-   return false;
-}
-
-//--------------------------------------------------------------------------------------------------------
-export function check_doppelte_Masse(index1: number): boolean {
-   //-----------------------------------------------------------------------------------------------------
-   for (const obj of list) {
-      if (obj.elTyp === CAD_KNMASSE && obj.index1 === index1) return true;
-   }
-   return false;
-}
-
-//--------------------------------------------------------------------------------------------------------
-export function check_doppelter_Stab(index1: number, index2: number): boolean {
-   //-----------------------------------------------------------------------------------------------------
-   // zwei Stäbe zwischen denselben Knoten ergäben doppelte Steifigkeit
-   for (const obj of list) {
-      if (obj.elTyp === CAD_STAB) {
-         const i1 = obj.index1, i2 = (obj as TCAD_Stab).index2;
-         if ((i1 === index1 && i2 === index2) || (i1 === index2 && i2 === index1)) return true;
-      }
-   }
-   return false;
 }
 
 //-------------------------------------------------------------------------------------------------------
