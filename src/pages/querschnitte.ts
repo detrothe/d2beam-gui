@@ -24,7 +24,16 @@ export let default_querschnitt = ''
 export function set_default_querschnitt(wert: string) { default_querschnitt = wert };
 
 export let querschnittset = [] as TQuerschnittRechteck[]
-set_querschnitt_namen_quelle(() => querschnittset.map(q => q.name));
+
+// Namen aller Querschnitte, für die Prüfung in verlauf.ts nach Undo/Redo
+function querschnitt_namen(): string[] {
+    const namen: string[] = [];
+    for (let i = 0; i < querschnittset.length; i++) {
+        namen.push(querschnittset[i].name);
+    }
+    return namen;
+}
+set_querschnitt_namen_quelle(querschnitt_namen);
 
 let dialog_querschnitt_new = true;
 export function set_dialog_querschnitt_new(wert: boolean) { dialog_querschnitt_new = wert };

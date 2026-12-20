@@ -26,8 +26,18 @@ export const draw_sg = {
 export let draw_group = false;
 
 // Zurücksetzen der Eigenform-Animation in grafik.ts; grafik meldet die Funktion beim Laden an (V3.8.10, ohne Rückimport)
-let reset_dyn_eigenformen: () => void = () => { throw new Error('dr-control-panel: reset_dyn_eigenformen nicht angemeldet'); };
-export function set_reset_dyn_eigenformen_hook(fn: () => void) { reset_dyn_eigenformen = fn; }
+let reset_dyn_eigenformen_hook: (() => void) | null = null;
+
+export function set_reset_dyn_eigenformen_hook(fn: () => void) {
+    reset_dyn_eigenformen_hook = fn;
+}
+
+function reset_dyn_eigenformen() {
+    if (reset_dyn_eigenformen_hook === null) {
+        throw new Error('dr-control-panel: reset_dyn_eigenformen nicht angemeldet');
+    }
+    reset_dyn_eigenformen_hook();
+}
 
 // let controller_N: any
 // let controller_V: any

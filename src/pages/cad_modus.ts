@@ -8,8 +8,18 @@ import { init_cad } from './cad_aufrufe';
 import { backgroundColor_button, set_help_text } from './cad_hilfe';
 
 // Bearbeitungsmodi in cad_buttons.ts zurücksetzen
-let init_obj_mode_hook: () => void = () => { throw new Error('cad_buttons.ts noch nicht geladen'); };
-export function set_init_obj_mode_hook(f: () => void) { init_obj_mode_hook = f; }
+let init_obj_mode_aufruf: (() => void) | null = null;
+
+export function set_init_obj_mode_hook(f: () => void) {
+    init_obj_mode_aufruf = f;
+}
+
+function init_obj_mode_hook() {
+    if (init_obj_mode_aufruf === null) {
+        throw new Error('cad_buttons.ts noch nicht geladen (set_init_obj_mode_hook fehlt)');
+    }
+    init_obj_mode_aufruf();
+}
 
 // Mehrfachauswahl in cad_select.ts: ist ein Änderungsmodus aktiv, Werte aus dem Dialog übernehmen, Modi zurücksetzen
 export type TMultiArt = 'lager' | 'knotenmasse' | 'knotenlast' | 'elementlast' | 'knotenverformung' | 'strang';
@@ -19,13 +29,25 @@ interface TMultiSelectAufrufe {
     reset(): void;
 }
 let multi_select_aufrufe: TMultiSelectAufrufe | null = null;
-export function set_multi_select_aufrufe(f: TMultiSelectAufrufe) { multi_select_aufrufe = f; }
+
+export function set_multi_select_aufrufe(f: TMultiSelectAufrufe) {
+    multi_select_aufrufe = f;
+}
+
 function multi_select(): TMultiSelectAufrufe {
-    if (multi_select_aufrufe === null) throw new Error('cad_select.ts noch nicht geladen (set_multi_select_aufrufe fehlt)');
+    if (multi_select_aufrufe === null) {
+        throw new Error('cad_select.ts noch nicht geladen (set_multi_select_aufrufe fehlt)');
+    }
     return multi_select_aufrufe;
 }
-export function multi_selected_aktiv(art: TMultiArt) { return multi_select().aktiv(art); }
-export function multi_selected_uebernehmen(art: TMultiArt) { multi_select().uebernehmen(art); }
+
+export function multi_selected_aktiv(art: TMultiArt): boolean {
+    return multi_select().aktiv(art);
+}
+
+export function multi_selected_uebernehmen(art: TMultiArt) {
+    multi_select().uebernehmen(art);
+}
 
 // Bearbeitungszustand (ausgewähltes Objekt)
 export let picked_obj: any;   // TCAD_Element (ohne import type, sonst läge das Modul über CCAD_element im Knäuel)

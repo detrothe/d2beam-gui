@@ -24,7 +24,9 @@ let f: TCadFunktionen | null = null;
 export function set_cad_funktionen(funktionen: TCadFunktionen) { f = funktionen; }
 
 function cad(): TCadFunktionen {
-   if (f === null) throw new Error('cad.ts noch nicht geladen (set_cad_funktionen fehlt)');
+   if (f === null) {
+      throw new Error('cad.ts noch nicht geladen (set_cad_funktionen fehlt)');
+   }
    return f;
 }
 

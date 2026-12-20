@@ -28,8 +28,18 @@ let geplant = false;
 let laedt = false;
 
 // Namen der vorhandenen Querschnitte, meldet querschnitte.ts beim Laden an (V3.8.9, ohne Rückimport)
-let querschnitt_namen: () => string[] = () => { throw new Error('verlauf: querschnitt_namen nicht angemeldet'); };
-export function set_querschnitt_namen_quelle(fn: () => string[]) { querschnitt_namen = fn; }
+let querschnitt_namen_quelle: (() => string[]) | null = null;
+
+export function set_querschnitt_namen_quelle(fn: () => string[]) {
+    querschnitt_namen_quelle = fn;
+}
+
+function querschnitt_namen(): string[] {
+    if (querschnitt_namen_quelle === null) {
+        throw new Error('verlauf: querschnitt_namen nicht angemeldet');
+    }
+    return querschnitt_namen_quelle();
+}
 
 let buttons_aktualisieren: (undo_moeglich: boolean, redo_moeglich: boolean) => void = () => { };
 

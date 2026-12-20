@@ -27,7 +27,7 @@ import {
 } from "./cad_zustand"
 import { init_cad } from "./cad_aufrufe"
 import { showDialog_elementlast, showDialog_knotenlast, showDialog_knotenmasse, showDialog_lager, read_lager_dialog, uebernimm_lagerwerte, write_elementlast_dialog, write_knotenlast_dialog, write_knotenmasse_dialog, write_lager_dialog } from "./cad_buttons"
-import { buttons_control, set_multi_select_aufrufe } from "./cad_modus"
+import { buttons_control, set_multi_select_aufrufe, type TMultiArt } from "./cad_modus"
 import { drawer_1_control, set_help_text } from "./cad_hilfe"
 import { draw_knotenlast, draw_knotenmasse, draw_lager, drawStab } from "./cad_draw_elemente"
 import { find_max_Lastfall, find_maxValues_eloads, set_max_lastfall } from "./cad_lastfaelle";
@@ -59,23 +59,41 @@ export let mode_strang_vorverformung = false;     // Dialog Elementlast für ein
 
 // cad_buttons.ts fragt nach „ok“ in den Dialogen über cad_modus.ts, ob ein Änderungsmodus der Mehrfachauswahl
 // aktiv ist, und lässt die Werte übernehmen (ohne cad_select.ts zu importieren)
+function multi_select_aktiv(art: TMultiArt): boolean {
+    if (art === 'lager') {
+        return mode_multi_selected_lager_aendern;
+    } else if (art === 'knotenmasse') {
+        return mode_multi_selected_knotenmasse_aendern;
+    } else if (art === 'knotenlast') {
+        return mode_multi_selected_knotenlast_aendern;
+    } else if (art === 'elementlast') {
+        return mode_multi_selected_elementlast_aendern;
+    } else if (art === 'knotenverformung') {
+        return mode_multi_selected_knotenverformung_aendern;
+    } else {
+        return mode_strang_vorverformung;
+    }
+}
+
+function multi_select_uebernehmen(art: TMultiArt) {
+    if (art === 'lager') {
+        update_multi_selected_lager();
+    } else if (art === 'knotenmasse') {
+        update_multi_selected_knotenmasse();
+    } else if (art === 'knotenlast') {
+        update_multi_selected_knotenlast();
+    } else if (art === 'elementlast') {
+        update_multi_selected_elementlast();
+    } else if (art === 'knotenverformung') {
+        update_multi_selected_knotenverformung();
+    } else {
+        update_strang_vorverformung();
+    }
+}
+
 set_multi_select_aufrufe({
-    aktiv: (art) => ({
-        lager: mode_multi_selected_lager_aendern,
-        knotenmasse: mode_multi_selected_knotenmasse_aendern,
-        knotenlast: mode_multi_selected_knotenlast_aendern,
-        elementlast: mode_multi_selected_elementlast_aendern,
-        knotenverformung: mode_multi_selected_knotenverformung_aendern,
-        strang: mode_strang_vorverformung,
-    })[art],
-    uebernehmen: (art) => {
-        if (art === 'lager') update_multi_selected_lager();
-        else if (art === 'knotenmasse') update_multi_selected_knotenmasse();
-        else if (art === 'knotenlast') update_multi_selected_knotenlast();
-        else if (art === 'elementlast') update_multi_selected_elementlast();
-        else if (art === 'knotenverformung') update_multi_selected_knotenverformung();
-        else update_strang_vorverformung();
-    },
+    aktiv: multi_select_aktiv,
+    uebernehmen: multi_select_uebernehmen,
     reset: reset_multi_selected_modes,
 });
 
