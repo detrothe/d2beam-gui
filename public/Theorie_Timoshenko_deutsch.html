@@ -152,7 +152,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 19.12.2026</p>
+<p class="date">Stand 20.12.2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -409,7 +409,9 @@ Verbund und Spannschloss</a></li>
 <li><a href="#biegestab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte" id="toc-biegestab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte"><span class="toc-section-number">20.12</span> Biegestab mit Bewehrung und
 Spannglied (ideelle Querschnittswerte)</a></li>
 <li><a href="#tabelle-spannglieder" id="toc-tabelle-spannglieder"><span class="toc-section-number">20.13</span> Tabelle Spannglieder</a></li>
-<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.14</span> Bettung, Kriechen und
+<li><a href="#mehrere-spannglieder-und-lastfälle" id="toc-mehrere-spannglieder-und-lastfälle"><span class="toc-section-number">20.14</span> Mehrere Spannglieder und
+Lastfälle</a></li>
+<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.15</span> Bettung, Kriechen und
 Grenzen</a></li>
 </ul></li>
 <li><a href="#dynamik-antwortspektrum" id="toc-dynamik-antwortspektrum"><span class="toc-section-number">21</span> Dynamik: Antwortspektrum</a>
@@ -9392,7 +9394,89 @@ N/mm²,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>465</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">P = 465{,}7</annotation></semantics></math>
 kN. Für „alle Kombinationen“ (Umhüllende) zeichnet die Grafik
 nichts.</p>
-<h2 data-number="20.14" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.14</span> Bettung, Kriechen und
+<h2 data-number="20.14" id="mehrere-spannglieder-und-lastfälle"><span class="header-section-number">20.14</span> Mehrere Spannglieder und
+Lastfälle</h2>
+<p>Ein Spannglied ist <strong>immer im Querschnitt vorhanden</strong>,
+in jedem Lastfall und in jeder Kombination, auch wenn seine Vorspannung
+einem anderen Lastfall zugeordnet ist oder es gar nicht vorgespannt
+wird. Die Elementlast Vorspannung bringt nur die Vordehnung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mi>/</mi><msub><mi>E</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\varepsilon_{p0} = \sigma_{p0}/E_p</annotation></semantics></math>
+des Spannstahls; die Fläche
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>p</mi></msub><annotation encoding="application/x-tex">A_p</annotation></semantics></math>
+gehört unabhängig davon zum Querschnitt. Beim Biegestab d2beam steckt
+jedes Spannglied mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>p</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">(n_p - 1)\,A_p</annotation></semantics></math>
+in den ideellen Werten</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mi>A</mi><mo>+</mo><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>s</mi></msub><mo>+</mo><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>p</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>p</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+A_i = A + \sum (n - 1)\,A_s + \sum (n_p - 1)\,A_p ,
+</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mi>I</mi><mo>+</mo><mi>A</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>s</mi><mi>o</mi></mrow></msub><mo>−</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><mo>−</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>p</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>p</mi></msub><mo>⋅</mo><mover><msup><mi>e</mi><mn>2</mn></msup><mo accent="true">¯</mo></mover><mo>,</mo></mrow><annotation encoding="application/x-tex">
+I_i = I + A\,(z_{so} - \bar z_i)^2 + \sum (n - 1)\,A_s\,(\bar z_s - \bar z_i)^2 + \sum (n_p - 1)\,A_p\cdot
+\overline{e^2} ,
+</annotation></semantics></math></p>
+<p>die Summen über alle Bewehrungslagen bzw. alle Spannglieder im
+Teilelement,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><msub><mi>E</mi><mi>s</mi></msub><mi>/</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">n = E_s/E</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>p</mi></msub><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><mi>/</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">n_p = E_p/E</annotation></semantics></math>.
+Beim Schichtenstab ist jedes Spannglied eine Stahllage der
+Schichten.</p>
+<p><strong>Warum.</strong> Kombinationen werden aus den Lastfällen
+linear überlagert,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐮</mi><mi>K</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>γ</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mi>j</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathbf{u}_K = \sum_j \gamma_j\,\mathbf{u}_j ,
+</annotation></semantics></math></p>
+<p>mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐮</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_j</annotation></semantics></math>
+den Verformungen des Lastfalls
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\gamma_j</annotation></semantics></math>
+seinem Faktor in der Kombination. Das stimmt nur, wenn alle Lastfälle
+mit derselben Steifigkeitsmatrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐊</mi><annotation encoding="application/x-tex">\mathbf{K}</annotation></semantics></math>
+gerechnet werden. Käme ein Spannglied nur in dem Lastfall in den
+Querschnitt, in dem es vorgespannt wird, hätte jeder Lastfall sein
+eigenes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>i</mi></msub><annotation encoding="application/x-tex">I_i</annotation></semantics></math>,
+und die Kombination wäre nicht mehr die Summe der Lastfälle. Auch im
+Bauteil liegen beide Spannglieder im Beton, auch wenn nur eines gespannt
+ist.</p>
+<p><strong>Folge.</strong> Ein Spannglied ohne Vorspannung im Lastfall
+wirkt wie Betonstahl:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>⋅</mo><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0}\cdot a = 0</annotation></semantics></math>,
+aber es dehnt sich im Verbund mit und bekommt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>n</mi><mi>p</mi></msub><mo>⋅</mo><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>p</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>N</mi><mo>−</mo><msub><mi>N</mi><mi>V</mi></msub></mrow><msub><mi>A</mi><mi>i</mi></msub></mfrac><mo>+</mo><mfrac><mrow><mi>M</mi><mo>−</mo><msub><mi>M</mi><mi>V</mi></msub></mrow><msub><mi>I</mi><mi>i</mi></msub></mfrac><mspace width="0.167em"></mspace><mi>e</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\sigma_p = \Delta\sigma_p = n_p\cdot\sigma_c(e_p), \qquad
+\sigma_c(e) = \frac{N - N_V}{A_i} + \frac{M - M_V}{I_i}\,e ,
+</annotation></semantics></math></p>
+<p>mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>V</mi></msub><annotation encoding="application/x-tex">N_V</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>V</mi></msub><annotation encoding="application/x-tex">M_V</annotation></semantics></math>
+nur aus den Spanngliedern, die im Lastfall vorgespannt sind, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>p</mi></msub><annotation encoding="application/x-tex">e_p</annotation></semantics></math>
+dem Abstand des Spannglieds von der ideellen Schwerachse (nach unten
+positiv). Die Tabelle „Spannglieder“ und die Grafik „Spannglieder σ_p“
+zeigen trotzdem nur die Spannglieder, die im gewählten Lastfall bzw. in
+der gewählten Kombination vorgespannt sind
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>⋅</mo><mi>a</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0}\cdot a \neq 0</annotation></semantics></math>
+an mindestens einer Stelle); die übrigen wirken in der Rechnung mit,
+werden aber nicht ausgegeben. Jedes Spannglied hat in der Grafik in
+allen Lastfällen dieselbe Farbe.</p>
+<p><strong>Beispiel.</strong> Zweifeldträger mit zwei Spanngliedern SG 1
+und SG 2 über beide Felder, Lastfall 1 spannt SG 1 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 100</annotation></semantics></math>
+N/mm², Lastfall 2 spannt SG 2 mit 300 N/mm². In Lastfall 1 rechnen beide
+Spannglieder in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>i</mi></msub><annotation encoding="application/x-tex">I_i</annotation></semantics></math>
+mit, ausgegeben wird nur SG 1; in Lastfall 2 nur SG 2. Eine Kombination
+mit beiden Lastfällen zeigt beide. Soll ein Spannglied erst später zum
+Querschnitt gehören (eingebaut in einer späteren Bauphase), geht das
+noch nicht.</p>
+<h2 data-number="20.15" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.15</span> Bettung, Kriechen und
 Grenzen</h2>
 <p><strong>Bettung und Schubbettung.</strong> Die Matrix der elastischen
 Bettung und der Schubbettung (Kapitel 10) läuft beim Schichtenstab über

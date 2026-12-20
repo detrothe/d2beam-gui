@@ -7,6 +7,7 @@ import { element as stab, node, nelem, nnodes, nelem_Balken, nnodalMass, nodalma
 import { System } from "./globals";
 
 import { nQuerschnittSets, querschnittset } from "./querschnitte"
+import { schicht_qs_mit_ideell, schicht_qs_zeilen, SCHICHT_QS_HINWEIS } from "./schicht_qs_werte"
 import { federkennlinien, einheit_federsteifigkeit, einheit_federkraft, fy_minus, kennlinie_typ_text, hat_interaktion, interaktion_text, polygon_text, TFederkennlinie } from "./federkennlinien";
 
 import { testNumber, myFormat, write } from "./utility";
@@ -173,6 +174,15 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         tag.innerHTML = "<b>" + msg('Querschnitte') + "</b>";
         newDiv?.appendChild(tag);
 
+        // Schichtenquerschnitte: Werte im Ursprung, mit Bewehrung ideell (schicht_qs_werte.ts)
+        const schicht_zeilen = schicht_qs_zeilen();
+        const mit_ideell = schicht_qs_mit_ideell(schicht_zeilen);
+        if (mit_ideell) {
+            // zwei Spalten A_i, I_yi vor dem E-Modul
+            kopf.splice(4, 0, "A<sub>i</sub> <br> [cm<sup>2</sup>]", "I<sub>yi</sub> <br> [cm<sup>4</sup>]");
+            kopf_text.splice(4, 0, msg("ideelle Querschnittsfläche"), msg("ideelles Trägheitsmoment"));
+        }
+
         const table = document.createElement("TABLE") as HTMLTableElement; //TABLE??
         table.setAttribute("id", "id_table_ein_querschnitte");
         table.setAttribute("class", "output_table_ein");
@@ -183,7 +193,7 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         const thead = table.createTHead();
         const row = thead.insertRow();
 
-        for (let i = 0; i < 9; i++) {
+        for (let i = 0; i < kopf.length; i++) {
             // @ts-ignore
             let th0 = table.tHead.appendChild(document.createElement("th"));
             th0.innerHTML = kopf[i];
@@ -243,6 +253,54 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
                 newCell.appendChild(newText);
                 newCell.setAttribute("class", "table_cell_right");
             }
+            if (mit_ideell) {
+                // keine ideellen Werte
+                for (let ispalte = 4; ispalte <= 5; ispalte++) {
+                    newCell = newRow.insertCell(ispalte);
+                    newCell.appendChild(document.createTextNode("-"));
+                    newCell.setAttribute("class", "table_cell_right");
+                }
+            }
+        }
+
+        for (let j = 0; j < schicht_zeilen.length; j++) {
+            const z = schicht_zeilen[j];
+            const werte = [
+                String(nQuerschnittSets + j + 1),
+                z.name,
+                myFormat(z.A, 1, 2),
+                myFormat(z.I, 1, 1),
+            ];
+            if (mit_ideell) {
+                if (z.Ai !== undefined && z.Ii !== undefined) {
+                    werte.push(myFormat(z.Ai, 1, 2));
+                    werte.push(myFormat(z.Ii, 1, 1));
+                } else {
+                    werte.push("-");
+                    werte.push("-");
+                }
+            }
+            werte.push(myFormat(z.E, 1, 1));
+            werte.push("-");
+            werte.push("-");
+            werte.push(myFormat(z.alphaT, 1, 2, 1));
+            werte.push(myFormat(z.wichte, 1, 2));
+            const newRow = table.insertRow(-1);
+            for (let ispalte = 0; ispalte < werte.length; ispalte++) {
+                const newCell = newRow.insertCell(ispalte);
+                newCell.appendChild(document.createTextNode(werte[ispalte]));
+                if (ispalte === 0) {
+                    newCell.setAttribute("class", "table_ein_cell_center");
+                } else {
+                    newCell.setAttribute("class", "table_cell_right");
+                    newCell.style.minWidth = "4rem";
+                }
+            }
+        }
+        if (schicht_zeilen.length > 0) {
+            const hinweis = document.createElement("p");
+            hinweis.textContent = SCHICHT_QS_HINWEIS();
+            newDiv?.appendChild(hinweis);
         }
     }
 

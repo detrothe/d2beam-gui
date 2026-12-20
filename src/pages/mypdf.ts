@@ -46,6 +46,7 @@ import {
 } from "./rechnen_zustand";
 
 import { nQuerschnittSets, querschnittset } from "./querschnitte.js"
+import { schicht_qs_mit_ideell, schicht_qs_zeilen, SCHICHT_QS_HINWEIS } from "./schicht_qs_werte"
 
 import { myFormat } from "./utility";
 import { federkennlinien, einheit_federsteifigkeit, einheit_federkraft, fy_minus, kennlinie_typ_text, hat_interaktion, interaktion_text, polygon_text } from "./federkennlinien";
@@ -434,36 +435,51 @@ export async function my_jspdf() {
 
     {
       const nzeilen = nQuerschnittSets; // Querschnitte
+      const schicht_zeilen = schicht_qs_zeilen(); // Schichtenquerschnitte, Werte im Ursprung
+      const mit_ideell = schicht_qs_mit_ideell(schicht_zeilen); // dann zwei Spalten A_i, I_yi vor dem E-Modul
+      // Spaltennummern ab dem E-Modul
+      let sp = 4;
+      if (mit_ideell) sp = 6;
 
-      yy = testSeite(yy, fs1, 1, 4 + nzeilen);
+      yy = testSeite(yy, fs1, 1, 4 + nzeilen + schicht_zeilen.length);
       doc.text(msg('Querschnitte'), links, yy);
 
       doc.setFontSize(fs);
       doc.setFont("freesans_bold");
       yy = neueZeile(yy, fs, 2);
 
-      let el_table_nodes = new pdf_table(doc, links, [5, 30, 20, 25, 20, 15, 15, 20, 20]);
+      let breiten = [5, 30, 20, 25, 20, 15, 15, 20, 20];
+      if (mit_ideell) breiten = [5, 30, 17, 20, 17, 20, 17, 10, 10, 13, 13];
+      let el_table_nodes = new pdf_table(doc, links, breiten);
 
       el_table_nodes.htmlText("", 0, "left", yy);
       el_table_nodes.htmlText("", 1, "center", yy);
       el_table_nodes.htmlText("A", 2, "center", yy);
       el_table_nodes.htmlText("I<sub>y</sub>", 3, "center", yy);
-      el_table_nodes.htmlText(msg('E-Modul'), 4, "center", yy);
-      el_table_nodes.htmlText("ν", 5, "center", yy);
-      el_table_nodes.htmlText("κ<sub>τ</sub>", 6, "center", yy);
-      el_table_nodes.htmlText("α<sub>T</sub>", 7, "center", yy);
-      el_table_nodes.htmlText(msg('Wichte'), 8, "center", yy);
+      if (mit_ideell) {
+        el_table_nodes.htmlText("A<sub>i</sub>", 4, "center", yy);
+        el_table_nodes.htmlText("I<sub>yi</sub>", 5, "center", yy);
+      }
+      el_table_nodes.htmlText(msg('E-Modul'), sp, "center", yy);
+      el_table_nodes.htmlText("ν", sp + 1, "center", yy);
+      el_table_nodes.htmlText("κ<sub>τ</sub>", sp + 2, "center", yy);
+      el_table_nodes.htmlText("α<sub>T</sub>", sp + 3, "center", yy);
+      el_table_nodes.htmlText(msg('Wichte'), sp + 4, "center", yy);
       yy = neueZeile(yy, fs, 1);
 
       el_table_nodes.htmlText("No", 0, "left", yy);
       el_table_nodes.htmlText("Name", 1, "center", yy);
       el_table_nodes.htmlText("[cm<sup>2</sup>]", 2, "center", yy);
       el_table_nodes.htmlText("[cm<sup>4</sup>]", 3, "center", yy);
-      el_table_nodes.htmlText("[N/mm<sup>2</sup>]", 4, "center", yy);
-      el_table_nodes.htmlText("-", 5, "center", yy);
-      el_table_nodes.htmlText("-", 6, "center", yy);
-      el_table_nodes.htmlText("[1/K]", 7, "center", yy);
-      el_table_nodes.htmlText("[kN/m<sup>3</sup>]", 8, "center", yy);
+      if (mit_ideell) {
+        el_table_nodes.htmlText("[cm<sup>2</sup>]", 4, "center", yy);
+        el_table_nodes.htmlText("[cm<sup>4</sup>]", 5, "center", yy);
+      }
+      el_table_nodes.htmlText("[N/mm<sup>2</sup>]", sp, "center", yy);
+      el_table_nodes.htmlText("-", sp + 1, "center", yy);
+      el_table_nodes.htmlText("-", sp + 2, "center", yy);
+      el_table_nodes.htmlText("[1/K]", sp + 3, "center", yy);
+      el_table_nodes.htmlText("[kN/m<sup>3</sup>]", sp + 4, "center", yy);
 
       doc.setFontSize(fs);
       doc.setFont("freesans_normal");
@@ -479,22 +495,59 @@ export async function my_jspdf() {
         str = myFormat(querschnittset[i].Iy, 1, 1);
         el_table_nodes.htmlText(str, 3, "right", yy, 5);
 
+        if (mit_ideell) {
+          el_table_nodes.htmlText("-", 4, "right", yy, 5);
+          el_table_nodes.htmlText("-", 5, "right", yy, 5);
+        }
+
         str = myFormat(querschnittset[i].emodul, 1, 1);
-        el_table_nodes.htmlText(str, 4, "right", yy, 2);
+        el_table_nodes.htmlText(str, sp, "right", yy, 2);
 
         str = myFormat(querschnittset[i].querdehnzahl, 1, 2);
-        el_table_nodes.htmlText(str, 5, "right", yy, 5);
+        el_table_nodes.htmlText(str, sp + 1, "right", yy, 5);
 
         str = myFormat(querschnittset[i].schubfaktor, 0, 3);
-        el_table_nodes.htmlText(str, 6, "right", yy, 5);
+        el_table_nodes.htmlText(str, sp + 2, "right", yy, 5);
 
         str = myFormat(querschnittset[i].alphaT, 1, 6, 1);
-        el_table_nodes.htmlText(str, 7, "right", yy, 5);
+        el_table_nodes.htmlText(str, sp + 3, "right", yy, 5);
 
         str = myFormat(querschnittset[i].wichte, 1, 2);
-        el_table_nodes.htmlText(str, 8, "right", yy, 5);
+        el_table_nodes.htmlText(str, sp + 4, "right", yy, 5);
 
         yy = neueZeile(yy, fs1, 1);
+      }
+
+      for (let j = 0; j < schicht_zeilen.length; j++) {
+        const z = schicht_zeilen[j];
+        el_table_nodes.htmlText(String(nzeilen + j + 1), 0, "center", yy);
+        el_table_nodes.htmlText(z.name, 1, "center", yy);
+        el_table_nodes.htmlText(myFormat(z.A, 1, 2), 2, "right", yy, 5);
+        el_table_nodes.htmlText(myFormat(z.I, 1, 1), 3, "right", yy, 5);
+        if (mit_ideell) {
+          if (z.Ai !== undefined && z.Ii !== undefined) {
+            el_table_nodes.htmlText(myFormat(z.Ai, 1, 2), 4, "right", yy, 5);
+            el_table_nodes.htmlText(myFormat(z.Ii, 1, 1), 5, "right", yy, 5);
+          } else {
+            el_table_nodes.htmlText("-", 4, "right", yy, 5);
+            el_table_nodes.htmlText("-", 5, "right", yy, 5);
+          }
+        }
+        el_table_nodes.htmlText(myFormat(z.E, 1, 1), sp, "right", yy, 2);
+        el_table_nodes.htmlText("-", sp + 1, "right", yy, 5);
+        el_table_nodes.htmlText("-", sp + 2, "right", yy, 5);
+        el_table_nodes.htmlText(myFormat(z.alphaT, 1, 6, 1), sp + 3, "right", yy, 5);
+        el_table_nodes.htmlText(myFormat(z.wichte, 1, 2), sp + 4, "right", yy, 5);
+        yy = neueZeile(yy, fs1, 1);
+      }
+      if (schicht_zeilen.length > 0) {
+        doc.setFontSize(fs - 1);
+        for (const zeile of doc.splitTextToSize(SCHICHT_QS_HINWEIS(), 180) as string[]) {
+          yy = testSeite(yy, fs, 1, 1);
+          doc.text(zeile, links, yy);
+          yy = neueZeile(yy, fs, 1);
+        }
+        doc.setFontSize(fs);
       }
     }
 

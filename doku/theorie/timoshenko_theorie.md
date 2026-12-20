@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 19.12.2026"
+date: "Stand 20.12.2026"
 lang: de
 ---
 
@@ -4370,6 +4370,55 @@ beiden Linien ist $\Delta\sigma_p = \sigma_p - \sigma_{p0}\cdot a$ aus dem Verbu
 Spannglieds ist mit $P = \sigma_p\cdot A_p$ beschriftet, mit der Maus erscheinen $\sigma_p$ und $P$ an jeder Stelle.
 Im Beispiel steigt $\sigma_p$ auf den ersten 2 m linear von 0 auf 931,47 N/mm², bei $s = 1$ m zeigt die Maus
 $\sigma_p = 465{,}7$ N/mm², $P = 465{,}7$ kN. Für „alle Kombinationen“ (Umhüllende) zeichnet die Grafik nichts.
+
+## Mehrere Spannglieder und Lastfälle
+
+Ein Spannglied ist **immer im Querschnitt vorhanden**, in jedem Lastfall und in jeder Kombination, auch wenn seine
+Vorspannung einem anderen Lastfall zugeordnet ist oder es gar nicht vorgespannt wird. Die Elementlast Vorspannung
+bringt nur die Vordehnung $\varepsilon_{p0} = \sigma_{p0}/E_p$ des Spannstahls; die Fläche $A_p$ gehört unabhängig
+davon zum Querschnitt. Beim Biegestab d2beam steckt jedes Spannglied mit $(n_p - 1)\,A_p$ in den ideellen Werten
+
+$$
+A_i = A + \sum (n - 1)\,A_s + \sum (n_p - 1)\,A_p ,
+$$
+$$
+I_i = I + A\,(z_{so} - \bar z_i)^2 + \sum (n - 1)\,A_s\,(\bar z_s - \bar z_i)^2 + \sum (n_p - 1)\,A_p\cdot
+\overline{e^2} ,
+$$
+
+die Summen über alle Bewehrungslagen bzw. alle Spannglieder im Teilelement, $n = E_s/E$, $n_p = E_p/E$. Beim
+Schichtenstab ist jedes Spannglied eine Stahllage der Schichten.
+
+**Warum.** Kombinationen werden aus den Lastfällen linear überlagert,
+
+$$
+\mathbf{u}_K = \sum_j \gamma_j\,\mathbf{u}_j ,
+$$
+
+mit $\mathbf{u}_j$ den Verformungen des Lastfalls $j$ und $\gamma_j$ seinem Faktor in der Kombination. Das stimmt nur,
+wenn alle Lastfälle mit derselben Steifigkeitsmatrix $\mathbf{K}$ gerechnet werden. Käme ein Spannglied nur in dem
+Lastfall in den Querschnitt, in dem es vorgespannt wird, hätte jeder Lastfall sein eigenes $A_i$ und $I_i$, und die
+Kombination wäre nicht mehr die Summe der Lastfälle. Auch im Bauteil liegen beide Spannglieder im Beton, auch wenn nur
+eines gespannt ist.
+
+**Folge.** Ein Spannglied ohne Vorspannung im Lastfall wirkt wie Betonstahl: $\sigma_{p0}\cdot a = 0$, aber es dehnt
+sich im Verbund mit und bekommt
+
+$$
+\sigma_p = \Delta\sigma_p = n_p\cdot\sigma_c(e_p), \qquad
+\sigma_c(e) = \frac{N - N_V}{A_i} + \frac{M - M_V}{I_i}\,e ,
+$$
+
+mit $N_V$, $M_V$ nur aus den Spanngliedern, die im Lastfall vorgespannt sind, und $e_p$ dem Abstand des Spannglieds von
+der ideellen Schwerachse (nach unten positiv). Die Tabelle „Spannglieder“ und die Grafik „Spannglieder σ_p“ zeigen
+trotzdem nur die Spannglieder, die im gewählten Lastfall bzw. in der gewählten Kombination vorgespannt sind
+($\sigma_{p0}\cdot a \neq 0$ an mindestens einer Stelle); die übrigen wirken in der Rechnung mit, werden aber nicht
+ausgegeben. Jedes Spannglied hat in der Grafik in allen Lastfällen dieselbe Farbe.
+
+**Beispiel.** Zweifeldträger mit zwei Spanngliedern SG 1 und SG 2 über beide Felder, Lastfall 1 spannt SG 1 mit
+$\sigma_{p0} = 100$ N/mm², Lastfall 2 spannt SG 2 mit 300 N/mm². In Lastfall 1 rechnen beide Spannglieder in $A_i$ und
+$I_i$ mit, ausgegeben wird nur SG 1; in Lastfall 2 nur SG 2. Eine Kombination mit beiden Lastfällen zeigt beide.
+Soll ein Spannglied erst später zum Querschnitt gehören (eingebaut in einer späteren Bauphase), geht das noch nicht.
 
 ## Bettung, Kriechen und Grenzen
 
