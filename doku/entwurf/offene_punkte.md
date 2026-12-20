@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 19. Dezember 2026, V3.7.51 (Branch `federgelenke`, gepusht bis 6fdf66c). Zusammengestellt aus den Entwürfen
+Stand 20. Dezember 2026, V3.9.0 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -24,8 +24,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 19.12.2026, nicht bestätigt):** ganzes `dist/` von V3.7.39 (federgelenke 6fdf66c,
-  mit Tutorial Vorspannung und neuem Handbuch) auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
+- **Hochladen ausstehend (Stand 20.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.0 (federgelenke, mit Tutorial
+  Vorspannung, neuem Handbuch und der Code-Aufräumung V3.7.52–V3.9.0) auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). Hinweis: dist/
   aus dem Branch enthält Funktionen, die in main noch nicht sind.
 - **Vorschläge für den nächsten Schritt:**
@@ -33,6 +33,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   2. Vorspannung Stufe P2: nachträglicher Verbund mit Reibungsverlusten (`vorspannung_entwurf.md`).
   3. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
   4. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
+  5. Auskommentierten alten Code in weiteren großen Dateien löschen (wie rechnen.ts in V3.9.0), siehe Abschnitt 8.
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
 
@@ -232,7 +233,8 @@ Offen und erledigt (chronologisch):
 
 ## 5. Bekannte Schwachstellen (notiert, nicht behoben)
 
-- Lasten auf ausgefallenen Stäben fehlen bei nichtlinearer Rechnung (rechnen.ts, ca. Zeile 4286).
+- Lasten auf ausgefallenen Stäben fehlen bei nichtlinearer Rechnung (rechnen.ts; die frühere Zeilenangabe stimmt seit
+  dem Aufräumen in V3.9.0 nicht mehr, Stelle neu suchen).
 - Bauzustände: Eine vorgegebene Knotenverformung am Ende eines Stabs, dessen Gelenk geschlossen wird, geht nicht in
   s_ref ein.
 
@@ -248,7 +250,30 @@ Offen und erledigt (chronologisch):
 - Weitere Elemente mit höherwertigen Ansätzen (innere Knoten).
 - Erdbebennachweis nach EC 8 weiter ausbauen (Nachweise, Duktilität, Kapazitätsbemessung).
 
+## 8. Code-Struktur (Refaktorierung V3.7.52–V3.9.0)
+
+Regeln für Stil, Prüfungen und Modulaufbau stehen in `CLAUDE.md` im Projektordner (seit V3.8.12).
+
+- Erledigt: Zustand aus rechnen.ts in `rechnen_typen/_zustand/_optionen/_system/_ergebnisse.ts` (V3.8.0–V3.8.4),
+  aus cad.ts in `cad_zustand.ts` (V3.8.6); Weiterleitungen `cad_aufrufe.ts` (V3.8.7); `cad_modus.ts` und
+  `cad_hilfe.ts` (V3.8.8); `cad_draw_pfeile.ts` (V3.8.10); `cad_lastfaelle.ts` (V3.8.11); Rückrufe per Hook statt
+  Wechselimport; Hooks im klassischen Stil (V3.8.12). Ergebnis: keine direkten Wechselimporte mehr, das
+  Laufzeit-Zyklenknäuel schrumpfte von 46 auf 24 Module.
+- V3.9.0: rund 1200 Zeilen auskommentierter alter Code in rechnen.ts gelöscht (6778 → 5588 Zeilen), erklärende
+  Kommentare bleiben. Skript `vorlagen/abhaengigkeiten/skripte/kommentare_loeschen.py` (nur lokal; Ergebnis immer
+  von Hand durchsehen).
+- Offen: der 24er-Kern der Oberfläche (index, haupt, haupt_2, haupt3, dr-haupt, dateien, cad, cad_buttons,
+  cad_select, rechnen, mypdf, Drawer/Dialoge) hängt über Event-Handler gegenseitig zusammen; nur mit größerem Umbau
+  zu lösen, vorerst nicht geplant.
+- Offen: auskommentierten Code auch in anderen großen Dateien entfernen (z. B. grafik.ts, cad.ts, cad_buttons.ts,
+  dateien.ts).
+- Werkzeuge (nur lokal): dependency-cruiser mit typescript@5 im Scratchpad, Skripte und Graphen in
+  `vorlagen/abhaengigkeiten/`.
+
 ## Erledigt (zur Einordnung)
+
+- Code-Struktur: keine Wechselimporte mehr, Zustandsmodule, Hooks, auskommentierter Code in rechnen.ts entfernt
+  (V3.7.52–V3.9.0, siehe Abschnitt 8).
 
 - Stufe 7 Lastfall-Kategorien und Massen aus Lasten (V3.6.0–V3.6.6).
 - Antwortspektrum EC 8 und Berechnungsart „statisch + Erdbeben“ (V3.6.7–V3.7.7), Beispiel mit Bauablauf und ±E (V3.7.8), Eigenwerte am Endsystem des Bauablaufs (V3.7.9), Grundzustand ± E mit Bauablauf (V3.7.10), Verschiebungen, θ, EN 4.3.4, Vertikale (V3.7.13–3.7.18), Grundzustand Th. II. O./nichtlinear, Kurzdoku, Tutorial (V3.7.23).

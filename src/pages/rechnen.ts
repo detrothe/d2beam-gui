@@ -20,7 +20,6 @@ import { cad_boxen_system } from "./cad_boxen";
 import { ModalNJ, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
 import { msg, str } from '@lit/localize';
 
-//import { app, nlastfaelle_init} from "./haupt"
 import { TFVector, TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
 
 import { berechnungErfolgreich, berechnungErforderlich, berechnung_erfolgreich, System, set_System, STABWERK, FACHWERK } from './globals'
@@ -45,7 +44,6 @@ import {
 } from './rechnen_system'
 
 import { testNumber, myFormat, write } from './utility'
-//import {Module} from '../../d2beam_wasm.js'
 // @ts-ignore
 import { drButtonPM } from "../components/dr-button-pm";
 
@@ -80,10 +78,7 @@ import { drDialogKnotenmasse } from "../components/dr-dialog_knotenmasse";
 import { drDialogStabEigenschaften } from "../components/dr-dialog_stab_eigenschaften";
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten";
 
-// import { read_daten } from "./dateien"
-
 let fatal_error = false;
-
 
 export let n_iterationen = 5;
 export let epsDisp_tol = 1.e-5
@@ -103,7 +98,6 @@ export let lastfall_bezeichnung = [] as string[]
 export let maxU_schief = 0.03
 export let maxU_dir = 1
 
-
 export let ndivsl = 3;
 export let art = 1;
 export let intArt = 2;
@@ -119,25 +113,17 @@ let zv_kette_nl = false              // Ausgangszustand aus nonlinear() (Kette �
 let zv_lager_weg = new Set<number>()
 let nl_ausgang_text = ''           // Ergebnis von nonlinear(…, nur_komb): '' = in Ordnung, sonst Grund         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
 
-
 export let stm = [] as number[][];
 export let U_ = [] as number[];
 export let R_ = [] as number[];
 
-
 export let print_mass = [] as number[][];
-
 
 export let eig_solver = 1;
 export let equation_solver = 3;  // 0 = cholesky Fortran, 1 = gauss, 3 = cholesky javascript
 export let niter_neigv = 500;
 
-
 // @ts-ignore
-//var cmult = Module.cwrap("cmult", null, null);
-//console.log("CMULT-------------", cmult)
-//let c_d2beam1 = Module.cwrap("c_d2beam1", null, ["number", "number", "number", "number", "number", "number", "number", "number", "number"]);
-//let c_d2beam2 = Module.cwrap("c_d2beam2", null, ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
 
 let c_simvektoriteration: any
 let c_gsl_eigenwert: any
@@ -146,22 +132,17 @@ let c_cholesky_2: any
 let c_speed: any
 let arpack_iteration: any
 
-
-//let result = Module.onRuntimeInitialized = () => {
 c_simvektoriteration = Module.cwrap("c_simvektoriteration", "number", ["number", "number", "number", "number", "number", "number", "number"]);
 c_gsl_eigenwert = Module.cwrap("gsl_eigenwert", "number", ["number", "number", "number"]);
 c_cholesky_decomp = Module.cwrap("c_cholesky_decomp", "number", ["number", "number", "number"]);
 c_cholesky_2 = Module.cwrap("c_cholesky_2", "number", ["number", "number", "number"]);
 
 arpack_iteration = Module.cwrap("c_arpack_iteration", "number", ["number", "number", "number", "number", "number", "number", "number"]);
-//}
-//write("c_cholesky_decomp= " + c_cholesky_decomp)
 
 c_speed = Module.cwrap("c_speed");
 
 const bytes_8 = 8;
 const bytes_4 = 4;
-
 
 //__________________________________________________________________________________________________
 
@@ -184,7 +165,6 @@ class TSpring {
     getKphi() { return this.kphi }
 
 }
-
 
 //---------------------------------------------------------------------------------------------------------------
 export function setSystem(system: number) {
@@ -219,7 +199,6 @@ export function setSystem(system: number) {
         els.set_system(system);
 
         let ele2 = shadow.getElementById('id_dialog_elementlast') as drDialogElementlasten;
-        //console.log("drDialogElementlasten", ele2)
         ele2.set_system(system);
     }
 }
@@ -287,7 +266,6 @@ export function showColumnsForStabwerk() {
     }
 }
 
-
 //---------------------------------------------------------------------------------------------------------------
 // Ergebnis von rechnen(1):
 //   'ok'              Berechnung erfolgreich
@@ -335,55 +313,18 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         fatal_error = false;
         set_dyn_el_aus([]);
 
-        // let el = shadow.getElementById('id_button_nnodes') as any;
-        // nnodes = Number(el.nel);
-
-        // el = shadow.getElementById('id_button_nelem') as any;
-        // nelem = Number(el.nel);
-        // nelem_Balken = nelem;
-
-        // el = shadow.getElementById('id_button_nkoppelfedern') as any;
-        // nelem_koppelfedern = Number(el.nel);
-
-        // el = shadow.getElementById('id_button_nnodalloads') as any;
-        // nloads = Number(el.nel);
-
-        // el = shadow.getElementById('id_button_nstabvorverformungen') as any;
-        // nstabvorverfomungen = Number(el.nel);
-
-        // el = shadow.getElementById('id_button_nnodedisps') as any;
-        // nNodeDisps = Number(el.nel);
-
-        // let el = shadow.getElementById('id_button_nlastfaelle') as any;
-        // nlastfaelle = Number(el.nel);
-
-
         let el = shadow.getElementById('id_button_nkombinationen') as any;
         // Bauablauf (Stufe 6c): Phasen B1 … Bn stehen in der Rechnung vor den Kombinationen (Rechenliste)
         const nkomb_tabelle = Number(el.nel);
         const nbau = bau_modus === 0 ? 0 : Number((shadow.getElementById('id_button_nbauphasen') as any)?.nel ?? 0) || 0;   // Bauzustände „nein“: Bauablauf nicht rechnen
         rechenliste_aufbauen(nbau, nkomb_tabelle);
         set_nkombinationen(nbau + nkomb_tabelle);
-        /*
-            el = shadow.getElementById('id_ndivsl') as HTMLInputElement;
-            ndivsl = Number(el.value);
-
-            el = shadow.getElementById('id_intart') as HTMLSelectElement;
-            intArt = Number(el.value);
-
-            el = shadow.getElementById('id_art') as HTMLSelectElement;
-            art = Number(el.value);
-        */
 
         el = shadow.getElementById('id_THIIO') as HTMLSelectElement;
         set_THIIO_flag(Number(el.value));
 
         el = shadow.getElementById('id_matprop') as HTMLSelectElement;
         set_matprop_flag(Number(el.value));
-
-        // el = shadow.getElementById('id_maxu_node_ID') as HTMLInputElement;
-        //console.log("id_maxu_node_ID|",el.value,'|')
-        // maxU_node = Number(el.value);
 
         el = shadow.getElementById('id_maxu_dir') as HTMLSelectElement;
         maxU_dir = Number(el.value);
@@ -449,7 +390,6 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         if (stadyn !== 1 && matprop_flag === 0 && (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen))) { set_matprop_flag(1); bauphasen_erzwungen = true }
         console.log("== stadyn =", stadyn)
 
-
         el = shadow.getElementById('id_button_nnodalmass') as any;
         set_nnodalMass(Number(el.nel));
 
@@ -458,7 +398,6 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
 
         el = shadow.getElementById('id_iter_neigv') as any;
         niter_neigv = Number(el.value);
-
 
         el = shadow.getElementById('id_minMass') as HTMLInputElement;
         min_mass = Number(el.value) / 1000.;  // von kg zu Tonnen
@@ -477,24 +416,9 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
 
         console.log("n Lastfaelle", nlastfaelle)
 
-        // return;
-
-        // read_nodes();
-        // read_elements();
         read_kombinationen();
 
         init_maxValues_eload();
-
-        // read_nodal_loads();
-
-        // TO DO
-
-        // let status = 0;
-        // if ((status = read_element_loads()) < 0) {
-        //     if (status === -1) write('\nEingabefehler , ein Element hat keinen Querschnitt')
-        // }
-        // read_stabvorverformungen();
-        // if (stadyn === 1) read_nodal_mass();
 
         if (flag === 1) {
 
@@ -521,8 +445,6 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
                 status = status.finally(() => { (globalThis as any).__d2beam_rechnet = false })
                 if (stadyn === 0) reset_dyn_eigenformen();
                 show_controller_results(true);
-                // if (THIIO_flag === 0) show_controller_THIIO(false);
-                // else show_controller_THIIO(true);
                 if (nelem_Balken_Bettung > 0) show_controller_bettung(true); else show_controller_bettung(false);
             }
         } else { // Eingabe überprüfen
@@ -555,8 +477,6 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
             init_two();
 
             show_controller_pruefen(true);
-            // show_controller_THIIO(false);
-            // show_controller_results(false);
             show_controller_bettung(false);
 
             drawsystem();
@@ -568,11 +488,9 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
     return status;
 }
 
-
 //---------------------------------------------------------------------------------------------------------------
 function check_input() {
     //---------------------------------------------------------------------------------------------------------------
-
 
     let fehler = get_anzahl_fehler_cad();   // bereits von cad_rechnen gemeldete Fehler mitzählen
 
@@ -590,11 +508,6 @@ function check_input() {
     if (fehler > 0) write(' ')
     for (let ielem = 0; ielem < nelem_Balken; ielem++) {
         if (element[ielem].qname === "") { write(msg('Dem Element') + " " + (+ielem + 1) + ' ' + msg('ist kein Querschnitt zugeordnet')); fehler++; }
-        // if (element[ielem].nod[0] < 0) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod a) muss größer 0 sein'); fehler++; }
-        // if (element[ielem].nod[1] < 0) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod e) muss größer 0 sein'); fehler++; }
-        // if (element[ielem].nod[0] > (nnodes - 1)) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod a) muss <= Anzahl Knoten sein'); fehler++; }
-        // if (element[ielem].nod[1] > (nnodes - 1)) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod e) muss <= Anzahl Knoten sein'); fehler++; }
-        // if (element[ielem].nod[0] === element[ielem].nod[1]) { write('Element ' + (+ielem + 1) + ': Knoteninzidenzen für (nod a) und (nod e) muessen unterschiedlich sein'); fehler++; }
 
         for (let i = 0; i < 6; i++) {
             if (!(element[ielem].gelenk[i] === 0 || element[ielem].gelenk[i] === 1)) {
@@ -661,179 +574,6 @@ function check_input() {
 
 }
 
-// //---------------------------------------------------------------------------------------------------------------
-// function read_nodes() {
-//     //-----------------------------------------------------------------------------------------------------------
-
-//     let i: number;
-
-//     let el = document.getElementById('id_knoten_tabelle');
-//     //console.log('EL: >>', el);
-//     //console.log('QUERY', el?.shadowRoot?.getElementById('mytable'));
-
-//     let table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-//     //console.log('nZeilen', table.rows.length);
-//     //console.log('nSpalten', table.rows[0].cells.length);
-
-//     node.length = 0
-//     for (i = 0; i < nnodes; i++) {
-//         node.push(new TNode())
-//     }
-
-//     let nRowTab = table.rows.length;
-//     let nColTab = table.rows[0].cells.length;
-//     let wert: any;
-//     let shad = el?.shadowRoot?.getElementById('mytable')
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         let iz = izeile - 1
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-//             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//             wert = child.value;
-//             //console.log('NODE i:1', nnodes, izeile, ispalte, wert);
-//             if (ispalte === 1) node[iz].x = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 2) node[iz].z = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 3) node[iz].L[0] = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 4) node[iz].L[1] = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 5) node[iz].L[2] = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 6) node[iz].phi = Number(testNumber(wert, izeile, ispalte, shad));
-
-//             if (System === FACHWERK) node[iz].L[2] = 1;   // Drehfreiheitsgrad festhalten
-
-//             node[iz].L_org[0] = node[iz].L[0]
-//             node[iz].L_org[1] = node[iz].L[1]
-//             node[iz].L_org[2] = node[iz].L[2]
-//         }
-//     }
-
-
-//     nnodesTotal = nnodes;
-
-//     // definierte Knotenverformungen
-
-//     for (i = 0; i < nNodeDisps; i++) {
-//         nodeDisp0.push(new TNodeDisp)
-//     }
-
-//     el = document.getElementById('id_nnodedisps_tabelle_gui');
-//     table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-//     nRowTab = table.rows.length;
-//     nColTab = table.rows[0].cells.length;
-
-//     shad = el?.shadowRoot?.getElementById('mytable')
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         let iz = izeile - 1
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-//             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//             wert = child.value;
-//             console.log('NODE Knotenverformungen i:1', nnodes, izeile, ispalte, wert, wert.length);
-//             if (ispalte === 1) nodeDisp0[iz].node = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte === 2) nodeDisp0[iz].lf = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 3) {
-//                 if (wert.length === 0) nodeDisp0[iz].dispL[0] = false; else nodeDisp0[iz].dispL[0] = true;     // true=definierte Knotenverformung
-//                 nodeDisp0[iz].dispx0 = Number(testNumber(wert, izeile, ispalte, shad));
-//             }
-//             else if (ispalte === 4) {
-//                 if (wert.length === 0) nodeDisp0[iz].dispL[1] = false; else nodeDisp0[iz].dispL[1] = true;
-//                 nodeDisp0[iz].dispz0 = Number(testNumber(wert, izeile, ispalte, shad));
-//             }
-//             else if (ispalte === 5) {
-//                 if (wert.length === 0) nodeDisp0[iz].dispL[2] = false; else nodeDisp0[iz].dispL[2] = true;
-//                 nodeDisp0[iz].phi0 = Number(testNumber(wert, izeile, ispalte, shad));
-//             }
-
-//         }
-//     }
-
-// }
-
-
-// //---------------------------------------------------------------------------------------------------------------
-// function read_nodal_loads() {
-//     //-----------------------------------------------------------------------------------------------------------
-
-//     let i: number;
-
-//     const el = document.getElementById('id_knotenlasten_tabelle');
-//     //console.log('EL: >>', el);
-//     //console.log('QUERY', el?.shadowRoot?.getElementById('mytable'));
-
-//     const table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-//     //console.log('nZeilen', table.rows.length);
-//     //console.log('nSpalten', table.rows[0].cells.length);
-
-//     load.length = 0
-//     for (i = 0; i < nloads; i++) {
-//         load.push(new TLoads())
-//     }
-
-//     let nRowTab = table.rows.length;
-//     let nColTab = table.rows[0].cells.length;
-//     let wert: any;
-//     const shad = el?.shadowRoot?.getElementById('mytable')
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-//             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//             wert = child.value;
-//             //console.log('NODE i:1', nnodes, izeile, ispalte, wert);
-//             if (ispalte === 1) load[izeile - 1].node = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte === 2) load[izeile - 1].lf = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 3) load[izeile - 1].Px = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 4) load[izeile - 1].Pz = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 5) load[izeile - 1].p[2] = Number(testNumber(wert, izeile, ispalte, shad));
-//         }
-//         if (load[izeile - 1].lf > nlastfaelle) {
-//             fatal_error = true;
-//             write('Knotenlast in Zeile ' + izeile + ': Nummer des Lastfalls muss <= Anzahl Lastfälle sein');
-//             //nlastfaelle = load[izeile - 1].lf
-//         }
-
-//         console.log("R", izeile, load[izeile - 1])
-//     }
-// }
-
-
-// //---------------------------------------------------------------------------------------------------------------
-// function read_nodal_mass() {
-//     //-----------------------------------------------------------------------------------------------------------
-
-//     let i: number;
-
-//     const el = document.getElementById('id_knotenmassen_tabelle');
-//     //console.log('EL: >>', el);
-//     //console.log('QUERY', el?.shadowRoot?.getElementById('mytable'));
-
-//     const table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-//     //console.log('nZeilen', table.rows.length);
-//     //console.log('nSpalten', table.rows[0].cells.length);
-
-//     nodalmass.length = 0
-//     for (i = 0; i < nnodalMass; i++) {
-//         nodalmass.push(new TMass())
-//     }
-
-//     let nRowTab = table.rows.length;
-//     let nColTab = table.rows[0].cells.length;
-//     let wert: any;
-//     const shad = el?.shadowRoot?.getElementById('mytable')
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-//             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//             wert = child.value;
-//             //console.log('NODE i:1', nnodes, izeile, ispalte, wert);
-//             if (ispalte === 1) nodalmass[izeile - 1].node = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte === 2) nodalmass[izeile - 1].mass = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 3) nodalmass[izeile - 1].theta = Number(testNumber(wert, izeile, ispalte, shad));
-//         }
-
-//         //console.log("nodalmass", izeile, nodalmass[izeile - 1])
-//     }
-// }
-
 //---------------------------------------------------------------------------------------------------------------
 function find_maxValues_eloads(ieload: number) {
     //-----------------------------------------------------------------------------------------------------------
@@ -843,13 +583,11 @@ function find_maxValues_eloads(ieload: number) {
     for (let i = 0; i < ieload; i++) {
         let lf = eload[i].lf - 1
         let art = eload[i].art
-        //console.log("art=", art, lf)
         if (art >= 0 && art <= 4) {
             if (Math.abs(eload[i].pL) > maxValue_eload[lf]) maxValue_eload[lf] = Math.abs(eload[i].pL)
             if (Math.abs(eload[i].pR) > maxValue_eload[lf]) maxValue_eload[lf] = Math.abs(eload[i].pR)
         }
     }
-
 
     // jetzt die max. Streckenlasten bei Kombinationen bestimmen
 
@@ -864,7 +602,6 @@ function find_maxValues_eloads(ieload: number) {
                     if (lf === ilastf) {
 
                         let art = eload[i].art
-                        //console.log("art=", art, lf)
                         if (art >= 0 && art <= 4) {
                             if (Math.abs(eload[i].pL * fact) > maxValue_eload_komb[iKomb]) maxValue_eload_komb[iKomb] = Math.abs(eload[i].pL * fact)
                             if (Math.abs(eload[i].pR * fact) > maxValue_eload_komb[iKomb]) maxValue_eload_komb[iKomb] = Math.abs(eload[i].pR * fact)
@@ -890,252 +627,6 @@ export function init_maxValues_eload() {
     find_maxValues_eloads(neloads);
 }
 
-// //---------------------------------------------------------------------------------------------------------------
-// function read_element_loads() {
-//     //-----------------------------------------------------------------------------------------------------------
-
-//     let i: number;
-
-
-//     let el = document.getElementById('id_button_nstreckenlasten') as any;
-//     nstreckenlasten = Number(el.nel);
-
-//     el = document.getElementById('id_button_neinzellasten') as any;
-//     neinzellasten = Number(el.nel);
-
-//     el = document.getElementById('id_button_ntemperaturlasten') as any;
-//     ntemperaturlasten = Number(el.nel);
-
-//     el = document.getElementById('id_button_nvorspannungen') as any;
-//     nvorspannungen = Number(el.nel);
-
-//     el = document.getElementById('id_button_nspannschloesser') as any;
-//     nspannschloesser = Number(el.nel);
-
-//     ntotalEloads = neloads = nstreckenlasten + neinzellasten + ntemperaturlasten + nvorspannungen + nspannschloesser + nelem_Balken
-
-//     console.log("NELOADS", neloads, nstreckenlasten, neinzellasten, ntemperaturlasten, nvorspannungen, nspannschloesser)
-
-//     eload.length = 0
-//     for (i = 0; i < neloads; i++) {
-//         eload.push(new TElLoads())
-//     }
-//     let ieload = 0
-
-//     // Eigengewicht
-
-//     let wichte = 0.0, area = 0.0
-//     for (let ielem = 0; ielem < nelem_Balken; ielem++) {
-//         let index = getMaterialIndex(ielem);
-//         if (index === -1) return index;
-//         if (querschnittset[index].className === 'QuerschnittRechteck') {   //  linear elastisch
-//             wichte = querschnittset[index].wichte
-//             area = querschnittset[index].area
-//         }
-//         eload[ieload].element = ielem
-//         eload[ieload].lf = 1
-//         eload[ieload].art = 1
-//         eload[ieload].pL = wichte * area / 10000.0   // richtige Werte werden in initialisiereElementdaten() gesetzt
-//         eload[ieload].pR = wichte * area / 10000.0
-//         ieload++;
-//     }
-
-//     // Streckenlasten
-
-//     el = document.getElementById('id_streckenlasten_tabelle');
-//     //console.log('EL: >>', el);
-//     //console.log('QUERY', el?.shadowRoot?.getElementById('mytable'));
-
-//     let table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-//     //console.log('nZeilen', table.rows.length);
-//     //console.log('nSpalten', table.rows[0].cells.length);
-
-//     let nRowTab = table.rows.length;
-//     let nColTab = table.rows[0].cells.length;
-//     let wert: any;
-//     let shad = el?.shadowRoot?.getElementById('mytable')
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-//             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//             wert = child.value;
-//             //console.log('NODE i:1', nnodes, izeile, ispalte, wert);
-//             if (ispalte === 1) eload[ieload].element = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte === 2) eload[ieload].lf = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 3) eload[ieload].art = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 4) eload[ieload].pL = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 5) eload[ieload].pR = Number(testNumber(wert, izeile, ispalte, shad));
-//         }
-//         if (eload[ieload].lf > nlastfaelle) {
-//             fatal_error = true;
-//             write('Elementstreckenlast in Zeile ' + izeile + ': Nummer des Lastfalls muss <= Anzahl Lastfälle sein');
-//         }
-
-//         console.log("eload", izeile, eload[ieload])
-//         ieload++;
-//     }
-
-//     maxValue_eload = new Array(nlastfaelle).fill(0.0)
-
-//     // jetzt die max. Streckenlasten bei Kombinationen bestimmen
-
-//     if (nkombinationen > 0) maxValue_eload_komb = new Array(nkombinationen).fill(0.0)
-
-//     find_maxValues_eloads(ieload);
-
-//     // Einzellasten
-
-//     el = document.getElementById('id_einzellasten_tabelle');
-
-//     table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-//     nRowTab = table.rows.length;
-//     nColTab = table.rows[0].cells.length;
-//     shad = el?.shadowRoot?.getElementById('mytable')
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-//             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//             wert = child.value;
-//             //console.log('NODE i:1', nnodes, izeile, ispalte, wert);
-//             if (ispalte === 1) {
-//                 eload[ieload].element = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//                 let ele = eload[ieload].element
-//                 if (ele < 0 || ele >= nelem_Balken) {
-//                     fatal_error = true;
-//                     write('Elementeinzellast in Zeile ' + izeile + ': unzulässsige Elementnummer');
-//                 }
-//             }
-//             else if (ispalte === 2) eload[ieload].lf = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 3) {
-//                 eload[ieload].x = Number(testNumber(wert, izeile, ispalte, shad));
-//                 if (!fatal_error) {
-//                     let ele = eload[ieload].element
-//                     if (eload[ieload].x - 0.0001 > element[ele].sl) {
-//                         fatal_error = true;
-//                         write('Elementeinzellast in Zeile ' + izeile + ': Lastangriff x größer Stablänge');
-//                     } else {
-//                         if (eload[ieload].x > element[ele].sl) eload[ieload].x = element[ele].sl  // Rundungsärger eliminieren
-//                     }
-//                 }
-//             }
-//             else if (ispalte === 4) eload[ieload].P = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 5) eload[ieload].M = Number(testNumber(wert, izeile, ispalte, shad));
-//             eload[ieload].art = 6;
-//         }
-//         // if (eload[ieload].lf > nlastfaelle) nlastfaelle = eload[ieload].lf
-//         if (eload[ieload].lf > nlastfaelle) {
-//             fatal_error = true;
-//             write('Elementeinzellast in Zeile ' + izeile + ': Nummer des Lastfalls muss <= Anzahl Lastfälle sein');
-//         }
-
-//         console.log("eload", izeile, eload[ieload])
-//         ieload++;
-
-//     }
-
-//     // Temperatur
-
-//     el = document.getElementById('id_temperaturlasten_tabelle');
-
-//     table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-//     nRowTab = table.rows.length;
-//     nColTab = table.rows[0].cells.length;
-//     shad = el?.shadowRoot?.getElementById('mytable')
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-//             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//             wert = child.value;
-//             //console.log('NODE i:1', nnodes, izeile, ispalte, wert);
-//             if (ispalte === 1) eload[ieload].element = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte === 2) eload[ieload].lf = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 3) eload[ieload].Tu = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 4) eload[ieload].To = Number(testNumber(wert, izeile, ispalte, shad));
-//             eload[ieload].art = 5;
-//         }
-//         // if (eload[ieload].lf > nlastfaelle) nlastfaelle = eload[ieload].lf
-//         if (eload[ieload].lf > nlastfaelle) {
-//             fatal_error = true;
-//             write('Elementtemperaturlast in Zeile ' + izeile + ': Nummer des Lastfalls muss <= Anzahl Lastfälle sein');
-//         }
-
-//         console.log("eload", izeile, eload[ieload])
-//         ieload++;
-
-//     }
-
-//     // Vorspannung
-
-//     el = document.getElementById('id_vorspannungen_tabelle');
-
-//     table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-//     nRowTab = table.rows.length;
-//     nColTab = table.rows[0].cells.length;
-//     shad = el?.shadowRoot?.getElementById('mytable')
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-//             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//             wert = child.value;
-//             //console.log('NODE i:1', nnodes, izeile, ispalte, wert);
-//             if (ispalte === 1) eload[ieload].element = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte === 2) eload[ieload].lf = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 3) eload[ieload].sigmaV = Number(testNumber(wert, izeile, ispalte, shad)) * 1000.0; //von MN/m² in kN/m²
-//             eload[ieload].art = 9;
-//         }
-//         // if (eload[ieload].lf > nlastfaelle) nlastfaelle = eload[ieload].lf
-//         if (eload[ieload].lf > nlastfaelle) {
-//             fatal_error = true;
-//             write('Elementtemperaturlast in Zeile ' + izeile + ': Nummer des Lastfalls muss <= Anzahl Lastfälle sein');
-//         }
-
-//         console.log("eload", izeile, eload[ieload])
-//         ieload++;
-
-//     }
-
-//     // Spannschloss
-
-//     el = document.getElementById('id_spannschloesser_tabelle');
-
-//     table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-//     nRowTab = table.rows.length;
-//     nColTab = table.rows[0].cells.length;
-//     shad = el?.shadowRoot?.getElementById('mytable')
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-//             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//             wert = child.value;
-//             //console.log('NODE i:1', nnodes, izeile, ispalte, wert);
-//             if (ispalte === 1) eload[ieload].element = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte === 2) eload[ieload].lf = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 3) eload[ieload].delta_s = Number(testNumber(wert, izeile, ispalte, shad)) / 1000.;  // von mm in m
-//             eload[ieload].art = 10;
-//         }
-//         // if (eload[ieload].lf > nlastfaelle) nlastfaelle = eload[ieload].lf
-//         if (eload[ieload].lf > nlastfaelle) {
-//             fatal_error = true;
-//             write('Elementspannschlosslast in Zeile ' + izeile + ': Nummer des Lastfalls muss <= Anzahl Lastfälle sein');
-//         }
-
-//         console.log("eload", izeile, eload[ieload])
-//         ieload++;
-
-//     }
-
-//     //for (i = 0; i < nlastfaelle; i++) console.log('maxValue_eload', i, maxValue_eload[i])
-//     console.log('maxValue_eload', maxValue_eload)
-
-//     return 0;
-
-// }
-
-
 //---------------------------------------------------------------------------------------------------------------
 function read_stabvorverformungen() {
     //-----------------------------------------------------------------------------------------------------------
@@ -1143,12 +634,8 @@ function read_stabvorverformungen() {
     let i: number;
 
     const el = document.getElementById('id_stabvorverfomungen_tabelle');
-    //console.log('EL: >>', el);
-    //console.log('QUERY', el?.shadowRoot?.getElementById('mytable'));
 
     const table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-    //console.log('nZeilen', table.rows.length);
-    //console.log('nSpalten', table.rows[0].cells.length);
 
     stabvorverformung.length = 0
     for (i = 0; i < nstabvorverfomungen; i++) {
@@ -1160,13 +647,10 @@ function read_stabvorverformungen() {
     let wert: any;
     const shad = el?.shadowRoot?.getElementById('mytable')
 
-    //maxValue_w0 = 0.0
-
     for (let izeile = 1; izeile < nRowTab; izeile++) {
         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
             wert = child.value;
-            //console.log('NODE i:1', nnodes, izeile, ispalte, wert);
             if (ispalte === 1) stabvorverformung[izeile - 1].element = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
             else if (ispalte === 2) stabvorverformung[izeile - 1].lf = Number(testNumber(wert, izeile, ispalte, shad));
             else if (ispalte === 3) stabvorverformung[izeile - 1].p[0] = Number(testNumber(wert, izeile, ispalte, shad)) / 1000.0;   // von mm in m
@@ -1174,239 +658,10 @@ function read_stabvorverformungen() {
             else if (ispalte === 5) stabvorverformung[izeile - 1].p[2] = Number(testNumber(wert, izeile, ispalte, shad)) / 1000.0;
         }
 
-        //maxValue_w0 = Math.max(maxValue_w0, Math.abs(stabvorverformung[izeile - 1].p[0]), Math.abs(stabvorverformung[izeile - 1].p[1]), Math.abs(stabvorverformung[izeile - 1].p[2]))
         console.log("stabvorverfomung", izeile, stabvorverformung[izeile - 1])
     }
 
-    //console.log('nstabvorverfomungen, maxValue_w0', nstabvorverfomungen, maxValue_w0)
 }
-
-// //---------------------------------------------------------------------------------------------------------------
-// function read_elements() {
-//     //-----------------------------------------------------------------------------------------------------------
-
-//     let i: number, ielem: number, nod1: number, nod2: number, dx: number, dz: number;
-
-//     let el = document.getElementById('id_element_tabelle');
-//     //console.log('EL: >>', el);
-//     //console.log('QUERY', el?.shadowRoot?.getElementById('mytable'));
-
-//     let table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-//     //console.log('nZeilen', table.rows.length);
-//     //console.log('nSpalten', table.rows[0].cells.length);
-
-//     nelem_Balken_Bettung = 0
-
-//     element.length = 0
-//     for (i = 0; i < nelem; i++) {
-//         element.push(new TElement())
-//     }
-//     nelemTotal = nelem
-
-//     let nRowTab = table.rows.length;
-//     let nColTab = table.rows[0].cells.length;
-//     let wert: any;
-//     let shad = el?.shadowRoot?.getElementById('mytable')
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         element[izeile - 1].nGelenke = 0
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-//             if (ispalte === 1) {
-//                 //console.log('iSpalte === 1',izeile, ispalte, table.rows[izeile].cells[ispalte].firstElementChild.value);
-//                 wert = (table.rows[izeile].cells[ispalte].firstElementChild as HTMLSelectElement).value;
-//             } else {
-//                 let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//                 wert = child.value;
-//                 //console.log('NODE i:1', nnodes, izeile, ispalte, wert, table.rows[izeile].cells[ispalte].textContent);
-//             }
-//             if (ispalte === 1) element[izeile - 1].qname = wert;
-//             else if (ispalte === 2) element[izeile - 1].elTyp = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 3) element[izeile - 1].nod[0] = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte === 4) element[izeile - 1].nod[1] = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte > 4 && ispalte <= 10) {
-//                 element[izeile - 1].gelenk[ispalte - 5] = Number(testNumber(wert, izeile, ispalte, shad));
-//                 if (element[izeile - 1].gelenk[ispalte - 5] > 0) element[izeile - 1].nGelenke++;
-//             }
-//             else if (ispalte === 11) element[izeile - 1].aL = Number(testNumber(wert, izeile, ispalte, shad));
-//             else if (ispalte === 12) element[izeile - 1].aR = Number(testNumber(wert, izeile, ispalte, shad));
-
-//             else if (ispalte === 13) {
-//                 element[izeile - 1].k_0 = Number(testNumber(wert, izeile, ispalte, shad));   // in kN/m²
-//                 if (element[izeile - 1].k_0 !== 0.0) {
-//                     nelem_Balken_Bettung++;
-//                     if (Math.abs(element[izeile - 1].k_0) > maxBettung) maxBettung = Math.abs(element[izeile - 1].k_0)
-//                 }
-//             }
-//         }
-//         console.log("element", izeile, element[izeile - 1].qname, element[izeile - 1].nod[0], element[izeile - 1].nod[1])
-
-//         ielem = izeile - 1
-
-//         nod1 = element[ielem].nod[0];
-//         nod2 = element[ielem].nod[1];
-
-//         if (nod1 === -2 && nod2 === -2) element[ielem].isActive = false;
-//         if (element[ielem].elTyp === -1) element[ielem].isActive = false;
-
-//         console.log("isActive", (+ielem + 1), element[ielem].isActive, nod1, nod2)
-
-//         if (element[ielem].isActive) {
-
-//             let fehler = 0;
-//             if (nod1 < 0) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod a) muss größer 0 sein'); fehler++; }
-//             if (nod2 < 0) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod e) muss größer 0 sein'); fehler++; }
-//             if (nod1 > (nnodes - 1)) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod a) muss <= Anzahl Knoten sein'); fehler++; }
-//             if (nod2 > (nnodes - 1)) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod e) muss <= Anzahl Knoten sein'); fehler++; }
-//             if (nod1 === nod2) { write('Element ' + (+ielem + 1) + ': Knoteninzidenzen für (nod a) und (nod e) muessen unterschiedlich sein'); fehler++; }
-
-//             if (fehler > 0) {
-//                 fatal_error = true;
-//                 write('Fataler Eingabefehler für Element ' + (+ielem + 1) + ', bitte als Erstes beheben\n')
-//                 continue;
-//             }
-
-
-//             node[nod1].is_used = true
-//             node[nod2].is_used = true
-
-//             element[ielem].x1 = node[nod1].x;
-//             element[ielem].x2 = node[nod2].x;
-//             element[ielem].z1 = node[nod1].z;
-//             element[ielem].z2 = node[nod2].z;
-
-
-//             const dx = element[ielem].x2 - element[ielem].x1;
-//             const dz = element[ielem].z2 - element[ielem].z1;
-//             element[ielem].sl = Math.sqrt(dx * dx + dz * dz);      // Stablänge
-
-//             if (element[ielem].sl < 1e-12) {
-//                 write(msg('Länge von Element') + " " + String(ielem + 1) + " " + msg('ist null'))
-//                 element[ielem].cosinus = 1.0
-//                 element[ielem].sinus = 0.0
-//                 element[ielem].alpha = 0.0
-//             } else {
-//                 element[ielem].cosinus = dx / element[ielem].sl
-//                 element[ielem].sinus = dz / element[ielem].sl
-//                 element[ielem].alpha = Math.atan2(dz, dx)
-//             }
-
-//             if (element[ielem].elTyp === 3) {
-
-//                 let x = (element[ielem].x2 + element[ielem].x1) / 2.0
-//                 let z = (element[ielem].z2 + element[ielem].z1) / 2.0
-//                 node.push(new TNode())
-//                 node[nnodesTotal].x = x
-//                 node[nnodesTotal].z = z
-//                 element[ielem].nod[2] = nnodesTotal
-//                 nnodesTotal++;
-//             }
-//             else if (element[ielem].elTyp === 4) {
-
-//                 let dx = (element[ielem].x2 - element[ielem].x1) / 3.0
-//                 let dz = (element[ielem].z2 - element[ielem].z1) / 3.0
-//                 let x = element[ielem].x1 + dx
-//                 let z = element[ielem].z1 + dz
-//                 node.push(new TNode())
-//                 node[nnodesTotal].x = x
-//                 node[nnodesTotal].z = z
-//                 element[ielem].nod[2] = nnodesTotal
-//                 nnodesTotal++;
-
-//                 x = x + dx
-//                 z = z + dz
-//                 node.push(new TNode())
-//                 node[nnodesTotal].x = x
-//                 node[nnodesTotal].z = z
-//                 element[ielem].nod[3] = nnodesTotal
-//                 nnodesTotal++;
-//             }
-//         }
-//     }
-
-//     // **********************************
-//     // Koppelfedern
-//     // **********************************
-
-//     el = document.getElementById('id_koppelfedern_tabelle');
-//     //console.log('EL: >>', el);
-//     //console.log('QUERY', el?.shadowRoot?.getElementById('mytable'));
-
-//     table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-//     for (i = 0; i < nelem_koppelfedern; i++) {
-//         element.push(new TElement())
-//     }
-//     nelemTotal += nelem_koppelfedern
-
-//     nRowTab = table.rows.length;
-//     nColTab = table.rows[0].cells.length;
-//     shad = el?.shadowRoot?.getElementById('mytable')
-
-//     ielem = nelem_Balken
-
-//     for (let izeile = 1; izeile < nRowTab; izeile++) {
-//         element[ielem].qname = element[ielem].qname = 'koppelfeder';
-
-//         for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-
-//             let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-//             wert = child.value;
-//             //console.log('NODE i:1', nnodes, izeile, ispalte, wert, table.rows[izeile].cells[ispalte].textContent);
-
-//             if (ispalte === 1) element[ielem].nod[0] = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte === 2) element[ielem].nod[1] = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-//             else if (ispalte > 2) {
-//                 element[ielem].mat_koppelfeder[ispalte - 3] = Number(testNumber(wert, izeile, ispalte, shad));
-//                 console.log("MAT KOPPELFEDER", wert, element[ielem].mat_koppelfeder[ispalte - 3])
-//             }
-//         }
-//         console.log("element", izeile, element[ielem].qname, element[ielem].nod[0], element[ielem].nod[1])
-
-
-//         nod1 = element[ielem].nod[0];
-//         nod2 = element[ielem].nod[1];
-
-//         if (nod1 === -2 && nod2 === -2) element[ielem].isActive = false;
-
-//         console.log("isActive", (+ielem + 1), element[ielem].isActive, nod1, nod2)
-
-//         if (element[ielem].isActive) {
-
-//             let fehler = 0;
-//             if (nod1 < 0) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod a) muss größer 0 sein'); fehler++; }
-//             if (nod2 < 0) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod e) muss größer 0 sein'); fehler++; }
-//             if (nod1 > (nnodes - 1)) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod a) muss <= Anzahl Knoten sein'); fehler++; }
-//             if (nod2 > (nnodes - 1)) { write('Element ' + (+ielem + 1) + ': Knoteninzidenz (nod e) muss <= Anzahl Knoten sein'); fehler++; }
-//             if (nod1 === nod2) { write('Element ' + (+ielem + 1) + ': Knoteninzidenzen für (nod a) und (nod e) muessen unterschiedlich sein'); fehler++; }
-
-//             if (fehler > 0) {
-//                 fatal_error = true;
-//                 write('Fataler Eingabefehler für Element ' + (+ielem + 1) + ', bitte als Erstes beheben\n')
-//                 continue;
-//             }
-
-//             node[nod1].is_used = true
-//             node[nod2].is_used = true
-
-//             element[ielem].x1 = node[nod1].x;
-//             element[ielem].x2 = node[nod2].x;
-//             element[ielem].z1 = node[nod1].z;
-//             element[ielem].z2 = node[nod2].z;
-
-//             element[ielem].sl = 1.0   // Stablänge
-
-//             element[ielem].cosinus = 1.0
-//             element[ielem].sinus = 0.0
-//             element[ielem].alpha = 0.0
-
-//         }
-
-//         ielem++;
-//     }
-
-
-// }
-
 
 //---------------------------------------------------------------------------------------------------------------
 function read_kombinationen() {
@@ -1450,11 +705,9 @@ function read_kombinationen() {
     }
 }
 
-
 //---------------------------------------------------------------------------------------------------------------
 export function init_tabellen() {
     //-----------------------------------------------------------------------------------------------------------
-
 
     // Querschnitt hinzufügen
     {
@@ -1498,62 +751,6 @@ export function init_tabellen() {
 
     }
 
-    // let el = shadow.getElementById('id_element_tabelle');
-
-    // let table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-    // (table.rows[1].cells[2].firstElementChild as HTMLInputElement).value = '0';
-    // (table.rows[1].cells[3].firstElementChild as HTMLInputElement).value = '1';
-    // (table.rows[1].cells[4].firstElementChild as HTMLInputElement).value = '2';
-
-    // (table.rows[2].cells[2].firstElementChild as HTMLInputElement).value = '0';
-    // (table.rows[2].cells[3].firstElementChild as HTMLInputElement).value = '2';
-    // (table.rows[2].cells[4].firstElementChild as HTMLInputElement).value = '3';
-
-
-    // let el = shadow.getElementById('id_knoten_tabelle');
-
-    // let table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-    // (table.rows[1].cells[3].firstElementChild as HTMLInputElement).value = '1';
-    // (table.rows[1].cells[4].firstElementChild as HTMLInputElement).value = '1';
-    // //(table.rows[1].cells[5].firstElementChild as HTMLInputElement).value = '1';
-
-    // (table.rows[2].cells[2].firstElementChild as HTMLInputElement).value = '-5';
-
-    // (table.rows[3].cells[1].firstElementChild as HTMLInputElement).value = '5';
-    // (table.rows[3].cells[2].firstElementChild as HTMLInputElement).value = '-5';
-    // (table.rows[3].cells[4].firstElementChild as HTMLInputElement).value = '1';
-
-
-    // el = shadow.getElementById('id_knotenlasten_tabelle');
-
-    // table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-    // (table.rows[1].cells[1].firstElementChild as HTMLInputElement).value = '2';
-    // (table.rows[1].cells[2].firstElementChild as HTMLInputElement).value = '1';
-    // (table.rows[1].cells[3].firstElementChild as HTMLInputElement).value = '50';
-    // (table.rows[1].cells[4].firstElementChild as HTMLInputElement).value = '600';
-
-
-    // el = shadow.getElementById('id_streckenlasten_tabelle');
-
-    // table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-    // (table.rows[1].cells[1].firstElementChild as HTMLInputElement).value = '2';
-    // (table.rows[1].cells[2].firstElementChild as HTMLInputElement).value = '2';
-    // (table.rows[1].cells[4].firstElementChild as HTMLInputElement).value = '5';
-    // (table.rows[1].cells[5].firstElementChild as HTMLInputElement).value = '5';
-
-    // el = shadow.getElementById('id_kombinationen_tabelle');
-
-    // let table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-    // for (let i = 1; i <= Number(nlastfaelle_init); i++) {
-    //     (table.rows[i].cells[i + 1].firstElementChild as HTMLInputElement).value = '1';
-
-    // }
-
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
@@ -1561,11 +758,6 @@ export function init_tabellen() {
         elh?.setAttribute("hide_column", String(9));
     }
     set_default_querschnitt('R 40x30')
-
-    // el = shadow.getElementById('id_querschnitt_default');
-    // const opt1 = shadow.createElement("option");
-    // opt1.text = default_querschnitt;
-    // el.add(opt1);
 
 }
 
@@ -1602,24 +794,6 @@ function calc_neq_and_springs() {
 
     for (i = 0; i < nnodesTotal; i++) {
         if (nur_fw[i]) node[i].L[2] = 1
-
-        // let kx = 0.0, kz = 0.0, kphi = 0.0
-        // if (node[i].L[0] > 1.0) kx = node[i].L[0];
-        // if (node[i].L[1] > 1.0) kz = node[i].L[1];
-        // if (node[i].L[2] > 1.0) kphi = node[i].L[2];
-
-        // node[i].kx = kx
-        // node[i].kz = kz
-        // node[i].kphi = kphi
-
-        // for (j = 0; j < 3; j++) {
-        //     if (Math.abs(node[i].L[j]) === 1) {
-        //         node[i].L[j] = -1;
-        //     } else {
-        //         node[i].L[j] = neq;
-        //         neq = neq + 1;
-        //     }
-        // }
 
         let kx = node[i].kx
         let kz = node[i].kz
@@ -1722,19 +896,12 @@ async function calculate() {
 
     stufen_loeschen()                   // Laststufen der letzten nichtlinearen Rechnung (nl_stufen.ts)
 
-
     //-----------------------------------------------------------------------------------------------------------
     //-----------------------------------------------------------------------------------------------------------
-
-    // console.log("vor speed")
-    // c_speed();
-    // console.log("nach speed")
 
     let i: number, j: number
 
     let ielem: number
-
-    //(document.getElementById('output') as HTMLTextAreaElement).value = ''; // Textarea output löschewn
 
     keineKonvergenzErreicht = false;
     keineKonvergenzErreicht_eigv = false;
@@ -1743,7 +910,6 @@ async function calculate() {
 
     let startTime: any
     let endTime: any
-    //write('start read_daten')
     startTime = performance.now();
 
     const elHaupt = document.getElementById('id_haupt');
@@ -1766,7 +932,6 @@ async function calculate() {
         }
 
         calc_neq_and_springs();
-
 
         // vorgegebene Knotenverformungen den Elementlasten zuordnen
 
@@ -1834,17 +999,14 @@ async function calculate() {
             maxValue_w0.length = 0
             set_maxValue_w0(Array(nkombinationen).fill(0.0))
 
-            //console.log("nstabvorverfomungen THIIO", nstabvorverfomungen)
             for (ielem = 0; ielem < nelem; ielem++) {
                 for (let ikomb = 0; ikomb < nkombinationen; ikomb++) {
                     stabvorverformung_komb[ielem][ikomb].w0a = 0.0
                     stabvorverformung_komb[ielem][ikomb].w0e = 0.0
                     stabvorverformung_komb[ielem][ikomb].w0m = 0.0
                     for (i = 0; i < nstabvorverfomungen; i++) {
-                        //console.log("stabvorverformung[i].element", stabvorverformung[i].element, ielem)
                         if (stabvorverformung[i].element === ielem) {
                             const index = stabvorverformung[i].lf - 1
-                            //console.log("kombiTabelle", ielem, ikomb, i, index, kombiTabelle[ikomb][index])
                             stabvorverformung_komb[ielem][ikomb].w0a += stabvorverformung[i].p[0] * kombiTabelle[ikomb][index]
                             stabvorverformung_komb[ielem][ikomb].w0e += stabvorverformung[i].p[1] * kombiTabelle[ikomb][index]
                             stabvorverformung_komb[ielem][ikomb].w0m += stabvorverformung[i].p[2] * kombiTabelle[ikomb][index]
@@ -1865,12 +1027,7 @@ async function calculate() {
                 }
             }
 
-            // for (i = 0; i < nelem; i++) {
-            //     for (j = 0; j < nkombinationen; j++) console.log('stabvorverformung_komb, ielem, ikomb', i, j, stabvorverformung_komb[i][j]);
-            // }
-            //console.log("stabvorverformung_komb[i][j]", stabvorverformung_komb)
         }
-
 
         // für die Grafik
 
@@ -1918,23 +1075,6 @@ async function calculate() {
 
             // get material data
 
-            // const qname = element[ielem].qname
-            // console.log("qname", qname, nQuerschnittSets)
-            // let index = -1;
-            // for (j = 0; j < nQuerschnittSets; j++) {
-            //     console.log("qname", querschnittset[j].name)
-            //     if (querschnittset[j].name === qname) {
-            //         index = j;
-            //         break;
-            //     }
-            // }
-
-            // if (index === -1) {
-            //     alertdialog('ok', msg('Dem Element') + ' ' + (+ielem + 1) + ' ' + msg('ist kein Querschnitt zugeordnet'));
-            //     return -1;
-            // }
-            // console.log("typeOf ", index, querschnittset[index].className)
-
             if (System === STABWERK && element[ielem].schicht) {      // Schichtenstab: Querschnitt aus Schichten
                 const st = new CSchichtStab()
                 el.push(st)
@@ -1980,7 +1120,6 @@ async function calculate() {
 
             }
 
-            //console.log("el", el)
             if (System === STABWERK) {
                 if (element[ielem].elTyp > 0 && element[ielem].elTyp < 4) {
                     el.push(new CTruss());
@@ -2010,7 +1149,6 @@ async function calculate() {
             }
             el[ielem].initialisiereElementdaten(ielem)
         }
-
 
         // Koppelfedern addieren
 
@@ -2096,7 +1234,6 @@ async function calculate() {
 
         if (stadyn !== 1) {
 
-
             if (matprop_flag === 1) {   // nichtlineare Berechnung
                 await nonlinear(stiff, R, u, newDiv)
             }
@@ -2105,7 +1242,6 @@ async function calculate() {
 
                 if (await statik_th1(stiff, R, u, newDiv, true) !== 0) return 1;
             }
-
 
             // -------------------------------------------------------------------------------------------------------  T H  II.  O R D N U N G
 
@@ -2116,9 +1252,6 @@ async function calculate() {
                 if (nkombinationen < 1) {
                     const question_Text = msg("Es muss mindestens eine Kombination definiert sein")
                     alertdialog('ok', question_Text);
-
-                    // let element = document.getElementById("id_tab_kombi"); // id_eingabe
-                    // element?.click();
 
                     return 1;
                 }
@@ -2132,7 +1265,6 @@ async function calculate() {
 
                 const u_last = Array(neq);
 
-                //console.log("nkombinationen", nkombinationen)
                 set_stabendkraefte(new TFArray3D(1, 6, 1, nelemTotal, 1, nkombinationen));
                 set_lagerkraefte(new TFArray3D(0, nnodes - 1, 0, 2, 0, nkombinationen - 1));
                 if (nNodeDisps > 0) { set_nodeDisp0Force(new TFArray3D_0(nNodeDisps, 3, nkombinationen)); nodeDisp0Force.zero(); }
@@ -2157,7 +1289,6 @@ async function calculate() {
                     }
                 }
 
-
                 let pg = new Array(neq)
 
                 for (let iKomb = 1; iKomb <= nkombinationen; iKomb++) {
@@ -2178,8 +1309,6 @@ async function calculate() {
 
                         console.log("_________________  I T E R  = ", iter, " ___________________")
 
-                        //console.log("^^^^^^^^^^^^ P G ", pg)
-
                         for (i = 0; i < neq; i++) stiff[i].fill(0.0);
                         for (i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
 
@@ -2193,22 +1322,10 @@ async function calculate() {
 
                                 el[ielem].berechneElementsteifigkeitsmatrix(iter);
                                 el[ielem].addiereElementsteifigkeitmatrix(stiff)
-                                /*
-                                                    for (let ieload = 0; ieload < neloads; ieload++) {
-                                                        if ((eload[ieload].element === ielem) && (eload[ieload].lf === iKomb)) {
-                                                            el[ielem].berechneElementlasten(ieload)
-                                                        }
-                                                    }
-                                */
                             }
                         }
 
-                        // for (j = 0; j < neq; j++) {
-                        //     console.log('stiff[]', stiff[j])
-                        // }
-
                         // Aufstellen der rechte Seite, Einzellasten
-
 
                         for (i = 0; i < nloads; i++) {
                             const index = load[i].lf - 1
@@ -2222,7 +1339,6 @@ async function calculate() {
                                 }
                             }
                         }
-                        // console.log("R Einzellasten", R)
 
                         //  und jetzt noch die normalen Elementlasten
 
@@ -2230,11 +1346,9 @@ async function calculate() {
 
                             if (el[ielem].isActive) {
 
-                                //console.log("ELEMENTLASTEN,ielem", ielem)
                                 for (let ieload = 0; ieload < neloads; ieload++) {
                                     if (eload[ieload].element === ielem) {
                                         const index = eload[ieload].lf - 1
-                                        //console.log("elem kombi index,art", index, kombiTabelle[iKomb - 1][index], eload[ieload].art)
                                         if (kombiTabelle[iKomb - 1][index] !== 0.0) {
 
                                             if (eload[ieload].art === 8) el[ielem].berechneElementlasten(ieload)
@@ -2250,19 +1364,14 @@ async function calculate() {
                                 }
                             }
                         }
-                        // console.log("R mit Elementlasten", R)
-
-                        //for (i = 0; i < neq; i++) R[i] -= pg[i]   // Schiefstellung
 
                         if (iter > 0) {
 
                             let pel = new Array(10).fill(0.0)
-                            //let FeStabvor = new Array(10).fill(0.0)   // Stabvorverformungen
 
                             for (ielem = 0; ielem < nelem; ielem++) {
                                 if (el[ielem].isActive) {
                                     el[ielem].berechneElementlasten_Vorverformung(pel, pg, iKomb - 1)
-                                    //console.log("P E L", ielem, pel)
 
                                     for (j = 0; j < el[ielem].neqeG; j++) {
                                         lmj = el[ielem].lm[j]
@@ -2274,7 +1383,6 @@ async function calculate() {
                             }
                         }
 
-
                         // wenn mindestens eine vorgegebenen Knotenverschiebung im der Kombination vorhanden ist,
                         // dann für diese Freiheitsgrade Zeilen und Spalten bearbeiten
 
@@ -2282,13 +1390,11 @@ async function calculate() {
                             const index = eload[ieload].lf - 1
                             if (kombiTabelle[iKomb - 1][index] !== 0.0) {
                                 if ((eload[ieload].art === 8)) {         // && (eload[ieload].lf === iLastfall)
-                                    //console.log("VORDEFINIERTE VERFORMUNGEN", eload[ieload].ieq0)
 
                                     for (let k = 0; k < 3; k++) {
 
                                         if (eload[ieload].ieq0[k] >= 0) {
                                             let ieq = eload[ieload].ieq0[k]
-                                            //console.log("I E Q ", ieq)
                                             for (i = 0; i < neq; i++) {
                                                 stiff[i][ieq] = 0.0   // Spalte streichen
                                                 stiff[ieq][i] = 0.0   // Zeile streichen
@@ -2301,9 +1407,7 @@ async function calculate() {
                             }
                         }
 
-
                         for (i = 0; i < neq; i++) {
-                            //console.log("R", i, R[i])
                             R_[i] = R[i];
                         }
 
@@ -2322,7 +1426,6 @@ async function calculate() {
                             error = cholesky_solve_equation(stiff, R);
                         }
                         if (error != 0) {
-                            //window.alert("Gleichungssystem singulär");
 
                             const dialogAlert = new AlertDialog({
                                 trueButton_Text: "ok",
@@ -2333,17 +1436,11 @@ async function calculate() {
 
                             return 1;
                         }
-                        // let error = gauss(neq, stiff, R);
-                        // if (error != 0) {
-                        //     window.alert("Gleichungssystem singulär");
-                        //     return 1;
-                        // }
 
                         for (i = 0; i < neq; i++) u[i] = R[i];
                         for (i = 0; i < neq; i++) U_[i] = R[i];
 
                         for (i = 0; i < neq; i++) {
-                            //console.log("U", i, u[i] * 1000.0)    // in mm, mrad
                             u_lf[i][iKomb - 1] = u[i]
                         }
 
@@ -2354,7 +1451,6 @@ async function calculate() {
                         for (ielem = 0; ielem < nelemTotal; ielem++) {
                             if (el[ielem].isActive) {
                                 force = el[ielem].berechneInterneKraefte(ielem, iKomb, iter, u);
-                                //console.log("force", force)
                                 for (i = 0; i < 6; i++) stabendkraefte.set(i + 1, ielem + 1, iKomb, force[i]);
 
                                 el[ielem].berechneLagerkraefte();
@@ -2370,7 +1466,6 @@ async function calculate() {
 
                                         if (eload[ieload].ieq0[k] >= 0) {
                                             let ieq = eload[ieload].ieq0[k]
-                                            //console.log("I E Q ", ieq)
                                             R_internal[ieq] = 0.0
                                         }
                                     }
@@ -2390,7 +1485,6 @@ async function calculate() {
                             nenner = Math.sqrt(nenner)
                             if (nenner === 0.0) eps_disp = 0.0;
                             else eps_disp = zaehler / nenner;
-                            //write('Toleranz eps in Iterationsschritt ' + iter + ' = ' + eps_disp)
 
                             for (let i = 0; i < neq; i++) u_last[i] = u[i];
 
@@ -2403,9 +1497,7 @@ async function calculate() {
                             nenner = Math.sqrt(nenner)
                             eps_force = 0.0
                             if (nenner !== 0.0) eps_force = zaehler / nenner;
-                            //write('Toleranz eps_force in Iterationsschritt ' + iter + ' = ' + eps_force)
                             write(msg('Toleranz in Iterationsschritt') + ' ' + iter + ', eps_disp = ' + myFormat(eps_disp, 5, 5, 1) + ', eps_force = ' + myFormat(eps_force, 5, 5, 51))
-
 
                         }
 
@@ -2465,11 +1557,9 @@ async function calculate() {
                                             ieq = i;
                                         }
                                     }
-                                    //console.log("UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU umax=", umax)
 
                                 } else {
                                     ieq = node[maxU_node - 1].L[maxU_dir]
-                                    //console.log("schief", ieq, u[ieq])
                                     umax = Math.abs(u[ieq])
                                 }
 
@@ -2479,7 +1569,6 @@ async function calculate() {
                                     if (vorzeichen_U === 0.0) vorzeichen_U = 1.0
                                     let vorzeichen_umax = Math.sign(u[ieq])
                                     let faktor = vorzeichen_U * vorzeichen_umax * maxU_schief / umax
-                                    //console.log("vorzeichen", vorzeichen_U, vorzeichen_umax, faktor)
                                     for (i = 0; i < neq; i++) {
                                         pg[i] = u[i] * faktor
                                         if (Math.abs(pg[i]) > pg_max) pg_max = Math.abs(pg[i])
@@ -2494,7 +1583,6 @@ async function calculate() {
                                 maxValue_u0[iKomb - 1].ieq = ieq
                                 maxValue_u0[iKomb - 1].u0 = pg_max
 
-                                //console.log("pg", pg)
                             } else {
                                 u.fill(0.0);
                                 for (i = 0; i < neq; i++) {
@@ -2510,15 +1598,10 @@ async function calculate() {
 
                     }  // ende iter
 
-                    // if (maxValue_u0[iKomb - 1].ieq >= 0) {
-                    //     console.log("==== pg_max", maxValue_u0[iKomb - 1].ieq, maxValue_u0[iKomb - 1].u0, u0_komb[maxValue_u0[iKomb - 1].ieq][iKomb - 1])
-                    // }
-
                     for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
                         if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iKomb - 1);
                     }
                     berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iKomb - 1, true)
-
 
                     for (i = 0; i < nloads; i++) {                          // Knotenlasten am Knoten abziehen
 
@@ -2534,12 +1617,10 @@ async function calculate() {
                     if (nNodeDisps > 0) {
                         for (let k = 0; k < nNodeDisps; k++) {
                             let index = nodeDisp0[k].lf - 1
-                            //console.log("nodeDisp0 index", k, index, iKomb, kombiTabelle[iKomb - 1][index])
                             if (kombiTabelle[iKomb - 1][index] !== 0.0) {
                                 for (let j = 0; j < 3; j++) {
                                     if (nodeDisp0[k].dispL[j]) {
                                         nodi = nodeDisp0[k].node
-                                        //console.log("nodeDisp0Force", k, j, iKomb, lagerkraft[nodi][j])
                                         nodeDisp0Force.set(k, j, iKomb - 1, -lagerkraft[nodi][j]);
                                         if (node[nodi].L_org[j] !== 1) lagerkraft[nodi][j] = 0.0   // kein starres Lager
                                     }
@@ -2552,31 +1633,18 @@ async function calculate() {
                         for (i = 0; i < nelem_Federn; i++) {
 
                             let iFeder = i + nelem_Balken
-                            //console.log("FEDER hängt an Knoten", el[iFeder].nod)
                             nodi = el[iFeder].nod
                             for (let j = 0; j < 3; j++) {
-                                // if (nNodeDisps > 0) {
-                                //     for (let k = 0; k < nNodeDisps; k++) {
-                                //         if (nodeDisp0[k].node === nodi && nodeDisp0[k].lf === iKomb) {
-                                //             console.log("nodeDisp0Force", k, j, iKomb, lagerkraft[nodi][j])
-                                //             nodeDisp0Force.set(k, j, iKomb - 1, -lagerkraft[nodi][j]);
-                                //         }
-                                //     }
-                                // }
                                 if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = stabendkraefte._(j + 1, iFeder + 1, iKomb);
                             }
                         }
                     }
-
 
                     for (let inode = 0; inode < nnodes; inode++) {
                         lagerkraefte.set(inode, 0, iKomb - 1, lagerkraft[inode][0]);
                         lagerkraefte.set(inode, 1, iKomb - 1, lagerkraft[inode][1]);
                         lagerkraefte.set(inode, 2, iKomb - 1, lagerkraft[inode][2]);
                     }
-                    //for (i = 0; i < nnodesTotal; i++) {
-                    //    console.log("Lager", i + 1, lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
-                    //}
 
                     // Berechnung alpha_cr, Knickformen
 
@@ -2597,7 +1665,6 @@ async function calculate() {
                         write(msg('++++ keine Konvergenz bei den Kräften erreicht, Anzahl der Iterationen erhöhen ++++'))
                         keineKonvergenzErreicht = true
                     }
-
 
                 }   //ende iKomb
 
@@ -2642,7 +1709,6 @@ async function calculate() {
         }
         if (stadyn === 2) await erdbeben_nachlauf(newDiv, erdbeben_meldung)
 
-
         endTime = performance.now();
         write('\nElapsed calculation time: ' + myFormat(endTime - startTime, 2, 2) + ' msec')
         startTime = performance.now();
@@ -2685,15 +1751,7 @@ async function calculate() {
                 });
                 await dialogAlert.confirm();
             }
-            // if (keineKonvergenzErreicht_eigv) {
-            //     write('Ꚛ FEHLER - Es gab keine Konvergenz der Eigenwerte')
 
-            //     const question_Text = "Keine Konvergenz der Eigenwerte erreicht. " +
-            //         "<br>Mögliche Lösungen: Anderen Eigenwertlöser probieren, und/oder Anzahl der Eigenwerte reduzieren, siehe Tab Pro. " +
-            //         "<br>Die Ergebnisse sind wahrscheinlich nicht brauchbar!"
-
-            //     alertdialog('ok', question_Text);
-            // }
             if (keineKonvergenzErreicht_eigv) {
                 write(msg('Ꚛ FEHLER - Es gab in mindestens einer Kombination keine Konvergenz der Eigenwerte'))
 
@@ -2744,7 +1802,6 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
 
     for (i = 0; i < neq; i++) stiff[i].fill(0.0);
 
-
     for (ielem = 0; ielem < nelemTotal; ielem++) {
         if (el[ielem].isActive) {
             el[ielem].berechneElementsteifigkeitsmatrix(0);
@@ -2754,7 +1811,6 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
             el[ielem].addiereElementmassmatrix(mass_matrix)
         }
     }
-
 
     // Knotenmassen addieren
 
@@ -2827,16 +1883,10 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
 
     write(msg("Status der Eigenwertberechnung =") + " " + status)
     if (status !== 0) keineKonvergenzErreicht_eigv = true
-    //c_simvektoriteration(kstiff_ptr, mass_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv);
 
     let omega_array = new Float64Array(Module.HEAPF64.buffer, omega_ptr, dyn_neigv);
-    // console.log("omega_array", omega_array);
 
     for (i = 0; i < dyn_neigv; i++) dyn_omega[i] = omega_array[i]
-
-    // for (i = 0; i < dyn_neigv; i++) {
-    //     console.log("omega", +i + 1, dyn_omega[i], dyn_omega[i] / 2 / Math.PI)
-    // }
 
     let eigenform_array = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * dyn_neigv);
 
@@ -2853,8 +1903,6 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
         }
         maxValue_dyn_eigenform[ieigv] = max_eigenform(eigenform_dyn[ieigv], ieigv)
         offset = offset + neq
-        // console.log(" maxValue_dyn_eigenform[ieigv+1] = ", +ieigv + 1, maxValue_dyn_eigenform[ieigv])
-
 
         let disp = Array(3)
         for (i = 0; i < nnodes; i++) {                      // Ausgabe der Verschiebungen der einzelnen Knoten im gedrehten Koordinatensystem
@@ -2916,7 +1964,6 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
                 el[ielem].addiereElementsteifigkeitmatrix(stiff)
 
                 for (let ieload = 0; ieload < neloads; ieload++) {
-                    //console.log("********************************", ielem, ieload, eload[ieload].element)
                     if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastfall)) {
                         el[ielem].berechneElementlasten(ieload)
                     }
@@ -2924,12 +1971,7 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
             }
         }
 
-        // for (j = 0; j < neq; j++) {
-        //     console.log('stiff[]', stiff[j])
-        // }
-
         // Aufstellen der rechte Seite, Einzellasten
-
 
         for (i = 0; i < nloads; i++) {
             if (load[i].lf === iLastfall) {
@@ -2968,13 +2010,11 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
         for (let ieload = 0; ieload < neloads; ieload++) {
 
             if ((eload[ieload].art === 8) && (eload[ieload].lf === iLastfall)) {
-                // console.log("VORDEFINIERTE VERFORMUNGEN", eload[ieload].ieq0)
 
                 for (let k = 0; k < 3; k++) {
 
                     if (eload[ieload].ieq0[k] >= 0) {
                         let ieq = eload[ieload].ieq0[k]
-                        // console.log("I E Q ", ieq)
                         for (i = 0; i < neq; i++) {
                             stiff[i][ieq] = 0.0   // Spalte streichen
                             stiff[ieq][i] = 0.0   // Zeile streichen
@@ -2986,18 +2026,13 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
             }
         }
 
-        // for (j = 0; j < neq; j++) {
-        //     console.log('stiff[]', stiff[j])
-        // }
         for (i = 0; i < neq; i++) {  // merken für Ausdruck in Tab Pro
             for (j = 0; j < neq; j++) {
                 stm[i][j] = stiff[i][j]
             }
         }
 
-
         for (i = 0; i < neq; i++) {
-            //console.log("R", i, R[i])
             R_[i] = R[i];
         }
 
@@ -3010,7 +2045,6 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
             error = cholesky_solve_equation(stiff, R);
         }
         if (error != 0) {
-            //window.alert("Gleichungssystem singulär");
 
             const dialogAlert = new AlertDialog({
                 trueButton_Text: "ok",
@@ -3032,21 +2066,16 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
 
         // ----------- R ü c k r e c h n u n g -----------
 
-
         let force: number[] = Array(6)
-        //console.log("LAGERKRAFT 0 rechnen", lagerkraft)
 
         for (ielem = 0; ielem < nelemTotal; ielem++) {
 
             if (el[ielem].isActive) {
 
                 force = el[ielem].berechneInterneKraefte(ielem, iLastfall, 0, u);
-                //console.log("force", el[ielem].neqe, force)
                 for (i = 0; i < el[ielem].neqe; i++) stabendkraefte.set(i + 1, ielem + 1, iLastfall, force[i]);
 
                 el[ielem].berechneLagerkraefte();
-                //console.log("LAGERKRAFT rechnen", lagerkraft)
-                //for (i = 0; i < nnodes; i++) console.log("LAger", lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
             }
         }
 
@@ -3055,13 +2084,11 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
             for (let ieload = 0; ieload < neloads; ieload++) {
 
                 if ((eload[ieload].art === 8) && (eload[ieload].lf === iLastfall)) {
-                    //console.log("VORDEFINIERTE VERFORMUNGEN", eload[ieload].ieq0)
 
                     for (let k = 0; k < 3; k++) {
 
                         if (eload[ieload].ieq0[k] >= 0) {
                             let ieq = eload[ieload].ieq0[k]
-                            //console.log("I E Q ", ieq)
                             R_internal[ieq] = 0.0
                         }
                     }
@@ -3072,7 +2099,6 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
             for (let i = 0; i < neq; i++) {
                 zaehler += (R_[i] - R_internal[i]) ** 2
                 nenner += R_[i] * R_[i]
-                //console.log("R_internal -- ", iLastfall, i, R_[i], R_internal[i], R_[i] - R_internal[i])
             }
             zaehler = Math.sqrt(zaehler)
             nenner = Math.sqrt(nenner)
@@ -3125,10 +2151,6 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
 
         }
 
-        // for (i = 0; i < nnodes; i++) {
-        //     console.log("lagerkraft", lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
-        // }
-
         for (i = 0; i < nloads; i++) {                          // Knotenlasten am Knoten abziehen
             if (load[i].lf === iLastfall) {
                 nodi = load[i].node
@@ -3143,7 +2165,6 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
                 for (let j = 0; j < 3; j++) {
                     if (nodeDisp0[k].dispL[j] && nodeDisp0[k].lf === iLastfall) {
                         nodi = nodeDisp0[k].node
-                        //console.log("~~~~~ nodeDisp0Force", k, j, iLastfall, nodi, lagerkraft[nodi][j])
                         nodeDisp0Force.set(k, j, iLastfall - 1, -lagerkraft[nodi][j]);
                         if (node[nodi].L_org[j] !== 1) lagerkraft[nodi][j] = 0.0   // kein starres Lager
                     }
@@ -3152,12 +2173,10 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
 
         }
 
-
         if (nelem_Federn > 0) {                        // Federkraefte in lagerkraft[] Tabelle eintragen
             for (i = 0; i < nelem_Federn; i++) {
 
                 let iFeder = i + nelem_Balken + nelem_koppelfedern
-                //console.log("FEDER hängt an Knoten", el[iFeder].nod)
                 nodi = el[iFeder].nod
                 for (let j = 0; j < 3; j++) {
                     // Federkräfte in Lagerkraft[] eintragen
@@ -3174,15 +2193,10 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
             lagerkraefte.set(inode, 2, iLastfall - 1, lagerkraft[inode][2]);
         }
 
-        //for (i = 0; i < nnodesTotal; i++) {
-        //    console.log("Lager", i + 1, lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
-        //}
-
         for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
             if (el[ielem].isActive) el[ielem].berechneElementSchnittgroessen(ielem, iLastfall - 1);
         }
         berechne_extremwerte(el, nelem_Balken + nelem_koppelfedern, iLastfall - 1, false)
-
 
         if (mit_ausgabe) ausgabe(iLastfall, newDiv)
 
@@ -4354,10 +3368,6 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         for (i = 0; i < neq; i++) stiff[i].fill(0.0);
         for (i = 0; i < neq; i++) stiff_sig[i].fill(0.0);
 
-        //R.fill(0.0);
-        //u.fill(0.0);
-        //const help = Array.from(Array(6), () => new Array(6));
-
         for (ielem = 0; ielem < nelemTotal; ielem++) {
             if (el[ielem].isActive) {
                 // Schichtenstab nichtlinear, Art B: Tangente im erreichten Zustand ohne die Spannungssteifigkeit, die
@@ -4404,7 +3414,6 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
                 k++;
             }
         }
-        //console.log("kstiff_array",kstiff_array)
 
         let kstiff_ptr = Module._malloc(kstiff_array.length * bytes_8);
         Module.HEAPF64.set(kstiff_array, kstiff_ptr / bytes_8);
@@ -4424,7 +3433,6 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         let omega_ptr = Module._malloc(neigv * bytes_8);
 
         let status = 0;
-        //console.log("eig_solver",eig_solver)
         if (eig_solver === 0) {
             console.log("c_gsl_eigenwert")
             status = c_gsl_eigenwert(kstiff_sig_ptr, kstiff_ptr, omega_ptr, eigenform_ptr, neq, neigv)
@@ -4439,10 +3447,7 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         write(msg("Status der Eigenwertberechnung =") + " " + status)
         if (status !== 0) keineKonvergenzErreicht_eigv = true
 
-        //c_simvektoriteration(kstiff_ptr, kstiff_sig_ptr, omega_ptr, eigenform_ptr, neq, neigv);
-
         let omega_array = new Float64Array(Module.HEAPF64.buffer, omega_ptr, neigv);
-        //console.log("omega", omega_array[0], omega_array[1]);
 
         // Art B mit Schichtenstäben nichtlinear (nach der Rechnung): α_cr bezieht sich auf den erreichten Zustand,
         // α_cr < 1 heißt dann „hinter dem Höchstwert“ (unter Wegsteuerung zulässig), kein Fehler
@@ -4455,7 +3460,6 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         }
 
         let eigenform_array = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * neigv);
-        //console.log("eigenform_array", eigenform_array);
 
         if (flag === 0) {
 
@@ -4478,7 +3482,6 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
                     }
 
                     for (j = 0; j < 3; j++) {
-                        // console.log("eigenform_container_node[iKomb]", eigenform_container_node[iKomb-1])
                         eigenform_container_node[iKomb - 1].set(i + 1, j + 1, ieigv, disp[j])
                         if (Math.abs(disp[j]) > maxValue_eigv[iKomb - 1][ieigv - 1]) maxValue_eigv[iKomb - 1][ieigv - 1] = Math.abs(disp[j])
                     }
@@ -4508,7 +3511,6 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
 
 }
 
-
 //---------------------------------------------------------------------------------------------------------------
 function cholesky_solve_equation(stiff: number[][], R: number[]) {
     //---------------------------------------------------------------------------------------------------------------
@@ -4516,14 +3518,6 @@ function cholesky_solve_equation(stiff: number[][], R: number[]) {
         let error = 0
 
         if (equation_solver === 0) {
-
-            //write('in cholesky')
-            //write("c_cholesky_decomp= " + c_cholesky_decomp)
-            // Module.onRuntimeInitialized = () => {
-            //     write("Module.onRuntimeInitialized = " + Module.onRuntimeInitialized)
-            // }
-            //write("Module.onRuntimeInitialized = " + Module.onRuntimeInitialized)
-
 
             let kstiff_array = new Float64Array(neq * neq);
             let k = 0
@@ -4594,8 +3588,6 @@ function berechne_kombinationen() {
 
     set_maxM_all(0.0); set_maxV_all(0.0); set_maxN_all(0.0); set_maxdisp_all(0.0); set_maxpress_all(0.0)
 
-    //console.log("...", nkombinationen, nelem_Balken, nlastfaelle)
-
     for (let i = 0; i < 3; i++) max_S_kombi[i].fill(0.0);
     max_disp_kombi.fill(0.0)
     max_press_kombi.fill(0.0)
@@ -4604,7 +3596,6 @@ function berechne_kombinationen() {
 
         for (let ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
             if (el[ielem].isActive) {
-                //console.log("nTeilungen", el[ielem].nTeilungen)
                 for (let iteil = 0; iteil < el[ielem].nTeilungen; iteil++) {
 
                     mom = 0.0
@@ -4626,7 +3617,6 @@ function berechne_kombinationen() {
                         if (System === 0 && el[ielem].elTyp === 0) {
                             if (ielem < nelem_Balken) press += el[ielem].bettung_[iLastfall][iteil] * kombiTabelle[iKomb][iLastfall];
                         }
-                        //console.log("mom...", iteil, iLastfall, mom, quer, norm)
                     }
 
                     set_maxM_all(Math.max(Math.abs(mom), maxM_all))
@@ -4655,7 +3645,6 @@ function berechne_kombinationen() {
             }
         }
 
-        //console.log("max_S_kombi, iKomb=", iKomb, max_S_kombi[0][iKomb], max_S_kombi[1][iKomb], max_S_kombi[2][iKomb], max_disp_kombi[iKomb])
     }
 
     // starre Stabenden
@@ -4685,9 +3674,6 @@ function berechne_kombinationen() {
         }
     }
 
-    //console.log("MAX_ALL", maxM_all, maxV_all, maxN_all, maxdisp_all, maxpress_all)
-
-
     // jetzt die Auflagerkombinationen
 
     for (let iKomb = 0; iKomb < nkombinationen; iKomb++) {
@@ -4706,7 +3692,6 @@ function berechne_kombinationen() {
 
         }
     }
-
 
     // jetzt die Knotenverformungen
 
@@ -4727,7 +3712,6 @@ function berechne_kombinationen() {
         }
     }
 
-
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -4738,7 +3722,6 @@ export function show_gleichungssystem(checked: boolean) {
     if (shadow) {
         const elem_darstellen = shadow.getElementById('id_element_darstellen') as HTMLSelectElement;
         let draw_element = Number(elem_darstellen.value)
-        // console.log("§§§§§§§§§§§§§§§ draw_element", draw_element)
 
         const eq_div = shadow.getElementById('id_gleichungssystem') as HTMLDivElement
 
@@ -4769,7 +3752,6 @@ export function show_gleichungssystem(checked: boolean) {
                 table.id = 'element_table';
 
                 let thead = table.createTHead();
-                //console.log('thead', thead);
                 let row = thead.insertRow();
                 for (let i = 0; i <= el[draw_element].neqe; i++) {
                     if (System === 0) {
@@ -4785,7 +3767,6 @@ export function show_gleichungssystem(checked: boolean) {
                             th0.style.padding = '5px';
                             th0.style.margin = '0px';
                             th0.style.textAlign = 'center';
-                            //th0.setAttribute('title', 'Hilfe')
                             row.appendChild(th0);
                         }
                     } else {
@@ -4799,7 +3780,6 @@ export function show_gleichungssystem(checked: boolean) {
                             th0.style.padding = '5px';
                             th0.style.margin = '0px';
                             th0.style.textAlign = 'center';
-                            //th0.setAttribute('title', 'Hilfe')
                             row.appendChild(th0);
                         }
                     }
@@ -4817,7 +3797,6 @@ export function show_gleichungssystem(checked: boolean) {
                         if (iSpalte === 0) newText = document.createTextNode(String(iZeile));
                         else newText = document.createTextNode(myFormat(el[draw_element].estm[iZeile - 1][iSpalte - 1], 0, 2));
                         newCell.style.textAlign = 'center';
-                        //   >>> newCell.style.backgroundColor = color_table_in   //'#b3ae00'   //'rgb(150,180, 180)';
                         newCell.style.padding = '5px';
                         newCell.style.margin = '0px';
                         if (iZeile === iSpalte) newCell.style.fontWeight = 'bold'
@@ -4840,7 +3819,6 @@ export function show_gleichungssystem(checked: boolean) {
                     table.id = 'element_mass_table';
 
                     let thead = table.createTHead();
-                    //console.log('thead', thead);
                     let row = thead.insertRow();
                     for (let i = 0; i <= el[draw_element].neqe; i++) {
                         if (System === 0) {
@@ -4856,7 +3834,6 @@ export function show_gleichungssystem(checked: boolean) {
                                 th0.style.padding = '5px';
                                 th0.style.margin = '0px';
                                 th0.style.textAlign = 'center';
-                                //th0.setAttribute('title', 'Hilfe')
                                 row.appendChild(th0);
                             }
                         } else {
@@ -4870,7 +3847,6 @@ export function show_gleichungssystem(checked: boolean) {
                                 th0.style.padding = '5px';
                                 th0.style.margin = '0px';
                                 th0.style.textAlign = 'center';
-                                //th0.setAttribute('title', 'Hilfe')
                                 row.appendChild(th0);
                             }
                         }
@@ -4888,7 +3864,6 @@ export function show_gleichungssystem(checked: boolean) {
                             if (iSpalte === 0) newText = document.createTextNode(String(iZeile));
                             else newText = document.createTextNode(myFormat(el[draw_element].emass[iZeile - 1][iSpalte - 1], 0, 4));
                             newCell.style.textAlign = 'center';
-                            //   >>> newCell.style.backgroundColor = color_table_in   //'#b3ae00'   //'rgb(150,180, 180)';
                             newCell.style.padding = '5px';
                             newCell.style.margin = '0px';
                             if (iZeile === iSpalte) newCell.style.fontWeight = 'bold'
@@ -4898,13 +3873,11 @@ export function show_gleichungssystem(checked: boolean) {
                 }
             }
 
-
             tag = document.createElement("p");
             text = document.createTextNode("Transformationsmatrix");
             tag.appendChild(text);
             tag.innerHTML = "<b>" + msg(str`Transformationsmatrix T, von global nach lokal ( {u}=[T]∙{U} ) für Element ${+draw_element + 1}`) + "</b>"
             eq_div?.appendChild(tag);
-
 
             {
                 const table = document.createElement('table');
@@ -4912,18 +3885,15 @@ export function show_gleichungssystem(checked: boolean) {
                 table.id = 'element_table';
 
                 let thead = table.createTHead();
-                //console.log('thead', thead);
                 let row = thead.insertRow();
                 for (let i = 0; i <= el[draw_element].neqeG; i++) {
                     if (table.tHead) {
                         const th0 = table.tHead.appendChild(document.createElement('th'));
                         if (i === 0) th0.innerHTML = 'lm';
                         else th0.innerHTML = String(+el[draw_element].lm[i - 1] + 1);
-                        //th0.title = "Elementnummer"
                         th0.style.padding = '5px';
                         th0.style.margin = '0px';
                         th0.style.textAlign = 'center';
-                        //th0.setAttribute('title', 'Hilfe')
                         row.appendChild(th0);
                     }
                 }
@@ -4940,7 +3910,6 @@ export function show_gleichungssystem(checked: boolean) {
                         if (iSpalte === 0) newText = document.createTextNode(String(iZeile));
                         else newText = document.createTextNode(myFormat(el[draw_element].transU[iZeile - 1][iSpalte - 1], 0, 2));
                         newCell.style.textAlign = 'center';
-                        //   >>> newCell.style.backgroundColor = color_table_in   //'#b3ae00'   //'rgb(150,180, 180)';
                         newCell.style.padding = '5px';
                         newCell.style.margin = '0px';
                         if (iZeile === iSpalte) newCell.style.fontWeight = 'bold'
@@ -4949,7 +3918,6 @@ export function show_gleichungssystem(checked: boolean) {
                 }
 
             }
-
 
             tag = document.createElement("p");
             text = document.createTextNode("Elementsteifigkeitsmatrix");
@@ -4963,24 +3931,20 @@ export function show_gleichungssystem(checked: boolean) {
                 table.id = 'element_table';
 
                 let thead = table.createTHead();
-                //console.log('thead', thead);
                 let row = thead.insertRow();
                 for (let i = 0; i <= el[draw_element].neqeG; i++) {
                     if (table.tHead) {
                         const th0 = table.tHead.appendChild(document.createElement('th'));
                         if (i === 0) th0.innerHTML = 'lm';
                         else th0.innerHTML = String(+el[draw_element].lm[i - 1] + 1);
-                        //th0.title = "Elementnummer"
                         th0.style.padding = '5px';
                         th0.style.margin = '0px';
                         th0.style.textAlign = 'center';
-                        //th0.setAttribute('title', 'Hilfe')
                         row.appendChild(th0);
                     }
                 }
 
                 let tbody = table.createTBody();
-                //      tbody.addEventListener('mousemove', this.POINTER_MOVE);
 
                 for (let iZeile = 1; iZeile <= el[draw_element].neqeG; iZeile++) {
                     let newRow = tbody.insertRow(-1);
@@ -4992,7 +3956,6 @@ export function show_gleichungssystem(checked: boolean) {
                         if (iSpalte === 0) newText = document.createTextNode(String(+el[draw_element].lm[iZeile - 1] + 1));
                         else newText = document.createTextNode(myFormat(el[draw_element].estiffG[iZeile - 1][iSpalte - 1], 0, 2));
                         newCell.style.textAlign = 'center';
-                        //   >>> newCell.style.backgroundColor = color_table_in   //'#b3ae00'   //'rgb(150,180, 180)';
                         newCell.style.padding = '5px';
                         newCell.style.margin = '0px';
                         if (iZeile === iSpalte) newCell.style.fontWeight = 'bold'
@@ -5008,8 +3971,6 @@ export function show_gleichungssystem(checked: boolean) {
                             let lmj = el[draw_element].lm[iSpalte]
                             if (lmj >= 0) {
                                 let cell = table.rows[+iZeile + 1].cells[+iSpalte + 1]
-                                //console.log("child", cell.innerText)
-                                //cell.style.fontWeight = 'bold'
                                 cell.style.color = 'blue'
                             }
                         }
@@ -5019,9 +3980,6 @@ export function show_gleichungssystem(checked: boolean) {
             }
 
             //                                                              Gesamtsteifigkeit
-
-            //console.log("U_",U_)
-            //console.log("R_",R_)
 
             if (stadyn !== 1) {
 
@@ -5037,7 +3995,6 @@ export function show_gleichungssystem(checked: boolean) {
                     table.id = 'equation_table';
 
                     let thead = table.createTHead();
-                    //console.log('thead', thead);
                     let row = thead.insertRow();
                     for (let i = 0; i <= neq + 2; i++) {
                         if (table.tHead) {
@@ -5046,11 +4003,9 @@ export function show_gleichungssystem(checked: boolean) {
                             else if (i <= neq) th0.innerHTML = String(i);
                             else if (i === neq + 1) th0.innerHTML = '{U}';
                             else th0.innerHTML = '{R}';
-                            //th0.title = "Elementnummer"
                             th0.style.padding = '5px';
                             th0.style.margin = '0px';
                             th0.style.textAlign = 'center';
-                            //th0.setAttribute('title', 'Hilfe')
                             row.appendChild(th0);
                         }
                     }
@@ -5069,7 +4024,6 @@ export function show_gleichungssystem(checked: boolean) {
                             else if (iSpalte === +neq + 1) newText = document.createTextNode(myFormat(U_[iZeile - 1], 0, 5));
                             else newText = document.createTextNode(myFormat(R_[iZeile - 1], 0, 3));
                             newCell.style.textAlign = 'center';
-                            //   >>> newCell.style.backgroundColor = color_table_in   //'#b3ae00'   //'rgb(150,180, 180)';
                             newCell.style.padding = '5px';
                             newCell.style.margin = '0px';
                             if (iZeile === iSpalte) newCell.style.fontWeight = 'bold'
@@ -5085,8 +4039,6 @@ export function show_gleichungssystem(checked: boolean) {
                                 let lmj = el[draw_element].lm[iSpalte]
                                 if (lmj >= 0) {
                                     let cell = table.rows[+lmi + 1].cells[+lmj + 1]
-                                    //console.log("child", cell.innerText)
-                                    //cell.style.fontWeight = 'bold'
                                     cell.style.color = 'blue'
                                 }
                             }
@@ -5095,7 +4047,6 @@ export function show_gleichungssystem(checked: boolean) {
                 }
             }
             else if (stadyn === 1) {   // Dynamik
-
 
                 tag = document.createElement("p");
                 text = document.createTextNode("Gesamtsteifigkeitsmatrix");
@@ -5109,20 +4060,15 @@ export function show_gleichungssystem(checked: boolean) {
                     table.id = 'equation_table';
 
                     let thead = table.createTHead();
-                    //console.log('thead', thead);
                     let row = thead.insertRow();
                     for (let i = 0; i <= neq; i++) {
                         if (table.tHead) {
                             const th0 = table.tHead.appendChild(document.createElement('th'));
                             if (i === 0) th0.innerHTML = '[K]';
-                            else /*if (i <= neq)*/ th0.innerHTML = String(i);
-                            // else if (i === neq + 1) th0.innerHTML = '{U}';
-                            // else th0.innerHTML = '{R}';
-                            //th0.title = "Elementnummer"
+                            else th0.innerHTML = String(i);
                             th0.style.padding = '5px';
                             th0.style.margin = '0px';
                             th0.style.textAlign = 'center';
-                            //th0.setAttribute('title', 'Hilfe')
                             row.appendChild(th0);
                         }
                     }
@@ -5137,11 +4083,8 @@ export function show_gleichungssystem(checked: boolean) {
 
                             newCell = newRow.insertCell(iSpalte); // Insert a cell in the row at index 0
                             if (iSpalte === 0) newText = document.createTextNode(String(iZeile));
-                            else /*if (iSpalte <= neq)*/ newText = document.createTextNode(myFormat(stm[iZeile - 1][iSpalte - 1], 0, 2));
-                            // else if (iSpalte === +neq + 1) newText = document.createTextNode(myFormat(U_[iZeile - 1], 0, 5));
-                            // else newText = document.createTextNode(myFormat(R_[iZeile - 1], 0, 3));
+                            else newText = document.createTextNode(myFormat(stm[iZeile - 1][iSpalte - 1], 0, 2));
                             newCell.style.textAlign = 'center';
-                            //   >>> newCell.style.backgroundColor = color_table_in   //'#b3ae00'   //'rgb(150,180, 180)';
                             newCell.style.padding = '5px';
                             newCell.style.margin = '0px';
                             if (iZeile === iSpalte) newCell.style.fontWeight = 'bold'
@@ -5157,15 +4100,12 @@ export function show_gleichungssystem(checked: boolean) {
                                 let lmj = el[draw_element].lm[iSpalte]
                                 if (lmj >= 0) {
                                     let cell = table.rows[+lmi + 1].cells[+lmj + 1]
-                                    //console.log("child", cell.innerText)
-                                    //cell.style.fontWeight = 'bold'
                                     cell.style.color = 'blue'
                                 }
                             }
                         }
                     }
                 }
-
 
                 tag = document.createElement("p");
                 text = document.createTextNode("Gesamtmassenmatrix");
@@ -5179,20 +4119,15 @@ export function show_gleichungssystem(checked: boolean) {
                     table.id = 'mass_equation_table';
 
                     let thead = table.createTHead();
-                    //console.log('thead', thead);
                     let row = thead.insertRow();
                     for (let i = 0; i <= neq; i++) {
                         if (table.tHead) {
                             const th0 = table.tHead.appendChild(document.createElement('th'));
                             if (i === 0) th0.innerHTML = '[M]';
-                            else /*if (i <= neq)*/ th0.innerHTML = String(i);
-                            // else if (i === neq + 1) th0.innerHTML = '{U}';
-                            // else th0.innerHTML = '{R}';
-                            //th0.title = "Elementnummer"
+                            else th0.innerHTML = String(i);
                             th0.style.padding = '5px';
                             th0.style.margin = '0px';
                             th0.style.textAlign = 'center';
-                            //th0.setAttribute('title', 'Hilfe')
                             row.appendChild(th0);
                         }
                     }
@@ -5207,11 +4142,8 @@ export function show_gleichungssystem(checked: boolean) {
 
                             newCell = newRow.insertCell(iSpalte); // Insert a cell in the row at index 0
                             if (iSpalte === 0) newText = document.createTextNode(String(iZeile));
-                            else /*if (iSpalte <= neq)*/ newText = document.createTextNode(myFormat(print_mass[iZeile - 1][iSpalte - 1], 0, 4));
-                            // else if (iSpalte === +neq + 1) newText = document.createTextNode(myFormat(U_[iZeile - 1], 0, 5));
-                            // else newText = document.createTextNode(myFormat(R_[iZeile - 1], 0, 3));
+                            else newText = document.createTextNode(myFormat(print_mass[iZeile - 1][iSpalte - 1], 0, 4));
                             newCell.style.textAlign = 'center';
-                            //   >>> newCell.style.backgroundColor = color_table_in   //'#b3ae00'   //'rgb(150,180, 180)';
                             newCell.style.padding = '5px';
                             newCell.style.margin = '0px';
                             if (iZeile === iSpalte) newCell.style.fontWeight = 'bold'
@@ -5227,8 +4159,6 @@ export function show_gleichungssystem(checked: boolean) {
                                 let lmj = el[draw_element].lm[iSpalte]
                                 if (lmj >= 0) {
                                     let cell = table.rows[+lmi + 1].cells[+lmj + 1]
-                                    //console.log("child", cell.innerText)
-                                    //cell.style.fontWeight = 'bold'
                                     cell.style.color = 'blue'
                                 }
                             }
@@ -5248,7 +4178,6 @@ export function show_gleichungssystem(checked: boolean) {
 // Laststeigerung (Stufe 4): Kombinationen mit Ausgangszustand, Schritte mit Laststeuerung
 //---------------------------------------------------------------------------------------------------------------
 
-
 // Wegsteuerung (Stufe 4a): Freiheitsgrad ieq soll den Wert ziel annehmen, λ wird mitbestimmt
 export interface TWegsteuerung {
     ieq: number
@@ -5257,7 +4186,6 @@ export interface TWegsteuerung {
     f_eigen: number[]
     lam: number
 }
-
 
 let det_melden = true                                   // Determinante ins Protokoll (nicht bei Laststeigerung)
 export let kombiTabelle_eingabe: number[][] = []        // Faktoren wie eingegeben (kombiTabelle enthält nach der
@@ -5663,11 +4591,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         const question_Text = msg('Es muss mindestens eine Kombination definiert sein')
         alertdialog('ok', question_Text);
 
-        // window.alert("Es muss mindestens eine Kombination definiert sein");
-
-        // let element = document.getElementById("id_tab_kombi"); // id_eingabe
-        // element?.click();
-
         return 1;
     }
 
@@ -5680,7 +4603,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
 
     const u_last = Array(neq);
 
-    //console.log("nkombinationen", nkombinationen)
     set_stabendkraefte(new TFArray3D(1, 6, 1, nelemTotal, 1, nkombinationen));
     set_lagerkraefte(new TFArray3D(0, nnodes - 1, 0, 2, 0, nkombinationen - 1));
     if (nNodeDisps > 0) { set_nodeDisp0Force(new TFArray3D_0(nNodeDisps, 3, nkombinationen)); nodeDisp0Force.zero(); }
@@ -5703,13 +4625,11 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         }
     }
 
-
     let pg = new Array(neq)
     let u_gesamt = new Array(neq)
     let R_last = new Array(neq)
 
     set_U_total(new Array(neq).fill(0.0))
-
 
     const kombi_eingabe = kombiTabelle.map((z) => [...z])       // Faktoren aus der Eingabe (Zeilen werden überschrieben)
     kombiTabelle_eingabe = kombi_eingabe
@@ -6044,7 +4964,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 }
             }
         }
-        // console.log("R Einzellasten", R)
 
         //  und jetzt noch die normalen Elementlasten
 
@@ -6062,11 +4981,9 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
 
             if (el[ielem].isActive && !el[ielem].is_plastic) {
 
-                //console.log("ELEMENTLASTEN,ielem", ielem)
                 for (let ieload = 0; ieload < neloads; ieload++) {
                     if (eload[ieload].element === ielem) {
                         const index = eload[ieload].lf - 1
-                        //console.log("elem kombi index,art", index, kombiTabelle[iKomb - 1][index], eload[ieload].art)
                         if (kombiTabelle[iKomb - 1][index] !== 0.0) {
 
                             if (eload[ieload].art === 8) el[ielem].berechneElementlasten(ieload)
@@ -6082,9 +4999,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 }
             }
         }
-        // console.log("R mit Elementlasten", R)
 
-        //for (i = 0; i < neq; i++) R[i] -= pg[i]   // Schiefstellung
     }
 
     // Schichtenstäbe mit nichtlinearem Material: beim Reißen springt die M-κ-Linie, der Newton braucht dort mehr
@@ -6112,7 +5027,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             for (i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
 
             R.fill(0.0);
-            //R_internal.fill(0.0)
 
             for (ielem = 0; ielem < nelemTotal; ielem++) {
 
@@ -6120,22 +5034,10 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
 
                     el[ielem].berechneElementsteifigkeitsmatrix(it_global);
                     el[ielem].addiereElementsteifigkeitmatrix(stiff)
-                    /*
-                                        for (let ieload = 0; ieload < neloads; ieload++) {
-                                            if ((eload[ieload].element === ielem) && (eload[ieload].lf === iKomb)) {
-                                                el[ielem].berechneElementlasten(ieload)
-                                            }
-                                        }
-                    */
                 }
             }
 
-            // for (j = 0; j < neq; j++) {
-            //     console.log('stiff[]', stiff[j])
-            // }
-
             // Aufstellen der rechte Seite, Einzellasten
-
 
             lasten_addieren(iKomb, R)
 
@@ -6151,12 +5053,10 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             if (it_global > 0) {
 
                 let pel = new Array(10).fill(0.0)
-                //let FeStabvor = new Array(10).fill(0.0)   // Stabvorverformungen
 
                 for (ielem = 0; ielem < nelem; ielem++) {
                     if (el[ielem].isActive) {
                         el[ielem].berechneElementlasten_Vorverformung(pel, pg, iKomb - 1)
-                        //console.log("P E L", ielem, pel)
 
                         for (j = 0; j < el[ielem].neqeG; j++) {
                             lmj = el[ielem].lm[j]
@@ -6167,7 +5067,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                     }
                 }
             }
-
 
             // wenn mindestens eine vorgegebenen Knotenverschiebung in der Kombination vorhanden ist,
             // dann für diese Freiheitsgrade Zeilen und Spalten bearbeiten
@@ -6196,7 +5095,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 }
             }
 
-
             if (bau_eq) {      // Bauzustände: Freiheitsgrade ohne aktives Element festhalten
                 for (i = 0; i < neq; i++) {
                     if (bau_eq[i]) continue
@@ -6207,11 +5105,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             for (i = 0; i < neq; i++) {
                 dR[i] = R[i] - R_internal[i]
                 R_[i] = R[i];
-                //console.log("R,Ri,dR", i, R[i], R_internal[i], dR[i], u[i])
             }
-            // console.log("dR[]", dR)
-            // console.log("R[]", R)
-            // console.log("R_internal[]", R_internal)
 
             for (i = 0; i < neq; i++) {
                 for (j = 0; j < neq; j++) {
@@ -6242,7 +5136,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 error = cholesky_solve_equation(stiff, dR);
             }
             if (error != 0) {
-                //window.alert("Gleichungssystem singulär");
 
                 const question_Text = msg('Steifigkeitsmatrix nicht positiv definit in Kombination') + " " + iKomb + ". " +
                     "<br>" + msg('Mögliche Ursachen: Lasten zu hoch in dieser Kombination.') +
@@ -6253,7 +5146,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 return { konvergiert: false, singulaer: true };
             }
 
-
             for (i = 0; i < neq; i++) {
                 du[i] = dR[i];
                 u[i] = u_gesamt[i] = u_gesamt[i] + du[i];
@@ -6262,48 +5154,18 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             }
 
             for (i = 0; i < neq; i++) {
-                //console.log("U", i, u[i] * 1000.0)    // in mm, mrad
                 u_lf[i][iKomb - 1] = u[i]
             }
-            // console.log("U[]", u)
-            // console.log("dU[]", U_)
             // Rückrechnung
 
             R_internal.fill(0.0)
 
             // Addiere Knotenverformungen, sofern vorhanden
 
-            // for (let ieload = 0; ieload < neloads; ieload++) {
-            //     const index = eload[ieload].lf - 1
-            //     if (kombiTabelle[iKomb - 1][index] !== 0.0) {
-            //         if ((eload[ieload].art === 8)) {
-            //             console.log("VORDEFINIERTE VERFORMUNGEN", ieload, eload[ieload].ieq0, eload[ieload].dispx0,kombiTabelle[iKomb - 1][index],index )
-
-            //             if (eload[ieload].ieq0[0] >= 0) {
-            //                 let ieq = eload[ieload].ieq0[0]
-            //                 console.log("I E Q 0", ieq)
-            //                 U_total[ieq] += eload[ieload].dispx0 * kombiTabelle[iKomb - 1][index]
-            //             }
-            //             if (eload[ieload].ieq0[1] >= 0) {
-            //                 let ieq = eload[ieload].ieq0[1]
-            //                 console.log("I E Q 1", ieq)
-            //                 U_total[ieq] += eload[ieload].dispz0 * kombiTabelle[iKomb - 1][index]
-            //             }
-            //             if (eload[ieload].ieq0[2] >= 0) {
-            //                 let ieq = eload[ieload].ieq0[2]
-            //                 console.log("I E Q 2", ieq)
-            //                 U_total[ieq] += eload[ieload].phi0 * kombiTabelle[iKomb - 1][index]
-            //             }
-            //         }
-            //     }
-            // }
-
-
             for (j = 0; j < nNodeDisps; j++) {
 
                 let index = nodeDisp0[j].lf - 1
                 if (kombiTabelle[iKomb - 1][index] !== 0.0) {
-                    //console.log("<<<<<<<<<<<<<<< nNodeDisps >>>>>>>>>>>>>", i, nodeDisp0[j].lf, iKomb)
                     if (nodeDisp0[j].dispL[0] && !node[nodeDisp0[j].node].starr_aus[0]) {   // starr mit Ausfall: Fußpunkt
                         let ieq = node[nodeDisp0[j].node].L[0]
                         U_total[ieq] += nodeDisp0[j].dispx0 * kombiTabelle[iKomb - 1][index] / 1000
@@ -6318,9 +5180,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                     }
                 }
             }
-
-
-            //console.log("U_TOTAL", u, U_total)
 
             innere_kraefte(iKomb);
 
@@ -6346,7 +5205,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 rest_alt = r
             }
 
-
             // Überprüfe Konvergenz der Verformungen und Kräfte
 
             {
@@ -6359,10 +5217,8 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 nenner = Math.sqrt(nenner)
                 if (nenner === 0.0) eps_disp = 0.0;
                 else eps_disp = zaehler / nenner;
-                //write('Toleranz eps in Iterationsschritt ' + iter + ' = ' + eps_disp)
 
                 for (let i = 0; i < neq; i++) u_last[i] = u[i];
-
 
                 for (let ieload = 0; ieload < neloads; ieload++) {
                     const index = eload[ieload].lf - 1
@@ -6396,8 +5252,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
 
                 if (ausgabe_iterationen) write(msg(str`Toleranz in Iterationsschritt ${iter}`) + ', eps_disp = ' + myFormat(eps_disp, 5, 5, 1) + ', eps_force = ' + myFormat(eps_force, 5, 5, 1))
 
-                //for (let i = 0; i < neq; i++) R_internal[i] = R_[i];
-
             }
 
             if (it_global === 0) {     // Schiefstellung
@@ -6417,11 +5271,9 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                                 ieq = i;
                             }
                         }
-                        //console.log("UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU umax=", umax)
 
                     } else {
                         ieq = node[maxU_node - 1].L[maxU_dir]
-                        //console.log("schief", ieq, u[ieq])
                         umax = Math.abs(u[ieq])
                     }
 
@@ -6431,7 +5283,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                         if (vorzeichen_U === 0.0) vorzeichen_U = 1.0
                         let vorzeichen_umax = Math.sign(u[ieq])
                         let faktor = vorzeichen_U * vorzeichen_umax * maxU_schief / umax
-                        //console.log("vorzeichen", vorzeichen_U, vorzeichen_umax, faktor)
                         for (i = 0; i < neq; i++) {
                             pg[i] = u[i] * faktor
                             if (Math.abs(pg[i]) > pg_max) pg_max = Math.abs(pg[i])
@@ -6445,8 +5296,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                     }
                     maxValue_u0[iKomb - 1].ieq = ieq
                     maxValue_u0[iKomb - 1].u0 = pg_max
-
-                    //console.log("pg", pg)
 
                 }
             }
@@ -6500,7 +5349,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                     if (ieq === -1) {
                         disp[j] = 0
                     } else {
-                        // ?? disp[j] = u[ieq] * 1000     // Umrechnung in mm und mrad
                         disp[j] = U_total[ieq] * 1000     // Umrechnung in mm und mrad
                     }
                 }
@@ -6512,25 +5360,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
 
                 // Knotenverformungen wieder einarbeiten
 
-                // for (j = 0; j < nNodeDisps; j++) {
-                //     for (let ieload = 0; ieload < neloads; ieload++) {
-                //         const index = eload[ieload].lf - 1
-                //         if (kombiTabelle[iKomb - 1][index] !== 0.0) {
-                //             if (nodeDisp0[j].node === i) {
-                //                 //console.log("<<<<<<<<<<<<<<< nNodeDisps >>>>>>>>>>>>>", i, nodeDisp0[j].lf, iKomb)
-                //                 if (nodeDisp0[j].dispx0 !== 0) {
-                //                     disp[0] = nodeDisp0[j].dispx0 * kombiTabelle[iKomb - 1][index]
-                //                 }
-                //                 if (nodeDisp0[j].dispz0 !== 0) {
-                //                     disp[1] = nodeDisp0[j].dispz0 * kombiTabelle[iKomb - 1][index]
-                //                 }
-                //                 if (nodeDisp0[j].phi0 !== 0) {
-                //                     disp[2] = nodeDisp0[j].phi0 * kombiTabelle[iKomb - 1][index]
-                //                 }
-                //             }
-                //         }
-                //     }
-                // }
                 for (j = 0; j < 3; j++) disp_print.set(i + 1, j + 1, iKomb, disp[j])
 
             }
@@ -6559,12 +5388,10 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         if (nNodeDisps > 0) {
             for (let k = 0; k < nNodeDisps; k++) {
                 let index = nodeDisp0[k].lf - 1
-                //console.log("nodeDisp0 index", k, index, iKomb, kombiTabelle[iKomb - 1][index])
                 if (kombiTabelle[iKomb - 1][index] !== 0.0) {
                     for (let j = 0; j < 3; j++) {
                         if (nodeDisp0[k].dispL[j]) {
                             nodi = nodeDisp0[k].node
-                            //console.log("nodeDisp0Force", k, j, iKomb, lagerkraft[nodi][j])
                             nodeDisp0Force.set(k, j, iKomb - 1, -lagerkraft[nodi][j]);
                             if (node[nodi].L_org[j] !== 1) lagerkraft[nodi][j] = 0.0   // kein starres Lager
                         }
@@ -6577,7 +5404,6 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             for (i = 0; i < nelem_Federn; i++) {
 
                 let iFeder = i + nelem_Balken + nelem_koppelfedern
-                //console.log("FEDER hängt an Knoten", el[iFeder].nod)
                 nodi = el[iFeder].nod
                 for (let j = 0; j < 3; j++) {
                     if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = stabendkraefte._(j + 1, iFeder + 1, iKomb);
@@ -6585,15 +5411,11 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             }
         }
 
-
         for (let inode = 0; inode < nnodes; inode++) {
             lagerkraefte.set(inode, 0, iKomb - 1, lagerkraft[inode][0]);
             lagerkraefte.set(inode, 1, iKomb - 1, lagerkraft[inode][1]);
             lagerkraefte.set(inode, 2, iKomb - 1, lagerkraft[inode][2]);
         }
-        //for (i = 0; i < nnodesTotal; i++) {
-        //    console.log("Lager", i + 1, lagerkraft[i][0], lagerkraft[i][1], lagerkraft[i][2])
-        //}
     }
     // Laststufe merken: Nachlauf in den Ergebnisplatz, dort speichern; Größtwerte und lagerkraft bleiben wie vorher
     const stufe_merken_nl = (iKomb: number) => (lam: number, neu: boolean) => {
@@ -6755,24 +5577,9 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             keineKonvergenzErreicht = true
         }
 
-
     }   //ende iKomb
 
     bau_ende()
     det_melden = true
     return 0;
 }
-
-// //---------------------------------------------------------------------------------------------------------------
-// export async function alertdialog(trueButton_text: string, question_text: string) {
-//     //-----------------------------------------------------------------------------------------------------------
-
-//     const dialogAlert = new AlertDialog({
-//         trueButton_Text: trueButton_text,
-//         question_Text: question_text,
-//     });
-//     return await dialogAlert.confirm();
-
-//     // return 1;
-
-// }
