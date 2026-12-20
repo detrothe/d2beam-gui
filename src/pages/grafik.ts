@@ -1646,7 +1646,10 @@ function draw_spannglieder(two: Two) {
     const sf = 0.08 * slmax / smax * scaleFactor_panel
     const lw = 2 / devicePixelRatio
     tabellen.forEach((t, it) => {
-        const farbe = FARBEN_SPANN[it % FARBEN_SPANN.length]
+        // Farbe nach der Stelle in der Liste der Spannglieder, damit ein Spannglied in jedem Lastfall gleich aussieht
+        let ifarbe = spannglieder.findIndex((g) => g.name === t.name)
+        if (ifarbe < 0) ifarbe = it
+        const farbe = FARBEN_SPANN[ifarbe % FARBEN_SPANN.length]
         let gr = { wert: -Infinity, x: 0.0, z: 0.0, tx: 0.0, tz: 0.0, P: 0.0 }
         const elemente = [...new Set(t.zeilen.map((z) => z.ielem))]
         for (const ielem of elemente) {

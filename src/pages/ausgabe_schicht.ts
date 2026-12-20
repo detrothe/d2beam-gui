@@ -188,7 +188,19 @@ function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean, 
             }
         }
     }
-    const erg = [...tab.values()].sort((a, b) => a.name.localeCompare(b.name))
+    // nur Spannglieder, die im Lastfall bzw. in der Kombination vorgespannt sind (σ_p0 an mindestens einer Stelle)
+    const erg: TSpannTabelle[] = []
+    for (const t of tab.values()) {
+        let vorgespannt = false
+        for (const z of t.zeilen) {
+            if (z.s0 !== 0) {
+                vorgespannt = true
+                break
+            }
+        }
+        if (vorgespannt) erg.push(t)
+    }
+    erg.sort((a, b) => a.name.localeCompare(b.name))
     for (const t of erg) {
         t.zeilen.sort((a, b) => a.s - b.s)
         // Stoß zweier Elemente: nur eine Zeile, wenn beide Seiten gleich sind (ein Sprung bleibt sichtbar)

@@ -429,6 +429,15 @@
 		the control panel shows the distribution of σ<sub>p</sub>; move the mouse to see the values.
 	</p>
 	<p>
+		<b>Several tendons:</b> A tendon is always present in the cross-section, in every load case and every
+		combination, even if you assign its prestress to a different load case or do not prestress it at all. It belongs
+		to the transformed cross-section or to the layers and strains together with the concrete (bond). A tendon
+		without prestress in a load case therefore acts like reinforcing steel and gets a Δσ<sub>p</sub> from the loads.
+		This is necessary: combinations are superposed from the load cases, which only works if all load cases are
+		calculated on the same system. The graphic and the table “Tendons” only show the tendons that are prestressed in
+		the selected load case or combination.
+	</p>
+	<p>
 		For the <b>Beam d2beam</b>, d2beam calculates linearly with transformed cross-section values (prestressing steel
 		and reinforcing steel with n = E<sub>s</sub>/E), first-order theory only. For second-order theory, the cracked
 		state and nonlinear material, use the <b>layered beam</b>. The element load “Turnbuckle” shortens a member
