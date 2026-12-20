@@ -240,3 +240,33 @@ export function check_doppelter_Stab(index1: number, index2: number): boolean {
 
 // Deckkraft der Füllflächen in CAD und Grafik (aus grafik.ts, V3.8.10)
 export const opacity = 0.5
+
+// Pfeil- und Textstile für Lasten, gemeinsam von grafik.ts und cad_draw_elementlasten.ts genutzt (aus grafik.ts, V3.8.11)
+export const style_txt_knotenlast = {
+    family: "'d2beam-phi', system-ui, sans-serif",
+    size: 14,
+    fill: '#ba0000',
+    weight: 'bold'
+};
+
+export const style_txt_knotenlast_element = {
+    family: "'d2beam-phi', system-ui, sans-serif",
+    size: 14,
+    fill: '#ba0000',
+    weight: 'bold'
+};
+
+export const style_pfeil = {
+    b: 20,
+    h: 10,
+    linewidth: 2,
+    color: '#000000'
+}
+
+export const style_pfeil_moment_element = {
+    radius: 40,
+    b: 22,
+    h: 14,
+    linewidth: 7,
+    color: '#ba0000'
+}

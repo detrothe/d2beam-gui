@@ -16,7 +16,7 @@ import { alertdialog } from "./confirm_dialog"
 import { CAD_BEMASSUNG, CAD_KNLAST, CAD_KNMASSE, CAD_KNOTEN, CAD_KNOTVERFORMUNG, CAD_LAGER, CAD_STAB, list } from "./cad_zustand";
 import { TCAD_Bemassung } from "./cad_bemassung";
 import { cad_buttons } from "./cad_buttons";
-import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_draw_elementlasten";
+import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_lastfaelle";
 import { CADNodes } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knoten, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
 import { matprop_flag, stadyn as stadyn_rechnen, matprop_zv, THIIO_flag } from "./rechnen_optionen";

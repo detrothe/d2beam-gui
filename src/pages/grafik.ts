@@ -47,7 +47,7 @@ import { nnodalMass, nodalmass } from "./rechnen_zustand";
 import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, verformungen_einschalten, set_reset_dyn_eigenformen_hook } from '../components/dr-control-panel'
 import { saveAs } from 'file-saver';
 import { init_cad, init_two_cad } from './cad_aufrufe';
-import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, unit_force, unit_moment, opacity } from './cad_zustand';
+import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, unit_force, unit_moment, opacity, style_txt_knotenlast, style_txt_knotenlast_element, style_pfeil, style_pfeil_moment_element } from './cad_zustand';
 
 /** Biegestab oder Schichtenstab (Biegelinie mit Hermite-Ansätzen) */
 const biegestab = (typ: number) => typ === 0 || ist_schichtenstab(typ)
@@ -244,26 +244,6 @@ const style_txt_lager = {
     weight: 'bold'
 };
 
-export const style_txt_knotenlast = {
-    family: "'d2beam-phi', system-ui, sans-serif",
-    size: 14,
-    fill: '#ba0000',
-    weight: 'bold'
-};
-
-export const style_txt_knotenlast_element = {
-    family: "'d2beam-phi', system-ui, sans-serif",
-    size: 14,
-    fill: '#ba0000',
-    weight: 'bold'
-};
-
-export const style_pfeil = {
-    b: 20,
-    h: 10,
-    linewidth: 2,
-    color: '#000000'
-}
 const style_pfeil_pix = {
     b: 15,
     h: 6,
@@ -304,14 +284,6 @@ const style_pfeil_moment = {
     color: '#ba0000'
 }
 
-
-export const style_pfeil_moment_element = {
-    radius: 40,
-    b: 22,
-    h: 14,
-    linewidth: 7,
-    color: '#ba0000'
-}
 
 const style_pfeil_koord = {
     a: 35,

@@ -82,13 +82,7 @@ import {
     raster_offset_z,
     set_einheit_bemassung
 } from './cad_zustand';
-import {
-    CMAXVALUESLOAD,
-    max_Lastfall,
-    max_value_lasten,
-    set_max_lastfall,
-    zero_max_lastfall,
-} from './cad_draw_elementlasten';
+import { CMAXVALUESLOAD, max_Lastfall, max_value_lasten, set_max_lastfall, zero_max_lastfall } from './cad_lastfaelle';
 import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
 import { drDialogKnotenmasse } from '../components/dr-dialog_knotenmasse';
 import { elemente_aufbauen } from './cad_elemente_laden';

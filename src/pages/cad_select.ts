@@ -30,7 +30,7 @@ import { showDialog_elementlast, showDialog_knotenlast, showDialog_knotenmasse, 
 import { buttons_control, set_multi_select_aufrufe } from "./cad_modus"
 import { drawer_1_control, set_help_text } from "./cad_hilfe"
 import { draw_knotenlast, draw_knotenmasse, draw_lager, drawStab } from "./cad_draw_elemente"
-import { find_max_Lastfall, find_maxValues_eloads, set_max_lastfall } from "./cad_draw_elementlasten"
+import { find_max_Lastfall, find_maxValues_eloads, set_max_lastfall } from "./cad_lastfaelle";
 import { CNodeDisp, draw_knotenverformung, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung"
 import { add_cad_node, add_element_nodes, find_nearest_stab_node, get_cad_node_X, get_cad_node_Z } from "./cad_node"
 import { TCAD_Element, TCAD_ElLast, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"

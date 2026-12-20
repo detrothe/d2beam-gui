@@ -1,7 +1,6 @@
 import Two from "two.js"
 import { CTrans } from "./trans"
 import { TCAD_Einzellast, TCAD_Element, TCAD_ElLast, TCAD_Knotenlast, TCAD_Knotenverformung, TCAD_Spannschloss, TCAD_Stab, TCAD_Stabvorverformung, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_Vorspannung } from "./CCAD_element"
-import { style_pfeil, style_pfeil_moment_element, style_txt_knotenlast, style_txt_knotenlast_element } from "./grafik"
 import { myFormat } from "./utility"
 import {
     CAD_KNLAST,
@@ -17,7 +16,8 @@ import {
     unit_moment
 } from "./cad_zustand"
 import { draw_arrow, draw_BoundingClientRect_xz, draw_moment_arrow } from "./cad_draw_pfeile"
-import { opacity } from "./cad_zustand"
+import { opacity, style_pfeil, style_pfeil_moment_element, style_txt_knotenlast, style_txt_knotenlast_element } from "./cad_zustand"
+import { max_Lastfall, max_value_lasten } from "./cad_lastfaelle"
 import { get_cad_node_X, get_cad_node_Z } from "./cad_node"
 import { buttons_control } from "./cad_modus"
 import { tausche_0_1_und_2_3 } from "./lib"
@@ -28,108 +28,6 @@ const style_pfeil_knotenlast_element = {
     h: 16,
     linewidth: 7,
     color: '#ba0000'
-}
-
-export class CMAXVALUESLOAD {
-    eload = 0.0
-    constructor() {
-        this.eload = 0.0
-    }
-
-}
-
-export let max_value_lasten = [] as CMAXVALUESLOAD[];
-
-export let max_Lastfall = 0
-
-export function zero_max_lastfall() {
-    max_Lastfall = 0;
-    max_value_lasten.length = 0;
-}
-
-export function set_max_lastfall(lf: number) {
-    if (lf > max_Lastfall) {
-        for (let i = max_Lastfall; i < lf; i++) {
-            max_value_lasten.push(new CMAXVALUESLOAD);
-        }
-        max_Lastfall = lf;
-    }
-}
-
-export function new_max_lastfall(lf: number) {
-    let div = max_Lastfall - lf
-    for (let i = 0; i < div; i++) {
-        max_value_lasten.pop();
-    }
-    max_Lastfall = lf;
-}
-
-//---------------------------------------------------------------------------------------------------------------
-export function find_max_Lastfall(): boolean {
-    //-----------------------------------------------------------------------------------------------------------
-
-    let max_Lastfall_old = max_Lastfall;
-    max_Lastfall = 0
-
-
-    for (let i = 0; i < list.size; i++) {
-        let obj = list.getNext(i) as TCAD_Element;
-        if (obj.elTyp === CAD_STAB) {
-            let neloads = (obj as TCAD_Stab).elast.length
-            if (neloads > 0) {
-                for (let j = 0; j < neloads; j++) {
-                    let lf = (obj as TCAD_Stab).elast[j].lastfall
-                    if (lf > max_Lastfall) max_Lastfall = lf
-                }
-            }
-        }
-        else if (obj.elTyp === CAD_KNLAST) {
-            let lf = (obj as TCAD_Knotenlast).knlast.lf
-            if (lf > max_Lastfall) max_Lastfall = lf
-        }
-        else if (obj.elTyp === CAD_KNOTVERFORMUNG) {
-            let lf = (obj as TCAD_Knotenverformung).nodeDisp.lf
-            if (lf > max_Lastfall) max_Lastfall = lf
-        }
-    }
-    console.log("MAX LASTFALL", max_Lastfall)
-
-    if (max_Lastfall !== max_Lastfall_old) return true;    // Änderung der größten Lastfall nummer
-    else return false;
-}
-
-//---------------------------------------------------------------------------------------------------------------
-export function find_maxValues_eloads() {
-    //-----------------------------------------------------------------------------------------------------------
-
-    max_value_lasten.length = 0
-
-    console.log("in find_maxValues_eloads, max_Lastfall", max_Lastfall)
-
-    for (let i = 0; i < max_Lastfall; i++) {
-        max_value_lasten.push(new CMAXVALUESLOAD);
-    }
-
-    for (let i = 0; i < list.size; i++) {
-        let obj = list.getNext(i) as TCAD_Stab;
-        if (obj.elTyp === CAD_STAB) {
-            let neloads = obj.elast.length
-            if (neloads > 0) {
-                for (let j = 0; j < neloads; j++) {
-                    let typ = (obj.elast[j] as TCAD_ElLast).typ
-                    let lf = obj.elast[j].lastfall
-                    if (typ === 0) { // Streckenlast
-                        if (Math.abs((obj.elast[j] as TCAD_Streckenlast).pL) > max_value_lasten[lf - 1].eload) max_value_lasten[lf - 1].eload = Math.abs((obj.elast[j] as TCAD_Streckenlast).pL);
-                        if (Math.abs((obj.elast[j] as TCAD_Streckenlast).pR) > max_value_lasten[lf - 1].eload) max_value_lasten[lf - 1].eload = Math.abs((obj.elast[j] as TCAD_Streckenlast).pR);
-                    }
-                }
-            }
-        }
-    }
-
-    for (let i = 0; i < max_Lastfall; i++) {
-        console.log("max_value_lasten", max_value_lasten[i].eload)
-    }
 }
 
 //--------------------------------------------------------------------------------------------------------

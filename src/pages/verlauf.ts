@@ -13,7 +13,7 @@ import { init_cad } from './cad_aufrufe';
 import { list, selected_element, two, CAD_LAGER, CAD_STAB } from './cad_zustand';
 import { CADNodes, reset_ID_counter } from './cad_node';
 import { elemente_aufbauen } from './cad_elemente_laden';
-import { find_max_Lastfall, find_maxValues_eloads } from './cad_draw_elementlasten';
+import { find_max_Lastfall, find_maxValues_eloads } from './cad_lastfaelle';
 import { berechnungErforderlich, set_aenderungs_hook } from './globals';
 import { alertdialog } from './confirm_dialog';
 import { set_federkennlinien_hooks } from './federkennlinien';

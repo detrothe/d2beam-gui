@@ -67,7 +67,7 @@ import {
 // import { abbruch_property_dialog, delete_element_dialog, show_add_elload_dialog, show_property_dialog } from './cad_contextmenu';
 // import SlTabPanel from '@shoelace-style/shoelace/dist/components/tab-panel/tab-panel.js';
 // import SlTabGroup from '@shoelace-style/shoelace/dist/components/tab-group/tab-group.js';
-import { set_max_lastfall, zero_max_lastfall } from './cad_draw_elementlasten';
+import { set_max_lastfall, zero_max_lastfall } from './cad_lastfaelle';
 import { reset_cad_nodes } from './cad_node';
 // import { info_Eigenwertberechnung, info_Materialeigenschaften } from './infos';
 import { set_current_filename } from './haupt';

@@ -13,7 +13,7 @@ import { CAD_KNLAST, CAD_STAB, list } from './cad_zustand';
 import { add_element_nodes, remove_element_nodes } from './cad_node';
 import { TCAD_Knotenlast, type TCAD_Stab } from './CCAD_element';
 import { TLoads } from './rechnen_typen';
-import { find_max_Lastfall, find_maxValues_eloads } from './cad_draw_elementlasten';
+import { find_max_Lastfall, find_maxValues_eloads } from './cad_lastfaelle';
 import { lastfall_zeile_setzen, SP_BEZ, SP_KAT, SP_MASSE } from './lastfall_kategorien';
 import { resizeTables } from './haupt_2';
 import { myFormat } from './utility';

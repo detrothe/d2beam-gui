@@ -12,7 +12,8 @@ import { TMass } from './rechnen_typen'
 import { CTrans } from './trans';
 import { bettung_text, myFormat, write, zeilen_mitten } from './utility';
 import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Stab } from './CCAD_element';
-import { draw_elementlasten, max_Lastfall } from './cad_draw_elementlasten';
+import { draw_elementlasten } from './cad_draw_elementlasten';
+import { max_Lastfall } from './cad_lastfaelle';
 //import { two } from './cad';
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from './cad_node';
 //import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';

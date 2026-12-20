@@ -4,7 +4,7 @@ import { init_cad, keydown } from "./cad";
 import { reset_pointer_length, CAD_ELLAST, list, selected_element, set_zoomIsActive, tr, two } from "./cad_zustand";
 import { buttons_control, index_stab, picked_obj } from "./cad_modus";
 import { draw_stab_gelenke, drawStab } from "./cad_draw_elemente";
-import { find_max_Lastfall, find_maxValues_eloads, max_value_lasten, set_max_lastfall } from "./cad_draw_elementlasten";
+import { find_max_Lastfall, find_maxValues_eloads, max_value_lasten, set_max_lastfall } from "./cad_lastfaelle";
 import { remove_element_nodes } from "./cad_node";
 import { TCAD_Stab } from "./CCAD_element";
 import { berechnungErforderlich } from "./globals";
