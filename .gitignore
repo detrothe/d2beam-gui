@@ -9,3 +9,6 @@ types
 
 # Python-Cache der Nachrechnungsskripte
 __pycache__/
+
+# Ausgabe der VS-Code-Erweiterung VS Code Counter
+.VSCodeCounter/
