@@ -453,8 +453,6 @@ export class drHaupt extends LitElement {
         fill-rule="evenodd" />
     </svg>
                   </button>
-                  <!-- <button class="btn_small" @click="${info_Materialeigenschaften}"><sl-icon name="info-lg"></sl-icon></button> -->
-                  <!-- <button class="btn_small" @click="${info_Materialeigenschaften}"><i class="fa fa-info"></i></button> -->
               </td>
             </tr>
             <tr>
@@ -537,7 +535,6 @@ export class drHaupt extends LitElement {
       <!--------------------------------------------------------------------------------------->
       <sl-tab-panel name="tab-grafik"  id="id_tab-grafik">
         <div id="id_grafik" style=" background-color:#ffffff;margin:0;padding:0;position:relative;top:0;overflow:hidden;">
-        <!-- <div id="id_grafik" > -->
           <div id="id_grafik_oben">
           <dr-control-panel id="id_control_panel" ohne_bau></dr-control-panel>
           <!-- bis zum ersten Rechnen ohne Inhalt: ausgeblendet, init_grafik() blendet ein -->
@@ -569,10 +566,6 @@ export class drHaupt extends LitElement {
 
           <div id="artboard" style="margin:0;padding:0;background-color:#ffffff;min-height:80vh;overflow:hidden;"></div>
           <div id="svg_artboard" style="margin:0;padding:0;display:none"></div>
-<!--
-          <div id="artboard" style="background-color:#ffffff;"></div>
-          <div id="svg_artboard" style="display:none"></div>
--->
         </div>
       </sl-tab-panel>
 
@@ -622,7 +615,6 @@ export class drHaupt extends LitElement {
         <h3 class="abschnitt">${msg('Federn')}</h3>
         <dr-federkennlinien id="id_federkennlinien"></dr-federkennlinien>
 
-        <!-- <dr-layerquerschnitt id="id_dialog"></dr-layerquerschnitt> -->
         <dr-rechteckquerschnitt id="id_dialog_rechteck"></dr-rechteckquerschnitt>
         <dr-dialog-schichtquerschnitt id="id_dialog_schichtquerschnitt"></dr-dialog-schichtquerschnitt>
         <dr-dialog-bewehrungssatz id="id_dialog_bewehrungssatz"></dr-dialog-bewehrungssatz>
@@ -1270,16 +1262,6 @@ export class drHaupt extends LitElement {
               </td>
               <td>
               <dr-button-pm id="id_neigv" nel="1" minValue="0" inputid="neigv"  @change=${() => berechnungErforderlich()}></dr-button-pm>
-                <!-- <input
-                  type="number"
-                  step="1"
-                  min="1"
-                  id="id_neigv"
-                  name="neigv"
-                  class="input_tab"
-                  value="1"
-                  @change=${() => berechnungErforderlich()}
-                /> -->
               </td>
             </tr>
 

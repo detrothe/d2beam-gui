@@ -164,8 +164,6 @@ export class drDialogElementlasten extends LitElement {
 
       <div id="id_streckenlast">
         <p>
-          <!-- Art: -->
-          <!-- <input type="number" step="any" id="id_art" name="art" pattern="[0-9.,eE+-]*" value="" /> -->
           <sl-select id="id_art" label=${msg('Art der Trapezstreckenlast :')} value="0">
             <sl-option value="0">${msg('senkrecht auf Stab')}</sl-option>
             <sl-option value="1">${msg('in globaler z-Richtung')}</sl-option>
@@ -300,7 +298,6 @@ export class drDialogElementlasten extends LitElement {
       </div>
 
       <form method="dialog">
-        <!-- <sl-button id="Anwenden" value="anwenden" @click="${this._dialog_anwenden}">Anwenden</sl-button> -->
         <sl-button id="OK" value="ok" @click="${this._dialog_ok}">${msg('ok')}</sl-button>
         <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">${msg('Abbrechen')}</sl-button>
       </form>

@@ -139,7 +139,6 @@ export class drDialogSelektTyp extends LitElement {
             <sl-radio value="3">${msg('Lager')}</sl-radio>
             <sl-radio value="4">${msg('Knotenmasse')}</sl-radio>
             <sl-radio value="5">${msg('Knotenverformung')}</sl-radio>
-            <!-- <sl-radio value="5">Bemassung</sl-radio> -->
          </sl-radio-group>
 
          <br />
