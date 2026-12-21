@@ -91,6 +91,8 @@
 			<br>
 			<a href="#bettung">Appui élastique, appui en cisaillement et pression du sol</a>
 			<br>
+			<a href="#normalkraft_dynamik">Effort normal en dynamique : K − K<sub>G</sub> et P-Δ</a>
+			<br>
 			<a href="#hinweiseApp">Remarques sur l'utilisation de l'application</a>
 			<br>
 			<a href="#darstellung_2D">Représentations 2D</a>
@@ -590,6 +592,54 @@
 				en éléments se trouve dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#elastische-bettung-1" target="_blank">manuel théorique, chapitre 10</a> (en
 				allemand).
 			</p>
+
+			<h2 id="normalkraft_dynamik">
+				<a href="#">Effort normal en dynamique : K − K<sub>G</sub> et P-Δ</a>
+			</h2>
+			<p>
+				Les efforts de compression assouplissent une structure, ses fréquences propres diminuent.
+				Normalement, l'analyse dynamique utilise la rigidité du 1er ordre. Sous <b>« Effort normal
+				(K − K<sub>G</sub>) »</b> dans l'onglet Dynamique, tu choisis un état statique dont les efforts normaux
+				sont pris en compte : un cas de charge, une combinaison ou la fin d'une phase de construction, chacun
+				avec son numéro. d2beam calcule d'abord cet état en statique, puis les valeurs propres avec
+				K − K<sub>G</sub>. Sous le tableau des valeurs propres, il est indiqué de quel état provient l'effort
+				normal.
+			</p>
+			<ul>
+				<li>
+					<b>Seule la compression</b> compte, comme en théorie du 2nd ordre : la traction ne rigidifie pas.
+				</li>
+				<li>
+					Avec « Matrice de rigidité géom. : <b>Effet P-Δ uniquement</b> » dans l'onglet Pro, d2beam ne prend
+					en compte que l'inclinaison de la corde de la barre, avec « Approche complète » aussi la courbure
+					dans la barre. Divise les barres comprimées en au moins 2, mieux 4 éléments.
+				</li>
+				<li>
+					<b>Analyse temporelle :</b> la même part de rigidité agit dans l'analyse temporelle linéaire et en
+					FNA (P-Δ). Si un état initial est choisi pour l'analyse temporelle, c'est toujours son effort normal
+					qui s'applique, afin que les modes propres et l'analyse temporelle concordent. L'effort normal reste
+					constant pendant la vibration. Sans état initial, l'état choisi n'agit que par K<sub>G</sub> ; il
+					n'est pas ajouté aux résultats.
+				</li>
+				<li>
+					Si l'état se situe <b>au-delà de la charge critique</b> (α<sub>cr</sub> ≤ 1), d2beam signale que le
+					système est instable et ne calcule pas de valeurs propres.
+				</li>
+				<li>
+					Avec <i>statique + séisme</i>, le choix n'a aucun effet : l'EC 8 y prend en compte l'effet P-Δ par
+					le coefficient θ, sinon il serait compté deux fois.
+				</li>
+			</ul>
+			<p>
+				Exemple : un poteau en console avec L = 4 m, EI = 48 000 kNm² et une masse de 10 t en tête a
+				f = 2,39 Hz sans effort normal. Avec une compression P = 1000 kN en tête et P-Δ, la rigidité vaut
+				k = 3EI/L³ − P/L = 2250 − 250 = 2000 kN/m et f = 2,25 Hz. Si un ressort en pied plastifie en FNA,
+				P-Δ rend la rigidité tangente négative, et le poteau dérive d'un côté ou bascule sous une charge
+				élevée. La démonstration se trouve dans le
+				<a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einfluss-der-normalkraft-mathbfk---mathbfk_g" target="_blank">manuel théorique,
+				section 13.8</a> et le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#dynamik-zeitverlauf" target="_blank">chapitre 16</a> (en allemand).
+			</p>
+
 			<p>
 				<h1 id="hinweiseApp">
 					<a href="#">

@@ -92,6 +92,8 @@
 		<br>
 		<a href="#bettung">Elastic foundation, shear foundation and soil pressure</a>
 		<br>
+		<a href="#normalkraft_dynamik">Normal force in dynamics: K − K<sub>G</sub> and P-Δ</a>
+		<br>
 		<a href="#hinweiseApp">Notes on using the app</a>
 		<br>
 		<a href="#darstellung_2D">2D representations</a>
@@ -526,6 +528,52 @@
 		The theory with the derivation of the parameters, examples and the accuracy depending on the element
 		subdivision is given in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#elastische-bettung-1" target="_blank">theory manual, chapter 10</a> (in German).
 	</p>
+
+	<h2 id="normalkraft_dynamik">
+		<a href="#">Normal force in dynamics: K − K<sub>G</sub> and P-Δ</a>
+	</h2>
+	<p>
+		Compressive forces make a structure softer, its natural frequencies drop. Normally the dynamic analysis uses
+		the first-order stiffness. Under <b>“Normal force (K − K<sub>G</sub>)”</b> in the Dynamics tab you choose a
+		static state whose normal forces are taken into account: a load case, a combination or the end of a
+		construction stage, each with its number. d2beam first calculates this state statically and then the
+		eigenvalues with K − K<sub>G</sub>. Below the table of eigenvalues it states which state the normal force comes
+		from.
+	</p>
+	<ul>
+		<li>
+			<b>Only compression</b> counts, as in second-order theory: tensile forces do not stiffen.
+		</li>
+		<li>
+			With “Geometric stiffness matrix: <b>P-Δ effect only</b>” in the Pro tab, d2beam only takes the inclination
+			of the member chord, with “full formulation” also the curvature within the member. Divide members in
+			compression into at least 2, better 4 elements.
+		</li>
+		<li>
+			<b>Time history:</b> The same stiffness contribution acts in the linear time history and in FNA (P-Δ). If an
+			initial state is chosen for the time history, its normal force always applies, so that the mode shapes and
+			the time history match. The normal force stays constant during the vibration. Without an initial state, the
+			chosen state only acts through K<sub>G</sub>; it is not added to the results.
+		</li>
+		<li>
+			If the state lies <b>above the buckling load</b> (α<sub>cr</sub> ≤ 1), d2beam reports that the system is
+			unstable and calculates no eigenvalues.
+		</li>
+		<li>
+			With <i>static + earthquake</i> the selection has no effect: there EC 8 covers the P-Δ effect through the
+			coefficient θ, otherwise it would be counted twice.
+		</li>
+	</ul>
+	<p>
+		Example: A cantilever column with L = 4 m, EI = 48,000 kNm² and a top mass of 10 t has f = 2.39 Hz without
+		normal force. With a compressive force P = 1000 kN at the top and P-Δ, the stiffness is
+		k = 3EI/L³ − P/L = 2250 − 250 = 2000 kN/m and f = 2.25 Hz. If a base spring yields in FNA, P-Δ makes the
+		tangent stiffness negative, and the column drifts to one side or, under a large load, topples over. The
+		derivation is given in the
+		<a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einfluss-der-normalkraft-mathbfk---mathbfk_g" target="_blank">theory manual, section 13.8</a>
+		and <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#dynamik-zeitverlauf" target="_blank">chapter 16</a> (in German).
+	</p>
+
 	<p>
 	<h1 id="hinweiseApp">
 		<a href="#">Further information on using the app</a>
