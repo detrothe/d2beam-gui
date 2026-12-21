@@ -13,7 +13,6 @@ Programmname immer klein: „d2beam“, nie „D2Beam“.
 - Bedienwege, die die Regression nicht abdeckt (Undo/Redo, Dialoge, Mehrfachauswahl), zusätzlich headless in
   Chrome prüfen.
 - Version im Footer hochzählen (`theFooter` in `src/components/dr-haupt.ts`).
-- `.eslintrc.js` ist veraltet und läuft nicht; nicht danach richten.
 
 ## Stil
 - Kommentare und neue Namen auf Deutsch, im Stil der Umgebung: klein mit Unterstrich (`verlauf_querschnitt_umbenannt`,
