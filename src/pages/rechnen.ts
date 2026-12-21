@@ -30,11 +30,11 @@ import {
     maxValue_eload, set_maxValue_eload, xmin, set_xmin, zmin, set_zmin, xmax, set_xmax, zmax, set_zmax, slmax, set_slmax,
 } from './rechnen_zustand'
 import {
-    stadyn, THIIO_flag, matprop_flag, matprop_zv, P_delta, einheit_kraft, faktor_einheit_kraft,
+    stadyn, THIIO_flag, matprop_flag, matprop_zv, P_delta, dyn_N_art, dyn_N_nr, set_dyn_N_art, set_dyn_N_nr, einheit_kraft, faktor_einheit_kraft,
     set_stadyn, set_THIIO_flag, set_matprop_flag, set_matprop_zv, set_P_delta, set_einheit_kraft, set_faktor_einheit_kraft, nelTeilungen, set_nelTeilungen, drehmasse, set_drehmasse, neigv, set_neigv, dyn_neigv, set_dyn_neigv, ausgabe_gleichgewichtSG, set_ausgabe_gleichgewichtSG, nur_eingabe_ueberpruefen, set_nur_eingabe_ueberpruefen,
 } from './rechnen_optionen'
 import {
-    disp_lf, set_disp_lf, disp_print, set_disp_print, disp_print_kombi, set_disp_print_kombi, stabendkraefte, set_stabendkraefte, lagerkraefte, set_lagerkraefte, lagerkraefte_kombi, set_lagerkraefte_kombi, nodeDisp0Force, set_nodeDisp0Force, alpha_cr, set_alpha_cr, eigenform_print, set_eigenform_print, dyn_omega, set_dyn_omega, maxValue_dyn_eigenform, set_maxValue_dyn_eigenform, dyn_el_aus, set_dyn_el_aus, ersatz_erg, set_ersatz_erg, mm_erg, set_mm_erg, maxValue_eigv, set_maxValue_eigv, maxValue_u0, set_maxValue_u0, maxValue_w0, set_maxValue_w0, maxValue_eload_komb, set_maxValue_eload_komb, max_S_kombi, set_max_S_kombi, max_disp_kombi, set_max_disp_kombi, max_press_kombi, set_max_press_kombi, maxM_all, set_maxM_all, maxV_all, set_maxV_all, maxN_all, set_maxN_all, maxdisp_all, set_maxdisp_all, maxpress_all, set_maxpress_all, laststeigerung, set_laststeigerung, bau_zustand_komb, set_bau_zustand_komb, zv_bau_zustand, set_zv_bau_zustand, kr_zeit_komb, set_kr_zeit_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status,
+    disp_lf, set_disp_lf, disp_print, set_disp_print, disp_print_kombi, set_disp_print_kombi, stabendkraefte, set_stabendkraefte, lagerkraefte, set_lagerkraefte, lagerkraefte_kombi, set_lagerkraefte_kombi, nodeDisp0Force, set_nodeDisp0Force, alpha_cr, set_alpha_cr, eigenform_print, set_eigenform_print, dyn_omega, set_dyn_omega, set_dyn_N_name, maxValue_dyn_eigenform, set_maxValue_dyn_eigenform, dyn_el_aus, set_dyn_el_aus, ersatz_erg, set_ersatz_erg, mm_erg, set_mm_erg, maxValue_eigv, set_maxValue_eigv, maxValue_u0, set_maxValue_u0, maxValue_w0, set_maxValue_w0, maxValue_eload_komb, set_maxValue_eload_komb, max_S_kombi, set_max_S_kombi, max_disp_kombi, set_max_disp_kombi, max_press_kombi, set_max_press_kombi, maxM_all, set_maxM_all, maxV_all, set_maxV_all, maxN_all, set_maxN_all, maxdisp_all, set_maxdisp_all, maxpress_all, set_maxpress_all, laststeigerung, set_laststeigerung, bau_zustand_komb, set_bau_zustand_komb, zv_bau_zustand, set_zv_bau_zustand, kr_zeit_komb, set_kr_zeit_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status,
 } from './rechnen_ergebnisse'
 import {
     nelem_Federn, set_nelem_Federn, nelem_koppelfedern, set_nelem_koppelfedern,
@@ -366,6 +366,12 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         else set_P_delta(false);
         console.log("== P_delta =", P_delta)
 
+        // Normalkraft für K − K_G in der Dynamik (vor zv_kette_nl, das davon abhängt)
+        el = shadow.getElementById('id_dyn_N_art') as HTMLSelectElement;
+        set_dyn_N_art((el?.value ?? 'keiner') as Ausgangsart);
+        el = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
+        set_dyn_N_nr(Math.round(Number(el?.value ?? 1)));
+
         const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
         if (sel.value === '0') set_stadyn(0);
         else if (sel.value === '2') set_stadyn(2);   // statisch + Erdbeben: Statik wie eingestellt
@@ -377,9 +383,10 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         }
         if (stadyn !== 1) set_matprop_zv(0)
         {
-            const zk = zeitverlauf
-            const ki = zv_ausgang_intern()
-            zv_kette_nl = stadyn === 1 && zk.aktiv && (zk.ausgang_art === 'kombination' || zk.ausgang_art === 'bauablauf') && ki >= 1 && ki <= nkombinationen
+            // Ausgangszustand des Zeitverlaufs bzw. Zustand für die Normalkraft (K − K_G)
+            const q = dyn_statik_quelle()
+            const ki = zv_ausgang_intern(q.art, q.nr)
+            zv_kette_nl = stadyn === 1 && (q.art === 'kombination' || q.art === 'bauablauf') && ki >= 1 && ki <= nkombinationen
                 && (hat_bauphasen(nkombinationen) || kette(ki - 1, nkombinationen).length > 1
                     || kette(ki - 1, nkombinationen).some((k) => get_komb_r(k).dauer > 0 || get_komb_r(k).bis_unendlich))
             zv_bau_lager_frei = zv_kette_nl && hat_bauphasen(nkombinationen)
@@ -1697,9 +1704,30 @@ async function calculate() {
                     statik = zv_ausgangszustand()
                 }
             }
-            if (statik && zv_bau_zustand) zv_endsystem(zv_bau_zustand)
+            // Normalkraft für K − K_G (nur Druck): Ausgangszustand des Zeitverlaufs, sonst eigener Zustand ohne
+            // Überlagerung im Zeitverlauf
+            let statik_N: TZVStatik | null = null
+            set_dyn_N_name('')
+            if (dyn_N_art !== 'keiner') {
+                if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner') {
+                    statik_N = statik
+                } else {
+                    statik_N = await dyn_N_zustand(R, u, newDiv)
+                    if (statik_N === null) {
+                        write(msg('Ꚛ FEHLER - Eigenwerte ohne K − K_G gerechnet'))
+                        keineKonvergenzErreicht = true
+                        statik_ok = false
+                    }
+                }
+            }
+            if ((statik || statik_N) && zv_bau_zustand) zv_endsystem(zv_bau_zustand)
+            const N_el = statik_N ? dyn_normalkraefte(statik_N) : null
+            if (statik_N) {
+                set_dyn_N_name(statik_N.name)
+                write(msg('Eigenwerte mit K − K_G, Normalkraft aus') + ' ' + statik_N.name + ' (' + msg('nur Druck') + ')')
+            }
             const mass_matrix = Array.from(Array(neq), () => new Array(neq).fill(0.0));
-            dyn_eigenwert(stiff, mass_matrix);
+            dyn_eigenwert(stiff, mass_matrix, N_el);
             const Mphi = dyn_modal_rechnen(mass_matrix);
             if (zeitverlauf.aktiv && statik_ok) {
                 if (keineKonvergenzErreicht_eigv) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
@@ -1792,8 +1820,10 @@ async function calculate() {
  * @param mass_matrix
  */
 //---------------------------------------------------------------------------------------------------------------
-function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
+function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[] | null = null) {
     //---------------------------------------------------------------------------------------------------------------
+    // N_el: Normalkraft je Stab (nur Druck) für K − K_G, sonst K nach Th. I. O.; K bleibt in stiff für den Zeitverlauf
+    // (P-Δ mit der Normalkraft des Ausgangszustands)
 
     let i: number, j: number, ielem: number
 
@@ -1804,7 +1834,12 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
 
     for (ielem = 0; ielem < nelemTotal; ielem++) {
         if (el[ielem].isActive) {
-            el[ielem].berechneElementsteifigkeitsmatrix(0);
+            if (N_el && ielem < nelem_Balken) {
+                el[ielem].normalkraft = N_el[ielem]
+                el[ielem].berechneElementsteifigkeitsmatrix(1);
+            } else {
+                el[ielem].berechneElementsteifigkeitsmatrix(0);
+            }
             el[ielem].addiereElementsteifigkeitmatrix(stiff)
 
             el[ielem].berechneElementmassenmatrix();
@@ -1844,6 +1879,20 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][]) {
         for (j = 0; j < neq; j++) {
             stm[i][j] = stiff[i][j]
             print_mass[i][j] = mass_matrix[i][j]
+        }
+    }
+
+    // K − K_G muss positiv definit sein, sonst ist das System mit dieser Normalkraft instabil (über der Knicklast);
+    // die Eigenwertlöser setzen das voraus
+    if (N_el) {
+        const kopie = stiff.map((zeile) => zeile.slice())
+        if (cholesky(kopie, [], neq, 1) !== 0) {
+            write(msg('Ꚛ FEHLER - Mit dieser Normalkraft ist das System instabil (K − K_G nicht positiv definit, über der Knicklast)'))
+            keineKonvergenzErreicht_eigv = true
+            for (i = 0; i < dyn_neigv; i++) dyn_omega[i] = NaN
+            set_eigenform_dyn(Array.from(Array(dyn_neigv), () => new Array(neq).fill(0.0)));
+            set_maxValue_dyn_eigenform(new Array(dyn_neigv).fill(0.0))
+            return
         }
     }
 
@@ -2214,6 +2263,52 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function dyn_statik_quelle(): { art: Ausgangsart, nr: number } {
+    //-----------------------------------------------------------------------------------------------------------
+    // statischer Zustand, den die Dynamik vorab rechnet: der Ausgangszustand des Zeitverlaufs, sonst der Zustand für
+    // die Normalkraft (K − K_G); art 'keiner' = keiner
+    const z = zeitverlauf
+    if (z.aktiv && z.ausgang_art !== 'keiner') return { art: z.ausgang_art, nr: z.ausgang_nr }
+    return { art: dyn_N_art, nr: dyn_N_nr }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+async function dyn_N_zustand(R: number[], u: number[], newDiv: HTMLDivElement): Promise<TZVStatik | null> {
+    //-----------------------------------------------------------------------------------------------------------
+    // statischer Zustand für die Normalkraft in K − K_G (dyn_N_art, dyn_N_nr), wenn kein Zeitverlauf mit
+    // Ausgangszustand gerechnet wird: Lastfall bzw. Kombination nach Th. I. O., Ketten (Bauphasen, „Ende von …“,
+    // Kriechen) über nonlinear() wie beim Ausgangszustand des Zeitverlaufs
+    const art = dyn_N_art, nr = dyn_N_nr
+    let anzahl = nkombinationen - nbau_r
+    if (art === 'lastfall') anzahl = nlastfaelle
+    else if (art === 'bauablauf') anzahl = nbau_r
+    if (!(nr >= 1 && nr <= anzahl)) {
+        write(msg(str`Normalkraft für K − K_G: den Zustand ${zv_ausgang_name(art, nr)} gibt es nicht`))
+        return null
+    }
+    if (zv_kette_nl) return await zv_ausgangszustand_nl({ federn: [], herkunft: [] }, R, u, newDiv, art, nr)
+    const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
+    if (await statik_th1(st, R, u, newDiv, false) !== 0) return null
+    return zv_ausgangszustand(false, art, nr)
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function dyn_normalkraefte(statik: TZVStatik): number[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Normalkraft je Stab aus den Stabendgrößen des Zustands, Mittel aus Anfang und Ende wie bei Th. II. O.;
+    // Zug zählt nicht (keine Zugversteifung)
+    const N: number[] = []
+    for (let e = 0; e < nelem_Balken; e++) {
+        const F = statik.stab[e]
+        let n = 0.0
+        if (F) n = (F[0] + F[3]) / 2.0
+        if (!(n < 0.0)) n = 0.0
+        N.push(n)
+    }
+    return N
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function zv_ausgang_name(art: Ausgangsart = zeitverlauf.ausgang_art, nr = zeitverlauf.ausgang_nr): string {
     //-----------------------------------------------------------------------------------------------------------
     if (art === 'lastfall') return msg('Lastfall') + ' ' + nr
@@ -2232,7 +2327,7 @@ function zv_ausgangszustand(nichtlinear = false, art: Ausgangsart = zeitverlauf.
     // get_elementSchnittgroesse_*), dorthin auch die Extremstellen.
     // art, nr: anderer Zustand als der des Zeitverlaufs (Grundzustand des Antwortspektrums, nur linear)
     if (nichtlinear) {
-        const k = zv_ausgang_intern()
+        const k = zv_ausgang_intern(art, nr)
         const knoten = Array.from({ length: nnodes }, (_, n) => [0, 1, 2].map((j) => disp_print._(n + 1, j + 1, k) / 1000.0))
         const stab = Array.from({ length: nelem_Balken }, (_, e) => {
             const F = [0, 1, 2, 3, 4, 5].map((c) => stabendkraefte._(c + 1, e + 1, k) || 0.0)
@@ -2283,15 +2378,16 @@ function grundzustand_kette(k: number, name: string): TZVStatik {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTMLDivElement): Promise<TZVStatik | null> {
+async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv: HTMLDivElement,
+    art: Ausgangsart = zeitverlauf.ausgang_art, nr = zeitverlauf.ausgang_nr): Promise<TZVStatik | null> {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5d: nichtlinearer statischer Ausgangszustand mit derselben Newton-Iteration wie die Kombinationen
     // (nonlinear(), auch Ketten „Ende von Kombination k“). Dafür bekommen die Elemente vorübergehend die
     // nichtlinearen Federgesetze des Zeitverlaufs; danach wieder die linearen (K_L und Eigenformen mit c). Die
     // Gesetze behalten den bestätigten Zustand, der Zeitverlauf rechnet von dort weiter (Pseudokraft r_0).
     // Starre Lager mit Ausfall bleiben starr (calc_neq_and_springs mit matprop_flag = 0).
-    const z = zeitverlauf
-    if (z.ausgang_art !== 'kombination' && z.ausgang_art !== 'bauablauf') {
+    // art, nr: anderer Zustand als der des Zeitverlaufs (Normalkraft für K − K_G, dann ohne Federn in nl)
+    if (art !== 'kombination' && art !== 'bauablauf') {
         write(msg('Zeitverlauf nichtlinear: der Ausgangszustand muss eine Kombination sein (ein Lastfall geht nur linear)'))
         return null
     }
@@ -2314,9 +2410,9 @@ async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv
     set_matprop_flag(1)
     let statik: TZVStatik | null = null
     try {
-        await nonlinear(st, R, u, newDiv, zv_ausgang_intern())
+        await nonlinear(st, R, u, newDiv, zv_ausgang_intern(art, nr))
         if (nl_ausgang_text !== '') {
-            write(msg(str`Zeitverlauf: der nichtlineare Ausgangszustand ${zv_ausgang_name()} wurde nicht erreicht (${nl_ausgang_text}), nicht gerechnet`))
+            write(msg(str`Zeitverlauf: der nichtlineare Ausgangszustand ${zv_ausgang_name(art, nr)} wurde nicht erreicht (${nl_ausgang_text}), nicht gerechnet`))
             keineKonvergenzErreicht = true
         } else {
             nl.federn.forEach((fe, j) => {
@@ -2327,7 +2423,7 @@ async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv
                     fe.normalkraft = { N0: f.N, a: [], d: [] }      // a, d in dyn_zeitverlauf
                 } else fe.s0 = (el[h.element] as CSpring).s[h.index]
             })
-            statik = zv_ausgangszustand(true)
+            statik = zv_ausgangszustand(true, art, nr)
         }
     } finally {
         set_matprop_flag(0)

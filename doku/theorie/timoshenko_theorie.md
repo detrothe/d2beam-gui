@@ -165,7 +165,7 @@ gebraucht wird.
 | $T$ | Transversalkraft senkrecht zur unverformten Achse | 11.5 |
 | $N_b$, $V_b$ | Bemessungsschnittgrößen bezogen auf die verformte Achse | 11.5 |
 | $\alpha_{cr}$ | Knickeigenwert (Laststeigerungsfaktor) | 12.1 |
-| $\mathbf{K}_G$ | geometrische Gesamtmatrix mit den Normalkräften der Kombination | 12.1 |
+| $\mathbf{K}_G$ | geometrische Gesamtmatrix mit den Normalkräften der Kombination (Dynamik: des gewählten Zustands) | 12.1, 13.8 |
 
 ## Dynamik {-}
 
@@ -2270,7 +2270,8 @@ $$
 $$
 
 $\mathbf{K}$ ist die Steifigkeitsmatrix nach Theorie I. Ordnung (einschließlich Bettung, Federn und
-Gelenken), $\mathbf{M}$ die Massenmatrix. d2beam rechnet mit den Einheiten kN, m, s und t
+Gelenken) oder auf Wunsch $\mathbf{K} - \mathbf{K}_G$ mit den Normalkräften eines statischen Zustands
+(Abschnitt 13.8), $\mathbf{M}$ die Massenmatrix. d2beam rechnet mit den Einheiten kN, m, s und t
 ($1\ \mathrm{t} = 1\ \mathrm{kN\,s^2/m}$). Ausgegeben werden die gewünschte Anzahl der kleinsten Eigenfrequenzen
 $f_j$, die Perioden $T_j$ und die Eigenformen $\boldsymbol{\phi}_j$ (Programm: `dyn_eigenwert` in
 `rechnen.ts`). Für die Lösung stehen dieselben drei Verfahren zur Wahl wie bei den Knickeigenwerten.
@@ -2427,8 +2428,57 @@ lässt sich ablesen, wie viele Eigenformen für eine Erdbebenberechnung nötig s
 mindestens 90 % der Gesamtmasse). Die Formeln und die Zeitverlaufsberechnung stehen in Kapitel 16.
 
 Das **Antwortspektrumverfahren** (Ersatzkraftverfahren und multimodal mit SRSS oder CQC) beschreibt Kapitel 21.
-Noch nicht eingebaut ist der **Einfluss der Normalkraft auf die Eigenfrequenzen** mit $\mathbf{K} - \mathbf{K}_G$
-(Kapitel 12).
+Den Einfluss der Normalkraft auf die Eigenfrequenzen beschreibt der nächste Abschnitt.
+
+## Einfluss der Normalkraft: $\mathbf{K} - \mathbf{K}_G$
+
+Druckkräfte machen ein Tragwerk weicher, seine Eigenfrequenzen sinken. Unter der Auswahl **„Normalkraft
+(K − K_G)“** (Tab Dynamik) wählst du dafür einen statischen Zustand: einen Lastfall, eine Kombination oder das Ende
+einer Bauphase. d2beam rechnet diesen Zustand zuerst statisch (Lastfall und Kombination nach Theorie I. Ordnung,
+Ketten mit Bauphasen oder „Ende von …“ wie in Kapitel 15 und 17) und löst dann
+
+$$
+\left( \mathbf{K} - \mathbf{K}_G - \omega^2\cdot\mathbf{M} \right) \boldsymbol{\phi} = \mathbf{0} ,
+\qquad
+\mathbf{K}_G = -\sum_e N_e\cdot\mathbf{T}_U^T\,\mathbf{k}_\sigma\,\mathbf{T}_U .
+$$
+
+$\mathbf{K}$ ist die Steifigkeitsmatrix nach Theorie I. Ordnung, $\mathbf{k}_\sigma$ die geometrische
+Steifigkeitsmatrix des Stabes aus Abschnitt 11.2 (mit der Option „P-Δ“ nur die Schiefstellung der Stabsehne) und
+$N_e$ die Normalkraft des Stabes im gewählten Zustand, das Mittel aus Anfang und Ende (Druck negativ, deshalb das
+Minuszeichen). Wie bei Theorie II. Ordnung zählt **nur Druck**: Für $N_e > 0$ setzt d2beam $N_e = 0$, Zug versteift
+also nicht. Ist ein Zeitverlauf mit Ausgangszustand gewählt (Kapitel 16), nimmt d2beam die Normalkraft dieses
+Ausgangszustands, damit Eigenformen und Zeitverlauf zum selben System gehören; die Auswahl muss dafür nur von
+„keine“ verschieden sein.
+
+Ist $\mathbf{K} - \mathbf{K}_G$ nicht positiv definit, liegt der Zustand über der Knicklast ($\alpha_{cr} \le 1$,
+Kapitel 12). Das prüft d2beam vor der Eigenwertrechnung mit einer Cholesky-Zerlegung und gibt dann eine
+Fehlermeldung aus.
+
+Ist die Eigenform ähnlich der Knickfigur, gilt näherungsweise
+
+$$
+\omega^2 \approx \omega_0^2\cdot\left(1 - \frac{1}{\alpha_{cr}}\right) ,
+$$
+
+$\omega_0$ ist die Eigenkreisfrequenz ohne Normalkraft. Beim Einmassenschwinger mit P-Δ ist das exakt.
+
+**Beispiel** (App-Test t61a). Kragstütze $L = 4$ m, $EI_y = 48\,000$ kNm², masselos, Kopfmasse $m = 10$ t, Druck
+$P = 1000$ kN am Kopf, Option „P-Δ“. Die Steifigkeit am Kopf ist
+
+$$
+k = \frac{3\cdot EI_y}{L^3} - \frac{P}{L} = 2250 - 250 = 2000\ \mathrm{kN/m} ,
+\qquad \omega = \sqrt{k/m} = 14{,}14\ \mathrm{s^{-1}} ,
+\qquad f = 2{,}25\ \mathrm{Hz}
+$$
+
+statt $f_0 = 2{,}39$ Hz ohne Normalkraft. Mit der vollen Matrix $\mathbf{k}_\sigma$ eines Elements und
+$P = 1500$ kN (t61b) erhält man $k = 1799{,}5$ kN/m, $f = 2{,}14$ Hz.
+
+Für die Genauigkeit gilt dasselbe wie in Abschnitt 11.2: Gedrückte Stäbe sollten in mindestens 2, besser 4 Elemente
+geteilt werden. Beim Antwortspektrumverfahren („statisch + Erdbeben“, Kapitel 21) wirkt die Auswahl nicht: Dort
+erfasst EN 1998-1 den P-Δ-Effekt über den Empfindlichkeitsbeiwert $\theta$ und den Faktor $1/(1 - \theta)$, mit
+$\mathbf{K} - \mathbf{K}_G$ zählte er doppelt.
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 
@@ -2852,8 +2902,9 @@ $$
 = \mathbf{P}\cdot f(t) - \mathbf{M}\,\mathbf{r}_x\cdot a_{gx}(t) - \mathbf{M}\,\mathbf{r}_z\cdot a_{gz}(t) .
 $$
 
-- $\mathbf{M}$, $\mathbf{K}$: Massen- und Steifigkeitsmatrix wie in Kapitel 13 (Theorie I. Ordnung; Federn
-  mit ihrer Anfangssteifigkeit $c$).
+- $\mathbf{M}$, $\mathbf{K}$: Massen- und Steifigkeitsmatrix wie in Kapitel 13 (Theorie I. Ordnung bzw.
+  $\mathbf{K} - \mathbf{K}_G$ mit der Normalkraft des Ausgangszustands, Abschnitt 13.8; Federn mit ihrer
+  Anfangssteifigkeit $c$).
 - $\mathbf{P}\cdot f(t)$: **Kraftanregung**, ein Lastfall $\mathbf{P}$ mal einer Zeitfunktion $f(t)$ (Sprung,
   Rechteck, Halbsinus, Sinus oder Tabelle).
 - $a_{gx}(t)$, $a_{gz}(t)$: **Bodenbeschleunigung** (Aufzeichnung aus einer Datei, auch im PEER-Format, oder
@@ -3060,7 +3111,19 @@ $$
 E_{hyst} = \int F\,ds - \frac{F_{Ende}^2 - F_0^2}{2\cdot c} .
 $$
 
-**Grenzen.** Theorie II. Ordnung gibt es im Zeitverlauf nicht. Starre Lager mit Ausfall bleiben im Zeitverlauf
+**P-Δ im Zeitverlauf.** Mit der Auswahl „Normalkraft (K − K_G)“ (Abschnitt 13.8) steckt
+$\mathbf{K}_G$ fest in $\mathbf{K}_L$, im linearen Zeitverlauf ebenso wie bei FNA. Die Normalkraft ist die des
+Ausgangszustands und bleibt während der Schwingung gleich; Änderungen von $N$ gehen nicht in $\mathbf{K}_G$ ein.
+Ohne Ausgangszustand im Zeitverlauf wirkt die Normalkraft des gewählten Zustands nur über $\mathbf{K}_G$, der
+Zustand selbst wird nicht überlagert. Das Fußmoment einer Stütze enthält dann den Anteil $P\cdot u$. Fließt eine
+elastisch-plastische Fußfeder, ist die Tangente $-P/L$, also negativ, und die Stütze driftet zur Seite.
+
+**Beispiel** (App-Test t61e, Sollwerte aus `t61_nachrechnung.py`). Kragstütze wie in Abschnitt 13.8 mit
+Federgelenk am Fuß ($c = 10^5$ kNm/rad, elastisch-plastisch $M_y = \pm 40$ kNm), $P = 200$ kN mit P-Δ,
+Bodenbeschleunigung Halbsinus 3 m/s² mit $t_d = 0{,}2$ s, $\xi = 5$ %. Die größte Kopfverschiebung ist
+$-54{,}5$ mm statt $-47{,}8$ mm ohne Normalkraft. Bei $P = 500$ kN kommt die Stütze nicht mehr zurück und kippt um.
+
+**Grenzen.** Theorie II. Ordnung gibt es im Zeitverlauf nur so linearisiert. Starre Lager mit Ausfall bleiben im Zeitverlauf
 starr, weil die sehr steifen Zusatzvektoren das System schlecht konditionieren würden; nimm dort eine Knotenfeder
 mit realistischer Steifigkeit.
 

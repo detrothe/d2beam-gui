@@ -26,7 +26,7 @@ import { fontBold } from "../fonts/FreeSans-bold.js";
 import htmlToPdfmake from "html-to-pdfmake";
 //import { tabQWerte, schnittgroesse, bezugswerte } from "./duennQ"
 
-import { dyn_omega, eigenform_print, ersatz_erg, mm_erg } from "./rechnen_ergebnisse";
+import { dyn_omega, dyn_N_name, eigenform_print, ersatz_erg, mm_erg } from "./rechnen_ergebnisse";
 import { nelem_koppelfedern } from "./rechnen_system";
 import { dyn_neigv } from "./rechnen_optionen";
 import { stadyn, matprop_flag } from "./rechnen_optionen";
@@ -1679,6 +1679,7 @@ export async function my_jspdf() {
           zeilen.push([String(+i + 1), myFormat(dyn_omega[i] / 2 / Math.PI, 2, 2), myFormat(2 * Math.PI / dyn_omega[i], 2, 2), ...(mb ? mb.zeilen[i] : [])]);
         }
         yy = pdf_tabelle('<b>' + msg('Eigenwerte') + '</b>', kopf, zeilen, yy, links, fs);
+        if (dyn_N_name !== '') yy = pdf_absatz(msg('Eigenwerte mit K − K_G, Normalkraft aus') + ' ' + dyn_N_name + ' (' + msg('nur Druck') + ')', yy, links, fs);
         if (mb) for (const t of mb.texte) yy = pdf_absatz(t, yy, links, fs);
         yy = neueZeile(yy, fs, 1);
       }

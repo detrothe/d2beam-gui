@@ -32,6 +32,9 @@ export let eigenform_print: TFArray3D_0;
 export function set_eigenform_print(wert: TFArray3D_0) { eigenform_print = wert; }
 export let dyn_omega = [] as number[]
 export function set_dyn_omega(wert: number[]) { dyn_omega = wert; }
+// Eigenwerte mit K − K_G: Name des Zustands, aus dem die Normalkraft stammt ('' = Th. I. O.)
+export let dyn_N_name = ''
+export function set_dyn_N_name(wert: string) { dyn_N_name = wert; }
 export let maxValue_dyn_eigenform = [] as number[]
 export function set_maxValue_dyn_eigenform(wert: number[]) { maxValue_dyn_eigenform = wert; }
 export let dyn_el_aus = [] as boolean[]   // „statisch + Erdbeben“ mit Bauablauf: Element fehlt im System der Eigenwerte (Grafik)

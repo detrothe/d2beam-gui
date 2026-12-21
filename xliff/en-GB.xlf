@@ -3301,7 +3301,7 @@ The file is saved in the default download folder</target>
   <target>Steps</target>
 </trans-unit>
 <trans-unit id="s3699c98bfefcd9d2">
-  <source>Knoten <x id="0" equiv-text="${z.anfang_knoten}"/></source>
+  <source>Knoten <x id="0" equiv-text="${this.nod + 1}"/></source>
   <target>node <x id="0" equiv-text="${this.nod + 1}"/></target>
 </trans-unit>
 <trans-unit id="s28423892ea31a8ed">
@@ -4565,7 +4565,7 @@ The file is saved in the default download folder</target>
   <target>Time history: the initial state <x id="0" equiv-text="${zv_ausgang_name()}"/> does not exist</target>
 </trans-unit>
 <trans-unit id="se2a46728dd8336e8">
-  <source>Zeitverlauf: der nichtlineare Ausgangszustand <x id="0" equiv-text="${zv_ausgang_name()}"/> wurde nicht erreicht (<x id="1" equiv-text="${nl_ausgang_text}"/>), nicht gerechnet</source>
+  <source>Zeitverlauf: der nichtlineare Ausgangszustand <x id="0" equiv-text="${zv_ausgang_name(art, nr)}"/> wurde nicht erreicht (<x id="1" equiv-text="${nl_ausgang_text}"/>), nicht gerechnet</source>
   <target>Time history: the nonlinear initial state <x id="0" equiv-text="${zv_ausgang_name()}"/> was not reached (<x id="1" equiv-text="${nl_ausgang_text}"/>), not calculated</target>
 </trans-unit>
 <trans-unit id="sfd5dd8c223155ce7">
@@ -7022,6 +7022,66 @@ The file is saved in the default download folder</target>
 <trans-unit id="sede49482e9b2d956">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
   <target>Member <x id="0" equiv-text="${obj.elNo}"/>: shear foundation, decay length √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, end spring √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
+</trans-unit>
+<trans-unit id="s5a4dbb8ada8be8fe">
+  <source>Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nicht). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.</source>
+  <target>Eigenvalues and time history with K − K_G: compressive forces make the system softer (tension is ignored). For a time history with an initial state, its normal force applies.</target>
+</trans-unit>
+<trans-unit id="sf374f09e7af9589b">
+  <source>Normalkraft (K − K_G):</source>
+  <target>Normal force (K − K_G):</target>
+</trans-unit>
+<trans-unit id="saadece777b9af8d8">
+  <source>keine (Th. I. O.)</source>
+  <target>none (1st order)</target>
+</trans-unit>
+<trans-unit id="s953a542c506453f1">
+  <source>aus Lastfall</source>
+  <target>from load case</target>
+</trans-unit>
+<trans-unit id="scaa48a71b8c8bb57">
+  <source>aus Kombination</source>
+  <target>from combination</target>
+</trans-unit>
+<trans-unit id="s7550820bae676c19">
+  <source>am Ende der Bauphase</source>
+  <target>at the end of construction stage</target>
+</trans-unit>
+<trans-unit id="s37083e19c2f9c755">
+  <source>Nr.</source>
+  <target>No.</target>
+</trans-unit>
+<trans-unit id="s8738c56ff0ad99f2">
+  <source>ideelle Querschnittsfläche</source>
+  <target>transformed cross-sectional area</target>
+</trans-unit>
+<trans-unit id="s20b1658721d073f8">
+  <source>ideelles Trägheitsmoment</source>
+  <target>transformed moment of inertia</target>
+</trans-unit>
+<trans-unit id="s25f9fa79dca56f7a">
+  <source>Ꚛ FEHLER - Eigenwerte ohne K − K_G gerechnet</source>
+  <target>Ꚛ ERROR - eigenvalues computed without K − K_G</target>
+</trans-unit>
+<trans-unit id="s20673b0e7ca8f0fa">
+  <source>Eigenwerte mit K − K_G, Normalkraft aus</source>
+  <target>Eigenvalues with K − K_G, normal force from</target>
+</trans-unit>
+<trans-unit id="sf2f859108af67051">
+  <source>nur Druck</source>
+  <target>compression only</target>
+</trans-unit>
+<trans-unit id="s0b48945d4543c39c">
+  <source>Ꚛ FEHLER - Mit dieser Normalkraft ist das System instabil (K − K_G nicht positiv definit, über der Knicklast)</source>
+  <target>Ꚛ ERROR - with this normal force the system is unstable (K − K_G not positive definite, above the buckling load)</target>
+</trans-unit>
+<trans-unit id="s7f35df425b72ad1c">
+  <source>Normalkraft für K − K_G: den Zustand <x id="0" equiv-text="${zv_ausgang_name(art, nr)}"/> gibt es nicht</source>
+  <target>Normal force for K − K_G: the state <x id="0" equiv-text="${zv_ausgang_name(art, nr)}"/> does not exist</target>
+</trans-unit>
+<trans-unit id="sfb0319cccc363888">
+  <source>Schichtenquerschnitte: Werte im Ursprung (ungerissen, linear), E = E_cm des Betons, A und I des Betonquerschnitts. Mit Bewehrung (Name + Bewehrungssätze und Spannglieder) zusätzlich die ideellen Werte A_i, I_i mit n = E_s/E_cm; ein Spannglied zählt nur mit, wenn seine Höhe im Teilelement konstant ist (z. B. Spannbett). Voute: Werte am Stabanfang.</source>
+  <target>Layered cross-sections: values at the origin (uncracked, linear), E = E_cm of the concrete, A and I of the concrete section. With reinforcement (name + reinforcement sets and tendons) additionally the transformed values A_i, I_i with n = E_s/E_cm; a tendon only counts if its height is constant within the sub-element (e.g. pretensioning bed). Haunch: values at the start of the member.</target>
 </trans-unit>
 </body>
 </file>

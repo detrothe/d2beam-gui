@@ -538,6 +538,11 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
       els = shadow.getElementById('id_drehmasse_option') as HTMLSelectElement;
       els.value = 'false';
 
+      els = shadow.getElementById('id_dyn_N_art') as HTMLSelectElement;
+      els.value = 'keiner';
+      eli = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
+      eli.value = '1';
+
       els = shadow.getElementById('id_ausgabe_SG_option') as HTMLSelectElement;
       els.value = 'true';
 

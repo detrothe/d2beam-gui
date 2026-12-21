@@ -3301,7 +3301,7 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <target>Étapes</target>
 </trans-unit>
 <trans-unit id="s3699c98bfefcd9d2">
-  <source>Knoten <x id="0" equiv-text="${z.anfang_knoten}"/></source>
+  <source>Knoten <x id="0" equiv-text="${this.nod + 1}"/></source>
   <target>nœud <x id="0" equiv-text="${this.nod + 1}"/></target>
 </trans-unit>
 <trans-unit id="s28423892ea31a8ed">
@@ -4565,7 +4565,7 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <target>Analyse temporelle : l'état initial <x id="0" equiv-text="${zv_ausgang_name()}"/> n'existe pas</target>
 </trans-unit>
 <trans-unit id="se2a46728dd8336e8">
-  <source>Zeitverlauf: der nichtlineare Ausgangszustand <x id="0" equiv-text="${zv_ausgang_name()}"/> wurde nicht erreicht (<x id="1" equiv-text="${nl_ausgang_text}"/>), nicht gerechnet</source>
+  <source>Zeitverlauf: der nichtlineare Ausgangszustand <x id="0" equiv-text="${zv_ausgang_name(art, nr)}"/> wurde nicht erreicht (<x id="1" equiv-text="${nl_ausgang_text}"/>), nicht gerechnet</source>
   <target>Analyse temporelle : l'état initial non linéaire <x id="0" equiv-text="${zv_ausgang_name()}"/> n'a pas été atteint (<x id="1" equiv-text="${nl_ausgang_text}"/>), non calculé</target>
 </trans-unit>
 <trans-unit id="sfd5dd8c223155ce7">
@@ -7022,6 +7022,66 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sede49482e9b2d956">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
   <target>Barre <x id="0" equiv-text="${obj.elNo}"/> : appui en cisaillement, longueur d'amortissement √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, ressort d'extrémité √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
+</trans-unit>
+<trans-unit id="s5a4dbb8ada8be8fe">
+  <source>Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nicht). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.</source>
+  <target>Valeurs propres et réponse temporelle avec K − K_G : les compressions assouplissent le système (la traction n’est pas prise en compte). Pour une réponse temporelle avec état initial, son effort normal s’applique.</target>
+</trans-unit>
+<trans-unit id="sf374f09e7af9589b">
+  <source>Normalkraft (K − K_G):</source>
+  <target>Effort normal (K − K_G) :</target>
+</trans-unit>
+<trans-unit id="saadece777b9af8d8">
+  <source>keine (Th. I. O.)</source>
+  <target>aucun (1er ordre)</target>
+</trans-unit>
+<trans-unit id="s953a542c506453f1">
+  <source>aus Lastfall</source>
+  <target>du cas de charge</target>
+</trans-unit>
+<trans-unit id="scaa48a71b8c8bb57">
+  <source>aus Kombination</source>
+  <target>de la combinaison</target>
+</trans-unit>
+<trans-unit id="s7550820bae676c19">
+  <source>am Ende der Bauphase</source>
+  <target>à la fin de la phase de construction</target>
+</trans-unit>
+<trans-unit id="s37083e19c2f9c755">
+  <source>Nr.</source>
+  <target>N°</target>
+</trans-unit>
+<trans-unit id="s8738c56ff0ad99f2">
+  <source>ideelle Querschnittsfläche</source>
+  <target>aire de la section homogénéisée</target>
+</trans-unit>
+<trans-unit id="s20b1658721d073f8">
+  <source>ideelles Trägheitsmoment</source>
+  <target>moment d’inertie homogénéisé</target>
+</trans-unit>
+<trans-unit id="s25f9fa79dca56f7a">
+  <source>Ꚛ FEHLER - Eigenwerte ohne K − K_G gerechnet</source>
+  <target>Ꚛ ERREUR - valeurs propres calculées sans K − K_G</target>
+</trans-unit>
+<trans-unit id="s20673b0e7ca8f0fa">
+  <source>Eigenwerte mit K − K_G, Normalkraft aus</source>
+  <target>Valeurs propres avec K − K_G, effort normal de</target>
+</trans-unit>
+<trans-unit id="sf2f859108af67051">
+  <source>nur Druck</source>
+  <target>compression seulement</target>
+</trans-unit>
+<trans-unit id="s0b48945d4543c39c">
+  <source>Ꚛ FEHLER - Mit dieser Normalkraft ist das System instabil (K − K_G nicht positiv definit, über der Knicklast)</source>
+  <target>Ꚛ ERREUR - avec cet effort normal le système est instable (K − K_G non définie positive, au-delà de la charge critique)</target>
+</trans-unit>
+<trans-unit id="s7f35df425b72ad1c">
+  <source>Normalkraft für K − K_G: den Zustand <x id="0" equiv-text="${zv_ausgang_name(art, nr)}"/> gibt es nicht</source>
+  <target>Effort normal pour K − K_G : l’état <x id="0" equiv-text="${zv_ausgang_name(art, nr)}"/> n’existe pas</target>
+</trans-unit>
+<trans-unit id="sfb0319cccc363888">
+  <source>Schichtenquerschnitte: Werte im Ursprung (ungerissen, linear), E = E_cm des Betons, A und I des Betonquerschnitts. Mit Bewehrung (Name + Bewehrungssätze und Spannglieder) zusätzlich die ideellen Werte A_i, I_i mit n = E_s/E_cm; ein Spannglied zählt nur mit, wenn seine Höhe im Teilelement konstant ist (z. B. Spannbett). Voute: Werte am Stabanfang.</source>
+  <target>Sections multicouches : valeurs à l’origine (non fissurée, linéaire), E = E_cm du béton, A et I de la section de béton. Avec armature (nom + jeux d’armatures et câbles) en plus les valeurs homogénéisées A_i, I_i avec n = E_s/E_cm ; un câble ne compte que si sa hauteur est constante dans le sous-élément (p. ex. banc de précontrainte). Gousset : valeurs au début de la barre.</target>
 </trans-unit>
 </body>
 </file>

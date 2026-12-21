@@ -139,8 +139,12 @@ for (const f of files) {
     }
     haupt.shadowRoot.getElementById('rechnen').click();
     await sleep(6000);
-    // nichtlineare Rechnung läuft asynchron (Verlaufsdialog): warten, bis sie fertig ist
-    while (globalThis.__d2beam_rechnet) await sleep(200);
+    // nichtlineare Rechnung läuft asynchron (Verlaufsdialog): warten, bis sie fertig ist; Fehlermeldungen am Ende
+    // (AlertDialog, dialog.confirm-dialog) schließen, sonst wartet rechnen() darauf (Schließen gilt wie „ok“)
+    while (globalThis.__d2beam_rechnet) {
+      for (const d of document.querySelectorAll('dialog.confirm-dialog[open]')) d.close();
+      await sleep(200);
+    }
     await sleep(500);
     walk(document);
     const out = haupt.shadowRoot.getElementById('output').value;

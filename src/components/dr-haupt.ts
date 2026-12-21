@@ -130,7 +130,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.9.3, 21-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.9.4, 21-Dec-2026, ';
 //########################################################################################################################
 
 // console.log("getBasePath()",getBasePath())
@@ -1402,6 +1402,17 @@ export class drHaupt extends LitElement {
               <option value='false' selected >${msg('nicht berücksichtigen')}</option>
               <option value='true' >${msg('berücksichtigen')}</option>
            </select>
+        </p>
+        <p title=${msg('Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nicht). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.')}>
+           ${msg('Normalkraft (K − K_G):')}
+           <select id="id_dyn_N_art" @change=${() => berechnungErforderlich()}>
+              <option value='keiner' selected >${msg('keine (Th. I. O.)')}</option>
+              <option value='lastfall' >${msg('aus Lastfall')}</option>
+              <option value='kombination' >${msg('aus Kombination')}</option>
+              <option value='bauablauf' >${msg('am Ende der Bauphase')}</option>
+           </select>
+           ${msg('Nr.')}
+           <input type="number" id="id_dyn_N_nr" min="1" step="1" value="1" class="input_tab" @change=${() => berechnungErforderlich()} />
         </p>
         <div id="id_block_zeitverlauf">
           <hr />

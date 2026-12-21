@@ -2178,4 +2178,43 @@ vorspannung(m, st, 1, 10.0); m.streckenlast(st, 2, 0, 10.0, 10.0); m.streckenlas
 m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
 m.save("t60i_elementlasten_reihenfolge.d2beam")
 
+# t61: Eigenfrequenzen und Zeitverlauf mit K − K_G (Normalkraft nur Druck). Kragstütze L = 4 m (masselos, EI = 48000)
+#      mit Kopfmasse 10 t, Lf 1: Druck P am Kopf, Lf 2: H = 10 kN (Form für das Ausschwingen, 10 mm, ξ = 0):
+#      u(t) = 10 cos(ω t).
+#   a) N aus Lf 1 (P = 1000), P-Δ: k = 3EI/L³ − P/L = 2250 − 250 = 2000 kN/m, ω = 14,1421, f = 2,2508 Hz;
+#      Zeitverlauf ohne Ausgangszustand nimmt dieselbe Steifigkeit
+#   b) N aus Kombination 1,5 × Lf 1 (P = 1500), K_G des Biegestabs (ein Element, kubisch): k = 1799,52, ω = 13,4146
+#   c) Zeitverlauf mit Ausgangszustand Lf 1 und Auswahl Kombination 1: es gilt N des Ausgangszustands (wie a)
+#   d) P = 10000 kN über P_cr = 3EI/L² = 9000 kN (P-Δ: k = 2250 − 2500 < 0): Meldung „instabil“
+def t61(name, P, N_art, N_nr, pdelta, ausgang="keiner"):
+    m = M(name, nlf=2, kombis=[["K1", "1.5", ""]]); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+    m.d["P_delta"] = "true" if pdelta else "false"
+    a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1))
+    knotenmasse(m, b, 10.0, 1.0e-6)
+    m.knotenlast(b, 1, 0.0, P); m.knotenlast(b, 2, 10.0, 0.0)
+    m.d["dyn_N_art"] = N_art; m.d["dyn_N_nr"] = N_nr
+    m.d["zeitverlauf"] = zv(anfang_lf=2, anfang_knoten="2", anfang_richtung=0, anfang_wert=10.0, xi=0.0, dt=0.01,
+                            dauer=1.0, tabelle_k=10, kontrollknoten="2", kontroll_richtung=0, ausgang_art=ausgang, ausgang_nr=1)
+    m.save(name + ".d2beam")
+t61("t61a_dyn_kg_pdelta", 1000.0, "lastfall", 1, True)
+t61("t61b_dyn_kg_kombination", 1000.0, "kombination", 1, False)
+t61("t61c_dyn_kg_ausgangszustand", 1000.0, "kombination", 1, True, ausgang="lastfall")
+t61("t61d_dyn_kg_instabil", 10000.0, "lastfall", 1, True)
+# t61e/f: FNA mit P-Δ: Kragstütze wie a), am Fuß Federgelenk c = 1e5 kNm/rad, elastisch-plastisch M_y = ±40 kNm,
+#         P = 200 kN (P-Δ), Halbsinus 3 m/s² in x, t_d = 0,2 s; e) N aus Lf 1 ohne Ausgangszustand, f) Ausgangszustand
+#         Kombination 1 (= Lf 1, nichtlinear über nonlinear()) mit derselben Normalkraft; Sollwerte aus
+#         nachrechnung/t61_nachrechnung.py (ohne P-Δ wie t29a min −47,76 mm, hier −54,48 mm)
+for _name, _ausgang in (("t61e_fna_kg", "keiner"), ("t61f_fna_kg_ausgangszustand", "kombination")):
+    m = M(_name, nlf=1, kombis=[["K1", "1"]]); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+    m.d["matprop_flag"] = "1"; m.d["P_delta"] = "true"
+    m.federkennlinie("Fuss", "M", 1.0e5, 40.0, -40.0)
+    a = m.knoten(0, 0); b = m.knoten(0, -4)
+    m.stab(a, b, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss", None, None, None)); m.lager(a, (1, 1, 1))
+    knotenmasse(m, b, 10.0, 1.0e-6); m.knotenlast(b, 1, 0.0, 200.0)
+    m.d["dyn_N_art"] = "lastfall" if _ausgang == "keiner" else "kombination"; m.d["dyn_N_nr"] = 1
+    m.d["zeitverlauf"] = zv(boden="generator", boden_richtung=0,
+        boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""}, dt=0.005, dauer=2.0,
+        tabelle_k=20, kontrollknoten="2", kontroll_richtung=0, ausgang_art=_ausgang, ausgang_nr=1)
+    m.save(_name + ".d2beam")
+
 print("Modelle geschrieben")

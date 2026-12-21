@@ -2789,6 +2789,44 @@ PRUEFUNGEN.append(('t60i_elementlasten_reihenfolge', 'Vorspannung vor Streckenla
 PRUEFUNGEN.append(('t60i_elementlasten_reihenfolge', 'Vorspannung vor Streckenlasten: u(L) = −σ_v L / E [mm]', -10.0 / 30000.0 * 10 * 1000, 0.006,
                    lambda z: wert(z, 'Knotenverformungen', '2', 1, '## Lastfall 1')))
 
+# t61: Eigenfrequenzen und Zeitverlauf mit K − K_G (Kommentar in modelle.py): Kragstütze mit Kopfmasse 10 t, Ausschwingen
+#      ohne Dämpfung u(t) = 10 cos(ω t), ΣAx = k u; ω² = k/m mit k = 3EI/L³ − P/L (P-Δ) bzw. ein Element mit K_G kubisch
+def _t61_k(P, pdelta):
+    EI, L = 48000.0, 4.0
+    if pdelta:
+        return 3.0 * EI / L ** 3 - P / L
+    a, g = EI / L ** 3, P / (30.0 * L)
+    A, B, C = 12.0 * a - 36.0 * g, -6.0 * L * a + 3.0 * L * g, 4.0 * L * L * a - 4.0 * L * L * g
+    return A - B * B / C
+for _m, _P, _pd in (('t61a_dyn_kg_pdelta', 1000.0, True), ('t61b_dyn_kg_kombination', 1500.0, False),
+                    ('t61c_dyn_kg_ausgangszustand', 1000.0, True)):
+    _k = _t61_k(_P, _pd); _w = math.sqrt(_k / 10.0)
+    for _t in (0.1, 0.2, 0.3, 0.5):
+        _u = 10.0 * math.cos(_w * _t)
+        PRUEFUNGEN.append((_m, f'K − K_G: u Knoten 2 bei t = {_t} s [mm] = 10 cos(ω t), ω = {_w:.4f}', _u, 0.0015 + 2e-5 * abs(_u),
+                           lambda z, t=_t: zv_wert(z, t, 'u Knoten 2')))
+    PRUEFUNGEN.append((_m, f'K − K_G: ΣAx bei t = 0 = k · 10 mm [kN], k = {_k:.2f}', _k / 100.0, 0.002,
+                       lambda z: zv_wert(z, 0.0, 'ΣAx')))
+    PRUEFUNGEN.append((_m, 'K − K_G: Frequenz [Hz]', _w / 2.0 / math.pi, 0.0051, lambda z: eigenwert_spalte(z, 1, 'Frequenz [Hz]')))
+PRUEFUNGEN.append(('t61c_dyn_kg_ausgangszustand', 'K − K_G aus dem Ausgangszustand (Lastfall 1), nicht aus Kombination 1', 1.0, 0.0,
+                   lambda z: 1.0 if any('Normalkraft aus Lastfall 1' in l for l in z) else 0.0))
+PRUEFUNGEN.append(('t61c_dyn_kg_ausgangszustand', 'Ausgangszustand überlagert: ΣAz = P [kN]', 1000.0, 0.01,
+                   lambda z: zv_wert(z, 0.3, 'ΣAz')))
+PRUEFUNGEN.append(('t61d_dyn_kg_instabil', 'P über der Knicklast: Meldung „instabil“', 1.0, 0.0,
+                   lambda z: 1.0 if any('System instabil' in l for l in z) else 0.0))
+# t61e/f: FNA mit P-Δ (elastisch-plastische Fußfeder, P = 200 kN), Sollwerte aus nachrechnung/t61_nachrechnung.py
+# (direkte Integration; FNA weicht wie bei t29a um etwa 0,02 % ab)
+_T61_U = ((0.2, -27.9702), (0.3, -45.4032), (0.5, -53.6952), (0.8, -48.6596), (1.0, -52.6052), (1.5, -51.8276), (2.0, -51.2742))
+for _m in ('t61e_fna_kg', 't61f_fna_kg_ausgangszustand'):
+    for _t, _u in _T61_U:
+        PRUEFUNGEN.append((_m, f'FNA mit P-Δ: u Knoten 2 bei t = {_t} s [mm]', _u, 0.015, lambda z, t=_t: zv_wert(z, t, 'u Knoten 2')))
+    PRUEFUNGEN.append((_m, 'FNA mit P-Δ: min u Knoten 2 [mm] (ohne P-Δ −47,76)', -54.4840, 0.015,
+                       lambda z: zv_text(z, r'min u Knoten 2 = ([-0-9.,]+) mm')))
+    PRUEFUNGEN.append((_m, 'FNA mit P-Δ: Zeitpunkt von min u [s]', 0.45, 1e-6,
+                       lambda z: zv_text(z, r'min u Knoten 2 = [-0-9.,]+ mm bei t = ([-0-9.,]+) s')))
+PRUEFUNGEN.append(('t61f_fna_kg_ausgangszustand', 'FNA mit P-Δ: Ausgangszustand überlagert, ΣAz = P [kN]', 200.0, 0.01,
+                   lambda z: zv_wert(z, 1.0, 'ΣAz')))
+
 # t59/t60: Tabelle Spannglieder (σ_p0, Δσ_p, σ_p, P = σ_p A_p an der Lauflänge s), Schichtenstab und Biegestab ideell
 def sg_tab(z, ue, s, spalte, name='SG1'):
     """Wert der Tabelle 'Spannglied name' (Spalten: Element, x, s, z̄, σ_p0, Δσ_p, σ_p, P) in der Zeile mit s"""

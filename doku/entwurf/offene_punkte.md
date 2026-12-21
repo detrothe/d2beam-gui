@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 21. Dezember 2026, V3.9.3 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
+Stand 21. Dezember 2026, V3.9.4 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -15,12 +15,12 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.7.39, 19.12.2026): 1476/1476 Prüfungen bestanden. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.9.4, 21.12.2026): 1521/1521 Prüfungen bestanden, 274 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, 125 Seiten, Stand 20.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, 127 Seiten, Stand 21.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
@@ -160,9 +160,12 @@ Entwurf: `schichtenstab_entwurf.md`.
 ## 3. Federn, Nichtlinear, Dynamik
 
 - Antwortspektrum (EC 8): siehe Abschnitt 3a.
-- Einfluss der Normalkraft auf die Eigenfrequenzen: Eigenwertproblem mit K − K_G aus einer wählbaren Kombination
-  (Theorie-Handbuch Kap. 13, Abschnitt „Beteiligungsfaktoren und Erweiterungen“).
-- FNA: P-Δ, starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
+- V3.9.4: Eigenfrequenzen mit K − K_G (Auswahl „Normalkraft (K − K_G)“ im Tab Dynamik: Lastfall, Kombination,
+  Ende einer Bauphase; ein Zeitverlauf mit Ausgangszustand nimmt dessen N), nur Druck, Prüfung auf positive
+  Definitheit (Cholesky) vor dem Eigenlöser; Zeitverlauf linear und FNA mit K_G konstant in K_L (P-Δ); nicht bei
+  „statisch + Erdbeben“ (θ). Tests t61a–f, Handbuch 13.8 und Kap. 16. Entscheidungen des Nutzers 21.12.2026.
+  Offen: N(t) im Zeitverlauf mitführen (nur auf Wunsch), Kurzdoku-Abschnitt, Übersetzung von 13.8.
+- FNA: starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.
 - Kriechen: Kelvin- oder Dirichlet-Ketten statt voller Spannungsgeschichte.
@@ -237,7 +240,7 @@ Offen und erledigt (chronologisch):
 
 ## 6. Dokumentation und Übersetzung
 
-- Theorie-Handbuch (125 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Theorie-Handbuch (127 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
 - Kurzdokumentation ergänzen: Eigenform-Animation mit Tempo-Regler und Hüllkurve, Schichtenstab, Schubbettung,
   Extremwerte, Laststufen abspielen (prüfen, was schon drinsteht).

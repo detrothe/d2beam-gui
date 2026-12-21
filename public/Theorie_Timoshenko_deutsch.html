@@ -321,6 +321,8 @@ Gelenke</a></li>
 Elementteilung</a></li>
 <li><a href="#beteiligungsfaktoren-und-erweiterungen" id="toc-beteiligungsfaktoren-und-erweiterungen"><span class="toc-section-number">13.7</span> Beteiligungsfaktoren und
 Erweiterungen</a></li>
+<li><a href="#einfluss-der-normalkraft-mathbfk---mathbfk_g" id="toc-einfluss-der-normalkraft-mathbfk---mathbfk_g"><span class="toc-section-number">13.8</span> Einfluss der Normalkraft:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math></a></li>
 </ul></li>
 <li><a href="#nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck" id="toc-nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="toc-section-number">14</span> Nichtlineare Berechnung: Stäbe nur
 für Zug oder nur für Druck</a>
@@ -1286,8 +1288,8 @@ verformte Achse</td>
 <tr>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_G</annotation></semantics></math></td>
 <td style="text-align: left;">geometrische Gesamtmatrix mit den
-Normalkräften der Kombination</td>
-<td style="text-align: center;">12.1</td>
+Normalkräften der Kombination (Dynamik: des gewählten Zustands)</td>
+<td style="text-align: center;">12.1, 13.8</td>
 </tr>
 </tbody>
 </table>
@@ -5438,7 +5440,9 @@ folgt das allgemeine Eigenwertproblem</p>
 </annotation></semantics></math></p>
 <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐊</mi><annotation encoding="application/x-tex">\mathbf{K}</annotation></semantics></math>
 ist die Steifigkeitsmatrix nach Theorie I. Ordnung (einschließlich
-Bettung, Federn und Gelenken),
+Bettung, Federn und Gelenken) oder auf Wunsch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>
+mit den Normalkräften eines statischen Zustands (Abschnitt 13.8),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐌</mi><annotation encoding="application/x-tex">\mathbf{M}</annotation></semantics></math>
 die Massenmatrix. d2beam rechnet mit den Einheiten kN, m, s und t
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">t</mi><mo>=</mo><mn>1</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi><mspace width="0.167em"></mspace><msup><mi mathvariant="normal">s</mi><mn mathvariant="normal">2</mn></msup><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi></mrow></mrow><annotation encoding="application/x-tex">1\ \mathrm{t} = 1\ \mathrm{kN\,s^2/m}</annotation></semantics></math>).
@@ -5736,11 +5740,88 @@ eine Erdbebenberechnung nötig sind (Summe der effektiven Massen
 mindestens 90 % der Gesamtmasse). Die Formeln und die
 Zeitverlaufsberechnung stehen in Kapitel 16.</p>
 <p>Das <strong>Antwortspektrumverfahren</strong> (Ersatzkraftverfahren
-und multimodal mit SRSS oder CQC) beschreibt Kapitel 21. Noch nicht
-eingebaut ist der <strong>Einfluss der Normalkraft auf die
-Eigenfrequenzen</strong> mit
+und multimodal mit SRSS oder CQC) beschreibt Kapitel 21. Den Einfluss
+der Normalkraft auf die Eigenfrequenzen beschreibt der nächste
+Abschnitt.</p>
+<h2 data-number="13.8" id="einfluss-der-normalkraft-mathbfk---mathbfk_g"><span class="header-section-number">13.8</span> Einfluss der Normalkraft:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math></h2>
+<p>Druckkräfte machen ein Tragwerk weicher, seine Eigenfrequenzen
+sinken. Unter der Auswahl <strong>„Normalkraft (K − K_G)“</strong> (Tab
+Dynamik) wählst du dafür einen statischen Zustand: einen Lastfall, eine
+Kombination oder das Ende einer Bauphase. d2beam rechnet diesen Zustand
+zuerst statisch (Lastfall und Kombination nach Theorie I. Ordnung,
+Ketten mit Bauphasen oder „Ende von …“ wie in Kapitel 15 und 17) und
+löst dann</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>⋅</mo><mi>𝐌</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝛟</mi><mo>=</mo><mn>𝟎</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐊</mi><mi>G</mi></msub><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>N</mi><mi>e</mi></msub><mo>⋅</mo><msubsup><mi>𝐓</mi><mi>U</mi><mi>T</mi></msubsup><mspace width="0.167em"></mspace><msub><mi>𝐤</mi><mi>σ</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐓</mi><mi>U</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\left( \mathbf{K} - \mathbf{K}_G - \omega^2\cdot\mathbf{M} \right) \boldsymbol{\phi} = \mathbf{0} ,
+\qquad
+\mathbf{K}_G = -\sum_e N_e\cdot\mathbf{T}_U^T\,\mathbf{k}_\sigma\,\mathbf{T}_U .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐊</mi><annotation encoding="application/x-tex">\mathbf{K}</annotation></semantics></math>
+ist die Steifigkeitsmatrix nach Theorie I. Ordnung,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐤</mi><mi>σ</mi></msub><annotation encoding="application/x-tex">\mathbf{k}_\sigma</annotation></semantics></math>
+die geometrische Steifigkeitsmatrix des Stabes aus Abschnitt 11.2 (mit
+der Option „P-Δ“ nur die Schiefstellung der Stabsehne) und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>e</mi></msub><annotation encoding="application/x-tex">N_e</annotation></semantics></math>
+die Normalkraft des Stabes im gewählten Zustand, das Mittel aus Anfang
+und Ende (Druck negativ, deshalb das Minuszeichen). Wie bei Theorie II.
+Ordnung zählt <strong>nur Druck</strong>: Für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>e</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N_e &gt; 0</annotation></semantics></math>
+setzt d2beam
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>e</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N_e = 0</annotation></semantics></math>,
+Zug versteift also nicht. Ist ein Zeitverlauf mit Ausgangszustand
+gewählt (Kapitel 16), nimmt d2beam die Normalkraft dieses
+Ausgangszustands, damit Eigenformen und Zeitverlauf zum selben System
+gehören; die Auswahl muss dafür nur von „keine“ verschieden sein.</p>
+<p>Ist
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>
-(Kapitel 12).</p>
+nicht positiv definit, liegt der Zustand über der Knicklast
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha_{cr} \le 1</annotation></semantics></math>,
+Kapitel 12). Das prüft d2beam vor der Eigenwertrechnung mit einer
+Cholesky-Zerlegung und gibt dann eine Fehlermeldung aus.</p>
+<p>Ist die Eigenform ähnlich der Knickfigur, gilt näherungsweise</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>≈</mo><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\omega^2 \approx \omega_0^2\cdot\left(1 - \frac{1}{\alpha_{cr}}\right) ,
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ω</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\omega_0</annotation></semantics></math>
+ist die Eigenkreisfrequenz ohne Normalkraft. Beim Einmassenschwinger mit
+P-Δ ist das exakt.</p>
+<p><strong>Beispiel</strong> (App-Test t61a). Kragstütze
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">L = 4</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI_y = 48\,000</annotation></semantics></math>
+kNm², masselos, Kopfmasse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">m = 10</annotation></semantics></math>
+t, Druck
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">P = 1000</annotation></semantics></math>
+kN am Kopf, Option „P-Δ“. Die Steifigkeit am Kopf ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mfrac><mrow><mn>3</mn><mo>⋅</mo><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow><msup><mi>L</mi><mn>3</mn></msup></mfrac><mo>−</mo><mfrac><mi>P</mi><mi>L</mi></mfrac><mo>=</mo><mn>2250</mn><mo>−</mo><mn>250</mn><mo>=</mo><mn>2000</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>ω</mi><mo>=</mo><msqrt><mrow><mi>k</mi><mi>/</mi><mi>m</mi></mrow></msqrt><mo>=</mo><mn>14</mn><mo>,</mo><mn>14</mn><mspace width="0.222em"></mspace><msup><mi mathvariant="normal">s</mi><mrow><mi mathvariant="normal">−</mi><mn mathvariant="normal">1</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>f</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>25</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">z</mi></mrow></mrow><annotation encoding="application/x-tex">
+k = \frac{3\cdot EI_y}{L^3} - \frac{P}{L} = 2250 - 250 = 2000\ \mathrm{kN/m} ,
+\qquad \omega = \sqrt{k/m} = 14{,}14\ \mathrm{s^{-1}} ,
+\qquad f = 2{,}25\ \mathrm{Hz}
+</annotation></semantics></math></p>
+<p>statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>39</mn></mrow><annotation encoding="application/x-tex">f_0 = 2{,}39</annotation></semantics></math>
+Hz ohne Normalkraft. Mit der vollen Matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐤</mi><mi>σ</mi></msub><annotation encoding="application/x-tex">\mathbf{k}_\sigma</annotation></semantics></math>
+eines Elements und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1500</mn></mrow><annotation encoding="application/x-tex">P = 1500</annotation></semantics></math>
+kN (t61b) erhält man
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1799</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">k = 1799{,}5</annotation></semantics></math>
+kN/m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">f = 2{,}14</annotation></semantics></math>
+Hz.</p>
+<p>Für die Genauigkeit gilt dasselbe wie in Abschnitt 11.2: Gedrückte
+Stäbe sollten in mindestens 2, besser 4 Elemente geteilt werden. Beim
+Antwortspektrumverfahren („statisch + Erdbeben“, Kapitel 21) wirkt die
+Auswahl nicht: Dort erfasst EN 1998-1 den P-Δ-Effekt über den
+Empfindlichkeitsbeiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+und den Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1 - \theta)</annotation></semantics></math>,
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>
+zählte er doppelt.</p>
 <h1 data-number="14" id="nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="header-section-number">14</span> Nichtlineare Berechnung: Stäbe
 nur für Zug oder nur für Druck</h1>
 <h2 data-number="14.1" id="anwendungsbereich"><span class="header-section-number">14.1</span> Anwendungsbereich</h2>
@@ -6522,8 +6603,11 @@ Zeitverlauf kommen Dämpfung und Anregung hinzu:</p>
 <ul>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐌</mi><annotation encoding="application/x-tex">\mathbf{M}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐊</mi><annotation encoding="application/x-tex">\mathbf{K}</annotation></semantics></math>:
-Massen- und Steifigkeitsmatrix wie in Kapitel 13 (Theorie I. Ordnung;
-Federn mit ihrer Anfangssteifigkeit
+Massen- und Steifigkeitsmatrix wie in Kapitel 13 (Theorie I. Ordnung
+bzw.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>
+mit der Normalkraft des Ausgangszustands, Abschnitt 13.8; Federn mit
+ihrer Anfangssteifigkeit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐏</mi><mo>⋅</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{P}\cdot f(t)</annotation></semantics></math>:
 <strong>Kraftanregung</strong>, ein Lastfall
@@ -6856,10 +6940,50 @@ Ende elastisch gespeicherten:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><mo>∫</mo><mi>F</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>s</mi><mo>−</mo><mfrac><mrow><msubsup><mi>F</mi><mrow><mi>E</mi><mi>n</mi><mi>d</mi><mi>e</mi></mrow><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>F</mi><mn>0</mn><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><mo>⋅</mo><mi>c</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
 E_{hyst} = \int F\,ds - \frac{F_{Ende}^2 - F_0^2}{2\cdot c} .
 </annotation></semantics></math></p>
+<p><strong>P-Δ im Zeitverlauf.</strong> Mit der Auswahl „Normalkraft (K
+− K_G)“ (Abschnitt 13.8) steckt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_G</annotation></semantics></math>
+fest in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>L</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_L</annotation></semantics></math>,
+im linearen Zeitverlauf ebenso wie bei FNA. Die Normalkraft ist die des
+Ausgangszustands und bleibt während der Schwingung gleich; Änderungen
+von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+gehen nicht in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_G</annotation></semantics></math>
+ein. Ohne Ausgangszustand im Zeitverlauf wirkt die Normalkraft des
+gewählten Zustands nur über
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_G</annotation></semantics></math>,
+der Zustand selbst wird nicht überlagert. Das Fußmoment einer Stütze
+enthält dann den Anteil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⋅</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">P\cdot u</annotation></semantics></math>.
+Fließt eine elastisch-plastische Fußfeder, ist die Tangente
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>P</mi><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">-P/L</annotation></semantics></math>,
+also negativ, und die Stütze driftet zur Seite.</p>
+<p><strong>Beispiel</strong> (App-Test t61e, Sollwerte aus
+<code>t61_nachrechnung.py</code>). Kragstütze wie in Abschnitt 13.8 mit
+Federgelenk am Fuß
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">c = 10^5</annotation></semantics></math>
+kNm/rad, elastisch-plastisch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>y</mi></msub><mo>=</mo><mi>±</mi><mn>40</mn></mrow><annotation encoding="application/x-tex">M_y = \pm 40</annotation></semantics></math>
+kNm),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">P = 200</annotation></semantics></math>
+kN mit P-Δ, Bodenbeschleunigung Halbsinus 3 m/s² mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>d</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t_d = 0{,}2</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\xi = 5</annotation></semantics></math>
+%. Die größte Kopfverschiebung ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>54</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">-54{,}5</annotation></semantics></math>
+mm statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>47</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">-47{,}8</annotation></semantics></math>
+mm ohne Normalkraft. Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">P = 500</annotation></semantics></math>
+kN kommt die Stütze nicht mehr zurück und kippt um.</p>
 <p><strong>Grenzen.</strong> Theorie II. Ordnung gibt es im Zeitverlauf
-nicht. Starre Lager mit Ausfall bleiben im Zeitverlauf starr, weil die
-sehr steifen Zusatzvektoren das System schlecht konditionieren würden;
-nimm dort eine Knotenfeder mit realistischer Steifigkeit.</p>
+nur so linearisiert. Starre Lager mit Ausfall bleiben im Zeitverlauf
+starr, weil die sehr steifen Zusatzvektoren das System schlecht
+konditionieren würden; nimm dort eine Knotenfeder mit realistischer
+Steifigkeit.</p>
 <h1 data-number="17" id="bauzustände"><span class="header-section-number">17</span> Bauzustände</h1>
 <h2 data-number="17.1" id="grundgedanke-2"><span class="header-section-number">17.1</span> Grundgedanke</h2>
 <p>Ein Tragwerk entsteht nicht auf einmal. Stäbe werden nacheinander

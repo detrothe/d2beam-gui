@@ -476,11 +476,11 @@ export function extrem_dazu(e: TExtrem, w: number, t: number) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-export function zv_ausgang_intern(): number {
+export function zv_ausgang_intern(art: Ausgangsart = zeitverlauf.ausgang_art, nr = zeitverlauf.ausgang_nr): number {
     //-----------------------------------------------------------------------------------------------------------
     // Ausgangszustand des Zeitverlaufs als Nummer (1-basiert) in der Rechenliste: Bauphase k = k, Kombination j = nbau + j
-    const z = zeitverlauf
-    if (z.ausgang_art === 'bauablauf') return z.ausgang_nr
-    if (z.ausgang_art === 'kombination') return nbau_r + z.ausgang_nr
+    // art, nr: anderer Zustand, z. B. die Normalkraft für K − K_G (dyn_N_art, dyn_N_nr)
+    if (art === 'bauablauf') return nr
+    if (art === 'kombination') return nbau_r + nr
     return 0
 }

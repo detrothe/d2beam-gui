@@ -28,6 +28,12 @@ export let neigv: number = 2;
 export function set_neigv(wert: number) { neigv = wert; }
 export let dyn_neigv = 1;
 export function set_dyn_neigv(wert: number) { dyn_neigv = wert; }
+// Normalkraft für K − K_G in der Dynamik (Eigenwerte und Zeitverlauf): aus Lastfall, Kombination bzw. Ende einer
+// Bauphase (dyn_N_nr, 1-basiert); 'keiner' = Th. I. O. Ein Zeitverlauf mit Ausgangszustand nimmt dessen Zustand.
+export let dyn_N_art: 'keiner' | 'lastfall' | 'kombination' | 'bauablauf' = 'keiner';
+export function set_dyn_N_art(wert: 'keiner' | 'lastfall' | 'kombination' | 'bauablauf') { dyn_N_art = wert; }
+export let dyn_N_nr = 1;
+export function set_dyn_N_nr(wert: number) { dyn_N_nr = wert; }
 export let ausgabe_gleichgewichtSG = true      // Ausgabe der Gleichgewichtsschnittgrößen
 export function set_ausgabe_gleichgewichtSG(wert: boolean) { ausgabe_gleichgewichtSG = wert; }
 export let nur_eingabe_ueberpruefen = false;

@@ -299,6 +299,8 @@ export function read_daten(eingabedaten: string): boolean {
 
             (shadow.getElementById('id_P_delta_option') as HTMLSelectElement).value = String(jobj.P_delta ?? 'false');
             (shadow.getElementById('id_drehmasse_option') as HTMLSelectElement).value = String(jobj.drehmasse ?? 'false');
+            (shadow.getElementById('id_dyn_N_art') as HTMLSelectElement).value = String(jobj.dyn_N_art ?? 'keiner');
+            (shadow.getElementById('id_dyn_N_nr') as HTMLInputElement).value = String(jobj.dyn_N_nr ?? 1);
 
             let slel = shadow?.getElementById('id_ausgabe_SG_option') as HTMLSelectElement;
             if (jobj.ausgabe_SG === undefined) slel.value = 'true';
@@ -1028,6 +1030,8 @@ export function str_inputToJSON() {
         matprop_flag,
         min_mass,
         drehmasse,
+        dyn_N_art,
+        dyn_N_nr,
         einheit_kraft,
         einheit_bemassung;
 
@@ -1095,6 +1099,12 @@ export function str_inputToJSON() {
 
         el = shadow.getElementById('id_drehmasse_option') as HTMLSelectElement;
         drehmasse = el.value;
+
+        el = shadow.getElementById('id_dyn_N_art') as HTMLSelectElement;
+        dyn_N_art = el.value;
+
+        el = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
+        dyn_N_nr = Number(el.value);
 
         //el = shadow.getElementById('id_dialog_neue_eingabe') as HTMLElement;
         let system = System; //Number((el.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
@@ -1194,6 +1204,7 @@ export function str_inputToJSON() {
                                     //     quelle_datum} (fehlt = nichts eingegeben, DIN 4149 mit Vorgaben)
                                     //     spannglieder (Liste TSpannglied, fehlt = keine), Bewehrungssatz.art ('spann' = Spannstahl),
                                     //     Vorspannung.spannglied (Name, fehlt bzw. '' = alle im Stab)
+                                    //     dyn_N_art, dyn_N_nr (Normalkraft für K − K_G in der Dynamik, fehlt = 'keiner')
 
             system: system,
             dateiname: currentFilename,
@@ -1244,6 +1255,8 @@ export function str_inputToJSON() {
             maxBettung: maxBettung,
             minMass: min_mass,
             drehmasse: drehmasse,
+            dyn_N_art: dyn_N_art,
+            dyn_N_nr: dyn_N_nr,
 
             loadcases: lastfaelle,
             combination: kombination,
