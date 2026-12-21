@@ -662,14 +662,6 @@
   <source>Starre Stabenden</source>
   <target>Extremos rígidos de la elemento</target>
 </trans-unit>
-<trans-unit id="sfb513c9f05f2007c">
-  <source>starr a:</source>
-  <target>rígido a:</target>
-</trans-unit>
-<trans-unit id="sfb5eb49f05fd56c0">
-  <source>starr e:</source>
-  <target>rígido e:</target>
-</trans-unit>
 <trans-unit id="se67a90c06f82c248">
   <source>Stabbettung</source>
   <target>Alineación de Winkler</target>
@@ -7083,6 +7075,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sfb0319cccc363888">
   <source>Schichtenquerschnitte: Werte im Ursprung (ungerissen, linear), E = E_cm des Betons, A und I des Betonquerschnitts. Mit Bewehrung (Name + Bewehrungssätze und Spannglieder) zusätzlich die ideellen Werte A_i, I_i mit n = E_s/E_cm; ein Spannglied zählt nur mit, wenn seine Höhe im Teilelement konstant ist (z. B. Spannbett). Voute: Werte am Stabanfang.</source>
   <target>Secciones por capas: valores en el origen (sin fisurar, lineal), E = E_cm del hormigón, A e I de la sección de hormigón. Con armadura (nombre + conjuntos de armadura y tendones) además los valores homogeneizados A_i, I_i con n = E_s/E_cm; un tendón solo cuenta si su altura es constante en el subelemento (p. ej. banco de pretensado). Cartela: valores al inicio de la barra.</target>
+</trans-unit>
+<trans-unit id="sb43dbde2f0b667ae">
+  <source>starr a</source>
+  <target>rígido a</target>
+</trans-unit>
+<trans-unit id="sb43dc1e2f0b66e7a">
+  <source>starr e</source>
+  <target>rígido e</target>
 </trans-unit>
 </body>
 </file>

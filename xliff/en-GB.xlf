@@ -661,14 +661,6 @@
   <source>Starre Stabenden</source>
   <target>Rigid member ends</target>
 </trans-unit>
-<trans-unit id="sfb513c9f05f2007c">
-  <source>starr a:</source>
-  <target>rigid a:</target>
-</trans-unit>
-<trans-unit id="sfb5eb49f05fd56c0">
-  <source>starr e:</source>
-  <target>rigid e:</target>
-</trans-unit>
 <trans-unit id="se67a90c06f82c248">
   <source>Stabbettung</source>
   <target>Elastic foundation</target>
@@ -7082,6 +7074,14 @@ The file is saved in the default download folder</target>
 <trans-unit id="sfb0319cccc363888">
   <source>Schichtenquerschnitte: Werte im Ursprung (ungerissen, linear), E = E_cm des Betons, A und I des Betonquerschnitts. Mit Bewehrung (Name + Bewehrungssätze und Spannglieder) zusätzlich die ideellen Werte A_i, I_i mit n = E_s/E_cm; ein Spannglied zählt nur mit, wenn seine Höhe im Teilelement konstant ist (z. B. Spannbett). Voute: Werte am Stabanfang.</source>
   <target>Layered cross-sections: values at the origin (uncracked, linear), E = E_cm of the concrete, A and I of the concrete section. With reinforcement (name + reinforcement sets and tendons) additionally the transformed values A_i, I_i with n = E_s/E_cm; a tendon only counts if its height is constant within the sub-element (e.g. pretensioning bed). Haunch: values at the start of the member.</target>
+</trans-unit>
+<trans-unit id="sb43dbde2f0b667ae">
+  <source>starr a</source>
+  <target>rigid a</target>
+</trans-unit>
+<trans-unit id="sb43dc1e2f0b66e7a">
+  <source>starr e</source>
+  <target>rigid e</target>
 </trans-unit>
 </body>
 </file>

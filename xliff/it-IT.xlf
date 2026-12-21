@@ -381,14 +381,6 @@
   <source>Starre Stabenden</source>
   <target>Estremità rigide dell'asta</target>
 </trans-unit>
-<trans-unit id="sfb513c9f05f2007c">
-  <source>starr a:</source>
-  <target>rigido a:</target>
-</trans-unit>
-<trans-unit id="sfb5eb49f05fd56c0">
-  <source>starr e:</source>
-  <target>rigido e:</target>
-</trans-unit>
 <trans-unit id="se67a90c06f82c248">
   <source>Stabbettung</source>
   <target>Suolo elastico dell'asta</target>
@@ -7082,6 +7074,14 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sfb0319cccc363888">
   <source>Schichtenquerschnitte: Werte im Ursprung (ungerissen, linear), E = E_cm des Betons, A und I des Betonquerschnitts. Mit Bewehrung (Name + Bewehrungssätze und Spannglieder) zusätzlich die ideellen Werte A_i, I_i mit n = E_s/E_cm; ein Spannglied zählt nur mit, wenn seine Höhe im Teilelement konstant ist (z. B. Spannbett). Voute: Werte am Stabanfang.</source>
   <target>Sezioni a strati: valori nell’origine (non fessurata, lineare), E = E_cm del calcestruzzo, A e I della sezione di calcestruzzo. Con armatura (nome + set di armatura e cavi) inoltre i valori omogeneizzati A_i, I_i con n = E_s/E_cm; un cavo conta solo se la sua altezza è costante nel sottoelemento (p. es. banco di pretensione). Raccordo: valori all’inizio dell’asta.</target>
+</trans-unit>
+<trans-unit id="sb43dbde2f0b667ae">
+  <source>starr a</source>
+  <target>rigido a</target>
+</trans-unit>
+<trans-unit id="sb43dc1e2f0b66e7a">
+  <source>starr e</source>
+  <target>rigido e</target>
 </trans-unit>
 </body>
 </file>

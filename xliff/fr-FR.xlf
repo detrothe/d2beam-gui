@@ -381,14 +381,6 @@
   <source>Starre Stabenden</source>
   <target>Extrémités de barre rigides</target>
 </trans-unit>
-<trans-unit id="sfb513c9f05f2007c">
-  <source>starr a:</source>
-  <target>rigide a :</target>
-</trans-unit>
-<trans-unit id="sfb5eb49f05fd56c0">
-  <source>starr e:</source>
-  <target>rigide e :</target>
-</trans-unit>
 <trans-unit id="se67a90c06f82c248">
   <source>Stabbettung</source>
   <target>Appui élastique de la barre</target>
@@ -7082,6 +7074,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sfb0319cccc363888">
   <source>Schichtenquerschnitte: Werte im Ursprung (ungerissen, linear), E = E_cm des Betons, A und I des Betonquerschnitts. Mit Bewehrung (Name + Bewehrungssätze und Spannglieder) zusätzlich die ideellen Werte A_i, I_i mit n = E_s/E_cm; ein Spannglied zählt nur mit, wenn seine Höhe im Teilelement konstant ist (z. B. Spannbett). Voute: Werte am Stabanfang.</source>
   <target>Sections multicouches : valeurs à l’origine (non fissurée, linéaire), E = E_cm du béton, A et I de la section de béton. Avec armature (nom + jeux d’armatures et câbles) en plus les valeurs homogénéisées A_i, I_i avec n = E_s/E_cm ; un câble ne compte que si sa hauteur est constante dans le sous-élément (p. ex. banc de précontrainte). Gousset : valeurs au début de la barre.</target>
+</trans-unit>
+<trans-unit id="sb43dbde2f0b667ae">
+  <source>starr a</source>
+  <target>rigide a</target>
+</trans-unit>
+<trans-unit id="sb43dc1e2f0b66e7a">
+  <source>starr e</source>
+  <target>rigide e</target>
 </trans-unit>
 </body>
 </file>

@@ -151,6 +151,12 @@ export class drDialogStabEigenschaften extends LitElement {
             background: hsl(201 50% 40% /0.5);
          }
          .hinweis { font-size: 0.8rem; color: #666; max-width: 24rem; }
+         /* so breit wie der Dialog (also wie die Tabelle darüber), aber ohne ihn selbst breiter zu machen */
+         .hinweis.breit { max-width: none; contain: inline-size; }
+         /* Eingaben nebeneinander, Überschrift darüber: ohne Tabellenkasten */
+         table.zeile { background: none; color: black; padding: 0; margin: 0 0 0.5rem 0; border-radius: 0; }
+         table.zeile th { font-weight: normal; text-align: left; padding: 0 0.5rem 0.15rem 0; }
+         table.zeile td { padding: 0 0.5rem 0 0; }
          details { margin: 0.3rem 0 0.6rem 0; max-width: 28rem; }
          summary { cursor: pointer; color: black; }
          /* Kasten wie die Tabellen, Farben einstellbar im Tab ꔷꔷꔷ */
@@ -232,7 +238,7 @@ export class drDialogStabEigenschaften extends LitElement {
                colwidth='["2","7","4","4","8","3","3"]' allow_delete_row allow_insert_row
                @input=${this._bw_geaendert} @zelle-geaendert=${this._bw_geaendert} @rows-changed=${this._bw_geaendert}></dr-tabelle>
             <p id="id_bw_fehler" style="color:#c0392b"></p>
-            <p class="hinweis">${msg('x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Biegestab d2beam gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.')}</p>
+            <p class="hinweis breit">${msg('x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Biegestab d2beam gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.')}</p>
          </div>
 
          <div id="id_div">
@@ -262,28 +268,28 @@ export class drDialogStabEigenschaften extends LitElement {
             </table>
 
             <p><b>${msg('Starre Stabenden')}</b></p>
-            <p>
-               ${msg('starr a:')}
-               <input type="number" step="any" id="id_a" name="a" pattern="[0-9.,eE+-]*" value="" />
-               [m]
-            </p>
-            <p>
-               ${msg('starr e:')}
-               <input type="number" step="any" id="id_e" name="e" pattern="[0-9.,eE+-]*" value="" />
-               [m]
-            </p>
+            <table class="zeile">
+               <tr>
+                  <th>${msg('starr a')} [m]</th>
+                  <th>${msg('starr e')} [m]</th>
+               </tr>
+               <tr>
+                  <td><input type="number" step="any" id="id_a" name="a" pattern="[0-9.,eE+-]*" value="" /></td>
+                  <td><input type="number" step="any" id="id_e" name="e" pattern="[0-9.,eE+-]*" value="" /></td>
+               </tr>
+            </table>
 
             <p><b>${msg('Stabbettung')}</b></p>
-            <p title=${msg('Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b')}>
-               k<sub>0</sub>:
-               <input type="number" step="any" id="id_kb" name="kb" pattern="[0-9.,eE+-]*" value="" />
-               [kN/m²]
-            </p>
-            <p title=${msg('Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).')}>
-               k<sub>1</sub>:
-               <input type="number" step="any" id="id_k1" name="k1" pattern="[0-9.,eE+-]*" value="" />
-               [kN]
-            </p>
+            <table class="zeile">
+               <tr>
+                  <th title=${msg('Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b')}>k<sub>0</sub> [kN/m²]</th>
+                  <th title=${msg('Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).')}>k<sub>1</sub> [kN]</th>
+               </tr>
+               <tr>
+                  <td title=${msg('Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b')}><input type="number" step="any" id="id_kb" name="kb" pattern="[0-9.,eE+-]*" value="" /></td>
+                  <td title=${msg('Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).')}><input type="number" step="any" id="id_k1" name="k1" pattern="[0-9.,eE+-]*" value="" /></td>
+               </tr>
+            </table>
 
             <details id="id_boden_details" @toggle=${this._boden_rechnen}>
                <summary title=${msg('k₀ und k₁ aus einer Bodenschicht der Dicke H auf starrem Grund (Vlasov, Theorie-Handbuch 10.6)')}>
