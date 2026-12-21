@@ -6,7 +6,7 @@ import { saveAs } from 'file-saver';
 import { myFormat } from './utility';
 
 /** Bemaßung zwischen zwei Querschnittspunkten p1, p2 (Weltkoordinaten [y, z]) */
-export interface TMass {
+interface TMass {
    richtung: 'h' | 'v';      // h = horizontale Maßlinie (misst y), v = vertikale Maßlinie (misst z)
    p1: [number, number];
    p2: [number, number];

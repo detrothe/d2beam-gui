@@ -1,5 +1,5 @@
 import { LitElement, css, html } from 'lit';
-import { property, customElement } from 'lit/decorators.js';
+import { customElement } from 'lit/decorators.js';
 import { msg, localized, updateWhenLocaleChanges } from '@lit/localize';
 
 import { SlCheckbox, SlRange } from '@shoelace-style/shoelace';
@@ -994,19 +994,6 @@ export function get_scale_factor() {
 
 }
 
-
-//--------------------------------------------------------------------------------------------------------
-export function show_controller_THIIO(wert: boolean) {
-    //----------------------------------------------------------------------------------------------------
-    let shadow = document.getElementById('id_haupt')?.shadowRoot;
-    if (shadow) {
-        let shad = shadow.getElementById('id_control_panel') as drControlPanel;
-        if (shad) {
-            (shad).showController_thiio(wert);
-        }
-    }
-
-}
 
 //--------------------------------------------------------------------------------------------------------
 export function show_controller_results(wert: boolean) {

@@ -53,7 +53,7 @@ export class TKombinationNL {
     bis_unendlich = false;                   // Stufe 6c: Kriechen und Schwinden bis t = ∞ (statt dauer, nur Kombinationen)
 }
 
-export let kombination_nl = [] as TKombinationNL[];
+let kombination_nl = [] as TKombinationNL[];
 
 //------------------------------------------------------------------------------------------------
 export class TBauphase {
@@ -138,7 +138,7 @@ export function komb_titel(i: number): string {
 
 // Bauzustände berücksichtigen (Auswahl im Tab Haupt): 0 = nein (Bauablauf ausgeblendet und nicht gerechnet),
 // 1 = ja, ohne Kriechen und Schwinden (Dauer und Betonparameter wirken nicht), 2 = ja, mit Kriechen und Schwinden
-export type BauModus = 0 | 1 | 2;
+type BauModus = 0 | 1 | 2;
 export let bau_modus: BauModus = 0;
 export function set_bau_modus(m: number) { bau_modus = (m === 1 || m === 2 ? m : 0) as BauModus; }
 
@@ -294,7 +294,7 @@ export function bauphase_text(p: TBauphase): string {
 }
 
 //------------------------------------------------------------------------------------------------
-export function einbau_text(e: EinbauModus): string {
+function einbau_text(e: EinbauModus): string {
     //--------------------------------------------------------------------------------------------
     if (e === 'soll') return msg('neue Knoten auf Soll');
     if (e === 'folgt') return msg('neue Knoten folgen in x und z');
@@ -349,7 +349,7 @@ export function kombination_nl_aus_datei(daten: any[] | undefined) {
 }
 
 //------------------------------------------------------------------------------------------------
-export function bauphase_aus_daten(d: any): TBauphase {
+function bauphase_aus_daten(d: any): TBauphase {
     //--------------------------------------------------------------------------------------------
     const p = new TBauphase();
     const text = (v: any) => String(v ?? '');

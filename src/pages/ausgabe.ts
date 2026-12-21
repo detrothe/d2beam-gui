@@ -12,7 +12,7 @@ import { neigv, ausgabe_gleichgewichtSG, dyn_neigv } from "./rechnen_optionen";
 import { type TLaststeigerung, type TBauZustand } from "./rechnen_typen";
 import { el, lagerkraft } from "./rechnen_system";
 import { THIIO_flag, matprop_flag, einheit_kraft, faktor_einheit_kraft } from "./rechnen_optionen";
-import { nelem, nnodes, node, nodeDisp0, nelem_Balken, nNodeDisps, nkombinationen, nlastfaelle, nelem_Balken_Bettung } from "./rechnen_zustand";
+import { nelem, nnodes, nodeDisp0, nelem_Balken, nNodeDisps, nkombinationen, nlastfaelle, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System } from "./globals";
 
 import { prot_eingabe, ausfall_text } from "./prot_eingabe"
@@ -1042,12 +1042,12 @@ export function zeit_achse(zeiten: number[]): { X: (t: number) => number, marken
 }
 
 // Zeitpunkt in Tagen für Texte, t = ∞ als „∞“
-export function zeit_text(t: number, stellen = 1): string {
+function zeit_text(t: number, stellen = 1): string {
     return Number.isFinite(t) ? myFormat(t, 0, stellen) : '∞'
 }
 
 //-----------------------------------------------------------------------------------------------------------
-export function zeit_kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_attribute: string): string {
+function zeit_kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_attribute: string): string {
     //-------------------------------------------------------------------------------------------------------
     // Verschiebung des Kontrollknotens über der Zeit (logarithmisch), Phasenwechsel als Punkte mit Tooltip
     const kurve = kurve_zeit(ls)
@@ -2063,7 +2063,7 @@ export function zv_kontroll_text(): string {
 //-----------------------------------------------------------------------------------------------------------
 export type TZVUnten = 'u' | 'Vx' | 'Vz' | 'F' | 's' | 'N' | 'H';   // F, s, N, H (Hysterese): einer Feder (Stufe 5d)
 
-export interface TZVReihe {
+interface TZVReihe {
     werte: Float64Array;                 // in Anzeigeeinheit (mm, mrad, kN, m/s²)
     Y: (w: number) => number;
     farbe: string;

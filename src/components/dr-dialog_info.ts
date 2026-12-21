@@ -1,4 +1,3 @@
-import { SlCheckbox } from '@shoelace-style/shoelace';
 import { LitElement, css, html } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
 import {msg, localized} from '@lit/localize';

@@ -54,7 +54,7 @@ export interface TDynSystem {
 }
 
 //------------------------------------------------------------------------------------------------
-export interface TDynLoesung {
+interface TDynLoesung {
     //--------------------------------------------------------------------------------------------
     formen: number[][];        // Verschiebungsform je Ansatzvektor (Länge neq)
     q: Float64Array[];         // Koordinate je Ansatzvektor über t
@@ -91,7 +91,7 @@ function matvec(A: number[][], v: number[]): number[] {
 function dot(a: number[], b: number[]): number { let s = 0.0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
 
 //------------------------------------------------------------------------------------------------
-export function jacobi_eigen(A0: number[][]): { werte: number[], vektoren: number[][] } {
+function jacobi_eigen(A0: number[][]): { werte: number[], vektoren: number[][] } {
     //--------------------------------------------------------------------------------------------
     // symmetrische Matrix: A = Z diag(werte) Z^T, vektoren[i] = Spalte i von Z (zyklisches Jacobi-Verfahren)
     const n = A0.length;

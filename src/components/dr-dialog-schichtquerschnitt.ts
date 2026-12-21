@@ -14,7 +14,7 @@ import { EIGENE_WERTE } from '../pages/schichtquerschnitt';
 import { LAMBDA_SR, EPS_E_AST } from '../pages/schicht_material';
 import { TQuerschnittGrafik, draw_querschnitt, grafik_TQ, grafik_trapez } from '../pages/querschnitt_grafik';
 
-export function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
+function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
    const n = aktive_norm(), k = n.beton.find((k) => k.name === n.beton_default)!;
    return { name, zeilen: vorlage_zeilen(VORLAGE_STANDARD), Ecm: k.Ecm, wichte: 25, klasse: k.name, norm: n.id, beton_nl: { ...k }, offset: null, dz_max: 2 };
 }

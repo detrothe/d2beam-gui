@@ -10,7 +10,7 @@ import { showDialog_info } from '../pages/cad_buttons';
 // Willkommensdialog beim Start der App.
 // Erscheint bei jedem Start, bis "nicht mehr anzeigen" angehakt wird (Einstellung auch im Tab ꔷꔷꔷ).
 
-export const WILLKOMMEN_HIDDEN_KEY = 'd2beam_willkommen_hidden';
+const WILLKOMMEN_HIDDEN_KEY = 'd2beam_willkommen_hidden';
 
 // Marker im sessionStorage: wird beim ersten Laden gesetzt. Der sessionStorage bleibt bei
 // Reload und beim Wiederherstellen eines Tabs aus dem Hintergrund erhalten und ist erst nach

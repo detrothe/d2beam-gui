@@ -8,9 +8,6 @@ interface TCadFunktionen {
    init_cad(flag: number): void;
    init_two_cad(svg_id?: string): void;
    redraw_stab(obj: object): void;
-   redraw_knotenlast(obj: object): void;
-   redraw_knotenmasse(obj: object): void;
-   redraw_lager(obj: object): void;
    redraw_bemassung(obj: object): void;
    Stab_button(ev: Event): void;
    lager_eingabe_beenden(): void;
@@ -33,9 +30,6 @@ function cad(): TCadFunktionen {
 export function init_cad(flag: number) { cad().init_cad(flag); }
 export function init_two_cad(svg_id = 'artboard_cad') { cad().init_two_cad(svg_id); }
 export function redraw_stab(obj: object) { cad().redraw_stab(obj); }
-export function redraw_knotenlast(obj: object) { cad().redraw_knotenlast(obj); }
-export function redraw_knotenmasse(obj: object) { cad().redraw_knotenmasse(obj); }
-export function redraw_lager(obj: object) { cad().redraw_lager(obj); }
 export function redraw_bemassung(obj: object) { cad().redraw_bemassung(obj); }
 export function Stab_button(ev: Event) { cad().Stab_button(ev); }
 export function lager_eingabe_beenden() { cad().lager_eingabe_beenden(); }

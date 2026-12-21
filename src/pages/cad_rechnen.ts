@@ -15,18 +15,48 @@ import { alertdialog } from "./confirm_dialog"
 
 import { CAD_BEMASSUNG, CAD_KNLAST, CAD_KNMASSE, CAD_KNOTEN, CAD_KNOTVERFORMUNG, CAD_LAGER, CAD_STAB, list } from "./cad_zustand";
 import { TCAD_Bemassung } from "./cad_bemassung";
-import { cad_buttons } from "./cad_buttons";
 import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_lastfaelle";
 import { CADNodes } from "./cad_node";
-import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knoten, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
-import { matprop_flag, stadyn as stadyn_rechnen, matprop_zv, THIIO_flag } from "./rechnen_optionen";
-import { maxValue_eload } from "./rechnen_zustand";
+import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
+import { matprop_flag, matprop_zv, THIIO_flag } from "./rechnen_optionen";
 import {
-    element, eload, nkombinationen, inc_nelem, inc_nnodes, load, nelem, nelem_Balken, nnodes, nodalmass, node, nodeDisp0, nstreckenlasten, ntemperaturlasten, set_maxBettung, set_maxU_node, set_neinzellasten, set_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nelemTotal, set_neloads, set_nkombinationen, set_nlastfaelle, set_nloads, set_nnodalMass, set_nNodeDisps, set_nnodes, set_nnodesTotal, set_nspannschloesser, set_nstabvorverfomungen, set_nstreckenlasten, set_ntemperaturlasten, set_ntotalEloads, set_nvorspannungen, stabvorverformung
+    element,
+    eload,
+    nkombinationen,
+    inc_nelem,
+    inc_nnodes,
+    load,
+    nelem,
+    nelem_Balken,
+    nnodes,
+    nodalmass,
+    node,
+    nodeDisp0,
+    set_maxBettung,
+    set_maxU_node,
+    set_neinzellasten,
+    set_nelem,
+    set_nelem_Balken,
+    set_nelem_Balken_Bettung,
+    set_nelemTotal,
+    set_neloads,
+    set_nlastfaelle,
+    set_nloads,
+    set_nnodalMass,
+    set_nNodeDisps,
+    set_nnodes,
+    set_nnodesTotal,
+    set_nspannschloesser,
+    set_nstabvorverfomungen,
+    set_nstreckenlasten,
+    set_ntemperaturlasten,
+    set_ntotalEloads,
+    set_nvorspannungen,
+    stabvorverformung
 } from "./rechnen_zustand";
 import { FACHWERK, System } from "./globals";
 import { TElement, TElLoads, TLoads, TMass, TNode, TNodeDisp, TStabvorverformung } from "./rechnen_typen";
-import { myFormat, myFormat_en, testNumber, write } from "./utility";
+import { myFormat, myFormat_en, write } from "./utility";
 import { fange_punkt, stab_teilen, vorverformung_teil } from "./cad_netz";
 
 // Teilung eines CAD-Stabes in FE-Elemente (siehe cad_netz.ts)
@@ -54,7 +84,7 @@ const kennlinien_hinweis = new Set<string>()
 
 /** Herkunft der FE-Knoten (Index = FE-Knotennummer): CAD-Knoten bzw. Zwischenknoten eines Stabes an der Stelle x
  *  ab Beginn des elastischen Stabteils; für Lasten, die die Rechnung selbst anlegt (Ersatzkraftverfahren) */
-export type TKnotenOrt = { cad: number } | { stab: TCAD_Stab, x: number }
+type TKnotenOrt = { cad: number } | { stab: TCAD_Stab, x: number }
 export let fe_knoten_ort: TKnotenOrt[] = []
 
 export function cad_rechnen() {

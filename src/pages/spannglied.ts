@@ -42,7 +42,7 @@ export function spannglieder_aus_datei(daten: any) {
 
 //------------------------------------------------------------------------------------------------
 // Kurvenstück: z̄(s) = c0 + c1 (s − s0) + c2 (s − s0)² für s0 ≤ s ≤ s1
-export interface TKurvenstueck { s0: number; s1: number; c0: number; c1: number; c2: number }
+interface TKurvenstueck { s0: number; s1: number; c0: number; c1: number; c2: number }
 
 export function spannglied_pruefen(g: { punkte: TSpanngliedPunkt[]; lpt_a: number; lpt_e: number }): string {
     // '' = in Ordnung, sonst Fehlertext (deutsch, Übersetzung beim Anzeigen)

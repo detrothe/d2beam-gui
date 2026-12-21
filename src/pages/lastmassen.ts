@@ -25,7 +25,7 @@ import { lastfall_massenfaktor } from './lastfall_kategorien';
 const G = 10.0;                       // m/s², wie die Masse aus der Wichte
 
 export let lastmasse_knoten: number[] = [];    // t je FE-Knoten
-export let lastmasse_element: number[] = [];   // t/m je Teilelement (Balken und Fachwerkstäbe)
+let lastmasse_element: number[] = [];   // t/m je Teilelement (Balken und Fachwerkstäbe)
 
 /** Massen aus Lasten berechnen und an die Elemente geben (nach initialisiereElementdaten, nur bei Dynamik) */
 export function lastmassen_berechnen() {

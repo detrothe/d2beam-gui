@@ -132,7 +132,7 @@ function showHint(target: HTMLElement, text: string) {
 }
 
 //------------------------------------------------------------------------------------------------
-export function hideTouchHint() {
+function hideTouchHint() {
     //--------------------------------------------------------------------------------------------
     window.clearTimeout(hideTimer);
     if (bubble?.matches(':popover-open')) bubble.hidePopover();

@@ -23,7 +23,7 @@ import { zahl_aus } from './spektren/spektrum';
 import { myFormat } from './utility';
 import type { TVsErgebnis } from './stockwerk';
 
-export interface TErsatzEingang {
+interface TErsatzEingang {
     omega: number[];                     // Kreisfrequenzen der Eigenformen [rad/s]
     phi: number[][];                     // Eigenformen auf den Gleichungen
     Lx: number[];                        // φᵀ M r_x je Eigenform
@@ -34,7 +34,7 @@ export interface TErsatzEingang {
     knoten: { x: number; z: number; L: number[]; gelagert: boolean }[];   // FE-Knoten
 }
 
-export interface TErsatzZeile {
+interface TErsatzZeile {
     knoten: number;                      // FE-Knoten, 0-basiert
     x: number;
     z: number;

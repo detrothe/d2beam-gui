@@ -16,12 +16,12 @@ import { sg_zeilen } from './extremwerte';
 import { el_name } from './elementnamen';
 import { myFormat } from './utility';
 
-export interface TUmhuellende {
+interface TUmhuellende {
     name: string
     text: string
 }
 
-export let umhuellende: TUmhuellende[] = []
+let umhuellende: TUmhuellende[] = []
 
 function tabelle(): HTMLTableElement | null {
     const shadow = document.getElementById('id_haupt')?.shadowRoot
@@ -95,7 +95,7 @@ export function huelle_indizes(text: string, nbau: number, nkomb: number): numbe
 }
 
 //------------------------------------------------------------------------------------------------
-export function komb_kurz(i: number, nbau: number): string {
+function komb_kurz(i: number, nbau: number): string {
     //--------------------------------------------------------------------------------------------
     // B3 bzw. K2 für die Beschriftung der maßgebenden Kombination
     return i < nbau ? 'B' + (i + 1) : 'K' + (i - nbau + 1)
@@ -106,12 +106,12 @@ export function komb_kurz(i: number, nbau: number): string {
 //------------------------------------------------------------------------------------------------
 
 // Rechnung nach Th. II. O. bzw. nichtlinear: Kombinationen haben die Lastfall-Indizes 0 …, sonst nlastfaelle + k
-export function huelle_th2(): boolean {
+function huelle_th2(): boolean {
     return !(THIIO_flag === 0 && matprop_flag === 0)
 }
 
 // Lastfall-Indizes aller Kombinationen
-export function huelle_lfs_alle(): number[] {
+function huelle_lfs_alle(): number[] {
     const lf0 = huelle_th2() ? 0 : nlastfaelle
     return Array.from({ length: nkombinationen }, (_, k) => lf0 + k)
 }
@@ -157,7 +157,7 @@ export function spannung_qs(ielem: number): { A: number, I: number, zo: number, 
 }
 
 // σ oben und unten in N/mm² (Schnittgrößen in kN und kNm)
-export function spannungen(qs: { A: number, I: number, zo: number, zu: number }, N: number, M: number): [number, number] {
+function spannungen(qs: { A: number, I: number, zo: number, zu: number }, N: number, M: number): [number, number] {
     const n = N / qs.A, m = qs.I > 0.0 ? M / qs.I : 0.0
     return [(n - m * qs.zo) / 1000.0, (n + m * qs.zu) / 1000.0]
 }
@@ -181,7 +181,6 @@ export function hat_spannungen(ielem: number): boolean {
 // Komponenten der Umhüllenden je Stelle: N, V, M, σ oben, σ unten (σ NaN ohne Querschnittsfläche),
 // w = Verschiebung senkrecht zur Stabachse (lokal, nur Grafik)
 export const KOMP = ['N', 'V', 'M', 'so', 'su', 'w'] as const
-export type TKomp = typeof KOMP[number]
 
 export interface THuelleEl {
     ielem: number
@@ -309,7 +308,7 @@ export function huelle_element(ielem: number, lfs: number[], gl: boolean, th2: b
     return h
 }
 
-export interface THuelleLager { inode: number, j: number, max: number, min: number, imax: number, imin: number }
+interface THuelleLager { inode: number, j: number, max: number, min: number, imax: number, imin: number }
 
 //------------------------------------------------------------------------------------------------
 export function huelle_lager(lfs: number[]): THuelleLager[] {
@@ -338,7 +337,7 @@ export function huelle_lager(lfs: number[]): THuelleLager[] {
 // Tabellen der Umhüllenden für Ausdruck (HTML) und PDF
 export interface THuelleZelle { text: string, kombi: string, fett: boolean }
 export interface THuelleTabelle { kopf: [string, string][], zeilen: (string | THuelleZelle)[][] }
-export interface THuelleBericht {
+interface THuelleBericht {
     titel: string                          // Bezeichnung der Umhüllenden
     kombis: string                         // „K1, K3“
     lager: THuelleTabelle | null

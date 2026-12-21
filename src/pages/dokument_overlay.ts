@@ -36,7 +36,7 @@ function taste_gedrueckt(ev: KeyboardEvent) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-export function zeige_dokument_overlay(url: string) {
+function zeige_dokument_overlay(url: string) {
   //-------------------------------------------------------------------------------------------------------------
   schliesse_dokument_overlay();
 

@@ -14,7 +14,7 @@ import { msg } from '@lit/localize';
 import Two from 'two.js'
 
 import { CTrans } from './trans';
-import { bettung_text, myFormat, write, body_padding_vertikal, zeilen_mitten } from './utility'
+import { bettung_text, myFormat, body_padding_vertikal, zeilen_mitten } from './utility'
 import { maxValue_eload_komb, maxpress_all, max_press_kombi, dyn_omega } from "./rechnen_ergebnisse";
 import { xmin, xmax, zmin, zmax, slmax } from "./rechnen_zustand";
 import { nelem_koppelfedern } from "./rechnen_system";
@@ -23,7 +23,7 @@ import { nelTeilungen } from "./rechnen_optionen";
 import { stadyn, matprop_flag, faktor_einheit_kraft, einheit_kraft } from "./rechnen_optionen";
 import { nlastfaelle, nkombinationen, load, nelem_Balken, maxBettung } from "./rechnen_zustand";
 import { el as element } from "./rechnen_system";
-import { node, nelem, nnodes, nloads, neloads, eload, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand";
+import { node, nelem, nnodes, nloads, neloads, eload } from "./rechnen_zustand";
 import { element as stab } from "./rechnen_zustand"
 import { querschnittset } from "./querschnitte"
 import { ist_schichtenstab } from "./stabtypen"
@@ -35,21 +35,21 @@ import { maxValue_eload } from "./rechnen_zustand";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all } from "./rechnen_ergebnisse";
 import { kombiTabelle } from "./rechnen_system";
 import { nNodeDisps, nodeDisp0 } from "./rechnen_zustand";
-import { System, STABWERK, FACHWERK, app } from "./globals";
+import { System, STABWERK, app } from "./globals";
 import { maxValue_dyn_eigenform, dyn_el_aus, mm_erg } from "./rechnen_ergebnisse";
 import { dyn_neigv } from "./rechnen_optionen";
-import { eigenform_dyn, stabvorverformung_komb } from "./rechnen_system";
+import { stabvorverformung_komb } from "./rechnen_system";
 import { nnodalMass, nodalmass } from "./rechnen_zustand";
 
 import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, verformungen_einschalten, set_reset_dyn_eigenformen_hook } from '../components/dr-control-panel'
 import { saveAs } from 'file-saver';
 import { init_cad, init_two_cad } from './cad_aufrufe';
-import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, unit_force, unit_moment, opacity, style_txt_knotenlast, style_txt_knotenlast_element, style_pfeil, style_pfeil_moment_element } from './cad_zustand';
+import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, unit_force, opacity, style_txt_knotenlast, style_txt_knotenlast_element, style_pfeil, style_pfeil_moment_element } from './cad_zustand';
 
 /** Biegestab oder Schichtenstab (Biegelinie mit Hermite-Ansätzen) */
 const biegestab = (typ: number) => typ === 0 || ist_schichtenstab(typ)
 
-export let svg_pdf_ratio = 1.0
+let svg_pdf_ratio = 1.0
 
 let lastFileHandleSVG = 'documents';
 let currentFilenameSVG = 'd2beam.svg'
@@ -264,7 +264,7 @@ const style_pfeil_knotenlast = {
     color: '#ba0000'
 }
 
-export const style_pfeil_knotenlast_element = {
+const style_pfeil_knotenlast_element = {
     a: 35,
     b: 25,
     h: 16,
@@ -2520,7 +2520,7 @@ function ls_bild(jetzt: number) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function kurve_box_anpassen() {
+function kurve_box_anpassen() {
     //----------------------------------------------------------------------------------------------------
     // nach einer Größenänderung des Fensters (Drehen des Geräts): Kasten wieder an seine relative Lage setzen,
     // Kurve neu zeichnen, wenn sich die Breite geändert hat
@@ -7014,7 +7014,7 @@ function draw_FW_gelenke(two: Two) {
 
 
 //--------------------------------------------------------------------------------------------------------
-export function draw_arrow(two: Two, tr: CTrans, x1: number, z1: number, x2: number, z2: number, styles?: any) {
+function draw_arrow(two: Two, tr: CTrans, x1: number, z1: number, x2: number, z2: number, styles?: any) {
     //----------------------------------------------------------------------------------------------------
 
     let b = 20, h = 10, linewidth = 2, color = '#000000'
@@ -7135,7 +7135,7 @@ export function draw_arrow_alpha(two: Two, tr: CTrans, x1: number, z1: number, a
 
 
 //--------------------------------------------------------------------------------------------------------
-export function draw_moment_arrow(two: Two, x0: number, z0: number, vorzeichen: number, radius: number, styles?: any) {
+function draw_moment_arrow(two: Two, x0: number, z0: number, vorzeichen: number, radius: number, styles?: any) {
     //----------------------------------------------------------------------------------------------------
     let b = 20, h = 10
     let x = 0.0, z = 0.0, linewidth = 2, color = '#000000'

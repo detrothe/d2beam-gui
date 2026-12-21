@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 21. Dezember 2026, V3.9.13 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
+Stand 21. Dezember 2026, V3.9.14 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -15,7 +15,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.9.13, 21.12.2026): 1521/1521 Prüfungen bestanden, 274 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.9.14, 21.12.2026): 1521/1521 Prüfungen bestanden, 274 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -24,8 +24,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 21.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.13 (federgelenke, mit Tutorial
-  Vorspannung, neuem Handbuch, K − K_G in der Dynamik, gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.13)
+- **Hochladen ausstehend (Stand 21.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.14 (federgelenke, mit Tutorial
+  Vorspannung, neuem Handbuch, K − K_G in der Dynamik, gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.14)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). Hinweis: dist/
   aus dem Branch enthält Funktionen, die in main noch nicht sind.
@@ -34,7 +34,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   2. Vorspannung Stufe P2: nachträglicher Verbund mit Reibungsverlusten (`vorspannung_entwurf.md`).
   3. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
   4. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
-  5. Ungenutzte Hilfsklassen und Exporte prüfen (linkedlist.ts, TFArray.ts, Getter `P` in CCAD_element.ts), siehe
+  5. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
      Abschnitt 8.
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
@@ -254,7 +254,7 @@ Offen und erledigt (chronologisch):
 - Weitere Elemente mit höherwertigen Ansätzen (innere Knoten).
 - Erdbebennachweis nach EC 8 weiter ausbauen (Nachweise, Duktilität, Kapazitätsbemessung).
 
-## 8. Code-Struktur (Refaktorierung V3.7.52–V3.9.13)
+## 8. Code-Struktur (Refaktorierung V3.7.52–V3.9.14)
 
 Regeln für Stil, Prüfungen und Modulaufbau stehen in `CLAUDE.md` im Projektordner (seit V3.8.12).
 
@@ -278,9 +278,16 @@ Regeln für Stil, Prüfungen und Modulaufbau stehen in `CLAUDE.md` im Projektord
   dem TypeScript-Language-Service (findReferences), danach jeder Name per grep in `src/`, `scripts/` und
   `doku/tutorial_*/` gegengeprüft, weil Aufrufe über `any` (z. B. `aktualisieren?.()`, Element-Methoden in
   rechnen.ts/grafik.ts) und aus runner.mjs für TypeScript unsichtbar sind.
+- V3.9.14: ungenutzte Importe entfernt (rund 80 Import-Anweisungen; esbuild ließ sie ohnehin weg, am Bundle ändert
+  sich nichts), ganz ungenutzte Exporte gelöscht (z. B. `picked_element`, `unit_stress_factor`, unbenutzte
+  `set_…`-Setter in rechnen_system/rechnen_ergebnisse, die Weiterleitungen `redraw_knotenlast/_knotenmasse/_lager`
+  in cad_aufrufe.ts samt Gegenstück in cad.ts, `TFVector`, `nj_antwort`) und bei rund 210 Deklarationen, die nur in
+  der eigenen Datei benutzt werden, das `export` entfernt. Exportiert bleibt, was `scripts/` oder `doku/` nutzen
+  (runner.mjs, Nachrechnung), z. B. `sd_gewaehlt`, `zv_zustand_werte`, `kurve_steigung`. Skripte (TypeScript-5-API,
+  nur im Scratchpad): Exporte nach „unbenutzt“/„nur lokal“ einteilen, Importe per noUnusedLocals-Diagnose kürzen.
 - Offen (bewusst nicht gelöscht): ungenutzte Methoden der allgemeinen Hilfsklassen linkedlist.ts und TFArray.ts,
   der veraltete Getter/Setter `P` in CCAD_element.ts; dr-tabelle.ts wird nur im eigenen Projekt `dr-tabelle`
-  geändert. Ungenutzte Typen, Konstanten und Variablen wurden nicht gesucht.
+  geändert. Ungenutzte lokale Variablen und Parameter innerhalb von Funktionen wurden nicht gesucht.
 - Hinweis: V3.9.11 und V3.9.12 zeigten im Footer noch v3.9.10, ab V3.9.13 stimmt er wieder.
 - Werkzeuge (nur lokal): dependency-cruiser mit typescript@5 im Scratchpad, Skripte und Graphen in
   `vorlagen/abhaengigkeiten/`.
@@ -293,7 +300,7 @@ Regeln für Stil, Prüfungen und Modulaufbau stehen in `CLAUDE.md` im Projektord
 - V3.9.3: vorgegebene Knotenverformung am Ende eines Stabs, dessen Gelenk in einer Bauphase geschlossen wird, geht
   in s_ref ein (b^T d0 mit den Faktoren bis zur vorigen Bauphase), Test t30j, Handbuch 17.4.
 - Code-Struktur: keine Wechselimporte mehr, Zustandsmodule, Hooks, auskommentierter Code überall entfernt,
-  ungenutzte Funktionen gelöscht (V3.7.52–V3.9.13, siehe Abschnitt 8).
+  ungenutzte Funktionen, Exporte und Importe gelöscht (V3.7.52–V3.9.14, siehe Abschnitt 8).
 - Oberfläche (21.12.2026): Tab System auf breiten Bildschirmen mit zentrierter Werkzeugleiste, Auswahlboxen rechts
   daneben, abgerundete Ecken (V3.9.7); Dialoge Stab-Eigenschaften und „ausgewählte Stäbe bearbeiten“ gestrafft:
   starre Enden, Stabbettung je in einer Zeile, Gelenke in zwei Spalten a/e, Bewehrungshinweis in Dialogbreite

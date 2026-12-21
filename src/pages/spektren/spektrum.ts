@@ -7,7 +7,7 @@
 export type TRichtung = 'h' | 'v';
 export type TWerte = Record<string, string>;
 
-export interface TAuswahl {
+interface TAuswahl {
     wert: string;
     text: () => string;
 }

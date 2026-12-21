@@ -10,7 +10,7 @@ import { nQuerschnittSets, querschnittset } from "./querschnitte"
 import { schicht_qs_mit_ideell, schicht_qs_zeilen, SCHICHT_QS_HINWEIS } from "./schicht_qs_werte"
 import { federkennlinien, einheit_federsteifigkeit, einheit_federkraft, fy_minus, kennlinie_typ_text, hat_interaktion, interaktion_text, polygon_text, TFederkennlinie } from "./federkennlinien";
 
-import { testNumber, myFormat, write } from "./utility";
+import { myFormat } from "./utility";
 
 //---------------------------------------------------------------------------------------------------------------
 export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {

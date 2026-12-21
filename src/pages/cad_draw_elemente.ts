@@ -7,10 +7,9 @@ import { querschnittset } from './querschnitte';
 
 import { maxBettung, set_maxBettung } from './rechnen_zustand'
 import { System, STABWERK } from './globals'
-import { TMass } from './rechnen_typen'
 
 import { CTrans } from './trans';
-import { bettung_text, myFormat, write, zeilen_mitten } from './utility';
+import { bettung_text, myFormat, zeilen_mitten } from './utility';
 import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Stab } from './CCAD_element';
 import { draw_elementlasten } from './cad_draw_elementlasten';
 import { max_Lastfall } from './cad_lastfaelle';
@@ -53,7 +52,7 @@ export const style_pfeil_moment = {
     color: '#ba0000'
 }
 
-export const style_txt_knotenlast = {
+const style_txt_knotenlast = {
     family: "'d2beam-phi', system-ui, sans-serif",
     size: 14,
     fill: '#ba0000',
@@ -71,7 +70,7 @@ const style_txt = {
 };
 
 
-export const style_pfeil = {
+const style_pfeil = {
     b: 25,
     h: 16,
     linewidth: 7,
@@ -218,7 +217,7 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
 }
 
 //-------------------------------------------------------------------------------------------------------
-export function draw_knoten_id(index: number, tr: CTrans) {
+function draw_knoten_id(index: number, tr: CTrans) {
     //-------------------------------------------------------------------------------------------------------
     // Knoten-ID wie die Knotennummer im Tab Ergebnisse: Kästchen rechts unterhalb des Knotens
     const group = new Two.Group();
@@ -816,7 +815,7 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
 
 
 //--------------------------------------------------------------------------------------------------------
-export function draw_stab_starre_Enden(obj: TCAD_Stab, tr: CTrans) {
+function draw_stab_starre_Enden(obj: TCAD_Stab, tr: CTrans) {
     //----------------------------------------------------------------------------------------------------
 
     let group = new Two.Group();
@@ -856,7 +855,7 @@ export function draw_stab_starre_Enden(obj: TCAD_Stab, tr: CTrans) {
 
 
 //--------------------------------------------------------------------------------------------------------
-export function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
+function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
     //----------------------------------------------------------------------------------------------------
 
     let x1: number, x2: number, z1: number, z2: number, dx: number, dz: number, si: number, co: number
@@ -1127,7 +1126,7 @@ export function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
 
 
 //--------------------------------------------------------------------------------------------------------
-export function draw_FWstab_gelenke(obj: TCAD_Stab, tr: CTrans) {
+function draw_FWstab_gelenke(obj: TCAD_Stab, tr: CTrans) {
     //----------------------------------------------------------------------------------------------------
 
     let x1: number, x2: number, z1: number, z2: number, dx: number, dz: number, si: number, co: number
@@ -1390,7 +1389,7 @@ function draw_bewehrung(obj: TCAD_Stab, tr: CTrans, x1: number, z1: number, sinu
 // Abstände der Ober- und Unterkante von der Systemlinie [m] an der Stelle x im elastischen Teil des Stabes
 // (Biegestab: Schwerpunkt zso; Schichtenstab: Bezugsachse wie beim Rechnen, mit Voute); null = Höhe unbekannt
 type THoehen = (x: number) => [number, number];
-export function stab_hoehen(st: TCAD_Stab): THoehen | null {
+function stab_hoehen(st: TCAD_Stab): THoehen | null {
     if (ist_schichtenstab(st.stabTyp)) {
         const q = schichtquerschnitte.find((q) => q.name === st.name_querschnitt);
         if (!q || q.zeilen.length < 2) return null;

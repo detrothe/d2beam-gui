@@ -19,7 +19,7 @@ import { kategorie_art } from './lastfall_kategorien';
 export { kategorie_art };
 
 export type TSituation = '6.10' | '6.11' | '6.12' | 'char' | 'haeufig' | 'quasi';
-export interface TEc0Eingabe {
+interface TEc0Eingabe {
     situation: TSituation;
     kategorien: string[];                              // je Lastfall
     psi: ([number, number, number] | null)[];          // je Lastfall
@@ -32,7 +32,7 @@ export interface TEc0Eingabe {
     im_bauablauf: boolean[];                           // je Lastfall: steht schon im Bauablauf
 }
 
-export interface TEc0Ergebnis {
+interface TEc0Ergebnis {
     faktoren: (number | null)[];                       // null = Lastfall ohne Kategorie, unverändert lassen
     faktor_bau: number;
     faktor_bau_q: number;

@@ -4,16 +4,15 @@ import Two from 'two.js';
 
 import { CTrans } from './trans';
 import { draw_arrow_alpha } from './grafik';
-import { myFormat, write, body_padding_vertikal } from './utility';
+import { myFormat, body_padding_vertikal } from './utility';
 import { stadyn } from './rechnen_optionen';
 import { System } from './globals';
-import { TLoads, TMass, TNode, TNodeDisp } from './rechnen_typen';
+import { TLoads, TMass, TNode } from './rechnen_typen';
 import { alertdialog } from './confirm_dialog';
 
 import {
    delete_element,
    read_lager_dialog,
-   showDialog_lager,
    read_knotenlast_dialog,
    select_element,
    add_elementlast,
@@ -21,7 +20,7 @@ import {
    read_knotenmasse_dialog,
    showDialog_messen,
    show_selected_element,
-   set_right_mousebutton_pressed,
+   set_right_mousebutton_pressed
 } from './cad_buttons';
 import { buttons_control } from './cad_modus';
 import { set_help_text, delete_help_text, drawer_1_control } from './cad_hilfe';
@@ -41,7 +40,6 @@ import {
    zero_offset_nodes,
 } from './cad_node';
 import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Element, TCAD_Knotenmasse, TCAD_Knotenverformung, stab_ID_counter_setzen } from './CCAD_element';
-import { Group } from 'two.js/src/group';
 import { default_querschnitt, set_default_querschnitt } from './querschnitte';
 import { schicht_sichtbarkeit } from './schicht_eingabe';
 import { default_schichtquerschnitt } from './schichtquerschnitt';
@@ -192,15 +190,11 @@ let foundSelectNode = false;
 let selectNode: any = null;
 
 
-
-export let picked_element = -1;
-
-
 window.addEventListener('draw_cad_knoten', draw_cad_knoten);
 // Funktionen, die CAD-Werkzeuge und Einstellungen über cad_aufrufe.ts aufrufen (ohne cad.ts zu importieren)
 set_cad_funktionen({
    init_cad, init_two_cad,
-   redraw_stab, redraw_knotenlast, redraw_knotenmasse, redraw_lager, redraw_bemassung,
+   redraw_stab, redraw_bemassung,
    Stab_button, lager_eingabe_beenden, click_zurueck_cad, keydown, cad_aktion_beenden, reset_cad,
 });
 
@@ -233,7 +227,7 @@ export function two_cad_clear() {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function redraw_stab(obj: TCAD_Stab) {
+function redraw_stab(obj: TCAD_Stab) {
    //-----------------------------------------------------------------------------------------------------
 
    let group = obj.getTwoObj();
@@ -244,51 +238,9 @@ export function redraw_stab(obj: TCAD_Stab) {
    obj.setTwoObj(group);
 }
 
-//--------------------------------------------------------------------------------------------------------
-export function redraw_knotenlast(obj: TCAD_Knotenlast) {
-   //-----------------------------------------------------------------------------------------------------
-
-   let group = obj.getTwoObj();
-   two.remove(group);
-
-   let index1 = obj.index1
-   group = draw_knotenlast(tr, obj, index1, 1, 0);
-
-   two.add(group);
-   obj.setTwoObj(group);
-}
-
 
 //--------------------------------------------------------------------------------------------------------
-export function redraw_knotenmasse(obj: TCAD_Knotenmasse) {
-   //-----------------------------------------------------------------------------------------------------
-
-   let group = obj.getTwoObj();
-   two.remove(group);
-
-   let index1 = obj.index1
-   group = draw_knotenmasse(tr, obj, get_cad_node_X(index1), get_cad_node_Z(index1));
-
-   two.add(group);
-   obj.setTwoObj(group);
-}
-
-//--------------------------------------------------------------------------------------------------------
-export function redraw_lager(obj: TCAD_Lager) {
-   //-----------------------------------------------------------------------------------------------------
-
-   let group = obj.getTwoObj();
-   two.remove(group);
-
-   group = draw_lager(tr, obj)
-
-   two.add(group);
-   obj.setTwoObj(group);
-}
-
-
-//--------------------------------------------------------------------------------------------------------
-export function redraw_bemassung(obj: TCAD_Bemassung) {
+function redraw_bemassung(obj: TCAD_Bemassung) {
    //-----------------------------------------------------------------------------------------------------
 
    console.log("in redraw_bemassung")
@@ -309,7 +261,7 @@ export function redraw_bemassung(obj: TCAD_Bemassung) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function Stab_button(_ev: Event) {
+function Stab_button(_ev: Event) {
    //----------------------------------------------------------------------------------------------------
 
    if (querschnitt_fuer_neuen_stab().length === 0) {
@@ -346,7 +298,7 @@ export function Stab_button(_ev: Event) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function lager_eingabe_beenden() {
+function lager_eingabe_beenden() {
    //----------------------------------------------------------------------------------------------------
 
    const elHaupt = document.getElementById('id_haupt');
@@ -360,7 +312,7 @@ export function lager_eingabe_beenden() {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function click_zurueck_cad() {
+function click_zurueck_cad() {
    //----------------------------------------------------------------------------------------------------
 
    const elHaupt = document.getElementById('id_haupt');
@@ -1852,7 +1804,7 @@ function mouseup(ev: any) {
 }
 
 //------------------------------------------------------------------------------------------------
-export function keydown(ev: any) {
+function keydown(ev: any) {
    //--------------------------------------------------------------------------------------------
 
    if (ev.key === 'Escape') {
@@ -1861,7 +1813,7 @@ export function keydown(ev: any) {
 }
 
 //------------------------------------------------------------------------------------------------
-export function cad_aktion_beenden() {
+function cad_aktion_beenden() {
    //--------------------------------------------------------------------------------------------
    // Taste Esc und esc-Button im Tab System: laufende Aktion (z. B. begonnene Stabeingabe) beenden
 
@@ -2090,7 +2042,7 @@ function test_for_cad_element(ev: any) {
 
 
 //-------------------------------------------------------------------------------------------------------
-export function draw_cad_knoten() {
+function draw_cad_knoten() {
    //---------------------------------------------------------------------------------------------------
 
    console.log('draw_cad_knoten');
@@ -2134,7 +2086,7 @@ export function draw_cad_knoten() {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function reset_cad() {
+function reset_cad() {
    //--------------------------------------------------------------------------------------------------------
 
    mouseDx = 0.0
@@ -2180,7 +2132,7 @@ export function reset_cad() {
 
 
 //--------------------------------------------------------------------------------------------------------
-export function timer_function() {
+function timer_function() {
    //--------------------------------------------------------------------------------------------------------
 
    console.log("timer_function", timer.id)

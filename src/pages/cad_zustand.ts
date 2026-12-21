@@ -61,7 +61,7 @@ export const pointer = [] as CPointer[]
 export function reset_pointer_length() { pointer.length = 0; }
 
 // Fangweite, Zoom, Stift und Touch
-export let fangweite_cursor = 20;
+let fangweite_cursor = 20;
 export function set_fangweite_cursor(wert: number) { fangweite_cursor = wert; }
 export function get_fangweite_cursor() {
    return tr.World0(fangweite_cursor);
@@ -115,7 +115,7 @@ export function set_raster_offset_z(z: number) { raster_offset_z = z; }
 // Anzeige-Einstellungen (Setter zeichnen über init_cad neu)
 export let unit_force = 'kN';
 export let unit_moment = 'kNm';
-export let show_units = true;
+let show_units = true;
 export function set_show_units(wert: boolean) {
    show_units = wert;
    if (wert) {

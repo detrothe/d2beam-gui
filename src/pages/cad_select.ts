@@ -50,12 +50,12 @@ let dz_copy = 0;
 let copy_option = 1;
 let copy_eload = false;
 
-export let mode_multi_selected_elementlast_aendern = false;
-export let mode_multi_selected_knotenlast_aendern = false;
-export let mode_multi_selected_knotenmasse_aendern = false;
-export let mode_multi_selected_knotenverformung_aendern = false;
-export let mode_multi_selected_lager_aendern = false;
-export let mode_strang_vorverformung = false;     // Dialog Elementlast für eine Stabvorverformung über den Strang
+let mode_multi_selected_elementlast_aendern = false;
+let mode_multi_selected_knotenlast_aendern = false;
+let mode_multi_selected_knotenmasse_aendern = false;
+let mode_multi_selected_knotenverformung_aendern = false;
+let mode_multi_selected_lager_aendern = false;
+let mode_strang_vorverformung = false;     // Dialog Elementlast für eine Stabvorverformung über den Strang
 
 // cad_buttons.ts fragt nach „ok“ in den Dialogen über cad_modus.ts, ob ein Änderungsmodus der Mehrfachauswahl
 // aktiv ist, und lässt die Werte übernehmen (ohne cad_select.ts zu importieren)
@@ -420,7 +420,7 @@ function gleiche_knotenverformung_vorhanden(index: number, v: CNodeDisp): boolea
 
 //---------------------------------------------------------------------------------------------------------------
 
-export function showDialog_kopieren() {
+function showDialog_kopieren() {
     //------------------------------------------------------------------------------------------------------------
 
     console.log("showDialog_kopieren()");
@@ -486,7 +486,7 @@ function dialog_kopieren_closed(this: any, e: any) {
 
 //---------------------------------------------------------------------------------------------------------------
 
-export function showDialog_selekt_typ() {
+function showDialog_selekt_typ() {
     //------------------------------------------------------------------------------------------------------------
 
     let shadow = document.getElementById('id_haupt')?.shadowRoot;
@@ -543,7 +543,7 @@ function dialog_selekt_typ_closed(this: any, e: any) {
 
 
 //------------------------------------------------------------------------------------------------------
-export function reset_multi_selected_modes() {
+function reset_multi_selected_modes() {
     //----------------------------------------------------------------------------------------------------
     // wird von buttons_control.reset() aufgerufen: nach Abbruch eines Dialogs darf kein Änderungsmodus
     // stehen bleiben, sonst würde die nächste normale Eingabe die selektierten Elemente überschreiben
@@ -700,7 +700,7 @@ export function edit_selected_button() {
 
 
 //---------------------------------------------------------------------------------------------------------------
-export function showDialog_edit_selected_stablasten(): HTMLDialogElement | null {
+function showDialog_edit_selected_stablasten(): HTMLDialogElement | null {
     //------------------------------------------------------------------------------------------------------------
 
     const dlg = dialog_von("id_dialog_edit_selected_elementlasten_typ", "dialog_edit_selected_elementloads");
@@ -795,7 +795,7 @@ function dialog_edit_selected_stablasten_closed(this: any, _e: any) {
 
 
 //------------------------------------------------------------------------------------------------------
-export function update_multi_selected_elementlast() {
+function update_multi_selected_elementlast() {
     //--------------------------------------------------------------------------------------------------
 
     let ok = true
@@ -949,7 +949,7 @@ export function update_multi_selected_elementlast() {
 
 
 //------------------------------------------------------------------------------------------------------
-export function update_multi_selected_knotenlast() {
+function update_multi_selected_knotenlast() {
     //--------------------------------------------------------------------------------------------------
 
     mode_multi_selected_knotenlast_aendern = false;
@@ -1190,7 +1190,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
 
 
 //------------------------------------------------------------------------------------------------------
-export function update_multi_selected_lager() {
+function update_multi_selected_lager() {
     //--------------------------------------------------------------------------------------------------
 
     mode_multi_selected_lager_aendern = false;
@@ -1212,7 +1212,7 @@ export function update_multi_selected_lager() {
 
 
 //------------------------------------------------------------------------------------------------------
-export function update_multi_selected_knotenmasse() {
+function update_multi_selected_knotenmasse() {
     //--------------------------------------------------------------------------------------------------
 
     mode_multi_selected_knotenmasse_aendern = false;
@@ -1241,7 +1241,7 @@ export function update_multi_selected_knotenmasse() {
 
 
 //------------------------------------------------------------------------------------------------------
-export function update_multi_selected_knotenverformung() {
+function update_multi_selected_knotenverformung() {
     //--------------------------------------------------------------------------------------------------
 
     mode_multi_selected_knotenverformung_aendern = false;
@@ -1331,7 +1331,7 @@ function showDialog_strang_vorverformung() {
     showDialog_elementlast();
 }
 
-export function update_strang_vorverformung() {
+function update_strang_vorverformung() {
     mode_strang_vorverformung = false;
     const el = document.getElementById('id_haupt')?.shadowRoot?.getElementById("id_dialog_elementlast") as drDialogElementlasten | null;
     if (!el) return;

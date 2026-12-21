@@ -79,22 +79,22 @@ export function ideelle_werte(A: number, I: number, zso: number, h: number, Ec: 
 
 //------------------------------------------------------------------------------------------------
 // Polynome als Koeffizienten c[0] + c[1] x + c[2] x² + …
-export function poly_wert(c: number[], x: number): number {
+function poly_wert(c: number[], x: number): number {
     let s = 0
     for (let i = c.length - 1; i >= 0; i--) s = s * x + c[i]
     return s
 }
-export function poly_mal(a: number[], b: number[]): number[] {
+function poly_mal(a: number[], b: number[]): number[] {
     const c = new Array(a.length + b.length - 1).fill(0)
     for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) c[i + j] += a[i] * b[j]
     return c
 }
 // Stammfunktion mit Wert 0 bei x = 0
-export function poly_int(c: number[]): number[] {
+function poly_int(c: number[]): number[] {
     return [0, ...c.map((v, i) => v / (i + 1))]
 }
 // Quadratisches Polynom durch die Werte bei 0, L/2, L
-export function poly_quadratisch(v: [number, number, number], L: number): number[] {
+function poly_quadratisch(v: [number, number, number], L: number): number[] {
     return [v[0], (-3 * v[0] + 4 * v[1] - v[2]) / L, (2 * v[0] - 4 * v[1] + 2 * v[2]) / (L * L)]
 }
 

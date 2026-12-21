@@ -2,7 +2,6 @@
 console.log("enter einstellungen")
 
 
-import { testeZahl } from "./utility.js";
 import { touch_support_table, set_touch_support_table } from './globals';
 import SlCheckbox from "@shoelace-style/shoelace/dist/components/checkbox/checkbox.js";
 import { drDialogEinstellungen } from "../components/dr-dialog_einstellungen.js";
@@ -23,12 +22,10 @@ import {
 import { drHaupt } from "../components/dr-haupt.js";
 
 export let current_unit_length = 'm'
-export let current_unit_stress = 'kN/cm²'
 export let unit_length_factor = 1               // Multiplikator von cm nach neuer Einheit
-export let unit_stress_factor = 1               // Multiplikator von kN/cm² nach neuer Einheit
-export let my_fontsize = '1em'
-export let color_table_out = '#cfd915'     // Hintergrundfarbe der Tabellen (und Header des Bedienfelds)
-export let color_table_text = '#000000'    // Textfarbe dazu
+let my_fontsize = '1em'
+let color_table_out = '#cfd915'     // Hintergrundfarbe der Tabellen (und Header des Bedienfelds)
+let color_table_text = '#000000'    // Textfarbe dazu
 
 let old_unit_length = 'cm'
 
@@ -292,7 +289,7 @@ export function readLocalStorage() {
 
 
 //----------------------------------------------------------------------------------------------
-export function deleteLocalStorage() {
+function deleteLocalStorage() {
     //------------------------------------------------------------------------------------------
     window.localStorage.clear()
 }

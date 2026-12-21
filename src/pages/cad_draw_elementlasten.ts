@@ -1,12 +1,8 @@
 import Two from "two.js"
 import { CTrans } from "./trans"
-import { TCAD_Einzellast, TCAD_Element, TCAD_ElLast, TCAD_Knotenlast, TCAD_Knotenverformung, TCAD_Spannschloss, TCAD_Stab, TCAD_Stabvorverformung, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_Vorspannung } from "./CCAD_element"
+import { TCAD_Einzellast, TCAD_Spannschloss, TCAD_Stab, TCAD_Stabvorverformung, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_Vorspannung } from "./CCAD_element"
 import { myFormat } from "./utility"
 import {
-    CAD_KNLAST,
-    CAD_KNOTVERFORMUNG,
-    CAD_STAB,
-    list,
     multiselect_color,
     select_color,
     show_lastfall,

@@ -15,9 +15,8 @@ import { currentFilename, set_current_filename } from './haupt';
 import {
     resizeTables,
     clearTables,
-    button_eingabe_ueberpruefen,
     tabs_sichtbarkeit,
-    set_verwerfen_bestaetigt_hook,
+    set_verwerfen_bestaetigt_hook
 } from './haupt_2';
 import { saveAs } from 'file-saver';
 import { myFormat, write } from './utility';
@@ -38,20 +37,13 @@ import {
     setSystem,
     alte_ergebnisse_loeschen,
 } from './rechnen';
-import { set_stadyn, stadyn } from './rechnen_optionen';
+import { set_stadyn } from './rechnen_optionen';
 import { maxBettung, set_maxBettung } from './rechnen_zustand';
 import { System, app } from './globals';
-import { TLoads } from './rechnen_typen';
 import SlSelect from '@shoelace-style/shoelace/dist/components/select/select.js';
 import { CADNodes, reset_ID_counter, TCADNode } from './cad_node';
 import {
-    TCAD_Element,
-    TCAD_Knotenlast,
-    TCAD_Knotenmasse,
-    TCAD_Knotenverformung,
-    TCAD_Lager,
-    TCAD_Stab,
-    take_cad_seq,
+    TCAD_Element
 } from './CCAD_element';
 import {
     init_cad,
@@ -82,7 +74,6 @@ import {
 } from './cad_zustand';
 import { CMAXVALUESLOAD, max_Lastfall, max_value_lasten, set_max_lastfall, zero_max_lastfall } from './cad_lastfaelle';
 import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
-import { drDialogKnotenmasse } from '../components/dr-dialog_knotenmasse';
 import { elemente_aufbauen } from './cad_elemente_laden';
 import { cad_boxen_aus_datei, cad_boxen_default_stabtyp, cad_boxen_fuer_datei } from './cad_boxen';
 import { default_stabtyp } from './stabtypen';
@@ -589,7 +580,7 @@ function hat_ungespeicherte_aenderungen(): boolean {
 
 // true = die aktuelle Eingabe darf ersetzt werden (andere Datei öffnen bzw. neue Eingabe)
 // beiJa wird synchron im Klick auf den Ja-Button ausgeführt (bzw. sofort, wenn nichts zu fragen ist).
-export async function verwerfen_bestaetigt(neue_eingabe = false, beiJa?: () => void): Promise<boolean> {
+async function verwerfen_bestaetigt(neue_eingabe = false, beiJa?: () => void): Promise<boolean> {
     if (!hat_ungespeicherte_aenderungen()) {
         beiJa?.();
         return true;

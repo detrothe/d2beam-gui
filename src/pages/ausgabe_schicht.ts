@@ -56,7 +56,7 @@ function stellen(zeilen: TZeile[]): { xs: number[]; zm: TZeile } {
 }
 
 // Daten der Tabellen (für die Ausgabe im Browser und im PDF)
-export interface TSchichtTabelle {
+interface TSchichtTabelle {
     ielem: number; titel: string; xs: number[]; x_max_M: number | null;
     zeilen: { zbar: number; text: string; werte: number[]; stahl: boolean }[];
 }
@@ -148,8 +148,8 @@ export const SCHICHT_TITEL = () => msg('Schichtspannungen σ [N/mm²]')
 // Spannglieder: je Spannglied σ_p und P = σ_p · A_p entlang der Lauflänge s, an Anfang, Mitte und Ende jedes
 // Teilelements (Schichtenstab und Biegestab mit ideellen Querschnittswerten). σ_p0 = eingeprägte Vorspannung mit dem
 // Anteil aus der Übertragungslänge, Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten).
-export interface TSpannZeile { ielem: number; elem: string; x: number; s: number; zbar: number; s0: number; sp: number; P: number }
-export interface TSpannTabelle { name: string; satz: string; Ap: number; zeilen: TSpannZeile[] }
+interface TSpannZeile { ielem: number; elem: string; x: number; s: number; zbar: number; s0: number; sp: number; P: number }
+interface TSpannTabelle { name: string; satz: string; Ap: number; zeilen: TSpannZeile[] }
 
 export const SPANN_TITEL = () => msg('Spannglieder: σ_p und P = σ_p · A_p')
 export const SPANN_HINWEIS = () => msg('x im Element, s = Lauflänge ab dem Anfang des Spannglieds, z̄ ab Oberkante; σ_p0 = eingeprägte Vorspannung (mit Übertragungslänge), Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten), Zug positiv')
@@ -209,7 +209,7 @@ function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean, 
     }
     return erg
 }
-export const spann_werte = (z: TSpannZeile) => [z.s0, z.sp - z.s0, z.sp, z.P]
+const spann_werte = (z: TSpannZeile) => [z.s0, z.sp - z.s0, z.sp, z.P]
 
 // Indizes am Bildschirm tiefgestellt (die Texte selbst bleiben für das PDF und die Übersetzung schlicht)
 const tief = (t: string) => t.replace(/σ_p0/g, 'σ<sub>p0</sub>').replace(/Δσ_p/g, 'Δσ<sub>p</sub>').replace(/σ_p/g, 'σ<sub>p</sub>').replace(/A_p/g, 'A<sub>p</sub>')
@@ -299,7 +299,7 @@ export function ausgabe_schichtspannungen(newDiv: HTMLDivElement, lf: number, gl
 // Hauptspannungen im Beton (Nachlauf, schicht_rechnen.ts: τ b = −dF/dx) an denselben Stellen wie die
 // Schichtspannungen, je Stelle auf den Höhen Ober- und Unterkante, innere Schichtgrenzen (bei einem Sprung der
 // Breite mit der Breite darunter) und Bezugsachse, beim Rechteck zusätzlich auf halbem Weg zur Achse.
-export interface THauptTabelle {
+interface THauptTabelle {
     ielem: number; titel: string; fctm: number; x_max_M: number | null;
     zeilen: (THauptspannung & { x: number; riss: boolean; erste: boolean })[];
 }

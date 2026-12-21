@@ -57,52 +57,6 @@ export class TFArray2D {
 }
 
 
-export class TFVector {
-
-    length: number
-    minDim: number
-    maxDim: number
-    marray: number[]
-
-    constructor(min_Dim = 1, max_Dim: number) {
-
-        this.length = max_Dim - min_Dim + 1;
-        this.minDim = min_Dim;
-        this.maxDim = max_Dim;
-        this.marray = Array(this.length);
-    }
-
-    _(i: number) {                         // get value
-
-        if (i < this.minDim || i > this.maxDim) {
-            console.log("wrong index in get", i);
-            return Number.NaN;
-        }
-        return this.marray[i - this.minDim];
-    }
-
-    set(i: number, wert: number) {
-
-        if (i < this.minDim || i > this.maxDim) {
-            console.log("wrong index in set", i);
-            return Number.NaN;
-        }
-        this.marray[i - this.minDim] = wert;
-        return
-    }
-
-    initV(a: number[]) {
-
-        for (let i = 0; i < this.length; i++) {
-            this.marray[i] = a[i];
-        }
-    }
-
-    zero() {
-        this.marray.fill(0.0)
-    }
-}
-
 export class TFArray3D {
 
     length: number

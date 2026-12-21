@@ -10,13 +10,13 @@ export interface TStrangStab {
     aL: number; aR: number;                           // starre Enden am Stabanfang/-ende [m]
 }
 
-export interface TStrangGlied {
+interface TStrangGlied {
     index: number;           // Index in der Eingabeliste
     sa: number; se: number;  // Lauflänge des Anfangs- und Endknotens des Stabes ab Stranganfang [m]
     richtung: 1 | -1;        // +1: Stab läuft in Strangrichtung, −1: entgegen (lokales z ist dann umgekehrt)
 }
 
-export type TStrang =
+type TStrang =
     | { ok: true; L: number; glieder: TStrangGlied[]; x0: number; z0: number; ex: number; ez: number }
     | { ok: false; fehler: 'leer' | 'null_laenge' | 'nicht_gerade' | 'luecke' }
 
@@ -65,7 +65,7 @@ export function strang_bilden(staebe: TStrangStab[]): TStrang {
 }
 
 // Parabel über den Strang: w0a am Anfang, w0e am Ende, Stich f gegenüber der Sehne in der Mitte [mm]
-export function strang_parabel(L: number, w0a: number, f: number, w0e: number) {
+function strang_parabel(L: number, w0a: number, f: number, w0e: number) {
     return (s: number) => {
         const xi = s / L
         return w0a * (1 - xi) + w0e * xi + 4 * f * xi * (1 - xi)

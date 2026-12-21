@@ -10,7 +10,7 @@ import { ALPHA_T_STAHL, EIGENE_WERTE, TBewehrungssatz, TBewehrungsLage, as_aus_n
 import { aktive_norm, type TStahlSorte } from '../pages/normen';
 
 
-export function bewehrungssatz_standard(name: string, art?: 'spann'): TBewehrungssatz {
+function bewehrungssatz_standard(name: string, art?: 'spann'): TBewehrungssatz {
    const n = aktive_norm(), s = sorten_von(art).find((s) => s.name === (art === 'spann' ? n.spannstahl_default : n.stahl_default))!;
    if (art === 'spann') return { name, art, sorte: s.name, norm: n.id, Es: s.Es, stahl_nl: { ...s }, lagen: [{ n: null, d: null, As: 10, z: 0 }] };
    return { name, sorte: s.name, norm: n.id, Es: s.Es, stahl_nl: { ...s }, lagen: [{ n: 4, d: 20, As: as_aus_n_d(4, 20), z: 55 }] };

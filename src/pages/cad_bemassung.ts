@@ -111,7 +111,7 @@ export function add_bemassung(tr: CTrans, index1: number, index2: number, x3: nu
 
 
 //--------------------------------------------------------------------------------------------------------
-export function calc_abstand(index1: number, index2: number, x3: number, z3: number, b: number[]) {
+function calc_abstand(index1: number, index2: number, x3: number, z3: number, b: number[]) {
   //------------------------------------------------------------------------------------------------------
   const X = 0, Y = 1, Z = 2
 

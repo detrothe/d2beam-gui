@@ -15,7 +15,7 @@ import { nelemTotal, nNodeDisps } from './rechnen_zustand'
 
 type TFeld = { obj: any, key: string, j: number }       // j ≥ 0: obj[key][j][K] (Federn), sonst obj[key][K]
 type TDaten = { werte: any[], tab: number[][], zeile: number[] }
-export type TStufe = { lambda: number, daten: TDaten }
+type TStufe = { lambda: number, daten: TDaten }
 
 const GRENZE_BYTE = 400e6
 const FEDER_2D = new Set(['s_komb', 'zustand_komb', 'aus_komb', 'F_komb'])

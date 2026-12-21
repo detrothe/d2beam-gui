@@ -15,7 +15,7 @@ let n_schicht_daten = 0;
 export function set_n_schicht_daten(n: number) { n_schicht_daten = n; schicht_sichtbarkeit(); }
 
 //------------------------------------------------------------------------------------------------
-export function schichtenstab_im_spiel(): boolean {
+function schichtenstab_im_spiel(): boolean {
     //------------------------------------------------------------------------------------------------
     if (ist_schichtenstab(default_stabtyp) || n_schicht_daten > 0) return true;
     for (let i = 0; i < list.size; i++) {

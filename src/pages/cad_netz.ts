@@ -4,7 +4,7 @@
 // Einzellasten und xa/xb der Streckenlasten. Die starren Stabenden liegen außerhalb.
 
 //--------------------------------------------------------------------------------------------------------
-export interface TStabTeilung {
+interface TStabTeilung {
     //----------------------------------------------------------------------------------------------------
     xs: number[]                 // alle Teilungspunkte, sortiert, xs[0] = 0, xs[n] = L_el
     feste: number[]              // Teilungspunkte aus Lasten und Stabenden (Teilmenge von xs)

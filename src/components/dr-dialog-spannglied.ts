@@ -11,7 +11,7 @@ import { bewehrungssaetze } from '../pages/schichtquerschnitt';
 import { kurve_wert, spannglied_kurve, spannglied_pruefen, type TSpannglied, type TSpanngliedPunkt } from '../pages/spannglied';
 
 // Zusatzangaben für die Skizze: Grenzen der Stäbe (Lauflänge s [m]) und Querschnittshöhe [cm] (0 = unbekannt)
-export interface TSpanngliedInfo { grenzen: number[]; h: number }
+interface TSpanngliedInfo { grenzen: number[]; h: number }
 
 @localized()
 @customElement('dr-dialog-spannglied')

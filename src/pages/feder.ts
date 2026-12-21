@@ -2,13 +2,13 @@ import { CElement } from "./element"
 
 
 import {
-    lagerkraft, kombiTabelle, incr_neq, neq, u_lf, u0_komb, eigenform_container_u, maxValue_komb, maxValue_lf, R_internal
+    lagerkraft,
+    kombiTabelle,
+    R_internal
 } from "./rechnen_system"
-import { nelTeilungen } from "./rechnen_optionen"
 import { THIIO_flag, matprop_flag } from "./rechnen_optionen"
-import { node, element, eload, neloads, ntotalEloads, nlastfaelle, nkombinationen, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand"
+import { node, eload, neloads } from "./rechnen_zustand"
 
-import { BubbleSort } from "./lib"
 import { msg, str } from "@lit/localize"
 import { Federgesetz, FederAusfall, FederLinear, erzeuge_federgesetz, get_federkennlinie } from "./federkennlinien"
 

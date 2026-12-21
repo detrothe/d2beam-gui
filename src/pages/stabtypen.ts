@@ -10,10 +10,10 @@ import { msg } from '@lit/localize';
 
 export const STABTYP_BIEGESTAB = 0;
 export const STABTYP_SCHICHT_1 = 4;
-export const STABTYP_SCHICHT_4 = 7;
+const STABTYP_SCHICHT_4 = 7;
 
-export const INT_GAUSS = 0;
-export const INT_LOBATTO = 1;
+const INT_GAUSS = 0;
+const INT_LOBATTO = 1;
 
 export const N_INT_MAX = 10;
 
@@ -24,7 +24,7 @@ export function ist_schichtenstab(typ: number) { return typ >= STABTYP_SCHICHT_1
 export function schicht_grad(typ: number) { return typ - STABTYP_SCHICHT_1 + 1; }
 
 //------------------------------------------------------------------------------------------------
-export function stabtyp_liste(system: number): { wert: number; text: string }[] {
+function stabtyp_liste(system: number): { wert: number; text: string }[] {
     // Auswahl in den Comboboxen; Fachwerk (system = 1) nur Fachwerkstäbe
     const fw = [
         { wert: 1, text: msg('FW-Stab Zug + Druck') },

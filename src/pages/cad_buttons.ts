@@ -1,14 +1,11 @@
 import { lastfall_columns, lastfall_tabelle_init } from './lastfall_kategorien';
 import { msg, str } from '@lit/localize';
-import { getLocale, setLocaleFromUrl } from './localization';
+import { getLocale } from './localization';
 import { enableTouchHints } from './touch_hint';
 import { rechnen } from './rechnen';
 
 
 import {
-    check_doppeltes_Lager,
-    check_doppelte_Masse,
-    check_doppelter_Stab,
     reset_pointer_length,
     list,
     CAD_KNOTEN,
@@ -25,9 +22,6 @@ import {
     set_raster_xmax,
     set_raster_zmin,
     set_raster_zmax,
-    rubberband_drawn,
-    rubberband,
-    set_rubberband_drawn,
     set_dx_offset_touch_factor,
     set_dz_offset_touch_factor,
     CAD_INFO,
@@ -51,9 +45,6 @@ import {
     timer,
     set_raster_offset_x,
     set_raster_offset_z,
-    set_masslinien_drawn,
-    masslinien_band,
-    masslinien_drawn,
     two,
     tr,
     show_lastfall
@@ -64,12 +55,8 @@ import {
     keydown,
     cad_aktion_beenden,
     click_zurueck_cad,
-    redraw_stab,
-    redraw_knotenlast,
-    redraw_lager,
     reset_cad,
     init_cad,
-    redraw_knotenmasse,
     redraw_bemassung
 } from "./cad_aufrufe";
 import "@shoelace-style/shoelace/dist/components/checkbox/checkbox.js";
@@ -87,16 +74,16 @@ import "../components/dr-dialog_bemassung";
 import "../components/dr-dialog_knotenverformung";
 
 import { stadyn } from "./rechnen_optionen";
-import { TLoads, TMass, TNode, TNodeDisp } from "./rechnen_typen";
+import { TLoads, TMass, TNode } from "./rechnen_typen";
 import { abstandPunktGerade_2D, test_point_inside_area_2D } from "./lib";
-import { drawStab, draw_knoten, draw_knotenlast, draw_knotenmasse, draw_lager } from "./cad_draw_elemente";
-import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_Element, TCAD_ElLast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Einzellast, TCAD_Knotenmasse, TCAD_Knotenverformung, next_cad_seq } from "./CCAD_element";
+import { drawStab, draw_knotenlast, draw_knotenmasse, draw_lager } from "./cad_draw_elemente";
+import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_Element, TCAD_ElLast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Einzellast, TCAD_Knotenmasse, TCAD_Knotenverformung } from "./CCAD_element";
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten";
 import { change_def_querschnitt } from "./querschnitte";
 import { cad_boxen_erzeugen, cad_boxen_sprache } from "./cad_boxen";
 import { drDialogKnoten } from "../components/dr-dialog_knoten";
 import Two from "two.js";
-import { add_element_nodes, CADNodes, get_cad_node_X, get_cad_node_Z, get_ID, remove_element_nodes } from "./cad_node";
+import { CADNodes, get_cad_node_X, get_cad_node_Z, get_ID, remove_element_nodes } from "./cad_node";
 import { draw_elementlasten } from "./cad_draw_elementlasten";
 import { find_max_Lastfall, find_maxValues_eloads, max_Lastfall, max_value_lasten, set_max_lastfall } from "./cad_lastfaelle";
 import { drDialogEinstellungen } from "../components/dr-dialog_einstellungen";
@@ -114,16 +101,24 @@ import { alertdialog, ConfirmDialog } from "./confirm_dialog"
 
 import type { drMyDrawer } from '../components/dr-my_drawer';
 import {
-    buttons_control, picked_obj, set_picked_obj, index_stab, set_index_stab,
-    mode_knotenverformung_aendern, set_mode_knotenverformung_aendern, obj_knotverform, set_obj_knotverform,
-    set_init_obj_mode_hook, multi_selected_aktiv, multi_selected_uebernehmen,
+    buttons_control,
+    picked_obj,
+    set_picked_obj,
+    index_stab,
+    set_index_stab,
+    set_mode_knotenverformung_aendern,
+    obj_knotverform,
+    set_obj_knotverform,
+    set_init_obj_mode_hook,
+    multi_selected_aktiv,
+    multi_selected_uebernehmen
 } from './cad_modus';
 import { drawer_1_control, set_help_text, delete_help_text } from './cad_hilfe';
 
 
 let lastLocale = 'de'
 
-export let hide_drawer = true;
+let hide_drawer = true;
 export function set_hide_drawer(wert: boolean) { hide_drawer = wert; }
 
 
@@ -804,7 +799,7 @@ export function set_svg_button_texts() {
 
 
 //--------------------------------------------------------------------------------------------------------
-export function unDo_button() {
+function unDo_button() {
   //----------------------------------------------------------------------------------------------------
   // letzten Schritt zurücknehmen (siehe verlauf.ts)
   if (undo_redo_laeuft) return;     // Rückfrage beim Löschen ist noch offen
@@ -836,7 +831,7 @@ function undo_redo_taste(ev: KeyboardEvent) {
 document.addEventListener('keydown', undo_redo_taste);
 
 //--------------------------------------------------------------------------------------------------------
-export function reDo_button() {
+function reDo_button() {
   //----------------------------------------------------------------------------------------------------
   // zurückgenommenen Schritt wiederholen
   if (undo_redo_laeuft) return;
@@ -845,7 +840,7 @@ export function reDo_button() {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function delete_button() {
+function delete_button() {
   //----------------------------------------------------------------------------------------------------
 
 
@@ -873,7 +868,7 @@ export function delete_button() {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function Select_button() {
+function Select_button() {
   //----------------------------------------------------------------------------------------------------
 
 
@@ -1994,7 +1989,7 @@ export function write_lager_dialog(node: TNode) {
 
 //---------------------------------------------------------------------------------------------------------------
 
-export function showDialog_bemassung() {
+function showDialog_bemassung() {
   //------------------------------------------------------------------------------------------------------------
   console.log("showDialog_bemassung()");
 
@@ -2038,7 +2033,7 @@ function dialog_bemassung_closed(this: any, _e: any) {
   }
 }
 
-export function showDialog_knoten() {
+function showDialog_knoten() {
   //------------------------------------------------------------------------------------------------------------
   console.log("showDialog_knoten()");
 
@@ -2078,7 +2073,7 @@ function dialog_knoten_closed(this: any, _e: any) {
 
 
 //--------------------------------------------------------------------------------------------------------
-export function Knoten_button(_ev: Event) {
+function Knoten_button(_ev: Event) {
   //----------------------------------------------------------------------------------------------------
 
 
@@ -2111,7 +2106,7 @@ export function Knoten_button(_ev: Event) {
 
 
 //--------------------------------------------------------------------------------------------------------
-export function Edit_Knoten_button() {
+function Edit_Knoten_button() {
   //----------------------------------------------------------------------------------------------------
 
 
@@ -2137,7 +2132,7 @@ export function Edit_Knoten_button() {
 
 
 //--------------------------------------------------------------------------------------------------------
-export function Einstellungen_button(ev: Event) {
+function Einstellungen_button(ev: Event) {
   //----------------------------------------------------------------------------------------------------
 
   console.log("in Einstellungen_button", ev)
@@ -2167,7 +2162,7 @@ export function Einstellungen_button(ev: Event) {
 
 
 //--------------------------------------------------------------------------------------------------------
-export function Info_button(ev: Event) {
+function Info_button(ev: Event) {
   //----------------------------------------------------------------------------------------------------
 
   console.log("in Info_button", ev)
@@ -2284,7 +2279,7 @@ function dialog_messen_closed(this: any, e: any) {
 //       //@ts-ignore
 //       //if (drawer !== null) drawer.show()
 
-export function Drawer_button(_ev: Event) {
+function Drawer_button(_ev: Event) {
   buttons_control.reset();
 
   const shadow = document.getElementById('id_haupt')?.shadowRoot;
@@ -2343,7 +2338,7 @@ function dialog_info_closed(this: any, e: any) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-export function showDialog_einstellungen() {
+function showDialog_einstellungen() {
   //------------------------------------------------------------------------------------------------------------
   console.log("showDialog_einstellungen()");
 
@@ -2416,7 +2411,7 @@ function dialog_einstellungen_closed(this: any, e: any) {
 //   //----------------------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------------------------
-export function Knotenmasse_button(_ev: Event) {
+function Knotenmasse_button(_ev: Event) {
   //----------------------------------------------------------------------------------------------------
 
   const elHaupt = document.getElementById('id_haupt');
@@ -2499,7 +2494,7 @@ function dialog_knotenmasse_closed(this: any, e: any) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function Knotenlast_button(_ev: Event) {
+function Knotenlast_button(_ev: Event) {
   //----------------------------------------------------------------------------------------------------
 
   const elHaupt = document.getElementById('id_haupt');
@@ -2728,7 +2723,7 @@ export function write_knotenmasse_dialog(masse: TMass) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-export function write_knoten_dialog(obj: TCAD_Knoten) {
+function write_knoten_dialog(obj: TCAD_Knoten) {
   //-----------------------------------------------------------------------------------------------------------
 
   const elHaupt = document.getElementById('id_haupt');
@@ -2748,7 +2743,7 @@ export function write_knoten_dialog(obj: TCAD_Knoten) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-export function write_knoten_dialog_xz(x: number, z: number) {
+function write_knoten_dialog_xz(x: number, z: number) {
   //-----------------------------------------------------------------------------------------------------------
 
   let shadow = document.getElementById('id_haupt')?.shadowRoot;
@@ -2764,7 +2759,7 @@ export function write_knoten_dialog_xz(x: number, z: number) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function Elementlast_button(_ev: Event) {
+function Elementlast_button(_ev: Event) {
   //----------------------------------------------------------------------------------------------------
 
   const elHaupt = document.getElementById('id_haupt');
@@ -3066,7 +3061,7 @@ function update_knotenlager() {
 
 
 //---------------------------------------------------------------------------------------------------------------
-export function update_knoten(flag = 0) {
+function update_knoten(flag = 0) {
   //-------------------------------------------------------------------------------------------------------------
 
   let index = -1
@@ -3498,7 +3493,7 @@ export function show_selected_element(xc: number, zc: number) {
 
 
 //--------------------------------------------------------------------------------------------------------
-export function Lager_button(ev: Event) {
+function Lager_button(ev: Event) {
   //----------------------------------------------------------------------------------------------------
 
 

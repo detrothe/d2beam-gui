@@ -8,7 +8,7 @@ import type { drRechteckQuerSchnitt } from "../components/dr-dialog-rechteckquer
 import { two_cad_update, CAD_STAB, list } from "./cad_zustand"
 import { redraw_stab } from "./cad_aufrufe"
 import { TCAD_Stab } from "./CCAD_element"
-import { myFormat, write } from "./utility"
+import { myFormat } from "./utility"
 import { AlertDialog, ConfirmDialog } from "./confirm_dialog"
 import { berechnungErforderlich } from "./globals"
 import type { drHaupt } from "../components/dr-haupt"
@@ -36,7 +36,7 @@ function querschnitt_namen(): string[] {
 set_querschnitt_namen_quelle(querschnitt_namen);
 
 let dialog_querschnitt_new = true;
-export function set_dialog_querschnitt_new(wert: boolean) { dialog_querschnitt_new = wert };
+function set_dialog_querschnitt_new(wert: boolean) { dialog_querschnitt_new = wert };
 
 let dialog_querschnitt_index = 0;
 let dialog_querschnitt_item_id = "";
@@ -104,7 +104,7 @@ export function removeAll_def_querschnitt() {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-export function remove_def_querschnitt(str: string) {
+function remove_def_querschnitt(str: string) {
     //-----------------------------------------------------------------------------------------------------------
 
     const elHaupt = document.getElementById('id_haupt');
@@ -125,7 +125,7 @@ export function remove_def_querschnitt(str: string) {
 
 
 //---------------------------------------------------------------------------------------------------------------
-export function incr_querschnitts_zaehler() {
+function incr_querschnitts_zaehler() {
     //-----------------------------------------------------------------------------------------------------------
     querschnitts_zaehler++;
 }
@@ -167,7 +167,7 @@ export function del_last_querschnittSet() {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-export function del_querschnittSet(qname: string) {
+function del_querschnittSet(qname: string) {
     //-----------------------------------------------------------------------------------------------------------
 
     for (let i = 0; i < nQuerschnittSets; i++) {
@@ -234,7 +234,7 @@ export function get_querschnitt_length(index: number) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-export function get_querschnitt_index(qname: string) {
+function get_querschnitt_index(qname: string) {
     //-----------------------------------------------------------------------------------------------------------
 
     for (let index = 0; index < querschnittset.length; index++) {
@@ -420,7 +420,7 @@ function schichtenstab_voreinstellen() {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-export async function button_delete_querschnitt(ev: any) {
+async function button_delete_querschnitt(ev: any) {
     //-------------------------------------------------------------------------------------------------------------
 
     let qname = "";

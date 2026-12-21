@@ -26,7 +26,7 @@ export interface TStahlSorte {
     Es: number;             // [MN/m²]
 }
 
-export interface TNorm {
+interface TNorm {
     id: string;
     name: string;           // Anzeige, nicht übersetzt (Normbezeichnung)
     beton: TBetonKlasse[];
@@ -121,7 +121,7 @@ export const NORMEN: TNorm[] = [
 // gewählte Norm, gespeichert in der Eingabedatei (norm)
 let norm_id = '';
 
-export function norm_aus_sprache(): string {
+function norm_aus_sprache(): string {
     const l = getLocale();
     if (l.startsWith('de')) return 'DE';
     if (l.startsWith('fr')) return 'FR';

@@ -25,9 +25,9 @@ import { einheit_kraft, faktor_einheit_kraft } from './rechnen_optionen';
 import { System } from './globals';
 import { el_name } from './elementnamen';
 
-export type TUeberlagerung = 'CQC' | 'SRSS';
+type TUeberlagerung = 'CQC' | 'SRSS';
 
-export interface TMMForm {
+interface TMMForm {
     n: number;                           // Eigenform, 0-basiert
     T: number;                           // Periode [s]
     Sd: number;                          // S_d(T) [m/s²]
@@ -44,7 +44,7 @@ export interface TMMHuelle {
 }
 
 /** Werte einer Richtung (bzw. kombiniert) */
-export interface TMMWerte {
+interface TMMWerte {
     knoten: number[][];
     lager: (number | null)[][];
     stab: number[][];
@@ -80,7 +80,7 @@ export interface TMMErgebnis {
     fehler: string;                      // '' = in Ordnung
 }
 
-export interface TMMEingang {
+interface TMMEingang {
     omega: number[];
     Lx: number[];
     m: number[];
@@ -89,7 +89,7 @@ export interface TMMEingang {
 }
 
 /** Korrelationsbeiwert der CQC nach Der Kiureghian bei gleicher Dämpfung ξ */
-export function rho_cqc(wi: number, wj: number, xi: number): number {
+function rho_cqc(wi: number, wj: number, xi: number): number {
     if (!(wi > 0 && wj > 0)) return 0.0;
     const r = wj / wi;
     const z = 8.0 * xi * xi * (1.0 + r) * r ** 1.5;
@@ -192,7 +192,7 @@ export function multimodal_vorbereiten(e: TMMEingang, richtung: 'x' | 'z' = 'x')
 }
 
 /** kurzer Text der Einstellungen (Ergebnis-Tab, PDF, Tab Dynamik) */
-export function multimodal_einstellung_text(e: TMMErgebnis): string {
+function multimodal_einstellung_text(e: TMMErgebnis): string {
     return msg('Spektrum') + ': ' + e.spektrum + '; ' + msg('Überlagerung') + ' ' + e.ueberlagerung
         + (e.ueberlagerung === 'CQC' ? ' (ξ = ' + myFormat(e.xi * 100.0, 0, 2) + ' %)' : '')
         + (e.z ? '; ' + msg('mit Vertikalkomponente') + (e.z.qv ? ', q<sub>v</sub> = ' + myFormat(e.z.qv, 2, 2) : '')
@@ -200,7 +200,7 @@ export function multimodal_einstellung_text(e: TMMErgebnis): string {
 }
 
 /** Text der Kombination der Richtungen */
-export function kombination_text(art: '30' | 'SRSS'): string {
+function kombination_text(art: '30' | 'SRSS'): string {
     return art === 'SRSS' ? msg('Richtungen mit SRSS: √(E_x² + E_z²) (EN 1998-1, 4.3.3.5.1(2), 4.3.3.5.2(4))').replace(/E_([xz])/g, 'E<sub>$1</sub>')
         : msg('Richtungen: max(E_x + 0,3 E_z; 0,3 E_x + E_z) (EN 1998-1, Gl. 4.20 bis 4.22)').replace(/E_([xz])/g, 'E<sub>$1</sub>');
 }

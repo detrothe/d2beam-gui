@@ -131,7 +131,7 @@ export function zahlenliste(text: string): number[] {
 }
 
 //------------------------------------------------------------------------------------------------
-export function tabelle_punkte(text: string): { t: number, f: number }[] {
+function tabelle_punkte(text: string): { t: number, f: number }[] {
     //--------------------------------------------------------------------------------------------
     // Zeilen "t; f" (auch Tabulator oder Leerzeichen als Trenner), Dezimalkomma erlaubt; ungültige Zeilen -> NaN
     const erg: { t: number, f: number }[] = [];
@@ -317,21 +317,6 @@ export function nj_koeffizienten(omega: number, xi: number, dt: number): number[
     return [A, B, C, D, Ap, Bp, Cp, Dp];
 }
 
-//------------------------------------------------------------------------------------------------
-export function nj_antwort(omega: number, xi: number, dt: number, p: Float64Array, q0: number, v0: number): Float64Array {
-    //--------------------------------------------------------------------------------------------
-    const [A, B, C, D, Ap, Bp, Cp, Dp] = nj_koeffizienten(omega, xi, dt);
-    const q = new Float64Array(p.length);
-    let qi = q0, vi = v0;
-    q[0] = qi;
-    for (let i = 0; i < p.length - 1; i++) {
-        const qn = A * qi + B * vi + C * p[i] + D * p[i + 1];
-        const vn = Ap * qi + Bp * vi + Cp * p[i] + Dp * p[i + 1];
-        qi = qn; vi = vn;
-        q[i + 1] = qi;
-    }
-    return q;
-}
 
 //------------------------------------------------------------------------------------------------
 export function daempfung_werte(z: TZeitverlauf, omega: number[]): number[] {
@@ -349,7 +334,7 @@ export function daempfung_werte(z: TZeitverlauf, omega: number[]): number[] {
 // Ergebnisse
 //------------------------------------------------------------------------------------------------
 
-export interface TModal {
+interface TModal {
     m: number[];            // generalisierte Massen
     Lx: number[];           // phi^T M r_x
     Lz: number[];
@@ -426,7 +411,7 @@ export interface TZVFeder {
     zustand_ende: string;
 }
 
-export interface TZVFNA {
+interface TZVFNA {
     verfahren: string;
     n_eigen: number;                     // Eigenformen
     n_ansatz: number;                    // Ansatzvektoren insgesamt (Eigenformen + Federvektoren, ohne abhängige)

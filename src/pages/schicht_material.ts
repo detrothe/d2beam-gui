@@ -35,7 +35,7 @@ export const EPS_E_AST = 1.0            // Voreinstellung Ende des abfallenden A
 
 // abfallender Ast des Betons auf Zug nach dem Reißen: σ = a/ε² + b ε + c zwischen ε_r = f_ct/E_c und ε_e mit
 // σ(ε_r) = f_ct, σ(ε_e) = σ_e = 0 und der Anfangssteigung dσ/dε(ε_r) = −E_cf (E_cf = E_c)
-export interface TAst { er: number; ee: number; a: number; b: number; c: number }
+interface TAst { er: number; ee: number; a: number; b: number; c: number }
 export function abfallender_ast(fct: number, Ec: number, ee: number): TAst | null {
     const er = fct / Ec, se = 0, Ecf = Ec
     if (!(er > 0) || !(ee > er)) return null
@@ -86,7 +86,7 @@ export function stahl_bilinear(eps: number, Es: number, st: TStahlSorte | null |
 
 //------------------------------------------------------------------------------------------------
 // Zuggurt einer Lage: Ø [mm], ρ_eff, Rissabstand s_r [mm], Verbundspannungen [N/mm²], Stahl, E_c
-export interface TZuggurt {
+interface TZuggurt {
     d: number; rho: number; sr: number; tb0: number; tb1: number; Es: number; st: TStahlSorte | null | undefined; Ec: number
     Ac_eff: number; hc_eff: number     // [cm²], [cm]
 }
@@ -141,7 +141,7 @@ function flaeche_zwischen(Z: TPolygonZeile[], z1: number, z2: number): number {
 // Rissen kann höchstens f_ctm über die gerissene Fläche aufnehmen. Größte Betonkraft zwischen zwei Rissen
 // A_s Δσ_s = λ f_ctm (A_c,wirk − A_s) ≤ f_ctm A_riss, weil λ ≤ 1 und A_c,wirk ≤ A_riss.
 // null = ohne Ø, ohne f_ctm oder ohne gerissenen Beton im Streifen
-export function zuggurt_aus(sd: TSchichtElement, l: TSchichtLage, Z: TPolygonZeile[], risszone?: [number, number]): TZuggurt | null {
+function zuggurt_aus(sd: TSchichtElement, l: TSchichtLage, Z: TPolygonZeile[], risszone?: [number, number]): TZuggurt | null {
     const k = sd.q.beton_nl ?? null
     const zo = Z[0].z, h = Z[Z.length - 1].z - zo
     const lambda = Math.min(1, Math.max(0.5, sd.q.lambda_sr ?? LAMBDA_SR))
@@ -170,7 +170,7 @@ export function zuggurte(sd: TSchichtElement): Map<TSchichtLage, TZuggurt | null
 }
 
 // gerissener Bereich [z̄_von, z̄_bis] (cm ab Oberkante) im Zustand q: mechanische Betondehnung > ε_cr (linear in z)
-export function risszone(q: TQuerschnittZustand, ecr: number): [number, number] | null {
+function risszone(q: TQuerschnittZustand, ecr: number): [number, number] | null {
     const zo = q.Z[0].z, zu = q.Z[q.Z.length - 1].z
     const eo = eps_beton(q, (zo - q.zr) / 100), eu = eps_beton(q, (zu - q.zr) / 100)
     if (eo <= ecr && eu <= ecr) return null
@@ -182,7 +182,7 @@ export function risszone(q: TQuerschnittZustand, ecr: number): [number, number] 
 // Risszone als Gedächtnis eines Querschnitts: Weil die Dehnung linear in z ist, reicht ein Riss immer von einem Rand
 // nach innen. Die Vereinigung über den Verlauf ist deshalb je Rand ein Bereich bis zur tiefsten Risskante:
 // oben = gerissen von der Oberkante bis z̄ [cm], unten = gerissen ab z̄ bis zur Unterkante (null = kein Riss)
-export interface TRissGedaechtnis { oben: number | null; unten: number | null }
+interface TRissGedaechtnis { oben: number | null; unten: number | null }
 
 // Materialschnittstelle mit den Kennlinien oben für ein Teilelement. Stahl: blank, solange der Beton auf der Höhe
 // der Lage ungerissen ist, danach Zuggurt mit der gerissenen Fläche des Zustands (σ springt beim Reißen auf die

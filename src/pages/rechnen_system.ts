@@ -7,7 +7,6 @@ import type { TFArray2D } from './TFArray'
 import type { TStabvorverformung_komb, TMaxValues } from './rechnen_typen'
 
 export let el = [] as any
-export function set_el(wert: any[]) { el = wert; }
 export let neq: number;
 export function set_neq(wert: number) { neq = wert; }
 export let kombiTabelle = [] as number[][]
@@ -25,17 +24,13 @@ export function set_lagerkraft(wert: number[][]) { lagerkraft = wert; }
 export let stabvorverformung_komb = [] as TStabvorverformung_komb[][]
 export function set_stabvorverformung_komb(wert: TStabvorverformung_komb[][]) { stabvorverformung_komb = wert; }
 export let eigenform_container_u = [] as TFArray2D[]
-export function set_eigenform_container_u(wert: TFArray2D[]) { eigenform_container_u = wert; }
 export let eigenform_dyn = [] as number[][]
 export function set_eigenform_dyn(wert: number[][]) { eigenform_dyn = wert; }
 export let maxValue_lf = [] as TMaxValues[]
-export function set_maxValue_lf(wert: TMaxValues[]) { maxValue_lf = wert; }
 export let maxValue_komb = [] as TMaxValues[]
-export function set_maxValue_komb(wert: TMaxValues[]) { maxValue_komb = wert; }
 export function incr_neq() { neq++; }
 
 // Anzahl interner Elemente
 export let nelem_Federn = 0;
 export function set_nelem_Federn(wert: number) { nelem_Federn = wert; }
 export let nelem_koppelfedern = 0;
-export function set_nelem_koppelfedern(wert: number) { nelem_koppelfedern = wert; }

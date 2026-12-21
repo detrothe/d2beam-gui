@@ -2,7 +2,7 @@ import { LitElement, css, html } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
 import {msg, localized} from '@lit/localize';
 
-import { SlCheckbox, SlRadioGroup, SlSelect } from '@shoelace-style/shoelace';
+import { SlRadioGroup } from '@shoelace-style/shoelace';
 
 @localized()
 @customElement('dr-dialog_selekt_typ')

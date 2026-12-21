@@ -1,10 +1,10 @@
 import { drDialogStabEigenschaften } from "../components/dr-dialog_stab_eigenschaften";
-import { init_cad, keydown } from "./cad";
+import { init_cad } from "./cad";
 import { selected_element, two } from "./cad_zustand";
 import { buttons_control, picked_obj } from "./cad_modus";
 import { TCAD_Stab } from "./CCAD_element";
 import { berechnungErforderlich } from "./globals";
-import { default_querschnitt, nQuerschnittSets, querschnittset } from "./querschnitte";
+import { querschnittset } from "./querschnitte";
 
 
 //--------------------------------------------------------------------------------------------------------

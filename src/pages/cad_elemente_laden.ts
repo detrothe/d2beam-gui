@@ -189,7 +189,7 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
 }
 
 //------------------------------------------------------------------------------------------------
-export function stab_IDs_pruefen() {
+function stab_IDs_pruefen() {
     //--------------------------------------------------------------------------------------------
     // Stäbe ohne gültige ID (Dateien vor Version 8) bekommen ihre laufende Nummer in der Liste, das
     // ist die bisherige Stabnummer, auf die sich die Bauphasen beziehen. Doppelte IDs werden neu vergeben.

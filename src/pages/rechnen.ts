@@ -2,7 +2,7 @@ import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
 import { antwortspektrum, antwortspektrum_anzeige_aktualisieren } from './antwortspektrum';
 import { multimodal_vorbereiten, richtungen_kombinieren, ueberlagern, type TMMErgebnis, type TMMHuelle } from './multimodal';
 import { ausgabe_multimodal, ausgabe_verschiebung } from './ausgabe';
-import { ersatzkraft_rechnen, type TErsatzErgebnis } from './ersatzkraft';
+import { ersatzkraft_rechnen } from './ersatzkraft';
 import { verschiebung_rechnen, type TVsKnoten } from './stockwerk';
 import { ausgabe_ersatzkraft, lastfall_E_anlegen } from './ersatzkraft_lastfall';
 import { kategorie_art, lastfall_daten_lesen, lastfall_kategorie } from './lastfall_kategorien';
@@ -13,34 +13,190 @@ import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_lager_aus, bau_lager_ein
 import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall, FederLinear, type Federgesetz } from "./federkennlinien";
 import { el_name } from "./elementnamen";
 import {
-    zeitverlauf, zv_index, daempfung_werte, zeitfunktion_werte, interpolieren, nj_antwort, extrem_neu, extrem_dazu,
-    set_zv_erg, set_dyn_modal, dyn_modal, ausschwingen_aktiv, zv_ausgang_intern, type TExtrem, type TZVStatik, type TZVHuelle, type TZVFeder, type Ausgangsart
+    zeitverlauf,
+    zv_index,
+    daempfung_werte,
+    zeitfunktion_werte,
+    interpolieren,
+    extrem_neu,
+    extrem_dazu,
+    set_zv_erg,
+    set_dyn_modal,
+    dyn_modal,
+    ausschwingen_aktiv,
+    zv_ausgang_intern,
+    type TExtrem,
+    type TZVStatik,
+    type TZVHuelle,
+    type TZVFeder,
+    type Ausgangsart
 } from "./zeitverlauf";
 import { cad_boxen_system } from "./cad_boxen";
 import { ModalNJ, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
 import { msg, str } from '@lit/localize';
 
-import { TFVector, TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
+import { TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
 
-import { berechnungErfolgreich, berechnungErforderlich, berechnung_erfolgreich, System, set_System, STABWERK, FACHWERK } from './globals'
-import { TNode, TNodeDisp, TElement, TLoads, TMass, TElLoads, TStabvorverformung_komb, TMaxValues, TMaxU0, TLastschritt, TLaststeigerung, TBauZustand } from './rechnen_typen'
+import { berechnungErfolgreich, berechnungErforderlich, berechnung_erfolgreich, System, set_System, STABWERK } from './globals'
+import { TElLoads, TStabvorverformung_komb, TMaxValues, TMaxU0, TLaststeigerung, TBauZustand } from './rechnen_typen'
 import {
-    nnodes, nelem, nelem_Balken, nelem_Balken_Bettung, nnodesTotal, nelemTotal, nloads, neloads, ntotalEloads, nstabvorverfomungen, nNodeDisps, nnodalMass, nlastfaelle, nkombinationen, nstreckenlasten, neinzellasten, ntemperaturlasten, nvorspannungen, nspannschloesser, node, element, nodeDisp0, load, eload, stabvorverformung, nodalmass, maxU_node, maxBettung,
-    set_nnodes, inc_nnodes, set_nelem, inc_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nnodesTotal, set_nelemTotal, set_nloads, set_neloads, set_ntotalEloads, set_nstabvorverfomungen, set_nNodeDisps, set_nnodalMass, set_nlastfaelle, set_nkombinationen, set_nstreckenlasten, set_neinzellasten, set_ntemperaturlasten, set_nvorspannungen, set_nspannschloesser, set_maxU_node, set_maxBettung,
-    maxValue_eload, set_maxValue_eload, xmin, set_xmin, zmin, set_zmin, xmax, set_xmax, zmax, set_zmax, slmax, set_slmax,
+    nnodes,
+    nelem,
+    nelem_Balken,
+    nelem_Balken_Bettung,
+    nnodesTotal,
+    nelemTotal,
+    nloads,
+    neloads,
+    ntotalEloads,
+    nstabvorverfomungen,
+    nNodeDisps,
+    nnodalMass,
+    nlastfaelle,
+    nkombinationen,
+    nstreckenlasten,
+    node,
+    element,
+    nodeDisp0,
+    load,
+    eload,
+    stabvorverformung,
+    nodalmass,
+    maxU_node,
+    set_nelemTotal,
+    set_neloads,
+    set_ntotalEloads,
+    set_nnodalMass,
+    set_nkombinationen,
+    maxValue_eload,
+    set_maxValue_eload,
+    xmin,
+    set_xmin,
+    zmin,
+    set_zmin,
+    xmax,
+    set_xmax,
+    zmax,
+    set_zmax,
+    set_slmax
 } from './rechnen_zustand'
 import {
-    stadyn, THIIO_flag, matprop_flag, matprop_zv, P_delta, dyn_N_art, dyn_N_nr, set_dyn_N_art, set_dyn_N_nr, einheit_kraft, faktor_einheit_kraft,
-    set_stadyn, set_THIIO_flag, set_matprop_flag, set_matprop_zv, set_P_delta, set_einheit_kraft, set_faktor_einheit_kraft, nelTeilungen, set_nelTeilungen, drehmasse, set_drehmasse, neigv, set_neigv, dyn_neigv, set_dyn_neigv, ausgabe_gleichgewichtSG, set_ausgabe_gleichgewichtSG, nur_eingabe_ueberpruefen, set_nur_eingabe_ueberpruefen,
+    stadyn,
+    THIIO_flag,
+    matprop_flag,
+    matprop_zv,
+    P_delta,
+    dyn_N_art,
+    dyn_N_nr,
+    set_dyn_N_art,
+    set_dyn_N_nr,
+    einheit_kraft,
+    faktor_einheit_kraft,
+    set_stadyn,
+    set_THIIO_flag,
+    set_matprop_flag,
+    set_matprop_zv,
+    set_P_delta,
+    set_einheit_kraft,
+    set_faktor_einheit_kraft,
+    nelTeilungen,
+    set_nelTeilungen,
+    set_drehmasse,
+    neigv,
+    set_neigv,
+    dyn_neigv,
+    set_dyn_neigv,
+    set_ausgabe_gleichgewichtSG,
+    set_nur_eingabe_ueberpruefen
 } from './rechnen_optionen'
 import {
-    disp_lf, set_disp_lf, disp_print, set_disp_print, disp_print_kombi, set_disp_print_kombi, stabendkraefte, set_stabendkraefte, lagerkraefte, set_lagerkraefte, lagerkraefte_kombi, set_lagerkraefte_kombi, nodeDisp0Force, set_nodeDisp0Force, alpha_cr, set_alpha_cr, eigenform_print, set_eigenform_print, dyn_omega, set_dyn_omega, set_dyn_N_name, maxValue_dyn_eigenform, set_maxValue_dyn_eigenform, dyn_el_aus, set_dyn_el_aus, ersatz_erg, set_ersatz_erg, mm_erg, set_mm_erg, maxValue_eigv, set_maxValue_eigv, maxValue_u0, set_maxValue_u0, maxValue_w0, set_maxValue_w0, maxValue_eload_komb, set_maxValue_eload_komb, max_S_kombi, set_max_S_kombi, max_disp_kombi, set_max_disp_kombi, max_press_kombi, set_max_press_kombi, maxM_all, set_maxM_all, maxV_all, set_maxV_all, maxN_all, set_maxN_all, maxdisp_all, set_maxdisp_all, maxpress_all, set_maxpress_all, laststeigerung, set_laststeigerung, bau_zustand_komb, set_bau_zustand_komb, zv_bau_zustand, set_zv_bau_zustand, kr_zeit_komb, set_kr_zeit_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status,
+    disp_lf,
+    set_disp_lf,
+    disp_print,
+    set_disp_print,
+    disp_print_kombi,
+    set_disp_print_kombi,
+    stabendkraefte,
+    set_stabendkraefte,
+    lagerkraefte,
+    set_lagerkraefte,
+    lagerkraefte_kombi,
+    set_lagerkraefte_kombi,
+    nodeDisp0Force,
+    set_nodeDisp0Force,
+    alpha_cr,
+    set_alpha_cr,
+    eigenform_print,
+    set_eigenform_print,
+    dyn_omega,
+    set_dyn_omega,
+    set_dyn_N_name,
+    maxValue_dyn_eigenform,
+    set_maxValue_dyn_eigenform,
+    set_dyn_el_aus,
+    ersatz_erg,
+    set_ersatz_erg,
+    mm_erg,
+    set_mm_erg,
+    maxValue_eigv,
+    set_maxValue_eigv,
+    maxValue_u0,
+    maxValue_w0,
+    set_maxValue_w0,
+    maxValue_eload_komb,
+    set_maxValue_eload_komb,
+    max_S_kombi,
+    set_max_S_kombi,
+    max_disp_kombi,
+    set_max_disp_kombi,
+    max_press_kombi,
+    set_max_press_kombi,
+    maxM_all,
+    set_maxM_all,
+    maxV_all,
+    set_maxV_all,
+    maxN_all,
+    set_maxN_all,
+    maxdisp_all,
+    set_maxdisp_all,
+    maxpress_all,
+    set_maxpress_all,
+    laststeigerung,
+    set_laststeigerung,
+    bau_zustand_komb,
+    set_bau_zustand_komb,
+    zv_bau_zustand,
+    set_zv_bau_zustand,
+    kr_zeit_komb
 } from './rechnen_ergebnisse'
 import {
-    nelem_Federn, set_nelem_Federn, nelem_koppelfedern, set_nelem_koppelfedern,
+    nelem_Federn,
+    set_nelem_Federn,
+    nelem_koppelfedern
 } from './rechnen_system'
 import {
-    el, set_el, neq, set_neq, kombiTabelle, set_kombiTabelle, u_lf, set_u_lf, u0_komb, set_u0_komb, U_total, set_U_total, R_internal, set_R_internal, lagerkraft, set_lagerkraft, stabvorverformung_komb, set_stabvorverformung_komb, eigenform_container_u, set_eigenform_container_u, eigenform_dyn, set_eigenform_dyn, maxValue_lf, set_maxValue_lf, maxValue_komb, set_maxValue_komb, incr_neq,
+    el,
+    neq,
+    set_neq,
+    kombiTabelle,
+    set_kombiTabelle,
+    u_lf,
+    set_u_lf,
+    u0_komb,
+    set_u0_komb,
+    U_total,
+    set_U_total,
+    R_internal,
+    set_R_internal,
+    lagerkraft,
+    set_lagerkraft,
+    stabvorverformung_komb,
+    set_stabvorverformung_komb,
+    eigenform_container_u,
+    eigenform_dyn,
+    set_eigenform_dyn,
+    maxValue_lf,
+    maxValue_komb
 } from './rechnen_system'
 
 import { testNumber, myFormat, write } from './utility'
@@ -51,15 +207,14 @@ import { gauss } from "./gauss"
 import { cholesky, det_cholesky } from "./cholesky"
 import { CTimoshenko_beam } from "./timoshenko_beam"
 import { CSchichtStab } from "./schichtenstab"
-import type { TSchichtElement } from "./schicht_rechnen"
-import { ideelle_werte, type TIdeellElement } from "./ideell"
+import { ideelle_werte } from "./ideell"
 import { set_wahre_tangente } from "./schicht_rechnen"
 import { beton_aktiv, h0_rechteck } from "./kriechen_ec2"
 import { CTruss } from "./truss"
 import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
 import { init_grafik, drawsystem, init_two, init_panel, set_unit_grafik, reset_dyn_eigenformen, ergebnisse_grafik_loeschen } from "./grafik";
-import { show_controller_THIIO, show_controller_bettung, show_controller_pruefen, show_controller_results, show_controller_truss } from "../components/dr-control-panel"
+import { show_controller_bettung, show_controller_pruefen, show_controller_results, show_controller_truss } from "../components/dr-control-panel"
 import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, kontroll_text, kurve_laststeigerung } from "./ausgabe"
 import { verlauf, verlauf_start, verlauf_kombination, verlauf_schritt, verlauf_iteration, verlauf_punkt, verlauf_pause, verlauf_ende, abbruch_grund } from "./nl_verlauf"
 import { stufen_loeschen, stufe_merken, stufen_ende } from "./nl_stufen"
@@ -68,8 +223,13 @@ import { alertdialog, AlertDialog } from "../pages/confirm_dialog";
 import { SlCheckbox } from "@shoelace-style/shoelace";
 import { cad_rechnen, get_anzahl_fehler_cad, fe_knoten_ort } from "./cad_rechnen";
 import {
-    default_querschnitt, incr_querschnittSets, nQuerschnittSets, querschnitts_zaehler, querschnittset,
-    set_default_querschnitt, set_querschnitts_zaehler, add_new_cross_section,
+    incr_querschnittSets,
+    nQuerschnittSets,
+    querschnitts_zaehler,
+    querschnittset,
+    set_default_querschnitt,
+    set_querschnitts_zaehler,
+    add_new_cross_section,
     set_querschnittRechteck
 } from "./querschnitte";
 import { drDialogLager } from "../components/dr-dialog_lager";
@@ -80,27 +240,27 @@ import { drDialogElementlasten } from "../components/dr-dialog_elementlasten";
 
 let fatal_error = false;
 
-export let n_iterationen = 5;
-export let epsDisp_tol = 1.e-5
-export let epsForce_tol = 1.e-8
+let n_iterationen = 5;
+let epsDisp_tol = 1.e-5
+let epsForce_tol = 1.e-8
 
-export let min_mass = 0.0;
+let min_mass = 0.0;
 
-export let keineKonvergenzErreicht = false;
-export let keineKonvergenzErreicht_eigv = false;
-export let alpha_cr_2_low = false;
+let keineKonvergenzErreicht = false;
+let keineKonvergenzErreicht_eigv = false;
+let alpha_cr_2_low = false;
 let alpha_cr_erreicht_unter_1 = false     // Art B, Schichtenstab nichtlinear: α_cr < 1 im erreichten Zustand (fallender Ast)
 
-export let eigenform_container_node = [] as TFArray3D[]
-export let feder = [] as TSpring[]
+let eigenform_container_node = [] as TFArray3D[]
+let feder = [] as TSpring[]
 export let kombiTabelle_txt = [] as string[]
 export let lastfall_bezeichnung = [] as string[]
-export let maxU_schief = 0.03
-export let maxU_dir = 1
+let maxU_schief = 0.03
+let maxU_dir = 1
 
-export let ndivsl = 3;
+let ndivsl = 3;
 export let art = 1;
-export let intArt = 2;
+let intArt = 2;
 // statisch + Erdbeben: zweiter Durchlauf, nachdem der erste die Lasten des Lastfalls E geändert hat
 let erdbeben_wiederholung = false
 let erdbeben_meldung_vorlauf = ''
@@ -113,15 +273,15 @@ let zv_kette_nl = false              // Ausgangszustand aus nonlinear() (Kette �
 let zv_lager_weg = new Set<number>()
 let nl_ausgang_text = ''           // Ergebnis von nonlinear(…, nur_komb): '' = in Ordnung, sonst Grund         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
 
-export let stm = [] as number[][];
-export let U_ = [] as number[];
-export let R_ = [] as number[];
+let stm = [] as number[][];
+let U_ = [] as number[];
+let R_ = [] as number[];
 
-export let print_mass = [] as number[][];
+let print_mass = [] as number[][];
 
-export let eig_solver = 1;
-export let equation_solver = 3;  // 0 = cholesky Fortran, 1 = gauss, 3 = cholesky javascript
-export let niter_neigv = 500;
+let eig_solver = 1;
+let equation_solver = 3;  // 0 = cholesky Fortran, 1 = gauss, 3 = cholesky javascript
+let niter_neigv = 500;
 
 // @ts-ignore
 
@@ -235,7 +395,7 @@ export function hideColumnsForFachwerk() {
     }
 }
 //---------------------------------------------------------------------------------------------------------------
-export function showColumnsForStabwerk() {
+function showColumnsForStabwerk() {
     //---------------------------------------------------------------------------------------------------------------
 
     const elHaupt = document.getElementById('id_haupt');
@@ -271,7 +431,7 @@ export function showColumnsForStabwerk() {
 //   'ok'              Berechnung erfolgreich
 //   'fehler'          Eingabefehler (bzw. Abbruch), Meldungen stehen nur im Ausgabefenster des Tab Haupt
 //   'fehler_gemeldet' Berechnung fehlgeschlagen, der Fehler wurde bereits per Dialog gemeldet
-export type RechenStatus = 'ok' | 'fehler' | 'fehler_gemeldet';
+type RechenStatus = 'ok' | 'fehler' | 'fehler_gemeldet';
 
 //---------------------------------------------------------------------------------------------------------------
 export function alte_ergebnisse_loeschen() {
@@ -622,7 +782,7 @@ function find_maxValues_eloads(ieload: number) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-export function init_maxValues_eload() {
+function init_maxValues_eload() {
     //-----------------------------------------------------------------------------------------------------------
 
     set_maxValue_eload(new Array(nlastfaelle).fill(0.0))
@@ -4240,7 +4400,7 @@ export function show_gleichungssystem(checked: boolean) {
 //---------------------------------------------------------------------------------------------------------------
 
 // Wegsteuerung (Stufe 4a): Freiheitsgrad ieq soll den Wert ziel annehmen, λ wird mitbestimmt
-export interface TWegsteuerung {
+interface TWegsteuerung {
     ieq: number
     ziel: number
     f_fest: number[]

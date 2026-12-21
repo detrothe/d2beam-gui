@@ -53,7 +53,6 @@ import { init_cad, init_two_cad } from './pages/cad';
 import { reset_controlpanel_grafik, update_select_texts } from './pages/grafik';
 import { reset_gui } from './components/dr-control-panel.js';
 import { update_button_language } from './pages/cad_buttons.js';
-import { AlertDialog } from './pages/confirm_dialog.js';
 import { alertdialog } from './pages/confirm_dialog';
 import { clearTables } from './pages/haupt_2';
 import { zeige_willkommen_beim_start } from './components/dr-dialog_willkommen';

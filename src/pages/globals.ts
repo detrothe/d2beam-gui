@@ -1,5 +1,5 @@
 export let berechnung_erfolgreich = false;
-export let berechnung_erforderlich = true;
+let berechnung_erforderlich = true;
 export let touch_support_table = false;
 
 let txt_berechnung = "Neue Berechnung erforderlich"

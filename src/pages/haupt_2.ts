@@ -21,7 +21,6 @@ import type { drDialogNeueEingabe } from '../components/dr-dialog_neue_eingabe';
 
 
 import { drButtonPM } from '../components/dr-button-pm';
-import { drRechteckQuerSchnitt } from '../components/dr-dialog-rechteckquerschnitt';
 
 import { reset_gui } from '../components/dr-control-panel';
 

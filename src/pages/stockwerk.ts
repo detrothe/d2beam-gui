@@ -25,8 +25,6 @@ import { zahl_aus } from './spektren/spektrum';
 import { myFormat } from './utility';
 import type { TZVBlock } from './ausgabe';
 
-export type TGrenze = '0.005' | '0.0075' | '0.010';
-
 export interface TVsKnoten {
     x: number;
     z: number;
@@ -34,7 +32,7 @@ export interface TVsKnoten {
     system: boolean;                     // Knoten des Systems (nicht nur in der Rechnung angelegt)
 }
 
-export interface TVsEbene {
+interface TVsEbene {
     z: number;
     knoten: number[];                    // 0-basiert
     de: number;                          // mittlere Verschiebung d_e in x [m] (überlagert, ≥ 0)
@@ -43,7 +41,7 @@ export interface TVsEbene {
     begrenzt: boolean;                   // ds = ds_el
 }
 
-export interface TVsGeschoss {
+interface TVsGeschoss {
     unten: number;                       // Index der Ebene
     oben: number;
     h: number;                           // Geschosshöhe [m]
@@ -79,7 +77,7 @@ export interface TVsErgebnis {
 }
 
 /** z-Werte aus einem Text wie „0; -3,5; -7“ (Trennung durch ; oder Leerzeichen, Komma als Dezimalzeichen) */
-export function ebenen_aus_text(t: string): number[] {
+function ebenen_aus_text(t: string): number[] {
     return t.split(/[;\s]+/).map((s) => s.trim()).filter((s) => s !== '').map((s) => Number(s.replace(',', '.')));
 }
 
@@ -307,7 +305,7 @@ export function verschiebung_bericht(e: TVsErgebnis, titel: string): TZVBlock[] 
 }
 
 /** Folgerung aus θ nach EN 1998-1, 4.4.2.2(2) bis (4) bzw. DIN 4149, 7.2.2(2) bis (4) */
-export function theta_text(theta: number): string {
+function theta_text(theta: number): string {
     if (!Number.isFinite(theta)) return msg('keine Querkraft');
     if (theta <= 0.1 + 1e-12) return msg('≤ 0,1: Th. II. O. entbehrlich');
     if (theta <= 0.2 + 1e-12) return msg('Erdbebenschnittgrößen × 1/(1 − θ) =') + ' ' + myFormat(1.0 / (1.0 - theta), 3, 3);
@@ -316,7 +314,7 @@ export function theta_text(theta: number): string {
 }
 
 /** Satz zum Faktor 1/(1 − θ_max) (Ausgabe unter der θ-Tabelle, Ersatzkraftverfahren) */
-export function theta_faktor_text(e: TVsErgebnis): string {
+function theta_faktor_text(e: TVsErgebnis): string {
     if (!Number.isFinite(e.theta_max)) return '';
     const t = 'θ<sub>max</sub> = ' + myFormat(e.theta_max, 4, 4) + ': ';
     if (e.faktor !== 1.0) return '<b>' + t + msg('Erdbebengrößen dieses Verfahrens (Ersatzkraft: Lastfall E, multimodal: E) × 1/(1 − θ_max) =').replace('θ_max', 'θ<sub>max</sub>') + ' ' + myFormat(e.faktor, 4, 4) + ' (EN 1998-1, 4.4.2.2(3)); ' + msg('die Verschiebungen dieser Tabellen sind ohne Faktor') + '</b>';
@@ -334,7 +332,7 @@ function theta_hinweise(): string[] {
     return h;
 }
 
-export function grenze_text(alpha: number): string {
+function grenze_text(alpha: number): string {
     return alpha < 0.006 ? msg('spröde nichttragende Bauteile am Tragwerk')
         : alpha < 0.009 ? msg('duktile nichttragende Bauteile')
             : msg('nichttragende Bauteile ohne Einfluss auf die Verformung');

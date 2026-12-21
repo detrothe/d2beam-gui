@@ -20,7 +20,7 @@ import { myFormat } from './utility';
 import type { drButtonPM } from '../components/dr-button-pm';
 
 /** Bezeichnung des Lastfalls (Anfang „E“ ist das Erkennungszeichen) */
-export function bezeichnung_E(): string {
+function bezeichnung_E(): string {
     return 'E ' + msg('Ersatzkraft x');
 }
 

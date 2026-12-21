@@ -1,5 +1,4 @@
-import Two from "two.js";
-import { CAD_STAB, get_fangweite_cursor, list, two } from "./cad_zustand";
+import { CAD_STAB, get_fangweite_cursor, list } from "./cad_zustand";
 
 export let CADNodes = [] as TCADNode[];
 

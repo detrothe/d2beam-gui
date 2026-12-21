@@ -1,7 +1,7 @@
 console.log("in dr-haupt");
 
 import { LitElement, html, css } from 'lit';
-import { property, customElement, state } from 'lit/decorators.js';
+import { customElement, state } from 'lit/decorators.js';
 import { msg, localized, updateWhenLocaleChanges } from '@lit/localize';
 
 //import '../styles/global-css'
@@ -117,7 +117,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.9.13, 21-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.9.14, 21-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;

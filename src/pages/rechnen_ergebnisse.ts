@@ -48,7 +48,6 @@ export function set_mm_erg(wert: TMMErgebnis | null) { mm_erg = wert; }
 export let maxValue_eigv = [] as number[][]
 export function set_maxValue_eigv(wert: number[][]) { maxValue_eigv = wert; }
 export let maxValue_u0 = [] as TMaxU0[]
-export function set_maxValue_u0(wert: TMaxU0[]) { maxValue_u0 = wert; }
 export let maxValue_w0 = [] as number[]                // Stabvorverformung
 export function set_maxValue_w0(wert: number[]) { maxValue_w0 = wert; }
 export let maxValue_eload_komb = [] as number[]
@@ -79,7 +78,6 @@ export function set_bau_zustand_komb(wert: (TBauZustand | undefined)[]) { bau_zu
 export let zv_bau_zustand: TBauZustand | null = null
 export function set_zv_bau_zustand(wert: TBauZustand | null) { zv_bau_zustand = wert; }
 export let kr_zeit_komb: { t: number, schritte: number }[] = []
-export function set_kr_zeit_komb(wert: { t: number, schritte: number }[]) { kr_zeit_komb = wert; }
 export function bau_stab_status(ie: number, ikomb: number): number {
     return bau_zustand_komb[ikomb]?.stab[ie] ?? 0
 }

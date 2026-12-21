@@ -9,7 +9,7 @@ import type { TBewehrungZuordnung } from "./schichtquerschnitt";
 //―――――――――――――――――――――――――――――――――――――――――――――
 // fortlaufende Nummer für Elemente und Elementlasten, legt die Reihenfolge für Undo fest
 let cad_seq_counter = 0;
-export function next_cad_seq(): number { return ++cad_seq_counter; }
+function next_cad_seq(): number { return ++cad_seq_counter; }
 
 // gespeicherte Nummer beim Einlesen übernehmen, Zähler bleibt über allen vergebenen Nummern
 export function take_cad_seq(ziel: { seq: number }, gespeichert: any): void {

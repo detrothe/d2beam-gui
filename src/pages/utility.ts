@@ -1,15 +1,5 @@
 import { msg } from '@lit/localize';
 
-//------------------------------------------------------------------------------------------------
-export function testeZahl(wert: any) {
-    //--------------------------------------------------------------------------------------------
-    wert = wert.replace(/,/g, '.');
-    if (isNaN(wert)) {
-
-        return 0;
-    }
-    return wert;
-}
 
 //------------------------------------------------------------------------------------------------
 export function testNumber(wert: string, zeile: number, spalte: number, id: any) {

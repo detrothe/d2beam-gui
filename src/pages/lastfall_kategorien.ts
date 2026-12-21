@@ -22,23 +22,23 @@ import { msg } from '@lit/localize';
 import { testNumber } from './utility';
 import { getLocale } from './localization';
 
-export interface TKategorie {
+interface TKategorie {
     kuerzel: string;                       // gespeicherter Wert, '' = keine Kategorie
     text: () => string;                    // angezeigter Text (übersetzt)
     psi: [number, number, number] | null;  // ψ0, ψ1, ψ2 (null: ständig, Vorspannung, außergewöhnlich, Erdbeben)
     masse: boolean;                        // Voreinstellung „liefert Masse“ (EC 8, 3.2.4)
 }
 
-export type TPsiNorm = 'DE' | 'EN';
+type TPsiNorm = 'DE' | 'EN';
 let psi_norm: TPsiNorm = 'DE';
 export function get_psi_norm(): TPsiNorm { return psi_norm; }
 
 /** Voreinstellung aus der Sprache: Deutsch -> NA Deutschland, sonst empfohlene Werte */
-export function psi_norm_aus_sprache(): TPsiNorm {
+function psi_norm_aus_sprache(): TPsiNorm {
     return getLocale().startsWith('de') ? 'DE' : 'EN';
 }
 
-export const KATEGORIEN: TKategorie[] = [
+const KATEGORIEN: TKategorie[] = [
     { kuerzel: '', text: () => '–', psi: null, masse: false },
     { kuerzel: 'G', text: () => msg('G ständig'), psi: null, masse: true },
     { kuerzel: 'P', text: () => msg('P Vorspannung'), psi: null, masse: false },
@@ -62,11 +62,10 @@ export const KATEGORIEN: TKategorie[] = [
 
 // Spalten der Lastfalltabelle
 export const SP_BEZ = 1, SP_KAT = 2, SP_PSI0 = 3, SP_MASSE = 6, SP_PHI = 7;
-export const N_SPALTEN_LASTFALL = 7;
 /** Tabellenspalte je Eintrag einer Zeile von loadcases in der Datei (0: früher Gruppe, bleibt leer) */
 const DATEI_SPALTEN = [SP_BEZ, SP_KAT, SP_PSI0, SP_PSI0 + 1, SP_PSI0 + 2, 0, SP_MASSE, SP_PHI];
 
-export type TArt = '' | 'G' | 'P' | 'Q' | 'A' | 'AE';
+type TArt = '' | 'G' | 'P' | 'Q' | 'A' | 'AE';
 
 /** Art der Einwirkung aus der Kategorie: ständig, Vorspannung, veränderlich, außergewöhnlich, Erdbeben */
 export function kategorie_art(kuerzel: string): TArt {
@@ -81,13 +80,13 @@ export function kategorie(kuerzel: string): TKategorie {
 }
 
 /** Vorbelegung der ψ-Werte einer Kategorie nach der gewählten Norm */
-export function psi_vorbelegung(kat: TKategorie, norm: TPsiNorm = psi_norm): [number, number, number] | null {
+function psi_vorbelegung(kat: TKategorie, norm: TPsiNorm = psi_norm): [number, number, number] | null {
     if (norm === 'EN' && (kat.kuerzel === 'SE' || kat.kuerzel === 'Q')) return null;   // nur im NA Deutschland
     return kat.psi;
 }
 
 /** ψ-Wert als Text für das Zahlenfeld der Tabelle (Dezimalpunkt, '' für keinen Wert) */
-export function psi_text(wert: number | null): string {
+function psi_text(wert: number | null): string {
     return wert === null ? '' : String(wert);
 }
 

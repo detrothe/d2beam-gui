@@ -181,7 +181,7 @@ export class TMaxU0 {
     u0 = 0.0
 }
 
-export interface TLastschritt {
+interface TLastschritt {
     kombi: number                // Nummer der Kombination der Kette, deren Lasten gesteigert werden (1-basiert)
     lambda: number               // Faktor auf deren Lasten
     u: number                    // Kontrollverschiebung in m bzw. rad

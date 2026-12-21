@@ -5,7 +5,7 @@ import { verschiebung_bericht } from './stockwerk';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
 import { bau_zustand_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { ausfall_text, knotenfeder_eingabe_zeilen } from "./prot_eingabe";
-import { zv_erg, zeitverlauf } from "./zeitverlauf";
+import { zv_erg } from "./zeitverlauf";
 import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
   spann_tabellen, SPANN_TITEL, SPANN_HINWEIS, SPANN_KOPF, spann_untertitel, spann_zeile_text } from "./ausgabe_schicht";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
@@ -13,7 +13,7 @@ import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import { hat_lastmassen, lastmassen_zeilen, summe_lastmassen } from './lastmassen';
 import { hat_lastfall_kategorien, kategorie, lastfall_kategorie, lastfall_masse, lastfall_phi, lastfall_psi } from './lastfall_kategorien';
-import { jsPDF, jsPDFAPI } from "jspdf";
+import { jsPDF } from "jspdf";
 import { Canvg } from "canvg";
 
 
@@ -50,7 +50,6 @@ import { schicht_qs_mit_ideell, schicht_qs_zeilen, SCHICHT_QS_HINWEIS } from "./
 import { myFormat } from "./utility";
 import { federkennlinien, einheit_federsteifigkeit, einheit_federkraft, fy_minus, kennlinie_typ_text, hat_interaktion, interaktion_text, polygon_text } from "./federkennlinien";
 import { unit_length_factor, current_unit_length } from "./einstellungen";
-import { svg_pdf_ratio } from "./grafik.js";
 
 let lastFileHandlePDF = "documents";
 let currentFilenamePDF = "d2beam.pdf";

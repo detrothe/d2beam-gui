@@ -80,7 +80,7 @@ function anzeigen() {
 }
 
 //------------------------------------------------------------------------------------------------
-export function verlauf_pruefen() {
+function verlauf_pruefen() {
     //--------------------------------------------------------------------------------------------
     // aktuellen Stand merken, wenn er sich vom gemerkten unterscheidet
     geplant = false;
@@ -231,7 +231,7 @@ export function verlauf_querschnitt_umbenannt(alt: string, neu: string) {
 }
 
 //------------------------------------------------------------------------------------------------
-export function verlauf_federkennlinie_umbenannt(alt: string, neu: string) {
+function verlauf_federkennlinie_umbenannt(alt: string, neu: string) {
     //--------------------------------------------------------------------------------------------
     // wie beim Querschnitt: Umbenennen gilt für alle gemerkten Stände
     for (let i = 0; i < staende.length; i++) {

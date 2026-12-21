@@ -44,7 +44,7 @@ export function spaltenbreiten_setzen(root: ParentNode, daten: unknown): void {
 }
 
 /** Eintrag einer Auswahlspalte (typs 'auswahl'): gespeicherter Wert und angezeigter Text. */
-export interface AuswahlEintrag { wert: string; text: string; }
+interface AuswahlEintrag { wert: string; text: string; }
 
 type Zellelement = HTMLInputElement | HTMLSelectElement;
 

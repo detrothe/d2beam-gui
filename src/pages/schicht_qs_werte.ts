@@ -10,7 +10,7 @@ import { el } from './rechnen_system';
 import { nelem } from './rechnen_zustand';
 import { ALPHA_T_BETON, brutto_werte, ideelle_werte, lage_z, schichtquerschnitte, type TLage, type TPolygonZeile, type TSchichtQuerschnitt } from './schichtquerschnitt';
 
-export interface TSchichtQsZeile {
+interface TSchichtQsZeile {
     name: string;
     A: number;          // [cm²]
     I: number;          // [cm⁴]

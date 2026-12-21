@@ -180,10 +180,10 @@ export interface Federgesetz {
 }
 
 //------------------------------------------------------------------------------------------------
-export type Interaktion = 'keine' | 'rechteck' | 'i_profil' | 'polygon';
+type Interaktion = 'keine' | 'rechteck' | 'i_profil' | 'polygon';
 
 //------------------------------------------------------------------------------------------------
-export function eta_interaktion(art: Interaktion, N: number, Npl_zug: number, Npl_druck: number, punkte: number[][] = []): number {
+function eta_interaktion(art: Interaktion, N: number, Npl_zug: number, Npl_druck: number, punkte: number[][] = []): number {
     //--------------------------------------------------------------------------------------------
     // Abminderung der Fließgrenze einer Momentenfeder durch die Normalkraft N (Zug positiv):
     // Rechteck eta = 1 - n², I-Profil (Näherung) eta = min(1; 1,11 (1 - n)), n = N / Npl_zug bzw. |N| / Npl_druck,
@@ -221,7 +221,7 @@ export class FederLinear implements Federgesetz {
 }
 
 //------------------------------------------------------------------------------------------------
-export class FederElastoPlastisch implements Federgesetz {
+class FederElastoPlastisch implements Federgesetz {
     //--------------------------------------------------------------------------------------------
     // linear elastisch - ideal plastisch, unsymmetrisch: Fy_plus > 0, Fy_minus < 0.
     // Zustand: plastische Verformung s_pl. kraft()/tangente() rechnen vom bestätigten s_pl aus
@@ -268,7 +268,7 @@ let wegsteuerung = false
 export function set_wegsteuerung(an: boolean) { wegsteuerung = an }
 
 //------------------------------------------------------------------------------------------------
-export class FederPolygon implements Federgesetz {
+class FederPolygon implements Federgesetz {
     //--------------------------------------------------------------------------------------------
     // Polygonale Kennlinie ohne Hysterese (Stufe 3: Entlastung auf derselben Kurve). Punkte [s, F] in m bzw. rad
     // und kN bzw. kNm, ohne Ursprung; der Ursprung gehört immer dazu. Negativer Ast: Punkte mit s < 0 oder
@@ -348,7 +348,7 @@ export class FederPolygon implements Federgesetz {
 }
 
 //------------------------------------------------------------------------------------------------
-export class FederMasing extends FederPolygon {
+class FederMasing extends FederPolygon {
     //--------------------------------------------------------------------------------------------
     // Polygon mit Hysterese nach Masing (kinematisch, Stufe 5a). Erstbelastung auf dem Polygon (Rückgrat). Nach
     // einer Umkehr bei (s_r, F_r) gilt F = F_r + 2·F_R((s - s_r)/2): die doppelt gestreckte Erstbelastungskurve
@@ -408,7 +408,7 @@ type TakedaModus =
     { art: 'e', sr: number, Fr: number, ku: number, vorher: TakedaModus } |   // Entlastung ab (sr, Fr)
     { art: 'w', s0: number, seite: number }                              // Wiederbelastung ab (s0, 0) zur Seite ±1
 
-export class FederTakeda extends FederPolygon {
+class FederTakeda extends FederPolygon {
     //--------------------------------------------------------------------------------------------
     // Polygon mit Hysterese nach Takeda (Steifigkeitsabbau, vereinfacht, Stufe 5a). Erstbelastung auf dem Polygon.
     // Entlastung geradlinig mit k_u = k0·(s_y/s_max)^alpha (k0, s_y: Sekante zum ersten Punkt mit F ≠ 0 dieser
@@ -591,7 +591,7 @@ export function kennlinie_beschreibung(k: TFederkennlinie, format: (x: number) =
 }
 
 //------------------------------------------------------------------------------------------------
-export function nach_letztem_punkt_text(n: NachLetztemPunkt): string {
+function nach_letztem_punkt_text(n: NachLetztemPunkt): string {
     //--------------------------------------------------------------------------------------------
     if (n === 'verlaengern') return msg('letzte Steigung weiter');
     if (n === 'versagen') return msg('Versagen');

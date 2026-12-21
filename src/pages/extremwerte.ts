@@ -16,7 +16,7 @@
 
 import { el_gruppe } from "./elementnamen"
 
-export type TGroesse = 'N' | 'V' | 'M' | 'Nb' | 'Vb'
+type TGroesse = 'N' | 'V' | 'M' | 'Nb' | 'Vb'
 
 export interface TSGPunkt {
     N: number; V: number; M: number; Nb: number; Vb: number
@@ -24,7 +24,7 @@ export interface TSGPunkt {
     press: number
 }
 
-export interface TMarke { g: TGroesse; max: boolean }
+interface TMarke { g: TGroesse; max: boolean }
 
 /** Extremwerte eines Elements in einem Lastfall bzw. einer Kombination */
 export class TExtremaElement {
@@ -37,7 +37,7 @@ export class TExtremaElement {
 }
 
 /** Was ein Element für die Extremwertsuche bereitstellen muss (CTimoshenko_beam) */
-export interface IExtremElement {
+interface IExtremElement {
     isActive: boolean
     nTeilungen: number
     x_: number[]

@@ -3,7 +3,6 @@
 
 import Two from 'two.js'
 import type { CTrans } from './trans';
-import { write } from './utility';
 import { opacity, select_color } from './cad_zustand';
 
 //--------------------------------------------------------------------------------------------------------

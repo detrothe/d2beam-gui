@@ -239,7 +239,7 @@ const eps_stahl = (q: TQuerschnittZustand, z: number, l: TSchichtLage, j: number
 
 // Betonschichten zwischen den Polygonzeilen, jede in Teilschichten von höchstens dz_max geteilt (für nichtlineares
 // Material; linear ist schon eine Teilschicht exakt): z1, z2 [m ab Bezugsachse], b1, b2 [m]
-export function betonschichten(q: TQuerschnittZustand): { z1: number; z2: number; b1: number; b2: number }[] {
+function betonschichten(q: TQuerschnittZustand): { z1: number; z2: number; b1: number; b2: number }[] {
     const dz_max = q.sd.q.dz_max > 0 ? q.sd.q.dz_max : 5          // cm
     const erg: { z1: number; z2: number; b1: number; b2: number }[] = []
     for (let i = 0; i + 1 < q.Z.length; i++) {
@@ -256,7 +256,7 @@ export function betonschichten(q: TQuerschnittZustand): { z1: number; z2: number
 }
 
 // Lage einer Bewehrung [m ab Bezugsachse]
-export const lage_zbar = (l: TSchichtLage, Z: TPolygonZeile[], x: number) => l.z_bei ? l.z_bei(x, Z) : lage_z(l.lage, Z)
+const lage_zbar = (l: TSchichtLage, Z: TPolygonZeile[], x: number) => l.z_bei ? l.z_bei(x, Z) : lage_z(l.lage, Z)
 const lage_z_m = (q: TQuerschnittZustand, l: TSchichtLage) => (lage_zbar(l, q.Z, q.x) - q.zr) / 100
 
 // Integration über den Querschnitt bis zur Höhe z_bis [m] (Infinity = ganzer Querschnitt): Beton mit Simpson je
@@ -343,7 +343,7 @@ export function querschnitt_antwort(sd: TSchichtElement, x: number, eps0: number
 const eps_innen = (q: TQuerschnittZustand, z: number, zm: number) => eps_beton(q, z + (zm - z) * 1e-9)
 
 // Stücke der Betonschichten bis z_bis, an den Knicken der Kennlinie geteilt; b(z) Breite [m]
-export function beton_stuecke(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infinity) {
+function beton_stuecke(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infinity) {
     const erg: { za: number; zb: number; b: (z: number) => number }[] = []
     const knicke = mat.knicke ?? []
     for (const t of betonschichten(q)) {
@@ -419,7 +419,7 @@ function newton(q: TQuerschnittZustand, N: number, M: number, mat: TSchichtMater
 }
 
 // Betonspannung [N/mm²] auf der Höhe z [m ab Bezugsachse]
-export function beton_spannung(q: TQuerschnittZustand, z: number, mat: TSchichtMaterial): number {
+function beton_spannung(q: TQuerschnittZustand, z: number, mat: TSchichtMaterial): number {
     return mat.beton(eps_beton(q, z), q.zr + z * 100).s
 }
 
@@ -435,7 +435,7 @@ export function breite_bei(q: TQuerschnittZustand, z: number): number {
 
 // Kraft [MN] im Querschnittsteil oberhalb der Höhe z [m]: Beton über die Fasern mit σ aus dem Materialgesetz,
 // Bewehrung oberhalb mit σs − σc
-export function kraft_oberhalb(q: TQuerschnittZustand, z: number, mat: TSchichtMaterial): number {
+function kraft_oberhalb(q: TQuerschnittZustand, z: number, mat: TSchichtMaterial): number {
     return integriere(q, mat, z).N
 }
 
@@ -447,7 +447,7 @@ export interface THauptspannung {
     biegeriss?: boolean;              // nichtlinear: Beton auf der Höhe durch Biegung gerissen (Riss senkrecht zur Achse)
 }
 
-export function hauptspannung(sx: number, tau: number): { s1: number; s2: number; theta: number } {
+function hauptspannung(sx: number, tau: number): { s1: number; s2: number; theta: number } {
     const m = sx / 2, r = Math.hypot(m, tau)
     return { s1: m + r, s2: m - r, theta: 0.5 * Math.atan2(2 * tau, sx) }
 }
@@ -476,7 +476,7 @@ export function hauptspannungen(sd: TSchichtElement, x: number, N: number, M: nu
 
 //------------------------------------------------------------------------------------------------
 // ideeller Schwerpunkt ab Oberkante [cm] aus Beton und Lagen (Netto, Es - Ec)
-export function ideeller_schwerpunkt(Z: TPolygonZeile[], Ec: number, lagen: { lage: TBewehrungsLage; As: number; Es: number }[]): number {
+function ideeller_schwerpunkt(Z: TPolygonZeile[], Ec: number, lagen: { lage: TBewehrungsLage; As: number; Es: number }[]): number {
     let EA = 0, ES = 0;
     for (let i = 0; i + 1 < Z.length; i++) {
         const z1 = Z[i].z, z2 = Z[i + 1].z, dz = z2 - z1;
@@ -579,15 +579,15 @@ export function integrationspunkte(art: number, n: number): { xi: number[]; w: n
 
 //------------------------------------------------------------------------------------------------
 // Polynome in ξ als Koeffizienten [c0, c1, ...]
-export type TPoly = number[];
-export function p_mal(a: TPoly, b: TPoly): TPoly {
+type TPoly = number[];
+function p_mal(a: TPoly, b: TPoly): TPoly {
     const r = new Array(a.length + b.length - 1).fill(0);
     for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) r[i + j] += a[i] * b[j];
     return r;
 }
-export function p_abl(a: TPoly): TPoly { return a.length <= 1 ? [0] : a.slice(1).map((c, i) => c * (i + 1)); }
+function p_abl(a: TPoly): TPoly { return a.length <= 1 ? [0] : a.slice(1).map((c, i) => c * (i + 1)); }
 export function p_wert(a: TPoly, x: number): number { let s = 0; for (let i = a.length - 1; i >= 0; i--) s = s * x + a[i]; return s; }
-export function p_skal(a: TPoly, f: number): TPoly { return a.map((c) => c * f); }
+function p_skal(a: TPoly, f: number): TPoly { return a.map((c) => c * f); }
 
 // Ansatzfunktionen des Schichtenstabes p (1–4): Reihenfolge u1, w1, φ1, u2, w2, φ2, dann p Blasen für u
 // (ξ(1-ξ)(2ξ-1)^j), dann p-1 Blasen für w (ξ²(1-ξ)²(2ξ-1)^j). φ = -w' (wie im Timoshenko-Stab von d2beam).
