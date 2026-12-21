@@ -153,6 +153,8 @@ export class drDialogStabEigenschaften extends LitElement {
          .hinweis { font-size: 0.8rem; color: #666; max-width: 24rem; }
          /* so breit wie der Dialog (also wie die Tabelle darüber), aber ohne ihn selbst breiter zu machen */
          .hinweis.breit { max-width: none; contain: inline-size; }
+         /* Gelenke: Abstand zwischen den Spalten Stabanfang und Stabende */
+         #stab_table td.ende { padding-left: 1.25rem; }
          /* Eingaben nebeneinander, Überschrift darüber: ohne Tabellenkasten */
          table.zeile { background: none; color: black; padding: 0; margin: 0 0 0.5rem 0; border-radius: 0; }
          table.zeile th { font-weight: normal; text-align: left; padding: 0 0.5rem 0.15rem 0; }
@@ -242,26 +244,29 @@ export class drDialogStabEigenschaften extends LitElement {
          </div>
 
          <div id="id_div">
+            <p title=${msg('Wird eine Federkennlinie gewählt, ist das Gelenk elastisch: eine Feder verbindet das Stabende mit dem Knoten. Kennlinien werden im Tab Querschnitte definiert.')}>
+               <b>${msg('Gelenke')}</b> (${msg('Feder (Kennlinie)')})
+            </p>
             <table id="stab_table">
                <thead>
                   <tr>
-                     <td>${msg('Gelenke')}</td>
-                     <td title=${msg('Wird eine Federkennlinie gewählt, ist das Gelenk elastisch: eine Feder verbindet das Stabende mit dem Knoten. Kennlinien werden im Tab Querschnitte definiert.')}>
-                        ${msg('Feder (Kennlinie)')}
-                     </td>
+                     <td colspan="2">${msg('Stabanfang')} a</td>
+                     <td colspan="2" class="ende">${msg('Stabende')} e</td>
                   </tr>
                </thead>
                <tbody>
-                  ${[0, 1, 2, 3, 4, 5].map(
+                  ${[0, 1, 2].map(
                      (i) => html`<tr>
-                        <td>
-                           <sl-checkbox id=${['id_Na', 'id_Va', 'id_Ma', 'id_Ne', 'id_Ve', 'id_Me'][i]} @sl-change=${this._gelenk_geaendert}
-                              >${['N', 'V', 'M'][i % 3]}<sub>${i < 3 ? 'a' : 'e'}</sub></sl-checkbox
-                           >
-                        </td>
-                        <td>
-                           <select id=${'id_feder_' + i} disabled></select>
-                        </td>
+                        ${[i, i + 3].map(
+                           (k) => html`<td class=${k < 3 ? '' : 'ende'}>
+                              <sl-checkbox id=${['id_Na', 'id_Va', 'id_Ma', 'id_Ne', 'id_Ve', 'id_Me'][k]} @sl-change=${this._gelenk_geaendert}
+                                 >${['N', 'V', 'M'][k % 3]}<sub>${k < 3 ? 'a' : 'e'}</sub></sl-checkbox
+                              >
+                           </td>
+                           <td>
+                              <select id=${'id_feder_' + k} title=${msg('Feder (Kennlinie)')} disabled></select>
+                           </td>`
+                        )}
                      </tr>`
                   )}
                </tbody>
