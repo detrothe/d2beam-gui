@@ -650,7 +650,9 @@ export class CTimoshenko_beam extends CElement {
 
     // Systemänderung der Bauphase k: Gelenke schließen (spannungslos in der aktuellen Lage) bzw. öffnen.
     // u = null: nur schalten (Endsystem der Kette). Rückgabe true, wenn sich etwas geändert hat.
-    bau_gelenk_anwenden(k: number, u: number[] | null): boolean {
+    // faktoren: Faktoren der Lastfälle bis zum Ende der vorigen Bauphase; vorgegebene Knotenverformungen an einem
+    // gehaltenen Freiheitsgrad stehen nicht in u, sondern als Elementlast (art 8) d0, die Feder sieht b^T (u + d0)
+    bau_gelenk_anwenden(k: number, u: number[] | null, faktoren: number[] | null): boolean {
         let geaendert = false
         for (const g of this.bau_gelenke) {
             if (g.zu === k && !g.zu_ist) {
@@ -659,6 +661,16 @@ export class CTimoshenko_beam extends CElement {
                 if (u) for (let j = 0; j < this.neqeG; j++) {
                     const ieq = this.lm[j]
                     if (ieq >= 0) g.s_ref += g.b[j] * (u[ieq] - (this.bau_verschoben ? this.u_akt[j] : 0.0))
+                }
+                if (u && faktoren) {
+                    for (let ieload = 0; ieload < neloads; ieload++) {
+                        if (eload[ieload].element !== this.ielem || eload[ieload].art !== 8) continue
+                        const f = faktoren[eload[ieload].lf - 1] ?? 0.0
+                        if (f === 0.0) continue
+                        const off = (eload[ieload].node0 === this.nod1) ? 0 : 3
+                        const d0 = [eload[ieload].dispx0, eload[ieload].dispz0, eload[ieload].phi0]
+                        for (let j = 0; j < 3; j++) g.s_ref += g.b[off + j] * d0[j] * f
+                    }
                 }
                 geaendert = true
             }

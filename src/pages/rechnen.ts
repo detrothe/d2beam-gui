@@ -4288,7 +4288,7 @@ type TIterErgebnis = { konvergiert: boolean, singulaer: boolean, aussichtslos?: 
 async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_eingabe: number[][], setze: (f: number[]) => void,
     iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => Promise<TIterErgebnis>,
     innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[],
-    bauphase_anwenden?: (k: number) => boolean, sicherung?: TBauSicherung, stufen_auto = false,
+    bauphase_anwenden?: (k: number, faktoren: number[]) => boolean, sicherung?: TBauSicherung, stufen_auto = false,
     weiter_ohne_konvergenz = false, merken?: (lam: number, neu: boolean) => void): Promise<{ ergebnis: TLaststeigerung, abbruch_text: string }> {
     //-----------------------------------------------------------------------------------------------------------
     // Rechnet die Kette glieder (0-basierte Kombinationen) nacheinander: Lasten der vorherigen Glieder fest, die des
@@ -4350,7 +4350,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
         const k = glieder[gi]
         const p = get_komb_r(k)
         // Bauzustände (Stufe 6a): Systemänderung zu Beginn des Glieds, vor seinen Lasten
-        if (bauphase_anwenden?.(k)) {
+        if (bauphase_anwenden?.(k, f_fest)) {
             innere_kraefte(iKomb)
             for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
         }
@@ -4704,7 +4704,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             }
             el[ie].isActive = bau_orig[ie] && aktiv
             el[ie].bau_gelenk_anfang(true)
-            for (const k of glieder) el[ie].bau_gelenk_anwenden(k, null)
+            for (const k of glieder) el[ie].bau_gelenk_anwenden(k, null, null)
         }
         for (const f of bau_federn) {
             let aktiv = f.ein < 0
@@ -4732,8 +4732,9 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     // die Enden der dort eingebauten Stäbe sitzen an dieser Lage, der Versatz der Stabenden zählt ab hier
     const bau_bezug = new Map<number, [number, number]>()
     // Systemänderung der Bauphase k (Index 0-basiert): ausbauen, einbauen mit Lage der neuen Knoten nach dem
-    // Einbau-Modus, Versatz der Stabenden. Rückgabe true, wenn sich etwas geändert hat.
-    const bau_anwenden = (k: number): boolean => {
+    // Einbau-Modus, Versatz der Stabenden. Rückgabe true, wenn sich etwas geändert hat. faktoren: Lastfaktoren bis
+    // zum Ende der vorigen Bauphase (vorgegebene Knotenverformungen beim Schließen von Gelenken)
+    const bau_anwenden = (k: number, faktoren: number[]): boolean => {
         const p = get_komb_r(k)
         if (!p.bauphase) return false
         // Knoten, deren Lage schon feststeht: an einem aktiven Stab oder mit Lager/Feder
@@ -4842,7 +4843,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         }
         // Gelenke schließen (spannungslos in der aktuellen Lage) bzw. öffnen (das Gelenkmoment wird zur Last)
         for (let ie = 0; ie < nst; ie++) {
-            if (el[ie].bau_gelenk_anwenden(k, el[ie].isActive ? u : null)) geaendert = true
+            if (el[ie].bau_gelenk_anwenden(k, el[ie].isActive ? u : null, faktoren)) geaendert = true
         }
         bau_gleichungen()
         return geaendert

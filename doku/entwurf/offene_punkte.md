@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 20. Dezember 2026, V3.9.0 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
+Stand 21. Dezember 2026, V3.9.3 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -233,10 +233,7 @@ Offen und erledigt (chronologisch):
 
 ## 5. Bekannte Schwachstellen (notiert, nicht behoben)
 
-- Lasten auf ausgefallenen Stäben fehlen bei nichtlinearer Rechnung (rechnen.ts; die frühere Zeilenangabe stimmt seit
-  dem Aufräumen in V3.9.0 nicht mehr, Stelle neu suchen).
-- Bauzustände: Eine vorgegebene Knotenverformung am Ende eines Stabs, dessen Gelenk geschlossen wird, geht nicht in
-  s_ref ein.
+- zurzeit keine (beide alten Punkte am 21.12.2026 erledigt, siehe unten).
 
 ## 6. Dokumentation und Übersetzung
 
@@ -272,6 +269,11 @@ Regeln für Stil, Prüfungen und Modulaufbau stehen in `CLAUDE.md` im Projektord
 
 ## Erledigt (zur Einordnung)
 
+- Lasten auf ausgefallenen Fachwerkstäben bei nichtlinearer Rechnung: schon seit 0552d7b (5.12.2026) umgesetzt
+  (`lasten_ausgefallen` in truss.ts, Test t25); der Eintrag unter Schwachstellen war veraltet, Handbuch 14.3
+  angepasst (21.12.2026).
+- V3.9.3: vorgegebene Knotenverformung am Ende eines Stabs, dessen Gelenk in einer Bauphase geschlossen wird, geht
+  in s_ref ein (b^T d0 mit den Faktoren bis zur vorigen Bauphase), Test t30j, Handbuch 17.4.
 - Code-Struktur: keine Wechselimporte mehr, Zustandsmodule, Hooks, auskommentierter Code in rechnen.ts entfernt
   (V3.7.52–V3.9.0, siehe Abschnitt 8).
 

@@ -775,6 +775,18 @@ for _lf, _q in ((1, 10.0), (2, 10.0), (3, 5.0)):
 m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="2a"), knl(),
                          dict(knl(ausgang=2), faktor_bau=1.35), dict(knl(ausgang=2), faktor_bau=1.35), knl(ausgang=2)]
 m.save("t30h_bau_faktor.d2beam")
+# t30j: Gelenk schließen nach vorgegebener Knotenverformung am Gelenkende: Stab 6 m, A eingespannt mit Momentengelenk
+#       am Stabanfang, B verschieblich gelagert. K1: Verdrehung φ = 5 mrad an A (LF 1): Einfeldträger, kräftefrei;
+#       K2 (Ausgang K1): Gelenk geschlossen (spannungslos), q = 10 kN/m (LF 2) -> nur der Zuwachs am eingespannten
+#       Träger: M_A = -qL²/8 = -45 kNm, B = 3/8·qL = 22,5 kN. Bis V3.9.2 fehlte φ in s_ref: Zwangmoment 3EI/L·φ
+m = M("t30j", nlf=2, kombis=[["B1", "1", ""], ["B2", "", "1"]])
+A = m.knoten(0, 0); B = m.knoten(6, 0)
+s1 = m.stab(A, B, gelenk=(0, 0, 1, 0, 0, 0))
+m.lager(A, (1, 1, 1)); m.lager(B, (0, 1, 0))
+m.knotenverformung(A, 1, phi="5")
+m.streckenlast(s1, 2, 0, 10.0, 10.0)
+m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), gelenk_zu="1a")]
+m.save("t30j_bau_gelenk_knotenverformung.d2beam")
 # t30e: Sprieße: Kragarm A(0,0)-B(4,0) (EI = 48000, k1 = 2250 kN/m) mit Fachwerkstab B-C(4,3) (EA = 3000 kN, k2 = 1000)
 #       als Sprieße, K1: P = 10 kN an B -> N = -10·1000/3250 = -3,077 kN, M_A = 4·6,923 = 27,69 kNm; K2 (Ausgang K1):
 #       Sprieße ausgebaut, ohne neue Last -> ihre Kraft geht auf den Kragarm: M_A = 40 kNm, w_B = 4,444 mm

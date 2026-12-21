@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 20.12.2026"
+date: "Stand 21.12.2026"
 lang: de
 ---
 
@@ -2470,7 +2470,11 @@ $$
 - **nur Druck:** Bei $\Delta L > 0$ würde der Stab gezogen. Er fällt aus.
 - Sonst wirkt der Stab mit $E_t = E$ mit.
 
-Elementlasten eines ausgefallenen Stabes werden in diesem Iterationsschritt nicht angesetzt.
+Ein ausgefallener Stab trägt nichts mehr, seine Streckenlasten gehen aber weiter ins System. Der Queranteil
+geht wie beim Einfeldträger auf beide Knoten. Der Längsanteil geht ganz an den Knoten, an dem der Stab hängt
+(„nur Zug“, $N \ge 0$) bzw. auf dem er steht („nur Druck“, $N \le 0$). Der Stab zeigt diesen Verlauf von $N$ und
+$V$, am anderen Ende ist $N = 0$. Temperatur, Vorspannung, Spannschloss und vorgegebene Knotenverformungen des
+ausgefallenen Stabes erzeugen nur Normalkraft und entfallen (`lasten_ausgefallen` in `truss.ts`, App-Test t25).
 
 ## Iteration
 
@@ -3171,6 +3175,12 @@ Stabendes in dieser Richtung (z. B. $4\cdot EI_y/L$). Spannungslos ist sie bei d
 $$
 F = c\cdot(\mathbf{b}^T\boldsymbol{\Delta} - s_{ref}) .
 $$
+
+In $\boldsymbol{\Delta}$ zählen auch vorgegebene Knotenverformungen $\mathbf{d}_0$ an gehaltenen Freiheitsgraden des
+Stabendes. Sie stehen nicht im Verschiebungsvektor, sondern wirken als Elementlast. $s_{ref}$ enthält darum auch den
+Anteil $\mathbf{b}^T\mathbf{d}_0$ mit den Lastfaktoren bis zum Ende der vorigen Bauphase. Sonst entstünde beim Schließen
+ein Zwang, z. B. das Moment $3\,EI_y/L\cdot\varphi_0$ nach einer vorgegebenen Verdrehung $\varphi_0$ am Gelenkende
+(App-Test t30j).
 
 Beim Öffnen wird die Feder abgeschaltet, das Gelenkmoment wird über das Residuum zur Last.
 

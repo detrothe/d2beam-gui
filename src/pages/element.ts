@@ -65,7 +65,7 @@ export class CElement {
     // @ts-ignore
     bau_gelenk_anfang(gestaffelt: boolean) { }
     // @ts-ignore
-    bau_gelenk_anwenden(k: number, u: number[] | null): boolean { return false }
+    bau_gelenk_anwenden(k: number, u: number[] | null, faktoren: number[] | null): boolean { return false }
 
     // Kriechen und Schwinden (Stufe 6b, nur Biegestäbe aus Beton): Zeit T in Tagen ab Beginn der Kette
     kr_beton: TBeton | null = null

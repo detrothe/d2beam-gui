@@ -1103,6 +1103,13 @@ for _m, _liste in _T30_2:
         PRUEFUNGEN.append((_m, f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, 0.01,
                            lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
 
+# t30j: Gelenk schließen nach vorgegebener Verdrehung am Gelenkende (spannungslos), Handrechnung in modelle.py
+for _k, _tab, _z, _sp, _soll in ((1, 'Stabendkräfte', '1', 3, 0.0), (1, 'Lagerreaktionen', '2', 2, 0.0),
+                                 (2, 'Stabendkräfte', '1', 3, -45.0), (2, 'Lagerreaktionen', '2', 2, 22.5),
+                                 (2, 'Lagerreaktionen', '1', 2, 37.5)):
+    PRUEFUNGEN.append(('t30j_bau_gelenk_knotenverformung', f'K{_k}: {_tab} {_z}, Spalte {_sp}', _soll, 0.01,
+                       lambda z, k=_k, t=_tab, zz=_z, sp=_sp: tabellenwert(z, k, t, zz, sp)))
+
 # t30g: lineare Überlagerung einer Kombination mit Ausgangszustand im Bauablauf (Stufe 6c), Handrechnung in modelle.py
 for _k, _tab, _z, _sp, _soll in ((4, 'Stabendkräfte', '1', 6, -67.5), (4, 'Lagerreaktionen', '2', 2, 172.5),
                                  (3, 'Stabendkräfte', '1', 6, -90.0)):

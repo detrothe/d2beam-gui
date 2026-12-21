@@ -152,7 +152,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 20.12.2026</p>
+<p class="date">Stand 21.12.2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -5798,8 +5798,23 @@ würde der Stab gezogen. Er fällt aus.</li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><mi>E</mi></mrow><annotation encoding="application/x-tex">E_t = E</annotation></semantics></math>
 mit.</li>
 </ul>
-<p>Elementlasten eines ausgefallenen Stabes werden in diesem
-Iterationsschritt nicht angesetzt.</p>
+<p>Ein ausgefallener Stab trägt nichts mehr, seine Streckenlasten gehen
+aber weiter ins System. Der Queranteil geht wie beim Einfeldträger auf
+beide Knoten. Der Längsanteil geht ganz an den Knoten, an dem der Stab
+hängt („nur Zug“,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N \ge 0</annotation></semantics></math>)
+bzw. auf dem er steht („nur Druck“,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N \le 0</annotation></semantics></math>).
+Der Stab zeigt diesen Verlauf von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>,
+am anderen Ende ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N = 0</annotation></semantics></math>.
+Temperatur, Vorspannung, Spannschloss und vorgegebene Knotenverformungen
+des ausgefallenen Stabes erzeugen nur Normalkraft und entfallen
+(<code>lasten_ausgefallen</code> in <code>truss.ts</code>, App-Test
+t25).</p>
 <h2 data-number="14.4" id="iteration-1"><span class="header-section-number">14.4</span> Iteration</h2>
 <p>d2beam verwendet ein Newton-Raphson-Verfahren mit der
 Tangentensteifigkeit (<code>nonlinear</code> in
@@ -7058,6 +7073,21 @@ beim Schließen:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>c</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>𝐛</mi><mi>T</mi></msup><mi>𝚫</mi><mo>−</mo><msub><mi>s</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
 F = c\cdot(\mathbf{b}^T\boldsymbol{\Delta} - s_{ref}) .
 </annotation></semantics></math></p>
+<p>In
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝚫</mi><annotation encoding="application/x-tex">\boldsymbol{\Delta}</annotation></semantics></math>
+zählen auch vorgegebene Knotenverformungen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐝</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{d}_0</annotation></semantics></math>
+an gehaltenen Freiheitsgraden des Stabendes. Sie stehen nicht im
+Verschiebungsvektor, sondern wirken als Elementlast.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><annotation encoding="application/x-tex">s_{ref}</annotation></semantics></math>
+enthält darum auch den Anteil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐛</mi><mi>T</mi></msup><msub><mi>𝐝</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\mathbf{b}^T\mathbf{d}_0</annotation></semantics></math>
+mit den Lastfaktoren bis zum Ende der vorigen Bauphase. Sonst entstünde
+beim Schließen ein Zwang, z. B. das Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mspace width="0.167em"></mspace><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mi>/</mi><mi>L</mi><mo>⋅</mo><msub><mi>φ</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">3\,EI_y/L\cdot\varphi_0</annotation></semantics></math>
+nach einer vorgegebenen Verdrehung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\varphi_0</annotation></semantics></math>
+am Gelenkende (App-Test t30j).</p>
 <p>Beim Öffnen wird die Feder abgeschaltet, das Gelenkmoment wird über
 das Residuum zur Last.</p>
 <p>Bei diesen steifen Federn ist die Federkraft die Differenz großer
