@@ -3,8 +3,8 @@
 Programmname immer klein: „d2beam“, nie „D2Beam“.
 
 ## Prüfen vor jedem Commit
-- `npx tsc --noEmit -p .` muss fehlerfrei sein (tsconfig: `strict`, `noImplicitReturns`, `noUnusedParameters`;
-  `noUnusedLocals` ist aus).
+- `npx tsc --noEmit -p .` muss fehlerfrei sein (tsconfig: `strict`, `noImplicitReturns`, `noUnusedParameters`,
+  `noUnusedLocals`, letzteres seit V3.9.16: ungenutzte Importe und Variablen gleich mit entfernen).
 - `npm run build` muss durchlaufen.
 - Bei Änderungen am Rechenkern oder beim Verschieben von Code: volle Regression mit
   `J=6 scripts/apptest/lauf.sh <name>` und `python3 scripts/apptest/pruefen.py <name>`.

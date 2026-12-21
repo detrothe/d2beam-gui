@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 21. Dezember 2026, V3.9.15 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
+Stand 21. Dezember 2026, V3.9.16 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -24,7 +24,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 21.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.15 (federgelenke, mit Tutorial
+- **Hochladen ausstehend (Stand 21.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.16 (federgelenke, mit Tutorial
   Vorspannung, neuem Handbuch, K − K_G in der Dynamik, gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). Hinweis: dist/
@@ -294,7 +294,7 @@ Regeln für Stil, Prüfungen und Modulaufbau stehen in `CLAUDE.md` im Projektord
   überschreibende Methoden und Rückrufe.
 - Offen (bewusst nicht gelöscht): ungenutzte Methoden der allgemeinen Hilfsklassen linkedlist.ts und TFArray.ts,
   der veraltete Getter/Setter `P` in CCAD_element.ts; dr-tabelle.ts wird nur im eigenen Projekt `dr-tabelle`
-  geändert. Möglich wäre noch, `noUnusedLocals` in tsconfig.json einzuschalten, damit nichts Neues dazukommt.
+  geändert. Seit V3.9.16 ist `noUnusedLocals` in tsconfig.json an, `tsc` meldet neue ungenutzte Importe und Variablen.
 - Hinweis: V3.9.11 und V3.9.12 zeigten im Footer noch v3.9.10, ab V3.9.13 stimmt er wieder.
 - Werkzeuge (nur lokal): dependency-cruiser mit typescript@5 im Scratchpad, Skripte und Graphen in
   `vorlagen/abhaengigkeiten/`.
