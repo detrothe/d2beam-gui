@@ -121,10 +121,6 @@ export class CSpring extends CElement {
         return this.gesetz.every((g, j) => g.ist_linear() || this.nur_intern(j))
     }
 
-    //---------------------------------------------------------------------------------------------
-    ist_nichtlinear(): boolean {
-        return this.gesetz.some((g) => !g.ist_linear())
-    }
 
     //---------------------------------------------------------------------------------------------
     reset_element(): void {   // zu Beginn jeder Kombination

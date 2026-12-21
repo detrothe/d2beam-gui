@@ -31,11 +31,6 @@ export class TCADNode {
         this.ID = ID_counter;
     }
 
-    zero_offset() {
-        this.offset_Px = 0.0;
-        this.offset_Pz = 0.0;
-        this.offset_My = 0.0;
-    }
 }
 
 //------------------------------------------------------------------------------------------------
@@ -148,17 +143,6 @@ export function remove_element_nodes(index: number): void {
     console.log("remove_element_nodes", index, CADNodes[index].nel);
 }
 
-//------------------------------------------------------------------------------------------------
-export function zero_nel(index: number): void {
-    //--------------------------------------------------------------------------------------------
-    CADNodes[index].nel = 0;
-}
-
-//------------------------------------------------------------------------------------------------
-export function get_nel(index: number) {
-    //--------------------------------------------------------------------------------------------
-    return CADNodes[index].nel;
-}
 
 //------------------------------------------------------------------------------------------------
 export function get_ID(index: number) {

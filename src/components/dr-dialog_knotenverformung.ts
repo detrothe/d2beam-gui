@@ -225,15 +225,5 @@ export class drDialogKnotenverformung extends LitElement {
     el.value = phi0;
   }
 
-  set_system(system: number) {
-    const shadow = this.shadowRoot;
-    let el = shadow?.getElementById("id_PHI") as HTMLTableRowElement;
-
-    if (system === 0) {
-      el.style.display = "table-row";
-    } else {
-      el.style.display = "none";
-    }
-  }
 
 }

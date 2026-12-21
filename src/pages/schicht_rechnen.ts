@@ -608,23 +608,3 @@ export function ansatzfunktionen(p: number, L: number): TAnsatz[] {
     return f;
 }
 
-//------------------------------------------------------------------------------------------------
-// Lösung eines kleinen Gleichungssystems / Inverse (Gauss-Jordan mit Pivotsuche)
-export function inverse(A: number[][]): number[][] | null {
-    const n = A.length;
-    const M = A.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
-    for (let c = 0; c < n; c++) {
-        let piv = c;
-        for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
-        if (Math.abs(M[piv][c]) < 1e-300) return null;
-        [M[c], M[piv]] = [M[piv], M[c]];
-        const d = M[c][c];
-        for (let j = 0; j < 2 * n; j++) M[c][j] /= d;
-        for (let r = 0; r < n; r++) {
-            if (r === c) continue;
-            const f = M[r][c];
-            if (f !== 0) for (let j = 0; j < 2 * n; j++) M[r][j] -= f * M[c][j];
-        }
-    }
-    return M.map((r) => r.slice(n));
-}

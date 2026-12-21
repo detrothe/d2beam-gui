@@ -1,4 +1,4 @@
-import Two, { BoundingBox } from 'two.js'
+import Two from 'two.js'
 import { ist_schichtenstab } from './stabtypen';
 import { polygon_bei, satz_seite, schichtquerschnitte, zuordnung_bereich } from './schichtquerschnitt';
 import { bezugsachse } from './schicht_rechnen';
@@ -287,7 +287,6 @@ function draw_bettungsmodul(obj: TCAD_Stab, tr: CTrans) {
 
     return group;
 }
-
 
 
 //--------------------------------------------------------------------------------------------------------
@@ -814,10 +813,6 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
     return group;
 
 }
-
-
-
-
 
 
 //--------------------------------------------------------------------------------------------------------
@@ -1361,41 +1356,6 @@ function draw_drehfeder(tr: CTrans) {
 }
 
 
-
-
-//--------------------------------------------------------------------------------------------------------
-export function draw_BoundingClientRect(rect: BoundingBox) {
-    //----------------------------------------------------------------------------------------------------
-
-    let group = new Two.Group();
-
-    let xtr = Array(5), ztr = Array(5)
-
-    xtr[0] = rect.left
-    ztr[0] = rect.top
-    xtr[1] = rect.left
-    ztr[1] = rect.bottom
-    xtr[2] = rect.left + rect.width
-    ztr[2] = rect.bottom
-    xtr[3] = rect.left + rect.width
-    ztr[3] = rect.top;
-    xtr[4] = xtr[0]
-    ztr[4] = ztr[0]
-
-    let vertices = [];
-    for (let i = 0; i < 5; i++) {
-
-        vertices.push(new Two.Anchor(xtr[i], ztr[i]));
-    }
-
-
-    let flaeche = new Two.Path(vertices);
-    flaeche.fill = 'none';
-    flaeche.opacity = opacity
-    group.add(flaeche)
-
-    return group;
-}
 //-------------------------------------------------------------------------------------------------------
 function draw_bewehrung(obj: TCAD_Stab, tr: CTrans, x1: number, z1: number, sinus: number, cosinus: number, dsl: number) {
     //-------------------------------------------------------------------------------------------------------

@@ -304,13 +304,6 @@ export class drDialogElementlasten extends LitElement {
     </dialog>`;
   }
 
-  _dialog_anwenden() {
-    console.log("dialog_anwenden");
-    const shadow = this.shadowRoot;
-    if (shadow) {
-      window.dispatchEvent(new Event("click_stab_element_elast"));
-    }
-  }
 
   _dialog_ok() {
     console.log("dialog_ok");

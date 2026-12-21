@@ -57,9 +57,6 @@ class CTrans {
     xWorld(xPix: number) {
         return xPix * this.dx / this.width + this.xmin;
     }
-    xWorld0(xPix: number) {
-        return xPix * this.dx / this.width - this.xmin;
-    }
     zWorld(zPix: number) {
         return zPix * this.dz / this.height + this.zmin;
     }

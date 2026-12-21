@@ -275,13 +275,6 @@ export class drDialogEinstellungen extends LitElement {
       </dialog>`;
    }
 
-   _dialog_anwenden() {
-      console.log('dialog_anwenden');
-      const shadow = this.shadowRoot;
-      if (shadow) {
-         window.dispatchEvent(new Event('draw_cad_knoten'));
-      }
-   }
 
    _dialog_ok() {
       console.log('dialog_ok');

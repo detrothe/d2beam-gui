@@ -2,11 +2,6 @@ import { TBeton } from "./kriechen_ec2"
 
 export class CElement {
 
-    print() {
-        console.log("in element")
-    }
-
-    liesElementdaten() { }
 
     ich_bin(ielem: number) { console.log("Ich bin ein unbekanntes Element , No ", ielem) }
 
@@ -131,18 +126,4 @@ export class CElement {
     }
 
     get_elementSchnittgroesse_bettung(_press:number[], _lf_index:number){}
-}
-
-
-class beam extends CElement {
-
-    print() {
-        console.log("in beam")
-    }
-}
-
-export function testclass() {
-
-    let test = new beam();
-    test.print();
 }

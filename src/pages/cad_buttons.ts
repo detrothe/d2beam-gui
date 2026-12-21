@@ -588,7 +588,6 @@ export function cad_buttons() {
     info_button.id = "id_cad_info_button";
 
 
-
     drawer_button = document.createElement("button");
 
     drawer_button.value = "drawer";
@@ -1280,7 +1279,6 @@ export function select_node(xc: number, zc: number) {
       console.log("Knoten gefunden ", CADPunkt_gefunden)
 
       write_knoten_dialog((obj_knoten as TCAD_Knoten));
-
 
 
       (shadow.getElementById('id_dialog_knoten') as drDialogKnoten).set_mode(true);
@@ -2265,12 +2263,6 @@ function dialog_messen_closed(this: any, e: any) {
 }
 
 
-//--------------------------------------------------------------------------------------------------------
-export function close_drawer_1() {
-  //------------------------------------------------------------------------------------------------------
-  drawer_1_control.reset()
-}
-
 // //--------------------------------------------------------------------------------------------------------
 //   //----------------------------------------------------------------------------------------------------
 
@@ -2540,8 +2532,6 @@ export function Knotenlast_button(_ev: Event) {
   }
 
 }
-
-
 
 
 //---------------------------------------------------------------------------------------------------------------
@@ -3175,7 +3165,6 @@ function update_knotenmasse() {
 }
 
 
-
 //--------------------------------------------------------------------------------------------------------
 export function show_selected_element(xc: number, zc: number) {
   //----------------------------------------------------------------------------------------------------
@@ -3505,9 +3494,7 @@ export function show_selected_element(xc: number, zc: number) {
   }
 
 
-
 }
-
 
 
 //--------------------------------------------------------------------------------------------------------

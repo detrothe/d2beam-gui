@@ -131,7 +131,6 @@ export class drDialogSelektTyp extends LitElement {
          <h2>${msg('selektieren nach CAD-Elementtyp')}</h2>
 
 
-
          <sl-radio-group id="id_typ" label=${msg('Wähle einen Element-Typ')} name="a" value="0" >
             <sl-radio value="0">${msg('Stab')}</sl-radio>
             <sl-radio value="1">${msg('Stablast')}</sl-radio>
@@ -168,11 +167,6 @@ export class drDialogSelektTyp extends LitElement {
   get_option() {
     let el = this.shadowRoot?.getElementById('id_typ') as SlRadioGroup;
     return Number(el.value);
-  }
-
-  set_option(wert: number) {
-    let el = this.shadowRoot?.getElementById('id_typ') as SlRadioGroup;
-    el.value = String(wert);
   }
 
 

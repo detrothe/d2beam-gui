@@ -23,7 +23,7 @@ import { msg, str } from '@lit/localize';
 import { TFVector, TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
 
 import { berechnungErfolgreich, berechnungErforderlich, berechnung_erfolgreich, System, set_System, STABWERK, FACHWERK } from './globals'
-import { TNode, TNodeDisp, TElement, TLoads, TMass, TElLoads, TStabvorverformung, TStabvorverformung_komb, TMaxValues, TMaxU0, TLastschritt, TLaststeigerung, TBauZustand } from './rechnen_typen'
+import { TNode, TNodeDisp, TElement, TLoads, TMass, TElLoads, TStabvorverformung_komb, TMaxValues, TMaxU0, TLastschritt, TLaststeigerung, TBauZustand } from './rechnen_typen'
 import {
     nnodes, nelem, nelem_Balken, nelem_Balken_Bettung, nnodesTotal, nelemTotal, nloads, neloads, ntotalEloads, nstabvorverfomungen, nNodeDisps, nnodalMass, nlastfaelle, nkombinationen, nstreckenlasten, neinzellasten, ntemperaturlasten, nvorspannungen, nspannschloesser, node, element, nodeDisp0, load, eload, stabvorverformung, nodalmass, maxU_node, maxBettung,
     set_nnodes, inc_nnodes, set_nelem, inc_nelem, set_nelem_Balken, set_nelem_Balken_Bettung, set_nnodesTotal, set_nelemTotal, set_nloads, set_neloads, set_ntotalEloads, set_nstabvorverfomungen, set_nNodeDisps, set_nnodalMass, set_nlastfaelle, set_nkombinationen, set_nstreckenlasten, set_neinzellasten, set_ntemperaturlasten, set_nvorspannungen, set_nspannschloesser, set_maxU_node, set_maxBettung,
@@ -634,41 +634,6 @@ export function init_maxValues_eload() {
     find_maxValues_eloads(neloads);
 }
 
-//---------------------------------------------------------------------------------------------------------------
-function read_stabvorverformungen() {
-    //-----------------------------------------------------------------------------------------------------------
-
-    let i: number;
-
-    const el = document.getElementById('id_stabvorverfomungen_tabelle');
-
-    const table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-    stabvorverformung.length = 0
-    for (i = 0; i < nstabvorverfomungen; i++) {
-        stabvorverformung.push(new TStabvorverformung())
-    }
-
-    let nRowTab = table.rows.length;
-    let nColTab = table.rows[0].cells.length;
-    let wert: any;
-    const shad = el?.shadowRoot?.getElementById('mytable')
-
-    for (let izeile = 1; izeile < nRowTab; izeile++) {
-        for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-            let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-            wert = child.value;
-            if (ispalte === 1) stabvorverformung[izeile - 1].element = Number(testNumber(wert, izeile, ispalte, shad)) - 1;
-            else if (ispalte === 2) stabvorverformung[izeile - 1].lf = Number(testNumber(wert, izeile, ispalte, shad));
-            else if (ispalte === 3) stabvorverformung[izeile - 1].p[0] = Number(testNumber(wert, izeile, ispalte, shad)) / 1000.0;   // von mm in m
-            else if (ispalte === 4) stabvorverformung[izeile - 1].p[1] = Number(testNumber(wert, izeile, ispalte, shad)) / 1000.0;
-            else if (ispalte === 5) stabvorverformung[izeile - 1].p[2] = Number(testNumber(wert, izeile, ispalte, shad)) / 1000.0;
-        }
-
-        console.log("stabvorverfomung", izeile, stabvorverformung[izeile - 1])
-    }
-
-}
 
 //---------------------------------------------------------------------------------------------------------------
 function read_kombinationen() {

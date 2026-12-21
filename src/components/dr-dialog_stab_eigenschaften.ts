@@ -352,13 +352,6 @@ export class drDialogStabEigenschaften extends LitElement {
       </dialog>`;
   }
 
-  _dialog_anwenden() {
-    console.log('dialog_anwenden');
-    const shadow = this.shadowRoot;
-    if (shadow) {
-      window.dispatchEvent(new Event('draw_cad_knoten'));
-    }
-  }
 
   _dialog_ok() {
     console.log('dialog_ok');
@@ -482,20 +475,6 @@ export class drDialogStabEigenschaften extends LitElement {
     (this.shadowRoot?.getElementById('id_k1') as HTMLInputElement).value = String(wert ?? 0.0);
   }
 
-  //---------------------------------------------------------------------------------------------------------------
-  addQuerschnittName(name: string) {
-    //-------------------------------------------------------------------------------------------------------------
-    this.qname[this.nOptions] = name;
-
-    const shadow = this.shadowRoot;
-    let el = shadow?.getElementById('id_querschnitt') as HTMLSelectElement;
-    let option = document.createElement('option');
-
-    option.value = option.textContent = this.qname[this.nOptions];
-    el.appendChild(option);
-
-    this.nOptions++;
-  }
 
   //---------------------------------------------------------------------------------------------------------------
   setQuerschnittNames(name: string[]) {
@@ -519,12 +498,6 @@ export class drDialogStabEigenschaften extends LitElement {
     this._qs_geaendert();
   }
 
-  //---------------------------------------------------------------------------------------------------------------
-  selectOption(index: number) {
-    //-------------------------------------------------------------------------------------------------------------
-    const el = this.shadowRoot?.getElementById('id_querschnitt') as HTMLSelectElement;
-    el.selectedIndex = index;
-  }
 
   //---------------------------------------------------------------------------------------------------------------
   selectOptionByName(name: string) {

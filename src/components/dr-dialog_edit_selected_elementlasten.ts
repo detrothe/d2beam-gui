@@ -196,11 +196,6 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
       return Number(el.value);
    }
 
-   set_option(wert: number) {
-      let el = this.shadowRoot?.getElementById('id_option') as SlRadioGroup;
-      el.value = String(wert);
-   }
-
 
    // null: Feld leer (oder ungültig), Wert soll unverändert bleiben
    private _wert_oder_null(id: string): number | null {
@@ -223,14 +218,6 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
       (this.shadowRoot?.getElementById('id_pe') as HTMLInputElement).value = '';
    }
 
-   set_pa(wert: number) {
-      let el = this.shadowRoot?.getElementById("id_pa") as HTMLInputElement;
-      el.value = String(wert);
-   }
-   set_pe(wert: number) {
-      let el = this.shadowRoot?.getElementById("id_pe") as HTMLInputElement;
-      el.value = String(wert);
-   }
 
    _handleChange() {
 

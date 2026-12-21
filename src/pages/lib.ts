@@ -23,63 +23,9 @@ export function BubbleSort(arr: number[]) {
 /*
     Abstand eines Punktes Q von einer Geraden, die durch die Punkte p1 und p1 definiert ist. 3D Version
 */
-//-------------------------------------------------------------------------------------------------------
-export function abstandPunktGerade(p1: number[], p2: number[], pQ: number[])
-//-------------------------------------------------------------------------------------------------------
-{
-    let a = Array(3), b = Array(3), c = Array(3);
-    let aBetrag, cBetrag;
-
-    let abstand = -1.0
-
-    a[X] = p2[X] - p1[X];
-    a[Y] = p2[Y] - p1[Y];
-    a[Z] = p2[Z] - p1[Z];
-
-    aBetrag = Math.sqrt(a[X] * a[X] + a[Y] * a[Y] + a[Z] * a[Z]);
-
-    if (aBetrag < 1.e-12) return abstand;         // Geradenpunkte sind zu nahe beieinander
-
-    b[X] = pQ[X] - p1[X];
-    b[Y] = pQ[Y] - p1[Y];
-    b[Z] = pQ[Z] - p1[Z];
-
-    crossProd(a, b, c);
-
-    cBetrag = Math.sqrt(c[X] * c[X] + c[Y] * c[Y] + c[Z] * c[Z]);
-
-    return abstand = cBetrag / aBetrag;
-
-}
 /*
     Abstand eines Punktes Q von einer Geraden, die durch die Punkte p1 und p1 definiert ist. 2D Version, Vektor
 */
-//-------------------------------------------------------------------------------------------------------
-export function abstandPunktGerade_2D_v(p1: number[], p2: number[], pQ: number[])
-//-------------------------------------------------------------------------------------------------------
-{
-    let a = Array(2), b = Array(2);
-    let aBetrag, cBetrag;
-
-    let abstand = -1.0
-
-    a[X] = p2[X] - p1[X];  // dx
-    a[Y] = p2[Y] - p1[Y];  // dy
-
-    aBetrag = Math.sqrt(a[X] * a[X] + a[Y] * a[Y]);
-
-    if (aBetrag < 1.e-12) return abstand;         // Geradenpunkte sind zu nahe beieinander
-
-    b[X] = pQ[X] - p1[X];
-    b[Y] = pQ[Y] - p1[Y];
-
-    let cZ = a[X] * b[Y] - a[Y] * b[X];
-
-    cBetrag = Math.sqrt(cZ * cZ);
-
-    return abstand = cBetrag / aBetrag;
-
-}
 /*
     Abstand eines Punktes Q von einer Geraden, die durch die Punkte p1 und p1 definiert ist. 2D Version
 */

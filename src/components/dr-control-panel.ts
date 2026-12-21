@@ -11,7 +11,6 @@ import { schicht_optionen } from '../pages/schichtenstab';
 
 
 let scale_factor = 1.0;
-let scale_factor_arrows = 1.0;
 
 export const draw_sg = {
     My: true,
@@ -994,14 +993,6 @@ export function get_scale_factor() {
     return scale_factor;
 
 }
-
-//--------------------------------------------------------------------------------------------------------
-export function get_scale_factor_arrows() {
-    //----------------------------------------------------------------------------------------------------
-    return scale_factor_arrows;
-
-}
-
 
 
 //--------------------------------------------------------------------------------------------------------

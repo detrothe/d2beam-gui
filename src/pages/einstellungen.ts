@@ -159,24 +159,6 @@ function set_color_table_text() {
     apply_table_colors();
 }
 
-//----------------------------------------------------------------------------------------------
-export function set_current_unit_length(unitLength: string) {
-    //------------------------------------------------------------------------------------------
-    // wird nur beim Einlesen einer Datei verwendet
-
-    current_unit_length = unitLength;
-    old_unit_length = unitLength;
-
-    const elHaupt = document.getElementById('id_haupt') as drHaupt;
-    let shadow = elHaupt.shadowRoot;
-    if (shadow) {
-        const auswahl = shadow.getElementById("unitLength") as HTMLInputElement
-        auswahl.value = unitLength
-
-        set_unit_factors(unitLength)
-    }
-
-}
 
 //----------------------------------------------------------------------------------------------
 function saveLocalStorage() {
@@ -308,24 +290,6 @@ export function readLocalStorage() {
     }
 }
 
-//----------------------------------------------------------------------------------------------
-function set_unit_factors(unitLength: string) {
-    //------------------------------------------------------------------------------------------
-
-    // Umrechnung von cm in ... , kN/cm² in ...
-
-    if (unitLength === 'mm') {
-        unit_length_factor = 10.0
-        unit_stress_factor = 10.0   // N/mm²
-    } else if (unitLength === 'cm') {
-        unit_length_factor = 1.0
-        unit_stress_factor = 1.0    // kN/cm²
-    } else if (unitLength === 'm') {
-        unit_length_factor = 0.01
-        unit_stress_factor = 10.0  // MN/m²
-    }
-
-}
 
 //----------------------------------------------------------------------------------------------
 export function deleteLocalStorage() {
@@ -333,19 +297,6 @@ export function deleteLocalStorage() {
     window.localStorage.clear()
 }
 
-
-
-
-// Create a function for getting a variable value
-function get_font_size_root() {
-    // Get the root element
-    let r = document.querySelector(':root');
-    // Get the styles (properties and values) for the root
-    //@ts-ignore
-    var rs = getComputedStyle(r);
-    // Alert the value of the --blue variable
-    alert("The value of --blue is: " + rs.getPropertyValue('--fsize'));
-}
 
 // Create a function for setting a variable value
 function set_font_size_root(em: string) {

@@ -137,5 +137,3 @@ export function aktive_norm(): TNorm {
 export function get_norm_id() { return aktive_norm().id; }
 export function set_norm_id(id: string | undefined | null) { norm_id = NORMEN.some((n) => n.id === id) ? id! : ''; }
 
-export function beton_klasse(name: string) { return aktive_norm().beton.find((k) => k.name === name); }
-export function stahl_sorte(name: string) { return aktive_norm().stahl.find((s) => s.name === name); }

@@ -183,10 +183,6 @@ export class drDialogKopieren extends LitElement {
     return el.checked;
   }
 
-  set_copy_eload(wert: boolean) {
-    let el = this.shadowRoot?.getElementById('id_copy_eload') as SlCheckbox;
-    el.checked = wert;
-  }
 
   /** Anzahl der Kopien, ganze Zahl >= 1; 0 bei ungültiger Eingabe */
   get_ncopies() {
@@ -195,10 +191,6 @@ export class drDialogKopieren extends LitElement {
     return Number.isInteger(wert) && wert >= 1 ? wert : 0;
   }
 
-  set_ncopies(wert: number) {
-    let el = this.shadowRoot?.getElementById('id_ncopies') as HTMLInputElement;
-    el.value = String(wert);
-  }
 
   get_dx() {
     let el = this.shadowRoot?.getElementById('id_dx') as HTMLInputElement;
@@ -206,10 +198,6 @@ export class drDialogKopieren extends LitElement {
     return isFinite(wert) ? wert : 0;
   }
 
-  set_dx(wert: number) {
-    let el = this.shadowRoot?.getElementById('id_dx') as HTMLInputElement;
-    el.value = String(wert);
-  }
 
   get_dz() {
     let el = this.shadowRoot?.getElementById('id_dz') as HTMLInputElement;
@@ -217,20 +205,12 @@ export class drDialogKopieren extends LitElement {
     return isFinite(wert) ? wert : 0;
   }
 
-  set_dz(wert: number) {
-    let el = this.shadowRoot?.getElementById('id_dz') as HTMLInputElement;
-    el.value = String(wert);
-  }
 
   get_option() {
     let el = this.shadowRoot?.getElementById('id_typ') as SlRadioGroup;
     return Number(el.value);
   }
 
-  set_option(wert: number) {
-    let el = this.shadowRoot?.getElementById('id_typ') as SlRadioGroup;
-    el.value = String(wert);
-  }
 
   _handleChange() {
     console.log('_handleChange');

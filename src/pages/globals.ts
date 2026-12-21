@@ -27,9 +27,6 @@ export function berechnungErforderlich(ev: boolean = true) { // ev:any
     }
 }
 
-export function set_text_berechnung_erforderlich(txt: string) {
-    txt_berechnung = txt
-}
 
 export function set_touch_support_table(wert: boolean) {
     touch_support_table = wert
