@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 21. Dezember 2026, V3.9.4 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
+Stand 21. Dezember 2026, V3.9.5 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -164,7 +164,8 @@ Entwurf: `schichtenstab_entwurf.md`.
   Ende einer Bauphase; ein Zeitverlauf mit Ausgangszustand nimmt dessen N), nur Druck, Prüfung auf positive
   Definitheit (Cholesky) vor dem Eigenlöser; Zeitverlauf linear und FNA mit K_G konstant in K_L (P-Δ); nicht bei
   „statisch + Erdbeben“ (θ). Tests t61a–f, Handbuch 13.8 und Kap. 16. Entscheidungen des Nutzers 21.12.2026.
-  Offen: N(t) im Zeitverlauf mitführen (nur auf Wunsch), Kurzdoku-Abschnitt, Übersetzung von 13.8.
+  V3.9.5: Kurzdoku-Abschnitt „Normalkraft in der Dynamik: K − K_G und P-Δ“ (deutsch).
+  Offen: N(t) im Zeitverlauf mitführen (nur auf Wunsch), Kurzdoku en/fr, Übersetzung von 13.8.
 - FNA: starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.

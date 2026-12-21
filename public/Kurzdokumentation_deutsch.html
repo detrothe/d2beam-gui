@@ -499,7 +499,7 @@
 			<p>
 				Die Rechenverfahren hinter diesen Funktionen erklärt das
 				<a href="Theorie_Timoshenko_deutsch.html" target="_blank">Theorie-Handbuch</a>
-				(Kapitel 10 und 14 bis 21).
+				(Kapitel 10 und 13 bis 21).
 			</p>
 
 			<h2 id="federn">
@@ -651,6 +651,51 @@
 			<p>
 				Zwischen den Knoten verlaufen die dynamischen Schnittgrößen linear. Für genauere Verläufe teilst du
 				die Stäbe in mehrere Elemente.
+			</p>
+
+			<h2 id="normalkraft_dynamik">
+				<a href="#">Normalkraft in der Dynamik: K − K<sub>G</sub> und P-Δ</a>
+			</h2>
+			<p>
+				Druckkräfte machen ein Tragwerk weicher, seine Eigenfrequenzen sinken. Normalerweise rechnet die
+				Dynamik mit der Steifigkeit nach Theorie I. Ordnung. Unter <b>„Normalkraft (K − K<sub>G</sub>)“</b> im
+				Tab Dynamik wählst du einen statischen Zustand, dessen Normalkräfte berücksichtigt werden: einen
+				Lastfall, eine Kombination oder das Ende einer Bauphase, jeweils mit der Nummer. d2beam rechnet diesen
+				Zustand zuerst statisch und dann die Eigenwerte mit K − K<sub>G</sub>. Unter der Eigenwerttabelle steht,
+				aus welchem Zustand die Normalkraft stammt.
+			</p>
+			<ul>
+				<li>
+					<b>Nur Druck</b> zählt, wie bei Theorie II. Ordnung: Zugkräfte versteifen nicht.
+				</li>
+				<li>
+					Mit „Geom. Steifigkeitsmatrix: <b>nur P-Δ Effekt</b>“ im Tab Pro nimmt d2beam nur die
+					Schiefstellung der Stabsehne, mit „vollständiger Ansatz“ auch die Verkrümmung im Stab. Gedrückte Stäbe teilst du in mindestens 2, besser 4 Elemente.
+				</li>
+				<li>
+					<b>Zeitverlauf:</b> Derselbe Steifigkeitsanteil wirkt im linearen Zeitverlauf und bei FNA
+					(P-Δ). Ist im Zeitverlauf ein Ausgangszustand gewählt, gilt immer dessen Normalkraft, damit
+					Eigenformen und Zeitverlauf zusammenpassen. Die Normalkraft bleibt während der Schwingung gleich.
+					Ohne Ausgangszustand wirkt der gewählte Zustand nur über K<sub>G</sub>, er wird nicht zu den
+					Ergebnissen addiert.
+				</li>
+				<li>
+					Liegt der Zustand <b>über der Knicklast</b> (α<sub>cr</sub> ≤ 1), meldet d2beam, dass das System
+					instabil ist, und rechnet keine Eigenwerte.
+				</li>
+				<li>
+					Bei <i>statisch + Erdbeben</i> wirkt die Auswahl nicht: Dort erfasst EC 8 den P-Δ-Effekt über
+					den Beiwert θ (siehe Antwortspektrum), sonst zählte er doppelt.
+				</li>
+			</ul>
+			<p>
+				Beispiel: Eine Kragstütze mit L = 4 m, EI = 48000 kNm² und einer Kopfmasse von 10 t hat ohne
+				Normalkraft f = 2,39 Hz. Mit P = 1000 kN Druck am Kopf und P-Δ ist die Steifigkeit
+				k = 3EI/L³ − P/L = 2250 − 250 = 2000 kN/m und f = 2,25 Hz. Fließt bei FNA eine Fußfeder, wird die
+				Tangente durch P-Δ negativ, und die Stütze driftet zur Seite oder kippt bei großer Last um. Die
+				Herleitung steht im
+				<a href="Theorie_Timoshenko_deutsch.html" target="_blank">Theorie-Handbuch</a>, Abschnitt 13.8 und
+				Kapitel 16.
 			</p>
 
 			<h2 id="antwortspektrum">
