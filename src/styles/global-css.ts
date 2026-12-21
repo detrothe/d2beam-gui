@@ -269,9 +269,10 @@ export const global_css = css`
       top: 0px;
       left: 0px;
       margin: 0;
-      padding: 0;
+      padding: 0 0.25rem 0.25rem 0;
       font-size: 1rem;
       background-color: var(--group_cad);
+      border-radius: 4px;
    }
 
    /* verschiebbare Boxen im Tab System (cad_boxen.ts): Voreinstellung Querschnitt und Stabtyp */
@@ -283,9 +284,10 @@ export const global_css = css`
       display: flex;
       align-items: center;
       margin: 0;
-      padding: 0;
+      padding: 0 0.25rem 0 0;
       font-size: 1rem;
       background-color: var(--group_cad);
+      border-radius: 4px;
       cursor: pointer;
    }
 

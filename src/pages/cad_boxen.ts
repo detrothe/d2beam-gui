@@ -6,6 +6,8 @@
 // Zeichenfläche oder überdeckt sie die Werkzeugleiste (eigenes div id_cad_group, nicht über die ganze Breite), steht
 // sie an der Standardstelle links unter der Werkzeugleiste. Neben der Leiste darf eine Box bis ganz nach oben.
 // Die gespeicherte Position bleibt dabei erhalten.
+// Auf breiten Bildschirmen steht die Werkzeugleiste waagerecht in der Mitte, die Standardstelle der Boxen ist dann
+// rechts neben der Leiste (untereinander), wenn sie dort Platz haben, sonst unter der Leiste.
 
 import { msg } from '@lit/localize';
 import { schicht_sichtbarkeit } from './schicht_eingabe';
@@ -150,7 +152,29 @@ export function cad_boxen_platzieren() {
     // Standardstellen untereinander links unter der Buttonleiste
 
     const leiste = shadow()?.getElementById('id_cad_group') as HTMLDivElement | null;
-    let y_standard = leiste ? leiste.offsetHeight : 0;
+    leiste_zentrieren(leiste);
+
+    let x_standard = 0;
+    let y_standard = 0;
+    if (leiste) {
+        x_standard = leiste.offsetLeft;
+        y_standard = leiste.offsetTop + leiste.offsetHeight;
+        if (leiste.offsetLeft > 0) {
+            // Leiste steht in der Mitte: Boxen rechts daneben, wenn die breiteste dort ganz hineinpasst
+            const abstand = 8;
+            const x_rechts = leiste.offsetLeft + leiste.offsetWidth + abstand;
+            let breite_max = 0;
+            for (const name of ['querschnitt', 'stabtyp'] as TName[]) {
+                const div = boxen[name].div;
+                if (div && div.style.display !== 'none') breite_max = Math.max(breite_max, div.offsetWidth);
+            }
+            const cad = shadow()?.getElementById('id_cad') as HTMLDivElement | null;
+            if (cad && x_rechts + breite_max + abstand <= cad.clientWidth) {
+                x_standard = x_rechts;
+                y_standard = leiste.offsetTop;
+            }
+        }
+    }
 
     for (const name of ['querschnitt', 'stabtyp'] as TName[]) {
         const { div, pos } = boxen[name];
@@ -162,10 +186,28 @@ export function cad_boxen_platzieren() {
             div.style.left = pos.x + 'px';
             div.style.top = pos.y + 'px';
         } else {
-            div.style.left = '0px';
+            div.style.left = x_standard + 'px';
             div.style.top = y_standard + 'px';
-            y_standard += div.offsetHeight;
+            y_standard += div.offsetHeight + 4;   // kleiner Spalt, die Ecken sind ausgerundet
         }
+    }
+}
+
+//------------------------------------------------------------------------------------------------
+function leiste_zentrieren(leiste: HTMLDivElement | null) {
+    //------------------------------------------------------------------------------------------------
+    // Werkzeugleiste waagerecht in die Mitte der Zeichenfläche, wenn diese mindestens 1,5-mal so breit ist;
+    // die natürliche Breite erst bei left = 0 messen, sonst bricht die Leiste rechts um und wird schmaler
+
+    const cad = shadow()?.getElementById('id_cad') as HTMLDivElement | null;
+    if (!leiste || !cad || cad.clientWidth === 0) return;
+
+    leiste.style.left = '0px';
+    const breite_leiste = leiste.offsetWidth;
+    const breite_cad = cad.clientWidth;
+    if (breite_cad >= 1.5 * breite_leiste) {
+        const x = Math.round((breite_cad - breite_leiste) / 2);
+        leiste.style.left = x + 'px';
     }
 }
 
