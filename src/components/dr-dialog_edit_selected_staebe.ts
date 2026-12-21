@@ -55,6 +55,11 @@ export class drDialogEdit_selected_staebe extends LitElement {
             font-size: 0.875rem;
          }
 
+         /* Eingaben nebeneinander, Überschrift darüber (wie im Dialog Stab-Eigenschaften) */
+         table.zeile { border-spacing: 0; margin: 1rem 0 0 0; }
+         table.zeile th { font-weight: normal; text-align: left; padding: 0 0.5rem 0.15rem 0; }
+         table.zeile td { padding: 0 0.5rem 0 0; }
+
          dialog:not([open]) {
             display: none;
          }
@@ -109,12 +114,16 @@ export class drDialogEdit_selected_staebe extends LitElement {
          </p>
 
          <div ?hidden=${this.option !== '7'}>
-            <p title=${msg('Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b')}>
-               k<sub>0</sub>: <input type="number" step="any" id="id_k0" pattern="[0-9.,eE+-]*" value="0" /> [kN/m²]
-            </p>
-            <p title=${msg('Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).')}>
-               k<sub>1</sub>: <input type="number" step="any" id="id_k1" pattern="[0-9.,eE+-]*" value="0" /> [kN]
-            </p>
+            <table class="zeile">
+               <tr>
+                  <th title=${msg('Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b')}>k<sub>0</sub> [kN/m²]</th>
+                  <th title=${msg('Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).')}>k<sub>1</sub> [kN]</th>
+               </tr>
+               <tr>
+                  <td title=${msg('Bettung nach Winkler je m Stablänge: Bettungsmodul k_s mal Breite b')}><input type="number" step="any" id="id_k0" pattern="[0-9.,eE+-]*" value="0" /></td>
+                  <td title=${msg('Schubbettung (Zwei-Parameter-Modell nach Pasternak/Vlasov), Schubparameter des Bodens mal Breite b. Bodenpressung p = k_0 w − k_1 w″. Boden über die Stabenden hinaus: Knotenfeder √(k_0 k_1) oder Bodenstäbe mit Momentengelenk am Übergang (Theorie-Handbuch 10.9).')}><input type="number" step="any" id="id_k1" pattern="[0-9.,eE+-]*" value="0" /></td>
+               </tr>
+            </table>
             <p class="hinweis">${msg('Beide Werte werden für alle selektierten Stäbe übernommen, 0 = ohne. Vorbelegt mit den Werten des ersten selektierten Stabes.')}</p>
          </div>
 

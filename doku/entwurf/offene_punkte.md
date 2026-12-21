@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 21. Dezember 2026, V3.9.9 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
+Stand 21. Dezember 2026, V3.9.10 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
