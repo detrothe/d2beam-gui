@@ -8,9 +8,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand von main:** V3.7.23 (16.12.2026 per Fast-Forward von `federgelenke`). `federgelenke` ist mit V3.7.24–3.7.39
-  weiter (Schichtenstab nichtlinear, Laststufen, Strang, Vorspannung). Weiter auf `federgelenke` entwickeln, main nur
-  auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
+- **Stand von main:** V3.9.16 (21.12.2026 per Fast-Forward von `federgelenke`, gepusht; vorher V3.7.23 vom 16.12.).
+  Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
@@ -27,8 +26,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Hochladen ausstehend (Stand 21.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.16 (federgelenke, mit Tutorial
   Vorspannung, neuem Handbuch, K − K_G in der Dynamik, gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
-  Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). Hinweis: dist/
-  aus dem Branch enthält Funktionen, die in main noch nicht sind.
+  Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
+  demselben Stand.
 - **Vorschläge für den nächsten Schritt:**
   1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main.
   2. Vorspannung Stufe P2: nachträglicher Verbund mit Reibungsverlusten (`vorspannung_entwurf.md`).
