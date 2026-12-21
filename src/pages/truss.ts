@@ -246,7 +246,6 @@ export class CTruss extends CElement {
 
         const delta_x = this.sl / this.nTeilungen                    //erstmal normal mit nTeilungen Stab teilen
         let xx = 0.0
-        let j = 1
         for (let i = 0; i <= this.nTeilungen; i++) {
             this.x_[i] = xx
             xx = xx + delta_x
@@ -1348,10 +1347,9 @@ export class CTruss extends CElement {
     berechneElementSchnittgroessen(ielem: number, iLastf: number) {
         //-----------------------------------------------------------------------------------------
 
-        let Mx: number, Vx: number, Nx: number, ux: number, wx: number, phix: number, phixG: number
+        let Nx: number, ux: number, wx: number
         let Nu: number[] = new Array(2), Nw: number[] = new Array(4), Nphi: number[] = new Array(4)
-        let u: number, wL: number = 0.0, wLG = 0.0, disp = 0.0, dwx = 0.0, wxG = 0.0, uxG = 0.0, dwxG = 0.0
-        let Nm = 0.0
+        let wL: number = 0.0, wLG = 0.0, disp = 0.0, wxG = 0.0, uxG = 0.0
         let edisp: number[] = Array(4)
         let edispG: number[] = Array(4).fill(0.0)
 
@@ -1364,8 +1362,6 @@ export class CTruss extends CElement {
             this.bau_akt_komb[iLastf] = akt
         }
 
-        let EI = this.emodul * this.Iy
-        let EA = this.emodul * this.area
 
         const eta = this.eta
         const sl = this.sl
@@ -1383,7 +1379,6 @@ export class CTruss extends CElement {
 
             wL = this.wL
             wLG = this.wL + this.edisp0[1]
-            Nm = (this.NL + this.NR) / 2
 
             for (let ieload = 0; ieload < neloads; ieload++) {
 
@@ -1409,8 +1404,6 @@ export class CTruss extends CElement {
             x = this.x_[iteil]
             const x2 = x * x
             const x3 = x2 * x
-            Vx = 0.0
-            Mx = 0.0
             Nx = this.NL
 
             Nu[0] = (1.0 - x / sl);
@@ -1427,12 +1420,9 @@ export class CTruss extends CElement {
             wx = Nu[0] * edisp[1] + Nu[1] * edisp[3];
             uxG = Nu[0] * edispG[0] + Nu[1] * edispG[2]
             wxG = Nu[0] * edispG[1] + Nu[1] * edispG[3];
-            phix = 0.0
 
             if (THIIO_flag === 1) {
 
-                dwx = wxG - wLG
-                dwxG = wxG - wLG
 
                 for (let i = 0; i < nstabvorverfomungen; i++) {
                     if (stabvorverformung[i].element === this.ielem) {
@@ -1559,7 +1549,6 @@ export class CTruss extends CElement {
                         const index = eload[ieload].lf - 1
                         if (kombiTabelle[iLastf][index] !== 0.0) {
 
-                            let fact = kombiTabelle[iLastf][index]
 
                             if (eload[ieload].art === 0) {              // Trapezstreckenlast senkrecht auf Stab
 
@@ -1572,13 +1561,10 @@ export class CTruss extends CElement {
                                 const pL = eload[ieload].pL * kombiTabelle[iLastf][index]
                                 const pR = eload[ieload].pR * kombiTabelle[iLastf][index]
 
-                                let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
-                                let pzR = this.cosinus * pR
                                 let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
                                 let pxR = this.sinus * pR
 
                                 const dpx = pxR - pxL
-                                const dpz = pzR - pzL
 
                                 Nx = Nx - pxL * x - dpx * x * x / sl / 2.
                                 // Vx = Vx - pzL * x - dpz * x * x / sl / 2.
@@ -1593,13 +1579,10 @@ export class CTruss extends CElement {
                                 const pL = eload[ieload].pL * this.dx / this.sl * kombiTabelle[iLastf][index]
                                 const pR = eload[ieload].pR * this.dx / this.sl * kombiTabelle[iLastf][index]
 
-                                let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
-                                let pzR = this.cosinus * pR
                                 let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
                                 let pxR = this.sinus * pR
 
                                 const dpx = pxR - pxL
-                                const dpz = pzR - pzL
 
                                 //console.log("2 p---", pxL, pxR, pzL, pzR, dpx, dpz)
                                 Nx = Nx - pxL * x - dpx * x * x / sl / 2.
@@ -1614,13 +1597,10 @@ export class CTruss extends CElement {
                                 const pL = eload[ieload].pL
                                 const pR = eload[ieload].pR
 
-                                let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
-                                let pzR = -this.sinus * pR
                                 let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
                                 let pxR = this.cosinus * pR
 
                                 const dpx = pxR - pxL
-                                const dpz = pzR - pzL
 
                                 Nx = Nx - pxL * x - dpx * x * x / sl / 2.
                                 // Vx = Vx - pzL * x - dpz * x * x / sl / 2.
@@ -1634,13 +1614,10 @@ export class CTruss extends CElement {
                                 const pL = eload[ieload].pL * this.dz / sl
                                 const pR = eload[ieload].pR * this.dz / sl
 
-                                let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
-                                let pzR = -this.sinus * pR
                                 let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
                                 let pxR = this.cosinus * pR
 
                                 const dpx = pxR - pxL
-                                const dpz = pzR - pzL
 
                                 Nx = Nx - pxL * x - dpx * x * x / sl / 2.
                                 // Vx = Vx - pzL * x - dpz * x * x / sl / 2.

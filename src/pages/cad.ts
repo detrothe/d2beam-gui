@@ -120,7 +120,6 @@ import { set_cad_funktionen } from './cad_aufrufe';
 let domElement: any = null;
 
 let devicePixelRatio = 1;
-let time_call = 0;
 
 
 let fullscreen = false;
@@ -132,8 +131,6 @@ let mouseDx = 0.0;
 let mouseDz = 0.0;
 
 let mouseCounter = 0;
-let wheel_factor = 1.0
-let wheel_factor_alt = 0.0
 let touchLoop = 0
 let prevDiff = -1;
 let curDiff = 0.0
@@ -153,7 +150,6 @@ let centerX_last = 0.0;
 let centerY_last = 0.0;
 
 
-let input_active = false;
 
 
 let start_x = 0
@@ -219,7 +215,6 @@ export function two_cad_clear() {
    verlauf_zuruecksetzen();           // neue Eingabe: Undo/Redo beginnt hier
 
    buttons_control.reset();
-   input_active = false;
 
    reset_cad();
    set_default_querschnitt('');
@@ -456,8 +451,6 @@ export function init_cad(flag: number) {
       centerY = 0.0
       centerX_last = 0.0
       centerY_last = 0.0
-      wheel_factor = 0.0   // 1.0
-      wheel_factor_alt = 0.0
       touchLoop = 0
 
       pointer.length = 0
@@ -504,8 +497,6 @@ export function init_cad(flag: number) {
       zminv = raster_zmin
       zmaxv = raster_zmax;
 
-      let dx = xmaxv - xminv
-      let dz = zmaxv - zminv
 
       xminv -= centerX;
       xmaxv -= centerX;
@@ -747,12 +738,10 @@ function wheel(ev: WheelEvent) {
 
    if (ev.deltaY > 0) {       // Bild wird kleiner
       mouseCounter++;
-      wheel_factor = mouseCounter / 60.    //0.025;
       deltaXY += tr.World0(30)
    }
    else if (ev.deltaY < 0) {   // zoom in, Detail
       mouseCounter--;
-      wheel_factor = mouseCounter / 60.0;  //0.025;
       deltaXY -= tr.World0(30)
    }
    init_cad(2)
@@ -949,7 +938,6 @@ function pointerup(ev: PointerEvent) {
             reset_pointer_length();
          }
          touchLoop = 0
-         wheel_factor_alt = wheel_factor
          deltaXY_alt = deltaXY
 
          break;
@@ -1072,7 +1060,6 @@ function penDown(ev: PointerEvent) {
             else if (buttons_control.bemassung_aktiv) set_help_text(msg('zweiten Knoten picken'));
             else if (buttons_control.copy_selected_aktiv) set_help_text(msg('Pfeilspitze picken'));
          }
-         input_active = true;
          buttons_control.input_started = 1;
 
          if (buttons_control.n_input_points === 1) {
@@ -1176,7 +1163,6 @@ function penDown(ev: PointerEvent) {
             }
 
             buttons_control.input_started = 0;
-            input_active = false;
             set_rubberband_drawn(false);
          }
       }
@@ -1516,7 +1502,6 @@ function mouseup(ev: any) {
                else if (buttons_control.bemassung_aktiv) set_help_text(msg('zweiten Knoten picken'));
                else if (buttons_control.copy_selected_aktiv) set_help_text(msg('Pfeilspitze picken'));
             }
-            input_active = true;
             buttons_control.input_started = 1;
 
             if (buttons_control.n_input_points === 1) {
@@ -1620,7 +1605,6 @@ function mouseup(ev: any) {
 
 
                buttons_control.input_started = 0;
-               input_active = false;
                set_rubberband_drawn(false);
             }
          } else if (buttons_control.input_started === 1) {          // Eingabe Stabende
@@ -1658,7 +1642,6 @@ function mouseup(ev: any) {
 
             if (buttons_control.n_input_points === 2) {
                buttons_control.input_started = 0;
-               input_active = false;
             }
 
             if (buttons_control.stab_eingabe_aktiv) {
@@ -1795,7 +1778,6 @@ function mouseup(ev: any) {
             if (buttons_control.n_input_points === 3) {
 
                buttons_control.input_started = 0;
-               input_active = false;
             }
 
          }
@@ -1821,7 +1803,6 @@ function cad_aktion_beenden() {
    if (masslinien_drawn) two.remove(masslinien_band);
    if (rubberband_drawn || masslinien_drawn) two.update();
 
-   input_active = false;
    set_rubberband_drawn(false);
    set_masslinien_drawn(false);
    buttons_control.reset();
@@ -2091,8 +2072,6 @@ function reset_cad() {
 
    mouseDx = 0.0
    mouseDz = 0.0
-   wheel_factor = 0.0
-   wheel_factor_alt = 0.0
    deltaXY = 0.0
    deltaXY_alt = 0.0
 

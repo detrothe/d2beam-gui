@@ -435,7 +435,6 @@ export function cad_rechnen() {
     {
         let el = shadow.getElementById('id_knoten_tabelle') as HTMLElement;
         let tabelle = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-        let nSpalten = tabelle.rows[0].cells.length;
 
         for (let i = 1; i < tabelle.rows.length; i++) {
             for (let j = 1; j < 3; j++) {

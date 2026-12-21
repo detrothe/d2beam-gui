@@ -4,7 +4,6 @@ import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 
 import '../components/dr-drawer_1';
-import { set_hide_drawer } from '../pages/cad_buttons';
 
 @localized()
 @customElement('dr-my_drawer')
@@ -126,13 +125,11 @@ export class drMyDrawer extends LitElement {
 
    private _div_ok() {
       this.sticky = false;
-      set_hide_drawer(true);
       this.hide();
    }
 
    private _sticky() {
       this.sticky = !this.sticky;
-      set_hide_drawer(!this.sticky);
    }
 
    // --- öffentliche API ---

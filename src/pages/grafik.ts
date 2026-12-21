@@ -49,7 +49,6 @@ import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cur
 /** Biegestab oder Schichtenstab (Biegelinie mit Hermite-Ansätzen) */
 const biegestab = (typ: number) => typ === 0 || ist_schichtenstab(typ)
 
-let svg_pdf_ratio = 1.0
 
 let lastFileHandleSVG = 'documents';
 let currentFilenameSVG = 'd2beam.svg'
@@ -57,29 +56,21 @@ let currentFilenameSVG = 'd2beam.svg'
 console.log("in grafik")
 let xmin0 = 0, xmax0 = 0, zmin0 = 0, zmax0 = 0
 
-let mouseMoveIsActive = false
-let needMouseMoveForInfo = false
 let zoomIsActive = false
 
 //let two: Two
 let domElement: any = null
-let svgElement: any = null;
 let fullscreen = false;
-let wheel_factor = 1.0
-let wheel_factor_alt = 0.0
 let mouseOffsetX = 0.0
 let mouseOffsetY = 0.0
 let mouseDx = 0.0
 let mouseDz = 0.0
-let nFingers = 0;
 let touchLoop = 0;
 let touchDx = 0.0
 let touchDy = 0.0
 let mouseCounter = 0;
 let firstTouch = true
 let curDiff = 0.0
-let mouse_DownWX = 0.0
-let mouse_DownWY = 0.0
 let view_diagonale = 0.0
 let isPen = false
 let grafik_top = 0
@@ -94,7 +85,6 @@ let centerX_last = 0.0
 let centerY_last = 0.0
 
 // Global vars to cache touch event state
-const evCache: any = [];
 let prevDiff = -1;
 
 let two: any = null;
@@ -281,13 +271,6 @@ const style_pfeil_moment = {
 }
 
 
-const style_pfeil_koord = {
-    a: 35,
-    b: 25,
-    h: 16,
-    linewidth: 4,
-    color: '#006666'
-}
 
 let unit_force_grafik = 'kN'
 let unit_moment_grafik = 'kNm'
@@ -419,7 +402,6 @@ export function click_zurueck_grafik() {
         let ele = shadow.getElementById("id_grafik") as HTMLDivElement
 
         if (fullscreen) {
-            let ele1 = shadow.getElementById("id_tab_group") as any
             ele.style.position = 'relative'
             ele.style.zIndex = ''
             ele.style.inset = ''
@@ -632,15 +614,9 @@ export function init_grafik(flag: number) {
 
     mouseDx = 0.0
     mouseDz = 0.0
-    wheel_factor = 0.0   // 1.0
-    wheel_factor_alt = 0.0
     touchLoop = 0
     firstTouch = true
-    mouse_DownWX = 0.0
-    mouse_DownWY = 0.0
 
-    mouseMoveIsActive = false
-    needMouseMoveForInfo = false
     zoomIsActive = false
     draw_wert.found = false
     isPen = false
@@ -889,7 +865,6 @@ function touchstart(ev: TouchEvent) {
     mouseOffsetX = ev.touches[0].clientX
     mouseOffsetY = ev.touches[0].clientY
     if (ev.touches.length === 1) {
-        nFingers = 1
         touchLoop = 1
         touchDx = mouseOffsetX
         touchDy = mouseOffsetY
@@ -897,7 +872,6 @@ function touchstart(ev: TouchEvent) {
         mouseDz = 0.0
     }
     if (ev.touches.length === 2) {
-        nFingers = 2
         touchLoop = 0
 
     }
@@ -909,11 +883,9 @@ function touchend(ev: TouchEvent) {
     //--------------------------------------------------------------------------------------------------------
     ev.preventDefault();
     if (ev.touches.length === 1) {
-        nFingers = 1
         touchLoop = 0
     }
     if (ev.touches.length === 0) {
-        nFingers = 0
 
         touchLoop = 0
 
@@ -922,7 +894,6 @@ function touchend(ev: TouchEvent) {
     }
     touchLoop = 0
 
-    wheel_factor_alt = wheel_factor
     deltaXY_alt = deltaXY
 
 }
@@ -937,12 +908,10 @@ function wheel(ev: WheelEvent) {
 
     if (ev.deltaY > 0) {       // Bild wird kleiner
         mouseCounter++;
-        wheel_factor = mouseCounter / 60.    //0.025;
         deltaXY += tr.World0(30)
     }
     else if (ev.deltaY < 0) {   // zoom in, Detail
         mouseCounter--;
-        wheel_factor = mouseCounter / 60.0;  //0.025;
         deltaXY -= tr.World0(30)
     }
 
@@ -1637,7 +1606,6 @@ function draw_spannungen_huelle(two: Two, lfs: number[], th2: boolean) {
     if (!(smax > 0.0)) return
     const sf = 0.05 * slmax / smax * scaleFactor_panel
     spannung_sf = sf
-    needMouseMoveForInfo = true
 
     let zug = { wert: 0.0, x: 0.0, z: 0.0, lf: -1 }, druck = { wert: 0.0, x: 0.0, z: 0.0, lf: -1 }
     const lw = 2 / devicePixelRatio
@@ -3115,7 +3083,6 @@ export function drawsystem(svg_id = 'artboard') {
     cursorSchnitt = null;
     hover_stab = -1;
 
-    needMouseMoveForInfo = false
     werte.length = 0
     index_werte = 0
     if (svg_id === 'artboard') anim_linien = []
@@ -3157,7 +3124,6 @@ export function drawsystem(svg_id = 'artboard') {
 
     let onlyLabels = !(show_spannungen || show_normalkraftlinien || show_querkraftlinien || show_momentenlinien || show_schiefstellung || show_eigenformen || show_verformungen || show_stabvorverformung || show_dyn_eigenformen || show_bodenpressung);
 
-    const artboard = document.getElementById(svg_id) as any;
 
     //     // let parent = two.renderer.domElement.parentElement
     //     // console.log("Parent ", parent)
@@ -3294,11 +3260,6 @@ export function drawsystem(svg_id = 'artboard') {
 
     }
 
-    { // für Ausdruck des Systems in pdf-Datei
-        const [x_min, x_max, z_min, z_max] = tr.getMinMax();
-        svg_pdf_ratio = (x_max - x_min) / (z_max - z_min)
-    }
-
     let x1: number, x2: number, z1: number, z2: number
 
     // Dynamik mit Zeitverlauf: Verformungen, Zustandslinien und Lagerkräfte zum gewählten Zeitpunkt
@@ -3320,7 +3281,7 @@ export function drawsystem(svg_id = 'artboard') {
     if (show_verformungen && show_selection && (flag_eingabe != 0) && !zv_aktiv) {
 
         let xx1, xx2, zz1, zz2, xp1, xp2, zp1, zp2
-        let dx: number, x: number, eta: number, sl: number, nenner: number
+        let dx: number, x: number
         let uG: number, wG: number
         let nLoop = 1, lf_index = 0
         let maxU = 0.0, x_max = 0.0, z_max = 0.0, dispG: number
@@ -3329,7 +3290,6 @@ export function drawsystem(svg_id = 'artboard') {
         let iLastfall = draw_lastfall
         let scalefactor = 0
 
-        needMouseMoveForInfo = true
 
         if (THIIO_flag === 0 && matprop_flag === 0) {
             if (iLastfall <= nlastfaelle) {
@@ -3412,12 +3372,8 @@ export function drawsystem(svg_id = 'artboard') {
             x2 = Math.round(tr.xPix(xs2));
             z2 = Math.round(tr.zPix(zs2));
 
-            let h = element[ielem].h / 2.
 
             dx = element[ielem].sl / nelTeilungen
-            eta = element[ielem].eta
-            sl = element[ielem].sl
-            nenner = sl ** 3 + 12 * eta * sl
 
             for (let loop = 0; loop < nLoop; loop++) {
 
@@ -3569,7 +3525,6 @@ export function drawsystem(svg_id = 'artboard') {
             let ikomb = draw_lastfall
             let maxU = 0.0, x_max = 0.0, z_max = 0.0, dispG: number
             let xmem = 0.0, zmem = 0.0
-            let dz = 0, si = 0, co = 0
 
 
             let scalefactor = 0.1 * slmax / maxValue_eigv[ikomb - 1][draw_eigenform - 1]    //maxValue_komb[iLastfall - 1].disp
@@ -3583,7 +3538,6 @@ export function drawsystem(svg_id = 'artboard') {
                 maxU = 0.0
 
                 let aL = stab[ielem].aL
-                let aR = stab[ielem].aR
 
                 let si = stab[ielem].sinus
                 let co = stab[ielem].cosinus
@@ -3823,7 +3777,6 @@ export function drawsystem(svg_id = 'artboard') {
                 maxU = 0.0
 
                 let aL = stab[ielem].aL
-                let aR = stab[ielem].aR
 
                 let si = stab[ielem].sinus
                 let co = stab[ielem].cosinus
@@ -3933,7 +3886,7 @@ export function drawsystem(svg_id = 'artboard') {
                 show_lasten_temp = false
 
                 let xx1: number, zz1: number, xx2: number, zz2: number
-                let dx: number, x: number, sl: number, vorzeichen: number, sgArea = 0.0
+                let dx: number, x: number, sgArea = 0.0
                 let sgL: number, sgR: number, xL: number, index_sg = 0, max_all = 0.0
                 let aL: number, aR: number
                 let x3 = 0.0, x4 = 0.0, z3 = 0.0, z4 = 0.0
@@ -4068,7 +4021,6 @@ export function drawsystem(svg_id = 'artboard') {
                     x2 = Math.round(tr.xPix(xs2));
                     z2 = Math.round(tr.zPix(zs2));
 
-                    sl = element[ielem].sl
 
                     let maxValuePos = -1e+30
                     let maxValueNeg = 1e+30
@@ -4174,7 +4126,6 @@ export function drawsystem(svg_id = 'artboard') {
                             }
                         }
 
-                        vorzeichen = 1
                         sgArea = 0.0
 
                         for (let i = 1; i < nelTeilungen; i++) {
@@ -4188,11 +4139,9 @@ export function drawsystem(svg_id = 'artboard') {
                             if (sgL === 0.0 && sgR === 0.0) {
                             } else if (sgL >= 0.0 && sgR > 0.0) {
                                 vertices.push(new Two.Anchor(xx1, zz1));
-                                vorzeichen = 1
                                 sgArea += (sgL + sgR) * dx / 2.
                             } else if (sgL <= 0.0 && sgR < 0.0) {
                                 vertices.push(new Two.Anchor(xx1, zz1));
-                                vorzeichen = -1
                                 sgArea += (sgL + sgR) * dx / 2.
                             } else {   // Vorzeichenwechsel
                                 //console.log("Vorzeichenwechsel, ielem", ielem, sgL, sgR, sgArea)
@@ -4365,7 +4314,6 @@ export function drawsystem(svg_id = 'artboard') {
 
     if (show_systemlinien || !show_selection) {
 
-        needMouseMoveForInfo = true
 
         for (let ielem = 0; ielem < nelem; ielem++) {
 
@@ -4610,7 +4558,7 @@ export function drawsystem(svg_id = 'artboard') {
 
 
     if (show_dyn_eigenformen && (maxValue_dyn_eigenform[draw_dyn_eigenform - 1] > 0.0)) {
-        const [x_min, x_max, z_min, z_max] = tr.getMinMax();
+        const [x_min, , , z_max] = tr.getMinMax();
         let rand = tr.World0(30)
         let xl = x_min + 2 * rand
         let zl = z_max - rand / devicePixelRatio
@@ -5335,7 +5283,6 @@ function draw_as_huelle(two: Two) {
     // max = stat + E blau und min = stat − E rot als Linien, beschriftet mit dem betragsgrößten Wert je Linie
     const e = mm_erg!
     show_lasten_temp = false
-    needMouseMoveForInfo = true
     const c = show_momentenlinien ? 2 : (show_querkraftlinien ? 1 : 0)
     const linien = as_huelle_werte(c)
     let smax = 0.0
@@ -5405,7 +5352,6 @@ function draw_zv_zustand(two: Two) {
     const qi = z.q.map((q) => q[i])
 
     if (show_verformungen) {
-        needMouseMoveForInfo = true
         const sf = zv_massstab_u()
         const edispL = new Array(6)
         const Nu = new Array(2), Nw = new Array(4)
@@ -5473,7 +5419,6 @@ function draw_zv_zustand(two: Two) {
 
     if (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien) {
         show_lasten_temp = false
-        needMouseMoveForInfo = true
         const c = show_momentenlinien ? 2 : (show_querkraftlinien ? 1 : 0)     // N, V, M; am Ende + 3
         // Maßstab aus Hülle und Stabenden über den ganzen Zeitverlauf
         let smax = 0.0
@@ -5568,7 +5513,7 @@ function draw_knotenmassen(two: Two) {
 function draw_elementlasten(two: Two) {
     //----------------------------------------------------------------------------------------------------
 
-    let x1: number, x2: number, z1: number, z2: number, si: number, co: number, xi: number, zi: number
+    let x1: number, x2: number, z1: number, z2: number, si: number, co: number
     let dp: number, pMax: number, pMin: number
     let a: number, ax_projektion: number, az_projektion: number
     let aL: number, aR: number
@@ -6963,9 +6908,8 @@ function draw_FW_gelenke(two: Two) {
     //----------------------------------------------------------------------------------------------------
 
     let x1: number, x2: number, z1: number, z2: number, dx: number, dz: number, si: number, co: number
-    let xp1: number, zp1: number, xp2: number, zp2: number, dist: number, aa: number, distL: number, distR: number
-    let radius = 8 / devicePixelRatio, a = 10 / devicePixelRatio, l_n = 20 / devicePixelRatio
-
+    let distL: number, distR: number
+    let radius = 8 / devicePixelRatio, a = 10 / devicePixelRatio
     if (System === 1) return;
 
     for (let ielem = 0; ielem < nelem; ielem++) {
@@ -7346,8 +7290,7 @@ function draw_stabvorverformung(two: Two) {
     //----------------------------------------------------------------------------------------------------
 
     let xx1, xx2, zz1, zz2
-    let dx: number, x: number, sl: number, nenner: number
-
+    let dx: number, x: number, sl: number
 
     let uG: number, wG: number
     let ikomb = draw_lastfall - 1
@@ -7691,13 +7634,7 @@ function draw_bodenpressung() {
     //                              B o d e n p r e s s u n g     B o d e n p r e s s u n g
 
 
-    let xx1, xx2, zz1, zz2, xp1, xp2, zp1, zp2
-    let dx: number, x: number, eta: number, sl: number, nenner: number
-
-    let uG: number, wG: number
     let nLoop = 1, lf_index = 0
-    let maxPress = 0.0, x_max = 0.0, z_max = 0.0, dispG: number, maxPressSign = 0.0
-    let xmem = 0.0, zmem = 0.0
 
     let iLastfall = draw_lastfall
     let scalefactor = 0
@@ -7801,11 +7738,7 @@ function reset_grafik() {
     touchLoop = 0
     mouseCounter = 0;
     show_dyn_eigenformen = false;
-    mouse_DownWX = 0.0
-    mouse_DownWY = 0.0
 
-    wheel_factor = 0.0
-    wheel_factor_alt = 0.0
     deltaXY = 0.0
     deltaXY_alt = 0.0
 

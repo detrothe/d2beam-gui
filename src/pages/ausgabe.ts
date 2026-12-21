@@ -1757,8 +1757,7 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
 export function dyn_ausgabe(newDiv: HTMLDivElement) {
     //-----------------------------------------------------------------------------------------------------------
 
-    let i: number, j: number
-
+    let i: number
 
     newDiv = prot_eingabe(1, newDiv)!;
 

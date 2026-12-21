@@ -1,8 +1,6 @@
 export let berechnung_erfolgreich = false;
-let berechnung_erforderlich = true;
 export let touch_support_table = false;
 
-let txt_berechnung = "Neue Berechnung erforderlich"
 
 export function berechnungErfolgreich(wert: boolean) {
     berechnung_erfolgreich = wert;
@@ -18,7 +16,6 @@ let aenderungs_hook: (() => void) | null = null;
 export function set_aenderungs_hook(f: () => void) { aenderungs_hook = f; }
 
 export function berechnungErforderlich(ev: boolean = true) { // ev:any
-    berechnung_erforderlich = ev;
     if (ev) aenderungs_hook?.();
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (shadow) {

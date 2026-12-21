@@ -115,9 +115,7 @@ export function set_raster_offset_z(z: number) { raster_offset_z = z; }
 // Anzeige-Einstellungen (Setter zeichnen über init_cad neu)
 export let unit_force = 'kN';
 export let unit_moment = 'kNm';
-let show_units = true;
 export function set_show_units(wert: boolean) {
-   show_units = wert;
    if (wert) {
       unit_force = 'kN';
       unit_moment = 'kNm';

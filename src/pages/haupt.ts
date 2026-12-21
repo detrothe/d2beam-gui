@@ -45,7 +45,6 @@ import { init_cad } from './cad';
 
 
 console.log("in haupt")
-const nlastfaelle_init = '1';
 
 export let currentFilename = 'empty';
 

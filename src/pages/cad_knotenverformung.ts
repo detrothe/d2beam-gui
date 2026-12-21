@@ -189,7 +189,6 @@ export function draw_knotenverformung(tr: CTrans, obj: TCAD_Knotenverformung, fa
     let plength = slmax / 50 /*35 slmax / 20.*/, delta = 12 //slmax / 200.0
     let xpix: number, zpix: number
     let wert: number
-    let nLoop = 0
 
     let xtr = Array(4), ztr = Array(4)
     let x = 0, z = 0, x0 = 0, z0 = 0, x1 = 0, z1 = 0
@@ -415,7 +414,6 @@ function update_knotenverformung() {
 
         let group = obj_knotverform.getTwoObj();
         two.remove(group)
-        let index1 = obj_knotverform.index1
         group = draw_knotenverformung(tr, obj_knotverform, 1, 0);
         two.add(group);
 

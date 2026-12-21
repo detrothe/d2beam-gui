@@ -1379,7 +1379,7 @@ export class CTimoshenko_beam extends CElement {
     //---------------------------------------------------------------------------------------------
     berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[], nur_steifigkeit = false) {
 
-        let ieq: number, i: number, j: number, k: number
+        let ieq: number, i: number, j: number
         let sum: number
 
         for (j = 0; j < this.neqeG; j++) {                           // Stabverformungen
@@ -1886,7 +1886,7 @@ export class CTimoshenko_beam extends CElement {
         let ieq: number, i: number, j: number, k: number
         let sum: number
 
-        let dispL = Array(6), dispG = Array(10), FeL = Array(6)
+        let dispG = Array(10), FeL = Array(6)
         let v0 = Array(6).fill(0.0)
 
         for (j = 0; j < this.neqeG; j++) {                           // Stabverformungen

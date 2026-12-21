@@ -345,8 +345,7 @@ export async function my_jspdf() {
     doc.setFont("freesans_normal");
 
     {
-      const nspalten = 7,
-        nzeilen = nnodes; // Knoten
+      const nzeilen = nnodes; // Knoten
 
       yy = testSeite(yy, fs1, 1, 4 + nzeilen);
       doc.text(msg('Knotenkoordinaten und Lager'), links, yy);
@@ -585,12 +584,10 @@ export async function my_jspdf() {
     // Elemente
 
     {
-      const nspalten = 3,
-        nzeilen = nelem;
+      const nzeilen = nelem;
 
       yy = testSeite(yy, fs1, 1, 4 + nzeilen);
       doc.text(msg('Elementdaten'), links, yy);
-      let str: string, texWid: number;
 
       doc.setFontSize(fs);
       doc.setFont("freesans_bold");
@@ -678,8 +675,7 @@ export async function my_jspdf() {
 
     if (System === 0 && nelem_koppelfedern > 0) {
 
-      const nspalten = 3,
-        nzeilen = nelem_koppelfedern;
+      const nzeilen = nelem_koppelfedern;
 
       yy = testSeite(yy, fs1, 1, 4 + nzeilen);
       if (app.browserLanguage == "de") {
@@ -687,7 +683,7 @@ export async function my_jspdf() {
       } else {
         doc.text("Spring data", links, yy);
       }
-      let str: string, texWid: number;
+      let str: string;
 
       doc.setFontSize(fs);
       doc.setFont("freesans_bold");

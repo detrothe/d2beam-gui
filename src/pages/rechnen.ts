@@ -289,7 +289,6 @@ let c_simvektoriteration: any
 let c_gsl_eigenwert: any
 let c_cholesky_decomp: any
 let c_cholesky_2: any
-let c_speed: any
 let arpack_iteration: any
 
 c_simvektoriteration = Module.cwrap("c_simvektoriteration", "number", ["number", "number", "number", "number", "number", "number", "number"]);
@@ -299,10 +298,8 @@ c_cholesky_2 = Module.cwrap("c_cholesky_2", "number", ["number", "number", "numb
 
 arpack_iteration = Module.cwrap("c_arpack_iteration", "number", ["number", "number", "number", "number", "number", "number", "number"]);
 
-c_speed = Module.cwrap("c_speed");
 
 const bytes_8 = 8;
-const bytes_4 = 4;
 
 //__________________________________________________________________________________________________
 
@@ -799,7 +796,6 @@ function init_maxValues_eload() {
 function read_kombinationen() {
     //-----------------------------------------------------------------------------------------------------------
 
-    let i: number;
 
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
@@ -1195,7 +1191,7 @@ async function calculate() {
 
         let emodul: number = 0.0, ks: number = 0.0, wichte: number = 0.0, definedQuerschnitt = 1
         let querdehnzahl: number = 0.3, schubfaktor: number = 0.833, zso: number = 0.0, alphaT = 0.0, faktor_dehn = 1.0
-        let nfiber: number = 2, maxfiber: number = 5, offset_abstand: number = 0.0, height: number = 0.0, width = 0.0
+        let height: number = 0.0, width = 0.0
         let Iy: number = 0.0, area: number = 0.0, b: number;
         let lmj: number = 0, nod1: number, nodi: number
 
@@ -1229,8 +1225,6 @@ async function calculate() {
                 alphaT = querschnittset[index].alphaT
                 faktor_dehn = querschnittset[index].faktor_dehn;
 
-                nfiber = 2
-                maxfiber = 3 * (nfiber - 1)
                 height = querschnittset[index].height / 100.0     // in m
                 width = querschnittset[index].width / 100.0     // in m
                 if (definedQuerschnitt === 1) {
@@ -1248,7 +1242,6 @@ async function calculate() {
                 breite[1] = b
                 abstand[0] = 0.0
                 abstand[1] = height
-                offset_abstand = height / 2.0       // in m
 
             }
 

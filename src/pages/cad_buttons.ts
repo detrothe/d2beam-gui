@@ -116,10 +116,6 @@ import {
 import { drawer_1_control, set_help_text, delete_help_text } from './cad_hilfe';
 
 
-let lastLocale = 'de'
-
-let hide_drawer = true;
-export function set_hide_drawer(wert: boolean) { hide_drawer = wert; }
 
 
 let esc_button: HTMLButtonElement;
@@ -255,7 +251,6 @@ function entferne_knotenelement(obj: TCAD_Element) {
 }
 
 
-const button_color_help_text = '#ffd400';
 
 
 //--------------------------------------------------------------------------------------------------------
@@ -1218,7 +1213,6 @@ export function select_node(xc: number, zc: number) {
   //----------------------------------------------------------------------------------------------------
 
   let knoten_gefunden = false
-  let gefunden = false;
 
   init_obj_mode();
 
@@ -1270,7 +1264,6 @@ export function select_node(xc: number, zc: number) {
   if (shadow) {
 
     if (knoten_gefunden) {
-      gefunden = true
       console.log("Knoten gefunden ", CADPunkt_gefunden)
 
       write_knoten_dialog((obj_knoten as TCAD_Knoten));
@@ -1284,7 +1277,6 @@ export function select_node(xc: number, zc: number) {
 
     }
     else if (CADPunkt_gefunden) {
-      gefunden = true
       console.log("CAD Punkt gefunden")
 
       write_knoten_dialog_xz(CADNodes[index_CADPunkt].x, CADNodes[index_CADPunkt].z);
@@ -1726,16 +1718,9 @@ export function add_elementlast(xc: number, zc: number) {
 
   let min_abstand = 1e30;
   let index = -1;
-  let stab_gefunden = false
   let lager_gefunden = false
-  let index_lager = -1
-  let knotenlast_gefunden = false
-  let index_knlast = -1
 
-  let xpix = tr.xPix(xc)
-  let zpix = tr.zPix(zc)
 
-  let gefunden = false
   for (let i = 0; i < list.size; i++) {
     let obj = list.getNext(i) as any;
     if (obj.elTyp === CAD_STAB) {
@@ -1745,7 +1730,6 @@ export function add_elementlast(xc: number, zc: number) {
         if (abstand < min_abstand) {
           min_abstand = abstand;
           index = i;
-          stab_gefunden = true
         }
       }
     }
@@ -1760,7 +1744,6 @@ export function add_elementlast(xc: number, zc: number) {
 
     if (index >= 0 && min_abstand < 0.25) {
       if (list.size > 0) {
-        gefunden = true
 
         let obj = list.getAt(index) as TCAD_Stab;
         const ele = shadow.getElementById("id_dialog_elementlast") as drDialogElementlasten;
@@ -1808,7 +1791,6 @@ export function add_elementlast(xc: number, zc: number) {
 
         init_cad(2);
 
-        gefunden = true
         set_picked_obj(obj);
       }
     }
@@ -2324,11 +2306,6 @@ function dialog_info_closed(this: any, e: any) {
   console.log("Event dialog_info_closed", e);
   console.log("this", this);
 
-  const elHaupt = document.getElementById('id_haupt');
-  let shadow = elHaupt?.shadowRoot;
-  if (shadow) {
-    const ele = shadow.getElementById("id_dialog_info") as HTMLDialogElement;
-  }
   // ts-ignore
   const returnValue = this.returnValue;
 
@@ -3171,7 +3148,6 @@ export function show_selected_element(xc: number, zc: number) {
 
   let min_abstand = 1e30;
   let lager_gefunden = false
-  let index_lager = -1
   let knotenlast_gefunden = false
   let elementlast_gefunden = false
   let knotenmasse_gefunden = false
@@ -3326,7 +3302,6 @@ export function show_selected_element(xc: number, zc: number) {
       if (xpix > rect.left && xpix < rect.right) {
         if (zpix > rect.top && zpix < rect.bottom) {
           lager_gefunden = true
-          index_lager = (obj as TCAD_Lager).index1;
           obj_knlager = obj
         }
       }

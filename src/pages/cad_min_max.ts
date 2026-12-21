@@ -23,19 +23,14 @@ export function cad_min_max() {
 
 
     console.log("in cad_min_max")
-    let fatal_error = true;
 
-    fatal_error = false;
 
     // Markiere alle Knoten /Punkte, an denen Stäbe hängen
 
     for (let i = 0; i < CADNodes.length; i++) CADNodes[i].nel = 0  // init
 
 
-    let nNodeDisps = 0;
 
-    let nnodalMass = 0
-    let nknlast = 0
     let elNo = 0
     for (let i = 0; i < list.size; i++) {
         let obj = list.getNext(i) as TCAD_Stab;

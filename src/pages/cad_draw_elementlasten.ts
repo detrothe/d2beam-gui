@@ -33,7 +33,7 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
     let slmax = slmax_cad / 1.5;
     let element_selected = false;
 
-    let x1: number, x2: number, z1: number, z2: number, si: number, co: number, xi: number, zi: number
+    let x1: number, x2: number, z1: number, z2: number, si: number, co: number
     let dp: number, pMax: number, pMin: number
     let a: number, ax_projektion: number, az_projektion: number
     let aL: number, aR: number
@@ -63,8 +63,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
     az_projektion = 0.0
 
 
-    let ae = slmax / 100.
-    let ae_spalt = ae
     let ae_x = [] as number[]
     let base_x = [] as number[]
 

@@ -27,7 +27,6 @@ let my_fontsize = '1em'
 let color_table_out = '#cfd915'     // Hintergrundfarbe der Tabellen (und Header des Bedienfelds)
 let color_table_text = '#000000'    // Textfarbe dazu
 
-let old_unit_length = 'cm'
 
 //----------------------------------------------------------------------------------------------
 export function add_listeners_einstellungen() {
@@ -279,7 +278,6 @@ export function readLocalStorage() {
         if (locale) {
             const els = shadow.getElementById("id_locale-picker") as HTMLElement
             console.log("einlesen, els", els)
-            let shad = els.shadowRoot?.getElementById("id_locale") as HTMLSelectElement;
         }
 
         console.log("exit readLocalStorage")

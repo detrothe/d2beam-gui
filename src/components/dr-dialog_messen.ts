@@ -206,7 +206,6 @@ export class drDialogMessen extends LitElement {
   }
 
   set_dxdz(dx: number, dz: number) {
-    const shadow = this.shadowRoot;
     let el = this.shadowRoot?.getElementById("id_dx") as HTMLSpanElement;
     el.innerHTML = myFormat(dx, 1, 3);
     el = this.shadowRoot?.getElementById("id_dz") as HTMLSpanElement;

@@ -277,7 +277,6 @@ export class CKoppelfeder extends CElement {
 
         const delta_x = this.sl / this.nTeilungen                    //erstmal normal mit nTeilungen Stab teilen
         let xx = 0.0
-        let j = 1
         for (let i = 0; i <= this.nTeilungen; i++) {
             this.x_[i] = xx
             xx = xx + delta_x
@@ -319,7 +318,6 @@ export class CKoppelfeder extends CElement {
     //---------------------------------------------------------------------------------------------
     berechneLokaleElementsteifigkeitmatrix() {
 
-        const sl = this.sl
 
         this.estm[0][0] = this.kx_tang
         this.estm[3][3] = this.kx_tang
@@ -883,15 +881,12 @@ export class CKoppelfeder extends CElement {
     berechneElementSchnittgroessen(ielem: number, iLastf: number) {
         //-----------------------------------------------------------------------------------------
 
-        let Mx: number, Vx: number, Nx: number, ux: number, wx: number, phix: number, phixG: number
+        let Mx: number, Vx: number, Nx: number, ux: number, wx: number, phix: number
         let Nu: number[] = new Array(2), Nw: number[] = new Array(6), Nphi: number[] = new Array(6)
-        let u: number, wL: number = 0.0, wLG = 0.0, disp = 0.0, dwx = 0.0, wxG = 0.0, uxG = 0.0, dwxG = 0.0
-        let Nm = 0.0
+        let wL: number = 0.0, wLG = 0.0, wxG = 0.0, uxG = 0.0
         let edisp: number[] = Array(6)
         let edispG: number[] = Array(6).fill(0.0)
 
-        let EI = this.emodul * this.Iy
-        let EA = this.emodul * this.area
 
         const eta = this.eta
         const sl = this.sl
@@ -909,7 +904,6 @@ export class CKoppelfeder extends CElement {
 
             wL = this.wL
             wLG = this.wL + this.edisp0[1]
-            Nm = (this.NL + this.NR) / 2
 
             for (let ieload = 0; ieload < neloads; ieload++) {
 
@@ -957,8 +951,6 @@ export class CKoppelfeder extends CElement {
 
             if (THIIO_flag === 1) {
 
-                dwx = wxG - wLG
-                dwxG = wxG - wLG
 
                 for (let i = 0; i < nstabvorverfomungen; i++) {
                     if (stabvorverformung[i].element === this.ielem) {
@@ -981,7 +973,6 @@ export class CKoppelfeder extends CElement {
                 wx = this.edispL[3 * iteil + 1]
                 phix = this.edispL[3 * iteil + 2]
 
-                disp = Math.sqrt(ux * ux + wx * wx) * 1000.0      // in mm
 
                 console.log("°°° Mx", Mx, Vx, Nx)
                 this.M_[iLastf][iteil] = Mx
@@ -1002,7 +993,6 @@ export class CKoppelfeder extends CElement {
                 wx = this.edispL[3 * iteil + 1]
                 phix = this.edispL[3 * iteil + 2]
 
-                disp = Math.sqrt(ux * ux + wx * wx) * 1000.0
 
                 this.M_komb[iLastf][iteil] = Mx
                 this.V_komb[iLastf][iteil] = Vx

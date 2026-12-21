@@ -35,13 +35,6 @@ import {
 import { buttons_control } from './cad_modus';
 
 
-const style_pfeil_knotenlast = {
-    a: 50,
-    b: 25,
-    h: 16,
-    linewidth: 7,
-    color: '#ba0000'
-}
 
 
 export const style_pfeil_moment = {
@@ -603,7 +596,6 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
     let plength = slmax / 50 /*35 slmax / 20.*/, delta = 12 //slmax / 200.0
     let xpix: number, zpix: number
     let wert: number
-    let nLoop = 0
 
     let xtr = Array(4), ztr = Array(4)
     let x = 0, z = 0, x0 = 0, z0 = 0, x1 = 0, z1 = 0
@@ -1130,9 +1122,8 @@ function draw_FWstab_gelenke(obj: TCAD_Stab, tr: CTrans) {
     //----------------------------------------------------------------------------------------------------
 
     let x1: number, x2: number, z1: number, z2: number, dx: number, dz: number, si: number, co: number
-    let xp1: number, zp1: number, xp2: number, zp2: number, dist: number, aa: number, distL: number, distR: number
-    let radius = 8 / devicePixelRatio, a = 10 / devicePixelRatio, l_n = 20 / devicePixelRatio
-
+    let distL: number, distR: number
+    let radius = 8 / devicePixelRatio, a = 10 / devicePixelRatio
     let group = new Two.Group();
 
     let aL = 0.0

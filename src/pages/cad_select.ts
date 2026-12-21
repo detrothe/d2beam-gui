@@ -959,7 +959,6 @@ function update_multi_selected_knotenlast() {
         const el = shadow.getElementById("id_dialog_knotenlast") as drDialogKnotenlast;
 
 
-        let lf = el.get_lastfall()
 
         let nur_lastfall = el.get_nur_lastfall();
 
