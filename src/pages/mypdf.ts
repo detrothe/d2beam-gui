@@ -14,7 +14,6 @@ import { msg } from '@lit/localize';
 import { hat_lastmassen, lastmassen_zeilen, summe_lastmassen } from './lastmassen';
 import { hat_lastfall_kategorien, kategorie, lastfall_kategorie, lastfall_masse, lastfall_phi, lastfall_psi } from './lastfall_kategorien';
 import { jsPDF, jsPDFAPI } from "jspdf";
-//import autoTable from "jspdf-autotable";
 import { Canvg } from "canvg";
 
 
@@ -128,7 +127,6 @@ class pdf_table {
         }
       }
     }
-    //console.log("texWidth", texWid)
     return texWid;
   }
 
@@ -147,7 +145,6 @@ function htmlText(text: string, x: number, y: number) {
   //--------------------------------------------------------------------------------------------
 
   const html = htmlToPdfmake(text) as any;
-  //console.log("html", text, "|" + html.text + "|", html.length)
 
   const fs = doc.getFontSize();
 
@@ -160,7 +157,6 @@ function htmlText(text: string, x: number, y: number) {
   }
 
   for (let i = 0; i < html.length; i++) {
-    //console.log("i,nodeName", i, html[i].text, html[i].nodeName)
     if (typeof html[i].nodeName === "undefined") {
       // einfacher Text
       doc.text(html[i].text, xx, yy);
@@ -271,11 +267,6 @@ export async function my_jspdf() {
   doc.setFontSize(fs);
   let yy = 20;
 
-  //doc.line(links, 1, 200, 1, "S");
-  //doc.line(links, 295, 200, 295, "S");
-
-  //const txtarea = document.createElement("textarea");
-  //txtarea.value = "Bauvorhaben <b>In den Statikwiesen 1A</b>";
   const elHaupt = document.getElementById('id_haupt');
   let shadow = elHaupt?.shadowRoot;
   if (shadow) {
@@ -607,19 +598,15 @@ export async function my_jspdf() {
       yy = neueZeile(yy, fs, 2);
 
       if (System === 0) {
-        //texWid = doc.getTextWidth("Gelenke");
-        //let xx = links + 70 + 30 - texWid / 2
         let el_table = new pdf_table(doc, links, [75, 60, 18, 18]);
         el_table.htmlText("", 0, "center", yy);
         el_table.htmlText(msg('Gelenke'), 1, "center", yy);
-        //doc.text("Gelenke", links + 70 + 30 - texWid / 2, yy);
         el_table.htmlText("k<sub>0</sub>", 2, "center", yy);
         el_table.htmlText("k<sub>1</sub>", 3, "center", yy);
         yy = neueZeile(yy, fs, 1);
       }
 
       let el_table = new pdf_table(doc, links, [10, 35, 15, 15, 10, 10, 10, 10, 10, 10, 18, 18]);
-      //console.log("el_table", el_table);
 
       el_table.htmlText("No", 0, "left", yy);
       el_table.htmlText(msg('Querschnitt'), 1, "center", yy);
@@ -767,7 +754,6 @@ export async function my_jspdf() {
       yy = testSeite(yy, fs, 1, 5);
       doc.setFont("freesans_bold");
       doc.text(msg('Knotenmassen'), links, yy);
-      //yy = neueZeile(yy, fs, 1)
 
       doc.setFontSize(fs);
       doc.setFont("freesans_bold");
@@ -975,7 +961,6 @@ export async function my_jspdf() {
 
         for (let i = 0; i < neinzellasten; i++) {
           let index = i + nstreckenlasten + nelem_Balken
-          //console.log("  PDF ", index, nstreckenlasten, eload[index])
 
           el_table_nodes.htmlText(String(+i + 1), 0, "center", yy);
           el_table_nodes.htmlText(el_name(eload[index].element), 1, "center", yy);
@@ -1106,7 +1091,6 @@ export async function my_jspdf() {
         for (let i = 0; i < nlastfaelle; i++) {
           if (lastfall_bezeichnung[i].length > 0) nBezeichnungen++;
         }
-        //console.log("Anzahl Lastfall-Bezeichnugen", nBezeichnungen);
 
         if (hat_lastfall_kategorien()) {
           // mit Kategorie, ψ, Masse und φ (Stufe 7)
@@ -1151,7 +1135,6 @@ export async function my_jspdf() {
           yy = neueZeile(yy, fs, 2);
 
           let el_table = new pdf_table(doc, links, [10, 150]);
-          //console.log("el_table", el_table);
 
           el_table.htmlText(msg('Lf'), 0, "center", yy);
           el_table.htmlText(msg('Bezeichnung'), 1, "left", yy);
@@ -1185,7 +1168,6 @@ export async function my_jspdf() {
         console.log("spaltenArray", spaltenArray);
 
         let el_table = new pdf_table(doc, links, spaltenArray);
-        //console.log("el_table", el_table)
 
         el_table.htmlText("No", 0, "center", yy);
         el_table.htmlText(msg('Erläuterung'), 1, "left", yy);
@@ -1199,7 +1181,6 @@ export async function my_jspdf() {
           el_table.htmlText(komb_name(i), 0, "center", yy);
           el_table.htmlText(kombiTabelle_txt[i], 1, "left", yy);
           for (let j = 0; j < nlastfaelle; j++) {
-            //console.log("kombitabelle", i, j, kombiTabelle[i][j]);
             el_table.htmlText(myFormat((kombiTabelle_eingabe[i] ?? kombiTabelle[i])[j], 1, 2), j + 2, "center", yy);
           }
           yy = neueZeile(yy, fs, 1);
@@ -1211,7 +1192,6 @@ export async function my_jspdf() {
     //    --------------------------------------  E R G E B N I S S E  --------------------------------
 
     doc.line(links, yy, 200, yy, "S");
-    //  yy = neueZeile(yy, fs1, 2)
     yy = testSeite(yy, fs1, 2, 13);
 
     doc.setFontSize(fs1);
@@ -1222,7 +1202,6 @@ export async function my_jspdf() {
     doc.setFontSize(fs);
     doc.setFont("freesans_normal");
 
-    //yy = neueZeile(yy, fs, 2)
     yy = neueZeile(yy, fs1, 1);
 
     if (stadyn !== 1) {
@@ -1255,7 +1234,6 @@ export async function my_jspdf() {
 
         doc.line(links, yy, 200, yy, "S");
 
-        //yy = neueZeile(yy, fs, 1)
         yy = testSeite(yy, fs, 1, 8);
         doc.text(text, links, yy);
         yy = neueZeile(yy, fs, 1);
@@ -1279,7 +1257,6 @@ export async function my_jspdf() {
           yy = testSeite(yy, fs, 1, 5);
           doc.setFont("freesans_bold");
           doc.text(msg('Knotenverformungen'), links, yy);
-          //yy = neueZeile(yy, fs, 1)
 
           doc.setFontSize(fs);
           doc.setFont("freesans_bold");
@@ -1305,11 +1282,9 @@ export async function my_jspdf() {
 
         //   Lagerkräfte
         {
-          //yy = neueZeile(yy, fs, 1)
           yy = testSeite(yy, fs, 1, 5);
           doc.setFont("freesans_bold");
           doc.text(msg('Lagerreaktionen'), links, yy);
-          //yy = neueZeile(yy, fs, 1)
 
           doc.setFontSize(fs);
           doc.setFont("freesans_bold");
@@ -1478,7 +1453,6 @@ export async function my_jspdf() {
 
           doc.line(links, yy, 200, yy, "S");
 
-          //yy = neueZeile(yy, fs, 1)
           yy = testSeite(yy, fs, 1, 8);
           doc.text(text, links, yy);
           yy = neueZeile(yy, fs, 1);
@@ -1488,7 +1462,6 @@ export async function my_jspdf() {
             yy = testSeite(yy, fs, 1, 5);
             doc.setFont("freesans_bold");
             doc.text(msg('Knotenverformungen'), links, yy);
-            //yy = neueZeile(yy, fs, 1)
 
             doc.setFontSize(fs);
             doc.setFont("freesans_bold");
@@ -1514,11 +1487,9 @@ export async function my_jspdf() {
 
           //   Lagerkräfte
           {
-            //yy = neueZeile(yy, fs, 1)
             yy = testSeite(yy, fs, 1, 5);
             doc.setFont("freesans_bold");
             doc.text(msg('Lagerreaktionen'), links, yy);
-            //yy = neueZeile(yy, fs, 1)
 
             doc.setFontSize(fs);
             doc.setFont("freesans_bold");
@@ -1722,7 +1693,6 @@ export async function my_jspdf() {
           yy = testSeite(yy, fs, 1, 5);
           doc.setFont("freesans_bold");
           doc.text(msg('Eigenform') + " " + (+ieigv + 1), links, yy);
-          //yy = neueZeile(yy, fs, 1)
 
           doc.setFontSize(fs);
           doc.setFont("freesans_bold");
@@ -1763,11 +1733,9 @@ export async function my_jspdf() {
       svg = svg.substring(0, svg.indexOf("</svg>")) + "</svg>";
       // @ts-ignore
       svg = svg.replaceAll("  ", "");
-      // console.log("svg", svg);
 
       var canvas = document.createElement("canvas");
       var context = canvas.getContext("2d");
-      //console.log("canvas", canvas.width, canvas.height);
 
       if (context != null) {
         context.clearRect(0, 0, canvas.width, canvas.height);
@@ -1784,11 +1752,6 @@ export async function my_jspdf() {
         }
         doc.text(msg('System'), links, yy)
 
-        // if (svg_pdf_ratio > 1.0) {
-        //   doc.addImage(imgData, "PNG", 5, yy, 200, 200 / svg_pdf_ratio);
-        // } else {
-        //   doc.addImage(imgData, "PNG", 5, yy, 200 * svg_pdf_ratio, 200);
-        // }
         doc.addImage(imgData, "PNG", 5, yy, 200, 200, undefined, "FAST");   // FAST = komprimiert (sonst einige MB)
 
         letzteSeite();
@@ -1809,7 +1772,6 @@ export async function my_jspdf() {
       // filename = window.prompt(
       //   "Name der Datei mit Extension, z.B. d2beam.pdf\nDie Datei wird im Default Download Ordner gespeichert",
       //   "d2beam.pdf"
-      // );
 
       try {
         // @ts-ignore
@@ -1821,12 +1783,10 @@ export async function my_jspdf() {
             accept: { "application/pdf": [".pdf"] }
           }]
         });
-        //console.log("fileHandle PDF", fileHandle)
         lastFileHandlePDF = fileHandle
         currentFilenamePDF = fileHandle.name
 
         const fileStream = await fileHandle.createWritable();
-        //console.log("fileStream=",fileStream);
 
         let blobPDF = new Blob([doc.output('blob')], { type: 'application/pdf' });
 
@@ -1848,9 +1808,6 @@ export async function my_jspdf() {
       alert(error.message);
     }
 
-    //   document.getElementById("id_pdf_info").innerText = "pdf-file saved in your Download folder";
-
-    // }
   }
 }
 
@@ -2204,7 +2161,6 @@ function pdf_sg_tabelle(ielem: number, lf_index: number, str_Vz: string, theorie
   } else {
     el_table.htmlText("x [m]", 0, "center", yy);
     el_table.htmlText("N [kN]", 1, "center", yy);
-    // el_table.htmlText(str_Vz + " [kN]", 2, "center", yy);
     el_table.htmlText("u<sub>xL</sub> [mm]", 2, "center", yy);
     el_table.htmlText("w<sub>zL</sub> [mm]", 3, "center", yy);
 

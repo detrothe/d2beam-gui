@@ -53,9 +53,6 @@ export class TFArray2D {
 
     zero() {
         this.marray.fill(0.0)
-        //for (let i = 0; i < this.length; i++) {
-        //    this.marray[i] = 0.0;
-        //}
     }
 }
 
@@ -103,9 +100,6 @@ export class TFVector {
 
     zero() {
         this.marray.fill(0.0)
-        //for (let i = 0; i < this.length; i++) {
-        //    this.marray[i] = 0.0;
-        //}
     }
 }
 
@@ -204,7 +198,6 @@ export class TFArray3D_0 {
         this.maxCol = nCol - 1;
         this.minTab = 0;
         this.maxTab = nTab - 1;
-        //this.konstante = -this.minCol * this.nrow - this.minRow - this.nrow * this.ncol * this.minTab;
         this.rowcol = this.nrow * this.ncol
         this.length = this.nrow * this.ncol * this.ntab;
         this.marray = Array(this.length);

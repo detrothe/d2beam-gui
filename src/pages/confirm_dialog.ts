@@ -41,7 +41,6 @@ export class ConfirmDialog {
             }, { once: true });
 
             this.dialog.showModal();
-            //this.trueButton.focus();
 
             this.trueButton.addEventListener("click", () => {
                 if (beiJa) {
@@ -95,16 +94,8 @@ export class ConfirmDialog {
 
     _destroy() {
         this.dialog.close('ok');
-        //console.log("dialog",this.parent)
-        // while (this.dialog.hasChildNodes()) {  // alte Optionen entfernen
-        //     console.log("removing",this.dialog?.lastChild)
-        //     // @ts-ignore
-        //     this.dialog.removeChild(this.dialog?.lastChild);
-        // }
 
         this.parent.removeChild(this.dialog);
-        //console.log("_destroy this", this)
-        //delete this;
     }
 }
 
@@ -145,7 +136,6 @@ export class AlertDialog {
             }, { once: true });
 
             this.dialog.showModal();
-            //this.trueButton.focus();
 
             this.trueButton.addEventListener("click", () => this.dialog.close('true'));
 
@@ -157,7 +147,6 @@ export class AlertDialog {
         this.dialog.classList.add("confirm-dialog");
 
         const question = document.createElement("div");
-        // question.textContent = this.questionText;
         question.innerHTML = this.questionText;
         question.classList.add("confirm-dialog-question");
         this.dialog.appendChild(question);
@@ -182,16 +171,8 @@ export class AlertDialog {
 
     _destroy() {
         this.dialog.close('ok');
-        //console.log("dialog",this.parent)
-        // while (this.dialog.hasChildNodes()) {  // alte Optionen entfernen
-        //     console.log("removing",this.dialog?.lastChild)
-        //     // @ts-ignore
-        //     this.dialog.removeChild(this.dialog?.lastChild);
-        // }
 
         this.parent.removeChild(this.dialog);
-        //console.log("_destroy this", this)
-        //delete this;
     }
 }
 
@@ -204,8 +185,6 @@ export async function alertdialog(trueButton_text: string, question_text: string
         question_Text: question_text,
     });
     return await dialogAlert.confirm();
-
-    // return 1;
 
 }
 
@@ -220,7 +199,5 @@ export async function confirmdialog(trueButton_text: string, falseButton_text: s
         question_Text: question_text,
     });
     return await dialogConfirm.confirm(beiJa);
-
-    // return 1;
 
 }

@@ -16,8 +16,6 @@ import { TBeton, Zementklasse, festigkeitsklassen, h0_rechteck } from '../pages/
 import { bau_modus } from '../pages/kombination_nl';
 import { draw_querschnitt, export_svg, grafik_rechteck, grafik_TQ } from '../pages/querschnitt_grafik';
 
-// import { alertdialog } from '../pages/rechnen';
-
 // Profilename, E-Modul, A, Iy, Iz, Wichte, h, b, kappa_Vz, kappa_Vy
 
 const PROFIL = Array(
@@ -202,7 +200,6 @@ export class drRechteckQuerSchnitt extends LitElement {
    @property({ type: String }) title = 'D2Beam RechteckQuerschnitt';
    @property({ type: String }) EA = 'EA =';
    @state() EI = 'EI =';
-   // @state({ type: String }) EI = 'EI =';
 
    static get styles() {
       return css`
@@ -404,7 +401,6 @@ export class drRechteckQuerSchnitt extends LitElement {
       const shadow = this.shadowRoot;
       if (shadow) {
          let sel = shadow?.getElementById('id_profil_select') as HTMLSelectElement;
-         //console.log("sel:", sel);
          for (let i = 0; i < PROFIL.length; i++) {
             let option = document.createElement('option') as HTMLOptionElement;
 
@@ -415,8 +411,6 @@ export class drRechteckQuerSchnitt extends LitElement {
             this.name_changed = false;
          }
 
-         //  let el = shadow?.getElementById('traeg_y') as HTMLInputElement;
-         //  el.addEventListener("input",this._update_Iy);
       }
    }
 
@@ -800,54 +794,7 @@ export class drRechteckQuerSchnitt extends LitElement {
       if (shadow) (shadow.getElementById('dialog_rechteck') as HTMLDialogElement).close('cancel');
    }
 
-   // _rechteck() {
-   //    console.log('rechteck');
-   //    const shadow = this.shadowRoot;
-   //    if (shadow) {
-   //       (shadow?.getElementById('traeg_y') as HTMLInputElement).disabled = true;
-   //       (shadow?.getElementById('id_row_traeg_y') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('id_row_area') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('area') as HTMLInputElement).disabled = true;
-   //       (shadow?.getElementById('width') as HTMLInputElement).disabled = false;
-   //       (shadow?.getElementById('id_row_width') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('id_row_zso') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('zso') as HTMLInputElement).disabled = true;
-   //    }
-   // }
-
-   // _werte() {
-   //    console.log('werte');
-   //    const shadow = this.shadowRoot;
-   //    if (shadow) {
-   //       (shadow?.getElementById('width') as HTMLInputElement).disabled = true;
-   //       (shadow?.getElementById('traeg_y') as HTMLInputElement).disabled = false;
-   //       (shadow?.getElementById('id_row_width') as HTMLSpanElement).style.visibility = 'hidden';
-   //       (shadow?.getElementById('id_row_traeg_y') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('id_row_area') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('area') as HTMLInputElement).disabled = false;
-   //       (shadow?.getElementById('id_row_zso') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('zso') as HTMLInputElement).disabled = false;
-   //    }
-   // }
-
-   // _profil() {
-   //    console.log('profil');
-   //    const shadow = this.shadowRoot;
-   //    if (shadow) {
-   //       let dialog = shadow?.getElementById('dialog_profil') as HTMLDialogElement;
-   //       dialog.showModal();
-
    //       //(shadow?.getElementById('dialog_profil') as HTMLDialogElement).hidden=false;
-   //       (shadow?.getElementById('width') as HTMLInputElement).disabled = true;
-   //       (shadow?.getElementById('traeg_y') as HTMLInputElement).disabled = false;
-   //       (shadow?.getElementById('id_row_width') as HTMLSpanElement).style.visibility = 'hidden';
-   //       (shadow?.getElementById('id_row_traeg_y') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('id_row_area') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('area') as HTMLInputElement).disabled = false;
-   //       (shadow?.getElementById('id_row_zso') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('zso') as HTMLInputElement).disabled = false;
-   //    }
-   // }
 
    async _dialog_profil_ok() {
       console.log('_dialog_profil_ok');
@@ -863,7 +810,6 @@ export class drRechteckQuerSchnitt extends LitElement {
          if (uebernehmen) {
             console.log('uebernehmen', check_if_name_exists(wahl));
             if (check_if_name_exists(wahl)) {
-               //window.alert("Name für Querschnitt schon vergeben");
                const dialogAlert = new AlertDialog({
                   trueButton_Text: msg('ok'),
                   question_Text: msg('Name für Querschnitt schon vergeben'),
@@ -920,24 +866,7 @@ export class drRechteckQuerSchnitt extends LitElement {
    //                       T-Querschnitt
    //                       T-Querschnitt
 
-   // _TQ() {
-   //    //console.log('TQ');
-   //    const shadow = this.shadowRoot;
-   //    if (shadow) {
-   //       let dialog = shadow?.getElementById('dialog_TQ') as HTMLDialogElement;
-   //       dialog.showModal();
-
    //       //(shadow?.getElementById('dialog_TQ') as HTMLDialogElement).hidden=false;
-   //       (shadow?.getElementById('width') as HTMLInputElement).disabled = true;
-   //       (shadow?.getElementById('traeg_y') as HTMLInputElement).disabled = false;
-   //       (shadow?.getElementById('id_row_width') as HTMLSpanElement).style.visibility = 'hidden';
-   //       (shadow?.getElementById('id_row_traeg_y') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('id_row_area') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('area') as HTMLInputElement).disabled = false;
-   //       (shadow?.getElementById('id_row_zso') as HTMLSpanElement).style.visibility = 'visible';
-   //       (shadow?.getElementById('zso') as HTMLInputElement).disabled = false;
-   //    }
-   // }
 
    //----------------------------------------------------------------------------------------------
    /** Eingabewerte des T-Querschnitts, null wenn nicht alle Werte > 0 eingegeben sind */
@@ -1093,7 +1022,6 @@ export class drRechteckQuerSchnitt extends LitElement {
             // Rechteck
             let h = Number((shadow?.getElementById('height') as HTMLInputElement).value.replace(/,/g, '.'));
             let b = Number((shadow?.getElementById('width') as HTMLInputElement).value.replace(/,/g, '.'));
-            //console.log('Es handelt sich um einen Rechteckquerschnitt', h, b);
             (shadow?.getElementById('area') as HTMLInputElement).value = myFormat_en(b * h, 1, 4);
             let Iy = (b * h * h * h) / 12;
             if (Iy < 1) (shadow?.getElementById('traeg_y') as HTMLInputElement).value = String(Iy);
@@ -1134,7 +1062,6 @@ export class drRechteckQuerSchnitt extends LitElement {
 
 
    _update_EA_EI() {
-      //console.log("_update_EA_EI")
       const shadow = this.shadowRoot;
       if (shadow) {
          let E = Number((shadow?.getElementById('emodul') as HTMLInputElement).value.replace(/,/g, '.')) * 1000.0;
@@ -1146,27 +1073,12 @@ export class drRechteckQuerSchnitt extends LitElement {
       }
    }
 
-   // _update_Iy(e: any) {
-   //    console.log("e.target.value", e.target!.value)
-   //    let Iy = Number(e.target!.value.replace(/,/g, '.')) / 100000000.0;
-   //    const shadow = this.shadowRoot;
-   //    if (shadow) {
-   //       let E = Number((shadow?.getElementById('emodul') as HTMLInputElement).value.replace(/,/g, '.')) * 1000.0;
-   //       let A = Number((shadow?.getElementById('area') as HTMLInputElement).value.replace(/,/g, '.')) / 10000.0;
-   //       // let Iy = Number((shadow?.getElementById('traeg_y') as HTMLInputElement).value.replace(/,/g, '.')) / 100000000.0;
-   //       this.EA = 'EA = ' + myFormat(E * A, 0, 1) + ' kN'
-   //       this.EI = 'EI = ' + myFormat(E * Iy, 0, 1) + ' kNm²'
-   //    }
-
-   // }
-
    private _applyMode(mode: number) {
 
       const root = this.shadowRoot;
       if (!root) return;
       const inp = (id: string) => root.getElementById(id) as HTMLInputElement;
 
-      //const rechteck = mode === 1;
       let rechteck: boolean;
 
       if (mode === 1) {

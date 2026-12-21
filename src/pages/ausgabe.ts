@@ -1,7 +1,6 @@
 import { komb_name, komb_titel } from './kombination_nl';
 import { el_name } from './elementnamen';
 import { msg, str } from '@lit/localize';
-//import { app } from "./haupt"
 import { myFormat } from './utility'
 
 import { zv_ausgang_intern } from "./zeitverlauf";
@@ -419,8 +418,6 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
 
     // Knotenvorverformung
 
-    //console.log("BBBBBBBBBBBBBBBBBBBB  nNodeDisps",nNodeDisps)
-
     if (nNodeDisps > 0) {
 
         tag = document.createElement("p"); // <p></p>
@@ -814,15 +811,6 @@ export function ausgabe(iLastfall: number, newDiv: HTMLDivElement) {
                     th6.setAttribute("class", "table_cell_center");
                     row.appendChild(th6);
                 }
-
-                // if (THIIO_flag === 1) {
-                //     // @ts-ignore
-                //     const th7 = table.tHead.appendChild(document.createElement("th"));
-                //     th7.innerHTML = "&epsilon;";
-                //     th7.title = "Stabkennzahl epsilon"
-                //     th7.setAttribute("class", "table_cell_center");
-                //     row.appendChild(th7);
-                // }
 
                 const nelTeilungen = el[ielem].nTeilungen
                 let sg_M: number[] = new Array(nelTeilungen)
@@ -1553,15 +1541,6 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
                         row.appendChild(th7);
                     }
                 }
-
-                // if (THIIO_flag === 1) {
-                //     // @ts-ignore
-                //     const th7 = table.tHead.appendChild(document.createElement("th"));
-                //     th7.innerHTML = "&epsilon;";
-                //     th7.title = "Stabkennzahl epsilon"
-                //     th7.setAttribute("class", "table_cell_center_kombi");
-                //     row.appendChild(th7);
-                // }
 
                 spalte_extremwert(table, row, "table_cell_center_kombi")
 

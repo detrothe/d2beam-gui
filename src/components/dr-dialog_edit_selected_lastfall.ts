@@ -9,8 +9,6 @@ import { SlCheckbox, SlRadioGroup, SlSelect } from '@shoelace-style/shoelace';
 export class drDialogEdit_selected_lastfall extends LitElement {
    @property({ type: String }) title = 'lastfall ändern';
 
-   /* @property({ type: Number }) xValue = 0; */
-
    static get styles() {
       return css`
          input,

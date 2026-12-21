@@ -300,14 +300,12 @@ export class drDialogEinstellungen extends LitElement {
 
    getRaster_dx() {
       const shadow = this.shadowRoot;
-      //console.log("id_dx", (shadow?.getElementById("id_dx") as HTMLInputElement).value);
       let wert = Math.abs(+(shadow?.getElementById('id_dx') as HTMLInputElement).value.replace(/,/g, '.'));
       return wert;
    }
 
    getRaster_dz() {
       const shadow = this.shadowRoot;
-      //console.log("id_dz", (shadow?.getElementById("id_dz") as HTMLInputElement).value);
       let wert = Math.abs(+(shadow?.getElementById('id_dz') as HTMLInputElement).value.replace(/,/g, '.'));
       return wert;
    }
@@ -431,9 +429,6 @@ export class drDialogEinstellungen extends LitElement {
    set_NO_touch_support(value: boolean) {
       let el = this.shadowRoot?.getElementById('id_NO_touch_support') as SlCheckbox;
       el.checked = value;
-      // const shadow = this.shadowRoot;
-      // let wert = (shadow?.getElementById("id_NO_touch_support") as SlCheckbox).checked;
-      // return wert;
    }
 
    set_show_units(value: boolean) {

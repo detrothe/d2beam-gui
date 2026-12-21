@@ -114,7 +114,6 @@ function dialog_knotenverformung_closed(this: any, e: any) {
         const returnValue = this.returnValue;
 
         if (returnValue === "ok") {
-            //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
             console.log("sieht gut aus");
             if (mode_knotenverformung_aendern) update_knotenverformung();
             else if (multi_selected_aktiv('knotenverformung')) multi_selected_uebernehmen('knotenverformung');
@@ -122,7 +121,6 @@ function dialog_knotenverformung_closed(this: any, e: any) {
             // Abbruch
             (ele?.shadowRoot?.getElementById("dialog_knotenverformung") as HTMLDialogElement).removeEventListener("close", dialog_knotenverformung_closed);
 
-            // knoten_eingabe_beenden();
             buttons_control.reset()
         }
     }
@@ -196,7 +194,6 @@ export function draw_knotenverformung(tr: CTrans, obj: TCAD_Knotenverformung, fa
     let xtr = Array(4), ztr = Array(4)
     let x = 0, z = 0, x0 = 0, z0 = 0, x1 = 0, z1 = 0
 
-    //plength = tr.World0(2 * plength / devicePixelRatio)
     delta = tr.World0(delta / devicePixelRatio)
 
     let pLength_My = 0.8 * tr.World0(70 / devicePixelRatio)
@@ -227,7 +224,6 @@ export function draw_knotenverformung(tr: CTrans, obj: TCAD_Knotenverformung, fa
     }
 
     if (nodeDisp.dispx0.length > 0 && nodeDisp.lf - 1 === lf_show) {
-        //console.log("Knotenlast zu zeichnen am Knoten ", +inode + 1)
         if (timer.element_selected) {
             x = obj.posX_dispx0
             z = obj.posZ_dispx0
@@ -251,8 +247,6 @@ export function draw_knotenverformung(tr: CTrans, obj: TCAD_Knotenverformung, fa
             grp.add(gr)
         }
 
-        // xpix = tr.xPix(x + delta)  //  + plength/2
-        // zpix = tr.zPix(z) + 9
         xpix = tr.xPix((x0 + x1) / 2) + txt_abstand * si
         zpix = tr.zPix((z0 + z1) / 2) + txt_abstand * co
         let str = myFormat(Math.abs(wert), 1, 2) + 'mm'
@@ -287,7 +281,6 @@ export function draw_knotenverformung(tr: CTrans, obj: TCAD_Knotenverformung, fa
     }
 
     if (nodeDisp.dispz0.length > 0 && nodeDisp.lf - 1 === lf_show) {
-        //console.log("Knotenlast zu zeichnen am Knoten ", +inode + 1)
         if (timer.element_selected) {
             x = obj.posX_dispz0
             z = obj.posZ_dispz0
@@ -312,8 +305,6 @@ export function draw_knotenverformung(tr: CTrans, obj: TCAD_Knotenverformung, fa
             grp.add(gr)
         }
 
-        // xpix = tr.xPix(x) + 5
-        // zpix = tr.zPix(z - delta - plength) + 5
         xpix = tr.xPix((x0 + x1) / 2) - txt_abstand * co
         zpix = tr.zPix((z0 + z1) / 2) + txt_abstand * si
         let str = myFormat(Math.abs(wert), 1, 2) + 'mm'
@@ -361,7 +352,6 @@ export function draw_knotenverformung(tr: CTrans, obj: TCAD_Knotenverformung, fa
         wert = Number(nodeDisp.phi0.replace(/,/g, ".")) * fact
         let vorzeichen = Math.sign(wert)
         let radius = tr.Pix0(slmax / 90 * devicePixelRatio)    //style_pfeil_moment.radius;
-        //console.log("Moment radius", radius)
         if (wert > 0.0) {
             let gr = draw_moment_arrow(tr, x, z, 1.0, radius, timer.element_selected, style_pfeil_moment)
             grp.add(gr)
@@ -374,7 +364,6 @@ export function draw_knotenverformung(tr: CTrans, obj: TCAD_Knotenverformung, fa
             zpix = tr.zPix(z - Math.cos(Math.PI / 5) * slmax / 90) + 20 * vorzeichen / devicePixelRatio //+ (vorzeichen * radius + 15 * vorzeichen) / devicePixelRatio
         }
 
-        //zpix = tr.zPix(z + vorzeichen * slmax / 50) + 15 * vorzeichen / devicePixelRatio
         let str = myFormat(Math.abs(wert), 1, 2) + 'mrad'  //unit_moment
         if (max_Lastfall > 1) str = iLastfall + '|' + str
         const txt = new Two.Text(str, xpix, zpix, style_txt_knotenlast)

@@ -5,7 +5,6 @@ import { set_user_language } from './pages/globals';
 import { allLocales } from './generated/locale-codes.js';
 
 
-// import './styles/global.css';
 import './styles/contextMenu.css';
 
 import { starte_versionspruefung } from './pages/sw_update';
@@ -37,7 +36,6 @@ window.addEventListener('lit-localize-status', (event) => {
         set_user_language(event.detail.readyLocale);
         update_button_language();
         update_select_texts();
-        // check_for_new_version();
     } else if (event.detail.status === 'error') {
         console.error(
             `******************* Error loading locale ${event.detail.errorLocale}: ` +
@@ -65,10 +63,8 @@ console.log(msg("isAndroid ="), isAndroid, navigator.userAgent.toLowerCase().ind
 
 console.log("userAgent", navigator.userAgent);
 console.log('navigator ', navigator)
-//write('navigator: ' + navigator.maxTouchPoints + ' | ' + navigator.platform + ' | ' + navigator.userAgent)
 
 console.log("allLocales", allLocales);
-//console.log("getLocale",getLocale());
 
 function getBrowserName(userAgent: string) {
     // The order matters here, and this may report false positives for unlisted browsers.
@@ -167,41 +163,12 @@ if (isAndroid) {
         }
     });
 
-    //     window.addEventListener('beforeunload', function (event) {
-    //         //window.alert('beforeunload');
-    //         event.preventDefault();
-    //         // Google Chrome requires returnValue to be set.
-    //         event.returnValue = '';
     //         //write("beforeunload " + event)
 
     //         // if (dbPromise) {
     //         //     dbPromise.then(db => db.close());
     //         //     dbPromise = null;
     //         // }
-    //         window.localStorage.setItem('current_input', str_inputToJSON());
-
-    //     });
-
-    //     window.addEventListener('pageshow', (event) => {
-    //         if (event.persisted) {
-    //             write('This page was restored from the bfcache.');
-    //         } else {
-    //             write('This page was loaded normally.');
-    //             // openDB();
-    //             const input = window.localStorage.getItem('current_input');
-    //             write('PAGE SHOW  current input = ' + input)
-    //         }
-    //     });
-
-    //     window.addEventListener('pagehide', (event) => {
-    //         if (event.persisted) {
-    //             write('This page *might* be entering the bfcache.');
-    //             //window.alert('This page *might* be entering the bfcache.');
-    //         } else {
-    //             write('This page will unload normally and be discarded.');
-    //             //window.alert('This page will unload normally and be discarded.');
-    //         }
-    //     });
 
     //     // window.addEventListener('load', function () {
     //     //     write('Android load')
@@ -227,26 +194,19 @@ else if (yourOS === 'iOS') {
 
     window.addEventListener('load', () => {
         input = window.localStorage.getItem('current_input_D2BEAM_GUI');
-        //write('iOS, LOAD  current input = ' + input.length)
-        //console.log('LOAD  current input = ', input.length)
         if (input !== null && input.length > 0) {
             autoEingabeLesen();
         }
     });
 
     document.addEventListener('visibilitychange', function () {
-        //write(navigator.userAgent);
-        //write('Android visibilitychange = ' + document.visibilityState)
         // fires when user switches tabs, apps, goes to homescreen, etc.
         if (document.visibilityState === 'hidden') {
-            //write('visibility changed to hidden')
             window.localStorage.setItem('current_input_D2BEAM_GUI', str_inputToJSON());
         }
 
         // fires when app transitions from prerender, user returns to the app / tab.
         if (document.visibilityState === 'visible') {
-            //write('visibility changed to visible');
-            //init_cad(2);
         }
     });
 
@@ -262,16 +222,13 @@ else {
     // Damit man nicht versehentlich das Browserfenster löscht und Eingaben verliert
 
     window.addEventListener('beforeunload', function (_event) {
-        //event.preventDefault();
         // Google Chrome < 119 requires returnValue to be set.
-        //event.returnValue = true;
         console.log("else, beforeunload", navigator.userAgent)
 
 
         let output = str_inputToJSON();
         console.log("inputToJSON", output)
 
-        //downloadJsonString(output, 'debug.txt');
         window.localStorage.setItem('current_input_D2BEAM_GUI', output);
 
 
@@ -321,22 +278,9 @@ window.addEventListener('load', () => {
         init_cad(0);
         reset_gui();
         reset_controlpanel_grafik();
-        //rechnen(1)
     }
 
 }
-
-// function downloadJsonString(jsonString: string, filename: string): void {
-//     const blob = new Blob([jsonString], { type: "application/json" });
-//     const url = URL.createObjectURL(blob);
-
-//     const link = document.createElement("a");
-//     link.href = url;
-//     link.download = filename.endsWith(".json") ? filename : `${filename}.json`;
-//     link.click();
-
-//     URL.revokeObjectURL(url);
-// }
 
 function handleGlobalContextMenu(event: MouseEvent): void {
 

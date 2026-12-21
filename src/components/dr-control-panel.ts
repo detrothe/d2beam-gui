@@ -444,11 +444,8 @@ export class drControlPanel extends LitElement {
             }
         }
         elall = this.shadowRoot?.querySelectorAll('.zeile');
-        //let el = document.getElementsByClassName('.item1')
-        //console.log("selector", elall)
         if (elall) {
             for (let el of elall) {
-                //console.log(el);
                 if (this.show_main) {
                     (el as HTMLElement).style.display = 'none';
                 } else {
@@ -490,11 +487,8 @@ export class drControlPanel extends LitElement {
     _click_optionen() {
         console.log('_click_header()');
         let elall = this.shadowRoot?.querySelectorAll('.zeile_optionen');
-        //let el = document.getElementsByClassName('.item1')
-        //console.log("selector", elall)
         if (elall) {
             for (let el of elall) {
-                //console.log(el);
                 if (this.show_optionen) {
                     (el as HTMLElement).style.display = 'none';
                 } else {
@@ -509,11 +503,8 @@ export class drControlPanel extends LitElement {
     _click_dynamik() {
         console.log('_click_header()');
         let elall = this.shadowRoot?.querySelectorAll('.zeile_dynamik');
-        //let el = document.getElementsByClassName('.item1')
-        //console.log("selector", elall)
         if (elall) {
             for (let el of elall) {
-                //console.log(el);
                 // Zeilen nur für den Zeitverlauf (Klasse nur_zv) bei Eigenwerten und „statisch + Erdbeben“ nicht zeigen
                 const zeigen = !this.show_dynamik && (stadyn === 1 || !el.classList.contains('nur_zv'));
                 (el as HTMLElement).style.display = zeigen ? 'block' : 'none';
@@ -546,7 +537,6 @@ export class drControlPanel extends LitElement {
     _checkbox_normalkraft() {
         let el = this.shadowRoot?.getElementById('id_normalkraft') as SlCheckbox;
         console.log("Normalkraft el.checked", el.checked)
-        //if (el.checked) {
         if (draw_group) {
             draw_sg.N = false;
             window.dispatchEvent(new Event("draw_normalkraftlinien_grafik"));
@@ -555,13 +545,10 @@ export class drControlPanel extends LitElement {
             this._setController_V(false);
             this._setController_M(false);
             this._setController_S(false);
-            // controller_V.setValue(false);   // gui.controllers[4]
-            // controller_M.setValue(false);   //gui.controllers[5]
             draw_group = false;
             draw_sg.N = el.checked;
             window.dispatchEvent(new Event("draw_normalkraftlinien_grafik"));
         }
-        //}
     }
 
     _checkbox_querkraft() {
@@ -574,8 +561,6 @@ export class drControlPanel extends LitElement {
             this._setController_N(false);
             this._setController_M(false);
             this._setController_S(false);
-            // controller_N.setValue(false);  // gui.controllers[3]
-            // controller_M.setValue(false);  // gui.controllers[5]
             draw_group = false;
             draw_sg.Vz = el.checked;
             window.dispatchEvent(new Event("draw_querkraftlinien_grafik"));
@@ -592,8 +577,6 @@ export class drControlPanel extends LitElement {
             this._setController_N(false);
             this._setController_V(false);
             this._setController_S(false);
-            // controller_N.setValue(false);  //gui.controllers[3]
-            // controller_V.setValue(false);  //gui.controllers[4]
             draw_group = false;
             draw_sg.My = el.checked;
             window.dispatchEvent(new Event("draw_momentenlinien_grafik"));
@@ -765,9 +748,6 @@ export class drControlPanel extends LitElement {
         console.log("skalierung", el.value)
         scale_factor = el.value;
         window.dispatchEvent(new Event("scale_factor"));
-        // if (el) {
-        //     window.dispatchEvent(new Event("draw_gleichgewicht_SG_grafik"));
-        // }
     }
 
     _setController_N(_wert: Boolean) {
@@ -1034,8 +1014,6 @@ export function show_controller_THIIO(wert: boolean) {
             (shad).showController_thiio(wert);
         }
     }
-    // controller_schief.show(wert);
-    // controller_stabvorverformung.show(wert);
 
 }
 
@@ -1069,12 +1047,6 @@ export function show_controller_results(wert: boolean) {
         }
     }
 
-    // controller_N.show(wert);
-    // if (System === 0) {
-    //     controller_V.show(wert);
-    //     controller_M.show(wert);
-    // }
-    // controller_disp.show(wert);
 }
 
 
@@ -1091,8 +1063,6 @@ export function show_controller_truss(wert: boolean) {
         }
     }
 
-    // controller_V.show(wert);
-    // controller_M.show(wert);
 }
 
 
@@ -1108,7 +1078,6 @@ export function show_controller_bettung(wert: boolean) {
         }
     }
 
-    // controller_bettung.show(wert);
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -1136,7 +1105,6 @@ export function reset_gui() {
             (shad).resetControllers();
         }
     }
-    // gui.reset();
 }
 
 

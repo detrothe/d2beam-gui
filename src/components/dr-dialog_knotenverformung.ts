@@ -195,20 +195,17 @@ export class drDialogKnotenverformung extends LitElement {
 
   get_ux0(): string {
     const shadow = this.shadowRoot;
-    //console.log("id_px", (shadow?.getElementById("id_px") as HTMLInputElement).value);
     let wert = (shadow?.getElementById("id_ux0") as HTMLInputElement).value;
     return wert;
   }
 
   get_uz0(): string {
     const shadow = this.shadowRoot;
-    // console.log("id_pz", (shadow?.getElementById("id_pz") as HTMLInputElement).value);
     let wert = (shadow?.getElementById("id_uz0") as HTMLInputElement).value;
     return wert;
   }
   get_phi0(): string {
     const shadow = this.shadowRoot;
-    // console.log("id_my", (shadow?.getElementById("id_my") as HTMLInputElement).value);
     let wert = (shadow?.getElementById("id_phi0") as HTMLInputElement).value;
     return wert;
   }

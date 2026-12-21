@@ -36,9 +36,6 @@ export class TCAD_Element {
 
     elTyp: number = 0; // 0 = 2 Knoten, 1 = Fachwerkstab, 3 = 3 Knoten, 3 = 4 Knoten
 
-    // x1 = 0.0
-    // z1 = 0.0;
-
     index1 = -1;
 
     constructor(obj: any, index1: number, elTyp: number) {
@@ -230,7 +227,6 @@ export class TCAD_Stab extends TCAD_Element {
     add_streckenlast(lf: number, art: number, pa: number, pe: number, xa = 0.0, xb = -1.0): void {
         this.elast.push(new TCAD_Streckenlast(lf, art, pa, pe, xa, xb))
         berechnungErforderlich(true);   // Elementlasten gehen nicht über LinkedList.append
-        //this.nStreckenlasten++;
         console.log("add_streckenlast, lf,art= ", lf, art, pa, pe)
     }
 
@@ -238,7 +234,6 @@ export class TCAD_Stab extends TCAD_Element {
     add_einzellast(lf: number, x: number, P: number, M: number, Px = 0.0, alpha = 0.0, stabbezug = true): void {
         this.elast.push(new TCAD_Einzellast(lf, x, P, M, Px, alpha, stabbezug))
         berechnungErforderlich(true);   // Elementlasten gehen nicht über LinkedList.append
-        //this.nStreckenlasten++;
         console.log("add_einzellast, lf,art= ", lf, x, P, M)
     }
 
@@ -246,7 +241,6 @@ export class TCAD_Stab extends TCAD_Element {
     add_temperaturlast(lf: number, To: number, Tu: number): void {
         this.elast.push(new TCAD_Temperaturlast(lf, To, Tu))
         berechnungErforderlich(true);   // Elementlasten gehen nicht über LinkedList.append
-        //this.nStreckenlasten++;
         console.log("add_streckenlast, lf,art= ", lf, To, Tu)
     }
 
@@ -254,21 +248,18 @@ export class TCAD_Stab extends TCAD_Element {
     add_vorspannung(lf: number, sigmaV: number, spannglied = ''): void {
         this.elast.push(new TCAD_Vorspannung(lf, sigmaV, spannglied))
         berechnungErforderlich(true);   // Elementlasten gehen nicht über LinkedList.append
-        //this.nStreckenlasten++;
         console.log("add_vorspannung, lf,art= ", lf, sigmaV)
     }
     //―――――――――――――――――――――――――――――――――――――――――――――
     add_spannschloss(lf: number, ds: number): void {
         this.elast.push(new TCAD_Spannschloss(lf, ds))
         berechnungErforderlich(true);   // Elementlasten gehen nicht über LinkedList.append
-        //this.nStreckenlasten++;
         console.log("add_spannschloss, lf,art= ", lf, ds)
     }
     //―――――――――――――――――――――――――――――――――――――――――――――
     add_stabvorverformung(lf: number, w0a: number, w0m: number, w0e: number, eingabeart = 0): void {
         this.elast.push(new TCAD_Stabvorverformung(lf, w0a, w0m, w0e, eingabeart))
         berechnungErforderlich(true);   // Elementlasten gehen nicht über LinkedList.append
-        //this.nStreckenlasten++;
         console.log("add_stabvorverformung, lf,art= ", lf, w0a, w0m, w0e)
     }
 }
@@ -277,10 +268,6 @@ export class TCAD_Stab extends TCAD_Element {
 export class TCAD_Lager extends TCAD_Element {
     //―――――――――――――――――――――――――――――――――――――――――
 
-    // L_org = [0, 0, 0]                               // Lagerbedingung  bei Eingabe unverändert
-    // kx = 0.0
-    // kz = 0.0
-    // kphi = 0.0
     nel: number = 0
     node: TNode                          // Anzahl der Elemente, die an dem Knoten hängen
 
@@ -410,13 +397,11 @@ export class TCAD_ElLast {
 
     set_drawLast_xz(x: number[], z: number[]) {
         let area = testArea4(x, z);
-        //  console.log("alte area",testArea4(x, z))
         if (area > 0) {
             this.x[0] = x[1]; this.z[0] = z[1];
             this.x[1] = x[0]; this.z[1] = z[0];
             this.x[2] = x[3]; this.z[2] = z[3];
             this.x[3] = x[2]; this.z[3] = z[2];
-            // console.log("neue area",testArea4(this.x, this.z))
         } else {
             for (let i = 0; i < 4; i++) {
                 this.x[i] = x[i]
@@ -687,14 +672,4 @@ export class TCAD_Knotenverformung extends TCAD_Element {
 
 
 // //―――――――――――――――――――――――――――――――――――――――――――――
-// export class TCAD_Bemassung extends TCAD_Element {
 //     //―――――――――――――――――――――――――――――――――――――――――
-
-//      index2 = -1;
-
-//     constructor(obj: any, index1: number, index2: number, elTyp: number) {
-//         super(obj, index1, elTyp);
-//         this.className = 'TCAD_Bemassung'
-//         this.index2=index2;
-//     }
-// }

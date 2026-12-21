@@ -134,16 +134,3 @@ export async function saveFile(opts: SaveOptions): Promise<SaveResult> {
     downloadViaAnchor(blob, opts.filename);
     return { ok: true, method: 'download' };
 }
-
-// ---------- Beispiel ----------
-// button.addEventListener('click', async () => {
-//   const result = await saveFile({
-//     filename: 'daten.json',
-//     data: JSON.stringify(myData, null, 2),
-//     mimeType: 'application/json',
-//     description: 'JSON-Datei',
-//     preferShare: true,
-//   });
-//   if (!result.ok) return; // abgebrochen
-//   console.log('Gespeichert über:', result.method);
-// });

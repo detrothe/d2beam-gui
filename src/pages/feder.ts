@@ -42,9 +42,6 @@ export class CSpring extends CElement {
     aus_komb: boolean[][] = [[], [], []]
     F_komb: number[][] = [[], [], []]
     u_akt: number[] = [0.0, 0.0, 0.0]                       // Bauzustände: Knotenverschiebung beim Setzen des Lagers
-    //Fx()
-    //Fz()
-    //M_phi()
 
     //---------------------------------------------------------------------------------------------
     constructor(node: number, kx: number, kz: number, kphi: number) {
@@ -68,9 +65,6 @@ export class CSpring extends CElement {
 
         console.log("initialisiere Feder")
         this.ielem = ielem
-
-        // this.isActive = element[ielem].isActive
-        // if ( !this.isActive ) return;
 
         this.estm = Array.from(Array(3), () => new Array(3));
 
@@ -289,12 +283,6 @@ export class CSpring extends CElement {
                     }
                 }
             }
-
-            // if (iter > 0) {
-            //     for (i = 0; i < 3; i++) {                            // Schiefstellung
-            //         this.Fi[i] = this.Fi[i] + this.Fe[i]
-            //     }
-            // }
 
         }
 

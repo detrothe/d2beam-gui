@@ -14,9 +14,7 @@ import { bettung_text, myFormat, write, zeilen_mitten } from './utility';
 import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Stab } from './CCAD_element';
 import { draw_elementlasten } from './cad_draw_elementlasten';
 import { max_Lastfall } from './cad_lastfaelle';
-//import { two } from './cad';
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from './cad_node';
-//import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
 import { opacity } from './cad_zustand';
 import { draw_arrow, draw_moment_arrow, draw_BoundingClientRect_xz } from './cad_draw_pfeile';
 import {
@@ -126,7 +124,6 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
     let tmpZ1 = tr.zPix(z1 + dz / 3) + cosinus * abstand;
     let tmpX2 = tr.xPix(x2 - dx / 3) - sinus * abstand;
     let tmpZ2 = tr.zPix(z2 - dz / 3) + cosinus * abstand;
-    //console.log("tmp", tmpX1, tmpZ1, tmpX2, tmpZ2)
 
     let line2 = new Two.Line(tmpX1, tmpZ1, tmpX2, tmpZ2);
     line2.linewidth = 1 / devicePixelRatio;
@@ -141,7 +138,6 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
     let xm = (tr.xPix(x1) + tr.xPix(x2)) / 2. + (sinus * 11 + cosinus * versatz) // devicePixelRatio  war 17
     let zm = (tr.zPix(z1) + tr.zPix(z2)) / 2. - (cosinus * 11 - sinus * versatz) // devicePixelRatio
 
-    //console.log("qname", obj.name_querschnitt, xm, zm)
     if (show_stab_qname) {
         let str = obj.name_querschnitt
         const txt1 = new Two.Text(str, xm, zm, style_txt)
@@ -197,7 +193,6 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
         circle.fill = '#ffffff'
         group.add(circle);
     }
-    //console.log("in drawStab, Anzahl Elementlasten:", obj.elast.length)
 
     if (obj.elast.length > 0 && show_elementlasten) {
         let gr = draw_elementlasten(tr, obj)
@@ -243,8 +238,6 @@ export function draw_knoten_id(index: number, tr: CTrans) {
 //--------------------------------------------------------------------------------------------------------
 function draw_bettungsmodul(obj: TCAD_Stab, tr: CTrans) {
     //----------------------------------------------------------------------------------------------------
-
-    //console.log("in draw_bettungsmodul")
 
     let slmax = slmax_cad;
 
@@ -302,7 +295,6 @@ export function draw_lager(tr: CTrans, obj: TCAD_Lager) {
     //----------------------------------------------------------------------------------------------------
 
     let node = obj.node;
-    //console.log("in draw_lager", System, node)
 
     let index1 = obj.index1
 
@@ -310,7 +302,6 @@ export function draw_lager(tr: CTrans, obj: TCAD_Lager) {
     let z1 = Math.round(tr.zPix(get_cad_node_Z(index1)));
     let phi = -node.phi * Math.PI / 180
 
-    //let ele = document.getElementById('id_dialog_einstellungen') as drDialogEinstellungen;
     let faktor = faktor_lagersymbol / Math.min(devicePixelRatio, 1.5)
 
     let group = new Two.Group();
@@ -406,7 +397,6 @@ export function draw_lager(tr: CTrans, obj: TCAD_Lager) {
         }
         else if ((node.L_org[0] === 1) && (node.L_org[1] === 1) && (node.L_org[2] === -1 || node.L[2] >= 0)) { // zweiwertiges Lager
 
-            //console.log("in zweiwertiges Lager")
             let vertices = [];
             vertices.push(new Two.Anchor(0, 0));
             vertices.push(new Two.Anchor(-12, 20));
@@ -434,7 +424,6 @@ export function draw_lager(tr: CTrans, obj: TCAD_Lager) {
         }
         else if ((node.L[0] >= 0 || node.L_org[0] === -1) && (node.L_org[1] === 1) && (node.L[2] >= 0 || node.L_org[2] === -1)) { // einwertiges horizontal verschieblisches Lager
 
-            //console.log("in einwertiges horizontal verschieblisches Lager")
             var vertices = [];
             vertices.push(new Two.Anchor(0, 0));
             vertices.push(new Two.Anchor(-12, 20));
@@ -462,7 +451,6 @@ export function draw_lager(tr: CTrans, obj: TCAD_Lager) {
         }
         else if ((node.L_org[0] === 1) && (node.L[1] >= 0 || node.L_org[1] === -1) && (node.L[2] >= 0 || node.L_org[2] === -1)) { // einwertiges vertikal verschieblisches Lager
 
-            //console.log("in einwertiges vertikales verschieblisches Lager")
             var vertices = [];
             vertices.push(new Two.Anchor(0, 0));
             vertices.push(new Two.Anchor(20, -12));
@@ -492,7 +480,6 @@ export function draw_lager(tr: CTrans, obj: TCAD_Lager) {
 
         if ((node.L_org[0] === 1) && (node.L_org[1] === 1)) { // zweiwertiges Lager
 
-            //console.log("in zweiwertiges Lager")
             let vertices = [];
             vertices.push(new Two.Anchor(0, 0));
             vertices.push(new Two.Anchor(-12, 20));
@@ -520,7 +507,6 @@ export function draw_lager(tr: CTrans, obj: TCAD_Lager) {
         }
         else if ((node.L_org[0] >= 0) && (node.L_org[1] === 1)) { // einwertiges horizontal verschieblisches Lager
 
-            //console.log("in einwertiges horizontal verschieblisches Lager")
             var vertices = [];
             vertices.push(new Two.Anchor(0, 0));
             vertices.push(new Two.Anchor(-12, 20));
@@ -548,7 +534,6 @@ export function draw_lager(tr: CTrans, obj: TCAD_Lager) {
         }
         else if ((node.L_org[0] === 1) && (node.L_org[1] >= 0)) { // einwertiges vertikal verschieblisches Lager
 
-            //console.log("in einwertiges vertikales Lager")
             var vertices = [];
             vertices.push(new Two.Anchor(0, 0));
             vertices.push(new Two.Anchor(20, -12));
@@ -625,7 +610,6 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
     let xtr = Array(4), ztr = Array(4)
     let x = 0, z = 0, x0 = 0, z0 = 0, x1 = 0, z1 = 0
 
-    //plength = tr.World0(2 * plength / devicePixelRatio)
     delta = tr.World0(delta / devicePixelRatio)
 
     let pLength_My = 0.8 * tr.World0(70 / devicePixelRatio)
@@ -657,7 +641,6 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
 
 
     if (load.Px_org != 0.0 && load.lf - 1 === lf_show) {
-        //console.log("Knotenlast zu zeichnen am Knoten ", +inode + 1)
         if (timer.element_selected) {
             x = obj.posX_Px
             z = obj.posZ_Px
@@ -682,8 +665,6 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
             grp.add(gr)
         }
 
-        // xpix = tr.xPix(x + delta)  //  + plength/2
-        // zpix = tr.zPix(z) + 9
         xpix = tr.xPix((x0 + x1) / 2) + txt_abstand * si
         zpix = tr.zPix((z0 + z1) / 2) + txt_abstand * co
         let str = myFormat(Math.abs(wert), 1, 3) + unit_force
@@ -694,15 +675,11 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
         txt.rotation = -phi
         if (timer.element_selected) txt.stroke = select_color;
 
-        //let rectText = txt.getBoundingClientRect()
-        //console.log("RECTTEXT", rectText)
-        // group.add(draw_BoundingClientRect(rectText))
         grp.add(txt)
 
         group.add(grp)
 
         let rect = grp.getBoundingClientRect()
-        //console.log("RECTTEXT", rectText)
 
         xtr[0] = tr.xWorld(rect.left)
         ztr[0] = tr.zWorld(rect.top)
@@ -722,7 +699,6 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
         }
     }
     if (load.Pz_org != 0.0 && load.lf - 1 === lf_show) {
-        //console.log("Knotenlast zu zeichnen am Knoten ", +inode + 1)
         if (timer.element_selected) {
             x = obj.posX_Pz
             z = obj.posZ_Pz
@@ -747,8 +723,6 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
             grp.add(gr)
         }
 
-        // xpix = tr.xPix(x) + 5
-        // zpix = tr.zPix(z - delta - plength) + 5
         xpix = tr.xPix((x0 + x1) / 2) - txt_abstand * co
         zpix = tr.zPix((z0 + z1) / 2) + txt_abstand * si
         let str = myFormat(Math.abs(wert), 1, 3) + unit_force
@@ -795,7 +769,6 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
         wert = load.p[2] * fact
         let vorzeichen = Math.sign(wert)
         let radius = tr.Pix0(slmax / 90 * devicePixelRatio)    //style_pfeil_moment.radius;
-        //console.log("Moment radius", radius)
         if (wert > 0.0) {
             let gr = draw_moment_arrow(tr, x, z, 1.0, radius, timer.element_selected, style_pfeil_moment)
             grp.add(gr)
@@ -808,7 +781,6 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
             zpix = tr.zPix(z - Math.cos(Math.PI / 5) * slmax / 90) + 20 * vorzeichen / devicePixelRatio //+ (vorzeichen * radius + 15 * vorzeichen) / devicePixelRatio
         }
 
-        //zpix = tr.zPix(z + vorzeichen * slmax / 50) + 15 * vorzeichen / devicePixelRatio
         let str = myFormat(Math.abs(wert), 1, 3) + unit_moment
         if (max_Lastfall > 1) str = iLastfall + '|' + str
         const txt = new Two.Text(str, xpix, zpix, style_txt_knotenlast)
@@ -957,7 +929,6 @@ export function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
         dx = co * dist
         dz = si * dist
 
-        //aa = 16 / devicePixelRatio
         xp1 = x1 + aa * si + dx
         zp1 = z1 - aa * co + dz
         xp2 = x1 - aa * si + dx
@@ -971,7 +942,6 @@ export function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
         dx = co * dist
         dz = si * dist
 
-        //aa = 16 / devicePixelRatio
         xp1 = x1 + aa * si + dx
         zp1 = z1 - aa * co + dz
         xp2 = x1 - aa * si + dx
@@ -1063,10 +1033,6 @@ export function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
         line4.stroke = '#000000';    //schwarz
         group.add(line4)
 
-        //dist = 2 * radius + a
-        // dx = co * dist
-        // dz = si * dist
-
         aa = 8 / devicePixelRatio
         xp1 = x1 + aa * si + dx
         zp1 = z1 - aa * co + dz
@@ -1077,11 +1043,6 @@ export function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
         line2.stroke = '#000000';
         group.add(line2)
 
-        //dist = 2 * radius + a
-        // dx = co * dist
-        // dz = si * dist
-
-        //aa = 16
         xp1 = x1 - aa * si + dx
         zp1 = z1 + aa * co + dz
         xp2 = x1 - aa * si + dx + l_n * co
@@ -1125,10 +1086,6 @@ export function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
         line4.stroke = '#000000';    //schwarz
         group.add(line4)
 
-        //dist = 2 * radius + a
-        // dx = co * dist
-        // dz = si * dist
-
         aa = 8 / devicePixelRatio
         xp1 = x2 + aa * si - dx
         zp1 = z2 - aa * co - dz
@@ -1139,11 +1096,6 @@ export function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
         line2.stroke = '#000000';
         group.add(line2)
 
-        //dist = 2 * radius + a
-        // dx = co * dist
-        // dz = si * dist
-
-        //aa = 16
         xp1 = x2 - aa * si - dx
         zp1 = z2 + aa * co - dz
         xp2 = x2 - aa * si - dx - l_n * co
@@ -1337,8 +1289,6 @@ function draw_feder(dir: string) {
     // @ts-ignore
     let spring = new Two.Path(vertices);
     spring.closed = false
-    //dreieck.fill = color;
-    //dreieck.stroke = color;
     if (timer.element_selected) {
         spring.stroke = select_color;
         spring.linewidth = 3;
@@ -1357,9 +1307,6 @@ function draw_feder(dir: string) {
     }
 
     group.add(line)
-    //line.scale = 1.0 / devicePixelRatio
-    // line.rotation = alpha
-    // line.translation.set(tr.xPix(x0), tr.zPix(z0))
 
     return group;
 
@@ -1381,14 +1328,11 @@ function draw_drehfeder(tr: CTrans) {
 
     var vertices = [];
 
-    //console.log("in draw_drehfeder", radius, x0, z0)
-
     dalpha = Math.PI / (teilung)
     alpha = 0.0   // -1.5707963
     for (let i = 0; i <= teilung; i++) {
         x = tr.Pix0(-radiusW * Math.sin(alpha))
         z = tr.Pix0(radiusW * Math.cos(alpha)) + radius
-        //console.log("DREHFEDER x,z ", x, z)
         vertices.push(new Two.Anchor(x, z));
         alpha += dalpha
     }
@@ -1396,10 +1340,7 @@ function draw_drehfeder(tr: CTrans) {
 
     let curve = new Two.Path(vertices, false, true)
     curve.linewidth = linewidth;
-    //curve.stroke = color;
     curve.noFill()
-    //curve.fill="rgba(255,0,0,50);"
-    //curve.translation.set(tr.xPix(x0), tr.zPix(z0 + radiusW / devicePixelRatio))
     if (timer.element_selected) {
         curve.stroke = select_color;
         curve.linewidth = 3;
@@ -1410,14 +1351,11 @@ function draw_drehfeder(tr: CTrans) {
     let z2 = (25 + 8) + radius  // devicePixelRatio
     let line = new Two.Line(0, z1, 0, z2);
     line.linewidth = linewidth;
-    //line.translation.set(tr.xPix(x0), tr.zPix(z0 + radiusW / devicePixelRatio))
     if (timer.element_selected) {
         line.stroke = select_color;
         line.linewidth = 3;
     }
     group.add(line)
-
-    //group.scale = 1.0 / devicePixelRatio
 
     return group;
 }

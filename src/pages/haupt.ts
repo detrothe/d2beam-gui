@@ -63,12 +63,10 @@ const portrait = window.matchMedia('(orientation: portrait)');
 portrait.addEventListener('change', function (e) {
   if (e.matches) {
     // Portrait mode
-    //write("portrait mode")
     init_cad(0);
     drawsystem();
   } else {
     // Landscape
-    // write("landscape mode")
     init_cad(0);
     drawsystem();
   }

@@ -8,7 +8,6 @@ export function BubbleSort(arr: number[]) {
     let i: number, j: number
 
     let len = arr.length
-    //console.log("BubbleSort, len", len)
     for (i = 0; i < len - 1; i++) {
         for (j = i + 1; j < len; j++) {
             if (arr[i] > arr[j]) {
@@ -18,7 +17,6 @@ export function BubbleSort(arr: number[]) {
             }
         }
     }
-    //console.log("sortiert",arr)
 }
 
 
@@ -67,7 +65,6 @@ export function abstandPunktGerade_2D_v(p1: number[], p2: number[], pQ: number[]
 
     a[X] = p2[X] - p1[X];  // dx
     a[Y] = p2[Y] - p1[Y];  // dy
-    // a[Z] = p2[Z] - p1[Z];
 
     aBetrag = Math.sqrt(a[X] * a[X] + a[Y] * a[Y]);
 
@@ -75,9 +72,7 @@ export function abstandPunktGerade_2D_v(p1: number[], p2: number[], pQ: number[]
 
     b[X] = pQ[X] - p1[X];
     b[Y] = pQ[Y] - p1[Y];
-    // b[Z] = pQ[Z] - p1[Z];
 
-    // crossProd(a, b, c);
     let cZ = a[X] * b[Y] - a[Y] * b[X];
 
     cBetrag = Math.sqrt(cZ * cZ);
@@ -110,11 +105,9 @@ export function abstandPunktGerade_2D(p1x: number, p1y: number, p2x: number, p2y
     by = pQy - p1y;
 
     let eta = (ax * bx + ay * by) / det
-    //console.log("eta", eta)
     if (eta < 0.0 || eta > 1.0) return abstand;
 
     let lambda = (-ay * bx + ax * by) / det
-    //console.log("abstandPunktGerade_2D lambda", lambda)
 
     // cross product
 
@@ -143,10 +136,8 @@ export function crossProd(a: number[], b: number[], c: number[]): void
 export function test_point_inside_area_2D(x: number[], y: number[], pQx: number, pQy: number): boolean
 //-------------------------------------------------------------------------------------------------------
 {
-    //console.log("in test_point_inside_area_2D")
     let dx: number, dy: number, bx: number, by: number;
 
-    //let inside = true
     let outside = false
     let len = x.length
     if (len === 4) {
@@ -179,14 +170,7 @@ export function test_point_inside_area_2D(x: number[], y: number[], pQx: number,
         bx = pQx - x[i];
         by = pQy - y[i];
 
-        // let eta = (dx * bx + dy * by) / det
-        // //console.log("eta", eta)
-        // if (eta < 0.0 || eta > 1.0) {
-        //     outside = true
-        //     continue;
-        // }
         let lambda = (-dy * bx + dx * by) / det
-        //console.log("lambda", lambda, det)
 
         if (lambda > 0.0) outside = true
 

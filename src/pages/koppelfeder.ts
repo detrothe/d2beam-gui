@@ -6,8 +6,6 @@ import {
 import { THIIO_flag, stadyn, matprop_flag } from "./rechnen_optionen"
 import { node, element, eload, neloads, ntotalEloads, nlastfaelle, nkombinationen, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand"
 
-//import { BubbleSort } from "./lib"
-
 export class CKoppelfeder extends CElement {
 
     neqe = 6
@@ -167,19 +165,6 @@ export class CKoppelfeder extends CElement {
 
     // //---------------------------------------------------------------------------------------------
     // setQuerschnittsdaten(emodul: number, Iy: number, area: number, wichte: number, ks: number, querdehnzahl: number, schubfaktor: number,
-    //     height: number, zso: number, alphaT: number) {
-
-    //     this.emodul = emodul
-    //     this.Iy = Iy
-    //     this.area = area
-    //     this.wichte = wichte
-    //     this.ks = ks
-    //     this.querdehnzahl = querdehnzahl
-    //     this.schubfaktor = schubfaktor
-    //     this.h = height
-    //     this.zso = zso
-    //     this.alphaT = alphaT
-    // }
 
     //---------------------------------------------------------------------------------------------
     initialisiereElementdaten(ielem: number) {
@@ -211,11 +196,6 @@ export class CKoppelfeder extends CElement {
         this.dz = z2 - z1;
         this.sl = Math.sqrt(this.dx * this.dx + this.dz * this.dz);      // elastische Stablänge
 
-        // if (this.sl < 1e-12) {
-        //     alert("Länge von Element " + String(ielem + 1) + " ist null")
-        //     return;
-        // }
-
 
         this.cosinus = 1.0  //this.dx / this.sl
         this.sinus = 0.0  //this.dz / this.sl
@@ -241,22 +221,14 @@ export class CKoppelfeder extends CElement {
         this.estm = Array.from(Array(6), () => new Array(6).fill(0.0));
         this.estmL2 = Array.from(Array(6), () => new Array(6));
         this.ksig = Array.from(Array(6), () => new Array(6).fill(0.0));
-        //this.trans = Array.from(Array(6), () => new Array(6).fill(0.0));
-        //this.estiff = Array.from(Array(6), () => new Array(6));
         this.estiff_sig = Array.from(Array(6), () => new Array(6));
 
         this.transU = Array.from(Array(6), () => new Array(6).fill(0.0));
-        //this.transF = Array.from(Array(6), () => new Array(6).fill(0.0));
         this.TfG2L = Array.from(Array(6), () => new Array(6).fill(0.0));
 
         this.estiffG = Array.from(Array(6), () => new Array(6));
 
         if (stadyn > 0) {
-            // this.emass = Array.from(Array(6), () => new Array(6));
-            // this.emassG = Array.from(Array(6), () => new Array(6));
-            // this.mue = this.wichte * this.area / 10   // in Tonnen/m
-            // //console.log("wichte", this.wichte)
-            // this.mass_gesamt = this.mue * this.sl
         }
 
         let cophi = node[this.nod1].co
@@ -304,12 +276,10 @@ export class CKoppelfeder extends CElement {
             xx = xx + delta_x
         }
 
-        // let sort = 0
         let nelTeilungenNeu = this.nTeilungen + 1
 
 
         this.nTeilungen = nelTeilungenNeu
-        //console.log ("NTEILUNGEN",this.nTeilungen,nelTeilungenNeu,nelTeilungen)
 
         if (THIIO_flag === 0) {
             this.N_ = Array.from(Array(n), () => new Array(this.nTeilungen).fill(0.0));
@@ -334,11 +304,7 @@ export class CKoppelfeder extends CElement {
         this.berechneLokaleElementsteifigkeitmatrix()
 
         // // Eigengewicht
-        // this.stabgewicht = this.area * this.wichte
-        // eload[ielem].pL = this.stabgewicht
-        // eload[ielem].pR = this.stabgewicht
 
-        // if (stadyn > 0) this.berechneLokaleElementmassenmatrix();
     }
 
 
@@ -347,8 +313,6 @@ export class CKoppelfeder extends CElement {
     berechneLokaleElementsteifigkeitmatrix() {
 
         const sl = this.sl
-
-        //  let EAL = this.emodul * this.area / sl
 
         this.estm[0][0] = this.kx_tang
         this.estm[3][3] = this.kx_tang
@@ -368,27 +332,6 @@ export class CKoppelfeder extends CElement {
         for (let j = 0; j < 6; j++) {
             console.log('kopfed estm[]', this.estm[j])
         }
-        // EAL = 1.0 / sl
-
-        // this.ksig[0][0] = 0.0
-        // this.ksig[0][1] = 0.0
-        // this.ksig[0][2] = 0.0
-        // this.ksig[0][3] = 0.0
-
-        // this.ksig[1][0] = 0.0
-        // this.ksig[1][1] = EAL
-        // this.ksig[1][2] = 0.0
-        // this.ksig[1][3] = -EAL
-
-        // this.ksig[2][0] = 0.0
-        // this.ksig[2][1] = 0.0
-        // this.ksig[2][2] = 0.0
-        // this.ksig[2][3] = 0.0
-
-        // this.ksig[3][0] = 0.0
-        // this.ksig[3][1] = -EAL
-        // this.ksig[3][2] = 0.0
-        // this.ksig[3][3] = EAL
 
     }
 
@@ -396,33 +339,9 @@ export class CKoppelfeder extends CElement {
     //---------------------------------------------------------------------------------------------
     berechneLokaleElementmassenmatrix() {
 
-        // let EAL = this.mue * this.sl / 6
         // //console.log("EAL", EAL, this.mue)
 
-        // this.emass[0][0] = 2 * EAL
-        // this.emass[0][1] = 0.0
-        // this.emass[0][2] = EAL
-        // this.emass[0][3] = 0.0
 
-        // this.emass[1][0] = 0.0
-        // this.emass[1][1] = 2 * EAL
-        // this.emass[1][2] = 0.0
-        // this.emass[1][3] = EAL
-
-        // this.emass[2][0] = EAL
-        // this.emass[2][1] = 0.0
-        // this.emass[2][2] = 2 * EAL
-        // this.emass[2][3] = 0.0
-
-        // this.emass[3][0] = 0.0
-        // this.emass[3][1] = EAL
-        // this.emass[3][2] = 0.0
-        // this.emass[3][3] = 2 * EAL
-
-
-        // for (let j = 0; j < 4; j++) {
-        //     console.log("this.emass", this.emass[j])
-        // }
     }
 
     //---------------------------------------------------------------------------------------------
@@ -431,8 +350,6 @@ export class CKoppelfeder extends CElement {
         let sum: number
         let j: number, k: number
         const help = Array.from(Array(6), () => new Array(this.neqeG));
-
-        //console.log("berechneElementsteifigkeitsmatrix", theorie, this.normalkraft)
 
         this.berechneLokaleElementsteifigkeitmatrix()
 
@@ -485,7 +402,6 @@ export class CKoppelfeder extends CElement {
                 for (j = 0; j < 6; j++) {
                     lmj = this.lm[j];
                     if (lmj >= 0) {
-                        // stiff[lmi][lmj] = stiff[lmi][lmj] + this.estiff[i][j];
                         stiff[lmi][lmj] = stiff[lmi][lmj] + this.estiffG[i][j];
                     }
                 }
@@ -500,36 +416,11 @@ export class CKoppelfeder extends CElement {
 
         // let sum: number
         // let j: number, k: number
-        // const help = Array.from(Array(6), () => new Array(6));
 
         // //console.log("berechneElementmassenmatrix")
 
 
-        // for (j = 0; j < 6; j++) {
-        //     for (k = 0; k < 4; k++) {
-        //         sum = 0.0
-        //         for (let l = 0; l < 4; l++) {
-        //             sum = sum + this.emass[j][l] * this.transU[l][k]
 
-        //         }
-        //         help[j][k] = sum
-        //     }
-        // }
-
-
-        // for (j = 0; j < 4; j++) {
-        //     for (k = 0; k < 4; k++) {
-        //         sum = 0.0
-        //         for (let l = 0; l < 4; l++) {
-        //             sum = sum + this.transU[l][j] * help[l][k]
-        //         }
-        //         this.emassG[j][k] = sum
-        //     }
-        // }
-
-        // for (j = 0; j < 4; j++) {
-        //     console.log("this.emassG", this.emassG[j])
-        // }
     }
 
 
@@ -577,12 +468,10 @@ export class CKoppelfeder extends CElement {
                 sum = 0.0
                 for (let l = 0; l < 6; l++) {
                     sum = sum + this.transU[l][j] * help[l][k]
-                    // sum = sum + this.transF[j][l] * help[l][k]
                 }
                 this.estiff_sig[j][k] = -sum * this.normalkraft
             }
         }
-        //console.log("NORMALKRAFT", this.normalkraft)
     }
 
     //---------------------------------------------------------------------------------------------
@@ -629,8 +518,6 @@ export class CKoppelfeder extends CElement {
             this.edispL[i] = sum
         }
 
-        //console.log("this.u[]", this.neqeG, this.u)
-
         for (j = 0; j < this.neqeG; j++) {
             sum = 0.0
             for (k = 0; k < this.neqeG; k++) {
@@ -647,7 +534,6 @@ export class CKoppelfeder extends CElement {
                 if (this.kx !== 0.0 && Math.abs(dx) > this.dkx) {
                     this.F[0] = -this.fx * Math.sign(dx)
                     this.F[3] = this.fx * Math.sign(dx)
-                    //console.log("this.F[0]", this.F[0], this.fx, Math.sign(dx))
                     this.kx_tang = 0.0
                     this.kx_is_plastic = true
                 } else {
@@ -660,7 +546,6 @@ export class CKoppelfeder extends CElement {
                 if (this.kz !== 0.0 && Math.abs(dz) > this.dkz) {
                     this.F[1] = -this.fz * Math.sign(dz)
                     this.F[4] = this.fz * Math.sign(dz)
-                    //console.log("this.F[1]", this.F[1], this.fz, Math.sign(dz))
                     this.kz_tang = 0.0
                     this.kz_is_plastic = true
                 } else {
@@ -676,7 +561,6 @@ export class CKoppelfeder extends CElement {
                 if (this.kphi !== 0.0 && Math.abs(dphi) > this.dphi) {
                     this.F[2] = -this.mphi * Math.sign(dphi)
                     this.F[5] = this.mphi * Math.sign(dphi)
-                    //console.log("this.F[2]", this.F[2], this.mphi, dphi)
                     this.kphi_tang = 0.0
                     this.kphi_is_plastic = true
                 } else {
@@ -704,11 +588,9 @@ export class CKoppelfeder extends CElement {
 
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastf)) {
-                    //if (eload[ieload].art !== 8) {
                     for (i = 0; i < this.neqeG; i++) {
                         this.F[i] = this.F[i] + eload[ieload].el_r[i]
                     }
-                    //}
                 }
             }
         }
@@ -717,7 +599,6 @@ export class CKoppelfeder extends CElement {
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if (eload[ieload].element === ielem) {
                     const index = eload[ieload].lf - 1
-                    //console.log("elem kombi index", index, kombiTabelle[iLastf - 1][index])
                     if (kombiTabelle[iLastf - 1][index] !== 0.0) {
 
                         for (i = 0; i < this.neqeG; i++) {
@@ -728,7 +609,6 @@ export class CKoppelfeder extends CElement {
             }
 
             if (iter > 0) {
-                //console.log("FE[]", this.Fe)
                 for (i = 0; i < this.neqeG; i++) {                            // Schiefstellung
                     this.F[i] = this.F[i] + this.Fe[i]
                 }
@@ -744,7 +624,6 @@ export class CKoppelfeder extends CElement {
             sum = 0.0
             for (j = 0; j < this.neqe; j++) {
                 sum += this.transU[i][j] * this.F[j]
-                //sum += this.TfG2L[i][j] * this.F[j]
             }
             this.FL[i] = sum
         }
@@ -757,8 +636,6 @@ export class CKoppelfeder extends CElement {
         this.normalkraft = this.FL[0]
         if (this.normalkraft > 0.0) this.normalkraft = 0.0           // keine Zugversteifung
 
-        //console.log("N O R M A L K R A F T von Element ", ielem, " = ", this.normalkraft)
-
 
         this.NL = this.FL[0]                               // Verformungen, Schnittgrößen am Stabanfang für Zustandslinien
         this.VL = this.FL[1]
@@ -768,9 +645,6 @@ export class CKoppelfeder extends CElement {
         this.phiL = this.edispL[2]
         this.NR = this.FL[3]
 
-        //this.FL[1] = this.FL[1] - this.normalkraft * this.phiL
-
-        // console.log("--- Bemessungsquerkraft",(ielem+1),this.VL,this.FL[0] * this.phiL, this.phiL)
         return this.FL;
     }
 
@@ -779,11 +653,8 @@ export class CKoppelfeder extends CElement {
 
         let nodi: number
 
-        //console.log("Lagerkräfte d2beam",this.F)
-
         for (let i = 0; i < 2; i++) {
             nodi = this.nod[i]
-            //console.log("nodi", i, nodi)
             lagerkraft[nodi][0] = lagerkraft[nodi][0] - this.F[3 * i]
             lagerkraft[nodi][1] = lagerkraft[nodi][1] - this.F[3 * i + 1]
             lagerkraft[nodi][2] = lagerkraft[nodi][2] - this.F[3 * i + 2]
@@ -794,133 +665,6 @@ export class CKoppelfeder extends CElement {
     //---------------------------------------------------------------------------------------------
     berechneElementlasten(ieload: number) {
 
-        // const sl = this.sl
-
-
-        // if (eload[ieload].art === 0) {                          // Trapezstreckenlast senkrecht auf Stab
-
-        //     console.log("STRECKENLAST SENKRECHT")
-        //     const p1 = -sl * (2.0 * eload[ieload].pL + eload[ieload].pR) / 6.0
-        //     const p2 = -sl * (eload[ieload].pL + 2.0 * eload[ieload].pR) / 6.0
-
-        //     eload[ieload].re[0] = 0
-        //     eload[ieload].re[2] = 0
-
-        //     eload[ieload].re[1] = p1 // VL
-        //     eload[ieload].re[3] = p2 // VR
-
-        //     eload[ieload].re[2] = 0.0
-        //     eload[ieload].re[5] = 0.0
-
-        //     eload[ieload].C1 = 0.0
-        //     eload[ieload].C2 = 0.0
-
-        // }
-        // else if (eload[ieload].art === 1) {                     // Trapezstreckenlast z-Richtung
-
-        //     let pL = eload[ieload].pL
-        //     let pR = eload[ieload].pR
-
-        //     let pzL = this.cosinus * pL                         // Lastanteil senkrecht auf Stab
-        //     let pzR = this.cosinus * pR
-        //     let pxL = this.sinus * pL                           // Lastanteil parallel zum Stab
-        //     let pxR = this.sinus * pR
-
-        //     eload[ieload].re[0] = -sl * (2.0 * pxL + pxR) / 6
-        //     eload[ieload].re[2] = -sl * (pxL + 2.0 * pxR) / 6
-
-        //     eload[ieload].re[1] = -sl * (2.0 * pzL + pzR) / 6
-        //     eload[ieload].re[3] = -sl * (pzL + 2.0 * pzR) / 6
-
-        //     eload[ieload].re[4] = 0.0
-        //     eload[ieload].re[5] = 0.0
-
-        //     eload[ieload].C1 = 0.0
-        //     eload[ieload].C2 = 0.0
-
-        // }
-        // else if (eload[ieload].art === 2) {                     // Trapezstreckenlast z-Richtung, Projektion
-
-        //     let pL = eload[ieload].pL * this.dx / this.sl
-        //     let pR = eload[ieload].pR * this.dx / this.sl
-
-        //     let pzL = this.cosinus * pL                         // Lastanteil senkrecht auf Stab
-        //     let pzR = this.cosinus * pR
-        //     let pxL = this.sinus * pL                           // Lastanteil parallel zum Stab
-        //     let pxR = this.sinus * pR
-
-        //     eload[ieload].re[0] = -sl * (2.0 * pxL + pxR) / 6
-        //     eload[ieload].re[2] = -sl * (pxL + 2.0 * pxR) / 6
-
-        //     eload[ieload].re[1] = -sl * (2.0 * pzL + pzR) / 6
-        //     eload[ieload].re[3] = -sl * (pzL + 2.0 * pzR) / 6
-
-        //     eload[ieload].re[4] = 0.0
-        //     eload[ieload].re[5] = 0.0
-
-        //     eload[ieload].C1 = 0.0
-        //     eload[ieload].C2 = 0.0
-
-        // }
-        // else if (eload[ieload].art === 3) {                     // Trapezstreckenlast x-Richtung
-
-        //     let pL = eload[ieload].pL
-        //     let pR = eload[ieload].pR
-
-        //     let pzL = -this.sinus * pL                          // Lastanteil senkrecht auf Stab
-        //     let pzR = -this.sinus * pR
-        //     let pxL = this.cosinus * pL                         // Lastanteil parallel zum Stab
-        //     let pxR = this.cosinus * pR
-
-        //     eload[ieload].re[0] = -sl * (2.0 * pxL + pxR) / 6
-        //     eload[ieload].re[2] = -sl * (pxL + 2.0 * pxR) / 6
-
-        //     eload[ieload].re[1] = -sl * (2.0 * pzL + pzR) / 6
-        //     eload[ieload].re[3] = -sl * (pzL + 2.0 * pzR) / 6
-
-        //     eload[ieload].re[4] = 0.0
-        //     eload[ieload].re[5] = 0.0
-
-        //     eload[ieload].C1 = 0.0
-        //     eload[ieload].C2 = 0.0
-
-        // }
-        // else if (eload[ieload].art === 4) {                     // Trapezstreckenlast x-Richtung, Projektion
-
-        //     let pL = eload[ieload].pL * this.dz / sl
-        //     let pR = eload[ieload].pR * this.dz / sl
-
-        //     let pzL = -this.sinus * pL                          // Lastanteil senkrecht auf Stab
-        //     let pzR = -this.sinus * pR
-        //     let pxL = this.cosinus * pL                         // Lastanteil parallel zum Stab
-        //     let pxR = this.cosinus * pR
-
-        //     eload[ieload].re[0] = -sl * (2.0 * pxL + pxR) / 6
-        //     eload[ieload].re[2] = -sl * (pxL + 2.0 * pxR) / 6
-
-        //     eload[ieload].re[1] = -sl * (2.0 * pzL + pzR) / 6
-        //     eload[ieload].re[3] = -sl * (pzL + 2.0 * pzR) / 6
-
-        //     eload[ieload].re[4] = 0.0
-        //     eload[ieload].re[5] = 0.0
-
-        //     eload[ieload].C1 = 0.0
-        //     eload[ieload].C2 = 0.0
-
-        // }
-        // else if (eload[ieload].art === 5) {              // Temperatur
-
-        //     eload[ieload].kappa_dT = this.alphaT * (eload[ieload].Tu - eload[ieload].To) / this.h
-        //     eload[ieload].eps_Ts = this.alphaT * ((eload[ieload].Tu - eload[ieload].To) * this.zso / this.h + eload[ieload].To)
-        //     console.log("Temperatur", this.alphaT, eload[ieload].Tu, eload[ieload].To, this.h, this.emodul * this.area)
-
-        //     eload[ieload].re[0] = this.emodul * this.area * eload[ieload].eps_Ts
-        //     eload[ieload].re[2] = -this.emodul * this.area * eload[ieload].eps_Ts
-
-        //     eload[ieload].re[1] = 0.0
-        //     eload[ieload].re[3] = 0.0
-
-        // }
 
 
         if (eload[ieload].art === 8) {              // Knotenverformungen
@@ -952,28 +696,10 @@ export class CKoppelfeder extends CElement {
             console.log("dispL0", eload[ieload].dispL0)
         }
 
-        // else if (eload[ieload].art === 9) {              // zentrische Vorspannung
-
-        //     eload[ieload].re[0] = -this.area * eload[ieload].sigmaV
-        //     eload[ieload].re[2] = this.area * eload[ieload].sigmaV
-
-        //     eload[ieload].re[1] = 0.0
-        //     eload[ieload].re[3] = 0.0
-        // }
-        // else if (eload[ieload].art === 10) {              // Spannschloss
-
-        //     eload[ieload].re[0] = -this.emodul * this.area * eload[ieload].delta_s / sl
-        //     eload[ieload].re[2] = this.emodul * this.area * eload[ieload].delta_s / sl
-
-        //     eload[ieload].re[1] = 0.0
-        //     eload[ieload].re[3] = 0.0
-        // }
-
 
         for (let j = 0; j < this.neqeG; j++) {
             let sum = 0.0
             for (let k = 0; k < 6; k++) {
-                // sum += this.transF[j][k] * eload[ieload].re[k]
                 sum += this.transU[k][j] * eload[ieload].re[k]
             }
             eload[ieload].el_r[j] = sum
@@ -1039,7 +765,6 @@ export class CKoppelfeder extends CElement {
             sum = 0.0
             for (j = 0; j < 6; j++) {
                 sum += this.transU[j][i] * FeL[j]
-                //sum += this.transF[i][j] * FeL[j]
             }
             this.Fe[i] = Fe[i] = sum          // global
         }
@@ -1062,7 +787,6 @@ export class CKoppelfeder extends CElement {
                 edisp[j] = 0.0
             }
         }
-        //console.log("disp", edisp)
 
         for (let i = 0; i < 6; i++) {
             let sum = 0.0
@@ -1071,7 +795,6 @@ export class CKoppelfeder extends CElement {
             }
             edispL[i] = sum
         }
-        //console.log("dispL", edispL)
     }
 
 
@@ -1089,7 +812,6 @@ export class CKoppelfeder extends CElement {
                 edisp[j] = 0.0
             }
         }
-        //console.log("disp", edisp)
 
         for (let i = 0; i < 6; i++) {
             let sum = 0.0
@@ -1098,7 +820,6 @@ export class CKoppelfeder extends CElement {
             }
             edispL[i] = sum
         }
-        //console.log("dispL", edispL)
     }
 
     //---------------------------------------------------------------------------------------------
@@ -1115,7 +836,6 @@ export class CKoppelfeder extends CElement {
                 edisp[j] = 0.0
             }
         }
-        //console.log("eigen, disp", edisp)
 
         for (let i = 0; i < 6; i++) {
             let sum = 0.0
@@ -1124,7 +844,6 @@ export class CKoppelfeder extends CElement {
             }
             edispL[i] = sum
         }
-        //console.log("eigen, dispL", edispL)
     }
 
 
@@ -1142,7 +861,6 @@ export class CKoppelfeder extends CElement {
                 edisp[j] = 0.0
             }
         }
-        //console.log("eigen, disp", edisp)
 
         for (let i = 0; i < 6; i++) {
             let sum = 0.0
@@ -1151,7 +869,6 @@ export class CKoppelfeder extends CElement {
             }
             edispL[i] = sum
         }
-        // console.log("eigen, dispL", edispL)
     }
 
     //---------------------------------------------------------------------------------------------
@@ -1169,16 +886,11 @@ export class CKoppelfeder extends CElement {
         let EI = this.emodul * this.Iy
         let EA = this.emodul * this.area
 
-        //console.log("________________________________________________________________")
-        //console.log("class element: berechneElementSchnittgroessen von ", ielem, iLastf)
-
         const eta = this.eta
         const sl = this.sl
         const sl2 = sl * sl
         const sl3 = sl2 * sl
         const nenner = sl3 + 12. * eta * sl
-
-        //console.log("ETA", eta)
 
         if (THIIO_flag === 0 && matprop_flag === 0) {      // Theorie I. Ordnung
             for (let i = 0; i < 6; i++) edisp[i] = this.edispL[i]
@@ -1187,7 +899,6 @@ export class CKoppelfeder extends CElement {
 
             for (let i = 0; i < 6; i++) edisp[i] = this.edispL[i] // Verformung
             for (let i = 0; i < 6; i++) edispG[i] = this.edispL[i] + this.edisp0[i]  // Verformung + Schiefstellung
-            //console.log(" 1 edisp", edisp)
 
             wL = this.wL
             wLG = this.wL + this.edisp0[1]
@@ -1209,13 +920,8 @@ export class CKoppelfeder extends CElement {
                 }
             }
 
-            // console.log("wL = ", wL)
-            // console.log("edisp", edisp)
-            // console.log("edispL", this.edispL)
-            // console.log("edisp0", this.edisp0)
         }
 
-        //let d_x = this.sl / (nelTeilungen)
         let x = 0.0
 
         for (let iteil = 0; iteil < this.nTeilungen; iteil++) {
@@ -1225,8 +931,6 @@ export class CKoppelfeder extends CElement {
             Vx = this.VL
             Mx = this.ML + Vx * x
             Nx = this.NL
-            //ux = 0.0
-            //wx = 0.0
 
             Nu[0] = (1.0 - x / sl);
             Nu[1] = x / sl
@@ -1243,23 +947,17 @@ export class CKoppelfeder extends CElement {
             uxG = Nu[0] * edispG[0] + Nu[1] * edispG[2]
             wxG = Nu[0] * edispG[1] + Nu[1] * edispG[3];
             phix = 0.0
-            //phixG = -(Nphi[0] * edispG[1] + Nphi[1] * edispG[2] + Nphi[2] * edispG[4] + Nphi[3] * edispG[5]);  // im Uhrzeigersinn
-            //console.log("phix", x, phix)
 
             if (THIIO_flag === 1) {
 
                 dwx = wxG - wLG
                 dwxG = wxG - wLG
-                //if (this.NL < 0.0) Mx = Mx - this.NL * (wxG - wLG)  //?
 
                 for (let i = 0; i < nstabvorverfomungen; i++) {
                     if (stabvorverformung[i].element === this.ielem) {
-                        //console.log("Element ", +i + 1, ' hat Stabvorverformungen')
                         let w0a = stabvorverformung[i].p[0]
                         let w0e = stabvorverformung[i].p[1]
-                        //let v0m = stabvorverformung[i].p[2]
                         let w0x = (w0e - w0a) * x / sl // + 4.0 * v0m * x / sl * (1.0 - x / sl)
-                        // if (this.NL < 0.0) Mx = Mx - this.NL * w0x
                         wxG += w0x + w0a;
                     }
 
@@ -1277,11 +975,6 @@ export class CKoppelfeder extends CElement {
                 phix = this.edispL[3 * iteil + 2]
 
                 disp = Math.sqrt(ux * ux + wx * wx) * 1000.0      // in mm
-
-                // if (Math.abs(Nx) > maxValue_lf[iLastf].N) maxValue_lf[iLastf].N = Math.abs(Nx)
-                // if (Math.abs(Vx) > maxValue_lf[iLastf].Vz) maxValue_lf[iLastf].Vz = Math.abs(Vx)
-                // if (Math.abs(Mx) > maxValue_lf[iLastf].My) maxValue_lf[iLastf].My = Math.abs(Mx)
-                // if (disp > maxValue_lf[iLastf].disp) maxValue_lf[iLastf].disp = disp
 
                 console.log("°°° Mx", Mx, Vx, Nx)
                 this.M_[iLastf][iteil] = Mx
@@ -1303,11 +996,6 @@ export class CKoppelfeder extends CElement {
                 phix = this.edispL[3 * iteil + 2]
 
                 disp = Math.sqrt(ux * ux + wx * wx) * 1000.0
-
-                // if (Math.abs(Nx) > maxValue_komb[iLastf].N) maxValue_komb[iLastf].N = Math.abs(Nx)
-                // if (Math.abs(Vx) > maxValue_komb[iLastf].Vz) maxValue_komb[iLastf].Vz = Math.abs(Vx)
-                // if (Math.abs(Mx) > maxValue_komb[iLastf].My) maxValue_komb[iLastf].My = Math.abs(Mx)
-                // if (disp > maxValue_komb[iLastf].disp) maxValue_komb[iLastf].disp = disp
 
                 this.M_komb[iLastf][iteil] = Mx
                 this.V_komb[iLastf][iteil] = Vx

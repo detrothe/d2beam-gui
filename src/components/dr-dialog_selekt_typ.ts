@@ -9,8 +9,6 @@ import { SlCheckbox, SlRadioGroup, SlSelect } from '@shoelace-style/shoelace';
 export class drDialogSelektTyp extends LitElement {
   @property({ type: String }) title = 'select_typ';
 
-  /* @property({ type: Number }) xValue = 0; */
-
   static get styles() {
     return css`
          input,

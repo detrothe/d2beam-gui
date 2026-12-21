@@ -25,9 +25,6 @@ import { drRechteckQuerSchnitt } from '../components/dr-dialog-rechteckquerschni
 
 import { reset_gui } from '../components/dr-control-panel';
 
-// import DetectOS from './detectos';
-
-// import { addListener_filesave } from './dateien';
 import { reset_controlpanel_grafik } from './grafik';
 // Rückfrage „Änderungen verwerfen?“ aus dateien.ts; dateien meldet sie beim Laden an (V3.8.10, ohne Rückimport)
 type TVerwerfenBestaetigt = (neue_eingabe?: boolean, beiJa?: () => void) => Promise<boolean>;
@@ -44,11 +41,8 @@ function verwerfen_bestaetigt(neue_eingabe?: boolean, beiJa?: () => void): Promi
   return verwerfen_bestaetigt_hook(neue_eingabe, beiJa);
 }
 import { getLocale } from './localization';
-// import { set_info, write } from './utility';
 
 import { my_jspdf } from './mypdf';
-
-//import { init_contextmenu } from '../components/dr-tabelle';
 
 import { rechnen, show_gleichungssystem, setSystem, hideColumnsForFachwerk, alte_ergebnisse_loeschen } from './rechnen';
 import { set_stadyn } from './rechnen_optionen';
@@ -74,13 +68,8 @@ import {
     set_show_stab_qname,
     set_show_bewehrung
 } from './cad_zustand';
-// import { cad_buttons, close_drawer_1 } from './cad_buttons';
-// import { abbruch_property_dialog, delete_element_dialog, show_add_elload_dialog, show_property_dialog } from './cad_contextmenu';
-// import SlTabPanel from '@shoelace-style/shoelace/dist/components/tab-panel/tab-panel.js';
-// import SlTabGroup from '@shoelace-style/shoelace/dist/components/tab-group/tab-group.js';
 import { set_max_lastfall, zero_max_lastfall } from './cad_lastfaelle';
 import { reset_cad_nodes } from './cad_node';
-// import { info_Eigenwertberechnung, info_Materialeigenschaften } from './infos';
 import { set_current_filename } from './haupt';
 import type { drHaupt } from '../components/dr-haupt';
 import { spaltenbreiten_setzen } from '../components/dr-tabelle';
@@ -91,24 +80,13 @@ console.log("in haupt2>")
 
 //---------------------------------------------------------------------------------------------------------------
 
-// export function handleClick_allgemeiner_querschnitt() {
-//   console.log('handleClick_allgemeiner_querschnitt()');
-
-//   const el = document.getElementById('id_dialog');
-//   console.log('id_dialog', el);
-//   console.log('QUERY Dialog', el?.shadowRoot?.getElementById('dialog'));
-//   (el?.shadowRoot?.getElementById('dialog') as HTMLDialogElement).showModal();
-// }
-
 
 
 
 //---------------------------------------------------------------------------------------------------------------
 export function calculate() {
   //------------------------------------------------------------------------------------------------------------
-  //console.log('calculate');
 
-  //resizeTables();
   return rechnen(1);
 }
 
@@ -225,131 +203,29 @@ export function resizeTables(mitUndo = false) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-// export function resizeTables() {
 //---------------------------------------------------------------------------------------------------------------
 
-// const elHaupt = document.getElementById('id_haupt') as drHaupt;
-// let shadow = elHaupt.shadowRoot;
-// if (shadow) {
 //   {
-//     const el_knoten = shadow.getElementById('id_button_nnodes');
-//     const nnodes = (el_knoten?.shadowRoot?.getElementById('nnodes') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_knoten_tabelle');
-//     el?.setAttribute('nzeilen', nnodes);
-//   }
-//   {
-//     const el_knoten = shadow.getElementById('id_button_nnodedisps');
-//     const nnodes = (el_knoten?.shadowRoot?.getElementById('nnodedisps') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_nnodedisps_tabelle');
-//     el?.setAttribute('nzeilen', nnodes);
-//   }
-//   {
-//     const el_elemente = shadow.getElementById('id_button_nelem');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nelem') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_element_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
 
 //   {
-//     const el_elemente = shadow.getElementById('id_button_nnodalloads');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nnodalloads') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_knotenlasten_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
 
 //   {
-//     const el_elemente = shadow.getElementById('id_button_nstreckenlasten');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nelemloads') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_streckenlasten_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
 
 //   {
-//     const el_elemente = shadow.getElementById('id_button_neinzellasten');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nelemloads') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_einzellasten_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
 
 //   {
-//     const el_elemente = shadow.getElementById('id_button_ntemperaturlasten');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nelemloads') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_temperaturlasten_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
 
 //   {
-//     const el_elemente = shadow.getElementById('id_button_nstabvorverformungen');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nstabvorverformungen') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_stabvorverfomungen_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
 
 //   {
-//     const el_elemente = shadow.getElementById('id_button_nvorspannungen');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nvorspannungen') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_vorspannungen_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
 
 //   {
-//     const el_elemente = shadow.getElementById('id_button_nspannschloesser');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nspannschloesser') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_spannschloesser_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
 
 //   {
-//     const el_elemente = shadow.getElementById('id_button_nlastfaelle');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nlastfaelle') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_lastfaelle_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
 
 //   {
-//     let el_elemente = shadow.getElementById('id_button_nkombinationen');
-//     let nelem = (el_elemente?.shadowRoot?.getElementById('nkombinationen') as HTMLInputElement).value;
-
-//     let el = shadow.getElementById('id_kombinationen_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//     //---------------------------------------
-//     el_elemente = shadow.getElementById('id_button_nlastfaelle');
-//     nelem = (el_elemente?.shadowRoot?.getElementById('nlastfaelle') as HTMLInputElement).value;
-
-//     el = shadow.getElementById('id_kombinationen_tabelle');
-//     el?.setAttribute('nspalten', String(Number(nelem) + 1)); // +1 wegen Kommentarspalte
-//   }
 
 //   {
-//     const el_elemente = shadow.getElementById('id_button_nnodalmass');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nnodalmass') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_knotenmassen_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
-
-//   {
-//     const el_elemente = shadow.getElementById('id_button_nkoppelfedern');
-//     const nelem = (el_elemente?.shadowRoot?.getElementById('nkoppelfedern') as HTMLInputElement).value;
-
-//     const el = shadow.getElementById('id_koppelfedern_tabelle');
-//     el?.setAttribute('nzeilen', nelem);
-//   }
-
-//   if (System === 1) hideColumnsForFachwerk();
-
-//}
 
 //---------------------------------------------------------------------------------------------------------------
 export function clearTables() {
@@ -360,9 +236,6 @@ export function clearTables() {
 
     let el = shadow.getElementById('id_knoten_tabelle');
     el?.setAttribute('clear', '0');
-
-    // el = shadow.getElementById("id_nnodedisps_tabelle_gui");
-    // el?.setAttribute("clear", "0");
 
     el = shadow.getElementById('id_element_tabelle');
     el?.setAttribute('clear', '0');
@@ -444,11 +317,6 @@ export async function button_neue_eingabe(): Promise<boolean> {
   if (shadow) {
 
     const el = shadow.getElementById('id_dialog_neue_eingabe');
-    // console.log('id_dialog_neue_eingabe', el);
-    // console.log(
-    //   'QUERY Dialog',
-    //   el?.shadowRoot?.getElementById('dialog_neue_eingabe')
-    // );
 
     (el?.shadowRoot?.getElementById('dialog_neue_eingabe') as HTMLDialogElement).addEventListener('close', dialog_neue_eingabe_closed);
 
@@ -492,8 +360,6 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
       let el = shadow.getElementById('id_button_nnodes') as drButtonPM;
       console.log('el id_button_nnodes', el);
       el.setValue(0);
-      // el = shadow.getElementById("id_button_nnodedisps_gui") as drButtonPM;
-      // el.setValue(0);
       el = shadow.getElementById('id_button_nelem') as drButtonPM;
       el.setValue(0);
       el = shadow.getElementById('id_button_nnodalloads') as drButtonPM;
@@ -664,8 +530,6 @@ export function gleichungssystem_darstellen(check: boolean) {
   //-------------------------------------------------------------------------------------------------------------
   console.log('in gleichungssystem_darstellen', check);
   show_gleichungssystem(check);
-  //myFunction_get();
-  //myFunction_set();
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -684,7 +548,6 @@ export function elem_select_changed() {
 //---------------------------------------------------------------------------------------------------------------
 export function berechnungsart_changed() {
   //---------------------------------------------------------------------------------------------------------------
-  // console.log("berechnungsart_changed");
   const shadow = document.getElementById('id_haupt')?.shadowRoot;
   if (shadow) {
     const sel = shadow.getElementById('id_stadyn') as HTMLSelectElement;
@@ -699,7 +562,6 @@ export function berechnungsart_changed() {
 //---------------------------------------------------------------------------------------------------------------
 export function elementTabelle_gelenke_anzeigen(check: boolean) {
   //-------------------------------------------------------------------------------------------------------------
-  // console.log("in elementTabelle_gelenke_anzeigen", check);
 
   const shadow = document.getElementById('id_haupt')?.shadowRoot;
   if (shadow) {
@@ -716,7 +578,6 @@ export function elementTabelle_gelenke_anzeigen(check: boolean) {
 //---------------------------------------------------------------------------------------------------------------
 export function elementTabelle_starre_enden_anzeigen(check: boolean) {
   //-------------------------------------------------------------------------------------------------------------
-  // console.log("in elementTabelle_starre_enden_anzeigen", check);
 
   const shadow = document.getElementById('id_haupt')?.shadowRoot;
   if (shadow) {
@@ -733,7 +594,6 @@ export function elementTabelle_starre_enden_anzeigen(check: boolean) {
 //---------------------------------------------------------------------------------------------------------------
 export function elementTabelle_bettung_anzeigen(check: boolean) {
   //-------------------------------------------------------------------------------------------------------------
-  // console.log("in elementTabelle_bettung_anzeigen", check);
 
   const shadow = document.getElementById('id_haupt')?.shadowRoot;
   if (shadow) {

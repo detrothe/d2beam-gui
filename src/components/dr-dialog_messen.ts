@@ -195,7 +195,6 @@ export class drDialogMessen extends LitElement {
   }
 
   _dialog_ok() {
-    //console.log("dialog_ok");
     const shadow = this.shadowRoot;
     if (shadow) {
       (shadow.getElementById("dialog_messen") as HTMLDialogElement).close("ok");
@@ -203,14 +202,12 @@ export class drDialogMessen extends LitElement {
   }
 
   _dialog_abbruch() {
-    //console.log("dialog_abbruch");
     const shadow = this.shadowRoot;
     if (shadow) (shadow.getElementById("dialog_messen") as HTMLDialogElement).close("cancel");
   }
 
   set_dxdz(dx: number, dz: number) {
     const shadow = this.shadowRoot;
-    //console.log("id_x", (shadow?.getElementById("id_x") as HTMLInputElement).value);
     let el = this.shadowRoot?.getElementById("id_dx") as HTMLSpanElement;
     el.innerHTML = myFormat(dx, 1, 3);
     el = this.shadowRoot?.getElementById("id_dz") as HTMLSpanElement;

@@ -542,7 +542,6 @@ export class drDialogStabEigenschaften extends LitElement {
 
     let index = el.selectedIndex;
     let name = el.children.item(index)?.textContent;
-    //console.log("in getSelectedOptionByName",index,name)
 
     if (typeof name === 'string') return name;
     else return '';
@@ -568,7 +567,6 @@ export class drDialogStabEigenschaften extends LitElement {
     el = shadow?.getElementById('id_Me') as SlCheckbox;
     gelenke[5] = el.checked;
 
-    //console.log("id_na", el.checked)
     return gelenke;
   }
 

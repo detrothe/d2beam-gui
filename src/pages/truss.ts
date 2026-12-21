@@ -9,8 +9,6 @@ import { nelTeilungen } from "./rechnen_optionen"
 import { THIIO_flag, stadyn, matprop_flag } from "./rechnen_optionen"
 import { node, element, eload, neloads, ntotalEloads, nlastfaelle, nkombinationen, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand"
 
-//import { BubbleSort } from "./lib"
-
 export class CTruss extends CElement {
 
     neqe = 4
@@ -125,7 +123,6 @@ export class CTruss extends CElement {
 
 
     ich_bin(_ielem: number) {
-        //console.log("Ich bin ein Truss Element , No ", ielem)
     }
 
 
@@ -227,7 +224,6 @@ export class CTruss extends CElement {
             this.emass = Array.from(Array(4), () => new Array(4));
             this.emassG = Array.from(Array(4), () => new Array(4));
             this.mue = this.wichte * this.area / 10   // in Tonnen/m
-            //console.log("wichte", this.wichte)
             this.mass_gesamt = this.mue * this.sl
         }
 
@@ -246,48 +242,7 @@ export class CTruss extends CElement {
             xx = xx + delta_x
         }
 
-        // let sort = 0
         let nelTeilungenNeu = this.nTeilungen + 1
-        // for (let ieload = 0; ieload < ntotalEloads; ieload++) {                   //jetzt zusaetzliche Teilungspunkte fuer die jeweilige Einzellast, falls xP in x_ nicht enthalten ist
-        //     if (eload[ieload].element === ielem && (eload[ieload].art === 6)) {
-
-        //         if (Math.abs(this.x_[0] - eload[ieload].x) < 0.0000001) continue;  // nichts zu tun wenn Last am Anfang oder Ende des Stabs angreift
-        //         if (Math.abs(this.x_[this.nTeilungen] - eload[ieload].x) < 0.0000001) continue;
-
-        //         let nn = 0
-        //         for (j = 0; j < nelTeilungenNeu; j++) {     // bei erster und letzter Stelle braucht nichts eingefügt zu werden
-        //             if (Math.abs(this.x_[j] - eload[ieload].x) < 0.0000001) { //xP schon in x_ enthalten, also xP nur 1mal hinzufuegen
-        //                 nn = 1
-        //             }
-        //         }
-
-        //         if (nn === 1) {
-        //             for (j = this.nTeilungen; j < nelTeilungenNeu; j++) {
-        //                 if (Math.abs(this.x_[j] - eload[ieload].x) < 0.0000001) { //xP schon 2mal in x_ enthalten
-        //                     nn = 0
-        //                 }
-        //             }
-        //             if (nn === 1) {
-        //                 nelTeilungenNeu++;
-        //                 this.x_.push(eload[ieload].x)
-        //                 sort = 1
-        //             }
-        //         }
-        //         else if (nn === 0) {                   //xP war nicht enthalten,deshalb jetzt xP 2mal zu x_ dazu fuegen
-        //             nn = 2
-        //             nelTeilungenNeu += 2
-        //             this.x_.push(eload[ieload].x)
-        //             this.x_.push(eload[ieload].x)
-        //             sort = 1
-        //         }
-
-        //     }
-        // }
-        // console.log("vor BUBBLESORT", this.x_)
-
-        // if (sort > 0) BubbleSort(this.x_);
-
-        // console.log("nach BUBBLESORT", this.x_)
 
         this.nTeilungen = nelTeilungenNeu
 
@@ -542,7 +497,6 @@ export class CTruss extends CElement {
     berechneLokaleElementmassenmatrix() {
 
         let EAL = (this.mue + this.mue_last) * this.sl / 6
-        //console.log("EAL", EAL, this.mue)
 
         this.emass[0][0] = 2 * EAL
         this.emass[0][1] = 0.0
@@ -577,8 +531,6 @@ export class CTruss extends CElement {
         let j: number, k: number
         const help = Array.from(Array(4), () => new Array(this.neqeG));
 
-        //console.log("berechneElementsteifigkeitsmatrix", theorie, this.normalkraft)
-
         this.berechneLokaleElementsteifigkeitmatrix()
 
         if (theorie === 0) {
@@ -593,28 +545,6 @@ export class CTruss extends CElement {
                     help[j][k] = sum
                 }
             }
-
-            // let EAL = this.emodul * this.area / this.sl
-            // const sico = EAL * this.sinus * this.cosinus
-            // const co2 = EAL * this.cosinus * this.cosinus
-            // const si2 = EAL * this.sinus * this.sinus
-
-            // this.estiffG[0][0] = co2
-            // this.estiffG[0][1] = sico
-            // this.estiffG[0][2] = -co2
-            // this.estiffG[0][3] = -sico
-            // this.estiffG[1][0] = sico
-            // this.estiffG[1][1] = si2
-            // this.estiffG[1][2] = -sico
-            // this.estiffG[1][3] = -si2
-            // this.estiffG[2][0] = -co2
-            // this.estiffG[2][1] = -sico
-            // this.estiffG[2][2] = co2
-            // this.estiffG[2][3] = sico
-            // this.estiffG[3][0] = -sico
-            // this.estiffG[3][1] = -si2
-            // this.estiffG[3][2] = sico
-            // this.estiffG[3][3] = si2
 
             for (j = 0; j < 4; j++) {
                 for (k = 0; k < 4; k++) {
@@ -634,7 +564,6 @@ export class CTruss extends CElement {
                 for (k = 0; k < 4; k++) {
                     sum = 0.0
                     for (let l = 0; l < 4; l++) {
-                        // sum = sum + this.estmL2[j][l] * this.trans[l][k]
                         sum = sum + this.estmL2[j][l] * this.transU[l][k]
                     }
                     help[j][k] = sum
@@ -653,9 +582,6 @@ export class CTruss extends CElement {
             }
         }
 
-        // for (j = 0; j < 4; j++) {
-        //     console.log("this.estiffG", this.estiffG[j])
-        // }
     }
 
     //---------------------------------------------------------------------------------------------
@@ -671,7 +597,6 @@ export class CTruss extends CElement {
                 for (j = 0; j < 4; j++) {
                     lmj = this.lm[j];
                     if (lmj >= 0) {
-                        // stiff[lmi][lmj] = stiff[lmi][lmj] + this.estiff[i][j];
                         stiff[lmi][lmj] = stiff[lmi][lmj] + this.estiffG[i][j];
                     }
                 }
@@ -687,8 +612,6 @@ export class CTruss extends CElement {
         let sum: number
         let j: number, k: number
         const help = Array.from(Array(4), () => new Array(4));
-
-        //console.log("berechneElementmassenmatrix")
 
 
         for (j = 0; j < 4; j++) {
@@ -713,9 +636,6 @@ export class CTruss extends CElement {
             }
         }
 
-        // for (j = 0; j < 4; j++) {
-        //     console.log("this.emassG", this.emassG[j])
-        // }
     }
 
 
@@ -787,12 +707,10 @@ export class CTruss extends CElement {
                 sum = 0.0
                 for (let l = 0; l < 4; l++) {
                     sum = sum + this.transU[l][j] * help[l][k]
-                    // sum = sum + this.transF[j][l] * help[l][k]
                 }
                 this.estiff_sig[j][k] = -sum * this.normalkraft
             }
         }
-        //console.log("NORMALKRAFT", this.normalkraft)
     }
 
     //---------------------------------------------------------------------------------------------
@@ -819,8 +737,6 @@ export class CTruss extends CElement {
     //---------------------------------------------------------------------------------------------
     berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[], nur_steifigkeit = false) {
 
-        //console.log("Berechne Interne Kräfte    T R U S S ")
-
         let ieq: number, i: number, j: number, k: number
         let sum: number
         let Fi = Array(4).fill(0)
@@ -836,8 +752,6 @@ export class CTruss extends CElement {
                 if (matprop_flag > 0) U0[j] = U_total[ieq] - akt
             }
         }
-
-        //console.log("this.u[]", ielem, iter, this.neqeG, this.u, U0)
 
         for (j = 0; j < this.neqeG; j++) {
             sum = 0.0
@@ -858,8 +772,6 @@ export class CTruss extends CElement {
                 this.F[j] += sum; Fi[j] += sum
             }
         }
-
-        //console.log("this.F[]", this.F)
 
         // internen Kraftvektor berechnen für Iterationen
 
@@ -882,11 +794,9 @@ export class CTruss extends CElement {
 
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastf)) {
-                    //if (eload[ieload].art !== 8) {
                     for (i = 0; i < this.neqeG; i++) {
                         this.F[i] = this.F[i] + eload[ieload].el_r[i]
                     }
-                    //}
                 }
             }
         }
@@ -935,8 +845,6 @@ export class CTruss extends CElement {
         if (this.kr_aktiv() && !nur_steifigkeit) this.kr_N = this.kr_normalkraft()
 
 
-        //console.log('lokale Schnittgrößen, Element', (ielem + 1), this.FL)
-
         if (THIIO_flag === 0) {
             this.normalkraft = 0.0
         } else {
@@ -944,8 +852,6 @@ export class CTruss extends CElement {
             if (this.normalkraft > 0.0) this.normalkraft = 0.0           // keine Zugversteifung
         }
 
-
-        //console.log("N O R M A L K R A F T von Element ", ielem, " = ", this.normalkraft)
 
         for (i = 0; i < 4; i++) { // Verformungen lokal
             sum = 0.0
@@ -955,7 +861,6 @@ export class CTruss extends CElement {
             this.edispL[i] = sum
         }
 
-        //console.log("TRUSS", matprop_flag, this.stabtyp, this.FL)
         if (matprop_flag > 0 && this.stabtyp > 1) {    // nichtlinear
 
             let u0 = Array(4);
@@ -971,7 +876,6 @@ export class CTruss extends CElement {
             console.log("in nur", ielem, iter, ' du= ', (u0[2] - u0[0]) * 1000, -u_0 * 1000)
 
             if (this.stabtyp === 2) {   // nur Zug
-                //console.log("in nur Zugstab", ielem, iter, du*1000, this.FL[0], this.FL[2], this.edispL)
                 if (du < 0.0) {
                     this.stabendkraefte_ausgefallen(kombiTabelle[iLastf - 1])
                     this.e_tang = 0.0
@@ -991,7 +895,6 @@ export class CTruss extends CElement {
             }
 
             if (this.stabtyp === 3) {   // nur Druck
-                //console.log("in nur Druckstab", ielem, iter, du*1000, this.FL[0], this.FL[2], this.edispL)
                 if (du > 0.0) {
                     this.stabendkraefte_ausgefallen(kombiTabelle[iLastf - 1])
                     this.e_tang = 0.0
@@ -1019,9 +922,6 @@ export class CTruss extends CElement {
         this.phiL = (this.edispL[3] - this.edispL[1]) / this.sl   // Stabdrehung
         this.NR = this.FL[0]
 
-        //this.FL[1] = this.FL[1] - this.normalkraft * this.phiL
-
-        //console.log("--- Bemessungsquerkraft",(ielem+1),this.VL,this.FL[0] * this.phiL, this.phiL)
         return this.FL;
     }
 
@@ -1072,11 +972,8 @@ export class CTruss extends CElement {
 
         let nodi: number
 
-        //console.log("Lagerkräfte d2beam",this.F)
-
         for (let i = 0; i < 2; i++) {
             nodi = this.nod[i]
-            //console.log("nodi", i, nodi)
             lagerkraft[nodi][0] = lagerkraft[nodi][0] - this.F[2 * i]
             lagerkraft[nodi][1] = lagerkraft[nodi][1] - this.F[2 * i + 1]
         }
@@ -1087,8 +984,6 @@ export class CTruss extends CElement {
     berechneElementlasten(ieload: number) {
 
         const sl = this.sl
-        // const sl2 = sl * sl
-        // const sl3 = sl2 * sl
 
         if (eload[ieload].art === 0) {                          // Trapezstreckenlast senkrecht auf Stab
 
@@ -1263,7 +1158,6 @@ export class CTruss extends CElement {
         for (let j = 0; j < this.neqeG; j++) {
             let sum = 0.0
             for (let k = 0; k < 4; k++) {
-                // sum += this.transF[j][k] * eload[ieload].re[k]
                 sum += this.transU[k][j] * eload[ieload].re[k]
             }
             eload[ieload].el_r[j] = sum
@@ -1291,8 +1185,6 @@ export class CTruss extends CElement {
             }
         }
 
-        //console.log("dispG", dispG)
-
         for (i = 0; i < 4; i++) {
             sum = 0.0
             for (j = 0; j < this.neqeG; j++) {
@@ -1311,22 +1203,12 @@ export class CTruss extends CElement {
 
         // jetzt noch die Anteile aus Stabvorverformungen
 
-        // console.log("ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß   nstabvorverfomungen", nstabvorverfomungen)
-        // for (i = 0; i < nstabvorverfomungen; i++) {
-        //     if (stabvorverformung[i].element === this.ielem) {
-        //         console.log("Element ", +i + 1, ' hat Stabvorverformungen')
-        //         v0[1] = stabvorverformung[i].p[0]
-        //         v0[3] = stabvorverformung[i].p[1]
-
         //         // v0[2] = -(v0[4] - v0[1] / this.sl)
         //         // v0[5] = v0[2]
 
         //         // let v0m = stabvorverformung[i].p[2]
         //         // v0[2] = v0[2] - 4.0 * v0m / this.sl
         //         // v0[5] = v0[5] + 4.0 * v0m / this.sl
-        //     }
-
-        // }
 
         v0[1] = stabvorverformung_komb[this.ielem][ikomb].w0a
         v0[3] = stabvorverformung_komb[this.ielem][ikomb].w0e
@@ -1346,7 +1228,6 @@ export class CTruss extends CElement {
             sum = 0.0
             for (j = 0; j < 4; j++) {
                 sum += this.transU[j][i] * FeL[j]
-                //sum += this.transF[i][j] * FeL[j]
             }
             this.Fe[i] = Fe[i] = sum          // global
         }
@@ -1368,7 +1249,6 @@ export class CTruss extends CElement {
                 edisp[j] = 0.0
             }
         }
-        //console.log("disp", edisp)
 
         for (let i = 0; i < 4; i++) {
             let sum = 0.0
@@ -1377,7 +1257,6 @@ export class CTruss extends CElement {
             }
             edispL[i] = sum
         }
-        //console.log("dispL", edispL)
     }
 
 
@@ -1395,7 +1274,6 @@ export class CTruss extends CElement {
                 edisp[j] = 0.0
             }
         }
-        //console.log("disp", edisp)
 
         for (let i = 0; i < 4; i++) {
             let sum = 0.0
@@ -1404,7 +1282,6 @@ export class CTruss extends CElement {
             }
             edispL[i] = sum
         }
-        //console.log("dispL", edispL)
     }
 
     //---------------------------------------------------------------------------------------------
@@ -1421,7 +1298,6 @@ export class CTruss extends CElement {
                 edisp[j] = 0.0
             }
         }
-        //console.log("eigen, disp", edisp)
 
         for (let i = 0; i < 4; i++) {
             let sum = 0.0
@@ -1430,7 +1306,6 @@ export class CTruss extends CElement {
             }
             edispL[i] = sum
         }
-        //console.log("eigen, dispL", edispL)
     }
 
 
@@ -1448,7 +1323,6 @@ export class CTruss extends CElement {
                 edisp[j] = 0.0
             }
         }
-        //console.log("eigen, disp", edisp)
 
         for (let i = 0; i < 4; i++) {
             let sum = 0.0
@@ -1457,7 +1331,6 @@ export class CTruss extends CElement {
             }
             edispL[i] = sum
         }
-        // console.log("eigen, dispL", edispL)
     }
 
     //---------------------------------------------------------------------------------------------
@@ -1484,16 +1357,11 @@ export class CTruss extends CElement {
         let EI = this.emodul * this.Iy
         let EA = this.emodul * this.area
 
-        //console.log("________________________________________________________________")
-        //console.log("class element: berechneElementSchnittgroessen von ", ielem, iLastf)
-
         const eta = this.eta
         const sl = this.sl
         const sl2 = sl * sl
         const sl3 = sl2 * sl
         const nenner = sl3 + 12. * eta * sl
-
-        //console.log("ETA", eta)
 
         if (THIIO_flag === 0 && matprop_flag === 0) {      // Theorie I. Ordnung und Nichtlinear
             for (let i = 0; i < 4; i++) edisp[i] = this.edispL[i]
@@ -1502,7 +1370,6 @@ export class CTruss extends CElement {
 
             for (let i = 0; i < 4; i++) edisp[i] = this.edispL[i] // Verformung
             for (let i = 0; i < 4; i++) edispG[i] = this.edispL[i] + this.edisp0[i]  // Verformung + Schiefstellung
-            //console.log(" 1 edisp", edisp)
 
             wL = this.wL
             wLG = this.wL + this.edisp0[1]
@@ -1524,13 +1391,8 @@ export class CTruss extends CElement {
                 }
             }
 
-            // console.log("wL = ", wL)
-            // console.log("edisp", edisp)
-            // console.log("edispL", this.edispL)
-            // console.log("edisp0", this.edisp0)
         }
 
-        //let d_x = this.sl / (nelTeilungen)
         let x = 0.0
 
         for (let iteil = 0; iteil < this.nTeilungen; iteil++) {
@@ -1540,8 +1402,6 @@ export class CTruss extends CElement {
             Vx = 0.0
             Mx = 0.0
             Nx = this.NL
-            //ux = 0.0
-            //wx = 0.0
 
             Nu[0] = (1.0 - x / sl);
             Nu[1] = x / sl
@@ -1558,23 +1418,17 @@ export class CTruss extends CElement {
             uxG = Nu[0] * edispG[0] + Nu[1] * edispG[2]
             wxG = Nu[0] * edispG[1] + Nu[1] * edispG[3];
             phix = 0.0
-            //phixG = -(Nphi[0] * edispG[1] + Nphi[1] * edispG[2] + Nphi[2] * edispG[4] + Nphi[3] * edispG[5]);  // im Uhrzeigersinn
-            //console.log("phix", x, phix)
 
             if (THIIO_flag === 1) {
 
                 dwx = wxG - wLG
                 dwxG = wxG - wLG
-                //if (this.NL < 0.0) Mx = Mx - this.NL * (wxG - wLG)  //?
 
                 for (let i = 0; i < nstabvorverfomungen; i++) {
                     if (stabvorverformung[i].element === this.ielem) {
-                        //console.log("Element ", +i + 1, ' hat Stabvorverformungen')
                         let w0a = stabvorverformung[i].p[0]
                         let w0e = stabvorverformung[i].p[1]
-                        //let v0m = stabvorverformung[i].p[2]
                         let w0x = (w0e - w0a) * x / sl // + 4.0 * v0m * x / sl * (1.0 - x / sl)
-                        // if (this.NL < 0.0) Mx = Mx - this.NL * w0x
                         wxG += w0x + w0a;
                     }
 
@@ -1591,72 +1445,38 @@ export class CTruss extends CElement {
 
                         if (eload[ieload].art === 0) {                            // Trapezstreckenlast senkrecht auf Stab
 
-                            // const pL = eload[ieload].pL
-                            // const pR = eload[ieload].pR
-                            // const dp = pR - pL
-
                             // Vx = Vx - pL * x - dp * x * x / sl / 2.
                             // Mx = Mx - pL * x * x / 2. - dp * x * x * x / sl / 6.
 
-                            //wx += pL / 24.0 * (x ** 4 - 2 * sl * x ** 3 + sl * sl * x * x) / EI
-                            // let temp = pL / 24.0 * x ** 4 + dp / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
-                            // temp += this.eta * (-pL / 2 * x * x - dp / sl / 6 * x ** 3 + eload[ieload].C1 * x)
-                            // wx = wx + temp / EI
-                            // temp = pL / 6.0 * x ** 3 + dp / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x ** 2 - eload[ieload].C2 * x
-                            // phix = phix + temp / EI
                         }
                         else if (eload[ieload].art === 1) {                       // Trapezstreckenlast z-Richtung
 
                             const pL = eload[ieload].pL
                             const pR = eload[ieload].pR
 
-                            //let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
-                            //let pzR = this.cosinus * pR
                             let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
                             let pxR = this.sinus * pR
 
                             const dpx = pxR - pxL
-                            //const dpz = pzR - pzL
 
                             Nx = Nx - pxL * x - dpx * x * x / sl / 2.
                             // Vx = Vx - pzL * x - dpz * x * x / sl / 2.
                             // Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
-
-                            //     ux += (pxL + dpx * x / 3.0) * x * (sl - x) / 2.0 / EA
-
-                            // let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
-                            // wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
-                            //console.log("wl",THIIO_flag,ielem,ieload,wl,- this.NL * wl)
-                            // if (THIIO_flag === 1) Mx = Mx - this.NL * wl
-
-                            // wx += wl
-                            // phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
 
                         }
                         else if (eload[ieload].art === 2) {                       // Trapezstreckenlast z-Richtung, Projektion
 
-                            //console.log("Projektion",this.dx, sl)
                             const pL = eload[ieload].pL * this.dx / this.sl
                             const pR = eload[ieload].pR * this.dx / this.sl
 
-                            //let pzL = this.cosinus * pL                           // Lastanteil senkrecht auf Stab
-                            //let pzR = this.cosinus * pR
                             let pxL = this.sinus * pL                             // Lastanteil parallel zum Stab
                             let pxR = this.sinus * pR
 
                             const dpx = pxR - pxL
-                            //const dpz = pzR - pzL
 
                             Nx = Nx - pxL * x - dpx * x * x / sl / 2.
                             // Vx = Vx - pzL * x - dpz * x * x / sl / 2.
                             // Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
-
-                            // ux += (pxL + dpx * x / 3.0) * x * (sl - x) / 2.0 / EA
-
-                            // let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
-                            // wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
-                            // wx += wl
-                            // phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
 
                         }
                         else if (eload[ieload].art === 3) {                         // Trapezstreckenlast x-Richtung
@@ -1664,53 +1484,32 @@ export class CTruss extends CElement {
                             const pL = eload[ieload].pL
                             const pR = eload[ieload].pR
 
-                            //let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
-                            //let pzR = -this.sinus * pR
                             let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
                             let pxR = this.cosinus * pR
 
                             const dpx = pxR - pxL
-                            //const dpz = pzR - pzL
 
                             Nx = Nx - pxL * x - dpx * x * x / sl / 2.
                             // Vx = Vx - pzL * x - dpz * x * x / sl / 2.
                             // Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
 
-                            // ux += (pxL + dpx * x / 3.0) * x * (sl - x) / 2.0 / EA
-
-                            // let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
-                            // wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
                             // //console.log("wl",THIIO_flag,ielem,ieload,wl,- this.NL * wl)
                             // // if (THIIO_flag === 1) Mx = Mx - this.NL * wl
-
-                            // wx += wl
-                            // phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
 
                         }
                         else if (eload[ieload].art === 4) {                         // Trapezstreckenlast x-Richtung, Projektion
 
-                            //console.log("Projektion",this.dx, sl)
                             const pL = eload[ieload].pL * this.dz / sl
                             const pR = eload[ieload].pR * this.dz / sl
 
-                            //let pzL = -this.sinus * pL                              // Lastanteil senkrecht auf Stab
-                            //let pzR = -this.sinus * pR
                             let pxL = this.cosinus * pL                             // Lastanteil parallel zum Stab
                             let pxR = this.cosinus * pR
 
                             const dpx = pxR - pxL
-                            //const dpz = pzR - pzL
 
                             Nx = Nx - pxL * x - dpx * x * x / sl / 2.
                             // Vx = Vx - pzL * x - dpz * x * x / sl / 2.
                             // Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
-
-                            // ux += (pxL + dpx * x / 3.0) * x * (sl - x) / 2.0 / EA
-
-                            // let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
-                            // wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
-                            // wx += wl
-                            // phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
 
                         }
 
@@ -1723,10 +1522,6 @@ export class CTruss extends CElement {
                             Nu[1] = x / sl
                             Nw[0] = (1.0 - x / sl);
                             Nw[1] = x / sl
-                            // Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
-                            // Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
-                            // Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
-                            // Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
                             ux += Nu[0] * edisp0[0] + Nu[1] * edisp0[2]
                             wx += Nw[0] * edisp0[1] + Nw[1] * edisp0[3];
                         }
@@ -1736,8 +1531,6 @@ export class CTruss extends CElement {
                 disp = Math.sqrt(ux * ux + wx * wx) * 1000.0      // in mm
 
                 if (Math.abs(Nx) > maxValue_lf[iLastf].N) maxValue_lf[iLastf].N = Math.abs(Nx)
-                // if (Math.abs(Vx) > maxValue_lf[iLastf].Vz) maxValue_lf[iLastf].Vz = Math.abs(Vx)
-                // if (Math.abs(Mx) > maxValue_lf[iLastf].My) maxValue_lf[iLastf].My = Math.abs(Mx)
                 if (disp > maxValue_lf[iLastf].disp) maxValue_lf[iLastf].disp = disp
 
                 this.M_[iLastf][iteil] = 0.0  //Mx
@@ -1754,27 +1547,14 @@ export class CTruss extends CElement {
 
                     if (eload[ieload].element === ielem) {
                         const index = eload[ieload].lf - 1
-                        //console.log("elem kombi index", index, kombiTabelle[iLastf][index])
                         if (kombiTabelle[iLastf][index] !== 0.0) {
 
                             let fact = kombiTabelle[iLastf][index]
 
                             if (eload[ieload].art === 0) {              // Trapezstreckenlast senkrecht auf Stab
 
-                                // const pL = eload[ieload].pL * kombiTabelle[iLastf][index]
-                                // const pR = eload[ieload].pR * kombiTabelle[iLastf][index]
-                                // const dp = pR - pL
-
                                 // Vx = Vx - pL * x - dp * x * x / sl / 2.
                                 // Mx = Mx - pL * x * x / 2 - dp * x * x * x / sl / 6.
-
-                                // let wl = pL / 24.0 * x ** 4 + dp / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
-                                // wl = (wl + this.eta * (-pL / 2 * x * x - dp / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                                // //console.log("wl0", THIIO_flag, ielem, ieload, wl, - this.NL * wl, Mx, Mx - this.NL * wl)
-                                // if (this.NL < 0.0) Mx = Mx - this.NL * wl
-
-                                // wx += wl
-                                // wxG += wl
 
                             }
                             else if (eload[ieload].art === 1) {         // Trapezstreckenlast z-Richtung
@@ -1795,19 +1575,7 @@ export class CTruss extends CElement {
                                 // Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
 
 
-                                // let ul = (pxL + dpx * x / 3.0) * x * (sl - x) / 2.0 / EA
-                                // ux += ul
-                                // uxG += ul
-
-                                // let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
-                                // wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                                // if (this.NL < 0.0) Mx = Mx - this.NL * wl + (pxL + pxR) * x / 4 * dwx
                                 // //console.log("wl1", ielem, x, ieload, wl, - this.NL * wl, Mx)
-
-                                // wx += wl
-                                // wxG += wl
-
-                                // phix += (pzL / 6.0 * x ** 3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x ** 2 - eload[ieload].C2 * x) / EI
 
                             }
                             else if (eload[ieload].art === 2) {         // Trapezstreckenlast z-Richtung, Projektion
@@ -1828,20 +1596,7 @@ export class CTruss extends CElement {
                                 // Vx = Vx - pzL * x - dpz * x * x / sl / 2.
                                 // Mx = Mx - pzL * x * x / 2. - dpz * x * x * x / sl / 6.
 
-                                // let ul = (pxL + dpx * x / 3.0) * x * (sl - x) / 2.0 / EA
-                                // ux += ul
-                                // uxG += ul
-
-                                // let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
-                                // wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                                // //console.log("wl2", THIIO_flag, ielem, ieload, wl, - this.NL * wl, Mx, Mx - Nx * wl)
-                                // if (this.NL < 0.0) Mx = Mx - this.NL * wl + (pxL + pxR) * x / 4 * dwx
                                 // //if (Nm < 0.0) Mx = Mx - Nm * wl + (pxL + pxR) * x / 4 * dwx
-
-                                // wx += wl
-                                // wxG += wl
-
-                                // phix += (pzL / 6.0 * x ** 3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x ** 2 - eload[ieload].C2 * x) / EI
 
                             }
                             else if (eload[ieload].art === 3) {                         // Trapezstreckenlast x-Richtung
@@ -1861,25 +1616,11 @@ export class CTruss extends CElement {
                                 // Vx = Vx - pzL * x - dpz * x * x / sl / 2.
                                 // Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
 
-                                // let ul = (pxL + dpx * x / 3.0) * x * (sl - x) / 2.0 / EA
-                                // ux += ul
-                                // uxG += ul
-
-                                // let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
-                                // wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                                // //console.log("wl",THIIO_flag,ielem,ieload,wl,- this.NL * wl)
-                                // if (this.NL < 0.0) Mx = Mx - this.NL * wl + (pxL + pxR) * x / 4 * dwxG
                                 // //console.log("Mx3", ielem, x, Mx)
-
-                                // wx += wl
-                                // wxG += wl
-
-                                // phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
 
                             }
                             else if (eload[ieload].art === 4) {                         // Trapezstreckenlast x-Richtung, Projektion
 
-                                //console.log("Projektion",this.dx, sl)
                                 const pL = eload[ieload].pL * this.dz / sl
                                 const pR = eload[ieload].pR * this.dz / sl
 
@@ -1895,101 +1636,13 @@ export class CTruss extends CElement {
                                 // Vx = Vx - pzL * x - dpz * x * x / sl / 2.
                                 // Mx = Mx - pzL * x * x / 2 - dpz * x * x * x / sl / 6.
 
-                                // let ul = (pxL + dpx * x / 3.0) * x * (sl - x) / 2.0 / EA
-                                // ux += ul
-                                // uxG += ul
-
-                                // let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
-                                // wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                                // wx += wl
-                                // wxG += wl
-
-                                // phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
-
-                                // if (this.NL < 0.0) Mx = Mx - this.NL * wl + (pxL + pxR) * x / 4 * dwx
                             }
 
 
-                            // else if (eload[ieload].art === 6) {         // Einzellast oder Moment
-
-                            //     const xP = eload[ieload].x
-                            //     const P = eload[ieload].P * fact
-                            //     const M = eload[ieload].M * fact
-                            //     let edisp = Array(6).fill(0.0);
-                            //     let wl = 0.0
-
-                            //     if (iteil > 0) {
-                            //         let xxx = Math.abs(x - this.x_[iteil - 1])
-                            //         let xxxx = Math.abs(x - eload[ieload].x)
-                            //         //If (x > eload(ieload).xP) Or (x = x_(j - 1) And x = eload(ieload).xP) Then
-                            //         if ((x > xP) || (xxx < 0.000000000001 && xxxx < 0.000000000001)) {
-
-                            //             Vx = Vx - P
-                            //             Mx = Mx - M - P * (x - xP)
-                            //             edisp[1] = fact * (eload[ieload].CwP + eload[ieload].CwM); edisp[2] = fact * (eload[ieload].CphiP + eload[ieload].CphiM);
-
-                            //             const xx = x - xP;
-                            //             const xx2 = xx * xx
-                            //             const sl = this.sl - xP
-                            //             const nenner = sl ** 3 + 12. * eta * sl
-                            //             Nw[0] = (2. * xx ** 3 - 3. * sl * xx ** 2 - 12. * eta * xx + sl ** 3 + 12. * eta * sl) / nenner;
-                            //             Nw[1] = -((sl * xx ** 3 + (-2. * sl ** 2 - 6. * eta) * xx ** 2 + (sl ** 3 + 6. * eta * sl) * xx) / nenner);
-                            //             Nw[2] = -((2. * xx ** 3 - 3. * sl * xx ** 2 - 12. * eta * xx) / nenner);
-                            //             Nw[3] = -((sl * xx ** 3 + (6. * eta - sl ** 2) * xx ** 2 - 6. * eta * sl * xx) / nenner);
-                            //             wx += wl = Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
-                            //             Nphi[0] = 6.0 * (sl * xx - xx2) / nenner
-                            //             Nphi[1] = (3 * sl * xx2 + (-12 * eta - 4 * sl ** 2) * xx + 12 * sl * eta + sl ** 3) / nenner
-                            //             Nphi[2] = -6.0 * (sl * xx - xx2) / nenner
-                            //             Nphi[3] = (3 * sl * xx2 + (12 * eta - 2 * sl ** 2) * xx) / nenner
-                            //             phix -= Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5];  // im Uhrzeigersinn
-
                             //             //console.log("Nw,edisp", wx, edisp, Nw)
-                            //         } else {
-                            //             edisp[4] = fact * (eload[ieload].CwP + eload[ieload].CwM); edisp[5] = fact * (eload[ieload].CphiP + eload[ieload].CphiM);
-                            //             const sl = xP
-                            //             const sl2 = sl * sl
-                            //             const nenner = sl ** 3 + 12. * eta * sl
-                            //             Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
-                            //             Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
-                            //             Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
-                            //             Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
-                            //             wx += wl = Nw[0] * edisp[1] + Nw[1] * edisp[2] + Nw[2] * edisp[4] + Nw[3] * edisp[5];
-                            //             //console.log("Nw,edisp", wx, edisp, Nw)
-                            //             Nphi[0] = 6.0 * (sl * x - x2) / nenner
-                            //             Nphi[1] = (3 * sl * x2 + (-12 * eta - 4 * sl2) * x + 12 * sl * eta + sl2 * sl) / nenner
-                            //             Nphi[2] = -6.0 * (sl * x - x2) / nenner
-                            //             Nphi[3] = (3 * sl * x2 + (12 * eta - 2 * sl2) * x) / nenner
-                            //             phix -= Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5];  // im Uhrzeigersinn
 
-                            //         }
-                            //         if (this.NL < 0.0) Mx = Mx - this.NL * wl
-                            //         wxG += wl
-
-                            //     }
-                            //     else {
-                            //         if (Math.abs(x - xP) < 0.000000000001) {
-                            //             Vx = Vx - P
-                            //             Mx = Mx - M
-                            //         }
-                            //     }
-                            // }
-
-                            // else if (eload[ieload].art === 8) {         // Knotenverformung
-                            //     let edisp0 = Array(6)
-                            //     for (let i = 0; i < 6; i++) edisp0[i] = eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
                             //     //console.log("ART=8,edisp0", edisp0)
 
-                            //     Nu[0] = (1.0 - x / sl);
-                            //     Nu[1] = x / sl
-                            //     Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
-                            //     Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
-                            //     Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
-                            //     Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
-                            //     ux += Nu[0] * edisp0[0] + Nu[1] * edisp0[3]
-                            //     let wx0 = Nw[0] * edisp0[1] + Nw[1] * edisp0[2] + Nw[2] * edisp0[4] + Nw[3] * edisp0[5];
-                            //     //Mx = Mx - this.NL * (wx0 - wL)
-                            //     wx += wx0
-                            // }
                         }
                     }
                 }
@@ -1997,8 +1650,6 @@ export class CTruss extends CElement {
                 disp = Math.sqrt(ux * ux + wx * wx) * 1000.0
 
                 if (Math.abs(Nx) > maxValue_komb[iLastf].N) maxValue_komb[iLastf].N = Math.abs(Nx)
-                //if (Math.abs(Vx) > maxValue_komb[iLastf].Vz) maxValue_komb[iLastf].Vz = Math.abs(Vx)
-                //if (Math.abs(Mx) > maxValue_komb[iLastf].My) maxValue_komb[iLastf].My = Math.abs(Mx)
                 if (disp > maxValue_komb[iLastf].disp) maxValue_komb[iLastf].disp = disp
 
                 this.M_komb[iLastf][iteil] = 0.0  // Mx
@@ -2023,7 +1674,6 @@ export class CTruss extends CElement {
             }  // ende TH II Ordnung
 
             // console.log("x, Vx, Mx", x, Vx, Mx, wx, phix)
-            //x += d_x
         }
 
     }

@@ -6,11 +6,9 @@
 
 import { msg, configureLocalization } from '@lit/localize';
 import { sourceLocale, targetLocales } from './../generated/locale-codes.js';
-//import { update_button_language } from './cad_buttons.js';
 
 document.addEventListener("DOMContentLoaded", (_event) => {
   console.log("DOM fully loaded and parsed", getLocale());
-  //update_button_language();
 });
 
 // lit-localize schreibt <, > und & in reinen Text-Übersetzungen als &lt; &gt; &amp; in die

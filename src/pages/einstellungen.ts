@@ -21,9 +21,6 @@ import {
     set_touch_support
 } from "./cad_zustand";
 import { drHaupt } from "../components/dr-haupt.js";
-//console.log("vor getElementId")
-//document.getElementById("unitLength")?.addEventListener('change', einstellungen);
-//document.getElementById("id_body_width")?.addEventListener('change', set_body_width);
 
 export let current_unit_length = 'm'
 export let current_unit_stress = 'kN/cm²'
@@ -34,12 +31,6 @@ export let color_table_out = '#cfd915'     // Hintergrundfarbe der Tabellen (und
 export let color_table_text = '#000000'    // Textfarbe dazu
 
 let old_unit_length = 'cm'
-//console.log("vor readLocalStorage")
-
-//readLocalStorage();
-
-// document.documentElement.style.setProperty('--your-variable', '#YOURCOLOR');
-// document.querySelector(":root")
 
 //----------------------------------------------------------------------------------------------
 export function add_listeners_einstellungen() {
@@ -60,19 +51,6 @@ export function add_listeners_einstellungen() {
     }
 }
 
-/*
-//----------------------------------------------------------------------------------------------
-function set_body_width() {
-    //------------------------------------------------------------------------------------------
-    const el = document.getElementById("id_body_width") as HTMLInputElement;
-    let wert = Number(testeZahl(el.value))
-    //if (wert > document.documentElement.clientWidth) wert = document.documentElement.clientWidth
-    if (wert > 200) {  // Mindestbreite, sonst kann man nichts mehr eingeben
-        body_width = wert
-        set_myScreen()
-    }
-}
-*/
 //----------------------------------------------------------------------------------------------
 function apply_cad_button_size(size: string) {
     //------------------------------------------------------------------------------------------
@@ -103,15 +81,7 @@ function set_font_size() {
             console.log("allow-touch-styles", i, elements[i])
         }
 
-        // elements = document.getElementsByClassName("lil-gui");
-        // for (let i = 0; i < elements.length; i++) {
-        //     console.log("lil-gui", i, elements[i])
-        // }
     }
-    /*
-    const gui = document.getElementById("panel_gui") as HTMLInputElement;
-    console.log("fs gui", gui.style.fontSize)
-    */
 }
 
 //----------------------------------------------------------------------------------------------
@@ -204,159 +174,14 @@ export function set_current_unit_length(unitLength: string) {
         auswahl.value = unitLength
 
         set_unit_factors(unitLength)
-        //setNewUnits()
     }
 
 }
-/*
-//----------------------------------------------------------------------------------------------
-function einstellungen() {
-    //------------------------------------------------------------------------------------------
-    //setNewUnits()
-
-    // vorhandene Tabellen neu ausgeben
-
-    let factor_length: number = 1.0    // Multiplikatoren
-    let factor_stress: number = 1.0    // Multiplikatoren
-
-    if (old_unit_length === 'cm' && current_unit_length === 'mm') {
-        factor_length = 10.0
-        factor_stress = 10.0
-    } else if (old_unit_length === 'cm' && current_unit_length === 'm') {
-        factor_length = 0.01
-        factor_stress = 10.0
-    } else if (old_unit_length === 'mm' && current_unit_length === 'cm') {
-        factor_length = 0.1
-        factor_stress = 0.1
-    } else if (old_unit_length === 'mm' && current_unit_length === 'm') {
-        factor_length = 0.001
-        factor_stress = 1.0
-    } else if (old_unit_length === 'm' && current_unit_length === 'mm') {
-        factor_length = 1000.0
-        factor_stress = 1.0
-    } else if (old_unit_length === 'm' && current_unit_length === 'cm') {
-        factor_length = 100.0
-        factor_stress = 0.1
-    }
-
-    let child: HTMLInputElement
-    const ntabelle = document.getElementById("nodeTable") as HTMLTableElement;
-    let nSpalten = ntabelle.rows[0].cells.length;
-    for (let i = 1; i < ntabelle.rows.length; i++) {
-        for (let j = 1; j < nSpalten; j++) {
-            child = ntabelle.rows[i].cells[j].firstElementChild as HTMLInputElement
-            let zahl = Number((parseFloat(child.value) * factor_length).toPrecision(12)) * 1  // Rundungsfehler beseitigen
-            child.value = zahl.toString()
-        }
-    }
-
-    const etabelle = document.getElementById("elemTable") as HTMLTableElement;
-    nSpalten = etabelle.rows[0].cells.length;
-    for (let i = 1; i < etabelle.rows.length; i++) {
-        child = etabelle.rows[i].cells[1].firstElementChild as HTMLInputElement  // Emodul
-        //child.value = (parseFloat(child.value) * factor_stress).toString()
-        let zahl = Number((parseFloat(child.value) * factor_stress).toPrecision(12)) * 1  // Rundungsfehler beseitigen
-        child.value = zahl.toString()
-
-        child = etabelle.rows[i].cells[3].firstElementChild as HTMLInputElement   // Dicke
-        //child.value = (parseFloat(child.value) * factor_length).toString()
-        zahl = Number((parseFloat(child.value) * factor_length).toPrecision(12)) * 1  // Rundungsfehler beseitigen
-        child.value = zahl.toString()
-    }
-
-    let el = document.getElementById("EMod_ref") as HTMLInputElement;
-    el.value = (parseFloat(el.value) * factor_stress).toString()
-
-    el = document.getElementById("fyRd") as HTMLInputElement;
-    el.value = (parseFloat(el.value) * factor_stress).toString()
-
-
-    old_unit_length = current_unit_length
-
-    set_unit_factors(current_unit_length)
-
-    //setNewUnits()
-
-}
-*/
-/*
-//----------------------------------------------------------------------------------------------
-export function setNewUnits() {
-    //------------------------------------------------------------------------------------------
-    const auswahl = document.getElementById("unitLength") as HTMLInputElement
-    const unit = auswahl.value
-    console.log("in setNewUnits : ", unit)
-
-    const nTabelle = document.getElementById("nodeTable") as HTMLTableElement;
-    let objCells: any
-    objCells = nTabelle.rows.item(0).cells;  // Überschrift Punkt zentrieren
-
-    if (unit === 'mm') {
-        objCells.item(1).innerHTML = 'y&#772; [mm]'
-        objCells.item(2).innerHTML = 'z&#772; [mm]'
-    }
-    else if (unit === 'cm') {
-        objCells.item(1).innerHTML = 'y&#772; [cm]'
-        objCells.item(2).innerHTML = 'z&#772; [cm]'
-    }
-    if (unit === 'm') {
-        objCells.item(1).innerHTML = 'y&#772; [m]'
-        objCells.item(2).innerHTML = 'z&#772; [m]'
-    }
-
-    let dicke: string
-    if (app.browserLanguage == 'de') {
-        dicke = 'Dicke'
-    } else {
-        dicke = 'width'
-    }
-    const eTabelle = document.getElementById("elemTable") as HTMLTableElement;
-    objCells = eTabelle.rows.item(0).cells;  // Überschrift Punkt zentrieren
-
-    if (unit === 'mm') {
-        objCells.item(1).innerHTML = 'E-Modul [N/mm²]'
-        objCells.item(3).innerHTML = dicke + ' t [mm]'
-    }
-    else if (unit === 'cm') {
-        objCells.item(1).innerHTML = 'E-Modul [kN/cm²]'
-        objCells.item(3).innerHTML = dicke + ' t [cm]'
-    }
-    if (unit === 'm') {
-        objCells.item(1).innerHTML = 'E-Modul [MN/m²]'
-        objCells.item(3).innerHTML = dicke + ' t [m]'
-    }
-
-    const el = document.getElementsByClassName("unit_stress")
-    console.log("el stress", el)
-    for (let i = 0; i < el.length; i++) {
-        console.log("innerhtml", el[i].innerHTML, el[i].textContent);
-        if (unit === 'mm') {
-            el[i].innerHTML = 'N/mm²'
-        } else if (unit === 'cm') {
-            el[i].innerHTML = 'kN/cm²'
-        } else if (unit === 'm') {
-            el[i].innerHTML = 'MN/m²'
-        }
-    }
-
-    current_unit_length = unit
-
-    if (unit === 'mm') {
-        current_unit_stress = 'N/mm²'
-    } else if (unit === 'cm') {
-        current_unit_stress = 'kN/cm²'
-    } else if (unit === 'm') {
-        current_unit_stress = 'MN/m²'
-    }
-
-}
-*/
 
 //----------------------------------------------------------------------------------------------
 function saveLocalStorage() {
     //------------------------------------------------------------------------------------------
 
-    //    const input = document.getElementById('id_cb_saveLocalStorage') as HTMLInputElement | null;
     console.log("in saveLocalStorage : ")
 
     const elHaupt = document.getElementById('id_haupt') as drHaupt;
@@ -371,7 +196,6 @@ function saveLocalStorage() {
         el = shadow.getElementById("id_color_table_text") as HTMLInputElement;
         color_table_text = el.value
 
-        //window.localStorage.setItem('current_unit_length', current_unit_length);
         window.localStorage.setItem('my_fontsize', my_fontsize);
         window.localStorage.setItem('color_table_out', color_table_out);
         window.localStorage.setItem('color_table_text', color_table_text);
@@ -403,22 +227,6 @@ export function readLocalStorage() {
     //------------------------------------------------------------------------------------------
 
     console.log("enter readLocalStorage")
-    /*
-    let unitLength = window.localStorage.getItem('current_unit_length');
-    //console.log("unit of length found in local storage", unitLength)
-
-    if (unitLength) {
-        current_unit_length = unitLength
-        old_unit_length = unitLength
-
-        const auswahl = document.getElementById("unitLength") as HTMLInputElement
-        auswahl.value = unitLength
-
-        set_unit_factors(unitLength)
-    } else {
-        console.log("nix gemacht")
-    }
-*/
 
     const elHaupt = document.getElementById('id_haupt') as drHaupt;
     let shadow = elHaupt.shadowRoot;
@@ -458,7 +266,6 @@ export function readLocalStorage() {
 
 
         let touch_support = window.localStorage.getItem('touch_support_tables');
-        //console.log('touch_support',touch_support)
         if (touch_support) {
             const el = shadow.getElementById("id_touch_support_tables") as SlCheckbox
             const isTrueSet = (touch_support?.toLowerCase?.() === 'true');
@@ -494,7 +301,6 @@ export function readLocalStorage() {
             const els = shadow.getElementById("id_locale-picker") as HTMLElement
             console.log("einlesen, els", els)
             let shad = els.shadowRoot?.getElementById("id_locale") as HTMLSelectElement;
-            //shad.value = locale
         }
 
         console.log("exit readLocalStorage")
@@ -520,26 +326,6 @@ function set_unit_factors(unitLength: string) {
     }
 
 }
-
-/*
-//----------------------------------------------------------------------------------------------
-export function set_table_colors() {
-    //------------------------------------------------------------------------------------------
-
-    const ntabelle = document.getElementById("nodeTable") as HTMLTableElement;
-    ntabelle.style.backgroundColor = color_table_out
-    for (let i = 1; i < ntabelle.rows.length; i++) {
-        ntabelle.rows[i].cells[0].style.backgroundColor = color_table_in
-    }
-
-    const etabelle = document.getElementById("elemTable") as HTMLTableElement;
-    etabelle.style.backgroundColor = color_table_out
-    for (let i = 1; i < etabelle.rows.length; i++) {
-        etabelle.rows[i].cells[0].style.backgroundColor = color_table_in
-    }
-
-}
-*/
 
 //----------------------------------------------------------------------------------------------
 export function deleteLocalStorage() {

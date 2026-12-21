@@ -86,7 +86,6 @@ export default class DetectOS {
             //     prop: window.opera,
             //     identity: "Opera",
             //     versionSearch: "Version"
-            // },
             /***************
              * Internet Explorer 10
              ***************/

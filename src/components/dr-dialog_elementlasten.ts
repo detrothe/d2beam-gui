@@ -357,7 +357,6 @@ export class drDialogElementlasten extends LitElement {
   }
   get_typ() {
     let el = this.shadowRoot?.getElementById("id_typ") as SlSelect;
-    //console.log("gewählte Belastungsart = ", el.value)
     return Number(el.value);
   }
   set_typ(typ: string) {
@@ -368,7 +367,6 @@ export class drDialogElementlasten extends LitElement {
 
   get_pa() {
     const shadow = this.shadowRoot;
-    //console.log("id_x", (shadow?.getElementById("id_x") as HTMLInputElement).value);
     let wert = Number((shadow?.getElementById("id_pa") as HTMLInputElement).value.replace(/,/g, "."));
     return wert;
   }
@@ -432,7 +430,6 @@ export class drDialogElementlasten extends LitElement {
 
   get_Tu() {
     const shadow = this.shadowRoot;
-    //console.log("id_x", (shadow?.getElementById("id_x") as HTMLInputElement).value);
     let wert = Number((shadow?.getElementById("id_Tu") as HTMLInputElement).value.replace(/,/g, "."));
     return wert;
   }

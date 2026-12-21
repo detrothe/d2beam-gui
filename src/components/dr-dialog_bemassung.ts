@@ -9,8 +9,6 @@ import { SlSelect } from "@shoelace-style/shoelace";
 export class drDialogBemassung extends LitElement {
   @property({ type: String }) title = "neue Knotenlast";
 
-  /* @property({ type: Number }) xValue = 0; */
-
   static get styles() {
     return css`
       input,

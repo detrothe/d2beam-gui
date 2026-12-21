@@ -121,8 +121,6 @@ export function calc_abstand(index1: number, index2: number, x3: number, z3: num
   let z1 = get_cad_node_Z(index1)
   let x2 = get_cad_node_X(index2)
   let z2 = get_cad_node_Z(index2)
-  // let x3 = get_cad_node_X(index3)
-  // let z3 = get_cad_node_Z(index3)
 
   let a = Array(3), c = Array(3), d = Array(3);
 
@@ -163,8 +161,6 @@ export function recalc_abstand(obj: TCAD_Bemassung) {
     let z1 = get_cad_node_Z(obj.index1)
     let x2 = get_cad_node_X(obj.index2)
     let z2 = get_cad_node_Z(obj.index2)
-    // let x3 = get_cad_node_X(index3)
-    // let z3 = get_cad_node_Z(index3)
 
     let a = Array(3), b = Array(3), c = Array(3), d = Array(3);
 
@@ -179,8 +175,6 @@ export function recalc_abstand(obj: TCAD_Bemassung) {
     crossProd(a, c, d);     // d = a x c
     crossProd(d, a, b);     // b = d x a
 
-    //let aBetrag = Math.sqrt(a[X] * a[X] + a[Y] * a[Y] + a[Z] * a[Z]);
-    //let abstand = Math.sqrt(d[X] * d[X] + d[Y] * d[Y] + d[Z] * d[Z]) / aBetrag;
     let abstand = Math.sqrt(obj.b[X] * obj.b[X] + obj.b[Y] * obj.b[Y]);
     let bBetrag = Math.sqrt(b[X] * b[X] + b[Y] * b[Y] + b[Z] * b[Z]);
     let fac = abstand / bBetrag;
@@ -223,33 +217,12 @@ export function drawBemassung(obj: TCAD_Bemassung, tr: CTrans, save = false) {
     b[X] = obj.b[X]
     b[Y] = obj.b[Y]
 
-    // let a = Array(3), b = Array(3), c = Array(3), d = Array(3);
-
-    // a[X] = dx = x2 - x1;
-    // a[Y] = dz = z2 - z1;
-    // a[Z] = 0.0;
-
-    // c[X] = x3 - x1;
-    // c[Y] = z3 - z1;
-    // c[Z] = 0.0;
-
-    // crossProd(a, c, d);     // d = a x c
-    // crossProd(d, a, b);     // b = d x a
-
-    // let aBetrag = Math.sqrt(a[X] * a[X] + a[Y] * a[Y] + a[Z] * a[Z]);
-    // let abstand = Math.sqrt(d[X] * d[X] + d[Y] * d[Y] + d[Z] * d[Z]) / aBetrag;
-    // let bBetrag = Math.sqrt(b[X] * b[X] + b[Y] * b[Y] + b[Z] * b[Z]);
-    // let fac = abstand / bBetrag;
-    // b[X] *= fac; b[Y] *= fac; b[Z] *= fac;
-    // console.log("calcParallelPunkt, b:", b[X], b[Y], b[Z], abstand);
-
     p1xNew = x1 + b[X];
     p1yNew = z1 + b[Y];
     p1zNew = 0 + b[Z];
     p2xNew = x2 + b[X];
     p2yNew = z2 + b[Y];
     p2zNew = 0 + b[Z];
-    //console.log("p12", p1xNew, p1yNew, p1zNew, p2xNew, p2yNew, p2zNew)
 
     let bBetrag = Math.sqrt(b[X] * b[X] + b[Y] * b[Y] + b[Z] * b[Z]);
     let fac = ueberstand / bBetrag;
@@ -327,8 +300,6 @@ export function drawBemassung(obj: TCAD_Bemassung, tr: CTrans, save = false) {
     add_element_nodes(index);
     obj.set_index4(index);
   }
-
-  //console.log("pae12", pa1x, pa1y, pa1z, pa2x, pa2y, pa2z)
 
   let group = new Two.Group();
 
@@ -417,7 +388,6 @@ export function Bemassung_button(art: number) {
     buttons_control.reset(0)
   } else {
     buttons_control.reset(0)
-    //  el.style.backgroundColor = 'darkRed'
     buttons_control.bemassung_aktiv = true
     buttons_control.art = art
     if (art === 1) buttons_control.bemassung_parallel_aktiv = true;
@@ -426,7 +396,6 @@ export function Bemassung_button(art: number) {
     buttons_control.cad_eingabe_aktiv = true
     buttons_control.typ_cad_element = CAD_BEMASSUNG
     set_help_text(msg('ersten Knoten picken'));
-    //el.addEventListener('keydown', keydown);
     buttons_control.n_input_points = 3
     buttons_control.button_pressed = true;
 
@@ -480,7 +449,6 @@ export function drawBemassung_band(tr: CTrans, x1: number, z1: number, x2: numbe
     p2xNew = x2 + b[X];
     p2yNew = z2 + b[Y];
     p2zNew = 0 + b[Z];
-    //console.log("p12", p1xNew, p1yNew, p1zNew, p2xNew, p2yNew, p2zNew)
 
     bBetrag = Math.sqrt(b[X] * b[X] + b[Y] * b[Y] + b[Z] * b[Z]);
     fac = ueberstand / bBetrag;

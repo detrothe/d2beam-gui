@@ -6,8 +6,6 @@ let txt_berechnung = "Neue Berechnung erforderlich"
 
 export function berechnungErfolgreich(wert: boolean) {
     berechnung_erfolgreich = wert;
-    //document.getElementById("resize")?.setAttribute('disabled', 'true')
-    //    document.getElementById("rechnen")!.style.color = "#000000"
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
@@ -31,7 +29,6 @@ export function berechnungErforderlich(ev: boolean = true) { // ev:any
 
 export function set_text_berechnung_erforderlich(txt: string) {
     txt_berechnung = txt
-    //document.getElementById("info_berechnung").innerText = txt_berechnung
 }
 
 export function set_touch_support_table(wert: boolean) {

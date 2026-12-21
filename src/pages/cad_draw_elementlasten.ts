@@ -34,8 +34,6 @@ const style_pfeil_knotenlast_element = {
 export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_elementlasten", obj)
-
     let slmax = slmax_cad / 1.5;
     let element_selected = false;
 
@@ -48,7 +46,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
     let x = Array(4), z = Array(4), xtr = Array(4), ztr = Array(4)
 
     let xpix: number, zpix: number, scalefactor = 1.0, nLoop = 0   //  lf_index = 0
-    // let iLastfall =(obj.elast[j] as TCAD_Streckenlast).lastfall
     let fact = Array(1)     // nlastfaelle)
     let lf_show = Array(1)  // nlastfaelle)
 
@@ -57,63 +54,8 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
     nLoop = 1
     fact[0] = 1.0
     lf_show[0] = 0   //draw_lastfall - 1
-    // scalefactor = slmax / 20 / max_value_lasten[iLastfall - 1].eload
-
-    // if (THIIO_flag === 0) {
-    //     if (iLastfall <= nlastfaelle) {
-    //         //lf_index = iLastfall - 1
-    //         nLoop = 1
-    //         fact[0] = 1.0
-    //         lf_show[0] = draw_lastfall - 1
-    //         scalefactor = slmax / 20 / maxValue_eload[draw_lastfall - 1]
-
-    //     } else if (iLastfall <= nlastfaelle + nkombinationen) {
-    //         //lf_index = iLastfall - 1
-    //         let ikomb = iLastfall - 1 - nlastfaelle
-    //         console.log("Kombination THIO, ikomb: ", ikomb, maxValue_eload_komb[ikomb])
-    //         scalefactor = slmax / 20 / maxValue_eload_komb[ikomb]
-    //         nLoop = 0
-
-    //         for (let i = 0; i < nlastfaelle; i++) {
-    //             if (kombiTabelle[ikomb][i] !== 0.0) {
-    //                 console.log("kombitabelle", i, ikomb, kombiTabelle[ikomb][i])
-    //                 fact[nLoop] = kombiTabelle[ikomb][i];
-    //                 lf_show[nLoop] = i
-    //                 nLoop++;
-    //             }
-    //         }
-    //     } else {
-    //         nLoop = 0
-    //     }
-    // }
-    // else if (THIIO_flag === 1) {
-
-    //     if (iLastfall <= nkombinationen) {
-    //         //lf_index = iLastfall - 1
-    //         let ikomb = iLastfall - 1
-    //         scalefactor = slmax / 20 / maxValue_eload_komb[ikomb]
-    //         nLoop = 0
-
-    //         for (let i = 0; i < nlastfaelle; i++) {
-    //             if (kombiTabelle[ikomb][i] !== 0.0) {
-    //                 fact[nLoop] = kombiTabelle[ikomb][i];
-    //                 lf_show[nLoop] = i
-    //                 nLoop++;
-    //             }
-    //         }
-
-    //     } else {
-    //         nLoop = 0
-    //     }
-    // }
-
-    // for (let i = 0; i < nLoop; i++) {
-    //     console.log("°°°°°°° lf_show,fact", i, lf_show[i], fact[i])
-    // }
 
 
-
-    //console.log("++++ in draw_elementlasten", slmax, draw_lastfall)
 
     let group = new Two.Group();
 
@@ -132,8 +74,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
 
     aL = obj.aL
     aR = obj.aR
-
-    //console.log("aL,aR", aL, aR)
 
     let index1 = obj.index1
     let index2 = obj.index2
@@ -173,14 +113,9 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
             }
         }
 
-        // console.log("anzahl_x", anzahl_x)
-        // console.log("base_x", base_x)
     }
 
     for (let iLoop = 0; iLoop < nLoop; iLoop++) {
-        //console.log("iLoop: ", iLoop)
-
-        //for (let ieload = 0; ieload < neloads; ieload++) {
 
         if (obj.elast.length > 0) {
 
@@ -190,10 +125,7 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                 let iLastfall = (obj.elast[j] as TCAD_Streckenlast).lastfall
                 if (show_lastfall > 0) if (show_lastfall !== iLastfall) continue;
 
-                //console.log("max_value_lasten", iLastfall, slmax, max_value_lasten.length)
-                //console.log("eload", max_value_lasten[0].eload)
                 scalefactor = slmax / 20 / max_value_lasten[iLastfall - 1].eload
-                //console.log("scalefactor", scalefactor)
 
                 let links = 3
                 let rechts = 2
@@ -219,11 +151,7 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         x2 = stab_x1 + co * xb; z2 = stab_z1 + si * xb
                     }
 
-                    // if ((eload[ieload].element === ielem) && (eload[ieload].lf - 1 === lf_show[iLoop])) {
-
                     if ((obj.elast[j] as TCAD_Streckenlast).art === 0) {
-
-                        // console.log("in draw_elementlasten", p_L, p_R)
 
                         pL = p_L * scalefactor * fact[iLoop]
                         pR = p_R * scalefactor * fact[iLoop]
@@ -328,12 +256,9 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                     }
 
                     else if ((obj.elast[j] as TCAD_Streckenlast).art === 1) {      // Streckenlast z-Richtung
-                        //console.log('Streckenlast in z-Richtung', eload[ieload].pL, eload[ieload].pL, scalefactor, fact[iLoop])
 
                         pL = p_L * scalefactor * fact[iLoop]
                         pR = p_R * scalefactor * fact[iLoop]
-
-                        //if (!(eload[ieload].lf === 1 && eload[ieload].pL === 0.0 && eload[ieload].pR === 0.0)) {
 
                         pMax = Math.max(0.0, pL, pR)
                         pMin = Math.min(0.0, pL, pR)
@@ -360,7 +285,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         x[2] = x[1]; z[2] = z[1] - pR;
                         x[3] = x[0]; z[3] = z[0] - pL;
 
-                        //if (pL < 0 && pR < 0) tausche_0_1_und_2_3(x, z);
                         if (pL <= 0 && pR <= 0) {
                             tausche_0_1_und_2_3(x, z);
                             links = 2
@@ -386,14 +310,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         }
                         group.add(flaeche)
 
-                        // if (Math.abs(pL) > 0.0) {
-                        //     let gr = draw_arrow(tr, x[3], z[3], x[0], z[0], element_selected, style_pfeil)
-                        //     group.add(gr)
-                        // }
-                        // if (Math.abs(pR) > 0.0) {
-                        //     let gr = draw_arrow(tr, x[2], z[2], x[1], z[1], element_selected, style_pfeil)
-                        //     group.add(gr)
-                        // }
                         if (Math.abs(pL) > 0.0) {
                             if (pL <= 0 && pR <= 0) {
                                 group.add(draw_arrow(tr, x[2], z[2], x[1], z[1], element_selected, style_pfeil))
@@ -473,7 +389,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         x[2] = x[1]; z[2] = z[1] - pR;
                         x[3] = x[0]; z[3] = z[0] - pL;
 
-                        //if (pL < 0 && pR < 0) tausche_0_1_und_2_3(x, z);
                         if (pL <= 0 && pR <= 0) {
                             tausche_0_1_und_2_3(x, z);
                             links = 2
@@ -500,14 +415,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         }
                         group.add(flaeche)
 
-                        // if (Math.abs(pL) > 0.0) {
-                        //     let gr = draw_arrow(tr, x[3], z[3], x[0], z[0], element_selected, style_pfeil)
-                        //     group.add(gr)
-                        // }
-                        // if (Math.abs(pR) > 0.0) {
-                        //     let gr = draw_arrow(tr, x[2], z[2], x[1], z[1], element_selected, style_pfeil)
-                        //     group.add(gr)
-                        // }
                         if (Math.abs(pL) > 0.0) {
                             if (pL <= 0 && pR <= 0) {
                                 group.add(draw_arrow(tr, x[2], z[2], x[1], z[1], element_selected, style_pfeil))
@@ -532,7 +439,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                             txt.alignment = 'center'
                             txt.baseline = 'middle'
                             group.add(txt)
-                            //txt.rotation = obj.alpha
                         } else {
                             xpix = xtr[links] + 5
                             zpix = ztr[links] - 5
@@ -566,7 +472,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         pMax = Math.max(0.0, pL, pR)
                         pMin = Math.min(0.0, pL, pR)
 
-                        //console.log("S I N U S ", si)
                         if (si < 0.0) a += Math.abs(pMax * si);
                         else a += Math.abs(pMin * si);   //  * si
 
@@ -587,12 +492,9 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
 
                         x[0] = x1 + a * si; z[0] = z1 - co * a;  // / si
                         x[1] = x2 + a * si; z[1] = z2 - co * a;
-                        // x[0] = x1 + a / si; z[0] = z1 ;
-                        // x[1] = x2 + a / si; z[1] = z2 ;
                         x[2] = x[1] + pR; z[2] = z[1];
                         x[3] = x[0] + pL; z[3] = z[0];
 
-                        //if (pL < 0 && pR < 0) tausche_0_1_und_2_3(x, z);
                         if (pL <= 0 && pR <= 0) {
                             tausche_0_1_und_2_3(x, z);
                             links = 2
@@ -622,14 +524,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         line.linewidth = 2;
                         group.add(line)
 
-                        // if (Math.abs(pL) > 0.0) {
-                        //     let gr = draw_arrow(tr, x[0], z[0], x[3], z[3], element_selected, style_pfeil)
-                        //     group.add(gr)
-                        // }
-                        // if (Math.abs(pR) > 0.0) {
-                        //     let gr = draw_arrow(tr, x[1], z[1], x[2], z[2], element_selected, style_pfeil)
-                        //     group.add(gr)
-                        // }
                         if (Math.abs(pL) > 0.0) {
                             if (pL <= 0 && pR <= 0) {
                                 group.add(draw_arrow(tr, x[1], z[1], x[2], z[2], element_selected, style_pfeil))
@@ -696,17 +590,10 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         if (Math.abs(z2 - z1) < 1.e-2) mina = slmax / 150.
 
                         if (pL * pR < 0) {
-                            // if (pL > 0) {
                             x[0] = xm + ax_projektion; z[0] = z1 + mina;
                             x[2] = xm + ax_projektion; z[2] = z2 - mina;
                             x[1] = x[2] + pR; z[1] = z[2];
                             x[3] = x[0] + pL; z[3] = z[0];
-                            // } else {
-                            //     x[0] = xm + ax_projektion; z[0] = z1;
-                            //     x[2] = xm + ax_projektion; z[2] = z2;
-                            //     x[1] = x[2] + pL; z[1] = z[2];
-                            //     x[3] = x[0] + pR; z[3] = z[0];
-                            // }
                             (obj.elast[j] as TCAD_Streckenlast).set_drawLast_xz(x, z)   // Koordinaten merken für Picken
                         }
 
@@ -715,7 +602,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         x[2] = x[1] + pR; z[2] = z[1];
                         x[3] = x[0] + pL; z[3] = z[0];
 
-                        //if (pL < 0 && pR < 0) tausche_0_1_und_2_3(x, z);
                         if (pL <= 0 && pR <= 0) {
                             tausche_0_1_und_2_3(x, z);
                             links = 2
@@ -739,18 +625,8 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         if (element_selected) {
                             flaeche.stroke = select_color;
                             flaeche.linewidth = 3;
-                            // style_pfeil.color=select_color;
                         }
                         group.add(flaeche)
-
-                        // if (Math.abs(pL) > 0.0) {
-                        //     let gr = draw_arrow(tr, x[0], z[0], x[3], z[3], element_selected, style_pfeil)
-                        //     group.add(gr)
-                        // }
-                        // if (Math.abs(pR) > 0.0) {
-                        //     let gr = draw_arrow(tr, x[1], z[1], x[2], z[2], element_selected, style_pfeil)
-                        //     group.add(gr)
-                        // }
 
                         if (Math.abs(pL) > 0.0) {
                             if (pL <= 0 && pR <= 0) {
@@ -776,7 +652,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                             txt.alignment = 'center'
                             txt.baseline = 'middle'
                             group.add(txt)
-                            //txt.rotation = obj.alpha
                         } else {
                             xpix = xtr[links] + 5
                             zpix = ztr[links] - 5
@@ -951,9 +826,7 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         let vorzeichen = Math.sign(wert)
                         let xl = x1 + co * x + si * (shift + delta + plength / 2)
                         let zl = z1 + si * x - co * (shift + delta + plength / 2)
-                        // let radius = style_pfeil_moment_element.radius;
                         let radius = tr.Pix0(slmax_cad / 50 * devicePixelRatio)    //style_pfeil_moment.radius;
-                        //console.log("GRAFIK, Moment, radius ", wert, tr.World0(radius))
                         let grp = new Two.Group();
 
                         if (wert > 0.0) {
@@ -965,8 +838,6 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                         } else {
                             let gr = draw_moment_arrow(tr, xl, zl, -1.0, radius, element_selected, style_pfeil_moment_element)
                             grp.add(gr)
-                            // xpix = tr.xPix(xl) - 10 / devicePixelRatio
-                            // zpix = tr.zPix(zl) + (vorzeichen * radius + 12 * vorzeichen) / devicePixelRatio
                             xpix = tr.xPix(xl - Math.sin(Math.PI / 5) * slmax_cad / 50) // - 10 / devicePixelRatio
                             zpix = tr.zPix(zl - Math.cos(Math.PI / 5) * slmax_cad / 50) + 20 * vorzeichen / devicePixelRatio //+ (vorzeichen * radius + 15 * vorzeichen) / devicePixelRatio
                         }

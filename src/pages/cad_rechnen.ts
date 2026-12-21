@@ -408,7 +408,6 @@ export function cad_rechnen() {
         let nSpalten = tabelle.rows[0].cells.length;
 
         for (let i = 1; i < tabelle.rows.length; i++) {
-            //console.log("node-xz", node[i - 1].x, node[i - 1].z)
             for (let j = 1; j < 3; j++) {
                 let child = tabelle.rows[i].cells[j].firstElementChild as HTMLInputElement;
                 if (j === 1) child.value = myFormat_en(node[i - 1].x, 2, 3);
@@ -426,10 +425,8 @@ export function cad_rechnen() {
             let obj = list.getNext(i) as TCAD_Lager;
             if (obj.elTyp === CAD_LAGER) {
                 let index = obj.index1;
-                //console.log("CAD-Lager ", index)
                 if (index > -1) {
                     let ind = CADNodes[index].index_FE
-                    //console.log("ind", ind)
                     if (ind < 0) continue;   // Knoten ohne Stab, bereits oben gemeldet
                     // Knotenfedern mit Kennlinie (Steifigkeit c der Kennlinie statt k) oder Ausfall (Stufe 3a)
                     const k_lager = [obj.node.kx, obj.node.kz, obj.node.kphi]
@@ -1100,10 +1097,6 @@ export function cad_rechnen() {
 
     {
 
-        // let el = shadow.getElementById('id_button_nnodedisps_gui') as any;
-        // let nNodeDisps = Number(el.nel);
-        // set_nNodeDisps(nNodeDisps);
-
         const elTab = shadow.getElementById("id_nnodedisps_tabelle");
         elTab?.setAttribute("nzeilen", String(nNodeDisps));
 
@@ -1112,9 +1105,6 @@ export function cad_rechnen() {
         let tabelle = elTab?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
 
         nodeDisp0.length = 0
-        // for (let i = 0; i < nNodeDisps; i++) {
-        //     nodeDisp0.push(new TNodeDisp)
-        // }
 
         let nel = 0;
         for (let i = 0; i < list.size; i++) {
@@ -1157,77 +1147,17 @@ export function cad_rechnen() {
             }
         }
 
-        // el = shadow.getElementById('id_nnodedisps_tabelle_gui');
-        // let table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-        // let nRowTab = table.rows.length;
-        // let nColTab = table.rows[0].cells.length;
-
-        // let shad = el?.shadowRoot?.getElementById('mytable')
-
-        // for (let izeile = 1; izeile < nRowTab; izeile++) {
-        //     let iz = izeile - 1
-        //     for (let ispalte = 1; ispalte < nColTab; ispalte++) {
-        //         let child = table.rows[izeile].cells[ispalte].firstElementChild as HTMLInputElement;
-        //         let wert = child.value;
         //         console.log('NODE Knotenverformungen i:1', nnodes, izeile, ispalte, wert, wert.length);
-        //         if (ispalte === 1) {
         //             let node_ID = Number(testNumber(wert, izeile, ispalte, shad));
-        //             for (let i = 0; i < CADNodes.length; i++) {
-        //                 if (node_ID === CADNodes[i].ID) {
-        //                     nodeDisp0[iz].node = CADNodes[i].index_FE
-        //                     console.log("node für Knotenverformung", CADNodes[i].index_FE + 1)
-        //                     break;
-        //                 }
-        //             }
-        //         }
-        //         else if (ispalte === 2) {
         //             nodeDisp0[iz].lf = Number(testNumber(wert, izeile, ispalte, shad));
-        //             set_max_lastfall(nodeDisp0[iz].lf);
-        //             if (nodeDisp0[iz].lf > check_max_lastfall) check_max_lastfall = nodeDisp0[iz].lf;
-        //         }
-        //         else if (ispalte === 3) {
-        //             if (wert.length === 0) nodeDisp0[iz].dispL[0] = false; else nodeDisp0[iz].dispL[0] = true;     // true=definierte Knotenverformung
         //             nodeDisp0[iz].dispx0 = Number(testNumber(wert, izeile, ispalte, shad));
-        //         }
-        //         else if (ispalte === 4) {
-        //             if (wert.length === 0) nodeDisp0[iz].dispL[1] = false; else nodeDisp0[iz].dispL[1] = true;
         //             nodeDisp0[iz].dispz0 = Number(testNumber(wert, izeile, ispalte, shad));
-        //         }
-        //         else if (ispalte === 5) {
-        //             if (wert.length === 0) nodeDisp0[iz].dispL[2] = false; else nodeDisp0[iz].dispL[2] = true;
         //             nodeDisp0[iz].phi0 = Number(testNumber(wert, izeile, ispalte, shad));
-        //         }
-
-        //     }
-        // }
 
 
         el = shadow.getElementById("id_button_nnodedisps") as drButtonPM;
         el.setValue(nNodeDisps);
 
-
-        // const elTabnodedisp = shadow.getElementById("id_nnodedisps_tabelle");
-        // elTabnodedisp?.setAttribute("nzeilen", String(nNodeDisps));
-        // elTabnodedisp?.setAttribute("clear", "0");
-
-        // shad = elTabnodedisp?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-        // for (let izeile = 1; izeile < nRowTab; izeile++) {
-        //     let iz = izeile - 1
-
-        //     let child = shad.rows[izeile].cells[1].firstElementChild as HTMLInputElement;
-        //     child.value = String(nodeDisp0[iz].node + 1)
-        //     child = shad.rows[izeile].cells[2].firstElementChild as HTMLInputElement;
-        //     child.value = String(nodeDisp0[iz].lf)
-        //     child = shad.rows[izeile].cells[3].firstElementChild as HTMLInputElement;
-        //     if (nodeDisp0[iz].dispL[0]) child.value = String(nodeDisp0[iz].dispx0);
-        //     child = shad.rows[izeile].cells[4].firstElementChild as HTMLInputElement;
-        //     if (nodeDisp0[iz].dispL[1]) child.value = String(nodeDisp0[iz].dispz0)
-        //     child = shad.rows[izeile].cells[5].firstElementChild as HTMLInputElement;
-        //     if (nodeDisp0[iz].dispL[2]) child.value = String(nodeDisp0[iz].phi0)
-
-        // }
 
 
     }
@@ -1394,11 +1324,6 @@ export function cad_rechnen() {
             }
         }
     }
-
-    // let coltext_lf = msg('Lf');
-    // const ele = shadow.getElementById("id_kombinationen_tabelle");
-    // console.log("ele", ele)
-    // ele?.setAttribute("lf_languagechanged", coltext_lf);
 
 
     return fatal_error;

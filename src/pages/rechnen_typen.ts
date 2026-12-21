@@ -40,8 +40,6 @@ export class TNodeDisp {                                   // Knotenzwangsverfor
     ux = 0.0                                        // Knotenvorverformungen in globale x-Richtung
     uz = 0.0                                        // Knotenvorverformungen in globale z-Richtung
     dispL = [false, false, false]                   // leere Zellen enthalten keine vorverformungen
-    //dispzL = false
-    //phiL = false
 }
 
 export class TElement {

@@ -299,7 +299,6 @@ export function nj_koeffizienten(omega: number, xi: number, dt: number): number[
     //--------------------------------------------------------------------------------------------
     // Nigam-Jennings (Chopra, Dynamics of Structures, Tab. 5.2.1) für q'' + 2 xi omega q' + omega² q = p(t),
     // p linear im Zeitschritt, 0 <= xi < 1:
-    //   q(i+1)  = A q(i) + B q'(i) + C p(i) + D p(i+1)
     //   q'(i+1) = A' q(i) + B' q'(i) + C' p(i) + D' p(i+1)
     const k = omega * omega;
     const wq = Math.sqrt(1.0 - xi * xi);

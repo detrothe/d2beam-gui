@@ -210,20 +210,17 @@ export class drDialogKnotenlast extends LitElement {
 
    get_Px() {
       const shadow = this.shadowRoot;
-      //console.log("id_px", (shadow?.getElementById("id_px") as HTMLInputElement).value);
       let wert = Number((shadow?.getElementById('id_px') as HTMLInputElement).value.replace(/,/g, '.'));
       return wert;
    }
 
    get_Pz() {
       const shadow = this.shadowRoot;
-      // console.log("id_pz", (shadow?.getElementById("id_pz") as HTMLInputElement).value);
       let wert = Number((shadow?.getElementById('id_pz') as HTMLInputElement).value.replace(/,/g, '.'));
       return wert;
    }
    get_My() {
       const shadow = this.shadowRoot;
-      // console.log("id_my", (shadow?.getElementById("id_my") as HTMLInputElement).value);
       let wert = Number((shadow?.getElementById('id_my') as HTMLInputElement).value.replace(/,/g, '.'));
       return wert;
    }
@@ -287,7 +284,6 @@ export class drDialogKnotenlast extends LitElement {
       let el = this.shadowRoot?.getElementById('id_einstellungen_table') as HTMLTableElement;
 
       let wert = (this.shadowRoot?.getElementById('id_nur_lastfall') as SlCheckbox).checked;
-      //console.log('checked changed ', wert);
       if (wert) {
          el.style.display = 'none';
       } else {

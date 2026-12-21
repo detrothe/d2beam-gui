@@ -88,7 +88,6 @@ export function change_def_querschnitt() {
 
         let el = shadow.getElementById('id_querschnitt_default') as HTMLSelectElement;
         default_querschnitt = el.value;
-        //write("default_querschnitt " + default_querschnitt)
     }
 }
 //---------------------------------------------------------------------------------------------------------------
@@ -140,20 +139,16 @@ export function get_max_querschnittszaehler() {
     for (let i = 0; i < nQuerschnittSets; i++) {
         let id = querschnittset[i].id
         let txtArray = id.split("-");
-        //console.log("txtArray", txtArray)
         if (Number(txtArray[1]) > querschnitts_zaehler) querschnitts_zaehler = Number(txtArray[1])
     }
-    //console.log("querschnitts_zaehler", querschnitts_zaehler)
 }
 
 //---------------------------------------------------------------------------------------------------------------
 export function check_if_name_exists(name: string) {
     //-----------------------------------------------------------------------------------------------------------
     for (let i = 0; i < nQuerschnittSets; i++) {
-        //console.log("check_if_name_exists", i, name, querschnittset[i].name)
         if (name === querschnittset[i].name) return true;
     }
-    //console.log("exit check_if_name_exists")
     return false;
 }
 
@@ -177,7 +172,6 @@ export function del_querschnittSet(qname: string) {
 
     for (let i = 0; i < nQuerschnittSets; i++) {
         if (qname === querschnittset[i].name) {
-            //console.log("lösche jetzt", i, qname)
             querschnittset.splice(i, 1);
             nQuerschnittSets--;
             break;
@@ -201,21 +195,6 @@ function find_querschnittSet_in_CAD_STAB(qname: string): boolean {
     }
     return false;
 
-    // const el = document.getElementById('id_element_tabelle');
-    // const table = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
-
-    // let nRowTab = table.rows.length;
-
-    // for (let izeile = 1; izeile < nRowTab; izeile++) {
-    //     let qsname = (table.rows[izeile].cells[1].firstElementChild as HTMLSelectElement).value;
-
-    //     if (qname === qsname) {
-    //         console.log("find_querschnittSet, gefunden", izeile, qname)
-    //         anzahl++;
-    //         break;
-    //     }
-    // }
-    // return anzahl;
 }
 
 
@@ -283,13 +262,9 @@ export function click_neuer_querschnitt_rechteck() {
     const dlg = el.shadowRoot?.getElementById('dialog_rechteck') as HTMLDialogElement;
     dlg.addEventListener('close', dialog_querschnitt_closed, { once: true });
 
-    // (el?.shadowRoot?.getElementById('dialog_rechteck') as HTMLDialogElement).addEventListener('close', dialog_querschnitt_closed);
-
     set_dialog_querschnitt_new(true);
     el.set_beton(null);
     dlg.showModal();
-
-    // (el?.shadowRoot?.getElementById('dialog_rechteck') as HTMLDialogElement).showModal();
 
 }
 
@@ -302,9 +277,6 @@ export function add_new_cross_section(qName: string, id: string) {
     let shadow = elHaupt.shadowRoot;
     if (shadow) {
         const tag = document.createElement("sl-tree-item");
-        // tag.textContent = qName
-        //const text = document.createTextNode(qName);
-        //tag.appendChild(text);
 
         const quer_button = document.createElement("sl-button");
         quer_button.textContent = qName;
@@ -312,27 +284,17 @@ export function add_new_cross_section(qName: string, id: string) {
         quer_button.addEventListener("click", show_cross_section_dialog);
         quer_button.title = "click to modify";
         quer_button.id = id;
-        //quer_button.style.margin='0';
-        //quer_button.style.padding='0';
 
         const delete_button = document.createElement("button");
-        //delete_button.textContent = "delete";
         delete_button.value = id;
         delete_button.className = "btn";
         delete_button.innerHTML = ICON_LOESCHEN;
-        //        delete_button.innerHTML = '<i class = "fa fa-trash"></i>';
         delete_button.addEventListener("click", button_delete_querschnitt);
         delete_button.title = "delete Querschnitt";
-        //delete_button.style.margin='0';
-        //delete_button.style.padding='auto'
 
-        //  var br = document.createElement("br");
-        //  tag.appendChild(br);
         var div = document.createElement("div");
-        //div.id='div_add_cross_section'
         div.style.display = "flex";
         div.style.alignItems = "center";
-        //div.style.backgroundColor = "#f50000";
         div.style.border = "0px";
 
         div.appendChild(quer_button);
@@ -342,10 +304,8 @@ export function add_new_cross_section(qName: string, id: string) {
 
         const element = shadow.getElementById("id_tree_LQ");
         element?.appendChild(tag);
-        //console.log("child appendchild", element);
 
         const ele = shadow.getElementById("id_element_tabelle");
-        //console.log("ELE: >>", ele);
         ele?.setAttribute("add_new_option", "4");
 
         let select = shadow.getElementById('id_querschnitt_default') as HTMLSelectElement;
@@ -420,16 +380,9 @@ function show_cross_section_dialog(ev: Event) {
 
 
 // //---------------------------------------------------------------------------------------------------------------
-// function show_new_cross_section_dialog(ev: any) {
 //     //-------------------------------------------------------------------------------------------------------------
 
 //     // @ts-ignore
-//     console.log("show_new_cross_section_dialog geht", this);
-//     ev.preventDefault();
-
-//     const elHaupt = document.getElementById('id_haupt') as drHaupt;
-//     let shadow = elHaupt.shadowRoot;
-//     if (shadow) {
 
 //         // console.log("id", document.getElementById(id));
 
@@ -440,87 +393,16 @@ function show_cross_section_dialog(ev: Event) {
 
 //         // @ts-ignore
 //         //const ele = this;
-//         const ele = ev.currentTarget as HTMLElement;
-//         const id = ele.id;
-//         const qname = (ele.textContent ?? '').trim();
-//         console.log("show_new_cross_section_dialog, qname", JSON.stringify(ele.innerText), "|", JSON.stringify(ele.textContent), ele.id);
-//         const index = get_querschnitt_index(qname);
-
-//         if (index < 0) {
-//             alert("BIG Problem in show_new_cross_section_dialog, contact developer");
-//             return;
-//         }
 
 //         {
 //             //let qname: string = '', id0: string = ''
 //             //let emodul: number = 0, Iy: number = 0, area: number = 0, height: number = 0, bettung: number = 0, wichte: number = 0;
 
 //             const [qname, id0, emodul, Iy, area, height, width, definedQuerschnitt, wichte, schubfaktor, querdehnzahl, zso, alphaT,
-//                 flanschbreite, flanschhoehe, stegbreite_oben, stegbreite_unten, steghoehe, faktor_dehn] = get_querschnittRechteck(index);
 
 //             //if (id0 !== id) console.log("BIG Problem in add_new_cross_section_dialog");
 
-//             const el = shadow.getElementById("id_dialog_rechteck") as HTMLDialogElement;
-
-//             let elem = el?.shadowRoot?.getElementById("emodul") as HTMLInputElement;
-//             console.log("set emodul=", elem.value, emodul);
-//             elem.value = String(emodul);
-//             elem = el?.shadowRoot?.getElementById("traeg_y") as HTMLInputElement;
-//             elem.value = String(Iy);
-//             elem = el?.shadowRoot?.getElementById("area") as HTMLInputElement;
-//             elem.value = String(area);
-//             elem = el?.shadowRoot?.getElementById("qname") as HTMLInputElement;
-//             elem.value = String(qname).trim();
-//             elem = el?.shadowRoot?.getElementById("height") as HTMLInputElement;
-//             elem.value = String(height);
-//             elem = el?.shadowRoot?.getElementById("width") as HTMLInputElement;
-//             elem.value = String(width);
-//             elem = el?.shadowRoot?.getElementById("id_defquerschnitt") as HTMLInputElement;
-//             elem.value = String(definedQuerschnitt);
-//             elem = el?.shadowRoot?.getElementById("wichte") as HTMLInputElement;
-//             elem.value = String(wichte);
-//             elem = el?.shadowRoot?.getElementById("schubfaktor") as HTMLInputElement;
-//             elem.value = String(schubfaktor);
-//             elem = el?.shadowRoot?.getElementById("querdehnzahl") as HTMLInputElement;
-//             elem.value = String(querdehnzahl);
-//             elem = el?.shadowRoot?.getElementById("zso") as HTMLInputElement;
-//             elem.value = String(zso);
-//             let wert = String(myFormat(Number(alphaT), 1, 6, 1)).replace(/,/g, ".");
-//             elem = el?.shadowRoot?.getElementById("alpha_t") as HTMLInputElement;
-//             // elem.setAttribute('value', String(myFormat(Number(alphaT), 1, 6, 1)));
-//             console.log("myformat", alphaT, "|", myFormat(Number(alphaT), 1, 6, 1), "|", String(myFormat(Number(alphaT), 1, 6, 1)));
-//             //    elem.value = String(alphaT);
-//             elem.value = wert;
-
-//             elem = el?.shadowRoot?.getElementById("id_fakt_dehn") as HTMLInputElement;
-//             elem.value = String(faktor_dehn);
-
-//             elem = (el?.shadowRoot?.getElementById("id_TQ_flanschbreite") as HTMLInputElement);
-//             elem.value = String(flanschbreite);
-//             elem = (el?.shadowRoot?.getElementById("id_TQ_flanschhoehe") as HTMLInputElement);
-//             elem.value = String(flanschhoehe);
-//             elem = (el?.shadowRoot?.getElementById("id_TQ_stegbreite_oben") as HTMLInputElement);
-//             elem.value = String(stegbreite_oben);
-//             elem = (el?.shadowRoot?.getElementById("id_TQ_stegbreite_unten") as HTMLInputElement);
-//             elem.value = String(stegbreite_unten);
-//             elem = (el?.shadowRoot?.getElementById("id_TQ_steghoehe") as HTMLInputElement);
-//             elem.value = String(steghoehe);
-//         }
-
 //         //const el=shadow.getElementById(id);
-//         const el = shadow.getElementById("id_dialog_rechteck") as drRechteckQuerSchnitt;
-
-//         el.init_name_changed(false, String(qname).trim());
-
-//         (el?.shadowRoot?.getElementById("dialog_rechteck") as HTMLDialogElement).addEventListener("close", dialog_querschnitt_closed);
-
-//         dialog_querschnitt_new = false;
-//         dialog_querschnitt_index = index;
-//         dialog_querschnitt_item_id = id;
-
-//         (el?.shadowRoot?.getElementById("dialog_rechteck") as HTMLDialogElement).showModal();
-//     }
-// }
 
 
 //---------------------------------------------------------------------------------------------------------------
@@ -546,9 +428,6 @@ export async function button_delete_querschnitt(ev: any) {
     ev.preventDefault();
 
     // // @ts-ignore
-    // const el = this;
-    // //console.log("el,this",ev.offsetParent)
-    // const id_button = el.value; // button
 
 
     const btn = ev.currentTarget as HTMLButtonElement;
@@ -566,7 +445,6 @@ export async function button_delete_querschnitt(ev: any) {
         question_Text: msg('Lösche Querschnitt') + ": " + qname,
     });
     const loesche = await dialog.confirm();
-    //console.log("loesche", loesche);
 
     if (loesche) {
         const gefunden = find_querschnittSet_in_CAD_STAB(qname);
@@ -581,9 +459,6 @@ export async function button_delete_querschnitt(ev: any) {
             del_querschnittSet(qname);
             btn.closest('sl-tree-item')?.remove();   // statt parentElement.parentElement
 
-            // let element = shadow.getElementById("id_tree_LQ") as any;
-            // element?.removeChild(el.parentElement.parentElement);
-
             remove_def_querschnitt(qname);
             schichtenstab_voreinstellen();
         }
@@ -595,8 +470,6 @@ export async function button_delete_querschnitt(ev: any) {
 //---------------------------------------------------------------------------------------------------------------
 export function dialog_querschnitt_closed(e: any) {
     //------------------------------------------------------------------------------------------------------------
-    //console.log("Event dialog closed", e);
-    //console.log("dialog_querschnitt_closed")
 
     const dlg = e.currentTarget as HTMLDialogElement;
     if (dlg.returnValue !== "ok") return;
@@ -617,7 +490,6 @@ export function dialog_querschnitt_closed(e: any) {
         incr_querschnitts_zaehler();
         id = "mat-" + querschnitts_zaehler;
     } else {
-        // id = "mat-" + dialog_querschnitt_index;
         id = dialog_querschnitt_item_id;
     }
 
@@ -644,43 +516,7 @@ export function dialog_querschnitt_closed(e: any) {
     const beton = (shadow.getElementById("id_dialog_rechteck") as drRechteckQuerSchnitt).get_beton();
 
     // {
-    //     let elem = el?.shadowRoot?.getElementById("emodul") as HTMLInputElement;
-    //     //console.log("emodul=", elem.value);
-    //     const emodul = +elem.value.replace(/,/g, ".");
-    //     elem = el?.shadowRoot?.getElementById("traeg_y") as HTMLInputElement;
-    //     const Iy = +elem.value.replace(/,/g, ".");
-    //     elem = el?.shadowRoot?.getElementById("area") as HTMLInputElement;
-    //     const area = +elem.value.replace(/,/g, ".");
-    //     elem = el?.shadowRoot?.getElementById("qname") as HTMLInputElement;
-    //     const qname = elem.value.trim();
-    //     elem = el?.shadowRoot?.getElementById("height") as HTMLInputElement;
-    //     const height = +elem.value.replace(/,/g, ".");
-    //     elem = el?.shadowRoot?.getElementById("width") as HTMLInputElement;
-    //     const width = +elem.value.replace(/,/g, ".");
-    //     //         elem = el?.shadowRoot?.querySelector('.radio-group-querschnitt') as any;
-    //     elem = el?.shadowRoot?.getElementById("id_defquerschnitt") as any;
-    //     //console.log("defquerschnitt", elem)
-    //     const defquerschnitt = +elem.value.replace(/,/g, ".");
-    //     //console.log("defquerschnitt", defquerschnitt)
-    //     elem = el?.shadowRoot?.getElementById("schubfaktor") as HTMLInputElement;
-    //     const schubfaktor = +elem.value.replace(/,/g, ".");
-    //     elem = el?.shadowRoot?.getElementById("querdehnzahl") as HTMLInputElement;
-    //     const querdehnzahl = +elem.value.replace(/,/g, ".");
-    //     elem = el?.shadowRoot?.getElementById("wichte") as HTMLInputElement;
-    //     const wichte = +elem.value.replace(/,/g, ".");
-    //     elem = el?.shadowRoot?.getElementById("zso") as HTMLInputElement;
-    //     const zso = +elem.value.replace(/,/g, ".");
-    //     elem = el?.shadowRoot?.getElementById("alpha_t") as HTMLInputElement;
-    //     const alphaT = +elem.value.replace(/,/g, ".");
-    //     elem = el?.shadowRoot?.getElementById("id_fakt_dehn") as HTMLInputElement;
-    //     const faktor_dehn = +elem.value.replace(/,/g, ".");
     //     //console.log("dialog_querschnitt_closed",elem.value,alphaT)
-
-    //     let flanschbreite = Number((el?.shadowRoot?.getElementById('id_TQ_flanschbreite') as HTMLInputElement).value.replace(/,/g, "."));
-    //     let flanschhoehe = Number((el?.shadowRoot?.getElementById('id_TQ_flanschhoehe') as HTMLInputElement).value.replace(/,/g, "."));
-    //     let stegbreite_oben = Number((el?.shadowRoot?.getElementById('id_TQ_stegbreite_oben') as HTMLInputElement).value.replace(/,/g, "."));
-    //     let stegbreite_unten = Number((el?.shadowRoot?.getElementById('id_TQ_stegbreite_unten') as HTMLInputElement).value.replace(/,/g, "."));
-    //     let steghoehe = Number((el?.shadowRoot?.getElementById('id_TQ_steghoehe') as HTMLInputElement).value.replace(/,/g, "."));
 
     if (dialog_querschnitt_new) {
         incr_querschnittSets();
@@ -721,48 +557,13 @@ export function dialog_querschnitt_closed(e: any) {
             verlauf_querschnitt_umbenannt(old_name, qname);   // auch in den gemerkten Ständen für Undo/Redo
         }
 
-        // const el = shadow.getElementById(dialog_querschnitt_item_id) as HTMLElement;
-
-        // if (el.textContent !== qname) {
-        //     let old_name = el.textContent
         //     // innerHTML
-
-        //     el.textContent = qname;
-        //     const ele = shadow.getElementById("id_element_tabelle");
-        //     //console.log('ELE: >>', ele);
-        //     ele?.setAttribute("namechanged", String(dialog_querschnitt_index));
 
         //     // update in Tab cad
 
-        //     let eld = shadow.getElementById('id_querschnitt_default') as HTMLSelectElement;
-        //     for (const option of eld.options) {
-        //         //console.log("OPTIONS", option.value, option.textContent, option.text)
-        //         if (option.textContent === old_name) {
-        //             option.textContent = qname
-        //             if (default_querschnitt === old_name) default_querschnitt = qname;
-        //         }
-        //     }
-
         //     // jetzt alle Stäbe korrigieren
 
-        //     for (let i = 0; i < list.size; i++) {
-        //         let obj = list.getNext(i) as TCAD_Stab;
-        //         if (obj.elTyp === CAD_STAB) {
-        //             if (obj.name_querschnitt === old_name) obj.name_querschnitt = qname;
-        //             redraw_stab(obj);
-        //         }
-        //     }
-        //     two_cad_update();
-        // }
-        // }
     }
-
-    // if (dialog_querschnitt_new) {
-    //     const qName = (el?.shadowRoot?.getElementById("qname") as HTMLInputElement).value;
-    //     console.log("NAME", qName);
-
-    //     add_new_cross_section(qName, id);
-    // }
 
     berechnungErforderlich(true);
 }
@@ -810,68 +611,11 @@ export function set_querschnittRechteck(name: string, id: string, emodul: number
 
 
 // //---------------------------------------------------------------------------------------------------------------
-// export function set_querschnittRechteck(name: string, id: string, emodul: number, Iy: number, area: number, height: number, width: number,
-//     definedQuerschnitt: number, wichte: number, schubfaktor: number, querdehnzahl: number, zso: number, alphaT: number,
-//     flanschbreite: number, flanschhoehe: number, stegbreite_oben: number, stegbreite_unten: number, steghoehe: number, faktor_dehn: number) {
 //     //-----------------------------------------------------------------------------------------------------------
-
-//     const index = nQuerschnittSets - 1;
-
-//     querschnittset[index].name = name;
-//     querschnittset[index].id = id;
-//     (querschnittset[index] as TQuerschnittRechteck).emodul = emodul;
-//     (querschnittset[index] as TQuerschnittRechteck).Iy = Iy;
-//     (querschnittset[index] as TQuerschnittRechteck).area = area;
-//     (querschnittset[index] as TQuerschnittRechteck).height = height;
-//     (querschnittset[index] as TQuerschnittRechteck).width = width;
-//     (querschnittset[index] as TQuerschnittRechteck).definedQuerschnitt = definedQuerschnitt;
-//     (querschnittset[index] as TQuerschnittRechteck).wichte = wichte;
-//     (querschnittset[index] as TQuerschnittRechteck).schubfaktor = schubfaktor;
-//     (querschnittset[index] as TQuerschnittRechteck).querdehnzahl = querdehnzahl;
-//     (querschnittset[index] as TQuerschnittRechteck).zso = zso;
-//     (querschnittset[index] as TQuerschnittRechteck).alphaT = alphaT;
-
-//     (querschnittset[index] as TQuerschnittRechteck).flanschbreite = flanschbreite;
-//     (querschnittset[index] as TQuerschnittRechteck).flanschhoehe = flanschhoehe;
-//     (querschnittset[index] as TQuerschnittRechteck).stegbreite_oben = stegbreite_oben;
-//     (querschnittset[index] as TQuerschnittRechteck).stegbreite_unten = stegbreite_unten;
-//     (querschnittset[index] as TQuerschnittRechteck).steghoehe = steghoehe;
-
-//     (querschnittset[index] as TQuerschnittRechteck).faktor_dehn = faktor_dehn;
-
-//     console.log("set_querschnittRechteck", index, emodul)
-// }
 
 
 //---------------------------------------------------------------------------------------------------------------
-// export function update_querschnittRechteck(index: number, name: string, id: string, emodul: number, Iy: number, area: number,
-//     height: number, width: number, definedQuerschnitt: number, wichte: number, schubfaktor: number, querdehnzahl: number, zso: number, alphaT: number,
-//     flanschbreite: number, flanschhoehe: number, stegbreite_oben: number, stegbreite_unten: number, steghoehe: number, faktor_dehn: number) {
 //     //-----------------------------------------------------------------------------------------------------------
-
-//     querschnittset[index].name = name;
-//     querschnittset[index].id = id;
-//     (querschnittset[index] as TQuerschnittRechteck).emodul = emodul;
-//     (querschnittset[index] as TQuerschnittRechteck).Iy = Iy;
-//     (querschnittset[index] as TQuerschnittRechteck).area = area;
-//     (querschnittset[index] as TQuerschnittRechteck).height = height;
-//     (querschnittset[index] as TQuerschnittRechteck).width = width;
-//     (querschnittset[index] as TQuerschnittRechteck).definedQuerschnitt = definedQuerschnitt;
-//     (querschnittset[index] as TQuerschnittRechteck).wichte = wichte;
-//     (querschnittset[index] as TQuerschnittRechteck).schubfaktor = schubfaktor;
-//     (querschnittset[index] as TQuerschnittRechteck).querdehnzahl = querdehnzahl;
-//     (querschnittset[index] as TQuerschnittRechteck).zso = zso;
-//     (querschnittset[index] as TQuerschnittRechteck).alphaT = alphaT;
-//     (querschnittset[index] as TQuerschnittRechteck).faktor_dehn = faktor_dehn;
-
-//     (querschnittset[index] as TQuerschnittRechteck).flanschbreite = flanschbreite;
-//     (querschnittset[index] as TQuerschnittRechteck).flanschhoehe = flanschhoehe;
-//     (querschnittset[index] as TQuerschnittRechteck).stegbreite_oben = stegbreite_oben;
-//     (querschnittset[index] as TQuerschnittRechteck).stegbreite_unten = stegbreite_unten;
-//     (querschnittset[index] as TQuerschnittRechteck).steghoehe = steghoehe;
-
-//     console.log("update_querschnittRechteck", index, emodul)
-// }
 
 //---------------------------------------------------------------------------------------------------------------
 function update_querschnittRechteck(index: number, name: string, id: string, emodul: number, Iy: number, area: number,
@@ -950,8 +694,6 @@ export function add_rechteck_querschnitt(werte: any[]) {
     // aufgerufen von : read_daten in dateien.ts
     //-----------------------------------------------------------------------------------------------------------
     // Diese Methode darf nur von dateien.ts beim Einlesen aus Datei verwendet werden
-
-    //console.log('add_rechteck_querschnitt wert', werte)
 
     let flanschbreite = 0, flanschhoehe = 0, stegbreite_oben = 0, stegbreite_unten = 0, steghoehe = 0, faktor_dehn = 1.0;
 

@@ -6,8 +6,6 @@ export class CQuer_polygon {
     y: number[] = []
     z: number[] = []
 
-    // x: Float64Array<ArrayBuffer> | undefined;   // funktioniert
-
     area = 0.0;
     Iy = 0.0;
     Iz = 0.0;
@@ -50,10 +48,6 @@ export class CQuer_polygon {
         }
     }
     calc() {
-        // console.log('im calc von CQuer_polygon');
-
-        // this.x = new Float64Array(this.neck);  // funktioniert
-        // this.x[0] = 1.0;
 
         this.area = 0.0;
         this.Iy = 0.0;
@@ -108,5 +102,3 @@ export class CQuer_polygon {
 
     }
 }
-
-// export { CQuer_polygon };

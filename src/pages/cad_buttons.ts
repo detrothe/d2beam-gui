@@ -95,7 +95,6 @@ import { drDialogElementlasten } from "../components/dr-dialog_elementlasten";
 import { change_def_querschnitt } from "./querschnitte";
 import { cad_boxen_erzeugen, cad_boxen_sprache } from "./cad_boxen";
 import { drDialogKnoten } from "../components/dr-dialog_knoten";
-// import { CTrans } from "./trans";
 import Two from "two.js";
 import { add_element_nodes, CADNodes, get_cad_node_X, get_cad_node_Z, get_ID, remove_element_nodes } from "./cad_node";
 import { draw_elementlasten } from "./cad_draw_elementlasten";
@@ -106,13 +105,9 @@ import { drDialogKnotenlast } from "../components/dr-dialog_knotenlast";
 import { berechnungErforderlich, user_language } from "./globals";
 import { drawBemassung, TCAD_Bemassung } from "./cad_bemassung";
 import { drDialogBemassung } from "../components/dr-dialog_bemassung";
-// import { drDialogKnotenverformung } from "../components/dr-dialog_knotenverformung";
 import { draw_knotenverformung, Knotenverformung_button, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung";
 import type { drDrawer_1 } from "../components/dr-drawer_1";
 import { set_verlauf_buttons, verlauf_aenderung, verlauf_redo, verlauf_undo } from "./verlauf";
-// import { LitElement } from "lit";
-// import { drMyDrawer } from "../components/dr-my_drawer";
-// import { AlertDialog } from "./confirm_dialog";
 import { drHaupt } from "../components/dr-haupt";
 import { show_property_dialog } from './cad_contextmenu';
 import { alertdialog, ConfirmDialog } from "./confirm_dialog"
@@ -340,9 +335,7 @@ export function cad_buttons() {
 
     querschnitt_default_select = document.createElement("select");
 
-    //querschnitt_default_select.value = "";
     querschnitt_default_select.className = "btn";
-    //querschnitt_default_select.innerHTML = 'Fullscreen';
     querschnitt_default_select.addEventListener("change", change_def_querschnitt);
     querschnitt_default_select.title = msg('aktiver Querschnitt');
     querschnitt_default_select.id = "id_querschnitt_default"
@@ -357,7 +350,6 @@ export function cad_buttons() {
 	c0,106.1-85.9,192-192,192c-53,0-101-21.5-135.8-56.2L75,438c46.4,46.3,110.4,75,181,75c141.4,0,256-114.6,256-256S397.4,1,256,1z"
 	/>
 </svg>`;
-    // undo_button.innerHTML = '<i class = "fa fa-undo"></i>';
     undo_button.addEventListener("click", unDo_button);
     undo_button.title = msg('Rückgängig: letzten Schritt zurücknehmen (Strg+Z)');
 
@@ -371,7 +363,6 @@ export function cad_buttons() {
 	l-45.3-45.2C357,426.5,309,448,256,448c-106,0-192-85.9-192-192c0-106.1,86-192,192-192c58.5,0,110.4,26.5,145.5,67.8L341.3,192H512
 	z"/>
 </svg>`;
-    // redo_button.innerHTML = '<i class = "fa fa-repeat"></i>';
     redo_button.addEventListener("click", reDo_button);
     redo_button.title = msg('Wiederholen: zurückgenommenen Schritt wiederholen (Strg+Y)');
 
@@ -379,7 +370,6 @@ export function cad_buttons() {
 
     trash_button.value = "delete";
     trash_button.className = "btn_cad";
-    // trash_button.innerHTML = '<i class = "fa fa-trash"></i>';
     trash_button.innerHTML = `<svg fill="#ffffff" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"	 width="1rem" height="1rem" viewBox="0 0 48.639 48.639"	 xml:space="preserve">
 	<g>
 		<path d="M42.055,6.696h-8.783v-2.36C33.271,1.944,31.327,0,28.936,0h-9.232c-2.392,0-4.337,1.944-4.337,4.336v2.36H6.584
@@ -415,7 +405,6 @@ export function cad_buttons() {
 	s0.988,0.55,1,1v9h2v-2h5c0.806,0,0.988,0.55,1,1V24z M9,11H5V9h4V11z M19,9h4v2h-4V9z M15,6h-2V2h2V6z M9.759,8.171l-2.83-2.828
 	l1.413-1.415l2.83,2.828L9.759,8.171z M18.241,8.171l-1.413-1.415l2.83-2.828l1.413,1.415L18.241,8.171z"/>
 </svg>`;
-    // select_button.innerHTML = '<i class = "fa fa-hand-pointer-o"></i>';
     select_button.addEventListener("click", Select_button);
 
     select_button.title = msg('Element auswählen und danach editieren');
@@ -429,9 +418,7 @@ export function cad_buttons() {
     knoten_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <rect x="7" y="7" width="10" height="10" rx="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
-    //knoten_button.innerHTML = '<i class = "fa fa-square"></i>';
     knoten_button.addEventListener("click", Knoten_button);
-    // stab_button.addEventListener('keydown', keydown);
     knoten_button.title = msg('Eingabe Knoten');
     knoten_button.dataset.hint = msg('Eingabe von Knotenkoordinaten');
     knoten_button.id = "id_cad_knoten_button";
@@ -445,7 +432,6 @@ export function cad_buttons() {
 <path d="M9.5 9H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M10 14l0.8-3.2L18.5 3.1a1.6 1.6 0 0 1 2.3 2.3L13.2 13.2Z" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
 </svg>`;
-    // edit_knoten_button.innerHTML = '<i class = "fa fa-file-text-o"></i>';
     edit_knoten_button.addEventListener("click", Edit_Knoten_button);
     edit_knoten_button.title = msg('Knoten bearbeiten');
     edit_knoten_button.dataset.hint = msg('Ändern von Knotenkoordinaten, zuerst einen vorhandenen Knoten picken');
@@ -455,7 +441,6 @@ export function cad_buttons() {
 
     stab_button.value = "Stab";
     stab_button.className = "btn_cad";
-    // stab_button.innerHTML = msg('Stab');
 
     stab_button.innerHTML = `
       <svg width="1rem" height="1rem" viewBox="0.5 0.5 188.418 188.418" xmlns="http://www.w3.org/2000/svg">
@@ -467,7 +452,6 @@ export function cad_buttons() {
     `;
 
     stab_button.addEventListener("click", Stab_button);
-    // stab_button.addEventListener('keydown', keydown);
     stab_button.title = msg('Eingabe Stab');
     stab_button.id = "id_cad_stab_button";
     //stab_button.onmouseover = function () { this.style.backgroundColor = "RoyalBlue"; }
@@ -511,9 +495,7 @@ export function cad_buttons() {
         </g>
       </svg>
     `;
-    //knotlast_button.innerHTML = msg('KnLast');
     knotlast_button.addEventListener("click", Knotenlast_button);
-    // stab_button.addEventListener('keydown', keydown);
     knotlast_button.title = msg('Eingabe Knotenlasten');
     knotlast_button.id = "id_cad_knotenlast_button";
 
@@ -521,14 +503,12 @@ export function cad_buttons() {
 
     ellast_button.value = "Elementlast";
     ellast_button.className = "btn_cad";
-    // ellast_button.innerHTML = msg('ElLast');
     // Balken mit Trapezlast; quadratische viewBox entspricht dem bisherigen Ausschnitt (xMidYMid)
     ellast_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="947 10 2857 2857" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
       <path fill="#b2b2b2" stroke="#ffffff" stroke-width="53" d="m1000 1249 2751-249v1251H1000z"/>
       <path fill="none" stroke="#ffffff" stroke-width="306" d="m1000 2740 2750 10"/>
     </svg>`;
     ellast_button.addEventListener("click", Elementlast_button);
-    // stab_button.addEventListener('keydown', keydown);
     ellast_button.title = msg('Eingabe Elementlasten');
     ellast_button.id = "id_cad_elementlast_button";
 
@@ -541,7 +521,6 @@ export function cad_buttons() {
     <circle cx="8" cy="8" r="7" fill="#ffffff"/>
     </svg>`;
     knotmass_button.addEventListener('click', Knotenmasse_button);
-    // stab_button.addEventListener('keydown', keydown);
     knotmass_button.title = msg('Eingabe Knotenmassen');
     knotmass_button.id = "id_cad_knotenmasse_button";
     knotmass_button.style.display = 'none'
@@ -584,9 +563,7 @@ export function cad_buttons() {
         c0,24.071-19.583,43.654-43.654,43.654s-43.654-19.583-43.654-43.654s19.583-43.654,43.654-43.654S191.016,122.901,191.016,146.973z
         "/>
       </svg>`;
-    // cog_button.innerHTML = '<i class = "fa fa-cog"></i>';
     cog_button.addEventListener("click", Einstellungen_button);
-    // stab_button.addEventListener('keydown', keydown);
     cog_button.title = msg('Einstellungen');
     cog_button.id = "id_cad_einstellungen_button";
 
@@ -596,9 +573,7 @@ export function cad_buttons() {
     refresh_button.value = "refresh";
     refresh_button.className = "btn_cad";
     refresh_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/><path d="M6 13l3-5 2 3 3-4" stroke-width="1.6"/></svg>`;
-    // refresh_button.innerHTML = '<i class = "fa fa-refresh"></i>';
     refresh_button.addEventListener("click", reset_cad);
-    // stab_button.addEventListener('keydown', keydown);
     refresh_button.title = msg('Ansicht zurücksetzen');
     refresh_button.dataset.hint = msg('Zoom und Verschiebung zurücksetzen, das ganze System wird wieder vollständig angezeigt');
     refresh_button.id = "id_cad_refresh_button";
@@ -609,7 +584,6 @@ export function cad_buttons() {
     info_button.className = "btn_cad";
     info_button.innerHTML = '<b>i</b>';
     info_button.addEventListener("click", Info_button);
-    // stab_button.addEventListener('keydown', keydown);
     info_button.title = msg('Kurzanleitung & Information');
     info_button.id = "id_cad_info_button";
 
@@ -622,7 +596,6 @@ export function cad_buttons() {
     // Menü-Symbol ☰ als SVG (das Unicode-Zeichen sieht je nach Schrift unterschiedlich aus)
     drawer_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg>`;
     drawer_button.addEventListener("click", Drawer_button);
-    // stab_button.addEventListener('keydown', keydown);
     drawer_button.title = msg('Weitere Werkzeuge');
     drawer_button.id = "id_cad_drawer_button";
 
@@ -712,26 +685,7 @@ async function Rechnen_button() {
 export function update_button_language() {
   //------------------------------------------------------------------------------------------------------
   console.log("§§§§§§§§§§§§ in update_button_language", msg('Stab'), getLocale())
-  // if (lastLocale !== getLocale()) {
-  // lastLocale = getLocale();
-  // (async () => {
-  //   try {
-  //     // Defer first render until our initial locale is ready, to avoid a flash of
-  //     // the wrong locale.
-  //     await setLocaleFromUrl();
-  //   } catch (e) {
-  //     // Either the URL locale code was invalid, or there was a problem loading
-  //     // the locale module.
-  //     console.error(`Error loading locale: ${(e as Error).message}`);
-  //   }
-  //   console.log("§§§§§§§§§§§§ nach in update_button_language", msg('Stab'), getLocale())
-  //   stab_button.innerHTML = msg('Stab');
 
-  // })();
-  // //setLocaleFromUrl();
-  // }
-
-  //stab_button.innerHTML = msg('Stab');
   esc_button.title = msg('aktuelle Aktion beenden');
   zurueck_button.title = msg('zurück');
 
@@ -747,12 +701,9 @@ export function update_button_language() {
   edit_knoten_button.dataset.hint = msg('Ändern von Knotenkoordinaten, zuerst einen vorhandenen Knoten picken');
 
   stab_button.title = msg('Eingabe Stab');
-  //knotlast_button.innerHTML = msg('KnLast');
   knotlast_button.title = msg('Eingabe Knotenlasten');
-  //ellast_button.innerHTML = msg('ElLast');
   ellast_button.title = msg('Eingabe Elementlasten');
 
-  //set_help_text(msg('Knotenlager eingeben'), button_color_help_text);
   lager_button.title = msg('Knotenlager eingeben');
   knotmass_button.title = msg('Eingabe Knotenmassen');
   knotverform_button.title = msg('Eingabe Knotenverformungen');
@@ -794,7 +745,6 @@ export function update_button_language() {
   // Tabellenüberschriften anpassen
 
   let coltext_lf = msg('Lf');
-  // console.log("coltext_lf", coltext_lf)
 
   if (shadow) {
 
@@ -979,8 +929,6 @@ export async function delete_element(xc: number, zc: number) {
   let index_bemassung = -1
   let min_abstand_bemassung = 1e30;
 
-  // index_stab = -1;
-  // element_einzellast_gefunden = false
   init_obj_mode();
 
   let xpix = tr.xPix(xc)
@@ -1012,7 +960,6 @@ export async function delete_element(xc: number, zc: number) {
             (obj.elast[j] as TCAD_ElLast).get_drawLast_xz(x, z);
 
             let inside = test_point_inside_area_2D(x, z, xc, zc)
-            //console.log("select_element, inside ", inside)
             if (inside) {
               elementlast_gefunden = true
               obj_ellast = obj
@@ -1025,9 +972,7 @@ export async function delete_element(xc: number, zc: number) {
               let z = Array(4);
 
               (obj.elast[j] as TCAD_ElLast).get_drawLast_xz(x, z);
-              //console.log("xz", x, z)
               let inside = test_point_inside_area_2D(x, z, xc, zc)
-              //console.log("select_element P, inside ", i, inside)
               if (inside) {
                 element_einzellast_gefunden = true
                 obj_eleinzellast = obj
@@ -1040,9 +985,7 @@ export async function delete_element(xc: number, zc: number) {
               let z = Array(4);
 
               (obj.elast[j] as TCAD_Einzellast).get_drawLast_M_xz(x, z);
-              //console.log("xz", x, z)
               let inside = test_point_inside_area_2D(x, z, xc, zc)
-              //console.log("select_element M, inside ", i, inside)
               if (inside) {
                 element_einzellast_gefunden = true
                 obj_eleinzellast = obj
@@ -1071,9 +1014,7 @@ export async function delete_element(xc: number, zc: number) {
 
       if ((obj as TCAD_Knotenlast).knlast.Px_org !== 0.0) {
         (obj as TCAD_Knotenlast).get_drawLast_Px(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element Px, inside ", i, inside)
         if (inside) {
           knotenlast_gefunden = true
           index_knlast = i;
@@ -1081,9 +1022,7 @@ export async function delete_element(xc: number, zc: number) {
       }
       if ((obj as TCAD_Knotenlast).knlast.Pz_org !== 0.0) {
         (obj as TCAD_Knotenlast).get_drawLast_Pz(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element Pz, inside ", i, inside)
         if (inside) {
           knotenlast_gefunden = true
           index_knlast = i;
@@ -1091,9 +1030,7 @@ export async function delete_element(xc: number, zc: number) {
       }
       if ((obj as TCAD_Knotenlast).knlast.p[2] !== 0.0) {
         (obj as TCAD_Knotenlast).get_drawLast_My(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element My, inside ", i, inside)
         if (inside) {
           knotenlast_gefunden = true
           index_knlast = i;
@@ -1108,9 +1045,7 @@ export async function delete_element(xc: number, zc: number) {
 
       if ((obj as TCAD_Knotenverformung).nodeDisp.dispx0.length !== 0) {
         (obj as TCAD_Knotenverformung).get_drawLast_ux0(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element Px KNLAST, inside ", i, inside)
         if (inside) {
           knotenverformung_gefunden = true
           index_knotenverformung = i
@@ -1119,9 +1054,7 @@ export async function delete_element(xc: number, zc: number) {
 
       if ((obj as TCAD_Knotenverformung).nodeDisp.dispz0.length !== 0) {
         (obj as TCAD_Knotenverformung).get_drawLast_uz0(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element Pz KNLAST, inside ", i, inside)
         if (inside) {
           knotenverformung_gefunden = true
           index_knotenverformung = i
@@ -1130,9 +1063,7 @@ export async function delete_element(xc: number, zc: number) {
 
       if ((obj as TCAD_Knotenverformung).nodeDisp.phi0.length !== 0) {
         (obj as TCAD_Knotenverformung).get_drawLast_phi0(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element My KNLAST, inside ", i, inside)
         if (inside) {
           knotenverformung_gefunden = true
           index_knotenverformung = i
@@ -1166,7 +1097,6 @@ export async function delete_element(xc: number, zc: number) {
 
     else if (obj.elTyp === CAD_BEMASSUNG && show_bemassung) {
 
-      //console.log("index3,4", obj.index3, obj.index4)
       let abstand = abstandPunktGerade_2D(get_cad_node_X(obj.index3), get_cad_node_Z(obj.index3), get_cad_node_X(obj.index4), get_cad_node_Z(obj.index4), xc, zc);
       if (abstand > -1.0) {
         if (abstand < min_abstand_bemassung) {
@@ -1180,16 +1110,13 @@ export async function delete_element(xc: number, zc: number) {
       let z = Array(4);
 
       (obj as TCAD_Bemassung).get_txt_xz(x, z);
-      //console.log("xz", x, z)
       let inside = test_point_inside_area_2D(x, z, xc, zc)
-      //console.log("select_bemassung, inside ", i, inside)
       if (inside) {
         bemassung_gefunden = true
         min_abstand_bemassung = 0.0
         index_bemassung = i
       }
 
-      //console.log("delete bemassung gefunden", min_abstand_bemassung)
     }
   }
 
@@ -1197,7 +1124,6 @@ export async function delete_element(xc: number, zc: number) {
 
 
   if (elementlast_gefunden || element_einzellast_gefunden) {
-    //(obj_ellast.elast[index_ellast] as TCAD_Streckenlast).pL = 1.0;
 
     if (element_einzellast_gefunden) {
       obj_ellast = obj_eleinzellast
@@ -1212,7 +1138,6 @@ export async function delete_element(xc: number, zc: number) {
     two.remove(obj.two_obj);
     two.update();
     remove_element_nodes((obj as TCAD_Lager).index1)
-    // buttons_control.reset();
     gefunden = true;
   }
   else if (knoten_gefunden) {
@@ -1221,7 +1146,6 @@ export async function delete_element(xc: number, zc: number) {
     two.remove(obj.two_obj);
     two.update();
     remove_element_nodes((obj as TCAD_Knoten).index1)
-    //buttons_control.reset();
     gefunden = true;
   }
   else if (knotenlast_gefunden) {
@@ -1229,7 +1153,6 @@ export async function delete_element(xc: number, zc: number) {
     two.remove(obj.two_obj);
     two.update();
     remove_element_nodes((obj as TCAD_Knotenlast).index1)
-    //buttons_control.reset();
 
     find_max_Lastfall();
     gefunden = true;
@@ -1248,7 +1171,6 @@ export async function delete_element(xc: number, zc: number) {
     two.remove(obj.two_obj);
     two.update();
     remove_element_nodes((obj as TCAD_Knotenmasse).index1)
-    //buttons_control.reset();
     gefunden = true;
   }
   else if (stab_gefunden && min_abstand < get_fangweite_cursor()) {          // Stab   index >= 0 && min_abstand < 0.25
@@ -1274,7 +1196,6 @@ export async function delete_element(xc: number, zc: number) {
 
         find_max_Lastfall();
         find_maxValues_eloads();
-        //buttons_control.reset();
         gefunden = true;
       }
     }
@@ -1306,8 +1227,6 @@ export function select_node(xc: number, zc: number) {
   let gefunden = false;
 
   init_obj_mode();
-  // CADPunkt_gefunden = false;
-  // mode_knoten_aendern = false;
 
 
   // Elementknoten finden
@@ -1396,16 +1315,13 @@ export function select_element(xc: number, zc: number) {
   if (list.size === 0) return;
 
   let min_abstand = 1e30;
-  //let stab_gefunden = false
   let lager_gefunden = false
-  //let index_lager = -1
   let knotenlast_gefunden = false
   let elementlast_gefunden = false
   let knotenmasse_gefunden = false
   let knotenverformung_gefunden = false
 
   let bemassung_gefunden = false
-  //obj_bemassung = null;
   let min_abstand_bemassung = 1e30;
 
   let xpix = tr.xPix(xc)
@@ -1414,11 +1330,6 @@ export function select_element(xc: number, zc: number) {
   let gefunden = false
 
   init_obj_mode();
-  // mode_knoten_aendern = false;
-  //  mode_knotenverformung_aendern = false;
-
-  // index_stab = -1;
-  // element_einzellast_gefunden = false
 
   const elHaupt = document.getElementById('id_haupt');
   let shadow = elHaupt?.shadowRoot;
@@ -1426,7 +1337,6 @@ export function select_element(xc: number, zc: number) {
 
     for (let i = 0; i < list.size; i++) {
       let obj = list.getNext(i) as any;
-      //console.log("eltyp", obj.elTyp)
 
       if (obj.elTyp === CAD_KNLAST && show_knotenlasten) {
 
@@ -1435,9 +1345,7 @@ export function select_element(xc: number, zc: number) {
 
         if ((obj as TCAD_Knotenlast).knlast.Px_org !== 0.0) {
           (obj as TCAD_Knotenlast).get_drawLast_Px(x, z);
-          //console.log("xz", x, z)
           let inside = test_point_inside_area_2D(x, z, xc, zc)
-          //console.log("select_element Px KNLAST, inside ", i, inside)
           if (inside) {
             knotenlast_gefunden = true
             obj_knlast = obj
@@ -1446,9 +1354,7 @@ export function select_element(xc: number, zc: number) {
 
         if ((obj as TCAD_Knotenlast).knlast.Pz_org !== 0.0) {
           (obj as TCAD_Knotenlast).get_drawLast_Pz(x, z);
-          //console.log("xz", x, z)
           let inside = test_point_inside_area_2D(x, z, xc, zc)
-          //console.log("select_element Pz KNLAST, inside ", i, inside)
           if (inside) {
             knotenlast_gefunden = true
             obj_knlast = obj
@@ -1457,9 +1363,7 @@ export function select_element(xc: number, zc: number) {
 
         if ((obj as TCAD_Knotenlast).knlast.p[2] !== 0.0) {
           (obj as TCAD_Knotenlast).get_drawLast_My(x, z);
-          //console.log("xz", x, z)
           let inside = test_point_inside_area_2D(x, z, xc, zc)
-          //console.log("select_element My KNLAST, inside ", i, inside)
           if (inside) {
             knotenlast_gefunden = true
             obj_knlast = obj
@@ -1473,9 +1377,7 @@ export function select_element(xc: number, zc: number) {
 
         if ((obj as TCAD_Knotenverformung).nodeDisp.dispx0.length !== 0) {
           (obj as TCAD_Knotenverformung).get_drawLast_ux0(x, z);
-          //console.log("xz", x, z)
           let inside = test_point_inside_area_2D(x, z, xc, zc)
-          //console.log("select_element Px KNLAST, inside ", i, inside)
           if (inside) {
             knotenverformung_gefunden = true
             set_obj_knotverform(obj);
@@ -1484,9 +1386,7 @@ export function select_element(xc: number, zc: number) {
 
         if ((obj as TCAD_Knotenverformung).nodeDisp.dispz0.length !== 0) {
           (obj as TCAD_Knotenverformung).get_drawLast_uz0(x, z);
-          //console.log("xz", x, z)
           let inside = test_point_inside_area_2D(x, z, xc, zc)
-          //console.log("select_element Pz KNLAST, inside ", i, inside)
           if (inside) {
             knotenverformung_gefunden = true
             set_obj_knotverform(obj);
@@ -1495,9 +1395,7 @@ export function select_element(xc: number, zc: number) {
 
         if ((obj as TCAD_Knotenverformung).nodeDisp.phi0.length !== 0) {
           (obj as TCAD_Knotenverformung).get_drawLast_phi0(x, z);
-          //console.log("xz", x, z)
           let inside = test_point_inside_area_2D(x, z, xc, zc)
-          //console.log("select_element My KNLAST, inside ", i, inside)
           if (inside) {
             knotenverformung_gefunden = true
             set_obj_knotverform(obj);
@@ -1512,7 +1410,6 @@ export function select_element(xc: number, zc: number) {
           if (abstand < min_abstand) {
             min_abstand = abstand;
             set_index_stab(i);
-            //stab_gefunden = true
           }
         }
 
@@ -1529,9 +1426,7 @@ export function select_element(xc: number, zc: number) {
               let z = Array(4);
 
               (obj.elast[j] as TCAD_ElLast).get_drawLast_xz(x, z);
-              //console.log("xz", x, z)
               let inside = test_point_inside_area_2D(x, z, xc, zc)
-              //console.log("select_element, inside ", i, inside)
               if (inside) {
                 elementlast_gefunden = true
                 obj_ellast = obj
@@ -1544,9 +1439,7 @@ export function select_element(xc: number, zc: number) {
                 let z = Array(4);
 
                 (obj.elast[j] as TCAD_ElLast).get_drawLast_xz(x, z);
-                //console.log("xz", x, z)
                 let inside = test_point_inside_area_2D(x, z, xc, zc)
-                //console.log("select_element P typ 1, inside ", i, inside)
                 if (inside) {
                   element_einzellast_gefunden = true
                   obj_eleinzellast = obj
@@ -1559,9 +1452,7 @@ export function select_element(xc: number, zc: number) {
                 let z = Array(4);
 
                 (obj.elast[j] as TCAD_Einzellast).get_drawLast_M_xz(x, z);
-                //console.log("xz", x, z)
                 let inside = test_point_inside_area_2D(x, z, xc, zc)
-                //console.log("select_element M typ 1, inside ", i, inside)
                 if (inside) {
                   element_einzellast_gefunden = true
                   obj_eleinzellast = obj
@@ -1580,7 +1471,6 @@ export function select_element(xc: number, zc: number) {
         if (xpix > rect.left && xpix < rect.right) {
           if (zpix > rect.top && zpix < rect.bottom) {
             lager_gefunden = true
-            //index_lager = (obj as TCAD_Lager).index1;
             obj_knlager = obj
           }
         }
@@ -1613,9 +1503,7 @@ export function select_element(xc: number, zc: number) {
         let z = Array(4);
 
         (obj as TCAD_Bemassung).get_txt_xz(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_bemassung, inside ", i, inside)
         if (inside) {
           bemassung_gefunden = true
           obj_bemassung = obj;
@@ -1633,7 +1521,6 @@ export function select_element(xc: number, zc: number) {
 
       if (knotenlast_gefunden) {
         gefunden = true
-        //console.log("Knotenlast gefunden")
 
         write_knotenlast_dialog((obj_knlast as TCAD_Knotenlast).knlast)
         showDialog_knotenlast()
@@ -1644,7 +1531,6 @@ export function select_element(xc: number, zc: number) {
 
       else if (knotenverformung_gefunden) {
         gefunden = true
-        //console.log("knotenverformung gefunden")
 
         write_knotenverformung_dialog((obj_knotverform as TCAD_Knotenverformung).nodeDisp)
         showDialog_knotenverformung();
@@ -1687,7 +1573,6 @@ export function select_element(xc: number, zc: number) {
         mode_knotenlager_aendern = true;
 
         let node = (obj_knlager as TCAD_Lager).node
-        //console.log("Lager node", node)
         write_lager_dialog(node);
 
         showDialog_lager()
@@ -1697,9 +1582,6 @@ export function select_element(xc: number, zc: number) {
       else if (knotenmasse_gefunden) {
         gefunden = true
         console.log("Knotenmasse gefunden")
-
-        // let knlast = new TLoads();
-        // let lf = (obj_knlast as TCAD_Knotenlast).knlast
 
         write_knotenmasse_dialog((obj_knmasse as TCAD_Knotenmasse).masse)
         showDialog_knotenmasse()
@@ -1712,7 +1594,6 @@ export function select_element(xc: number, zc: number) {
       else if (index_stab >= 0 && min_abstand < get_fangweite_cursor()) {
         if (list.size > 0) {
 
-          //console.log("two.obj", obj)
           let obj = list.getAt(index_stab);
           two.remove(obj.two_obj);
           let group = drawStab(obj, tr, true);
@@ -1722,16 +1603,9 @@ export function select_element(xc: number, zc: number) {
 
           two.update();
 
-          //buttons_control.reset();
           gefunden = true
           set_picked_obj(obj);
           console.log("picked obj", picked_obj)
-
-          // let divi = shadow.getElementById("id_context_menu");
-
-          // divi!.style.left = xpix + 'px';
-          // divi!.style.top = zpix + 'px';
-          // divi!.style.display = 'block';
 
           show_property_dialog();
         }
@@ -1939,23 +1813,13 @@ export function add_elementlast(xc: number, zc: number) {
         selected_element.group = group
         obj.isSelected = false
 
-        // two.update();
         init_cad(2);
 
-        // buttons_control.reset();
         gefunden = true
         set_picked_obj(obj);
       }
     }
   }
-
-  // if (gefunden) {
-  //   let divi = document.getElementById("id_context_menu");
-
-  //   divi!.style.left = xpix + 'px';
-  //   divi!.style.top = zpix + 'px';
-  //   divi!.style.display = 'block';
-  // }
 
 }
 
@@ -2005,7 +1869,6 @@ function dialog_lager_closed(this: any, e: any) {
     (ele?.shadowRoot?.getElementById("dialog_lager") as HTMLDialogElement).removeEventListener("close", dialog_lager_closed);
 
     if (returnValue === "ok") {
-      //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus", mode_knotenlager_aendern);
       if (mode_knotenlager_aendern) update_knotenlager();
       else if (multi_selected_aktiv('lager')) multi_selected_uebernehmen('lager');
@@ -2152,8 +2015,6 @@ export function showDialog_bemassung() {
 //---------------------------------------------------------------------------------------------------------------
 function dialog_bemassung_closed(this: any, _e: any) {
   //------------------------------------------------------------------------------------------------------------
-  // console.log("Event dialog_lager_closed", e);
-  // console.log("this", this);
   const elHaupt = document.getElementById('id_haupt');
   let shadow = elHaupt?.shadowRoot;
   if (shadow) {
@@ -2165,7 +2026,6 @@ function dialog_bemassung_closed(this: any, _e: any) {
     (ele?.shadowRoot?.getElementById("dialog_bemassung") as HTMLDialogElement).removeEventListener("close", dialog_bemassung_closed);
 
     if (returnValue === "ok") {
-      //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus, bemassung closed");
 
       const el = shadow.getElementById("id_dialog_bemassung") as drDialogBemassung;
@@ -2176,7 +2036,6 @@ function dialog_bemassung_closed(this: any, _e: any) {
 
     } else {
       // Abbruch
-      //lager_eingabe_beenden();
     }
   }
 }
@@ -2189,9 +2048,6 @@ export function showDialog_knoten() {
   let shadow = elHaupt?.shadowRoot;
   if (shadow) {
     const el = shadow.getElementById("id_dialog_knoten");
-    // console.log("id_dialog_knoten", el);
-
-    // console.log("shadow showDialog_knoten", el?.shadowRoot?.getElementById("dialog_knoten"));
 
     (el?.shadowRoot?.getElementById("dialog_knoten") as HTMLDialogElement).addEventListener("close", dialog_knoten_closed);
 
@@ -2203,13 +2059,8 @@ export function showDialog_knoten() {
 //---------------------------------------------------------------------------------------------------------------
 function dialog_knoten_closed(this: any, _e: any) {
   //------------------------------------------------------------------------------------------------------------
-  //console.log("Event dialog_knoten_closed", e);
-  //console.log("this", this);
-
-  //const returnValue = this.returnValue;
 
   if (this.returnValue === "ok") {
-    //console.log("sieht gut aus", mode_knoten_aendern, CADPunkt_gefunden);
 
     if (mode_knoten_aendern) update_knoten(0);  // es handelt sich um einen User Knoten
     else if (CADPunkt_gefunden) update_knoten(1);
@@ -2222,7 +2073,6 @@ function dialog_knoten_closed(this: any, _e: any) {
       const ele = shadow.getElementById("id_dialog_knoten") as HTMLDialogElement;
       (ele?.shadowRoot?.getElementById("dialog_knoten") as HTMLDialogElement).removeEventListener("close", dialog_knoten_closed);
 
-      // knoten_eingabe_beenden();
       buttons_control.reset()
     }
   }
@@ -2233,8 +2083,6 @@ function dialog_knoten_closed(this: any, _e: any) {
 export function Knoten_button(_ev: Event) {
   //----------------------------------------------------------------------------------------------------
 
-  //console.log("in Knoten_button", _ev)
-
 
   const elHaupt = document.getElementById('id_haupt');
   let shadow = elHaupt?.shadowRoot;
@@ -2242,7 +2090,6 @@ export function Knoten_button(_ev: Event) {
     let el = shadow.getElementById("id_cad_knoten_button") as HTMLButtonElement
 
     if (buttons_control.knoten_eingabe_aktiv) {
-      //        knoten_eingabe_beenden()
       buttons_control.reset()
 
     } else {
@@ -2254,7 +2101,6 @@ export function Knoten_button(_ev: Event) {
       buttons_control.knoten_eingabe_aktiv = true
       buttons_control.cad_eingabe_aktiv = false
       buttons_control.typ_cad_element = CAD_KNOTEN
-      //el.addEventListener('keydown', keydown);
       buttons_control.n_input_points = 0
       buttons_control.button_pressed = true;
       reset_pointer_length();
@@ -2311,7 +2157,6 @@ export function Einstellungen_button(ev: Event) {
       buttons_control.einstellungen_eingabe_aktiv = true
       buttons_control.cad_eingabe_aktiv = false
       buttons_control.typ_cad_element = CAD_EINSTELLUNGEN
-      //el.addEventListener('keydown', keydown);
       buttons_control.n_input_points = 0
       buttons_control.button_pressed = true;
 
@@ -2342,7 +2187,6 @@ export function Info_button(ev: Event) {
       buttons_control.info_eingabe_aktiv = true
       buttons_control.cad_eingabe_aktiv = false
       buttons_control.typ_cad_element = CAD_INFO
-      //el.addEventListener('keydown', keydown);
       buttons_control.n_input_points = 0
       buttons_control.button_pressed = true;
 
@@ -2360,23 +2204,16 @@ export function Messen_button() {
 
   console.log("in Messen_button")
 
-  //  let el = document.getElementById("id_cad_info_button") as HTMLButtonElement
-
   if (buttons_control.messen_aktiv) {
     buttons_control.reset(0)
   } else {
     buttons_control.reset(0)
-    //  el.style.backgroundColor = 'darkRed'
     buttons_control.messen_aktiv = true
     buttons_control.cad_eingabe_aktiv = true
     buttons_control.typ_cad_element = CAD_MESSEN
     set_help_text(msg('ersten Punkt picken'));
-    //el.addEventListener('keydown', keydown);
     buttons_control.n_input_points = 2
     buttons_control.button_pressed = true;
-
-    //showDialog_info();
-    //buttons_control.reset()
 
   }
 
@@ -2415,14 +2252,12 @@ function dialog_messen_closed(this: any, e: any) {
     const returnValue = this.returnValue;
 
     if (returnValue === "ok") {
-      //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus");
 
     } else {
       // Abbruch
       (ele?.shadowRoot?.getElementById("dialog_messen") as HTMLDialogElement).removeEventListener("close", dialog_messen_closed);
 
-      // knoten_eingabe_beenden();
       buttons_control.reset();
       drawer_1_control.reset();
     }
@@ -2437,18 +2272,7 @@ export function close_drawer_1() {
 }
 
 // //--------------------------------------------------------------------------------------------------------
-// export function Drawer_button(_ev: Event) {
 //   //----------------------------------------------------------------------------------------------------
-
-//   buttons_control.reset();
-
-//   const elHaupt = document.getElementById('id_haupt');
-//   let shadow = elHaupt?.shadowRoot;
-//   if (shadow) {
-
-//     const myDrawer = shadow.querySelector('.class-my-drawer') as HTMLElement;
-//     let elm = (myDrawer?.shadowRoot?.getElementById("id_drawer_1") as drDrawer_1);
-//     elm.init_loadcases(max_Lastfall);
 
 //     // let el = shadow.getElementById("id_cad_drawer_button") as HTMLButtonElement
 
@@ -2461,25 +2285,12 @@ export function close_drawer_1() {
 //     // } else
 //     {
 
-//       drawer_1_control.reset()
-
 //       //el.style.backgroundColor = 'darkRed'
-//       drawer_1_control.drawer_eingabe_aktiv = true
-//       buttons_control.cad_eingabe_aktiv = false
-//       buttons_control.typ_cad_element = CAD_DRAWER
-//       //el.addEventListener('keydown', keydown);
-//       buttons_control.n_input_points = 0
-//       buttons_control.button_pressed = true;
 
 //       //@ts-ignore
 //       //closeButton?.addEventListener('click', () => drawer.hide());
 //       //@ts-ignore
 //       //if (drawer !== null) drawer.show()
-//       if (myDrawer) myDrawer.style.display = 'block';
-
-//     }
-//   }
-// }
 
 export function Drawer_button(_ev: Event) {
   buttons_control.reset();
@@ -2572,10 +2383,8 @@ function dialog_einstellungen_closed(this: any, e: any) {
     const returnValue = this.returnValue;
 
     if (returnValue === "ok") {
-      //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus");
       let el = shadow.getElementById('id_dialog_einstellungen') as drDialogEinstellungen;
-      //console.log("dx drDialogEinstellungen", el.getRaster_dx())
 
       set_raster_dx(el.getRaster_dx());
       set_raster_dz(el.getRaster_dz());
@@ -2605,7 +2414,6 @@ function dialog_einstellungen_closed(this: any, e: any) {
       // Abbruch
       (ele?.shadowRoot?.getElementById("dialog_einstellungen") as HTMLDialogElement).removeEventListener("close", dialog_einstellungen_closed);
 
-      // knoten_eingabe_beenden();
       buttons_control.reset()
     }
   }
@@ -2613,20 +2421,11 @@ function dialog_einstellungen_closed(this: any, e: any) {
 
 
 // //--------------------------------------------------------------------------------------------------------
-// export function knoten_eingabe_beenden() {
 //   //----------------------------------------------------------------------------------------------------
-
-//   let el = document.getElementById("id_cad_knoten_button") as HTMLButtonElement
-
-//   buttons_control.reset()
-
-// }
 
 //--------------------------------------------------------------------------------------------------------
 export function Knotenmasse_button(_ev: Event) {
   //----------------------------------------------------------------------------------------------------
-
-  //console.log("in Knotenmasse_button")
 
   const elHaupt = document.getElementById('id_haupt');
   let shadow = elHaupt?.shadowRoot;
@@ -2694,7 +2493,6 @@ function dialog_knotenmasse_closed(this: any, e: any) {
     const returnValue = this.returnValue;
 
     if (returnValue === "ok") {
-      //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus");
       if (mode_knotenmasse_aendern) update_knotenmasse();
       else if (multi_selected_aktiv('knotenmasse')) multi_selected_uebernehmen('knotenmasse');
@@ -2711,8 +2509,6 @@ function dialog_knotenmasse_closed(this: any, e: any) {
 //--------------------------------------------------------------------------------------------------------
 export function Knotenlast_button(_ev: Event) {
   //----------------------------------------------------------------------------------------------------
-
-  //console.log("in Knotenlast_button", buttons_control.knotenlast_eingabe_aktiv,ev)
 
   const elHaupt = document.getElementById('id_haupt');
   let shadow = elHaupt?.shadowRoot;
@@ -2752,15 +2548,12 @@ export function Knotenlast_button(_ev: Event) {
 
 export function showDialog_knotenlast(show_nur_lastfall = false) {
   //------------------------------------------------------------------------------------------------------------
-  //console.log("showDialog_knotenlast()");
 
   const elHaupt = document.getElementById('id_haupt');
   let shadow = elHaupt?.shadowRoot;
   if (shadow) {
     const el = shadow.getElementById("id_dialog_knotenlast");
-    //console.log("id_dialog_knotenlast", el);
 
-    //console.log("shadow", el?.shadowRoot?.getElementById("dialog_knotenlast")),
     (shadow.getElementById("id_dialog_knotenlast") as drDialogKnotenlast).set_nur_lastfall(show_nur_lastfall);
 
     (el?.shadowRoot?.getElementById("dialog_knotenlast") as HTMLDialogElement).addEventListener("close", dialog_knotenlast_closed);
@@ -2786,7 +2579,6 @@ function dialog_knotenlast_closed(this: any, e: any) {
     const returnValue = this.returnValue;
 
     if (returnValue === "ok") {
-      //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus");
       if (mode_knotenlast_aendern) update_knotenlast();
       else if (multi_selected_aktiv('knotenlast')) multi_selected_uebernehmen('knotenlast');
@@ -2794,7 +2586,6 @@ function dialog_knotenlast_closed(this: any, e: any) {
       // Abbruch
       (ele?.shadowRoot?.getElementById("dialog_knotenlast") as HTMLDialogElement).removeEventListener("close", dialog_knotenlast_closed);
 
-      // knoten_eingabe_beenden();
       buttons_control.reset()
     }
   }
@@ -2986,8 +2777,6 @@ export function write_knoten_dialog_xz(x: number, z: number) {
 export function Elementlast_button(_ev: Event) {
   //----------------------------------------------------------------------------------------------------
 
-  //console.log("in Knotenlast_button", buttons_control.knotenlast_eingabe_aktiv,ev)
-
   const elHaupt = document.getElementById('id_haupt');
   let shadow = elHaupt?.shadowRoot;
   if (shadow) {
@@ -3023,20 +2812,16 @@ export function Elementlast_button(_ev: Event) {
 
 export function showDialog_elementlast() {
   //------------------------------------------------------------------------------------------------------------
-  //console.log("showDialog_elementlast()");
 
   const elHaupt = document.getElementById('id_haupt');
   let shadow = elHaupt?.shadowRoot;
   if (shadow) {
     const el = (shadow.getElementById("id_dialog_elementlast") as drDialogElementlasten).shadowRoot?.getElementById("dialog_elementlast") as HTMLDialogElement;
 
-    //console.log("shadow", el?.shadowRoot?.getElementById("dialog_elementlast"));
-    // (el?.shadowRoot?.getElementById("dialog_elementlast") as HTMLDialogElement).addEventListener("close", dialog_elementlast_closed);
     el.addEventListener("close", dialog_elementlast_closed);
 
     set_help_text(msg('Element picken'));
 
-    //(el?.shadowRoot?.getElementById("dialog_elementlast") as HTMLDialogElement).showModal();
     el.showModal();
   }
 }
@@ -3057,7 +2842,6 @@ function dialog_elementlast_closed(this: any, e: any) {
     const returnValue = this.returnValue;
 
     if (returnValue === "ok") {
-      //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
       console.log("sieht gut aus");
 
       if (mode_elementlast_aendern) update_elementlast();
@@ -3067,7 +2851,6 @@ function dialog_elementlast_closed(this: any, e: any) {
       // Abbruch
       (ele?.shadowRoot?.getElementById("dialog_elementlast") as HTMLDialogElement).removeEventListener("close", dialog_elementlast_closed);
 
-      // knoten_eingabe_beenden();
       buttons_control.reset()
     }
   }
@@ -3223,8 +3006,6 @@ function update_knotenlast() {
 
   mode_knotenlast_aendern = false
 
-  //const ele = document.getElementById("id_dialog_knotenlast") as drDialogElementlasten;
-
   obj_knlast.zero_drawLasten();
 
   let knlast = new TLoads();
@@ -3271,8 +3052,6 @@ function update_knotenlager() {
 
   mode_knotenlager_aendern = false
 
-  //const ele = document.getElementById("id_dialog_lager") as drDialogElementlasten;
-
   // erst in einen Hilfsknoten lesen: bei fehlenden Lagerbedingungen bleibt das Lager unverändert
   const neu = new TNode();
   let error = read_lager_dialog(neu)
@@ -3304,8 +3083,6 @@ export function update_knoten(flag = 0) {
   mode_knoten_aendern = false
   CADPunkt_gefunden = false
 
-  //const ele = document.getElementById("id_dialog_lager") as drDialogElementlasten;
-
   const elHaupt = document.getElementById('id_haupt');
   let shadow = elHaupt?.shadowRoot;
   if (shadow) {
@@ -3329,8 +3106,6 @@ export function update_knoten(flag = 0) {
     }
 
     if (flag === 0) {
-      // (obj_knoten as TCAD_Lager).x1 = ele.getValueX();
-      // (obj_knoten as TCAD_Lager).z1 = ele.getValueZ();
 
       CADNodes[(obj_knoten as TCAD_Lager).index1].x = ele.getValueX();
       CADNodes[(obj_knoten as TCAD_Lager).index1].z = ele.getValueZ();
@@ -3382,8 +3157,6 @@ function update_knotenmasse() {
 
   mode_knotenmasse_aendern = false
 
-  //const ele = document.getElementById("id_dialog_knotenlast") as drDialogElementlasten;
-
   let knmass = new TMass();
   read_knotenmasse_dialog(knmass)
   obj_knmasse.masse = knmass
@@ -3413,7 +3186,6 @@ export function show_selected_element(xc: number, zc: number) {
   if (list.size === 0) return;
 
   let min_abstand = 1e30;
-  //let stab_gefunden = false
   let lager_gefunden = false
   let index_lager = -1
   let knotenlast_gefunden = false
@@ -3428,8 +3200,6 @@ export function show_selected_element(xc: number, zc: number) {
   let xpix = tr.xPix(xc)
   let zpix = tr.zPix(zc)
 
-  //let gefunden = false
-
   mode_knoten_aendern = false;
   set_mode_knotenverformung_aendern(false);
 
@@ -3438,7 +3208,6 @@ export function show_selected_element(xc: number, zc: number) {
 
   for (let i = 0; i < list.size; i++) {
     let obj = list.getNext(i) as any;
-    //console.log("eltyp", obj.elTyp)
 
     if (obj.elTyp === CAD_KNLAST && show_knotenlasten) {
 
@@ -3447,9 +3216,7 @@ export function show_selected_element(xc: number, zc: number) {
 
       if ((obj as TCAD_Knotenlast).knlast.Px_org !== 0.0) {
         (obj as TCAD_Knotenlast).get_drawLast_Px(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element Px KNLAST, inside ", i, inside)
         if (inside) {
           knotenlast_gefunden = true
           obj_knlast = obj
@@ -3458,9 +3225,7 @@ export function show_selected_element(xc: number, zc: number) {
 
       if ((obj as TCAD_Knotenlast).knlast.Pz_org !== 0.0) {
         (obj as TCAD_Knotenlast).get_drawLast_Pz(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element Pz KNLAST, inside ", i, inside)
         if (inside) {
           knotenlast_gefunden = true
           obj_knlast = obj
@@ -3469,9 +3234,7 @@ export function show_selected_element(xc: number, zc: number) {
 
       if ((obj as TCAD_Knotenlast).knlast.p[2] !== 0.0) {
         (obj as TCAD_Knotenlast).get_drawLast_My(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element My KNLAST, inside ", i, inside)
         if (inside) {
           knotenlast_gefunden = true
           obj_knlast = obj
@@ -3485,9 +3248,7 @@ export function show_selected_element(xc: number, zc: number) {
 
       if ((obj as TCAD_Knotenverformung).nodeDisp.dispx0.length !== 0) {
         (obj as TCAD_Knotenverformung).get_drawLast_ux0(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element Px KNLAST, inside ", i, inside)
         if (inside) {
           knotenverformung_gefunden = true
           set_obj_knotverform(obj);
@@ -3496,9 +3257,7 @@ export function show_selected_element(xc: number, zc: number) {
 
       if ((obj as TCAD_Knotenverformung).nodeDisp.dispz0.length !== 0) {
         (obj as TCAD_Knotenverformung).get_drawLast_uz0(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element Pz KNLAST, inside ", i, inside)
         if (inside) {
           knotenverformung_gefunden = true
           set_obj_knotverform(obj);
@@ -3507,9 +3266,7 @@ export function show_selected_element(xc: number, zc: number) {
 
       if ((obj as TCAD_Knotenverformung).nodeDisp.phi0.length !== 0) {
         (obj as TCAD_Knotenverformung).get_drawLast_phi0(x, z);
-        //console.log("xz", x, z)
         let inside = test_point_inside_area_2D(x, z, xc, zc)
-        //console.log("select_element My KNLAST, inside ", i, inside)
         if (inside) {
           knotenverformung_gefunden = true
           set_obj_knotverform(obj);
@@ -3524,7 +3281,6 @@ export function show_selected_element(xc: number, zc: number) {
         if (abstand < min_abstand) {
           min_abstand = abstand;
           set_index_stab(i);
-          //stab_gefunden = true
         }
       }
 
@@ -3541,9 +3297,7 @@ export function show_selected_element(xc: number, zc: number) {
             let z = Array(4);
 
             (obj.elast[j] as TCAD_ElLast).get_drawLast_xz(x, z);
-            //console.log("xz", x, z)
             let inside = test_point_inside_area_2D(x, z, xc, zc)
-            //console.log("select_element, inside ", i, inside)
             if (inside) {
               elementlast_gefunden = true
               obj_ellast = obj
@@ -3556,9 +3310,7 @@ export function show_selected_element(xc: number, zc: number) {
               let z = Array(4);
 
               (obj.elast[j] as TCAD_ElLast).get_drawLast_xz(x, z);
-              //console.log("xz", x, z)
               let inside = test_point_inside_area_2D(x, z, xc, zc)
-              //console.log("select_element P typ 1, inside ", i, inside)
               if (inside) {
                 element_einzellast_gefunden = true
                 obj_eleinzellast = obj
@@ -3571,9 +3323,7 @@ export function show_selected_element(xc: number, zc: number) {
               let z = Array(4);
 
               (obj.elast[j] as TCAD_Einzellast).get_drawLast_M_xz(x, z);
-              //console.log("xz", x, z)
               let inside = test_point_inside_area_2D(x, z, xc, zc)
-              //console.log("select_element M typ 1, inside ", i, inside)
               if (inside) {
                 element_einzellast_gefunden = true
                 obj_eleinzellast = obj
@@ -3604,7 +3354,6 @@ export function show_selected_element(xc: number, zc: number) {
       if (xpix > rect.left && xpix < rect.right) {
         if (zpix > rect.top && zpix < rect.bottom) {
           knotenmasse_gefunden = true
-          //index_knlast = i;
           obj_knmasse = obj
         }
       }
@@ -3627,9 +3376,7 @@ export function show_selected_element(xc: number, zc: number) {
       let z = Array(4);
 
       (obj as TCAD_Bemassung).get_txt_xz(x, z);
-      //console.log("xz", x, z)
       let inside = test_point_inside_area_2D(x, z, xc, zc)
-      //console.log("select_bemassung, inside ", i, inside)
       if (inside) {
         bemassung_gefunden = true
         obj_bemassung = obj;
@@ -3641,8 +3388,6 @@ export function show_selected_element(xc: number, zc: number) {
     }
 
   }
-
-  //console.log('ABSTAND', min_abstand, index_stab, lager_gefunden);
 
   //--------------------------------------------------------------------------------------
   //                         gefundenes Element seltiert zeichnen
@@ -3660,7 +3405,6 @@ export function show_selected_element(xc: number, zc: number) {
     two.update();
   }
   else if (knotenverformung_gefunden) {
-    //gefunden = true
 
     timer.element_selected = true;
     two.remove(obj_knotverform.two_obj);
@@ -3676,7 +3420,6 @@ export function show_selected_element(xc: number, zc: number) {
     console.log("element_einzellast_gefunden")
     timer.element_selected = true;
     two.remove(obj_eleinzellast.two_obj);
-    //console.log("obj_ellast.elast[index_ellast]", obj_ellast.elast[index_ellast])
     timer.index_ellast = index_eleinzellast;
     let group = draw_elementlasten(tr, obj_eleinzellast)
     two.add(group);
@@ -3702,7 +3445,6 @@ export function show_selected_element(xc: number, zc: number) {
   }
   else if (lager_gefunden) {
     console.log("Knotenlager gefunden")
-    //gefunden = true
 
     timer.element_selected = true;
     two.remove(obj_knlager.two_obj);
@@ -3716,7 +3458,6 @@ export function show_selected_element(xc: number, zc: number) {
   }
 
   else if (knotenmasse_gefunden) {
-    //gefunden = true
     console.log("Knotenmasse gefunden")
 
     timer.element_selected = true;
@@ -3749,7 +3490,6 @@ export function show_selected_element(xc: number, zc: number) {
   else if (bemassung_gefunden && min_abstand_bemassung < get_fangweite_cursor()) {          // Stab   index >= 0 && min_abstand < 0.25
     if (list.size > 0) {
 
-      //gefunden = true
       console.log("Bemassung gefunden")
 
       timer.element_selected = true;

@@ -206,7 +206,6 @@ export class CTimoshenko_beam extends CElement {
 
 
     ich_bin(_ielem: number) {
-        //console.log("Ich bin ein Timoshenko Element , No ", ielem)
     }
 
 
@@ -345,12 +344,9 @@ export class CTimoshenko_beam extends CElement {
             this.gelenk[i] = element[ielem].gelenk[i]
             if (this.gelenk[i] > 0) {
                 this.nGelenke++;
-                // if (i === 2 || i === 5) { this.lm[i] = neq; }
-                // else {
                 ind++;
                 this.neqeG++;
                 this.lm[ind + 5] = neq;
-                // }
                 incr_neq();
             }
         }
@@ -368,8 +364,6 @@ export class CTimoshenko_beam extends CElement {
         this.estm = Array.from(Array(6), () => new Array(6));
         this.estmL2 = Array.from(Array(6), () => new Array(6));
         this.ksig = Array.from(Array(6), () => new Array(6));
-        //this.trans = Array.from(Array(6), () => new Array(6).fill(0.0));
-        //this.estiff = Array.from(Array(6), () => new Array(6));
         this.estiff_sig = Array.from(Array(this.neqeG), () => new Array(this.neqeG));
 
         this.transU = Array.from(Array(6), () => new Array(this.neqeG).fill(0.0));
@@ -1122,9 +1116,6 @@ export class CTimoshenko_beam extends CElement {
         }
 
 
-        // for (let j = 0; j < 6; j++) {
-        //     console.log("this.emass", this.emass[j])
-        // }
     }
 
     //---------------------------------------------------------------------------------------------
@@ -1137,15 +1128,12 @@ export class CTimoshenko_beam extends CElement {
         // Stab mit km, Bettung und Schubbettung ohne (der Boden kriecht nicht)
         const ek = km === 1.0 ? this.estm : this.estm.map((r, a) => r.map((v, b) => (v - this.estmB[a][b]) * km + this.estmB[a][b]))
 
-        //console.log("berechneElementsteifigkeitsmatrix", theorie, this.normalkraft)
-
         if (theorie === 0) {
 
             for (j = 0; j < 6; j++) {
                 for (k = 0; k < this.neqeG; k++) {
                     sum = 0.0
                     for (let l = 0; l < 6; l++) {
-                        // sum = sum + this.estm[j][l] * this.trans[l][k]
                         sum = sum + ek[j][l] * this.transU[l][k]
 
                     }
@@ -1162,21 +1150,16 @@ export class CTimoshenko_beam extends CElement {
 
         } else {
 
-            //const estm = Array.from(Array(6), () => new Array(6));
-
             for (j = 0; j < 6; j++) {
                 for (k = 0; k < 6; k++) {
                     this.estmL2[j][k] = ek[j][k] + this.normalkraft * this.ksig[j][k]
                 }
             }
 
-            //for (j = 0; j < 6; j++) console.log('this.estmL2[]', this.estm[j]);
-
             for (j = 0; j < 6; j++) {
                 for (k = 0; k < this.neqeG; k++) {
                     sum = 0.0
                     for (let l = 0; l < 6; l++) {
-                        // sum = sum + this.estmL2[j][l] * this.trans[l][k]
                         sum = sum + this.estmL2[j][l] * this.transU[l][k]
                     }
                     help[j][k] = sum
@@ -1190,9 +1173,7 @@ export class CTimoshenko_beam extends CElement {
                 sum = 0.0
                 for (let l = 0; l < 6; l++) {
                     sum = sum + this.transU[l][j] * help[l][k]   // 31.12.
-                    //sum = sum + this.transF[j][l] * help[l][k]
                 }
-                // this.estiff[j][k] = sum
                 this.estiffG[j][k] = sum
             }
         }
@@ -1207,9 +1188,6 @@ export class CTimoshenko_beam extends CElement {
             }
         }
 
-        // for (j = 0; j < this.neqeG; j++) {
-        //     console.log("this.estiffG", this.estiffG[j])
-        // }
     }
 
     //---------------------------------------------------------------------------------------------
@@ -1225,7 +1203,6 @@ export class CTimoshenko_beam extends CElement {
                 for (j = 0; j < this.neqeG; j++) {
                     lmj = this.lm[j];
                     if (lmj >= 0) {
-                        // stiff[lmi][lmj] = stiff[lmi][lmj] + this.estiff[i][j];
                         stiff[lmi][lmj] = stiff[lmi][lmj] + this.estiffG[i][j];
                     }
                 }
@@ -1261,7 +1238,6 @@ export class CTimoshenko_beam extends CElement {
             for (k = 0; k < this.neqeG; k++) {
                 sum = 0.0
                 for (let l = 0; l < 6; l++) {
-                    // sum = sum + this.estm[j][l] * this.trans[l][k]
                     sum = sum + this.emass[j][l] * this.transU[l][k]
 
                 }
@@ -1270,12 +1246,6 @@ export class CTimoshenko_beam extends CElement {
         }
 
 
-        // for (j = 0; j < 6; j++) {
-        //     for (k = 0; k < 6; k++) {
-        //         this.estmL2[j][k] = this.estm[j][k]
-        //     }
-        // }
-
 
 
         for (j = 0; j < this.neqeG; j++) {
@@ -1283,16 +1253,11 @@ export class CTimoshenko_beam extends CElement {
                 sum = 0.0
                 for (let l = 0; l < 6; l++) {
                     sum = sum + this.transU[l][j] * help[l][k]   // 31.12.
-                    //sum = sum + this.transF[j][l] * help[l][k]
                 }
-                // this.estiff[j][k] = sum
                 this.emassG[j][k] = sum
             }
         }
 
-        // for (j = 0; j < this.neqeG; j++) {
-        //     console.log("this.emassG", this.emassG[j])
-        // }
     }
 
 
@@ -1309,7 +1274,6 @@ export class CTimoshenko_beam extends CElement {
                 for (j = 0; j < this.neqeG; j++) {
                     lmj = this.lm[j];
                     if (lmj >= 0) {
-                        // stiff[lmi][lmj] = stiff[lmi][lmj] + this.estiff[i][j];
                         mass[lmi][lmj] = mass[lmi][lmj] + this.emassG[i][j];
                     }
                 }
@@ -1374,12 +1338,10 @@ export class CTimoshenko_beam extends CElement {
                 sum = 0.0
                 for (let l = 0; l < 6; l++) {
                     sum = sum + this.transU[l][j] * help[l][k]
-                    // sum = sum + this.transF[j][l] * help[l][k]
                 }
                 this.estiff_sig[j][k] = -sum * this.normalkraft
             }
         }
-        //console.log("NORMALKRAFT", this.normalkraft)
     }
 
     //---------------------------------------------------------------------------------------------
@@ -1429,8 +1391,6 @@ export class CTimoshenko_beam extends CElement {
             }
         }
 
-        //console.log("this.u[]", this.neqeG, this.u)
-
         this.kraft_aus_verformung(iLastf, nur_steifigkeit)
         // Kriechen und Schwinden: Betonkräfte S = (K e + r + φ_h S_n)/(1 + φ_h), K e/(1 + φ_h) steckt schon in estiffG;
         // S ist nur der Anteil des Stabes: Bettung und Schubbettung K_B e stehen ohne 1/(1 + φ_h) in estiffG (der Boden
@@ -1463,8 +1423,6 @@ export class CTimoshenko_beam extends CElement {
             this.penalty_skala += g.c * s_betrag
         }
 
-        //console.log("this.F[]", this.F)
-
 
         // internen Kraftvektor berechnen für Iterationen
 
@@ -1483,11 +1441,9 @@ export class CTimoshenko_beam extends CElement {
 
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastf)) {
-                    //if (eload[ieload].art !== 8) {
                     for (i = 0; i < this.neqeG; i++) {
                         this.F[i] = this.F[i] + eload[ieload].el_r[i]
                     }
-                    //}
                 }
             }
         }
@@ -1496,7 +1452,6 @@ export class CTimoshenko_beam extends CElement {
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if (eload[ieload].element === ielem) {
                     const index = eload[ieload].lf - 1
-                    //console.log("elem kombi index", index, kombiTabelle[iLastf - 1][index])
                     if (kombiTabelle[iLastf - 1][index] !== 0.0) {
 
                         for (i = 0; i < this.neqeG; i++) {
@@ -1561,7 +1516,6 @@ export class CTimoshenko_beam extends CElement {
         for (i = 0; i < 6; i++) {
             sum = 0.0
             for (j = 0; j < this.neqe; j++) {
-                // sum += this.transU[i][j] * this.F[j]   // falsch
                 sum += this.TfG2L[i][j] * this.F[j]
             }
             this.FL[i] = sum
@@ -1576,8 +1530,6 @@ export class CTimoshenko_beam extends CElement {
             this.normalkraft = (this.FL[0] + this.FL[3]) / 2.0
             if (this.normalkraft > 0.0) this.normalkraft = 0.0           // keine Zugversteifung
         }
-
-        //console.log("N O R M A L K R A F T von Element ", ielem, " = ", this.normalkraft)
 
         for (i = 0; i < 6; i++) { // Verformungen lokal
             sum = 0.0
@@ -1603,11 +1555,8 @@ export class CTimoshenko_beam extends CElement {
 
         let nodi: number
 
-        //console.log("Lagerkräfte d2beam",this.F)
-
         for (let i = 0; i < 2; i++) {
             nodi = this.nod[i]
-            //console.log("nodi", i, nodi)
             lagerkraft[nodi][0] = lagerkraft[nodi][0] - this.F[3 * i]
             lagerkraft[nodi][1] = lagerkraft[nodi][1] - this.F[3 * i + 1]
             lagerkraft[nodi][2] = lagerkraft[nodi][2] - this.F[3 * i + 2]
@@ -1624,7 +1573,6 @@ export class CTimoshenko_beam extends CElement {
 
         if (eload[ieload].art === 0) {                          // Trapezstreckenlast senkrecht auf Stab
 
-            //console.log("STRECKENLAST SENKRECHT")
             const p1 = -sl * (eload[ieload].pR + eload[ieload].pL) / 2.0 / 60.0
             const p2 = -sl * (eload[ieload].pR - eload[ieload].pL) / 2.0 / 60.0
             eload[ieload].re[0] = 0
@@ -1763,7 +1711,6 @@ export class CTimoshenko_beam extends CElement {
 
             eload[ieload].kappa_dT = this.alphaT * (eload[ieload].Tu - eload[ieload].To) / this.h
             eload[ieload].eps_Ts = this.alphaT * ((eload[ieload].Tu - eload[ieload].To) * this.zso / this.h + eload[ieload].To)
-            //console.log("Temperatur", this.alphaT, eload[ieload].Tu, eload[ieload].To, this.h, this.emodul * this.area)
 
             eload[ieload].re[0] = this.emodul * this.area * eload[ieload].eps_Ts * this.faktor_dehn
             eload[ieload].re[3] = -this.emodul * this.area * eload[ieload].eps_Ts * this.faktor_dehn
@@ -1786,20 +1733,12 @@ export class CTimoshenko_beam extends CElement {
 
             eload[ieload].CwP = -((36 * x ** 2 - 36 * sl * x) * P * eta ** 2 + (-3 * x ** 4 + 6 * sl * x ** 3 - 3 * sl3 * x) * P * eta + (x ** 6 - 3 * sl * x ** 5 + 3 * sl2 * x ** 4 - sl3 * x ** 3) * P) / 3 / alf / EI;
             eload[ieload].CphiP = ((2 * x ** 5 - 5 * sl * x ** 4 + 4 * sl2 * x ** 3 - sl3 * x ** 2) * P) / 2 / alf / EI;
-            //console.log("EINZELLAST P, C1, C2 in [mm, mrad]", eload[ieload].CwP * 1000., eload[ieload].CphiP * 1000.)
             eload[ieload].CwM = ((2 * x ** 5 - 5 * sl * x ** 4 + 4 * sl2 * x ** 3 - sl3 * x ** 2) * M) / 2 / alf / EI
             eload[ieload].CphiM = -((12 * x ** 2 - 12 * sl * x) * M * eta + (3 * x ** 4 - 6 * sl * x ** 3 + 4 * sl2 * x ** 2 - sl3 * x) * M) / alf / EI
-            //console.log("EINZELMOMENT M, C1, C2 in [mm, mrad]", eload[ieload].CwM * 1000., eload[ieload].CphiM * 1000.)
 
             eload[ieload].re[0] = 0.0
             eload[ieload].re[3] = 0.0
 
-
-            //eload[ieload].re[1] = (12 * (x - sl) * P * eta + (-2 * x ** 3 + 3 * sl * x ** 2 - sl3) * P) / alf
-            //eload[ieload].re[4] = -eload[ieload].re[1] - P
-
-            //eload[ieload].re[2] = -(6 * (x - sl) * x * P * eta + (-sl * x ** 3 + 2 * sl2 * x ** 2 - sl3 * x) * P) / alf
-            //eload[ieload].re[5] = eload[ieload].re[4] * sl + P * x - eload[ieload].re[2]
 
             const VL_P = (12 * (x - sl) * P * eta + (-2 * x ** 3 + 3 * sl * x ** 2 - sl3) * P) / alf
             const VR_P = -VL_P - P
@@ -1807,14 +1746,11 @@ export class CTimoshenko_beam extends CElement {
             const ML_P = -(6 * (x - sl) * x * P * eta + (-sl * x ** 3 + 2 * sl2 * x ** 2 - sl3 * x) * P) / alf
             const MR_P = VR_P * sl + P * x - ML_P
 
-            //console.log("EINZELLAST", VL_P, VR_P, ML_P, MR_P)
-
             const VL_M = (6 * (x ** 2 - sl * x) * M) / alf
             const VR_M = -VL_M
 
             const ML_M = (12 * (x - sl) * M * eta + (-3 * sl * x ** 2 + 4 * sl2 * x - sl3) * M) / alf
             const MR_M = -ML_M - M - VL_M * sl
-            //console.log("EINZELMOMENT", VL_M, VR_M, ML_M, MR_M)
 
             eload[ieload].re[1] = VL_P + VL_M
             eload[ieload].re[4] = VR_P + VR_M
@@ -1822,7 +1758,6 @@ export class CTimoshenko_beam extends CElement {
             eload[ieload].re[2] = ML_P + ML_M
             eload[ieload].re[5] = MR_P + MR_M
 
-            //console.log("EINZELLAST + MOMENT", eload[ieload].re[1], eload[ieload].re[4], eload[ieload].re[2], eload[ieload].re[5])
         }
 
         else if (eload[ieload].art === 8) {              // Knotenverformungen
@@ -1847,8 +1782,6 @@ export class CTimoshenko_beam extends CElement {
                 }
                 eload[ieload].re[j] = sum
             }
-            //console.log("LASTVEKTOR 8 ", eload[ieload].re)
-            //console.log("dispL0", eload[ieload].dispL0)
         }
 
         else if (eload[ieload].art === 9 && this.spann_ideell) {   // Vorspannung über Spannglieder (ideell.ts)
@@ -1879,18 +1812,10 @@ export class CTimoshenko_beam extends CElement {
             eload[ieload].re[5] = 0.0
         }
 
-        // eload[ieload].el_r[0] = this.trans[0][0] * eload[ieload].re[0] + this.trans[1][0] * eload[ieload].re[1] // !! mit [T]^T multiplizieren
-        // eload[ieload].el_r[1] = this.trans[0][1] * eload[ieload].re[0] + this.trans[1][1] * eload[ieload].re[1]
-        // eload[ieload].el_r[2] = eload[ieload].re[2]
-        // eload[ieload].el_r[3] = this.trans[3][3] * eload[ieload].re[3] + this.trans[4][3] * eload[ieload].re[4]
-        // eload[ieload].el_r[4] = this.trans[3][4] * eload[ieload].re[3] + this.trans[4][4] * eload[ieload].re[4]
-        // eload[ieload].el_r[5] = eload[ieload].re[5]
-
 
         for (let j = 0; j < this.neqeG; j++) {
             let sum = 0.0
             for (let k = 0; k < 6; k++) {
-                // sum += this.transF[j][k] * eload[ieload].re[k]
                 sum += this.transU[k][j] * eload[ieload].re[k]
             }
             eload[ieload].el_r[j] = sum
@@ -1973,8 +1898,6 @@ export class CTimoshenko_beam extends CElement {
             }
         }
 
-        //console.log("dispG", dispG)
-
         for (i = 0; i < 6; i++) {
             sum = 0.0
             for (j = 0; j < this.neqeG; j++) {
@@ -1992,54 +1915,10 @@ export class CTimoshenko_beam extends CElement {
         }
 
 
-        // for (i = 0; i < this.neqeG; i++) {
-        //     sum = 0.0
-        //     for (j = 0; j < 6; j++) {
-        //         sum += this.transU[j][i] * FeL[j]
-        //         //sum += this.transF[i][j] * FeL[j]
-        //     }
-        //     this.Fe[i] = Fe[i] = sum          // global
-        // }
-
         // jetzt noch die Anteile aus Stabvorverformungen
 
-        // console.log("ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß   nstabvorverfomungen", nstabvorverfomungen)
-
-        // FeL.fill(0.0)
-        // FeStabvor.fill(0.0)
-
-        // for (i = 0; i < nstabvorverfomungen; i++) {
-
-        //     if (stabvorverformung[i].element === this.ielem) {
-        //         console.log("Element ", +i + 1, ' hat Stabvorverformungen')
-        //         v0.fill(0.0)
-
-        //         const index = stabvorverformung[i].lf - 1
-
-        //         v0[1] = stabvorverformung[i].p[0]
-        //         v0[4] = stabvorverformung[i].p[1]
-
-        //         v0[2] = -(v0[4] - v0[1] / this.sl)
-        //         v0[5] = v0[2]
-
-        //         let v0m = stabvorverformung[i].p[2]
-        //         v0[2] = v0[2] - 4.0 * v0m / this.sl
-        //         v0[5] = v0[5] + 4.0 * v0m / this.sl
-
-        //         for (j = 0; j < 6; j++) {
-        //             sum = 0.0
-        //             for (k = 0; k < 6; k++) {
-        //                 sum += this.normalkraft * this.ksig[j][k] * v0[k] * kombiTabelle[iKomb - 1][index]
-        //             }
-        //             FeL[j] += sum     // lokal
-        //         }
-
         //         // wird nicht benutzt
-        //         for (j = 0; j < 6; j++) this.edispv0[j] += v0[j] * kombiTabelle[iKomb - 1][index];   // TO DO geht so nicht
-        //     }
-        // }
 
-        //console.log(" stabvorverformung_komb[this.ielem][ikomb]", this.ielem, ikomb, stabvorverformung_komb[this.ielem][ikomb])
         v0[1] = stabvorverformung_komb[this.ielem][ikomb].w0a
         v0[4] = stabvorverformung_komb[this.ielem][ikomb].w0e
 
@@ -2062,7 +1941,6 @@ export class CTimoshenko_beam extends CElement {
             sum = 0.0
             for (j = 0; j < 6; j++) {
                 sum += this.transU[j][i] * FeL[j]
-                //sum += this.transF[i][j] * FeL[j]
             }
             this.Fe[i] = Fe[i] = sum          // global
         }
@@ -2070,48 +1948,6 @@ export class CTimoshenko_beam extends CElement {
     }
 
 
-    /*
-        //---------------------------------------------------------------------------------------------
-        stmglenk(estm: number[][], zeile: number) {
-
-            let iz: number, i: number, j: number
-            const estm_neu = Array.from(Array(6), () => new Array(6));
-            let div: number
-
-            div = estm[zeile][zeile]
-            for (iz = 0; iz < 6; iz++) {
-                for (i = 0; i < 6; i++) {
-                    estm_neu[iz][i] = estm[iz][i] - estm[iz][zeile] * estm[zeile][i] / div
-                }
-            }
-
-            for (i = 0; i < 6; i++) {
-                for (j = 0; j < 6; j++) {
-                    estm[i][j] = estm_neu[i][j]
-                }
-            }
-
-        }
-
-        //---------------------------------------------------------------------------------------------
-        elrglenk(estm: number[][], el_r: number[], zeile: number) {
-
-            let iz: number, i: number
-            let elr_neu = new Array(6)
-            let div: number
-
-
-            div = estm[zeile][zeile]
-            for (iz = 0; iz < 6; iz++) {
-                elr_neu[iz] = el_r[iz] - estm[iz][zeile] * el_r[zeile] / div
-            }
-
-            for (i = 0; i < 6; i++) {
-                el_r[i] = elr_neu[i]
-            }
-
-        }
-    */
     //---------------------------------------------------------------------------------------------
     get_edispL(edispL: number[], iLastfall: number) {
 
@@ -2179,7 +2015,6 @@ export class CTimoshenko_beam extends CElement {
                 edisp[j] = 0.0
             }
         }
-        //console.log("eigen, disp", edisp)
 
         for (let i = 0; i < 6; i++) {
             let sum = 0.0
@@ -2189,7 +2024,6 @@ export class CTimoshenko_beam extends CElement {
             edispL[i] = sum
         }
         this.innere_anhaengen(edispL, edisp)
-        //console.log("eigen, dispL", edispL)
     }
 
 
@@ -2207,7 +2041,6 @@ export class CTimoshenko_beam extends CElement {
                 edisp[j] = 0.0
             }
         }
-        //console.log("eigen, disp", edisp)
 
         for (let i = 0; i < 6; i++) {
             let sum = 0.0
@@ -2217,7 +2050,6 @@ export class CTimoshenko_beam extends CElement {
             edispL[i] = sum
         }
         this.innere_anhaengen(edispL, edisp)
-        // console.log("eigen, dispL", edispL)
     }
 
     // innere Freiheitsgrade (Schichtenstab) hinter die 6 lokalen Endwerte hängen, für uw_lokal
@@ -2246,9 +2078,6 @@ export class CTimoshenko_beam extends CElement {
 
     berechneElementSchnittgroessen(ielem: number, iLastf: number) {
         //-----------------------------------------------------------------------------------------
-
-        //console.log("________________________________________________________________")
-        //console.log("class element: berechneElementSchnittgroessen von ", ielem, iLastf)
 
         // Stabendgrößen dieses Lastfalls bzw. dieser Kombination merken: an den starren Enden
         // gelten V und N vor einer Einzellast am Rand des elastischen Bereichs, nicht dahinter
@@ -2358,7 +2187,6 @@ export class CTimoshenko_beam extends CElement {
 
             for (let i = 0; i < 6; i++) edisp[i] = this.edispL[i] // Verformung
             for (let i = 0; i < 6; i++) edispG[i] = this.edispL[i] + this.edisp0[i]  // Verformung + Schiefstellung
-            //console.log(" 1 edisp", edisp)
 
             wL = this.wL
             wLG = this.wL + this.edisp0[1]
@@ -2378,10 +2206,6 @@ export class CTimoshenko_beam extends CElement {
                 }
             }
 
-            // console.log("wL = ", wL)
-            // console.log("edisp", edisp)
-            // console.log("edispL", this.edispL)
-            // console.log("edisp0", this.edisp0)
         }
 
         const bw = [0.0, 0.0, 0.0, 0.0]
@@ -2509,8 +2333,6 @@ export class CTimoshenko_beam extends CElement {
         Vx = VL
         Mx = ML + Vx * x
         Nx = NL
-        //ux = 0.0
-        //wx = 0.0
 
         Nu[0] = (1.0 - x / sl);
         Nu[1] = x / sl
@@ -2528,7 +2350,6 @@ export class CTimoshenko_beam extends CElement {
         wxG = Nw[0] * edispG[1] + Nw[1] * edispG[2] + Nw[2] * edispG[4] + Nw[3] * edispG[5];
         phix = -(Nphi[0] * edisp[1] + Nphi[1] * edisp[2] + Nphi[2] * edisp[4] + Nphi[3] * edisp[5]);  // im Uhrzeigersinn
         phixG = -(Nphi[0] * edispG[1] + Nphi[1] * edispG[2] + Nphi[2] * edispG[4] + Nphi[3] * edispG[5]);  // im Uhrzeigersinn
-        //console.log("phix", x, phix)
 
 
         if (THIIO_flag === 1) {
@@ -2536,13 +2357,11 @@ export class CTimoshenko_beam extends CElement {
             dwx = wxG - wLG
             dwxG = wxG - wLG
             if (NL < 0.0) Mx = Mx - NL * (wxG - wLG)  //?
-            //if (Nm < 0.0) Mx = Mx - Nm * (wxG - wLG)  //?
 
             for (let i = 0; i < nstabvorverfomungen; i++) {
                 if (stabvorverformung[i].element === this.ielem) {
                     const index = stabvorverformung[i].lf - 1
                     const fact = kombiTabelle[iLastf][index]
-                    //console.log("Element ", +i + 1, ' hat Stabvorverformungen')
                     let w0a = stabvorverformung[i].p[0] * fact
                     let w0e = stabvorverformung[i].p[1] * fact
                     let v0m = stabvorverformung[i].p[2] * fact
@@ -2571,7 +2390,6 @@ export class CTimoshenko_beam extends CElement {
                         Vx = Vx - pL * x - dp * x * x / sl / 2.
                         Mx = Mx - pL * x * x / 2. - dp * x * x * x / sl / 6.
 
-                        //wx += pL / 24.0 * (x ** 4 - 2 * sl * x ** 3 + sl * sl * x * x) / EI
                         let temp = pL / 24.0 * x ** 4 + dp / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
                         temp += this.eta * (-pL / 2 * x * x - dp / sl / 6 * x ** 3 + eload[ieload].C1 * x)
                         wx = wx + temp / EI
@@ -2599,8 +2417,6 @@ export class CTimoshenko_beam extends CElement {
 
                         let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
                         wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
-                        //console.log("wl",THIIO_flag,ielem,ieload,wl,- NL * wl)
-                        // if (THIIO_flag === 1) Mx = Mx - NL * wl
 
                         wx += wl
                         phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
@@ -2608,7 +2424,6 @@ export class CTimoshenko_beam extends CElement {
                     }
                     else if (eload[ieload].art === 2) {                       // Trapezstreckenlast z-Richtung, Projektion
 
-                        //console.log("Projektion",this.dx, sl)
                         const pL = eload[ieload].pL * this.dx / this.sl0
                         const pR = eload[ieload].pR * this.dx / this.sl0
 
@@ -2653,8 +2468,6 @@ export class CTimoshenko_beam extends CElement {
 
                         let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 / 6 * x ** 3 - eload[ieload].C2 / 2 * x * x
                         wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * x)) / EI
-                        //console.log("wl",THIIO_flag,ielem,ieload,wl,- NL * wl)
-                        // if (THIIO_flag === 1) Mx = Mx - NL * wl
 
                         wx += wl
                         phix += (pzL / 6.0 * x3 + dpz / 24 / sl * x ** 4 - eload[ieload].C1 / 2 * x2 - eload[ieload].C2 * x) / EI
@@ -2662,7 +2475,6 @@ export class CTimoshenko_beam extends CElement {
                     }
                     else if (eload[ieload].art === 4) {                         // Trapezstreckenlast x-Richtung, Projektion
 
-                        //console.log("Projektion",this.dx, sl)
                         const pL = eload[ieload].pL * this.dz / this.sl0
                         const pR = eload[ieload].pR * this.dz / this.sl0
 
@@ -2784,7 +2596,6 @@ export class CTimoshenko_beam extends CElement {
 
                 if (eload[ieload].element === ielem) {
                     const index = eload[ieload].lf - 1
-                    //console.log("elem kombi index", index, kombiTabelle[iLastf][index])
                     if (kombiTabelle[iLastf][index] !== 0.0) {
 
                         let fact = kombiTabelle[iLastf][index]
@@ -2872,7 +2683,6 @@ export class CTimoshenko_beam extends CElement {
                             wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
                             //console.log("wl2", THIIO_flag, ielem, ieload, wl, - NL * wl, Mx, Mx - Nx * wl)
                             if (NL2 < 0.0) Mx = Mx - NL2 * wl + (pxL + pxR) * x / 4 * dwx
-                            //if (Nm < 0.0) Mx = Mx - Nm * wl + (pxL + pxR) * x / 4 * dwx
 
                             wx += wl
                             wxG += wl
@@ -2905,7 +2715,6 @@ export class CTimoshenko_beam extends CElement {
 
                             let wl = pzL / 24.0 * x ** 4 + dpz / 120 / sl * x ** 5 - eload[ieload].C1 * fact / 6 * x ** 3 - eload[ieload].C2 * fact / 2 * x * x
                             wl = (wl + this.eta * (-pzL / 2 * x * x - dpz / sl / 6 * x ** 3 + eload[ieload].C1 * fact * x)) / EI
-                            //console.log("wl",THIIO_flag,ielem,ieload,wl,- NL * wl)
                             if (NL2 < 0.0) Mx = Mx - NL2 * wl + (pxL + pxR) * x / 4 * dwxG
                             //console.log("Mx3", ielem, x, Mx)
 
@@ -2919,7 +2728,6 @@ export class CTimoshenko_beam extends CElement {
                         }
                         else if (eload[ieload].art === 4) {                         // Trapezstreckenlast x-Richtung, Projektion
 
-                            //console.log("Projektion",this.dx, sl)
                             const pL = eload[ieload].pL * this.dz / this.sl0 * kombiTabelle[iLastf][index]
                             const pR = eload[ieload].pR * this.dz / this.sl0 * kombiTabelle[iLastf][index]
 
@@ -3025,25 +2833,8 @@ export class CTimoshenko_beam extends CElement {
                         }
                         else if (eload[ieload].art === 8) {         // Knotenverformung
 
-                            // wL += eload[ieload].dispL0[1] * kombiTabelle[iLastf][index];
-                            // for (let i = 0; i < 6; i++)  edisp[i] += eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
-                            // wLG += eload[ieload].dispL0[1] * kombiTabelle[iLastf][index];
-                            // for (let i = 0; i < 6; i++)  edispG[i] += eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
-
-                            //     let edisp0 = Array(6)
-                            //     for (let i = 0; i < 6; i++) edisp0[i] = eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
                             //     //console.log("ART=8,edisp0", edisp0)
 
-                            //     Nu[0] = (1.0 - x / sl);
-                            //     Nu[1] = x / sl
-                            //     Nw[0] = (2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x + sl ** 3 + 12. * eta * sl) / nenner;
-                            //     Nw[1] = -((sl * x ** 3 + (-2. * sl ** 2 - 6. * eta) * x ** 2 + (sl ** 3 + 6. * eta * sl) * x) / nenner);
-                            //     Nw[2] = -((2. * x ** 3 - 3. * sl * x ** 2 - 12. * eta * x) / nenner);
-                            //     Nw[3] = -((sl * x ** 3 + (6. * eta - sl ** 2) * x ** 2 - 6. * eta * sl * x) / nenner);
-                            //     ux += Nu[0] * edisp0[0] + Nu[1] * edisp0[3]
-                            //     let wx0 = Nw[0] * edisp0[1] + Nw[1] * edisp0[2] + Nw[2] * edisp0[4] + Nw[3] * edisp0[5];
-                            //     //Mx = Mx - NL * (wx0 - wL)
-                            //     wx += wx0
                         }
                     }
                 }

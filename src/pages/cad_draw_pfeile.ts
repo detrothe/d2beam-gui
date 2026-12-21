@@ -14,7 +14,6 @@ export function draw_arrow(tr: CTrans, x1: number, z1: number, x2: number, z2: n
     let a = 0.0, calc_a = true
 
     if (styles) {
-        //console.log("styles", styles)
         if (styles.linewidth) linewidth = styles.linewidth
         if (styles.a) {
             a = styles.a / devicePixelRatio;
@@ -31,26 +30,14 @@ export function draw_arrow(tr: CTrans, x1: number, z1: number, x2: number, z2: n
     //h = slmax / 100.
     //linewidth = slmax / 400.
 
-    //b = tr.Pix0(b)
-    //h = tr.Pix0(h)
-    //linewidth = tr.Pix0(linewidth)
-    //write('linewidth: ', linewidth)
     linewidth = linewidth / devicePixelRatio
 
     let dx = x2 - x1, dz = z2 - z1
     let alpha = Math.atan2(dz, dx)
 
     let sl = Math.sqrt(dx * dx + dz * dz)
-    //console.log("sl", Math.round(tr.xPix(sl)));
-    //console.log("0.0", Math.round(tr.xPix(0.0)));
 
     if (calc_a) a = Math.round(tr.xPix(sl)) - Math.round(tr.xPix(0.0)) - b;
-    //console.log("aaaaaaa",a,b,calc_a,sl,tr.xPix(sl),tr.xPix(0.0),tr.Pix0(sl))
-    // write('sl : ', sl)
-    // write('tr.Pix0 : ', tr.Pix0(sl))
-    // write('div', Math.round(tr.xPix(sl)) - Math.round(tr.xPix(0.0)))
-    // write('a: ', a)
-    // write('b: ', b)
 
     let x0 = Math.round(tr.xPix(x1));
     let z0 = Math.round(tr.zPix(z1));
@@ -98,9 +85,7 @@ export function draw_moment_arrow(tr: CTrans, x0: number, z0: number, vorzeichen
     let alpha: number, dalpha: number, teilung = 12
 
     if (styles) {
-        //console.log("styles", styles)
         if (styles.linewidth) linewidth = styles.linewidth
-        //if (styles.radius) radius = styles.radius
         if (styles.b) b = styles.b
         if (styles.h) h = styles.h
         if (styles.color) color = styles.color
@@ -111,7 +96,6 @@ export function draw_moment_arrow(tr: CTrans, x0: number, z0: number, vorzeichen
     radius /= devicePixelRatio
 
     radius = tr.World0(radius)
-    //console.log('draw_moment_arrow, radius', radius, tr.Pix0(radius))
 
     let group = new Two.Group();
 
@@ -153,7 +137,6 @@ export function draw_moment_arrow(tr: CTrans, x0: number, z0: number, vorzeichen
             dreieck.stroke = color;
         }
         dreieck.linewidth = 1;
-        //    dreieck.translation.set(0.0,0.0) //tr.Pix0(radius))
 
         group.add(dreieck)
         group.rotation = Math.PI / 5

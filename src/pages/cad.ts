@@ -10,7 +10,6 @@ import { System } from './globals';
 import { TLoads, TMass, TNode, TNodeDisp } from './rechnen_typen';
 import { alertdialog } from './confirm_dialog';
 
-//import { abstandPunktGerade_2D } from './lib';
 import {
    delete_element,
    read_lager_dialog,
@@ -41,7 +40,6 @@ import {
    remove_element_nodes,
    zero_offset_nodes,
 } from './cad_node';
-//import { AlertDialog } from './confirm_dialog';
 import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Element, TCAD_Knotenmasse, TCAD_Knotenverformung, stab_ID_counter_setzen } from './CCAD_element';
 import { Group } from 'two.js/src/group';
 import { default_querschnitt, set_default_querschnitt } from './querschnitte';
@@ -194,12 +192,6 @@ let foundSelectNode = false;
 let selectNode: any = null;
 
 
-// let cad_eingabe_aktiv = false
-// let stab_eingabe_aktiv = false
-// let lager_eingabe_aktiv = false
-// let typ_cad_element = 0
-// let n_input_points = 0
-
 
 export let picked_element = -1;
 
@@ -224,13 +216,6 @@ export function two_cad_clear() {
    //-----------------------------------------------------------------------------------------------------
 
    console.log("in two_cad_clear")
-
-   // if (two !== null) {
-   //    two.unbind('update');
-   //    two.pause();
-   //    two.removeEventListener();
-   //    two.clear();
-   // }
 
    list.clear();
    stab_ID_counter_setzen(0);
@@ -266,8 +251,6 @@ export function redraw_knotenlast(obj: TCAD_Knotenlast) {
    let group = obj.getTwoObj();
    two.remove(group);
 
-   // let knlast = new TLoads();
-   // knlast = obj.knlast
    let index1 = obj.index1
    group = draw_knotenlast(tr, obj, index1, 1, 0);
 
@@ -283,8 +266,6 @@ export function redraw_knotenmasse(obj: TCAD_Knotenmasse) {
    let group = obj.getTwoObj();
    two.remove(group);
 
-   // let masse = new TMass();
-   // masse = obj.masse
    let index1 = obj.index1
    group = draw_knotenmasse(tr, obj, get_cad_node_X(index1), get_cad_node_Z(index1));
 
@@ -331,11 +312,6 @@ export function redraw_bemassung(obj: TCAD_Bemassung) {
 export function Stab_button(_ev: Event) {
    //----------------------------------------------------------------------------------------------------
 
-   // console.log('in Stab_button', ev);
-   // let div = document.getElementById("id_cad_group") as HTMLDivElement
-   // let h = div!.getBoundingClientRect()
-   // console.log("hoehe des div", h)
-
    if (querschnitt_fuer_neuen_stab().length === 0) {
       alertdialog('ok', ist_schichtenstab(default_stabtyp)
          ? msg('Es ist noch kein Schichtenquerschnitt definiert (Tab Querschnitte)')
@@ -348,7 +324,6 @@ export function Stab_button(_ev: Event) {
       let el = shadow.getElementById('id_cad_stab_button') as HTMLButtonElement;
 
       if (buttons_control.stab_eingabe_aktiv) {
-         // el.style.backgroundColor = 'DodgerBlue'
          buttons_control.reset();
          el.removeEventListener('keydown', keydown);
          delete_help_text();
@@ -379,14 +354,9 @@ export function lager_eingabe_beenden() {
    if (shadow) {
       let el = shadow.getElementById('id_cad_lager_button') as HTMLButtonElement;
 
-      //el.style.backgroundColor = 'DodgerBlue'
       buttons_control.reset();
       el.removeEventListener('keydown', keydown);
    }
-   // lager_eingabe_aktiv = false
-   // cad_eingabe_aktiv = false
-   // typ_cad_element = 0
-   // n_input_points = 0
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -401,8 +371,6 @@ export function click_zurueck_cad() {
 
       if (fullscreen) {
          console.log('click_zurueck_grafik_cad');
-         //let ele1 = document.getElementById("id_tab_group") as any
-         //console.log("HEIGHT id_tab_group boundingRect", ele1.getBoundingClientRect(), '|', ele1);
 
          ele.style.position = 'relative';
          ele.style.zIndex = '';
@@ -420,7 +388,6 @@ export function click_zurueck_cad() {
 
       elb.style.width = 'fit-content';
 
-      //drawsystem();
       init_cad(0);
    }
 }
@@ -440,12 +407,10 @@ export function click_pan_button_cad() {
       const el_pan_button = shadow.getElementById('id_button_pan_cad') as HTMLButtonElement;
 
       if (allow_pan_cad) {
-         // el_pan_button.style.fill = 'white'
          el_pan_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
          <path fill="#ffffff" d="M16 8l-3-3v2h-4v-4h2l-3-3-3 3h2v4h-4v-2l-3 3 3 3v-2h4v4h-2l3 3 3-3h-2v-4h4v2z"></path>
          </svg>`;
       } else {
-         // el_pan_button.style.fill = 'grey'
          el_pan_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
          <path fill="#666666" d="M16 8l-3-3v2h-4v-4h2l-3-3-3 3h2v4h-4v-2l-3 3 3 3v-2h4v4h-2l3 3 3-3h-2v-4h4v2z"></path>
          </svg>`;
@@ -462,46 +427,25 @@ export function init_two_cad(svg_id = 'artboard_cad') {
    if (shadow) {
 
       if (two !== null) {
-         // let parent = two.renderer.domElement.parentElement
-         // console.log("Parent ", parent)
 
          two.unbind('update');
          two.pause();
          two.removeEventListener();
          two.clear();
 
-         //two.bind('update')
-         //        let parent = two.renderer.domElement.parentelement;
-         //console.log("Parent ", parent)
-         //if (parent) parent.removeChild(two.renderer.domElement);
       }
 
       if (domElement != null) {
-         // domElement.removeEventListener('wheel', wheel, { passive: false });
-         // domElement.removeEventListener('mousedown', mousedown, false);
-         // domElement.removeEventListener('mouseup', mousemove, false);
 
-         //console.log('domElement',domElement)
          let parent = domElement.parentElement;
-         //console.log("Parent ", parent)
          if (parent) parent.removeChild(domElement);
          const id_cad = shadow.getElementById('id_panel_CAD') as any;
          id_cad.removeEventListener('keydown', keydown);
       }
 
-      // const tab_group = shadow.getElementById('container') as any;
-      // tab_group.hidden=true
-
-      // for (let i = 0; i < two.scene.children.length; i++) {
-      //     let child = two.scene.children[i];
-      //     two.scene.remove(child);
-      //     Two.Utils.dispose(child);
-      // }
-
       console.log('__________________________________  C  A  D  ___________');
       if (svg_id === 'svg_artboard_cad') {
          const elem = shadow.getElementById(svg_id) as any; //HTMLDivElement;
-         //console.log("childElementCount", elem.childElementCount)
 
          if (elem.childElementCount > 0) elem.removeChild(elem?.lastChild); // war > 2
       }
@@ -524,8 +468,6 @@ export function init_two_cad(svg_id = 'artboard_cad') {
          domElement.addEventListener('pointerup', pointerup, false);
          domElement.addEventListener('pointermove', pointermove, false);
 
-         // const id_cad = shadow.getElementById('id_panel_CAD') as any;
-         // id_cad.addEventListener('keyup', keydown);
          domElement.addEventListener(
             'contextmenu',
             (e: { preventDefault: () => any }) => e.preventDefault()
@@ -544,8 +486,6 @@ export function init_cad(flag: number) {
 
    schicht_sichtbarkeit();   // Eingabe zum Schichtenstab nur, wenn er im Spiel ist (nach Laden, Stab-Dialog, Undo)
 
-
-   //let startTime = performance.now();
 
    let show_selection = true;
    let height = 0;
@@ -586,17 +526,11 @@ export function init_cad(flag: number) {
          height = document.documentElement.clientHeight - 4 - body_padding_vertikal().oben - body_padding_vertikal().unten;
       } else {
 
-         //console.log("id_cad.top", shadow.getElementById("id_cad_group")!.getBoundingClientRect().top)
          grafik_top = shadow.getElementById("id_panel_CAD")!.getBoundingClientRect().bottom;  //ele.getBoundingClientRect().top;
-         //console.log("HEIGHT id_grafik boundingRect", ele.getBoundingClientRect(), '|', ele);
-         //write("grafik top: " + grafik_top)
-         //if (grafik_top === 0) grafik_top = 69;
 
-         //console.log("grafik_top CAD", grafik_top)
          const group = shadow.getElementById("id_sl_tab_group") as HTMLElement;
          const body = group.shadowRoot!.querySelector('[part="body"]') as HTMLElement;
          grafik_top = body.getBoundingClientRect().top;
-         //console.log("grafik_top CAD neu", grafik_top)
 
          height = document.documentElement.clientHeight - grafik_top - 8 - body_padding_vertikal().unten // 4 - 17 - 18; //- el?.getBoundingClientRect()?.height;
       }
@@ -612,9 +546,7 @@ export function init_cad(flag: number) {
          two.width = breite = 1500;
          two.height = hoehe = 1500;
       }
-      //write("width,height " + breite + ' | ' + hoehe);
 
-      // (xminv = -1.0), (xmaxv = 10.0), (zminv = -1.0), (zmaxv = 10.0);
       xminv = raster_xmin
       xmaxv = raster_xmax
       zminv = raster_zmin
@@ -641,13 +573,10 @@ export function init_cad(flag: number) {
       //console.log("wheel_factor", wheel_factor, deltaXY, xminv, xmaxv, zminv, zmaxv)
 
       if (tr === undefined) {
-         //console.log('in undefined');
          set_tr(new CTrans(xminv, zminv, xmaxv, zmaxv, breite, hoehe));
       } else {
-         //if (init) {
          tr.init(xminv, zminv, xmaxv, zmaxv, breite, hoehe);
 
-         //}
       }
 
       {
@@ -697,8 +626,6 @@ export function init_cad(flag: number) {
 
          let dx = x_max - x_min;
          let dz = z_max - z_min;
-         //console.log("min max", x_min, x_max, z_min, z_max, dx, dz)
-         //console.log("LINKS", tr.xPix(x_min + dx * 0.1), tr.zPix(z_min + dz * 0.1), tr.xPix(x_min + dx * 0.1), tr.zPix(z_max - dz * 0.1))
 
          // linke Linie
          let rand = tr.World0(20 / devicePixelRatio);
@@ -765,7 +692,6 @@ export function init_cad(flag: number) {
 
          {
             let xmean = (xminv + xmaxv) / 2
-            //xmean = Number(xmean.toFixed(1))
             let line5 = two.makeLine(tr.xPix(xmean), tr.zPix(z_max), tr.xPix(xmean), tr.zPix(z_max - rand));
             line5.linewidth = 2;
             line5.stroke = 'dodgerblue'
@@ -777,7 +703,6 @@ export function init_cad(flag: number) {
 
          {
             let zmean = (zminv + zmaxv) / 2
-            //zmean = Number(zmean.toFixed(1))
             let line2 = two.makeLine(tr.xPix(x_min), tr.zPix(zmean), tr.xPix(x_min + rand), tr.zPix(zmean));
             line2.linewidth = 2;
             line2.stroke = 'dodgerblue'
@@ -796,17 +721,9 @@ export function init_cad(flag: number) {
 
       zero_offset_nodes();
 
-      //console.log('init cad list.size', list.size);
       for (let i = 0; i < list.size; i++) {
 
-         // let obj: TCAD_Element = list.getNext(i);
-
-         // let obj: TCAD_Element;
-         // if (i === 0) {
-         //    obj = list.getHead();
-         // } else {
          let obj: TCAD_Element = list.getNext(i);
-         // }
 
          if (obj.elTyp === CAD_KNOTEN) {
             let group = draw_knoten(obj, tr)
@@ -861,18 +778,10 @@ export function init_cad(flag: number) {
       }
       two.update();
 
-      // dx_offset_touch = -tr.Pix0(raster_dx) * devicePixelRatio;
-      // dz_offset_touch = -tr.Pix0(raster_dz) * devicePixelRatio;
-      // let sl = Math.sqrt((xmaxv - xminv) ** 2 + (zmaxv - zminv) ** 2)
       let sl = Math.sqrt(breite * breite + hoehe * hoehe)
       set_dx_offset_touch(sl / 10 * devicePixelRatio * dx_offset_touch_fact) //* devicePixelRatio;
       set_dz_offset_touch(sl / 10 * devicePixelRatio * dz_offset_touch_fact) //* devicePixelRatio;
-      //   dx_offset_touch = tr.Pix0(sl) / 7 * devicePixelRatio * dx_offset_touch_fact //* devicePixelRatio;
-      //   dz_offset_touch = tr.Pix0(sl) / 7 * devicePixelRatio * dz_offset_touch_fact //* devicePixelRatio;
-      //write("dxz_offset_touch " + dx_offset_touch + '  ' + dz_offset_touch + '  ' + devicePixelRatio)
 
-      // let endTime = performance.now();
-      // write("time init_cad: " + (endTime - startTime) + " msec");
    }
 
 }
@@ -885,20 +794,14 @@ function wheel(ev: WheelEvent) {
    ev.preventDefault()
 
    if (ev.deltaY > 0) {       // Bild wird kleiner
-      //if (mouseCounter < 60) {
       mouseCounter++;
       wheel_factor = mouseCounter / 60.    //0.025;
       deltaXY += tr.World0(30)
-      //}
-      //if (wheel_factor > 3) wheel_factor = 3.0
    }
    else if (ev.deltaY < 0) {   // zoom in, Detail
-      //if (mouseCounter > -59) {
       mouseCounter--;
       wheel_factor = mouseCounter / 60.0;  //0.025;
-      //if (wheel_factor < 0.2) wheel_factor = 0.2
       deltaXY -= tr.World0(30)
-      //}
    }
    init_cad(2)
 }
@@ -906,8 +809,6 @@ function wheel(ev: WheelEvent) {
 //--------------------------------------------------------------------------------------------------------
 function pointerdown(ev: PointerEvent) {
    //----------------------------------------------------------------------------------------------------
-   //console.log('in pointerdown', ev.width);
-   //write('pointer wh ' + ev.width + '|' + ev.height);
 
    ev.preventDefault();
 
@@ -915,7 +816,6 @@ function pointerdown(ev: PointerEvent) {
    isTouch = false
 
    let eingabe = buttons_control.cad_eingabe_aktiv || buttons_control.delete_element || buttons_control.select_element || buttons_control.select_node
-   //console.log("eingabe", eingabe)
 
    switch (ev.pointerType) {
       case 'mouse':
@@ -926,8 +826,6 @@ function pointerdown(ev: PointerEvent) {
          if (eingabe) {
             set_zoomIsActive(false);
          }
-         // penDown(ev);
-         // mousedown(ev);
          if (!penLikeTouch) {
             if (buttons_control.input_started === 0) penDown(ev);
             else if (buttons_control.bemassung_aktiv && buttons_control.input_started === 2) break;
@@ -941,7 +839,6 @@ function pointerdown(ev: PointerEvent) {
          if (eingabe) {
             set_zoomIsActive(false);
          } else {
-            // if (allow_pan_cad) {
             if (allow_pan_cad) set_zoomIsActive(true);
 
             mouseOffsetX = ev.offsetX;
@@ -952,9 +849,7 @@ function pointerdown(ev: PointerEvent) {
 
             if (pointer.length < 2) {
                pointer.push(new CPointer(ev.pointerId, ev.isPrimary, ev.offsetX, ev.offsetY))
-               //console.log("pointerdown, length", pointer.length, ev.pointerId)
             }
-            // }
          }
          break;
    }
@@ -981,7 +876,6 @@ function pointerdown(ev: PointerEvent) {
 //--------------------------------------------------------------------------------------------------------
 function pointermove(ev: PointerEvent) {
    //----------------------------------------------------------------------------------------------------
-   //console.log("in pointermove", ev);
 
    ev.preventDefault();
 
@@ -1000,7 +894,6 @@ function pointermove(ev: PointerEvent) {
             set_zoomIsActive(false);
             mousemove(ev);
          }
-         //         mousemove(ev);
          break;
       case 'touch':
          isTouch = true;
@@ -1012,7 +905,6 @@ function pointermove(ev: PointerEvent) {
             if (pointer.length === 2) {
                for (let i = 0; i < pointer.length; i++) {
                   if (ev.pointerId === pointer[i].id) {
-                     //console.log("pointermove", pointer[i].id)
                      pointer[i].x = ev.offsetX
                      pointer[i].y = ev.offsetY
                      break;
@@ -1027,15 +919,6 @@ function pointermove(ev: PointerEvent) {
 
                if (touchLoop === 1) {
 
-                  // let factor = prevDiff / curDiff - 1.0 + wheel_factor_alt
-                  // if (factor > -0.95 && factor < 0.5) {
-                  //    wheel_factor = factor //prevDiff / curDiff - 1.0 + wheel_factor_alt
-                  //    //if (wheel_factor < -0.99) wheel_factor = -0.99
-                  //    //console.log("pointermove, wheel_factor", wheel_factor, wheel_factor_alt, factor)
-                  // } else {
-                  //    touchLoop = 0
-                  //    wheel_factor_alt = wheel_factor
-                  // }
                   deltaXY = -tr.World0((curDiff - prevDiff)) + deltaXY_alt
 
                   mouseDx += xm - mouseOffsetX
@@ -1064,7 +947,6 @@ function pointermove(ev: PointerEvent) {
 //--------------------------------------------------------------------------------------------------------
 function pointerup(ev: PointerEvent) {
    //----------------------------------------------------------------------------------------------------
-   //console.log('in pointerup', ev.button);
 
    ev.preventDefault();
 
@@ -1090,8 +972,6 @@ function pointerup(ev: PointerEvent) {
 
       case 'pen':
          isPen = true;
-         //if (buttons_control.input_started === 0) penDown(ev);
-         // alt if (buttons_control.n_input_points > 1) mouseup(ev);
          if (penLikeTouch) {
             if (buttons_control.input_started === 0) penDown(ev);
             else if (buttons_control.n_input_points > 1) mouseup(ev);
@@ -1115,15 +995,6 @@ function pointerup(ev: PointerEvent) {
             centerX_last = centerX;
             centerY_last = centerY;
             reset_pointer_length();
-            // let memId = 0
-            // for (let i = 0; i < pointer.length; i++) {
-            //    if (ev.pointerId === pointer[i].id) {
-            //       pointer.splice(i, 1);
-            //       memId = ev.pointerId
-            //       break;
-            //    }
-            // }
-            // console.log("pointerup, pointer length", pointer.length, memId)
          }
          touchLoop = 0
          wheel_factor_alt = wheel_factor
@@ -1136,7 +1007,6 @@ function pointerup(ev: PointerEvent) {
 //--------------------------------------------------------------------------------------------------------
 function penDown(ev: PointerEvent) {
    //----------------------------------------------------------------------------------------------------
-   //console.log('in penDown', ev);
 
    ev.preventDefault();
 
@@ -1221,7 +1091,6 @@ function penDown(ev: PointerEvent) {
          } else {
             if (buttons_control.bemassung_aktiv) {
                alertdialog('ok', msg('kein Knoten mit Stab gefunden'));
-               //buttons_control.input_started = 0;
                return;
             }
             let gefunden = findNextRasterPoint(xc, zc);
@@ -1283,7 +1152,6 @@ function penDown(ev: PointerEvent) {
                         two.update();
                      }
                   } else {
-                     //console.log('Keinen Knoten gefunden');
                      alertdialog('ok', msg('kein Knoten mit Stab gefunden'));
                   }
                }
@@ -1301,13 +1169,11 @@ function penDown(ev: PointerEvent) {
                      let group = draw_knotenlast(tr, el, index1, 1, 0, true);
                      el.setTwoObj(group)
                      two.add(group);
-                     //console.log('getBoundingClientRect', group.getBoundingClientRect());
                      list.append(el);
                      add_element_nodes(index1);
                      two.update();
                   }
                } else {
-                  //console.log('Keinen Knoten gefunden');
                   alertdialog('ok', msg('kein Knoten mit Stab gefunden'));
                }
             }
@@ -1331,10 +1197,8 @@ function penDown(ev: PointerEvent) {
                      two.add(group);
                      el.setTwoObj(group);
                      two.update();
-                     //console.log('getBoundingClientRect', group.getBoundingClientRect());
                   }
                } else {
-                  //console.log('Keinen Knoten gefunden');
                   alertdialog('ok', msg('kein Knoten mit Stab gefunden'));
                }
             }
@@ -1349,7 +1213,6 @@ function penDown(ev: PointerEvent) {
 
                      let group = draw_knotenverformung(tr, el, 1, 0, true);
                      two.add(group);
-                     //console.log('getBoundingClientRect', group.getBoundingClientRect());
                      el.setTwoObj(group)
                      list.append(el);
                      add_element_nodes(index1);
@@ -1382,13 +1245,8 @@ function fang_nur_stabknoten(): boolean {
 function mousedown(ev: any) {
    //----------------------------------------------------------------------------------------------------
 
-   //console.log('in mousedown', ev.button);
    ev.preventDefault();
 
-   // if (!mouseMoveIsActive) {
-   //domElement.addEventListener('mousemove', mousemove, false);
-   //     mouseMoveIsActive = true
-   // }
    if ((ev.button === 1) || (ev.button === 0 && !buttons_control.cad_eingabe_aktiv)) {
       if (allow_pan_cad) {
          set_zoomIsActive(true);
@@ -1401,33 +1259,13 @@ function mousedown(ev: any) {
       }
    }
 
-   //console.log("mouse_DownWX", mouse_DownWX, mouse_DownWY)
-
-   //input_active = true
-   // input_x = ev.offsetX
-   // input_y = ev.offsetY
-   // console.log("input mouse", input_x, input_y)
-   // if (buttons_control.input_started === 0) {
-   //     buttons_control.input_started = 1;
-   // }
 }
 
 //--------------------------------------------------------------------------------------------------------
 function mousemove(ev: MouseEvent) {
    //----------------------------------------------------------------------------------------------------
 
-   // console.log('**********************************')
-   // console.log('in mousemove', ev.movementX, ev.movementY, ev.offsetX, ev.offsetY, rubberband_drawn, buttons_control.input_started)
-   // console.log('**********************************')
-
-   // let t = performance.now();
-   // write("dt:" + (t - time_call));
-   // time_call = t;
-
    ev.preventDefault();
-
-   // console.log("ev.offset", ev.offsetX, ev.offsetY);
-   //console.log("move", ev.button, zoomIsActive, ev.movementX, ev.movementY, ev.offsetX - mouseOffsetX, ev.offsetY - mouseOffsetY)
 
    if (timer.set) {
       window.clearTimeout(timer.id);
@@ -1443,11 +1281,8 @@ function mousemove(ev: MouseEvent) {
       mouseDz += ev.offsetY - mouseOffsetY
       centerX = centerX_last + tr.World0(mouseDx)
       centerY = centerY_last + tr.World0(mouseDz)
-      //console.log("move", ev.movementX, ev.movementY, ev.offsetX - mouseOffsetX, ev.offsetY - mouseOffsetY)
-      // two.translation.set(mouseDx,mouseDz)
       mouseOffsetX = ev.offsetX
       mouseOffsetY = ev.offsetY
-      // two.update();
       init_cad(2)
    }
    else {
@@ -1472,7 +1307,6 @@ function mousemove(ev: MouseEvent) {
       let len = tr.Pix0(get_fangweite_cursor());
       cursorLineh = two.makeLine(xo - len, yo, xo + len, yo);
       cursorLinev = two.makeLine(xo, yo - len, xo, yo + len);
-      // }
 
       if (buttons_control.cad_eingabe_aktiv) {
 
@@ -1585,7 +1419,6 @@ function mousemove(ev: MouseEvent) {
             xNodePoint = get_cad_node_X(index);
             zNodePoint = get_cad_node_Z(index);
          } else {
-            // if (rubberband_drawn) {
             let gefunden = findNextRasterPoint(xc, zc);
             if (gefunden) {
                rasterPoint = two.makeRectangle(tr.xPix(xRasterPoint), tr.zPix(zRasterPoint), 5, 5);
@@ -1644,38 +1477,26 @@ function mouseup(ev: any) {
    let zc = tr.zWorld(yo);
 
    if (buttons_control.delete_element) {
-      // let xc = tr.xWorld(xo);
-      // let zc = tr.zWorld(yo);
 
       delete_element(xc, zc);
 
    } else if (buttons_control.select_element) {
-      // let xc = tr.xWorld(xo);
-      // let zc = tr.zWorld(yo);
 
       select_element(xc, zc);
 
    } else if (buttons_control.select_node) {
-      // let xc = tr.xWorld(xo);
-      // let zc = tr.zWorld(yo);
 
       select_node(xc, zc);
 
    } else if (buttons_control.elementlast_eingabe_aktiv) {
-      // let xc = tr.xWorld(xo);
-      // let zc = tr.zWorld(yo);
 
       add_elementlast(xc, zc);
 
    } else if (buttons_control.select_multi_aktiv) {
-      // let xc = tr.xWorld(xo);
-      // let zc = tr.zWorld(yo);
 
       select_element(xc, zc);
 
    } else if (buttons_control.unselect_multi_aktiv) {
-      // let xc = tr.xWorld(xo);
-      // let zc = tr.zWorld(yo);
 
       select_element(xc, zc);
 
@@ -1694,8 +1515,6 @@ function mouseup(ev: any) {
                two.remove(nodePoint);
                foundNodePoint = false;
             }
-            // let xc = tr.xWorld(xo);
-            // let zc = tr.zWorld(yo);
             // find next CAD node
 
             let index = buttons_control.bemassung_aktiv ? find_nearest_stab_node(xc, zc) : find_nearest_cad_node(xc, zc);
@@ -1717,7 +1536,6 @@ function mouseup(ev: any) {
             } else {
                if (buttons_control.bemassung_aktiv) {
                   alertdialog('ok', msg('kein Knoten mit Stab gefunden'));
-                  //buttons_control.input_started = 0;
                   return;
                }
                let gefunden = findNextRasterPoint(xc, zc);
@@ -1751,10 +1569,7 @@ function mouseup(ev: any) {
 
             if (buttons_control.n_input_points === 1) {
                if (buttons_control.lager_eingabe_aktiv) {                  // Lager
-                  //let group=two.makeRectangle(start_x,start_y,20,20);
                   let node = new TNode();
-                  // node.L_org[0] = 1
-                  // node.L_org[1] = 1
                   node.x = start_x_wc;
                   node.z = start_z_wc;
                   let error = read_lager_dialog(node);
@@ -1796,7 +1611,6 @@ function mouseup(ev: any) {
 
                         let group = draw_knotenlast(tr, el, index1, 1, 0, true);
                         two.add(group);
-                        //console.log('getBoundingClientRect', group.getBoundingClientRect());
                         el.setTwoObj(group)
                         list.append(el);
                         add_element_nodes(index1);
@@ -1807,7 +1621,6 @@ function mouseup(ev: any) {
                   }
                }
                else if (buttons_control.knotenmasse_eingabe_aktiv) {              // Knotenmasse
-                  //console.log("Knotenmasse eingabe aktiv")
 
                   let index1 = find_nearest_stab_node(start_x_wc, start_z_wc);   // nur Knoten mit Stab
                   if (index1 > -1) {
@@ -1827,7 +1640,6 @@ function mouseup(ev: any) {
                         two.add(group);
                         el.setTwoObj(group);
                         two.update();
-                        //console.log('getBoundingClientRect', group.getBoundingClientRect());
                      }
                   } else {
                      alertdialog('ok', msg('kein Knoten mit Stab gefunden'));
@@ -1844,7 +1656,6 @@ function mouseup(ev: any) {
 
                         let group = draw_knotenverformung(tr, el, 1, 0, true);
                         two.add(group);
-                        //console.log('getBoundingClientRect', group.getBoundingClientRect());
                         el.setTwoObj(group)
                         list.append(el);
                         add_element_nodes(index1);
@@ -1932,7 +1743,6 @@ function mouseup(ev: any) {
             else if (buttons_control.messen_aktiv) {
                let dx = end_x_wc - start_x_wc
                let dz = end_z_wc - start_z_wc
-               //let sl = Math.sqrt(dx * dx + dz * dz)
 
                const elHaupt = document.getElementById('id_haupt');
                let shadow = elHaupt?.shadowRoot;
@@ -1996,7 +1806,6 @@ function mouseup(ev: any) {
                let dz = end_z_wc - start_z_wc
 
                copy_selected(dx, dz);
-               //set_help_text('ende');
                buttons_control.reset();
 
             }
@@ -2026,13 +1835,9 @@ function mouseup(ev: any) {
                set_help_text(msg('ersten Knoten picken'));
                let index1 = add_cad_node(start_x_wc, start_z_wc, 1);
                let index2 = add_cad_node(end_x_wc, end_z_wc, 1);
-               //console.log("Bemassung index1-2", index1, index2)
                let group = add_bemassung(tr, index1, index2, pkt3_x_wc, pkt3_z_wc, buttons_control.art);
                two.add(group);
-               // let startTime = performance.now();
                two.update();
-               // let endTime = performance.now();
-               // write("time update: " + (endTime - startTime) + " msec");
             }
 
             if (buttons_control.n_input_points === 3) {
@@ -2049,10 +1854,6 @@ function mouseup(ev: any) {
 //------------------------------------------------------------------------------------------------
 export function keydown(ev: any) {
    //--------------------------------------------------------------------------------------------
-
-   //console.log('KEYDOWN ' + ev.target.type + ' | ' + ev);
-
-   //console.log('KEYDOWN, keycode, key, code: ', ev.keyCode, ev.key, ev.code);
 
    if (ev.key === 'Escape') {
       cad_aktion_beenden();
@@ -2131,26 +1932,13 @@ function touchmove(ev: TouchEvent) {
 function drawRaster() {
    //---------------------------------------------------------------------------------------------
 
-   //console.log("raster_offset_xz", raster_offset_x, raster_offset_z)
    const color = '#aaaaaa';
-
-   // let size = 3 / devicePixelRatio;
 
    const [x_min, x_max, z_min, z_max] = tr.getMinMax();
 
    let nx = Math.abs(x_max - x_min) / raster_dx;
    let nz = Math.abs(z_max - z_min) / raster_dz;
    if (nx > 1000 || nz > 1000) return;
-
-   // let nx = Math.abs(raster_xmax - raster_xmin) / raster_dx;
-   // let nz = Math.abs(raster_zmax - raster_zmin) / raster_dz;
-   // if (nx > 1000 || nz > 1000) return;
-
-   // let a = 50
-   // let raster_xmin_pix = tr.xPix(-a);
-   // let raster_xmax_pix = tr.xPix(a);
-   // let raster_zmin_pix = tr.zPix(-a);
-   // let raster_zmax_pix = tr.zPix(a);
 
    let raster_xmin_pix = tr.xPix(x_min);
    let raster_xmax_pix = tr.xPix(x_max);
@@ -2208,116 +1996,10 @@ function drawRaster() {
 
    // // horizontale Linien
 
-   // let zp = raster_offset_z
-   // while (zp <= raster_zmax) {
-   //    if (zp >= raster_zmin) {
-   //       let zp_pix = tr.zPix(zp)
-   //       let line = two.makeLine(raster_xmin_pix, zp_pix, raster_xmax_pix, zp_pix);
-   //       line.stroke = color;
-   //       line.linewidth = 1 / devicePixelRatio;
-   //    }
-   //    zp += raster_dz;
-   // }
-
-   // zp = raster_offset_z - raster_dz;
-   // while (zp >= raster_zmin) {
-   //    if (zp <= raster_zmax) {
-   //       let zp_pix = tr.zPix(zp)
-   //       let line = two.makeLine(raster_xmin_pix, zp_pix, raster_xmax_pix, zp_pix);
-   //       line.stroke = color;
-   //       line.linewidth = 1 / devicePixelRatio;
-   //    }
-   //    zp -= raster_dz;
-   // }
-
    // // vertikale Linien
-
-   // let xp = raster_offset_x - raster_dx;
-   // while (xp >= raster_xmin) {
-   //    if (xp <= raster_xmax) {
-   //       let xp_pix = tr.xPix(xp)
-   //       let line = two.makeLine(xp_pix, raster_zmin_pix, xp_pix, raster_zmax_pix);
-   //       line.stroke = color;
-   //       line.linewidth = 1 / devicePixelRatio;
-   //    }
-   //    xp -= raster_dx;
-   // }
-
-   // xp = raster_offset_x;
-   // while (xp <= raster_xmax) {
-   //    if (xp >= raster_xmin) {
-   //       let xp_pix = tr.xPix(xp)
-   //       let line = two.makeLine(xp_pix, raster_zmin_pix, xp_pix, raster_zmax_pix);
-   //       line.stroke = color;
-   //       line.linewidth = 1 / devicePixelRatio;
-   //    }
-   //    xp += raster_dx;
-   // }
 
    //--------------------------------------------------------------------------------------------------------
 
-   // while (zp <= raster_zmax) {
-   //    xp = 0.0;
-   //    while (xp <= raster_xmax) {
-   //       xg = xp;
-   //       zg = zp;
-   //       let rechteck = two.makeRectangle(tr.xPix(xg), tr.zPix(zg), size, size);
-   //       //rechteck.fill = color;
-   //       rechteck.stroke = color;
-   //       rechteck.linewidth = 1;
-   //       //rechteck.nostroke();
-   //       xp += raster_dx;
-   //    }
-   //    zp += raster_dz;
-   // }
-
-   // zp = -raster_dz;
-   // while (zp >= raster_zmin) {
-   //    xp = -raster_dx;
-   //    while (xp >= raster_xmin) {
-   //       xg = xp;
-   //       zg = zp;
-   //       let rechteck = two.makeRectangle(tr.xPix(xg), tr.zPix(zg), size, size);
-   //       //rechteck.fill = color;
-   //       rechteck.stroke = color;
-   //       rechteck.linewidth = 1;
-   //       //rechteck.nostroke();
-   //       xp -= raster_dx;
-   //    }
-   //    zp -= raster_dz;
-   // }
-
-   // zp = 0.0;
-   // while (zp <= raster_zmax) {
-   //    xp = -raster_dx;
-   //    while (xp >= raster_xmin) {
-   //       xg = xp;
-   //       zg = zp;
-   //       let rechteck = two.makeRectangle(tr.xPix(xg), tr.zPix(zg), size, size);
-   //       //rechteck.fill = color;
-   //       rechteck.stroke = color;
-   //       rechteck.linewidth = 1;
-   //       //rechteck.nostroke();
-   //       xp -= raster_dx;
-   //    }
-   //    zp += raster_dz;
-   // }
-
-   // zp = -raster_dz;
-   // while (zp >= raster_zmin) {
-   //    xp = 0.0;
-   //    while (xp <= raster_xmax) {
-   //       xg = xp;
-   //       zg = zp;
-   //       let rechteck = two.makeRectangle(tr.xPix(xg), tr.zPix(zg), size, size);
-   //       //rechteck.fill = color;
-   //       rechteck.stroke = color;
-   //       rechteck.linewidth = 1;
-   //       //rechteck.nostroke();
-   //       xp += raster_dx;
-   //    }
-   //    zp -= raster_dz;
-   // }
 }
 
 //-------------------------------------------------------------------------------------------------------
@@ -2346,8 +2028,6 @@ function findNextRasterPoint(xl: number, yl: number) {
       y2 = Math.trunc((yl - raster_offset_z) / raster_dz) * raster_dz + raster_offset_z;
       y1 = y2 - raster_dz;
    }
-
-   //console.log("x1,x2,y1,y2", xl, yl, ' | ', x1, x2, ' | ', y1, y2)
 
    sl2 = (x1 - xl) * (x1 - xl) + (y1 - yl) * (y1 - yl);
    if (sl2 < fangweite2) {
@@ -2418,14 +2098,8 @@ export function draw_cad_knoten() {
    const elHaupt = document.getElementById('id_haupt') as drHaupt;
    let shadow = elHaupt.shadowRoot;
    if (shadow) {
-      //const el = shadow.getElementById('id_dialog_knoten');
-      //console.log('id_dialog_knoten', el);
-
-      //console.log("shadow showDialog_knoten", el?.shadowRoot?.getElementById("dialog_knoten").getValue())
 
       let ele = shadow.getElementById('id_dialog_knoten') as drDialogKnoten;
-      // console.log('drDialogKnoten', ele.getValueX());
-      // console.log('drDialogKnoten', ele.getValueZ());
 
       let x = ele.getValueX();
       let z = ele.getValueZ();
@@ -2490,7 +2164,6 @@ export function reset_cad() {
       for (let i = 0; i < CADNodes.length; i++) {
          let x = CADNodes[i].x;
          let z = CADNodes[i].z;
-         //console.log("circle nel=", i, CADNodes[i].nel)
          let circle = two.makeCircle(tr.xPix(x), tr.zPix(z), 14, 20)
          circle.fill = 'none'
          if (CADNodes[i].nel === 0) circle.stroke = 'red'

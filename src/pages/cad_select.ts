@@ -110,7 +110,6 @@ export function select_multi_button(art: number) {
         buttons_control.cad_eingabe_aktiv = true
         buttons_control.typ_cad_element = CAD_SELECT_MULTI
         set_help_text('CAD Element picken');
-        //el.addEventListener('keydown', keydown);
         buttons_control.n_input_points = 1
         buttons_control.button_pressed = true;
 
@@ -122,8 +121,6 @@ export function select_multi_button(art: number) {
 export function unselect_multi_button(art: number) {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in select_multi_button")
-
     if (buttons_control.unselect_multi_aktiv) {
         buttons_control.reset(0)
     } else {
@@ -133,7 +130,6 @@ export function unselect_multi_button(art: number) {
         buttons_control.cad_eingabe_aktiv = true
         buttons_control.typ_cad_element = CAD_UNSELECT_MULTI
         set_help_text('CAD Element picken');
-        //el.addEventListener('keydown', keydown);
         buttons_control.n_input_points = 1
         buttons_control.button_pressed = true;
 
@@ -143,8 +139,6 @@ export function unselect_multi_button(art: number) {
 //------------------------------------------------------------------------------------------------------
 export function unselect_all_button() {
     //----------------------------------------------------------------------------------------------------
-
-    //console.log("in unselect_all_button")
 
     for (let i = 0; i < list.size; i++) {
         let obj = list.getNext(i) as TCAD_Element;
@@ -187,7 +181,6 @@ export function copy_selected_button() {
         buttons_control.cad_eingabe_aktiv = true
         buttons_control.typ_cad_element = CAD_COPY_SELECTED
         set_help_text('Pfeilende von Kopiervektor picken');
-        //el.addEventListener('keydown', keydown);
         buttons_control.n_input_points = 2
         buttons_control.button_pressed = true;
 
@@ -440,8 +433,6 @@ export function showDialog_kopieren() {
         console.log("shadow", el?.shadowRoot?.getElementById("dialog_kopieren")),
             (el?.shadowRoot?.getElementById("dialog_kopieren") as HTMLDialogElement).addEventListener("close", dialog_kopieren_closed);
 
-        //set_help_text('Knoten picken');
-
         (el?.shadowRoot?.getElementById("dialog_kopieren") as HTMLDialogElement).showModal();
     }
 }
@@ -498,15 +489,11 @@ function dialog_kopieren_closed(this: any, e: any) {
 export function showDialog_selekt_typ() {
     //------------------------------------------------------------------------------------------------------------
 
-    //console.log("showDialog_selekt_typ()");
     let shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (shadow) {
         const el = shadow.getElementById("id_dialog_selekt_typ");
 
-        //console.log("shadow", el?.shadowRoot?.getElementById("dialog_selekt_typ")),
         (el?.shadowRoot?.getElementById("dialog_selekt_typ") as HTMLDialogElement).addEventListener("close", dialog_selekt_typ_closed);
-
-        //set_help_text('Knoten picken');
 
         (el?.shadowRoot?.getElementById("dialog_selekt_typ") as HTMLDialogElement).showModal();
     }
@@ -1266,8 +1253,6 @@ export function update_multi_selected_knotenverformung() {
         let lf = el.get_lastfall()
         console.log("LAstfall", lf)
 
-        // let nur_lastfall = el.get_nur_lastfall();
-
         for (let i = 0; i < list.size; i++) {
             let obj = list.getNext(i) as TCAD_Knotenverformung;
 
@@ -1275,11 +1260,9 @@ export function update_multi_selected_knotenverformung() {
 
                 obj.nodeDisp.lf = el.get_lastfall();
                 set_max_lastfall(obj.nodeDisp.lf);
-                // if (!nur_lastfall) {
                 obj.nodeDisp.dispx0 = el.get_ux0();
                 obj.nodeDisp.dispz0 = el.get_uz0();
                 obj.nodeDisp.phi0 = el.get_phi0();
-                // }
             }
         }
 

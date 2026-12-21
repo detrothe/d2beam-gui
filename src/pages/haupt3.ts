@@ -48,7 +48,6 @@ export function init_haupt3() {
         el_pan_button_grafik.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <path fill="#ffffff" d="M16 8l-3-3v2h-4v-4h2l-3-3-3 3h2v4h-4v-2l-3 3 3 3v-2h4v4h-2l3 3 3-3h-2v-4h4v2z"></path>
 </svg>`;
-        // el_pan_button_grafik.innerHTML = '<i class = "fa fa-arrows"></i>';
         const el_pan_button_cad = shadow.getElementById('id_button_pan_cad') as HTMLButtonElement;
         el_pan_button_cad?.addEventListener('click', click_pan_button_cad);
         el_pan_button_cad.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -59,12 +58,6 @@ export function init_haupt3() {
         set_pan_button_titles();
         enableTouchHints(el_pan_button_cad);
         enableTouchHints(el_pan_button_grafik);
-
-        // const el_fullscreen_button_grafik = shadow.getElementById('id_button_zurueck_grafik') as HTMLButtonElement;
-        // el_fullscreen_button_grafik.innerHTML = `
-        //     <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        //     <path d="M8 2H4a2 2 0 0 0-2 2v4m20 0V4a2 2 0 0 0-2-2h-4m0 20h4a2 2 0 0 0 2-2v-4M8 22H4a2 2 0 0 1-2-2v-4" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-        //     </svg>        `;
 
         const el_copy_svg = shadow.getElementById('id_button_copy_svg') as HTMLButtonElement;
         el_copy_svg?.addEventListener('click', copy_svg, false);
@@ -141,26 +134,11 @@ export function init_haupt3() {
         let ttt = shadow.getElementById('id_tab-grafik') as SlTabPanel;
         ttt.updateComplete.then(() => {
             console.log('Tab GRAFIK is complete'); // true
-            //init_two('artboard', false);
         });
 
 
-        // let ttt1 = shadow.getElementById('id_sl_tab_group') as SlTabGroup;
-        // ttt1!.addEventListener('sl-tab-show', (event) => {
-        //     // @ts-ignore
-        //     //console.log('sl-tab-show', event);
-        //     //  let hoehe = div_cad_group!.getBoundingClientRect()
-        //     //  console.log("hoehe div id_cad_group", hoehe)
-        //     //let div = shadow.getElementById('id_cad_group2') as HTMLDivElement;
-        //     //let h = div!.getBoundingClientRect();
-        //     //console.log('Rect des div id_cad_group2', h);
-        // });
-
         const resizeObserver = new ResizeObserver((entries) => {
             for (const entry of entries) {
-                // console.log("entry.borderBoxSize", entry.borderBoxSize)
-                // console.log("entry.contentRect", entry.contentRect)
-                // console.log("entry.contentBoxSize", entry.contentBoxSize)
 
                 void entry;
                 cad_boxen_platzieren();   // Buttonleiste hat sich geändert: Boxen darunter
@@ -201,7 +179,6 @@ export function init_haupt3() {
 
     }
 
-    // initTabellenLoop();
     console.log('vor init_tabellen in haupt');
 
     cad_buttons();
@@ -211,8 +188,6 @@ export function init_haupt3() {
         const sh = document.getElementById('id_haupt')?.shadowRoot;
         if (sh) { lastfall_tabelle_init(sh); set_psi_norm(sh, undefined); }
     }
-
-    //update_button_language();
 
     console.log("FERTIG  init_haupt3")
 

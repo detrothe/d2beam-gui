@@ -129,34 +129,12 @@ export class drDialogInfo extends LitElement {
    constructor() {
       super();
 
-      // let items = [1,2,3]
-      // let foo = 2
-
-      // let newArray = items.map(item => item + 1) // [2,3,4]
-
-      // let newArray2 = items.map((item) => {
-      //    return item + foo
-      // }) // [3,4,5]
-
-      // let newArrayForEach = []
-      // items.forEach( item => newArrayForEach.push(item++))
       // // [2,3,4]
 
-      // let newArrayForIn = []
-      // for (let item of items){ // item ist wert von i
-      //    newArrayForIn.push(item++)
-      // }
       // // [2,3,4]
 
-      // for (let i in [1,2,3]){
-      //    console.log(i)
-      // }
       // // 0,1,2
 
-      // let newArrayForIndex = []
-      // for (let i=0; i++; items.length) {
-      //    newArrayForIn.push(items[i]++)
-      // }
       // // [2,3,4]
 
 

@@ -18,19 +18,12 @@ export function abbruch_property_dialog() {
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
-        // let divi = shadow.getElementById("id_context_menu");
-        // divi!.style.display = 'none';
 
         // stab unselektiert neu zeichnen
         if (selected_element.group) {
-            //console.log("selected_element.group", selected_element.group)
             two.remove(selected_element.group);
             selected_element.group = null;
-            //    two.update();
         }
-        // let group = picked_obj.getTwoObj();
-        // console.log("group picked_obj",group)
-        // two.remove(group);
 
         let group = drawStab(picked_obj as TCAD_Stab, tr);
         two.add(group)
@@ -49,14 +42,8 @@ export function show_property_dialog() {
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
-        // let divi = shadow.getElementById("id_context_menu");
-        // divi!.style.display = 'none';
 
         const el = shadow.getElementById("id_dialog_stab_eigenschaften") as drDialogStabEigenschaften;
-        // console.log("id_dialog_stab_eigenschaften", el);
-
-        // el.addQuerschnittName('hallo1');
-        // el.addQuerschnittName('hallo2');
 
 
         let names = [] as string[]
@@ -66,7 +53,6 @@ export function show_property_dialog() {
 
         el.setQuerschnittNames(names);
         el.stabID = (picked_obj as TCAD_Stab).ID;
-        //el.selectOption(1)
         el.selectOptionByName((picked_obj as TCAD_Stab).get_name_querschnitt());
         let gelenke: boolean[] = Array(6)
         gelenke = (picked_obj as TCAD_Stab).get_gelenke()
@@ -93,15 +79,11 @@ export function show_property_dialog() {
 //---------------------------------------------------------------------------------------------------------------
 function dialog_stab_eigenschaften_closed(this: any, _e: any) {
     //------------------------------------------------------------------------------------------------------------
-    //console.log("Event dialog_stab_eigenschaften_closed", e);
-    //console.log("this", this);
-    //const ele = document.getElementById("id_dialog_stab_eigenschaften") as HTMLDialogElement;
 
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
         const el = shadow.getElementById("id_dialog_stab_eigenschaften") as drDialogStabEigenschaften;
-        //console.log("id_dialog_stab_eigenschaften", el);
 
         // ts-ignore
         const returnValue = this.returnValue;
@@ -109,11 +91,9 @@ function dialog_stab_eigenschaften_closed(this: any, _e: any) {
         (el?.shadowRoot?.getElementById("dialog_stabeigenschaften") as HTMLDialogElement).removeEventListener("close", dialog_stab_eigenschaften_closed);
 
         if (returnValue === "ok") {
-            //let system = Number((ele.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
             console.log("sieht gut aus");
 
             const el = shadow.getElementById("id_dialog_stab_eigenschaften") as drDialogStabEigenschaften;
-            //console.log("Querschnitt : ", el.getSelectedOptionByName());
 
             // Daten eintragen in Objekt
             (picked_obj as TCAD_Stab).set_name_querschnitt(el.getSelectedOptionByName())
@@ -142,7 +122,6 @@ function dialog_stab_eigenschaften_closed(this: any, _e: any) {
             // Abbruch
 
             buttons_control.reset();
-            //el.removeEventListener('keydown', keydown);
         }
         if (selected_element.group) {
             two.remove(selected_element.group);
@@ -152,14 +131,6 @@ function dialog_stab_eigenschaften_closed(this: any, _e: any) {
 
         // stab unselektiert neu zeichnen
 
-        // let group = picked_obj.getTwoObj();
-        // two.remove(group);
-
-        // group = drawStab(picked_obj as TCAD_Stab, tr);
-        // two.add(group)
-        // picked_obj.setTwoObj(group);
-        // picked_obj.isSelected = false
-        // two.update();
     }
 }
 
@@ -167,13 +138,9 @@ function dialog_stab_eigenschaften_closed(this: any, _e: any) {
 export function show_add_elload_dialog() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in show_property_dialog")
-
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
-        // let divi = shadow.getElementById("id_context_menu");
-        // divi!.style.display = 'none';
 
         buttons_control.reset()
 
@@ -201,7 +168,6 @@ function dialog_addElementlast_closed(this: any, e: any) {
     //------------------------------------------------------------------------------------------------------------
     console.log("Event dialog_stab_eigenschaften_closed", e);
     console.log("this", this);
-    //const ele = document.getElementById("id_dialog_stab_eigenschaften") as HTMLDialogElement;
 
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
@@ -258,7 +224,6 @@ function dialog_addElementlast_closed(this: any, e: any) {
 
             let group = picked_obj.getTwoObj();
             two.remove(group);
-            //two.update();
 
             group = drawStab(picked_obj as TCAD_Stab, tr);
             picked_obj.setTwoObj(group);
@@ -268,7 +233,6 @@ function dialog_addElementlast_closed(this: any, e: any) {
 
             buttons_control.reset()
 
-            //picked_obj = obj;
         }
     }
 }
@@ -281,8 +245,6 @@ export function delete_element_dialog() {
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
-        // let divi = shadow.getElementById("id_context_menu");
-        // divi!.style.display = 'none';
 
         buttons_control.reset()
 

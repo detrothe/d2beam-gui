@@ -33,7 +33,6 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
             "n<sub>z</sub>",
             "n<sub>φ</sub>",
         ];
-        //const kopf2 = ['', '', '[cm²]', '[cm<sup>4</sup>]', '[N/mm²]', '-', '-', '[1/K]', '[kN/m³]'];
         const kopf_text = [
             msg("Nummer"),
             msg("Koordinate x"),
@@ -125,9 +124,6 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
                     }
                     if (lager === 0) newText = document.createTextNode("-");
                     else newText = document.createTextNode(String(lager));
-                    // else if (ispalte === 7) newText = document.createTextNode(myFormat(node[i].L[0], 0, 2));
-                    // else if (ispalte === 8) newText = document.createTextNode(myFormat(node[i].L[1], 0, 2));
-                    // else if (ispalte === 9) newText = document.createTextNode(myFormat(node[i].L[2], 0, 2));
                 }
 
                 newCell.appendChild(newText);
@@ -155,7 +151,6 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
             "&alpha;<sub>T</sub> <br> [1/K]",
             msg('Wichte')+" <br> [kN/m<sup>3</sup>]",
         ];
-        //const kopf2 = ['', '', '[cm²]', '[cm<sup>4</sup>]', '[N/mm²]', '-', '-', '[1/K]', '[kN/m³]'];
         const kopf_text = [
             msg("Nummer"),
             msg("Querschnittsname"),
@@ -202,16 +197,6 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
             row.appendChild(th0);
         }
 
-        // const row2 = thead.insertRow();
-
-        // for (let i = 0; i < 9; i++) {
-        //     // @ts-ignore
-        //     let th0 = table.tHead.appendChild(document.createElement("th"));
-        //     th0.innerHTML = kopf2[i];
-        //     th0.setAttribute("class", "table_ein_cell_center");
-        //     row2.appendChild(th0);
-        // }
-
         for (let i = 0; i < nQuerschnittSets; i++) {
             let newRow = table.insertRow(-1);
             let newCell, newText;
@@ -244,7 +229,6 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
                     newText = document.createTextNode(myFormat(querschnittset[i].alphaT, 1, 2, 1));
                     newCell.style.minWidth = "4rem";
                 }
-                //else if (ispalte === 7) { newText = document.createTextNode(String(Number.parseFloat(el[i].alphaT).toExponential())); newCell.style.minWidth = '4rem'; }
                 else if (ispalte === 8) {
                     newText = document.createTextNode(myFormat(querschnittset[i].wichte, 1, 2));
                     newCell.style.minWidth = "4rem";
@@ -370,7 +354,6 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
         let th0 = table.tHead.appendChild(document.createElement("th"));
         th0.innerHTML = "";
         th0.title = msg("Stabnummer");
-        //th0.setAttribute("class", "table_ein_cell_center");
         th0.colSpan = 4;
         row0.appendChild(th0);
 

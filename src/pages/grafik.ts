@@ -1,5 +1,4 @@
 
-//console.log("in grafik 0")
 import { komb_titel, nbau_r } from './kombination_nl';
 import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, huelle_lager, KOMP, qs_oben_unten, spannung_qs, spannungen_el, hat_spannungen, type THuelleEl, type TStarr } from './umhuellende';
 import { sg_zeilen, type TZeile } from "./extremwerte";
@@ -16,7 +15,6 @@ import Two from 'two.js'
 
 import { CTrans } from './trans';
 import { bettung_text, myFormat, write, body_padding_vertikal, zeilen_mitten } from './utility'
-//import { CTimoshenko_beam } from "./timoshenko_beam"
 import { maxValue_eload_komb, maxpress_all, max_press_kombi, dyn_omega } from "./rechnen_ergebnisse";
 import { xmin, xmax, zmin, zmax, slmax } from "./rechnen_zustand";
 import { nelem_koppelfedern } from "./rechnen_system";
@@ -43,7 +41,6 @@ import { dyn_neigv } from "./rechnen_optionen";
 import { eigenform_dyn, stabvorverformung_komb } from "./rechnen_system";
 import { nnodalMass, nodalmass } from "./rechnen_zustand";
 
-//import { myPanel } from './mypanelgui'
 import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, verformungen_einschalten, set_reset_dyn_eigenformen_hook } from '../components/dr-control-panel'
 import { saveAs } from 'file-saver';
 import { init_cad, init_two_cad } from './cad_aufrufe';
@@ -81,7 +78,6 @@ let touchDy = 0.0
 let mouseCounter = 0;
 let firstTouch = true
 let curDiff = 0.0
-//let curDiff_alt = 0.0
 let mouse_DownWX = 0.0
 let mouse_DownWY = 0.0
 let view_diagonale = 0.0
@@ -359,12 +355,10 @@ export function reset_controlpanel_grafik() {
 export function select_loadcase_changed() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("################################################ select_loadcase_changed")
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
         const el_select_loadcase = shadow.getElementById("id_select_loadcase") as HTMLSelectElement
-        //console.log("select_loadcase_changed option", el_select_loadcase.value)
         const option = el_select_loadcase.selectedOptions[0]
         draw_as = false
         if (option?.dataset.art === 'umhuellende') {
@@ -391,12 +385,10 @@ export function select_loadcase_changed() {
 export function select_eigenvalue_changed() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("################################################ select_eigenvalue_changed")
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
         const el_select_eigenvalue = shadow.getElementById("id_select_eigenvalue") as HTMLSelectElement
-        //console.log("option", el_select_eigenvalue.value)
         draw_eigenform = Number(el_select_eigenvalue.value)
         drawsystem();
     }
@@ -406,12 +398,10 @@ export function select_eigenvalue_changed() {
 export function select_dyn_eigenvalue_changed() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("################################################ select_eigenvalue_changed")
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
         const el_select_dyn_eigenvalue = shadow.getElementById("id_select_dyn_eigenvalue") as HTMLSelectElement
-        //console.log("option", el_select_eigenvalue.value)
         draw_dyn_eigenform = Number(el_select_dyn_eigenvalue.value)
         regler_setzen()
         drawsystem();
@@ -429,7 +419,6 @@ export function click_zurueck_grafik() {
         let ele = shadow.getElementById("id_grafik") as HTMLDivElement
 
         if (fullscreen) {
-            //console.log("click_zurueck_grafik")
             let ele1 = shadow.getElementById("id_tab_group") as any
             ele.style.position = 'relative'
             ele.style.zIndex = ''
@@ -440,7 +429,6 @@ export function click_zurueck_grafik() {
             elb.innerHTML = "Fullscreen"
         }
         else {
-            //console.log("fullscreen")
             ele.style.position = 'absolute'
             ele.style.zIndex = '200'   // über der fixierten Tab-Leiste (z-index 100)
             ele.style.inset = '0'      // ganzer Bildschirm, auch vor dem ersten Rechnen (leere Grafik hätte sonst Breite 0)
@@ -467,13 +455,11 @@ export function click_pan_button_grafik() {
         const el_pan_button = shadow.getElementById('id_button_pan_grafik') as HTMLButtonElement;
 
         if (allow_pan_grafik) {
-            // el_pan_button.style.color = 'white'
             el_pan_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
             <path fill="#ffffff" d="M16 8l-3-3v2h-4v-4h2l-3-3-3 3h2v4h-4v-2l-3 3 3 3v-2h4v4h-2l3 3 3-3h-2v-4h4v2z"></path>
             </svg>`;
 
         } else {
-            // el_pan_button.style.color = 'grey'
             el_pan_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
   <defs id="defs1" />
   <text
@@ -503,42 +489,24 @@ export function init_two(svg_id = 'artboard', setEvents = true) {
     if (shadow) {
 
         if (two !== null) {
-            // let parent = two.renderer.domElement.parentElement
-            // console.log("Parent ", parent)
 
             two.unbind('update')
             two.pause()
             two.removeEventListener()
             console.log("two.clear", two.clear());
 
-            //two.bind('update')
-            //        let parent = two.renderer.domElement.parentelement;
-            //console.log("Parent ", parent)
-            //if (parent) parent.removeChild(two.renderer.domElement);
         }
 
 
         if (domElement != null) {
-            //console.log('domElement',domElement)
             let parent = domElement.parentElement
-            //console.log("Parent ", parent)
             if (parent) parent.removeChild(domElement);
 
         }
 
-        // const tab_group = document.getElementById('container') as any;
-        // tab_group.hidden=true
-
-        // for (let i = 0; i < two.scene.children.length; i++) {
-        //     let child = two.scene.children[i];
-        //     two.scene.remove(child);
-        //     Two.Utils.dispose(child);
-        // }
-
         console.log("__________________________________  G R A F I K  ___________")
         if (svg_id === 'svg_artboard') {
             const elem = shadow.getElementById(svg_id) as any; //HTMLDivElement;
-            //console.log("childElementCount", elem.childElementCount)
 
             if (elem.childElementCount > 0) elem.removeChild(elem?.lastChild);   // war > 2
         }
@@ -556,19 +524,14 @@ export function init_two(svg_id = 'artboard', setEvents = true) {
 
         if (svg_id === 'artboard' && setEvents) {
             domElement = two.renderer.domElement;
-            //svgElement = two.render
-            //console.log("domElement", domElement)
-            //domElement.addEventListener('mousedown', mousedown, false);
 
             domElement.addEventListener('wheel', wheel, { passive: false });
             domElement.addEventListener('mousedown', mousedown, false);
             domElement.addEventListener('mouseup', mouseup, false);
             domElement.addEventListener('pointermove', pointermove, false);
-            // domElement.addEventListener('mousemove', mousemove, false);
 
             domElement.addEventListener('touchstart', touchstart, { passive: false });
             domElement.addEventListener('touchmove', touchmove, { passive: false });
-            //window.addEventListener('touchmove', touchmove, { passive: false });
             domElement.addEventListener('touchend', touchend, { passive: false });
         }
     }
@@ -581,7 +544,6 @@ export function init_panel() {
     console.log("init_panel")
 
     if (drawPanel === 0) {
-        //myPanel();
         drawPanel = 1;
     }
 }
@@ -674,7 +636,6 @@ export function init_grafik(flag: number) {
     wheel_factor_alt = 0.0
     touchLoop = 0
     firstTouch = true
-    //curDiff_alt = 0.0
     mouse_DownWX = 0.0
     mouse_DownWY = 0.0
 
@@ -690,18 +651,7 @@ export function init_grafik(flag: number) {
     centerY_last = 0.0
 
     init_panel()
-    //two = null;
 
-
-    //window.addEventListener('wheel', wheel, { passive: false });
-
-    // const el_container = document.getElementById('id_container') as HTMLDivElement
-    // el_container.style.display = 'none'
-
-    // const elw = document.getElementById('artboard') as any
-    // elw.addEventListener('touchstart', touchstart,  { passive: false });
-    // elw.addEventListener('touchmove', touchmove,  { passive: false });
-    // elw.addEventListener('touchend', touchend,  { passive: false });
 
     devicePixelRatio = window.devicePixelRatio
     console.log('devicePixelRatio =  ', devicePixelRatio)
@@ -723,8 +673,6 @@ export function init_grafik(flag: number) {
             // @ts-ignore
             el_select.removeChild(el_select?.lastChild);
         }
-        //el.style.width = '100%';   // 100px
-        //console.log('CREATE SELECT', nlastfaelle, el_select);
         draw_lastfall = 1
         draw_huelle = -1
         huelle_lfs_gew = null
@@ -814,7 +762,6 @@ export function init_grafik(flag: number) {
 //--------------------------------------------------------------------------------------------------------
 function pointermove(ev: PointerEvent) {
     //----------------------------------------------------------------------------------------------------
-    //console.log("in pointermove", ev);
 
     ev.preventDefault();
 
@@ -825,11 +772,8 @@ function pointermove(ev: PointerEvent) {
             break;
         case "pen":
             isPen = true
-            //mousemove(ev);
             break;
         // case "touch":
-        //     touchmove(ev);
-        //     break;
     }
 }
 
@@ -837,7 +781,6 @@ function pointermove(ev: PointerEvent) {
 function touchmove(ev: TouchEvent) {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in touchmove", ev);
     ev.preventDefault();
 
     if (ev.touches.length === 2) {
@@ -860,12 +803,6 @@ function touchmove(ev: TouchEvent) {
 
         if (touchLoop === 1) {
 
-            // let factor = prevDiff / curDiff - 1.0 + wheel_factor_alt
-            // if (factor > -1.3 && factor < 0.2) {
-            //     wheel_factor = prevDiff / curDiff - 1.0 + wheel_factor_alt
-            //     //write('wheel_factor ', wheel_factor)
-            //     //console.log('wheelfaktor', wheel_factor)
-            // }
             deltaXY = -tr.World0((curDiff - prevDiff)) + deltaXY_alt
 
             drawsystem()
@@ -889,7 +826,6 @@ function touchmove(ev: TouchEvent) {
 
         let x = (ev.touches[0].clientX)
         let y = (ev.touches[0].clientY)
-        //        console.log("finger 1",dx,dy,touchLoop)
         if (isPen) {
             let xo = ev.touches[0].clientX
             let yo = ev.touches[0].clientY - grafik_top
@@ -966,19 +902,14 @@ function touchstart(ev: TouchEvent) {
 
     }
 
-    //console.log("in touchstart", nFingers);
 }
 
 //--------------------------------------------------------------------------------------------------------
 function touchend(ev: TouchEvent) {
     //--------------------------------------------------------------------------------------------------------
-    // console.log("in touchend", ev.touches.length);
-    // write("in touchend " + ev.touches.length);
     ev.preventDefault();
-    //prevDiff = 0.0
     if (ev.touches.length === 1) {
         nFingers = 1
-        //curDiff_alt = curDiff
         touchLoop = 0
     }
     if (ev.touches.length === 0) {
@@ -990,7 +921,6 @@ function touchend(ev: TouchEvent) {
         centerY_last = centerY
     }
     touchLoop = 0
-    //write("touchend " + mouse_DownWX + "|" + mouse_DownWY)
 
     wheel_factor_alt = wheel_factor
     deltaXY_alt = deltaXY
@@ -1006,39 +936,26 @@ function wheel(ev: WheelEvent) {
     ev.preventDefault()
 
     if (ev.deltaY > 0) {       // Bild wird kleiner
-        // if (mouseCounter < 40) {
         mouseCounter++;
         wheel_factor = mouseCounter / 60.    //0.025;
         deltaXY += tr.World0(30)
-        // }
-        //if (wheel_factor > 3) wheel_factor = 3.0
     }
     else if (ev.deltaY < 0) {   // zoom in, Detail
-        // if (mouseCounter > -80) {
         mouseCounter--;
         wheel_factor = mouseCounter / 60.0;  //0.025;
         deltaXY -= tr.World0(30)
-        //if (wheel_factor < 0.2) wheel_factor = 0.2
-        //}
     }
-    // console.log('==========================in mousewheel', ev.deltaX, ev.deltaY, ev.offsetX, ev.offsetY, mouseDx, mouseDz)
 
 
     // let startTime: any
     // let endTime: any
-    // startTime = performance.now();
-    // started = true
     drawsystem()
-    // started = false
-    // endTime = performance.now();
-    // console.log("ev.deltaY", ev.deltaY, ev.deltaMode, (endTime - startTime), 'msec')
 }
 
 //--------------------------------------------------------------------------------------------------------
 function mousedown(ev: any) {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log('in mousedown', ev)
     ev.preventDefault()
 
     if (allow_pan_grafik) {
@@ -1051,21 +968,14 @@ function mousedown(ev: any) {
         mouseDz = 0.0
     }
 
-    //console.log("mouse_DownWX", mouse_DownWX, mouse_DownWY)
 }
 
 //--------------------------------------------------------------------------------------------------------
 function mousemove(ev: MouseEvent) {
     //----------------------------------------------------------------------------------------------------
 
-    // console.log('**********************************')
-    // console.log('in mousemove', ev.movementX, ev.movementY, ev.offsetX, ev.offsetY)
-    // console.log('**********************************')
-
     ev.preventDefault()
 
-
-    // console.log("word", tr.xWorld(ev.offsetX), tr.zWorld(ev.offsetY))
 
     if (zoomIsActive) {
         mouseDx += ev.offsetX - mouseOffsetX
@@ -1083,33 +993,6 @@ function mousemove(ev: MouseEvent) {
             let x0 = ev.offsetX
             let y0 = ev.offsetY
             draw_werte(x0, y0);
-            // let index = -1
-            // let x0 = ev.offsetX
-            // let z0 = ev.offsetY
-            // let mind = 1.e30
-            // //console.log("werte.length", werte.length,ev.clientX,ev.clientY,tr.xPix(0.0),tr.zPix(0.0))
-            // for (let i = 0; i < werte.length; i++) {
-            //     let dx = x0 - werte[i].x
-            //     let dz = z0 - werte[i].z
-            //     let d = dx * dx + dz * dz
-
-            //     if (d < mind && d < (view_diagonale / 10) ** 2) {
-            //         mind = d
-            //         index = i
-            //     }
-            // }
-            // if (index > -1) {
-            //     //console.log('gefunden', index, werte[index].wert, mind, view_diagonale/5)
-            //     draw_wert.found = true
-            //     draw_wert.x = werte[index].x
-            //     draw_wert.y = werte[index].z
-            //     draw_wert.wert = werte[index].wert
-            //     drawsystem()
-            // }
-            // else {
-            //     draw_wert.found = false
-            //     drawsystem()
-            // }
 
         }
     }
@@ -1119,13 +1002,8 @@ function mousemove(ev: MouseEvent) {
 function mouseup(ev: any) {
     //----------------------------------------------------------------------------------------------------
 
-    // console.log('in mouseup', ev)
     ev.preventDefault()
 
-    //if (!needMouseMoveForInfo) {
-    //domElement.removeEventListener('mousemove', mousemove, false);
-    //    mouseMoveIsActive = false
-    // }
     zoomIsActive = false
 
     centerX_last = centerX
@@ -1201,9 +1079,7 @@ function draw_werte(x0: number, z0: number) {
     //----------------------------------------------------------------------------------------------------
     if (werte.length > 0) {
         let index = -1
-        //let x0 = ev.offsetX, z0 = ev.offsetY
         let mind = 1.e30
-        //console.log("werte.length", werte.length,ev.clientX,ev.clientY,tr.xPix(0.0),tr.zPix(0.0))
         for (let i = 0; i < werte.length; i++) {
             let dx = x0 - werte[i].x
             let dz = z0 - werte[i].z
@@ -1215,12 +1091,10 @@ function draw_werte(x0: number, z0: number) {
             }
         }
         if (index > -1) {
-            //console.log('gefunden', index, werte[index].wert, mind, view_diagonale/5)
             draw_wert.found = true
             draw_wert.x = werte[index].x
             draw_wert.y = werte[index].z
             draw_wert.wert = werte[index].wert
-            //drawsystem()
 
             {      // Beschriftung Verformungen, Zustandslinien über MouseMove
 
@@ -1233,15 +1107,12 @@ function draw_werte(x0: number, z0: number) {
                 rect.stroke = 'white'
                 rect.linewidth = 1
                 group.add(rect)
-                //rect.opacity = 0.1
                 let txt = new Two.Text(draw_wert.wert, draw_wert.x + 5, draw_wert.y - 5, style_txt_werte)
                 txt.alignment = 'left'
                 txt.baseline = 'middle'
                 group.add(txt)
                 let box = txt.getBoundingClientRect()
-                // console.log('getBoundingClientRect', box.width, box.height)
                 rect.width = box.width
-                // rect.x = 500
                 rect.position.x = draw_wert.x + 4 + box.width / 2
                 let radius = 4 / devicePixelRatio
                 let kreis = new Two.Circle(draw_wert.x, draw_wert.y, radius, 12)
@@ -1258,9 +1129,7 @@ function draw_werte(x0: number, z0: number) {
             draw_wert.found = false
             if (cursorWert) two.remove(cursorWert);
             cursorWert = null;
-            //write ("cursorWert",cursorWert);
 
-            //drawsystem()
             two.update();
         }
 
@@ -3246,48 +3115,25 @@ export function drawsystem(svg_id = 'artboard') {
     cursorSchnitt = null;
     hover_stab = -1;
 
-    // if (mouseMoveIsActive) {
-    //     domElement.removeEventListener('mousemove', mousemove, false);
-    //     mouseMoveIsActive = false
-    // }
     needMouseMoveForInfo = false
     werte.length = 0
     index_werte = 0
     if (svg_id === 'artboard') anim_linien = []
 
 
-    // var params = {
-    //     fullscreen: false,
-    //     //type: Two.Types.canvas
-    // };
-
-    //evCache.length = 0;
-
-    //window.removeEventListener('wheel', wheel);
-    // if (two !== null) {
     //     // let parent = two.renderer.domElement.parentElement
     //     // console.log("Parent ", parent)
-
-    //     two.unbind('update')
-    //     two.pause()
-    //     two.removeEventListener()
-    //     two.clear()
 
     //     //two.bind('update')
     //     //        let parent = two.renderer.domElement.parentelement;
     //     //console.log("Parent ", parent)
     //     //if (parent) parent.removeChild(two.renderer.domElement);
-    // }
 
-    // if (domElement != null) {
     //     // domElement.removeEventListener('wheel', wheel, { passive: false });
     //     // domElement.removeEventListener('mousedown', mousedown, false);
     //     // domElement.removeEventListener('mouseup', mousemove, false);
 
     //     //console.log('domElement',domElement)
-    //     let parent = domElement.parentElement
-    //     //console.log("Parent ", parent)
-    //     if (parent) parent.removeChild(domElement);
     //     // domElement.removeEventListener('touchstart', touchstart, { passive: false });
     //     // domElement.removeEventListener('touchmove', touchmove, { passive: false });
     //     // domElement.removeEventListener('touchend', touchend, { passive: false });
@@ -3296,8 +3142,6 @@ export function drawsystem(svg_id = 'artboard') {
     //     // domElement.removeEventListener('pointerdown', touchdownHandler, false);  // , false
     //     // domElement.removeEventListener('pointerup', touchupHandler, false);
     //     // domElement.removeEventListener('pointermove', touchmoveHandler, false);
-
-    // }
 
     // // const tab_group = document.getElementById('container') as any;
     // // tab_group.hidden=true
@@ -3309,43 +3153,20 @@ export function drawsystem(svg_id = 'artboard') {
     // // }
 
     if (!zv_nur_bild) console.log("__________________________________  G R A F I K  ___________")
-    // const elem = document.getElementById(svg_id) as any; //HTMLDivElement;
-    // console.log("childElementCount", elem.childElementCount)
-
-    // if (elem.childElementCount > 0) elem.removeChild(elem?.lastChild);   // war > 2
 
 
     let onlyLabels = !(show_spannungen || show_normalkraftlinien || show_querkraftlinien || show_momentenlinien || show_schiefstellung || show_eigenformen || show_verformungen || show_stabvorverformung || show_dyn_eigenformen || show_bodenpressung);
 
-    //console.log("O N L Y  L A B E L S", onlyLabels)
-
     const artboard = document.getElementById(svg_id) as any;
-    // console.log("artboard", artboard)
 
-    // if (two !== null) {
     //     // let parent = two.renderer.domElement.parentElement
     //     // console.log("Parent ", parent)
-
-    //     two.unbind('update')
-    //     two.pause()
-    //     two.removeEventListener()
-    //     two.clear()
 
     //     //two.bind('update')
     //     //        let parent = two.renderer.domElement.parentelement;
     //     //console.log("Parent ", parent)
     //     //if (parent) parent.removeChild(two.renderer.domElement);
-    // } //else {
 
-
-    // two = null;
-    // two = new Two(params).appendTo(artboard);
-    // //}
-    // console.log("width,height from two.js ", two.width, two.height)
-
-    //let el1 = document.getElementById("id_tab_group") as any   // id_tab_group
-    //console.log("HEIGHT id_tab_group boundingRect", el1, el1.getBoundingClientRect());
-    //write("height id_tab_group: ", el1.getBoundingClientRect().height)
 
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
@@ -3372,9 +3193,6 @@ export function drawsystem(svg_id = 'artboard') {
         } else {
             grafik_top = shadow.getElementById("id_panel_grafik")!.getBoundingClientRect().bottom;
             if (!zv_nur_bild) console.log("grafik_top", grafik_top)
-            //console.log("HEIGHT id_grafik boundingRect", ele.getBoundingClientRect(), '|', ele);
-            //write("grafik top: " + grafik_top)
-            // if (grafik_top === 0) grafik_top = 69
             height = document.documentElement.clientHeight - grafik_top - 8 - body_padding_vertikal().unten //- 17 //- el?.getBoundingClientRect()?.height;
             if (!zv_nur_bild) console.log("height", height)
         }
@@ -3384,8 +3202,6 @@ export function drawsystem(svg_id = 'artboard') {
     let hoehe = 1500
     if (two) {
         if (show_selection) {
-            //console.log("document.documentElement", document.documentElement.clientWidth, window.innerWidth)
-            //console.log("two=", two)
 
             two.width = document.documentElement.clientWidth;
             two.height = height
@@ -3404,15 +3220,12 @@ export function drawsystem(svg_id = 'artboard') {
 
 
     //console.log("MAX", slmax, xmin, xmax, zmin, zmax)
-    //console.log('maxValue_lf(komb)', maxValue_lf, maxValue_komb)
 
 
     // xminw = xmin * (1 + wheel_factor) / 2. + xmax * (1. - wheel_factor) / 2.
     // xmaxw = xmin * (1 - wheel_factor) / 2. + xmax * (1. + wheel_factor) / 2.
     // zminw = zmin * (1 + wheel_factor) / 2. + zmax * (1. - wheel_factor) / 2.
     // zmaxw = zmin * (1 - wheel_factor) / 2. + zmax * (1. + wheel_factor) / 2.
-
-    //console.log("tr", tr)
 
     if (tr === undefined) {
 
@@ -3428,21 +3241,9 @@ export function drawsystem(svg_id = 'artboard') {
         xmaxw = xmax0
         zminw = zmin0
         zmaxw = zmax0
-        //console.log("xmin0", xmin0, xmax0, zmin0, zmax0)
     } else {
-        // let ax = tr.xWorld(mouseOffsetX)
-        // let az = tr.zWorld(mouseOffsetY)
 
         // get word koordinate of Center
-
-        //   centerX = tr.xWorld(document.documentElement.clientWidth / 2)
-        //   centerY = tr.zWorld(height/2)
-        // centerX = tr.World0(mouseDx) + mouse_DownWX   //+ mouse_DownWX
-        // centerY = tr.World0(mouseDz) + mouse_DownWY
-        //centerX = 2.5
-        //centerY = 2.5
-        //centerX = tr.xWorld(mouseDx) //+ mouse_DownWX   //+ mouse_DownWX
-        //centerY = tr.zWorld(mouseDz) //+ mouse_DownWY
 
         //console.log("centerX,centerY", centerX, centerY, mouseDx, mouseDz)
 
@@ -3453,7 +3254,6 @@ export function drawsystem(svg_id = 'artboard') {
         xmax0 = xmax + 0.2 * dx - centerX;
         zmin0 = zmin - 0.2 * dz - centerY;
         zmax0 = zmax + 0.2 * dz - centerY;
-        //console.log("dx,dz",dx,dz)
 
         //console.log("======= dx,dz", mouseDx, mouseDz, dx, dz)
 
@@ -3462,8 +3262,6 @@ export function drawsystem(svg_id = 'artboard') {
         // xmaxt = xmin * (1 - wheel_factor) / 2. + xmax * (1. + wheel_factor) / 2.
         // zmint = zmin * (1 + wheel_factor) / 2. + zmax * (1. - wheel_factor) / 2.
         // zmaxt = zmin * (1 - wheel_factor) / 2. + zmax * (1. + wheel_factor) / 2.
-        //write('wheel_factor ', wheel_factor)
-        // console.log('wheel_factor grafik', wheel_factor)
 
         // xmint = xmin0 - dx * wheel_factor / 2.
         // xmaxt = xmax0 + dx * wheel_factor / 2.
@@ -3475,18 +3273,8 @@ export function drawsystem(svg_id = 'artboard') {
         zmint = zmin0 - deltaXY / 2.
         zmaxt = zmax0 + deltaXY / 2.
 
-        // let ddx = (xmaxt - xmint)/2
-        // let ddz = (zmaxt - zmint)/2
-        // let ddx = (xmax0 + xmin0) / 2
-        // let ddz = (zmax0 + zmin0) / 2
-        //ddx = 0; ddz = 0;
         //console.log("xmint", wheel_factor, xmint, xmaxt, zmint, zmaxt, mouse_DownWX,  mouse_DownWY,ddx,ddz)
-        //        dx = tr.World0(mouseDx) +  ddx - mouse_DownWX   //+ mouse_DownWX
-        //        dz = tr.World0(mouseDz) + (ddz - mouse_DownWY)  //+ mouse_DownWY
 
-
-        // dx = tr.World0(mouseDx) + mouse_DownWX   //+ mouse_DownWX
-        // dz = tr.World0(mouseDz) + mouse_DownWY  //+ mouse_DownWY
 
         dx = 0; dz = 0
         xminw = xmint - dx
@@ -3496,19 +3284,14 @@ export function drawsystem(svg_id = 'artboard') {
         //console.log("xminw", xminw, xmaxw, zminw, zmaxw)
 
     }
-    //     xminw = ax - wheel_factor * (xmax - xmin)/2
-    //     xmaxw = ax + wheel_factor * (xmax - xmin)/2
-    // }
 
 
     if (tr === undefined) {
         console.log("in undefined")
         tr = new CTrans(xminw, zminw, xmaxw, zmaxw, breite, hoehe)
     } else {
-        //if (init) {
         tr.init(xminw, zminw, xmaxw, zmaxw, breite, hoehe);
 
-        //}
     }
 
     { // für Ausdruck des Systems in pdf-Datei
@@ -3538,13 +3321,11 @@ export function drawsystem(svg_id = 'artboard') {
 
         let xx1, xx2, zz1, zz2, xp1, xp2, zp1, zp2
         let dx: number, x: number, eta: number, sl: number, nenner: number
-        //let Nu: number[] = Array(2), Nw: number[] = Array(4)
         let uG: number, wG: number
         let nLoop = 1, lf_index = 0
         let maxU = 0.0, x_max = 0.0, z_max = 0.0, dispG: number
         let xmem = 0.0, zmem = 0.0
 
-        //let edispL: number[] = new Array(6)
         let iLastfall = draw_lastfall
         let scalefactor = 0
 
@@ -3592,8 +3373,6 @@ export function drawsystem(svg_id = 'artboard') {
         }
 
         scalefactor *= scaleFactor_panel
-
-        //console.log("scalefaktor", scalefactor, slmax, maxValue_lf[iLastfall - 1].disp)
 
         // alle Kombinationen bzw. Umhüllende: max/min-Linien der Durchbiegung w (senkrecht zum Stab), die
         // Biegelinien der einzelnen Kombinationen nur mit der Option „Flächen aller Kombinationen“
@@ -3646,9 +3425,6 @@ export function drawsystem(svg_id = 'artboard') {
                 if (nLoop > 1 && !in_huelle(lf_index + loop)) continue
                 element[ielem].get_elementSchnittgroesse_u_w_phi(uL, wL, phiL, lf_index + loop, show_gesamtverformung);
                 bau_verformung_abziehen(ielem, lf_index, bau_a, uL, wL, phiL, show_gesamtverformung)
-                // console.log("uL", uL)
-                // console.log("wL", wL)
-                // console.log("phiL", phiL)
 
                 if (element[ielem].aL > 0.0) {
                     let uS = Array(2), wS = Array(2), phiS = Array(2)
@@ -3656,9 +3432,6 @@ export function drawsystem(svg_id = 'artboard') {
 
                     let xx1 = stab[ielem].x1 + uS[0] * scalefactor
                     let zz1 = stab[ielem].z1 + wS[0] * scalefactor
-                    // uG = co * uL[0] - si * wL[0]
-                    // wG = si * uL[0] + co * wL[0]
-                    //x = 0.0 //element[ielem].x_[0]
                     xx2 = stab[ielem].x1 + aL * co + (uS[0] + aL * phiS[0] * si) * scalefactor   // uG
                     zz2 = stab[ielem].z1 + aL * si + (wS[0] - aL * phiS[0] * co) * scalefactor    // wG
                     let line1 = two.makeLine(tr.xPix(xx1), tr.zPix(zz1), tr.xPix(xx2), tr.zPix(zz2));
@@ -3670,9 +3443,6 @@ export function drawsystem(svg_id = 'artboard') {
                     element[ielem].get_elementSchnittgroesse_u_w_starr(uS, wS, phiS, lf_index + loop, show_gesamtverformung);
                     let xx1 = stab[ielem].x2 + uS[1] * scalefactor
                     let zz1 = stab[ielem].z2 + wS[1] * scalefactor
-                    // let nt = nelTeilungen - 1
-                    // uG = co * uL[nt] - si * wL[nt]
-                    // wG = si * uL[nt] + co * wL[nt]
 
                     xx2 = xs2 + (uS[1] - aR * phiS[1] * si) * scalefactor
                     zz2 = zs2 + (wS[1] + aR * phiS[1] * co) * scalefactor
@@ -3682,17 +3452,8 @@ export function drawsystem(svg_id = 'artboard') {
 
                 xx2 = 0.0; zz2 = 0.0
                 for (let i = 0; i < nelTeilungen; i++) {
-                    // Nu[0] = (1.0 - x / sl);
-                    // Nu[1] = x / sl
-                    // Nw[0] = (2 * x ** 3 - 3 * sl * x ** 2 - 12 * eta * x + sl ** 3 + 12 * eta * sl) / nenner;
-                    // Nw[1] = -((sl * x ** 3 + (-2 * sl ** 2 - 6 * eta) * x ** 2 + (sl ** 3 + 6 * eta * sl) * x) / nenner);
-                    // Nw[2] = -((2 * x ** 3 - 3 * sl * x ** 2 - 12 * eta * x) / nenner);
-                    // Nw[3] = -((sl * x ** 3 + (6 * eta - sl ** 2) * x ** 2 - 6 * eta * sl * x) / nenner);
-                    // u = Nu[0] * edispL[0] + Nu[1] * edispL[3]
-                    // w = Nw[0] * edispL[1] + Nw[1] * edispL[2] + Nw[2] * edispL[4] + Nw[3] * edispL[5];
 
                     // //console.log("wx =", w, element[ielem].w_[iLastfall - 1][i])
-                    // w += element[ielem].w_[iLastfall - 1][i]  // Anteil aus Elementlasten im Starrsystem
 
                     x = element[ielem].x_[i]
 
@@ -3731,11 +3492,6 @@ export function drawsystem(svg_id = 'artboard') {
                         umriss_x[2 * nelTeilungen - 1 - i] = xp2 = tr.xPix(xunten2)
                         umriss_z[2 * nelTeilungen - 1 - i] = zp2 = tr.zPix(zunten2)
 
-                        //                        const phi = element[ielem].alpha - phiL[i] * scalefactor          // phiL im Gegenuhrzeigersinn positiv
-                        //const phi = - phiL[i] * scalefactor          // phiL im Gegenuhrzeigersinn positiv
-                        // console.log("p h i ", x, phi, phiL[i])
-                        // umriss_x[i] = xp1 = tr.xPix(xx2 + phi * h)
-                        // umriss_z[i] = zp1 = tr.zPix(zz2 - h)
                         // umriss_x[2 * nelTeilungen - 1 - i] = xp2 = tr.xPix(xx2 - phi * h)
                         // umriss_z[2 * nelTeilungen - 1 - i] = zp2 = tr.zPix(zz2 + h)
 
@@ -3782,8 +3538,6 @@ export function drawsystem(svg_id = 'artboard') {
 
             if (show_labels && maxU > 0.0 && !huelle_v) {
 
-                //const pfeil = two.makeArrow(xmem, zmem, x_max, z_max, 10)
-                //pfeil.stroke = '#111111'     //'#D3D3D3'
                 draw_arrowPix(two, xmem, zmem, x_max, z_max, style_pfeil_pix)
 
                 const str = myFormat(maxU * 1000, 1, 1) + 'mm'
@@ -3822,10 +3576,6 @@ export function drawsystem(svg_id = 'artboard') {
             if (maxValue_eigv[ikomb - 1][draw_eigenform - 1] < 0.01) scalefactor = 0.1 * slmax
             scalefactor *= scaleFactor_panel
 
-            //write('scalefactor = ' + scalefactor + ' | ' + maxValue_eigv[ikomb - 1][draw_eigenform - 1])
-            //console.log("scalefaktor", scalefactor, slmax, maxValue_lf[draw_eigenform - 1].disp)
-            //console.log("draw_eigenform", draw_eigenform, ikomb)
-
             for (let ielem = 0; ielem < nelem; ielem++) {
 
                 if (!stab[ielem].isActive) continue
@@ -3841,27 +3591,10 @@ export function drawsystem(svg_id = 'artboard') {
 
                 let xs1 = stab[ielem].x1 + co * aL;
                 let zs1 = stab[ielem].z1 + si * aL;
-                // let xs2 = stab[ielem].x2 - co * aR;
-                // let zs2 = stab[ielem].z2 - si * aR;
-
-                // x1 = Math.round(tr.xPix(element[ielem].x1));
-                // z1 = Math.round(tr.zPix(element[ielem].z1));
-                // x2 = Math.round(tr.xPix(element[ielem].x2));
-                // z2 = Math.round(tr.zPix(element[ielem].z2));
 
                 element[ielem].get_edispL_eigenform(edispL, ikomb, draw_eigenform)
 
-                // if (element[ielem].aL > 0 || element[ielem].aR > 0) {
-                //     dx = element[ielem].x2 - element[ielem].x1
-                //     dz = element[ielem].z2 - element[ielem].z1
-                //     sl = Math.sqrt(dx * dx + dz * dz)
-                //     si = dz / sl
-                //     co = dx / sl
-                // } else {
                 sl = element[ielem].sl
-                //     si = element[ielem].sinus
-                //     co = element[ielem].cosinus
-                // }
                 dx = sl / nelTeilungen
                 eta = element[ielem].eta
                 nenner = sl ** 3 + 12 * eta * sl
@@ -3869,7 +3602,6 @@ export function drawsystem(svg_id = 'artboard') {
                 x = 0.0; xx2 = 0.0; zz2 = 0.0
                 for (let i = 0; i <= nelTeilungen; i++) {
                     if (System === 0) {
-                        //console.log("DRAW KNICKFIGUR", (+ielem + 1), stab[ielem].elTyp)
                         if (biegestab(stab[ielem].elTyp)) {
                             Nu[0] = (1.0 - x / sl);
                             Nu[1] = x / sl
@@ -3886,8 +3618,6 @@ export function drawsystem(svg_id = 'artboard') {
                             u = Nu[0] * edispL[0] + Nu[1] * edispL[2]
                             w = Nu[0] * edispL[1] + Nu[1] * edispL[3]
 
-                            // u = Nu[0] * edispL[0] + Nu[1] * edispL[2]
-                            // w = Nu[0] * edispL[1] + Nu[1] * edispL[3]
                         }
                     } else {
                         Nu[0] = (1.0 - x / sl);
@@ -3953,7 +3683,6 @@ export function drawsystem(svg_id = 'artboard') {
 
             let u = 0.0, w = 0.0, uG: number, wG: number
             let edispL: number[] = new Array(6)
-            //let ikomb = draw_lastfall
             let maxU = 0.0, x_max = 0.0, z_max = 0.0, dispG: number
             let xmem = 0.0, zmem = 0.0
 
@@ -3965,9 +3694,6 @@ export function drawsystem(svg_id = 'artboard') {
             // animiert: Linien zeichnet anim_bild() auf dem Canvas darüber, hier nur Punkte sammeln (und Hüllkurve)
             const animiert = show_dyn_animate_eigenformen && svg_id === 'artboard'
             let hx1 = 0.0, hz1 = 0.0, hx2 = 0.0, hz2 = 0.0
-
-            //console.log("scalefaktor", scalefactor, slmax)
-            //console.log("draw_dyn_eigenform", draw_dyn_eigenform)
 
             for (let ielem = 0; ielem < nelem; ielem++) {
 
@@ -3993,7 +3719,6 @@ export function drawsystem(svg_id = 'artboard') {
                 x = 0.0; xx2 = 0.0; zz2 = 0.0
                 for (let i = 0; i <= nelTeilungen; i++) {
                     if (System === 0) {
-                        //console.log("DRAW KNICKFIGUR", (+ielem + 1), stab[ielem].elTyp)
                         if (biegestab(stab[ielem].elTyp)) {
                             Nu[0] = (1.0 - x / sl);
                             Nu[1] = x / sl
@@ -4027,7 +3752,6 @@ export function drawsystem(svg_id = 'artboard') {
                     xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
                     const x0 = tr.xPix(element[ielem].x1 + x * element[ielem].cosinus)
                     const z0 = tr.zPix(element[ielem].z1 + x * element[ielem].sinus)
-                    //console.log("x+x", x1, x * element[ielem].cosinus, z1, x * element[ielem].sinus)
                     if (animiert) {
                         pkt.push(x0, z0, xx2 - x0, zz2 - z0)
                         if (show_dyn_huellkurve) {          // beide Extremlagen dünn gestrichelt
@@ -4041,7 +3765,6 @@ export function drawsystem(svg_id = 'artboard') {
                             hx1 = x0 + ux; hz1 = z0 + uz; hx2 = x0 - ux; hz2 = z0 - uz
                         }
                     } else if (i > 0) {
-                        //console.log("line", xx1, zz1, xx2, zz2)
                         let line = two.makeLine(xx1, zz1, xx2, zz2);
                         line.linewidth = 5;
                     }
@@ -4093,19 +3816,11 @@ export function drawsystem(svg_id = 'artboard') {
 
             scalefactor *= scaleFactor_panel
 
-            //console.log("scalefaktor", scalefactor, slmax, maxValue_u0[ikomb - 1].u0)
-            //console.log("draw_schiefstellung", ikomb)
-
             for (let ielem = 0; ielem < nelem; ielem++) {
 
                 if (!stab[ielem].isActive) continue
 
                 maxU = 0.0
-
-                // x1 = Math.round(tr.xPix(element[ielem].x1));
-                // z1 = Math.round(tr.zPix(element[ielem].z1));
-                // x2 = Math.round(tr.xPix(element[ielem].x2));
-                // z2 = Math.round(tr.zPix(element[ielem].z2));
 
                 let aL = stab[ielem].aL
                 let aR = stab[ielem].aR
@@ -4116,8 +3831,6 @@ export function drawsystem(svg_id = 'artboard') {
 
                 let xs1 = stab[ielem].x1 + co * aL;
                 let zs1 = stab[ielem].z1 + si * aL;
-                // let xs2 = stab[ielem].x2 - co * aR;
-                // let zs2 = stab[ielem].z2 - si * aR;
 
                 element[ielem].get_edispL_schiefstellung(edispL, ikomb - 1)
 
@@ -4129,7 +3842,6 @@ export function drawsystem(svg_id = 'artboard') {
                 x = 0.0; xx2 = 0.0; zz2 = 0.0
                 for (let i = 0; i <= nelTeilungen; i++) {
                     if (System === 0) {
-                        //console.log("DRAW KNICKFIGUR", (+ielem + 1), stab[ielem].elTyp)
                         if (biegestab(stab[ielem].elTyp)) {
                             Nu[0] = (1.0 - x / sl);
                             Nu[1] = x / sl
@@ -4145,8 +3857,6 @@ export function drawsystem(svg_id = 'artboard') {
                             u = Nu[0] * edispL[0] + Nu[1] * edispL[2]
                             w = Nu[0] * edispL[1] + Nu[1] * edispL[3]
 
-                            // u = Nu[0] * edispL[0] + Nu[1] * edispL[2]
-                            // w = Nu[0] * edispL[1] + Nu[1] * edispL[3]
                         }
                     } else {
                         Nu[0] = (1.0 - x / sl);
@@ -4163,9 +3873,7 @@ export function drawsystem(svg_id = 'artboard') {
                     xx2 = xs1 + x * element[ielem].cosinus + uG * scalefactor
                     zz2 = zs1 + x * element[ielem].sinus + wG * scalefactor
                     xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
-                    //console.log("x+x", x1, x * element[ielem].cosinus, z1, x * element[ielem].sinus)
                     if (i > 0) {
-                        //console.log("line", xx1, zz1, xx2, zz2)
                         let line = two.makeLine(xx1, zz1, xx2, zz2);
                         line.linewidth = 5;
                     }
@@ -4260,12 +3968,10 @@ export function drawsystem(svg_id = 'artboard') {
                         if (show_momentenlinien) scalefactor = 0.05 * slmax / maxValue_lf[lf_index].My;
                         else if (show_querkraftlinien) scalefactor = 0.05 * slmax / maxValue_lf[lf_index].Vz;
                         else if (show_normalkraftlinien) scalefactor = 0.05 * slmax / maxValue_lf[lf_index].N;
-                        //console.log("MAX VALUES, Lastfall=", iLastfall, maxValue_lf[lf_index].My)
                     } else if (iLastfall <= nlastfaelle + nkombinationen) {
                         lf_index = iLastfall - 1
                         let ikomb = iLastfall - 1 - nlastfaelle
                         scalefactor = 0.05 * slmax / max_S_kombi[index_sg][ikomb]
-                        //console.log("MAX VALUES KOMBINATION ", iLastfall, max_S_kombi[index_sg][ikomb])
 
                     } else {
                         nLoop = nkombinationen
@@ -4279,7 +3985,6 @@ export function drawsystem(svg_id = 'artboard') {
                         if (show_momentenlinien) scalefactor = 0.05 * slmax / maxValue_komb[lf_index].My;
                         else if (show_querkraftlinien) scalefactor = 0.05 * slmax / maxValue_komb[lf_index].Vz;
                         else if (show_normalkraftlinien) scalefactor = 0.05 * slmax / maxValue_komb[lf_index].N;
-                        //console.log("MAX VALUES, maxValue_komb.Vz.My", iLastfall, maxValue_komb[lf_index].Vz, maxValue_komb[lf_index].My)
                     } else {
                         nLoop = nkombinationen
                         lf_index = 0
@@ -4329,7 +4034,6 @@ export function drawsystem(svg_id = 'artboard') {
                 }
 
                 scalefactor *= scaleFactor_panel
-                //console.log("SCALEFACTOR", 1. / scalefactor)
                 if (huelle) scalefactor = huelle_sf > 0.0 ? huelle_sf : Infinity
 
                 for (let ielem = 0; ielem < nelem && (!huelle || show_alle_flaechen); ielem++) {
@@ -4383,7 +4087,6 @@ export function drawsystem(svg_id = 'artboard') {
                         nelTeilungen = zeilen.length
                         xs = zeilen.map(z => z.x)
                         sg = zeilen.map(z => z[g_sg])
-                        //console.log("GRAFIK  Mx,Vx or N", nelTeilungen, sg)
 
 
                         const w_starr = (loop === 0) ? sg_starr : bau_sg_starr(ielem, lf_index + loop, show_momentenlinien ? 0 : (show_querkraftlinien ? 1 : 2), bau_a)
@@ -4434,7 +4137,6 @@ export function drawsystem(svg_id = 'artboard') {
                             index_werte++
                         }
 
-                        //let group = two.makeGroup();
                         let vertices = [];
                         vertices.push(new Two.Anchor(x1, z1));
 
@@ -4499,7 +4201,6 @@ export function drawsystem(svg_id = 'artboard') {
                                 let xx0 = tr.xPix(xs1 + (xL + dx0) * element[ielem].cosinus)
                                 let zz0 = tr.zPix(zs1 + (xL + dx0) * element[ielem].sinus)
                                 vertices.push(new Two.Anchor(xx1, zz1));
-                                //console.log("dx0=", dx0, xx0, zz0)
                                 vertices.push(new Two.Anchor(xx0, zz0));
 
                                 let flaeche = two.makePath(vertices);
@@ -4600,14 +4301,12 @@ export function drawsystem(svg_id = 'artboard') {
                         if (!(!foundNeg && !foundPos && Math.abs(valueLeftPos - valueRightPos) < 0.0001)) {
                             if (nLoop > 1 && foundPos && (Math.abs(maxValuePos) > 0.00001) && (maxValuePos > valueRightPos)) {
                                 const str = myFormat(Math.abs(maxValuePos * faktor_einheit_kraft), 1, 2) + unit
-                                //if (maxValuePos > 0.0) zp = 14; else zp = 0.0;
                                 const txt = two.makeText(str, x_max, z_max + zp, style_txt)
                                 txt.alignment = 'left'
                                 txt.baseline = 'top'
                             }
                             if (nLoop > 1 && foundNeg && (Math.abs(maxValueNeg) > 0.00001) && (maxValueNeg < valueRightNeg)) {
                                 const str = myFormat(Math.abs(maxValueNeg * faktor_einheit_kraft), 1, 2) + unit
-                                //if (maxValuePos > 0.0) zp = 14; else zp = 0.0;
                                 const txt = two.makeText(str, x_min, z_min + zp, style_txt)
                                 txt.alignment = 'left'
                                 txt.baseline = 'top'
@@ -4615,14 +4314,12 @@ export function drawsystem(svg_id = 'artboard') {
 
                             if (Math.abs(valueLeftPos) > 0.00001) {
                                 const str = myFormat(Math.abs(valueLeftPos * faktor_einheit_kraft), 1, 2) + unit
-                                //if (maxValuePos > 0.0) zp = 14; else zp = 0.0;
                                 const txt = two.makeText(str, x0_max, z0_max + zp, style_txt)
                                 txt.alignment = 'left'
                                 txt.baseline = 'top'
                             }
                             if (Math.abs(valueRightPos) > 0.00001) {
                                 const str = myFormat(Math.abs(valueRightPos * faktor_einheit_kraft), 1, 2) + unit
-                                //if (maxValuePos > 0.0) zp = 14; else zp = 0.0;
                                 const txt = two.makeText(str, xn_max, zn_max + zp, style_txt)
                                 txt.alignment = 'left'
                                 txt.baseline = 'top'
@@ -4630,14 +4327,12 @@ export function drawsystem(svg_id = 'artboard') {
 
                             if (Math.abs(valueLeftNeg) > 0.00001) {
                                 const str = myFormat(Math.abs(valueLeftNeg * faktor_einheit_kraft), 1, 2) + unit
-                                //if (maxValuePos > 0.0) zp = 14; else zp = 0.0;
                                 const txt = two.makeText(str, x0_min, z0_min + zp, style_txt)
                                 txt.alignment = 'left'
                                 txt.baseline = 'top'
                             }
                             if (Math.abs(valueRightNeg) > 0.00001) {
                                 const str = myFormat(Math.abs(valueRightNeg * faktor_einheit_kraft), 1, 2) + unit
-                                //if (maxValuePos > 0.0) zp = 14; else zp = 0.0;
                                 const txt = two.makeText(str, xn_min, zn_min + zp, style_txt)
                                 txt.alignment = 'left'
                                 txt.baseline = 'top'
@@ -4696,7 +4391,6 @@ export function drawsystem(svg_id = 'artboard') {
                 let tmpZ1 = tr.zPix(stab[ielem].z1 + dz) + stab[ielem].cosinus * abstand
                 let tmpX2 = tr.xPix(stab[ielem].x2 - dx) - stab[ielem].sinus * abstand
                 let tmpZ2 = tr.zPix(stab[ielem].z2 - dz) + stab[ielem].cosinus * abstand
-                //console.log("tmp", tmpX1, tmpZ1, tmpX2, tmpZ2)
 
                 let line1 = two.makeLine(tmpX1, tmpZ1, tmpX2, tmpZ2);
                 line1.linewidth = 2 / devicePixelRatio;
@@ -4740,9 +4434,6 @@ export function drawsystem(svg_id = 'artboard') {
                     flaeche.fill = '#dddddd';
                     flaeche.opacity = opacity;
                 } else {
-                    //console.log("element",ielem,element)
-                    //console.log("x..", element[ielem].x1, element[ielem].z1, element[ielem].x2, element[ielem].z2)
-                    //console.log("elem", ielem, x1, z1, x2, z2)
 
                     let line = two.makeLine(x1, z1, x2, z2);
                     if (onlyLabels) line.linewidth = 8 / devicePixelRatio;
@@ -4760,7 +4451,6 @@ export function drawsystem(svg_id = 'artboard') {
                     let tmpZ1 = tr.zPix(element[ielem].z1 + dz) + element[ielem].cosinus * abstand
                     let tmpX2 = tr.xPix(element[ielem].x2 - dx) - element[ielem].sinus * abstand
                     let tmpZ2 = tr.zPix(element[ielem].z2 - dz) + element[ielem].cosinus * abstand
-                    //console.log("tmp", tmpX1, tmpZ1, tmpX2, tmpZ2)
 
                     let line1 = two.makeLine(tmpX1, tmpZ1, tmpX2, tmpZ2);
                     line1.linewidth = 1 / devicePixelRatio;
@@ -4782,8 +4472,6 @@ export function drawsystem(svg_id = 'artboard') {
                 let str = el_name(ielem)
                 const txt = two.makeText(str, xm, zm, style_txt)
                 txt.fill = '#000000'
-                //txt.alignment = 'left'
-                //txt.baseline = 'top'
 
                 xm = (x1 + x2) / 2. + (stab[ielem].sinus * 11 + stab[ielem].cosinus * 17) // devicePixelRatio
                 zm = (z1 + z2) / 2. - (stab[ielem].cosinus * 11 - stab[ielem].sinus * 17) // devicePixelRatio
@@ -4835,8 +4523,6 @@ export function drawsystem(svg_id = 'artboard') {
 
             let dx = x_max - x_min
             let dz = z_max - z_min
-            //console.log("min max", x_min, x_max, z_min, z_max, dx, dz)
-            //console.log("LINKS", tr.xPix(x_min + dx * 0.1), tr.zPix(z_min + dz * 0.1), tr.xPix(x_min + dx * 0.1), tr.zPix(z_max - dz * 0.1))
 
             // linke Linie
             let rand = tr.World0(20 / devicePixelRatio)
@@ -4852,7 +4538,6 @@ export function drawsystem(svg_id = 'artboard') {
             txt.baseline = 'middle'
             txt.alignment = 'left'
 
-            //console.log('MYFORMAT',myFormat(zmin, 1, 2),myFormat(zmax, 1, 2))
             if (myFormat(zmin, 1, 2) !== myFormat(0.0, 1, 2)) {
                 line2 = two.makeLine(tr.xPix(x_min), tr.zPix(zmin), tr.xPix(x_min + rand), tr.zPix(zmin));
                 line2.linewidth = 1;
@@ -4902,7 +4587,6 @@ export function drawsystem(svg_id = 'artboard') {
 
             {
                 let xmean = (xminw + xmaxw) / 2
-                //xmean = Number(xmean.toFixed(1))
                 let line5 = two.makeLine(tr.xPix(xmean), tr.zPix(z_max), tr.xPix(xmean), tr.zPix(z_max - rand));
                 line5.linewidth = 1;
                 txt1 = two.makeText(myFormat(xmean, 1, 2), tr.xPix(xmean), tr.zPix(z_max - rand) - 4 / devicePixelRatio, style_txt)
@@ -4913,7 +4597,6 @@ export function drawsystem(svg_id = 'artboard') {
 
             {
                 let zmean = (zminw + zmaxw) / 2
-                //zmean = Number(zmean.toFixed(1))
                 let line2 = two.makeLine(tr.xPix(x_min), tr.zPix(zmean), tr.xPix(x_min + rand), tr.zPix(zmean));
                 line2.linewidth = 1;
                 txt = two.makeText(myFormat(zmean, 1, 2), tr.xPix(x_min + rand) + 4 / devicePixelRatio, tr.zPix(zmean), style_txt)
@@ -4939,7 +4622,6 @@ export function drawsystem(svg_id = 'artboard') {
     mit_versatz(zv_versatz, () => draw_lager(two, onlyLabels));
 
     if (show_systemlinien || !show_selection) {
-        //if (flag_eingabe != 0 || nur_eingabe_ueberpruefen)
         draw_gelenke(two);
         draw_FW_gelenke(two);
     }
@@ -5000,7 +4682,6 @@ export function drawsystem(svg_id = 'artboard') {
                 ielem++;
                 if (!stab[ielem].isActive) continue
                 if (element[ielem].kx_is_plastic || element[ielem].kz_is_plastic || element[ielem].kphi_is_plastic) {
-                    //console.log('Koppelfeder ' + (+i + 1) + ' ist plastiziert')
                     let x1 = tr.xPix(stab[ielem].x1)
                     let z1 = tr.zPix(stab[ielem].z1)
                     let kreis = two.makeCircle(x1, z1, radius, 10)
@@ -5010,8 +4691,6 @@ export function drawsystem(svg_id = 'artboard') {
             }
         }
     }
-
-    //console.log("++++ show_lasten_temp", show_lasten_temp)
 
     if (zv_sichtbar && show_lagerkraefte && !(show_labels && onlyLabels)) {
         const z = zv_erg!, i = zv_zeit.i
@@ -5031,29 +4710,6 @@ export function drawsystem(svg_id = 'artboard') {
         }
     }
 
-    // if (draw_wert.found) {      // Beschriftung Verformungen, Zustandslinien über MouseMove
-
-    //     let rect = two.makeRectangle(draw_wert.x + 60 + 4, draw_wert.y - 7, 120, 20)
-    //     rect.fill = 'white'
-    //     rect.stroke = 'white'
-    //     rect.linewidth = 1
-    //     //rect.opacity = 0.1
-    //     let txt = two.makeText(draw_wert.wert, draw_wert.x + 5, draw_wert.y - 5, style_txt_werte)
-    //     txt.alignment = 'left'
-    //     txt.baseline = 'middle'
-    //     let box = txt.getBoundingClientRect()
-    //     // console.log('getBoundingClientRect', box.width, box.height)
-    //     rect.width = box.width
-    //     // rect.x = 500
-    //     rect.position.x = draw_wert.x + 4 + box.width / 2
-    //     let radius = 4 / devicePixelRatio
-    //     let kreis = two.makeCircle(draw_wert.x, draw_wert.y, radius, 10)
-    //     kreis.fill = '#ff0000';
-    //     draw_wert.found = false
-    // }
-
-    //console.log("vor update")
-
     // Don’t forget to tell two to draw everything to the screen
 
     two.update();
@@ -5061,25 +4717,10 @@ export function drawsystem(svg_id = 'artboard') {
         if (show_dyn_animate_eigenformen && anim_linien.length > 0) { anim_starten(); tempo_box_platzieren() }
         else anim_stoppen()
     }
-    // if (svg_id === 'artboard') {
-    //     if (needMouseMoveForInfo) {
-    //         domElement.addEventListener('mousemove', mousemove, false);
-    //         mouseMoveIsActive = true
-    //     }
-    // }
 
-    //el = document.querySelector('.footer'); //.getElementById("container")
-    //console.log("nach update container footer boundingRect", el?.getBoundingClientRect())
-
-    // domElement = two.renderer.domElement;
     // //svgElement = two.render
     // //console.log("domElement", domElement)
     // //domElement.addEventListener('mousedown', mousedown, false);
-
-    // domElement.addEventListener('wheel', wheel, { passive: false });
-    // //window.addEventListener('wheel', wheel, { passive: false });
-    // domElement.addEventListener('mousedown', mousedown, false);
-    // domElement.addEventListener('mouseup', mouseup, false);
 
     // // domElement.addEventListener('pointerdown', touchdownHandler, false);
     // // domElement.addEventListener('pointerup', touchupHandler, false);
@@ -5088,10 +4729,6 @@ export function drawsystem(svg_id = 'artboard') {
     // // domElement.addEventListener('pointerleave', touchupHandler, false);
     // // domElement.addEventListener('pointermove', touchmoveHandler, false);
 
-
-    // domElement.addEventListener('touchstart', touchstart, { passive: false });
-    // domElement.addEventListener('touchmove', touchmove, { passive: false });
-    // domElement.addEventListener('touchend', touchend, { passive: false });
 
 
 }
@@ -5948,14 +5585,12 @@ function draw_elementlasten(two: Two) {
 
     if (THIIO_flag === 0 && matprop_flag === 0) {     // lineare Rechnung: Lastfälle, dann Kombinationen
         if (iLastfall <= nlastfaelle) {
-            //lf_index = iLastfall - 1
             nLoop = 1
             fact[0] = 1.0
             lf_show[0] = draw_lastfall - 1
             scalefactor = slmax / 20 / maxValue_eload[draw_lastfall - 1]
 
         } else if (iLastfall <= nlastfaelle + nkombinationen) {
-            //lf_index = iLastfall - 1
             let ikomb = iLastfall - 1 - nlastfaelle
             console.log("Kombination THIO, ikomb: ", ikomb, maxValue_eload_komb[ikomb])
             scalefactor = slmax / 20 / maxValue_eload_komb[ikomb]
@@ -5976,7 +5611,6 @@ function draw_elementlasten(two: Two) {
     else if (THIIO_flag === 1 || matprop_flag > 0) {   // Th. II. O. oder nichtlinear: nur Kombinationen
 
         if (iLastfall <= nkombinationen) {
-            //lf_index = iLastfall - 1
             let ikomb = iLastfall - 1
             scalefactor = slmax / 20 / maxValue_eload_komb[ikomb]
             nLoop = 0
@@ -5994,13 +5628,7 @@ function draw_elementlasten(two: Two) {
         }
     }
 
-    // for (let i = 0; i < nLoop; i++) {
-    //     console.log("°°°°°°° lf_show,fact", i, lf_show[i], fact[i])
-    // }
 
-
-
-    //console.log("++++ in draw_elementlasten", slmax, draw_lastfall)
 
 
     for (let ielem = 0; ielem < nelem; ielem++) {
@@ -6016,8 +5644,6 @@ function draw_elementlasten(two: Two) {
         aL = stab[ielem].aL
         aR = stab[ielem].aR
 
-        //console.log("aL,aR", aL, aR)
-
         si = stab[ielem].sinus
         co = stab[ielem].cosinus
 
@@ -6027,11 +5653,8 @@ function draw_elementlasten(two: Two) {
         z2 = stab[ielem].z2 - si * aR;
 
         for (let iLoop = 0; iLoop < nLoop; iLoop++) {
-            //console.log("iLoop: ", iLoop)
 
             for (let ieload = 0; ieload < neloads; ieload++) {
-                //console.log("ieload:", ieload)
-                //console.log("ielem,draw_lastfall", ielem, eload[ieload].element, draw_lastfall, eload[ieload].lf - 1, lf_show[iLoop])
 
                 if ((eload[ieload].element === ielem) && (eload[ieload].lf - 1 === lf_show[iLoop])) {
 
@@ -6096,7 +5719,6 @@ function draw_elementlasten(two: Two) {
                     }
 
                     else if (eload[ieload].art === 1) {      // Streckenlast z-Richtung
-                        //console.log('Streckenlast in z-Richtung', eload[ieload].pL, eload[ieload].pL, scalefactor, fact[iLoop])
 
                         pL = eload[ieload].pL * scalefactor * fact[iLoop]
                         pR = eload[ieload].pR * scalefactor * fact[iLoop]
@@ -6201,7 +5823,6 @@ function draw_elementlasten(two: Two) {
                             let txt = two.makeText(str, xpix, zpix, style_txt_knotenlast)
                             txt.alignment = 'center'
                             txt.baseline = 'middle'
-                            //txt.rotation = stab[ielem].alpha
                         } else {
                             xpix = xtr[3] + 5
                             zpix = ztr[3] - 5
@@ -6329,7 +5950,6 @@ function draw_elementlasten(two: Two) {
                             let txt = two.makeText(str, xpix, zpix, style_txt_knotenlast)
                             txt.alignment = 'center'
                             txt.baseline = 'middle'
-                            //txt.rotation = stab[ielem].alpha
                         } else {
                             xpix = xtr[3] + 5
                             zpix = ztr[3] - 5
@@ -6385,7 +6005,6 @@ function draw_elementlasten(two: Two) {
                         if (eload[ieload].art === 5) str = "Tu= " + eload[ieload].Tu * fact[iLoop] + "°/To= " + eload[ieload].To * fact[iLoop] + "°";
                         else if (eload[ieload].art === 9) str = "σv= " + eload[ieload].sigmaV * fact[iLoop] / 1000 + " N/mm²";
                         else str = "Δs= " + eload[ieload].delta_s * fact[iLoop] * 1000 + " mm";
-                        //str = myFormat(Math.abs(eload[ieload].pR), 1, 2)
                         let txt = two.makeText(str, xpix, zpix, style_txt_knotenlast)
                         txt.alignment = 'center'
                         txt.baseline = 'middle'
@@ -6461,13 +6080,6 @@ function draw_knotenkraefte(two: Two) {
     let fact = Array(nlastfaelle)
     let lf_show = Array(nlastfaelle)
 
-    //console.log("in draw_knotenkraefte, draw_lastfall", draw_lastfall, nloads)
-    // const out = document.getElementById('output') as HTMLTextAreaElement;
-    // if (out) {
-    //     out.value += "plength= " + plength + "\n";
-    //     out.scrollTop = element.scrollHeight; // focus on bottom
-    // }
-
     plength = tr.World0(2 * plength / devicePixelRatio)
     delta = tr.World0(delta / devicePixelRatio)
 
@@ -6475,22 +6087,17 @@ function draw_knotenkraefte(two: Two) {
 
     if (THIIO_flag === 0 && matprop_flag === 0) {
         if (iLastfall <= nlastfaelle) {
-            //lf_index = iLastfall - 1
             nLoop = 1
             fact[0] = 1.0
             lf_show[0] = draw_lastfall - 1
-            //scalefactor = slmax / 20 / maxValue_eload[draw_lastfall - 1]
 
         } else if (iLastfall <= nlastfaelle + nkombinationen) {
-            //lf_index = iLastfall - 1
             let ikomb = iLastfall - 1 - nlastfaelle
             console.log("Kombination THIO, ikomb: ", ikomb, maxValue_eload_komb[ikomb])
-            //scalefactor = slmax / 20 / maxValue_eload_komb[ikomb]
             nLoop = 0
 
             for (let i = 0; i < nlastfaelle; i++) {
                 if (kombiTabelle[ikomb][i] !== 0.0) {
-                    //console.log("kombitabelle", i, ikomb, kombiTabelle[ikomb][i])
                     fact[nLoop] = kombiTabelle[ikomb][i];
                     lf_show[nLoop] = i
                     nLoop++;
@@ -6503,9 +6110,7 @@ function draw_knotenkraefte(two: Two) {
     else if (THIIO_flag === 1 || matprop_flag > 0) {
 
         if (iLastfall <= nkombinationen) {
-            //lf_index = iLastfall - 1
             let ikomb = iLastfall - 1
-            //scalefactor = slmax / 20 / maxValue_eload_komb[ikomb]
             nLoop = 0
 
             for (let i = 0; i < nlastfaelle; i++) {
@@ -6521,12 +6126,7 @@ function draw_knotenkraefte(two: Two) {
         }
     }
 
-    // for (let i = 0; i < nLoop; i++) {
-    //     console.log("°°°°°°° lf_show,fact", i, lf_show[i], fact[i])
-    // }
-
     for (let iLoop = 0; iLoop < nLoop; iLoop++) {
-        //console.log("iLoop: ", iLoop)
 
         for (let i = 0; i < nloads; i++) {
             let inode = load[i].node
@@ -6538,9 +6138,7 @@ function draw_knotenkraefte(two: Two) {
             let si = Math.sin(phi)
             let co = Math.cos(phi)
 
-            //console.log("load[i]", i, load)
             if (load[i].Px_org != 0.0 && load[i].lf - 1 === lf_show[iLoop]) {
-                //console.log("Knotenlast zu zeichnen am Knoten ", +inode + 1)
 
                 x0 = x + co * delta
                 z0 = z - si * delta
@@ -6568,7 +6166,6 @@ function draw_knotenkraefte(two: Two) {
 
             }
             if (load[i].Pz_org != 0.0 && load[i].lf - 1 === lf_show[iLoop]) {
-                //console.log("Knotenlast zu zeichnen am Knoten ", +inode + 1)
 
                 x0 = x - si * (delta + plength)
                 z0 = z - co * (delta + plength)
@@ -6584,8 +6181,6 @@ function draw_knotenkraefte(two: Two) {
                     //draw_arrow(two, tr, x, z - delta, x, z - delta - plength, style_pfeil_knotenlast)
                 }
 
-                // xpix = tr.xPix(x) + 5
-                // zpix = tr.zPix(z - delta - plength) + 5
                 xpix = tr.xPix((x0 + x1) / 2) - txt_abstand * co
                 zpix = tr.zPix((z0 + z1) / 2) + txt_abstand * si
 
@@ -6600,7 +6195,6 @@ function draw_knotenkraefte(two: Two) {
                 wert = load[i].p[2] * fact[iLoop]
                 let vorzeichen = Math.sign(wert)
                 let radius = style_pfeil_moment.radius;
-                //console.log("Moment ", +inode + 1, wert)
                 if (wert > 0.0) {
                     draw_moment_arrow(two, x, z, 1.0, slmax / 50, style_pfeil_moment)
                 } else {
@@ -6609,11 +6203,9 @@ function draw_knotenkraefte(two: Two) {
 
                 xpix = tr.xPix(x) - 10 / devicePixelRatio
                 zpix = tr.zPix(z) + vorzeichen * (radius + 15) / devicePixelRatio
-                //zpix = tr.zPix(z + vorzeichen * slmax / 50) + 15 * vorzeichen / devicePixelRatio
                 const str = myFormat(Math.abs(wert * faktor_einheit_kraft), 1, 2) + unit_moment_grafik
                 const txt = two.makeText(str, xpix, zpix, style_txt_knotenlast)
                 txt.alignment = 'right'
-                //txt.baseline = 'bottom'
             }
 
         }
@@ -6633,8 +6225,6 @@ function draw_knotenverformungen(two: Two) {
     let fact = Array(nlastfaelle)
     let lf_show = Array(nlastfaelle)
 
-    //console.log("in draw_knotenverformungen, draw_lastfall, nNodeDisps", draw_lastfall, nNodeDisps)
-
 
     plength = tr.World0(2 * plength / devicePixelRatio)
     delta = tr.World0(delta / devicePixelRatio)
@@ -6643,22 +6233,17 @@ function draw_knotenverformungen(two: Two) {
 
     if (THIIO_flag === 0 && matprop_flag === 0) {     // lineare Rechnung: Lastfälle, dann Kombinationen
         if (iLastfall <= nlastfaelle) {
-            //lf_index = iLastfall - 1
             nLoop = 1
             fact[0] = 1.0
             lf_show[0] = draw_lastfall - 1
-            //scalefactor = slmax / 20 / maxValue_eload[draw_lastfall - 1]
 
         } else if (iLastfall <= nlastfaelle + nkombinationen) {
-            //lf_index = iLastfall - 1
             let ikomb = iLastfall - 1 - nlastfaelle
             console.log("Kombination THIO, ikomb: ", ikomb, maxValue_eload_komb[ikomb])
-            //scalefactor = slmax / 20 / maxValue_eload_komb[ikomb]
             nLoop = 0
 
             for (let i = 0; i < nlastfaelle; i++) {
                 if (kombiTabelle[ikomb][i] !== 0.0) {
-                    //console.log("kombitabelle", i, ikomb, kombiTabelle[ikomb][i])
                     fact[nLoop] = kombiTabelle[ikomb][i];
                     lf_show[nLoop] = i
                     nLoop++;
@@ -6671,9 +6256,7 @@ function draw_knotenverformungen(two: Two) {
     else if (THIIO_flag === 1 || matprop_flag > 0) {   // Th. II. O. oder nichtlinear: nur Kombinationen
 
         if (iLastfall <= nkombinationen) {
-            //lf_index = iLastfall - 1
             let ikomb = iLastfall - 1
-            //scalefactor = slmax / 20 / maxValue_eload_komb[ikomb]
             nLoop = 0
 
             for (let i = 0; i < nlastfaelle; i++) {
@@ -6689,20 +6272,13 @@ function draw_knotenverformungen(two: Two) {
         }
     }
 
-    // for (let i = 0; i < nLoop; i++) {
-    //     console.log("°°°°°°° lf_show,fact", i, lf_show[i], fact[i])
-    // }
-
     for (let iLoop = 0; iLoop < nLoop; iLoop++) {
-        //console.log("iLoop: ", iLoop)
 
         for (let i = 0; i < nNodeDisps; i++) {
             let inode = nodeDisp0[i].node
             let x = node[inode].x;
             let z = node[inode].z;
-            //console.log("nodeDisp0[i]", i, nodeDisp0)
             if (nodeDisp0[i].dispL[0] && nodeDisp0[i].lf - 1 === lf_show[iLoop]) {
-                //console.log("Knotenverformung zu zeichnen am Knoten ", +inode + 1)
 
                 wert = nodeDisp0[i].dispx0 * fact[iLoop]
                 if (wert > 0.0) {
@@ -6718,7 +6294,6 @@ function draw_knotenverformungen(two: Two) {
                 txt.baseline = 'top'
             }
             if (nodeDisp0[i].dispL[1] && nodeDisp0[i].lf - 1 === lf_show[iLoop]) {
-                //console.log("Knotenlast zu zeichnen am Knoten ", +inode + 1)
 
                 wert = nodeDisp0[i].dispz0 * fact[iLoop]
                 if (wert > 0.0) {
@@ -6738,7 +6313,6 @@ function draw_knotenverformungen(two: Two) {
 
                 wert = nodeDisp0[i].phi0 * fact[iLoop]
                 let vorzeichen = Math.sign(wert)
-                //console.log("phi0 ", +inode + 1, wert)
                 if (wert > 0.0) {
                     draw_moment_arrow(two, x, z, 1.0, slmax / 50, style_pfeil_moment)
                 } else {
@@ -6750,7 +6324,6 @@ function draw_knotenverformungen(two: Two) {
                 const str = myFormat(Math.abs(wert), 1, 2) + 'mrad'
                 const txt = two.makeText(str, xpix, zpix, style_txt_knotenlast)
                 txt.alignment = 'right'
-                //txt.baseline = 'bottom'
             }
 
         }
@@ -6761,7 +6334,6 @@ function draw_lagerkraefte(two: Two, wert_zv: ((k: number, j: number) => number)
     //----------------------------------------------------------------------------------------------------
     // wert_zv: Lagerkraft zum gewählten Zeitpunkt des Zeitverlaufs (Dynamik) statt Lastfall/Kombination
 
-    //console.log("draw_lastfall,nlastfaelle,nkombinationen", draw_lastfall, nlastfaelle, nkombinationen)
     // alle Kombinationen bzw. Umhüllende: Pfeil in positiver Richtung, Text „max = … (K1) / min = … (K2)“
     let text_huelle: ((i: number, j: number) => string) | null = null
     if (!wert_zv) {
@@ -6895,7 +6467,6 @@ function draw_lagerkraefte(two: Two, wert_zv: ((k: number, j: number) => number)
                 const str = text_huelle ? text_huelle(i, 2) : myFormat(Math.abs(wert * faktor_einheit_kraft), 1, 2) + unit_moment_grafik
                 const txt = two.makeText(str, xpix, zpix, style_txt_lager)
                 txt.alignment = 'right'
-                //txt.baseline = 'top'
             }
         }
     }
@@ -6995,7 +6566,6 @@ function draw_lager(two: Two, onlyLabels: boolean) {
             }
             else if ((node[i].L_org[0] === 1) && (node[i].L_org[1] === 1) && (node[i].L_org[2] === -1 || node[i].L_org[2] !== 1)) { // zweiwertiges Lager
                 let group = two.makeGroup();
-                //console.log("in zweiwertiges Lager")
                 var vertices = [];
                 vertices.push(new Two.Anchor(0, 0));
                 vertices.push(new Two.Anchor(-12, 20));
@@ -7018,7 +6588,6 @@ function draw_lager(two: Two, onlyLabels: boolean) {
             }
             else if ((node[i].L[0] >= 0 || node[i].L_org[0] === -1) && (node[i].L_org[1] === 1) && (node[i].L_org[2] !== 1 || node[i].L_org[2] === -1)) { // einwertiges horizontal verschieblisches Lager
                 let group = two.makeGroup();
-                //console.log("in einwertiges horizontal verschieblisches Lager")
                 var vertices = [];
                 vertices.push(new Two.Anchor(0, 0));
                 vertices.push(new Two.Anchor(-12, 20));
@@ -7041,7 +6610,6 @@ function draw_lager(two: Two, onlyLabels: boolean) {
             }
             else if ((node[i].L_org[0] === 1) && (node[i].L[1] >= 0 || node[i].L_org[1] === -1) && (node[i].L_org[2] !== 1 || node[i].L_org[2] === -1)) { // einwertiges vertikal verschieblisches Lager
                 let group = two.makeGroup();
-                //console.log("in einwertiges vertikales verschieblisches Lager")
                 var vertices = [];
                 vertices.push(new Two.Anchor(0, 0));
                 vertices.push(new Two.Anchor(-12, 20));
@@ -7068,8 +6636,6 @@ function draw_lager(two: Two, onlyLabels: boolean) {
             let group = two.makeGroup();
 
             if ((node[i].L[0] === -1) && (node[i].L[1] === -1)) { // zweiwertiges Lager
-                //let group = two.makeGroup();
-                //console.log("in zweiwertiges Lager")
                 var vertices = [];
                 vertices.push(new Two.Anchor(0, 0));
                 vertices.push(new Two.Anchor(-12, 20));
@@ -7084,14 +6650,9 @@ function draw_lager(two: Two, onlyLabels: boolean) {
 
                 group.add(line)
 
-                //group.scale = 1.0 / devicePixelRatio
-                //group.rotation = phi
-                //group.translation.set(x1, z1)
-
             }
             else if ((node[i].L[0] >= 0) && (node[i].L[1] === -1)) { // einwertiges horizontal verschieblisches Lager
 
-                //console.log("in einwertiges horizontal verschieblisches Lager")
                 var vertices = [];
                 vertices.push(new Two.Anchor(0, 0));
                 vertices.push(new Two.Anchor(-12, 20));
@@ -7106,14 +6667,8 @@ function draw_lager(two: Two, onlyLabels: boolean) {
 
                 group.add(line)
 
-                //group.scale = 1.0 / devicePixelRatio
-                //group.rotation = phi
-                //group.translation.set(x1, z1)
-
             }
             else if ((node[i].L[0] === -1) && (node[i].L[1] >= 0)) { // einwertiges vertikal verschieblisches Lager
-                //let group = two.makeGroup();
-                //console.log("in einwertiges vertikales Lager")
                 var vertices = [];
                 vertices.push(new Two.Anchor(0, 0));
                 vertices.push(new Two.Anchor(20, -12));
@@ -7127,10 +6682,6 @@ function draw_lager(two: Two, onlyLabels: boolean) {
                 line.linewidth = 2;
 
                 group.add(line)
-
-                //group.scale = 1.0 / devicePixelRatio
-                //group.rotation = -1.5708 + phi
-                //group.translation.set(x1, z1)
 
             }
 
@@ -7235,7 +6786,6 @@ function draw_gelenke(two: Two) {
                 dx = co * dist
                 dz = si * dist
 
-                //aa = 16 / devicePixelRatio
                 xp1 = x1 + aa * si + dx
                 zp1 = z1 - aa * co + dz
                 xp2 = x1 - aa * si + dx
@@ -7249,7 +6799,6 @@ function draw_gelenke(two: Two) {
                 dx = co * dist
                 dz = si * dist
 
-                //aa = 16 / devicePixelRatio
                 xp1 = x1 + aa * si + dx
                 zp1 = z1 - aa * co + dz
                 xp2 = x1 - aa * si + dx
@@ -7336,10 +6885,6 @@ function draw_gelenke(two: Two) {
                 line4.stroke = '#000000';    //schwarz
 
 
-                //dist = 2 * radius + a
-                // dx = co * dist
-                // dz = si * dist
-
                 aa = 8 / devicePixelRatio
                 xp1 = x1 + aa * si + dx
                 zp1 = z1 - aa * co + dz
@@ -7350,11 +6895,6 @@ function draw_gelenke(two: Two) {
                 line2.stroke = '#000000';
 
 
-                //dist = 2 * radius + a
-                // dx = co * dist
-                // dz = si * dist
-
-                //aa = 16
                 xp1 = x1 - aa * si + dx
                 zp1 = z1 + aa * co + dz
                 xp2 = x1 - aa * si + dx + l_n * co
@@ -7395,10 +6935,6 @@ function draw_gelenke(two: Two) {
                 line4.stroke = '#000000';    //schwarz
 
 
-                //dist = 2 * radius + a
-                // dx = co * dist
-                // dz = si * dist
-
                 aa = 8 / devicePixelRatio
                 xp1 = x2 + aa * si - dx
                 zp1 = z2 - aa * co - dz
@@ -7409,11 +6945,6 @@ function draw_gelenke(two: Two) {
                 line2.stroke = '#000000';
 
 
-                //dist = 2 * radius + a
-                // dx = co * dist
-                // dz = si * dist
-
-                //aa = 16
                 xp1 = x2 - aa * si - dx
                 zp1 = z2 + aa * co - dz
                 xp2 = x2 - aa * si - dx - l_n * co
@@ -7490,7 +7021,6 @@ export function draw_arrow(two: Two, tr: CTrans, x1: number, z1: number, x2: num
     let a = 0.0, calc_a = true
 
     if (styles) {
-        //console.log("styles", styles)
         if (styles.linewidth) linewidth = styles.linewidth
         if (styles.a) {
             a = styles.a / devicePixelRatio;
@@ -7507,25 +7037,14 @@ export function draw_arrow(two: Two, tr: CTrans, x1: number, z1: number, x2: num
     //h = slmax / 100.
     //linewidth = slmax / 400.
 
-    //b = tr.Pix0(b)
-    //h = tr.Pix0(h)
-    //linewidth = tr.Pix0(linewidth)
-    //write('linewidth: ', linewidth)
     linewidth = linewidth / devicePixelRatio
 
     let dx = x2 - x1, dz = z2 - z1
     let alpha = Math.atan2(dz, dx)
 
     let sl = Math.sqrt(dx * dx + dz * dz)
-    //console.log("sl", Math.round(tr.xPix(sl)));
-    //console.log("0.0", Math.round(tr.xPix(0.0)));
 
     if (calc_a) a = Math.round(tr.xPix(sl)) - Math.round(tr.xPix(0.0)) - b;
-    // write('sl : ', sl)
-    // write('tr.Pix0 : ', tr.Pix0(sl))
-    // write('div', Math.round(tr.xPix(sl)) - Math.round(tr.xPix(0.0)))
-    // write('a: ', a)
-    // write('b: ', b)
 
     let x0 = Math.round(tr.xPix(x1));
     let z0 = Math.round(tr.zPix(z1));
@@ -7563,7 +7082,6 @@ export function draw_arrow_alpha(two: Two, tr: CTrans, x1: number, z1: number, a
     let a = 35.0
 
     if (styles) {
-        //console.log("styles", styles)
         if (styles.linewidth) linewidth = styles.linewidth
         if (styles.a) a = styles.a
         if (styles.b) b = styles.b
@@ -7576,8 +7094,6 @@ export function draw_arrow_alpha(two: Two, tr: CTrans, x1: number, z1: number, a
     a = a / devicePixelRatio;
 
     linewidth = linewidth / devicePixelRatio
-
-    //alpha = alpha * Math.PI / 180.0
 
     let x0 = Math.round(tr.xPix(x1));
     let z0 = Math.round(tr.zPix(z1));
@@ -7592,7 +7108,6 @@ export function draw_arrow_alpha(two: Two, tr: CTrans, x1: number, z1: number, a
     }
     line.linewidth = linewidth;
     line.stroke = color;
-    //line.dashes = [4,2]
 
     group.add(line)
 
@@ -7627,7 +7142,6 @@ export function draw_moment_arrow(two: Two, x0: number, z0: number, vorzeichen: 
     let alpha: number, dalpha: number, teilung = 12
 
     if (styles) {
-        //console.log("styles", styles)
         if (styles.linewidth) linewidth = styles.linewidth
         if (styles.radius) radius = styles.radius
         if (styles.b) b = styles.b
@@ -7640,7 +7154,6 @@ export function draw_moment_arrow(two: Two, x0: number, z0: number, vorzeichen: 
     radius /= devicePixelRatio
 
     radius = tr.World0(radius)
-    //console.log('draw_moment_arrow, radius', radius, tr.Pix0(radius))
 
     let group = two.makeGroup();
 
@@ -7661,12 +7174,7 @@ export function draw_moment_arrow(two: Two, x0: number, z0: number, vorzeichen: 
         let curve = new Two.Path(vertices, false, true)
         curve.linewidth = linewidth;
         curve.stroke = color;
-        //curve.fill = '#00ffffff';
-        //curve.opacity = 0;
-        //curve.noFill()
-        //curve.fillOpacity=0.25
         curve.fill = "none"
-        //curve.fill="rgba(0,0,0,0)"
 
 
         group.add(curve)
@@ -7680,7 +7188,6 @@ export function draw_moment_arrow(two: Two, x0: number, z0: number, vorzeichen: 
         dreieck.fill = color;
         dreieck.stroke = color;
         dreieck.linewidth = 1;
-        //    dreieck.translation.set(0.0,0.0) //tr.Pix0(radius))
 
         group.add(dreieck)
         group.rotation = Math.PI / 5
@@ -7730,7 +7237,6 @@ function draw_arrowPix(two: Two, x1: number, z1: number, x2: number, z2: number,
     let a = 0.0, calc_a = true
 
     if (styles) {
-        //console.log("draw_arrowPix, styles", styles)
         if (styles.linewidth) linewidth = styles.linewidth
         if (styles.a) {
             a = styles.a / devicePixelRatio;
@@ -7750,15 +7256,8 @@ function draw_arrowPix(two: Two, x1: number, z1: number, x2: number, z2: number,
     let alpha = Math.atan2(dz, dx)
 
     let sl = Math.sqrt(dx * dx + dz * dz)
-    //console.log("sl", sl, calc_a);
-    //console.log("0.0", Math.round(tr.xPix(0.0)));
 
     if (calc_a) a = sl - b;
-    // write('sl : ', sl)
-    // write('tr.Pix0 : ', tr.Pix0(sl))
-    // write('div', Math.round(tr.xPix(sl)) - Math.round(tr.xPix(0.0)))
-    // write('a: ', a)
-    // write('b: ', b)
 
     let x0 = x1;
     let z0 = z1;
@@ -7828,8 +7327,6 @@ function draw_feder(two: Two, x0: number, z0: number, alpha: number) {
     // @ts-ignore
     let spring = two.makePath(vertices);
     spring.closed = false
-    //dreieck.fill = color;
-    //dreieck.stroke = color;
     spring.linewidth = 2;
 
     group.add(spring)
@@ -7863,9 +7360,6 @@ function draw_stabvorverformung(two: Two) {
 
     scalefactor *= scaleFactor_panel
 
-    //console.log("scalefaktor", scalefactor, slmax, maxValue_w0[ikomb])
-    //console.log("draw_stabvorverformung", ikomb + 1)
-
     maxU = 0.0
 
     for (let ielem = 0; ielem < nelem; ielem++) {
@@ -7894,9 +7388,7 @@ function draw_stabvorverformung(two: Two) {
                 xx2 = element[ielem].x1 + x * element[ielem].cosinus + uG * scalefactor
                 zz2 = element[ielem].z1 + x * element[ielem].sinus + wG * scalefactor
                 xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
-                //console.log("x+x", x1, x * element[ielem].cosinus, z1, x * element[ielem].sinus)
                 if (iteil > 0) {
-                    //console.log("line", xx1, zz1, xx2, zz2)
                     let line = two.makeLine(xx1, zz1, xx2, zz2);
                     line.linewidth = 5;
                 }
@@ -7919,49 +7411,6 @@ function draw_stabvorverformung(two: Two) {
                 x = x + dx
             }
 
-            // for (let i = 0; i < nstabvorverfomungen; i++) {
-            //     if (stabvorverformung[i].element === ielem) {
-            //         //console.log("Element ", +i + 1, ' hat Stabvorverformungen')
-            //         let w0a = stabvorverformung[i].p[0]
-            //         let w0e = stabvorverformung[i].p[1]
-            //         let v0m = stabvorverformung[i].p[2]
-
-            //         dx = sl / nelTeilungen
-            //         x = 0.0; xx2 = 0.0; zz2 = 0.0
-            //         for (let iteil = 0; iteil <= nelTeilungen; iteil++) {
-
-
-            //             let w0x = w0a + (w0e - w0a) * x / sl + 4.0 * v0m * x / sl * (1.0 - x / sl)
-
-            //             uG = -element[ielem].sinus * w0x
-            //             wG = element[ielem].cosinus * w0x
-
-            //             xx1 = xx2; zz1 = zz2;
-            //             xx2 = element[ielem].x1 + x * element[ielem].cosinus + uG * scalefactor
-            //             zz2 = element[ielem].z1 + x * element[ielem].sinus + wG * scalefactor
-            //             xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
-            //             //console.log("x+x", x1, x * element[ielem].cosinus, z1, x * element[ielem].sinus)
-            //             if (iteil > 0) {
-            //                 //console.log("line", xx1, zz1, xx2, zz2)
-            //                 let line = two.makeLine(xx1, zz1, xx2, zz2);
-            //                 line.linewidth = 5;
-            //             }
-
-            //             dispG = Math.sqrt(uG * uG + wG * wG)
-
-            //             if (dispG > maxU) {
-            //                 maxU = dispG
-            //                 x_max = xx2
-            //                 z_max = zz2
-            //                 xmem = tr.xPix(element[ielem].x1 + x * element[ielem].cosinus)
-            //                 zmem = tr.zPix(element[ielem].z1 + x * element[ielem].sinus)
-
-            //             }
-            //             x = x + dx
-            //         }
-            //     }
-
-            // }
 
 
             if (show_labels && maxU > 0.0) {
@@ -7997,14 +7446,11 @@ function draw_drehfeder(two: Two, x0: number, z0: number) {
 
     var vertices = [];
 
-    //console.log("in draw_drehfeder", radius, x0, z0)
-
     dalpha = Math.PI / (teilung)
     alpha = 0.0
     for (let i = 0; i <= teilung; i++) {
         x = tr.Pix0(-radiusW * Math.sin(alpha))
         z = tr.Pix0(radiusW * Math.cos(alpha))
-        //console.log("DREHFEDER x,z ", x, z)
         vertices.push(new Two.Anchor(x, z));
         alpha += dalpha
     }
@@ -8012,9 +7458,7 @@ function draw_drehfeder(two: Two, x0: number, z0: number) {
 
     let curve = new Two.Path(vertices, false, true)
     curve.linewidth = linewidth;
-    //curve.stroke = color;
     curve.noFill()
-    //curve.fill="rgba(255,0,0,50);"
 
     group.add(curve)
 
@@ -8035,7 +7479,6 @@ function draw_drehfeder(two: Two, x0: number, z0: number) {
 function draw_label_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_label_grafik");
     show_labels = !show_labels;
 
     drawsystem();
@@ -8044,10 +7487,7 @@ function draw_label_grafik() {
 function draw_systemlinien_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_systemlinien_grafik");
     show_systemlinien = !show_systemlinien;
-
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     drawsystem();
 }
@@ -8059,8 +7499,6 @@ function draw_verformungen_grafik() {
     show_verformungen = !show_verformungen;
     console.log("in draw_verformungen_grafik", show_verformungen);
 
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
-
     drawsystem();
 }
 
@@ -8069,12 +7507,10 @@ function draw_momentenlinien_grafik() {
     //----------------------------------------------------------------------------------------------------
     show_spannungen = false;
 
-    //console.log("in draw_momentenlinien_grafik", draw_sg.My, show_momentenlinien);
     show_momentenlinien = draw_sg.My  //!show_momentenlinien;
 
     show_normalkraftlinien = false;
     show_querkraftlinien = false;
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     if (!draw_group) drawsystem();
 }
@@ -8084,12 +7520,10 @@ function draw_querkraftlinien_grafik() {
     //----------------------------------------------------------------------------------------------------
     show_spannungen = false;
 
-    //console.log("in draw_querkraftlinien_grafik", draw_sg.Vz, show_querkraftlinien);
     show_querkraftlinien = draw_sg.Vz //!show_querkraftlinien;
 
     show_normalkraftlinien = false;
     show_momentenlinien = false;
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     if (!draw_group) drawsystem();
 }
@@ -8099,12 +7533,10 @@ function draw_normalkraftlinien_grafik() {
     //----------------------------------------------------------------------------------------------------
     show_spannungen = false;
 
-    //console.log("in draw_normalkraftlinien_grafik", draw_sg.N, show_normalkraftlinien);
     show_normalkraftlinien = draw_sg.N   //!show_normalkraftlinien;
 
     show_querkraftlinien = false;
     show_momentenlinien = false;
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     if (!draw_group) drawsystem();
 }
@@ -8113,10 +7545,7 @@ function draw_normalkraftlinien_grafik() {
 function draw_eigenformen_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_verformungen_grafik");
     show_eigenformen = !show_eigenformen;
-
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     drawsystem();
 }
@@ -8125,10 +7554,7 @@ function draw_eigenformen_grafik() {
 function draw_schiefstellung_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_schiefstellung_grafik");
     show_schiefstellung = !show_schiefstellung;
-
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     drawsystem();
 }
@@ -8136,10 +7562,7 @@ function draw_schiefstellung_grafik() {
 function draw_stabvorverformung_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_stabvorverformung_grafik");
     show_stabvorverformung = !show_stabvorverformung;
-
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     drawsystem();
 }
@@ -8148,10 +7571,7 @@ function draw_stabvorverformung_grafik() {
 function draw_lasten_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_lasten_grafik");
     show_lasten = !show_lasten;
-
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     drawsystem();
 }
@@ -8160,10 +7580,7 @@ function draw_lasten_grafik() {
 function draw_lagerkraefte_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_lagerkraefte_grafik");
     show_lagerkraefte = !show_lagerkraefte;
-
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     drawsystem();
 }
@@ -8178,10 +7595,7 @@ function draw_alle_flaechen_grafik() {
 function draw_umriss_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_umriss_grafik");
     show_umriss = !show_umriss;
-
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     drawsystem();
 }
@@ -8190,10 +7604,7 @@ function draw_umriss_grafik() {
 function draw_gesamtverformung_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_gesamtverformung_grafik");
     show_gesamtverformung = !show_gesamtverformung;
-
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     drawsystem();
 }
@@ -8202,10 +7613,7 @@ function draw_gesamtverformung_grafik() {
 function draw_gleichgewicht_SG_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_gleichgewicht_SG_grafik");
     show_gleichgewichtSG = !show_gleichgewichtSG;
-
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     drawsystem();
 }
@@ -8291,7 +7699,6 @@ function draw_bodenpressung() {
     let maxPress = 0.0, x_max = 0.0, z_max = 0.0, dispG: number, maxPressSign = 0.0
     let xmem = 0.0, zmem = 0.0
 
-    //let edispL: number[] = new Array(6)
     let iLastfall = draw_lastfall
     let scalefactor = 0
 
@@ -8324,8 +7731,6 @@ function draw_bodenpressung() {
     }
 
     scalefactor *= scaleFactor_panel
-
-    //console.log("scalefaktor", scalefactor, slmax, maxValue_lf[iLastfall - 1].disp)
 
     // Fläche zwischen Stabachse und Pressungslinie über alle Teilungspunkte; Druck (press < 0, Ausgabe −p) auf der
     // Unterseite. Beschriftung einmal je Eingabestab am größten Betrag, nur bei einem Lastfall bzw. einer Kombination.
@@ -8385,7 +7790,6 @@ function scale_factor() {
     //--------------------------------------------------------------------------------------------------------
 
     scaleFactor_panel = get_scale_factor();
-    //console.log("stressFactor=", scaleFactor_panel)
     drawsystem();
 }
 //--------------------------------------------------------------------------------------------------------
@@ -8410,7 +7814,6 @@ function reset_grafik() {
     centerX_last = 0.0
     centerY_last = 0.0
 
-    //console.log("reset_grafik=")
     drawsystem();
 }
 
@@ -8418,10 +7821,7 @@ function reset_grafik() {
 function draw_dyn_eigenformen_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_dyn_verformungen_grafik");
     show_dyn_eigenformen = !show_dyn_eigenformen;
-
-    //if (Gesamt_ys === undefined || isNaN(yM)) return;
 
     if (two) two.unbind('update')
     drawsystem();
@@ -8431,7 +7831,6 @@ function draw_dyn_eigenformen_grafik() {
 function draw_dyn_animate_eigenformen_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_dyn_animate_eigenformen_grafik");
     show_dyn_animate_eigenformen = !show_dyn_animate_eigenformen;
     anim_phase = Math.PI / 2.0; anim_t_letzt = 0.0; anim_dt_mittel = 1000.0 / 60.0
     tempo_auswahl_zeigen()
@@ -8472,7 +7871,6 @@ function draw_zv_absolut_grafik() {
 function draw_knotenmassen_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_knotenmassen_grafik");
     show_knotenmassen = !show_knotenmassen;
 
     drawsystem();
@@ -8482,7 +7880,6 @@ function draw_knotenmassen_grafik() {
 function draw_bodenpressung_grafik() {
     //----------------------------------------------------------------------------------------------------
 
-    //console.log("in draw_bodenpressung_grafik");
     show_bodenpressung = !show_bodenpressung;
 
     drawsystem();
@@ -8538,7 +7935,6 @@ window.addEventListener('reset_webgl', reset_grafik);
 export async function copy_svg() {
     //-----------------------------------------------------------------------------------------------
 
-    //let svg = svgElement;
     console.log("svg")
 
     const elHaupt = document.getElementById('id_haupt');
@@ -8553,14 +7949,6 @@ export async function copy_svg() {
             drawsystem()
             const elem = shadow.getElementById('svg_artboard') as any;
 
-
-            // svg = svg.replace(/\r?\n|\r/g, "").trim();
-            // svg = svg.substring(0, svg.indexOf("</svg>")) + "</svg>";
-            // // @ts-ignore
-            // svg = svg.replaceAll("  ", "");
-
-            // const preface = '<?xml version="1.0" standalone="no"?>\r\n';
-            // const svgBlob = new Blob([preface, svg], { type: "image/svg+xml;charset=utf-8" });
 
             const svgBlob = new Blob([elem.innerHTML], { type: "image/svg+xml;charset=utf-8" });  //
 
@@ -8593,7 +7981,6 @@ export async function copy_svg() {
                     currentFilenameSVG = fileHandle.name
 
                     const fileStream = await fileHandle.createWritable();
-                    //console.log("fileStream=",fileStream);
 
                     // (C) WRITE FILE
                     await fileStream.write(svgBlob);
@@ -8606,7 +7993,6 @@ export async function copy_svg() {
 
                 // Zeichnung auf Bildschirm wieder herstellen
 
-                //console.log("redraw screen artboard")
                 init_two('artboard');
                 drawsystem();
 
@@ -8623,7 +8009,6 @@ export async function copy_svg() {
 
             // Zeichnung auf Bildschirm wieder herstellen
 
-            //console.log("redraw screen artboard")
             init_two('artboard');
             drawsystem();
         }
@@ -8636,7 +8021,6 @@ export async function copy_svg() {
 export async function copy_svg_cad() {
     //-----------------------------------------------------------------------------------------------
 
-    //let svg = svgElement;
     console.log("copy_svg_cad")
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
@@ -8650,14 +8034,6 @@ export async function copy_svg_cad() {
             init_cad(3);
             const elem = shadow.getElementById('svg_artboard_cad') as any;
 
-
-            // svg = svg.replace(/\r?\n|\r/g, "").trim();
-            // svg = svg.substring(0, svg.indexOf("</svg>")) + "</svg>";
-            // // @ts-ignore
-            // svg = svg.replaceAll("  ", "");
-
-            // const preface = '<?xml version="1.0" standalone="no"?>\r\n';
-            // const svgBlob = new Blob([preface, svg], { type: "image/svg+xml;charset=utf-8" });
 
             const svgBlob = new Blob([elem.innerHTML], { type: "image/svg+xml;charset=utf-8" });  //
 
@@ -8690,7 +8066,6 @@ export async function copy_svg_cad() {
                     currentFilenameSVG = fileHandle.name
 
                     const fileStream = await fileHandle.createWritable();
-                    //console.log("fileStream=",fileStream);
 
                     // (C) WRITE FILE
                     await fileStream.write(svgBlob);
@@ -8703,7 +8078,6 @@ export async function copy_svg_cad() {
 
                 // Zeichnung auf Bildschirm wieder herstellen
 
-                //console.log("redraw screen artboard")
                 init_two_cad('artboard_cad');
                 init_cad(2);
 
@@ -8720,7 +8094,6 @@ export async function copy_svg_cad() {
 
             // Zeichnung auf Bildschirm wieder herstellen
 
-            //console.log("redraw screen artboard")
             init_two_cad('artboard_cad');
             init_cad(2);
         }

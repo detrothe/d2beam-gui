@@ -1,5 +1,4 @@
 import { get_psi_norm, lastfall_zeile_lesen, lastfall_zeile_setzen, set_psi_norm } from './lastfall_kategorien';
-//import './listener.js';
 
 import { umhuellende_fuer_datei, umhuellende_laden } from './umhuellende';
 import { federkennlinien_anzeige_aktualisieren, federkennlinien_aus_datei, federkennlinien_fuer_datei } from './federkennlinien';
@@ -13,7 +12,6 @@ import { msg } from '@lit/localize';
 
 import { drButtonPM } from '../components/dr-button-pm';
 import { currentFilename, set_current_filename } from './haupt';
-//import { testeZahl } from "./utility";
 import {
     resizeTables,
     clearTables,
@@ -100,10 +98,6 @@ import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
 const DATEI_VERSION = 12;
 
-// import { capabilities, isAbortError } from './saveFile'
-
-//import { current_unit_length, set_current_unit_length } from "./einstellungen"
-
 let lastFileHandle = 'documents';
 
 //------------------------------------------------------------------------------------------------
@@ -119,10 +113,8 @@ export function read_daten(eingabedaten: string): boolean {
     let i, j;
     let startTime: any;
     let endTime: any;
-    //write("start read_daten");
     startTime = performance.now();
 
-    // console.log("eingabedaten", eingabedaten);
     let jobj: any;
     try {
         jobj = JSON.parse(eingabedaten);
@@ -134,7 +126,6 @@ export function read_daten(eingabedaten: string): boolean {
         );
         return false;
     }
-    //console.log("und zurück", jobj);
 
     let version = jobj?.version;
     let creator = jobj?.created_by;
@@ -181,7 +172,6 @@ export function read_daten(eingabedaten: string): boolean {
 
     const elHaupt = document.getElementById('id_haupt');
     let shadow = elHaupt?.shadowRoot;
-    //console.log("shadow",shadow)
     if (shadow) {
         {
             let ele = shadow?.getElementById(
@@ -292,11 +282,6 @@ export function read_daten(eingabedaten: string): boolean {
             if (jobj.n_iter === undefined) el.setValue(10);
             else el.setValue(Math.max(jobj.n_iter, 2));
 
-            // let slel = shadow?.getElementById('id_P_delta_option') as SlSelect;
-            // if (jobj.P_delta === undefined) slel.setAttribute('value', 'false');
-            // //.setValue(false);
-            // else slel.setAttribute('value', jobj.P_delta); //.setValue(jobj.P_delta);
-
             (shadow.getElementById('id_P_delta_option') as HTMLSelectElement).value = String(jobj.P_delta ?? 'false');
             (shadow.getElementById('id_drehmasse_option') as HTMLSelectElement).value = String(jobj.drehmasse ?? 'false');
             (shadow.getElementById('id_dyn_N_art') as HTMLSelectElement).value = String(jobj.dyn_N_art ?? 'keiner');
@@ -309,10 +294,6 @@ export function read_daten(eingabedaten: string): boolean {
             slel = shadow?.getElementById('id_eig_solver_option') as HTMLSelectElement;
             if (jobj.eig_solver === undefined) slel.value = '1';
             else slel.value = jobj.eig_solver;
-
-            // el = shadow?.getElementById('id_button_nnodedisps_gui') as drButtonPM;
-            // if (jobj.nNodeDisps === undefined) el.setValue(0);
-            // else el.setValue(jobj.nNodeDisps);
 
             let els = shadow?.getElementById('id_stadyn') as HTMLSelectElement;
             if (jobj.stadyn == undefined) {
@@ -330,7 +311,6 @@ export function read_daten(eingabedaten: string): boolean {
                         'id_cad_knotenmasse_button'
                     ) as HTMLButtonElement
                 ).style.display = 'inline-block';
-                //            (shadow?.getElementById('id_dialog_knotenmasse') as drDialogKnotenmasse).set_system(1);
             } else {
                 (shadow?.getElementById('id_tab_mass') as SlSelect).disabled = true;
                 (
@@ -338,7 +318,6 @@ export function read_daten(eingabedaten: string): boolean {
                         'id_cad_knotenmasse_button'
                     ) as HTMLButtonElement
                 ).style.display = 'none';
-                //            (shadow?.getElementById('id_dialog_knotenmasse') as drDialogKnotenmasse).set_system(0);
             }
 
             els = shadow?.getElementById('id_THIIO') as HTMLSelectElement;
@@ -396,32 +375,9 @@ export function read_daten(eingabedaten: string): boolean {
             set_max_lastfall(jobj.max_Lastfall);
         }
 
-        // endTime = performance.now();
-
-        // write("vor resizeTables: " + myFormat(endTime - startTime, 2, 3) + " msec");
-        // startTime = performance.now();
-
         resizeTables();
-        // endTime = performance.now();
-        // write("time used for resizeTables: " + myFormat(endTime - startTime, 2, 3) + " msec");
-        // startTime = performance.now();
 
         clearTables();
-
-        // endTime = performance.now();
-        // write("time used for clearTables: " + myFormat(endTime - startTime, 2, 3) + " msec");
-        // startTime = performance.now();
-
-        //if (jobj.system === 1) {
-        //hideColumnsForFachwerk();
-        // let el = shadow?.getElementById("id_knoten_tabelle");
-        // el?.setAttribute("hide_column", String(5));
-        // el = shadow?.getElementById("id_element_tabelle");
-        // for (let i = 5; i <= 12; i++)el?.setAttribute("hide_column", String(i));
-        // el?.setAttribute("hide_column", String(2));
-        // el = shadow?.getElementById("id_knotenlasten_tabelle");
-        // el?.setAttribute("hide_column", String(5));
-        //}
 
         set_raster_dx(jobj.raster_dx);
         set_raster_dz(jobj.raster_dz);
@@ -464,16 +420,12 @@ export function read_daten(eingabedaten: string): boolean {
         else set_maxBettung(jobj.maxBettung);
 
         let nQuerschnittSets = jobj.nquerschnittsets;
-        //console.log('nQuerschnittSets', nQuerschnittSets);
         for (i = 0; i < nQuerschnittSets; i++) {
             let className = jobj.qsclassname[i];
             if (className === 'QuerschnittRechteck') {
                 console.log(
                     'classname von Querschnitt ' + i + ' ist QuerschnittRechteck'
                 );
-                //let wert = new Array(11)
-                //for(j=0;j<11;j++)wert[i]=jobj.qswerte[i]
-                //console.log('wert',jobj.qswerte[i])
                 add_rechteck_querschnitt(jobj.qswerte[i]);
             }
         }
@@ -489,18 +441,7 @@ export function read_daten(eingabedaten: string): boolean {
         antwortspektrum_aus_datei(jobj.antwortspektrum);    // ab Version 12, fehlt = Standard
 
         // {
-        //     let el = document.getElementById('id_nnodedisps_tabelle_gui') as HTMLElement;
-        //     let tabelle = el?.shadowRoot?.getElementById('mytable') as HTMLTableElement;
 
-        //     let nSpalten = tabelle.rows[0].cells.length;
-
-        //     for (i = 1; i < tabelle.rows.length; i++) {
-        //         for (j = 1; j < nSpalten; j++) {
-        //             let child = tabelle.rows[i].cells[j].firstElementChild as HTMLInputElement;
-        //             child.value = jobj.nodeDisp0[i - 1][j - 1];
-        //         }
-        //     }
-        // }
         {
             {
                 if (jobj.loadcases !== undefined) {
@@ -537,9 +478,6 @@ export function read_daten(eingabedaten: string): boolean {
             }
         }
 
-        // console.log("CADNotes length", jobj.cadNodes.length)
-        // console.log("CADNotes", jobj.cadNodes)
-
         for (let i = 0; i < jobj.cadNodes.length; i++) {
             let node = jobj.cadNodes[i] as TCADNode;
             CADNodes.push(node);
@@ -548,11 +486,6 @@ export function read_daten(eingabedaten: string): boolean {
 
         list.clear();          // ist nach clearTables() schon leer, zur Sicherheit
         elemente_aufbauen(jobj.elements, version >= 4);     // ab Version 4 ist die Eingabereihenfolge gespeichert
-
-        // for (let i = 0; i < list.size; i++) {
-        //     let obj = list.getNext(i);
-        //     console.log("eingelesen", obj);
-        // }
 
         // Skalierung der Streckenlasten aus der Datei übernehmen.
         // max_value_lasten hat nach set_max_lastfall() oben genau max_Lastfall Einträge,
@@ -873,13 +806,7 @@ function basisname(name: string) {
 async function handleFileSelect_save() {
     //--------------------------------------------------------------------------------------------
 
-    //const filename = window.prompt("Name der Datei mit Extension, z.B. test.txt\nDie Datei wird im Default Download Ordner gespeichert");
     console.log('in select save');
-    //console.log("filename", filename);
-
-    // const elem = document.getElementById("id_button_nnodes");
-
-    // if (elem) {
 
     let jsonse = str_inputToJSON();
 
@@ -893,7 +820,6 @@ async function handleFileSelect_save() {
     const isAndroid = /Android/i.test(navigator.userAgent);
 
     if (app.hasSaveFS_Access) {
-        //window.alert("showSaveFilePicker bekannt")
 
         try {
             // (A) CREATE BLOB OBJECT
@@ -926,7 +852,6 @@ async function handleFileSelect_save() {
             lastFileHandle = fileHandle;
 
             const fileStream = await fileHandle.createWritable();
-            //console.log("fileStream=",fileStream);
 
             // (C) WRITE FILE
             await fileStream.write(myBlob);
@@ -945,38 +870,16 @@ async function handleFileSelect_save() {
                     msg('Zum Überschreiben im Speichern-Dialog nicht auf „Speichern“ tippen, sondern die vorhandene Datei in der Liste antippen und das Ersetzen bestätigen.'));
             }
         } catch (error: any) {
-            //alert(error.name);
             alert(error.message);
         }
 
-        // } else if (app.isMac) {
-        //     filename = window.prompt("Name der Datei mit Extension, z.B. test.txt\nDie Datei wird im Default Download Ordner gespeichert", currentFilename);
-        //     download(filename, jsonse);
-        //     set_current_filename(filename);
     } else {
 
         // filename = window.prompt(
         //     'Name der Ausgabedatei mit Extension, z.B. test.txt\nDie Datei wird im Default Download Ordner gespeichert',
         //     currentFilename
-        // );
-
-        // const mimeType = 'application/json'; //opts.mimeType ?? 'application/octet-stream';
-        // const blob = new Blob([jsonse], { type: 'text/plain' });
-        // const file = new File([blob], currentFilename, { type: blob.type || mimeType });
-        // write("test can share " + capabilities.canShareFile(file))
-        // if (capabilities.canShareFile(file)) {
-        //     write('in share')
-        //     try {
-        //         await navigator.share({ files: [file], title: currentFilename });
-        //         //return { ok: true, method: 'share' };
-        //     } catch (err) {
-        //         // if (isAbortError(err)) return { ok: false, reason: 'cancelled' };
-        //         write('navigator.share fehlgeschlagen, nutze Download: ' + err);
-        //     }
-        // } else {
 
 
-        //window.alert("showSaveFilePicker UNBEKANNT");
         // Vorschlag ohne angehängtes ".txt" früherer Speicherungen (z.B. "test.d2beam (4).txt")
         const vorschlag = String(currentFilename).replace(/\.txt$/i, '');
         filename = window.prompt(
@@ -1000,7 +903,6 @@ async function handleFileSelect_save() {
             set_current_filename(filename);
             als_gespeichert_merken();
         } catch (error: any) {
-            //alert(error.name);
             alert(error.message);
         }
 
@@ -1106,7 +1008,6 @@ export function str_inputToJSON() {
         el = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
         dyn_N_nr = Number(el.value);
 
-        //el = shadow.getElementById('id_dialog_neue_eingabe') as HTMLElement;
         let system = System; //Number((el.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
 
         const txtarea = shadow.getElementById(
@@ -1296,7 +1197,6 @@ export function addListener_filesave() {
     el.shadowRoot
         ?.getElementById('readFile')
         ?.addEventListener('click', filedialog_read, false);
-    //    document.getElementById("readFile")?.addEventListener("click", filedialog_read, false);
     el.shadowRoot
         ?.getElementById('saveFile')
         ?.addEventListener('click', handleFileSelect_save, false);

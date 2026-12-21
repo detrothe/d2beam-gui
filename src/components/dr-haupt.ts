@@ -2,7 +2,6 @@ console.log("in dr-haupt");
 
 import { LitElement, html, css } from 'lit';
 import { property, customElement, state } from 'lit/decorators.js';
-//import { property, customElement } from 'lit/decorators.js';
 import { msg, localized, updateWhenLocaleChanges } from '@lit/localize';
 
 //import '../styles/global-css'
@@ -28,16 +27,6 @@ import '@shoelace-style/shoelace/dist/components/divider/divider.js';
 import '@shoelace-style/shoelace/dist/components/drawer/drawer.js';
 import '@shoelace-style/shoelace/dist/components/range/range.js';
 import '@shoelace-style/shoelace/dist/components/color-picker/color-picker.js';
-// import '@shoelace-style/shoelace/dist/components/icon/icon';
-// import { setBasePath,getBasePath } from '@shoelace-style/shoelace/dist/utilities/base-path.js';
-
-// import { close_drawer_1 } from '../pages/cad_buttons';
-// import {
-//   abbruch_property_dialog,
-//   delete_element_dialog,
-//   show_add_elload_dialog,
-//   show_property_dialog,
-// } from '../pages/cad_contextmenu';
 
 import {
   bauzustaende_changed,
@@ -113,7 +102,6 @@ for (let i = 1; i <= Number(nlastfaelle_init); i++) {
   column_string_kombitabelle = column_string_kombitabelle + ', "Lf ' + i + '"';
 }
 column_string_kombitabelle = column_string_kombitabelle + ']';
-//console.log('column_string_kombitabelle', column_string_kombitabelle);
 
 let column_string_bautabelle = '["' + msg('Phase') + '", "' + msg('Bezeichnung') + '"';
 for (let i = 1; i <= Number(nlastfaelle_init); i++) {
@@ -126,15 +114,11 @@ for (let i = 1; i <= Number(nlastfaelle_init); i++) {
   typs_string_kombitabelle = typs_string_kombitabelle + ', "number"';
 }
 typs_string_kombitabelle = typs_string_kombitabelle + ']';
-//console.log('typs_string_kombitabelle', typs_string_kombitabelle);
 
 
 //########################################################################################################################
 let theFooter = '2D structural analysis of frames and trusses, v3.9.10, 21-Dec-2026, ';
 //########################################################################################################################
-
-// console.log("getBasePath()",getBasePath())
-// setBasePath('src/shoelace/dist/');
 
 let hostname = window.location.hostname;
 
@@ -272,7 +256,6 @@ export class drHaupt extends LitElement {
   }
 
 
-  //static styles = [global_css];
   static styles = [global_css, css`
   h3.abschnitt {
     margin: 1.5rem 0 0.5rem 0.75rem;
@@ -1638,16 +1621,6 @@ export class drHaupt extends LitElement {
 
   `;
 
-    // const container = document.getElementById('container') as HTMLDivElement;
-    // const renderBefore = container?.querySelector('footer');
-    // render(template(), container, { renderBefore });
-
-    // setTimeout(function(){
-    //   console.log("in setTimeout document.readyState",document.readyState)
-    //            console.log("Executed after 1 second");
-    //        }, 500);
-
-    // ?? render(template(), document.body);
   }
 
   test() {

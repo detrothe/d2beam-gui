@@ -9,8 +9,6 @@ import { SlCheckbox, SlRadioGroup, SlSelect } from '@shoelace-style/shoelace';
 export class drDialogEdit_selected_elementlasten extends LitElement {
    @property({ type: String }) title = 'Kopieren';
 
-   /* @property({ type: Number }) xValue = 0; */
-
    static get styles() {
       return css`
          input,
@@ -235,10 +233,8 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
    }
 
    _handleChange() {
-      //console.log('_handleChange');
 
       let wert = (this.shadowRoot?.getElementById('id_option') as SlRadioGroup).value;
-      //console.log('id_radio_group ', wert);
 
       let el = this.shadowRoot?.getElementById('id_div') as HTMLDivElement;
       el.style.display = 'none';
