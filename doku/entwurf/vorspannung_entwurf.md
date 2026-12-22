@@ -186,7 +186,9 @@ d2beam (Lasten sind Elementlasten je Lastfall) und lässt einen Satz nicht an zw
   gespannten Spanngliedern nicht (siehe Grenzen).
 
 Hinweis, wenn $\sigma_{p0} > \min(0{,}75 f_{pk};\ 0{,}85 f_{p0,1k})$ (EC 2 5.10.3) bzw. beim Anspannen
-$> \min(0{,}8 f_{pk};\ 0{,}9 f_{p0,1k})$ (5.10.2.1).
+$> \min(0{,}8 f_{pk};\ 0{,}9 f_{p0,1k})$ (5.10.2.1). **Eingebaut in V3.9.21** (`spann_grenzen.ts`): Hinweis im Protokoll
+und Tabelle „Grenzen für σ_p“ unter den Tabellen der Spannglieder, dazu 7.2(5) je Kombination; empfohlene Werte der
+EN 1992-1-1 für alle Länder (Nutzer 22.12.2026), Beiwerte als Konstanten oben in der Datei.
 
 # Verbundarten
 

@@ -4443,6 +4443,46 @@ Spannglieds ist mit $P = \sigma_p\cdot A_p$ beschriftet, mit der Maus erscheinen
 Im Beispiel steigt $\sigma_p$ auf den ersten 2 m linear von 0 auf 931,47 N/mm², bei $s = 1$ m zeigt die Maus
 $\sigma_p = 465{,}7$ N/mm², $P = 465{,}7$ kN. Für „alle Kombinationen“ (Umhüllende) zeichnet die Grafik nichts.
 
+## Grenzen für die Spannstahlspannung
+
+Unter den Tabellen der Spannglieder vergleicht d2beam das größte $\sigma_p$ jedes Spannglieds mit den Grenzen nach
+EN 1992-1-1, mit den empfohlenen Werten der Norm. Nationale Anhänge können andere Werte festlegen.
+
+| Zustand | Grenze | verglichen wird | steht unter |
+|:------------------|:----------------------|:----------------|:-----------|
+| beim Spannen, 5.10.2.1 | $\min(0{,}80\,f_{pk};\ 0{,}90\,f_{p0,1k})$ | $\sigma_{p0}$ (nur sofortiger Verbund) | Lastfall |
+| nach dem Spannen, 5.10.3 | $\min(0{,}75\,f_{pk};\ 0{,}85\,f_{p0,1k})$ | $\sigma_p$ | Lastfall |
+| Gebrauch, 7.2(5) | $0{,}75\,f_{pk}$ | $\sigma_p$ | Kombination |
+
+$f_{p0,1k}$ und $f_{pk}$ sind die Festigkeiten aus dem Spannstahlsatz. Das größte $\sigma_p$ sucht d2beam an 11
+Stellen je Teilelement; es kann deshalb etwas größer sein als der größte Wert der Tabelle Spannglieder, die nur
+Anfang, Mitte und Ende zeigt. Die Ausnutzung ist die Spannung geteilt durch die Grenze.
+
+- **Sofortiger Verbund:** $\sigma_{p0}$ ist die Spannung im Spannbett, sie muss die Grenze beim Spannen einhalten. Nach
+  dem Lösen verkürzt sich der Beton, und $\sigma_p$ ist kleiner; dafür gilt die Grenze nach dem Spannen.
+- **Ohne Verbund:** $\sigma_{p0}$ ist die Spannung nach dem Verankern, dafür gilt die Grenze nach dem Spannen. Die
+  Spannung an der Presse, vor Reibung und Keilschlupf, kennt d2beam nicht. Die Grenze beim Spannen prüfst du selbst.
+- **Gebrauch:** Die Grenze gilt für die charakteristische (seltene) Kombination. Welche deiner Kombinationen das ist,
+  weiß d2beam nicht, darum steht der Vergleich unter jeder. Bei einer Kombination mit Teilsicherheitsbeiwerten hat er
+  keine Bedeutung.
+- **Theorie II. Ordnung und nichtlineares Material:** Hier gibt es keine Ergebnisse je Lastfall. Unter der Kombination
+  stehen deshalb beide Grenzen, nach dem Spannen und im Gebrauch. Die erste gilt nur, wenn die Kombination den Zustand
+  direkt nach dem Spannen beschreibt, zum Beispiel Vorspannung und Eigengewicht.
+
+Die Norm meint mit 7.2(5) die Spannung nach allen Verlusten. Kriechen, Schwinden und Relaxation erfasst d2beam beim
+Spannglied nur über den Faktor, den du der Vorspannung in der Kombination gibst. Bei linearer Rechnung ist der
+Querschnitt ungerissen; reißt der Beton, ist $\sigma_p$ größer als in der Tabelle.
+
+Liegt schon das eingegebene $\sigma_{p0}$ über seiner Grenze, steht vor der Rechnung ein Hinweis im Protokoll. Gerechnet
+wird trotzdem. Ohne Festigkeiten (Sorte „frei“) und für Spannstahl nach ASTM gibt es keinen Vergleich.
+
+**Beispiel.** Biegestab mit dem geraden Spannglied von oben, St 1660/1860 mit $f_{p0,1k} = 1600$ und $f_{pk} = 1860$
+N/mm², aber $\sigma_{p0} = 1500$ N/mm². Beim Spannen ist die Grenze $\min(1488;\ 1440) = 1440$ N/mm², die Ausnutzung
+$1500/1440 = 1{,}042$: überschritten. Nach dem Lösen ist $\sigma_p = 1{,}5\cdot 931{,}47 = 1397{,}20$ N/mm² gegen
+$\min(1395;\ 1360) = 1360$ N/mm², Ausnutzung $1{,}027$: überschritten. Mit einer Einzellast von 50 kN bei $x = 3$ m
+($M = 105$ kNm) wächst $\sigma_p$ dort um $20{,}35$ auf $1417{,}55$ N/mm², mehr als $0{,}75\cdot 1860 = 1395$ N/mm².
+Mit $\sigma_{p0} = 1440$ N/mm² sind alle drei Grenzen eingehalten (Tests t65a und t65b).
+
 ## Mehrere Spannglieder und Lastfälle
 
 Ein Spannglied mit sofortigem Verbund ist **immer im Querschnitt vorhanden**, in jedem Lastfall und in jeder Kombination, auch wenn seine

@@ -7159,6 +7159,90 @@ The file is saved in the default download folder</target>
   <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
   <target>Unbonded: the tendon is anchored only at the first and last point and lies in a duct in between. σ_p0 is the stress after anchoring; it must be the same on all members of the tendon. Further loads change the force equally over the whole length. The tendon does not count towards the cross-section, friction is neglected. With nonlinear material properties and with second-order theory it works only in layered members.</target>
 </trans-unit>
+<trans-unit id="s192d1e6ab78788c3">
+  <source>Grenzen für σ_p nach EN 1992-1-1 (empfohlene Werte)</source>
+  <target>Limits for σ_p to EN 1992-1-1 (recommended values)</target>
+</trans-unit>
+<trans-unit id="sf0026aea2bf2a363">
+  <source>beim Spannen</source>
+  <target>during tensioning</target>
+</trans-unit>
+<trans-unit id="s59c9c293a9dd3d9c">
+  <source>nach dem Spannen</source>
+  <target>after tensioning</target>
+</trans-unit>
+<trans-unit id="s926d1ebf46801a19">
+  <source>im Gebrauch (charakteristische Kombination)</source>
+  <target>in service (characteristic combination)</target>
+</trans-unit>
+<trans-unit id="s7aaf2941bd794738">
+  <source>beim Spannen σ_p0, sonst σ_p</source>
+  <target>σ_p0 during tensioning, otherwise σ_p</target>
+</trans-unit>
+<trans-unit id="s042e3567bf23f49e">
+  <source>Grenze</source>
+  <target>Limit</target>
+</trans-unit>
+<trans-unit id="sf2a51fdd127d58c1">
+  <source>Ausnutzung</source>
+  <target>Utilisation</target>
+</trans-unit>
+<trans-unit id="s90afc072b70573d8">
+  <source>beim Spannen, 5.10.2.1</source>
+  <target>during tensioning, 5.10.2.1</target>
+</trans-unit>
+<trans-unit id="s893f7043c7ad6605">
+  <source>nach dem Spannen, 5.10.3</source>
+  <target>after tensioning, 5.10.3</target>
+</trans-unit>
+<trans-unit id="s439294869016adf1">
+  <source>Gebrauch, 7.2(5)</source>
+  <target>in service, 7.2(5)</target>
+</trans-unit>
+<trans-unit id="sd04b3b05f05991a4">
+  <source>überschritten</source>
+  <target>exceeded</target>
+</trans-unit>
+<trans-unit id="s9210198a7d1430a7">
+  <source>eingehalten</source>
+  <target>satisfied</target>
+</trans-unit>
+<trans-unit id="see1f99326f2e807f">
+  <source>Ohne Verbund: σ_p0 ist die Spannung nach dem Verankern. Die Spannung an der Presse beim Spannen (5.10.2.1) kennt d2beam nicht, prüfe sie selbst.</source>
+  <target>Unbonded: σ_p0 is the stress after anchoring. d2beam does not know the stress at the jack during tensioning (5.10.2.1); check it yourself.</target>
+</trans-unit>
+<trans-unit id="s075d14fd2836a124">
+  <source>Die Grenze 7.2(5) gilt nur für die charakteristische (seltene) Kombination, also ohne Teilsicherheitsbeiwerte. Bei anderen Kombinationen hat die Zeile keine Bedeutung.</source>
+  <target>The limit in 7.2(5) applies only to the characteristic (rare) combination, i.e. without partial safety factors. For other combinations this row has no meaning.</target>
+</trans-unit>
+<trans-unit id="s2a94915449216200">
+  <source>Die Grenze 5.10.3 gilt nur, wenn die Kombination den Zustand direkt nach dem Spannen beschreibt.</source>
+  <target>The limit in 5.10.3 applies only if the combination describes the state directly after tensioning.</target>
+</trans-unit>
+<trans-unit id="seaa0c73e0de73c77">
+  <source>Kriechen, Schwinden und Relaxation berücksichtigt d2beam beim Spannglied nur, wenn du sie über den Faktor der Vorspannung in der Kombination erfasst.</source>
+  <target>d2beam considers creep, shrinkage and relaxation of the tendon only if you include them through the factor of the prestress in the combination.</target>
+</trans-unit>
+<trans-unit id="se460af7100e84f70">
+  <source>Gerechnet ist der ungerissene Querschnitt. Reißt der Beton, ist σ_p größer.</source>
+  <target>The calculation uses the uncracked section. If the concrete cracks, σ_p is larger.</target>
+</trans-unit>
+<trans-unit id="sf80361f3192e640c">
+  <source>Nationale Anhänge können andere Werte festlegen.</source>
+  <target>National annexes may specify other values.</target>
+</trans-unit>
+<trans-unit id="s79c0a6e412f2d49b">
+  <source>Spannglied <x id="0" equiv-text="${namen}"/>: Grenzen für σ_p nicht geprüft, der Spannstahl hat keine Festigkeiten oder ist nicht nach EN 1992-1-1.</source>
+  <target>Tendon <x id="0" equiv-text="${namen}"/>: limits for σ_p not checked, the prestressing steel has no strength values or is not to EN 1992-1-1.</target>
+</trans-unit>
+<trans-unit id="sfc9749cf3396f686">
+  <source>Hinweis: Spannglied <x id="0" equiv-text="${g.name}"/>, Lastfall <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² ist größer als die Grenze nach dem Spannen, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.3)</source>
+  <target>Note: tendon <x id="0" equiv-text="${g.name}"/>, load case <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² is larger than the limit after tensioning, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.3)</target>
+</trans-unit>
+<trans-unit id="sb06833f41e37a7f5">
+  <source>Hinweis: Spannglied <x id="0" equiv-text="${g.name}"/>, Lastfall <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² ist größer als die Grenze beim Spannen, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.2.1)</source>
+  <target>Note: tendon <x id="0" equiv-text="${g.name}"/>, load case <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² is larger than the limit during tensioning, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.2.1)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

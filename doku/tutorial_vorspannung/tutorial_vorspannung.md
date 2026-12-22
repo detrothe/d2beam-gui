@@ -657,5 +657,7 @@ stark gedehnt, ohne Verbund verteilt sich diese Dehnung wieder auf die ganze Lä
   eingebaut. Pauschal kannst du sie mit einem Faktor auf den Lastfall Vorspannung in einer Kombination
   berücksichtigen, zum Beispiel 0,85 für $t = \infty$.
 - **Grenzen nach EN 1992-1-1:** Nach dem Lösen darf $\sigma_{pm0}$ höchstens $\min(0{,}75\,f_{pk};\ 0{,}85\,f_{p0,1k})$
-  sein (5.10.3), im Gebrauch unter der seltenen Kombination höchstens $0{,}75\,f_{pk}$ (7.2(5)). Die Tabelle
-  Spannglieder gibt dir $\sigma_p$ an jeder Stelle dafür.
+  sein (5.10.3), im Gebrauch unter der seltenen Kombination höchstens $0{,}75\,f_{pk}$ (7.2(5)). d2beam
+  vergleicht das größte $\sigma_p$ damit in der Tabelle „Grenzen für $\sigma_p$“ unter den Tabellen der Spannglieder,
+  mit den empfohlenen Werten der Norm. Die Grenze 7.2(5) gilt nur für die seltene Kombination. Welche das ist, weißt
+  du, d2beam nicht.

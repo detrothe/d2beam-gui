@@ -7159,6 +7159,90 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
   <target>Senza aderenza: il cavo è ancorato solo nel primo e nell'ultimo punto e in mezzo corre nella guaina. σ_p0 è la tensione dopo l'ancoraggio; deve essere uguale su tutte le aste del cavo. Altri carichi cambiano la forza in modo uguale su tutta la lunghezza. Il cavo non conta nella sezione, l'attrito è trascurato. Con proprietà non lineari del materiale e con la teoria del secondo ordine è possibile solo in aste a strati.</target>
 </trans-unit>
+<trans-unit id="s192d1e6ab78788c3">
+  <source>Grenzen für σ_p nach EN 1992-1-1 (empfohlene Werte)</source>
+  <target>Limiti di σ_p secondo EN 1992-1-1 (valori raccomandati)</target>
+</trans-unit>
+<trans-unit id="sf0026aea2bf2a363">
+  <source>beim Spannen</source>
+  <target>durante la tesatura</target>
+</trans-unit>
+<trans-unit id="s59c9c293a9dd3d9c">
+  <source>nach dem Spannen</source>
+  <target>dopo la tesatura</target>
+</trans-unit>
+<trans-unit id="s926d1ebf46801a19">
+  <source>im Gebrauch (charakteristische Kombination)</source>
+  <target>in esercizio (combinazione caratteristica)</target>
+</trans-unit>
+<trans-unit id="s7aaf2941bd794738">
+  <source>beim Spannen σ_p0, sonst σ_p</source>
+  <target>σ_p0 durante la tesatura, altrimenti σ_p</target>
+</trans-unit>
+<trans-unit id="s042e3567bf23f49e">
+  <source>Grenze</source>
+  <target>Limite</target>
+</trans-unit>
+<trans-unit id="sf2a51fdd127d58c1">
+  <source>Ausnutzung</source>
+  <target>Sfruttamento</target>
+</trans-unit>
+<trans-unit id="s90afc072b70573d8">
+  <source>beim Spannen, 5.10.2.1</source>
+  <target>durante la tesatura, 5.10.2.1</target>
+</trans-unit>
+<trans-unit id="s893f7043c7ad6605">
+  <source>nach dem Spannen, 5.10.3</source>
+  <target>dopo la tesatura, 5.10.3</target>
+</trans-unit>
+<trans-unit id="s439294869016adf1">
+  <source>Gebrauch, 7.2(5)</source>
+  <target>in esercizio, 7.2(5)</target>
+</trans-unit>
+<trans-unit id="sd04b3b05f05991a4">
+  <source>überschritten</source>
+  <target>superato</target>
+</trans-unit>
+<trans-unit id="s9210198a7d1430a7">
+  <source>eingehalten</source>
+  <target>rispettato</target>
+</trans-unit>
+<trans-unit id="see1f99326f2e807f">
+  <source>Ohne Verbund: σ_p0 ist die Spannung nach dem Verankern. Die Spannung an der Presse beim Spannen (5.10.2.1) kennt d2beam nicht, prüfe sie selbst.</source>
+  <target>Senza aderenza: σ_p0 è la tensione dopo l'ancoraggio. d2beam non conosce la tensione al martinetto durante la tesatura (5.10.2.1); verificala tu stesso.</target>
+</trans-unit>
+<trans-unit id="s075d14fd2836a124">
+  <source>Die Grenze 7.2(5) gilt nur für die charakteristische (seltene) Kombination, also ohne Teilsicherheitsbeiwerte. Bei anderen Kombinationen hat die Zeile keine Bedeutung.</source>
+  <target>Il limite di 7.2(5) vale solo per la combinazione caratteristica (rara), quindi senza coefficienti parziali di sicurezza. Per le altre combinazioni la riga non ha significato.</target>
+</trans-unit>
+<trans-unit id="s2a94915449216200">
+  <source>Die Grenze 5.10.3 gilt nur, wenn die Kombination den Zustand direkt nach dem Spannen beschreibt.</source>
+  <target>Il limite di 5.10.3 vale solo se la combinazione descrive lo stato subito dopo la tesatura.</target>
+</trans-unit>
+<trans-unit id="seaa0c73e0de73c77">
+  <source>Kriechen, Schwinden und Relaxation berücksichtigt d2beam beim Spannglied nur, wenn du sie über den Faktor der Vorspannung in der Kombination erfasst.</source>
+  <target>d2beam considera viscosità, ritiro e rilassamento nel cavo solo se li introduci con il fattore della precompressione nella combinazione.</target>
+</trans-unit>
+<trans-unit id="se460af7100e84f70">
+  <source>Gerechnet ist der ungerissene Querschnitt. Reißt der Beton, ist σ_p größer.</source>
+  <target>Il calcolo usa la sezione non fessurata. Se il calcestruzzo si fessura, σ_p è maggiore.</target>
+</trans-unit>
+<trans-unit id="sf80361f3192e640c">
+  <source>Nationale Anhänge können andere Werte festlegen.</source>
+  <target>Gli allegati nazionali possono fissare altri valori.</target>
+</trans-unit>
+<trans-unit id="s79c0a6e412f2d49b">
+  <source>Spannglied <x id="0" equiv-text="${namen}"/>: Grenzen für σ_p nicht geprüft, der Spannstahl hat keine Festigkeiten oder ist nicht nach EN 1992-1-1.</source>
+  <target>Cavo <x id="0" equiv-text="${namen}"/>: limiti di σ_p non verificati, l'acciaio da precompressione non ha resistenze o non è secondo EN 1992-1-1.</target>
+</trans-unit>
+<trans-unit id="sfc9749cf3396f686">
+  <source>Hinweis: Spannglied <x id="0" equiv-text="${g.name}"/>, Lastfall <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² ist größer als die Grenze nach dem Spannen, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.3)</source>
+  <target>Nota: cavo <x id="0" equiv-text="${g.name}"/>, caso di carico <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² è maggiore del limite dopo la tesatura, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.3)</target>
+</trans-unit>
+<trans-unit id="sb06833f41e37a7f5">
+  <source>Hinweis: Spannglied <x id="0" equiv-text="${g.name}"/>, Lastfall <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² ist größer als die Grenze beim Spannen, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.2.1)</source>
+  <target>Nota: cavo <x id="0" equiv-text="${g.name}"/>, caso di carico <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² è maggiore del limite durante la tesatura, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.2.1)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

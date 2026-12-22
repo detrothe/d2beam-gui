@@ -411,14 +411,16 @@ Verbund und Spannschloss</a></li>
 <li><a href="#biegestab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte" id="toc-biegestab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte"><span class="toc-section-number">20.12</span> Biegestab mit Bewehrung und
 Spannglied (ideelle Querschnittswerte)</a></li>
 <li><a href="#tabelle-spannglieder" id="toc-tabelle-spannglieder"><span class="toc-section-number">20.13</span> Tabelle Spannglieder</a></li>
-<li><a href="#mehrere-spannglieder-und-lastfälle" id="toc-mehrere-spannglieder-und-lastfälle"><span class="toc-section-number">20.14</span> Mehrere Spannglieder und
+<li><a href="#grenzen-für-die-spannstahlspannung" id="toc-grenzen-für-die-spannstahlspannung"><span class="toc-section-number">20.14</span> Grenzen für die
+Spannstahlspannung</a></li>
+<li><a href="#mehrere-spannglieder-und-lastfälle" id="toc-mehrere-spannglieder-und-lastfälle"><span class="toc-section-number">20.15</span> Mehrere Spannglieder und
 Lastfälle</a></li>
-<li><a href="#spannglied-ohne-verbund" id="toc-spannglied-ohne-verbund"><span class="toc-section-number">20.15</span> Spannglied ohne Verbund</a></li>
-<li><a href="#spannglied-ohne-verbund-bei-nichtlinearem-material" id="toc-spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="toc-section-number">20.16</span> Spannglied ohne Verbund bei
+<li><a href="#spannglied-ohne-verbund" id="toc-spannglied-ohne-verbund"><span class="toc-section-number">20.16</span> Spannglied ohne Verbund</a></li>
+<li><a href="#spannglied-ohne-verbund-bei-nichtlinearem-material" id="toc-spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="toc-section-number">20.17</span> Spannglied ohne Verbund bei
 nichtlinearem Material</a></li>
-<li><a href="#spannglied-ohne-verbund-nach-theorie-ii.-ordnung" id="toc-spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="toc-section-number">20.17</span> Spannglied ohne Verbund nach
+<li><a href="#spannglied-ohne-verbund-nach-theorie-ii.-ordnung" id="toc-spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="toc-section-number">20.18</span> Spannglied ohne Verbund nach
 Theorie II. Ordnung</a></li>
-<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.18</span> Bettung, Kriechen und
+<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.19</span> Bettung, Kriechen und
 Grenzen</a></li>
 </ul></li>
 <li><a href="#dynamik-antwortspektrum" id="toc-dynamik-antwortspektrum"><span class="toc-section-number">21</span> Dynamik: Antwortspektrum</a>
@@ -9555,7 +9557,124 @@ N/mm²,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>465</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">P = 465{,}7</annotation></semantics></math>
 kN. Für „alle Kombinationen“ (Umhüllende) zeichnet die Grafik
 nichts.</p>
-<h2 data-number="20.14" id="mehrere-spannglieder-und-lastfälle"><span class="header-section-number">20.14</span> Mehrere Spannglieder und
+<h2 data-number="20.14" id="grenzen-für-die-spannstahlspannung"><span class="header-section-number">20.14</span> Grenzen für die
+Spannstahlspannung</h2>
+<p>Unter den Tabellen der Spannglieder vergleicht d2beam das größte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+jedes Spannglieds mit den Grenzen nach EN 1992-1-1, mit den empfohlenen
+Werten der Norm. Nationale Anhänge können andere Werte festlegen.</p>
+<table>
+<colgroup>
+<col style="width: 26%" />
+<col style="width: 32%" />
+<col style="width: 23%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Zustand</th>
+<th style="text-align: left;">Grenze</th>
+<th style="text-align: left;">verglichen wird</th>
+<th style="text-align: left;">steht unter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">beim Spannen, 5.10.2.1</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>80</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub><mo>;</mo><mspace width="0.222em"></mspace><mn>0</mn><mo>,</mo><mn>90</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>p</mi><mn>0</mn><mo>,</mo><mn>1</mn><mi>k</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(0{,}80\,f_{pk};\ 0{,}90\,f_{p0,1k})</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+(nur sofortiger Verbund)</td>
+<td style="text-align: left;">Lastfall</td>
+</tr>
+<tr>
+<td style="text-align: left;">nach dem Spannen, 5.10.3</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>75</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub><mo>;</mo><mspace width="0.222em"></mspace><mn>0</mn><mo>,</mo><mn>85</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>p</mi><mn>0</mn><mo>,</mo><mn>1</mn><mi>k</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(0{,}75\,f_{pk};\ 0{,}85\,f_{p0,1k})</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math></td>
+<td style="text-align: left;">Lastfall</td>
+</tr>
+<tr>
+<td style="text-align: left;">Gebrauch, 7.2(5)</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>75</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">0{,}75\,f_{pk}</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math></td>
+<td style="text-align: left;">Kombination</td>
+</tr>
+</tbody>
+</table>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>p</mi><mn>0</mn><mo>,</mo><mn>1</mn><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">f_{p0,1k}</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">f_{pk}</annotation></semantics></math>
+sind die Festigkeiten aus dem Spannstahlsatz. Das größte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+sucht d2beam an 11 Stellen je Teilelement; es kann deshalb etwas größer
+sein als der größte Wert der Tabelle Spannglieder, die nur Anfang, Mitte
+und Ende zeigt. Die Ausnutzung ist die Spannung geteilt durch die
+Grenze.</p>
+<ul>
+<li><strong>Sofortiger Verbund:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+ist die Spannung im Spannbett, sie muss die Grenze beim Spannen
+einhalten. Nach dem Lösen verkürzt sich der Beton, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+ist kleiner; dafür gilt die Grenze nach dem Spannen.</li>
+<li><strong>Ohne Verbund:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+ist die Spannung nach dem Verankern, dafür gilt die Grenze nach dem
+Spannen. Die Spannung an der Presse, vor Reibung und Keilschlupf, kennt
+d2beam nicht. Die Grenze beim Spannen prüfst du selbst.</li>
+<li><strong>Gebrauch:</strong> Die Grenze gilt für die charakteristische
+(seltene) Kombination. Welche deiner Kombinationen das ist, weiß d2beam
+nicht, darum steht der Vergleich unter jeder. Bei einer Kombination mit
+Teilsicherheitsbeiwerten hat er keine Bedeutung.</li>
+<li><strong>Theorie II. Ordnung und nichtlineares Material:</strong>
+Hier gibt es keine Ergebnisse je Lastfall. Unter der Kombination stehen
+deshalb beide Grenzen, nach dem Spannen und im Gebrauch. Die erste gilt
+nur, wenn die Kombination den Zustand direkt nach dem Spannen
+beschreibt, zum Beispiel Vorspannung und Eigengewicht.</li>
+</ul>
+<p>Die Norm meint mit 7.2(5) die Spannung nach allen Verlusten.
+Kriechen, Schwinden und Relaxation erfasst d2beam beim Spannglied nur
+über den Faktor, den du der Vorspannung in der Kombination gibst. Bei
+linearer Rechnung ist der Querschnitt ungerissen; reißt der Beton, ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+größer als in der Tabelle.</p>
+<p>Liegt schon das eingegebene
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+über seiner Grenze, steht vor der Rechnung ein Hinweis im Protokoll.
+Gerechnet wird trotzdem. Ohne Festigkeiten (Sorte „frei“) und für
+Spannstahl nach ASTM gibt es keinen Vergleich.</p>
+<p><strong>Beispiel.</strong> Biegestab mit dem geraden Spannglied von
+oben, St 1660/1860 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>p</mi><mn>0</mn><mo>,</mo><mn>1</mn><mi>k</mi></mrow></msub><mo>=</mo><mn>1600</mn></mrow><annotation encoding="application/x-tex">f_{p0,1k} = 1600</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub><mo>=</mo><mn>1860</mn></mrow><annotation encoding="application/x-tex">f_{pk} = 1860</annotation></semantics></math>
+N/mm², aber
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1500</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1500</annotation></semantics></math>
+N/mm². Beim Spannen ist die Grenze
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mn>1488</mn><mo>;</mo><mspace width="0.222em"></mspace><mn>1440</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1440</mn></mrow><annotation encoding="application/x-tex">\min(1488;\ 1440) = 1440</annotation></semantics></math>
+N/mm², die Ausnutzung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1500</mn><mi>/</mi><mn>1440</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>042</mn></mrow><annotation encoding="application/x-tex">1500/1440 = 1{,}042</annotation></semantics></math>:
+überschritten. Nach dem Lösen ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>931</mn><mo>,</mo><mn>47</mn><mo>=</mo><mn>1397</mn><mo>,</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\sigma_p = 1{,}5\cdot 931{,}47 = 1397{,}20</annotation></semantics></math>
+N/mm² gegen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mn>1395</mn><mo>;</mo><mspace width="0.222em"></mspace><mn>1360</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1360</mn></mrow><annotation encoding="application/x-tex">\min(1395;\ 1360) = 1360</annotation></semantics></math>
+N/mm², Ausnutzung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>027</mn></mrow><annotation encoding="application/x-tex">1{,}027</annotation></semantics></math>:
+überschritten. Mit einer Einzellast von 50 kN bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x = 3</annotation></semantics></math>
+m
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>105</mn></mrow><annotation encoding="application/x-tex">M = 105</annotation></semantics></math>
+kNm) wächst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+dort um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>,</mo><mn>35</mn></mrow><annotation encoding="application/x-tex">20{,}35</annotation></semantics></math>
+auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1417</mn><mo>,</mo><mn>55</mn></mrow><annotation encoding="application/x-tex">1417{,}55</annotation></semantics></math>
+N/mm², mehr als
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>75</mn><mo>⋅</mo><mn>1860</mn><mo>=</mo><mn>1395</mn></mrow><annotation encoding="application/x-tex">0{,}75\cdot 1860 = 1395</annotation></semantics></math>
+N/mm². Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1440</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1440</annotation></semantics></math>
+N/mm² sind alle drei Grenzen eingehalten (Tests t65a und t65b).</p>
+<h2 data-number="20.15" id="mehrere-spannglieder-und-lastfälle"><span class="header-section-number">20.15</span> Mehrere Spannglieder und
 Lastfälle</h2>
 <p>Ein Spannglied mit sofortigem Verbund ist <strong>immer im
 Querschnitt vorhanden</strong>, in jedem Lastfall und in jeder
@@ -9638,7 +9757,7 @@ mit, ausgegeben wird nur SG 1; in Lastfall 2 nur SG 2. Eine Kombination
 mit beiden Lastfällen zeigt beide. Soll ein Spannglied erst später zum
 Querschnitt gehören (eingebaut in einer späteren Bauphase), geht das
 noch nicht.</p>
-<h2 data-number="20.15" id="spannglied-ohne-verbund"><span class="header-section-number">20.15</span> Spannglied ohne Verbund</h2>
+<h2 data-number="20.16" id="spannglied-ohne-verbund"><span class="header-section-number">20.16</span> Spannglied ohne Verbund</h2>
 <p>Ein Spannglied ohne Verbund (Monolitze) liegt im Hüllrohr und ist nur
 an seinen beiden Enden verankert. Dazwischen kann es gleiten. Du wählst
 es im Dialog Spannglied mit <strong>Verbund: ohne Verbund</strong>, beim
@@ -9767,7 +9886,7 @@ Beim Schichtenstab geht es auch mit nichtlinearem Material und nach
 Theorie II. Ordnung (nächste Abschnitte). Externe Spannglieder, die
 zwischen Umlenkstellen frei liegen, gibst du als Fachwerkstäbe mit
 Vorspannung ein.</p>
-<h2 data-number="20.16" id="spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="header-section-number">20.16</span> Spannglied ohne Verbund bei
+<h2 data-number="20.17" id="spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="header-section-number">20.17</span> Spannglied ohne Verbund bei
 nichtlinearem Material</h2>
 <p>Stellst du die Materialeigenschaften auf „nichtlinear“, darf der
 Beton reißen. Lastfälle lassen sich dann nicht mehr überlagern, und
@@ -9888,7 +10007,7 @@ N/mm² ist überall im Spannglied gleich. Eine unabhängige Rechnung, die
 den Querschnitt an vielen Stellen löst und die Dehnung in Höhe des
 Spannglieds über die Länge integriert, liefert dieselben Werte (Test
 t63b).</p>
-<h2 data-number="20.17" id="spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="header-section-number">20.17</span> Spannglied ohne Verbund nach
+<h2 data-number="20.18" id="spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="header-section-number">20.18</span> Spannglied ohne Verbund nach
 Theorie II. Ordnung</h2>
 <p>Auch nach Theorie II. Ordnung geht das Spannglied ohne Verbund nur in
 <strong>Schichtenstäben</strong>, mit linearem und mit nichtlinearem
@@ -10017,7 +10136,7 @@ N/mm² und
 mm. Eine unabhängige Rechnung, die Querschnitt und Gleichgewicht am
 verformten Stab an vielen Stellen löst, liefert dieselben Werte (Tests
 t64e und t64f), auch hinter dem Höchstwert der Last (Test t64g).</p>
-<h2 data-number="20.18" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.18</span> Bettung, Kriechen und
+<h2 data-number="20.19" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.19</span> Bettung, Kriechen und
 Grenzen</h2>
 <p><strong>Bettung und Schubbettung.</strong> Die Matrix der elastischen
 Bettung und der Schubbettung (Kapitel 10) läuft beim Schichtenstab über

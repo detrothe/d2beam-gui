@@ -6,6 +6,7 @@ import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { bewehrung_grenzen, bezugsachse, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
+import { spann_grenze_eingehalten, spann_grenzen_satz } from './spann_grenzen';
 import { spannglied_ohne_verbund, stab_auf_gerade, spannglied_im_stab, spannglied_im_teil, spannglied_lage, spannglied_pruefen, spannglied_teilung, spannglieder, type TSpannglied } from './spannglied';
 import { querschnittset } from './querschnitte';
 import { msg, str } from '@lit/localize';
@@ -154,6 +155,7 @@ export function cad_rechnen() {
                     write(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, einen Fachwerkstab; dort wirkt es nicht`))
             }
         }
+        spann_grenzen_hinweise()
         const ohne_verbund = spannglieder_ohne_verbund_pruefen(fehler)
         if (ohne_verbund.vorhanden) {
             const elStadyn = shadow.getElementById("id_stadyn") as HTMLSelectElement | null
@@ -1370,6 +1372,46 @@ export function cad_rechnen() {
 
     return fatal_error;
 
+}
+
+//------------------------------------------------------------------------------------------------
+// Hinweis im Protokoll, wenn das eingegebene σ_p0 über der Grenze nach EN 1992-1-1 liegt (spann_grenzen.ts), je
+// Spannglied und Lastfall einmal mit dem größten Wert. Sofortiger Verbund: Spannung im Spannbett (5.10.2.1), ohne
+// Verbund: Spannung nach dem Verankern (5.10.3). Es wird trotzdem gerechnet.
+function spann_grenzen_hinweise() {
+    for (const g of spannglieder) {
+        const grenzen = spann_grenzen_satz(bewehrungssaetze.find((b) => b.name === g.satz))
+        if (!grenzen || spannglied_pruefen(g) !== '') continue
+        const groesste = new Map<number, number>()        // Lastfall → größtes σ_p0 der Stäbe
+        for (let i = 0; i < list.size; i++) {
+            const obj = list.getNext(i) as TCAD_Stab
+            if (obj.elTyp !== CAD_STAB) continue
+            const ist_biege = System !== FACHWERK && obj.get_stabtyp() === STABTYP_BIEGESTAB
+            if (!ist_schichtenstab(obj.get_stabtyp()) && !ist_biege) continue
+            if (!spannglieder_im_stab(obj).some((s) => s.g === g)) continue
+            const summe = new Map<number, number>()
+            for (const last of obj.elast) {
+                if (last.typ !== 3) continue
+                const v = last as TCAD_Vorspannung
+                const name = v.spannglied ?? ''
+                if (name !== '' && name !== g.name) continue
+                summe.set(v.lastfall, (summe.get(v.lastfall) ?? 0) + v.sigmaV)
+            }
+            for (const [lf, wert] of summe) groesste.set(lf, Math.max(groesste.get(lf) ?? 0, wert))
+        }
+        for (const [lf, wert] of groesste) {
+            const sigma = myFormat(wert, 0, 1)
+            if (spannglied_ohne_verbund(g)) {
+                if (spann_grenze_eingehalten(wert, grenzen.nach_spannen)) continue
+                const grenze = myFormat(grenzen.nach_spannen, 0, 1)
+                write(msg(str`Hinweis: Spannglied ${g.name}, Lastfall ${lf}: σ_p0 = ${sigma} N/mm² ist größer als die Grenze nach dem Spannen, ${grenze} N/mm² (EN 1992-1-1, 5.10.3)`))
+            } else {
+                if (spann_grenze_eingehalten(wert, grenzen.spannen)) continue
+                const grenze = myFormat(grenzen.spannen, 0, 1)
+                write(msg(str`Hinweis: Spannglied ${g.name}, Lastfall ${lf}: σ_p0 = ${sigma} N/mm² ist größer als die Grenze beim Spannen, ${grenze} N/mm² (EN 1992-1-1, 5.10.2.1)`))
+            }
+        }
+    }
 }
 
 //------------------------------------------------------------------------------------------------

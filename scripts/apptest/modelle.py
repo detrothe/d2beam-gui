@@ -2382,4 +2382,33 @@ for _n, _th in (("t64i_ohne_verbund_th2_senkung", "1"), ("t64j_ohne_verbund_th1_
         st = m.stab(i, j, nTeil=5); m.schicht(st); vorspannung(m, st, 1, 1000.0)
     m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.lager(c, (0, 1, 0)); m.knotenverformung(b, 2, uz="20"); m.save(_n + ".d2beam")
 
+# t65: Grenzen für σ_p nach EN 1992-1-1 (spann_grenzen.ts), St 1660/1860: 1440 beim Spannen, 1360 danach, 1395 im Gebrauch
+#   Einfeldträger 10 m, gerades Spannglied, LF 1 Vorspannung, LF 2 Einzellast 50 kN bei x = 3 m; K1 = LF 1 + LF 2,
+#   K2 = 0,85 · LF 1 + LF 2
+#   a) Biegestab, 1 Teilelement, σ_p0 = 1440: genau die Grenze, Maximum in K1 bei s = 3 m; b) σ_p0 = 1500: überschritten
+#   c/d) Biegestab bzw. Schichtenstab ohne Verbund, σ_p0 = 1360 bzw. 1400; e) Sorte „frei“; f) ASTM-Stahl;
+#   g) Schichtenstab nichtlinear; h) Schichtenstab mit Verbund, σ_p0 = 1500
+def t65(name, sigma, art="ideell", verbund="sofort", stahl=None, nl=False):
+    kombis = [["K1", "1", "1"], ["K2", "0.85", "1"]]
+    if art == "ideell": m = ideell_modell(name, _PG, kombis=kombis, nlf=2)
+    else: m = spann_modell(name, _PG, kombis=kombis, nlf=2)
+    if verbund == "ohne": ohne(m)
+    if stahl is not None:
+        satz = next(b for b in m.d["bewehrungssaetze"] if b["name"] == "Litze"); satz.update(stahl)
+    if nl: m.d["matprop_flag"] = "1"; m.d["kombination_nl"] = [knl(), knl()]
+    a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=1 if art == "ideell" else 10)
+    if art == "ideell": m.ideell(st)
+    else: m.schicht(st)
+    vorspannung(m, st, 1, sigma); m.einzellast(st, 2, 3.0, 50.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}; m.save(name + ".d2beam")
+t65("t65a_grenzen_eingehalten", 1440.0)
+t65("t65b_grenzen_ueberschritten", 1500.0)
+t65("t65c_grenzen_ohne_verbund", 1360.0, verbund="ohne")
+t65("t65d_grenzen_ohne_verbund_schicht", 1400.0, art="schicht", verbund="ohne")
+t65("t65e_grenzen_stahl_frei", 1500.0, stahl={"sorte": "", "norm": None, "stahl_nl": None})
+t65("t65f_grenzen_stahl_us", 1500.0, stahl={"sorte": "Grade 270 strand", "norm": "US", "Es": 197000,
+    "stahl_nl": {"name": "Grade 270 strand", "fyk": 1675, "k": 1860 / 1675, "eps_uk": 35, "Es": 197000}})
+t65("t65g_grenzen_nl", 1300.0, art="schicht", nl=True)
+t65("t65h_grenzen_schicht", 1500.0, art="schicht")
+
 print("Modelle geschrieben")

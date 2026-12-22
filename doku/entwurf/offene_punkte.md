@@ -14,16 +14,16 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.9.19, 22.12.2026): 1657/1657 Prüfungen bestanden, 305 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.9.21, 22.12.2026): 1724/1724 Prüfungen bestanden, 313 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, 130 Seiten, Stand 22.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, 132 Seiten, Stand 22.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 22.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.20 (federgelenke, mit Tutorial
+- **Hochladen ausstehend (Stand 22.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.21 (federgelenke, mit Tutorial
   Vorspannung, neuem Handbuch, K − K_G in der Dynamik, gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
@@ -31,7 +31,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Vorschläge für den nächsten Schritt:**
   1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main.
   2. Vorspannung: P3 (ohne Verbund) ist fertig, P2 (nachträglicher Verbund mit Reibung) ist zurückgestellt (Nutzer
-     22.12.2026). Möglich wäre die Prüfung der σ_p-Grenzen nach EC 2.
+     22.12.2026). Die Prüfung der σ_p-Grenzen ist fertig (V3.9.21).
   3. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
   4. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
   5. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
@@ -106,10 +106,11 @@ Entwurf: `schichtenstab_entwurf.md`.
   V3.9.19: Stufe P3c, Spannglied ohne Verbund beim Schichtenstab nach Th. II. O., linear und nichtlinear, Tests t64a–j,
   Handbuch Kap. 20, Kurzdoku deutsch.
   V3.9.20: Tutorial Vorspannung Beispiel 4 (ohne Verbund, Variante gerissen), Hinweistext im Dialog Spannglied berichtigt.
+  V3.9.21: Grenzen für σ_p nach EN 1992-1-1 (5.10.2.1, 5.10.3, 7.2(5)) mit den empfohlenen Werten (`spann_grenzen.ts`),
+  Tests t65a–h, Handbuch Kap. 20 „Grenzen für die Spannstahlspannung“, Kurzdoku deutsch, Tutorial.
   Offen bei der Vorspannung: P2 nachträglicher Verbund
   (Reibung, Keilschlupf; zurückgestellt), P4 zeitabhängige
-  Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O., Prüfung der σ_p-Grenzen
-  nach EC 2 5.10.2/5.10.3 und 7.2(5). Kurzdoku-Abschnitt „Vorspannung mit Spanngliedern“ erledigt (19.12.2026).
+  Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O. Kurzdoku-Abschnitt „Vorspannung mit Spanngliedern“ erledigt (19.12.2026).
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.

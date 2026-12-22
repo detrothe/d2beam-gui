@@ -2,16 +2,19 @@
 // und σ des Stahls je Bewehrungslage, an Anfang, Mitte und Ende des Elements und an der Stelle des betragsgrößten
 // Moments. Spannungen aus N, M und der Temperatur des Lastfalls bzw. der Kombination (schicht_rechnen.ts).
 
-import { msg } from '@lit/localize';
+import { msg, str } from '@lit/localize';
 import { el } from './rechnen_system';
-import { nelem } from './rechnen_zustand';
+import { nelem, nlastfaelle } from './rechnen_zustand';
 import { el_name } from './elementnamen';
 import { myFormat } from './utility';
 import { sg_zeilen, type TZeile } from './extremwerte';
 import type { THauptspannung, TSchichtSpannungen } from './schicht_rechnen';
 import type { TIdeellSpannung } from './ideell';
 import { schicht_optionen } from './schichtenstab';
+import { matprop_flag } from './rechnen_optionen';
 import { spannglied_ohne_verbund, spannglieder } from './spannglied';
+import { bewehrungssaetze } from './schichtquerschnitt';
+import { spann_grenzen_satz, spann_nachweise, type TSpannNachweis, type TSpannZustand } from './spann_grenzen';
 
 // Tabellen in Ausgabe und PDF bleiben linear (Zustand I), auch wenn die Grafik Zustand II zeigt
 function linear<T>(f: () => T): T {
@@ -254,6 +257,106 @@ function ausgabe_spannglieder(newDiv: HTMLDivElement, lf: number, gleichgewicht:
         p2.style.fontSize = '0.9rem'
         newDiv.appendChild(p2)
     }
+    ausgabe_spann_grenzen(newDiv, lf, gleichgewicht, theorie2)
+}
+
+//------------------------------------------------------------------------------------------------
+// Vergleich von σ_p mit den Grenzen nach EN 1992-1-1 (spann_grenzen.ts), eine Tabelle für alle Spannglieder.
+// theorie2 = true heißt hier wie oben: Th. II. O. oder nichtlinear, dann ist lf eine Kombination.
+interface TGrenzTabelle {
+    zeilen: { name: string; n: TSpannNachweis }[];
+    ohne_pruefung: string[];               // Spannglieder ohne Festigkeiten bzw. mit Stahl nicht nach EN
+    hinweise: string[];
+}
+
+export const GRENZ_TITEL = () => msg('Grenzen für σ_p nach EN 1992-1-1 (empfohlene Werte)')
+export const GRENZ_KOPF = (): [string, string][] => [
+    [msg('Spannglied'), ''], [msg('Zustand'), ''], ['max&nbsp;σ&nbsp;[N/mm²]', msg('beim Spannen σ_p0, sonst σ_p')],
+    ['s&nbsp;[m]', msg('Lauflänge ab dem Anfang des Spannglieds')], [msg('Grenze') + '&nbsp;[N/mm²]', ''],
+    [msg('Ausnutzung'), ''], ['', '']]
+
+function spann_zustand_text(zustand: TSpannZustand): string {
+    if (zustand === 'spannen') return msg('beim Spannen, 5.10.2.1')
+    if (zustand === 'nach_spannen') return msg('nach dem Spannen, 5.10.3')
+    return msg('Gebrauch, 7.2(5)')
+}
+export function grenz_zeile_text(z: { name: string; n: TSpannNachweis }): string[] {
+    let urteil = msg('überschritten')
+    if (z.n.eingehalten) urteil = msg('eingehalten')
+    return [z.name, spann_zustand_text(z.n.zustand), myFormat(z.n.sigma, 2, 2), myFormat(z.n.s, 2, 2), myFormat(z.n.grenze, 2, 2),
+        myFormat(z.n.ausnutzung, 3, 3), urteil]
+}
+
+export function spann_grenz_tabelle(lf: number, gleichgewicht: boolean, theorie2: boolean): TGrenzTabelle {
+    const erg: TGrenzTabelle = { zeilen: [], ohne_pruefung: [], hinweise: [] }
+    let ergebnis: 'lastfall' | 'kombination' | 'kombination_direkt' = 'kombination'
+    if (theorie2) ergebnis = 'kombination_direkt'
+    else if (lf < nlastfaelle) ergebnis = 'lastfall'
+    let ohne_verbund = false
+    // feiner als die Tabelle oben, damit das Maximum zwischen Anfang, Mitte und Ende nicht verloren geht
+    for (const t of spann_tabellen(lf, gleichgewicht, theorie2, 11)) {
+        const grenzen = spann_grenzen_satz(bewehrungssaetze.find((b) => b.name === t.satz))
+        if (!grenzen) {
+            erg.ohne_pruefung.push(t.name)
+            continue
+        }
+        const nachweise = spann_nachweise(t.zeilen, t.ohne_verbund, grenzen, ergebnis)
+        for (const n of nachweise) erg.zeilen.push({ name: t.name, n })
+        if (nachweise.length > 0 && t.ohne_verbund) ohne_verbund = true
+    }
+    if (erg.zeilen.length > 0) {
+        if (ergebnis === 'lastfall') {
+            if (ohne_verbund) erg.hinweise.push(msg('Ohne Verbund: σ_p0 ist die Spannung nach dem Verankern. Die Spannung an der Presse beim Spannen (5.10.2.1) kennt d2beam nicht, prüfe sie selbst.'))
+        } else {
+            erg.hinweise.push(msg('Die Grenze 7.2(5) gilt nur für die charakteristische (seltene) Kombination, also ohne Teilsicherheitsbeiwerte. Bei anderen Kombinationen hat die Zeile keine Bedeutung.'))
+            if (ergebnis === 'kombination_direkt') erg.hinweise.push(msg('Die Grenze 5.10.3 gilt nur, wenn die Kombination den Zustand direkt nach dem Spannen beschreibt.'))
+            erg.hinweise.push(msg('Kriechen, Schwinden und Relaxation berücksichtigt d2beam beim Spannglied nur, wenn du sie über den Faktor der Vorspannung in der Kombination erfasst.'))
+            if (matprop_flag === 0) erg.hinweise.push(msg('Gerechnet ist der ungerissene Querschnitt. Reißt der Beton, ist σ_p größer.'))
+        }
+        erg.hinweise.push(msg('Nationale Anhänge können andere Werte festlegen.'))
+    }
+    if (erg.ohne_pruefung.length > 0) {
+        const namen = erg.ohne_pruefung.join(', ')
+        erg.hinweise.push(msg(str`Spannglied ${namen}: Grenzen für σ_p nicht geprüft, der Spannstahl hat keine Festigkeiten oder ist nicht nach EN 1992-1-1.`))
+    }
+    return erg
+}
+
+function ausgabe_spann_grenzen(newDiv: HTMLDivElement, lf: number, gleichgewicht: boolean, theorie2: boolean) {
+    const g = spann_grenz_tabelle(lf, gleichgewicht, theorie2)
+    if (g.zeilen.length > 0) {
+        const kopf = document.createElement('p')
+        kopf.innerHTML = '<b>' + tief(GRENZ_TITEL()) + '</b>'
+        newDiv.appendChild(kopf)
+        const table = document.createElement('table')
+        table.setAttribute('class', 'output_table')
+        table.style.border = 'none'
+        newDiv.appendChild(table)
+        const row = table.createTHead().insertRow()
+        for (const [k, title] of GRENZ_KOPF()) {
+            const c = document.createElement('th')
+            c.innerHTML = k
+            c.title = title
+            c.setAttribute('class', 'table_cell_center')
+            row.appendChild(c)
+        }
+        for (const z of g.zeilen) {
+            const r = table.insertRow(-1)
+            const texte = grenz_zeile_text(z)
+            for (let k = 0; k < texte.length; k++) {
+                const c = r.insertCell(k)
+                c.textContent = texte[k]
+                if (k < 2) c.setAttribute('class', 'table_cell_center')
+                else c.setAttribute('class', 'table_cell_right')
+                if (k === 6 && !z.n.eingehalten) c.style.fontWeight = 'bold'
+            }
+        }
+    }
+    if (g.hinweise.length === 0) return
+    const p = document.createElement('p')
+    p.innerHTML = tief(g.hinweise.join(' '))
+    p.style.fontSize = '0.9rem'
+    newDiv.appendChild(p)
 }
 export function spann_untertitel(t: TSpannTabelle): string {
     let text = msg('Spannglied') + ' ' + t.name + '  (' + t.satz + ', A_p = ' + myFormat(t.Ap, 2, 2) + ' cm²)'

@@ -8,6 +8,8 @@ import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 import { ALPHA_T_STAHL, EIGENE_WERTE, TBewehrungssatz, TBewehrungsLage, as_aus_n_d, bewehrungssatz_pruefen } from '../pages/schichtquerschnitt';
 import { aktive_norm, type TStahlSorte } from '../pages/normen';
+import { spann_grenzen_satz } from '../pages/spann_grenzen';
+import { myFormat } from '../pages/utility';
 
 
 function bewehrungssatz_standard(name: string, art?: 'spann'): TBewehrungssatz {
@@ -176,6 +178,17 @@ export class drDialogBewehrungssatz extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   private spann_grenzen_text() {
+      // Grenzen der Spannstahlspannung nach EN 1992-1-1 zur gewählten Sorte
+      if (this.b.art !== 'spann') return '';
+      const g = spann_grenzen_satz(this.b);
+      if (!g) return '';
+      return html`<p class="hinweis">${msg('Grenzen für σ_p nach EN 1992-1-1 (empfohlene Werte)')}:
+         ${msg('beim Spannen')} ${myFormat(g.spannen, 0, 1)}, ${msg('nach dem Spannen')} ${myFormat(g.nach_spannen, 0, 1)},
+         ${msg('im Gebrauch (charakteristische Kombination)')} ${myFormat(g.gebrauch, 0, 1)} N/mm²</p>`;
+   }
+
+   //----------------------------------------------------------------------------------------------
    render() {
       const fehler = bewehrungssatz_pruefen(this.b);
       const summe = this.b.lagen.reduce((s, l) => s + (l.As > 0 ? l.As : 0), 0);
@@ -194,6 +207,7 @@ export class drDialogBewehrungssatz extends LitElement {
          </select></p>
 
          ${this.stahl_auswahl()}
+         ${this.spann_grenzen_text()}
 
          <dr-tabelle id="id_bw_tabelle" nzeilen="1" nspalten="5"
             columns=${JSON.stringify(['No', 'n', 'Ø [mm]', 'A<sub>s</sub> [cm²]', 'z̄ [cm]', msg('Bezug')])} typs='["-", "number", "number", "number", "number", "auswahl"]'

@@ -7159,6 +7159,90 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
   <target>Sans adhérence : le câble n'est ancré qu'au premier et au dernier point et se trouve entre les deux dans la gaine. σ_p0 est la contrainte après l'ancrage ; elle doit être la même sur toutes les barres du câble. Les autres charges modifient la force de façon égale sur toute la longueur. Le câble ne compte pas dans la section, le frottement est négligé. Avec des propriétés de matériau non linéaires et au second ordre, cela n'est possible que dans des barres multicouches.</target>
 </trans-unit>
+<trans-unit id="s192d1e6ab78788c3">
+  <source>Grenzen für σ_p nach EN 1992-1-1 (empfohlene Werte)</source>
+  <target>Limites de σ_p selon EN 1992-1-1 (valeurs recommandées)</target>
+</trans-unit>
+<trans-unit id="sf0026aea2bf2a363">
+  <source>beim Spannen</source>
+  <target>lors de la mise en tension</target>
+</trans-unit>
+<trans-unit id="s59c9c293a9dd3d9c">
+  <source>nach dem Spannen</source>
+  <target>après la mise en tension</target>
+</trans-unit>
+<trans-unit id="s926d1ebf46801a19">
+  <source>im Gebrauch (charakteristische Kombination)</source>
+  <target>en service (combinaison caractéristique)</target>
+</trans-unit>
+<trans-unit id="s7aaf2941bd794738">
+  <source>beim Spannen σ_p0, sonst σ_p</source>
+  <target>σ_p0 lors de la mise en tension, sinon σ_p</target>
+</trans-unit>
+<trans-unit id="s042e3567bf23f49e">
+  <source>Grenze</source>
+  <target>Limite</target>
+</trans-unit>
+<trans-unit id="sf2a51fdd127d58c1">
+  <source>Ausnutzung</source>
+  <target>Taux d'utilisation</target>
+</trans-unit>
+<trans-unit id="s90afc072b70573d8">
+  <source>beim Spannen, 5.10.2.1</source>
+  <target>lors de la mise en tension, 5.10.2.1</target>
+</trans-unit>
+<trans-unit id="s893f7043c7ad6605">
+  <source>nach dem Spannen, 5.10.3</source>
+  <target>après la mise en tension, 5.10.3</target>
+</trans-unit>
+<trans-unit id="s439294869016adf1">
+  <source>Gebrauch, 7.2(5)</source>
+  <target>en service, 7.2(5)</target>
+</trans-unit>
+<trans-unit id="sd04b3b05f05991a4">
+  <source>überschritten</source>
+  <target>dépassé</target>
+</trans-unit>
+<trans-unit id="s9210198a7d1430a7">
+  <source>eingehalten</source>
+  <target>respecté</target>
+</trans-unit>
+<trans-unit id="see1f99326f2e807f">
+  <source>Ohne Verbund: σ_p0 ist die Spannung nach dem Verankern. Die Spannung an der Presse beim Spannen (5.10.2.1) kennt d2beam nicht, prüfe sie selbst.</source>
+  <target>Sans adhérence : σ_p0 est la contrainte après l'ancrage. d2beam ne connaît pas la contrainte au vérin lors de la mise en tension (5.10.2.1) ; vérifie-la toi-même.</target>
+</trans-unit>
+<trans-unit id="s075d14fd2836a124">
+  <source>Die Grenze 7.2(5) gilt nur für die charakteristische (seltene) Kombination, also ohne Teilsicherheitsbeiwerte. Bei anderen Kombinationen hat die Zeile keine Bedeutung.</source>
+  <target>La limite de 7.2(5) ne vaut que pour la combinaison caractéristique (rare), donc sans coefficients partiels de sécurité. Pour les autres combinaisons, cette ligne n'a pas de signification.</target>
+</trans-unit>
+<trans-unit id="s2a94915449216200">
+  <source>Die Grenze 5.10.3 gilt nur, wenn die Kombination den Zustand direkt nach dem Spannen beschreibt.</source>
+  <target>La limite de 5.10.3 ne vaut que si la combinaison décrit l'état juste après la mise en tension.</target>
+</trans-unit>
+<trans-unit id="seaa0c73e0de73c77">
+  <source>Kriechen, Schwinden und Relaxation berücksichtigt d2beam beim Spannglied nur, wenn du sie über den Faktor der Vorspannung in der Kombination erfasst.</source>
+  <target>d2beam ne tient compte du fluage, du retrait et de la relaxation pour le câble que si tu les introduis par le facteur de la précontrainte dans la combinaison.</target>
+</trans-unit>
+<trans-unit id="se460af7100e84f70">
+  <source>Gerechnet ist der ungerissene Querschnitt. Reißt der Beton, ist σ_p größer.</source>
+  <target>Le calcul utilise la section non fissurée. Si le béton se fissure, σ_p est plus grand.</target>
+</trans-unit>
+<trans-unit id="sf80361f3192e640c">
+  <source>Nationale Anhänge können andere Werte festlegen.</source>
+  <target>Les annexes nationales peuvent fixer d'autres valeurs.</target>
+</trans-unit>
+<trans-unit id="s79c0a6e412f2d49b">
+  <source>Spannglied <x id="0" equiv-text="${namen}"/>: Grenzen für σ_p nicht geprüft, der Spannstahl hat keine Festigkeiten oder ist nicht nach EN 1992-1-1.</source>
+  <target>Câble <x id="0" equiv-text="${namen}"/> : limites de σ_p non vérifiées, l'acier de précontrainte n'a pas de résistances ou n'est pas selon EN 1992-1-1.</target>
+</trans-unit>
+<trans-unit id="sfc9749cf3396f686">
+  <source>Hinweis: Spannglied <x id="0" equiv-text="${g.name}"/>, Lastfall <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² ist größer als die Grenze nach dem Spannen, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.3)</source>
+  <target>Remarque : câble <x id="0" equiv-text="${g.name}"/>, cas de charge <x id="1" equiv-text="${lf}"/> : σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² dépasse la limite après la mise en tension, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.3)</target>
+</trans-unit>
+<trans-unit id="sb06833f41e37a7f5">
+  <source>Hinweis: Spannglied <x id="0" equiv-text="${g.name}"/>, Lastfall <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² ist größer als die Grenze beim Spannen, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.2.1)</source>
+  <target>Remarque : câble <x id="0" equiv-text="${g.name}"/>, cas de charge <x id="1" equiv-text="${lf}"/> : σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² dépasse la limite lors de la mise en tension, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.2.1)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

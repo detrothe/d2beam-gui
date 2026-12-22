@@ -7,7 +7,8 @@ import { bau_zustand_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigeru
 import { ausfall_text, knotenfeder_eingabe_zeilen } from "./prot_eingabe";
 import { zv_erg } from "./zeitverlauf";
 import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
-  spann_tabellen, SPANN_TITEL, SPANN_HINWEIS, SPANN_HINWEIS_OHNE, SPANN_KOPF, spann_untertitel, spann_zeile_text } from "./ausgabe_schicht";
+  spann_tabellen, SPANN_TITEL, SPANN_HINWEIS, SPANN_HINWEIS_OHNE, SPANN_KOPF, spann_untertitel, spann_zeile_text,
+  spann_grenz_tabelle, GRENZ_TITEL, GRENZ_KOPF, grenz_zeile_text } from "./ausgabe_schicht";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -2069,6 +2070,27 @@ function pdf_spannglieder(lf_index: number, theorie2: boolean, yy: number, links
   let hinweis = SPANN_HINWEIS()
   if (tabellen.some((t) => t.ohne_verbund)) hinweis += '. ' + SPANN_HINWEIS_OHNE()
   for (const zeile of doc.splitTextToSize(hinweis, 180)) {
+    yy = testSeite(yy, fs, 1, 1);
+    doc.text(zeile, links, yy);
+    yy = neueZeile(yy, fs, 1);
+  }
+  doc.setFontSize(fs);
+  return pdf_spann_grenzen(lf_index, theorie2, yy, links, fs)
+}
+
+//----------------------------------------------------------------------------------------------
+// Vergleich von σ_p mit den Grenzen nach EN 1992-1-1, Tabelle wie in der Ausgabe (ausgabe_schicht.ts)
+function pdf_spann_grenzen(lf_index: number, theorie2: boolean, yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+  const g = spann_grenz_tabelle(lf_index, ausgabe_gleichgewichtSG, theorie2)
+  if (g.zeilen.length > 0) {
+    yy = neueZeile(yy, fs, 1);
+    yy = pdf_tabelle('<b>' + GRENZ_TITEL() + '</b>', GRENZ_KOPF(), g.zeilen.map(grenz_zeile_text), yy, links, fs,
+      g.zeilen.map((z) => [false, false, false, false, false, false, !z.n.eingehalten]));
+  }
+  if (g.hinweise.length === 0) return yy
+  doc.setFontSize(fs - 1);
+  for (const zeile of doc.splitTextToSize(g.hinweise.join(' '), 180)) {
     yy = testSeite(yy, fs, 1, 1);
     doc.text(zeile, links, yy);
     yy = neueZeile(yy, fs, 1);

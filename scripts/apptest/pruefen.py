@@ -3119,6 +3119,69 @@ for _t, _tol, _f in (('σ_p [N/mm²]', 0.006, lambda z: sg_tab(z, '## Kombinatio
 PRUEFUNGEN.append(('t64i_ohne_verbund_th2_senkung', 'Stützensenkung gibt einen Zuwachs Δσ_p > 5 N/mm²', 1.0, 0.0,
                    lambda z: float(sg_tab(z, '## Kombination 1', 5.0, 5) > 5)))
 
+# t65: Grenzen für σ_p nach EN 1992-1-1; Zeile: Spannglied, Zustand, max σ, s, Grenze, Ausnutzung, Urteil
+_ZUSTAND65 = {'spannen': '5.10.2.1', 'nach': '5.10.3', 'gebrauch': '7.2(5)'}
+def _abschnitt65(z, ue):
+    """Zeilen eines Lastfalls bzw. einer Kombination bis zur nächsten Überschrift dieser Art bzw. bis zum PDF"""
+    t = ab_ueberschrift(z, ue)
+    for i, r in enumerate(t[1:], 1):
+        if re.match(r'## (Lastfall|Kombination) \d+$', r.strip()) or r.startswith('=====PDF'):
+            return t[:i]
+    return t
+def _grenz65(z, ue, zustand):
+    """Zeile der Tabelle der Grenzen, None wenn sie fehlt"""
+    for r in tabelle(_abschnitt65(z, ue), 'Grenzen für'):
+        if _ZUSTAND65[zustand] in r[1]:
+            return r
+    return None
+_sp65 = lambda f, M: _isp(_PG, 3.0, _EIa, M=M, f=f)[3]            # Biegestab bei x = 3 m, M = 50 · 3 · 7 / 10 = 105 kNm
+for _m, _ue, _zu, _sig, _gr in (
+        ('t65a_grenzen_eingehalten', '## Lastfall 1', 'spannen', 1440.0, 1440.0),
+        ('t65a_grenzen_eingehalten', '## Lastfall 1', 'nach', 1.44 * _sp65(1, 0), 1360.0),
+        ('t65a_grenzen_eingehalten', '## Kombination 1', 'gebrauch', _sp65(1.44, 105.0), 1395.0),
+        ('t65a_grenzen_eingehalten', '## Kombination 2', 'gebrauch', _sp65(1.44 * 0.85, 105.0), 1395.0),
+        ('t65b_grenzen_ueberschritten', '## Lastfall 1', 'spannen', 1500.0, 1440.0),
+        ('t65b_grenzen_ueberschritten', '## Lastfall 1', 'nach', 1.5 * _sp65(1, 0), 1360.0),
+        ('t65b_grenzen_ueberschritten', '## Kombination 1', 'gebrauch', _sp65(1.5, 105.0), 1395.0),
+        ('t65b_grenzen_ueberschritten', '## Kombination 2', 'gebrauch', _sp65(1.5 * 0.85, 105.0), 1395.0),
+        ('t65c_grenzen_ohne_verbund', '## Lastfall 1', 'nach', 1360.0, 1360.0),
+        ('t65d_grenzen_ohne_verbund_schicht', '## Lastfall 1', 'nach', 1400.0, 1360.0),
+        ('t65h_grenzen_schicht', '## Lastfall 1', 'spannen', 1500.0, 1440.0),
+        ('t65h_grenzen_schicht', '## Lastfall 1', 'nach', _spann_sp(0.2, 1.5)[2], 1360.0)):
+    _w = f'Grenzen ({_ue[3:]}, {_ZUSTAND65[_zu]}):'
+    _z65 = lambda z, u=_ue, zu=_zu: _grenz65(z, u, zu)
+    PRUEFUNGEN.append((_m, f'{_w} max σ [N/mm²]', _sig, 0.02, lambda z, f=_z65: zahl(f(z)[2])))
+    PRUEFUNGEN.append((_m, f'{_w} Grenze [N/mm²]', _gr, 0.006, lambda z, f=_z65: zahl(f(z)[4])))
+    PRUEFUNGEN.append((_m, f'{_w} Ausnutzung', _sig / _gr, 0.0006, lambda z, f=_z65: zahl(f(z)[5])))
+    PRUEFUNGEN.append((_m, f'{_w} eingehalten', float(_sig <= _gr + 0.005), 0.0, lambda z, f=_z65: {'eingehalten': 1.0, 'überschritten': 0.0}[f(z)[6].strip()]))
+PRUEFUNGEN.append(('t65a_grenzen_eingehalten', 'Grenzen (K1): Stelle des größten σ_p unter der Einzellast, s [m]', 3.0, 0.006,
+                   lambda z: zahl(_grenz65(z, '## Kombination 1', 'gebrauch')[3])))
+for _m, _ue, _zu, _da, _t in (('t65a_grenzen_eingehalten', '## Kombination 1', 'nach', 0, 'linear, Kombination: keine Zeile 5.10.3'),
+                              ('t65a_grenzen_eingehalten', '## Lastfall 1', 'gebrauch', 0, 'Lastfall: keine Zeile 7.2(5)'),
+                              ('t65a_grenzen_eingehalten', '## Lastfall 2', 'nach', 0, 'Lastfall ohne Vorspannung: keine Tabelle'),
+                              ('t65c_grenzen_ohne_verbund', '## Lastfall 1', 'spannen', 0, 'ohne Verbund: keine Zeile 5.10.2.1'),
+                              ('t65c_grenzen_ohne_verbund', '## Lastfall 2', 'nach', 0, 'ohne Verbund, nur Δσ_p: keine Tabelle'),
+                              ('t65e_grenzen_stahl_frei', '## Lastfall 1', 'spannen', 0, 'Stahl frei: keine Tabelle'),
+                              ('t65f_grenzen_stahl_us', '## Lastfall 1', 'spannen', 0, 'ASTM-Stahl: keine Tabelle'),
+                              ('t65g_grenzen_nl', '## Kombination 1', 'nach', 1, 'nichtlinear: Zeile 5.10.3'),
+                              ('t65g_grenzen_nl', '## Kombination 1', 'gebrauch', 1, 'nichtlinear: Zeile 7.2(5)')):
+    PRUEFUNGEN.append((_m, 'Grenzen, ' + _t, float(_da), 0.0, lambda z, u=_ue, zu=_zu: float(len(_abschnitt65(z, u)) > 5 and _grenz65(z, u, zu) is not None)))
+def _hat65(muster, ue=None):
+    return lambda z: float(any(re.search(muster, r) for r in (_abschnitt65(z, ue) if ue else z)))
+for _m, _mu, _ue, _da, _t in (
+        ('t65a_grenzen_eingehalten', r'Hinweis: Spannglied SG1, Lastfall', None, 0, 'Protokoll: kein Hinweis bei σ_p0 = Grenze'),
+        ('t65b_grenzen_ueberschritten', r'Hinweis: Spannglied SG1, Lastfall 1: σ_p0 = 1\.?500 N/mm² .*Spannen, 1\.?440 N/mm² .*5\.10\.2\.1', None, 1, 'Protokoll: Hinweis 5.10.2.1'),
+        ('t65c_grenzen_ohne_verbund', r'Hinweis: Spannglied SG1, Lastfall', None, 0, 'Protokoll: kein Hinweis bei σ_p0 = Grenze'),
+        ('t65c_grenzen_ohne_verbund', r'an der Presse', '## Lastfall 1', 1, 'Hinweis auf die Spannung an der Presse'),
+        ('t65d_grenzen_ohne_verbund_schicht', r'Hinweis: Spannglied SG1, Lastfall 1: σ_p0 = 1\.?400 N/mm² .*Spannen, 1\.?360 N/mm² .*5\.10\.3', None, 1, 'Protokoll: Hinweis 5.10.3'),
+        ('t65e_grenzen_stahl_frei', r'nicht geprüft', '## Lastfall 1', 1, 'Stahl frei: Text „nicht geprüft“'),
+        ('t65f_grenzen_stahl_us', r'nicht geprüft', '## Lastfall 1', 1, 'ASTM-Stahl: Text „nicht geprüft“')):
+    PRUEFUNGEN.append((_m, 'Grenzen, ' + _t, float(_da), 0.0, _hat65(_mu, _ue)))
+PRUEFUNGEN.append(('t65g_grenzen_nl', 'Grenzen, nichtlinear: max σ wie in der Tabelle Spannglieder [N/mm²]', 0.0, 0.011,
+                   lambda z: zahl(_grenz65(z, '## Kombination 1', 'gebrauch')[2]) - max(zahl(r[6]) for r in tabelle(ab_ueberschrift(z, '## Kombination 1'), 'Spannglied SG1 '))))
+PRUEFUNGEN.append(('t65b_grenzen_ueberschritten', 'PDF: Zeile 5.10.2.1 überschritten', 1.0, 0.0,
+                   lambda z: pdf_hat(z, r'^SG1\s+beim Spannen, 5\.10\.2\.1\s+1\.?500,00\s+0,00\s+1\.?440,00\s+1,042\s+überschritten$')))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
