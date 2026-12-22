@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 21. Dezember 2026, V3.9.16 (Branch `federgelenke`, gepusht). Zusammengestellt aus den Entwürfen
+Stand 22. Dezember 2026, V3.9.17 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -14,23 +14,24 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.9.15, 21.12.2026): 1521/1521 Prüfungen bestanden, 274 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.9.17, 22.12.2026): 1574/1574 Prüfungen bestanden, 285 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, 127 Seiten, Stand 21.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–21, 128 Seiten, Stand 22.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 21.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.16 (federgelenke, mit Tutorial
+- **Hochladen ausstehend (Stand 22.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.17 (federgelenke, mit Tutorial
   Vorspannung, neuem Handbuch, K − K_G in der Dynamik, gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
-  demselben Stand.
+  V3.9.16.
 - **Vorschläge für den nächsten Schritt:**
   1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main.
-  2. Vorspannung Stufe P2: nachträglicher Verbund mit Reibungsverlusten (`vorspannung_entwurf.md`).
+  2. Vorspannung Stufe P3b: Spannglied ohne Verbund beim Schichtenstab nichtlinear, danach P3c Th. II. O.
+     (`vorspannung_entwurf.md`). P2 (nachträglicher Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
   3. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
   4. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
   5. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
@@ -97,7 +98,11 @@ Entwurf: `schichtenstab_entwurf.md`.
   anzeigen“ ohne Verformungen (mit Verformungen bewusst nicht, Nutzer 19.12.2026).
   V3.7.41: Beschriftung der Bettung k₀ und k₁ in zwei Zeilen (Wert 0 entfällt), im Tab Ergebnisse einmal je
   Eingabestab und über den Flächen.
-  Offen bei der Vorspannung: P2 nachträglicher Verbund (Reibung, Keilschlupf), P3 ohne Verbund, P4 zeitabhängige
+  V3.9.17: Stufe P3a, Spannglied ohne Verbund (Auswahl im Dialog Spannglied), linear Th. I. O., Biegestab und
+  Schichtenstab: ΔP je Lastfall nach dem Kraftgrößenverfahren (`spannglieder_ohne_verbund_rechnen` in rechnen.ts),
+  Tests t62a–k, Handbuch Kap. 20 „Spannglied ohne Verbund“, Kurzdoku deutsch.
+  Offen bei der Vorspannung: P3b ohne Verbund nichtlinear, P3c ohne Verbund Th. II. O., P2 nachträglicher Verbund
+  (Reibung, Keilschlupf; zurückgestellt), P4 zeitabhängige
   Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O., Prüfung der σ_p-Grenzen
   nach EC 2 5.10.2/5.10.3 und 7.2(5). Kurzdoku-Abschnitt „Vorspannung mit Spanngliedern“ erledigt (19.12.2026).
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
@@ -243,7 +248,7 @@ Offen und erledigt (chronologisch):
 
 ## 6. Dokumentation und Übersetzung
 
-- Theorie-Handbuch (127 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Theorie-Handbuch (128 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
 - Kurzdokumentation ergänzen: Eigenform-Animation mit Tempo-Regler und Hüllkurve, Schichtenstab, Schubbettung,
   Extremwerte, Laststufen abspielen (prüfen, was schon drinsteht).

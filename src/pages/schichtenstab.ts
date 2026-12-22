@@ -207,19 +207,67 @@ export class CSchichtStab extends CTimoshenko_beam {
             const l = eload[ie]
             if (l.element !== this.ielem || (l.art !== 9 && l.art !== 10)) continue
             const f = this.lastfaktor(lf, l.lf)
-            if (f !== 0) zw = this.zwang_addieren(zw, l.art, l.sigmaV, l.delta_s, l.spannglied, f)
+            if (f !== 0) zw = this.zwang_addieren(zw, l.art, l.sigmaV, l.delta_s, l.spannglied, f, l.ist_zuwachs)
         }
         return zw
     }
 
     // σ_V [kN/m²] auf die Spannglieder (name '' = alle im Element): ε_p0 = σ_V / E_p; Spannschloss δ_s [m]: δ_s / L
-    private zwang_addieren(zw: TZwang, art: number, sigmaV: number, delta_s: number, name: string, f: number): TZwang {
+    private zwang_addieren(zw: TZwang, art: number, sigmaV: number, delta_s: number, name: string, f: number, ist_zuwachs = false): TZwang {
         if (art === 10) return { ...zw, ef: (zw.ef ?? 0) + f * delta_s / this.sl }
         const vd = zw.vd ? zw.vd.slice() : new Array(this.sd.lagen.length).fill(0.0)
         this.sd.lagen.forEach((la, j) => {
             if (la.spann && (name === '' || name === la.spann)) vd[j] += f * sigmaV / 1000 / la.Es
         })
-        return { ...zw, vd }
+        if (!ist_zuwachs) return { ...zw, vd }
+        const vd_zuwachs = zw.vd_zuwachs ? zw.vd_zuwachs.slice() : new Array(this.sd.lagen.length).fill(0.0)
+        this.sd.lagen.forEach((la, j) => {
+            if (la.spann === name) vd_zuwachs[j] += f * sigmaV / 1000 / la.Es
+        })
+        return { ...zw, vd, vd_zuwachs }
+    }
+
+    // Verlängerung der Achse des Spannglieds im Element ohne seine Wärmedehnung [m] im Lastfall lf_index: ∫ (ε0 + z_p κ) dx mit den Ansätzen des
+    // Elements, das ist der negative Lastvektor der Spanngliedkraft 1 mal Verformungen (die Kraft zieht die Enden
+    // zusammen; Th. I. O., nach berechneInterneKraefte)
+    verlaengerung_spannglied(name: string, lf_index: number): number {
+        if (!this.isActive) return 0.0
+        const la = this.sd.lagen.find((l) => l.spann === name)
+        if (!la) return 0.0
+        const d = this.freiheitsgrade(this.sg_kontext(this.ielem, lf_index))
+        const f = this.lastvektor_zwang(9, 0, 0, this.zwang_addieren({}, 9, 1.0 / (la.As / 1e4), 0, name, 1.0))
+        let summe = 0.0
+        for (let a = 0; a < this.nfg; a++) summe -= f[a] * d[a]
+        const [To, Tu] = this.temperatur(lf_index)
+        if (To !== 0 || Tu !== 0) {
+            const alpha = la.alphaT ?? alpha_beton(this.sd.q)
+            for (let g = 0; g < GAUSS_LAST.xi.length; g++) {
+                const x = this.sd.xa + GAUSS_LAST.xi[g] * (this.sd.xe - this.sd.xa)
+                const Z = zeilen_bei(this.sd, x)
+                const zo = Z[0].z, zu = Z[Z.length - 1].z
+                const zp = la.z_bei ? la.z_bei(x, Z) : la.lage.z
+                summe -= GAUSS_LAST.w[g] * this.sl * alpha * (To + (Tu - To) * (zp - zo) / (zu - zo))
+            }
+        }
+        return summe
+    }
+
+    // Lastvektor aus den Schnittgrößen des Zwangs bei ε0 = κ = 0: Temperatur (To oben, Tu unten, linear über die Höhe),
+    // Vorspannung (Vordehnung der Spannglieder, z̄ der Spannglieder quadratisch in x, daher mehr Punkte), Spannschloss
+    private lastvektor_zwang(art: number, To: number, Tu: number, zw: TZwang): number[] {
+        const L = this.sl, n = this.nfg
+        const f = new Array(n).fill(0.0)
+        const ip = integrationspunkte(0, Math.max(4, this.sd.p + 3) + (art === 9 ? 2 : 0))
+        for (let g = 0; g < ip.xi.length; g++) {
+            const xi = ip.xi[g], wg = ip.w[g] * L
+            const x = this.sd.xa + xi * (this.sd.xe - this.sd.xa)
+            const { NT, MT } = temperatur_schnittgroessen(this.sd, x, To, Tu, undefined, zw)   // α_T je Faser (Beton, Stahl)
+            for (let a = 0; a < n; a++) {
+                const fn = this.ansatz[a]
+                f[a] += wg * (fn.u ? p_wert(fn.d1, xi) / L * NT : -p_wert(fn.d2, xi) / (L * L) * MT)
+            }
+        }
+        return f
     }
 
     //---------------------------------------------------------------------------------------------
@@ -825,20 +873,10 @@ export class CSchichtStab extends CTimoshenko_beam {
             }
         }
         else if (art === 5 || art === 9 || art === 10) {
-            // Temperatur (To oben, Tu unten, linear über die Höhe), Vorspannung (Vordehnung der Spannglieder, z̄ der
-            // Spannglieder quadratisch in x, daher mehr Punkte) und Spannschloss: Schnittgrößen des Zwangs bei ε0 = κ = 0
-            const ip = integrationspunkte(0, Math.max(4, this.sd.p + 3) + (art === 9 ? 2 : 0))
             const zw = art === 5 ? {} : this.zwang_addieren({}, art, l.sigmaV, l.delta_s, l.spannglied, 1.0)
             const [To, Tu] = art === 5 ? [l.To, l.Tu] : [0, 0]
-            for (let g = 0; g < ip.xi.length; g++) {
-                const xi = ip.xi[g], wg = ip.w[g] * L
-                const x = this.sd.xa + xi * (this.sd.xe - this.sd.xa)
-                const { NT, MT } = temperatur_schnittgroessen(this.sd, x, To, Tu, undefined, zw)   // α_T je Faser (Beton, Stahl)
-                for (let a = 0; a < n; a++) {
-                    const fn = this.ansatz[a]
-                    f[a] += wg * (fn.u ? p_wert(fn.d1, xi) / L * NT : -p_wert(fn.d2, xi) / (L * L) * MT)
-                }
-            }
+            const fz = this.lastvektor_zwang(art, To, Tu, zw)
+            for (let a = 0; a < n; a++) f[a] += fz[a]
         }
         else if (art === 6) {                    // Einzellast P (lokal z) und Moment M an der Stelle x
             const xi = L > 0 ? l.x / L : 0

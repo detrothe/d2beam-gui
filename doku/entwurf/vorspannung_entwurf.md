@@ -258,6 +258,28 @@ Beton und kann Knicken auslösen; zwischen den Umlenkstellen ändert sich die Ex
 Heute schon möglich und für die Lehre ausreichend: Spannglied als Fachwerkstab mit Vorspannung $\sigma_V$ (Zustand 2
 wie Handbuch 7.7) und starren Enden zum Anker. Vorschlag: P3 erst, wenn danach gefragt wird.
 
+**Berichtigung (22. Dezember 2026):** Dass ein Spannglied ohne Verbund Knicken auslösen kann, gilt nur für externe
+Spannglieder zwischen den Umlenkstellen. Im Hüllrohr folgt das Spannglied der Biegelinie, seine Umlenkkräfte heben die
+Wirkung der Druckkraft auf, wie bei Verbund.
+
+**Umsetzung P3a (V3.9.17, 22. Dezember 2026), linear, Th. I. O.** Entschieden: Verbundart am Spannglied
+(`TSpannglied.verbund`, fehlt = sofort), keine externen Spannglieder, Reibung vernachlässigt (später mit P2). Statt der
+Rang-1-Kopplung in der Matrix das Kraftgrößenverfahren mit ΔP als Unbekannter:
+
+- `spannglieder_ohne_verbund_rechnen` in `rechnen.ts`, aufgerufen am Anfang von `statik_th1`: je Lastfall die
+  Verlängerungen der Spanngliedachsen aus den Lasten und aus Δσ_p = 1 N/mm² je Spannglied (jeweils ganze Lösung), daraus
+  ΔP. ΔP kommt als zusätzliche Elementlast Art 9 mit `ist_zuwachs` ans Ende von `eload`; alles Weitere läuft wie bei
+  jeder Last. Aufstellen des Gleichungssystems dafür als `gleichungssystem_lastfall` aus `statik_th1` herausgezogen.
+- Vorspannung über Spannglieder gibt kein ΔP (auch nicht in anderen Spanngliedern): σ_p0 gilt nach dem Verankern aller.
+- Verlängerung je Element: `verlaengerung_spannglied` im Timoshenko-Stab (aus u und φ, `ideell.ts`) und im Schichtenstab
+  (Lastvektor der Einheitskraft mal Freiheitsgrade), abzüglich der Wärmedehnung des Spannglieds.
+- Kein Anteil am Querschnitt: `ohne_verbund` an `TSchichtLage` und `TIdeellSpann`.
+- Prüfungen in `cad_rechnen.ts`: lückenlos in Biege- oder Schichtenstäben, σ_p0 im Lastfall auf allen Stäben gleich;
+  Th. II. O., nichtlinear, Bauphasen, Kriechen und Dynamik werden abgewiesen.
+- Tests t62a–k.
+
+Offen: P3b (Schichtenstab nichtlinear, ΔP in der Iteration), P3c (Th. II. O.).
+
 # Spannstahl nichtlinear
 
 - Kennlinie nach EC 2 3.3.6 (Bild 3.10): linear bis $f_{p0,1k}$, dann ansteigend bis $f_{pk}$ bei $\varepsilon_{uk}$
@@ -351,10 +373,10 @@ darum in P1.
    parabelförmige Lage, Vorspannung als Elementlast mit Satzauswahl, freie Dehnung, Übertragungslänge (Eingabe),
    Spannschloss, Spannungsschnitt und Tabelle „Spannglieder“, Hinweise σ-Grenzen. Abweisung in `cad_rechnen.ts`
    entfällt für diese Fälle.
-2. **P2 – nachträglicher Verbund:** Spannkombination, $\varepsilon_{ref}$ je Integrationspunkt, linear mit eigener
+2. **P2 – nachträglicher Verbund (zurückgestellt, 22. Dezember 2026):** Spannkombination, $\varepsilon_{ref}$ je Integrationspunkt, linear mit eigener
    Matrix im Lastfall P (oder Hinweis), Reibung, Schnittgrößen des Betonquerschnitts, $M_{p,dir}/M_{p,ind}$,
    Ersatzlasten.
-3. **P3 – ohne Verbund:** Rang-1-Kopplung über das Spannglied, Th. II. O. mit Umlenkstellen. Nur bei Bedarf.
+3. **P3 – ohne Verbund:** P3a linear Th. I. O. erledigt (V3.9.17), P3b nichtlinear, P3c Th. II. O. im Hüllrohr.
 4. **P4 – zeitabhängig:** Relaxation, mit Kriechen und Schwinden beim Schichtenstab.
 
 ## Umsetzung P1 (V3.7.35, 18. Dezember 2026)

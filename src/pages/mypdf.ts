@@ -7,7 +7,7 @@ import { bau_zustand_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigeru
 import { ausfall_text, knotenfeder_eingabe_zeilen } from "./prot_eingabe";
 import { zv_erg } from "./zeitverlauf";
 import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
-  spann_tabellen, SPANN_TITEL, SPANN_HINWEIS, SPANN_KOPF, spann_untertitel, spann_zeile_text } from "./ausgabe_schicht";
+  spann_tabellen, SPANN_TITEL, SPANN_HINWEIS, SPANN_HINWEIS_OHNE, SPANN_KOPF, spann_untertitel, spann_zeile_text } from "./ausgabe_schicht";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
@@ -2066,7 +2066,9 @@ function pdf_spannglieder(lf_index: number, theorie2: boolean, yy: number, links
       t.zeilen.map(() => [false, false, false, false, false, false, true, false]));
   }
   doc.setFontSize(fs - 1);
-  for (const zeile of doc.splitTextToSize(SPANN_HINWEIS(), 180)) {
+  let hinweis = SPANN_HINWEIS()
+  if (tabellen.some((t) => t.ohne_verbund)) hinweis += '. ' + SPANN_HINWEIS_OHNE()
+  for (const zeile of doc.splitTextToSize(hinweis, 180)) {
     yy = testSeite(yy, fs, 1, 1);
     doc.text(zeile, links, yy);
     yy = neueZeile(yy, fs, 1);

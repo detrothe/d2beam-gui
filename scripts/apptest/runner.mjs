@@ -131,6 +131,12 @@ for (const f of files) {
       await sleep(800);
       const dlg = haupt.shadowRoot.getElementById('id_dialog_spannglied');
       console.log('DBG Spannglied Dialog offen ' + dlg.shadowRoot.getElementById('dialog').open);
+      if (sg_ui.verbund) {
+        const wahl = dlg.shadowRoot.getElementById('id_sg_verbund');
+        wahl.value = sg_ui.verbund;
+        wahl.dispatchEvent(new Event('change'));
+        await dlg.updateComplete;
+      }
       dlg.schliessen(true);
       await sleep(500);
       console.log('DBG Spannglieder ' + JSON.stringify(G.spannglieder));

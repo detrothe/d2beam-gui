@@ -6799,10 +6799,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>am Ende</source>
   <target>à la fin</target>
 </trans-unit>
-<trans-unit id="sa84965ddb10b38b6">
-  <source>s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall; die Vorspannung wirkt im sofortigen Verbund. Über die Übertragungslänge steigt sie linear an.</source>
-  <target>s est l'abscisse le long de la droite depuis son début, z̄ la distance de l'axe du câble au bord supérieur ou inférieur de la section. Entre deux points hauts/bas se trouvent deux paraboles avec une tangente commune au point d'inflexion ; la proportion donne sa position entre les deux points (0,5 = milieu). À côté d'un point libre (ancrage, coude) se trouve une parabole avec son sommet au point haut/bas, entre deux points libres une droite. Le câble ne se trouve qu'entre le premier et le dernier point. La précontrainte σ_p0 est une charge de barre (précontrainte) sur les barres dans le cas de charge ; elle agit avec adhérence immédiate. Sur la longueur de transmission, elle croît linéairement.</target>
-</trans-unit>
 <trans-unit id="sa16982a495200af3">
   <source>Spannglieder</source>
   <target>Câbles</target>
@@ -7082,6 +7078,62 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sb43dc1e2f0b66e7a">
   <source>starr e</source>
   <target>rigide e</target>
+</trans-unit>
+<trans-unit id="se679ccb400323fee">
+  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Vorerst nur linear nach Theorie I. Ordnung.</source>
+  <target>Sans adhérence : le câble n'est ancré qu'au premier et au dernier point et se trouve entre les deux dans la gaine. σ_p0 est la contrainte après l'ancrage ; elle doit être la même sur toutes les barres du câble. Les autres charges modifient la force de façon égale sur toute la longueur. Le câble ne compte pas dans la section, le frottement est négligé. Pour l'instant seulement linéaire au premier ordre.</target>
+</trans-unit>
+<trans-unit id="s4da48c9842fb49b5">
+  <source>Verbund</source>
+  <target>Adhérence</target>
+</trans-unit>
+<trans-unit id="s40cd0b0359040e7b">
+  <source>sofortiger Verbund</source>
+  <target>adhérence immédiate</target>
+</trans-unit>
+<trans-unit id="sb73bd962025f56f9">
+  <source>ohne Verbund</source>
+  <target>sans adhérence</target>
+</trans-unit>
+<trans-unit id="s38d77a5ce788fe00">
+  <source>s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall. Bei sofortigem Verbund steigt sie über die Übertragungslänge linear an.</source>
+  <target>s est l'abscisse le long de la droite depuis son début, z̄ la distance de l'axe du câble au bord supérieur ou inférieur de la section. Entre deux points hauts/bas se trouvent deux paraboles avec une tangente commune au point d'inflexion ; la proportion donne sa position entre les deux points (0,5 = milieu). À côté d'un point libre (ancrage, coude) se trouve une parabole avec son sommet au point haut/bas, entre deux points libres une droite. Le câble ne se trouve qu'entre le premier et le dernier point. La précontrainte σ_p0 est une charge de barre (précontrainte) sur les barres dans le cas de charge. Avec adhérence immédiate, elle croît linéairement sur la longueur de transmission.</target>
+</trans-unit>
+<trans-unit id="s3761a42033a177ea">
+  <source>Spannglied ohne Verbund: Δσ_p aus der Verlängerung des ganzen Spannglieds zwischen den Ankern, konstant über die Länge (ohne Reibung); im Lastfall der Vorspannung ist σ_p = σ_p0</source>
+  <target>Câble sans adhérence : Δσ_p dû à l'allongement de tout le câble entre les ancrages, constant sur la longueur (sans frottement) ; dans le cas de charge de précontrainte σ_p = σ_p0</target>
+</trans-unit>
+<trans-unit id="sc22e239bc0dbb089">
+  <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
+  <target>Câble sans adhérence : les phases de construction et le fluage viendront dans une étape ultérieure</target>
+</trans-unit>
+<trans-unit id="s4639a48d6b4c906f">
+  <source>Spannglied ohne Verbund: vorerst nur mit linearen Materialeigenschaften</source>
+  <target>Câble sans adhérence : pour l'instant seulement avec des matériaux linéaires</target>
+</trans-unit>
+<trans-unit id="s51636d1ddd2395c4">
+  <source>Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung</source>
+  <target>Câble sans adhérence : pour l'instant seulement au premier ordre</target>
+</trans-unit>
+<trans-unit id="s22216d34686bd14a">
+  <source>Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik</source>
+  <target>Câble sans adhérence : pour l'instant seulement en statique, pas en dynamique</target>
+</trans-unit>
+<trans-unit id="s485b5901734ad261">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/> ohne Verbund: es muss zwischen den Ankern lückenlos in Biege- oder Schichtenstäben liegen</source>
+  <target>Câble <x id="0" equiv-text="${g.name}"/> sans adhérence : entre les ancrages, il doit se trouver sans lacune dans des barres fléchies ou multicouches</target>
+</trans-unit>
+<trans-unit id="s2afaebcf50d4b60f">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/> ohne Verbund: die Vorspannung im Lastfall <x id="1" equiv-text="${lf}"/> muss auf allen Stäben des Spannglieds gleich sein</source>
+  <target>Câble <x id="0" equiv-text="${g.name}"/> sans adhérence : la précontrainte dans le cas de charge <x id="1" equiv-text="${lf}"/> doit être la même sur toutes les barres du câble</target>
+</trans-unit>
+<trans-unit id="sbe941772e9a0c4ad">
+  <source>Spannglied <x id="0" equiv-text="${liste[g].name}"/> ohne Verbund, Lastfall <x id="1" equiv-text="${lf}"/>: ΔP = <x id="2" equiv-text="${myFormat(dP[g], 3, 3)}"/> kN, Δσ_p = <x id="3" equiv-text="${myFormat(dP[g] / Ap[g] / 1000.0, 3, 3)}"/> N/mm²</source>
+  <target>Câble <x id="0" equiv-text="${liste[g].name}"/> sans adhérence, cas de charge <x id="1" equiv-text="${lf}"/> : ΔP = <x id="2" equiv-text="${myFormat(dP[g], 3, 3)}"/> kN, Δσ_p = <x id="3" equiv-text="${myFormat(dP[g] / Ap[g] / 1000.0, 3, 3)}"/> N/mm²</target>
+</trans-unit>
+<trans-unit id="sdd26335f8b66dddf">
+  <source>Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.</source>
+  <target>Remarque : avec un câble sans adhérence, le poids propre donne aussi un ΔP, bien qu'il agisse en général déjà lors de la mise en tension (petite approximation du calcul linéaire). Le frottement est négligé.</target>
 </trans-unit>
 </body>
 </file>

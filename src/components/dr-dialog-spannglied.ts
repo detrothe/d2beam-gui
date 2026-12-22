@@ -107,6 +107,14 @@ export class drDialogSpannglied extends LitElement {
          @change=${(e: Event) => { const v = Number((e.target as HTMLInputElement).value.replace(/,/g, '.')); this.g = { ...this.g!, [key]: v >= 0 ? v : 0 }; }} />`;
    }
 
+   // sofortiger Verbund: Übertragungslängen; ohne Verbund: Erklärung
+   private verbund_eingabe(g: TSpannglied) {
+      if (g.verbund === 'ohne') {
+         return html`<p class="hinweis">${msg('Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Vorerst nur linear nach Theorie I. Ordnung.')}</p>`;
+      }
+      return html`<p>${msg('Übertragungslänge')} l<sub>pt</sub> ${msg('am Anfang')} ${this.zahl_feld('lpt_a')} m, ${msg('am Ende')} ${this.zahl_feld('lpt_e')} m</p>`;
+   }
+
    //----------------------------------------------------------------------------------------------
    // Skizze: Lauflänge waagerecht, z̄ nach unten überhöht; Querschnittshöhe und Stabgrenzen dünn
    private skizze() {
@@ -149,6 +157,10 @@ export class drDialogSpannglied extends LitElement {
                <option value="o" ?selected=${g.bezug !== 'u'}>${msg('oben')}</option>
                <option value="u" ?selected=${g.bezug === 'u'}>${msg('unten')}</option>
             </select></p>
+         <p>${msg('Verbund')}: <select id="id_sg_verbund" @change=${(e: Event) => (this.g = { ...this.g!, verbund: (e.target as HTMLSelectElement).value === 'ohne' ? 'ohne' : 'sofort' })}>
+               <option value="sofort" ?selected=${g.verbund !== 'ohne'}>${msg('sofortiger Verbund')}</option>
+               <option value="ohne" ?selected=${g.verbund === 'ohne'}>${msg('ohne Verbund')}</option>
+            </select></p>
          <p class="hinweis">${msg('Gerade des Spannglieds')}: (${g.xa.toFixed(3)}, ${g.za.toFixed(3)}) → (${g.xe.toFixed(3)}, ${g.ze.toFixed(3)}) m, L = ${L.toFixed(3)} m</p>
          ` : ''}
 
@@ -159,10 +171,10 @@ export class drDialogSpannglied extends LitElement {
             @zelle-geaendert=${() => this.tabelle_lesen()}></dr-tabelle>
 
          ${g ? html`
-         <p>${msg('Übertragungslänge')} l<sub>pt</sub> ${msg('am Anfang')} ${this.zahl_feld('lpt_a')} m, ${msg('am Ende')} ${this.zahl_feld('lpt_e')} m</p>
+         ${this.verbund_eingabe(g)}
          ${this.skizze()}` : ''}
          <p class="fehler">${fehler}</p>
-         <p class="hinweis">${msg('s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall; die Vorspannung wirkt im sofortigen Verbund. Über die Übertragungslänge steigt sie linear an.')}</p>
+         <p class="hinweis">${msg('s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall. Bei sofortigem Verbund steigt sie über die Übertragungslänge linear an.')}</p>
 
          <sl-button @click=${() => this.schliessen(true)} ?disabled=${fehler !== ''}>${msg('ok')}</sl-button>
          <sl-button @click=${() => this.schliessen(false)}>${msg('Abbrechen')}</sl-button>

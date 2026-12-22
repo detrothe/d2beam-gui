@@ -124,6 +124,7 @@ export class TElLoads {
     sigmaV: number = 0.0
     delta_s: number = 0.0
     spannglied: string = ''             // Vorspannung beim Schichtenstab: Name des Spannglieds, '' = alle im Stab
+    ist_zuwachs = false                 // Kraftzuwachs ΔP eines Spannglieds ohne Verbund (vom Programm erzeugt)
 
     dispx0 = 0.0
     dispz0 = 0.0

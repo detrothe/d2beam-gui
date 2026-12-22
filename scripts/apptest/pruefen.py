@@ -2851,6 +2851,92 @@ PRUEFUNGEN.append(('t60e_ideell_uebertragung', 'PDF: Überschrift Spannglieder v
 PRUEFUNGEN.append(('t60b_ideell_parabel', 'Tabelle Spannglieder, s = 2,5 m: z̄ des Spannglieds [cm]', _spann_z(_PP, 2.5), 0.06,
                    lambda z: sg_tab(z, '## Lastfall 1', 2.5, 3)))
 
+# t62: Spannglied ohne Verbund (P3a), unabhängig mit dem Kraftgrößenverfahren: ΔP = c δ0 / (1 + c (L/EA + ∫ e² dx / EI)),
+#   c = E_p A_p / L_p; Querschnitt nur Beton und Betonstahl (ohne Spannglied), Schwerachse z_i wie t60
+def dP62(z, lf, name='SG1', spalte='ΔP'):
+    """ΔP [kN] bzw. Δσ_p aus der Protokollzeile"""
+    for r in z:
+        if f'Spannglied {name} ohne Verbund, Lastfall {lf}:' in r:
+            return zahl(re.findall(spalte + r' = ([-\d.,]+)', r)[0])
+    return float('nan')
+_c62 = _IEP * 1000 * 1e-3 / 10
+_EA62, _EI62 = _IE * 1000 * (0.18 + _in * 1e-3), _IE * 1000 * _iIc
+_M62q = lambda x: 10 * x * (10 - x) / 2
+_M62P = lambda x: 50 * 7 / 10 * x if x <= 3 else 50 * 3 / 10 * (10 - x)
+def _dP62(e, M, EA, EI, knick=5.0):
+    def i(f): return _simpson(f, 0, min(knick, 5), 400) + (_simpson(f, knick, 5, 400) if knick < 5 else 0) + _simpson(f, 5, 10, 400)
+    return _c62 * i(lambda x: M(x) * e(x) / EI) / (1 + _c62 * (10 / EA + i(lambda x: e(x) ** 2) / EI))
+_ea62 = lambda x: 0.5 - _izi
+_a62 = {2: _dP62(_ea62, _M62q, _EA62, _EI62), 3: _dP62(_ea62, _M62P, _EA62, _EI62, 3.0)}
+_eb62 = lambda x: (_spann_z(_PP, x) - 30) / 100
+_EAb, _EIb62 = 33000e3 * 0.18, 33000e3 * 0.3 * 0.6 ** 3 / 12
+_b62 = {2: _dP62(_eb62, _M62q, _EAb, _EIb62), 3: _dP62(_eb62, _M62P, _EAb, _EIb62, 3.0)}
+for _m, _w in (('t62a_ohne_verbund_gerade', _a62), ('t62b_ohne_verbund_parabel_schicht', _b62)):
+    PRUEFUNGEN.append((_m, 'ohne Verbund: LF 1 (Vorspannung) ΔP = 0 [kN]', 0.0, 0.0011, lambda z: dP62(z, 1)))
+    for _lf, _t in ((2, 'Streckenlast'), (3, 'Einzellast')):
+        PRUEFUNGEN.append((_m, f'ohne Verbund: {_t}, ΔP nach dem Kraftgrößenverfahren [kN]', _w[_lf], 0.0011, lambda z, l=_lf: dP62(z, l)))
+    for _ue, _f in (('## Lastfall 2', (0, 1, 0)), ('## Kombination 1', (1, 1, 1)), ('## Kombination 2', (0.9, 2, 0))):
+        _sp = 1000 * _f[0] + _f[1] * _w[2] + _f[2] * _w[3]
+        for _s in (0.0, 5.0, 10.0):
+            PRUEFUNGEN.append((_m, f'ohne Verbund ({_ue[3:]}), s = {_s:g} m: σ_p konstant über die Länge [N/mm²]', _sp, 0.0061,
+                               lambda z, u=_ue, s=_s: sg_tab(z, u, s, 6)))
+        PRUEFUNGEN.append((_m, f'ohne Verbund ({_ue[3:]}): σ_p0 [N/mm²]', 1000 * _f[0], 0.0061, lambda z, u=_ue: sg_tab(z, u, 5.0, 4)))
+# Verformung: LF 1 w(L/2) aus P = 1000 kN am Querschnitt ohne Spannglied, u(L) = −P L / EA; LF 2 mit ΔP
+PRUEFUNGEN.append(('t62a_ohne_verbund_gerade', 'ohne Verbund: LF 1 w(L/2) = −P e L²/(8 EI) [mm]', -1000 * _ea62(0) * 100 / 8 / _EI62 * 1000, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '7', 2, '## Lastfall 1')))
+PRUEFUNGEN.append(('t62a_ohne_verbund_gerade', 'ohne Verbund: LF 1 u(L) = −P L / EA [mm]', -1000 * 10 / _EA62 * 1000, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '2', 1, '## Lastfall 1')))
+PRUEFUNGEN.append(('t62a_ohne_verbund_gerade', 'ohne Verbund: LF 2 w(L/2) = 5 q L⁴/(384 EI) − ΔP e L²/(8 EI) [mm]',
+                   (5 * 10 * 1e4 / 384 - _a62[2] * _ea62(0) * 100 / 8) / _EI62 * 1000, 0.006, lambda z: wert(z, 'Knotenverformungen', '7', 2, '## Lastfall 2')))
+PRUEFUNGEN.append(('t62b_ohne_verbund_parabel_schicht', 'ohne Verbund, Parabel: LF 1 w(L/2) = −∫ M̄ P e dx / EI [mm]',
+                   -2 * _simpson(lambda x: x / 2 * 1000 * _eb62(x), 0, 5) / _EIb62 * 1000, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '7', 2, '## Lastfall 1')))
+# Temperatur: das Spannglied erwärmt sich mit; Biegestab gleiches α_T → ΔP = 0; Schichtenstab α_c = 1,0e-5, α_s = 1,2e-5
+PRUEFUNGEN.append(('t62a_ohne_verbund_gerade', 'ohne Verbund: Temperatur, gleiches α_T: ΔP = 0 [kN]', 0.0, 0.0011, lambda z: dP62(z, 4)))
+_T62 = _simpson(lambda x: 20 * _spann_z(_PP, x) / 60, 0, 5) * 2
+PRUEFUNGEN.append(('t62b_ohne_verbund_parabel_schicht', 'ohne Verbund: Temperatur, ΔP aus α_c − α_s [kN]',
+                   _c62 * (1.0e-5 - 1.2e-5) * _T62 / (1 + _c62 * (10 / _EAb + _simpson(lambda x: _eb62(x) ** 2, 0, 10) / _EIb62)), 0.0011,
+                   lambda z: dP62(z, 4)))
+PRUEFUNGEN.append(('t62a_ohne_verbund_gerade', 'PDF: Spannglied ohne Verbund', 1.0, 0.0, lambda z: float(any('ohne Verbund' in r for r in pdf_teil(z)))))
+# c) Zweifeldträger: Unbekannte X (Mittellager) und ΔP; Schnittgrößen am 20-m-Träger, EI konstant, mit Schub
+_ec62 = lambda x: _spann_z(_PCi, x) / 100 - _izi
+def _ic62(f): return sum(_simpson(f, a, b, 400) for a, b in zip(_bci, _bci[1:]))
+_GA62 = _IE * 1000 / (2 * 1.3) * 0.833 * (0.18 + _in * 1e-3)
+_mX = lambda x: -min(x, 20 - x) / 2
+_mq = lambda x: 75 * x - 5 * x * x if x <= 10 else 25 * (20 - x)
+_dXX = _ic62(lambda x: _mX(x) ** 2) / _EI62 + 20 * 0.25 / _GA62
+_dXP = _ic62(lambda x: -_mX(x) * _ec62(x)) / _EI62
+_dPP = _ic62(lambda x: _ec62(x) ** 2) / _EI62 + 20 / _EA62 + 20 / (_IEP * 1000 * 1e-3)
+_dXq = _ic62(lambda x: _mX(x) * _mq(x)) / _EI62 + 10 * (75 - 50) * -0.5 / _GA62 + 10 * -25 * 0.5 / _GA62
+_dPq = _ic62(lambda x: -_ec62(x) * _mq(x)) / _EI62
+_det = _dXX * _dPP - _dXP ** 2
+_X62, _P62 = (-_dXq * _dPP + _dPq * _dXP) / _det, (-_dPq * _dXX + _dXq * _dXP) / _det
+PRUEFUNGEN.append(('t62c_ohne_verbund_zweifeld', 'ohne Verbund, Zweifeldträger: LF 1 Zwangmoment über der Stütze [kNm]', 5 * _dXP * 1000 / _dXX, 0.01,
+                   lambda z: wert(z, 'Stabendkräfte', '1.3', 6, '## Lastfall 1')))
+PRUEFUNGEN.append(('t62c_ohne_verbund_zweifeld', 'ohne Verbund, Zweifeldträger: LF 1 ΔP = 0 [kN]', 0.0, 0.0011, lambda z: dP62(z, 1)))
+PRUEFUNGEN.append(('t62c_ohne_verbund_zweifeld', 'ohne Verbund, Zweifeldträger: LF 2 ΔP (2 Unbekannte) [kN]', _P62, 0.0011, lambda z: dP62(z, 2)))
+PRUEFUNGEN.append(('t62c_ohne_verbund_zweifeld', 'ohne Verbund, Zweifeldträger: LF 2 Stützmoment [kNm]', 250 - 5 * _X62, 0.01,
+                   lambda z: wert(z, 'Stabendkräfte', '1.3', 6, '## Lastfall 2')))
+# d) zwei Spannglieder: (1/c + δ_gg) ΔP_g + δ_gh ΔP_h = δ_g0
+_e1, _e2 = 0.5 - _izi, 0.2 - _izi
+_a11, _a12, _a22 = 1 / _c62 + 10 / _EA62 + _e1 ** 2 * 10 / _EI62, 10 / _EA62 + _e1 * _e2 * 10 / _EI62, 1 / _c62 + 10 / _EA62 + _e2 ** 2 * 10 / _EI62
+_b1, _b2 = _e1 * 10 * 1000 / 12 / _EI62, _e2 * 10 * 1000 / 12 / _EI62
+_det = _a11 * _a22 - _a12 ** 2
+for _g, _soll in (('SG1', (_b1 * _a22 - _b2 * _a12) / _det), ('SG2', (_b2 * _a11 - _b1 * _a12) / _det)):
+    PRUEFUNGEN.append(('t62d_ohne_verbund_zwei', f'zwei Spannglieder ohne Verbund: ΔP von {_g} [kN]', _soll, 0.0011, lambda z, g=_g: dP62(z, 2, g)))
+    PRUEFUNGEN.append(('t62d_ohne_verbund_zwei', f'zwei Spannglieder: Vorspannen von SG1 gibt in {_g} kein ΔP [kN]', 0.0, 0.0011, lambda z, g=_g: dP62(z, 1, g)))
+PRUEFUNGEN.append(('t62e_ohne_verbund_bedienung', 'ohne Verbund über die Bedienung: ΔP aus q [kN]',
+                   _dP62(lambda x: _spann_z(_PP, x) / 100 - _izi, _M62q, _EA62, _EI62), 0.0011, lambda z: dP62(z, 2, 'SG 1')))
+# f) Fachwerkstab an starren Hebeln: seine Normalkraft ist ΔP
+for _lf in (2, 3):
+    PRUEFUNGEN.append(('t62f_ohne_verbund_fachwerkstab', f'Vergleich Fachwerkstab an starren Hebeln, LF {_lf}: N = ΔP von t62a [kN]', _a62[_lf], 0.006,
+                       lambda z, l=_lf: abs(wert(z, 'Stabendkräfte', '4', 1, f'## Lastfall {l}'))))
+for _m, _t in (('t62g_ohne_verbund_th2', 'vorerst nur nach Theorie I. Ordnung'), ('t62h_ohne_verbund_nl', 'vorerst nur mit linearen Materialeigenschaften'),
+               ('t62i_ohne_verbund_ungleich', 'muss auf allen Stäben des Spannglieds gleich sein'), ('t62j_ohne_verbund_luecke', 'lückenlos in Biege- oder Schichtenstäben'),
+               ('t62k_ohne_verbund_dynamik', 'vorerst nur statisch')):
+    PRUEFUNGEN.append((_m, f'Meldung „… {_t}“', 1.0, 0.0, lambda z, t=_t: 1.0 if any(t in r for r in z) else 0.0))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

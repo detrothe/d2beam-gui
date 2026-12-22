@@ -11,7 +11,7 @@ import { sg_zeilen, type TZeile } from './extremwerte';
 import type { THauptspannung, TSchichtSpannungen } from './schicht_rechnen';
 import type { TIdeellSpannung } from './ideell';
 import { schicht_optionen } from './schichtenstab';
-import { spannglieder } from './spannglied';
+import { spannglied_ohne_verbund, spannglieder } from './spannglied';
 
 // Tabellen in Ausgabe und PDF bleiben linear (Zustand I), auch wenn die Grafik Zustand II zeigt
 function linear<T>(f: () => T): T {
@@ -149,10 +149,11 @@ export const SCHICHT_TITEL = () => msg('Schichtspannungen σ [N/mm²]')
 // Teilelements (Schichtenstab und Biegestab mit ideellen Querschnittswerten). σ_p0 = eingeprägte Vorspannung mit dem
 // Anteil aus der Übertragungslänge, Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten).
 interface TSpannZeile { ielem: number; elem: string; x: number; s: number; zbar: number; s0: number; sp: number; P: number }
-interface TSpannTabelle { name: string; satz: string; Ap: number; zeilen: TSpannZeile[] }
+interface TSpannTabelle { name: string; satz: string; Ap: number; ohne_verbund: boolean; zeilen: TSpannZeile[] }
 
 export const SPANN_TITEL = () => msg('Spannglieder: σ_p und P = σ_p · A_p')
 export const SPANN_HINWEIS = () => msg('x im Element, s = Lauflänge ab dem Anfang des Spannglieds, z̄ ab Oberkante; σ_p0 = eingeprägte Vorspannung (mit Übertragungslänge), Δσ_p = σ_p − σ_p0 aus dem Verbund (elastische Verkürzung und Lasten), Zug positiv')
+export const SPANN_HINWEIS_OHNE = () => msg('Spannglied ohne Verbund: Δσ_p aus der Verlängerung des ganzen Spannglieds zwischen den Ankern, konstant über die Länge (ohne Reibung); im Lastfall der Vorspannung ist σ_p = σ_p0')
 
 // n = Stellen je Teilelement (Tabelle 3: Anfang, Mitte, Ende; Grafik mehr), die Grafik braucht auch an den Stößen
 // die Zeilen beider Elemente (zusammenfassen = false)
@@ -183,17 +184,18 @@ function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean, 
                 const Lg = g ? Math.hypot(g.xe - g.xa, g.ze - g.za) : 0
                 const s = g && Lg > 0 ? ((px - g.xa) * (g.xe - g.xa) + (pz - g.za) * (g.ze - g.za)) / Lg : 0
                 let t = tab.get(r.spann)
-                if (!t) tab.set(r.spann, t = { name: r.spann, satz: r.satz ?? '', Ap: r.As ?? 0, zeilen: [] })
+                if (!t) tab.set(r.spann, t = { name: r.spann, satz: r.satz ?? '', Ap: r.As ?? 0, ohne_verbund: g !== undefined && spannglied_ohne_verbund(g), zeilen: [] })
                 t.zeilen.push({ ielem, elem: el_name(ielem), x, s, zbar: r.zbar, s0: r.s0 ?? 0, sp: r.s, P: r.s * (r.As ?? 0) / 10 })
             }
         }
     }
-    // nur Spannglieder, die im Lastfall bzw. in der Kombination vorgespannt sind (σ_p0 an mindestens einer Stelle)
+    // nur Spannglieder, die im Lastfall bzw. in der Kombination vorgespannt sind (σ_p0 an mindestens einer Stelle);
+    // ohne Verbund auch, wenn die Lasten einen Zuwachs Δσ_p geben
     const erg: TSpannTabelle[] = []
     for (const t of tab.values()) {
         let vorgespannt = false
         for (const z of t.zeilen) {
-            if (z.s0 !== 0) {
+            if (z.s0 !== 0 || (t.ohne_verbund && Math.abs(z.sp) > 0.005)) {
                 vorgespannt = true
                 break
             }
@@ -246,8 +248,18 @@ function ausgabe_spannglieder(newDiv: HTMLDivElement, lf: number, gleichgewicht:
     p.innerHTML = tief(SPANN_HINWEIS())
     p.style.fontSize = '0.9rem'
     newDiv.appendChild(p)
+    if (tabellen.some((t) => t.ohne_verbund)) {
+        const p2 = document.createElement('p')
+        p2.innerHTML = tief(SPANN_HINWEIS_OHNE())
+        p2.style.fontSize = '0.9rem'
+        newDiv.appendChild(p2)
+    }
 }
-export const spann_untertitel = (t: TSpannTabelle) => msg('Spannglied') + ' ' + t.name + '  (' + t.satz + ', A_p = ' + myFormat(t.Ap, 2, 2) + ' cm²)'
+export function spann_untertitel(t: TSpannTabelle): string {
+    let text = msg('Spannglied') + ' ' + t.name + '  (' + t.satz + ', A_p = ' + myFormat(t.Ap, 2, 2) + ' cm²)'
+    if (t.ohne_verbund) text += ', ' + msg('ohne Verbund')
+    return text
+}
 export const SPANN_KOPF = (): [string, string][] => [
     [msg('Element'), ''], ['x&nbsp;[m]', msg('Stelle im Element')], ['s&nbsp;[m]', msg('Lauflänge ab dem Anfang des Spannglieds')],
     ['z̄&nbsp;[cm]', msg('Abstand von der Oberkante')], ['σ<sub>p0</sub>&nbsp;[N/mm²]', msg('eingeprägte Vorspannung mit dem Anteil aus der Übertragungslänge')],

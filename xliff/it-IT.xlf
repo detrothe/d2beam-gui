@@ -6799,10 +6799,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>am Ende</source>
   <target>alla fine</target>
 </trans-unit>
-<trans-unit id="sa84965ddb10b38b6">
-  <source>s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall; die Vorspannung wirkt im sofortigen Verbund. Über die Übertragungslänge steigt sie linear an.</source>
-  <target>s è l'ascissa lungo la retta dal suo inizio, z̄ la distanza dell'asse del cavo dal bordo superiore o inferiore della sezione. Tra due punti alti/bassi ci sono due parabole con tangente comune nel punto di flesso; la quota ne indica la posizione tra i due punti (0,5 = metà). Accanto a un punto libero (ancoraggio, spigolo) c'è una parabola con il vertice nel punto alto/basso, tra due punti liberi una retta. Il cavo si trova solo tra il primo e l'ultimo punto. La precompressione σ_p0 è un carico d'asta (precompressione) sulle aste nel caso di carico; agisce con aderenza immediata. Lungo la lunghezza di trasmissione cresce linearmente.</target>
-</trans-unit>
 <trans-unit id="sa16982a495200af3">
   <source>Spannglieder</source>
   <target>Cavi</target>
@@ -7082,6 +7078,62 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sb43dc1e2f0b66e7a">
   <source>starr e</source>
   <target>rigido e</target>
+</trans-unit>
+<trans-unit id="se679ccb400323fee">
+  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Vorerst nur linear nach Theorie I. Ordnung.</source>
+  <target>Senza aderenza: il cavo è ancorato solo nel primo e nell'ultimo punto e in mezzo corre nella guaina. σ_p0 è la tensione dopo l'ancoraggio; deve essere uguale su tutte le aste del cavo. Altri carichi cambiano la forza in modo uguale su tutta la lunghezza. Il cavo non conta nella sezione, l'attrito è trascurato. Per ora solo lineare con la teoria del primo ordine.</target>
+</trans-unit>
+<trans-unit id="s4da48c9842fb49b5">
+  <source>Verbund</source>
+  <target>Aderenza</target>
+</trans-unit>
+<trans-unit id="s40cd0b0359040e7b">
+  <source>sofortiger Verbund</source>
+  <target>aderenza immediata</target>
+</trans-unit>
+<trans-unit id="sb73bd962025f56f9">
+  <source>ohne Verbund</source>
+  <target>senza aderenza</target>
+</trans-unit>
+<trans-unit id="s38d77a5ce788fe00">
+  <source>s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall. Bei sofortigem Verbund steigt sie über die Übertragungslänge linear an.</source>
+  <target>s è l'ascissa lungo la retta dal suo inizio, z̄ la distanza dell'asse del cavo dal bordo superiore o inferiore della sezione. Tra due punti alti/bassi ci sono due parabole con tangente comune nel punto di flesso; la quota ne indica la posizione tra i due punti (0,5 = metà). Accanto a un punto libero (ancoraggio, spigolo) c'è una parabola con il vertice nel punto alto/basso, tra due punti liberi una retta. Il cavo si trova solo tra il primo e l'ultimo punto. La precompressione σ_p0 è un carico d'asta (precompressione) sulle aste nel caso di carico. Con aderenza immediata cresce linearmente lungo la lunghezza di trasmissione.</target>
+</trans-unit>
+<trans-unit id="s3761a42033a177ea">
+  <source>Spannglied ohne Verbund: Δσ_p aus der Verlängerung des ganzen Spannglieds zwischen den Ankern, konstant über die Länge (ohne Reibung); im Lastfall der Vorspannung ist σ_p = σ_p0</source>
+  <target>Cavo senza aderenza: Δσ_p dall'allungamento dell'intero cavo tra gli ancoraggi, costante sulla lunghezza (senza attrito); nel caso di carico della precompressione σ_p = σ_p0</target>
+</trans-unit>
+<trans-unit id="sc22e239bc0dbb089">
+  <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
+  <target>Cavo senza aderenza: le fasi costruttive e la viscosità verranno in una fase successiva</target>
+</trans-unit>
+<trans-unit id="s4639a48d6b4c906f">
+  <source>Spannglied ohne Verbund: vorerst nur mit linearen Materialeigenschaften</source>
+  <target>Cavo senza aderenza: per ora solo con proprietà lineari dei materiali</target>
+</trans-unit>
+<trans-unit id="s51636d1ddd2395c4">
+  <source>Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung</source>
+  <target>Cavo senza aderenza: per ora solo con la teoria del primo ordine</target>
+</trans-unit>
+<trans-unit id="s22216d34686bd14a">
+  <source>Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik</source>
+  <target>Cavo senza aderenza: per ora solo statico, non in dinamica</target>
+</trans-unit>
+<trans-unit id="s485b5901734ad261">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/> ohne Verbund: es muss zwischen den Ankern lückenlos in Biege- oder Schichtenstäben liegen</source>
+  <target>Cavo <x id="0" equiv-text="${g.name}"/> senza aderenza: tra gli ancoraggi deve trovarsi senza interruzioni in aste inflesse o a strati</target>
+</trans-unit>
+<trans-unit id="s2afaebcf50d4b60f">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/> ohne Verbund: die Vorspannung im Lastfall <x id="1" equiv-text="${lf}"/> muss auf allen Stäben des Spannglieds gleich sein</source>
+  <target>Cavo <x id="0" equiv-text="${g.name}"/> senza aderenza: la precompressione nel caso di carico <x id="1" equiv-text="${lf}"/> deve essere uguale su tutte le aste del cavo</target>
+</trans-unit>
+<trans-unit id="sbe941772e9a0c4ad">
+  <source>Spannglied <x id="0" equiv-text="${liste[g].name}"/> ohne Verbund, Lastfall <x id="1" equiv-text="${lf}"/>: ΔP = <x id="2" equiv-text="${myFormat(dP[g], 3, 3)}"/> kN, Δσ_p = <x id="3" equiv-text="${myFormat(dP[g] / Ap[g] / 1000.0, 3, 3)}"/> N/mm²</source>
+  <target>Cavo <x id="0" equiv-text="${liste[g].name}"/> senza aderenza, caso di carico <x id="1" equiv-text="${lf}"/>: ΔP = <x id="2" equiv-text="${myFormat(dP[g], 3, 3)}"/> kN, Δσ_p = <x id="3" equiv-text="${myFormat(dP[g] / Ap[g] / 1000.0, 3, 3)}"/> N/mm²</target>
+</trans-unit>
+<trans-unit id="sdd26335f8b66dddf">
+  <source>Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.</source>
+  <target>Nota: con un cavo senza aderenza anche il peso proprio dà un ΔP, sebbene di solito agisca già durante la tesatura (piccola approssimazione del calcolo lineare). L'attrito è trascurato.</target>
 </trans-unit>
 </body>
 </file>

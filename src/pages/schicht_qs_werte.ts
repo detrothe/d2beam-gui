@@ -82,6 +82,7 @@ export function schicht_qs_zeilen(): TSchichtQsZeile[] {
         const spannglied_namen: string[] = []
         let schluessel = q.name
         for (const l of e.sd.lagen) {
+            if (l.ohne_verbund) continue            // Spannglied ohne Verbund: kein Anteil am Querschnitt
             if (l.spann) {
                 const zp = spannglied_z_konstant(l, e.sd.xa, e.sd.xe, q.zeilen)
                 if (zp === null) continue           // Höhe veränderlich: nicht in der Tabelle

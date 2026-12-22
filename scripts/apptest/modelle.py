@@ -2217,4 +2217,65 @@ for _name, _ausgang in (("t61e_fna_kg", "keiner"), ("t61f_fna_kg_ausgangszustand
         tabelle_k=20, kontrollknoten="2", kontroll_richtung=0, ausgang_art=_ausgang, ausgang_nr=1)
     m.save(_name + ".d2beam")
 
+# t62: Spannglied ohne Verbund (Stufe P3a, spannglieder_ohne_verbund_rechnen in rechnen.ts), linear Th. I. O.
+#   LF 1 Vorspannung σ_p0 = 1000 (ΔP = 0), LF 2 q = 10 kN/m, LF 3 Einzellast 50 kN bei x = 3 m, LF 4 Tu = 20 K
+#   a) Biegestab (Rechteck 30/60 mit Betonstahl wie t60), gerade; b) Schichtenstab wie t59b, Parabel
+#   c) Zweifeldträger 2 × 10 m, Biegestab mit Schub, Strang wie t60d; q nur im ersten Feld
+#   d) zwei Spannglieder (z̄ = 50 cm und 20 cm), nur SG1 vorgespannt; e) wie a über die Bedienung (Parabel)
+#   f) Zwilling zu a ohne Spannglied: Fachwerkstab (A = 10 cm², E = 195000) an starren Hebeln, LF 2 und LF 3
+#   g–k) Meldungen: Th. II. O., nichtlinear, ungleiche Vorspannung, Lücke, Dynamik
+def temperaturlast(m, st, lf, To, Tu):
+    st["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall": lf, "isActive": True, "isSelected": False,
+                        "multiSelected": False, "typ": 2, "To": To, "Tu": Tu})
+def ohne(m):
+    for g in m.d["spannglieder"]: g["verbund"] = "ohne"
+    return m
+def lasten62(m, st):
+    m.streckenlast(st, 2, 1, 10.0, 10.0); m.einzellast(st, 3, 3.0, 50.0); temperaturlast(m, st, 4, 0.0, 20.0)
+_K62 = [["K1", "1", "1", "1", "0"], ["K2", "0.9", "2", "0", "0"]]
+m = ohne(ideell_modell("t62a", _PG, kombis=_K62, nlf=4))
+a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=10); m.ideell(st); vorspannung(m, st, 1, 1000.0); lasten62(m, st)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}; m.save("t62a_ohne_verbund_gerade.d2beam")
+m = ohne(spann_modell("t62b", _PP, kombis=_K62, nlf=4))
+a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=10); m.schicht(st); vorspannung(m, st, 1, 1000.0); lasten62(m, st)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t62b_ohne_verbund_parabel_schicht.d2beam")
+m = ohne(ideell_modell("t62c", [(0, 30, False, 0.5), (4, 50, True, 0.8), (10, 15, True, 0.2), (16, 50, True, 0.5), (20, 30, False, 0.5)],
+                       L=20.0, schub=0.833, nlf=2))
+a = m.knoten(0, 0); b = m.knoten(10, 0); c = m.knoten(20, 0)
+for i, j in ((a, b), (b, c)):
+    st = m.stab(i, j, nTeil=1); m.ideell(st); vorspannung(m, st, 1, 1000.0)
+    if i == a: m.streckenlast(st, 2, 1, 10.0, 10.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.lager(c, (0, 1, 0)); m.save("t62c_ohne_verbund_zweifeld.d2beam")
+m = ideell_modell("t62d", _PG, nlf=2)
+_g2 = json.loads(json.dumps(m.d["spannglieder"][0])); _g2["name"] = "SG2"
+for _p in _g2["punkte"]: _p["z"] = 20
+m.d["spannglieder"].append(_g2); ohne(m)
+a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=1); m.ideell(st); vorspannung(m, st, 1, 1000.0, "SG1")
+m.streckenlast(st, 2, 1, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t62d_ohne_verbund_zwei.d2beam")
+m = ideell_modell("t62e", _PP, nlf=2); m.d["spannglieder"] = []
+a = m.knoten(0, 0); b = m.knoten(5, 0); c = m.knoten(10, 0)
+for i, j in ((a, b), (b, c)):
+    st = m.stab(i, j, nTeil=1); m.ideell(st); vorspannung(m, st, 1, 1000.0); m.streckenlast(st, 2, 1, 10.0, 10.0)
+m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.d["apptest"] = {"spannglied": {"staebe": [0, 1], "verbund": "ohne"}}
+m.save("t62e_ohne_verbund_bedienung.d2beam")
+m = ideell_modell("t62f", _PG, nlf=3); m.d["spannglieder"] = []
+_qp = list(QS_R); _qp[0] = "Zug"; _qp[2] = 195000; _qp[4] = 10; _qp[3] = 1000 / 12; _qp[5] = 10; _qp[6] = 1
+_qs = list(QS_R); _qs[0] = "starr"; _qs[2] = 3.3e9
+m.d["qswerte"] += [_qp, _qs]; m.d["qsclassname"] = ["QuerschnittRechteck"] * 3; m.d["nquerschnittsets"] = 3
+_zi = (1800 * 30 + (200000 / 33000 - 1) * 10 * 55) / (1800 + (200000 / 33000 - 1) * 10) / 100
+a = m.knoten(0, 0); b = m.knoten(10, 0); c = m.knoten(0, 0.5 - _zi); d = m.knoten(10, 0.5 - _zi)
+st = m.stab(a, b, nTeil=1); m.ideell(st); m.streckenlast(st, 2, 1, 10.0, 10.0); m.einzellast(st, 3, 3.0, 50.0)
+m.stab(a, c, qs="starr"); m.stab(b, d, qs="starr"); st = m.stab(c, d, qs="Zug"); st["stabTyp"] = 1
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t62f_ohne_verbund_fachwerkstab.d2beam")
+for _n, _art in (("t62g_ohne_verbund_th2", "th2"), ("t62h_ohne_verbund_nl", "nl"), ("t62i_ohne_verbund_ungleich", "ungleich"),
+                 ("t62j_ohne_verbund_luecke", "luecke"), ("t62k_ohne_verbund_dynamik", "dyn")):
+    m = ohne(ideell_modell(_n, _PG, kombis=[["K1", "1"]], th2=_art == "th2"))
+    if _art == "nl": m.d["matprop_flag"] = "1"
+    if _art == "dyn": m.d["stadyn"] = "1"
+    a = m.knoten(0, 0); b = m.knoten(5, 0); c = m.knoten(10, 0)
+    st = m.stab(a, b); m.ideell(st); vorspannung(m, st, 1, 1000.0)
+    if _art != "luecke":
+        st = m.stab(b, c); m.ideell(st); vorspannung(m, st, 1, 900.0 if _art == "ungleich" else 1000.0)
+    m.lager(a, (1, 1, 0)); m.lager(b if _art == "luecke" else c, (0, 1, 0)); m.save(_n + ".d2beam")
+
 print("Modelle geschrieben")

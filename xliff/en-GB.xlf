@@ -6799,10 +6799,6 @@ The file is saved in the default download folder</target>
   <source>am Ende</source>
   <target>at the end</target>
 </trans-unit>
-<trans-unit id="sa84965ddb10b38b6">
-  <source>s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall; die Vorspannung wirkt im sofortigen Verbund. Über die Übertragungslänge steigt sie linear an.</source>
-  <target>s is the distance along the line from its start, z̄ the distance of the tendon axis from the top or bottom edge of the cross section. Between two high/low points there are two parabolas with a common tangent at the inflection point; the ratio gives its position between the two points (0.5 = middle). Next to a free point (anchor, kink) there is one parabola with its vertex at the high/low point, between two free points a straight line. The tendon only lies between the first and the last point. The prestress σ_p0 is a member load (prestress) on the members in the load case; it acts with immediate bond. Over the transmission length it rises linearly.</target>
-</trans-unit>
 <trans-unit id="sa16982a495200af3">
   <source>Spannglieder</source>
   <target>Tendons</target>
@@ -7082,6 +7078,62 @@ The file is saved in the default download folder</target>
 <trans-unit id="sb43dc1e2f0b66e7a">
   <source>starr e</source>
   <target>rigid e</target>
+</trans-unit>
+<trans-unit id="se679ccb400323fee">
+  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Vorerst nur linear nach Theorie I. Ordnung.</source>
+  <target>Unbonded: the tendon is anchored only at the first and last point and lies in a duct in between. σ_p0 is the stress after anchoring; it must be the same on all members of the tendon. Further loads change the force equally over the whole length. The tendon does not count towards the cross-section, friction is neglected. For now only linear with first-order theory.</target>
+</trans-unit>
+<trans-unit id="s4da48c9842fb49b5">
+  <source>Verbund</source>
+  <target>Bond</target>
+</trans-unit>
+<trans-unit id="s40cd0b0359040e7b">
+  <source>sofortiger Verbund</source>
+  <target>immediate bond</target>
+</trans-unit>
+<trans-unit id="sb73bd962025f56f9">
+  <source>ohne Verbund</source>
+  <target>unbonded</target>
+</trans-unit>
+<trans-unit id="s38d77a5ce788fe00">
+  <source>s ist die Lauflänge ab dem Anfang der Geraden, z̄ der Abstand der Spanngliedachse von der Ober- bzw. Unterkante des Querschnitts. Zwischen zwei Hoch-/Tiefpunkten liegen zwei Parabeln mit gemeinsamer Tangente im Wendepunkt; der Anteil gibt seine Lage zwischen den beiden Punkten an (0,5 = Mitte). Neben einem freien Punkt (Anker, Knick) liegt eine Parabel mit dem Scheitel im Hoch-/Tiefpunkt, zwischen zwei freien Punkten eine Gerade. Das Spannglied liegt nur zwischen dem ersten und dem letzten Punkt. Die Vorspannung σ_p0 ist eine Elementlast (Vorspannung) auf den Stäben im Lastfall. Bei sofortigem Verbund steigt sie über die Übertragungslänge linear an.</source>
+  <target>s is the distance along the line from its start, z̄ the distance of the tendon axis from the top or bottom edge of the cross section. Between two high/low points there are two parabolas with a common tangent at the inflection point; the ratio gives its position between the two points (0.5 = middle). Next to a free point (anchor, kink) there is one parabola with its vertex at the high/low point, between two free points a straight line. The tendon only lies between the first and the last point. The prestress σ_p0 is a member load (prestress) on the members in the load case. With immediate bond it rises linearly over the transmission length.</target>
+</trans-unit>
+<trans-unit id="s3761a42033a177ea">
+  <source>Spannglied ohne Verbund: Δσ_p aus der Verlängerung des ganzen Spannglieds zwischen den Ankern, konstant über die Länge (ohne Reibung); im Lastfall der Vorspannung ist σ_p = σ_p0</source>
+  <target>Unbonded tendon: Δσ_p from the elongation of the whole tendon between the anchors, constant over the length (no friction); in the prestress load case σ_p = σ_p0</target>
+</trans-unit>
+<trans-unit id="sc22e239bc0dbb089">
+  <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
+  <target>Unbonded tendon: construction stages and creep will follow in a later stage</target>
+</trans-unit>
+<trans-unit id="s4639a48d6b4c906f">
+  <source>Spannglied ohne Verbund: vorerst nur mit linearen Materialeigenschaften</source>
+  <target>Unbonded tendon: for now only with linear material properties</target>
+</trans-unit>
+<trans-unit id="s51636d1ddd2395c4">
+  <source>Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung</source>
+  <target>Unbonded tendon: for now only with first-order theory</target>
+</trans-unit>
+<trans-unit id="s22216d34686bd14a">
+  <source>Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik</source>
+  <target>Unbonded tendon: for now only static, not in dynamics</target>
+</trans-unit>
+<trans-unit id="s485b5901734ad261">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/> ohne Verbund: es muss zwischen den Ankern lückenlos in Biege- oder Schichtenstäben liegen</source>
+  <target>Unbonded tendon <x id="0" equiv-text="${g.name}"/>: between the anchors it must lie without gaps in beam or layered members</target>
+</trans-unit>
+<trans-unit id="s2afaebcf50d4b60f">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/> ohne Verbund: die Vorspannung im Lastfall <x id="1" equiv-text="${lf}"/> muss auf allen Stäben des Spannglieds gleich sein</source>
+  <target>Unbonded tendon <x id="0" equiv-text="${g.name}"/>: the prestress in load case <x id="1" equiv-text="${lf}"/> must be the same on all members of the tendon</target>
+</trans-unit>
+<trans-unit id="sbe941772e9a0c4ad">
+  <source>Spannglied <x id="0" equiv-text="${liste[g].name}"/> ohne Verbund, Lastfall <x id="1" equiv-text="${lf}"/>: ΔP = <x id="2" equiv-text="${myFormat(dP[g], 3, 3)}"/> kN, Δσ_p = <x id="3" equiv-text="${myFormat(dP[g] / Ap[g] / 1000.0, 3, 3)}"/> N/mm²</source>
+  <target>Unbonded tendon <x id="0" equiv-text="${liste[g].name}"/>, load case <x id="1" equiv-text="${lf}"/>: ΔP = <x id="2" equiv-text="${myFormat(dP[g], 3, 3)}"/> kN, Δσ_p = <x id="3" equiv-text="${myFormat(dP[g] / Ap[g] / 1000.0, 3, 3)}"/> N/mm²</target>
+</trans-unit>
+<trans-unit id="sdd26335f8b66dddf">
+  <source>Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.</source>
+  <target>Note: with an unbonded tendon the self-weight also gives a ΔP, although it usually already acts during stressing (small approximation of the linear analysis). Friction is neglected.</target>
 </trans-unit>
 </body>
 </file>

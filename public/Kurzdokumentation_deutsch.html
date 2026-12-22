@@ -742,7 +742,8 @@
 				<a href="#">Vorspannung mit Spanngliedern</a>
 			</h2>
 			<p>
-				d2beam rechnet Vorspannung mit <b>sofortigem Verbund</b> (Spannbett): Der Spannstahl haftet nach dem
+				d2beam rechnet Vorspannung mit <b>sofortigem Verbund</b> (Spannbett) und <b>ohne Verbund</b> (siehe
+				unten). Beim sofortigen Verbund haftet der Spannstahl nach dem
 				Lösen am Beton und macht jede Dehnung des Betons mit. Spannglieder gibt es im <i>Schichtenstab</i>
 				und im <i>Biegestab d2beam</i>; der Querschnitt braucht dafür die Höhe h und den E-Modul. Die
 				Eingabe geht in drei Schritten:
@@ -780,7 +781,7 @@
 				siehst du die Werte.
 			</p>
 			<p>
-				<b>Mehrere Spannglieder:</b> Ein Spannglied ist immer im Querschnitt vorhanden, in jedem Lastfall und
+				<b>Mehrere Spannglieder:</b> Ein Spannglied mit sofortigem Verbund ist immer im Querschnitt vorhanden, in jedem Lastfall und
 				in jeder Kombination, auch wenn du seine Vorspannung einem anderen Lastfall zuordnest oder es gar nicht
 				vorspannst. Es gehört zum ideellen Querschnitt bzw. zu den Schichten und dehnt sich im Verbund mit dem
 				Beton. Ein Spannglied ohne Vorspannung im Lastfall wirkt also wie Betonstahl und bekommt ein
@@ -790,11 +791,20 @@
 				Kombination vorgespannt sind.
 			</p>
 			<p>
+				<b>Spannglied ohne Verbund:</b> Im Dialog Spannglied stellst du bei „Verbund“ auf „ohne Verbund“ um. Das
+				Spannglied ist dann nur an seinen Enden verankert und gleitet dazwischen im Hüllrohr.
+				σ<sub>p0</sub> ist die Spannung nach dem Verankern und muss auf allen Stäben des Spannglieds gleich
+				sein. Weitere Lasten verlängern das ganze Spannglied, seine Kraft wächst deshalb überall um dasselbe ΔP
+				(die Werte stehen im Protokoll und in der Tabelle „Spannglieder“). Das Spannglied zählt nicht zum
+				Querschnitt, die Reibung ist vernachlässigt. Das geht beim Schichtenstab und beim Biegestab d2beam,
+				vorerst nur statisch, linear und nach Theorie I. Ordnung.
+			</p>
+			<p>
 				Beim <b>Biegestab d2beam</b> rechnet d2beam linear mit ideellen Querschnittswerten (Spannstahl und
 				Betonstahl mit n = E<sub>s</sub>/E), nur nach Theorie I. Ordnung. Für Theorie II. Ordnung, den
 				gerissenen Zustand und nichtlineares Material nimmst du den <b>Schichtenstab</b>. Die Elementlast
 				„Spannschloss“ verkürzt einen Stab spannungsfrei um δ<sub>s</sub>. Noch nicht möglich sind
-				nachträglicher Verbund mit Reibung, Spannglieder ohne Verbund und zeitabhängige Verluste. Drei
+				nachträglicher Verbund mit Reibung und zeitabhängige Verluste. Drei
 				Beispiele mit Handrechnung (gerades Spannglied mit Übertragungslänge, Parabel mit Lastausgleich,
 				Zwangmoment am Zweifeldträger) stehen im
 				<a href="Tutorial_Vorspannung_deutsch.html" target="_blank">Tutorial Vorspannung</a>, die Theorie im

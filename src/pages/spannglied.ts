@@ -31,6 +31,16 @@ export interface TSpannglied {
     bezug: 'o' | 'u';
     punkte: TSpanngliedPunkt[];
     lpt_a: number; lpt_e: number;           // Übertragungslänge [m] am ersten bzw. letzten Punkt, 0 = sofort voll
+    verbund?: 'sofort' | 'ohne';            // fehlt = sofortiger Verbund; 'ohne' = nur an den Enden verankert (Stufe P3)
+}
+
+export function spannglied_ohne_verbund(g: TSpannglied): boolean {
+    return g.verbund === 'ohne';
+}
+
+// Länge zwischen den Ankern [m], in der Projektion auf die Gerade (kleine Neigungen wie im ganzen Rechenmodell)
+export function spannglied_laenge(g: TSpannglied): number {
+    return g.punkte[g.punkte.length - 1].s - g.punkte[0].s;
 }
 
 export const spannglieder: TSpannglied[] = [];
@@ -44,7 +54,7 @@ export function spannglieder_aus_datei(daten: any) {
 // Kurvenstück: z̄(s) = c0 + c1 (s − s0) + c2 (s − s0)² für s0 ≤ s ≤ s1
 interface TKurvenstueck { s0: number; s1: number; c0: number; c1: number; c2: number }
 
-export function spannglied_pruefen(g: { punkte: TSpanngliedPunkt[]; lpt_a: number; lpt_e: number }): string {
+export function spannglied_pruefen(g: { punkte: TSpanngliedPunkt[]; lpt_a: number; lpt_e: number; verbund?: string }): string {
     // '' = in Ordnung, sonst Fehlertext (deutsch, Übersetzung beim Anzeigen)
     const p = g.punkte;
     if (p.length < 2) return 'mindestens 2 Punkte';
@@ -55,6 +65,7 @@ export function spannglied_pruefen(g: { punkte: TSpanngliedPunkt[]; lpt_a: numbe
             return `Punkt ${i + 1}: Wendepunkt als Anteil zwischen 0 und 1`;
     }
     const L = p[p.length - 1].s - p[0].s;
+    if (g.verbund === 'ohne') return '';         // Anker an den Enden, keine Übertragungslänge
     if (!(g.lpt_a >= 0) || !(g.lpt_e >= 0) || g.lpt_a + g.lpt_e > L) return 'Übertragungslängen ≥ 0 und zusammen höchstens so lang wie das Spannglied';
     return '';
 }
@@ -100,6 +111,7 @@ export function kurve_steigung(k: TKurvenstueck[], s: number): number {
 
 // Anteil der Vorspannung an der Stelle s (Übertragungslänge, linear ansteigend)
 export function vorspann_anteil(g: TSpannglied, s: number): number {
+    if (spannglied_ohne_verbund(g)) return 1;
     const p = g.punkte, sa = p[0].s, se = p[p.length - 1].s;
     let f = 1;
     if (g.lpt_a > 0) f = Math.min(f, (s - sa) / g.lpt_a);
@@ -112,8 +124,10 @@ export function vorspann_anteil(g: TSpannglied, s: number): number {
 export function spannglied_grenzen(g: TSpannglied): number[] {
     const p = g.punkte, s: number[] = [];
     for (const t of spannglied_kurve(p)) s.push(t.s0, t.s1);
-    if (g.lpt_a > 0) s.push(p[0].s + g.lpt_a);
-    if (g.lpt_e > 0) s.push(p[p.length - 1].s - g.lpt_e);
+    if (!spannglied_ohne_verbund(g)) {
+        if (g.lpt_a > 0) s.push(p[0].s + g.lpt_a);
+        if (g.lpt_e > 0) s.push(p[p.length - 1].s - g.lpt_e);
+    }
     return [...new Set(s)].sort((a, b) => a - b);
 }
 
@@ -170,6 +184,7 @@ export function spannglied_lage(g: TSpannglied, satz: TBewehrungssatz, s0: numbe
     return {
         lage: { n: null, d: null, As: Ap, z: 0, bezug: 'o' } as TBewehrungsLage, As: Ap, Es: satz.Es > 0 ? satz.Es : 195000,
         alphaT: satz.alpha_T ?? ALPHA_T_STAHL, satz: satz.name, stahl: satz.stahl_nl ?? null, spann: g.name,
+        ohne_verbund: spannglied_ohne_verbund(g),
         z_bei, vd_anteil: (x: number) => vorspann_anteil(g, s0 + x),
     }
 }

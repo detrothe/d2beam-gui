@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 21.12.2026"
+date: "Stand 22.12.2026"
 lang: de
 ---
 
@@ -3656,9 +3656,9 @@ welchen Polynomgrad Dehnung und Krümmung im Element haben (Abschnitt 20.4). Kur
 - Theorie II. Ordnung, Knickeigenwerte, Dynamik, Zeitverlauf, Temperatur, Einzellasten, Gelenke, Federgelenke,
   starre Enden, Bettung und Schubbettung gibt es wie beim Timoshenko-Stab.
 - Vorspannung mit sofortigem Verbund (Spannglieder) und Spannschloss gibt es, siehe Abschnitt „Vorspannung mit
-  sofortigem Verbund und Spannschloss“ unten.
-- Noch nicht möglich sind Vorspannung mit nachträglichem Verbund oder ohne Verbund, Bauphasen sowie Kriechen und
-  Schwinden.
+  sofortigem Verbund und Spannschloss“ unten, dazu linear nach Th. I. O. Spannglieder ohne Verbund (Abschnitt
+  „Spannglied ohne Verbund“).
+- Noch nicht möglich sind Vorspannung mit nachträglichem Verbund, Bauphasen sowie Kriechen und Schwinden.
 
 ## Querschnitt aus Schichten
 
@@ -4302,8 +4302,7 @@ es eine zusätzliche mechanische Dehnung $\delta_s/L$ aller Fasern (Beton, Beton
 Spannglied mit Übertragungslänge, ein parabelförmiges Spannglied mit Lastausgleich ($u = 8\,P_0\,f/L^2$) und einen
 Zweifeldträger mit dem Zwangmoment $1{,}5\cdot P_0\cdot e_p$ über der Mittelstütze.
 
-**Was es noch nicht gibt.** Nachträglicher Verbund (Spannen gegen den erhärteten Beton, Reibung), Spannglieder ohne
-Verbund, Verluste aus Kriechen, Schwinden und Relaxation (pauschal über den Faktor in der Kombination) und der
+**Was es noch nicht gibt.** Nachträglicher Verbund (Spannen gegen den erhärteten Beton, Reibung), Verluste aus Kriechen, Schwinden und Relaxation (pauschal über den Faktor in der Kombination) und der
 Zuggurt um das Spannglied.
 
 ## Biegestab mit Bewehrung und Spannglied (ideelle Querschnittswerte)
@@ -4446,7 +4445,7 @@ $\sigma_p = 465{,}7$ N/mm², $P = 465{,}7$ kN. Für „alle Kombinationen“ (Um
 
 ## Mehrere Spannglieder und Lastfälle
 
-Ein Spannglied ist **immer im Querschnitt vorhanden**, in jedem Lastfall und in jeder Kombination, auch wenn seine
+Ein Spannglied mit sofortigem Verbund ist **immer im Querschnitt vorhanden**, in jedem Lastfall und in jeder Kombination, auch wenn seine
 Vorspannung einem anderen Lastfall zugeordnet ist oder es gar nicht vorgespannt wird. Die Elementlast Vorspannung
 bringt nur die Vordehnung $\varepsilon_{p0} = \sigma_{p0}/E_p$ des Spannstahls; die Fläche $A_p$ gehört unabhängig
 davon zum Querschnitt. Beim Biegestab d2beam steckt jedes Spannglied mit $(n_p - 1)\,A_p$ in den ideellen Werten
@@ -4493,6 +4492,68 @@ $\sigma_{p0} = 100$ N/mm², Lastfall 2 spannt SG 2 mit 300 N/mm². In Lastfall 1
 $I_i$ mit, ausgegeben wird nur SG 1; in Lastfall 2 nur SG 2. Eine Kombination mit beiden Lastfällen zeigt beide.
 Soll ein Spannglied erst später zum Querschnitt gehören (eingebaut in einer späteren Bauphase), geht das noch nicht.
 
+## Spannglied ohne Verbund
+
+Ein Spannglied ohne Verbund (Monolitze) liegt im Hüllrohr und ist nur an seinen beiden Enden verankert. Dazwischen kann
+es gleiten. Du wählst es im Dialog Spannglied mit **Verbund: ohne Verbund**, beim Schichtenstab wie beim Biegestab
+d2beam. Der Spannstahl folgt dann nicht mehr der Dehnung des Betons an derselben Stelle. Seine Kraft hängt nur daran, um
+wie viel sich das **ganze** Spannglied zwischen den Ankern verlängert, und ohne Reibung ist sie überall gleich:
+
+$$
+P = P_0 + \Delta P, \qquad \Delta P = \frac{E_p A_p}{L_p}\,\Delta_p, \qquad
+\Delta_p = \int_0^{L_p} \big(\varepsilon_0(x) + e(x)\,\kappa(x)\big)\,dx .
+$$
+
+$e(x)$ ist der Abstand des Spannglieds von der Systemlinie (nach unten positiv), $L_p$ der Abstand der Anker auf der
+Geraden. Wird das Spannglied selbst wärmer, geht seine Wärmedehnung von $\Delta_p$ ab.
+
+**Querschnitt.** Das Spannglied zählt nicht zum Querschnitt, weder zu $A_i$ und $I_i$ noch zu den Schichten. Es wirkt
+nur mit seiner Kraft, also mit $N_V = P$ und $M_V = P\,e(x)$ wie im Abschnitt über den sofortigen Verbund. Das Loch durch
+das Hüllrohr ist vernachlässigt.
+
+**Vorspannen.** Gespannt wird gegen den erhärteten Beton, der Beton verkürzt sich schon beim Spannen. $\sigma_{p0}$ ist
+deshalb die Spannung **nach** dem Verankern, und im Lastfall der Vorspannung ist $\Delta P = 0$, also genau
+$\sigma_p = \sigma_{p0}$. Bei mehreren Spanngliedern gilt das für alle zusammen: $\sigma_{p0}$ ist der Wert, wenn alle
+gespannt sind.
+
+**Kraftzuwachs aus den Lasten.** In jedem anderen Lastfall ist $\Delta P$ unbekannt. d2beam bestimmt es mit dem
+**Kraftgrößenverfahren**. $\delta_{g0}$ ist die Verlängerung der Achse des Spannglieds $g$ aus den Lasten, $\delta_{gh}$
+die aus $\Delta P_h = 1$ (für $g = h$ negativ, denn die Kraft drückt den Beton zusammen). Mit $c_g = E_p A_p/L_p$ gilt
+
+$$
+\Delta P_g = c_g\,\Big(\delta_{g0} + \sum_h \delta_{gh}\,\Delta P_h\Big), \qquad
+\text{bei einem Spannglied:} \quad \Delta P = \frac{c\,\delta_{0}}{1 - c\,\delta_{1}} .
+$$
+
+Die Verlängerungen rechnet d2beam am ganzen System, im statisch unbestimmten Tragwerk steckt der Zwang also schon darin.
+Danach wirkt $\Delta P$ im Lastfall wie eine weitere Vorspannung. Die Steifigkeitsmatrix bleibt dieselbe, darum
+darfst du die Lastfälle wie immer zu Kombinationen überlagern. Die Werte von $\Delta P$ stehen im Protokoll, $\sigma_p$ in
+der Tabelle „Spannglieder“. Dort ist $\Delta\sigma_p = \Delta P/A_p$ über die ganze Länge konstant.
+
+**Beispiel.** Der Einfeldträger von oben ($30/60$ cm mit $A_s = 10$ cm², $L = 10$ m, gerades Spannglied
+$A_p = 10$ cm² bei $\bar z_p = 50$ cm), jetzt ohne Verbund, unter $q = 10$ kN/m. Ohne den Anteil des Spannglieds ist
+$A_i = 0{,}1851$ m², $I_i = 0{,}005708$ m⁴ und $e = 19{,}32$ cm. Mit $c = 195\,000\cdot 10^{-3}/10 = 19{,}5$ MN/m:
+
+$$
+\delta_0 = \frac{e}{EI_i}\cdot\frac{q L^3}{12} = 0{,}8546 \text{ mm}, \qquad
+-\delta_1 = \frac{L}{EA_i} + \frac{e^2 L}{EI_i} = 3{,}618 \text{ mm/MN}, \qquad
+\Delta P = \frac{19{,}5\cdot 0{,}8546}{1 + 19{,}5\cdot 0{,}003618} = 15{,}57 \text{ kN} .
+$$
+
+Also wächst $\sigma_p$ überall um $15{,}6$ N/mm². Mit sofortigem Verbund wären es in Feldmitte $24{,}2$ N/mm² und an den
+Auflagern null: Ohne Verbund verteilt sich die Dehnung auf die ganze Länge (Test t62a). Rechnest du das Spannglied als
+Fachwerkstab, der mit starren Hebeln an die Trägerenden angeschlossen ist, kommt dieselbe Kraft heraus (Test t62f).
+
+**Näherung beim Eigengewicht.** Auch das Eigengewicht gibt im linearen Lastfall ein $\Delta P$. In Wirklichkeit hebt sich
+der Träger beim Spannen meist schon von der Schalung ab, das Eigengewicht wirkt dann bereits und $\sigma_{p0}$ enthält
+seinen Anteil. Der Unterschied ist klein gegen $\sigma_{p0}$.
+
+**Voraussetzungen und Grenzen.** Das Spannglied muss zwischen den Ankern lückenlos in Biege- oder Schichtenstäben liegen,
+und $\sigma_{p0}$ muss in einem Lastfall auf allen diesen Stäben gleich sein, sonst meldet d2beam einen Fehler. Eine
+Übertragungslänge gibt es nicht. Reibung ist vernachlässigt. Es geht vorerst nur linear nach Theorie I. Ordnung, ohne
+Bauphasen, Kriechen und Dynamik. Externe Spannglieder, die zwischen Umlenkstellen frei liegen, gibst du als
+Fachwerkstäbe mit Vorspannung ein.
+
 ## Bettung, Kriechen und Grenzen
 
 **Bettung und Schubbettung.** Die Matrix der elastischen Bettung und der Schubbettung (Kapitel 10) läuft beim
@@ -4506,7 +4567,7 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 
 **Was es noch nicht gibt.**
 
-- Vorspannung mit nachträglichem Verbund und ohne Verbund,
+- Vorspannung mit nachträglichem Verbund, Spannglieder ohne Verbund bei nichtlinearem Material und nach Th. II. O.,
 - Bauphasen sowie Kriechen und Schwinden,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.

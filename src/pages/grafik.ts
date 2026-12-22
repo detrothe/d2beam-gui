@@ -5915,6 +5915,9 @@ function draw_elementlasten(two: Two) {
                         ax_projektion += dp + a_spalt
                     }
 
+                    else if (eload[ieload].ist_zuwachs) {
+                        // Kraftzuwachs ΔP eines Spannglieds ohne Verbund: Ergebnis, keine Last des Nutzers
+                    }
                     else if (eload[ieload].art === 5 || eload[ieload].art === 9 || eload[ieload].art === 10) {      // Temperatur, Vorspannung, Spannschloss
 
                         pL = slmax / 20.

@@ -13,6 +13,8 @@
 // e = z_p − z_i (nach unten positiv). N = EA_i ε + N_V und M = EI_i κ + M_V sind Schnittgrößen des Gesamtquerschnitts
 // (statisch bestimmt null, sonst Zwang), wie beim Schichtenstab. Je Teilelement ist z_p quadratisch und a linear
 // (Teilung an den Punkten des Spannglieds), M_V also ein Polynom 3. Grades.
+// Spannglied ohne Verbund (P3): zählt nicht zu A_i und I_i, nur N_V und M_V aus seiner Kraft; der Zuwachs ΔP kommt aus
+// spannglieder_ohne_verbund_rechnen (rechnen.ts) als eigene Elementlast.
 // Reine Rechnung ohne DOM.
 
 import type { TSchichtLage } from './schicht_rechnen';
@@ -31,6 +33,7 @@ export interface TIdeellSpann {
     Ap: number;                     // [m²]
     e: [number, number, number];    // Abstand von der Systemlinie [m], nach unten positiv, bei x = 0, L/2, L (lokal)
     a: [number, number];            // Anteil der Vorspannung bei x = 0 und L
+    ohne_verbund: boolean;
 }
 
 export interface TIdeellWerte {
@@ -64,14 +67,14 @@ export function ideelle_werte(A: number, I: number, zso: number, h: number, Ec: 
         const e: [number, number, number] = [zp(el.x0), zp((el.x0 + el.x1) / 2), zp(el.x1)]
         const a: [number, number] = [l.vd_anteil?.(el.x0) ?? 1, l.vd_anteil?.(el.x1) ?? 1]
         const dA = (l.Es / Ec - 1) * l.As / 1e4
-        Ai += dA
+        if (!l.ohne_verbund) Ai += dA
         // Mittel von e² über das Teilelement, e quadratisch: Gauss mit 3 Punkten (exakt bis Grad 5)
         const c = poly_quadratisch(e, 1)
         const g = [0.5 - Math.sqrt(0.15), 0.5, 0.5 + Math.sqrt(0.15)], w = [5 / 18, 8 / 18, 5 / 18]
         let m = 0
         for (let i = 0; i < 3; i++) m += w[i] * poly_wert(c, g[i]) ** 2
-        Ii += dA * m
-        spann.push({ name: l.spann, satz: l.satz ?? '', Ap: l.As / 1e4, e, a })
+        if (!l.ohne_verbund) Ii += dA * m
+        spann.push({ name: l.spann, satz: l.satz ?? '', Ap: l.As / 1e4, e, a, ohne_verbund: l.ohne_verbund === true })
         Es_p.push(l.Es)
     }
     return { A: Ai, I: Ii, zi, stahl: stahl.map((l) => ({ As: l.As / 1e4, e: stahl_z(l) - zi, Es: l.Es, satz: l.satz ?? '' })), spann, Ec, h, Es_p }
@@ -115,6 +118,32 @@ export function vorspann_polynome(spann: TIdeellSpann[], sigma: number, name: st
 }
 
 //------------------------------------------------------------------------------------------------
+// Verlängerung der Spanngliedachse im Teilelement [m] aus der Verformung des Stabes (Spannglied ohne Verbund):
+//   Δ = ∫ (u' + e β') dx = [u] + [e β] − ∫ e' β dx mit β = −φ (φ im Uhrzeigersinn)
+// feld(x) = u, φ im Stab; φ ist zwischen den Stellen knicke (Einzellasten) glatt: dort Gauss mit 5 Punkten
+export function spannglied_verlaengerung(e: [number, number, number], L: number, knicke: number[],
+    feld: (x: number) => { u: number; phi: number }): number {
+    const c = poly_quadratisch(e, L)
+    const a = feld(0), b = feld(L)
+    let summe = b.u - a.u - e[2] * b.phi + e[0] * a.phi
+    const xi = [-0.906179845938664, -0.538469310105683, 0, 0.538469310105683, 0.906179845938664]
+    const w = [0.236926885056189, 0.478628670499366, 0.568888888888889, 0.478628670499366, 0.236926885056189]
+    const grenzen = [0]
+    for (const x of [...knicke].sort((p, q) => p - q)) {
+        if (x > 0 && x < L) grenzen.push(x)
+    }
+    grenzen.push(L)
+    for (let i = 0; i + 1 < grenzen.length; i++) {
+        const h = (grenzen[i + 1] - grenzen[i]) / 2, xm = (grenzen[i + 1] + grenzen[i]) / 2
+        for (let k = 0; k < 5; k++) {
+            const x = xm + h * xi[k]
+            summe += h * w[k] * (c[1] + 2 * c[2] * x) * feld(x).phi
+        }
+    }
+    return summe
+}
+
+//------------------------------------------------------------------------------------------------
 // Beidseitig eingespannter Timoshenko-Stab (Länge L, EI, eta = EI / GA_s, EA) mit den Schnittgrößen N_V, M_V aus einer
 // Vordehnung: N = N̄, V = V̄, M = M̄0 + V̄ x aus u(L) = 0, β(L) = 0, w(L) = 0 mit
 //   ε = (N − N_V) / EA, κ = β' = (M − M_V) / EI, w' = −β + V / GA_s (β gegen den Uhrzeigersinn)
@@ -138,6 +167,7 @@ export function einspannung_vordehnung(NV: number[], MV: number[], L: number, EA
 // Spannungen [N/mm²] an der Stelle x (lokal im Teilelement der Länge L) aus N, M des Gesamtquerschnitts [kN, kNm] und
 // der Vorspannung sigma_f [kN/m²] je Spannglied (schon mit dem Faktor des Lastfalls bzw. der Kombination):
 //   σ(e) = (N − N_V) / A_i + (M − M_V) e / I_i   im Beton, n σ(e) im Betonstahl, n_p σ(e_p) + σ_p0 a im Spannglied
+// Spannglied ohne Verbund: nur σ_p0 a + Δσ_p; zuwachs = Δσ_p aus ΔP
 // (Temperatur linear über die Höhe und gleiches α_T für Beton und Stahl: keine Eigenspannungen)
 export interface TIdeellSpannung {
     zbar: number; text: string; s: number; stahl: boolean; spann?: string; As?: number; satz?: string
@@ -145,14 +175,16 @@ export interface TIdeellSpannung {
 }
 
 export function ideell_spannungen(w: TIdeellWerte, x: number, L: number, N: number, M: number,
-    sigma: { name: string; s: number }[]): TIdeellSpannung[] {
+    sigma: { name: string; s: number; zuwachs: boolean }[]): TIdeellSpannung[] {
     let NV = 0, MV = 0
     const ep = w.spann.map((sp) => poly_wert(poly_quadratisch(sp.e, L), x))
     const ap = w.spann.map((sp) => sp.a[0] + (sp.a[1] - sp.a[0]) * x / L)
     const s0 = w.spann.map(() => 0)
+    const ds = w.spann.map(() => 0)
     for (const sg of sigma) w.spann.forEach((sp, i) => {
         if (sg.name !== '' && sg.name !== sp.name) return
-        s0[i] += sg.s
+        if (sg.zuwachs) ds[i] += sg.s
+        else s0[i] += sg.s
         NV += sg.s * sp.Ap * ap[i]
         MV += sg.s * sp.Ap * ap[i] * ep[i]
     })
@@ -162,9 +194,13 @@ export function ideell_spannungen(w: TIdeellWerte, x: number, L: number, N: numb
         { zbar: w.h * 100, text: 'Beton', s: sc(w.h - w.zi), stahl: false },
     ]
     for (const st of w.stahl) erg.push({ zbar: (st.e + w.zi) * 100, text: 'Stahl', s: st.Es / w.Ec * sc(st.e), stahl: true, As: st.As * 1e4, satz: st.satz })
-    w.spann.forEach((sp, i) => erg.push({
-        zbar: (ep[i] + w.zi) * 100, text: 'Spannglied', s: w.Es_p[i] / w.Ec * sc(ep[i]) + s0[i] * ap[i] / 1000, stahl: true,
-        spann: sp.name, As: sp.Ap * 1e4, satz: sp.satz, s0: s0[i] * ap[i] / 1000,
-    }))
+    w.spann.forEach((sp, i) => {
+        let zuwachs = w.Es_p[i] / w.Ec * sc(ep[i])
+        if (sp.ohne_verbund) zuwachs = ds[i] / 1000
+        erg.push({
+            zbar: (ep[i] + w.zi) * 100, text: 'Spannglied', s: zuwachs + s0[i] * ap[i] / 1000, stahl: true,
+            spann: sp.name, As: sp.Ap * 1e4, satz: sp.satz, s0: s0[i] * ap[i] / 1000,
+        })
+    })
     return erg
 }

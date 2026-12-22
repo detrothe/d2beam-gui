@@ -208,6 +208,8 @@ import { cholesky, det_cholesky } from "./cholesky"
 import { CTimoshenko_beam } from "./timoshenko_beam"
 import { CSchichtStab } from "./schichtenstab"
 import { ideelle_werte } from "./ideell"
+import { bewehrungssaetze } from "./schichtquerschnitt"
+import { spannglied_laenge, spannglied_lage, spannglied_ohne_verbund, spannglieder } from "./spannglied"
 import { set_wahre_tangente } from "./schicht_rechnen"
 import { beton_aktiv, h0_rechteck } from "./kriechen_ec2"
 import { CTruss } from "./truss"
@@ -2097,13 +2099,202 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function gleichungssystem_lastfall(iLastfall: number, stiff: number[][], R: number[]) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Steifigkeitsmatrix und rechte Seite eines Lastfalls nach Th. I. O. aufstellen (aus statik_th1 herausgezogen)
+    let i: number, j: number, ielem: number
+    let lmj: number = 0, nod1: number
+
+    for (i = 0; i < neq; i++) stiff[i].fill(0.0);
+    R.fill(0.0);
+
+    for (ielem = 0; ielem < nelemTotal; ielem++) {
+
+        if (el[ielem].isActive) {
+
+            el[ielem].berechneElementsteifigkeitsmatrix(0);
+            el[ielem].addiereElementsteifigkeitmatrix(stiff)
+
+            for (let ieload = 0; ieload < neloads; ieload++) {
+                if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastfall)) {
+                    el[ielem].berechneElementlasten(ieload)
+                }
+            }
+        }
+    }
+
+    // Aufstellen der rechte Seite, Einzellasten
+
+    for (i = 0; i < nloads; i++) {
+        if (load[i].lf === iLastfall) {
+            nod1 = load[i].node
+            for (j = 0; j < 3; j++) {
+                lmj = node[nod1].L[j]
+                if (lmj >= 0) {
+                    R[lmj] = R[lmj] + load[i].p[j]
+                }
+            }
+        }
+    }
+
+    //  und jetzt noch die normalen Elementlasten
+
+    for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
+
+        if (el[ielem].isActive) {
+
+            for (let ieload = 0; ieload < neloads; ieload++) {
+                if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastfall)) {
+                    for (j = 0; j < el[ielem].neqeG; j++) {
+                        lmj = el[ielem].lm[j]
+                        if (lmj >= 0) {
+                            R[lmj] = R[lmj] - eload[ieload].el_r[j]
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // wenn mindestens eine vorgegebene Knotenverschiebung im Lastfall vorhanden ist,
+    // dann für diese Freiheitsgrade Zeilen und Spalten bearbeiten
+
+    for (let ieload = 0; ieload < neloads; ieload++) {
+
+        if ((eload[ieload].art === 8) && (eload[ieload].lf === iLastfall)) {
+
+            for (let k = 0; k < 3; k++) {
+
+                if (eload[ieload].ieq0[k] >= 0) {
+                    let ieq = eload[ieload].ieq0[k]
+                    for (i = 0; i < neq; i++) {
+                        stiff[i][ieq] = 0.0   // Spalte streichen
+                        stiff[ieq][i] = 0.0   // Zeile streichen
+                    }
+                    stiff[ieq][ieq] = 1000.0
+                    R[ieq] = 0.0
+                }
+            }
+        }
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function spannglieder_ohne_verbund_rechnen(stiff: number[][]) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Spannglieder ohne Verbund (Stufe P3a, Th. I. O., linear): Kraftzuwachs ΔP je Lastfall nach dem
+    // Kraftgrößenverfahren. Das Spannglied ist nur an den Enden verankert, seine Kraft ist über die Länge L_p konstant:
+    //   ΔP_g = c_g (δ_g0 + Σ_h δ_gh ΔP_h),   c_g = E_p A_p / L_p
+    // δ_g0 = Verlängerung der Spanngliedachse g aus den Lasten, δ_gh aus ΔP_h = 1. Die Vorspannung über Spannglieder
+    // selbst gibt kein ΔP (σ_p0 gilt nach dem Verankern). ΔP kommt als Elementlast Art 9 (ist_zuwachs) dazu, damit
+    // rechnen Schnittgrößen, Verformungen, Kombinationen und Spannungen wie bei jeder anderen Last.
+    const liste = spannglieder.filter((g) => spannglied_ohne_verbund(g))
+    if (liste.length === 0) return
+
+    const n = liste.length
+    const c: number[] = [], Ap: number[] = []             // [kN/m], [m²]
+    const zuwachs: TElLoads[][][] = []                    // [Spannglied][Lastfall] → Elementlasten
+    for (let g = 0; g < n; g++) {
+        const satz = bewehrungssaetze.find((b) => b.name === liste[g].satz)
+        if (!satz) return                                 // schon in cad_rechnen gemeldet
+        const lage = spannglied_lage(liste[g], satz, 0)
+        Ap.push(lage.As / 1e4)
+        c.push(lage.Es * 1000.0 * Ap[g] / spannglied_laenge(liste[g]))
+        zuwachs.push(Array.from(Array(nlastfaelle), () => []))
+        for (let ielem = 0; ielem < nelem_Balken; ielem++) {
+            if (!el[ielem].isActive || !element_hat_spannglied(ielem, liste[g].name)) continue
+            for (let lf = 1; lf <= nlastfaelle; lf++) {
+                const last = new TElLoads()
+                last.element = ielem
+                last.lf = lf
+                last.art = 9
+                last.spannglied = liste[g].name
+                last.ist_zuwachs = true
+                eload.push(last)
+                zuwachs[g][lf - 1].push(last)
+            }
+        }
+    }
+    set_ntotalEloads(eload.length)
+    set_neloads(eload.length)
+
+    const R = new Array(neq).fill(0.0)
+    const verlaengerungen = (lf: number): number[] | null => {
+        gleichungssystem_lastfall(lf, stiff, R)
+        if (gauss(neq, stiff, R) !== 0) return null
+        const delta = new Array(n).fill(0.0)
+        for (let ielem = 0; ielem < nelem_Balken; ielem++) {
+            if (!el[ielem].isActive) continue
+            el[ielem].berechneInterneKraefte(ielem, lf, 0, R)
+            for (let g = 0; g < n; g++) {
+                if (element_hat_spannglied(ielem, liste[g].name)) delta[g] += el[ielem].verlaengerung_spannglied(liste[g].name, lf - 1)
+            }
+        }
+        return delta
+    }
+    const setze_dP = (g: number, lf: number, dP: number) => {
+        for (const last of zuwachs[g][lf - 1]) last.sigmaV = dP / Ap[g]
+    }
+
+    write('')
+    for (let lf = 1; lf <= nlastfaelle; lf++) {
+        // Vorspannung über Spannglieder für die Verlängerungen ausschalten
+        const vorspannung: { last: TElLoads, sigmaV: number }[] = []
+        for (const last of eload) {
+            if (last.art !== 9 || last.lf !== lf || last.ist_zuwachs || !element_hat_spannglied(last.element, '')) continue
+            vorspannung.push({ last: last, sigmaV: last.sigmaV })
+            last.sigmaV = 0.0
+        }
+
+        const d0 = verlaengerungen(lf)
+        const A = Array.from(Array(n), () => new Array(n).fill(0.0))
+        const dP = new Array(n).fill(0.0)
+        let singulaer = d0 === null
+        for (let h = 0; h < n && !singulaer; h++) {
+            const einheit = Ap[h] * 1000.0                // Kraft [kN] zu Δσ_p = 1 N/mm²
+            setze_dP(h, lf, einheit)
+            const d1 = verlaengerungen(lf)
+            setze_dP(h, lf, 0.0)
+            if (d1 === null) { singulaer = true; break }
+            for (let g = 0; g < n; g++) {
+                A[g][h] = -c[g] * (d1[g] - d0![g]) / einheit
+                if (g === h) A[g][h] += 1.0
+            }
+        }
+        for (const v of vorspannung) v.last.sigmaV = v.sigmaV
+        if (singulaer) return                             // kinematisch: meldet statik_th1
+
+        for (let g = 0; g < n; g++) dP[g] = c[g] * d0![g]
+        if (gauss(n, A, dP) !== 0) return
+        for (let g = 0; g < n; g++) {
+            setze_dP(g, lf, dP[g])
+            write(msg(str`Spannglied ${liste[g].name} ohne Verbund, Lastfall ${lf}: ΔP = ${myFormat(dP[g], 3, 3)} kN, Δσ_p = ${myFormat(dP[g] / Ap[g] / 1000.0, 3, 3)} N/mm²`))
+        }
+    }
+    write(msg('Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.'))
+}
+
+// läuft das Spannglied durch das Element (name '' = irgendeines)?
+function element_hat_spannglied(ielem: number, name: string): boolean {
+    const e = el[ielem] as any
+    const namen: string[] = []
+    if (e?.sd) {
+        for (const l of e.sd.lagen) if (l.spann) namen.push(l.spann)
+    } else if (e?.spann_ideell) {
+        for (const s of e.spann_ideell) namen.push(s.name)
+    }
+    if (name === '') return namen.length > 0
+    return namen.includes(name)
+}
+
+//---------------------------------------------------------------------------------------------------------------
 async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: HTMLDivElement, mit_ausgabe: boolean): Promise<number> {
     //-----------------------------------------------------------------------------------------------------------
     // Statik Theorie I. Ordnung: alle Lastfälle und Kombinationen (aus calculate() herausgezogen, damit die
     // Dynamik den Ausgangszustand des Zeitverlaufs genauso rechnen kann). mit_ausgabe = false: keine Tabellen.
     // Rückgabe 0 = in Ordnung, 1 = Gleichungssystem singulär
     let i: number, j: number, ielem: number
-    let lmj: number = 0, nod1: number, nodi: number
+    let nodi: number
 
     set_disp_lf(new TFArray3D(1, nnodesTotal, 1, 3, 1, nlastfaelle));   // nlastfaelle
     set_disp_print(new TFArray3D(1, nnodesTotal, 1, 3, 1, nlastfaelle));   // nlastfaelle
@@ -2113,85 +2304,16 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
     if (nNodeDisps > 0) { set_nodeDisp0Force(new TFArray3D_0(nNodeDisps, 3, nlastfaelle)); nodeDisp0Force.zero(); }
     set_u_lf(Array.from(Array(neq), () => new Array(nlastfaelle).fill(0.0)));
 
+    spannglieder_ohne_verbund_rechnen(stiff)
+
     for (let iLastfall = 1; iLastfall <= nlastfaelle; iLastfall++) {
 
-        for (i = 0; i < neq; i++) stiff[i].fill(0.0);
-
-        R.fill(0.0);
         u.fill(0.0);
         R_internal.fill(0.0)
 
         for (i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
 
-        for (ielem = 0; ielem < nelemTotal; ielem++) {
-
-            if (el[ielem].isActive) {
-
-                el[ielem].berechneElementsteifigkeitsmatrix(0);
-                el[ielem].addiereElementsteifigkeitmatrix(stiff)
-
-                for (let ieload = 0; ieload < neloads; ieload++) {
-                    if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastfall)) {
-                        el[ielem].berechneElementlasten(ieload)
-                    }
-                }
-            }
-        }
-
-        // Aufstellen der rechte Seite, Einzellasten
-
-        for (i = 0; i < nloads; i++) {
-            if (load[i].lf === iLastfall) {
-                nod1 = load[i].node
-                for (j = 0; j < 3; j++) {
-                    lmj = node[nod1].L[j]
-                    if (lmj >= 0) {
-                        R[lmj] = R[lmj] + load[i].p[j]
-                    }
-                }
-            }
-        }
-
-        //  und jetzt noch die normalen Elementlasten
-
-        for (ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
-
-            if (el[ielem].isActive) {
-
-                for (let ieload = 0; ieload < neloads; ieload++) {
-                    if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastfall)) {
-                        for (j = 0; j < el[ielem].neqeG; j++) {
-                            lmj = el[ielem].lm[j]
-                            if (lmj >= 0) {
-                                R[lmj] = R[lmj] - eload[ieload].el_r[j]
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // wenn mindestens eine vorgegebene Knotenverschiebung im Lastfall vorhanden ist,
-        // dann für diese Freiheitsgrade Zeilen und Spalten bearbeiten
-
-        for (let ieload = 0; ieload < neloads; ieload++) {
-
-            if ((eload[ieload].art === 8) && (eload[ieload].lf === iLastfall)) {
-
-                for (let k = 0; k < 3; k++) {
-
-                    if (eload[ieload].ieq0[k] >= 0) {
-                        let ieq = eload[ieload].ieq0[k]
-                        for (i = 0; i < neq; i++) {
-                            stiff[i][ieq] = 0.0   // Spalte streichen
-                            stiff[ieq][i] = 0.0   // Zeile streichen
-                        }
-                        stiff[ieq][ieq] = 1000.0
-                        R[ieq] = 0.0
-                    }
-                }
-            }
-        }
+        gleichungssystem_lastfall(iLastfall, stiff, R)
 
         for (i = 0; i < neq; i++) {  // merken für Ausdruck in Tab Pro
             for (j = 0; j < neq; j++) {

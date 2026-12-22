@@ -6,7 +6,7 @@ import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { bewehrung_grenzen, bezugsachse, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
-import { spannglied_im_stab, spannglied_im_teil, spannglied_lage, spannglied_pruefen, spannglied_teilung, spannglieder, type TSpannglied } from './spannglied';
+import { spannglied_ohne_verbund, stab_auf_gerade, spannglied_im_stab, spannglied_im_teil, spannglied_lage, spannglied_pruefen, spannglied_teilung, spannglieder, type TSpannglied } from './spannglied';
 import { querschnittset } from './querschnitte';
 import { msg, str } from '@lit/localize';
 import { drButtonPM } from "../components/dr-button-pm";
@@ -153,6 +153,13 @@ export function cad_rechnen() {
                 if (spannglieder_im_stab(obj).some((s) => s.g === g))
                     write(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, einen Fachwerkstab; dort wirkt es nicht`))
             }
+        }
+        if (spannglieder_ohne_verbund_pruefen(fehler)) {
+            const elStadyn = shadow.getElementById("id_stadyn") as HTMLSelectElement | null
+            if (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen)) fehler(msg('Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
+            else if (matprop_flag === 1) fehler(msg('Spannglied ohne Verbund: vorerst nur mit linearen Materialeigenschaften'))
+            if (THIIO_flag === 1) fehler(msg('Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung'))
+            if (elStadyn && elStadyn.value !== '0') fehler(msg('Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik'))
         }
         if (hat_schicht) {
             // nichtlineares Material (Stufe 4b), nach Th. II. O. mit Art B (von Kármán, Stufe 4c)
@@ -1357,6 +1364,62 @@ export function cad_rechnen() {
 
     return fatal_error;
 
+}
+
+//------------------------------------------------------------------------------------------------
+// Spannglieder ohne Verbund (Stufe P3a): die Kraft hängt an der Verlängerung zwischen den Ankern, das Spannglied muss
+// deshalb überall in Biege- oder Schichtenstäben liegen, und σ_p0 muss in einem Lastfall auf allen Stäben gleich sein.
+// Ergebnis: true, wenn ein Spannglied ohne Verbund durch einen Stab läuft
+function spannglieder_ohne_verbund_pruefen(fehler: (t: string) => void): boolean {
+    let vorhanden = false
+    for (const g of spannglieder) {
+        if (!spannglied_ohne_verbund(g) || spannglied_pruefen(g) !== '') continue
+        const strecken: { von: number; bis: number }[] = []
+        const sigma: Map<number, number>[] = []           // je Stab: Lastfall → σ_p0
+        for (let i = 0; i < list.size; i++) {
+            const obj = list.getNext(i) as TCAD_Stab
+            if (obj.elTyp !== CAD_STAB) continue
+            const ist_biege = System !== FACHWERK && obj.get_stabtyp() === STABTYP_BIEGESTAB
+            if (!ist_schichtenstab(obj.get_stabtyp()) && !ist_biege) continue
+            const a = CADNodes[obj.index1], e = CADNodes[obj.index2]
+            const ort = stab_auf_gerade(g, a.x, a.z, e.x, e.z)
+            if (!ort) continue
+            strecken.push({ von: Math.min(ort.sa, ort.se), bis: Math.max(ort.sa, ort.se) })
+            if (!spannglied_im_stab(g, a.x, a.z, e.x, e.z, obj.aL, obj.aR)) continue
+            vorhanden = true
+            const summe = new Map<number, number>()
+            for (const last of obj.elast) {
+                if (last.typ !== 3) continue
+                const v = last as TCAD_Vorspannung
+                const name = v.spannglied ?? ''
+                if (name !== '' && name !== g.name) continue
+                summe.set(v.lastfall, (summe.get(v.lastfall) ?? 0) + v.sigmaV)
+            }
+            sigma.push(summe)
+        }
+        if (sigma.length === 0) continue
+
+        strecken.sort((p, q) => p.von - q.von)
+        const ende = g.punkte[g.punkte.length - 1].s
+        const tol = 1e-6 * Math.max(1, ende - g.punkte[0].s)
+        let bis = g.punkte[0].s
+        for (const t of strecken) {
+            if (t.von <= bis + tol) bis = Math.max(bis, t.bis)
+        }
+        if (bis < ende - tol) fehler(msg(str`Spannglied ${g.name} ohne Verbund: es muss zwischen den Ankern lückenlos in Biege- oder Schichtenstäben liegen`))
+
+        const lastfaelle = new Set<number>()
+        for (const m of sigma) for (const lf of m.keys()) lastfaelle.add(lf)
+        for (const lf of lastfaelle) {
+            const wert = sigma[0].get(lf) ?? 0
+            let gleich = true
+            for (const m of sigma) {
+                if (Math.abs((m.get(lf) ?? 0) - wert) > 1e-9 * Math.max(1, Math.abs(wert))) gleich = false
+            }
+            if (!gleich) fehler(msg(str`Spannglied ${g.name} ohne Verbund: die Vorspannung im Lastfall ${lf} muss auf allen Stäben des Spannglieds gleich sein`))
+        }
+    }
+    return vorhanden
 }
 
 //------------------------------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 import { msg } from '@lit/localize';
 import { CElement } from "./element"
-import { einspannung_vordehnung, ideell_spannungen, vorspann_polynome, type TIdeellSpann, type TIdeellSpannung, type TIdeellWerte } from "./ideell"
+import { einspannung_vordehnung, ideell_spannungen, spannglied_verlaengerung, vorspann_polynome, type TIdeellSpann, type TIdeellSpannung, type TIdeellWerte } from "./ideell"
 
 import {
     lagerkraft, kombiTabelle, incr_neq, neq, u_lf, u0_komb, eigenform_container_u, maxValue_komb, maxValue_lf, eigenform_dyn, stabvorverformung_komb, R_internal
@@ -1862,15 +1862,37 @@ export class CTimoshenko_beam extends CElement {
     // lf (Th. I. O.: Lastfälle, dann Kombinationen; sonst nur Kombinationen)
     ideell_spannungen_bei(x: number, N: number, M: number, lf: number): TIdeellSpannung[] {
         if (!this.ideell_bs) return []
-        const sigma: { name: string; s: number }[] = []
+        const sigma: { name: string; s: number; zuwachs: boolean }[] = []
         if (this.spann_ideell && lf >= 0) for (let ie = 0; ie < neloads; ie++) {
             const l = eload[ie]
             if (l.element !== this.ielem || l.art !== 9) continue
             const f = !(THIIO_flag === 0 && matprop_flag === 0) ? (kombiTabelle[lf]?.[l.lf - 1] ?? 0)
                 : lf < nlastfaelle ? (l.lf - 1 === lf ? 1 : 0) : (kombiTabelle[lf - nlastfaelle]?.[l.lf - 1] ?? 0)
-            if (f !== 0) sigma.push({ name: l.spannglied, s: f * l.sigmaV })
+            if (f !== 0) sigma.push({ name: l.spannglied, s: f * l.sigmaV, zuwachs: l.ist_zuwachs })
         }
         return ideell_spannungen(this.ideell_bs, Math.min(Math.max(x, 0), this.sl), this.sl, N, M, sigma)
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Verlängerung der Achse des Spannglieds im Element ohne seine Wärmedehnung [m] im Lastfall lf_index (Th. I. O., nach berechneInterneKraefte)
+    verlaengerung_spannglied(name: string, lf_index: number): number {
+        if (!this.isActive || !this.spann_ideell) return 0.0
+        const sp = this.spann_ideell.find((s) => s.name === name)
+        if (!sp) return 0.0
+        const knicke: number[] = []
+        let waerme = 0.0                    // Wärmedehnung des Spannglieds selbst (α_T wie der Stab) mal Länge
+        for (let ie = 0; ie < neloads; ie++) {
+            const l = eload[ie]
+            if (l.element !== this.ielem || l.lf - 1 !== lf_index) continue
+            if (l.art === 6) knicke.push(l.x)
+            else if (l.art === 5 && this.h > 0.0) {
+                // Höhe wie bei der Temperatur des Stabes ab zso gezählt, damit sich gleiche Dehnungen aufheben
+                const zp = this.zso + (sp.e[0] + 4.0 * sp.e[1] + sp.e[2]) / 6.0      // Mittel über das Element
+                waerme += this.alphaT * (l.To + (l.Tu - l.To) * zp / this.h) * this.sl
+            }
+        }
+        const ctx = this.sg_kontext(this.ielem, lf_index)
+        return spannglied_verlaengerung(sp.e, this.sl, knicke, (x) => this.sg_wert(ctx, x, 1, NaN)) - waerme
     }
 
     //---------------------------------------------------------------------------------------------

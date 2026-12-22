@@ -152,7 +152,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 21.12.2026</p>
+<p class="date">Stand 22.12.2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -413,7 +413,8 @@ Spannglied (ideelle Querschnittswerte)</a></li>
 <li><a href="#tabelle-spannglieder" id="toc-tabelle-spannglieder"><span class="toc-section-number">20.13</span> Tabelle Spannglieder</a></li>
 <li><a href="#mehrere-spannglieder-und-lastfälle" id="toc-mehrere-spannglieder-und-lastfälle"><span class="toc-section-number">20.14</span> Mehrere Spannglieder und
 Lastfälle</a></li>
-<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.15</span> Bettung, Kriechen und
+<li><a href="#spannglied-ohne-verbund" id="toc-spannglied-ohne-verbund"><span class="toc-section-number">20.15</span> Spannglied ohne Verbund</a></li>
+<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.16</span> Bettung, Kriechen und
 Grenzen</a></li>
 </ul></li>
 <li><a href="#dynamik-antwortspektrum" id="toc-dynamik-antwortspektrum"><span class="toc-section-number">21</span> Dynamik: Antwortspektrum</a>
@@ -8007,9 +8008,10 @@ Temperatur, Einzellasten, Gelenke, Federgelenke, starre Enden, Bettung
 und Schubbettung gibt es wie beim Timoshenko-Stab.</li>
 <li>Vorspannung mit sofortigem Verbund (Spannglieder) und Spannschloss
 gibt es, siehe Abschnitt „Vorspannung mit sofortigem Verbund und
-Spannschloss“ unten.</li>
-<li>Noch nicht möglich sind Vorspannung mit nachträglichem Verbund oder
-ohne Verbund, Bauphasen sowie Kriechen und Schwinden.</li>
+Spannschloss“ unten, dazu linear nach Th. I. O. Spannglieder ohne
+Verbund (Abschnitt „Spannglied ohne Verbund“).</li>
+<li>Noch nicht möglich sind Vorspannung mit nachträglichem Verbund,
+Bauphasen sowie Kriechen und Schwinden.</li>
 </ul>
 <h2 data-number="20.2" id="querschnitt-aus-schichten"><span class="header-section-number">20.2</span> Querschnitt aus Schichten</h2>
 <p><strong>Polygonzeilen.</strong> Der Querschnitt ist symmetrisch zur
@@ -9239,9 +9241,9 @@ und einen Zweifeldträger mit dem Zwangmoment
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><msub><mi>P</mi><mn>0</mn></msub><mo>⋅</mo><msub><mi>e</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">1{,}5\cdot P_0\cdot e_p</annotation></semantics></math>
 über der Mittelstütze.</p>
 <p><strong>Was es noch nicht gibt.</strong> Nachträglicher Verbund
-(Spannen gegen den erhärteten Beton, Reibung), Spannglieder ohne
-Verbund, Verluste aus Kriechen, Schwinden und Relaxation (pauschal über
-den Faktor in der Kombination) und der Zuggurt um das Spannglied.</p>
+(Spannen gegen den erhärteten Beton, Reibung), Verluste aus Kriechen,
+Schwinden und Relaxation (pauschal über den Faktor in der Kombination)
+und der Zuggurt um das Spannglied.</p>
 <h2 data-number="20.12" id="biegestab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte"><span class="header-section-number">20.12</span> Biegestab mit Bewehrung und
 Spannglied (ideelle Querschnittswerte)</h2>
 <p>Bewehrungssätze und Spannglieder gibt es auch für den
@@ -9550,10 +9552,11 @@ kN. Für „alle Kombinationen“ (Umhüllende) zeichnet die Grafik
 nichts.</p>
 <h2 data-number="20.14" id="mehrere-spannglieder-und-lastfälle"><span class="header-section-number">20.14</span> Mehrere Spannglieder und
 Lastfälle</h2>
-<p>Ein Spannglied ist <strong>immer im Querschnitt vorhanden</strong>,
-in jedem Lastfall und in jeder Kombination, auch wenn seine Vorspannung
-einem anderen Lastfall zugeordnet ist oder es gar nicht vorgespannt
-wird. Die Elementlast Vorspannung bringt nur die Vordehnung
+<p>Ein Spannglied mit sofortigem Verbund ist <strong>immer im
+Querschnitt vorhanden</strong>, in jedem Lastfall und in jeder
+Kombination, auch wenn seine Vorspannung einem anderen Lastfall
+zugeordnet ist oder es gar nicht vorgespannt wird. Die Elementlast
+Vorspannung bringt nur die Vordehnung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mi>/</mi><msub><mi>E</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\varepsilon_{p0} = \sigma_{p0}/E_p</annotation></semantics></math>
 des Spannstahls; die Fläche
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>p</mi></msub><annotation encoding="application/x-tex">A_p</annotation></semantics></math>
@@ -9630,7 +9633,135 @@ mit, ausgegeben wird nur SG 1; in Lastfall 2 nur SG 2. Eine Kombination
 mit beiden Lastfällen zeigt beide. Soll ein Spannglied erst später zum
 Querschnitt gehören (eingebaut in einer späteren Bauphase), geht das
 noch nicht.</p>
-<h2 data-number="20.15" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.15</span> Bettung, Kriechen und
+<h2 data-number="20.15" id="spannglied-ohne-verbund"><span class="header-section-number">20.15</span> Spannglied ohne Verbund</h2>
+<p>Ein Spannglied ohne Verbund (Monolitze) liegt im Hüllrohr und ist nur
+an seinen beiden Enden verankert. Dazwischen kann es gleiten. Du wählst
+es im Dialog Spannglied mit <strong>Verbund: ohne Verbund</strong>, beim
+Schichtenstab wie beim Biegestab d2beam. Der Spannstahl folgt dann nicht
+mehr der Dehnung des Betons an derselben Stelle. Seine Kraft hängt nur
+daran, um wie viel sich das <strong>ganze</strong> Spannglied zwischen
+den Ankern verlängert, und ohne Reibung ist sie überall gleich:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><msub><mi>P</mi><mn>0</mn></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>P</mi><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Δ</mi><mi>P</mi><mo>=</mo><mfrac><mrow><msub><mi>E</mi><mi>p</mi></msub><msub><mi>A</mi><mi>p</mi></msub></mrow><msub><mi>L</mi><mi>p</mi></msub></mfrac><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">Δ</mi><mi>p</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="normal">Δ</mi><mi>p</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><msub><mi>L</mi><mi>p</mi></msub></msubsup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>ε</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>κ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P = P_0 + \Delta P, \qquad \Delta P = \frac{E_p A_p}{L_p}\,\Delta_p, \qquad
+\Delta_p = \int_0^{L_p} \big(\varepsilon_0(x) + e(x)\,\kappa(x)\big)\,dx .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">e(x)</annotation></semantics></math>
+ist der Abstand des Spannglieds von der Systemlinie (nach unten
+positiv),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>p</mi></msub><annotation encoding="application/x-tex">L_p</annotation></semantics></math>
+der Abstand der Anker auf der Geraden. Wird das Spannglied selbst
+wärmer, geht seine Wärmedehnung von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\Delta_p</annotation></semantics></math>
+ab.</p>
+<p><strong>Querschnitt.</strong> Das Spannglied zählt nicht zum
+Querschnitt, weder zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>i</mi></msub><annotation encoding="application/x-tex">I_i</annotation></semantics></math>
+noch zu den Schichten. Es wirkt nur mit seiner Kraft, also mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>V</mi></msub><mo>=</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">N_V = P</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>V</mi></msub><mo>=</mo><mi>P</mi><mspace width="0.167em"></mspace><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">M_V = P\,e(x)</annotation></semantics></math>
+wie im Abschnitt über den sofortigen Verbund. Das Loch durch das
+Hüllrohr ist vernachlässigt.</p>
+<p><strong>Vorspannen.</strong> Gespannt wird gegen den erhärteten
+Beton, der Beton verkürzt sich schon beim Spannen.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+ist deshalb die Spannung <strong>nach</strong> dem Verankern, und im
+Lastfall der Vorspannung ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta P = 0</annotation></semantics></math>,
+also genau
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\sigma_p = \sigma_{p0}</annotation></semantics></math>.
+Bei mehreren Spanngliedern gilt das für alle zusammen:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+ist der Wert, wenn alle gespannt sind.</p>
+<p><strong>Kraftzuwachs aus den Lasten.</strong> In jedem anderen
+Lastfall ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\Delta P</annotation></semantics></math>
+unbekannt. d2beam bestimmt es mit dem
+<strong>Kraftgrößenverfahren</strong>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mrow><mi>g</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\delta_{g0}</annotation></semantics></math>
+ist die Verlängerung der Achse des Spannglieds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+aus den Lasten,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mrow><mi>g</mi><mi>h</mi></mrow></msub><annotation encoding="application/x-tex">\delta_{gh}</annotation></semantics></math>
+die aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>P</mi><mi>h</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta P_h = 1</annotation></semantics></math>
+(für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">g = h</annotation></semantics></math>
+negativ, denn die Kraft drückt den Beton zusammen). Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>g</mi></msub><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><msub><mi>A</mi><mi>p</mi></msub><mi>/</mi><msub><mi>L</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">c_g = E_p A_p/L_p</annotation></semantics></math>
+gilt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>P</mi><mi>g</mi></msub><mo>=</mo><msub><mi>c</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><mo minsize="1.8" maxsize="1.8" stretchy="false" form="prefix">(</mo><msub><mi>δ</mi><mrow><mi>g</mi><mn>0</mn></mrow></msub><mo>+</mo><munder><mo>∑</mo><mi>h</mi></munder><msub><mi>δ</mi><mrow><mi>g</mi><mi>h</mi></mrow></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>P</mi><mi>h</mi></msub><mo minsize="1.8" maxsize="1.8" stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">bei einem Spannglied:</mtext><mspace width="1.0em"></mspace><mi mathvariant="normal">Δ</mi><mi>P</mi><mo>=</mo><mfrac><mrow><mi>c</mi><mspace width="0.167em"></mspace><msub><mi>δ</mi><mn>0</mn></msub></mrow><mrow><mn>1</mn><mo>−</mo><mi>c</mi><mspace width="0.167em"></mspace><msub><mi>δ</mi><mn>1</mn></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta P_g = c_g\,\Big(\delta_{g0} + \sum_h \delta_{gh}\,\Delta P_h\Big), \qquad
+\text{bei einem Spannglied:} \quad \Delta P = \frac{c\,\delta_{0}}{1 - c\,\delta_{1}} .
+</annotation></semantics></math></p>
+<p>Die Verlängerungen rechnet d2beam am ganzen System, im statisch
+unbestimmten Tragwerk steckt der Zwang also schon darin. Danach wirkt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\Delta P</annotation></semantics></math>
+im Lastfall wie eine weitere Vorspannung. Die Steifigkeitsmatrix bleibt
+dieselbe, darum darfst du die Lastfälle wie immer zu Kombinationen
+überlagern. Die Werte von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\Delta P</annotation></semantics></math>
+stehen im Protokoll,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+in der Tabelle „Spannglieder“. Dort ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><mi mathvariant="normal">Δ</mi><mi>P</mi><mi>/</mi><msub><mi>A</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_p = \Delta P/A_p</annotation></semantics></math>
+über die ganze Länge konstant.</p>
+<p><strong>Beispiel.</strong> Der Einfeldträger von oben
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
+cm mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_s = 10</annotation></semantics></math>
+cm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m, gerades Spannglied
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_p = 10</annotation></semantics></math>
+cm² bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>p</mi></msub><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">\bar z_p = 50</annotation></semantics></math>
+cm), jetzt ohne Verbund, unter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m. Ohne den Anteil des Spannglieds ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>1851</mn></mrow><annotation encoding="application/x-tex">A_i = 0{,}1851</annotation></semantics></math>
+m²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>005708</mn></mrow><annotation encoding="application/x-tex">I_i = 0{,}005708</annotation></semantics></math>
+m⁴ und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>19</mn><mo>,</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">e = 19{,}32</annotation></semantics></math>
+cm. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>195</mn><mspace width="0.167em"></mspace><mn>000</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><mi>/</mi><mn>10</mn><mo>=</mo><mn>19</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">c = 195\,000\cdot 10^{-3}/10 = 19{,}5</annotation></semantics></math>
+MN/m:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mn>0</mn></msub><mo>=</mo><mfrac><mi>e</mi><mrow><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mi>q</mi><msup><mi>L</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>8546</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> mm</mtext></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>−</mo><msub><mi>δ</mi><mn>1</mn></msub><mo>=</mo><mfrac><mi>L</mi><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mi>e</mi><mn>2</mn></msup><mi>L</mi></mrow><mrow><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub></mrow></mfrac><mo>=</mo><mn>3</mn><mo>,</mo><mn>618</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> mm/MN</mtext></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Δ</mi><mi>P</mi><mo>=</mo><mfrac><mrow><mn>19</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>8546</mn></mrow><mrow><mn>1</mn><mo>+</mo><mn>19</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>003618</mn></mrow></mfrac><mo>=</mo><mn>15</mn><mo>,</mo><mn>57</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kN</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\delta_0 = \frac{e}{EI_i}\cdot\frac{q L^3}{12} = 0{,}8546 \text{ mm}, \qquad
+-\delta_1 = \frac{L}{EA_i} + \frac{e^2 L}{EI_i} = 3{,}618 \text{ mm/MN}, \qquad
+\Delta P = \frac{19{,}5\cdot 0{,}8546}{1 + 19{,}5\cdot 0{,}003618} = 15{,}57 \text{ kN} .
+</annotation></semantics></math></p>
+<p>Also wächst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+überall um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">15{,}6</annotation></semantics></math>
+N/mm². Mit sofortigem Verbund wären es in Feldmitte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">24{,}2</annotation></semantics></math>
+N/mm² und an den Auflagern null: Ohne Verbund verteilt sich die Dehnung
+auf die ganze Länge (Test t62a). Rechnest du das Spannglied als
+Fachwerkstab, der mit starren Hebeln an die Trägerenden angeschlossen
+ist, kommt dieselbe Kraft heraus (Test t62f).</p>
+<p><strong>Näherung beim Eigengewicht.</strong> Auch das Eigengewicht
+gibt im linearen Lastfall ein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\Delta P</annotation></semantics></math>.
+In Wirklichkeit hebt sich der Träger beim Spannen meist schon von der
+Schalung ab, das Eigengewicht wirkt dann bereits und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+enthält seinen Anteil. Der Unterschied ist klein gegen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>.</p>
+<p><strong>Voraussetzungen und Grenzen.</strong> Das Spannglied muss
+zwischen den Ankern lückenlos in Biege- oder Schichtenstäben liegen, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+muss in einem Lastfall auf allen diesen Stäben gleich sein, sonst meldet
+d2beam einen Fehler. Eine Übertragungslänge gibt es nicht. Reibung ist
+vernachlässigt. Es geht vorerst nur linear nach Theorie I. Ordnung, ohne
+Bauphasen, Kriechen und Dynamik. Externe Spannglieder, die zwischen
+Umlenkstellen frei liegen, gibst du als Fachwerkstäbe mit Vorspannung
+ein.</p>
+<h2 data-number="20.16" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.16</span> Bettung, Kriechen und
 Grenzen</h2>
 <p><strong>Bettung und Schubbettung.</strong> Die Matrix der elastischen
 Bettung und der Schubbettung (Kapitel 10) läuft beim Schichtenstab über
@@ -9644,7 +9775,8 @@ auch über die Blasen:</p>
 Stabes.</p>
 <p><strong>Was es noch nicht gibt.</strong></p>
 <ul>
-<li>Vorspannung mit nachträglichem Verbund und ohne Verbund,</li>
+<li>Vorspannung mit nachträglichem Verbund, Spannglieder ohne Verbund
+bei nichtlinearem Material und nach Th. II. O.,</li>
 <li>Bauphasen sowie Kriechen und Schwinden,</li>
 <li>Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die
 Hauptspannungen sind nur eine Anzeige,</li>

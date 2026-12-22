@@ -24,12 +24,14 @@ export interface TSchichtLage {
     spann?: string
     z_bei?: (x: number, Z: TPolygonZeile[]) => number
     vd_anteil?: (x: number) => number
+    ohne_verbund?: boolean           // Spannglied ohne Verbund (P3): nur Kraft E_p ε_p0 A_p, keine Steifigkeit im Querschnitt
 }
 
 // Zwang außer Temperatur im Lastfall bzw. in der Kombination: vd = Vordehnung je Lage (Index wie sd.lagen; Spannglied
 // ε_p0 = σ_p0 / E_p, die mechanische Dehnung der Lage ist ε + ε_p0), ef = zusätzliche mechanische Dehnung aller Fasern
 // (Spannschloss: δ_s / L, der Stab will um δ_s kürzer sein)
-export interface TZwang { vd?: number[]; ef?: number }
+// vd_zuwachs = davon der Anteil aus ΔP der Spannglieder ohne Verbund (nur für die Ausgabe von σ_p0)
+export interface TZwang { vd?: number[]; vd_zuwachs?: number[]; ef?: number }
 
 // Daten eines Teilelements (gesetzt in cad_rechnen, gelesen von CSchichtStab)
 export interface TSchichtElement {
@@ -134,7 +136,7 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
         const z = lage_z_m(q, l)
         const r = mat.stahl(eps_stahl(q, z, l, j), l, eps_beton(q, z), q)
         return { z, zbar: q.zr + z * 100, s: r.s, As: l.As, satz: l.satz ?? '', fliesst: r.fliesst, bruch: r.bruch, riss: r.riss, sr: r.sr, w: r.w, Ac: r.Ac, spann: l.spann,
-            s0: l.spann ? (q.zw.vd?.[j] ?? 0) * (l.vd_anteil ? l.vd_anteil(q.x) : 1) * l.Es : undefined }
+            s0: l.spann ? ((q.zw.vd?.[j] ?? 0) - (q.zw.vd_zuwachs?.[j] ?? 0)) * (l.vd_anteil ? l.vd_anteil(q.x) : 1) * l.Es : undefined }
     })
     const erg: TSchichtSpannungen = {
         zo: q.zo, zu: q.zu, so: beton_spannung(q, q.zo, mat), su: beton_spannung(q, q.zu, mat), eps0: q.eps0, kappa: q.kappa,
@@ -234,8 +236,12 @@ function temp_bei(q: TQuerschnittZustand, z: number): number {
 
 // mechanische Dehnung des Betons bzw. einer Lage auf der Höhe z
 export const eps_beton = (q: TQuerschnittZustand, z: number) => q.eps0 + z * q.kappa - alpha_beton(q.sd.q) * temp_bei(q, z) + (q.zw.ef ?? 0)
-const eps_stahl = (q: TQuerschnittZustand, z: number, l: TSchichtLage, j: number) => q.eps0 + z * q.kappa - (l.alphaT ?? ALPHA_T_STAHL) * temp_bei(q, z)
-    + (q.zw.ef ?? 0) + (q.zw.vd?.[j] ?? 0) * (l.vd_anteil ? l.vd_anteil(q.x) : 1)
+// (Spannglied ohne Verbund: nur die Vordehnung, die Dehnung des Querschnitts an der Stelle x geht nicht ein)
+function eps_stahl(q: TQuerschnittZustand, z: number, l: TSchichtLage, j: number): number {
+    const vordehnung = (q.zw.vd?.[j] ?? 0) * (l.vd_anteil ? l.vd_anteil(q.x) : 1)
+    if (l.ohne_verbund) return vordehnung
+    return q.eps0 + z * q.kappa - (l.alphaT ?? ALPHA_T_STAHL) * temp_bei(q, z) + (q.zw.ef ?? 0) + vordehnung
+}
 
 // Betonschichten zwischen den Polygonzeilen, jede in Teilschichten von höchstens dz_max geteilt (für nichtlineares
 // Material; linear ist schon eine Teilschicht exakt): z1, z2 [m ab Bezugsachse], b1, b2 [m]
@@ -285,6 +291,11 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
         const l = q.sd.lagen[j]
         const z = lage_z_m(q, l)
         if (!(z < z_bis)) continue
+        if (l.ohne_verbund) {
+            // nur die Kraft des Spannglieds; der Beton bleibt ganz (Hüllrohr vernachlässigt)
+            add(z, l.As / 1e4, l.Es * eps_stahl(q, z, l, j), 0)
+            continue
+        }
         const ec = eps_beton(q, z)
         const rs = mat.stahl(eps_stahl(q, z, l, j), l, ec, q), rc = mat.beton(ec, q.zr + z * 100)
         add(z, l.As / 1e4, rs.s - rc.s, rs.Et - rc.Et, -Math.min(rc.Et, 0))
