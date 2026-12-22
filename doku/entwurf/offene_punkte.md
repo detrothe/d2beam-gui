@@ -14,7 +14,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.9.21, 22.12.2026): 1724/1724 Prüfungen bestanden, 313 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.9.22, 22.12.2026): 1727/1727 Prüfungen bestanden, 314 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -23,7 +23,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 22.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.21 (federgelenke, mit Tutorial
+- **Hochladen ausstehend (Stand 22.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.22 (federgelenke, mit Tutorial
   Vorspannung, neuem Handbuch, K − K_G in der Dynamik, gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
@@ -108,6 +108,8 @@ Entwurf: `schichtenstab_entwurf.md`.
   V3.9.20: Tutorial Vorspannung Beispiel 4 (ohne Verbund, Variante gerissen), Hinweistext im Dialog Spannglied berichtigt.
   V3.9.21: Grenzen für σ_p nach EN 1992-1-1 (5.10.2.1, 5.10.3, 7.2(5)) mit den empfohlenen Werten (`spann_grenzen.ts`),
   Tests t65a–h, Handbuch Kap. 20 „Grenzen für die Spannstahlspannung“, Kurzdoku deutsch, Tutorial.
+  V3.9.22: PDF-Tabelle „Schichtspannungen“: Textspalte nach dem längsten Text, Spannglied und erster Wert überdecken sich
+  nicht mehr (Test t65i).
   Offen bei der Vorspannung: P2 nachträglicher Verbund
   (Reibung, Keilschlupf; zurückgestellt), P4 zeitabhängige
   Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O. Kurzdoku-Abschnitt „Vorspannung mit Spanngliedern“ erledigt (19.12.2026).

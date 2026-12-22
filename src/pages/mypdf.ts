@@ -2025,10 +2025,22 @@ function pdf_schichtspannungen(lf_index: number, theorie2: boolean, yy: number, 
     doc.setFont("freesans_bold");
     doc.text(t.titel, links, yy);
     yy = neueZeile(yy, fs, 1);
-    const tab = new pdf_table(doc, links, [16, 46, ...t.xs.map(() => 24)]);
+    // Textspalte so breit wie der längste Text (Spannglied mit Bewehrungssatz), bei mehr als 180 mm kleinere Schrift
+    let fst = fs;
+    let breite_text = 46;
+    let breite_wert = 24;
+    doc.setFont("freesans_normal");
+    for (; ; fst--) {
+      doc.setFontSize(fst);
+      breite_text = 46;
+      for (const z of t.zeilen) breite_text = Math.max(breite_text, htmlBreite(z.text) + 3);
+      breite_wert = 24 * fst / fs;
+      if (16 + breite_text + t.xs.length * breite_wert <= 180 || fst <= 7) break;
+    }
+    doc.setFont("freesans_bold");
+    const tab = new pdf_table(doc, links, [16, breite_text, ...t.xs.map(() => breite_wert)]);
     tab.htmlText("z̄ [cm]", 0, "center", yy);
     t.xs.forEach((x, k) => tab.htmlText("x = " + myFormat(x, 2, 2) + " m" + (x === t.x_max_M ? " *" : ""), k + 2, "center", yy));
-    doc.setFontSize(fs);
     doc.setFont("freesans_normal");
     yy = neueZeile(yy, fs, 1);
     for (const z of t.zeilen) {
@@ -2039,6 +2051,7 @@ function pdf_schichtspannungen(lf_index: number, theorie2: boolean, yy: number, 
       if (z.stahl) doc.setFont("freesans_normal");
       yy = neueZeile(yy, fs, 1);
     }
+    doc.setFontSize(fs);
     if (t.x_max_M !== null) {
       doc.setFontSize(fs - 1);
       doc.text("* " + msg('Stelle des betragsgrößten Moments'), links, yy);

@@ -3181,6 +3181,13 @@ PRUEFUNGEN.append(('t65g_grenzen_nl', 'Grenzen, nichtlinear: max σ wie in der T
                    lambda z: zahl(_grenz65(z, '## Kombination 1', 'gebrauch')[2]) - max(zahl(r[6]) for r in tabelle(ab_ueberschrift(z, '## Kombination 1'), 'Spannglied SG1 '))))
 PRUEFUNGEN.append(('t65b_grenzen_ueberschritten', 'PDF: Zeile 5.10.2.1 überschritten', 1.0, 0.0,
                    lambda z: pdf_hat(z, r'^SG1\s+beim Spannen, 5\.10\.2\.1\s+1\.?500,00\s+0,00\s+1\.?440,00\s+1,042\s+überschritten$')))
+# PDF, Tabelle Schichtspannungen: der Text des Spannglieds darf den ersten Wert nicht überdecken (pdftotext setzt den Wert
+# sonst in eine eigene Zeile)
+for _m, _satz in (('t65a_grenzen_eingehalten', 'Litze'), ('t65h_grenzen_schicht', 'Litze'),
+                  ('t65i_pdf_langer_name', 'Litze 0,6 Zoll St 1660/1860')):
+    PRUEFUNGEN.append((_m, 'PDF: Schichtspannungen, Spannglied und Werte in einer Zeile', 1.0, 0.0,
+                       lambda z, s=_satz: float(any(re.search(r'Spannglied SG1 \(' + re.escape(s) + r', 10,00 cm²\)(\s+1\.?\d{3},\d\d){3,4}\s*$', r) for r in pdf_teil(z))
+                                               and not any(re.search(r'Spannglied SG1 \(' + re.escape(s) + r', 10,00 cm²\)\s*$', r) for r in pdf_teil(z)))))
 
 
 def main():

@@ -2388,13 +2388,16 @@ for _n, _th in (("t64i_ohne_verbund_th2_senkung", "1"), ("t64j_ohne_verbund_th1_
 #   a) Biegestab, 1 Teilelement, σ_p0 = 1440: genau die Grenze, Maximum in K1 bei s = 3 m; b) σ_p0 = 1500: überschritten
 #   c/d) Biegestab bzw. Schichtenstab ohne Verbund, σ_p0 = 1360 bzw. 1400; e) Sorte „frei“; f) ASTM-Stahl;
 #   g) Schichtenstab nichtlinear; h) Schichtenstab mit Verbund, σ_p0 = 1500
-def t65(name, sigma, art="ideell", verbund="sofort", stahl=None, nl=False):
+def t65(name, sigma, art="ideell", verbund="sofort", stahl=None, nl=False, satzname=None):
     kombis = [["K1", "1", "1"], ["K2", "0.85", "1"]]
     if art == "ideell": m = ideell_modell(name, _PG, kombis=kombis, nlf=2)
     else: m = spann_modell(name, _PG, kombis=kombis, nlf=2)
     if verbund == "ohne": ohne(m)
     if stahl is not None:
         satz = next(b for b in m.d["bewehrungssaetze"] if b["name"] == "Litze"); satz.update(stahl)
+    if satzname is not None:
+        satz = next(b for b in m.d["bewehrungssaetze"] if b["name"] == "Litze"); satz["name"] = satzname
+        for sg in m.d["spannglieder"]: sg["satz"] = satzname
     if nl: m.d["matprop_flag"] = "1"; m.d["kombination_nl"] = [knl(), knl()]
     a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=1 if art == "ideell" else 10)
     if art == "ideell": m.ideell(st)
@@ -2410,5 +2413,7 @@ t65("t65f_grenzen_stahl_us", 1500.0, stahl={"sorte": "Grade 270 strand", "norm":
     "stahl_nl": {"name": "Grade 270 strand", "fyk": 1675, "k": 1860 / 1675, "eps_uk": 35, "Es": 197000}})
 t65("t65g_grenzen_nl", 1300.0, art="schicht", nl=True)
 t65("t65h_grenzen_schicht", 1500.0, art="schicht")
+# langer Name des Bewehrungssatzes: Textspalte der Tabelle Schichtspannungen im PDF
+t65("t65i_pdf_langer_name", 1440.0, satzname="Litze 0,6 Zoll St 1660/1860")
 
 print("Modelle geschrieben")
