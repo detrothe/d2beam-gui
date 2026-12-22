@@ -2278,4 +2278,55 @@ for _n, _art in (("t62g_ohne_verbund_th2", "th2"), ("t62h_ohne_verbund_nl", "nl"
         st = m.stab(b, c); m.ideell(st); vorspannung(m, st, 1, 900.0 if _art == "ungleich" else 1000.0)
     m.lager(a, (1, 1, 0)); m.lager(b if _art == "luecke" else c, (0, 1, 0)); m.save(_n + ".d2beam")
 
+# t63: Spannglied ohne Verbund nichtlinear (Stufe P3b, spann_ohne_verbund.ts): Beton linear ohne Zug (Klasse frei),
+#   Rechteck 30/60, Betonstahl 10 cm² bei z̄ = 55 cm (elastisch), Spannglied 10 cm² bei z̄ = 50 cm, Einfeldträger 10 m
+#   LF 1 Vorspannung σ_p0 = 1000, LF 2 g = 15 kN/m, LF 3 q = 20 kN/m; K1 = LF 1 + LF 2, K2 = LF 3 ab Ende von K1
+#   a) Weg, b) gemischt, c) wie b mit Parabel, d) σ_p0 = 1550 und q = 45: der Spannstahl fließt, e) K2 mit Wegsteuerung
+#      (dazu die Laststufen wie beim Abspielen)
+#   f) wie b, aber alles in K1: kein Zuwachs, Hinweis; g) wie b mit sofortigem Verbund (nur zum Vergleich)
+def t63(name, punkte=_PG, form="gemischt", sigma=1000.0, q=20.0, kombis=None, nl=None, verbund="ohne", nTeil=20):
+    m = spann_modell(name, punkte, kombis=kombis or [["K1", "1", "1", ""], ["K2", "", "", "1"]], nlf=3)
+    if verbund == "ohne": ohne(m)
+    m.d["matprop_flag"] = "1"
+    m.d["kombination_nl"] = nl or [knl(), knl(ausgang=1)]
+    a = m.knoten(0, 0); b = m.knoten(5, 0); c = m.knoten(10, 0)
+    for i, j in ((a, b), (b, c)):
+        st = m.stab(i, j, nTeil=nTeil // 2); m.schicht(st)
+        st["bewehrung"] = [{"satz": "unten", "xa": 0, "xe": -1, "vom_ende": False, "verankert_a": False, "verankert_e": False}]
+        vorspannung(m, st, 1, sigma); m.streckenlast(st, 2, 1, 15.0, 15.0); m.streckenlast(st, 3, 1, q, q)
+    m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.d["apptest"] = {"schicht_formulierung": form}
+    if "wegsteuerung" in name: m.d["apptest"]["stufen"] = [2, 10, 0.5]      # Laststufen abspielen
+    if "gemischt" in name: m.d["apptest"]["pdf"] = True
+    m.save(name + ".d2beam")
+t63("t63a_ohne_verbund_nl_weg", form="weg")
+t63("t63b_ohne_verbund_nl_gemischt")
+t63("t63c_ohne_verbund_nl_parabel", _PP)
+t63("t63d_ohne_verbund_nl_fliessen", sigma=1550.0, q=45.0)
+t63("t63e_ohne_verbund_nl_wegsteuerung", nl=[knl(), knl(ausgang=1, aufbringen="weg", n=10, kk="2", r=1, uz=40.0)])
+t63("t63f_ohne_verbund_nl_eine_kombination", kombis=[["K1", "1", "1", "1"]], nl=[knl()])
+t63("t63g_mit_verbund_nl", verbund="sofort")
+#   h) ohne Betonstahl, z̄ = 35 cm, bleibt ganz überdrückt: Δσ_p wie linear (t62); K2 = q 10 kN/m, K3 = Tu 20 K, beide ab K1
+m = ohne(spann_modell("t63h", [(0, 35, False, 0.5), (10, 35, False, 0.5)], kombis=[["K1", "1", "", ""], ["K2", "", "1", ""], ["K3", "", "", "1"]], nlf=3))
+m.d["matprop_flag"] = "1"; m.d["kombination_nl"] = [knl(), knl(ausgang=1), knl(ausgang=1)]
+a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=10); m.schicht(st); vorspannung(m, st, 1, 1000.0)
+m.streckenlast(st, 2, 1, 10.0, 10.0); temperaturlast(m, st, 3, 0.0, 20.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t63h_ohne_verbund_nl_ueberdrueckt.d2beam")
+#   i) Zweifeldträger 2 × 10 m, gerissen, ohne Vorspannung (Spannglied als Zugglied von Anfang an), q = 20 kN/m;
+#   j) Zwilling: statt des Spannglieds ein Fachwerkstab an starren Hebeln
+for _n, _tw in (("t63i_ohne_verbund_nl_zweifeld", False), ("t63j_ohne_verbund_nl_zweifeld_fachwerkstab", True)):
+    m = ohne(spann_modell(_n, [(0, 50, False, 0.5), (20, 50, False, 0.5)], L=20.0, kombis=[["K1", "1"]], nlf=1))
+    m.d["matprop_flag"] = "1"; m.d["schichtquerschnitte"][0]["offset"] = 30
+    m.d["bewehrungssaetze"][0]["lagen"].append({"n": None, "d": None, "As": 10, "z": 5, "bezug": "o"})
+    a = m.knoten(0, 0); b = m.knoten(10, 0); c = m.knoten(20, 0)
+    for i, j in ((a, b), (b, c)):
+        st = m.stab(i, j, nTeil=10); m.schicht(st); m.streckenlast(st, 1, 1, 20.0, 20.0)
+        st["bewehrung"] = [{"satz": "unten", "xa": 0, "xe": -1, "vom_ende": False, "verankert_a": False, "verankert_e": False}]
+    if _tw:
+        m.d["spannglieder"] = []
+        m.d["qswerte"] += [_qp, _qs]; m.d["qsclassname"] = ["QuerschnittRechteck"] * 3; m.d["nquerschnittsets"] = 3
+        d = m.knoten(0, 0.2); e = m.knoten(20, 0.2)
+        m.stab(a, d, qs="starr"); m.stab(c, e, qs="starr"); st = m.stab(d, e, qs="Zug"); st["stabTyp"] = 1
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.lager(c, (0, 1, 0)); m.d["apptest"] = {"schicht_formulierung": "gemischt"}
+    m.save(_n + ".d2beam")
+
 print("Modelle geschrieben")

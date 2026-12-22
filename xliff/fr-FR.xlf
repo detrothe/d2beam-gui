@@ -7107,10 +7107,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
   <target>Câble sans adhérence : les phases de construction et le fluage viendront dans une étape ultérieure</target>
 </trans-unit>
-<trans-unit id="s4639a48d6b4c906f">
-  <source>Spannglied ohne Verbund: vorerst nur mit linearen Materialeigenschaften</source>
-  <target>Câble sans adhérence : pour l'instant seulement avec des matériaux linéaires</target>
-</trans-unit>
 <trans-unit id="s51636d1ddd2395c4">
   <source>Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung</source>
   <target>Câble sans adhérence : pour l'instant seulement au premier ordre</target>
@@ -7134,6 +7130,34 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sdd26335f8b66dddf">
   <source>Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.</source>
   <target>Remarque : avec un câble sans adhérence, le poids propre donne aussi un ΔP, bien qu'il agisse en général déjà lors de la mise en tension (petite approximation du calcul linéaire). Le frottement est négligé.</target>
+</trans-unit>
+<trans-unit id="sf2354673b6b36f45">
+  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Schichtenstäben, nicht in Biegestäben</source>
+  <target>Câble sans adhérence : avec des propriétés de matériau non linéaires seulement dans des barres multicouches, pas dans des barres fléchies</target>
+</trans-unit>
+<trans-unit id="s0971938d44a0977e">
+  <source>Hinweis: Spannglied <x id="0" equiv-text="${name}"/> ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.</source>
+  <target>Remarque : le câble <x id="0" equiv-text="${name}"/> sans adhérence traverse des barres multicouches sans armature passive. Les fissures ne s'y répartissent pas et, après fissuration, le résultat dépend de la division en éléments. Ajoute des armatures passives.</target>
+</trans-unit>
+<trans-unit id="s012ee1a7647a4f22">
+  <source>Spannstahl über ε_uk</source>
+  <target>Acier de précontrainte au-delà de ε_uk</target>
+</trans-unit>
+<trans-unit id="sc9e201669dd13c60">
+  <source>Spannstahl fließt</source>
+  <target>L'acier de précontrainte plastifie</target>
+</trans-unit>
+<trans-unit id="sb9953ec3e84b5cfe">
+  <source>Spannglied <x id="0" equiv-text="${s.name}"/> ohne Verbund: σ_p = <x id="1" equiv-text="${myFormat(s.sigma, 2, 2)}"/> N/mm², Δσ_p = <x id="2" equiv-text="${myFormat(dsigma, 2, 2)}"/> N/mm², P = <x id="3" equiv-text="${myFormat(P, 2, 2)}"/> kN</source>
+  <target>Câble <x id="0" equiv-text="${s.name}"/> sans adhérence : σ_p = <x id="1" equiv-text="${myFormat(s.sigma, 2, 2)}"/> N/mm², Δσ_p = <x id="2" equiv-text="${myFormat(dsigma, 2, 2)}"/> N/mm², P = <x id="3" equiv-text="${myFormat(P, 2, 2)}"/> kN</target>
+</trans-unit>
+<trans-unit id="se0d99298995bd5bc">
+  <source>gespannt in <x id="0" equiv-text="${titel(s.k_spannen)}"/></source>
+  <target>mis en tension dans <x id="0" equiv-text="${titel(s.k_spannen)}"/></target>
+</trans-unit>
+<trans-unit id="s3e66b2ada04ed8d0">
+  <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
+  <target>Remarque : toutes les charges de cette combinaison agissent déjà lors de la mise en tension et ne donnent aucun accroissement Δσ_p dans le câble sans adhérence. Les charges ajoutées après l'ancrage vont dans une combinaison séparée avec celle-ci comme état initial.</target>
 </trans-unit>
 </body>
 </file>

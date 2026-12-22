@@ -2931,10 +2931,124 @@ PRUEFUNGEN.append(('t62e_ohne_verbund_bedienung', 'ohne Verbund über die Bedien
 for _lf in (2, 3):
     PRUEFUNGEN.append(('t62f_ohne_verbund_fachwerkstab', f'Vergleich Fachwerkstab an starren Hebeln, LF {_lf}: N = ΔP von t62a [kN]', _a62[_lf], 0.006,
                        lambda z, l=_lf: abs(wert(z, 'Stabendkräfte', '4', 1, f'## Lastfall {l}'))))
-for _m, _t in (('t62g_ohne_verbund_th2', 'vorerst nur nach Theorie I. Ordnung'), ('t62h_ohne_verbund_nl', 'vorerst nur mit linearen Materialeigenschaften'),
+for _m, _t in (('t62g_ohne_verbund_th2', 'vorerst nur nach Theorie I. Ordnung'), ('t62h_ohne_verbund_nl', 'nur in Schichtenstäben, nicht in Biegestäben'),
                ('t62i_ohne_verbund_ungleich', 'muss auf allen Stäben des Spannglieds gleich sein'), ('t62j_ohne_verbund_luecke', 'lückenlos in Biege- oder Schichtenstäben'),
                ('t62k_ohne_verbund_dynamik', 'vorerst nur statisch')):
     PRUEFUNGEN.append((_m, f'Meldung „… {_t}“', 1.0, 0.0, lambda z, t=_t: 1.0 if any(t in r for r in z) else 0.0))
+
+# t63: Spannglied ohne Verbund nichtlinear (P3b): unabhängig aus dem Querschnitt (Beton linear ohne Zug, exakt integriert)
+#   unter der Spanngliedkraft P als äußerer Last, Δ_p = ∫ (ε0 + z_p κ) dx mit Simpson, dazu
+#   σ_p = f_p(ε_p0 + (Δ_p − Δ_ref)/L), Δ_ref am Ende von K1 mit P = A_p σ_p0
+def _qs63(M, P, zp, start):
+    """ε0, κ [1/m] (Achse in halber Höhe) zu N = 0 und M [MNm], P [MN] bei z_p [m]; Betonstahl 10 cm² bei z = 0,25"""
+    def r(e0, k):
+        a, b = -0.3, 0.3                              # gedrückter Bereich (ε < 0)
+        if abs(k) > 1e-15:
+            zn = -e0 / k
+            if k > 0: b = min(max(zn, a), b)
+            else: a = max(min(zn, b), a)
+        elif e0 >= 0: b = a
+        N = 33000 * 0.3 * (e0 * (b - a) + k * (b * b - a * a) / 2)
+        Mc = 33000 * 0.3 * (e0 * (b * b - a * a) / 2 + k * (b ** 3 - a ** 3) / 3)
+        es = e0 + 0.25 * k
+        Fs = 1e-3 * (200000 * es - 33000 * min(es, 0.0))
+        return N + Fs + P, Mc + 0.25 * Fs + P * zp - M
+    x = list(start)
+    for _ in range(100):
+        F = r(*x)
+        if abs(F[0]) + abs(F[1]) < 1e-12: return x
+        h = 1e-9
+        J = [[(r(x[0] + h, x[1])[i] - F[i]) / h, (r(x[0], x[1] + h)[i] - F[i]) / h] for i in (0, 1)]
+        d = J[0][0] * J[1][1] - J[0][1] * J[1][0]
+        dx = ((-J[1][1] * F[0] + J[0][1] * F[1]) / d, (J[1][0] * F[0] - J[0][0] * F[1]) / d)
+        t = 1.0
+        while t > 1e-4:
+            G = r(x[0] + t * dx[0], x[1] + t * dx[1])
+            if abs(G[0]) + abs(G[1]) < abs(F[0]) + abs(F[1]): break
+            t /= 2
+        x = [x[0] + t * dx[0], x[1] + t * dx[1]]
+    raise ValueError('_qs63: keine Lösung')
+def _traeger63(q, sp, zp, n=400):
+    """Δ_p [m] und w(L/2) [m] unter q [kN/m] und σ_p [N/mm²]"""
+    x0, D, W = (-1e-4, 1e-5), 0.0, 0.0
+    for i in range(n + 1):                            # halber Träger, Simpson
+        x = 5.0 * i / n; g = (1 if i in (0, n) else 4 if i % 2 else 2) * 5.0 / n / 3
+        x0 = _qs63(q * x * (10 - x) / 2 / 1000, sp * 1e-3, zp(x), x0)
+        D += 2 * g * (x0[0] + zp(x) * x0[1]); W += 2 * g * x / 2 * x0[1]
+    return D, W
+def _fp63(eps):
+    e = 1600 / 195000
+    return 195000 * eps if eps <= e else 1600 + 260 / (0.035 - e) * (eps - e)
+def _loese63(q1, q2, s0, zp):
+    """σ_p und w(L/2) [mm] in K2, w in K1"""
+    D1, w1 = _traeger63(q1, s0, zp)
+    f = lambda sp: _fp63(s0 / 195000 + (_traeger63(q2, sp, zp)[0] - D1) / 10) - sp
+    a, m = s0, s0 + 50.0
+    fa, fm = f(a), f(m)
+    for _ in range(30):                               # Sekantenverfahren
+        if abs(fm) < 1e-7: break
+        a, m, fa = m, m - fm * (m - a) / (fm - fa), fm
+        fm = f(m)
+    assert abs(fm) < 1e-7
+    return m, _traeger63(q2, m, zp)[1] * 1000, w1 * 1000
+_g63, _p63 = lambda x: 0.2, lambda x: 0.2 - 0.2 * (1 - x / 5) ** 2
+_e63 = {}
+for _m, _q, _s0, _zp in (('t63b_ohne_verbund_nl_gemischt', 35, 1000.0, _g63), ('t63c_ohne_verbund_nl_parabel', 35, 1000.0, _p63),
+                         ('t63d_ohne_verbund_nl_fliessen', 60, 1550.0, _g63)):
+    _e63[_m] = _loese63(15, _q, _s0, _zp) + (_s0,)
+_e63['t63a_ohne_verbund_nl_weg'] = _e63['t63b_ohne_verbund_nl_gemischt']
+for _m, (_sp, _w2, _w1, _s0) in sorted(_e63.items()):
+    for _s in (0.0, 5.0, 10.0):
+        PRUEFUNGEN.append((_m, f'ohne Verbund nichtlinear: K1 (Spannen) σ_p = σ_p0, s = {_s:g} m [N/mm²]', _s0, 0.006,
+                           lambda z, s=_s: sg_tab(z, '## Kombination 1', s, 6)))
+        PRUEFUNGEN.append((_m, f'ohne Verbund nichtlinear: K2 σ_p aus der ganzen Länge, s = {_s:g} m [N/mm²]', _sp, 0.03,
+                           lambda z, s=_s: sg_tab(z, '## Kombination 2', s, 6)))
+    PRUEFUNGEN.append((_m, 'ohne Verbund nichtlinear: K1 w(L/2) [mm]', _w1, 0.02, lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Kombination 1')))
+    PRUEFUNGEN.append((_m, 'ohne Verbund nichtlinear: K2 w(L/2) [mm]', _w2, 0.03, lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Kombination 2')))
+    PRUEFUNGEN.append((_m, 'ohne Verbund nichtlinear: kein Hinweis auf fehlenden Zuwachs', 0.0, 0.0,
+                       lambda z: float(any('wirken schon beim Spannen' in r for r in z))))
+PRUEFUNGEN.append(('t63d_ohne_verbund_nl_fliessen', 'ohne Verbund nichtlinear: Ereignis „Spannstahl fließt“', 1.0, 0.0,
+                   lambda z: float(any('Spannstahl fließt' in r for r in z))))
+# e) Wegsteuerung: w = 40 mm erreicht, λ und σ_p gehören zusammen (σ_p aus der Nachrechnung mit q = 15 + λ 20)
+def _weg63(z):
+    r = [r for r in z if r.startswith('Laststeigerung:')][-1]
+    return zahl(re.findall(r'λ = ([-\d.,]+)', r)[0])
+PRUEFUNGEN.append(('t63e_ohne_verbund_nl_wegsteuerung', 'ohne Verbund, Wegsteuerung: w(L/2) = Zielwert [mm]', 40.0, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Kombination 2')))
+PRUEFUNGEN.append(('t63e_ohne_verbund_nl_wegsteuerung', 'ohne Verbund, Wegsteuerung: σ_p − σ_p(λ) der Nachrechnung [N/mm²]', 0.0, 0.1,
+                   lambda z: sg_tab(z, '## Kombination 2', 5.0, 6) - _loese63(15, 15 + 20 * _weg63(z), 1000.0, _g63)[0]))
+PRUEFUNGEN.append(('t63f_ohne_verbund_nl_eine_kombination', 'alles in einer Kombination: σ_p = σ_p0 [N/mm²]', 1000.0, 0.006,
+                   lambda z: sg_tab(z, '## Kombination 1', 5.0, 6)))
+PRUEFUNGEN.append(('t63f_ohne_verbund_nl_eine_kombination', 'alles in einer Kombination: Hinweis', 1.0, 0.0,
+                   lambda z: float(any('wirken schon beim Spannen' in r for r in z))))
+PRUEFUNGEN.append(('t63g_mit_verbund_nl', 'mit Verbund wächst σ_p in Feldmitte von K1 nach K2 stärker als ohne', 1.0, 0.0,
+                   lambda z: float(sg_tab(z, '## Kombination 2', 5.0, 6) - sg_tab(z, '## Kombination 1', 5.0, 6)
+                                   > 1.5 * (_e63['t63b_ohne_verbund_nl_gemischt'][0] - 1000))))
+# Laststufen abspielen (t63e): Stufe 0 = verankert, σ_p wächst mit jeder Stufe, am Ende wieder der Endzustand
+def _stufen63(z): return [[float(v) for v in r.split('\t')[1:]] for r in z if r.startswith('STUFE')]
+PRUEFUNGEN.append(('t63e_ohne_verbund_nl_wegsteuerung', 'Laststufen: σ_p in Stufe 0 = σ_p0 [N/mm²]', 1000.0, 0.01, lambda z: _stufen63(z)[0][2]))
+PRUEFUNGEN.append(('t63e_ohne_verbund_nl_wegsteuerung', 'Laststufen: σ_p wächst mit jeder Stufe', 1.0, 0.0,
+                   lambda z: float(len(_stufen63(z)) > 8 and all(b[2] > a[2] for a, b in zip(_stufen63(z)[:-1], _stufen63(z)[1:-1])))))
+PRUEFUNGEN.append(('t63e_ohne_verbund_nl_wegsteuerung', 'Laststufen: letzte Stufe wie die Tabelle [N/mm²]', 0.0, 0.01,
+                   lambda z: _stufen63(z)[-1][2] - sg_tab(z, '## Kombination 2', 5.0, 6)))
+PRUEFUNGEN.append(('t63b_ohne_verbund_nl_gemischt', 'PDF: σ_p von K2 in der Tabelle Spannglieder', 1.0, 0.0,
+                   lambda z: float(any('1.043,17' in r for r in pdf_teil(z)))))
+# h) überdrückt: Δσ_p wie linear (Kraftgrößenverfahren), Temperatur aus α_c − α_s
+_h63 = 1 + _c62 * (10 / _EAb + 0.05 ** 2 * 10 / _EIb62)
+PRUEFUNGEN.append(('t63h_ohne_verbund_nl_ueberdrueckt', 'überdrückt: Δσ_p aus q wie linear [N/mm²]', _dP62(lambda x: 0.05, _M62q, _EAb, _EIb62), 0.006,
+                   lambda z: sg_tab(z, '## Kombination 2', 5.0, 5)))
+PRUEFUNGEN.append(('t63h_ohne_verbund_nl_ueberdrueckt', 'überdrückt: Δσ_p aus Temperatur, α_c − α_s [N/mm²]',
+                   _c62 * (1.0e-5 - 1.2e-5) * 20 * 35 / 60 * 10 / _h63, 0.006, lambda z: sg_tab(z, '## Kombination 3', 5.0, 5)))
+PRUEFUNGEN.append(('t63h_ohne_verbund_nl_ueberdrueckt', 'Hinweis: Schichtenstäbe ohne Betonstahl', 1.0, 0.0,
+                   lambda z: float(any('ohne Betonstahl' in r for r in z))))
+# i/j) Zweifeldträger gegen den Zwilling mit Fachwerkstab an starren Hebeln (A = 10 cm²: N = σ_p · 1 kN/(N/mm²))
+def _zw63(f): return f(lies('t63j_ohne_verbund_nl_zweifeld_fachwerkstab', ORDNER[0]))
+PRUEFUNGEN.append(('t63i_ohne_verbund_nl_zweifeld', 'Zweifeldträger gerissen: P − N des Fachwerkstabs [kN]', 0.0, 0.011,
+                   lambda z: sg_tab(z, '## Kombination 1', 5.0, 7) - abs(_zw63(lambda y: wert(y, 'Stabendkräfte', '5', 1, '## Kombination 1')))))
+PRUEFUNGEN.append(('t63i_ohne_verbund_nl_zweifeld', 'Zweifeldträger gerissen: P > 20 kN (der Vergleich sagt etwas aus)', 1.0, 0.0,
+                   lambda z: float(sg_tab(z, '## Kombination 1', 5.0, 7) > 20)))
+PRUEFUNGEN.append(('t63i_ohne_verbund_nl_zweifeld', 'Zweifeldträger gerissen: Mittelauflager wie Zwilling, Differenz [kN]', 0.0, 0.011,
+                   lambda z: wert(z, 'Lagerreaktionen', '2', 2, '## Kombination 1') - _zw63(lambda y: wert(y, 'Lagerreaktionen', '2', 2, '## Kombination 1'))))
 
 
 def main():

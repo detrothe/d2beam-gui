@@ -233,6 +233,23 @@ for (const f of files) {
           (zs ? (zs.konvergiert ? 1 : 0) : '-') + tab + (zs ? (zs.riss_von !== null ? 1 : 0) : '-') + tab + (r.stahl[0]?.fliesst ? 1 : 0) + tab + f(r.stahl[0]?.w) + tab + f(r.stahl[0]?.sr) + nl;
       }
     }
+    // Laststufen zeigen (Modell-Feld apptest.stufen: [Kombination, Element, x]): σ_p des Spannglieds je Stufe, am Ende
+    // wieder der Endzustand. STUFE i λ σ_p σ_p0
+    const stufen = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).stufen ?? null)};
+    if (stufen) {
+      haupt.shadowRoot.getElementById('id_panel_grafik').click();
+      await sleep(1500);
+      const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
+      const S = await imp('/src/pages/nl_stufen.ts');
+      const g = await imp('/src/pages/grafik.ts');
+      const [k, iel, x] = stufen;
+      const n = S.stufen_anzahl(k - 1);
+      for (const i of [...Array(n).keys(), n - 1]) {
+        S.stufe_zeigen(k - 1, i);
+        const st = g.sp_an_stelle(iel - 1, x, k - 1).stahl.find((r) => r.spann);
+        txt += 'STUFE' + tab + i + tab + S.stufe_lambda(k - 1, i).toFixed(6) + tab + st.s.toFixed(4) + tab + st.s0.toFixed(4) + nl;
+      }
+    }
     // Hauptspannungen im Schichtenstab (Modell-Feld apptest.hs: [[Element, x, Anzahl Höhen], …], Lastfall 1)
     const hs = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).hs ?? [])};
     if (hs.length > 0) {

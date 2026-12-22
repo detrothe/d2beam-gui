@@ -7107,10 +7107,6 @@ The file is saved in the default download folder</target>
   <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
   <target>Unbonded tendon: construction stages and creep will follow in a later stage</target>
 </trans-unit>
-<trans-unit id="s4639a48d6b4c906f">
-  <source>Spannglied ohne Verbund: vorerst nur mit linearen Materialeigenschaften</source>
-  <target>Unbonded tendon: for now only with linear material properties</target>
-</trans-unit>
 <trans-unit id="s51636d1ddd2395c4">
   <source>Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung</source>
   <target>Unbonded tendon: for now only with first-order theory</target>
@@ -7134,6 +7130,34 @@ The file is saved in the default download folder</target>
 <trans-unit id="sdd26335f8b66dddf">
   <source>Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.</source>
   <target>Note: with an unbonded tendon the self-weight also gives a ΔP, although it usually already acts during stressing (small approximation of the linear analysis). Friction is neglected.</target>
+</trans-unit>
+<trans-unit id="sf2354673b6b36f45">
+  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Schichtenstäben, nicht in Biegestäben</source>
+  <target>Unbonded tendon: with nonlinear material properties only in layered members, not in beam members</target>
+</trans-unit>
+<trans-unit id="s0971938d44a0977e">
+  <source>Hinweis: Spannglied <x id="0" equiv-text="${name}"/> ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.</source>
+  <target>Note: the unbonded tendon <x id="0" equiv-text="${name}"/> runs through layered members without reinforcing steel. There the cracks do not spread, and after cracking the result depends on the element division. Add reinforcing steel.</target>
+</trans-unit>
+<trans-unit id="s012ee1a7647a4f22">
+  <source>Spannstahl über ε_uk</source>
+  <target>Prestressing steel above ε_uk</target>
+</trans-unit>
+<trans-unit id="sc9e201669dd13c60">
+  <source>Spannstahl fließt</source>
+  <target>Prestressing steel yields</target>
+</trans-unit>
+<trans-unit id="sb9953ec3e84b5cfe">
+  <source>Spannglied <x id="0" equiv-text="${s.name}"/> ohne Verbund: σ_p = <x id="1" equiv-text="${myFormat(s.sigma, 2, 2)}"/> N/mm², Δσ_p = <x id="2" equiv-text="${myFormat(dsigma, 2, 2)}"/> N/mm², P = <x id="3" equiv-text="${myFormat(P, 2, 2)}"/> kN</source>
+  <target>Unbonded tendon <x id="0" equiv-text="${s.name}"/>: σ_p = <x id="1" equiv-text="${myFormat(s.sigma, 2, 2)}"/> N/mm², Δσ_p = <x id="2" equiv-text="${myFormat(dsigma, 2, 2)}"/> N/mm², P = <x id="3" equiv-text="${myFormat(P, 2, 2)}"/> kN</target>
+</trans-unit>
+<trans-unit id="se0d99298995bd5bc">
+  <source>gespannt in <x id="0" equiv-text="${titel(s.k_spannen)}"/></source>
+  <target>stressed in <x id="0" equiv-text="${titel(s.k_spannen)}"/></target>
+</trans-unit>
+<trans-unit id="s3e66b2ada04ed8d0">
+  <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
+  <target>Note: all loads of this combination already act during stressing and give no increase Δσ_p in the unbonded tendon. Loads that are added only after anchoring belong in a separate combination with this one as initial state.</target>
 </trans-unit>
 </body>
 </file>

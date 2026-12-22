@@ -7107,10 +7107,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
   <target>Cavo senza aderenza: le fasi costruttive e la viscosità verranno in una fase successiva</target>
 </trans-unit>
-<trans-unit id="s4639a48d6b4c906f">
-  <source>Spannglied ohne Verbund: vorerst nur mit linearen Materialeigenschaften</source>
-  <target>Cavo senza aderenza: per ora solo con proprietà lineari dei materiali</target>
-</trans-unit>
 <trans-unit id="s51636d1ddd2395c4">
   <source>Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung</source>
   <target>Cavo senza aderenza: per ora solo con la teoria del primo ordine</target>
@@ -7134,6 +7130,34 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sdd26335f8b66dddf">
   <source>Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.</source>
   <target>Nota: con un cavo senza aderenza anche il peso proprio dà un ΔP, sebbene di solito agisca già durante la tesatura (piccola approssimazione del calcolo lineare). L'attrito è trascurato.</target>
+</trans-unit>
+<trans-unit id="sf2354673b6b36f45">
+  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Schichtenstäben, nicht in Biegestäben</source>
+  <target>Cavo senza aderenza: con proprietà non lineari del materiale solo in aste a strati, non in aste inflesse</target>
+</trans-unit>
+<trans-unit id="s0971938d44a0977e">
+  <source>Hinweis: Spannglied <x id="0" equiv-text="${name}"/> ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.</source>
+  <target>Nota: il cavo <x id="0" equiv-text="${name}"/> senza aderenza attraversa aste a strati senza armatura ordinaria. Lì le fessure non si distribuiscono e, dopo la fessurazione, il risultato dipende dalla suddivisione in elementi. Aggiungi armatura ordinaria.</target>
+</trans-unit>
+<trans-unit id="s012ee1a7647a4f22">
+  <source>Spannstahl über ε_uk</source>
+  <target>Acciaio da precompressione oltre ε_uk</target>
+</trans-unit>
+<trans-unit id="sc9e201669dd13c60">
+  <source>Spannstahl fließt</source>
+  <target>L'acciaio da precompressione snerva</target>
+</trans-unit>
+<trans-unit id="sb9953ec3e84b5cfe">
+  <source>Spannglied <x id="0" equiv-text="${s.name}"/> ohne Verbund: σ_p = <x id="1" equiv-text="${myFormat(s.sigma, 2, 2)}"/> N/mm², Δσ_p = <x id="2" equiv-text="${myFormat(dsigma, 2, 2)}"/> N/mm², P = <x id="3" equiv-text="${myFormat(P, 2, 2)}"/> kN</source>
+  <target>Cavo <x id="0" equiv-text="${s.name}"/> senza aderenza: σ_p = <x id="1" equiv-text="${myFormat(s.sigma, 2, 2)}"/> N/mm², Δσ_p = <x id="2" equiv-text="${myFormat(dsigma, 2, 2)}"/> N/mm², P = <x id="3" equiv-text="${myFormat(P, 2, 2)}"/> kN</target>
+</trans-unit>
+<trans-unit id="se0d99298995bd5bc">
+  <source>gespannt in <x id="0" equiv-text="${titel(s.k_spannen)}"/></source>
+  <target>teso in <x id="0" equiv-text="${titel(s.k_spannen)}"/></target>
+</trans-unit>
+<trans-unit id="s3e66b2ada04ed8d0">
+  <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
+  <target>Nota: tutti i carichi di questa combinazione agiscono già durante la tesatura e non danno alcun incremento Δσ_p nel cavo senza aderenza. I carichi aggiunti solo dopo l'ancoraggio vanno in una combinazione separata con questa come stato iniziale.</target>
 </trans-unit>
 </body>
 </file>

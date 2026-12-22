@@ -134,7 +134,9 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
     const q = querschnitt_loesen(sd, x, N, M, To, Tu, mat, zw)
     const stahl = sd.lagen.map((l, j) => {
         const z = lage_z_m(q, l)
-        const r = mat.stahl(eps_stahl(q, z, l, j), l, eps_beton(q, z), q)
+        const eps = eps_stahl(q, z, l, j)
+        // ohne Verbund: die Vordehnung ist σ_p / E_p (die Kennlinie steckt schon in σ_p, spann_ohne_verbund.ts)
+        const r = l.ohne_verbund ? stahl_ohne_verbund(eps, l) : mat.stahl(eps, l, eps_beton(q, z), q)
         return { z, zbar: q.zr + z * 100, s: r.s, As: l.As, satz: l.satz ?? '', fliesst: r.fliesst, bruch: r.bruch, riss: r.riss, sr: r.sr, w: r.w, Ac: r.Ac, spann: l.spann,
             s0: l.spann ? ((q.zw.vd?.[j] ?? 0) - (q.zw.vd_zuwachs?.[j] ?? 0)) * (l.vd_anteil ? l.vd_anteil(q.x) : 1) * l.Es : undefined }
     })
@@ -241,6 +243,17 @@ function eps_stahl(q: TQuerschnittZustand, z: number, l: TSchichtLage, j: number
     const vordehnung = (q.zw.vd?.[j] ?? 0) * (l.vd_anteil ? l.vd_anteil(q.x) : 1)
     if (l.ohne_verbund) return vordehnung
     return q.eps0 + z * q.kappa - (l.alphaT ?? ALPHA_T_STAHL) * temp_bei(q, z) + (q.zw.ef ?? 0) + vordehnung
+}
+
+// Spannstahl ohne Verbund: Spannung aus der Vordehnung σ_p / E_p, Zustand aus der Spannung
+function stahl_ohne_verbund(eps: number, l: TSchichtLage): TMaterialPunkt {
+    const s = l.Es * eps
+    const erg: TMaterialPunkt = { s, Et: 0 }
+    if (l.stahl && Math.abs(s) > l.stahl.fyk * (1 + 1e-9)) {
+        erg.fliesst = true
+        if (Math.abs(s) >= l.stahl.k * l.stahl.fyk * (1 - 1e-9)) erg.bruch = true
+    }
+    return erg
 }
 
 // Betonschichten zwischen den Polygonzeilen, jede in Teilschichten von höchstens dz_max geteilt (für nichtlineares

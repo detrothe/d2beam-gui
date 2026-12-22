@@ -154,10 +154,16 @@ export function cad_rechnen() {
                     write(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, einen Fachwerkstab; dort wirkt es nicht`))
             }
         }
-        if (spannglieder_ohne_verbund_pruefen(fehler)) {
+        const ohne_verbund = spannglieder_ohne_verbund_pruefen(fehler)
+        if (ohne_verbund.vorhanden) {
             const elStadyn = shadow.getElementById("id_stadyn") as HTMLSelectElement | null
             if (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen)) fehler(msg('Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
-            else if (matprop_flag === 1) fehler(msg('Spannglied ohne Verbund: vorerst nur mit linearen Materialeigenschaften'))
+            else if (matprop_flag === 1) {
+                if (ohne_verbund.biegestab) fehler(msg('Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Schichtenstäben, nicht in Biegestäben'))
+                for (const name of ohne_verbund.ohne_betonstahl) {
+                    write(msg(str`Hinweis: Spannglied ${name} ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.`))
+                }
+            }
             if (THIIO_flag === 1) fehler(msg('Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung'))
             if (elStadyn && elStadyn.value !== '0') fehler(msg('Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik'))
         }
@@ -1369,9 +1375,12 @@ export function cad_rechnen() {
 //------------------------------------------------------------------------------------------------
 // Spannglieder ohne Verbund (Stufe P3a): die Kraft hängt an der Verlängerung zwischen den Ankern, das Spannglied muss
 // deshalb überall in Biege- oder Schichtenstäben liegen, und σ_p0 muss in einem Lastfall auf allen Stäben gleich sein.
-// Ergebnis: true, wenn ein Spannglied ohne Verbund durch einen Stab läuft
-function spannglieder_ohne_verbund_pruefen(fehler: (t: string) => void): boolean {
+// Ergebnis: läuft ein Spannglied ohne Verbund durch einen Stab, ist ein Biegestab dabei, und welche laufen durch
+// Schichtenstäbe ohne Betonstahl
+function spannglieder_ohne_verbund_pruefen(fehler: (t: string) => void): { vorhanden: boolean; biegestab: boolean; ohne_betonstahl: string[] } {
     let vorhanden = false
+    let biegestab = false
+    const ohne_betonstahl: string[] = []
     for (const g of spannglieder) {
         if (!spannglied_ohne_verbund(g) || spannglied_pruefen(g) !== '') continue
         const strecken: { von: number; bis: number }[] = []
@@ -1387,6 +1396,8 @@ function spannglieder_ohne_verbund_pruefen(fehler: (t: string) => void): boolean
             strecken.push({ von: Math.min(ort.sa, ort.se), bis: Math.max(ort.sa, ort.se) })
             if (!spannglied_im_stab(g, a.x, a.z, e.x, e.z, obj.aL, obj.aR)) continue
             vorhanden = true
+            if (ist_biege) biegestab = true
+            else if ((obj.bewehrung ?? []).length === 0 && !ohne_betonstahl.includes(g.name)) ohne_betonstahl.push(g.name)
             const summe = new Map<number, number>()
             for (const last of obj.elast) {
                 if (last.typ !== 3) continue
@@ -1419,7 +1430,7 @@ function spannglieder_ohne_verbund_pruefen(fehler: (t: string) => void): boolean
             if (!gleich) fehler(msg(str`Spannglied ${g.name} ohne Verbund: die Vorspannung im Lastfall ${lf} muss auf allen Stäben des Spannglieds gleich sein`))
         }
     }
-    return vorhanden
+    return { vorhanden, biegestab, ohne_betonstahl }
 }
 
 //------------------------------------------------------------------------------------------------

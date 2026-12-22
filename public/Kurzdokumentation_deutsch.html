@@ -797,7 +797,15 @@
 				sein. Weitere Lasten verlängern das ganze Spannglied, seine Kraft wächst deshalb überall um dasselbe ΔP
 				(die Werte stehen im Protokoll und in der Tabelle „Spannglieder“). Das Spannglied zählt nicht zum
 				Querschnitt, die Reibung ist vernachlässigt. Das geht beim Schichtenstab und beim Biegestab d2beam,
-				vorerst nur statisch, linear und nach Theorie I. Ordnung.
+				vorerst nur statisch und nach Theorie I. Ordnung.
+			</p>
+			<p>
+				Mit <b>nichtlinearen Materialeigenschaften</b> geht das Spannglied ohne Verbund nur im Schichtenstab.
+				Dann zählt die Reihenfolge: Die erste Kombination mit der Vorspannung ist die Spannkombination, in ihr
+				ist σ<sub>p</sub> = σ<sub>p0</sub>. Lasten, die erst nach dem Verankern dazukommen, gibst du in einer
+				eigenen Kombination ein, mit der Spannkombination als Ausgangszustand (zum Beispiel K1 = Eigengewicht +
+				Vorspannung, K2 = Verkehrslast ab Ende von K1). Lege immer auch Betonstahl ein, sonst verteilen sich die
+				Risse nicht.
 			</p>
 			<p>
 				Beim <b>Biegestab d2beam</b> rechnet d2beam linear mit ideellen Querschnittswerten (Spannstahl und

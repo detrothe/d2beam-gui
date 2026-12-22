@@ -209,6 +209,10 @@ import { CTimoshenko_beam } from "./timoshenko_beam"
 import { CSchichtStab } from "./schichtenstab"
 import { ideelle_werte } from "./ideell"
 import { bewehrungssaetze } from "./schichtquerschnitt"
+import {
+    ohne_verbund_glied, ohne_verbund_kette, ohne_verbund_protokoll, ohne_verbund_spannungen, ohne_verbund_tangente,
+    ohne_verbund_vorbereiten, ohne_verbund_vorhanden, ohne_verbund_zustaende
+} from "./spann_ohne_verbund"
 import { spannglied_laenge, spannglied_lage, spannglied_ohne_verbund, spannglieder } from "./spannglied"
 import { set_wahre_tangente } from "./schicht_rechnen"
 import { beton_aktiv, h0_rechteck } from "./kriechen_ec2"
@@ -4541,6 +4545,7 @@ function feder_zustaende_alle(): Map<string, string> {
         const prefix = ie < nelem_Balken ? msg('Stab') + ' ' + el_name(ie) + ' ' : ''
         for (const z of el[ie].feder_zustaende()) m.set(prefix + z.stelle, z.zustand)
     }
+    for (const z of ohne_verbund_zustaende()) m.set(z.stelle, z.zustand)
     return m
 }
 
@@ -4689,6 +4694,10 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
         if (bauphase_anwenden?.(k, f_fest)) {
             innere_kraefte(iKomb)
             for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
+        }
+        if (ohne_verbund_vorhanden()) {             // Spannglieder ohne Verbund: spannen bzw. verankern
+            setze(f_fest)
+            ohne_verbund_glied(gi, iKomb, u)
         }
         const letztes = gi === glieder.length - 1
         const steigern = p.aufbringen === 'steigern'
@@ -4961,6 +4970,8 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         }
     }
 
+    ohne_verbund_vorbereiten(nkombinationen)
+
     let pg = new Array(neq)
     let u_gesamt = new Array(neq)
     let R_last = new Array(neq)
@@ -4979,6 +4990,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     const innere_kraefte = (iKomb: number) => {
         R_internal.fill(0.0)
         for (let inode = 0; inode < nnodesTotal; inode++) lagerkraft[inode].fill(0.0)
+        ohne_verbund_spannungen(iKomb, u)
         for (let ie = 0; ie < nelemTotal; ie++) {
             if (el[ie].isActive) {
                 const force = el[ie].berechneInterneKraefte(ie, iKomb, it_global, u);
@@ -5373,6 +5385,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                     el[ielem].addiereElementsteifigkeitmatrix(stiff)
                 }
             }
+            ohne_verbund_tangente(stiff)
 
             // Aufstellen der rechte Seite, Einzellasten
 
@@ -5816,6 +5829,8 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         for (const k of glieder) for (let j = 0; j < nlastfaelle; j++) f_ges[j] += ke[k][j]
         stabvorverformung_komb_berechnen(iKomb - 1, f_ges)
 
+        ohne_verbund_kette(glieder, ke)
+
         it_global = 0
         ausgabe_iterationen = trivial && !still
         det_melden = trivial && !still
@@ -5824,6 +5839,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         if (trivial) {
 
             setze(f_ges)
+            ohne_verbund_glied(0, iKomb, u)
             const r = await iteriere(iKomb, false, !still && !schicht_nl)
             if (schicht_nl && !r.konvergiert && !r.abgebrochen) {
                 // Schichtenstäbe mit nichtlinearem Material: die volle Last in einem Schritt reißt so viel auf einmal,
@@ -5889,6 +5905,14 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         if (THIIO_flag > 0 && neigv > 0 && abbruch_text === '') eigenwertberechnung(iKomb, stiff, stiff_sig, u, 1)
 
         ausgabe(iKomb, newDiv)
+
+        if (ohne_verbund_vorhanden()) {
+            const ist_ausgang = (k: number) => {
+                for (let i2 = k + 1; i2 < nkombinationen; i2++) if (get_komb_r(i2).ausgangszustand === k + 1) return true
+                return false
+            }
+            for (const zeile_p of ohne_verbund_protokoll(ke, komb_titel, ist_ausgang, iKomb - 1)) write(zeile_p)
+        }
 
         if (!trivial) {
             const ls = laststeigerung[iKomb - 1]

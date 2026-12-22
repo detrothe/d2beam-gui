@@ -3656,8 +3656,8 @@ welchen Polynomgrad Dehnung und Krümmung im Element haben (Abschnitt 20.4). Kur
 - Theorie II. Ordnung, Knickeigenwerte, Dynamik, Zeitverlauf, Temperatur, Einzellasten, Gelenke, Federgelenke,
   starre Enden, Bettung und Schubbettung gibt es wie beim Timoshenko-Stab.
 - Vorspannung mit sofortigem Verbund (Spannglieder) und Spannschloss gibt es, siehe Abschnitt „Vorspannung mit
-  sofortigem Verbund und Spannschloss“ unten, dazu linear nach Th. I. O. Spannglieder ohne Verbund (Abschnitt
-  „Spannglied ohne Verbund“).
+  sofortigem Verbund und Spannschloss“ unten, dazu nach Th. I. O. Spannglieder ohne Verbund, auch mit
+  nichtlinearem Material (Abschnitte „Spannglied ohne Verbund“).
 - Noch nicht möglich sind Vorspannung mit nachträglichem Verbund, Bauphasen sowie Kriechen und Schwinden.
 
 ## Querschnitt aus Schichten
@@ -4550,9 +4550,72 @@ seinen Anteil. Der Unterschied ist klein gegen $\sigma_{p0}$.
 
 **Voraussetzungen und Grenzen.** Das Spannglied muss zwischen den Ankern lückenlos in Biege- oder Schichtenstäben liegen,
 und $\sigma_{p0}$ muss in einem Lastfall auf allen diesen Stäben gleich sein, sonst meldet d2beam einen Fehler. Eine
-Übertragungslänge gibt es nicht. Reibung ist vernachlässigt. Es geht vorerst nur linear nach Theorie I. Ordnung, ohne
-Bauphasen, Kriechen und Dynamik. Externe Spannglieder, die zwischen Umlenkstellen frei liegen, gibst du als
+Übertragungslänge gibt es nicht. Reibung ist vernachlässigt. Es geht vorerst nur nach Theorie I. Ordnung, ohne
+Bauphasen, Kriechen und Dynamik, beim Schichtenstab auch mit nichtlinearem Material (nächster Abschnitt). Externe Spannglieder, die zwischen Umlenkstellen frei liegen, gibst du als
 Fachwerkstäbe mit Vorspannung ein.
+
+## Spannglied ohne Verbund bei nichtlinearem Material
+
+Stellst du die Materialeigenschaften auf „nichtlinear“, darf der Beton reißen. Lastfälle lassen sich dann nicht mehr
+überlagern, und $\Delta P$ ist in jeder Kombination ein anderes. d2beam rechnet es deshalb in der Newton-Iteration mit.
+Das geht nur in **Schichtenstäben**; läuft das Spannglied ohne Verbund durch einen Biegestab, kommt eine Fehlermeldung.
+
+**Spannung des Spannglieds.** Die Verlängerung $\Delta_p$ des Spannglieds zwischen den Ankern ist nach Theorie I. Ordnung
+auch im gerissenen Zustand linear in den Verschiebungen $\mathbf{U}$ des Systems:
+
+$$
+\Delta_p = \int_0^{L_p} \big(\varepsilon_0(x) + e(x)\,\kappa(x)\big)\,dx = \mathbf{h}^T\,\mathbf{U} .
+$$
+
+Eine Wärmedehnung des Spannglieds selbst geht wieder ab. Mit der Kennlinie $f_p$ des Spannstahls, die über der
+Fließgrenze flacher ansteigt, ist
+
+$$
+\sigma_p = f_p\Big(\varepsilon_{p0} + \frac{\Delta_p - \Delta_{ref}}{L_p}\Big), \qquad
+\varepsilon_{p0} = \frac{\sigma_{p0}}{E_p}, \qquad P = \sigma_p\,A_p .
+$$
+
+$\Delta_{ref}$ ist die Verlängerung im Augenblick des Verankerns. Die Kraft $P$ wirkt wie beim linearen Rechnen mit
+$N_V = P$ und $M_V = P\,e(x)$ in allen Teilelementen. Die Tangente bekommt den Anteil
+
+$$
+\mathbf{K}_p = \frac{E_t\,A_p}{L_p}\;\mathbf{h}\,\mathbf{h}^T
+$$
+
+mit der Steigung $E_t$ der Kennlinie. Er koppelt alle Stäbe, durch die das Spannglied läuft, und steht deshalb in der
+Matrix des ganzen Systems.
+
+**Die Reihenfolge zählt.** Beim Spannen drückt sich der Beton zusammen, ohne dass $\sigma_p$ davon abnimmt. Erst nach dem
+Verankern hängt die Kraft an der Verlängerung. d2beam richtet sich nach der Kette der Kombinationen:
+
+- Die erste Kombination der Kette mit der Vorspannung ist die **Spannkombination**. In ihr ist $\sigma_p = \sigma_{p0}$, und
+  das Spannglied hat keine Steifigkeit. Alle ihre Lasten wirken schon beim Spannen.
+- An ihrem Ende wird verankert, $\Delta_{ref}$ wird gemerkt.
+- In den folgenden Kombinationen wächst $\sigma_p$ mit den Lasten.
+- Vor der Spannkombination ist das Spannglied noch ohne Kraft.
+- Mehrere Spannglieder darfst du in verschiedenen Kombinationen spannen. Ein schon verankertes Spannglied verliert dann
+  etwas Kraft, weil der Beton beim Spannen des nächsten kürzer wird.
+
+Gib also zum Beispiel K1 = Eigengewicht + Vorspannung ein und K2 = Verkehrslast mit dem Ausgangszustand „Ende von K1“.
+Die Näherung beim Eigengewicht aus dem vorigen Abschnitt entfällt damit. Stehen alle Lasten in einer einzigen
+Kombination, gibt es keinen Zuwachs, und d2beam schreibt einen Hinweis ins Protokoll. Kommt die Vorspannung in der ganzen
+Kette nicht vor, wirkt das Spannglied von Anfang an als Zugglied ohne Vorspannung.
+
+**Betonstahl.** Ohne Verbund verteilt das Spannglied die Risse nicht. Liegt kein Betonstahl im Querschnitt, öffnet sich
+womöglich nur ein einziger Riss, und das Ergebnis hängt von der Länge der Teilelemente ab. d2beam weist darauf hin. Lege
+deshalb immer Betonstahl ein.
+
+**Beispiel.** Einfeldträger $30/60$ cm, $L = 10$ m, $E_c = 33\,000$ N/mm² ohne Zugfestigkeit, Betonstahl 10 cm² bei
+$\bar z = 55$ cm, gerades Spannglied 10 cm² bei $\bar z_p = 50$ cm mit $\sigma_{p0} = 1000$ N/mm². K1 ist
+Vorspannung und $g = 15$ kN/m, K2 bringt $q = 20$ kN/m ab dem Ende von K1.
+
+| | $\sigma_p$ [N/mm²] | $w(L/2)$ [mm] |
+|:--------------------------|--------:|--------:|
+| K1 (Spannen) | 1000,0 | −2,53 |
+| K2 | 1043,2 | 14,79 |
+
+Der Zuwachs von $43{,}2$ N/mm² ist überall im Spannglied gleich. Eine unabhängige Rechnung, die den Querschnitt an vielen
+Stellen löst und die Dehnung in Höhe des Spannglieds über die Länge integriert, liefert dieselben Werte (Test t63b).
 
 ## Bettung, Kriechen und Grenzen
 
@@ -4567,7 +4630,7 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 
 **Was es noch nicht gibt.**
 
-- Vorspannung mit nachträglichem Verbund, Spannglieder ohne Verbund bei nichtlinearem Material und nach Th. II. O.,
+- Vorspannung mit nachträglichem Verbund, Spannglieder ohne Verbund nach Th. II. O.,
 - Bauphasen sowie Kriechen und Schwinden,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.

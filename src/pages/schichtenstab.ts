@@ -40,7 +40,7 @@ import {
     hauptspannungen, type THauptspannung, material_linear, type TSchichtMaterial,
 } from './schicht_rechnen';
 import { material_nichtlinear, zuggurte } from './schicht_material';
-import { querschnitt_antwort, type TFaserZustaende, type TZwang } from './schicht_rechnen';
+import { querschnitt_antwort, type TFaserZustaende, type TSchichtLage, type TZwang } from './schicht_rechnen';
 import { msg } from '@lit/localize';
 
 // Anzeige der Spannungen im Schichtenstab: gerissen = Nachlauf mit den nichtlinearen Kennlinien (Stufe 4, Beton mit
@@ -105,6 +105,9 @@ export class CSchichtStab extends CTimoshenko_beam {
     private eps_ip: number[] = []
     private n_koef_best: number[] = []
     private eps_ip_best: number[] = []
+    // Spannglieder ohne Verbund, nichtlinear: Zuwachs Δσ_p / E_p je Kombination und Lage („komb“ im Namen: gehört zu den
+    // Ergebnissen je Kombination und wird mit den Laststufen gespeichert)
+    vd_zuwachs_komb: number[][] = []
     N_ip: number[] = []                               // Normalkraft in den Integrationspunkten [kN] (Ausgabe, Test)
     // Th. II. O. mit nichtlinearem Material (Art B, von Kármán): Vorverformung als lokale Endwerte (Schiefstellung und
     // Stabvorverformung, w-Anteile 1, 2, 4, 5 wie in berechneElementlasten_Vorverformung)
@@ -209,7 +212,21 @@ export class CSchichtStab extends CTimoshenko_beam {
             const f = this.lastfaktor(lf, l.lf)
             if (f !== 0) zw = this.zwang_addieren(zw, l.art, l.sigmaV, l.delta_s, l.spannglied, f, l.ist_zuwachs)
         }
+        // Spannglieder ohne Verbund, nichtlinear: Zuwachs aus der laufenden Rechnung (spann_ohne_verbund.ts)
+        const zuwachs = this.vd_zuwachs_komb[lf]
+        if (this.nl && zuwachs) {
+            const vd = zw.vd ? zw.vd.slice() : new Array(this.sd.lagen.length).fill(0.0)
+            for (let j = 0; j < vd.length; j++) vd[j] += zuwachs[j]
+            zw = { ...zw, vd, vd_zuwachs: zuwachs }
+        }
         return zw
+    }
+
+    // Spannglied ohne Verbund, nichtlinear: Zuwachs Δσ_p / E_p in der Kombination lf (Index ab 0) setzen
+    spann_zuwachs_setzen(name: string, lf: number, eps: number) {
+        this.sd.lagen.forEach((la, j) => {
+            if (la.spann === name) this.vd_zuwachs_komb[lf][j] = eps
+        })
     }
 
     // σ_V [kN/m²] auf die Spannglieder (name '' = alle im Element): ε_p0 = σ_V / E_p; Spannschloss δ_s [m]: δ_s / L
@@ -235,9 +252,44 @@ export class CSchichtStab extends CTimoshenko_beam {
         const la = this.sd.lagen.find((l) => l.spann === name)
         if (!la) return 0.0
         const d = this.freiheitsgrade(this.sg_kontext(this.ielem, lf_index))
-        const f = this.lastvektor_zwang(9, 0, 0, this.zwang_addieren({}, 9, 1.0 / (la.As / 1e4), 0, name, 1.0))
+        const f = this.lastvektor_einheitskraft(la, name)
         let summe = 0.0
         for (let a = 0; a < this.nfg; a++) summe -= f[a] * d[a]
+        return summe - this.waermedehnung_spannglied(la, lf_index)
+    }
+
+    // dasselbe als Vektor auf den Elementfreiheitsgraden (Verlängerung = hᵀ u), für die nichtlineare Rechnung
+    verlaengerungsvektor(name: string): number[] {
+        const h = new Array(this.neqeG).fill(0.0)
+        const la = this.sd.lagen.find((l) => l.spann === name)
+        if (!la) return h
+        this.vektor_auf_element(this.lastvektor_einheitskraft(la, name).map((v) => -v), h)
+        return h
+    }
+
+    // Anteile der Verlängerung, die nicht in u stecken: vorgegebene Knotenverformungen und Wärmedehnung des Spannglieds
+    // (nichtlineare Rechnung, Kombination lf ab 0)
+    verlaengerung_ohne_u(name: string, lf: number): number {
+        const la = this.sd.lagen.find((l) => l.spann === name)
+        if (!la) return 0.0
+        let summe = -this.waermedehnung_spannglied(la, lf)
+        for (let ie = 0; ie < neloads; ie++) {
+            const l = eload[ie]
+            if (l.element !== this.ielem || l.art !== 8) continue
+            const faktor = this.lastfaktor(lf, l.lf)
+            if (faktor === 0) continue
+            const f = this.lastvektor_einheitskraft(la, name)
+            for (let i = 0; i < 6; i++) summe -= faktor * f[i] * l.dispL0[i]
+        }
+        return summe
+    }
+
+    private lastvektor_einheitskraft(la: TSchichtLage, name: string): number[] {
+        return this.lastvektor_zwang(9, 0, 0, this.zwang_addieren({}, 9, 1.0 / (la.As / 1e4), 0, name, 1.0))
+    }
+
+    private waermedehnung_spannglied(la: TSchichtLage, lf_index: number): number {
+        let summe = 0.0
         const [To, Tu] = this.temperatur(lf_index)
         if (To !== 0 || Tu !== 0) {
             const alpha = la.alphaT ?? alpha_beton(this.sd.q)
@@ -246,7 +298,7 @@ export class CSchichtStab extends CTimoshenko_beam {
                 const Z = zeilen_bei(this.sd, x)
                 const zo = Z[0].z, zu = Z[Z.length - 1].z
                 const zp = la.z_bei ? la.z_bei(x, Z) : la.lage.z
-                summe -= GAUSS_LAST.w[g] * this.sl * alpha * (To + (Tu - To) * (zp - zo) / (zu - zo))
+                summe += GAUSS_LAST.w[g] * this.sl * alpha * (To + (Tu - To) * (zp - zo) / (zu - zo))
             }
         }
         return summe

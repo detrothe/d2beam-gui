@@ -278,7 +278,19 @@ Rang-1-Kopplung in der Matrix das Kraftgrößenverfahren mit ΔP als Unbekannter
   Th. II. O., nichtlinear, Bauphasen, Kriechen und Dynamik werden abgewiesen.
 - Tests t62a–k.
 
-Offen: P3b (Schichtenstab nichtlinear, ΔP in der Iteration), P3c (Th. II. O.).
+**Umsetzung P3b (V3.9.18, 22. Dezember 2026), Schichtenstab nichtlinear, Th. I. O.** Modul `spann_ohne_verbund.ts`:
+
+- σ_p = f_p(ε_p0 + (Δ_p − Δ_ref)/L_p) mit Δ_p = hᵀ u, vor jeder Berechnung der inneren Kräfte (`ohne_verbund_spannungen`
+  in `innere_kraefte`); Tangente E_t A_p/L_p · h hᵀ in der Gesamtmatrix (`ohne_verbund_tangente`), auch bei Wegsteuerung.
+- Abschnitte ungespannt / spannen / verankert je Glied der Kette (`ohne_verbund_glied`), Δ_ref am Ende der
+  Spannkombination (der ersten mit der Vorspannung). Keine Vorspannung in der Kette: Zugglied von Anfang an, Δ_ref = 0.
+- Zuwachs Δσ_p/E_p als zusätzliche Vordehnung je Kombination und Lage (`vd_zuwachs_komb` im Schichtenstab); damit laufen
+  Spannungen, Tabelle, PDF, Grafik und Laststufen ohne weitere Änderung.
+- Entschieden (Nutzer): alles in einer Kombination wird gerechnet, mit Hinweis; Biegestab nichtlinear wird abgewiesen.
+- Hinweis bei Schichtenstäben ohne Betonstahl (Risse verteilen sich nicht).
+- Tests t63a–j (unabhängige Nachrechnung in `pruefen.py`), t62h geändert.
+
+Offen: P3c (Th. II. O.).
 
 # Spannstahl nichtlinear
 
@@ -376,7 +388,7 @@ darum in P1.
 2. **P2 – nachträglicher Verbund (zurückgestellt, 22. Dezember 2026):** Spannkombination, $\varepsilon_{ref}$ je Integrationspunkt, linear mit eigener
    Matrix im Lastfall P (oder Hinweis), Reibung, Schnittgrößen des Betonquerschnitts, $M_{p,dir}/M_{p,ind}$,
    Ersatzlasten.
-3. **P3 – ohne Verbund:** P3a linear Th. I. O. erledigt (V3.9.17), P3b nichtlinear, P3c Th. II. O. im Hüllrohr.
+3. **P3 – ohne Verbund:** P3a linear Th. I. O. erledigt (V3.9.17), P3b nichtlinear erledigt (V3.9.18), P3c Th. II. O. im Hüllrohr.
 4. **P4 – zeitabhängig:** Relaxation, mit Kriechen und Schwinden beim Schichtenstab.
 
 ## Umsetzung P1 (V3.7.35, 18. Dezember 2026)
