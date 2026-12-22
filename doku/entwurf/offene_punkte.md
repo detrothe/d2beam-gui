@@ -23,7 +23,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 22.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.19 (federgelenke, mit Tutorial
+- **Hochladen ausstehend (Stand 22.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.20 (federgelenke, mit Tutorial
   Vorspannung, neuem Handbuch, K − K_G in der Dynamik, gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
@@ -31,7 +31,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Vorschläge für den nächsten Schritt:**
   1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main.
   2. Vorspannung: P3 (ohne Verbund) ist fertig, P2 (nachträglicher Verbund mit Reibung) ist zurückgestellt (Nutzer
-     22.12.2026). Möglich wäre die Prüfung der σ_p-Grenzen nach EC 2 oder ein Beispiel ohne Verbund im Tutorial.
+     22.12.2026). Möglich wäre die Prüfung der σ_p-Grenzen nach EC 2.
   3. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
   4. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
   5. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
@@ -105,6 +105,7 @@ Entwurf: `schichtenstab_entwurf.md`.
   Spannkombination und Verankern in der Kette der Kombinationen), Tests t63a–j, Handbuch Kap. 20, Kurzdoku deutsch.
   V3.9.19: Stufe P3c, Spannglied ohne Verbund beim Schichtenstab nach Th. II. O., linear und nichtlinear, Tests t64a–j,
   Handbuch Kap. 20, Kurzdoku deutsch.
+  V3.9.20: Tutorial Vorspannung Beispiel 4 (ohne Verbund, Variante gerissen), Hinweistext im Dialog Spannglied berichtigt.
   Offen bei der Vorspannung: P2 nachträglicher Verbund
   (Reibung, Keilschlupf; zurückgestellt), P4 zeitabhängige
   Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O., Prüfung der σ_p-Grenzen

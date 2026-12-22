@@ -17,15 +17,17 @@ Dieses Tutorial zeigt dir an einem Fertigteilträger, wie du in d2beam
 2. die **Spannungen im Beton und im Spannstahl** abliest und von Hand nachrechnest, mit dem Verlust aus der
    elastischen Verkürzung des Betons und der **Übertragungslänge** am Trägerende (Beispiel 1),
 3. mit einem **parabelförmigen** Spannglied die Lasten genau ausgleichst (Beispiel 2),
-4. bei einem **Zweifeldträger** das **Zwangmoment** aus der Vorspannung findest (Beispiel 3).
+4. bei einem **Zweifeldträger** das **Zwangmoment** aus der Vorspannung findest (Beispiel 3),
+5. ein Spannglied **ohne Verbund** rechnest, auch im gerissenen Träger (Beispiel 4).
 
 Alle Beispiele benutzen denselben Querschnitt und dieselbe Vorspannkraft. Die Zahlen sind von Hand nachgerechnet;
-du kannst sie mit dem Taschenrechner nachvollziehen.
+du kannst sie mit dem Taschenrechner nachvollziehen. Nur die gerissene Variante in Beispiel 4 braucht den Computer.
 
 Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und Lasten eingeben, Lastfälle und
 Kombinationen) und in der Technischen Mechanik (Spannungen aus Normalkraft und Biegung, Kraftgrößenverfahren).
 Die Theorie dahinter steht im Theorie-Handbuch, Kapitel 20 (Schichtenstab, Abschnitte „Vorspannung mit sofortigem
-Verbund und Spannschloss“, „Biegestab mit Bewehrung und Spannglied“ und „Tabelle Spannglieder“).
+Verbund und Spannschloss“, „Biegestab mit Bewehrung und Spannglied“, „Tabelle Spannglieder“ und „Spannglied ohne
+Verbund“).
 
 ## Die Idee in d2beam
 
@@ -37,11 +39,12 @@ Verbund und Spannschloss“, „Biegestab mit Bewehrung und Spannglied“ und �
   „Spannglied anlegen (Strang)“ wählst.
 - Die **Vorspannung** selbst ist eine **Elementlast** „Vorspannung“ auf den Stäben, mit der Spannung $\sigma_{p0}$
   im Spannstahl. Sie steht in einem eigenen Lastfall, den du wie jeden anderen kombinierst.
-- d2beam rechnet mit **sofortigem Verbund** (Spannbett): Der Spannstahl wird gespannt, der Beton betoniert, und
+- In den Beispielen 1 bis 3 rechnet d2beam mit **sofortigem Verbund** (Spannbett): Der Spannstahl wird gespannt, der Beton betoniert, und
   nach dem Erhärten wird der Spannstahl gelöst. Ab dann haftet er am Beton und macht jede Dehnung des Betons mit.
+  Spannglieder **ohne Verbund** zeigt Beispiel 4.
 - Beim **Biegestab d2beam** rechnet d2beam mit **ideellen Querschnittswerten** $A_i$ und $I_i$: Der Spannstahl zählt
   mit $n_p = E_p/E$ zum Querschnitt (dazu im ersten Beispiel mehr). Für die Theorie II. Ordnung oder den gerissenen
-  Zustand brauchst du den Schichtenstab (am Ende des Tutorials).
+  Zustand brauchst du den Schichtenstab (Variante in Beispiel 4).
 
 ## Die Vorzeichen
 
@@ -291,7 +294,8 @@ Die Beispieldatei [vorspannung_beispiel_2.d2beam](beispiele/vorspannung_beispiel
 Lastfälle 1 bis 3, die Kombination 1 (Vorspannung + g + q) und die Kombination 2 (Vorspannung + g).
 
 Ein Hinweis zur Praxis: Parabelförmige Spannglieder sind meist Spannglieder in Hüllrohren, die nach dem Erhärten
-gespannt und dann verpresst werden (**nachträglicher Verbund**). d2beam rechnet heute nur mit sofortigem Verbund.
+gespannt und dann verpresst werden (**nachträglicher Verbund**). Den rechnet d2beam noch nicht, wir nehmen hier den
+sofortigen Verbund.
 Der Unterschied liegt hier nur im Verlust aus der elastischen Verkürzung: Beim nachträglichen Verbund gibt es ihn
 für ein einzelnes Spannglied nicht, weil die Presse gegen den schon verkürzten Beton spannt. Zum Lernen ist das
 unerheblich.
@@ -468,11 +472,183 @@ dorthin.
 - **Vorspannung nur auf einem Stab:** Das Spannglied läuft durch beide Stäbe, aber die Elementlast Vorspannung
   braucht jeder Stab im Lastfall 1.
 
+# Beispiel 4: Spannglied ohne Verbund
+
+## Die Aufgabe
+
+Wir nehmen noch einmal den Träger aus Beispiel 1: 10 m, $30/60$ cm, gerades Spannglied mit $\bar z = 50$ cm,
+$\sigma_{p0} = 1000$ N/mm², $g = 10$ kN/m. Diesmal ist das Spannglied aber eine **Monolitze**: Die Litze steckt mit Fett
+in einem Kunststoffmantel. Sie ist nur an den beiden Trägerenden verankert und kann dazwischen gleiten. Das heißt
+**ohne Verbund**. So werden zum Beispiel Flachdecken vorgespannt.
+
+Zwei Dinge sind anders als in Beispiel 1:
+
+- **Gespannt wird erst, wenn der Beton hart ist.** Die Presse stützt sich gegen den Beton, der verkürzt sich schon dabei.
+  Darum ist $\sigma_{p0}$ hier die Spannung **nach** dem Verankern, der Verlust aus Beispiel 1 entfällt.
+- **Der Spannstahl spürt nicht die Dehnung an einer Stelle,** sondern nur die Verlängerung des ganzen Spannglieds zwischen
+  den Ankern. Ohne Reibung ist seine Spannung deshalb überall gleich.
+
+Die Beispieldatei [vorspannung_beispiel_4.d2beam](beispiele/vorspannung_beispiel_4.d2beam) enthält den Träger mit den
+Lastfällen 1 (Vorspannung) und 2 ($g$) und der Kombination 1 wie in Beispiel 1.
+
+## Schritt 1: Verbund umstellen
+
+Du gibst alles wie in Beispiel 1 ein. Nur im Dialog **Spannglied** stellst du bei **Verbund** auf **ohne Verbund** um:
+
+![Dialog Spannglied: Verbund „ohne Verbund“, die Übertragungslänge entfällt](bilder/app/b4_dialog_spannglied.png){width=75%}
+
+Eine Übertragungslänge gibt es nicht mehr, denn die Kraft geht an den Ankern sofort voll in den Beton.
+
+## Schritt 2: Lastfall 1, nur Vorspannung
+
+![Ausdruck, Lastfall 1: σ_p bleibt überall 1000 N/mm²](bilder/app/b4_ausdruck_spannglied_lf1.png)
+
+$\sigma_p$ bleibt $1000$ N/mm². Das Spannglied zählt nicht zum Querschnitt, weil es nicht am Beton haftet. Du rechnest also
+mit $A = 0{,}18$ m² und $I = 0{,}0054$ m⁴ statt mit den ideellen Werten:
+
+$$
+\sigma_c = -\frac{P_0}{A} \pm \frac{P_0\,e_p}{I}\cdot 0{,}3 = -5{,}56 \pm 11{,}11\ \text{N/mm}^2 ,
+$$
+
+oben $+5{,}56$ N/mm², unten $-16{,}67$ N/mm². Die Überhöhung ist
+
+$$
+w(L/2) = -\frac{P_0\,e_p\,L^2}{8\,EI} = -\frac{200\cdot 10^2}{8\cdot 178\,200} = -0{,}01403\ \text{m} = -14{,}03\ \text{mm} .
+$$
+
+Alle Werte sind etwas größer als in Beispiel 1, weil keine Kraft verloren geht.
+
+## Schritt 3: Der Kraftzuwachs aus der Last
+
+Unter $g$ biegt sich der Träger nach unten, und der Beton wird in Höhe des Spannglieds länger. Die beiden Anker rücken
+auseinander und dehnen das Spannglied. Seine Kraft wächst um $\Delta P$. Wie groß $\Delta P$ ist, sagt dir das
+**Kraftgrößenverfahren** wie in Beispiel 3, nur ist die Unbekannte jetzt die Kraft im Spannglied.
+
+**Ohne** $\Delta P$ würden sich die Anker aus der Biegung unter $g$ um
+
+$$
+\delta_0 = \int_0^L \frac{M(x)}{EI}\,e_p\,dx = \frac{e_p\,g\,L^3}{12\,EI} = \frac{0{,}2\cdot 10\cdot 10^3}{12\cdot 178\,200}
+= 0{,}935\ \text{mm}
+$$
+
+voneinander entfernen. Eine Kraft von 1 MN im Spannglied drückt den Beton zusammen und biegt ihn zurück, sie verkürzt den
+Abstand um
+
+$$
+\delta_1 = \frac{L}{EA} + \frac{e_p^2\,L}{EI} = 1{,}684 + 2{,}245 = 3{,}928\ \text{mm/MN} .
+$$
+
+Das Spannglied selbst hat die Federsteifigkeit $c = E_p A_p/L = 195\,000\cdot 0{,}001/10 = 19{,}5$ MN/m. Seine Verlängerung
+$\Delta P/c$ muss zum Abstand der Anker passen:
+
+$$
+\frac{\Delta P}{c} = \delta_0 - \delta_1\,\Delta P \quad\Rightarrow\quad
+\Delta P = \frac{c\,\delta_0}{1 + c\,\delta_1} = \frac{19{,}5\cdot 0{,}935}{1 + 19{,}5\cdot 0{,}003928} = 16{,}94\ \text{kN} .
+$$
+
+Mit $A_p = 10$ cm² ist $\Delta\sigma_p = 16{,}94$ N/mm². d2beam schreibt $\Delta P$ für jeden Lastfall ins Protokoll.
+
+## Schritt 4: Kombination 1 und Vergleich
+
+![Ausdruck, Kombination 1: σ_p ist über die ganze Länge gleich](bilder/app/b4_ausdruck_spannglied_k1.png)
+
+![Spannglieder σ_p in Kombination 1: ein Rechteck, der Zuwachs ist überall gleich](bilder/app/b4_grafik_sp_k1.png)
+
+Im Beton wirkt jetzt $P = 1016{,}94$ kN. In Feldmitte ist $M = 125$ kNm und damit unten
+
+$$
+\sigma_c = -\frac{1{,}01694}{0{,}18} - \frac{1{,}01694\cdot 0{,}2 - 0{,}125}{0{,}0054}\cdot 0{,}3 = -10{,}00\ \text{N/mm}^2 .
+$$
+
+![Ausdruck, Kombination 1: Spannungen in Element 1.1 und 1.2](bilder/app/b4_ausdruck_spannungen_k1.png){width=60%}
+
+Der Vergleich mit Beispiel 1:
+
+| Kombination 1 | mit Verbund | ohne Verbund |
+|:--------------------------------------------|----------:|----------:|
+| $\Delta\sigma_p$ nur aus $g$, Feldmitte [N/mm²] | 26,40 | 16,94 |
+| $\Delta\sigma_p$ nur aus $g$, am Auflager [N/mm²] | 0,00 | 16,94 |
+| $\sigma_p$ in Feldmitte [N/mm²] | 952,21 | 1016,94 |
+| $\sigma_c$ unten in Feldmitte [N/mm²] | −9,43 | −10,00 |
+| $w(L/2)$ [mm] | −6,49 | −6,96 |
+
+Mit Verbund folgt $\Delta\sigma_p$ dem Moment: viel in der Mitte, nichts am Auflager. Ohne Verbund verteilt sich die Dehnung
+auf die ganze Länge. Es bleibt ungefähr der Mittelwert der Parabel, $\tfrac23\cdot 26{,}40 = 17{,}6$ N/mm².
+
+Eine kleine Näherung steckt darin: Der Träger hebt sich beim Spannen meist schon von der Schalung ab. Dann wirkt das
+Eigengewicht bereits beim Spannen und gibt keinen Zuwachs mehr. d2beam weist im Protokoll darauf hin. In der nächsten
+Variante gibst du die Reihenfolge genau vor.
+
+## Schritt 5: Variante mit gerissenem Beton
+
+Jetzt kommt so viel Last, dass der Beton reißt. Die Beispieldatei dazu:
+
+[vorspannung_beispiel_4_gerissen.d2beam](beispiele/vorspannung_beispiel_4_gerissen.d2beam)
+
+Das Spannglied ist dasselbe. Neu sind:
+
+- der Stabtyp **Schichtenstab 3** mit dem Schichtenquerschnitt $30/60$ cm, geteilt in 20 Elemente. Mit dem Biegestab
+  geht es hier nicht,
+- **Betonstahl** $A_s = 10$ cm² bei $\bar z = 55$ cm. Er verteilt die Risse, denn das gleitende Spannglied kann das nicht,
+- im Register Haupt **Materialeigenschaften: nichtlinear**. Der Beton trägt Druck mit $E = 33\,000$ MN/m², aber keinen Zug,
+- die ständige Last $g = 15$ kN/m (Lastfall 2) und die Nutzlast $q = 20$ kN/m (Lastfall 3).
+
+**Die Reihenfolge zählt.** Nichtlinear rechnet d2beam nur Kombinationen, und jede kann dort weitermachen, wo eine
+frühere aufhört:
+
+| | Lastfälle | Ausgangszustand | Was passiert |
+|:--|:------|:------|:------|
+| K1 | Vorspannung + $g$ | unbelastet | Spannen, dann verankern |
+| K2 | nur $q$ | Ende von K1 | Spannglied wird gedehnt |
+
+In K1 ist $\sigma_p = \sigma_{p0}$. Was dort schon wirkt, gibt keinen Zuwachs.
+
+Den Ausgangszustand stellst du im Register **Kombinationen** unter der Tabelle ein, mit dem Knopf vor K2:
+
+![Dialog Kombination 2: Ausgangszustand „Ende von K1“](bilder/app/b4_gerissen_dialog_kombination.png){width=55%}
+
+In K2 trägst du nur $q$ ein. Vorspannung und $g$ bleiben aus K1 stehen, du darfst sie nicht noch einmal ansetzen.
+
+Das Ergebnis:
+
+| | $\sigma_p$ [N/mm²] | $w(L/2)$ [mm] |
+|:--------------------------|--------:|--------:|
+| K1 (Spannen) | 1000,00 | −2,53 |
+| K2 | 1043,17 | 14,79 |
+
+![Spannglieder σ_p in Kombination 2: auch im gerissenen Träger überall gleich](bilder/app/b4_gerissen_grafik_sp_k2.png)
+
+Aus dem Zuwachs kannst du ablesen, wie weit die Anker auseinandergerückt sind:
+$43{,}17/195\,000\cdot 10\ \text{m} = 2{,}2$ mm. Zum Vergleich: Stellst du das Spannglied auf **sofortiger Verbund** um, wächst
+$\sigma_p$ in Feldmitte von K1 nach K2 um $86{,}4$ N/mm², also doppelt so viel. Am Riss wird der Spannstahl mit Verbund
+stark gedehnt, ohne Verbund verteilt sich diese Dehnung wieder auf die ganze Länge.
+
+## Was du daraus lernst
+
+- Ohne Verbund ist $\sigma_p$ über die ganze Länge gleich. Der Zuwachs kommt aus der Verlängerung zwischen den Ankern.
+- $\sigma_{p0}$ gilt nach dem Verankern, einen Verlust aus der elastischen Verkürzung gibt es bei einem einzelnen Spannglied
+  nicht.
+- Der Spannstahl nimmt an der höchstbelasteten Stelle weniger zusätzliche Kraft auf als mit Verbund. Deshalb brauchst du
+  dort Betonstahl.
+- Im gerissenen Zustand darfst du Lastfälle nicht mehr überlagern. Dann zählt, was beim Spannen schon wirkt und was erst
+  danach kommt.
+
+## Typische Fehler
+
+- **Alle Lasten in einer Kombination (nichtlinear):** Dann wirkt auch $q$ schon beim Spannen, $\sigma_p$ bleibt bei
+  $1000$ N/mm², und die Durchbiegung wird mit $16{,}68$ mm zu groß. d2beam schreibt einen Hinweis ins Protokoll.
+- **Kein Betonstahl im Schichtenstab:** Es öffnet sich womöglich nur ein einziger Riss, und das Ergebnis hängt von der
+  Elementteilung ab. Auch dazu gibt es einen Hinweis.
+- **Verschiedene Vorspannung auf den Stäben:** Läuft das Spannglied durch mehrere Stäbe, muss $\sigma_v$ im Lastfall auf
+  allen gleich sein. Sonst meldet d2beam einen Fehler.
+
 # Wie geht es weiter?
 
 - **Schichtenstab:** Für den gerissenen Zustand, nichtlineares Material und die Theorie II. Ordnung nimmst du den
   Stabtyp **Schichtenstab** mit einem Schichtenquerschnitt. Spannglied und Vorspannung gibst du genauso ein; der
   Spannstahl ist dann eine Lage im Querschnitt, und d2beam rechnet über die Dehnung jeder Schicht.
+- **Theorie II. Ordnung ohne Verbund:** Das Spannglied im Hüllrohr folgt der Biegelinie. Seine Druckkraft auf den Beton
+  lässt den Stab deshalb nicht knicken, es zählt nur die äußere Normalkraft.
 - **Betonstahl dazu:** Ein Bewehrungssatz mit der Art Betonstahl, den du dem Stab im Dialog Stab-Eigenschaften
   zuordnest, zählt beim Biegestab ebenfalls zu den ideellen Querschnittswerten (dann mit eigener Schwerachse).
 - **Spannschloss:** Die Elementlast „Spannschloss“ verkürzt einen Stab um ein vorgegebenes Maß, etwa ein Zugband,

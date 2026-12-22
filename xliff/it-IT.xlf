@@ -7079,10 +7079,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>starr e</source>
   <target>rigido e</target>
 </trans-unit>
-<trans-unit id="se679ccb400323fee">
-  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Vorerst nur linear nach Theorie I. Ordnung.</source>
-  <target>Senza aderenza: il cavo è ancorato solo nel primo e nell'ultimo punto e in mezzo corre nella guaina. σ_p0 è la tensione dopo l'ancoraggio; deve essere uguale su tutte le aste del cavo. Altri carichi cambiano la forza in modo uguale su tutta la lunghezza. Il cavo non conta nella sezione, l'attrito è trascurato. Per ora solo lineare con la teoria del primo ordine.</target>
-</trans-unit>
 <trans-unit id="s4da48c9842fb49b5">
   <source>Verbund</source>
   <target>Aderenza</target>
@@ -7158,6 +7154,10 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sff31229d84bd344b">
   <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
   <target>Cavo senza aderenza: con la teoria del secondo ordine solo in aste a strati, non in aste inflesse</target>
+</trans-unit>
+<trans-unit id="s599d505127109baf">
+  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
+  <target>Senza aderenza: il cavo è ancorato solo nel primo e nell'ultimo punto e in mezzo corre nella guaina. σ_p0 è la tensione dopo l'ancoraggio; deve essere uguale su tutte le aste del cavo. Altri carichi cambiano la forza in modo uguale su tutta la lunghezza. Il cavo non conta nella sezione, l'attrito è trascurato. Con proprietà non lineari del materiale e con la teoria del secondo ordine è possibile solo in aste a strati.</target>
 </trans-unit>
 </body>
 </file>

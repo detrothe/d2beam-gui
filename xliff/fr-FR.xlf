@@ -7079,10 +7079,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>starr e</source>
   <target>rigide e</target>
 </trans-unit>
-<trans-unit id="se679ccb400323fee">
-  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Vorerst nur linear nach Theorie I. Ordnung.</source>
-  <target>Sans adhérence : le câble n'est ancré qu'au premier et au dernier point et se trouve entre les deux dans la gaine. σ_p0 est la contrainte après l'ancrage ; elle doit être la même sur toutes les barres du câble. Les autres charges modifient la force de façon égale sur toute la longueur. Le câble ne compte pas dans la section, le frottement est négligé. Pour l'instant seulement linéaire au premier ordre.</target>
-</trans-unit>
 <trans-unit id="s4da48c9842fb49b5">
   <source>Verbund</source>
   <target>Adhérence</target>
@@ -7158,6 +7154,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sff31229d84bd344b">
   <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
   <target>Câble sans adhérence : au second ordre seulement dans des barres multicouches, pas dans des barres fléchies</target>
+</trans-unit>
+<trans-unit id="s599d505127109baf">
+  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
+  <target>Sans adhérence : le câble n'est ancré qu'au premier et au dernier point et se trouve entre les deux dans la gaine. σ_p0 est la contrainte après l'ancrage ; elle doit être la même sur toutes les barres du câble. Les autres charges modifient la force de façon égale sur toute la longueur. Le câble ne compte pas dans la section, le frottement est négligé. Avec des propriétés de matériau non linéaires et au second ordre, cela n'est possible que dans des barres multicouches.</target>
 </trans-unit>
 </body>
 </file>

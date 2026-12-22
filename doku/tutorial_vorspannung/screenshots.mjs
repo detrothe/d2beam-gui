@@ -94,11 +94,14 @@ const ausdruck = async (name, text, n = 1, k = 0) => {
   if (!r) { console.log('  nicht gefunden:', text, k); return; }
   await bild(name, r);
 };
+// NUR=4 screenshots.sh: nur Beispiel 4 (sonst alle)
+const nur = (n) => !process.env.NUR || process.env.NUR.split(',').includes(String(n));
 const GANZ = { x: 110, y: 285, width: 1080, height: 220 };     // Grafik: Träger mit Ordinaten
 const SYS = { x: 100, y: 285, width: 1100, height: 165 };      // System mit Lasten
 
 //--------------------------------------------------------------------------------------------------------------------
 // Beispiel 1: gerades Spannglied
+if (nur(1)) {
 await fenster(760);
 await laden(`${HIER}/beispiele/vorspannung_beispiel_1.d2beam`);
 const B1 = (n) => `${BILDER}/b1_${n}.png`;
@@ -142,9 +145,11 @@ await fenster(760);
 await grafik('Lastfall 1', ['id_spannglieder'], B1('grafik_sp_lpt'), GANZ);
 await fenster(1400);
 await ausdruck(B1('ausdruck_spannungen_lpt_k1'), 'Schichtspannungen', 2, -1);
+}
 
 //--------------------------------------------------------------------------------------------------------------------
 // Beispiel 2: Parabel, Lastausgleich
+if (nur(2)) {
 await fenster(1000);
 await laden(`${HIER}/beispiele/vorspannung_beispiel_2.d2beam`);
 const B2 = (n) => `${BILDER}/b2_${n}.png`;
@@ -158,9 +163,11 @@ await fenster(1400);
 await ausdruck(B2('ausdruck_spannungen_lf1'), 'Schichtspannungen', 1, 0);
 await ausdruck(B2('ausdruck_spannungen_k1'), 'Schichtspannungen', 2, 3);
 await ausdruck(B2('ausdruck_verformung_k1'), 'Knotenverformungen', 1, 3);
+}
 
 //--------------------------------------------------------------------------------------------------------------------
 // Beispiel 3: Zweifeldträger
+if (nur(3)) {
 await fenster(760);
 await laden(`${HIER}/beispiele/vorspannung_beispiel_3.d2beam`);
 const B3 = (n) => `${BILDER}/b3_${n}.png`;
@@ -175,4 +182,32 @@ await rechnen();
 await fenster(760);
 await grafik('Lastfall 1', ['id_moment', 'id_beschriftung'], B3('kurve_grafik_moment'), GANZ);
 await grafik('Lastfall 1', ['id_spannglieder'], B3('kurve_grafik_sp'), GANZ);
+}
+
+//--------------------------------------------------------------------------------------------------------------------
+// Beispiel 4: ohne Verbund
+if (nur(4)) {
+await fenster(1000);
+await laden(`${HIER}/beispiele/vorspannung_beispiel_4.d2beam`);
+const B4 = (n) => `${BILDER}/b4_${n}.png`;
+await dialog_spannglied(B4('dialog_spannglied'));
+await rechnen();
+await fenster(1400);
+await ausdruck(B4('ausdruck_spannglied_lf1'), 'Spannglieder:', 1, 0);
+await ausdruck(B4('ausdruck_spannungen_k1'), 'Schichtspannungen', 2, -1);
+await ausdruck(B4('ausdruck_spannglied_k1'), 'Spannglieder:', 1, -1);
+await fenster(760);
+await grafik('Kombination 1', ['id_spannglieder'], B4('grafik_sp_k1'), GANZ);
+// Variante gerissen (Schichtenstab, nichtlinear)
+await laden(`${HIER}/beispiele/vorspannung_beispiel_4_gerissen.d2beam`);
+await fenster(1000);
+await ev(`(async () => { await __tab('tab-kombinationen'); const k = __H.querySelector('dr-kombination-nl').shadowRoot;
+  k.querySelectorAll('.zeile sl-button')[1].click(); await __sleep(900); return true })()`);
+await bild(B4('gerissen_dialog_kombination'), await ev(`(() => __rect(__H.querySelector('dr-kombination-nl').shadowRoot.getElementById('dialog_kombination_nl'), 14))()`));
+await ev(`(async () => { __H.querySelector('dr-kombination-nl').shadowRoot.getElementById('dialog_kombination_nl').close(); await __sleep(400); return true })()`);
+await rechnen();
+console.log(await ev(`(document.getElementById('id_haupt').shadowRoot.getElementById('output')?.value ?? '').split('\\n').filter((t) => /Spannglied|Hinweis/.test(t)).join(' | ')`));
+await fenster(760);
+await grafik('Kombination 2', ['id_spannglieder'], B4('gerissen_grafik_sp_k2'), GANZ);
+}
 process.exit(0);

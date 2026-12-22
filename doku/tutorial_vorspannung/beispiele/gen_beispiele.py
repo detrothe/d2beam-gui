@@ -8,6 +8,7 @@
 #   Beispiel 2: wie 1, Parabel 30 → 50 → 30 cm (Stich 20 cm), g = 10 kN/m, q = 6 kN/m (Lastausgleich bei g + q)
 #   Beispiel 3: Zweifeldträger 2 × 10 m, gerades Spannglied über beide Felder (Zwangmoment 1,5 P e), Variante mit
 #               Hoch- und Tiefpunkten
+#   Beispiel 4: wie 1, Spannglied ohne Verbund; Variante gerissen (Schichtenstab, nichtlinear, K2 ab Ende von K1)
 import json, os
 # qswerte: Name, Material, E, I [cm⁴], A [cm²], h, b [cm], aus b und h, Wichte, Schubfaktor, ν, z_so [cm], α_T, …
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -74,3 +75,31 @@ for name, punkte in (("vorspannung_beispiel_3", [(0, 50, False, 0.5), (20, 50, F
     stab(m, A, B); stab(m, B, C)
     m.lager(A, (1, 1, 0)); m.lager(B, (0, 1, 0)); m.lager(C, (0, 1, 0))
     speichern(m, name)
+
+# Beispiel 4: wie Beispiel 1, ohne Verbund
+m = modell("vorspannung_beispiel_4", ["Vorspannung", "Eigengewicht + Ausbau"], [["Vorspannung + g", "1", "1"]], 10.0, GERADE)
+m.d["spannglieder"][0]["verbund"] = "ohne"
+A = m.knoten(0, 0); B = m.knoten(10, 0)
+st = stab(m, A, B); m.streckenlast(st, 2, 0, 10.0, 10.0)
+m.lager(A, (1, 1, 0)); m.lager(B, (0, 1, 0))
+speichern(m, "vorspannung_beispiel_4")
+
+# Variante gerissen: Schichtenstab, Beton linear ohne Zugfestigkeit (Klasse frei), Betonstahl 10 cm² bei z̄ = 55 cm,
+# nichtlinear; K1 = Vorspannung + g (15 kN/m), K2 = q (20 kN/m) ab Ende von K1 (Test t63b)
+m = modell("vorspannung_beispiel_4_gerissen", ["Vorspannung", "Ständige Last g", "Nutzlast q"],
+           [["Spannen: Vorspannung + g", "1", "1", ""], ["Nutzlast q ab Ende von K1", "", "", "1"]], 10.0, GERADE)
+m.d["spannglieder"][0]["verbund"] = "ohne"
+m.d["schichtquerschnitte"] = [{"name": "Schichten 30/60", "zeilen": [{"b": 30, "z": 0}, {"b": 30, "z": 60}], "Ecm": 33000,
+                               "wichte": 0, "klasse": "", "offset": None, "dz_max": 5}]
+m.d["bewehrungssaetze"].append({"name": "unten", "sorte": "", "Es": 200000,
+                                "lagen": [{"n": None, "d": None, "As": 10, "z": 5, "bezug": "u"}]})
+m.d["matprop_flag"] = "1"
+m.d["kombination_nl"] = [{"ausgangszustand": k, "aufbringen": "voll", "n_schritte": 1, "dlambda": 0.1, "lambda_max": 10.0,
+                          "kontrollknoten": "", "richtung": 1, "u_ziel": 0.0} for k in (0, 1)]
+A = m.knoten(0, 0); B = m.knoten(10, 0)
+st = stab(m, A, B, nTeil=20)
+st.update({"stabTyp": 6, "name_querschnitt": "Schichten 30/60", "int_art": 1, "n_int": 5,
+           "bewehrung": [{"satz": "unten", "xa": 0, "xe": -1, "vom_ende": False, "verankert_a": False, "verankert_e": False}]})
+m.streckenlast(st, 2, 0, 15.0, 15.0); m.streckenlast(st, 3, 0, 20.0, 20.0)
+m.lager(A, (1, 1, 0)); m.lager(B, (0, 1, 0))
+speichern(m, "vorspannung_beispiel_4_gerissen")

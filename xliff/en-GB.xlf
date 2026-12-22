@@ -7079,10 +7079,6 @@ The file is saved in the default download folder</target>
   <source>starr e</source>
   <target>rigid e</target>
 </trans-unit>
-<trans-unit id="se679ccb400323fee">
-  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Vorerst nur linear nach Theorie I. Ordnung.</source>
-  <target>Unbonded: the tendon is anchored only at the first and last point and lies in a duct in between. σ_p0 is the stress after anchoring; it must be the same on all members of the tendon. Further loads change the force equally over the whole length. The tendon does not count towards the cross-section, friction is neglected. For now only linear with first-order theory.</target>
-</trans-unit>
 <trans-unit id="s4da48c9842fb49b5">
   <source>Verbund</source>
   <target>Bond</target>
@@ -7158,6 +7154,10 @@ The file is saved in the default download folder</target>
 <trans-unit id="sff31229d84bd344b">
   <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
   <target>Unbonded tendon: with second-order theory only in layered members, not in beam members</target>
+</trans-unit>
+<trans-unit id="s599d505127109baf">
+  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
+  <target>Unbonded: the tendon is anchored only at the first and last point and lies in a duct in between. σ_p0 is the stress after anchoring; it must be the same on all members of the tendon. Further loads change the force equally over the whole length. The tendon does not count towards the cross-section, friction is neglected. With nonlinear material properties and with second-order theory it works only in layered members.</target>
 </trans-unit>
 </body>
 </file>

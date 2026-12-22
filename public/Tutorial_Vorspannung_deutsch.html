@@ -345,8 +345,41 @@ class="toc-section-number">4.6</span> Was du daraus lernst</a></li>
 <li><a href="#typische-fehler-1" id="toc-typische-fehler-1"><span
 class="toc-section-number">4.7</span> Typische Fehler</a></li>
 </ul></li>
+<li><a href="#beispiel-4-spannglied-ohne-verbund"
+id="toc-beispiel-4-spannglied-ohne-verbund"><span
+class="toc-section-number">5</span> Beispiel 4: Spannglied ohne
+Verbund</a>
+<ul>
+<li><a href="#die-aufgabe-3" id="toc-die-aufgabe-3"><span
+class="toc-section-number">5.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-verbund-umstellen"
+id="toc-schritt-1-verbund-umstellen"><span
+class="toc-section-number">5.2</span> Schritt 1: Verbund
+umstellen</a></li>
+<li><a href="#schritt-2-lastfall-1-nur-vorspannung"
+id="toc-schritt-2-lastfall-1-nur-vorspannung"><span
+class="toc-section-number">5.3</span> Schritt 2: Lastfall 1, nur
+Vorspannung</a></li>
+<li><a href="#schritt-3-der-kraftzuwachs-aus-der-last"
+id="toc-schritt-3-der-kraftzuwachs-aus-der-last"><span
+class="toc-section-number">5.4</span> Schritt 3: Der Kraftzuwachs aus
+der Last</a></li>
+<li><a href="#schritt-4-kombination-1-und-vergleich"
+id="toc-schritt-4-kombination-1-und-vergleich"><span
+class="toc-section-number">5.5</span> Schritt 4: Kombination 1 und
+Vergleich</a></li>
+<li><a href="#schritt-5-variante-mit-gerissenem-beton"
+id="toc-schritt-5-variante-mit-gerissenem-beton"><span
+class="toc-section-number">5.6</span> Schritt 5: Variante mit gerissenem
+Beton</a></li>
+<li><a href="#was-du-daraus-lernst-3"
+id="toc-was-du-daraus-lernst-3"><span
+class="toc-section-number">5.7</span> Was du daraus lernst</a></li>
+<li><a href="#typische-fehler-2" id="toc-typische-fehler-2"><span
+class="toc-section-number">5.8</span> Typische Fehler</a></li>
+</ul></li>
 <li><a href="#wie-geht-es-weiter" id="toc-wie-geht-es-weiter"><span
-class="toc-section-number">5</span> Wie geht es weiter?</a></li>
+class="toc-section-number">6</span> Wie geht es weiter?</a></li>
 </ul>
 </nav>
 <h1 data-number="1" id="worum-geht-es"><span
@@ -373,18 +406,21 @@ Trägerende (Beispiel 1),</li>
 genau ausgleichst (Beispiel 2),</li>
 <li>bei einem <strong>Zweifeldträger</strong> das
 <strong>Zwangmoment</strong> aus der Vorspannung findest (Beispiel
-3).</li>
+3),</li>
+<li>ein Spannglied <strong>ohne Verbund</strong> rechnest, auch im
+gerissenen Träger (Beispiel 4).</li>
 </ol>
 <p>Alle Beispiele benutzen denselben Querschnitt und dieselbe
 Vorspannkraft. Die Zahlen sind von Hand nachgerechnet; du kannst sie mit
-dem Taschenrechner nachvollziehen.</p>
+dem Taschenrechner nachvollziehen. Nur die gerissene Variante in
+Beispiel 4 braucht den Computer.</p>
 <p>Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und
 Lasten eingeben, Lastfälle und Kombinationen) und in der Technischen
 Mechanik (Spannungen aus Normalkraft und Biegung, Kraftgrößenverfahren).
 Die Theorie dahinter steht im Theorie-Handbuch, Kapitel 20
 (Schichtenstab, Abschnitte „Vorspannung mit sofortigem Verbund und
-Spannschloss“, „Biegestab mit Bewehrung und Spannglied“ und „Tabelle
-Spannglieder“).</p>
+Spannschloss“, „Biegestab mit Bewehrung und Spannglied“, „Tabelle
+Spannglieder“ und „Spannglied ohne Verbund“).</p>
 <h2 data-number="1.1" id="die-idee-in-d2beam"><span
 class="header-section-number">1.1</span> Die Idee in d2beam</h2>
 <ul>
@@ -410,10 +446,11 @@ Spannung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
 im Spannstahl. Sie steht in einem eigenen Lastfall, den du wie jeden
 anderen kombinierst.</li>
-<li>d2beam rechnet mit <strong>sofortigem Verbund</strong> (Spannbett):
-Der Spannstahl wird gespannt, der Beton betoniert, und nach dem Erhärten
-wird der Spannstahl gelöst. Ab dann haftet er am Beton und macht jede
-Dehnung des Betons mit.</li>
+<li>In den Beispielen 1 bis 3 rechnet d2beam mit <strong>sofortigem
+Verbund</strong> (Spannbett): Der Spannstahl wird gespannt, der Beton
+betoniert, und nach dem Erhärten wird der Spannstahl gelöst. Ab dann
+haftet er am Beton und macht jede Dehnung des Betons mit. Spannglieder
+<strong>ohne Verbund</strong> zeigt Beispiel 4.</li>
 <li>Beim <strong>Biegestab d2beam</strong> rechnet d2beam mit
 <strong>ideellen Querschnittswerten</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>
@@ -422,8 +459,8 @@ und
 Der Spannstahl zählt mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>p</mi></msub><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><mi>/</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">n_p = E_p/E</annotation></semantics></math>
 zum Querschnitt (dazu im ersten Beispiel mehr). Für die Theorie II.
-Ordnung oder den gerissenen Zustand brauchst du den Schichtenstab (am
-Ende des Tutorials).</li>
+Ordnung oder den gerissenen Zustand brauchst du den Schichtenstab
+(Variante in Beispiel 4).</li>
 </ul>
 <h2 data-number="1.2" id="die-vorzeichen"><span
 class="header-section-number">1.2</span> Die Vorzeichen</h2>
@@ -928,11 +965,12 @@ enthält die Lastfälle 1 bis 3, die Kombination 1 (Vorspannung + g + q)
 und die Kombination 2 (Vorspannung + g).</p>
 <p>Ein Hinweis zur Praxis: Parabelförmige Spannglieder sind meist
 Spannglieder in Hüllrohren, die nach dem Erhärten gespannt und dann
-verpresst werden (<strong>nachträglicher Verbund</strong>). d2beam
-rechnet heute nur mit sofortigem Verbund. Der Unterschied liegt hier nur
-im Verlust aus der elastischen Verkürzung: Beim nachträglichen Verbund
-gibt es ihn für ein einzelnes Spannglied nicht, weil die Presse gegen
-den schon verkürzten Beton spannt. Zum Lernen ist das unerheblich.</p>
+verpresst werden (<strong>nachträglicher Verbund</strong>). Den rechnet
+d2beam noch nicht, wir nehmen hier den sofortigen Verbund. Der
+Unterschied liegt hier nur im Verlust aus der elastischen Verkürzung:
+Beim nachträglichen Verbund gibt es ihn für ein einzelnes Spannglied
+nicht, weil die Presse gegen den schon verkürzten Beton spannt. Zum
+Lernen ist das unerheblich.</p>
 <h2 data-number="3.2" id="schritt-1-spannglied-als-parabel"><span
 class="header-section-number">3.2</span> Schritt 1: Spannglied als
 Parabel</h2>
@@ -1247,8 +1285,385 @@ Stütze einen Knick. Selektiere den ganzen Strang auf einmal.</li>
 läuft durch beide Stäbe, aber die Elementlast Vorspannung braucht jeder
 Stab im Lastfall 1.</li>
 </ul>
-<h1 data-number="5" id="wie-geht-es-weiter"><span
-class="header-section-number">5</span> Wie geht es weiter?</h1>
+<h1 data-number="5" id="beispiel-4-spannglied-ohne-verbund"><span
+class="header-section-number">5</span> Beispiel 4: Spannglied ohne
+Verbund</h1>
+<h2 data-number="5.1" id="die-aufgabe-3"><span
+class="header-section-number">5.1</span> Die Aufgabe</h2>
+<p>Wir nehmen noch einmal den Träger aus Beispiel 1: 10 m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
+cm, gerades Spannglied mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">\bar z = 50</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1000</annotation></semantics></math>
+N/mm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">g = 10</annotation></semantics></math>
+kN/m. Diesmal ist das Spannglied aber eine <strong>Monolitze</strong>:
+Die Litze steckt mit Fett in einem Kunststoffmantel. Sie ist nur an den
+beiden Trägerenden verankert und kann dazwischen gleiten. Das heißt
+<strong>ohne Verbund</strong>. So werden zum Beispiel Flachdecken
+vorgespannt.</p>
+<p>Zwei Dinge sind anders als in Beispiel 1:</p>
+<ul>
+<li><strong>Gespannt wird erst, wenn der Beton hart ist.</strong> Die
+Presse stützt sich gegen den Beton, der verkürzt sich schon dabei. Darum
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+hier die Spannung <strong>nach</strong> dem Verankern, der Verlust aus
+Beispiel 1 entfällt.</li>
+<li><strong>Der Spannstahl spürt nicht die Dehnung an einer
+Stelle,</strong> sondern nur die Verlängerung des ganzen Spannglieds
+zwischen den Ankern. Ohne Reibung ist seine Spannung deshalb überall
+gleich.</li>
+</ul>
+<p>Die Beispieldatei <a
+href="tutorial_vorspannung/beispiele/vorspannung_beispiel_4.d2beam">vorspannung_beispiel_4.d2beam</a>
+enthält den Träger mit den Lastfällen 1 (Vorspannung) und 2
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>)
+und der Kombination 1 wie in Beispiel 1.</p>
+<h2 data-number="5.2" id="schritt-1-verbund-umstellen"><span
+class="header-section-number">5.2</span> Schritt 1: Verbund
+umstellen</h2>
+<p>Du gibst alles wie in Beispiel 1 ein. Nur im Dialog
+<strong>Spannglied</strong> stellst du bei <strong>Verbund</strong> auf
+<strong>ohne Verbund</strong> um:</p>
+<figure>
+<img src="tutorial_vorspannung/bilder/app/b4_dialog_spannglied.png"
+style="width:75.0%"
+alt="Dialog Spannglied: Verbund „ohne Verbund“, die Übertragungslänge entfällt" />
+<figcaption aria-hidden="true">Dialog Spannglied: Verbund „ohne
+Verbund“, die Übertragungslänge entfällt</figcaption>
+</figure>
+<p>Eine Übertragungslänge gibt es nicht mehr, denn die Kraft geht an den
+Ankern sofort voll in den Beton.</p>
+<h2 data-number="5.3" id="schritt-2-lastfall-1-nur-vorspannung"><span
+class="header-section-number">5.3</span> Schritt 2: Lastfall 1, nur
+Vorspannung</h2>
+<figure>
+<img
+src="tutorial_vorspannung/bilder/app/b4_ausdruck_spannglied_lf1.png"
+alt="Ausdruck, Lastfall 1: σ_p bleibt überall 1000 N/mm²" />
+<figcaption aria-hidden="true">Ausdruck, Lastfall 1: σ_p bleibt überall
+1000 N/mm²</figcaption>
+</figure>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+bleibt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1000</mn><annotation encoding="application/x-tex">1000</annotation></semantics></math>
+N/mm². Das Spannglied zählt nicht zum Querschnitt, weil es nicht am
+Beton haftet. Du rechnest also mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">A = 0{,}18</annotation></semantics></math>
+m² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>0054</mn></mrow><annotation encoding="application/x-tex">I = 0{,}0054</annotation></semantics></math>
+m⁴ statt mit den ideellen Werten:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>c</mi></msub><mo>=</mo><mi>−</mi><mfrac><msub><mi>P</mi><mn>0</mn></msub><mi>A</mi></mfrac><mo>±</mo><mfrac><mrow><msub><mi>P</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>p</mi></msub></mrow><mi>I</mi></mfrac><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo>=</mo><mi>−</mi><mn>5</mn><mo>,</mo><mn>56</mn><mo>±</mo><mn>11</mn><mo>,</mo><mn>11</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">N/mm</mtext><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\sigma_c = -\frac{P_0}{A} \pm \frac{P_0\,e_p}{I}\cdot 0{,}3 = -5{,}56 \pm 11{,}11\ \text{N/mm}^2 ,
+</annotation></semantics></math></p>
+<p>oben
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>5</mn><mo>,</mo><mn>56</mn></mrow><annotation encoding="application/x-tex">+5{,}56</annotation></semantics></math>
+N/mm², unten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>16</mn><mo>,</mo><mn>67</mn></mrow><annotation encoding="application/x-tex">-16{,}67</annotation></semantics></math>
+N/mm². Die Überhöhung ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><mrow><msub><mi>P</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>2</mn></msup></mrow><mrow><mn>8</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi></mrow></mfrac><mo>=</mo><mi>−</mi><mfrac><mrow><mn>200</mn><mo>⋅</mo><msup><mn>10</mn><mn>2</mn></msup></mrow><mrow><mn>8</mn><mo>⋅</mo><mn>178</mn><mspace width="0.167em"></mspace><mn>200</mn></mrow></mfrac><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>01403</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext><mo>=</mo><mi>−</mi><mn>14</mn><mo>,</mo><mn>03</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w(L/2) = -\frac{P_0\,e_p\,L^2}{8\,EI} = -\frac{200\cdot 10^2}{8\cdot 178\,200} = -0{,}01403\ \text{m} = -14{,}03\ \text{mm} .
+</annotation></semantics></math></p>
+<p>Alle Werte sind etwas größer als in Beispiel 1, weil keine Kraft
+verloren geht.</p>
+<h2 data-number="5.4" id="schritt-3-der-kraftzuwachs-aus-der-last"><span
+class="header-section-number">5.4</span> Schritt 3: Der Kraftzuwachs aus
+der Last</h2>
+<p>Unter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+biegt sich der Träger nach unten, und der Beton wird in Höhe des
+Spannglieds länger. Die beiden Anker rücken auseinander und dehnen das
+Spannglied. Seine Kraft wächst um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\Delta P</annotation></semantics></math>.
+Wie groß
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\Delta P</annotation></semantics></math>
+ist, sagt dir das <strong>Kraftgrößenverfahren</strong> wie in Beispiel
+3, nur ist die Unbekannte jetzt die Kraft im Spannglied.</p>
+<p><strong>Ohne</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\Delta P</annotation></semantics></math>
+würden sich die Anker aus der Biegung unter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+um</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mn>0</mn></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mfrac><mrow><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>E</mi><mi>I</mi></mrow></mfrac><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mrow><msub><mi>e</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mi>g</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>3</mn></msup></mrow><mrow><mn>12</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>2</mn><mo>⋅</mo><mn>10</mn><mo>⋅</mo><msup><mn>10</mn><mn>3</mn></msup></mrow><mrow><mn>12</mn><mo>⋅</mo><mn>178</mn><mspace width="0.167em"></mspace><mn>200</mn></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>935</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext></mrow><annotation encoding="application/x-tex">
+\delta_0 = \int_0^L \frac{M(x)}{EI}\,e_p\,dx = \frac{e_p\,g\,L^3}{12\,EI} = \frac{0{,}2\cdot 10\cdot 10^3}{12\cdot 178\,200}
+= 0{,}935\ \text{mm}
+</annotation></semantics></math></p>
+<p>voneinander entfernen. Eine Kraft von 1 MN im Spannglied drückt den
+Beton zusammen und biegt ihn zurück, sie verkürzt den Abstand um</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mn>1</mn></msub><mo>=</mo><mfrac><mi>L</mi><mrow><mi>E</mi><mi>A</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><msubsup><mi>e</mi><mi>p</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><mi>L</mi></mrow><mrow><mi>E</mi><mi>I</mi></mrow></mfrac><mo>=</mo><mn>1</mn><mo>,</mo><mn>684</mn><mo>+</mo><mn>2</mn><mo>,</mo><mn>245</mn><mo>=</mo><mn>3</mn><mo>,</mo><mn>928</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm/MN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\delta_1 = \frac{L}{EA} + \frac{e_p^2\,L}{EI} = 1{,}684 + 2{,}245 = 3{,}928\ \text{mm/MN} .
+</annotation></semantics></math></p>
+<p>Das Spannglied selbst hat die Federsteifigkeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><msub><mi>A</mi><mi>p</mi></msub><mi>/</mi><mi>L</mi><mo>=</mo><mn>195</mn><mspace width="0.167em"></mspace><mn>000</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>001</mn><mi>/</mi><mn>10</mn><mo>=</mo><mn>19</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">c = E_p A_p/L = 195\,000\cdot 0{,}001/10 = 19{,}5</annotation></semantics></math>
+MN/m. Seine Verlängerung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi><mi>/</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">\Delta P/c</annotation></semantics></math>
+muss zum Abstand der Anker passen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi></mrow><mi>c</mi></mfrac><mo>=</mo><msub><mi>δ</mi><mn>0</mn></msub><mo>−</mo><msub><mi>δ</mi><mn>1</mn></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>P</mi><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><mi mathvariant="normal">Δ</mi><mi>P</mi><mo>=</mo><mfrac><mrow><mi>c</mi><mspace width="0.167em"></mspace><msub><mi>δ</mi><mn>0</mn></msub></mrow><mrow><mn>1</mn><mo>+</mo><mi>c</mi><mspace width="0.167em"></mspace><msub><mi>δ</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>19</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>935</mn></mrow><mrow><mn>1</mn><mo>+</mo><mn>19</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>003928</mn></mrow></mfrac><mo>=</mo><mn>16</mn><mo>,</mo><mn>94</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\Delta P}{c} = \delta_0 - \delta_1\,\Delta P \quad\Rightarrow\quad
+\Delta P = \frac{c\,\delta_0}{1 + c\,\delta_1} = \frac{19{,}5\cdot 0{,}935}{1 + 19{,}5\cdot 0{,}003928} = 16{,}94\ \text{kN} .
+</annotation></semantics></math></p>
+<p>Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_p = 10</annotation></semantics></math>
+cm² ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><mn>16</mn><mo>,</mo><mn>94</mn></mrow><annotation encoding="application/x-tex">\Delta\sigma_p = 16{,}94</annotation></semantics></math>
+N/mm². d2beam schreibt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\Delta P</annotation></semantics></math>
+für jeden Lastfall ins Protokoll.</p>
+<h2 data-number="5.5" id="schritt-4-kombination-1-und-vergleich"><span
+class="header-section-number">5.5</span> Schritt 4: Kombination 1 und
+Vergleich</h2>
+<figure>
+<img src="tutorial_vorspannung/bilder/app/b4_ausdruck_spannglied_k1.png"
+alt="Ausdruck, Kombination 1: σ_p ist über die ganze Länge gleich" />
+<figcaption aria-hidden="true">Ausdruck, Kombination 1: σ_p ist über die
+ganze Länge gleich</figcaption>
+</figure>
+<figure>
+<img src="tutorial_vorspannung/bilder/app/b4_grafik_sp_k1.png"
+alt="Spannglieder σ_p in Kombination 1: ein Rechteck, der Zuwachs ist überall gleich" />
+<figcaption aria-hidden="true">Spannglieder σ_p in Kombination 1: ein
+Rechteck, der Zuwachs ist überall gleich</figcaption>
+</figure>
+<p>Im Beton wirkt jetzt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1016</mn><mo>,</mo><mn>94</mn></mrow><annotation encoding="application/x-tex">P = 1016{,}94</annotation></semantics></math>
+kN. In Feldmitte ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>125</mn></mrow><annotation encoding="application/x-tex">M = 125</annotation></semantics></math>
+kNm und damit unten</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>c</mi></msub><mo>=</mo><mi>−</mi><mfrac><mrow><mn>1</mn><mo>,</mo><mn>01694</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>18</mn></mrow></mfrac><mo>−</mo><mfrac><mrow><mn>1</mn><mo>,</mo><mn>01694</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>125</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>0054</mn></mrow></mfrac><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo>=</mo><mi>−</mi><mn>10</mn><mo>,</mo><mn>00</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">N/mm</mtext><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sigma_c = -\frac{1{,}01694}{0{,}18} - \frac{1{,}01694\cdot 0{,}2 - 0{,}125}{0{,}0054}\cdot 0{,}3 = -10{,}00\ \text{N/mm}^2 .
+</annotation></semantics></math></p>
+<figure>
+<img src="tutorial_vorspannung/bilder/app/b4_ausdruck_spannungen_k1.png"
+style="width:60.0%"
+alt="Ausdruck, Kombination 1: Spannungen in Element 1.1 und 1.2" />
+<figcaption aria-hidden="true">Ausdruck, Kombination 1: Spannungen in
+Element 1.1 und 1.2</figcaption>
+</figure>
+<p>Der Vergleich mit Beispiel 1:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Kombination 1</th>
+<th style="text-align: right;">mit Verbund</th>
+<th style="text-align: right;">ohne Verbund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_p</annotation></semantics></math>
+nur aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>,
+Feldmitte [N/mm²]</td>
+<td style="text-align: right;">26,40</td>
+<td style="text-align: right;">16,94</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_p</annotation></semantics></math>
+nur aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>,
+am Auflager [N/mm²]</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">16,94</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+in Feldmitte [N/mm²]</td>
+<td style="text-align: right;">952,21</td>
+<td style="text-align: right;">1016,94</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>c</mi></msub><annotation encoding="application/x-tex">\sigma_c</annotation></semantics></math>
+unten in Feldmitte [N/mm²]</td>
+<td style="text-align: right;">−9,43</td>
+<td style="text-align: right;">−10,00</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w(L/2)</annotation></semantics></math>
+[mm]</td>
+<td style="text-align: right;">−6,49</td>
+<td style="text-align: right;">−6,96</td>
+</tr>
+</tbody>
+</table>
+<p>Mit Verbund folgt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_p</annotation></semantics></math>
+dem Moment: viel in der Mitte, nichts am Auflager. Ohne Verbund verteilt
+sich die Dehnung auf die ganze Länge. Es bleibt ungefähr der Mittelwert
+der Parabel,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>2</mn><mn>3</mn></mfrac></mstyle><mo>⋅</mo><mn>26</mn><mo>,</mo><mn>40</mn><mo>=</mo><mn>17</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\tfrac23\cdot 26{,}40 = 17{,}6</annotation></semantics></math>
+N/mm².</p>
+<p>Eine kleine Näherung steckt darin: Der Träger hebt sich beim Spannen
+meist schon von der Schalung ab. Dann wirkt das Eigengewicht bereits
+beim Spannen und gibt keinen Zuwachs mehr. d2beam weist im Protokoll
+darauf hin. In der nächsten Variante gibst du die Reihenfolge genau
+vor.</p>
+<h2 data-number="5.6" id="schritt-5-variante-mit-gerissenem-beton"><span
+class="header-section-number">5.6</span> Schritt 5: Variante mit
+gerissenem Beton</h2>
+<p>Jetzt kommt so viel Last, dass der Beton reißt. Die Beispieldatei
+dazu:</p>
+<p><a
+href="tutorial_vorspannung/beispiele/vorspannung_beispiel_4_gerissen.d2beam">vorspannung_beispiel_4_gerissen.d2beam</a></p>
+<p>Das Spannglied ist dasselbe. Neu sind:</p>
+<ul>
+<li>der Stabtyp <strong>Schichtenstab 3</strong> mit dem
+Schichtenquerschnitt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
+cm, geteilt in 20 Elemente. Mit dem Biegestab geht es hier nicht,</li>
+<li><strong>Betonstahl</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_s = 10</annotation></semantics></math>
+cm² bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>55</mn></mrow><annotation encoding="application/x-tex">\bar z = 55</annotation></semantics></math>
+cm. Er verteilt die Risse, denn das gleitende Spannglied kann das
+nicht,</li>
+<li>im Register Haupt <strong>Materialeigenschaften:
+nichtlinear</strong>. Der Beton trägt Druck mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>33</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 33\,000</annotation></semantics></math>
+MN/m², aber keinen Zug,</li>
+<li>die ständige Last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">g = 15</annotation></semantics></math>
+kN/m (Lastfall 2) und die Nutzlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">q = 20</annotation></semantics></math>
+kN/m (Lastfall 3).</li>
+</ul>
+<p><strong>Die Reihenfolge zählt.</strong> Nichtlinear rechnet d2beam
+nur Kombinationen, und jede kann dort weitermachen, wo eine frühere
+aufhört:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Lastfälle</th>
+<th style="text-align: left;">Ausgangszustand</th>
+<th style="text-align: left;">Was passiert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">K1</td>
+<td style="text-align: left;">Vorspannung +
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></td>
+<td style="text-align: left;">unbelastet</td>
+<td style="text-align: left;">Spannen, dann verankern</td>
+</tr>
+<tr>
+<td style="text-align: left;">K2</td>
+<td style="text-align: left;">nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></td>
+<td style="text-align: left;">Ende von K1</td>
+<td style="text-align: left;">Spannglied wird gedehnt</td>
+</tr>
+</tbody>
+</table>
+<p>In K1 ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\sigma_p = \sigma_{p0}</annotation></semantics></math>.
+Was dort schon wirkt, gibt keinen Zuwachs.</p>
+<p>Den Ausgangszustand stellst du im Register
+<strong>Kombinationen</strong> unter der Tabelle ein, mit dem Knopf vor
+K2:</p>
+<figure>
+<img
+src="tutorial_vorspannung/bilder/app/b4_gerissen_dialog_kombination.png"
+style="width:55.0%"
+alt="Dialog Kombination 2: Ausgangszustand „Ende von K1“" />
+<figcaption aria-hidden="true">Dialog Kombination 2: Ausgangszustand
+„Ende von K1“</figcaption>
+</figure>
+<p>In K2 trägst du nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+ein. Vorspannung und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+bleiben aus K1 stehen, du darfst sie nicht noch einmal ansetzen.</p>
+<p>Das Ergebnis:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+[N/mm²]</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w(L/2)</annotation></semantics></math>
+[mm]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">K1 (Spannen)</td>
+<td style="text-align: right;">1000,00</td>
+<td style="text-align: right;">−2,53</td>
+</tr>
+<tr>
+<td style="text-align: left;">K2</td>
+<td style="text-align: right;">1043,17</td>
+<td style="text-align: right;">14,79</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="tutorial_vorspannung/bilder/app/b4_gerissen_grafik_sp_k2.png"
+alt="Spannglieder σ_p in Kombination 2: auch im gerissenen Träger überall gleich" />
+<figcaption aria-hidden="true">Spannglieder σ_p in Kombination 2: auch
+im gerissenen Träger überall gleich</figcaption>
+</figure>
+<p>Aus dem Zuwachs kannst du ablesen, wie weit die Anker
+auseinandergerückt sind:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>43</mn><mo>,</mo><mn>17</mn><mi>/</mi><mn>195</mn><mspace width="0.167em"></mspace><mn>000</mn><mo>⋅</mo><mn>10</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext><mo>=</mo><mn>2</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">43{,}17/195\,000\cdot 10\ \text{m} = 2{,}2</annotation></semantics></math>
+mm. Zum Vergleich: Stellst du das Spannglied auf <strong>sofortiger
+Verbund</strong> um, wächst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+in Feldmitte von K1 nach K2 um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>86</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">86{,}4</annotation></semantics></math>
+N/mm², also doppelt so viel. Am Riss wird der Spannstahl mit Verbund
+stark gedehnt, ohne Verbund verteilt sich diese Dehnung wieder auf die
+ganze Länge.</p>
+<h2 data-number="5.7" id="was-du-daraus-lernst-3"><span
+class="header-section-number">5.7</span> Was du daraus lernst</h2>
+<ul>
+<li>Ohne Verbund ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+über die ganze Länge gleich. Der Zuwachs kommt aus der Verlängerung
+zwischen den Ankern.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
+gilt nach dem Verankern, einen Verlust aus der elastischen Verkürzung
+gibt es bei einem einzelnen Spannglied nicht.</li>
+<li>Der Spannstahl nimmt an der höchstbelasteten Stelle weniger
+zusätzliche Kraft auf als mit Verbund. Deshalb brauchst du dort
+Betonstahl.</li>
+<li>Im gerissenen Zustand darfst du Lastfälle nicht mehr überlagern.
+Dann zählt, was beim Spannen schon wirkt und was erst danach kommt.</li>
+</ul>
+<h2 data-number="5.8" id="typische-fehler-2"><span
+class="header-section-number">5.8</span> Typische Fehler</h2>
+<ul>
+<li><strong>Alle Lasten in einer Kombination (nichtlinear):</strong>
+Dann wirkt auch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+schon beim Spannen,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+bleibt bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1000</mn><annotation encoding="application/x-tex">1000</annotation></semantics></math>
+N/mm², und die Durchbiegung wird mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>,</mo><mn>68</mn></mrow><annotation encoding="application/x-tex">16{,}68</annotation></semantics></math>
+mm zu groß. d2beam schreibt einen Hinweis ins Protokoll.</li>
+<li><strong>Kein Betonstahl im Schichtenstab:</strong> Es öffnet sich
+womöglich nur ein einziger Riss, und das Ergebnis hängt von der
+Elementteilung ab. Auch dazu gibt es einen Hinweis.</li>
+<li><strong>Verschiedene Vorspannung auf den Stäben:</strong> Läuft das
+Spannglied durch mehrere Stäbe, muss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>v</mi></msub><annotation encoding="application/x-tex">\sigma_v</annotation></semantics></math>
+im Lastfall auf allen gleich sein. Sonst meldet d2beam einen
+Fehler.</li>
+</ul>
+<h1 data-number="6" id="wie-geht-es-weiter"><span
+class="header-section-number">6</span> Wie geht es weiter?</h1>
 <ul>
 <li><strong>Schichtenstab:</strong> Für den gerissenen Zustand,
 nichtlineares Material und die Theorie II. Ordnung nimmst du den Stabtyp
@@ -1256,6 +1671,9 @@ nichtlineares Material und die Theorie II. Ordnung nimmst du den Stabtyp
 Spannglied und Vorspannung gibst du genauso ein; der Spannstahl ist dann
 eine Lage im Querschnitt, und d2beam rechnet über die Dehnung jeder
 Schicht.</li>
+<li><strong>Theorie II. Ordnung ohne Verbund:</strong> Das Spannglied im
+Hüllrohr folgt der Biegelinie. Seine Druckkraft auf den Beton lässt den
+Stab deshalb nicht knicken, es zählt nur die äußere Normalkraft.</li>
 <li><strong>Betonstahl dazu:</strong> Ein Bewehrungssatz mit der Art
 Betonstahl, den du dem Stab im Dialog Stab-Eigenschaften zuordnest,
 zählt beim Biegestab ebenfalls zu den ideellen Querschnittswerten (dann

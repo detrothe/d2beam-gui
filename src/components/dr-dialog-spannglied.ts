@@ -110,7 +110,7 @@ export class drDialogSpannglied extends LitElement {
    // sofortiger Verbund: Übertragungslängen; ohne Verbund: Erklärung
    private verbund_eingabe(g: TSpannglied) {
       if (g.verbund === 'ohne') {
-         return html`<p class="hinweis">${msg('Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Vorerst nur linear nach Theorie I. Ordnung.')}</p>`;
+         return html`<p class="hinweis">${msg('Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.')}</p>`;
       }
       return html`<p>${msg('Übertragungslänge')} l<sub>pt</sub> ${msg('am Anfang')} ${this.zahl_feld('lpt_a')} m, ${msg('am Ende')} ${this.zahl_feld('lpt_e')} m</p>`;
    }

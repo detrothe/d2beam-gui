@@ -7080,10 +7080,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>starr e</source>
   <target>rígido e</target>
 </trans-unit>
-<trans-unit id="se679ccb400323fee">
-  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Vorerst nur linear nach Theorie I. Ordnung.</source>
-  <target>Sin adherencia: el tendón solo está anclado en el primer y el último punto y entre ellos va dentro de la vaina. σ_p0 es la tensión después del anclaje; debe ser igual en todas las barras del tendón. Otras cargas cambian la fuerza por igual en toda la longitud. El tendón no cuenta en la sección, el rozamiento se desprecia. Por ahora solo lineal con teoría de primer orden.</target>
-</trans-unit>
 <trans-unit id="s4da48c9842fb49b5">
   <source>Verbund</source>
   <target>Adherencia</target>
@@ -7159,6 +7155,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sff31229d84bd344b">
   <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
   <target>Tendón sin adherencia: con teoría de segundo orden solo en barras por capas, no en vigas</target>
+</trans-unit>
+<trans-unit id="s599d505127109baf">
+  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
+  <target>Sin adherencia: el tendón solo está anclado en el primer y el último punto y entre ellos va dentro de la vaina. σ_p0 es la tensión después del anclaje; debe ser igual en todas las barras del tendón. Otras cargas cambian la fuerza por igual en toda la longitud. El tendón no cuenta en la sección, el rozamiento se desprecia. Con propiedades no lineales del material y con teoría de segundo orden solo es posible en barras por capas.</target>
 </trans-unit>
 </body>
 </file>
