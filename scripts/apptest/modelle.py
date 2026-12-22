@@ -2223,7 +2223,7 @@ for _name, _ausgang in (("t61e_fna_kg", "keiner"), ("t61f_fna_kg_ausgangszustand
 #   c) Zweifeldträger 2 × 10 m, Biegestab mit Schub, Strang wie t60d; q nur im ersten Feld
 #   d) zwei Spannglieder (z̄ = 50 cm und 20 cm), nur SG1 vorgespannt; e) wie a über die Bedienung (Parabel)
 #   f) Zwilling zu a ohne Spannglied: Fachwerkstab (A = 10 cm², E = 195000) an starren Hebeln, LF 2 und LF 3
-#   g–k) Meldungen: Th. II. O., nichtlinear, ungleiche Vorspannung, Lücke, Dynamik
+#   g–k) Meldungen: Biegestab nach Th. II. O. und nichtlinear, ungleiche Vorspannung, Lücke, Dynamik
 def temperaturlast(m, st, lf, To, Tu):
     st["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall": lf, "isActive": True, "isSelected": False,
                         "multiSelected": False, "typ": 2, "To": To, "Tu": Tu})
@@ -2328,5 +2328,58 @@ for _n, _tw in (("t63i_ohne_verbund_nl_zweifeld", False), ("t63j_ohne_verbund_nl
         m.stab(a, d, qs="starr"); m.stab(c, e, qs="starr"); st = m.stab(d, e, qs="Zug"); st["stabTyp"] = 1
     m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.lager(c, (0, 1, 0)); m.d["apptest"] = {"schicht_formulierung": "gemischt"}
     m.save(_n + ".d2beam")
+
+# t64: Spannglied ohne Verbund nach Th. II. O. (Stufe P3c), nur Schichtenstäbe; Sollwerte linear geschlossen in pruefen.py,
+#   nichtlinear aus nachrechnung/t64_nachrechnung.py
+#   a) linear, Modell und Lasten wie t62b, keine Normalkraft: wie Th. I. O.
+#   b) linear, gerades Spannglied, q = 10 kN/m und N = −3000 kN, alles in einer Kombination (K2 ohne q: nur N)
+#   c) linear, schlanke Stütze R30/30, L = 20 m, P = 1000 kN mittig (N_cr = 549,6 kN), Vorverformung 20 mm und N = −1 kN
+#   d) nichtlinear wie t63b, keine Normalkraft: wie Th. I. O.
+#   e/f) nichtlinear, K1 = P + g mit Vorverformung 20 mm, K2 = q + N (−800 kN) ab K1; Weg bzw. gemischt
+#   g) nichtlinear, K2 = λ (q = 5 kN/m, N = −2000 kN) mit Wegsteuerung bis 150 mm, hinter dem Höchstwert (P-δ);
+#   h) wie c, nichtlinear (Art B)
+#   i/j) linear, Zweifeldträger 2 × 10 m, Lf 1 P, Lf 2 Senkung des Mittelauflagers 20 mm, ohne N: i) Th. II. O., j) Th. I. O.
+m = ohne(spann_modell("t64a", _PP, kombis=_K62, nlf=4)); m.d["THIIO_flag"] = "1"
+a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=10); m.schicht(st); vorspannung(m, st, 1, 1000.0); lasten62(m, st)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}; m.save("t64a_ohne_verbund_th2_ohne_N.d2beam")
+m = ohne(spann_modell("t64b", _PG, kombis=[["K1", "1", "1", "1"], ["K2", "1", "", "1"]], nlf=3)); m.d["THIIO_flag"] = "1"
+a = m.knoten(0, 0); b = m.knoten(5, 0); c = m.knoten(10, 0)
+for i, j in ((a, b), (b, c)):
+    st = m.stab(i, j, nTeil=5); m.schicht(st); vorspannung(m, st, 1, 1000.0); m.streckenlast(st, 2, 1, 10.0, 10.0)
+m.knotenlast(c, 3, -3000.0, 0.0, 0.0)
+m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.save("t64b_ohne_verbund_th2_druckstab.d2beam")
+for _n, _nl in (("t64c_ohne_verbund_th2_kein_knicken", False), ("t64h_ohne_verbund_nl_th2_kein_knicken", True)):
+    m = ohne(spann_modell(_n, [(0, 15, False, 0.5), (20, 15, False, 0.5)], L=20.0, kombis=[["K1", "1", "1"]], nlf=2))
+    m.d["THIIO_flag"] = "1"; m.d["matprop_flag"] = "1" if _nl else "0"
+    m.d["schichtquerschnitte"][0]["zeilen"][1]["z"] = 30
+    a = m.knoten(0, 0); b = m.knoten(10, 0); c = m.knoten(20, 0)
+    for i, j, wa, we in ((a, b, 0.0, 20.0), (b, c, 20.0, 0.0)):
+        st = m.stab(i, j, nTeil=5); m.schicht(st); vorspannung(m, st, 1, 1000.0); m.vorverformung(st, 2, wa, 5.0, we)
+    m.knotenlast(c, 2, -1.0, 0.0, 0.0)
+    m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.save(_n + ".d2beam")
+def t64(name, form="gemischt", nl=None, qN=(20.0, -800.0), w0=True, abl=False):
+    m = ohne(spann_modell(name, _PG, kombis=[["K1", "1", "1", ""], ["K2", "", "", "1"]], nlf=3))
+    m.d["matprop_flag"] = "1"; m.d["THIIO_flag"] = "1"; m.d["schichtquerschnitte"][0]["offset"] = 30     # N in halber Höhe
+    m.d["kombination_nl"] = nl or [knl(), knl(ausgang=1)]
+    a = m.knoten(0, 0); b = m.knoten(5, 0); c = m.knoten(10, 0)
+    for i, j, wa, we in ((a, b, 0.0, 20.0), (b, c, 20.0, 0.0)):
+        st = m.stab(i, j, nTeil=10); m.schicht(st)
+        st["bewehrung"] = [{"satz": "unten", "xa": 0, "xe": -1, "vom_ende": False, "verankert_a": False, "verankert_e": False}]
+        vorspannung(m, st, 1, 1000.0); m.streckenlast(st, 2, 1, 15.0, 15.0); m.streckenlast(st, 3, 1, qN[0], qN[0])
+        if w0: m.vorverformung(st, 2, wa, 5.0, we)
+    if qN[1]: m.knotenlast(c, 3, qN[1], 0.0, 0.0)
+    m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.d["apptest"] = {"schicht_formulierung": form}
+    if abl: m.d["apptest"]["spann_ableitung"] = True
+    m.save(name + ".d2beam")
+t64("t64d_ohne_verbund_nl_th2_ohne_N", qN=(20.0, 0.0), w0=False)
+t64("t64e_ohne_verbund_nl_th2_weg", form="weg", abl=True)
+t64("t64f_ohne_verbund_nl_th2_gemischt", abl=True)
+t64("t64g_ohne_verbund_nl_th2_traglast", nl=[knl(), knl(ausgang=1, aufbringen="weg", n=30, kk="2", r=1, uz=150.0)], qN=(5.0, -2000.0), w0=False)
+for _n, _th in (("t64i_ohne_verbund_th2_senkung", "1"), ("t64j_ohne_verbund_th1_senkung", "0")):
+    m = ohne(spann_modell(_n, [(0, 50, False, 0.5), (20, 50, False, 0.5)], L=20.0, kombis=[["K1", "1", "1"]], nlf=2)); m.d["THIIO_flag"] = _th
+    a = m.knoten(0, 0); b = m.knoten(10, 0); c = m.knoten(20, 0)
+    for i, j in ((a, b), (b, c)):
+        st = m.stab(i, j, nTeil=5); m.schicht(st); vorspannung(m, st, 1, 1000.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.lager(c, (0, 1, 0)); m.knotenverformung(b, 2, uz="20"); m.save(_n + ".d2beam")
 
 print("Modelle geschrieben")

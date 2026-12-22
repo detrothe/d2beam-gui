@@ -105,7 +105,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     private eps_ip: number[] = []
     private n_koef_best: number[] = []
     private eps_ip_best: number[] = []
-    // Spannglieder ohne Verbund, nichtlinear: Zuwachs Δσ_p / E_p je Kombination und Lage („komb“ im Namen: gehört zu den
+    // Spannglieder ohne Verbund, nichtlinear oder Th. II. O.: Zuwachs Δσ_p / E_p je Kombination und Lage („komb“ im Namen: gehört zu den
     // Ergebnissen je Kombination und wird mit den Laststufen gespeichert)
     vd_zuwachs_komb: number[][] = []
     N_ip: number[] = []                               // Normalkraft in den Integrationspunkten [kN] (Ausgabe, Test)
@@ -212,9 +212,9 @@ export class CSchichtStab extends CTimoshenko_beam {
             const f = this.lastfaktor(lf, l.lf)
             if (f !== 0) zw = this.zwang_addieren(zw, l.art, l.sigmaV, l.delta_s, l.spannglied, f, l.ist_zuwachs)
         }
-        // Spannglieder ohne Verbund, nichtlinear: Zuwachs aus der laufenden Rechnung (spann_ohne_verbund.ts)
+        // Spannglieder ohne Verbund, nichtlinear oder Th. II. O.: Zuwachs aus der laufenden Rechnung (spann_ohne_verbund.ts)
         const zuwachs = this.vd_zuwachs_komb[lf]
-        if (this.nl && zuwachs) {
+        if ((this.nl || THIIO_flag !== 0) && zuwachs) {
             const vd = zw.vd ? zw.vd.slice() : new Array(this.sd.lagen.length).fill(0.0)
             for (let j = 0; j < vd.length; j++) vd[j] += zuwachs[j]
             zw = { ...zw, vd, vd_zuwachs: zuwachs }
@@ -222,7 +222,7 @@ export class CSchichtStab extends CTimoshenko_beam {
         return zw
     }
 
-    // Spannglied ohne Verbund, nichtlinear: Zuwachs Δσ_p / E_p in der Kombination lf (Index ab 0) setzen
+    // Spannglied ohne Verbund, nichtlinear oder Th. II. O.: Zuwachs Δσ_p / E_p in der Kombination lf (Index ab 0) setzen
     spann_zuwachs_setzen(name: string, lf: number, eps: number) {
         this.sd.lagen.forEach((la, j) => {
             if (la.spann === name) this.vd_zuwachs_komb[lf][j] = eps
@@ -267,8 +267,31 @@ export class CSchichtStab extends CTimoshenko_beam {
         return h
     }
 
+    // Art B: geometrischer Anteil der Verlängerung ∫ (w0' w' + ½ w'²) dx zu den Systemverschiebungen u und seine Ableitung
+    // ∫ (w' + w0') b_w dx auf den Elementfreiheitsgraden, integriert wie in nl_weg bzw. nl_gemischt; sonst null
+    verlaengerung_geometrisch(u: number[]): { delta: number; h: number[] } | null {
+        if (!this.isActive || !this.karman()) return null
+        const uel = new Array(this.neqeG).fill(0.0)
+        for (let j = 0; j < this.neqeG; j++) {
+            if (this.lm[j] >= 0) uel[j] = u[this.lm[j]]
+        }
+        const d = this.lokal(uel)
+        const ip = schicht_optionen.formulierung === 'gemischt' ? GAUSS_LAST : integrationspunkte(this.sd.int_art, this.sd.n_int)
+        const r = new Array(this.nfg).fill(0.0)
+        let delta = 0.0
+        for (let g = 0; g < ip.xi.length; g++) {
+            const w = ip.w[g] * this.sl
+            const { bw, wp, w0p } = this.w_strich(ip.xi[g], d)
+            delta += w * (w0p + 0.5 * wp) * wp
+            for (let a = 0; a < this.nfg; a++) r[a] += w * (wp + w0p) * bw[a]
+        }
+        const h = new Array(this.neqeG).fill(0.0)
+        this.vektor_auf_element(r, h)
+        return { delta, h }
+    }
+
     // Anteile der Verlängerung, die nicht in u stecken: vorgegebene Knotenverformungen und Wärmedehnung des Spannglieds
-    // (nichtlineare Rechnung, Kombination lf ab 0)
+    // (nichtlineare Rechnung und Th. II. O., Kombination lf ab 0)
     verlaengerung_ohne_u(name: string, lf: number): number {
         const la = this.sd.lagen.find((l) => l.spann === name)
         if (!la) return 0.0
@@ -490,15 +513,15 @@ export class CSchichtStab extends CTimoshenko_beam {
     }
 
     //---------------------------------------------------------------------------------------------
-    // nichtlineares Material: lokale Freiheitsgrade (6 Enden über transU, dann innen) aus this.u
-    private lokal(): number[] {
+    // lokale Freiheitsgrade (6 Enden über transU, dann innen) aus den Elementfreiheitsgraden (this.u)
+    private lokal(uel: number[] = this.u): number[] {
         const d = new Array(this.nfg).fill(0.0)
         for (let i = 0; i < 6; i++) {
             let s = 0.0
-            for (let j = 0; j < this.io; j++) s += this.transU[i][j] * this.u[j]
+            for (let j = 0; j < this.io; j++) s += this.transU[i][j] * uel[j]
             d[i] = s
         }
-        for (let i = 0; i < this.nfg - 6; i++) d[6 + i] = this.u[this.io + i]
+        for (let i = 0; i < this.nfg - 6; i++) d[6 + i] = uel[this.io + i]
         return d
     }
 
@@ -779,7 +802,11 @@ export class CSchichtStab extends CTimoshenko_beam {
     // Spannungen (mechanische Dehnung); ihr Lastvektor in der rechten Seite wird hier wieder addiert, damit
     // R − R_innen stimmt und die Stabendkräfte (dort kommt er mit umgekehrtem Vorzeichen dazu) richtig sind
     protected kraft_aus_verformung(iLastf: number, nur_steifigkeit: boolean) {
-        if (!this.nl || nur_steifigkeit) { super.kraft_aus_verformung(iLastf, nur_steifigkeit); return }
+        if (!this.nl || nur_steifigkeit) {
+            super.kraft_aus_verformung(iLastf, nur_steifigkeit)
+            if (!nur_steifigkeit && THIIO_flag !== 0) this.spann_zuwachs_kraft(iLastf - 1)
+            return
+        }
         this.nl_auswerten(this.lokal(), iLastf - 1)
         this.vektor_auf_element(this.Fint, this.F)
         for (let ie = 0; ie < neloads; ie++) {
@@ -792,6 +819,20 @@ export class CSchichtStab extends CTimoshenko_beam {
             let s = 0.0
             for (let j = 0; j < this.neqeG; j++) s += f.b[j] * this.u[j]
             for (let j = 0; j < this.neqeG; j++) this.F[j] += f.cT * s * f.b[j]
+        }
+    }
+
+    // lineares Material nach Th. II. O.: Kräfte aus dem Zuwachs ΔP der Spannglieder ohne Verbund (Kombination lf ab 0),
+    // Vorzeichen wie bei den Elementlasten: ΔP mal Ableitung der Verlängerung
+    private spann_zuwachs_kraft(lf: number) {
+        const zuwachs = this.vd_zuwachs_komb[lf]
+        if (!zuwachs) return
+        for (let l = 0; l < this.sd.lagen.length; l++) {
+            const la = this.sd.lagen[l]
+            if (!la.spann || zuwachs[l] === 0.0) continue
+            const dP = zuwachs[l] * la.Es * 1000.0 * la.As / 1.0e4                   // [kN]
+            const h = this.verlaengerungsvektor(la.spann)
+            for (let j = 0; j < this.neqeG; j++) this.F[j] += dP * h[j]
         }
     }
 

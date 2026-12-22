@@ -7107,10 +7107,6 @@ The file is saved in the default download folder</target>
   <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
   <target>Unbonded tendon: construction stages and creep will follow in a later stage</target>
 </trans-unit>
-<trans-unit id="s51636d1ddd2395c4">
-  <source>Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung</source>
-  <target>Unbonded tendon: for now only with first-order theory</target>
-</trans-unit>
 <trans-unit id="s22216d34686bd14a">
   <source>Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik</source>
   <target>Unbonded tendon: for now only static, not in dynamics</target>
@@ -7158,6 +7154,10 @@ The file is saved in the default download folder</target>
 <trans-unit id="s3e66b2ada04ed8d0">
   <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
   <target>Note: all loads of this combination already act during stressing and give no increase Δσ_p in the unbonded tendon. Loads that are added only after anchoring belong in a separate combination with this one as initial state.</target>
+</trans-unit>
+<trans-unit id="sff31229d84bd344b">
+  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
+  <target>Unbonded tendon: with second-order theory only in layered members, not in beam members</target>
 </trans-unit>
 </body>
 </file>

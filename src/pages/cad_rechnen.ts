@@ -164,7 +164,7 @@ export function cad_rechnen() {
                     write(msg(str`Hinweis: Spannglied ${name} ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.`))
                 }
             }
-            if (THIIO_flag === 1) fehler(msg('Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung'))
+            if (THIIO_flag === 1 && ohne_verbund.biegestab) fehler(msg('Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben'))
             if (elStadyn && elStadyn.value !== '0') fehler(msg('Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik'))
         }
         if (hat_schicht) {

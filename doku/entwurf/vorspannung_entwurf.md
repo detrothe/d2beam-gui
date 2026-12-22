@@ -290,7 +290,17 @@ Rang-1-Kopplung in der Matrix das Kraftgrößenverfahren mit ΔP als Unbekannter
 - Hinweis bei Schichtenstäben ohne Betonstahl (Risse verteilen sich nicht).
 - Tests t63a–j (unabhängige Nachrechnung in `pruefen.py`), t62h geändert.
 
-Offen: P3c (Th. II. O.).
+**Umsetzung P3c (V3.9.19, 22. Dezember 2026), Schichtenstab nach Th. II. O.** Damit ist P3 fertig:
+
+- Entschieden (Nutzer): bei linearem Material geben alle Lasten außer der Vorspannung ein Δσ_p (wie P3a), nichtlinear gilt
+  die Kette aus P3b; Biegestab mit Spannglied nach Th. II. O. bleibt abgewiesen.
+- Linear (Art A, eigener Rechenweg in `rechnen.ts`, jede Kombination für sich): Δ_p = hᵀ u, Matrixanteil c h hᵀ, fester Anteil
+  auf der rechten Seite (`ohne_verbund_lastvektor`), Δ_ref aus der Vorspannung allein nach Th. I. O.
+  (`ohne_verbund_linear_beginn`), ΔP h in den Stabkräften (`spann_zuwachs_kraft` im Schichtenstab).
+- Nichtlinear (Art B): Δ_p + ∫ (w0' w' + ½ w'²) dx und h(u) aus `verlaengerung_geometrisch`, integriert wie das Element.
+- `eigenwertberechnung` mit der Steifigkeit der Spannglieder; vor der Schiefstellung wird der Abschnitt des letzten Glieds
+  gesetzt.
+- Tests t64a–j, `nachrechnung/t64_nachrechnung.py`; t62g geändert.
 
 # Spannstahl nichtlinear
 
@@ -388,7 +398,8 @@ darum in P1.
 2. **P2 – nachträglicher Verbund (zurückgestellt, 22. Dezember 2026):** Spannkombination, $\varepsilon_{ref}$ je Integrationspunkt, linear mit eigener
    Matrix im Lastfall P (oder Hinweis), Reibung, Schnittgrößen des Betonquerschnitts, $M_{p,dir}/M_{p,ind}$,
    Ersatzlasten.
-3. **P3 – ohne Verbund:** P3a linear Th. I. O. erledigt (V3.9.17), P3b nichtlinear erledigt (V3.9.18), P3c Th. II. O. im Hüllrohr.
+3. **P3 – ohne Verbund:** P3a linear Th. I. O. erledigt (V3.9.17), P3b nichtlinear erledigt (V3.9.18), P3c Th. II. O. im Hüllrohr
+   erledigt (V3.9.19).
 4. **P4 – zeitabhängig:** Relaxation, mit Kriechen und Schwinden beim Schichtenstab.
 
 ## Umsetzung P1 (V3.7.35, 18. Dezember 2026)

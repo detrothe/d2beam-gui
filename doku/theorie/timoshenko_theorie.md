@@ -3656,8 +3656,8 @@ welchen Polynomgrad Dehnung und Krümmung im Element haben (Abschnitt 20.4). Kur
 - Theorie II. Ordnung, Knickeigenwerte, Dynamik, Zeitverlauf, Temperatur, Einzellasten, Gelenke, Federgelenke,
   starre Enden, Bettung und Schubbettung gibt es wie beim Timoshenko-Stab.
 - Vorspannung mit sofortigem Verbund (Spannglieder) und Spannschloss gibt es, siehe Abschnitt „Vorspannung mit
-  sofortigem Verbund und Spannschloss“ unten, dazu nach Th. I. O. Spannglieder ohne Verbund, auch mit
-  nichtlinearem Material (Abschnitte „Spannglied ohne Verbund“).
+  sofortigem Verbund und Spannschloss“ unten, dazu Spannglieder ohne Verbund, auch mit
+  nichtlinearem Material und nach Th. II. O. (Abschnitte „Spannglied ohne Verbund“).
 - Noch nicht möglich sind Vorspannung mit nachträglichem Verbund, Bauphasen sowie Kriechen und Schwinden.
 
 ## Querschnitt aus Schichten
@@ -4550,8 +4550,8 @@ seinen Anteil. Der Unterschied ist klein gegen $\sigma_{p0}$.
 
 **Voraussetzungen und Grenzen.** Das Spannglied muss zwischen den Ankern lückenlos in Biege- oder Schichtenstäben liegen,
 und $\sigma_{p0}$ muss in einem Lastfall auf allen diesen Stäben gleich sein, sonst meldet d2beam einen Fehler. Eine
-Übertragungslänge gibt es nicht. Reibung ist vernachlässigt. Es geht vorerst nur nach Theorie I. Ordnung, ohne
-Bauphasen, Kriechen und Dynamik, beim Schichtenstab auch mit nichtlinearem Material (nächster Abschnitt). Externe Spannglieder, die zwischen Umlenkstellen frei liegen, gibst du als
+Übertragungslänge gibt es nicht. Reibung ist vernachlässigt. Bauphasen, Kriechen und Dynamik gehen vorerst nicht. Beim
+Schichtenstab geht es auch mit nichtlinearem Material und nach Theorie II. Ordnung (nächste Abschnitte). Externe Spannglieder, die zwischen Umlenkstellen frei liegen, gibst du als
 Fachwerkstäbe mit Vorspannung ein.
 
 ## Spannglied ohne Verbund bei nichtlinearem Material
@@ -4617,6 +4617,68 @@ Vorspannung und $g = 15$ kN/m, K2 bringt $q = 20$ kN/m ab dem Ende von K1.
 Der Zuwachs von $43{,}2$ N/mm² ist überall im Spannglied gleich. Eine unabhängige Rechnung, die den Querschnitt an vielen
 Stellen löst und die Dehnung in Höhe des Spannglieds über die Länge integriert, liefert dieselben Werte (Test t63b).
 
+## Spannglied ohne Verbund nach Theorie II. Ordnung
+
+Auch nach Theorie II. Ordnung geht das Spannglied ohne Verbund nur in **Schichtenstäben**, mit linearem und mit
+nichtlinearem Material.
+
+**Die Vorspannung lässt den Stab nicht knicken.** Das Spannglied liegt im Hüllrohr und folgt der Biegelinie. Biegt sich der
+Stab aus, drückt das gekrümmte Spannglied gegen die Wand des Hüllrohrs. Diese Umlenkkräfte heben die abtreibende Wirkung
+der Druckkraft im Beton gerade auf. In das Gleichgewicht am verformten Stab geht deshalb nur die Normalkraft $N$ des
+Gesamtquerschnitts ein, und die Spannkraft $P$ steckt darin als innere Kraft. Ohne äußere Längskraft
+ist $N = 0$, wenn die Lager den Stab längs nicht behindern. Bei einem
+externen Spannglied, das frei neben dem Stab verläuft, ist das anders, es wirkt wie eine äußere Druckkraft.
+
+**Lineares Material.** Die Dehnung der Systemlinie ist $\varepsilon_0 = u'$ wie nach Theorie I. Ordnung, also bleibt
+$\Delta_p = \mathbf{h}^T\,\mathbf{U}$. d2beam rechnet jede Kombination für sich mit
+
+$$
+P = P_0 + \frac{E_p A_p}{L_p}\,\big(\mathbf{h}^T\,\mathbf{U} - \Delta_{ref}\big) .
+$$
+
+$\Delta_{ref}$ ist die Verlängerung aus der Vorspannung allein, nach Theorie I. Ordnung gerechnet. So geben alle Lasten der
+Kombination außer der Vorspannung einen Zuwachs, genau wie in der linearen Rechnung nach Theorie I. Ordnung. Ohne
+Normalkraft liefern beide Theorien dasselbe. Die Näherung beim Eigengewicht gilt auch hier.
+
+**Nichtlineares Material.** Hier rechnet der Schichtenstab mit der Dehnung nach von Kármán,
+$\varepsilon_0 = u' + w_0'\,w' + \tfrac12\,w'^2$ mit der Vorverformung $w_0$. Das Spannglied bekommt dieselbe Dehnung:
+
+$$
+\Delta_p = \mathbf{h}^T\,\mathbf{U} + \int_0^{L_p} \Big(w_0'\,w' + \tfrac12\,w'^2\Big)\,dx .
+$$
+
+Die Ableitung von $\Delta_p$ nach den Verschiebungen hängt jetzt vom Zustand ab. Sie tritt in der Tangente
+$\mathbf{K}_p$ an die Stelle von $\mathbf{h}$:
+
+$$
+\mathbf{h}_T = \mathbf{h} + \int_0^{L_p} \big(w' + w_0'\big)\,\mathbf{b}_w\,dx .
+$$
+
+Der Anteil $P \int \mathbf{b}_w \mathbf{b}_w^T\,dx$ aus der zweiten Ableitung steckt schon in der Tangente der Stäbe, weil dort
+mit der Normalkraft des Gesamtquerschnitts gerechnet wird. Für das Spannen und Verankern gilt dieselbe Reihenfolge der
+Kombinationen wie im vorigen Abschnitt.
+
+**Knickeigenwerte.** Knickt der Stab aus, verlängert sich ein ausmittiges Spannglied und hält mit $\mathbf{K}_p$ dagegen. Diese
+Steifigkeit steht in der Steifigkeitsmatrix der Eigenwertberechnung. In der Spannkombination fehlt sie, denn dort ist das
+Spannglied noch nicht verankert. Bei linearem Material rechnet d2beam sie immer mit.
+
+**Beispiel 1, linear.** Einfeldträger $30/60$ cm, $L = 10$ m, $E = 33\,000$ N/mm², gerades Spannglied
+$A_p = 10$ cm² mit $e = 20$ cm und $\sigma_{p0} = 1000$ N/mm², äußere Druckkraft $N = 3000$ kN. Die geschlossene Lösung des
+Druckstabs mit Endmomenten $-P\,e$ liefert dieselben Werte (Test t64b).
+
+| | $\Delta\sigma_p$ [N/mm²] | $w(L/2)$ [mm] |
+|:--------------------------|--------:|--------:|
+| $P$, $N$ und $q = 10$ kN/m | −77,4 | −6,87 |
+| $P$ und $N$ | −97,7 | −15,34 |
+
+Der Zuwachs ist negativ, weil die Druckkraft $N$ den Stab und damit das Spannglied verkürzt. Der Verzweigungslastfaktor
+ist $\alpha_{cr} = 6{,}06$, ohne die Steifigkeit des Spannglieds wären es $5{,}86$.
+
+**Beispiel 2, nichtlinear.** Der gerissene Träger aus dem vorigen Abschnitt, jetzt mit einer Vorverformung von 20 mm in
+Feldmitte und zusätzlich $N = 800$ kN Druck in K2, die in halber Höhe angreift. In K2 sind $\sigma_p = 1014{,}0$ N/mm² und
+$w(L/2) = 13{,}72$ mm. Eine unabhängige Rechnung, die Querschnitt und Gleichgewicht am verformten Stab an vielen Stellen
+löst, liefert dieselben Werte (Tests t64e und t64f), auch hinter dem Höchstwert der Last (Test t64g).
+
 ## Bettung, Kriechen und Grenzen
 
 **Bettung und Schubbettung.** Die Matrix der elastischen Bettung und der Schubbettung (Kapitel 10) läuft beim
@@ -4630,7 +4692,7 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 
 **Was es noch nicht gibt.**
 
-- Vorspannung mit nachträglichem Verbund, Spannglieder ohne Verbund nach Th. II. O.,
+- Vorspannung mit nachträglichem Verbund,
 - Bauphasen sowie Kriechen und Schwinden,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.

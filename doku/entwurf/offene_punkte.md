@@ -14,7 +14,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.9.18, 22.12.2026): 1626/1626 Prüfungen bestanden, 295 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.9.19, 22.12.2026): 1657/1657 Prüfungen bestanden, 305 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -23,15 +23,15 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 22.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.18 (federgelenke, mit Tutorial
+- **Hochladen ausstehend (Stand 22.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.19 (federgelenke, mit Tutorial
   Vorspannung, neuem Handbuch, K − K_G in der Dynamik, gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
   V3.9.16.
 - **Vorschläge für den nächsten Schritt:**
   1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main.
-  2. Vorspannung Stufe P3c: Spannglied ohne Verbund nach Th. II. O.
-     (`vorspannung_entwurf.md`). P2 (nachträglicher Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
+  2. Vorspannung: P3 (ohne Verbund) ist fertig, P2 (nachträglicher Verbund mit Reibung) ist zurückgestellt (Nutzer
+     22.12.2026). Möglich wäre die Prüfung der σ_p-Grenzen nach EC 2 oder ein Beispiel ohne Verbund im Tutorial.
   3. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
   4. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
   5. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
@@ -103,7 +103,9 @@ Entwurf: `schichtenstab_entwurf.md`.
   Tests t62a–k, Handbuch Kap. 20 „Spannglied ohne Verbund“, Kurzdoku deutsch.
   V3.9.18: Stufe P3b, Spannglied ohne Verbund beim Schichtenstab nichtlinear Th. I. O. (`spann_ohne_verbund.ts`,
   Spannkombination und Verankern in der Kette der Kombinationen), Tests t63a–j, Handbuch Kap. 20, Kurzdoku deutsch.
-  Offen bei der Vorspannung: P3c ohne Verbund Th. II. O., P2 nachträglicher Verbund
+  V3.9.19: Stufe P3c, Spannglied ohne Verbund beim Schichtenstab nach Th. II. O., linear und nichtlinear, Tests t64a–j,
+  Handbuch Kap. 20, Kurzdoku deutsch.
+  Offen bei der Vorspannung: P2 nachträglicher Verbund
   (Reibung, Keilschlupf; zurückgestellt), P4 zeitabhängige
   Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O., Prüfung der σ_p-Grenzen
   nach EC 2 5.10.2/5.10.3 und 7.2(5). Kurzdoku-Abschnitt „Vorspannung mit Spanngliedern“ erledigt (19.12.2026).

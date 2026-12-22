@@ -250,6 +250,26 @@ for (const f of files) {
         txt += 'STUFE' + tab + i + tab + S.stufe_lambda(k - 1, i).toFixed(6) + tab + st.s.toFixed(4) + tab + st.s0.toFixed(4) + nl;
       }
     }
+    // Spannglied ohne Verbund, Art B: Ableitung der Verlängerung gegen den Differenzenquotienten (Modell-Feld
+    // apptest.spann_ableitung), an einem erfundenen Zustand. ABLEITUNG größter Fehler, größter Wert
+    if (${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).spann_ableitung ?? false)}) {
+      const imp = async (teil) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(teil)));
+      const S = await imp('/src/pages/rechnen_system.ts');
+      const u = Array.from({ length: S.neq }, (_, i) => 0.01 * Math.sin(1.7 * i + 0.3));
+      let fehler = 0, groesster = 0;
+      for (const e of S.el) {
+        if (!e.isActive || !e.verlaengerung_geometrisch) continue;
+        const h = e.verlaengerung_geometrisch(u).h;
+        for (let j = 0; j < e.neqeG; j++) {
+          if (e.lm[j] < 0) continue;
+          const plus = u.slice(), minus = u.slice();
+          plus[e.lm[j]] += 1e-6; minus[e.lm[j]] -= 1e-6;
+          const dq = (e.verlaengerung_geometrisch(plus).delta - e.verlaengerung_geometrisch(minus).delta) / 2e-6;
+          fehler = Math.max(fehler, Math.abs(dq - h[j])); groesster = Math.max(groesster, Math.abs(h[j]));
+        }
+      }
+      txt += 'ABLEITUNG' + tab + fehler.toExponential(4) + tab + groesster.toExponential(4) + nl;
+    }
     // Hauptspannungen im Schichtenstab (Modell-Feld apptest.hs: [[Element, x, Anzahl Höhen], …], Lastfall 1)
     const hs = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).hs ?? [])};
     if (hs.length > 0) {

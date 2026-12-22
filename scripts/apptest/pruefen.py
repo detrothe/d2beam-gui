@@ -2931,7 +2931,7 @@ PRUEFUNGEN.append(('t62e_ohne_verbund_bedienung', 'ohne Verbund über die Bedien
 for _lf in (2, 3):
     PRUEFUNGEN.append(('t62f_ohne_verbund_fachwerkstab', f'Vergleich Fachwerkstab an starren Hebeln, LF {_lf}: N = ΔP von t62a [kN]', _a62[_lf], 0.006,
                        lambda z, l=_lf: abs(wert(z, 'Stabendkräfte', '4', 1, f'## Lastfall {l}'))))
-for _m, _t in (('t62g_ohne_verbund_th2', 'vorerst nur nach Theorie I. Ordnung'), ('t62h_ohne_verbund_nl', 'nur in Schichtenstäben, nicht in Biegestäben'),
+for _m, _t in (('t62g_ohne_verbund_th2', 'nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben'), ('t62h_ohne_verbund_nl', 'nur in Schichtenstäben, nicht in Biegestäben'),
                ('t62i_ohne_verbund_ungleich', 'muss auf allen Stäben des Spannglieds gleich sein'), ('t62j_ohne_verbund_luecke', 'lückenlos in Biege- oder Schichtenstäben'),
                ('t62k_ohne_verbund_dynamik', 'vorerst nur statisch')):
     PRUEFUNGEN.append((_m, f'Meldung „… {_t}“', 1.0, 0.0, lambda z, t=_t: 1.0 if any(t in r for r in z) else 0.0))
@@ -3049,6 +3049,75 @@ PRUEFUNGEN.append(('t63i_ohne_verbund_nl_zweifeld', 'Zweifeldträger gerissen: P
                    lambda z: float(sg_tab(z, '## Kombination 1', 5.0, 7) > 20)))
 PRUEFUNGEN.append(('t63i_ohne_verbund_nl_zweifeld', 'Zweifeldträger gerissen: Mittelauflager wie Zwilling, Differenz [kN]', 0.0, 0.011,
                    lambda z: wert(z, 'Lagerreaktionen', '2', 2, '## Kombination 1') - _zw63(lambda y: wert(y, 'Lagerreaktionen', '2', 2, '## Kombination 1'))))
+
+# t64: Spannglied ohne Verbund nach Th. II. O. (P3c)
+# a) ohne Normalkraft wie Th. I. O. (t62b), d) nichtlinear wie t63b
+for _k in (1, 2):
+    for _sp, _t in ((6, 'σ_p'), (5, 'Δσ_p')):
+        PRUEFUNGEN.append(('t64a_ohne_verbund_th2_ohne_N', f'Th. II. O. ohne N wie Th. I. O.: K{_k} {_t} − Wert von t62b [N/mm²]', 0.0, 0.006,
+                           lambda z, k=_k, sp=_sp: sg_tab(z, f'## Kombination {k}', 5.0, sp)
+                           - sg_tab(lies('t62b_ohne_verbund_parabel_schicht', ORDNER[0]), f'## Kombination {k}', 5.0, sp)))
+PRUEFUNGEN.append(('t64a_ohne_verbund_th2_ohne_N', 'Th. II. O.: Δσ_p ist nicht null (der Vergleich sagt etwas aus)', 1.0, 0.0,
+                   lambda z: float(sg_tab(z, '## Kombination 1', 5.0, 5) > 10)))
+_m = 't64d_ohne_verbund_nl_th2_ohne_N'
+PRUEFUNGEN.append((_m, 'nichtlinear Th. II. O. ohne N: σ_p wie Th. I. O. [N/mm²]', _e63['t63b_ohne_verbund_nl_gemischt'][0], 0.03, lambda z: sg_tab(z, '## Kombination 2', 5.0, 6)))
+PRUEFUNGEN.append((_m, 'nichtlinear Th. II. O. ohne N: w(L/2) wie Th. I. O. [mm]', _e63['t63b_ohne_verbund_nl_gemischt'][1], 0.03,
+                   lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Kombination 2')))
+# b) Druckstab linear, geschlossen: v = L/2 √(N/EI), Endverdrehung und w(L/2) aus q und den Endmomenten −P e;
+#    ΔP = c (Δ(P) − Δ_ref), Δ_ref aus P_0 allein nach Th. I. O.
+def _druckstab64(q, N=3000.0, P0=1000.0, e=0.2, L=10.0):
+    v = L / 2 * math.sqrt(N / _EIb62); t, sec = math.tan(v), 1 / math.cos(v)
+    phi_q = q * L ** 3 / (24 * _EIb62) * 3 * (t - v) / v ** 3
+    phi_1 = L / (2 * _EIb62) * t / v                                  # aus Endmomenten 1
+    # Δ = −(N + P) L/EA + 2 e (φ_q − P e φ_1), Δ_ref = −P_0 L/EA − P_0 e² L/EI
+    d0 = -(N + P0) * L / _EAb + 2 * e * (phi_q - P0 * e * phi_1) + P0 * L / _EAb + P0 * e * e * L / _EIb62
+    d1 = L / _EAb + 2 * e * e * phi_1
+    dP = _c62 * d0 / (1 + _c62 * d1)
+    w = 5 * q * L ** 4 / (384 * _EIb62) * 12 * (2 * sec - 2 - v * v) / (5 * v ** 4) - (P0 + dP) * e * L * L / (8 * _EIb62) * 2 * (sec - 1) / v ** 2
+    return dP, w * 1000
+_m = 't64b_ohne_verbund_th2_druckstab'
+for _k, _q in ((1, 10.0), (2, 0.0)):
+    PRUEFUNGEN.append((_m, f'Druckstab linear, geschlossene Lösung: K{_k} Δσ_p [N/mm²]', _druckstab64(_q)[0], 0.011, lambda z, k=_k: sg_tab(z, f'## Kombination {k}', 5.0, 5)))
+    PRUEFUNGEN.append((_m, f'Druckstab linear, geschlossene Lösung: K{_k} w(L/2) [mm]', _druckstab64(_q)[1], 0.011,
+                       lambda z, k=_k: wert(z, 'Knotenverformungen', '2', 2, f'## Kombination {k}')))
+# Knicklast mit Spannglied: 1 + c L/EA + c e² L/EI · tan v / v = 0, N_cr = 4 v² EI / L² (ohne Spannglied v = π/2)
+def _ncr64():
+    f = lambda v: 1 + _c62 * 10 / _EAb + _c62 * 0.04 * 10 / _EIb62 * math.tan(v) / v
+    a, b = math.pi / 2 + 1e-9, 3.0
+    for _ in range(100):
+        c = (a + b) / 2
+        if f(c) < 0: a = c
+        else: b = c
+    return 4 * a * a * _EIb62 / 100
+PRUEFUNGEN.append((_m, 'Druckstab linear: α_cr mit der Steifigkeit des Spannglieds', _ncr64() / 3000, 0.004, lambda z: alpha_cr_k(z, 2)))
+PRUEFUNGEN.append((_m, 'α_cr mit Spannglied größer als ohne', 1.0, 0.0, lambda z: float(alpha_cr_k(z, 2) > math.pi ** 2 * _EIb62 / 100 / 3000 + 0.02)))
+# c/h) P = 1000 kN > N_cr = 549,6 kN im Hüllrohr: die Vorverformung wächst nur unter N = 1 kN (Parabel w0:
+#      w = w0m · 8/π² ... aus w'' + k² (w + w0) = 0, k² L²/4 = v²: w(L/2) = w0m (2 (sec v − 1)/v² − 1))
+_ei64 = 33000e3 * 0.3 ** 4 / 12
+_v64 = 10 * math.sqrt(1 / _ei64)
+for _m in ('t64c_ohne_verbund_th2_kein_knicken', 't64h_ohne_verbund_nl_th2_kein_knicken'):
+    PRUEFUNGEN.append((_m, 'P > N_cr im Hüllrohr knickt nicht: w(L/2) nur aus N = 1 kN [mm]', 20 * (2 * (1 / math.cos(_v64) - 1) / _v64 ** 2 - 1), 0.0051,
+                       lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Kombination 1')))
+    PRUEFUNGEN.append((_m, 'P > N_cr im Hüllrohr: α_cr = N_cr / 1 kN', math.pi ** 2 * _ei64 / 400, 0.05, lambda z: alpha_cr_k(z, 1)))
+# e/f) nichtlinear mit N und Vorverformung, g) hinter dem Höchstwert: nachrechnung/t64_nachrechnung.py
+for _m in ('t64e_ohne_verbund_nl_th2_weg', 't64f_ohne_verbund_nl_th2_gemischt'):
+    for _t, _soll, _tol, _f in (('K1 w(L/2) [mm]', -2.5335, 0.01, lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Kombination 1')),
+                                ('K2 σ_p [N/mm²]', 1013.9920, 0.05, lambda z: sg_tab(z, '## Kombination 2', 5.0, 6)),
+                                ('K2 w(L/2) [mm]', 13.7185, 0.03, lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Kombination 2'))):
+        PRUEFUNGEN.append((_m, 'nichtlinear Th. II. O.: ' + _t, _soll, _tol, _f))
+    PRUEFUNGEN.append((_m, 'Ableitung der Verlängerung gegen Differenzenquotient, größter Fehler', 0.0, 1e-8,
+                       lambda z: [float(r.split('\t')[1]) for r in z if r.startswith('ABLEITUNG')][0]))
+_m = 't64g_ohne_verbund_nl_th2_traglast'
+PRUEFUNGEN.append((_m, 'Th. II. O. hinter dem Höchstwert, w = 150 mm: λ', 6.60580, 0.01, _weg63))
+PRUEFUNGEN.append((_m, 'Th. II. O. hinter dem Höchstwert, w = 150 mm: σ_p [N/mm²]', 956.6776, 0.5, lambda z: sg_tab(z, '## Kombination 2', 5.0, 6)))
+PRUEFUNGEN.append((_m, 'Th. II. O. hinter dem Höchstwert: α_cr < 1', 1.0, 0.0, lambda z: float(alpha_cr_k(z, 2) < 1)))
+# i/j) Stützensenkung: Th. II. O. ohne N wie Th. I. O.; geschlossen: Δσ_p > 0 aus der Durchbiegung nach unten
+for _t, _tol, _f in (('σ_p [N/mm²]', 0.006, lambda z: sg_tab(z, '## Kombination 1', 5.0, 6)),
+                     ('Lagerkraft in der Mitte [kN]', 0.006, lambda z: wert(z, 'Lagerreaktionen', '2', 2, '## Kombination 1'))):
+    PRUEFUNGEN.append(('t64i_ohne_verbund_th2_senkung', f'Stützensenkung, Th. II. O. ohne N minus Th. I. O.: {_t}', 0.0, _tol,
+                       lambda z, f=_f: f(z) - f(lies('t64j_ohne_verbund_th1_senkung', ORDNER[0]))))
+PRUEFUNGEN.append(('t64i_ohne_verbund_th2_senkung', 'Stützensenkung gibt einen Zuwachs Δσ_p > 5 N/mm²', 1.0, 0.0,
+                   lambda z: float(sg_tab(z, '## Kombination 1', 5.0, 5) > 5)))
 
 
 def main():

@@ -210,7 +210,7 @@ import { CSchichtStab } from "./schichtenstab"
 import { ideelle_werte } from "./ideell"
 import { bewehrungssaetze } from "./schichtquerschnitt"
 import {
-    ohne_verbund_glied, ohne_verbund_kette, ohne_verbund_protokoll, ohne_verbund_spannungen, ohne_verbund_tangente,
+    ohne_verbund_glied, ohne_verbund_kette, ohne_verbund_lastvektor, ohne_verbund_linear_beginn, ohne_verbund_protokoll, ohne_verbund_spannungen, ohne_verbund_tangente,
     ohne_verbund_vorbereiten, ohne_verbund_vorhanden, ohne_verbund_zustaende
 } from "./spann_ohne_verbund"
 import { spannglied_laenge, spannglied_lage, spannglied_ohne_verbund, spannglieder } from "./spannglied"
@@ -1420,6 +1420,8 @@ async function calculate() {
                     }
                 }
 
+                ohne_verbund_vorbereiten(nkombinationen)
+
                 let pg = new Array(neq)
 
                 for (let iKomb = 1; iKomb <= nkombinationen; iKomb++) {
@@ -1435,6 +1437,8 @@ async function calculate() {
 
                     console.log("\n***************  K O M B I N A T I O N ", iKomb, "\n\n")
                     write("\n***************  " + komb_titel(iKomb - 1).toUpperCase().split("").join(" ") + "\n")
+
+                    ohne_verbund_linear_beginn(iKomb)
 
                     for (iter = 0; iter < n_iterationen; iter++) {
 
@@ -1455,6 +1459,7 @@ async function calculate() {
                                 el[ielem].addiereElementsteifigkeitmatrix(stiff)
                             }
                         }
+                        ohne_verbund_tangente(stiff)
 
                         // Aufstellen der rechte Seite, Einzellasten
 
@@ -1541,6 +1546,7 @@ async function calculate() {
                         for (i = 0; i < neq; i++) {
                             R_[i] = R[i];
                         }
+                        ohne_verbund_lastvektor(iKomb, R)       // nach R_: der Anteil steckt in den Stabkräften (R_internal)
 
                         for (i = 0; i < neq; i++) {
                             for (j = 0; j < neq; j++) {
@@ -1579,6 +1585,7 @@ async function calculate() {
 
                         let force: number[] = Array(6)
 
+                        ohne_verbund_spannungen(iKomb, u)
                         for (ielem = 0; ielem < nelemTotal; ielem++) {
                             if (el[ielem].isActive) {
                                 force = el[ielem].berechneInterneKraefte(ielem, iKomb, iter, u);
@@ -1782,6 +1789,8 @@ async function calculate() {
                     if (neigv > 0) eigenwertberechnung(iKomb, stiff, stiff_sig, u, 1);
 
                     ausgabe(iKomb, newDiv)
+
+                    for (const zeile_p of ohne_verbund_protokoll(kombiTabelle, komb_titel, () => false, iKomb - 1)) write(zeile_p)
 
                     if (eps_disp < epsDisp_tol) {
                         write(msg('Konvergenz bei den Verformungen erreicht') + ', iter = ' + iter)
@@ -3721,6 +3730,7 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
                 el[ielem].addiereElementsteifigkeitmatrix_ksig(stiff_sig)
             }
         }
+        ohne_verbund_tangente(stiff)        // Spannglieder ohne Verbund (nur ihre Steifigkeit, die Kraft P steckt in N)
 
         // Freiheitsgrade mit vorgegebener Knotenverformung (aus Lastfällen dieser Kombination) sind in der
         // statischen Rechnung festgehalten, also auch hier: sonst wären Knickfigur, alpha_cr und die daraus
@@ -5871,6 +5881,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 // Kette), danach wieder unbelastet
                 if (gestaffelt) bau_endsystem_der_kette(glieder)
                 setze(f_ges)
+                if (ohne_verbund_vorhanden()) ohne_verbund_glied(glieder.length - 1, iKomb, u)
                 const r = await iteriere(iKomb, true, true)
                 if (r.singulaer) { det_melden = true; bau_ende(); return 1; }
                 u.fill(0.0); u_gesamt.fill(0.0); u_last.fill(0.0)

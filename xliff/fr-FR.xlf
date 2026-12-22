@@ -7107,10 +7107,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
   <target>Câble sans adhérence : les phases de construction et le fluage viendront dans une étape ultérieure</target>
 </trans-unit>
-<trans-unit id="s51636d1ddd2395c4">
-  <source>Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung</source>
-  <target>Câble sans adhérence : pour l'instant seulement au premier ordre</target>
-</trans-unit>
 <trans-unit id="s22216d34686bd14a">
   <source>Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik</source>
   <target>Câble sans adhérence : pour l'instant seulement en statique, pas en dynamique</target>
@@ -7158,6 +7154,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s3e66b2ada04ed8d0">
   <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
   <target>Remarque : toutes les charges de cette combinaison agissent déjà lors de la mise en tension et ne donnent aucun accroissement Δσ_p dans le câble sans adhérence. Les charges ajoutées après l'ancrage vont dans une combinaison séparée avec celle-ci comme état initial.</target>
+</trans-unit>
+<trans-unit id="sff31229d84bd344b">
+  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
+  <target>Câble sans adhérence : au second ordre seulement dans des barres multicouches, pas dans des barres fléchies</target>
 </trans-unit>
 </body>
 </file>

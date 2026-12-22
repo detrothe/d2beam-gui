@@ -7107,10 +7107,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
   <target>Cavo senza aderenza: le fasi costruttive e la viscosità verranno in una fase successiva</target>
 </trans-unit>
-<trans-unit id="s51636d1ddd2395c4">
-  <source>Spannglied ohne Verbund: vorerst nur nach Theorie I. Ordnung</source>
-  <target>Cavo senza aderenza: per ora solo con la teoria del primo ordine</target>
-</trans-unit>
 <trans-unit id="s22216d34686bd14a">
   <source>Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik</source>
   <target>Cavo senza aderenza: per ora solo statico, non in dinamica</target>
@@ -7158,6 +7154,10 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s3e66b2ada04ed8d0">
   <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
   <target>Nota: tutti i carichi di questa combinazione agiscono già durante la tesatura e non danno alcun incremento Δσ_p nel cavo senza aderenza. I carichi aggiunti solo dopo l'ancoraggio vanno in una combinazione separata con questa come stato iniziale.</target>
+</trans-unit>
+<trans-unit id="sff31229d84bd344b">
+  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
+  <target>Cavo senza aderenza: con la teoria del secondo ordine solo in aste a strati, non in aste inflesse</target>
 </trans-unit>
 </body>
 </file>
