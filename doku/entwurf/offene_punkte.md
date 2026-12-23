@@ -1,8 +1,8 @@
 # d2beam-gui: offene und geplante Punkte
 
 Stand 23. Dezember 2026, V3.9.23 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
-`federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
-sowie den Arbeitsnotizen.
+`federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
+`zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
 `doku/theorie/ausgabe/Chat_Stufe7_Antwortspektrum_2026-12-14.pdf` (nur lokal, nicht im Repo).
 
@@ -183,6 +183,9 @@ Entwurf: `schichtenstab_entwurf.md`.
   V3.9.5: Kurzdoku-Abschnitt „Normalkraft in der Dynamik: K − K_G und P-Δ“ (deutsch), V3.9.6 auch
   englisch und französisch.
   Offen: N(t) im Zeitverlauf mitführen (nur auf Wunsch), Übersetzung von 13.8.
+- **Zeitintegration und Stoß** (Entwurf 23.12.2026, `zeitintegration_entwurf.md`, noch kein Code): Newmark/HHT-α und zentrale
+  Differenzen als eigene Berechnungsart, Stoßkörper mit Kontaktfeder, Stufen 1–6, Tests t66–t70. Schichtenstab nichtlinear
+  gesperrt bis Stufe 6. Als Nächstes: Stufe 1.
 - FNA: starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.
