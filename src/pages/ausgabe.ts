@@ -18,7 +18,8 @@ import { System } from "./globals";
 import { prot_eingabe, ausfall_text } from "./prot_eingabe"
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
 import { ausgabe_schichtspannungen } from "./ausgabe_schicht"
-import { dyn_modal, zv_erg, zeitverlauf, zeitverlauf_rechnen, rayleigh_koeffizienten, type TExtrem, type TZeitfunktion } from "./zeitverlauf"
+import { auftreffgeschwindigkeit, harter_stoss, stosszahl, type TStosskoerper } from "./stoss"
+import { dyn_modal, G_ERDE, zv_erg, zeitverlauf, zeitverlauf_rechnen, rayleigh_koeffizienten, type TExtrem, type TZeitfunktion, type TZVErgebnis } from "./zeitverlauf"
 import { multimodal_bericht } from "./multimodal"
 import { verschiebung_bericht, type TVsErgebnis } from "./stockwerk"
 
@@ -2055,13 +2056,49 @@ export function zeitverlauf_eingabe_text(): string[] {
             + ' = ' + myFormat(z.anfang_wert, 0, 4) + (z.anfang_richtung === 2 ? ' mrad' : ' mm') : ''))
     else if (z.anfang_knoten !== '' && z.anfang_wert !== 0) zeilen.push(msg('Ausschwingen aus') + ' ' + ['u', 'w', 'φ'][z.anfang_richtung] + ' '
         + msg(str`Knoten ${z.anfang_knoten}`) + ' = ' + myFormat(z.anfang_wert, 0, 4) + (z.anfang_richtung === 2 ? ' mrad' : ' mm') + ' (' + msg('Einheitskraft am Knoten') + ')')
-    if (z.boden === 'keine' && z.kraft_lf === 0 && z.anfang_lf === 0 && !(z.anfang_knoten !== '' && z.anfang_wert !== 0)) zeilen.push(msg('keine Anregung'))
+    const mit_stoss = zeitintegration && z.stoss.aktiv
+    if (mit_stoss) for (const text of stoss_eingabe_text(z.stoss)) zeilen.push(text)
+    if (!mit_stoss && z.boden === 'keine' && z.kraft_lf === 0 && z.anfang_lf === 0 && !(z.anfang_knoten !== '' && z.anfang_wert !== 0)) zeilen.push(msg('keine Anregung'))
     if (z.ausgang_art !== 'keiner') zeilen.push(msg('Ausgangszustand') + ': ' + (z.ausgang_art === 'lastfall' ? msg('Lastfall') : z.ausgang_art === 'bauablauf' ? msg('Bauablauf, Ende der Bauphase') : msg('Kombination')) + ' ' + z.ausgang_nr
         + ' ' + (zv_erg?.statik?.nichtlinear ? msg('(statisch, nichtlinear), überlagert') : msg('(statisch, Th. I. O.), überlagert'))
         + (zv_erg?.statik?.nichtlinear && zv_kette_text() ? '; ' + zv_kette_text() : ''))
     zeilen.push(msg('Kontrollknoten') + ': ' + (z.kontrollknoten !== '' ? msg(str`Knoten ${z.kontrollknoten}`) + ', ' + ['u', 'w', 'φ'][z.kontroll_richtung]
         : msg('Knoten mit der größten Verschiebung')))
     return zeilen
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function stoss_eingabe_text(st: TStosskoerper): string[] {
+    //-------------------------------------------------------------------------------------------------------
+    // Stoßkörper als Zeilen (HTML) für Ausdruck und Ergebnis
+    const zeilen: string[] = []
+    zeilen.push(msg('Stoßkörper') + ' „' + st.name + '“: ' + msg('Masse') + ' ' + myFormat(st.masse, 0, 4) + ' t, ' + msg(str`Knoten ${st.knoten}`) + ', '
+        + msg('Richtung') + ' ' + myFormat(st.richtung, 0, 2) + '°, ' + msg('Abstand') + ' ' + myFormat(st.abstand, 0, 4) + ' m, v<sub>0</sub> = '
+        + myFormat(st.v0, 0, 3) + ' m/s (' + myFormat(st.v0 * 3.6, 0, 1) + ' km/h), ' + (st.gravitation ? msg('mit Gravitation') : msg('ohne Gravitation')))
+    const fk = faktor_einheit_kraft
+    let text = msg('Kontakt') + ': '
+    if (st.kennlinie === 'linear') text += 'k = ' + myFormat(st.k * fk, 0, 2) + ' ' + einheit_kraft + '/m'
+    else text += msg('Polygon s [m]; F') + ' [' + einheit_kraft + ']: ' + st.punkte.map((p) => '(' + myFormat(p[0], 0, 4) + '; ' + myFormat(p[1] * fk, 0, 3) + ')').join(' ')
+    if (st.entlastung === 'elastisch') text += ', ' + msg('Entlastung elastisch')
+    else text += ', ' + msg('Entlastung plastisch mit') + ' k<sub>e</sub> = ' + myFormat(st.ke * fk, 0, 2) + ' ' + einheit_kraft + '/m'
+    zeilen.push(text)
+    return zeilen
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function stoss_handrechnung(st: TStosskoerper): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Kontrolle von Hand: starres Hindernis, Energieerhaltung
+    const v = auftreffgeschwindigkeit(st, G_ERDE)
+    if (v <= 0.0) return ''
+    const w = harter_stoss(st, G_ERDE)
+    if (!Number.isFinite(w.s)) return ''
+    let text = msg('Zum Vergleich, starres Hindernis') + ': ' + msg('Auftreffgeschwindigkeit') + ' ' + myFormat(v, 3, 3) + ' m/s, F<sub>max</sub> = '
+        + myFormat(w.F * faktor_einheit_kraft, 2, 3) + ' ' + einheit_kraft + ', s<sub>max</sub> = ' + myFormat(w.s * 1000.0, 2, 3) + ' mm'
+    const e = stosszahl(st)
+    if (e !== null) text += ', ' + msg('Stoßzahl') + ' e = ' + myFormat(e, 3, 3)
+    if (st.kennlinie === 'linear' && !st.gravitation) text += ' (F<sub>max</sub> = v·√(k·m), DIN EN 1991-1-7, Gl. C.1)'
+    return text
 }
 
 //-----------------------------------------------------------------------------------------------------------
@@ -2073,7 +2110,8 @@ export function zv_kontroll_text(): string {
 }
 
 //-----------------------------------------------------------------------------------------------------------
-export type TZVUnten = 'u' | 'Vx' | 'Vz' | 'F' | 's' | 'N' | 'H';   // F, s, N, H (Hysterese): einer Feder (Stufe 5d)
+// F, s, N, H (Hysterese): einer Feder (Stufe 5d); KF, Kw, Kv, KH: Kontaktkraft, Wege, Geschwindigkeit und Kennlinie beim Stoß
+export type TZVUnten = 'u' | 'Vx' | 'Vz' | 'F' | 's' | 'N' | 'H' | 'KF' | 'Kw' | 'Kv' | 'KH';
 
 interface TZVReihe {
     werte: Float64Array;                 // in Anzeigeeinheit (mm, mrad, kN, m/s²)
@@ -2126,6 +2164,18 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         }
     } else if (unten === 'Vx' || unten === 'Vz') {
         untere.push({ werte: skaliert(unten === 'Vx' ? z.Vx : z.Vz, fk), farbe: '#1f5fbf', name: unten === 'Vx' ? 'ΣA<tspan font-size="9" dy="3">x</tspan>' : 'ΣA<tspan font-size="9" dy="3">z</tspan>', einheit: einheit_kraft })
+    } else if (unten === 'KF' || unten === 'Kw' || unten === 'Kv') {
+        const st = z.stoss
+        if (!st) return leer
+        if (unten === 'KF') untere.push({ werte: skaliert(st.werte.F, fk), farbe: '#1f5fbf', name: msg('Kontaktkraft') + ' F', einheit: einheit_kraft })
+        else if (unten === 'Kv') untere.push({ werte: st.werte.v, farbe: '#1f5fbf', name: 'v ' + st.eingabe.name, einheit: 'm/s' })
+        else {
+            // Weg des Körpers ab der Stelle, an der er den Knoten in seiner Ausgangslage berührt
+            const y = new Float64Array(nt)
+            for (let i = 0; i < nt; i++) y[i] = (st.werte.y[i] - st.eingabe.abstand) * 1000.0
+            untere.push({ werte: y, farbe: '#1f5fbf', name: st.eingabe.name, einheit: 'mm' })
+            untere.push({ werte: skaliert(st.u_n, 1000.0), farbe: '#d02020', name: msg(str`Knoten ${st.knoten + 1}`), einheit: 'mm' })
+        }
     } else {
         // Federgröße über t (Kennliniensinn); bei M-N-Interaktion zur Kraft die wirksamen Fließgrenzen
         const fe = z.federn[Math.min(feder, z.federn.length - 1)]
@@ -2258,7 +2308,18 @@ export interface TZVHysterese {
 }
 
 //-----------------------------------------------------------------------------------------------------------
-export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: string, feder: number, voll = true): TZVHysterese {
+function stoss_als_feder(z: TZVErgebnis | null): { s: Float64Array, F: Float64Array, art: 'N', name: string, kennlinie: string } | undefined {
+    //-------------------------------------------------------------------------------------------------------
+    // Kontaktkennlinie des Stoßkörpers zum Zeichnen; ohne Kontakt (s < 0) bleibt der Punkt im Ursprung
+    const st = z?.stoss
+    if (!st) return undefined
+    const s = new Float64Array(st.werte.s.length)
+    for (let i = 0; i < s.length; i++) s[i] = Math.max(0.0, st.werte.s[i])
+    return { s: s, F: st.werte.F, art: 'N', name: st.eingabe.name, kennlinie: '' }
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: string, feder: number | 'stoss', voll = true): TZVHysterese {
     //-------------------------------------------------------------------------------------------------------
     // Hysteresekurve F(s) einer nichtlinearen Feder (Kennliniensinn, Stufe 5d). voll = false (Kurvenkasten): die
     // ganze Kurve blass, darüber eine leere Linie .zv_hyst_akt für den Verlauf bis zum Zeitpunkt (grafik.ts).
@@ -2266,7 +2327,7 @@ export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: strin
     const z = zv_erg
     const farbe = '#1f5fbf'
     const leer: TZVHysterese = { svg: '', px: new Float32Array(0), py: new Float32Array(0), farbe }
-    const fe = z?.federn[feder]
+    const fe = feder === 'stoss' ? stoss_als_feder(z) : z?.federn[feder]
     if (!z || !fe) return leer
     const nt = fe.s.length
     const fk = faktor_einheit_kraft
@@ -2297,7 +2358,7 @@ export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: strin
     svg += `<text x="${X(shi)}" y="${H - ru + 15}" text-anchor="end" font-size="12">${myFormat(shi, 2, 3)}</text>`
     svg += `<text x="${(B + rl) / 2}" y="${H - 5}" text-anchor="middle" font-size="13">s [${es}]</text>`
     svg += `<text x="${rl + 4}" y="${ro - 8}" text-anchor="start" font-size="13" fill="${farbe}">F ${fe.name}</text>`
-        + `<text x="${rl + 24 + 7.5 * fe.name.length}" y="${ro - 8}" text-anchor="start" font-size="13">[${eF}], ${msg('Hysterese')} (${fe.kennlinie})</text>`
+        + `<text x="${rl + 24 + 7.5 * fe.name.length}" y="${ro - 8}" text-anchor="start" font-size="13">[${eF}], ${feder === 'stoss' ? msg('Kennlinie') : msg('Hysterese') + ' (' + fe.kennlinie + ')'}</text>`
     svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="${voll ? farbe : '#b8c8e8'}" stroke-width="${voll ? 1.3 : 1.0}"/>`
     if (!voll) svg += `<polyline class="zv_hyst_akt" points="" fill="none" stroke="${farbe}" stroke-width="1.5"/>`
     svg += `<circle cx="${px[0].toFixed(1)}" cy="${py[0].toFixed(1)}" r="3" fill="#2e8b57"><title>${msg('Anfang')}</title></circle>`
@@ -2363,7 +2424,7 @@ function bloecke_ausgeben(newDiv: HTMLDivElement, bl: TZVBlock[]) {
             if (b.feder === undefined) continue
             const div = document.createElement('div')
             const B = 600, H = 300, attr = `width="${B}" height="${H}" style="max-width:100%;height:auto"`
-            div.innerHTML = b.unten === 'H' ? zeitverlauf_hysterese(B, H, attr, b.feder, true).svg : zeitverlauf_diagramme(B, H, attr, b.unten, b.feder).svg
+            div.innerHTML = b.unten === 'H' || b.unten === 'KH' ? zeitverlauf_hysterese(B, H, attr, b.unten === 'KH' ? 'stoss' : b.feder, true).svg : zeitverlauf_diagramme(B, H, attr, b.unten, b.feder).svg
             newDiv?.appendChild(div)
             continue
         }
@@ -2522,10 +2583,10 @@ export function zeitverlauf_bericht(): TZVBlock[] {
         const e = '&nbsp;[' + einheit_kraft + 'm]'
         const kopf: [string, string][] = [['t&nbsp;[s]', msg('Zeit')],
             ['E<sub>kin</sub>' + e, msg('kinetische Energie')],
-            ['E<sub>el</sub>' + e, msg('elastische Energie des Tragwerks und der Federn')],
+            ['E<sub>el</sub>' + e, z.stoss ? msg('elastische Energie von Tragwerk, Federn und Kontakt') : msg('elastische Energie des Tragwerks und der Federn')],
             ['E<sub>D</sub>' + e, msg('von der Dämpfung bis zu diesem Zeitpunkt aufgenommene Energie')]]
-        if (en.federn) kopf.push(['E<sub>hyst</sub>' + e, msg('von den nichtlinearen Federn bis zu diesem Zeitpunkt dissipierte Energie')])
-        kopf.push(['E<sub>0</sub> + W' + e, msg('Energie der Anfangsverformung und Arbeit der Lasten bzw. der Bodenbeschleunigung')])
+        if (en.federn) kopf.push(['E<sub>hyst</sub>' + e, z.stoss ? msg('von nichtlinearen Federn und Stoßkörper bis zu diesem Zeitpunkt dissipierte Energie') : msg('von den nichtlinearen Federn bis zu diesem Zeitpunkt dissipierte Energie')])
+        kopf.push(['E<sub>0</sub> + W' + e, z.stoss ? msg('Energie am Anfang (Bewegung des Stoßkörpers, Anfangsverformung) und Arbeit der Lasten und der Gravitation') : msg('Energie der Anfangsverformung und Arbeit der Lasten bzw. der Bodenbeschleunigung')])
         if (en.federn) kopf.push([msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D − E_hyst, bei HHT-α die numerische Dämpfung')])
         else kopf.push([msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D, bei HHT-α die numerische Dämpfung')])
         const zeilen: string[][] = []
@@ -2541,6 +2602,37 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             zeilen.push(zeile)
         }
         tabelle(kopf, zeilen)
+    }
+
+    // Stoßkörper: Größtwerte, Kontakte und Diagramme
+    if (z.stoss) {
+        const w = z.stoss.werte
+        absatz('<b>' + msg('Stoßkörper') + '</b>')
+        for (const text of stoss_eingabe_text(z.stoss.eingabe)) absatz(text)
+        absatz(msg('größte Kontaktkraft') + ' F<sub>max</sub> = ' + myFormat(w.F_max * fk, 2, 3) + ' ' + einheit_kraft + ' (t = ' + fmt_t(w.t_F_max) + ' s), '
+            + msg('größte Eindrückung') + ' s<sub>max</sub> = ' + myFormat(w.s_max * 1000.0, 3, 3) + ' mm (t = ' + fmt_t(w.t_s_max) + ' s), '
+            + msg('bleibende Eindrückung') + ' ' + myFormat(w.bleibend * 1000.0, 3, 3) + ' mm, ' + msg('dissipierte Energie') + ' ' + myFormat(w.E_diss * fk, 3, 4) + ' ' + einheit_kraft + 'm')
+        const vergleich = stoss_handrechnung(z.stoss.eingabe)
+        if (vergleich !== '') absatz(vergleich)
+        absatz(msg('Zeitschritt bei Kontakt') + ': ' + myFormat(w.h, 0, 7) + ' s')
+        titel = '<b>' + msg('Kontakte') + '</b> ' + msg('(Geschwindigkeit des Körpers in Stoßrichtung, aus allen Rechenschritten)')
+        const kopf: [string, string][] = [['Nr', msg('Nummer des Kontakts')], ['t&nbsp;[s]', msg('Beginn')], [msg('Dauer') + '&nbsp;[ms]', msg('Dauer des Kontakts')],
+            ['F<sub>max</sub>&nbsp;[' + einheit_kraft + ']', msg('größte Kontaktkraft')], ['s<sub>max</sub>&nbsp;[mm]', msg('größte Eindrückung')],
+            [msg('Impuls') + '&nbsp;[' + einheit_kraft + 's]', msg('Kontaktkraft über die Zeit integriert')],
+            [msg('v davor') + '&nbsp;[m/s]', msg('Geschwindigkeit am Beginn')], [msg('v danach') + '&nbsp;[m/s]', msg('Geschwindigkeit am Ende')]]
+        const zeilen: string[][] = []
+        const n = Math.min(w.kontakte.length, 40)
+        for (let i = 0; i < n; i++) {
+            const k = w.kontakte[i]
+            zeilen.push([String(i + 1), myFormat(k.t0, 4, 5), myFormat(k.dauer * 1000.0, 2, 3) + (k.offen ? ' *' : ''), myFormat(k.F_max * fk, 2, 3),
+                myFormat(k.s_max * 1000.0, 3, 3), myFormat(k.impuls * fk, 4, 4), myFormat(k.v_vor, 3, 4), myFormat(k.v_nach, 3, 4)])
+        }
+        if (zeilen.length > 0) tabelle(kopf, zeilen)
+        if (w.kontakte.some((k) => k.offen)) absatz(msg('* am Ende der Rechnung noch in Kontakt'))
+        if (w.n_kontakte > n) absatz(msg(str`${w.n_kontakte - n} weitere Kontakte nicht gezeigt`))
+        if (zeilen.length > 0) {
+            for (const u of ['KF', 'Kw', 'KH'] as TZVUnten[]) bl.push({ art: 'diagramm', unten: u, feder: 0 })
+        }
     }
 
     // nichtlineare Federn (FNA): Verformung und Kraft im Sinn der Kennlinie, Zustand am Ende, Ereignisse

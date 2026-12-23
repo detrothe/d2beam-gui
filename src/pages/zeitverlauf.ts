@@ -10,6 +10,7 @@
 
 import { nbau_r } from './kombination_nl';   // importiert selbst nichts aus dem Projekt
 import { zeitintegration } from './rechnen_optionen';   // ebenso
+import { TStosskoerper, stoss_aus_datei, type TStossLoesung } from './stoss';
 
 export type Normierung = 'masse' | 'max';
 export type Daempfungsart = 'einheitlich' | 'liste' | 'rayleigh';
@@ -82,12 +83,13 @@ export class TZeitverlauf {
     newmark_beta = 0.25;
     newmark_gamma = 0.5;
     dt_ausgabe = 0.0;                        // Ausgabeschritt in s, 0 = jeder Zeitschritt (höchstens 20 000 Punkte)
+    stoss = new TStosskoerper();             // Punktmasse, die auf einen Knoten trifft
 }
 
 export let zeitverlauf = new TZeitverlauf();
 
 // FE-Knotenindizes, gesetzt in cad_rechnen (-1 = keiner)
-export const zv_index = { kontroll: -1, anfang: -1 };
+export const zv_index = { kontroll: -1, anfang: -1, stoss: -1 };
 
 //------------------------------------------------------------------------------------------------
 export function zeitverlauf_fuer_datei(): any | undefined {
@@ -111,6 +113,7 @@ export function zeitverlauf_aus_datei(d: any) {
         z.akzelerogramm = Object.assign(new TAkzelerogramm(), z.akzelerogramm ?? {});
         if (!Array.isArray(z.rayleigh_f)) z.rayleigh_f = [1.0, 10.0];
         if (!Array.isArray(z.rayleigh_xi)) z.rayleigh_xi = [5.0, 5.0];
+        z.stoss = stoss_aus_datei(d.stoss);
         z.kontrollknoten = String(z.kontrollknoten ?? '');
         z.anfang_knoten = String(z.anfang_knoten ?? '');
     }
@@ -136,6 +139,8 @@ export function zeitverlauf_anzeige_aktualisieren() {
     //--------------------------------------------------------------------------------------------
     const el = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_zeitverlauf') as any;
     el?.aktualisieren?.();
+    const el_stoss = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_stosskoerper') as any;
+    el_stoss?.aktualisieren?.();
 }
 
 //------------------------------------------------------------------------------------------------
@@ -430,6 +435,7 @@ export interface TZVErgebnis {
     federn: TZVFeder[];                  // nichtlineare Federn (FNA), sonst leer
     fna: TZVFNA | null;                  // Angaben zum nichtlinearen Verfahren
     direkt: TZVDirekt | null;            // Angaben zur Zeitintegration am vollen System
+    stoss: TZVStoss | null;              // Stoßkörper (nur Zeitintegration)
 }
 
 //------------------------------------------------------------------------------------------------
@@ -439,9 +445,9 @@ export interface TEnergie {
     kin: Float64Array;
     el: Float64Array;
     daempfung: Float64Array;   // von der Dämpfung aufgenommen
-    federn: Float64Array | null;   // von nichtlinearen Federn dissipiert (null ohne solche Federn)
+    federn: Float64Array | null;   // von nichtlinearen Federn und Stoßkörper dissipiert (null ohne beide)
     W: Float64Array;           // Arbeit der äußeren Kräfte (bei Bodenbeschleunigung der Kräfte -M r a_g)
-    E0: number;                // Energie der Anfangsverformung
+    E0: number;                // Energie der Anfangsverformung, beim Stoß dazu die Bewegungsenergie des Körpers
     rest: number;              // größte Restdifferenz über alle Rechenschritte, Anteil an der größten Energie
 }
 
@@ -451,6 +457,17 @@ export interface TZVDirekt {
     ausgabe_k: number;                   // gespeichert ist jeder k-te Rechenschritt
     energie: TEnergie;
     hinweise: string[];
+}
+
+//------------------------------------------------------------------------------------------------
+export interface TZVStoss {
+    //--------------------------------------------------------------------------------------------
+    eingabe: TStosskoerper;              // Stand der Rechnung
+    knoten: number;                      // FE-Knotenindex
+    n: [number, number];                 // Richtung global
+    starr: boolean;                      // Knoten in Stoßrichtung unverschieblich
+    u_n: Float64Array;                   // Verschiebung des Knotens in Stoßrichtung gegenüber dem Ausgangszustand in m
+    werte: TStossLoesung;
 }
 
 export interface TZVFeder {

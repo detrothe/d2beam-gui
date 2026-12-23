@@ -68,6 +68,7 @@ THEMEN = [
         ("t29", "Zeitverlauf nichtlinear (FNA)"),
         ("t66", "Zeitintegration am vollen System (Newmark, HHT-α)"),
         ("t67", "Zeitintegration mit nichtlinearen Federn"),
+        ("t68", "Zeitintegration mit Stoßkörper"),
         ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
     ]),
     ("Bauzustände, Kriechen und Schwinden", [

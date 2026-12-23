@@ -2373,7 +2373,7 @@ async function pdf_zeitverlauf(yy: number, links: number, fs: number): Promise<n
       yy = pdf_tabelle(b.titel, b.kopf, b.zeilen, yy, links, fs);
     } else {
       const B = 720, H = 330;
-      const svg = b.unten === 'H' ? zeitverlauf_hysterese(B, H, `width="${B}" height="${H}"`, b.feder ?? 0, true).svg
+      const svg = b.unten === 'H' || b.unten === 'KH' ? zeitverlauf_hysterese(B, H, `width="${B}" height="${H}"`, b.unten === 'KH' ? 'stoss' : b.feder ?? 0, true).svg
         : zeitverlauf_diagramme(B, H, `width="${B}" height="${H}"`, b.unten, b.feder ?? 0).svg;
       if (svg) yy = await pdf_diagramm(svg, B, H, yy, links, fs);
     }

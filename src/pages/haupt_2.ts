@@ -149,6 +149,8 @@ export function tabs_sichtbarkeit() {
   if (btn_mass) btn_mass.style.display = art === '0' ? 'none' : 'inline-block';
   const b_zv = shadow.getElementById('id_block_zeitverlauf');
   if (b_zv) b_zv.hidden = art !== '1' && art !== '3';
+  const b_stoss = shadow.getElementById('id_block_stoss');
+  if (b_stoss) b_stoss.hidden = art !== '3';
   const b_N = shadow.getElementById('id_block_dyn_N');
   if (b_N) b_N.hidden = art === '3';
   zeitverlauf_anzeige_aktualisieren();

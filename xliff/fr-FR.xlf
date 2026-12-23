@@ -7403,6 +7403,294 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Nichtlineare Federn: <x id="0" equiv-text="${z.federn.length}"/>, Gleichgewicht in jedem Zeitschritt iteriert (Newton)</source>
   <target>Ressorts non linéaires : <x id="0" equiv-text="${z.federn.length}"/>, équilibre itéré à chaque pas de temps (Newton)</target>
 </trans-unit>
+<trans-unit id="s5c4b042a3e7438e0">
+  <source>noch kein Knoten gewählt</source>
+  <target>aucun nœud choisi pour l’instant</target>
+</trans-unit>
+<trans-unit id="s8bbd9cb065a371b1">
+  <source>mit Gravitation</source>
+  <target>avec gravité</target>
+</trans-unit>
+<trans-unit id="sd37e1950444dbaf3">
+  <source>Stoßkörper rechnen</source>
+  <target>Calculer le corps d’impact</target>
+</trans-unit>
+<trans-unit id="s0c2a69e31d5bd8e9">
+  <source>Stoßkörper bearbeiten</source>
+  <target>Modifier le corps d’impact</target>
+</trans-unit>
+<trans-unit id="s5f4a1c0c106aedb4">
+  <source>Eine Punktmasse trifft in fester Richtung auf einen Knoten, zum Beispiel eine fallende Kugel oder ein Fahrzeug. Körper und Knoten sind nur auf Druck verbunden, der Körper kann also zurückspringen und wieder auftreffen.</source>
+  <target>Une masse ponctuelle heurte un nœud dans une direction fixe, par exemple une bille qui tombe ou un véhicule. Le corps et le nœud ne sont liés qu’en compression, le corps peut donc rebondir et heurter de nouveau.</target>
+</trans-unit>
+<trans-unit id="s6d74b033262ee457">
+  <source>Vorlage</source>
+  <target>Modèle</target>
+</trans-unit>
+<trans-unit id="s9fc059862daee0d7">
+  <source>Kugel</source>
+  <target>Bille</target>
+</trans-unit>
+<trans-unit id="s8db18f19f412ed21">
+  <source>Pkw</source>
+  <target>Voiture</target>
+</trans-unit>
+<trans-unit id="s24e69319b87aad35">
+  <source>Lkw</source>
+  <target>Camion</target>
+</trans-unit>
+<trans-unit id="s4885f16caf896982">
+  <source>Masse [t]</source>
+  <target>Masse [t]</target>
+</trans-unit>
+<trans-unit id="sb83cfc439a402dff">
+  <source>getroffener Knoten (ID)</source>
+  <target>nœud heurté (ID)</target>
+</trans-unit>
+<trans-unit id="s2a81617f88089489">
+  <source>Richtung [Grad]</source>
+  <target>Direction [degrés]</target>
+</trans-unit>
+<trans-unit id="s263825f055130460">
+  <source>Fallhöhe bzw. Abstand [m]</source>
+  <target>Hauteur de chute ou distance [m]</target>
+</trans-unit>
+<trans-unit id="s022325ba3d5f8925">
+  <source>Abstand [m]</source>
+  <target>Distance [m]</target>
+</trans-unit>
+<trans-unit id="s71a318122c386f47">
+  <source>Anfangsgeschwindigkeit [m/s]</source>
+  <target>Vitesse initiale [m/s]</target>
+</trans-unit>
+<trans-unit id="s49748bf495eb5311">
+  <source>Richtung: 0° = in x, 90° = in z nach unten, 180° = gegen x. Der Abstand gilt am Anfang, vom Knoten im Ausgangszustand gemessen.</source>
+  <target>Direction : 0° = selon x, 90° = selon z vers le bas, 180° = contre x. La distance vaut au début, mesurée depuis le nœud dans l’état initial.</target>
+</trans-unit>
+<trans-unit id="seaabef01192fb67d">
+  <source>Die Werte der Vorlagen Pkw und Lkw sind Lehrbeispiele. Anpralllasten nach DIN EN 1991-1-7 ersetzen sie nicht: Der Anhang C zur Stoßdynamik ist in Deutschland nicht verbindlich und in der Regel nur für eine Vorbemessung geeignet.</source>
+  <target>Les valeurs des modèles voiture et camion sont des exemples pédagogiques. Elles ne remplacent pas les charges d’impact selon DIN EN 1991-1-7 : l’annexe C sur la dynamique des chocs n’est pas contraignante en Allemagne et ne convient en général qu’à un prédimensionnement.</target>
+</trans-unit>
+<trans-unit id="sfb4410b48e95fa73">
+  <source>Kontakt</source>
+  <target>Contact</target>
+</trans-unit>
+<trans-unit id="sd170aa6dc2921ff6">
+  <source>Zeilen s [m]; F [kN]</source>
+  <target>Lignes s [m] ; F [kN]</target>
+</trans-unit>
+<trans-unit id="sd2a449dcc6d4d023">
+  <source>Das Polygon beginnt bei (0; 0), nach dem letzten Punkt geht es mit der letzten Steigung weiter.</source>
+  <target>Le polygone commence à (0 ; 0) ; après le dernier point, il continue avec la dernière pente.</target>
+</trans-unit>
+<trans-unit id="s7e15e333523adae0">
+  <source>Plastisch: Nach der größten Eindrückung fällt die Kraft mit der Steigung k_e, es bleibt eine Verformung.</source>
+  <target>Plastique : après le plus grand enfoncement, la force diminue avec la pente k_e, il reste une déformation.</target>
+</trans-unit>
+<trans-unit id="s79d70e5519701cd4">
+  <source>Der Körper bewegt sich nicht auf den Knoten zu.</source>
+  <target>Le corps ne se déplace pas vers le nœud.</target>
+</trans-unit>
+<trans-unit id="s6fda56f70c7f4013">
+  <source>Gegen ein starres Hindernis</source>
+  <target>Contre un obstacle rigide</target>
+</trans-unit>
+<trans-unit id="s357345b9ca372241">
+  <source>Stoßzahl</source>
+  <target>coefficient de restitution</target>
+</trans-unit>
+<trans-unit id="s28196df9def838b1">
+  <source>Körper</source>
+  <target>Corps</target>
+</trans-unit>
+<trans-unit id="s43727ffa2184a8cb">
+  <source>ohne Gravitation</source>
+  <target>sans gravité</target>
+</trans-unit>
+<trans-unit id="se1a784bce5367a4a">
+  <source>Polygon s [m]; F</source>
+  <target>Polygone s [m] ; F</target>
+</trans-unit>
+<trans-unit id="s22b0608158baf38a">
+  <source>Entlastung elastisch</source>
+  <target>déchargement élastique</target>
+</trans-unit>
+<trans-unit id="s83854f186b44123b">
+  <source>Entlastung plastisch mit</source>
+  <target>déchargement plastique avec</target>
+</trans-unit>
+<trans-unit id="s7bd080d11d071612">
+  <source>Zum Vergleich, starres Hindernis</source>
+  <target>Pour comparaison, obstacle rigide</target>
+</trans-unit>
+<trans-unit id="s1fcdc4faf3d5290d">
+  <source>Auftreffgeschwindigkeit</source>
+  <target>Vitesse d’impact</target>
+</trans-unit>
+<trans-unit id="sb304dec048fd044f">
+  <source>Kontaktkraft</source>
+  <target>Force de contact</target>
+</trans-unit>
+<trans-unit id="sb1af05c2131b0c08">
+  <source>elastische Energie von Tragwerk, Federn und Kontakt</source>
+  <target>énergie élastique de la structure, des ressorts et du contact</target>
+</trans-unit>
+<trans-unit id="s80ece2fb832af188">
+  <source>von nichtlinearen Federn und Stoßkörper bis zu diesem Zeitpunkt dissipierte Energie</source>
+  <target>énergie dissipée par les ressorts non linéaires et le corps d’impact jusqu’à cet instant</target>
+</trans-unit>
+<trans-unit id="s7d7a271e5af2f7dd">
+  <source>Energie am Anfang (Bewegung des Stoßkörpers, Anfangsverformung) und Arbeit der Lasten und der Gravitation</source>
+  <target>Énergie au début (mouvement du corps d’impact, déformation initiale) et travail des charges et de la gravité</target>
+</trans-unit>
+<trans-unit id="s08bb3f93d26c2b0e">
+  <source>größte Kontaktkraft</source>
+  <target>plus grande force de contact</target>
+</trans-unit>
+<trans-unit id="s3102e11115314df0">
+  <source>größte Eindrückung</source>
+  <target>plus grand enfoncement</target>
+</trans-unit>
+<trans-unit id="sed9e42c98d45db79">
+  <source>bleibende Eindrückung</source>
+  <target>enfoncement résiduel</target>
+</trans-unit>
+<trans-unit id="s534b8b7c793311bb">
+  <source>dissipierte Energie</source>
+  <target>énergie dissipée</target>
+</trans-unit>
+<trans-unit id="s9123b278d2336d14">
+  <source>Zeitschritt bei Kontakt</source>
+  <target>Pas de temps pendant le contact</target>
+</trans-unit>
+<trans-unit id="s8aa278ce48d7f362">
+  <source>Kontakte</source>
+  <target>Contacts</target>
+</trans-unit>
+<trans-unit id="s2602e1be9a829280">
+  <source>(Geschwindigkeit des Körpers in Stoßrichtung, aus allen Rechenschritten)</source>
+  <target>(vitesse du corps dans la direction du choc, à partir de tous les pas de calcul)</target>
+</trans-unit>
+<trans-unit id="s84ee4dd4e00d056e">
+  <source>Nummer des Kontakts</source>
+  <target>Numéro du contact</target>
+</trans-unit>
+<trans-unit id="sea58ba7bef22b9f0">
+  <source>Beginn</source>
+  <target>Début</target>
+</trans-unit>
+<trans-unit id="s2317cd1d8ea95b63">
+  <source>Dauer des Kontakts</source>
+  <target>Durée du contact</target>
+</trans-unit>
+<trans-unit id="s6bdbb0412c362859">
+  <source>Impuls</source>
+  <target>Impulsion</target>
+</trans-unit>
+<trans-unit id="se547bafb05fefa27">
+  <source>Kontaktkraft über die Zeit integriert</source>
+  <target>Force de contact intégrée dans le temps</target>
+</trans-unit>
+<trans-unit id="sf5a0344842d9b5bb">
+  <source>v davor</source>
+  <target>v avant</target>
+</trans-unit>
+<trans-unit id="s1d880ebd2ebfadf5">
+  <source>Geschwindigkeit am Beginn</source>
+  <target>Vitesse au début</target>
+</trans-unit>
+<trans-unit id="s7c86e69417bca936">
+  <source>v danach</source>
+  <target>v après</target>
+</trans-unit>
+<trans-unit id="s6dcb833736581f54">
+  <source>Geschwindigkeit am Ende</source>
+  <target>Vitesse à la fin</target>
+</trans-unit>
+<trans-unit id="s1a07e2527356d963">
+  <source>* am Ende der Rechnung noch in Kontakt</source>
+  <target>* encore en contact à la fin du calcul</target>
+</trans-unit>
+<trans-unit id="s1f0cec39da799846">
+  <source><x id="0" equiv-text="${w.n_kontakte - n}"/> weitere Kontakte nicht gezeigt</source>
+  <target><x id="0" equiv-text="${w.n_kontakte - n}"/> autres contacts non affichés</target>
+</trans-unit>
+<trans-unit id="se01d777b193d21fc">
+  <source>Stoßkörper</source>
+  <target>Corps d’impact</target>
+</trans-unit>
+<trans-unit id="s262bffa467e1ebb9">
+  <source>Stoßkörper und Bodenbeschleunigung gehen vorerst nicht zusammen, weil der Körper nicht mit dem Boden verbunden ist</source>
+  <target>Corps d’impact et accélération du sol ne vont pas ensemble pour l’instant, car le corps n’est pas lié au sol</target>
+</trans-unit>
+<trans-unit id="saf4b73c6a8aea259">
+  <source>Hinweis: der Stoßkörper wird nur mit „dynamisch (Zeitintegration)“ gerechnet</source>
+  <target>Remarque : le corps d’impact n’est calculé qu’avec « dynamique (intégration temporelle) »</target>
+</trans-unit>
+<trans-unit id="s5aa46c0dfa10f92c">
+  <source>Kontaktkraft F(t)</source>
+  <target>Force de contact F(t)</target>
+</trans-unit>
+<trans-unit id="s2d12782b576350d3">
+  <source>Wege von Stoßkörper und Knoten</source>
+  <target>Déplacements du corps d’impact et du nœud</target>
+</trans-unit>
+<trans-unit id="s72dc417ef6c16a58">
+  <source>Geschwindigkeit des Stoßkörpers</source>
+  <target>Vitesse du corps d’impact</target>
+</trans-unit>
+<trans-unit id="sece92cd9e6837c3e">
+  <source>Kontaktkennlinie F(s)</source>
+  <target>Courbe caractéristique de contact F(s)</target>
+</trans-unit>
+<trans-unit id="s1ad075aa4dd4c4db">
+  <source>Hinweis: der Stoßkörper hat das Tragwerk in der Rechendauer nicht berührt.</source>
+  <target>Remarque : le corps d’impact n’a pas touché la structure pendant la durée calculée.</target>
+</trans-unit>
+<trans-unit id="s09e459eb29ff9749">
+  <source>Hinweis: der stärkste Kontakt dauert <x id="0" equiv-text="${myFormat(staerkster.dauer * 1000.0, 2, 3)}"/> ms. Schnittgrößen und Lagerkräfte kommen nur aus den gespeicherten Zeitpunkten, für ihre Größtwerte Δt höchstens <x id="1" equiv-text="${myFormat(staerkster.dauer / 10.0, 3, 6)}"/> s wählen.</source>
+  <target>Remarque : le contact le plus fort dure <x id="0" equiv-text="${myFormat(staerkster.dauer * 1000.0, 2, 3)}"/> ms. Les efforts internes et les réactions d’appui proviennent seulement des instants enregistrés ; pour leurs valeurs extrêmes, choisis Δt au plus égal à <x id="1" equiv-text="${myFormat(staerkster.dauer / 10.0, 3, 6)}"/> s.</target>
+</trans-unit>
+<trans-unit id="sf43b7413b3adeec8">
+  <source>Die Werte der Vorlagen Pkw und Lkw sind Lehrbeispiele, keine Bemessungswerte nach DIN EN 1991-1-7.</source>
+  <target>Les valeurs des modèles voiture et camion sont des exemples pédagogiques, pas des valeurs de calcul selon DIN EN 1991-1-7.</target>
+</trans-unit>
+<trans-unit id="sa771c4ccbe7625ed">
+  <source>Die Masse muss größer als null sein.</source>
+  <target>La masse doit être supérieure à zéro.</target>
+</trans-unit>
+<trans-unit id="s4f3984157c5076ab">
+  <source>Bitte die ID des getroffenen Knotens angeben.</source>
+  <target>Indique l’ID du nœud heurté.</target>
+</trans-unit>
+<trans-unit id="s294f6ecd88c2b29a">
+  <source>Bitte die Richtung in Grad als Zahl eingeben.</source>
+  <target>Saisis la direction en degrés sous forme de nombre.</target>
+</trans-unit>
+<trans-unit id="s2c840fc26488d2d1">
+  <source>Der Abstand darf nicht negativ sein.</source>
+  <target>La distance ne doit pas être négative.</target>
+</trans-unit>
+<trans-unit id="se9432479e4a0bb3a">
+  <source>Bitte die Anfangsgeschwindigkeit als Zahl eingeben.</source>
+  <target>Saisis la vitesse initiale sous forme de nombre.</target>
+</trans-unit>
+<trans-unit id="sf5317f4952c3960f">
+  <source>Die Steifigkeit k muss größer als null sein.</source>
+  <target>La rigidité k doit être supérieure à zéro.</target>
+</trans-unit>
+<trans-unit id="s839722303619ad28">
+  <source>Bitte die Kennlinie als Zeilen „s; F“ eingeben.</source>
+  <target>Saisis la courbe caractéristique sous forme de lignes « s ; F ».</target>
+</trans-unit>
+<trans-unit id="s948c4634174d75ea">
+  <source>In der Kennlinie müssen s und F größer als null sein, s muss zunehmen und F darf nicht abnehmen.</source>
+  <target>Dans la courbe caractéristique, s et F doivent être supérieurs à zéro, s doit augmenter et F ne doit pas diminuer.</target>
+</trans-unit>
+<trans-unit id="s3d959999be806666">
+  <source>Die Steigung der Entlastung k_e muss mindestens so groß sein wie die steilste Steigung der Kennlinie.</source>
+  <target>La pente de déchargement k_e doit être au moins aussi grande que la pente la plus raide de la courbe caractéristique.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

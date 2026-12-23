@@ -2351,6 +2351,10 @@ function kurve_grafik_aktualisieren() {
         if (federn.some((fe) => fe.N)) unten.push(['N', msg('Normalkraft N(t) an der Feder')])
         unten.push(['H', msg('Hysterese F(s)')])
     }
+    if (zv && zv_erg!.stoss) {
+        unten.push(['KF', msg('Kontaktkraft F(t)')], ['Kw', msg('Wege von Stoßkörper und Knoten')],
+            ['Kv', msg('Geschwindigkeit des Stoßkörpers')], ['KH', msg('Kontaktkennlinie F(s)')])
+    }
     if (!unten.some(([w]) => w === zv_unten) || (zv_unten === 'N' && !federn[zv_feder]?.N)) zv_unten = 'u'
     const feder_wahl = federn.length > 1 ? `<select class="zv_feder" title="${msg('Feder')}">`
         + federn.map((fe, j) => `<option value="${j}"${j === zv_feder ? ' selected' : ''}>${fe.name}</option>`).join('') + `</select>` : ''
@@ -2512,10 +2516,10 @@ function kurve_svg_zeichnen(box: HTMLDivElement) {
     const B = Math.max(200, Math.round(bild.clientWidth || 420))
     const zwei = kurve_zv && zv_erg !== null && (zv_erg.agx !== null || zv_erg.agz !== null)   // zwei Diagramme
     const H = kurve_groesse.h > 0 ? kurve_groesse.h : Math.round(B * (zwei ? 330 : 270) / 420)
-    if (kurve_zv && zv_unten === 'H') {
+    if (kurve_zv && (zv_unten === 'H' || zv_unten === 'KH')) {
         const Hh = kurve_groesse.h > 0 ? kurve_groesse.h : Math.round(B * 300 / 420)
         zv_diag = null
-        zv_hyst = zeitverlauf_hysterese(B, Hh, `width="${B}" height="${Hh}"`, zv_feder, false)
+        zv_hyst = zeitverlauf_hysterese(B, Hh, `width="${B}" height="${Hh}"`, zv_unten === 'KH' ? 'stoss' : zv_feder, false)
         bild.innerHTML = zv_hyst.svg
         zv_hysterese_einrichten(box)
         return
@@ -2614,6 +2618,53 @@ function zv_feder_text(i: number): string {
 }
 
 //--------------------------------------------------------------------------------------------------------
+function zv_stoss_text(i: number): string {
+    //----------------------------------------------------------------------------------------------------
+    // Eindrückung und Kontaktkraft des Stoßkörpers zum Zeitschritt i (Anzeige über der Kennlinie)
+    const st = zv_erg?.stoss
+    if (!st) return ''
+    return st.eingabe.name + ': s = ' + myFormat(Math.max(0.0, st.werte.s[i]) * 1000.0, 2, 3) + ' mm, F = '
+        + myFormat(st.werte.F[i] * faktor_einheit_kraft, 2, 3) + ' ' + einheit_kraft
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_stosskoerper(two: Two) {
+    //----------------------------------------------------------------------------------------------------
+    // Stoßkörper als Kreis zum gewählten Zeitpunkt. Er berührt den gezeichneten (verformten) Knoten, solange Kontakt
+    // besteht; sonst steht er um den Abstand -s davor, bei großen Abständen verkleinert (höchstens 0,25 slmax)
+    const z = zv_erg
+    const st = z?.stoss
+    if (!z || !st) return
+    const i = Math.min(zv_zeit.i, z.t.length - 1)
+    let sf = 0.0
+    if (show_verformungen) sf = zv_massstab_u()
+    const k = node[st.knoten]
+    const u = [0.0, 0.0]
+    for (let j = 0; j < 2; j++) {
+        if (z.statik) u[j] = z.statik.knoten[st.knoten][j]
+        if (k.L[j] >= 0) u[j] += z.q[k.L[j]][i]
+    }
+    const ux = k.co * u[0] + k.si * u[1]
+    const uz = -k.si * u[0] + k.co * u[1]
+    let abstand_max = 0.0
+    for (const s of st.werte.s) abstand_max = Math.max(abstand_max, -s)
+    let f_abstand = 1.0
+    if (abstand_max > 0.25 * slmax) f_abstand = 0.25 * slmax / abstand_max
+    const abstand = Math.max(0.0, -st.werte.s[i]) * f_abstand
+    const r = 12
+    const x = tr.xPix(k.x + ux * sf - st.n[0] * abstand) - st.n[0] * r
+    const y = tr.zPix(k.z + uz * sf - st.n[1] * abstand) - st.n[1] * r
+    const kreis = two.makeCircle(x, y, r, 20)
+    kreis.fill = st.werte.F[i] > 0.0 ? '#d02020' : '#808080'
+    kreis.stroke = '#202020'
+    if (show_labels) {
+        const txt = two.makeText(st.eingabe.name, x + r + 4, y, style_txt)
+        txt.alignment = 'left'
+        txt.baseline = 'middle'
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
 function zv_box(): HTMLDivElement | null {
     //----------------------------------------------------------------------------------------------------
     const box = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kurve_grafik') as HTMLDivElement | null
@@ -2699,7 +2750,7 @@ function zv_cursor_aktualisieren() {
             linie.setAttribute('points', pts.join(' '))
         }
         const wert = box.querySelector('.zv_wert')
-        if (wert) wert.innerHTML = 't = ' + myFormat(z.t[i], 3, 3) + ' s: ' + zv_feder_text(i)
+        if (wert) wert.innerHTML = 't = ' + myFormat(z.t[i], 3, 3) + ' s: ' + (zv_unten === 'KH' ? zv_stoss_text(i) : zv_feder_text(i))
         return
     }
     if (!box || !d || !z) return
@@ -5482,6 +5533,8 @@ function draw_zv_zustand(two: Two) {
             }
         }
     }
+
+    draw_stosskoerper(two)
 
     // Zeitpunkt unten links (wie die Frequenz bei den Eigenformen)
     {

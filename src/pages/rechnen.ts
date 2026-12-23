@@ -33,10 +33,12 @@ import {
     type TZVFeder,
     type TZVDirekt,
     type TZeitverlauf,
-    type Ausgangsart
+    type Ausgangsart,
+    G_ERDE
 } from "./zeitverlauf";
+import { stoss_aus_datei, type TStossLoesung, type TStosskoerper } from "./stoss";
 import { cad_boxen_system } from "./cad_boxen";
-import { ModalNJ, type TDynLoesung, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
+import { ModalNJ, type TDynLoesung, type TDynStoss, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
 import { NewmarkHHT, daempfungsgrade, daempfungsmatrix_modal, daempfungsmatrix_rayleigh, steifigkeit_ohne_federn, type TDirektParameter } from "./zv_direkt";
 import { msg, str } from '@lit/localize';
 
@@ -3526,6 +3528,11 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             sys.C = daempfungsmatrix_modal(Mphi, modal.m.slice(0, nm), omega, xi)
         }
     }
+    let stoss_starr = false
+    if (zeitintegration && z.stoss.aktiv) {
+        sys.stoss = zv_stoss_system(z.stoss)
+        stoss_starr = !sys.stoss.ieq.some((ieq, j) => ieq >= 0 && Math.abs(sys.stoss!.n[j]) > 1.0e-9)
+    }
     const loes = verfahren.rechnen(sys, t)
     if (typeof loes === 'string') {
         if (loes === 'instabil') write(msg('Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern oder β ≥ γ/2 wählen.'))
@@ -3533,6 +3540,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         return
     }
     const direkt = zv_direkt_angaben(verfahren.name, loes, dt, ausgabe_k, omega[0], sys.C !== undefined && z.daempfung !== 'rayleigh' && nm < neq)
+    if (direkt && loes.stoss) stoss_hinweise(z.stoss, loes.stoss, stoss_starr, dt * ausgabe_k, direkt)
     if (ausgabe_k > 1) {
         // ab hier nur noch die gespeicherten Zeitpunkte
         t = jeder_kte(t, ausgabe_k)
@@ -3548,6 +3556,11 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     const nb = loes.formen.length
     const q: Float64Array[] = [...loes.q, ...loes.r]
     const formen: number[][] = [...loes.formen, ...nl.federn.map(() => new Array(neq).fill(0.0))]
+    // Stoß auf ein Lager: in den gehaltenen Richtungen geht die Kontaktkraft direkt in die Lagerkraft (eigene Koordinate)
+    if (loes.stoss) {
+        q.push(loes.stoss.F)
+        formen.push(new Array(neq).fill(0.0))
+    }
     const nk = q.length
     if (anfang) {
         const ieq = node[anfang.knoten].L[anfang.richtung]
@@ -3571,8 +3584,13 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             for (let i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
             FL = Array.from({ length: nst }, () => [0, 0, 0, 0, 0, 0])
             // Pseudokraft 1 in der Feder: innere Kraft b im Element bzw. Federkraft 1 am Knoten
-            const h = nl.herkunft[n - nb]
-            if (h.art === 'gelenk') {
+            const h = n - nb < nl.herkunft.length ? nl.herkunft[n - nb] : null
+            if (h === null) {
+                const nod = zv_index.stoss
+                for (let j = 0; j < 2; j++) {
+                    if (sys.stoss!.ieq[j] < 0) lagerkraft[nod][j] = sys.stoss!.n[j]
+                }
+            } else if (h.art === 'gelenk') {
                 const e = el[h.element] as CTimoshenko_beam
                 const b = e.gelenkfedern[h.index].b
                 const fl = [0, 1, 2, 3, 4, 5].map((i) => { let w = 0.0; for (let j = 0; j < e.neqe; j++) w += e.TfG2L[i][j] * b[j]; return i < 3 ? -w : w })
@@ -3763,8 +3781,75 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             ereignisse: loes.ereignisse.map((e) => ({ t: e.t, stelle: nl.federn[e.feder].name, zustand: e.zustand })),
             xi_gekappt: loes.hinweise.includes('xi_gekappt')
         } : null,
-        direkt: direkt
+        direkt: direkt,
+        stoss: loes.stoss ? {
+            u_n: stoss_knotenweg(sys.stoss!, loes),
+            eingabe: stoss_aus_datei(JSON.parse(JSON.stringify(z.stoss))), knoten: zv_index.stoss, n: stoss_richtung(z.stoss),
+            starr: stoss_starr, werte: loes.stoss
+        } : null
     })
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function stoss_richtung(st: TStosskoerper): [number, number] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Einheitsvektor der Stoßrichtung in globalen Koordinaten; Rundungsreste (cos 90°) auf null
+    const w = st.richtung * Math.PI / 180.0
+    let nx = Math.cos(w)
+    let nz = Math.sin(w)
+    if (Math.abs(nx) < 1.0e-12) nx = 0.0
+    if (Math.abs(nz) < 1.0e-12) nz = 0.0
+    return [nx, nz]
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_stoss_system(st: TStosskoerper): TDynStoss {
+    //-----------------------------------------------------------------------------------------------------------
+    // Stoßkörper für die Zeitintegration: Richtung in den Knotenrichtungen (gedrehte Lager)
+    const k = node[zv_index.stoss]
+    const [nx, nz] = stoss_richtung(st)
+    const n = [k.co * nx - k.si * nz, k.si * nx + k.co * nz]
+    let g = 0.0
+    if (st.gravitation) g = G_ERDE * nz
+    return { eingabe: st, ieq: [k.L[0], k.L[1]], n: n, g: g }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function stoss_knotenweg(stoss: TDynStoss, loes: TDynLoesung): Float64Array {
+    //-----------------------------------------------------------------------------------------------------------
+    // Verschiebung des getroffenen Knotens in Stoßrichtung; am vollen System sind die Koordinaten die Verschiebungen
+    const u_n = new Float64Array(loes.q[0].length)
+    for (let j = 0; j < 2; j++) {
+        const ieq = stoss.ieq[j]
+        if (ieq < 0) continue
+        for (let i = 0; i < u_n.length; i++) u_n[i] += stoss.n[j] * loes.q[ieq][i]
+    }
+    return u_n
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function stoss_hinweise(st: TStosskoerper, w: TStossLoesung, starr: boolean, dt_aus: number, direkt: TZVDirekt) {
+    //-----------------------------------------------------------------------------------------------------------
+    const hinweise: string[] = []
+    if (w.kontakte.length === 0) {
+        hinweise.push(msg('Hinweis: der Stoßkörper hat das Tragwerk in der Rechendauer nicht berührt.'))
+    } else if (!starr) {
+        // maßgebend ist der Kontakt mit der größten Kraft; bei leichten Knoten gibt es dazu viele sehr kurze
+        let staerkster = w.kontakte[0]
+        for (const k of w.kontakte) {
+            if (k.F_max > staerkster.F_max) staerkster = k
+        }
+        if (dt_aus > staerkster.dauer / 10.0) {
+            hinweise.push(msg(str`Hinweis: der stärkste Kontakt dauert ${myFormat(staerkster.dauer * 1000.0, 2, 3)} ms. Schnittgrößen und Lagerkräfte kommen nur aus den gespeicherten Zeitpunkten, für ihre Größtwerte Δt höchstens ${myFormat(staerkster.dauer / 10.0, 3, 6)} s wählen.`))
+        }
+    }
+    if (st.vorlage === 'pkw' || st.vorlage === 'lkw') {
+        hinweise.push(msg('Die Werte der Vorlagen Pkw und Lkw sind Lehrbeispiele, keine Bemessungswerte nach DIN EN 1991-1-7.'))
+    }
+    for (const text of hinweise) {
+        write(msg('Zeitverlauf') + ': ' + text)
+        direkt.hinweise.push(text)
+    }
 }
 
 //---------------------------------------------------------------------------------------------------------------

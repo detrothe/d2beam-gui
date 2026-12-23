@@ -1099,7 +1099,7 @@ export function str_inputToJSON() {
                                     //     dyn_N_art, dyn_N_nr (Normalkraft für K − K_G in der Dynamik, fehlt = 'keiner')
                                     // 13: stadyn '3' (dynamisch, Zeitintegration), zeitverlauf mit verfahren, hht_alpha,
                                     //     newmark_beta, newmark_gamma, dt_ausgabe, rayleigh_art, rayleigh_f, rayleigh_xi (fehlen
-                                    //     = Vorgaben aus TZeitverlauf)
+                                    //     = Vorgaben aus TZeitverlauf), stoss (TStosskoerper, fehlt = kein Stoßkörper)
 
             system: system,
             dateiname: currentFilename,

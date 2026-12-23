@@ -1,6 +1,7 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
 import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, hat_bauphasen, hat_zeiteffekte, ist_standard, komb_r, komb_titel, kontrollknoten_index, stabliste } from './kombination_nl';
 import { zeitverlauf, zeitverlauf_rechnen, zv_index, ausschwingen_aktiv } from './zeitverlauf';
+import { stoss_fehler } from './stoss';
 import { antwortspektrum } from './antwortspektrum';
 import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
@@ -1297,6 +1298,7 @@ export function cad_rechnen() {
     {
         zv_index.kontroll = -1
         zv_index.anfang = -1
+        zv_index.stoss = -1
         const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
         const z = zeitverlauf
         if ((sel.value === '1' || sel.value === '3') && zeitverlauf_rechnen()) {
@@ -1325,7 +1327,23 @@ export function cad_rechnen() {
             if (z.anfang_lf === 0 && (z.anfang_knoten !== '') !== (z.anfang_wert !== 0.0)) {
                 write(msg('Hinweis: für das Ausschwingen ohne Lastfall braucht der Zeitverlauf Knoten und Verformung (ungleich 0)'))
             }
-            if (z.boden === 'keine' && z.kraft_lf === 0 && !ausschwingen_aktiv(z)) {
+            if (z.stoss.aktiv && sel.value === '3') {
+                const text = stoss_fehler(z.stoss)
+                if (text !== '') {
+                    write(msg('Stoßkörper') + ': ' + text)
+                    fatal_error = true; anzahl_fehler_cad++;
+                } else {
+                    zv_index.stoss = knoten_index(z.stoss.knoten, msg('Stoßkörper'))
+                }
+                if (z.boden !== 'keine') {
+                    write(msg('Stoßkörper und Bodenbeschleunigung gehen vorerst nicht zusammen, weil der Körper nicht mit dem Boden verbunden ist'))
+                    fatal_error = true; anzahl_fehler_cad++;
+                }
+            } else if (z.stoss.aktiv) {
+                write(msg('Hinweis: der Stoßkörper wird nur mit „dynamisch (Zeitintegration)“ gerechnet'))
+            }
+            const mit_stoss = z.stoss.aktiv && sel.value === '3'
+            if (z.boden === 'keine' && z.kraft_lf === 0 && !ausschwingen_aktiv(z) && !mit_stoss) {
                 write(msg('Hinweis: im Zeitverlauf ist keine Anregung gewählt (Bodenbeschleunigung, Kraft oder Anfangsverformung)'))
             }
         }

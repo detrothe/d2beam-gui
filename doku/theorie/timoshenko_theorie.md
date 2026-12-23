@@ -226,7 +226,10 @@ gebraucht wird.
 | $\beta$, $\gamma$, $\alpha$ | Beiwerte der Zeitintegration nach Newmark bzw. HHT-α | 22.2, 22.3 |
 | $\mathbf{K}^*$ | wirksame Steifigkeit der Zeitintegration | 22.2 |
 | $\Delta t_{cr}$, $\omega_{max}$ | Stabilitätsgrenze des Zeitschritts, größte Eigenkreisfrequenz | 22.4 |
-| $E_{kin}$, $E_{el}$, $E_D$, $W$ | kinetische und elastische Energie, Dämpfungsarbeit, Arbeit der Lasten | 22.8 |
+| $E_{kin}$, $E_{el}$, $E_D$, $W$ | kinetische und elastische Energie, Dämpfungsarbeit, Arbeit der Lasten | 22.9 |
+| $m_s$, $y$, $\mathbf{n}$, $g_0$ | Stoßkörper: Masse, Weg in Stoßrichtung, Richtung, Abstand am Anfang | 22.8 |
+| $F_K(s)$, $k_e$ | Kontaktkraft über der Eindrückung, Steigung der Entlastung | 22.8 |
+| $m_{red}$, $t_c$, $e$ | reduzierte Masse, Kontaktdauer, Stoßzahl | 22.8 |
 
 ## Bauzustände, Kriechen und Umhüllende {-}
 
@@ -342,7 +345,7 @@ Ansatzfunktionen mit Blasen, numerische Integration, gerissener Beton, Zuggurtmo
 Formulierung für die Normalkraft.
 
 Teil 9 (Kapitel 21 und 22) behandelt das Antwortspektrum nach EC 8 und die Zeitintegration am vollen System nach Newmark
-und HHT-α.
+und HHT-α, auch mit Stoßkörper.
 
 ## Annahmen
 
@@ -5382,7 +5385,7 @@ Anregung, Anfangsverformung, Ausgangszustand und Ausgabe sind bei beiden Verfahr
 Eingabe mit beiden rechnen und die Ergebnisse vergleichen.
 
 Beide rechnen auch nichtlineare Federn, das modale Verfahren als FNA (Abschnitt 16.5), die Zeitintegration nach
-Abschnitt 22.7.
+Abschnitt 22.7. Einen Stoßkörper, zum Beispiel eine fallende Kugel, gibt es nur bei der Zeitintegration (Abschnitt 22.8).
 
 **Grenzen:** $\mathbf{K} - \mathbf{K}_G$ (Abschnitt 13.8) gibt es nur beim modalen Verfahren. Den Schichtenstab rechnet die
 Zeitintegration nur mit linearen Materialeigenschaften, weil Materialgesetze für wechselnde Belastung fehlen.
@@ -5545,10 +5548,109 @@ wieder mit einer zweiten Rechnung mit halbem $\Delta t$ prüfst. Ohne Dämpfung 
 elastisch und plastisch hohe Eigenschwingungen an. Verschiebungen und Gelenkmomente stimmen dann schon, wenn Lagerkräfte
 noch um einige Prozent schwanken (App-Test t67j).
 
-**Beispiel** (App-Test t67a). Kragarm aus 22.9 mit einem Federgelenk am Fuß, $c = 10^5$ kNm/rad, elastisch-plastisch mit
+**Beispiel** (App-Test t67a). Kragarm aus 22.10 mit einem Federgelenk am Fuß, $c = 10^5$ kNm/rad, elastisch-plastisch mit
 $M_y = \pm 40$ kNm, ohne Dämpfung. Bodenbeschleunigung in $z$ als Halbsinus mit 3 m/s² und $t_d = 0{,}2$ s,
 $\Delta t = 0{,}001$ s. Nach 0,4 s ist die Spitze um 60,54 mm verschoben, das Gelenk verdreht sich höchstens um
 14,38 mrad und dissipiert 0,559 kNm. Eine unabhängige Rechnung am Einmassenschwinger ergibt dieselben Werte.
+
+## Stoßkörper
+
+Eine Kugel fällt auf einen Balken, ein Fahrzeug prallt an eine Stütze: d2beam rechnet den stoßenden Körper als Punktmasse
+$m_s$, die sich in einer festen Richtung $\mathbf{n}$ bewegt und einen Knoten trifft. Sein Weg $y$ ist eine zusätzliche
+Unbekannte. Am Anfang hat er den Abstand $g_0$ vom Knoten und die Geschwindigkeit $v_0$. Mit der Verschiebung $\mathbf{u}_k$
+des Knotens ist die **Eindrückung** im Kontakt
+
+$$
+s = y - g_0 - \mathbf{n}^T\mathbf{u}_k .
+$$
+
+Solange $s \le 0$ ist, fliegt der Körper frei. Bei $s > 0$ wirkt die Kontaktkraft $F_K$ auf den Körper zurück und auf den
+Knoten in Stoßrichtung:
+
+$$
+m_s\,\ddot{y} = m_s\,g_n - F_K(s) , \qquad
+\mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{C}\,\dot{\mathbf{u}} + \mathbf{K}\,\mathbf{u} = \mathbf{F}(t) + \mathbf{n}\,F_K(s) .
+$$
+
+$g_n$ ist der Anteil der Erdbeschleunigung $g = 9{,}81$ m/s² in Stoßrichtung, bei senkrechtem Fall also $g$. Zug kann der
+Kontakt nicht übertragen. Der Körper springt deshalb zurück und kann wieder auftreffen.
+
+**Kontaktkennlinie.** $F_K(s)$ ist linear ($F_K = k\,s$) oder ein Polygon. Mit dem Polygon beschreibst du zum Beispiel ein
+Fahrzeug mit weicher Knautschzone und steifer Fahrgastzelle. Bei der Entlastung gibt es zwei Möglichkeiten:
+
+- **elastisch:** Die Kraft geht auf derselben Linie zurück, es bleibt keine Verformung.
+- **plastisch:** Nach der größten Eindrückung $s_{max}$ fällt die Kraft mit der Steigung $k_e$. Es bleibt die Eindrückung
+  $s_{pl} = s_{max} - F_{max}/k_e$, und die Fläche zwischen Be- und Entlastung ist dissipiert. Beim nächsten Stoß beginnt der
+  Kontakt erst wieder bei $s_{pl}$.
+
+**Stoßzahl.** Gegen ein starres Hindernis ist die Stoßzahl $e$ das Verhältnis der Geschwindigkeiten nach und vor dem Stoß. Bei
+linearer Kennlinie mit plastischer Entlastung folgt sie aus den Energien $F_{max}^2/(2k)$ und $F_{max}^2/(2k_e)$:
+
+$$
+e = \sqrt{k/k_e} .
+$$
+
+Ein elastischer Kontakt hat $e = 1$. Willst du eine bestimmte Stoßzahl haben, gibst du $k_e = k/e^2$ ein.
+
+**Lösung.** Der Körper wird als weitere Gleichung mit der Masse $m_s$ und ohne Steifigkeit an das System angehängt. Der Kontakt
+ist eine nichtlineare Feder mit $c = 0$, ihre ganze Kraft steckt in der Pseudokraft $r$. Gelöst wird mit dem Verfahren aus
+22.7, zusammen mit allen anderen nichtlinearen Federn.
+
+**Zeitschritt.** Ein Kontakt dauert oft nur wenige Millisekunden. Bei linearer Kennlinie und freier Knotenmasse $m_k$ ist die
+Dauer
+
+$$
+t_c = \pi\,\sqrt{\frac{m_{red}}{k}} , \qquad m_{red} = \frac{m_s\,m_k}{m_s + m_k} .
+$$
+
+Steht der Körper kurz vor einem Kontakt oder berührt er den Knoten, teilt d2beam den Zeitschritt $\Delta t$ in gleiche Teile
+von höchstens $t_c/30$; für $k$ gilt dabei die steilste Steigung der Kennlinie. Die größte Kontaktkraft ist damit auf etwa
+0,2 % genau. Kraft, Dauer und Impuls jedes Kontakts kommen aus allen Rechenschritten. **Schnittgrößen und Lagerkräfte** gibt es
+aber nur zu den gespeicherten Zeitpunkten. Brauchst du ihre Größtwerte beim Stoß, wähle $\Delta t \le t_c/10$. Ist $\Delta t$
+zu groß, weist d2beam darauf hin.
+
+**Handformeln zur Kontrolle.** Trifft der Körper mit der Geschwindigkeit $v$ ohne Gravitation auf ein starres Hindernis,
+wird aus $\tfrac12 m_s v^2 = \tfrac12 k\,s_{max}^2$
+
+$$
+F_{max} = v\,\sqrt{k\,m_s} .
+$$
+
+Das ist Gl. (C.1) in DIN EN 1991-1-7 [27]. Der Ausdruck nennt diesen Wert, mit Gravitation und Polygon entsprechend aus der
+Energie. Fällt der Körper aus der Höhe $h$ auf ein Tragwerk, dessen Masse klein gegen $m_s$ ist, gilt der **Stoßfaktor**
+
+$$
+u_{max} = u_{st}\left(1 + \sqrt{1 + \frac{2h}{u_{st}}}\right) , \qquad u_{st} = \frac{m_s\,g}{k_{ges}} .
+$$
+
+$k_{ges}$ ist die Steifigkeit von Kontakt und Tragwerk hintereinander, $u_{max}$ der Weg des Körpers ab der ersten Berührung.
+Hat das Tragwerk eine nennenswerte Masse, wird $F_{max}$ größer, weil der Knoten durch seine Trägheit wie ein festes
+Hindernis wirkt, die Verschiebung aber kleiner.
+
+**Beispiele.** Kragarm aus 22.10 mit $k = 2250$ kN/m an der Spitze, ohne Dämpfung. Die Sollwerte kommen aus einer unabhängigen
+Rechnung nach Runge-Kutta (`scripts/apptest/nachrechnung/t68_nachrechnung.py`):
+
+| App-Test | Fall | Größe | Soll | d2beam |
+|:-----|:----------------------------------------|:-------------|--------:|--------:|
+| t68a | Kugel 0,1 t aus 1 m, starr, $k = 1000$ kN/m | $F_{max}$ [kN] | 45,29 | 45,18 |
+| t68c | Kugel 0,1 t aus 0,5 m auf 1 t, $k = 20\,000$ kN/m | $F_{max}$ [kN] | 134,46 | 134,29 |
+| | | $u_{max}$ [mm] | 12,11 | 12,10 |
+| t68f | Pkw 1,5 t, 50 km/h, Polygon, starr | $F_{max}$ [kN] | 472,86 | 472,88 |
+| | | $s_{max}$ [mm] | 702,9 | 702,9 |
+| t68g | derselbe Pkw auf den Kragarm mit 10 t | $F_{max}$ [kN] | 386,35 | 386,44 |
+| | | $u_{max}$ [mm] | 153,45 | 153,47 |
+
+Das Polygon des Pkw geht durch (0,1 m; 150 kN), (0,6 m; 250 kN) und (0,9 m; 900 kN), $k_e = 5000$ kN/m. Der Pkw hat am Anfang
+144,7 kNm kinetische Energie. Beim Stoß gegen das starre Hindernis werden davon 122,3 kNm dissipiert, er prallt mit
+5,46 m/s zurück.
+
+**Grenzen:**
+
+- Es gibt einen Stoßkörper und einen getroffenen Knoten. Die Richtung bleibt fest, Reibung quer dazu gibt es nicht.
+- Stoßkörper und Bodenbeschleunigung zusammen weist d2beam ab, weil der Körper nicht mit dem Boden verbunden ist.
+- Die Werte der Vorlagen Pkw und Lkw sind **Lehrbeispiele**. Anpralllasten nach DIN EN 1991-1-7 ersetzen sie nicht. Der
+  Anhang C zur Stoßdynamik ist in Deutschland nicht verbindlich und in der Regel nur für eine Vorbemessung geeignet.
+- Örtliche Schäden am Tragwerk und höhere Festigkeiten bei schneller Belastung sind nicht erfasst.
 
 ## Kontrolle: Energiebilanz
 
@@ -5569,6 +5671,10 @@ Ab 1 % gibt d2beam einen Hinweis, ab 5 % eine Warnung aus.
 Mit nichtlinearen Federn kommt links die dissipierte Energie $E_{hyst}$ aller Federn hinzu (Abschnitt 16.5). $E_{el}$ enthält
 dann die elastische Energie der Federn $\sum (F_j - F_{0j})^2/(2\,c_j)$. Bleibt die Last eines Ausgangszustands stehen, leistet
 auch sie an den bleibenden Federverformungen Arbeit; dieser Anteil $\sum F_{0j}\,\Delta s_{pl,j}$ zählt zu $W$.
+
+Mit einem Stoßkörper (Abschnitt 22.8) enthält $E_0$ auch seine kinetische Energie am Anfang und $W$ die Arbeit der Gravitation.
+Die Arbeit der Kontaktkraft berechnet d2beam aus der Kennlinie und nicht mit der Trapezregel. Die Bilanz geht deshalb nicht von
+selbst auf: Die Differenz zeigt hier, ob der Kontakt fein genug aufgelöst ist.
 
 **Vorsicht:** Eine aufgehende Bilanz zeigt, dass richtig integriert wurde. Den Periodenfehler durch einen zu großen
 Zeitschritt zeigt sie nicht. Mit nichtlinearen Federn und Newmark ($\beta = \tfrac14$, $\gamma = \tfrac12$) geht sie sogar bei
@@ -5710,4 +5816,7 @@ ASCE 85 (1959), Nr. EM3, S. 67–94.
 
 \[26\] Hilber, H. M.; Hughes, T. J. R.; Taylor, R. L.: Improved Numerical Dissipation for Time Integration Algorithms in
 Structural Dynamics. Earthquake Engineering and Structural Dynamics 5 (1977), S. 283–292.
+
+\[27\] DIN EN 1991-1-7: Eurocode 1: Einwirkungen auf Tragwerke – Teil 1-7: Allgemeine Einwirkungen –
+Außergewöhnliche Einwirkungen, mit Nationalem Anhang DIN EN 1991-1-7/NA.
 :::

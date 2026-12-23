@@ -30,6 +30,7 @@ import '../components/dr-kombination-nl';
 import '../components/dr-dialog-ec0';
 import '../components/dr-bauablauf';
 import '../components/dr-zeitverlauf';
+import '../components/dr-stosskoerper';
 import '../components/dr-antwortspektrum';
 import '../components/dr-my_drawer';
 import '../components/dr-control-panel'

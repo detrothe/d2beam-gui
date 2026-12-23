@@ -117,7 +117,9 @@ export class drZeitverlauf extends LitElement {
       if (z.anfang_lf > 0) teile.push(msg('Ausschwingen aus Lf') + ' ' + z.anfang_lf);
       else if (z.anfang_knoten !== '' && z.anfang_wert !== 0) teile.push(msg('Ausschwingen aus') + ' ' + ['u', 'w', 'φ'][z.anfang_richtung] + ' '
          + msg(str`Knoten ${z.anfang_knoten}`) + ' = ' + String(z.anfang_wert).replace('.', ',') + (z.anfang_richtung === 2 ? ' mrad' : ' mm'));
-      let text = teile.length > 0 ? teile.join(', ') : msg('keine Anregung');
+      let text = teile.join(', ');
+      if (teile.length === 0) text = msg('keine Anregung');
+      if (teile.length === 0 && zeitintegration && z.stoss.aktiv) text = msg('Stoßkörper');
       if (z.ausgang_art !== 'keiner') text += '; ' + msg('Ausgangszustand') + ' ' + (z.ausgang_art === 'lastfall' ? 'Lf ' : z.ausgang_art === 'bauablauf' ? 'B' : 'Ko ') + z.ausgang_nr;
       return text;
    }
@@ -607,6 +609,7 @@ export class drZeitverlauf extends LitElement {
       z.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
       z.kontroll_richtung = Number(this._sel('id_kontroll_richtung'));
       z.akzelerogramm = zeitverlauf.akzelerogramm;
+      z.stoss = zeitverlauf.stoss;
 
       const fehler = (t: string) => { alertdialog('ok', t); };
       if (!(z.dt > 0)) return fehler(msg('Der Zeitschritt muss größer als null sein.'));

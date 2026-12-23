@@ -415,6 +415,30 @@ for (const f of files) {
       txt += '##UMSCHALTEN Dialog gleich: ' + (stand() === vorher) + nl;
       id('rechnen').click(); await sleep(3000); walk(document);
     }
+    // Dialog Stoßkörper (Modell-Feld apptest.stoss_dialog): mit ok bleibt die Eingabe gleich, eine Vorlage füllt die Felder,
+    // Abbrechen verwirft sie, eine falsche Eingabe wird nicht übernommen
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).stoss_dialog)}) {
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/dateien.ts'));
+      const d = await import(url);
+      const st = haupt.shadowRoot.getElementById('id_stosskoerper');
+      const feld = (x) => st.shadowRoot.getElementById(x);
+      const stand = () => JSON.stringify(JSON.parse(d.str_inputToJSON()).zeitverlauf.stoss);
+      const vorher = stand();
+      await st._oeffnen(); await sleep(300);
+      txt += '##STOSS Vergleich: ' + feld('id_stoss_vergleich').textContent.trim() + ', Bild=' + !!feld('id_stoss_bild') + nl;
+      st._ok(); await sleep(300);
+      txt += '##STOSS Dialog gleich: ' + (stand() === vorher) + nl;
+      await st._oeffnen(); await sleep(300);
+      feld('id_stoss_vorlage').value = 'pkw'; feld('id_stoss_vorlage').dispatchEvent(new Event('change', { bubbles: true })); await sleep(300);
+      txt += '##STOSS Vorlage Pkw: Masse=' + feld('id_stoss_masse').value + ' v0=' + feld('id_stoss_v0').value + ' Knoten=' + feld('id_stoss_knoten').value
+        + ' Zeilen=' + feld('id_stoss_punkte').value.split(nl).length + '; ' + feld('id_stoss_vergleich').textContent.trim() + nl;
+      st._abbruch(); await sleep(300);
+      txt += '##STOSS Abbrechen gleich: ' + (stand() === vorher) + nl;
+      await st._oeffnen(); await sleep(300);
+      feld('id_stoss_masse').value = '0'; st._ok(); await sleep(300);
+      txt += '##STOSS Masse 0 abgewiesen: ' + (stand() === vorher && feld('dialog_stoss').open) + nl;
+      st._abbruch(); await sleep(300);
+    }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
     let pdf = '';
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).pdf)}) {

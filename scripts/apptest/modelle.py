@@ -2528,4 +2528,45 @@ for _n in ("t67j_zi_rahmen_vier_gelenke", "t67j_ref_fna_rahmen"):
     else: m.d["stadyn"] = "1"; m.d["zeitverlauf"] = zv(**_kw)
     m.save(_n + ".d2beam")
 
+# T68: Stoßkörper (Stufe 3), Sollwerte aus nachrechnung/t68_nachrechnung.py
+def stoss(**kw):
+    s = {"aktiv": True, "name": "Kugel", "vorlage": "kugel", "masse": 0.1, "knoten": "2", "richtung": 90.0, "abstand": 0.5, "v0": 0.0,
+         "gravitation": True, "kennlinie": "linear", "k": 20000.0, "punkte": [], "entlastung": "elastisch", "ke": 20000.0}
+    s.update(kw); return s
+_PKW = dict(name="Pkw", vorlage="pkw", masse=1.5, abstand=0.0, v0=50 / 3.6, gravitation=False)
+_POLY = dict(kennlinie="polygon", punkte=[[0.1, 150.0], [0.6, 250.0], [0.9, 900.0]], entlastung="plastisch", ke=5000.0)
+def zi_stoss(m, st, **kw):
+    a = dict(xi=0.0, dt=0.001, dauer=0.5, tabelle_k=50); a.update(kw); zi(m, **_SPITZE, stoss=st, **a)
+def kragarm_masse(name, masse):
+    m = M(name, nlf=1); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, masse, 1.0e-6)
+    return m
+# a, b, e, f: starres Hindernis = Einspannung (Knoten 1)
+m = kragarm_masse("t68a", 10.0); zi_stoss(m, stoss(knoten="1", abstand=1.0, k=1000.0), dauer=1.2, tabelle_k=100); m.save("t68a_stoss_kugel_starr.d2beam")
+m = kragarm_masse("t68b", 10.0); zi_stoss(m, stoss(knoten="1", abstand=1.0, k=1000.0, entlastung="plastisch", ke=4000.0), dauer=1.2, tabelle_k=100)
+m.save("t68b_stoss_kugel_plastisch.d2beam")
+m = kragarm_masse("t68c", 1.0); zi_stoss(m, stoss(), dauer=0.45); m.d["apptest"] = {"pdf": True, "zv_umschalten": True, "stoss_dialog": True}
+m.save("t68c_stoss_kugel_masse.d2beam")
+m = kragarm_masse("t68d", 1.0e-4); zi_stoss(m, stoss(), dauer=0.345, dt=0.0005); m.save("t68d_stoss_kugel_masselos.d2beam")
+m = kragarm_masse("t68e", 10.0); zi_stoss(m, stoss(knoten="1", k=300.0, **_PKW), dauer=0.3); m.save("t68e_stoss_pkw_linear.d2beam")
+m = kragarm_masse("t68f", 10.0); zi_stoss(m, stoss(knoten="1", **_PKW, **_POLY), dauer=0.3); m.save("t68f_stoss_pkw_polygon.d2beam")
+m = kragarm_masse("t68g", 10.0); zi_stoss(m, stoss(**_PKW, **_POLY), dauer=0.6); m.save("t68g_stoss_pkw_kragarm.d2beam")
+# h: Einfeldträger mit Stabmasse (4 Elemente), Eigengewicht als Ausgangszustand, zwei Kontakte
+m = M("t68h", nlf=1, kombis=[["K1", "1"]]); m.d["dyn_neigv"] = 4; m.d["eig_solver"] = "0"; m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]; m.d["drehmasse"] = "false"
+a = m.knoten(0, 0); c = m.knoten(4, 0); b = m.knoten(8, 0)
+m.stab(a, c, nTeil=2); m.stab(c, b, nTeil=2)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+zi_stoss(m, stoss(abstand=0.1), dt=0.0001, dauer=0.5, tabelle_k=500, ausgang_art="kombination", ausgang_nr=1); m.save("t68h_stoss_traeger_eigengewicht.d2beam")
+# i: Stoßkörper und Bodenbeschleunigung zusammen: Meldung; i2: Knoten fehlt; i3: modal gerechnet, Hinweis
+m = kragarm_masse("t68i", 10.0); zi_stoss(m, stoss(), **_HALBSINUS); m.save("t68i_stoss_mit_boden.d2beam")
+m = kragarm_masse("t68i2", 10.0); zi_stoss(m, stoss(knoten="7")); m.save("t68i2_stoss_knoten_fehlt.d2beam")
+m = kragarm_masse("t68i3", 10.0); zi_stoss(m, stoss(), aktiv=True); m.d["stadyn"] = "1"; m.save("t68i3_stoss_modal.d2beam")
+# j: schräger Stoß 60° auf die Kragarmspitze; j2: 60° auf ein Lager, das nur in z hält (Lagerkraft = F sin 60°)
+m = kragarm_masse("t68j", 10.0); zi_stoss(m, stoss(richtung=60.0, abstand=0.0, v0=3.0, gravitation=False), dt=0.0001, dauer=0.1, tabelle_k=100); m.save("t68j_stoss_schraeg.d2beam")
+m = M("t68j2", nlf=1); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); m.lager(b, (0, 1, 0)); knotenmasse(m, b, 10.0, 1.0e-6)
+zi_stoss(m, stoss(richtung=60.0, abstand=0.0, v0=3.0, gravitation=False), dt=0.0001, dauer=0.02, tabelle_k=10); m.save("t68j2_stoss_schraeg_lager.d2beam")
+# k: Fließgelenk am Fuß und Stoß; Ausgabe in jedem 5. Schritt
+m = sdof_feder("t68k", 40.0, last=False); zi_stoss(m, stoss(masse=0.5), dauer=0.6, tabelle_k=10, dt_ausgabe=0.005); m.save("t68k_stoss_fliessgelenk.d2beam")
+
 print("Modelle geschrieben")

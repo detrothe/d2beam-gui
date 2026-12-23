@@ -449,8 +449,9 @@ Genauigkeit</a></li>
 <li><a href="#anfangswerte-und-freiheitsgrade-ohne-masse" id="toc-anfangswerte-und-freiheitsgrade-ohne-masse"><span class="toc-section-number">22.6</span> Anfangswerte und Freiheitsgrade
 ohne Masse</a></li>
 <li><a href="#nichtlineare-federn" id="toc-nichtlineare-federn"><span class="toc-section-number">22.7</span> Nichtlineare Federn</a></li>
-<li><a href="#kontrolle-energiebilanz" id="toc-kontrolle-energiebilanz"><span class="toc-section-number">22.8</span> Kontrolle: Energiebilanz</a></li>
-<li><a href="#beispiel-3" id="toc-beispiel-3"><span class="toc-section-number">22.9</span> Beispiel</a></li>
+<li><a href="#stoßkörper" id="toc-stoßkörper"><span class="toc-section-number">22.8</span> Stoßkörper</a></li>
+<li><a href="#kontrolle-energiebilanz" id="toc-kontrolle-energiebilanz"><span class="toc-section-number">22.9</span> Kontrolle: Energiebilanz</a></li>
+<li><a href="#beispiel-3" id="toc-beispiel-3"><span class="toc-section-number">22.10</span> Beispiel</a></li>
 </ul></li>
 <li><a href="#anhang-a-nachrechnung-mit-sympy" id="toc-anhang-a-nachrechnung-mit-sympy">Anhang A: Nachrechnung mit
 SymPy</a></li>
@@ -1667,6 +1668,30 @@ Eigenkreisfrequenz</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></td>
 <td style="text-align: left;">kinetische und elastische Energie,
 Dämpfungsarbeit, Arbeit der Lasten</td>
+<td style="text-align: center;">22.9</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>s</mi></msub><annotation encoding="application/x-tex">m_s</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐧</mi><annotation encoding="application/x-tex">\mathbf{n}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mn>0</mn></msub><annotation encoding="application/x-tex">g_0</annotation></semantics></math></td>
+<td style="text-align: left;">Stoßkörper: Masse, Weg in Stoßrichtung,
+Richtung, Abstand am Anfang</td>
+<td style="text-align: center;">22.8</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_K(s)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>e</mi></msub><annotation encoding="application/x-tex">k_e</annotation></semantics></math></td>
+<td style="text-align: left;">Kontaktkraft über der Eindrückung,
+Steigung der Entlastung</td>
+<td style="text-align: center;">22.8</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>r</mi><mi>e</mi><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">m_{red}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>c</mi></msub><annotation encoding="application/x-tex">t_c</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math></td>
+<td style="text-align: left;">reduzierte Masse, Kontaktdauer,
+Stoßzahl</td>
 <td style="text-align: center;">22.8</td>
 </tr>
 </tbody>
@@ -2079,7 +2104,8 @@ Querschnitt aus Schichten und Bewehrungslagen, Ansatzfunktionen mit
 Blasen, numerische Integration, gerissener Beton, Zuggurtmodell und die
 gemischte Formulierung für die Normalkraft.</p>
 <p>Teil 9 (Kapitel 21 und 22) behandelt das Antwortspektrum nach EC 8
-und die Zeitintegration am vollen System nach Newmark und HHT-α.</p>
+und die Zeitintegration am vollen System nach Newmark und HHT-α, auch
+mit Stoßkörper.</p>
 <h2 data-number="1.2" id="annahmen"><span class="header-section-number">1.2</span> Annahmen</h2>
 <ul>
 <li>Ebene Stabwerke in der
@@ -11760,7 +11786,9 @@ modale Zeitverlauf heißt dort „dynamisch (modal)“.</p>
 beiden Verfahren gleich. Du kannst also dieselbe Eingabe mit beiden
 rechnen und die Ergebnisse vergleichen.</p>
 <p>Beide rechnen auch nichtlineare Federn, das modale Verfahren als FNA
-(Abschnitt 16.5), die Zeitintegration nach Abschnitt 22.7.</p>
+(Abschnitt 16.5), die Zeitintegration nach Abschnitt 22.7. Einen
+Stoßkörper, zum Beispiel eine fallende Kugel, gibt es nur bei der
+Zeitintegration (Abschnitt 22.8).</p>
 <p><strong>Grenzen:</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>
 (Abschnitt 13.8) gibt es nur beim modalen Verfahren. Den Schichtenstab
@@ -12021,8 +12049,8 @@ prüfst. Ohne Dämpfung regt jeder Wechsel zwischen elastisch und
 plastisch hohe Eigenschwingungen an. Verschiebungen und Gelenkmomente
 stimmen dann schon, wenn Lagerkräfte noch um einige Prozent schwanken
 (App-Test t67j).</p>
-<p><strong>Beispiel</strong> (App-Test t67a). Kragarm aus 22.9 mit einem
-Federgelenk am Fuß,
+<p><strong>Beispiel</strong> (App-Test t67a). Kragarm aus 22.10 mit
+einem Federgelenk am Fuß,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">c = 10^5</annotation></semantics></math>
 kNm/rad, elastisch-plastisch mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>y</mi></msub><mo>=</mo><mi>±</mi><mn>40</mn></mrow><annotation encoding="application/x-tex">M_y = \pm 40</annotation></semantics></math>
@@ -12035,7 +12063,243 @@ s,
 s. Nach 0,4 s ist die Spitze um 60,54 mm verschoben, das Gelenk verdreht
 sich höchstens um 14,38 mrad und dissipiert 0,559 kNm. Eine unabhängige
 Rechnung am Einmassenschwinger ergibt dieselben Werte.</p>
-<h2 data-number="22.8" id="kontrolle-energiebilanz"><span class="header-section-number">22.8</span> Kontrolle: Energiebilanz</h2>
+<h2 data-number="22.8" id="stoßkörper"><span class="header-section-number">22.8</span> Stoßkörper</h2>
+<p>Eine Kugel fällt auf einen Balken, ein Fahrzeug prallt an eine
+Stütze: d2beam rechnet den stoßenden Körper als Punktmasse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>s</mi></msub><annotation encoding="application/x-tex">m_s</annotation></semantics></math>,
+die sich in einer festen Richtung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐧</mi><annotation encoding="application/x-tex">\mathbf{n}</annotation></semantics></math>
+bewegt und einen Knoten trifft. Sein Weg
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+ist eine zusätzliche Unbekannte. Am Anfang hat er den Abstand
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mn>0</mn></msub><annotation encoding="application/x-tex">g_0</annotation></semantics></math>
+vom Knoten und die Geschwindigkeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>0</mn></msub><annotation encoding="application/x-tex">v_0</annotation></semantics></math>.
+Mit der Verschiebung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐮</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_k</annotation></semantics></math>
+des Knotens ist die <strong>Eindrückung</strong> im Kontakt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>y</mi><mo>−</mo><msub><mi>g</mi><mn>0</mn></msub><mo>−</mo><msup><mi>𝐧</mi><mi>T</mi></msup><msub><mi>𝐮</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+s = y - g_0 - \mathbf{n}^T\mathbf{u}_k .
+</annotation></semantics></math></p>
+<p>Solange
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s \le 0</annotation></semantics></math>
+ist, fliegt der Körper frei. Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s &gt; 0</annotation></semantics></math>
+wirkt die Kontaktkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>K</mi></msub><annotation encoding="application/x-tex">F_K</annotation></semantics></math>
+auf den Körper zurück und auf den Knoten in Stoßrichtung:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><mover><mi>y</mi><mo accent="true">̈</mo></mover><mo>=</mo><msub><mi>m</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><msub><mi>g</mi><mi>n</mi></msub><mo>−</mo><msub><mi>F</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mo>+</mo><mi>𝐂</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo>+</mo><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mo>=</mo><mi>𝐅</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>𝐧</mi><mspace width="0.167em"></mspace><msub><mi>F</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m_s\,\ddot{y} = m_s\,g_n - F_K(s) , \qquad
+\mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{C}\,\dot{\mathbf{u}} + \mathbf{K}\,\mathbf{u} = \mathbf{F}(t) + \mathbf{n}\,F_K(s) .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>n</mi></msub><annotation encoding="application/x-tex">g_n</annotation></semantics></math>
+ist der Anteil der Erdbeschleunigung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>9</mn><mo>,</mo><mn>81</mn></mrow><annotation encoding="application/x-tex">g = 9{,}81</annotation></semantics></math>
+m/s² in Stoßrichtung, bei senkrechtem Fall also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>.
+Zug kann der Kontakt nicht übertragen. Der Körper springt deshalb zurück
+und kann wieder auftreffen.</p>
+<p><strong>Kontaktkennlinie.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_K(s)</annotation></semantics></math>
+ist linear
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>K</mi></msub><mo>=</mo><mi>k</mi><mspace width="0.167em"></mspace><mi>s</mi></mrow><annotation encoding="application/x-tex">F_K = k\,s</annotation></semantics></math>)
+oder ein Polygon. Mit dem Polygon beschreibst du zum Beispiel ein
+Fahrzeug mit weicher Knautschzone und steifer Fahrgastzelle. Bei der
+Entlastung gibt es zwei Möglichkeiten:</p>
+<ul>
+<li><strong>elastisch:</strong> Die Kraft geht auf derselben Linie
+zurück, es bleibt keine Verformung.</li>
+<li><strong>plastisch:</strong> Nach der größten Eindrückung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">s_{max}</annotation></semantics></math>
+fällt die Kraft mit der Steigung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>e</mi></msub><annotation encoding="application/x-tex">k_e</annotation></semantics></math>.
+Es bleibt die Eindrückung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>p</mi><mi>l</mi></mrow></msub><mo>=</mo><msub><mi>s</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>−</mo><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mi>/</mi><msub><mi>k</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">s_{pl} = s_{max} - F_{max}/k_e</annotation></semantics></math>,
+und die Fläche zwischen Be- und Entlastung ist dissipiert. Beim nächsten
+Stoß beginnt der Kontakt erst wieder bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>p</mi><mi>l</mi></mrow></msub><annotation encoding="application/x-tex">s_{pl}</annotation></semantics></math>.</li>
+</ul>
+<p><strong>Stoßzahl.</strong> Gegen ein starres Hindernis ist die
+Stoßzahl
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+das Verhältnis der Geschwindigkeiten nach und vor dem Stoß. Bei linearer
+Kennlinie mit plastischer Entlastung folgt sie aus den Energien
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow><mn>2</mn></msubsup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_{max}^2/(2k)</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow><mn>2</mn></msubsup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><msub><mi>k</mi><mi>e</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_{max}^2/(2k_e)</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><msqrt><mrow><mi>k</mi><mi>/</mi><msub><mi>k</mi><mi>e</mi></msub></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e = \sqrt{k/k_e} .
+</annotation></semantics></math></p>
+<p>Ein elastischer Kontakt hat
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e = 1</annotation></semantics></math>.
+Willst du eine bestimmte Stoßzahl haben, gibst du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>e</mi></msub><mo>=</mo><mi>k</mi><mi>/</mi><msup><mi>e</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">k_e = k/e^2</annotation></semantics></math>
+ein.</p>
+<p><strong>Lösung.</strong> Der Körper wird als weitere Gleichung mit
+der Masse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>s</mi></msub><annotation encoding="application/x-tex">m_s</annotation></semantics></math>
+und ohne Steifigkeit an das System angehängt. Der Kontakt ist eine
+nichtlineare Feder mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c = 0</annotation></semantics></math>,
+ihre ganze Kraft steckt in der Pseudokraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
+Gelöst wird mit dem Verfahren aus 22.7, zusammen mit allen anderen
+nichtlinearen Federn.</p>
+<p><strong>Zeitschritt.</strong> Ein Kontakt dauert oft nur wenige
+Millisekunden. Bei linearer Kennlinie und freier Knotenmasse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>k</mi></msub><annotation encoding="application/x-tex">m_k</annotation></semantics></math>
+ist die Dauer</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>c</mi></msub><mo>=</mo><mi>π</mi><mspace width="0.167em"></mspace><msqrt><mfrac><msub><mi>m</mi><mrow><mi>r</mi><mi>e</mi><mi>d</mi></mrow></msub><mi>k</mi></mfrac></msqrt><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>m</mi><mrow><mi>r</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><msub><mi>m</mi><mi>k</mi></msub></mrow><mrow><msub><mi>m</mi><mi>s</mi></msub><mo>+</mo><msub><mi>m</mi><mi>k</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+t_c = \pi\,\sqrt{\frac{m_{red}}{k}} , \qquad m_{red} = \frac{m_s\,m_k}{m_s + m_k} .
+</annotation></semantics></math></p>
+<p>Steht der Körper kurz vor einem Kontakt oder berührt er den Knoten,
+teilt d2beam den Zeitschritt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math>
+in gleiche Teile von höchstens
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>c</mi></msub><mi>/</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">t_c/30</annotation></semantics></math>;
+für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+gilt dabei die steilste Steigung der Kennlinie. Die größte Kontaktkraft
+ist damit auf etwa 0,2 % genau. Kraft, Dauer und Impuls jedes Kontakts
+kommen aus allen Rechenschritten. <strong>Schnittgrößen und
+Lagerkräfte</strong> gibt es aber nur zu den gespeicherten Zeitpunkten.
+Brauchst du ihre Größtwerte beim Stoß, wähle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>≤</mo><msub><mi>t</mi><mi>c</mi></msub><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">\Delta t \le t_c/10</annotation></semantics></math>.
+Ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math>
+zu groß, weist d2beam darauf hin.</p>
+<p><strong>Handformeln zur Kontrolle.</strong> Trifft der Körper mit der
+Geschwindigkeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+ohne Gravitation auf ein starres Hindernis, wird aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>m</mi><mi>s</mi></msub><msup><mi>v</mi><mn>2</mn></msup><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>k</mi><mspace width="0.167em"></mspace><msubsup><mi>s</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\tfrac12 m_s v^2 = \tfrac12 k\,s_{max}^2</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>=</mo><mi>v</mi><mspace width="0.167em"></mspace><msqrt><mrow><mi>k</mi><mspace width="0.167em"></mspace><msub><mi>m</mi><mi>s</mi></msub></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_{max} = v\,\sqrt{k\,m_s} .
+</annotation></semantics></math></p>
+<p>Das ist Gl. (C.1) in DIN EN 1991-1-7 [27]. Der Ausdruck nennt diesen
+Wert, mit Gravitation und Polygon entsprechend aus der Energie. Fällt
+der Körper aus der Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+auf ein Tragwerk, dessen Masse klein gegen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>s</mi></msub><annotation encoding="application/x-tex">m_s</annotation></semantics></math>
+ist, gilt der <strong>Stoßfaktor</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>=</mo><msub><mi>u</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msqrt><mrow><mn>1</mn><mo>+</mo><mfrac><mrow><mn>2</mn><mi>h</mi></mrow><msub><mi>u</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub></mfrac></mrow></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>u</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><mi>g</mi></mrow><msub><mi>k</mi><mrow><mi>g</mi><mi>e</mi><mi>s</mi></mrow></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+u_{max} = u_{st}\left(1 + \sqrt{1 + \frac{2h}{u_{st}}}\right) , \qquad u_{st} = \frac{m_s\,g}{k_{ges}} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mrow><mi>g</mi><mi>e</mi><mi>s</mi></mrow></msub><annotation encoding="application/x-tex">k_{ges}</annotation></semantics></math>
+ist die Steifigkeit von Kontakt und Tragwerk hintereinander,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">u_{max}</annotation></semantics></math>
+der Weg des Körpers ab der ersten Berührung. Hat das Tragwerk eine
+nennenswerte Masse, wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">F_{max}</annotation></semantics></math>
+größer, weil der Knoten durch seine Trägheit wie ein festes Hindernis
+wirkt, die Verschiebung aber kleiner.</p>
+<p><strong>Beispiele.</strong> Kragarm aus 22.10 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2250</mn></mrow><annotation encoding="application/x-tex">k = 2250</annotation></semantics></math>
+kN/m an der Spitze, ohne Dämpfung. Die Sollwerte kommen aus einer
+unabhängigen Rechnung nach Runge-Kutta
+(<code>scripts/apptest/nachrechnung/t68_nachrechnung.py</code>):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 51%" />
+<col style="width: 17%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">App-Test</th>
+<th style="text-align: left;">Fall</th>
+<th style="text-align: left;">Größe</th>
+<th style="text-align: right;">Soll</th>
+<th style="text-align: right;">d2beam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">t68a</td>
+<td style="text-align: left;">Kugel 0,1 t aus 1 m, starr,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">k = 1000</annotation></semantics></math>
+kN/m</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">F_{max}</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: right;">45,29</td>
+<td style="text-align: right;">45,18</td>
+</tr>
+<tr>
+<td style="text-align: left;">t68c</td>
+<td style="text-align: left;">Kugel 0,1 t aus 0,5 m auf 1 t,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>20</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">k = 20\,000</annotation></semantics></math>
+kN/m</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">F_{max}</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: right;">134,46</td>
+<td style="text-align: right;">134,29</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">u_{max}</annotation></semantics></math>
+[mm]</td>
+<td style="text-align: right;">12,11</td>
+<td style="text-align: right;">12,10</td>
+</tr>
+<tr>
+<td style="text-align: left;">t68f</td>
+<td style="text-align: left;">Pkw 1,5 t, 50 km/h, Polygon, starr</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">F_{max}</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: right;">472,86</td>
+<td style="text-align: right;">472,88</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">s_{max}</annotation></semantics></math>
+[mm]</td>
+<td style="text-align: right;">702,9</td>
+<td style="text-align: right;">702,9</td>
+</tr>
+<tr>
+<td style="text-align: left;">t68g</td>
+<td style="text-align: left;">derselbe Pkw auf den Kragarm mit 10 t</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">F_{max}</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: right;">386,35</td>
+<td style="text-align: right;">386,44</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">u_{max}</annotation></semantics></math>
+[mm]</td>
+<td style="text-align: right;">153,45</td>
+<td style="text-align: right;">153,47</td>
+</tr>
+</tbody>
+</table>
+<p>Das Polygon des Pkw geht durch (0,1 m; 150 kN), (0,6 m; 250 kN) und
+(0,9 m; 900 kN),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>e</mi></msub><mo>=</mo><mn>5000</mn></mrow><annotation encoding="application/x-tex">k_e = 5000</annotation></semantics></math>
+kN/m. Der Pkw hat am Anfang 144,7 kNm kinetische Energie. Beim Stoß
+gegen das starre Hindernis werden davon 122,3 kNm dissipiert, er prallt
+mit 5,46 m/s zurück.</p>
+<p><strong>Grenzen:</strong></p>
+<ul>
+<li>Es gibt einen Stoßkörper und einen getroffenen Knoten. Die Richtung
+bleibt fest, Reibung quer dazu gibt es nicht.</li>
+<li>Stoßkörper und Bodenbeschleunigung zusammen weist d2beam ab, weil
+der Körper nicht mit dem Boden verbunden ist.</li>
+<li>Die Werte der Vorlagen Pkw und Lkw sind
+<strong>Lehrbeispiele</strong>. Anpralllasten nach DIN EN 1991-1-7
+ersetzen sie nicht. Der Anhang C zur Stoßdynamik ist in Deutschland
+nicht verbindlich und in der Regel nur für eine Vorbemessung
+geeignet.</li>
+<li>Örtliche Schäden am Tragwerk und höhere Festigkeiten bei schneller
+Belastung sind nicht erfasst.</li>
+</ul>
+<h2 data-number="22.9" id="kontrolle-energiebilanz"><span class="header-section-number">22.9</span> Kontrolle: Energiebilanz</h2>
 <p>Zu jedem Zeitpunkt muss die Energie aufgehen:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub></munder><mo>+</mo><munder><munder><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>𝐮</mi><mi>T</mi></msup><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub></munder><mo>+</mo><munder><munder><mrow><mo>∫</mo><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐂</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mi>D</mi></msub></munder><mo>=</mo><msub><mi>E</mi><mn>0</mn></msub><mo>+</mo><munder><munder><mrow><mo>∫</mo><msup><mi>𝐅</mi><mi>T</mi></msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><mo accent="true">⏟</mo></munder><mi>W</mi></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \underbrace{\tfrac12\,\dot{\mathbf{u}}^T\mathbf{M}\,\dot{\mathbf{u}}}_{E_{kin}}
@@ -12064,6 +12328,14 @@ bleibenden Federverformungen Arbeit; dieser Anteil
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>F</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>s</mi><mrow><mi>p</mi><mi>l</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum F_{0j}\,\Delta s_{pl,j}</annotation></semantics></math>
 zählt zu
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>.</p>
+<p>Mit einem Stoßkörper (Abschnitt 22.8) enthält
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>0</mn></msub><annotation encoding="application/x-tex">E_0</annotation></semantics></math>
+auch seine kinetische Energie am Anfang und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+die Arbeit der Gravitation. Die Arbeit der Kontaktkraft berechnet d2beam
+aus der Kennlinie und nicht mit der Trapezregel. Die Bilanz geht deshalb
+nicht von selbst auf: Die Differenz zeigt hier, ob der Kontakt fein
+genug aufgelöst ist.</p>
 <p><strong>Vorsicht:</strong> Eine aufgehende Bilanz zeigt, dass richtig
 integriert wurde. Den Periodenfehler durch einen zu großen Zeitschritt
 zeigt sie nicht. Mit nichtlinearen Federn und Newmark
@@ -12072,7 +12344,7 @@ zeigt sie nicht. Mit nichtlinearen Federn und Newmark
 geht sie sogar bei jedem Zeitschritt auf, auch wenn das Fließen nur grob
 getroffen wird. Prüfe hier immer mit halbem
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math>.</p>
-<h2 data-number="22.9" id="beispiel-3"><span class="header-section-number">22.9</span> Beispiel</h2>
+<h2 data-number="22.10" id="beispiel-3"><span class="header-section-number">22.10</span> Beispiel</h2>
 <p>Kragarm ohne Eigenmasse,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI = 48\,000</annotation></semantics></math>
 kNm²,
@@ -12289,6 +12561,9 @@ S. 67–94.</p>
 Numerical Dissipation for Time Integration Algorithms in Structural
 Dynamics. Earthquake Engineering and Structural Dynamics 5 (1977), S.
 283–292.</p>
+<p>[27] DIN EN 1991-1-7: Eurocode 1: Einwirkungen auf Tragwerke – Teil
+1-7: Allgemeine Einwirkungen – Außergewöhnliche Einwirkungen, mit
+Nationalem Anhang DIN EN 1991-1-7/NA.</p>
 </div>
 </body>
 </html>

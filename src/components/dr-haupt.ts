@@ -117,7 +117,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.11.0, 23-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.12.0, 23-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -1383,6 +1383,10 @@ export class drHaupt extends LitElement {
         <div id="id_block_zeitverlauf">
           <hr />
           <dr-zeitverlauf id="id_zeitverlauf"></dr-zeitverlauf>
+        </div>
+        <div id="id_block_stoss" hidden>
+          <hr />
+          <dr-stosskoerper id="id_stosskoerper"></dr-stosskoerper>
         </div>
         <div id="id_block_antwortspektrum" hidden>
           <hr />

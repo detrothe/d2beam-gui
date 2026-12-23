@@ -15,6 +15,7 @@
 // Keine Importe aus rechnen oder cad.
 
 import type { Federgesetz } from './federkennlinien';
+import type { TStosskoerper, TStossLoesung } from './stoss';
 import { nj_koeffizienten, type TEnergie, type TExtrem } from './zeitverlauf';
 import { gauss } from './gauss';
 
@@ -52,6 +53,16 @@ export interface TDynSystem {
     u_stat: number[] | null;                                // statischer Ausgangszustand (Federn starten dort)
     federn: TNLFeder[];                                     // nichtlineare Federn (leer = linear)
     C?: number[][];                                         // Dämpfungsmatrix, nur Zeitintegration am vollen System
+    stoss?: TDynStoss;                                      // Stoßkörper, nur Zeitintegration am vollen System
+}
+
+//------------------------------------------------------------------------------------------------
+export interface TDynStoss {
+    //--------------------------------------------------------------------------------------------
+    eingabe: TStosskoerper;
+    ieq: number[];             // Gleichungen des getroffenen Knotens (-1 = gehalten)
+    n: number[];               // Stoßrichtung in den Richtungen dieser Gleichungen
+    g: number;                 // Erdbeschleunigung in Stoßrichtung in m/s²
 }
 
 //------------------------------------------------------------------------------------------------
@@ -77,6 +88,7 @@ export interface TDynLoesung {
     hinweise: string[];
     energie?: TEnergie;        // nur Zeitintegration am vollen System
     federwerte?: TFederwerte[];   // nur Zeitintegration am vollen System: je Feder aus allen Rechenschritten
+    stoss?: TStossLoesung;
 }
 
 //------------------------------------------------------------------------------------------------

@@ -3305,6 +3305,69 @@ def _t67_summe(z):
     return sum(zahl(r[j]) for r in rows if r[2] == 's [mrad]')
 
 
+# T68: Stoßkörper (Stufe 3), Sollwerte aus nachrechnung/t68_nachrechnung.py; Zeitschritt bei Kontakt t_c/30, dort Fehler um 0,2 %
+def _t68(spalte, nr=1):
+    def f(z):
+        kopf, rows = tabelle_mit_kopf(z, 'Kontakte (')
+        return zahl(rows[nr - 1][[k.replace('\xa0', ' ') for k in kopf].index(spalte)].replace(' *', ''))
+    return f
+_T68 = {k: v for k, v in (('a', 't68a_stoss_kugel_starr'), ('b', 't68b_stoss_kugel_plastisch'), ('c', 't68c_stoss_kugel_masse'),
+    ('d', 't68d_stoss_kugel_masselos'), ('e', 't68e_stoss_pkw_linear'), ('f', 't68f_stoss_pkw_polygon'), ('g', 't68g_stoss_pkw_kragarm'),
+    ('h', 't68h_stoss_traeger_eigengewicht'), ('j', 't68j_stoss_schraeg'), ('j2', 't68j2_stoss_schraeg_lager'), ('k', 't68k_stoss_fliessgelenk'))}
+# je Kontakt: Beginn [s], Dauer [ms], Fmax [kN], Impuls [kNs], v davor und danach [m/s]
+for _m, _nr, _soll in (
+        ('a', 1, (0.45153, 31.86, 45.286, 0.9171, 4.4295, -4.4295)), ('b', 1, (0.45153, 23.89, 45.286, 0.6879, 4.4295, -2.2147)),
+        ('c', 1, (0.31928, 6.725, 134.457, 0.5757, 3.1321, -2.5591)), ('d', 2, (0.31971, 21.384, 49.704, 0.6465, 3.1297, -3.1252)),
+        ('e', 1, (0.0, 222.14, 294.628, 41.6667, 13.8889, -13.8889)), ('f', 1, (0.0, 108.55, 472.859, 29.0235, 13.8889, -5.4601)),
+        ('g', 1, (0.0, 106.42, 386.354, 24.9278, 13.8889, -2.7296)), ('h', 1, (0.14280, 6.840, 58.859, 0.2546, 1.4008, -1.0783)),
+        ('h', 2, (0.37192, 6.620, 51.843, 0.2164, 1.1022, -0.9970)), ('j', 1, (0.0, 6.992, 133.508, 0.5943, 3.0, -2.9434)),
+        ('k', 1, (0.31928, 15.480, 310.372, 3.0555, 3.1321, -2.8271))):
+    _rel = 0.005 if (_m, _nr) == ('h', 2) else 0.01 if _m == 'd' else 0.004      # h: der zweite Stoß hängt empfindlich vom ersten ab
+    for _sp, _w, _abs in zip(('t [s]', 'Dauer [ms]', 'Fmax [kN]', 'Impuls [kNs]', 'v davor [m/s]', 'v danach [m/s]'), _soll, (0.00005, 0, 0, 0, 0, 0)):
+        PRUEFUNGEN.append((_T68[_m], f'Kontakt {_nr}: {_sp}', _w, max(_abs, _rel * abs(_w)) if _sp != 't [s]' or _nr == 1 and _m == 'd' else (0.001 if _nr == 2 else 0.00005), _t68(_sp, _nr)))
+PRUEFUNGEN.append((_T68['a'], 'Rücksprung auf die Fallhöhe v²/2g [m]', 1.0, 0.002, lambda z: _t68('v danach [m/s]')(z) ** 2 / 19.62))
+PRUEFUNGEN.append((_T68['b'], 'Rücksprung ab Hindernis [m] (Scheitel 0,216 m über dem Berührpunkt)', 0.2160, 0.002,
+                   lambda z: zv_text(z, r'bleibende Eindrückung ([0-9.,]+) mm') / 1000 * -1 + _t68('v danach [m/s]')(z) ** 2 / 19.62))
+PRUEFUNGEN.append((_T68['c'], 'max w Knoten 2 [mm]', 12.108, 0.02, lambda z: zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm')))
+for _m, _werte, _tol in (('c', ((0.35, 11.6597), (0.4, -6.0994), (0.45, -2.9011)), 0.02), ('g', ((0.05, 18.5907), (0.1, 88.6300), (0.3, -69.9575), (0.6, 148.2558)), 0.05),
+                         ('h', ((0.2, 3.3333 - 0.8437), (0.3, 3.3333 - 0.4607), (0.4, 3.3333 + 3.0706), (0.5, 3.3333 + 3.4227)), 0.02), ('k', ((0.35, 6.9149), (0.4, 20.2768), (0.5, 39.5004), (0.6, 48.7241)), 0.03)):
+    for _t, _u in _werte:
+        PRUEFUNGEN.append((_T68[_m], f'w Knoten 2 bei t = {_t} s [mm]', _u, _tol, lambda z, t=_t: zv_wert(z, t, 'w Knoten 2')))
+PRUEFUNGEN.append((_T68['d'], 'max w wie nach dem Stoßfaktor [mm]', 20.2375, 0.02 * 20.2375, lambda z: zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm')))
+PRUEFUNGEN.append((_T68['g'], 'max w Knoten 2 [mm]', 153.452, 0.05, lambda z: zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm')))
+for _m, _s in (('e', 982.093), ('f', 702.858), ('g', 662.932)):
+    PRUEFUNGEN.append((_T68[_m], 'größte Eindrückung [mm]', _s, 0.1, lambda z: zv_text(z, r'größte Eindrückung smax = ([0-9.,]+) mm')))
+PRUEFUNGEN.append((_T68['f'], 'bleibende Eindrückung [mm]', 702.858 - 472.859 / 5.0, 0.1, lambda z: zv_text(z, r'bleibende Eindrückung ([0-9.,]+) mm')))
+PRUEFUNGEN.append((_T68['f'], 'dissipierte Energie = ½ m (v² - v²) [kNm]', 0.75 * (13.8889 ** 2 - 5.4601 ** 2), 0.1, lambda z: zv_text(z, r'dissipierte Energie ([0-9.,]+) kNm')))
+PRUEFUNGEN.append((_T68['a'], 'Text: Handrechnung Fmax [kN]', 45.2863, 0.001, lambda z: zv_text(z, r'Zum Vergleich.*Fmax = ([0-9.,]+) kN')))
+PRUEFUNGEN.append((_T68['b'], 'Text: Stoßzahl √(k/k_e)', 0.5, 1e-6, lambda z: zv_text(z, r'Stoßzahl e = ([0-9.,]+)')))
+PRUEFUNGEN.append((_T68['f'], 'Text: Handrechnung Fmax [kN]', 472.859, 0.01, lambda z: zv_text(z, r'Zum Vergleich.*Fmax = ([0-9.,]+) kN')))
+PRUEFUNGEN.append((_T68['e'], 'max Lagerkraft Az\' Knoten 1 = Fmax [kN]', 294.628, 0.02, lambda z: zv_lager(z, 1, "Az' [kN]", 'max')))
+PRUEFUNGEN.append((_T68['j2'], 'Fmax = v √(k m_red), m_red mit 10 t/cos²60° [kN]', 3.0 * math.sqrt(20000.0 * 0.1 * 40.0 / 40.1), 0.1, _t68('Fmax [kN]')))
+PRUEFUNGEN.append((_T68['j2'], "max Lagerkraft Az' = Fmax sin 60° [kN]", 116.047, 0.15, lambda z: zv_lager(z, 2, "Az' [kN]", 'max')))
+PRUEFUNGEN.append((_T68['j'], 'max u in Stoßrichtung bei 0,1 s: w [mm]', 3.405, 0.01, lambda z: zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm')))
+PRUEFUNGEN.append((_T68['k'], 'Ehyst des Gelenks [kNm]', 0.42680, 0.002, _t67_feder('1 Ma', 's [mrad]', 'Ehyst [kNm]')))
+PRUEFUNGEN.append((_T68['k'], 'Gelenkmoment max [kNm]', 40.0, 1e-6, lambda z: max(abs(_t67_feder('1 Ma', 'F [kNm]', 'max')(z)), abs(_t67_feder('1 Ma', 'F [kNm]', 'min')(z)))))
+for _m in _T68.values():
+    PRUEFUNGEN.append((_m, 'Energiebilanz, größte Differenz [%]', 0.0, 0.5, lambda z: zv_text(z, r'größte Differenz ([-0-9.,]+) %')))
+PRUEFUNGEN.append(('t68i_stoss_mit_boden', 'Meldung Stoßkörper und Bodenbeschleunigung', 1.0, 0.0,
+                   lambda z: float(any(r.startswith('Stoßkörper und Bodenbeschleunigung gehen vorerst nicht zusammen') for r in z))))
+PRUEFUNGEN.append(('t68i2_stoss_knoten_fehlt', 'Meldung: Knoten gibt es nicht', 1.0, 0.0,
+                   lambda z: float(any(r.startswith('Zeitverlauf: den Knoten mit der ID 7 (Stoßkörper) gibt es nicht') for r in z))))
+PRUEFUNGEN.append(('t68i3_stoss_modal', 'Hinweis: Stoßkörper nur mit Zeitintegration', 1.0, 0.0,
+                   lambda z: float(any(r.startswith('Hinweis: der Stoßkörper wird nur mit') for r in z))))
+for _m in ('t68i_stoss_mit_boden', 't68i2_stoss_knoten_fehlt'):
+    PRUEFUNGEN.append((_m, 'keine Ergebnisse', 0.0, 0.0, lambda z: float(any(r.startswith('## Zeitverlauf') for r in z))))
+for _mu, _text in ((r'^##STOSS Vergleich: .*F max = 141,06 kN.*Bild=true', 'Dialog: Vergleichswerte und Bild'), (r'^##STOSS Dialog gleich: true', 'Dialog mit ok: Eingabe gleich'),
+                   (r'^##STOSS Vorlage Pkw: Masse=1.5 v0=13.89 Knoten=2 Zeilen=3', 'Vorlage Pkw füllt die Felder, Knoten bleibt'),
+                   (r'^##STOSS Abbrechen gleich: true', 'Abbrechen verwirft'), (r'^##STOSS Masse 0 abgewiesen: true', 'Masse 0 wird abgewiesen'),
+                   (r'^##UMSCHALTEN zurück gleich: true', 'Umschalten: Eingabe gleich'), (r'^##UMSCHALTEN geladen gleich: true', 'gespeichert und geladen: gleich'),
+                   (r'^##UMSCHALTEN Dialog gleich: true', 'Dialog Zeitverlauf mit ok: Stoßkörper bleibt')):
+    PRUEFUNGEN.append((_T68['c'], _text, 1.0, 0.0, _t66g(_mu)))
+PRUEFUNGEN.append((_T68['c'], 'PDF: Stoßkörper in der Eingabe', 1.0, 0.0, lambda z: pdf_hat(z, r'Stoßkörper „Kugel“: Masse 0,1 t, Knoten 2')))
+PRUEFUNGEN.append((_T68['c'], 'PDF: Tabelle der Kontakte', 1.0, 0.0, lambda z: pdf_hat(z, r'^Kontakte')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

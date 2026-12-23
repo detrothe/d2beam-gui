@@ -10,6 +10,10 @@
 // die Federverformungen s = s_0 + Bᵀ u zurückführen: u = û - (1+α) K*⁻¹ B r, also s = ŝ - H r mit H = (1+α) Bᵀ K*⁻¹ B. K* bleibt
 // konstant und wird nur einmal je Schrittweite zerlegt. Findet der Newton keine Lösung, wird der Schritt halbiert (bis h/64).
 //
+// Ein Stoßkörper (Stufe 3) ist eine weitere Gleichung hinter denen des Tragwerks (Weg y der Punktmasse, Steifigkeit null) und
+// eine weitere Feder mit c = 0 zwischen Körper und Knoten. Solange Kontakt besteht oder im nächsten Schritt möglich ist, wird
+// der Zeitschritt in gleiche Teile geteilt.
+//
 // Die Lösung kommt wie beim modalen Verfahren als „Koordinaten mal Formen“ zurück. Die Koordinaten sind hier die
 // Verschiebungen der Freiheitsgrade selbst, die Formen Einheitsvektoren.
 //
@@ -17,6 +21,7 @@
 
 import { TFederSatz, type TDynSystem, type TDynLoesung, type TFederwerte, type TNLFeder, type Zeitintegrator } from './zv_integration';
 import { extrem_neu, extrem_dazu, type TEnergie } from './zeitverlauf';
+import { FederStoss, stoss_steilste, type TKontakt, type TStossLoesung } from './stoss';
 
 //------------------------------------------------------------------------------------------------
 export interface TDirektParameter {
@@ -230,8 +235,162 @@ function feder_nachgiebigkeit(federn: TNLFeder[], mitN: boolean[], neq: number, 
     return { X: X, H: H, E: E };
 }
 
+//------------------------------------------------------------------------------------------------
+function matrix_erweitert(A: number[][]): number[][] {
+    //--------------------------------------------------------------------------------------------
+    // eine Zeile und Spalte mit Nullen dazu
+    const B = A.map((zeile) => [...zeile, 0.0]);
+    B.push(new Array(A.length + 1).fill(0.0));
+    return B;
+}
+
+//------------------------------------------------------------------------------------------------
+function vektor_erweitert(x: number[] | null): number[] | null {
+    //--------------------------------------------------------------------------------------------
+    if (!x) return null;
+    return [...x, 0.0];
+}
+
+//------------------------------------------------------------------------------------------------
+function system_mit_stoss(sys: TDynSystem): TDynSystem {
+    //--------------------------------------------------------------------------------------------
+    // Tragwerk und Stoßkörper: letzte Gleichung = Weg y des Körpers, letzte Feder = Kontakt s = y - nᵀ u_k - g_0
+    const stoss = sys.stoss!;
+    const iy = sys.neq;
+    const M = matrix_erweitert(sys.M);
+    M[iy][iy] = stoss.eingabe.masse;
+    const federn: TNLFeder[] = [];
+    for (const fe of sys.federn) {
+        if (fe.normalkraft) {
+            const nk = fe.normalkraft;
+            federn.push({ ...fe, normalkraft: { N0: nk.N0, a: [...nk.a, 0.0], d: nk.d } });
+        } else federn.push(fe);
+    }
+    federn.push({
+        name: 'Stoß', art: 'N', ieq: [iy, ...stoss.ieq], b: [1.0, ...stoss.n.map((x) => -x)], c: 0.0,
+        gesetz: new FederStoss(stoss.eingabe), sigma: 1.0, s0: -stoss.eingabe.abstand
+    });
+    return {
+        ...sys, neq: iy + 1, M: M, K: matrix_erweitert(sys.K), C: sys.C ? matrix_erweitert(sys.C) : undefined,
+        F: vektor_erweitert(sys.F), Mrx: vektor_erweitert(sys.Mrx), Mrz: vektor_erweitert(sys.Mrz),
+        u0: vektor_erweitert(sys.u0), u_stat: vektor_erweitert(sys.u_stat), federn: federn
+    };
+}
+
+//------------------------------------------------------------------------------------------------
+function zeitschritt_kontakt(sys: TDynSystem): number {
+    //--------------------------------------------------------------------------------------------
+    // t_c/30 mit der Kontaktdauer t_c = π √(m_red/k) aus Körper und Knotenmasse. Bei einem fast masselosen Knoten bestimmt der
+    // Körper die Dauer, seine kurze Eigenschwingung wird dann nicht mehr aufgelöst (m_red zählt mit mindestens m_s/100)
+    const stoss = sys.stoss!;
+    const m_s = stoss.eingabe.masse;
+    let k = stoss_steilste(stoss.eingabe);
+    if (stoss.eingabe.entlastung === 'plastisch') k = Math.max(k, stoss.eingabe.ke);
+    let m_k = 0.0;
+    let beweglich = false;
+    for (let i = 0; i < stoss.ieq.length; i++) {
+        if (stoss.ieq[i] < 0 || Math.abs(stoss.n[i]) < 1.0e-9) continue;
+        beweglich = true;
+        for (let j = 0; j < stoss.ieq.length; j++) {
+            if (stoss.ieq[j] >= 0) m_k += stoss.n[i] * sys.M[stoss.ieq[i]][stoss.ieq[j]] * stoss.n[j];
+        }
+    }
+    let m_red = m_s;
+    if (beweglich) m_red = Math.max(m_s * m_k / (m_s + m_k), 0.01 * m_s);
+    return Math.PI * Math.sqrt(m_red / k) / 30.0;
+}
+
 // Zerlegung von K* und Beiwerte für eine Schrittweite
 interface TSchrittweite { c0: number; c1: number; zerlegung: TProfilCholesky; federn: TFederNachgiebigkeit }
+
+//------------------------------------------------------------------------------------------------
+class TKontaktverlauf {
+    //--------------------------------------------------------------------------------------------
+    // Kontakte des Stoßkörpers aus allen Rechenschritten: Beginn und Ende linear im Schritt interpoliert
+    readonly gesetz: FederStoss;
+    private readonly g: number;
+    private readonly kontakte: TKontakt[] = [];
+    private n_kontakte = 0;
+    private aktuell: TKontakt | null = null;
+    private t = -1.0;                        // Werte am Ende des letzten Schritts
+    private s = 0.0;
+    private F = 0.0;
+    private v = 0.0;
+    private grenze = 0.0;                    // Eindrückung, ab der Kontakt besteht
+    private F_max = 0.0;
+    private t_F_max = 0.0;
+    private s_max = 0.0;
+    private t_s_max = 0.0;
+
+    constructor(gesetz: FederStoss, g: number) {
+        this.gesetz = gesetz;
+        this.g = g;
+    }
+
+    private beginnen(t0: number, v: number) {
+        this.aktuell = { t0: t0, dauer: 0.0, F_max: 0.0, s_max: 0.0, impuls: 0.0, v_vor: v, v_nach: v, offen: false };
+        this.n_kontakte++;
+        if (this.kontakte.length < 200) this.kontakte.push(this.aktuell);
+    }
+
+    auswerten(t: number, s: number, v: number) {
+        if (t <= this.t) return;             // Zeitpunkt schon ausgewertet
+        const F = this.gesetz.kraft(s);
+        const h = t - this.t;
+        const erster = this.t < 0.0;
+        if (F > 0.0 && !this.aktuell) {
+            let t0 = t;
+            let v0 = v;
+            if (!erster) {
+                let anteil = 0.0;
+                if (s > this.s) anteil = Math.min(Math.max((this.grenze - this.s) / (s - this.s), 0.0), 1.0);
+                t0 = this.t + anteil * h;
+                v0 = this.v + this.g * anteil * h;
+            }
+            this.beginnen(t0, v0);
+            this.aktuell!.impuls += 0.5 * F * (t - t0);
+        } else if (F > 0.0 && this.aktuell) {
+            this.aktuell.impuls += 0.5 * (this.F + F) * h;
+        } else if (this.aktuell) {
+            const grenze = this.gesetz.bleibend();
+            let anteil = 1.0;
+            if (s < this.s) anteil = Math.min(Math.max((this.s - grenze) / (this.s - s), 0.0), 1.0);
+            this.aktuell.impuls += 0.5 * this.F * anteil * h;
+            this.aktuell.dauer = this.t + anteil * h - this.aktuell.t0;
+            this.aktuell.v_nach = v - this.g * (1.0 - anteil) * h;
+            this.aktuell = null;
+        }
+        if (this.aktuell) {
+            this.aktuell.F_max = Math.max(this.aktuell.F_max, F);
+            this.aktuell.s_max = Math.max(this.aktuell.s_max, s);
+        }
+        if (F > this.F_max) {
+            this.F_max = F;
+            this.t_F_max = t;
+        }
+        if (s > this.s_max) {
+            this.s_max = s;
+            this.t_s_max = t;
+        }
+        this.t = t;
+        this.s = s;
+        this.F = F;
+        this.v = v;
+        this.grenze = this.gesetz.bleibend();
+    }
+
+    ergebnis(y: Float64Array, v: Float64Array, s: Float64Array, F: Float64Array, h: number, t_ende: number, v_ende: number): TStossLoesung {
+        if (this.aktuell) {
+            this.aktuell.offen = true;
+            this.aktuell.dauer = t_ende - this.aktuell.t0;
+            this.aktuell.v_nach = v_ende;
+        }
+        return {
+            y: y, v: v, s: s, F: F, F_max: this.F_max, t_F_max: this.t_F_max, s_max: this.s_max, t_s_max: this.t_s_max,
+            bleibend: this.gesetz.bleibend(), E_diss: this.gesetz.dissipiert(), h: h, kontakte: this.kontakte, n_kontakte: this.n_kontakte
+        };
+    }
+}
 
 //------------------------------------------------------------------------------------------------
 export class NewmarkHHT implements Zeitintegrator {
@@ -242,7 +401,10 @@ export class NewmarkHHT implements Zeitintegrator {
         this.name = p.name;
     }
 
-    rechnen(sys: TDynSystem, t: Float64Array): TDynLoesung | string {
+    rechnen(tragwerk: TDynSystem, t: Float64Array): TDynLoesung | string {
+        const stoss = tragwerk.stoss;
+        let sys = tragwerk;
+        if (stoss) sys = system_mit_stoss(tragwerk);
         const neq = sys.neq;
         const nt = t.length;
         const dt = t[1] - t[0];
@@ -250,6 +412,8 @@ export class NewmarkHHT implements Zeitintegrator {
         const hinweise: string[] = [];
         const federn = sys.federn;
         const ns = federn.length;
+        const nf = tragwerk.federn.length;          // davon Federn des Tragwerks, danach der Kontakt
+        const iy = tragwerk.neq;                    // Gleichung des Stoßkörpers
         const satz = new TFederSatz(sys);
 
         const M = zeilen_aus_matrix(sys.M);
@@ -269,6 +433,7 @@ export class NewmarkHHT implements Zeitintegrator {
             if (sys.Mrz && sys.agz) {
                 for (let e = 0; e < neq; e++) F[e] -= sys.Mrz[e] * sys.agz[i];
             }
+            if (stoss) F[iy] += stoss.eingabe.masse * stoss.g;
         };
 
         // ---- wirksame Steifigkeit K* = M/(β h²) + (1+α) (γ/(β h) C + K), einmal je Schrittweite zerlegt --------
@@ -331,6 +496,7 @@ export class NewmarkHHT implements Zeitintegrator {
         if (sys.u0) {
             for (let e = 0; e < neq; e++) u[e] = sys.u0[e];
         }
+        if (stoss) v[iy] = stoss.eingabe.v0;
         const F_alt = new Float64Array(neq);
         const Ku = new Float64Array(neq);           // K u + B r: innere Kräfte
         const Cv = new Float64Array(neq);
@@ -368,7 +534,7 @@ export class NewmarkHHT implements Zeitintegrator {
             for (let j = 0; j < ns; j++) feder_dazu(federn[j], satz.r[j], Ku);
         };
 
-        // Anfangsbeschleunigung M a = F - K u - B r (v = 0), ohne Masse a = 0
+        // Anfangsbeschleunigung M a = F - K u - B r (Tragwerk v = 0), ohne Masse a = 0
         innere_kraefte();
         for (let e = 0; e < neq; e++) a[e] = F_alt[e] - Ku[e];
         M_zerlegt.loesen(a);
@@ -378,6 +544,8 @@ export class NewmarkHHT implements Zeitintegrator {
         // Ausgangszustand (s_0, F_0). Dessen Lasten bleiben stehen und leisten an bleibenden Verformungen die Arbeit
         // F_0 Δs_pl, sie gehört zu W.
         const federwerte: TFederwerte[] = [];
+        let kontakt: TKontaktverlauf | null = null;
+        if (stoss) kontakt = new TKontaktverlauf(federn[nf].gesetz as FederStoss, stoss.g);
         const F_0: number[] = [];                   // Federkraft im Ausgangszustand
         const F_a: number[] = [];                   // bei t = 0
         const F_f: number[] = [];                   // aktuell
@@ -386,7 +554,7 @@ export class NewmarkHHT implements Zeitintegrator {
         const W_f: number[] = [];
         const bleibend = (j: number) => s_f[j] - federn[j].sigma * satz.s0[j] - (F_f[j] - F_0[j]) / federn[j].c;
         const F_start = satz.kraefte_anfang();
-        for (let j = 0; j < ns; j++) {
+        for (let j = 0; j < nf; j++) {
             const fe = federn[j];
             const F = fe.gesetz.kraft(fe.sigma * satz.s[j]);
             F_0.push(F_start[j]);
@@ -398,7 +566,7 @@ export class NewmarkHHT implements Zeitintegrator {
             federwerte.push({ s: extrem_neu(), F: extrem_neu(), N: satz.mitN[j] ? extrem_neu() : null, E_hyst: 0.0 });
         }
         const federn_auswerten = (tz: number) => {
-            for (let j = 0; j < ns; j++) {
+            for (let j = 0; j < nf; j++) {
                 const fe = federn[j];
                 const s_neu = fe.sigma * satz.s[j];
                 const F_neu = fe.gesetz.kraft(s_neu);
@@ -411,6 +579,7 @@ export class NewmarkHHT implements Zeitintegrator {
                 extrem_dazu(w.F, F_neu, tz);
                 if (w.N) extrem_dazu(w.N, satz.N[j], tz);
             }
+            kontakt?.auswerten(tz, satz.s[nf], v[iy]);
         };
 
         // ---- Ergebnisfelder ---------------------------------------------------------------------
@@ -422,6 +591,8 @@ export class NewmarkHHT implements Zeitintegrator {
             kin: new Float64Array(n_aus), el: new Float64Array(n_aus), daempfung: new Float64Array(n_aus),
             federn: ns > 0 ? new Float64Array(n_aus) : null, W: new Float64Array(n_aus), E0: 0.0, rest: 0.0
         };
+        let y_v: Float64Array | null = null;         // Geschwindigkeit des Stoßkörpers
+        if (stoss) y_v = new Float64Array(n_aus);
         const Mv = new Float64Array(neq);
         const K_linear = new Float64Array(neq);
         let W = 0.0;
@@ -441,7 +612,7 @@ export class NewmarkHHT implements Zeitintegrator {
                 // Tragwerk ohne die Federn, dazu die Federn mit ihrer elastischen Energie
                 mal_vektor(K, u, K_linear);
                 E_el = 0.5 * skalarprodukt(u, K_linear);
-                for (let j = 0; j < ns; j++) {
+                for (let j = 0; j < nf; j++) {
                     const c = federn[j].c;
                     const ds = satz.s[j] - satz.s0[j];
                     const dF = F_f[j] - F_0[j];
@@ -449,14 +620,19 @@ export class NewmarkHHT implements Zeitintegrator {
                     E_hyst += federwerte[j].E_hyst;
                     W_ges += F_0[j] * (bleibend(j) - s_pl_a[j]);
                 }
+                if (kontakt) {
+                    E_el += kontakt.gesetz.gespeichert(satz.s[nf]);
+                    E_hyst += kontakt.gesetz.dissipiert();
+                }
             }
-            if (i === 0) energie.E0 = E_el;
+            if (i === 0) energie.E0 = E_el + E_kin;
             E_max = Math.max(E_max, E_kin + E_el, Math.abs(W_ges), E_d, E_hyst);
             rest_max = Math.max(rest_max, Math.abs(energie.E0 + W_ges - E_kin - E_el - E_d - E_hyst));
             if (i % ausgabe_k === 0) {
                 const k = i / ausgabe_k;
                 for (let e = 0; e < neq; e++) q[e][k] = u[e];
                 satz.speichern(k);
+                if (y_v) y_v[k] = v[iy];
                 energie.kin[k] = E_kin;
                 energie.el[k] = E_el;
                 energie.daempfung[k] = E_d;
@@ -530,23 +706,56 @@ export class NewmarkHHT implements Zeitintegrator {
             return '';
         };
 
+        // Stoßkörper: Teilung des Zeitschritts bei Kontakt und Vorhersage, ob er im nächsten Schritt möglich ist
+        let n_teil = 1;
+        if (stoss) n_teil = Math.max(1, Math.ceil(dt / zeitschritt_kontakt(sys) - 1.0e-9));
+        const max_teilschritte = 5000000;
+        let n_teilschritte = 0;
+        const kontakt_moeglich = (): boolean => {
+            const fe = federn[nf];
+            const weg = dt * Math.abs(feder_mal_vektor(fe, v)) + 0.5 * dt * dt * Math.abs(feder_mal_vektor(fe, a));
+            return satz.s[nf] + 1.5 * weg > kontakt!.gesetz.bleibend();
+        };
+
         const F_ende = new Float64Array(neq);
+        const F_anfang = new Float64Array(neq);
+        const F_teil = new Float64Array(neq);
         for (let i = 1; i < nt; i++) {
             lastvektor(i, F_ende);
-            const fehler = schritt(F_ende, t[i - 1], dt, 0);
-            if (fehler !== '') return fehler;
+            let n = 1;
+            if (n_teil > 1 && kontakt_moeglich()) n = n_teil;
+            if (n === 1) {
+                const fehler = schritt(F_ende, t[i - 1], dt, 0);
+                if (fehler !== '') return fehler;
+            } else {
+                n_teilschritte += n;
+                if (n_teilschritte > max_teilschritte) return 'zu viele Zeitschritte bei Kontakt';
+                F_anfang.set(F_alt);
+                for (let k = 1; k <= n; k++) {
+                    for (let e = 0; e < neq; e++) F_teil[e] = F_anfang[e] + (F_ende[e] - F_anfang[e]) * k / n;
+                    const fehler = schritt(F_teil, t[i - 1] + (k - 1) * dt / n, dt / n, 0);
+                    if (fehler !== '') return fehler;
+                    if (k < n) federn_auswerten(t[i - 1] + k * dt / n);
+                }
+            }
             bilanz(i);
         }
         if (E_max > 0.0) energie.rest = rest_max / E_max;
 
         const formen: number[][] = [];
-        for (let e = 0; e < neq; e++) {
-            const form = new Array(neq).fill(0.0);
+        for (let e = 0; e < tragwerk.neq; e++) {
+            const form = new Array(tragwerk.neq).fill(0.0);
             form[e] = 1.0;
             formen.push(form);
         }
+        // der Kontakt ist die letzte Feder und kommt getrennt zurück
+        const fed = satz.ergebnis();
+        let stoss_loesung: TStossLoesung | undefined = undefined;
+        if (kontakt) stoss_loesung = kontakt.ergebnis(q[iy], y_v!, fed.s[nf], fed.F[nf], dt / n_teil, t[nt - 1], v[iy]);
         return {
-            formen: formen, q: q, ...satz.ergebnis(), omega: sys.eigen.omega.slice(), xi: [], n_eigen: sys.eigen.phi.length,
+            formen: formen, q: q.slice(0, tragwerk.neq), r: fed.r.slice(0, nf), s: fed.s.slice(0, nf), F: fed.F.slice(0, nf),
+            N: fed.N.slice(0, nf), Fy: fed.Fy.slice(0, nf), ereignisse: fed.ereignisse,
+            zustand: { liste: fed.zustand.liste, index: fed.zustand.index.slice(0, nf) }, stoss: stoss_loesung, omega: sys.eigen.omega.slice(), xi: [], n_eigen: sys.eigen.phi.length,
             n_statisch: frei.length, teilschritte: geteilt, hinweise: hinweise, energie: energie, federwerte: federwerte
         };
     }
