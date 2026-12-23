@@ -439,6 +439,7 @@ export interface TEnergie {
     kin: Float64Array;
     el: Float64Array;
     daempfung: Float64Array;   // von der Dämpfung aufgenommen
+    federn: Float64Array | null;   // von nichtlinearen Federn dissipiert (null ohne solche Federn)
     W: Float64Array;           // Arbeit der äußeren Kräfte (bei Bodenbeschleunigung der Kräfte -M r a_g)
     E0: number;                // Energie der Anfangsverformung
     rest: number;              // größte Restdifferenz über alle Rechenschritte, Anteil an der größten Energie

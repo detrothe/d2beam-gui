@@ -3242,6 +3242,69 @@ for _titel, _schl, _text in (('Extremwerte der Knotenverschiebungen', ('2', 'w [
         PRUEFUNGEN.append(('t66i_zi_stabmasse', f'{_sp} {_text}, Verhältnis zum modalen Zeitverlauf', 1.0, 0.005, _t66i(_titel, _schl, _sp)))
 
 
+# T67: Zeitintegration mit nichtlinearen Federn (Stufe 2), Sollwerte aus nachrechnung/t67_nachrechnung.py. Tabelle der Federn
+#      im Sinn der Kennlinie: F = -M, s = -s der Nachrechnung.
+_A67, _B67, _C67, _D67 = 't67a_zi_fliessgelenk', 't67b_zi_feder_elastisch', 't67c_zi_knotenfeder', 't67d_zi_ausgangszustand_plastisch'
+_E67, _F67, _H67, _I67 = 't67e_zi_mn_veraenderlich', 't67f_zi_fliessgelenk_rayleigh', 't67h_zi_fliessgelenk_hht', 't67i_zi_lagerfeder_ausfall'
+_W67A = ((0.2, -29.7864), (0.4, -60.5363), (0.7, -49.8940), (1.0, -60.3882), (2.0, -59.0018))
+for _m, _werte, _tol in ((_A67, _W67A, 0.01), (_C67, _W67A, 0.01),
+                         (_B67, ((0.05, 1.1822), (0.2, 10.3683), (0.5, 1.6744), (0.75, 9.7329), (1.0, 2.9469)), 0.003),
+                         (_D67, ((0.0, 38.9333), (0.2, 12.8690), (0.4, 19.0796), (0.7, 69.4808), (1.0, 103.9121), (2.0, 106.0227)), 0.01),
+                         (_E67, ((0.2, -30.7388), (0.4, -69.1759), (0.7, -62.9977), (1.0, -74.0714), (2.0, -73.5441)), 0.03),
+                         (_F67, ((0.2, -28.4036), (0.4, -53.3774), (0.7, -42.7855), (1.0, -49.3746), (2.0, -47.8933)), 0.02),
+                         (_H67, _W67A, 0.02),
+                         (_I67, ((0.1, -16.0019), (0.5, -17.3847), (1.0, -13.6717)), 0.03)):
+    for _t, _u in _werte:
+        PRUEFUNGEN.append((_m, f'w Knoten 2 bei t = {_t} s [mm]', _u, _tol, lambda z, t=_t: zv_wert(z, t, 'w Knoten 2')))
+def _t67_feder(stelle, groesse, spalte, kennlinie='Fuss'):
+    return lambda z: zv_spalte(z, 'Nichtlineare Federn im Zeitverlauf', (stelle, kennlinie, groesse), spalte)
+for _m, _st, _gr, _sp, _soll, _tol in (
+        (_A67, '1 Ma', 's [mrad]', 'max', 14.3841, 0.003), (_A67, '1 Ma', 'F [kNm]', 'max', 40.0, 1e-6),
+        (_A67, '1 Ma', 'F [kNm]', 'Ende', 20.2859, 0.02), (_A67, '1 Ma', 's [mrad]', 'Ehyst [kNm]', 0.55936, 0.001),
+        (_C67, 'Knoten 1 φ', 's [mrad]', 'max', 14.3841, 0.003), (_C67, 'Knoten 1 φ', 'F [kNm]', 'max', 40.0, 1e-6),
+        (_C67, 'Knoten 1 φ', 's [mrad]', 'Ehyst [kNm]', 0.55936, 0.001),
+        (_B67, '1 Ma', 'F [kNm]', 'min', -74.1784, 0.002),
+        (_D67, '1 Ma', 's [mrad]', 'stat.', -8.4, 1e-6), (_D67, '1 Ma', 's [mrad]', 'min', -25.4131, 0.003),
+        (_D67, '1 Ma', 'F [kNm]', 'min', -65.0131, 0.005), (_D67, '1 Ma', 'F [kNm]', 'max', 36.9872, 0.005),
+        (_D67, '1 Ma', 's [mrad]', 'Ehyst [kNm]', 1.34673, 0.001),
+        (_E67, '1 Ma', 's [mrad]', 'max', 17.4248, 0.01), (_E67, '1 Ma', 'N [kN]', 'min', -307.57, 0.5),
+        (_E67, '1 Ma', 's [mrad]', 'Ehyst [kNm]', 0.57178, 0.003),
+        (_F67, '1 Ma', 'F [kNm]', 'max', 40.0, 1e-6), (_F67, '1 Ma', 'F [kNm]', 'min', -35.0652, 0.03),
+        (_F67, '1 Ma', 's [mrad]', 'max', 12.2805, 0.005), (_F67, '1 Ma', 's [mrad]', 'Ehyst [kNm]', 0.47522, 0.002),
+        (_H67, '1 Ma', 's [mrad]', 'max', 14.3841, 0.003), (_H67, '1 Ma', 'F [kNm]', 'max', 40.0, 1e-6),
+        (_H67, '1 Ma', 's [mrad]', 'Ehyst [kNm]', 0.55936, 0.001)):
+    PRUEFUNGEN.append((_m, f'Feder {_st}: {_gr} {_sp}', _soll, _tol, _t67_feder(_st, _gr, _sp)))
+PRUEFUNGEN.append((_F67, 'max Lagermoment: nie über M_y [kNm]', 40.0, 1e-6, lambda z: zv_lager(z, 1, 'My [kNm]', 'max')))
+PRUEFUNGEN.append((_C67, 'max Lagermoment = M_y [kNm]', 40.0, 1e-6, lambda z: zv_lager(z, 1, 'My [kNm]', 'max')))
+PRUEFUNGEN.append((_I67, "Knotenfeder z': F max [kN]", 90.0, 1e-6, lambda z: zahl(next(r for r in tabelle_mit_kopf(z, 'Nichtlineare Federn im Zeitverlauf')[1] if r[2] == 'F [kN]')[3])))
+PRUEFUNGEN.append((_I67, 'Text: min w = -10 mm · ω2/ω1', -22.3607, 0.01, lambda z: zv_text(z, r'min w Knoten 2 = ([-0-9.,]+) mm')))
+for _m in (_A67, _B67, _C67, _D67, _E67, _F67, _I67):
+    PRUEFUNGEN.append((_m, 'Energiebilanz, größte Differenz [%]', 0.0, 0.006, lambda z: zv_text(z, r'größte Differenz ([-0-9.,]+) %')))
+def _t67_energie(spalte):
+    return lambda z: zahl(tabelle_mit_kopf(z, 'Energiebilanz')[1][-1][[k.replace('\xa0', ' ') for k in tabelle_mit_kopf(z, 'Energiebilanz')[0]].index(spalte)])
+PRUEFUNGEN.append((_A67, 'Energiebilanz am Ende: Ehyst = M_y · plastische Drehung [kNm]', 0.55936, 0.001, _t67_energie('Ehyst [kNm]')))
+PRUEFUNGEN.append((_D67, 'Energiebilanz am Ende: Ehyst wie in der Federtabelle [kNm]', 1.34673, 0.001, _t67_energie('Ehyst [kNm]')))
+PRUEFUNGEN.append((_A67, 'Text: Ereignis plastisch', 1.0, 0.0, lambda z: float(any(re.match(r'## Ereignisse: t = 0,1\d+ s 1 Ma plastisch', r) or re.match(r'## Ereignisse: t = 0,09\d+ s 1 Ma plastisch', r) for r in z))))
+PRUEFUNGEN.append((_A67, 'PDF: Newton in jedem Zeitschritt', 1.0, 0.0, lambda z: pdf_hat(z, r'Nichtlineare Federn: 1, Gleichgewicht')))
+PRUEFUNGEN.append(('t67g_zi_schicht_nichtlinear', 'Meldung Schichtenstab nur linear', 1.0, 0.0,
+                   lambda z: float(any(r.startswith('Schichtenstab: bei der Zeitintegration nur mit linearen') for r in z))))
+PRUEFUNGEN.append(('t67g_zi_schicht_nichtlinear', 'keine Ergebnisse', 0.0, 0.0, lambda z: float(any(r.startswith('## Zeitverlauf') for r in z))))
+PRUEFUNGEN.append(('t67g2_zi_schicht_linear', 'linear wird gerechnet: Anfangsverformung [mm]', 10.0, 1e-6, lambda z: zv_wert(z, 0.0, 'w Knoten 2')))
+for _titel, _schl, _text in (('Extremwerte der Knotenverschiebungen', ('2', 'u [mm]'), 'u Knoten 2'),
+                             ('Extremwerte der Lagerreaktionen', ('1', 'My [kNm]'), 'Fußmoment links'),
+                             # Az' enthält ungedämpfte Eigenschwingungen mit T um 0,02 s, beide Verfahren nähern sich dort nur langsam
+                             # (Δt = 0,0002 s: 10 %, 0,00005 s: 3 %, 0,000025 s: 1,2 %)
+                             ('Extremwerte der Lagerreaktionen', ('4', "Az' [kN]"), 'Lagerkraft rechts')):
+    for _sp in ('max', 'min'):
+        PRUEFUNGEN.append(('t67j_zi_rahmen_vier_gelenke', f'{_sp} {_text}, Verhältnis zur FNA', 1.0, 0.05 if 'Az' in _schl[1] else 0.01,
+                           lambda z, ti=_titel, sc=_schl, sp=_sp: zv_spalte(z, ti, sc, sp) / zv_spalte(lies('t67j_ref_fna_rahmen', ORDNER[0]), ti, sc, sp)))
+PRUEFUNGEN.append(('t67j_zi_rahmen_vier_gelenke', 'Summe Ehyst aller Federn, Verhältnis zur FNA', 1.0, 0.01, lambda z: _t67_summe(z) / _t67_summe(lies('t67j_ref_fna_rahmen', ORDNER[0]))))
+def _t67_summe(z):
+    kopf, rows = tabelle_mit_kopf(z, 'Nichtlineare Federn im Zeitverlauf')
+    j = [k.replace('\xa0', ' ') for k in kopf].index('Ehyst [kNm]')
+    return sum(zahl(r[j]) for r in rows if r[2] == 's [mrad]')
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

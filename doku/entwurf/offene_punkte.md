@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 23. Dezember 2026, V3.10.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 23. Dezember 2026, V3.11.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -14,23 +14,23 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.10.0, 23.12.2026): 1770/1770 Prüfungen bestanden, 324 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.11.0, 23.12.2026): 1857/1857 Prüfungen bestanden, 336 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 135 Seiten, Stand 23.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 136 Seiten, Stand 23.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 23.12.2026, nicht bestätigt):** ganzes `dist/` von V3.10.0 (federgelenke, mit Zeitintegration,
+- **Hochladen ausstehend (Stand 23.12.2026, nicht bestätigt):** ganzes `dist/` von V3.11.0 (federgelenke, mit Zeitintegration linear und nichtlinear,
   Spannglied ohne Verbund, Grenzen für σ_p, Tutorial Vorspannung mit Beispiel 4, neuem Handbuch, K − K_G in der Dynamik,
   gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
   V3.9.16.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.10.0 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.11.0 fehlen dort).
   2. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
      Abschnitt 6.
   3. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
@@ -185,8 +185,9 @@ Entwurf: `schichtenstab_entwurf.md`.
   Offen: N(t) im Zeitverlauf mitführen (nur auf Wunsch), Übersetzung von 13.8.
 - **Zeitintegration und Stoß** (`zeitintegration_entwurf.md`, Stufen 1–6, Tests t66–t70). **Stufe 1 fertig (V3.10.0):** Berechnungsart
   „dynamisch (Zeitintegration)“, Newmark und HHT-α linear am vollen System (`zv_direkt.ts`), Dateiversion 13, Rayleigh über zwei
-  Frequenzen, Ausgabeschritt, Energiebilanz, Handbuch Kap. 22, Kurzdoku de/en/fr, t66. Als Nächstes: Stufe 2 (nichtlineare
-  Federn, Schichtenstab nichtlinear abweisen). Vor Stufe 3: DIN EN 1991-1-7 liegt in `vorlagen/`, Anhang C ist abgeglichen.
+  Frequenzen, Ausgabeschritt, Energiebilanz, Handbuch Kap. 22, Kurzdoku de/en/fr, t66. **Stufe 2 fertig (V3.11.0):**
+  nichtlineare Federgelenke und Knotenfedern (Hysterese, Ausfall, M-N, Ausgangszustand nichtlinear), Schichtenstab nichtlinear
+  abgewiesen, t67. Als Nächstes: Stufe 3 (Stoßkörper, t68); DIN EN 1991-1-7 liegt in `vorlagen/`, Anhang C ist abgeglichen.
 - FNA: starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.
@@ -262,7 +263,7 @@ Offen und erledigt (chronologisch):
 
 ## 6. Dokumentation und Übersetzung
 
-- Theorie-Handbuch (135 Seiten, Kap. 1–22) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Theorie-Handbuch (136 Seiten, Kap. 1–22) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
 - V3.9.23: Kurzdoku englisch und französisch, Abschnitt Vorspannung auf dem deutschen Stand (ohne Verbund P3a–c, Grenzen
   für σ_p, vier Beispiele im Tutorial).

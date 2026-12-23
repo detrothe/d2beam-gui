@@ -2476,4 +2476,56 @@ for _n in ("t66i_zi_stabmasse", "t66i_ref_zv_stabmasse"):
     else: m.d["stadyn"] = "1"; m.d["zeitverlauf"] = zv(**_kw)
     m.save(_n + ".d2beam")
 
+# T67: Zeitintegration am vollen System mit nichtlinearen Federn (Stufe 2), Sollwerte aus nachrechnung/t67_nachrechnung.py
+_HALBSINUS = dict(boden="generator", boden_richtung=1,
+    boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""})
+# t67a/c: wie t29a/c (Fußfeder ±40 kNm als Federgelenk bzw. Knotenfeder) ohne Dämpfung
+m = sdof_feder("t67a", 40.0, last=False); zi(m, **_SPITZE, **_HALBSINUS, xi=0.0, dt=0.001, dauer=2.0, tabelle_k=100)
+m.d["apptest"] = {"zv_zeiten": [0.2, 1.0], "pdf": True}; m.save("t67a_zi_fliessgelenk.d2beam")
+m = sdof_feder("t67c", 40.0, last=False, knotenfeder=True); zi(m, **_SPITZE, **_HALBSINUS, xi=0.0, dt=0.001, dauer=2.0, tabelle_k=100)
+m.save("t67c_zi_knotenfeder.d2beam")
+# t67b: wie t29b, die Feder bleibt elastisch, Sprunglast, ξ = 5 % (geschlossene Lösung)
+m = sdof_feder("t67b", 1000.0); zi(m, **_SPITZE, kraft_lf=1, dt=0.001, dauer=1.0, tabelle_k=50); m.save("t67b_zi_feder_elastisch.d2beam")
+# t67d: wie t29d, Ausgangszustand mit fließender Feder (Masing)
+m = sdof_feder("t67d", 40.0, kombis=[["K1", "1"]], masing=True, P=12.0)
+zi(m, **_SPITZE, **_HALBSINUS, xi=0.0, dt=0.001, dauer=2.0, tabelle_k=100, ausgang_art="kombination", ausgang_nr=1)
+m.save("t67d_zi_ausgangszustand_plastisch.d2beam")
+# t67e: wie t29g, M-N-Interaktion mit N(t)
+m, b = sdof_mn("t67e"); m.d["dyn_neigv"] = 2
+zi(m, **_SPITZE, boden="datei", akzelerogramm=akz_t29g(), faktor=1.0, xi=0.0, dt=0.0005, dauer=2.0, tabelle_k=200)
+m.save("t67e_zi_mn_veraenderlich.d2beam")
+# t67f: wie t67a mit Rayleigh-Dämpfung, die nichtlineare Feder zählt bei β K nicht mit
+m = sdof_feder("t67f", 40.0, last=False)
+zi(m, **_SPITZE, **_HALBSINUS, daempfung="rayleigh", rayleigh_alpha=0.6, rayleigh_beta=0.004, dt=0.001, dauer=2.0, tabelle_k=100)
+m.save("t67f_zi_fliessgelenk_rayleigh.d2beam")
+# t67g: Schichtenstab: mit nichtlinearem Material Meldung und keine Rechnung, linear (g2) wird gerechnet
+for _n, _nl in (("t67g_zi_schicht_nichtlinear", "1"), ("t67g2_zi_schicht_linear", "0")):
+    m, a, b, st = dyn_schicht(_n, 6, 3.0, kragarm=True, neigv=1); m.d["matprop_flag"] = _nl
+    zi(m, **_SPITZE, **_U0, xi=0.0, dt=0.001, dauer=0.2, tabelle_k=20); m.save(_n + ".d2beam")
+# t67h: wie t67a mit HHT-α (Vorgabe) und Ausgabe in jedem 20. Schritt: Federwerte trotzdem aus allen Schritten
+m = sdof_feder("t67h", 40.0, last=False)
+zi(m, **_SPITZE, **_HALBSINUS, xi=0.0, dt=0.001, dauer=2.0, tabelle_k=5, dt_ausgabe=0.02, verfahren="hht"); m.save("t67h_zi_fliessgelenk_hht.d2beam")
+# t67i: Kopffeder 9000 kN/m, die bei w < 0 ausfällt, Ausschwingen aus 10 mm (von Hand)
+m = M("t67i", nlf=1); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"; m.d["matprop_flag"] = "1"
+a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); m.lager(b, (0, 0, 0), kz=9000.0, ausfall=(0, -1, 0))
+knotenmasse(m, b, 10.0, 1.0e-6)
+zi(m, **_SPITZE, **_U0, xi=0.0, dt=0.0005, dauer=1.0, tabelle_k=200); m.save("t67i_zi_lagerfeder_ausfall.d2beam")
+# t67j: Rahmen mit Stabmasse und vier Federgelenken (Füße Takeda, Riegelenden elastisch-plastisch), Bodenbeschleunigung in x;
+#       Vergleich mit FNA (Zwilling t67j_ref mit 30 Eigenformen)
+for _n in ("t67j_zi_rahmen_vier_gelenke", "t67j_ref_fna_rahmen"):
+    m = M(_n, nlf=1); m.d["dyn_neigv"] = 30; m.d["eig_solver"] = "0"; m.d["matprop_flag"] = "1"
+    m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]
+    k = m.polygon("Fuss", "M", [(0.0005, 60.0), (0.02, 90.0)]); k["hysterese"] = "takeda"; k["takeda_alpha"] = 0.5
+    m.federkennlinie("Riegel", "M", 1.0e5, 40.0, -40.0)
+    a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(6, -4); d = m.knoten(6, 0)
+    m.stab(a, b, nTeil=2, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss", None, None, None))
+    m.stab(b, c, nTeil=2, gelenk=(0, 0, 1, 0, 0, 1), feder=(None, None, "Riegel", None, None, "Riegel"))
+    m.stab(d, c, nTeil=2, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss", None, None, None))
+    m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 1)); knotenmasse(m, b, 10.0, 0.1); knotenmasse(m, c, 10.0, 0.1)
+    _kw = dict(boden="generator", boden_richtung=0, boden_f={"form": "sinus", "amplitude": 5.0, "td": 0.5, "perioden": 3, "tabelle": ""},
+               xi=0.0, dt=0.00005, dauer=1.3, tabelle_k=2000, kontrollknoten="2", kontroll_richtung=0)
+    if _n.startswith("t67j_zi"): zi(m, **_kw)
+    else: m.d["stadyn"] = "1"; m.d["zeitverlauf"] = zv(**_kw)
+    m.save(_n + ".d2beam")
+
 print("Modelle geschrieben")

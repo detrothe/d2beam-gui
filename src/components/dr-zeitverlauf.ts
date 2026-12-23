@@ -149,7 +149,7 @@ export class drZeitverlauf extends LitElement {
 
          <dialog id="dialog_zeitverlauf">
             <h2>${msg('Zeitverlauf')}</h2>
-            <p class="hinweis" ?hidden=${!zeitintegration}>${msg('Die Bewegungsgleichung wird am vollen System Schritt für Schritt integriert, ohne Eigenformen. Gerechnet wird vorerst linear: Federgelenke und Knotenfedern mit ihrer Anfangssteifigkeit. Mehrere Anregungen wirken gleichzeitig. Mit der Berechnungsart „dynamisch (modal)“ kannst du dieselbe Eingabe zum Vergleich rechnen.')}</p>
+            <p class="hinweis" ?hidden=${!zeitintegration}>${msg('Die Bewegungsgleichung wird am vollen System Schritt für Schritt integriert, ohne Eigenformen. Mit „Materialeigenschaften nichtlinear“ wirken Federgelenke und Knotenfedern mit ihrer Kennlinie, mit Hysterese und Ausfall. Mehrere Anregungen wirken gleichzeitig. Mit der Berechnungsart „dynamisch (modal)“ kannst du dieselbe Eingabe zum Vergleich rechnen.')}</p>
             <p class="hinweis" ?hidden=${zeitintegration}>${msg('Die Bewegungsgleichung wird mit den Eigenformen entkoppelt, jede Eigenform wird als Einmassenschwinger exakt gelöst (Nigam-Jennings, Anregung zwischen den Zeitschritten linear) und die Antworten werden überlagert. Gerechnet wird linear: Federgelenke und Knotenfedern mit ihrer Anfangssteifigkeit. Mehrere Anregungen wirken gleichzeitig.')}</p>
 
             <div ?hidden=${!zeitintegration}>
@@ -201,6 +201,7 @@ export class drZeitverlauf extends LitElement {
             </table>
             <p class="hinweis" ?hidden=${this.daempfung !== 'liste'}>${msg('Fehlende Werte: der letzte Wert gilt für alle weiteren Eigenformen.')}</p>
             <p class="hinweis" ?hidden=${this.daempfung !== 'rayleigh'}>${msg('Je Eigenform ξ = α/(2ω) + βω/2.')}</p>
+            <p class="hinweis" ?hidden=${!zeitintegration || this.daempfung !== 'rayleigh'}>${msg('Nichtlineare Federn zählen bei βK nicht mit, sonst träte im fließenden Gelenk ein Dämpfungsmoment über der Fließgrenze auf.')}</p>
             <p class="hinweis" ?hidden=${!zeitintegration || this.daempfung === 'rayleigh'}>${msg('Bei der Zeitintegration wirkt diese Dämpfung in den Eigenformen, die im Tab Dynamik gerechnet werden (Anzahl Eigenwerte). Höhere Eigenformen sind ungedämpft.')}</p>
 
             <h3>${msg('Bodenbeschleunigung')}</h3>

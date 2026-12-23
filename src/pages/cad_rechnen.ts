@@ -19,7 +19,7 @@ import { TCAD_Bemassung } from "./cad_bemassung";
 import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_lastfaelle";
 import { CADNodes } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
-import { matprop_flag, matprop_zv, THIIO_flag } from "./rechnen_optionen";
+import { matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
 import {
     element,
     eload,
@@ -172,6 +172,8 @@ export function cad_rechnen() {
         if (hat_schicht) {
             // nichtlineares Material (Stufe 4b), nach Th. II. O. mit Art B (von Kármán, Stufe 4c)
             if (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen)) fehler(msg('Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
+            // Entlastung und Wiederbelastung des Materials sind nicht zyklisch beschrieben (Entwurf Zeitintegration, Stufe 6)
+            if (zeitintegration && matprop_zv > 0) fehler(msg('Schichtenstab: bei der Zeitintegration nur mit linearen Materialeigenschaften, es fehlen Materialgesetze für wechselnde Belastung'))
         }
         if (ideell_bew && hat_zeiteffekte(nkombinationen)) fehler(msg('Biegestab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe'))
         if (ideell_vorsp) {

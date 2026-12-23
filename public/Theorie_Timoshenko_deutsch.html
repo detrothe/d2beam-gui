@@ -448,8 +448,9 @@ Genauigkeit</a></li>
 <li><a href="#dämpfung" id="toc-dämpfung"><span class="toc-section-number">22.5</span> Dämpfung</a></li>
 <li><a href="#anfangswerte-und-freiheitsgrade-ohne-masse" id="toc-anfangswerte-und-freiheitsgrade-ohne-masse"><span class="toc-section-number">22.6</span> Anfangswerte und Freiheitsgrade
 ohne Masse</a></li>
-<li><a href="#kontrolle-energiebilanz" id="toc-kontrolle-energiebilanz"><span class="toc-section-number">22.7</span> Kontrolle: Energiebilanz</a></li>
-<li><a href="#beispiel-3" id="toc-beispiel-3"><span class="toc-section-number">22.8</span> Beispiel</a></li>
+<li><a href="#nichtlineare-federn" id="toc-nichtlineare-federn"><span class="toc-section-number">22.7</span> Nichtlineare Federn</a></li>
+<li><a href="#kontrolle-energiebilanz" id="toc-kontrolle-energiebilanz"><span class="toc-section-number">22.8</span> Kontrolle: Energiebilanz</a></li>
+<li><a href="#beispiel-3" id="toc-beispiel-3"><span class="toc-section-number">22.9</span> Beispiel</a></li>
 </ul></li>
 <li><a href="#anhang-a-nachrechnung-mit-sympy" id="toc-anhang-a-nachrechnung-mit-sympy">Anhang A: Nachrechnung mit
 SymPy</a></li>
@@ -1666,7 +1667,7 @@ Eigenkreisfrequenz</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></td>
 <td style="text-align: left;">kinetische und elastische Energie,
 Dämpfungsarbeit, Arbeit der Lasten</td>
-<td style="text-align: center;">22.7</td>
+<td style="text-align: center;">22.8</td>
 </tr>
 </tbody>
 </table>
@@ -11758,11 +11759,13 @@ modale Zeitverlauf heißt dort „dynamisch (modal)“.</p>
 <p>Anregung, Anfangsverformung, Ausgangszustand und Ausgabe sind bei
 beiden Verfahren gleich. Du kannst also dieselbe Eingabe mit beiden
 rechnen und die Ergebnisse vergleichen.</p>
-<p><strong>Stand:</strong> Die Zeitintegration rechnet zurzeit linear.
-Nichtlineare Federn wirken mit ihrer Anfangssteifigkeit, und
+<p>Beide rechnen auch nichtlineare Federn, das modale Verfahren als FNA
+(Abschnitt 16.5), die Zeitintegration nach Abschnitt 22.7.</p>
+<p><strong>Grenzen:</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>
-(Abschnitt 13.8) gibt es nur beim modalen Verfahren. Dort rechnest du
-auch nichtlineare Federn (FNA, Abschnitt 16.5).</p>
+(Abschnitt 13.8) gibt es nur beim modalen Verfahren. Den Schichtenstab
+rechnet die Zeitintegration nur mit linearen Materialeigenschaften, weil
+Materialgesetze für wechselnde Belastung fehlen.</p>
 <h2 data-number="22.2" id="verfahren-von-newmark"><span class="header-section-number">22.2</span> Verfahren von Newmark</h2>
 <p>Zu lösen ist die Bewegungsgleichung aus Abschnitt 16.1:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mo>+</mo><mi>𝐂</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo>+</mo><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mo>=</mo><mi>𝐅</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -11932,6 +11935,15 @@ a_0 = 2\,\xi_1\,\omega_1 - a_1\,\omega_1^2 .
 und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>2</mn></msub><annotation encoding="application/x-tex">f_2</annotation></semantics></math>
 ist die Dämpfung kleiner als an den Rändern, außerhalb größer.</p>
+<p>Nichtlineare Federn zählen im Anteil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>1</mn></msub><mspace width="0.167em"></mspace><mi>𝐊</mi></mrow><annotation encoding="application/x-tex">a_1\,\mathbf{K}</annotation></semantics></math>
+nicht mit. Sonst entstünde in einem fließenden Gelenk ein
+Dämpfungsmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>1</mn></msub><mspace width="0.167em"></mspace><mi>c</mi><mspace width="0.167em"></mspace><mover><mi>s</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">a_1\,c\,\dot{s}</annotation></semantics></math>
+zusätzlich zum Fließmoment, das es dort nicht geben kann. Die
+ausgegebenen Dämpfungsgrade sind deshalb etwas kleiner als nach der
+Formel für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>.</p>
 <p><strong>Einheitlich oder je Eigenform:</strong> d2beam baut die
 Matrix aus den gerechneten Eigenformen auf:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐂</mi><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><mfrac><mrow><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>ξ</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>ω</mi><mi>j</mi></msub></mrow><msub><mi>m</mi><mi>j</mi></msub></mfrac><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -11959,7 +11971,71 @@ vorab:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mrow><mi>f</mi><mo>,</mo><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>𝐅</mi><mrow><mi>f</mi><mo>,</mo><mn>0</mn></mrow></msub><mo>−</mo><msub><mi>𝐊</mi><mrow><mi>f</mi><mi>m</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mrow><mi>m</mi><mo>,</mo><mn>0</mn></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \mathbf{K}_{ff}\,\mathbf{u}_{f,0} = \mathbf{F}_{f,0} - \mathbf{K}_{fm}\,\mathbf{u}_{m,0} .
 </annotation></semantics></math></p>
-<h2 data-number="22.7" id="kontrolle-energiebilanz"><span class="header-section-number">22.7</span> Kontrolle: Energiebilanz</h2>
+<h2 data-number="22.7" id="nichtlineare-federn"><span class="header-section-number">22.7</span> Nichtlineare Federn</h2>
+<p>Mit „Materialeigenschaften nichtlinear“ wirken Federgelenke und
+Knotenfedern mit ihrer Kennlinie, mit Hysterese, Ausfall und
+M-N-Interaktion (Kapitel 15). Wie bei FNA steckt jede Feder mit der
+Anfangssteifigkeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐊</mi><annotation encoding="application/x-tex">\mathbf{K}</annotation></semantics></math>,
+der Rest ist eine Pseudokraft</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>j</mi></msub><mo>=</mo><msub><mi>F</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>c</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>j</mi></msub><mo>−</mo><msub><mi>r</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><msub><mi>s</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><mo>+</mo><msubsup><mi>𝐛</mi><mi>j</mi><mi>T</mi></msubsup><mspace width="0.167em"></mspace><mi>𝐮</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_j = F_j(s_j) - c_j\,s_j - r_{0j} , \qquad s_j = s_{0j} + \mathbf{b}_j^T\,\mathbf{u} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">s_{0j}</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">r_{0j}</annotation></semantics></math>
+gehören zum Ausgangszustand. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐁</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>𝐛</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐛</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbf{B} = [\mathbf{b}_1, \mathbf{b}_2, \ldots]</annotation></semantics></math>
+sind die inneren Kräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mo>+</mo><mi>𝐁</mi><mspace width="0.167em"></mspace><mi>𝐫</mi></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\mathbf{u} + \mathbf{B}\,\mathbf{r}</annotation></semantics></math>.
+Eingesetzt in das Gleichgewicht nach 22.3 wird aus dem Zeitschritt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐮</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mover><mi>𝐮</mi><mo accent="true">̂</mo></mover><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mi>𝐊</mi><mrow><mi>*</mi><mo>−</mo><mn>1</mn></mrow></msup><mspace width="0.167em"></mspace><mi>𝐁</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>𝐊</mi><mo>*</mo></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mi>β</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mspace width="0.167em"></mspace><mi>𝐌</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mi>γ</mi><mrow><mi>β</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac><mspace width="0.167em"></mspace><mi>𝐂</mi><mo>+</mo><mi>𝐊</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{u}_{n+1} = \hat{\mathbf{u}} - (1+\alpha)\,\mathbf{K}^{*-1}\,\mathbf{B}\,\mathbf{r}_{n+1} ,
+\qquad
+\mathbf{K}^* = \frac{1}{\beta\,\Delta t^2}\,\mathbf{M} + (1+\alpha)\left[\frac{\gamma}{\beta\,\Delta t}\,\mathbf{C} + \mathbf{K}\right] .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>𝐮</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{\mathbf{u}}</annotation></semantics></math>
+ist die Lösung ohne die neuen Pseudokräfte. Multiplizierst du mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐁</mi><mi>T</mi></msup><annotation encoding="application/x-tex">\mathbf{B}^T</annotation></semantics></math>,
+bleiben nur die Federverformungen als Unbekannte:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐬</mi><mo>−</mo><mover><mi>𝐬</mi><mo accent="true">̂</mo></mover><mo>+</mo><mi>𝐇</mi><mspace width="0.167em"></mspace><mi>𝐫</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐬</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>𝟎</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>𝐇</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mi>𝐁</mi><mi>T</mi></msup><mspace width="0.167em"></mspace><msup><mi>𝐊</mi><mrow><mi>*</mi><mo>−</mo><mn>1</mn></mrow></msup><mspace width="0.167em"></mspace><mi>𝐁</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{s} - \hat{\mathbf{s}} + \mathbf{H}\,\mathbf{r}(\mathbf{s}) = \mathbf{0} , \qquad
+\mathbf{H} = (1+\alpha)\,\mathbf{B}^T\,\mathbf{K}^{*-1}\,\mathbf{B} .
+</annotation></semantics></math></p>
+<p>Das ist dieselbe Gleichung wie bei FNA, und d2beam löst sie genauso:
+Newton mit Liniensuche, bei Bedarf mit geteiltem Zeitschritt bis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">\Delta t/64</annotation></semantics></math>.
+Der Unterschied liegt in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐇</mi><annotation encoding="application/x-tex">\mathbf{H}</annotation></semantics></math>.
+Bei FNA kommt es aus den Ansatzvektoren, hier aus dem vollen System. Es
+wird also nichts vernachlässigt, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐊</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\mathbf{K}^*</annotation></semantics></math>
+muss trotzdem nur einmal zerlegt werden.</p>
+<p><strong>Zeitschritt.</strong> Beginn und Ende des Fließens fallen
+immer auf das Ende eines Schritts. Das kostet Genauigkeit, die du wieder
+mit einer zweiten Rechnung mit halbem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math>
+prüfst. Ohne Dämpfung regt jeder Wechsel zwischen elastisch und
+plastisch hohe Eigenschwingungen an. Verschiebungen und Gelenkmomente
+stimmen dann schon, wenn Lagerkräfte noch um einige Prozent schwanken
+(App-Test t67j).</p>
+<p><strong>Beispiel</strong> (App-Test t67a). Kragarm aus 22.9 mit einem
+Federgelenk am Fuß,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">c = 10^5</annotation></semantics></math>
+kNm/rad, elastisch-plastisch mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>y</mi></msub><mo>=</mo><mi>±</mi><mn>40</mn></mrow><annotation encoding="application/x-tex">M_y = \pm 40</annotation></semantics></math>
+kNm, ohne Dämpfung. Bodenbeschleunigung in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+als Halbsinus mit 3 m/s² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>d</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t_d = 0{,}2</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>001</mn></mrow><annotation encoding="application/x-tex">\Delta t = 0{,}001</annotation></semantics></math>
+s. Nach 0,4 s ist die Spitze um 60,54 mm verschoben, das Gelenk verdreht
+sich höchstens um 14,38 mrad und dissipiert 0,559 kNm. Eine unabhängige
+Rechnung am Einmassenschwinger ergibt dieselben Werte.</p>
+<h2 data-number="22.8" id="kontrolle-energiebilanz"><span class="header-section-number">22.8</span> Kontrolle: Energiebilanz</h2>
 <p>Zu jedem Zeitpunkt muss die Energie aufgehen:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub></munder><mo>+</mo><munder><munder><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>𝐮</mi><mi>T</mi></msup><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub></munder><mo>+</mo><munder><munder><mrow><mo>∫</mo><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐂</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mi>D</mi></msub></munder><mo>=</mo><msub><mi>E</mi><mn>0</mn></msub><mo>+</mo><munder><munder><mrow><mo>∫</mo><msup><mi>𝐅</mi><mi>T</mi></msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><mo accent="true">⏟</mo></munder><mi>W</mi></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \underbrace{\tfrac12\,\dot{\mathbf{u}}^T\mathbf{M}\,\dot{\mathbf{u}}}_{E_{kin}}
@@ -11977,10 +12053,26 @@ und
 erfüllt die Bilanz bis auf Rundungsfehler. Bei HHT-α ist die Differenz
 die numerische Dämpfung. Ab 1 % gibt d2beam einen Hinweis, ab 5 % eine
 Warnung aus.</p>
+<p>Mit nichtlinearen Federn kommt links die dissipierte Energie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">E_{hyst}</annotation></semantics></math>
+aller Federn hinzu (Abschnitt 16.5).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><annotation encoding="application/x-tex">E_{el}</annotation></semantics></math>
+enthält dann die elastische Energie der Federn
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>F</mi><mi>j</mi></msub><mo>−</mo><msub><mi>F</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>c</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sum (F_j - F_{0j})^2/(2\,c_j)</annotation></semantics></math>.
+Bleibt die Last eines Ausgangszustands stehen, leistet auch sie an den
+bleibenden Federverformungen Arbeit; dieser Anteil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>F</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>s</mi><mrow><mi>p</mi><mi>l</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum F_{0j}\,\Delta s_{pl,j}</annotation></semantics></math>
+zählt zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>.</p>
 <p><strong>Vorsicht:</strong> Eine aufgehende Bilanz zeigt, dass richtig
 integriert wurde. Den Periodenfehler durch einen zu großen Zeitschritt
-zeigt sie nicht.</p>
-<h2 data-number="22.8" id="beispiel-3"><span class="header-section-number">22.8</span> Beispiel</h2>
+zeigt sie nicht. Mit nichtlinearen Federn und Newmark
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\beta = \tfrac14</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\gamma = \tfrac12</annotation></semantics></math>)
+geht sie sogar bei jedem Zeitschritt auf, auch wenn das Fließen nur grob
+getroffen wird. Prüfe hier immer mit halbem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math>.</p>
+<h2 data-number="22.9" id="beispiel-3"><span class="header-section-number">22.9</span> Beispiel</h2>
 <p>Kragarm ohne Eigenmasse,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI = 48\,000</annotation></semantics></math>
 kNm²,

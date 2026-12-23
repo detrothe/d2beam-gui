@@ -2453,10 +2453,15 @@ export function zeitverlauf_bericht(): TZVBlock[] {
     }
     if (z.fna) {
         const f = z.fna
-        absatz(msg('Nichtlinear (FNA, Federkräfte als Pseudolasten)') + ', ' + msg('Verfahren') + ' ' + f.verfahren + ': '
-            + msg(str`${f.n_ansatz} Ansatzvektoren aus ${f.n_eigen} Eigenformen und den Federn`)
-            + (f.n_statisch > 0 ? ', ' + msg(str`davon ${f.n_statisch} quasistatisch`) : '')
-            + (f.teilschritte > 0 ? '; ' + msg(str`${f.teilschritte} Zeitschritte geteilt`) : ''))
+        const geteilt = f.teilschritte > 0 ? '; ' + msg(str`${f.teilschritte} Zeitschritte geteilt`) : ''
+        if (z.direkt) {
+            absatz(msg(str`Nichtlineare Federn: ${z.federn.length}, Gleichgewicht in jedem Zeitschritt iteriert (Newton)`) + geteilt)
+            if (z.direkt.ausgabe_k > 1) absatz(msg('Extremwerte, dissipierte Arbeit und Ereignisse der Federn stammen aus allen Zeitschritten'))
+        } else {
+            absatz(msg('Nichtlinear (FNA, Federkräfte als Pseudolasten)') + ', ' + msg('Verfahren') + ' ' + f.verfahren + ': '
+                + msg(str`${f.n_ansatz} Ansatzvektoren aus ${f.n_eigen} Eigenformen und den Federn`)
+                + (f.n_statisch > 0 ? ', ' + msg(str`davon ${f.n_statisch} quasistatisch`) : '') + geteilt)
+        }
         if (f.xi_gekappt) absatz(msg('Hinweis: bei steifen Ansatzvektoren wurde der Dämpfungsgrad auf 99 % begrenzt'))
     }
     for (const t of zeitverlauf_ergebnistext()) absatz(t)
@@ -2511,21 +2516,29 @@ export function zeitverlauf_bericht(): TZVBlock[] {
     // Energiebilanz der Zeitintegration
     if (z.direkt) {
         const en = z.direkt.energie
-        const s_E = Math.max(en.E0, groesst(Array.from(en.kin)), groesst(Array.from(en.el)), groesst(Array.from(en.W)), groesst(Array.from(en.daempfung)))
+        const s_E = Math.max(en.E0, groesst(Array.from(en.kin)), groesst(Array.from(en.el)), groesst(Array.from(en.W)), groesst(Array.from(en.daempfung)), groesst(Array.from(en.federn ?? [])))
         const fmt_E = (E: number) => myFormat(rein(E, s_E) * fk, 3, 4)
         titel = "<b>" + msg('Energiebilanz') + "</b> (" + msg(str`größte Differenz ${myFormat(en.rest * 100.0, 2, 2)} % der größten Energie`) + ")"
         const e = '&nbsp;[' + einheit_kraft + 'm]'
         const kopf: [string, string][] = [['t&nbsp;[s]', msg('Zeit')],
             ['E<sub>kin</sub>' + e, msg('kinetische Energie')],
             ['E<sub>el</sub>' + e, msg('elastische Energie des Tragwerks und der Federn')],
-            ['E<sub>D</sub>' + e, msg('von der Dämpfung bis zu diesem Zeitpunkt aufgenommene Energie')],
-            ['E<sub>0</sub> + W' + e, msg('Energie der Anfangsverformung und Arbeit der Lasten bzw. der Bodenbeschleunigung')],
-            [msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D, bei HHT-α die numerische Dämpfung')]]
+            ['E<sub>D</sub>' + e, msg('von der Dämpfung bis zu diesem Zeitpunkt aufgenommene Energie')]]
+        if (en.federn) kopf.push(['E<sub>hyst</sub>' + e, msg('von den nichtlinearen Federn bis zu diesem Zeitpunkt dissipierte Energie')])
+        kopf.push(['E<sub>0</sub> + W' + e, msg('Energie der Anfangsverformung und Arbeit der Lasten bzw. der Bodenbeschleunigung')])
+        if (en.federn) kopf.push([msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D − E_hyst, bei HHT-α die numerische Dämpfung')])
+        else kopf.push([msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D, bei HHT-α die numerische Dämpfung')])
         const zeilen: string[][] = []
         for (let i = 0; i < z.t.length; i += z.tabelle_k) {
             const zufuhr = en.E0 + en.W[i]
-            zeilen.push([fmt_t(z.t[i]), fmt_E(en.kin[i]), fmt_E(en.el[i]), fmt_E(en.daempfung[i]), fmt_E(zufuhr),
-                fmt_E(zufuhr - en.kin[i] - en.el[i] - en.daempfung[i])])
+            const zeile = [fmt_t(z.t[i]), fmt_E(en.kin[i]), fmt_E(en.el[i]), fmt_E(en.daempfung[i])]
+            let differenz = zufuhr - en.kin[i] - en.el[i] - en.daempfung[i]
+            if (en.federn) {
+                zeile.push(fmt_E(en.federn[i]))
+                differenz -= en.federn[i]
+            }
+            zeile.push(fmt_E(zufuhr), fmt_E(differenz))
+            zeilen.push(zeile)
         }
         tabelle(kopf, zeilen)
     }

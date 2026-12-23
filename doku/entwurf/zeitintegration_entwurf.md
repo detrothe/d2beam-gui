@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Dynamik mit numerischer Zeitintegration und Stoß"
-subtitle: "Stand 23. Dezember 2026 (V3.10.0) – Stufe 1 umgesetzt"
+subtitle: "Stand 23. Dezember 2026 (V3.11.0) – Stufen 1 und 2 umgesetzt"
 lang: de
 ---
 
@@ -370,6 +370,18 @@ Neue Berechnungsart, Tab Dynamik, Dateiversion 13, volles System, Zerlegung, Aus
 ## Stufe 2: nichtlineare Federn
 
 Federgelenke und Knotenfedern mit Hysterese, Ausfall und M-N-Interaktion, Newton am vollen System, Ausgangszustand nichtlinear.
+
+**Umgesetzt in V3.11.0** (`zv_direkt.ts`, Klasse `TFederSatz` in `zv_integration.ts` gemeinsam mit FNA, Handbuch 22.7).
+Erkenntnisse und Abweichungen:
+
+- K* bleibt konstant (Federn mit c in K). Newton läuft exakt reduziert auf die Federverformungen, s = ŝ − H·r mit
+  H = (1+α)·BᵀK*⁻¹B, dieselbe Gleichung wie bei FNA. Konvergiert ein Schritt nicht, wird er bis Δt/64 geteilt.
+- Rayleigh: nichtlineare Federn zählen bei βK nicht mit, die ausgegebenen Dämpfungsgrade sind daraus berechnet.
+- Bei Newmark ¼, ½ geht die Energiebilanz auch nichtlinear konstruktionsbedingt auf, sie ist also kein Genauigkeitsnachweis.
+- Sollwerte im Lastraster 0,001 s gerechnet: Im Raster 0,005 s ist der Halbsinus um 0,05 % kleiner.
+- Zusätzlich: t67h (HHT-α, Ausgabe in jedem 20. Schritt), t67i (Kopffeder mit Ausfall, Handrechnung), t67j (Rahmen mit vier
+  Federgelenken gegen FNA). In t67j stimmen u, Gelenkmomente und E_hyst, die Lagerkraft Az' enthält ungedämpfte
+  Längsschwingungen der Stützen und nähert sich nur langsam (Δt = 0,0002 s: 10 %, 0,00005 s: 3 %, 0,000025 s: 1,2 %).
 
 | Test | Inhalt | Soll |
 |---|---|---|

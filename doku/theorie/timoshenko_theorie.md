@@ -226,7 +226,7 @@ gebraucht wird.
 | $\beta$, $\gamma$, $\alpha$ | Beiwerte der Zeitintegration nach Newmark bzw. HHT-α | 22.2, 22.3 |
 | $\mathbf{K}^*$ | wirksame Steifigkeit der Zeitintegration | 22.2 |
 | $\Delta t_{cr}$, $\omega_{max}$ | Stabilitätsgrenze des Zeitschritts, größte Eigenkreisfrequenz | 22.4 |
-| $E_{kin}$, $E_{el}$, $E_D$, $W$ | kinetische und elastische Energie, Dämpfungsarbeit, Arbeit der Lasten | 22.7 |
+| $E_{kin}$, $E_{el}$, $E_D$, $W$ | kinetische und elastische Energie, Dämpfungsarbeit, Arbeit der Lasten | 22.8 |
 
 ## Bauzustände, Kriechen und Umhüllende {-}
 
@@ -5381,9 +5381,11 @@ Berechnungsart **„dynamisch (Zeitintegration)“**; der modale Zeitverlauf hei
 Anregung, Anfangsverformung, Ausgangszustand und Ausgabe sind bei beiden Verfahren gleich. Du kannst also dieselbe
 Eingabe mit beiden rechnen und die Ergebnisse vergleichen.
 
-**Stand:** Die Zeitintegration rechnet zurzeit linear. Nichtlineare Federn wirken mit ihrer Anfangssteifigkeit, und
-$\mathbf{K} - \mathbf{K}_G$ (Abschnitt 13.8) gibt es nur beim modalen Verfahren. Dort rechnest du auch nichtlineare
-Federn (FNA, Abschnitt 16.5).
+Beide rechnen auch nichtlineare Federn, das modale Verfahren als FNA (Abschnitt 16.5), die Zeitintegration nach
+Abschnitt 22.7.
+
+**Grenzen:** $\mathbf{K} - \mathbf{K}_G$ (Abschnitt 13.8) gibt es nur beim modalen Verfahren. Den Schichtenstab rechnet die
+Zeitintegration nur mit linearen Materialeigenschaften, weil Materialgesetze für wechselnde Belastung fehlen.
 
 ## Verfahren von Newmark
 
@@ -5482,6 +5484,10 @@ $$
 
 Zwischen $f_1$ und $f_2$ ist die Dämpfung kleiner als an den Rändern, außerhalb größer.
 
+Nichtlineare Federn zählen im Anteil $a_1\,\mathbf{K}$ nicht mit. Sonst entstünde in einem fließenden Gelenk ein
+Dämpfungsmoment $a_1\,c\,\dot{s}$ zusätzlich zum Fließmoment, das es dort nicht geben kann. Die ausgegebenen Dämpfungsgrade
+sind deshalb etwas kleiner als nach der Formel für $\xi$.
+
 **Einheitlich oder je Eigenform:** d2beam baut die Matrix aus den gerechneten Eigenformen auf:
 
 $$
@@ -5503,6 +5509,47 @@ $$
 \mathbf{K}_{ff}\,\mathbf{u}_{f,0} = \mathbf{F}_{f,0} - \mathbf{K}_{fm}\,\mathbf{u}_{m,0} .
 $$
 
+## Nichtlineare Federn
+
+Mit „Materialeigenschaften nichtlinear“ wirken Federgelenke und Knotenfedern mit ihrer Kennlinie, mit Hysterese, Ausfall
+und M-N-Interaktion (Kapitel 15). Wie bei FNA steckt jede Feder mit der Anfangssteifigkeit $c$ in $\mathbf{K}$, der Rest ist
+eine Pseudokraft
+
+$$
+r_j = F_j(s_j) - c_j\,s_j - r_{0j} , \qquad s_j = s_{0j} + \mathbf{b}_j^T\,\mathbf{u} .
+$$
+
+$s_{0j}$ und $r_{0j}$ gehören zum Ausgangszustand. Mit $\mathbf{B} = [\mathbf{b}_1, \mathbf{b}_2, \ldots]$ sind die inneren Kräfte
+$\mathbf{K}\,\mathbf{u} + \mathbf{B}\,\mathbf{r}$. Eingesetzt in das Gleichgewicht nach 22.3 wird aus dem Zeitschritt
+
+$$
+\mathbf{u}_{n+1} = \hat{\mathbf{u}} - (1+\alpha)\,\mathbf{K}^{*-1}\,\mathbf{B}\,\mathbf{r}_{n+1} ,
+\qquad
+\mathbf{K}^* = \frac{1}{\beta\,\Delta t^2}\,\mathbf{M} + (1+\alpha)\left[\frac{\gamma}{\beta\,\Delta t}\,\mathbf{C} + \mathbf{K}\right] .
+$$
+
+$\hat{\mathbf{u}}$ ist die Lösung ohne die neuen Pseudokräfte. Multiplizierst du mit $\mathbf{B}^T$, bleiben nur die
+Federverformungen als Unbekannte:
+
+$$
+\mathbf{s} - \hat{\mathbf{s}} + \mathbf{H}\,\mathbf{r}(\mathbf{s}) = \mathbf{0} , \qquad
+\mathbf{H} = (1+\alpha)\,\mathbf{B}^T\,\mathbf{K}^{*-1}\,\mathbf{B} .
+$$
+
+Das ist dieselbe Gleichung wie bei FNA, und d2beam löst sie genauso: Newton mit Liniensuche, bei Bedarf mit geteiltem
+Zeitschritt bis $\Delta t/64$. Der Unterschied liegt in $\mathbf{H}$. Bei FNA kommt es aus den Ansatzvektoren, hier aus dem
+vollen System. Es wird also nichts vernachlässigt, und $\mathbf{K}^*$ muss trotzdem nur einmal zerlegt werden.
+
+**Zeitschritt.** Beginn und Ende des Fließens fallen immer auf das Ende eines Schritts. Das kostet Genauigkeit, die du
+wieder mit einer zweiten Rechnung mit halbem $\Delta t$ prüfst. Ohne Dämpfung regt jeder Wechsel zwischen
+elastisch und plastisch hohe Eigenschwingungen an. Verschiebungen und Gelenkmomente stimmen dann schon, wenn Lagerkräfte
+noch um einige Prozent schwanken (App-Test t67j).
+
+**Beispiel** (App-Test t67a). Kragarm aus 22.9 mit einem Federgelenk am Fuß, $c = 10^5$ kNm/rad, elastisch-plastisch mit
+$M_y = \pm 40$ kNm, ohne Dämpfung. Bodenbeschleunigung in $z$ als Halbsinus mit 3 m/s² und $t_d = 0{,}2$ s,
+$\Delta t = 0{,}001$ s. Nach 0,4 s ist die Spitze um 60,54 mm verschoben, das Gelenk verdreht sich höchstens um
+14,38 mrad und dissipiert 0,559 kNm. Eine unabhängige Rechnung am Einmassenschwinger ergibt dieselben Werte.
+
 ## Kontrolle: Energiebilanz
 
 Zu jedem Zeitpunkt muss die Energie aufgehen:
@@ -5519,8 +5566,13 @@ alle Anteile als Tabelle und die größte Differenz bezogen auf die größte Ene
 $\gamma = \tfrac12$ erfüllt die Bilanz bis auf Rundungsfehler. Bei HHT-α ist die Differenz die numerische Dämpfung.
 Ab 1 % gibt d2beam einen Hinweis, ab 5 % eine Warnung aus.
 
+Mit nichtlinearen Federn kommt links die dissipierte Energie $E_{hyst}$ aller Federn hinzu (Abschnitt 16.5). $E_{el}$ enthält
+dann die elastische Energie der Federn $\sum (F_j - F_{0j})^2/(2\,c_j)$. Bleibt die Last eines Ausgangszustands stehen, leistet
+auch sie an den bleibenden Federverformungen Arbeit; dieser Anteil $\sum F_{0j}\,\Delta s_{pl,j}$ zählt zu $W$.
+
 **Vorsicht:** Eine aufgehende Bilanz zeigt, dass richtig integriert wurde. Den Periodenfehler durch einen zu großen
-Zeitschritt zeigt sie nicht.
+Zeitschritt zeigt sie nicht. Mit nichtlinearen Federn und Newmark ($\beta = \tfrac14$, $\gamma = \tfrac12$) geht sie sogar bei
+jedem Zeitschritt auf, auch wenn das Fließen nur grob getroffen wird. Prüfe hier immer mit halbem $\Delta t$.
 
 ## Beispiel
 

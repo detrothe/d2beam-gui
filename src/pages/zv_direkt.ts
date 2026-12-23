@@ -1,17 +1,22 @@
 // Zeitintegration am vollen System (Entwurf doku/entwurf/zeitintegration_entwurf.md)
 //
-// Stufe 1: implizite Verfahren nach Newmark und Hilber-Hughes-Taylor (HHT-α), linear:
-//   M a_{n+1} + (1+α) (C v_{n+1} + K u_{n+1} - F_{n+1}) - α (C v_n + K u_n - F_n) = 0
+// Implizite Verfahren nach Newmark und Hilber-Hughes-Taylor (HHT-α):
+//   M a_{n+1} + (1+α) (C v_{n+1} + K u_{n+1} + B r_{n+1} - F_{n+1}) - α (C v_n + K u_n + B r_n - F_n) = 0
 //   u_{n+1} = u_n + h v_n + h² ((1/2 - β) a_n + β a_{n+1}),   v_{n+1} = v_n + h ((1 - γ) a_n + γ a_{n+1})
 // Mit α = 0 ist das Newmark mit frei wählbarem β und γ, bei HHT-α folgen β = (1-α)²/4 und γ = (1-2α)/2.
+//
+// Nichtlineare Federn (Stufe 2) stehen mit ihrer Anfangssteifigkeit c in K, der Rest wirkt als Pseudokraft
+// r = F(s) - c s - r_0 (Spalten von B: Richtung b der Federn). Der Newton-Schritt am vollen System lässt sich damit exakt auf
+// die Federverformungen s = s_0 + Bᵀ u zurückführen: u = û - (1+α) K*⁻¹ B r, also s = ŝ - H r mit H = (1+α) Bᵀ K*⁻¹ B. K* bleibt
+// konstant und wird nur einmal je Schrittweite zerlegt. Findet der Newton keine Lösung, wird der Schritt halbiert (bis h/64).
 //
 // Die Lösung kommt wie beim modalen Verfahren als „Koordinaten mal Formen“ zurück. Die Koordinaten sind hier die
 // Verschiebungen der Freiheitsgrade selbst, die Formen Einheitsvektoren.
 //
 // Keine Importe aus rechnen oder cad.
 
-import type { TDynSystem, TDynLoesung, Zeitintegrator } from './zv_integration';
-import type { TEnergie } from './zeitverlauf';
+import { TFederSatz, type TDynSystem, type TDynLoesung, type TFederwerte, type TNLFeder, type Zeitintegrator } from './zv_integration';
+import { extrem_neu, extrem_dazu, type TEnergie } from './zeitverlauf';
 
 //------------------------------------------------------------------------------------------------
 export interface TDirektParameter {
@@ -164,6 +169,71 @@ function omega_max(K: TZeilen, M: TProfilCholesky, n: number): number {
 }
 
 //------------------------------------------------------------------------------------------------
+function feder_mal_vektor(fe: TNLFeder, u: Float64Array): number {
+    //--------------------------------------------------------------------------------------------
+    // bᵀ u: Verformung der Feder aus den Verschiebungen
+    let s = 0.0;
+    for (let k = 0; k < fe.ieq.length; k++) {
+        if (fe.ieq[k] >= 0) s += fe.b[k] * u[fe.ieq[k]];
+    }
+    return s;
+}
+
+//------------------------------------------------------------------------------------------------
+function feder_dazu(fe: TNLFeder, faktor: number, x: Float64Array) {
+    //--------------------------------------------------------------------------------------------
+    // x = x + faktor b
+    for (let k = 0; k < fe.ieq.length; k++) {
+        if (fe.ieq[k] >= 0) x[fe.ieq[k]] += faktor * fe.b[k];
+    }
+}
+
+//------------------------------------------------------------------------------------------------
+function normalkraft_anteil(fe: TNLFeder, u: Float64Array): number {
+    //--------------------------------------------------------------------------------------------
+    // aᵀ u: Normalkraft an der Feder aus den Verschiebungen (M-N-Interaktion)
+    const a = fe.normalkraft!.a;
+    let N = 0.0;
+    for (let e = 0; e < u.length; e++) N += a[e] * u[e];
+    return N;
+}
+
+// Nachgiebigkeit der Federn: X = A⁻¹ B, H = f Bᵀ X und E = D - f aᵀ X (Normalkraft aus den Pseudokräften)
+interface TFederNachgiebigkeit { X: Float64Array[]; H: number[][]; E: number[][] }
+
+//------------------------------------------------------------------------------------------------
+function feder_nachgiebigkeit(federn: TNLFeder[], mitN: boolean[], neq: number, faktor: number,
+    loesen: (x: Float64Array) => void): TFederNachgiebigkeit {
+    //--------------------------------------------------------------------------------------------
+    const X: Float64Array[] = [];
+    for (const fe of federn) {
+        const x = new Float64Array(neq);
+        feder_dazu(fe, 1.0, x);
+        loesen(x);
+        X.push(x);
+    }
+    const H: number[][] = [];
+    const E: number[][] = [];
+    for (let i = 0; i < federn.length; i++) {
+        const h_zeile: number[] = [];
+        const e_zeile: number[] = [];
+        for (let j = 0; j < federn.length; j++) {
+            h_zeile.push(faktor * feder_mal_vektor(federn[i], X[j]));
+            if (mitN[i]) {
+                const d = federn[i].normalkraft!.d[j] ?? 0.0;
+                e_zeile.push(d - faktor * normalkraft_anteil(federn[i], X[j]));
+            }
+        }
+        H.push(h_zeile);
+        E.push(e_zeile);
+    }
+    return { X: X, H: H, E: E };
+}
+
+// Zerlegung von K* und Beiwerte für eine Schrittweite
+interface TSchrittweite { c0: number; c1: number; zerlegung: TProfilCholesky; federn: TFederNachgiebigkeit }
+
+//------------------------------------------------------------------------------------------------
 export class NewmarkHHT implements Zeitintegrator {
     //--------------------------------------------------------------------------------------------
     readonly name: string;
@@ -173,12 +243,14 @@ export class NewmarkHHT implements Zeitintegrator {
     }
 
     rechnen(sys: TDynSystem, t: Float64Array): TDynLoesung | string {
-        if (sys.federn.length > 0) return 'nichtlineare Federn gehen mit diesem Verfahren noch nicht';
         const neq = sys.neq;
         const nt = t.length;
-        const h = t[1] - t[0];
+        const dt = t[1] - t[0];
         const { alpha, beta, gamma, ausgabe_k } = this.p;
         const hinweise: string[] = [];
+        const federn = sys.federn;
+        const ns = federn.length;
+        const satz = new TFederSatz(sys);
 
         const M = zeilen_aus_matrix(sys.M);
         const K = zeilen_aus_matrix(sys.K);
@@ -199,19 +271,29 @@ export class NewmarkHHT implements Zeitintegrator {
             }
         };
 
-        // ---- wirksame Steifigkeit K* = M/(β h²) + (1+α) (γ/(β h) C + K), einmal zerlegt ---------
-        const c0 = 1.0 / (beta * h * h);
-        const c1 = gamma / (beta * h);
-        const K_stern = sys.K.map((zeile) => zeile.slice());
-        for (let i = 0; i < neq; i++) {
-            for (let j = 0; j < neq; j++) {
-                let s = (1.0 + alpha) * sys.K[i][j] + c0 * sys.M[i][j];
-                if (sys.C) s += (1.0 + alpha) * c1 * sys.C[i][j];
-                K_stern[i][j] = s;
+        // ---- wirksame Steifigkeit K* = M/(β h²) + (1+α) (γ/(β h) C + K), einmal je Schrittweite zerlegt --------
+        const schrittweiten = new Map<number, TSchrittweite>();
+        const schrittweite = (h: number): TSchrittweite | null => {
+            const vorhanden = schrittweiten.get(h);
+            if (vorhanden) return vorhanden;
+            const c0 = 1.0 / (beta * h * h);
+            const c1 = gamma / (beta * h);
+            const K_stern = sys.K.map((zeile) => zeile.slice());
+            for (let i = 0; i < neq; i++) {
+                for (let j = 0; j < neq; j++) {
+                    let s = (1.0 + alpha) * sys.K[i][j] + c0 * sys.M[i][j];
+                    if (sys.C) s += (1.0 + alpha) * c1 * sys.C[i][j];
+                    K_stern[i][j] = s;
+                }
             }
-        }
-        const zerlegung = new TProfilCholesky(K_stern);
-        if (!zerlegung.ok) return 'wirksame Steifigkeitsmatrix nicht positiv definit';
+            const zerlegung = new TProfilCholesky(K_stern);
+            if (!zerlegung.ok) return null;
+            const nachgiebigkeit = feder_nachgiebigkeit(federn, satz.mitN, neq, 1.0 + alpha, (x) => zerlegung.loesen(x));
+            const neu: TSchrittweite = { c0: c0, c1: c1, zerlegung: zerlegung, federn: nachgiebigkeit };
+            schrittweiten.set(h, neu);
+            return neu;
+        };
+        if (!schrittweite(dt)) return 'wirksame Steifigkeitsmatrix nicht positiv definit';
         const M_zerlegt = new TProfilCholesky(sys.M, true);
 
         // ---- Stabilitätsgrenze, wenn β < γ/2 (Newmark nur bedingt stabil) -------------------------
@@ -221,6 +303,27 @@ export class NewmarkHHT implements Zeitintegrator {
             hinweise.push('dt_cr=' + dt_cr);
         }
 
+        // Federn zu den Verschiebungen x ohne Pseudokräfte: Verformungen und Kräfte im Gleichgewicht, danach ist
+        // x = x - faktor X r. false = Newton ohne Lösung, x ist dann unverändert
+        const federn_loesen = (x: Float64Array, nach: TFederNachgiebigkeit, faktor: number, tz: number): boolean => {
+            const sh: number[] = [];
+            const Nh: number[] = [];
+            for (let j = 0; j < ns; j++) {
+                sh.push(satz.s0[j] + feder_mal_vektor(federn[j], x));
+                if (satz.mitN[j]) Nh.push(federn[j].normalkraft!.N0 + normalkraft_anteil(federn[j], x));
+                else Nh.push(0.0);
+            }
+            const l = satz.loesen(sh, nach.H, Nh, nach.E);
+            if (!l) return false;
+            for (let j = 0; j < ns; j++) {
+                const rj = faktor * l.r[j];
+                if (rj === 0.0) continue;
+                for (let e = 0; e < neq; e++) x[e] -= rj * nach.X[j][e];
+            }
+            satz.uebernehmen(l.s, l.r, tz);
+            return true;
+        };
+
         // ---- Anfangswerte -----------------------------------------------------------------------
         const u = new Float64Array(neq);
         const v = new Float64Array(neq);
@@ -229,74 +332,157 @@ export class NewmarkHHT implements Zeitintegrator {
             for (let e = 0; e < neq; e++) u[e] = sys.u0[e];
         }
         const F_alt = new Float64Array(neq);
-        const F_neu = new Float64Array(neq);
-        const Ku = new Float64Array(neq);
+        const Ku = new Float64Array(neq);           // K u + B r: innere Kräfte
         const Cv = new Float64Array(neq);
         lastvektor(0, F_alt);
 
-        // Freiheitsgrade ohne Masse folgen dem Gleichgewicht: u_f aus K_ff u_f = F_f - K_fm u_m
+        // Freiheitsgrade ohne Masse folgen dem Gleichgewicht: u_f aus K_ff u_f = F_f - K_fm u_m - B_f r
         const frei: number[] = [];
         for (let e = 0; e < neq; e++) {
             if (M_zerlegt.uebersprungen[e]) frei.push(e);
         }
+        let ff_loesen = (x: Float64Array) => { x.fill(0.0); };
         if (frei.length > 0) {
             const Kff = frei.map((zeile) => frei.map((spalte) => sys.K[zeile][spalte]));
-            for (const e of frei) u[e] = 0.0;
-            mal_vektor(K, u, Ku);
-            const uf = Float64Array.from(frei.map((e) => F_alt[e] - Ku[e]));
             const zf = new TProfilCholesky(Kff);
             if (!zf.ok) return 'Steifigkeitsmatrix der Freiheitsgrade ohne Masse singulär';
-            zf.loesen(uf);
-            for (let k = 0; k < frei.length; k++) u[frei[k]] = uf[k];
+            ff_loesen = (x: Float64Array) => {
+                const xf = Float64Array.from(frei.map((e) => x[e]));
+                zf.loesen(xf);
+                x.fill(0.0);
+                for (let k = 0; k < frei.length; k++) x[frei[k]] = xf[k];
+            };
+            for (const e of frei) u[e] = 0.0;
+            mal_vektor(K, u, Ku);
+            const uf = new Float64Array(neq);
+            for (let e = 0; e < neq; e++) uf[e] = F_alt[e] - Ku[e];
+            ff_loesen(uf);
+            for (const e of frei) u[e] = uf[e];
         }
+        if (ns > 0) {
+            const nach0 = feder_nachgiebigkeit(federn, satz.mitN, neq, 1.0, ff_loesen);
+            if (!federn_loesen(u, nach0, 1.0, t[0])) return 'keine Konvergenz bei t = 0';
+        }
+        const innere_kraefte = () => {
+            mal_vektor(K, u, Ku);
+            for (let j = 0; j < ns; j++) feder_dazu(federn[j], satz.r[j], Ku);
+        };
 
-        // Anfangsbeschleunigung M a = F - K u (v = 0), ohne Masse a = 0
-        mal_vektor(K, u, Ku);
+        // Anfangsbeschleunigung M a = F - K u - B r (v = 0), ohne Masse a = 0
+        innere_kraefte();
         for (let e = 0; e < neq; e++) a[e] = F_alt[e] - Ku[e];
         M_zerlegt.loesen(a);
+
+        // ---- Energien der Federn (s, F im Sinn der Kennlinie) -------------------------------------
+        // E_hyst = ∫F ds - (F² - F_a²)/(2c) ab t = 0; der Anteil (F - F_0)²/(2c) ist elastisch gespeichert, relativ zum
+        // Ausgangszustand (s_0, F_0). Dessen Lasten bleiben stehen und leisten an bleibenden Verformungen die Arbeit
+        // F_0 Δs_pl, sie gehört zu W.
+        const federwerte: TFederwerte[] = [];
+        const F_0: number[] = [];                   // Federkraft im Ausgangszustand
+        const F_a: number[] = [];                   // bei t = 0
+        const F_f: number[] = [];                   // aktuell
+        const s_f: number[] = [];
+        const s_pl_a: number[] = [];                // bleibende Verformung gegenüber dem Ausgangszustand bei t = 0
+        const W_f: number[] = [];
+        const bleibend = (j: number) => s_f[j] - federn[j].sigma * satz.s0[j] - (F_f[j] - F_0[j]) / federn[j].c;
+        const F_start = satz.kraefte_anfang();
+        for (let j = 0; j < ns; j++) {
+            const fe = federn[j];
+            const F = fe.gesetz.kraft(fe.sigma * satz.s[j]);
+            F_0.push(F_start[j]);
+            F_a.push(F);
+            F_f.push(F);
+            s_f.push(fe.sigma * satz.s[j]);
+            s_pl_a.push(bleibend(j));
+            W_f.push(0.0);
+            federwerte.push({ s: extrem_neu(), F: extrem_neu(), N: satz.mitN[j] ? extrem_neu() : null, E_hyst: 0.0 });
+        }
+        const federn_auswerten = (tz: number) => {
+            for (let j = 0; j < ns; j++) {
+                const fe = federn[j];
+                const s_neu = fe.sigma * satz.s[j];
+                const F_neu = fe.gesetz.kraft(s_neu);
+                W_f[j] += 0.5 * (F_neu + F_f[j]) * (s_neu - s_f[j]);
+                s_f[j] = s_neu;
+                F_f[j] = F_neu;
+                const w = federwerte[j];
+                w.E_hyst = W_f[j] - (F_neu * F_neu - F_a[j] * F_a[j]) / (2.0 * fe.c);
+                extrem_dazu(w.s, s_neu, tz);
+                extrem_dazu(w.F, F_neu, tz);
+                if (w.N) extrem_dazu(w.N, satz.N[j], tz);
+            }
+        };
 
         // ---- Ergebnisfelder ---------------------------------------------------------------------
         const n_aus = Math.floor((nt - 1) / ausgabe_k) + 1;
         const q: Float64Array[] = [];
         for (let e = 0; e < neq; e++) q.push(new Float64Array(n_aus));
+        satz.speicher_anlegen(n_aus);
         const energie: TEnergie = {
             kin: new Float64Array(n_aus), el: new Float64Array(n_aus), daempfung: new Float64Array(n_aus),
-            W: new Float64Array(n_aus), E0: 0.5 * skalarprodukt(u, Ku), rest: 0.0
+            federn: ns > 0 ? new Float64Array(n_aus) : null, W: new Float64Array(n_aus), E0: 0.0, rest: 0.0
         };
         const Mv = new Float64Array(neq);
+        const K_linear = new Float64Array(neq);
         let W = 0.0;
         let E_d = 0.0;
         let E_max = 0.0;
         let rest_max = 0.0;
         const bilanz = (i: number) => {
+            federn_auswerten(t[i]);
             mal_vektor(M, v, Mv);
             const E_kin = 0.5 * skalarprodukt(v, Mv);
-            const E_el = 0.5 * skalarprodukt(u, Ku);
-            E_max = Math.max(E_max, E_kin + E_el, Math.abs(W), E_d);
-            rest_max = Math.max(rest_max, Math.abs(energie.E0 + W - E_kin - E_el - E_d));
+            let E_el = 0.0;
+            let E_hyst = 0.0;
+            let W_ges = W;
+            if (ns === 0) {
+                E_el = 0.5 * skalarprodukt(u, Ku);
+            } else {
+                // Tragwerk ohne die Federn, dazu die Federn mit ihrer elastischen Energie
+                mal_vektor(K, u, K_linear);
+                E_el = 0.5 * skalarprodukt(u, K_linear);
+                for (let j = 0; j < ns; j++) {
+                    const c = federn[j].c;
+                    const ds = satz.s[j] - satz.s0[j];
+                    const dF = F_f[j] - F_0[j];
+                    E_el += 0.5 * dF * dF / c - 0.5 * c * ds * ds;
+                    E_hyst += federwerte[j].E_hyst;
+                    W_ges += F_0[j] * (bleibend(j) - s_pl_a[j]);
+                }
+            }
+            if (i === 0) energie.E0 = E_el;
+            E_max = Math.max(E_max, E_kin + E_el, Math.abs(W_ges), E_d, E_hyst);
+            rest_max = Math.max(rest_max, Math.abs(energie.E0 + W_ges - E_kin - E_el - E_d - E_hyst));
             if (i % ausgabe_k === 0) {
                 const k = i / ausgabe_k;
                 for (let e = 0; e < neq; e++) q[e][k] = u[e];
+                satz.speichern(k);
                 energie.kin[k] = E_kin;
                 energie.el[k] = E_el;
                 energie.daempfung[k] = E_d;
-                energie.W[k] = W;
+                if (energie.federn) energie.federn[k] = E_hyst;
+                energie.W[k] = W_ges;
             }
         };
         bilanz(0);
 
         // ---- Zeitschritte -----------------------------------------------------------------------
-        const faktor_v = 1.0 / (beta * h);
         const faktor_a = 0.5 / beta - 1.0;
         const faktor_Cv = gamma / beta - 1.0;
-        const faktor_Ca = h * (0.5 * gamma / beta - 1.0);
         const hilf = new Float64Array(neq);
         const M_hilf = new Float64Array(neq);
         const C_hilf = new Float64Array(neq);
         const x = new Float64Array(neq);
         const Cv_alt = new Float64Array(neq);
-        for (let i = 1; i < nt; i++) {
-            lastvektor(i, F_neu);
+        let geteilt = 0;
+
+        // ein Schritt von tA nach tA + h mit der Last F_neu am Ende (dazwischen linear)
+        const schritt = (F_neu: Float64Array, tA: number, h: number, stufe: number): string => {
+            const w = schrittweite(h);
+            if (!w) return 'wirksame Steifigkeitsmatrix nicht positiv definit';
+            const { c0, c1 } = w;
+            const faktor_v = 1.0 / (beta * h);
+            const faktor_Ca = h * (0.5 * gamma / beta - 1.0);
 
             // rechte Seite
             for (let e = 0; e < neq; e++) hilf[e] = c0 * u[e] + faktor_v * v[e] + faktor_a * a[e];
@@ -308,7 +494,18 @@ export class NewmarkHHT implements Zeitintegrator {
             for (let e = 0; e < neq; e++) {
                 x[e] = (1.0 + alpha) * (F_neu[e] + C_hilf[e]) - alpha * (F_alt[e] - Cv[e] - Ku[e]) + M_hilf[e];
             }
-            zerlegung.loesen(x);
+            w.zerlegung.loesen(x);
+            if (!Number.isFinite(skalarprodukt(x, x))) return 'instabil';
+
+            if (ns > 0 && !federn_loesen(x, w.federn, 1.0 + alpha, tA + h)) {
+                if (stufe >= 6) return 'keine Konvergenz bei t = ' + (tA + h).toFixed(4) + ' s';
+                if (stufe === 0) geteilt++;
+                const F_mitte = new Float64Array(neq);
+                for (let e = 0; e < neq; e++) F_mitte[e] = 0.5 * (F_alt[e] + F_neu[e]);
+                const fehler = schritt(F_mitte, tA, 0.5 * h, stufe + 1);
+                if (fehler !== '') return fehler;
+                return schritt(F_neu, tA + 0.5 * h, 0.5 * h, stufe + 1);
+            }
 
             // neuer Zustand, Arbeiten nach der Trapezregel
             let dW = 0.0;
@@ -322,14 +519,22 @@ export class NewmarkHHT implements Zeitintegrator {
                 dW += 0.5 * (F_alt[e] + F_neu[e]) * du;
             }
             W += dW;
-            if (!Number.isFinite(W + u[0])) return 'instabil';
-            mal_vektor(K, u, Ku);
+            innere_kraefte();
             if (mit_C) {
                 Cv_alt.set(Cv);
                 mal_vektor(C, v, Cv);
                 for (let e = 0; e < neq; e++) E_d += 0.5 * (Cv_alt[e] + Cv[e]) * hilf[e];
             }
             F_alt.set(F_neu);
+            if (stufe > 0) federn_auswerten(tA + h);
+            return '';
+        };
+
+        const F_ende = new Float64Array(neq);
+        for (let i = 1; i < nt; i++) {
+            lastvektor(i, F_ende);
+            const fehler = schritt(F_ende, t[i - 1], dt, 0);
+            if (fehler !== '') return fehler;
             bilanz(i);
         }
         if (E_max > 0.0) energie.rest = rest_max / E_max;
@@ -341,9 +546,8 @@ export class NewmarkHHT implements Zeitintegrator {
             formen.push(form);
         }
         return {
-            formen: formen, q: q, r: [], s: [], F: [], N: [], Fy: [], zustand: { liste: [], index: [] },
-            omega: sys.eigen.omega.slice(), xi: [], n_eigen: sys.eigen.phi.length, n_statisch: frei.length,
-            teilschritte: 0, ereignisse: [], hinweise: hinweise, energie: energie
+            formen: formen, q: q, ...satz.ergebnis(), omega: sys.eigen.omega.slice(), xi: [], n_eigen: sys.eigen.phi.length,
+            n_statisch: frei.length, teilschritte: geteilt, hinweise: hinweise, energie: energie, federwerte: federwerte
         };
     }
 }
@@ -379,4 +583,37 @@ export function daempfungsmatrix_rayleigh(M: number[][], K: number[][], a0: numb
         C.push(zeile);
     }
     return C;
+}
+
+//------------------------------------------------------------------------------------------------
+export function steifigkeit_ohne_federn(K: number[][], federn: TNLFeder[]): number[][] {
+    //--------------------------------------------------------------------------------------------
+    // K ohne die nichtlinearen Federn (Anteile b c bᵀ) für den steifigkeitsproportionalen Teil der Dämpfung: sonst wirkten in
+    // einem fließenden Gelenk Dämpfungsmomente über der Fließgrenze
+    const Kd = K.map((zeile) => zeile.slice());
+    for (const fe of federn) {
+        for (let i = 0; i < fe.ieq.length; i++) {
+            for (let j = 0; j < fe.ieq.length; j++) {
+                if (fe.ieq[i] >= 0 && fe.ieq[j] >= 0) Kd[fe.ieq[i]][fe.ieq[j]] -= fe.c * fe.b[i] * fe.b[j];
+            }
+        }
+    }
+    return Kd;
+}
+
+//------------------------------------------------------------------------------------------------
+export function daempfungsgrade(C: number[][], phi: number[][], m: number[], omega: number[]): number[] {
+    //--------------------------------------------------------------------------------------------
+    // Dämpfungsgrad ξ_n = φ_nᵀ C φ_n / (2 ω_n m_n) je Eigenform
+    const xi: number[] = [];
+    for (let n = 0; n < phi.length; n++) {
+        let summe = 0.0;
+        for (let i = 0; i < C.length; i++) {
+            let zeile = 0.0;
+            for (let j = 0; j < C.length; j++) zeile += C[i][j] * phi[n][j];
+            summe += phi[n][i] * zeile;
+        }
+        xi.push(summe / (2.0 * omega[n] * m[n]));
+    }
+    return xi;
 }

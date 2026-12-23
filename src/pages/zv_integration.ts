@@ -15,7 +15,7 @@
 // Keine Importe aus rechnen oder cad.
 
 import type { Federgesetz } from './federkennlinien';
-import { nj_koeffizienten, type TEnergie } from './zeitverlauf';
+import { nj_koeffizienten, type TEnergie, type TExtrem } from './zeitverlauf';
 import { gauss } from './gauss';
 
 //------------------------------------------------------------------------------------------------
@@ -55,6 +55,9 @@ export interface TDynSystem {
 }
 
 //------------------------------------------------------------------------------------------------
+export interface TFederwerte { s: TExtrem, F: TExtrem, N: TExtrem | null, E_hyst: number }
+
+//------------------------------------------------------------------------------------------------
 export interface TDynLoesung {
     //--------------------------------------------------------------------------------------------
     formen: number[][];        // Verschiebungsform je Ansatzvektor (Länge neq)
@@ -73,6 +76,7 @@ export interface TDynLoesung {
     ereignisse: { t: number, feder: number, zustand: string }[];
     hinweise: string[];
     energie?: TEnergie;        // nur Zeitintegration am vollen System
+    federwerte?: TFederwerte[];   // nur Zeitintegration am vollen System: je Feder aus allen Rechenschritten
 }
 
 //------------------------------------------------------------------------------------------------
@@ -128,6 +132,164 @@ function jacobi_eigen(A0: number[][]): { werte: number[], vektoren: number[][] }
         }
     }
     return { werte: A.map((z, i) => z[i]), vektoren: Array.from({ length: n }, (_, i) => Z.map((z) => z[i])) };
+}
+
+//------------------------------------------------------------------------------------------------
+export class TFederSatz {
+    //--------------------------------------------------------------------------------------------
+    // Nichtlineare Federn eines Zeitverlaufs: Newton in den Federverformungen, aktueller Stand und Verlauf. Gemeinsam für
+    // das modale Verfahren und die Zeitintegration am vollen System. Das Verfahren liefert je Zeitschritt
+    //   s = sh - H r(s),   N = Nh + E r   (sh: Verformung ohne Pseudokräfte, H: Nachgiebigkeit des Schritts)
+    readonly ns: number;
+    readonly s0: number[];                 // Verformung im Ausgangszustand
+    readonly mitN: boolean[];              // Feder mit M-N-Interaktion
+    s: number[];                           // Stand am Ende des letzten Schritts (Elementsinn)
+    r: number[];                           // Pseudokräfte r = F(s) - c s - r_0
+    readonly N: number[];
+    readonly ereignisse: { t: number, feder: number, zustand: string }[] = [];
+    private readonly federn: TNLFeder[];
+    private readonly r0: number[];
+    private readonly F0: number[];         // Federkräfte im Ausgangszustand (Kennliniensinn)
+    private readonly nN: number;
+    private readonly zustand: string[];
+    private Rr: Float64Array[] = [];
+    private Ss: Float64Array[] = [];
+    private Ff: Float64Array[] = [];
+    private Nn: (Float64Array | null)[] = [];
+    private Fyn: ({ plus: Float64Array, minus: Float64Array } | null)[] = [];
+    private Zi: Uint16Array[] = [];
+    private readonly z_liste: string[] = [];
+    private readonly z_nr = new Map<string, number>();
+
+    constructor(sys: TDynSystem) {
+        this.federn = sys.federn;
+        this.ns = this.federn.length;
+        // M-N-Interaktion: im Newton mit dem jeweils letzten r (ohne Ableitung nach N in der Tangente, wie in der Statik)
+        this.mitN = this.federn.map((fe) => !!fe.normalkraft && !!fe.gesetz.setze_normalkraft);
+        this.N = this.federn.map((fe, j) => (this.mitN[j] ? fe.normalkraft!.N0 : 0.0));
+        this.federn.forEach((fe, j) => { if (this.mitN[j]) fe.gesetz.setze_normalkraft!(this.N[j]); });
+        this.nN = this.mitN.filter((x) => x).length;
+
+        this.s0 = this.federn.map((fe) => {
+            if (fe.s0 !== undefined) return fe.s0;
+            let s = 0.0;
+            if (sys.u_stat) fe.ieq.forEach((ieq, i) => { if (ieq >= 0) s += fe.b[i] * sys.u_stat![ieq]; });
+            return s;
+        });
+        this.r0 = this.federn.map((fe, j) => this.kraft(j, this.s0[j]) - fe.c * this.s0[j]);
+        this.F0 = this.federn.map((fe, j) => fe.sigma * this.kraft(j, this.s0[j]));
+        this.s = this.s0.slice();
+        this.r = new Array(this.ns).fill(0.0);
+        this.zustand = this.federn.map((fe) => fe.gesetz.zustand?.() ?? '');
+    }
+
+    // Federkraft im Elementsinn zum Stand s (vom bestätigten Zustand aus)
+    kraft(j: number, s: number): number {
+        const fe = this.federn[j];
+        return fe.sigma * fe.gesetz.kraft(fe.sigma * s);
+    }
+    kraefte_anfang(): number[] { return this.F0; }
+    private pseudo(j: number, s: number): number { return this.kraft(j, s) - this.federn[j].c * s - this.r0[j]; }
+    private tangente(j: number, s: number): number { const fe = this.federn[j]; return fe.gesetz.tangente(fe.sigma * s) - fe.c; }
+
+    //--------------------------------------------------------------------------------------------
+    loesen(sh: number[], H: number[][], Nh: number[], E: number[][]): { s: number[], r: number[] } | null {
+        //----------------------------------------------------------------------------------------
+        // Newton vom letzten Stand aus; null = keine Konvergenz (der bestätigte Zustand bleibt unverändert)
+        const ns = this.ns, nN = this.nN;
+        const N = this.N.slice();
+        const setzeN = (r: number[]): number => {
+            let dN = 0.0;
+            for (let j = 0; j < ns; j++) {
+                if (!this.mitN[j]) continue;
+                let w = Nh[j]; for (let kk = 0; kk < ns; kk++) w += E[j][kk] * r[kk];
+                dN = Math.max(dN, Math.abs(w - N[j]) / (1.0 + Math.abs(w)));
+                N[j] = w; this.federn[j].gesetz.setze_normalkraft!(w);
+            }
+            return dN;
+        };
+        this.federn.forEach((fe, j) => { if (this.mitN[j]) fe.gesetz.setze_normalkraft!(N[j]); });
+        let s = this.s.slice();
+        let r = s.map((x, j) => this.pseudo(j, x));
+        for (let it = 0; it < 20 && nN > 0; it++) { const d = setzeN(r); r = s.map((x, j) => this.pseudo(j, x)); if (d <= 1e-10) break; }
+        const resid = (s: number[], r: number[]) => s.map((x, i) => { let w = x - sh[i]; for (let j = 0; j < ns; j++) w += H[i][j] * r[j]; return w; });
+        let R = resid(s, r);
+        const norm = (v: number[]) => Math.max(0.0, ...v.map(Math.abs));
+        const skala = () => 1e-30 + Math.max(norm(s), norm(sh), norm(this.s0));
+        let dN = 0.0;
+        let ok = ns === 0 || norm(R) <= 1e-12 * skala();
+        for (let it = 0; it < 50 && !ok; it++) {
+            const J = Array.from({ length: ns }, (_, i) => Array.from({ length: ns }, (_, j) => (i === j ? 1.0 : 0.0) + H[i][j] * this.tangente(j, s[j])));
+            const d = R.map((x) => -x);
+            if (gauss(ns, J, d) !== 0) return null;
+            // Rückschritt, falls das Residuum wächst (Knicke der Kennlinien)
+            let lam = 1.0, s_neu = s, r_neu = r, R_neu = R;
+            for (let ls = 0; ls < 8; ls++) {
+                s_neu = s.map((x, j) => x + lam * d[j]);
+                r_neu = s_neu.map((x, j) => this.pseudo(j, x));
+                R_neu = resid(s_neu, r_neu);
+                if (norm(R_neu) < norm(R) || ls === 7) break;
+                lam *= 0.5;
+            }
+            const ds = lam * norm(d);
+            s = s_neu; r = r_neu; R = R_neu;
+            if (nN > 0) { dN = setzeN(r); r = s.map((x, j) => this.pseudo(j, x)); R = resid(s, r); }
+            if ((norm(R) <= 1e-12 * skala() || ds <= 1e-14 * skala()) && dN <= 1e-10) ok = norm(R) <= 1e-8 * skala();
+        }
+        if (!ok) return null;
+        for (let j = 0; j < ns; j++) this.N[j] = N[j];
+        return { s, r };
+    }
+
+    //--------------------------------------------------------------------------------------------
+    uebernehmen(s: number[], r: number[], t: number) {
+        //----------------------------------------------------------------------------------------
+        // Schritt angenommen: Zustand der Federgesetze bestätigen, Zustandswechsel als Ereignis merken
+        this.s = s; this.r = r;
+        this.federn.forEach((fe, j) => {
+            // Zustand aus der letzten Auswertung im Newton (vom bisher bestätigten Stand aus, wie in der Statik);
+            // nach dem Bestätigen läge z. B. die Kraft genau auf der Fließgrenze und hieße „elastisch“
+            const z = fe.gesetz.zustand?.() ?? '';
+            fe.gesetz.bestaetigen(fe.sigma * s[j]);
+            fe.gesetz.kraft(fe.sigma * s[j]);                  // Iterationsstand = bestätigter Stand (Ausfall)
+            if (z !== this.zustand[j]) { this.zustand[j] = z; if (this.ereignisse.length < 500) this.ereignisse.push({ t: t, feder: j, zustand: z }); }
+        });
+    }
+
+    //--------------------------------------------------------------------------------------------
+    speicher_anlegen(nt: number) {
+        //----------------------------------------------------------------------------------------
+        this.Rr = this.federn.map(() => new Float64Array(nt));
+        this.Ss = this.federn.map(() => new Float64Array(nt));
+        this.Ff = this.federn.map(() => new Float64Array(nt));
+        this.Nn = this.federn.map((_, j) => (this.mitN[j] ? new Float64Array(nt) : null));
+        this.Fyn = this.federn.map((fe, j) => (this.mitN[j] && fe.gesetz.fliessgrenze ? { plus: new Float64Array(nt), minus: new Float64Array(nt) } : null));
+        this.Zi = this.federn.map(() => new Uint16Array(nt));
+    }
+
+    private z_index(z: string): number {
+        let k = this.z_nr.get(z);
+        if (k === undefined) { k = this.z_liste.length; this.z_liste.push(z); this.z_nr.set(z, k); }
+        return k;
+    }
+
+    speichern(i: number) {
+        this.federn.forEach((fe, j) => {
+            this.Rr[j][i] = this.r[j];
+            this.Ss[j][i] = fe.sigma * this.s[j];
+            this.Ff[j][i] = fe.gesetz.kraft(fe.sigma * this.s[j]);
+            const nj = this.Nn[j]; if (nj) nj[i] = this.N[j];
+            const fy = this.Fyn[j]; if (fy) { fy.plus[i] = fe.gesetz.fliessgrenze!(1.0); fy.minus[i] = fe.gesetz.fliessgrenze!(-1.0); }
+            this.Zi[j][i] = this.z_index(this.zustand[j]);
+        });
+    }
+
+    ergebnis(): Pick<TDynLoesung, 'r' | 's' | 'F' | 'N' | 'Fy' | 'zustand' | 'ereignisse'> {
+        return {
+            r: this.Rr, s: this.Ss, F: this.Ff, N: this.Nn, Fy: this.Fyn,
+            zustand: { liste: this.z_liste, index: this.Zi }, ereignisse: this.ereignisse
+        };
+    }
 }
 
 //------------------------------------------------------------------------------------------------
@@ -211,28 +373,12 @@ export class ModalNJ implements Zeitintegrator {
         const g_an = (i: number, n: number) =>
             gF[n] * (sys.f ? sys.f[i] : 0.0) - gx[n] * (sys.agx ? sys.agx[i] : 0.0) - gz[n] * (sys.agz ? sys.agz[i] : 0.0);
 
-        // ---- M-N-Interaktion: N = N0 + a·(Σ q_n y_n) + d·r, im Newton mit dem jeweils letzten r (ohne Ableitung
-        //      nach N in der Tangente, wie in der Statik) -------------------------------------------------------
-        const mitN = sys.federn.map((fe) => !!fe.normalkraft && !!fe.gesetz.setze_normalkraft);
-        const aY = sys.federn.map((fe, j) => (mitN[j] ? Y.map((y) => dot(fe.normalkraft!.a, y)) : []));
-        const N_akt = sys.federn.map((fe, j) => (mitN[j] ? fe.normalkraft!.N0 : 0.0));
-        sys.federn.forEach((fe, j) => { if (mitN[j]) fe.gesetz.setze_normalkraft!(N_akt[j]); });
-        const nN = mitN.filter((x) => x).length;
-
-        // ---- Federn: Verformung im Ausgangszustand, Pseudokraft r(s) = F(s) - c s - r_0 -------------------
-        const s0 = sys.federn.map((fe) => {
-            if (fe.s0 !== undefined) return fe.s0;
-            let s = 0.0;
-            if (sys.u_stat) fe.ieq.forEach((ieq, i) => { if (ieq >= 0) s += fe.b[i] * sys.u_stat![ieq]; });
-            return s;
-        });
-        const kraft = (j: number, s: number) => { const fe = sys.federn[j]; return fe.sigma * fe.gesetz.kraft(fe.sigma * s); };
-        const r0 = sys.federn.map((fe, j) => kraft(j, s0[j]) - fe.c * s0[j]);
-        const pseudo = (j: number, s: number) => kraft(j, s) - sys.federn[j].c * s - r0[j];
-        const tangente = (j: number, s: number) => { const fe = sys.federn[j]; return fe.gesetz.tangente(fe.sigma * s) - fe.c; };
+        // ---- nichtlineare Federn ---------------------------------------------------------------
+        const satz = new TFederSatz(sys);
+        const s0 = satz.s0;
+        const aY = sys.federn.map((fe, j) => (satz.mitN[j] ? Y.map((y) => dot(fe.normalkraft!.a, y)) : []));
 
         // ---- Lösung im Ansatzraum: q = â - c ∘ (G r(s)), s = s0 + Gᵀ q; Newton in s ----------------------
-        let s_akt = s0.slice();
         const loese = (a: number[], cf: number[]): { q: number[], s: number[], r: number[] } | null => {
             const sh = s0.slice();
             for (let j = 0; j < ns; j++) for (let n = 0; n < nb; n++) sh[j] += G[n][j] * a[n];
@@ -240,53 +386,14 @@ export class ModalNJ implements Zeitintegrator {
                 let h = 0.0; for (let n = 0; n < nb; n++) h += G[n][i] * cf[n] * G[n][j]; return h;
             }));
             // Normalkraft: N = Nh + E r mit Nh = N0 + Σ aY a, E_jk = d_jk - Σ_n aY_jn cf_n G_nk
-            const Nh = sys.federn.map((fe, j) => { if (!mitN[j]) return 0.0; let w = fe.normalkraft!.N0; for (let n = 0; n < nb; n++) w += aY[j][n] * a[n]; return w; });
-            const E = sys.federn.map((fe, j) => (mitN[j] ? sys.federn.map((_, kk) => {
+            const Nh = sys.federn.map((fe, j) => { if (!satz.mitN[j]) return 0.0; let w = fe.normalkraft!.N0; for (let n = 0; n < nb; n++) w += aY[j][n] * a[n]; return w; });
+            const E = sys.federn.map((fe, j) => (satz.mitN[j] ? sys.federn.map((_, kk) => {
                 let w = fe.normalkraft!.d[kk] ?? 0.0; for (let n = 0; n < nb; n++) w -= aY[j][n] * cf[n] * G[n][kk]; return w;
             }) : []));
-            const N = N_akt.slice();
-            const setzeN = (r: number[]): number => {
-                let dN = 0.0;
-                for (let j = 0; j < ns; j++) {
-                    if (!mitN[j]) continue;
-                    let w = Nh[j]; for (let kk = 0; kk < ns; kk++) w += E[j][kk] * r[kk];
-                    dN = Math.max(dN, Math.abs(w - N[j]) / (1.0 + Math.abs(w)));
-                    N[j] = w; sys.federn[j].gesetz.setze_normalkraft!(w);
-                }
-                return dN;
-            };
-            sys.federn.forEach((fe, j) => { if (mitN[j]) fe.gesetz.setze_normalkraft!(N[j]); });
-            let s = s_akt.slice();
-            let r = s.map((x, j) => pseudo(j, x));
-            for (let it = 0; it < 20 && nN > 0; it++) { const d = setzeN(r); r = s.map((x, j) => pseudo(j, x)); if (d <= 1e-10) break; }
-            const resid = (s: number[], r: number[]) => s.map((x, i) => { let w = x - sh[i]; for (let j = 0; j < ns; j++) w += H[i][j] * r[j]; return w; });
-            let R = resid(s, r);
-            const norm = (v: number[]) => Math.max(0.0, ...v.map(Math.abs));
-            const skala = () => 1e-30 + Math.max(norm(s), norm(sh), norm(s0));
-            let dN = 0.0;
-            let ok = ns === 0 || norm(R) <= 1e-12 * skala();
-            for (let it = 0; it < 50 && !ok; it++) {
-                const J = Array.from({ length: ns }, (_, i) => Array.from({ length: ns }, (_, j) => (i === j ? 1.0 : 0.0) + H[i][j] * tangente(j, s[j])));
-                const d = R.map((x) => -x);
-                if (gauss(ns, J, d) !== 0) return null;
-                // Rückschritt, falls das Residuum wächst (Knicke der Kennlinien)
-                let lam = 1.0, s_neu = s, r_neu = r, R_neu = R;
-                for (let ls = 0; ls < 8; ls++) {
-                    s_neu = s.map((x, j) => x + lam * d[j]);
-                    r_neu = s_neu.map((x, j) => pseudo(j, x));
-                    R_neu = resid(s_neu, r_neu);
-                    if (norm(R_neu) < norm(R) || ls === 7) break;
-                    lam *= 0.5;
-                }
-                const ds = lam * norm(d);
-                s = s_neu; r = r_neu; R = R_neu;
-                if (nN > 0) { dN = setzeN(r); r = s.map((x, j) => pseudo(j, x)); R = resid(s, r); }
-                if ((norm(R) <= 1e-12 * skala() || ds <= 1e-14 * skala()) && dN <= 1e-10) ok = norm(R) <= 1e-8 * skala();
-            }
-            if (!ok) return null;
-            for (let j = 0; j < ns; j++) N_akt[j] = N[j];
-            const q = a.map((x, n) => { let w = 0.0; for (let j = 0; j < ns; j++) w += G[n][j] * r[j]; return x - cf[n] * w; });
-            return { q, s, r };
+            const l = satz.loesen(sh, H, Nh, E);
+            if (!l) return null;
+            const q = a.map((x, n) => { let w = 0.0; for (let j = 0; j < ns; j++) w += G[n][j] * l.r[j]; return x - cf[n] * w; });
+            return { q, s: l.s, r: l.r };
         };
 
         // ---- Anfangswerte ----------------------------------------------------------------------
@@ -300,20 +407,6 @@ export class ModalNJ implements Zeitintegrator {
                 for (let n = 0; n < nb; n++) q[n] = dot(Y[n], Ku0);       // Yᵀ K Y = I
             }
         }
-        const fe_gesetz = sys.federn.map((fe) => fe.gesetz);
-        const zustand = fe_gesetz.map((g) => g.zustand?.() ?? '');
-        const ereignisse: { t: number, feder: number, zustand: string }[] = [];
-        const bestaetigen = (s: number[], tz: number) => {
-            sys.federn.forEach((fe, j) => {
-                // Zustand aus der letzten Auswertung im Newton (vom bisher bestätigten Stand aus, wie in der Statik);
-                // nach dem Bestätigen läge z. B. die Kraft genau auf der Fließgrenze und hieße „elastisch“
-                const z = fe.gesetz.zustand?.() ?? '';
-                fe.gesetz.bestaetigen(fe.sigma * s[j]);
-                fe.gesetz.kraft(fe.sigma * s[j]);                  // Iterationsstand = bestätigter Stand (Ausfall)
-                if (z !== zustand[j]) { zustand[j] = z; if (ereignisse.length < 500) ereignisse.push({ t: tz, feder: j, zustand: z }); }
-            });
-        };
-        let r_akt = new Array(ns).fill(0.0);
         {
             // t = 0: dynamische Koordinaten fest, quasistatische aus dem Gleichgewicht
             const a = q.map((x, n) => (statisch[n] ? g_an(0, n) / k[n] : x));
@@ -321,35 +414,20 @@ export class ModalNJ implements Zeitintegrator {
             const l = loese(a, cf);
             if (!l) return 'keine Konvergenz bei t = 0';
             for (let n = 0; n < nb; n++) q[n] = l.q[n];
-            s_akt = l.s; r_akt = l.r;
-            bestaetigen(s_akt, t[0]);
+            satz.uebernehmen(l.s, l.r, t[0]);
         }
         const p = q.map((_, n) => {
             if (statisch[n]) return 0.0;
-            let w = g_an(0, n); for (let j = 0; j < ns; j++) w -= G[n][j] * r_akt[j];
+            let w = g_an(0, n); for (let j = 0; j < ns; j++) w -= G[n][j] * satz.r[j];
             return w / m[n];
         });
 
         // ---- Ergebnisfelder ---------------------------------------------------------------------
         const Q = Y.map(() => new Float64Array(nt));
-        const Rr = sys.federn.map(() => new Float64Array(nt));
-        const Ss = sys.federn.map(() => new Float64Array(nt));
-        const Ff = sys.federn.map(() => new Float64Array(nt));
-        const Nn = sys.federn.map((_, j) => (mitN[j] ? new Float64Array(nt) : null));
-        const Fyn = sys.federn.map((fe, j) => (mitN[j] && fe.gesetz.fliessgrenze ? { plus: new Float64Array(nt), minus: new Float64Array(nt) } : null));
-        const z_liste: string[] = [], z_nr = new Map<string, number>();
-        const Zi = sys.federn.map(() => new Uint16Array(nt));
-        const z_index = (z: string) => { let k = z_nr.get(z); if (k === undefined) { k = z_liste.length; z_liste.push(z); z_nr.set(z, k); } return k; };
+        satz.speicher_anlegen(nt);
         const speichern = (i: number) => {
             for (let n = 0; n < nb; n++) Q[n][i] = q[n];
-            sys.federn.forEach((fe, j) => {
-                Rr[j][i] = r_akt[j];
-                Ss[j][i] = fe.sigma * s_akt[j];
-                Ff[j][i] = fe.gesetz.kraft(fe.sigma * s_akt[j]);
-                const nj = Nn[j]; if (nj) nj[i] = N_akt[j];
-                const fy = Fyn[j]; if (fy) { fy.plus[i] = fe.gesetz.fliessgrenze!(1.0); fy.minus[i] = fe.gesetz.fliessgrenze!(-1.0); }
-                Zi[j][i] = z_index(zustand[j]);
-            });
+            satz.speichern(i);
         };
         speichern(0);
 
@@ -386,8 +464,7 @@ export class ModalNJ implements Zeitintegrator {
                 }
                 q[n] = l.q[n]; p[n] = pn;
             }
-            s_akt = l.s; r_akt = l.r;
-            bestaetigen(s_akt, tA + h);
+            satz.uebernehmen(l.s, l.r, tA + h);
             return true;
         };
         let gA = Y.map((_, n) => g_an(0, n));
@@ -399,8 +476,8 @@ export class ModalNJ implements Zeitintegrator {
         }
 
         return {
-            formen: Y, q: Q, r: Rr, s: Ss, F: Ff, N: Nn, Fy: Fyn, zustand: { liste: z_liste, index: Zi }, omega: omega, xi: xi, n_eigen: sys.eigen.phi.length,
-            n_statisch: statisch.filter((x) => x).length, teilschritte: geteilt, ereignisse: ereignisse, hinweise: hinweise
+            formen: Y, q: Q, ...satz.ergebnis(), omega: omega, xi: xi, n_eigen: sys.eigen.phi.length,
+            n_statisch: statisch.filter((x) => x).length, teilschritte: geteilt, hinweise: hinweise
         };
     }
 }

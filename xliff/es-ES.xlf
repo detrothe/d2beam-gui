@@ -7252,10 +7252,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Zeitverlauf (Zeitintegration am vollen System)</source>
   <target>Historia temporal (integración temporal del sistema completo)</target>
 </trans-unit>
-<trans-unit id="s68a555d6aae52e31">
-  <source>Die Bewegungsgleichung wird am vollen System Schritt für Schritt integriert, ohne Eigenformen. Gerechnet wird vorerst linear: Federgelenke und Knotenfedern mit ihrer Anfangssteifigkeit. Mehrere Anregungen wirken gleichzeitig. Mit der Berechnungsart „dynamisch (modal)“ kannst du dieselbe Eingabe zum Vergleich rechnen.</source>
-  <target>La ecuación de movimiento se integra paso a paso en el sistema completo, sin modos propios. De momento el cálculo es lineal: las articulaciones elásticas y los muelles nodales usan su rigidez inicial. Varias excitaciones actúan al mismo tiempo. Con el tipo de cálculo «dinámico (modal)» puedes calcular los mismos datos para comparar.</target>
-</trans-unit>
 <trans-unit id="s9a106cc8888ad4a6">
   <source>Hilber, Hughes und Taylor: wie Newmark, dämpft aber hohe Frequenzen, die der Zeitschritt nicht mehr auflöst. Je kleiner α, desto stärker; α = 0 ist Newmark mit β = 1/4 und γ = 1/2.</source>
   <target>Hilber, Hughes y Taylor: como Newmark, pero amortigua las frecuencias altas que el paso de tiempo ya no resuelve. Cuanto menor es α, más fuerte; α = 0 es Newmark con β = 1/4 y γ = 1/2.</target>
@@ -7352,10 +7348,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>E₀ + W − E_kin − E_el − E_D, bei HHT-α die numerische Dämpfung</source>
   <target>E₀ + W − E_kin − E_el − E_D; en HHT-α es el amortiguamiento numérico</target>
 </trans-unit>
-<trans-unit id="s52e1423b9e8a8c14">
-  <source>Hinweis: die Zeitintegration rechnet vorerst linear, Federn mit ihrer Anfangssteifigkeit. Nichtlineare Federn gehen mit „dynamisch (modal)“.</source>
-  <target>Nota: la integración temporal es de momento lineal, los muelles usan su rigidez inicial. Los muelles no lineales funcionan con «dinámico (modal)».</target>
-</trans-unit>
 <trans-unit id="s37e470f24ecdac5d">
   <source>Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern oder β ≥ γ/2 wählen.</source>
   <target>Historia temporal: no calculada, la solución crece sin límite (inestable). Reduce el paso de tiempo o elige β ≥ γ/2.</target>
@@ -7383,6 +7375,34 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sa28a48d5fb6c186c">
   <source>Hinweis: in der Energiebilanz fehlt mehr als 1 %. Bei HHT-α ist darin die numerische Dämpfung enthalten, ein kleinerer Zeitschritt verringert sie.</source>
   <target>Nota: en el balance de energía falta más del 1 %. En HHT-α esto incluye el amortiguamiento numérico; un paso de tiempo menor lo reduce.</target>
+</trans-unit>
+<trans-unit id="sa0d0f4e27889aa32">
+  <source>Die Bewegungsgleichung wird am vollen System Schritt für Schritt integriert, ohne Eigenformen. Mit „Materialeigenschaften nichtlinear“ wirken Federgelenke und Knotenfedern mit ihrer Kennlinie, mit Hysterese und Ausfall. Mehrere Anregungen wirken gleichzeitig. Mit der Berechnungsart „dynamisch (modal)“ kannst du dieselbe Eingabe zum Vergleich rechnen.</source>
+  <target>La ecuación de movimiento se integra paso a paso en el sistema completo, sin modos propios. Con «Propiedades del material: no lineal», las articulaciones elásticas y los muelles nodales actúan con su curva característica, con histéresis y fallo. Varias excitaciones actúan al mismo tiempo. Con el tipo de cálculo «dinámico (modal)» puedes calcular los mismos datos para comparar.</target>
+</trans-unit>
+<trans-unit id="sc3e01ffea450e176">
+  <source>Nichtlineare Federn zählen bei βK nicht mit, sonst träte im fließenden Gelenk ein Dämpfungsmoment über der Fließgrenze auf.</source>
+  <target>Los muelles no lineales no cuentan en βK; de lo contrario, en la articulación plastificada aparecería un momento de amortiguamiento por encima del límite de fluencia.</target>
+</trans-unit>
+<trans-unit id="sf3a832b26fcbd181">
+  <source>Extremwerte, dissipierte Arbeit und Ereignisse der Federn stammen aus allen Zeitschritten</source>
+  <target>Los valores extremos, el trabajo disipado y los eventos de los muelles proceden de todos los pasos de tiempo</target>
+</trans-unit>
+<trans-unit id="s25aedff343e1017f">
+  <source>von den nichtlinearen Federn bis zu diesem Zeitpunkt dissipierte Energie</source>
+  <target>energía disipada por los muelles no lineales hasta este instante</target>
+</trans-unit>
+<trans-unit id="s74cfc8791dcc4949">
+  <source>E₀ + W − E_kin − E_el − E_D − E_hyst, bei HHT-α die numerische Dämpfung</source>
+  <target>E₀ + W − E_kin − E_el − E_D − E_hyst; en HHT-α es el amortiguamiento numérico</target>
+</trans-unit>
+<trans-unit id="s9e1d8b722f313106">
+  <source>Schichtenstab: bei der Zeitintegration nur mit linearen Materialeigenschaften, es fehlen Materialgesetze für wechselnde Belastung</source>
+  <target>Barra por capas: con la integración temporal solo con propiedades del material lineales, faltan leyes de material para cargas alternantes</target>
+</trans-unit>
+<trans-unit id="s0497a18bc3dd4bc9">
+  <source>Nichtlineare Federn: <x id="0" equiv-text="${z.federn.length}"/>, Gleichgewicht in jedem Zeitschritt iteriert (Newton)</source>
+  <target>Muelles no lineales: <x id="0" equiv-text="${z.federn.length}"/>, equilibrio iterado en cada paso de tiempo (Newton)</target>
 </trans-unit>
 </body>
 </file>

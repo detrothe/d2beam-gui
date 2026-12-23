@@ -37,7 +37,7 @@ import {
 } from "./zeitverlauf";
 import { cad_boxen_system } from "./cad_boxen";
 import { ModalNJ, type TDynLoesung, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
-import { NewmarkHHT, daempfungsmatrix_modal, daempfungsmatrix_rayleigh, type TDirektParameter } from "./zv_direkt";
+import { NewmarkHHT, daempfungsgrade, daempfungsmatrix_modal, daempfungsmatrix_rayleigh, steifigkeit_ohne_federn, type TDirektParameter } from "./zv_direkt";
 import { msg, str } from '@lit/localize';
 
 import { TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
@@ -546,11 +546,8 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         set_berechnungsart(sel.value);   // statisch + Erdbeben: Statik wie eingestellt
         if (stadyn === 1) {
             set_THIIO_flag(0);   // Dynamik ist immer Th.I. Ordnung
-            // nichtlineare Federn nur im Zeitverlauf (FNA), bei der Zeitintegration am vollen System noch nicht
-            if (zeitintegration && matprop_flag === 1) {
-                write(msg('Hinweis: die Zeitintegration rechnet vorerst linear, Federn mit ihrer Anfangssteifigkeit. Nichtlineare Federn gehen mit „dynamisch (modal)“.'))
-            }
-            if (zeitverlauf_rechnen() && !zeitintegration) set_matprop_zv(matprop_flag)
+            // nichtlineare Federn nur im Zeitverlauf (FNA bzw. Zeitintegration am vollen System)
+            if (zeitverlauf_rechnen()) set_matprop_zv(matprop_flag)
             else set_matprop_zv(0)
             set_matprop_flag(0); // und linear (Federgelenke und Knotenfedern mit der Anfangssteifigkeit)
         }
@@ -3514,13 +3511,17 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         ? { s: fe.sigma * fe.s0, F: fe.gesetz.kraft(fe.sigma * fe.s0) } : null)
     let verfahren: Zeitintegrator = new ModalNJ()
     let ausgabe_k = 1
+    let xi_ausgabe = xi
     if (zeitintegration) {
         const p = zv_direkt_parameter(z, nt)
         ausgabe_k = p.ausgabe_k
         verfahren = new NewmarkHHT(p)
         if (z.daempfung === 'rayleigh') {
             const r = rayleigh_koeffizienten(z)
-            if (r.alpha !== 0.0 || r.beta !== 0.0) sys.C = daempfungsmatrix_rayleigh(mass, stiff, r.alpha, r.beta)
+            if (r.alpha !== 0.0 || r.beta !== 0.0) {
+                sys.C = daempfungsmatrix_rayleigh(mass, steifigkeit_ohne_federn(stiff, nl.federn), r.alpha, r.beta)
+                if (nl.federn.length > 0) xi_ausgabe = daempfungsgrade(sys.C, phi.slice(0, nm), modal.m.slice(0, nm), omega)
+            }
         } else if (xi.some((x) => x > 0.0)) {
             sys.C = daempfungsmatrix_modal(Mphi, modal.m.slice(0, nm), omega, xi)
         }
@@ -3728,12 +3729,12 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     set_zv_erg({
         t: t, agx: agx, agz: agz, ugx: ugx, ugz: ugz, f: f, u_k: u_k, ug_k: ug_k, Vx: Vx, Vz: Vz,
         kontroll_knoten: kk, kontroll_richtung: kr,
-        xi: nl.federn.length > 0 ? loes.xi.filter((_, n) => Number.isFinite(loes.omega[n])) : xi,
+        xi: zeitintegration ? xi_ausgabe : nl.federn.length > 0 ? loes.xi.filter((_, n) => Number.isFinite(loes.omega[n])) : xi,
         knoten: knoten, lager: lager, stab: stab,
         anfang: anfang, tabelle_k: Math.max(1, Math.round(z.tabelle_k)),
         q: q, formen: formen, stab_modal: FLm, lager_modal: RLm, statik: statik, huelle: huelle,
         federn: nl.federn.map((fe, j) => {
-            const s_ext = extrem_neu(), F_ext = extrem_neu()
+            let s_ext = extrem_neu(), F_ext = extrem_neu()
             for (let i = 0; i < nt; i++) { extrem_dazu(s_ext, loes.s[j][i], t[i]); extrem_dazu(F_ext, loes.F[j][i], t[i]) }
             const Nj = loes.N[j]
             let N_ext: TExtrem | null = null
@@ -3743,7 +3744,14 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             const sj = loes.s[j], Fj = loes.F[j]
             let W = 0.0
             for (let i = 1; i < nt; i++) W += 0.5 * (Fj[i] + Fj[i - 1]) * (sj[i] - sj[i - 1])
-            const E_hyst = W - (Fj[nt - 1] ** 2 - Fj[0] ** 2) / (2.0 * fe.c)
+            let E_hyst = W - (Fj[nt - 1] ** 2 - Fj[0] ** 2) / (2.0 * fe.c)
+            if (loes.federwerte) {              // Zeitintegration: aus allen Rechenschritten, nicht nur den gespeicherten
+                const w = loes.federwerte[j]
+                s_ext = w.s
+                F_ext = w.F
+                N_ext = w.N
+                E_hyst = w.E_hyst
+            }
             const h = nl.herkunft[j]
             const ort: TZVFeder['ort'] = h.art === 'gelenk' ? { art: 'gelenk', element: h.element, i: (el[h.element] as CTimoshenko_beam).gelenkfedern[h.index].i }
                 : { art: 'knoten', nod: (el[h.element] as CSpring).nod, richtung: h.index }
