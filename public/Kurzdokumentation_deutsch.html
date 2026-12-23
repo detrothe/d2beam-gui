@@ -133,6 +133,11 @@
 				Übertragungslänge, Lastausgleich und Zwangmoment am Zweifeldträger, dazu ein Spannglied ohne Verbund
 				(öffnet in einem neuen Fenster, auch als <a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>)
 			</p>
+			<p>
+				<a href="Tutorial_Stoss_deutsch.html" target="_blank"><b>Tutorial: Stoß mit der Zeitintegration</b></a>
+				– eine Kugel fällt auf einen Balken, ein Pkw prallt an eine Stütze, jeweils mit Handrechnung
+				(öffnet in einem neuen Fenster, auch als <a href="Tutorial_Stoss_deutsch.pdf" target="_blank">PDF</a>)
+			</p>
 			<h1 id="uebersicht">
 				<a href="#">Übersicht</a>
 			</h1>
@@ -685,6 +690,17 @@
 					<b>Nichtlineare Federn:</b> Mit „Materialeigenschaften nichtlinear“ wirken Federgelenke und Knotenfedern mit
 					ihrer Kennlinie, mit Hysterese, Ausfall und M-N-Interaktion. Die Energiebilanz zeigt dann auch die
 					dissipierte Energie.
+				</li>
+				<li>
+					<b>Stoßkörper:</b> Eine Punktmasse trifft in fester Richtung auf einen Knoten, zum Beispiel eine fallende Kugel
+					oder ein Fahrzeug. Im Tab Dynamik schaltest du „Stoßkörper rechnen“ ein und gibst im Dialog Masse, Knoten,
+					Richtung, Abstand, Anfangsgeschwindigkeit und die Kennlinie des Kontakts ein. Bei plastischer Entlastung bleibt
+					eine Verformung zurück. Der Ausdruck zeigt jeden Kontakt mit Dauer, größter Kraft und Impuls, die Grafik den
+					Körper beim Abspielen. Bei Kontakt verkleinert d2beam den Zeitschritt selbst. Schnittgrößen und Lagerkräfte
+					gibt es aber nur zu den gespeicherten Zeitpunkten, wähle Δt dafür höchstens 1/10 der Kontaktdauer. Die
+					Vorlagen Pkw und Lkw sind Lehrbeispiele und ersetzen keine Anpralllasten nach DIN EN 1991-1-7. Stoßkörper und
+					Bodenbeschleunigung zusammen gehen noch nicht. Zwei Beispiele zeigt das
+					<a href="Tutorial_Stoss_deutsch.html" target="_blank">Tutorial Stoß</a>.
 				</li>
 				<li>
 					<b>Grenzen:</b> K − K<sub>G</sub> geht nur mit <i>dynamisch (modal)</i>, der Schichtenstab nur mit linearen

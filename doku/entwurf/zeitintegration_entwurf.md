@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Dynamik mit numerischer Zeitintegration und Stoß"
-subtitle: "Stand 23. Dezember 2026 (V3.11.0) – Stufen 1 und 2 umgesetzt"
+subtitle: "Stand 23. Dezember 2026 (V3.12.0) – Stufen 1 bis 3 umgesetzt"
 lang: de
 ---
 
@@ -397,6 +397,21 @@ Erkenntnisse und Abweichungen:
 
 Zuerst Rechnung und Tabellen, danach Dialog mit Vorlagen, Bild und Abspielen, zuletzt PDF und Kurzdoku.
 
+**Umgesetzt in V3.12.0** (`stoss.ts`, `dr-stosskoerper.ts`, `TKontaktverlauf` in `zv_direkt.ts`, Handbuch 22.8). Erkenntnisse
+und Abweichungen:
+
+- Der Körper ist eine zusätzliche Gleichung hinter dem Tragwerk, der Kontakt die letzte Feder mit c = 0. Er läuft damit durch
+  denselben reduzierten Newton wie die Federn aus Stufe 2.
+- Bei Kontakt wird Δt in gleiche Teile von höchstens t_c/30 geteilt (t_c aus m_red, mindestens m_s/100). F_max liegt dann um
+  0,1 bis 0,2 % unter dem Sollwert. Kontaktdaten kommen aus allen Schritten, Schnittgrößen nur aus den gespeicherten.
+- Der Hinweis auf ein zu großes Δt richtet sich nach dem stärksten Kontakt. Bei fast masselosem Knoten gibt es sonst viele sehr
+  kurze Kontakte, die nicht maßgebend sind.
+- Die Energie des Kontakts kommt exakt aus der Kennlinie, die Bilanz ist hier also ein echter Gütenachweis.
+- t68h: Der zweite Kontakt hängt empfindlich vom ersten ab. Mit Δt = 0,0005 s weicht F_max um 2,5 % ab, mit 0,0001 s um
+  0,3 %. Die Masse der Stäbe ist in d2beam Wichte/10, die Nachrechnung muss das ebenso ansetzen.
+- Zusätzlich: t68i2 (Knoten fehlt), t68i3 (modal gerechnet, Hinweis), t68j (schräger Stoß), t68j2 (schräg auf ein Lager),
+  t68k (mit Fließgelenk).
+
 | Test | Inhalt | Soll |
 |---|---|---|
 | t68a | Kugel 0,1 t, Fall 1 m auf starres Lager, k = 1000 kN/m, elastisch | F_max = 45,29 kN, springt auf 1,00 m zurück |
@@ -441,7 +456,7 @@ nicht mehr linear in $\mathbf u$ und müssen je Zeitpunkt gespeichert werden.
 # Dokumentation
 
 Theorie-Handbuch: Kapitel 22 „Dynamik: Zeitintegration“ ab Stufe 1, ab Stufe 3 mit Stoß. Kurzdoku deutsch, englisch und französisch je Stufe.
-Nach Stufe 3 ein Tutorial „Stoß“ mit Kugel auf Balken und Anprall an eine Stütze.
+Tutorial „Stoß“ mit Kugel auf Balken und Anprall an eine Stütze: fertig, `doku/tutorial_stoss`.
 
 # Vom Nutzer bestätigt (23. Dezember 2026)
 

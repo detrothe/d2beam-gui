@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Stoß mit der Zeitintegration – ein Tutorial für d2beam</title>
+  <style>@font-face { font-family: "DejaVu Math TeX Gyre"; src: local("DejaVu Math TeX Gyre"), url("fonts/DejaVuMathTeXGyre.ttf") format("truetype"); font-display: swap; }
+  math { font-family: "DejaVu Math TeX Gyre", math; }</style>
+  <link rel="canonical" href="https://d2beam-gui.statikverstehen.de/Tutorial_Stoss_deutsch.html">
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  /* Stil des Theorie-Handbuchs, angelehnt an die Kurzdokumentation */
+  body {
+    font-family: "FreeSans", "DejaVu Sans", Arial, sans-serif;
+    font-size: 1em;
+    line-height: 150%;
+    max-width: 52em;
+    margin: 0 auto;
+    padding: 1em 1.5em 4em 1.5em;
+    color: #111;
+  }
+  h1, h2, h3 { color: #1c1c6a; line-height: 120%; }
+  h1 { font-size: 1.35em; margin-top: 2em; }
+  h2 { font-size: 1.15em; margin-top: 1.4em; }
+  h3 { font-size: 1.05em; }
+  header h1.title { font-size: 1.8em; margin-top: 0.5em; }
+  header .subtitle { font-size: 1.2em; color: #1c1c6a; }
+  header .author, header .date { color: #555; margin: 0.2em 0; }
+  a { color: #1c1c6a; text-decoration: none; }
+  nav#TOC { border: 1px solid #ccc; border-radius: 6px; padding: 0.5em 1em; background: #fafafa; }
+  nav#TOC ul { list-style: none; padding-left: 1.2em; }
+  nav#TOC > ul { padding-left: 0; }
+  figure { margin: 1.5em 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; }
+  figcaption { font-size: 0.92em; color: #333; margin-top: 0.4em; }
+  math[display="block"] { margin: 0.8em 0; overflow-x: auto; overflow-y: hidden; }
+  code { font-size: 0.92em; background: #f2f2f2; padding: 0 0.2em; border-radius: 3px; }
+  span.header-section-number { margin-right: 0.4em; }
+  @media print {
+    body { max-width: none; padding: 0; font-size: 10.5pt; }
+    nav#TOC { border: none; background: none; }
+    figure, math[display="block"] { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+  }
+
+  /* Literaturverzeichnis: Nummer [n] hängend */
+  .literatur p {
+    padding-left: 2.2em;
+    text-indent: -2.2em;
+    margin: 0.3em 0;
+  }
+
+  /* Schmale Bildschirme (Handy): weniger Rand, Formeln etwas kleiner. Breite Formeln (Matrizen) bleiben
+     waagerecht verschiebbar, die Bildlaufleiste darunter wird schmal und hell gehalten. */
+  math[display="block"] { scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; padding-bottom: 2px; }
+  @media (max-width: 600px) {
+    body { padding: 0.8em 0.8em 3em 0.8em; }
+    math[display="block"] { font-size: 0.85em; }
+  }
+
+  /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
+  table { border-collapse: collapse; margin: 1em 0; border-top: 1.5px solid #555; border-bottom: 1.5px solid #555; }
+  th, td { padding: 0.3em 0.7em; vertical-align: top; }
+  thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
+  tbody tr { border-bottom: 1px solid #d8d8d8; }
+  tbody tr:nth-child(even) { background: #f6f6f6; }
+  </style>
+  <meta name="description" content="Tutorial zu d2beam: Stoß mit der Zeitintegration – eine Kugel fällt auf einen Stahlträger und springt zurück, ein Pkw prallt an eine Stahlbetonstütze. Kontaktkennlinie, Zeitschritt, Stoßfaktor und Handrechnung.">
+</head>
+<body>
+<!-- Link zur App nur, wenn die Seite direkt (z. B. aus einer Suchmaschine) und nicht aus der App heraus geöffnet ist -->
+<p id="app_link" hidden><a href="/"><b>&#9654; d2beam öffnen – ebene Stabwerke und Fachwerke berechnen</b></a></p>
+<script>if (window.self === window.top && document.referrer.indexOf(location.origin + '/') !== 0) document.getElementById('app_link').hidden = false;</script>
+<p class="pdf_link"><a href="Tutorial_Stoss_deutsch.pdf" target="_blank">Tutorial als PDF (zum Ausdrucken)</a></p>
+<header id="title-block-header">
+<h1 class="title">Stoß mit der Zeitintegration – ein Tutorial für
+d2beam</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<h2 id="toc-title">Inhalt</h2>
+<ul>
+<li><a href="#worum-geht-es" id="toc-worum-geht-es"><span
+class="toc-section-number">1</span> Worum geht es?</a>
+<ul>
+<li><a href="#die-idee-in-d2beam" id="toc-die-idee-in-d2beam"><span
+class="toc-section-number">1.1</span> Die Idee in d2beam</a></li>
+</ul></li>
+<li><a href="#beispiel-1-kugel-auf-balken"
+id="toc-beispiel-1-kugel-auf-balken"><span
+class="toc-section-number">2</span> Beispiel 1: Kugel auf Balken</a>
+<ul>
+<li><a href="#die-aufgabe" id="toc-die-aufgabe"><span
+class="toc-section-number">2.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-system" id="toc-schritt-1-system"><span
+class="toc-section-number">2.2</span> Schritt 1: System</a></li>
+<li><a href="#schritt-2-stoßkörper" id="toc-schritt-2-stoßkörper"><span
+class="toc-section-number">2.3</span> Schritt 2: Stoßkörper</a></li>
+<li><a href="#schritt-3-zeitschritt-und-dauer"
+id="toc-schritt-3-zeitschritt-und-dauer"><span
+class="toc-section-number">2.4</span> Schritt 3: Zeitschritt und
+Dauer</a></li>
+<li><a href="#schritt-4-rechnen-und-ergebnisse"
+id="toc-schritt-4-rechnen-und-ergebnisse"><span
+class="toc-section-number">2.5</span> Schritt 4: Rechnen und
+Ergebnisse</a></li>
+<li><a href="#schritt-5-mit-der-handrechnung-vergleichen"
+id="toc-schritt-5-mit-der-handrechnung-vergleichen"><span
+class="toc-section-number">2.6</span> Schritt 5: Mit der Handrechnung
+vergleichen</a></li>
+<li><a href="#schritt-6-was-macht-der-kontakt-aus"
+id="toc-schritt-6-was-macht-der-kontakt-aus"><span
+class="toc-section-number">2.7</span> Schritt 6: Was macht der Kontakt
+aus?</a></li>
+<li><a href="#was-du-daraus-lernst" id="toc-was-du-daraus-lernst"><span
+class="toc-section-number">2.8</span> Was du daraus lernst</a></li>
+<li><a href="#typische-fehler" id="toc-typische-fehler"><span
+class="toc-section-number">2.9</span> Typische Fehler</a></li>
+</ul></li>
+<li><a href="#beispiel-2-pkw-an-stütze"
+id="toc-beispiel-2-pkw-an-stütze"><span
+class="toc-section-number">3</span> Beispiel 2: Pkw an Stütze</a>
+<ul>
+<li><a href="#die-aufgabe-1" id="toc-die-aufgabe-1"><span
+class="toc-section-number">3.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-system-und-fahrzeug"
+id="toc-schritt-1-system-und-fahrzeug"><span
+class="toc-section-number">3.2</span> Schritt 1: System und
+Fahrzeug</a></li>
+<li><a href="#schritt-2-rechnen-und-ergebnisse"
+id="toc-schritt-2-rechnen-und-ergebnisse"><span
+class="toc-section-number">3.3</span> Schritt 2: Rechnen und
+Ergebnisse</a></li>
+<li><a href="#schritt-3-mit-der-handrechnung-vergleichen"
+id="toc-schritt-3-mit-der-handrechnung-vergleichen"><span
+class="toc-section-number">3.4</span> Schritt 3: Mit der Handrechnung
+vergleichen</a></li>
+<li><a href="#schritt-4-langsamer-fahren"
+id="toc-schritt-4-langsamer-fahren"><span
+class="toc-section-number">3.5</span> Schritt 4: Langsamer
+fahren</a></li>
+<li><a href="#schritt-5-einordnung-mit-der-norm"
+id="toc-schritt-5-einordnung-mit-der-norm"><span
+class="toc-section-number">3.6</span> Schritt 5: Einordnung mit der
+Norm</a></li>
+<li><a href="#was-du-daraus-lernst-1"
+id="toc-was-du-daraus-lernst-1"><span
+class="toc-section-number">3.7</span> Was du daraus lernst</a></li>
+<li><a href="#typische-fehler-1" id="toc-typische-fehler-1"><span
+class="toc-section-number">3.8</span> Typische Fehler</a></li>
+</ul></li>
+<li><a href="#beide-beispiele-im-vergleich"
+id="toc-beide-beispiele-im-vergleich"><span
+class="toc-section-number">4</span> Beide Beispiele im
+Vergleich</a></li>
+<li><a href="#wie-geht-es-weiter" id="toc-wie-geht-es-weiter"><span
+class="toc-section-number">5</span> Wie geht es weiter?</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="worum-geht-es"><span
+class="header-section-number">1</span> Worum geht es?</h1>
+<p>Eine Kugel fällt auf einen Balken, ein Auto prallt an eine Stütze.
+Wie groß die Kraft dabei wird, steht vorher nicht fest: Sie hängt von
+Masse und Geschwindigkeit des Körpers ab, aber auch davon, wie weich der
+Kontakt ist und wie das Tragwerk nachgibt. d2beam rechnet deshalb den
+Körper mit. Er ist eine <strong>Punktmasse</strong>, die sich in einer
+festen Richtung bewegt, einen Knoten trifft und wieder abspringen
+kann.</p>
+<p>Dieses Tutorial zeigt dir an zwei Beispielen, wie du</p>
+<ol type="1">
+<li>einen <strong>Stoßkörper</strong> eingibst und den Zeitschritt
+wählst,</li>
+<li><strong>Kontaktkraft</strong>, Kontaktdauer und Impuls abliest,</li>
+<li>die Ergebnisse mit <strong>Handrechnungen</strong> prüfst
+(Stoßfaktor, Impuls, Energie),</li>
+<li>erkennst, wann du einen Stoß wie eine <strong>statische
+Last</strong> behandeln darfst und wann nicht.</li>
+</ol>
+<p>Beispiel 1 ist eine Kugel auf einem Stahlträger, Beispiel 2 ein Pkw
+an einer Stahlbetonstütze. Die beiden verhalten sich grundverschieden,
+und genau das ist der Punkt.</p>
+<p>Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und
+Querschnitte eingeben). Die Theorie steht im Theorie-Handbuch in Kapitel
+22, der Stoßkörper in Abschnitt 22.8.</p>
+<h2 data-number="1.1" id="die-idee-in-d2beam"><span
+class="header-section-number">1.1</span> Die Idee in d2beam</h2>
+<ul>
+<li>Im Register <strong>Haupt</strong> stellst du die
+<strong>Berechnungsart</strong> auf <strong>dynamisch
+(Zeitintegration)</strong>. Dann erscheint im Register
+<strong>Dynamik</strong> der Block <strong>Stoßkörper</strong>.</li>
+<li>Körper und Knoten sind durch eine Kontaktfeder verbunden, die
+<strong>nur Druck</strong> überträgt. Ihre Verformung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+heißt <strong>Eindrückung</strong>, ihre Kraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(s)</annotation></semantics></math>
+gibst du als Kennlinie ein: eine Gerade mit der Steifigkeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+oder ein Polygon.</li>
+<li>Die Entlastung ist <strong>elastisch</strong> (der Körper bekommt
+die ganze Energie des Kontakts zurück) oder <strong>plastisch</strong>
+(ein Teil bleibt als Verformung im Kontakt).</li>
+<li>Getroffen wird immer ein <strong>Knoten</strong>. Setz ihn vorher an
+die Stelle, an der der Körper auftrifft.</li>
+<li>Bei Kontakt verkleinert d2beam den Zeitschritt von selbst.</li>
+</ul>
+<h1 data-number="2" id="beispiel-1-kugel-auf-balken"><span
+class="header-section-number">2</span> Beispiel 1: Kugel auf Balken</h1>
+<h2 data-number="2.1" id="die-aufgabe"><span
+class="header-section-number">2.1</span> Die Aufgabe</h2>
+<p>Eine Stahlkugel mit 100 kg (Durchmesser etwa 29 cm) fällt aus 1 m
+Höhe auf die Mitte eines Einfeldträgers.</p>
+<ul>
+<li>Träger IPE 300,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>210</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 210\,000</annotation></semantics></math>
+N/mm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>8360</mn></mrow><annotation encoding="application/x-tex">I_y = 8360</annotation></semantics></math>
+cm⁴. Aus der Wichte 78,5 kN/m³ folgt die Trägermasse 253 kg.</li>
+<li>Kontaktsteifigkeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>20</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">k = 20\,000</annotation></semantics></math>
+kN/m, Entlastung elastisch.</li>
+<li>Keine Dämpfung, kein Eigengewicht als Last.</li>
+</ul>
+<p>Die Kontaktsteifigkeit ist eine <strong>Annahme</strong>. Eine Kugel,
+die genau auf den Steg trifft, hat einen viel steiferen Kontakt als eine
+auf einer Holzbohle. Was die Annahme ausmacht, siehst du in Schritt
+6.</p>
+<p>Die Beispieldatei <a
+href="tutorial_stoss/beispiele/stoss_beispiel_1.d2beam">stoss_beispiel_1.d2beam</a>
+enthält alles, was in den Schritten 1 bis 3 eingegeben wird.</p>
+<h2 data-number="2.2" id="schritt-1-system"><span
+class="header-section-number">2.2</span> Schritt 1: System</h2>
+<p>Gib den Träger als zwei Stäbe von je 3 m ein, damit in der Mitte der
+Knoten 2 liegt. Den Querschnitt wählst du im Querschnittsdialog unter
+<strong>Profil</strong>.</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b1_system.png" style="width:90.0%"
+alt="System: zwei Stäbe IPE 300, Knoten 2 in Feldmitte" />
+<figcaption aria-hidden="true">System: zwei Stäbe IPE 300, Knoten 2 in
+Feldmitte</figcaption>
+</figure>
+<p>Setz bei beiden Stäben die <strong>Elementteilung</strong> auf 4. Der
+Träger hat seine Masse über die ganze Länge verteilt, und beim Stoß
+läuft eine Welle von der Mitte zu den Lagern. Mit einem Element je Stab
+wäre sie nur grob beschrieben.</p>
+<p>Im Register <strong>Haupt</strong> stellst du die Berechnungsart
+um:</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b1_haupt.png" style="width:50.0%"
+alt="Register Haupt: Berechnungsart „dynamisch (Zeitintegration)“" />
+<figcaption aria-hidden="true">Register Haupt: Berechnungsart „dynamisch
+(Zeitintegration)“</figcaption>
+</figure>
+<h2 data-number="2.3" id="schritt-2-stoßkörper"><span
+class="header-section-number">2.3</span> Schritt 2: Stoßkörper</h2>
+<p>Im Register <strong>Dynamik</strong> setzt du den Haken bei
+<strong>Stoßkörper rechnen</strong> und klickst auf <strong>Stoßkörper
+bearbeiten</strong>:</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b1_dialog_stoss.png"
+style="width:50.0%" alt="Dialog Stoßkörper für die Kugel" />
+<figcaption aria-hidden="true">Dialog Stoßkörper für die
+Kugel</figcaption>
+</figure>
+<ul>
+<li><strong>getroffener Knoten</strong> 2, <strong>Richtung</strong> 90°
+(in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+nach unten), <strong>Fallhöhe</strong> 1 m, <strong>mit
+Gravitation</strong>.</li>
+<li><strong>Kennlinie</strong> linear mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>20</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">k = 20\,000</annotation></semantics></math>
+kN/m, <strong>Entlastung</strong> elastisch.</li>
+</ul>
+<p>Unten im Dialog steht schon ein Vergleichswert: Gegen ein
+<strong>starres Hindernis</strong> wäre die Kraft 199 kN. Der Träger
+gibt nach, also muss die Kraft kleiner werden.</p>
+<h2 data-number="2.4" id="schritt-3-zeitschritt-und-dauer"><span
+class="header-section-number">2.4</span> Schritt 3: Zeitschritt und
+Dauer</h2>
+<p>Unter <strong>Zeitverlauf bearbeiten</strong> wählst du Zeitschritt
+und Dauer und gibst als Kontrollknoten Knoten 2 mit der Richtung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+an:</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b1_dialog_zeitverlauf.png"
+style="width:50.0%"
+alt="Dialog Zeitverlauf: Verfahren, Zeitschritt, Dauer und Dämpfung" />
+<figcaption aria-hidden="true">Dialog Zeitverlauf: Verfahren,
+Zeitschritt, Dauer und Dämpfung</figcaption>
+</figure>
+<ul>
+<li><strong>Dauer</strong> 1 s: Die Kugel fällt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>2</mn><mi>h</mi><mi>/</mi><mi>g</mi></mrow></msqrt><mo>=</mo><mn>0</mn><mo>,</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">\sqrt{2h/g} = 0{,}45</annotation></semantics></math>
+s lang und braucht danach noch Zeit zum Zurückspringen.</li>
+<li><strong>Zeitschritt</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>0002</mn></mrow><annotation encoding="application/x-tex">\Delta t = 0{,}0002</annotation></semantics></math>
+s: Der Kontakt dauert nur etwa 6 ms. Die Kontaktkraft rechnet d2beam von
+selbst fein genug, die <strong>Schnittgrößen</strong> gibt es aber nur
+zu den gespeicherten Zeitpunkten. Dafür sollte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math>
+höchstens ein Zehntel der Kontaktdauer sein. Ist es größer, bekommst du
+einen Hinweis.</li>
+<li><strong>Verfahren</strong> HHT-α und <strong>Dämpfung</strong> 0
+lassen wir stehen. Die größte Beanspruchung tritt schon im ersten
+Ausschlag auf, bis dahin bewirkt eine übliche Dämpfung wenig.</li>
+</ul>
+<h2 data-number="2.5" id="schritt-4-rechnen-und-ergebnisse"><span
+class="header-section-number">2.5</span> Schritt 4: Rechnen und
+Ergebnisse</h2>
+<p>Nach <strong>Rechnen</strong> steht im Register
+<strong>Ausdruck</strong> der Abschnitt <strong>Stoßkörper</strong>:</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b1_ausdruck_stoss.png"
+alt="Ausdruck: Stoßkörper mit Vergleichswerten und Tabelle der Kontakte" />
+<figcaption aria-hidden="true">Ausdruck: Stoßkörper mit Vergleichswerten
+und Tabelle der Kontakte</figcaption>
+</figure>
+<p>Die Kugel trifft den Träger <strong>zweimal</strong>, im Abstand von
+nur 20 ms. Das sieht man mit bloßem Auge nicht, in der Tabelle kannst du
+es verfolgen:</p>
+<ol type="1">
+<li>Beim ersten Kontakt gibt die Kugel fast ihren ganzen Impuls ab. Sie
+kommt mit 4,43 m/s an und steigt danach nur noch mit 0,59 m/s.</li>
+<li>Der Träger schwingt nach unten durch, kommt zurück und holt die
+langsam steigende Kugel ein. Dieser zweite Stoß wirft sie mit 4,06 m/s
+nach oben.</li>
+</ol>
+<p>Im Register <strong>Ergebnisse</strong> wählst du im Kasten
+<strong>Zeitverlauf</strong>, welche Kurve du sehen willst. Mit dem
+Pfeil spielst du die Bewegung ab, am besten mit 1/10 der
+Geschwindigkeit. Die Kugel ist während des Kontakts rot.</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b1_kurve_wege.png"
+style="width:50.0%"
+alt="Wege von Kugel (blau) und Knoten 2 (rot): Fall, Stoß und Rücksprung" />
+<figcaption aria-hidden="true">Wege von Kugel (blau) und Knoten 2 (rot):
+Fall, Stoß und Rücksprung</figcaption>
+</figure>
+<p>Nach dem zweiten Kontakt steigt die Kugel um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><msup><mn>06</mn><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>⋅</mo><mn>9</mn><mo>,</mo><mn>81</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mn>84</mn></mrow><annotation encoding="application/x-tex">4{,}06^2/(2\cdot 9{,}81) = 0{,}84</annotation></semantics></math>
+m. Es fehlen 16 cm zur Fallhöhe. Diese Energie steckt jetzt in der
+Schwingung des Trägers.</p>
+<p>Das größte Moment in Feldmitte ist 115,8 kNm bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>4638</mn></mrow><annotation encoding="application/x-tex">t = 0{,}4638</annotation></semantics></math>
+s, die größte Durchbiegung 22,6 mm:</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b1_grafik.png" style="width:90.0%"
+alt="Moment bei t = 0,464 s. Die Kugel berührt den Träger in diesem Augenblick nicht mehr." />
+<figcaption aria-hidden="true">Moment bei t = 0,464 s. Die Kugel berührt
+den Träger in diesem Augenblick nicht mehr.</figcaption>
+</figure>
+<p>Vergleich die Zeiten: Die Kontaktkraft ist bei 0,454 s am größten,
+das Moment erst 10 ms später. Da ist der erste Kontakt schon vorbei.</p>
+<h2 data-number="2.6"
+id="schritt-5-mit-der-handrechnung-vergleichen"><span
+class="header-section-number">2.6</span> Schritt 5: Mit der Handrechnung
+vergleichen</h2>
+<p><strong>Stoßfaktor.</strong> Die bekannte Formel gilt für ein
+Tragwerk <strong>ohne Masse</strong>. Die Steifigkeit des Trägers in
+Feldmitte mit Schubverformung
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>386</mn></mrow><annotation encoding="application/x-tex">\kappa = 0{,}386</annotation></semantics></math>
+aus dem Profildialog,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>80</mn><mspace width="0.167em"></mspace><mn>770</mn></mrow><annotation encoding="application/x-tex">G = 80\,770</annotation></semantics></math>
+N/mm²) ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><msub><mi>k</mi><mi>T</mi></msub></mfrac><mo>=</mo><mfrac><msup><mi>L</mi><mn>3</mn></msup><mrow><mn>48</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi></mrow></mfrac><mo>+</mo><mfrac><mi>L</mi><mrow><mn>4</mn><mspace width="0.167em"></mspace><mi>κ</mi><mi>G</mi><mi>A</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mo>,</mo><mn>563</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><mo>+</mo><mn>0</mn><mo>,</mo><mn>089</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><mspace width="1.0em"></mspace><mo>→</mo><mspace width="1.0em"></mspace><msub><mi>k</mi><mi>T</mi></msub><mo>=</mo><mn>3770</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN/m</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{1}{k_T} = \frac{L^3}{48\,EI} + \frac{L}{4\,\kappa GA} = 2{,}563\cdot 10^{-4} + 0{,}089\cdot 10^{-4}
+\quad\rightarrow\quad k_T = 3770\ \text{kN/m} .
+</annotation></semantics></math></p>
+<p>Träger und Kontakt liegen hintereinander:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi>g</mi><mi>e</mi><mi>s</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>3770</mn><mo>⋅</mo><mn>20</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><mrow><mn>3770</mn><mo>+</mo><mn>20</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow></mfrac><mo>=</mo><mn>3172</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN/m</mtext><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>u</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>m</mi><mspace width="0.167em"></mspace><mi>g</mi></mrow><msub><mi>k</mi><mrow><mi>g</mi><mi>e</mi><mi>s</mi></mrow></msub></mfrac><mo>=</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>981</mn></mrow><mn>3172</mn></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>309</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+k_{ges} = \frac{3770\cdot 20\,000}{3770 + 20\,000} = 3172\ \text{kN/m} , \qquad
+u_{st} = \frac{m\,g}{k_{ges}} = \frac{0{,}981}{3172} = 0{,}309\ \text{mm} .
+</annotation></semantics></math></p>
+<p>Damit wird die statische Ersatzlast</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>m</mi><mspace width="0.167em"></mspace><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msqrt><mrow><mn>1</mn><mo>+</mo><mfrac><mrow><mn>2</mn><mi>h</mi></mrow><msub><mi>u</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub></mfrac></mrow></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mn>981</mn><mo>⋅</mo><mn>81</mn><mo>,</mo><mn>4</mn><mo>=</mo><mn>79</mn><mo>,</mo><mn>9</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F = m\,g\left(1 + \sqrt{1 + \frac{2h}{u_{st}}}\right) = 0{,}981\cdot 81{,}4 = 79{,}9\ \text{kN} .
+</annotation></semantics></math></p>
+<p><strong>Eine Last von 1 kN wirkt durch den Fall aus 1 m wie 80
+kN.</strong> Die Durchbiegung wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>79</mn><mo>,</mo><mn>9</mn><mi>/</mi><mn>3770</mn><mo>=</mo><mn>21</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">79{,}9/3770 = 21{,}2</annotation></semantics></math>
+mm, das Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mspace width="0.167em"></mspace><mi>L</mi><mi>/</mi><mn>4</mn><mo>=</mo><mn>119</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">F\,L/4 = 119{,}8</annotation></semantics></math>
+kNm.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Stoßfaktor</th>
+<th style="text-align: right;">d2beam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Durchbiegung [mm]</td>
+<td style="text-align: right;">21,2</td>
+<td style="text-align: right;">22,6</td>
+</tr>
+<tr>
+<td style="text-align: left;">Moment in Feldmitte [kNm]</td>
+<td style="text-align: right;">119,8</td>
+<td style="text-align: right;">115,8</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kontaktkraft [kN]</td>
+<td style="text-align: right;">79,9</td>
+<td style="text-align: right;">133,8</td>
+</tr>
+</tbody>
+</table>
+<p>Durchbiegung und Moment passen gut. Die <strong>Kontaktkraft</strong>
+ist dagegen viel größer. Zum Durchbiegen hat der Träger in den ersten
+Millisekunden noch keine Zeit; die Kugel muss zuerst seine Masse
+beschleunigen. Rechne deshalb nie mit der Kontaktkraft als statischer
+Last weiter:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>133</mn><mo>,</mo><mn>8</mn><mo>⋅</mo><mn>6</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>201</mn></mrow><annotation encoding="application/x-tex">133{,}8\cdot 6/4 = 201</annotation></semantics></math>
+kNm wäre um 73 % zu groß.</p>
+<p><strong>Impuls.</strong> Der erste Kontakt ist mit 5,8 ms viel kürzer
+als die Eigenperiode des Trägers mit 36 ms. Er wirkt also fast wie ein
+Schlag. Mit der mitschwingenden Masse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>m</mi><mo>*</mo></msup><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>17</mn><mn>35</mn></mfrac></mstyle><mo>⋅</mo><mn>253</mn><mo>=</mo><mn>123</mn></mrow><annotation encoding="application/x-tex">m^* = \tfrac{17}{35}\cdot 253 = 123</annotation></semantics></math>
+kg, der Eigenkreisfrequenz
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><msqrt><mrow><mn>3770</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>123</mn></mrow></msqrt><mo>=</mo><mn>175</mn></mrow><annotation encoding="application/x-tex">\omega = \sqrt{3770/0{,}123} = 175</annotation></semantics></math>
+1/s und dem Impuls
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5075</mn></mrow><annotation encoding="application/x-tex">I = 0{,}5075</annotation></semantics></math>
+kNs aus der Tabelle wird</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mfrac><mi>I</mi><mrow><msup><mi>m</mi><mo>*</mo></msup><mspace width="0.167em"></mspace><mi>ω</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>5075</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>123</mn><mo>⋅</mo><mn>175</mn></mrow></mfrac><mo>=</mo><mn>23</mn><mo>,</mo><mn>6</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+u = \frac{I}{m^*\,\omega} = \frac{0{,}5075}{0{,}123\cdot 175} = 23{,}6\ \text{mm} .
+</annotation></semantics></math></p>
+<p>Das liegt 4 % über d2beam. Der Schlag ist eben nicht unendlich
+kurz.</p>
+<p><strong>Spannung.</strong> Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>y</mi></msub><mo>=</mo><mn>557</mn></mrow><annotation encoding="application/x-tex">W_y = 557</annotation></semantics></math>
+cm³ ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>115</mn><mo>,</mo><mn>8</mn><mo>⋅</mo><msup><mn>10</mn><mn>3</mn></msup><mi>/</mi><mn>557</mn><mo>=</mo><mn>208</mn></mrow><annotation encoding="application/x-tex">\sigma = 115{,}8\cdot 10^3/557 = 208</annotation></semantics></math>
+N/mm². Ein Träger aus S235 bleibt gerade noch elastisch, die lineare
+Rechnung ist also in Ordnung. Bei größerer Fallhöhe wäre sie es nicht
+mehr.</p>
+<h2 data-number="2.7" id="schritt-6-was-macht-der-kontakt-aus"><span
+class="header-section-number">2.7</span> Schritt 6: Was macht der
+Kontakt aus?</h2>
+<p>Ändere im Dialog <strong>Stoßkörper</strong> nur den Kontakt und
+rechne neu. Für die plastische Entlastung gibt es die Beispieldatei <a
+href="tutorial_stoss/beispiele/stoss_beispiel_1_plastisch.d2beam">stoss_beispiel_1_plastisch.d2beam</a>.
+Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>e</mi></msub><mo>=</mo><mn>80</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">k_e = 80\,000</annotation></semantics></math>
+kN/m ist die Stoßzahl gegen ein starres Hindernis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><msqrt><mrow><mi>k</mi><mi>/</mi><msub><mi>k</mi><mi>e</mi></msub></mrow></msqrt><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">e = \sqrt{k/k_e} = 0{,}5</annotation></semantics></math>.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>20</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">k = 20\,000</annotation></semantics></math>,
+elastisch</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>5000</mn></mrow><annotation encoding="application/x-tex">k = 5000</annotation></semantics></math>,
+elastisch</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>20</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">k = 20\,000</annotation></semantics></math>,
+plastisch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Kontaktkraft [kN]</td>
+<td style="text-align: right;">133,8</td>
+<td style="text-align: right;">74,7</td>
+<td style="text-align: right;">139,0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Dauer des ersten Kontakts [ms]</td>
+<td style="text-align: right;">5,8</td>
+<td style="text-align: right;">11,8</td>
+<td style="text-align: right;">4,6</td>
+</tr>
+<tr>
+<td style="text-align: left;">Durchbiegung [mm]</td>
+<td style="text-align: right;">22,6</td>
+<td style="text-align: right;">22,3</td>
+<td style="text-align: right;">18,0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Moment in Feldmitte [kNm]</td>
+<td style="text-align: right;">115,8</td>
+<td style="text-align: right;">107,2</td>
+<td style="text-align: right;">109,6</td>
+</tr>
+<tr>
+<td style="text-align: left;">Geschwindigkeit nach dem letzten Kontakt
+[m/s]</td>
+<td style="text-align: right;">−4,06</td>
+<td style="text-align: right;">−3,88</td>
+<td style="text-align: right;">−2,94</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Ein viermal weicherer Kontakt senkt die
+<strong>Kontaktkraft</strong> um 44 %, das <strong>Moment</strong> aber
+nur um 7 %. Weißt du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+nur ungefähr, ist das für den Träger also nicht schlimm. Für die
+örtliche Beanspruchung unter der Kugel ist es entscheidend.</li>
+<li>Mit <strong>plastischem</strong> Kontakt springt die Kugel weniger
+hoch zurück, nämlich 44 statt 84 cm. Im Kontakt werden 0,36 kNm
+dissipiert, das sind 37 % der Fallenergie von 0,98 kNm.</li>
+</ul>
+<figure>
+<img src="tutorial_stoss/bilder/app/b1_kennlinie_plastisch.png"
+style="width:50.0%"
+alt="Kontaktkennlinie mit plastischer Entlastung. Nach dem ersten Stoß bleibt eine Eindrückung, der zweite Stoß beginnt erst dort." />
+<figcaption aria-hidden="true">Kontaktkennlinie mit plastischer
+Entlastung. Nach dem ersten Stoß bleibt eine Eindrückung, der zweite
+Stoß beginnt erst dort.</figcaption>
+</figure>
+<h2 data-number="2.8" id="was-du-daraus-lernst"><span
+class="header-section-number">2.8</span> Was du daraus lernst</h2>
+<ul>
+<li>Die Kontaktkraft ist ein <strong>Ergebnis</strong>, keine Eingabe.
+Sie hängt stark von der Kontaktsteifigkeit ab.</li>
+<li>Ist der Stoß <strong>kurz gegen die Eigenperiode</strong>, zählt für
+das Tragwerk der Impuls und nicht die größte Kraft.</li>
+<li>Der Stoßfaktor ist hier eine gute Kontrolle für Durchbiegung und
+Moment. Ist die Masse des Tragwerks deutlich größer als die des Körpers,
+weicht er stärker ab.</li>
+</ul>
+<h2 data-number="2.9" id="typische-fehler"><span
+class="header-section-number">2.9</span> Typische Fehler</h2>
+<ul>
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math>
+zu groß:</strong> Die Kontaktkraft stimmt trotzdem, aber das größte
+Moment liegt dann vielleicht zwischen zwei gespeicherten Zeitpunkten.
+Achte auf den Hinweis im Ausdruck.</li>
+<li><strong>Dauer zu kurz:</strong> Berührt der Körper das Tragwerk gar
+nicht, meldet d2beam das. Fehlt nur der zweite Stoß, merkst du es nicht.
+Schau dir die Wege an.</li>
+<li><strong>Eigengewicht vergessen:</strong> Die Rechnung oben zeigt nur
+die Wirkung der Kugel. Willst du das Eigengewicht des Trägers dabei
+haben, wähl im Dialog Zeitverlauf als <strong>Ausgangszustand</strong>
+den Lastfall 1. Das Moment steigt dann um 1,9 kNm auf 117,7 kNm.</li>
+</ul>
+<h1 data-number="3" id="beispiel-2-pkw-an-stütze"><span
+class="header-section-number">3</span> Beispiel 2: Pkw an Stütze</h1>
+<h2 data-number="3.1" id="die-aufgabe-1"><span
+class="header-section-number">3.1</span> Die Aufgabe</h2>
+<p>Ein Pkw mit 1500 kg prallt mit 50 km/h ungebremst an eine
+Stahlbetonstütze.</p>
+<ul>
+<li>Querschnitt 40/40 cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>30</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 30\,000</annotation></semantics></math>
+N/mm², also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>64</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI = 64\,000</annotation></semantics></math>
+kNm², Wichte 25 kN/m³. Die Stütze rechnen wir ungerissen.</li>
+<li>Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">L = 4</annotation></semantics></math>
+m, unten eingespannt, oben horizontal gehalten.</li>
+<li>Der Pkw trifft in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">a = 0{,}5</annotation></semantics></math>
+m Höhe. Das ist die Höhe, die der Nationale Anhang zu DIN EN 1991-1-7
+für Pkw nennt.</li>
+</ul>
+<blockquote>
+<p><strong>Lehrbeispiel, keine Bemessung.</strong> Die Werte der Vorlage
+Pkw zeigen, wie ein Fahrzeug grundsätzlich wirkt. Für die Bemessung
+gelten in Deutschland die Anpralllasten aus DIN EN 1991-1-7 mit
+Nationalem Anhang. Der Anhang C der Norm, der die Stoßdynamik
+beschreibt, ist in Deutschland nicht verbindlich und in der Regel nur
+für eine Vorbemessung geeignet.</p>
+</blockquote>
+<p>Die Beispieldatei <a
+href="tutorial_stoss/beispiele/stoss_beispiel_2.d2beam">stoss_beispiel_2.d2beam</a>
+enthält alle Eingaben.</p>
+<h2 data-number="3.2" id="schritt-1-system-und-fahrzeug"><span
+class="header-section-number">3.2</span> Schritt 1: System und
+Fahrzeug</h2>
+<p>Gib die Stütze als zwei Stäbe ein, 0,5 m und 3,5 m lang. Knoten 2
+liegt dann an der Anprallstelle. Den oberen Stab teilst du in 4
+Elemente.</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b2_system.png" style="width:35.0%"
+alt="System: Stütze mit Knoten 2 an der Anprallstelle in 0,5 m Höhe" />
+<figcaption aria-hidden="true">System: Stütze mit Knoten 2 an der
+Anprallstelle in 0,5 m Höhe</figcaption>
+</figure>
+<p>Im Dialog <strong>Stoßkörper</strong> wählst du die Vorlage
+<strong>Pkw</strong> und gibst Knoten 2 an, alles andere ist
+ausgefüllt:</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b2_dialog_stoss.png"
+style="width:45.0%" alt="Dialog Stoßkörper mit der Vorlage Pkw" />
+<figcaption aria-hidden="true">Dialog Stoßkörper mit der Vorlage
+Pkw</figcaption>
+</figure>
+<ul>
+<li><strong>Richtung</strong> 0° (in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>),
+<strong>Anfangsgeschwindigkeit</strong> 13,89 m/s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">= 50</annotation></semantics></math>
+km/h, ohne Gravitation. Der Abstand ist 0, die Rechnung beginnt also mit
+der ersten Berührung.</li>
+<li>Die <strong>Kennlinie</strong> hat drei Abschnitte: Zuerst baut sich
+die Kraft auf 150 kN auf. Dann faltet sich die weiche Knautschzone auf
+50 cm Länge, und die Kraft steigt nur auf 250 kN. Danach wird es steif,
+denn jetzt kommen Motor und Fahrgastzelle.</li>
+<li><strong>Entlastung</strong> plastisch: Das Blech federt nur wenig
+zurück.</li>
+</ul>
+<p>Im Dialog <strong>Zeitverlauf</strong> genügen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>0005</mn></mrow><annotation encoding="application/x-tex">\Delta t = 0{,}0005</annotation></semantics></math>
+s und eine Dauer von 0,2 s. Der Kontrollknoten ist wieder Knoten 2,
+diesmal in Richtung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>.</p>
+<h2 data-number="3.3" id="schritt-2-rechnen-und-ergebnisse"><span
+class="header-section-number">3.3</span> Schritt 2: Rechnen und
+Ergebnisse</h2>
+<figure>
+<img src="tutorial_stoss/bilder/app/b2_ausdruck_stoss.png"
+alt="Ausdruck: Stoßkörper Pkw, 50 km/h" />
+<figcaption aria-hidden="true">Ausdruck: Stoßkörper Pkw, 50
+km/h</figcaption>
+</figure>
+<p>Der Anprall dauert 109 ms, die größte Kraft ist 473 kN. Gegen ein
+starres Hindernis wäre sie ebenfalls 473 kN. Die Stütze gibt nur 0,24 mm
+nach, das Auto wird um 70 cm eingedrückt: Für den Pkw
+<strong>ist</strong> die Stütze ein starres Hindernis.</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b2_kurve_kraft.png"
+style="width:50.0%"
+alt="Kontaktkraft über die Zeit. Der Knick bei etwa 55 ms zeigt das Ende der Knautschzone." />
+<figcaption aria-hidden="true">Kontaktkraft über die Zeit. Der Knick bei
+etwa 55 ms zeigt das Ende der Knautschzone.</figcaption>
+</figure>
+<p>Das größte Moment entsteht an der Einspannung:</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b2_grafik.png" style="width:35.0%"
+alt="Moment und Lagerkräfte beim größten Einspannmoment" />
+<figcaption aria-hidden="true">Moment und Lagerkräfte beim größten
+Einspannmoment</figcaption>
+</figure>
+<h2 data-number="3.4"
+id="schritt-3-mit-der-handrechnung-vergleichen"><span
+class="header-section-number">3.4</span> Schritt 3: Mit der Handrechnung
+vergleichen</h2>
+<p><strong>Kontaktkraft aus der Energie.</strong> Das Auto bringt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mi>m</mi><mspace width="0.167em"></mspace><msup><mi>v</mi><mn>2</mn></msup><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>13</mn><mo>,</mo><msup><mn>89</mn><mn>2</mn></msup><mo>=</mo><mn>144</mn><mo>,</mo><mn>7</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext></mrow><annotation encoding="application/x-tex">
+E_{kin} = \tfrac12\,m\,v^2 = \tfrac12\cdot 1{,}5\cdot 13{,}89^2 = 144{,}7\ \text{kNm}
+</annotation></semantics></math></p>
+<p>mit. Bis zum Ende der Knautschzone bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s = 0{,}6</annotation></semantics></math>
+m nimmt die Kennlinie</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>⋅</mo><mn>150</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mfrac><mrow><mn>150</mn><mo>+</mo><mn>250</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>7</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>100</mn><mo>=</mo><mn>107</mn><mo>,</mo><mn>5</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext></mrow><annotation encoding="application/x-tex">
+\tfrac12\cdot 0{,}1\cdot 150 + 0{,}5\cdot\frac{150 + 250}{2} = 7{,}5 + 100 = 107{,}5\ \text{kNm}
+</annotation></semantics></math></p>
+<p>auf. Es bleiben 37,2 kNm für den steifen Teil mit der Steigung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>650</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>3</mn><mo>=</mo><mn>2167</mn></mrow><annotation encoding="application/x-tex">650/0{,}3 = 2167</annotation></semantics></math>
+kN/m:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>250</mn><mspace width="0.167em"></mspace><mi>x</mi><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>⋅</mo><mn>2167</mn><mspace width="0.167em"></mspace><msup><mi>x</mi><mn>2</mn></msup><mo>=</mo><mn>37</mn><mo>,</mo><mn>2</mn><mspace width="1.0em"></mspace><mo>→</mo><mspace width="1.0em"></mspace><mi>x</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>103</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>=</mo><mn>250</mn><mo>+</mo><mn>2167</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>103</mn><mo>=</mo><mn>473</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+250\,x + \tfrac12\cdot 2167\,x^2 = 37{,}2 \quad\rightarrow\quad x = 0{,}103\ \text{m} , \qquad
+F_{max} = 250 + 2167\cdot 0{,}103 = 473\ \text{kN} .
+</annotation></semantics></math></p>
+<p><strong>Schnittgrößen.</strong> Nun behandeln wir diese Kraft wie
+eine <strong>statische Last</strong> am Träger, der einseitig
+eingespannt und auf der anderen Seite gelenkig gelagert ist
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">a = 0{,}5</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">b = 3{,}5</annotation></semantics></math>
+m):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>M</mi><mi>A</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>F</mi><mspace width="0.167em"></mspace><mi>a</mi><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>2</mn><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>473</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>7</mn><mo>,</mo><mn>5</mn></mrow><mrow><mn>2</mn><mo>⋅</mo><msup><mn>4</mn><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mn>194</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>V</mi><mi>A</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>F</mi><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>3</mn><msup><mi>L</mi><mn>2</mn></msup><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>2</mn><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>3</mn></msup></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>473</mn><mo>⋅</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>35</mn><mo>,</mo><mn>75</mn></mrow><mrow><mn>2</mn><mo>⋅</mo><msup><mn>4</mn><mn>3</mn></msup></mrow></mfrac><mo>=</mo><mn>462</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+M_A &amp;= \frac{F\,a\,b\,(L + b)}{2\,L^2} = \frac{473\cdot 0{,}5\cdot 3{,}5\cdot 7{,}5}{2\cdot 4^2} = 194\ \text{kNm} , \\
+V_A &amp;= \frac{F\,b\,(3L^2 - b^2)}{2\,L^3} = \frac{473\cdot 3{,}5\cdot 35{,}75}{2\cdot 4^3} = 462\ \text{kN} .
+\end{aligned}
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">statisch mit 473 kN</th>
+<th style="text-align: right;">d2beam dynamisch</th>
+<th style="text-align: right;">Verhältnis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Einspannmoment [kNm]</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">200,6</td>
+<td style="text-align: right;">1,03</td>
+</tr>
+<tr>
+<td style="text-align: left;">Querkraft am Fuß [kN]</td>
+<td style="text-align: right;">462</td>
+<td style="text-align: right;">469,8</td>
+<td style="text-align: right;">1,02</td>
+</tr>
+</tbody>
+</table>
+<p>Hier darfst du also mit der Kontaktkraft statisch weiterrechnen, ganz
+anders als bei der Kugel. Der Grund ist die Zeit: Der Anprall dauert 109
+ms, die Eigenperiode der Stütze ist 16 ms. Die Kraft steigt so langsam
+an, dass die Stütze einfach mitgeht.</p>
+<h2 data-number="3.5" id="schritt-4-langsamer-fahren"><span
+class="header-section-number">3.5</span> Schritt 4: Langsamer
+fahren</h2>
+<p>Die Datei <a
+href="tutorial_stoss/beispiele/stoss_beispiel_2_30kmh.d2beam">stoss_beispiel_2_30kmh.d2beam</a>
+enthält denselben Anprall mit 30 km/h
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>8</mn><mo>,</mo><mn>33</mn></mrow><annotation encoding="application/x-tex">= 8{,}33</annotation></semantics></math>
+m/s.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">30 km/h</th>
+<th style="text-align: right;">50 km/h</th>
+<th style="text-align: right;">Verhältnis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">kinetische Energie [kNm]</td>
+<td style="text-align: right;">52,0</td>
+<td style="text-align: right;">144,7</td>
+<td style="text-align: right;">2,8</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kontaktkraft [kN]</td>
+<td style="text-align: right;">200,8</td>
+<td style="text-align: right;">472,7</td>
+<td style="text-align: right;">2,4</td>
+</tr>
+<tr>
+<td style="text-align: left;">Eindrückung [mm]</td>
+<td style="text-align: right;">354</td>
+<td style="text-align: right;">703</td>
+<td style="text-align: right;">2,0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Einspannmoment [kNm]</td>
+<td style="text-align: right;">85,9</td>
+<td style="text-align: right;">200,6</td>
+<td style="text-align: right;">2,3</td>
+</tr>
+</tbody>
+</table>
+<p>Bei linearer Kennlinie wäre die Kraft proportional zur
+Geschwindigkeit, also nur 1,67-mal so groß. Hier ist es mehr, weil die
+<strong>Knautschzone</strong> bei 30 km/h ausreicht und bei 50 km/h
+nicht. Die Kennlinien zeigen es:</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b2_kennlinie_30.png"
+style="width:45.0%"
+alt="30 km/h: Die Eindrückung endet in der Knautschzone." />
+<figcaption aria-hidden="true">30 km/h: Die Eindrückung endet in der
+Knautschzone.</figcaption>
+</figure>
+<figure>
+<img src="tutorial_stoss/bilder/app/b2_kennlinie.png"
+style="width:45.0%"
+alt="50 km/h: Die Knautschzone ist aufgebraucht, die Kraft steigt steil an." />
+<figcaption aria-hidden="true">50 km/h: Die Knautschzone ist
+aufgebraucht, die Kraft steigt steil an.</figcaption>
+</figure>
+<h2 data-number="3.6" id="schritt-5-einordnung-mit-der-norm"><span
+class="header-section-number">3.6</span> Schritt 5: Einordnung mit der
+Norm</h2>
+<p><strong>Gl. (C.1).</strong> Anhang C der DIN EN 1991-1-7 gibt für ein
+starres Hindernis und eine lineare Kennlinie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>v</mi><mspace width="0.167em"></mspace><msqrt><mrow><mi>k</mi><mspace width="0.167em"></mspace><mi>m</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">F = v\,\sqrt{k\,m}</annotation></semantics></math>
+an, für Fahrzeuge mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">k = 300</annotation></semantics></math>
+kN/m. Für einen Pkw mit 1500 kg und 20 km/h wird</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>5</mn><mo>,</mo><mn>56</mn><mo>⋅</mo><msqrt><mrow><mn>300</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow></msqrt><mo>=</mo><mn>118</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mo>,</mo></mrow><annotation encoding="application/x-tex">
+F = 5{,}56\cdot\sqrt{300\cdot 1{,}5} = 118\ \text{kN} ,
+</annotation></semantics></math></p>
+<p>die Tabelle im Anhang C nennt gerundet 120 kN. Probier es in d2beam
+aus: Kennlinie linear,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">k = 300</annotation></semantics></math>
+kN/m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><mn>5</mn><mo>,</mo><mn>56</mn></mrow><annotation encoding="application/x-tex">v_0 = 5{,}56</annotation></semantics></math>
+m/s. Der Vergleichswert steht schon im Dialog.</p>
+<p><strong>Ersatzlasten.</strong> Für die Bemessung legt der Nationale
+Anhang statisch äquivalente Kräfte fest (Tabelle NA.2–4.1). In
+Fahrtrichtung sind das zum Beispiel:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Kategorie</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>d</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">F_{dx}</annotation></semantics></math>
+[kN]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Straßen außerorts</td>
+<td style="text-align: right;">1500</td>
+</tr>
+<tr>
+<td style="text-align: left;">Straßen innerorts,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>≥</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">v \ge 50</annotation></semantics></math>
+km/h</td>
+<td style="text-align: right;">1000</td>
+</tr>
+<tr>
+<td style="text-align: left;">Straßen innerorts,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>&lt;</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">v &lt; 50</annotation></semantics></math>
+km/h, an ausspringenden Gebäudeecken</td>
+<td style="text-align: right;">500</td>
+</tr>
+<tr>
+<td style="text-align: left;">Straßen innerorts,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>&lt;</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">v &lt; 50</annotation></semantics></math>
+km/h, in allen anderen Fällen</td>
+<td style="text-align: right;">250</td>
+</tr>
+<tr>
+<td style="text-align: left;">für Pkw befahrbare Verkehrsflächen</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr>
+<td style="text-align: left;">Parkgaragen für Pkw bis 30 kN, außer
+Einzel- und Doppelgaragen</td>
+<td style="text-align: right;">40</td>
+</tr>
+</tbody>
+</table>
+<p>Diese Werte hängen vom <strong>Ort</strong> ab und nicht von einem
+bestimmten Fahrzeug, auf Straßen musst du zum Beispiel auch mit Lkw
+rechnen. Mit unserem einzelnen Pkw, der ungebremst und mittig auftrifft,
+kannst du sie nicht direkt vergleichen. Das Beispiel hilft dir, den
+Vorgang zu verstehen. Es ersetzt die Normlast nicht.</p>
+<h2 data-number="3.7" id="was-du-daraus-lernst-1"><span
+class="header-section-number">3.7</span> Was du daraus lernst</h2>
+<ul>
+<li>Ist der Stoß <strong>lang gegen die Eigenperiode</strong>, wirkt er
+fast wie eine statische Last mit der größten Kontaktkraft.</li>
+<li>Ein steifes Tragwerk schont sich nicht selbst: Beim Anprall an eine
+kräftige Stütze bestimmt das <strong>Fahrzeug</strong> die Kraft.</li>
+<li>Die Fläche unter der Kennlinie ist die aufgenommene Energie. Damit
+bekommst du die größte Kraft gegen ein starres Hindernis mit dem
+Taschenrechner.</li>
+</ul>
+<h2 data-number="3.8" id="typische-fehler-1"><span
+class="header-section-number">3.8</span> Typische Fehler</h2>
+<ul>
+<li><strong>Kein Knoten an der Anprallstelle:</strong> Der Körper kann
+nur einen Knoten treffen. Teil den Stab dort.</li>
+<li><strong>Falsche Richtung:</strong> 0° heißt Bewegung in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">+x</annotation></semantics></math>.
+Kommt das Auto von rechts, gibst du 180° ein.</li>
+<li><strong>Statisch mit der falschen Kraft:</strong> Prüf zuerst, ob
+die Kontaktdauer deutlich größer ist als die Eigenperiode. Beide Werte
+stehen im Ausdruck.</li>
+<li><strong>Ergebnis für bare Münze nehmen:</strong> Die Stütze ist hier
+linear-elastisch gerechnet. Ob sie die 200 kNm und vor allem die 470 kN
+Querkraft am Fuß aushält, musst du getrennt nachweisen.</li>
+</ul>
+<h1 data-number="4" id="beide-beispiele-im-vergleich"><span
+class="header-section-number">4</span> Beide Beispiele im Vergleich</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Kugel auf Balken</th>
+<th style="text-align: right;">Pkw an Stütze</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Kontaktdauer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>c</mi></msub><annotation encoding="application/x-tex">t_c</annotation></semantics></math>
+[ms]</td>
+<td style="text-align: right;">5,8</td>
+<td style="text-align: right;">109</td>
+</tr>
+<tr>
+<td style="text-align: left;">Eigenperiode
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+des Tragwerks [ms]</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>c</mi></msub><mi>/</mi><msub><mi>T</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">t_c/T_1</annotation></semantics></math></td>
+<td style="text-align: right;">0,16</td>
+<td style="text-align: right;">6,7</td>
+</tr>
+<tr>
+<td style="text-align: left;">maßgebend für das Tragwerk</td>
+<td style="text-align: right;">Impuls bzw. Energie</td>
+<td style="text-align: right;">größte Kontaktkraft</td>
+</tr>
+<tr>
+<td style="text-align: left;">einfache Handrechnung</td>
+<td style="text-align: right;">Stoßfaktor</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">F_{max}</annotation></semantics></math>
+aus der Energie, dann statisch</td>
+</tr>
+</tbody>
+</table>
+<p>Das Verhältnis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>c</mi></msub><mi>/</mi><msub><mi>T</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">t_c/T_1</annotation></semantics></math>
+sagt dir also vorab, welche Handrechnung passt. Liegt es in der Nähe von
+1, hilft keine der beiden. Dann brauchst du die Zeitintegration.</p>
+<h1 data-number="5" id="wie-geht-es-weiter"><span
+class="header-section-number">5</span> Wie geht es weiter?</h1>
+<ul>
+<li><strong>Fließgelenk:</strong> Gib am Fuß der Stütze ein Federgelenk
+mit elastisch-plastischer Kennlinie ein und stell die
+Materialeigenschaften auf nichtlinear. Dann nimmt auch die Stütze
+Energie auf (Theorie-Handbuch, Abschnitt 22.7).</li>
+<li><strong>Lkw:</strong> Die Vorlage Lkw hat 12 t und eine steifere
+Kennlinie. Der Nationale Anhang setzt den Anprall von Lkw in 1,25 m Höhe
+an. Verschieb den Knoten und vergleich das Einspannmoment.</li>
+<li><strong>Energiebilanz:</strong> Im Ausdruck siehst du, wie sich die
+Energie auf Bewegung, Verformung und Dissipation verteilt. Geht die
+Bilanz auf, ist der Zeitschritt fein genug für den Kontakt.</li>
+<li><strong>Noch nicht möglich:</strong> Stoßkörper und Erdbeben in
+derselben Rechnung, mehrere Stoßkörper und ein Stoß zwischen zwei
+Knoten.</li>
+</ul>
+</body>
+</html>

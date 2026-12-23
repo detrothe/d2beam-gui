@@ -663,6 +663,19 @@
 					l'interaction M-N. Le bilan d'énergie indique alors aussi l'énergie dissipée.
 				</li>
 				<li>
+					<b>Corps d'impact :</b> une masse ponctuelle heurte un nœud dans une direction fixe, par exemple une bille qui
+					tombe ou un véhicule. Dans l'onglet Dynamique, tu actives « Calculer le corps d'impact » et tu saisis dans la boîte
+					de dialogue la masse, le nœud, la direction, la distance, la vitesse initiale et la courbe caractéristique du
+					contact. Avec un déchargement plastique, il reste une déformation. L'impression montre chaque contact avec sa
+					durée, sa plus grande force et son impulsion, le graphique montre le corps pendant l'animation. Pendant le contact,
+					d2beam réduit lui-même le pas de temps. Les efforts internes et les réactions d'appui n'existent toutefois qu'aux
+					instants enregistrés ; choisis pour eux Δt au plus égal à 1/10 de la durée du contact. Les modèles voiture et
+					camion sont des exemples pédagogiques et ne remplacent pas les charges d'impact selon DIN EN 1991-1-7. Corps
+					d'impact et accélération du sol ne sont pas encore possibles ensemble. Deux exemples se trouvent dans le
+					<a href="Tutorial_Stoss_deutsch.html" target="_blank">tutoriel sur les chocs</a> (en allemand, aussi en
+					<a href="Tutorial_Stoss_deutsch.pdf" target="_blank">PDF</a>).
+				</li>
+				<li>
 					<b>Limites :</b> K − K<sub>G</sub> n'est possible qu'avec <i>dynamique (modal)</i>, et les barres multicouches
 					uniquement avec des propriétés de matériau linéaires.
 				</li>

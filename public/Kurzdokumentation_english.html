@@ -595,6 +595,18 @@
 			dissipated energy.
 		</li>
 		<li>
+			<b>Impact body:</b> a point mass hits a node in a fixed direction, for example a falling ball or a vehicle. In the
+			Dynamics tab you switch on “Calculate impact body” and enter mass, node, direction, distance, initial velocity and
+			the characteristic curve of the contact in the dialog. With plastic unloading, a deformation remains. The printout
+			shows each contact with its duration, largest force and impulse, the graphics show the body during playback. During
+			contact, d2beam reduces the time step itself. Internal forces and support reactions, however, exist only at the
+			stored points in time; for them choose Δt no larger than 1/10 of the contact duration. The car and lorry templates
+			are teaching examples and do not replace impact loads according to DIN EN 1991-1-7. Impact body and ground
+			acceleration together are not possible yet. Two examples are in the
+			<a href="Tutorial_Stoss_deutsch.html" target="_blank">tutorial on impact</a> (in German, also as
+			<a href="Tutorial_Stoss_deutsch.pdf" target="_blank">PDF</a>).
+		</li>
+		<li>
 			<b>Limits:</b> K − K<sub>G</sub> is only available with <i>dynamic (modal)</i>, and layered members only with linear
 			material properties.
 		</li>

@@ -1,0 +1,379 @@
+{
+ "created_by": "d2beam-gui",
+ "version": 13,
+ "system": 0,
+ "dateiname": "stoss_beispiel_2",
+ "nloadcases": 1,
+ "ncombinations": 0,
+ "nquerschnittsets": 1,
+ "nelteilungen": 10,
+ "einheit_kraft": "kN",
+ "einheit_bemassung": "m",
+ "n_iter": 20,
+ "THIIO_flag": "0",
+ "matprop_flag": "0",
+ "maxU_node_ID": "",
+ "maxU_dir": "1",
+ "maxU_schief": "0",
+ "neigv": 1,
+ "P_delta": "false",
+ "ausgabe_SG": "true",
+ "epsDisp_tol": "1e-9",
+ "epsForce_tol": "1e-12",
+ "stadyn": "3",
+ "dyn_neigv": 4,
+ "eig_solver": "0",
+ "niter_neigv": "500",
+ "freetxt": "",
+ "max_Lastfall": 1,
+ "raster_dx": 1,
+ "raster_dz": 1,
+ "raster_offset_x": 0,
+ "raster_offset_z": 0,
+ "raster_xmin": -3,
+ "raster_xmax": 3,
+ "raster_zmin": -5,
+ "raster_zmax": 1,
+ "fangweite_cursor": 20,
+ "maxBettung": 0,
+ "minMass": "0.0",
+ "loadcases": [
+  [
+   "Eigengewicht"
+  ]
+ ],
+ "combination": [],
+ "qsclassname": [
+  "QuerschnittRechteck"
+ ],
+ "qswerte": [
+  [
+   "Stütze 40/40",
+   "mat-1",
+   30000,
+   213333.333333333,
+   1600,
+   40,
+   40,
+   1,
+   25,
+   0,
+   0.2,
+   20,
+   1e-05,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ]
+ ],
+ "cadNodes": [
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 1,
+   "x": 0,
+   "z": 0,
+   "nel": 2,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 2,
+   "x": 0,
+   "z": -0.5,
+   "nel": 2,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 3,
+   "x": 0,
+   "z": -4,
+   "nel": 2,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  }
+ ],
+ "elements": [
+  {
+   "seq": 1,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 0,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 1,
+   "name_querschnitt": "Stütze 40/40",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 2,
+   "qname": "",
+   "className": "TCAD_Lager",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 4,
+   "index1": 0,
+   "two_obj": null,
+   "nel": 0,
+   "node": {
+    "x": 0,
+    "z": 0,
+    "L": [
+     0,
+     0,
+     0
+    ],
+    "L_org": [
+     1,
+     1,
+     1
+    ],
+    "kx": 0,
+    "kz": 0,
+    "kphi": 0,
+    "nel": 0,
+    "is_used": false,
+    "phi": 0,
+    "co": 1,
+    "si": 0,
+    "show_phi": true,
+    "spring_index": -1,
+    "feder": [
+     null,
+     null,
+     null
+    ],
+    "ausfall": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "seq": 10,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 1,
+   "two_obj": null,
+   "elNo": 2,
+   "stabTyp": 0,
+   "index2": 2,
+   "name_querschnitt": "Stütze 40/40",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 4,
+   "elast": [],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "seq": 11,
+   "qname": "",
+   "className": "TCAD_Lager",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 4,
+   "index1": 2,
+   "two_obj": null,
+   "nel": 0,
+   "node": {
+    "x": 0,
+    "z": -4,
+    "L": [
+     0,
+     0,
+     0
+    ],
+    "L_org": [
+     1,
+     0,
+     0
+    ],
+    "kx": 0,
+    "kz": 0,
+    "kphi": 0,
+    "nel": 0,
+    "is_used": false,
+    "phi": 0,
+    "co": 1,
+    "si": 0,
+    "show_phi": true,
+    "spring_index": -1,
+    "feder": [
+     null,
+     null,
+     null
+    ],
+    "ausfall": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "max_value_lasten": [
+  {
+   "eload": 0.0
+  }
+ ],
+ "zeitverlauf": {
+  "normierung": "masse",
+  "aktiv": false,
+  "dt": 0.0005,
+  "dauer": 0.2,
+  "daempfung": "einheitlich",
+  "xi": 0.0,
+  "xi_liste": "",
+  "rayleigh_alpha": 0.0,
+  "rayleigh_beta": 0.0,
+  "boden": "keine",
+  "boden_richtung": 0,
+  "boden_f": {
+   "form": "sinus",
+   "amplitude": 1.0,
+   "td": 1.0,
+   "perioden": 1,
+   "tabelle": ""
+  },
+  "akzelerogramm": {
+   "name": "",
+   "t": [],
+   "ax": [],
+   "az": [],
+   "ux": [],
+   "uz": []
+  },
+  "faktor": 1.0,
+  "kraft_lf": 0,
+  "kraft_f": {
+   "form": "sprung",
+   "amplitude": 1.0,
+   "td": 1.0,
+   "perioden": 1,
+   "tabelle": ""
+  },
+  "anfang_lf": 0,
+  "anfang_knoten": "",
+  "anfang_richtung": 0,
+  "anfang_wert": 0.0,
+  "kontrollknoten": "2",
+  "kontroll_richtung": 0,
+  "tabelle_k": 20,
+  "ausgang_art": "keiner",
+  "ausgang_nr": 1,
+  "verfahren": "hht",
+  "hht_alpha": -0.05,
+  "newmark_beta": 0.25,
+  "newmark_gamma": 0.5,
+  "dt_ausgabe": 0,
+  "rayleigh_art": "koeffizienten",
+  "rayleigh_f": [
+   1.0,
+   10.0
+  ],
+  "rayleigh_xi": [
+   5.0,
+   5.0
+  ],
+  "stoss": {
+   "aktiv": true,
+   "name": "Pkw",
+   "vorlage": "pkw",
+   "masse": 1.5,
+   "knoten": "2",
+   "richtung": 0.0,
+   "abstand": 0.0,
+   "v0": 13.89,
+   "gravitation": false,
+   "kennlinie": "polygon",
+   "k": 20000.0,
+   "punkte": [
+    [
+     0.1,
+     150.0
+    ],
+    [
+     0.6,
+     250.0
+    ],
+    [
+     0.9,
+     900.0
+    ]
+   ],
+   "entlastung": "plastisch",
+   "ke": 5000.0
+  }
+ },
+ "drehmasse": "false"
+}
