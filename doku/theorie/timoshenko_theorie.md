@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 22.12.2026"
+date: "Stand 23.12.2026"
 lang: de
 ---
 
@@ -223,6 +223,10 @@ gebraucht wird.
 | $\mathbf{K}_L$, $r_j$ | lineare Steifigkeit (Federn mit $c$), Pseudokraft der Feder $j$ | 16.5 |
 | $\mathbf{y}_n$, $G_{nj}$, $\mathbf{H}$ | Ansatzvektoren, Projektion $\mathbf{y}_n^T\mathbf{b}_j$, Kopplungsmatrix | 16.5 |
 | $E_{hyst}$ | in Hysterese dissipierte Arbeit | 16.5 |
+| $\beta$, $\gamma$, $\alpha$ | Beiwerte der Zeitintegration nach Newmark bzw. HHT-α | 22.2, 22.3 |
+| $\mathbf{K}^*$ | wirksame Steifigkeit der Zeitintegration | 22.2 |
+| $\Delta t_{cr}$, $\omega_{max}$ | Stabilitätsgrenze des Zeitschritts, größte Eigenkreisfrequenz | 22.4 |
+| $E_{kin}$, $E_{el}$, $E_D$, $W$ | kinetische und elastische Energie, Dämpfungsarbeit, Arbeit der Lasten | 22.7 |
 
 ## Bauzustände, Kriechen und Umhüllende {-}
 
@@ -269,7 +273,7 @@ gebraucht wird.
 **Doppelte Belegungen.** Einige Buchstaben sind in der Literatur so fest vergeben, dass sie hier je nach Kapitel
 etwas anderes bedeuten. Der Zusammenhang macht es eindeutig:
 
-- $\alpha$: Stabwinkel; mit Index $\alpha_T$, $\alpha_P$, $\alpha_{cr}$ siehe oben.
+- $\alpha$: Stabwinkel; mit Index $\alpha_T$, $\alpha_P$, $\alpha_{cr}$ siehe oben; Beiwert des Verfahrens HHT-α (22.3).
 - $T$: Temperatur ($T_o$, $T_u$, $T_s$), Transversalkraft (11.5), Periode (13.1); fett $\mathbf{T}$ für
   Transformationsmatrizen.
 - $n$: Längslast; in 6.2 die Nummer einer Gleichung.
@@ -336,6 +340,9 @@ Schwinden nach EC 2 und die Umhüllende über mehrere Kombinationen.
 Teil 8 (Kapitel 20) behandelt den Schichtenstab für Stahlbeton: Querschnitt aus Schichten und Bewehrungslagen,
 Ansatzfunktionen mit Blasen, numerische Integration, gerissener Beton, Zuggurtmodell und die gemischte
 Formulierung für die Normalkraft.
+
+Teil 9 (Kapitel 21 und 22) behandelt das Antwortspektrum nach EC 8 und die Zeitintegration am vollen System nach Newmark
+und HHT-α.
 
 ## Annahmen
 
@@ -4769,8 +4776,9 @@ Eine Rechnung mit der Berechnungsart **„statisch + Erdbeben“** läuft in dre
    linear oder nichtlinear), mit dem Lastfall E.
 
 Haben sich die Ersatzkräfte geändert (bei der ersten Rechnung immer), schreibt d2beam sie in den Lastfall E und
-rechnet von selbst ein zweites Mal, damit die Statik die neuen Kräfte enthält. Die Berechnungsart „dynamisch“ bleibt
-für den Zeitverlauf (Kapitel 16); dort gibt es kein Antwortspektrum.
+rechnet von selbst ein zweites Mal, damit die Statik die neuen Kräfte enthält. Die Berechnungsarten „dynamisch
+(modal)“ und „dynamisch (Zeitintegration)“ bleiben für den Zeitverlauf (Kapitel 16 und 22); dort gibt es kein
+Antwortspektrum.
 
 Beide Verfahren wirken in **$x$-Richtung**, also horizontal in der Ebene des Tragwerks. Das multimodale Verfahren kann
 auf Wunsch zusätzlich die **Vertikalkomponente** in $z$ rechnen und die Richtungen kombinieren (Abschnitt
@@ -5354,6 +5362,180 @@ die Normalkraft der Stütze $0{,}3\cdot 8{,}915 + 22{,}414 = 25{,}088$ kN. Nachg
   mit dem System am Ende des Bauablaufs: Stäbe, die ausgebaut werden (z. B. ein Montageverband), fehlen; Lager mit
   Bauphase sind gesetzt (dann starr) oder fehlen; Gelenke haben ihren Endzustand (App-Tests `t55b` bis `t55d`).
 
+# Dynamik: Zeitintegration
+
+## Wozu ein zweites Verfahren?
+
+Kapitel 16 zerlegt die Bewegung in Eigenformen und löst jede für sich exakt. Für lineare Tragwerke ist das schnell und
+genau. Die **Zeitintegration** arbeitet dagegen am vollen System: Sie berechnet aus dem Zustand zur Zeit $t_n$ den Zustand
+zur Zeit $t_{n+1} = t_n + \Delta t$, Schritt für Schritt und ohne Eigenformen. Du wählst sie im Tab Haupt mit der
+Berechnungsart **„dynamisch (Zeitintegration)“**; der modale Zeitverlauf heißt dort „dynamisch (modal)“.
+
+| | dynamisch (modal), Kapitel 16 | dynamisch (Zeitintegration) |
+|:-----------------|:---------------------------------|:---------------------------------|
+| Unbekannte | wenige modale Koordinaten $q_j$ | alle Freiheitsgrade $\mathbf{u}$ |
+| Fehler durch | weggelassene Eigenformen | den Zeitschritt $\Delta t$ |
+| Dämpfung | je Eigenform | als Matrix $\mathbf{C}$ |
+| Aufwand | gering | größer |
+
+Anregung, Anfangsverformung, Ausgangszustand und Ausgabe sind bei beiden Verfahren gleich. Du kannst also dieselbe
+Eingabe mit beiden rechnen und die Ergebnisse vergleichen.
+
+**Stand:** Die Zeitintegration rechnet zurzeit linear. Nichtlineare Federn wirken mit ihrer Anfangssteifigkeit, und
+$\mathbf{K} - \mathbf{K}_G$ (Abschnitt 13.8) gibt es nur beim modalen Verfahren. Dort rechnest du auch nichtlineare
+Federn (FNA, Abschnitt 16.5).
+
+## Verfahren von Newmark
+
+Zu lösen ist die Bewegungsgleichung aus Abschnitt 16.1:
+
+$$
+\mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{C}\,\dot{\mathbf{u}} + \mathbf{K}\,\mathbf{u} = \mathbf{F}(t) .
+$$
+
+Newmark [25] nimmt an, wie die Beschleunigung innerhalb eines Zeitschritts verläuft. Daraus folgen Verschiebung und
+Geschwindigkeit am Ende des Schritts:
+
+$$
+\begin{aligned}
+\mathbf{u}_{n+1} &= \mathbf{u}_n + \Delta t\,\dot{\mathbf{u}}_n
+ + \Delta t^2\left[\left(\tfrac12 - \beta\right)\ddot{\mathbf{u}}_n + \beta\,\ddot{\mathbf{u}}_{n+1}\right] , \\
+\dot{\mathbf{u}}_{n+1} &= \dot{\mathbf{u}}_n + \Delta t\left[(1 - \gamma)\,\ddot{\mathbf{u}}_n
+ + \gamma\,\ddot{\mathbf{u}}_{n+1}\right] .
+\end{aligned}
+$$
+
+- $\beta = \tfrac14$, $\gamma = \tfrac12$: Die Beschleunigung ist im Schritt konstant, gleich dem Mittelwert aus Anfang
+  und Ende.
+- $\beta = \tfrac16$, $\gamma = \tfrac12$: Die Beschleunigung verläuft im Schritt linear.
+
+Löst du die erste Gleichung nach $\ddot{\mathbf{u}}_{n+1}$ auf und setzt beide in das Gleichgewicht zur Zeit $t_{n+1}$
+ein, bleibt ein lineares Gleichungssystem für $\mathbf{u}_{n+1}$ mit der **wirksamen Steifigkeit**
+
+$$
+\mathbf{K}^* = \frac{1}{\beta\,\Delta t^2}\,\mathbf{M} + \frac{\gamma}{\beta\,\Delta t}\,\mathbf{C} + \mathbf{K} .
+$$
+
+Bei festem $\Delta t$ ändert sich $\mathbf{K}^*$ nicht. d2beam zerlegt die Matrix einmal (Cholesky) und löst in jedem Schritt
+nur noch mit einer neuen rechten Seite.
+
+## Verfahren HHT-α
+
+Ein Modell mit vielen Elementen hat sehr hohe Eigenfrequenzen, die kein sinnvoller Zeitschritt mehr auflöst. Sie
+haben keine Aussage, können aber die Ergebnisse stören. Hilber, Hughes und Taylor [26] bilden das Gleichgewicht deshalb aus
+Anteilen am Ende und am Anfang des Schritts, mit $-\tfrac13 \le \alpha \le 0$:
+
+$$
+\mathbf{M}\,\ddot{\mathbf{u}}_{n+1}
++ (1+\alpha)\left[\mathbf{C}\,\dot{\mathbf{u}}_{n+1} + \mathbf{K}\,\mathbf{u}_{n+1} - \mathbf{F}_{n+1}\right]
+- \alpha\left[\mathbf{C}\,\dot{\mathbf{u}}_n + \mathbf{K}\,\mathbf{u}_n - \mathbf{F}_n\right] = \mathbf{0} ,
+$$
+
+$$
+\beta = \frac{(1-\alpha)^2}{4} , \qquad \gamma = \frac{1 - 2\,\alpha}{2} .
+$$
+
+Das dämpft hohe Frequenzen und verändert die niedrigen kaum. Diese **numerische Dämpfung** wächst, je kleiner $\alpha$ ist;
+mit $\alpha = 0$ bleibt genau Newmark mit $\beta = \tfrac14$, $\gamma = \tfrac12$. Vorgabe in d2beam ist HHT-α mit
+$\alpha = -0{,}05$. Verwechsle dieses $\alpha$ nicht mit dem $\alpha$ der Rayleigh-Dämpfung.
+
+## Zeitschritt: Stabilität und Genauigkeit
+
+**Stabilität.** HHT-α und Newmark mit $\beta \ge \gamma/2$ sind bei linearen Systemen für jeden Zeitschritt stabil. Für
+$\beta < \gamma/2$ wächst die Lösung über alle Grenzen, sobald der Zeitschritt zu groß wird. Mit $\gamma = \tfrac12$ gilt
+
+$$
+\Delta t_{cr} = \frac{1}{\omega_{max}\sqrt{\gamma/2 - \beta}} ,
+\qquad \text{für } \beta = \tfrac16: \quad \Delta t_{cr} = \frac{2\sqrt{3}}{\omega_{max}} .
+$$
+
+Maßgebend ist die **größte** Eigenkreisfrequenz $\omega_{max}$ des Modells, auch wenn dich nur die kleinste interessiert.
+Freiheitsgrade ohne Masse haben $\omega = \infty$, dann ist $\Delta t_{cr} = 0$. d2beam rechnet $\Delta t_{cr}$ aus und
+schreibt die Grenze in die Ausgabe.
+
+**Genauigkeit.** Stabil heißt nicht genau. Alle Verfahren verändern die Periode etwas. Am Einmassenschwinger sind es:
+
+| Verfahren | $\Delta t \approx T/42$ | $\Delta t \approx T/21$ |
+|:------------------------------------------|:-----:|:-----:|
+| Newmark, $\beta = \tfrac14$ | +0,19 % | +0,74 % |
+| HHT-α, $\alpha = -0{,}1$ | +0,24 % | +0,93 % |
+| Newmark, $\beta = \tfrac16$ | +0,09 % | +0,37 % |
+
+Der Fehler geht mit $\Delta t^2$ zurück und wächst als Phasenverschiebung mit jeder Schwingung an. Als Anhalt nimmst du
+$\Delta t \le T/20$ für die höchste Eigenform, auf die es ankommt. Ist $\Delta t$ größer als $T_1/20$, gibt d2beam
+einen Hinweis aus. Sicher bist du, wenn eine zweite Rechnung mit halbem Zeitschritt dieselben Ergebnisse liefert.
+
+**Ausgabeschritt.** Rechnest du mit sehr kleinem $\Delta t$, muss nicht jeder Schritt gespeichert werden. Der Ausgabeschritt
+legt fest, welche Zeitpunkte in Kurven, Tabellen und Extremwerte eingehen.
+
+## Dämpfung
+
+**Rayleigh:** $\mathbf{C} = a_0\,\mathbf{M} + a_1\,\mathbf{K}$, in der App $\alpha = a_0$ und $\beta = a_1$. Statt der Beiwerte
+kannst du die Dämpfungsgrade $\xi_1$, $\xi_2$ bei zwei Frequenzen $f_1 < f_2$ eingeben. Aus $\xi = a_0/(2\omega) + a_1\,\omega/2$
+folgt mit $\omega_i = 2\pi f_i$
+
+$$
+a_1 = \frac{2\,(\xi_2\,\omega_2 - \xi_1\,\omega_1)}{\omega_2^2 - \omega_1^2} ,
+\qquad
+a_0 = 2\,\xi_1\,\omega_1 - a_1\,\omega_1^2 .
+$$
+
+Zwischen $f_1$ und $f_2$ ist die Dämpfung kleiner als an den Rändern, außerhalb größer.
+
+**Einheitlich oder je Eigenform:** d2beam baut die Matrix aus den gerechneten Eigenformen auf:
+
+$$
+\mathbf{C} = \sum_j \frac{2\,\xi_j\,\omega_j}{m_j}\,(\mathbf{M}\,\boldsymbol{\phi}_j)(\mathbf{M}\,\boldsymbol{\phi}_j)^T .
+$$
+
+Jede dieser Eigenformen hat dann genau den Dämpfungsgrad $\xi_j$. Höhere Eigenformen bleiben ungedämpft, in der
+Zeitintegration schwingen sie aber mit. Stören sie, erhöhst du die Anzahl der Eigenwerte oder nimmst HHT-α.
+
+## Anfangswerte und Freiheitsgrade ohne Masse
+
+Die Anfangsbeschleunigung folgt aus dem Gleichgewicht zur Zeit $t = 0$:
+$\mathbf{M}\,\ddot{\mathbf{u}}_0 = \mathbf{F}_0 - \mathbf{K}\,\mathbf{u}_0$ (die Anfangsgeschwindigkeit ist null).
+
+Hat ein Freiheitsgrad keine Masse, kann er keine Trägheitskraft aufnehmen und muss immer im statischen Gleichgewicht sein.
+Mit den Zeigern $m$ (mit Masse) und $f$ (ohne Masse) bestimmt d2beam seine Anfangsverschiebung deshalb vorab:
+
+$$
+\mathbf{K}_{ff}\,\mathbf{u}_{f,0} = \mathbf{F}_{f,0} - \mathbf{K}_{fm}\,\mathbf{u}_{m,0} .
+$$
+
+## Kontrolle: Energiebilanz
+
+Zu jedem Zeitpunkt muss die Energie aufgehen:
+
+$$
+\underbrace{\tfrac12\,\dot{\mathbf{u}}^T\mathbf{M}\,\dot{\mathbf{u}}}_{E_{kin}}
++ \underbrace{\tfrac12\,\mathbf{u}^T\mathbf{K}\,\mathbf{u}}_{E_{el}}
++ \underbrace{\int \dot{\mathbf{u}}^T\mathbf{C}\,\dot{\mathbf{u}}\,dt}_{E_D}
+= E_0 + \underbrace{\int \mathbf{F}^T\dot{\mathbf{u}}\,dt}_{W} .
+$$
+
+$E_0$ ist die elastische Energie der Anfangsverformung. Die Integrale bildet d2beam mit der Trapezregel. Der Ausdruck zeigt
+alle Anteile als Tabelle und die größte Differenz bezogen auf die größte Energie. Newmark mit $\beta = \tfrac14$ und
+$\gamma = \tfrac12$ erfüllt die Bilanz bis auf Rundungsfehler. Bei HHT-α ist die Differenz die numerische Dämpfung.
+Ab 1 % gibt d2beam einen Hinweis, ab 5 % eine Warnung aus.
+
+**Vorsicht:** Eine aufgehende Bilanz zeigt, dass richtig integriert wurde. Den Periodenfehler durch einen zu großen
+Zeitschritt zeigt sie nicht.
+
+## Beispiel
+
+Kragarm ohne Eigenmasse, $EI = 48\,000$ kNm², $L = 4$ m, mit 10 t an der Spitze: $k = 3\,EI/L^3 = 2250$ kN/m,
+$\omega = \sqrt{k/m} = 15$ 1/s, $T = 0{,}419$ s, ohne Dämpfung. Zeitschritt $\Delta t = 0{,}01$ s $\approx T/42$. Ergebnis für die
+Verschiebung der Spitze nach 1 s, also nach 2,4 Schwingungen, in mm (App-Tests t66a bis t66c):
+
+| Fall | exakt | Newmark $\beta = \tfrac14$ | HHT-α, $\alpha = -0{,}1$ |
+|:-------------------------------------|:--------:|:--------:|:--------:|
+| Ausschwingen aus 10 mm | −7,597 | −7,412 | −7,360 |
+| Sprunglast 10 kN | 7,821 | 7,739 | – |
+
+Der Unterschied von 2 % kommt allein aus der Phasenverschiebung: Die Amplitude bleibt bei Newmark genau 10 mm. Mit
+$\Delta t = 0{,}001$ s wäre er hundertmal kleiner. Bei HHT-α fehlen nach 1 s nur 0,18 % der Energie.
+
 # Anhang A: Nachrechnung mit SymPy {-}
 
 Die Formeln dieses Handbuchs wurden mit Python-Skripten und dem Computeralgebra-Paket SymPy nachgerechnet. Die
@@ -5470,4 +5652,10 @@ Engineering and Structural Dynamics 9 (1981), S. 419–435.
 \[24\] Grünthal, G.; Stromeyer, D.; Bosse, C.; Cotton, F.; Bindi, D.: The probabilistic seismic hazard assessment of
 Germany – version 2016, considering the range of epistemic uncertainties and aleatory variability. Bulletin of
 Earthquake Engineering 16 (2018), S. 4339–4395. Abfrage der Standortwerte: <https://d-eqhaz16.gfz.de/>.
+
+\[25\] Newmark, N. M.: A Method of Computation for Structural Dynamics. Journal of the Engineering Mechanics Division,
+ASCE 85 (1959), Nr. EM3, S. 67–94.
+
+\[26\] Hilber, H. M.; Hughes, T. J. R.; Taylor, R. L.: Improved Numerical Dissipation for Time Integration Algorithms in
+Structural Dynamics. Earthquake Engineering and Structural Dynamics 5 (1977), S. 283–292.
 :::

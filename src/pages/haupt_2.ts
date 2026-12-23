@@ -44,7 +44,7 @@ import { getLocale } from './localization';
 import { my_jspdf } from './mypdf';
 
 import { rechnen, show_gleichungssystem, setSystem, hideColumnsForFachwerk, alte_ergebnisse_loeschen } from './rechnen';
-import { set_stadyn } from './rechnen_optionen';
+import { set_berechnungsart } from './rechnen_optionen';
 import { System } from './globals';
 
 import { nQuerschnittSets, del_last_querschnittSet, dialog_querschnitt_closed, removeAll_def_querschnitt, set_querschnitts_zaehler } from './querschnitte';
@@ -140,14 +140,18 @@ export function tabs_sichtbarkeit() {
   shadow.getElementById('id_control_panel')?.toggleAttribute('ohne_bau', bau_modus === 0);
 
   // Berechnungsart: Tab Dynamik bei dynamisch und statisch + Erdbeben,
-  // Zeitverlauf nur bei dynamisch, Antwortspektrum nur bei statisch + Erdbeben
+  // Zeitverlauf nur bei dynamisch, Antwortspektrum nur bei statisch + Erdbeben; die Zeitintegration ('3') kennt die
+  // Normalkraft K − K_G noch nicht
   const art = (shadow.getElementById('id_stadyn') as HTMLSelectElement | null)?.value ?? '0';
   const tab_mass = shadow.getElementById('id_tab_mass') as SlSelect | null;
   if (tab_mass) tab_mass.disabled = art === '0';
   const btn_mass = shadow.getElementById('id_cad_knotenmasse_button') as HTMLButtonElement | null;
   if (btn_mass) btn_mass.style.display = art === '0' ? 'none' : 'inline-block';
   const b_zv = shadow.getElementById('id_block_zeitverlauf');
-  if (b_zv) b_zv.hidden = art !== '1';
+  if (b_zv) b_zv.hidden = art !== '1' && art !== '3';
+  const b_N = shadow.getElementById('id_block_dyn_N');
+  if (b_N) b_N.hidden = art === '3';
+  zeitverlauf_anzeige_aktualisieren();
   const b_as = shadow.getElementById('id_block_antwortspektrum');
   if (b_as) b_as.hidden = art !== '2';
 }
@@ -431,6 +435,7 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
 
       elSel = shadow.getElementById('id_stadyn') as HTMLSelectElement;
       elSel.value = '0';
+      set_berechnungsart('0');
       (shadow.getElementById('id_cad_knotenmasse_button') as HTMLButtonElement).style.display = 'none';
 
       const id_mass = shadow.getElementById('id_tab_mass') as SlSelect;
@@ -551,7 +556,7 @@ export function berechnungsart_changed() {
   if (shadow) {
     const sel = shadow.getElementById('id_stadyn') as HTMLSelectElement;
 
-    set_stadyn(Number(sel.value));
+    set_berechnungsart(sel.value);
     tabs_sichtbarkeit();
     init_cad(2);
     berechnungErforderlich();

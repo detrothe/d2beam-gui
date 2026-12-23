@@ -11,14 +11,14 @@ import { nelem_Federn, nelem_koppelfedern } from "./rechnen_system";
 import { neigv, ausgabe_gleichgewichtSG, dyn_neigv } from "./rechnen_optionen";
 import { type TLaststeigerung, type TBauZustand } from "./rechnen_typen";
 import { el, lagerkraft } from "./rechnen_system";
-import { THIIO_flag, matprop_flag, einheit_kraft, faktor_einheit_kraft } from "./rechnen_optionen";
+import { THIIO_flag, matprop_flag, einheit_kraft, faktor_einheit_kraft, zeitintegration } from "./rechnen_optionen";
 import { nelem, nnodes, nodeDisp0, nelem_Balken, nNodeDisps, nkombinationen, nlastfaelle, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System } from "./globals";
 
 import { prot_eingabe, ausfall_text } from "./prot_eingabe"
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
 import { ausgabe_schichtspannungen } from "./ausgabe_schicht"
-import { dyn_modal, zv_erg, zeitverlauf, type TExtrem, type TZeitfunktion } from "./zeitverlauf"
+import { dyn_modal, zv_erg, zeitverlauf, zeitverlauf_rechnen, rayleigh_koeffizienten, type TExtrem, type TZeitfunktion } from "./zeitverlauf"
 import { multimodal_bericht } from "./multimodal"
 import { verschiebung_bericht, type TVsErgebnis } from "./stockwerk"
 
@@ -2007,7 +2007,7 @@ export function zeitverlauf_lasten_noetig(): boolean {
     //-------------------------------------------------------------------------------------------------------
     // braucht der Zeitverlauf Lastfälle (Kraftanregung, Ausschwingen aus Lastfall, Ausgangszustand)?
     const z = zeitverlauf
-    return z.aktiv && (z.kraft_lf > 0 || z.anfang_lf > 0 || z.ausgang_art !== 'keiner')
+    return zeitverlauf_rechnen() && (z.kraft_lf > 0 || z.anfang_lf > 0 || z.ausgang_art !== 'keiner')
 }
 
 //-----------------------------------------------------------------------------------------------------------
@@ -2015,13 +2015,26 @@ export function zeitverlauf_eingabe_text(): string[] {
     //-------------------------------------------------------------------------------------------------------
     // Eingabe des Zeitverlaufs als Zeilen (HTML mit <sub>) für das PDF
     const z = zeitverlauf
-    if (!z.aktiv) return []
+    if (!zeitverlauf_rechnen()) return []
     const zeilen: string[] = []
+    if (zeitintegration) {
+        if (z.verfahren === 'newmark') zeilen.push(msg('Verfahren') + ': Newmark, β = ' + myFormat(z.newmark_beta, 0, 4) + ', γ = ' + myFormat(z.newmark_gamma, 0, 4))
+        else zeilen.push(msg('Verfahren') + ': HHT-α, α = ' + myFormat(z.hht_alpha, 0, 4))
+        if (z.dt_ausgabe > 0.0) zeilen.push(msg('Ausgabeschritt') + ' ' + myFormat(z.dt_ausgabe, 0, 6) + ' s')
+    }
     zeilen.push('Δt = ' + myFormat(z.dt, 0, 6) + ' s, ' + msg('Dauer') + ' ' + myFormat(z.dauer, 0, 4) + ' s; '
         + msg(str`Tabelle: jeder ${z.tabelle_k}. Zeitschritt`))
     if (z.daempfung === 'einheitlich') zeilen.push(msg('Dämpfung') + ': ξ = ' + myFormat(z.xi, 0, 3) + ' % ' + msg('in allen Eigenformen'))
     else if (z.daempfung === 'liste') zeilen.push(msg('Dämpfung') + ' ' + msg('je Eigenform') + ': ξ = ' + z.xi_liste + ' %')
-    else zeilen.push(msg('Dämpfung') + ' Rayleigh C = αM + βK: α = ' + myFormat(z.rayleigh_alpha, 0, 6) + ' 1/s, β = ' + myFormat(z.rayleigh_beta, 0, 6) + ' s')
+    else {
+        const r = rayleigh_koeffizienten(z)
+        let text = msg('Dämpfung') + ' Rayleigh C = αM + βK: α = ' + myFormat(r.alpha, 0, 6) + ' 1/s, β = ' + myFormat(r.beta, 0, 6) + ' s'
+        if (z.rayleigh_art === 'frequenzen') {
+            text += ' (' + msg('aus') + ' ξ = ' + myFormat(z.rayleigh_xi[0], 0, 3) + ' % ' + msg('bei') + ' ' + myFormat(z.rayleigh_f[0], 0, 4) + ' Hz, ξ = '
+                + myFormat(z.rayleigh_xi[1], 0, 3) + ' % ' + msg('bei') + ' ' + myFormat(z.rayleigh_f[1], 0, 4) + ' Hz)'
+        }
+        zeilen.push(text)
+    }
     if (z.boden === 'generator') {
         zeilen.push(msg('Bodenbeschleunigung') + ' a<sub>g' + (z.boden_richtung === 0 ? 'x' : 'z') + '</sub>: ' + zeitfunktion_text(z.boden_f, 'm/s²'))
     } else if (z.boden === 'datei') {
@@ -2411,14 +2424,23 @@ export function zeitverlauf_bericht(): TZVBlock[] {
         f(e.max), rein(e.max, s) === 0.0 ? '-' : fmt_t(e.tmax), f(e.min), rein(e.min, s) === 0.0 ? '-' : fmt_t(e.tmin)]
 
     absatz("<b>" + msg('Zeitverlauf') + "</b>")
-    absatz('Δt = ' + myFormat(z.t[1] - z.t[0], 0, 6) + ' s, ' + msg('Dauer') + ' ' + myFormat(z.t[z.t.length - 1], 0, 4) + ' s, '
-        + (z.t.length - 1) + ' ' + msg('Zeitschritte') + '; ξ = ' + z.xi.map((x) => myFormat(x * 100.0, 1, 2)).join('; ') + ' %')
+    const dt = z.direkt ? z.direkt.dt : z.t[1] - z.t[0]
+    const n_schritte = z.direkt ? (z.t.length - 1) * z.direkt.ausgabe_k : z.t.length - 1
+    absatz('Δt = ' + myFormat(dt, 0, 6) + ' s, ' + msg('Dauer') + ' ' + myFormat(z.t[z.t.length - 1], 0, 4) + ' s, '
+        + n_schritte + ' ' + msg('Zeitschritte') + '; ξ = ' + z.xi.map((x) => myFormat(x * 100.0, 1, 2)).join('; ') + ' %')
+    if (z.direkt) {
+        const d = z.direkt
+        absatz(msg('Zeitintegration am vollen System') + ', ' + msg('Verfahren') + ' ' + d.verfahren
+            + (d.ausgabe_k > 1 ? '; ' + msg(str`Ausgabe und Extremwerte aus jedem ${d.ausgabe_k}. Zeitschritt`) : ''))
+        for (const text of d.hinweise) absatz(text)
+    }
     if (z.anfang) {
         const a = z.anfang
         const e = a.richtung === 2 ? ' mrad' : ' mm'
         absatz(msg('Anfangsverformung') + ' ' + ['u', 'w', 'φ'][a.richtung] + ' ' + msg(str`Knoten ${a.knoten + 1}`) + ': ' + msg('statisch') + ' '
-            + myFormat(a.stat * 1000.0, 3, 3) + e + ', ' + msg('mit den Eigenformen') + ' ' + myFormat(a.modal * 1000.0, 3, 3) + e
-            + (a.stat !== 0 ? ' (' + myFormat(a.modal / a.stat * 100.0, 1, 2) + ' %)' : ''))
+            + myFormat(a.stat * 1000.0, 3, 3) + e
+            + (z.direkt ? '' : ', ' + msg('mit den Eigenformen') + ' ' + myFormat(a.modal * 1000.0, 3, 3) + e
+                + (a.stat !== 0 ? ' (' + myFormat(a.modal / a.stat * 100.0, 1, 2) + ' %)' : '')))
     }
     if (z.statik) {
         if (z.statik.nichtlinear) {
@@ -2482,6 +2504,28 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             if (z.f) r.push(fmt_w(z.f[i], s_f))
             r.push(fmt_u(z.u_k[i], z.kontroll_richtung === 2 ? s_phi : s_u), fmt_F(z.Vx[i]), fmt_F(z.Vz[i]))
             zeilen.push(r)
+        }
+        tabelle(kopf, zeilen)
+    }
+
+    // Energiebilanz der Zeitintegration
+    if (z.direkt) {
+        const en = z.direkt.energie
+        const s_E = Math.max(en.E0, groesst(Array.from(en.kin)), groesst(Array.from(en.el)), groesst(Array.from(en.W)), groesst(Array.from(en.daempfung)))
+        const fmt_E = (E: number) => myFormat(rein(E, s_E) * fk, 3, 4)
+        titel = "<b>" + msg('Energiebilanz') + "</b> (" + msg(str`größte Differenz ${myFormat(en.rest * 100.0, 2, 2)} % der größten Energie`) + ")"
+        const e = '&nbsp;[' + einheit_kraft + 'm]'
+        const kopf: [string, string][] = [['t&nbsp;[s]', msg('Zeit')],
+            ['E<sub>kin</sub>' + e, msg('kinetische Energie')],
+            ['E<sub>el</sub>' + e, msg('elastische Energie des Tragwerks und der Federn')],
+            ['E<sub>D</sub>' + e, msg('von der Dämpfung bis zu diesem Zeitpunkt aufgenommene Energie')],
+            ['E<sub>0</sub> + W' + e, msg('Energie der Anfangsverformung und Arbeit der Lasten bzw. der Bodenbeschleunigung')],
+            [msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D, bei HHT-α die numerische Dämpfung')]]
+        const zeilen: string[][] = []
+        for (let i = 0; i < z.t.length; i += z.tabelle_k) {
+            const zufuhr = en.E0 + en.W[i]
+            zeilen.push([fmt_t(z.t[i]), fmt_E(en.kin[i]), fmt_E(en.el[i]), fmt_E(en.daempfung[i]), fmt_E(zufuhr),
+                fmt_E(zufuhr - en.kin[i] - en.el[i] - en.daempfung[i])])
         }
         tabelle(kopf, zeilen)
     }

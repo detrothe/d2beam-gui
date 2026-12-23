@@ -66,6 +66,7 @@ THEMEN = [
         ("t10", "Eigenfrequenzen ohne und mit Drehträgheit"),
         ("t28", "Zeitverlauf linear modal"),
         ("t29", "Zeitverlauf nichtlinear (FNA)"),
+        ("t66", "Zeitintegration am vollen System (Newmark, HHT-α)"),
         ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
     ]),
     ("Bauzustände, Kriechen und Schwinden", [

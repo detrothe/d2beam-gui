@@ -3,7 +3,14 @@
 // Rechenschritte umschalten (z. B. Dynamik immer Th. I. O. und linear). Änderungen außerhalb dieser Datei über die
 // set_…-Funktionen. Diese Datei importiert nichts.
 export let stadyn = 0;   // Berechnungsart: 0 statisch, 1 dynamisch, 2 statisch + Erdbeben
-export function set_stadyn(wert: number) { stadyn = wert; }
+export let zeitintegration = false;   // „dynamisch (Zeitintegration)“: stadyn = 1, Zeitverlauf am vollen System
+// Wert der Auswahl „Berechnungsart“ im Tab Haupt: '0' statisch, '1' dynamisch (modal), '2' statisch + Erdbeben,
+// '3' dynamisch (Zeitintegration)
+export function set_berechnungsart(wert: string) {
+    zeitintegration = wert === '3';
+    if (zeitintegration) stadyn = 1;
+    else stadyn = Number(wert);
+}
 export let THIIO_flag = 0;
 export function set_THIIO_flag(wert: number) { THIIO_flag = wert; }
 export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear

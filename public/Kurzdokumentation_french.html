@@ -91,6 +91,8 @@
 			<br>
 			<a href="#bettung">Appui élastique, appui en cisaillement et pression du sol</a>
 			<br>
+			<a href="#zeitintegration">Intégration temporelle du système complet</a>
+			<br>
 			<a href="#normalkraft_dynamik">Effort normal en dynamique : K − K<sub>G</sub> et P-Δ</a>
 			<br>
 			<a href="#hinweiseApp">Remarques sur l'utilisation de l'application</a>
@@ -364,7 +366,7 @@
 				Bouton Masse nodale : saisie des masses nodales et des moments d'inertie de
 				masse. Remarque : les masses nodales ne peuvent être placées que sur des nœuds
 				existants. Elles ne sont prises en compte que si le type de calcul
-				<i>dynamique</i>
+				<i>dynamique (modal)</i>, <i>dynamique (intégration temporelle)</i> ou <i>statique + séisme</i>
 				a été choisi dans l'onglet Principal.
 			</p>
 			<p>
@@ -625,6 +627,41 @@
 				en éléments se trouve dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#elastische-bettung-1" target="_blank">manuel théorique, chapitre 10</a> (en
 				allemand).
 			</p>
+
+			<h2 id="zeitintegration">
+				<a href="#">Intégration temporelle du système complet</a>
+			</h2>
+			<p>
+				Avec le type de calcul <i>dynamique (intégration temporelle)</i>, d2beam calcule la réponse temporelle sans
+				modes propres : l'équation du mouvement est résolue sur le système complet, pas de temps par pas de temps. Tu
+				saisis l'excitation, la déformée initiale et l'état initial dans l'onglet Dynamique, comme pour <i>dynamique
+				(modal)</i>. Tu peux donc calculer les mêmes données avec les deux et comparer.
+			</p>
+			<ul>
+				<li>
+					<b>Méthode :</b> HHT-α (par défaut, α = −0,05) amortit les hautes fréquences que le pas de temps ne résout
+					plus. Newmark avec β = 1/4 et γ = 1/2 n'amortit pas. Avec β = 1/6, Newmark n'est stable que pour de petits
+					pas de temps ; la limite est indiquée dans les résultats.
+				</li>
+				<li>
+					<b>Pas de temps :</b> au plus 1/20 de la plus petite période qui importe. Pour contrôler, refais le calcul avec
+					un pas deux fois plus petit. Avec le <b>pas de sortie</b>, tu enregistres moins d'instants que ceux qui sont
+					calculés.
+				</li>
+				<li>
+					<b>Amortissement :</b> uniforme, par mode propre ou de Rayleigh, ce dernier aussi à partir des taux
+					d'amortissement à deux fréquences. L'amortissement uniforme ou par mode n'agit que dans les modes propres
+					calculés.
+				</li>
+				<li>
+					<b>Bilan d'énergie :</b> l'impression montre si le bilan est équilibré. S'il manque plus de 5 %, réduis le pas de
+					temps.
+				</li>
+				<li>
+					<b>Limites :</b> le calcul est pour l'instant linéaire. Les ressorts non linéaires et K − K<sub>G</sub> ne sont
+					possibles qu'avec <i>dynamique (modal)</i>.
+				</li>
+			</ul>
 
 			<h2 id="normalkraft_dynamik">
 				<a href="#">Effort normal en dynamique : K − K<sub>G</sub> et P-Δ</a>

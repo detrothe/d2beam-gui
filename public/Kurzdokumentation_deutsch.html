@@ -418,7 +418,7 @@
 				Massenträgheitsmomenten. Hinweis: Knotenmassen können nur an
 				vorhandene Knoten gesetzt werden.
 				Sie werden nur berücksichtigt, wenn die Berechnungsart
-				<i>dynamisch</i>
+				<i>dynamisch (modal)</i>, <i>dynamisch (Zeitintegration)</i> oder <i>statisch + Erdbeben</i>
 				im Tab Haupt gewählt wurde.
 			</p>
 			<p>
@@ -614,7 +614,7 @@
 				<a href="#">Zeitverlauf</a>
 			</h2>
 			<p>
-				Bei der Berechnungsart <i>dynamisch</i> schaltest du im Tab Dynamik „Zeitverlauf berechnen“ ein und
+				Bei der Berechnungsart <i>dynamisch (modal)</i> schaltest du im Tab Dynamik „Zeitverlauf berechnen“ ein und
 				legst im Dialog „Zeitverlauf bearbeiten“ fest:
 			</p>
 			<ul>
@@ -652,6 +652,40 @@
 				Zwischen den Knoten verlaufen die dynamischen Schnittgrößen linear. Für genauere Verläufe teilst du
 				die Stäbe in mehrere Elemente.
 			</p>
+
+			<h2 id="zeitintegration">
+				<a href="#">Zeitintegration am vollen System</a>
+			</h2>
+			<p>
+				Mit der Berechnungsart <i>dynamisch (Zeitintegration)</i> rechnet d2beam den Zeitverlauf ohne Eigenformen:
+				Die Bewegungsgleichung wird am vollen System Zeitschritt für Zeitschritt gelöst. Anregung, Anfangsverformung
+				und Ausgangszustand gibst du wie oben ein, der Zeitverlauf wird immer gerechnet. Du kannst dieselbe Eingabe
+				auch mit <i>dynamisch (modal)</i> rechnen und vergleichen.
+			</p>
+			<ul>
+				<li>
+					<b>Verfahren:</b> HHT-α (Vorgabe, α = −0,05) dämpft hohe Frequenzen, die der Zeitschritt nicht mehr
+					auflöst. Newmark mit β = 1/4 und γ = 1/2 dämpft nicht. Mit β = 1/6 ist Newmark nur bei kleinem
+					Zeitschritt stabil, die Grenze steht in der Ausgabe.
+				</li>
+				<li>
+					<b>Zeitschritt:</b> höchstens 1/20 der kleinsten Periode, auf die es ankommt. Rechne zur Kontrolle
+					einmal mit halbem Zeitschritt. Mit dem <b>Ausgabeschritt</b> speicherst du weniger Zeitpunkte, als
+					gerechnet werden.
+				</li>
+				<li>
+					<b>Dämpfung:</b> einheitlich, je Eigenform oder Rayleigh, dort auch über die Dämpfungsgrade bei zwei
+					Frequenzen. Einheitlich und je Eigenform wirken nur in den gerechneten Eigenformen.
+				</li>
+				<li>
+					<b>Energiebilanz:</b> Der Ausdruck zeigt, ob die Energie aufgeht. Fehlen mehr als 5 %, verkleinerst du den
+					Zeitschritt.
+				</li>
+				<li>
+					<b>Grenzen:</b> Gerechnet wird zurzeit linear. Nichtlineare Federn und K − K<sub>G</sub> gehen nur mit
+					<i>dynamisch (modal)</i>.
+				</li>
+			</ul>
 
 			<h2 id="normalkraft_dynamik">
 				<a href="#">Normalkraft in der Dynamik: K − K<sub>G</sub> und P-Δ</a>

@@ -1,6 +1,6 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
 import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, hat_bauphasen, hat_zeiteffekte, ist_standard, komb_r, komb_titel, kontrollknoten_index, stabliste } from './kombination_nl';
-import { zeitverlauf, zv_index, ausschwingen_aktiv } from './zeitverlauf';
+import { zeitverlauf, zeitverlauf_rechnen, zv_index, ausschwingen_aktiv } from './zeitverlauf';
 import { antwortspektrum } from './antwortspektrum';
 import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
@@ -1131,7 +1131,8 @@ export function cad_rechnen() {
         }
 
         // in der Dynamik dienen die Kombinationen nur als Ausgangszustand des Zeitverlaufs (dann nichtlinear gerechnet)
-        const dynamik = (shadow.getElementById("id_stadyn") as HTMLSelectElement | null)?.value === '1'
+        const art_dyn = (shadow.getElementById("id_stadyn") as HTMLSelectElement | null)?.value
+        const dynamik = art_dyn === '1' || art_dyn === '3'
         if (!dynamik && THIIO_flag === 0 && matprop_flag === 0 && komb_r.some((k) => !ist_standard(k))) {
             write(msg('Hinweis: Ausgangszustand und Laststeigerung der Kombinationen gelten nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften, die Kombinationen werden hier überlagert.'))
         }
@@ -1296,7 +1297,7 @@ export function cad_rechnen() {
         zv_index.anfang = -1
         const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
         const z = zeitverlauf
-        if (sel.value === '1' && z.aktiv) {
+        if ((sel.value === '1' || sel.value === '3') && zeitverlauf_rechnen()) {
             const knoten_index = (id: string, was: string) => {
                 if (id === '') return -1
                 const cad = CADNodes.find((k) => k.ID === Number(id))

@@ -37,7 +37,7 @@ import {
     setSystem,
     alte_ergebnisse_loeschen,
 } from './rechnen';
-import { set_stadyn } from './rechnen_optionen';
+import { set_berechnungsart } from './rechnen_optionen';
 import { maxBettung, set_maxBettung } from './rechnen_zustand';
 import { System, app } from './globals';
 import SlSelect from '@shoelace-style/shoelace/dist/components/select/select.js';
@@ -87,7 +87,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 12;
+const DATEI_VERSION = 13;
 
 let lastFileHandle = 'documents';
 
@@ -289,12 +289,12 @@ export function read_daten(eingabedaten: string): boolean {
             let els = shadow?.getElementById('id_stadyn') as HTMLSelectElement;
             if (jobj.stadyn == undefined) {
                 els.value = '0';
-                set_stadyn(0);
+                set_berechnungsart('0');
             } else {
                 els.value = jobj.stadyn;
-                set_stadyn(Number(jobj.stadyn));
+                set_berechnungsart(String(jobj.stadyn));
             }
-            if (jobj.stadyn === '1' || jobj.stadyn === '2') {
+            if (jobj.stadyn === '1' || jobj.stadyn === '2' || jobj.stadyn === '3') {
                 // Dynamik : tab clickbar machen
                 (shadow?.getElementById('id_tab_mass') as SlSelect).disabled = false;
                 (
@@ -1097,6 +1097,9 @@ export function str_inputToJSON() {
                                     //     spannglieder (Liste TSpannglied, fehlt = keine), Bewehrungssatz.art ('spann' = Spannstahl),
                                     //     Vorspannung.spannglied (Name, fehlt bzw. '' = alle im Stab)
                                     //     dyn_N_art, dyn_N_nr (Normalkraft für K − K_G in der Dynamik, fehlt = 'keiner')
+                                    // 13: stadyn '3' (dynamisch, Zeitintegration), zeitverlauf mit verfahren, hht_alpha,
+                                    //     newmark_beta, newmark_gamma, dt_ausgabe, rayleigh_art, rayleigh_f, rayleigh_xi (fehlen
+                                    //     = Vorgaben aus TZeitverlauf)
 
             system: system,
             dateiname: currentFilename,

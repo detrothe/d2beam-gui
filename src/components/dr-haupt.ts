@@ -117,7 +117,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.9.23, 23-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.10.0, 23-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -419,8 +419,9 @@ export class drHaupt extends LitElement {
               <td>
                 <select @change="${berechnungsart_changed}" name="stadyn" id="id_stadyn" style="min-width:100%;">
                   <option value="0" selected>${msg('statisch')}</option>
-                  <option value="1">${msg('dynamisch')}</option>
+                  <option value="1">${msg('dynamisch (modal)')}</option>
                   <option value="2">${msg('statisch + Erdbeben')}</option>
+                  <option value="3">${msg('dynamisch (Zeitintegration)')}</option>
                 </select>
               </td>
               <td></td>
@@ -1368,7 +1369,7 @@ export class drHaupt extends LitElement {
               <option value='true' >${msg('berücksichtigen')}</option>
            </select>
         </p>
-        <p title=${msg('Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nicht). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.')}>
+        <p id="id_block_dyn_N" title=${msg('Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nicht). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.')}>
            ${msg('Normalkraft (K − K_G):')}
            <select id="id_dyn_N_art" @change=${() => berechnungErforderlich()}>
               <option value='keiner' selected >${msg('keine (Th. I. O.)')}</option>

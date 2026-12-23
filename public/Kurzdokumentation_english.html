@@ -92,6 +92,8 @@
 		<br>
 		<a href="#bettung">Elastic foundation, shear foundation and soil pressure</a>
 		<br>
+		<a href="#zeitintegration">Time integration of the full system</a>
+		<br>
 		<a href="#normalkraft_dynamik">Normal force in dynamics: K − K<sub>G</sub> and P-Δ</a>
 		<br>
 		<a href="#hinweiseApp">Notes on using the app</a>
@@ -330,7 +332,7 @@
 		Nodal mass button: Enter nodal masses and
 		mass moments of inertia. Note: Nodal masses can only be set at existing
 		nodes. They are only taken into account if the calculation type
-		<i>dynamic</i> has been selected in the Main tab.
+		<i>dynamic (modal)</i>, <i>dynamic (time integration)</i> or <i>static + earthquake</i> has been selected in the Main tab.
 	</p>
 	<p>
 		<img src="/assets/gui-icons/knotenverformung.png" name="knotenverformung" title="knotenverformung button" class="icon">
@@ -559,6 +561,39 @@
 		The theory with the derivation of the parameters, examples and the accuracy depending on the element
 		subdivision is given in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#elastische-bettung-1" target="_blank">theory manual, chapter 10</a> (in German).
 	</p>
+
+	<h2 id="zeitintegration">
+		<a href="#">Time integration of the full system</a>
+	</h2>
+	<p>
+		With the calculation type <i>dynamic (time integration)</i>, d2beam calculates the time history without mode
+		shapes: the equation of motion is solved for the full system, time step by time step. You enter excitation, initial
+		deformation and initial state in the dialog “Edit time history” in the Dynamics tab, just as for <i>dynamic
+		(modal)</i>, so you can calculate the same input with both and compare.
+	</p>
+	<ul>
+		<li>
+			<b>Method:</b> HHT-α (default, α = −0.05) damps high frequencies that the time step no longer resolves. Newmark
+			with β = 1/4 and γ = 1/2 adds no damping. With β = 1/6 Newmark is stable only for small time steps; the limit is
+			given in the output.
+		</li>
+		<li>
+			<b>Time step:</b> at most 1/20 of the smallest period that matters. As a check, calculate once more with half the
+			time step. With the <b>output step</b> you store fewer points in time than are calculated.
+		</li>
+		<li>
+			<b>Damping:</b> uniform, per mode or Rayleigh, the latter also from the damping ratios at two frequencies. Uniform
+			and per-mode damping act only in the calculated mode shapes.
+		</li>
+		<li>
+			<b>Energy balance:</b> the printout shows whether the energy adds up. If more than 5 % is missing, reduce the time
+			step.
+		</li>
+		<li>
+			<b>Limits:</b> the calculation is currently linear. Nonlinear springs and K − K<sub>G</sub> are only available with
+			<i>dynamic (modal)</i>.
+		</li>
+	</ul>
 
 	<h2 id="normalkraft_dynamik">
 		<a href="#">Normal force in dynamics: K − K<sub>G</sub> and P-Δ</a>

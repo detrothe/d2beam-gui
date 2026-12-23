@@ -629,10 +629,6 @@
   <source>statisch</source>
   <target>statico</target>
 </trans-unit>
-<trans-unit id="s49eceeebc54b289d">
-  <source>dynamisch</source>
-  <target>dinamico</target>
-</trans-unit>
 <trans-unit id="sa340e0670e759df0">
   <source>Berechnung nach:</source>
   <target>Calcolo secondo:</target>
@@ -7242,6 +7238,150 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sb06833f41e37a7f5">
   <source>Hinweis: Spannglied <x id="0" equiv-text="${g.name}"/>, Lastfall <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² ist größer als die Grenze beim Spannen, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.2.1)</source>
   <target>Nota: cavo <x id="0" equiv-text="${g.name}"/>, caso di carico <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² è maggiore del limite durante la tesatura, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.2.1)</target>
+</trans-unit>
+<trans-unit id="sdf4c36b7494c90ed">
+  <source>dynamisch (modal)</source>
+  <target>dinamico (modale)</target>
+</trans-unit>
+<trans-unit id="s86802699069936d4">
+  <source>dynamisch (Zeitintegration)</source>
+  <target>dinamico (integrazione nel tempo)</target>
+</trans-unit>
+<trans-unit id="s74ac8a2fc629c842">
+  <source>Zeitverlauf (Zeitintegration am vollen System)</source>
+  <target>Risposta nel tempo (integrazione nel tempo del sistema completo)</target>
+</trans-unit>
+<trans-unit id="s68a555d6aae52e31">
+  <source>Die Bewegungsgleichung wird am vollen System Schritt für Schritt integriert, ohne Eigenformen. Gerechnet wird vorerst linear: Federgelenke und Knotenfedern mit ihrer Anfangssteifigkeit. Mehrere Anregungen wirken gleichzeitig. Mit der Berechnungsart „dynamisch (modal)“ kannst du dieselbe Eingabe zum Vergleich rechnen.</source>
+  <target>L’equazione del moto viene integrata passo per passo sul sistema completo, senza forme modali. Per ora il calcolo è lineare: le cerniere elastiche e le molle nodali usano la rigidezza iniziale. Più eccitazioni agiscono contemporaneamente. Con il tipo di calcolo «dinamico (modale)» puoi calcolare gli stessi dati per confronto.</target>
+</trans-unit>
+<trans-unit id="s9a106cc8888ad4a6">
+  <source>Hilber, Hughes und Taylor: wie Newmark, dämpft aber hohe Frequenzen, die der Zeitschritt nicht mehr auflöst. Je kleiner α, desto stärker; α = 0 ist Newmark mit β = 1/4 und γ = 1/2.</source>
+  <target>Hilber, Hughes e Taylor: come Newmark, ma smorza le alte frequenze che il passo temporale non risolve più. Più α è piccolo, più lo smorzamento è forte; α = 0 è Newmark con β = 1/4 e γ = 1/2.</target>
+</trans-unit>
+<trans-unit id="sf894a48da503b6a6">
+  <source>β = 1/4 und γ = 1/2 (konstante mittlere Beschleunigung) ist für jeden Zeitschritt stabil und dämpft nicht. β = 1/6 (lineare Beschleunigung) ist etwas genauer, aber nur bei kleinem Zeitschritt stabil.</source>
+  <target>β = 1/4 e γ = 1/2 (accelerazione media costante) è stabile per ogni passo temporale e non smorza. β = 1/6 (accelerazione lineare) è un po’ più preciso, ma stabile solo con passi temporali piccoli.</target>
+</trans-unit>
+<trans-unit id="sdea5946a19dadcfa">
+  <source>Ausgabeschritt [s] (0 = jeder Zeitschritt)</source>
+  <target>Passo di output [s] (0 = ogni passo temporale)</target>
+</trans-unit>
+<trans-unit id="s1df459f07361e2ad">
+  <source>Anhaltswert: Δt höchstens 1/20 der Periode, auf die es ankommt. Gespeichert werden höchstens 20 000 Zeitpunkte, daraus kommen auch die Extremwerte.</source>
+  <target>Valore indicativo: Δt al massimo 1/20 del periodo che interessa. Si salvano al massimo 20 000 istanti; da questi si ricavano anche i valori estremi.</target>
+</trans-unit>
+<trans-unit id="sd13ec1b5c8dda36b">
+  <source>α und β</source>
+  <target>α e β</target>
+</trans-unit>
+<trans-unit id="s61e71d3fcf2cb501">
+  <source>ξ bei zwei Frequenzen</source>
+  <target>ξ a due frequenze</target>
+</trans-unit>
+<trans-unit id="s9d15d40adc7a7296">
+  <source>Bei der Zeitintegration wirkt diese Dämpfung in den Eigenformen, die im Tab Dynamik gerechnet werden (Anzahl Eigenwerte). Höhere Eigenformen sind ungedämpft.</source>
+  <target>Con l’integrazione nel tempo questo smorzamento agisce nelle forme modali calcolate nella scheda Dinamica (numero di autovalori). Le forme superiori non sono smorzate.</target>
+</trans-unit>
+<trans-unit id="s98b17ef4311bf8f2">
+  <source>Bitte zwei Frequenzen größer als null eingeben, f₂ größer als f₁.</source>
+  <target>Inserisci due frequenze maggiori di zero, con f₂ maggiore di f₁.</target>
+</trans-unit>
+<trans-unit id="se116ff57df7c4a6a">
+  <source>Aus diesen Dämpfungsgraden folgt ein negatives α oder β. Bitte die Werte ξ₁ und ξ₂ näher zusammen wählen.</source>
+  <target>Da questi rapporti di smorzamento risulta un α o β negativo. Scegli ξ₁ e ξ₂ più vicini.</target>
+</trans-unit>
+<trans-unit id="s77bce1588858641d">
+  <source>α des Verfahrens HHT-α muss zwischen −1/3 und 0 liegen.</source>
+  <target>α del metodo HHT-α deve essere compreso tra −1/3 e 0.</target>
+</trans-unit>
+<trans-unit id="se03fd934018c7d3e">
+  <source>Bei Newmark muss β größer als null und γ mindestens 0,5 sein.</source>
+  <target>Con Newmark β deve essere maggiore di zero e γ almeno 0,5.</target>
+</trans-unit>
+<trans-unit id="sce35330c94d48c75">
+  <source>Der Ausgabeschritt darf nicht negativ sein.</source>
+  <target>Il passo di output non può essere negativo.</target>
+</trans-unit>
+<trans-unit id="s770dee2487566d48">
+  <source>Ausgabeschritt</source>
+  <target>Passo di output</target>
+</trans-unit>
+<trans-unit id="se745b219056241b8">
+  <source>aus</source>
+  <target>da</target>
+</trans-unit>
+<trans-unit id="s6109e49c58a56264">
+  <source>Zeitintegration am vollen System</source>
+  <target>Integrazione nel tempo del sistema completo</target>
+</trans-unit>
+<trans-unit id="s98770cf8df31999b">
+  <source>Ausgabe und Extremwerte aus jedem <x id="0" equiv-text="${d.ausgabe_k}"/>. Zeitschritt</source>
+  <target>Output e valori estremi ogni <x id="0" equiv-text="${d.ausgabe_k}"/> passi temporali</target>
+</trans-unit>
+<trans-unit id="s1401519ac3956406">
+  <source>Energiebilanz</source>
+  <target>Bilancio energetico</target>
+</trans-unit>
+<trans-unit id="s020b92de2d1dba1b">
+  <source>größte Differenz <x id="0" equiv-text="${myFormat(en.rest * 100.0, 2, 2)}"/> % der größten Energie</source>
+  <target>differenza massima <x id="0" equiv-text="${myFormat(en.rest * 100.0, 2, 2)}"/> % dell’energia massima</target>
+</trans-unit>
+<trans-unit id="s69d0540b0b78744d">
+  <source>kinetische Energie</source>
+  <target>energia cinetica</target>
+</trans-unit>
+<trans-unit id="s14c941a29a2d0019">
+  <source>elastische Energie des Tragwerks und der Federn</source>
+  <target>energia elastica della struttura e delle molle</target>
+</trans-unit>
+<trans-unit id="sa396ce7e1fd762dc">
+  <source>von der Dämpfung bis zu diesem Zeitpunkt aufgenommene Energie</source>
+  <target>energia assorbita dallo smorzamento fino a questo istante</target>
+</trans-unit>
+<trans-unit id="sdca65a3d77b06fe5">
+  <source>Energie der Anfangsverformung und Arbeit der Lasten bzw. der Bodenbeschleunigung</source>
+  <target>energia della deformazione iniziale e lavoro dei carichi o dell’accelerazione del suolo</target>
+</trans-unit>
+<trans-unit id="s8a1830115a0fb228">
+  <source>Differenz</source>
+  <target>Differenza</target>
+</trans-unit>
+<trans-unit id="s087e070e6be9a6d9">
+  <source>E₀ + W − E_kin − E_el − E_D, bei HHT-α die numerische Dämpfung</source>
+  <target>E₀ + W − E_kin − E_el − E_D; con HHT-α è lo smorzamento numerico</target>
+</trans-unit>
+<trans-unit id="s52e1423b9e8a8c14">
+  <source>Hinweis: die Zeitintegration rechnet vorerst linear, Federn mit ihrer Anfangssteifigkeit. Nichtlineare Federn gehen mit „dynamisch (modal)“.</source>
+  <target>Nota: l’integrazione nel tempo per ora è lineare, le molle usano la rigidezza iniziale. Per le molle non lineari usa «dinamico (modale)».</target>
+</trans-unit>
+<trans-unit id="s37e470f24ecdac5d">
+  <source>Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern oder β ≥ γ/2 wählen.</source>
+  <target>Risposta nel tempo: non calcolata, la soluzione cresce senza limite (instabile). Riduci il passo temporale o scegli β ≥ γ/2.</target>
+</trans-unit>
+<trans-unit id="s0308afc2f3ead944">
+  <source>Hinweis: der Zeitschritt ist größer als T₁/20 = <x id="0" equiv-text="${myFormat(T1 / 20.0, 3, 5)}"/> s, die Periode wird ungenau.</source>
+  <target>Nota: il passo temporale è maggiore di T₁/20 = <x id="0" equiv-text="${myFormat(T1 / 20.0, 3, 5)}"/> s, il periodo diventa impreciso.</target>
+</trans-unit>
+<trans-unit id="sa1faf42d47959717">
+  <source>Hinweis: mit β &lt; γ/2 ist Newmark nur bis Δt = <x id="0" equiv-text="${myFormat(dt_cr, 3, 6)}"/> s stabil, der Zeitschritt ist größer. Die Lösung kann anwachsen.</source>
+  <target>Nota: con β &lt; γ/2 Newmark è stabile solo fino a Δt = <x id="0" equiv-text="${myFormat(dt_cr, 3, 6)}"/> s, il passo temporale è maggiore. La soluzione può crescere.</target>
+</trans-unit>
+<trans-unit id="se0ce9b19413cbab8">
+  <source>Mit β &lt; γ/2 ist Newmark nur bis Δt = <x id="0" equiv-text="${myFormat(dt_cr, 3, 6)}"/> s stabil, der Zeitschritt hält das ein.</source>
+  <target>Con β &lt; γ/2 Newmark è stabile solo fino a Δt = <x id="0" equiv-text="${myFormat(dt_cr, 3, 6)}"/> s, il passo temporale rispetta il limite.</target>
+</trans-unit>
+<trans-unit id="s4f9ca69f9ff38fca">
+  <source>Die Dämpfung wirkt nur in den gerechneten Eigenformen, höhere Eigenformen sind ungedämpft.</source>
+  <target>Lo smorzamento agisce solo nelle forme modali calcolate, le forme superiori non sono smorzate.</target>
+</trans-unit>
+<trans-unit id="sf32d2d3ad39f9e9e">
+  <source>Warnung: in der Energiebilanz fehlen mehr als 5 %. Zeitschritt verkleinern.</source>
+  <target>Avviso: nel bilancio energetico manca più del 5 %. Riduci il passo temporale.</target>
+</trans-unit>
+<trans-unit id="sa28a48d5fb6c186c">
+  <source>Hinweis: in der Energiebilanz fehlt mehr als 1 %. Bei HHT-α ist darin die numerische Dämpfung enthalten, ein kleinerer Zeitschritt verringert sie.</source>
+  <target>Nota: nel bilancio energetico manca più dell’1 %. Con HHT-α questo comprende lo smorzamento numerico; un passo temporale più piccolo lo riduce.</target>
 </trans-unit>
 </body>
 </file>

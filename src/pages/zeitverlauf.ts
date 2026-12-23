@@ -9,10 +9,13 @@
 // Keine Importe aus cad oder rechnen: wird von Dialogen früh geladen.
 
 import { nbau_r } from './kombination_nl';   // importiert selbst nichts aus dem Projekt
+import { zeitintegration } from './rechnen_optionen';   // ebenso
 
 export type Normierung = 'masse' | 'max';
 export type Daempfungsart = 'einheitlich' | 'liste' | 'rayleigh';
 export type Form = 'sprung' | 'rechteck' | 'halbsinus' | 'sinus' | 'tabelle';
+export type Verfahren = 'newmark' | 'hht';                       // Zeitintegration am vollen System
+export type Rayleighart = 'koeffizienten' | 'frequenzen';
 export type Bodenart = 'keine' | 'generator' | 'datei';
 
 export const G_ERDE = 9.81;
@@ -70,6 +73,15 @@ export class TZeitverlauf {
     tabelle_k = 10;                          // Tabelle: jeder k-te Zeitschritt
     ausgang_art: Ausgangsart = 'keiner';     // statischer Ausgangszustand (Th. I. O.), überlagert
     ausgang_nr = 1;                          // Nummer des Lastfalls bzw. der Kombination
+    rayleigh_art: Rayleighart = 'koeffizienten';   // alpha, beta direkt oder aus zwei Frequenzen
+    rayleigh_f = [1.0, 10.0];                // Frequenzen in Hz und Dämpfungsgrade dort in %
+    rayleigh_xi = [5.0, 5.0];
+    // nur Berechnungsart „dynamisch (Zeitintegration)“
+    verfahren: Verfahren = 'hht';
+    hht_alpha = -0.05;                       // -1/3 <= alpha <= 0
+    newmark_beta = 0.25;
+    newmark_gamma = 0.5;
+    dt_ausgabe = 0.0;                        // Ausgabeschritt in s, 0 = jeder Zeitschritt (höchstens 20 000 Punkte)
 }
 
 export let zeitverlauf = new TZeitverlauf();
@@ -82,8 +94,9 @@ export function zeitverlauf_fuer_datei(): any | undefined {
     //--------------------------------------------------------------------------------------------
     const std = new TZeitverlauf();
     const z = zeitverlauf;
-    if (!z.aktiv && z.normierung === std.normierung && z.akzelerogramm.t.length === 0) return undefined;
-    return JSON.parse(JSON.stringify(z));
+    const text = JSON.stringify(z);
+    if (text === JSON.stringify(std)) return undefined;
+    return JSON.parse(text);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -96,10 +109,20 @@ export function zeitverlauf_aus_datei(d: any) {
         if (!d.boden_f) z.boden_f.form = 'sinus';
         z.kraft_f = Object.assign(new TZeitfunktion(), z.kraft_f ?? {});
         z.akzelerogramm = Object.assign(new TAkzelerogramm(), z.akzelerogramm ?? {});
+        if (!Array.isArray(z.rayleigh_f)) z.rayleigh_f = [1.0, 10.0];
+        if (!Array.isArray(z.rayleigh_xi)) z.rayleigh_xi = [5.0, 5.0];
         z.kontrollknoten = String(z.kontrollknoten ?? '');
         z.anfang_knoten = String(z.anfang_knoten ?? '');
     }
     zeitverlauf = z;
+}
+
+//------------------------------------------------------------------------------------------------
+export function zeitverlauf_rechnen(): boolean {
+    //--------------------------------------------------------------------------------------------
+    // Wird bei dynamischer Berechnung ein Zeitverlauf gerechnet? Bei der Zeitintegration immer, modal nur mit dem
+    // Schalter „Zeitverlauf berechnen“
+    return zeitintegration || zeitverlauf.aktiv;
 }
 
 //------------------------------------------------------------------------------------------------
@@ -319,10 +342,27 @@ export function nj_koeffizienten(omega: number, xi: number, dt: number): number[
 
 
 //------------------------------------------------------------------------------------------------
+export function rayleigh_koeffizienten(z: TZeitverlauf): { alpha: number, beta: number } {
+    //--------------------------------------------------------------------------------------------
+    // C = alpha M + beta K: direkt eingegeben oder so, dass bei zwei Frequenzen die Dämpfungsgrade stimmen
+    if (z.rayleigh_art === 'koeffizienten') return { alpha: z.rayleigh_alpha, beta: z.rayleigh_beta };
+    const w1 = 2.0 * Math.PI * z.rayleigh_f[0];
+    const w2 = 2.0 * Math.PI * z.rayleigh_f[1];
+    const xi1 = z.rayleigh_xi[0] / 100.0;
+    const xi2 = z.rayleigh_xi[1] / 100.0;
+    const beta = 2.0 * (xi2 * w2 - xi1 * w1) / (w2 * w2 - w1 * w1);
+    const alpha = 2.0 * xi1 * w1 - beta * w1 * w1;
+    return { alpha: alpha, beta: beta };
+}
+
+//------------------------------------------------------------------------------------------------
 export function daempfung_werte(z: TZeitverlauf, omega: number[]): number[] {
     //--------------------------------------------------------------------------------------------
     // Dämpfungsgrad xi je Eigenform (als Bruch, nicht in %)
-    if (z.daempfung === 'rayleigh') return omega.map((w) => z.rayleigh_alpha / (2.0 * w) + z.rayleigh_beta * w / 2.0);
+    if (z.daempfung === 'rayleigh') {
+        const r = rayleigh_koeffizienten(z);
+        return omega.map((w) => r.alpha / (2.0 * w) + r.beta * w / 2.0);
+    }
     if (z.daempfung === 'liste') {
         const l = zahlenliste(z.xi_liste);
         return omega.map((_, i) => (l.length === 0 ? z.xi : l[Math.min(i, l.length - 1)]) / 100.0);
@@ -389,6 +429,27 @@ export interface TZVErgebnis {
     lager_modal: number[][][];           // [n][Knoten][3] Lagerkräfte für q_n = 1
     federn: TZVFeder[];                  // nichtlineare Federn (FNA), sonst leer
     fna: TZVFNA | null;                  // Angaben zum nichtlinearen Verfahren
+    direkt: TZVDirekt | null;            // Angaben zur Zeitintegration am vollen System
+}
+
+//------------------------------------------------------------------------------------------------
+export interface TEnergie {
+    //--------------------------------------------------------------------------------------------
+    // Energiebilanz zu den gespeicherten Zeitpunkten in kNm: kinetisch + elastisch + Dämpfung + Rest = W + E_0
+    kin: Float64Array;
+    el: Float64Array;
+    daempfung: Float64Array;   // von der Dämpfung aufgenommen
+    W: Float64Array;           // Arbeit der äußeren Kräfte (bei Bodenbeschleunigung der Kräfte -M r a_g)
+    E0: number;                // Energie der Anfangsverformung
+    rest: number;              // größte Restdifferenz über alle Rechenschritte, Anteil an der größten Energie
+}
+
+export interface TZVDirekt {
+    verfahren: string;                   // mit Parametern
+    dt: number;                          // Rechenschritt in s
+    ausgabe_k: number;                   // gespeichert ist jeder k-te Rechenschritt
+    energie: TEnergie;
+    hinweise: string[];
 }
 
 export interface TZVFeder {

@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Dynamik mit numerischer Zeitintegration und Stoß"
-subtitle: "Stand 23. Dezember 2026 (V3.9.23) – Entwurf, noch kein Code"
+subtitle: "Stand 23. Dezember 2026 (V3.10.0) – Stufe 1 umgesetzt"
 lang: de
 ---
 
@@ -19,7 +19,7 @@ Stoß durch einen Körper (fallende Kugel, Anprall eines Pkw oder Lkw).
 - **Ein Stoßkörper, ein Knoten, eine feste Richtung.** Für einen Treffer im Feld legt man dort einen Knoten an.
 - Entwicklung im Branch `federgelenke`, main bleibt unberührt.
 
-**Vorschläge, noch zu bestätigen:** siehe letzter Abschnitt.
+**Vom Nutzer bestätigt:** die vier Punkte im letzten Abschnitt.
 
 # Ausgangslage
 
@@ -222,8 +222,12 @@ eingegebenen Δt. Bei der Proberechnung lag die Kontaktkraft mit 27 Schritten je
 
 **Kontrollen von Hand** (Ausgabe neben dem Rechenergebnis):
 
-- Starres Hindernis, linear: $F_{max} = v_0\sqrt{k\,m_s}$, die Formel für den harten Stoß in EN 1991-1-7, Anhang C (vor der
-  Umsetzung am Normtext prüfen, er liegt nicht in `vorlagen/`).
+- Starres Hindernis, linear: $F_{max} = v_0\sqrt{k\,m_s}$, Gl. (C.1) für den harten Stoß in DIN EN 1991-1-7:2010-12, Anhang C
+  (am Normtext geprüft, liegt mit NA:2010-12 in `vorlagen/`). Mit $k = 300$ kN/m aus Tabelle C.1 gibt sie die Werte $F_0$ in
+  Tabelle C.2 gerundet wieder, zum Beispiel 30 t mit 90 km/h: 2372 kN (Tabelle 2400), 1,5 t mit 20 km/h: 118 kN (Tabelle 120).
+  Ausnahme ist die Einfahrt mit 30 t und 15 km/h: 395 kN gegen 500 kN in der Tabelle.
+- Anhang C ist informativ und nach NA in Deutschland nicht verbindlich, die Stoßdynamik nach C.2 „in der Regel nur für eine
+  Vorbemessung geeignet“. Das kommt als Hinweis in Dialog und Doku.
 - Fall aus der Höhe $h$ auf ein leichtes, elastisches Tragwerk: $\delta = \delta_{st}\,\big(1 + \sqrt{1 + 2h/\delta_{st}}\,\big)$, wobei
   $\delta_{st}$ die Nachgiebigkeit von Tragwerk und Kontaktfeder enthält. Bei schwerem Tragwerk ist die Formel zu ungünstig.
 
@@ -345,6 +349,14 @@ einer Proberechnung für diesen Entwurf und werden dabei noch einmal bestätigt.
 
 Neue Berechnungsart, Tab Dynamik, Dateiversion 13, volles System, Zerlegung, Ausgabeschritt, Dämpfung, Energiebilanz.
 
+**Umgesetzt in V3.10.0** (`zv_direkt.ts`, Handbuch Kapitel 22). Erkenntnisse und Abweichungen:
+
+- t66e und t66h vergleichen mit einer Python-Rechnung im Raster 0,001 s statt mit den Werten von t28: Dort fehlt der Größtwert
+  zwischen den Rasterpunkten, und die Sinuslast ist nur alle 0,01 s abgetastet (0,13 % kleinere Amplitude).
+- t66f braucht ein Modell mit genau einem Freiheitsgrad, sonst bestimmen Verdrehung und Längsschwingung die Grenze.
+- Zusätzlich: t66h (Dämpfung je Eigenform) und t66i (Balken mit Stabmasse und Gelenk gegen den modalen Zwilling).
+- Nichtlineare Federn rechnen mit der Anfangssteifigkeit, K − K_G wirkt nicht; beides steht als Hinweis in App und Doku.
+
 | Test | Inhalt | Soll |
 |---|---|---|
 | t66a | Ausschwingen aus 10 mm, ξ = 0, Newmark, Δt = 0,01 s | u(1,0) = −7,412 mm (exakt −7,597) |
@@ -416,10 +428,10 @@ nicht mehr linear in $\mathbf u$ und müssen je Zeitpunkt gespeichert werden.
 
 # Dokumentation
 
-Theorie-Handbuch: neues Kapitel „Dynamik: Zeitintegration und Stoß“ ab Stufe 1. Kurzdoku deutsch, englisch und französisch je Stufe.
+Theorie-Handbuch: Kapitel 22 „Dynamik: Zeitintegration“ ab Stufe 1, ab Stufe 3 mit Stoß. Kurzdoku deutsch, englisch und französisch je Stufe.
 Nach Stufe 3 ein Tutorial „Stoß“ mit Kugel auf Balken und Anprall an eine Stütze.
 
-# Noch zu bestätigen
+# Vom Nutzer bestätigt (23. Dezember 2026)
 
 1. **Vorgaben:** neue Rechnungen starten mit HHT-α und α = −0,05. Linear ist der Unterschied zu Newmark klein, beim Stoß beruhigt
    es die hohen Frequenzen.

@@ -15,10 +15,13 @@ import {
    type Daempfungsart,
    type Form,
    type Normierung,
+   type Rayleighart,
+   type Verfahren,
    type TAccDatei,
    type TDateiInhalt,
    G_ERDE,
    datei_lesen,
+   rayleigh_koeffizienten,
    tabelle_fehler,
    zahl,
    zahlenliste,
@@ -26,6 +29,7 @@ import {
    zeitverlauf_aus_datei,
 } from '../pages/zeitverlauf';
 import { bau_modus } from '../pages/kombination_nl';
+import { zeitintegration } from '../pages/rechnen_optionen';
 import { berechnungErforderlich } from '../pages/globals';
 import { alertdialog } from '../pages/confirm_dialog';
 import { myFormat } from '../pages/utility';
@@ -37,6 +41,8 @@ export class drZeitverlauf extends LitElement {
    @state() private version = 0;
    @state() private boden: Bodenart = 'keine';
    @state() private daempfung: Daempfungsart = 'einheitlich';
+   @state() private rayleigh_art: Rayleighart = 'koeffizienten';
+   @state() private verfahren: Verfahren = 'hht';
    @state() private boden_form: Form = 'sinus';
    @state() private kraft_form: Form = 'sprung';
    @state() private datei: TDateiInhalt | null = null;      // neu eingelesene Datei, Zuordnung beim ok
@@ -124,33 +130,52 @@ export class drZeitverlauf extends LitElement {
       void this.version;
       const z = zeitverlauf;
       return html`
-         <p>
+         <p ?hidden=${zeitintegration}>
             ${msg('Normierung der Eigenformen:')}
             <select id="id_normierung" @change=${this._normierung_geaendert}>
                <option value="masse" ?selected=${z.normierung === 'masse'}>${msg('generalisierte Masse m = 1')}</option>
                <option value="max" ?selected=${z.normierung === 'max'}>${msg('größte Verschiebung = 1')}</option>
             </select>
          </p>
-         <p><b>${msg('Zeitverlauf (linear, modale Superposition)')}</b></p>
+         <p><b>${zeitintegration ? msg('Zeitverlauf (Zeitintegration am vollen System)') : msg('Zeitverlauf (linear, modale Superposition)')}</b></p>
          <p>
-            <label><input type="checkbox" style="width:auto" .checked=${z.aktiv} @change=${this._aktiv_geaendert} />
+            <label ?hidden=${zeitintegration}><input type="checkbox" style="width:auto" .checked=${z.aktiv} @change=${this._aktiv_geaendert} />
                ${msg('Zeitverlauf berechnen')}</label>
-            <sl-button style="margin-left:1rem" @click=${this._oeffnen}>${msg('Zeitverlauf bearbeiten')}</sl-button>
+            <sl-button style=${zeitintegration ? '' : 'margin-left:1rem'} @click=${this._oeffnen}>${msg('Zeitverlauf bearbeiten')}</sl-button>
          </p>
          <p class="info">
-            Δt = ${z.dt} s, ${msg('Dauer')} ${z.dauer} s, ${this._daempfung_text(z)}; ${this._anregung_text(z)}
+            ${zeitintegration ? this._verfahren_text(z) + ', ' : ''}Δt = ${z.dt} s, ${msg('Dauer')} ${z.dauer} s, ${this._daempfung_text(z)}; ${this._anregung_text(z)}
          </p>
 
          <dialog id="dialog_zeitverlauf">
             <h2>${msg('Zeitverlauf')}</h2>
-            <p class="hinweis">${msg('Die Bewegungsgleichung wird mit den Eigenformen entkoppelt, jede Eigenform wird als Einmassenschwinger exakt gelöst (Nigam-Jennings, Anregung zwischen den Zeitschritten linear) und die Antworten werden überlagert. Gerechnet wird linear: Federgelenke und Knotenfedern mit ihrer Anfangssteifigkeit. Mehrere Anregungen wirken gleichzeitig.')}</p>
+            <p class="hinweis" ?hidden=${!zeitintegration}>${msg('Die Bewegungsgleichung wird am vollen System Schritt für Schritt integriert, ohne Eigenformen. Gerechnet wird vorerst linear: Federgelenke und Knotenfedern mit ihrer Anfangssteifigkeit. Mehrere Anregungen wirken gleichzeitig. Mit der Berechnungsart „dynamisch (modal)“ kannst du dieselbe Eingabe zum Vergleich rechnen.')}</p>
+            <p class="hinweis" ?hidden=${zeitintegration}>${msg('Die Bewegungsgleichung wird mit den Eigenformen entkoppelt, jede Eigenform wird als Einmassenschwinger exakt gelöst (Nigam-Jennings, Anregung zwischen den Zeitschritten linear) und die Antworten werden überlagert. Gerechnet wird linear: Federgelenke und Knotenfedern mit ihrer Anfangssteifigkeit. Mehrere Anregungen wirken gleichzeitig.')}</p>
+
+            <div ?hidden=${!zeitintegration}>
+               <h3>${msg('Verfahren')}</h3>
+               <table>
+                  <tr><td>${msg('Verfahren')}</td><td>
+                     <select id="id_verfahren" @change=${() => { this.verfahren = this._sel('id_verfahren') as Verfahren; }}>
+                        <option value="hht">HHT-α</option>
+                        <option value="newmark">Newmark</option>
+                     </select></td></tr>
+                  <tr ?hidden=${this.verfahren !== 'hht'}><td>α (−1/3 … 0)</td><td><input type="text" id="id_hht_alpha" /></td></tr>
+                  <tr ?hidden=${this.verfahren !== 'newmark'}><td>β</td><td><input type="text" id="id_newmark_beta" /></td></tr>
+                  <tr ?hidden=${this.verfahren !== 'newmark'}><td>γ</td><td><input type="text" id="id_newmark_gamma" /></td></tr>
+               </table>
+               <p class="hinweis" ?hidden=${this.verfahren !== 'hht'}>${msg('Hilber, Hughes und Taylor: wie Newmark, dämpft aber hohe Frequenzen, die der Zeitschritt nicht mehr auflöst. Je kleiner α, desto stärker; α = 0 ist Newmark mit β = 1/4 und γ = 1/2.')}</p>
+               <p class="hinweis" ?hidden=${this.verfahren !== 'newmark'}>${msg('β = 1/4 und γ = 1/2 (konstante mittlere Beschleunigung) ist für jeden Zeitschritt stabil und dämpft nicht. β = 1/6 (lineare Beschleunigung) ist etwas genauer, aber nur bei kleinem Zeitschritt stabil.')}</p>
+            </div>
 
             <h3>${msg('Zeit')}</h3>
             <table>
                <tr><td>${msg('Zeitschritt Δt [s]')}</td><td><input type="text" id="id_dt" /></td></tr>
                <tr><td>${msg('Dauer [s]')}</td><td><input type="text" id="id_dauer" /></td></tr>
+               <tr ?hidden=${!zeitintegration}><td>${msg('Ausgabeschritt [s] (0 = jeder Zeitschritt)')}</td><td><input type="text" id="id_dt_ausgabe" /></td></tr>
                <tr><td>${msg('Tabelle: jeder k-te Zeitschritt')}</td><td><input type="number" step="1" min="1" id="id_tabelle_k" /></td></tr>
             </table>
+            <p class="hinweis" ?hidden=${!zeitintegration}>${msg('Anhaltswert: Δt höchstens 1/20 der Periode, auf die es ankommt. Gespeichert werden höchstens 20 000 Zeitpunkte, daraus kommen auch die Extremwerte.')}</p>
 
             <h3>${msg('Dämpfung')}</h3>
             <table>
@@ -162,11 +187,21 @@ export class drZeitverlauf extends LitElement {
                   </select></td></tr>
                <tr ?hidden=${this.daempfung !== 'einheitlich'}><td>ξ [%]</td><td><input type="text" id="id_xi" /></td></tr>
                <tr ?hidden=${this.daempfung !== 'liste'}><td>ξ<sub>1</sub>; ξ<sub>2</sub>; … [%]</td><td><input type="text" id="id_xi_liste" style="width:12rem" placeholder="5; 5; 3" /></td></tr>
-               <tr ?hidden=${this.daempfung !== 'rayleigh'}><td>α [1/s]</td><td><input type="text" id="id_alpha" /></td></tr>
-               <tr ?hidden=${this.daempfung !== 'rayleigh'}><td>β [s]</td><td><input type="text" id="id_beta" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh'}><td>${msg('Eingabe')}</td><td>
+                  <select id="id_rayleigh_art" @change=${() => { this.rayleigh_art = this._sel('id_rayleigh_art') as Rayleighart; }}>
+                     <option value="koeffizienten">${msg('α und β')}</option>
+                     <option value="frequenzen">${msg('ξ bei zwei Frequenzen')}</option>
+                  </select></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'koeffizienten'}><td>α [1/s]</td><td><input type="text" id="id_alpha" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'koeffizienten'}><td>β [s]</td><td><input type="text" id="id_beta" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'frequenzen'}><td>f<sub>1</sub> [Hz], ξ<sub>1</sub> [%]</td><td>
+                  <input type="text" id="id_ray_f1" /> <input type="text" id="id_ray_xi1" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'frequenzen'}><td>f<sub>2</sub> [Hz], ξ<sub>2</sub> [%]</td><td>
+                  <input type="text" id="id_ray_f2" /> <input type="text" id="id_ray_xi2" /></td></tr>
             </table>
             <p class="hinweis" ?hidden=${this.daempfung !== 'liste'}>${msg('Fehlende Werte: der letzte Wert gilt für alle weiteren Eigenformen.')}</p>
             <p class="hinweis" ?hidden=${this.daempfung !== 'rayleigh'}>${msg('Je Eigenform ξ = α/(2ω) + βω/2.')}</p>
+            <p class="hinweis" ?hidden=${!zeitintegration || this.daempfung === 'rayleigh'}>${msg('Bei der Zeitintegration wirkt diese Dämpfung in den Eigenformen, die im Tab Dynamik gerechnet werden (Anzahl Eigenwerte). Höhere Eigenformen sind ungedämpft.')}</p>
 
             <h3>${msg('Bodenbeschleunigung')}</h3>
             <table>
@@ -330,8 +365,17 @@ export class drZeitverlauf extends LitElement {
          <p class="hinweis">${msg('Die Faktoren gelten je Spalte der Datei für Beschleunigung und Verschiebung, der Skalierungsfaktor darunter zusätzlich für alles. Sind die Spalten der Datei gleich (nur eine Komponente gespeichert), nur eine Richtung zuordnen. Δt und Dauer wurden aus der Datei übernommen.')}</p>`;
    }
 
+   private _verfahren_text(z: TZeitverlauf): string {
+      if (z.verfahren === 'newmark') return 'Newmark β = ' + myFormat(z.newmark_beta, 0, 4) + ', γ = ' + myFormat(z.newmark_gamma, 0, 4);
+      return 'HHT-α, α = ' + myFormat(z.hht_alpha, 0, 4);
+   }
+
    private _daempfung_text(z: TZeitverlauf): string {
-      if (z.daempfung === 'rayleigh') return 'Rayleigh α = ' + z.rayleigh_alpha + ', β = ' + z.rayleigh_beta;
+      if (z.daempfung === 'rayleigh') {
+         if (z.rayleigh_art === 'koeffizienten') return 'Rayleigh α = ' + z.rayleigh_alpha + ', β = ' + z.rayleigh_beta;
+         return 'Rayleigh ξ = ' + myFormat(z.rayleigh_xi[0], 0, 3) + ' % (' + myFormat(z.rayleigh_f[0], 0, 4) + ' Hz), '
+            + myFormat(z.rayleigh_xi[1], 0, 3) + ' % (' + myFormat(z.rayleigh_f[1], 0, 4) + ' Hz)';
+      }
       if (z.daempfung === 'liste') return 'ξ = ' + zahlenliste(z.xi_liste).join('; ') + ' %';
       return 'ξ = ' + z.xi + ' %';
    }
@@ -395,6 +439,8 @@ export class drZeitverlauf extends LitElement {
       const z = zeitverlauf;
       this.boden = z.boden;
       this.daempfung = z.daempfung;
+      this.rayleigh_art = z.rayleigh_art;
+      this.verfahren = z.verfahren;
       this.boden_form = z.boden_f.form;
       this.kraft_form = z.kraft_f.form;
       this.datei = null;
@@ -408,6 +454,16 @@ export class drZeitverlauf extends LitElement {
       this._setzen('id_xi_liste', z.xi_liste);
       this._setzen('id_alpha', z.rayleigh_alpha);
       this._setzen('id_beta', z.rayleigh_beta);
+      this._setzen('id_rayleigh_art', z.rayleigh_art);
+      this._setzen('id_ray_f1', z.rayleigh_f[0]);
+      this._setzen('id_ray_f2', z.rayleigh_f[1]);
+      this._setzen('id_ray_xi1', z.rayleigh_xi[0]);
+      this._setzen('id_ray_xi2', z.rayleigh_xi[1]);
+      this._setzen('id_verfahren', z.verfahren);
+      this._setzen('id_hht_alpha', z.hht_alpha);
+      this._setzen('id_newmark_beta', z.newmark_beta);
+      this._setzen('id_newmark_gamma', z.newmark_gamma);
+      this._setzen('id_dt_ausgabe', z.dt_ausgabe);
       this._setzen('id_boden', z.boden);
       this._setzen('id_boden_richtung', z.boden_richtung);
       this._funktion_setzen('boden', z.boden_f);
@@ -527,6 +583,14 @@ export class drZeitverlauf extends LitElement {
       z.xi_liste = this._el<HTMLInputElement>('id_xi_liste').value.trim();
       z.rayleigh_alpha = wert('id_alpha');
       z.rayleigh_beta = wert('id_beta');
+      z.rayleigh_art = this._sel('id_rayleigh_art') as Rayleighart;
+      z.rayleigh_f = [wert('id_ray_f1'), wert('id_ray_f2')];
+      z.rayleigh_xi = [wert('id_ray_xi1'), wert('id_ray_xi2')];
+      z.verfahren = this._sel('id_verfahren') as Verfahren;
+      z.hht_alpha = wert('id_hht_alpha');
+      z.newmark_beta = wert('id_newmark_beta');
+      z.newmark_gamma = wert('id_newmark_gamma');
+      z.dt_ausgabe = wert('id_dt_ausgabe') || 0.0;
       z.boden = this._sel('id_boden') as Bodenart;
       z.boden_richtung = Number(this._sel('id_boden_richtung'));
       z.boden_f = this._funktion_lesen('boden');
@@ -553,7 +617,21 @@ export class drZeitverlauf extends LitElement {
          const l = zahlenliste(z.xi_liste);
          if (l.length === 0 || l.some((x) => !(x >= 0 && x < 100))) return fehler(msg('Bitte die Dämpfungsgrade als Zahlen zwischen 0 und 100 eingeben, durch ; getrennt.'));
       }
-      if (z.daempfung === 'rayleigh' && !(z.rayleigh_alpha >= 0 && z.rayleigh_beta >= 0)) return fehler(msg('α und β dürfen nicht negativ sein.'));
+      if (z.daempfung === 'rayleigh') {
+         if (z.rayleigh_art === 'frequenzen') {
+            const [f1, f2] = z.rayleigh_f, [xi1, xi2] = z.rayleigh_xi;
+            if (!(f1 > 0 && f2 > f1)) return fehler(msg('Bitte zwei Frequenzen größer als null eingeben, f₂ größer als f₁.'));
+            if (!(xi1 >= 0 && xi1 < 100 && xi2 >= 0 && xi2 < 100)) return fehler(msg('ξ muss zwischen 0 und 100 % liegen.'));
+         }
+         const r = rayleigh_koeffizienten(z);
+         if (!(r.alpha >= 0 && r.beta >= 0)) {
+            if (z.rayleigh_art === 'frequenzen') return fehler(msg('Aus diesen Dämpfungsgraden folgt ein negatives α oder β. Bitte die Werte ξ₁ und ξ₂ näher zusammen wählen.'));
+            return fehler(msg('α und β dürfen nicht negativ sein.'));
+         }
+      }
+      if (z.verfahren === 'hht' && !(z.hht_alpha >= -1 / 3 && z.hht_alpha <= 0)) return fehler(msg('α des Verfahrens HHT-α muss zwischen −1/3 und 0 liegen.'));
+      if (z.verfahren === 'newmark' && !(z.newmark_beta > 0 && z.newmark_gamma >= 0.5)) return fehler(msg('Bei Newmark muss β größer als null und γ mindestens 0,5 sein.'));
+      if (!(z.dt_ausgabe >= 0)) return fehler(msg('Der Ausgabeschritt darf nicht negativ sein.'));
       if (z.boden === 'generator') {
          const t = this._funktion_fehler(z.boden_f);
          if (t) return fehler(t);

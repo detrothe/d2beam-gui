@@ -2416,4 +2416,64 @@ t65("t65h_grenzen_schicht", 1500.0, art="schicht")
 # langer Name des Bewehrungssatzes: Textspalte der Tabelle Schichtspannungen im PDF
 t65("t65i_pdf_langer_name", 1440.0, satzname="Litze 0,6 Zoll St 1660/1860")
 
+# T66: Zeitintegration am vollen System (Stufe 1: Newmark und HHT-α, linear), Berechnungsart „dynamisch
+#      (Zeitintegration)“ = stadyn 3. Sollwerte aus nachrechnung/t66_nachrechnung.py bzw. t28_nachrechnung.py
+def zi(m, **kw):
+    """Zeitverlauf m mit Zeitintegration; aktiv = False, weil der Schalter hier nicht zählt"""
+    m.d["version"] = 13; m.d["stadyn"] = "3"
+    z = zv(aktiv=False, verfahren="newmark", hht_alpha=-0.05, newmark_beta=0.25, newmark_gamma=0.5, dt_ausgabe=0,
+           rayleigh_art="koeffizienten", rayleigh_f=[1.0, 10.0], rayleigh_xi=[5.0, 5.0])
+    z.update(kw); m.d["zeitverlauf"] = z
+_SPITZE = dict(kontrollknoten="2", kontroll_richtung=1)
+_U0 = dict(anfang_lf=0, anfang_knoten="2", anfang_richtung=1, anfang_wert=10.0)
+# t66a/b: Ausschwingen aus 10 mm ohne Dämpfung, Newmark bzw. HHT-α mit α = -0,1; a zusätzlich PDF und Umschalten
+#         der Berechnungsart (runner.mjs: apptest.zv_umschalten)
+m = sdof("t66a", last=False); zi(m, **_SPITZE, **_U0, xi=0.0, dt=0.01, dauer=1.0, tabelle_k=10)
+m.d["apptest"] = {"pdf": True, "zv_umschalten": True, "zv_zeiten": [0.5]}; m.save("t66a_zi_newmark_ausschwingen.d2beam")
+m = sdof("t66b", last=False); zi(m, **_SPITZE, **_U0, xi=0.0, dt=0.01, dauer=1.0, tabelle_k=10, verfahren="hht", hht_alpha=-0.1)
+m.save("t66b_zi_hht_ausschwingen.d2beam")
+# t66c: Sprunglast 10 kN ohne Dämpfung, Ausgabe nur in jedem 5. Zeitschritt
+m = sdof("t66c"); zi(m, **_SPITZE, kraft_lf=1, xi=0.0, dt=0.01, dauer=1.0, tabelle_k=2, dt_ausgabe=0.05)
+m.save("t66c_zi_newmark_sprung.d2beam")
+# t66d: wie t28d (Aufzeichnung, Rayleigh), Δt = 0,001 s, Rayleigh über zwei Frequenzen mit denselben α, β
+def _xi_ray(f): w = 2 * math.pi * f; return 100 * (0.3 / (2 * w) + 0.002 * w / 2)
+m = stuetze("t66d"); zi(m, boden="datei", akzelerogramm=akz_t28d(), faktor=1.5, daempfung="rayleigh",
+    rayleigh_art="frequenzen", rayleigh_f=[1.0, 8.0], rayleigh_xi=[_xi_ray(1.0), _xi_ray(8.0)], dt=0.001, dauer=4.0,
+    tabelle_k=200, kontrollknoten="3", kontroll_richtung=0)
+m.save("t66d_zi_stuetze_aufzeichnung.d2beam")
+# t66e: wie t28f (statischer Ausgangszustand Kombination 1), Δt = 0,001 s
+m = M("t66e", nlf=2, kombis=[["K1", "1", "0.5"]]); m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); c = m.knoten(0, -3); b = m.knoten(0, -6); s1 = m.stab(a, c); s2 = m.stab(c, b); m.lager(a, (1, 1, 1))
+knotenmasse(m, c, 20.0, 1.0e-6); knotenmasse(m, b, 10.0, 1.0e-6)
+m.streckenlast(s1, 1, 3, 2.0, 2.0); m.streckenlast(s2, 1, 3, 2.0, 2.0); m.knotenlast(b, 1, 0.0, 100.0); m.knotenlast(b, 2, 10.0, 0.0)
+zi(m, boden="datei", akzelerogramm=akz_t28d(), faktor=1.5, daempfung="rayleigh", rayleigh_alpha=0.3,
+   rayleigh_beta=0.002, dt=0.001, dauer=4.0, tabelle_k=200, kontrollknoten="3", kontroll_richtung=0,
+   ausgang_art="kombination", ausgang_nr=1)
+m.d["apptest"] = {"zv_zeiten": [1.54]}
+m.save("t66e_zi_ausgangszustand.d2beam")
+# t66f/f2: Stab mit einem einzigen Freiheitsgrad (Kopf nur in z verschieblich, k = 12EI/L³ = 9000 kN/m, m = 40 t,
+#          ω = 15 rad/s), β = 1/6: Δt = 0,22 s bleibt beschränkt, 0,24 s wächst an (Grenze 0,2309 s)
+for _n, _dt in (("t66f_zi_beta_sechstel_stabil", 0.22), ("t66f2_zi_beta_sechstel_instabil", 0.24)):
+    m = M(_n, nlf=1); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); m.lager(b, (1, 0, 1)); knotenmasse(m, b, 40.0, 0.0)
+    zi(m, **_SPITZE, **_U0, xi=0.0, dt=_dt, dauer=50 * _dt, tabelle_k=10, newmark_beta=1.0 / 6.0); m.save(_n + ".d2beam")
+# t66h: wie t28e (Kraftanregung, Dämpfung je Eigenform 2 % und 4 %), Δt = 0,001 s
+m = stuetze("t66h"); zi(m, kraft_lf=1, daempfung="liste", xi_liste="2; 4",
+    kraft_f={"form": "sinus", "amplitude": 1.0, "td": 0.5, "perioden": 3, "tabelle": ""}, dt=0.001, dauer=3.0,
+    tabelle_k=200, kontrollknoten="3", kontroll_richtung=0)
+m.save("t66h_zi_daempfung_je_eigenform.d2beam")
+# t66i: Einfeldträger mit Stabmasse (10 Elemente), Momentengelenk in x = 4 m; Halbsinuslast. Vergleich mit
+#       dem modalen Zeitverlauf (Zwilling t66i_ref, 20 Eigenformen)
+for _n in ("t66i_zi_stabmasse", "t66i_ref_zv_stabmasse"):
+    m = M(_n, nlf=1); m.d["dyn_neigv"] = 20; m.d["eig_solver"] = "0"
+    m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]
+    a = m.knoten(0, 0); g = m.knoten(4, 0); b = m.knoten(8, 0)
+    s1 = m.stab(a, g, nTeil=5); s2 = m.stab(g, b, nTeil=5, gelenk=(0, 0, 1, 0, 0, 0)); m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 1))
+    m.streckenlast(s1, 1, 0, 10.0, 10.0); m.streckenlast(s2, 1, 0, 5.0, 5.0)
+    _kw = dict(kraft_lf=1, kraft_f={"form": "halbsinus", "amplitude": 1.0, "td": 0.1, "perioden": 1, "tabelle": ""},
+               daempfung="rayleigh", rayleigh_alpha=0.5, rayleigh_beta=0.00005, dt=0.0001, dauer=0.5, tabelle_k=500, kontrollknoten="2", kontroll_richtung=1)
+    if _n.startswith("t66i_zi"): zi(m, **_kw)
+    else: m.d["stadyn"] = "1"; m.d["zeitverlauf"] = zv(**_kw)
+    m.save(_n + ".d2beam")
+
 print("Modelle geschrieben")

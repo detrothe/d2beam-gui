@@ -15,7 +15,7 @@
 // Keine Importe aus rechnen oder cad.
 
 import type { Federgesetz } from './federkennlinien';
-import { nj_koeffizienten } from './zeitverlauf';
+import { nj_koeffizienten, type TEnergie } from './zeitverlauf';
 import { gauss } from './gauss';
 
 //------------------------------------------------------------------------------------------------
@@ -51,10 +51,11 @@ export interface TDynSystem {
     u0: number[] | null;                                    // Anfangsverformung (Ausschwingen), relativ
     u_stat: number[] | null;                                // statischer Ausgangszustand (Federn starten dort)
     federn: TNLFeder[];                                     // nichtlineare Federn (leer = linear)
+    C?: number[][];                                         // Dämpfungsmatrix, nur Zeitintegration am vollen System
 }
 
 //------------------------------------------------------------------------------------------------
-interface TDynLoesung {
+export interface TDynLoesung {
     //--------------------------------------------------------------------------------------------
     formen: number[][];        // Verschiebungsform je Ansatzvektor (Länge neq)
     q: Float64Array[];         // Koordinate je Ansatzvektor über t
@@ -71,6 +72,7 @@ interface TDynLoesung {
     teilschritte: number;      // Anzahl der Zeitschritte, die geteilt werden mussten
     ereignisse: { t: number, feder: number, zustand: string }[];
     hinweise: string[];
+    energie?: TEnergie;        // nur Zeitintegration am vollen System
 }
 
 //------------------------------------------------------------------------------------------------

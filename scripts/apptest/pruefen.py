@@ -3190,6 +3190,58 @@ for _m, _satz in (('t65a_grenzen_eingehalten', 'Litze'), ('t65h_grenzen_schicht'
                                                and not any(re.search(r'Spannglied SG1 \(' + re.escape(s) + r', 10,00 cm²\)\s*$', r) for r in pdf_teil(z)))))
 
 
+# T66: Zeitintegration am vollen System (Newmark, HHT-α), Sollwerte aus nachrechnung/t66_nachrechnung.py, d an den
+#      Rasterpunkten aus t28_nachrechnung.py
+_A66, _B66, _C66 = 't66a_zi_newmark_ausschwingen', 't66b_zi_hht_ausschwingen', 't66c_zi_newmark_sprung'
+_D66, _E66, _H66 = 't66d_zi_stuetze_aufzeichnung', 't66e_zi_ausgangszustand', 't66h_zi_daempfung_je_eigenform'
+for _m, _sp, _t, _soll, _tol in ((_A66, 'w Knoten 2', 1.0, -7.4116, 0.0015), (_B66, 'w Knoten 2', 1.0, -7.3604, 0.0015),
+                                 (_C66, 'w Knoten 2', 1.0, 7.7385, 0.0015),
+                                 (_D66, 'u Knoten 3', 0.8, 156.3920, 0.05), (_D66, 'u Knoten 3', 2.0, -407.5261, 0.05), (_D66, 'u Knoten 3', 4.0, 166.8304, 0.05),
+                                 (_H66, 'u Knoten 3', 0.6, -9.8259, 0.002), (_H66, 'u Knoten 3', 2.0, 7.1961, 0.002), (_H66, 'u Knoten 3', 3.0, 3.8707, 0.002)):
+    PRUEFUNGEN.append((_m, f'{_sp} bei t = {_t} s [mm]', _soll, _tol, lambda z, t=_t, sp=_sp: zv_wert(z, t, sp)))
+for _m, _soll, _tol in ((_A66, 0.0, 0.006), (_B66, 0.179, 0.002), (_C66, 0.0, 0.006), (_D66, 0.0, 0.006), (_H66, 0.0, 0.006)):
+    PRUEFUNGEN.append((_m, 'Energiebilanz, größte Differenz [%]', _soll, _tol, lambda z: zv_text(z, r'größte Differenz ([-0-9.,]+) %')))
+PRUEFUNGEN.append((_C66, 'Ausgabe in jedem 5. Zeitschritt: Anzahl Zeilen der Tabelle', 11.0, 0.0,
+                   lambda z: float(len(tabelle_mit_kopf(z, 'Zeitverlauf am Kontrollknoten')[1]))))
+PRUEFUNGEN.append((_C66, 'Text: Rechenschritte', 100.0, 0.0, lambda z: zv_text(z, r'Dauer 1 s, (\d+) Zeitschritte')))
+for _titel, _schl, _sp, _soll, _tol, _text in (
+        ('Extremwerte der Knotenverschiebungen', ('3', 'u [mm]'), 'stat.', 14.25, 0.0015, 'statisch u Kopf [mm]'),
+        ('Extremwerte der Knotenverschiebungen', ('3', 'u [mm]'), 'max', 407.1900, 0.02, 'max u Kopf [mm]'),
+        ('Extremwerte der Lagerreaktionen', ('1', 'My [kNm]'), 'min', -1772.0951, 0.1, 'min Fußmoment [kNm]'),
+        ('Extremwerte der Stabendgrößen', ('1', 'Na [kN]'), 'max', -100.0, 0.006, 'Na = -Pz [kN]'),
+        ('Hüllkurve M', ('1', 1.5), 'max M [kNm]', 1194.8322, 0.1, 'Hülle M Stab 1, x = 1,5 m: max [kNm]'),
+        ('Hüllkurve M', ('2', 1.5), 'min M [kNm]', -349.8632, 0.05, 'Hülle M Stab 2, x = 1,5 m: min [kNm]'),
+        ('Hüllkurve V', ('1', 1.5), 'max V [kN]', 362.2288, 0.05, 'Hülle V Stab 1, x = 1,5 m: max [kN]')):
+    PRUEFUNGEN.append((_E66, _text, _soll, _tol, lambda z, ti=_titel, sc=_schl, sp=_sp: zv_spalte(z, ti, sc, sp)))
+PRUEFUNGEN.append((_E66, 'Zustand t = 1.54 s (Grafik): u Kopf [m]', 0.3598246, 5e-5, lambda z: zv_zustand(z, 1.54, 'ZVK', 3, 0)))
+PRUEFUNGEN.append((_E66, 'Zustand t = 1.54 s (Grafik): Fußmoment [kNm]', -1615.8870, 0.3, lambda z: zv_zustand(z, 1.54, 'ZVL', 1, 2)))
+PRUEFUNGEN.append(('t66f_zi_beta_sechstel_stabil', 'max |w| bleibt bei der Anfangsverformung [mm]', 10.0, 0.01,
+                   lambda z: max(zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm'), -zv_text(z, r'min w Knoten 2 = ([-0-9.,]+) mm'))))
+PRUEFUNGEN.append(('t66f_zi_beta_sechstel_stabil', 'Text: Stabilitätsgrenze Δt [s]', 0.230940, 1e-6, lambda z: zv_text(z, r'nur bis Δt = ([0-9.,]+) s stabil, der Zeitschritt hält')))
+PRUEFUNGEN.append(('t66f2_zi_beta_sechstel_instabil', 'Text: Zeitschritt größer als die Stabilitätsgrenze [s]', 0.230940, 1e-6, lambda z: zv_text(z, r'nur bis Δt = ([0-9.,]+) s stabil, der Zeitschritt ist')))
+PRUEFUNGEN.append(('t66f2_zi_beta_sechstel_instabil', 'Lösung wächst an: |w| in 50 Schritten > 10 m', 1.0, 0.0,
+                   lambda z: float(max(zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm'), -zv_text(z, r'min w Knoten 2 = ([-0-9.,]+) mm')) > 1.0e4)))
+def _t66g(muster):
+    return lambda z: float(any(re.search(muster, r) for r in z))
+for _mu, _text in ((r'^##UMSCHALTEN 3: Zeitverlauf=true K-K_G=false Normierung=false Schalter=false', 'Zeitintegration: nur gültige Eingaben sichtbar'),
+                   (r'^##UMSCHALTEN 1: Zeitverlauf=true K-K_G=true Normierung=true Schalter=true', 'modal: Eingaben wieder sichtbar'),
+                   (r'^##UMSCHALTEN zeitverlauf gleich: true', 'Umschalten auf modal: Eingabe gleich'),
+                   (r'^##UMSCHALTEN zurück gleich: true', 'zurückgeschaltet: Eingabe gleich'),
+                   (r'^##UMSCHALTEN geladen gleich: true, Zeitverlauf=true K-K_G=false Normierung=false', 'gespeichert und geladen: Eingabe gleich'),
+                   (r'^##UMSCHALTEN Dialog gleich: true', 'Dialog mit ok: Eingabe gleich')):
+    PRUEFUNGEN.append((_A66, 't66g: ' + _text, 1.0, 0.0, _t66g(_mu)))
+PRUEFUNGEN.append((_A66, 'PDF: Verfahren in der Eingabe', 1.0, 0.0, lambda z: pdf_hat(z, r'Verfahren: Newmark, β = 0,25, γ = 0,5')))
+PRUEFUNGEN.append((_A66, 'PDF: Energiebilanz', 1.0, 0.0, lambda z: pdf_hat(z, r'Energiebilanz')))
+def _t66i(titel, schluessel, spalte):
+    """Verhältnis zum modalen Zwilling"""
+    return lambda z: zv_spalte(z, titel, schluessel, spalte) / zv_spalte(lies('t66i_ref_zv_stabmasse', ORDNER[0]), titel, schluessel, spalte)
+for _titel, _schl, _text in (('Extremwerte der Knotenverschiebungen', ('2', 'w [mm]'), 'w am Gelenk'),
+                             ('Extremwerte der Lagerreaktionen', ('1', 'My [kNm]'), 'Einspannmoment links'),
+                             ('Extremwerte der Lagerreaktionen', ('3', "Az' [kN]"), 'Lagerkraft rechts')):
+    for _sp in ('max', 'min'):
+        PRUEFUNGEN.append(('t66i_zi_stabmasse', f'{_sp} {_text}, Verhältnis zum modalen Zeitverlauf', 1.0, 0.005, _t66i(_titel, _schl, _sp)))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

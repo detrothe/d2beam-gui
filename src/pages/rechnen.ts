@@ -14,6 +14,8 @@ import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall
 import { el_name } from "./elementnamen";
 import {
     zeitverlauf,
+    zeitverlauf_rechnen,
+    rayleigh_koeffizienten,
     zv_index,
     daempfung_werte,
     zeitfunktion_werte,
@@ -29,10 +31,13 @@ import {
     type TZVStatik,
     type TZVHuelle,
     type TZVFeder,
+    type TZVDirekt,
+    type TZeitverlauf,
     type Ausgangsart
 } from "./zeitverlauf";
 import { cad_boxen_system } from "./cad_boxen";
-import { ModalNJ, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
+import { ModalNJ, type TDynLoesung, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
+import { NewmarkHHT, daempfungsmatrix_modal, daempfungsmatrix_rayleigh, type TDirektParameter } from "./zv_direkt";
 import { msg, str } from '@lit/localize';
 
 import { TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
@@ -92,7 +97,8 @@ import {
     set_dyn_N_nr,
     einheit_kraft,
     faktor_einheit_kraft,
-    set_stadyn,
+    set_berechnungsart,
+    zeitintegration,
     set_THIIO_flag,
     set_matprop_flag,
     set_matprop_zv,
@@ -532,16 +538,20 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         // Normalkraft für K − K_G in der Dynamik (vor zv_kette_nl, das davon abhängt)
         el = shadow.getElementById('id_dyn_N_art') as HTMLSelectElement;
         set_dyn_N_art((el?.value ?? 'keiner') as Ausgangsart);
+        if ((shadow.getElementById("id_stadyn") as HTMLSelectElement).value === '3') set_dyn_N_art('keiner');   // Zeitintegration: noch ohne K − K_G
         el = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
         set_dyn_N_nr(Math.round(Number(el?.value ?? 1)));
 
         const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
-        if (sel.value === '0') set_stadyn(0);
-        else if (sel.value === '2') set_stadyn(2);   // statisch + Erdbeben: Statik wie eingestellt
-        else {
-            set_stadyn(1);
+        set_berechnungsart(sel.value);   // statisch + Erdbeben: Statik wie eingestellt
+        if (stadyn === 1) {
             set_THIIO_flag(0);   // Dynamik ist immer Th.I. Ordnung
-            set_matprop_zv(zeitverlauf.aktiv ? matprop_flag : 0)   // nichtlineare Federn nur im Zeitverlauf (FNA)
+            // nichtlineare Federn nur im Zeitverlauf (FNA), bei der Zeitintegration am vollen System noch nicht
+            if (zeitintegration && matprop_flag === 1) {
+                write(msg('Hinweis: die Zeitintegration rechnet vorerst linear, Federn mit ihrer Anfangssteifigkeit. Nichtlineare Federn gehen mit „dynamisch (modal)“.'))
+            }
+            if (zeitverlauf_rechnen() && !zeitintegration) set_matprop_zv(matprop_flag)
+            else set_matprop_zv(0)
             set_matprop_flag(0); // und linear (Federgelenke und Knotenfedern mit der Anfangssteifigkeit)
         }
         if (stadyn !== 1) set_matprop_zv(0)
@@ -1817,15 +1827,15 @@ async function calculate() {
             let statik: TZVStatik | null = null
             let statik_ok = true
             // nichtlineare Federn des Zeitverlaufs (FNA, Stufe 5d), eigene Federgesetze mit Zustand
-            const nl: TZVNL = zeitverlauf.aktiv ? zv_nl_federn() : { federn: [], herkunft: [] }
+            const nl: TZVNL = zeitverlauf_rechnen() ? zv_nl_federn() : { federn: [], herkunft: [] }
             // Ende einer Kette mit Bauphasen bzw. Kriechen (Stufe 6b): Ausgangszustand aus nonlinear(), Dynamik mit dem
             // System am Ende der Kette
             set_zv_bau_zustand(null)
             zv_lager_weg = new Set<number>()
-            if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner' && (nl.federn.length > 0 || zv_kette_nl)) {
+            if (zeitverlauf_rechnen() && zeitverlauf.ausgang_art !== 'keiner' && (nl.federn.length > 0 || zv_kette_nl)) {
                 statik = await zv_ausgangszustand_nl(nl, R, u, newDiv)
                 statik_ok = statik !== null
-            } else if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner') {
+            } else if (zeitverlauf_rechnen() && zeitverlauf.ausgang_art !== 'keiner') {
                 const z = zeitverlauf
                 const anzahl = z.ausgang_art === 'lastfall' ? nlastfaelle : z.ausgang_art === 'bauablauf' ? nbau_r : nkombinationen - nbau_r
                 if (!(z.ausgang_nr >= 1 && z.ausgang_nr <= anzahl)) {
@@ -1842,7 +1852,7 @@ async function calculate() {
             let statik_N: TZVStatik | null = null
             set_dyn_N_name('')
             if (dyn_N_art !== 'keiner') {
-                if (zeitverlauf.aktiv && zeitverlauf.ausgang_art !== 'keiner') {
+                if (zeitverlauf_rechnen() && zeitverlauf.ausgang_art !== 'keiner') {
                     statik_N = statik
                 } else {
                     statik_N = await dyn_N_zustand(R, u, newDiv)
@@ -1862,8 +1872,9 @@ async function calculate() {
             const mass_matrix = Array.from(Array(neq), () => new Array(neq).fill(0.0));
             dyn_eigenwert(stiff, mass_matrix, N_el);
             const Mphi = dyn_modal_rechnen(mass_matrix);
-            if (zeitverlauf.aktiv && statik_ok) {
-                if (keineKonvergenzErreicht_eigv) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
+            if (zeitverlauf_rechnen() && statik_ok) {
+                const ohne_eigenformen = zeitintegration && zeitverlauf.daempfung === 'rayleigh'
+                if (keineKonvergenzErreicht_eigv && !ohne_eigenformen) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
                 else dyn_zeitverlauf(stiff, mass_matrix, Mphi, statik, nl);
             }
             dyn_ausgabe(newDiv)
@@ -2521,7 +2532,7 @@ function dyn_statik_quelle(): { art: Ausgangsart, nr: number } {
     // statischer Zustand, den die Dynamik vorab rechnet: der Ausgangszustand des Zeitverlaufs, sonst der Zustand für
     // die Normalkraft (K − K_G); art 'keiner' = keiner
     const z = zeitverlauf
-    if (z.aktiv && z.ausgang_art !== 'keiner') return { art: z.ausgang_art, nr: z.ausgang_nr }
+    if (zeitverlauf_rechnen() && z.ausgang_art !== 'keiner') return { art: z.ausgang_art, nr: z.ausgang_nr }
     return { art: dyn_N_art, nr: dyn_N_nr }
 }
 
@@ -3381,16 +3392,18 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     const phi = eigenform_dyn
 
     const dt = z.dt
-    const nt = Math.round(z.dauer / dt) + 1
+    let nt = Math.round(z.dauer / dt) + 1
     if (!(dt > 0) || !(nt >= 2) || nt > 1000001) {
         write(msg('Zeitverlauf: Zeitschritt bzw. Dauer ungültig (höchstens 1 000 000 Zeitschritte)'))
         return
     }
-    const t = new Float64Array(nt)
+    let t: Float64Array = new Float64Array(nt)
     for (let i = 0; i < nt; i++) t[i] = i * dt
 
     const xi = daempfung_werte(z, omega)
     for (let n = 0; n < nm; n++) {
+        const xi_frei = zeitintegration && z.daempfung === 'rayleigh'      // C geht direkt ein, auch überkritisch
+        if (xi_frei) continue
         if (!(omega[n] > 0.0)) { write(msg(str`Zeitverlauf: Eigenform ${n + 1} hat keine positive Eigenkreisfrequenz`)); return }
         if (!(xi[n] >= 0.0 && xi[n] < 1.0)) {
             write(msg(str`Zeitverlauf: der Dämpfungsgrad der Eigenform ${n + 1} muss zwischen 0 und 100 % liegen (ist ${myFormat(xi[n] * 100.0, 1, 2)} %)`))
@@ -3499,11 +3512,35 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     const zustand_anfang = nl.federn.map((fe) => statik?.nichtlinear ? (fe.gesetz.zustand?.() ?? '') : '')
     const stat_feder = nl.federn.map((fe) => statik?.nichtlinear && fe.s0 !== undefined
         ? { s: fe.sigma * fe.s0, F: fe.gesetz.kraft(fe.sigma * fe.s0) } : null)
-    const verfahren: Zeitintegrator = new ModalNJ()
+    let verfahren: Zeitintegrator = new ModalNJ()
+    let ausgabe_k = 1
+    if (zeitintegration) {
+        const p = zv_direkt_parameter(z, nt)
+        ausgabe_k = p.ausgabe_k
+        verfahren = new NewmarkHHT(p)
+        if (z.daempfung === 'rayleigh') {
+            const r = rayleigh_koeffizienten(z)
+            if (r.alpha !== 0.0 || r.beta !== 0.0) sys.C = daempfungsmatrix_rayleigh(mass, stiff, r.alpha, r.beta)
+        } else if (xi.some((x) => x > 0.0)) {
+            sys.C = daempfungsmatrix_modal(Mphi, modal.m.slice(0, nm), omega, xi)
+        }
+    }
     const loes = verfahren.rechnen(sys, t)
     if (typeof loes === 'string') {
-        write(msg('Zeitverlauf: nicht gerechnet') + ' (' + loes + ')')
+        if (loes === 'instabil') write(msg('Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern oder β ≥ γ/2 wählen.'))
+        else write(msg('Zeitverlauf: nicht gerechnet') + ' (' + loes + ')')
         return
+    }
+    const direkt = zv_direkt_angaben(verfahren.name, loes, dt, ausgabe_k, omega[0], sys.C !== undefined && z.daempfung !== 'rayleigh' && nm < neq)
+    if (ausgabe_k > 1) {
+        // ab hier nur noch die gespeicherten Zeitpunkte
+        t = jeder_kte(t, ausgabe_k)
+        nt = t.length
+        if (agx) agx = jeder_kte(agx, ausgabe_k)
+        if (agz) agz = jeder_kte(agz, ausgabe_k)
+        if (ugx) ugx = jeder_kte(ugx, ausgabe_k)
+        if (ugz) ugz = jeder_kte(ugz, ausgabe_k)
+        if (f) f = jeder_kte(f, ausgabe_k)
     }
 
     // Koordinaten: Ansatzvektoren, dann je Feder die Pseudokraft (Form ohne Verschiebung, wirkt als b in der Feder)
@@ -3562,6 +3599,21 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         }
     }
 
+    // Je Größe nur die Koordinaten mit Beitrag: am vollen System hängt ein Stab nur an seinen eigenen Freiheitsgraden
+    const beitrag = (werte: (n: number) => number): number[] => {
+        const liste: number[] = []
+        for (let n = 0; n < nk; n++) {
+            if (werte(n) !== 0.0) liste.push(n)
+        }
+        return liste
+    }
+    const nz_u: number[][] = []                   // [Gleichung]
+    for (let e = 0; e < neq; e++) nz_u.push(beitrag((n) => formen[n][e]))
+    const nz_stab: number[][][] = []              // [Element][Größe]
+    for (let e = 0; e < nst; e++) nz_stab.push([0, 1, 2, 3, 4, 5].map((c) => beitrag((n) => FLm[n][e][c])))
+    const nz_lager: number[][][] = []             // [Knoten][Richtung]
+    for (let k = 0; k < nnodes; k++) nz_lager.push([0, 1, 2].map((j) => beitrag((n) => RLm[n][k][j])))
+
     // Überlagerung und Extremwerte
     const knoten: TExtrem[][] = Array.from({ length: nnodes }, () => [extrem_neu(), extrem_neu(), extrem_neu()])
     const lager: (TExtrem | null)[][] = Array.from({ length: nnodes }, (_, k) => [0, 1, 2].map((j) => gelagert(k, j) ? extrem_neu() : null))
@@ -3573,9 +3625,8 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         const ti = t[i]
         for (let n = 0; n < nk; n++) qi[n] = q[n][i]
         u.fill(0.0)
-        for (let n = 0; n < nk; n++) {
-            const qn = qi[n], ph = formen[n]
-            if (qn !== 0.0) for (let e = 0; e < neq; e++) u[e] += ph[e] * qn
+        for (let e = 0; e < neq; e++) {
+            for (const n of nz_u[e]) u[e] += formen[n][e] * qi[n]
         }
         for (let k = 0; k < nnodes; k++) {
             for (let j = 0; j < 3; j++) {
@@ -3584,7 +3635,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
                 const lg = lager[k][j]
                 if (lg) {
                     let s = st_l(k, j)
-                    for (let n = 0; n < nk; n++) s += RLm[n][k][j] * qi[n]
+                    for (const n of nz_lager[k][j]) s += RLm[n][k][j] * qi[n]
                     extrem_dazu(lg, s, ti)
                 }
             }
@@ -3593,7 +3644,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             if (!el[e].isActive) continue
             for (let c = 0; c < 6; c++) {
                 let s = st_s(e, c)
-                for (let n = 0; n < nk; n++) s += FLm[n][e][c] * qi[n]
+                for (const n of nz_stab[e][c]) s += FLm[n][e][c] * qi[n]
                 extrem_dazu(stab[e][c], s, ti)
             }
         }
@@ -3703,8 +3754,63 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             verfahren: verfahren.name, n_eigen: loes.n_eigen, n_ansatz: nb, n_statisch: loes.n_statisch, teilschritte: loes.teilschritte,
             ereignisse: loes.ereignisse.map((e) => ({ t: e.t, stelle: nl.federn[e.feder].name, zustand: e.zustand })),
             xi_gekappt: loes.hinweise.includes('xi_gekappt')
-        } : null
+        } : null,
+        direkt: direkt
     })
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function jeder_kte(w: Float64Array, k: number): Float64Array {
+    //-----------------------------------------------------------------------------------------------------------
+    const n = Math.floor((w.length - 1) / k) + 1
+    const erg = new Float64Array(n)
+    for (let i = 0; i < n; i++) erg[i] = w[i * k]
+    return erg
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_direkt_parameter(z: TZeitverlauf, nt: number): TDirektParameter {
+    //-----------------------------------------------------------------------------------------------------------
+    // Parameter der Zeitintegration aus der Eingabe; HHT-α legt β und γ fest
+    const max_punkte = 20000
+    let ausgabe_k = 1
+    if (z.dt_ausgabe > 0.0) ausgabe_k = Math.max(1, Math.round(z.dt_ausgabe / z.dt))
+    if ((nt - 1) / ausgabe_k > max_punkte) ausgabe_k = Math.ceil((nt - 1) / max_punkte)
+    if (ausgabe_k > nt - 1) ausgabe_k = nt - 1
+
+    if (z.verfahren === 'newmark') {
+        const text = 'Newmark, β = ' + myFormat(z.newmark_beta, 0, 4) + ', γ = ' + myFormat(z.newmark_gamma, 0, 4)
+        return { name: text, alpha: 0.0, beta: z.newmark_beta, gamma: z.newmark_gamma, ausgabe_k: ausgabe_k }
+    }
+    const alpha = z.hht_alpha
+    const beta = (1.0 - alpha) * (1.0 - alpha) / 4.0
+    const gamma = (1.0 - 2.0 * alpha) / 2.0
+    return { name: 'HHT-α, α = ' + myFormat(alpha, 0, 4), alpha: alpha, beta: beta, gamma: gamma, ausgabe_k: ausgabe_k }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_direkt_angaben(name: string, loes: TDynLoesung, dt: number, ausgabe_k: number, omega_1: number,
+    hoehere_ungedaempft: boolean): TZVDirekt | null {
+    //-----------------------------------------------------------------------------------------------------------
+    // Angaben zur Zeitintegration für die Ausgabe: Verfahren, Energiebilanz und Hinweise
+    if (!loes.energie) return null
+    const hinweise: string[] = []
+    const T1 = 2.0 * Math.PI / omega_1
+    if (dt > T1 / 20.0 * (1.0 + 1e-6)) {
+        hinweise.push(msg(str`Hinweis: der Zeitschritt ist größer als T₁/20 = ${myFormat(T1 / 20.0, 3, 5)} s, die Periode wird ungenau.`))
+    }
+    for (const text of loes.hinweise) {
+        if (!text.startsWith('dt_cr=')) continue
+        const dt_cr = Number(text.substring(6))
+        if (dt > dt_cr) hinweise.push(msg(str`Hinweis: mit β < γ/2 ist Newmark nur bis Δt = ${myFormat(dt_cr, 3, 6)} s stabil, der Zeitschritt ist größer. Die Lösung kann anwachsen.`))
+        else hinweise.push(msg(str`Mit β < γ/2 ist Newmark nur bis Δt = ${myFormat(dt_cr, 3, 6)} s stabil, der Zeitschritt hält das ein.`))
+    }
+    if (hoehere_ungedaempft) hinweise.push(msg('Die Dämpfung wirkt nur in den gerechneten Eigenformen, höhere Eigenformen sind ungedämpft.'))
+    const rest = loes.energie.rest * 100.0
+    if (rest > 5.0) hinweise.push(msg('Warnung: in der Energiebilanz fehlen mehr als 5 %. Zeitschritt verkleinern.'))
+    else if (rest > 1.0) hinweise.push(msg('Hinweis: in der Energiebilanz fehlt mehr als 1 %. Bei HHT-α ist darin die numerische Dämpfung enthalten, ein kleinerer Zeitschritt verringert sie.'))
+    for (const text of hinweise) write(msg('Zeitverlauf') + ': ' + text)
+    return { verfahren: name, dt: dt, ausgabe_k: ausgabe_k, energie: loes.energie, hinweise: hinweise }
 }
 
 //---------------------------------------------------------------------------------------------------------------

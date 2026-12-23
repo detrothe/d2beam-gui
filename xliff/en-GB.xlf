@@ -190,10 +190,6 @@
   <source>statisch</source>
   <target>static</target>
 </trans-unit>
-<trans-unit id="s49eceeebc54b289d">
-  <source>dynamisch</source>
-  <target>dynamic</target>
-</trans-unit>
   <trans-unit id="sa340e0670e759df0">
   <source>Berechnung nach:</source>
   <target>Analysis according to:</target>
@@ -7242,6 +7238,150 @@ The file is saved in the default download folder</target>
 <trans-unit id="sb06833f41e37a7f5">
   <source>Hinweis: Spannglied <x id="0" equiv-text="${g.name}"/>, Lastfall <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² ist größer als die Grenze beim Spannen, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.2.1)</source>
   <target>Note: tendon <x id="0" equiv-text="${g.name}"/>, load case <x id="1" equiv-text="${lf}"/>: σ_p0 = <x id="2" equiv-text="${sigma}"/> N/mm² is larger than the limit during tensioning, <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 5.10.2.1)</target>
+</trans-unit>
+<trans-unit id="sdf4c36b7494c90ed">
+  <source>dynamisch (modal)</source>
+  <target>dynamic (modal)</target>
+</trans-unit>
+<trans-unit id="s86802699069936d4">
+  <source>dynamisch (Zeitintegration)</source>
+  <target>dynamic (time integration)</target>
+</trans-unit>
+<trans-unit id="s74ac8a2fc629c842">
+  <source>Zeitverlauf (Zeitintegration am vollen System)</source>
+  <target>Time history (time integration of the full system)</target>
+</trans-unit>
+<trans-unit id="s68a555d6aae52e31">
+  <source>Die Bewegungsgleichung wird am vollen System Schritt für Schritt integriert, ohne Eigenformen. Gerechnet wird vorerst linear: Federgelenke und Knotenfedern mit ihrer Anfangssteifigkeit. Mehrere Anregungen wirken gleichzeitig. Mit der Berechnungsart „dynamisch (modal)“ kannst du dieselbe Eingabe zum Vergleich rechnen.</source>
+  <target>The equation of motion is integrated step by step for the full system, without mode shapes. For now the calculation is linear: spring hinges and nodal springs use their initial stiffness. Several excitations act at the same time. With the analysis type “dynamic (modal)” you can calculate the same input for comparison.</target>
+</trans-unit>
+<trans-unit id="s9a106cc8888ad4a6">
+  <source>Hilber, Hughes und Taylor: wie Newmark, dämpft aber hohe Frequenzen, die der Zeitschritt nicht mehr auflöst. Je kleiner α, desto stärker; α = 0 ist Newmark mit β = 1/4 und γ = 1/2.</source>
+  <target>Hilber, Hughes and Taylor: like Newmark, but damps high frequencies that the time step no longer resolves. The smaller α, the stronger the damping; α = 0 is Newmark with β = 1/4 and γ = 1/2.</target>
+</trans-unit>
+<trans-unit id="sf894a48da503b6a6">
+  <source>β = 1/4 und γ = 1/2 (konstante mittlere Beschleunigung) ist für jeden Zeitschritt stabil und dämpft nicht. β = 1/6 (lineare Beschleunigung) ist etwas genauer, aber nur bei kleinem Zeitschritt stabil.</source>
+  <target>β = 1/4 and γ = 1/2 (constant average acceleration) is stable for every time step and adds no damping. β = 1/6 (linear acceleration) is slightly more accurate, but stable only for small time steps.</target>
+</trans-unit>
+<trans-unit id="sdea5946a19dadcfa">
+  <source>Ausgabeschritt [s] (0 = jeder Zeitschritt)</source>
+  <target>Output step [s] (0 = every time step)</target>
+</trans-unit>
+<trans-unit id="s1df459f07361e2ad">
+  <source>Anhaltswert: Δt höchstens 1/20 der Periode, auf die es ankommt. Gespeichert werden höchstens 20 000 Zeitpunkte, daraus kommen auch die Extremwerte.</source>
+  <target>Guide value: Δt at most 1/20 of the period that matters. At most 20 000 points in time are stored; the extreme values are also taken from them.</target>
+</trans-unit>
+<trans-unit id="sd13ec1b5c8dda36b">
+  <source>α und β</source>
+  <target>α and β</target>
+</trans-unit>
+<trans-unit id="s61e71d3fcf2cb501">
+  <source>ξ bei zwei Frequenzen</source>
+  <target>ξ at two frequencies</target>
+</trans-unit>
+<trans-unit id="s9d15d40adc7a7296">
+  <source>Bei der Zeitintegration wirkt diese Dämpfung in den Eigenformen, die im Tab Dynamik gerechnet werden (Anzahl Eigenwerte). Höhere Eigenformen sind ungedämpft.</source>
+  <target>With time integration this damping acts in the mode shapes calculated on the Dynamics tab (number of eigenvalues). Higher modes are undamped.</target>
+</trans-unit>
+<trans-unit id="s98b17ef4311bf8f2">
+  <source>Bitte zwei Frequenzen größer als null eingeben, f₂ größer als f₁.</source>
+  <target>Please enter two frequencies greater than zero, with f₂ greater than f₁.</target>
+</trans-unit>
+<trans-unit id="se116ff57df7c4a6a">
+  <source>Aus diesen Dämpfungsgraden folgt ein negatives α oder β. Bitte die Werte ξ₁ und ξ₂ näher zusammen wählen.</source>
+  <target>These damping ratios lead to a negative α or β. Please choose ξ₁ and ξ₂ closer together.</target>
+</trans-unit>
+<trans-unit id="s77bce1588858641d">
+  <source>α des Verfahrens HHT-α muss zwischen −1/3 und 0 liegen.</source>
+  <target>α of the HHT-α method must be between −1/3 and 0.</target>
+</trans-unit>
+<trans-unit id="se03fd934018c7d3e">
+  <source>Bei Newmark muss β größer als null und γ mindestens 0,5 sein.</source>
+  <target>With Newmark, β must be greater than zero and γ at least 0.5.</target>
+</trans-unit>
+<trans-unit id="sce35330c94d48c75">
+  <source>Der Ausgabeschritt darf nicht negativ sein.</source>
+  <target>The output step must not be negative.</target>
+</trans-unit>
+<trans-unit id="s770dee2487566d48">
+  <source>Ausgabeschritt</source>
+  <target>Output step</target>
+</trans-unit>
+<trans-unit id="se745b219056241b8">
+  <source>aus</source>
+  <target>from</target>
+</trans-unit>
+<trans-unit id="s6109e49c58a56264">
+  <source>Zeitintegration am vollen System</source>
+  <target>Time integration of the full system</target>
+</trans-unit>
+<trans-unit id="s98770cf8df31999b">
+  <source>Ausgabe und Extremwerte aus jedem <x id="0" equiv-text="${d.ausgabe_k}"/>. Zeitschritt</source>
+  <target>Output and extreme values from every <x id="0" equiv-text="${d.ausgabe_k}"/>th time step</target>
+</trans-unit>
+<trans-unit id="s1401519ac3956406">
+  <source>Energiebilanz</source>
+  <target>Energy balance</target>
+</trans-unit>
+<trans-unit id="s020b92de2d1dba1b">
+  <source>größte Differenz <x id="0" equiv-text="${myFormat(en.rest * 100.0, 2, 2)}"/> % der größten Energie</source>
+  <target>largest difference <x id="0" equiv-text="${myFormat(en.rest * 100.0, 2, 2)}"/> % of the largest energy</target>
+</trans-unit>
+<trans-unit id="s69d0540b0b78744d">
+  <source>kinetische Energie</source>
+  <target>kinetic energy</target>
+</trans-unit>
+<trans-unit id="s14c941a29a2d0019">
+  <source>elastische Energie des Tragwerks und der Federn</source>
+  <target>elastic energy of the structure and the springs</target>
+</trans-unit>
+<trans-unit id="sa396ce7e1fd762dc">
+  <source>von der Dämpfung bis zu diesem Zeitpunkt aufgenommene Energie</source>
+  <target>energy absorbed by damping up to this time</target>
+</trans-unit>
+<trans-unit id="sdca65a3d77b06fe5">
+  <source>Energie der Anfangsverformung und Arbeit der Lasten bzw. der Bodenbeschleunigung</source>
+  <target>energy of the initial deformation and work of the loads or of the ground acceleration</target>
+</trans-unit>
+<trans-unit id="s8a1830115a0fb228">
+  <source>Differenz</source>
+  <target>Difference</target>
+</trans-unit>
+<trans-unit id="s087e070e6be9a6d9">
+  <source>E₀ + W − E_kin − E_el − E_D, bei HHT-α die numerische Dämpfung</source>
+  <target>E₀ + W − E_kin − E_el − E_D; with HHT-α this is the numerical damping</target>
+</trans-unit>
+<trans-unit id="s52e1423b9e8a8c14">
+  <source>Hinweis: die Zeitintegration rechnet vorerst linear, Federn mit ihrer Anfangssteifigkeit. Nichtlineare Federn gehen mit „dynamisch (modal)“.</source>
+  <target>Note: for now time integration is linear, springs use their initial stiffness. For nonlinear springs use “dynamic (modal)”.</target>
+</trans-unit>
+<trans-unit id="s37e470f24ecdac5d">
+  <source>Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern oder β ≥ γ/2 wählen.</source>
+  <target>Time history: not calculated, the solution grows without bound (unstable). Reduce the time step or choose β ≥ γ/2.</target>
+</trans-unit>
+<trans-unit id="s0308afc2f3ead944">
+  <source>Hinweis: der Zeitschritt ist größer als T₁/20 = <x id="0" equiv-text="${myFormat(T1 / 20.0, 3, 5)}"/> s, die Periode wird ungenau.</source>
+  <target>Note: the time step is larger than T₁/20 = <x id="0" equiv-text="${myFormat(T1 / 20.0, 3, 5)}"/> s, the period becomes inaccurate.</target>
+</trans-unit>
+<trans-unit id="sa1faf42d47959717">
+  <source>Hinweis: mit β &lt; γ/2 ist Newmark nur bis Δt = <x id="0" equiv-text="${myFormat(dt_cr, 3, 6)}"/> s stabil, der Zeitschritt ist größer. Die Lösung kann anwachsen.</source>
+  <target>Note: with β &lt; γ/2 Newmark is stable only up to Δt = <x id="0" equiv-text="${myFormat(dt_cr, 3, 6)}"/> s, the time step is larger. The solution may grow.</target>
+</trans-unit>
+<trans-unit id="se0ce9b19413cbab8">
+  <source>Mit β &lt; γ/2 ist Newmark nur bis Δt = <x id="0" equiv-text="${myFormat(dt_cr, 3, 6)}"/> s stabil, der Zeitschritt hält das ein.</source>
+  <target>With β &lt; γ/2 Newmark is stable only up to Δt = <x id="0" equiv-text="${myFormat(dt_cr, 3, 6)}"/> s, the time step satisfies this.</target>
+</trans-unit>
+<trans-unit id="s4f9ca69f9ff38fca">
+  <source>Die Dämpfung wirkt nur in den gerechneten Eigenformen, höhere Eigenformen sind ungedämpft.</source>
+  <target>Damping acts only in the calculated mode shapes, higher modes are undamped.</target>
+</trans-unit>
+<trans-unit id="sf32d2d3ad39f9e9e">
+  <source>Warnung: in der Energiebilanz fehlen mehr als 5 %. Zeitschritt verkleinern.</source>
+  <target>Warning: more than 5 % is missing in the energy balance. Reduce the time step.</target>
+</trans-unit>
+<trans-unit id="sa28a48d5fb6c186c">
+  <source>Hinweis: in der Energiebilanz fehlt mehr als 1 %. Bei HHT-α ist darin die numerische Dämpfung enthalten, ein kleinerer Zeitschritt verringert sie.</source>
+  <target>Note: more than 1 % is missing in the energy balance. With HHT-α this includes the numerical damping; a smaller time step reduces it.</target>
 </trans-unit>
 </body>
 </file>

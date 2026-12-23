@@ -385,6 +385,36 @@ for (const f of files) {
         for (const h of e.hinweise) txt += 'VS' + v + 'HINWEIS' + tab + h + nl;
       }
     }
+    // Berechnungsart Zeitintegration (Modell-Feld apptest.zv_umschalten): auf „dynamisch (modal)“ und zurück schalten,
+    // Eingabe speichern und wieder laden; die Eingaben müssen gleich bleiben, sichtbar ist nur das Passende
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).zv_umschalten)}) {
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/dateien.ts'));
+      const d = await import(url);
+      const id = (x) => haupt.shadowRoot.getElementById(x);
+      const zvs = id('id_zeitverlauf').shadowRoot;
+      const stand = () => { const j = JSON.parse(d.str_inputToJSON()); return JSON.stringify([j.stadyn, j.zeitverlauf]); };
+      const waehlen = async (w) => { id('id_stadyn').value = w; id('id_stadyn').dispatchEvent(new Event('change', { bubbles: true })); await sleep(500); };
+      const sicht = () => 'Zeitverlauf=' + !id('id_block_zeitverlauf').hidden + ' K-K_G=' + !id('id_block_dyn_N').hidden
+        + ' Normierung=' + !zvs.getElementById('id_normierung').closest('p').hidden + ' Schalter=' + !zvs.querySelector('label').hidden;
+      const vorher = stand();
+      txt += '##UMSCHALTEN 3: ' + sicht() + nl;
+      await waehlen('1');
+      txt += '##UMSCHALTEN 1: ' + sicht() + nl;
+      txt += '##UMSCHALTEN zeitverlauf gleich: ' + (JSON.stringify(JSON.parse(vorher)[1]) === JSON.stringify(JSON.parse(stand())[1])) + nl;
+      await waehlen('3');
+      txt += '##UMSCHALTEN zurück gleich: ' + (stand() === vorher) + nl;
+      const datei = d.str_inputToJSON();
+      await waehlen('0');
+      d.read_daten(datei);
+      await sleep(1000);
+      txt += '##UMSCHALTEN geladen gleich: ' + (stand() === vorher) + ', ' + sicht() + nl;
+      // Dialog öffnen und mit ok schließen: Werte bleiben gleich
+      const zv = id('id_zeitverlauf');
+      await zv._oeffnen(); await sleep(300);
+      zv._ok(); await sleep(300);
+      txt += '##UMSCHALTEN Dialog gleich: ' + (stand() === vorher) + nl;
+      id('rechnen').click(); await sleep(3000); walk(document);
+    }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
     let pdf = '';
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).pdf)}) {
