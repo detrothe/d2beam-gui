@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 22. Dezember 2026, V3.9.17 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 23. Dezember 2026, V3.9.22 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -12,7 +12,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
-- **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=4 scripts/apptest/lauf.sh neu` (ganz, ca. 17 min) bzw.
+- **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
   (V3.9.22, 22.12.2026): 1727/1727 Prüfungen bestanden, 314 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
@@ -23,18 +23,21 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 22.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.22 (federgelenke, mit Tutorial
-  Vorspannung, neuem Handbuch, K − K_G in der Dynamik, gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
+- **Hochladen ausstehend (Stand 23.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.22 (federgelenke, mit
+  Spannglied ohne Verbund, Grenzen für σ_p, Tutorial Vorspannung mit Beispiel 4, neuem Handbuch, K − K_G in der Dynamik,
+  gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
   V3.9.16.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main.
-  2. Vorspannung: P3 (ohne Verbund) ist fertig, P2 (nachträglicher Verbund mit Reibung) ist zurückgestellt (Nutzer
-     22.12.2026). Die Prüfung der σ_p-Grenzen ist fertig (V3.9.21).
-  3. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
-  4. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
-  5. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.9.22 fehlen dort).
+  2. Englische und französische Kurzdoku berichtigen: Dort steht noch, dass Spannglieder ohne Verbund nicht gehen
+     (Abschnitt 6).
+  3. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
+     Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
+  4. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
+  5. Tutorials, Kap. 20/21 und Kurzdoku übersetzen (en/es/fr/it).
+  6. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
      Abschnitt 8.
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
@@ -73,8 +76,8 @@ selbst aufstellen. Mehr ist in Stufe 7 nicht geplant.
 Entwurf: `schichtenstab_entwurf.md`.
 
 - Th. II. O. Art B (von Kármán) auch bei linearem Material wählbar machen.
-- Vorspannung und Spannschloss beim Schichtenstab. Entwurf vom 18.12.2026:
-  `vorspannung_entwurf.md` (Stufen P1–P4, sieben offene Fragen). Darin auch die Idee „Strang“: Verlauf über
+- Vorspannung und Spannschloss: P1, P3 und die σ_p-Grenzen sind fertig, offen ist nur, was am Ende dieses Punkts
+  steht. Entwurf vom 18.12.2026: `vorspannung_entwurf.md` (Stufen P1–P4). Darin auch die Idee „Strang“: Verlauf über
   mehrere Stäbe auf einer Geraden definieren und auf die Stäbe verteilen, ebenso für Stabvorverformungen nach
   Th. II. O. (Parabel über ein Bauteil aus mehreren Stäben, exakt als Stabvorverformung je Stab darstellbar).
   V3.7.34: Strang für die Stabvorverformung umgesetzt (`strang.ts`, „Selektierte Stäbe editieren“ → Option 5,
@@ -82,9 +85,9 @@ Entwurf: `schichtenstab_entwurf.md`.
   Probe `nachrechnung/strang.ts`.
   V3.7.35: Stufe P1 umgesetzt (sofortiger Verbund und Spannschloss, linear und nichtlinear): Spannstahl als Art
   des Bewehrungssatzes, Spannglied als gespeicherter Strang mit Parabelzug, Vorspannung als Elementlast mit Auswahl
-  des Spannglieds, Tests t59a–i. Offen: P2 (nachträglicher Verbund), P3, P4, σ-Grenzen.
+  des Spannglieds, Tests t59a–i.
   V3.7.36: Bewehrungssätze und Spannglieder auch beim Biegestab d2beam (ideelle Querschnittswerte, `ideell.ts`,
-  Vorspannung nur Th. I. O.), Tests t60a–h. Offen dort: Th. II. O. und Kriechen mit Spannglied.
+  Vorspannung nur Th. I. O.), Tests t60a–h.
   V3.7.37: Tabelle „Spannglieder“ (σ_p0·a, Δσ_p, σ_p, P über die Lauflänge s) in Ausgabe und PDF.
   V3.7.38: Grafik „Spannglieder σ_p“ im Tab Ergebnisse (σ_p als Fläche, σ_p0·a gestrichelt, Werte mit der Maus).
   V3.7.39: Tutorial Vorspannung (doku/tutorial_vorspannung: gerade mit l_pt, Parabel/Lastausgleich, Zweifeldträger
@@ -110,9 +113,8 @@ Entwurf: `schichtenstab_entwurf.md`.
   Tests t65a–h, Handbuch Kap. 20 „Grenzen für die Spannstahlspannung“, Kurzdoku deutsch, Tutorial.
   V3.9.22: PDF-Tabelle „Schichtspannungen“: Textspalte nach dem längsten Text, Spannglied und erster Wert überdecken sich
   nicht mehr (Test t65i).
-  Offen bei der Vorspannung: P2 nachträglicher Verbund
-  (Reibung, Keilschlupf; zurückgestellt), P4 zeitabhängige
-  Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O. Kurzdoku-Abschnitt „Vorspannung mit Spanngliedern“ erledigt (19.12.2026).
+  **Offen bei der Vorspannung:** P2 nachträglicher Verbund (Reibung, Keilschlupf; zurückgestellt), P4 zeitabhängige
+  Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O. und mit Kriechen.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.
@@ -256,10 +258,15 @@ Offen und erledigt (chronologisch):
 
 ## 6. Dokumentation und Übersetzung
 
-- Theorie-Handbuch (128 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Theorie-Handbuch (132 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
-- Kurzdokumentation ergänzen: Eigenform-Animation mit Tempo-Regler und Hüllkurve, Schichtenstab, Schubbettung,
-  Extremwerte, Laststufen abspielen (prüfen, was schon drinsteht).
+- Kurzdoku englisch und französisch, Abschnitt Vorspannung ist seit V3.9.17 falsch: Dort steht „Not yet possible: …
+  unbonded tendons“ bzw. „Pas encore possible : … les câbles non adhérents“, und es sind vier statt drei Beispiele im
+  Tutorial. Es fehlen auch die Absätze zu ohne Verbund (P3a–c) und zu den Grenzen für σ_p.
+- Kurzdoku italienisch und spanisch: Abschnitt Vorspannung fehlt ganz.
+- Kurzdoku deutsch ergänzen (geprüft 23.12.2026): Eigenform-Animation mit Tempo-Regler und Hüllkurve, eigener Abschnitt
+  Schichtenstab (bisher nur bei der Vorspannung erwähnt), Extremwerte je Stab, Laststufen abspielen. Schubbettung und
+  Vorspannung stehen schon drin.
 
 ## 7. Langfristige Ausbauziele
 
@@ -327,6 +334,8 @@ Regeln für Stil, Prüfungen und Modulaufbau stehen in `CLAUDE.md` im Projektord
 
 - Stufe 7 Lastfall-Kategorien und Massen aus Lasten (V3.6.0–V3.6.6).
 - Antwortspektrum EC 8 und Berechnungsart „statisch + Erdbeben“ (V3.6.7–V3.7.7), Beispiel mit Bauablauf und ±E (V3.7.8), Eigenwerte am Endsystem des Bauablaufs (V3.7.9), Grundzustand ± E mit Bauablauf (V3.7.10), Verschiebungen, θ, EN 4.3.4, Vertikale (V3.7.13–3.7.18), Grundzustand Th. II. O./nichtlinear, Kurzdoku, Tutorial (V3.7.23).
+- Spannglied ohne Verbund linear, nichtlinear und nach Th. II. O. (P3a–c), Tutorial Vorspannung Beispiel 4, Grenzen
+  für σ_p nach EN 1992-1-1, PDF-Tabelle „Schichtspannungen“ ohne Überlappung (V3.9.17–V3.9.22, 22.12.2026).
 - Schichtenstab nichtlinear robuster, Verlaufsdialog, Laststufen abspielen, Beton ohne Zuggurt, eigene Materialwerte
   (V3.7.24–3.7.33); Strang für Stabvorverformung (V3.7.34); Vorspannung P1 mit Tabelle, Grafik und Tutorial
   (V3.7.35–3.7.39).
