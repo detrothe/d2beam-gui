@@ -2758,5 +2758,62 @@ a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(3, -4)
 m.stab(a, b, nTeil=2); st = m.stab(b, c); st["stabTyp"] = 1; st["name_querschnitt"] = "fw"
 m.lager(a, (1, 1, 1)); m.lager(c, (1, 1, 0)); m.knotenlast(b, 1, 10.0, 1000.0)
 m.d["matprop_flag"] = "1"; m.d["kombination_nl"] = [knl(n=4), knl()]; m.save("t77_th2_laststufen.d2beam")
+# T78: Th. II. O., Abtriebskraft N·a·φ an den starren Enden (V3.14.7). Kragstütze: elastisch l = 3 m (EI = 48000), starr b = 1 m am
+#      belasteten Kopf, 8 Elemente; geschlossene Lösung in pruefen.py (Knicken: k b tan(k l) = 1)
+#      a: schräge Stütze (0,0)-(2.4,-3.2), P = 1000 kN längs, H = 10 kN quer, K2 in 3 Laststufen (Kombinationen nichtlinear)
+#      b: senkrecht, nur P, Schiefstellung 20 mm am Kopf aus der Knickfigur: Zuwachs u = 20/(α - 1)
+#      c: Pendelstab 1 + 3 + 1 m mit starren Enden an beiden Gelenklagern, Gleichlast auf dem elastischen Teil: M = 0 an den Lagern
+#      d: wie a senkrecht als Schichtenstab 4 (linear, EI = 540000), P = 10000 kN
+#      e: Schichtenstab nichtlinear (Stahlbeton), P = 500 kN, H = 10 kN in 4 Laststufen: Gleichgewicht am verformten System
+#      f: starres Ende 1 m am eingespannten Fuß, vorgegebene Fußverdrehung 5 mrad, P = 1000 kN
+#      g: wie a senkrecht, masselos mit 10 t am Kopf, Eigenfrequenz mit K − K_G
+def stuetze78(name, bx=0.0, bz=-4.0, aL=0, aR=1.0, nlf=1, kombis=None, nTeil=8, th2=True):
+    m = M("t78" + name, th2=th2, nlf=nlf, kombis=kombis or [["K1"] + ["1"] * nlf]); m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(bx, bz); st = m.stab(a, b, aL=aL, aR=aR, nTeil=nTeil)
+    return m, a, b, st
+m, a, b, st = stuetze78("a", 2.4, -3.2, kombis=[["K1", "1"], ["K2", "1"]]); m.lager(a, (1, 1, 1)); m.d["matprop_flag"] = "1"
+m.knotenlast(b, 1, -600.0 + 8.0, 800.0 + 6.0); m.d["kombination_nl"] = [knl(), knl(n=3)]
+m.d["apptest"] = {"figuren": ["starr_moment:1", "starr_moment:2"]}; m.save("t78a_starr_kragstuetze.d2beam")
+m, a, b, st = stuetze78("b"); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 1000.0)
+m.d["maxU_node_ID"] = "2"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "20"; m.save("t78b_starr_schiefstellung.d2beam")
+m, a, b, st = stuetze78("c", 0.0, -5.0, aL=1.0); m.lager(a, (1, 1, 0)); m.lager(b, (1, 0, 0))
+m.knotenlast(b, 1, 0.0, 1000.0); m.streckenlast(st, 1, 0, 10.0, 10.0)
+m.d["apptest"] = {"figuren": ["starr_moment:1"]}; m.save("t78c_starr_pendelstab.d2beam")
+m = schicht_modell("t78d", 7, wichte=0, kombis=[["K1", "1"]]); m.d["THIIO_flag"] = "1"; m.d["eig_solver"] = "0"
+m.d["schichtquerschnitte"][0].update({"name": "R100/60", "zeilen": [{"b": 100, "z": 0}, {"b": 100, "z": 60}], "Ecm": 30000})
+a = m.knoten(0, 0); b = m.knoten(0, -4); st = m.stab(a, b, aR=1.0, nTeil=4); m.schicht(st); st["name_querschnitt"] = "R100/60"
+m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 100.0, 10000.0); m.save("t78d_starr_schichtenstab.d2beam")
+m = nl_th2("t78e", 4, 6, 4.0, 0.0, n=4); _st = [x for x in m.d["elements"] if x["className"] == "TCAD_Stab"][0]; _st["aR"] = 1.0
+m.d["elements"] = [x for x in m.d["elements"] if x["className"] != "TCAD_Lager"]
+for _k in m.d["cadNodes"]: _k["nel"] = 1
+m.lager(0, (1, 1, 1)); m.knotenlast(1, 1, -500.0, 10.0); m.d["apptest"] = {"figuren": ["starr_moment:1"]}; m.save("t78e_starr_schicht_nl.d2beam")
+m, a, b, st = stuetze78("f", aL=1.0, aR=0); m.lager(a, (1, 1, 1)); m.knotenverformung(a, 1, phi="5"); m.knotenlast(b, 1, 0.0, 1000.0)
+m.d["apptest"] = {"figuren": ["starr_moment:1"]}; m.save("t78f_starr_fussverdrehung.d2beam")
+m, a, b, st = stuetze78("g", th2=False); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 1000.0); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1
+knotenmasse(m, b, 10.0, 1.0e-6); m.d["dyn_N_art"] = "lastfall"; m.d["dyn_N_nr"] = 1; m.save("t78g_starr_dyn_kg.d2beam")
+# T79: Stabvorverformung an den starren Enden (V3.14.8): Pendelstab 1 + 3 + 1 m wie t78c, P = 1000 kN, Parabel mit Stich 20 mm von Knoten
+#      zu Knoten, eingegeben als Ordinaten am elastischen Teil; geschlossene Lösung in pruefen.py
+#      a: schräg, ein Stab; b: waagerechter Strang aus zwei Stäben (einer umgekehrt, starre Enden auch am Zwischenknoten), über die
+#      Bedienung angelegt; c: Schichtenstab linear (EI = 540000, P = 10000); d, e: Schichtenstab 1 und 4 nichtlinear (P = 500)
+def w79(s, L=5.0, f=20.0):
+    return 4.0 * f * s / L * (1.0 - s / L)
+_FIG79 = {"figuren": ["vorverformung:1", "gesamt:1", "starr_moment:1"]}
+m, a, b, st = stuetze78("a", 3.0, -4.0, aL=1.0); m.vorverformung(st, 1, w79(1.0), w79(2.5), w79(4.0), eingabeart=1)
+m.lager(a, (1, 1, 0)); m.lager(b, (1, 0, 0)); m.d["elements"][-1]["node"]["phi"] = -math.degrees(math.atan2(3.0, 4.0)); m.knotenlast(b, 1, -600.0, 800.0)
+m.d["apptest"] = _FIG79; m.save("t79a_vorverformung_starr.d2beam")
+m = M("t79b", th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); b = m.knoten(2.0, 0); c = m.knoten(5.0, 0)
+m.stab(a, b, aL=0.5, aR=0.3, nTeil=4); m.stab(c, b, aL=0.6, aR=0.4, nTeil=6)
+m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.knotenlast(c, 1, -1000.0, 0.0)
+m.d["apptest"] = {**_FIG79, "strang": {"staebe": [0, 1], "lf": 1, "w0a": 0, "w0m": 20, "w0e": 0, "eingabeart": 0}}
+m.save("t79b_vorverformung_starr_strang.d2beam")
+m = schicht_modell("t79c", 7, wichte=0, kombis=[["K1", "1"]]); m.d["THIIO_flag"] = "1"; m.d["eig_solver"] = "0"
+m.d["schichtquerschnitte"][0].update({"name": "R100/60", "zeilen": [{"b": 100, "z": 0}, {"b": 100, "z": 60}], "Ecm": 30000})
+a = m.knoten(0, 0); b = m.knoten(0, -5); st = m.stab(a, b, aL=1.0, aR=1.0, nTeil=4); m.schicht(st); st["name_querschnitt"] = "R100/60"
+m.vorverformung(st, 1, w79(1.0), w79(2.5), w79(4.0), eingabeart=1)
+m.lager(a, (1, 1, 0)); m.lager(b, (1, 0, 0)); m.knotenlast(b, 1, 0.0, 10000.0); m.d["apptest"] = _FIG79; m.save("t79c_vorverformung_starr_schicht.d2beam")
+for _n, _typ, _teil in (("d_vorverformung_starr_schicht_nl", 4, 6), ("e_vorverformung_starr_schicht4_nl", 7, 2)):
+    m = nl_th2("t79" + _n[0], _typ, _teil, 5.0, 0.0, N=-500.0, n=4); _st = [x for x in m.d["elements"] if x["className"] == "TCAD_Stab"][0]; _st["aL"] = _st["aR"] = 1.0
+    m.vorverformung(_st, 1, w79(1.0), w79(2.5), w79(4.0), eingabeart=1); m.d["apptest"] = _FIG79; m.save("t79" + _n + ".d2beam")
 
 print("Modelle geschrieben")

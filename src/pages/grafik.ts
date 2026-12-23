@@ -2193,6 +2193,7 @@ function sg_starre_enden(ielem: number, iLastf: number, art: number): number[] |
 
     const elem = element[ielem] as any
     let f: number[] | undefined
+    let M_starr = [0.0, 0.0]                           // Th. II. O.: Anteil N·a·φ am Knoten
     if (THIIO_flag === 0 && matprop_flag === 0) {
         if (!elem.FL_lf) return null
         if (iLastf < nlastfaelle) {
@@ -2209,10 +2210,11 @@ function sg_starre_enden(ielem: number, iLastf: number, art: number): number[] |
     } else {
         if (!elem.FL_komb) return null
         f = elem.FL_komb[iLastf]
+        if (elem.M_starr_komb?.[iLastf]) M_starr = elem.M_starr_komb[iLastf]
     }
     if (!f) return null
 
-    if (art === 0) return [f[2] - f[1] * aL, f[2], f[5], f[5] + f[4] * aR]
+    if (art === 0) return [f[2] - f[1] * aL - M_starr[0], f[2], f[5], f[5] + f[4] * aR + M_starr[1]]
     if (art === 1) return [f[1], f[1], f[4], f[4]]
     return [f[0], f[0], f[3], f[3]]
 }
@@ -5226,10 +5228,21 @@ export function figur_werte(art: string, lastfall = 1): { massstab: number, punk
     // Eine Verformungsfigur zeichnen und die gezeichneten Punkte zurückgeben (App-Test), jeweils erste Eigenform;
     // lastfall wie in der Auswahl der Grafik (Lastfälle, dann Kombinationen): 'statisch' (mit Maßstab), 'zeitverlauf'
     // (gewählter Zeitpunkt, mit Maßstab), 'dyn_eigenform', 'knickfigur', 'schiefstellung', 'vorverformung',
-    // 'bodenpressung' (mit Maßstab), 'zuwachs' = 'statisch' als Zuwachs der Bauphase
+    // 'bodenpressung' (mit Maßstab), 'zuwachs' = 'statisch' als Zuwachs der Bauphase,
+    // 'gesamt' = 'statisch' mit Schiefstellung und Stabvorverformung
+    // 'starr_moment': je Stab die Momente der starren Enden [Element, 0, Knoten, elastischer Anfang, Ende, Knoten]
+    if (art === 'starr_moment') {
+        const momente: number[][] = []
+        for (let ielem = 0; ielem < nelem; ielem++) {
+            const M = sg_starre_enden(ielem, lastfall - 1, 0)
+            if (M) momente.push([ielem + 1, 0, ...M])
+        }
+        return { massstab: 1.0, punkte: [], starr: momente }
+    }
     const alt = [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
-        show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall, bau_zuwachs] as const
-    show_verformungen = art === 'zeitverlauf' || art === 'statisch' || art === 'zuwachs'
+        show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall, bau_zuwachs, show_gesamtverformung] as const
+    show_verformungen = art === 'zeitverlauf' || art === 'statisch' || art === 'zuwachs' || art === 'gesamt'
+    show_gesamtverformung = art === 'gesamt'
     bau_zuwachs = art === 'zuwachs'
     show_dyn_eigenformen = art === 'dyn_eigenform'
     show_eigenformen = art === 'knickfigur'
@@ -5245,13 +5258,13 @@ export function figur_werte(art: string, lastfall = 1): { massstab: number, punk
         drawsystem()
         let massstab = 0.0
         if (art === 'zeitverlauf') massstab = zv_massstab_u()
-        if (art === 'statisch' || art === 'zuwachs' || art === 'bodenpressung') massstab = figur_massstab
+        if (art === 'statisch' || art === 'zuwachs' || art === 'gesamt' || art === 'bodenpressung' || art === 'vorverformung') massstab = figur_massstab
         return { massstab: massstab, punkte: figur_punkte, starr: figur_starr }
     } finally {
         figur_punkte = null
         figur_starr = null;
         [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
-            show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall, bau_zuwachs] = alt
+            show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall, bau_zuwachs, show_gesamtverformung] = alt
         drawsystem()
     }
 }
@@ -7490,6 +7503,34 @@ function draw_feder(two: Two, x0: number, z0: number, alpha: number) {
 }
 
 //--------------------------------------------------------------------------------------------------------
+function draw_vorverformung_starre_enden(two: Two, ielem: number, ikomb: number, sf: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Stabvorverformung an den starren Enden: gerade vom Knoten (verlängerte Parabel) zum elastischen Teil
+    if (System !== 0 || !biegestab(stab[ielem].elTyp)) return
+    const v = stabvorverformung_komb[ielem][ikomb]
+    const w_knoten = (element[ielem] as any).stabvorverformung_starr(ikomb).w as number[]
+    const w_stab = [v.w0a, v.w0e]
+    const laenge = [stab[ielem].aL, stab[ielem].aR]
+    const co = stab[ielem].cosinus, si = stab[ielem].sinus
+    for (let ende = 0; ende < 2; ende++) {
+        if (!(laenge[ende] > 0.0)) continue
+        let xk = stab[ielem].x1, zk = stab[ielem].z1, a = laenge[ende]
+        if (ende === 1) {
+            xk = stab[ielem].x2
+            zk = stab[ielem].z2
+            a = -laenge[ende]
+        }
+        const xx1 = xk - si * w_knoten[ende] * sf
+        const zz1 = zk + co * w_knoten[ende] * sf
+        const xx2 = xk + a * co - si * w_stab[ende] * sf
+        const zz2 = zk + a * si + co * w_stab[ende] * sf
+        const line = two.makeLine(tr.xPix(xx1), tr.zPix(zz1), tr.xPix(xx2), tr.zPix(zz2))
+        line.linewidth = 7
+        figur_starr?.push([ielem + 1, ende + 1, xx1, zz1, xx2, zz2])
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
 function draw_stabvorverformung(two: Two) {
     //----------------------------------------------------------------------------------------------------
 
@@ -7506,6 +7547,7 @@ function draw_stabvorverformung(two: Two) {
     let scalefactor = 0.05 * slmax / maxValue_w0[ikomb]
 
     scalefactor *= scaleFactor_panel
+    figur_massstab = scalefactor
 
     maxU = 0.0
 
@@ -7517,6 +7559,7 @@ function draw_stabvorverformung(two: Two) {
 
             sl = element[ielem].sl
             const [xs1, zs1] = elastischer_anfang(ielem)
+            draw_vorverformung_starre_enden(two, ielem, ikomb, scalefactor)
 
             let w0a = stabvorverformung_komb[ielem][ikomb].w0a
             let w0e = stabvorverformung_komb[ielem][ikomb].w0e

@@ -77,6 +77,8 @@ THEMEN = [
         ("t75", "Bodenpressung bei Kombinationen"),
         ("t76", "Starre Stabenden bei Bauzuständen"),
         ("t77", "Th. II. O. in Laststufen"),
+        ("t78", "Abtriebskraft an starren Stabenden, Th. II. O."),
+        ("t79", "Stabvorverformung an starren Stabenden, Th. II. O."),
         ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
     ]),
     ("Bauzustände, Kriechen und Schwinden", [

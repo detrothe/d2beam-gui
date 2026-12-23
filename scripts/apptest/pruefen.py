@@ -3796,6 +3796,148 @@ PRUEFUNGEN.append(('t77_th2_laststufen', 'K1 in 4 Laststufen: Gleichgewicht am v
 PRUEFUNGEN.append(('t77_th2_laststufen', 'Einspannmoment in 4 Laststufen wie in einem Schritt [kNm]', 0.0, 0.01, lambda z: lagermoment(z, 1) - lagermoment(z, 2)))
 
 
+# T78: Abtriebskraft an den starren Enden. Kragstütze mit elastischer Länge l und starrem Ende b am Kopf
+def stuetze_knicklast(EI, l, b):
+    """kleinste Lösung von k b tan(k l) = 1, P = k² EI"""
+    unten, oben = 1e-9, math.pi / 2.0 / l - 1e-12
+    for _ in range(200):
+        k = (unten + oben) / 2.0
+        if k * b * math.tan(k * l) < 1.0:
+            unten = k
+        else:
+            oben = k
+    return unten * unten * EI
+
+
+def stuetze_kopf(EI, l, b, P, H):
+    """Kopfverschiebung [m] aus EI y'' = P (u - y) + H (L - x), starres Ende bleibt tangential"""
+    k = math.sqrt(P / EI)
+    s, c = math.sin(k * l), math.cos(k * l)
+    B = H / (P * k)
+    A = -B * (s + b * k * c) / (c - b * k * s)
+    return -A - H * (l + b) / P
+
+
+def knotenwerte(z, nr, art='## Knotenverformungen', k=1):
+    """drei Werte des Knotens nr in der k-ten Tabelle mit dieser Überschrift"""
+    stellen = [i for i, r in enumerate(z) if r.startswith(art)]
+    for r in z[stellen[k - 1] + 2:]:
+        f = r.split('\t')
+        if f[0] == str(nr):
+            return [zahl(v) for v in f[1:4]]
+    raise ValueError('Knoten fehlt')
+
+
+def starr_moment(z, komb, element, stelle):
+    """Moment an einem starren Ende, stelle 0 bis 3: Knoten, elastischer Anfang, elastisches Ende, Knoten"""
+    for r in z:
+        f = r.split('\t')
+        if f[0] == 'FIGS' and f[1] == f'starr_moment:{komb}' and int(f[2]) == element:
+            return float(f[4 + stelle])
+    raise ValueError('starr_moment fehlt')
+
+
+_EI78 = 48000.0
+_U78 = stuetze_kopf(_EI78, 3.0, 1.0, 1000.0, 10.0)
+_A78 = stuetze_knicklast(_EI78, 3.0, 1.0) / 1000.0
+_T78A, _T78B, _T78C, _T78D = 't78a_starr_kragstuetze', 't78b_starr_schiefstellung', 't78c_starr_pendelstab', 't78d_starr_schichtenstab'
+_T78E, _T78F, _T78G = 't78e_starr_schicht_nl', 't78f_starr_fussverdrehung', 't78g_starr_dyn_kg'
+for _k in (1, 2):
+    PRUEFUNGEN.append((_T78A, f'K{_k}: Kopfverschiebung quer [mm]', 1000.0 * _U78, 0.02,
+                       lambda z, k=_k: 0.8 * knotenwerte(z, 2, k=k)[0] + 0.6 * knotenwerte(z, 2, k=k)[1]))
+    PRUEFUNGEN.append((_T78A, f'K{_k}: Einspannmoment H L + P u [kNm]', -(40.0 + 1000.0 * _U78), 0.02, lambda z, k=_k: knotenwerte(z, 1, '## Lagerreaktionen', k)[2]))
+    PRUEFUNGEN.append((_T78A, f'K{_k}: α_cr (k b tan k l = 1)', _A78, 0.02, lambda z, k=_k: alpha_cr_k(z, k)))
+    PRUEFUNGEN.append((_T78A, f'K{_k}: Moment am Knoten am Kopf [kNm]', 0.0, 1e-3, lambda z, k=_k: starr_moment(z, k, 8, 3)))
+PRUEFUNGEN.append((_T78B, 'Schiefstellung 20 mm: Kopfverschiebung 20/(α - 1) [mm]', 20.0 / (_A78 - 1.0), 0.02, lambda z: knotenwerte(z, 2)[0]))
+PRUEFUNGEN.append((_T78B, 'Einspannmoment P (u0 + u) [kNm]', -(20.0 + 20.0 / (_A78 - 1.0)), 0.02, lambda z: knotenwerte(z, 1, '## Lagerreaktionen')[2]))
+PRUEFUNGEN.append((_T78C, 'Pendelstab: α_cr (k a tan(k l/2) = 1)', stuetze_knicklast(_EI78, 1.5, 1.0) / 1000.0, 0.02, lambda z: alpha_cr_k(z, 1)))
+PRUEFUNGEN.append((_T78C, 'Pendelstab: Moment am Lager unten [kNm]', 0.0, 1e-3, lambda z: starr_moment(z, 1, 1, 0)))
+PRUEFUNGEN.append((_T78C, 'Pendelstab: Moment am Lager oben [kNm]', 0.0, 1e-3, lambda z: starr_moment(z, 1, 8, 3)))
+PRUEFUNGEN.append((_T78C, 'Pendelstab: Moment am elastischen Anfang V a + P a φ [kNm]', 0.0, 0.02,
+                   lambda z: abs(starr_moment(z, 1, 1, 1)) - 15.0 - 1000.0 * abs(knotenwerte(z, 1)[2]) / 1000.0))
+PRUEFUNGEN.append((_T78D, 'Schichtenstab: α_cr', stuetze_knicklast(540000.0, 3.0, 1.0) / 10000.0, 0.01, lambda z: alpha_cr_k(z, 1)))
+PRUEFUNGEN.append((_T78D, 'Schichtenstab: Kopfverschiebung [mm]', 1000.0 * stuetze_kopf(540000.0, 3.0, 1.0, 10000.0, 100.0), 0.02, lambda z: knotenwerte(z, 2)[0]))
+PRUEFUNGEN.append((_T78E, 'Schichtenstab nichtlinear: Einspannmoment - H L - P u [kNm]', 0.0, 0.03,
+                   lambda z: abs(knotenwerte(z, 1, '## Lagerreaktionen')[2]) - 40.0 - 0.5 * abs(knotenwerte(z, 2)[1])))
+PRUEFUNGEN.append((_T78E, 'Schichtenstab nichtlinear: Moment am Knoten am Kopf [kNm]', 0.0, 1e-3, lambda z: starr_moment(z, 1, 6, 3)))
+_K78 = math.sqrt(1000.0 / _EI78)
+_U78F = 5.0 * (1.0 + math.tan(_K78 * 3.0) / _K78)
+PRUEFUNGEN.append((_T78F, 'Fußverdrehung 5 mrad: Kopfverschiebung φ (a + tan(k l)/k) [mm]', _U78F, 0.02, lambda z: abs(knotenwerte(z, 2)[0])))
+PRUEFUNGEN.append((_T78F, 'Fußverdrehung 5 mrad: Einspannmoment P u [kNm]', _U78F, 0.02, lambda z: abs(knotenwerte(z, 1, '## Lagerreaktionen')[2])))
+PRUEFUNGEN.append((_T78F, 'Fußverdrehung: gezeichnetes Moment am Fußknoten [kNm]', _U78F, 0.02, lambda z: abs(starr_moment(z, 1, 1, 0))))
+PRUEFUNGEN.append((_T78G, 'K - K_G: Eigenfrequenz [Hz]', math.sqrt(10.0 / _U78 / 10.0) / (2.0 * math.pi), 0.006, lambda z: frequenzen(z)[0]))
+
+
+# T79: Stabvorverformung an den starren Enden (V3.14.8): Pendelstab 1 + 3 + 1 m, Parabel mit Stich f von Knoten zu Knoten
+def pendelstab_vorverformt(ei, l, a, p, f):
+    """Drehung am Lager [mrad], Moment in Stabmitte und am elastischen Stabende [kNm]; f [m]. ξ ab Stabmitte, b = l/2:
+    EI w'' = -P (w + w0), also w + w0 = A cos(k ξ) - 8 f/(k L)²; am starren Ende w(b) + a w'(b) = 0"""
+    k, b, laenge = math.sqrt(p / ei), l / 2.0, l + 2.0 * a
+    c = -8.0 * f / (k * laenge) ** 2
+    w0 = f * (1.0 - 4.0 * b * b / laenge ** 2)
+    dw0 = -8.0 * f * b / laenge ** 2
+    amp = (w0 - c + a * dw0) / (math.cos(k * b) - a * k * math.sin(k * b))
+    drehung = abs(-amp * k * math.sin(k * b) - dw0)
+    return 1000.0 * drehung, p * (amp + c), p * (amp * math.cos(k * b) + c)
+
+
+def figur_quer(z, art, element, ende, stelle, achse):
+    """Abstand [mm] eines gezeichneten Punktes des starren Endes von der Stabachse; stelle 0 = Knoten, 1 = elastisches Ende"""
+    werte, sf = figur_starr(z, art)
+    x, zz = werte[(element, ende)][2 * stelle:2 * stelle + 2]
+    (x1, z1), (x2, z2) = achse
+    laenge = math.hypot(x2 - x1, z2 - z1)
+    return 1000.0 * ((zz - z1) * (x2 - x1) - (x - x1) * (z2 - z1)) / laenge / sf
+
+
+def starr_gleichgewicht(z, p, enden, achse):
+    """größte Abweichung | |M| - P |w + w0| | an Knoten und elastischen Stabenden [kNm], Lage aus der gezeichneten Gesamtverformung"""
+    abw = 0.0
+    for element, ende in enden:
+        for stelle in (0, 1):
+            nr = stelle if ende == 1 else 3 - stelle
+            m = abs(starr_moment(z, 1, element, nr))
+            abw = max(abw, abs(m - p * abs(figur_quer(z, 'gesamt:1', element, ende, stelle, achse)) / 1000.0))
+    return abw
+
+
+def figur_sprung(z, art, enden):
+    """größter Abstand [mm] zwischen starrem Ende und Anfang/Ende der gezeichneten Linie des elastischen Teils"""
+    werte, sf = figur_starr(z, art)
+    punkte = figur_punkte(z, art)
+    abw = 0.0
+    for element, ende in enden:
+        q = punkte[element][0 if ende == 1 else -1]
+        w = werte[(element, ende)]
+        abw = max(abw, 1000.0 * math.hypot(q[3] - w[2], q[4] - w[3]) / sf)
+    return abw
+
+
+_T79A, _T79B, _T79C, _T79D, _T79E = 't79a_vorverformung_starr', 't79b_vorverformung_starr_strang', 't79c_vorverformung_starr_schicht', 't79d_vorverformung_starr_schicht_nl', 't79e_vorverformung_starr_schicht4_nl'
+_ACHSE79 = {_T79A: ((0, 0), (3, -4)), _T79B: ((0, 0), (5, 0)), _T79C: ((0, 0), (0, -5)), _T79D: ((0, 0), (5, 0)), _T79E: ((0, 0), (5, 0))}
+_ENDEN79 = {_T79A: ((1, 1), (8, 2)), _T79B: ((1, 1), (4, 2), (5, 1), (10, 2)), _T79C: ((1, 1), (4, 2)), _T79D: ((1, 1), (6, 2)), _T79E: ((1, 1), (2, 2))}
+_P79 = {_T79A: 1000.0, _T79B: 1000.0, _T79C: 10000.0, _T79D: 500.0, _T79E: 500.0}
+for _m, _ei, _tol in ((_T79A, _EI78, 0.02), (_T79C, 540000.0, 0.1)):
+    _soll = pendelstab_vorverformt(_ei, 3.0, 1.0, _P79[_m], 0.02)
+    _n = _ENDEN79[_m][1][0]
+    PRUEFUNGEN.append((_m, 'Drehung am Lager [mrad]', _soll[0], 0.01, lambda z: abs(knotenwerte(z, 1)[2])))
+    PRUEFUNGEN.append((_m, 'Moment am elastischen Anfang P (w + w0) [kNm]', _soll[2], _tol, lambda z: abs(starr_moment(z, 1, 1, 1))))
+    PRUEFUNGEN.append((_m, 'Moment am elastischen Ende P (w + w0) [kNm]', _soll[2], _tol, lambda z, n=_n: abs(starr_moment(z, 1, n, 2))))
+for _m in (_T79A, _T79B, _T79C, _T79D, _T79E):
+    _n = _ENDEN79[_m][-1][0] if _m != _T79B else 5
+    _l = 3 if _m != _T79B else 0            # b: der zweite Stab beginnt am rechten Lager
+    PRUEFUNGEN.append((_m, 'Moment am Lager links [kNm]', 0.0, 2e-3, lambda z: starr_moment(z, 1, 1, 0)))
+    PRUEFUNGEN.append((_m, 'Moment am Lager rechts [kNm]', 0.0, 2e-3, lambda z, n=_n, l=_l: starr_moment(z, 1, n, l)))
+    PRUEFUNGEN.append((_m, 'Gleichgewicht M = P (w + w0) an den starren Enden, Abweichung [kNm]', 0.0, 0.02 if _m != _T79C else 0.1,
+                       lambda z, m=_m: starr_gleichgewicht(z, _P79[m], _ENDEN79[m], _ACHSE79[m])))
+    for _art in ('vorverformung:1', 'gesamt:1'):
+        PRUEFUNGEN.append((_m, f'{_art}: starre Enden schließen an die gezeichnete Linie an, Abstand [mm]', 0.0, 1e-2,
+                           lambda z, m=_m, a=_art: figur_sprung(z, a, _ENDEN79[m])))
+    PRUEFUNGEN.append((_m, 'Vorverformung am linken Lagerknoten [mm]', 0.0, 1e-3, lambda z, m=_m: figur_quer(z, 'vorverformung:1', 1, 1, 0, _ACHSE79[m])))
+for _e in (4, 10):
+    PRUEFUNGEN.append((_T79B, f'Strang: Vorverformung am Zwischenknoten, Element {_e} [mm]', -19.2, 1e-3, lambda z, e=_e: figur_quer(z, 'vorverformung:1', e, 2, 0, _ACHSE79[_T79B])))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

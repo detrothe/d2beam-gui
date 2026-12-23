@@ -153,6 +153,11 @@ export class CTimoshenko_beam extends CElement {
     FL: number[] = Array(6)        // Stabendgrößen nach KGV im lokalen Koordinatensystem
     FL_lf: number[][] = []         // FL je Lastfall (Th. I. O.), für die Zustandslinien der starren Enden
     FL_komb: number[][] = []       // FL je Kombination (Th. II. O. bzw. nichtlinear)
+    // Th. II. O.: Abtriebskraft an den starren Enden, Moment N·a·φ am Knoten (Theorie-Handbuch 11.2)
+    k_starr = [0.0, 0.0]           // N·a_L, N·a_R in der zuletzt aufgestellten Steifigkeitsmatrix
+    phi0_starr = [0.0, 0.0]        // Drehung der starren Enden aus Schiefstellung und Stabvorverformung
+    M_starr = [0.0, 0.0]           // N·a·φ der letzten Rückrechnung
+    M_starr_komb: number[][] = []  // je Kombination, für die Zustandslinien der starren Enden
     Fe: number[] = Array(10).fill(0.0)       // Vorverformungen aus Schiefstellung 1. Eigenwert
     FeVor: number[] = Array(10)    // Vorverformungen aus Stabschiefstellung
 
@@ -215,6 +220,7 @@ export class CTimoshenko_beam extends CElement {
     reset_element(): void {   // zu Beginn jeder Kombination aufrufen
         this.normalkraft = 0.0
         this.Fe.fill(0.0)
+        this.phi0_starr.fill(0.0)
         for (const f of this.gelenkfedern) {
             f.gesetz.anfangszustand()
             f.s = 0.0
@@ -626,6 +632,7 @@ export class CTimoshenko_beam extends CElement {
         for (const f of this.gelenkfedern) { f.gesetz.anfangszustand(); f.s = 0.0; f.N = 0.0 }
         this.normalkraft = 0.0
         this.Fe.fill(0.0)
+        this.phi0_starr.fill(0.0)
     }
 
     // zurück auf die Sollgeometrie ohne Vorverschiebung (zu Beginn jeder Kombination)
@@ -1192,6 +1199,75 @@ export class CTimoshenko_beam extends CElement {
             }
         }
 
+        this.starre_enden_steifigkeit(theorie !== 0)
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Abtriebskraft an den starren Enden (Th. II. O.): dreht sich ein starres Ende der Länge a um φ, wandert der
+    // elastische Stabanfang quer um a·φ, die Normalkraft N (Zug positiv) dreht am Knoten mit N·a·φ zurück.
+    // Das ist ein Diagonalglied an der Knotendrehung (Spalten 2 und 5, auch mit Gelenk am elastischen Stabende).
+    protected starre_enden_steifigkeit(th2: boolean) {
+        this.k_starr[0] = 0.0
+        this.k_starr[1] = 0.0
+        if (th2) {
+            this.k_starr[0] = this.normalkraft * this.aL
+            this.k_starr[1] = this.normalkraft * this.aR
+        }
+        this.estiffG[2][2] += this.k_starr[0]
+        this.estiffG[5][5] += this.k_starr[1]
+    }
+
+    // dasselbe für K_σ (Knickeigenwerte)
+    protected starre_enden_ksig() {
+        this.estiff_sig[2][2] -= this.normalkraft * this.aL
+        this.estiff_sig[5][5] -= this.normalkraft * this.aR
+    }
+
+    // Stabvorverformung an den starren Enden, Kombination ikomb ab 0: die Parabel des elastischen Teils läuft bis zu den
+    // Knoten weiter (Strang: genau die Ordinate des Knotens), das starre Ende verbindet beide Punkte gerade.
+    // w = Ordinaten der Knoten (lokales z), phi = Drehung der starren Enden
+    stabvorverformung_starr(ikomb: number): { w: [number, number], phi: [number, number] } {
+        const erg: { w: [number, number], phi: [number, number] } = { w: [0.0, 0.0], phi: [0.0, 0.0] }
+        const v = stabvorverformung_komb[this.ielem]?.[ikomb]
+        if (!v) return erg
+        const parabel = (x: number) => {
+            const xi = x / this.sl
+            return v.w0a + (v.w0e - v.w0a) * xi + 4.0 * v.w0m * xi * (1.0 - xi)
+        }
+        erg.w[0] = parabel(-this.aL)
+        erg.w[1] = parabel(this.sl + this.aR)
+        if (this.aL > 0.0) erg.phi[0] = -(v.w0a - erg.w[0]) / this.aL
+        if (this.aR > 0.0) erg.phi[1] = -(erg.w[1] - v.w0e) / this.aR
+        return erg
+    }
+
+    // dazu die Lasten aus der Schiefstellung u0 (Systemverschiebungen) und der Stabvorverformung; Anteile an Fe[2] und Fe[5]
+    protected starre_enden_vorverformung(u0: number[], ikomb: number): [number, number] {
+        const v = this.stabvorverformung_starr(ikomb)
+        this.phi0_starr[0] = v.phi[0]
+        this.phi0_starr[1] = v.phi[1]
+        if (this.lm[2] >= 0) this.phi0_starr[0] += u0[this.lm[2]]
+        if (this.lm[5] >= 0) this.phi0_starr[1] += u0[this.lm[5]]
+        return [this.normalkraft * this.aL * this.phi0_starr[0], this.normalkraft * this.aR * this.phi0_starr[1]]
+    }
+
+    // Moment N·a·φ in den Knotenkräften F: gehört nicht zum Moment am elastischen Stabende
+    private starre_enden_moment(ielem: number, ikomb: number, mit_schiefstellung: boolean, mit_lasten: boolean) {
+        const phi = [this.u[2], this.u[5]]
+        if (mit_schiefstellung) {
+            phi[0] += this.phi0_starr[0]
+            phi[1] += this.phi0_starr[1]
+        }
+        if (mit_lasten) {
+            for (let ieload = 0; ieload < neloads; ieload++) {
+                if (eload[ieload].element !== ielem || eload[ieload].art !== 8) continue
+                const faktor = kombiTabelle[ikomb][eload[ieload].lf - 1]
+                if (eload[ieload].node0 === this.nod1) phi[0] += eload[ieload].phi0 * faktor
+                else phi[1] += eload[ieload].phi0 * faktor
+            }
+        }
+        this.M_starr[0] = this.k_starr[0] * phi[0]
+        this.M_starr[1] = this.k_starr[1] * phi[1]
     }
 
     //---------------------------------------------------------------------------------------------
@@ -1355,6 +1431,7 @@ export class CTimoshenko_beam extends CElement {
                 this.estiff_sig[j][k] = -sum * this.normalkraft
             }
         }
+        this.starre_enden_ksig()
     }
 
     //---------------------------------------------------------------------------------------------
@@ -1533,6 +1610,10 @@ export class CTimoshenko_beam extends CElement {
             }
             this.FL[i] = sum
         }
+        const th2_lasten = THIIO_flag === 1 && !nur_steifigkeit
+        this.starre_enden_moment(ielem, iLastf - 1, th2_lasten && iter > 0, th2_lasten)
+        this.FL[2] -= this.M_starr[0]
+        this.FL[5] -= this.M_starr[1]
 
 
         for (i = 0; i < 3; i++) this.FL[i] = -this.FL[i];  // Linke Seite Vorzeichen nach KGV
@@ -1851,6 +1932,12 @@ export class CTimoshenko_beam extends CElement {
             }
         }
 
+        // Th. II. O.: Abtriebskraft am starren Ende aus der vorgegebenen Drehung
+        if (eload[ieload].art === 8) {
+            if (eload[ieload].node0 === this.nod1) eload[ieload].el_r[2] += this.k_starr[0] * eload[ieload].phi0
+            else eload[ieload].el_r[5] += this.k_starr[1] * eload[ieload].phi0
+        }
+
         // ebenso die geschlossenen Gelenke mit Bauphase
         if (eload[ieload].art === 8 && this.bau_gelenke.some((g) => g.zu_ist)) {
             const d0 = new Array(this.neqeG).fill(0.0)
@@ -1980,6 +2067,11 @@ export class CTimoshenko_beam extends CElement {
             this.Fe[i] = Fe[i] = sum          // global
         }
 
+        const M0 = this.starre_enden_vorverformung(u, ikomb)
+        this.Fe[2] += M0[0]
+        this.Fe[5] += M0[1]
+        Fe[2] = this.Fe[2]
+        Fe[5] = this.Fe[5]
     }
 
 
@@ -2117,7 +2209,10 @@ export class CTimoshenko_beam extends CElement {
         // Stabendgrößen dieses Lastfalls bzw. dieser Kombination merken: an den starren Enden
         // gelten V und N vor einer Einzellast am Rand des elastischen Bereichs, nicht dahinter
         if (THIIO_flag === 0 && matprop_flag === 0) this.FL_lf[iLastf] = this.FL.slice()
-        else this.FL_komb[iLastf] = this.FL.slice()
+        else {
+            this.FL_komb[iLastf] = this.FL.slice()
+            this.M_starr_komb[iLastf] = this.M_starr.slice()
+        }
 
 
         const ctx = this.sg_kontext(ielem, iLastf)
@@ -2365,6 +2460,26 @@ export class CTimoshenko_beam extends CElement {
                     }
                 }
             }
+            if (THIIO_flag === 1) this.starre_enden_gesamtverformung(iLastf)
+        }
+    }
+
+    // Gesamtverformung der starren Enden: Schiefstellung und Stabvorverformung dazu (Richtungen des Knotens)
+    private starre_enden_gesamtverformung(iLastf: number) {
+        const v = this.stabvorverformung_starr(iLastf)
+        const laenge = [this.aL, this.aR]
+        for (let ende = 0; ende < 2; ende++) {
+            if (!(laenge[ende] > 0.0)) continue
+            const schief = [0.0, 0.0, 0.0]
+            for (let j = 0; j < 3; j++) {
+                const ieq = this.lm[3 * ende + j]
+                if (ieq >= 0) schief[j] = u0_komb[ieq][iLastf]
+            }
+            const kn = node[this.nod[ende]]
+            const ug = -this.sinus * v.w[ende], wg = this.cosinus * v.w[ende]       // global
+            this.uG_komb_starr[iLastf][ende] += schief[0] + kn.co * ug - kn.si * wg
+            this.wG_komb_starr[iLastf][ende] += schief[1] + kn.si * ug + kn.co * wg
+            this.phiG_komb_starr[iLastf][ende] += schief[2] + v.phi[ende]
         }
     }
 

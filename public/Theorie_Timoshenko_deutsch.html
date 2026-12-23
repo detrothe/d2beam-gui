@@ -4071,6 +4071,15 @@ das Moment verläuft linear (<code>sg_starre_enden</code> in
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><msub><mi>K</mi><mi>a</mi></msub></msub><mo>=</mo><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msub><mi>ℓ</mi><mi>a</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><msub><mi>K</mi><mi>e</mi></msub></msub><mo>=</mo><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msub><mi>ℓ</mi><mi>e</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
 M_{K_a} = M(0) - V(0)\cdot\ell_a, \qquad M_{K_e} = M(L) + V(L)\cdot\ell_e .
 </annotation></semantics></math></p>
+<p>Nach Theorie II. Ordnung kommt die Normalkraft mit dem Hebelarm aus
+der Knotendrehung dazu (Abschnitt 11.2,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+einschließlich Schiefstellung und Stabvorverformung, Abschnitt
+11.4):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><msub><mi>K</mi><mi>a</mi></msub></msub><mo>=</mo><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msub><mi>ℓ</mi><mi>a</mi></msub><mo>−</mo><mi>N</mi><mo>⋅</mo><msub><mi>ℓ</mi><mi>a</mi></msub><mo>⋅</mo><msub><mi>φ</mi><msub><mi>K</mi><mi>a</mi></msub></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><msub><mi>K</mi><mi>e</mi></msub></msub><mo>=</mo><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msub><mi>ℓ</mi><mi>e</mi></msub><mo>+</mo><mi>N</mi><mo>⋅</mo><msub><mi>ℓ</mi><mi>e</mi></msub><mo>⋅</mo><msub><mi>φ</mi><msub><mi>K</mi><mi>e</mi></msub></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M_{K_a} = M(0) - V(0)\cdot\ell_a - N\cdot\ell_a\cdot\varphi_{K_a}, \qquad
+M_{K_e} = M(L) + V(L)\cdot\ell_e + N\cdot\ell_e\cdot\varphi_{K_e} .
+</annotation></semantics></math></p>
 <p>Die Verformungen der starren Enden sind Starrkörperbewegungen der
 Knoten.</p>
 <h1 data-number="10" id="elastische-bettung-1"><span class="header-section-number">10</span> Elastische Bettung</h1>
@@ -5241,6 +5250,48 @@ statt dessen nur</p>
 </annotation></semantics></math></p>
 <p>Damit wird nur die Schiefstellung der Stabsehne erfasst (P-Δ-Effekt),
 nicht die Verkrümmung des Stabes zwischen den Knoten (P-δ-Effekt).</p>
+<p><strong>Starre Enden.</strong> Ein starres Ende verkrümmt sich nicht,
+dreht sich aber mit dem Knoten um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>.
+Der Anfang des elastischen Stabes wandert dabei gegenüber dem Knoten
+quer um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>a</mi></msub><mo>⋅</mo><mi>φ</mi></mrow><annotation encoding="application/x-tex">\ell_a\cdot\varphi</annotation></semantics></math>,
+und die Normalkraft bekommt diesen Hebelarm. Die Neigung der Achse ist
+auf dem starren Ende konstant, die Arbeit der Normalkraft also</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><msub><mi>W</mi><mi>N</mi></msub><mo>=</mo><mi>N</mi><mo>⋅</mo><msub><mi>ℓ</mi><mi>a</mi></msub><mo>⋅</mo><msub><mi>φ</mi><msub><mi>K</mi><mi>a</mi></msub></msub><mo>⋅</mo><mi>δ</mi><msub><mi>φ</mi><msub><mi>K</mi><mi>a</mi></msub></msub><mo>+</mo><mi>N</mi><mo>⋅</mo><msub><mi>ℓ</mi><mi>e</mi></msub><mo>⋅</mo><msub><mi>φ</mi><msub><mi>K</mi><mi>e</mi></msub></msub><mo>⋅</mo><mi>δ</mi><msub><mi>φ</mi><msub><mi>K</mi><mi>e</mi></msub></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\delta W_N = N\cdot\ell_a\cdot\varphi_{K_a}\cdot\delta\varphi_{K_a} + N\cdot\ell_e\cdot\varphi_{K_e}\cdot\delta\varphi_{K_e} .
+</annotation></semantics></math></p>
+<p>In der Elementsteifigkeitsmatrix der Knotenverformungen kommen die
+Diagonalglieder
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>⋅</mo><msub><mi>ℓ</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">N\cdot\ell_a</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>⋅</mo><msub><mi>ℓ</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">N\cdot\ell_e</annotation></semantics></math>
+an den Knotendrehungen dazu, ebenso in den Knickeigenwerten (Kapitel
+12), in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>
+(Abschnitt 13.8) und mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\varphi_0</annotation></semantics></math>
+in den Ersatzlasten der Schiefstellung (Abschnitt 11.4). Bei Druck ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N &lt; 0</annotation></semantics></math>,
+die Steifigkeit nimmt ab. Im Programm:
+<code>starre_enden_steifigkeit</code> in
+<code>timoshenko_beam.ts</code>.</p>
+<p><strong>Beispiel:</strong> Kragstütze mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\ell = 3</annotation></semantics></math>
+m elastischer Länge, starrem Ende
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>e</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\ell_e = 1</annotation></semantics></math>
+m am belasteten Kopf und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI = 48\,000</annotation></semantics></math>
+kNm². Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><msqrt><mrow><mi>P</mi><mi>/</mi><mi>E</mi><mi>I</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">k = \sqrt{P/EI}</annotation></semantics></math>
+lautet die Knickbedingung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>⋅</mo><msub><mi>ℓ</mi><mi>e</mi></msub><mo>⋅</mo><mi>tan</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>⋅</mo><mi>ℓ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k\cdot\ell_e\cdot\tan(k\cdot\ell) = 1</annotation></semantics></math>,
+daraus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><mo>=</mo><mn>7</mn><mspace width="0.167em"></mspace><mn>584</mn></mrow><annotation encoding="application/x-tex">P_{cr} = 7\,584</annotation></semantics></math>
+kN. Ohne die Diagonalglieder käme die Knicklast der nur 3 m langen
+Stütze heraus,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>π</mi><mn>2</mn></msup><mo>⋅</mo><mi>E</mi><mi>I</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>⋅</mo><mi>ℓ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>13</mn><mspace width="0.167em"></mspace><mn>159</mn></mrow><annotation encoding="application/x-tex">\pi^2\cdot EI/(2\cdot\ell)^2 = 13\,159</annotation></semantics></math>
+kN, also 74 % zu viel (App-Test t78).</p>
 <p><strong>Genauigkeit:</strong> Die Ansatzfunktionen sind bei Theorie
 II. Ordnung nicht mehr exakt. Wie gut die Näherung ist, zeigt die
 Knicklast eines beidseitig gelenkig gelagerten Stabes
@@ -5387,10 +5438,60 @@ Ein Stab, der entgegen dem Strang gezeichnet ist, bekommt die Werte mit
 umgekehrtem Vorzeichen, weil sein lokales
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
 in die andere Richtung zeigt. Anfang und Richtung des Strangs folgen der
-Richtung der meisten Stäbe (nach Länge). Starre Enden bleiben gerade.
-Vorhandene Stabvorverformungen der Stäbe im gewählten Lastfall werden
-ersetzt; geändert wird ein Strang, indem du ihn neu anlegst
+Richtung der meisten Stäbe (nach Länge). Die Knoten liegen auch bei
+starren Enden auf der Parabel des Strangs. Vorhandene
+Stabvorverformungen der Stäbe im gewählten Lastfall werden ersetzt;
+geändert wird ein Strang, indem du ihn neu anlegst
 (<code>strang.ts</code>, App-Test t58).</p>
+<p><strong>Starre Enden.</strong> Die Werte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mn>0</mn><mi>a</mi></mrow></msub><annotation encoding="application/x-tex">w_{0a}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mn>0</mn><mi>m</mi></mrow></msub><annotation encoding="application/x-tex">w_{0m}</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mn>0</mn><mi>e</mi></mrow></msub><annotation encoding="application/x-tex">w_{0e}</annotation></semantics></math>
+gelten für den elastischen Teil des Stabes. Ein starres Ende bleibt
+gerade, wird aber mit geneigt: Die Parabel läuft über den elastischen
+Teil hinaus bis zum Knoten weiter, das starre Ende verbindet den Knoten
+mit dem Anfang bzw. Ende des elastischen Teils. Mit den Ordinaten am
+Knoten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mn>0</mn><mo>,</mo><msub><mi>K</mi><mi>a</mi></msub></mrow></msub><mo>=</mo><msub><mi>w</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi>ℓ</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w_{0,K_a} = w_0(-\ell_a)</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mn>0</mn><mo>,</mo><msub><mi>K</mi><mi>e</mi></msub></mrow></msub><mo>=</mo><msub><mi>w</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo>+</mo><msub><mi>ℓ</mi><mi>e</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w_{0,K_e} = w_0(L + \ell_e)</annotation></semantics></math>
+sind die Drehungen der starren Enden</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>φ</mi><mrow><mn>0</mn><mo>,</mo><msub><mi>K</mi><mi>a</mi></msub></mrow></msub><mo>=</mo><mi>−</mi><mfrac><mrow><msub><mi>w</mi><mrow><mn>0</mn><mi>a</mi></mrow></msub><mo>−</mo><msub><mi>w</mi><mrow><mn>0</mn><mo>,</mo><msub><mi>K</mi><mi>a</mi></msub></mrow></msub></mrow><msub><mi>ℓ</mi><mi>a</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>φ</mi><mrow><mn>0</mn><mo>,</mo><msub><mi>K</mi><mi>e</mi></msub></mrow></msub><mo>=</mo><mi>−</mi><mfrac><mrow><msub><mi>w</mi><mrow><mn>0</mn><mo>,</mo><msub><mi>K</mi><mi>e</mi></msub></mrow></msub><mo>−</mo><msub><mi>w</mi><mrow><mn>0</mn><mi>e</mi></mrow></msub></mrow><msub><mi>ℓ</mi><mi>e</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\varphi_{0,K_a} = -\frac{w_{0a} - w_{0,K_a}}{\ell_a}, \qquad \varphi_{0,K_e} = -\frac{w_{0,K_e} - w_{0e}}{\ell_e} .
+</annotation></semantics></math></p>
+<p>Die Normalkraft bekommt damit am Knoten den Hebelarm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mn>0</mn><mi>a</mi></mrow></msub><mo>−</mo><msub><mi>w</mi><mrow><mn>0</mn><mo>,</mo><msub><mi>K</mi><mi>a</mi></msub></mrow></msub></mrow><annotation encoding="application/x-tex">w_{0a} - w_{0,K_a}</annotation></semantics></math>
+bzw.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mn>0</mn><mo>,</mo><msub><mi>K</mi><mi>e</mi></msub></mrow></msub><mo>−</mo><msub><mi>w</mi><mrow><mn>0</mn><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">w_{0,K_e} - w_{0e}</annotation></semantics></math>.
+Gibst du bei einem Stab mit starren Enden
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mn>0</mn><mi>a</mi></mrow></msub><mo>=</mo><msub><mi>w</mi><mrow><mn>0</mn><mi>e</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_{0a} = w_{0e} = 0</annotation></semantics></math>
+und den Stich
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mn>0</mn><mi>m</mi></mrow></msub><annotation encoding="application/x-tex">w_{0m}</annotation></semantics></math>
+ein, ist das der Stich über die elastische Länge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>.
+Der Stich über die ganze Länge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>0</mn></msub><annotation encoding="application/x-tex">L_0</annotation></semantics></math>
+zwischen den Knoten ist dann bei gleich langen starren Enden größer,
+nämlich
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mn>0</mn><mi>m</mi></mrow></msub><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>L</mi><mn>0</mn></msub><mi>/</mi><mi>L</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">w_{0m}\cdot(L_0/L)^2</annotation></semantics></math>.
+Hast du den Stich für die ganze Länge zwischen den Knoten, z. B.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>0</mn></msub><mi>/</mi><mn>300</mn></mrow><annotation encoding="application/x-tex">L_0/300</annotation></semantics></math>,
+dann nimm die Eingabe als Strang, auch für einen einzelnen Stab. d2beam
+rechnet daraus die Ordinaten des elastischen Teils.</p>
+<p><strong>Beispiel:</strong> Beidseitig gelenkig gelagerte Stütze,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>0</mn></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">L_0 = 5</annotation></semantics></math>
+m, davon je 1 m starr an beiden Enden,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI = 48\,000</annotation></semantics></math>
+kNm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">P = 1000</annotation></semantics></math>
+kN, Stich 20 mm über die ganze Länge. Am Anfang des elastischen Teils
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>0</mn></msub><mo>=</mo><mn>12</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">w_0 = 12{,}8</annotation></semantics></math>
+mm, das Moment dort
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>+</mo><msub><mi>w</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>13</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">P\cdot(w + w_0) = 13{,}4</annotation></semantics></math>
+kNm. Ohne die Neigung der starren Enden kämen nur 0,2 kNm heraus
+(App-Test t79).</p>
 <p><strong>Ersatzlasten.</strong> Eine Vorverformung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>0</mn></msub><annotation encoding="application/x-tex">w_0</annotation></semantics></math>
 ändert die Neigung der Stabachse. In der virtuellen Arbeit der

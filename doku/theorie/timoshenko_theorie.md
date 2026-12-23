@@ -1519,6 +1519,14 @@ $$
 M_{K_a} = M(0) - V(0)\cdot\ell_a, \qquad M_{K_e} = M(L) + V(L)\cdot\ell_e .
 $$
 
+Nach Theorie II. Ordnung kommt die Normalkraft mit dem Hebelarm aus der Knotendrehung dazu (Abschnitt 11.2, $\varphi$
+einschließlich Schiefstellung und Stabvorverformung, Abschnitt 11.4):
+
+$$
+M_{K_a} = M(0) - V(0)\cdot\ell_a - N\cdot\ell_a\cdot\varphi_{K_a}, \qquad
+M_{K_e} = M(L) + V(L)\cdot\ell_e + N\cdot\ell_e\cdot\varphi_{K_e} .
+$$
+
 Die Verformungen der starren Enden sind Starrkörperbewegungen der Knoten.
 
 # Elastische Bettung
@@ -2104,6 +2112,24 @@ $$
 Damit wird nur die Schiefstellung der Stabsehne erfasst (P-Δ-Effekt), nicht die Verkrümmung des Stabes
 zwischen den Knoten (P-δ-Effekt).
 
+**Starre Enden.** Ein starres Ende verkrümmt sich nicht, dreht sich aber mit dem Knoten um $\varphi$. Der Anfang des
+elastischen Stabes wandert dabei gegenüber dem Knoten quer um $\ell_a\cdot\varphi$, und die Normalkraft bekommt diesen
+Hebelarm. Die Neigung der Achse ist auf dem starren Ende konstant, die Arbeit der Normalkraft also
+
+$$
+\delta W_N = N\cdot\ell_a\cdot\varphi_{K_a}\cdot\delta\varphi_{K_a} + N\cdot\ell_e\cdot\varphi_{K_e}\cdot\delta\varphi_{K_e} .
+$$
+
+In der Elementsteifigkeitsmatrix der Knotenverformungen kommen die Diagonalglieder $N\cdot\ell_a$ und $N\cdot\ell_e$ an den
+Knotendrehungen dazu, ebenso in den Knickeigenwerten (Kapitel 12), in $\mathbf{K} - \mathbf{K}_G$ (Abschnitt 13.8) und mit
+$\varphi_0$ in den Ersatzlasten der Schiefstellung (Abschnitt 11.4). Bei Druck ist $N < 0$, die Steifigkeit nimmt ab.
+Im Programm: `starre_enden_steifigkeit` in `timoshenko_beam.ts`.
+
+**Beispiel:** Kragstütze mit $\ell = 3$ m elastischer Länge, starrem Ende $\ell_e = 1$ m am belasteten Kopf und
+$EI = 48\,000$ kNm². Mit $k = \sqrt{P/EI}$ lautet die Knickbedingung $k\cdot\ell_e\cdot\tan(k\cdot\ell) = 1$, daraus
+$P_{cr} = 7\,584$ kN. Ohne die Diagonalglieder käme die Knicklast der nur 3 m langen Stütze heraus,
+$\pi^2\cdot EI/(2\cdot\ell)^2 = 13\,159$ kN, also 74 % zu viel (App-Test t78).
+
 **Genauigkeit:** Die Ansatzfunktionen sind bei Theorie II. Ordnung nicht mehr exakt. Wie gut die Näherung ist,
 zeigt die Knicklast eines beidseitig gelenkig gelagerten Stabes ($L = 5$ m, $EI_y = 10^4$ kNm², Skript
 `knicken_konvergenz.py`). Verglichen wird mit der Euler-Knicklast $N_E = \pi^2\cdot EI_y/L^2$ bzw. beim
@@ -2173,9 +2199,29 @@ wie oben mit $\xi = s/L_S$. Jeder Stab bekommt sein Stück als Stabvorverformung
 Ende des elastischen Teils). Das ist exakt, weil jedes Stück einer Parabel wieder eine Parabel ist; der Stich
 des Stücks gegenüber seiner Sehne ist $w_{0m}\,(\ell/L_S)^2$. Ein Stab, der entgegen dem Strang gezeichnet ist,
 bekommt die Werte mit umgekehrtem Vorzeichen, weil sein lokales $z$ in die andere Richtung zeigt. Anfang und
-Richtung des Strangs folgen der Richtung der meisten Stäbe (nach Länge). Starre Enden bleiben gerade.
+Richtung des Strangs folgen der Richtung der meisten Stäbe (nach Länge). Die Knoten liegen auch bei starren Enden auf
+der Parabel des Strangs.
 Vorhandene Stabvorverformungen der Stäbe im gewählten Lastfall werden ersetzt; geändert wird ein Strang, indem
 du ihn neu anlegst (`strang.ts`, App-Test t58).
+
+**Starre Enden.** Die Werte $w_{0a}$, $w_{0m}$ und $w_{0e}$ gelten für den elastischen Teil des Stabes. Ein starres Ende
+bleibt gerade, wird aber mit geneigt: Die Parabel läuft über den elastischen Teil hinaus bis zum Knoten weiter, das starre
+Ende verbindet den Knoten mit dem Anfang bzw. Ende des elastischen Teils. Mit den Ordinaten am Knoten
+$w_{0,K_a} = w_0(-\ell_a)$ und $w_{0,K_e} = w_0(L + \ell_e)$ sind die Drehungen der starren Enden
+
+$$
+\varphi_{0,K_a} = -\frac{w_{0a} - w_{0,K_a}}{\ell_a}, \qquad \varphi_{0,K_e} = -\frac{w_{0,K_e} - w_{0e}}{\ell_e} .
+$$
+
+Die Normalkraft bekommt damit am Knoten den Hebelarm $w_{0a} - w_{0,K_a}$ bzw. $w_{0,K_e} - w_{0e}$. Gibst du bei einem Stab
+mit starren Enden $w_{0a} = w_{0e} = 0$ und den Stich $w_{0m}$ ein, ist das der Stich über die elastische Länge $L$. Der
+Stich über die ganze Länge $L_0$ zwischen den Knoten ist dann bei gleich langen starren Enden größer, nämlich
+$w_{0m}\cdot(L_0/L)^2$. Hast du den Stich für die ganze Länge zwischen den Knoten, z. B. $L_0/300$, dann nimm die Eingabe als
+Strang, auch für einen einzelnen Stab. d2beam rechnet daraus die Ordinaten des elastischen Teils.
+
+**Beispiel:** Beidseitig gelenkig gelagerte Stütze, $L_0 = 5$ m, davon je 1 m starr an beiden Enden, $EI = 48\,000$ kNm²,
+$P = 1000$ kN, Stich 20 mm über die ganze Länge. Am Anfang des elastischen Teils ist $w_0 = 12{,}8$ mm, das Moment dort
+$P\cdot(w + w_0) = 13{,}4$ kNm. Ohne die Neigung der starren Enden kämen nur 0,2 kNm heraus (App-Test t79).
 
 **Ersatzlasten.** Eine Vorverformung $w_0$ ändert die Neigung der Stabachse. In der virtuellen Arbeit der
 Normalkraft steht dann $\int N\cdot(w' + w_0')\cdot\delta w'\,dx$. Der Anteil mit $w_0'$ hängt nicht von den

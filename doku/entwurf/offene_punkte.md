@@ -14,7 +14,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.14.6, 23.12.2026): 2220/2220 Prüfungen bestanden, 398 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.14.8, 23.12.2026): 2280/2280 Prüfungen bestanden, 410 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -199,7 +199,7 @@ Entwurf: `schichtenstab_entwurf.md`.
 - **Verformungsfiguren bei starrem Stabanfang: fertig (V3.14.2, t72).** Zeitverlauf, dynamische Eigenformen und
   Stabvorverformung begannen ohne `aL`; bei Knickfigur und Schiefstellung war nur der Maßpfeil versetzt. Die starren Enden
   selbst zeichnet d2beam bei den statischen Verformungen und im Zeitverlauf (V3.14.3, t73), bei den Eigenformen, der
-  Schiefstellung und der Stabvorverformung noch nicht.
+  Schiefstellung noch nicht (bei der Stabvorverformung seit V3.14.8).
 - **Statische Verformungen, starre Enden: fertig (V3.14.4, t74).** Am gedrehten Lager in die globalen Richtungen gedreht; bei
   Kombinationen nach Th. I. O. blieben sie in der Ausgangslage stehen, weil die Überlagerung nie lief (`el[…].elTyp` gibt es nicht).
 - **Bodenpressung bei Kombinationen nach Th. I. O.: fertig (V3.14.5, t75).** War immer 0 (Zeichnung, Tabelle, PDF), weil die Abfrage
@@ -209,8 +209,13 @@ Entwurf: `schichtenstab_entwurf.md`.
   Knotendrehung vor dem Einbau mit (falsches w auch in der Tabelle), jetzt sitzt der Stab gerade zwischen den Knoten.
 - **Th. II. O. mit Bauphasen oder Laststufen: fertig (V3.14.6, t76d, t77).** Brach mit „keine Konvergenz“ ab (nicht belegte Werte,
   Knickberechnung mit noch nicht eingebauten Knoten).
-- Th. II. O.: die Abtriebskraft N·a·φ über die Länge der starren Enden fehlt vermutlich (t76, Phase 1: Einspannmoment 220,12 statt
-  220,14 kNm), nur an diesem Wert gesehen, nicht untersucht.
+- **Th. II. O., Abtriebskraft an starren Enden: fertig (V3.14.7, t78).** Das Moment N·a·φ am Knoten fehlte in Steifigkeit, K_σ,
+  Schiefstellung, K − K_G und in der Momentenlinie der starren Enden (Kragstütze 3 m + 1 m starr am Kopf: α_cr 74 % zu groß).
+  Wie im Stab gilt die gemittelte Normalkraft, nur Druck.
+- **Stabvorverformung an starren Enden: fertig (V3.14.8, t79).** Die Parabel läuft über den elastischen Teil hinaus bis zum Knoten
+  weiter (beim Strang genau die Ordinate des Strangs), das starre Ende verbindet beide Punkte gerade; Moment N·a·φ0 am Knoten.
+  Dazu die starren Enden in der Zeichnung der Stabvorverformung und in der Gesamtverformung (dort fehlte auch die Schiefstellung).
+  w0m beim Einzelstab gilt für die elastische Länge; Stich über die ganze Länge: Eingabe als Strang (Handbuch 11.4).
 - FNA: starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.

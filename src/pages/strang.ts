@@ -73,7 +73,8 @@ function strang_parabel(L: number, w0a: number, f: number, w0e: number) {
 }
 
 // Stück des Strangs für jeden Stab: Ordinaten am Anfang, in der Mitte und am Ende des elastischen Teils, im lokalen
-// System des Stabes (Stabvorverformung mit eingabeart = 1). Die starren Enden bleiben gerade.
+// System des Stabes (Stabvorverformung mit eingabeart = 1). Die starren Enden bleiben gerade, ihre Knoten liegen auf der
+// verlängerten Parabel, also wieder auf dem Strang (stabvorverformung_starr in timoshenko_beam.ts).
 export function strang_vorverformung(staebe: TStrangStab[], w0a: number, f: number, w0e: number):
     { ok: true; L: number; stuecke: { index: number; w0a: number; w0m: number; w0e: number }[] } | { ok: false; fehler: string } {
     const st = strang_bilden(staebe)

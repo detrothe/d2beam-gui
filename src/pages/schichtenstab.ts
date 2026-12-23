@@ -823,6 +823,8 @@ export class CSchichtStab extends CTimoshenko_beam {
             for (let j = 0; j < this.neqeG; j++) s += f.b[j] * this.u[j]
             for (let j = 0; j < this.neqeG; j++) this.F[j] += f.cT * s * f.b[j]
         }
+        this.F[2] += this.k_starr[0] * this.u[2]            // Abtriebskraft an den starren Enden (Th. II. O.)
+        this.F[5] += this.k_starr[1] * this.u[5]
     }
 
     // lineares Material nach Th. II. O.: Kräfte aus dem Zuwachs ΔP der Spannglieder ohne Verbund (Kombination lf ab 0),
@@ -906,6 +908,7 @@ export class CSchichtStab extends CTimoshenko_beam {
                 for (let k = 0; k < this.neqeG; k++) this.estiffG[j][k] += cT * f.b[j] * f.b[k]
             }
         }
+        this.starre_enden_steifigkeit(theorie !== 0 && !ohne_kg)
     }
 
     // K_σ für α_cr: −N G über alle Freiheitsgrade; Art B (nichtlineares Material): −∫ N(x) b_w b_wᵀ dx im erreichten
@@ -913,6 +916,7 @@ export class CSchichtStab extends CTimoshenko_beam {
     berechneElementsteifigkeitsmatrix_Ksig() {
         if (this.nl && this.KG) this.auf_element(this.KG, -1.0, this.estiff_sig)
         else this.auf_element(this.G, -this.normalkraft, this.estiff_sig)
+        this.starre_enden_ksig()
     }
 
     //---------------------------------------------------------------------------------------------
@@ -1039,7 +1043,10 @@ export class CSchichtStab extends CTimoshenko_beam {
             // nichtlineares Material: die Vorverformung steckt in der Dehnung (Art B), keine Ersatzlast
             this.d0_imp = d0
             this.Fe.fill(0.0)
+            const M0 = this.starre_enden_vorverformung(u, ikomb)  // nur die starren Enden
             for (let j = 0; j < this.neqeG; j++) Fe[j] = 0.0
+            this.Fe[2] = Fe[2] = M0[0]
+            this.Fe[5] = Fe[5] = M0[1]
             return
         }
         const n = this.nfg, N = this.normalkraft
@@ -1050,6 +1057,9 @@ export class CSchichtStab extends CTimoshenko_beam {
             r[a] = N * s
         }
         this.vektor_auf_element(r, this.Fe)
+        const M0 = this.starre_enden_vorverformung(u, ikomb)
+        this.Fe[2] += M0[0]
+        this.Fe[5] += M0[1]
         for (let j = 0; j < this.neqeG; j++) Fe[j] = this.Fe[j]
     }
 
