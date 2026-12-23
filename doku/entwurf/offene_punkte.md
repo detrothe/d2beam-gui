@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 23. Dezember 2026, V3.9.22 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 23. Dezember 2026, V3.9.23 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md` und `vorspannung_entwurf.md`
 sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -23,16 +23,16 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 23.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.22 (federgelenke, mit
+- **Hochladen ausstehend (Stand 23.12.2026, nicht bestätigt):** ganzes `dist/` von V3.9.23 (federgelenke, mit
   Spannglied ohne Verbund, Grenzen für σ_p, Tutorial Vorspannung mit Beispiel 4, neuem Handbuch, K − K_G in der Dynamik,
   gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
   V3.9.16.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.9.22 fehlen dort).
-  2. Englische und französische Kurzdoku berichtigen: Dort steht noch, dass Spannglieder ohne Verbund nicht gehen
-     (Abschnitt 6).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.9.23 fehlen dort).
+  2. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
+     Abschnitt 6.
   3. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
   4. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
@@ -260,9 +260,8 @@ Offen und erledigt (chronologisch):
 
 - Theorie-Handbuch (132 Seiten, Kap. 1–21) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
-- Kurzdoku englisch und französisch, Abschnitt Vorspannung ist seit V3.9.17 falsch: Dort steht „Not yet possible: …
-  unbonded tendons“ bzw. „Pas encore possible : … les câbles non adhérents“, und es sind vier statt drei Beispiele im
-  Tutorial. Es fehlen auch die Absätze zu ohne Verbund (P3a–c) und zu den Grenzen für σ_p.
+- V3.9.23: Kurzdoku englisch und französisch, Abschnitt Vorspannung auf dem deutschen Stand (ohne Verbund P3a–c, Grenzen
+  für σ_p, vier Beispiele im Tutorial).
 - Kurzdoku italienisch und spanisch: Abschnitt Vorspannung fehlt ganz.
 - Kurzdoku deutsch ergänzen (geprüft 23.12.2026): Eigenform-Animation mit Tempo-Regler und Hüllkurve, eigener Abschnitt
   Schichtenstab (bisher nur bei der Vorspannung erwähnt), Extremwerte je Stab, Laststufen abspielen. Schubbettung und

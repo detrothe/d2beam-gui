@@ -394,8 +394,9 @@
 		<a href="#">Prestressing with tendons</a>
 	</h2>
 	<p>
-		d2beam calculates prestressing with <b>immediate bond</b> (pretensioning bed): after release, the prestressing
-		steel is bonded to the concrete and follows every strain of the concrete. Tendons are available in the
+		d2beam calculates prestressing with <b>immediate bond</b> (pretensioning bed) and <b>unbonded</b> prestressing
+		(see below). With immediate bond, the prestressing steel is bonded to the concrete after release and follows
+		every strain of the concrete. Tendons are available in the
 		<i>layered beam</i> and in the <i>Beam d2beam</i>; the cross-section needs the depth h and the modulus of
 		elasticity. The input takes three steps:
 	</p>
@@ -431,7 +432,15 @@
 		the control panel shows the distribution of σ<sub>p</sub>; move the mouse to see the values.
 	</p>
 	<p>
-		<b>Several tendons:</b> A tendon is always present in the cross-section, in every load case and every
+		<b>Limits for σ<sub>p</sub>:</b> Below the “Tendons” tables, d2beam compares the largest σ<sub>p</sub> of each
+		tendon with the limits of EN 1992-1-1 (recommended values): in the load case during tensioning (5.10.2.1) and
+		immediately afterwards (5.10.3), in the combination in service (7.2(5)). The limit in service applies only to
+		the characteristic (rare) combination; d2beam does not know which of your combinations that is. If the
+		σ<sub>p0</sub> you entered already exceeds its limit, a note appears in the log, but the calculation is still
+		carried out. National Annexes may specify other values.
+	</p>
+	<p>
+		<b>Several tendons:</b> A tendon with immediate bond is always present in the cross-section, in every load case and every
 		combination, even if you assign its prestress to a different load case or do not prestress it at all. It belongs
 		to the transformed cross-section or to the layers and strains together with the concrete (bond). A tendon
 		without prestress in a load case therefore acts like reinforcing steel and gets a Δσ<sub>p</sub> from the loads.
@@ -440,14 +449,36 @@
 		the selected load case or combination.
 	</p>
 	<p>
+		<b>Unbonded tendon:</b> In the Tendon dialog, set “Bond” to “unbonded”. The tendon is then anchored only at its
+		ends and slides in the duct in between. σ<sub>p0</sub> is the stress after anchoring and must be the same on all
+		members of the tendon. Further loads elongate the whole tendon, so its force increases by the same ΔP everywhere
+		(the values are given in the log and in the table “Tendons”). The tendon does not count towards the
+		cross-section, friction is neglected. This works for the layered beam and the Beam d2beam, for now only in
+		static analysis. With second-order theory it works only in the layered beam.
+	</p>
+	<p>
+		With <b>nonlinear material properties</b>, the unbonded tendon works only in the layered beam. The order then
+		matters: the first combination that contains the prestress is the stressing combination, in which
+		σ<sub>p</sub> = σ<sub>p0</sub>. Loads that are added only after anchoring go into a separate combination with the
+		stressing combination as initial state (for example K1 = self-weight + prestress, K2 = live load from the end of
+		K1). Always add reinforcing steel as well, otherwise the cracks do not spread.
+	</p>
+	<p>
+		With <b>second-order theory</b>, the tendon in the duct follows the deflection curve. Its compressive force on
+		the concrete therefore does not cause the member to buckle; only the external axial force counts. With linear
+		material, all loads of the combination except the prestress give a Δσ<sub>p</sub>, and the order does not matter.
+		With nonlinear material, the order described above applies here too.
+	</p>
+	<p>
 		For the <b>Beam d2beam</b>, d2beam calculates linearly with transformed cross-section values (prestressing steel
 		and reinforcing steel with n = E<sub>s</sub>/E), first-order theory only. For second-order theory, the cracked
 		state and nonlinear material, use the <b>layered beam</b>. The element load “Turnbuckle” shortens a member
-		stress-free by δ<sub>s</sub>. Not yet possible: post-tensioning with friction, unbonded tendons and
-		time-dependent losses. Three examples with hand calculations (straight tendon with transmission length, parabola
-		with load balancing, restraint moment in a two-span beam) are given in the
+		stress-free by δ<sub>s</sub>. Not yet possible: post-tensioning with subsequent bond and friction, and
+		time-dependent losses. Four examples with hand calculations (straight tendon with transmission length, parabola
+		with load balancing, restraint moment in a two-span beam, unbonded tendon) are given in the
 		<a href="Tutorial_Vorspannung_deutsch.html" target="_blank">tutorial on prestressing</a> (in German, also as
-		<a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>).
+		<a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>), the theory in the
+		<a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">theory manual, chapter 20</a> (in German).
 	</p>
 
 	<h2 id="bettung">

@@ -443,8 +443,9 @@
 				<a href="#">Précontrainte par câbles</a>
 			</h2>
 			<p>
-				d2beam calcule la précontrainte avec <b>adhérence immédiate</b> (banc de précontrainte) : après la
-				détension, l'acier de précontrainte adhère au béton et suit chaque déformation du béton. Les câbles sont
+				d2beam calcule la précontrainte avec <b>adhérence immédiate</b> (banc de précontrainte) et <b>sans
+				adhérence</b> (voir plus bas). Avec l'adhérence immédiate, l'acier de précontrainte adhère au béton après
+				la détension et suit chaque déformation du béton. Les câbles sont
 				disponibles dans la <i>barre multicouche</i> et dans la <i>barre fléchie d2beam</i> ; la section doit pour
 				cela avoir la hauteur h et le module d'élasticité. La saisie se fait en trois étapes :
 			</p>
@@ -484,7 +485,15 @@
 				vois les valeurs.
 			</p>
 			<p>
-				<b>Plusieurs câbles :</b> un câble est toujours présent dans la section, dans chaque cas de charge et
+				<b>Limites pour σ<sub>p</sub> :</b> sous les tableaux « Câbles », d2beam compare le plus grand
+				σ<sub>p</sub> de chaque câble aux limites de l'EN 1992-1-1 (valeurs recommandées) : dans le cas de charge,
+				lors de la mise en tension (5.10.2.1) et juste après (5.10.3) ; dans la combinaison, en service (7.2(5)).
+				La limite en service ne vaut que pour la combinaison caractéristique (rare) ; d2beam ne sait pas laquelle
+				de tes combinaisons c'est. Si le σ<sub>p0</sub> saisi dépasse déjà sa limite, une remarque figure dans le
+				protocole, mais le calcul est quand même effectué. Les annexes nationales peuvent fixer d'autres valeurs.
+			</p>
+			<p>
+				<b>Plusieurs câbles :</b> un câble avec adhérence immédiate est toujours présent dans la section, dans chaque cas de charge et
 				dans chaque combinaison, même si tu attribues sa précontrainte à un autre cas de charge ou si tu ne le
 				mets pas en tension. Il fait partie de la section homogénéisée ou des couches et se déforme avec le
 				béton (adhérence). Un câble sans précontrainte dans un cas de charge agit donc comme une armature passive
@@ -494,15 +503,39 @@
 				de charge ou la combinaison choisis.
 			</p>
 			<p>
+				<b>Câble sans adhérence :</b> dans le dialogue Câble, tu règles « Adhérence » sur « sans adhérence ». Le
+				câble n'est alors ancré qu'à ses extrémités et glisse entre les deux dans la gaine. σ<sub>p0</sub> est la
+				contrainte après l'ancrage et doit être la même sur toutes les barres du câble. Les autres charges
+				allongent tout le câble, sa force augmente donc partout du même ΔP (les valeurs figurent dans le protocole
+				et dans le tableau « Câbles »). Le câble ne compte pas dans la section, le frottement est négligé. Cela
+				fonctionne pour la barre multicouche et la barre fléchie d2beam, pour l'instant seulement en statique. Au
+				second ordre, cela ne fonctionne que dans la barre multicouche.
+			</p>
+			<p>
+				Avec des <b>propriétés de matériau non linéaires</b>, le câble sans adhérence ne fonctionne que dans la
+				barre multicouche. L'ordre compte alors : la première combinaison qui contient la précontrainte est la
+				combinaison de mise en tension, dans laquelle σ<sub>p</sub> = σ<sub>p0</sub>. Les charges qui ne s'ajoutent
+				qu'après l'ancrage, tu les saisis dans une combinaison séparée, avec la combinaison de mise en tension
+				comme état initial (par exemple K1 = poids propre + précontrainte, K2 = charge d'exploitation à partir de
+				la fin de K1). Ajoute toujours aussi des armatures passives, sinon les fissures ne se répartissent pas.
+			</p>
+			<p>
+				Au <b>second ordre</b>, le câble suit dans la gaine la déformée de la barre. Sa force de compression sur le
+				béton ne fait donc pas flamber la barre, seul l'effort normal extérieur compte. Avec un matériau linéaire,
+				toutes les charges de la combinaison sauf la précontrainte donnent un Δσ<sub>p</sub>, l'ordre ne joue aucun
+				rôle. Avec un matériau non linéaire, l'ordre décrit plus haut s'applique ici aussi.
+			</p>
+			<p>
 				Pour la <b>barre fléchie d2beam</b>, d2beam calcule linéairement avec les caractéristiques de la section
 				homogénéisée (acier de précontrainte et acier de béton armé avec n = E<sub>s</sub>/E), uniquement au
 				premier ordre. Pour le second ordre, l'état fissuré et un matériau non linéaire, tu prends la
 				<b>barre multicouche</b>. La charge sur élément « Ridoir » raccourcit une barre sans contrainte de
-				δ<sub>s</sub>. Pas encore possible : la post-tension avec frottement, les câbles non adhérents et les
-				pertes différées. Trois exemples avec calcul à la main (câble droit avec longueur de transmission,
-				parabole avec compensation des charges, moment hyperstatique d'une poutre à deux travées) se trouvent
-				dans le <a href="Tutorial_Vorspannung_deutsch.html" target="_blank">tutoriel sur la précontrainte</a>
-				(en allemand, aussi en <a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>).
+				δ<sub>s</sub>. Pas encore possible : la post-tension adhérente avec frottement et les pertes
+				différées. Quatre exemples avec calcul à la main (câble droit avec longueur de transmission, parabole avec
+				compensation des charges, moment hyperstatique d'une poutre à deux travées, câble sans adhérence) se
+				trouvent dans le <a href="Tutorial_Vorspannung_deutsch.html" target="_blank">tutoriel sur la précontrainte</a>
+				(en allemand, aussi en <a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>), la théorie dans
+				le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">manuel théorique, chapitre 20</a> (en allemand).
 			</p>
 
 			<h2 id="bettung">
