@@ -225,7 +225,8 @@ gebraucht wird.
 | $E_{hyst}$ | in Hysterese dissipierte Arbeit | 16.5 |
 | $\beta$, $\gamma$, $\alpha$ | Beiwerte der Zeitintegration nach Newmark bzw. HHT-α | 22.2, 22.3 |
 | $\mathbf{K}^*$ | wirksame Steifigkeit der Zeitintegration | 22.2 |
-| $\Delta t_{cr}$, $\omega_{max}$ | Stabilitätsgrenze des Zeitschritts, größte Eigenkreisfrequenz | 22.4 |
+| $\Delta t_{cr}$, $\omega_{max}$ | Stabilitätsgrenze des Zeitschritts, größte Eigenkreisfrequenz | 22.4, 22.11 |
+| $\mathbf{M}_L$ | Massenmatrix mit konzentrierten Massen | 22.11 |
 | $E_{kin}$, $E_{el}$, $E_D$, $W$ | kinetische und elastische Energie, Dämpfungsarbeit, Arbeit der Lasten | 22.9 |
 | $m_s$, $y$, $\mathbf{n}$, $g_0$ | Stoßkörper: Masse, Weg in Stoßrichtung, Richtung, Abstand am Anfang | 22.8 |
 | $F_K(s)$, $k_e$ | Kontaktkraft über der Eindrückung, Steigung der Entlastung | 22.8 |
@@ -345,7 +346,7 @@ Ansatzfunktionen mit Blasen, numerische Integration, gerissener Beton, Zuggurtmo
 Formulierung für die Normalkraft.
 
 Teil 9 (Kapitel 21 und 22) behandelt das Antwortspektrum nach EC 8 und die Zeitintegration am vollen System nach Newmark
-und HHT-α, auch mit Stoßkörper.
+und HHT-α und mit zentralen Differenzen, auch mit Stoßkörper.
 
 ## Annahmen
 
@@ -5390,6 +5391,9 @@ Abschnitt 22.7. Einen Stoßkörper, zum Beispiel eine fallende Kugel, gibt es nu
 **Grenzen:** $\mathbf{K} - \mathbf{K}_G$ (Abschnitt 13.8) gibt es nur beim modalen Verfahren. Den Schichtenstab rechnet die
 Zeitintegration nur mit linearen Materialeigenschaften, weil Materialgesetze für wechselnde Belastung fehlen.
 
+Zur Auswahl stehen Newmark, HHT-α und die zentralen Differenzen. Die ersten beiden sind für fast alle Aufgaben richtig, das dritte
+Verfahren braucht sehr kleine Zeitschritte und steht deshalb am Ende des Kapitels (Abschnitt 22.11).
+
 ## Verfahren von Newmark
 
 Zu lösen ist die Bewegungsgleichung aus Abschnitt 16.1:
@@ -5465,6 +5469,7 @@ schreibt die Grenze in die Ausgabe.
 | Newmark, $\beta = \tfrac14$ | +0,19 % | +0,74 % |
 | HHT-α, $\alpha = -0{,}1$ | +0,24 % | +0,93 % |
 | Newmark, $\beta = \tfrac16$ | +0,09 % | +0,37 % |
+| zentrale Differenzen (Abschnitt 22.11) | −0,09 % | −0,38 % |
 
 Der Fehler geht mit $\Delta t^2$ zurück und wächst als Phasenverschiebung mit jeder Schwingung an. Als Anhalt nimmst du
 $\Delta t \le T/20$ für die höchste Eigenform, auf die es ankommt. Ist $\Delta t$ größer als $T_1/20$, gibt d2beam
@@ -5694,6 +5699,97 @@ Verschiebung der Spitze nach 1 s, also nach 2,4 Schwingungen, in mm (App-Tests t
 Der Unterschied von 2 % kommt allein aus der Phasenverschiebung: Die Amplitude bleibt bei Newmark genau 10 mm. Mit
 $\Delta t = 0{,}001$ s wäre er hundertmal kleiner. Bei HHT-α fehlen nach 1 s nur 0,18 % der Energie.
 
+## Explizit: zentrale Differenzen
+
+Newmark und HHT-α sind **implizit**: Die neue Verschiebung steht auf beiden Seiten der Gleichung, in jedem Schritt ist ein
+Gleichungssystem zu lösen. Die zentralen Differenzen sind **explizit**. Sie schreiben das Gleichgewicht am **Anfang** des
+Schritts an, dort ist alles bekannt:
+
+$$
+\mathbf{M}_L\,\ddot{\mathbf{u}}_n = \mathbf{F}_n - \mathbf{K}\,\mathbf{u}_n - \mathbf{B}\,\mathbf{r}_n - \mathbf{C}\,\dot{\mathbf{u}}_{n-1/2} ,
+$$
+
+$$
+\dot{\mathbf{u}}_{n+1/2} = \dot{\mathbf{u}}_{n-1/2} + \Delta t\,\ddot{\mathbf{u}}_n , \qquad
+\mathbf{u}_{n+1} = \mathbf{u}_n + \Delta t\,\dot{\mathbf{u}}_{n+1/2} .
+$$
+
+Die Geschwindigkeit wird in der Mitte der Schritte bestimmt, daher der Name. Der Start ist
+$\dot{\mathbf{u}}_{1/2} = \dot{\mathbf{u}}_0 + \tfrac12\,\Delta t\,\ddot{\mathbf{u}}_0$. Nichtlineare Federn und der Kontakt des Stoßkörpers brauchen
+keine Iteration, denn ihre Verformung $\mathbf{s}_{n+1}$ folgt direkt aus $\mathbf{u}_{n+1}$. Nur die Abhängigkeit $M_y(N)$ bei
+M-N-Interaktion wird noch iteriert.
+
+**Konzentrierte Massen.** Das Verfahren lohnt sich nur, wenn die Massenmatrix diagonal ist. d2beam nimmt deshalb nach Hinton, Rock
+und Zienkiewicz [28] von jeder Elementmassenmatrix nur die Diagonale und vergrößert sie je Richtung so, dass die Gesamtmasse
+stimmt. Für den schubstarren Stab ergibt das an jedem Ende
+
+$$
+m_u = m_w = \tfrac12\,\mu L , \qquad m_\varphi = \tfrac{1}{78}\,\mu L^3 .
+$$
+
+Starre Stabenden koppeln die Freiheitsgrade eines Knotens, $\mathbf{M}_L$ ist dann nur fast diagonal. d2beam zerlegt die Matrix
+deshalb einmal am Anfang. Auch die Lasten aus der Bodenbeschleunigung greifen jetzt an den Knoten an. Teile ein Feld daher in
+mindestens acht Elemente. Die erste Eigenfrequenz eines Einfeldträgers mit acht Elementen ist mit konzentrierten Massen nur um
+0,2 % kleiner als mit konsistenten.
+
+**Freiheitsgrade ohne Masse** sind nicht erlaubt, weil sich ihre Beschleunigung nicht berechnen lässt. d2beam nennt Knoten und
+Richtung und rechnet nicht. Oft ist es die Verdrehung an einem Knoten ohne Stabmasse oder in einem Federgelenk. Gib dort eine
+Drehmasse ein oder im Tab Dynamik einen Mindestwert auf der Diagonalen der Massenmatrix.
+
+**Kritischer Zeitschritt.** Die Lösung bleibt nur beschränkt, solange der Zeitschritt klein genug ist:
+
+$$
+\Delta t_{cr} = \frac{2}{\omega_{max}} , \qquad \text{mit Dämpfung:} \quad
+\Delta t_{cr} = \frac{2}{\omega_{max}}\left(\sqrt{1 + \xi^2} - \xi\right) .
+$$
+
+$\xi$ ist der Dämpfungsgrad der höchsten Eigenform. Für beliebige Matrizen $\mathbf{C}$ prüft d2beam genauer: $\Delta t_{cr}$ ist der
+größte Zeitschritt, für den $4\,\mathbf{M}_L - \Delta t^2\,\mathbf{K} - 2\,\Delta t\,\mathbf{C}$ positiv definit ist. Jede nichtlineare
+Feder und der Kontakt gehen dabei mit ihrer steilsten Steigung ein, die Grenze gilt also in jedem Zustand. Ist dein $\Delta t$ größer
+als $\Delta t_{cr}$, rechnet d2beam nicht. Mit **„Δt automatisch“** nimmt es $0{,}9\,\Delta t_{cr}$, für die Genauigkeit aber höchstens
+$T_1/20$.
+
+Für ein einzelnes, schubstarres Element kannst du die Größe abschätzen:
+
+$$
+\Delta t_{Dehnung} = L\,\sqrt{\frac{\mu}{EA}} , \qquad
+\Delta t_{Biegung} \approx \frac{2\,L^2}{22{,}7}\,\sqrt{\frac{\mu}{EI}} .
+$$
+
+| IPE 300, Elementlänge | Dehnung | Biegung |
+|:----------------------|:--------------:|:--------------:|
+| 1,00 m | 0,19 ms | 0,14 ms |
+| 0,50 m | 0,097 ms | 0,034 ms |
+| 0,25 m | 0,048 ms | 0,0085 ms |
+
+Halbe Elementlänge bedeutet bei Biegung also viermal so viele Zeitschritte. Ebenso wirken steife Federn, sehr leichte Teile und kleine
+Drehmassen. Braucht die Rechnung mehr als 1 000 000 Zeitschritte, meldet d2beam das und nennt die Stelle.
+
+**Dämpfung.** Der Anteil $\beta\,\mathbf{K}$ der Rayleigh-Dämpfung dämpft hohe Frequenzen besonders stark und verkleinert dadurch
+$\Delta t_{cr}$. Beim Einfeldträger unten genügt $\beta = 0{,}001$ s, und aus 0,143 ms werden 0,010 ms. Nimm hier deshalb möglichst nur
+$\alpha\,\mathbf{M}$.
+
+**Energiebilanz.** Für die Kontrolle nimmt d2beam die kinetische Energie aus den beiden Geschwindigkeiten vor und nach dem
+Zeitpunkt, $\tfrac12\,\dot{\mathbf{u}}_{n-1/2}^T\,\mathbf{M}_L\,\dot{\mathbf{u}}_{n+1/2}$. Damit geht die Bilanz bei linearen Systemen genau auf. Die Tabelle
+zeigt weiter $E_{kin}$ zum Zeitpunkt selbst.
+
+**Welches Verfahren?** Für Ausschwingen und Erdbeben sind HHT-α und Newmark fast immer die bessere Wahl, weil der Zeitschritt sich nach der
+Genauigkeit richtet und nicht nach dem steifsten Element. Die zentralen Differenzen passen zu sehr kurzen Vorgängen wie einem Stoß. Und sie sind
+eine unabhängige Kontrolle: Ein anderes Verfahren muss dasselbe Ergebnis liefern.
+
+**Beispiele** (Sollwerte aus `scripts/apptest/nachrechnung/t69_nachrechnung.py`):
+
+| App-Test | Fall | Größe | Soll | d2beam |
+|:-----|:----------------------------------------|:-------------|--------:|--------:|
+| t69a | $\omega = 15$ 1/s, aus 10 mm, $\Delta t = 0{,}01$ s | $w(1\,\text{s})$ [mm] | −7,688 | −7,688 |
+| t69b | Einfeldträger IPE 300, 8 m, 8 Elemente | $\Delta t_{cr}$ [ms] | 0,1434 | 0,1433 |
+| | | $w(0{,}2\,\text{s})$ [mm] | 5,455 | 5,455 |
+| t69d | Kugel auf 1 t (wie t68c) | $F_{max}$ [kN] | 134,46 | 134,46 |
+| t69d2 | Pkw auf den Kragarm (wie t68g) | $F_{max}$ [kN] | 386,35 | 386,35 |
+| t69h | Fließgelenk mit Halbsinus (wie t67a) | $E_{hyst}$ [kNm] | 0,5594 | 0,5594 |
+
+d2beam zeigt $\Delta t_{cr}$ abgerundet an, damit der angezeigte Wert noch zulässig ist. Exakt wäre bei t69a $w = -7{,}597$ mm. Die zentralen Differenzen **verkürzen** die Periode, hier um 0,09 %; Newmark mit $\beta = \tfrac14$ verlängert sie.
+
 # Anhang A: Nachrechnung mit SymPy {-}
 
 Die Formeln dieses Handbuchs wurden mit Python-Skripten und dem Computeralgebra-Paket SymPy nachgerechnet. Die
@@ -5819,4 +5915,7 @@ Structural Dynamics. Earthquake Engineering and Structural Dynamics 5 (1977), S.
 
 \[27\] DIN EN 1991-1-7: Eurocode 1: Einwirkungen auf Tragwerke – Teil 1-7: Allgemeine Einwirkungen –
 Außergewöhnliche Einwirkungen, mit Nationalem Anhang DIN EN 1991-1-7/NA.
+
+\[28\] Hinton, E.; Rock, T.; Zienkiewicz, O. C.: A Note on Mass Lumping and Related Processes in the Finite Element
+Method. Earthquake Engineering and Structural Dynamics 4 (1976), S. 245–249.
 :::

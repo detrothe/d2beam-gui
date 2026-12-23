@@ -5,6 +5,10 @@
 //   u_{n+1} = u_n + h v_n + h² ((1/2 - β) a_n + β a_{n+1}),   v_{n+1} = v_n + h ((1 - γ) a_n + γ a_{n+1})
 // Mit α = 0 ist das Newmark mit frei wählbarem β und γ, bei HHT-α folgen β = (1-α)²/4 und γ = (1-2α)/2.
 //
+// Explizit mit zentralen Differenzen (Stufe 4), M diagonal oder fast diagonal (konzentrierte Massen):
+//   v_{n+1/2} = v_{n-1/2} + h a_n,   u_{n+1} = u_n + h v_{n+1/2},   M a_n = F_n - K u_n - B r_n - C v_{n-1/2}
+// Start mit v_{1/2} = v_0 + h/2 a_0. Stabil nur bis zum kritischen Zeitschritt (kritischer_zeitschritt).
+//
 // Nichtlineare Federn (Stufe 2) stehen mit ihrer Anfangssteifigkeit c in K, der Rest wirkt als Pseudokraft
 // r = F(s) - c s - r_0 (Spalten von B: Richtung b der Federn). Der Newton-Schritt am vollen System lässt sich damit exakt auf
 // die Federverformungen s = s_0 + Bᵀ u zurückführen: u = û - (1+α) K*⁻¹ B r, also s = ŝ - H r mit H = (1+α) Bᵀ K*⁻¹ B. K* bleibt
@@ -30,6 +34,7 @@ export interface TDirektParameter {
     alpha: number;             // HHT-α, -1/3 <= α <= 0
     beta: number;
     gamma: number;
+    explizit: boolean;         // zentrale Differenzen, α, β und γ dann ohne Bedeutung
     ausgabe_k: number;         // jeder k-te Rechenschritt wird gespeichert
 }
 
@@ -151,9 +156,10 @@ class TProfilCholesky {
 }
 
 //------------------------------------------------------------------------------------------------
-function omega_max(K: TZeilen, M: TProfilCholesky, n: number): number {
+function omega_max(K: TZeilen, M: TProfilCholesky, n: number, form: Float64Array | null = null): number {
     //--------------------------------------------------------------------------------------------
-    // größte Eigenkreisfrequenz aus der Vektoriteration mit M⁻¹ K; unendlich bei Freiheitsgraden ohne Masse
+    // größte Eigenkreisfrequenz aus der Vektoriteration mit M⁻¹ K; unendlich bei Freiheitsgraden ohne Masse. In form kommt auf
+    // Wunsch die Eigenform zurück
     if (M.uebersprungen.some((x) => x)) return Infinity;
     const x = new Float64Array(n);
     const y = new Float64Array(n);
@@ -170,6 +176,7 @@ function omega_max(K: TZeilen, M: TProfilCholesky, n: number): number {
         lambda = neu;
         if (fertig) break;
     }
+    if (form) form.set(x);
     return Math.sqrt(lambda);
 }
 
@@ -300,6 +307,79 @@ function zeitschritt_kontakt(sys: TDynSystem): number {
     return Math.PI * Math.sqrt(m_red / k) / 30.0;
 }
 
+//------------------------------------------------------------------------------------------------
+export interface TKritisch {
+    //--------------------------------------------------------------------------------------------
+    dt_cr: number;             // kritischer Zeitschritt der zentralen Differenzen in s
+    dt_cr_ungedaempft: number; // ohne C
+    gleichung: number;         // Freiheitsgrad mit dem größten Anteil an der höchsten Eigenform (neq = Stoßkörper)
+    ohne_masse: number[];      // Freiheitsgrade ohne Masse, dann ist kein Zeitschritt klein genug
+}
+
+//------------------------------------------------------------------------------------------------
+export function kritischer_zeitschritt(tragwerk: TDynSystem): TKritisch {
+    //--------------------------------------------------------------------------------------------
+    // Zentrale Differenzen sind stabil, solange 4 M - h² K - 2 h C positiv definit ist, für einen Einmassenschwinger also bis
+    //   h = 2/ω (√(1 + ξ²) - ξ),   ohne Dämpfung bis h = 2/ω_max.
+    // K mit der steilsten Steigung aller nichtlinearen Federn und des Kontakts: so gilt die Grenze in jedem Zustand. ω_max aus der
+    // Vektoriteration liegt etwas unter dem genauen Wert, deshalb entscheidet die Zerlegung.
+    let sys = tragwerk;
+    if (tragwerk.stoss) sys = system_mit_stoss(tragwerk);
+    const n = sys.neq;
+    const M_zerlegt = new TProfilCholesky(sys.M, true);
+    const ohne_masse: number[] = [];
+    for (let i = 0; i < n; i++) {
+        if (M_zerlegt.uebersprungen[i]) ohne_masse.push(i);
+    }
+    if (ohne_masse.length > 0) return { dt_cr: 0.0, dt_cr_ungedaempft: 0.0, gleichung: ohne_masse[0], ohne_masse: ohne_masse };
+
+    const K_max = sys.K.map((zeile) => zeile.slice());
+    for (const fe of sys.federn) {
+        const dc = Math.max(0.0, fe.gesetz.steilste() - fe.c);
+        for (let i = 0; i < fe.ieq.length; i++) {
+            for (let j = 0; j < fe.ieq.length; j++) {
+                if (fe.ieq[i] >= 0 && fe.ieq[j] >= 0) K_max[fe.ieq[i]][fe.ieq[j]] += dc * fe.b[i] * fe.b[j];
+            }
+        }
+    }
+    const form = new Float64Array(n);
+    const omega = omega_max(zeilen_aus_matrix(K_max), M_zerlegt, n, form);
+    if (!(omega > 0.0)) return { dt_cr: Infinity, dt_cr_ungedaempft: Infinity, gleichung: 0, ohne_masse: [] };
+    let gleichung = 0;
+    for (let i = 1; i < n; i++) {
+        if (sys.M[i][i] * form[i] * form[i] > sys.M[gleichung][gleichung] * form[gleichung] * form[gleichung]) gleichung = i;
+    }
+
+    const stabil = (h: number, C: number[][] | undefined): boolean => {
+        const A: number[][] = [];
+        for (let i = 0; i < n; i++) {
+            const zeile = new Array(n).fill(0.0);
+            for (let j = 0; j < n; j++) {
+                zeile[j] = 4.0 * sys.M[i][j] - h * h * K_max[i][j];
+                if (C) zeile[j] -= 2.0 * h * C[i][j];
+            }
+            A.push(zeile);
+        }
+        return new TProfilCholesky(A).ok;
+    };
+    const grenze = (C: number[][] | undefined): number => {
+        const oben = 2.0 / omega;
+        if (stabil(oben * (1.0 - 1.0e-6), C)) return oben * (1.0 - 1.0e-6);
+        let a = 0.0;
+        let b = oben;
+        for (let k = 0; k < 24; k++) {
+            const mitte = 0.5 * (a + b);
+            if (stabil(mitte, C)) a = mitte;
+            else b = mitte;
+        }
+        return a;
+    };
+    const ungedaempft = grenze(undefined);
+    let dt_cr = ungedaempft;
+    if (sys.C) dt_cr = grenze(sys.C);
+    return { dt_cr: dt_cr, dt_cr_ungedaempft: ungedaempft, gleichung: gleichung, ohne_masse: [] };
+}
+
 // Zerlegung von K* und Beiwerte für eine Schrittweite
 interface TSchrittweite { c0: number; c1: number; zerlegung: TProfilCholesky; federn: TFederNachgiebigkeit }
 
@@ -393,8 +473,10 @@ class TKontaktverlauf {
 }
 
 //------------------------------------------------------------------------------------------------
-export class NewmarkHHT implements Zeitintegrator {
+export class DirekteIntegration implements Zeitintegrator {
     //--------------------------------------------------------------------------------------------
+    // Newmark und HHT-α (implizit) sowie zentrale Differenzen (explizit). Anfangswerte, Federn, Stoßkörper, Energien und
+    // Ausgabe sind gemeinsam, verschieden ist nur der einzelne Zeitschritt
     readonly name: string;
 
     constructor(private readonly p: TDirektParameter) {
@@ -408,7 +490,7 @@ export class NewmarkHHT implements Zeitintegrator {
         const neq = sys.neq;
         const nt = t.length;
         const dt = t[1] - t[0];
-        const { alpha, beta, gamma, ausgabe_k } = this.p;
+        const { alpha, beta, gamma, explizit, ausgabe_k } = this.p;
         const hinweise: string[] = [];
         const federn = sys.federn;
         const ns = federn.length;
@@ -458,11 +540,12 @@ export class NewmarkHHT implements Zeitintegrator {
             schrittweiten.set(h, neu);
             return neu;
         };
-        if (!schrittweite(dt)) return 'wirksame Steifigkeitsmatrix nicht positiv definit';
+        if (!explizit && !schrittweite(dt)) return 'wirksame Steifigkeitsmatrix nicht positiv definit';
         const M_zerlegt = new TProfilCholesky(sys.M, true);
+        if (explizit && M_zerlegt.uebersprungen.some((x) => x)) return 'Freiheitsgrade ohne Masse';
 
         // ---- Stabilitätsgrenze, wenn β < γ/2 (Newmark nur bedingt stabil) -------------------------
-        if (alpha === 0.0 && beta < 0.5 * gamma - 1.0e-12) {
+        if (!explizit && alpha === 0.0 && beta < 0.5 * gamma - 1.0e-12) {
             const w = omega_max(K, M_zerlegt, neq);
             const dt_cr = w > 0.0 ? 1.0 / (w * Math.sqrt(0.5 * gamma - beta)) : Infinity;
             hinweise.push('dt_cr=' + dt_cr);
@@ -595,6 +678,11 @@ export class NewmarkHHT implements Zeitintegrator {
         if (stoss) y_v = new Float64Array(n_aus);
         const Mv = new Float64Array(neq);
         const K_linear = new Float64Array(neq);
+        // Zentrale Differenzen: Für die Kontrolle zählt ½ v_{n-1/2}ᵀ M v_{n+1/2} = ½ v_nᵀ M v_n - h²/8 a_nᵀ M a_n, damit geht die
+        // Bilanz linear genau auf. h_alt: letzter Zeitschritt, E_wechsel: Ausgleich beim Start und bei wechselnder Schrittweite
+        const Ma = new Float64Array(neq);
+        let h_alt = 0.0;
+        let E_wechsel = 0.0;
         let W = 0.0;
         let E_d = 0.0;
         let E_max = 0.0;
@@ -627,7 +715,12 @@ export class NewmarkHHT implements Zeitintegrator {
             }
             if (i === 0) energie.E0 = E_el + E_kin;
             E_max = Math.max(E_max, E_kin + E_el, Math.abs(W_ges), E_d, E_hyst);
-            rest_max = Math.max(rest_max, Math.abs(energie.E0 + W_ges - E_kin - E_el - E_d - E_hyst));
+            let E_versatz = 0.0;
+            if (explizit) {
+                mal_vektor(M, a, Ma);
+                E_versatz = E_wechsel - h_alt * h_alt / 8.0 * skalarprodukt(a, Ma);
+            }
+            rest_max = Math.max(rest_max, Math.abs(energie.E0 + W_ges - E_kin - E_versatz - E_el - E_d - E_hyst));
             if (i % ausgabe_k === 0) {
                 const k = i / ausgabe_k;
                 for (let e = 0; e < neq; e++) q[e][k] = u[e];
@@ -706,6 +799,46 @@ export class NewmarkHHT implements Zeitintegrator {
             return '';
         };
 
+        // dasselbe mit zentralen Differenzen
+        const v_halb = v.slice();                   // Geschwindigkeit in der Mitte des letzten Schritts
+        const federn_direkt = feder_nachgiebigkeit(federn, satz.mitN, neq, 1.0, (y) => { y.fill(0.0); });
+        const schritt_explizit = (F_neu: Float64Array, tA: number, h: number): string => {
+            if (h !== h_alt) {
+                mal_vektor(M, a, Ma);
+                E_wechsel += (h * h - h_alt * h_alt) / 8.0 * skalarprodukt(a, Ma);
+            }
+            for (let e = 0; e < neq; e++) {
+                v_halb[e] += 0.5 * (h_alt + h) * a[e];
+                hilf[e] = h * v_halb[e];
+                x[e] = u[e] + hilf[e];
+            }
+            h_alt = h;
+            if (!Number.isFinite(skalarprodukt(x, x))) return 'instabil';
+            if (ns > 0 && !federn_loesen(x, federn_direkt, 1.0, tA + h)) return 'keine Konvergenz bei t = ' + (tA + h).toFixed(4) + ' s';
+
+            let dW = 0.0;
+            for (let e = 0; e < neq; e++) {
+                dW += 0.5 * (F_alt[e] + F_neu[e]) * hilf[e];
+                u[e] = x[e];
+            }
+            W += dW;
+            innere_kraefte();
+            if (mit_C) {
+                Cv_alt.set(Cv);
+                mal_vektor(C, v_halb, Cv);
+                for (let e = 0; e < neq; e++) E_d += 0.5 * (Cv_alt[e] + Cv[e]) * hilf[e];
+            }
+            for (let e = 0; e < neq; e++) a[e] = F_neu[e] - Ku[e] - Cv[e];
+            M_zerlegt.loesen(a);
+            for (let e = 0; e < neq; e++) v[e] = v_halb[e] + 0.5 * h * a[e];
+            F_alt.set(F_neu);
+            return '';
+        };
+        const weiter = (F_neu: Float64Array, tA: number, h: number): string => {
+            if (explizit) return schritt_explizit(F_neu, tA, h);
+            return schritt(F_neu, tA, h, 0);
+        };
+
         // Stoßkörper: Teilung des Zeitschritts bei Kontakt und Vorhersage, ob er im nächsten Schritt möglich ist
         let n_teil = 1;
         if (stoss) n_teil = Math.max(1, Math.ceil(dt / zeitschritt_kontakt(sys) - 1.0e-9));
@@ -725,7 +858,7 @@ export class NewmarkHHT implements Zeitintegrator {
             let n = 1;
             if (n_teil > 1 && kontakt_moeglich()) n = n_teil;
             if (n === 1) {
-                const fehler = schritt(F_ende, t[i - 1], dt, 0);
+                const fehler = weiter(F_ende, t[i - 1], dt);
                 if (fehler !== '') return fehler;
             } else {
                 n_teilschritte += n;
@@ -733,7 +866,7 @@ export class NewmarkHHT implements Zeitintegrator {
                 F_anfang.set(F_alt);
                 for (let k = 1; k <= n; k++) {
                     for (let e = 0; e < neq; e++) F_teil[e] = F_anfang[e] + (F_ende[e] - F_anfang[e]) * k / n;
-                    const fehler = schritt(F_teil, t[i - 1] + (k - 1) * dt / n, dt / n, 0);
+                    const fehler = weiter(F_teil, t[i - 1] + (k - 1) * dt / n, dt / n);
                     if (fehler !== '') return fehler;
                     if (k < n) federn_auswerten(t[i - 1] + k * dt / n);
                 }

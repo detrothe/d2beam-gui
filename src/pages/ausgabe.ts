@@ -19,7 +19,7 @@ import { prot_eingabe, ausfall_text } from "./prot_eingabe"
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
 import { ausgabe_schichtspannungen } from "./ausgabe_schicht"
 import { auftreffgeschwindigkeit, harter_stoss, stosszahl, type TStosskoerper } from "./stoss"
-import { dyn_modal, G_ERDE, zv_erg, zeitverlauf, zeitverlauf_rechnen, rayleigh_koeffizienten, type TExtrem, type TZeitfunktion, type TZVErgebnis } from "./zeitverlauf"
+import { dyn_modal, G_ERDE, zv_erg, zeitverlauf, zeitverlauf_rechnen, dt_automatisch, rayleigh_koeffizienten, type TExtrem, type TZeitfunktion, type TZVErgebnis, type TZVKraft } from "./zeitverlauf"
 import { multimodal_bericht } from "./multimodal"
 import { verschiebung_bericht, type TVsErgebnis } from "./stockwerk"
 
@@ -2020,10 +2020,13 @@ export function zeitverlauf_eingabe_text(): string[] {
     const zeilen: string[] = []
     if (zeitintegration) {
         if (z.verfahren === 'newmark') zeilen.push(msg('Verfahren') + ': Newmark, β = ' + myFormat(z.newmark_beta, 0, 4) + ', γ = ' + myFormat(z.newmark_gamma, 0, 4))
+        else if (z.verfahren === 'zentral') zeilen.push(msg('Verfahren') + ': ' + msg('zentrale Differenzen (explizit), konzentrierte Massen'))
         else zeilen.push(msg('Verfahren') + ': HHT-α, α = ' + myFormat(z.hht_alpha, 0, 4))
         if (z.dt_ausgabe > 0.0) zeilen.push(msg('Ausgabeschritt') + ' ' + myFormat(z.dt_ausgabe, 0, 6) + ' s')
     }
-    zeilen.push('Δt = ' + myFormat(z.dt, 0, 6) + ' s, ' + msg('Dauer') + ' ' + myFormat(z.dauer, 0, 4) + ' s; '
+    let text_dt = 'Δt = ' + myFormat(z.dt, 0, 6) + ' s'
+    if (dt_automatisch(z)) text_dt = msg('Δt automatisch')
+    zeilen.push(text_dt + ', ' + msg('Dauer') + ' ' + myFormat(z.dauer, 0, 4) + ' s; '
         + msg(str`Tabelle: jeder ${z.tabelle_k}. Zeitschritt`))
     if (z.daempfung === 'einheitlich') zeilen.push(msg('Dämpfung') + ': ξ = ' + myFormat(z.xi, 0, 3) + ' % ' + msg('in allen Eigenformen'))
     else if (z.daempfung === 'liste') zeilen.push(msg('Dämpfung') + ' ' + msg('je Eigenform') + ': ξ = ' + z.xi_liste + ' %')
@@ -2132,9 +2135,73 @@ export interface TZVDiagramme {
 }
 
 //-----------------------------------------------------------------------------------------------------------
+function zv_kraft_name(k: TZVKraft): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Formelzeichen der dargestellten Kraft für das SVG (tspan = tiefgestellt)
+    if (k.art === 'summe_x') return 'ΣP<tspan font-size="9" dy="3">x</tspan>'
+    if (k.art === 'summe_z') return 'ΣP<tspan font-size="9" dy="3">z</tspan>'
+    if (k.art === 'faktor') return 'f(t)'
+    if (k.art === 'stoss') return msg('Kontaktkraft') + ' F'
+    const knoten = msg(str`Knoten ${k.knoten + 1}`)
+    if (k.richtung === 0) return knoten + ': P<tspan font-size="9" dy="3">x</tspan>'
+    if (k.richtung === 1) return knoten + ': P<tspan font-size="9" dy="3">z</tspan>'
+    return knoten + ': M'
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function zv_kraft_einheit(k: TZVKraft): string {
+    //-------------------------------------------------------------------------------------------------------
+    if (k.art === 'faktor') return '-'
+    if (k.art === 'knoten' && k.richtung === 2) return einheit_kraft + 'm'
+    return einheit_kraft
+}
+
+//-----------------------------------------------------------------------------------------------------------
+interface TZVLinie {
+    werte: Float64Array;                 // in Anzeigeeinheit
+    farbe: string;
+    name: string;
+    einheit: string;
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function zv_obere_tafeln(unten: TZVUnten): TZVLinie[][] {
+    //-------------------------------------------------------------------------------------------------------
+    // Diagramme über dem gewählten: aufgebrachte Last (Auswahl im Dialog Zeitverlauf) und Bodenbeschleunigung.
+    // Die Kontaktkraft steht nicht doppelt da, wenn sie schon unten gewählt ist.
+    const tafeln: TZVLinie[][] = []
+    const z = zv_erg
+    if (!z) return tafeln
+    if (z.kraft && !(z.kraft.art === 'stoss' && unten === 'KF')) {
+        let faktor = faktor_einheit_kraft
+        if (z.kraft.art === 'faktor') faktor = 1.0
+        const werte = new Float64Array(z.kraft.werte.length)
+        for (let i = 0; i < werte.length; i++) werte[i] = z.kraft.werte[i] * faktor
+        tafeln.push([{ werte: werte, farbe: '#00808a', name: zv_kraft_name(z.kraft), einheit: zv_kraft_einheit(z.kraft) }])
+    }
+    const boden: TZVLinie[] = []
+    if (z.agx) boden.push({ werte: z.agx, farbe: '#7a4fb0', name: 'a<tspan font-size="9" dy="3">gx</tspan>', einheit: 'm/s²' })
+    if (z.agz) boden.push({ werte: z.agz, farbe: z.agx ? '#c07a00' : '#7a4fb0', name: 'a<tspan font-size="9" dy="3">gz</tspan>', einheit: 'm/s²' })
+    if (boden.length > 0) tafeln.push(boden)
+    return tafeln
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zeitverlauf_hoehe(B: number, unten: TZVUnten): number {
+    //-------------------------------------------------------------------------------------------------------
+    // Höhe des Bildes zur Breite B, je nach Anzahl der Diagramme übereinander
+    const n = zv_obere_tafeln(unten).length
+    let h = 270
+    if (n === 1) h = 330
+    else if (n >= 2) h = 410
+    return Math.round(B * h / 420)
+}
+
+//-----------------------------------------------------------------------------------------------------------
 export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: string, unten: TZVUnten = 'u', feder = 0): TZVDiagramme {
     //-------------------------------------------------------------------------------------------------------
-    // Zeitverlauf (Stufe 5c) über gemeinsamer Zeitachse: oben schmal die Bodenbeschleunigung (falls vorhanden),
+    // Zeitverlauf (Stufe 5c) über gemeinsamer Zeitachse: oben schmal die aufgebrachte Last und die Bodenbeschleunigung
+    // (jeweils falls vorhanden, zv_obere_tafeln),
     // unten die Verschiebung des Kontrollknotens relativ zum Boden (blau), mit Bodenverschiebung aus der
     // Aufzeichnung auch u_g (grau) und absolut u + u_g (rot); wahlweise unten die Summe der Lagerkräfte.
     // Die Linien haben je Pixelspalte höchstens Minimum und Maximum (Spitzen bleiben erhalten).
@@ -2147,10 +2214,8 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
 
     // Reihen der beiden Diagramme
     const skaliert = (w: Float64Array, f: number) => { const r = new Float64Array(w.length); for (let i = 0; i < w.length; i++) r[i] = w[i] * f; return r }
-    const oben: { werte: Float64Array, farbe: string, name: string, einheit: string }[] = []
-    if (z.agx) oben.push({ werte: z.agx, farbe: '#7a4fb0', name: 'a<tspan font-size="9" dy="3">gx</tspan>', einheit: 'm/s²' })
-    if (z.agz) oben.push({ werte: z.agz, farbe: z.agx ? '#c07a00' : '#7a4fb0', name: 'a<tspan font-size="9" dy="3">gz</tspan>', einheit: 'm/s²' })
-    const untere: { werte: Float64Array, farbe: string, name: string, einheit: string }[] = []
+    const tafeln = zv_obere_tafeln(unten)
+    const untere: TZVLinie[] = []
     if (unten === 'u') {
         const e = z.kontroll_richtung === 2 ? 'mrad' : 'mm'
         const r = ['u', 'w', 'φ'][z.kontroll_richtung]
@@ -2201,15 +2266,16 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
     const u_stat = (unten === 'u' && z.statik) ? z.statik.knoten[z.kontroll_knoten][z.kontroll_richtung] * 1000.0 : null
     let [lo_u, hi_u] = bereich(untere)
     if (u_stat !== null) { lo_u = Math.min(lo_u, u_stat); hi_u = Math.max(hi_u, u_stat) }
-    const [lo_a, hi_a] = bereich(oben)
+    const bereiche = tafeln.map((tafel) => bereich(tafel))
     // linker Rand so breit wie die längste Achsbeschriftung (Schrift 12 px, etwa 7 px je Zeichen)
-    const laenge = Math.max(...[lo_u, hi_u, lo_a, hi_a].map((w) => myFormat(w, 2, 3).length))
+    const laenge = Math.max(...[lo_u, hi_u, ...bereiche.flat()].map((w) => myFormat(w, 2, 3).length))
     const rl = Math.max(50, 12 + 7 * laenge), rr = 15, ru = 36
     const kopf = 20                       // Platz für die Beschriftung über einem Diagramm
-    const netto = H - ru - kopf - (oben.length > 0 ? kopf : 0)
-    const h_a = oben.length > 0 ? Math.max(40, Math.round(0.3 * netto)) : 0
-    const y0_a = kopf, y1_a = y0_a + h_a
-    const y0_u = oben.length > 0 ? y1_a + kopf : kopf, y1_u = H - ru
+    const netto = H - ru - kopf * (1 + tafeln.length)
+    let anteil = 0.3                      // Höhe eines oberen Diagramms
+    if (tafeln.length > 1) anteil = 0.25
+    const h_a = Math.max(40, Math.round(anteil * netto))
+    const y0_u = kopf + tafeln.length * (h_a + kopf), y1_u = H - ru
     const breite = B - rl - rr
     const X = (t: number) => rl + t / tend * breite
     const T = (x: number) => Math.min(Math.max((x - rl) / breite, 0.0), 1.0) * tend
@@ -2217,7 +2283,7 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         const d = (hi - lo) || 1.0
         return (w: number) => y1 - (w - lo) / d * (y1 - y0)
     }
-    const Y_a = Yf(lo_a, hi_a, y0_a, y1_a), Y_u = Yf(lo_u, hi_u, y0_u, y1_u)
+    const Y_u = Yf(lo_u, hi_u, y0_u, y1_u)
 
     const linie = (w: Float64Array, Y: (w: number) => number) => {
         const pts: string[] = []
@@ -2259,9 +2325,13 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
 
     let svg = `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">`
     const reihen: TZVReihe[] = []
-    if (oben.length > 0) {
-        svg += achse(lo_a, hi_a, y0_a, y1_a, Y_a) + legende(oben, y0_a - 6)
-        for (const r of oben) {
+    for (let k = 0; k < tafeln.length; k++) {
+        const [lo_a, hi_a] = bereiche[k]
+        const y0_a = kopf + k * (h_a + kopf)
+        const y1_a = y0_a + h_a
+        const Y_a = Yf(lo_a, hi_a, y0_a, y1_a)
+        svg += achse(lo_a, hi_a, y0_a, y1_a, Y_a) + legende(tafeln[k], y0_a - 6)
+        for (const r of tafeln[k]) {
             svg += `<polyline points="${linie(r.werte, Y_a)}" fill="none" stroke="${r.farbe}" stroke-width="1.2"/>`
             reihen.push({ ...r, Y: Y_a })
         }
@@ -2297,7 +2367,7 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         <text x="${X(tend)}" y="${H - ru + 15}" text-anchor="middle" font-size="12">${myFormat(tend, 0, 3)}</text>
         <text x="${(B + rl) / 2}" y="${H - 5}" text-anchor="middle" font-size="13">t [s]</text>
     </svg>`
-    return { svg: svg, X: X, T: T, y_oben: oben.length > 0 ? y0_a : y0_u, y_unten: y1_u, sek_pro_px: tend / breite, reihen: reihen }
+    return { svg: svg, X: X, T: T, y_oben: kopf, y_unten: y1_u, sek_pro_px: tend / breite, reihen: reihen }
 }
 
 export interface TZVHysterese {
@@ -2487,7 +2557,7 @@ export function zeitverlauf_bericht(): TZVBlock[] {
     absatz("<b>" + msg('Zeitverlauf') + "</b>")
     const dt = z.direkt ? z.direkt.dt : z.t[1] - z.t[0]
     const n_schritte = z.direkt ? (z.t.length - 1) * z.direkt.ausgabe_k : z.t.length - 1
-    absatz('Δt = ' + myFormat(dt, 0, 6) + ' s, ' + msg('Dauer') + ' ' + myFormat(z.t[z.t.length - 1], 0, 4) + ' s, '
+    absatz('Δt = ' + myFormat(dt, 0, dt < 1.0e-4 ? 9 : 6) + ' s, ' + msg('Dauer') + ' ' + myFormat(z.t[z.t.length - 1], 0, 4) + ' s, '
         + n_schritte + ' ' + msg('Zeitschritte') + '; ξ = ' + z.xi.map((x) => myFormat(x * 100.0, 1, 2)).join('; ') + ' %')
     if (z.direkt) {
         const d = z.direkt
@@ -2535,6 +2605,18 @@ export function zeitverlauf_bericht(): TZVBlock[] {
         }
         absatz(msg('Summe der Lagerkräfte') + ' ΣA<sub>x</sub>: ' + summe(z.Vx))
         absatz(msg('Summe der Lagerkräfte') + ' ΣA<sub>z</sub>: ' + summe(z.Vz))
+    }
+
+    // größte und kleinste Werte der dargestellten Last (die Kontaktkraft steht schon beim Stoßkörper)
+    if (z.kraft && z.kraft.art !== 'faktor' && z.kraft.art !== 'stoss') {
+        const w = z.kraft.werte
+        let imax = 0, imin = 0
+        for (let i = 1; i < w.length; i++) { if (w[i] > w[imax]) imax = i; if (w[i] < w[imin]) imin = i }
+        const s_P = Math.max(Math.abs(w[imax]), Math.abs(w[imin]))
+        const einheit = zv_kraft_einheit(z.kraft)
+        const wert = (i: number) => myFormat(rein(w[i], s_P) * fk, 2, 3) + ' ' + einheit + ' (t = ' + fmt_t(z.t[i]) + ' s)'
+        const name = zv_kraft_name(z.kraft).replace(/<tspan[^>]*>/g, '<sub>').replace(/<\/tspan>/g, '</sub>')
+        absatz(msg('Aufgebrachte Last') + ' ' + name + ': ' + msg('max') + ' ' + wert(imax) + ', ' + msg('min') + ' ' + wert(imin))
     }
 
     // Diagramme wie im Kurvenkasten (nur PDF): u, dazu die Lagerkraftsummen, wenn sie sich mit der Zeit ändern

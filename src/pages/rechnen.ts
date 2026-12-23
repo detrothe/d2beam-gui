@@ -31,6 +31,7 @@ import {
     type TZVStatik,
     type TZVHuelle,
     type TZVFeder,
+    type TZVKraft,
     type TZVDirekt,
     type TZeitverlauf,
     type Ausgangsart,
@@ -39,7 +40,7 @@ import {
 import { stoss_aus_datei, type TStossLoesung, type TStosskoerper } from "./stoss";
 import { cad_boxen_system } from "./cad_boxen";
 import { ModalNJ, type TDynLoesung, type TDynStoss, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
-import { NewmarkHHT, daempfungsgrade, daempfungsmatrix_modal, daempfungsmatrix_rayleigh, steifigkeit_ohne_federn, type TDirektParameter } from "./zv_direkt";
+import { DirekteIntegration, kritischer_zeitschritt, daempfungsgrade, daempfungsmatrix_modal, daempfungsmatrix_rayleigh, steifigkeit_ohne_federn, type TDirektParameter } from "./zv_direkt";
 import { msg, str } from '@lit/localize';
 
 import { TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
@@ -1957,6 +1958,37 @@ async function calculate() {
     return 0;
 }
 
+//---------------------------------------------------------------------------------------------------------------
+function knotenmassen_addieren(mass_matrix: number[][]) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Knotenmassen, Knotenmassen aus Lasten und Mindestmasse
+    let lmj: number
+    for (let i = 0; i < nnodalMass; i++) {
+        let nod1 = nodalmass[i].node
+        lmj = node[nod1].L[0]
+        if (lmj >= 0) mass_matrix[lmj][lmj] += nodalmass[i].mass;
+        lmj = node[nod1].L[1]
+        if (lmj >= 0) mass_matrix[lmj][lmj] += nodalmass[i].mass;
+        lmj = node[nod1].L[2]
+        if (lmj >= 0) mass_matrix[lmj][lmj] += nodalmass[i].theta;
+    }
+
+    // Knotenmassen aus Lasten (Stufe 7), translatorisch in x und z
+    for (let k = 0; k < lastmasse_knoten.length; k++) {
+        if (!(lastmasse_knoten[k] > 0.0)) continue
+        for (let j = 0; j < 2; j++) {
+            lmj = node[k].L[j]
+            if (lmj >= 0) mass_matrix[lmj][lmj] += lastmasse_knoten[k];
+        }
+    }
+
+    if (min_mass > 0.0) {
+        for (let i = 0; i < neq; i++) {  // Diagonalelemente ohne Masse mit min_mass belegen
+            if (mass_matrix[i][i] === 0.0) mass_matrix[i][i] = min_mass;
+        }
+    }
+}
+
 /**
  *
  * @param stiff
@@ -1990,33 +2022,7 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
         }
     }
 
-    // Knotenmassen addieren
-
-    let lmj: number
-    for (i = 0; i < nnodalMass; i++) {
-        let nod1 = nodalmass[i].node
-        lmj = node[nod1].L[0]
-        if (lmj >= 0) mass_matrix[lmj][lmj] += nodalmass[i].mass;
-        lmj = node[nod1].L[1]
-        if (lmj >= 0) mass_matrix[lmj][lmj] += nodalmass[i].mass;
-        lmj = node[nod1].L[2]
-        if (lmj >= 0) mass_matrix[lmj][lmj] += nodalmass[i].theta;
-    }
-
-    // Knotenmassen aus Lasten (Stufe 7), translatorisch in x und z
-    for (let k = 0; k < lastmasse_knoten.length; k++) {
-        if (!(lastmasse_knoten[k] > 0.0)) continue
-        for (let j = 0; j < 2; j++) {
-            lmj = node[k].L[j]
-            if (lmj >= 0) mass_matrix[lmj][lmj] += lastmasse_knoten[k];
-        }
-    }
-
-    if (min_mass > 0.0) {
-        for (i = 0; i < neq; i++) {  // Diagonalelemente ohne Masse mit min_mass belegen
-            if (mass_matrix[i][i] === 0.0) mass_matrix[i][i] = min_mass;
-        }
-    }
+    knotenmassen_addieren(mass_matrix)
 
     for (i = 0; i < neq; i++) {  // merken für Ausdruck in Tab Pro
         for (j = 0; j < neq; j++) {
@@ -2980,6 +2986,79 @@ function lastvektor_lastfall(iLastfall: number): { R: number[], mit_verformung: 
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function lastsumme_lastfall(iLastfall: number): { x: number, z: number } {
+    //-----------------------------------------------------------------------------------------------------------
+    // Summe der Knoten- und Elementlasten eines Lastfalls in globaler x- und z-Richtung, auch der Lasten an
+    // gehaltenen Freiheitsgraden. Die Elementlastvektoren el_r müssen schon berechnet sein (lastvektor_lastfall).
+    let x = 0.0
+    let z = 0.0
+    let betrag = 0.0                     // Summe der Beträge, für die Rundungsschranke
+    for (let i = 0; i < nloads; i++) {
+        if (load[i].lf !== iLastfall) continue
+        x += load[i].Px
+        z += load[i].Pz
+        betrag += Math.abs(load[i].Px) + Math.abs(load[i].Pz)
+    }
+    for (let ieload = 0; ieload < neloads; ieload++) {
+        if (eload[ieload].lf !== iLastfall || eload[ieload].art === 8) continue
+        const ielem = eload[ieload].element
+        if (ielem >= nelem_Balken + nelem_koppelfedern || !el[ielem].isActive) continue
+        const rx = el[ielem].starrkoerper_vektor(1.0, 0.0)
+        const rz = el[ielem].starrkoerper_vektor(0.0, 1.0)
+        for (let j = 0; j < rx.length; j++) {
+            const kraft = -eload[ieload].el_r[j]
+            x += kraft * rx[j]
+            z += kraft * rz[j]
+            betrag += Math.abs(kraft * rx[j]) + Math.abs(kraft * rz[j])
+        }
+    }
+    // Lasten mit Gleichgewicht in sich (Temperatur, Vorspannung) lassen nur Rundungsreste übrig
+    if (Math.abs(x) < 1.0e-9 * betrag) x = 0.0
+    if (Math.abs(z) < 1.0e-9 * betrag) z = 0.0
+    return { x: x, z: z }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_dargestellte_kraft(z: TZeitverlauf, f: Float64Array | null, F_stoss: Float64Array | null): TZVKraft | null {
+    //-----------------------------------------------------------------------------------------------------------
+    // Kraft für das eigene Diagramm der Zeitverlaufskurve. Gibt es die gewählte Kraft nicht (z. B. Kontaktkraft ohne
+    // Stoßkörper), gilt „automatisch“: beim Stoß die Kontaktkraft, sonst die größere der beiden Lastsummen und ohne
+    // Lastsumme (nur Momente, Temperatur) der Faktor f(t)
+    let art = z.kraft_anzeige
+    if (art === 'keine') return null
+    if (art === 'stoss' && F_stoss === null) art = 'automatisch'
+    if (art !== 'stoss' && f === null) art = 'automatisch'
+    let summe = { x: 0.0, z: 0.0 }
+    if (f !== null) summe = lastsumme_lastfall(z.kraft_lf)
+    if (art === 'automatisch') {
+        if (F_stoss !== null) art = 'stoss'
+        else if (f === null) return null
+        else if (summe.x === 0.0 && summe.z === 0.0) art = 'faktor'
+        else if (Math.abs(summe.x) > Math.abs(summe.z)) art = 'summe_x'
+        else art = 'summe_z'
+    }
+    if (art === 'stoss' && F_stoss !== null) return { art: 'stoss', knoten: -1, richtung: 0, werte: F_stoss }
+    if (f === null) return null
+
+    let groesse = 1.0
+    if (art === 'summe_x') groesse = summe.x
+    else if (art === 'summe_z') groesse = summe.z
+    else if (art === 'knoten') {
+        groesse = 0.0
+        for (let i = 0; i < nloads; i++) {
+            if (load[i].lf !== z.kraft_lf || load[i].node !== zv_index.kraft) continue
+            if (z.kraft_richtung === 0) groesse += load[i].Px
+            else if (z.kraft_richtung === 1) groesse += load[i].Pz
+            else groesse += load[i].p[2]
+        }
+        if (groesse === 0.0) write(msg(str`Hinweis Zeitverlauf: im Lastfall ${z.kraft_lf} gibt es am Knoten ${z.kraft_knoten} keine Last in der Richtung, die dargestellt werden soll`))
+    }
+    const werte = new Float64Array(f.length)
+    for (let i = 0; i < f.length; i++) werte[i] = groesse * f[i]
+    return { art: art as TZVKraft['art'], knoten: zv_index.kraft, richtung: z.kraft_richtung, werte: werte }
+}
+
+//---------------------------------------------------------------------------------------------------------------
 type TZVNL = { federn: TNLFeder[], herkunft: { art: 'gelenk' | 'knoten', element: number, index: number, kennlinie: string }[] }
 function zv_nl_federn(): TZVNL {
     //-----------------------------------------------------------------------------------------------------------
@@ -3390,15 +3469,6 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     const omega = dyn_omega.slice(0, nm)
     const phi = eigenform_dyn
 
-    const dt = z.dt
-    let nt = Math.round(z.dauer / dt) + 1
-    if (!(dt > 0) || !(nt >= 2) || nt > 1000001) {
-        write(msg('Zeitverlauf: Zeitschritt bzw. Dauer ungültig (höchstens 1 000 000 Zeitschritte)'))
-        return
-    }
-    let t: Float64Array = new Float64Array(nt)
-    for (let i = 0; i < nt; i++) t[i] = i * dt
-
     const xi = daempfung_werte(z, omega)
     for (let n = 0; n < nm; n++) {
         const xi_frei = zeitintegration && z.daempfung === 'rayleigh'      // C geht direkt ein, auch überkritisch
@@ -3409,6 +3479,23 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             return
         }
     }
+
+    // Zentrale Differenzen: konzentrierte Massen und kritischer Zeitschritt, daraus auf Wunsch Δt
+    let explizit: TZVExplizit | null = null
+    if (zeitintegration && z.verfahren === 'zentral') {
+        explizit = zv_explizit(z, stiff, Mphi, phi.slice(0, nm), omega, xi, nl)
+        if (explizit === null) return
+    }
+
+    let dt = z.dt
+    if (explizit) dt = explizit.dt
+    let nt = Math.round(z.dauer / dt) + 1
+    if (!(dt > 0) || !(nt >= 2) || nt > 1000001) {
+        write(msg('Zeitverlauf: Zeitschritt bzw. Dauer ungültig (höchstens 1 000 000 Zeitschritte)'))
+        return
+    }
+    let t: Float64Array = new Float64Array(nt)
+    for (let i = 0; i < nt; i++) t[i] = i * dt
 
     // Bodenbewegung
     let agx: Float64Array | null = null, agz: Float64Array | null = null
@@ -3515,17 +3602,19 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     let ausgabe_k = 1
     let xi_ausgabe = xi
     if (zeitintegration) {
-        const p = zv_direkt_parameter(z, nt)
+        const p = zv_direkt_parameter(z, nt, dt)
         ausgabe_k = p.ausgabe_k
-        verfahren = new NewmarkHHT(p)
-        if (z.daempfung === 'rayleigh') {
-            const r = rayleigh_koeffizienten(z)
-            if (r.alpha !== 0.0 || r.beta !== 0.0) {
-                sys.C = daempfungsmatrix_rayleigh(mass, steifigkeit_ohne_federn(stiff, nl.federn), r.alpha, r.beta)
-                if (nl.federn.length > 0) xi_ausgabe = daempfungsgrade(sys.C, phi.slice(0, nm), modal.m.slice(0, nm), omega)
-            }
-        } else if (xi.some((x) => x > 0.0)) {
-            sys.C = daempfungsmatrix_modal(Mphi, modal.m.slice(0, nm), omega, xi)
+        verfahren = new DirekteIntegration(p)
+        if (explizit) {
+            sys.M = explizit.M
+            if (agx) sys.Mrx = explizit.Mrx
+            if (agz) sys.Mrz = explizit.Mrz
+            sys.C = explizit.C
+        } else {
+            sys.C = zv_daempfungsmatrix(z, mass, stiff, Mphi, omega, xi, nl)
+        }
+        if (sys.C && z.daempfung === 'rayleigh' && nl.federn.length > 0) {
+            xi_ausgabe = daempfungsgrade(sys.C, phi.slice(0, nm), modal.m.slice(0, nm), omega)
         }
     }
     let stoss_starr = false
@@ -3535,10 +3624,12 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     }
     const loes = verfahren.rechnen(sys, t)
     if (typeof loes === 'string') {
-        if (loes === 'instabil') write(msg('Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern oder β ≥ γ/2 wählen.'))
+        if (loes === 'instabil' && explizit) write(msg('Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern.'))
+        else if (loes === 'instabil') write(msg('Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern oder β ≥ γ/2 wählen.'))
         else write(msg('Zeitverlauf: nicht gerechnet') + ' (' + loes + ')')
         return
     }
+    if (explizit) loes.hinweise.push(...explizit.hinweise)
     const direkt = zv_direkt_angaben(verfahren.name, loes, dt, ausgabe_k, omega[0], sys.C !== undefined && z.daempfung !== 'rayleigh' && nm < neq)
     if (direkt && loes.stoss) stoss_hinweise(z.stoss, loes.stoss, stoss_starr, dt * ausgabe_k, direkt)
     if (ausgabe_k > 1) {
@@ -3745,7 +3836,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     }
 
     set_zv_erg({
-        t: t, agx: agx, agz: agz, ugx: ugx, ugz: ugz, f: f, u_k: u_k, ug_k: ug_k, Vx: Vx, Vz: Vz,
+        t: t, agx: agx, agz: agz, ugx: ugx, ugz: ugz, f: f, kraft: zv_dargestellte_kraft(z, f, loes.stoss ? loes.stoss.F : null), u_k: u_k, ug_k: ug_k, Vx: Vx, Vz: Vz,
         kontroll_knoten: kk, kontroll_richtung: kr,
         xi: zeitintegration ? xi_ausgabe : nl.federn.length > 0 ? loes.xi.filter((_, n) => Number.isFinite(loes.omega[n])) : xi,
         knoten: knoten, lager: lager, stab: stab,
@@ -3862,23 +3953,151 @@ function jeder_kte(w: Float64Array, k: number): Float64Array {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function zv_direkt_parameter(z: TZeitverlauf, nt: number): TDirektParameter {
+function zv_daempfungsmatrix(z: TZeitverlauf, mass: number[][], stiff: number[][], Mphi: number[][], omega: number[],
+    xi: number[], nl: TZVNL): number[][] | undefined {
+    //-----------------------------------------------------------------------------------------------------------
+    // Dämpfungsmatrix der Zeitintegration, undefined ohne Dämpfung
+    if (z.daempfung === 'rayleigh') {
+        const r = rayleigh_koeffizienten(z)
+        if (r.alpha === 0.0 && r.beta === 0.0) return undefined
+        return daempfungsmatrix_rayleigh(mass, steifigkeit_ohne_federn(stiff, nl.federn), r.alpha, r.beta)
+    }
+    if (!xi.some((x) => x > 0.0)) return undefined
+    return daempfungsmatrix_modal(Mphi, dyn_modal!.m.slice(0, omega.length), omega, xi)
+}
+
+// Zentrale Differenzen: System mit konzentrierten Massen und Zeitschritt
+interface TZVExplizit { M: number[][], Mrx: number[], Mrz: number[], C: number[][] | undefined, dt: number, hinweise: string[] }
+
+//---------------------------------------------------------------------------------------------------------------
+function massenmatrix_konzentriert(): { M: number[][], Mrx: number[], Mrz: number[] } {
+    //-----------------------------------------------------------------------------------------------------------
+    // Massenmatrix aus konzentrierten Elementmassen und den Knotenmassen, dazu die Lastvektoren der Bodenbewegung
+    const M: number[][] = []
+    for (let i = 0; i < neq; i++) M.push(new Array(neq).fill(0.0))
+    for (let ielem = 0; ielem < nelemTotal; ielem++) {
+        if (!el[ielem].isActive) continue
+        el[ielem].berechneElementmassenmatrix(true)
+        el[ielem].addiereElementmassmatrix(M)
+    }
+    knotenmassen_addieren(M)
+    const Mr = einfluss_Mr()
+    for (let ielem = 0; ielem < nelemTotal; ielem++) {      // die Elemente behalten ihre konsistente Massenmatrix
+        if (el[ielem].isActive) el[ielem].berechneElementmassenmatrix()
+    }
+    return { M: M, Mrx: Mr.x, Mrz: Mr.z }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function gleichung_text(ieq: number): string {
+    //-----------------------------------------------------------------------------------------------------------
+    // Stelle eines Freiheitsgrads für Meldungen, z. B. „Knoten 2 φ“, sonst zusätzlicher Freiheitsgrad eines Stabes
+    if (ieq === neq) return msg('Stoßkörper')
+    for (let k = 0; k < nnodes; k++) {
+        for (let j = 0; j < 3; j++) {
+            if (node[k].L[j] === ieq) return msg(str`Knoten ${k + 1}`) + ' ' + ["x'", "z'", 'φ'][j]
+        }
+    }
+    for (let ielem = 0; ielem < nelem_Balken; ielem++) {
+        const lm = el[ielem].lm as number[]
+        if (!lm.includes(ieq)) continue
+        let art = msg('innerer Freiheitsgrad')
+        if (el[ielem] instanceof CTimoshenko_beam && !(el[ielem] instanceof CSchichtStab)) art = msg('Gelenk')
+        return msg('Stab') + ' ' + el_name(ielem) + ' ' + art
+    }
+    return msg('Gleichung') + ' ' + (ieq + 1)
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zeit_abgerundet(zeit: number): string {
+    //-----------------------------------------------------------------------------------------------------------
+    // Zeit in s mit vier geltenden Ziffern, abgerundet: der angezeigte kritische Zeitschritt ist noch zulässig
+    if (!Number.isFinite(zeit) || !(zeit > 0.0)) return '∞'
+    const stellen = Math.max(0, 3 - Math.floor(Math.log10(zeit)))
+    const faktor = Math.pow(10, stellen)
+    return myFormat(Math.floor(zeit * faktor) / faktor, 0, stellen) + ' s'
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_explizit(z: TZeitverlauf, stiff: number[][], Mphi: number[][], phi: number[][], omega: number[], xi: number[],
+    nl: TZVNL): TZVExplizit | null {
+    //-----------------------------------------------------------------------------------------------------------
+    // Vorbereitung der zentralen Differenzen: konzentrierte Massen, kritischer Zeitschritt und Wahl von Δt. null = Meldung
+    // geschrieben, nicht rechnen
+    const max_schritte = 1000000
+    const { M, Mrx, Mrz } = massenmatrix_konzentriert()
+    const C = zv_daempfungsmatrix(z, M, stiff, Mphi, omega, xi, nl)
+    const sys: TDynSystem = {
+        neq: neq, M: M, K: stiff, eigen: { phi: phi, omega: omega, m: dyn_modal!.m.slice(0, omega.length) },
+        daempfung: (om: number[]) => daempfung_werte(z, om),
+        F: null, f: null, Mrx: null, agx: null, Mrz: null, agz: null, u0: null, u_stat: null, federn: nl.federn, C: C
+    }
+    if (z.stoss.aktiv) sys.stoss = zv_stoss_system(z.stoss)
+    const kritisch = kritischer_zeitschritt(sys)
+
+    if (kritisch.ohne_masse.length > 0) {
+        const max_stellen = 6
+        const stellen = kritisch.ohne_masse.slice(0, max_stellen).map(gleichung_text)
+        let liste = stellen.join(', ')
+        if (kritisch.ohne_masse.length > max_stellen) liste += ', …'
+        write(msg(str`Zeitverlauf: nicht gerechnet, zentrale Differenzen brauchen an jedem Freiheitsgrad eine Masse. Ohne Masse: ${liste}. Gib dort eine Masse ein oder im Tab Dynamik einen Mindestwert auf der Diagonalen der Massenmatrix.`))
+        return null
+    }
+
+    const dt_cr = kritisch.dt_cr
+    const stelle = gleichung_text(kritisch.gleichung)
+    const dt_cr_text = zeit_abgerundet(dt_cr)
+    let dt = z.dt
+    if (z.dt_auto) {
+        // 0,9 Δt_cr, für die Genauigkeit höchstens T₁/20; der Ausgabeschritt bzw. die Dauer wird in gleiche Teile geteilt
+        let dt_max = 0.9 * dt_cr
+        if (omega[0] > 0.0) dt_max = Math.min(dt_max, 2.0 * Math.PI / omega[0] / 20.0)
+        let ganzes = z.dauer
+        if (z.dt_ausgabe > 0.0 && z.dt_ausgabe < z.dauer) ganzes = z.dt_ausgabe
+        let teile = Math.max(1, Math.ceil(ganzes / dt_max - 1.0e-9))
+        // gespeichert wird höchstens jeder k-te Schritt: Vielfaches von k, damit das Ende der Dauer dabei ist
+        const k = Math.ceil(teile / max_punkte)
+        teile = Math.ceil(teile / k) * k
+        dt = ganzes / teile
+    } else if (dt > dt_cr) {
+        write(msg(str`Zeitverlauf: nicht gerechnet, der Zeitschritt ${myFormat(dt, 0, 9)} s ist größer als der kritische Zeitschritt Δt_cr = ${dt_cr_text} (maßgebend: ${stelle}). Wähle Δt kleiner oder „Δt automatisch“.`))
+        return null
+    }
+    const schritte = Math.round(z.dauer / dt)
+    if (schritte > max_schritte) {
+        write(msg(str`Zeitverlauf: nicht gerechnet, der kritische Zeitschritt Δt_cr = ${dt_cr_text} (maßgebend: ${stelle}) ist zu klein für die Dauer: ${schritte} Zeitschritte, möglich sind 1 000 000. Ursache sind sehr steife oder sehr leichte Teile, z. B. kurze Elemente, steife Federn oder kleine Drehmassen. Newmark und HHT-α haben diese Grenze nicht.`))
+        return null
+    }
+
+    const hinweise = ['text=' + msg(str`Kritischer Zeitschritt Δt_cr = ${dt_cr_text} (maßgebend: ${stelle}), gerechnet mit ${myFormat(dt / dt_cr, 2, 2)} Δt_cr.`)]
+    if (z.daempfung === 'rayleigh' && dt_cr < 0.5 * kritisch.dt_cr_ungedaempft) {
+        hinweise.push('text=' + msg(str`Hinweis: der Anteil βK der Rayleigh-Dämpfung verkleinert den kritischen Zeitschritt, ohne Dämpfung wären es ${zeit_abgerundet(kritisch.dt_cr_ungedaempft)}. Nimm bei zentralen Differenzen möglichst nur αM.`))
+    }
+    return { M: M, Mrx: Mrx, Mrz: Mrz, C: C, dt: dt, hinweise: hinweise }
+}
+
+const max_punkte = 20000                 // gespeicherte Zeitpunkte der Zeitintegration
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_direkt_parameter(z: TZeitverlauf, nt: number, dt: number): TDirektParameter {
     //-----------------------------------------------------------------------------------------------------------
     // Parameter der Zeitintegration aus der Eingabe; HHT-α legt β und γ fest
-    const max_punkte = 20000
     let ausgabe_k = 1
-    if (z.dt_ausgabe > 0.0) ausgabe_k = Math.max(1, Math.round(z.dt_ausgabe / z.dt))
+    if (z.dt_ausgabe > 0.0) ausgabe_k = Math.max(1, Math.round(z.dt_ausgabe / dt))
     if ((nt - 1) / ausgabe_k > max_punkte) ausgabe_k = Math.ceil((nt - 1) / max_punkte)
     if (ausgabe_k > nt - 1) ausgabe_k = nt - 1
 
     if (z.verfahren === 'newmark') {
         const text = 'Newmark, β = ' + myFormat(z.newmark_beta, 0, 4) + ', γ = ' + myFormat(z.newmark_gamma, 0, 4)
-        return { name: text, alpha: 0.0, beta: z.newmark_beta, gamma: z.newmark_gamma, ausgabe_k: ausgabe_k }
+        return { name: text, alpha: 0.0, beta: z.newmark_beta, gamma: z.newmark_gamma, explizit: false, ausgabe_k: ausgabe_k }
+    }
+    if (z.verfahren === 'zentral') {
+        return { name: msg('zentrale Differenzen (explizit), konzentrierte Massen'), alpha: 0.0, beta: 0.0, gamma: 0.5, explizit: true, ausgabe_k: ausgabe_k }
     }
     const alpha = z.hht_alpha
     const beta = (1.0 - alpha) * (1.0 - alpha) / 4.0
     const gamma = (1.0 - 2.0 * alpha) / 2.0
-    return { name: 'HHT-α, α = ' + myFormat(alpha, 0, 4), alpha: alpha, beta: beta, gamma: gamma, ausgabe_k: ausgabe_k }
+    return { name: 'HHT-α, α = ' + myFormat(alpha, 0, 4), alpha: alpha, beta: beta, gamma: gamma, explizit: false, ausgabe_k: ausgabe_k }
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -3893,6 +4112,7 @@ function zv_direkt_angaben(name: string, loes: TDynLoesung, dt: number, ausgabe_
         hinweise.push(msg(str`Hinweis: der Zeitschritt ist größer als T₁/20 = ${myFormat(T1 / 20.0, 3, 5)} s, die Periode wird ungenau.`))
     }
     for (const text of loes.hinweise) {
+        if (text.startsWith('text=')) hinweise.push(text.substring(5))
         if (!text.startsWith('dt_cr=')) continue
         const dt_cr = Number(text.substring(6))
         if (dt > dt_cr) hinweise.push(msg(str`Hinweis: mit β < γ/2 ist Newmark nur bis Δt = ${myFormat(dt_cr, 3, 6)} s stabil, der Zeitschritt ist größer. Die Lösung kann anwachsen.`))

@@ -582,8 +582,22 @@
 			time step. With the <b>output step</b> you store fewer points in time than are calculated.
 		</li>
 		<li>
+			<b>Central differences:</b> an explicit method without iteration, suited to very short events such as an impact and as
+			an independent check. d2beam uses lumped masses here, so divide each span into at least eight elements. The method is
+			stable only up to the critical time step Δt<sub>cr</sub>, which becomes very small for short elements, stiff springs
+			and small rotational masses. With <b>“Δt automatic”</b> d2beam chooses the time step itself, otherwise it only
+			calculates if your Δt is small enough. Every degree of freedom needs a mass; if one is missing, d2beam names the node
+			and direction. The minimum value on the diagonal of the mass matrix then helps. With Rayleigh damping, β = 0 is the
+			best choice.
+		</li>
+		<li>
 			<b>Damping:</b> uniform, per mode or Rayleigh, the latter also from the damping ratios at two frequencies. Uniform
 			and per-mode damping act only in the calculated mode shapes.
+		</li>
+		<li>
+			<b>Applied load:</b> in the Results tab, the time history curve shows the applied load in a separate diagram above the
+			displacement. You choose the force in the time history dialog under “displayed force”: the sum of the loads in x or z,
+			the load at a node, the factor f(t) or, for an impact, the contact force. This also applies to the modal time history.
 		</li>
 		<li>
 			<b>Energy balance:</b> the printout shows whether the energy adds up. If more than 5 % is missing, reduce the time

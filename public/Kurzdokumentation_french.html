@@ -649,9 +649,24 @@
 					calculés.
 				</li>
 				<li>
+					<b>Différences centrales :</b> une méthode explicite sans itération, adaptée aux phénomènes très courts comme un
+					choc et utile comme contrôle indépendant. d2beam utilise ici des masses concentrées ; divise donc chaque travée en
+					au moins huit éléments. La méthode n'est stable que jusqu'au pas de temps critique Δt<sub>cr</sub>, qui devient très
+					petit avec des éléments courts, des ressorts rigides et de petites masses de rotation. Avec <b>« Δt automatique »</b>,
+					d2beam choisit lui-même le pas de temps, sinon il ne calcule que si ton Δt est assez petit. Chaque degré de liberté a
+					besoin d'une masse ; s'il en manque une, d2beam indique le nœud et la direction. La valeur minimale sur la diagonale
+					de la matrice de masse aide alors. Avec l'amortissement de Rayleigh, le mieux est β = 0.
+				</li>
+				<li>
 					<b>Amortissement :</b> uniforme, par mode propre ou de Rayleigh, ce dernier aussi à partir des taux
 					d'amortissement à deux fréquences. L'amortissement uniforme ou par mode n'agit que dans les modes propres
 					calculés.
+				</li>
+				<li>
+					<b>Charge appliquée :</b> dans l'onglet Résultats, la courbe de la réponse temporelle montre la charge appliquée
+					dans un diagramme séparé au-dessus du déplacement. Tu choisis la force dans le dialogue de la réponse temporelle
+					sous « force affichée » : la somme des charges en x ou z, la charge à un nœud, le facteur f(t) ou, lors d'un
+					impact, la force de contact. Cela vaut aussi pour la réponse temporelle modale.
 				</li>
 				<li>
 					<b>Bilan d'énergie :</b> l'impression montre si le bilan est équilibré. S'il manque plus de 5 %, réduis le pas de

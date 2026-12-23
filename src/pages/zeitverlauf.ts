@@ -15,9 +15,12 @@ import { TStosskoerper, stoss_aus_datei, type TStossLoesung } from './stoss';
 export type Normierung = 'masse' | 'max';
 export type Daempfungsart = 'einheitlich' | 'liste' | 'rayleigh';
 export type Form = 'sprung' | 'rechteck' | 'halbsinus' | 'sinus' | 'tabelle';
-export type Verfahren = 'newmark' | 'hht';                       // Zeitintegration am vollen System
+export type Verfahren = 'newmark' | 'hht' | 'zentral';                       // Zeitintegration am vollen System
 export type Rayleighart = 'koeffizienten' | 'frequenzen';
 export type Bodenart = 'keine' | 'generator' | 'datei';
+
+// Kraft im eigenen Diagramm der Zeitverlaufskurve
+export type Kraftanzeige = 'automatisch' | 'summe_x' | 'summe_z' | 'knoten' | 'faktor' | 'stoss' | 'keine';
 
 export const G_ERDE = 9.81;
 
@@ -71,6 +74,9 @@ export class TZeitverlauf {
     anfang_wert = 0.0;                       // in mm bzw. mrad
     kontrollknoten = '';                     // Knoten-ID für Zeitverlaufskurve und -tabelle, leer = größte Verschiebung
     kontroll_richtung = 0;
+    kraft_anzeige: Kraftanzeige = 'automatisch';   // Kraft im eigenen Diagramm der Zeitverlaufskurve
+    kraft_knoten = '';                       // nur bei 'knoten': Knoten-ID und 0 = Px, 1 = Pz, 2 = M
+    kraft_richtung = 1;
     tabelle_k = 10;                          // Tabelle: jeder k-te Zeitschritt
     ausgang_art: Ausgangsart = 'keiner';     // statischer Ausgangszustand (Th. I. O.), überlagert
     ausgang_nr = 1;                          // Nummer des Lastfalls bzw. der Kombination
@@ -82,6 +88,7 @@ export class TZeitverlauf {
     hht_alpha = -0.05;                       // -1/3 <= alpha <= 0
     newmark_beta = 0.25;
     newmark_gamma = 0.5;
+    dt_auto = false;                         // Δt aus dem kritischen Zeitschritt, nur bei zentralen Differenzen
     dt_ausgabe = 0.0;                        // Ausgabeschritt in s, 0 = jeder Zeitschritt (höchstens 20 000 Punkte)
     stoss = new TStosskoerper();             // Punktmasse, die auf einen Knoten trifft
 }
@@ -89,7 +96,7 @@ export class TZeitverlauf {
 export let zeitverlauf = new TZeitverlauf();
 
 // FE-Knotenindizes, gesetzt in cad_rechnen (-1 = keiner)
-export const zv_index = { kontroll: -1, anfang: -1, stoss: -1 };
+export const zv_index = { kontroll: -1, anfang: -1, stoss: -1, kraft: -1 };
 
 //------------------------------------------------------------------------------------------------
 export function zeitverlauf_fuer_datei(): any | undefined {
@@ -116,6 +123,7 @@ export function zeitverlauf_aus_datei(d: any) {
         z.stoss = stoss_aus_datei(d.stoss);
         z.kontrollknoten = String(z.kontrollknoten ?? '');
         z.anfang_knoten = String(z.anfang_knoten ?? '');
+        z.kraft_knoten = String(z.kraft_knoten ?? '');
     }
     zeitverlauf = z;
 }
@@ -126,6 +134,13 @@ export function zeitverlauf_rechnen(): boolean {
     // Wird bei dynamischer Berechnung ein Zeitverlauf gerechnet? Bei der Zeitintegration immer, modal nur mit dem
     // Schalter „Zeitverlauf berechnen“
     return zeitintegration || zeitverlauf.aktiv;
+}
+
+//------------------------------------------------------------------------------------------------
+export function dt_automatisch(z: TZeitverlauf): boolean {
+    //--------------------------------------------------------------------------------------------
+    // Δt aus dem kritischen Zeitschritt; gilt nur bei zentralen Differenzen
+    return zeitintegration && z.verfahren === 'zentral' && z.dt_auto;
 }
 
 //------------------------------------------------------------------------------------------------
@@ -405,6 +420,14 @@ export interface TZVHuelle {
     werte: TExtrem[][];                  // [Stelle][N, V, M]
 }
 
+export interface TZVKraft {
+    // aufgebrachte Last über der Zeit (kN bzw. kNm, beim Faktor ohne Einheit), wie im Dialog gewählt
+    art: 'summe_x' | 'summe_z' | 'knoten' | 'faktor' | 'stoss';
+    knoten: number;                      // FE-Knotenindex, nur bei 'knoten'
+    richtung: number;                    // 0 = Px, 1 = Pz, 2 = M
+    werte: Float64Array;
+}
+
 export interface TZVErgebnis {
     t: Float64Array;
     agx: Float64Array | null;            // Bodenbeschleunigung in m/s² (mit Faktor)
@@ -412,6 +435,7 @@ export interface TZVErgebnis {
     ugx: Float64Array | null;            // Bodenverschiebung in m (nur aus Datei)
     ugz: Float64Array | null;
     f: Float64Array | null;              // Zeitfunktion der Kraftanregung
+    kraft: TZVKraft | null;              // Kraft im eigenen Diagramm, null = keine
     u_k: Float64Array;                   // Verschiebung des Kontrollknotens (m bzw. rad)
     ug_k: Float64Array | null;           // Bodenverschiebung in Richtung des Kontrollfreiheitsgrads (m)
     Vx: Float64Array;                    // Summe der Lagerkräfte in globaler x- bzw. z-Richtung

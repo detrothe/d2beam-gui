@@ -7691,6 +7691,102 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Die Steigung der Entlastung k_e muss mindestens so groß sein wie die steilste Steigung der Kennlinie.</source>
   <target>La pendenza di scarico k_e deve essere almeno pari alla pendenza massima della curva caratteristica.</target>
 </trans-unit>
+<trans-unit id="sb7ffe2b768e28849">
+  <source>Δt automatisch</source>
+  <target>Δt automatico</target>
+</trans-unit>
+<trans-unit id="s3c534b3b72e7a7ce">
+  <source>zentrale Differenzen (explizit)</source>
+  <target>differenze centrali (esplicito)</target>
+</trans-unit>
+<trans-unit id="saa5af955217f7653">
+  <source>Explizit, ohne Gleichungssystem und ohne Iteration, mit konzentrierten Massen. Stabil nur bis zum kritischen Zeitschritt Δt_cr, der bei kurzen Elementen sehr klein wird; d2beam bestimmt ihn und zeigt ihn an. Jeder Freiheitsgrad braucht eine Masse. Zur Dämpfung passt Rayleigh mit β = 0.</source>
+  <target>Esplicito, senza sistema di equazioni e senza iterazione, con masse concentrate. Stabile solo fino al passo temporale critico Δt_cr, che diventa molto piccolo con elementi corti; d2beam lo determina e lo mostra. Ogni grado di libertà ha bisogno di una massa. Per lo smorzamento è adatto Rayleigh con β = 0.</target>
+</trans-unit>
+<trans-unit id="sf2eb792d2a802127">
+  <source>Δt automatisch (0,9 Δt_cr, höchstens T₁/20)</source>
+  <target>Δt automatico (0,9 Δt_cr, al massimo T₁/20)</target>
+</trans-unit>
+<trans-unit id="s3bec1e0a5286eb0c">
+  <source>Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern.</source>
+  <target>Risposta nel tempo: non calcolata, la soluzione cresce senza limite (instabile). Riduci il passo temporale.</target>
+</trans-unit>
+<trans-unit id="s4fe54b60a990bfa5">
+  <source>innerer Freiheitsgrad</source>
+  <target>grado di libertà interno</target>
+</trans-unit>
+<trans-unit id="s303236eb18ad0281">
+  <source>Gleichung</source>
+  <target>Equazione</target>
+</trans-unit>
+<trans-unit id="sfd2265c9effb8170">
+  <source>Zeitverlauf: nicht gerechnet, zentrale Differenzen brauchen an jedem Freiheitsgrad eine Masse. Ohne Masse: <x id="0" equiv-text="${liste}"/>. Gib dort eine Masse ein oder im Tab Dynamik einen Mindestwert auf der Diagonalen der Massenmatrix.</source>
+  <target>Risposta nel tempo: non calcolata, le differenze centrali richiedono una massa in ogni grado di libertà. Senza massa: <x id="0" equiv-text="${liste}"/>. Inserisci lì una massa oppure, nella scheda Dinamica, un valore minimo sulla diagonale della matrice delle masse.</target>
+</trans-unit>
+<trans-unit id="s555ec97a813d4f8d">
+  <source>Zeitverlauf: nicht gerechnet, der Zeitschritt <x id="0" equiv-text="${myFormat(dt, 0, 9)}"/> s ist größer als der kritische Zeitschritt Δt_cr = <x id="1" equiv-text="${dt_cr_text}"/> (maßgebend: <x id="2" equiv-text="${stelle}"/>). Wähle Δt kleiner oder „Δt automatisch“.</source>
+  <target>Risposta nel tempo: non calcolata, il passo temporale <x id="0" equiv-text="${myFormat(dt, 0, 9)}"/> s è maggiore del passo temporale critico Δt_cr = <x id="1" equiv-text="${dt_cr_text}"/> (determinante: <x id="2" equiv-text="${stelle}"/>). Scegli un Δt più piccolo o «Δt automatico».</target>
+</trans-unit>
+<trans-unit id="se7714263c680438a">
+  <source>Zeitverlauf: nicht gerechnet, der kritische Zeitschritt Δt_cr = <x id="0" equiv-text="${dt_cr_text}"/> (maßgebend: <x id="1" equiv-text="${stelle}"/>) ist zu klein für die Dauer: <x id="2" equiv-text="${schritte}"/> Zeitschritte, möglich sind 1 000 000. Ursache sind sehr steife oder sehr leichte Teile, z. B. kurze Elemente, steife Federn oder kleine Drehmassen. Newmark und HHT-α haben diese Grenze nicht.</source>
+  <target>Risposta nel tempo: non calcolata, il passo temporale critico Δt_cr = <x id="0" equiv-text="${dt_cr_text}"/> (determinante: <x id="1" equiv-text="${stelle}"/>) è troppo piccolo per la durata: <x id="2" equiv-text="${schritte}"/> passi temporali, ne sono possibili 1 000 000. La causa sono parti molto rigide o molto leggere, ad es. elementi corti, molle rigide o piccole masse rotazionali. Newmark e HHT-α non hanno questo limite.</target>
+</trans-unit>
+<trans-unit id="s69defa441ba5879f">
+  <source>Kritischer Zeitschritt Δt_cr = <x id="0" equiv-text="${dt_cr_text}"/> (maßgebend: <x id="1" equiv-text="${stelle}"/>), gerechnet mit <x id="2" equiv-text="${myFormat(dt / dt_cr, 2, 2)}"/> Δt_cr.</source>
+  <target>Passo temporale critico Δt_cr = <x id="0" equiv-text="${dt_cr_text}"/> (determinante: <x id="1" equiv-text="${stelle}"/>), calcolato con <x id="2" equiv-text="${myFormat(dt / dt_cr, 2, 2)}"/> Δt_cr.</target>
+</trans-unit>
+<trans-unit id="s9dd5720bf3cf5a93">
+  <source>Hinweis: der Anteil βK der Rayleigh-Dämpfung verkleinert den kritischen Zeitschritt, ohne Dämpfung wären es <x id="0" equiv-text="${zeit_abgerundet(kritisch.dt_cr_ungedaempft)}"/>. Nimm bei zentralen Differenzen möglichst nur αM.</source>
+  <target>Nota: la parte βK dello smorzamento di Rayleigh riduce il passo temporale critico; senza smorzamento sarebbe <x id="0" equiv-text="${zeit_abgerundet(kritisch.dt_cr_ungedaempft)}"/>. Con le differenze centrali usa se possibile solo αM.</target>
+</trans-unit>
+<trans-unit id="s4cb81b3b9121c27f">
+  <source>zentrale Differenzen (explizit), konzentrierte Massen</source>
+  <target>differenze centrali (esplicito), masse concentrate</target>
+</trans-unit>
+<trans-unit id="sc9cf2c040e4a18a7">
+  <source>automatisch</source>
+  <target>automatico</target>
+</trans-unit>
+<trans-unit id="sb0b107c4cb9dc197">
+  <source>Summe der Lasten in x</source>
+  <target>somma dei carichi in x</target>
+</trans-unit>
+<trans-unit id="sb0b109c4cb9dc4fd">
+  <source>Summe der Lasten in z</source>
+  <target>somma dei carichi in z</target>
+</trans-unit>
+<trans-unit id="s86c25167379eaf13">
+  <source>Last an einem Knoten</source>
+  <target>carico in un nodo</target>
+</trans-unit>
+<trans-unit id="s9681e66e4b8dd85b">
+  <source>Faktor f(t)</source>
+  <target>fattore f(t)</target>
+</trans-unit>
+<trans-unit id="s208f102b121af4c9">
+  <source>Kontaktkraft des Stoßkörpers</source>
+  <target>forza di contatto del corpo d’urto</target>
+</trans-unit>
+<trans-unit id="sc5609382885d1426">
+  <source>Die Zeitverlaufskurve im Tab Ergebnisse zeigt diese Kraft in einem eigenen Diagramm über der Verschiebung. Automatisch: beim Stoß die Kontaktkraft, sonst die größere der beiden Lastsummen des Lastfalls mal f(t), bei reinen Momenten f(t).</source>
+  <target>La curva della risposta nel tempo nella scheda Risultati mostra questa forza in un diagramma separato sopra lo spostamento. Automatico: in caso d’urto la forza di contatto, altrimenti la maggiore delle due somme dei carichi del caso di carico moltiplicata per f(t); con soli momenti f(t).</target>
+</trans-unit>
+<trans-unit id="s7964cbf43b415f71">
+  <source>Bitte den Knoten angeben, dessen Last dargestellt werden soll.</source>
+  <target>Indica il nodo di cui mostrare il carico.</target>
+</trans-unit>
+<trans-unit id="s977fcee2dc208016">
+  <source>Aufgebrachte Last</source>
+  <target>Carico applicato</target>
+</trans-unit>
+<trans-unit id="s494402806d3e5efb">
+  <source>dargestellte Kraft</source>
+  <target>forza mostrata</target>
+</trans-unit>
+<trans-unit id="s44e56cb63c3902ed">
+  <source>Hinweis Zeitverlauf: im Lastfall <x id="0" equiv-text="${z.kraft_lf}"/> gibt es am Knoten <x id="1" equiv-text="${z.kraft_knoten}"/> keine Last in der Richtung, die dargestellt werden soll</source>
+  <target>Nota sulla risposta nel tempo: nel caso di carico <x id="0" equiv-text="${z.kraft_lf}"/> non c'è alcun carico nel nodo <x id="1" equiv-text="${z.kraft_knoten}"/> nella direzione da mostrare</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

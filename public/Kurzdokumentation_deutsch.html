@@ -648,7 +648,9 @@
 			<p>
 				Im Tab Ergebnisse zeigt die <b>Zeitverlaufskurve</b> die Bodenbeschleunigung und die Verschiebung des
 				Kontrollknotens (wahlweise die Summe der Lagerkräfte, bei nichtlinearen Federn F(t), s(t), N(t) oder
-				die Hysteresekurve). Mit dem Zeit-Cursor oder dem Abspielen ▶ zeigt die Grafik Verformungen und
+				die Hysteresekurve). Darüber steht in einem eigenen Diagramm die <b>aufgebrachte Last</b>. Welche Kraft
+				das ist, wählst du unter „Zeitverlauf bearbeiten“ bei „dargestellte Kraft“: die Summe der Lasten in x
+				oder z, die Last an einem Knoten, der Faktor f(t) oder beim Stoß die Kontaktkraft. Mit dem Zeit-Cursor oder dem Abspielen ▶ zeigt die Grafik Verformungen und
 				Schnittgrößen zum gewählten Zeitpunkt. „max/min-Linien“ zeichnet die Hüllkurven über die ganze Zeit,
 				„Bewegung absolut“ verschiebt das System um die Bodenverschiebung (wenn die Aufzeichnung sie
 				enthält). Die Extremwerte mit Zeitpunkt stehen im Tab Ausdruck und im PDF.
@@ -677,6 +679,15 @@
 					<b>Zeitschritt:</b> höchstens 1/20 der kleinsten Periode, auf die es ankommt. Rechne zur Kontrolle
 					einmal mit halbem Zeitschritt. Mit dem <b>Ausgabeschritt</b> speicherst du weniger Zeitpunkte, als
 					gerechnet werden.
+				</li>
+				<li>
+					<b>Zentrale Differenzen:</b> ein explizites Verfahren ohne Iteration, geeignet für sehr kurze Vorgänge wie einen
+					Stoß und als unabhängige Kontrolle. d2beam rechnet dabei mit konzentrierten Massen, teile ein Feld deshalb in
+					mindestens acht Elemente. Das Verfahren ist nur bis zum kritischen Zeitschritt Δt<sub>cr</sub> stabil, der bei
+					kurzen Elementen, steifen Federn und kleinen Drehmassen sehr klein wird. Mit <b>„Δt automatisch“</b> wählt d2beam
+					den Zeitschritt selbst, sonst rechnet es nur, wenn dein Δt klein genug ist. Jeder Freiheitsgrad braucht eine
+					Masse; fehlt sie, nennt d2beam Knoten und Richtung. Dann hilft der Mindestwert auf der Diagonalen der Massenmatrix.
+					Bei Rayleigh-Dämpfung nimmst du am besten β = 0.
 				</li>
 				<li>
 					<b>Dämpfung:</b> einheitlich, je Eigenform oder Rayleigh, dort auch über die Dämpfungsgrade bei zwei

@@ -3,7 +3,7 @@ import { komb_titel, nbau_r } from './kombination_nl';
 import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, huelle_lager, KOMP, qs_oben_unten, spannung_qs, spannungen_el, hat_spannungen, type THuelleEl, type TStarr } from './umhuellende';
 import { sg_zeilen, type TZeile } from "./extremwerte";
 import { stufen_anzahl, stufen_voll, stufe_gezeigt, stufe_zeigen, stufe_lambda, stufen_endzustand_ausser } from "./nl_stufen";
-import { kurve_laststeigerung, kontroll_text, kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
+import { kurve_laststeigerung, kontroll_text, kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hoehe, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
 import { laststeigerung, bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status } from "./rechnen_ergebnisse";
 import { type TLaststeigerung } from "./rechnen_typen";
@@ -2514,8 +2514,9 @@ function kurve_svg_zeichnen(box: HTMLDivElement) {
     const bild = box.querySelector('.kurve_bild') as HTMLDivElement | null
     if (!bild) return
     const B = Math.max(200, Math.round(bild.clientWidth || 420))
-    const zwei = kurve_zv && zv_erg !== null && (zv_erg.agx !== null || zv_erg.agz !== null)   // zwei Diagramme
-    const H = kurve_groesse.h > 0 ? kurve_groesse.h : Math.round(B * (zwei ? 330 : 270) / 420)
+    let H = Math.round(B * 270 / 420)
+    if (kurve_zv) H = zeitverlauf_hoehe(B, zv_unten)
+    if (kurve_groesse.h > 0) H = kurve_groesse.h
     if (kurve_zv && (zv_unten === 'H' || zv_unten === 'KH')) {
         const Hh = kurve_groesse.h > 0 ? kurve_groesse.h : Math.round(B * 300 / 420)
         zv_diag = null

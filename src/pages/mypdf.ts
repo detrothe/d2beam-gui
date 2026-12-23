@@ -3,7 +3,7 @@ import { ersatzkraft_tabelle, ersatzkraft_texte, mit_sub } from './ersatzkraft_l
 import { multimodal_bericht } from './multimodal';
 import { verschiebung_bericht } from './stockwerk';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
-import { bau_zustand_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
+import { bau_zustand_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hoehe, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { ausfall_text, knotenfeder_eingabe_zeilen } from "./prot_eingabe";
 import { zv_erg } from "./zeitverlauf";
 import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
@@ -2372,7 +2372,9 @@ async function pdf_zeitverlauf(yy: number, links: number, fs: number): Promise<n
       yy = neueZeile(yy, fs, 0.5);
       yy = pdf_tabelle(b.titel, b.kopf, b.zeilen, yy, links, fs);
     } else {
-      const B = 720, H = 330;
+      const B = 720;
+      let H = 330;
+      if (zeitverlauf_hoehe(420, b.unten) > 330) H = 420;       // drei Diagramme übereinander
       const svg = b.unten === 'H' || b.unten === 'KH' ? zeitverlauf_hysterese(B, H, `width="${B}" height="${H}"`, b.unten === 'KH' ? 'stoss' : b.feder ?? 0, true).svg
         : zeitverlauf_diagramme(B, H, `width="${B}" height="${H}"`, b.unten, b.feder ?? 0).svg;
       if (svg) yy = await pdf_diagramm(svg, B, H, yy, links, fs);

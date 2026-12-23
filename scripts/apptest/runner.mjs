@@ -181,6 +181,19 @@ for (const f of files) {
         (w.federn ?? []).forEach((fe) => { txt += 'ZVF' + tab + fe.name + tab + f(fe.s) + tab + f(fe.F) + tab + fe.zustand + tab + (fe.klasse || '-') + nl; });
       }
     }
+    // Diagramme der Zeitverlaufskurve je Auswahl unten (Modell-Feld apptest.kraft_bild): Anzahl der Tafeln und Legende
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).kraft_bild)}) {
+      haupt.shadowRoot.getElementById('id_panel_grafik').click();
+      await sleep(1500);
+      const wahl = haupt.shadowRoot.querySelector('#id_kurve_grafik .zv_unten');
+      for (const w of ['u', 'KF']) {
+        if (![...wahl.options].some(o => o.value === w)) continue;
+        wahl.value = w; wahl.dispatchEvent(new Event('change')); await sleep(300);
+        const svg = haupt.shadowRoot.querySelector('#id_kurve_grafik .kurve_bild svg');
+        const legende = [...svg.querySelectorAll('text[font-size="13"][text-anchor="start"]')].map(e => e.textContent).join(' ');
+        txt += '##KRAFTBILD ' + w + ': Linien=' + svg.querySelectorAll('polyline').length + ' Marken=' + svg.querySelectorAll('.zv_marke').length + ' ' + legende + nl;
+      }
+    }
     // dynamische Eigenformen wie gezeichnet (Modell-Feld apptest.eigenform_grafik: [n, …]): Maßstab und Punkte
     const efg = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).eigenform_grafik ?? [])};
     if (efg.length > 0) {
@@ -438,6 +451,57 @@ for (const f of files) {
       feld('id_stoss_masse').value = '0'; st._ok(); await sleep(300);
       txt += '##STOSS Masse 0 abgewiesen: ' + (stand() === vorher && feld('dialog_stoss').open) + nl;
       st._abbruch(); await sleep(300);
+    }
+    // Dialog Zeitverlauf mit zentralen Differenzen (Modell-Feld apptest.zentral_dialog): sichtbare Felder je Verfahren, mit ok
+    // bleibt die Eingabe gleich, mit „Δt automatisch“ gilt das ausgeblendete Feld Δt nicht
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).zentral_dialog)}) {
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/dateien.ts'));
+      const d = await import(url);
+      const zv = haupt.shadowRoot.getElementById('id_zeitverlauf');
+      const feld = (x) => zv.shadowRoot.getElementById(x);
+      const sichtbar = (x) => !feld(x).closest('[hidden]');
+      const stand = () => JSON.stringify(JSON.parse(d.str_inputToJSON()).zeitverlauf);
+      const waehlen = async (wert) => { feld('id_verfahren').value = wert; feld('id_verfahren').dispatchEvent(new Event('change', { bubbles: true })); await sleep(300); };
+      const felder = () => 'dt=' + sichtbar('id_dt') + ' auto=' + sichtbar('id_dt_auto') + ' alpha=' + sichtbar('id_hht_alpha') + ' beta=' + sichtbar('id_newmark_beta');
+      const vorher = stand();
+      await zv._oeffnen(); await sleep(300);
+      txt += '##ZENTRAL offen: ' + felder() + nl;
+      zv._ok(); await sleep(300);
+      txt += '##ZENTRAL Dialog gleich: ' + (stand() === vorher) + nl;
+      await zv._oeffnen(); await sleep(300);
+      feld('id_dt_auto').click(); await sleep(300);
+      txt += '##ZENTRAL automatisch: ' + felder() + nl;
+      await waehlen('hht');
+      txt += '##ZENTRAL HHT: ' + felder() + nl;
+      await waehlen('zentral');
+      feld('id_dt').value = ''; zv._ok(); await sleep(300);
+      const z = JSON.parse(stand());
+      txt += '##ZENTRAL ohne dt: verfahren=' + z.verfahren + ' dt_auto=' + z.dt_auto + ' dt=' + z.dt + '; ' + zv.shadowRoot.querySelector('p.info').textContent.trim().replace(/\\s+/g, ' ') + nl;
+      await zv._oeffnen(); await sleep(300);
+      feld('id_dt_auto').click(); feld('id_dt').value = '0'; await sleep(200); zv._ok(); await sleep(300);
+      txt += '##ZENTRAL dt 0 abgewiesen: ' + (JSON.parse(stand()).dt === z.dt && feld('dialog_zeitverlauf').open) + nl;
+      zv._abbruch(); await sleep(300);
+    }
+    // Dialog Zeitverlauf, dargestellte Kraft (Modell-Feld apptest.kraft_dialog): mit ok gleich, Knoten ohne ID abgewiesen, Auswahl gespeichert
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).kraft_dialog)}) {
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/dateien.ts'));
+      const d = await import(url);
+      const zv = haupt.shadowRoot.getElementById('id_zeitverlauf');
+      const feld = (x) => zv.shadowRoot.getElementById(x);
+      const stand = () => JSON.stringify(JSON.parse(d.str_inputToJSON()).zeitverlauf);
+      const vorher = stand();
+      await zv._oeffnen(); await sleep(300);
+      txt += '##KRAFTDIALOG Knoten versteckt: ' + !!feld('id_kraft_knoten').closest('[hidden]') + ', Kontaktkraft versteckt: ' + zv.shadowRoot.querySelector('#id_kraft_anzeige option[value="stoss"]').hidden + nl;
+      zv._ok(); await sleep(300);
+      txt += '##KRAFTDIALOG gleich: ' + (stand() === vorher) + nl;
+      await zv._oeffnen(); await sleep(300);
+      feld('id_kraft_anzeige').value = 'knoten'; feld('id_kraft_anzeige').dispatchEvent(new Event('change', { bubbles: true })); await sleep(300);
+      txt += '##KRAFTDIALOG Knoten sichtbar: ' + !feld('id_kraft_knoten').closest('[hidden]') + nl;
+      zv._ok(); await sleep(300);
+      txt += '##KRAFTDIALOG ohne Knoten abgewiesen: ' + (stand() === vorher && feld('dialog_zeitverlauf').open) + nl;
+      feld('id_kraft_knoten').value = '2'; feld('id_kraft_richtung').value = '0'; zv._ok(); await sleep(300);
+      const z = JSON.parse(stand());
+      txt += '##KRAFTDIALOG gespeichert: ' + z.kraft_anzeige + ' ' + z.kraft_knoten + ' ' + z.kraft_richtung + nl;
     }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
     let pdf = '';

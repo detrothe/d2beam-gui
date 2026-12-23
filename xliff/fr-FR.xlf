@@ -7691,6 +7691,102 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Die Steigung der Entlastung k_e muss mindestens so groß sein wie die steilste Steigung der Kennlinie.</source>
   <target>La pente de déchargement k_e doit être au moins aussi grande que la pente la plus raide de la courbe caractéristique.</target>
 </trans-unit>
+<trans-unit id="sb7ffe2b768e28849">
+  <source>Δt automatisch</source>
+  <target>Δt automatique</target>
+</trans-unit>
+<trans-unit id="s3c534b3b72e7a7ce">
+  <source>zentrale Differenzen (explizit)</source>
+  <target>différences centrales (explicite)</target>
+</trans-unit>
+<trans-unit id="saa5af955217f7653">
+  <source>Explizit, ohne Gleichungssystem und ohne Iteration, mit konzentrierten Massen. Stabil nur bis zum kritischen Zeitschritt Δt_cr, der bei kurzen Elementen sehr klein wird; d2beam bestimmt ihn und zeigt ihn an. Jeder Freiheitsgrad braucht eine Masse. Zur Dämpfung passt Rayleigh mit β = 0.</source>
+  <target>Explicite, sans système d’équations et sans itération, avec des masses concentrées. Stable seulement jusqu’au pas de temps critique Δt_cr, qui devient très petit pour des éléments courts ; d2beam le détermine et l’affiche. Chaque degré de liberté a besoin d’une masse. Pour l’amortissement, Rayleigh avec β = 0 convient.</target>
+</trans-unit>
+<trans-unit id="sf2eb792d2a802127">
+  <source>Δt automatisch (0,9 Δt_cr, höchstens T₁/20)</source>
+  <target>Δt automatique (0,9 Δt_cr, au plus T₁/20)</target>
+</trans-unit>
+<trans-unit id="s3bec1e0a5286eb0c">
+  <source>Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern.</source>
+  <target>Réponse temporelle : non calculée, la solution croît sans limite (instable). Réduis le pas de temps.</target>
+</trans-unit>
+<trans-unit id="s4fe54b60a990bfa5">
+  <source>innerer Freiheitsgrad</source>
+  <target>degré de liberté interne</target>
+</trans-unit>
+<trans-unit id="s303236eb18ad0281">
+  <source>Gleichung</source>
+  <target>Équation</target>
+</trans-unit>
+<trans-unit id="sfd2265c9effb8170">
+  <source>Zeitverlauf: nicht gerechnet, zentrale Differenzen brauchen an jedem Freiheitsgrad eine Masse. Ohne Masse: <x id="0" equiv-text="${liste}"/>. Gib dort eine Masse ein oder im Tab Dynamik einen Mindestwert auf der Diagonalen der Massenmatrix.</source>
+  <target>Réponse temporelle : non calculée, les différences centrales ont besoin d’une masse à chaque degré de liberté. Sans masse : <x id="0" equiv-text="${liste}"/>. Saisis-y une masse ou, dans l’onglet Dynamique, une valeur minimale sur la diagonale de la matrice de masse.</target>
+</trans-unit>
+<trans-unit id="s555ec97a813d4f8d">
+  <source>Zeitverlauf: nicht gerechnet, der Zeitschritt <x id="0" equiv-text="${myFormat(dt, 0, 9)}"/> s ist größer als der kritische Zeitschritt Δt_cr = <x id="1" equiv-text="${dt_cr_text}"/> (maßgebend: <x id="2" equiv-text="${stelle}"/>). Wähle Δt kleiner oder „Δt automatisch“.</source>
+  <target>Réponse temporelle : non calculée, le pas de temps <x id="0" equiv-text="${myFormat(dt, 0, 9)}"/> s est plus grand que le pas de temps critique Δt_cr = <x id="1" equiv-text="${dt_cr_text}"/> (déterminant : <x id="2" equiv-text="${stelle}"/>). Choisis un Δt plus petit ou « Δt automatique ».</target>
+</trans-unit>
+<trans-unit id="se7714263c680438a">
+  <source>Zeitverlauf: nicht gerechnet, der kritische Zeitschritt Δt_cr = <x id="0" equiv-text="${dt_cr_text}"/> (maßgebend: <x id="1" equiv-text="${stelle}"/>) ist zu klein für die Dauer: <x id="2" equiv-text="${schritte}"/> Zeitschritte, möglich sind 1 000 000. Ursache sind sehr steife oder sehr leichte Teile, z. B. kurze Elemente, steife Federn oder kleine Drehmassen. Newmark und HHT-α haben diese Grenze nicht.</source>
+  <target>Réponse temporelle : non calculée, le pas de temps critique Δt_cr = <x id="0" equiv-text="${dt_cr_text}"/> (déterminant : <x id="1" equiv-text="${stelle}"/>) est trop petit pour la durée : <x id="2" equiv-text="${schritte}"/> pas de temps, 1 000 000 sont possibles. La cause : des parties très rigides ou très légères, p. ex. éléments courts, ressorts rigides ou petites masses de rotation. Newmark et HHT-α n’ont pas cette limite.</target>
+</trans-unit>
+<trans-unit id="s69defa441ba5879f">
+  <source>Kritischer Zeitschritt Δt_cr = <x id="0" equiv-text="${dt_cr_text}"/> (maßgebend: <x id="1" equiv-text="${stelle}"/>), gerechnet mit <x id="2" equiv-text="${myFormat(dt / dt_cr, 2, 2)}"/> Δt_cr.</source>
+  <target>Pas de temps critique Δt_cr = <x id="0" equiv-text="${dt_cr_text}"/> (déterminant : <x id="1" equiv-text="${stelle}"/>), calculé avec <x id="2" equiv-text="${myFormat(dt / dt_cr, 2, 2)}"/> Δt_cr.</target>
+</trans-unit>
+<trans-unit id="s9dd5720bf3cf5a93">
+  <source>Hinweis: der Anteil βK der Rayleigh-Dämpfung verkleinert den kritischen Zeitschritt, ohne Dämpfung wären es <x id="0" equiv-text="${zeit_abgerundet(kritisch.dt_cr_ungedaempft)}"/>. Nimm bei zentralen Differenzen möglichst nur αM.</source>
+  <target>Remarque : la part βK de l’amortissement de Rayleigh réduit le pas de temps critique ; sans amortissement, il serait de <x id="0" equiv-text="${zeit_abgerundet(kritisch.dt_cr_ungedaempft)}"/>. Avec les différences centrales, prends si possible seulement αM.</target>
+</trans-unit>
+<trans-unit id="s4cb81b3b9121c27f">
+  <source>zentrale Differenzen (explizit), konzentrierte Massen</source>
+  <target>différences centrales (explicite), masses concentrées</target>
+</trans-unit>
+<trans-unit id="sc9cf2c040e4a18a7">
+  <source>automatisch</source>
+  <target>automatique</target>
+</trans-unit>
+<trans-unit id="sb0b107c4cb9dc197">
+  <source>Summe der Lasten in x</source>
+  <target>somme des charges en x</target>
+</trans-unit>
+<trans-unit id="sb0b109c4cb9dc4fd">
+  <source>Summe der Lasten in z</source>
+  <target>somme des charges en z</target>
+</trans-unit>
+<trans-unit id="s86c25167379eaf13">
+  <source>Last an einem Knoten</source>
+  <target>charge à un nœud</target>
+</trans-unit>
+<trans-unit id="s9681e66e4b8dd85b">
+  <source>Faktor f(t)</source>
+  <target>facteur f(t)</target>
+</trans-unit>
+<trans-unit id="s208f102b121af4c9">
+  <source>Kontaktkraft des Stoßkörpers</source>
+  <target>force de contact du corps d’impact</target>
+</trans-unit>
+<trans-unit id="sc5609382885d1426">
+  <source>Die Zeitverlaufskurve im Tab Ergebnisse zeigt diese Kraft in einem eigenen Diagramm über der Verschiebung. Automatisch: beim Stoß die Kontaktkraft, sonst die größere der beiden Lastsummen des Lastfalls mal f(t), bei reinen Momenten f(t).</source>
+  <target>La courbe de la réponse temporelle dans l’onglet Résultats montre cette force dans un diagramme séparé au-dessus du déplacement. Automatique : lors d’un impact, la force de contact, sinon la plus grande des deux sommes des charges du cas de charge multipliée par f(t) ; pour des moments seuls, f(t).</target>
+</trans-unit>
+<trans-unit id="s7964cbf43b415f71">
+  <source>Bitte den Knoten angeben, dessen Last dargestellt werden soll.</source>
+  <target>Indique le nœud dont la charge doit être affichée.</target>
+</trans-unit>
+<trans-unit id="s977fcee2dc208016">
+  <source>Aufgebrachte Last</source>
+  <target>Charge appliquée</target>
+</trans-unit>
+<trans-unit id="s494402806d3e5efb">
+  <source>dargestellte Kraft</source>
+  <target>force affichée</target>
+</trans-unit>
+<trans-unit id="s44e56cb63c3902ed">
+  <source>Hinweis Zeitverlauf: im Lastfall <x id="0" equiv-text="${z.kraft_lf}"/> gibt es am Knoten <x id="1" equiv-text="${z.kraft_knoten}"/> keine Last in der Richtung, die dargestellt werden soll</source>
+  <target>Remarque sur la réponse temporelle : dans le cas de charge <x id="0" equiv-text="${z.kraft_lf}"/>, il n’y a au nœud <x id="1" equiv-text="${z.kraft_knoten}"/> aucune charge dans la direction à afficher</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

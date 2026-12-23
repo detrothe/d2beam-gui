@@ -29,6 +29,7 @@
 // g = 10 m/s²) über alle Ansatzfunktionen: ρA N_a N_b für u-u und w-w; mit Drehträgheit aus u(z) = u0 − z w' dazu
 // ρI w_a' w_b' und −ρS (u_a w_b' + w_a' u_b), S und I bezogen auf die Bezugsachse.
 
+import { massen_konzentriert } from './element';
 import { CTimoshenko_beam } from './timoshenko_beam';
 import { kombiTabelle, stabvorverformung_komb } from './rechnen_system';
 import { drehmasse } from './rechnen_optionen';
@@ -395,8 +396,10 @@ export class CSchichtStab extends CTimoshenko_beam {
         for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) this.emass[a][b] = M[a][b]
     }
 
-    berechneElementmassenmatrix() {
-        this.auf_element(this.M, 1.0, this.emassG)
+    berechneElementmassenmatrix(konzentriert = false) {
+        let M = this.M
+        if (konzentriert) M = massen_konzentriert(this.M, this.ansatz.map((f) => f.u ? 0 : 1), [[0, 3], [1, 4]])
+        this.auf_element(M, 1.0, this.emassG)
     }
 
     //---------------------------------------------------------------------------------------------

@@ -1,5 +1,27 @@
 import { TBeton } from "./kriechen_ec2"
 
+//------------------------------------------------------------------------------------------------
+export function massen_konzentriert(M: number[][], gruppe: number[], enden: number[][]): number[][] {
+    //--------------------------------------------------------------------------------------------
+    // Konzentrierte Massen nach Hinton, Rock und Zienkiewicz: Diagonale der konsistenten Elementmassenmatrix, je Richtung auf die
+    // Gesamtmasse skaliert. gruppe je Freiheitsgrad: 0 = längs, 1 = quer mit den Verdrehungen; enden[g] = Verschiebungen der
+    // beiden Stabenden in dieser Richtung. Verschieben sich beide Enden um 1, bewegt sich der Stab starr (Gesamtmasse).
+    const n = M.length;
+    const D: number[][] = [];
+    for (let i = 0; i < n; i++) D.push(new Array(n).fill(0.0));
+    for (let g = 0; g < enden.length; g++) {
+        const a = enden[g][0];
+        const b = enden[g][1];
+        const diagonale = M[a][a] + M[b][b];
+        if (!(diagonale > 0.0)) continue;
+        const faktor = (diagonale + M[a][b] + M[b][a]) / diagonale;
+        for (let i = 0; i < n; i++) {
+            if (gruppe[i] === g) D[i][i] = faktor * M[i][i];
+        }
+    }
+    return D;
+}
+
 export class CElement {
 
 
@@ -26,11 +48,17 @@ export class CElement {
 
     berechneElementsteifigkeitsmatrix_Ksig() { }
 
-    berechneElementmassenmatrix() { }
+    // konzentriert: Massen in den Freiheitsgraden zusammengefasst (zentrale Differenzen), sonst konsistent
+    // @ts-ignore
+    berechneElementmassenmatrix(konzentriert = false) { }
 
     addiereElementmassmatrix(mass_matrix: number[][]) {
         console.log("class element: addiereElementmassmatrix not defined", mass_matrix[0][0])
     }
+
+    // Starrkörperverschiebung (ux, uz) global in allen Element-Freiheitsgraden
+    // @ts-ignore
+    starrkoerper_vektor(ux: number, uz: number): number[] { return [] }
 
     // Bodenbewegung: M_e r_e auf die freien Gleichungen addieren, r_e = Starrkörperverschiebung (ux, uz) global in
     // allen Element-Freiheitsgraden, auch den gehaltenen (Kopplung M_fs 1). Rückgabe r_e^T M_e r_e (Masse des Elements

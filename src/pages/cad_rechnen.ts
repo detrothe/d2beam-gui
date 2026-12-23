@@ -1299,6 +1299,7 @@ export function cad_rechnen() {
         zv_index.kontroll = -1
         zv_index.anfang = -1
         zv_index.stoss = -1
+        zv_index.kraft = -1
         const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
         const z = zeitverlauf
         if ((sel.value === '1' || sel.value === '3') && zeitverlauf_rechnen()) {
@@ -1314,6 +1315,7 @@ export function cad_rechnen() {
             }
             zv_index.kontroll = knoten_index(z.kontrollknoten, msg('Kontrollknoten'))
             zv_index.anfang = knoten_index(z.anfang_knoten, msg('Anfangsverformung'))
+            if (z.kraft_anzeige === 'knoten' && z.kraft_lf > 0) zv_index.kraft = knoten_index(z.kraft_knoten, msg('dargestellte Kraft'))
             for (const [lf, was] of [[z.kraft_lf, msg('Kraftanregung')], [z.anfang_lf, msg('Anfangsverformung')]] as [number, string][]) {
                 if (lf > max_Lastfall) {
                     write(msg(str`Zeitverlauf: den Lastfall ${lf} (${was}) gibt es nicht`))

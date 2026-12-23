@@ -3368,6 +3368,90 @@ PRUEFUNGEN.append((_T68['c'], 'PDF: Stoßkörper in der Eingabe', 1.0, 0.0, lamb
 PRUEFUNGEN.append((_T68['c'], 'PDF: Tabelle der Kontakte', 1.0, 0.0, lambda z: pdf_hat(z, r'^Kontakte')))
 
 
+# T69: zentrale Differenzen (Stufe 4), Sollwerte aus nachrechnung/t69_nachrechnung.py; d wie t68c/g, h wie t67a
+def _t69_meldung(anfang):
+    return lambda z: float(any(r.startswith(anfang) for r in z))
+def _t69_dt_cr(z):
+    for r in z:
+        m = re.search(r'kritische Zeitschritt Δt_cr = ([0-9.,]+) s|Kritischer Zeitschritt Δt_cr = ([0-9.,]+) s', r)
+        if m: return 1000.0 * zahl(m.group(1) or m.group(2))
+    raise ValueError('Δt_cr fehlt')
+_A69, _A692, _A693, _B69, _C69 = 't69a_zd_ausschwingen', 't69a2_zd_gedaempft', 't69a3_zd_automatisch', 't69b_zd_traeger', 't69c_zd_zeitschritt_zu_gross'
+_D69, _D692, _H69 = 't69d_zd_stoss_kugel', 't69d2_zd_stoss_pkw', 't69h_zd_fliessgelenk'
+for _m, _werte, _tol in ((_A69, ((0.0, 10.0), (0.5, 3.4001), (1.0, -7.6878)), 0.001), (_A692, ((0.5, 1.9534), (1.0, -1.5929)), 0.001),
+                         (_B69, ((0.05, 2.5365), (0.1, -8.5366), (0.2, 5.4550)), 0.001),
+                         (_D69, ((0.35, 11.6597), (0.4, -6.0994), (0.45, -2.9011)), 0.02),
+                         (_D692, ((0.05, 18.5907), (0.1, 88.6300), (0.3, -69.9575), (0.6, 148.2558)), 0.05),
+                         (_H69, ((0.2, -29.7864), (0.4, -60.5363), (0.7, -49.8940), (1.0, -60.3882)), 0.01)):
+    for _t, _u in _werte:
+        PRUEFUNGEN.append((_m, f'w Knoten 2 bei t = {_t} s [mm]', _u, _tol, lambda z, t=_t: zv_wert(z, t, 'w Knoten 2')))
+for _m, _dt in ((_A69, 133.3333), (_A692, 120.6650), (_B69, 0.143390), (_C69, 0.143390)):
+    PRUEFUNGEN.append((_m, 'kritischer Zeitschritt [ms]', _dt, 0.001 * _dt, _t69_dt_cr))
+for _m, _soll in ((_D69, (0.31928, 6.725, 134.457, 0.5757, 3.1321, -2.5591)), (_D692, (0.0, 106.42, 386.354, 24.9278, 13.8889, -2.7296))):
+    for _sp, _w in zip(('t [s]', 'Dauer [ms]', 'Fmax [kN]', 'Impuls [kNs]', 'v davor [m/s]', 'v danach [m/s]'), _soll):
+        PRUEFUNGEN.append((_m, f'Kontakt 1: {_sp}', _w, 0.00002 if _sp == 't [s]' else 0.002 * abs(_w), _t68(_sp)))
+PRUEFUNGEN.append((_H69, 'Ehyst des Gelenks [kNm]', 0.55936, 0.001, _t67_feder('1 Ma', 's [mrad]', 'Ehyst [kNm]')))
+PRUEFUNGEN.append((_H69, 'größte Gelenkverdrehung [mrad]', 14.3841, 0.003, _t67_feder('1 Ma', 's [mrad]', 'max')))
+for _m in (_A69, _A692, _A693, _B69, _D69, _D692, _H69, 't69g_zd_boden'):
+    PRUEFUNGEN.append((_m, 'Energiebilanz, größte Differenz [%]', 0.0, 0.006, lambda z: zv_text(z, r'größte Differenz ([-0-9.,]+) %')))
+PRUEFUNGEN.append((_A693, 'Δt automatisch: höchstens T₁/20 (48 Schritte je 1 s)', 1.0 / 48.0, 1e-6, lambda z: zv_text(z, r'## Δt = ([0-9.,]+) s')))
+PRUEFUNGEN.append((_D69, 'Δt automatisch: höchstens 0,9 Δt_cr', 0.9, 0.01, lambda z: 1000.0 * zv_text(z, r'## Δt = ([0-9.,]+) s') / _t69_dt_cr(z)))
+def _t69_periode(z):
+    """mittlere Periode aus dem ersten und letzten Nulldurchgang der Tabelle"""
+    _, rows = tabelle_mit_kopf(z, 'Zeitverlauf am Kontrollknoten')
+    t, u = [zahl(r[0]) for r in rows], [zahl(r[1]) for r in rows]
+    n = [t[i - 1] + (t[i] - t[i - 1]) * u[i - 1] / (u[i - 1] - u[i]) for i in range(1, len(t)) if u[i - 1] * u[i] < 0.0]
+    return 2.0 * (n[-1] - n[0]) / (len(n) - 1)
+PRUEFUNGEN.append((_B69, 'konzentrierte Massen: erste Periode [ms]', 2000.0 * math.pi / 99.22986, 0.1, lambda z: 1000.0 * _t69_periode(z)))
+PRUEFUNGEN.append(('t69f_ref_zi_traeger_konsistent', 'konsistente Massen: erste Periode [ms]', 2000.0 * math.pi / 99.42915, 0.1, lambda z: 1000.0 * _t69_periode(z)))
+for _m, _anfang, _text in ((_C69, 'Zeitverlauf: nicht gerechnet, der Zeitschritt 0,00015056 s ist größer', 'Meldung: Δt größer als Δt_cr'),
+                           ('t69e_zd_ohne_masse', 'Zeitverlauf: nicht gerechnet, zentrale Differenzen brauchen an jedem Freiheitsgrad eine Masse. Ohne Masse: Knoten 2 φ.', 'Meldung: Freiheitsgrad ohne Masse'),
+                           ('t69e2_zd_zu_viele_schritte', 'Zeitverlauf: nicht gerechnet, der kritische Zeitschritt Δt_cr = 0,00000009128 s (maßgebend: Knoten 2 φ) ist zu klein', 'Meldung: zu viele Zeitschritte'),
+                           ('t69f3_zd_rayleigh_beta', 'Zeitverlauf: nicht gerechnet, der Zeitschritt 0,0001 s ist größer', 'Rayleigh mit β: Δt_cr wird viel kleiner')):
+    PRUEFUNGEN.append((_m, _text, 1.0, 0.0, _t69_meldung(_anfang)))
+    PRUEFUNGEN.append((_m, 'keine Ergebnisse', 0.0, 0.0, lambda z: float(any(r.startswith('## Zeitverlauf') for r in z))))
+_XI69 = 0.5 * 0.001 * 13947.930
+PRUEFUNGEN.append(('t69f3_zd_rayleigh_beta', 'kritischer Zeitschritt mit ξ bei ω_max [ms]', 2000.0 / 13947.930 * (math.sqrt(1.0 + _XI69 ** 2) - _XI69), 0.00002, _t69_dt_cr))
+for _titel, _schl, _text in (('Extremwerte der Knotenverschiebungen', ('2', 'w [mm]'), 'w in Feldmitte'), ('Extremwerte der Lagerreaktionen', ('1', 'My [kNm]'), 'Einspannmoment'),
+                             ('Extremwerte der Lagerreaktionen', ('3', "Az' [kN]"), 'Lagerkraft rechts')):
+    PRUEFUNGEN.append(('t69g_zd_boden', f'Bodenbewegung: min {_text}, Verhältnis zu HHT-α mit konsistenten Massen', 1.0, 0.01,
+                       lambda z, ti=_titel, sc=_schl: zv_spalte(z, ti, sc, 'min') / zv_spalte(lies('t69g_ref_zi_boden', ORDNER[0]), ti, sc, 'min')))
+for _m, _ref, _werte in (('t69i_zd_rahmen', 't69i_ref_rahmen', (('Extremwerte der Knotenverschiebungen', ('2', 'u [mm]'), 'min', 'u Rahmenecke'),
+                              ('Extremwerte der Lagerreaktionen', ('1', "Az' [kN]"), 'max', 'Lagerkraft links'), ('Extremwerte der Lagerreaktionen', ('4', 'My [kNm]'), 'max', 'Fußmoment rechts'))),
+                         ('t69j_zd_schichtenstab', 't69j_ref_schichtenstab', (('Extremwerte der Knotenverschiebungen', ('4', 'w [mm]'), 'min', 'w'),
+                              ('Extremwerte der Lagerreaktionen', ('1', "Az' [kN]"), 'min', 'Lagerkraft')))):
+    for _titel, _schl, _sp, _text in _werte:
+        PRUEFUNGEN.append((_m, f'{_sp} {_text}, Verhältnis zu HHT-α mit konsistenten Massen', 1.0, 0.025,
+                           lambda z, ti=_titel, sc=_schl, sp=_sp, ref=_ref: zv_spalte(z, ti, sc, sp) / zv_spalte(lies(ref, ORDNER[0]), ti, sc, sp)))
+    PRUEFUNGEN.append((_m, 'Energiebilanz, größte Differenz [%]', 0.0, 0.006, lambda z: zv_text(z, r'größte Differenz ([-0-9.,]+) %')))
+for _mu, _text in ((r'^##ZENTRAL offen: dt=true auto=true alpha=false beta=false', 'Dialog: Felder der zentralen Differenzen'), (r'^##ZENTRAL Dialog gleich: true', 'Dialog mit ok: Eingabe gleich'),
+                   (r'^##ZENTRAL automatisch: dt=false auto=true', 'Δt automatisch blendet Δt aus'), (r'^##ZENTRAL HHT: dt=true auto=false alpha=true beta=false', 'HHT-α: Δt wieder sichtbar'),
+                   (r'^##ZENTRAL ohne dt: verfahren=zentral dt_auto=true dt=0.01; zentrale Differenzen \(explizit\), Δt automatisch', 'automatisch: leeres Δt bleibt beim alten Wert'),
+                   (r'^##ZENTRAL dt 0 abgewiesen: true', 'ohne Automatik wird Δt = 0 abgewiesen'), (r'^##UMSCHALTEN geladen gleich: true', 'gespeichert und geladen: gleich')):
+    PRUEFUNGEN.append((_A69, _text, 1.0, 0.0, _t66g(_mu)))
+PRUEFUNGEN.append((_A69, 'PDF: Verfahren in der Eingabe', 1.0, 0.0, lambda z: pdf_hat(z, r'Verfahren: zentrale Differenzen \(explizit\)')))
+PRUEFUNGEN.append((_A69, 'PDF: kritischer Zeitschritt', 1.0, 0.0, lambda z: pdf_hat(z, r'Kritischer Zeitschritt Δtcr = 0,1333 s|Kritischer Zeitschritt Δt_cr = 0,1333 s')))
+
+# t28k-o: aufgebrachte Last im eigenen Diagramm der Zeitverlaufskurve (V3.14.0), Sollwerte aus der Lastsumme von Hand
+_K28 = 't28k_zv_kraft_automatisch'
+for _m, _muster, _soll in ((_K28, r'^##ZV Kasten: .*ΣPz = ([-0-9.,]+) kN', 94.0), (_K28, r'^Aufgebrachte Last ΣPz: max ([-0-9.,]+) kN', 94.0),
+                           (_K28, r'^Aufgebrachte Last ΣPz: max .* \(t = ([-0-9.,]+) s\), min', 0.1),
+                           ('t28l_zv_kraft_summe_x', r'^##ZV Kasten: .*ΣPx = ([-0-9.,]+) kN', 22.0),
+                           ('t28m_zv_kraft_knoten_und_boden', r'^##ZV Kasten: .*Knoten 2: Pz = ([-0-9.,]+) kN', 20.0),
+                           ('t28n_zv_kraft_nur_moment', r'^##ZV Kasten: .*f\(t\) = ([-0-9.,]+) -', 2.0)):
+    PRUEFUNGEN.append((_m, 'dargestellte Kraft: ' + _muster[1:32], _soll, 1e-3, lambda z, mu=_muster: zv_text(z, mu)))
+for _m, _mu, _text in ((_K28, r'^##KRAFTBILD u: Linien=2 Marken=2 ΣPz \[kN\] w \[mm\]', 'zwei Diagramme: Last, Verschiebung'),
+                       ('t28m_zv_kraft_knoten_und_boden', r'^##KRAFTBILD u: Linien=3 Marken=3 Knoten 2: Pz \[kN\] agx \[m/s²\] w \[mm\]', 'drei Diagramme: Last, Boden, Verschiebung'),
+                       ('t28o_zv_kraft_keine', r'^##KRAFTBILD u: Linien=1 Marken=1 w \[mm\]', 'keine: nur die Verschiebung'),
+                       ('t68a_stoss_kugel_starr', r'^##KRAFTBILD u: Linien=2 Marken=2 Kontaktkraft F \[kN\]', 'Stoß: Kontaktkraft über der Verschiebung'),
+                       ('t68a_stoss_kugel_starr', r'^##KRAFTBILD KF: Linien=1 Marken=1 Kontaktkraft F \[kN\]$', 'Stoß: Kontaktkraft nicht doppelt'),
+                       (_K28, r'^##KRAFTDIALOG Knoten versteckt: true, Kontaktkraft versteckt: true', 'Dialog: nur passende Felder'),
+                       (_K28, r'^##KRAFTDIALOG gleich: true', 'Dialog mit ok: Eingabe gleich'), (_K28, r'^##KRAFTDIALOG Knoten sichtbar: true', 'Dialog: Knotenfeld erscheint'),
+                       (_K28, r'^##KRAFTDIALOG ohne Knoten abgewiesen: true', 'Dialog: Knoten-ID fehlt'), (_K28, r'^##KRAFTDIALOG gespeichert: knoten 2 0', 'Dialog: Auswahl gespeichert')):
+    PRUEFUNGEN.append((_m, _text, 1.0, 0.0, _t66g(_mu)))
+PRUEFUNGEN.append((_K28, 'PDF: aufgebrachte Last', 1.0, 0.0, lambda z: pdf_hat(z, r'Aufgebrachte Last ΣPz: max 94,00 kN')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

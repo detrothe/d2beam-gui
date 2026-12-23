@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Dynamik mit numerischer Zeitintegration und Stoß"
-subtitle: "Stand 23. Dezember 2026 (V3.12.0) – Stufen 1 bis 3 umgesetzt"
+subtitle: "Stand 23. Dezember 2026 (V3.13.0) – Stufen 1 bis 4 umgesetzt"
 lang: de
 ---
 
@@ -337,7 +337,7 @@ Vorgabe.
   im Rechenschritt gebildet.
 - `dyn_zeitverlauf` wird in Aufbau des Systems, Verfahren und Auswertung zerlegt. Der modale Weg liefert danach exakt dieselben
   Ergebnisse (t28, t29, t61 unverändert).
-- Lange Rechnungen: Verlaufsdialog mit Abbruch wie bei der nichtlinearen Statik.
+- Lange Rechnungen: Verlaufsdialog mit Abbruch wie bei der nichtlinearen Statik (bisher nicht nötig, siehe Stufe 4).
 
 # Stufen und Tests
 
@@ -425,6 +425,25 @@ und Abweichungen:
 | t68i | Stoßkörper und Bodenbeschleunigung | Meldung |
 
 ## Stufe 4: zentrale Differenzen
+
+**Umgesetzt in V3.13.0** (`DirekteIntegration` und `kritischer_zeitschritt` in `zv_direkt.ts`, `massen_konzentriert` in
+`element.ts`, `zv_explizit` in `rechnen.ts`, Handbuch 22.11). Erkenntnisse und Abweichungen:
+
+- Implizit und explizit teilen sich Anfangswerte, Federn, Stoßkörper, Energien und Ausgabe, verschieden ist nur der einzelne
+  Schritt. Die Klasse heißt deshalb nicht mehr `NewmarkHHT`, sondern `DirekteIntegration`.
+- Δt_cr entscheidet eine Zerlegung: stabil, solange 4M − h²K − 2hC positiv definit ist. Das gilt auch für beliebiges C und liegt auf der
+  sicheren Seite, die Vektoriteration allein unterschätzt ω_max etwas. Jede Feder liefert dafür ihre steilste Steigung
+  (`steilste()` im `Federgesetz`).
+- „Δt automatisch“ nimmt 0,9 Δt_cr, höchstens aber T₁/20. Beim Einmassenschwinger wären 0,9 Δt_cr sonst nur T/3,5.
+- Bei Kontakt bleibt die Teilung auf t_c/30, die zentralen Differenzen laufen dann mit wechselnder Schrittweite.
+- Energiebilanz mit ½ v(n−½)ᵀ M v(n+½): geht linear genau auf, bis auf Rundung. Mit ½ vᵀMv zum Zeitpunkt n schwankt sie um (ωh)²/4.
+- Konzentriert werden auch die Lasten aus der Bodenbeschleunigung. Bei 6 Elementen je Feld fehlen dadurch rund 2 % der Durchbiegung, bei
+  10 Elementen 0,6 %.
+- Die Kopplung von Längs- und Querbewegung bei exzentrischer Masse (Schichtenstab, Bezugsachse nicht im Schwerpunkt) entfällt in M_L.
+- Federgelenke ohne Stabmasse haben eine Verdrehung ohne Masse. Dafür reicht die Mindestmasse von 1 kg (t69h).
+- **Kein Verlaufsdialog mit Abbruch:** 750 000 Schritte dauern am Rechner etwa 10 s, die Grenze liegt bei 1 000 000 Schritten.
+- Zusätzlich: t69a2 (gedämpft), t69a3 (Δt automatisch), t69e2 (zu viele Zeitschritte), t69f3 (Rayleigh mit β), t69g (Bodenbeschleunigung),
+  t69h (Fließgelenk), t69i (Rahmen mit starren Enden, Gelenk, Fachwerkstab), t69j (Schichtenstab linear).
 
 | Test | Inhalt | Soll |
 |---|---|---|

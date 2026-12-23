@@ -162,6 +162,13 @@ export class FederStoss implements Federgesetz {
         return (b[1] - a[1]) / (b[0] - a[0]);
     }
 
+    steilste(): number {
+        let k = 0.0;
+        for (let i = 1; i < this.kurve.length; i++) k = Math.max(k, this.steigung(i));
+        if (this.plastisch) k = Math.max(k, this.ke);
+        return k;
+    }
+
     private erstbelastung(s: number): number {
         if (s <= 0.0) return 0.0;
         const i = this.ast(s);

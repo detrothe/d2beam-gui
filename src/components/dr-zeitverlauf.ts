@@ -14,6 +14,7 @@ import {
    type Bodenart,
    type Daempfungsart,
    type Form,
+   type Kraftanzeige,
    type Normierung,
    type Rayleighart,
    type Verfahren,
@@ -21,6 +22,7 @@ import {
    type TDateiInhalt,
    G_ERDE,
    datei_lesen,
+   dt_automatisch,
    rayleigh_koeffizienten,
    tabelle_fehler,
    zahl,
@@ -43,8 +45,10 @@ export class drZeitverlauf extends LitElement {
    @state() private daempfung: Daempfungsart = 'einheitlich';
    @state() private rayleigh_art: Rayleighart = 'koeffizienten';
    @state() private verfahren: Verfahren = 'hht';
+   @state() private dt_auto = false;
    @state() private boden_form: Form = 'sinus';
    @state() private kraft_form: Form = 'sprung';
+   @state() private kraft_anzeige: Kraftanzeige = 'automatisch';
    @state() private datei: TDateiInhalt | null = null;      // neu eingelesene Datei, Zuordnung beim ok
    @state() private datei_name = '';
    @state() private spalte_t = 1;                            // 0 = konstanter Zeitschritt
@@ -146,7 +150,7 @@ export class drZeitverlauf extends LitElement {
             <sl-button style=${zeitintegration ? '' : 'margin-left:1rem'} @click=${this._oeffnen}>${msg('Zeitverlauf bearbeiten')}</sl-button>
          </p>
          <p class="info">
-            ${zeitintegration ? this._verfahren_text(z) + ', ' : ''}Δt = ${z.dt} s, ${msg('Dauer')} ${z.dauer} s, ${this._daempfung_text(z)}; ${this._anregung_text(z)}
+            ${zeitintegration ? this._verfahren_text(z) + ', ' : ''}${dt_automatisch(z) ? msg('Δt automatisch') : 'Δt = ' + z.dt + ' s'}, ${msg('Dauer')} ${z.dauer} s, ${this._daempfung_text(z)}; ${this._anregung_text(z)}
          </p>
 
          <dialog id="dialog_zeitverlauf">
@@ -161,6 +165,7 @@ export class drZeitverlauf extends LitElement {
                      <select id="id_verfahren" @change=${() => { this.verfahren = this._sel('id_verfahren') as Verfahren; }}>
                         <option value="hht">HHT-α</option>
                         <option value="newmark">Newmark</option>
+                        <option value="zentral">${msg('zentrale Differenzen (explizit)')}</option>
                      </select></td></tr>
                   <tr ?hidden=${this.verfahren !== 'hht'}><td>α (−1/3 … 0)</td><td><input type="text" id="id_hht_alpha" /></td></tr>
                   <tr ?hidden=${this.verfahren !== 'newmark'}><td>β</td><td><input type="text" id="id_newmark_beta" /></td></tr>
@@ -168,11 +173,15 @@ export class drZeitverlauf extends LitElement {
                </table>
                <p class="hinweis" ?hidden=${this.verfahren !== 'hht'}>${msg('Hilber, Hughes und Taylor: wie Newmark, dämpft aber hohe Frequenzen, die der Zeitschritt nicht mehr auflöst. Je kleiner α, desto stärker; α = 0 ist Newmark mit β = 1/4 und γ = 1/2.')}</p>
                <p class="hinweis" ?hidden=${this.verfahren !== 'newmark'}>${msg('β = 1/4 und γ = 1/2 (konstante mittlere Beschleunigung) ist für jeden Zeitschritt stabil und dämpft nicht. β = 1/6 (lineare Beschleunigung) ist etwas genauer, aber nur bei kleinem Zeitschritt stabil.')}</p>
+               <p class="hinweis" ?hidden=${this.verfahren !== 'zentral'}>${msg('Explizit, ohne Gleichungssystem und ohne Iteration, mit konzentrierten Massen. Stabil nur bis zum kritischen Zeitschritt Δt_cr, der bei kurzen Elementen sehr klein wird; d2beam bestimmt ihn und zeigt ihn an. Jeder Freiheitsgrad braucht eine Masse. Zur Dämpfung passt Rayleigh mit β = 0.')}</p>
             </div>
 
             <h3>${msg('Zeit')}</h3>
             <table>
-               <tr><td>${msg('Zeitschritt Δt [s]')}</td><td><input type="text" id="id_dt" /></td></tr>
+               <tr ?hidden=${!zeitintegration || this.verfahren !== 'zentral'}><td colspan="2"><label><input type="checkbox" style="width:auto" id="id_dt_auto"
+                  @change=${() => { this.dt_auto = this._el<HTMLInputElement>('id_dt_auto').checked; }} />
+                  ${msg('Δt automatisch (0,9 Δt_cr, höchstens T₁/20)')}</label></td></tr>
+               <tr ?hidden=${zeitintegration && this.verfahren === 'zentral' && this.dt_auto}><td>${msg('Zeitschritt Δt [s]')}</td><td><input type="text" id="id_dt" /></td></tr>
                <tr><td>${msg('Dauer [s]')}</td><td><input type="text" id="id_dauer" /></td></tr>
                <tr ?hidden=${!zeitintegration}><td>${msg('Ausgabeschritt [s] (0 = jeder Zeitschritt)')}</td><td><input type="text" id="id_dt_ausgabe" /></td></tr>
                <tr><td>${msg('Tabelle: jeder k-te Zeitschritt')}</td><td><input type="number" step="1" min="1" id="id_tabelle_k" /></td></tr>
@@ -268,6 +277,22 @@ export class drZeitverlauf extends LitElement {
                   <select id="id_kontroll_richtung"><option value="0">u (x')</option><option value="1">w (z')</option><option value="2">φ</option></select></td></tr>
             </table>
             <p class="hinweis">${msg('Kontrollknoten: Verschiebung für die Zeitverlaufskurve und die Tabelle; leer = Knoten mit der größten Verschiebung. Verschiebungen relativ zum Boden.')}</p>
+            <table>
+               <tr><td>${msg('dargestellte Kraft')}</td><td>
+                  <select id="id_kraft_anzeige" @change=${() => { this.kraft_anzeige = this._sel('id_kraft_anzeige') as Kraftanzeige; }}>
+                     <option value="automatisch">${msg('automatisch')}</option>
+                     <option value="summe_x">${msg('Summe der Lasten in x')}</option>
+                     <option value="summe_z">${msg('Summe der Lasten in z')}</option>
+                     <option value="knoten">${msg('Last an einem Knoten')}</option>
+                     <option value="faktor">${msg('Faktor f(t)')}</option>
+                     <option value="stoss">${msg('Kontaktkraft des Stoßkörpers')}</option>
+                     <option value="keine">${msg('keine')}</option>
+                  </select></td></tr>
+               <tr ?hidden=${this.kraft_anzeige !== 'knoten'}><td>${msg('Knoten (ID)')}</td><td><input type="text" id="id_kraft_knoten" /></td></tr>
+               <tr ?hidden=${this.kraft_anzeige !== 'knoten'}><td>${msg('Richtung')}</td><td>
+                  <select id="id_kraft_richtung"><option value="0">P_x</option><option value="1">P_z</option><option value="2">M</option></select></td></tr>
+            </table>
+            <p class="hinweis">${msg('Die Zeitverlaufskurve im Tab Ergebnisse zeigt diese Kraft in einem eigenen Diagramm über der Verschiebung. Automatisch: beim Stoß die Kontaktkraft, sonst die größere der beiden Lastsummen des Lastfalls mal f(t), bei reinen Momenten f(t).')}</p>
 
             <form method="dialog">
                <sl-button @click=${this._ok}>${msg('ok')}</sl-button>
@@ -369,6 +394,7 @@ export class drZeitverlauf extends LitElement {
    }
 
    private _verfahren_text(z: TZeitverlauf): string {
+      if (z.verfahren === 'zentral') return msg('zentrale Differenzen (explizit)');
       if (z.verfahren === 'newmark') return 'Newmark β = ' + myFormat(z.newmark_beta, 0, 4) + ', γ = ' + myFormat(z.newmark_gamma, 0, 4);
       return 'HHT-α, α = ' + myFormat(z.hht_alpha, 0, 4);
    }
@@ -444,12 +470,15 @@ export class drZeitverlauf extends LitElement {
       this.daempfung = z.daempfung;
       this.rayleigh_art = z.rayleigh_art;
       this.verfahren = z.verfahren;
+      this.dt_auto = z.dt_auto;
       this.boden_form = z.boden_f.form;
       this.kraft_form = z.kraft_f.form;
+      this.kraft_anzeige = z.kraft_anzeige;
       this.datei = null;
       this.datei_name = '';
       await this.updateComplete;
       this._setzen('id_dt', z.dt);
+      this._el<HTMLInputElement>('id_dt_auto').checked = z.dt_auto;
       this._setzen('id_dauer', z.dauer);
       this._setzen('id_tabelle_k', z.tabelle_k);
       this._setzen('id_daempfung', z.daempfung);
@@ -484,6 +513,12 @@ export class drZeitverlauf extends LitElement {
       this._setzen('id_ausgang_nr', z.ausgang_nr);
       this._setzen('id_kontrollknoten', z.kontrollknoten);
       this._setzen('id_kontroll_richtung', z.kontroll_richtung);
+      this._setzen('id_kraft_anzeige', z.kraft_anzeige);
+      this._setzen('id_kraft_knoten', z.kraft_knoten);
+      this._setzen('id_kraft_richtung', z.kraft_richtung);
+      // Stoßkörper gibt es nur bei der Zeitintegration
+      const opt_stoss = this.shadowRoot?.querySelector('#id_kraft_anzeige option[value="stoss"]') as HTMLOptionElement | null;
+      if (opt_stoss) opt_stoss.hidden = !zeitintegration && z.kraft_anzeige !== 'stoss';
       this._setzen('id_datei', '');
       this._el<HTMLDialogElement>('dialog_zeitverlauf').showModal();
    }
@@ -579,6 +614,7 @@ export class drZeitverlauf extends LitElement {
       z.normierung = zeitverlauf.normierung;
       z.aktiv = zeitverlauf.aktiv;
       z.dt = wert('id_dt');
+      z.dt_auto = this._el<HTMLInputElement>('id_dt_auto').checked;
       z.dauer = wert('id_dauer');
       z.tabelle_k = Math.round(wert('id_tabelle_k'));
       z.daempfung = this._sel('id_daempfung') as Daempfungsart;
@@ -608,13 +644,17 @@ export class drZeitverlauf extends LitElement {
       z.anfang_wert = wert('id_anfang_wert') || 0.0;
       z.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
       z.kontroll_richtung = Number(this._sel('id_kontroll_richtung'));
+      z.kraft_anzeige = this._sel('id_kraft_anzeige') as Kraftanzeige;
+      z.kraft_knoten = this._el<HTMLInputElement>('id_kraft_knoten').value.trim();
+      z.kraft_richtung = Number(this._sel('id_kraft_richtung'));
       z.akzelerogramm = zeitverlauf.akzelerogramm;
       z.stoss = zeitverlauf.stoss;
 
       const fehler = (t: string) => { alertdialog('ok', t); };
+      if (dt_automatisch(z) && !(z.dt > 0)) z.dt = zeitverlauf.dt;      // das Feld ist dann ausgeblendet
       if (!(z.dt > 0)) return fehler(msg('Der Zeitschritt muss größer als null sein.'));
-      if (!(z.dauer >= z.dt)) return fehler(msg('Die Dauer muss mindestens einen Zeitschritt lang sein.'));
-      if (z.dauer / z.dt > 1000000) return fehler(msg('Höchstens 1 000 000 Zeitschritte.'));
+      if (!(z.dauer > 0) || (!dt_automatisch(z) && !(z.dauer >= z.dt))) return fehler(msg('Die Dauer muss mindestens einen Zeitschritt lang sein.'));
+      if (!dt_automatisch(z) && z.dauer / z.dt > 1000000) return fehler(msg('Höchstens 1 000 000 Zeitschritte.'));
       if (!(z.tabelle_k >= 1)) return fehler(msg('k muss mindestens 1 sein.'));
       if (z.daempfung === 'einheitlich' && !(z.xi >= 0 && z.xi < 100)) return fehler(msg('ξ muss zwischen 0 und 100 % liegen.'));
       if (z.daempfung === 'liste') {
@@ -658,7 +698,8 @@ export class drZeitverlauf extends LitElement {
          return fehler(msg('Für das Ausschwingen ohne Lastfall bitte Knoten und Verformung (ungleich 0) angeben, sonst beides leer bzw. 0 lassen.'));
       }
       if (z.ausgang_art !== 'keiner' && !(z.ausgang_nr >= 1)) return fehler(msg('Die Nummer des Ausgangszustands ist eine Zahl ab 1.'));
-      for (const id of [z.anfang_knoten, z.kontrollknoten]) {
+      if (z.kraft_anzeige === 'knoten' && z.kraft_knoten === '') return fehler(msg('Bitte den Knoten angeben, dessen Last dargestellt werden soll.'));
+      for (const id of [z.anfang_knoten, z.kontrollknoten, z.kraft_knoten]) {
          if (id !== '' && !(Number(id) > 0)) return fehler(msg('Die Knoten-ID ist eine Zahl größer null oder bleibt leer.'));
       }
       zeitverlauf_aus_datei(JSON.parse(JSON.stringify(z)));

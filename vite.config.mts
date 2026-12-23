@@ -143,7 +143,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        maximumFileSizeToCacheInBytes: 4000000,
+        maximumFileSizeToCacheInBytes: 5000000,
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         navigateFallback: "/index.html",

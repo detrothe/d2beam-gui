@@ -168,6 +168,7 @@ export function federkennlinien_aus_datei(daten: any[] | undefined) {
 export interface Federgesetz {
     kraft(s: number): number;
     tangente(s: number): number;
+    steilste(): number;                      // größte Steigung der ganzen Kennlinie (kritischer Zeitschritt, zentrale Differenzen)
     bestaetigen(s: number): void;
     zuruecksetzen(): void;
     anfangszustand(): void;
@@ -212,6 +213,7 @@ export class FederLinear implements Federgesetz {
     constructor(public c: number) { }
     kraft(s: number) { return this.c * s; }
     tangente(_s: number) { return this.c; }
+    steilste() { return this.c; }
     bestaetigen(_s: number) { }
     zuruecksetzen() { }
     anfangszustand() { }
@@ -255,6 +257,7 @@ class FederElastoPlastisch implements Federgesetz {
     }
     kraft(s: number) { const v = this.versuch(s); this.plastisch = v.cT === 0.0; return v.F; }
     tangente(s: number) { const v = this.versuch(s); this.plastisch = v.cT === 0.0; return v.cT; }
+    steilste() { return this.c; }
     bestaetigen(s: number) { this.s_pl = this.versuch(s).s_pl; }
     zuruecksetzen() { }
     anfangszustand() { this.s_pl = 0.0; this.plastisch = false; this.eta = 1.0; }
@@ -338,6 +341,14 @@ class FederPolygon implements Federgesetz {
 
     kraft(s: number) { const v = this.rueckgrat(s); this.letzter = v.zustand; return v.F; }
     tangente(s: number) { const v = this.rueckgrat(s); this.letzter = v.zustand; return v.cT; }
+    // gilt auch mit Hysterese: Masing streckt das Rückgrat nur, Takeda entlastet höchstens mit der Sekante zum ersten Punkt
+    steilste() {
+        let k = 0.0
+        for (let i = 1; i < this.pts.length; i++) {
+            k = Math.max(k, (this.pts[i][1] - this.pts[i - 1][1]) / (this.pts[i][0] - this.pts[i - 1][0]))
+        }
+        return k
+    }
     bestaetigen(s: number) { if (this.rueckgrat(s).zustand === msg('ausgefallen')) this.gebrochen = true; }
     zuruecksetzen() { }
     anfangszustand() { this.letzter = ''; this.gebrochen = false; }
@@ -519,6 +530,7 @@ export class FederAusfall implements Federgesetz {
     private faellt_aus(s: number) { return this.richtung * s > 0.0; }
     kraft(s: number) { this.aus = this.faellt_aus(s); return this.aus ? 0.0 : this.innen.kraft(s); }
     tangente(s: number) { this.aus = this.faellt_aus(s); return this.aus ? 0.0 : this.innen.tangente(s); }
+    steilste() { return this.innen.steilste(); }
     bestaetigen(s: number) { if (!this.faellt_aus(s)) this.innen.bestaetigen(s); }
     zuruecksetzen() { this.innen.zuruecksetzen(); }
     anfangszustand() { this.aus = false; this.innen.anfangszustand(); }

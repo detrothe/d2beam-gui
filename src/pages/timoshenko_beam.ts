@@ -1,5 +1,5 @@
 import { msg } from '@lit/localize';
-import { CElement } from "./element"
+import { CElement, massen_konzentriert } from "./element"
 import { einspannung_vordehnung, ideell_spannungen, spannglied_verlaengerung, vorspann_polynome, type TIdeellSpann, type TIdeellSpannung, type TIdeellWerte } from "./ideell"
 
 import {
@@ -1225,11 +1225,13 @@ export class CTimoshenko_beam extends CElement {
 
 
     //---------------------------------------------------------------------------------------------
-    berechneElementmassenmatrix() {
+    berechneElementmassenmatrix(konzentriert = false) {
 
         let sum: number
         let j: number, k: number
         const help = Array.from(Array(6), () => new Array(this.neqeG));
+        let em = this.emass
+        if (konzentriert) em = massen_konzentriert(this.emass, [0, 1, 1, 0, 1, 1], [[0, 3], [1, 4]])
 
         console.log("berechneElementmassenmatrix")
 
@@ -1238,7 +1240,7 @@ export class CTimoshenko_beam extends CElement {
             for (k = 0; k < this.neqeG; k++) {
                 sum = 0.0
                 for (let l = 0; l < 6; l++) {
-                    sum = sum + this.emass[j][l] * this.transU[l][k]
+                    sum = sum + em[j][l] * this.transU[l][k]
 
                 }
                 help[j][k] = sum
@@ -1283,13 +1285,10 @@ export class CTimoshenko_beam extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
-    // Bodenbewegung: M_e r_e auf die freien Gleichungen addieren. r_e = Starrkörperverschiebung (ux, uz) global:
-    // Knoten in ihren (gedrehten) Richtungen, Verdrehungen 0, Gelenk-Freiheitsgrade mit der
-    // lokalen Verschiebung des Stabendes, innere Freiheitsgrade (Schichtenstab) 0.
-    // Die Zeilen der gehaltenen Freiheitsgrade fallen weg, ihre Spalten wirken mit (Kopplung M_fs 1).
-    // Rückgabe r_e^T M_e r_e = Masse des Elements in dieser Richtung.
-    addiere_masse_starrkoerper(ux: number, uz: number, b: number[]): number {
-        if (!this.emassG.length) return 0.0
+    // Starrkörperverschiebung (ux, uz) global als Elementvektor r_e: Knoten in ihren (gedrehten) Richtungen,
+    // Verdrehungen 0, Gelenk-Freiheitsgrade mit der lokalen Verschiebung des Stabendes, innere Freiheitsgrade
+    // (Schichtenstab) 0
+    starrkoerper_vektor(ux: number, uz: number): number[] {
         const r = new Array(this.neqeG).fill(0.0)
         const kn = [node[this.nod1], node[this.nod2]]
         for (let k = 0; k < 2; k++) {
@@ -1304,6 +1303,16 @@ export class CTimoshenko_beam extends CElement {
             const off = i < 3 ? 0 : 3
             r[ind] = this.r_ST[i][0] * r[off] + this.r_ST[i][1] * r[off + 1]
         }
+        return r
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Bodenbewegung: M_e r_e auf die freien Gleichungen addieren (r_e siehe starrkoerper_vektor).
+    // Die Zeilen der gehaltenen Freiheitsgrade fallen weg, ihre Spalten wirken mit (Kopplung M_fs 1).
+    // Rückgabe r_e^T M_e r_e = Masse des Elements in dieser Richtung.
+    addiere_masse_starrkoerper(ux: number, uz: number, b: number[]): number {
+        if (!this.emassG.length) return 0.0
+        const r = this.starrkoerper_vektor(ux, uz)
         let masse = 0.0
         for (let j = 0; j < this.neqeG; j++) {
             let s = 0.0

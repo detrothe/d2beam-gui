@@ -580,6 +580,28 @@ m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=a, faktor=1.5, daempfung="r
     rayleigh_alpha=0.3, rayleigh_beta=0.002, dt=0.01, dauer=4.0, tabelle_k=20, kontrollknoten="3", kontroll_richtung=0)
 m.d["apptest"] = {"zv_zeiten": [1.54, 3.0]}
 m.save("t28g_zv_zustand_zeitpunkt.d2beam")
+# t28k-o: aufgebrachte Last im eigenen Diagramm der Zeitverlaufskurve (V3.14.0). Waagerechter Stab 4 m mit Gelenk am Ende,
+#       schräger Stab (3; -4), L = 5 m. Lf 1: Streckenlast 5 kN/m auf dem waagerechten Stab, 2 kN/m quer zum schrägen Stab,
+#       Einzellast 4 kN, Knotenlasten (3; 10) in der Mitte und (0; 7) im Lager:
+#       ΣPx = 8 + 3 = 11 kN, ΣPz = 20 + 6 + 4 + 10 + 7 = 47 kN; f(t) = Halbsinus 2,0 über 0,2 s, Größtwert bei t = 0,1 s
+def kraftbild(name, last=True, **kw):
+    m = M(name, nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(4, 0); c = m.knoten(7, -4)
+    s1 = m.stab(a, b, gelenk=(0, 0, 0, 0, 0, 1)); s2 = m.stab(b, c); m.lager(a, (1, 1, 1)); m.lager(c, (1, 1, 1))
+    knotenmasse(m, b, 10.0, 1.0e-6)
+    if last:
+        m.streckenlast(s1, 1, 0, 5.0, 5.0); m.einzellast(s1, 1, 1.0, 4.0); m.streckenlast(s2, 1, 0, 2.0, 2.0)
+        m.knotenlast(b, 1, 3.0, 10.0); m.knotenlast(a, 1, 0.0, 7.0)
+    else: m.knotenlast(b, 1, 0.0, 0.0, 6.0)
+    m.d["zeitverlauf"] = zv(**{**dict(kraft_lf=1, kraft_f={"form": "halbsinus", "amplitude": 2.0, "td": 0.2, "perioden": 1, "tabelle": ""},
+                                      dt=0.01, dauer=1.0, kontrollknoten="2", kontroll_richtung=1), **kw})
+    m.d["apptest"] = {"zv_zeiten": [0.1], "kraft_bild": True}
+    return m
+m = kraftbild("t28k"); m.d["apptest"].update({"pdf": True, "kraft_dialog": True}); m.save("t28k_zv_kraft_automatisch.d2beam")
+kraftbild("t28l", kraft_anzeige="summe_x").save("t28l_zv_kraft_summe_x.d2beam")
+kraftbild("t28m", kraft_anzeige="knoten", kraft_knoten="2", kraft_richtung=1, boden="generator", boden_richtung=0).save("t28m_zv_kraft_knoten_und_boden.d2beam")
+kraftbild("t28n", last=False).save("t28n_zv_kraft_nur_moment.d2beam")
+kraftbild("t28o", kraft_anzeige="keine").save("t28o_zv_kraft_keine.d2beam")
 # t28i: Aufzeichnung im acc-Format über den Dialog eingelesen (runner.mjs: apptest.acc). Kopf Δt; 3 3; Anzahl,
 #       Spalten a_x a_y a_z u_x u_y u_z der Datei. Zuordnung x <- x · 2 mit Datei-x = halbe t28d-Anregung (u am Kopf
 #       wie t28d), Datei-y Unsinn (darf nicht wirken), z <- -z · 0,5 (z der Datei nach oben) mit Datei-z = -2 a_z:
@@ -2542,7 +2564,8 @@ def kragarm_masse(name, masse):
     a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, masse, 1.0e-6)
     return m
 # a, b, e, f: starres Hindernis = Einspannung (Knoten 1)
-m = kragarm_masse("t68a", 10.0); zi_stoss(m, stoss(knoten="1", abstand=1.0, k=1000.0), dauer=1.2, tabelle_k=100); m.save("t68a_stoss_kugel_starr.d2beam")
+m = kragarm_masse("t68a", 10.0); zi_stoss(m, stoss(knoten="1", abstand=1.0, k=1000.0), dauer=1.2, tabelle_k=100)
+m.d["apptest"] = {"kraft_bild": True}; m.save("t68a_stoss_kugel_starr.d2beam")
 m = kragarm_masse("t68b", 10.0); zi_stoss(m, stoss(knoten="1", abstand=1.0, k=1000.0, entlastung="plastisch", ke=4000.0), dauer=1.2, tabelle_k=100)
 m.save("t68b_stoss_kugel_plastisch.d2beam")
 m = kragarm_masse("t68c", 1.0); zi_stoss(m, stoss(), dauer=0.45); m.d["apptest"] = {"pdf": True, "zv_umschalten": True, "stoss_dialog": True}
@@ -2568,5 +2591,57 @@ a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); m.l
 zi_stoss(m, stoss(richtung=60.0, abstand=0.0, v0=3.0, gravitation=False), dt=0.0001, dauer=0.02, tabelle_k=10); m.save("t68j2_stoss_schraeg_lager.d2beam")
 # k: Fließgelenk am Fuß und Stoß; Ausgabe in jedem 5. Schritt
 m = sdof_feder("t68k", 40.0, last=False); zi_stoss(m, stoss(masse=0.5), dauer=0.6, tabelle_k=10, dt_ausgabe=0.005); m.save("t68k_stoss_fliessgelenk.d2beam")
+
+# T69: zentrale Differenzen (Stufe 4), Sollwerte aus nachrechnung/t69_nachrechnung.py
+_ZD = dict(verfahren="zentral", dt_auto=False)
+def ein_fg(name):       # ein einziger Freiheitsgrad wie t66f: k = 12EI/L³ = 9000 kN/m, m = 40 t, ω = 15 1/s
+    m = M(name, nlf=1); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); m.lager(b, (1, 0, 1)); knotenmasse(m, b, 40.0, 0.0)
+    return m
+# a: Ausschwingen aus 10 mm; a2: mit C = αM (ξ = 10 %); a3: Δt automatisch, hier T₁/20
+m = ein_fg("t69a"); zi(m, **_SPITZE, **_U0, **_ZD, xi=0.0, dt=0.01, dauer=1.0, tabelle_k=10)
+m.d["apptest"] = {"pdf": True, "zv_umschalten": True, "zentral_dialog": True}; m.save("t69a_zd_ausschwingen.d2beam")
+m = ein_fg("t69a2"); zi(m, **_SPITZE, **_U0, **_ZD, daempfung="rayleigh", rayleigh_alpha=3.0, dt=0.01, dauer=1.0, tabelle_k=10); m.save("t69a2_zd_gedaempft.d2beam")
+m = ein_fg("t69a3"); zi(m, **_SPITZE, **_U0, xi=0.0, verfahren="zentral", dt_auto=True, dt=0.5, dauer=1.0, tabelle_k=1); m.save("t69a3_zd_automatisch.d2beam")
+# b, c, f: Einfeldträger IPE 300, 8 m, 8 Elemente, schubstarr, Ausschwingen aus der Biegelinie einer Einzellast in Feldmitte;
+#          c: Δt = 1,05 Δt_cr; f_ref: konsistente Massen mit Newmark; f3: Rayleigh mit β drückt Δt_cr
+def ipe_traeger(name):
+    m = M(name, nlf=1); m.d["dyn_neigv"] = 3; m.d["eig_solver"] = "0"; m.d["drehmasse"] = "false"
+    m.d["qswerte"] = [["IPE 300", "mat-1", 210000, 8360, 53.8, 30, 15, 3, 78.5, 0, 0.3, 15, 1.2e-05, 0, 0, 0, 0, 0, 1]]
+    a = m.knoten(0, 0); c = m.knoten(4, 0); b = m.knoten(8, 0)
+    m.stab(a, c, qs="IPE 300", nTeil=4); m.stab(c, b, qs="IPE 300", nTeil=4); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+    return m
+for _n, _kw in (("t69b_zd_traeger", dict(dt=0.0001, **_ZD)), ("t69c_zd_zeitschritt_zu_gross", dict(dt=1.05 * 0.14339e-3, **_ZD)),
+                ("t69f_ref_zi_traeger_konsistent", dict(dt=0.0001)), ("t69f3_zd_rayleigh_beta", dict(daempfung="rayleigh", rayleigh_beta=0.001, dt=0.0001, **_ZD))):
+    m = ipe_traeger(_n); _a = dict(xi=0.0, dauer=0.4, tabelle_k=5); _a.update(_kw); zi(m, **_SPITZE, **_U0, **_a); m.save(_n + ".d2beam")
+# d: t68c und t68g mit automatischem Zeitschritt (kleine Drehmasse am Kopf: Δt_cr um 0,01 ms), Ausgabe je 1 ms
+_AUTO = dict(verfahren="zentral", dt_auto=True, dt_ausgabe=0.001)
+m = kragarm_masse("t69d", 1.0); zi_stoss(m, stoss(), dauer=0.45, **_AUTO); m.save("t69d_zd_stoss_kugel.d2beam")
+m = kragarm_masse("t69d2", 10.0); zi_stoss(m, stoss(**_PKW, **_POLY), dauer=0.6, **_AUTO); m.save("t69d2_zd_stoss_pkw.d2beam")
+# e: Kopf ohne Drehmasse: Meldung; e2: Drehmasse 1e-10, zu viele Zeitschritte: Meldung
+m = M("t69e", nlf=1); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 0.0)
+zi(m, **_SPITZE, **_U0, **_ZD, daempfung="rayleigh", dt=0.001, dauer=1.0); m.save("t69e_zd_ohne_masse.d2beam")
+m = M("t69e2", nlf=1); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-10)
+zi(m, **_SPITZE, **_U0, xi=0.0, verfahren="zentral", dt_auto=True, dauer=1.0); m.save("t69e2_zd_zu_viele_schritte.d2beam")
+# g: Bodenbeschleunigung auf Träger mit Stabmasse (10 Elemente) in z und x, gegen HHT-α mit konsistenten Massen (Zwilling)
+for _n, _kw in (("t69g_zd_boden", dict(verfahren="zentral", dt_auto=True, dt_ausgabe=0.0002)), ("t69g_ref_zi_boden", dict(dt=0.0002))):
+    m = M(_n, nlf=1); m.d["dyn_neigv"] = 4; m.d["eig_solver"] = "0"; m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]
+    a = m.knoten(0, 0); c = m.knoten(4, 0); b = m.knoten(8, 0); m.stab(a, c, nTeil=5); m.stab(c, b, nTeil=5); m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 0))
+    zi(m, **_SPITZE, **_HALBSINUS, daempfung="rayleigh", rayleigh_alpha=2.0, dauer=0.5, tabelle_k=250, **_kw); m.save(_n + ".d2beam")
+# h: t67a (Fließgelenk am Fuß) mit Mindestmasse 1 kg für die Verdrehung im Gelenk
+m = sdof_feder("t69h", 40.0, last=False); m.d["minMass"] = "1"; zi(m, **_SPITZE, **_HALBSINUS, xi=0.0, dauer=1.0, tabelle_k=100, **_AUTO); m.save("t69h_zd_fliessgelenk.d2beam")
+# i: Rahmen mit starren Stabenden, Momentengelenk, Fachwerkstab und Drehträgheit der Querschnitte; j: Schichtenstab linear;
+#    jeweils Bodenbeschleunigung gegen HHT-α mit konsistenten Massen (Zwilling)
+for _n, _kw in (("zd", dict(verfahren="zentral", dt_auto=True, dt_ausgabe=0.0005)), ("ref", dict(dt=0.0005))):
+    m = M("t69i", nlf=1); m.d["dyn_neigv"] = 4; m.d["eig_solver"] = "0"; m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]; m.d["drehmasse"] = "true"
+    a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(5, -4); d = m.knoten(5, 0)
+    m.stab(a, b, aR=0.2, nTeil=4); m.stab(b, c, aL=0.3, aR=0.3, nTeil=4, gelenk=(0, 0, 1, 0, 0, 0)); m.stab(d, c, aR=0.2, nTeil=4)
+    st = m.stab(a, c); st["stabTyp"] = 1; m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 1)); knotenmasse(m, c, 5.0, 0.1)
+    _b = {**_HALBSINUS, "boden_f": {**_HALBSINUS["boden_f"], "amplitude": 30.0}}
+    zi(m, kontrollknoten="2", kontroll_richtung=0, **{**_b, "boden_richtung": 0}, daempfung="rayleigh", rayleigh_alpha=2.0, dauer=0.3, tabelle_k=100, **_kw); m.save(f"t69i_{_n}_rahmen.d2beam")
+    m, a, b, st = dyn_schicht("t69j", 7, 6.0); st["nTeil"] = 6
+    zi(m, kontrollknoten="", **_b, daempfung="rayleigh", rayleigh_alpha=2.0, dauer=0.3, tabelle_k=100, **_kw); m.save(f"t69j_{_n}_schichtenstab.d2beam")
 
 print("Modelle geschrieben")
