@@ -2696,4 +2696,30 @@ st = m.stab(a, b, aL=0.4, aR=0.3, nTeil=2); m.lager(a, (1, 1, 1)); m.vorverformu
 m.d["maxU_node_ID"] = "2"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "30"
 m.d["apptest"] = {"figuren": ["knickfigur", "schiefstellung", "vorverformung"]}; m.save("t72b_figuren_th2.d2beam")
 
+# T73: starre Stabenden in der Verformungsfigur des Zeitverlaufs (V3.14.3): Rahmen mit starren Enden, gedrehtem Rollenlager (30°) am
+#      starren Ende und Lastfall 1 als statischem Ausgangszustand; a: modal, b: Zeitintegration am vollen System
+for _n in ("a_starr_modal", "b_starr_zi"):
+    m = M("t73" + _n, nlf=1); m.d["dyn_neigv"] = 4; m.d["eig_solver"] = "0"; m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]
+    a = m.knoten(0, 0); b = m.knoten(1, -4); c = m.knoten(6, -4)
+    m.stab(a, b, aL=0.4, aR=0.3, nTeil=2); st = m.stab(b, c, aL=0.5, aR=0.6, gelenk=(0, 0, 1, 0, 0, 0))
+    m.lager(a, (1, 1, 1)); m.lager(c, (0, 1, 0)); m.d["elements"][-1]["node"]["phi"] = 30
+    m.streckenlast(st, 1, 0, 10.0, 10.0); m.knotenlast(b, 1, 20.0, 0.0)
+    _kw = {**_ZEIT71, **_LANGSAM, **_STAT71}
+    if _n.startswith("a"):
+        m.d["stadyn"] = "1"; m.d["zeitverlauf"] = zv(**{**_kw, "daempfung": "einheitlich", "xi": 30.0})
+    else:
+        zi(m, **_kw)
+    m.d["apptest"] = {"zv_zeiten": [10.0], "figuren": ["zeitverlauf"]}; m.save("t73" + _n + ".d2beam")
+
+# T74: starre Stabenden an gedrehten Lagern in den statischen Verformungen (V3.14.4): Rahmen wie t73, Rollenlager 30° rechts, links
+#      Lager um 20° gedreht mit freier Drehung; a: Lastfall 1, Lastfall 2 = Rollenlager 20 mm quer zur Rollbahn, Kombination; b: Th. II. O.
+for _n, _th2, _fig in (("a_starr_statisch", False, ["statisch:1", "statisch:2", "statisch:3"]), ("b_starr_th2", True, ["statisch:1"])):
+    m = M("t74" + _n, th2=_th2, nlf=2, kombis=[["K1", "1", "1"]]); m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(1, -4); c = m.knoten(6, -4)
+    m.stab(a, b, aL=0.4, aR=0.3, nTeil=2); st = m.stab(b, c, aL=0.5, aR=0.6)
+    m.lager(a, (0, 1, 1), kx=5000.0); m.d["elements"][-1]["node"]["phi"] = 20
+    m.lager(c, (0, 1, 0)); m.d["elements"][-1]["node"]["phi"] = 30
+    m.streckenlast(st, 1, 0, 10.0, 10.0); m.knotenlast(b, 1, 20.0, 0.0); m.knotenverformung(c, 2, uz="20")
+    m.d["apptest"] = {"figuren": _fig}; m.save("t74" + _n + ".d2beam")
+
 print("Modelle geschrieben")

@@ -4594,7 +4594,7 @@ function berechne_kombinationen() {
         for (let iKomb = 0; iKomb < nkombinationen; iKomb++) {
 
             for (let ielem = 0; ielem < nelem_Balken; ielem++) {
-                if (el[ielem].isActive && el[ielem].elTyp === 0) {
+                if (el[ielem].isActive && el[ielem] instanceof CTimoshenko_beam) {      // Biegestab, auch Schichtenstab
                     for (let iteil = 0; iteil < 2; iteil++) {
                         ug = 0.0
                         wg = 0.0

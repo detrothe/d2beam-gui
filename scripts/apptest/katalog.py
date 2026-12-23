@@ -72,6 +72,8 @@ THEMEN = [
         ("t69", "Zeitintegration mit zentralen Differenzen"),
         ("t71", "Kraftanregung mit Elementlasten"),
         ("t72", "Verformungsfiguren bei starren Stabenden"),
+        ("t73", "Starre Stabenden im Zeitverlauf"),
+        ("t74", "Starre Stabenden an gedrehten Lagern"),
         ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
     ]),
     ("Bauzustände, Kriechen und Schwinden", [

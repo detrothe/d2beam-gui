@@ -162,7 +162,7 @@ export class CTimoshenko_beam extends CElement {
     phi_ = [] as number[][]
     bettung_ = [] as number[][]
 
-    u_starr = [] as number[][]          // Verformungen bei starren Enden, globale Richtung
+    u_starr = [] as number[][]          // Verformungen bei starren Enden, Richtungen des Knotens (gedrehtes Lager)
     w_starr = [] as number[][]
     phi_starr = [] as number[][]
 

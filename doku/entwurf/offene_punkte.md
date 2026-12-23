@@ -14,7 +14,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.14.1, 23.12.2026): 2111/2111 Prüfungen bestanden, 383 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.14.4, 23.12.2026): 2148/2148 Prüfungen bestanden, 389 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -198,7 +198,14 @@ Entwurf: `schichtenstab_entwurf.md`.
   (Handbuch 16, Ergebnisse). Noch nicht enthalten: die Normalkraft aus Elementlasten bei der M-N-Interaktion nichtlinearer Federn.
 - **Verformungsfiguren bei starrem Stabanfang: fertig (V3.14.2, t72).** Zeitverlauf, dynamische Eigenformen und
   Stabvorverformung begannen ohne `aL`; bei Knickfigur und Schiefstellung war nur der Maßpfeil versetzt. Die starren Enden
-  selbst werden in diesen Figuren weiter nicht gezeichnet (nur bei den statischen Verformungen).
+  selbst zeichnet d2beam bei den statischen Verformungen und im Zeitverlauf (V3.14.3, t73), bei den Eigenformen, der
+  Schiefstellung und der Stabvorverformung noch nicht.
+- **Statische Verformungen, starre Enden: fertig (V3.14.4, t74).** Am gedrehten Lager in die globalen Richtungen gedreht; bei
+  Kombinationen nach Th. I. O. blieben sie in der Ausgangslage stehen, weil die Überlagerung nie lief (`el[…].elTyp` gibt es nicht).
+- **Bodenpressung bei Kombinationen nach Th. I. O. ist immer 0 (Fehler, offen):** gleiche Ursache, zwei Abfragen `el[ielem].elTyp === 0`
+  in `berechne_kombinationen` (`rechnen.ts`). Gemessen an t15 mit Kombination 2·LF1: Lastfall 50, Kombination 0 statt 100.
+- **Bauzustände, starre Enden der Verformungsfigur (aus dem Code gelesen, nicht nachgestellt):** beim Zuwachs einer Phase und beim
+  Einbau zwischen verschobene Knoten wird die Verschiebung nur an der Biegelinie berücksichtigt, nicht am starren Ende.
 - FNA: starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.

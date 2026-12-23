@@ -207,7 +207,8 @@ for (const f of files) {
         w.punkte.forEach((p) => { txt += 'EFG' + tab + n + tab + p[0] + tab + p.slice(1).map((v) => v.toExponential(8)).join(tab) + nl; });
       }
     }
-    // Verformungsfiguren wie gezeichnet (Modell-Feld apptest.figuren: ['zeitverlauf', …]): Maßstab und Punkte
+    // Verformungsfiguren wie gezeichnet (Modell-Feld apptest.figuren: ['zeitverlauf', 'statisch:2', …], nach dem Doppelpunkt
+    // der Lastfall wie in der Auswahl der Grafik): Maßstab und Punkte
     const figuren = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).figuren ?? [])};
     if (figuren.length > 0) {
       haupt.shadowRoot.getElementById('id_panel_grafik').click();
@@ -215,8 +216,10 @@ for (const f of files) {
       const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/grafik.ts'));
       const g = await import(url);
       for (const art of figuren) {
-        const w = g.figur_werte(art);
+        const [figur, lastfall] = art.split(':');
+        const w = g.figur_werte(figur, Number(lastfall ?? 1));
         txt += '##FIGUR ' + art + ' Maßstab = ' + w.massstab.toExponential(8) + nl;
+        w.starr.forEach((p) => { txt += 'FIGS' + tab + art + tab + p[0] + tab + p[1] + tab + p.slice(2).map((v) => v.toExponential(8)).join(tab) + nl; });
         w.punkte.forEach((p) => { txt += 'FIG' + tab + art + tab + p[0] + tab + p.slice(1).map((v) => v.toExponential(8)).join(tab) + nl; });
       }
     }

@@ -3568,6 +3568,72 @@ PRUEFUNGEN.append(('t72a_figuren_zeitverlauf', 'zeitverlauf: Stabenden folgen Kn
                    lambda z: figur_knoten(z, _F72A, ((1, 2), (2, 3), (4, 3), (3, 5), (1, 3)))))
 
 
+# T73: starre Stabenden im Zeitverlauf (Zeilen FIGS art Element Ende X Z am Knoten, X Z am elastischen Teil), auch am Rahmen t72a
+def figur_starr(z, art='zeitverlauf'):
+    """gezeichnete starre Enden {(Element, Ende): [X, Z am Knoten, X, Z am elastischen Teil]} und Maßstab"""
+    sf = float(next(r for r in z if r.startswith('##FIGUR ' + art + ' ')).split('=')[1])
+    erg = {}
+    for r in z:
+        f = r.split('\t')
+        if f[0] == 'FIGS' and f[1] == art:
+            erg[(int(f[2]), int(f[3]))] = [float(v) for v in f[4:]]
+    return erg, sf
+
+
+def starr_anschluss(z, art='zeitverlauf'):
+    """größter Sprung zwischen starrem Ende und Biegelinie, geteilt durch den Maßstab [m]"""
+    enden, sf = figur_starr(z, art)
+    punkte = figur_punkte(z, art)
+    sprung = 0.0
+    for (nr, ende), s in enden.items():
+        p = punkte[nr][0] if ende == 1 else punkte[nr][-1]
+        sprung = max(sprung, math.hypot(s[2] - p[3], s[3] - p[4]) / sf)
+    return sprung
+
+
+def starr_knoten(z, soll):
+    """größter Abstand des Anfangs der starren Enden vom verschobenen Knoten, geteilt durch den Maßstab [m];
+    soll: {(Element, Ende): (Knoten, x, z, Lagerdrehung in Grad)}"""
+    enden, sf = figur_starr(z)
+    abstand = 0.0
+    for stelle, (nr, xk, zk, grad) in soll.items():
+        ur, wr = [zv_zustand(z, 10.0, 'ZVK', nr, j) for j in range(2)]
+        co, si = math.cos(math.radians(grad)), math.sin(math.radians(grad))
+        u, w = co * ur + si * wr, -si * ur + co * wr
+        abstand = max(abstand, math.hypot(enden[stelle][0] - xk - sf * u, enden[stelle][1] - zk - sf * w) / sf)
+    return abstand
+
+
+_S72 = {(2, 2): (2, 0, -4, 0), (3, 1): (2, 0, -4, 0), (5, 2): (3, 5, -5, 0)}
+_S73 = {(1, 1): (1, 0, 0, 0), (2, 2): (2, 1, -4, 0), (3, 1): (2, 1, -4, 0), (3, 2): (3, 6, -4, 30)}
+for _m, _soll in (('t72a_figuren_zeitverlauf', _S72), ('t73a_starr_modal', _S73), ('t73b_starr_zi', _S73)):
+    PRUEFUNGEN.append((_m, 'Anzahl der gezeichneten starren Enden', float(len(_soll)), 0.0, lambda z: float(len(figur_starr(z)[0]))))
+    PRUEFUNGEN.append((_m, 'starre Enden schließen an die Biegelinie an, Sprung [mm]', 0.0, 1e-6, lambda z: 1000.0 * starr_anschluss(z)))
+    PRUEFUNGEN.append((_m, 'starre Enden beginnen am verschobenen Knoten, Abstand [mm]', 0.0, 2e-3, lambda z, s=_soll: 1000.0 * starr_knoten(z, s)))
+for _m in ('t73a_starr_modal', 't73b_starr_zi'):
+    PRUEFUNGEN.append((_m, 'Rollenlager 30°: verschiebt sich längs der Rollbahn, größer als 0,01 mm', 1.0, 0.0,
+                       lambda z: 1.0 if abs(zv_zustand(z, 10.0, 'ZVK', 3, 0)) > 1e-5 and abs(zv_zustand(z, 10.0, 'ZVK', 3, 1)) < 1e-9 else 0.0))
+
+
+# T74: starre Stabenden an gedrehten Lagern, statische Verformungen
+def starr_lager(z, art, stelle, xk, zk, grad):
+    """Verschiebung (u, w) [mm] des Knotens am starren Ende im gedrehten Lagersystem, aus der Zeichnung zurückgerechnet"""
+    enden, sf = figur_starr(z, art)
+    u, w = (enden[stelle][0] - xk) / sf, (enden[stelle][1] - zk) / sf
+    co, si = math.cos(math.radians(grad)), math.sin(math.radians(grad))
+    return 1000.0 * (co * u - si * w), 1000.0 * (si * u + co * w)
+
+
+for _m, _arten in (('t74a_starr_statisch', (('statisch:1', 0.0), ('statisch:2', 20.0), ('statisch:3', 20.0))), ('t74b_starr_th2', (('statisch:1', 20.0),))):
+    for _art, _w in _arten:
+        PRUEFUNGEN.append((_m, f'{_art}: Anzahl der starren Enden', 4.0, 0.0, lambda z, a=_art: float(len(figur_starr(z, a)[0]))))
+        PRUEFUNGEN.append((_m, f'{_art}: starre Enden schließen an die Biegelinie an, Sprung [mm]', 0.0, 1e-5, lambda z, a=_art: 1000.0 * starr_anschluss(z, a)))
+        PRUEFUNGEN.append((_m, f'{_art}: Lager 30°, Verschiebung quer zur Rollbahn [mm]', _w, 1e-5, lambda z, a=_art: starr_lager(z, a, (3, 2), 6, -4, 30)[1]))
+        PRUEFUNGEN.append((_m, f'{_art}: Lager 20°, Verschiebung in der starren Richtung [mm]', 0.0, 1e-5, lambda z, a=_art: starr_lager(z, a, (1, 1), 0, 0, 20)[1]))
+        PRUEFUNGEN.append((_m, f'{_art}: beide Lager verschieben sich in der freien Richtung (> 0,1 mm)', 1.0, 0.0,
+                           lambda z, a=_art: 1.0 if min(abs(starr_lager(z, a, (3, 2), 6, -4, 30)[0]), abs(starr_lager(z, a, (1, 1), 0, 0, 20)[0])) > 0.1 else 0.0))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

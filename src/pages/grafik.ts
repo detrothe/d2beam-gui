@@ -3385,6 +3385,7 @@ export function drawsystem(svg_id = 'artboard') {
         }
 
         scalefactor *= scaleFactor_panel
+        figur_massstab = scalefactor
 
         // alle Kombinationen bzw. Umhüllende: max/min-Linien der Durchbiegung w (senkrecht zum Stab), die
         // Biegelinien der einzelnen Kombinationen nur mit der Option „Flächen aller Kombinationen“
@@ -3437,6 +3438,7 @@ export function drawsystem(svg_id = 'artboard') {
                 if (element[ielem].aL > 0.0) {
                     let uS = Array(2), wS = Array(2), phiS = Array(2)
                     element[ielem].get_elementSchnittgroesse_u_w_starr(uS, wS, phiS, lf_index + loop, show_gesamtverformung);
+                    starres_ende_global(element[ielem].nod1, 0, uS, wS)
 
                     let xx1 = stab[ielem].x1 + uS[0] * scalefactor
                     let zz1 = stab[ielem].z1 + wS[0] * scalefactor
@@ -3444,11 +3446,13 @@ export function drawsystem(svg_id = 'artboard') {
                     zz2 = stab[ielem].z1 + aL * si + (wS[0] - aL * phiS[0] * co) * scalefactor    // wG
                     let line1 = two.makeLine(tr.xPix(xx1), tr.zPix(zz1), tr.xPix(xx2), tr.zPix(zz2));
                     line1.linewidth = 7;
+                    figur_starr?.push([ielem + 1, 1, xx1, zz1, xx2, zz2])
                 }
 
                 if (element[ielem].aR > 0.0) {
                     let uS = Array(2), wS = Array(2), phiS = Array(2)
                     element[ielem].get_elementSchnittgroesse_u_w_starr(uS, wS, phiS, lf_index + loop, show_gesamtverformung);
+                    starres_ende_global(element[ielem].nod2, 1, uS, wS)
                     let xx1 = stab[ielem].x2 + uS[1] * scalefactor
                     let zz1 = stab[ielem].z2 + wS[1] * scalefactor
 
@@ -3456,6 +3460,7 @@ export function drawsystem(svg_id = 'artboard') {
                     zz2 = zs2 + (wS[1] + aR * phiS[1] * co) * scalefactor
                     let line1 = two.makeLine(tr.xPix(xx1), tr.zPix(zz1), tr.xPix(xx2), tr.zPix(zz2));
                     line1.linewidth = 7;
+                    figur_starr?.push([ielem + 1, 2, xx1, zz1, xx2, zz2])
                 }
 
                 xx2 = 0.0; zz2 = 0.0
@@ -3471,6 +3476,7 @@ export function drawsystem(svg_id = 'artboard') {
                     xx1 = xx2; zz1 = zz2;
                     xx2 = xs1 + x * element[ielem].cosinus + uG * scalefactor
                     zz2 = zs1 + x * element[ielem].sinus + wG * scalefactor
+                    figur_punkte?.push([ielem + 1, x, xs1 + x * co, zs1 + x * si, xx2, zz2])
                     if (show_umriss) {
                         // Querschnitt um die überhöhte Querschnittsdrehung beta = phiL (im Uhrzeigersinn)
                         // starr drehen. Die linearisierte Form u = ±h·beta·scalefactor, w = ∓h verlängert
@@ -5174,6 +5180,16 @@ export function dyn_eigenform_werte(n: number): { max: number, punkte: [number, 
 }
 
 //--------------------------------------------------------------------------------------------------------
+function starres_ende_global(knoten: number, ende: number, uS: number[], wS: number[]) {
+    //----------------------------------------------------------------------------------------------------
+    // Die Verschiebungen der starren Enden liegen im Koordinatensystem des Knotens vor (gedrehtes Lager), zum Zeichnen
+    // in die globalen Richtungen drehen
+    const ur = uS[ende], wr = wS[ende]
+    uS[ende] = node[knoten].co * ur + node[knoten].si * wr
+    wS[ende] = -node[knoten].si * ur + node[knoten].co * wr
+}
+
+//--------------------------------------------------------------------------------------------------------
 function elastischer_anfang(ielem: number): [number, number] {
     //----------------------------------------------------------------------------------------------------
     // Anfang des elastischen Teils (x = 0 der Biegelinie): Stabanfang plus starres Ende aL (nur beim Biegestab)
@@ -5184,31 +5200,37 @@ function elastischer_anfang(ielem: number): [number, number] {
 
 // App-Test: gezeichnete Punkte einer Verformungsfigur [Element, x, x0, z0 (unverformt), X, Z (gezeichnet)] in Metern
 let figur_punkte: number[][] | null = null
+let figur_massstab = 0.0       // Maßstab der zuletzt gezeichneten statischen Verformungen
+// dazu die starren Enden (statisch und Zeitverlauf) [Element, Ende 1/2, X, Z am Knoten, X, Z am elastischen Teil]
+let figur_starr: number[][] | null = null
 
 //--------------------------------------------------------------------------------------------------------
-export function figur_werte(art: string): { massstab: number, punkte: number[][] } {
+export function figur_werte(art: string, lastfall = 1): { massstab: number, punkte: number[][], starr: number[][] } {
     //----------------------------------------------------------------------------------------------------
-    // Eine Verformungsfigur zeichnen und die gezeichneten Punkte zurückgeben (App-Test), jeweils erste Eigenform und
-    // erste Kombination: 'zeitverlauf' (gewählter Zeitpunkt, mit Maßstab), 'dyn_eigenform', 'knickfigur',
-    // 'schiefstellung', 'vorverformung'
+    // Eine Verformungsfigur zeichnen und die gezeichneten Punkte zurückgeben (App-Test), jeweils erste Eigenform;
+    // lastfall wie in der Auswahl der Grafik (Lastfälle, dann Kombinationen): 'statisch' (mit Maßstab), 'zeitverlauf'
+    // (gewählter Zeitpunkt, mit Maßstab), 'dyn_eigenform', 'knickfigur', 'schiefstellung', 'vorverformung'
     const alt = [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
         draw_dyn_eigenform, draw_eigenform, draw_lastfall] as const
-    show_verformungen = art === 'zeitverlauf'
+    show_verformungen = art === 'zeitverlauf' || art === 'statisch'
     show_dyn_eigenformen = art === 'dyn_eigenform'
     show_eigenformen = art === 'knickfigur'
     show_schiefstellung = art === 'schiefstellung'
     show_stabvorverformung = art === 'vorverformung'
     if (art !== 'zeitverlauf') {
-        draw_dyn_eigenform = 1; draw_eigenform = 1; draw_lastfall = 1
+        draw_dyn_eigenform = 1; draw_eigenform = 1; draw_lastfall = lastfall
     }
     figur_punkte = []
+    figur_starr = []
     try {
         drawsystem()
         let massstab = 0.0
         if (art === 'zeitverlauf') massstab = zv_massstab_u()
-        return { massstab: massstab, punkte: figur_punkte }
+        if (art === 'statisch') massstab = figur_massstab
+        return { massstab: massstab, punkte: figur_punkte, starr: figur_starr }
     } finally {
-        figur_punkte = null;
+        figur_punkte = null
+        figur_starr = null;
         [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
             draw_dyn_eigenform, draw_eigenform, draw_lastfall] = alt
         drawsystem()
@@ -5253,6 +5275,56 @@ export function bau_grafik_werte(komb: number, zuwachs: boolean): { stab: number
 }
 
 //--------------------------------------------------------------------------------------------------------
+function zv_knotenverschiebung(ik: number, i: number): number[] {
+    //----------------------------------------------------------------------------------------------------
+    // Verschiebungen u, w und Drehung phi des Knotens ik zum Zeitpunkt t_i, im Koordinatensystem des Knotens
+    // (gedrehtes Lager), mit statischem Ausgangszustand
+    const z = zv_erg!
+    const werte_k = [0.0, 0.0, 0.0]
+    for (let j = 0; j < 3; j++) {
+        const ieq = node[ik].L[j]
+        if (z.statik) werte_k[j] = z.statik.knoten[ik][j]
+        if (ieq >= 0) {
+            for (let n = 0; n < z.q.length; n++) werte_k[j] += z.formen[n][ieq] * z.q[n][i]
+        }
+    }
+    return werte_k
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_zv_starre_enden(two: Two, ielem: number, i: number, sf: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Starre Stabenden in der Verformungsfigur zum Zeitpunkt t_i: gerade Linie vom verschobenen Knoten, um die
+    // überhöhte Knotendrehung geneigt (linearisiert wie bei den statischen Verformungen)
+    if (System !== 0 || !biegestab(stab[ielem].elTyp)) return
+    const co = stab[ielem].cosinus, si = stab[ielem].sinus
+    for (let ende = 0; ende < 2; ende++) {
+        let a: number, ik: number, xk: number, zk: number      // a: Länge in Stabrichtung, am Stabende negativ
+        if (ende === 0) {
+            a = stab[ielem].aL
+            ik = element[ielem].nod1
+            xk = stab[ielem].x1
+            zk = stab[ielem].z1
+        } else {
+            a = -stab[ielem].aR
+            ik = element[ielem].nod2
+            xk = stab[ielem].x2
+            zk = stab[ielem].z2
+        }
+        if (a === 0.0) continue
+        const [ur, wr, phi] = zv_knotenverschiebung(ik, i)
+        const u = node[ik].co * ur + node[ik].si * wr          // global
+        const w = -node[ik].si * ur + node[ik].co * wr
+        const xa = xk + u * sf, za = zk + w * sf
+        const xe = xk + a * co + (u + a * phi * si) * sf
+        const ze = zk + a * si + (w - a * phi * co) * sf
+        const line = two.makeLine(tr.xPix(xa), tr.zPix(za), tr.xPix(xe), tr.zPix(ze))
+        line.linewidth = 5 / devicePixelRatio                  // dicker als die Biegelinie
+        figur_starr?.push([ielem + 1, ende + 1, xa, za, xe, ze])
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
 export function zv_zustand_werte(): { t: number, knoten: number[][], stab: number[][], lager: number[][], federn: { name: string, s: number, F: number, zustand: string, klasse: string }[] } | null {
     //----------------------------------------------------------------------------------------------------
     // Zustand zum gewählten Zeitpunkt, wie er gezeichnet wird (App-Test): Knotenverschiebungen u, w, phi,
@@ -5260,12 +5332,7 @@ export function zv_zustand_werte(): { t: number, knoten: number[][], stab: numbe
     const z = zv_erg
     if (!z) return null
     const i = Math.min(zv_zeit.i, z.t.length - 1)
-    const knoten = node.slice(0, nnodes).map((k, ik) => [0, 1, 2].map((j) => {
-        const ieq = k.L[j]
-        let s = z.statik ? z.statik.knoten[ik][j] : 0.0
-        if (ieq >= 0) for (let n = 0; n < z.q.length; n++) s += z.formen[n][ieq] * z.q[n][i]
-        return s
-    }))
+    const knoten = node.slice(0, nnodes).map((_, ik) => zv_knotenverschiebung(ik, i))
     const stab_w = z.stab.map((_, e) => [0, 1, 2, 3, 4, 5].map((c) => zv_summe(z.stab_modal, e, c, i) + (z.statik ? z.statik.stab[e][c] : 0.0)))
     const lager = z.lager.map((_, k) => [0, 1, 2].map((j) => zv_summe(z.lager_modal, k, j, i) + (z.statik ? z.statik.lager[k][j] : 0.0)))
     const federn = z.federn.map((fe) => {
@@ -5472,6 +5539,7 @@ function draw_zv_zustand(two: Two) {
             const balken = System === 0 && biegestab(stab[ielem].elTyp)
             const nt = el.nTeilungen || nelTeilungen
             const [xs1, zs1] = elastischer_anfang(ielem)
+            draw_zv_starre_enden(two, ielem, i, sf)
             let xx1 = 0.0, zz1 = 0.0, xx2 = 0.0, zz2 = 0.0, maxU = 0.0, x_max = 0.0, z_max = 0.0, xmem = 0.0, zmem = 0.0
             for (let k = 0; k <= nt; k++) {
                 const x = sl * k / nt
