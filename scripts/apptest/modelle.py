@@ -2722,4 +2722,17 @@ for _n, _th2, _fig in (("a_starr_statisch", False, ["statisch:1", "statisch:2", 
     m.streckenlast(st, 1, 0, 10.0, 10.0); m.knotenlast(b, 1, 20.0, 0.0); m.knotenverformung(c, 2, uz="20")
     m.d["apptest"] = {"figuren": _fig}; m.save("t74" + _n + ".d2beam")
 
+# T75: Bodenpressung bei Kombinationen nach Th. I. O. (V3.14.5), gezeichnet und in der Tabelle: Balken auf elastischer Bettung wie t15,
+#      LF 1 Einzellast 100 kN in der Mitte (p = P·λ/2 = 50 kN/m), LF 2 Gleichlast 30 kN/m (p = 30 kN/m überall)
+#      a: Th. I. O., K1 = 2·LF1, K2 = LF1 + LF2, 5 = alle Kombinationen; c: Materialeigenschaften nichtlinear, nur Kombinationen
+for _n, _nl, _fig in (("a_bodenpressung_kombi", "0", [1, 2, 3, 4, 5]), ("c_bodenpressung_nichtlinear", "1", [1, 2])):
+    m = M("t75" + _n, nlf=2, kombis=[["K1", "2", ""], ["K2", "1", "1"]]); m.d["matprop_flag"] = _nl
+    a = m.knoten(0, 0); b = m.knoten(20, 0); st = m.stab(a, b, nTeil=40, k0=192000.0); m.lager(a, (1, 0, 0))
+    m.einzellast(st, 1, 10.0, 100.0); m.streckenlast(st, 2, 0, 30.0, 30.0)
+    m.d["apptest"] = {"figuren": [f"bodenpressung:{i}" for i in _fig]}; m.save("t75" + _n + ".d2beam")
+#      b: Schichtenstab, Gleichlast 10 kN/m, K1 = 2·LF1: p = 20 kN/m überall
+m = schicht_modell("t75b", 4, wichte=0); m.d["combination"] = [["K1", "2"]]; m.d["ncombinations"] = 1
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, k0=1000); m.schicht(st); m.lager(a, (1, 0, 0)); m.streckenlast(st, 1, 0, 10.0, 10.0)
+m.d["apptest"] = {"figuren": ["bodenpressung:1", "bodenpressung:2"]}; m.save("t75b_bodenpressung_schichtenstab.d2beam")
+
 print("Modelle geschrieben")

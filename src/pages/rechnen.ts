@@ -4554,7 +4554,7 @@ function berechne_kombinationen() {
                         ug += el[ielem].u_[iLastfall][iteil] * kombiTabelle[iKomb][iLastfall]
                         wg += el[ielem].w_[iLastfall][iteil] * kombiTabelle[iKomb][iLastfall]
                         phi += el[ielem].phi_[iLastfall][iteil] * kombiTabelle[iKomb][iLastfall]
-                        if (System === 0 && el[ielem].elTyp === 0) {
+                        if (el[ielem] instanceof CTimoshenko_beam) {
                             if (ielem < nelem_Balken) press += el[ielem].bettung_[iLastfall][iteil] * kombiTabelle[iKomb][iLastfall];
                         }
                     }
@@ -4572,7 +4572,7 @@ function berechne_kombinationen() {
                     el[ielem].u_komb[iKomb][iteil] = ug
                     el[ielem].w_komb[iKomb][iteil] = wg
                     el[ielem].phi_komb[iKomb][iteil] = phi
-                    if (System === 0 && el[ielem].elTyp === 0) {
+                    if (el[ielem] instanceof CTimoshenko_beam) {
                         if (ielem < nelem_Balken) el[ielem].bettung_komb[iKomb][iteil] = press
                     }
 

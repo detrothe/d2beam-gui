@@ -3634,6 +3634,48 @@ for _m, _arten in (('t74a_starr_statisch', (('statisch:1', 0.0), ('statisch:2', 
                            lambda z, a=_art: 1.0 if min(abs(starr_lager(z, a, (3, 2), 6, -4, 30)[0]), abs(starr_lager(z, a, (1, 1), 0, 0, 20)[0])) > 0.1 else 0.0))
 
 
+# T75: Bodenpressung bei Kombinationen, aus der Zeichnung zurückgerechnet (Balken waagerecht, Druck nach unten)
+def pressung(z, art):
+    """gezeichnete Bodenpressung [kN/m] an allen Punkten, Druck positiv"""
+    sf = float(next(r for r in z if r.startswith('##FIGUR ' + art + ' ')).split('=')[1])
+    werte = []
+    for punkte in figur_punkte(z, art).values():
+        for p in punkte:
+            werte.append((p[4] - p[2]) / sf)
+    if len(werte) == 0:
+        raise ValueError('keine Punkte zu ' + art)
+    return werte
+
+
+def pressung_abweichung(z, art, teile, konstant=0.0):
+    """größte Abweichung [kN/m] der Pressung art von der Summe Faktor · Pressung(art_i) + konstant"""
+    ist = pressung(z, art)
+    soll = [konstant] * len(ist)
+    for faktor, art_i in teile:
+        for i, p in enumerate(pressung(z, art_i)):
+            soll[i] += faktor * p
+    return max(abs(a - b) for a, b in zip(ist, soll))
+
+
+def pressung_tabelle(z, titel):
+    """größte Bodenpressung (Betrag, Spalte press) in der Schnittgrößentabelle eines Elements"""
+    kopf, rows = tabelle_mit_kopf(z, titel)
+    j = next(i for i, k in enumerate(kopf) if k.startswith('press'))
+    return max(abs(zahl(r[j])) for r in rows)
+
+
+_A75, _B75, _C75 = 't75a_bodenpressung_kombi', 't75b_bodenpressung_schichtenstab', 't75c_bodenpressung_nichtlinear'
+for _m, _art, _soll, _text in ((_A75, 1, 50.0, 'LF1: P λ/2'), (_A75, 2, 30.0, 'LF2: q'), (_A75, 3, 100.0, 'K1 = 2 LF1'), (_A75, 4, 80.0, 'K2 = LF1 + LF2'),
+                               (_A75, 5, 100.0, 'alle Kombinationen'), (_C75, 1, 100.0, 'K1 = 2 LF1'), (_C75, 2, 80.0, 'K2 = LF1 + LF2'),
+                               (_B75, 1, 10.0, 'LF1: q'), (_B75, 2, 20.0, 'K1 = 2 LF1')):
+    PRUEFUNGEN.append((_m, f'größte gezeichnete Bodenpressung {_text} [kN/m]', _soll, 0.05, lambda z, a=_art: max(pressung(z, f'bodenpressung:{a}'))))
+PRUEFUNGEN.append((_A75, 'K1 = 2 LF1 an allen Punkten, Abweichung [kN/m]', 0.0, 1e-4, lambda z: pressung_abweichung(z, 'bodenpressung:3', ((2.0, 'bodenpressung:1'),))))
+PRUEFUNGEN.append((_A75, 'K2 = LF1 + 30 an allen Punkten, Abweichung [kN/m]', 0.0, 1e-4, lambda z: pressung_abweichung(z, 'bodenpressung:4', ((1.0, 'bodenpressung:1'),), 30.0)))
+PRUEFUNGEN.append((_B75, 'K1 = 20 an allen Punkten, Abweichung [kN/m]', 0.0, 1e-4, lambda z: pressung_abweichung(z, 'bodenpressung:2', (), 20.0)))
+PRUEFUNGEN.append((_A75, 'Tabelle K1, Element 1.20: Bodenpressung [kN/m]', 100.0, 0.05, lambda z: pressung_tabelle(z, 'Element 1.20 ,  Kombination 1')))
+PRUEFUNGEN.append((_A75, 'Tabelle LF1, Element 1.20: Bodenpressung [kN/m]', 50.0, 0.05, lambda z: pressung_tabelle(z, 'Element 1.20')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

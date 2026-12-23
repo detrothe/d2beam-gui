@@ -5200,7 +5200,7 @@ function elastischer_anfang(ielem: number): [number, number] {
 
 // App-Test: gezeichnete Punkte einer Verformungsfigur [Element, x, x0, z0 (unverformt), X, Z (gezeichnet)] in Metern
 let figur_punkte: number[][] | null = null
-let figur_massstab = 0.0       // Maßstab der zuletzt gezeichneten statischen Verformungen
+let figur_massstab = 0.0       // Maßstab der zuletzt gezeichneten statischen Verformungen bzw. Bodenpressung
 // dazu die starren Enden (statisch und Zeitverlauf) [Element, Ende 1/2, X, Z am Knoten, X, Z am elastischen Teil]
 let figur_starr: number[][] | null = null
 
@@ -5209,14 +5209,16 @@ export function figur_werte(art: string, lastfall = 1): { massstab: number, punk
     //----------------------------------------------------------------------------------------------------
     // Eine Verformungsfigur zeichnen und die gezeichneten Punkte zurückgeben (App-Test), jeweils erste Eigenform;
     // lastfall wie in der Auswahl der Grafik (Lastfälle, dann Kombinationen): 'statisch' (mit Maßstab), 'zeitverlauf'
-    // (gewählter Zeitpunkt, mit Maßstab), 'dyn_eigenform', 'knickfigur', 'schiefstellung', 'vorverformung'
+    // (gewählter Zeitpunkt, mit Maßstab), 'dyn_eigenform', 'knickfigur', 'schiefstellung', 'vorverformung',
+    // 'bodenpressung' (mit Maßstab)
     const alt = [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
-        draw_dyn_eigenform, draw_eigenform, draw_lastfall] as const
+        show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall] as const
     show_verformungen = art === 'zeitverlauf' || art === 'statisch'
     show_dyn_eigenformen = art === 'dyn_eigenform'
     show_eigenformen = art === 'knickfigur'
     show_schiefstellung = art === 'schiefstellung'
     show_stabvorverformung = art === 'vorverformung'
+    show_bodenpressung = art === 'bodenpressung'
     if (art !== 'zeitverlauf') {
         draw_dyn_eigenform = 1; draw_eigenform = 1; draw_lastfall = lastfall
     }
@@ -5226,13 +5228,13 @@ export function figur_werte(art: string, lastfall = 1): { massstab: number, punk
         drawsystem()
         let massstab = 0.0
         if (art === 'zeitverlauf') massstab = zv_massstab_u()
-        if (art === 'statisch') massstab = figur_massstab
+        if (art === 'statisch' || art === 'bodenpressung') massstab = figur_massstab
         return { massstab: massstab, punkte: figur_punkte, starr: figur_starr }
     } finally {
         figur_punkte = null
         figur_starr = null;
         [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
-            draw_dyn_eigenform, draw_eigenform, draw_lastfall] = alt
+            show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall] = alt
         drawsystem()
     }
 }
@@ -7826,21 +7828,21 @@ function draw_bodenpressung() {
     let iLastfall = draw_lastfall
     let scalefactor = 0
 
-    if (THIIO_flag === 0) {
+    if (THIIO_flag === 0 && matprop_flag === 0) {
         if (iLastfall <= nlastfaelle) {
             lf_index = iLastfall - 1
             if (maxValue_lf[iLastfall - 1].press != 0.0) scalefactor = 0.1 * slmax / maxValue_lf[iLastfall - 1].press
         } else if (iLastfall <= nlastfaelle + nkombinationen) {
             lf_index = iLastfall - 1
             let ikomb = iLastfall - 1 - nlastfaelle
-            scalefactor = 0.1 * slmax / max_press_kombi[ikomb]
+            if (max_press_kombi[ikomb] != 0.0) scalefactor = 0.1 * slmax / max_press_kombi[ikomb]
         } else {
             nLoop = nkombinationen
             lf_index = nlastfaelle
-            scalefactor = 0.1 * slmax / maxpress_all
+            if (maxpress_all != 0.0) scalefactor = 0.1 * slmax / maxpress_all
         }
     }
-    else if (THIIO_flag === 1) {
+    else if (THIIO_flag === 1 || matprop_flag > 0) {
         if (iLastfall <= nkombinationen) {
             lf_index = iLastfall - 1
             if (maxValue_komb[iLastfall - 1].press != 0.0) scalefactor = 0.1 * slmax / maxValue_komb[iLastfall - 1].press
@@ -7855,6 +7857,7 @@ function draw_bodenpressung() {
     }
 
     scalefactor *= scaleFactor_panel
+    figur_massstab = scalefactor
 
     // Fläche zwischen Stabachse und Pressungslinie über alle Teilungspunkte; Druck (press < 0, Ausgabe −p) auf der
     // Unterseite. Beschriftung einmal je Eingabestab am größten Betrag, nur bei einem Lastfall bzw. einer Kombination.
@@ -7882,6 +7885,7 @@ function draw_bodenpressung() {
                 const xp = tr.xPix(xa - si * a), zp = tr.zPix(za + co * a)
                 achse.push(new Two.Anchor(tr.xPix(xa), tr.zPix(za)))
                 linie.push(new Two.Anchor(xp, zp))
+                figur_punkte?.push([ielem + 1, x, xa, za, xa - si * a, za + co * a])
                 werte.push(new TWerte())
                 werte[index_werte].x = xp
                 werte[index_werte].z = zp

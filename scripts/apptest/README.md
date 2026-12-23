@@ -90,6 +90,7 @@ python3 scripts/apptest/katalog.py neu      # Katalog als PDF -> scripts/apptest
 | t72 | Verformungsfiguren bei starren Stabenden (V3.14.2), gezeichnete Punkte (`apptest.figuren`, Zeilen FIG) gegen die Geometrie: a) Rahmen im Zeitverlauf und als dynamische Eigenform, dazu Stabenden gegen Verschiebung und Drehung der Knoten, b) schräge Kragstütze nach Th. II. O.: Knickfigur, Schiefstellung, Stabvorverformung |
 | t73 | Starre Stabenden in der Verformungsfigur des Zeitverlaufs (V3.14.3), Zeilen FIGS: Beginn am verschobenen Knoten, Anschluss an die Biegelinie ohne Sprung; Rahmen mit Gelenk, um 30° gedrehtem Rollenlager und statischem Ausgangszustand, a) modal, b) Zeitintegration; dazu der Rahmen t72a |
 | t74 | Starre Stabenden an gedrehten Lagern in den statischen Verformungen (V3.14.4): Lager um 20° und 30° gedreht, aus der Zeichnung zurückgerechnete Lagerverschiebung und Anschluss an die Biegelinie; a) Lastfall, vorgegebene Lagerverschiebung 20 mm und Kombination, b) Th. II. O. |
+| t75 | Bodenpressung bei Kombinationen nach Th. I. O. (V3.14.5), aus der Zeichnung zurückgerechnet und in der Tabelle: a) langer Balken auf elastischer Bettung, Einzellast (p = P·λ/2) und Gleichlast, zwei Kombinationen und alle zusammen, b) Schichtenstab, c) Materialeigenschaften nichtlinear |
 
 Die meisten Modelle erzeugt `modelle.py`. In der App erstellte Modelle liegen in `feste_modelle/` und werden von
 `modelle.py` nach `modelle/` kopiert. Für t12 stammen die Sollwerte aus einem unabhängigen FE-Programm nach den
