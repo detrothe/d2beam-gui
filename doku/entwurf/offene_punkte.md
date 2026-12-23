@@ -14,7 +14,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.14.5, 23.12.2026): 2162/2162 Prüfungen bestanden, 392 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.14.6, 23.12.2026): 2220/2220 Prüfungen bestanden, 398 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -204,8 +204,13 @@ Entwurf: `schichtenstab_entwurf.md`.
   Kombinationen nach Th. I. O. blieben sie in der Ausgangslage stehen, weil die Überlagerung nie lief (`el[…].elTyp` gibt es nicht).
 - **Bodenpressung bei Kombinationen nach Th. I. O.: fertig (V3.14.5, t75).** War immer 0 (Zeichnung, Tabelle, PDF), weil die Abfrage
   `el[…].elTyp` nie zutraf. Dazu die Zeichnung bei „Materialeigenschaften nichtlinear“ (dort gibt es nur Kombinationen).
-- **Bauzustände, starre Enden der Verformungsfigur (aus dem Code gelesen, nicht nachgestellt):** beim Zuwachs einer Phase und beim
-  Einbau zwischen verschobene Knoten wird die Verschiebung nur an der Biegelinie berücksichtigt, nicht am starren Ende.
+- **Bauzustände, starre Enden: fertig (V3.14.6, t76).** Die Lage beim Einbau fehlte am starren Ende und in den eingefügten
+  Extremwertzeilen, der Zuwachs einer Phase wurde dort nicht abgezogen. Die Biegelinie eines neuen Stabes mit starrem Ende bekam die
+  Knotendrehung vor dem Einbau mit (falsches w auch in der Tabelle), jetzt sitzt der Stab gerade zwischen den Knoten.
+- **Th. II. O. mit Bauphasen oder Laststufen: fertig (V3.14.6, t76d, t77).** Brach mit „keine Konvergenz“ ab (nicht belegte Werte,
+  Knickberechnung mit noch nicht eingebauten Knoten).
+- Th. II. O.: die Abtriebskraft N·a·φ über die Länge der starren Enden fehlt vermutlich (t76, Phase 1: Einspannmoment 220,12 statt
+  220,14 kNm), nur an diesem Wert gesehen, nicht untersucht.
 - FNA: starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.

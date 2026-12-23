@@ -2167,6 +2167,20 @@ function bau_verformung_abziehen(ie: number, lf: number, a: number, uL: number[]
     }
 }
 
+function bau_starr_abziehen(ie: number, lf: number, a: number, uS: number[], wS: number[], phiS: number[], gesamt: boolean) {
+    // wie bau_verformung_abziehen für die starren Enden (Richtungen des Knotens)
+    if (a < 0) return
+    if (bau_aktiv(ie, a)) {
+        const ua = [0.0, 0.0], wa = [0.0, 0.0], pa = [0.0, 0.0]
+        element[ie].get_elementSchnittgroesse_u_w_starr(ua, wa, pa, a, gesamt)
+        for (let i = 0; i < 2; i++) { uS[i] -= ua[i]; wS[i] -= wa[i]; phiS[i] -= pa[i] }
+    } else {
+        const akt = (element[ie] as any).bau_akt_starr_komb?.[lf] as { u: number[], w: number[], phi: number } | null | undefined
+        if (!akt) return
+        for (let i = 0; i < 2; i++) { uS[i] -= akt.u[i]; wS[i] -= akt.w[i]; phiS[i] -= akt.phi }
+    }
+}
+
 function sg_starre_enden(ielem: number, iLastf: number, art: number): number[] | null {
     //----------------------------------------------------------------------------------------------------
     // Schnittgrößen an den starren Enden aus den Stabendgrößen des elastischen Teils (KGV, lokal):
@@ -3438,6 +3452,7 @@ export function drawsystem(svg_id = 'artboard') {
                 if (element[ielem].aL > 0.0) {
                     let uS = Array(2), wS = Array(2), phiS = Array(2)
                     element[ielem].get_elementSchnittgroesse_u_w_starr(uS, wS, phiS, lf_index + loop, show_gesamtverformung);
+                    bau_starr_abziehen(ielem, lf_index, bau_a, uS, wS, phiS, show_gesamtverformung)
                     starres_ende_global(element[ielem].nod1, 0, uS, wS)
 
                     let xx1 = stab[ielem].x1 + uS[0] * scalefactor
@@ -3452,6 +3467,7 @@ export function drawsystem(svg_id = 'artboard') {
                 if (element[ielem].aR > 0.0) {
                     let uS = Array(2), wS = Array(2), phiS = Array(2)
                     element[ielem].get_elementSchnittgroesse_u_w_starr(uS, wS, phiS, lf_index + loop, show_gesamtverformung);
+                    bau_starr_abziehen(ielem, lf_index, bau_a, uS, wS, phiS, show_gesamtverformung)
                     starres_ende_global(element[ielem].nod2, 1, uS, wS)
                     let xx1 = stab[ielem].x2 + uS[1] * scalefactor
                     let zz1 = stab[ielem].z2 + wS[1] * scalefactor
@@ -5210,10 +5226,11 @@ export function figur_werte(art: string, lastfall = 1): { massstab: number, punk
     // Eine Verformungsfigur zeichnen und die gezeichneten Punkte zurückgeben (App-Test), jeweils erste Eigenform;
     // lastfall wie in der Auswahl der Grafik (Lastfälle, dann Kombinationen): 'statisch' (mit Maßstab), 'zeitverlauf'
     // (gewählter Zeitpunkt, mit Maßstab), 'dyn_eigenform', 'knickfigur', 'schiefstellung', 'vorverformung',
-    // 'bodenpressung' (mit Maßstab)
+    // 'bodenpressung' (mit Maßstab), 'zuwachs' = 'statisch' als Zuwachs der Bauphase
     const alt = [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
-        show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall] as const
-    show_verformungen = art === 'zeitverlauf' || art === 'statisch'
+        show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall, bau_zuwachs] as const
+    show_verformungen = art === 'zeitverlauf' || art === 'statisch' || art === 'zuwachs'
+    bau_zuwachs = art === 'zuwachs'
     show_dyn_eigenformen = art === 'dyn_eigenform'
     show_eigenformen = art === 'knickfigur'
     show_schiefstellung = art === 'schiefstellung'
@@ -5228,13 +5245,13 @@ export function figur_werte(art: string, lastfall = 1): { massstab: number, punk
         drawsystem()
         let massstab = 0.0
         if (art === 'zeitverlauf') massstab = zv_massstab_u()
-        if (art === 'statisch' || art === 'bodenpressung') massstab = figur_massstab
+        if (art === 'statisch' || art === 'zuwachs' || art === 'bodenpressung') massstab = figur_massstab
         return { massstab: massstab, punkte: figur_punkte, starr: figur_starr }
     } finally {
         figur_punkte = null
         figur_starr = null;
         [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
-            show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall] = alt
+            show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall, bau_zuwachs] = alt
         drawsystem()
     }
 }

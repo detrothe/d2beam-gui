@@ -2735,4 +2735,28 @@ m = schicht_modell("t75b", 4, wichte=0); m.d["combination"] = [["K1", "2"]]; m.d
 a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, k0=1000); m.schicht(st); m.lager(a, (1, 0, 0)); m.streckenlast(st, 1, 0, 10.0, 10.0)
 m.d["apptest"] = {"figuren": ["bodenpressung:1", "bodenpressung:2"]}; m.save("t75b_bodenpressung_schichtenstab.d2beam")
 
+# T76: starre Stabenden in den Verformungen der Bauzustände (V3.14.6): schräger Stiel A(0,0)-B(1,-4) mit starren Enden, K1: H = 50 kN,
+#      V = 20 kN am Kopf; K2 (Ausgang K1): Riegel B-C(6,-4) in zwei Teilungen und Stütze C-D(6,0) mit starren Enden eingebaut, noch ohne
+#      Last; K3 (Ausgang K2): Streckenlast. a: Sollage, b: Lage folgt, c: Sollage ohne Versatz, d: Sollage nach Th. II. O.
+#      e: wie a, aber die Streckenlast schon in der Phase des Einbaus (K2): Zuwachs von K2 wie der von K3 bei a
+for _n, _einbau, _versatz, _th2 in (("a_bau_starr_soll", "soll", True, False), ("b_bau_starr_lage", "lage", True, False),
+                                    ("c_bau_starr_ohne_versatz", "soll", False, False), ("d_bau_starr_th2", "soll", True, True),
+                                    ("e_bau_starr_einbau_mit_last", "soll", True, False)):
+    m = M("t76" + _n, th2=_th2, nlf=2, kombis=[["Stiel", "1", ""], ["Riegel", "", ""], ["Last", "", "1"]]); m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(1, -4); c = m.knoten(6, -4); d = m.knoten(6, 0)
+    m.stab(a, b, aL=0.4, aR=0.3); st = m.stab(b, c, aL=0.5, aR=0.6, nTeil=2); m.stab(c, d, aL=0.3)
+    m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 0))
+    m.knotenlast(b, 1, 50.0, 20.0); m.streckenlast(st, 2, 0, 20.0, 20.0)
+    m.d["kombination_nl"] = [bau(knl(), ein="1"), bau(knl(ausgang=1), ein="2-3", einbau=_einbau), bau(knl(ausgang=2))]
+    if not _versatz: m.d["bau_versatz"] = False
+    if _n.startswith("e"): m.d["combination"][1][2] = "1"; m.d["combination"][2][2] = ""
+    m.d["apptest"] = {"figuren": ["zuwachs:2"] if _n.startswith("e") else ["statisch:1", "statisch:2", "statisch:3", "zuwachs:3"]}; m.save("t76" + _n + ".d2beam")
+# T77: Th. II. O. in Laststufen (V3.14.6; vorher NaN, „keine Konvergenz“): Kragstütze L = 4 m (EI = 48000) mit Fachwerkstab am Kopf,
+#      V = 1000 kN, H = 10 kN; K1 in 4 Schritten (als erste Kombination, sonst trat der Fehler nicht auf), K2 in einem Schritt: gleiche Ergebnisse
+m = M("t77", th2=True, nlf=1, kombis=[["K1", "1"], ["K2", "1"]]); qs(m, "fw", 30000, 1.0, 1.0)
+a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(3, -4)
+m.stab(a, b, nTeil=2); st = m.stab(b, c); st["stabTyp"] = 1; st["name_querschnitt"] = "fw"
+m.lager(a, (1, 1, 1)); m.lager(c, (1, 1, 0)); m.knotenlast(b, 1, 10.0, 1000.0)
+m.d["matprop_flag"] = "1"; m.d["kombination_nl"] = [knl(n=4), knl()]; m.save("t77_th2_laststufen.d2beam")
+
 print("Modelle geschrieben")

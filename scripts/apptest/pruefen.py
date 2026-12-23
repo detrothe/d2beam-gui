@@ -3676,6 +3676,126 @@ PRUEFUNGEN.append((_A75, 'Tabelle K1, Element 1.20: Bodenpressung [kN/m]', 100.0
 PRUEFUNGEN.append((_A75, 'Tabelle LF1, Element 1.20: Bodenpressung [kN/m]', 50.0, 0.05, lambda z: pressung_tabelle(z, 'Element 1.20')))
 
 
+# T76: starre Stabenden in den Verformungen der Bauzustände
+_K76 = {1: ((0, 0), (1, -4)), 2: ((1, -4), (3.5, -4)), 3: ((3.5, -4), (6, -4)), 4: ((6, -4), (6, 0))}      # Knoten je Element
+
+
+def bau_starr_lagen(z, art):
+    """gezeichnete Verschiebungen [m] {(Element, 'S1'/'S2'): Punkte des starren Endes, (Element, 'B'): Punkte der Biegelinie},
+    je Punkt (Abstand vom Knoten 1 längs des unverformten Stabes, u, w)"""
+    enden, sf = figur_starr(z, art)
+    erg = {}
+    for nr, punkte in figur_punkte(z, art).items():
+        x1, z1 = _K76[nr][0]
+        erg[(nr, 'B')] = [(math.hypot(p[1] - x1, p[2] - z1), (p[3] - p[1]) / sf, (p[4] - p[2]) / sf) for p in punkte]
+    a_l, a_r = {1: 0.4, 2: 0.5, 4: 0.3}, {1: 0.3, 3: 0.6}
+    for (nr, ende), s in enden.items():
+        (x1, z1), (x2, z2) = _K76[nr]
+        laenge = math.hypot(x2 - x1, z2 - z1)
+        co, si = (x2 - x1) / laenge, (z2 - z1) / laenge
+        if ende == 1:
+            stellen = (0.0, a_l[nr])
+        else:
+            stellen = (laenge, laenge - a_r[nr])
+        erg[(nr, f'S{ende}')] = [(x, (s[2 * i] - x1 - x * co) / sf, (s[2 * i + 1] - z1 - x * si) / sf) for i, x in enumerate(stellen)]
+    return erg
+
+
+def bau_starr_knoten(z, art, paare):
+    """größter Abstand [mm] der gezeichneten starren Enden zweier Stäbe am gemeinsamen Knoten"""
+    lagen = bau_starr_lagen(z, art)
+    abstand = 0.0
+    for a, b in paare:
+        p, q = lagen[a][0], lagen[b][0]
+        abstand = max(abstand, 1000.0 * math.hypot(p[1] - q[1], p[2] - q[2]))
+    return abstand
+
+
+def bau_starr_gerade(z, art):
+    """gerade eingebauter Riegel, Stütze (Elemente 2 bis 4): größte Abweichung [mm] quer zum Stab von der Geraden durch die Knoten"""
+    lagen = bau_starr_lagen(z, art)
+    anfang = {2: lagen[(2, 'S1')][0], 3: lagen[(3, 'B')][0], 4: lagen[(4, 'S1')][0]}
+    ende = {2: lagen[(2, 'B')][-1], 3: lagen[(3, 'S2')][0], 4: lagen[(4, 'B')][-1]}
+    abweichung = 0.0
+    for (nr, _), punkte in lagen.items():
+        if nr == 1:
+            continue
+        quer = 1 if nr == 4 else 2              # Stütze: u, Riegel: w
+        (x1, *v1), (x2, *v2) = anfang[nr], ende[nr]
+        for p in punkte:
+            soll = v1[quer - 1] + (v2[quer - 1] - v1[quer - 1]) * (p[0] - x1) / (x2 - x1)
+            abweichung = max(abweichung, 1000.0 * abs(p[quer] - soll))
+    return abweichung
+
+
+def bau_starr_zuwachs(z, art, minuend, subtrahend, z2=None):
+    """größte Abweichung [mm] des gezeichneten Zuwachses von der Differenz zweier Gesamtzustände (aus z2, falls angegeben)"""
+    ist, m, s = bau_starr_lagen(z, art), bau_starr_lagen(z2 or z, minuend), bau_starr_lagen(z2 or z, subtrahend)
+    if ist.keys() != m.keys():
+        raise ValueError('verschiedene Stäbe')
+    abweichung = 0.0
+    for k in ist:
+        for p, q, r in zip(ist[k], m[k], s[k]):
+            abweichung = max(abweichung, 1000.0 * math.hypot(p[1] - q[1] + r[1], p[2] - q[2] + r[2]))
+    return abweichung
+
+
+def bau_extremzeile(z, titel):
+    """Tabelle eines Elements: größte Abweichung [mm] von uxL in der eingefügten Zeile (x mit drei Nachkommastellen) von der Geraden
+    zwischen den Nachbarzeilen (N ist konstant, u also linear)"""
+    kopf, rows = tabelle_mit_kopf(z, titel)
+    j = next(i for i, k in enumerate(kopf) if k.startswith('uxL'))
+    abweichung = None
+    for vor, r, nach in zip(rows[:-2], rows[1:-1], rows[2:]):
+        if len(r[0].split(',')[-1]) != 3:
+            continue
+        t = (zahl(r[0]) - zahl(vor[0])) / (zahl(nach[0]) - zahl(vor[0]))
+        abweichung = max(abweichung or 0.0, abs(zahl(r[j]) - (1.0 - t) * zahl(vor[j]) - t * zahl(nach[j])))
+    if abweichung is None:
+        raise ValueError('keine eingefügte Zeile')
+    return abweichung
+
+
+def lagermoment(z, k):
+    """Einspannmoment [kNm] am Knoten 1 in der k-ten Tabelle der Lagerreaktionen"""
+    stellen = [i for i, r in enumerate(z) if r.startswith('## Lagerreaktionen')]
+    return zahl(z[stellen[k - 1] + 2].split('\t')[3])
+
+
+# Mit Versatz dreht sich die Stabachse beim Einbau mit (20 mm auf 2,45 m), gezeichnet wird mit den Richtungen der Sollgeometrie:
+# Unterschiede 2. Ordnung bis etwa 0,3 % der Verschiebung, darum 0,1 mm Toleranz; ohne Versatz (c) exakt
+_P76 = (((1, 'S2'), (2, 'S1')), ((3, 'S2'), (4, 'S1')))
+for _m, _tol in (('t76a_bau_starr_soll', 0.1), ('t76b_bau_starr_lage', 0.1), ('t76c_bau_starr_ohne_versatz', 1e-4), ('t76d_bau_starr_th2', 0.1)):
+    for _art, _nr in (('statisch:1', 2), ('statisch:2', 5), ('statisch:3', 5), ('zuwachs:3', 5)):
+        PRUEFUNGEN.append((_m, f'{_art}: Anzahl der starren Enden', float(_nr), 0.0, lambda z, a=_art: float(len(figur_starr(z, a)[0]))))
+        PRUEFUNGEN.append((_m, f'{_art}: starre Enden schließen an die Biegelinie an, Sprung [mm]', 0.0, _tol, lambda z, a=_art: 1000.0 * starr_anschluss(z, a)))
+        if _nr == 5:
+            PRUEFUNGEN.append((_m, f'{_art}: starre Enden treffen sich am Knoten, Abstand [mm]', 0.0, 1e-4, lambda z, a=_art: bau_starr_knoten(z, a, _P76)))
+    PRUEFUNGEN.append((_m, 'statisch:2: Stäbe gerade eingebaut, Abweichung quer [mm]', 0.0, _tol, lambda z: bau_starr_gerade(z, 'statisch:2')))
+    PRUEFUNGEN.append((_m, 'Zuwachs K3 = K3 - K2, Abweichung [mm]', 0.0, 1e-4, lambda z: bau_starr_zuwachs(z, 'zuwachs:3', 'statisch:3', 'statisch:2')))
+PRUEFUNGEN.append(('t76e_bau_starr_einbau_mit_last', 'Zuwachs beim Einbau mit Last wie K3 - K2 von t76a, Abweichung [mm]', 0.0, 1e-4,
+                   lambda z: bau_starr_zuwachs(z, 'zuwachs:2', 'statisch:3', 'statisch:2', lies('t76a_bau_starr_soll', ORDNER[0]))))
+PRUEFUNGEN.append(('t76e_bau_starr_einbau_mit_last', 'Element 2.1: uxL an der eingefügten Stelle max M, Abweichung [mm]', 0.0, 0.1,
+                   lambda z: bau_extremzeile(z, 'Element 2.1')))
+PRUEFUNGEN.append(('t76d_bau_starr_th2', 'Th. II. O.: Bauphasen mit neuen Knoten voll aufgebracht', 0.0, 0.0,
+                   lambda z: float(sum('nicht voll aufgebracht' in r for r in z))))
+
+
+# T77: Th. II. O. in Laststufen
+def t77_gleichgewicht(z):
+    """K1: Einspannmoment und Gleichgewicht am verformten System M = -(Ax·L + V·u) mit L = 4 m, V = 1000 kN, Differenz [kNm]"""
+    i = next(i for i, r in enumerate(z) if r.startswith('## Lagerreaktionen'))
+    j = next(i for i, r in enumerate(z) if r.startswith('## Knotenverformungen'))
+    ax = zahl(z[i + 2].split('\t')[1])
+    u = zahl(z[j + 3].split('\t')[1]) / 1000.0
+    return lagermoment(z, 1) + ax * 4.0 + 1000.0 * u
+
+
+PRUEFUNGEN.append(('t77_th2_laststufen', 'K1 in 4 Laststufen voll aufgebracht', 0.0, 0.0, lambda z: float(sum('nicht voll aufgebracht' in r for r in z))))
+PRUEFUNGEN.append(('t77_th2_laststufen', 'K1 in 4 Laststufen: Gleichgewicht am verformten System [kNm]', 0.0, 0.03, t77_gleichgewicht))
+PRUEFUNGEN.append(('t77_th2_laststufen', 'Einspannmoment in 4 Laststufen wie in einem Schritt [kNm]', 0.0, 0.01, lambda z: lagermoment(z, 1) - lagermoment(z, 2)))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

@@ -112,6 +112,8 @@ export class CTimoshenko_beam extends CElement {
     kr_schwind_vor = false
     kr_et: number[][] = [[], [], []]   // E(t): seit dem letzten Merken angesetzte Vordehnungen (E/E(t) - 1)·Δ/E
     bau_akt_komb: (number[] | null)[] = []      // je Kombination: Verschiebung beim Einbau (lokal u1, w1, u2, w2) oder null
+    // dazu die starren Enden beim Einbau: Knoten 1 und 2 (Richtungen des Knotens) und Drehung der Stabachse
+    bau_akt_starr_komb: ({ u: number[], w: number[], phi: number } | null)[] = []
     cosinus = 0.0
     sinus = 0.0
     alpha = 0.0
@@ -151,7 +153,7 @@ export class CTimoshenko_beam extends CElement {
     FL: number[] = Array(6)        // Stabendgrößen nach KGV im lokalen Koordinatensystem
     FL_lf: number[][] = []         // FL je Lastfall (Th. I. O.), für die Zustandslinien der starren Enden
     FL_komb: number[][] = []       // FL je Kombination (Th. II. O. bzw. nichtlinear)
-    Fe: number[] = Array(10)       // Vorverformungen aus Schiefstellung 1. Eigenwert
+    Fe: number[] = Array(10).fill(0.0)       // Vorverformungen aus Schiefstellung 1. Eigenwert
     FeVor: number[] = Array(10)    // Vorverformungen aus Stabschiefstellung
 
     N_ = [] as number[][]          // Schnittgrößen entlang Stab, lokal
@@ -212,6 +214,7 @@ export class CTimoshenko_beam extends CElement {
     //---------------------------------------------------------------------------------------------
     reset_element(): void {   // zu Beginn jeder Kombination aufrufen
         this.normalkraft = 0.0
+        this.Fe.fill(0.0)
         for (const f of this.gelenkfedern) {
             f.gesetz.anfangszustand()
             f.s = 0.0
@@ -370,7 +373,7 @@ export class CTimoshenko_beam extends CElement {
         this.transF = Array.from(Array(this.neqeG), () => new Array(6).fill(0.0));
         this.TfG2L = Array.from(Array(6), () => new Array(this.neqe).fill(0.0));
 
-        this.estiffG = Array.from(Array(this.neqeG), () => new Array(this.neqeG));
+        this.estiffG = Array.from(Array(this.neqeG), () => new Array(this.neqeG).fill(0.0));
 
         if (stadyn > 0) {
             this.emass = Array.from(Array(6), () => new Array(6));
@@ -622,6 +625,7 @@ export class CTimoshenko_beam extends CElement {
         this.bau_verschoben = this.u_akt.some((v) => v !== 0.0)
         for (const f of this.gelenkfedern) { f.gesetz.anfangszustand(); f.s = 0.0; f.N = 0.0 }
         this.normalkraft = 0.0
+        this.Fe.fill(0.0)
     }
 
     // zurück auf die Sollgeometrie ohne Vorverschiebung (zu Beginn jeder Kombination)
@@ -2126,24 +2130,16 @@ export class CTimoshenko_beam extends CElement {
         // Bauzustände: Verschiebung beim Einbau (der Stab wurde gerade zwischen die verschobenen Knoten gesetzt)
         // linear zu den Verformungen ab Einbau addieren, lokal an den elastischen Stabenden
         let akt: number[] | null = null
-        if (this.bau_verschoben && !theorie1) {
-            akt = [0.0, 0.0, 0.0, 0.0]
-            for (let j = 0; j < this.neqeG; j++) {
-                akt[0] += this.transU[0][j] * this.u_akt[j]; akt[1] += this.transU[1][j] * this.u_akt[j]
-                akt[2] += this.transU[3][j] * this.u_akt[j]; akt[3] += this.transU[4][j] * this.u_akt[j]
-            }
+        if (!theorie1) {
+            akt = this.bau_lage_einbau(iLastf)
+            this.bau_akt_komb[iLastf] = akt
         }
-        if (!theorie1) this.bau_akt_komb[iLastf] = akt
 
         for (let iteil = 0; iteil < this.nTeilungen; iteil++) {
 
             const x = this.x_[iteil]
             const p = this.sg_wert(ctx, x, iteil, iteil > 0 ? this.x_[iteil - 1] : NaN)
-            if (akt) {
-                const xi = this.sl > 0.0 ? x / this.sl : 0.0
-                const du = (1.0 - xi) * akt[0] + xi * akt[2], dw = (1.0 - xi) * akt[1] + xi * akt[3]
-                p.u += du; p.uG += du; p.w += dw; p.wG += dw
-            }
+            this.bau_lage_addieren(p, akt, x)
 
             if (theorie1) {
 
@@ -2192,6 +2188,52 @@ export class CTimoshenko_beam extends CElement {
                 }
             }
         }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Bauzustände: Lage des Stabes beim Einbau, lokal an den elastischen Stabenden [u1, w1, u2, w2], null ohne Verschiebung.
+    // Der Stab wird mit seinen starren Enden gerade zwischen die verschobenen Knoten gesetzt: die Drehung der Knoten zu
+    // diesem Zeitpunkt zählt nicht, die starren Enden behalten ihre Länge und drehen sich mit der Stabachse.
+    // Die Lage kommt auch zu den Verformungen der starren Enden (vorher starre_enden_verformungen aufrufen).
+    private bau_lage_einbau(iLastf: number): number[] | null {
+
+        if (!this.bau_verschoben) {
+            this.bau_akt_starr_komb[iLastf] = null
+            return null
+        }
+
+        // Verschiebung der Knoten in den Richtungen des Stabes
+        const T = this.r_ST
+        const u1 = T[0][0] * this.u_akt[0] + T[0][1] * this.u_akt[1]
+        const w1 = T[1][0] * this.u_akt[0] + T[1][1] * this.u_akt[1]
+        const u2 = T[3][0] * this.u_akt[3] + T[3][1] * this.u_akt[4]
+        const w2 = T[4][0] * this.u_akt[3] + T[4][1] * this.u_akt[4]
+        const phi = -(w2 - w1) / this.sl0
+
+        const starr = { u: [this.u_akt[0], this.u_akt[3]], w: [this.u_akt[1], this.u_akt[4]], phi: phi }
+        this.bau_akt_starr_komb[iLastf] = starr
+        for (let ende = 0; ende < 2; ende++) {
+            this.u_komb_starr[iLastf][ende] += starr.u[ende]
+            this.w_komb_starr[iLastf][ende] += starr.w[ende]
+            this.phi_komb_starr[iLastf][ende] += phi
+            this.uG_komb_starr[iLastf][ende] += starr.u[ende]
+            this.wG_komb_starr[iLastf][ende] += starr.w[ende]
+            this.phiG_komb_starr[iLastf][ende] += phi
+        }
+
+        return [u1, w1 - this.aL * phi, u2, w2 + this.aR * phi]
+    }
+
+    // Lage beim Einbau (linear zwischen den elastischen Stabenden) zu den Verformungen an der Stelle x
+    private bau_lage_addieren(p: TSGPunkt, akt: number[] | null | undefined, x: number) {
+        if (!akt) return
+        const xi = this.sl > 0.0 ? x / this.sl : 0.0
+        const du = (1.0 - xi) * akt[0] + xi * akt[2]
+        const dw = (1.0 - xi) * akt[1] + xi * akt[3]
+        p.u += du
+        p.uG += du
+        p.w += dw
+        p.wG += dw
     }
 
     //---------------------------------------------------------------------------------------------
@@ -2932,7 +2974,9 @@ export class CTimoshenko_beam extends CElement {
             s.Nb = s.N; s.Vb = s.V; s.uG = s.u; s.wG = s.w; s.phiG = s.phi
             return s
         }
-        return this.sg_wert(this.sg_kontext_komb[lf_index]!, x, 1, NaN)
+        const p = this.sg_wert(this.sg_kontext_komb[lf_index]!, x, 1, NaN)
+        this.bau_lage_addieren(p, this.bau_akt_komb[lf_index], x)
+        return p
     }
 
     sg_stuetzstelle(lf_index: number, i: number): TSGPunkt {

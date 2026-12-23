@@ -101,7 +101,7 @@ export class CTruss extends CElement {
     edisp0: number[] = Array(4).fill(0.0)   // Vorverformungen
     F: number[] = Array(4)        // Stabendgrößen nach WGV im globalen Koordinatensystem
     FL: number[] = Array(4)        // Stabendgrößen nach KGV im lokalen Koordinatensystem
-    Fe: number[] = Array(4)       // Vorverformungen aus Schiefstellung 1. Eigenform
+    Fe: number[] = Array(4).fill(0.0)       // Vorverformungen aus Schiefstellung 1. Eigenform
     FeVor: number[] = Array(4)    // Vorverformungen aus Stabschiefstellung
 
     N_ = [] as number[][]          // Schnittgrößen entlang Stab, lokal
@@ -144,6 +144,7 @@ export class CTruss extends CElement {
     reset_element(): void {   // zu Beginn jeder Kombination aufrufen
 
         this.normalkraft = 0.0
+        this.Fe.fill(0.0)
 
         this.e_tang = this.emodul
         this.is_plastic = false
@@ -228,7 +229,7 @@ export class CTruss extends CElement {
 
         this.transU = Array.from(Array(4), () => new Array(4).fill(0.0));
 
-        this.estiffG = Array.from(Array(4), () => new Array(4));
+        this.estiffG = Array.from(Array(4), () => new Array(4).fill(0.0));
 
         if (stadyn > 0) {
             this.emass = Array.from(Array(4), () => new Array(4));
@@ -325,6 +326,7 @@ export class CTruss extends CElement {
         }
         this.bau_verschoben = this.u_akt.some((v) => v !== 0.0)
         this.normalkraft = 0.0
+        this.Fe.fill(0.0)
         this.e_tang = this.emodul
         this.is_plastic = false
     }

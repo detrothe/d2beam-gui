@@ -233,7 +233,7 @@ export class CKoppelfeder extends CElement {
         this.transU = Array.from(Array(6), () => new Array(6).fill(0.0));
         this.TfG2L = Array.from(Array(6), () => new Array(6).fill(0.0));
 
-        this.estiffG = Array.from(Array(6), () => new Array(6));
+        this.estiffG = Array.from(Array(6), () => new Array(6).fill(0.0));
 
         if (stadyn > 0) {
         }

@@ -4324,9 +4324,19 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
 
         // Freiheitsgrade mit vorgegebener Knotenverformung (aus Lastfällen dieser Kombination) sind in der
         // statischen Rechnung festgehalten, also auch hier: sonst wären Knickfigur, alpha_cr und die daraus
-        // bestimmte Schiefstellung die eines anderen Systems
+        // bestimmte Schiefstellung die eines anderen Systems.
+        // Ebenso Freiheitsgrade ohne aktives Element (Bauzustände: noch nicht eingebaute Knoten), sonst ist K singulär
         {
             const fest = new Set<number>()
+            const belegt: boolean[] = new Array(neq).fill(false)
+            for (ielem = 0; ielem < nelemTotal; ielem++) {
+                if (!el[ielem].isActive) continue
+                for (j = 0; j < el[ielem].neqeG; j++) {
+                    const ieq = el[ielem].lm[j]
+                    if (ieq >= 0) belegt[ieq] = true
+                }
+            }
+            for (i = 0; i < neq; i++) if (!belegt[i]) fest.add(i)
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if (eload[ieload].art !== 8) continue
                 if (kombiTabelle[iKomb - 1][eload[ieload].lf - 1] === 0.0) continue
