@@ -2685,4 +2685,15 @@ for _n, _My in (("e_fna_elastisch", 500.0), ("f_fna_fliessen", 6.0)):
 m = kraftbild("t71g", kraft_f={**_LANGSAM["kraft_f"], "amplitude": 2.0}, dt=0.01, dauer=10.4, xi=50.0); m.d["dyn_neigv"] = 1
 m.d["apptest"] = {"zv_zeiten": [10.0]}; m.save("t71g_zv_lastsumme.d2beam")
 
+# T72: Verformungsfiguren bei starren Stabenden (V3.14.2): gezeichnete Punkte (runner.mjs: apptest.figuren) gegen die Geometrie
+# a: Rahmen t71b2 mit geteiltem Riegel (starres Ende nur am ersten bzw. letzten Teil), Fachwerkstab mit stehen gebliebenem aL (gilt dort nicht)
+m = rahmen71("t72a"); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["zeitverlauf"] = zv(**{**_ZEIT71, "daempfung": "einheitlich", "xi": 30.0}, **_LANGSAM)
+_staebe = [x for x in m.d["elements"] if x["className"] == "TCAD_Stab"]; _staebe[1]["nTeil"] = 2; _staebe[4]["aL"] = 0.5
+m.d["apptest"] = {"zv_zeiten": [10.0], "figuren": ["zeitverlauf", "dyn_eigenform"]}; m.save("t72a_figuren_zeitverlauf.d2beam")
+# b: schräge Kragstütze nach Th. II. O. mit Schiefstellung und Stabvorverformung, starre Enden 0,4 m und 0,3 m
+m = M("t72b", th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["eig_solver"] = "0"; a = m.knoten(1, 0); b = m.knoten(4, -4)
+st = m.stab(a, b, aL=0.4, aR=0.3, nTeil=2); m.lager(a, (1, 1, 1)); m.vorverformung(st, 1, 0.0, 20.0, 0.0); m.knotenlast(b, 1, 0.0, 100.0)
+m.d["maxU_node_ID"] = "2"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "30"
+m.d["apptest"] = {"figuren": ["knickfigur", "schiefstellung", "vorverformung"]}; m.save("t72b_figuren_th2.d2beam")
+
 print("Modelle geschrieben")

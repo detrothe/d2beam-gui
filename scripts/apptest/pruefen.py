@@ -3512,6 +3512,62 @@ for _r, _soll in (('x', 22.0), ('z', 94.0)):
     PRUEFUNGEN.append(('t71g_zv_lastsumme', f'max ΣA{_r} = ΣP{_r} [kN]', _soll, 0.02, lambda z, r=_r: zv_text(z, 'Summe der Lagerkräfte ΣA' + r + r': max ([-0-9.,]+) kN')))
 
 
+# T72: Verformungsfiguren bei starren Stabenden, gezeichnete Punkte (Zeilen FIG art Element x x0 z0 X Z)
+def figur_punkte(z, art):
+    """je Element die Liste der Punkte [x, x0, z0, X, Z]"""
+    erg = {}
+    for r in z:
+        f = r.split('\t')
+        if f[0] == 'FIG' and f[1] == art:
+            erg.setdefault(int(f[2]), []).append([float(v) for v in f[3:]])
+    return erg
+
+
+def figur_achse(z, art, staebe):
+    """größter Abstand [m] der unverformten Bezugspunkte vom Anfang und Ende des elastischen Teils und
+    größter Sprung an den Teilungspunkten; staebe: je Stab die Elemente (in
+    Stabrichtung), (x1, z1, x2, z2) und die starren Enden aL, aR"""
+    punkte = figur_punkte(z, art)
+    abstand = 0.0
+    for elemente, (x1, z1, x2, z2), a_l, a_r in staebe:
+        laenge = math.hypot(x2 - x1, z2 - z1)
+        co, si = (x2 - x1) / laenge, (z2 - z1) / laenge
+        anfang, ende = punkte[elemente[0]][0], punkte[elemente[-1]][-1]
+        abstand = max(abstand, math.hypot(anfang[1] - x1 - a_l * co, anfang[2] - z1 - a_l * si))
+        abstand = max(abstand, math.hypot(ende[1] - x2 + a_r * co, ende[2] - z2 + a_r * si))
+        for links, rechts in zip(elemente[:-1], elemente[1:]):        # Teilungspunkte: kein Sprung, auch nicht verformt
+            p, q = punkte[links][-1], punkte[rechts][0]
+            abstand = max(abstand, math.hypot(p[1] - q[1], p[2] - q[2]), math.hypot(p[3] - q[3], p[4] - q[4]))
+    return abstand
+
+
+def figur_knoten(z, staebe, knoten):
+    """Zeitverlauf: größter Abstand der gezeichneten Stabenden von der Lage aus Knotenverschiebung und -drehung über das starre
+    Ende (Kinematik des starren Körpers), geteilt durch den Maßstab [m]; knoten: je Stab die Knotennummern"""
+    punkte = figur_punkte(z, 'zeitverlauf')
+    sf = float(next(r for r in z if r.startswith('##FIGUR zeitverlauf')).split('=')[1])
+    abstand = 0.0
+    for (elemente, (x1, z1, x2, z2), a_l, a_r), (ka, ke) in zip(staebe, knoten):
+        laenge = math.hypot(x2 - x1, z2 - z1)
+        co, si = (x2 - x1) / laenge, (z2 - z1) / laenge
+        for p, xk, zk, nr, a in ((punkte[elemente[0]][0], x1, z1, ka, a_l), (punkte[elemente[-1]][-1], x2, z2, ke, -a_r)):
+            u, w, phi = [zv_zustand(z, 10.0, 'ZVK', nr, j) for j in range(3)]
+            x_soll = xk + a * co + sf * (u + a * phi * si)
+            z_soll = zk + a * si + sf * (w - a * phi * co)
+            abstand = max(abstand, math.hypot(p[3] - x_soll, p[4] - z_soll) / sf)
+    return abstand
+
+
+_F72A = [((1, 2), (0, 0, 0, -4), 0.0, 0.2), ((3, 4, 5), (0, -4, 5, -5), 0.3, 0.3), ((6,), (5, 0, 5, -5), 0.0, 0.0),
+         ((7, 8), (5, -5, 8, -5), 0.0, 0.0), ((9,), (0, 0, 5, -5), 0.0, 0.0)]
+_F72B = [((1, 2), (1, 0, 4, -4), 0.4, 0.3)]
+for _m, _st, _arten in (('t72a_figuren_zeitverlauf', _F72A, ('zeitverlauf', 'dyn_eigenform')), ('t72b_figuren_th2', _F72B, ('knickfigur', 'schiefstellung', 'vorverformung'))):
+    for _art in _arten:
+        PRUEFUNGEN.append((_m, f'{_art}: Biegelinie beginnt und endet am starren Ende, Abstand [m]', 0.0, 1e-6, lambda z, a=_art, s=_st: figur_achse(z, a, s)))
+PRUEFUNGEN.append(('t72a_figuren_zeitverlauf', 'zeitverlauf: Stabenden folgen Knotenverschiebung und -drehung, Abstand [m]', 0.0, 3e-6,
+                   lambda z: figur_knoten(z, _F72A, ((1, 2), (2, 3), (4, 3), (3, 5), (1, 3)))))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

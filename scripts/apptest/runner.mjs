@@ -207,6 +207,19 @@ for (const f of files) {
         w.punkte.forEach((p) => { txt += 'EFG' + tab + n + tab + p[0] + tab + p.slice(1).map((v) => v.toExponential(8)).join(tab) + nl; });
       }
     }
+    // Verformungsfiguren wie gezeichnet (Modell-Feld apptest.figuren: ['zeitverlauf', …]): Maßstab und Punkte
+    const figuren = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).figuren ?? [])};
+    if (figuren.length > 0) {
+      haupt.shadowRoot.getElementById('id_panel_grafik').click();
+      await sleep(1500);
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/grafik.ts'));
+      const g = await import(url);
+      for (const art of figuren) {
+        const w = g.figur_werte(art);
+        txt += '##FIGUR ' + art + ' Maßstab = ' + w.massstab.toExponential(8) + nl;
+        w.punkte.forEach((p) => { txt += 'FIG' + tab + art + tab + p[0] + tab + p.slice(1).map((v) => v.toExponential(8)).join(tab) + nl; });
+      }
+    }
     // Bauzustände (Modell-Feld apptest.bau_grafik: [[Kombination, Zuwachs], …]): Grafik zeichnen, Werte ausgeben
     const bau = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).bau_grafik ?? [])};
     if (bau.length > 0) {

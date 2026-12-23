@@ -196,8 +196,9 @@ Entwurf: `schichtenstab_entwurf.md`.
 - **Zeitverlauf, Kraftanregung mit Elementlasten: fertig (V3.14.1, t71).** Volleinspanngrößen und Verlauf im Feld mal f(t),
   Lasten direkt im Lager, modal und in der FNA dazu die statische Korrektur für den Lastanteil außerhalb der Eigenformen
   (Handbuch 16, Ergebnisse). Noch nicht enthalten: die Normalkraft aus Elementlasten bei der M-N-Interaktion nichtlinearer Federn.
-- **Zeitverlauf, Biegelinie bei starrem Stabanfang (nur Zeichnung, älter):** `draw_zv_zustand` (`grafik.ts`) beginnt bei `el.x1`
-  ohne `aL`, das Teilstück liegt um die Länge des starren Endes zu weit links (sichtbar in t71b). Zahlen stimmen.
+- **Verformungsfiguren bei starrem Stabanfang: fertig (V3.14.2, t72).** Zeitverlauf, dynamische Eigenformen und
+  Stabvorverformung begannen ohne `aL`; bei Knickfigur und Schiefstellung war nur der Maßpfeil versetzt. Die starren Enden
+  selbst werden in diesen Figuren weiter nicht gezeichnet (nur bei den statischen Verformungen).
 - FNA: starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.

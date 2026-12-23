@@ -71,6 +71,7 @@ THEMEN = [
         ("t68", "Zeitintegration mit Stoßkörper"),
         ("t69", "Zeitintegration mit zentralen Differenzen"),
         ("t71", "Kraftanregung mit Elementlasten"),
+        ("t72", "Verformungsfiguren bei starren Stabenden"),
         ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
     ]),
     ("Bauzustände, Kriechen und Schwinden", [

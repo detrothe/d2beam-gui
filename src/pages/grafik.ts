@@ -3637,6 +3637,7 @@ export function drawsystem(svg_id = 'artboard') {
                     xx1 = xx2; zz1 = zz2;
                     xx2 = xs1 + x * co + uG * scalefactor
                     zz2 = zs1 + x * si + wG * scalefactor
+                    figur_punkte?.push([ielem + 1, x, xs1 + x * co, zs1 + x * si, xx2, zz2])
                     xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
 
                     if (i > 0) {
@@ -3650,8 +3651,8 @@ export function drawsystem(svg_id = 'artboard') {
                         maxU = dispG
                         x_max = xx2
                         z_max = zz2
-                        xmem = tr.xPix(element[ielem].x1 + x * co)
-                        zmem = tr.zPix(element[ielem].z1 + x * si)
+                        xmem = tr.xPix(xs1 + x * co)
+                        zmem = tr.zPix(zs1 + x * si)
                     }
 
                     werte.push(new TWerte())     // Wert unter dem Cursor (normierte Knickfigur, ohne Einheit)
@@ -3715,6 +3716,8 @@ export function drawsystem(svg_id = 'artboard') {
                 x2 = Math.round(tr.xPix(element[ielem].x2));
                 z2 = Math.round(tr.zPix(element[ielem].z2));
 
+                const [xs1, zs1] = elastischer_anfang(ielem)
+
                 element[ielem].get_edispL_dyn_eigenform(edispL, draw_dyn_eigenform - 1)
 
                 dx = element[ielem].sl / nelTeilungen
@@ -3753,11 +3756,14 @@ export function drawsystem(svg_id = 'artboard') {
 
                     //console.log("x, w", x, uG, wG, tr.xPix(uG * scalefactor), tr.zPix(wG * scalefactor))
                     xx1 = xx2; zz1 = zz2;
-                    xx2 = element[ielem].x1 + x * element[ielem].cosinus + uG * scalefactor
-                    zz2 = element[ielem].z1 + x * element[ielem].sinus + wG * scalefactor
+                    const xs = xs1 + x * element[ielem].cosinus      // Punkt auf der unverformten Stabachse
+                    const zs = zs1 + x * element[ielem].sinus
+                    xx2 = xs + uG * scalefactor
+                    zz2 = zs + wG * scalefactor
+                    figur_punkte?.push([ielem + 1, x, xs, zs, xx2, zz2])
                     xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
-                    const x0 = tr.xPix(element[ielem].x1 + x * element[ielem].cosinus)
-                    const z0 = tr.zPix(element[ielem].z1 + x * element[ielem].sinus)
+                    const x0 = tr.xPix(xs)
+                    const z0 = tr.zPix(zs)
                     if (animiert) {
                         pkt.push(x0, z0, xx2 - x0, zz2 - z0)
                         if (show_dyn_huellkurve) {          // beide Extremlagen dünn gestrichelt
@@ -3877,6 +3883,7 @@ export function drawsystem(svg_id = 'artboard') {
                     xx1 = xx2; zz1 = zz2;
                     xx2 = xs1 + x * element[ielem].cosinus + uG * scalefactor
                     zz2 = zs1 + x * element[ielem].sinus + wG * scalefactor
+                    figur_punkte?.push([ielem + 1, x, xs1 + x * co, zs1 + x * si, xx2, zz2])
                     xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
                     if (i > 0) {
                         let line = two.makeLine(xx1, zz1, xx2, zz2);
@@ -3889,8 +3896,8 @@ export function drawsystem(svg_id = 'artboard') {
                         maxU = dispG
                         x_max = xx2
                         z_max = zz2
-                        xmem = tr.xPix(element[ielem].x1 + x * element[ielem].cosinus)
-                        zmem = tr.zPix(element[ielem].z1 + x * element[ielem].sinus)
+                        xmem = tr.xPix(xs1 + x * element[ielem].cosinus)
+                        zmem = tr.zPix(zs1 + x * element[ielem].sinus)
 
                     }
 
@@ -5167,6 +5174,48 @@ export function dyn_eigenform_werte(n: number): { max: number, punkte: [number, 
 }
 
 //--------------------------------------------------------------------------------------------------------
+function elastischer_anfang(ielem: number): [number, number] {
+    //----------------------------------------------------------------------------------------------------
+    // Anfang des elastischen Teils (x = 0 der Biegelinie): Stabanfang plus starres Ende aL (nur beim Biegestab)
+    let aL = 0.0
+    if (System === 0 && biegestab(stab[ielem].elTyp)) aL = stab[ielem].aL
+    return [stab[ielem].x1 + stab[ielem].cosinus * aL, stab[ielem].z1 + stab[ielem].sinus * aL]
+}
+
+// App-Test: gezeichnete Punkte einer Verformungsfigur [Element, x, x0, z0 (unverformt), X, Z (gezeichnet)] in Metern
+let figur_punkte: number[][] | null = null
+
+//--------------------------------------------------------------------------------------------------------
+export function figur_werte(art: string): { massstab: number, punkte: number[][] } {
+    //----------------------------------------------------------------------------------------------------
+    // Eine Verformungsfigur zeichnen und die gezeichneten Punkte zurückgeben (App-Test), jeweils erste Eigenform und
+    // erste Kombination: 'zeitverlauf' (gewählter Zeitpunkt, mit Maßstab), 'dyn_eigenform', 'knickfigur',
+    // 'schiefstellung', 'vorverformung'
+    const alt = [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
+        draw_dyn_eigenform, draw_eigenform, draw_lastfall] as const
+    show_verformungen = art === 'zeitverlauf'
+    show_dyn_eigenformen = art === 'dyn_eigenform'
+    show_eigenformen = art === 'knickfigur'
+    show_schiefstellung = art === 'schiefstellung'
+    show_stabvorverformung = art === 'vorverformung'
+    if (art !== 'zeitverlauf') {
+        draw_dyn_eigenform = 1; draw_eigenform = 1; draw_lastfall = 1
+    }
+    figur_punkte = []
+    try {
+        drawsystem()
+        let massstab = 0.0
+        if (art === 'zeitverlauf') massstab = zv_massstab_u()
+        return { massstab: massstab, punkte: figur_punkte }
+    } finally {
+        figur_punkte = null;
+        [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
+            draw_dyn_eigenform, draw_eigenform, draw_lastfall] = alt
+        drawsystem()
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
 export function bau_grafik_werte(komb: number, zuwachs: boolean): { stab: number[], M: number[][], verf: number[], lager: string[] } {
     //----------------------------------------------------------------------------------------------------
     // Bauzustände (App-Test): Kombination komb (1-basiert) mit Verformungen und Momentenlinie zeichnen (wirft bei
@@ -5422,6 +5471,7 @@ function draw_zv_zustand(two: Two) {
             const sl = el.sl, eta = el.eta, nenner = sl ** 3 + 12 * eta * sl
             const balken = System === 0 && biegestab(stab[ielem].elTyp)
             const nt = el.nTeilungen || nelTeilungen
+            const [xs1, zs1] = elastischer_anfang(ielem)
             let xx1 = 0.0, zz1 = 0.0, xx2 = 0.0, zz2 = 0.0, maxU = 0.0, x_max = 0.0, z_max = 0.0, xmem = 0.0, zmem = 0.0
             for (let k = 0; k <= nt; k++) {
                 const x = sl * k / nt
@@ -5447,8 +5497,10 @@ function draw_zv_zustand(two: Two) {
                 const uG = el.cosinus * u - el.sinus * w
                 const wG = el.sinus * u + el.cosinus * w
                 xx1 = xx2; zz1 = zz2
-                xx2 = tr.xPix(el.x1 + x * el.cosinus + uG * sf)
-                zz2 = tr.zPix(el.z1 + x * el.sinus + wG * sf)
+                const x0 = xs1 + x * el.cosinus, z0 = zs1 + x * el.sinus     // Punkt auf der unverformten Stabachse
+                xx2 = tr.xPix(x0 + uG * sf)
+                zz2 = tr.zPix(z0 + wG * sf)
+                figur_punkte?.push([ielem + 1, x, x0, z0, x0 + uG * sf, z0 + wG * sf])
                 if (k > 0) {
                     const line = two.makeLine(xx1, zz1, xx2, zz2)
                     line.linewidth = 3 / devicePixelRatio
@@ -5456,7 +5508,7 @@ function draw_zv_zustand(two: Two) {
                 const d = Math.hypot(uG, wG)
                 if (d > maxU) {
                     maxU = d; x_max = xx2; z_max = zz2
-                    xmem = tr.xPix(el.x1 + x * el.cosinus); zmem = tr.zPix(el.z1 + x * el.sinus)
+                    xmem = tr.xPix(x0); zmem = tr.zPix(z0)
                 }
                 werte.push(new TWerte())
                 werte[index_werte].x = xx2
@@ -7377,6 +7429,7 @@ function draw_stabvorverformung(two: Two) {
         if (stabvorverformung_komb[ielem][ikomb].defined) {
 
             sl = element[ielem].sl
+            const [xs1, zs1] = elastischer_anfang(ielem)
 
             let w0a = stabvorverformung_komb[ielem][ikomb].w0a
             let w0e = stabvorverformung_komb[ielem][ikomb].w0e
@@ -7393,8 +7446,9 @@ function draw_stabvorverformung(two: Two) {
                 wG = element[ielem].cosinus * w0x
 
                 xx1 = xx2; zz1 = zz2;
-                xx2 = element[ielem].x1 + x * element[ielem].cosinus + uG * scalefactor
-                zz2 = element[ielem].z1 + x * element[ielem].sinus + wG * scalefactor
+                xx2 = xs1 + x * element[ielem].cosinus + uG * scalefactor
+                zz2 = zs1 + x * element[ielem].sinus + wG * scalefactor
+                figur_punkte?.push([ielem + 1, x, xs1 + x * element[ielem].cosinus, zs1 + x * element[ielem].sinus, xx2, zz2])
                 xx2 = tr.xPix(xx2); zz2 = tr.zPix(zz2)
                 if (iteil > 0) {
                     let line = two.makeLine(xx1, zz1, xx2, zz2);
@@ -7407,8 +7461,8 @@ function draw_stabvorverformung(two: Two) {
                     maxU = dispG
                     x_max = xx2
                     z_max = zz2
-                    xmem = tr.xPix(element[ielem].x1 + x * element[ielem].cosinus)
-                    zmem = tr.zPix(element[ielem].z1 + x * element[ielem].sinus)
+                    xmem = tr.xPix(xs1 + x * element[ielem].cosinus)
+                    zmem = tr.zPix(zs1 + x * element[ielem].sinus)
 
                 }
                 werte.push(new TWerte())     // Wert unter dem Cursor (Stabvorverformung w0 senkrecht zum Stab)
