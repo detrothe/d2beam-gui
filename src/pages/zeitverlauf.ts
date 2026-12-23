@@ -420,6 +420,15 @@ export interface TZVHuelle {
     werte: TExtrem[][];                  // [Stelle][N, V, M]
 }
 
+export interface TZVFest {
+    // Kraftanregung mit Elementlasten, Werte für f = 1: Abweichung der Schnittgrößen von der Geraden zwischen den
+    // Stabenden und Verformungen (lokal, m) im Element bei festgehaltenen Knoten
+    x: number[];                         // Stellen wie in der Hüllkurve (TZVHuelle)
+    dSG: number[][];                     // [Stelle][N, V, M]
+    u: number[];
+    w: number[];
+}
+
 export interface TZVKraft {
     // aufgebrachte Last über der Zeit (kN bzw. kNm, beim Faktor ohne Einheit), wie im Dialog gewählt
     art: 'summe_x' | 'summe_z' | 'knoten' | 'faktor' | 'stoss';
@@ -451,11 +460,12 @@ export interface TZVErgebnis {
     statik: TZVStatik | null;            // statischer Ausgangszustand (in allen Werten oben schon enthalten)
     huelle: TZVHuelle[];                 // je Element (Balken): max/min über t an den Teilungspunkten
     // Darstellung „Koordinaten mal Formen“: Zustand(t_i) = statik + Σ_n q_n(t_i) · Form n. Formen: Ansatzvektoren
-    // (Eigenformen bzw. Ritz-Vektoren), bei FNA dazu je nichtlinearer Feder die Pseudokraft (ohne Verschiebung)
+    // (Eigenformen bzw. Ritz-Vektoren), bei FNA dazu je nichtlinearer Feder die Pseudokraft (ohne Verschiebung), bei Kraftanregung f(t) mit den Volleinspanngrößen
     q: Float64Array[];                   // Koordinaten q_n(t)
     formen: number[][];                  // [n][Gleichung] Verschiebungsform
     stab_modal: number[][][];            // [n][Element][6] Stabendgrößen für q_n = 1
     lager_modal: number[][][];           // [n][Knoten][3] Lagerkräfte für q_n = 1
+    fest: (TZVFest | null)[];            // je Element, null = ohne Elementlasten der Kraftanregung
     federn: TZVFeder[];                  // nichtlineare Federn (FNA), sonst leer
     fna: TZVFNA | null;                  // Angaben zum nichtlinearen Verfahren
     direkt: TZVDirekt | null;            // Angaben zur Zeitintegration am vollen System

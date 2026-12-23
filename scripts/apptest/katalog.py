@@ -70,6 +70,7 @@ THEMEN = [
         ("t67", "Zeitintegration mit nichtlinearen Federn"),
         ("t68", "Zeitintegration mit Stoßkörper"),
         ("t69", "Zeitintegration mit zentralen Differenzen"),
+        ("t71", "Kraftanregung mit Elementlasten"),
         ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
     ]),
     ("Bauzustände, Kriechen und Schwinden", [

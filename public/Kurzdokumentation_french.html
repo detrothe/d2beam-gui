@@ -667,6 +667,10 @@
 					dans un diagramme séparé au-dessus du déplacement. Tu choisis la force dans le dialogue de la réponse temporelle
 					sous « force affichée » : la somme des charges en x ou z, la charge à un nœud, le facteur f(t) ou, lors d'un
 					impact, la force de contact. Cela vaut aussi pour la réponse temporelle modale.
+					Si la charge agit aussi sur les barres (charges réparties et ponctuelles), les efforts intérieurs et les
+					réactions d'appui contiennent l'effet de ces charges multiplié par f(t), aussi en travée. Dans la réponse
+					temporelle modale, d2beam complète de façon statique la part de la charge que les modes calculés ne
+					représentent pas.
 				</li>
 				<li>
 					<b>Bilan d'énergie :</b> l'impression montre si le bilan est équilibré. S'il manque plus de 5 %, réduis le pas de

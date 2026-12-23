@@ -3042,15 +3042,48 @@ Lösung.
 ## Ergebnisse
 
 Gespeichert werden nur die modalen Verläufe $q_j(t)$. Stabendgrößen und Lagerkräfte werden je Eigenform einmal für
-$q_j = 1$ aus $\mathbf{K}\,\boldsymbol{\phi}_j$ berechnet (ohne Elementlasten) und dann überlagert, z. B.
+$q_j = 1$ aus $\mathbf{K}\,\boldsymbol{\phi}_j$ berechnet und dann überlagert, z. B.
 
 $$
 M(t) = M_{stat} + \sum_{j} M_j\cdot q_j(t) .
 $$
 
 $M_{stat}$ ist ein wählbarer statischer **Ausgangszustand** (Lastfall oder Kombination, z. B. Eigengewicht), der in
-allen Werten zum dynamischen Anteil addiert wird. Der dynamische Anteil wird nur an den Stabenden berechnet und
-verläuft dazwischen linear; für feinere Verläufe teilst du die Stäbe (Kapitel 8).
+allen Werten zum dynamischen Anteil addiert wird. Der Anteil aus $\mathbf{K}\,\boldsymbol{\phi}_j$ wird nur an den
+Stabenden berechnet und verläuft dazwischen linear; für feinere Verläufe teilst du die Stäbe (Kapitel 8).
+
+**Kraftanregung mit Elementlasten.** Wirkt der Lastfall $\mathbf{P}$ auch auf die Stäbe (Strecken- und Einzellasten,
+Temperatur), reicht $\mathbf{K}\,\mathbf{u}$ allein nicht. Wie in der Statik kommen die Volleinspanngrößen
+$\mathbf{r}$ der Elementlasten dazu, hier mal der Zeitfunktion:
+
+$$
+\mathbf{F}(t) = \mathbf{K}_e\cdot\mathbf{u}_e(t) + \mathbf{r}\cdot f(t) .
+$$
+
+Im Stab addiert d2beam den Verlauf bei festgehaltenen Knoten, ebenfalls mal $f(t)$, zum Beispiel die Parabel des Moments
+unter einer Gleichstreckenlast. Lasten, die in Richtung eines starren Lagers wirken, gehen mit $f(t)$ direkt in die
+Lagerkraft.
+
+**Statische Korrektur.** Wenige Eigenformen geben die Last meist nicht vollständig wieder. Die fehlende
+Verschiebung wird statisch ergänzt, sie folgt der Last ohne Trägheit:
+
+$$
+\mathbf{u}(t) = \sum_{j} \boldsymbol{\phi}_j\cdot q_j(t) + \mathbf{u}_{rest}\cdot f(t), \qquad
+\mathbf{u}_{rest} = \mathbf{K}^{-1}\,\mathbf{P}
+ - \sum_{j} \boldsymbol{\phi}_j\cdot\frac{\boldsymbol{\phi}_j^T\mathbf{P}}{\boldsymbol{\phi}_j^T\mathbf{K}\,\boldsymbol{\phi}_j} .
+$$
+
+Für Freiheitsgrade ohne Masse, z. B. Knotenverdrehungen bei reinen Knotenmassen, ist das exakt. Ohne die Korrektur
+blieben dort die Volleinspannmomente unausgeglichen stehen, das Moment am freien Ende eines Kragarms wäre nicht null.
+Gerät eine nicht gerechnete Eigenform selbst in Schwingung, erfasst die Korrektur das nicht; dann
+rechnest du mehr Eigenformen. Bei der Zeitintegration am vollen
+System (Kapitel 22) entfällt sie, weil dort alle Freiheitsgrade mitgerechnet werden.
+
+Beispiel (App-Test t71a): Kragarm mit $L = 4$ m, $EI = 48\,000$ kNm² und 10 t am Kopf unter der plötzlich
+aufgebrachten Streckenlast $q = 5$ kN/m, ungedämpft. Am Kopf wirkt $3\cdot q\cdot L/8 = 7{,}5$ kN, dynamisch verdoppelt
+auf 15 kN. Dazu kommen am Fuß die Größen des Stabes mit gehaltenem Kopf, $5\cdot q\cdot L/8 = 12{,}5$ kN und
+$q\cdot L^2/8 = 10$ kNm. Die größte Lagerkraft ist $15 + 12{,}5 = 27{,}5$ kN, das größte Einspannmoment dem Betrag nach
+$15\cdot 4 + 10 = 70$ kNm.
 
 Für jeden Zeitschritt werden die Werte gebildet und ihre Größt- und Kleinstwerte mit Zeitpunkt festgehalten. Die
 **Hüllkurven** von N, V und M sind zwischen den Knoten nicht linear, auch wenn es jeder einzelne Zustand ist: Die

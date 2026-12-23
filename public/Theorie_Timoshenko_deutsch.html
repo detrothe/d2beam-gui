@@ -6917,16 +6917,67 @@ Stabendgrößen und Lagerkräfte werden je Eigenform einmal für
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q_j = 1</annotation></semantics></math>
 aus
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\boldsymbol{\phi}_j</annotation></semantics></math>
-berechnet (ohne Elementlasten) und dann überlagert, z. B.</p>
+berechnet und dann überlagert, z. B.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>M</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>t</mi></mrow></msub><mo>+</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>M</mi><mi>j</mi></msub><mo>⋅</mo><msub><mi>q</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
 M(t) = M_{stat} + \sum_{j} M_j\cdot q_j(t) .
 </annotation></semantics></math></p>
 <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">M_{stat}</annotation></semantics></math>
 ist ein wählbarer statischer <strong>Ausgangszustand</strong> (Lastfall
 oder Kombination, z. B. Eigengewicht), der in allen Werten zum
-dynamischen Anteil addiert wird. Der dynamische Anteil wird nur an den
-Stabenden berechnet und verläuft dazwischen linear; für feinere Verläufe
-teilst du die Stäbe (Kapitel 8).</p>
+dynamischen Anteil addiert wird. Der Anteil aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\boldsymbol{\phi}_j</annotation></semantics></math>
+wird nur an den Stabenden berechnet und verläuft dazwischen linear; für
+feinere Verläufe teilst du die Stäbe (Kapitel 8).</p>
+<p><strong>Kraftanregung mit Elementlasten.</strong> Wirkt der Lastfall
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐏</mi><annotation encoding="application/x-tex">\mathbf{P}</annotation></semantics></math>
+auch auf die Stäbe (Strecken- und Einzellasten, Temperatur), reicht
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\mathbf{u}</annotation></semantics></math>
+allein nicht. Wie in der Statik kommen die Volleinspanngrößen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐫</mi><annotation encoding="application/x-tex">\mathbf{r}</annotation></semantics></math>
+der Elementlasten dazu, hier mal der Zeitfunktion:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐅</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>𝐊</mi><mi>e</mi></msub><mo>⋅</mo><msub><mi>𝐮</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>𝐫</mi><mo>⋅</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{F}(t) = \mathbf{K}_e\cdot\mathbf{u}_e(t) + \mathbf{r}\cdot f(t) .
+</annotation></semantics></math></p>
+<p>Im Stab addiert d2beam den Verlauf bei festgehaltenen Knoten,
+ebenfalls mal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(t)</annotation></semantics></math>,
+zum Beispiel die Parabel des Moments unter einer Gleichstreckenlast.
+Lasten, die in Richtung eines starren Lagers wirken, gehen mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(t)</annotation></semantics></math>
+direkt in die Lagerkraft.</p>
+<p><strong>Statische Korrektur.</strong> Wenige Eigenformen geben die
+Last meist nicht vollständig wieder. Die fehlende Verschiebung wird
+statisch ergänzt, sie folgt der Last ohne Trägheit:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐮</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>𝛟</mi><mi>j</mi></msub><mo>⋅</mo><msub><mi>q</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐮</mi><mrow><mi>r</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>⋅</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐮</mi><mrow><mi>r</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><msup><mi>𝐊</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mspace width="0.167em"></mspace><mi>𝐏</mi><mo>−</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>𝛟</mi><mi>j</mi></msub><mo>⋅</mo><mfrac><mrow><msubsup><mi>𝛟</mi><mi>j</mi><mi>T</mi></msubsup><mi>𝐏</mi></mrow><mrow><msubsup><mi>𝛟</mi><mi>j</mi><mi>T</mi></msubsup><mi>𝐊</mi><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{u}(t) = \sum_{j} \boldsymbol{\phi}_j\cdot q_j(t) + \mathbf{u}_{rest}\cdot f(t), \qquad
+\mathbf{u}_{rest} = \mathbf{K}^{-1}\,\mathbf{P}
+ - \sum_{j} \boldsymbol{\phi}_j\cdot\frac{\boldsymbol{\phi}_j^T\mathbf{P}}{\boldsymbol{\phi}_j^T\mathbf{K}\,\boldsymbol{\phi}_j} .
+</annotation></semantics></math></p>
+<p>Für Freiheitsgrade ohne Masse, z. B. Knotenverdrehungen bei reinen
+Knotenmassen, ist das exakt. Ohne die Korrektur blieben dort die
+Volleinspannmomente unausgeglichen stehen, das Moment am freien Ende
+eines Kragarms wäre nicht null. Gerät eine nicht gerechnete Eigenform
+selbst in Schwingung, erfasst die Korrektur das nicht; dann rechnest du
+mehr Eigenformen. Bei der Zeitintegration am vollen System (Kapitel 22)
+entfällt sie, weil dort alle Freiheitsgrade mitgerechnet werden.</p>
+<p>Beispiel (App-Test t71a): Kragarm mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">L = 4</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI = 48\,000</annotation></semantics></math>
+kNm² und 10 t am Kopf unter der plötzlich aufgebrachten Streckenlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 5</annotation></semantics></math>
+kN/m, ungedämpft. Am Kopf wirkt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mi>q</mi><mo>⋅</mo><mi>L</mi><mi>/</mi><mn>8</mn><mo>=</mo><mn>7</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3\cdot q\cdot L/8 = 7{,}5</annotation></semantics></math>
+kN, dynamisch verdoppelt auf 15 kN. Dazu kommen am Fuß die Größen des
+Stabes mit gehaltenem Kopf,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>⋅</mo><mi>q</mi><mo>⋅</mo><mi>L</mi><mi>/</mi><mn>8</mn><mo>=</mo><mn>12</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">5\cdot q\cdot L/8 = 12{,}5</annotation></semantics></math>
+kN und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>8</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q\cdot L^2/8 = 10</annotation></semantics></math>
+kNm. Die größte Lagerkraft ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>+</mo><mn>12</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>27</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">15 + 12{,}5 = 27{,}5</annotation></semantics></math>
+kN, das größte Einspannmoment dem Betrag nach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>⋅</mo><mn>4</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">15\cdot 4 + 10 = 70</annotation></semantics></math>
+kNm.</p>
 <p>Für jeden Zeitschritt werden die Werte gebildet und ihre Größt- und
 Kleinstwerte mit Zeitpunkt festgehalten. Die <strong>Hüllkurven</strong>
 von N, V und M sind zwischen den Knoten nicht linear, auch wenn es jeder

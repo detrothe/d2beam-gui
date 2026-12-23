@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 23. Dezember 2026, V3.14.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 23. Dezember 2026, V3.14.1 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -14,7 +14,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.14.0, 23.12.2026): 2077/2077 Prüfungen bestanden, 373 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.14.1, 23.12.2026): 2111/2111 Prüfungen bestanden, 383 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -23,14 +23,14 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 23.12.2026, nicht bestätigt):** ganzes `dist/` von V3.14.0 (federgelenke, mit Zeitintegration linear und nichtlinear, zentralen Differenzen, Stoßkörper,
+- **Hochladen ausstehend (Stand 23.12.2026, nicht bestätigt):** ganzes `dist/` von V3.14.1 (federgelenke, mit Zeitintegration linear und nichtlinear, zentralen Differenzen, Stoßkörper,
   Spannglied ohne Verbund, Grenzen für σ_p, Tutorial Vorspannung mit Beispiel 4, Tutorial Stoß, neuem Handbuch, K − K_G in der Dynamik,
   gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
   auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
   Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
   V3.9.16.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.14.0 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.14.1 fehlen dort).
   2. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
      Abschnitt 6.
   3. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
@@ -193,10 +193,11 @@ Entwurf: `schichtenstab_entwurf.md`.
   **Stufe 4 fertig (V3.13.0):** zentrale Differenzen mit konzentrierten Massen, Δt_cr, „Δt automatisch“, Handbuch 22.11, t69.
   **V3.14.0:** aufgebrachte Last als eigenes Diagramm der Zeitverlaufskurve, Auswahl „dargestellte Kraft“ im Dialog, t28k–o.
   Als Nächstes: Stufe 5 (P-Δ mit N(t), starre Lager mit Ausfall, t70).
-- **Zeitverlauf, Kraftanregung mit Elementlasten:** Lagerkräfte und Stabendgrößen werden aus K·u ohne die
-  Volleinspanngrößen der Elementlasten mal f(t) gebildet, Lasten direkt im Lager fehlen ebenfalls. Beispiel t28k:
-  ΣP_z = 94 kN, ΣA_z nur 41,6 kN. Verschiebungen und Fälle mit Knotenlasten an freien Knoten, Erdbeben und Stoß stimmen.
-  Betrifft modal und Zeitintegration. Bis zur Behebung: Lasten als Knotenlasten an Zwischenknoten eingeben.
+- **Zeitverlauf, Kraftanregung mit Elementlasten: fertig (V3.14.1, t71).** Volleinspanngrößen und Verlauf im Feld mal f(t),
+  Lasten direkt im Lager, modal und in der FNA dazu die statische Korrektur für den Lastanteil außerhalb der Eigenformen
+  (Handbuch 16, Ergebnisse). Noch nicht enthalten: die Normalkraft aus Elementlasten bei der M-N-Interaktion nichtlinearer Federn.
+- **Zeitverlauf, Biegelinie bei starrem Stabanfang (nur Zeichnung, älter):** `draw_zv_zustand` (`grafik.ts`) beginnt bei `el.x1`
+  ohne `aL`, das Teilstück liegt um die Länge des starren Endes zu weit links (sichtbar in t71b). Zahlen stimmen.
 - FNA: starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.

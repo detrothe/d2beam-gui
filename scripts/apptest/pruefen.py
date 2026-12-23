@@ -3451,6 +3451,66 @@ for _m, _mu, _text in ((_K28, r'^##KRAFTBILD u: Linien=2 Marken=2 ΣPz \[kN\] w 
     PRUEFUNGEN.append((_m, _text, 1.0, 0.0, _t66g(_mu)))
 PRUEFUNGEN.append((_K28, 'PDF: aufgebrachte Last', 1.0, 0.0, lambda z: pdf_hat(z, r'Aufgebrachte Last ΣPz: max 94,00 kN')))
 
+# T71: Kraftanregung mit Elementlasten. a) geschlossene Lösung: Kopf unter 3qL/8, Fuß M = -(k w L + qL²/8), A = k w + 5qL/8
+_A71 = 't71a_zv_streckenlast'
+for _t in (0.1, 0.2):
+    _kwt = 7.5 * (1.0 - math.cos(15.0 * _t))
+    for _art, _nr, _j, _soll, _text in (('ZVK', 2, 1, _kwt / 2250.0, 'w Kopf [m]'), ('ZVS', 1, 2, -4.0 * _kwt - 10.0, 'Ma [kNm]'), ('ZVS', 1, 1, _kwt + 12.5, 'Va [kN]'),
+                                        ('ZVS', 1, 4, _kwt - 7.5, 'Ve [kN]'), ('ZVS', 1, 5, 0.0, 'Me [kNm]'), ('ZVL', 1, 1, _kwt + 12.5, 'Az Fuß [kN]')):
+        PRUEFUNGEN.append((_A71, f't = {_t} s: {_text}', _soll, 2e-3 * max(1.0, abs(_soll)) if _art != 'ZVK' else 2e-6, lambda z, t=_t, a=_art, n=_nr, j=_j: zv_zustand(z, t, a, n, j)))
+PRUEFUNGEN.append((_A71, 'Hülle M in Stabmitte, min = -2·15 + 5 [kNm]', -25.0, 0.05, lambda z: zv_spalte(z, 'Hüllkurve M', ('1', 2.0), 'min M [kNm]')))
+PRUEFUNGEN.append((_A71, 'max Az Fuß = 15 + 12,5 [kN]', 27.5, 0.05, lambda z: zv_lager(z, 1, "Az' [kN]", 'max')))
+
+
+def zv_zustand_vergleich(z, ref, faktor):
+    """größte Abweichung aller Stabend- und Lagerkräfte (ZVS, ZVL) vom Zwilling mal faktor, bezogen auf den größten Wert"""
+    def werte(zeilen):
+        return [[float(x) for x in r.split('\t')[2:]] for r in zeilen if r.startswith(('ZVS\t', 'ZVL\t'))]
+    a, b = werte(z), werte(ref)
+    if len(a) != len(b) or len(b) == 0:
+        raise ValueError('verschieden viele Werte')
+    groesst = max(abs(x) for r in b for x in r) * faktor
+    return max(abs(x - faktor * y) for r, s in zip(a, b) for x, y in zip(r, s)) / groesst
+
+
+def zv_huelle_vergleich(z, ref, g, faktor):
+    """Hüllkurve g gegen die statische Zustandslinie des Zwillings mal faktor an allen gemeinsamen Stellen; verglichen wird
+    der Grenzwert auf der Seite des statischen Werts, Rückgabe größte Abweichung bezogen auf den größten Wert"""
+    def zeilen(zz, spalten):
+        kopf, rows = tabelle_mit_kopf(zz, 'Hüllkurve ' + g)
+        kopf = [k.replace('\xa0', ' ') for k in kopf]
+        js = [next(j for j, k in enumerate(kopf) if k.startswith(sp)) for sp in spalten]
+        erg = {}
+        for r in rows:
+            erg.setdefault((r[0], r[1]), []).append([zahl(r[j]) for j in js])
+        return erg
+    a, b = zeilen(z, ('max', 'min')), zeilen(ref, ('stat.',))
+    groesst = max(abs(w[0]) for ww in b.values() for w in ww) * faktor
+    abw, anzahl = 0.0, 0
+    for stelle, stat in b.items():
+        if stelle not in a or len(a[stelle]) != len(stat):
+            continue
+        for (hi, lo), (s,) in zip(a[stelle], stat):
+            abw = max(abw, min(abs(hi - faktor * s), abs(lo - faktor * s)))
+            anzahl += 1
+    if anzahl < 10:
+        raise ValueError('zu wenige gemeinsame Stellen')
+    return abw / groesst
+
+
+for _m, _ref, _f, _gg in (('t71b2_zv_rahmen_modal', 't71b_ref_rahmen', 1.0, 'MVN'), ('t71b_zi_rahmen', 't71b_ref_rahmen', 1.0, 'MVN'), ('t71c_zi_mit_ausgang', 't71b_ref_rahmen', 2.0, 'MVN'),
+                          ('t71d_zi_schichtenstab', 't71d_ref_schichtenstab', 1.0, 'MV')):
+    PRUEFUNGEN.append((_m, 'Stabend- und Lagerkräfte wie statisch, größte Abweichung', 0.0, 2e-3, lambda z, r=_ref, f=_f: zv_zustand_vergleich(z, lies(r, ORDNER[0]), f)))
+    for _g in _gg:
+        PRUEFUNGEN.append((_m, f'Zustandslinie {_g} wie statisch, größte Abweichung', 0.0, 2e-3, lambda z, r=_ref, f=_f, g=_g: zv_huelle_vergleich(z, lies(r, ORDNER[0]), g, f)))
+# e, f: Kragarm mit Federgelenk am Fuß, q = 2 kN/m und P = -2 kN am Kopf: M = -(2·8 - 2·4) = -8 kNm, Az = 6 kN; f) fließt bei 6 kNm
+PRUEFUNGEN.append(('t71e_fna_elastisch', 'Fußmoment = -(qL²/2 - P L) [kNm]', -8.0, 0.02, lambda z: zv_zustand(z, 10.0, 'ZVS', 1, 2)))
+PRUEFUNGEN.append(('t71e_fna_elastisch', 'Lagerkraft = qL - P [kN]', 6.0, 0.02, lambda z: zv_zustand(z, 10.0, 'ZVL', 1, 1)))
+PRUEFUNGEN.append(('t71f_fna_fliessen', 'Fußmoment = Fließmoment [kNm]', -6.0, 0.02, lambda z: zv_zustand(z, 10.0, 'ZVS', 1, 2)))
+# g: Lagerkraftsumme = Lastsumme mal f = 2, auch mit Lasten direkt im Lager
+for _r, _soll in (('x', 22.0), ('z', 94.0)):
+    PRUEFUNGEN.append(('t71g_zv_lastsumme', f'max ΣA{_r} = ΣP{_r} [kN]', _soll, 0.02, lambda z, r=_r: zv_text(z, 'Summe der Lagerkräfte ΣA' + r + r': max ([-0-9.,]+) kN')))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

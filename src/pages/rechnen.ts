@@ -32,6 +32,7 @@ import {
     type TZVHuelle,
     type TZVFeder,
     type TZVKraft,
+    type TZVFest,
     type TZVDirekt,
     type TZeitverlauf,
     type Ausgangsart,
@@ -3019,6 +3020,144 @@ function lastsumme_lastfall(iLastfall: number): { x: number, z: number } {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+type TFesthaltung = { FL: number[][], RL: number[][], vx: number, vz: number, fest: (TZVFest | null)[] }
+function zv_festhaltung(iLastfall: number, statik: TZVStatik | null): TFesthaltung | null {
+    //-----------------------------------------------------------------------------------------------------------
+    // Kraftanregung: Anteil der Lasten, der nicht in K·u steckt (Wert für f = 1). Bei festgehaltenen Knoten (u = 0)
+    // bleiben im Stab die Volleinspanngrößen der Elementlasten und der Verlauf dazwischen; Lasten in Richtung eines
+    // gehaltenen Freiheitsgrads gehen direkt ins Lager. Die Elementlastvektoren el_r müssen schon berechnet sein
+    // (lastvektor_lastfall). null = kein solcher Anteil (nur Knotenlasten an freien Knoten).
+    const nst = nelem_Balken
+    const FL: number[][] = Array.from({ length: nst }, () => [0, 0, 0, 0, 0, 0])
+    const fest: (TZVFest | null)[] = new Array(nst).fill(null)
+    const u_null = new Array(neq).fill(0.0)
+    let vorhanden = false
+    for (let i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
+
+    // vorgegebene Knotenverformungen (Art 8) wirken im Zeitverlauf nicht: solange aus dem Lastfall nehmen
+    const verformungen = eload.filter((l) => l.art === 8 && l.lf === iLastfall)
+    for (const l of verformungen) l.lf = -1
+
+    for (let ielem = 0; ielem < nst; ielem++) {
+        if (!el[ielem].isActive) continue
+        if (!eload.some((l) => l.element === ielem && l.lf === iLastfall)) continue
+        vorhanden = true
+        const F = el[ielem].berechneInterneKraefte(ielem, iLastfall, 0, u_null) as number[]
+        if (el[ielem].neqe === 4) FL[ielem] = [F[0], F[1], 0.0, F[2], F[3], 0.0]
+        else FL[ielem] = F.slice(0, 6)
+        el[ielem].berechneLagerkraefte()
+        fest[ielem] = zv_festhaltung_verlauf(ielem, iLastfall, FL[ielem], statik)
+    }
+    for (const l of verformungen) l.lf = iLastfall
+
+    // Knotenlasten wie in der Statik; gebraucht werden nur die gehaltenen Freiheitsgrade, an den freien Freiheitsgraden
+    // (auch mit Knotenfeder) steht die Last in der Bewegungsgleichung
+    for (let i = 0; i < nloads; i++) {
+        if (load[i].lf !== iLastfall) continue
+        for (let j = 0; j < 3; j++) {
+            if (node[load[i].node].L[j] >= 0 || load[i].p[j] === 0.0) continue
+            lagerkraft[load[i].node][j] += load[i].p[j]
+            vorhanden = true
+        }
+    }
+    for (let k = 0; k < nnodes; k++) {
+        for (let j = 0; j < 3; j++) {
+            if (node[k].L[j] >= 0) lagerkraft[k][j] = 0.0
+        }
+    }
+    if (!vorhanden) return null
+    const { RL, vx, vz } = lager_aus_lagerkraft()
+    return { FL: FL, RL: RL, vx: vx, vz: vz, fest: fest }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_festhaltung_verlauf(ielem: number, iLastfall: number, FL: number[], statik: TZVStatik | null): TZVFest {
+    //-----------------------------------------------------------------------------------------------------------
+    // Verlauf im Element aus den Elementlasten bei festgehaltenen Knoten (direkt nach berechneInterneKraefte mit u = 0),
+    // an den Stellen der Hüllkurve: Zustandslinie des Ausgangszustands, sonst die Teilungspunkte
+    const e = el[ielem]
+    const sl = e.sl
+    const stellen: { x: number, iteil: number, x_vor: number }[] = []     // iteil, x_vor: links/rechts einer Einzellast
+    let zeilen: { x: number, neu: boolean }[] = []
+    if (statik) zeilen = sg_zeilen(e, statik.lf_index, true, false)
+    else zeilen = e.x_.slice(0, e.nTeilungen).map((x: number) => ({ x: x, neu: false }))
+    let iteil = 0
+    for (const zeile of zeilen) {
+        if (zeile.neu) {
+            stellen.push({ x: zeile.x, iteil: 1, x_vor: NaN })
+        } else {
+            let x_vor = NaN
+            if (iteil > 0) x_vor = e.x_[iteil - 1]
+            stellen.push({ x: zeile.x, iteil: iteil, x_vor: x_vor })
+            iteil++
+        }
+    }
+
+    const erg: TZVFest = { x: [], dSG: [], u: [], w: [] }
+    let ende = FL.slice(3, 6)                     // N, V, M am Stabende
+    if (e instanceof CTimoshenko_beam) {
+        const ctx = e.sg_kontext(ielem, iLastfall - 1)
+        for (const s of stellen) {
+            const p = e.sg_wert(ctx, s.x, s.iteil, s.x_vor)
+            erg.x.push(s.x)
+            erg.dSG.push([p.N, p.V, p.M])
+            erg.u.push(p.u)
+            erg.w.push(p.w)
+        }
+        // An einem Gelenk fehlt in FL die Volleinspanngröße, sie steht am Freiheitsgrad des Gelenks. Darum das Ende aus
+        // dem Gleichgewicht im Stab, hinter einer Einzellast am Stabende (x_vor = x)
+        const p = e.sg_wert(ctx, sl, 1, sl)
+        ende = [p.N, p.V, p.M]
+    } else {
+        const N = (e as CTruss).normalkraft_verlauf(ielem, iLastfall - 1)
+        stellen.forEach((s, k) => {
+            erg.x.push(s.x)
+            erg.dSG.push([N[k], FL[1], 0.0])
+            erg.u.push(0.0)
+            erg.w.push(0.0)
+        })
+    }
+    // Gerade zwischen den Stabenden abziehen, sie steckt schon in den Stabendgrößen
+    for (let k = 0; k < erg.x.length; k++) {
+        const xi = sl > 0.0 ? Math.min(Math.max(erg.x[k] / sl, 0.0), 1.0) : 0.0
+        for (let c = 0; c < 3; c++) erg.dSG[k][c] -= (1.0 - xi) * FL[c] + xi * ende[c]
+    }
+    return erg
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_statischer_rest(K: number[][], P: number[], formen: number[][]): number[] | null {
+    //-----------------------------------------------------------------------------------------------------------
+    // Statische Korrektur der modalen Lösung: statische Verschiebung unter P (Wert für f = 1) ohne den Anteil, den die
+    // K-orthogonalen Ansatzvektoren schon enthalten: K⁻¹ P - Σ φ (φᵀP)/(φᵀKφ). Der Rest folgt der Last ohne Trägheit. Für
+    // masselose Freiheitsgrade ist das exakt, ohne ihn blieben ihre Volleinspannmomente als Fehler an den Knoten stehen.
+    // null = kein nennenswerter Rest oder K singulär
+    const rest = P.slice()
+    const K_kopie = K.map((zeile) => zeile.slice())
+    if (gauss(neq, K_kopie, rest) !== 0) return null
+    let gesamt = 0.0
+    for (let i = 0; i < neq; i++) gesamt = Math.max(gesamt, Math.abs(rest[i]))
+
+    for (const form of formen) {
+        let steifigkeit = 0.0            // φᵀ K φ
+        let last = 0.0                   // φᵀ P
+        for (let i = 0; i < neq; i++) {
+            let Kphi_i = 0.0
+            for (let j = 0; j < neq; j++) Kphi_i += K[i][j] * form[j]
+            steifigkeit += form[i] * Kphi_i
+            last += form[i] * P[i]
+        }
+        if (!(steifigkeit > 0.0) || !Number.isFinite(steifigkeit)) continue
+        for (let i = 0; i < neq; i++) rest[i] -= form[i] * last / steifigkeit
+    }
+
+    let groesst = 0.0
+    for (let i = 0; i < neq; i++) groesst = Math.max(groesst, Math.abs(rest[i]))
+    if (!(groesst > 1.0e-9 * gesamt)) return null
+    return rest
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function zv_dargestellte_kraft(z: TZeitverlauf, f: Float64Array | null, F_stoss: Float64Array | null): TZVKraft | null {
     //-----------------------------------------------------------------------------------------------------------
     // Kraft für das eigene Diagramm der Zeitverlaufskurve. Gibt es die gewählte Kraft nicht (z. B. Kontaktkraft ohne
@@ -3652,6 +3791,21 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         q.push(loes.stoss.F)
         formen.push(new Array(neq).fill(0.0))
     }
+    // Kraftanregung: Volleinspanngrößen der Elementlasten und Lasten direkt in den Lagern mal f(t), modal dazu der
+    // statische Rest der Last, den die gerechneten Eigenformen nicht enthalten
+    let festhaltung: TFesthaltung | null = null
+    let rest: number[] | null = null
+    let n_fest = -1                               // Nummer dieser Koordinate
+    set_R_internal(new Array(neq).fill(0.0))
+    if (f && P) {
+        festhaltung = zv_festhaltung(z.kraft_lf, statik)
+        if (!zeitintegration) rest = zv_statischer_rest(stiff, P, loes.formen)
+        if (festhaltung || rest) {
+            n_fest = q.length
+            q.push(f)
+            formen.push(rest ?? new Array(neq).fill(0.0))
+        }
+    }
     const nk = q.length
     if (anfang) {
         const ieq = node[anfang.knoten].L[anfang.richtung]
@@ -3660,7 +3814,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         anfang.modal = um
     }
 
-    // Stabendgrößen und Lagerkräfte je Koordinate für den Wert 1 (ohne Elementlasten, Federn linear mit c)
+    // Stabendgrößen und Lagerkräfte je Koordinate für den Wert 1 (Elementlasten nur in der Koordinate n_fest, Federn linear mit c)
     set_R_internal(new Array(neq).fill(0.0))
     const nst = nelem_Balken
     const FLm: number[][][] = []                  // [n][Element][6]
@@ -3669,7 +3823,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     const gelagert = zv_gelagert
     for (let n = 0; n < nk; n++) {
         let FL: number[][]
-        if (n < nb) {
+        if (n < nb || n === n_fest) {
             FL = form_stabendgroessen(formen[n])
         } else {
             for (let i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
@@ -3694,6 +3848,12 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         }
         const { RL, vx, vz } = lager_aus_lagerkraft()
         FLm.push(FL); RLm.push(RL); Vxm.push(vx); Vzm.push(vz)
+        if (n === n_fest && festhaltung) {
+            for (let e = 0; e < nst; e++) for (let c = 0; c < 6; c++) FL[e][c] += festhaltung.FL[e][c]
+            for (let k = 0; k < nnodes; k++) for (let j = 0; j < 3; j++) RL[k][j] += festhaltung.RL[k][j]
+            Vxm[n] += festhaltung.vx
+            Vzm[n] += festhaltung.vz
+        }
     }
 
     // statischer Ausgangszustand: wird zu allen Werten addiert (linear, exakt)
@@ -3783,7 +3943,8 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     }
 
     // Hüllkurven der Schnittgrößen entlang der Balken: an den Stellen der statischen Zustandslinie (mit
-    // Ausgangszustand inkl. der Extremstellen aus Elementlasten) max/min über t von statisch + dynamisch; der
+    // Ausgangszustand inkl. der Extremstellen aus Elementlasten) max/min über t von statisch + dynamisch, bei
+    // Elementlasten der Kraftanregung dazu ihr Verlauf im Element mal f(t) (festhaltung); der übrige
     // dynamische Anteil verläuft zwischen den Stabenden linear (Massen in den Knoten), die Hülle aber nicht, weil
     // die Endwerte nicht gleichzeitig extrem sind
     const huelle: TZVHuelle[] = []
@@ -3794,10 +3955,14 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             if (!el[e].isActive) { huelle.push({ x: [], werte: [] }); continue }
             const sl = el[e].sl
             let xs: number[], stat: number[][]
+            const fest_e = festhaltung ? festhaltung.fest[e] : null
             if (statik) {
                 const zeilen = sg_zeilen(el[e], statik.lf_index, true, false)
                 xs = zeilen.map((zl) => zl.x)
                 stat = zeilen.map((zl) => [zl.N, zl.V, zl.M])
+            } else if (fest_e) {
+                xs = fest_e.x
+                stat = xs.map(() => [0.0, 0.0, 0.0])
             } else {
                 const n = Math.max(1, el[e].nTeilungen - 1)
                 xs = Array.from({ length: n + 1 }, (_, k) => sl * k / n)
@@ -3817,7 +3982,12 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
                 const w: TExtrem[] = []
                 for (let c = 0; c < 3; c++) {
                     const ex = extrem_neu(), s0 = stat[p][c], A = fa[c], E = fe[c]
-                    for (let i = 0; i < nt; i++) extrem_dazu(ex, s0 + (1.0 - xi_) * A[i] + xi_ * E[i], t[i])
+                    if (fest_e && f) {
+                        const d = fest_e.dSG[p][c]
+                        for (let i = 0; i < nt; i++) extrem_dazu(ex, s0 + (1.0 - xi_) * A[i] + xi_ * E[i] + d * f[i], t[i])
+                    } else {
+                        for (let i = 0; i < nt; i++) extrem_dazu(ex, s0 + (1.0 - xi_) * A[i] + xi_ * E[i], t[i])
+                    }
                     w.push(ex)
                 }
                 werte.push(w)
@@ -3842,6 +4012,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         knoten: knoten, lager: lager, stab: stab,
         anfang: anfang, tabelle_k: Math.max(1, Math.round(z.tabelle_k)),
         q: q, formen: formen, stab_modal: FLm, lager_modal: RLm, statik: statik, huelle: huelle,
+        fest: festhaltung ? festhaltung.fest : new Array(nst).fill(null),
         federn: nl.federn.map((fe, j) => {
             let s_ext = extrem_neu(), F_ext = extrem_neu()
             for (let i = 0; i < nt; i++) { extrem_dazu(s_ext, loes.s[j][i], t[i]); extrem_dazu(F_ext, loes.F[j][i], t[i]) }

@@ -5394,7 +5394,7 @@ function draw_as_huelle(two: Two) {
 function draw_zv_zustand(two: Two) {
     //----------------------------------------------------------------------------------------------------
     // Stufe 5c: Verformung und Zustandslinien zum gewählten Zeitpunkt t_i: statischer Ausgangszustand (falls
-    // gewählt) plus Summe der Eigenformen mal q_n(t_i). Der dynamische Anteil der Schnittgrößen verläuft zwischen
+    // gewählt) plus Summe der Eigenformen mal q_n(t_i), dazu Elementlasten der Kraftanregung mal f(t_i). Der übrige dynamische Anteil der Schnittgrößen verläuft zwischen
     // den Stabenden linear (Massen in den Knoten), der statische wie in der Statik. Wahlweise die Hüllkurven
     // (max/min über t) als Linien. Die Maßstäbe gelten für den ganzen Zeitverlauf.
     const z = zv_erg
@@ -5417,6 +5417,7 @@ function draw_zv_zustand(two: Two) {
                 edispL[k] = s
             }
             const st = zv_statik_element(ielem)
+            const fest = z.fest[ielem]
             const el = element[ielem]
             const sl = el.sl, eta = el.eta, nenner = sl ** 3 + 12 * eta * sl
             const balken = System === 0 && biegestab(stab[ielem].elTyp)
@@ -5439,6 +5440,10 @@ function draw_zv_zustand(two: Two) {
                     w = (1.0 - x / sl) * edispL[1] + x / sl * edispL[3]
                 }
                 if (st) { u += zv_interpoliert(st.x_, st.u, x); w += zv_interpoliert(st.x_, st.w, x) }   // statische Biegelinie
+                if (fest && z.f) {                                         // Elementlasten der Kraftanregung
+                    u += zv_interpoliert(fest.x, fest.u, x) * z.f[i]
+                    w += zv_interpoliert(fest.x, fest.w, x) * z.f[i]
+                }
                 const uG = el.cosinus * u - el.sinus * w
                 const wG = el.sinus * u + el.cosinus * w
                 xx1 = xx2; zz1 = zz2
@@ -5510,15 +5515,18 @@ function draw_zv_zustand(two: Two) {
             const st = zv_statik_element(ielem)
             const h = z.huelle[ielem]
             const xs = st ? st.sg.map((zl) => zl.x) : (h && h.x.length > 0 ? h.x : [0.0, sl])
+            const fest = z.fest[ielem]                                 // gleiche Stellen wie xs
             const ws = xs.map((x, k) => {
                 const xi_ = sl > 0.0 ? Math.min(Math.max(x / sl, 0.0), 1.0) : 0.0
                 const stat = st ? [st.sg[k].N, st.sg[k].V, st.sg[k].M][c] : 0.0
-                return stat + (1.0 - xi_) * a + xi_ * b
+                let last = 0.0                                             // Elementlasten der Kraftanregung
+                if (fest && z.f) last = fest.dSG[k][c] * z.f[i]
+                return stat + (1.0 - xi_) * a + xi_ * b + last
             })
             zv_flaeche(two, ielem, xs, ws, sf)
             beschriften(ielem, xs[0], ws[0], false)
             beschriften(ielem, xs[xs.length - 1], ws[ws.length - 1], false)
-            // innere Extremwerte des Zustands (nur mit statischem Anteil gekrümmt)
+            // innere Extremwerte des Zustands (nur mit statischem Anteil oder Elementlasten gekrümmt)
             for (let k = 1; k < xs.length - 1; k++) {
                 if ((ws[k] > ws[k - 1] && ws[k] >= ws[k + 1]) || (ws[k] < ws[k - 1] && ws[k] <= ws[k + 1])) beschriften(ielem, xs[k], ws[k], false)
             }

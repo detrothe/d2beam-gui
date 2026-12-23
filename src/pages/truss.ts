@@ -672,6 +672,22 @@ export class CTruss extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
+    // Normalkraft an den Teilungspunkten aus den Elementlasten des Lastfalls lf_index (Th. I. O.), nach
+    // berechneInterneKraefte. Die gespeicherten Ergebnisse des Lastfalls bleiben erhalten (Ausgangszustand).
+    normalkraft_verlauf(ielem: number, lf_index: number): number[] {
+        const N = this.N_[lf_index].slice(), V = this.V_[lf_index].slice(), M = this.M_[lf_index].slice()
+        const u = this.u_[lf_index].slice(), w = this.w_[lf_index].slice(), phi = this.phi_[lf_index].slice()
+        const max_N = maxValue_lf[lf_index].N, max_disp = maxValue_lf[lf_index].disp
+        this.berechneElementSchnittgroessen(ielem, lf_index)
+        const verlauf = Array.from(this.N_[lf_index]).slice(0, this.nTeilungen)
+        this.N_[lf_index] = N; this.V_[lf_index] = V; this.M_[lf_index] = M
+        this.u_[lf_index] = u; this.w_[lf_index] = w; this.phi_[lf_index] = phi
+        maxValue_lf[lf_index].N = max_N
+        maxValue_lf[lf_index].disp = max_disp
+        return verlauf
+    }
+
+    //---------------------------------------------------------------------------------------------
     // Starrkörperverschiebung (ux, uz) global als Elementvektor r_e: Knoten in ihren (gedrehten) Richtungen
     starrkoerper_vektor(ux: number, uz: number): number[] {
         const r = new Array(this.neqeG).fill(0.0)

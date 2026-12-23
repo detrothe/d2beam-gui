@@ -2644,4 +2644,45 @@ for _n, _kw in (("zd", dict(verfahren="zentral", dt_auto=True, dt_ausgabe=0.0005
     m, a, b, st = dyn_schicht("t69j", 7, 6.0); st["nTeil"] = 6
     zi(m, kontrollknoten="", **_b, daempfung="rayleigh", rayleigh_alpha=2.0, dauer=0.3, tabelle_k=100, **_kw); m.save(f"t69j_{_n}_schichtenstab.d2beam")
 
+# T71: Kraftanregung mit Elementlasten: Volleinspanngrößen in Stabendgrößen, Lagerkräften und Hüllkurven (V3.14.1)
+# a: Kragarm wie t28 (EI = 48000, 10 t am Kopf) unter plötzlicher Gleichstreckenlast q = 5 kN/m, ungedämpft; die fast masselose
+#    Kopfverdrehung (3. Eigenform, 2. = längs) stark gedämpft. Kopf bewegt sich unter 3qL/8 = 7,5 kN: w = 7,5/2250·(1 - cos 15t)
+m = M("t71a", nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 3; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); b = m.knoten(4, 0); st = m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6); m.streckenlast(st, 1, 0, 5.0, 5.0)
+m.d["zeitverlauf"] = zv(kraft_lf=1, daempfung="liste", xi_liste="0; 0; 90", dt=0.001, dauer=1.0, tabelle_k=50, kontrollknoten="2", kontroll_richtung=1)
+m.d["apptest"] = {"zv_zeiten": [0.1, 0.2]}; m.save("t71a_zv_streckenlast.d2beam")
+# b-f: sehr langsamer Halbsinus (20 s), bei t = 10 s wirkt der Lastfall praktisch statisch: alle Größen gegen den Zwilling
+#      „ref“, der denselben Lastfall als statischen Ausgangszustand ohne Anregung rechnet
+_LANGSAM = dict(kraft_lf=1, kraft_f={"form": "halbsinus", "amplitude": 1.0, "td": 20.0, "perioden": 1, "tabelle": ""})
+_ZEIT71 = dict(daempfung="rayleigh", rayleigh_alpha=5.0, dt=0.02, dauer=10.4, tabelle_k=100, kontrollknoten="2", kontroll_richtung=1)
+def rahmen71(name):
+    m = M(name, nlf=1); m.d["dyn_neigv"] = 4; m.d["eig_solver"] = "0"; m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]
+    a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(5, -5); d = m.knoten(5, 0); e = m.knoten(8, -5)
+    s1 = m.stab(a, b, aR=0.2, nTeil=2); s2 = m.stab(b, c, aL=0.3, aR=0.3, gelenk=(0, 0, 1, 0, 0, 0)); s3 = m.stab(d, c); s4 = m.stab(c, e)
+    st = m.stab(a, c); st["stabTyp"] = 1
+    m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 0), kphi=5000.0); m.lager(e, (0, 1, 0), kx=2000.0)
+    m.streckenlast(s1, 1, 3, 4.0, 2.0); m.streckenlast(s2, 1, 1, 10.0, 6.0); m.streckenlast(s2, 1, 2, 3.0, 3.0); m.streckenlast(s3, 1, 0, 3.0, 5.0)
+    m.streckenlast(s3, 1, 4, 2.0, 2.0); m.streckenlast(st, 1, 1, 0.5, 1.0); m.einzellast(s2, 1, 1.7, 12.0, My=5.0); m.einzellast(s4, 1, 1.5, 8.0)
+    s4["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall": 1, "isActive": True, "isSelected": False,
+                        "multiSelected": False, "typ": 2, "To": 0.0, "Tu": 20.0})
+    m.knotenlast(c, 1, 6.0, 20.0, 3.0); m.knotenlast(a, 1, 2.0, 7.0, 4.0); m.knotenlast(e, 1, 5.0, 9.0)
+    return m
+_STAT71 = dict(ausgang_art="lastfall", ausgang_nr=1)
+for _n, _kw in (("b_zi_rahmen", _LANGSAM), ("b_ref_rahmen", _STAT71), ("c_zi_mit_ausgang", {**_LANGSAM, **_STAT71})):
+    m = rahmen71("t71" + _n); zi(m, **_ZEIT71, **_kw); m.d["apptest"] = {"zv_zeiten": [10.0]}; m.save("t71" + _n + ".d2beam")
+# b2: Rahmen modal mit nur einer Eigenform, der Rest kommt aus der statischen Korrektur
+m = rahmen71("t71b2"); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["zeitverlauf"] = zv(**{**_ZEIT71, "daempfung": "einheitlich", "xi": 30.0}, **_LANGSAM)
+m.d["apptest"] = {"zv_zeiten": [10.0]}; m.save("t71b2_zv_rahmen_modal.d2beam")
+for _n, _kw in (("d_zi_schichtenstab", _LANGSAM), ("d_ref_schichtenstab", _STAT71)):
+    m, a, b, st = dyn_schicht("t71" + _n, 7, 6.0); st["nTeil"] = 2; m.streckenlast(st, 1, 0, 5.0, 8.0)
+    zi(m, **{**_ZEIT71, "kontrollknoten": ""}, **_kw); m.d["apptest"] = {"zv_zeiten": [10.0]}; m.save("t71" + _n + ".d2beam")
+# e: Federgelenk am Fuß, nichtlinear gerechnet (FNA), Fließmoment wird nicht erreicht; Fließen siehe f (M_y = 6 kNm < qL²/8)
+for _n, _My in (("e_fna_elastisch", 500.0), ("f_fna_fliessen", 6.0)):
+    m = sdof_feder("t71" + _n, _My, last=False); m.d["dyn_neigv"] = 3
+    st = next(x for x in m.d["elements"] if x["className"] == "TCAD_Stab"); m.streckenlast(st, 1, 0, 2.0, 2.0); m.knotenlast(1, 1, 0.0, -2.0)
+    m.d["zeitverlauf"] = zv(**{**_ZEIT71, "daempfung": "einheitlich", "xi": 30.0, "dt": 0.005}, **_LANGSAM); m.d["apptest"] = {"zv_zeiten": [10.0]}; m.save("t71" + _n + ".d2beam")
+# g: wie t28k (Lasten auch direkt im Lager), langsam, nur eine Eigenform (Rest über die statische Korrektur): Summe der Lagerkräfte = Summe der Lasten
+m = kraftbild("t71g", kraft_f={**_LANGSAM["kraft_f"], "amplitude": 2.0}, dt=0.01, dauer=10.4, xi=50.0); m.d["dyn_neigv"] = 1
+m.d["apptest"] = {"zv_zeiten": [10.0]}; m.save("t71g_zv_lastsumme.d2beam")
+
 print("Modelle geschrieben")

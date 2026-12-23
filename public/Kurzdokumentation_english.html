@@ -598,6 +598,9 @@
 			<b>Applied load:</b> in the Results tab, the time history curve shows the applied load in a separate diagram above the
 			displacement. You choose the force in the time history dialog under “displayed force”: the sum of the loads in x or z,
 			the load at a node, the factor f(t) or, for an impact, the contact force. This also applies to the modal time history.
+			If the load also acts on members (distributed and point loads), internal forces and support reactions include the
+			effect of these loads times f(t), also within the span. In the modal time history, d2beam adds statically what the
+			calculated mode shapes do not capture of the load.
 		</li>
 		<li>
 			<b>Energy balance:</b> the printout shows whether the energy adds up. If more than 5 % is missing, reduce the time
