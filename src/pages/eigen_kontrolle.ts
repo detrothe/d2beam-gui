@@ -1,7 +1,8 @@
 // Sturm-Kontrolle der Eigenwerte von K·x = λ·M·x (bzw. K·x = α·Kσ·x bei der Knicklast), V3.14.14
 //
 // ARPACK übersieht manchmal einen von mehreren gleichen Eigenwerten, liefert nur Nullen oder zu richtigen Eigenwerten
-// unbrauchbare Eigenvektoren (M mit Nullen auf der Diagonalen) und meldet trotzdem Erfolg.
+// unbrauchbare Eigenvektoren (M mit Nullen auf der Diagonalen) und meldet trotzdem Erfolg. Die simultane Vektoriteration
+// trennt eng benachbarte Eigenwerte manchmal nicht (kontrolliert seit V3.14.15).
 // Trägheitssatz von Sylvester: Ist K positiv definit, so hat K − σ·M für σ > 0 genau so viele negative Pivots, wie es
 // Eigenwerte 0 < λ < σ gibt. M darf Nullen auf der Diagonalen haben (Freiheitsgrade ohne Masse), die Eigenwerte ∞ zählen
 // nicht mit.

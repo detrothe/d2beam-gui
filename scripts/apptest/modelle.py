@@ -2884,10 +2884,11 @@ m = sdof("t83c", last=False); zi(m, **_SPITZE, **_U0, xi=0.0, dt=0.01, dauer=1.0
                                  boden_f={"form": "sinus", "amplitude": 1.0, "td": 0.5, "perioden": 1, "tabelle": ""})
 m.d["apptest"] = {"achsen": [0.0]}; m.save("t83c_achsen_ohne_stoss.d2beam")
 
-# T85: Sturm-Kontrolle der Eigenwerte von ARPACK (V3.14.14), je Modell mit ARPACK und als Vergleich mit GSL
+# T85: Sturm-Kontrolle der Eigenwerte von ARPACK (V3.14.14) und der simultanen Vektoriteration (V3.14.15), je Modell alle drei Löser
 #      a: drei gleiche, nicht verbundene Kragarme = dreifache Eigenfrequenzen, 3 verlangt; a2: vier Kragarme, 8 verlangt
 def paar85(name, m):
     m.d["eig_solver"] = "0"; m.save(name + "_gsl.d2beam")
+    m.d["eig_solver"] = "1"; m.save(name + "_vektor.d2beam")
     m.d["eig_solver"] = "2"; m.save(name + "_arpack.d2beam")
 def kragarme85(name, anzahl, neigv):
     m = M(name, nlf=1); m.d["version"] = 13; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = neigv; m.d["drehmasse"] = "false"
@@ -2922,5 +2923,14 @@ def knicken85(name, anzahl, neigv, nTeil):
     return m
 paar85("t85f_sturm_drei_stuetzen", knicken85("t85f", 3, 3, 6))
 paar85("t85g_sturm_zwei_elemente", knicken85("t85g", 1, 3, 2))
+#      h: drei fast gleich lange Kragarme (Eigenwerte 0,1 % auseinander), 2 verlangt; i: Vektoriteration mit nur 2 Iterationen
+def fast_gleich85(name, neigv, schritt):
+    m = kragarme85(name, 0, neigv)
+    for i in range(3):
+        a = m.knoten(0, 3 * i); b = m.knoten(4 + schritt * i, 3 * i); m.stab(a, b, nTeil=6); m.lager(a, (1, 1, 1))
+    return m
+paar85("t85h_sturm_fast_gleich", fast_gleich85("t85h", 2, 0.001))
+m = kragarme85("t85i", 2, 4); m.d["niter_neigv"] = "2"; m.d["eig_solver"] = "1"; m.save("t85i_sturm_zwei_iterationen.d2beam")
+m = knicken85("t85i2", 2, 2, 6); m.d["niter_neigv"] = "2"; m.d["eig_solver"] = "1"; m.save("t85i2_sturm_knicken_zwei_iterationen.d2beam")
 
 print("Modelle geschrieben")

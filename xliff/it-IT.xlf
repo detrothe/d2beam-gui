@@ -7807,6 +7807,10 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Hinweis: ARPACK hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL</source>
   <target>Nota: ARPACK non ha trovato gli autovalori corretti (controllo di Sturm); calcolato con il solutore GSL</target>
 </trans-unit>
+<trans-unit id="s29bc69452bfdc470">
+  <source>Hinweis: die Vektoriteration hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL</source>
+  <target>Nota: l’iterazione vettoriale non ha trovato gli autovalori corretti (controllo di Sturm); calcolato con il solutore GSL</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

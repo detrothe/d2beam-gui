@@ -14,12 +14,12 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.14.14, 24.12.2026): 2500/2500 Prüfungen bestanden, 448 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.14.15, 24.12.2026): 2546/2546 Prüfungen bestanden, 461 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 141 Seiten, Stand 23.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 142 Seiten, Stand 24.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
@@ -215,11 +215,12 @@ Entwurf: `schichtenstab_entwurf.md`.
 - **Dynamik, System ohne Masse: fertig (V3.14.10, t81).** Meldung in Protokoll, Dialog, Ergebnis-Tab und PDF statt willkürlicher
   Eigenformen mit Frequenz ∞; modaler Zeitverlauf entfällt, Zeitintegration ohne modale Dämpfung (Stoß auf masselosen Träger) läuft
   weiter.
-- **Sturm-Kontrolle für ARPACK: fertig (V3.14.14, t85), Dynamik und Knicklast.** ARPACK lieferte mit Status 0 falsche Ergebnisse: (1) drei- und
+- **Sturm-Kontrolle für ARPACK (V3.14.14) und Vektoriteration (V3.14.15): fertig, t85, Dynamik und Knicklast.** ARPACK lieferte mit Status 0 falsche Ergebnisse: (1) drei- und
   mehrfache Eigenwerte: eine Kopie fehlt, dafür kommt der nächsthöhere; (2) Massenmatrix bzw. K_σ mit kleinem Rang und mehr als etwa die
   Hälfte verlangt: alle Werte 0 (α_cr = 0,00); (3) Punktmassen: Eigenwerte richtig, Eigenvektoren unbrauchbar. `eigen_kontrolle.ts` zählt die
   negativen Pivots von K − σM knapp unter und über dem größten Wert und prüft die Vektoren mit dem Rayleigh-Quotienten; bei Abweichung oder
-  Status ≠ 0 rechnet GSL, mit Hinweis im Protokoll. Ohne Druckkraft ist α_cr = ∞. Die Vektoriteration wird nicht kontrolliert.
+  Status ≠ 0 rechnet GSL, mit Hinweis im Protokoll. Ohne Druckkraft ist α_cr = ∞. Die Vektoriteration war an Stabwerken immer richtig (424 von 424),
+  nur fast gleiche Eigenwerte trennt sie nicht immer oder sie konvergiert nicht; auch dann rechnet jetzt GSL.
 - **Portkonflikt beim Testen:** `doku/tutorial_stoss/screenshots.sh` nimmt Port 9336, die Regression mit J=6 die Ports 9333–9338. Nicht
   gleichzeitig laufen lassen.
 - **Animation des Stoßkörpers und Diagrammachsen: fertig (V3.14.12, t83).** Körper und Tragwerk im selben Maßstab; der größte Abstand bis

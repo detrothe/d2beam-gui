@@ -2010,8 +2010,10 @@ function knotenmassen_addieren(mass_matrix: number[][]) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function arpack_hinweis_text(): string {
+function eigen_hinweis_text(loeser: number): string {
     //-----------------------------------------------------------------------------------------------------------
+    // Löser 1 = simultane Vektoriteration, 2 = ARPACK
+    if (loeser === 1) return msg('Hinweis: die Vektoriteration hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL')
     return msg('Hinweis: ARPACK hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL')
 }
 
@@ -2166,11 +2168,13 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
         status = c_simvektoriteration(kstiff_ptr, mass_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv, niter_neigv);
     } else if (loeser === 2) {
         status = arpack_iteration(kstiff_ptr, mass_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv, niter_neigv);
-        const omega_arpack = new Float64Array(Module.HEAPF64.buffer, omega_ptr, dyn_neigv)
-        const formen_arpack = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * dyn_neigv)
-        if (status !== 0 || !eigenwerte_richtig(stiff, mass_matrix, omega_arpack, formen_arpack, dyn_neigv, neq)) {
-            write(arpack_hinweis_text())
-            Module.HEAPF64.set(kstiff_array, kstiff_ptr / bytes_8);          // ARPACK hat die Matrizen überschrieben
+    }
+    if (loeser === 1 || loeser === 2) {
+        const omega_iter = new Float64Array(Module.HEAPF64.buffer, omega_ptr, dyn_neigv)
+        const formen_iter = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * dyn_neigv)
+        if (status !== 0 || !eigenwerte_richtig(stiff, mass_matrix, omega_iter, formen_iter, dyn_neigv, neq)) {
+            write(eigen_hinweis_text(loeser))
+            Module.HEAPF64.set(kstiff_array, kstiff_ptr / bytes_8);          // der Löser hat die Matrizen überschrieben
             Module.HEAPF64.set(mass_array, mass_ptr / bytes_8);
             status = c_gsl_eigenwert(mass_ptr, kstiff_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv)
         }
@@ -4488,15 +4492,17 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         } else if (eig_solver === 2) {
             console.log("c_arpack_iteration", neq, neigv, niter_neigv)
             status = arpack_iteration(kstiff_ptr, kstiff_sig_ptr, omega_ptr, eigenform_ptr, neq, neigv, niter_neigv);
-            const omega_arpack = new Float64Array(Module.HEAPF64.buffer, omega_ptr, neigv)
-            const formen_arpack = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * neigv)
+        }
+        if (eig_solver === 1 || eig_solver === 2) {
+            const omega_iter = new Float64Array(Module.HEAPF64.buffer, omega_ptr, neigv)
+            const formen_iter = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * neigv)
             if (matrix_ist_null(stiff, stiff_sig, neq)) {
-                omega_arpack.fill(Infinity)              // keine Druckkraft, kein Knicken (ARPACK liefert 0)
-                formen_arpack.fill(0.0)
+                omega_iter.fill(Infinity)                // keine Druckkraft, kein Knicken (die Iterationen liefern 0)
+                formen_iter.fill(0.0)
                 status = 0
-            } else if (status !== 0 || !eigenwerte_richtig(stiff, stiff_sig, omega_arpack, formen_arpack, neigv, neq)) {
-                write(msg('Kombination') + ' ' + iKomb + ': ' + arpack_hinweis_text())
-                Module.HEAPF64.set(kstiff_array, kstiff_ptr / bytes_8);      // ARPACK hat die Matrizen überschrieben
+            } else if (status !== 0 || !eigenwerte_richtig(stiff, stiff_sig, omega_iter, formen_iter, neigv, neq)) {
+                write(msg('Kombination') + ' ' + iKomb + ': ' + eigen_hinweis_text(eig_solver))
+                Module.HEAPF64.set(kstiff_array, kstiff_ptr / bytes_8);      // der Löser hat die Matrizen überschrieben
                 Module.HEAPF64.set(kstiff_sig_array, kstiff_sig_ptr / bytes_8);
                 status = c_gsl_eigenwert(kstiff_sig_ptr, kstiff_ptr, omega_ptr, eigenform_ptr, neq, neigv)
             }

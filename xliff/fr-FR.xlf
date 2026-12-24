@@ -7807,6 +7807,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Hinweis: ARPACK hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL</source>
   <target>Remarque : ARPACK n’a pas trouvé les bonnes valeurs propres (contrôle de Sturm) ; calcul avec le solveur GSL</target>
 </trans-unit>
+<trans-unit id="s29bc69452bfdc470">
+  <source>Hinweis: die Vektoriteration hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL</source>
+  <target>Remarque : l’itération vectorielle n’a pas trouvé les bonnes valeurs propres (contrôle de Sturm) ; calcul avec le solveur GSL</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

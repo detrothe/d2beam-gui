@@ -4094,7 +4094,7 @@ for _m, _direkt in (('t28a_zv_sprung', 0.0), ('t66a_zi_newmark_ausschwingen', 1.
     PRUEFUNGEN.append((_m, 'PDF: Überschrift modale Superposition', 1.0 - _direkt, 0.0, lambda z: pdf_hat(z, _MODAL84)))
 
 
-# T85: Sturm-Kontrolle der Eigenwerte von ARPACK; je Modell Hinweis (Anzahl der Zeilen) und Werte wie der Zwilling mit GSL bzw. von Hand
+# T85: Sturm-Kontrolle der Eigenwerte von ARPACK und der Vektoriteration; je Modell Hinweis (Anzahl der Zeilen) und Werte wie der Zwilling mit GSL bzw. von Hand
 def _hinweise85(z):
     return float(sum('(Sturm-Kontrolle); gerechnet mit dem Löser GSL' in r for r in z))
 
@@ -4105,18 +4105,19 @@ def _alle_alpha(z):
 
 # Kragarm L = 4 m, Einzelmassen in den Knoten bzw. verteilte Masse nach Euler: f = 1,8751²/(2π)·√(EI/μ)/L², μ = 0,12·25/9,81 t/m
 for _kurz, _name, _anzahl in (('t85a', 'sturm_drei_kragarme', 3), ('t85a2', 'sturm_vier_kragarme', 8), ('t85b', 'sturm_punktmassen', 10)):
-    for _loeser in ('arpack', 'gsl'):
+    for _loeser in ('arpack', 'vektor', 'gsl'):
         _m = f'{_kurz}_{_name}_{_loeser}'
-        if _loeser == 'gsl' or _kurz == 't85a2':
+        if _loeser != 'arpack' or _kurz == 't85a2':
             _hinweis = 0.0
         else:
             _hinweis = 1.0
-        if _kurz != 't85a2':            # bei a2 trifft ARPACK je nach Startvektor
+        if _kurz != 't85a2' or _loeser == 'vektor':            # bei a2 trifft ARPACK je nach Startvektor
             PRUEFUNGEN.append((_m, 'Hinweis Sturm-Kontrolle', _hinweis, 0.0, _hinweise85))
         PRUEFUNGEN.append((_m, 'Anzahl der Eigenwerte', float(_anzahl), 0.0, lambda z: float(len(frequenzen(z)))))
         PRUEFUNGEN.append((_m, 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
-    PRUEFUNGEN.append((f'{_kurz}_{_name}_arpack', 'größter Unterschied der Frequenzen zu GSL [Hz]', 0.0, 0.011,
-                       lambda z, g=f'{_kurz}_{_name}_gsl': max(abs(a - b) for a, b in zip(frequenzen(z), frequenzen(lies(g, ORDNER[0]))))))
+    for _loeser in ('arpack', 'vektor'):
+        PRUEFUNGEN.append((f'{_kurz}_{_name}_{_loeser}', 'größter Unterschied der Frequenzen zu GSL [Hz]', 0.0, 0.011,
+                           lambda z, g=f'{_kurz}_{_name}_gsl': max(abs(a - b) for a, b in zip(frequenzen(z), frequenzen(lies(g, ORDNER[0]))))))
 _F85 = 1.87510 ** 2 / (2.0 * math.pi) * math.sqrt(48000.0 / (0.4 * 0.3 * 25.0 / 9.81)) / 4.0 ** 2
 for _i in range(3):
     PRUEFUNGEN.append(('t85a_sturm_drei_kragarme_arpack', f'Frequenz {_i + 1} nach Euler [Hz]', _F85, 0.01 * _F85, lambda z, i=_i: frequenzen(z)[i]))
@@ -4124,16 +4125,30 @@ _A85 = math.pi ** 2 * 48000.0 / (4.0 * 4.0 ** 2) / 100.0          # Kragstütze,
 for _name, _anzahl, _hinweis in (('t85c_sturm_knicken', 3, 0), ('t85d_sturm_rahmen', 2, 0), ('t85f_sturm_drei_stuetzen', 3, 1), ('t85g_sturm_zwei_elemente', 3, 1)):
     PRUEFUNGEN.append((_name + '_gsl', 'Hinweis Sturm-Kontrolle', 0.0, 0.0, _hinweise85))
     PRUEFUNGEN.append((_name + '_arpack', 'Hinweis Sturm-Kontrolle', float(_hinweis), 0.0, lambda z: min(1.0, _hinweise85(z))))
-    PRUEFUNGEN.append((_name + '_arpack', 'Anzahl der Knickeigenwerte', float(_anzahl), 0.0, lambda z: float(len(_alle_alpha(z)))))
-    PRUEFUNGEN.append((_name + '_arpack', 'größter Unterschied der α_cr zu GSL', 0.0, 0.011,
-                       lambda z, g=_name + '_gsl': max(abs(a - b) for a, b in zip(_alle_alpha(z), _alle_alpha(lies(g, ORDNER[0]))))))
-    PRUEFUNGEN.append((_name + '_arpack', 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
+    PRUEFUNGEN.append((_name + '_vektor', 'Hinweis Sturm-Kontrolle', 0.0, 0.0, _hinweise85))
+    for _loeser in ('_arpack', '_vektor'):
+        PRUEFUNGEN.append((_name + _loeser, 'Anzahl der Knickeigenwerte', float(_anzahl), 0.0, lambda z: float(len(_alle_alpha(z)))))
+        PRUEFUNGEN.append((_name + _loeser, 'größter Unterschied der α_cr zu GSL', 0.0, 0.011,
+                           lambda z, g=_name + '_gsl': max(abs(a - b) for a, b in zip(_alle_alpha(z), _alle_alpha(lies(g, ORDNER[0]))))))
+        PRUEFUNGEN.append((_name + _loeser, 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
 for _i in range(3):
     PRUEFUNGEN.append(('t85f_sturm_drei_stuetzen_arpack', f'α_cr {_i + 1} = π² EI/(4 L² P)', _A85, 0.02, lambda z, i=_i: _alle_alpha(z)[i]))
 PRUEFUNGEN.append(('t85c_sturm_knicken_arpack', 'α_cr 1 = π² EI/(4 L² P), Zugstütze ohne Einfluss', _A85, 0.02, lambda z: _alle_alpha(z)[0]))
-for _loeser in ('arpack', 'gsl'):
+for _loeser in ('arpack', 'vektor', 'gsl'):
     PRUEFUNGEN.append((f't85e_sturm_nur_zug_{_loeser}', 'nur Zug: α_cr = ∞', 1.0, 0.0, lambda z: float(any('αcr[Eigenwert 1]' in r and '∞' in r for r in z))))
     PRUEFUNGEN.append((f't85e_sturm_nur_zug_{_loeser}', 'Hinweis Sturm-Kontrolle', 0.0, 0.0, _hinweise85))
+# h: eng benachbarte Eigenwerte, i: abgebrochene Vektoriteration (2 Iterationen), beide Male rechnet GSL
+for _m, _n in (('t85h_sturm_fast_gleich_vektor', 1.0), ('t85h_sturm_fast_gleich_gsl', 0.0), ('t85i_sturm_zwei_iterationen', 1.0),
+               ('t85i2_sturm_knicken_zwei_iterationen', 1.0)):
+    PRUEFUNGEN.append((_m, 'Hinweis Sturm-Kontrolle', _n, 0.0, lambda z: min(1.0, _hinweise85(z))))
+    PRUEFUNGEN.append((_m, 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
+for _loeser in ('arpack', 'vektor'):
+    PRUEFUNGEN.append((f't85h_sturm_fast_gleich_{_loeser}', 'größter Unterschied der Frequenzen zu GSL [Hz]', 0.0, 0.001,
+                       lambda z: max(abs(a - b) for a, b in zip(frequenzen(z), frequenzen(lies('t85h_sturm_fast_gleich_gsl', ORDNER[0]))))))
+for _i, _soll in enumerate((_F85, _F85, 87.69, 87.69)):
+    PRUEFUNGEN.append(('t85i_sturm_zwei_iterationen', f'Frequenz {_i + 1} [Hz]', _soll, 0.01 * _soll, lambda z, i=_i: frequenzen(z)[i]))
+for _i in range(2):
+    PRUEFUNGEN.append(('t85i2_sturm_knicken_zwei_iterationen', f'α_cr {_i + 1} = π² EI/(4 L² P)', _A85, 0.02, lambda z, i=_i: _alle_alpha(z)[i]))
 
 
 def main():
