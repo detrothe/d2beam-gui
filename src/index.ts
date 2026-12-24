@@ -8,6 +8,7 @@ import { allLocales } from './generated/locale-codes.js';
 import './styles/contextMenu.css';
 
 import { starte_versionspruefung } from './pages/sw_update';
+import { eigenwertloeser_aufwaermen } from './pages/eigen_aufwaermen';
 
 console.log('import.meta.env.MODE', import.meta.env.MODE)
 if (!import.meta.env.DEV) {
@@ -248,6 +249,11 @@ else {
 // zurück, gibt es kein load-Ereignis und damit auch keinen Willkommensdialog.
 window.addEventListener('load', () => {
     zeige_willkommen_beim_start();
+});
+
+// zuletzt: die erste Eigenwertberechnung soll nicht auf die Optimierung durch den Browser warten
+window.addEventListener('load', () => {
+    eigenwertloeser_aufwaermen();
 });
 
 /*async*/ function autoEingabeLesen() {

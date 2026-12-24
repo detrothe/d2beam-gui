@@ -4151,6 +4151,105 @@ for _i in range(2):
     PRUEFUNGEN.append(('t85i2_sturm_knicken_zwei_iterationen', f'α_cr {_i + 1} = π² EI/(4 L² P)', _A85, 0.02, lambda z, i=_i: _alle_alpha(z)[i]))
 
 
+# T86: Aufwärmen der Eigenwertlöser; Federkette mit 30 gleichen Massen: ω = 2·sin(k·π/62)
+def _aufwaermen86(z, loeser):
+    return [float(v) for v in next(r for r in z if r.startswith(f'##AUFWAERMEN {loeser} ')).split()[2:]]
+
+
+for _loeser in ('c_arpack_iteration', 'gsl_eigenwert', 'c_simvektoriteration'):
+    PRUEFUNGEN.append(('t86_aufwaermen', f'{_loeser}: Läufe', 60.0, 0.0, lambda z, l=_loeser: _aufwaermen86(z, l)[0]))
+    PRUEFUNGEN.append(('t86_aufwaermen', f'{_loeser}: größter Fehler der 5 Eigenwerte', 0.0, 1.0e-6,
+                       lambda z, l=_loeser: max(abs(w - 2.0 * math.sin((k + 1) * math.pi / 62.0)) for k, w in enumerate(_aufwaermen86(z, l)[1:6]))))
+PRUEFUNGEN.append(('t86_aufwaermen', 'Frequenz 1 nach Euler [Hz]', _F85, 0.01 * _F85, lambda z: frequenzen(z)[0]))
+PRUEFUNGEN.append(('t86_aufwaermen', 'Hinweis Sturm-Kontrolle', 0.0, 0.0, _hinweise85))
+PRUEFUNGEN.append(('t86_aufwaermen', 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
+
+
+# Rechenzeit des Eigenwertlösers im Protokoll (V3.14.17): Zeilen je Löser; greift die Sturm-Kontrolle, folgt eine zweite Zeile für GSL
+def _zeilen_zeit86(z, loeser):
+    return float(sum(re.match(rf'\s*Rechenzeit des Eigenwertlösers \({loeser}\): [\d.,]+ msec', r) is not None for r in z))
+
+
+for _m, _arpack, _vektor, _gsl in (('t86_aufwaermen', 1, 0, 0), ('t85a_sturm_drei_kragarme_arpack', 1, 0, 1), ('t85a_sturm_drei_kragarme_gsl', 0, 0, 1),
+                                   ('t85a_sturm_drei_kragarme_vektor', 0, 1, 0), ('t85i_sturm_zwei_iterationen', 0, 1, 1),
+                                   ('t85c_sturm_knicken_arpack', 1, 0, 0), ('t85c_sturm_knicken_gsl', 0, 0, 1), ('t85i2_sturm_knicken_zwei_iterationen', 0, 1, 1)):
+    for _loeser, _n in (('ARPACK', _arpack), ('simultane Vektoriteration', _vektor), ('GSL', _gsl)):
+        PRUEFUNGEN.append((_m, f'Zeile mit der Rechenzeit ({_loeser})', float(_n), 0.0, lambda z, l=_loeser: min(1.0, _zeilen_zeit86(z, l))))
+
+
+# T87: Starrkörperbewegungen kinematischer Systeme (V3.14.18)
+def _staebe87(z, figur=None):
+    liste = []
+    for r in z:
+        t = r.split('\t')
+        if t[0] == 'KIN' and (figur is None or int(t[1]) == figur):
+            liste.append((t[2], [float(v) for v in t[3:11]]))
+    return liste
+
+
+def _dehnung87(z):
+    # größte Längenänderung eines Stabes in Stabrichtung, muss bei einer Starrkörperbewegung null sein
+    groesste = 0.0
+    for _, (x1, z1, x2, z2, dx1, dz1, dx2, dz2) in _staebe87(z):
+        laenge = math.hypot(x2 - x1, z2 - z1)
+        groesste = max(groesste, abs((dx2 - dx1) * (x2 - x1) + (dz2 - dz1) * (z2 - z1)) / laenge)
+    return groesste
+
+
+def _groesste87(z, figur):
+    return max(max(math.hypot(*w[4:6]), math.hypot(*w[6:8])) for _, w in _staebe87(z, figur))
+
+
+def _weg87(x, y, k):
+    # Verschiebung u (k = 0) bzw. w (k = 1) des Stabendes im Punkt x, y (Figur 1), Betrag
+    def wert(z):
+        for _, w in _staebe87(z, 1):
+            for e in (0, 2):
+                if abs(w[e] - x) < 1e-6 and abs(w[e + 1] - y) < 1e-6:
+                    return abs(w[4 + e + k])
+        return math.nan
+    return wert
+
+
+def _knoten87(nr, k):
+    # u, w, φ des Knotens nr aus dem Protokoll (Figur 1)
+    return lambda z: abs(zahl(re.findall(r'= ([-\d.,]+)', next(r for r in z if re.match(rf'\s+Knoten {nr}: u = ', r)))[k].rstrip(',')))
+
+
+def _kin87(text):
+    return lambda z: float(any(r.startswith('##KIN') and text in r for r in z))
+
+
+for _m, _n in (('t87a_kinematik_rahmen', 1), ('t87a2_kinematik_th2', 1), ('t87a3_kinematik_dynamik', 1), ('t87a4_kinematik_starre_enden', 1),
+               ('t87b_kinematik_fachwerk', 1), ('t87c_kinematik_rolle', 2), ('t87c2_kinematik_drehfest', 2), ('t87d_kinematik_drehknoten', 1),
+               ('t87e_kinematik_lager_gedreht', 1), ('t87f_kinematik_querkraftgelenk', 1), ('t87f2_kinematik_normalkraftgelenk', 1),
+               ('t87i_kinematik_ohne_h', 1)):
+    PRUEFUNGEN.append((_m, f'{_n}-fach verschieblich', 1.0, 0.0, _kin87(f'kinematisch: {_n}-fach verschieblich')))
+    PRUEFUNGEN.append((_m, 'Animation läuft und lässt sich anhalten', 1.0, 0.0, _kin87('läuft: true, angehalten: true')))
+    PRUEFUNGEN.append((_m, 'größte Dehnung eines Stabes', 0.0, 1e-7, _dehnung87))
+    PRUEFUNGEN.append((_m, 'nicht als erfolgreich gemeldet', 0.0, 0.0, _t81_zeile(_ENDE_OK)))
+    if _m != 't87d_kinematik_drehknoten':
+        for _i in range(1, _n + 1):
+            PRUEFUNGEN.append((_m, f'Figur {_i}: größte Verschiebung', 1.0, 1e-7, lambda z, i=_i: _groesste87(z, i)))
+for _m in ('t87a_kinematik_rahmen', 't87a2_kinematik_th2', 't87a3_kinematik_dynamik', 't87i_kinematik_ohne_h'):
+    PRUEFUNGEN.append((_m, 'Riegel links |u|', 1.0, 1e-7, _weg87(0, -4, 0)))
+    PRUEFUNGEN.append((_m, 'Riegel rechts |u|', 1.0, 1e-7, _weg87(6, -4, 0)))
+    PRUEFUNGEN.append((_m, 'Stiel |φ| = 1/4', 0.25, 1e-4, _knoten87(1, 2)))
+_u87 = 1.0 / math.hypot(1.0, 0.5 / 4.0)                    # starre Enden: Gelenk 0,5 m neben dem Knoten hat auch w = 0,5 φ
+PRUEFUNGEN.append(('t87a4_kinematik_starre_enden', 'Riegel |u| am Gelenk', _u87, 1e-7, _weg87(0.5, -4, 0)))
+PRUEFUNGEN.append(('t87a4_kinematik_starre_enden', 'Riegel |w| am Gelenk', _u87 / 8.0, 1e-7, _weg87(0.5, -4, 1)))
+PRUEFUNGEN.append(('t87b_kinematik_fachwerk', 'Obergurt |u|', 1.0, 1e-7, _weg87(3, -3, 0)))
+PRUEFUNGEN.append(('t87b_kinematik_fachwerk', 'Untergurt |u|', 0.0, 1e-7, _weg87(3, 0, 0)))
+PRUEFUNGEN.append(('t87d_kinematik_drehknoten', 'Knoten 2 dreht sich frei', 1.0, 0.0, _kin87('Drehknoten: 2 ')))
+PRUEFUNGEN.append(('t87e_kinematik_lager_gedreht', 'rechtes Ende |w|', 1.0, 1e-7, _weg87(4, 0, 1)))
+PRUEFUNGEN.append(('t87e_kinematik_lager_gedreht', 'Mitte |w|', 0.5, 1e-7, _weg87(2, 0, 1)))
+PRUEFUNGEN.append(('t87f_kinematik_querkraftgelenk', 'am Gelenk |w|', 1.0, 1e-7, _weg87(0, 0, 1)))
+PRUEFUNGEN.append(('t87f2_kinematik_normalkraftgelenk', 'am Gelenk |u|', 1.0, 1e-7, _weg87(0, 0, 0)))
+for _m in ('t87g_schraeger_kragarm', 't87h_zweigelenkrahmen'):
+    PRUEFUNGEN.append((_m, 'nicht kinematisch, kein Dialog', 0.0, 0.0, lambda z: float(any(r.startswith('##KIN') for r in z))))
+    PRUEFUNGEN.append((_m, 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

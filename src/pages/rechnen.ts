@@ -221,6 +221,8 @@ import { drButtonPM } from "../components/dr-button-pm";
 import { gauss } from "./gauss"
 import { cholesky, det_cholesky } from "./cholesky"
 import { eigenwerte_richtig, matrix_ist_null } from "./eigen_kontrolle";
+import { starrkoerperbewegungen } from "./kinematik";
+import { kinematik_dialog, type TKinematik, type TKinFigur, type TKinLager, type TKinStab } from "./kinematik_dialog";
 import { CTimoshenko_beam } from "./timoshenko_beam"
 import { CSchichtStab } from "./schichtenstab"
 import { ideelle_werte } from "./ideell"
@@ -243,7 +245,7 @@ import { stufen_loeschen, stufe_merken, stufen_ende } from "./nl_stufen"
 import { ausgabe_umhuellende } from "./umhuellende"
 import { alertdialog, AlertDialog } from "../pages/confirm_dialog";
 import { SlCheckbox } from "@shoelace-style/shoelace";
-import { cad_rechnen, get_anzahl_fehler_cad, fe_knoten_ort } from "./cad_rechnen";
+import { cad_rechnen, get_anzahl_fehler_cad, fe_knoten_ort, lagerung_zu_wenig } from "./cad_rechnen";
 import {
     incr_querschnittSets,
     nQuerschnittSets,
@@ -293,6 +295,7 @@ let bauphasen_erzwungen = false     // Bauzustände ohne „Materialeigenschafte
 let zv_bau_lager_frei = false
 let zv_kette_nl = false              // Ausgangszustand aus nonlinear() (Kette „Ende von …“, Bauphasen, Kriechen)
 let zv_lager_weg = new Set<number>()
+let kinematik_gezeigt = false         // Dialog mit den Starrkörperbewegungen in dieser Rechnung schon geöffnet
 let nl_ausgang_text = ''           // Ergebnis von nonlinear(…, nur_komb): '' = in Ordnung, sonst Grund         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
 
 let stm = [] as number[][];
@@ -600,7 +603,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         console.log("== intAt, art", intArt, art, ndivsl)
         console.log("== maxU", maxU_node, maxU_dir, maxU_schief, neigv)
 
-        fatal_error = cad_rechnen();
+        fatal_error = cad_rechnen(flag !== 1);
 
         console.log("n Lastfaelle", nlastfaelle)
 
@@ -618,6 +621,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
                 write('\n' + msg('Eingabefehler bitte erst beheben'))
             } else {
                 init_panel();
+                kinematik_gezeigt = false
                 status = calculate().then(
                     async (ret): Promise<RechenStatus> => {
                         // statisch + Erdbeben: Lastfall E geändert, die Eingabe neu lesen und noch einmal rechnen
@@ -625,6 +629,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
                             erdbeben_wiederholung = true
                             try { return await rechnen(1) } finally { erdbeben_wiederholung = false }
                         }
+                        if (ret === 0) await kinematik_nachpruefen()
                         return (ret === 0 && berechnung_erfolgreich) ? 'ok' : 'fehler_gemeldet'
                     },
                     (e): RechenStatus => { console.error('Fehler in calculate', e); return 'fehler'; });
@@ -1373,6 +1378,14 @@ async function calculate() {
 
         mm_anteile = null
 
+        // zu wenige Lager: nicht rechnen, nur zeigen, wie sich das System bewegen kann
+        if (lagerung_zu_wenig) {
+            const text = msg('Es gibt keine ausreichende Lagerung')
+            write('\nꚚ ' + text)
+            if (!(await kinematik_zeigen(text))) alertdialog('ok', text)
+            return 1
+        }
+
         // statisch + Erdbeben (Stufe 7): erst Eigenwerte und Antwortspektrum (linear, Th. I. O.), dann die Statik
         // aller Lastfälle und Kombinationen wie eingestellt, mit dem Lastfall E aus dem Ersatzkraftverfahren
         let erdbeben_meldung = ''
@@ -1582,6 +1595,8 @@ async function calculate() {
                             error = cholesky_solve_equation(stiff, R);
                         }
                         if (error != 0) {
+
+                            if (await kinematik_zeigen(msg('Steifigkeitsmatrix nicht positiv definit in Kombination') + ' ' + iKomb + '.')) return 1;
 
                             const dialogAlert = new AlertDialog({
                                 trueButton_Text: "ok",
@@ -2018,6 +2033,19 @@ function eigen_hinweis_text(loeser: number): string {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function loeser_zeit_ausgeben(loeser: number, zeit: number) {
+    //-----------------------------------------------------------------------------------------------------------
+    // reine Rechenzeit des Eigenwertlösers in ms, ohne Aufbau der Matrizen und Sturm-Kontrolle
+    let name = 'GSL'
+    if (loeser === 1) {
+        name = msg('simultane Vektoriteration')
+    } else if (loeser === 2) {
+        name = 'ARPACK'
+    }
+    write(msg('Rechenzeit des Eigenwertlösers') + ' (' + name + '): ' + myFormat(zeit, 1, 1) + ' msec')
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function masse_rang(mass_matrix: number[][], n_max: number): number {
     //-----------------------------------------------------------------------------------------------------------
     // Rang der Massenmatrix = Zahl der Eigenwerte mit endlicher Frequenz, gezählt nur bis n_max. Cholesky-Zerlegung mit
@@ -2162,6 +2190,7 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
     let omega_ptr = Module._malloc(dyn_neigv * bytes_8);
 
     let status = 0
+    let zeit_beginn = performance.now()
     if (loeser === 0) {
         status = c_gsl_eigenwert(mass_ptr, kstiff_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv)
     } else if (loeser === 1) {
@@ -2169,6 +2198,7 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
     } else if (loeser === 2) {
         status = arpack_iteration(kstiff_ptr, mass_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv, niter_neigv);
     }
+    loeser_zeit_ausgeben(loeser, performance.now() - zeit_beginn)
     if (loeser === 1 || loeser === 2) {
         const omega_iter = new Float64Array(Module.HEAPF64.buffer, omega_ptr, dyn_neigv)
         const formen_iter = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * dyn_neigv)
@@ -2176,7 +2206,9 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
             write(eigen_hinweis_text(loeser))
             Module.HEAPF64.set(kstiff_array, kstiff_ptr / bytes_8);          // der Löser hat die Matrizen überschrieben
             Module.HEAPF64.set(mass_array, mass_ptr / bytes_8);
+            zeit_beginn = performance.now()
             status = c_gsl_eigenwert(mass_ptr, kstiff_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv)
+            loeser_zeit_ausgeben(0, performance.now() - zeit_beginn)
         }
     }
 
@@ -2307,6 +2339,155 @@ function gleichungssystem_lastfall(iLastfall: number, stiff: number[][], R: numb
             }
         }
     }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+async function kinematik_zeigen(einleitung: string): Promise<boolean> {
+    //-----------------------------------------------------------------------------------------------------------
+    // Kinematisches System: Starrkörperbewegungen ins Protokoll schreiben und animiert zeigen (kinematik_dialog.ts).
+    // Steifigkeit nach Th. I. O. ohne Lasten und ohne vorgegebene Knotenverformungen. Rückgabe false = nicht kinematisch
+    const K = Array.from(Array(neq), () => new Array(neq).fill(0.0));
+    for (let ielem = 0; ielem < nelemTotal; ielem++) {
+        if (!el[ielem].isActive) continue
+        el[ielem].berechneElementsteifigkeitsmatrix(0);
+        el[ielem].addiereElementsteifigkeitmatrix(K)
+    }
+    const formen = starrkoerperbewegungen(K, neq)
+    if (formen.length === 0) return false
+
+    kinematik_gezeigt = true
+    const kin: TKinematik = { lager: kinematik_lager(), knoten: [], figuren: [] }
+    for (let i = 0; i < nnodes; i++) kin.knoten.push({ x: node[i].x, z: node[i].z })
+
+    write('\nꚚ ' + msg(str`Das System ist kinematisch: ${formen.length}-fach verschieblich`))
+    for (let n = 0; n < formen.length; n++) {
+        const form = formen[n]
+        const figur = kinematik_figur(form)
+        kin.figuren.push(figur)
+        write(msg('Bewegungsfigur') + ' ' + (n + 1) + ': ' + msg('Verschiebungen u, w der Knoten in x und z (größte Verschiebung im System = 1) und Verdrehung φ'))
+        for (let i = 0; i < nnodes; i++) {
+            const [u, w, phi] = kinematik_knoten(form, i)
+            if (u === 0.0 && w === 0.0 && phi === 0.0) continue
+            write('  ' + msg(str`Knoten ${i + 1}`) + ': u = ' + myFormat(u, 4, 4) + ', w = ' + myFormat(w, 4, 4) + ', φ = ' + myFormat(phi, 4, 4))
+        }
+    }
+    await kinematik_dialog(kin, einleitung)
+    return true
+}
+
+//---------------------------------------------------------------------------------------------------------------
+async function kinematik_nachpruefen() {
+    //-----------------------------------------------------------------------------------------------------------
+    // Nach der Rechnung: Rundungsfehler können verhindern, dass der Gleichungslöser ein kinematisches System bemerkt. Die
+    // Ergebnisse bleiben stehen, der Dialog erklärt nur. Nicht bei nichtlinearer Rechnung (Bauzustände, Federn mit
+    // Ausfall, Fließgelenke) und nicht, wenn Zugkräfte das System nach Th. II. O. stabilisieren.
+    if (kinematik_gezeigt || neq > 1000) return
+    if (matprop_flag > 0 || zv_kette_nl || zv_bau_lager_frei) return
+    if (stadyn !== 1 && THIIO_flag === 1 && berechnung_erfolgreich) return
+    await kinematik_zeigen(msg('Die Ergebnisse sind wahrscheinlich nicht brauchbar!'))
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function kinematik_knoten(form: number[], i: number): number[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // u, w des Knotens i in globalen Richtungen und Verdrehung φ
+    const d = [0.0, 0.0, 0.0]
+    for (let j = 0; j < 3; j++) {
+        const ieq = node[i].L[j]
+        if (ieq >= 0) d[j] = form[ieq]
+    }
+    let u = node[i].co * d[0] + node[i].si * d[1]
+    let w = -node[i].si * d[0] + node[i].co * d[1]
+    const null_grenze = 1.0e-12 * (Math.abs(d[0]) + Math.abs(d[1]))        // Rundungsfehler beim gedrehten Lager
+    if (Math.abs(u) < null_grenze) u = 0.0
+    if (Math.abs(w) < null_grenze) w = 0.0
+    return [u, w, d[2]]
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function kinematik_figur(form: number[]): TKinFigur {
+    //-----------------------------------------------------------------------------------------------------------
+    // Zeichendaten einer Bewegungsfigur. Die Stäbe bleiben gerade, es genügen die Verschiebungen der Enden (hinter den
+    // Gelenken). form wird so normiert, dass die größte Verschiebung 1 ist.
+    const staebe: TKinStab[] = []
+    for (let ielem = 0; ielem < nelem_Balken + nelem_koppelfedern; ielem++) {
+        if (!el[ielem].isActive) continue
+        const n1 = element[ielem].nod[0], n2 = element[ielem].nod[1]
+        const [u1, w1] = kinematik_knoten(form, n1)
+        const [u2, w2] = kinematik_knoten(form, n2)
+        const x1 = node[n1].x, z1 = node[n1].z, x2 = node[n2].x, z2 = node[n2].z
+
+        if (ielem >= nelem_Balken) {
+            staebe.push({ x1: x1, z1: z1, x2: x2, z2: z2, dx1: u1, dz1: w1, dx2: u2, dz2: w2, art: 'feder', gelenk: [0, 0, 0, 0, 0, 0] })
+            continue
+        }
+
+        const co = el[ielem].cosinus, si = el[ielem].sinus
+        const d: number[] = []                               // lokale Verschiebungen des elastischen Stabes
+        el[ielem].get_edispL_dyn_eigenform(d, 0, form)
+        let aL = 0.0, aR = 0.0
+        let ende = 2                                         // Stelle von u, w am Stabende in d
+        let gelenk = [0, 0, 1, 0, 0, 1]                      // Fachwerkstab
+        if (el[ielem] instanceof CTimoshenko_beam) {
+            aL = element[ielem].aL
+            aR = element[ielem].aR
+            ende = 3
+            gelenk = [...element[ielem].gelenk]
+        }
+        const xa = x1 + aL * co, za = z1 + aL * si
+        const xe = x2 - aR * co, ze = z2 - aR * si
+        const ua = co * d[0] - si * d[1], wa = si * d[0] + co * d[1]
+        const ue = co * d[ende] - si * d[ende + 1], we = si * d[ende] + co * d[ende + 1]
+        staebe.push({ x1: xa, z1: za, x2: xe, z2: ze, dx1: ua, dz1: wa, dx2: ue, dz2: we, art: 'stab', gelenk: gelenk })
+
+        // starre Stabenden: vom Knoten bis zum Gelenk, drehen sich mit dem Knoten
+        if (aL > 0.0) {
+            const phi = kinematik_knoten(form, n1)[2]
+            staebe.push({ x1: x1, z1: z1, x2: xa, z2: za, dx1: u1, dz1: w1, dx2: u1 + aL * phi * si, dz2: w1 - aL * phi * co, art: 'starr', gelenk: [0, 0, 0, 0, 0, 0] })
+        }
+        if (aR > 0.0) {
+            const phi = kinematik_knoten(form, n2)[2]
+            staebe.push({ x1: xe, z1: ze, x2: x2, z2: z2, dx1: u2 - aR * phi * si, dz1: w2 + aR * phi * co, dx2: u2, dz2: w2, art: 'starr', gelenk: [0, 0, 0, 0, 0, 0] })
+        }
+    }
+
+    let groesste = 0.0
+    for (const s of staebe) groesste = Math.max(groesste, Math.hypot(s.dx1, s.dz1), Math.hypot(s.dx2, s.dz2))
+    let phi_max = 0.0
+    for (let i = 0; i < nnodes; i++) phi_max = Math.max(phi_max, Math.abs(kinematik_knoten(form, i)[2]))
+
+    // kein Stab bewegt sich: nur Knoten drehen sich (alle Stäbe dort gelenkig angeschlossen)
+    const drehknoten: number[] = []
+    if (groesste <= 1.0e-7 * phi_max) {
+        for (let i = 0; i < nnodes; i++) {
+            if (Math.abs(kinematik_knoten(form, i)[2]) > 1.0e-7 * phi_max) drehknoten.push(i + 1)
+        }
+        groesste = phi_max
+    }
+    if (groesste === 0.0) groesste = 1.0
+
+    for (let i = 0; i < form.length; i++) form[i] /= groesste
+    for (const s of staebe) {
+        s.dx1 /= groesste
+        s.dz1 /= groesste
+        s.dx2 /= groesste
+        s.dz2 /= groesste
+    }
+    return { staebe: staebe, drehknoten: drehknoten }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function kinematik_lager(): TKinLager[] {
+    //-----------------------------------------------------------------------------------------------------------
+    const liste: TKinLager[] = []
+    for (let i = 0; i < nnodes; i++) {
+        const fest = [node[i].L_org[0] === 1, node[i].L_org[1] === 1, node[i].L_org[2] === 1]
+        if (System !== STABWERK) fest[2] = false             // Fachwerk: Verdrehung überall festgehalten, kein Lager
+        const feder = [node[i].kx > 1.0, node[i].kz > 1.0, node[i].kphi > 1.0]
+        if (!fest.includes(true) && !feder.includes(true)) continue
+        liste.push({ x: node[i].x, z: node[i].z, phi: node[i].phi * Math.PI / 180.0, fest: fest, feder: feder })
+    }
+    return liste
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -2464,6 +2645,8 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
             error = cholesky_solve_equation(stiff, R);
         }
         if (error != 0) {
+
+            if (await kinematik_zeigen(msg('Steifigkeitsmatrix nicht positiv definit.'))) return 1;
 
             const dialogAlert = new AlertDialog({
                 trueButton_Text: "ok",
@@ -4483,6 +4666,7 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         let omega_ptr = Module._malloc(neigv * bytes_8);
 
         let status = 0;
+        let zeit_beginn = performance.now()
         if (eig_solver === 0) {
             console.log("c_gsl_eigenwert")
             status = c_gsl_eigenwert(kstiff_sig_ptr, kstiff_ptr, omega_ptr, eigenform_ptr, neq, neigv)
@@ -4493,6 +4677,7 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
             console.log("c_arpack_iteration", neq, neigv, niter_neigv)
             status = arpack_iteration(kstiff_ptr, kstiff_sig_ptr, omega_ptr, eigenform_ptr, neq, neigv, niter_neigv);
         }
+        loeser_zeit_ausgeben(eig_solver, performance.now() - zeit_beginn)
         if (eig_solver === 1 || eig_solver === 2) {
             const omega_iter = new Float64Array(Module.HEAPF64.buffer, omega_ptr, neigv)
             const formen_iter = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * neigv)
@@ -4504,7 +4689,9 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
                 write(msg('Kombination') + ' ' + iKomb + ': ' + eigen_hinweis_text(eig_solver))
                 Module.HEAPF64.set(kstiff_array, kstiff_ptr / bytes_8);      // der Löser hat die Matrizen überschrieben
                 Module.HEAPF64.set(kstiff_sig_array, kstiff_sig_ptr / bytes_8);
+                zeit_beginn = performance.now()
                 status = c_gsl_eigenwert(kstiff_sig_ptr, kstiff_ptr, omega_ptr, eigenform_ptr, neq, neigv)
+                loeser_zeit_ausgeben(0, performance.now() - zeit_beginn)
             }
         }
 

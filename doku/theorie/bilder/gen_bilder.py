@@ -1982,6 +1982,61 @@ def bild_spektrum():
     s.save('spektrum')
 
 
+def rollenlager(s, x, y, waagerecht=False):
+    """Verschiebliches Lager unter dem Punkt (x, y), waagerecht = hält nur in waagerechter Richtung (Symbol rechts davon)."""
+    if waagerecht:
+        s.path(f'M {x} {y} L {x + 18} {y - 11} L {x + 18} {y + 11} Z', SCHWARZ, 1.5, '#dddddd')
+        s.line(x + 23, y - 14, x + 23, y + 14, SCHWARZ, 1.5)
+    else:
+        s.path(f'M {x} {y} L {x - 11} {y + 18} L {x + 11} {y + 18} Z', SCHWARZ, 1.5, '#dddddd')
+        s.line(x - 14, y + 23, x + 14, y + 23, SCHWARZ, 1.5)
+
+
+def festlager(s, x, y):
+    s.path(f'M {x} {y} L {x - 11} {y + 18} L {x + 11} {y + 18} Z', SCHWARZ, 1.5, '#dddddd')
+
+
+def bild_starrkoerper():
+    """Kinematische Systeme: Gelenkrahmen, Stab auf einem Rollenlager, Lagerkräfte durch einen Punkt."""
+    s = Svg(900, 285)
+    # a) Rahmen mit vier Gelenken
+    xl, xr, yo, yu, u = 50, 210, 70, 190, 34
+    s.path(f'M {xl} {yu} L {xl} {yo} L {xr} {yo} L {xr} {yu}', GRAU, 2)
+    festlager(s, xl, yu)
+    festlager(s, xr, yu)
+    s.path(f'M {xl} {yu} L {xl + u} {yo} L {xr + u} {yo} L {xr} {yu}', BLAU, 3.5)
+    s.circle(xl + u + 14, yo, 5)
+    s.circle(xr + u - 14, yo, 5)
+    s.arrow(xl, yo - 16, xl + u, yo - 16, SCHWARZ, 1.5, head=8)
+    s.sym(xl + u / 2, yo - 24, 'U', size=16)
+    s.text(135, 262, 'a) Gelenkrahmen, 1-fach', 15)
+    # b) Stab auf einem Rollenlager, zwei Figuren
+    xa, xe, y1, y2 = 330, 530, 85, 180
+    for y in (y1, y2):
+        s.line(xa, y, xe, y, GRAU, 2)
+        rollenlager(s, xa, y)
+    s.line(xa + 30, y1, xe + 30, y1, BLAU, 3.5)
+    s.arrow(xe, y1 - 14, xe + 30, y1 - 14, SCHWARZ, 1.5, head=8)
+    s.text(xa + 100, y1 - 22, 'Figur 1', 14, GRAU)
+    s.line(xa, y2, xe, y2 + 34, BLAU, 3.5)
+    s.arrow(xe + 14, y2, xe + 14, y2 + 34, SCHWARZ, 1.5, head=8)
+    s.text(xa + 100, y2 - 14, 'Figur 2', 14, GRAU)
+    s.text(440, 262, 'b) Stab auf einem Rollenlager, 2-fach', 15)
+    # c) Lagerkräfte schneiden sich in einem Punkt
+    xa, xe, y = 650, 830, 130
+    s.line(xa, y, xe, y, GRAU, 2)
+    festlager(s, xa, y)
+    rollenlager(s, xe, y, waagerecht=True)
+    s.line(xa, y, xe, y + 32, BLAU, 3.5)
+    s.arrow(xe - 10, y, xe - 10, y + 30, SCHWARZ, 1.5, head=8)
+    s.line(xa - 30, y, xe + 55, y, ROT, 1.2, '7 5')
+    s.arrow(xa, y - 55, xa, y - 8, ROT, 2)
+    s.arrow(xa - 60, y, xa - 8, y, ROT, 2)
+    s.arrow(xe + 62, y, xe + 28, y, ROT, 2)
+    s.text(745, 262, 'c) 3 Lagerkräfte, trotzdem 1-fach', 15)
+    s.save('starrkoerper')
+
+
 if __name__ == '__main__':
     bild_stab_uebersicht()
     bild_stabendgroessen()
@@ -2023,4 +2078,5 @@ if __name__ == '__main__':
     bild_schicht_material()
     bild_zuggurt()
     bild_spektrum()
+    bild_starrkoerper()
     print('SVG geschrieben')

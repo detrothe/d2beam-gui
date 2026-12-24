@@ -242,6 +242,8 @@ Gesamtsteifigkeitsmatrix</a></li>
 <li><a href="#ablauf" id="toc-ablauf"><span class="toc-section-number">6.3</span> Ablauf</a></li>
 <li><a href="#matrizen-in-der-app-ansehen" id="toc-matrizen-in-der-app-ansehen"><span class="toc-section-number">6.4</span> Matrizen in der App
 ansehen</a></li>
+<li><a href="#kinematische-systeme-und-starrkörperbewegungen" id="toc-kinematische-systeme-und-starrkörperbewegungen"><span class="toc-section-number">6.5</span> Kinematische Systeme und
+Starrkörperbewegungen</a></li>
 </ul></li>
 <li><a href="#elementlasten-1" id="toc-elementlasten-1"><span class="toc-section-number">7</span> Elementlasten</a>
 <ul>
@@ -983,6 +985,31 @@ statt <code>lm</code></td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐀</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mathbf{A}_j</annotation></semantics></math></td>
 <td style="text-align: left;">Knotenlasten, Lagerkräfte</td>
 <td style="text-align: center;">6.3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math></td>
+<td style="text-align: left;">Starrkörperbewegung (Bewegungsfigur),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><mi>𝐱</mi><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{K}_g\,\mathbf{x} = \mathbf{0}</annotation></semantics></math></td>
+<td style="text-align: center;">6.5</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>k</mi></msub><annotation encoding="application/x-tex">n_k</annotation></semantics></math></td>
+<td style="text-align: left;">Grad der Verschieblichkeit</td>
+<td style="text-align: center;">6.5</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>s</mi></msub><annotation encoding="application/x-tex">n_s</annotation></semantics></math></td>
+<td style="text-align: left;">Zahl der unabhängigen
+Eigenspannungszustände</td>
+<td style="text-align: center;">6.5</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></td>
+<td style="text-align: left;">Anzahl der Lagerkräfte, der
+Zwischenreaktionen und der Scheiben (Abzählen)</td>
+<td style="text-align: center;">6.5</td>
 </tr>
 <tr>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐤</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\mathbf{k}^*</annotation></semantics></math>,
@@ -3273,8 +3300,9 @@ einen Freiheitsgrad je Gelenk größer, und die Bandbreite wächst
 (Abschnitt 6.1). Für die Systemgrößen, für die d2beam gedacht ist,
 spielt beides keine Rolle. Sind an einem Knoten alle Stäbe gelenkig
 angeschlossen und ist seine Drehung nicht gehalten, wird die
-Steifigkeitsmatrix singulär. Das ist bei der Kondensation genauso und
-kein Nachteil der zusätzlichen Freiheitsgrade.</p>
+Steifigkeitsmatrix singulär (Abschnitt 6.5). Das ist bei der
+Kondensation genauso und kein Nachteil der zusätzlichen
+Freiheitsgrade.</p>
 <p>Die einzelnen Bausteine dieses Kapitels sind bekannt: die Drehung,
 die kinematische Transformation der starren Enden und die
 Kongruenztransformation
@@ -3531,6 +3559,324 @@ Kombinationen alle Matrizen gespeichert werden müssen, wird nur der
 Hand rechnet man deshalb am besten nur einen Lastfall oder eine
 Kombination. Dort sieht man auch die Gelenkfreiheitsgrade am Ende der
 Gesamtsteifigkeitsmatrix.</p>
+<h2 data-number="6.5" id="kinematische-systeme-und-starrkörperbewegungen"><span class="header-section-number">6.5</span> Kinematische Systeme und
+Starrkörperbewegungen</h2>
+<p>Ein System ist <strong>kinematisch</strong> (verschieblich), wenn es
+sich bewegen kann, ohne dass sich ein Stab verformt. Es ist dann kein
+Tragwerk, sondern ein Mechanismus. Meist fehlt ein Lager, oder es sind
+zu viele Gelenke eingebaut. d2beam meldet das nicht nur, sondern zeigt
+dir die möglichen Bewegungen als Animation.</p>
+<figure>
+<img role="img" aria-label="Bild 6.2: Kinematische Systeme und ihre Starrkörperbewegungen (grau: Ausgangslage, blau: Bewegungsfigur, rot in c: Lagerkräfte)" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iMjg1IiB2aWV3Qm94PSIwIDAgOTAwIDI4NSI+CjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0gNTAgMTkwIEwgNTAgNzAgTCAyMTAgNzAgTCAyMTAgMTkwIiBmaWxsPSJub25lIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMiIvPgo8cGF0aCBkPSJNIDUwIDE5MCBMIDM5IDIwOCBMIDYxIDIwOCBaIiBmaWxsPSIjZGRkZGRkIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGQ9Ik0gMjEwIDE5MCBMIDE5OSAyMDggTCAyMjEgMjA4IFoiIGZpbGw9IiNkZGRkZGQiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHBhdGggZD0iTSA1MCAxOTAgTCA4NCA3MCBMIDI0NCA3MCBMIDIxMCAxOTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJmNTU5NyIgc3Ryb2tlLXdpZHRoPSIzLjUiLz4KPGNpcmNsZSBjeD0iOTguMCIgY3k9IjcwLjAiIHI9IjUiIGZpbGw9IndoaXRlIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxjaXJjbGUgY3g9IjIzMC4wIiBjeT0iNzAuMCIgcj0iNSIgZmlsbD0id2hpdGUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPGxpbmUgeDE9IjUwLjAiIHkxPSI1NC4wIiB4Mj0iNzYuMCIgeTI9IjU0LjAiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+Cjxwb2x5Z29uIHBvaW50cz0iODQuMCw1NC4wIDc2LjAsNTAuNiA3Ni4wLDU3LjQiIGZpbGw9IiMwMDAwMDAiLz4KPHRleHQgeD0iNjcuMCIgeT0iNDYuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPlU8L3RleHQ+Cjx0ZXh0IHg9IjEzNS4wIiB5PSIyNjIuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0ibm9ybWFsIj5hKSBHZWxlbmtyYWhtZW4sIDEtZmFjaDwvdGV4dD4KPGxpbmUgeDE9IjMzMC4wIiB5MT0iODUuMCIgeDI9IjUzMC4wIiB5Mj0iODUuMCIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxwYXRoIGQ9Ik0gMzMwIDg1IEwgMzE5IDEwMyBMIDM0MSAxMDMgWiIgZmlsbD0iI2RkZGRkZCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8bGluZSB4MT0iMzE2LjAiIHkxPSIxMDguMCIgeDI9IjM0NC4wIiB5Mj0iMTA4LjAiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxsaW5lIHgxPSIzMzAuMCIgeTE9IjE4MC4wIiB4Mj0iNTMwLjAiIHkyPSIxODAuMCIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxwYXRoIGQ9Ik0gMzMwIDE4MCBMIDMxOSAxOTggTCAzNDEgMTk4IFoiIGZpbGw9IiNkZGRkZGQiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPGxpbmUgeDE9IjMxNi4wIiB5MT0iMjAzLjAiIHgyPSIzNDQuMCIgeTI9IjIwMy4wIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8bGluZSB4MT0iMzYwLjAiIHkxPSI4NS4wIiB4Mj0iNTYwLjAiIHkyPSI4NS4wIiBzdHJva2U9IiMyZjU1OTciIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8bGluZSB4MT0iNTMwLjAiIHkxPSI3MS4wIiB4Mj0iNTUyLjAiIHkyPSI3MS4wIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8cG9seWdvbiBwb2ludHM9IjU2MC4wLDcxLjAgNTUyLjAsNjcuNiA1NTIuMCw3NC40IiBmaWxsPSIjMDAwMDAwIi8+Cjx0ZXh0IHg9IjQzMC4wIiB5PSI2My4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM4MDgwODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPkZpZ3VyIDE8L3RleHQ+CjxsaW5lIHgxPSIzMzAuMCIgeTE9IjE4MC4wIiB4Mj0iNTMwLjAiIHkyPSIyMTQuMCIgc3Ryb2tlPSIjMmY1NTk3IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPGxpbmUgeDE9IjU0NC4wIiB5MT0iMTgwLjAiIHgyPSI1NDQuMCIgeTI9IjIwNi4wIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8cG9seWdvbiBwb2ludHM9IjU0NC4wLDIxNC4wIDU0Ny40LDIwNi4wIDU0MC42LDIwNi4wIiBmaWxsPSIjMDAwMDAwIi8+Cjx0ZXh0IHg9IjQzMC4wIiB5PSIxNjYuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmaWxsPSIjODA4MDgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0ibm9ybWFsIj5GaWd1ciAyPC90ZXh0Pgo8dGV4dCB4PSI0NDAuMCIgeT0iMjYyLjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+YikgU3RhYiBhdWYgZWluZW0gUm9sbGVubGFnZXIsIDItZmFjaDwvdGV4dD4KPGxpbmUgeDE9IjY1MC4wIiB5MT0iMTMwLjAiIHgyPSI4MzAuMCIgeTI9IjEzMC4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBhdGggZD0iTSA2NTAgMTMwIEwgNjM5IDE0OCBMIDY2MSAxNDggWiIgZmlsbD0iI2RkZGRkZCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNIDgzMCAxMzAgTCA4NDggMTE5IEwgODQ4IDE0MSBaIiBmaWxsPSIjZGRkZGRkIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxsaW5lIHgxPSI4NTMuMCIgeTE9IjExNi4wIiB4Mj0iODUzLjAiIHkyPSIxNDQuMCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPGxpbmUgeDE9IjY1MC4wIiB5MT0iMTMwLjAiIHgyPSI4MzAuMCIgeTI9IjE2Mi4wIiBzdHJva2U9IiMyZjU1OTciIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8bGluZSB4MT0iODIwLjAiIHkxPSIxMzAuMCIgeDI9IjgyMC4wIiB5Mj0iMTUyLjAiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+Cjxwb2x5Z29uIHBvaW50cz0iODIwLjAsMTYwLjAgODIzLjQsMTUyLjAgODE2LjYsMTUyLjAiIGZpbGw9IiMwMDAwMDAiLz4KPGxpbmUgeDE9IjYyMC4wIiB5MT0iMTMwLjAiIHgyPSI4ODUuMCIgeTI9IjEzMC4wIiBzdHJva2U9IiNjMDAwMDAiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWRhc2hhcnJheT0iNyA1Ii8+CjxsaW5lIHgxPSI2NTAuMCIgeTE9Ijc1LjAiIHgyPSI2NTAuMCIgeTI9IjExMi4wIiBzdHJva2U9IiNjMDAwMDAiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBvbHlnb24gcG9pbnRzPSI2NTAuMCwxMjIuMCA2NTQuMiwxMTIuMCA2NDUuOCwxMTIuMCIgZmlsbD0iI2MwMDAwMCIvPgo8bGluZSB4MT0iNTkwLjAiIHkxPSIxMzAuMCIgeDI9IjYzMi4wIiB5Mj0iMTMwLjAiIHN0cm9rZT0iI2MwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8cG9seWdvbiBwb2ludHM9IjY0Mi4wLDEzMC4wIDYzMi4wLDEyNS44IDYzMi4wLDEzNC4yIiBmaWxsPSIjYzAwMDAwIi8+CjxsaW5lIHgxPSI4OTIuMCIgeTE9IjEzMC4wIiB4Mj0iODY4LjAiIHkyPSIxMzAuMCIgc3Ryb2tlPSIjYzAwMDAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+Cjxwb2x5Z29uIHBvaW50cz0iODU4LjAsMTMwLjAgODY4LjAsMTM0LjIgODY4LjAsMTI1LjgiIGZpbGw9IiNjMDAwMDAiLz4KPHRleHQgeD0iNzQ1LjAiIHk9IjI2Mi4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPmMpIDMgTGFnZXJrcsOkZnRlLCB0cm90emRlbSAxLWZhY2g8L3RleHQ+Cjwvc3ZnPgo=" style="width:100.0%" alt="Bild 6.2: Kinematische Systeme und ihre Starrkörperbewegungen (grau: Ausgangslage, blau: Bewegungsfigur, rot in c: Lagerkräfte)" />
+<figcaption aria-hidden="true">Bild 6.2: Kinematische Systeme und ihre
+Starrkörperbewegungen (grau: Ausgangslage, blau: Bewegungsfigur, rot in
+c: Lagerkräfte)</figcaption>
+</figure>
+<h3 data-number="6.5.1" id="was-heißt-das-für-die-steifigkeitsmatrix"><span class="header-section-number">6.5.1</span> Was heißt das für die
+Steifigkeitsmatrix?</h3>
+<p>Eine Bewegung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>
+(ein Vektor mit allen Knoten- und Gelenkfreiheitsgraden), bei der sich
+kein Stab verformt, weckt keine Stabendkräfte. Man braucht also auch
+keine äußeren Kräfte, um sie zu erzeugen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><mi>𝐱</mi><mo>=</mo><mn>𝟎</mn><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">mit </mtext><mspace width="0.333em"></mspace></mrow><mi>𝐱</mi><mo>≠</mo><mn>𝟎</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{K}_g\,\mathbf{x} = \mathbf{0} \qquad \text{mit } \mathbf{x} \ne \mathbf{0} .
+</annotation></semantics></math></p>
+<p>Umgekehrt ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>𝐱</mi><mi>T</mi></msup><mspace width="0.167em"></mspace><msub><mi>𝐊</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\tfrac{1}{2}\,\mathbf{x}^T\,\mathbf{K}_g\,\mathbf{x}</annotation></semantics></math>
+die Formänderungsenergie. Sie ist die Summe der Energien aller Stäbe und
+Federn, und keine davon kann negativ sein. Aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><mi>𝐱</mi><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{K}_g\,\mathbf{x} = \mathbf{0}</annotation></semantics></math>
+folgt deshalb, dass wirklich <strong>jeder</strong> Stab unverformt
+bleibt. Die Starrkörperbewegungen sind also genau die Lösungen von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><mi>𝐱</mi><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{K}_g\,\mathbf{x} = \mathbf{0}</annotation></semantics></math>.</p>
+<p>Gibt es eine solche Lösung, ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>g</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_g</annotation></semantics></math>
+<strong>singulär</strong>: Die Determinante ist null, und das
+Gleichungssystem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝚫</mi><mi>g</mi></msub><mo>=</mo><msub><mi>𝐑</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}_g\,\boldsymbol{\Delta}_g = \mathbf{R}_g</annotation></semantics></math>
+hat keine eindeutige Lösung. Die Anzahl der voneinander unabhängigen
+Lösungen ist der <strong>Grad der Verschieblichkeit</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>k</mi></msub><annotation encoding="application/x-tex">n_k</annotation></semantics></math>.
+Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>k</mi></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n_k = 2</annotation></semantics></math>
+gibt es zwei Bewegungsfiguren, und jede Überlagerung der beiden ist
+ebenfalls eine mögliche Bewegung.</p>
+<p><strong>Und die Lasten?</strong> Ein kinematisches System kann nur
+Lasten tragen, die bei keiner der Bewegungen Arbeit leisten, für die
+also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐱</mi><mi>T</mi></msup><mspace width="0.167em"></mspace><msub><mi>𝐑</mi><mi>g</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{x}^T\,\mathbf{R}_g = 0</annotation></semantics></math>
+gilt. Der Gelenkrahmen in Bild 6.2 a trägt zum Beispiel lotrechte
+Lasten, solange seine Stiele genau lotrecht stehen. Die kleinste
+waagerechte Last wirft ihn um. Auch wenn sich also ein Gleichgewicht
+finden lässt, ist das System nicht brauchbar.</p>
+<h3 data-number="6.5.2" id="abzählen-genügt-nicht"><span class="header-section-number">6.5.2</span> Abzählen genügt nicht</h3>
+<p>Von Hand prüft man oft mit dem Abzählkriterium. Zerlegt man das
+System an den Gelenken in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+starre Scheiben mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+Lagerkräften und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+Zwischenreaktionen (ein Momentengelenk zwischen zwei Scheiben überträgt
+zwei Kräfte, also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">z = 2</annotation></semantics></math>),
+so stehen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>+</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">r + z</annotation></semantics></math>
+unbekannte Kräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">3\cdot s</annotation></semantics></math>
+Gleichgewichtsbedingungen gegenüber. Es gilt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>+</mo><mi>z</mi><mo>−</mo><mn>3</mn><mo>⋅</mo><mi>s</mi><mo>=</mo><msub><mi>n</mi><mi>s</mi></msub><mo>−</mo><msub><mi>n</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r + z - 3\cdot s = n_s - n_k .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>s</mi></msub><annotation encoding="application/x-tex">n_s</annotation></semantics></math>
+ist die Zahl der unabhängigen Eigenspannungszustände, also der
+Kräftezustände, die ohne äußere Last im Gleichgewicht sind. Bei einem
+unverschieblichen System
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>k</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n_k = 0</annotation></semantics></math>)
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>s</mi></msub><annotation encoding="application/x-tex">n_s</annotation></semantics></math>
+der Grad der statischen Unbestimmtheit. Das Abzählen liefert aber nur
+die <strong>Differenz</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>s</mi></msub><mo>−</mo><msub><mi>n</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">n_s - n_k</annotation></semantics></math>:</p>
+<ul>
+<li>Ist sie <strong>negativ</strong>, ist das System sicher
+kinematisch.</li>
+<li>Ist sie <strong>null oder positiv</strong>, kann es trotzdem
+kinematisch sein.</li>
+</ul>
+<p>Für die drei Systeme aus Bild 6.2 ergibt sich:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 41%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 22%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">System</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>+</mo><mi>z</mi><mo>−</mo><mn>3</mn><mo>⋅</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">r + z - 3\cdot s</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>s</mi></msub><annotation encoding="application/x-tex">n_s</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>k</mi></msub><annotation encoding="application/x-tex">n_k</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">a) Gelenkrahmen</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">b) Stab auf einem Rollenlager</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+</tr>
+<tr>
+<td style="text-align: left;">c) Festlager und waagerecht haltendes
+Lager</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Das System c hat drei Lagerkräfte wie ein statisch bestimmter Träger.
+Ihre Wirkungslinien schneiden sich aber alle im linken Lager. Um diesen
+Punkt kann sich der Stab drehen, denn keine der drei Kräfte hat dort
+einen Hebelarm. Dafür gibt es einen Eigenspannungszustand: Die beiden
+waagerechten Lagerkräfte können den Stab gegeneinander drücken. Die
+Steifigkeitsmatrix erkennt solche Ausnahmefälle, das Abzählen nicht.</p>
+<h3 data-number="6.5.3" id="beispiel-von-hand"><span class="header-section-number">6.5.3</span> Beispiel von Hand</h3>
+<p>Ein waagerechter Stab der Länge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+hat links ein Festlager und rechts kein Lager. Wir nehmen den
+schubstarren Stab und lassen die Längsverschiebung weg, sie ist gehalten
+durch das Festlager und die Dehnsteifigkeit. Es bleiben die
+Freiheitsgrade
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mi>a</mi></msub><annotation encoding="application/x-tex">\Phi_a</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>e</mi></msub><annotation encoding="application/x-tex">W_e</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\Phi_e</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>g</mi></msub><mo>=</mo><mfrac><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow><msup><mi>L</mi><mn>3</mn></msup></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn><mo>⋅</mo><mi>L</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn><mo>⋅</mo><mi>L</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>12</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn><mo>⋅</mo><mi>L</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn><mo>⋅</mo><mi>L</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{K}_g = \frac{EI_y}{L^3}
+\begin{bmatrix}
+4\cdot L^2 &amp; 6\cdot L &amp; 2\cdot L^2 \\
+6\cdot L &amp; 12 &amp; 6\cdot L \\
+2\cdot L^2 &amp; 6\cdot L &amp; 4\cdot L^2
+\end{bmatrix} .
+</annotation></semantics></math></p>
+<p>Eliminiert man
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mi>a</mi></msub><annotation encoding="application/x-tex">\Phi_a</annotation></semantics></math>
+mit der ersten Zeile, bleibt für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>e</mi></msub><annotation encoding="application/x-tex">W_e</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\Phi_e</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow><msup><mi>L</mi><mn>3</mn></msup></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn><mo>⋅</mo><mi>L</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn><mo>⋅</mo><mi>L</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{EI_y}{L^3}
+\begin{bmatrix}
+3 &amp; 3\cdot L \\
+3\cdot L &amp; 3\cdot L^2
+\end{bmatrix} .
+</annotation></semantics></math></p>
+<p>Eliminiert man jetzt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>e</mi></msub><annotation encoding="application/x-tex">W_e</annotation></semantics></math>,
+wird das letzte Diagonalglied
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>⋅</mo><mi>L</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>3</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">3\cdot L^2 - (3\cdot L)^2/3 = 0</annotation></semantics></math>.
+Eine Gleichung lautet also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>⋅</mo><msub><mi mathvariant="normal">Φ</mi><mi>e</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">0\cdot\Phi_e = 0</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\Phi_e</annotation></semantics></math>
+ist frei wählbar, das System ist 1-fach verschieblich. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Φ</mi><mi>e</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Phi_e = 1</annotation></semantics></math>
+folgt rückwärts eingesetzt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>e</mi></msub><mo>=</mo><mi>−</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">W_e = -L</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Φ</mi><mi>a</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Phi_a = 1</annotation></semantics></math>,
+zusammen</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi mathvariant="normal">Φ</mi><mi>a</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>W</mi><mi>e</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi mathvariant="normal">Φ</mi><mi>e</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>L</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{x} = \begin{bmatrix} \Phi_a \\ W_e \\ \Phi_e \end{bmatrix}
+= \begin{bmatrix} 1 \\ -L \\ 1 \end{bmatrix} .
+</annotation></semantics></math></p>
+<p>Das ist die Drehung des ganzen Stabes um das linke Lager.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
+ist entgegen dem Uhrzeigersinn positiv, deshalb geht das rechte Ende
+nach oben, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>e</mi></msub><annotation encoding="application/x-tex">W_e</annotation></semantics></math>
+ist negativ.</p>
+<h3 data-number="6.5.4" id="so-findet-d2beam-die-bewegungsfiguren"><span class="header-section-number">6.5.4</span> So findet d2beam die
+Bewegungsfiguren</h3>
+<p>d2beam geht genauso vor wie im Beispiel, nur mit zwei Zusätzen (im
+Programm in <code>kinematik.ts</code>):</p>
+<ol type="1">
+<li><strong>Skalieren.</strong> Verschiebungen und Verdrehungen haben
+verschiedene Einheiten. Jeder Eintrag
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">K_{ij}</annotation></semantics></math>
+wird deshalb durch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msub><mi>K</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo>⋅</mo><msub><mi>K</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{K_{ii}\cdot K_{jj}}</annotation></semantics></math>
+geteilt, dann stehen auf der Diagonalen lauter Einsen.</li>
+<li><strong>Cholesky-Zerlegung mit Pivotsuche.</strong> Eliminiert wird
+immer der Freiheitsgrad mit dem größten verbliebenen Diagonalglied. Sind
+alle verbliebenen Diagonalglieder null, endet die Zerlegung. Die Zahl
+der übrigen Freiheitsgrade ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>k</mi></msub><annotation encoding="application/x-tex">n_k</annotation></semantics></math>.</li>
+</ol>
+<p>Mit den eliminierten Freiheitsgraden
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_1</annotation></semantics></math>
+und den übrigen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_2</annotation></semantics></math>
+lautet das Gleichungssystem</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>𝐊</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>𝐊</mi><mn>12</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>𝐊</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>𝐊</mi><mn>22</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>𝐱</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>𝐱</mi><mn>2</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>𝟎</mn><mspace width="2.0em"></mspace><mo>⇒</mo><mspace width="2.0em"></mspace><msub><mi>𝐱</mi><mn>1</mn></msub><mo>=</mo><mi>−</mi><msubsup><mi>𝐊</mi><mn>11</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mspace width="0.167em"></mspace><msub><mi>𝐊</mi><mn>12</mn></msub><mspace width="0.167em"></mspace><msub><mi>𝐱</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix}
+\mathbf{K}_{11} &amp; \mathbf{K}_{12} \\
+\mathbf{K}_{21} &amp; \mathbf{K}_{22}
+\end{bmatrix}
+\begin{bmatrix} \mathbf{x}_1 \\ \mathbf{x}_2 \end{bmatrix} = \mathbf{0}
+\qquad\Rightarrow\qquad
+\mathbf{x}_1 = -\mathbf{K}_{11}^{-1}\,\mathbf{K}_{12}\,\mathbf{x}_2 .
+</annotation></semantics></math></p>
+<p>Für jede Bewegungsfigur bekommt einer der übrigen Freiheitsgrade den
+Wert 1, die anderen in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_2</annotation></semantics></math>
+den Wert 0. Zum Schluss wird jede Figur so skaliert, dass die größte
+Verschiebung im System 1 ist. Die Größe einer Starrkörperbewegung ist ja
+unbestimmt, nur ihre Form liegt fest.</p>
+<p><strong>Was heißt „null“?</strong> Der Computer rechnet mit etwa 16
+Stellen. Wo von Hand genau null herauskommt, bleibt oft ein Rest in der
+Größe von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>16</mn></mrow></msup><annotation encoding="application/x-tex">10^{-16}</annotation></semantics></math>
+stehen. d2beam wertet deshalb skalierte Diagonalglieder unter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math>
+als null. Diese Grenze gilt nur für die Suche nach den Bewegungsfiguren.
+Der Gleichungslöser selbst prüft streng, ob ein Diagonalglied wirklich
+null (beim Cholesky-Verfahren: nicht positiv) ist. Bleibt dort durch
+Rundung ein winziger positiver Rest stehen, rechnet er weiter und
+liefert riesige oder zufällige Verformungen. Darum sucht d2beam auch
+nach einer scheinbar gelungenen linearen Rechnung nach
+Bewegungsfiguren.</p>
+<h3 data-number="6.5.5" id="grenzen-der-darstellung"><span class="header-section-number">6.5.5</span> Grenzen der Darstellung</h3>
+<p>Die Theorie I. Ordnung gilt für kleine Wege: Jeder Punkt bewegt sich
+auf einer Geraden statt auf einem Kreisbogen. Dreht sich ein Stab der
+Länge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+um den kleinen Winkel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>,
+erscheint er deshalb um etwa
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>⋅</mo><msup><mi>φ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">L\cdot\varphi^2/2</annotation></semantics></math>
+zu lang. In der stark vergrößerten Animation sieht man das, bei wirklich
+kleinen Wegen ist es belanglos.</p>
+<p>Für das System c in Bild 6.2 hat das eine weitere Folge. Bei einer
+endlichen Drehung müsste sich das rechte Stabende etwas nach links
+bewegen, das Lager hält es aber fest. Der Stab wird also gedehnt, sobald
+die Bewegung größer wird. Solche Systeme nennt man <strong>unendlich
+klein verschieblich</strong> (wackelig). Auch sie sind unbrauchbar:
+Schon kleine Lasten erzeugen große Verformungen und sehr große
+Kräfte.</p>
+<h3 data-number="6.5.6" id="frei-drehbare-knoten"><span class="header-section-number">6.5.6</span> Frei drehbare Knoten</h3>
+<p>Sind an einem Knoten alle Stäbe gelenkig angeschlossen und ist seine
+Verdrehung nicht gehalten, hat der Freiheitsgrad
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
+dieses Knotens keine Steifigkeit. Auch dann ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>g</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_g</annotation></semantics></math>
+singulär, obwohl sich kein Stab bewegt: Nur der Knoten selbst kann sich
+drehen. Abhilfe: Lass an einem der Stäbe das Momentengelenk weg. Am
+Tragverhalten ändert das nichts, denn an diesem Stabende ist das Moment
+weiterhin null, solange am Knoten kein äußeres Moment angreift. Bei
+Fachwerkstäben passiert das nicht, dort hält d2beam die Verdrehung der
+Knoten von selbst fest.</p>
+<h3 data-number="6.5.7" id="in-der-app"><span class="header-section-number">6.5.7</span> In der App</h3>
+<p>Ist das System kinematisch, öffnet sich nach „Rechnen“ ein Dialog mit
+dem Grad der Verschieblichkeit und der animierten Bewegungsfigur. Bei
+mehreren Figuren wählst du sie in der Liste aus. Du kannst die Bewegung
+anhalten und den Ausschlag ändern. Im Protokoll stehen für jede Figur
+die Verschiebungen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+und die Verdrehung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+der Knoten. Der Dialog erscheint,</p>
+<ul>
+<li>wenn es weniger als drei Festhaltungen gibt (dann wird gar nicht
+erst gerechnet),</li>
+<li>wenn der Gleichungslöser nach Theorie I. oder II. Ordnung eine
+singuläre Matrix meldet und das System auch ohne Lasten kinematisch
+ist,</li>
+<li>nach einer linearen Rechnung (Statik oder Dynamik) mit bis zu 1000
+Freiheitsgraden, wenn der Gleichungslöser wegen der Rundung nichts
+gemerkt hat.</li>
+</ul>
+<p>Zwei Fälle sind davon zu unterscheiden:</p>
+<ul>
+<li><strong>Knicken.</strong> Nach Theorie II. Ordnung kann die Matrix
+auch durch zu große Druckkräfte singulär werden (Kapitel 12). Dann ist
+das System selbst nicht kinematisch, und es erscheint nur die
+Meldung.</li>
+<li><strong>Stabilisierung durch Zug.</strong> Zugkräfte machen manche
+kinematischen Systeme nach Theorie II. Ordnung tragfähig. Gelingt die
+Rechnung, erscheint der Dialog nicht. Oft scheitert sie aber schon im
+ersten Iterationsschritt, weil die Zugkräfte dort noch nicht bekannt
+sind.</li>
+</ul>
+<p>Bei „Materialeigenschaften nichtlinear“ und bei Bauzuständen gibt es
+die Animation nicht. Fällt dort das System durch ausfallende Stäbe oder
+Fließgelenke aus, hängt der Mechanismus vom Zustand ab (Kapitel 14 und
+15).</p>
 <h1 data-number="7" id="elementlasten-1"><span class="header-section-number">7</span> Elementlasten</h1>
 <h2 data-number="7.1" id="grundgedanke"><span class="header-section-number">7.1</span> Grundgedanke</h2>
 <p>Lasten, die zwischen den Knoten auf einen Stab wirken, werden im

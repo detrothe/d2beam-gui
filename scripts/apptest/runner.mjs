@@ -149,7 +149,29 @@ for (const f of files) {
     // (AlertDialog, dialog.confirm-dialog) schließen, sonst wartet rechnen() darauf (Schließen gilt wie „ok“)
     // Ihr Text kommt als Zeile ##DIALOG an das Ende der Ergebnisse
     const dialoge = [];
+    let kinematik = '';                                    // Zeilen ##KIN, KIN aus dem Dialog der Starrkörperbewegungen
     while (globalThis.__d2beam_rechnet) {
+      const kin = document.querySelector('#id_kinematik_dialog[open]');
+      if (kin) {
+        const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/kinematik_dialog.ts'));
+        const k = await import(url);
+        const wahl = kin.querySelector('#kin_wahl');
+        const nz = String.fromCharCode(10), tz = String.fromCharCode(9);
+        const p1 = k.kinematik_dialog_stand().phase; await sleep(300);
+        const p2 = k.kinematik_dialog_stand().phase;
+        kin.querySelector('#kin_pause').click(); await sleep(100);
+        const p3 = k.kinematik_dialog_stand().phase; await sleep(300);
+        const p4 = k.kinematik_dialog_stand().phase;
+        kinematik += '##KIN ' + k.kinematik_dialog_stand().kopf + ' | ' + k.kinematik_dialog_stand().einleitung + nz;
+        kinematik += '##KIN läuft: ' + (p1 !== p2) + ', angehalten: ' + (p3 === p4) + nz;
+        for (let i = 0; i < wahl.options.length; i++) {
+          wahl.value = String(i); wahl.dispatchEvent(new Event('change'));
+          const st = k.kinematik_dialog_stand();
+          kinematik += '##KIN Figur ' + (i + 1) + ' Drehknoten: ' + (st.figur.drehknoten.join(' ') || '-') + ' | ' + st.hinweis + nz;
+          for (const s of st.figur.staebe) kinematik += 'KIN' + tz + (i + 1) + tz + s.art + tz + [s.x1, s.z1, s.x2, s.z2, s.dx1, s.dz1, s.dx2, s.dz2].map((v) => v.toExponential(8)).join(tz) + nz;
+        }
+        kin.querySelector('#kin_ok').click();
+      }
       for (const d of document.querySelectorAll('dialog.confirm-dialog[open]')) { dialoge.push(d.textContent.trim().replace(/\\s+/g, ' ')); d.close(); }
       await sleep(200);
     }
@@ -556,6 +578,10 @@ for (const f of files) {
       const z = JSON.parse(stand());
       txt += '##KRAFTDIALOG gespeichert: ' + z.kraft_anzeige + ' ' + z.kraft_knoten + ' ' + z.kraft_richtung + nl;
     }
+    // Aufwärmen der Eigenwertlöser (Modell-Feld apptest.aufwaermen): Stand je Löser
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).aufwaermen)}) {
+      for (const [name, a] of Object.entries(globalThis.__d2beam_aufgewaermt ?? {})) txt += '##AUFWAERMEN ' + name + ' ' + a.laeufe + ' ' + a.omega.join(' ') + nl;
+    }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
     let pdf = '';
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).pdf)}) {
@@ -567,6 +593,7 @@ for (const f of files) {
       if (blob) pdf = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
     }
     for (const text of dialoge) txt += '##DIALOG ' + text + nl;
+    txt += kinematik;
     return out + nl + '=====RESULTS=====' + nl + txt + (pdf ? '=====PDFDATA=====' + pdf : '');
   })()`);
   const name = f.split('/').pop().replace('.d2beam', '.txt');

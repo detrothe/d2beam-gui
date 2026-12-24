@@ -14,12 +14,12 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.14.15, 24.12.2026): 2546/2546 Prüfungen bestanden, 461 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.14.18, 24.12.2026): 2665/2665 Prüfungen bestanden, 476 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 142 Seiten, Stand 24.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 146 Seiten, Stand 24.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
@@ -221,6 +221,19 @@ Entwurf: `schichtenstab_entwurf.md`.
   negativen Pivots von K − σM knapp unter und über dem größten Wert und prüft die Vektoren mit dem Rayleigh-Quotienten; bei Abweichung oder
   Status ≠ 0 rechnet GSL, mit Hinweis im Protokoll. Ohne Druckkraft ist α_cr = ∞. Die Vektoriteration war an Stabwerken immer richtig (424 von 424),
   nur fast gleiche Eigenwerte trennt sie nicht immer oder sie konvergiert nicht; auch dann rechnet jetzt GSL.
+- **Aufwärmen der Eigenwertlöser: fertig (V3.14.16, t86).** Chrome rechnet die erste Eigenwertberechnung in der langsamen Vorstufe
+  (Liftoff). `eigen_aufwaermen.ts` rechnet darum nach dem Laden im Leerlauf je Löser 60-mal ein System mit 30 Freiheitsgraden: zusammen
+  55–75 ms in Stücken bis 9 ms, etwa 1 s nach dem Laden fertig. Erster Lauf, Rahmen mit 1170 Freiheitsgraden (vorher → jetzt): Dynamik mit
+  10 Eigenwerten ARPACK 8,2–8,5 → 1,2 s, GSL 4,6 → 3,1 s, Vektoriteration 29 → 15 s; Knicklast ARPACK 9,2 → 2,3 s, GSL 6,1 → 5,1 s,
+  Vektoriteration 5,9 → 4,1 s. Firefox auf demselben PC (erster Lauf
+  ohne → mit): Dynamik ARPACK 10,2 → 1,2 s, GSL 4,7 → 3,2 s, Vektoriteration 54 → 13 s; Knicklast ARPACK 11,5 → 2,2 s, GSL 6,6 → 5,7 s,
+  Vektoriteration 17 → 4,7 s. In Safari und auf Tablets nicht gemessen. Seit V3.14.17 steht die Rechenzeit des Lösers im Protokoll;
+  Messmodelle in `vorlagen/eigenwerte_messung/`.
+- **Starrkörperbewegungen kinematischer Systeme: fertig (V3.14.18, t87).** `kinematik.ts` bestimmt alle Lösungen von K·x = 0 (Cholesky mit
+  Pivotsuche, Toleranz 1e-12, nur zur Erklärung, die Prüfung in gauss.ts/cholesky.ts ist unverändert), `kinematik_dialog.ts` zeigt sie
+  animiert, Theorie-Handbuch Abschnitt 6.5. Aufruf: weniger als drei Festhaltungen, singuläres Gleichungssystem nach Th. I. und II. O., sonst nach der Rechnung (bis 1000
+  Freiheitsgrade), falls der Löser wegen Rundungsfehlern nichts gemerkt hat. Nicht bei „Materialeigenschaften nichtlinear“ und
+  Bauzuständen; Bewegung linearisiert.
 - **Portkonflikt beim Testen:** `doku/tutorial_stoss/screenshots.sh` nimmt Port 9336, die Regression mit J=6 die Ports 9333–9338. Nicht
   gleichzeitig laufen lassen.
 - **Animation des Stoßkörpers und Diagrammachsen: fertig (V3.14.12, t83).** Körper und Tragwerk im selben Maßstab; der größte Abstand bis

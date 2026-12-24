@@ -83,6 +83,8 @@ THEMEN = [
         ("t81", "Dynamik: Meldung bei System ohne Masse"),
         ("t82", "Dynamik: mehr Eigenformen verlangt als möglich"),
         ("t85", "Eigenwerte: Sturm-Kontrolle für ARPACK und Vektoriteration"),
+        ("t86", "Eigenwerte: Aufwärmen der Löser nach dem Laden"),
+        ("t87", "Kinematische Systeme: Starrkörperbewegungen"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
     ]),

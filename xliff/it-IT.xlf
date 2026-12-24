@@ -7811,6 +7811,42 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Hinweis: die Vektoriteration hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL</source>
   <target>Nota: l’iterazione vettoriale non ha trovato gli autovalori corretti (controllo di Sturm); calcolato con il solutore GSL</target>
 </trans-unit>
+<trans-unit id="sa266d17b8c9399fb">
+  <source>Rechenzeit des Eigenwertlösers</source>
+  <target>Tempo di calcolo del solutore agli autovalori</target>
+</trans-unit>
+<trans-unit id="s1b2cb14f43075ce4">
+  <source>Das System ist kinematisch: <x id="0" equiv-text="${kin.figuren.length}"/>-fach verschieblich</source>
+  <target>Il sistema è labile: <x id="0" equiv-text="${kin.figuren.length}"/> grado/i di libertà di moto rigido</target>
+</trans-unit>
+<trans-unit id="s17c6d3aed3916c9a">
+  <source>Ausschlag</source>
+  <target>Ampiezza</target>
+</trans-unit>
+<trans-unit id="sc4afcdd5613ff251">
+  <source>Bewegungsfigur</source>
+  <target>Figura di moto</target>
+</trans-unit>
+<trans-unit id="sdd396801c1c638de">
+  <source>Anhalten</source>
+  <target>Pausa</target>
+</trans-unit>
+<trans-unit id="sc1f0eaf2390bc10b">
+  <source>Weiter</source>
+  <target>Continua</target>
+</trans-unit>
+<trans-unit id="sae3b2a3b404f8474">
+  <source>Knoten <x id="0" equiv-text="${figur.drehknoten.join(', ')}"/> kann sich frei drehen, weil dort kein Stab biegesteif angeschlossen ist. Die Stäbe bewegen sich dabei nicht. Lass an einem der Stäbe das Momentengelenk weg.</source>
+  <target>Il nodo <x id="0" equiv-text="${figur.drehknoten.join(', ')}"/> può ruotare liberamente perché nessuna asta vi è collegata rigidamente. Le aste non si muovono. Togli la cerniera a una delle aste.</target>
+</trans-unit>
+<trans-unit id="s4be3ae478ddb7797">
+  <source>Das System kann sich so bewegen, ohne dass sich ein Stab verformt. Die Bewegung gilt für kleine Wege, stark vergrößert wirken gedrehte Stäbe länger. Abhilfe: Lager ergänzen oder Gelenke entfernen.</source>
+  <target>Il sistema può muoversi così senza che alcuna asta si deformi. Il moto vale per piccoli spostamenti; molto ingrandite, le aste ruotate sembrano più lunghe. Rimedio: aggiungere vincoli o togliere cerniere.</target>
+</trans-unit>
+<trans-unit id="s471b3b635f8cda74">
+  <source>Verschiebungen u, w der Knoten in x und z (größte Verschiebung im System = 1) und Verdrehung φ</source>
+  <target>spostamenti u, w dei nodi in x e z (massimo spostamento del sistema = 1) e rotazione φ</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

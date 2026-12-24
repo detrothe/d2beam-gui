@@ -82,6 +82,9 @@ interface TTeilPlan {
 let anzahl_fehler_cad = 0;
 export function get_anzahl_fehler_cad() { return anzahl_fehler_cad; }
 
+// weniger als drei Festhaltungen: calculate() (rechnen.ts) zeigt die Starrkörperbewegungen, statt zu rechnen
+export let lagerung_zu_wenig = false;
+
 const kennlinien_hinweis = new Set<string>()
 
 /** Herkunft der FE-Knoten (Index = FE-Knotennummer): CAD-Knoten bzw. Zwischenknoten eines Stabes an der Stelle x
@@ -89,7 +92,7 @@ const kennlinien_hinweis = new Set<string>()
 type TKnotenOrt = { cad: number } | { stab: TCAD_Stab, x: number }
 export let fe_knoten_ort: TKnotenOrt[] = []
 
-export function cad_rechnen() {
+export function cad_rechnen(nur_pruefen = false) {
     kennlinien_hinweis.clear()
 
     console.log("in cad_rechnen")
@@ -102,6 +105,7 @@ export function cad_rechnen() {
     let anzahl_festhaltungen = 0
     fatal_error = false;
     anzahl_fehler_cad = 0;
+    lagerung_zu_wenig = false;
 
     // Schichtenstab (doku/entwurf/schichtenstab_entwurf.md): linear nach Th. I. O., Th. II. O. Art A und Dynamik,
     // nichtlineares Material nach Th. I. O.; ohne Bettung, Vorspannung, Spannschloss, Bauphasen und Kriechen; Querschnitt und Bewehrungszuordnungen prüfen
@@ -718,8 +722,11 @@ export function cad_rechnen() {
 
 
         if (nelem_Winkler === 0 && anzahl_festhaltungen < 3) {
-            fatal_error = true; anzahl_fehler_cad++;
-            alertdialog("ok", msg('Es gibt keine ausreichende Lagerung'));
+            lagerung_zu_wenig = true
+            if (nur_pruefen) {
+                fatal_error = true; anzahl_fehler_cad++;
+                alertdialog("ok", msg('Es gibt keine ausreichende Lagerung'));
+            }
         }
     }
 

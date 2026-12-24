@@ -7812,6 +7812,42 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Hinweis: die Vektoriteration hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL</source>
   <target>Nota: la iteración vectorial no ha encontrado los valores propios correctos (comprobación de Sturm); calculado con el método GSL</target>
 </trans-unit>
+<trans-unit id="sa266d17b8c9399fb">
+  <source>Rechenzeit des Eigenwertlösers</source>
+  <target>Tiempo de cálculo del solucionador de valores propios</target>
+</trans-unit>
+<trans-unit id="s1b2cb14f43075ce4">
+  <source>Das System ist kinematisch: <x id="0" equiv-text="${kin.figuren.length}"/>-fach verschieblich</source>
+  <target>El sistema es un mecanismo: <x id="0" equiv-text="${kin.figuren.length}"/> grado(s) de libertad de movimiento de sólido rígido</target>
+</trans-unit>
+<trans-unit id="s17c6d3aed3916c9a">
+  <source>Ausschlag</source>
+  <target>Amplitud</target>
+</trans-unit>
+<trans-unit id="sc4afcdd5613ff251">
+  <source>Bewegungsfigur</source>
+  <target>Figura de movimiento</target>
+</trans-unit>
+<trans-unit id="sdd396801c1c638de">
+  <source>Anhalten</source>
+  <target>Pausar</target>
+</trans-unit>
+<trans-unit id="sc1f0eaf2390bc10b">
+  <source>Weiter</source>
+  <target>Continuar</target>
+</trans-unit>
+<trans-unit id="sae3b2a3b404f8474">
+  <source>Knoten <x id="0" equiv-text="${figur.drehknoten.join(', ')}"/> kann sich frei drehen, weil dort kein Stab biegesteif angeschlossen ist. Die Stäbe bewegen sich dabei nicht. Lass an einem der Stäbe das Momentengelenk weg.</source>
+  <target>El nudo <x id="0" equiv-text="${figur.drehknoten.join(', ')}"/> puede girar libremente porque ninguna barra está unida allí de forma rígida. Las barras no se mueven. Quita la articulación de momento en una de las barras.</target>
+</trans-unit>
+<trans-unit id="s4be3ae478ddb7797">
+  <source>Das System kann sich so bewegen, ohne dass sich ein Stab verformt. Die Bewegung gilt für kleine Wege, stark vergrößert wirken gedrehte Stäbe länger. Abhilfe: Lager ergänzen oder Gelenke entfernen.</source>
+  <target>El sistema puede moverse así sin que se deforme ninguna barra. El movimiento es válido para desplazamientos pequeños; muy ampliadas, las barras giradas parecen más largas. Solución: añadir apoyos o quitar articulaciones.</target>
+</trans-unit>
+<trans-unit id="s471b3b635f8cda74">
+  <source>Verschiebungen u, w der Knoten in x und z (größte Verschiebung im System = 1) und Verdrehung φ</source>
+  <target>desplazamientos u, w de los nudos en x y z (mayor desplazamiento del sistema = 1) y giro φ</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

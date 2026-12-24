@@ -106,6 +106,10 @@ gebraucht wird.
 | `lm` | Zuordnungsvektor (Inzidenzvektor) eines Stabes | 6.1 |
 | $\mathbf{A}_e$ | Boolesche Zuordnungsmatrix, ausgeschrieben statt `lm` | 6.2 |
 | $\mathbf{P}$, $\mathbf{A}_j$ | Knotenlasten, Lagerkräfte | 6.3 |
+| $\mathbf{x}$ | Starrkörperbewegung (Bewegungsfigur), $\mathbf{K}_g\,\mathbf{x} = \mathbf{0}$ | 6.5 |
+| $n_k$ | Grad der Verschieblichkeit | 6.5 |
+| $n_s$ | Zahl der unabhängigen Eigenspannungszustände | 6.5 |
+| $r$, $z$, $s$ | Anzahl der Lagerkräfte, der Zwischenreaktionen und der Scheiben (Abzählen) | 6.5 |
 | $\mathbf{k}^*$, $\mathbf{p}^*$ | kondensierte Steifigkeitsmatrix und Lasten (nur zum Vergleich) | 5.7 |
 
 ## Elementlasten {-}
@@ -1055,7 +1059,7 @@ $\Delta_G$ mit der Knotendrehung $\Phi_K$ (in d2beam derzeit nicht vorgesehen).
 **Was kostet das?** Das Gesamtgleichungssystem wird um einen Freiheitsgrad je Gelenk größer, und die
 Bandbreite wächst (Abschnitt 6.1). Für die Systemgrößen, für die d2beam gedacht ist, spielt beides keine
 Rolle. Sind an einem Knoten alle Stäbe gelenkig angeschlossen und ist seine Drehung nicht gehalten, wird die
-Steifigkeitsmatrix singulär. Das ist bei der Kondensation genauso und kein Nachteil der zusätzlichen
+Steifigkeitsmatrix singulär (Abschnitt 6.5). Das ist bei der Kondensation genauso und kein Nachteil der zusätzlichen
 Freiheitsgrade.
 
 Die einzelnen Bausteine dieses Kapitels sind bekannt: die Drehung, die kinematische Transformation der starren
@@ -1194,6 +1198,182 @@ Gesamtsteifigkeitsbeziehung $\mathbf{K}_g\,\boldsymbol{\Delta}_g = \mathbf{R}_g$
 Damit nicht für alle Lastfälle und Kombinationen alle Matrizen gespeichert werden müssen, wird nur der
 **letzte Rechengang** angezeigt. Zum Nachvollziehen von Hand rechnet man deshalb am besten nur einen Lastfall
 oder eine Kombination. Dort sieht man auch die Gelenkfreiheitsgrade am Ende der Gesamtsteifigkeitsmatrix.
+
+## Kinematische Systeme und Starrkörperbewegungen
+
+Ein System ist **kinematisch** (verschieblich), wenn es sich bewegen kann, ohne dass sich ein Stab verformt. Es
+ist dann kein Tragwerk, sondern ein Mechanismus. Meist fehlt ein Lager, oder es sind zu viele Gelenke eingebaut.
+d2beam meldet das nicht nur, sondern zeigt dir die möglichen Bewegungen als Animation.
+
+![Bild 6.2: Kinematische Systeme und ihre Starrkörperbewegungen (grau: Ausgangslage, blau: Bewegungsfigur, rot in c: Lagerkräfte)](bilder/starrkoerper){width=100%}
+
+### Was heißt das für die Steifigkeitsmatrix?
+
+Eine Bewegung $\mathbf{x}$ (ein Vektor mit allen Knoten- und Gelenkfreiheitsgraden), bei der sich kein Stab
+verformt, weckt keine Stabendkräfte. Man braucht also auch keine äußeren Kräfte, um sie zu erzeugen:
+
+$$
+\mathbf{K}_g\,\mathbf{x} = \mathbf{0} \qquad \text{mit } \mathbf{x} \ne \mathbf{0} .
+$$
+
+Umgekehrt ist $\tfrac{1}{2}\,\mathbf{x}^T\,\mathbf{K}_g\,\mathbf{x}$ die Formänderungsenergie. Sie ist die
+Summe der Energien aller Stäbe und Federn, und keine davon kann negativ sein. Aus
+$\mathbf{K}_g\,\mathbf{x} = \mathbf{0}$ folgt deshalb, dass wirklich **jeder** Stab unverformt bleibt. Die
+Starrkörperbewegungen sind also genau die Lösungen von $\mathbf{K}_g\,\mathbf{x} = \mathbf{0}$.
+
+Gibt es eine solche Lösung, ist $\mathbf{K}_g$ **singulär**: Die Determinante ist null, und das
+Gleichungssystem $\mathbf{K}_g\,\boldsymbol{\Delta}_g = \mathbf{R}_g$ hat keine eindeutige Lösung. Die Anzahl der
+voneinander unabhängigen Lösungen ist der **Grad der Verschieblichkeit** $n_k$. Bei $n_k = 2$ gibt es zwei
+Bewegungsfiguren, und jede Überlagerung der beiden ist ebenfalls eine mögliche Bewegung.
+
+**Und die Lasten?** Ein kinematisches System kann nur Lasten tragen, die bei keiner der Bewegungen Arbeit
+leisten, für die also $\mathbf{x}^T\,\mathbf{R}_g = 0$ gilt. Der Gelenkrahmen in Bild 6.2 a trägt zum Beispiel
+lotrechte Lasten, solange seine Stiele genau lotrecht stehen. Die kleinste waagerechte Last wirft ihn um. Auch wenn
+sich also ein Gleichgewicht finden lässt, ist das System nicht brauchbar.
+
+### Abzählen genügt nicht
+
+Von Hand prüft man oft mit dem Abzählkriterium. Zerlegt man das System an den Gelenken in $s$ starre Scheiben
+mit $r$ Lagerkräften und $z$ Zwischenreaktionen (ein Momentengelenk zwischen zwei Scheiben überträgt zwei Kräfte,
+also $z = 2$), so stehen $r + z$ unbekannte Kräfte $3\cdot s$ Gleichgewichtsbedingungen gegenüber. Es gilt
+
+$$
+r + z - 3\cdot s = n_s - n_k .
+$$
+
+$n_s$ ist die Zahl der unabhängigen Eigenspannungszustände, also der Kräftezustände, die ohne äußere Last im
+Gleichgewicht sind. Bei einem unverschieblichen System ($n_k = 0$) ist $n_s$ der Grad der statischen
+Unbestimmtheit. Das Abzählen liefert aber nur die **Differenz** $n_s - n_k$:
+
+- Ist sie **negativ**, ist das System sicher kinematisch.
+- Ist sie **null oder positiv**, kann es trotzdem kinematisch sein.
+
+Für die drei Systeme aus Bild 6.2 ergibt sich:
+
+| System | $r$ | $z$ | $s$ | $r + z - 3\cdot s$ | $n_s$ | $n_k$ |
+|:----------------------------|:---:|:---:|:---:|:--------------:|:---:|:---:|
+| a) Gelenkrahmen | 4 | 4 | 3 | $-1$ | 0 | 1 |
+| b) Stab auf einem Rollenlager | 1 | 0 | 1 | $-2$ | 0 | 2 |
+| c) Festlager und waagerecht haltendes Lager | 3 | 0 | 1 | $0$ | 1 | 1 |
+
+Das System c hat drei Lagerkräfte wie ein statisch bestimmter Träger. Ihre Wirkungslinien schneiden sich aber
+alle im linken Lager. Um diesen Punkt kann sich der Stab drehen, denn keine der drei Kräfte hat dort einen
+Hebelarm. Dafür gibt es einen Eigenspannungszustand: Die beiden waagerechten Lagerkräfte können den Stab
+gegeneinander drücken. Die Steifigkeitsmatrix erkennt solche Ausnahmefälle, das Abzählen nicht.
+
+### Beispiel von Hand
+
+Ein waagerechter Stab der Länge $L$ hat links ein Festlager und rechts kein Lager. Wir nehmen den schubstarren
+Stab und lassen die Längsverschiebung weg, sie ist gehalten durch das Festlager und die Dehnsteifigkeit. Es
+bleiben die Freiheitsgrade $\Phi_a$, $W_e$ und $\Phi_e$:
+
+$$
+\mathbf{K}_g = \frac{EI_y}{L^3}
+\begin{bmatrix}
+4\cdot L^2 & 6\cdot L & 2\cdot L^2 \\
+6\cdot L & 12 & 6\cdot L \\
+2\cdot L^2 & 6\cdot L & 4\cdot L^2
+\end{bmatrix} .
+$$
+
+Eliminiert man $\Phi_a$ mit der ersten Zeile, bleibt für $W_e$ und $\Phi_e$
+
+$$
+\frac{EI_y}{L^3}
+\begin{bmatrix}
+3 & 3\cdot L \\
+3\cdot L & 3\cdot L^2
+\end{bmatrix} .
+$$
+
+Eliminiert man jetzt $W_e$, wird das letzte Diagonalglied $3\cdot L^2 - (3\cdot L)^2/3 = 0$. Eine Gleichung lautet
+also $0\cdot\Phi_e = 0$: $\Phi_e$ ist frei wählbar, das System ist 1-fach verschieblich. Mit $\Phi_e = 1$ folgt
+rückwärts eingesetzt $W_e = -L$ und $\Phi_a = 1$, zusammen
+
+$$
+\mathbf{x} = \begin{bmatrix} \Phi_a \\ W_e \\ \Phi_e \end{bmatrix}
+= \begin{bmatrix} 1 \\ -L \\ 1 \end{bmatrix} .
+$$
+
+Das ist die Drehung des ganzen Stabes um das linke Lager. $\Phi$ ist entgegen dem Uhrzeigersinn positiv, deshalb
+geht das rechte Ende nach oben, und $W_e$ ist negativ.
+
+### So findet d2beam die Bewegungsfiguren
+
+d2beam geht genauso vor wie im Beispiel, nur mit zwei Zusätzen (im Programm in `kinematik.ts`):
+
+1. **Skalieren.** Verschiebungen und Verdrehungen haben verschiedene Einheiten. Jeder Eintrag $K_{ij}$ wird
+   deshalb durch $\sqrt{K_{ii}\cdot K_{jj}}$ geteilt, dann stehen auf der Diagonalen lauter Einsen.
+2. **Cholesky-Zerlegung mit Pivotsuche.** Eliminiert wird immer der Freiheitsgrad mit dem größten verbliebenen
+   Diagonalglied. Sind alle verbliebenen Diagonalglieder null, endet die Zerlegung. Die Zahl der übrigen
+   Freiheitsgrade ist $n_k$.
+
+Mit den eliminierten Freiheitsgraden $\mathbf{x}_1$ und den übrigen $\mathbf{x}_2$ lautet das Gleichungssystem
+
+$$
+\begin{bmatrix}
+\mathbf{K}_{11} & \mathbf{K}_{12} \\
+\mathbf{K}_{21} & \mathbf{K}_{22}
+\end{bmatrix}
+\begin{bmatrix} \mathbf{x}_1 \\ \mathbf{x}_2 \end{bmatrix} = \mathbf{0}
+\qquad\Rightarrow\qquad
+\mathbf{x}_1 = -\mathbf{K}_{11}^{-1}\,\mathbf{K}_{12}\,\mathbf{x}_2 .
+$$
+
+Für jede Bewegungsfigur bekommt einer der übrigen Freiheitsgrade den Wert 1, die anderen in $\mathbf{x}_2$ den Wert 0.
+Zum Schluss wird jede Figur so skaliert, dass die größte Verschiebung im System 1 ist. Die Größe einer
+Starrkörperbewegung ist ja unbestimmt, nur ihre Form liegt fest.
+
+**Was heißt „null“?** Der Computer rechnet mit etwa 16 Stellen. Wo von Hand genau null herauskommt, bleibt oft
+ein Rest in der Größe von $10^{-16}$ stehen. d2beam wertet deshalb skalierte Diagonalglieder unter $10^{-12}$
+als null. Diese Grenze gilt nur für die Suche nach den Bewegungsfiguren. Der Gleichungslöser selbst prüft
+streng, ob ein Diagonalglied wirklich null (beim Cholesky-Verfahren: nicht positiv) ist. Bleibt dort durch
+Rundung ein winziger positiver Rest stehen, rechnet er weiter und liefert riesige oder zufällige Verformungen.
+Darum sucht d2beam auch nach einer scheinbar gelungenen linearen Rechnung nach Bewegungsfiguren.
+
+### Grenzen der Darstellung
+
+Die Theorie I. Ordnung gilt für kleine Wege: Jeder Punkt bewegt sich auf einer Geraden statt auf einem
+Kreisbogen. Dreht sich ein Stab der Länge $L$ um den kleinen Winkel $\varphi$, erscheint er deshalb um etwa
+$L\cdot\varphi^2/2$ zu lang. In der stark vergrößerten Animation sieht man das, bei wirklich kleinen Wegen ist es
+belanglos.
+
+Für das System c in Bild 6.2 hat das eine weitere Folge. Bei einer endlichen Drehung müsste sich das rechte
+Stabende etwas nach links bewegen, das Lager hält es aber fest. Der Stab wird also gedehnt, sobald die Bewegung
+größer wird. Solche Systeme nennt man **unendlich klein verschieblich** (wackelig). Auch sie sind unbrauchbar:
+Schon kleine Lasten erzeugen große Verformungen und sehr große Kräfte.
+
+### Frei drehbare Knoten
+
+Sind an einem Knoten alle Stäbe gelenkig angeschlossen und ist seine Verdrehung nicht gehalten, hat der
+Freiheitsgrad $\Phi$ dieses Knotens keine Steifigkeit. Auch dann ist $\mathbf{K}_g$ singulär, obwohl sich kein
+Stab bewegt: Nur der Knoten selbst kann sich drehen. Abhilfe: Lass an einem der Stäbe das Momentengelenk weg. Am
+Tragverhalten ändert das nichts, denn an diesem Stabende ist das Moment weiterhin null, solange am Knoten kein
+äußeres Moment angreift. Bei Fachwerkstäben passiert das nicht, dort hält d2beam die Verdrehung der Knoten von selbst fest.
+
+### In der App
+
+Ist das System kinematisch, öffnet sich nach „Rechnen“ ein Dialog mit dem Grad der Verschieblichkeit und der
+animierten Bewegungsfigur. Bei mehreren Figuren wählst du sie in der Liste aus. Du kannst die Bewegung anhalten und
+den Ausschlag ändern. Im Protokoll stehen für jede Figur die Verschiebungen $u$, $w$ und die Verdrehung $\varphi$
+der Knoten. Der Dialog erscheint,
+
+- wenn es weniger als drei Festhaltungen gibt (dann wird gar nicht erst gerechnet),
+- wenn der Gleichungslöser nach Theorie I. oder II. Ordnung eine singuläre Matrix meldet und das System auch
+  ohne Lasten kinematisch ist,
+- nach einer linearen Rechnung (Statik oder Dynamik) mit bis zu 1000 Freiheitsgraden, wenn der Gleichungslöser
+  wegen der Rundung nichts gemerkt hat.
+
+Zwei Fälle sind davon zu unterscheiden:
+
+- **Knicken.** Nach Theorie II. Ordnung kann die Matrix auch durch zu große Druckkräfte singulär werden
+  (Kapitel 12). Dann ist das System selbst nicht kinematisch, und es erscheint nur die Meldung.
+- **Stabilisierung durch Zug.** Zugkräfte machen manche kinematischen Systeme nach Theorie II. Ordnung
+  tragfähig. Gelingt die Rechnung, erscheint der Dialog nicht. Oft scheitert sie aber schon im ersten
+  Iterationsschritt, weil die Zugkräfte dort noch nicht bekannt sind.
+
+Bei „Materialeigenschaften nichtlinear“ und bei Bauzuständen gibt es die Animation nicht. Fällt dort das
+System durch ausfallende Stäbe oder Fließgelenke aus, hängt der Mechanismus vom Zustand ab (Kapitel 14 und 15).
 
 # Elementlasten
 

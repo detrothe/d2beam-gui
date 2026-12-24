@@ -2933,4 +2933,41 @@ paar85("t85h_sturm_fast_gleich", fast_gleich85("t85h", 2, 0.001))
 m = kragarme85("t85i", 2, 4); m.d["niter_neigv"] = "2"; m.d["eig_solver"] = "1"; m.save("t85i_sturm_zwei_iterationen.d2beam")
 m = knicken85("t85i2", 2, 2, 6); m.d["niter_neigv"] = "2"; m.d["eig_solver"] = "1"; m.save("t85i2_sturm_knicken_zwei_iterationen.d2beam")
 
+# T86: Aufwärmen der Eigenwertlöser nach dem Laden (V3.14.16): 60 Läufe je Löser, Eigenwerte der Federkette, danach ein Kragarm mit ARPACK
+m = kragarme85("t86", 1, 3); m.d["eig_solver"] = "2"; m.d["apptest"] = {"aufwaermen": True}; m.save("t86_aufwaermen.d2beam")
+
+# T87: kinematische Systeme, Starrkörperbewegungen im Dialog (V3.14.18). a: Rahmen mit vier Gelenken (a2: Th. II. O., a3: Dynamik,
+#      a4: starre Stabenden), b: Fachwerkfeld ohne Diagonale, c: Stab auf einem Rollenlager (2-fach), c2: ohne Lager in x und z, nur
+#      an der Verdrehung gehalten (2-fach), d: frei drehbarer Knoten, e: Rollenlager um 90° gedreht, f: Querkraftgelenk, f2: Normalkraftgelenk,
+#      g: schräger Kragarm mit 100 Elementen (nicht kinematisch), h: Rahmen mit 2 Gelenken (nicht kinematisch), i: Rahmen ohne Horizontallast
+_MG = (0, 0, 1, 0, 0, 1)
+def rahmen87(name, riegel=_MG, H=10.0, th2=False, starr=0.0):
+    m = M(name, nlf=1, th2=th2, kombis=[["K1", "1"]] if th2 else None)
+    a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(6, -4); d = m.knoten(6, 0)
+    m.stab(a, b, aL=starr, aR=starr); m.stab(b, c, aL=starr, aR=starr, gelenk=riegel, nTeil=2); m.stab(d, c, aL=starr, aR=starr)
+    m.lager(a, (1, 1, 0)); m.lager(d, (1, 1, 0)); m.knotenlast(b, 1, H, 20.0); m.knotenlast(c, 1, 0.0, 20.0)
+    return m
+rahmen87("t87a").save("t87a_kinematik_rahmen.d2beam")
+rahmen87("t87a2", th2=True).save("t87a2_kinematik_th2.d2beam")
+m = rahmen87("t87a3"); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]; m.save("t87a3_kinematik_dynamik.d2beam")
+rahmen87("t87a4", starr=0.5).save("t87a4_kinematik_starre_enden.d2beam")
+m = M("t87b"); _k = [m.knoten(0, 0), m.knoten(3, 0), m.knoten(3, -3), m.knoten(0, -3)]
+for _i, _j in ((0, 1), (1, 2), (2, 3), (3, 0)): m.stab(_k[_i], _k[_j])["stabTyp"] = 1
+m.lager(_k[0], (1, 1, 0)); m.lager(_k[1], (0, 1, 0)); m.knotenlast(_k[2], 1, 5.0, 10.0); m.save("t87b_kinematik_fachwerk.d2beam")
+def stab87(name, lager_a, lager_b=None, gelenk=(0,) * 6, phi_b=0.0):
+    m = M(name); a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b, gelenk=gelenk, nTeil=2); m.lager(a, lager_a)
+    if lager_b:
+        m.lager(b, lager_b); m.d["elements"][-1]["node"]["phi"] = phi_b
+    m.knotenlast(b, 1, 1.0, 10.0); return m
+stab87("t87c", (0, 1, 0)).save("t87c_kinematik_rolle.d2beam")
+stab87("t87c2", (0, 0, 1)).save("t87c2_kinematik_drehfest.d2beam")
+m = M("t87d"); _k = [m.knoten(4 * i, 0) for i in range(3)]; m.stab(_k[0], _k[1], gelenk=(0, 0, 0, 0, 0, 1)); m.stab(_k[1], _k[2], gelenk=(0, 0, 1, 0, 0, 0))
+m.lager(_k[0], (1, 1, 1)); m.lager(_k[1], (0, 1, 0)); m.lager(_k[2], (0, 1, 1)); m.knotenlast(_k[1], 1, 1.0, 10.0); m.save("t87d_kinematik_drehknoten.d2beam")
+stab87("t87e", (1, 1, 0), (0, 1, 0), phi_b=90.0).save("t87e_kinematik_lager_gedreht.d2beam")
+stab87("t87f", (1, 1, 1), gelenk=(0, 1, 0, 0, 0, 0)).save("t87f_kinematik_querkraftgelenk.d2beam")
+stab87("t87f2", (1, 1, 1), gelenk=(1, 0, 0, 0, 0, 0)).save("t87f2_kinematik_normalkraftgelenk.d2beam")
+m = M("t87g"); a = m.knoten(0, 0); b = m.knoten(6, -8); m.stab(a, b, nTeil=100); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 1.0); m.save("t87g_schraeger_kragarm.d2beam")
+rahmen87("t87h", riegel=(0,) * 6).save("t87h_zweigelenkrahmen.d2beam")
+rahmen87("t87i", H=0.0).save("t87i_kinematik_ohne_h.d2beam")
+
 print("Modelle geschrieben")
