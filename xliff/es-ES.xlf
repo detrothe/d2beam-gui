@@ -7804,6 +7804,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Hinweis: alle Eigenwerte des Systems verlangt, das kann ARPACK nicht; gerechnet mit dem Löser GSL</source>
   <target>Nota: se han pedido todos los valores propios del sistema, ARPACK no puede hacerlo; calculado con el método GSL</target>
 </trans-unit>
+<trans-unit id="sc0f5ab4d4db9699a">
+  <source>Hinweis: ARPACK hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL</source>
+  <target>Nota: ARPACK no ha encontrado los valores propios correctos (comprobación de Sturm); calculado con el método GSL</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

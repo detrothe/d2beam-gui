@@ -2884,4 +2884,43 @@ m = sdof("t83c", last=False); zi(m, **_SPITZE, **_U0, xi=0.0, dt=0.01, dauer=1.0
                                  boden_f={"form": "sinus", "amplitude": 1.0, "td": 0.5, "perioden": 1, "tabelle": ""})
 m.d["apptest"] = {"achsen": [0.0]}; m.save("t83c_achsen_ohne_stoss.d2beam")
 
+# T85: Sturm-Kontrolle der Eigenwerte von ARPACK (V3.14.14), je Modell mit ARPACK und als Vergleich mit GSL
+#      a: drei gleiche, nicht verbundene Kragarme = dreifache Eigenfrequenzen, 3 verlangt; a2: vier Kragarme, 8 verlangt
+def paar85(name, m):
+    m.d["eig_solver"] = "0"; m.save(name + "_gsl.d2beam")
+    m.d["eig_solver"] = "2"; m.save(name + "_arpack.d2beam")
+def kragarme85(name, anzahl, neigv):
+    m = M(name, nlf=1); m.d["version"] = 13; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = neigv; m.d["drehmasse"] = "false"
+    m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]
+    for i in range(anzahl):
+        a = m.knoten(0, 3 * i); b = m.knoten(4, 3 * i); m.stab(a, b, nTeil=6); m.lager(a, (1, 1, 1))
+    return m
+paar85("t85a_sturm_drei_kragarme", kragarme85("t85a", 3, 3))
+paar85("t85a2_sturm_vier_kragarme", kragarme85("t85a2", 4, 8))
+#      b: Kragarm mit 8 Knotenmassen ohne Drehmasse (16 Freiheitsgrade mit Masse), 10 verlangt: ARPACK lieferte nur 0 Hz
+m = M("t85b", nlf=1); m.d["version"] = 13; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 10
+_k = [m.knoten(0.5 * i, 0) for i in range(9)]
+for i in range(8): m.stab(_k[i], _k[i + 1]); knotenmasse(m, _k[i + 1], 1.0, 0.0)
+m.lager(_k[0], (1, 1, 1)); paar85("t85b_sturm_punktmassen", m)
+#      Knicklast (Kragstützen 4 m): c: Druck- und Zugstütze nebeneinander, kein Hinweis; d: durch einen Riegel zum Rahmen verbunden,
+#      Schiefstellung aus der Eigenform, kein Hinweis; e: nur Zug, α_cr = ∞ (vorher 0,00); f: drei gleiche Stützen, 3 verlangt;
+#      g: eine Stütze mit 2 Elementen, 3 verlangt
+def stuetzen85(name, neigv, F1, F2, riegel=False):
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["version"] = 13; m.d["neigv"] = neigv
+    a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(3, 0); d = m.knoten(3, -4)
+    m.stab(a, b, nTeil=6); m.stab(c, d, nTeil=6); m.lager(a, (1, 1, 1)); m.lager(c, (1, 1, 1))
+    if riegel: m.stab(b, d, nTeil=2)
+    m.knotenlast(b, 1, 0.0, F1); m.knotenlast(d, 1, 0.0, F2)
+    return m
+paar85("t85c_sturm_knicken", stuetzen85("t85c", 3, 100.0, -500.0))
+m = stuetzen85("t85d", 2, 300.0, -400.0, riegel=True); m.d["maxU_node_ID"] = "2"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "20"; m.knotenlast(1, 1, 5.0, 0.0); paar85("t85d_sturm_rahmen", m)
+paar85("t85e_sturm_nur_zug", stuetzen85("t85e", 1, -100.0, -500.0))
+def knicken85(name, anzahl, neigv, nTeil):
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["version"] = 13; m.d["neigv"] = neigv
+    for i in range(anzahl):
+        a = m.knoten(3 * i, 0); b = m.knoten(3 * i, -4); m.stab(a, b, nTeil=nTeil); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 100.0)
+    return m
+paar85("t85f_sturm_drei_stuetzen", knicken85("t85f", 3, 3, 6))
+paar85("t85g_sturm_zwei_elemente", knicken85("t85g", 1, 3, 2))
+
 print("Modelle geschrieben")

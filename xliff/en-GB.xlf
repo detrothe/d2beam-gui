@@ -7803,6 +7803,10 @@ The file is saved in the default download folder</target>
   <source>Hinweis: alle Eigenwerte des Systems verlangt, das kann ARPACK nicht; gerechnet mit dem Löser GSL</source>
   <target>Note: all eigenvalues of the system requested, ARPACK cannot do this; calculated with the GSL solver</target>
 </trans-unit>
+<trans-unit id="sc0f5ab4d4db9699a">
+  <source>Hinweis: ARPACK hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL</source>
+  <target>Note: ARPACK did not find the correct eigenvalues (Sturm check); calculated with the GSL solver</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

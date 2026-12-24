@@ -7803,6 +7803,10 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Hinweis: alle Eigenwerte des Systems verlangt, das kann ARPACK nicht; gerechnet mit dem Löser GSL</source>
   <target>Nota: richiesti tutti gli autovalori del sistema, ARPACK non può farlo; calcolato con il solutore GSL</target>
 </trans-unit>
+<trans-unit id="sc0f5ab4d4db9699a">
+  <source>Hinweis: ARPACK hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL</source>
+  <target>Nota: ARPACK non ha trovato gli autovalori corretti (controllo di Sturm); calcolato con il solutore GSL</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

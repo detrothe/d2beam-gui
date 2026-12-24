@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 23.12.2026"
+date: "Stand 24.12.2026"
 lang: de
 ---
 
@@ -2293,6 +2293,14 @@ d2beam berechnet die gewünschte Anzahl der kleinsten Eigenwerte
 
 Für die Lösung stehen drei Verfahren zur Wahl: die QR-Methode der GNU Scientific Library, die simultane
 Vektoriteration und die Lanczos-Iteration von ARPACK (Vorgabe).
+
+ARPACK übersieht manchmal einen von mehreren gleichen Eigenwerten, zum Beispiel bei drei gleichen Stützen, die nicht
+miteinander verbunden sind. Deshalb prüft d2beam das Ergebnis mit der **Sturm-Kontrolle**: $\mathbf{K}$ ist positiv
+definit, dann hat die Matrix $\mathbf{K} - \sigma\,\mathbf{K}_G$ für $\sigma > 0$ genau so viele negative Pivots, wie es Eigenwerte
+zwischen $0$ und $\sigma$ gibt. d2beam zählt sie knapp unter und knapp über dem größten gefundenen Eigenwert. Stimmt die
+Zahl nicht oder passt ein Eigenvektor nicht zu seinem Eigenwert, rechnet d2beam mit der GSL neu und schreibt einen Hinweis ins
+Protokoll. Bei den Eigenfrequenzen läuft dieselbe Kontrolle mit $\mathbf{M}$ statt $\mathbf{K}_G$ und $\sigma = \omega^2$. Hat kein Stab eine Druckkraft, gibt es
+kein Knicken, und d2beam gibt $\alpha_{cr} = \infty$ aus.
 
 Freiheitsgrade mit einer vorgegebenen Knotenverformung (Abschnitt 7.8) aus einem Lastfall der Kombination sind
 im Eigenwertproblem genauso festgehalten wie in der statischen Rechnung. Das ist vor allem bei einer Vorgabe an

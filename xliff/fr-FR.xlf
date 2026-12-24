@@ -7803,6 +7803,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Hinweis: alle Eigenwerte des Systems verlangt, das kann ARPACK nicht; gerechnet mit dem Löser GSL</source>
   <target>Remarque : toutes les valeurs propres du système sont demandées, ARPACK ne le permet pas ; calcul avec le solveur GSL</target>
 </trans-unit>
+<trans-unit id="sc0f5ab4d4db9699a">
+  <source>Hinweis: ARPACK hat nicht die richtigen Eigenwerte gefunden (Sturm-Kontrolle); gerechnet mit dem Löser GSL</source>
+  <target>Remarque : ARPACK n’a pas trouvé les bonnes valeurs propres (contrôle de Sturm) ; calcul avec le solveur GSL</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
