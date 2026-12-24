@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 23. Dezember 2026, V3.14.1 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 24. Dezember 2026, V3.14.18 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,6 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
+- **Zuletzt fertig (24.12.2026):** V3.14.18 (Kinematik-Dialog, Aufwärmen der Eigenwertlöser, Löserzeit im Protokoll), Handbuch 6.5
+  und Tutorial „Kinematische Systeme“ (`doku/tutorial_kinematik`), alles auf `federgelenke` gepusht, `dist/` aktuell gebaut. Es ist
+  kein Auftrag angefangen oder halb fertig.
 - **Stand von main:** V3.9.16 (21.12.2026 per Fast-Forward von `federgelenke`, gepusht; vorher V3.7.23 vom 16.12.).
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
@@ -23,21 +26,22 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 23.12.2026, nicht bestätigt):** ganzes `dist/` von V3.14.1 (federgelenke, mit Zeitintegration linear und nichtlinear, zentralen Differenzen, Stoßkörper,
-  Spannglied ohne Verbund, Grenzen für σ_p, Tutorial Vorspannung mit Beispiel 4, Tutorial Stoß, neuem Handbuch, K − K_G in der Dynamik,
-  gestrafften Dialogen und der Code-Aufräumung V3.7.52–V3.9.15)
-  auf d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf
-  Wunsch Server-Abgleich (Dateien per curl holen, mit cmp vergleichen; .htaccess weicht immer ab). main ist auf
-  V3.9.16.
+- **Hochladen ausstehend (Stand 24.12.2026, nicht bestätigt):** ganzes `dist/` von V3.14.18 (federgelenke) auf
+  d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
+  vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
+- **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.14.1 fehlen dort).
-  2. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.14.18 fehlen dort).
+  2. Hinweis bei fast kinematischen Systemen (Verschiebungen unsinnig groß), mit Test, siehe Abschnitt 5 (von Claude
+     vorgeschlagen, noch nicht beauftragt).
+  3. Zeitintegration Stufe 5 (P-Δ mit N(t), starre Lager mit Ausfall, t70), siehe Abschnitt 3.
+  4. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
      Abschnitt 6.
-  3. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
+  5. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
-  4. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
-  5. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
-  6. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
+  6. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
+  7. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
+  8. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
      Abschnitt 8.
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
@@ -317,7 +321,10 @@ Offen und erledigt (chronologisch):
 
 ## 5. Bekannte Schwachstellen (notiert, nicht behoben)
 
-- zurzeit keine (beide alten Punkte am 21.12.2026 erledigt, siehe unten).
+- Fast kinematische Systeme rechnet d2beam ohne Warnung (Tutorial Kinematische Systeme, Beispiel 4 mit e = 1 cm: 10 kN Last, Stützenkraft
+  −3000 kN, 119 m Verschiebung, „Berechnung erfolgreich beendet“). Der Pivot-Vergleich in gauss.ts/cholesky.ts bleibt unverändert, ein
+  Hinweis müsste nach der Rechnung kommen.
+- Handbuch 5.7: der Satz, eine Drehfeder sei „in d2beam derzeit nicht vorgesehen“, ist veraltet.
 
 ## 6. Dokumentation und Übersetzung
 
@@ -325,6 +332,7 @@ Offen und erledigt (chronologisch):
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
 - V3.9.23: Kurzdoku englisch und französisch, Abschnitt Vorspannung auf dem deutschen Stand (ohne Verbund P3a–c, Grenzen
   für σ_p, vier Beispiele im Tutorial).
+- Kurzdoku englisch, französisch, italienisch, spanisch: Kinematik-Dialog und Link auf das Tutorial „Kinematische Systeme“ fehlen.
 - Kurzdoku italienisch und spanisch: Abschnitt Vorspannung fehlt ganz.
 - Kurzdoku deutsch ergänzen (geprüft 23.12.2026): Eigenform-Animation mit Tempo-Regler und Hüllkurve, eigener Abschnitt
   Schichtenstab (bisher nur bei der Vorspannung erwähnt), Extremwerte je Stab, Laststufen abspielen. Schubbettung und
