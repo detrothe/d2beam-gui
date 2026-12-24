@@ -14,7 +14,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.14.10, 24.12.2026): 2354/2354 Prüfungen bestanden, 420 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.14.13, 24.12.2026): 2450/2450 Prüfungen bestanden, 432 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -214,7 +214,13 @@ Entwurf: `schichtenstab_entwurf.md`.
   Wie im Stab gilt die gemittelte Normalkraft, nur Druck.
 - **Dynamik, System ohne Masse: fertig (V3.14.10, t81).** Meldung in Protokoll, Dialog, Ergebnis-Tab und PDF statt willkürlicher
   Eigenformen mit Frequenz ∞; modaler Zeitverlauf entfällt, Zeitintegration ohne modale Dämpfung (Stoß auf masselosen Träger) läuft
-  weiter. Offen: mehr Eigenformen verlangt als Freiheitsgrade mit Masse, ohne Meldung.
+  weiter.
+- **Animation des Stoßkörpers und Diagrammachsen: fertig (V3.14.12, t83).** Körper und Tragwerk im selben Maßstab; der größte Abstand bis
+  zum letzten Kontakt begrenzt ihn auf 0,3 slmax. Vorher fiel die Kugel im Maßstab 1, der Träger schwang rund hundertfach überhöht. Pfeile
+  an den Achsen, Wege nach unten (w, Weg des Körpers) nach unten positiv. Nicht geändert: Kurven der Laststeigerung und des Kriechens.
+- **Mehr Eigenformen verlangt als Freiheitsgrade mit Masse: fertig (V3.14.11, t82).** Hinweis, gerechnet werden nur die möglichen (Rang
+  der Massenmatrix). Vorher Frequenzen ∞, NaN in den Tabellen, der modale Zeitverlauf komplett NaN; Vektoriteration und ARPACK brachen ab.
+  ARPACK schafft nicht alle Eigenwerte eines Systems (lieferte 0 Hz ohne Fehlermeldung), dann rechnet GSL.
 - **Stabvorverformung an starren Enden: fertig (V3.14.8, t79).** Die Parabel läuft über den elastischen Teil hinaus bis zum Knoten
   weiter (beim Strang genau die Ordinate des Strangs), das starre Ende verbindet beide Punkte gerade; Moment N·a·φ0 am Knoten.
   Dazu die starren Enden in der Zeichnung der Stabvorverformung und in der Gesamtverformung (dort fehlte auch die Schiefstellung).

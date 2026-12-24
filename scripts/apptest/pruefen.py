@@ -4003,6 +4003,97 @@ PRUEFUNGEN.append(('t81e_keine_masse_stoss', 'kein Hinweis auf T₁/20', 0.0, 0.
 PRUEFUNGEN.append(('t81f_keine_masse_erdbeben', 'Statik trotzdem gerechnet: Lagerkraft [kN]', 10.0, 1e-3, lambda z: abs(knotenwerte(z, 1, '## Lagerreaktionen')[1])))
 
 
+# T82: mehr Eigenformen verlangt als Freiheitsgrade mit Masse (V3.14.11)
+def anzahl_eigenwerte(z):
+    _, rows = tabelle_mit_kopf(z, 'Eigenwerte')
+    return float(len(rows))
+
+
+_HINWEIS_ARPACK = 'Hinweis: alle Eigenwerte des Systems verlangt, das kann ARPACK nicht'
+_F82 = (math.sqrt(3.0 * _EI78 / 4.0 ** 3 / 10.0) / (2.0 * math.pi), math.sqrt(3.0e7 * 0.12 / 4.0 / 10.0) / (2.0 * math.pi))
+_KOPF82 = ('t82a_eigenformen_gsl', 't82a2_eigenformen_vektoriteration', 't82a3_eigenformen_arpack', 't82b_eigenformen_genau', 't82c_eigenformen_erdbeben', 't82d_eigenformen_zeitverlauf')
+for _m in _KOPF82:
+    _zu_viele = 0.0 if _m.startswith('t82b') else 1.0
+    _text82 = 'Hinweis: 5 Eigenwerte verlangt, das System hat aber nur 2 Freiheitsgrade mit Masse. Gerechnet und ausgegeben: 2.'
+    PRUEFUNGEN.append((_m, 'Hinweis im Protokoll', _zu_viele, 0.0, lambda z, t=_text82: _t81_zeile(t)(z)))
+    PRUEFUNGEN.append((_m, 'Hinweis unter den Eigenwerten', _zu_viele, 0.0, lambda z, t=_text82: _t81_zeile('## ' + t)(z)))
+    PRUEFUNGEN.append((_m, 'Anzahl der Eigenwerte', 2.0, 0.0, anzahl_eigenwerte))
+    PRUEFUNGEN.append((_m, 'Anzahl der Tabellen der Eigenformen', 2.0, 0.0, lambda z: float(sum(r.startswith('## Eigenform ') for r in z))))
+    PRUEFUNGEN.append((_m, 'keine Werte NaN', 0.0, 0.0, lambda z: float(any('NaN' in r for r in z))))
+    PRUEFUNGEN.append((_m, 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
+    for _nr in (1, 2):
+        PRUEFUNGEN.append((_m, f'Frequenz {_nr} [Hz]', _F82[_nr - 1], 0.006, lambda z, nr=_nr: frequenzen(z)[nr - 1]))
+PRUEFUNGEN.append(('t82a_eigenformen_gsl', 'PDF: Hinweis', 1.0, 0.0, lambda z: pdf_hat(z, r'^Hinweis: 5 Eigenwerte verlangt, das System hat aber nur 2 Freiheitsgrade')))
+PRUEFUNGEN.append(('t82a_eigenformen_gsl', 'PDF: Eigenform 2, aber keine 3', 1.0, 0.0, lambda z: pdf_hat(z, r'^Eigenform 2') - pdf_hat(z, r'^Eigenform 3')))
+PRUEFUNGEN.append(('t82d_eigenformen_zeitverlauf', 'Sprunglast: max w = 2 P L³/(3 EI) [mm]', 2000.0 * 10.0 * 4.0 ** 3 / (3.0 * _EI78), 0.001, lambda z: zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm')))
+for _m, _n, _hinweis, _arpack in (('t82e_eigenformen_gelenk', 12, 1.0, 0.0), ('t82e2_eigenformen_arpack_alle', 12, 0.0, 1.0), ('t82e3_eigenformen_arpack_elf', 11, 0.0, 0.0)):
+    PRUEFUNGEN.append((_m, 'Hinweis: 50 verlangt, 12 möglich', _hinweis, 0.0, _t81_zeile('Hinweis: 50 Eigenwerte verlangt, das System hat aber nur 12 Freiheitsgrade mit Masse')))
+    PRUEFUNGEN.append((_m, 'Hinweis: GSL statt ARPACK', _arpack, 0.0, _t81_zeile(_HINWEIS_ARPACK)))
+    PRUEFUNGEN.append((_m, 'Anzahl der Eigenwerte', float(_n), 0.0, anzahl_eigenwerte))
+    PRUEFUNGEN.append((_m, 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
+    PRUEFUNGEN.append((_m, 'Frequenz 11 [Hz]', 902.85, 0.02, lambda z: frequenzen(z)[10]))
+PRUEFUNGEN.append(('t82a3_eigenformen_arpack', 'Hinweis: GSL statt ARPACK', 1.0, 0.0, _t81_zeile(_HINWEIS_ARPACK)))
+
+
+# T83: Animation des Stoßkörpers und Achsen der Zeitverlaufsdiagramme
+def stoss_bild(z):
+    """Zeilen STB: t -> (Maßstab, x, z des Berührpunkts, x, z des Knotens), Lage wie gezeichnet in m"""
+    erg = {}
+    for r in z:
+        f = r.split('\t')
+        if f[0] == 'STB':
+            erg[round(float(f[1]), 6)] = tuple(float(v) for v in f[2:])
+    return erg
+
+
+def extrem_verschiebung(z, knoten, groesse):
+    """größter und kleinster Wert [m] aus der Tabelle der Extremwerte der Knotenverschiebungen"""
+    beginn = next(i for i, r in enumerate(z) if r.startswith('## Extremwerte der Knotenverschiebungen'))
+    for r in z[beginn:]:
+        f = r.split('\t')
+        if f[0] == str(knoten) and len(f) > 2 and f[1].startswith(groesse + ' '):
+            return zahl(f[2]) / 1000.0, zahl(f[4]) / 1000.0
+    raise ValueError('Extremwerte fehlen')
+
+
+def achsen(z, unten):
+    """Zeile ACHSEN zur Auswahl unten: Liste der Pfeilrichtungen und y der Marke je Zeitpunkt (SVG, nach unten größer)"""
+    for r in z:
+        f = r.split('\t')
+        if f[0] == 'ACHSEN' and f[1] == unten:
+            return f[2].split(','), [float(v) for v in f[3:]]
+    raise ValueError('Zeile fehlt: ACHSEN ' + unten)
+
+
+_M83 = 't83a_stoss_animation_kugel'
+PRUEFUNGEN.append((_M83, 'Maßstab = 0,3 · 10 m / 0,5 m', 6.0, 1.0e-6, lambda z: stoss_bild(z)[0.0][0]))
+for _t in (0.0, 0.1, 0.2, 0.3):         # freier Fall aus 0,5 m, Träger noch in Ruhe
+    PRUEFUNGEN.append((_M83, f'gezeichnete Höhe der Kugel, t = {_t} s [m]', 6.0 * (-0.5 + 9.81 * _t ** 2 / 2.0), 1.0e-4, lambda z, t=_t: stoss_bild(z)[t][2]))
+# zwischen den Stößen: die gezeichnete Kugel beschleunigt gleichmäßig mit 6 g, die Trägerschwingung überträgt sich nicht
+for _t in (0.5, 0.6):
+    PRUEFUNGEN.append((_M83, f'gezeichnete Beschleunigung im Flug um t = {_t} s / 6 [m/s²]', 9.81, 0.01,
+                       lambda z, t=_t: (stoss_bild(z)[round(t - 0.1, 6)][2] - 2.0 * stoss_bild(z)[t][2] + stoss_bild(z)[round(t + 0.1, 6)][2]) / 0.01 / 6.0))
+PRUEFUNGEN.append((_M83, 'gezeichnete Durchbiegung Knoten 2, t = 0,36 s / 6 [mm]', 9.606, 0.001, lambda z: stoss_bild(z)[0.36][4] / 6.0 * 1000.0))
+for _unten, _pfeile in (('u', 'rechts,oben,rechts,unten'), ('Kw', 'rechts,oben,rechts,unten'), ('Kv', 'rechts,oben,rechts,oben'), ('Vz', 'rechts,oben,rechts,oben'),
+                        ('KF', 'rechts,oben'), ('KH', 'rechts,oben')):
+    PRUEFUNGEN.append((_M83, f'Achspfeile {_unten}: {_pfeile}', 1.0, 0.0, lambda z, u=_unten, p=_pfeile: float(achsen(z, u)[0] == p.split(','))))
+PRUEFUNGEN.append((_M83, 'max w steht unter min w', 1.0, 0.0, lambda z: float(achsen(z, 'u')[1][0] > achsen(z, 'u')[1][1] + 50.0)))
+# Pkw: fliegt nach dem Stoß frei weg, Maßstab bleibt 0,1 · 4 m / größte Verschiebung
+_M83B = 't83b_stoss_animation_pkw'
+PRUEFUNGEN.append((_M83B, 'Maßstab · größte Verschiebung [m]', 0.4, 1.0e-3, lambda z: stoss_bild(z)[0.0][0] * max(abs(float(v)) for v in extrem_verschiebung(z, 2, 'w'))))
+PRUEFUNGEN.append((_M83B, 'u waagerecht: Pfeil nach oben', 1.0, 0.0, lambda z: float(achsen(z, 'u')[0] == ['rechts', 'oben', 'rechts', 'oben'])))
+PRUEFUNGEN.append(('t83c_achsen_ohne_stoss', 'w: Pfeil nach unten, Boden nach oben', 1.0, 0.0, lambda z: float(achsen(z, 'u')[0] == ['rechts', 'oben', 'rechts', 'unten'])))
+PRUEFUNGEN.append(('t83c_achsen_ohne_stoss', 'Lagerkraft: Pfeil nach oben', 1.0, 0.0, lambda z: float(achsen(z, 'Vz')[0] == ['rechts', 'oben', 'rechts', 'oben'])))
+
+# T84: Überschrift der Zeitverlaufseingabe im PDF je Berechnungsart (V3.14.13)
+_MODAL84 = r'^Zeitverlauf \(linear, modale Superposition\)$'
+_DIREKT84 = r'^Zeitverlauf \(Zeitintegration am vollen System\)$'
+for _m, _direkt in (('t28a_zv_sprung', 0.0), ('t66a_zi_newmark_ausschwingen', 1.0), ('t67a_zi_fliessgelenk', 1.0),
+                    ('t69a_zd_ausschwingen', 1.0), ('t83a_stoss_animation_kugel', 1.0)):
+    PRUEFUNGEN.append((_m, 'PDF: Überschrift Zeitintegration', _direkt, 0.0, lambda z: pdf_hat(z, _DIREKT84)))
+    PRUEFUNGEN.append((_m, 'PDF: Überschrift modale Superposition', 1.0 - _direkt, 0.0, lambda z: pdf_hat(z, _MODAL84)))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

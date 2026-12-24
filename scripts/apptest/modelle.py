@@ -2848,4 +2848,40 @@ m, a, b = kragarm81("t81d"); m.d["zeitverlauf"] = zv(kraft_lf=1, dt=0.01, dauer=
 m, a, b = kragarm81("t81e"); zi_stoss(m, stoss(), dauer=0.345, dt=0.0005); m.save("t81e_keine_masse_stoss.d2beam")
 m, a, b = kragarm81("t81f", stadyn="2"); m.d["antwortspektrum"] = as_modal("DIN4149", DIN_Z3_CS, {"aktiv": True}); m.save("t81f_keine_masse_erdbeben.d2beam")
 
+# T82: mehr Eigenformen verlangt als Freiheitsgrade mit Masse (V3.14.11): Kragarm 4 m, Knotenmasse 10 t ohne Drehmasse am Kopf = 2 Freiheitsgrade
+#      mit Masse (u, w), φ ohne. a: 5 verlangt, je Eigenwertlöser; b: genau 2, kein Hinweis; c: Ersatzkraftverfahren (rechnet zweimal);
+#      d: modaler Zeitverlauf mit Sprunglast; e: Stab mit Wichte, geteilt, mit Gelenk (Zusatzfreiheitsgrad), 50 verlangt
+def kopfmasse82(name, neigv, stadyn="1", eig="0"):
+    m, a, b = kragarm81(name, stadyn=stadyn, eig=eig); m.d["dyn_neigv"] = neigv; knotenmasse(m, b, 10.0, 0.0)
+    return m, a, b
+m, a, b = kopfmasse82("t82a", 5); m.d["apptest"] = {"pdf": True}; m.save("t82a_eigenformen_gsl.d2beam")
+m, a, b = kopfmasse82("t82a2", 5, eig="1"); m.save("t82a2_eigenformen_vektoriteration.d2beam")
+m, a, b = kopfmasse82("t82a3", 5, eig="2"); m.save("t82a3_eigenformen_arpack.d2beam")
+m, a, b = kopfmasse82("t82b", 2); m.save("t82b_eigenformen_genau.d2beam")
+m, a, b = kopfmasse82("t82c", 5, stadyn="2"); m.d["antwortspektrum"] = as_spektrum("DIN4149", DIN_Z3_CS); m.save("t82c_eigenformen_erdbeben.d2beam")
+m, a, b = kopfmasse82("t82d", 5); m.d["zeitverlauf"] = zv(kraft_lf=1, xi=0.0, dt=0.001, dauer=1.0, tabelle_k=100, kontrollknoten="2", kontroll_richtung=1)
+m.save("t82d_eigenformen_zeitverlauf.d2beam")
+m = M("t82e", nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 50; m.d["eig_solver"] = "0"; m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]
+a = m.knoten(0, 0); b = m.knoten(4, 0); c = m.knoten(8, 0); m.stab(a, b, nTeil=2); m.stab(b, c, gelenk=(0, 0, 1, 0, 0, 0), nTeil=2)
+m.lager(a, (1, 1, 1)); m.lager(c, (0, 1, 0)); m.save("t82e_eigenformen_gelenk.d2beam")
+#      e2: ARPACK, genau alle 12 verlangt (kann ARPACK nicht, d2beam nimmt GSL); e3: ARPACK mit 11
+m.d["eig_solver"] = "2"; m.d["dyn_neigv"] = 12; m.save("t82e2_eigenformen_arpack_alle.d2beam")
+m.d["dyn_neigv"] = 11; m.save("t82e3_eigenformen_arpack_elf.d2beam")
+
+# T83: Animation des Stoßkörpers und Achsen der Zeitverlaufsdiagramme (V3.14.12)
+# a: Kugel 100 kg fällt 0,5 m auf einen Einfeldträger 2 x 5 m (Beispiel des Nutzers, Dauer gekürzt): Körper und Träger im selben Maßstab
+m = M("t83a", nlf=1); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "2"; m.d["drehmasse"] = "false"
+m.d["qswerte"] = [["R", "mat-1", 30000, 160000, 1200, 40, 30, 1, 25, 0, 0.3, 20, 1.0e-05, 0, 0, 0, 0, 0, 1]]
+a = m.knoten(0, 0); c = m.knoten(5, 0); b = m.knoten(10, 0)
+m.stab(a, c, qs="R", nTeil=1); m.stab(c, b, qs="R", nTeil=1); m.lager(a, (1, 1, 0)); m.lager(b, (1, 1, 0))
+zi(m, xi=5.0, dt=0.01, dauer=2.0, tabelle_k=10, verfahren="hht", kontrollknoten="2", kontroll_richtung=1, stoss=stoss())
+m.d["apptest"] = {"stoss_bild": [0.0, 0.1, 0.2, 0.3, 0.36, 0.4, 0.5, 0.6, 0.7], "achsen": [0.36, 0.44], "pdf": True}; m.save("t83a_stoss_animation_kugel.d2beam")
+# b: Pkw prallt waagerecht an den Kopf und fliegt danach frei weg: das darf den Maßstab nicht verkleinern
+m = kragarm_masse("t83b", 10.0); zi_stoss(m, stoss(**_PKW, **_POLY), dauer=0.6); m.d["zeitverlauf"].update(kontroll_richtung=0)
+m.d["apptest"] = {"stoss_bild": [0.0, 0.5, 0.6], "achsen": [0.02, 0.05]}; m.save("t83b_stoss_animation_pkw.d2beam")
+# c: ohne Stoßkörper, w am Kontrollknoten: Pfeil nach unten auch hier, Lagerkraft und Bodenbeschleunigung nach oben
+m = sdof("t83c", last=False); zi(m, **_SPITZE, **_U0, xi=0.0, dt=0.01, dauer=1.0, tabelle_k=10, boden="generator", boden_richtung=0,
+                                 boden_f={"form": "sinus", "amplitude": 1.0, "td": 0.5, "perioden": 1, "tabelle": ""})
+m.d["apptest"] = {"achsen": [0.0]}; m.save("t83c_achsen_ohne_stoss.d2beam")
+
 print("Modelle geschrieben")

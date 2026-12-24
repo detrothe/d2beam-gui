@@ -144,6 +144,8 @@ import {
     set_dyn_N_name,
     dyn_keine_masse,
     set_dyn_keine_masse,
+    dyn_neigv_verlangt,
+    set_dyn_neigv_verlangt,
     maxValue_dyn_eigenform,
     set_maxValue_dyn_eigenform,
     set_dyn_el_aus,
@@ -234,7 +236,7 @@ import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
 import { init_grafik, drawsystem, init_two, init_panel, set_unit_grafik, reset_dyn_eigenformen, ergebnisse_grafik_loeschen } from "./grafik";
 import { show_controller_bettung, show_controller_pruefen, show_controller_results, show_controller_truss } from "../components/dr-control-panel"
-import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, keine_masse_text, kontroll_text, kurve_laststeigerung } from "./ausgabe"
+import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, keine_masse_text, zu_viele_eigenformen_text, kontroll_text, kurve_laststeigerung } from "./ausgabe"
 import { verlauf, verlauf_start, verlauf_kombination, verlauf_schritt, verlauf_iteration, verlauf_punkt, verlauf_pause, verlauf_ende, abbruch_grund } from "./nl_verlauf"
 import { stufen_loeschen, stufe_merken, stufen_ende } from "./nl_stufen"
 import { ausgabe_umhuellende } from "./umhuellende"
@@ -579,6 +581,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
 
         el = shadow.getElementById('id_button_dyn_neigv') as any;
         set_dyn_neigv(Number(el.nel));
+        set_dyn_neigv_verlangt(Number(el.nel));
 
         el = shadow.getElementById('id_iter_neigv') as any;
         niter_neigv = Number(el.value);
@@ -2005,6 +2008,40 @@ function knotenmassen_addieren(mass_matrix: number[][]) {
     }
 }
 
+//---------------------------------------------------------------------------------------------------------------
+function masse_rang(mass_matrix: number[][], n_max: number): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // Rang der Massenmatrix = Zahl der Eigenwerte mit endlicher Frequenz, gezählt nur bis n_max. Cholesky-Zerlegung mit
+    // Pivotsuche, auf die Diagonale 1 bezogen (Verschiebungen in t und Verdrehungen in tm² vergleichbar)
+    const skal = new Array(neq).fill(0.0)
+    const rest = new Array(neq).fill(0.0)           // Diagonale nach Abzug der schon gefundenen Spalten
+    for (let i = 0; i < neq; i++) {
+        if (mass_matrix[i][i] > 0.0) {
+            skal[i] = 1.0 / Math.sqrt(mass_matrix[i][i])
+            rest[i] = 1.0
+        }
+    }
+    const spalten: number[][] = []
+    while (spalten.length < n_max) {
+        let p = -1
+        for (let i = 0; i < neq; i++) {
+            if (rest[i] > 1e-12 && (p < 0 || rest[i] > rest[p])) p = i
+        }
+        if (p < 0) break
+        const spalte = new Array(neq).fill(0.0)
+        const wurzel = Math.sqrt(rest[p])
+        for (let i = 0; i < neq; i++) {
+            let s = skal[i] * mass_matrix[i][p] * skal[p]
+            for (let k = 0; k < spalten.length; k++) s -= spalten[k][i] * spalten[k][p]
+            spalte[i] = s / wurzel
+        }
+        for (let i = 0; i < neq; i++) rest[i] -= spalte[i] ** 2
+        rest[p] = 0.0
+        spalten.push(spalte)
+    }
+    return spalten.length
+}
+
 /**
  *
  * @param stiff
@@ -2075,6 +2112,21 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
         return
     }
 
+    // nur so viele Eigenformen wie Freiheitsgrade mit Masse, die übrigen hätten unendliche Frequenz und keine Masse
+    const n_masse = masse_rang(mass_matrix, dyn_neigv_verlangt + 1)      // + 1: gibt es noch weitere?
+    if (n_masse < dyn_neigv_verlangt) {
+        set_dyn_neigv(n_masse)
+        set_dyn_omega(new Array(dyn_neigv));
+        set_eigenform_print(new TFArray3D_0(nnodesTotal, 3, dyn_neigv));
+        write(zu_viele_eigenformen_text())
+    }
+    // ARPACK findet höchstens einen Eigenwert weniger, als es Freiheitsgrade mit Masse gibt (sonst alle Werte 0)
+    let loeser = eig_solver
+    if (eig_solver === 2 && dyn_neigv >= n_masse) {
+        loeser = 0
+        write(msg('Hinweis: alle Eigenwerte des Systems verlangt, das kann ARPACK nicht; gerechnet mit dem Löser GSL'))
+    }
+
     let kstiff_array = new Float64Array(neq * neq);
     let k = 0
     for (let ispalte = 0; ispalte < neq; ispalte++) {
@@ -2101,11 +2153,11 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
     let omega_ptr = Module._malloc(dyn_neigv * bytes_8);
 
     let status = 0
-    if (eig_solver === 0) {
+    if (loeser === 0) {
         status = c_gsl_eigenwert(mass_ptr, kstiff_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv)
-    } else if (eig_solver === 1) {
+    } else if (loeser === 1) {
         status = c_simvektoriteration(kstiff_ptr, mass_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv, niter_neigv);
-    } else if (eig_solver === 2) {
+    } else if (loeser === 2) {
         status = arpack_iteration(kstiff_ptr, mass_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv, niter_neigv);
     }
 

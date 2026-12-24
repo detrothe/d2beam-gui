@@ -81,6 +81,8 @@ THEMEN = [
         ("t79", "Stabvorverformung an starren Stabenden, Th. II. O."),
         ("t80", "Starre Stabenden in Knickfigur, Schiefstellung und Eigenform"),
         ("t81", "Dynamik: Meldung bei System ohne Masse"),
+        ("t82", "Dynamik: mehr Eigenformen verlangt als möglich"),
+        ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
     ]),
     ("Bauzustände, Kriechen und Schwinden", [

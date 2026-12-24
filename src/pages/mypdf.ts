@@ -29,7 +29,7 @@ import htmlToPdfmake from "html-to-pdfmake";
 import { dyn_omega, dyn_N_name, dyn_keine_masse, eigenform_print, ersatz_erg, mm_erg } from "./rechnen_ergebnisse";
 import { nelem_koppelfedern } from "./rechnen_system";
 import { dyn_neigv } from "./rechnen_optionen";
-import { stadyn, matprop_flag } from "./rechnen_optionen";
+import { stadyn, matprop_flag, zeitintegration } from "./rechnen_optionen";
 import { nnodes, nelem, nnodalMass, nodalmass, nelem_Balken, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System, app } from "./globals";
 import {
@@ -836,7 +836,9 @@ export async function my_jspdf() {
       if (zv_text.length > 0) {
         yy = neueZeile(yy, fs, 1);
         yy = testSeite(yy, fs, 1, 2 + zv_text.length);
-        yy = pdf_absatz('<b>' + msg('Zeitverlauf (linear, modale Superposition)') + '</b>', yy, links, fs);
+        let zv_titel = msg('Zeitverlauf (linear, modale Superposition)');
+        if (zeitintegration) zv_titel = msg('Zeitverlauf (Zeitintegration am vollen System)');
+        yy = pdf_absatz('<b>' + zv_titel + '</b>', yy, links, fs);
         for (const t of zv_text) yy = pdf_absatz(t, yy, links, fs);
       }
     }

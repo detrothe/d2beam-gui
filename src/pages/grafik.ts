@@ -2644,17 +2644,41 @@ function zv_stoss_text(i: number): string {
         + myFormat(st.werte.F[i] * faktor_einheit_kraft, 2, 3) + ' ' + einheit_kraft
 }
 
+// App-Test: zuletzt gezeichneter Stoßkörper: Berührpunkt des Körpers und getroffener Knoten in Metern
+let stoss_bild: { x: number, z: number, kx: number, kz: number } | null = null
+
+//--------------------------------------------------------------------------------------------------------
+function zv_stoss_abstand_max(): number {
+    //----------------------------------------------------------------------------------------------------
+    // größter Abstand des Stoßkörpers vom Knoten bis zum letzten Kontakt. Danach fliegt er unter Umständen beliebig
+    // weit weg, das soll den Maßstab nicht bestimmen. Ohne Kontakt zählt die ganze Zeit.
+    const z = zv_erg
+    const st = z?.stoss
+    if (!z || !st) return 0.0
+    let t_ende = z.t[z.t.length - 1]
+    const kontakte = st.werte.kontakte
+    if (kontakte.length > 0) t_ende = kontakte[kontakte.length - 1].t0
+    let abstand = 0.0
+    for (let i = 0; i < z.t.length; i++) {
+        if (i > 0 && z.t[i] > t_ende) break
+        abstand = Math.max(abstand, -st.werte.s[i])
+    }
+    return abstand
+}
+
 //--------------------------------------------------------------------------------------------------------
 function draw_stosskoerper(two: Two) {
     //----------------------------------------------------------------------------------------------------
     // Stoßkörper als Kreis zum gewählten Zeitpunkt. Er berührt den gezeichneten (verformten) Knoten, solange Kontakt
-    // besteht; sonst steht er um den Abstand -s davor, bei großen Abständen verkleinert (höchstens 0,25 slmax)
+    // besteht; sonst steht er um den Abstand -s davor, im selben Maßstab wie die Verformungen. Nur so passen die
+    // Geschwindigkeiten von Körper und Tragwerk beim Abspielen zusammen (zv_massstab_u hält den Abstand im Bild).
     const z = zv_erg
     const st = z?.stoss
     if (!z || !st) return
     const i = Math.min(zv_zeit.i, z.t.length - 1)
+    const massstab = zv_massstab_u()
     let sf = 0.0
-    if (show_verformungen) sf = zv_massstab_u()
+    if (show_verformungen) sf = massstab
     const k = node[st.knoten]
     const u = [0.0, 0.0]
     for (let j = 0; j < 2; j++) {
@@ -2663,11 +2687,8 @@ function draw_stosskoerper(two: Two) {
     }
     const ux = k.co * u[0] + k.si * u[1]
     const uz = -k.si * u[0] + k.co * u[1]
-    let abstand_max = 0.0
-    for (const s of st.werte.s) abstand_max = Math.max(abstand_max, -s)
-    let f_abstand = 1.0
-    if (abstand_max > 0.25 * slmax) f_abstand = 0.25 * slmax / abstand_max
-    const abstand = Math.max(0.0, -st.werte.s[i]) * f_abstand
+    const abstand = Math.max(0.0, -st.werte.s[i]) * massstab
+    stoss_bild = { x: k.x + ux * sf - st.n[0] * abstand, z: k.z + uz * sf - st.n[1] * abstand, kx: k.x + ux * sf, kz: k.z + uz * sf }
     const r = 12
     const x = tr.xPix(k.x + ux * sf - st.n[0] * abstand) - st.n[0] * r
     const y = tr.zPix(k.z + uz * sf - st.n[1] * abstand) - st.n[1] * r
@@ -5107,7 +5128,8 @@ export function eigenform_tempo_change(ev: Event) {
 function zv_massstab_u(): number {
     //----------------------------------------------------------------------------------------------------
     // fester Maßstab der Verformungen über den ganzen Zeitverlauf (beim Abspielen springt nichts); bei
-    // absoluter Bewegung gilt er auch für die Bodenverschiebung, damit beide zusammenpassen
+    // absoluter Bewegung gilt er auch für die Bodenverschiebung, damit beide zusammenpassen; ein Stoßkörper bewegt
+    // sich im selben Maßstab, dann begrenzt sein größter Abstand vom Knoten den Maßstab (höchstens 0,3 slmax)
     const z = zv_erg
     if (!z) return 0.0
     let umax = 0.0
@@ -5117,7 +5139,14 @@ function zv_massstab_u(): number {
         for (let i = 0; i < z.t.length; i++) ug = Math.max(ug, Math.hypot(z.ugx ? z.ugx[i] : 0.0, z.ugz ? z.ugz[i] : 0.0))
         umax += ug
     }
-    return umax > 0.0 ? 0.1 * slmax / umax * scaleFactor_panel : 0.0
+    let massstab = 0.0
+    if (umax > 0.0) massstab = 0.1 * slmax / umax
+    const abstand_max = zv_stoss_abstand_max()
+    if (abstand_max > 0.0) {
+        const grenze = 0.3 * slmax / abstand_max
+        if (umax === 0.0 || massstab > grenze) massstab = grenze
+    }
+    return massstab * scaleFactor_panel
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -5174,6 +5203,25 @@ export function zv_zeitpunkt_setzen(t: number) {
     //----------------------------------------------------------------------------------------------------
     // Zeitpunkt von außen setzen (App-Test); wie Klicken in den Kurvenkasten
     zv_zeit_setzen(zv_index_zu_zeit(t))
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function stoss_bild_werte(t: number): { t: number, massstab: number, x: number, z: number, kx: number, kz: number } | null {
+    //----------------------------------------------------------------------------------------------------
+    // Stoßkörper zum Zeitpunkt t mit Verformungen zeichnen und die gezeichnete Lage zurückgeben (App-Test)
+    const alt = show_verformungen
+    show_verformungen = true
+    zv_zeit_setzen(zv_index_zu_zeit(t))
+    stoss_bild = null
+    try {
+        drawsystem()
+        if (!stoss_bild) return null
+        const bild: { x: number, z: number, kx: number, kz: number } = stoss_bild
+        return { t: zv_erg!.t[zv_zeit.i], massstab: zv_massstab_u(), ...bild }
+    } finally {
+        show_verformungen = alt
+        drawsystem()
+    }
 }
 
 // App-Test: gezeichnete Punkte der dynamischen Eigenform [Element, x, u, w] (lokal, unskaliert)

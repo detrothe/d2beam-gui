@@ -105,6 +105,8 @@ kannst du es verfolgen:
 
 Im Register **Ergebnisse** wählst du im Kasten **Zeitverlauf**, welche Kurve du sehen willst. Mit dem Pfeil spielst du die
 Bewegung ab, am besten mit 1/10 der Geschwindigkeit. Die Kugel ist während des Kontakts rot.
+Kugel und Träger sind im selben Maßstab gezeichnet, darum biegt sich der Träger im Bild nur wenig durch. In den Diagrammen zeigen
+die Pfeile die positive Richtung; Wege nach unten sind wie im System nach unten aufgetragen.
 
 ![Wege von Kugel (blau) und Knoten 2 (rot): Fall, Stoß und Rücksprung](bilder/app/b1_kurve_wege.png){width=50%}
 

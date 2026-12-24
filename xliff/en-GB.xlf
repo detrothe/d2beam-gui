@@ -7795,6 +7795,14 @@ The file is saved in the default download folder</target>
   <source>Zeitverlauf: nicht gerechnet, das System hat keine Masse</source>
   <target>Time history: not calculated, the system has no mass</target>
 </trans-unit>
+<trans-unit id="sf3e45c5864bb9311">
+  <source>Hinweis: <x id="0" equiv-text="${dyn_neigv_verlangt}"/> Eigenwerte verlangt, das System hat aber nur <x id="1" equiv-text="${dyn_neigv}"/> Freiheitsgrade mit Masse. Gerechnet und ausgegeben: <x id="2" equiv-text="${dyn_neigv}"/>. Mehr Eigenwerte gibt es erst, wenn du die Stäbe feiner teilst oder weitere Massen eingibst.</source>
+  <target>Note: <x id="0" equiv-text="${dyn_neigv_verlangt}"/> eigenvalues requested, but the system has only <x id="1" equiv-text="${dyn_neigv}"/> degrees of freedom with mass. Calculated and shown: <x id="2" equiv-text="${dyn_neigv}"/>. You only get more eigenvalues if you divide the members more finely or enter further masses.</target>
+</trans-unit>
+<trans-unit id="sc96eea70f50d84e8">
+  <source>Hinweis: alle Eigenwerte des Systems verlangt, das kann ARPACK nicht; gerechnet mit dem Löser GSL</source>
+  <target>Note: all eigenvalues of the system requested, ARPACK cannot do this; calculated with the GSL solver</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

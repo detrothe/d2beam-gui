@@ -5,7 +5,7 @@ import { myFormat } from './utility'
 
 import { zv_ausgang_intern } from "./zeitverlauf";
 import {
-    nodeDisp0Force, laststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, disp_print, stabendkraefte, alpha_cr, dyn_omega, dyn_N_name, dyn_keine_masse, eigenform_print, disp_print_kombi, lagerkraefte_kombi, mm_erg
+    nodeDisp0Force, laststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, disp_print, stabendkraefte, alpha_cr, dyn_omega, dyn_N_name, dyn_keine_masse, dyn_neigv_verlangt, eigenform_print, disp_print_kombi, lagerkraefte_kombi, mm_erg
 } from "./rechnen_ergebnisse";
 import { nelem_Federn, nelem_koppelfedern } from "./rechnen_system";
 import { neigv, ausgabe_gleichgewichtSG, dyn_neigv } from "./rechnen_optionen";
@@ -1762,6 +1762,12 @@ export function keine_masse_text(): string {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+export function zu_viele_eigenformen_text(): string {
+    //-----------------------------------------------------------------------------------------------------------
+    return msg(str`Hinweis: ${dyn_neigv_verlangt} Eigenwerte verlangt, das System hat aber nur ${dyn_neigv} Freiheitsgrade mit Masse. Gerechnet und ausgegeben: ${dyn_neigv}. Mehr Eigenwerte gibt es erst, wenn du die Stäbe feiner teilst oder weitere Massen eingibst.`)
+}
+
+//---------------------------------------------------------------------------------------------------------------
 export function dyn_ausgabe(newDiv: HTMLDivElement) {
     //-----------------------------------------------------------------------------------------------------------
 
@@ -1992,6 +1998,7 @@ export function modal_bericht(): { kopf: [string, string][], zeilen: string[][],
     const texte = [msg('Gesamtmasse') + ' M<sub>x</sub> = ' + myFormat(md.Mtot_x, 3, 3) + ' t, M<sub>z</sub> = ' + myFormat(md.Mtot_z, 3, 3) + ' t ('
         + msg('mit allen Eigenformen erreichbar') + ' ' + myFormat(md.Mall_x, 3, 3) + ' t / ' + myFormat(md.Mall_z, 3, 3) + ' t); '
         + msg('Normierung') + ': ' + (zeitverlauf.normierung === 'max' ? msg('größte Verschiebung = 1') : msg('generalisierte Masse m = 1'))]
+    if (dyn_neigv < dyn_neigv_verlangt) texte.push(zu_viele_eigenformen_text())
     // erreichbar < 90 %: ein Teil der Stabmasse geht an den Lagern unmittelbar mit dem Boden, mehr Eigenformen helfen nicht
     const zu_grob = (Mall: number, Mtot: number) => Mtot > 0 && Mall < 0.9 * Mtot
     if (zv_erg && ((zu_grob(md.Mall_x, md.Mtot_x) && zv_erg.agx) || (zu_grob(md.Mall_z, md.Mtot_z) && zv_erg.agz))) {
@@ -2172,6 +2179,17 @@ function zv_kraft_einheit(k: TZVKraft): string {
 }
 
 //-----------------------------------------------------------------------------------------------------------
+function achs_pfeil(x: number, y: number, richtung: 'oben' | 'unten' | 'rechts'): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Pfeilspitze am Ende einer Diagrammachse in positiver Richtung, x, y = Ende der Achse, die Spitze liegt 9 px weiter
+    let punkte = ''
+    if (richtung === 'oben') punkte = `${x - 3.5},${y} ${x + 3.5},${y} ${x},${y - 9}`
+    else if (richtung === 'unten') punkte = `${x - 3.5},${y} ${x + 3.5},${y} ${x},${y + 9}`
+    else punkte = `${x},${y - 3.5} ${x},${y + 3.5} ${x + 9},${y}`
+    return `<polygon class="achs_pfeil" data-richtung="${richtung}" points="${punkte}" fill="#666"/>`
+}
+
+//-----------------------------------------------------------------------------------------------------------
 interface TZVLinie {
     werte: Float64Array;                 // in Anzeigeeinheit
     farbe: string;
@@ -2219,6 +2237,7 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
     // (jeweils falls vorhanden, zv_obere_tafeln),
     // unten die Verschiebung des Kontrollknotens relativ zum Boden (blau), mit Bodenverschiebung aus der
     // Aufzeichnung auch u_g (grau) und absolut u + u_g (rot); wahlweise unten die Summe der Lagerkräfte.
+    // Pfeile an den Achsen zeigen die positive Richtung; Wege nach unten (w) sind wie im System nach unten positiv.
     // Die Linien haben je Pixelspalte höchstens Minimum und Maximum (Spitzen bleiben erhalten).
     const z = zv_erg
     const leer: TZVDiagramme = { svg: '', X: (t) => t, T: (x) => x, y_oben: 0, y_unten: 0, sek_pro_px: 0, reihen: [] }
@@ -2231,7 +2250,9 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
     const skaliert = (w: Float64Array, f: number) => { const r = new Float64Array(w.length); for (let i = 0; i < w.length; i++) r[i] = w[i] * f; return r }
     const tafeln = zv_obere_tafeln(unten)
     const untere: TZVLinie[] = []
+    let nach_unten = false                // positive Werte des unteren Diagramms nach unten
     if (unten === 'u') {
+        nach_unten = z.kontroll_richtung === 1
         const e = z.kontroll_richtung === 2 ? 'mrad' : 'mm'
         const r = ['u', 'w', 'φ'][z.kontroll_richtung]
         untere.push({ werte: skaliert(z.u_k, 1000.0), farbe: '#1f5fbf', name: r, einheit: e })
@@ -2251,6 +2272,7 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         else if (unten === 'Kv') untere.push({ werte: st.werte.v, farbe: '#1f5fbf', name: 'v ' + st.eingabe.name, einheit: 'm/s' })
         else {
             // Weg des Körpers ab der Stelle, an der er den Knoten in seiner Ausgangslage berührt
+            nach_unten = st.n[1] > 0.7
             const y = new Float64Array(nt)
             for (let i = 0; i < nt; i++) y[i] = (st.werte.y[i] - st.eingabe.abstand) * 1000.0
             untere.push({ werte: y, farbe: '#1f5fbf', name: st.eingabe.name, einheit: 'mm' })
@@ -2298,7 +2320,8 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         const d = (hi - lo) || 1.0
         return (w: number) => y1 - (w - lo) / d * (y1 - y0)
     }
-    const Y_u = Yf(lo_u, hi_u, y0_u, y1_u)
+    let Y_u = Yf(lo_u, hi_u, y0_u, y1_u)
+    if (nach_unten) Y_u = Yf(lo_u, hi_u, y1_u, y0_u)
 
     const linie = (w: Float64Array, Y: (w: number) => number) => {
         const pts: string[] = []
@@ -2320,16 +2343,19 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         }
         return pts.join(' ')
     }
-    const achse = (lo: number, hi: number, y0: number, y1: number, Y: (w: number) => number) => {
+    const achse = (lo: number, hi: number, y0: number, y1: number, Y: (w: number) => number, abwaerts = false) => {
         let s = `<line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
         <line x1="${rl}" y1="${y0}" x2="${rl}" y2="${y1}" stroke="#888"/>
         <text x="${rl - 6}" y="${Y(hi) + 4}" text-anchor="end" font-size="12">${myFormat(hi, 2, 3)}</text>`
         if (Math.abs(Y(lo) - Y(0)) > 14) s += `<text x="${rl - 6}" y="${Y(lo) + 4}" text-anchor="end" font-size="12">${myFormat(lo, 2, 3)}</text>`
         if (Math.abs(Y(hi) - Y(0)) > 14 && Math.abs(Y(lo) - Y(0)) > 14) s += `<text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>`
+        s += achs_pfeil(B - rr, Y(0), 'rechts')
+        if (abwaerts) s += achs_pfeil(rl, y1, 'unten')
+        else s += achs_pfeil(rl, y0, 'oben')
         return s
     }
     const legende = (reihen: { farbe: string, name: string, einheit: string }[], y: number) => {
-        let x = rl + 4
+        let x = rl + 10
         let s = ''
         for (const r of reihen) {
             s += `<text x="${x}" y="${y}" text-anchor="start" font-size="13" fill="${r.farbe}">${r.name}</text>`
@@ -2351,7 +2377,7 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
             reihen.push({ ...r, Y: Y_a })
         }
     }
-    svg += achse(lo_u, hi_u, y0_u, y1_u, Y_u)
+    svg += achse(lo_u, hi_u, y0_u, y1_u, Y_u, nach_unten)
     if (u_stat !== null) {
         const r0 = untere[0]
         const name = r0.name + '<tspan font-size="9" dy="3">stat</tspan>'
@@ -2378,7 +2404,9 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
             svg += `<line x1="${x}" y1="${y1_u}" x2="${x}" y2="${y1_u + 6}" stroke="#d02020" stroke-width="1.5"><title>t = ${myFormat(e.t, 3, 4)} s ${e.stelle} ${e.zustand}</title></line>`
         }
     }
-    svg += `<text x="${X(0)}" y="${H - ru + 15}" text-anchor="middle" font-size="12">0</text>
+    let x_null = X(0)
+    if (nach_unten) x_null += 10          // neben der Pfeilspitze der Achse
+    svg += `<text x="${x_null}" y="${H - ru + 15}" text-anchor="middle" font-size="12">0</text>
         <text x="${X(tend)}" y="${H - ru + 15}" text-anchor="middle" font-size="12">${myFormat(tend, 0, 3)}</text>
         <text x="${(B + rl) / 2}" y="${H - 5}" text-anchor="middle" font-size="13">t [s]</text>
     </svg>`
@@ -2437,6 +2465,7 @@ export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: strin
     let svg = `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">`
     svg += `<line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>`
     svg += `<line x1="${X(0)}" y1="${ro}" x2="${X(0)}" y2="${H - ru}" stroke="#888"/>`
+    svg += achs_pfeil(B - rr, Y(0), 'rechts') + achs_pfeil(X(0), ro, 'oben')
     svg += `<text x="${rl - 6}" y="${Y(Fhi) + 4}" text-anchor="end" font-size="12">${myFormat(Fhi, 2, 3)}</text>`
     if (Math.abs(Y(Flo) - Y(0)) > 14) svg += `<text x="${rl - 6}" y="${Y(Flo) + 4}" text-anchor="end" font-size="12">${myFormat(Flo, 2, 3)}</text>`
     svg += `<text x="${X(slo)}" y="${H - ru + 15}" text-anchor="start" font-size="12">${myFormat(slo, 2, 3)}</text>`

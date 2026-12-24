@@ -196,6 +196,41 @@ for (const f of files) {
         txt += '##KRAFTBILD ' + w + ': Linien=' + svg.querySelectorAll('polyline').length + ' Marken=' + svg.querySelectorAll('.zv_marke').length + ' ' + legende + nl;
       }
     }
+    // Stoßkörper wie gezeichnet (Modell-Feld apptest.stoss_bild: Zeitpunkte): t, Maßstab, Berührpunkt x z, Knoten x z
+    const stosszeiten = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).stoss_bild ?? [])};
+    if (stosszeiten.length > 0) {
+      haupt.shadowRoot.getElementById('id_panel_grafik').click();
+      await sleep(1500);
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/grafik.ts'));
+      const g = await import(url);
+      for (const t of stosszeiten) {
+        const w = g.stoss_bild_werte(t);
+        txt += 'STB' + tab + (w ? [w.t, w.massstab, w.x, w.z, w.kx, w.kz].map((v) => v.toExponential(8)).join(tab) : '-') + nl;
+      }
+    }
+    // Achsen der Zeitverlaufsdiagramme (Modell-Feld apptest.achsen: Zeitpunkte), je Auswahl unten: Pfeile und y der Marke
+    // auf der ersten Kurve des unteren Diagramms zu den Zeitpunkten (SVG, nach unten größer)
+    const achszeiten = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).achsen ?? [])};
+    if (achszeiten.length > 0) {
+      haupt.shadowRoot.getElementById('id_panel_grafik').click();
+      await sleep(1500);
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/grafik.ts'));
+      const g = await import(url);
+      const wahl = haupt.shadowRoot.querySelector('#id_kurve_grafik .zv_unten');
+      for (const w of [...wahl.options].map(o => o.value)) {
+        wahl.value = w; wahl.dispatchEvent(new Event('change')); await sleep(200);
+        const svg = haupt.shadowRoot.querySelector('#id_kurve_grafik .kurve_bild svg');
+        const pfeile = [...svg.querySelectorAll('.achs_pfeil')].map(e => e.dataset.richtung).join(',');
+        const unterste = (w === 'Kw') ? 2 : 1;                 // Kw: zwei Kurven unten, die erste ist der Körper
+        const y = [];
+        for (const t of achszeiten) {
+          g.zv_zeitpunkt_setzen(t); await sleep(100);
+          const marken = [...svg.querySelectorAll('.zv_marke')];
+          y.push(marken[marken.length - unterste].getAttribute('cy'));
+        }
+        txt += 'ACHSEN' + tab + w + tab + pfeile + tab + y.join(tab) + nl;
+      }
+    }
     // dynamische Eigenformen wie gezeichnet (Modell-Feld apptest.eigenform_grafik: [n, …]): Maßstab und Punkte
     const efg = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).eigenform_grafik ?? [])};
     if (efg.length > 0) {
