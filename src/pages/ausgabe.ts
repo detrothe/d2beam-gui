@@ -5,7 +5,7 @@ import { myFormat } from './utility'
 
 import { zv_ausgang_intern } from "./zeitverlauf";
 import {
-    nodeDisp0Force, laststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, disp_print, stabendkraefte, alpha_cr, dyn_omega, dyn_N_name, eigenform_print, disp_print_kombi, lagerkraefte_kombi, mm_erg
+    nodeDisp0Force, laststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, disp_print, stabendkraefte, alpha_cr, dyn_omega, dyn_N_name, dyn_keine_masse, eigenform_print, disp_print_kombi, lagerkraefte_kombi, mm_erg
 } from "./rechnen_ergebnisse";
 import { nelem_Federn, nelem_koppelfedern } from "./rechnen_system";
 import { neigv, ausgabe_gleichgewichtSG, dyn_neigv } from "./rechnen_optionen";
@@ -1755,6 +1755,13 @@ export function ausgabe_kombinationen_Th_I_O(newDiv: HTMLDivElement) {
 //--------------------------------------------------------------------------------------------
 
 //---------------------------------------------------------------------------------------------------------------
+export function keine_masse_text(): string {
+    //-----------------------------------------------------------------------------------------------------------
+    // Meldung für Protokoll, Dialog, Ergebnis-Tab und PDF
+    return msg('Das System hat an den freien Knoten keine Masse, deshalb gibt es keine Eigenwerte und Eigenformen. Masse entsteht aus der Wichte der Querschnitte, aus Knotenmassen und aus Lastfällen mit Eintrag in der Spalte „Masse“.')
+}
+
+//---------------------------------------------------------------------------------------------------------------
 export function dyn_ausgabe(newDiv: HTMLDivElement) {
     //-----------------------------------------------------------------------------------------------------------
 
@@ -1774,6 +1781,14 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
     tag.appendChild(text);
     tag.innerHTML = "<b>" + msg('Eigenwerte') + "</b>"
     newDiv?.appendChild(tag);
+
+    if (dyn_keine_masse) {
+        tag = document.createElement("p");
+        tag.textContent = keine_masse_text()
+        newDiv?.appendChild(tag);
+        ausgabe_zeitverlauf(newDiv)
+        return
+    }
 
 
     const table = document.createElement("TABLE") as HTMLTableElement;   //TABLE??

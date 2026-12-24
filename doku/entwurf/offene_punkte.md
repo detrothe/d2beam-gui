@@ -14,7 +14,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.14.9, 24.12.2026): 2307/2307 Prüfungen bestanden, 412 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.14.10, 24.12.2026): 2354/2354 Prüfungen bestanden, 420 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -212,6 +212,9 @@ Entwurf: `schichtenstab_entwurf.md`.
 - **Th. II. O., Abtriebskraft an starren Enden: fertig (V3.14.7, t78).** Das Moment N·a·φ am Knoten fehlte in Steifigkeit, K_σ,
   Schiefstellung, K − K_G und in der Momentenlinie der starren Enden (Kragstütze 3 m + 1 m starr am Kopf: α_cr 74 % zu groß).
   Wie im Stab gilt die gemittelte Normalkraft, nur Druck.
+- **Dynamik, System ohne Masse: fertig (V3.14.10, t81).** Meldung in Protokoll, Dialog, Ergebnis-Tab und PDF statt willkürlicher
+  Eigenformen mit Frequenz ∞; modaler Zeitverlauf entfällt, Zeitintegration ohne modale Dämpfung (Stoß auf masselosen Träger) läuft
+  weiter. Offen: mehr Eigenformen verlangt als Freiheitsgrade mit Masse, ohne Meldung.
 - **Stabvorverformung an starren Enden: fertig (V3.14.8, t79).** Die Parabel läuft über den elastischen Teil hinaus bis zum Knoten
   weiter (beim Strang genau die Ordinate des Strangs), das starre Ende verbindet beide Punkte gerade; Moment N·a·φ0 am Knoten.
   Dazu die starren Enden in der Zeichnung der Stabvorverformung und in der Gesamtverformung (dort fehlte auch die Schiefstellung).

@@ -2832,4 +2832,20 @@ for _n in ("a_starr_knickfigur", "b_starr_dyn_eigenform"):
         m.d["apptest"] = {"figuren": ["dyn_eigenform", "dyn_animation"]}
     m.save("t80" + _n + ".d2beam")
 
+# T81: System ohne Masse (V3.14.10): Meldung statt willkürlicher Eigenformen mit Frequenz ∞. Kragarm 4 m
+#      a: ohne Wichte und Knotenmasse, je Eigenwertlöser, mit PDF; b: Knotenmasse nur an der Einspannung; c: Mindestmasse 1 kg, keine Meldung
+def kragarm81(name, stadyn="1", eig="0"):
+    m = M(name, nlf=1); m.d["version"] = 13; m.d["stadyn"] = stadyn; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = eig
+    a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 10.0)
+    return m, a, b
+m, a, b = kragarm81("t81a"); m.d["apptest"] = {"pdf": True}; m.save("t81a_keine_masse_gsl.d2beam")
+m, a, b = kragarm81("t81a2", eig="1"); m.save("t81a2_keine_masse_vektoriteration.d2beam")
+m, a, b = kragarm81("t81a3", eig="2"); m.save("t81a3_keine_masse_arpack.d2beam")
+m, a, b = kragarm81("t81b"); knotenmasse(m, a, 10.0, 1.0); m.save("t81b_masse_nur_im_lager.d2beam")
+m, a, b = kragarm81("t81c"); m.d["minMass"] = "1.0"; m.save("t81c_mindestmasse.d2beam")
+#      d: Zeitverlauf modal: nicht gerechnet; e: Zeitintegration ohne Dämpfung, Kugelstoß wie t68d: wird gerechnet; f: statisch + Erdbeben
+m, a, b = kragarm81("t81d"); m.d["zeitverlauf"] = zv(kraft_lf=1, dt=0.01, dauer=1.0, kontrollknoten="2", kontroll_richtung=1); m.save("t81d_keine_masse_zeitverlauf.d2beam")
+m, a, b = kragarm81("t81e"); zi_stoss(m, stoss(), dauer=0.345, dt=0.0005); m.save("t81e_keine_masse_stoss.d2beam")
+m, a, b = kragarm81("t81f", stadyn="2"); m.d["antwortspektrum"] = as_modal("DIN4149", DIN_Z3_CS, {"aktiv": True}); m.save("t81f_keine_masse_erdbeben.d2beam")
+
 print("Modelle geschrieben")

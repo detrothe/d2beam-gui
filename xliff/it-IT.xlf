@@ -7787,6 +7787,14 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Hinweis Zeitverlauf: im Lastfall <x id="0" equiv-text="${z.kraft_lf}"/> gibt es am Knoten <x id="1" equiv-text="${z.kraft_knoten}"/> keine Last in der Richtung, die dargestellt werden soll</source>
   <target>Nota sulla risposta nel tempo: nel caso di carico <x id="0" equiv-text="${z.kraft_lf}"/> non c'è alcun carico nel nodo <x id="1" equiv-text="${z.kraft_knoten}"/> nella direzione da mostrare</target>
 </trans-unit>
+<trans-unit id="sef969e66b04c1440">
+  <source>Das System hat an den freien Knoten keine Masse, deshalb gibt es keine Eigenwerte und Eigenformen. Masse entsteht aus der Wichte der Querschnitte, aus Knotenmassen und aus Lastfällen mit Eintrag in der Spalte „Masse“.</source>
+  <target>Il sistema non ha massa nei nodi liberi, quindi non ci sono autovalori né forme modali. La massa deriva dal peso specifico delle sezioni, dalle masse nodali e dai casi di carico con un valore nella colonna «Massa».</target>
+</trans-unit>
+<trans-unit id="sb95df093651809be">
+  <source>Zeitverlauf: nicht gerechnet, das System hat keine Masse</source>
+  <target>Storia temporale: non calcolata, il sistema non ha massa</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

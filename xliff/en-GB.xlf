@@ -7787,6 +7787,14 @@ The file is saved in the default download folder</target>
   <source>Hinweis Zeitverlauf: im Lastfall <x id="0" equiv-text="${z.kraft_lf}"/> gibt es am Knoten <x id="1" equiv-text="${z.kraft_knoten}"/> keine Last in der Richtung, die dargestellt werden soll</source>
   <target>Note on time history: in load case <x id="0" equiv-text="${z.kraft_lf}"/> there is no load at node <x id="1" equiv-text="${z.kraft_knoten}"/> in the direction to be displayed</target>
 </trans-unit>
+<trans-unit id="sef969e66b04c1440">
+  <source>Das System hat an den freien Knoten keine Masse, deshalb gibt es keine Eigenwerte und Eigenformen. Masse entsteht aus der Wichte der Querschnitte, aus Knotenmassen und aus Lastfällen mit Eintrag in der Spalte „Masse“.</source>
+  <target>The system has no mass at the free nodes, so there are no eigenvalues and mode shapes. Mass comes from the specific weight of the cross-sections, from nodal masses and from load cases with an entry in the “Mass” column.</target>
+</trans-unit>
+<trans-unit id="sb95df093651809be">
+  <source>Zeitverlauf: nicht gerechnet, das System hat keine Masse</source>
+  <target>Time history: not calculated, the system has no mass</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -3977,6 +3977,32 @@ PRUEFUNGEN.append((_T80B, 'Animation: Anzahl der starren Enden', 4.0, 0.0, lambd
 PRUEFUNGEN.append((_T80B, 'Animation: starre Enden schließen an die Biegelinie an [Pixel]', 0.0, 1e-4, lambda z: starr_animation(z)[0]))
 
 
+# T81: System ohne Masse (V3.14.10): Meldung statt willkürlicher Eigenformen
+_KEINE_MASSE = 'Das System hat an den freien Knoten keine Masse, deshalb gibt es keine Eigenwerte und Eigenformen.'
+_ENDE_OK = 'Berechnung erfolgreich beendet'
+
+
+def _t81_zeile(anfang):
+    return lambda z: float(any(r.startswith(anfang) for r in z))
+
+
+for _m, _ohne_masse, _erfolg in (('t81a_keine_masse_gsl', 1, 0), ('t81a2_keine_masse_vektoriteration', 1, 0), ('t81a3_keine_masse_arpack', 1, 0),
+                                 ('t81b_masse_nur_im_lager', 1, 0), ('t81c_mindestmasse', 0, 1), ('t81d_keine_masse_zeitverlauf', 1, 0),
+                                 ('t81e_keine_masse_stoss', 1, 1), ('t81f_keine_masse_erdbeben', 1, 0)):
+    PRUEFUNGEN.append((_m, 'Meldung „keine Masse“ im Protokoll', float(_ohne_masse), 0.0, _t81_zeile('Ꚛ ' + _KEINE_MASSE)))
+    PRUEFUNGEN.append((_m, 'Meldung „keine Masse“ in den Ergebnissen', float(_ohne_masse), 0.0, _t81_zeile('## ' + _KEINE_MASSE)))
+    PRUEFUNGEN.append((_m, 'Tabellen der Eigenformen', 1.0 - _ohne_masse, 0.0, _t81_zeile('## Eigenform 1')))
+    PRUEFUNGEN.append((_m, 'Berechnung erfolgreich beendet', float(_erfolg), 0.0, _t81_zeile(_ENDE_OK)))
+    PRUEFUNGEN.append((_m, 'Dialog „keine Masse“ am Ende', 1.0 - _erfolg, 0.0, _t81_zeile('##DIALOG ' + _KEINE_MASSE)))
+PRUEFUNGEN.append(('t81a_keine_masse_gsl', 'PDF: Meldung', 1.0, 0.0, lambda z: pdf_hat(z, r'^Das System hat an den freien Knoten keine Masse')))
+PRUEFUNGEN.append(('t81a_keine_masse_gsl', 'PDF: keine Eigenform', 0.0, 0.0, lambda z: pdf_hat(z, r'^\s*Eigenform 1')))
+PRUEFUNGEN.append(('t81d_keine_masse_zeitverlauf', 'Meldung: Zeitverlauf nicht gerechnet', 1.0, 0.0, _t81_zeile('Zeitverlauf: nicht gerechnet, das System hat keine Masse')))
+PRUEFUNGEN.append(('t81d_keine_masse_zeitverlauf', 'keine Ergebnisse des Zeitverlaufs', 0.0, 0.0, _t81_zeile('## Zeitverlauf')))
+PRUEFUNGEN.append(('t81e_keine_masse_stoss', 'Stoß auf masselosen Träger: max w nach dem Stoßfaktor [mm]', 20.2375, 0.005 * 20.2375, lambda z: zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm')))
+PRUEFUNGEN.append(('t81e_keine_masse_stoss', 'kein Hinweis auf T₁/20', 0.0, 0.0, lambda z: float(any('T₁/20' in r for r in z))))
+PRUEFUNGEN.append(('t81f_keine_masse_erdbeben', 'Statik trotzdem gerechnet: Lagerkraft [kN]', 10.0, 1e-3, lambda z: abs(knotenwerte(z, 1, '## Lagerreaktionen')[1])))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

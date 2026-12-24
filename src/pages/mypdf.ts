@@ -3,7 +3,7 @@ import { ersatzkraft_tabelle, ersatzkraft_texte, mit_sub } from './ersatzkraft_l
 import { multimodal_bericht } from './multimodal';
 import { verschiebung_bericht } from './stockwerk';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
-import { bau_zustand_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hoehe, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
+import { bau_zustand_text, keine_masse_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hoehe, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { ausfall_text, knotenfeder_eingabe_zeilen } from "./prot_eingabe";
 import { zv_erg } from "./zeitverlauf";
 import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
@@ -26,7 +26,7 @@ import { fontBold } from "../fonts/FreeSans-bold.js";
 import htmlToPdfmake from "html-to-pdfmake";
 //import { tabQWerte, schnittgroesse, bezugswerte } from "./duennQ"
 
-import { dyn_omega, dyn_N_name, eigenform_print, ersatz_erg, mm_erg } from "./rechnen_ergebnisse";
+import { dyn_omega, dyn_N_name, dyn_keine_masse, eigenform_print, ersatz_erg, mm_erg } from "./rechnen_ergebnisse";
 import { nelem_koppelfedern } from "./rechnen_system";
 import { dyn_neigv } from "./rechnen_optionen";
 import { stadyn, matprop_flag } from "./rechnen_optionen";
@@ -1638,7 +1638,11 @@ export async function my_jspdf() {
     if ((stadyn > 0) && (dyn_neigv > 0)) {
 
       yy = testSeite(yy, fs, 1, 5);
-      {
+      if (dyn_keine_masse) {
+        yy = pdf_absatz('<b>' + msg('Eigenwerte') + '</b>', yy, links, fs);
+        yy = pdf_absatz(keine_masse_text(), yy, links, fs);
+        yy = neueZeile(yy, fs, 1);
+      } else {
         const mb = modal_bericht();
         const kopf: [string, string][] = [["Eig No", ""], [msg('Frequenz') + " [Hz]", ""], [msg('Periode') + " [sec]", ""], ...(mb ? mb.kopf : [])];
         const zeilen: string[][] = [];
@@ -1683,7 +1687,7 @@ export async function my_jspdf() {
         yy = neueZeile(yy, fs, 1);
       }
 
-      for (let ieigv = 0; ieigv < dyn_neigv; ieigv++) {
+      for (let ieigv = 0; ieigv < dyn_neigv && !dyn_keine_masse; ieigv++) {
         //   Eigenformen
         {
           yy = testSeite(yy, fs, 1, 5);

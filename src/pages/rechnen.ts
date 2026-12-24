@@ -22,6 +22,7 @@ import {
     interpolieren,
     extrem_neu,
     extrem_dazu,
+    zv_erg,
     set_zv_erg,
     set_dyn_modal,
     dyn_modal,
@@ -141,6 +142,8 @@ import {
     dyn_omega,
     set_dyn_omega,
     set_dyn_N_name,
+    dyn_keine_masse,
+    set_dyn_keine_masse,
     maxValue_dyn_eigenform,
     set_maxValue_dyn_eigenform,
     set_dyn_el_aus,
@@ -231,7 +234,7 @@ import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
 import { init_grafik, drawsystem, init_two, init_panel, set_unit_grafik, reset_dyn_eigenformen, ergebnisse_grafik_loeschen } from "./grafik";
 import { show_controller_bettung, show_controller_pruefen, show_controller_results, show_controller_truss } from "../components/dr-control-panel"
-import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, kontroll_text, kurve_laststeigerung } from "./ausgabe"
+import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, keine_masse_text, kontroll_text, kurve_laststeigerung } from "./ausgabe"
 import { verlauf, verlauf_start, verlauf_kombination, verlauf_schritt, verlauf_iteration, verlauf_punkt, verlauf_pause, verlauf_ende, abbruch_grund } from "./nl_verlauf"
 import { stufen_loeschen, stufe_merken, stufen_ende } from "./nl_stufen"
 import { ausgabe_umhuellende } from "./umhuellende"
@@ -1050,6 +1053,7 @@ async function calculate() {
 
     keineKonvergenzErreicht = false;
     keineKonvergenzErreicht_eigv = false;
+    set_dyn_keine_masse(false)
     alpha_cr_2_low = false;
     alpha_cr_erreicht_unter_1 = false;
 
@@ -1875,7 +1879,10 @@ async function calculate() {
             const Mphi = dyn_modal_rechnen(mass_matrix);
             if (zeitverlauf_rechnen() && statik_ok) {
                 const ohne_eigenformen = zeitintegration && zeitverlauf.daempfung === 'rayleigh'
-                if (keineKonvergenzErreicht_eigv && !ohne_eigenformen) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
+                // ohne Masse geht nur die Zeitintegration ohne modale Dämpfung (z. B. Stoß auf einen masselosen Träger)
+                const ohne_masse_moeglich = zeitintegration && !daempfung_werte(zeitverlauf, dyn_omega).some((xi) => xi !== 0.0)
+                if (dyn_keine_masse && !ohne_eigenformen && !ohne_masse_moeglich) write(msg('Zeitverlauf: nicht gerechnet, das System hat keine Masse'))
+                else if (keineKonvergenzErreicht_eigv && !ohne_eigenformen) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
                 else dyn_zeitverlauf(stiff, mass_matrix, Mphi, statik, nl);
             }
             dyn_ausgabe(newDiv)
@@ -1912,7 +1919,15 @@ async function calculate() {
             });
             await dialogAlert.confirm();
         }
-        else if (keineKonvergenzErreicht || alpha_cr_2_low || keineKonvergenzErreicht_eigv) {
+        else if (keineKonvergenzErreicht || alpha_cr_2_low || keineKonvergenzErreicht_eigv || (dyn_keine_masse && zv_erg === null)) {
+            if (dyn_keine_masse && zv_erg === null) {
+                const dialogAlert = new AlertDialog({
+                    trueButton_Text: "ok",
+                    question_Text: keine_masse_text(),
+                });
+                await dialogAlert.confirm();
+            }
+
             if (keineKonvergenzErreicht) {
                 write('Ꚛ ' + msg('FEHLER - Es gab in mindestens einer Kombination keine Konvergenz der Verformungen/Kräfte'))
 
@@ -2044,6 +2059,20 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
             set_maxValue_dyn_eigenform(new Array(dyn_neigv).fill(0.0))
             return
         }
+    }
+
+    // ohne Masse gibt es keine Eigenwerte (alle Frequenzen unendlich), die Löser liefern dann beliebige Eigenformen
+    let masse_vorhanden = false
+    for (i = 0; i < neq; i++) {
+        if (mass_matrix[i][i] !== 0.0) masse_vorhanden = true
+    }
+    if (!masse_vorhanden) {
+        write('Ꚛ ' + keine_masse_text())
+        set_dyn_keine_masse(true)
+        for (i = 0; i < dyn_neigv; i++) dyn_omega[i] = Infinity
+        set_eigenform_dyn(Array.from(Array(dyn_neigv), () => new Array(neq).fill(0.0)));
+        set_maxValue_dyn_eigenform(new Array(dyn_neigv).fill(0.0))
+        return
     }
 
     let kstiff_array = new Float64Array(neq * neq);
@@ -4279,7 +4308,7 @@ function zv_direkt_angaben(name: string, loes: TDynLoesung, dt: number, ausgabe_
     if (!loes.energie) return null
     const hinweise: string[] = []
     const T1 = 2.0 * Math.PI / omega_1
-    if (dt > T1 / 20.0 * (1.0 + 1e-6)) {
+    if (T1 > 0.0 && dt > T1 / 20.0 * (1.0 + 1e-6)) {      // T1 = 0: System ohne Masse
         hinweise.push(msg(str`Hinweis: der Zeitschritt ist größer als T₁/20 = ${myFormat(T1 / 20.0, 3, 5)} s, die Periode wird ungenau.`))
     }
     for (const text of loes.hinweise) {

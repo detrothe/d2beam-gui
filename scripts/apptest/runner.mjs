@@ -147,8 +147,10 @@ for (const f of files) {
     await sleep(6000);
     // nichtlineare Rechnung läuft asynchron (Verlaufsdialog): warten, bis sie fertig ist; Fehlermeldungen am Ende
     // (AlertDialog, dialog.confirm-dialog) schließen, sonst wartet rechnen() darauf (Schließen gilt wie „ok“)
+    // Ihr Text kommt als Zeile ##DIALOG an das Ende der Ergebnisse
+    const dialoge = [];
     while (globalThis.__d2beam_rechnet) {
-      for (const d of document.querySelectorAll('dialog.confirm-dialog[open]')) d.close();
+      for (const d of document.querySelectorAll('dialog.confirm-dialog[open]')) { dialoge.push(d.textContent.trim().replace(/\\s+/g, ' ')); d.close(); }
       await sleep(200);
     }
     await sleep(500);
@@ -529,6 +531,7 @@ for (const f of files) {
       await m.my_jspdf();
       if (blob) pdf = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
     }
+    for (const text of dialoge) txt += '##DIALOG ' + text + nl;
     return out + nl + '=====RESULTS=====' + nl + txt + (pdf ? '=====PDFDATA=====' + pdf : '');
   })()`);
   const name = f.split('/').pop().replace('.d2beam', '.txt');
