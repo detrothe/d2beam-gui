@@ -3938,6 +3938,45 @@ for _e in (4, 10):
     PRUEFUNGEN.append((_T79B, f'Strang: Vorverformung am Zwischenknoten, Element {_e} [mm]', -19.2, 1e-3, lambda z, e=_e: figur_quer(z, 'vorverformung:1', e, 2, 0, _ACHSE79[_T79B])))
 
 
+# T80: starre Stabenden in Knickfigur, Schiefstellung und dynamischer Eigenform (V3.14.9), auch t72a und t72b
+def starr_gemeinsam(z, art, stellen):
+    """Abstand der gezeichneten Knoten zweier starrer Enden am selben Knoten, geteilt durch den Maßstab [m]"""
+    enden, sf = figur_starr(z, art)
+    p, q = enden[stellen[0]], enden[stellen[1]]
+    return math.hypot(p[0] - q[0], p[1] - q[1]) / sf
+
+
+def starr_animation(z):
+    """animierte Eigenform: größter Abstand [Pixel] der starren Enden (Linien mit zwei Punkten, Knoten zuerst) von der nächsten
+    Biegelinie, unverformt und verformt, und die Anzahl der starren Enden"""
+    linien = figur_punkte(z, 'dyn_animation')
+    kurven = [p for p in linien.values() if len(p) > 2]
+    starre = [p for p in linien.values() if len(p) == 2]
+    abstand = 0.0
+    for p in starre:
+        abstand = max(abstand, min(max(math.hypot(p[1][1] - q[1], p[1][2] - q[2]), math.hypot(p[1][3] - q[3], p[1][4] - q[4]))
+                                   for k in kurven for q in (k[0], k[-1])))
+    return abstand, len(starre)
+
+
+_T80A, _T80B = 't80a_starr_knickfigur', 't80b_starr_dyn_eigenform'
+for _m, _art, _zahl in ((_T80A, 'knickfigur', 4), (_T80A, 'schiefstellung', 4), (_T80B, 'dyn_eigenform', 4),
+                        ('t72a_figuren_zeitverlauf', 'dyn_eigenform', 3), ('t72b_figuren_th2', 'knickfigur', 2), ('t72b_figuren_th2', 'schiefstellung', 2)):
+    PRUEFUNGEN.append((_m, f'{_art}: Anzahl der gezeichneten starren Enden', float(_zahl), 0.0, lambda z, a=_art: float(len(figur_starr(z, a)[0]))))
+    PRUEFUNGEN.append((_m, f'{_art}: starre Enden schließen an die Biegelinie an, Sprung [mm]', 0.0, 1e-4, lambda z, a=_art: 1000.0 * starr_anschluss(z, a)))
+for _m, _art in ((_T80A, 'knickfigur'), (_T80A, 'schiefstellung'), (_T80B, 'dyn_eigenform')):
+    PRUEFUNGEN.append((_m, f'{_art}: starre Enden von Stütze und Riegel treffen sich am Knoten, Abstand [mm]', 0.0, 1e-4,
+                       lambda z, a=_art: 1000.0 * starr_gemeinsam(z, a, ((2, 2), (3, 1)))))
+    PRUEFUNGEN.append((_m, f'{_art}: Einspannung bleibt stehen, Verschiebung [mm]', 0.0, 1e-4, lambda z, a=_art: math.hypot(*starr_lager(z, a, (1, 1), 0, 0, 0))))
+    PRUEFUNGEN.append((_m, f'{_art}: Rollenlager 30° quer zur Rollbahn, Verschiebung / längs', 0.0, 1e-5,
+                       lambda z, a=_art: (lambda v: v[1] / v[0])(starr_lager(z, a, (4, 2), 6, -4, 30))))
+    PRUEFUNGEN.append((_m, f'{_art}: Fachwerkstab beginnt am Knoten, Abstand [m]', 0.0, 1e-6,
+                       lambda z, a=_art: math.hypot(figur_punkte(z, a)[5][0][1] - 4.0, figur_punkte(z, a)[5][0][2])))
+PRUEFUNGEN.append((_T80A, 'schiefstellung: vorgegebene Verschiebung am Knoten 2 [mm]', 30.0, 1e-3, lambda z: abs(starr_lager(z, 'schiefstellung', (2, 2), 1, -4, 0)[0])))
+PRUEFUNGEN.append((_T80B, 'Animation: Anzahl der starren Enden', 4.0, 0.0, lambda z: float(starr_animation(z)[1])))
+PRUEFUNGEN.append((_T80B, 'Animation: starre Enden schließen an die Biegelinie an [Pixel]', 0.0, 1e-4, lambda z: starr_animation(z)[0]))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

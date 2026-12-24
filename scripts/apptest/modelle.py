@@ -2815,5 +2815,21 @@ m.lager(a, (1, 1, 0)); m.lager(b, (1, 0, 0)); m.knotenlast(b, 1, 0.0, 10000.0); 
 for _n, _typ, _teil in (("d_vorverformung_starr_schicht_nl", 4, 6), ("e_vorverformung_starr_schicht4_nl", 7, 2)):
     m = nl_th2("t79" + _n[0], _typ, _teil, 5.0, 0.0, N=-500.0, n=4); _st = [x for x in m.d["elements"] if x["className"] == "TCAD_Stab"][0]; _st["aL"] = _st["aR"] = 1.0
     m.vorverformung(_st, 1, w79(1.0), w79(2.5), w79(4.0), eingabeart=1); m.d["apptest"] = _FIG79; m.save("t79" + _n + ".d2beam")
+# T80: starre Stabenden in Knickfigur, Schiefstellung und dynamischer Eigenform (V3.14.9): Rahmen wie t74, Stütze oben und Riegel mit
+#      starren Enden am gemeinsamen Knoten, Rollenlager 30°, Fachwerkstab mit stehen gebliebenem aL; a: Th. II. O., b: Dynamik mit Animation
+for _n in ("a_starr_knickfigur", "b_starr_dyn_eigenform"):
+    m = M("t80" + _n, th2=_n.startswith("a"), nlf=1, kombis=[["K1", "1"]]); m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(1, -4); c = m.knoten(6, -4); d = m.knoten(4, 0)
+    m.stab(a, b, aL=0.4, aR=0.3, nTeil=2); m.stab(b, c, aL=0.5, aR=0.6, nTeil=2)
+    st = m.stab(d, c); st["stabTyp"] = 1; st["aL"] = 0.5
+    m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.d["elements"][-1]["node"]["phi"] = 30
+    m.knotenlast(b, 1, 0.0, 100.0)
+    if _n.startswith("a"):
+        m.d["maxU_node_ID"] = "2"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "30"
+        m.d["apptest"] = {"figuren": ["knickfigur", "schiefstellung"]}
+    else:
+        m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2
+        m.d["apptest"] = {"figuren": ["dyn_eigenform", "dyn_animation"]}
+    m.save("t80" + _n + ".d2beam")
 
 print("Modelle geschrieben")

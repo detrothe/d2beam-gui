@@ -14,7 +14,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.14.8, 23.12.2026): 2280/2280 Prüfungen bestanden, 410 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.14.9, 24.12.2026): 2307/2307 Prüfungen bestanden, 412 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -198,8 +198,8 @@ Entwurf: `schichtenstab_entwurf.md`.
   (Handbuch 16, Ergebnisse). Noch nicht enthalten: die Normalkraft aus Elementlasten bei der M-N-Interaktion nichtlinearer Federn.
 - **Verformungsfiguren bei starrem Stabanfang: fertig (V3.14.2, t72).** Zeitverlauf, dynamische Eigenformen und
   Stabvorverformung begannen ohne `aL`; bei Knickfigur und Schiefstellung war nur der Maßpfeil versetzt. Die starren Enden
-  selbst zeichnet d2beam bei den statischen Verformungen und im Zeitverlauf (V3.14.3, t73), bei den Eigenformen, der
-  Schiefstellung noch nicht (bei der Stabvorverformung seit V3.14.8).
+  selbst zeichnet d2beam im Zeitverlauf seit V3.14.3 (t73), bei der Stabvorverformung seit V3.14.8 (t79), bei Knickfigur,
+  Schiefstellung und dynamischen Eigenformen, auch animiert, seit V3.14.9 (t80).
 - **Statische Verformungen, starre Enden: fertig (V3.14.4, t74).** Am gedrehten Lager in die globalen Richtungen gedreht; bei
   Kombinationen nach Th. I. O. blieben sie in der Ausgangslage stehen, weil die Überlagerung nie lief (`el[…].elTyp` gibt es nicht).
 - **Bodenpressung bei Kombinationen nach Th. I. O.: fertig (V3.14.5, t75).** War immer 0 (Zeichnung, Tabelle, PDF), weil die Abfrage

@@ -38,7 +38,7 @@ import { nNodeDisps, nodeDisp0 } from "./rechnen_zustand";
 import { System, STABWERK, app } from "./globals";
 import { maxValue_dyn_eigenform, dyn_el_aus, mm_erg } from "./rechnen_ergebnisse";
 import { dyn_neigv } from "./rechnen_optionen";
-import { stabvorverformung_komb } from "./rechnen_system";
+import { stabvorverformung_komb, eigenform_container_u, eigenform_dyn, u0_komb } from "./rechnen_system";
 import { nnodalMass, nodalmass } from "./rechnen_zustand";
 
 import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, verformungen_einschalten, set_reset_dyn_eigenformen_hook } from '../components/dr-control-panel'
@@ -3606,6 +3606,7 @@ export function drawsystem(svg_id = 'artboard') {
             let scalefactor = 0.1 * slmax / maxValue_eigv[ikomb - 1][draw_eigenform - 1]    //maxValue_komb[iLastfall - 1].disp
             if (maxValue_eigv[ikomb - 1][draw_eigenform - 1] < 0.01) scalefactor = 0.1 * slmax
             scalefactor *= scaleFactor_panel
+            figur_massstab = scalefactor
 
             for (let ielem = 0; ielem < nelem; ielem++) {
 
@@ -3613,16 +3614,13 @@ export function drawsystem(svg_id = 'artboard') {
 
                 maxU = 0.0
 
-                let aL = stab[ielem].aL
-
                 let si = stab[ielem].sinus
                 let co = stab[ielem].cosinus
 
-
-                let xs1 = stab[ielem].x1 + co * aL;
-                let zs1 = stab[ielem].z1 + si * aL;
+                const [xs1, zs1] = elastischer_anfang(ielem)
 
                 element[ielem].get_edispL_eigenform(edispL, ikomb, draw_eigenform)
+                draw_starre_enden(two, ielem, (ik) => knotenverschiebung(ik, (ieq) => eigenform_container_u[ikomb - 1]._(ieq, draw_eigenform)), scalefactor, 7)
 
                 sl = element[ielem].sl
                 dx = sl / nelTeilungen
@@ -3721,6 +3719,7 @@ export function drawsystem(svg_id = 'artboard') {
             let scalefactor = 0.1 * slmax / maxValue_dyn_eigenform[draw_dyn_eigenform - 1]    //maxValue_komb[iLastfall - 1].disp
 
             scalefactor *= scaleFactor_panel
+            figur_massstab = scalefactor
 
             // animiert: Linien zeichnet anim_bild() auf dem Canvas darüber, hier nur Punkte sammeln (und Hüllkurve)
             const animiert = show_dyn_animate_eigenformen && svg_id === 'artboard'
@@ -3743,6 +3742,9 @@ export function drawsystem(svg_id = 'artboard') {
                 const [xs1, zs1] = elastischer_anfang(ielem)
 
                 element[ielem].get_edispL_dyn_eigenform(edispL, draw_dyn_eigenform - 1)
+                const verschiebung = (ik: number) => knotenverschiebung(ik, (ieq) => eigenform_dyn[draw_dyn_eigenform - 1][ieq])
+                if (animiert) anim_starre_enden(two, ielem, verschiebung, scalefactor)
+                else draw_starre_enden(two, ielem, verschiebung, scalefactor, 7)
 
                 dx = element[ielem].sl / nelTeilungen
                 eta = element[ielem].eta
@@ -3851,6 +3853,7 @@ export function drawsystem(svg_id = 'artboard') {
             let scalefactor = 0.1 * slmax / maxValue_u0[ikomb - 1].u0
 
             scalefactor *= scaleFactor_panel
+            figur_massstab = scalefactor
 
             for (let ielem = 0; ielem < nelem; ielem++) {
 
@@ -3858,16 +3861,13 @@ export function drawsystem(svg_id = 'artboard') {
 
                 maxU = 0.0
 
-                let aL = stab[ielem].aL
-
                 let si = stab[ielem].sinus
                 let co = stab[ielem].cosinus
 
-
-                let xs1 = stab[ielem].x1 + co * aL;
-                let zs1 = stab[ielem].z1 + si * aL;
+                const [xs1, zs1] = elastischer_anfang(ielem)
 
                 element[ielem].get_edispL_schiefstellung(edispL, ikomb - 1)
+                draw_starre_enden(two, ielem, (ik) => knotenverschiebung(ik, (ieq) => u0_komb[ieq][ikomb - 1]), scalefactor, 7)
 
                 dx = element[ielem].sl / nelTeilungen
                 eta = element[ielem].eta
@@ -5218,8 +5218,8 @@ function elastischer_anfang(ielem: number): [number, number] {
 
 // App-Test: gezeichnete Punkte einer Verformungsfigur [Element, x, x0, z0 (unverformt), X, Z (gezeichnet)] in Metern
 let figur_punkte: number[][] | null = null
-let figur_massstab = 0.0       // Maßstab der zuletzt gezeichneten statischen Verformungen bzw. Bodenpressung
-// dazu die starren Enden (statisch und Zeitverlauf) [Element, Ende 1/2, X, Z am Knoten, X, Z am elastischen Teil]
+let figur_massstab = 0.0       // Maßstab der zuletzt gezeichneten Figur (ohne Zeitverlauf)
+// dazu die starren Enden [Element, Ende 1/2, X, Z am Knoten, X, Z am elastischen Teil]
 let figur_starr: number[][] | null = null
 
 //--------------------------------------------------------------------------------------------------------
@@ -5227,8 +5227,8 @@ export function figur_werte(art: string, lastfall = 1): { massstab: number, punk
     //----------------------------------------------------------------------------------------------------
     // Eine Verformungsfigur zeichnen und die gezeichneten Punkte zurückgeben (App-Test), jeweils erste Eigenform;
     // lastfall wie in der Auswahl der Grafik (Lastfälle, dann Kombinationen): 'statisch' (mit Maßstab), 'zeitverlauf'
-    // (gewählter Zeitpunkt, mit Maßstab), 'dyn_eigenform', 'knickfigur', 'schiefstellung', 'vorverformung',
-    // 'bodenpressung' (mit Maßstab), 'zuwachs' = 'statisch' als Zuwachs der Bauphase,
+    // (gewählter Zeitpunkt), 'dyn_eigenform', 'knickfigur', 'schiefstellung', 'vorverformung', 'bodenpressung',
+    // 'dyn_animation' = Linien der animierten Eigenform zum größten Ausschlag, in Pixeln, 'zuwachs' = 'statisch' als Zuwachs der Bauphase,
     // 'gesamt' = 'statisch' mit Schiefstellung und Stabvorverformung
     // 'starr_moment': je Stab die Momente der starren Enden [Element, 0, Knoten, elastischer Anfang, Ende, Knoten]
     if (art === 'starr_moment') {
@@ -5240,11 +5240,12 @@ export function figur_werte(art: string, lastfall = 1): { massstab: number, punk
         return { massstab: 1.0, punkte: [], starr: momente }
     }
     const alt = [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
-        show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall, bau_zuwachs, show_gesamtverformung] as const
+        show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall, bau_zuwachs, show_gesamtverformung, show_dyn_animate_eigenformen] as const
     show_verformungen = art === 'zeitverlauf' || art === 'statisch' || art === 'zuwachs' || art === 'gesamt'
     show_gesamtverformung = art === 'gesamt'
     bau_zuwachs = art === 'zuwachs'
-    show_dyn_eigenformen = art === 'dyn_eigenform'
+    show_dyn_eigenformen = art === 'dyn_eigenform' || art === 'dyn_animation'
+    show_dyn_animate_eigenformen = art === 'dyn_animation'
     show_eigenformen = art === 'knickfigur'
     show_schiefstellung = art === 'schiefstellung'
     show_stabvorverformung = art === 'vorverformung'
@@ -5256,15 +5257,21 @@ export function figur_werte(art: string, lastfall = 1): { massstab: number, punk
     figur_starr = []
     try {
         drawsystem()
-        let massstab = 0.0
+        let massstab = figur_massstab
         if (art === 'zeitverlauf') massstab = zv_massstab_u()
-        if (art === 'statisch' || art === 'zuwachs' || art === 'gesamt' || art === 'bodenpressung' || art === 'vorverformung') massstab = figur_massstab
+        if (art === 'dyn_animation') {
+            figur_punkte = []
+            for (let n = 0; n < anim_linien.length; n++) {
+                const p = anim_linien[n]
+                for (let i = 0; i < p.length; i += 4) figur_punkte.push([n + 1, 0, p[i], p[i + 1], p[i] + p[i + 2], p[i + 1] + p[i + 3]])
+            }
+        }
         return { massstab: massstab, punkte: figur_punkte, starr: figur_starr }
     } finally {
         figur_punkte = null
         figur_starr = null;
         [show_verformungen, show_dyn_eigenformen, show_eigenformen, show_schiefstellung, show_stabvorverformung,
-            show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall, bau_zuwachs, show_gesamtverformung] = alt
+            show_bodenpressung, draw_dyn_eigenform, draw_eigenform, draw_lastfall, bau_zuwachs, show_gesamtverformung, show_dyn_animate_eigenformen] = alt
         drawsystem()
     }
 }
@@ -5324,11 +5331,14 @@ function zv_knotenverschiebung(ik: number, i: number): number[] {
 }
 
 //--------------------------------------------------------------------------------------------------------
-function draw_zv_starre_enden(two: Two, ielem: number, i: number, sf: number) {
+function starre_enden_punkte(ielem: number, verschiebung: (ik: number) => number[], sf: number): number[][] {
     //----------------------------------------------------------------------------------------------------
-    // Starre Stabenden in der Verformungsfigur zum Zeitpunkt t_i: gerade Linie vom verschobenen Knoten, um die
-    // überhöhte Knotendrehung geneigt (linearisiert wie bei den statischen Verformungen)
-    if (System !== 0 || !biegestab(stab[ielem].elTyp)) return
+    // Starre Stabenden in einer Verformungsfigur: gerade Linie vom verschobenen Knoten, um die überhöhte Knotendrehung
+    // geneigt (linearisiert wie bei den statischen Verformungen). verschiebung(ik) = u, w, phi des Knotens ik in seinem
+    // Koordinatensystem (gedrehtes Lager). Je Ende [Ende 1/2, x, z Knoten, x, z elastischer Teil (unverformt),
+    // X, Z Knoten, X, Z elastischer Teil (verformt)]
+    const enden: number[][] = []
+    if (System !== 0 || !biegestab(stab[ielem].elTyp)) return enden
     const co = stab[ielem].cosinus, si = stab[ielem].sinus
     for (let ende = 0; ende < 2; ende++) {
         let a: number, ik: number, xk: number, zk: number      // a: Länge in Stabrichtung, am Stabende negativ
@@ -5344,16 +5354,53 @@ function draw_zv_starre_enden(two: Two, ielem: number, i: number, sf: number) {
             zk = stab[ielem].z2
         }
         if (a === 0.0) continue
-        const [ur, wr, phi] = zv_knotenverschiebung(ik, i)
+        const [ur, wr, phi] = verschiebung(ik)
         const u = node[ik].co * ur + node[ik].si * wr          // global
         const w = -node[ik].si * ur + node[ik].co * wr
-        const xa = xk + u * sf, za = zk + w * sf
-        const xe = xk + a * co + (u + a * phi * si) * sf
-        const ze = zk + a * si + (w - a * phi * co) * sf
-        const line = two.makeLine(tr.xPix(xa), tr.zPix(za), tr.xPix(xe), tr.zPix(ze))
-        line.linewidth = 5 / devicePixelRatio                  // dicker als die Biegelinie
-        figur_starr?.push([ielem + 1, ende + 1, xa, za, xe, ze])
+        const x0 = xk + a * co, z0 = zk + a * si
+        enden.push([ende + 1, xk, zk, x0, z0, xk + u * sf, zk + w * sf, x0 + (u + a * phi * si) * sf, z0 + (w - a * phi * co) * sf])
     }
+    return enden
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_starre_enden(two: Two, ielem: number, verschiebung: (ik: number) => number[], sf: number, breite: number) {
+    //----------------------------------------------------------------------------------------------------
+    for (const [ende, , , , , xa, za, xe, ze] of starre_enden_punkte(ielem, verschiebung, sf)) {
+        const line = two.makeLine(tr.xPix(xa), tr.zPix(za), tr.xPix(xe), tr.zPix(ze))
+        line.linewidth = breite                                // dicker als die Biegelinie
+        figur_starr?.push([ielem + 1, ende, xa, za, xe, ze])
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function anim_starre_enden(two: Two, ielem: number, verschiebung: (ik: number) => number[], sf: number) {
+    //----------------------------------------------------------------------------------------------------
+    // animierte Eigenform: die Linien zeichnet anim_bild(), hier nur die Punkte sammeln, dazu die Hüllkurve
+    for (const [, xk, zk, x0, z0, xa, za, xe, ze] of starre_enden_punkte(ielem, verschiebung, sf)) {
+        const x1 = tr.xPix(xk), z1 = tr.zPix(zk), x2 = tr.xPix(x0), z2 = tr.zPix(z0)
+        const dx1 = tr.xPix(xa) - x1, dz1 = tr.zPix(za) - z1
+        const dx2 = tr.xPix(xe) - x2, dz2 = tr.zPix(ze) - z2
+        anim_linien.push([x1, z1, dx1, dz1, x2, z2, dx2, dz2])
+        if (show_dyn_huellkurve) {
+            for (const v of [1.0, -1.0]) {
+                const l = two.makeLine(x1 + v * dx1, z1 + v * dz1, x2 + v * dx2, z2 + v * dz2)
+                l.stroke = '#888888'; l.linewidth = 1.5; l.dashes = [6, 4]
+            }
+        }
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function knotenverschiebung(ik: number, wert: (ieq: number) => number): number[] {
+    //----------------------------------------------------------------------------------------------------
+    // u, w, phi des Knotens ik aus einem Vektor des Gleichungssystems (Eigenform, Schiefstellung), festgehalten = 0
+    const werte_k = [0.0, 0.0, 0.0]
+    for (let j = 0; j < 3; j++) {
+        const ieq = node[ik].L[j]
+        if (ieq >= 0) werte_k[j] = wert(ieq)
+    }
+    return werte_k
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -5571,7 +5618,7 @@ function draw_zv_zustand(two: Two) {
             const balken = System === 0 && biegestab(stab[ielem].elTyp)
             const nt = el.nTeilungen || nelTeilungen
             const [xs1, zs1] = elastischer_anfang(ielem)
-            draw_zv_starre_enden(two, ielem, i, sf)
+            draw_starre_enden(two, ielem, (ik) => zv_knotenverschiebung(ik, i), sf, 5 / devicePixelRatio)
             let xx1 = 0.0, zz1 = 0.0, xx2 = 0.0, zz2 = 0.0, maxU = 0.0, x_max = 0.0, z_max = 0.0, xmem = 0.0, zmem = 0.0
             for (let k = 0; k <= nt; k++) {
                 const x = sl * k / nt

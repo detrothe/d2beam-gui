@@ -79,6 +79,7 @@ THEMEN = [
         ("t77", "Th. II. O. in Laststufen"),
         ("t78", "Abtriebskraft an starren Stabenden, Th. II. O."),
         ("t79", "Stabvorverformung an starren Stabenden, Th. II. O."),
+        ("t80", "Starre Stabenden in Knickfigur, Schiefstellung und Eigenform"),
         ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
     ]),
     ("Bauzustände, Kriechen und Schwinden", [
