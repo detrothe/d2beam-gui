@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="480" viewBox="0 0 1020 480" font-family="DejaVu Sans, Arial, sans-serif"><defs><marker id="rot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c00000"/></marker><marker id="blau" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0057b8"/></marker><marker id="schwarz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000000"/></marker></defs><rect width="1020" height="480" fill="#ffffff"/>
+<line x1="40.0" y1="380.0" x2="268.8" y2="36.8" stroke="#808080" stroke-width="1.2" stroke-dasharray="7 5" />
+<line x1="40.0" y1="380.0" x2="144.0" y2="224.0" stroke="#000000" stroke-width="3" stroke-dasharray="" />
+<path d="M40.0 380.0 l-11 17 h22 z" fill="#dddddd" stroke="#000000" stroke-width="1.5"/>
+<line x1="248.0" y1="380.0" x2="248.0" y2="36.8" stroke="#808080" stroke-width="1.2" stroke-dasharray="7 5" />
+<line x1="248.0" y1="380.0" x2="248.0" y2="224.0" stroke="#000000" stroke-width="3" stroke-dasharray="" />
+<path d="M248.0 380.0 l-11 17 h22 z" fill="#dddddd" stroke="#000000" stroke-width="1.5"/>
+<line x1="456.0" y1="380.0" x2="227.2" y2="36.8" stroke="#808080" stroke-width="1.2" stroke-dasharray="7 5" />
+<line x1="456.0" y1="380.0" x2="352.0" y2="224.0" stroke="#000000" stroke-width="3" stroke-dasharray="" />
+<path d="M456.0 380.0 l-11 17 h22 z" fill="#dddddd" stroke="#000000" stroke-width="1.5"/>
+<line x1="144.0" y1="224.0" x2="352.0" y2="224.0" stroke="#000000" stroke-width="6" stroke-dasharray="" />
+<circle cx="40.0" cy="380.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<circle cx="248.0" cy="380.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<circle cx="456.0" cy="380.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<circle cx="144.0" cy="224.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<circle cx="248.0" cy="224.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<circle cx="352.0" cy="224.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<line x1="60.8" y1="224.0" x2="131.0" y2="224.0" stroke="#c00000" stroke-width="2.5" stroke-dasharray="" marker-end="url(#rot)"/>
+<text x="89.4" y="212.0" fill="#c00000" text-anchor="middle" font-size="17">H</text>
+<text x="68.6" y="302.0" fill="#000000" text-anchor="middle" font-size="17">1</text>
+<text x="427.4" y="302.0" fill="#000000" text-anchor="middle" font-size="17">3</text>
+<circle cx="248.0" cy="68.0" r="6" fill="#0057b8" stroke="#0057b8" stroke-width="1.5"/>
+<text x="272.0" y="74.0" fill="#0057b8" text-anchor="start" font-size="20">D</text>
+<text x="235.0" y="302.0" fill="#000000" text-anchor="middle" font-size="17">2</text>
+<path d="M186.0 177.0 Q248.0 203.0 310.0 177.0" fill="none" stroke="#0057b8" stroke-width="2" marker-start="url(#blau)" marker-end="url(#blau)"/>
+<text x="248.0" y="464.0" fill="#000000" text-anchor="middle" font-size="17">kinematisch: alle Achsen durch D</text>
+<line x1="560.0" y1="380.0" x2="788.8" y2="36.8" stroke="#808080" stroke-width="1.2" stroke-dasharray="7 5" />
+<line x1="560.0" y1="380.0" x2="664.0" y2="224.0" stroke="#000000" stroke-width="3" stroke-dasharray="" />
+<path d="M560.0 380.0 l-11 17 h22 z" fill="#dddddd" stroke="#000000" stroke-width="1.5"/>
+<line x1="820.0" y1="380.0" x2="705.6" y2="36.8" stroke="#808080" stroke-width="1.2" stroke-dasharray="7 5" />
+<line x1="820.0" y1="380.0" x2="768.0" y2="224.0" stroke="#000000" stroke-width="3" stroke-dasharray="" />
+<path d="M820.0 380.0 l-11 17 h22 z" fill="#dddddd" stroke="#000000" stroke-width="1.5"/>
+<line x1="976.0" y1="380.0" x2="747.2" y2="36.8" stroke="#808080" stroke-width="1.2" stroke-dasharray="7 5" />
+<line x1="976.0" y1="380.0" x2="872.0" y2="224.0" stroke="#000000" stroke-width="3" stroke-dasharray="" />
+<path d="M976.0 380.0 l-11 17 h22 z" fill="#dddddd" stroke="#000000" stroke-width="1.5"/>
+<line x1="664.0" y1="224.0" x2="872.0" y2="224.0" stroke="#000000" stroke-width="6" stroke-dasharray="" />
+<circle cx="560.0" cy="380.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<circle cx="820.0" cy="380.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<circle cx="976.0" cy="380.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<circle cx="664.0" cy="224.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<circle cx="768.0" cy="224.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<circle cx="872.0" cy="224.0" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<line x1="580.8" y1="224.0" x2="651.0" y2="224.0" stroke="#c00000" stroke-width="2.5" stroke-dasharray="" marker-end="url(#rot)"/>
+<text x="609.4" y="212.0" fill="#c00000" text-anchor="middle" font-size="17">H</text>
+<text x="588.6" y="302.0" fill="#000000" text-anchor="middle" font-size="17">1</text>
+<text x="947.4" y="302.0" fill="#000000" text-anchor="middle" font-size="17">3</text>
+<circle cx="768.0" cy="68.0" r="6" fill="#0057b8" stroke="#0057b8" stroke-width="1.5"/>
+<text x="792.0" y="74.0" fill="#0057b8" text-anchor="start" font-size="20">D</text>
+<text x="812.2" y="302.0" fill="#000000" text-anchor="middle" font-size="17">2</text>
+<line x1="768.0" y1="224.0" x2="768.0" y2="420.0" stroke="#808080" stroke-width="1" stroke-dasharray="2 4" />
+<line x1="768.0" y1="412.0" x2="820.0" y2="412.0" stroke="#000000" stroke-width="1.2" stroke-dasharray="" marker-start="url(#schwarz)" marker-end="url(#schwarz)"/>
+<text x="794.0" y="432.0" fill="#000000" text-anchor="middle" font-size="17">e</text>
+<text x="768.0" y="464.0" fill="#000000" text-anchor="middle" font-size="17">unverschieblich: Achse 2 geht an D vorbei</text>
+</svg>

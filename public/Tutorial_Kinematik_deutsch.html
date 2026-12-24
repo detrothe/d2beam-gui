@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Kinematische Systeme – ein Tutorial für d2beam</title>
+  <style>@font-face { font-family: "DejaVu Math TeX Gyre"; src: local("DejaVu Math TeX Gyre"), url("fonts/DejaVuMathTeXGyre.ttf") format("truetype"); font-display: swap; }
+  math { font-family: "DejaVu Math TeX Gyre", math; }</style>
+  <link rel="canonical" href="https://d2beam-gui.statikverstehen.de/Tutorial_Kinematik_deutsch.html">
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  /* Stil des Theorie-Handbuchs, angelehnt an die Kurzdokumentation */
+  body {
+    font-family: "FreeSans", "DejaVu Sans", Arial, sans-serif;
+    font-size: 1em;
+    line-height: 150%;
+    max-width: 52em;
+    margin: 0 auto;
+    padding: 1em 1.5em 4em 1.5em;
+    color: #111;
+  }
+  h1, h2, h3 { color: #1c1c6a; line-height: 120%; }
+  h1 { font-size: 1.35em; margin-top: 2em; }
+  h2 { font-size: 1.15em; margin-top: 1.4em; }
+  h3 { font-size: 1.05em; }
+  header h1.title { font-size: 1.8em; margin-top: 0.5em; }
+  header .subtitle { font-size: 1.2em; color: #1c1c6a; }
+  header .author, header .date { color: #555; margin: 0.2em 0; }
+  a { color: #1c1c6a; text-decoration: none; }
+  nav#TOC { border: 1px solid #ccc; border-radius: 6px; padding: 0.5em 1em; background: #fafafa; }
+  nav#TOC ul { list-style: none; padding-left: 1.2em; }
+  nav#TOC > ul { padding-left: 0; }
+  figure { margin: 1.5em 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; }
+  figcaption { font-size: 0.92em; color: #333; margin-top: 0.4em; }
+  math[display="block"] { margin: 0.8em 0; overflow-x: auto; overflow-y: hidden; }
+  code { font-size: 0.92em; background: #f2f2f2; padding: 0 0.2em; border-radius: 3px; }
+  span.header-section-number { margin-right: 0.4em; }
+  @media print {
+    body { max-width: none; padding: 0; font-size: 10.5pt; }
+    nav#TOC { border: none; background: none; }
+    figure, math[display="block"] { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+  }
+
+  /* Literaturverzeichnis: Nummer [n] hängend */
+  .literatur p {
+    padding-left: 2.2em;
+    text-indent: -2.2em;
+    margin: 0.3em 0;
+  }
+
+  /* Schmale Bildschirme (Handy): weniger Rand, Formeln etwas kleiner. Breite Formeln (Matrizen) bleiben
+     waagerecht verschiebbar, die Bildlaufleiste darunter wird schmal und hell gehalten. */
+  math[display="block"] { scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; padding-bottom: 2px; }
+  @media (max-width: 600px) {
+    body { padding: 0.8em 0.8em 3em 0.8em; }
+    math[display="block"] { font-size: 0.85em; }
+  }
+
+  /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
+  table { border-collapse: collapse; margin: 1em 0; border-top: 1.5px solid #555; border-bottom: 1.5px solid #555; }
+  th, td { padding: 0.3em 0.7em; vertical-align: top; }
+  thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
+  tbody tr { border-bottom: 1px solid #d8d8d8; }
+  tbody tr:nth-child(even) { background: #f6f6f6; }
+  </style>
+  <meta name="description" content="Tutorial zu d2beam: Kinematische Systeme – vier Beispiele vom Träger ohne waagerechtes Lager über den Rahmen mit vier Gelenken und das Fachwerk ohne Diagonale bis zum Ausnahmefall des Abzählkriteriums, mit animierten Bewegungsfiguren, Handrechnung und Abhilfe.">
+</head>
+<body>
+<!-- Link zur App nur, wenn die Seite direkt (z. B. aus einer Suchmaschine) und nicht aus der App heraus geöffnet ist -->
+<p id="app_link" hidden><a href="/"><b>&#9654; d2beam öffnen – ebene Stabwerke und Fachwerke berechnen</b></a></p>
+<script>if (window.self === window.top && document.referrer.indexOf(location.origin + '/') !== 0) document.getElementById('app_link').hidden = false;</script>
+<p class="pdf_link"><a href="Tutorial_Kinematik_deutsch.pdf" target="_blank">Tutorial als PDF (zum Ausdrucken)</a></p>
+<header id="title-block-header">
+<h1 class="title">Kinematische Systeme – ein Tutorial für d2beam</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<h2 id="toc-title">Inhalt</h2>
+<ul>
+<li><a href="#worum-geht-es" id="toc-worum-geht-es"><span
+class="toc-section-number">1</span> Worum geht es?</a>
+<ul>
+<li><a href="#die-idee-in-d2beam" id="toc-die-idee-in-d2beam"><span
+class="toc-section-number">1.1</span> Die Idee in d2beam</a></li>
+<li><a href="#das-abzählkriterium" id="toc-das-abzählkriterium"><span
+class="toc-section-number">1.2</span> Das Abzählkriterium</a></li>
+</ul></li>
+<li><a href="#beispiel-1-träger-ohne-waagerechtes-lager"
+id="toc-beispiel-1-träger-ohne-waagerechtes-lager"><span
+class="toc-section-number">2</span> Beispiel 1: Träger ohne waagerechtes
+Lager</a>
+<ul>
+<li><a href="#die-aufgabe" id="toc-die-aufgabe"><span
+class="toc-section-number">2.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-von-hand-abzählen"
+id="toc-schritt-1-von-hand-abzählen"><span
+class="toc-section-number">2.2</span> Schritt 1: Von Hand
+abzählen</a></li>
+<li><a href="#schritt-2-rechnen-und-die-bewegungsfigur-ansehen"
+id="toc-schritt-2-rechnen-und-die-bewegungsfigur-ansehen"><span
+class="toc-section-number">2.3</span> Schritt 2: Rechnen und die
+Bewegungsfigur ansehen</a></li>
+<li><a href="#schritt-3-noch-ein-lager-weniger"
+id="toc-schritt-3-noch-ein-lager-weniger"><span
+class="toc-section-number">2.4</span> Schritt 3: Noch ein Lager
+weniger</a></li>
+<li><a href="#schritt-4-reparieren" id="toc-schritt-4-reparieren"><span
+class="toc-section-number">2.5</span> Schritt 4: Reparieren</a></li>
+<li><a href="#was-du-daraus-lernst" id="toc-was-du-daraus-lernst"><span
+class="toc-section-number">2.6</span> Was du daraus lernst</a></li>
+</ul></li>
+<li><a href="#beispiel-2-rahmen-mit-vier-gelenken"
+id="toc-beispiel-2-rahmen-mit-vier-gelenken"><span
+class="toc-section-number">3</span> Beispiel 2: Rahmen mit vier
+Gelenken</a>
+<ul>
+<li><a href="#die-aufgabe-1" id="toc-die-aufgabe-1"><span
+class="toc-section-number">3.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-von-hand-abzählen-1"
+id="toc-schritt-1-von-hand-abzählen-1"><span
+class="toc-section-number">3.2</span> Schritt 1: Von Hand
+abzählen</a></li>
+<li><a href="#schritt-2-rechnen-und-die-bewegungsfigur-ansehen-1"
+id="toc-schritt-2-rechnen-und-die-bewegungsfigur-ansehen-1"><span
+class="toc-section-number">3.3</span> Schritt 2: Rechnen und die
+Bewegungsfigur ansehen</a></li>
+<li><a href="#schritt-3-reparieren-mit-einer-biegesteifen-ecke"
+id="toc-schritt-3-reparieren-mit-einer-biegesteifen-ecke"><span
+class="toc-section-number">3.4</span> Schritt 3: Reparieren mit einer
+biegesteifen Ecke</a></li>
+<li><a href="#schritt-4-reparieren-mit-einer-diagonale"
+id="toc-schritt-4-reparieren-mit-einer-diagonale"><span
+class="toc-section-number">3.5</span> Schritt 4: Reparieren mit einer
+Diagonale</a></li>
+<li><a href="#schritt-5-ein-gelenk-zu-viel-am-knoten"
+id="toc-schritt-5-ein-gelenk-zu-viel-am-knoten"><span
+class="toc-section-number">3.6</span> Schritt 5: Ein Gelenk zu viel am
+Knoten</a></li>
+<li><a href="#was-du-daraus-lernst-1"
+id="toc-was-du-daraus-lernst-1"><span
+class="toc-section-number">3.7</span> Was du daraus lernst</a></li>
+</ul></li>
+<li><a href="#beispiel-3-fachwerk-ohne-diagonale"
+id="toc-beispiel-3-fachwerk-ohne-diagonale"><span
+class="toc-section-number">4</span> Beispiel 3: Fachwerk ohne
+Diagonale</a>
+<ul>
+<li><a href="#die-aufgabe-2" id="toc-die-aufgabe-2"><span
+class="toc-section-number">4.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-von-hand-abzählen-2"
+id="toc-schritt-1-von-hand-abzählen-2"><span
+class="toc-section-number">4.2</span> Schritt 1: Von Hand
+abzählen</a></li>
+<li><a href="#schritt-2-rechnen-und-die-bewegungsfigur-ansehen-2"
+id="toc-schritt-2-rechnen-und-die-bewegungsfigur-ansehen-2"><span
+class="toc-section-number">4.3</span> Schritt 2: Rechnen und die
+Bewegungsfigur ansehen</a></li>
+<li><a href="#schritt-3-die-diagonale-am-falschen-platz"
+id="toc-schritt-3-die-diagonale-am-falschen-platz"><span
+class="toc-section-number">4.4</span> Schritt 3: Die Diagonale am
+falschen Platz</a></li>
+<li><a href="#schritt-4-reparieren-1"
+id="toc-schritt-4-reparieren-1"><span
+class="toc-section-number">4.5</span> Schritt 4: Reparieren</a></li>
+<li><a href="#schritt-5-und-wenn-die-diagonale-keine-kraft-hat"
+id="toc-schritt-5-und-wenn-die-diagonale-keine-kraft-hat"><span
+class="toc-section-number">4.6</span> Schritt 5: Und wenn die Diagonale
+keine Kraft hat?</a></li>
+<li><a href="#was-du-daraus-lernst-2"
+id="toc-was-du-daraus-lernst-2"><span
+class="toc-section-number">4.7</span> Was du daraus lernst</a></li>
+</ul></li>
+<li><a
+href="#beispiel-4-abzählen-ergibt-null-und-trotzdem-bewegt-es-sich"
+id="toc-beispiel-4-abzählen-ergibt-null-und-trotzdem-bewegt-es-sich"><span
+class="toc-section-number">5</span> Beispiel 4: Abzählen ergibt null,
+und trotzdem bewegt es sich</a>
+<ul>
+<li><a href="#die-aufgabe-3" id="toc-die-aufgabe-3"><span
+class="toc-section-number">5.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-von-hand-abzählen-3"
+id="toc-schritt-1-von-hand-abzählen-3"><span
+class="toc-section-number">5.2</span> Schritt 1: Von Hand
+abzählen</a></li>
+<li><a href="#schritt-2-rechnen-und-die-bewegungsfigur-ansehen-3"
+id="toc-schritt-2-rechnen-und-die-bewegungsfigur-ansehen-3"><span
+class="toc-section-number">5.3</span> Schritt 2: Rechnen und die
+Bewegungsfigur ansehen</a></li>
+<li><a href="#schritt-3-warum-gerade-dieser-punkt"
+id="toc-schritt-3-warum-gerade-dieser-punkt"><span
+class="toc-section-number">5.4</span> Schritt 3: Warum gerade dieser
+Punkt?</a></li>
+<li><a href="#schritt-4-reparieren-2"
+id="toc-schritt-4-reparieren-2"><span
+class="toc-section-number">5.5</span> Schritt 4: Reparieren</a></li>
+<li><a href="#schritt-5-fast-kinematisch"
+id="toc-schritt-5-fast-kinematisch"><span
+class="toc-section-number">5.6</span> Schritt 5: Fast
+kinematisch</a></li>
+<li><a href="#was-du-daraus-lernst-3"
+id="toc-was-du-daraus-lernst-3"><span
+class="toc-section-number">5.7</span> Was du daraus lernst</a></li>
+</ul></li>
+<li><a href="#alle-beispiele-im-vergleich"
+id="toc-alle-beispiele-im-vergleich"><span
+class="toc-section-number">6</span> Alle Beispiele im Vergleich</a></li>
+<li><a href="#so-gehst-du-vor" id="toc-so-gehst-du-vor"><span
+class="toc-section-number">7</span> So gehst du vor</a>
+<ul>
+<li><a href="#typische-fehler" id="toc-typische-fehler"><span
+class="toc-section-number">7.1</span> Typische Fehler</a></li>
+</ul></li>
+<li><a href="#wie-geht-es-weiter" id="toc-wie-geht-es-weiter"><span
+class="toc-section-number">8</span> Wie geht es weiter?</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="worum-geht-es"><span
+class="header-section-number">1</span> Worum geht es?</h1>
+<p>Du klickst auf <strong>Rechnen</strong>, und d2beam meldet: „Das
+System ist kinematisch“. Dann kann sich dein System bewegen, ohne dass
+sich ein Stab verformt. Es ist kein Tragwerk, sondern ein
+<strong>Mechanismus</strong>. Meistens fehlt ein Lager oder ein Stab,
+oder es gibt ein Gelenk zu viel.</p>
+<p>d2beam zeigt dir die mögliche Bewegung als Animation. Dieses Tutorial
+zeigt dir an vier Beispielen, wie du</p>
+<ol type="1">
+<li>aus der <strong>Bewegungsfigur</strong> abliest, was dem System
+fehlt,</li>
+<li>die Zahl der Bewegungen mit dem <strong>Abzählkriterium</strong> von
+Hand prüfst,</li>
+<li>das System <strong>reparierst</strong> und das Ergebnis mit einer
+Handrechnung kontrollierst,</li>
+<li>die Fälle erkennst, in denen das <strong>Abzählen nicht
+genügt</strong>.</li>
+</ol>
+<p>Die Beispiele werden schwieriger: ein Träger ohne waagerechtes Lager,
+ein Rahmen mit vier Gelenken, ein Fachwerk ohne Diagonale und ein Riegel
+auf drei Stützen, der nach dem Abzählen in Ordnung aussieht.</p>
+<p>Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und
+Gelenke eingeben) und die Gleichgewichtsbedingungen aus der Statik. Die
+Theorie steht im Theorie-Handbuch in Abschnitt 6.5.</p>
+<h2 data-number="1.1" id="die-idee-in-d2beam"><span
+class="header-section-number">1.1</span> Die Idee in d2beam</h2>
+<ul>
+<li>Du musst nichts einschalten. Ist das System kinematisch, öffnet sich
+nach <strong>Rechnen</strong> von selbst ein Dialog.</li>
+<li>In der ersten Zeile steht, <strong>wievielfach</strong> das System
+verschieblich ist. So viele voneinander unabhängige Bewegungen gibt es.
+Sind es mehrere, wählst du sie in einer Liste aus.</li>
+<li>Grau ist die Ausgangslage, <strong>blau</strong> sind die Stäbe, die
+sich bewegen. Schwarze Stäbe bleiben in Ruhe.</li>
+<li>Mit <strong>Anhalten</strong> stoppst du die Bewegung, mit
+<strong>Ausschlag</strong> änderst du ihre Größe. Die Größe hat keine
+Bedeutung: Ein Mechanismus bewegt sich beliebig weit, nur die
+<strong>Form</strong> liegt fest.</li>
+<li>Im <strong>Protokoll</strong> (Textfeld unten im Register
+<strong>Haupt</strong>) stehen für jede Bewegungsfigur die Wege
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+und die Verdrehung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+der Knoten. Sie sind so skaliert, dass der größte Weg 1 ist.</li>
+</ul>
+<h2 data-number="1.2" id="das-abzählkriterium"><span
+class="header-section-number">1.2</span> Das Abzählkriterium</h2>
+<p>Zerleg das System in Gedanken an den Gelenken in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+starre Teile, die <strong>Scheiben</strong>. Ein Lager liefert
+Lagerkräfte, ein Momentengelenk zwischen zwei Scheiben überträgt zwei
+Kräfte. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+Lagerkräften,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+Kräften in den Gelenken und drei Gleichgewichtsbedingungen je Scheibe
+ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>r</mi><mo>+</mo><mi>z</mi><mo>−</mo><mn>3</mn><mo>⋅</mo><mi>s</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n = r + z - 3\cdot s .
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n &lt; 0</annotation></semantics></math>:
+Es gibt weniger Kräfte als Gleichungen. Das System ist <strong>sicher
+kinematisch</strong>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n = 0</annotation></semantics></math>:
+Das System <strong>kann</strong> statisch bestimmt sein.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n &gt; 0</annotation></semantics></math>:
+Das System <strong>kann</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>-fach
+statisch unbestimmt sein.</li>
+</ul>
+<p>Das Wort „kann“ ist wichtig. Warum, siehst du in den Beispielen 3 und
+4.</p>
+<p>Bei einem idealen Fachwerk zählst du einfacher mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+Knoten und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>F</mi></msub><annotation encoding="application/x-tex">s_F</annotation></semantics></math>
+Stäben. An jedem Knoten gibt es zwei Gleichgewichtsbedingungen, jeder
+Stab hat eine unbekannte Kraft:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>r</mi><mo>+</mo><msub><mi>s</mi><mi>F</mi></msub><mo>−</mo><mn>2</mn><mo>⋅</mo><mi>k</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n = r + s_F - 2\cdot k .
+</annotation></semantics></math></p>
+<h1 data-number="2" id="beispiel-1-träger-ohne-waagerechtes-lager"><span
+class="header-section-number">2</span> Beispiel 1: Träger ohne
+waagerechtes Lager</h1>
+<h2 data-number="2.1" id="die-aufgabe"><span
+class="header-section-number">2.1</span> Die Aufgabe</h2>
+<p>Ein Einfeldträger IPE 300 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m trägt eine Gleichlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m. Bei der Eingabe wurde links dasselbe Lager gesetzt wie rechts,
+nämlich eines, das nur in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+hält.</p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b1_system.png"
+style="width:90.0%" alt="System: Beide Lager halten nur in z." />
+<figcaption aria-hidden="true">System: Beide Lager halten nur in
+z.</figcaption>
+</figure>
+<p>Die Beispieldatei <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_1.d2beam">kinematik_beispiel_1.d2beam</a>
+enthält das System. Das Eigengewicht lassen wir in allen Beispielen weg
+(Wichte 0), dann passen die Handrechnungen genau.</p>
+<h2 data-number="2.2" id="schritt-1-von-hand-abzählen"><span
+class="header-section-number">2.2</span> Schritt 1: Von Hand
+abzählen</h2>
+<p>Der Träger ist <strong>eine</strong> Scheibe, jedes Lager liefert
+<strong>eine</strong> Kraft:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>r</mi><mo>+</mo><mi>z</mi><mo>−</mo><mn>3</mn><mo>⋅</mo><mi>s</mi><mo>=</mo><mn>2</mn><mo>+</mo><mn>0</mn><mo>−</mo><mn>3</mn><mo>⋅</mo><mn>1</mn><mo>=</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n = r + z - 3\cdot s = 2 + 0 - 3\cdot 1 = -1 .
+</annotation></semantics></math></p>
+<p>Das System ist sicher kinematisch.</p>
+<h2 data-number="2.3"
+id="schritt-2-rechnen-und-die-bewegungsfigur-ansehen"><span
+class="header-section-number">2.3</span> Schritt 2: Rechnen und die
+Bewegungsfigur ansehen</h2>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b1_figur.png"
+style="width:60.0%" alt="Der Träger rutscht waagerecht weg." />
+<figcaption aria-hidden="true">Der Träger rutscht waagerecht
+weg.</figcaption>
+</figure>
+<p>Der ganze Träger verschiebt sich waagerecht. Im Protokoll haben beide
+Knoten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u = 1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w = 0</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varphi = 0</annotation></semantics></math>:
+Alle Punkte bewegen sich gleich, es ist eine reine
+<strong>Verschiebung</strong>.</p>
+<p>Die Gleichlast wirkt nur lotrecht. Trotzdem rechnet d2beam nicht.
+Schon ein Hauch von Wind schiebt den Träger vom Lager, und deshalb ist
+er auch unter lotrechter Last nicht brauchbar.</p>
+<h2 data-number="2.4" id="schritt-3-noch-ein-lager-weniger"><span
+class="header-section-number">2.4</span> Schritt 3: Noch ein Lager
+weniger</h2>
+<p>Lösch jetzt auch das rechte Lager (Datei <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_1_ein_lager.d2beam">kinematik_beispiel_1_ein_lager.d2beam</a>).
+Abzählen ergibt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn><mo>−</mo><mn>3</mn><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">n = 1 - 3 = -2</annotation></semantics></math>,
+und der Dialog meldet „2-fach verschieblich“:</p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b1_zwei_figur1.png"
+style="width:48.0%" alt="Bewegungsfigur 1: Verschieben" />
+<figcaption aria-hidden="true">Bewegungsfigur 1:
+Verschieben</figcaption>
+</figure>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b1_zwei_figur2.png"
+style="width:48.0%" alt="Bewegungsfigur 2: Drehen um das linke Lager" />
+<figcaption aria-hidden="true">Bewegungsfigur 2: Drehen um das linke
+Lager</figcaption>
+</figure>
+<p>Bei Figur 2 steht im Protokoll
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w = 1</annotation></semantics></math>
+am rechten Ende und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>1667</mn><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">\varphi = -0{,}1667 = -1/6</annotation></semantics></math>
+an beiden Knoten. Das ist Weg durch Stablänge. Das Minuszeichen heißt:
+Der Stab dreht sich im Uhrzeigersinn.</p>
+<p>Die beiden Figuren sind nur zwei Vertreter. Der Träger kann auch
+beides zugleich tun, also gleichzeitig rutschen und kippen. Um ihn
+festzuhalten, brauchst du <strong>zwei</strong> zusätzliche
+Festhaltungen, für jede Bewegung eine.</p>
+<h2 data-number="2.5" id="schritt-4-reparieren"><span
+class="header-section-number">2.5</span> Schritt 4: Reparieren</h2>
+<p>Die Bewegungsfigur sagt dir direkt, was fehlt: Der Träger rutscht
+waagerecht, also muss ein Lager <strong>waagerecht</strong> halten. Setz
+links ein festes Lager
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+gehalten), oder lade <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_1_repariert.d2beam">kinematik_beispiel_1_repariert.d2beam</a>.</p>
+<p>Rechts bleibt das verschiebliche Lager. Jetzt ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n = 3 - 3 = 0</annotation></semantics></math>,
+der Träger ist statisch bestimmt:</p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b1_moment.png"
+style="width:90.0%"
+alt="Moment und Lagerkräfte des reparierten Trägers" />
+<figcaption aria-hidden="true">Moment und Lagerkräfte des reparierten
+Trägers</figcaption>
+</figure>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">von Hand</th>
+<th style="text-align: right;">d2beam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Lagerkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mspace width="0.167em"></mspace><mi>L</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">q\,L/2</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: right;">30,0</td>
+<td style="text-align: right;">30,0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Moment in Feldmitte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">q\,L^2/8</annotation></semantics></math>
+[kNm]</td>
+<td style="text-align: right;">45,0</td>
+<td style="text-align: right;">45,0</td>
+</tr>
+</tbody>
+</table>
+<h2 data-number="2.6" id="was-du-daraus-lernst"><span
+class="header-section-number">2.6</span> Was du daraus lernst</h2>
+<ul>
+<li>Such in der Bewegungsfigur zuerst nach <strong>Verschiebung oder
+Drehung</strong>. Dagegen musst du das System festhalten.</li>
+<li>Der Grad der Verschieblichkeit sagt dir, wie viele Festhaltungen
+<strong>mindestens</strong> fehlen.</li>
+<li>Drei Festhaltungen sind für ein ebenes System das Minimum. Mit
+weniger beginnt d2beam die Rechnung gar nicht erst.</li>
+</ul>
+<h1 data-number="3" id="beispiel-2-rahmen-mit-vier-gelenken"><span
+class="header-section-number">3</span> Beispiel 2: Rahmen mit vier
+Gelenken</h1>
+<h2 data-number="3.1" id="die-aufgabe-1"><span
+class="header-section-number">3.1</span> Die Aufgabe</h2>
+<p>Ein Rahmen aus HEB 200 ist 6 m breit und 4 m hoch. Beide Stiele
+stehen auf gelenkigen Lagern, und der Riegel ist an beiden Enden
+gelenkig angeschlossen. An den Ecken wirken je 20 kN lotrecht, links
+zusätzlich
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">H = 10</annotation></semantics></math>
+kN waagerecht.</p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b2_system.png"
+style="width:65.0%"
+alt="System: Riegel mit Momentengelenken an beiden Enden" />
+<figcaption aria-hidden="true">System: Riegel mit Momentengelenken an
+beiden Enden</figcaption>
+</figure>
+<p>Die Beispieldatei ist <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_2.d2beam">kinematik_beispiel_2.d2beam</a>.</p>
+<h2 data-number="3.2" id="schritt-1-von-hand-abzählen-1"><span
+class="header-section-number">3.2</span> Schritt 1: Von Hand
+abzählen</h2>
+<p>Es gibt drei Scheiben (zwei Stiele, ein Riegel), zwei Lager mit je
+zwei Kräften und zwei Gelenke mit je zwei Kräften:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>r</mi><mo>+</mo><mi>z</mi><mo>−</mo><mn>3</mn><mo>⋅</mo><mi>s</mi><mo>=</mo><mn>4</mn><mo>+</mo><mn>4</mn><mo>−</mo><mn>3</mn><mo>⋅</mo><mn>3</mn><mo>=</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n = r + z - 3\cdot s = 4 + 4 - 3\cdot 3 = -1 .
+</annotation></semantics></math></p>
+<p>An Lagern fehlt es hier nicht, es sind vier Lagerkräfte da. Zu viel
+ist ein <strong>Gelenk</strong>.</p>
+<h2 data-number="3.3"
+id="schritt-2-rechnen-und-die-bewegungsfigur-ansehen-1"><span
+class="header-section-number">3.3</span> Schritt 2: Rechnen und die
+Bewegungsfigur ansehen</h2>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b2_figur.png"
+style="width:60.0%"
+alt="Der Rahmen kippt zur Seite, der Riegel bleibt waagerecht." />
+<figcaption aria-hidden="true">Der Rahmen kippt zur Seite, der Riegel
+bleibt waagerecht.</figcaption>
+</figure>
+<p>Beide Stiele drehen sich um ihre Fußpunkte, und der Riegel verschiebt
+sich waagerecht. Im Protokoll haben die Knoten 2 und 3
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u = 1</annotation></semantics></math>,
+und die Stiele drehen sich um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>25</mn><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\varphi = -0{,}25 = -1/4</annotation></semantics></math>,
+also Weg durch Stielhöhe.</p>
+<p>Vor dem Dialog kommt hier noch eine Meldung: Die Krafttoleranz wurde
+nicht eingehalten. Der Gleichungslöser hat also gerechnet und das
+Problem zuerst nicht bemerkt. Schau dir im Register
+<strong>Ausdruck</strong> die Verschiebungen an. Knoten 2 verschiebt
+sich um rund
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>⋅</mo><msup><mn>10</mn><mn>14</mn></msup></mrow><annotation encoding="application/x-tex">7\cdot 10^{14}</annotation></semantics></math>
+mm, das ist mehr als das Vierfache der Entfernung zur Sonne. Der Grund
+sind Rundungsfehler: Statt durch null teilt der Computer durch eine
+winzige Zahl. Auf einem anderen Gerät kann ein anderer, ebenso sinnloser
+Wert herauskommen.</p>
+<blockquote>
+<p><strong>Merke:</strong> Riesige Verschiebungen sind fast immer ein
+Zeichen für ein kinematisches System. Sieh sie dir an, bevor du die
+Schnittgrößen verwendest.</p>
+</blockquote>
+<h2 data-number="3.4"
+id="schritt-3-reparieren-mit-einer-biegesteifen-ecke"><span
+class="header-section-number">3.4</span> Schritt 3: Reparieren mit einer
+biegesteifen Ecke</h2>
+<p>Du kannst die Bewegung verhindern, indem du ein Gelenk entfernst.
+Nimm das Momentengelenk am rechten Riegelende weg, oder lade die Datei
+<a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_2_rahmenecke.d2beam">kinematik_beispiel_2_rahmenecke.d2beam</a>.
+Riegel und rechter Stiel sind jetzt <strong>eine</strong> Scheibe:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>−</mo><mn>3</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n = 4 + 2 - 3\cdot 2 = 0 .
+</annotation></semantics></math></p>
+<p>Das ist ein Dreigelenkrahmen, du kannst ihn mit Gleichgewicht allein
+lösen:</p>
+<ul>
+<li>Der linke Stiel ist an beiden Enden gelenkig und zwischen den Enden
+unbelastet. Er überträgt nur Normalkraft, also ist links die waagerechte
+Lagerkraft null.</li>
+<li>Die ganze Last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+geht in das rechte Lager. An der Ecke entsteht der Betrag
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>M</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>10</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">|M| = 10\cdot 4 = 40</annotation></semantics></math>
+kNm.</li>
+<li>Das Kippmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>⋅</mo><mi>h</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">H\cdot h = 40</annotation></semantics></math>
+kNm verteilt die lotrechten Kräfte um:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>∓</mo><mn>40</mn><mi>/</mi><mn>6</mn><mo>=</mo><mn>13</mn><mo>,</mo><mn>33</mn></mrow><annotation encoding="application/x-tex">20 \mp 40/6 = 13{,}33</annotation></semantics></math>
+kN links und 26,67 kN rechts.</li>
+</ul>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b2_moment.png"
+style="width:65.0%"
+alt="Momente und Lagerkräfte mit biegesteifer rechter Ecke" />
+<figcaption aria-hidden="true">Momente und Lagerkräfte mit biegesteifer
+rechter Ecke</figcaption>
+</figure>
+<h2 data-number="3.5"
+id="schritt-4-reparieren-mit-einer-diagonale"><span
+class="header-section-number">3.5</span> Schritt 4: Reparieren mit einer
+Diagonale</h2>
+<p>Die zweite Möglichkeit: Alle Gelenke bleiben, und ein Fachwerkstab
+vom linken Fußpunkt zur rechten oberen Ecke steift den Rahmen aus: <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_2_diagonale.d2beam">kinematik_beispiel_2_diagonale.d2beam</a>.</p>
+<p>In der Bewegungsfigur wandert die rechte obere Ecke nach rechts und
+entfernt sich dabei vom linken Fußpunkt. Ein Stab zwischen diesen beiden
+Punkten müsste also <strong>länger</strong> werden. Genau das verhindert
+die Bewegung, und du siehst gleich, dass die Diagonale unter der Last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+Zug bekommt. Mit der Länge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><msup><mn>6</mn><mn>2</mn></msup><mo>+</mo><msup><mn>4</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>7</mn><mo>,</mo><mn>21</mn></mrow><annotation encoding="application/x-tex">\sqrt{6^2 + 4^2} = 7{,}21</annotation></semantics></math>
+m ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>D</mi></msub><mo>=</mo><mfrac><mi>H</mi><mrow><mi>cos</mi><mo>&#8289;</mo><mi>α</mi></mrow></mfrac><mo>=</mo><mn>10</mn><mo>⋅</mo><mfrac><mrow><mn>7</mn><mo>,</mo><mn>21</mn></mrow><mn>6</mn></mfrac><mo>=</mo><mn>12</mn><mo>,</mo><mn>0</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+N_D = \frac{H}{\cos\alpha} = 10\cdot\frac{7{,}21}{6} = 12{,}0\ \text{kN} .
+</annotation></semantics></math></p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b2_normalkraft.png"
+style="width:65.0%"
+alt="Normalkräfte und Lagerkräfte mit Diagonale (blau: Zug, rot: Druck)" />
+<figcaption aria-hidden="true">Normalkräfte und Lagerkräfte mit
+Diagonale (blau: Zug, rot: Druck)</figcaption>
+</figure>
+<p>Der Vergleich der beiden Lösungen:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">biegesteife Ecke</th>
+<th style="text-align: right;">Diagonale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">größtes Moment [kNm]</td>
+<td style="text-align: right;">40,0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kraft in der Diagonale [kN]</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">12,0</td>
+</tr>
+<tr>
+<td style="text-align: left;">waagerechte Lagerkraft links / rechts
+[kN]</td>
+<td style="text-align: right;">0 / 10,0</td>
+<td style="text-align: right;">10,0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Verschiebung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+an der linken Ecke [mm]</td>
+<td style="text-align: right;">44,6</td>
+<td style="text-align: right;">0,46</td>
+</tr>
+</tbody>
+</table>
+<p>Beide Systeme sind statisch bestimmt und tragen die Last. Mit der
+Diagonale ist der Rahmen fast hundertmal so steif, weil die Last über
+Normalkräfte statt über Biegung abgetragen wird. Dafür steht der Stab im
+Weg, wenn dort eine Tür hin soll.</p>
+<h2 data-number="3.6" id="schritt-5-ein-gelenk-zu-viel-am-knoten"><span
+class="header-section-number">3.6</span> Schritt 5: Ein Gelenk zu viel
+am Knoten</h2>
+<p>Ein häufiger Eingabefehler: Am linken Ende des Riegels sitzt ein
+Momentengelenk, und jemand gibt am oberen Ende des linken Stiels noch
+eines ein. In <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_2_drehknoten.d2beam">kinematik_beispiel_2_drehknoten.d2beam</a>
+ist das beim Rahmen mit Diagonale so:</p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b2_drehknoten.png"
+style="width:60.0%"
+alt="Nur der Knoten 2 dreht sich, alle Stäbe bleiben in Ruhe (schwarz)." />
+<figcaption aria-hidden="true">Nur der Knoten 2 dreht sich, alle Stäbe
+bleiben in Ruhe (schwarz).</figcaption>
+</figure>
+<p>Der Rahmen steht fest, aber der <strong>Knoten</strong> selbst kann
+sich drehen, weil ihn kein Stab mehr festhält. Auch dafür gibt es keine
+eindeutige Lösung, und d2beam rechnet nicht. Das sagt auch das Abzählen,
+wenn du den Knoten als eigene kleine Scheibe zählst.</p>
+<p>Abhilfe: Lass an einem der Stäbe das Gelenk weg. Treffen sich an
+einem Knoten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+Stäbe gelenkig, brauchst du nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m - 1</annotation></semantics></math>
+Momentengelenke. Am Tragverhalten ändert das nichts, das Moment ist dort
+weiterhin null.</p>
+<p>Bei Fachwerkstäben gibt es dieses Problem nicht. Hängen an einem
+Knoten nur Fachwerkstäbe, hält d2beam die Verdrehung selbst fest.</p>
+<h2 data-number="3.7" id="was-du-daraus-lernst-1"><span
+class="header-section-number">3.7</span> Was du daraus lernst</h2>
+<ul>
+<li>Auch mit genügend Lagern kann ein System kinematisch sein, dann
+nämlich, wenn es <strong>innen</strong> zu viele Gelenke hat.</li>
+<li>Eine Bewegung kannst du auf mehrere Arten verhindern: ein Gelenk
+schließen, einen Stab ergänzen oder ein Lager ergänzen.</li>
+<li>Such dir in der Bewegungsfigur zwei Punkte, deren <strong>Abstand
+sich ändert</strong>. Ein Stab zwischen ihnen hält das System fest.</li>
+</ul>
+<h1 data-number="4" id="beispiel-3-fachwerk-ohne-diagonale"><span
+class="header-section-number">4</span> Beispiel 3: Fachwerk ohne
+Diagonale</h1>
+<h2 data-number="4.1" id="die-aufgabe-2"><span
+class="header-section-number">4.1</span> Die Aufgabe</h2>
+<p>Ein Fachwerkträger hat drei Felder von je 3 m und ist 3 m hoch. Im
+mittleren Feld wurde die Diagonale vergessen. An den beiden inneren
+Knoten des Untergurts hängen 30 kN und 15 kN.</p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b3_system.png"
+style="width:85.0%"
+alt="System: Dem mittleren Feld fehlt die Diagonale." />
+<figcaption aria-hidden="true">System: Dem mittleren Feld fehlt die
+Diagonale.</figcaption>
+</figure>
+<p>Die Beispieldatei ist <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_3.d2beam">kinematik_beispiel_3.d2beam</a>.</p>
+<h2 data-number="4.2" id="schritt-1-von-hand-abzählen-2"><span
+class="header-section-number">4.2</span> Schritt 1: Von Hand
+abzählen</h2>
+<p>Es gibt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">k = 8</annotation></semantics></math>
+Knoten,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>F</mi></msub><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">s_F = 12</annotation></semantics></math>
+Stäbe (je drei Gurtstäbe oben und unten, vier Pfosten, zwei Diagonalen)
+und drei Lagerkräfte:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>r</mi><mo>+</mo><msub><mi>s</mi><mi>F</mi></msub><mo>−</mo><mn>2</mn><mo>⋅</mo><mi>k</mi><mo>=</mo><mn>3</mn><mo>+</mo><mn>12</mn><mo>−</mo><mn>2</mn><mo>⋅</mo><mn>8</mn><mo>=</mo><mi>−</mi><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n = r + s_F - 2\cdot k = 3 + 12 - 2\cdot 8 = -1 .
+</annotation></semantics></math></p>
+<h2 data-number="4.3"
+id="schritt-2-rechnen-und-die-bewegungsfigur-ansehen-2"><span
+class="header-section-number">4.3</span> Schritt 2: Rechnen und die
+Bewegungsfigur ansehen</h2>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b3_figur.png"
+style="width:60.0%" alt="Das mittlere Feld wird zum Parallelogramm." />
+<figcaption aria-hidden="true">Das mittlere Feld wird zum
+Parallelogramm.</figcaption>
+</figure>
+<p>Vergleich die Felder: Das linke und das rechte Feld drehen sich nur,
+sie bleiben <strong>starr</strong>, weil jedes aus zwei Dreiecken
+besteht. Nur das mittlere Feld ändert seine Form, aus dem Rechteck wird
+ein Parallelogramm. Dort musst du eingreifen.</p>
+<p>(Auch in den Randfeldern wirken die Quadrate verzerrt. Das liegt an
+der starken Vergrößerung: Die Animation gilt für kleine Wege, gedrehte
+Stäbe erscheinen etwas zu lang.)</p>
+<h2 data-number="4.4"
+id="schritt-3-die-diagonale-am-falschen-platz"><span
+class="header-section-number">4.4</span> Schritt 3: Die Diagonale am
+falschen Platz</h2>
+<p>Es fehlt ein Stab. Reicht es, <strong>irgendeinen</strong> zu
+ergänzen? Gib dem linken Feld eine zweite Diagonale, oder lade die Datei
+<a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_3_doppelt.d2beam">kinematik_beispiel_3_doppelt.d2beam</a>.
+Das Abzählen ergibt jetzt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn><mo>+</mo><mn>13</mn><mo>−</mo><mn>16</mn><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n = 3 + 13 - 16 = 0 .
+</annotation></semantics></math></p>
+<p>Nach dem Abzählen sieht das System jetzt statisch bestimmt aus.
+Rechne es:</p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b3_doppelt.png"
+style="width:60.0%"
+alt="Das Abzählen ergibt 0, das System bewegt sich trotzdem." />
+<figcaption aria-hidden="true">Das Abzählen ergibt 0, das System bewegt
+sich trotzdem.</figcaption>
+</figure>
+<p>Es ist weiterhin 1-fach verschieblich, mit derselben Bewegungsfigur.
+Das linke Feld war schon starr, der neue Stab bringt dort nichts. Er
+macht das Feld nur innerlich <strong>statisch unbestimmt</strong>. Das
+Abzählen verrechnet beides miteinander:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><msub><mi>n</mi><mi>s</mi></msub><mo>−</mo><msub><mi>n</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n = n_s - n_k = 1 - 1 = 0 .
+</annotation></semantics></math></p>
+<p>Dabei ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>s</mi></msub><annotation encoding="application/x-tex">n_s</annotation></semantics></math>
+die Zahl der unabhängigen Eigenspannungszustände (Kräfte, die ohne Last
+im Gleichgewicht sind) und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>k</mi></msub><annotation encoding="application/x-tex">n_k</annotation></semantics></math>
+der Grad der Verschieblichkeit. Beim Abzählen siehst du nur die
+<strong>Differenz</strong>. Ein Stab zu viel an der einen Stelle
+verdeckt einen fehlenden an der anderen.</p>
+<h2 data-number="4.5" id="schritt-4-reparieren-1"><span
+class="header-section-number">4.5</span> Schritt 4: Reparieren</h2>
+<p>Die Diagonale gehört ins mittlere Feld: <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_3_repariert.d2beam">kinematik_beispiel_3_repariert.d2beam</a>.</p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b3_normalkraft.png"
+style="width:85.0%"
+alt="Normalkräfte des reparierten Fachwerks (blau: Zug, rot: Druck)" />
+<figcaption aria-hidden="true">Normalkräfte des reparierten Fachwerks
+(blau: Zug, rot: Druck)</figcaption>
+</figure>
+<p>Kontrolle von Hand: Die Lagerkräfte sind</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><mn>30</mn><mo>⋅</mo><mn>6</mn><mo>+</mo><mn>15</mn><mo>⋅</mo><mn>3</mn></mrow><mn>9</mn></mfrac><mo>=</mo><mn>25</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mo>,</mo><mspace width="2.0em"></mspace><mi>B</mi><mo>=</mo><mn>45</mn><mo>−</mo><mn>25</mn><mo>=</mo><mn>20</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A = \frac{30\cdot 6 + 15\cdot 3}{9} = 25\ \text{kN} , \qquad B = 45 - 25 = 20\ \text{kN} .
+</annotation></semantics></math></p>
+<p>Ein lotrechter Schnitt durch ein Feld schneidet nur einen schrägen
+Stab. Er muss die <strong>ganze Querkraft</strong> des Feldes aufnehmen,
+unter 45° ist sein Betrag also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mn>2</mn></msqrt><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math>-mal
+so groß:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Feld</th>
+<th style="text-align: right;">Querkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+[kN]</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt><mo>⋅</mo><mo stretchy="false" form="prefix">|</mo><mi>V</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\sqrt{2}\cdot\lvert V\rvert</annotation></semantics></math>
+[kN]</th>
+<th style="text-align: right;">d2beam
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+[kN]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">links</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">35,4</td>
+<td style="text-align: right;">35,4</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mitte</td>
+<td style="text-align: right;">−5</td>
+<td style="text-align: right;">7,1</td>
+<td style="text-align: right;">−7,1</td>
+</tr>
+<tr>
+<td style="text-align: left;">rechts</td>
+<td style="text-align: right;">−20</td>
+<td style="text-align: right;">28,3</td>
+<td style="text-align: right;">28,3</td>
+</tr>
+</tbody>
+</table>
+<p>Jetzt verstehst du auch, warum das Fachwerk ohne Diagonale versagt:
+Im mittleren Feld kann nichts die Querkraft von 5 kN aufnehmen.</p>
+<h2 data-number="4.6"
+id="schritt-5-und-wenn-die-diagonale-keine-kraft-hat"><span
+class="header-section-number">4.6</span> Schritt 5: Und wenn die
+Diagonale keine Kraft hat?</h2>
+<p>Ändere im reparierten System die kleinere Last von 15 auf 30 kN. Die
+Belastung ist nun symmetrisch, im mittleren Feld ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">V = 0</annotation></semantics></math>,
+und die Diagonale hat die Kraft <strong>null</strong>. Ist sie dann
+überflüssig?</p>
+<p>Nein. Lösch sie und rechne: d2beam meldet wieder „kinematisch“. Der
+Grad der Verschieblichkeit hängt nur vom <strong>System</strong> ab,
+nicht von den Lasten. Ohne die Diagonale wäre das Gleichgewicht nur bei
+genau symmetrischer Last möglich, und schon eine kleine Abweichung lässt
+das Fachwerk einstürzen. Nullstäbe sind oft Stäbe, die das System
+zusammenhalten.</p>
+<h2 data-number="4.7" id="was-du-daraus-lernst-2"><span
+class="header-section-number">4.7</span> Was du daraus lernst</h2>
+<ul>
+<li>Ein Fachwerk aus <strong>Dreiecken</strong> ist starr. Ein Viereck
+ohne Diagonale ist die erste verdächtige Stelle.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n = 0</annotation></semantics></math>
+heißt nicht „statisch bestimmt“. Es kommt auch darauf an,
+<strong>wo</strong> die Stäbe sitzen.</li>
+<li>Ein Stab ohne Kraft ist nicht automatisch ein überflüssiger
+Stab.</li>
+</ul>
+<h1 data-number="5"
+id="beispiel-4-abzählen-ergibt-null-und-trotzdem-bewegt-es-sich"><span
+class="header-section-number">5</span> Beispiel 4: Abzählen ergibt null,
+und trotzdem bewegt es sich</h1>
+<h2 data-number="5.1" id="die-aufgabe-3"><span
+class="header-section-number">5.1</span> Die Aufgabe</h2>
+<p>Ein biegesteifer Riegel aus HEB 200 (4 m lang, 3 m über dem Boden)
+liegt auf drei Pendelstützen. Die mittlere steht lotrecht, die beiden
+äußeren sind symmetrisch nach innen geneigt. Am linken Riegelende wirkt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">H = 10</annotation></semantics></math>
+kN.</p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b4_system.png"
+style="width:75.0%" alt="System: Riegel auf drei Pendelstützen" />
+<figcaption aria-hidden="true">System: Riegel auf drei
+Pendelstützen</figcaption>
+</figure>
+<p>Die Beispieldatei ist <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_4.d2beam">kinematik_beispiel_4.d2beam</a>.</p>
+<h2 data-number="5.2" id="schritt-1-von-hand-abzählen-3"><span
+class="header-section-number">5.2</span> Schritt 1: Von Hand
+abzählen</h2>
+<p>Eine Pendelstütze ist an beiden Enden gelenkig und überträgt nur eine
+Kraft in Richtung ihrer Achse. Du kannst jede Stütze also wie ein Lager
+mit <strong>einer</strong> Kraft zählen. Dann bleibt der Riegel als
+einzige Scheibe:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn><mo>+</mo><mn>0</mn><mo>−</mo><mn>3</mn><mo>⋅</mo><mn>1</mn><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n = 3 + 0 - 3\cdot 1 = 0 .
+</annotation></semantics></math></p>
+<p>Nach dem Abzählen ist alles in Ordnung. Auch die Stäbe sitzen auf den
+ersten Blick sinnvoll.</p>
+<h2 data-number="5.3"
+id="schritt-2-rechnen-und-die-bewegungsfigur-ansehen-3"><span
+class="header-section-number">5.3</span> Schritt 2: Rechnen und die
+Bewegungsfigur ansehen</h2>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b4_figur.png"
+style="width:60.0%"
+alt="Der Riegel verschiebt und dreht sich zugleich." />
+<figcaption aria-hidden="true">Der Riegel verschiebt und dreht sich
+zugleich.</figcaption>
+</figure>
+<p>Der Riegel wandert nach rechts, links senkt er sich und rechts hebt
+er sich. Das ist eine <strong>Drehung</strong>, aber um welchen Punkt?
+Im Protokoll stehen</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Knoten</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">4 (links)</td>
+<td style="text-align: right;">0,8321</td>
+<td style="text-align: right;">0,5547</td>
+<td style="text-align: right;">0,2774</td>
+</tr>
+<tr>
+<td style="text-align: left;">5 (Mitte)</td>
+<td style="text-align: right;">0,8321</td>
+<td style="text-align: right;">0,0000</td>
+<td style="text-align: right;">0,2774</td>
+</tr>
+<tr>
+<td style="text-align: left;">6 (rechts)</td>
+<td style="text-align: right;">0,8321</td>
+<td style="text-align: right;">−0,5547</td>
+<td style="text-align: right;">0,2774</td>
+</tr>
+</tbody>
+</table>
+<p>Der Drehpunkt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+liegt über dem Knoten 5, denn der bewegt sich nur waagerecht. Der
+Abstand ist Weg durch Winkel, also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>8321</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>2774</mn><mo>=</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">0{,}8321/0{,}2774 = 3{,}0</annotation></semantics></math>
+m. Damit liegt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+6 m über dem Boden.</p>
+<h2 data-number="5.4" id="schritt-3-warum-gerade-dieser-punkt"><span
+class="header-section-number">5.4</span> Schritt 3: Warum gerade dieser
+Punkt?</h2>
+<p>Verlängere die Achsen der drei Stützen nach oben. Sie treffen sich
+genau in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>:</p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b4_skizze.png"
+alt="Links schneiden sich alle drei Achsen in D, rechts geht die Achse 2 an D vorbei." />
+<figcaption aria-hidden="true">Links schneiden sich alle drei Achsen in
+D, rechts geht die Achse 2 an D vorbei.</figcaption>
+</figure>
+<p>Stell das Gleichgewicht der Momente um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+auf. Keine der drei Stützenkräfte hat dort einen Hebelarm, also kann
+keine von ihnen ein Moment um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+aufnehmen. Die Last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+hat aber einen Hebelarm von 3 m und dreht den Riegel mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>⋅</mo><mn>3</mn><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">10\cdot 3 = 30</annotation></semantics></math>
+kNm. Dagegen wirkt nichts.</p>
+<p>Das ist der <strong>Ausnahmefall der Statik</strong>: Drei
+Lagerkräfte genügen nur, wenn sich ihre Wirkungslinien
+<strong>nicht</strong> in einem Punkt schneiden. Sie dürfen auch nicht
+alle parallel sein. Drei lotrechte Pendelstützen halten einen Riegel
+nicht, er schiebt sich waagerecht weg.</p>
+<h2 data-number="5.5" id="schritt-4-reparieren-2"><span
+class="header-section-number">5.5</span> Schritt 4: Reparieren</h2>
+<p>Versetz den Fuß der mittleren Stütze um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e = 1</annotation></semantics></math>
+m nach rechts: <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_4_e100.d2beam">kinematik_beispiel_4_e100.d2beam</a>.
+Ihre Achse geht jetzt an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+vorbei (rechtes Bild), und zwar im Abstand</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mfrac><mrow><mn>3</mn><mo>⋅</mo><mi>e</mi></mrow><msqrt><mrow><msup><mn>3</mn><mn>2</mn></msup><mo>+</mo><msup><mi>e</mi><mn>2</mn></msup></mrow></msqrt></mfrac><mo>=</mo><mfrac><mrow><mn>3</mn><mo>⋅</mo><mn>1</mn></mrow><msqrt><mn>10</mn></msqrt></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>949</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a = \frac{3\cdot e}{\sqrt{3^2 + e^2}} = \frac{3\cdot 1}{\sqrt{10}} = 0{,}949\ \text{m} .
+</annotation></semantics></math></p>
+<p>Die äußeren Stützen haben um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+weiterhin keinen Hebelarm. Die mittlere muss das Moment von 30 kNm
+allein aufnehmen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mfrac><mn>30</mn><mrow><mn>0</mn><mo>,</mo><mn>949</mn></mrow></mfrac><mo>=</mo><mn>31</mn><mo>,</mo><mn>6</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+|N_2| = \frac{30}{0{,}949} = 31{,}6\ \text{kN} .
+</annotation></semantics></math></p>
+<figure>
+<img src="tutorial_kinematik/bilder/app/b4_normalkraft.png"
+style="width:75.0%"
+alt="Normalkräfte und Lagerkräfte mit e = 1 m (blau: Zug, rot: Druck)" />
+<figcaption aria-hidden="true">Normalkräfte und Lagerkräfte mit e = 1 m
+(blau: Zug, rot: Druck)</figcaption>
+</figure>
+<p>d2beam liefert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mn>2</mn></msub><mo>=</mo><mi>−</mi><mn>31</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">N_2 = -31{,}6</annotation></semantics></math>
+kN (Druck) und in den äußeren Stützen je 18,0 kN Zug.</p>
+<h2 data-number="5.6" id="schritt-5-fast-kinematisch"><span
+class="header-section-number">5.6</span> Schritt 5: Fast
+kinematisch</h2>
+<p>Was passiert, wenn du die Stütze nur ein kleines Stück versetzt?
+Probier es mit <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_4_e010.d2beam">e =
+10 cm</a> und <a
+href="tutorial_kinematik/beispiele/kinematik_beispiel_4_e001.d2beam">e =
+1 cm</a>:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Versatz
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mn>2</mn></msub><annotation encoding="application/x-tex">N_2</annotation></semantics></math>
+[kN]</th>
+<th style="text-align: right;">größtes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>M</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\lvert M\rvert</annotation></semantics></math>
+im Riegel [kNm]</th>
+<th style="text-align: right;">Verschiebung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+des Riegels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1 m</td>
+<td style="text-align: right;">−31,6</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">12 mm</td>
+</tr>
+<tr>
+<td style="text-align: right;">10 cm</td>
+<td style="text-align: right;">−300</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">1,19 m</td>
+</tr>
+<tr>
+<td style="text-align: right;">1 cm</td>
+<td style="text-align: right;">−3000</td>
+<td style="text-align: right;">3000</td>
+<td style="text-align: right;">119 m</td>
+</tr>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">kinematisch</td>
+</tr>
+</tbody>
+</table>
+<p>Aus einer Last von 10 kN werden Kräfte von 3000 kN. Bei jedem Zehntel
+von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+wird die Kraft zehnmal und die Verschiebung hundertmal so groß. Eine
+Verschiebung von 119 m ist natürlich Unsinn: Die lineare Rechnung setzt
+kleine Verformungen voraus, und kein Stab hält solche Kräfte aus.</p>
+<p><strong>Hier gibt es keine Warnung.</strong> Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e = 1</annotation></semantics></math>
+cm meldet d2beam „Berechnung erfolgreich beendet“, denn das System ist
+streng genommen unverschieblich, und die Gleichungen haben eine
+eindeutige Lösung. Dass sie unbrauchbar ist, musst <strong>du</strong>
+erkennen, und zwar an den Verschiebungen und den Kräften.</p>
+<h2 data-number="5.7" id="was-du-daraus-lernst-3"><span
+class="header-section-number">5.7</span> Was du daraus lernst</h2>
+<ul>
+<li>Prüf bei drei Lagerkräften immer, ob sich ihre Wirkungslinien in
+einem Punkt schneiden oder parallel sind.</li>
+<li>Aus zwei Zahlen im Protokoll findest du den
+<strong>Drehpunkt</strong>: Abstand gleich Weg durch Winkel.</li>
+<li>Halte auch <strong>Abstand</strong> vom Ausnahmefall. Ein fast
+kinematisches System lässt sich rechnen, aber nicht bauen.</li>
+</ul>
+<h1 data-number="6" id="alle-beispiele-im-vergleich"><span
+class="header-section-number">6</span> Alle Beispiele im Vergleich</h1>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 5%" />
+<col style="width: 5%" />
+<col style="width: 5%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">System</th>
+<th
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></th>
+<th
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>s</mi></msub><annotation encoding="application/x-tex">n_s</annotation></semantics></math></th>
+<th
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>k</mi></msub><annotation encoding="application/x-tex">n_k</annotation></semantics></math></th>
+<th style="text-align: left;">Bewegung</th>
+<th style="text-align: left;">Abhilfe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1: Träger, zwei Lager nur in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></td>
+<td style="text-align: center;">−1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">rutscht waagerecht</td>
+<td style="text-align: left;">Festlager</td>
+</tr>
+<tr>
+<td style="text-align: left;">1: Träger, ein Lager</td>
+<td style="text-align: center;">−2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">rutscht und dreht sich</td>
+<td style="text-align: left;">zwei Festhaltungen</td>
+</tr>
+<tr>
+<td style="text-align: left;">2: Rahmen, vier Gelenke</td>
+<td style="text-align: center;">−1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">kippt zur Seite</td>
+<td style="text-align: left;">steife Ecke oder Diagonale</td>
+</tr>
+<tr>
+<td style="text-align: left;">3: Fachwerk ohne Diagonale</td>
+<td style="text-align: center;">−1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Mittelfeld verzerrt sich</td>
+<td style="text-align: left;">Diagonale im Mittelfeld</td>
+</tr>
+<tr>
+<td style="text-align: left;">3: Diagonale im falschen Feld</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Mittelfeld verzerrt sich</td>
+<td style="text-align: left;">Diagonale versetzen</td>
+</tr>
+<tr>
+<td style="text-align: left;">4: drei Stützen durch einen Punkt</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">dreht sich um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></td>
+<td style="text-align: left;">Stütze versetzen</td>
+</tr>
+</tbody>
+</table>
+<p>Immer gilt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><msub><mi>n</mi><mi>s</mi></msub><mo>−</mo><msub><mi>n</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">n = n_s - n_k</annotation></semantics></math>.
+Ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+negativ, hast du sofort Gewissheit. Ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+null oder positiv, brauchst du die Bewegungsfigur oder musst dir das
+System genau ansehen.</p>
+<h1 data-number="7" id="so-gehst-du-vor"><span
+class="header-section-number">7</span> So gehst du vor</h1>
+<p>Wenn d2beam ein kinematisches System meldet:</p>
+<ol type="1">
+<li>Lies ab, <strong>wievielfach</strong> es verschieblich ist, und sieh
+dir jede Bewegungsfigur an.</li>
+<li>Bewegt sich <strong>alles</strong> wie ein starrer Körper? Dann
+fehlt ein Lager, oder die Lagerkräfte liegen ungünstig.</li>
+<li>Bewegt sich nur ein <strong>Teil</strong>, oder ändert das System
+seine Form? Dann ist innen ein Gelenk zu viel oder ein Stab zu
+wenig.</li>
+<li>Bleibt alles schwarz, und nur ein <strong>Knoten</strong> dreht
+sich? Dann nimm dort ein Momentengelenk weg.</li>
+<li>Reparier <strong>eine</strong> Stelle und rechne neu. Ist das System
+mehrfach verschieblich, wiederhol es, bis der Dialog ausbleibt.</li>
+</ol>
+<h2 data-number="7.1" id="typische-fehler"><span
+class="header-section-number">7.1</span> Typische Fehler</h2>
+<ul>
+<li><strong>Richtung vergessen:</strong> Ein Lager hält nur in den
+Richtungen, die du im Lagerdialog als starr oder mit einer Feder
+eingibst.</li>
+<li><strong>Stäbe treffen sich nicht:</strong> Zwei Knoten liegen fast
+an derselben Stelle, und der eine Stab hängt am falschen. In der
+Bewegungsfigur löst sich das System dort auf.</li>
+<li><strong>Kreuzung ohne Knoten:</strong> Zwei Stäbe, die sich nur
+kreuzen, sind nicht verbunden. Setz einen Knoten, wenn sie es sein
+sollen.</li>
+<li><strong>Dem Abzählen blind vertrauen:</strong> Das Fachwerk mit der
+Diagonale im falschen Feld und der Riegel auf drei Stützen haben beide
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n = 0</annotation></semantics></math>
+und sind trotzdem kinematisch.</li>
+<li><strong>Der fehlenden Meldung blind vertrauen:</strong> Fast
+kinematische Systeme rechnet d2beam ohne Hinweis. Sieh dir immer die
+Verschiebungen an.</li>
+</ul>
+<h1 data-number="8" id="wie-geht-es-weiter"><span
+class="header-section-number">8</span> Wie geht es weiter?</h1>
+<ul>
+<li><strong>Selbst ausprobieren:</strong> Öffne ein eigenes System, das
+funktioniert, und nimm nacheinander Lager oder Stäbe weg. Überleg vor
+dem Rechnen, wie es sich bewegen wird.</li>
+<li><strong>Andere Gelenke:</strong> Gib am Kragarm ein Querkraft- oder
+ein Normalkraftgelenk ein. Welche Bewegung entsteht?</li>
+<li><strong>Theorie:</strong> Im Theorie-Handbuch steht in Abschnitt
+6.5, was die Bewegungsfiguren mit der Steifigkeitsmatrix zu tun haben
+und wie d2beam sie berechnet.</li>
+<li><strong>Knicken:</strong> Nach Theorie II. Ordnung kann auch ein
+unverschiebliches System instabil werden, wenn die Druckkräfte zu groß
+sind. Dann ist nicht das System kinematisch, sondern die Last zu hoch
+(Theorie-Handbuch, Kapitel 12).</li>
+</ul>
+</body>
+</html>
