@@ -34,6 +34,7 @@ import {
     type TZVFeder,
     type TZVKraft,
     type TZVFest,
+    type TZVTraegheit,
     type TZVDirekt,
     type TZeitverlauf,
     type Ausgangsart,
@@ -42,7 +43,7 @@ import {
 import { stoss_aus_datei, type TStossLoesung, type TStosskoerper } from "./stoss";
 import { cad_boxen_system } from "./cad_boxen";
 import { ModalNJ, type TDynLoesung, type TDynStoss, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
-import { DirekteIntegration, kritischer_zeitschritt, daempfungsgrade, daempfungsmatrix_modal, daempfungsmatrix_rayleigh, steifigkeit_ohne_federn, type TDirektParameter } from "./zv_direkt";
+import { DirekteIntegration, kritischer_zeitschritt, daempfungsgrade, daempfungsmatrix_modal, daempfungsmatrix_rayleigh, steifigkeit_ohne_federn, massen_loeser, type TDirektParameter } from "./zv_direkt";
 import { msg, str } from '@lit/localize';
 
 import { TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
@@ -3593,6 +3594,41 @@ function form_stabendgroessen(phi: number[]): number[][] {
     return FL
 }
 
+// Beschleunigung je Koordinate des Zeitverlaufs: a der freien Freiheitsgrade, dazu die Bodenbewegung (bx, bz) des ganzen Systems
+type TZVBeschleunigung = { a: number[] | null, bx: number, bz: number }
+
+//---------------------------------------------------------------------------------------------------------------
+function stab_beschleunigung(ielem: number, b: TZVBeschleunigung): number[] | null {
+    //-----------------------------------------------------------------------------------------------------------
+    // Beschleunigungen der Element-Freiheitsgrade, null = der Stab bewegt sich nicht mit
+    const e = el[ielem]
+    let a_e: number[] = new Array(e.neqeG).fill(0.0)
+    if (b.bx !== 0.0 || b.bz !== 0.0) a_e = e.starrkoerper_vektor(b.bx, b.bz)
+    if (b.a !== null) {
+        for (let j = 0; j < e.neqeG; j++) {
+            const ieq = e.lm[j]
+            if (ieq >= 0) a_e[j] += b.a[ieq]
+        }
+    }
+    if (a_e.every((x) => x === 0.0)) return null
+    return a_e
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function traegheit_addieren(FL: number[][], b: TZVBeschleunigung) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Trägheitskräfte M_e a_e der Stäbe zu den Stabendgrößen FL und zu lagerkraft addieren. K_e u_e allein ist an den Knoten
+    // nicht im Gleichgewicht: bei verteilter Masse bliebe am gelenkigen Lager ein Moment stehen
+    for (let ielem = 0; ielem < nelem_Balken; ielem++) {
+        if (!el[ielem].isActive) continue
+        const a_e = stab_beschleunigung(ielem, b)
+        if (a_e === null) continue
+        const F = el[ielem].traegheit_stabendgroessen(a_e)
+        FL[ielem] = FL[ielem].map((x, c) => x + F[c])
+        el[ielem].berechneLagerkraefte()
+    }
+}
+
 //---------------------------------------------------------------------------------------------------------------
 function lager_aus_lagerkraft(): { RL: number[][], vx: number, vz: number } {
     //-----------------------------------------------------------------------------------------------------------
@@ -3610,7 +3646,9 @@ function lager_aus_lagerkraft(): { RL: number[][], vx: number, vz: number } {
 
 // Anteile je Eigenform des multimodalen Verfahrens (as_multimodal_formen), für die Hüllkurven nach der Statik;
 // z nur mit Vertikalkomponente
-type TMMAnteile = { FLm: number[][][], nf: number, rho: number[][] | null }
+// verlauf[k][Element]: Verlauf im Stab aus der Beschleunigung -ω² φ_n q_n der Stabmasse, null = keine Beschleunigung. Er wird gleich
+// hier festgelegt, weil die Elemente nach der Statik wieder zum Anfangssystem des Bauablaufs gehören
+type TMMAnteile = { FLm: number[][][], nf: number, rho: number[][] | null, verlauf: (((xs: number[]) => number[][]) | null)[][] }
 let mm_anteile: { x: TMMAnteile, z: TMMAnteile | null } | null = null
 
 //---------------------------------------------------------------------------------------------------------------
@@ -3667,8 +3705,21 @@ function mm_komponente(e: TMMErgebnis, fak: number): TMMAnteile {
     const rho = e.rho ? formen.map((fi) => formen.map((fj) => e.rho![fi.n][fj.n])) : null
     set_R_internal(new Array(neq).fill(0.0))
     const FLm: number[][][] = [], RLm: number[][][] = [], Vxm: number[] = [], Vzm: number[] = []
+    const verlauf: TMMAnteile['verlauf'] = []
     for (const f of formen) {
         const FL = form_stabendgroessen(eigenform_dyn[f.n])
+        // Trägheitskräfte der Stabmasse wie im Zeitverlauf: -ω² M_e φ_n
+        const omega2 = dyn_omega[f.n] * dyn_omega[f.n]
+        traegheit_addieren(FL, { a: eigenform_dyn[f.n].map((x) => -omega2 * x), bx: 0.0, bz: 0.0 })
+        const beschl: TZVBeschleunigung = { a: eigenform_dyn[f.n].map((x) => -omega2 * x * f.q * fak), bx: 0.0, bz: 0.0 }
+        const verlauf_n: TMMAnteile['verlauf'][0] = []
+        for (let ie = 0; ie < nst; ie++) {
+            let a_e: number[] | null = null
+            if (el[ie].isActive) a_e = stab_beschleunigung(ie, beschl)
+            if (a_e === null) verlauf_n.push(null)
+            else verlauf_n.push(el[ie].traegheit_verlauf(a_e))
+        }
+        verlauf.push(verlauf_n)
         const { RL, vx, vz } = lager_aus_lagerkraft()
         FLm.push(FL.map((r) => r.map((w) => w * f.q * fak))); RLm.push(RL.map((r) => r.map((w) => w * f.q * fak)))
         Vxm.push(vx * f.q * fak); Vzm.push(vz * f.q * fak)
@@ -3682,7 +3733,7 @@ function mm_komponente(e: TMMErgebnis, fak: number): TMMAnteile {
     e.lager = Array.from({ length: nnodes }, (_, i) => [0, 1, 2].map((j) => zv_gelagert(i, j) ? E((k) => RLm[k][i][j]) : null))
     e.stab = Array.from({ length: nst }, (_, ie) => [0, 1, 2, 3, 4, 5].map((c) => el[ie].isActive ? E((k) => FLm[k][ie][c]) : 0.0))
     e.Vx = E((k) => Vxm[k]); e.Vz = E((k) => Vzm[k])
-    return { FLm, nf, rho }
+    return { FLm, nf, rho, verlauf }
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -3731,7 +3782,11 @@ function as_multimodal_huelle(statik: TZVStatik | null) {
     const E_an = (an: TMMAnteile) => {
         const v = new Array(an.nf).fill(0.0)
         return (ie: number, xi_: number, c: number) => {
-            for (let k = 0; k < an.nf; k++) v[k] = (1.0 - xi_) * an.FLm[k][ie][c] + xi_ * an.FLm[k][ie][c + 3]
+            for (let k = 0; k < an.nf; k++) {
+                v[k] = (1.0 - xi_) * an.FLm[k][ie][c] + xi_ * an.FLm[k][ie][c + 3]
+                const verlauf = an.verlauf[k][ie]
+                if (verlauf !== null) v[k] += verlauf([xi_ * el[ie].sl])[0][c]
+            }
             return ueberlagern(v, an.rho)
         }
     }
@@ -4065,6 +4120,17 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         if (f) f = jeder_kte(f, ausgabe_k)
     }
 
+    // Freiheitsgrade, an denen Stabmasse hängt
+    const mit_stabmasse: boolean[] = new Array(neq).fill(false)
+    for (let ielem = 0; ielem < nelem_Balken; ielem++) {
+        const e = el[ielem]
+        if (!e.isActive) continue
+        for (let j = 0; j < e.neqeG; j++) {
+            if (e.lm[j] >= 0 && e.emassG[j][j] !== 0.0) mit_stabmasse[e.lm[j]] = true
+        }
+    }
+    const stabmasse = mit_stabmasse.includes(true)
+
     // Koordinaten: Ansatzvektoren, dann je Feder die Pseudokraft (Form ohne Verschiebung, wirkt als b in der Feder)
     const nb = loes.formen.length
     const q: Float64Array[] = [...loes.q, ...loes.r]
@@ -4083,10 +4149,57 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     if (f && P) {
         festhaltung = zv_festhaltung(z.kraft_lf, statik)
         if (!zeitintegration) rest = zv_statischer_rest(stiff, P, loes.formen)
-        if (festhaltung || rest) {
+        if (festhaltung || rest || (stabmasse && !zeitintegration)) {
             n_fest = q.length
             q.push(f)
             formen.push(rest ?? new Array(neq).fill(0.0))
+        }
+    }
+    // Trägheitskräfte der Stäbe: Beschleunigung aus dem Gleichgewicht, M a = P f - K u - B r - M r a_g. Bei der Zeitintegration
+    // je Freiheitsgrad eine eigene Koordinate, modal hängt a an den vorhandenen Koordinaten; dazu die Bodenbeschleunigung
+    const beschleunigung: (TZVBeschleunigung | null)[] = new Array(q.length).fill(null)
+    const n_traegheit = q.length                  // ab hier Koordinaten ohne Verschiebung
+    if (stabmasse) {
+        const boden: [Float64Array | null, number[], number, number][] = [[agx, dyn_Mr.x, 1.0, 0.0], [agz, dyn_Mr.z, 0.0, 1.0]]
+        const null_form: number[] = new Array(neq).fill(0.0)
+        if (loes.a) {
+            for (let j = 0; j < neq; j++) {
+                if (!mit_stabmasse[j]) continue
+                const einheit = new Array(neq).fill(0.0)
+                einheit[j] = 1.0
+                q.push(loes.a[j])
+                formen.push(null_form)
+                beschleunigung.push({ a: einheit, bx: 0.0, bz: 0.0 })
+            }
+            for (const [ag, , bx, bz] of boden) {
+                if (ag === null) continue
+                q.push(ag)
+                formen.push(null_form)
+                beschleunigung.push({ a: null, bx: bx, bz: bz })
+            }
+        } else {
+            const loesen = massen_loeser(mass)
+            for (let n = 0; n < n_traegheit; n++) {
+                const kraft: number[] = new Array(neq).fill(0.0)
+                if (n >= nb && n < nb + nl.federn.length) {
+                    const fe = nl.federn[n - nb]
+                    for (let j = 0; j < fe.ieq.length; j++) {
+                        if (fe.ieq[j] >= 0) kraft[fe.ieq[j]] -= fe.b[j]
+                    }
+                } else {
+                    for (let i = 0; i < neq; i++) {
+                        for (let j = 0; j < neq; j++) kraft[i] -= stiff[i][j] * formen[n][j]
+                        if (n === n_fest) kraft[i] += P![i]
+                    }
+                }
+                beschleunigung[n] = { a: loesen(kraft), bx: 0.0, bz: 0.0 }
+            }
+            for (const [ag, Mr, bx, bz] of boden) {
+                if (ag === null) continue
+                q.push(ag)
+                formen.push(null_form)
+                beschleunigung.push({ a: loesen(Mr).map((x) => -x), bx: bx, bz: bz })
+            }
         }
     }
     const nk = q.length
@@ -4098,22 +4211,28 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     }
 
     // Stabendgrößen und Lagerkräfte je Koordinate für den Wert 1 (Elementlasten nur in der Koordinate n_fest, Federn linear mit c)
+    if (explizit) {                               // konzentrierte Massen wie in der Rechnung
+        for (let ielem = 0; ielem < nelem_Balken; ielem++) if (el[ielem].isActive) el[ielem].berechneElementmassenmatrix(true)
+    }
     set_R_internal(new Array(neq).fill(0.0))
     const nst = nelem_Balken
     const FLm: number[][][] = []                  // [n][Element][6]
     const RLm: number[][][] = []                  // [n][Knoten][3]
     const Vxm: number[] = [], Vzm: number[] = []
     const gelagert = zv_gelagert
+    const FL_null = [0, 0, 0, 0, 0, 0]            // gemeinsame Zeile für Stäbe ohne Anteil, wird nicht verändert
     for (let n = 0; n < nk; n++) {
         let FL: number[][]
         if (n < nb || n === n_fest) {
             FL = form_stabendgroessen(formen[n])
         } else {
             for (let i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
-            FL = Array.from({ length: nst }, () => [0, 0, 0, 0, 0, 0])
+            FL = new Array(nst).fill(FL_null)
             // Pseudokraft 1 in der Feder: innere Kraft b im Element bzw. Federkraft 1 am Knoten
             const h = n - nb < nl.herkunft.length ? nl.herkunft[n - nb] : null
-            if (h === null) {
+            if (n >= n_traegheit) {
+                // nur Trägheitskräfte, siehe unten
+            } else if (h === null) {
                 const nod = zv_index.stoss
                 for (let j = 0; j < 2; j++) {
                     if (sys.stoss!.ieq[j] < 0) lagerkraft[nod][j] = sys.stoss!.n[j]
@@ -4129,6 +4248,8 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
                 if (node[nodi].L_org[h.index] > 1) lagerkraft[nodi][h.index] = 1.0
             }
         }
+        const b_n = beschleunigung[n]
+        if (b_n !== null) traegheit_addieren(FL, b_n)
         const { RL, vx, vz } = lager_aus_lagerkraft()
         FLm.push(FL); RLm.push(RL); Vxm.push(vx); Vzm.push(vz)
         if (n === n_fest && festhaltung) {
@@ -4137,6 +4258,9 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             Vxm[n] += festhaltung.vx
             Vzm[n] += festhaltung.vz
         }
+    }
+    if (explizit) {                               // die Elemente behalten ihre konsistente Massenmatrix
+        for (let ielem = 0; ielem < nelem_Balken; ielem++) if (el[ielem].isActive) el[ielem].berechneElementmassenmatrix()
     }
 
     // statischer Ausgangszustand: wird zu allen Werten addiert (linear, exakt)
@@ -4228,10 +4352,12 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     // Hüllkurven der Schnittgrößen entlang der Balken: an den Stellen der statischen Zustandslinie (mit
     // Ausgangszustand inkl. der Extremstellen aus Elementlasten) max/min über t von statisch + dynamisch, bei
     // Elementlasten der Kraftanregung dazu ihr Verlauf im Element mal f(t) (festhaltung); der übrige
-    // dynamische Anteil verläuft zwischen den Stabenden linear (Massen in den Knoten), die Hülle aber nicht, weil
+    // dynamische Anteil verläuft ohne die Trägheitskräfte der Stabmasse (traegheit) zwischen den Stabenden linear, die Hülle nicht, weil
     // die Endwerte nicht gleichzeitig extrem sind
     const huelle: TZVHuelle[] = []
+    const traegheit: (TZVTraegheit | null)[] = new Array(nst).fill(null)
     {
+        const masse = new Float64Array(nt)        // Anteil der Trägheitskräfte an einer Stelle
         const fa = [new Float64Array(nt), new Float64Array(nt), new Float64Array(nt)]       // N, V, M am Anfang
         const fe = [new Float64Array(nt), new Float64Array(nt), new Float64Array(nt)]       // am Ende
         for (let e = 0; e < nst; e++) {
@@ -4259,17 +4385,35 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
                     if (b !== 0.0) for (let i = 0; i < nt; i++) fe[c][i] += b * qn[i]
                 }
             }
+            const tr_e: TZVTraegheit = { nr: [], dSG: [] }
+            for (let n = 0; n < nk; n++) {
+                const b_n = beschleunigung[n]
+                if (b_n === null) continue
+                const a_e = stab_beschleunigung(e, b_n)
+                if (a_e === null) continue
+                const dSG = el[e].traegheit_verlauf(a_e)(xs)
+                if (dSG.every((zeile: number[]) => zeile.every((x) => x === 0.0))) continue
+                tr_e.nr.push(n)
+                tr_e.dSG.push(dSG)
+            }
+            if (tr_e.nr.length > 0) traegheit[e] = tr_e
             const werte: TExtrem[][] = []
             for (let p = 0; p < xs.length; p++) {
                 const xi_ = sl > 0.0 ? Math.min(Math.max(xs[p] / sl, 0.0), 1.0) : 0.0
                 const w: TExtrem[] = []
                 for (let c = 0; c < 3; c++) {
                     const ex = extrem_neu(), s0 = stat[p][c], A = fa[c], E = fe[c]
+                    masse.fill(0.0)
+                    for (let j = 0; j < tr_e.nr.length; j++) {
+                        const d = tr_e.dSG[j][p][c]
+                        const qn = q[tr_e.nr[j]]
+                        if (d !== 0.0) for (let i = 0; i < nt; i++) masse[i] += d * qn[i]
+                    }
                     if (fest_e && f) {
                         const d = fest_e.dSG[p][c]
-                        for (let i = 0; i < nt; i++) extrem_dazu(ex, s0 + (1.0 - xi_) * A[i] + xi_ * E[i] + d * f[i], t[i])
+                        for (let i = 0; i < nt; i++) extrem_dazu(ex, s0 + (1.0 - xi_) * A[i] + xi_ * E[i] + d * f[i] + masse[i], t[i])
                     } else {
-                        for (let i = 0; i < nt; i++) extrem_dazu(ex, s0 + (1.0 - xi_) * A[i] + xi_ * E[i], t[i])
+                        for (let i = 0; i < nt; i++) extrem_dazu(ex, s0 + (1.0 - xi_) * A[i] + xi_ * E[i] + masse[i], t[i])
                     }
                     w.push(ex)
                 }
@@ -4296,6 +4440,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         anfang: anfang, tabelle_k: Math.max(1, Math.round(z.tabelle_k)),
         q: q, formen: formen, stab_modal: FLm, lager_modal: RLm, statik: statik, huelle: huelle,
         fest: festhaltung ? festhaltung.fest : new Array(nst).fill(null),
+        traegheit: traegheit,
         federn: nl.federn.map((fe, j) => {
             let s_ext = extrem_neu(), F_ext = extrem_neu()
             for (let i = 0; i < nt; i++) { extrem_dazu(s_ext, loes.s[j][i], t[i]); extrem_dazu(F_ext, loes.F[j][i], t[i]) }

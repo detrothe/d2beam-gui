@@ -156,6 +156,18 @@ class TProfilCholesky {
 }
 
 //------------------------------------------------------------------------------------------------
+export function massen_loeser(M: number[][]): (kraft: number[]) => number[] {
+    //--------------------------------------------------------------------------------------------
+    // löst M a = Kraft, Freiheitsgrade ohne Masse bekommen a = 0
+    const zerlegung = new TProfilCholesky(M, true);
+    return (kraft: number[]) => {
+        const x = Float64Array.from(kraft);
+        zerlegung.loesen(x);
+        return Array.from(x);
+    };
+}
+
+//------------------------------------------------------------------------------------------------
 function omega_max(K: TZeilen, M: TProfilCholesky, n: number, form: Float64Array | null = null): number {
     //--------------------------------------------------------------------------------------------
     // größte Eigenkreisfrequenz aus der Vektoriteration mit M⁻¹ K; unendlich bei Freiheitsgraden ohne Masse. In form kommt auf
@@ -669,6 +681,11 @@ export class DirekteIntegration implements Zeitintegrator {
         const n_aus = Math.floor((nt - 1) / ausgabe_k) + 1;
         const q: Float64Array[] = [];
         for (let e = 0; e < neq; e++) q.push(new Float64Array(n_aus));
+        // Beschleunigung aus dem Gleichgewicht M a = F - K u - B r am Ende des Schritts: enthält die Dämpfungskräfte und bei HHT-α
+        // den Unterschied zum gewichteten Gleichgewicht, damit sind die Stabendgrößen an jedem Knoten im Gleichgewicht
+        const a_gl: Float64Array[] = [];
+        for (let e = 0; e < tragwerk.neq; e++) a_gl.push(new Float64Array(n_aus));
+        const rest_kraft = new Float64Array(neq);
         satz.speicher_anlegen(n_aus);
         const energie: TEnergie = {
             kin: new Float64Array(n_aus), el: new Float64Array(n_aus), daempfung: new Float64Array(n_aus),
@@ -724,6 +741,9 @@ export class DirekteIntegration implements Zeitintegrator {
             if (i % ausgabe_k === 0) {
                 const k = i / ausgabe_k;
                 for (let e = 0; e < neq; e++) q[e][k] = u[e];
+                for (let e = 0; e < neq; e++) rest_kraft[e] = F_alt[e] - Ku[e];
+                M_zerlegt.loesen(rest_kraft);
+                for (let e = 0; e < tragwerk.neq; e++) a_gl[e][k] = rest_kraft[e];
                 satz.speichern(k);
                 if (y_v) y_v[k] = v[iy];
                 energie.kin[k] = E_kin;
@@ -886,7 +906,7 @@ export class DirekteIntegration implements Zeitintegrator {
         let stoss_loesung: TStossLoesung | undefined = undefined;
         if (kontakt) stoss_loesung = kontakt.ergebnis(q[iy], y_v!, fed.s[nf], fed.F[nf], dt / n_teil, t[nt - 1], v[iy]);
         return {
-            formen: formen, q: q.slice(0, tragwerk.neq), r: fed.r.slice(0, nf), s: fed.s.slice(0, nf), F: fed.F.slice(0, nf),
+            formen: formen, q: q.slice(0, tragwerk.neq), a: a_gl, r: fed.r.slice(0, nf), s: fed.s.slice(0, nf), F: fed.F.slice(0, nf),
             N: fed.N.slice(0, nf), Fy: fed.Fy.slice(0, nf), ereignisse: fed.ereignisse,
             zustand: { liste: fed.zustand.liste, index: fed.zustand.index.slice(0, nf) }, stoss: stoss_loesung, omega: sys.eigen.omega.slice(), xi: [], n_eigen: sys.eigen.phi.length,
             n_statisch: frei.length, teilschritte: geteilt, hinweise: hinweise, energie: energie, federwerte: federwerte

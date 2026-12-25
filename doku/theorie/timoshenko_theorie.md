@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 24.12.2026"
+date: "Stand 25.12.2026"
 lang: de
 ---
 
@@ -184,6 +184,9 @@ gebraucht wird.
 | $\boldsymbol{\phi}_j$ | $j$-te Eigenform (auch Knickeigenform in 12.1) | 13.1 |
 | $m$, $\theta_y$ | Knotenmasse, Massenträgheitsmoment am Knoten | 13.4 |
 | $\Gamma_j$, $m_{eff,j}$ | Beteiligungsfaktor, effektive Masse | 13.7, 16.2 |
+| $\mathbf{S}$ | Stabendgrößen eines Elements mit Trägheitskräften | 13.9 |
+| $\mathbf{F}_{starr}$ | Volleinspanngrößen im Knotensystem, $\mathbf{F}_{starr} = \mathbf{P}_e$ | 13.9 |
+| $\ddot{\mathbf{u}}_e$ | Beschleunigungen der Stabenden (absolut, mit Boden) | 13.9 |
 
 ## Nichtlineare Berechnung {-}
 
@@ -1187,6 +1190,7 @@ Dazu noch einige Hinweise:
 5. Gleichungssystem $\mathbf{K}_g\,\boldsymbol{\Delta}_g = \mathbf{R}_g$ lösen.
 6. Für jeden Stab: $\mathbf{F} = \mathbf{K}_e\,\boldsymbol{\Delta} + \mathbf{P}_e$, lokale Stabendgrößen
    $\mathbf{f} = \mathbf{T}_F\,\mathbf{F}$, Stabendverformungen $\boldsymbol{\delta} = \mathbf{T}_U\boldsymbol{\Delta}$.
+   In der Dynamik kommen die Trägheitskräfte $\mathbf{M}_e\,\ddot{\mathbf{u}}_e$ des Elements dazu (Abschnitt 13.9).
 7. Lagerkräfte aus dem Knotengleichgewicht: $\mathbf{A}_j = -\sum \mathbf{F} + \sum \mathbf{P}_j$
    (im Knotensystem, bei gedrehten Lagern also in $x'$, $z'$).
 8. Schnittgrößen und Verformungen entlang der Stabachse (Kapitel 9).
@@ -2674,7 +2678,7 @@ lässt sich ablesen, wie viele Eigenformen für eine Erdbebenberechnung nötig s
 mindestens 90 % der Gesamtmasse). Die Formeln und die Zeitverlaufsberechnung stehen in Kapitel 16.
 
 Das **Antwortspektrumverfahren** (Ersatzkraftverfahren und multimodal mit SRSS oder CQC) beschreibt Kapitel 21.
-Den Einfluss der Normalkraft auf die Eigenfrequenzen beschreibt der nächste Abschnitt.
+Den Einfluss der Normalkraft auf die Eigenfrequenzen beschreibt der nächste Abschnitt, die Stabendgrößen aus der Schwingung Abschnitt 13.9.
 
 ## Einfluss der Normalkraft: $\mathbf{K} - \mathbf{K}_G$
 
@@ -2725,6 +2729,101 @@ Für die Genauigkeit gilt dasselbe wie in Abschnitt 11.2: Gedrückte Stäbe soll
 geteilt werden. Beim Antwortspektrumverfahren („statisch + Erdbeben“, Kapitel 21) wirkt die Auswahl nicht: Dort
 erfasst EN 1998-1 den P-Δ-Effekt über den Empfindlichkeitsbeiwert $\theta$ und den Faktor $1/(1 - \theta)$, mit
 $\mathbf{K} - \mathbf{K}_G$ zählte er doppelt.
+
+## Stabendgrößen: Die Elementmassen gehören dazu
+
+In der Statik folgen die Stabendgrößen aus den Verformungen und den Volleinspanngrößen der Elementlasten (Abschnitt 7.1). In der
+Dynamik reicht das nicht. Hat der Stab eine eigene Masse, wirken auf ihn auch **Trägheitskräfte**. Sie sind über die
+Stablänge verteilt wie eine Streckenlast und müssen in den Stabendgrößen berücksichtigt werden:
+
+$$
+\boxed{\;\mathbf{S}(t) = \mathbf{K}_e\,\mathbf{u}_e(t) + \mathbf{F}_{starr}(t) + \mathbf{M}_e\,\ddot{\mathbf{u}}_e(t)\;}
+$$
+
+| Anteil | Bedeutung | Abschn. |
+|:----------------|:--------------------------------------------|:------:|
+| $\mathbf{K}_e\,\mathbf{u}_e$ | Kräfte aus den Verformungen der Stabenden | 5.5 |
+| $\mathbf{F}_{starr} = \mathbf{P}_e\,f(t)$ | Volleinspanngrößen der Elementlasten am starr eingespannten Stab, mal Zeitfunktion | 7.1 |
+| $\mathbf{M}_e\,\ddot{\mathbf{u}}_e$ | Kräfte an den Stabenden, die die Stabmasse beschleunigen | 13.2, 13.3 |
+
+Im lokalen System des Stabes lautet dieselbe Gleichung
+$\mathbf{f} = \mathbf{k}\,\boldsymbol{\delta} + \mathbf{p} + \mathbf{m}\,\ddot{\boldsymbol{\delta}}$. Ohne Bewegung ist
+$\ddot{\mathbf{u}}_e = \mathbf{0}$, und es bleibt die Formel der Statik.
+
+**Warum das so sein muss.** Die Gesamtmatrizen entstehen aus den Elementmatrizen. Am Knoten müssen die Stabendgrößen aller
+angeschlossenen Stäbe mit den Knotenlasten $\mathbf{P}$ und den Trägheitskräften der Knotenmassen $\mathbf{M}_K$ im Gleichgewicht sein:
+
+$$
+\sum_e \mathbf{S}_e = \mathbf{P}(t) - \mathbf{M}_K\,\ddot{\mathbf{u}} .
+$$
+
+Setzt du $\mathbf{S}_e$ ein, entsteht mit $\mathbf{K} = \sum\mathbf{K}_e$ und $\mathbf{M} = \sum\mathbf{M}_e + \mathbf{M}_K$ genau die
+Bewegungsgleichung
+
+$$
+\mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{K}\,\mathbf{u} = \mathbf{P}(t) - \sum_e \mathbf{F}_{starr,e}(t) .
+$$
+
+Lässt du $\mathbf{M}_e\,\ddot{\mathbf{u}}_e$ bei den Stabendgrößen weg, passen sie nicht mehr zu der Gleichung, die du gelöst hast. Du erkennst
+den Fehler daran, dass
+
+- an einem gelenkigen Lager oder freien Ende ein Moment stehen bleibt,
+- N, V und M zwischen zwei Elementen springen, obwohl dort keine Last und keine Masse am Knoten sitzt,
+- die Lagerkräfte zu klein oder zu groß sind.
+
+Eine feinere Elementteilung macht den Fehler kleiner, beseitigt ihn aber nicht. Knotenmassen gehören nicht in $\mathbf{S}$, sie
+greifen direkt am Knoten an. Haben die Stäbe keine eigene Masse (Wichte null, keine Massen aus Streckenlasten), ist
+$\mathbf{M}_e = \mathbf{0}$, und der dritte Anteil entfällt.
+
+**Welche Beschleunigung?** $\ddot{\mathbf{u}}_e$ ist die Beschleunigung der Stabenden gegenüber dem ruhenden Raum. Je nach Berechnung ist sie
+
+| Berechnung | Beschleunigung | Abschn. |
+|:------------------------------|:------------------------------------------|:------:|
+| Eigenform $j$, Antwortspektrum | $\ddot{\mathbf{u}} = -\omega_j^2\,\boldsymbol{\phi}_j\,q_j$ | 21.5 |
+| Zeitverlauf mit Last oder Stoß | aus dem Gleichgewicht des ganzen Systems | 16.4 |
+| Zeitverlauf mit Bodenbeschleunigung | relative Beschleunigung $+\ \mathbf{r}\,a_g$ | 16.4 |
+
+**Verlauf im Stab.** Zwischen den Stabenden wirkt die Trägheitskraft wie eine veränderliche Streckenlast. Mit den Ansatzfunktionen
+für $u$, $w$ und $\varphi$ gilt ohne äußere Elementlasten
+
+$$
+N' = \mu\,\ddot u , \qquad V' = \mu\,\ddot w , \qquad M' = V + J\,\ddot\varphi .
+$$
+
+Die Querkraft ist also nicht konstant und das Moment nicht linear. Das Glied mit $J$ gibt es nur mit der Option „Drehträgheit der
+Querschnitte“.
+
+### Beispiel von Hand
+
+Ein schubstarrer Einfeldträger mit konstanter Masse $\mu$ schwingt in der ersten Eigenform. Wir rechnen mit **einem** Element. Beide
+Enden verdrehen sich gegengleich um den Betrag $\varphi$, dann ist $w(x) = \varphi\,x\,(1 - x/L)$ mit $w_m = \varphi\,L/4$ in Feldmitte. Aus den
+Matrizen in den Abschnitten 4.3 und 13.2 bleiben je Stabende die Momente (in Richtung von $\varphi$)
+
+$$
+M_{\text{Verformung}} = \frac{(4-2)\,EI}{L}\,\varphi = \frac{2\,EI}{L}\,\varphi , \qquad
+M_{\text{Masse}} = -\omega^2\,\frac{\mu L^3}{420}\,(4+3)\,\varphi = -\omega^2\,\frac{\mu L^3}{60}\,\varphi .
+$$
+
+Das Lager ist gelenkig, die Summe muss null sein. Daraus folgt die Eigenkreisfrequenz
+
+$$
+\omega^2 = \frac{120\,EI}{\mu L^4} , \qquad \omega = 10{,}95\,\sqrt{\frac{EI}{\mu L^4}}
+\quad\text{(exakt } \pi^2 = 9{,}87 \text{, also } +11\ \%\text{)} .
+$$
+
+**Ohne** den Massenanteil bliebe am gelenkigen Lager das Moment $2\,EI\,\varphi/L$ stehen, und die Querkraft wäre null, obwohl der Träger
+schwingt. **Mit** dem Massenanteil ist das Moment am Lager null. Die Trägheitskraft $p(x) = \mu\,\omega^2\,w(x)$ ist eine Parabel mit dem Größtwert
+$p_m = \mu\,\omega^2\,w_m$, und es wird
+
+$$
+V = \frac{p_m L}{3} , \qquad M_m = \frac{5\,p_m L^2}{48} = 12{,}5\,\frac{EI}{L^2}\,w_m .
+$$
+
+Exakt ist $M_m = \pi^2\,EI\,w_m/L^2 = 9{,}87\,EI\,w_m/L^2$. Das Gleichgewicht stimmt also schon mit einem Element, für die Größe des Moments
+brauchst du mehr: Mit zwei Elementen ist der Fehler kleiner als 1 % (App-Test `t88h`, Abschnitt 16.4).
+
+Im Programm: `traegheit_stabendgroessen` und `traegheit_verlauf` in `timoshenko_beam.ts`, `schichtenstab.ts` und `truss.ts`,
+aufgerufen von `traegheit_addieren` in `rechnen.ts`.
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 
@@ -3285,14 +3384,42 @@ $$
 
 $M_{stat}$ ist ein wählbarer statischer **Ausgangszustand** (Lastfall oder Kombination, z. B. Eigengewicht), der in
 allen Werten zum dynamischen Anteil addiert wird. Der Anteil aus $\mathbf{K}\,\boldsymbol{\phi}_j$ wird nur an den
-Stabenden berechnet und verläuft dazwischen linear; für feinere Verläufe teilst du die Stäbe (Kapitel 8).
+Stabenden berechnet und verläuft dazwischen linear.
+
+**Trägheitskräfte der Stabmasse.** Hat ein Stab eine eigene, verteilte Masse, ist $\mathbf{K}_e\,\mathbf{u}_e$ allein an den
+Knoten nicht im Gleichgewicht. An einem gelenkigen Lager bliebe ein Moment stehen, und die Momentenlinie hätte
+Sprünge zwischen den Elementen. Zu den Stabendgrößen gehören deshalb auch die Trägheitskräfte des Elements (Abschnitt 13.9):
+
+$$
+\mathbf{S}(t) = \mathbf{K}_e\,\mathbf{u}_e(t) + \mathbf{F}_{starr}(t) + \mathbf{M}_e\,\ddot{\mathbf{u}}_{e,ges}(t) .
+$$
+
+$\mathbf{F}_{starr}$ gibt es nur bei einer Kraftanregung mit Elementlasten, siehe unten.
+
+$\ddot{\mathbf{u}}_{ges}$ ist die Beschleunigung aus dem Gleichgewicht des ganzen Systems. Darin sind die Bodenbeschleunigung
+$\mathbf{r}\,a_g$ und die Dämpfungskräfte enthalten, die d2beam dabei wie Trägheitskräfte auf die Stabmasse verteilt:
+
+$$
+\mathbf{M}\,\ddot{\mathbf{u}}_{ges} = \mathbf{P}\,f(t) - \mathbf{K}\,\mathbf{u} - \mathbf{M}_{fs}\,\mathbf{1}\,a_g ,
+$$
+
+bei nichtlinearen Federn und beim Stoß dazu deren Kräfte. Für eine freie, ungedämpfte Eigenschwingung ist
+$\ddot{\mathbf{u}} = -\omega_j^2\,\boldsymbol{\phi}_j\,q_j$. Die Momentenlinie ist im Element gekrümmt (Abschnitt 13.9). Auch die Lagerkräfte
+enthalten die Trägheitskräfte. Knotenmassen wirken dagegen direkt am Knoten, eine Knotenmasse mit Drehträgheit $\theta_y$ erzeugt dort
+weiterhin einen Sprung im Moment.
+
+Beispiel (App-Test t88h): Einfeldträger mit $L = 10$ m und $EI = 48\,000$ kNm², zwei Elemente, schwingt in der ersten Eigenform mit
+10 mm in Feldmitte. Exakt ist dort $M = EI\,(\pi/L)^2\,w = 47{,}37$ kNm, d2beam liefert 47,09 kNm und am Lager null. Aus
+$\mathbf{K}_e\,\mathbf{u}_e$ allein kämen 54,54 kNm und am gelenkigen Lager 5,37 kNm. Für höhere Eigenformen und Stöße teilst du die
+Stäbe feiner (Kapitel 8).
 
 **Kraftanregung mit Elementlasten.** Wirkt der Lastfall $\mathbf{P}$ auch auf die Stäbe (Strecken- und Einzellasten,
 Temperatur), reicht $\mathbf{K}\,\mathbf{u}$ allein nicht. Wie in der Statik kommen die Volleinspanngrößen
-$\mathbf{r}$ der Elementlasten dazu, hier mal der Zeitfunktion:
+der Elementlasten dazu, hier mal der Zeitfunktion, bei Stäben mit eigener Masse außerdem die Trägheitskräfte:
 
 $$
-\mathbf{F}(t) = \mathbf{K}_e\cdot\mathbf{u}_e(t) + \mathbf{r}\cdot f(t) .
+\mathbf{S}(t) = \mathbf{K}_e\,\mathbf{u}_e(t) + \mathbf{F}_{starr}(t) + \mathbf{M}_e\,\ddot{\mathbf{u}}_{e,ges}(t) , \qquad
+\mathbf{F}_{starr}(t) = \mathbf{P}_e\,f(t) .
 $$
 
 Im Stab addiert d2beam den Verlauf bei festgehaltenen Knoten, ebenfalls mal $f(t)$, zum Beispiel die Parabel des Moments
@@ -3321,7 +3448,7 @@ $q\cdot L^2/8 = 10$ kNm. Die größte Lagerkraft ist $15 + 12{,}5 = 27{,}5$ kN, 
 $15\cdot 4 + 10 = 70$ kNm.
 
 Für jeden Zeitschritt werden die Werte gebildet und ihre Größt- und Kleinstwerte mit Zeitpunkt festgehalten. Die
-**Hüllkurven** von N, V und M sind zwischen den Knoten nicht linear, auch wenn es jeder einzelne Zustand ist: Die
+**Hüllkurven** von N, V und M sind auch bei Stäben ohne eigene Masse zwischen den Knoten nicht linear, obwohl es jeder einzelne Zustand ist: Die
 Endwerte sind nicht gleichzeitig extrem. Im App-Test t28f ist z. B. an einer Stelle max $M = 1194{,}29$ kNm, die
 lineare Interpolation der Extremwerte an den Stabenden ergäbe $1192{,}04$ kNm.
 
@@ -4353,6 +4480,9 @@ Bei der Bodenbeschleunigung (Kapitel 16) bewegt sich das ganze Bauwerk als starr
 beschreiben die Endfunktionen allein, die Blasen sind daran nicht beteiligt. Im Einflussvektor $\mathbf{r}$ stehen
 deshalb an den inneren Freiheitsgraden Nullen, auch beim schrägen Stab.
 
+Die Stabendgrößen enthalten wie beim Timoshenko-Stab die Trägheitskräfte $\mathbf{M}_e\,\ddot{\mathbf{u}}_e$ (Abschnitt 13.9), hier mit den inneren
+Freiheitsgraden der Blasen.
+
 ## Nichtlineares Material
 
 ### Kennlinien
@@ -5287,7 +5417,14 @@ E_j = q_j\cdot E(\boldsymbol{\phi}_j),
 $$
 
 wobei $E(\boldsymbol{\phi}_j)$ die Größe für den Verschiebungszustand $\boldsymbol{\phi}_j$ ist, wie beim Zeitverlauf
-aus $\mathbf{K}\,\boldsymbol{\phi}_j$ ohne Elementlasten berechnet. Die Normierung der Eigenformen kürzt sich heraus.
+ohne Elementlasten berechnet. Die Normierung der Eigenformen kürzt sich heraus. Bei Stäben mit eigener Masse gehören auch hier die
+Trägheitskräfte zu den Stabendgrößen (Abschnitt 13.9). Mit $\mathbf{F}_{starr} = \mathbf{0}$ und
+$\ddot{\mathbf{u}} = -\omega_j^2\,\boldsymbol{\phi}_j\,q_j$ ist
+
+$$
+\mathbf{S}_j = \left(\mathbf{K}_e - \omega_j^2\,\mathbf{M}_e\right)\boldsymbol{\phi}_{j,e}\;q_j .
+$$
+
 Die Fußschubkraft der Eigenform ist $\Gamma_j\cdot S_d(T_j)\cdot\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x = M^*_j\cdot S_d(T_j)$.
 
 ### Überlagerung
@@ -5356,8 +5493,9 @@ Ende von B2 $11{,}17$ kNm und $E = 17{,}08$ kNm, also $\max = 28{,}25$ und $\min
 
 Die Tabellen im Tab Ergebnisse und im PDF zeigen die Eigenformen ($T_j$, $S_d(T_j)$, $\Gamma_j$, $M^*_j$, $q_j$) mit
 ihrer Summe und dem Fußschub, dann für Knoten, Lager, Stabenden und die Schnittgrößen entlang der Stäbe jeweils
-stat., $E$, max und min. Entlang eines Stabes ist $E$ je Eigenform linear zwischen den Stabenden (wie beim
-Zeitverlauf, Abschnitt 16.4); überlagert wird an jeder Stelle. In der Grafik zeichnet d2beam unter der Auswahl
+stat., $E$, max und min. Entlang eines Stabes ohne eigene Masse ist $E$ je Eigenform linear zwischen den
+Stabenden, mit Stabmasse kommt der Verlauf aus den Trägheitskräften dazu (wie beim Zeitverlauf, Abschnitt 16.4); überlagert wird an
+jeder Stelle. In der Grafik zeichnet d2beam unter der Auswahl
 „Antwortspektrum (multimodal)“ den Grundzustand als Fläche und max und min als Linien.
 
 Die Verschiebungen in den Tabellen sind die elastischen $d_e$ aus dem Bemessungsspektrum. Die wirklichen
@@ -5380,6 +5518,21 @@ Die Perioden liegen weit auseinander ($r = 5{,}15$, $\rho_{12} = 0{,}0022$); CQC
 Ersatzkraftverfahren lieferte $F_b = 15{,}98$ kN, aber ein Fußmoment von $76{,}93$ kNm: Es setzt die ganze Masse in
 der Grundeigenform an, die das größte Hebelmoment hat, während die zweite Eigenform viel Schub, aber wenig Moment
 bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden nachgerechnet (App-Tests `t54g` bis `t54j`).
+
+Diese Stütze hat nur Knotenmassen. Wie wichtig der Anteil $\omega_j^2\,\mathbf{M}_e$ bei Stäben mit eigener Masse ist, zeigt eine 6 m hohe
+Kragstütze (30/40 cm, Wichte 25 kN/m³), die nur ihre eigene Masse trägt, mit demselben Spektrum:
+
+| | 1 Element | 4 Elemente | 8 Elemente |
+|:------------------------------------|---:|---:|---:|
+| Querkraft am Fuß ohne $\mathbf{M}_e$ [kN] | 1,272 | 1,725 | 1,739 |
+| Querkraft am Fuß, d2beam [kN] | 1,680 | 1,741 | 1,741 |
+| Moment am freien Ende ohne $\mathbf{M}_e$ [kNm] | 1,059 | 0,121 | 0,034 |
+| Moment am freien Ende, d2beam [kNm] | 0 | 0 | 0 |
+
+Ohne den Massenanteil wäre die Querkraft mit einem Element um 24 % zu klein. Mit ihm ist der Fußschub für jede Teilung genau die Überlagerung der
+$M^*_j\cdot S_d(T_j)$ (App-Tests `t89a` bis `t89e`). Dasselbe gilt für Massen
+aus Streckenlasten (Abschnitt 13.5): Im App-Test `t55d` hält ein Lager den Riegel in $x$, und der Fußschub steigt von 5,702 auf 8,554 kN, weil der
+Teil der Riegelmasse nahe am Lager seine Trägheitskraft direkt dort abgibt.
 
 ## Verschiebungen und Stockwerksverschiebung
 
@@ -5999,6 +6152,10 @@ Starre Stabenden koppeln die Freiheitsgrade eines Knotens, $\mathbf{M}_L$ ist da
 deshalb einmal am Anfang. Auch die Lasten aus der Bodenbeschleunigung greifen jetzt an den Knoten an. Teile ein Feld daher in
 mindestens acht Elemente. Die erste Eigenfrequenz eines Einfeldträgers mit acht Elementen ist mit konzentrierten Massen nur um
 0,2 % kleiner als mit konsistenten.
+
+Auch die Trägheitskräfte in den Stabendgrößen (Abschnitt 13.9) rechnet d2beam hier mit den konzentrierten Massen, damit das Gleichgewicht an den
+Knoten stimmt. An einer Einspannung liefern sie kein Moment aus der Stabmasse, das Einspannmoment ist deshalb bei grober Teilung ungenau. Im App-Test `t69i` weicht es
+mit 4 Elementen je Stab um 3,5 % von HHT-α mit konsistenten Massen ab, mit 8 Elementen um 0,9 % und mit 16 um 0,2 %.
 
 **Freiheitsgrade ohne Masse** sind nicht erlaubt, weil sich ihre Beschleunigung nicht berechnen lässt. d2beam nennt Knoten und
 Richtung und rechnet nicht. Oft ist es die Verdrehung an einem Knoten ohne Stabmasse oder in einem Federgelenk. Gib dort eine

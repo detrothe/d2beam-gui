@@ -2470,7 +2470,10 @@ for _m, _text, _soll, _tol, _f in (
          lambda z: next((zahl(re.findall(r'· ([-\d.,]+) ·', r)[0]) for r in ek_abschnitt(z) if r.startswith('## Fb')), float('nan'))),
         ('t55d_erdbeben_bau_lager_gesetzt', 'F_b = S_d(T_1) · 9 t [kN]', 5.728248, 0.002, lambda z: ek_wert(z, 'Fb')),
         ('t55d_erdbeben_bau_lager_gesetzt', 'Lastfall E: nur Knoten 2 [kN]', 5.728248, 1e-4, lambda z: lfe(z, 'LFE1K', '1', '3')),
-        ('t55d_erdbeben_bau_lager_gesetzt', 'multimodal (CQC, 3 Eigenformen): Fußschub [kN]', 5.702341, 1e-4, lambda z: mm(z, 'MMV', None, 0))):
+        ('t55d_erdbeben_bau_lager_gesetzt', 'multimodal (CQC, 3 Eigenformen): Fußschub mit Stabmasse [kN]', 8.553512, 1e-4, lambda z: mm(z, 'MMV', None, 0)),
+        ('t55d_erdbeben_bau_lager_gesetzt', 'multimodal: E(N) im Riegel am Lager C [kN]', 8.462915, 1e-4, lambda z: mm(z, 'MMS', '3', 3)),
+        ('t55d_erdbeben_bau_lager_gesetzt', 'multimodal: E(N) in Riegelmitte (Verlauf im Endsystem) [kN]', 6.324582, 1e-4,
+         lambda z: float(next(r for r in z if r.startswith('MMHE\t3\t3.0000')).split('\t')[3]))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
 # t56a/b: Verschiebungen d_s = q_d · d_e und Stockwerksverschiebung, nachrechnung/t56_nachrechnung.py
@@ -4248,6 +4251,125 @@ PRUEFUNGEN.append(('t87f2_kinematik_normalkraftgelenk', 'am Gelenk |u|', 1.0, 1e
 for _m in ('t87g_schraeger_kragarm', 't87h_zweigelenkrahmen'):
     PRUEFUNGEN.append((_m, 'nicht kinematisch, kein Dialog', 0.0, 0.0, lambda z: float(any(r.startswith('##KIN') for r in z))))
     PRUEFUNGEN.append((_m, 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
+
+
+# T88: Stabendgrößen im Zeitverlauf mit den Trägheitskräften der Stabmasse (V3.15.0)
+def _zeiten88(z):
+    """je Zeitpunkt (apptest.zv_zeiten) die Zeilen der Stabendgrößen und Lagerkräfte"""
+    erg = []
+    for r in z:
+        f = r.split('\t')
+        if r.startswith('##ZV t = '):
+            erg.append(([], []))
+        elif f[0] == 'ZVS':
+            erg[-1][0].append([float(x) for x in f[2:]])
+        elif f[0] == 'ZVL':
+            erg[-1][1].append([float(x) for x in f[2:]])
+    if not erg:
+        raise ValueError('keine Zeitpunkte')
+    return erg
+
+
+def _gelenk88(paare):
+    """größtes Moment an den gelenkigen Stabenden (Element, Spalte)"""
+    return lambda z: max(abs(stab[e][c]) for stab, _ in _zeiten88(z) for e, c in paare)
+
+
+def _sprung88(knoten, P=0.0):
+    """größter Sprung von N, V, M zwischen den Elementen e und e + 1; P = Knotenlast im mittleren Knoten"""
+    def f(z):
+        groesst = 0.0
+        for stab, _ in _zeiten88(z):
+            for e in knoten:
+                for c in range(3):
+                    d = stab[e][c + 3] - stab[e + 1][c]
+                    if c == 1 and e == len(stab) // 2 - 1:
+                        d -= P
+                    groesst = max(groesst, abs(d))
+        return groesst
+    return f
+
+
+def _lager88(z):
+    """größter Unterschied zwischen Lagerkraft und Querkraft an den Trägerenden"""
+    groesst = 0.0
+    for stab, lager in _zeiten88(z):
+        gelagert = [l for l in lager if l[1] != 0.0]
+        groesst = max(groesst, abs(gelagert[0][1] - stab[0][1]), abs(gelagert[-1][1] + stab[-1][4]))
+    return groesst
+
+
+for _m, _ne, _P in (('t88a_kugel_traeger', 2, 0.0), ('t88a4_kugel_traeger_geteilt', 8, 0.0), ('t88b_kugel_schichtenstab', 2, 0.0),
+                    ('t88b4_kugel_schichtenstab_geteilt', 8, 0.0), ('t88c_kugel_zentrale_differenzen', 8, 0.0),
+                    ('t88d_modal_sprunglast', 6, 10.0), ('t88e_modal_boden', 6, 0.0), ('t88f_zi_boden', 6, 0.0), ('t88h_modal_ausschwingen', 2, 0.0)):
+    PRUEFUNGEN.append((_m, 'Moment an den gelenkigen Lagern [kNm]', 0.0, 1e-4, _gelenk88([(0, 2), (_ne - 1, 5)])))
+    PRUEFUNGEN.append((_m, 'Sprung von N, V, M zwischen den Elementen', 0.0, 1e-4, _sprung88(range(_ne - 1), _P)))
+    PRUEFUNGEN.append((_m, 'Lagerkraft = Querkraft am Trägerende [kN]', 0.0, 1e-4, _lager88))
+PRUEFUNGEN.append(('t88g_modal_rahmen', 'Moment am Gelenk des Riegels und am Fuß rechts [kNm]', 0.0, 1e-4, _gelenk88([(4, 2), (8, 2)])))
+PRUEFUNGEN.append(('t88g_modal_rahmen', 'Sprung von N, V, M zwischen den Elementen', 0.0, 1e-4, _sprung88((0, 1, 2, 4, 5, 6, 8, 9, 10))))
+
+
+def _huelle88(x):
+    return lambda z: zahl(next(r for r in tabelle_mit_kopf(z, 'Hüllkurve M')[1] if r[0] == '1' and r[1] == x)[2])
+
+
+# Sinusform mit w = 10 mm in Feldmitte: M(x) = EI (π/L)² w sin(πx/L); je Feldhälfte nur ein Element, 1 % Abweichung
+for _x in (1.0, 2.5, 4.0, 5.0):
+    _soll = 48000.0 * (math.pi / 10.0) ** 2 * 0.010 * math.sin(math.pi * _x / 10.0)
+    PRUEFUNGEN.append(('t88h_modal_ausschwingen', f'max M bei x = {_x} m [kNm]', _soll, 0.01 * _soll, _huelle88(f'{_x:.2f}'.replace('.', ','))))
+
+
+# T89: multimodales Antwortspektrumverfahren mit den Trägheitskräften der Stabmasse (V3.15.0)
+def _stab89(z):
+    return [[float(x) for x in r.split('\t')[2:]] for r in z if r.startswith('MMS\t')]
+
+
+def _gelenk89(paare):
+    """größtes Moment an den gelenkigen bzw. freien Stabenden (Element, Spalte)"""
+    return lambda z: max(abs(_stab89(z)[e][c]) for e, c in paare)
+
+
+def _sprung89(knoten):
+    """größter Sprung von N, V, M zwischen den Elementen e und e + 1"""
+    return lambda z: max(abs(_stab89(z)[e][c + 3] - _stab89(z)[e + 1][c]) for e in knoten for c in range(3))
+
+
+def _fussschub89(tag, spalte):
+    """Verhältnis des Fußschubs zur CQC-Überlagerung von M*_j S_d(T_j) mit ξ = 5 % (EN 1998-1, 4.3.3.3)"""
+    def f(z):
+        formen = [[float(x) for x in r.split('\t')[2:]] for r in z if r.startswith(tag + '\t')]
+        summe = 0.0
+        for T_i, Sd_i, _, M_i, _ in formen:
+            for T_j, Sd_j, _, M_j, _ in formen:
+                r = T_i / T_j
+                rho = 8.0 * 0.05 ** 2 * (1.0 + r) * r ** 1.5 / ((1.0 - r * r) ** 2 + 4.0 * 0.05 ** 2 * r * (1.0 + r) ** 2)
+                summe += rho * M_i * Sd_i * M_j * Sd_j
+        return mm(z, 'MMV', None, spalte) / math.sqrt(summe)
+    return f
+
+
+for _m, _gel, _spr, _z in (('t89a_mm_kragstuetze', [(0, 5)], [], False), ('t89a4_mm_kragstuetze_geteilt', [(3, 5)], range(3), False),
+                           ('t89b_mm_zweigelenkrahmen', [(0, 2), (4, 2)], (0, 2, 4), False), ('t89c_mm_ein_element_vertikal', [(0, 2), (0, 5)], [], True),
+                           ('t89d_mm_rahmen_starre_enden', [(4, 2), (8, 2)], (0, 1, 2, 4, 5, 6, 8, 9, 10), False),
+                           ('t89e_mm_schichtenstab', [(0, 2), (3, 5)], range(3), True)):
+    PRUEFUNGEN.append((_m, 'Moment an Gelenken und freien Enden [kNm]', 0.0, 1e-6, _gelenk89(_gel)))
+    if len(_spr) > 0:
+        PRUEFUNGEN.append((_m, 'Sprung von N, V, M zwischen den Elementen', 0.0, 1e-6, _sprung89(_spr)))
+    PRUEFUNGEN.append((_m, 'Fußschub / CQC von M*·S_d', 1.0, 1e-6, _fussschub89('MMF', 0)))
+    if _z:
+        PRUEFUNGEN.append((_m, 'vertikal: ΣA_z / CQC von M*·S_vd', 1.0, 1e-6, _fussschub89('MMZF', 1)))
+for _m in ('t55a_erdbeben_bauablauf_umhuellende', 't55b_erdbeben_bau_verband_ausgebaut', 't55c_erdbeben_bau_lager_entfernt', 't55d_erdbeben_bau_lager_gesetzt',
+           't89a_mm_kragstuetze', 't89a4_mm_kragstuetze_geteilt', 't89b_mm_zweigelenkrahmen', 't89c_mm_ein_element_vertikal',
+           't89d_mm_rahmen_starre_enden', 't89e_mm_schichtenstab'):
+    PRUEFUNGEN.append((_m, 'kein NaN in den Ergebnissen', 0.0, 0.0, lambda z: float(any('NaN' in r for r in z))))
+# c von Hand: ein Element, w = φ x (1 - x/L), ω² = 120 EI/(μ L⁴), M* = 5 μL/6 = 2,5 t, S_vd = 0,75 m/s²; V = M* S_vd/2, M_Mitte = 5 p L²/48 mit p = 3 V/L
+_T89 = 2.0 * math.pi / math.sqrt(120.0 * 48000.0 / (0.3 * 10.0 ** 4))
+PRUEFUNGEN.append(('t89c_mm_ein_element_vertikal', 'T_1 = 2π/√(120 EI/(μ L⁴)) [s]', _T89, 1e-6, lambda z: mm(z, 'MMZF', '1', 0)))
+PRUEFUNGEN.append(('t89c_mm_ein_element_vertikal', 'V am Lager [kN]', 0.9375, 1e-6, lambda z: _stab89(z)[0][1]))
+PRUEFUNGEN.append(('t89c_mm_ein_element_vertikal', 'M in Feldmitte [kNm]', 2.9296875, 1e-6,
+                   lambda z: float(next(r for r in z if r.startswith('MMHE\t1\t5.0000')).split('\t')[5])))
+# a4 gegen das Fußmoment mit 8 Elementen
+PRUEFUNGEN.append(('t89a4_mm_kragstuetze_geteilt', 'M am Fuß, 8 Elemente liefern 7,246 [kNm]', 7.246, 0.002, lambda z: _stab89(z)[0][2]))
 
 
 def main():

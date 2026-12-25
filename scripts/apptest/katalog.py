@@ -86,6 +86,8 @@ THEMEN = [
         ("t86", "Eigenwerte: Aufwärmen der Löser nach dem Laden"),
         ("t87", "Kinematische Systeme: Starrkörperbewegungen"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
+        ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),
+        ("t89", "Multimodales Antwortspektrum: Trägheitskräfte der Stabmasse"),
         ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
     ]),
     ("Bauzustände, Kriechen und Schwinden", [

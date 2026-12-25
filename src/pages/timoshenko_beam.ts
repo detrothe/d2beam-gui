@@ -1,5 +1,5 @@
 import { msg } from '@lit/localize';
-import { CElement, massen_konzentriert } from "./element"
+import { CElement, massen_konzentriert, traegheit_abweichung } from "./element"
 import { einspannung_vordehnung, ideell_spannungen, spannglied_verlaengerung, vorspann_polynome, type TIdeellSpann, type TIdeellSpannung, type TIdeellWerte } from "./ideell"
 
 import {
@@ -1402,6 +1402,60 @@ export class CTimoshenko_beam extends CElement {
             if (ieq >= 0) b[ieq] += s
         }
         return masse
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Zeitverlauf: Trägheitskräfte M_e a_e als Stabendgrößen, siehe element.ts
+    traegheit_stabendgroessen(a: number[]): number[] {
+        for (let j = 0; j < this.neqeG; j++) {
+            let s = 0.0
+            for (let k = 0; k < this.neqeG; k++) s += this.emassG[j][k] * a[k]
+            this.F[j] = s
+        }
+        const erg: number[] = []
+        for (let i = 0; i < 6; i++) {
+            let s = 0.0
+            for (let j = 0; j < this.neqe; j++) s += this.TfG2L[i][j] * this.F[j]
+            if (i < 3) s = -s                          // linke Seite Vorzeichen nach KGV
+            erg.push(s)
+        }
+        return erg
+    }
+
+    //---------------------------------------------------------------------------------------------
+    traegheit_verlauf(a: number[]): (xs: number[]) => number[][] {
+        const sl = this.sl
+        const dichte = this.traegheit_dichte(a)
+        return (xs: number[]) => traegheit_abweichung(xs, sl, dichte)
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Masse mal Beschleunigung je Länge [längs, quer, Verdrehung] an der Stelle x, mit denselben Ansatzfunktionen wie die
+    // Massenmatrix
+    protected traegheit_dichte(a: number[]): (x: number) => number[] {
+        const d: number[] = []                         // Beschleunigungen der Stabenden, lokal
+        for (let i = 0; i < 6; i++) {
+            let s = 0.0
+            for (let j = 0; j < this.neqeG; j++) s += this.transU[i][j] * a[j]
+            d.push(s)
+        }
+        const sl = this.sl
+        const eta = this.eta
+        const nenner = sl ** 3 + 12.0 * eta * sl
+        const mue = this.mue + this.mue_last
+        let J = 0.0
+        if (drehmasse) J = this.wichte * this.Iy / 10
+        // w = c0 + c1 x + c2 x² + c3 x³,   phi = -w' - 6 eta c3
+        const c0 = d[1]
+        const c1 = (-12.0 * eta * (d[1] - d[4]) - (sl ** 3 + 6.0 * eta * sl) * d[2] + 6.0 * eta * sl * d[5]) / nenner
+        const c2 = (-3.0 * sl * (d[1] - d[4]) + (2.0 * sl ** 2 + 6.0 * eta) * d[2] + (sl ** 2 - 6.0 * eta) * d[5]) / nenner
+        const c3 = (2.0 * (d[1] - d[4]) - sl * d[2] - sl * d[5]) / nenner
+        return (x: number) => {
+            const u = d[0] + (d[3] - d[0]) * x / sl
+            const w = c0 + x * (c1 + x * (c2 + x * c3))
+            const phi = -(c1 + x * (2.0 * c2 + x * 3.0 * c3)) - 6.0 * eta * c3
+            return [mue * u, mue * w, J * phi]
+        }
     }
 
     //---------------------------------------------------------------------------------------------

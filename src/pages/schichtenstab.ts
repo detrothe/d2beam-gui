@@ -402,6 +402,26 @@ export class CSchichtStab extends CTimoshenko_beam {
         this.auf_element(M, 1.0, this.emassG)
     }
 
+    // Masse mal Beschleunigung je Länge im Zeitverlauf, mit allen Ansätzen wie in der Massenmatrix (u(z) = u0 − z w')
+    protected traegheit_dichte(a: number[]): (x: number) => number[] {
+        const d = this.lokal(a)
+        const L = this.sl
+        const rho = this.wichte / 10
+        const mue_last = this.mue_last
+        return (x: number) => {
+            const xi = x / L
+            const q = brutto_momente(this.sd, this.sd.xa + xi * (this.sd.xe - this.sd.xa))
+            const [u, w] = this.uw_lokal(d, x)
+            const mue = rho * q.A + mue_last
+            if (!drehmasse) return [mue * u, mue * w, 0.0]
+            let phi = 0.0                              // -w'
+            for (let i = 0; i < this.nfg; i++) {
+                if (!this.ansatz[i].u) phi -= p_wert(this.ansatz[i].d1, xi) / L * d[i]
+            }
+            return [mue * u + rho * q.S * phi, mue * w, rho * (q.S * u + q.I * phi)]
+        }
+    }
+
     //---------------------------------------------------------------------------------------------
     // Querschnitt an der Stelle ξ des Teilelements
     private D_bei(xi: number) {

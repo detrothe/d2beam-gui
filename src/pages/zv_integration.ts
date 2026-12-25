@@ -73,6 +73,7 @@ export interface TDynLoesung {
     //--------------------------------------------------------------------------------------------
     formen: number[][];        // Verschiebungsform je Ansatzvektor (Länge neq)
     q: Float64Array[];         // Koordinate je Ansatzvektor über t
+    a?: Float64Array[];        // nur Zeitintegration: Beschleunigung M⁻¹ (F - K u - B r) je Freiheitsgrad, für die Stabendgrößen
     r: Float64Array[];         // Pseudokraft je Feder über t (r - r_0, wirkt mit b als innere Kraft)
     s: Float64Array[];         // Federverformung je Feder über t (Kennliniensinn, ohne Ausgangszustand nicht)
     F: Float64Array[];         // Federkraft je Feder über t (Kennliniensinn)

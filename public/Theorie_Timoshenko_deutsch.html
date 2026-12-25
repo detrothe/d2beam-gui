@@ -152,7 +152,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 24.12.2026</p>
+<p class="date">Stand 25.12.2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -325,6 +325,8 @@ Elementteilung</a></li>
 Erweiterungen</a></li>
 <li><a href="#einfluss-der-normalkraft-mathbfk---mathbfk_g" id="toc-einfluss-der-normalkraft-mathbfk---mathbfk_g"><span class="toc-section-number">13.8</span> Einfluss der Normalkraft:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math></a></li>
+<li><a href="#stabendgrößen-die-elementmassen-gehören-dazu" id="toc-stabendgrößen-die-elementmassen-gehören-dazu"><span class="toc-section-number">13.9</span> Stabendgrößen: Die Elementmassen
+gehören dazu</a></li>
 </ul></li>
 <li><a href="#nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck" id="toc-nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="toc-section-number">14</span> Nichtlineare Berechnung: Stäbe nur
 für Zug oder nur für Druck</a>
@@ -1416,6 +1418,24 @@ Knoten</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>e</mi><mi>f</mi><mi>f</mi><mo>,</mo><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">m_{eff,j}</annotation></semantics></math></td>
 <td style="text-align: left;">Beteiligungsfaktor, effektive Masse</td>
 <td style="text-align: center;">13.7, 16.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐒</mi><annotation encoding="application/x-tex">\mathbf{S}</annotation></semantics></math></td>
+<td style="text-align: left;">Stabendgrößen eines Elements mit
+Trägheitskräften</td>
+<td style="text-align: center;">13.9</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐅</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{F}_{starr}</annotation></semantics></math></td>
+<td style="text-align: left;">Volleinspanngrößen im Knotensystem,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐅</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>r</mi></mrow></msub><mo>=</mo><msub><mi>𝐏</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{F}_{starr} = \mathbf{P}_e</annotation></semantics></math></td>
+<td style="text-align: center;">13.9</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>e</mi></msub><annotation encoding="application/x-tex">\ddot{\mathbf{u}}_e</annotation></semantics></math></td>
+<td style="text-align: left;">Beschleunigungen der Stabenden (absolut,
+mit Boden)</td>
+<td style="text-align: center;">13.9</td>
 </tr>
 </tbody>
 </table>
@@ -3539,7 +3559,10 @@ lösen.</li>
 lokale Stabendgrößen
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐟</mi><mo>=</mo><msub><mi>𝐓</mi><mi>F</mi></msub><mspace width="0.167em"></mspace><mi>𝐅</mi></mrow><annotation encoding="application/x-tex">\mathbf{f} = \mathbf{T}_F\,\mathbf{F}</annotation></semantics></math>,
 Stabendverformungen
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛅</mi><mo>=</mo><msub><mi>𝐓</mi><mi>U</mi></msub><mi>𝚫</mi></mrow><annotation encoding="application/x-tex">\boldsymbol{\delta} = \mathbf{T}_U\boldsymbol{\Delta}</annotation></semantics></math>.</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛅</mi><mo>=</mo><msub><mi>𝐓</mi><mi>U</mi></msub><mi>𝚫</mi></mrow><annotation encoding="application/x-tex">\boldsymbol{\delta} = \mathbf{T}_U\boldsymbol{\Delta}</annotation></semantics></math>.
+In der Dynamik kommen die Trägheitskräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐌</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{M}_e\,\ddot{\mathbf{u}}_e</annotation></semantics></math>
+des Elements dazu (Abschnitt 13.9).</li>
 <li>Lagerkräfte aus dem Knotengleichgewicht:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐀</mi><mi>j</mi></msub><mo>=</mo><mi>−</mi><mo>∑</mo><mi>𝐅</mi><mo>+</mo><mo>∑</mo><msub><mi>𝐏</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{A}_j = -\sum \mathbf{F} + \sum \mathbf{P}_j</annotation></semantics></math>
 (im Knotensystem, bei gedrehten Lagern also in
@@ -6304,7 +6327,7 @@ Zeitverlaufsberechnung stehen in Kapitel 16.</p>
 <p>Das <strong>Antwortspektrumverfahren</strong> (Ersatzkraftverfahren
 und multimodal mit SRSS oder CQC) beschreibt Kapitel 21. Den Einfluss
 der Normalkraft auf die Eigenfrequenzen beschreibt der nächste
-Abschnitt.</p>
+Abschnitt, die Stabendgrößen aus der Schwingung Abschnitt 13.9.</p>
 <h2 data-number="13.8" id="einfluss-der-normalkraft-mathbfk---mathbfk_g"><span class="header-section-number">13.8</span> Einfluss der Normalkraft:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math></h2>
 <p>Druckkräfte machen ein Tragwerk weicher, seine Eigenfrequenzen
@@ -6384,6 +6407,193 @@ und den Faktor
 mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>
 zählte er doppelt.</p>
+<h2 data-number="13.9" id="stabendgrößen-die-elementmassen-gehören-dazu"><span class="header-section-number">13.9</span> Stabendgrößen: Die
+Elementmassen gehören dazu</h2>
+<p>In der Statik folgen die Stabendgrößen aus den Verformungen und den
+Volleinspanngrößen der Elementlasten (Abschnitt 7.1). In der Dynamik
+reicht das nicht. Hat der Stab eine eigene Masse, wirken auf ihn auch
+<strong>Trägheitskräfte</strong>. Sie sind über die Stablänge verteilt
+wie eine Streckenlast und müssen in den Stabendgrößen berücksichtigt
+werden:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mspace width="0.278em"></mspace><mi>𝐒</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>𝐊</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐅</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>r</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐌</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\;\mathbf{S}(t) = \mathbf{K}_e\,\mathbf{u}_e(t) + \mathbf{F}_{starr}(t) + \mathbf{M}_e\,\ddot{\mathbf{u}}_e(t)\;}
+</annotation></semantics></math></p>
+<table>
+<colgroup>
+<col style="width: 24%" />
+<col style="width: 64%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Anteil</th>
+<th style="text-align: left;">Bedeutung</th>
+<th style="text-align: center;">Abschn.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}_e\,\mathbf{u}_e</annotation></semantics></math></td>
+<td style="text-align: left;">Kräfte aus den Verformungen der
+Stabenden</td>
+<td style="text-align: center;">5.5</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐅</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>r</mi></mrow></msub><mo>=</mo><msub><mi>𝐏</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{F}_{starr} = \mathbf{P}_e\,f(t)</annotation></semantics></math></td>
+<td style="text-align: left;">Volleinspanngrößen der Elementlasten am
+starr eingespannten Stab, mal Zeitfunktion</td>
+<td style="text-align: center;">7.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐌</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{M}_e\,\ddot{\mathbf{u}}_e</annotation></semantics></math></td>
+<td style="text-align: left;">Kräfte an den Stabenden, die die Stabmasse
+beschleunigen</td>
+<td style="text-align: center;">13.2, 13.3</td>
+</tr>
+</tbody>
+</table>
+<p>Im lokalen System des Stabes lautet dieselbe Gleichung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐟</mi><mo>=</mo><mi>𝐤</mi><mspace width="0.167em"></mspace><mi>𝛅</mi><mo>+</mo><mi>𝐩</mi><mo>+</mo><mi>𝐦</mi><mspace width="0.167em"></mspace><mover><mi>𝛅</mi><mo accent="true">̈</mo></mover></mrow><annotation encoding="application/x-tex">\mathbf{f} = \mathbf{k}\,\boldsymbol{\delta} + \mathbf{p} + \mathbf{m}\,\ddot{\boldsymbol{\delta}}</annotation></semantics></math>.
+Ohne Bewegung ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>e</mi></msub><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\ddot{\mathbf{u}}_e = \mathbf{0}</annotation></semantics></math>,
+und es bleibt die Formel der Statik.</p>
+<p><strong>Warum das so sein muss.</strong> Die Gesamtmatrizen entstehen
+aus den Elementmatrizen. Am Knoten müssen die Stabendgrößen aller
+angeschlossenen Stäbe mit den Knotenlasten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐏</mi><annotation encoding="application/x-tex">\mathbf{P}</annotation></semantics></math>
+und den Trägheitskräften der Knotenmassen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐌</mi><mi>K</mi></msub><annotation encoding="application/x-tex">\mathbf{M}_K</annotation></semantics></math>
+im Gleichgewicht sein:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>𝐒</mi><mi>e</mi></msub><mo>=</mo><mi>𝐏</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>𝐌</mi><mi>K</mi></msub><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sum_e \mathbf{S}_e = \mathbf{P}(t) - \mathbf{M}_K\,\ddot{\mathbf{u}} .
+</annotation></semantics></math></p>
+<p>Setzt du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐒</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\mathbf{S}_e</annotation></semantics></math>
+ein, entsteht mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>=</mo><mo>∑</mo><msub><mi>𝐊</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} = \sum\mathbf{K}_e</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐌</mi><mo>=</mo><mo>∑</mo><msub><mi>𝐌</mi><mi>e</mi></msub><mo>+</mo><msub><mi>𝐌</mi><mi>K</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{M} = \sum\mathbf{M}_e + \mathbf{M}_K</annotation></semantics></math>
+genau die Bewegungsgleichung</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mo>+</mo><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mo>=</mo><mi>𝐏</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>𝐅</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>r</mi><mo>,</mo><mi>e</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{K}\,\mathbf{u} = \mathbf{P}(t) - \sum_e \mathbf{F}_{starr,e}(t) .
+</annotation></semantics></math></p>
+<p>Lässt du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐌</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{M}_e\,\ddot{\mathbf{u}}_e</annotation></semantics></math>
+bei den Stabendgrößen weg, passen sie nicht mehr zu der Gleichung, die
+du gelöst hast. Du erkennst den Fehler daran, dass</p>
+<ul>
+<li>an einem gelenkigen Lager oder freien Ende ein Moment stehen
+bleibt,</li>
+<li>N, V und M zwischen zwei Elementen springen, obwohl dort keine Last
+und keine Masse am Knoten sitzt,</li>
+<li>die Lagerkräfte zu klein oder zu groß sind.</li>
+</ul>
+<p>Eine feinere Elementteilung macht den Fehler kleiner, beseitigt ihn
+aber nicht. Knotenmassen gehören nicht in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐒</mi><annotation encoding="application/x-tex">\mathbf{S}</annotation></semantics></math>,
+sie greifen direkt am Knoten an. Haben die Stäbe keine eigene Masse
+(Wichte null, keine Massen aus Streckenlasten), ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐌</mi><mi>e</mi></msub><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{M}_e = \mathbf{0}</annotation></semantics></math>,
+und der dritte Anteil entfällt.</p>
+<p><strong>Welche Beschleunigung?</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>e</mi></msub><annotation encoding="application/x-tex">\ddot{\mathbf{u}}_e</annotation></semantics></math>
+ist die Beschleunigung der Stabenden gegenüber dem ruhenden Raum. Je
+nach Berechnung ist sie</p>
+<table>
+<colgroup>
+<col style="width: 37%" />
+<col style="width: 52%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Berechnung</th>
+<th style="text-align: left;">Beschleunigung</th>
+<th style="text-align: center;">Abschn.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Eigenform
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+Antwortspektrum</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mo>=</mo><mi>−</mi><msubsup><mi>ω</mi><mi>j</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>q</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\ddot{\mathbf{u}} = -\omega_j^2\,\boldsymbol{\phi}_j\,q_j</annotation></semantics></math></td>
+<td style="text-align: center;">21.5</td>
+</tr>
+<tr>
+<td style="text-align: left;">Zeitverlauf mit Last oder Stoß</td>
+<td style="text-align: left;">aus dem Gleichgewicht des ganzen
+Systems</td>
+<td style="text-align: center;">16.4</td>
+</tr>
+<tr>
+<td style="text-align: left;">Zeitverlauf mit Bodenbeschleunigung</td>
+<td style="text-align: left;">relative Beschleunigung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mspace width="0.222em"></mspace><mi>𝐫</mi><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">+\ \mathbf{r}\,a_g</annotation></semantics></math></td>
+<td style="text-align: center;">16.4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verlauf im Stab.</strong> Zwischen den Stabenden wirkt die
+Trägheitskraft wie eine veränderliche Streckenlast. Mit den
+Ansatzfunktionen für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+gilt ohne äußere Elementlasten</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>μ</mi><mspace width="0.167em"></mspace><mover><mi>u</mi><mo accent="true">̈</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mi>V</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>μ</mi><mspace width="0.167em"></mspace><mover><mi>w</mi><mo accent="true">̈</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mi>M</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>V</mi><mo>+</mo><mi>J</mi><mspace width="0.167em"></mspace><mover><mi>φ</mi><mo accent="true">̈</mo></mover><mi>.</mi></mrow><annotation encoding="application/x-tex">
+N\text{&#39;} = \mu\,\ddot u , \qquad V\text{&#39;} = \mu\,\ddot w , \qquad M\text{&#39;} = V + J\,\ddot\varphi .
+</annotation></semantics></math></p>
+<p>Die Querkraft ist also nicht konstant und das Moment nicht linear.
+Das Glied mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
+gibt es nur mit der Option „Drehträgheit der Querschnitte“.</p>
+<h3 data-number="13.9.1" id="beispiel-von-hand-1"><span class="header-section-number">13.9.1</span> Beispiel von Hand</h3>
+<p>Ein schubstarrer Einfeldträger mit konstanter Masse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+schwingt in der ersten Eigenform. Wir rechnen mit <strong>einem</strong>
+Element. Beide Enden verdrehen sich gegengleich um den Betrag
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>,
+dann ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>φ</mi><mspace width="0.167em"></mspace><mi>x</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mi>/</mi><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w(x) = \varphi\,x\,(1 - x/L)</annotation></semantics></math>
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>m</mi></msub><mo>=</mo><mi>φ</mi><mspace width="0.167em"></mspace><mi>L</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">w_m = \varphi\,L/4</annotation></semantics></math>
+in Feldmitte. Aus den Matrizen in den Abschnitten 4.3 und 13.2 bleiben
+je Stabende die Momente (in Richtung von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>)</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mtext mathvariant="normal">Verformung</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi></mrow><mi>L</mi></mfrac><mspace width="0.167em"></mspace><mi>φ</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi></mrow><mi>L</mi></mfrac><mspace width="0.167em"></mspace><mi>φ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><mtext mathvariant="normal">Masse</mtext></msub><mo>=</mo><mi>−</mi><msup><mi>ω</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mfrac><mrow><mi>μ</mi><msup><mi>L</mi><mn>3</mn></msup></mrow><mn>420</mn></mfrac><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>+</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>φ</mi><mo>=</mo><mi>−</mi><msup><mi>ω</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mfrac><mrow><mi>μ</mi><msup><mi>L</mi><mn>3</mn></msup></mrow><mn>60</mn></mfrac><mspace width="0.167em"></mspace><mi>φ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M_{\text{Verformung}} = \frac{(4-2)\,EI}{L}\,\varphi = \frac{2\,EI}{L}\,\varphi , \qquad
+M_{\text{Masse}} = -\omega^2\,\frac{\mu L^3}{420}\,(4+3)\,\varphi = -\omega^2\,\frac{\mu L^3}{60}\,\varphi .
+</annotation></semantics></math></p>
+<p>Das Lager ist gelenkig, die Summe muss null sein. Daraus folgt die
+Eigenkreisfrequenz</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mn>120</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi></mrow><mrow><mi>μ</mi><msup><mi>L</mi><mn>4</mn></msup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>ω</mi><mo>=</mo><mn>10</mn><mo>,</mo><mn>95</mn><mspace width="0.167em"></mspace><msqrt><mfrac><mrow><mi>E</mi><mi>I</mi></mrow><mrow><mi>μ</mi><msup><mi>L</mi><mn>4</mn></msup></mrow></mfrac></msqrt><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">(exakt </mtext><mspace width="0.333em"></mspace></mrow><msup><mi>π</mi><mn>2</mn></msup><mo>=</mo><mn>9</mn><mo>,</mo><mn>87</mn><mrow><mtext mathvariant="normal">, also </mtext><mspace width="0.333em"></mspace></mrow><mo>+</mo><mn>11</mn><mspace width="0.222em"></mspace><mi>%</mi><mtext mathvariant="normal">)</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\omega^2 = \frac{120\,EI}{\mu L^4} , \qquad \omega = 10{,}95\,\sqrt{\frac{EI}{\mu L^4}}
+\quad\text{(exakt } \pi^2 = 9{,}87 \text{, also } +11\ \%\text{)} .
+</annotation></semantics></math></p>
+<p><strong>Ohne</strong> den Massenanteil bliebe am gelenkigen Lager das
+Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi><mspace width="0.167em"></mspace><mi>φ</mi><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">2\,EI\,\varphi/L</annotation></semantics></math>
+stehen, und die Querkraft wäre null, obwohl der Träger schwingt.
+<strong>Mit</strong> dem Massenanteil ist das Moment am Lager null. Die
+Trägheitskraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>μ</mi><mspace width="0.167em"></mspace><msup><mi>ω</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x) = \mu\,\omega^2\,w(x)</annotation></semantics></math>
+ist eine Parabel mit dem Größtwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>m</mi></msub><mo>=</mo><mi>μ</mi><mspace width="0.167em"></mspace><msup><mi>ω</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><msub><mi>w</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">p_m = \mu\,\omega^2\,w_m</annotation></semantics></math>,
+und es wird</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mi>m</mi></msub><mi>L</mi></mrow><mn>3</mn></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><mi>m</mi></msub><mo>=</mo><mfrac><mrow><mn>5</mn><mspace width="0.167em"></mspace><msub><mi>p</mi><mi>m</mi></msub><msup><mi>L</mi><mn>2</mn></msup></mrow><mn>48</mn></mfrac><mo>=</mo><mn>12</mn><mo>,</mo><mn>5</mn><mspace width="0.167em"></mspace><mfrac><mrow><mi>E</mi><mi>I</mi></mrow><msup><mi>L</mi><mn>2</mn></msup></mfrac><mspace width="0.167em"></mspace><msub><mi>w</mi><mi>m</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V = \frac{p_m L}{3} , \qquad M_m = \frac{5\,p_m L^2}{48} = 12{,}5\,\frac{EI}{L^2}\,w_m .
+</annotation></semantics></math></p>
+<p>Exakt ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>m</mi></msub><mo>=</mo><msup><mi>π</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi><mspace width="0.167em"></mspace><msub><mi>w</mi><mi>m</mi></msub><mi>/</mi><msup><mi>L</mi><mn>2</mn></msup><mo>=</mo><mn>9</mn><mo>,</mo><mn>87</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi><mspace width="0.167em"></mspace><msub><mi>w</mi><mi>m</mi></msub><mi>/</mi><msup><mi>L</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">M_m = \pi^2\,EI\,w_m/L^2 = 9{,}87\,EI\,w_m/L^2</annotation></semantics></math>.
+Das Gleichgewicht stimmt also schon mit einem Element, für die Größe des
+Moments brauchst du mehr: Mit zwei Elementen ist der Fehler kleiner als
+1 % (App-Test <code>t88h</code>, Abschnitt 16.4).</p>
+<p>Im Programm: <code>traegheit_stabendgroessen</code> und
+<code>traegheit_verlauf</code> in <code>timoshenko_beam.ts</code>,
+<code>schichtenstab.ts</code> und <code>truss.ts</code>, aufgerufen von
+<code>traegheit_addieren</code> in <code>rechnen.ts</code>.</p>
 <h1 data-number="14" id="nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="header-section-number">14</span> Nichtlineare Berechnung: Stäbe
 nur für Zug oder nur für Druck</h1>
 <h2 data-number="14.1" id="anwendungsbereich"><span class="header-section-number">14.1</span> Anwendungsbereich</h2>
@@ -7400,17 +7610,57 @@ ist ein wählbarer statischer <strong>Ausgangszustand</strong> (Lastfall
 oder Kombination, z. B. Eigengewicht), der in allen Werten zum
 dynamischen Anteil addiert wird. Der Anteil aus
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\boldsymbol{\phi}_j</annotation></semantics></math>
-wird nur an den Stabenden berechnet und verläuft dazwischen linear; für
-feinere Verläufe teilst du die Stäbe (Kapitel 8).</p>
+wird nur an den Stabenden berechnet und verläuft dazwischen linear.</p>
+<p><strong>Trägheitskräfte der Stabmasse.</strong> Hat ein Stab eine
+eigene, verteilte Masse, ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}_e\,\mathbf{u}_e</annotation></semantics></math>
+allein an den Knoten nicht im Gleichgewicht. An einem gelenkigen Lager
+bliebe ein Moment stehen, und die Momentenlinie hätte Sprünge zwischen
+den Elementen. Zu den Stabendgrößen gehören deshalb auch die
+Trägheitskräfte des Elements (Abschnitt 13.9):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐒</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>𝐊</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐅</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>r</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐌</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mrow><mi>e</mi><mo>,</mo><mi>g</mi><mi>e</mi><mi>s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{S}(t) = \mathbf{K}_e\,\mathbf{u}_e(t) + \mathbf{F}_{starr}(t) + \mathbf{M}_e\,\ddot{\mathbf{u}}_{e,ges}(t) .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐅</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{F}_{starr}</annotation></semantics></math>
+gibt es nur bei einer Kraftanregung mit Elementlasten, siehe unten.</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mrow><mi>g</mi><mi>e</mi><mi>s</mi></mrow></msub><annotation encoding="application/x-tex">\ddot{\mathbf{u}}_{ges}</annotation></semantics></math>
+ist die Beschleunigung aus dem Gleichgewicht des ganzen Systems. Darin
+sind die Bodenbeschleunigung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐫</mi><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{r}\,a_g</annotation></semantics></math>
+und die Dämpfungskräfte enthalten, die d2beam dabei wie Trägheitskräfte
+auf die Stabmasse verteilt:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mrow><mi>g</mi><mi>e</mi><mi>s</mi></mrow></msub><mo>=</mo><mi>𝐏</mi><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mo>−</mo><msub><mi>𝐌</mi><mrow><mi>f</mi><mi>s</mi></mrow></msub><mspace width="0.167em"></mspace><mn>𝟏</mn><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>g</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathbf{M}\,\ddot{\mathbf{u}}_{ges} = \mathbf{P}\,f(t) - \mathbf{K}\,\mathbf{u} - \mathbf{M}_{fs}\,\mathbf{1}\,a_g ,
+</annotation></semantics></math></p>
+<p>bei nichtlinearen Federn und beim Stoß dazu deren Kräfte. Für eine
+freie, ungedämpfte Eigenschwingung ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mo>=</mo><mi>−</mi><msubsup><mi>ω</mi><mi>j</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>q</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\ddot{\mathbf{u}} = -\omega_j^2\,\boldsymbol{\phi}_j\,q_j</annotation></semantics></math>.
+Die Momentenlinie ist im Element gekrümmt (Abschnitt 13.9). Auch die
+Lagerkräfte enthalten die Trägheitskräfte. Knotenmassen wirken dagegen
+direkt am Knoten, eine Knotenmasse mit Drehträgheit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>y</mi></msub><annotation encoding="application/x-tex">\theta_y</annotation></semantics></math>
+erzeugt dort weiterhin einen Sprung im Moment.</p>
+<p>Beispiel (App-Test t88h): Einfeldträger mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI = 48\,000</annotation></semantics></math>
+kNm², zwei Elemente, schwingt in der ersten Eigenform mit 10 mm in
+Feldmitte. Exakt ist dort
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>E</mi><mi>I</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mi>/</mi><mi>L</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mspace width="0.167em"></mspace><mi>w</mi><mo>=</mo><mn>47</mn><mo>,</mo><mn>37</mn></mrow><annotation encoding="application/x-tex">M = EI\,(\pi/L)^2\,w = 47{,}37</annotation></semantics></math>
+kNm, d2beam liefert 47,09 kNm und am Lager null. Aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}_e\,\mathbf{u}_e</annotation></semantics></math>
+allein kämen 54,54 kNm und am gelenkigen Lager 5,37 kNm. Für höhere
+Eigenformen und Stöße teilst du die Stäbe feiner (Kapitel 8).</p>
 <p><strong>Kraftanregung mit Elementlasten.</strong> Wirkt der Lastfall
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐏</mi><annotation encoding="application/x-tex">\mathbf{P}</annotation></semantics></math>
 auch auf die Stäbe (Strecken- und Einzellasten, Temperatur), reicht
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\mathbf{u}</annotation></semantics></math>
-allein nicht. Wie in der Statik kommen die Volleinspanngrößen
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐫</mi><annotation encoding="application/x-tex">\mathbf{r}</annotation></semantics></math>
-der Elementlasten dazu, hier mal der Zeitfunktion:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐅</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>𝐊</mi><mi>e</mi></msub><mo>⋅</mo><msub><mi>𝐮</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>𝐫</mi><mo>⋅</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\mathbf{F}(t) = \mathbf{K}_e\cdot\mathbf{u}_e(t) + \mathbf{r}\cdot f(t) .
+allein nicht. Wie in der Statik kommen die Volleinspanngrößen der
+Elementlasten dazu, hier mal der Zeitfunktion, bei Stäben mit eigener
+Masse außerdem die Trägheitskräfte:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐒</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>𝐊</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐅</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>r</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐌</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mrow><mi>e</mi><mo>,</mo><mi>g</mi><mi>e</mi><mi>s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐅</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>r</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>𝐏</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{S}(t) = \mathbf{K}_e\,\mathbf{u}_e(t) + \mathbf{F}_{starr}(t) + \mathbf{M}_e\,\ddot{\mathbf{u}}_{e,ges}(t) , \qquad
+\mathbf{F}_{starr}(t) = \mathbf{P}_e\,f(t) .
 </annotation></semantics></math></p>
 <p>Im Stab addiert d2beam den Verlauf bei festgehaltenen Knoten,
 ebenfalls mal
@@ -7454,9 +7704,10 @@ kN, das größte Einspannmoment dem Betrag nach
 kNm.</p>
 <p>Für jeden Zeitschritt werden die Werte gebildet und ihre Größt- und
 Kleinstwerte mit Zeitpunkt festgehalten. Die <strong>Hüllkurven</strong>
-von N, V und M sind zwischen den Knoten nicht linear, auch wenn es jeder
-einzelne Zustand ist: Die Endwerte sind nicht gleichzeitig extrem. Im
-App-Test t28f ist z. B. an einer Stelle max
+von N, V und M sind auch bei Stäben ohne eigene Masse zwischen den
+Knoten nicht linear, obwohl es jeder einzelne Zustand ist: Die Endwerte
+sind nicht gleichzeitig extrem. Im App-Test t28f ist z. B. an einer
+Stelle max
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>1194</mn><mo>,</mo><mn>29</mn></mrow><annotation encoding="application/x-tex">M = 1194{,}29</annotation></semantics></math>
 kNm, die lineare Interpolation der Extremwerte an den Stabenden ergäbe
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1192</mn><mo>,</mo><mn>04</mn></mrow><annotation encoding="application/x-tex">1192{,}04</annotation></semantics></math>
@@ -9439,6 +9690,10 @@ allein, die Blasen sind daran nicht beteiligt. Im Einflussvektor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐫</mi><annotation encoding="application/x-tex">\mathbf{r}</annotation></semantics></math>
 stehen deshalb an den inneren Freiheitsgraden Nullen, auch beim schrägen
 Stab.</p>
+<p>Die Stabendgrößen enthalten wie beim Timoshenko-Stab die
+Trägheitskräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐌</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{M}_e\,\ddot{\mathbf{u}}_e</annotation></semantics></math>
+(Abschnitt 13.9), hier mit den inneren Freiheitsgraden der Blasen.</p>
 <h2 data-number="20.10" id="nichtlineares-material"><span class="header-section-number">20.10</span> Nichtlineares Material</h2>
 <h3 data-number="20.10.1" id="kennlinien-1"><span class="header-section-number">20.10.1</span> Kennlinien</h3>
 <p>Mit der Option <strong>Materialeigenschaften nichtlinear</strong>
@@ -11305,10 +11560,17 @@ E_j = q_j\cdot E(\boldsymbol{\phi}_j),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝛟</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E(\boldsymbol{\phi}_j)</annotation></semantics></math>
 die Größe für den Verschiebungszustand
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝛟</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\boldsymbol{\phi}_j</annotation></semantics></math>
-ist, wie beim Zeitverlauf aus
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\boldsymbol{\phi}_j</annotation></semantics></math>
-ohne Elementlasten berechnet. Die Normierung der Eigenformen kürzt sich
-heraus. Die Fußschubkraft der Eigenform ist
+ist, wie beim Zeitverlauf ohne Elementlasten berechnet. Die Normierung
+der Eigenformen kürzt sich heraus. Bei Stäben mit eigener Masse gehören
+auch hier die Trägheitskräfte zu den Stabendgrößen (Abschnitt 13.9). Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐅</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>r</mi></mrow></msub><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{F}_{starr} = \mathbf{0}</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mo>=</mo><mi>−</mi><msubsup><mi>ω</mi><mi>j</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>q</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\ddot{\mathbf{u}} = -\omega_j^2\,\boldsymbol{\phi}_j\,q_j</annotation></semantics></math>
+ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐒</mi><mi>j</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐊</mi><mi>e</mi></msub><mo>−</mo><msubsup><mi>ω</mi><mi>j</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msub><mi>𝐌</mi><mi>e</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>𝛟</mi><mrow><mi>j</mi><mo>,</mo><mi>e</mi></mrow></msub><mspace width="0.278em"></mspace><msub><mi>q</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{S}_j = \left(\mathbf{K}_e - \omega_j^2\,\mathbf{M}_e\right)\boldsymbol{\phi}_{j,e}\;q_j .
+</annotation></semantics></math></p>
+<p>Die Fußschubkraft der Eigenform ist
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Γ</mi><mi>j</mi></msub><mo>⋅</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msubsup><mi>𝛟</mi><mi>j</mi><mi>T</mi></msubsup><mspace width="0.167em"></mspace><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>x</mi></msub><mo>=</mo><msubsup><mi>M</mi><mi>j</mi><mo>*</mo></msubsup><mo>⋅</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Gamma_j\cdot S_d(T_j)\cdot\boldsymbol{\phi}_j^T\,\mathbf{M}\,\mathbf{r}_x = M^*_j\cdot S_d(T_j)</annotation></semantics></math>.</p>
 <h3 data-number="21.5.1" id="überlagerung-1"><span class="header-section-number">21.5.1</span> Überlagerung</h3>
 <p>Die Größtwerte der Eigenformen treten nicht gleichzeitig auf. Die
@@ -11440,12 +11702,13 @@ kNm.</p>
 mit ihrer Summe und dem Fußschub, dann für Knoten, Lager, Stabenden und
 die Schnittgrößen entlang der Stäbe jeweils stat.,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>,
-max und min. Entlang eines Stabes ist
+max und min. Entlang eines Stabes ohne eigene Masse ist
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
-je Eigenform linear zwischen den Stabenden (wie beim Zeitverlauf,
-Abschnitt 16.4); überlagert wird an jeder Stelle. In der Grafik zeichnet
-d2beam unter der Auswahl „Antwortspektrum (multimodal)“ den Grundzustand
-als Fläche und max und min als Linien.</p>
+je Eigenform linear zwischen den Stabenden, mit Stabmasse kommt der
+Verlauf aus den Trägheitskräften dazu (wie beim Zeitverlauf, Abschnitt
+16.4); überlagert wird an jeder Stelle. In der Grafik zeichnet d2beam
+unter der Auswahl „Antwortspektrum (multimodal)“ den Grundzustand als
+Fläche und max und min als Linien.</p>
 <p>Die Verschiebungen in den Tabellen sind die elastischen
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>e</mi></msub><annotation encoding="application/x-tex">d_e</annotation></semantics></math>
 aus dem Bemessungsspektrum. Die wirklichen Verschiebungen
@@ -11547,6 +11810,67 @@ kNm: Es setzt die ganze Masse in der Grundeigenform an, die das größte
 Hebelmoment hat, während die zweite Eigenform viel Schub, aber wenig
 Moment bringt. Die Werte sind mit einem Modell aus zwei Freiheitsgraden
 nachgerechnet (App-Tests <code>t54g</code> bis <code>t54j</code>).</p>
+<p>Diese Stütze hat nur Knotenmassen. Wie wichtig der Anteil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>ω</mi><mi>j</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msub><mi>𝐌</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">\omega_j^2\,\mathbf{M}_e</annotation></semantics></math>
+bei Stäben mit eigener Masse ist, zeigt eine 6 m hohe Kragstütze (30/40
+cm, Wichte 25 kN/m³), die nur ihre eigene Masse trägt, mit demselben
+Spektrum:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 75%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">1 Element</th>
+<th style="text-align: right;">4 Elemente</th>
+<th style="text-align: right;">8 Elemente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Querkraft am Fuß ohne
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐌</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\mathbf{M}_e</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: right;">1,272</td>
+<td style="text-align: right;">1,725</td>
+<td style="text-align: right;">1,739</td>
+</tr>
+<tr>
+<td style="text-align: left;">Querkraft am Fuß, d2beam [kN]</td>
+<td style="text-align: right;">1,680</td>
+<td style="text-align: right;">1,741</td>
+<td style="text-align: right;">1,741</td>
+</tr>
+<tr>
+<td style="text-align: left;">Moment am freien Ende ohne
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐌</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\mathbf{M}_e</annotation></semantics></math>
+[kNm]</td>
+<td style="text-align: right;">1,059</td>
+<td style="text-align: right;">0,121</td>
+<td style="text-align: right;">0,034</td>
+</tr>
+<tr>
+<td style="text-align: left;">Moment am freien Ende, d2beam [kNm]</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Ohne den Massenanteil wäre die Querkraft mit einem Element um 24 % zu
+klein. Mit ihm ist der Fußschub für jede Teilung genau die Überlagerung
+der
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>M</mi><mi>j</mi><mo>*</mo></msubsup><mo>⋅</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">M^*_j\cdot S_d(T_j)</annotation></semantics></math>
+(App-Tests <code>t89a</code> bis <code>t89e</code>). Dasselbe gilt für
+Massen aus Streckenlasten (Abschnitt 13.5): Im App-Test
+<code>t55d</code> hält ein Lager den Riegel in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+und der Fußschub steigt von 5,702 auf 8,554 kN, weil der Teil der
+Riegelmasse nahe am Lager seine Trägheitskraft direkt dort abgibt.</p>
 <h2 data-number="21.6" id="verschiebungen-und-stockwerksverschiebung"><span class="header-section-number">21.6</span> Verschiebungen und
 Stockwerksverschiebung</h2>
 <p>Die Rechnung mit dem Bemessungsspektrum ist linear und um den
@@ -12981,6 +13305,13 @@ Anfang. Auch die Lasten aus der Bodenbeschleunigung greifen jetzt an den
 Knoten an. Teile ein Feld daher in mindestens acht Elemente. Die erste
 Eigenfrequenz eines Einfeldträgers mit acht Elementen ist mit
 konzentrierten Massen nur um 0,2 % kleiner als mit konsistenten.</p>
+<p>Auch die Trägheitskräfte in den Stabendgrößen (Abschnitt 13.9)
+rechnet d2beam hier mit den konzentrierten Massen, damit das
+Gleichgewicht an den Knoten stimmt. An einer Einspannung liefern sie
+kein Moment aus der Stabmasse, das Einspannmoment ist deshalb bei grober
+Teilung ungenau. Im App-Test <code>t69i</code> weicht es mit 4 Elementen
+je Stab um 3,5 % von HHT-α mit konsistenten Massen ab, mit 8 Elementen
+um 0,9 % und mit 16 um 0,2 %.</p>
 <p><strong>Freiheitsgrade ohne Masse</strong> sind nicht erlaubt, weil
 sich ihre Beschleunigung nicht berechnen lässt. d2beam nennt Knoten und
 Richtung und rechnet nicht. Oft ist es die Verdrehung an einem Knoten

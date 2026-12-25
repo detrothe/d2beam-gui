@@ -429,6 +429,12 @@ export interface TZVFest {
     w: number[];
 }
 
+export interface TZVTraegheit {
+    // Trägheitskräfte der Stabmasse: Abweichung der Schnittgrößen von der Geraden zwischen den Stabenden je Koordinate q_n = 1
+    nr: number[];                        // Nummern der Koordinaten mit Beitrag
+    dSG: number[][][];                   // [Index in nr][Stelle wie in der Hüllkurve][N, V, M]
+}
+
 export interface TZVKraft {
     // aufgebrachte Last über der Zeit (kN bzw. kNm, beim Faktor ohne Einheit), wie im Dialog gewählt
     art: 'summe_x' | 'summe_z' | 'knoten' | 'faktor' | 'stoss';
@@ -466,6 +472,7 @@ export interface TZVErgebnis {
     stab_modal: number[][][];            // [n][Element][6] Stabendgrößen für q_n = 1
     lager_modal: number[][][];           // [n][Knoten][3] Lagerkräfte für q_n = 1
     fest: (TZVFest | null)[];            // je Element, null = ohne Elementlasten der Kraftanregung
+    traegheit: (TZVTraegheit | null)[];  // je Element, null = ohne Masse
     federn: TZVFeder[];                  // nichtlineare Federn (FNA), sonst leer
     fna: TZVFNA | null;                  // Angaben zum nichtlinearen Verfahren
     direkt: TZVDirekt | null;            // Angaben zur Zeitintegration am vollen System

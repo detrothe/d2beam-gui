@@ -2634,10 +2634,12 @@ for _n, _kw in (("t69g_zd_boden", dict(verfahren="zentral", dt_auto=True, dt_aus
 m = sdof_feder("t69h", 40.0, last=False); m.d["minMass"] = "1"; zi(m, **_SPITZE, **_HALBSINUS, xi=0.0, dauer=1.0, tabelle_k=100, **_AUTO); m.save("t69h_zd_fliessgelenk.d2beam")
 # i: Rahmen mit starren Stabenden, Momentengelenk, Fachwerkstab und Drehträgheit der Querschnitte; j: Schichtenstab linear;
 #    jeweils Bodenbeschleunigung gegen HHT-α mit konsistenten Massen (Zwilling)
+#    (i mit 8 Elementen je Stab: konzentrierte Massen geben am eingespannten Fuß kein Moment aus der Stabmasse, der Fehler geht mit L²
+#    zurück: 3,5 % mit 4, 0,9 % mit 8, 0,2 % mit 16 Elementen)
 for _n, _kw in (("zd", dict(verfahren="zentral", dt_auto=True, dt_ausgabe=0.0005)), ("ref", dict(dt=0.0005))):
     m = M("t69i", nlf=1); m.d["dyn_neigv"] = 4; m.d["eig_solver"] = "0"; m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]; m.d["drehmasse"] = "true"
     a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(5, -4); d = m.knoten(5, 0)
-    m.stab(a, b, aR=0.2, nTeil=4); m.stab(b, c, aL=0.3, aR=0.3, nTeil=4, gelenk=(0, 0, 1, 0, 0, 0)); m.stab(d, c, aR=0.2, nTeil=4)
+    m.stab(a, b, aR=0.2, nTeil=8); m.stab(b, c, aL=0.3, aR=0.3, nTeil=8, gelenk=(0, 0, 1, 0, 0, 0)); m.stab(d, c, aR=0.2, nTeil=8)
     st = m.stab(a, c); st["stabTyp"] = 1; m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 1)); knotenmasse(m, c, 5.0, 0.1)
     _b = {**_HALBSINUS, "boden_f": {**_HALBSINUS["boden_f"], "amplitude": 30.0}}
     zi(m, kontrollknoten="2", kontroll_richtung=0, **{**_b, "boden_richtung": 0}, daempfung="rayleigh", rayleigh_alpha=2.0, dauer=0.3, tabelle_k=100, **_kw); m.save(f"t69i_{_n}_rahmen.d2beam")
@@ -2969,5 +2971,63 @@ stab87("t87f2", (1, 1, 1), gelenk=(1, 0, 0, 0, 0, 0)).save("t87f2_kinematik_norm
 m = M("t87g"); a = m.knoten(0, 0); b = m.knoten(6, -8); m.stab(a, b, nTeil=100); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 1.0); m.save("t87g_schraeger_kragarm.d2beam")
 rahmen87("t87h", riegel=(0,) * 6).save("t87h_zweigelenkrahmen.d2beam")
 rahmen87("t87i", H=0.0).save("t87i_kinematik_ohne_h.d2beam")
+
+# T88: Stabendgrößen im Zeitverlauf mit den Trägheitskräften der Stabmasse (V3.15.0): kein Moment am gelenkigen Lager, keine Sprünge
+#      zwischen den Elementen. a: Kugel auf Einfeldträger (Beispiel des Nutzers), a4: Stäbe in 4 Elemente geteilt, b/b4: Schichtenstab,
+#      c: zentrale Differenzen, d: modal mit Sprunglast und nur 3 Eigenformen, e: modal mit Bodenbeschleunigung in z, f: dasselbe mit
+#      HHT-α, g: Rahmen wie t69i (starre Enden, Gelenk, Fachwerkstab, Drehträgheit) modal, h: Ausschwingen in der 1. Eigenform
+_R88 = ["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 25, 0, 0.3, 20, 0.00001, 0, 0, 0, 0, 0, 1]
+_ZT88 = [0.33, 0.35, 0.4, 0.5, 0.7]
+def traeger88(name, nTeil=1, zeiten=_ZT88):
+    m = M(name, nlf=1); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"; m.d["qswerte"] = [list(_R88)]; m.d["drehmasse"] = "false"
+    a = m.knoten(0, 0); b = m.knoten(5, 0); c = m.knoten(10, 0); m.stab(a, b, nTeil=nTeil); m.stab(b, c, nTeil=nTeil)
+    m.lager(a, (1, 1, 0)); m.lager(c, (1, 1, 0)); m.d["apptest"] = {"zv_zeiten": list(zeiten)}
+    return m
+_KU88 = dict(xi=5.0, dt=0.01, dauer=1.0, tabelle_k=10, verfahren="hht")
+for _n, _t in (("t88a_kugel_traeger", 1), ("t88a4_kugel_traeger_geteilt", 4)):
+    m = traeger88(_n, _t); zi_stoss(m, stoss(), **_KU88); m.save(_n + ".d2beam")
+for _n, _t in (("t88b_kugel_schichtenstab", 1), ("t88b4_kugel_schichtenstab_geteilt", 4)):
+    m, a, b, st = dyn_schicht(_n, 6, 10.0); st["nTeil"] = 2 * _t
+    m.d["apptest"] = {"zv_zeiten": list(_ZT88)}
+    zi(m, kontrollknoten="", kraft_lf=0, anfang_lf=0, xi=5.0, dt=0.001, dauer=0.8, tabelle_k=100, boden="generator", boden_richtung=1,
+       boden_f={"form": "halbsinus", "amplitude": 5.0, "td": 0.1, "perioden": 1, "tabelle": ""}); m.save(_n + ".d2beam")
+m = traeger88("t88c", 4); zi_stoss(m, stoss(), dauer=1.0, tabelle_k=100, verfahren="zentral", dt_auto=True, dt_ausgabe=0.001); m.save("t88c_kugel_zentrale_differenzen.d2beam")
+_SP88 = dict(kontrollknoten="2", kontroll_richtung=1)
+_ZM88 = [0.01, 0.05, 0.13, 0.4]
+m = traeger88("t88d", 3, _ZM88); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 3; m.knotenlast(1, 1, 0.0, 10.0)
+m.d["zeitverlauf"] = zv(kraft_lf=1, xi=5.0, dt=0.001, dauer=0.5, tabelle_k=50, **_SP88); m.save("t88d_modal_sprunglast.d2beam")
+_BO88 = dict(boden="generator", boden_richtung=1, boden_f={"form": "halbsinus", "amplitude": 5.0, "td": 0.1, "perioden": 1, "tabelle": ""})
+m = traeger88("t88e", 3, _ZM88); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 4
+m.d["zeitverlauf"] = zv(xi=5.0, dt=0.001, dauer=0.5, tabelle_k=50, **_BO88, **_SP88); m.save("t88e_modal_boden.d2beam")
+m = traeger88("t88f", 3, _ZM88); m.d["dyn_neigv"] = 4; zi(m, xi=5.0, dt=0.001, dauer=0.5, tabelle_k=50, verfahren="hht", **_BO88, **_SP88); m.save("t88f_zi_boden.d2beam")
+m = M("t88g", nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 6; m.d["eig_solver"] = "0"; m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]; m.d["drehmasse"] = "true"
+a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(5, -4); d = m.knoten(5, 0)
+m.stab(a, b, aR=0.2, nTeil=4); m.stab(b, c, aL=0.3, aR=0.3, nTeil=4, gelenk=(0, 0, 1, 0, 0, 0)); m.stab(d, c, aR=0.2, nTeil=4)
+st = m.stab(a, c); st["stabTyp"] = 1; m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 0)); m.d["apptest"] = {"zv_zeiten": _ZM88}
+m.d["zeitverlauf"] = zv(xi=5.0, dt=0.001, dauer=0.5, tabelle_k=50, **{**_BO88, "boden_richtung": 0}, **{**_SP88, "kontroll_richtung": 0}); m.save("t88g_modal_rahmen.d2beam")
+m = traeger88("t88h", 1, [0.05]); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1
+m.d["zeitverlauf"] = zv(anfang_lf=0, anfang_knoten="2", anfang_richtung=1, anfang_wert=10.0, xi=0.0, dt=0.001, dauer=0.5, tabelle_k=50, **_SP88); m.save("t88h_modal_ausschwingen.d2beam")
+
+# T89: Multimodales Antwortspektrumverfahren mit Stabmasse (V3.15.0): Stabendgrößen mit den Trägheitskräften -ω² M_e φ. a, a4: Kragstütze
+#      mit einem und vier Elementen, b: Zweigelenkrahmen mit 20 t am Riegel, c: Einfeldträger mit nur einem Element, Vertikalkomponente
+#      (von Hand), d: Rahmen mit starren Enden, Gelenk, Fachwerkstab und Drehträgheit, e: Schichtenstab, Vertikalkomponente
+def mm89(m, neigv, vertikal=False):
+    m.d["version"] = 13; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = neigv; m.d["eig_solver"] = "0"; m.d["drehmasse"] = "false"
+    kw = dict(vertikal=True, qv="1.0", kombination="30") if vertikal else {}
+    m.d["antwortspektrum"] = as_modal("NA2011", NA_Z2_CR, None, **kw); m.d["apptest"] = {"multimodal": True}
+for _n, _t, _ne in (("t89a_mm_kragstuetze", 1, 3), ("t89a4_mm_kragstuetze_geteilt", 4, 4)):
+    m = M(_n, nlf=1); mm89(m, _ne); m.d["qswerte"] = [list(_R88)]
+    a = m.knoten(0, 0); b = m.knoten(0, -6); m.stab(a, b, nTeil=_t); m.lager(a, (1, 1, 1)); m.save(_n + ".d2beam")
+m = M("t89b", nlf=1); mm89(m, 4); m.d["qswerte"] = [list(_R88)]
+a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(6, -4); d = m.knoten(6, 0)
+m.stab(a, b, nTeil=2); m.stab(b, c, nTeil=2); m.stab(d, c, nTeil=2); m.lager(a, (1, 1, 0)); m.lager(d, (1, 1, 0))
+knotenmasse(m, b, 10.0, 0.0); knotenmasse(m, c, 10.0, 0.0); m.save("t89b_mm_zweigelenkrahmen.d2beam")
+m = M("t89c", nlf=1); mm89(m, 3, True); m.d["qswerte"] = [list(_R88)]
+a = m.knoten(0, 0); b = m.knoten(10, 0); m.stab(a, b); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.save("t89c_mm_ein_element_vertikal.d2beam")
+m = M("t89d", nlf=1); mm89(m, 6); m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]; m.d["drehmasse"] = "true"
+a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(5, -4); d = m.knoten(5, 0)
+m.stab(a, b, aR=0.2, nTeil=4); m.stab(b, c, aL=0.3, aR=0.3, nTeil=4, gelenk=(0, 0, 1, 0, 0, 0)); m.stab(d, c, aR=0.2, nTeil=4)
+st = m.stab(a, c); st["stabTyp"] = 1; m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 0)); m.save("t89d_mm_rahmen_starre_enden.d2beam")
+m, a, b, st = dyn_schicht("t89e", 6, 10.0); st["nTeil"] = 4; mm89(m, 6, True); m.save("t89e_mm_schichtenstab.d2beam")
 
 print("Modelle geschrieben")

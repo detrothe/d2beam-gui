@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 24. Dezember 2026, V3.14.18 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 25. Dezember 2026, V3.15.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,30 +8,31 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Zuletzt fertig (24.12.2026):** V3.14.18 (Kinematik-Dialog, Aufwärmen der Eigenwertlöser, Löserzeit im Protokoll), Handbuch 6.5
-  und Tutorial „Kinematische Systeme“ (`doku/tutorial_kinematik`), alles auf `federgelenke` gepusht, `dist/` aktuell gebaut. Es ist
-  kein Auftrag angefangen oder halb fertig.
+- **Zuletzt fertig (25.12.2026):** V3.15.0: Trägheitskräfte der Stabmasse in den Stabendgrößen, S = K_e·u_e + F_starr + M_e·ü_e, im
+  Zeitverlauf (modal, FNA, Zeitintegration, zentrale Differenzen) und beim multimodalen Antwortspektrum; vorher blieb am gelenkigen Lager ein
+  Moment stehen, und N, V, M sprangen zwischen den Elementen. Tests t88, t89, t69i jetzt mit 8 Elementen je Stab, Handbuch 13.9 (dazu
+  16.4, 20.9, 21.5, 22.11), Zahlen und Bilder im Tutorial „Stoß“. `dist/` aktuell gebaut.
 - **Stand von main:** V3.9.16 (21.12.2026 per Fast-Forward von `federgelenke`, gepusht; vorher V3.7.23 vom 16.12.).
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.14.18, 24.12.2026): 2665/2665 Prüfungen bestanden, 476 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.15.0, 25.12.2026): 2732/2732 Prüfungen bestanden, 492 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 146 Seiten, Stand 24.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 150 Seiten, Stand 25.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 24.12.2026, nicht bestätigt):** ganzes `dist/` von V3.14.18 (federgelenke) auf
+- **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.15.0 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.14.18 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.15.0 fehlen dort).
   2. Hinweis bei fast kinematischen Systemen (Verschiebungen unsinnig groß), mit Test, siehe Abschnitt 5 (von Claude
      vorgeschlagen, noch nicht beauftragt).
   3. Zeitintegration Stufe 5 (P-Δ mit N(t), starre Lager mit Ausfall, t70), siehe Abschnitt 3.

@@ -22,6 +22,40 @@ export function massen_konzentriert(M: number[][], gruppe: number[], enden: numb
     return D;
 }
 
+// Gauss-Punkte und Gewichte auf [0, 1], 6 Punkte (Polynome bis Grad 11 exakt)
+const GAUSS_T = [0.238619186083197, 0.661209386466265, 0.932469514203152]
+const GAUSS_G = [0.467913934572691, 0.360761573048139, 0.171324492379170]
+
+//------------------------------------------------------------------------------------------------
+export function traegheit_abweichung(xs: number[], sl: number, dichte: (x: number) => number[]): number[][] {
+    //--------------------------------------------------------------------------------------------
+    // Schnittgrößen N, V, M aus der verteilten Trägheit eines Stabes: Abweichung von der Geraden zwischen den Stabenden an den
+    // Stellen xs. dichte(x) = Masse mal Beschleunigung je Länge [längs n, quer p, Verdrehung m]. Gleichgewicht am Stabelement:
+    //   N' = n,   V' = p,   M' = V + m,   also   M(x) = Ma + Va x + ∫ ((x - s) p + m) ds
+    const integral = (x: number): number[] => {
+        const summe = [0.0, 0.0, 0.0]
+        for (let g = 0; g < 6; g++) {
+            let t = GAUSS_T[g % 3]
+            if (g >= 3) t = -t
+            const s = 0.5 * x * (1.0 + t)
+            const gewicht = 0.5 * x * GAUSS_G[g % 3]
+            const [n, p, m] = dichte(s)
+            summe[0] += gewicht * n
+            summe[1] += gewicht * p
+            summe[2] += gewicht * ((x - s) * p + m)
+        }
+        return summe
+    }
+    const gesamt = integral(sl)
+    const erg: number[][] = []
+    for (const x of xs) {
+        const xi = sl > 0.0 ? Math.min(Math.max(x / sl, 0.0), 1.0) : 0.0
+        const teil = integral(xi * sl)
+        erg.push([teil[0] - xi * gesamt[0], teil[1] - xi * gesamt[1], teil[2] - xi * gesamt[2]])
+    }
+    return erg
+}
+
 export class CElement {
 
 
@@ -65,6 +99,16 @@ export class CElement {
     // in dieser Richtung). Ohne Masse 0.
     // @ts-ignore
     addiere_masse_starrkoerper(ux: number, uz: number, b: number[]): number { return 0.0 }
+
+    // Zeitverlauf: Trägheitskräfte M_e a_e zu den Beschleunigungen a_e der Element-Freiheitsgrade (auch der gehaltenen).
+    // Rückgabe Stabendgrößen [Na, Va, Ma, Ne, Ve, Me], danach gilt berechneLagerkraefte() für diese Kräfte
+    // @ts-ignore
+    traegheit_stabendgroessen(a: number[]): number[] { return [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] }
+
+    // dazu N, V, M an den Stellen xs als Abweichung von der Geraden zwischen den Stabenden
+    // @ts-ignore
+    // Rückgabe: Funktion der Stellen xs; sie gilt auch noch, wenn das Element danach auf ein anderes System umgestellt wird (Bauablauf)
+    traegheit_verlauf(a: number[]): (xs: number[]) => number[][] { return (xs: number[]) => xs.map(() => [0.0, 0.0, 0.0]) }
 
     // nur_steifigkeit: nur K·u ohne Elementlasten und ohne nichtlineare Federkräfte (Formen im Zeitverlauf)
     berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[], _nur_steifigkeit = false) {

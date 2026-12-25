@@ -113,12 +113,15 @@ die Pfeile die positive Richtung; Wege nach unten sind wie im System nach unten 
 Nach dem zweiten Kontakt steigt die Kugel um $4{,}06^2/(2\cdot 9{,}81) = 0{,}84$ m. Es fehlen 16 cm zur Fallhöhe. Diese Energie
 steckt jetzt in der Schwingung des Trägers.
 
-Das größte Moment in Feldmitte ist 115,8 kNm bei $t = 0{,}4638$ s, die größte Durchbiegung 22,6 mm:
+Das größte Moment in Feldmitte ist 113,6 kNm bei $t = 0{,}4638$ s, die größte Durchbiegung 22,6 mm:
 
 ![Moment bei t = 0,464 s. Die Kugel berührt den Träger in diesem Augenblick nicht mehr.](bilder/app/b1_grafik.png){width=90%}
 
 Vergleich die Zeiten: Die Kontaktkraft ist bei 0,454 s am größten, das Moment erst 10 ms später. Da ist der erste Kontakt
 schon vorbei.
+
+In den Schnittgrößen stecken auch die **Trägheitskräfte der Trägermasse**. Deshalb ist die Momentenlinie zwischen den Knoten
+gekrümmt und an den gelenkigen Lagern null. Wie das gerechnet wird, steht im Theorie-Handbuch in Abschnitt 13.9.
 
 ## Schritt 5: Mit der Handrechnung vergleichen
 
@@ -149,12 +152,12 @@ $F\,L/4 = 119{,}8$ kNm.
 | | Stoßfaktor | d2beam |
 |:---|---:|---:|
 | Durchbiegung [mm] | 21,2 | 22,6 |
-| Moment in Feldmitte [kNm] | 119,8 | 115,8 |
+| Moment in Feldmitte [kNm] | 119,8 | 113,6 |
 | Kontaktkraft [kN] | 79,9 | 133,8 |
 
 Durchbiegung und Moment passen gut. Die **Kontaktkraft** ist dagegen viel größer. Zum Durchbiegen hat der Träger in den
 ersten Millisekunden noch keine Zeit; die Kugel muss zuerst seine Masse beschleunigen. Rechne deshalb nie mit der Kontaktkraft
-als statischer Last weiter: $133{,}8\cdot 6/4 = 201$ kNm wäre um 73 % zu groß.
+als statischer Last weiter: $133{,}8\cdot 6/4 = 201$ kNm wäre um 77 % zu groß.
 
 **Impuls.** Der erste Kontakt ist mit 5,8 ms viel kürzer als die Eigenperiode des Trägers mit 36 ms. Er wirkt also fast wie ein
 Schlag. Mit der mitschwingenden Masse $m^* = \tfrac{17}{35}\cdot 253 = 123$ kg, der Eigenkreisfrequenz
@@ -166,7 +169,7 @@ $$
 
 Das liegt 4 % über d2beam. Der Schlag ist eben nicht unendlich kurz.
 
-**Spannung.** Mit $W_y = 557$ cm³ ist $\sigma = 115{,}8\cdot 10^3/557 = 208$ N/mm². Ein Träger aus S235 bleibt gerade noch
+**Spannung.** Mit $W_y = 557$ cm³ ist $\sigma = 113{,}6\cdot 10^3/557 = 204$ N/mm². Ein Träger aus S235 bleibt gerade noch
 elastisch, die lineare Rechnung ist also in Ordnung. Bei größerer Fallhöhe wäre sie es nicht mehr.
 
 ## Schritt 6: Was macht der Kontakt aus?
@@ -180,7 +183,7 @@ gegen ein starres Hindernis $e = \sqrt{k/k_e} = 0{,}5$.
 | Kontaktkraft [kN] | 133,8 | 74,7 | 139,0 |
 | Dauer des ersten Kontakts [ms] | 5,8 | 11,8 | 4,6 |
 | Durchbiegung [mm] | 22,6 | 22,3 | 18,0 |
-| Moment in Feldmitte [kNm] | 115,8 | 107,2 | 109,6 |
+| Moment in Feldmitte [kNm] | 113,6 | 105,7 | 109,0 |
 | Geschwindigkeit nach dem letzten Kontakt [m/s] | −4,06 | −3,88 | −2,94 |
 
 - Ein viermal weicherer Kontakt senkt die **Kontaktkraft** um 44 %, das **Moment** aber nur um 7 %. Weißt du $k$ nur ungefähr,
@@ -204,7 +207,7 @@ gegen ein starres Hindernis $e = \sqrt{k/k_e} = 0{,}5$.
 - **Dauer zu kurz:** Berührt der Körper das Tragwerk gar nicht, meldet d2beam das. Fehlt nur der zweite Stoß, merkst du es nicht.
   Schau dir die Wege an.
 - **Eigengewicht vergessen:** Die Rechnung oben zeigt nur die Wirkung der Kugel. Willst du das Eigengewicht des Trägers dabei
-  haben, wähl im Dialog Zeitverlauf als **Ausgangszustand** den Lastfall 1. Das Moment steigt dann um 1,9 kNm auf 117,7 kNm.
+  haben, wähl im Dialog Zeitverlauf als **Ausgangszustand** den Lastfall 1. Das Moment steigt dann um 1,9 kNm auf 115,5 kNm.
 
 # Beispiel 2: Pkw an Stütze
 
@@ -289,7 +292,7 @@ $$
 | | statisch mit 473 kN | d2beam dynamisch | Verhältnis |
 |:---|---:|---:|---:|
 | Einspannmoment [kNm] | 194 | 200,6 | 1,03 |
-| Querkraft am Fuß [kN] | 462 | 469,8 | 1,02 |
+| Querkraft am Fuß [kN] | 462 | 469,9 | 1,02 |
 
 Hier darfst du also mit der Kontaktkraft statisch weiterrechnen, ganz anders als bei der Kugel. Der Grund ist die Zeit: Der
 Anprall dauert 109 ms, die Eigenperiode der Stütze ist 16 ms. Die Kraft steigt so langsam an, dass die Stütze einfach mitgeht.

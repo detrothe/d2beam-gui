@@ -5637,8 +5637,9 @@ function draw_as_huelle(two: Two) {
 function draw_zv_zustand(two: Two) {
     //----------------------------------------------------------------------------------------------------
     // Stufe 5c: Verformung und Zustandslinien zum gewählten Zeitpunkt t_i: statischer Ausgangszustand (falls
-    // gewählt) plus Summe der Eigenformen mal q_n(t_i), dazu Elementlasten der Kraftanregung mal f(t_i). Der übrige dynamische Anteil der Schnittgrößen verläuft zwischen
-    // den Stabenden linear (Massen in den Knoten), der statische wie in der Statik. Wahlweise die Hüllkurven
+    // gewählt) plus Summe der Eigenformen mal q_n(t_i), dazu Elementlasten der Kraftanregung mal f(t_i) und die
+    // Trägheitskräfte der Stabmasse. Der übrige dynamische Anteil der Schnittgrößen verläuft zwischen
+    // den Stabenden linear, der statische wie in der Statik. Wahlweise die Hüllkurven
     // (max/min über t) als Linien. Die Maßstäbe gelten für den ganzen Zeitverlauf.
     const z = zv_erg
     if (!z) return
@@ -5763,17 +5764,22 @@ function draw_zv_zustand(two: Two) {
             const h = z.huelle[ielem]
             const xs = st ? st.sg.map((zl) => zl.x) : (h && h.x.length > 0 ? h.x : [0.0, sl])
             const fest = z.fest[ielem]                                 // gleiche Stellen wie xs
+            const traegheit = z.traegheit[ielem]                       // ebenso
             const ws = xs.map((x, k) => {
                 const xi_ = sl > 0.0 ? Math.min(Math.max(x / sl, 0.0), 1.0) : 0.0
                 const stat = st ? [st.sg[k].N, st.sg[k].V, st.sg[k].M][c] : 0.0
                 let last = 0.0                                             // Elementlasten der Kraftanregung
                 if (fest && z.f) last = fest.dSG[k][c] * z.f[i]
-                return stat + (1.0 - xi_) * a + xi_ * b + last
+                let masse = 0.0                                            // Trägheitskräfte der Stabmasse
+                if (traegheit) {
+                    for (let j = 0; j < traegheit.nr.length; j++) masse += traegheit.dSG[j][k][c] * qi[traegheit.nr[j]]
+                }
+                return stat + (1.0 - xi_) * a + xi_ * b + last + masse
             })
             zv_flaeche(two, ielem, xs, ws, sf)
             beschriften(ielem, xs[0], ws[0], false)
             beschriften(ielem, xs[xs.length - 1], ws[ws.length - 1], false)
-            // innere Extremwerte des Zustands (nur mit statischem Anteil oder Elementlasten gekrümmt)
+            // innere Extremwerte des Zustands (gekrümmt nur mit statischem Anteil, Elementlasten oder Stabmasse)
             for (let k = 1; k < xs.length - 1; k++) {
                 if ((ws[k] > ws[k - 1] && ws[k] >= ws[k + 1]) || (ws[k] < ws[k - 1] && ws[k] <= ws[k + 1])) beschriften(ielem, xs[k], ws[k], false)
             }

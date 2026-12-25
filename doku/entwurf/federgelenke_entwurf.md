@@ -484,7 +484,8 @@ Kraftanregung mit Sprungfunktion gegen $u_{stat}(1-\cos\omega t)$.
   Zustand nichts gezeigt, schaltet ▶ die Verformungen ein. Nach einer neuen Rechnung hält das Abspielen an.
 - In der Dynamik mit Zeitverlauf zeigen die Schalter Verformungen, N, V, M und Lagerkräfte des Bedienfelds den
   Zustand zum gewählten Zeitpunkt. Die Maßstäbe gelten für den ganzen Zeitverlauf (beim Abspielen springt nichts).
-  M, V, N verlaufen zwischen den Knoten linear (Massen in den Knoten, keine Elementlasten).
+  M, V, N verlaufen zwischen den Knoten linear (Massen in den Knoten, keine Elementlasten). Seit V3.15.0 kommt bei
+  Stäben mit eigener Masse der gekrümmte Verlauf aus den Trägheitskräften dazu.
 - Bedienfeld „Bewegung absolut“: System und Lager um $u_g(t)$ verschoben, im selben Maßstab wie die
   Relativverformung; die unverschobene Lage bleibt blass stehen. Nach dem Ende der Aufzeichnung bleibt $u_g$ auf dem
   letzten Wert stehen (die Beschleunigung ist dann 0).

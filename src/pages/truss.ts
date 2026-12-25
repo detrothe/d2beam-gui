@@ -1,5 +1,5 @@
 import { msg } from '@lit/localize';
-import { CElement, massen_konzentriert } from "./element"
+import { CElement, massen_konzentriert, traegheit_abweichung } from "./element"
 import { e_faktor, kriechzahl, schwindmass } from "./kriechen_ec2"
 
 import {
@@ -717,6 +717,45 @@ export class CTruss extends CElement {
             if (ieq >= 0) b[ieq] += s
         }
         return masse
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Zeitverlauf: Trägheitskräfte M_e a_e als Stabendgrößen, siehe element.ts
+    traegheit_stabendgroessen(a: number[]): number[] {
+        for (let j = 0; j < 4; j++) {
+            let s = 0.0
+            for (let k = 0; k < 4; k++) s += this.emassG[j][k] * a[k]
+            this.F[j] = s
+        }
+        const F_lokal: number[] = []
+        for (let i = 0; i < 4; i++) {
+            let s = 0.0
+            for (let j = 0; j < 4; j++) s += this.transU[i][j] * this.F[j]
+            F_lokal.push(s)
+        }
+        return [-F_lokal[0], -F_lokal[1], 0.0, F_lokal[2], F_lokal[3], 0.0]
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Momente gibt es im Fachwerkstab nicht, auch nicht aus der eigenen Masse
+    traegheit_verlauf(a: number[]): (xs: number[]) => number[][] {
+        const d: number[] = []
+        for (let i = 0; i < 4; i++) {
+            let s = 0.0
+            for (let j = 0; j < 4; j++) s += this.transU[i][j] * a[j]
+            d.push(s)
+        }
+        const sl = this.sl
+        const mue = this.mue + this.mue_last
+        const dichte = (x: number) => {
+            const xi = x / sl
+            return [mue * (d[0] + xi * (d[2] - d[0])), mue * (d[1] + xi * (d[3] - d[1])), 0.0]
+        }
+        return (xs: number[]) => {
+            const verlauf = traegheit_abweichung(xs, sl, dichte)
+            for (const zeile of verlauf) zeile[2] = 0.0
+            return verlauf
+        }
     }
 
     //---------------------------------------------------------------------------------------------

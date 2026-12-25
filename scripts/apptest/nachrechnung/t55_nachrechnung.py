@@ -182,13 +182,18 @@ for n in range(len(om)):
     if n < 3: print(f"n={n + 1} f={om[n] / 2 / math.pi:.5f} Hz T={2 * math.pi / om[n]:.7f} s M*x={Lx * Lx / mn:.5f} t")
 n1 = int(np.argmax(eff)); T1 = 2 * math.pi / om[n1]; m = rf @ b
 print(f"T1 = {T1:.7f} s (Eigenform {n1 + 1}), Sd = {sd_din4149(T1):.6f}, m = {m:.4f} t, Fb = F_B = {sd_din4149(T1) * m:.6f} kN")
-V = []
+V = []; N0 = []; N3 = []; NL = []
 for n in range(3):                                    # wie die App mit dyn_neigv = 3 Eigenformen
     p = phi[:, n]; mn = p @ Mf @ p; G = (p @ b) / mn
     q_n = G * sd_din4149(2 * math.pi / om[n]) / om[n] ** 2
     u = np.zeros(6); u[frei] = p * q_n
-    V.append((K @ u)[0])                              # Fußschub = Ersatzkraft am einzigen freien x-Freiheitsgrad (B)
+    p_ = mu * om[n] ** 2 * u[0]                       # Trägheitskraft des Riegels in x am Knoten B, linear auf 0 bei C
+    V.append(p_ * L / 2)                              # Fußschub = ganze Trägheitskraft (vor V3.15.0 nur (K u)_B, ohne den Anteil am Lager C)
+    st = stabenden(u, False)[0]                       # Stütze A–B; Riegel im Gleichgewicht: N(x) = N_B - ∫ p ds, N_B aus der Stütze
+    F_st = st[4] * -1.0                               # Querkraft der Stütze am Kopf in x
+    N0.append(F_st); N3.append(F_st - p_ * (3.0 - 3.0 ** 2 / (2 * L))); NL.append(F_st - p_ * L / 2)
 print(f"multimodal (CQC, 3 Eigenformen): Fußschub E(ΣA_x) = {cqc(V, om[:3]):.6f} kN")
+print(f"Riegel: |N| bei x = 0: {cqc(N0, om[:3]):.6f}, 3 m: {cqc(N3, om[:3]):.6f}, 6 m: {cqc(NL, om[:3]):.6f} kN")
 
 print("\n=== t55a: multimodal am Riegelanfang (Grundzustand ± E) ===")
 # Endmoment des Riegels = Kopfmoment der Stütze (Knotengleichgewicht, der Knoten selbst hat keine Masse). K_e·u am
