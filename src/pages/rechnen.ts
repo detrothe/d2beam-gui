@@ -262,6 +262,7 @@ import { drDialogKnotenlast } from "../components/dr-dialog_knotenlast";
 import { drDialogKnotenmasse } from "../components/dr-dialog_knotenmasse";
 import { drDialogStabEigenschaften } from "../components/dr-dialog_stab_eigenschaften";
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten";
+import { tabellen_koepfe_formatieren } from "./tabellen_kopf";
 
 let fatal_error = false;
 
@@ -636,7 +637,11 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
                     (e): RechenStatus => { console.error('Fehler in calculate', e); return 'fehler'; });
                 // App-Test und Screenshots: Rechnung läuft (nichtlinear asynchron, siehe nl_verlauf.ts)
                 ;(globalThis as any).__d2beam_rechnet = true
-                status = status.finally(() => { (globalThis as any).__d2beam_rechnet = false })
+                status = status.finally(() => {
+                    const el_ausdruck = shadow!.getElementById('id_newDiv');   // Tab Ausdruck
+                    if (el_ausdruck !== null) tabellen_koepfe_formatieren(el_ausdruck);
+                    (globalThis as any).__d2beam_rechnet = false
+                })
                 if (stadyn === 0) reset_dyn_eigenformen();
                 show_controller_results(true);
                 if (nelem_Balken_Bettung > 0) show_controller_bettung(true); else show_controller_bettung(false);

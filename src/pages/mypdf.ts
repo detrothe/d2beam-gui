@@ -360,8 +360,8 @@ export async function my_jspdf() {
       el_table_nodes.htmlText("No", 0, "left", yy);
       el_table_nodes.htmlText("x [" + current_unit_length + "]", 1, "center", yy);
       el_table_nodes.htmlText("z [" + current_unit_length + "]", 2, "center", yy);
-      el_table_nodes.htmlText("L<sub>x</sub> (kN/m)", 3, "center", yy);
-      el_table_nodes.htmlText("L<sub>z</sub> (kN/m)", 4, "center", yy);
+      el_table_nodes.htmlText("L<sub>x</sub> [kN/m]", 3, "center", yy);
+      el_table_nodes.htmlText("L<sub>z</sub> [kN/m]", 4, "center", yy);
       if (System === 0) {
         el_table_nodes.htmlText("L<sub>φ</sub> (kNm/m)", 5, "center", yy);
         el_table_nodes.htmlText(msg('Winkel') + " [°]", 6, "center", yy);
@@ -1646,7 +1646,7 @@ export async function my_jspdf() {
         yy = neueZeile(yy, fs, 1);
       } else {
         const mb = modal_bericht();
-        const kopf: [string, string][] = [["Eig No", ""], [msg('Frequenz') + " [Hz]", ""], [msg('Periode') + " [sec]", ""], ...(mb ? mb.kopf : [])];
+        const kopf: [string, string][] = [["Eig No", ""], [msg('Frequenz') + " [Hz]", ""], [msg('Periode') + " [s]", ""], ...(mb ? mb.kopf : [])];
         const zeilen: string[][] = [];
         for (let i = 0; i < dyn_neigv; i++) {
           zeilen.push([String(+i + 1), myFormat(dyn_omega[i] / 2 / Math.PI, 2, 2), myFormat(2 * Math.PI / dyn_omega[i], 2, 2), ...(mb ? mb.zeilen[i] : [])]);
@@ -2377,7 +2377,7 @@ async function pdf_zeitverlauf(yy: number, links: number, fs: number): Promise<n
     } else if (b.art === 'tabelle') {
       yy = neueZeile(yy, fs, 0.5);
       yy = pdf_tabelle(b.titel, b.kopf, b.zeilen, yy, links, fs);
-    } else {
+    } else if (!b.nur_tab) {
       const B = 720;
       let H = 330;
       if (zeitverlauf_hoehe(420, b.unten) > 330) H = 420;       // drei Diagramme übereinander

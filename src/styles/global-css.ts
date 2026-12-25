@@ -238,6 +238,160 @@ export const global_css = css`
       background-color: #cbcbcf80;
    }
 
+   /* Tab Ausdruck: Bezeichnung in der ersten, Einheit in der zweiten Zeile (tabellen_kopf.ts) */
+   #id_results th {
+      vertical-align: top;
+      line-height: 1.3;
+   }
+
+   /* hoch- und tiefgestellte Zeichen verschieben die zweite Zeile nicht */
+   #id_results th sup,
+   #id_results th sub {
+      line-height: 0;
+   }
+
+   #id_results .kopf_einheit {
+      white-space: nowrap;
+   }
+
+   /* Eigenwerte: bis zu 10 Spalten mit kurzen Zahlen, nur so breit wie nötig */
+   #id_results #id_table_eigenwerte td,
+   #id_results #id_table_eigenwerte th {
+      width: auto;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+   }
+
+   /* Tab Ausdruck: Diagramme als abgegrenzte Karten mit Titelzeile (zv_karte.ts), immer hell */
+   .zv_karte {
+      box-sizing: border-box;
+      width: fit-content;
+      max-width: 100%;
+      margin: 1.25rem 0;
+      background: white;
+      color: #222;
+      border: 1px solid #b8b8c0;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+      overflow: hidden;
+   }
+   .zv_karte figcaption,
+   .zv_karte_kopf {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.3rem 0.4rem 0.3rem 0.75rem;
+      background: #e9edf5;
+      border-bottom: 1px solid #c9cfdb;
+      font-weight: bold;
+   }
+   /* lange Titel umbrechen, statt die Karte breiter als das Diagramm zu machen */
+   .zv_karte figcaption {
+      box-sizing: border-box;
+      width: 0;
+      min-width: 100%;
+   }
+   .zv_karte figcaption button,
+   .zv_karte_kopf button {
+      flex: none;
+      width: 2.2rem;
+      height: 1.9rem;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1;
+      color: #222;
+      background: white;
+      border: 1px solid #999;
+      border-radius: 4px;
+      cursor: pointer;
+   }
+   .zv_karte_bild {
+      padding: 0.4rem 0.3rem 0.2rem;
+   }
+   .zv_karte_bild svg {
+      display: block;
+   }
+   .zv_karte_gross {
+      box-sizing: border-box;
+      width: 96vw;
+      height: 94vh;
+      height: 94dvh;
+      max-width: none;
+      max-height: none;
+      margin: auto;
+      padding: 0;
+      background: white;
+      color: #222;
+      border: 1px solid #888;
+      border-radius: 6px;
+      overflow: hidden;
+   }
+   .zv_karte_gross[open] {
+      display: flex;
+      flex-direction: column;
+   }
+   .zv_karte_gross::backdrop {
+      background: rgb(0 0 0 / 0.5);
+   }
+   .zv_karte_gross .zv_karte_bild {
+      flex: 1;
+      min-height: 0;
+      padding: 0;
+      margin: 0.5rem;
+      overflow: hidden;
+   }
+
+   /* Tab Ausdruck auf dem Smartphone im Hochformat: Spalten nur so breit wie ihr Inhalt, kleinere Schrift.
+      !important gegen die am Element gesetzten Mindestbreiten */
+   @media (max-width: 600px) {
+      #id_results table {
+         font-size: 0.8rem;
+         border-spacing: 1px;
+      }
+
+      #id_results table.viele_spalten {
+         font-size: 0.7rem;
+      }
+
+      #id_results table.sehr_viele_spalten {
+         font-size: 0.65rem;
+      }
+
+      /* doppelte Einheiten wie [kN, kNm] dürfen am Komma umbrechen */
+      #id_results .einheit {
+         white-space: normal;
+      }
+
+      #id_results td,
+      #id_results th {
+         width: auto !important;
+         min-width: 0 !important;
+         padding-left: 0.15rem !important;
+         padding-right: 0.15rem !important;
+      }
+
+      #id_results .viele_spalten td,
+      #id_results .viele_spalten th {
+         padding-left: 0.12rem !important;
+         padding-right: 0.12rem !important;
+      }
+
+      #id_results .sehr_viele_spalten td,
+      #id_results .sehr_viele_spalten th {
+         padding-left: 0.1rem !important;
+         padding-right: 0.1rem !important;
+      }
+
+      #id_results td {
+         white-space: normal !important;
+      }
+
+      #id_results td.zahl_exponent {
+         white-space: nowrap !important;
+      }
+   }
+
    /* Bedienfeld und Lastfall-Auswahl nebeneinander: die Auswahl rückt mit, wenn das Bedienfeld
       in einer Sprache mit längeren Texten breiter wird (vorher feste Position, Überlappung in fr/it) */
    #id_grafik_oben {
@@ -451,6 +605,37 @@ export const global_css = css`
    }
    #id_kurve_grafik .kurve_text {
       padding: 0 0.25rem;
+   }
+   /* Knopf oben rechts: minimiert bleiben nur die Abspielzeile und die Zeile mit der aktuellen Zeit */
+   #id_kurve_grafik .kurve_min {
+      position: absolute;
+      top: 0.25rem;
+      right: 0.25rem;
+      width: 2.2rem;
+      height: 1.8rem;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1;
+      color: black;
+      background: #ddd;
+      border: 1px solid #999;
+      border-radius: 3px;
+      cursor: pointer;
+   }
+   #id_kurve_grafik .kurve_kopf {
+      min-height: 1.55rem;
+      padding-right: 2.6rem;
+   }
+   #id_kurve_grafik.minimiert .kurve_bild,
+   #id_kurve_grafik.minimiert .kurve_groesse,
+   #id_kurve_grafik.minimiert .zv_unten,
+   #id_kurve_grafik.minimiert .zv_feder,
+   #id_kurve_grafik.minimiert .kurve_text:not(.zv_wert, .ls_wert),
+   #id_kurve_grafik.minimiert:not(.ohne_steuer) .kurve_kopf {
+      display: none;
+   }
+   #id_kurve_grafik.minimiert .kurve_steuer {
+      padding-right: 2.6rem;
    }
    /* Zeitverlauf: Abspielen, Tempo, Auswahl des unteren Diagramms (grafik.ts zv_steuerung_einrichten) */
    #id_kurve_grafik .kurve_steuer {

@@ -7848,6 +7848,34 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Verschiebungen u, w der Knoten in x und z (größte Verschiebung im System = 1) und Verdrehung φ</source>
   <target>desplazamientos u, w de los nudos en x y z (mayor desplazamiento del sistema = 1) y giro φ</target>
 </trans-unit>
+<trans-unit id="s1aa5ad1c8fd5300e">
+  <source>Fenster wieder vergrößern</source>
+  <target>Restaurar ventana</target>
+</trans-unit>
+<trans-unit id="se2ed0804e0904aff">
+  <source>Fenster minimieren</source>
+  <target>Minimizar ventana</target>
+</trans-unit>
+<trans-unit id="s74aa0419e62b306a">
+  <source>Weg</source>
+  <target>Desplazamiento</target>
+</trans-unit>
+<trans-unit id="sb427191b68d7ef51">
+  <source>Energien im Zeitverlauf</source>
+  <target>Energías en el tiempo</target>
+</trans-unit>
+<trans-unit id="s5b417864b685e235">
+  <source>Diagramm vergrößern</source>
+  <target>Ampliar diagrama</target>
+</trans-unit>
+<trans-unit id="s55b29b5dce5928a2">
+  <source>einen Zeitschritt zurück (gedrückt halten: weiterlaufen)</source>
+  <target>un paso de tiempo atrás (mantener pulsado para continuar)</target>
+</trans-unit>
+<trans-unit id="s8be96b1426b44cad">
+  <source>einen Zeitschritt weiter (gedrückt halten: weiterlaufen)</source>
+  <target>un paso de tiempo adelante (mantener pulsado para continuar)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

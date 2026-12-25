@@ -7847,6 +7847,34 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Verschiebungen u, w der Knoten in x und z (größte Verschiebung im System = 1) und Verdrehung φ</source>
   <target>déplacements u, w des nœuds en x et z (plus grand déplacement du système = 1) et rotation φ</target>
 </trans-unit>
+<trans-unit id="s1aa5ad1c8fd5300e">
+  <source>Fenster wieder vergrößern</source>
+  <target>Agrandir à nouveau la fenêtre</target>
+</trans-unit>
+<trans-unit id="se2ed0804e0904aff">
+  <source>Fenster minimieren</source>
+  <target>Réduire la fenêtre</target>
+</trans-unit>
+<trans-unit id="s74aa0419e62b306a">
+  <source>Weg</source>
+  <target>Déplacement</target>
+</trans-unit>
+<trans-unit id="sb427191b68d7ef51">
+  <source>Energien im Zeitverlauf</source>
+  <target>Énergies au cours du temps</target>
+</trans-unit>
+<trans-unit id="s5b417864b685e235">
+  <source>Diagramm vergrößern</source>
+  <target>Agrandir le diagramme</target>
+</trans-unit>
+<trans-unit id="s55b29b5dce5928a2">
+  <source>einen Zeitschritt zurück (gedrückt halten: weiterlaufen)</source>
+  <target>un pas de temps en arrière (maintenir appuyé pour continuer)</target>
+</trans-unit>
+<trans-unit id="s8be96b1426b44cad">
+  <source>einen Zeitschritt weiter (gedrückt halten: weiterlaufen)</source>
+  <target>un pas de temps en avant (maintenir appuyé pour continuer)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -394,7 +394,7 @@ export function ausgabe_schichtspannungen(newDiv: HTMLDivElement, lf: number, gl
         }
         th('z̄&nbsp;[cm]', msg('Abstand von der Oberkante'))
         th('', '')
-        for (const x of t.xs) th('x = ' + myFormat(x, 2, 2) + '&nbsp;m', x === t.x_max_M ? msg('Stelle des betragsgrößten Moments') : '')
+        for (const x of t.xs) th('x = ' + myFormat(x, 2, 2) + '&nbsp;[m]', x === t.x_max_M ? msg('Stelle des betragsgrößten Moments') : '')
 
         for (const z of t.zeilen) {
             const r = table.insertRow(-1)

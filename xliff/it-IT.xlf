@@ -7847,6 +7847,34 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Verschiebungen u, w der Knoten in x und z (größte Verschiebung im System = 1) und Verdrehung φ</source>
   <target>spostamenti u, w dei nodi in x e z (massimo spostamento del sistema = 1) e rotazione φ</target>
 </trans-unit>
+<trans-unit id="s1aa5ad1c8fd5300e">
+  <source>Fenster wieder vergrößern</source>
+  <target>Ripristina la finestra</target>
+</trans-unit>
+<trans-unit id="se2ed0804e0904aff">
+  <source>Fenster minimieren</source>
+  <target>Riduci la finestra</target>
+</trans-unit>
+<trans-unit id="s74aa0419e62b306a">
+  <source>Weg</source>
+  <target>Spostamento</target>
+</trans-unit>
+<trans-unit id="sb427191b68d7ef51">
+  <source>Energien im Zeitverlauf</source>
+  <target>Energie nel tempo</target>
+</trans-unit>
+<trans-unit id="s5b417864b685e235">
+  <source>Diagramm vergrößern</source>
+  <target>Ingrandisci diagramma</target>
+</trans-unit>
+<trans-unit id="s55b29b5dce5928a2">
+  <source>einen Zeitschritt zurück (gedrückt halten: weiterlaufen)</source>
+  <target>un passo temporale indietro (tenere premuto per continuare)</target>
+</trans-unit>
+<trans-unit id="s8be96b1426b44cad">
+  <source>einen Zeitschritt weiter (gedrückt halten: weiterlaufen)</source>
+  <target>un passo temporale avanti (tenere premuto per continuare)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

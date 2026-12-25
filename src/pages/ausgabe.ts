@@ -22,6 +22,7 @@ import { auftreffgeschwindigkeit, harter_stoss, stosszahl, type TStosskoerper } 
 import { dyn_modal, G_ERDE, zv_erg, zeitverlauf, zeitverlauf_rechnen, dt_automatisch, rayleigh_koeffizienten, type TExtrem, type TZeitfunktion, type TZVErgebnis, type TZVKraft } from "./zeitverlauf"
 import { multimodal_bericht } from "./multimodal"
 import { verschiebung_bericht, type TVsErgebnis } from "./stockwerk"
+import { achsteilung, diagramm_karte, type TAchsteilung } from "./zv_karte"
 
 //---------------------------------------------------------------------------------------------------------------
 // Spalte „Extremwert“ im Tabellenkopf der Schnittgrößen: ohne Überschrift und ohne eigene Hintergrundfarbe
@@ -1823,7 +1824,7 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
 
     // @ts-ignore
     const th1 = table.tHead.appendChild(document.createElement("th"));
-    th1.innerHTML = msg('Periode') + " [sec]";
+    th1.innerHTML = msg('Periode') + " [s]";
     th1.title = msg("Periode T in Sekunden")
     th1.setAttribute("class", "table_cell_center");
     row.appendChild(th1);
@@ -2136,7 +2137,7 @@ export function zv_kontroll_text(): string {
 
 //-----------------------------------------------------------------------------------------------------------
 // F, s, N, H (Hysterese): einer Feder (Stufe 5d); KF, Kw, Kv, KH: Kontaktkraft, Wege, Geschwindigkeit und Kennlinie beim Stoß
-export type TZVUnten = 'u' | 'Vx' | 'Vz' | 'F' | 's' | 'N' | 'H' | 'KF' | 'Kw' | 'Kv' | 'KH';
+export type TZVUnten = 'u' | 'Vx' | 'Vz' | 'F' | 's' | 'N' | 'H' | 'KF' | 'Kw' | 'Kv' | 'KH' | 'E';
 
 interface TZVReihe {
     werte: Float64Array;                 // in Anzeigeeinheit (mm, mrad, kN, m/s²)
@@ -2190,11 +2191,48 @@ function achs_pfeil(x: number, y: number, richtung: 'oben' | 'unten' | 'rechts')
 }
 
 //-----------------------------------------------------------------------------------------------------------
+// Bausteine für Diagramme mit Gitter (Tab Ausdruck)
+function gitter_rahmen(x0: number, y0: number, x1: number, y1: number): string {
+    //-------------------------------------------------------------------------------------------------------
+    return `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="#fbfbfd" stroke="#9a9a9a"/>`
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function gitter_waagerecht(x0: number, x1: number, y: number, text: string, null_linie: boolean): string {
+    //-------------------------------------------------------------------------------------------------------
+    return `<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x1}" y2="${y.toFixed(1)}" stroke="${null_linie ? '#707070' : '#dedee4'}"/>`
+        + `<text x="${x0 - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="#444">${text}</text>`
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function gitter_senkrecht(x: number, y0: number, y1: number, text: string, null_linie: boolean): string {
+    //-------------------------------------------------------------------------------------------------------
+    let s = `<line x1="${x.toFixed(1)}" y1="${y0}" x2="${x.toFixed(1)}" y2="${y1}" stroke="${null_linie ? '#707070' : '#dedee4'}"/>`
+    if (text !== '') s += `<text x="${x.toFixed(1)}" y="${y1 + 16}" text-anchor="middle" font-size="12" fill="#444">${text}</text>`
+    return s
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function achstitel_links(text: string, y: number): string {
+    //-------------------------------------------------------------------------------------------------------
+    return `<text transform="translate(14 ${y.toFixed(1)}) rotate(-90)" text-anchor="middle" font-size="13" fill="#222">${text}</text>`
+}
+
+//-----------------------------------------------------------------------------------------------------------
 interface TZVLinie {
     werte: Float64Array;                 // in Anzeigeeinheit
     farbe: string;
     name: string;
     einheit: string;
+    spitze?: { t: number, w: number };   // Größtwert aus allen Rechenschritten, liegt meist zwischen zwei gespeicherten
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function kontaktkraft_spitze(): { t: number, w: number } | undefined {
+    //-------------------------------------------------------------------------------------------------------
+    const st = zv_erg?.stoss
+    if (!st || !(st.werte.F_max > 0.0)) return undefined
+    return { t: st.werte.t_F_max, w: st.werte.F_max * faktor_einheit_kraft }
 }
 
 //-----------------------------------------------------------------------------------------------------------
@@ -2204,13 +2242,13 @@ function zv_obere_tafeln(unten: TZVUnten): TZVLinie[][] {
     // Die Kontaktkraft steht nicht doppelt da, wenn sie schon unten gewählt ist.
     const tafeln: TZVLinie[][] = []
     const z = zv_erg
-    if (!z) return tafeln
+    if (!z || unten === 'E') return tafeln
     if (z.kraft && !(z.kraft.art === 'stoss' && unten === 'KF')) {
         let faktor = faktor_einheit_kraft
         if (z.kraft.art === 'faktor') faktor = 1.0
         const werte = new Float64Array(z.kraft.werte.length)
         for (let i = 0; i < werte.length; i++) werte[i] = z.kraft.werte[i] * faktor
-        tafeln.push([{ werte: werte, farbe: '#00808a', name: zv_kraft_name(z.kraft), einheit: zv_kraft_einheit(z.kraft) }])
+        tafeln.push([{ werte: werte, farbe: '#00808a', name: zv_kraft_name(z.kraft), einheit: zv_kraft_einheit(z.kraft), spitze: z.kraft.art === 'stoss' ? kontaktkraft_spitze() : undefined }])
     }
     const boden: TZVLinie[] = []
     if (z.agx) boden.push({ werte: z.agx, farbe: '#7a4fb0', name: 'a<tspan font-size="9" dy="3">gx</tspan>', einheit: 'm/s²' })
@@ -2231,7 +2269,7 @@ export function zeitverlauf_hoehe(B: number, unten: TZVUnten): number {
 }
 
 //-----------------------------------------------------------------------------------------------------------
-export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: string, unten: TZVUnten = 'u', feder = 0): TZVDiagramme {
+export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: string, unten: TZVUnten = 'u', feder = 0, gitter = false): TZVDiagramme {
     //-------------------------------------------------------------------------------------------------------
     // Zeitverlauf (Stufe 5c) über gemeinsamer Zeitachse: oben schmal die aufgebrachte Last und die Bodenbeschleunigung
     // (jeweils falls vorhanden, zv_obere_tafeln),
@@ -2239,6 +2277,7 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
     // Aufzeichnung auch u_g (grau) und absolut u + u_g (rot); wahlweise unten die Summe der Lagerkräfte.
     // Pfeile an den Achsen zeigen die positive Richtung; Wege nach unten (w) sind wie im System nach unten positiv.
     // Die Linien haben je Pixelspalte höchstens Minimum und Maximum (Spitzen bleiben erhalten).
+    // gitter = true (Tab Ausdruck): Rahmen, Gitter mit runden Zahlen, Achsentitel, Legende mit Linienmustern
     const z = zv_erg
     const leer: TZVDiagramme = { svg: '', X: (t) => t, T: (x) => x, y_oben: 0, y_unten: 0, sek_pro_px: 0, reihen: [] }
     if (!z) return leer
@@ -2268,7 +2307,7 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
     } else if (unten === 'KF' || unten === 'Kw' || unten === 'Kv') {
         const st = z.stoss
         if (!st) return leer
-        if (unten === 'KF') untere.push({ werte: skaliert(st.werte.F, fk), farbe: '#1f5fbf', name: msg('Kontaktkraft') + ' F', einheit: einheit_kraft })
+        if (unten === 'KF') untere.push({ werte: skaliert(st.werte.F, fk), farbe: '#1f5fbf', name: msg('Kontaktkraft') + ' F', einheit: einheit_kraft, spitze: kontaktkraft_spitze() })
         else if (unten === 'Kv') untere.push({ werte: st.werte.v, farbe: '#1f5fbf', name: 'v ' + st.eingabe.name, einheit: 'm/s' })
         else {
             // Weg des Körpers ab der Stelle, an der er den Knoten in seiner Ausgangslage berührt
@@ -2278,6 +2317,19 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
             untere.push({ werte: y, farbe: '#1f5fbf', name: st.eingabe.name, einheit: 'mm' })
             untere.push({ werte: skaliert(st.u_n, 1000.0), farbe: '#d02020', name: msg(str`Knoten ${st.knoten + 1}`), einheit: 'mm' })
         }
+    } else if (unten === 'E') {
+        // Energien der Zeitintegration, Größen wie in der Tabelle Energiebilanz
+        const en = z.direkt?.energie
+        if (!en) return leer
+        const tief = (t: string) => `<tspan font-size="9" dy="3">${t}</tspan>`
+        const e = einheit_kraft + 'm'
+        const zufuhr = new Float64Array(nt)
+        for (let i = 0; i < nt; i++) zufuhr[i] = (en.E0 + en.W[i]) * fk
+        untere.push({ werte: zufuhr, farbe: '#404040', name: 'E' + tief('0') + '<tspan dy="-3"> + W</tspan>', einheit: e })
+        untere.push({ werte: skaliert(en.kin, fk), farbe: '#1f5fbf', name: 'E' + tief('kin'), einheit: e })
+        untere.push({ werte: skaliert(en.el, fk), farbe: '#2e8b57', name: 'E' + tief('el'), einheit: e })
+        untere.push({ werte: skaliert(en.daempfung, fk), farbe: '#c07a00', name: 'E' + tief('D'), einheit: e })
+        if (en.federn) untere.push({ werte: skaliert(en.federn, fk), farbe: '#d02020', name: 'E' + tief('hyst'), einheit: e })
     } else {
         // Federgröße über t (Kennliniensinn); bei M-N-Interaktion zur Kraft die wirksamen Fließgrenzen
         const fe = z.federn[Math.min(feder, z.federn.length - 1)]
@@ -2294,8 +2346,9 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         }
     }
 
-    const bereich = (reihen: { werte: Float64Array }[]) => {
+    const bereich = (reihen: TZVLinie[]) => {
         let lo = 0.0, hi = 0.0
+        for (const r of reihen) if (r.spitze) hi = Math.max(hi, r.spitze.w)
         for (const r of reihen) for (let i = 0; i < r.werte.length; i++) { if (r.werte[i] < lo) lo = r.werte[i]; if (r.werte[i] > hi) hi = r.werte[i] }
         return [lo, hi]
     }
@@ -2304,15 +2357,42 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
     let [lo_u, hi_u] = bereich(untere)
     if (u_stat !== null) { lo_u = Math.min(lo_u, u_stat); hi_u = Math.max(hi_u, u_stat) }
     const bereiche = tafeln.map((tafel) => bereich(tafel))
-    // linker Rand so breit wie die längste Achsbeschriftung (Schrift 12 px, etwa 7 px je Zeichen)
-    const laenge = Math.max(...[lo_u, hi_u, ...bereiche.flat()].map((w) => myFormat(w, 2, 3).length))
-    const rl = Math.max(50, 12 + 7 * laenge), rr = 15, ru = 36
-    const kopf = 20                       // Platz für die Beschriftung über einem Diagramm
+    let kopf = 20                         // Platz für die Beschriftung über einem Diagramm
+    let ru = 36
+    if (gitter) {
+        kopf = 30
+        ru = 42
+    }
     const netto = H - ru - kopf * (1 + tafeln.length)
     let anteil = 0.3                      // Höhe eines oberen Diagramms
     if (tafeln.length > 1) anteil = 0.25
     const h_a = Math.max(40, Math.round(anteil * netto))
     const y0_u = kopf + tafeln.length * (h_a + kopf), y1_u = H - ru
+    // Achsteilung mit runden Zahlen, dabei die Bereiche auf ganze Teilstriche erweitern
+    const teilungen: TAchsteilung[] = []
+    let teilung_u: TAchsteilung | null = null
+    if (gitter) {
+        for (const b of bereiche) {
+            const teilung = achsteilung(b[0], b[1], Math.max(2, Math.floor(h_a / 28)))
+            b[0] = teilung.lo
+            b[1] = teilung.hi
+            teilungen.push(teilung)
+        }
+        teilung_u = achsteilung(lo_u, hi_u, Math.max(2, Math.floor((y1_u - y0_u) / 32)))
+        lo_u = teilung_u.lo
+        hi_u = teilung_u.hi
+    }
+    // linker Rand so breit wie die längste Achsbeschriftung (Schrift 12 px, etwa 7 px je Zeichen)
+    const laenge = Math.max(...[lo_u, hi_u, ...bereiche.flat()].map((w) => myFormat(w, 2, 3).length))
+    let rl = Math.max(50, 12 + 7 * laenge)
+    const rr = 15
+    if (gitter) {
+        let zeichen = 1
+        for (const teilung of [...teilungen, teilung_u!]) {
+            for (const w of teilung.werte) zeichen = Math.max(zeichen, teilung.text(w).length)
+        }
+        rl = 34 + 7 * zeichen
+    }
     const breite = B - rl - rr
     const X = (t: number) => rl + t / tend * breite
     const T = (x: number) => Math.min(Math.max((x - rl) / breite, 0.0), 1.0) * tend
@@ -2323,10 +2403,23 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
     let Y_u = Yf(lo_u, hi_u, y0_u, y1_u)
     if (nach_unten) Y_u = Yf(lo_u, hi_u, y1_u, y0_u)
 
-    const linie = (w: Float64Array, Y: (w: number) => number) => {
+    const linie = (reihe: TZVLinie, Y: (w: number) => number) => {
         const pts: string[] = []
-        if (nt <= 4 * breite) {
-            for (let i = 0; i < nt; i++) pts.push(X(z.t[i]).toFixed(1) + ',' + Y(w[i]).toFixed(1))
+        let w: ArrayLike<number> = reihe.werte
+        let t: ArrayLike<number> = z.t
+        if (reihe.spitze) {
+            // Größtwert zwischen den gespeicherten Zeitpunkten als zusätzlichen Punkt einfügen
+            const t_neu = Array.from(z.t), w_neu = Array.from(reihe.werte)
+            let k = 0
+            while (k < nt && t_neu[k] <= reihe.spitze.t) k++
+            t_neu.splice(k, 0, reihe.spitze.t)
+            w_neu.splice(k, 0, reihe.spitze.w)
+            t = t_neu
+            w = w_neu
+        }
+        const n = w.length
+        if (n <= 4 * breite) {
+            for (let i = 0; i < n; i++) pts.push(X(t[i]).toFixed(1) + ',' + Y(w[i]).toFixed(1))
         } else {
             let spalte = -1, lo = 0, hi = 0, ilo = 0, ihi = 0
             const raus = () => {
@@ -2334,8 +2427,8 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
                 const [a, b] = ilo < ihi ? [lo, hi] : [hi, lo]
                 pts.push((rl + spalte + 0.5).toFixed(1) + ',' + Y(a).toFixed(1), (rl + spalte + 0.5).toFixed(1) + ',' + Y(b).toFixed(1))
             }
-            for (let i = 0; i < nt; i++) {
-                const s = Math.min(breite - 1, Math.floor(z.t[i] / tend * breite))
+            for (let i = 0; i < n; i++) {
+                const s = Math.min(breite - 1, Math.floor(t[i] / tend * breite))
                 if (s !== spalte) { raus(); spalte = s; lo = hi = w[i]; ilo = ihi = i }
                 else { if (w[i] < lo) { lo = w[i]; ilo = i } if (w[i] > hi) { hi = w[i]; ihi = i } }
             }
@@ -2364,6 +2457,44 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         return s + `<text x="${x}" y="${y}" text-anchor="start" font-size="13">[${reihen[0].einheit}]</text>`
     }
 
+    const teilung_t = achsteilung(0.0, tend, Math.max(2, Math.floor(breite / 65)), false)
+    // Rahmen, Gitter und Achsentitel eines Diagramms, Zahlen der Zeitachse nur am untersten
+    const gitter_svg = (teilung: TAchsteilung, y0: number, y1: number, Y: (w: number) => number, titel: string, mit_zeit: boolean) => {
+        let s = gitter_rahmen(rl, y0, B - rr, y1)
+        for (const w of teilung.werte) s += gitter_waagerecht(rl, B - rr, Y(w), teilung.text(w), w === 0.0)
+        for (const t of teilung_t.werte) {
+            s += gitter_senkrecht(X(t), y0, y1, mit_zeit ? teilung_t.text(t) : '', false)
+        }
+        return s + achstitel_links(titel, (y0 + y1) / 2)
+    }
+    const legende_muster = (reihen: { farbe: string, name: string, muster?: string }[], y: number) => {
+        let x = rl
+        let s = ''
+        for (const r of reihen) {
+            const muster = r.muster ? ` stroke-dasharray="${r.muster}"` : ''
+            s += `<line x1="${x}" y1="${y - 4}" x2="${x + 18}" y2="${y - 4}" stroke="${r.farbe}" stroke-width="2.5"${muster}/>`
+            s += `<text x="${x + 23}" y="${y}" text-anchor="start" font-size="13" fill="#222">${r.name}</text>`
+            x += 36 + 6 * r.name.replace(/<[^>]*>/g, '').length
+        }
+        return s
+    }
+    // Formelzeichen und Einheit an der senkrechten Achse
+    const titel_unten = () => {
+        const e = ' [' + untere[0].einheit + ']'
+        if (unten === 'KF' || unten === 'F') return 'F' + e
+        if (unten === 'Kw') return msg('Weg') + e
+        if (unten === 'Kv') return 'v' + e
+        if (unten === 's' || unten === 'N' || unten === 'E') return unten + e
+        return untere[0].name + (untere[0].name.includes('dy="3"') ? '<tspan dy="-3">' + e + '</tspan>' : e)
+    }
+    const titel_oben = (tafel: TZVLinie[]) => {
+        const e = ' [' + tafel[0].einheit + ']'
+        if (tafel[0].einheit === 'm/s²') return 'a' + e
+        if (z.kraft?.art === 'faktor') return 'f'
+        if (tafel[0].einheit === einheit_kraft + 'm') return 'M' + e
+        return (z.kraft?.art === 'stoss' ? 'F' : 'P') + e
+    }
+
     let svg = `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">`
     const reihen: TZVReihe[] = []
     for (let k = 0; k < tafeln.length; k++) {
@@ -2371,29 +2502,47 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         const y0_a = kopf + k * (h_a + kopf)
         const y1_a = y0_a + h_a
         const Y_a = Yf(lo_a, hi_a, y0_a, y1_a)
-        svg += achse(lo_a, hi_a, y0_a, y1_a, Y_a) + legende(tafeln[k], y0_a - 6)
+        if (gitter) svg += gitter_svg(teilungen[k], y0_a, y1_a, Y_a, titel_oben(tafeln[k]), false) + legende_muster(tafeln[k], y0_a - 9)
+        else svg += achse(lo_a, hi_a, y0_a, y1_a, Y_a) + legende(tafeln[k], y0_a - 6)
         for (const r of tafeln[k]) {
-            svg += `<polyline points="${linie(r.werte, Y_a)}" fill="none" stroke="${r.farbe}" stroke-width="1.2"/>`
+            svg += `<polyline points="${linie(r, Y_a)}" fill="none" stroke="${r.farbe}" stroke-width="1.2"/>`
             reihen.push({ ...r, Y: Y_a })
         }
     }
-    svg += achse(lo_u, hi_u, y0_u, y1_u, Y_u, nach_unten)
+    if (gitter) svg += gitter_svg(teilung_u!, y0_u, y1_u, Y_u, titel_unten(), true)
+    else svg += achse(lo_u, hi_u, y0_u, y1_u, Y_u, nach_unten)
     if (u_stat !== null) {
         const r0 = untere[0]
         const name = r0.name + '<tspan font-size="9" dy="3">stat</tspan>'
-        svg += legende([...untere, { farbe: '#2e8b57', name: name, einheit: r0.einheit }], y0_u - 6)
+        if (gitter) svg += legende_muster([...untere, { farbe: '#2e8b57', name: name, muster: '6 4' }], y0_u - 9)
+        else svg += legende([...untere, { farbe: '#2e8b57', name: name, einheit: r0.einheit }], y0_u - 6)
         svg += `<line x1="${rl}" y1="${Y_u(u_stat).toFixed(1)}" x2="${B - rr}" y2="${Y_u(u_stat).toFixed(1)}" stroke="#2e8b57" stroke-width="1.2" stroke-dasharray="6 4"/>`
-    } else svg += legende(untere, y0_u - 6)
+    } else if (gitter) svg += legende_muster(untere, y0_u - 9)
+    else svg += legende(untere, y0_u - 6)
     for (const r of untere.slice().reverse()) {        // relative Verschiebung zuletzt, also obenauf
-        svg += `<polyline points="${linie(r.werte, Y_u)}" fill="none" stroke="${r.farbe}" stroke-width="${r === untere[0] ? 1.5 : 1.2}"/>`
+        svg += `<polyline points="${linie(r, Y_u)}" fill="none" stroke="${r.farbe}" stroke-width="${r === untere[0] ? 1.5 : 1.2}"/>`
     }
     for (const r of untere) reihen.push({ ...r, Y: Y_u })
     // Größt- und Kleinstwert der ersten unteren Reihe
-    {
+    if (unten !== 'E') {
         const w = untere[0].werte
         let imax = 0, imin = 0
         for (let i = 1; i < nt; i++) { if (w[i] > w[imax]) imax = i; if (w[i] < w[imin]) imin = i }
-        for (const i of [imax, imin]) svg += `<circle cx="${X(z.t[i]).toFixed(1)}" cy="${Y_u(w[i]).toFixed(1)}" r="3" fill="#d02020"/>`
+        const marken = [{ t: z.t[imax], w: w[imax] }, { t: z.t[imin], w: w[imin] }]
+        const spitze = untere[0].spitze
+        if (spitze && spitze.w > w[imax]) marken[0] = spitze
+        for (const m of marken) svg += `<circle cx="${X(m.t).toFixed(1)}" cy="${Y_u(m.w).toFixed(1)}" r="3" fill="#d02020"/>`
+        if (gitter) {
+            // Zahlenwerte an den Marken, nicht am Rand abgeschnitten
+            for (const m of marken) {
+                if (m.w === 0.0) continue
+                const x = X(m.t)
+                const y = Math.min(Math.max(Y_u(m.w) - 6, y0_u + 13), y1_u - 5)
+                let lage = 'x="' + (x + 6).toFixed(1) + '" text-anchor="start"'
+                if (x > B - rr - 75) lage = 'x="' + (x - 6).toFixed(1) + '" text-anchor="end"'
+                svg += `<text ${lage} y="${y.toFixed(1)}" font-size="12" font-weight="bold" fill="#d02020" stroke="white" stroke-width="3" paint-order="stroke">${myFormat(m.w, 2, 3)}</text>`
+            }
+        }
     }
     // Ereignisse der nichtlinearen Federn (bei einer Federgröße nur die dieser Feder) als Striche an der Zeitachse
     if (z.fna && z.fna.ereignisse.length > 0) {
@@ -2403,6 +2552,10 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
             const x = X(e.t).toFixed(1)
             svg += `<line x1="${x}" y1="${y1_u}" x2="${x}" y2="${y1_u + 6}" stroke="#d02020" stroke-width="1.5"><title>t = ${myFormat(e.t, 3, 4)} s ${e.stelle} ${e.zustand}</title></line>`
         }
+    }
+    if (gitter) {
+        svg += `<text x="${(B - rr + rl) / 2}" y="${H - 7}" text-anchor="middle" font-size="13" fill="#222">t [s]</text></svg>`
+        return { svg: svg, X: X, T: T, y_oben: kopf, y_unten: y1_u, sek_pro_px: tend / breite, reihen: reihen }
     }
     let x_null = X(0)
     if (nach_unten) x_null += 10          // neben der Pfeilspitze der Achse
@@ -2432,7 +2585,7 @@ function stoss_als_feder(z: TZVErgebnis | null): { s: Float64Array, F: Float64Ar
 }
 
 //-----------------------------------------------------------------------------------------------------------
-export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: string, feder: number | 'stoss', voll = true): TZVHysterese {
+export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: string, feder: number | 'stoss', voll = true, gitter = false): TZVHysterese {
     //-------------------------------------------------------------------------------------------------------
     // Hysteresekurve F(s) einer nichtlinearen Feder (Kennliniensinn, Stufe 5d). voll = false (Kurvenkasten): die
     // ganze Kurve blass, darüber eine leere Linie .zv_hyst_akt für den Verlauf bis zum Zeitpunkt (grafik.ts).
@@ -2451,8 +2604,28 @@ export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: strin
         const sv = fe.s[i] * 1000.0, Fv = fe.F[i] * fk
         if (sv < slo) slo = sv; if (sv > shi) shi = sv; if (Fv < Flo) Flo = Fv; if (Fv > Fhi) Fhi = Fv
     }
+    // Stoßkörper: Größtwert aus allen Rechenschritten, wenn größte Kraft und größte Eindrückung zusammenfallen
+    let spitze: { t: number, s: number, F: number } | null = null
+    const st_werte = z.stoss?.werte
+    if (feder === 'stoss' && st_werte && st_werte.F_max > 0.0 && Math.abs(st_werte.t_F_max - st_werte.t_s_max) < 1.0e-9) {
+        spitze = { t: st_werte.t_F_max, s: st_werte.s_max * 1000.0, F: st_werte.F_max * fk }
+        shi = Math.max(shi, spitze.s)
+        Fhi = Math.max(Fhi, spitze.F)
+    }
     const laenge = Math.max(...[Flo, Fhi].map((w) => myFormat(w, 2, 3).length))
-    const rl = Math.max(50, 12 + 7 * laenge), rr = 15, ro = 24, ru = 36
+    let rl = Math.max(50, 12 + 7 * laenge)
+    const rr = 15
+    let ro = 24, ru = 36
+    const teilung_F = achsteilung(Flo, Fhi, Math.max(2, Math.floor((H - 72) / 32)))
+    const teilung_s = achsteilung(slo, shi, Math.max(2, Math.floor((B - 80) / 65)))
+    if (gitter) {
+        // Tab Ausdruck: Bereiche auf ganze Teilstriche erweitern
+        Flo = teilung_F.lo; Fhi = teilung_F.hi
+        slo = teilung_s.lo; shi = teilung_s.hi
+        ro = 30
+        ru = 42
+        rl = 34 + 7 * Math.max(...teilung_F.werte.map((w) => teilung_F.text(w).length))
+    }
     const ds = (shi - slo) || 1.0, dF = (Fhi - Flo) || 1.0
     const X = (sv: number) => rl + (sv - slo) / ds * (B - rl - rr)
     const Y = (Fv: number) => H - ru - (Fv - Flo) / dF * (H - ru - ro)
@@ -2460,9 +2633,32 @@ export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: strin
     for (let i = 0; i < nt; i++) { px[i] = X(fe.s[i] * 1000.0); py[i] = Y(fe.F[i] * fk) }
     const schritt = Math.max(1, Math.ceil(nt / 6000))
     const pts: string[] = []
-    for (let i = 0; i < nt; i += schritt) pts.push(px[i].toFixed(1) + ',' + py[i].toFixed(1))
+    for (let i = 0; i < nt; i += schritt) {
+        if (spitze && z.t[i] > spitze.t) {
+            pts.push(X(spitze.s).toFixed(1) + ',' + Y(spitze.F).toFixed(1))
+            spitze = null
+        }
+        pts.push(px[i].toFixed(1) + ',' + py[i].toFixed(1))
+    }
     if ((nt - 1) % schritt !== 0) pts.push(px[nt - 1].toFixed(1) + ',' + py[nt - 1].toFixed(1))
     let svg = `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">`
+    if (gitter) {
+        svg += gitter_rahmen(rl, ro, B - rr, H - ru)
+        for (const w of teilung_F.werte) svg += gitter_waagerecht(rl, B - rr, Y(w), teilung_F.text(w), w === 0.0)
+        for (const w of teilung_s.werte) svg += gitter_senkrecht(X(w), ro, H - ru, teilung_s.text(w), w === 0.0)
+        svg += achstitel_links(`F [${eF}]`, (ro + H - ru) / 2)
+        svg += `<text x="${(B - rr + rl) / 2}" y="${H - 7}" text-anchor="middle" font-size="13" fill="#222">s [${es}]</text>`
+        // Legende: Linie, Anfang und Ende
+        svg += `<line x1="${rl}" y1="${ro - 13}" x2="${rl + 18}" y2="${ro - 13}" stroke="${farbe}" stroke-width="2.5"/>`
+            + `<text x="${rl + 23}" y="${ro - 9}" font-size="13" fill="#222">F(s)</text>`
+            + `<circle cx="${rl + 68}" cy="${ro - 13}" r="4" fill="#2e8b57"/><text x="${rl + 76}" y="${ro - 9}" font-size="13" fill="#222">${msg('Anfang')}</text>`
+        const x_ende = rl + 96 + 7 * msg('Anfang').length
+        svg += `<circle cx="${x_ende}" cy="${ro - 13}" r="4" fill="#d02020"/><text x="${x_ende + 8}" y="${ro - 9}" font-size="13" fill="#222">${msg('Ende')}</text>`
+        svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="${farbe}" stroke-width="1.5"/>`
+            + `<circle cx="${px[0].toFixed(1)}" cy="${py[0].toFixed(1)}" r="4" fill="#2e8b57"/>`
+            + `<circle cx="${px[nt - 1].toFixed(1)}" cy="${py[nt - 1].toFixed(1)}" r="4" fill="#d02020"/></svg>`
+        return { svg, px, py, farbe }
+    }
     svg += `<line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>`
     svg += `<line x1="${X(0)}" y1="${ro}" x2="${X(0)}" y2="${H - ru}" stroke="#888"/>`
     svg += achs_pfeil(B - rr, Y(0), 'rechts') + achs_pfeil(X(0), ro, 'oben')
@@ -2501,7 +2697,7 @@ export function zeitverlauf_ergebnistext(): string[] {
 export type TZVBlock =
     | { art: 'absatz', html: string }
     | { art: 'tabelle', titel: string, kopf: [string, string][], zeilen: string[][] }
-    | { art: 'diagramm', unten: TZVUnten, feder?: number }
+    | { art: 'diagramm', unten: TZVUnten, feder?: number, nur_tab?: boolean }
 
 //-----------------------------------------------------------------------------------------------------------
 function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
@@ -2529,6 +2725,22 @@ export function ausgabe_verschiebung(newDiv: HTMLDivElement, v: TVsErgebnis | nu
 }
 
 //-----------------------------------------------------------------------------------------------------------
+function diagramm_titel(unten: TZVUnten, feder: number): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Titelzeile der Diagramme im Tab Ausdruck
+    const fe = zv_erg?.federn[feder]
+    let stelle = ''
+    if (fe) stelle = ' – ' + fe.name + ' (' + fe.kennlinie + ')'
+    if (unten === 'KF') return msg('Kontaktkraft F(t)')
+    if (unten === 'Kw') return msg('Wege von Stoßkörper und Knoten')
+    if (unten === 'KH') return msg('Kontaktkennlinie F(s)')
+    if (unten === 'E') return msg('Energien im Zeitverlauf')
+    if (unten === 'H') return msg('Hysterese F(s)') + stelle
+    if (unten === 'F') return msg('Federkraft F(t)') + stelle
+    return msg('Zeitverlauf')
+}
+
+//-----------------------------------------------------------------------------------------------------------
 function bloecke_ausgeben(newDiv: HTMLDivElement, bl: TZVBlock[]) {
     //-------------------------------------------------------------------------------------------------------
     const absatz = (html: string) => { const p = document.createElement("p"); p.innerHTML = html; newDiv?.appendChild(p); }
@@ -2536,10 +2748,17 @@ function bloecke_ausgeben(newDiv: HTMLDivElement, bl: TZVBlock[]) {
         if (b.art === 'diagramm') {
             // im Tab nur die Diagramme der Federn (die übrigen zeigt der Kurvenkasten), als SVG
             if (b.feder === undefined) continue
-            const div = document.createElement('div')
-            const B = 600, H = 300, attr = `width="${B}" height="${H}" style="max-width:100%;height:auto"`
-            div.innerHTML = b.unten === 'H' || b.unten === 'KH' ? zeitverlauf_hysterese(B, H, attr, b.unten === 'KH' ? 'stoss' : b.feder, true).svg : zeitverlauf_diagramme(B, H, attr, b.unten, b.feder).svg
-            newDiv?.appendChild(div)
+            const unten = b.unten, feder = b.feder
+            const ist_kennlinie = unten === 'H' || unten === 'KH'
+            const zeichnen = (B: number, H: number, attr: string) => {
+                if (ist_kennlinie) return zeitverlauf_hysterese(B, H, attr, unten === 'KH' ? 'stoss' : feder, true, true).svg
+                return zeitverlauf_diagramme(B, H, attr, unten, feder, true).svg
+            }
+            const hoehe = (B: number) => {
+                const tafeln = ist_kennlinie ? 0 : zv_obere_tafeln(unten).length
+                return Math.round(Math.max(250, 0.52 * B)) + 90 * tafeln
+            }
+            newDiv?.appendChild(diagramm_karte(diagramm_titel(unten, feder), hoehe, zeichnen))
             continue
         }
         if (b.art === 'absatz') absatz(b.html)
@@ -2728,6 +2947,7 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             zeilen.push(zeile)
         }
         tabelle(kopf, zeilen)
+        if (s_E > 0.0) bl.push({ art: 'diagramm', unten: 'E', feder: 0, nur_tab: true })
     }
 
     // Stoßkörper: Größtwerte, Kontakte und Diagramme

@@ -111,6 +111,7 @@ let draw_huelle = -1                 // gewählte Umhüllende (Index in umhuelle
 let huelle_lfs_gew: number[] | null = null   // Lastfall-Indizes der gewählten Umhüllenden
 let show_kurve = true                    // Last-Verformungs-Kurve (Bedienfeld)
 const kurve_groesse = { b: 0, h: 0 }     // vom Anwender gewählte Breite des Kastens und Höhe der Kurve in px (0 = Standard)
+let kurve_minimiert = false               // nur Abspielzeile und Zeile mit der aktuellen Zeit (Knopf oben rechts)
 let kurve_lage: { fx: number, fy: number } | null = null   // relative Lage des verschobenen Kastens (null = unten rechts)
 let kurve_ls: TLaststeigerung | null = null                 // angezeigte Laststeigerung
 let kurve_zv = false                                        // angezeigt: Zeitverlauf (Stufe 5c) statt Laststeigerung
@@ -2357,7 +2358,9 @@ function kurve_grafik_aktualisieren() {
     kurve_zv = zv
     const kopf = zv ? `<b>${msg('Zeitverlauf')}</b> ${zv_kontroll_text()}` : `<b>${msg('Last-Verformungs-Kurve')}</b> ${komb_titel(draw_lastfall - 1)}`
     const texte = zv ? zeitverlauf_ergebnistext() : laststeigerung_ergebnistext(ls!)
-    const tempo = [[1, msg('Echtzeit')], [0.5, '½'], [0.25, '¼'], [0.1, '1/10']] as [number, string][]
+    const tempo = [[1, msg('Echtzeit')], [0.5, '½'], [0.25, '¼']] as [number, string][]
+    // Zeitlupe bis zur Ausbreitung von Wellen im Stab
+    for (const n of [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]) tempo.push([1 / n, '1/' + n])
     const unten = [['u', zv_kontroll_text()], ['Vx', 'ΣA<sub>x</sub>'], ['Vz', 'ΣA<sub>z</sub>']] as [TZVUnten, string][]
     // nichtlineare Federn (Stufe 5d): Kraft, Verformung, Normalkraft über t und Hysteresekurve der gewählten Feder
     const federn = zv ? zv_erg!.federn : []
@@ -2376,6 +2379,8 @@ function kurve_grafik_aktualisieren() {
         + federn.map((fe, j) => `<option value="${j}"${j === zv_feder ? ' selected' : ''}>${fe.name}</option>`).join('') + `</select>` : ''
     const steuer = !zv ? '' : `<div class="kurve_steuer">`
         + `<button class="zv_spielen" title="${msg('Abspielen bzw. anhalten')}">${zv_spielt ? '⏸' : '▶'}</button>`
+        + `<button class="zv_schritt" data-schritt="-1" title="${msg('einen Zeitschritt zurück (gedrückt halten: weiterlaufen)')}">◂</button>`
+        + `<button class="zv_schritt" data-schritt="1" title="${msg('einen Zeitschritt weiter (gedrückt halten: weiterlaufen)')}">▸</button>`
         + `<select class="zv_tempo" title="${msg('Geschwindigkeit beim Abspielen')}">`
         + tempo.map(([w, t]) => `<option value="${w}"${w === zv_tempo ? ' selected' : ''}>${t}</option>`).join('') + `</select>`
         + `<select class="zv_unten" title="${msg('unteres Diagramm')}">`
@@ -2397,6 +2402,16 @@ function kurve_grafik_aktualisieren() {
         + `<div class="kurve_bild"></div>`
         + `<div class="kurve_tip" style="display:none"></div>`
         + `<div class="kurve_groesse" title="${msg('Größe ändern')}"></div>`
+        + `<button class="kurve_min"></button>`
+    // ohne Abspielzeile (Last-Verformungs-Kurve ohne gespeicherte Laststufen) bleibt minimiert die Kopfzeile stehen
+    box.classList.toggle('ohne_steuer', !zv && n_st < 2)
+    box.querySelector('.kurve_min')?.addEventListener('click', () => {
+        kurve_minimiert = !kurve_minimiert
+        kurve_minimiert_anzeigen(box)
+        if (!kurve_minimiert) kurve_svg_zeichnen(box)      // Breite kann sich inzwischen geändert haben
+        kurve_box_platzieren(box)
+    })
+    kurve_minimiert_anzeigen(box)
     box.style.display = 'block'
     kurve_box_platzieren(box)
     kurve_svg_zeichnen(box)
@@ -2404,6 +2419,22 @@ function kurve_grafik_aktualisieren() {
     if (zv) zv_steuerung_einrichten(box)
     if (n_st >= 2) ls_steuerung_einrichten(box)
     kurve_box_platzieren(box)
+}
+
+//--------------------------------------------------------------------------------------------------------
+function kurve_minimiert_anzeigen(box: HTMLDivElement) {
+    //----------------------------------------------------------------------------------------------------
+    // Kasten minimieren bzw. wieder vergrößern: das Ausblenden macht das CSS (global-css.ts, .minimiert)
+    box.classList.toggle('minimiert', kurve_minimiert)
+    const knopf = box.querySelector('.kurve_min') as HTMLButtonElement | null
+    if (!knopf) return
+    if (kurve_minimiert) {
+        knopf.textContent = '□'
+        knopf.title = msg('Fenster wieder vergrößern')
+    } else {
+        knopf.textContent = '–'
+        knopf.title = msg('Fenster minimieren')
+    }
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -2515,6 +2546,7 @@ function kurve_box_anpassen() {
     const box = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_kurve_grafik') as HTMLDivElement | null
     if (!box || box.style.display === 'none' || (!kurve_ls && !kurve_zv)) return
     kurve_box_platzieren(box)
+    if (kurve_minimiert) return          // Kurve ist ausgeblendet, wird beim Vergrößern neu gezeichnet
     const bild = box.querySelector('.kurve_bild') as HTMLDivElement | null
     const svg = box.querySelector('.kurve_bild svg') as SVGSVGElement | null
     if (bild && svg && Math.abs(Number(svg.getAttribute('width')) - Math.max(200, Math.round(bild.clientWidth))) > 1) {
@@ -2560,6 +2592,7 @@ function zv_steuerung_einrichten(box: HTMLDivElement) {
     // Knopf Abspielen/Anhalten, Geschwindigkeit, Auswahl des unteren Diagramms
     const knopf = box.querySelector('.zv_spielen') as HTMLButtonElement | null
     knopf?.addEventListener('click', () => zv_spielen_umschalten())
+    box.querySelectorAll('.zv_schritt').forEach((k) => zv_schrittknopf_einrichten(k as HTMLButtonElement))
     const tempo = box.querySelector('.zv_tempo') as HTMLSelectElement | null
     tempo?.addEventListener('change', () => {
         zv_basis_setzen()
@@ -2576,6 +2609,53 @@ function zv_steuerung_einrichten(box: HTMLDivElement) {
         if (zv_unten === 'N' && !zv_erg?.federn[zv_feder]?.N) { zv_unten = 'F'; if (unten) unten.value = 'F' }
         kurve_svg_zeichnen(box)
     })
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_schrittknopf_einrichten(knopf: HTMLButtonElement) {
+    //----------------------------------------------------------------------------------------------------
+    // einen gespeicherten Zeitschritt vor bzw. zurück, das Abspielen hält dabei an; gedrückt halten wiederholt
+    const richtung = Number(knopf.dataset.schritt)
+    let uhr = 0
+    const schritt = () => {
+        const z = zv_erg
+        if (!z) return
+        if (zv_spielt) {
+            zv_spielt = false
+            zv_knopf_aktualisieren()
+        }
+        if (!zv_zustand_sichtbar()) verformungen_einschalten()       // sonst bewegt sich in der Grafik nichts
+        zv_zeit_setzen(Math.min(Math.max(zv_zeit.i + richtung, 0), z.t.length - 1))
+    }
+    const wiederholen = () => {
+        if (!knopf.isConnected) return           // Kasten inzwischen neu aufgebaut
+        schritt()
+        uhr = window.setTimeout(wiederholen, 100)
+    }
+    const loslassen = () => window.clearTimeout(uhr)
+    knopf.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== 0) return
+        knopf.setPointerCapture(ev.pointerId)
+        window.clearTimeout(uhr)
+        schritt()
+        uhr = window.setTimeout(wiederholen, 450)
+    })
+    knopf.addEventListener('pointerup', loslassen)
+    knopf.addEventListener('pointercancel', loslassen)
+    knopf.addEventListener('lostpointercapture', loslassen)
+    knopf.addEventListener('contextmenu', (ev) => ev.preventDefault())   // langes Drücken auf dem Smartphone
+    knopf.addEventListener('click', (ev) => { if (ev.detail === 0) schritt() })   // Tastatur
+}
+
+//--------------------------------------------------------------------------------------------------------
+function zv_zeit_text(): string {
+    //----------------------------------------------------------------------------------------------------
+    // aktuelle Zeit mit so vielen Stellen, dass sich benachbarte Zeitschritte unterscheiden (mindestens 3)
+    const t = zv_erg!.t
+    const dt = t.length > 1 ? t[1] - t[0] : 1.0
+    let stellen = 3
+    while (stellen < 8 && Math.abs(dt * 10 ** stellen - Math.round(dt * 10 ** stellen)) > 1.0e-3) stellen++
+    return 't = ' + myFormat(t[Math.min(zv_zeit.i, t.length - 1)], stellen, stellen) + ' s'
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -2788,7 +2868,7 @@ function zv_cursor_aktualisieren() {
             linie.setAttribute('points', pts.join(' '))
         }
         const wert = box.querySelector('.zv_wert')
-        if (wert) wert.innerHTML = 't = ' + myFormat(z.t[i], 3, 3) + ' s: ' + (zv_unten === 'KH' ? zv_stoss_text(i) : zv_feder_text(i))
+        if (wert) wert.innerHTML = zv_zeit_text() + ': ' + (zv_unten === 'KH' ? zv_stoss_text(i) : zv_feder_text(i))
         return
     }
     if (!box || !d || !z) return
@@ -2804,7 +2884,7 @@ function zv_cursor_aktualisieren() {
     const wert = box.querySelector('.zv_wert')
     if (wert) {
         const name = (r: { name: string }) => r.name.replace(/<tspan[^>]*>/g, '<sub>').replace(/<\/tspan>/g, '</sub>')
-        wert.innerHTML = 't = ' + myFormat(z.t[i], 3, 3) + ' s: ' + d.reihen.map((r) =>
+        wert.innerHTML = zv_zeit_text() + ': ' + d.reihen.map((r) =>
             `<span style="color:${r.farbe}">${name(r)}</span> = ${myFormat(r.werte[i], 2, 3)} ${r.einheit}`).join(', ')
             + (z.federn.length > 0 && zv_unten !== 'F' && zv_unten !== 's' && zv_unten !== 'N' ? '; ' + zv_feder_text(i)
                 : (z.federn.length > 0 ? ' (' + (z.federn[zv_feder].zustand_liste[z.federn[zv_feder].zustand[i]] || '-') + ')' : ''))
@@ -2903,7 +2983,8 @@ function kurve_box_platzieren(box: HTMLDivElement) {
     // geschoben hat. Ohne Verschieben bleibt er unten rechts (CSS).
     const parent = box.parentElement
     if (!parent) return
-    if (kurve_groesse.b > 0) box.style.width = Math.min(kurve_groesse.b, parent.clientWidth) + 'px'
+    if (kurve_minimiert) box.style.width = ''
+    else if (kurve_groesse.b > 0) box.style.width = Math.min(kurve_groesse.b, parent.clientWidth) + 'px'
     if (!kurve_lage) {
         box.style.left = ''; box.style.top = ''; box.style.right = ''; box.style.bottom = ''
         return
@@ -2950,7 +3031,7 @@ function kurve_box_einrichten(box: HTMLDivElement) {
         let x0 = 0, y0 = 0, l0 = 0, t0 = 0, ziehen = false
         box.addEventListener('pointerdown', (ev) => {
             const ziel = ev.target as HTMLElement
-            if (ziel.closest('.kurve_bild') || ziel.closest('.kurve_groesse') || ziel.closest('.kurve_steuer')) return
+            if (ziel.closest('.kurve_bild') || ziel.closest('.kurve_groesse') || ziel.closest('.kurve_steuer') || ziel.closest('.kurve_min')) return
             ev.preventDefault(); ev.stopPropagation()
             kurve_box_links_oben(box)
             l0 = parseFloat(box.style.left); t0 = parseFloat(box.style.top)
@@ -5802,7 +5883,7 @@ function draw_zv_zustand(two: Two) {
     {
         const [x_min, , , z_max] = tr.getMinMax()
         const rand = tr.World0(30)
-        let text = 't = ' + myFormat(z.t[i], 3, 3) + ' s'
+        let text = zv_zeit_text()
         if (zv_absolut) text += zv_bodenversatz() ? ', ' + msg('absolute Bewegung (System um u_g verschoben)') : ', ' + msg('keine Bodenverschiebung in der Aufzeichnung')
         const txt = two.makeText(text, tr.xPix(x_min + 2 * rand), tr.zPix(z_max - rand / devicePixelRatio), style_txt)
         txt.fill = '#000000'
