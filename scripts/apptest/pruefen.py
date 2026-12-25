@@ -4547,6 +4547,57 @@ PRUEFUNGEN.append((_K92, 'xi der Eigenformen, größte Abweichung von α/(2ω) +
 for _text in ('ZU true', 'NEGATIV true', 'GESPEICHERT rayleigh koeffizienten 0.4 0.001'):
     PRUEFUNGEN.append((_K92, _text, 1.0, 0.0, lambda z, t=_text: float('##RAYLEIGH_' + t in z)))
 
+# T93: Vertikalkomponente beim Ersatzkraftverfahren (V3.18.0), Handrechnung in modelle.py
+_A93, _B93, _C93, _D93 = ('t93a_ersatz_vertikal_einfeldtraeger', 't93b_ersatz_vertikal_rahmen', 't93c_ersatz_vertikal_ungeteilt',
+                          't93d_ersatz_vertikal_wertetabelle')
+_T93 = 'Antwortspektrum: Ersatzkräfte in z'
+def _t93_text(z, muster):
+    i = next(i for i, r in enumerate(z) if r.startswith('## ' + _T93))
+    return zv_text(z[i:i + 8], muster)
+def _t93_last(z, tag, *schluessel):
+    """Lasten in z (K: Knoten, Lastfall; S: Stab, Lastfall, x), Summe der passenden Zeilen"""
+    werte = []
+    for r in z:
+        t = r.split('\t')
+        if t[0] == tag and all(t[1 + i] == k for i, k in enumerate(schluessel)):
+            werte.append(float(t[4 if tag.endswith('K') else 5]))
+    return sum(werte) if werte else float('nan')
+def _t93_pz_x(z, lf):
+    """größter Betrag der Lasten in z im Lastfall x bzw. in x im Lastfall z"""
+    w = 0.0
+    for r in z:
+        t = r.split('\t')
+        if t[0] in ('LFE1K', 'LFE1S') and t[2] == lf:
+            px, pz = (t[3], t[4]) if t[0] == 'LFE1K' else (t[4], t[5])
+            w = max(w, abs(float(pz if lf == '2' else px)))
+    return w
+def _t93_stat(z, titel, zeile, spalte, block):
+    return wert(z[z.index('=====STATISCH====='):], titel, zeile, spalte, block)
+for _m, _text, _soll, _tol, _f in (
+        (_A93, 'T_v [s]', 0.10186, 0.0006, lambda z: _t93_text(z, r'Tv = ([\d,]+) s')),
+        (_A93, 'S_dv im Plateau [m/s²]', 1.0, 1e-4, lambda z: _t93_text(z, r'Sdv\(Tv\) = ([\d,]+) m')),
+        (_A93, 'Einzellast in z bei x = 2 m [kN]', 0.6, 1e-6, lambda z: _t93_last(z, 'LFE1S', '1', '3', '2')),
+        (_A93, 'Summe der Lasten in z [kN]', 1.8, 1e-6, lambda z: _t93_last(z, 'LFE1S', '1', '3')),
+        (_A93, 'zweite Rechnung: Lasten nicht verdoppelt [kN]', 1.8, 1e-6, lambda z: _t93_last(z, 'LFE2S', '1', '3')),
+        (_A93, 'statisch LF 3: M in Feldmitte = p L²/8 [kNm]', 2.4, 0.0051, lambda z: _t93_stat(z, 'Stabendkräfte', '1.2', 6, '## Lastfall 3')),
+        (_A93, 'multimodal z allein: M in Feldmitte, 4/π³ · S m L [kNm]', 4 / math.pi ** 3 * 2.4 * 8, 0.02, lambda z: abs(mm(z, 'MMZS', '2', 5))),
+        (_A93, 'PDF: Abschnitt Vertikalkomponente', 1.0, 0.0, lambda z: pdf_hat(z, r'^Antwortspektrum: Ersatzkräfte in z')),
+        (_B93, 'S_dv bei T_v = 0,4 s von Hand [m/s²]', 0.5, 1e-4, lambda z: _t93_text(z, r'Sdv\(Tv\) = ([\d,]+) m')),
+        (_B93, 'Rahmenecke: Knotenlast in z, alte Last ersetzt [kN]', 5.4125, 1e-6, lambda z: _t93_last(z, 'LFE1K', '1', '3')),
+        (_B93, 'Riegel: Einzellast in z bei x = 3 m [kN]', 0.225, 1e-6, lambda z: _t93_last(z, 'LFE1S', '2', '3', '3')),
+        (_B93, 'Lastfall x ohne Lasten in z', 0.0, 0.0, lambda z: _t93_pz_x(z, '2')),
+        (_B93, 'Lastfall z ohne Lasten in x', 0.0, 0.0, lambda z: _t93_pz_x(z, '3')),
+        (_B93, 'Lastfälle 2 und 3 behalten', 1.0, 0.0, lambda z: float('LFE\t2\t3\tE Ersatzkraft x\tAE' in z and 'LFEZ\t3\tE Ersatzkraft z\tAE' in z)),
+        (_B93, 'K1 = 1,0 E_x + 0,3 E_z: A_z am Knoten 1 [kN]', 0.0, 0.0101, lambda z: _t93_stat(z, 'Lagerreaktionen', '1', 2, '## Kombination 1')
+         - _t93_stat(z, 'Lagerreaktionen', '1', 2, '## Lastfall 2') - 0.3 * _t93_stat(z, 'Lagerreaktionen', '1', 2, '## Lastfall 3')),
+        (_B93, 'kein Hinweis auf ungeteilte Stäbe', 0.0, 0.0, lambda z: zaehle(z, 'Stäbe ohne Zwischenknoten')),
+        (_C93, 'Größtwert mit q_v = 1,5 [m/s²]', 0.66667, 0.0001, lambda z: _t93_text(z, r'Sdv = ([\d,]+) m')),
+        (_C93, 'Rahmenecke [kN]', 23 / 3, 1e-5, lambda z: _t93_last(z, 'LFE1K', '1', '3')),
+        (_C93, 'Hinweis: Stab 2 ohne Zwischenknoten', 1.0, 0.0, lambda z: float(zaehle(z, 'Stäbe ohne Zwischenknoten: 2. ') > 0)),
+        (_D93, 'Meldung: kein vertikales Spektrum', 1.0, 0.0, lambda z: float(zaehle(z, 'dieses Spektrum hat kein vertikales Spektrum') > 0)),
+        (_D93, 'E in x wird trotzdem angelegt', 1.0, 0.0, lambda z: float(any(r.startswith('LFE1K\t1\t2\t') for r in z)))):
+    PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

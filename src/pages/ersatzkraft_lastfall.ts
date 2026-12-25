@@ -6,7 +6,7 @@
 
 import { msg, str } from '@lit/localize';
 import { antwortspektrum } from './antwortspektrum';
-import type { TErsatzErgebnis } from './ersatzkraft';
+import type { TErsatzErgebnis, TErsatzVertikal } from './ersatzkraft';
 import { fe_knoten_ort } from './cad_rechnen';
 import { init_cad } from './cad';
 import { CAD_KNLAST, CAD_STAB, list } from './cad_zustand';
@@ -20,11 +20,13 @@ import { myFormat } from './utility';
 import type { drButtonPM } from '../components/dr-button-pm';
 
 /** Bezeichnung des Lastfalls (Anfang „E“ ist das Erkennungszeichen) */
-function bezeichnung_E(): string {
+function bezeichnung_E(richtung: 'x' | 'z'): string {
+    if (richtung === 'z') return 'E ' + msg('Ersatzkraft z');
     return 'E ' + msg('Ersatzkraft x');
 }
 
-type TLast = { cad: number, Px: number } | { stab: TCAD_Stab, x: number, Px: number };
+// Lasten in globaler x- bzw. z-Richtung (z nach unten)
+type TLast = { cad: number, Px: number, Pz: number } | { stab: TCAD_Stab, x: number, Px: number, Pz: number };
 
 function ort_text(k: number): string {
     const o = fe_knoten_ort[k];
@@ -34,7 +36,7 @@ function ort_text(k: number): string {
 }
 
 function signatur(lasten: TLast[]): string {
-    return lasten.map((l) => ('cad' in l ? 'K' + l.cad : 'S' + l.stab.seq + '@' + l.x.toPrecision(9)) + '=' + l.Px.toPrecision(9))
+    return lasten.map((l) => ('cad' in l ? 'K' + l.cad : 'S' + l.stab.seq + '@' + l.x.toPrecision(9)) + '=' + l.Px.toPrecision(9) + '/' + l.Pz.toPrecision(9))
         .sort().join(';');
 }
 
@@ -46,14 +48,14 @@ function vorhandene_lasten(lf: number): TLast[] | null {
         if (obj.elTyp === CAD_KNLAST) {
             const k = (obj as TCAD_Knotenlast).knlast;
             if (k.lf !== lf) continue;
-            if (k.Pz !== 0 || k.p[2] !== 0 || k.alpha !== 0) fremd = true;
-            l.push({ cad: obj.index1, Px: k.Px });
+            if (k.p[2] !== 0 || k.alpha !== 0) fremd = true;
+            l.push({ cad: obj.index1, Px: k.Px, Pz: k.Pz });
         } else if (obj.elTyp === CAD_STAB) {
             for (const e of (obj as TCAD_Stab).elast) {
                 if (e.lastfall !== lf) continue;
                 const ez = e as any;
-                if (e.typ !== 1 || ez.stabbezug || ez.Pz !== 0 || ez.M !== 0 || ez.alpha !== 0) { fremd = true; continue; }
-                l.push({ stab: obj as TCAD_Stab, x: ez.xe, Px: ez.Px });
+                if (e.typ !== 1 || ez.stabbezug || ez.M !== 0 || ez.alpha !== 0) { fremd = true; continue; }
+                l.push({ stab: obj as TCAD_Stab, x: ez.xe, Px: ez.Px, Pz: ez.Pz });
             }
         }
     }
@@ -83,18 +85,21 @@ function lasten_entfernen(lf: number) {
  * Zeile des Lastfalls E suchen bzw. anlegen (ohne Lasten); Rückgabe: Nummer, 0 = Tabelle nicht da.
  * Gleich nach „ok“ im Dialog Antwortspektrum aufgerufen, damit der Lastfall für Kombinationen schon da ist.
  */
-export async function lastfall_E_zeile(): Promise<{ lf: number; neu: boolean }> {
+export async function lastfall_E_zeile(richtung: 'x' | 'z' = 'x'): Promise<{ lf: number; neu: boolean }> {
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (!shadow) return { lf: 0, neu: false };
     const tab = shadow.getElementById('id_lastfaelle_tabelle') as any;
     const btn = shadow.getElementById('id_button_nlastfaelle') as drButtonPM | null;
     if (!tab || !btn) return { lf: 0, neu: false };
     const n = btn.getValue();
-    const ist_E = (i: number) => i >= 1 && i <= n && tab.get_wert(i, SP_KAT) === 'AE' && String(tab.get_wert(i, SP_BEZ)).trim().startsWith('E');
-    let lf = antwortspektrum.ersatz_lf;
+    // der Lastfall der anderen Richtung zählt nicht (nach dem Löschen von Lastfällen verschieben sich die Nummern)
+    const andere = bezeichnung_E(richtung === 'x' ? 'z' : 'x');
+    const ist_E = (i: number) => i >= 1 && i <= n && tab.get_wert(i, SP_KAT) === 'AE' && String(tab.get_wert(i, SP_BEZ)).trim().startsWith('E')
+        && String(tab.get_wert(i, SP_BEZ)).trim() !== andere;
+    let lf = richtung === 'x' ? antwortspektrum.ersatz_lf : antwortspektrum.ersatz_lf_z;
     if (!ist_E(lf)) {
         lf = 0;
-        for (let i = 1; i <= n; i++) if (ist_E(i) && String(tab.get_wert(i, SP_BEZ)).trim() === bezeichnung_E()) { lf = i; break; }
+        for (let i = 1; i <= n; i++) if (ist_E(i) && String(tab.get_wert(i, SP_BEZ)).trim() === bezeichnung_E(richtung)) { lf = i; break; }
     }
     let neu = false;
     if (lf === 0) {
@@ -102,12 +107,13 @@ export async function lastfall_E_zeile(): Promise<{ lf: number; neu: boolean }> 
         btn.setValue(lf);
         resizeTables();
         await tab.updateComplete;
-        lastfall_zeile_setzen(shadow, lf, [bezeichnung_E(), 'AE', '', '', '', '', 'false', '']);
+        lastfall_zeile_setzen(shadow, lf, [bezeichnung_E(richtung), 'AE', '', '', '', '', 'false', '']);
         neu = true;
     }
     // Erdbeben liefert keine Masse (auch wenn das Häkchen von Hand gesetzt wurde)
     if (tab.get_wert(lf, SP_MASSE) === 'true') tab.set_wert(lf, SP_MASSE, 'false');
-    antwortspektrum.ersatz_lf = lf;
+    if (richtung === 'x') antwortspektrum.ersatz_lf = lf;
+    else antwortspektrum.ersatz_lf_z = lf;
     return { lf, neu };
 }
 
@@ -117,20 +123,29 @@ export async function lastfall_E_zeile(): Promise<{ lf: number; neu: boolean }> 
  * Ändert die Eingabe nur, wenn sich die Lasten geändert haben (sonst bliebe „Neue Berechnung erforderlich“ stehen).
  */
 export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<{ meldung: string; geaendert: boolean }> {
+    const fak = erg.verschiebung?.faktor ?? 1.0;       // 1/(1 − θ_max) nach EN 4.4.2.2(3), sonst 1 (stockwerk.ts)
+    return lastfall_E_fuellen('x', erg.zeilen.map((z) => ({ knoten: z.knoten, Px: z.F * fak, Pz: 0.0 })));
+}
+
+/** Lastfall E der Vertikalkomponente anlegen oder aktualisieren, wie lastfall_E_anlegen */
+export async function lastfall_Ez_anlegen(erg: TErsatzVertikal): Promise<{ meldung: string; geaendert: boolean }> {
+    return lastfall_E_fuellen('z', erg.zeilen.map((z) => ({ knoten: z.knoten, Px: 0.0, Pz: z.F })));
+}
+
+async function lastfall_E_fuellen(richtung: 'x' | 'z', kraefte: { knoten: number, Px: number, Pz: number }[]): Promise<{ meldung: string; geaendert: boolean }> {
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (!shadow) return { meldung: '', geaendert: false };
     const tab = shadow.getElementById('id_lastfaelle_tabelle') as any;
-    const z = await lastfall_E_zeile();
+    const z = await lastfall_E_zeile(richtung);
     if (z.lf === 0) return { meldung: '', geaendert: false };
     const lf = z.lf;
 
     const soll: TLast[] = [];
-    const fak = erg.verschiebung?.faktor ?? 1.0;       // 1/(1 − θ_max) nach EN 4.4.2.2(3), sonst 1 (stockwerk.ts)
-    for (const z of erg.zeilen) {
-        const o = fe_knoten_ort[z.knoten];
-        if (!o || z.F === 0) continue;
-        const Px = z.F * fak;
-        soll.push('cad' in o ? { cad: o.cad, Px } : { stab: o.stab, x: o.x, Px });
+    for (const k of kraefte) {
+        const o = fe_knoten_ort[k.knoten];
+        if (!o || (k.Px === 0 && k.Pz === 0)) continue;
+        if ('cad' in o) soll.push({ cad: o.cad, Px: k.Px, Pz: k.Pz });
+        else soll.push({ stab: o.stab, x: o.x, Px: k.Px, Pz: k.Pz });
     }
 
     if (!z.neu) {
@@ -144,14 +159,13 @@ export async function lastfall_E_anlegen(erg: TErsatzErgebnis): Promise<{ meldun
     for (const l of soll) {
         if ('cad' in l) {
             const k = new TLoads();
-            k.lf = lf; k.Px = k.Px_org = l.Px; k.Pz = k.Pz_org = 0.0; k.alpha = 0.0;
+            k.lf = lf; k.Px = k.Px_org = l.Px; k.Pz = k.Pz_org = l.Pz; k.alpha = 0.0;
             list.append(new TCAD_Knotenlast(null, l.cad, k, CAD_KNLAST));
             add_element_nodes(l.cad);
         } else {
-            l.stab.add_einzellast(lf, l.x, 0.0, 0.0, l.Px, 0.0, false);
+            l.stab.add_einzellast(lf, l.x, l.Pz, 0.0, l.Px, 0.0, false);
         }
     }
-    antwortspektrum.ersatz_lf = lf;
     find_max_Lastfall();
     find_maxValues_eloads();
     init_cad(2);
@@ -211,15 +225,65 @@ export function ersatzkraft_tabelle(erg: TErsatzErgebnis): { kopf: [string, stri
     return { kopf, zeilen };
 }
 
+/** Texte zur Vertikalkomponente (für Ergebnis-Tab und PDF) */
+export function vertikal_texte(erg: TErsatzVertikal): string[] {
+    const t: string[] = [];
+    if (erg.fehler) { t.push(mit_sub(erg.fehler)); return t; }
+    const qv = 'q<sub>v</sub> = ' + myFormat(erg.qv, 1, 2);
+    const sd = myFormat(erg.Sd, 3, 4);
+    if (erg.Tv_art === 'max') {
+        t.push('S<sub>dv</sub> = ' + sd + ' m/s² (' + msg('Größtwert des vertikalen Bemessungsspektrums') + ', ' + qv + ')');
+    } else {
+        let herkunft = msg('(von Hand)');
+        if (erg.Tv_art === 'eigenform') herkunft = msg(str`(Eigenform ${erg.eigenform}, größte effektive Masse in z)`);
+        t.push('T<sub>v</sub> = ' + myFormat(erg.Tv, 3, 3) + ' s ' + herkunft + ', S<sub>dv</sub>(T<sub>v</sub>) = ' + sd + ' m/s² (' + qv + ')');
+    }
+    t.push('F<sub>i</sub> = S<sub>dv</sub> · m<sub>i</sub>, Σ F<sub>i</sub> = ' + sd + ' · ' + myFormat(erg.m, 3, 3) + ' = ' + myFormat(erg.F, 2, 3) + ' kN; '
+        + msg('alle Massen mit derselben Beschleunigung, Kräfte positiv nach unten. Die Norm beschreibt das Ersatzkraftverfahren nur für waagerechte Kräfte.'));
+    t.push(msg('Kombinationen nach EN 1998-1, Gl. 4.20 und 4.22: E_x mit 1,0 und E_z mit 0,3 sowie E_x mit 0,3 und E_z mit 1,0, jeweils mit allen Vorzeichen.').replace(/E_([xz])/g, 'E<sub>$1</sub>'));
+    return t;
+}
+
+/** Tabelle der Vertikalkomponente */
+export function vertikal_tabelle(erg: TErsatzVertikal): { kopf: [string, string][], zeilen: string[][] } {
+    const kopf: [string, string][] = [
+        [msg('Knoten'), msg('Knotennummer der Berechnung')],
+        ['x [m]', ''], ['z [m]', ''],
+        ['m<sub>i</sub> [t]', msg('Masse des Knotens in z')],
+        ['F<sub>i</sub> [kN]', msg('Ersatzkraft in z')],
+        [msg('im Lastfall E als'), ''],
+    ];
+    const zeilen: string[][] = [];
+    for (const z of erg.zeilen) {
+        zeilen.push([String(z.knoten + 1), myFormat(z.x, 2, 3), myFormat(z.z, 2, 3), myFormat(z.m, 3, 4), myFormat(z.F, 3, 3), ort_text(z.knoten)]);
+    }
+    zeilen.push(['Σ', '', '', myFormat(erg.m, 3, 4), myFormat(erg.F, 3, 3), '']);
+    return { kopf, zeilen };
+}
+
 /** Abschnitt im Tab Ergebnisse */
 export function ausgabe_ersatzkraft(newDiv: HTMLDivElement, erg: TErsatzErgebnis, meldung: string) {
     const p = (html: string) => { const t = document.createElement('p'); t.innerHTML = html; newDiv.appendChild(t); };
     p('<b>' + msg('Antwortspektrum: Ersatzkraftverfahren in x') + '</b>');
     for (const t of ersatzkraft_texte(erg)) p(t);
-    if (erg.fehler) return;
-    const tb = ersatzkraft_tabelle(erg);
+    if (!erg.fehler) {
+        tabelle_ausgeben(newDiv, ersatzkraft_tabelle(erg), 'id_table_ersatzkraft');
+        for (const h of erg.hinweise) p(mit_sub(h));
+    }
+    if (erg.z) {
+        p('<b>' + msg('Antwortspektrum: Ersatzkräfte in z (Vertikalkomponente)') + '</b>');
+        for (const t of vertikal_texte(erg.z)) p(t);
+        if (!erg.z.fehler) {
+            tabelle_ausgeben(newDiv, vertikal_tabelle(erg.z), 'id_table_ersatzkraft_z');
+            for (const h of erg.z.hinweise) p(mit_sub(h));
+        }
+    }
+    if (meldung) p(meldung);
+}
+
+function tabelle_ausgeben(newDiv: HTMLDivElement, tb: { kopf: [string, string][], zeilen: string[][] }, id: string) {
     const table = document.createElement('table');
-    table.setAttribute('id', 'id_table_ersatzkraft');
+    table.setAttribute('id', id);
     table.setAttribute('class', 'output_table');
     table.style.border = 'none';
     const row = table.createTHead().insertRow();
@@ -237,6 +301,4 @@ export function ausgabe_ersatzkraft(newDiv: HTMLDivElement, erg: TErsatzErgebnis
         });
     }
     newDiv.appendChild(table);
-    for (const h of erg.hinweise) p(mit_sub(h));
-    if (meldung) p(meldung);
 }

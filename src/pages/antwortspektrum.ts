@@ -20,6 +20,11 @@ export class TAntwortspektrum {
     ersatz_verfahren: 'en' | 'na_d1' | 'na_d3' = 'en';   // EN 4.3.3.2 oder DIN EN 1998-1/NA Anhang NA.D, Gl. NA.D.1 bzw. NA.D.3
     ersatz_torsion = false;               // NA.D.4(1): Ersatzkräfte um 15 % erhöhen (nur bei NA.D)
     ersatz_lf = 0;                        // Nummer des angelegten Lastfalls E, 0 = noch keiner
+    // Vertikalkomponente beim Ersatzkraftverfahren (V3.18.0): F_i = S_dv · m_i, eigener Lastfall; q_v = modal_qv
+    ersatz_vertikal = false;
+    ersatz_Tv_art: 'eigenform' | 'max' | 'hand' = 'eigenform';   // S_dv bei T_v der Eigenform, Größtwert des Spektrums oder T_v von Hand
+    ersatz_Tv = '';                       // T_v von Hand in s
+    ersatz_lf_z = 0;                      // Nummer des angelegten Lastfalls E in z, 0 = noch keiner
     // multimodales Antwortspektrumverfahren, Richtung x
     modal_aktiv = false;
     modal_ueberlagerung: 'CQC' | 'SRSS' = 'CQC';
@@ -27,7 +32,7 @@ export class TAntwortspektrum {
     modal_grund_art: 'keiner' | 'lastfall' | 'kombination' | 'bauablauf' = 'keiner';   // Grundzustand, um den ±E gilt
     modal_grund_nr = 1;
     modal_vertikal = false;               // Vertikalkomponente (z) dazu (EN 3.2.2.3, 3.2.2.5(5), 4.3.3.5.2)
-    modal_qv = '1.0';                     // Verhaltensbeiwert vertikal (EN 3.2.2.5(6): im Normalfall ≤ 1,5)
+    modal_qv = '1.0';                     // Verhaltensbeiwert vertikal, beide Verfahren (EN 3.2.2.5(6): im Normalfall ≤ 1,5)
     modal_kombination: '30' | 'SRSS' = '30';   // Richtungen: E_x ⊕ 0,3 E_z bzw. 0,3 E_x ⊕ E_z (4.20/4.22) oder SRSS (4.3.3.5.1(2))
     // Verschiebungen d_s = q_d · d_e (EN 4.3.4) und Stockwerksverschiebung (EN 4.4.3.2), beide Verfahren (stockwerk.ts)
     vs_qd = '';                           // q_d, leer = q des Spektrums
@@ -71,7 +76,8 @@ export function antwortspektrum_fuer_datei(): any | undefined {
     return {
         id: a.id, p: s ? spektrum_werte(s) : { ...(p ?? {}) }, quelle_text: a.quelle_text, quelle_datum: a.quelle_datum,
         ersatzkraft: { aktiv: a.ersatz_aktiv, verteilung: a.ersatz_verteilung, lambda: a.ersatz_lambda, T1_art: a.ersatz_T1_art, T1: a.ersatz_T1,
-            verfahren: a.ersatz_verfahren, torsion: a.ersatz_torsion, lf: a.ersatz_lf },
+            verfahren: a.ersatz_verfahren, torsion: a.ersatz_torsion, lf: a.ersatz_lf,
+            vertikal: a.ersatz_vertikal, Tv_art: a.ersatz_Tv_art, Tv: a.ersatz_Tv, lf_z: a.ersatz_lf_z },
         multimodal: { aktiv: a.modal_aktiv, ueberlagerung: a.modal_ueberlagerung, xi: a.modal_xi, grund_art: a.modal_grund_art, grund_nr: a.modal_grund_nr,
             vertikal: a.modal_vertikal, qv: a.modal_qv, kombination: a.modal_kombination },
         verschiebung: { qd: a.vs_qd, nu: a.vs_nu, grenze: a.vs_grenze, ebenen: a.vs_ebenen, theta_faktor: a.vs_theta_faktor, qd_b: a.vs_qd_b, elastisch: a.vs_elastisch },
@@ -102,6 +108,10 @@ export function antwortspektrum_aus_datei(d: any) {
             a.ersatz_verfahren = e.verfahren === 'na_d1' || e.verfahren === 'na_d3' ? e.verfahren : 'en';
             a.ersatz_torsion = e.torsion === true;
             a.ersatz_lf = Number.isInteger(e.lf) && e.lf > 0 ? e.lf : 0;
+            a.ersatz_vertikal = e.vertikal === true;
+            a.ersatz_Tv_art = e.Tv_art === 'max' || e.Tv_art === 'hand' ? e.Tv_art : 'eigenform';
+            a.ersatz_Tv = String(e.Tv ?? '');
+            a.ersatz_lf_z = Number.isInteger(e.lf_z) && e.lf_z > 0 ? e.lf_z : 0;
         }
         const m = d.multimodal;
         if (m && typeof m === 'object') {

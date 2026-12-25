@@ -7999,10 +7999,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>α und β aus dem Diagramm bestimmen</source>
   <target>Déterminer α et β à l'aide du diagramme</target>
 </trans-unit>
-<trans-unit id="s4ef8f33c84ff5237">
-  <source>gleiche Dämpfung bei beiden Frequenzen</source>
-  <target>même amortissement aux deux fréquences</target>
-</trans-unit>
 <trans-unit id="s129b8c99c1aa49ef">
   <source>Aus f und ξ folgen α und β. Du kannst auch α und β ändern, dann folgt ξ.</source>
   <target>α et β résultent de f et ξ. Tu peux aussi modifier α et β, ξ en résulte alors.</target>
@@ -8030,6 +8026,70 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s042ffbfd40b42c47">
   <source>Frequenz f [Hz]</source>
   <target>Fréquence f [Hz]</target>
+</trans-unit>
+<trans-unit id="se451c5ec841cdc4f">
+  <source>Vertikalkomponente (z) dazu, als eigener Lastfall E</source>
+  <target>Ajouter la composante verticale (z) comme cas de charge E séparé</target>
+</trans-unit>
+<trans-unit id="s95480305962bcbbe">
+  <source>Eigenform mit der größten effektiven Masse in z</source>
+  <target>Mode propre avec la plus grande masse effective en z</target>
+</trans-unit>
+<trans-unit id="s018bffe8bef775ec">
+  <source>Größtwert des vertikalen Spektrums</source>
+  <target>Maximum du spectre vertical</target>
+</trans-unit>
+<trans-unit id="sdd65511cc5ec1726">
+  <source>T_v von Hand</source>
+  <target>T_v à la main</target>
+</trans-unit>
+<trans-unit id="sf3d84885efb64421">
+  <source>F_i = S_dv · m_i: alle Massen mit derselben Beschleunigung. Teile die Träger in mindestens 4 Elemente, sonst fehlt die Biegung im Feld. Haben mehrere Träger verschiedene Perioden, liegt der Größtwert auf der sicheren Seite. Kombiniere selbst: E_x mit 1,0 und E_z mit 0,3 sowie E_x mit 0,3 und E_z mit 1,0, jeweils mit allen Vorzeichen.</source>
+  <target>F_i = S_dv · m_i : toutes les masses avec la même accélération. Divise les poutres en au moins 4 éléments, sinon la flexion en travée manque. Si plusieurs poutres ont des périodes différentes, le maximum est du côté de la sécurité. Combine toi-même : E_x avec 1,0 et E_z avec 0,3, puis E_x avec 0,3 et E_z avec 1,0, chaque fois avec tous les signes.</target>
+</trans-unit>
+<trans-unit id="s109f569457782cec">
+  <source>Ersatzkraft z</source>
+  <target>force verticale z</target>
+</trans-unit>
+<trans-unit id="s0ff27db4e081c66c">
+  <source>Größtwert des vertikalen Bemessungsspektrums</source>
+  <target>maximum du spectre de calcul vertical</target>
+</trans-unit>
+<trans-unit id="s0b31b15c76f38b76">
+  <source>(Eigenform <x id="0" equiv-text="${erg.eigenform}"/>, größte effektive Masse in z)</source>
+  <target>(mode propre <x id="0" equiv-text="${erg.eigenform}"/>, plus grande masse effective en z)</target>
+</trans-unit>
+<trans-unit id="s2f62843b13e9211d">
+  <source>alle Massen mit derselben Beschleunigung, Kräfte positiv nach unten. Die Norm beschreibt das Ersatzkraftverfahren nur für waagerechte Kräfte.</source>
+  <target>toutes les masses avec la même accélération, forces positives vers le bas. La norme ne décrit la méthode des forces latérales que pour les forces horizontales.</target>
+</trans-unit>
+<trans-unit id="se8fa68fd704057e0">
+  <source>Kombinationen nach EN 1998-1, Gl. 4.20 und 4.22: E_x mit 1,0 und E_z mit 0,3 sowie E_x mit 0,3 und E_z mit 1,0, jeweils mit allen Vorzeichen.</source>
+  <target>Combinaisons selon EN 1998-1, éq. 4.20 et 4.22 : E_x avec 1,0 et E_z avec 0,3, puis E_x avec 0,3 et E_z avec 1,0, chaque fois avec tous les signes.</target>
+</trans-unit>
+<trans-unit id="s04ce8cedec734d3f">
+  <source>Masse des Knotens in z</source>
+  <target>Masse du nœud en z</target>
+</trans-unit>
+<trans-unit id="s914692a302dcb60b">
+  <source>Ersatzkraft in z</source>
+  <target>force verticale en z</target>
+</trans-unit>
+<trans-unit id="s16811917130db35a">
+  <source>Antwortspektrum: Ersatzkräfte in z (Vertikalkomponente)</source>
+  <target>Spectre de réponse : forces équivalentes en z (composante verticale)</target>
+</trans-unit>
+<trans-unit id="s47780f2ed7297cb5">
+  <source>Vertikalkomponente: T_v von Hand muss eine Zahl größer null sein</source>
+  <target>Composante verticale : T_v à la main doit être un nombre supérieur à zéro</target>
+</trans-unit>
+<trans-unit id="sad07d8dd8f81e5c6">
+  <source>Hinweis: in Eigenform <x id="0" equiv-text="${erg.eigenform}"/> schwingen nur <x id="1" equiv-text="${myFormat(groesste / e.Mall * 100.0, 0, 0)}"/> % der Masse in z. Rechne mit mehr Eigenwerten oder nimm den Größtwert des Spektrums.</source>
+  <target>Remarque : dans le mode propre <x id="0" equiv-text="${erg.eigenform}"/>, seuls <x id="1" equiv-text="${myFormat(groesste / e.Mall * 100.0, 0, 0)}"/> % de la masse vibrent en z. Calcule avec plus de valeurs propres ou prends le maximum du spectre.</target>
+</trans-unit>
+<trans-unit id="scfa2077b11b0219e">
+  <source>Hinweis: Stäbe ohne Zwischenknoten: <x id="0" equiv-text="${e.ungeteilt.join(', ')}"/>. Ihre Masse sitzt ganz an den Enden, die Biegung im Feld fehlt. Teile sie in mindestens 4 Elemente.</source>
+  <target>Remarque : barres sans nœuds intermédiaires : <x id="0" equiv-text="${e.ungeteilt.join(', ')}"/>. Leur masse se trouve entièrement aux extrémités, la flexion en travée manque. Divise-les en au moins 4 éléments.</target>
 </trans-unit>
 </body>
 </file>

@@ -30,7 +30,6 @@ export class drRayleigh extends LitElement {
    @state() private xi2 = '5';
    @state() private alpha = '';          // maßgebend für Diagramm und Übernahme
    @state() private beta = '';
-   @state() private gleich = true;       // gleiche Dämpfung bei f1 und f2
    @state() private fmin = '0';
    @state() private fmax = '20';
 
@@ -54,11 +53,6 @@ export class drRayleigh extends LitElement {
 
          input[type='text'] {
             width: 6.5rem;
-         }
-
-         input[type='checkbox'] {
-            width: auto;
-            margin: 0;
          }
 
          button {
@@ -115,7 +109,6 @@ export class drRayleigh extends LitElement {
       this.f2 = this._text(f2);
       this.xi1 = this._text(xi1);
       this.xi2 = this._text(xi2);
-      this.gleich = this.xi1 === this.xi2;
       if (mit_beiwerten) {
          this.alpha = String(w.alpha);
          this.beta = String(w.beta);
@@ -156,7 +149,6 @@ export class drRayleigh extends LitElement {
 
    /** nach Änderung von f oder ξ: α und β neu bestimmen */
    private _beiwerte_neu() {
-      if (this.gleich) this.xi2 = this.xi1;
       const r = rayleigh_aus_frequenzen(zahl(this.f1), zahl(this.f2), zahl(this.xi1), zahl(this.xi2));
       this.alpha = '';
       this.beta = '';
@@ -172,7 +164,6 @@ export class drRayleigh extends LitElement {
       const beta = zahl(this.beta);
       this.xi1 = this._text(rayleigh_xi(alpha, beta, zahl(this.f1)));
       this.xi2 = this._text(rayleigh_xi(alpha, beta, zahl(this.f2)));
-      this.gleich = this.xi1 === this.xi2;
    }
 
    private _werte(): TRayleighWerte {
@@ -218,14 +209,11 @@ export class drRayleigh extends LitElement {
       return html`
          <details>
             <summary>${msg('α und β aus dem Diagramm bestimmen')}</summary>
-            <p><label><input type="checkbox" id="id_r_gleich" .checked=${this.gleich}
-               @change=${(e: Event) => { this.gleich = (e.target as HTMLInputElement).checked; this._beiwerte_neu(); }} />
-               ${msg('gleiche Dämpfung bei beiden Frequenzen')}</label></p>
             <table>
                <tr><td>f<sub>1</sub> [Hz]</td><td>${this._eingabe('id_r_f1', this.f1, (t) => { this.f1 = t; this._beiwerte_neu(); })}</td>
-                  <td>${this.gleich ? html`ξ [%]` : html`ξ<sub>1</sub> [%]`}</td><td>${this._eingabe('id_r_xi1', this.xi1, (t) => { this.xi1 = t; this._beiwerte_neu(); })}</td></tr>
+                  <td>ξ<sub>1</sub> [%]</td><td>${this._eingabe('id_r_xi1', this.xi1, (t) => { this.xi1 = t; this._beiwerte_neu(); })}</td></tr>
                <tr><td>f<sub>2</sub> [Hz]</td><td>${this._eingabe('id_r_f2', this.f2, (t) => { this.f2 = t; this._beiwerte_neu(); })}</td>
-                  <td ?hidden=${this.gleich}>ξ<sub>2</sub> [%]</td><td ?hidden=${this.gleich}>${this._eingabe('id_r_xi2', this.xi2, (t) => { this.xi2 = t; this._beiwerte_neu(); })}</td></tr>
+                  <td>ξ<sub>2</sub> [%]</td><td>${this._eingabe('id_r_xi2', this.xi2, (t) => { this.xi2 = t; this._beiwerte_neu(); })}</td></tr>
                <tr><td>α [1/s]</td><td>${this._eingabe('id_r_alpha', this.alpha, (t) => { this.alpha = t; this._daempfungsgrade_neu(); })}</td>
                   <td>β [s]</td><td>${this._eingabe('id_r_beta', this.beta, (t) => { this.beta = t; this._daempfungsgrade_neu(); })}</td></tr>
             </table>

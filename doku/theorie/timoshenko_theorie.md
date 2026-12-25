@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 25.12.2026"
+date: "Stand 26.12.2026"
 lang: de
 ---
 
@@ -5403,6 +5403,40 @@ EN 1990, 6.4.3.4 (Gl. 6.12b), legst du selbst an (Kapitel 19); für die Gegenric
 mit dem Faktor $-1$. Gerechnet wird sie in derselben Rechnung, bei Theorie II. Ordnung mit der Normalkraft aus der
 ganzen Kombination.
 
+### Vertikalkomponente
+
+Auf Wunsch legt d2beam zusätzlich Ersatzkräfte in $z$ an (im Dialog „Vertikalkomponente (z) dazu, als eigener
+Lastfall E“). Wann die Vertikale nötig ist und welche Spektren gelten, steht im Abschnitt „Vertikalkomponente und
+Kombination der Richtungen“. Die Norm beschreibt das Ersatzkraftverfahren nur für waagerechte Kräfte; die Verteilung in
+$z$ ist deshalb eine Festlegung von d2beam. Alle Massen bekommen dieselbe Beschleunigung:
+
+$$
+F_{z,i} = S_{d,v}\cdot m_i .
+$$
+
+$m_i$ ist die Masse des freien Knotens $i$ in $z$. Für $S_{d,v}$ hast du drei Möglichkeiten: den Wert bei der Periode $T_v$ der
+Eigenform mit der größten effektiven Masse in $z$, den Wert bei einem $T_v$ von Hand oder den Größtwert des vertikalen
+Bemessungsspektrums. Der Verhaltensbeiwert ist $q_v$ (Vorgabe 1,0). Haben mehrere Träger verschiedene Perioden, liegst
+du mit dem Größtwert auf der sicheren Seite.
+
+Eine Verteilung nach einer Eigenform wie in $x$ wäre hier ungünstig: Bei mehreren Trägern schwingt in einer Eigenform oft nur
+einer, die anderen bekämen fast keine Last. Beim Einfeldträger mit der Masse $m$ und der Länge $L$ ergibt die gleichmäßige
+Beschleunigung das Moment $S_{d,v}\,m\,L/8 = 0{,}125\cdot S_{d,v}\,m\,L$, die erste Eigenform allein
+$4/\pi^3\cdot S_{d,v}\,m\,L = 0{,}129\cdot S_{d,v}\,m\,L$, also 3 % mehr.
+
+**Elementteilung.** Teile die Träger in mindestens 4 Elemente. Bei einem ungeteilten Stab sitzt die ganze Masse an den
+Enden und die Biegung im Feld fehlt; d2beam gibt dann einen Hinweis aus. Die Masse, die an den Lagern unmittelbar mit dem
+Boden geht, fehlt in der Auflagerkraft.
+
+**Kombination.** Die Kräfte stehen im Lastfall „E Ersatzkraft z“, positiv nach unten. Du kombinierst sie selbst nach
+EN 1998-1, Gl. (4.20) und (4.22): $E_x$ mit 1,0 und $E_z$ mit 0,3, dann $E_x$ mit 0,3 und $E_z$ mit 1,0, jeweils mit allen
+Vorzeichen. Der Faktor $1/(1-\theta)$ wirkt nur auf $E_x$.
+
+**Beispiel (App-Test `t93a`).** Einfeldträger $L = 8$ m, $EI = 48\,000$ kNm², Eigengewicht 3 kN/m, also 0,3 t/m, vier
+Elemente, NA:2011, Zone 3, $q_v = 1{,}0$: $T_v = 2L^2/\pi\cdot\sqrt{0{,}3/48\,000} = 0{,}102$ s liegt im Plateau,
+$S_{d,v} = 0{,}4\cdot 2{,}5 = 1{,}0$ m/s². An den drei Zwischenknoten wirken je $0{,}6\cdot 1{,}0 = 0{,}6$ kN, das Moment in
+Feldmitte ist $0{,}3\cdot 8^2/8 = 2{,}4$ kNm. Das multimodale Verfahren liefert 2,48 kNm.
+
 ### Beispiel
 
 Eine Kragstütze von 6 m Höhe ($EI_y = 48\,000$ kNm², masselos, Elementteilung 2 × 3 m) trägt 20 t bei 3 m und 10 t am
@@ -5798,9 +5832,12 @@ die Normalkraft der Stütze $0{,}3\cdot 8{,}915 + 22{,}414 = 25{,}088$ kN. Nachg
 
 ## Grenzen
 
-- Die Vertikalkomponente gibt es nur beim multimodalen Verfahren, nicht beim Ersatzkraftverfahren und nicht für die
-  Verschiebungen und Stockwerke. Sie wirkt im ganzen Modell, ein Teilmodell nach EN 1998-1, 4.3.3.5.2(2) musst du
-  selbst bilden.
+- Die Vertikalkomponente gibt es nicht für die Verschiebungen und Stockwerke. Beim multimodalen Verfahren kombiniert
+  d2beam die Richtungen selbst, beim Ersatzkraftverfahren machst du das mit den beiden Lastfällen E.
+- Die Vertikalkomponente wirkt im ganzen Modell. Nach EN 1998-1, 4.3.3.5.2(2) genügt auch ein **Teilmodell**: nur die
+  Bauteile, auf die die Vertikale wirkt (z. B. ein Abfangträger mit den Stützen darüber und darunter), und die Steifigkeit der
+  Nachbarbauteile, etwa als Federn. Dafür gibst du den Ausschnitt als eigenes System mit seinen Massen ein. Die
+  Schnittgrößen brauchst du nach 4.3.3.5.2(3) nur für diese Bauteile und die unmittelbar stützenden.
 - Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen Modell gibt es nur den pauschalen Zuschlag nach
   NA.D.4(1).
 - $E$ des multimodalen Verfahrens ist immer linear nach Theorie I. Ordnung, auch wenn der Grundzustand nach

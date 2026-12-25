@@ -7999,10 +7999,6 @@ The file is saved in the default download folder</target>
   <source>α und β aus dem Diagramm bestimmen</source>
   <target>Determine α and β from the diagram</target>
 </trans-unit>
-<trans-unit id="s4ef8f33c84ff5237">
-  <source>gleiche Dämpfung bei beiden Frequenzen</source>
-  <target>same damping at both frequencies</target>
-</trans-unit>
 <trans-unit id="s129b8c99c1aa49ef">
   <source>Aus f und ξ folgen α und β. Du kannst auch α und β ändern, dann folgt ξ.</source>
   <target>α and β follow from f and ξ. You can also change α and β, then ξ follows.</target>
@@ -8030,6 +8026,70 @@ The file is saved in the default download folder</target>
 <trans-unit id="s042ffbfd40b42c47">
   <source>Frequenz f [Hz]</source>
   <target>Frequency f [Hz]</target>
+</trans-unit>
+<trans-unit id="se451c5ec841cdc4f">
+  <source>Vertikalkomponente (z) dazu, als eigener Lastfall E</source>
+  <target>Add vertical component (z) as a separate load case E</target>
+</trans-unit>
+<trans-unit id="s95480305962bcbbe">
+  <source>Eigenform mit der größten effektiven Masse in z</source>
+  <target>Mode shape with the largest effective mass in z</target>
+</trans-unit>
+<trans-unit id="s018bffe8bef775ec">
+  <source>Größtwert des vertikalen Spektrums</source>
+  <target>Maximum of the vertical spectrum</target>
+</trans-unit>
+<trans-unit id="sdd65511cc5ec1726">
+  <source>T_v von Hand</source>
+  <target>T_v by hand</target>
+</trans-unit>
+<trans-unit id="sf3d84885efb64421">
+  <source>F_i = S_dv · m_i: alle Massen mit derselben Beschleunigung. Teile die Träger in mindestens 4 Elemente, sonst fehlt die Biegung im Feld. Haben mehrere Träger verschiedene Perioden, liegt der Größtwert auf der sicheren Seite. Kombiniere selbst: E_x mit 1,0 und E_z mit 0,3 sowie E_x mit 0,3 und E_z mit 1,0, jeweils mit allen Vorzeichen.</source>
+  <target>F_i = S_dv · m_i: all masses with the same acceleration. Divide the beams into at least 4 elements, otherwise the bending in the span is missing. If several beams have different periods, the maximum is on the safe side. Combine yourself: E_x with 1.0 and E_z with 0.3, and E_x with 0.3 and E_z with 1.0, each with all signs.</target>
+</trans-unit>
+<trans-unit id="s109f569457782cec">
+  <source>Ersatzkraft z</source>
+  <target>vertical force z</target>
+</trans-unit>
+<trans-unit id="s0ff27db4e081c66c">
+  <source>Größtwert des vertikalen Bemessungsspektrums</source>
+  <target>maximum of the vertical design spectrum</target>
+</trans-unit>
+<trans-unit id="s0b31b15c76f38b76">
+  <source>(Eigenform <x id="0" equiv-text="${erg.eigenform}"/>, größte effektive Masse in z)</source>
+  <target>(mode shape <x id="0" equiv-text="${erg.eigenform}"/>, largest effective mass in z)</target>
+</trans-unit>
+<trans-unit id="s2f62843b13e9211d">
+  <source>alle Massen mit derselben Beschleunigung, Kräfte positiv nach unten. Die Norm beschreibt das Ersatzkraftverfahren nur für waagerechte Kräfte.</source>
+  <target>all masses with the same acceleration, forces positive downwards. The code describes the lateral force method only for horizontal forces.</target>
+</trans-unit>
+<trans-unit id="se8fa68fd704057e0">
+  <source>Kombinationen nach EN 1998-1, Gl. 4.20 und 4.22: E_x mit 1,0 und E_z mit 0,3 sowie E_x mit 0,3 und E_z mit 1,0, jeweils mit allen Vorzeichen.</source>
+  <target>Combinations according to EN 1998-1, Eq. 4.20 and 4.22: E_x with 1.0 and E_z with 0.3, and E_x with 0.3 and E_z with 1.0, each with all signs.</target>
+</trans-unit>
+<trans-unit id="s04ce8cedec734d3f">
+  <source>Masse des Knotens in z</source>
+  <target>Mass of the node in z</target>
+</trans-unit>
+<trans-unit id="s914692a302dcb60b">
+  <source>Ersatzkraft in z</source>
+  <target>vertical force in z</target>
+</trans-unit>
+<trans-unit id="s16811917130db35a">
+  <source>Antwortspektrum: Ersatzkräfte in z (Vertikalkomponente)</source>
+  <target>Response spectrum: equivalent forces in z (vertical component)</target>
+</trans-unit>
+<trans-unit id="s47780f2ed7297cb5">
+  <source>Vertikalkomponente: T_v von Hand muss eine Zahl größer null sein</source>
+  <target>Vertical component: T_v by hand must be a number greater than zero</target>
+</trans-unit>
+<trans-unit id="sad07d8dd8f81e5c6">
+  <source>Hinweis: in Eigenform <x id="0" equiv-text="${erg.eigenform}"/> schwingen nur <x id="1" equiv-text="${myFormat(groesste / e.Mall * 100.0, 0, 0)}"/> % der Masse in z. Rechne mit mehr Eigenwerten oder nimm den Größtwert des Spektrums.</source>
+  <target>Note: only <x id="1" equiv-text="${myFormat(groesste / e.Mall * 100.0, 0, 0)}"/> % of the mass vibrates in z in mode shape <x id="0" equiv-text="${erg.eigenform}"/>. Calculate with more eigenvalues or use the maximum of the spectrum.</target>
+</trans-unit>
+<trans-unit id="scfa2077b11b0219e">
+  <source>Hinweis: Stäbe ohne Zwischenknoten: <x id="0" equiv-text="${e.ungeteilt.join(', ')}"/>. Ihre Masse sitzt ganz an den Enden, die Biegung im Feld fehlt. Teile sie in mindestens 4 Elemente.</source>
+  <target>Note: members without intermediate nodes: <x id="0" equiv-text="${e.ungeteilt.join(', ')}"/>. Their mass sits entirely at the ends, the bending in the span is missing. Divide them into at least 4 elements.</target>
 </trans-unit>
 </body>
 </file>

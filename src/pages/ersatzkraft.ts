@@ -15,6 +15,10 @@
 // s_i ist die x-Verschiebung des Knotens in der Eigenform von T_1 oder die Höhe über dem Fußpunkt (größtes z
 // der gelagerten Knoten, z zeigt nach unten).
 //
+// Vertikalkomponente (V3.18.0, auf Wunsch): die Norm beschreibt das Verfahren nur für waagerechte Kräfte. Hier bekommen
+// alle Massen dieselbe Beschleunigung, F_i = S_dv · m_i (S_dv aus dem vertikalen Spektrum mit q_v, m_i in z). Eine
+// Verteilung nach einer Eigenform würde bei mehreren Trägern nur den belasten, der in ihr schwingt.
+//
 // Die Rechnung kennt nur Zahlen (keine Oberfläche); den Lastfall E legt ersatzkraft_lastfall.ts an.
 
 import { msg, str } from '@lit/localize';
@@ -62,6 +66,98 @@ export interface TErsatzErgebnis {
     hinweise: string[];
     fehler: string;                      // '' = in Ordnung, sonst nicht gerechnet
     verschiebung?: TVsErgebnis | null;   // d_s und Stockwerksverschiebung (stockwerk.ts, rechnen.ts)
+    z?: TErsatzVertikal | null;          // Vertikalkomponente
+}
+
+interface TVertikalEingang {
+    omega: number[];
+    Lz: number[];                        // φᵀ M r_z je Eigenform
+    m: number[];                         // generalisierte Massen
+    bz: number[];                        // M r_z auf den Gleichungen
+    rz: number[];                        // Einflussvektor z auf den Gleichungen
+    Mall: number;                        // mit allen Eigenformen erreichbare Masse in z
+    knoten: { x: number; z: number; L: number[] }[];
+    ungeteilt: string[];                 // eher waagerechte Stäbe mit Masse, aber ohne Zwischenknoten (Nummern)
+}
+
+export interface TErsatzVertikal {
+    Tv_art: 'eigenform' | 'max' | 'hand';
+    Tv: number;                          // NaN bei 'max'
+    eigenform: number;                   // 1-basiert, 0 = keine
+    qv: number;
+    Sd: number;
+    m: number;                           // Σ m_i in z [t]
+    F: number;                           // Σ F_i
+    zeilen: { knoten: number; x: number; z: number; m: number; F: number }[];   // F positiv nach unten
+    hinweise: string[];
+    fehler: string;
+}
+
+/** Vertikalkomponente: gleiche Beschleunigung S_dv für alle Massen; null, wenn sie nicht gewählt ist */
+export function ersatzkraft_vertikal_rechnen(e: TVertikalEingang): TErsatzVertikal | null {
+    const a = antwortspektrum;
+    if (!a.ersatz_aktiv || !a.ersatz_vertikal) return null;
+    const erg: TErsatzVertikal = {
+        Tv_art: a.ersatz_Tv_art, Tv: NaN, eigenform: 0, qv: zahl_aus(a.modal_qv), Sd: NaN, m: 0, F: 0, zeilen: [], hinweise: [], fehler: '',
+    };
+    const s = spektrum_gewaehlt();
+    if (!s) { erg.fehler = msg('Spektrum dieser Norm gibt es in dieser Version nicht:') + ' ' + a.id; return erg; }
+    let p = spektrum_werte(s);
+    const f = s.pruefen(p);
+    if (f.length > 0) { erg.fehler = f[0]; return erg; }
+    if (!s.richtungen.includes('v')) { erg.fehler = msg('Vertikalkomponente: dieses Spektrum hat kein vertikales Spektrum'); return erg; }
+    if (!(erg.qv > 0.0)) { erg.fehler = msg('Vertikalkomponente: der Verhaltensbeiwert q_v muss größer als null sein'); return erg; }
+    p = { ...p, q: String(erg.qv) };
+
+    // Massen in z je Knoten
+    const mi: number[] = [];
+    for (const k of e.knoten) {
+        let w = 0.0;
+        for (let j = 0; j < 2; j++) {
+            if (k.L[j] >= 0) w += e.rz[k.L[j]] * e.bz[k.L[j]];
+        }
+        mi.push(w);
+        erg.m += w;
+    }
+    if (!(erg.m > 0.0)) { erg.fehler = msg('Vertikalkomponente: keine Masse, die sich in z bewegen kann'); return erg; }
+
+    // Spektralwert
+    if (erg.Tv_art === 'max') {
+        erg.Sd = 0.0;
+        for (let i = 0; i <= 800; i++) erg.Sd = Math.max(erg.Sd, s.sd(i * 0.005, p, 'v'));
+    } else if (erg.Tv_art === 'hand') {
+        erg.Tv = zahl_aus(a.ersatz_Tv);
+        if (!(erg.Tv > 0.0)) { erg.fehler = msg('Vertikalkomponente: T_v von Hand muss eine Zahl größer null sein'); return erg; }
+        erg.Sd = s.sd(erg.Tv, p, 'v');
+    } else {
+        let nv = -1;
+        let groesste = 1.0e-9 * erg.m;
+        for (let n = 0; n < e.omega.length; n++) {
+            if (!(Number.isFinite(e.omega[n]) && e.omega[n] > 0.0 && e.m[n] > 0.0)) continue;
+            const m_eff = e.Lz[n] * e.Lz[n] / e.m[n];
+            if (m_eff > groesste * (1.0 + 1.0e-9)) { groesste = m_eff; nv = n; }
+        }
+        if (nv < 0) { erg.fehler = msg('Vertikalkomponente: keine Eigenform mit Bewegung in z'); return erg; }
+        erg.eigenform = nv + 1;
+        erg.Tv = 2.0 * Math.PI / e.omega[nv];
+        erg.Sd = s.sd(erg.Tv, p, 'v');
+        if (groesste < 0.5 * e.Mall) {
+            erg.hinweise.push(msg(str`Hinweis: in Eigenform ${erg.eigenform} schwingen nur ${myFormat(groesste / e.Mall * 100.0, 0, 0)} % der Masse in z. Rechne mit mehr Eigenwerten oder nimm den Größtwert des Spektrums.`));
+        }
+    }
+
+    for (let i = 0; i < e.knoten.length; i++) {
+        if (!(mi[i] > 1.0e-12 * erg.m)) continue;
+        const F = erg.Sd * mi[i];
+        erg.F += F;
+        erg.zeilen.push({ knoten: i, x: e.knoten[i].x, z: e.knoten[i].z, m: mi[i], F: F });
+    }
+
+    if (e.ungeteilt.length > 0) {
+        erg.hinweise.push(msg(str`Hinweis: Stäbe ohne Zwischenknoten: ${e.ungeteilt.join(', ')}. Ihre Masse sitzt ganz an den Enden, die Biegung im Feld fehlt. Teile sie in mindestens 4 Elemente.`));
+    }
+    if (erg.qv > 1.5 + 1e-9) erg.hinweise.push(msg('Hinweis: q_v > 1,5 in vertikaler Richtung ist durch geeignete Nachweise zu belegen (EN 1998-1, 3.2.2.5(6), (7)).'));
+    return erg;
 }
 
 /** Ersatzkräfte; null, wenn das Verfahren nicht gewählt ist */

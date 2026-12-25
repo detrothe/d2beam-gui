@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 25. Dezember 2026, V3.17.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 26. Dezember 2026, V3.18.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,9 +8,13 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (25.12.2026):** V3.17.0 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
+- **Stand beim Sichern (26.12.2026):** V3.18.0 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
   läuft keine angefangene Arbeit; offen sind nur das Hochladen und die Vorschläge unten.
-- **Zuletzt fertig (25.12.2026):** V3.17.0: Ausdruck und PDF zum Zeitverlauf nur noch mit Extremwerten und den 10 größten
+- **Zuletzt fertig (26.12.2026):** V3.18.0: Vertikalkomponente beim Ersatzkraftverfahren (Variante A, Nutzer 26.12.2026):
+  F_i = S_dv · m_i, alle Massen mit derselben Beschleunigung, S_dv bei T_v (Eigenform oder von Hand) oder als Größtwert, eigener
+  Lastfall „E Ersatzkraft z“ (`ersatzkraft_vertikal_rechnen` in `ersatzkraft.ts`), Kombination von Hand, t93, Handbuch Kap. 21.
+  Rayleigh-Hilfe: ξ₁ und ξ₂ immer getrennt eingebbar.
+  V3.17.0: Ausdruck und PDF zum Zeitverlauf nur noch mit Extremwerten und den 10 größten
   lokalen Extrema, ausführliche Tabellen per Häkchen im Dialog (`tabellen_voll`), Export als CSV und JSON (`zv_export.ts`), t91.
   Hilfe zur Rayleigh-Dämpfung im Dialog Zeitverlauf nach dem Tabellenblatt „Rayleigh-Dämpfung“: Diagramm ξ über f mit den
   Eigenfrequenzen der letzten Rechnung, α und β übernehmen (`dr-rayleigh.ts`, `rayleigh_diagramm.ts`), t92, Handbuch 22.5.
@@ -48,31 +52,30 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.17.0, 25.12.2026): 2971/2971 Prüfungen bestanden, 519 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.18.0, 26.12.2026): 2992/2992 Prüfungen bestanden, 523 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 154 Seiten, Stand 25.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 155 Seiten, Stand 26.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.17.0 (federgelenke) auf
+- **Hochladen ausstehend (Stand 26.12.2026, nicht bestätigt):** ganzes `dist/` von V3.18.0 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
   Zeitverlauf mit letztem Commit gegen Arbeitsstand vergleichen (`vergleich/vergleich.sh`).
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.17.0 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.18.0 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
      Abschnitt 6.
   4. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
-  5. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
-  6. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
-  7. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
+  5. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
+  6. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
      Abschnitt 8.
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
@@ -308,8 +311,8 @@ Offen und erledigt (chronologisch):
   Verfahrens, abschaltbar, Tests t56d/e. V3.7.17: d_s ≤ Wert aus dem elastischen Spektrum (je Eigenform S_e/S_d,
   abschaltbar) und q_d = 1 + (q − 1) T_C/T_1 nach Anhang B (einschaltbar, dann Grenze 3-fach, B.11), Tests t56f–h.
 - V3.7.18: Vertikalkomponente im multimodalen Verfahren (S_d nach EN 3.2.2.5(5) mit q_v, Parameter je Norm) und
-  Kombination der Richtungen (Gl. 4.20–4.22 oder SRSS), Tests t57a–c. Offen: Vertikale beim Ersatzkraftverfahren,
-  Teilmodell nach 4.3.3.5.2(2).
+  Kombination der Richtungen (Gl. 4.20–4.22 oder SRSS), Tests t57a–c. V3.18.0: auch beim
+  Ersatzkraftverfahren (t93); Teilmodell nach 4.3.3.5.2(2) gibt man als eigenes System ein, keine eigene Funktion.
 - Pushover nach N2 (EN Anhang B, NCI im NA).
 - Exzentrizitäten NA.D.4(2)/(3) sind räumlich, für 2D eher nicht.
 - Optional: Hinweis nach NA:2023-11, NDP 3.2.1(5)P, Anmerkungen 3/4 (S_aP,R < 0,6 bzw. < 0,84 m/s²: immer sehr

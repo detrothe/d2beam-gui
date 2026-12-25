@@ -152,7 +152,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 25.12.2026</p>
+<p class="date">Stand 26.12.2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -11516,7 +11516,85 @@ dem Faktor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>.
 Gerechnet wird sie in derselben Rechnung, bei Theorie II. Ordnung mit
 der Normalkraft aus der ganzen Kombination.</p>
-<h3 data-number="21.4.3" id="beispiel-1"><span class="header-section-number">21.4.3</span> Beispiel</h3>
+<h3 data-number="21.4.3" id="vertikalkomponente"><span class="header-section-number">21.4.3</span> Vertikalkomponente</h3>
+<p>Auf Wunsch legt d2beam zusätzlich Ersatzkräfte in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+an (im Dialog „Vertikalkomponente (z) dazu, als eigener Lastfall E“).
+Wann die Vertikale nötig ist und welche Spektren gelten, steht im
+Abschnitt „Vertikalkomponente und Kombination der Richtungen“. Die Norm
+beschreibt das Ersatzkraftverfahren nur für waagerechte Kräfte; die
+Verteilung in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+ist deshalb eine Festlegung von d2beam. Alle Massen bekommen dieselbe
+Beschleunigung:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mi>z</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>v</mi></mrow></msub><mo>⋅</mo><msub><mi>m</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_{z,i} = S_{d,v}\cdot m_i .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>
+ist die Masse des freien Knotens
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.
+Für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>v</mi></mrow></msub><annotation encoding="application/x-tex">S_{d,v}</annotation></semantics></math>
+hast du drei Möglichkeiten: den Wert bei der Periode
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>v</mi></msub><annotation encoding="application/x-tex">T_v</annotation></semantics></math>
+der Eigenform mit der größten effektiven Masse in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+den Wert bei einem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>v</mi></msub><annotation encoding="application/x-tex">T_v</annotation></semantics></math>
+von Hand oder den Größtwert des vertikalen Bemessungsspektrums. Der
+Verhaltensbeiwert ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>v</mi></msub><annotation encoding="application/x-tex">q_v</annotation></semantics></math>
+(Vorgabe 1,0). Haben mehrere Träger verschiedene Perioden, liegst du mit
+dem Größtwert auf der sicheren Seite.</p>
+<p>Eine Verteilung nach einer Eigenform wie in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+wäre hier ungünstig: Bei mehreren Trägern schwingt in einer Eigenform
+oft nur einer, die anderen bekämen fast keine Last. Beim Einfeldträger
+mit der Masse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+und der Länge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+ergibt die gleichmäßige Beschleunigung das Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><mi>m</mi><mspace width="0.167em"></mspace><mi>L</mi><mi>/</mi><mn>8</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>125</mn><mo>⋅</mo><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><mi>m</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">S_{d,v}\,m\,L/8 = 0{,}125\cdot S_{d,v}\,m\,L</annotation></semantics></math>,
+die erste Eigenform allein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><msup><mi>π</mi><mn>3</mn></msup><mo>⋅</mo><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><mi>m</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>129</mn><mo>⋅</mo><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><mi>m</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">4/\pi^3\cdot S_{d,v}\,m\,L = 0{,}129\cdot S_{d,v}\,m\,L</annotation></semantics></math>,
+also 3 % mehr.</p>
+<p><strong>Elementteilung.</strong> Teile die Träger in mindestens 4
+Elemente. Bei einem ungeteilten Stab sitzt die ganze Masse an den Enden
+und die Biegung im Feld fehlt; d2beam gibt dann einen Hinweis aus. Die
+Masse, die an den Lagern unmittelbar mit dem Boden geht, fehlt in der
+Auflagerkraft.</p>
+<p><strong>Kombination.</strong> Die Kräfte stehen im Lastfall „E
+Ersatzkraft z“, positiv nach unten. Du kombinierst sie selbst nach EN
+1998-1, Gl. (4.20) und (4.22):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>x</mi></msub><annotation encoding="application/x-tex">E_x</annotation></semantics></math>
+mit 1,0 und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>z</mi></msub><annotation encoding="application/x-tex">E_z</annotation></semantics></math>
+mit 0,3, dann
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>x</mi></msub><annotation encoding="application/x-tex">E_x</annotation></semantics></math>
+mit 0,3 und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>z</mi></msub><annotation encoding="application/x-tex">E_z</annotation></semantics></math>
+mit 1,0, jeweils mit allen Vorzeichen. Der Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\theta)</annotation></semantics></math>
+wirkt nur auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>x</mi></msub><annotation encoding="application/x-tex">E_x</annotation></semantics></math>.</p>
+<p><strong>Beispiel (App-Test <code>t93a</code>).</strong> Einfeldträger
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">L = 8</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI = 48\,000</annotation></semantics></math>
+kNm², Eigengewicht 3 kN/m, also 0,3 t/m, vier Elemente, NA:2011, Zone 3,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>v</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q_v = 1{,}0</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>v</mi></msub><mo>=</mo><mn>2</mn><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mi>π</mi><mo>⋅</mo><msqrt><mrow><mn>0</mn><mo>,</mo><mn>3</mn><mi>/</mi><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow></msqrt><mo>=</mo><mn>0</mn><mo>,</mo><mn>102</mn></mrow><annotation encoding="application/x-tex">T_v = 2L^2/\pi\cdot\sqrt{0{,}3/48\,000} = 0{,}102</annotation></semantics></math>
+s liegt im Plateau,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>v</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo>⋅</mo><mn>2</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_{d,v} = 0{,}4\cdot 2{,}5 = 1{,}0</annotation></semantics></math>
+m/s². An den drei Zwischenknoten wirken je
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>6</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">0{,}6\cdot 1{,}0 = 0{,}6</annotation></semantics></math>
+kN, das Moment in Feldmitte ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>3</mn><mo>⋅</mo><msup><mn>8</mn><mn>2</mn></msup><mi>/</mi><mn>8</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">0{,}3\cdot 8^2/8 = 2{,}4</annotation></semantics></math>
+kNm. Das multimodale Verfahren liefert 2,48 kNm.</p>
+<h3 data-number="21.4.4" id="beispiel-1"><span class="header-section-number">21.4.4</span> Beispiel</h3>
 <p>Eine Kragstütze von 6 m Höhe
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>48</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">EI_y = 48\,000</annotation></semantics></math>
 kNm², masselos, Elementteilung 2 × 3 m) trägt 20 t bei 3 m und 10 t am
@@ -12593,10 +12671,17 @@ kN. Nachgerechnet mit <code>nachrechnung/t57_nachrechnung.py</code>
 (Stabwerk mit Euler-Bernoulli-Stäben, Eigenformen mit numpy).</p>
 <h2 data-number="21.8" id="grenzen"><span class="header-section-number">21.8</span> Grenzen</h2>
 <ul>
-<li>Die Vertikalkomponente gibt es nur beim multimodalen Verfahren,
-nicht beim Ersatzkraftverfahren und nicht für die Verschiebungen und
-Stockwerke. Sie wirkt im ganzen Modell, ein Teilmodell nach EN 1998-1,
-4.3.3.5.2(2) musst du selbst bilden.</li>
+<li>Die Vertikalkomponente gibt es nicht für die Verschiebungen und
+Stockwerke. Beim multimodalen Verfahren kombiniert d2beam die Richtungen
+selbst, beim Ersatzkraftverfahren machst du das mit den beiden
+Lastfällen E.</li>
+<li>Die Vertikalkomponente wirkt im ganzen Modell. Nach EN 1998-1,
+4.3.3.5.2(2) genügt auch ein <strong>Teilmodell</strong>: nur die
+Bauteile, auf die die Vertikale wirkt (z. B. ein Abfangträger mit den
+Stützen darüber und darunter), und die Steifigkeit der Nachbarbauteile,
+etwa als Federn. Dafür gibst du den Ausschnitt als eigenes System mit
+seinen Massen ein. Die Schnittgrößen brauchst du nach 4.3.3.5.2(3) nur
+für diese Bauteile und die unmittelbar stützenden.</li>
 <li>Torsion und zufällige Exzentrizitäten sind räumlich; im ebenen
 Modell gibt es nur den pauschalen Zuschlag nach NA.D.4(1).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>

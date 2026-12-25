@@ -3125,4 +3125,37 @@ json.dump(_d, open("t91a2_kurz_zwei_elemente.d2beam", "w"), indent=1)
 _d = json.load(open("t91a_kurz_modal.d2beam")); _d["apptest"] = {"rayleigh_hilfe": True}
 json.dump(_d, open("t92_rayleigh_hilfe.d2beam", "w"), indent=1)
 
+# t93: Vertikalkomponente beim Ersatzkraftverfahren (V3.18.0), F_i = S_dv · m_i, Handrechnung:
+#   NA:2011 Zone 3: a_vg = 0,5·0,8 = 0,4 m/s², T_B = 0,05, T_C = 0,2 s, q_v = 1: Plateau 0,4·2,5 = 1,0 m/s². Stäbe EI = 48000,
+#   A = 0,12 m², Wichte 25: 0,3 t/m (g = 10).
+#   a) Einfeldträger 8 m, 4 Elemente: T_v = 2π / (π²/64 · √(48000/0,3)) = 0,10186 s, F_i = 0,6 · 1,0 an drei Knoten, M = 0,3·8²/8 = 2,4 kNm
+#   b) Rahmen 6 m x 4 m, Riegel 4 Elemente, 10 t je Rahmenecke, T_v = 0,4 s von Hand: S_dv = 0,5 m/s², F Ecke = 0,5·(10 + 0,6 + 0,225)
+#      = 5,4125 kN, F Riegel = 0,5·0,45 = 0,225 kN; Lastfälle 2 (x) und 3 (z, mit alter Last 99 kN) gibt es schon, K1 = 1,0 E_x + 0,3 E_z
+#   c) wie b, Riegel ungeteilt (Hinweis), Größtwert mit q_v = 1,5: S_dv = 0,66667 m/s², F Ecke = 0,66667·(10 + 0,6 + 0,9) = 7,66667 kN
+#   d) freie Wertetabelle: kein vertikales Spektrum, Meldung, E in x wird trotzdem gerechnet
+_QS93 = [QS[:8] + [25] + QS[9:]]; _NA_Z3 = {"zone": "3", "untergrund": "C-R", "gamma_I": "1.0", "q": "1.5"}
+def as_vertikal(id, p, qv="1.0", modal=False, **e):
+    d = as_modal(id, p, None, vertikal=True, qv=qv); d["multimodal"]["aktiv"] = modal
+    d["ersatzkraft"] = as_spektrum(id, p, vertikal=True, **e)["ersatzkraft"]
+    return d
+m = M("t93a", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 10; m.d["eig_solver"] = "0"; m.d["qswerte"] = _QS93
+a = m.knoten(0, 0); b = m.knoten(8, 0); m.stab(a, b, nTeil=4); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+m.d["antwortspektrum"] = as_vertikal("NA2011", _NA_Z3, modal=True); m.d["apptest"] = {"lastfall_e": True, "multimodal": True, "pdf": True}
+m.save("t93a_ersatz_vertikal_einfeldtraeger.d2beam")
+for _name, _teil, _qv, _e in (("t93b_ersatz_vertikal_rahmen", 4, "1.0", {"Tv_art": "hand", "Tv": "0.4", "lf": 2, "lf_z": 3}),
+                              ("t93c_ersatz_vertikal_ungeteilt", 1, "1.5", {"Tv_art": "max"}), ("t93d_ersatz_vertikal_wertetabelle", 4, "1.0", {})):
+    _b = _name.startswith("t93b")
+    m = M(_name[:4], nlf=3 if _b else 1, kombis=[["K1", "", "1", "0.3"]] if _b else None)
+    m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 3; m.d["eig_solver"] = "0"; m.d["qswerte"] = _QS93
+    a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(6, -4); d = m.knoten(6, 0)
+    m.stab(a, b); m.stab(b, c, nTeil=_teil); m.stab(c, d); m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 1))
+    knotenmasse(m, b, 10.0, 1.0e-6); knotenmasse(m, c, 10.0, 1.0e-6)
+    if _b:
+        m.d["loadcases"] = [["", "", "", "", "", "", "false", ""], ["E Ersatzkraft x", "AE", "", "", "", "", "false", ""], ["E Ersatzkraft z", "AE", "", "", "", "", "false", ""]]
+        m.knotenlast(b, 3, 0.0, 99.0)
+    if _name.startswith("t93d"): m.d["antwortspektrum"] = as_vertikal("TABELLE", {"tabelle": "0 1,0\n4 1,0"}, **_e)
+    else: m.d["antwortspektrum"] = as_vertikal("NA2011", _NA_Z3, _qv, **_e)
+    m.d["apptest"] = {"lastfall_e": True}
+    m.save(_name + ".d2beam")
+
 print("Modelle geschrieben")

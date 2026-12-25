@@ -404,6 +404,8 @@ for (const f of files) {
         const n = A.antwortspektrum.ersatz_lf;
         let t = 'LFE' + tab + n + tab + haupt.shadowRoot.getElementById('id_button_nlastfaelle').getValue() + tab
           + (n > 0 ? tabLf.get_wert(n, 1) + tab + tabLf.get_wert(n, 2) : '-') + nl;
+        const nz = A.antwortspektrum.ersatz_lf_z;
+        if (nz > 0) t += 'LFEZ' + tab + nz + tab + tabLf.get_wert(nz, 1) + tab + tabLf.get_wert(nz, 2) + nl;
         return t;
       };
       const dump = (tag) => {
@@ -637,9 +639,7 @@ for (const f of files) {
       txt += '##RAYLEIGH_ZU ' + !hilfe.shadowRoot.querySelector('details').open + nl;
       hilfe.shadowRoot.querySelector('summary').click(); await sleep(200);
       zeige('start');
-      feld('id_r_gleich').checked = true; feld('id_r_gleich').dispatchEvent(new Event('change')); await sleep(50);
-      await setze('id_r_f1', '0.5'); await setze('id_r_f2', '50'); await setze('id_r_xi1', '5'); zeige('gleich');
-      feld('id_r_gleich').click(); await sleep(50);
+      await setze('id_r_f1', '0.5'); await setze('id_r_f2', '50'); await setze('id_r_xi1', '5'); await setze('id_r_xi2', '5'); zeige('gleich');
       await setze('id_r_xi1', '30'); await setze('id_r_xi2', '20'); zeige('verschieden');
       const a = Number(feld('id_r_alpha').value), b = Number(feld('id_r_beta').value);
       txt += '##RAYLEIGH_KURVE ' + [0.2, 6.14, 20].map(f => r.rayleigh_xi(a, b, f)).join(' ') + nl;

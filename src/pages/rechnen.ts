@@ -2,16 +2,16 @@ import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
 import { antwortspektrum, antwortspektrum_anzeige_aktualisieren } from './antwortspektrum';
 import { multimodal_vorbereiten, richtungen_kombinieren, ueberlagern, type TMMErgebnis, type TMMHuelle } from './multimodal';
 import { ausgabe_multimodal, ausgabe_verschiebung } from './ausgabe';
-import { ersatzkraft_rechnen } from './ersatzkraft';
+import { ersatzkraft_rechnen, ersatzkraft_vertikal_rechnen } from './ersatzkraft';
 import { verschiebung_rechnen, type TVsKnoten } from './stockwerk';
-import { ausgabe_ersatzkraft, lastfall_E_anlegen } from './ersatzkraft_lastfall';
+import { ausgabe_ersatzkraft, lastfall_E_anlegen, lastfall_Ez_anlegen } from './ersatzkraft_lastfall';
 import { kategorie_art, lastfall_daten_lesen, lastfall_kategorie } from './lastfall_kategorien';
 declare let Module: any;
 import { berechne_extremwerte, sg_zeilen } from "./extremwerte";
 import { zustand_kopie, zustand_laden } from "./zustand";
 import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_lager_aus, bau_lager_ein, bau_modus, bau_versatz, get_komb_r, hat_bauphasen, hat_zeiteffekte, ist_standard, ist_wegsteuerung, kette, komb_titel, kontrollknoten_index, nbau_r, rechenliste_aufbauen, zyklus_ziele } from "./kombination_nl";
 import { set_wegsteuerung, erzeuge_federgesetz, get_federkennlinie, FederAusfall, FederLinear, type Federgesetz } from "./federkennlinien";
-import { el_name } from "./elementnamen";
+import { el_gruppe, el_name } from "./elementnamen";
 import {
     zeitverlauf,
     zeitverlauf_rechnen,
@@ -4087,6 +4087,8 @@ async function erdbeben_vorab_rechnen(stiff: number[][]): Promise<string | null>
                 gelagert: k.L_org[0] === 1 || k.L_org[1] === 1 || k.L_org[2] === 1 || k.kx > 0 || k.kz > 0 || k.kphi > 0
             })),
         }))
+        const meldungen: string[] = []
+        let geaendert = false
         if (ersatz_erg && !ersatz_erg.fehler) {
             // d_e aus den Ersatzkräften: K⁻¹ F (lineare Steifigkeit, System der Eigenwerte), dann d_s und Stockwerke
             const K = stm.map((zeile) => zeile.slice(0, neq)), f = new Array(neq).fill(0.0)
@@ -4102,17 +4104,48 @@ async function erdbeben_vorab_rechnen(stiff: number[][]): Promise<string | null>
                     { T: [ersatz_erg.T1], Sd: [ersatz_erg.Sd], T1: ersatz_erg.T1 })
                 : null
             const r = await lastfall_E_anlegen(ersatz_erg)
-            if (r.geaendert && !erdbeben_wiederholung) {
-                erdbeben_meldung_vorlauf = r.meldung
-                return null
-            }
-            meldung = erdbeben_meldung_vorlauf || r.meldung
+            meldungen.push(r.meldung)
+            if (r.geaendert) geaendert = true
         }
+        if (ersatz_erg) {
+            ersatz_erg.z = ersatzkraft_vertikal_rechnen({
+                omega: dyn_omega, Lz: dyn_modal!.Lz, m: dyn_modal!.m, bz: dyn_Mr.z, rz: dyn_Mr.rz, Mall: dyn_modal!.Mall_z,
+                knoten: node.slice(0, nnodesTotal).map((k) => ({ x: k.x, z: k.z, L: k.L })), ungeteilt: riegel_ungeteilt(),
+            })
+            if (ersatz_erg.z && !ersatz_erg.z.fehler) {
+                const r = await lastfall_Ez_anlegen(ersatz_erg.z)
+                meldungen.push(r.meldung)
+                if (r.geaendert) geaendert = true
+            }
+        }
+        if (geaendert && !erdbeben_wiederholung) {
+            erdbeben_meldung_vorlauf = meldungen.join(' ')
+            return null
+        }
+        meldung = erdbeben_meldung_vorlauf || meldungen.join(' ')
     }
     erdbeben_meldung_vorlauf = ''
 
     as_multimodal_formen()
     return meldung
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function riegel_ungeteilt(): string[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Nummern der eher waagerechten Stäbe mit Masse, die nur aus einem Element bestehen (Vertikalkomponente beim
+    // Ersatzkraftverfahren: ihre Masse sitzt dann ganz an den Enden)
+    const anzahl = new Map<number, number>()
+    for (let ie = 0; ie < nelem_Balken; ie++) anzahl.set(el_gruppe(ie), (anzahl.get(el_gruppe(ie)) ?? 0) + 1)
+    const nummern: string[] = []
+    for (let ie = 0; ie < nelem_Balken; ie++) {
+        if (!el[ie].isActive || anzahl.get(el_gruppe(ie)) !== 1) continue
+        const n1 = node[element[ie].nod[0]], n2 = node[element[ie].nod[1]]
+        if (Math.abs(n2.z - n1.z) >= Math.abs(n2.x - n1.x)) continue
+        const masse = el[ie].addiere_masse_starrkoerper(0.0, 1.0, new Array(neq).fill(0.0))
+        if (masse > 0.0) nummern.push(el_name(ie))
+    }
+    return nummern
 }
 
 //---------------------------------------------------------------------------------------------------------------

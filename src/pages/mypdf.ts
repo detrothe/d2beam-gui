@@ -1,5 +1,5 @@
 import { komb_name, komb_titel } from './kombination_nl';
-import { ersatzkraft_tabelle, ersatzkraft_texte, mit_sub } from './ersatzkraft_lastfall';
+import { ersatzkraft_tabelle, vertikal_tabelle, vertikal_texte, ersatzkraft_texte, mit_sub } from './ersatzkraft_lastfall';
 import { multimodal_bericht } from './multimodal';
 import { verschiebung_bericht } from './stockwerk';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
@@ -1671,6 +1671,17 @@ export async function my_jspdf() {
               if (b.art === 'absatz') yy = pdf_absatz(b.html, yy, links, fs);
               else if (b.art === 'tabelle') { yy = neueZeile(yy, fs, 0.5); yy = pdf_tabelle(b.titel, b.kopf, b.zeilen, yy, links, fs); }
             }
+          }
+        }
+        if (ersatz_erg.z) {
+          yy = neueZeile(yy, fs, 1);
+          yy = testSeite(yy, fs, 1, 6);
+          yy = pdf_absatz('<b>' + msg('Antwortspektrum: Ersatzkräfte in z (Vertikalkomponente)') + '</b>', yy, links, fs);
+          for (const t of vertikal_texte(ersatz_erg.z)) yy = pdf_absatz(t, yy, links, fs);
+          if (!ersatz_erg.z.fehler) {
+            const tz = vertikal_tabelle(ersatz_erg.z);
+            yy = pdf_tabelle('', tz.kopf, tz.zeilen, yy, links, fs);
+            for (const h of ersatz_erg.z.hinweise) yy = pdf_absatz(mit_sub(h), yy, links, fs);
           }
         }
         yy = neueZeile(yy, fs, 1);

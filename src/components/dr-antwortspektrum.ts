@@ -276,7 +276,17 @@ export class drAntwortspektrum extends LitElement {
       return html`<p class="info">${msg('Ersatzkraftverfahren in x an: die Rechnung (Dynamik) legt den Lastfall E an.')}${a.ersatz_verfahren !== 'en' ? ' (' + (a.ersatz_verfahren === 'na_d1' ? 'Gl. NA.D.1' : 'Gl. NA.D.3') + (a.ersatz_torsion ? ', +15 %' : '') + ')' : ''}
          ${e && !e.fehler ? html`<br />${msg('Letzte Rechnung')}: T<sub>1</sub> = ${myFormat(e.T1, 3, 3)} s, S<sub>d</sub> = ${myFormat(e.Sd, 3, 4)} m/s²,
             F<sub>b</sub> = ${myFormat(e.Fb, 2, 3)} kN${a.ersatz_lf > 0 ? html`, ${msg('Lastfall')} ${a.ersatz_lf}` : ''}` : ''}
-         ${e?.fehler ? html`<br /><span class="fehler">${e.fehler}</span>` : ''}</p>`;
+         ${e?.fehler ? html`<br /><span class="fehler">${e.fehler}</span>` : ''}
+         ${this.vertikal_kurztext()}</p>`;
+   }
+
+   private vertikal_kurztext() {
+      const a = antwortspektrum;
+      if (!a.ersatz_vertikal) return '';
+      const z = ersatz_erg?.z;
+      if (!z) return html`<br />${msg('mit Vertikalkomponente')}`;
+      if (z.fehler) return html`<br /><span class="fehler">${mit_index(z.fehler)}</span>`;
+      return html`<br />${msg('mit Vertikalkomponente')}: S<sub>dv</sub> = ${myFormat(z.Sd, 3, 4)} m/s², ΣF<sub>z</sub> = ${myFormat(z.F, 2, 3)} kN, ${msg('Lastfall')} ${a.ersatz_lf_z}`;
    }
 
    private ersatz_eingabe() {
@@ -333,6 +343,30 @@ export class drAntwortspektrum extends LitElement {
                @change=${(ev: Event) => this._setze({ ersatz_torsion: (ev.target as HTMLInputElement).checked })} />
                ${msg('Torsion: Ersatzkräfte um 15 % erhöhen (NA.D.4(1), nahezu symmetrischer Grundriss)')}</label>
          </div>` : ''}
+         <div class="zeile">
+            <label style="min-width:100%; display:flex; gap:0.5rem; align-items:baseline"><input type="checkbox" id="id_ersatz_vertikal" .checked=${e.ersatz_vertikal}
+               @change=${(ev: Event) => this._setze({ ersatz_vertikal: (ev.target as HTMLInputElement).checked })} />
+               ${msg('Vertikalkomponente (z) dazu, als eigener Lastfall E')}</label>
+         </div>
+         ${e.ersatz_vertikal ? html`
+         <div class="zeile">
+            <label for="id_ersatz_Tv_art">S<sub>dv</sub></label>
+            <select id="id_ersatz_Tv_art" @change=${(ev: Event) => this._setze({ ersatz_Tv_art: (ev.target as HTMLSelectElement).value as 'eigenform' | 'max' | 'hand' })}>
+               <option value="eigenform" ?selected=${e.ersatz_Tv_art === 'eigenform'}>${msg('Eigenform mit der größten effektiven Masse in z')}</option>
+               <option value="max" ?selected=${e.ersatz_Tv_art === 'max'}>${msg('Größtwert des vertikalen Spektrums')}</option>
+               <option value="hand" ?selected=${e.ersatz_Tv_art === 'hand'}>${ohne_index(msg('T_v von Hand'))}</option>
+            </select>
+            ${e.ersatz_Tv_art === 'hand' ? html`<input type="text" inputmode="decimal" id="id_ersatz_Tv" style="width:6rem" .value=${e.ersatz_Tv.replace('.', ',')}
+               @change=${(ev: Event) => this._setze({ ersatz_Tv: (ev.target as HTMLInputElement).value.trim().replace(',', '.') })} /> s` : ''}
+         </div>
+         <div class="zeile">
+            <label for="id_ersatz_qv">q<sub>v</sub></label>
+            <input type="text" inputmode="decimal" id="id_ersatz_qv" style="width:4rem" .value=${e.modal_qv.replace('.', ',')}
+               @change=${(ev: Event) => this._setze({ modal_qv: (ev.target as HTMLInputElement).value.trim().replace(',', '.') || '1.0' })} />
+            <span class="grau">${msg('Verhaltensbeiwert vertikal, im Normalfall höchstens 1,5 (EN 1998-1, 3.2.2.5(6))')}</span>
+         </div>
+         <div class="grau">${mit_index(msg('F_i = S_dv · m_i: alle Massen mit derselben Beschleunigung. Teile die Träger in mindestens 4 Elemente, sonst fehlt die Biegung im Feld. Haben mehrere Träger verschiedene Perioden, liegt der Größtwert auf der sicheren Seite. Kombiniere selbst: E_x mit 1,0 und E_z mit 0,3 sowie E_x mit 0,3 und E_z mit 1,0, jeweils mit allen Vorzeichen.'))}</div>
+         ` : ''}
          <div class="grau">${msg('Den Lastfall E legt das Programm beim Schließen mit „ok“ an (Kategorie AE, ohne Masse); seine Lasten werden bei jeder Rechnung ersetzt und in derselben Rechnung statisch mitgerechnet. Die Kombination für die Erdbebensituation (EC 0, 6.12) legst du selbst an.')}</div>
          ` : ''}
       `;
@@ -486,6 +520,7 @@ export class drAntwortspektrum extends LitElement {
       this._el<HTMLDialogElement>('dialog_as').close('ok');
       // Lastfall E gleich anlegen (ohne Lasten), damit er in Kombinationen eingetragen werden kann
       if (antwortspektrum.ersatz_aktiv) await lastfall_E_zeile();
+      if (antwortspektrum.ersatz_aktiv && antwortspektrum.ersatz_vertikal) await lastfall_E_zeile('z');
       this.version++;
    }
 }

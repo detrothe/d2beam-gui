@@ -1224,7 +1224,8 @@ export function cad_rechnen(nur_pruefen = false) {
         // statisch + Erdbeben: der Lastfall E bleibt, auch solange er noch keine Lasten hat (die Ersatzkräfte legt erst
         // das Rechnen an, die Kombinationen mit E sollen aber stehen bleiben)
         {
-            const lfE = antwortspektrum.ersatz_lf
+            let lfE = antwortspektrum.ersatz_lf
+            if (antwortspektrum.ersatz_vertikal) lfE = Math.max(lfE, antwortspektrum.ersatz_lf_z)
             const nlf_tab = (shadow.getElementById('id_button_nlastfaelle') as drButtonPM | null)?.getValue() ?? 0
             if ((shadow.getElementById('id_stadyn') as HTMLSelectElement | null)?.value === '2' && antwortspektrum.ersatz_aktiv
                 && lfE > 0 && lfE <= nlf_tab) {
