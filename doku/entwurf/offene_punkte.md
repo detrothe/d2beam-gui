@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Zuletzt fertig (25.12.2026):** V3.15.4: Zeitverlauf mit Zeitlupe bis 1/10000 und Knöpfen für einzelne Zeitschritte (halten =
+- **Zuletzt fertig (25.12.2026):** Tutorial „Stoß“, Beispiel 3: Längswelle im Stahlstab und Biegewelle im Balken
+  (`stoss_welle_laengs`, `stoss_welle_biegung`, letztere mit Drehträgheit, sonst laufen kurze Biegewellen schneller als die
+  Längswelle), Zeitstreifen mit `streifen.py`, alle Bilder mit der neuen Oberfläche.
+  V3.15.4: Zeitverlauf mit Zeitlupe bis 1/10000 und Knöpfen für einzelne Zeitschritte (halten =
   weiterlaufen), Zeit mit genug Stellen für kleine Δt; Diagramme der Kontaktkraft mit dem Größtwert aus allen Rechenschritten
   (auch Kurvenkasten und PDF).
   V3.15.3: Diagramme im Tab Ausdruck als Karten mit Titelzeile, Gitter, Achsentiteln, Legende und

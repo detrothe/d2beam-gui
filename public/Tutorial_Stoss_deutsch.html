@@ -309,12 +309,45 @@ class="toc-section-number">3.7</span> Was du daraus lernst</a></li>
 <li><a href="#typische-fehler-1" id="toc-typische-fehler-1"><span
 class="toc-section-number">3.8</span> Typische Fehler</a></li>
 </ul></li>
-<li><a href="#beide-beispiele-im-vergleich"
-id="toc-beide-beispiele-im-vergleich"><span
-class="toc-section-number">4</span> Beide Beispiele im
+<li><a href="#beispiele-1-und-2-im-vergleich"
+id="toc-beispiele-1-und-2-im-vergleich"><span
+class="toc-section-number">4</span> Beispiele 1 und 2 im
 Vergleich</a></li>
+<li><a href="#beispiel-3-wellen-in-stab-und-balken"
+id="toc-beispiel-3-wellen-in-stab-und-balken"><span
+class="toc-section-number">5</span> Beispiel 3: Wellen in Stab und
+Balken</a>
+<ul>
+<li><a href="#die-aufgabe-2" id="toc-die-aufgabe-2"><span
+class="toc-section-number">5.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-elemente-und-zeitschritt"
+id="toc-schritt-1-elemente-und-zeitschritt"><span
+class="toc-section-number">5.2</span> Schritt 1: Elemente und
+Zeitschritt</a></li>
+<li><a href="#schritt-2-die-welle-abspielen"
+id="toc-schritt-2-die-welle-abspielen"><span
+class="toc-section-number">5.3</span> Schritt 2: Die Welle
+abspielen</a></li>
+<li><a href="#schritt-3-längswelle-im-stab"
+id="toc-schritt-3-längswelle-im-stab"><span
+class="toc-section-number">5.4</span> Schritt 3: Längswelle im
+Stab</a></li>
+<li><a href="#schritt-4-biegewelle-im-balken"
+id="toc-schritt-4-biegewelle-im-balken"><span
+class="toc-section-number">5.5</span> Schritt 4: Biegewelle im
+Balken</a></li>
+<li><a href="#schritt-5-warum-die-drehträgheit-hier-zählt"
+id="toc-schritt-5-warum-die-drehträgheit-hier-zählt"><span
+class="toc-section-number">5.6</span> Schritt 5: Warum die Drehträgheit
+hier zählt</a></li>
+<li><a href="#was-du-daraus-lernst-2"
+id="toc-was-du-daraus-lernst-2"><span
+class="toc-section-number">5.7</span> Was du daraus lernst</a></li>
+<li><a href="#typische-fehler-2" id="toc-typische-fehler-2"><span
+class="toc-section-number">5.8</span> Typische Fehler</a></li>
+</ul></li>
 <li><a href="#wie-geht-es-weiter" id="toc-wie-geht-es-weiter"><span
-class="toc-section-number">5</span> Wie geht es weiter?</a></li>
+class="toc-section-number">6</span> Wie geht es weiter?</a></li>
 </ul>
 </nav>
 <h1 data-number="1" id="worum-geht-es"><span
@@ -326,7 +359,7 @@ Kontakt ist und wie das Tragwerk nachgibt. d2beam rechnet deshalb den
 Körper mit. Er ist eine <strong>Punktmasse</strong>, die sich in einer
 festen Richtung bewegt, einen Knoten trifft und wieder abspringen
 kann.</p>
-<p>Dieses Tutorial zeigt dir an zwei Beispielen, wie du</p>
+<p>Dieses Tutorial zeigt dir an drei Beispielen, wie du</p>
 <ol type="1">
 <li>einen <strong>Stoßkörper</strong> eingibst und den Zeitschritt
 wählst,</li>
@@ -334,11 +367,15 @@ wählst,</li>
 <li>die Ergebnisse mit <strong>Handrechnungen</strong> prüfst
 (Stoßfaktor, Impuls, Energie),</li>
 <li>erkennst, wann du einen Stoß wie eine <strong>statische
-Last</strong> behandeln darfst und wann nicht.</li>
+Last</strong> behandeln darfst und wann nicht,</li>
+<li>die <strong>Wellen</strong> sichtbar machst, die ein kurzer Stoß
+durch das Tragwerk schickt.</li>
 </ol>
 <p>Beispiel 1 ist eine Kugel auf einem Stahlträger, Beispiel 2 ein Pkw
 an einer Stahlbetonstütze. Die beiden verhalten sich grundverschieden,
-und genau das ist der Punkt.</p>
+und genau das ist der Punkt. Beispiel 3 zeigt in Zeitlupe, was in den
+ersten Millisekunden nach dem Stoß in einem Stab und in einem Balken
+geschieht.</p>
 <p>Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und
 Querschnitte eingeben). Die Theorie steht im Theorie-Handbuch in Kapitel
 22, der Stoßkörper in Abschnitt 22.8.</p>
@@ -490,8 +527,10 @@ nach oben.</li>
 </ol>
 <p>Im Register <strong>Ergebnisse</strong> wählst du im Kasten
 <strong>Zeitverlauf</strong>, welche Kurve du sehen willst. Mit dem
-Pfeil spielst du die Bewegung ab, am besten mit 1/10 der
-Geschwindigkeit. Die Kugel ist während des Kontakts rot. Kugel und
+Pfeil spielst du die Bewegung ab. Für Fall und Rücksprung passt 1/10 der
+Geschwindigkeit, für den Stoß selbst brauchst du 1/100 oder weniger. Mit
+<strong>◂</strong> und <strong>▸</strong> gehst du einzelne Zeitschritte
+zurück und weiter. Die Kugel ist während des Kontakts rot. Kugel und
 Träger sind im selben Maßstab gezeichnet, darum biegt sich der Träger im
 Bild nur wenig durch. In den Diagrammen zeigen die Pfeile die positive
 Richtung; Wege nach unten sind wie im System nach unten aufgetragen.</p>
@@ -1036,8 +1075,9 @@ stehen im Ausdruck.</li>
 linear-elastisch gerechnet. Ob sie die 200 kNm und vor allem die 470 kN
 Querkraft am Fuß aushält, musst du getrennt nachweisen.</li>
 </ul>
-<h1 data-number="4" id="beide-beispiele-im-vergleich"><span
-class="header-section-number">4</span> Beide Beispiele im Vergleich</h1>
+<h1 data-number="4" id="beispiele-1-und-2-im-vergleich"><span
+class="header-section-number">4</span> Beispiele 1 und 2 im
+Vergleich</h1>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -1090,8 +1130,340 @@ aus der Energie, dann statisch</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>c</mi></msub><mi>/</mi><msub><mi>T</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">t_c/T_1</annotation></semantics></math>
 sagt dir also vorab, welche Handrechnung passt. Liegt es in der Nähe von
 1, hilft keine der beiden. Dann brauchst du die Zeitintegration.</p>
-<h1 data-number="5" id="wie-geht-es-weiter"><span
-class="header-section-number">5</span> Wie geht es weiter?</h1>
+<h1 data-number="5" id="beispiel-3-wellen-in-stab-und-balken"><span
+class="header-section-number">5</span> Beispiel 3: Wellen in Stab und
+Balken</h1>
+<h2 data-number="5.1" id="die-aufgabe-2"><span
+class="header-section-number">5.1</span> Die Aufgabe</h2>
+<p>Ein Stoß wirkt nicht überall gleichzeitig. Zuerst weiß nur die
+getroffene Stelle davon, der Rest des Tragwerks erfährt es durch eine
+<strong>Welle</strong>. In den Beispielen 1 und 2 war das schwer zu
+sehen. Hier sind die Kontakte so steif, dass der Stoß weniger als eine
+Millisekunde dauert. Dann kannst du der Welle zuschauen.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 40%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Teil A: Längswelle</th>
+<th style="text-align: left;">Teil B: Biegewelle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Datei</td>
+<td style="text-align: left;"><a
+href="tutorial_stoss/beispiele/stoss_welle_laengs.d2beam">stoss_welle_laengs.d2beam</a></td>
+<td style="text-align: left;"><a
+href="tutorial_stoss/beispiele/stoss_welle_biegung.d2beam">stoss_welle_biegung.d2beam</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">System</td>
+<td style="text-align: left;">Stahlstab 10/10 cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m, links frei, rechts eingespannt</td>
+<td style="text-align: left;">Stahlbetonbalken 30/60 cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">L = 12</annotation></semantics></math>
+m, gelenkig gelagert</td>
+</tr>
+<tr>
+<td style="text-align: left;">Baustoff</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>210</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 210\,000</annotation></semantics></math>
+N/mm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>78</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\gamma = 78{,}5</annotation></semantics></math>
+kN/m³</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>33</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 33\,000</annotation></semantics></math>
+N/mm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">\gamma = 25</annotation></semantics></math>
+kN/m³</td>
+</tr>
+<tr>
+<td style="text-align: left;">Stoßkörper</td>
+<td style="text-align: left;">20 kg, 5 m/s, in Stabrichtung auf das
+freie Ende</td>
+<td style="text-align: left;">50 kg, 5 m/s, von oben auf die
+Feldmitte</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kontakt</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>000</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">k = 1\,000\,000</annotation></semantics></math>
+kN/m, elastisch</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>000</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">k = 1\,000\,000</annotation></semantics></math>
+kN/m, elastisch</td>
+</tr>
+<tr>
+<td style="text-align: left;">Elemente</td>
+<td style="text-align: left;">100 zu 10 cm</td>
+<td style="text-align: left;">48 Schichtelemente zu 25 cm</td>
+</tr>
+<tr>
+<td style="text-align: left;">Zeitschritt, Dauer</td>
+<td style="text-align: left;">0,01 ms, 8 ms</td>
+<td style="text-align: left;">0,02 ms, 12 ms</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Lehrbeispiel.</strong> Beide Modelle rechnen linear-elastisch
+und ohne Dämpfung. Der Betonbalken würde bei diesem Stoß reißen.</p>
+</blockquote>
+<h2 data-number="5.2" id="schritt-1-elemente-und-zeitschritt"><span
+class="header-section-number">5.2</span> Schritt 1: Elemente und
+Zeitschritt</h2>
+<p>Eine Welle siehst du nur, wenn das Netz und der Zeitschritt fein
+genug sind:</p>
+<ul>
+<li><strong>Elemente:</strong> Auf die Länge der Welle sollten
+mindestens 10 Elemente kommen. In Teil A ist die Welle 2,3 m lang
+(Rechnung in Schritt 3), das sind 23 Elemente.</li>
+<li><strong>Zeitschritt:</strong> In einem Zeitschritt sollte die Welle
+höchstens ein Element weit laufen. In Teil A sind es 5 cm, also ein
+halbes Element.</li>
+<li><strong>Drehträgheit:</strong> In Teil B steht im Register
+<strong>Dynamik</strong> die <strong>Drehträgheit der
+Querschnitte</strong> auf ja. Warum das hier wichtig ist, steht in
+Schritt 5.</li>
+</ul>
+<h2 data-number="5.3" id="schritt-2-die-welle-abspielen"><span
+class="header-section-number">5.3</span> Schritt 2: Die Welle
+abspielen</h2>
+<p>Lade eine der Dateien, klick auf <strong>Rechnen</strong> und schalte
+im Register <strong>Ergebnisse</strong> die Normalkraft (Teil A) oder
+das Moment (Teil B) ein. Im Kasten <strong>Zeitverlauf</strong> wählst
+du 1/1000 der Geschwindigkeit. Die 8 ms von Teil A dauern dann 8
+Sekunden.</p>
+<figure>
+<img src="tutorial_stoss/bilder/app/b3_kasten.png" style="width:50.0%"
+alt="Kasten Zeitverlauf zu Teil B mit Zeitlupe 1/1000 und den Knöpfen für einzelne Zeitschritte" />
+<figcaption aria-hidden="true">Kasten Zeitverlauf zu Teil B mit Zeitlupe
+1/1000 und den Knöpfen für einzelne Zeitschritte</figcaption>
+</figure>
+<ul>
+<li>Mit <strong>◂</strong> und <strong>▸</strong> gehst du einen
+Zeitschritt zurück oder weiter. Hältst du den Knopf gedrückt, läuft es
+weiter.</li>
+<li>Mit <strong>–</strong> oben rechts verkleinerst du den Kasten. Auf
+dem Smartphone klapp auch das Bedienfeld ein, dann hast du Platz für das
+Bild.</li>
+</ul>
+<h2 data-number="5.4" id="schritt-3-längswelle-im-stab"><span
+class="header-section-number">5.4</span> Schritt 3: Längswelle im
+Stab</h2>
+<figure>
+<img src="tutorial_stoss/bilder/app/b3_laengs.png" style="width:100.0%"
+alt="Teil A: Normalkraft im Stab zu sieben Zeitpunkten (rot = Druck, blau = Zug)" />
+<figcaption aria-hidden="true">Teil A: Normalkraft im Stab zu sieben
+Zeitpunkten (rot = Druck, blau = Zug)</figcaption>
+</figure>
+<p>Der Stoß dauert 0,45 ms, die größte Kontaktkraft ist 552 kN. Danach
+läuft die Druckwelle durch den Stab, fast ohne ihre Form zu ändern.
+Verfolge sie im Bild:</p>
+<ol type="1">
+<li><strong>0,5 bis 1,5 ms:</strong> Die Druckwelle läuft nach rechts.
+Vor und hinter ihr ist der Stab praktisch spannungslos.</li>
+<li><strong>2,2 ms:</strong> Sie trifft auf die Einspannung und wird
+zurückgeworfen. Ankommende und zurücklaufende Welle überlagern sich, die
+Druckkraft <strong>verdoppelt</strong> sich.</li>
+<li><strong>3,0 ms:</strong> Die Welle läuft nach links, immer noch als
+Druck.</li>
+<li><strong>4,5 ms:</strong> Am freien Ende wurde sie ein zweites Mal
+zurückgeworfen und ist jetzt eine <strong>Zugwelle</strong>.</li>
+<li><strong>5,5 ms:</strong> Die Zugwelle läuft zur Einspannung. Dort
+verdoppelt sie sich wieder, diesmal als Zug.</li>
+</ol>
+<p><strong>Geschwindigkeit.</strong> Eine Längswelle läuft mit</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msqrt><mfrac><mi>E</mi><mi>ρ</mi></mfrac></msqrt><mo>=</mo><msqrt><mfrac><mrow><mn>210</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><mrow><mn>7</mn><mo>,</mo><mn>85</mn></mrow></mfrac></msqrt><mo>=</mo><mn>5172</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m/s</mtext><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mi>L</mi><mi>c</mi></mfrac><mo>=</mo><mfrac><mn>10</mn><mn>5172</mn></mfrac><mo>=</mo><mn>1</mn><mo>,</mo><mn>93</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">ms</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+c = \sqrt{\frac{E}{\rho}} = \sqrt{\frac{210\cdot 10^6}{7{,}85}} = 5172\ \text{m/s} , \qquad
+\frac{L}{c} = \frac{10}{5172} = 1{,}93\ \text{ms} .
+</annotation></semantics></math></p>
+<p>Die Dichte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>7</mn><mo>,</mo><mn>85</mn></mrow><annotation encoding="application/x-tex">\rho = 7{,}85</annotation></semantics></math>
+t/m³ folgt aus der Wichte mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">g = 10</annotation></semantics></math>
+m/s², so rechnet d2beam bei den Stabmassen.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+hängt nur vom Baustoff ab, nicht von der Größe der Kraft und nicht vom
+Querschnitt.</p>
+<p><strong>Länge.</strong> Während der Kontakt 0,451 ms dauert, läuft
+der Anfang der Welle schon weiter. Die Welle wird also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5172</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>000451</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">5172\cdot 0{,}000451 = 2{,}3</annotation></semantics></math>
+m lang.</p>
+<p><strong>Ränder.</strong> Am festen Ende kann sich der Stab nicht
+bewegen, dort verdoppelt sich die Kraft. Am freien Ende muss die
+Normalkraft null sein. Das geht nur, wenn die zurücklaufende Welle das
+umgekehrte Vorzeichen hat.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Handrechnung</th>
+<th style="text-align: right;">d2beam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">größte Druckkraft bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">x = 9</annotation></semantics></math>
+m nach der bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x = 1</annotation></semantics></math>
+m [ms]</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mn>5172</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>55</mn></mrow><annotation encoding="application/x-tex">8/5172 = 1{,}55</annotation></semantics></math></td>
+<td style="text-align: right;">1,54</td>
+</tr>
+<tr>
+<td style="text-align: left;">größte Druckkraft an der Einspannung
+[kN]</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><mn>552</mn><mo>=</mo><mn>1105</mn></mrow><annotation encoding="application/x-tex">2\cdot 552 = 1105</annotation></semantics></math></td>
+<td style="text-align: right;">1103</td>
+</tr>
+<tr>
+<td style="text-align: left;">Zeitpunkt dazu [ms]</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>20</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>93</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">0{,}20 + 1{,}93 = 2{,}13</annotation></semantics></math></td>
+<td style="text-align: right;">2,13</td>
+</tr>
+<tr>
+<td style="text-align: left;">größte Zugkraft an der Einspannung
+[kN]</td>
+<td style="text-align: right;">1105</td>
+<td style="text-align: right;">1104</td>
+</tr>
+<tr>
+<td style="text-align: left;">Zeitpunkt dazu [ms]</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>20</mn><mo>+</mo><mn>3</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>93</mn><mo>=</mo><mn>6</mn><mo>,</mo><mn>00</mn></mrow><annotation encoding="application/x-tex">0{,}20 + 3\cdot 1{,}93 = 6{,}00</annotation></semantics></math></td>
+<td style="text-align: right;">5,99</td>
+</tr>
+</tbody>
+</table>
+<p>Die 0,20 ms sind der Zeitpunkt der größten Kontaktkraft. Die
+Einspannung bekommt also die <strong>doppelte</strong> Stoßkraft ab, und
+zwar erst, wenn der Hammer schon lange wieder weg ist. Und obwohl er nur
+drückt, entsteht im Stab auch <strong>Zug</strong>. Bei Beton, der wenig
+Zug aushält, können deshalb auf der freien Rückseite eines getroffenen
+Bauteils Stücke abplatzen.</p>
+<h2 data-number="5.5" id="schritt-4-biegewelle-im-balken"><span
+class="header-section-number">5.5</span> Schritt 4: Biegewelle im
+Balken</h2>
+<figure>
+<img src="tutorial_stoss/bilder/app/b3_biegung.png" style="width:100.0%"
+alt="Teil B: Moment im Balken zu sechs Zeitpunkten (blau = Zug unten, rot = Zug oben)" />
+<figcaption aria-hidden="true">Teil B: Moment im Balken zu sechs
+Zeitpunkten (blau = Zug unten, rot = Zug oben)</figcaption>
+</figure>
+<p>Der Stoß dauert 0,68 ms, die größte Kontaktkraft ist 1049 kN. Das
+Bild sieht ganz anders aus als beim Stab:</p>
+<ol type="1">
+<li><strong>0,4 ms:</strong> Nur ein kurzes Stück um die Feldmitte ist
+beansprucht. Die Lager sind noch völlig kraftlos. Der Rest des Balkens
+ist in Ruhe und wirkt durch seine Trägheit fast wie eine Einspannung,
+darum gibt es neben der Mitte Zug <strong>oben</strong>.</li>
+<li><strong>0,8 bis 1,6 ms:</strong> Die Welle wird breiter und zerfällt
+in mehrere Berge und Täler. Kurze Wellen laufen schneller als lange und
+eilen voraus.</li>
+<li><strong>2,0 und 3,0 ms:</strong> An den Lagern wird die Welle
+zurückgeworfen und überlagert sich mit dem Teil, der noch ankommt.</li>
+</ol>
+<p>Dass kurze und lange Wellen verschieden schnell laufen, heißt
+<strong>Dispersion</strong>. Die Längswelle in Teil A behält ihre Form,
+die Biegewelle verliert sie.</p>
+<p><strong>Vergleich mit der statischen Rechnung.</strong> Als statische
+Last in Feldmitte gäbe die Kontaktkraft</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mfrac><mrow><mi>F</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><mn>4</mn></mfrac><mo>=</mo><mfrac><mrow><mn>1049</mn><mo>⋅</mo><mn>12</mn></mrow><mn>4</mn></mfrac><mo>=</mo><mn>3147</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M = \frac{F\,L}{4} = \frac{1049\cdot 12}{4} = 3147\ \text{kNm} .
+</annotation></semantics></math></p>
+<p>d2beam rechnet 183 kNm, das ist nur ein <strong>Siebzehntel</strong>.
+Zum Zeitpunkt des größten Moments bei 0,50 ms hat der Stoß die Lager
+noch gar nicht erreicht. Der Balken „weiß“ nicht, wie lang er ist. Die
+<strong>Querkraft</strong> neben der Stoßstelle ist dagegen sofort da:
+Sie erreicht 525 kN, die halbe Kontaktkraft.</p>
+<h2 data-number="5.6"
+id="schritt-5-warum-die-drehträgheit-hier-zählt"><span
+class="header-section-number">5.6</span> Schritt 5: Warum die
+Drehträgheit hier zählt</h2>
+<p>Stell im Register <strong>Dynamik</strong> die <strong>Drehträgheit
+der Querschnitte</strong> auf nein und rechne noch einmal. Das größte
+Moment ändert sich kaum (182,6 statt 182,9 kNm). Schau dir aber an, ab
+wann jedes Lager mehr als 10 kN bekommt:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Modell</th>
+<th style="text-align: right;">über 10 kN ab [ms]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Schichtelement ohne Drehträgheit</td>
+<td style="text-align: right;">0,56</td>
+</tr>
+<tr>
+<td style="text-align: left;">Schichtelement mit Drehträgheit
+(Beispieldatei)</td>
+<td style="text-align: right;">1,54</td>
+</tr>
+<tr>
+<td style="text-align: left;">Timoshenko-Stab mit Drehträgheit, 120
+Elemente</td>
+<td style="text-align: right;">2,11</td>
+</tr>
+</tbody>
+</table>
+<p>Eine Längswelle braucht im Beton mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msqrt><mrow><mn>33</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup><mi>/</mi><mn>2</mn><mo>,</mo><mn>5</mn></mrow></msqrt><mo>=</mo><mn>3633</mn></mrow><annotation encoding="application/x-tex">c = \sqrt{33\cdot 10^6/2{,}5} = 3633</annotation></semantics></math>
+m/s für die 6 m bis zum Lager 1,65 ms. Ohne Drehträgheit wäre die
+Biegewelle viel schneller, und zwar umso mehr, je kürzer sie ist. Das
+kann nicht stimmen. Mit Drehträgheit liegt die Laufzeit in der richtigen
+Größenordnung, sie ist aber immer noch etwas zu kurz: Das Schichtelement
+rechnet ohne <strong>Schubverformung</strong>, und die bremst kurze
+Wellen zusätzlich. Der Timoshenko-Stab hat beides, dort kommt die Welle
+noch später an.</p>
+<p>Für das größte Moment und die größte Kontaktkraft ist der Unterschied
+klein: Der Timoshenko-Stab liefert 177 kNm und 1014 kN, beides rund 3 %
+weniger.</p>
+<h2 data-number="5.7" id="was-du-daraus-lernst-2"><span
+class="header-section-number">5.7</span> Was du daraus lernst</h2>
+<ul>
+<li>Ein kurzer Stoß beansprucht zuerst nur die Umgebung der Stoßstelle.
+Wie das Tragwerk gelagert ist, spielt am Anfang keine Rolle.</li>
+<li>An einem <strong>festen</strong> Ende verdoppelt sich die Kraft
+einer Längswelle, an einem <strong>freien</strong> Ende wechselt sie das
+Vorzeichen.</li>
+<li>Längswellen behalten ihre Form, Biegewellen laufen auseinander.</li>
+<li>Für sehr kurze Vorgänge brauchst du ein feines Netz, kleine
+Zeitschritte und die Drehträgheit.</li>
+</ul>
+<h2 data-number="5.8" id="typische-fehler-2"><span
+class="header-section-number">5.8</span> Typische Fehler</h2>
+<ul>
+<li><strong>Zu wenige Elemente:</strong> Mit 10 statt 100 Elementen
+passt die Welle in Teil A auf gut zwei Elemente. Sie verliert dann ihre
+Form, und hinter ihr bleiben Schwingungen, die es in Wirklichkeit nicht
+gibt.</li>
+<li><strong>Kontakt zu weich:</strong> Dauert der Stoß länger, als die
+Welle zum Lager und zurück braucht, überlagert sich alles, und du
+erkennst keine einzelne Welle mehr.</li>
+<li><strong>Zu schnell abgespielt:</strong> In Echtzeit ist der ganze
+Vorgang nach 8 ms vorbei. Du siehst nichts und denkst, es sei nichts
+passiert.</li>
+</ul>
+<h1 data-number="6" id="wie-geht-es-weiter"><span
+class="header-section-number">6</span> Wie geht es weiter?</h1>
 <ul>
 <li><strong>Fließgelenk:</strong> Gib am Fuß der Stütze ein Federgelenk
 mit elastisch-plastischer Kennlinie ein und stell die

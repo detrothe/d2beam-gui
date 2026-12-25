@@ -141,4 +141,39 @@ await fenster(900);
 await rechnen();
 await ev(`__tab('tab-grafik')`);
 await kasten(B('b2_kennlinie_30'), 'KH', 0.1);
+
+//--------------------------------------------------------------------------------------------------------------------
+// Beispiel 3: Wellen in Stab und Balken, je Zeitpunkt ein Streifen, zusammengesetzt mit streifen.py (screenshots.sh)
+const wellen = async (datei, linie, name, zeiten, clip) => {
+  await laden(`${HIER}/beispiele/${datei}.d2beam`);
+  await fenster(700);
+  await rechnen();
+  await ev(`(async () => { await __tab('tab-grafik'); await __check('${linie}', true); await __check('id_lager', false); await __check('id_beschriftung', false);
+    const sk = __cp().getElementById('id_skalierung'); sk.value = 1.5; sk.dispatchEvent(new Event('sl-change')); await __sleep(500);
+    const p = __cp().getElementById('id_header_button'); if (p.getAttribute('aria-expanded') === 'true') { p.click(); await __sleep(400); }
+    __H.getElementById('id_kurve_grafik').style.visibility = 'hidden'; return true })()`);
+  for (const t of zeiten) {
+    await ev(`(async () => { const u = performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/src/pages/grafik.ts'));
+      const g = await import(u); g.zv_zeitpunkt_setzen(${t}); await __sleep(500); return true })()`);
+    await bild(`${HIER}/ausgabe/streifen/${name}_${t}.png`, clip);
+  }
+  await ev(`(() => { __H.getElementById('id_kurve_grafik').style.visibility = ''; return true })()`);
+};
+fs.rmSync(`${HIER}/ausgabe/streifen`, { recursive: true, force: true });
+fs.mkdirSync(`${HIER}/ausgabe/streifen`, { recursive: true });
+await wellen('stoss_welle_laengs', 'id_normalkraft', 'b3_laengs', [0.0005, 0.0010, 0.0015, 0.0022, 0.0030, 0.0045, 0.0055], { x: 60, y: 300, width: 1180, height: 130 });
+await wellen('stoss_welle_biegung', 'id_moment', 'b3_biegung', [0.0004, 0.0008, 0.0012, 0.0016, 0.0020, 0.0030], { x: 60, y: 260, width: 1180, height: 200 });
+await ev(`(() => { __H.querySelector('.zv_tempo').value = String(1 / 1000); return true })()`);
+await kasten(B('b3_kasten'), 'KF', 0.0008);
+// Zahlen für den Text
+if (process.env.ZAHLEN) for (const datei of ['stoss_welle_laengs', 'stoss_welle_biegung']) {
+  await laden(`${HIER}/beispiele/${datei}.d2beam`); await rechnen();
+  console.log(await ev(`(async () => { const m = await import(performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/src/pages/zeitverlauf.ts'))); const z = m.zv_erg;
+    const ax = z.lager.map((l) => l.map((e) => e && [e.max, e.tmax, e.min, e.tmin].map((x) => +x.toPrecision(5))));
+    const erste = (w, g) => { let i = 0; while (i < w.length && Math.abs(w[i]) < g) i++; return z.t[i]; };
+    const mx = [0, 1, 2].map((c) => { let a = [0, 0]; for (const [e, h] of z.huelle.entries()) for (const [p, w] of h.werte.entries()) for (const v of [[w[c].max, w[c].tmax], [w[c].min, w[c].tmin]]) if (Math.abs(v[0]) > Math.abs(a[0])) a = [...v, e, h.x[p]]; return a; });
+    return JSON.stringify({ lager: ax, kontakte: z.stoss.werte.kontakte, F: z.stoss.werte.F_max, tF: z.stoss.werte.t_F_max, extrem_NVM: mx, n: z.stab.length,
+      hN: [10, 30, 50, 70, 90, 98, 99].filter((e) => z.huelle[e]).map((e) => [e, z.huelle[e].werte[0][0].max, z.huelle[e].werte[0][0].tmax, z.huelle[e].werte[0][0].min, z.huelle[e].werte[0][0].tmin]),
+      Vz: erste(z.Vz, 20), Vx: erste(z.Vx, 5) }) })()`));
+}
 process.exit(0);

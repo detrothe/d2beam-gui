@@ -78,3 +78,49 @@ d["zeitverlauf"]["stoss"].update(richtung=0.0, v0=13.89)
 speichern(d, "stoss_beispiel_2")
 d["zeitverlauf"]["stoss"].update(v0=8.33)
 speichern(d, "stoss_beispiel_2_30kmh")
+
+# Wellenausbreitung -------------------------------------------------------------------------------------------------
+# stoss_welle_laengs:  Stahlstab 10 x 10 cm, L = 10 m, rechts eingespannt, 20 kg treffen mit 5 m/s in Stabrichtung auf das
+#                      freie linke Ende. Längswelle c = sqrt(E/ρ) = 5172 m/s (g = 10 m/s²), 1,93 ms je Stablänge.
+# stoss_welle_biegung: Stahlbetonbalken 30/60 aus Schichtelementen, L = 12 m, 50 kg treffen mit 5 m/s auf die Feldmitte.
+#                      Mit Drehträgheit, sonst laufen die kurzen Biegewellen schneller als die Längswelle.
+# Kontakt so steif, dass er viel kürzer dauert als der Lauf der Welle bis zum Lager.
+d = vorlage("t68c_stoss_kugel_masse")
+#               Name           mat      E       Iy           A    h   b   Def γ     κ      ν    zso αT
+d["qswerte"] = [["Stahl 10/10", "mat-1", 210000, 833.333333333, 100, 10, 10, 1, 78.5, 0.833, 0.3, 5, 1.2e-05, 0, 0, 0, 0, 0, 1]]
+d["elements"] = [e for e in d["elements"] if e["className"] != "TCAD_Knotenmasse"]
+knoten(d, 0, 0, 0); knoten(d, 1, 10, 0)
+for e in d["elements"]:
+    if e["className"] == "TCAD_Stab":
+        e["name_querschnitt"], e["nTeil"] = "Stahl 10/10", 100
+    if e["className"] == "TCAD_Lager":
+        e["index1"] = 1; e["node"]["x"] = 10
+d["loadcases"], d["nelteilungen"] = [["ohne Last"]], 2
+d["raster_xmin"], d["raster_xmax"], d["raster_zmin"], d["raster_zmax"] = -1, 11, -4, 4
+zeitverlauf(d, dt=0.00001, dauer=0.008, tabelle_k=50, kontrollknoten="1", kontroll_richtung=0)
+d["zeitverlauf"]["stoss"].update(name="Hammer", masse=0.02, knoten="1", richtung=0.0, abstand=0.0, v0=5.0, gravitation=False,
+                                 k=1000000.0, ke=1000000.0)
+speichern(d, "stoss_welle_laengs")
+
+s = vorlage("t88b4_kugel_schichtenstab_geteilt")
+s["zeitverlauf"] = copy.deepcopy(d["zeitverlauf"])
+s["stadyn"] = d["stadyn"]
+n3 = copy.deepcopy(s["cadNodes"][1]); n3["ID"] = 3; s["cadNodes"].append(n3)
+stab = [e for e in s["elements"] if e["className"] == "TCAD_Stab"][0]
+stab["nTeil"] = 24
+stab["elast"] = []
+stab2 = copy.deepcopy(stab)
+stab2.update(seq=10, index1=1, index2=2, elNo=2)
+for e in s["elements"]:
+    if e["className"] == "TCAD_Lager" and e["index1"] == 1:
+        e["index1"] = 2
+s["elements"].append(stab2)
+knoten(s, 0, 0, 0); knoten(s, 1, 6, 0); knoten(s, 2, 12, 0)
+for n in s["cadNodes"]:
+    n["nel"] = 2
+s["loadcases"], s["combination"], s["ncombinations"], s["nelteilungen"] = [["ohne Last"]], [], 0, 2
+s["raster_xmin"], s["raster_xmax"], s["raster_zmin"], s["raster_zmax"] = -1, 13, -4, 4
+zeitverlauf(s, dt=0.00002, dauer=0.012, tabelle_k=50, kontrollknoten="2", kontroll_richtung=1)
+s["zeitverlauf"]["stoss"].update(name="Kugel", masse=0.05, knoten="2", richtung=90.0, k=1000000.0, ke=1000000.0)
+s["drehmasse"] = "true"
+speichern(s, "stoss_welle_biegung")

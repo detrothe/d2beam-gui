@@ -10,15 +10,17 @@ fest: Sie hängt von Masse und Geschwindigkeit des Körpers ab, aber auch davon,
 Tragwerk nachgibt. d2beam rechnet deshalb den Körper mit. Er ist eine **Punktmasse**, die sich in einer festen Richtung
 bewegt, einen Knoten trifft und wieder abspringen kann.
 
-Dieses Tutorial zeigt dir an zwei Beispielen, wie du
+Dieses Tutorial zeigt dir an drei Beispielen, wie du
 
 1. einen **Stoßkörper** eingibst und den Zeitschritt wählst,
 2. **Kontaktkraft**, Kontaktdauer und Impuls abliest,
 3. die Ergebnisse mit **Handrechnungen** prüfst (Stoßfaktor, Impuls, Energie),
-4. erkennst, wann du einen Stoß wie eine **statische Last** behandeln darfst und wann nicht.
+4. erkennst, wann du einen Stoß wie eine **statische Last** behandeln darfst und wann nicht,
+5. die **Wellen** sichtbar machst, die ein kurzer Stoß durch das Tragwerk schickt.
 
 Beispiel 1 ist eine Kugel auf einem Stahlträger, Beispiel 2 ein Pkw an einer Stahlbetonstütze. Die beiden verhalten sich
-grundverschieden, und genau das ist der Punkt.
+grundverschieden, und genau das ist der Punkt. Beispiel 3 zeigt in Zeitlupe, was in den ersten Millisekunden nach dem Stoß in
+einem Stab und in einem Balken geschieht.
 
 Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und Querschnitte eingeben). Die Theorie steht im
 Theorie-Handbuch in Kapitel 22, der Stoßkörper in Abschnitt 22.8.
@@ -104,7 +106,8 @@ kannst du es verfolgen:
    mit 4,06 m/s nach oben.
 
 Im Register **Ergebnisse** wählst du im Kasten **Zeitverlauf**, welche Kurve du sehen willst. Mit dem Pfeil spielst du die
-Bewegung ab, am besten mit 1/10 der Geschwindigkeit. Die Kugel ist während des Kontakts rot.
+Bewegung ab. Für Fall und Rücksprung passt 1/10 der Geschwindigkeit, für den Stoß selbst brauchst du 1/100 oder weniger. Mit
+**◂** und **▸** gehst du einzelne Zeitschritte zurück und weiter. Die Kugel ist während des Kontakts rot.
 Kugel und Träger sind im selben Maßstab gezeichnet, darum biegt sich der Träger im Bild nur wenig durch. In den Diagrammen zeigen
 die Pfeile die positive Richtung; Wege nach unten sind wie im System nach unten aufgetragen.
 
@@ -360,7 +363,7 @@ hilft dir, den Vorgang zu verstehen. Es ersetzt die Normlast nicht.
 - **Ergebnis für bare Münze nehmen:** Die Stütze ist hier linear-elastisch gerechnet. Ob sie die 200 kNm und vor allem die
   470 kN Querkraft am Fuß aushält, musst du getrennt nachweisen.
 
-# Beide Beispiele im Vergleich
+# Beispiele 1 und 2 im Vergleich
 
 | | Kugel auf Balken | Pkw an Stütze |
 |:---|---:|---:|
@@ -372,6 +375,151 @@ hilft dir, den Vorgang zu verstehen. Es ersetzt die Normlast nicht.
 
 Das Verhältnis $t_c/T_1$ sagt dir also vorab, welche Handrechnung passt. Liegt es in der Nähe von 1, hilft keine der beiden.
 Dann brauchst du die Zeitintegration.
+
+# Beispiel 3: Wellen in Stab und Balken
+
+## Die Aufgabe
+
+Ein Stoß wirkt nicht überall gleichzeitig. Zuerst weiß nur die getroffene Stelle davon, der Rest des Tragwerks erfährt es durch
+eine **Welle**. In den Beispielen 1 und 2 war das schwer zu sehen. Hier sind die Kontakte so steif, dass der Stoß weniger als
+eine Millisekunde dauert. Dann kannst du der Welle zuschauen.
+
+| | Teil A: Längswelle | Teil B: Biegewelle |
+|:------|:-------------|:-------------|
+| Datei | [stoss_welle_laengs.d2beam](beispiele/stoss_welle_laengs.d2beam) | [stoss_welle_biegung.d2beam](beispiele/stoss_welle_biegung.d2beam) |
+| System | Stahlstab 10/10 cm, $L = 10$ m, links frei, rechts eingespannt | Stahlbetonbalken 30/60 cm, $L = 12$ m, gelenkig gelagert |
+| Baustoff | $E = 210\,000$ N/mm², $\gamma = 78{,}5$ kN/m³ | $E = 33\,000$ N/mm², $\gamma = 25$ kN/m³ |
+| Stoßkörper | 20 kg, 5 m/s, in Stabrichtung auf das freie Ende | 50 kg, 5 m/s, von oben auf die Feldmitte |
+| Kontakt | $k = 1\,000\,000$ kN/m, elastisch | $k = 1\,000\,000$ kN/m, elastisch |
+| Elemente | 100 zu 10 cm | 48 Schichtelemente zu 25 cm |
+| Zeitschritt, Dauer | 0,01 ms, 8 ms | 0,02 ms, 12 ms |
+
+> **Lehrbeispiel.** Beide Modelle rechnen linear-elastisch und ohne Dämpfung. Der Betonbalken würde bei diesem Stoß reißen.
+
+## Schritt 1: Elemente und Zeitschritt
+
+Eine Welle siehst du nur, wenn das Netz und der Zeitschritt fein genug sind:
+
+- **Elemente:** Auf die Länge der Welle sollten mindestens 10 Elemente kommen. In Teil A ist die Welle 2,3 m lang (Rechnung in
+  Schritt 3), das sind 23 Elemente.
+- **Zeitschritt:** In einem Zeitschritt sollte die Welle höchstens ein Element weit laufen. In Teil A sind es 5 cm, also ein halbes
+  Element.
+- **Drehträgheit:** In Teil B steht im Register **Dynamik** die **Drehträgheit der Querschnitte** auf ja. Warum das hier wichtig
+  ist, steht in Schritt 5.
+
+## Schritt 2: Die Welle abspielen
+
+Lade eine der Dateien, klick auf **Rechnen** und schalte im Register **Ergebnisse** die Normalkraft (Teil A) oder das Moment
+(Teil B) ein. Im Kasten **Zeitverlauf** wählst du 1/1000 der Geschwindigkeit. Die 8 ms von Teil A dauern dann 8 Sekunden.
+
+![Kasten Zeitverlauf zu Teil B mit Zeitlupe 1/1000 und den Knöpfen für einzelne Zeitschritte](bilder/app/b3_kasten.png){width=50%}
+
+- Mit **◂** und **▸** gehst du einen Zeitschritt zurück oder weiter. Hältst du den Knopf gedrückt, läuft es weiter.
+- Mit **–** oben rechts verkleinerst du den Kasten. Auf dem Smartphone klapp auch das Bedienfeld ein, dann hast du Platz für das
+  Bild.
+
+## Schritt 3: Längswelle im Stab
+
+![Teil A: Normalkraft im Stab zu sieben Zeitpunkten (rot = Druck, blau = Zug)](bilder/app/b3_laengs.png){width=100%}
+
+Der Stoß dauert 0,45 ms, die größte Kontaktkraft ist 552 kN. Danach läuft die Druckwelle durch den Stab, fast ohne ihre Form zu
+ändern. Verfolge sie im Bild:
+
+1. **0,5 bis 1,5 ms:** Die Druckwelle läuft nach rechts. Vor und hinter ihr ist der Stab praktisch spannungslos.
+2. **2,2 ms:** Sie trifft auf die Einspannung und wird zurückgeworfen. Ankommende und zurücklaufende Welle überlagern sich, die
+   Druckkraft **verdoppelt** sich.
+3. **3,0 ms:** Die Welle läuft nach links, immer noch als Druck.
+4. **4,5 ms:** Am freien Ende wurde sie ein zweites Mal zurückgeworfen und ist jetzt eine **Zugwelle**.
+5. **5,5 ms:** Die Zugwelle läuft zur Einspannung. Dort verdoppelt sie sich wieder, diesmal als Zug.
+
+**Geschwindigkeit.** Eine Längswelle läuft mit
+
+$$
+c = \sqrt{\frac{E}{\rho}} = \sqrt{\frac{210\cdot 10^6}{7{,}85}} = 5172\ \text{m/s} , \qquad
+\frac{L}{c} = \frac{10}{5172} = 1{,}93\ \text{ms} .
+$$
+
+Die Dichte $\rho = 7{,}85$ t/m³ folgt aus der Wichte mit $g = 10$ m/s², so rechnet d2beam bei den Stabmassen. $c$ hängt nur vom
+Baustoff ab, nicht von der Größe der Kraft und nicht vom Querschnitt.
+
+**Länge.** Während der Kontakt 0,451 ms dauert, läuft der Anfang der Welle schon weiter. Die Welle wird also
+$5172\cdot 0{,}000451 = 2{,}3$ m lang.
+
+**Ränder.** Am festen Ende kann sich der Stab nicht bewegen, dort verdoppelt sich die Kraft. Am freien Ende muss die Normalkraft
+null sein. Das geht nur, wenn die zurücklaufende Welle das umgekehrte Vorzeichen hat.
+
+| | Handrechnung | d2beam |
+|:---|---:|---:|
+| größte Druckkraft bei $x = 9$ m nach der bei $x = 1$ m [ms] | $8/5172 = 1{,}55$ | 1,54 |
+| größte Druckkraft an der Einspannung [kN] | $2\cdot 552 = 1105$ | 1103 |
+| Zeitpunkt dazu [ms] | $0{,}20 + 1{,}93 = 2{,}13$ | 2,13 |
+| größte Zugkraft an der Einspannung [kN] | 1105 | 1104 |
+| Zeitpunkt dazu [ms] | $0{,}20 + 3\cdot 1{,}93 = 6{,}00$ | 5,99 |
+
+Die 0,20 ms sind der Zeitpunkt der größten Kontaktkraft. Die Einspannung bekommt also die **doppelte** Stoßkraft ab, und zwar
+erst, wenn der Hammer schon lange wieder weg ist. Und obwohl er nur drückt, entsteht im Stab auch **Zug**. Bei Beton, der wenig
+Zug aushält, können deshalb auf der freien Rückseite eines getroffenen Bauteils Stücke abplatzen.
+
+## Schritt 4: Biegewelle im Balken
+
+![Teil B: Moment im Balken zu sechs Zeitpunkten (blau = Zug unten, rot = Zug oben)](bilder/app/b3_biegung.png){width=100%}
+
+Der Stoß dauert 0,68 ms, die größte Kontaktkraft ist 1049 kN. Das Bild sieht ganz anders aus als beim Stab:
+
+1. **0,4 ms:** Nur ein kurzes Stück um die Feldmitte ist beansprucht. Die Lager sind noch völlig kraftlos. Der Rest des Balkens ist
+   in Ruhe und wirkt durch seine Trägheit fast wie eine Einspannung, darum gibt es neben der Mitte Zug **oben**.
+2. **0,8 bis 1,6 ms:** Die Welle wird breiter und zerfällt in mehrere Berge und Täler. Kurze Wellen laufen schneller als lange und
+   eilen voraus.
+3. **2,0 und 3,0 ms:** An den Lagern wird die Welle zurückgeworfen und überlagert sich mit dem Teil, der noch ankommt.
+
+Dass kurze und lange Wellen verschieden schnell laufen, heißt **Dispersion**. Die Längswelle in Teil A behält ihre Form, die
+Biegewelle verliert sie.
+
+**Vergleich mit der statischen Rechnung.** Als statische Last in Feldmitte gäbe die Kontaktkraft
+
+$$
+M = \frac{F\,L}{4} = \frac{1049\cdot 12}{4} = 3147\ \text{kNm} .
+$$
+
+d2beam rechnet 183 kNm, das ist nur ein **Siebzehntel**. Zum Zeitpunkt des größten Moments bei 0,50 ms hat der Stoß die Lager
+noch gar nicht erreicht. Der Balken „weiß“ nicht, wie lang er ist. Die **Querkraft** neben der Stoßstelle ist dagegen
+sofort da: Sie erreicht 525 kN, die halbe Kontaktkraft.
+
+## Schritt 5: Warum die Drehträgheit hier zählt
+
+Stell im Register **Dynamik** die **Drehträgheit der Querschnitte** auf nein und rechne noch einmal. Das größte Moment ändert
+sich kaum (182,6 statt 182,9 kNm). Schau dir aber an, ab wann jedes Lager mehr als
+10 kN bekommt:
+
+| Modell | über 10 kN ab [ms] |
+|:---|---:|
+| Schichtelement ohne Drehträgheit | 0,56 |
+| Schichtelement mit Drehträgheit (Beispieldatei) | 1,54 |
+| Timoshenko-Stab mit Drehträgheit, 120 Elemente | 2,11 |
+
+Eine Längswelle braucht im Beton mit $c = \sqrt{33\cdot 10^6/2{,}5} = 3633$ m/s für die 6 m bis zum Lager 1,65 ms. Ohne
+Drehträgheit wäre die Biegewelle viel schneller, und zwar umso mehr, je kürzer sie ist. Das kann nicht stimmen. Mit
+Drehträgheit liegt die Laufzeit in der richtigen Größenordnung, sie ist aber immer noch etwas zu kurz: Das Schichtelement
+rechnet ohne **Schubverformung**, und die bremst kurze Wellen zusätzlich. Der Timoshenko-Stab hat beides, dort kommt die Welle noch
+später an.
+
+Für das größte Moment und die größte Kontaktkraft ist der Unterschied klein: Der Timoshenko-Stab liefert 177 kNm und 1014 kN,
+beides rund 3 % weniger.
+
+## Was du daraus lernst
+
+- Ein kurzer Stoß beansprucht zuerst nur die Umgebung der Stoßstelle. Wie das Tragwerk gelagert ist, spielt am Anfang keine Rolle.
+- An einem **festen** Ende verdoppelt sich die Kraft einer Längswelle, an einem **freien** Ende wechselt sie das Vorzeichen.
+- Längswellen behalten ihre Form, Biegewellen laufen auseinander.
+- Für sehr kurze Vorgänge brauchst du ein feines Netz, kleine Zeitschritte und die Drehträgheit.
+
+## Typische Fehler
+
+- **Zu wenige Elemente:** Mit 10 statt 100 Elementen passt die Welle in Teil A auf gut zwei Elemente. Sie
+  verliert dann ihre Form, und hinter ihr bleiben Schwingungen, die es in Wirklichkeit nicht gibt.
+- **Kontakt zu weich:** Dauert der Stoß länger, als die Welle zum Lager und zurück braucht, überlagert sich alles, und du
+  erkennst keine einzelne Welle mehr.
+- **Zu schnell abgespielt:** In Echtzeit ist der ganze Vorgang nach 8 ms vorbei. Du siehst nichts und denkst, es sei nichts passiert.
 
 # Wie geht es weiter?
 

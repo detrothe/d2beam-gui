@@ -11,3 +11,4 @@ CPID=$!
 for i in $(seq 1 30); do curl -s http://127.0.0.1:9336/json/version >/dev/null 2>&1 && curl -s http://localhost:5196/ >/dev/null 2>&1 && break; sleep 1; done
 timeout 600 node "$HIER/screenshots.mjs"
 kill $CPID $VPID 2>/dev/null; wait 2>/dev/null
+python3 "$HIER/streifen.py"
