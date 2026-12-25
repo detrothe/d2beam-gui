@@ -7741,9 +7741,18 @@ Stab; bei vielen Elementen je Stab bliebe je Element nur ein Intervall.
 Weil die Trägheitskräfte die Zustandslinien krümmen, wertet d2beam im
 Zeitverlauf jedes Element an mindestens vier Intervallen aus. Die
 zusätzlichen Stellen gehen in die Grafik und in die dort angeschriebenen
-Größtwerte ein. In den Tabellen der Hüllkurven stehen sie nicht: Liegt
-ein Größtwert dazwischen, erhöhst du die Stabteilungen, wenn du ihn auch
-in der Tabelle brauchst.</p>
+Größtwerte ein. In den ausführlichen Tabellen der Hüllkurven stehen sie
+nicht: Liegt ein Größtwert dazwischen, erhöhst du die Stabteilungen,
+wenn du ihn auch in der Tabelle brauchst.</p>
+<p><strong>Ausgabe.</strong> Ausdruck und PDF enthalten nur die
+Extremwerte, die Schnittgrößen je Stab mit Stelle und Zeitpunkt. Für den
+Kontrollknoten und die Summen der Lagerkräfte kommen die 10 größten
+<strong>lokalen Extrema</strong> dazu, also die mit dem größten Abstand
+zum Ausgangszustand. Schwankungen unter 2 % des Bereichs zwischen Größt-
+und Kleinstwert zählen nicht. Den ganzen Verlauf speicherst du im Tab
+Ausdruck als CSV oder JSON. Die Tabellen über die Zeit und die
+Hüllkurven an jeder Stelle bekommst du mit „ausführliche Tabellen“ im
+Dialog Zeitverlauf.</p>
 <p>Liegt die Bodenverschiebung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u_g(t)</annotation></semantics></math>
 als Spalte der Aufzeichnung vor, zeigt d2beam auch die absolute Bewegung
@@ -12859,11 +12868,33 @@ a_1 = \frac{2\,(\xi_2\,\omega_2 - \xi_1\,\omega_1)}{\omega_2^2 - \omega_1^2} ,
 \qquad
 a_0 = 2\,\xi_1\,\omega_1 - a_1\,\omega_1^2 .
 </annotation></semantics></math></p>
-<p>Zwischen
+<p>Bei gleichen Dämpfungsgraden
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ξ</mi><mn>1</mn></msub><mo>=</mo><msub><mi>ξ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\xi_1 = \xi_2</annotation></semantics></math>
+ist die Dämpfung zwischen
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>1</mn></msub><annotation encoding="application/x-tex">f_1</annotation></semantics></math>
 und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>2</mn></msub><annotation encoding="application/x-tex">f_2</annotation></semantics></math>
-ist die Dämpfung kleiner als an den Rändern, außerhalb größer.</p>
+kleiner als an den Rändern, außerhalb größer. Am kleinsten ist sie bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><msqrt><mrow><msub><mi>a</mi><mn>0</mn></msub><mi>/</mi><msub><mi>a</mi><mn>1</mn></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\omega = \sqrt{a_0/a_1}</annotation></semantics></math>
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ξ</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>=</mo><msqrt><mrow><msub><mi>a</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><msub><mi>a</mi><mn>1</mn></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\xi_{min} = \sqrt{a_0\,a_1}</annotation></semantics></math>.</p>
+<p>Den Beiwerten selbst siehst du nicht an, wie stark sie dämpfen. Im
+Dialog Zeitverlauf kannst du deshalb bei Rayleigh den Abschnitt „α und β
+aus dem Diagramm bestimmen“ aufklappen. Er zeigt den Dämpfungsgrad über
+der Frequenz, dazu die Eigenfrequenzen der letzten Rechnung mit ihren
+Dämpfungsgraden. Die beiden Frequenzen wählst du so, dass die
+Eigenfrequenzen dazwischen liegen, auf die es ankommt. Beispiel:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">f_1 = 0{,}5</annotation></semantics></math>
+Hz,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>2</mn></msub><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">f_2 = 50</annotation></semantics></math>
+Hz und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ξ</mi><mn>1</mn></msub><mo>=</mo><msub><mi>ξ</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\xi_1 = \xi_2 = 5</annotation></semantics></math>
+% ergeben
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>311</mn></mrow><annotation encoding="application/x-tex">a_0 = 0{,}311</annotation></semantics></math>
+1/s und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>=</mo><mn>3</mn><mo>,</mo><mn>15</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">a_1 = 3{,}15\cdot 10^{-4}</annotation></semantics></math>
+s. Bei 5 Hz bleiben davon nur 0,99 % übrig. Der Knopf „α und β
+übernehmen“ trägt die Beiwerte in den Dialog ein.</p>
 <p>Nichtlineare Federn zählen im Anteil
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>1</mn></msub><mspace width="0.167em"></mspace><mi>𝐊</mi></mrow><annotation encoding="application/x-tex">a_1\,\mathbf{K}</annotation></semantics></math>
 nicht mit. Sonst entstünde in einem fließenden Gelenk ein
@@ -13210,8 +13241,10 @@ Belastung sind nicht erfasst.</li>
 </annotation></semantics></math></p>
 <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>0</mn></msub><annotation encoding="application/x-tex">E_0</annotation></semantics></math>
 ist die elastische Energie der Anfangsverformung. Die Integrale bildet
-d2beam mit der Trapezregel. Der Ausdruck zeigt alle Anteile als Tabelle
-und die größte Differenz bezogen auf die größte Energie. Newmark mit
+d2beam mit der Trapezregel. Der Ausdruck zeigt für alle Anteile den
+Größtwert und den Stand am Ende (mit „ausführliche Tabellen“ den ganzen
+Verlauf) und die größte Differenz bezogen auf die größte Energie.
+Newmark mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\beta = \tfrac14</annotation></semantics></math>
 und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\gamma = \tfrac12</annotation></semantics></math>

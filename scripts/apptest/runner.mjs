@@ -30,6 +30,11 @@ for (const f of files) {
   await ev('Storage.prototype.setItem = function () {}; localStorage.clear(); true');
   await send('Page.navigate', { url: `http://localhost:${process.env.VPORT ?? 5199}/` });
   await sleep(5000);
+  // bei ausgelastetem Rechner dauert das Laden länger: warten, bis die Oberfläche steht (höchstens eine Minute)
+  for (let versuch = 0; versuch < 120; versuch++) {
+    if (await ev(`!!document.getElementById('id_haupt')?.shadowRoot?.querySelector('sl-tab[panel="tab-haupt"]')`) === true) break;
+    await sleep(500);
+  }
   const inhalt = fs.readFileSync(f, 'utf8');
   const res = await ev(`(async () => {
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -577,6 +582,74 @@ for (const f of files) {
       feld('id_kraft_knoten').value = '2'; feld('id_kraft_richtung').value = '0'; zv._ok(); await sleep(300);
       const z = JSON.parse(stand());
       txt += '##KRAFTDIALOG gespeichert: ' + z.kraft_anzeige + ' ' + z.kraft_knoten + ' ' + z.kraft_richtung + nl;
+    }
+    // kurze Ausgabe und Export des Zeitverlaufs (Modell-Feld apptest.zv_export): Knöpfe CSV und JSON mit abgefangenem
+    // Speichern-Dialog, danach Dialog Zeitverlauf: Zeile „jeder k-te Zeitschritt“ nur mit ausführlichen Tabellen
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).zv_export)}) {
+      const suche = (root) => { const f = root.querySelector('.zv_export'); if (f) return f; for (const e of root.querySelectorAll('*')) if (e.shadowRoot) { const g = suche(e.shadowRoot); if (g) return g; } return null; };
+      const alt = window.showSaveFilePicker;
+      for (const b of suche(document).querySelectorAll('button')) {
+        let datei = null, name = '';
+        window.showSaveFilePicker = async (o) => { name = o.suggestedName; return { createWritable: async () => ({ write: async (x) => { datei = x; }, close: async () => {} }) }; };
+        b.click(); await sleep(400);
+        const inhalt_datei = await datei.text();
+        txt += '##EXPORT ' + b.textContent + ' ' + name + nl;
+        if (b.textContent === 'JSON') txt += '##JSON ' + inhalt_datei + nl;
+        else {
+          const zeilen = inhalt_datei.trim().split(nl).map(r => r.trim());
+          txt += '##CSV Zeilen ' + zeilen.length + nl;
+          for (const r of zeilen) txt += '##CSV ' + r + nl;
+        }
+      }
+      window.showSaveFilePicker = alt;
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/dateien.ts'));
+      const d = await import(url);
+      const zv = haupt.shadowRoot.getElementById('id_zeitverlauf');
+      const feld = (x) => zv.shadowRoot.getElementById(x);
+      const stand = () => JSON.parse(d.str_inputToJSON()).zeitverlauf;
+      const vorher = JSON.stringify(stand());
+      await zv._oeffnen(); await sleep(300);
+      txt += '##KURZDIALOG k versteckt: ' + !!feld('id_tabelle_k').closest('[hidden]') + nl;
+      zv._ok(); await sleep(300);
+      txt += '##KURZDIALOG gleich: ' + (JSON.stringify(stand()) === vorher) + nl;
+      await zv._oeffnen(); await sleep(300);
+      feld('id_tabellen_voll').click(); await sleep(300);
+      txt += '##KURZDIALOG k sichtbar: ' + !feld('id_tabelle_k').closest('[hidden]') + nl;
+      zv._ok(); await sleep(300);
+      txt += '##KURZDIALOG gespeichert: ' + stand().tabellen_voll + nl;
+    }
+    // Hilfe zur Rayleigh-Dämpfung im Dialog Zeitverlauf (Modell-Feld apptest.rayleigh_hilfe)
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).rayleigh_hilfe)}) {
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/dateien.ts'));
+      const d = await import(url);
+      const url_r = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/rayleigh_diagramm.ts'));
+      const r = await import(url_r);
+      const zv = haupt.shadowRoot.getElementById('id_zeitverlauf');
+      const hilfe = zv.shadowRoot.getElementById('id_rayleigh_hilfe');
+      const feld = (x) => hilfe.shadowRoot.getElementById(x);
+      const setze = async (x, w) => { feld(x).value = w; feld(x).dispatchEvent(new Event('input')); await sleep(50); };
+      const zeige = (text) => {
+        const punkte = hilfe.shadowRoot.querySelectorAll('circle').length;
+        txt += '##RAYLEIGH ' + text + ': ' + ['alpha', 'beta', 'f1', 'f2', 'xi1', 'xi2'].map(x => x + '=' + feld('id_r_' + x).value).join(' ') + ' punkte=' + punkte + nl;
+        for (const z of hilfe.shadowRoot.querySelectorAll('.eigen tr')) txt += '##RAYLEIGH_EIGEN ' + text + ' ' + [...z.children].map(c => c.textContent).join(' ') + nl;
+      };
+      await zv._oeffnen(); await sleep(300);
+      txt += '##RAYLEIGH_ZU ' + !hilfe.shadowRoot.querySelector('details').open + nl;
+      hilfe.shadowRoot.querySelector('summary').click(); await sleep(200);
+      zeige('start');
+      feld('id_r_gleich').checked = true; feld('id_r_gleich').dispatchEvent(new Event('change')); await sleep(50);
+      await setze('id_r_f1', '0.5'); await setze('id_r_f2', '50'); await setze('id_r_xi1', '5'); zeige('gleich');
+      feld('id_r_gleich').click(); await sleep(50);
+      await setze('id_r_xi1', '30'); await setze('id_r_xi2', '20'); zeige('verschieden');
+      const a = Number(feld('id_r_alpha').value), b = Number(feld('id_r_beta').value);
+      txt += '##RAYLEIGH_KURVE ' + [0.2, 6.14, 20].map(f => r.rayleigh_xi(a, b, f)).join(' ') + nl;
+      await setze('id_r_xi2', '0.1');
+      txt += '##RAYLEIGH_NEGATIV ' + !feld('id_r_fehler').hidden + nl;
+      await setze('id_r_alpha', '0.4'); await setze('id_r_beta', '0.001'); zeige('beiwerte');
+      feld('id_r_uebernehmen').click(); await sleep(100);
+      zv._ok(); await sleep(300);
+      const z = JSON.parse(d.str_inputToJSON()).zeitverlauf;
+      txt += '##RAYLEIGH_GESPEICHERT ' + z.daempfung + ' ' + z.rayleigh_art + ' ' + z.rayleigh_alpha + ' ' + z.rayleigh_beta + nl;
     }
     // Aufwärmen der Eigenwertlöser (Modell-Feld apptest.aufwaermen): Stand je Löser
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).aufwaermen)}) {

@@ -6,6 +6,7 @@ Aufruf: python3 scripts/apptest/pruefen.py <name>     (Ordner ergebnisse/<name>/
 Die Sollwerte sind Handrechnungen bzw. exakte Lösungen der Differentialgleichung
 (siehe Theorie-Handbuch, doku/theorie/sympy/).
 """
+import json
 import math
 import os
 import re
@@ -4462,6 +4463,89 @@ for _m, _text, _anfang, _soll in (
     PRUEFUNGEN.append((_m, _text, _soll, 0.0, _t70_text(_anfang)))
 PRUEFUNGEN.append((_A70, 'PDF: P-Δ mit N(t)', 1.0, 0.0, lambda z: pdf_hat(z, r'P-Δ mit veränderlicher Normalkraft')))
 PRUEFUNGEN.append((_D70, 'PDF: Lager mit Ausfall in der Federtabelle', 1.0, 0.0, lambda z: pdf_hat(z, r"Knoten 4 z'")))
+
+
+# T91: kurze Ausgabe des Zeitverlaufs und Export (V3.17.0), Zwillinge mit ausführlichen Tabellen t28f, t70d, t68c
+_K91 = (('t91a_kurz_modal', 't28f_zv_ausgangszustand', 'u Knoten 3', 1.0), ('t91b_kurz_zeitintegration', _D70, 'u Knoten 2', 1.0),
+        ('t91c_kurz_stoss', 't68c_stoss_kugel_masse', 'w Knoten 2', 1.0))
+def _t91_json(z):
+    return json.loads(next(r for r in z if r.startswith('##JSON '))[7:])
+def _t91_csv(z):
+    """Spalten der CSV-Datei: Kopf -> Werte"""
+    zeilen = [r[6:] for r in z if r.startswith('##CSV ') and not r.startswith('##CSV Zeilen')]
+    kopf = zeilen[0].split(';')
+    spalten = list(zip(*[[float(x.replace(',', '.')) for x in r.split(';')] for r in zeilen[1:]]))
+    return dict(zip(kopf, spalten))
+def _t91_extrem(z, name, spalte):
+    return zv_spalte(z, 'Extremwerte im Zeitverlauf', (name,), spalte)
+def _t91_stab(z, stab, groesse, j):
+    kopf, rows = tabelle_mit_kopf(z, 'Extremwerte der Schnittgrößen')
+    return zahl(next(r for r in rows if r[0] == stab and r[1].startswith(groesse))[j])
+def _t91_ohne(z, titel):
+    return float(any(r.startswith('## ' + titel) for r in z))
+for _m, _ref, _name, _faktor in _K91:
+    for _sp in ('max', 'min'):
+        PRUEFUNGEN.append((_m, f'Extremwerte im Zeitverlauf: {_sp} {_name} wie ausführlich', 0.0, 1e-6, lambda z, n=_name, s=_sp, r=_ref:
+                           _t91_extrem(z, n + ' [mm]', s) - zv_text(lies(r, ORDNER[0]), s + ' ' + n + r' = ([-0-9.,]+) mm')))
+        PRUEFUNGEN.append((_m, f'CSV: {_sp} {_name} wie Tabelle', 0.0, 0.0006, lambda z, n=_name, s=_sp:
+                           (max if s == 'max' else min)(_t91_csv(z)[n + ' [mm]']) - _t91_extrem(z, n + ' [mm]', s)))
+    for _titel in ('Zeitverlauf am Kontrollknoten', 'Hüllkurve'):
+        PRUEFUNGEN.append((_m, f'keine Tabelle {_titel}', 0.0, 0.0, lambda z, t=_titel: _t91_ohne(z, t)))
+    PRUEFUNGEN.append((_m, 'JSON und CSV: gleiche Reihen und Werte, größte Differenz', 0.0, 1e-9, lambda z: max(
+        abs(a - b) for (k, w), (n, r) in zip(_t91_csv(z).items(), _t91_json(z)['zeitreihen'].items(), strict=True)
+        for a, b in zip(w, r['werte'], strict=True)) if [k.split(' [')[0] for k in _t91_csv(z)] == list(_t91_json(z)['zeitreihen']) else float('nan')))
+    for _text in ('KURZDIALOG k versteckt: true', 'KURZDIALOG gleich: true', 'KURZDIALOG k sichtbar: true', 'KURZDIALOG gespeichert: true',
+                  'EXPORT CSV zeitverlauf.csv', 'EXPORT JSON zeitverlauf.json'):
+        PRUEFUNGEN.append((_m, _text, 1.0, 0.0, lambda z, t=_text: float('##' + t in z)))
+    PRUEFUNGEN.append((_m, 'PDF: Extremwerte im Zeitverlauf', 1.0, 0.0, lambda z: pdf_hat(z, r'^Extremwerte im Zeitverlauf')))
+    PRUEFUNGEN.append((_m, 'PDF: keine Hüllkurven', 0.0, 0.0, lambda z: pdf_hat(z, r'^Hüllkurve')))
+    PRUEFUNGEN.append((_m, 'PDF: keine Export-Knöpfe', 0.0, 0.0, lambda z: pdf_hat(z, r'als Datei speichern')))
+# Zahl der gespeicherten Zeitpunkte + Kopfzeile
+for _m, _n in (('t91a_kurz_modal', 402), ('t91b_kurz_zeitintegration', 12002), ('t91c_kurz_stoss', 452)):
+    PRUEFUNGEN.append((_m, 'CSV: Zeilen', _n, 0.0, lambda z: zv_text(z, r'^##CSV Zeilen (\d+)')))
+# Anteil des Ausgangszustands: Knotenlasten von Hand
+PRUEFUNGEN.append(('t91a_kurz_modal', 'stat. ΣAx [kN]', 17.0, 1e-6, lambda z: _t91_extrem(z, 'ΣA_x [kN]', 'stat.')))
+PRUEFUNGEN.append(('t91b_kurz_zeitintegration', 'stat. ΣAz [kN]', 200.0, 1e-6, lambda z: _t91_extrem(z, 'ΣA_z [kN]', 'stat.')))
+# lokale Extrema unabhängig aus der CSV-Datei: Vorzeichenwechsel der Steigung bei a (glatte Reihe, 9 Stück)
+def _t91_wechsel(z):
+    u = _t91_csv(z)['u Knoten 3 [mm]']
+    return [u[i] for i in range(1, len(u) - 1) if (u[i] - u[i - 1]) * (u[i + 1] - u[i]) < 0 and abs(u[i] - 14.25) > 20.0]
+PRUEFUNGEN.append(('t91a_kurz_modal', 'lokale Extrema: Anzahl aus der CSV-Datei', 0.0, 0.0, lambda z: len(_t91_wechsel(z)) - len(tabelle_mit_kopf(z, 'Lokale Extrema')[1])))
+PRUEFUNGEN.append(('t91a_kurz_modal', 'lokale Extrema: Werte aus der CSV-Datei, größte Differenz [mm]', 0.0, 0.0006, lambda z: max(
+    abs(a - zahl(r[1])) for a, r in zip(_t91_wechsel(z), tabelle_mit_kopf(z, 'Lokale Extrema')[1]))))
+# je Stab: Extremwerte wie in den Hüllkurven, auch mit zwei Elementen (x ab Stabanfang)
+for _m in ('t91a_kurz_modal', 't91a2_kurz_zwei_elemente'):
+    for _g, _j, _soll in (('M', 2, 1729.643), ('M', 5, -1771.687), ('M', 6, 0.0), ('V', 2, 365.225), ('V', 5, -361.623), ('V', 6, 3.0), ('V', 7, 2.0)):
+        PRUEFUNGEN.append((_m, f'Schnittgrößen Stab 1: {_g}, Spalte {_j}', _soll, 0.0006, lambda z, g=_g, j=_j: _t91_stab(z, '1', g, j)))
+PRUEFUNGEN.append(('t91b_kurz_zeitintegration', 'Energie: Größtwert E_kin aus der CSV-Datei [kNm]', 0.0, 0.00006, lambda z:
+                   max(_t91_csv(z)['E_kin [kNm]']) - zv_spalte(z, 'Energiebilanz', ('E_kin',), 'max')))
+PRUEFUNGEN.append(('t91b_kurz_zeitintegration', 'CSV: kein Zug im Lager, min F Knoten 4 [kN]', 0.0, 1e-9, lambda z: min(_t91_csv(z)["F Knoten 4 z' [kN]"])))
+PRUEFUNGEN.append(('t91c_kurz_stoss', 'JSON: Größtwert w wie Knotentabelle [mm]', 0.0, 0.0006, lambda z:
+                   _t91_json(z)['extremwerte']['knoten'][1]['w']['max'] - zv_knoten(z, 2, 'w [mm]', 'max')))
+
+# T92: Hilfe zur Rayleigh-Dämpfung (V3.17.0), Sollwerte aus dem Tabellenblatt Rayleigh-Dämpfung, 0,5 und 50 Hz
+_K92 = 't92_rayleigh_hilfe'
+def _t92_wert(z, text, groesse):
+    zeile = next(r for r in z if r.startswith('##RAYLEIGH ' + text + ': '))
+    return float(re.search(r'\b' + groesse + r'=([-0-9.e]+)', zeile).group(1))
+def _t92_kurve(z, i):
+    return float(next(r for r in z if r.startswith('##RAYLEIGH_KURVE ')).split()[1 + i])
+def _t92_eigen(z, text):
+    """Zeilen Nummer, f [Hz], xi [%]"""
+    rows = [r.split()[2:] for r in z if r.startswith('##RAYLEIGH_EIGEN ' + text + ' ')]
+    return [[zahl(x) for x in r] for r in rows[1:]]
+for _t, _g, _soll, _tol in (('gleich', 'alpha', 0.311048777583, 1e-7), ('gleich', 'beta', 3.15158303e-4, 1e-10), ('verschieden', 'alpha', 1.87257647919, 1e-6),
+                            ('verschieden', 'beta', 1.25426637820e-3, 1e-9), ('start', 'alpha', 0.3, 0.0), ('start', 'beta', 0.002, 0.0)):
+    PRUEFUNGEN.append((_K92, f'{_t}: {_g}', _soll, _tol, lambda z, t=_t, g=_g: _t92_wert(z, t, g)))
+for _i, _soll in enumerate((74.586258626, 4.846354733, 8.625862586)):
+    PRUEFUNGEN.append((_K92, f'Kurve xi [%], Punkt {_i + 1} wie Tabellenblatt', _soll, 1e-5, lambda z, i=_i: _t92_kurve(z, i)))
+PRUEFUNGEN.append((_K92, 'α und β geändert: xi bei 0,5 Hz [%]', (0.4 / (2 * math.pi) + 0.001 * math.pi / 2) * 100, 1e-4, lambda z: _t92_wert(z, 'beiwerte', 'xi1')))
+PRUEFUNGEN.append((_K92, 'Eigenfrequenzen in der Tabelle', 2, 0.0, lambda z: len(_t92_eigen(z, 'start'))))
+PRUEFUNGEN.append((_K92, 'Eigenfrequenzen im Diagramm', 2, 0.0, lambda z: _t92_wert(z, 'start', 'punkte')))
+PRUEFUNGEN.append((_K92, 'xi der Eigenformen, größte Abweichung von α/(2ω) + βω/2 [%]', 0.0, 0.02, lambda z: max(
+    abs(xi - (0.3 / (4 * math.pi * f) + 0.002 * math.pi * f) * 100) for _, f, xi in _t92_eigen(z, 'start'))))
+for _text in ('ZU true', 'NEGATIV true', 'GESPEICHERT rayleigh koeffizienten 0.4 0.001'):
+    PRUEFUNGEN.append((_K92, _text, 1.0, 0.0, lambda z, t=_text: float('##RAYLEIGH_' + t in z)))
 
 
 def main():

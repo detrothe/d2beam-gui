@@ -518,7 +518,7 @@ def zv(**kw):
          "akzelerogramm": {"name": "", "t": [], "ax": [], "az": [], "ux": [], "uz": []}, "faktor": 1.0,
          "kraft_lf": 0, "kraft_f": {"form": "sprung", "amplitude": 1.0, "td": 1.0, "perioden": 1, "tabelle": ""},
          "anfang_lf": 0, "anfang_knoten": "", "anfang_richtung": 0, "anfang_wert": 0.0, "kontrollknoten": "",
-         "kontroll_richtung": 0, "tabelle_k": 10, "ausgang_art": "keiner", "ausgang_nr": 1}
+         "kontroll_richtung": 0, "tabelle_k": 10, "tabellen_voll": True, "ausgang_art": "keiner", "ausgang_nr": 1}
     z.update(kw); return z
 # t28a-c: Einmassenschwinger, Kragarm L = 4 m (masselos, EI = 48000) mit Kopfmasse 10 t: k = 3EI/L^3 = 2250 kN/m,
 #         omega = 15 rad/s; Lf 1: P = 10 kN in z an der Spitze (u_stat = 4,444 mm)
@@ -3109,5 +3109,20 @@ m = stuetze70("t70e", 500.0, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss
 m.federkennlinie("Fuss", "M", 1.0e5, 40.0, -40.0)
 zi(m, **_KOPF70, dt=0.001, dauer=2.0, tabelle_k=250, boden="generator", boden_richtung=0,
    boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""}); m.save("t70e_zi_stuetze_kippt_um.d2beam")
+
+# T91: kurze Ausgabe des Zeitverlaufs (V3.17.0, Extremwerte statt Tabellen) und Export als CSV und JSON. Zwillinge mit ausführlichen
+#      Tabellen: a t28f (modal, Ausgangszustand, Aufzeichnung), b t70d (Zeitintegration, Federn, Energie), c t68c (Stoßkörper);
+#      a2: Stab 1 aus zwei Elementen
+for _n, _quelle in (("t91a_kurz_modal", "t28f"), ("t91b_kurz_zeitintegration", "t70d_zi"), ("t91c_kurz_stoss", "t68c")):
+    _datei = [f for f in sorted(os.listdir(".")) if f.startswith(_quelle + "_")]
+    _d = json.load(open(_datei[0])); _d["zeitverlauf"]["tabellen_voll"] = False
+    _d["apptest"] = {"pdf": True, "zv_export": True}
+    json.dump(_d, open(_n + ".d2beam", "w"), indent=1)
+_d = json.load(open("t91a_kurz_modal.d2beam")); _d["elements"][0]["nTeil"] = 2; del _d["apptest"]
+json.dump(_d, open("t91a2_kurz_zwei_elemente.d2beam", "w"), indent=1)
+
+# t92: Hilfe zur Rayleigh-Dämpfung im Dialog Zeitverlauf (V3.17.0), Kontrollwerte aus dem Tabellenblatt Rayleigh-Dämpfung
+_d = json.load(open("t91a_kurz_modal.d2beam")); _d["apptest"] = {"rayleigh_hilfe": True}
+json.dump(_d, open("t92_rayleigh_hilfe.d2beam", "w"), indent=1)
 
 print("Modelle geschrieben")

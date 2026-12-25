@@ -7923,6 +7923,114 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Warnung: Knoten <x id="0" equiv-text="${nr}"/> verschiebt sich um <x id="1" equiv-text="${myFormat(groesste, 2, 2)}"/> m, das ganze System ist nur <x id="2" equiv-text="${myFormat(slmax, 2, 2)}"/> m groß. Die Rechnung gilt nur für kleine Verformungen, vermutlich kippt das Tragwerk um.</source>
   <target>Avviso: il nodo <x id="0" equiv-text="${nr}"/> si sposta di <x id="1" equiv-text="${myFormat(groesste, 2, 2)}"/> m, mentre l’intero sistema misura solo <x id="2" equiv-text="${myFormat(slmax, 2, 2)}"/> m. Il calcolo vale solo per piccole deformazioni; probabilmente la struttura si ribalta.</target>
 </trans-unit>
+<trans-unit id="se36a211835581a7f">
+  <source>ausführliche Tabellen in Ausdruck und PDF (sonst nur Extremwerte)</source>
+  <target>tabelle dettagliate nella stampa e nel PDF (altrimenti solo i valori estremi)</target>
+</trans-unit>
+<trans-unit id="scb227f64235bf5df">
+  <source>Eindrückung</source>
+  <target>Penetrazione</target>
+</trans-unit>
+<trans-unit id="s0247a9e7eb5777a4">
+  <source>Zeitverlauf als Datei speichern:</source>
+  <target>Salva la storia temporale come file:</target>
+</trans-unit>
+<trans-unit id="saf0929d7c986a0ef">
+  <source>Tabelle für Excel, LibreOffice Calc usw.</source>
+  <target>Tabella per Excel, LibreOffice Calc ecc.</target>
+</trans-unit>
+<trans-unit id="sa4888660b9820fff">
+  <source>Zeitreihen und Extremwerte, z. B. für Python</source>
+  <target>Serie temporali e valori estremi, p. es. per Python</target>
+</trans-unit>
+<trans-unit id="s6180923d6dc79700">
+  <source>Extremwerte im Zeitverlauf</source>
+  <target>Valori estremi nella storia temporale</target>
+</trans-unit>
+<trans-unit id="s6d2682d78c8b25a0">
+  <source>Verschiebung des Kontrollknotens, Summen der Lagerkräfte und Anregung</source>
+  <target>Spostamento del nodo di controllo, somme delle reazioni vincolari ed eccitazione</target>
+</trans-unit>
+<trans-unit id="s3fceb2d3deb4130b">
+  <source>lokales Maximum bzw. Minimum</source>
+  <target>massimo o minimo locale</target>
+</trans-unit>
+<trans-unit id="sa58d8979a9471143">
+  <source>Lokale Extrema</source>
+  <target>Estremi locali</target>
+</trans-unit>
+<trans-unit id="s7740fae84c433ec3">
+  <source>je Größe die <x id="0" equiv-text="${LOKALE_EXTREMA}"/> größten, nach der Zeit geordnet</source>
+  <target>i <x id="0" equiv-text="${LOKALE_EXTREMA}"/> maggiori per grandezza, in ordine di tempo</target>
+</trans-unit>
+<trans-unit id="s36e93016cb021846">
+  <source>Gefundene lokale Extrema</source>
+  <target>Estremi locali trovati</target>
+</trans-unit>
+<trans-unit id="s6bb84454cc3895ac">
+  <source>Schwankungen unter <x id="0" equiv-text="${myFormat(EXTREMA_SCHWELLE * 100.0, 0, 1)}"/> % des Bereichs zählen nicht.</source>
+  <target>Le variazioni inferiori al <x id="0" equiv-text="${myFormat(EXTREMA_SCHWELLE * 100.0, 0, 1)}"/> % dell’intervallo non vengono contate.</target>
+</trans-unit>
+<trans-unit id="sf8eb4e8d292caae0">
+  <source>Energie</source>
+  <target>Energia</target>
+</trans-unit>
+<trans-unit id="s7bcbee637d9c22a6">
+  <source>Wert am Ende der Rechnung</source>
+  <target>Valore alla fine del calcolo</target>
+</trans-unit>
+<trans-unit id="s82206e209c7d46f8">
+  <source>Extremwerte der Schnittgrößen</source>
+  <target>Valori estremi delle sollecitazioni</target>
+</trans-unit>
+<trans-unit id="s3ea0148a486abdce">
+  <source>(je Stab, größter und kleinster Wert der Hüllkurven)</source>
+  <target>(per asta, valore massimo e minimo degli inviluppi)</target>
+</trans-unit>
+<trans-unit id="secd9af49844295f1">
+  <source>Schnittgröße</source>
+  <target>Sollecitazione</target>
+</trans-unit>
+<trans-unit id="s67c27a6b49e3104e">
+  <source>Die größten sind die mit dem größten Abstand zum Ausgangszustand.</source>
+  <target>I maggiori sono quelli più lontani dallo stato iniziale.</target>
+</trans-unit>
+<trans-unit id="sc48c0a1ce2cdbf2e">
+  <source>α und β aus dem Diagramm bestimmen</source>
+  <target>Determinare α e β dal diagramma</target>
+</trans-unit>
+<trans-unit id="s4ef8f33c84ff5237">
+  <source>gleiche Dämpfung bei beiden Frequenzen</source>
+  <target>stesso smorzamento a entrambe le frequenze</target>
+</trans-unit>
+<trans-unit id="s129b8c99c1aa49ef">
+  <source>Aus f und ξ folgen α und β. Du kannst auch α und β ändern, dann folgt ξ.</source>
+  <target>Da f e ξ risultano α e β. Puoi anche modificare α e β, allora risulta ξ.</target>
+</trans-unit>
+<trans-unit id="s3eb86f8b36681e30">
+  <source>erste und letzte Eigenfrequenz einsetzen</source>
+  <target>inserire la prima e l'ultima frequenza propria</target>
+</trans-unit>
+<trans-unit id="s767fb137cc942204">
+  <source>Nach dem ersten Rechnen stehen hier auch die Eigenfrequenzen des Systems.</source>
+  <target>Dopo il primo calcolo compaiono qui anche le frequenze proprie del sistema.</target>
+</trans-unit>
+<trans-unit id="s6fd0a572b643a5ea">
+  <source>Diagramm von</source>
+  <target>Diagramma da</target>
+</trans-unit>
+<trans-unit id="s8518b9decd27a636">
+  <source>Rote Punkte: Eigenfrequenzen der letzten Rechnung. Rote Zahlen: Nummer der Eigenform. Quadrate: f₁ und f₂.</source>
+  <target>Punti rossi: frequenze proprie dell'ultimo calcolo. Numeri rossi: numero della forma propria. Quadrati: f₁ e f₂.</target>
+</trans-unit>
+<trans-unit id="s99df2253baa0fe81">
+  <source>α und β übernehmen</source>
+  <target>applicare α e β</target>
+</trans-unit>
+<trans-unit id="s042ffbfd40b42c47">
+  <source>Frequenz f [Hz]</source>
+  <target>Frequenza f [Hz]</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -1,5 +1,5 @@
 import { komb_name, komb_titel } from './kombination_nl';
-import { el_name } from './elementnamen';
+import { el_name, el_gruppe } from './elementnamen';
 import { msg, str } from '@lit/localize';
 import { myFormat } from './utility'
 
@@ -12,7 +12,7 @@ import { neigv, ausgabe_gleichgewichtSG, dyn_neigv } from "./rechnen_optionen";
 import { type TLaststeigerung, type TBauZustand } from "./rechnen_typen";
 import { el, lagerkraft } from "./rechnen_system";
 import { THIIO_flag, matprop_flag, einheit_kraft, faktor_einheit_kraft, zeitintegration } from "./rechnen_optionen";
-import { nelem, nnodes, nodeDisp0, nelem_Balken, nNodeDisps, nkombinationen, nlastfaelle, nelem_Balken_Bettung } from "./rechnen_zustand";
+import { node, nelem, nnodes, nodeDisp0, nelem_Balken, nNodeDisps, nkombinationen, nlastfaelle, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System } from "./globals";
 
 import { prot_eingabe, ausfall_text } from "./prot_eingabe"
@@ -23,6 +23,7 @@ import { dyn_modal, G_ERDE, zv_erg, zeitverlauf, zeitverlauf_rechnen, dt_automat
 import { multimodal_bericht } from "./multimodal"
 import { verschiebung_bericht, type TVsErgebnis } from "./stockwerk"
 import { achsteilung, diagramm_karte, type TAchsteilung } from "./zv_karte"
+import { csv_text, export_zahl, groesste_extrema, json_text, lokale_extrema, text_speichern, EXTREMA_SCHWELLE, type TExportReihe } from "./zv_export"
 
 //---------------------------------------------------------------------------------------------------------------
 // Spalte „Extremwert“ im Tabellenkopf der Schnittgrößen: ohne Überschrift und ohne eigene Hintergrundfarbe
@@ -2049,8 +2050,9 @@ export function zeitverlauf_eingabe_text(): string[] {
     }
     let text_dt = 'Δt = ' + myFormat(z.dt, 0, 6) + ' s'
     if (dt_automatisch(z)) text_dt = msg('Δt automatisch')
-    zeilen.push(text_dt + ', ' + msg('Dauer') + ' ' + myFormat(z.dauer, 0, 4) + ' s; '
-        + msg(str`Tabelle: jeder ${z.tabelle_k}. Zeitschritt`))
+    let text_tabelle = ''
+    if (z.tabellen_voll) text_tabelle = '; ' + msg(str`Tabelle: jeder ${z.tabelle_k}. Zeitschritt`)
+    zeilen.push(text_dt + ', ' + msg('Dauer') + ' ' + myFormat(z.dauer, 0, 4) + ' s' + text_tabelle)
     if (z.daempfung === 'einheitlich') zeilen.push(msg('Dämpfung') + ': ξ = ' + myFormat(z.xi, 0, 3) + ' % ' + msg('in allen Eigenformen'))
     else if (z.daempfung === 'liste') zeilen.push(msg('Dämpfung') + ' ' + msg('je Eigenform') + ': ξ = ' + z.xi_liste + ' %')
     else {
@@ -2698,6 +2700,7 @@ export type TZVBlock =
     | { art: 'absatz', html: string }
     | { art: 'tabelle', titel: string, kopf: [string, string][], zeilen: string[][] }
     | { art: 'diagramm', unten: TZVUnten, feder?: number, nur_tab?: boolean }
+    | { art: 'export' }                  // Knöpfe für CSV und JSON, nur im Tab
 
 //-----------------------------------------------------------------------------------------------------------
 function ausgabe_zeitverlauf(newDiv: HTMLDivElement) {
@@ -2745,6 +2748,10 @@ function bloecke_ausgeben(newDiv: HTMLDivElement, bl: TZVBlock[]) {
     //-------------------------------------------------------------------------------------------------------
     const absatz = (html: string) => { const p = document.createElement("p"); p.innerHTML = html; newDiv?.appendChild(p); }
     for (const b of bl) {
+        if (b.art === 'export') {
+            newDiv?.appendChild(export_knoepfe())
+            continue
+        }
         if (b.art === 'diagramm') {
             // im Tab nur die Diagramme der Federn (die übrigen zeigt der Kurvenkasten), als SVG
             if (b.feder === undefined) continue
@@ -2786,6 +2793,242 @@ function bloecke_ausgeben(newDiv: HTMLDivElement, bl: TZVBlock[]) {
             }
         }
     }
+}
+
+//-----------------------------------------------------------------------------------------------------------
+// Kurze Ausgabe und Export (V3.17.0)
+
+const LOKALE_EXTREMA = 10                // so viele lokale Extrema je Größe
+
+interface TZVExtremReihe {
+    name: string;                        // HTML
+    einheit: string;
+    werte: Float64Array;                 // m, rad, kN, m/s²
+    art: 'weg' | 'kraft' | 'wert';
+    stat: number | null;                 // Anteil des Ausgangszustands
+    lokal: boolean;                      // auch lokale Extrema ausgeben
+    skala: number;                       // Größtwert der Art, Rundungsreste darunter werden null
+}
+
+interface TZVStabExtrem extends TExtrem { x_max: number, x_min: number }
+
+function html_als_text(html: string): string {
+    // „ΣA<sub>x</sub>“ -> „ΣA_x“
+    return html.replace(/<sub>/g, '_').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ')
+}
+
+function zv_kraft_html(k: TZVKraft): string {
+    return zv_kraft_name(k).replace(/<tspan[^>]*>/g, '<sub>').replace(/<\/tspan>/g, '</sub>')
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function zv_extrem_reihen(z: TZVErgebnis): TZVExtremReihe[] {
+    //-------------------------------------------------------------------------------------------------------
+    // Zeitreihen am Kontrollknoten, Summen der Lagerkräfte und Anregung mit dem Anteil des Ausgangszustands
+    let stat_u: number | null = null
+    let stat_x: number | null = null
+    let stat_z: number | null = null
+    if (z.statik) {
+        if (z.kontroll_knoten >= 0) stat_u = z.statik.knoten[z.kontroll_knoten][z.kontroll_richtung]
+        stat_x = 0.0
+        stat_z = 0.0
+        z.lager.forEach((l, k) => {
+            const kraft = z.statik!.lager[k]
+            const co = node[k].co
+            const si = node[k].si
+            if (l[0]) {
+                stat_x! += co * kraft[0]
+                stat_z! -= si * kraft[0]
+            }
+            if (l[1]) {
+                stat_x! += si * kraft[1]
+                stat_z! += co * kraft[1]
+            }
+        })
+    }
+    const reihen: TZVExtremReihe[] = []
+    const dazu = (name: string, einheit: string, werte: Float64Array | null, art: TZVExtremReihe['art'], stat: number | null, lokal: boolean) => {
+        if (werte) reihen.push({ name: name, einheit: einheit, werte: werte, art: art, stat: stat, lokal: lokal, skala: 0.0 })
+    }
+    dazu(zv_kontroll_text(), z.kontroll_richtung === 2 ? 'mrad' : 'mm', z.u_k, 'weg', stat_u, true)
+    dazu('ΣA<sub>x</sub>', einheit_kraft, z.Vx, 'kraft', stat_x, true)
+    dazu('ΣA<sub>z</sub>', einheit_kraft, z.Vz, 'kraft', stat_z, true)
+    dazu('a<sub>gx</sub>', 'm/s²', z.agx, 'wert', null, false)
+    dazu('a<sub>gz</sub>', 'm/s²', z.agz, 'wert', null, false)
+    dazu('u<sub>gx</sub>', 'mm', z.ugx, 'weg', null, false)
+    dazu('u<sub>gz</sub>', 'mm', z.ugz, 'weg', null, false)
+    dazu('f(t)', '', z.f, 'wert', null, false)
+    // die Kontaktkraft steht schon beim Stoßkörper, der Faktor ist f(t)
+    if (z.kraft && z.kraft.art !== 'faktor' && z.kraft.art !== 'stoss') {
+        dazu(zv_kraft_html(z.kraft), zv_kraft_einheit(z.kraft), z.kraft.werte, 'kraft', null, false)
+    }
+    return reihen
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function zv_stab_extrema(z: TZVErgebnis): { name: string, werte: (TZVStabExtrem | null)[] }[] {
+    //-------------------------------------------------------------------------------------------------------
+    // größter und kleinster Wert von N, V und M je Eingabestab, x vom Stabanfang über alle Elemente des Stabes
+    const staebe: { nr: number, name: string, laenge: number, werte: (TZVStabExtrem | null)[] }[] = []
+    z.huelle.forEach((h, ie) => {
+        const nr = el_gruppe(ie)
+        let stab = staebe[staebe.length - 1]
+        if (!stab || nr < 0 || stab.nr !== nr) {
+            stab = { nr: nr, name: nr < 0 ? el_name(ie) : String(nr), laenge: 0.0, werte: [null, null, null] }
+            staebe.push(stab)
+        }
+        const x0 = stab.laenge
+        stab.laenge += el[ie]?.sl ?? 0.0
+        if (!el[ie]?.isActive) return
+        for (let p = 0; p < h.x.length; p++) {
+            for (let c = 0; c < 3; c++) {
+                if (c > 0 && el[ie].neqe === 4) continue        // Fachwerkstab: nur N
+                const w = h.werte[p][c]
+                const x = x0 + h.x[p]
+                const e = stab.werte[c]
+                if (!e) {
+                    stab.werte[c] = { ...w, x_max: x, x_min: x }
+                    continue
+                }
+                if (w.max > e.max) {
+                    e.max = w.max
+                    e.tmax = w.tmax
+                    e.x_max = x
+                }
+                if (w.min < e.min) {
+                    e.min = w.min
+                    e.tmin = w.tmin
+                    e.x_min = x
+                }
+            }
+        }
+    })
+    return staebe.filter((s) => s.werte.some((e) => e !== null))
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zv_export_reihen(): TExportReihe[] {
+    //-------------------------------------------------------------------------------------------------------
+    // alle gespeicherten Zeitpunkte in Anzeigeeinheiten
+    const z = zv_erg
+    if (!z) return []
+    const fk = faktor_einheit_kraft
+    const reihen: TExportReihe[] = [{ name: 't', einheit: 's', werte: z.t, faktor: 1.0 }]
+    for (const r of zv_extrem_reihen(z)) {
+        let faktor = 1.0
+        if (r.art === 'weg') faktor = 1000.0
+        else if (r.art === 'kraft') faktor = fk
+        reihen.push({ name: html_als_text(r.name), einheit: r.einheit, werte: r.werte, faktor: faktor })
+    }
+    if (z.direkt) {
+        const en = z.direkt.energie
+        const e = einheit_kraft + 'm'
+        reihen.push({ name: 'E_kin', einheit: e, werte: en.kin, faktor: fk })
+        reihen.push({ name: 'E_el', einheit: e, werte: en.el, faktor: fk })
+        reihen.push({ name: 'E_D', einheit: e, werte: en.daempfung, faktor: fk })
+        if (en.federn) reihen.push({ name: 'E_hyst', einheit: e, werte: en.federn, faktor: fk })
+        reihen.push({ name: 'E_0 + W', einheit: e, werte: en.W.map((w) => w + en.E0), faktor: fk })
+    }
+    for (const fe of z.federn) {
+        const moment = fe.art === 'M'
+        reihen.push({ name: 's ' + fe.name, einheit: moment ? 'mrad' : 'mm', werte: fe.s, faktor: 1000.0 })
+        reihen.push({ name: 'F ' + fe.name, einheit: moment ? einheit_kraft + 'm' : einheit_kraft, werte: fe.F, faktor: fk })
+        if (fe.N) reihen.push({ name: 'N ' + fe.name, einheit: einheit_kraft, werte: fe.N, faktor: fk })
+    }
+    if (z.stoss) {
+        const w = z.stoss.werte
+        reihen.push({ name: msg('Kontaktkraft') + ' F', einheit: einheit_kraft, werte: w.F, faktor: fk })
+        reihen.push({ name: msg('Eindrückung') + ' s', einheit: 'mm', werte: w.s, faktor: 1000.0 })
+        reihen.push({ name: msg('Stoßkörper') + ' y', einheit: 'mm', werte: w.y, faktor: 1000.0 })
+        reihen.push({ name: msg('Stoßkörper') + ' v', einheit: 'm/s', werte: w.v, faktor: 1.0 })
+    }
+    return reihen
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function zv_export_json(): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Zeitreihen, Angaben zur Rechnung und Extremwerte, alles in Anzeigeeinheiten
+    const z = zv_erg
+    if (!z) return ''
+    const fk = faktor_einheit_kraft
+    const extrem = (e: TExtrem, faktor: number) => {
+        return { max: export_zahl(e.max * faktor), t_max: export_zahl(e.tmax), min: export_zahl(e.min * faktor), t_min: export_zahl(e.tmin) }
+    }
+
+    const knoten: object[] = []
+    z.knoten.forEach((k, i) => {
+        const zeile: any = { knoten: i + 1, u: extrem(k[0], 1000.0), w: extrem(k[1], 1000.0) }
+        if (System === 0) zeile.phi = extrem(k[2], 1000.0)
+        knoten.push(zeile)
+    })
+    const lager: object[] = []
+    z.lager.forEach((l, i) => {
+        const zeile: any = { knoten: i + 1 }
+        const namen = ['Ax', 'Az', 'My']
+        for (let j = 0; j < 3; j++) {
+            const e = l[j]
+            if (e && (j < 2 || System === 0)) zeile[namen[j]] = extrem(e, fk)
+        }
+        if (Object.keys(zeile).length > 1) lager.push(zeile)
+    })
+    const stabenden: object[] = []
+    z.stab.forEach((s, ie) => {
+        if (!el[ie]?.isActive) return
+        const zeile: any = { element: el_name(ie) }
+        const namen = ['Na', 'Va', 'Ma', 'Ne', 'Ve', 'Me']
+        for (let c = 0; c < 6; c++) {
+            if ((el[ie].neqe === 4 || System !== 0) && (c === 2 || c === 5)) continue
+            zeile[namen[c]] = extrem(s[c], fk)
+        }
+        stabenden.push(zeile)
+    })
+    const schnittgroessen: object[] = []
+    for (const s of zv_stab_extrema(z)) {
+        const zeile: any = { stab: s.name }
+        const namen = ['N', 'V', 'M']
+        for (let c = 0; c < 3; c++) {
+            const e = s.werte[c]
+            if (e && (c === 0 || System === 0)) zeile[namen[c]] = { ...extrem(e, fk), x_max: export_zahl(e.x_max), x_min: export_zahl(e.x_min) }
+        }
+        schnittgroessen.push(zeile)
+    }
+
+    let verfahren = 'modal'
+    let dt = z.t[1] - z.t[0]
+    if (z.direkt) {
+        verfahren = z.direkt.verfahren
+        dt = z.direkt.dt
+    } else if (z.fna) verfahren = 'FNA, ' + z.fna.verfahren
+    const angaben: any = {
+        programm: 'd2beam', verfahren: verfahren, dt: export_zahl(dt), dauer: export_zahl(z.t[z.t.length - 1]), xi_prozent: z.xi.map((x) => export_zahl(x * 100.0)),
+        ausgangszustand: z.statik ? z.statik.name : null,
+        einheiten: { t: 's', x: 'm', verschiebung: 'mm', verdrehung: 'mrad', kraft: einheit_kraft, moment: einheit_kraft + 'm' }
+    }
+    if (z.direkt) angaben.energie_differenz_prozent = export_zahl(z.direkt.energie.rest * 100.0)
+    return json_text(angaben, zv_export_reihen(), { knoten: knoten, lager: lager, stabenden: stabenden, schnittgroessen: schnittgroessen })
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function export_knoepfe(): HTMLElement {
+    //-------------------------------------------------------------------------------------------------------
+    // Zeitverlauf als Datei speichern, nur im Tab Ausdruck
+    const p = document.createElement('p')
+    p.className = 'zv_export'
+    p.appendChild(document.createTextNode(msg('Zeitverlauf als Datei speichern:') + ' '))
+    const knopf = (text: string, tooltip: string, aktion: () => void) => {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.textContent = text
+        b.title = tooltip
+        b.style.fontSize = '1rem'
+        b.style.marginRight = '0.5rem'
+        b.addEventListener('click', aktion)
+        p.appendChild(b)
+    }
+    knopf('CSV', msg('Tabelle für Excel, LibreOffice Calc usw.'), () => { text_speichern(csv_text(zv_export_reihen(), navigator.language), 'zeitverlauf.csv', 'csv') })
+    knopf('JSON', msg('Zeitreihen und Extremwerte, z. B. für Python'), () => { text_speichern(zv_export_json(), 'zeitverlauf.json', 'json') })
+    return p
 }
 
 //-----------------------------------------------------------------------------------------------------------
@@ -2858,8 +3101,9 @@ export function zeitverlauf_bericht(): TZVBlock[] {
         }
         if (f.xi_gekappt) absatz(msg('Hinweis: bei steifen Ansatzvektoren wurde der Dämpfungsgrad auf 99 % begrenzt'))
     }
-    for (const t of zeitverlauf_ergebnistext()) absatz(t)
-    {
+    bl.push({ art: 'export' })
+    if (z.tabellen_voll) {
+        for (const t of zeitverlauf_ergebnistext()) absatz(t)
         const summe = (w: Float64Array) => {
             let imax = 0, imin = 0
             for (let i = 1; i < w.length; i++) { if (w[i] > w[imax]) imax = i; if (w[i] < w[imin]) imin = i }
@@ -2871,7 +3115,7 @@ export function zeitverlauf_bericht(): TZVBlock[] {
     }
 
     // größte und kleinste Werte der dargestellten Last (die Kontaktkraft steht schon beim Stoßkörper)
-    if (z.kraft && z.kraft.art !== 'faktor' && z.kraft.art !== 'stoss') {
+    if (z.tabellen_voll && z.kraft && z.kraft.art !== 'faktor' && z.kraft.art !== 'stoss') {
         const w = z.kraft.werte
         let imax = 0, imin = 0
         for (let i = 1; i < w.length; i++) { if (w[i] > w[imax]) imax = i; if (w[i] < w[imin]) imin = i }
@@ -2890,8 +3134,76 @@ export function zeitverlauf_bericht(): TZVBlock[] {
         if (hi - lo > 1e-6 * Math.max(s_F, 1e-12)) bl.push({ art: 'diagramm', unten: u })
     }
 
+    // Extremwerte am Kontrollknoten, der Summen der Lagerkräfte und der Anregung, dazu die größten lokalen Extrema
+    if (!z.tabellen_voll) {
+        const reihen = zv_extrem_reihen(z)
+        const extrem_von = (w: Float64Array): TExtrem => {
+            const e: TExtrem = { max: w[0], tmax: z.t[0], min: w[0], tmin: z.t[0] }
+            for (let i = 1; i < w.length; i++) {
+                if (w[i] > e.max) { e.max = w[i]; e.tmax = z.t[i] }
+                if (w[i] < e.min) { e.min = w[i]; e.tmin = z.t[i] }
+            }
+            return e
+        }
+        const format = (r: TZVExtremReihe) => {
+            if (r.art === 'kraft') return fmt_F
+            if (r.art === 'weg') return (x: number) => fmt_u(x, r.skala)
+            return (x: number) => fmt_w(x, r.skala)
+        }
+        for (const r of reihen) {
+            // Rundungsreste wie in den übrigen Tabellen
+            if (r.name === 'ΣA<sub>x</sub>' || r.name === 'ΣA<sub>z</sub>') r.skala = s_F
+            else if (r.lokal) r.skala = z.kontroll_richtung === 2 ? s_phi : s_u
+            else r.skala = groesst(Array.from(r.werte))
+        }
+
+        titel = "<b>" + msg('Extremwerte im Zeitverlauf') + "</b>"
+        const kopf: [string, string][] = [[msg('Größe'), msg('Verschiebung des Kontrollknotens, Summen der Lagerkräfte und Anregung')]]
+        if (st) kopf.push(['stat.', msg('Anteil des statischen Ausgangszustands')])
+        kopf.push(['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], ['min', msg('Kleinstwert')], ['t&nbsp;[s]', msg('Zeitpunkt')])
+        const zeilen: string[][] = []
+        for (const r of reihen) {
+            const f = format(r)
+            const zeile = [html_als_text(r.name) + (r.einheit !== '' ? ' [' + r.einheit + ']' : '')]
+            if (st) zeile.push(r.stat === null ? '-' : f(r.stat))
+            zeile.push(...ext(extrem_von(r.werte), f, r.skala))
+            zeilen.push(zeile)
+        }
+        tabelle(kopf, zeilen)
+
+        // lokale Extrema: je Größe zwei Spalten, die Zeitpunkte sind verschieden
+        const kopf_lokal: [string, string][] = []
+        const spalten: string[][] = []
+        const anzahl_text: string[] = []
+        for (const r of reihen) {
+            if (!r.lokal) continue
+            const e = extrem_von(r.werte)
+            if (e.max - e.min <= 1e-6 * r.skala) continue
+            const alle = lokale_extrema(r.werte)
+            if (alle.length === 0) continue
+            const f = format(r)
+            const auswahl = groesste_extrema(r.werte, alle, r.stat ?? 0.0, LOKALE_EXTREMA)
+            kopf_lokal.push(['t&nbsp;[s]', msg('Zeitpunkt')], [r.name + '&nbsp;[' + r.einheit + ']', msg('lokales Maximum bzw. Minimum')])
+            spalten.push(auswahl.map((i) => fmt_t(z.t[i])), auswahl.map((i) => f(r.werte[i])))
+            anzahl_text.push(r.name + ': ' + alle.length)
+        }
+        if (spalten.length > 0) {
+            titel = "<b>" + msg('Lokale Extrema') + "</b> (" + msg(str`je Größe die ${LOKALE_EXTREMA} größten, nach der Zeit geordnet`) + ")"
+            const zeilen_lokal: string[][] = []
+            for (let i = 0; i < LOKALE_EXTREMA; i++) {
+                if (spalten.every((s) => i >= s.length)) break
+                zeilen_lokal.push(spalten.map((s) => s[i] ?? ''))
+            }
+            tabelle(kopf_lokal, zeilen_lokal)
+            let text = msg('Gefundene lokale Extrema') + ': ' + anzahl_text.join(', ') + '. '
+                + msg(str`Schwankungen unter ${myFormat(EXTREMA_SCHWELLE * 100.0, 0, 1)} % des Bereichs zählen nicht.`)
+            if (st) text += ' ' + msg('Die größten sind die mit dem größten Abstand zum Ausgangszustand.')
+            absatz(text)
+        }
+    }
+
     // Zeitverlauf am Kontrollknoten
-    {
+    if (z.tabellen_voll) {
         titel = "<b>" + msg('Zeitverlauf am Kontrollknoten') + "</b> (" + msg(str`jeder ${z.tabelle_k}. Zeitschritt`) + ")"
         const e = z.kontroll_richtung === 2 ? 'mrad' : 'mm'
         const kopf: [string, string][] = [['t&nbsp;[s]', msg('Zeit')]]
@@ -2935,7 +3247,20 @@ export function zeitverlauf_bericht(): TZVBlock[] {
         if (en.federn) kopf.push([msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D − E_hyst, bei HHT-α die numerische Dämpfung')])
         else kopf.push([msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D, bei HHT-α die numerische Dämpfung')])
         const zeilen: string[][] = []
-        for (let i = 0; i < z.t.length; i += z.tabelle_k) {
+        // kurz: Größtwert und Stand am Ende
+        if (!z.tabellen_voll) {
+            kopf.length = 0
+            kopf.push([msg('Energie') + e, msg('Energiebilanz')], ['max', msg('Größtwert')], ['t&nbsp;[s]', msg('Zeitpunkt')], [msg('Ende'), msg('Wert am Ende der Rechnung')])
+            const anteile: [string, Float64Array, number][] = [['E_kin', en.kin, 0.0], ['E_el', en.el, 0.0], ['E_D', en.daempfung, 0.0]]
+            if (en.federn) anteile.push(['E_hyst', en.federn, 0.0])
+            anteile.push(['E_0 + W', en.W, en.E0])
+            for (const [name, w, dazu] of anteile) {
+                let imax = 0
+                for (let i = 1; i < w.length; i++) if (w[i] > w[imax]) imax = i
+                zeilen.push([name, fmt_E(w[imax] + dazu), fmt_t(z.t[imax]), fmt_E(w[w.length - 1] + dazu)])
+            }
+        }
+        for (let i = 0; z.tabellen_voll && i < z.t.length; i += z.tabelle_k) {
             const zufuhr = en.E0 + en.W[i]
             const zeile = [fmt_t(z.t[i]), fmt_E(en.kin[i]), fmt_E(en.el[i]), fmt_E(en.daempfung[i])]
             let differenz = zufuhr - en.kin[i] - en.el[i] - en.daempfung[i]
@@ -3085,8 +3410,29 @@ export function zeitverlauf_bericht(): TZVBlock[] {
         tabelle(kopf, zeilen)
     }
 
+    // Extremwerte der Schnittgrößen je Stab (größte und kleinste Werte der Hüllkurven, wie in der Grafik mit Zwischenstellen)
+    if (!z.tabellen_voll) {
+        titel = "<b>" + msg('Extremwerte der Schnittgrößen') + "</b> " + msg('(je Stab, größter und kleinster Wert der Hüllkurven)')
+        const kopf: [string, string][] = [['El No', msg('Stabnummer')], [msg('Größe'), msg('Schnittgröße')],
+            ['max', msg('Größtwert')], ['x&nbsp;[m]', msg('Stelle im Stab')], ['t&nbsp;[s]', msg('Zeitpunkt')],
+            ['min', msg('Kleinstwert')], ['x&nbsp;[m]', msg('Stelle im Stab')], ['t&nbsp;[s]', msg('Zeitpunkt')]]
+        const zeilen: string[][] = []
+        for (const s of zv_stab_extrema(z)) {
+            const namen: [number, string][] = [[2, 'M [' + einheit_kraft + 'm]'], [1, 'V [' + einheit_kraft + ']'], [0, 'N [' + einheit_kraft + ']']]
+            for (const [c, name] of namen) {
+                const e = s.werte[c]
+                if (!e || (c > 0 && !mit_phi)) continue
+                const w = ext(e, fmt_F, s_F)
+                const x_max = w[1] === '-' ? '-' : myFormat(e.x_max, 2, 3)
+                const x_min = w[3] === '-' ? '-' : myFormat(e.x_min, 2, 3)
+                zeilen.push([s.name, name, w[0], x_max, w[1], w[2], x_min, w[3]])
+            }
+        }
+        if (zeilen.length > 0) tabelle(kopf, zeilen)
+    }
+
     // Hüllkurven der Schnittgrößen entlang der Stäbe (M, V, N), Zustandslinien nach Konvention I
-    {
+    if (z.tabellen_voll) {
         const arten: [number, string, string][] = [[2, 'M', einheit_kraft + 'm'], [1, 'V', einheit_kraft], [0, 'N', einheit_kraft]]
         for (const [c, g, e] of arten) {
             if (c > 0 && !mit_phi) continue

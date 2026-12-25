@@ -7923,6 +7923,114 @@ The file is saved in the default download folder</target>
   <source>Warnung: Knoten <x id="0" equiv-text="${nr}"/> verschiebt sich um <x id="1" equiv-text="${myFormat(groesste, 2, 2)}"/> m, das ganze System ist nur <x id="2" equiv-text="${myFormat(slmax, 2, 2)}"/> m groß. Die Rechnung gilt nur für kleine Verformungen, vermutlich kippt das Tragwerk um.</source>
   <target>Warning: node <x id="0" equiv-text="${nr}"/> moves by <x id="1" equiv-text="${myFormat(groesste, 2, 2)}"/> m, while the whole system is only <x id="2" equiv-text="${myFormat(slmax, 2, 2)}"/> m in size. The calculation is only valid for small deformations; the structure is probably overturning.</target>
 </trans-unit>
+<trans-unit id="se36a211835581a7f">
+  <source>ausführliche Tabellen in Ausdruck und PDF (sonst nur Extremwerte)</source>
+  <target>detailed tables in printout and PDF (otherwise extreme values only)</target>
+</trans-unit>
+<trans-unit id="scb227f64235bf5df">
+  <source>Eindrückung</source>
+  <target>Indentation</target>
+</trans-unit>
+<trans-unit id="s0247a9e7eb5777a4">
+  <source>Zeitverlauf als Datei speichern:</source>
+  <target>Save time history as a file:</target>
+</trans-unit>
+<trans-unit id="saf0929d7c986a0ef">
+  <source>Tabelle für Excel, LibreOffice Calc usw.</source>
+  <target>Table for Excel, LibreOffice Calc etc.</target>
+</trans-unit>
+<trans-unit id="sa4888660b9820fff">
+  <source>Zeitreihen und Extremwerte, z. B. für Python</source>
+  <target>Time series and extreme values, e.g. for Python</target>
+</trans-unit>
+<trans-unit id="s6180923d6dc79700">
+  <source>Extremwerte im Zeitverlauf</source>
+  <target>Extreme values in the time history</target>
+</trans-unit>
+<trans-unit id="s6d2682d78c8b25a0">
+  <source>Verschiebung des Kontrollknotens, Summen der Lagerkräfte und Anregung</source>
+  <target>Displacement of the control node, sums of the support forces and excitation</target>
+</trans-unit>
+<trans-unit id="s3fceb2d3deb4130b">
+  <source>lokales Maximum bzw. Minimum</source>
+  <target>local maximum or minimum</target>
+</trans-unit>
+<trans-unit id="sa58d8979a9471143">
+  <source>Lokale Extrema</source>
+  <target>Local extrema</target>
+</trans-unit>
+<trans-unit id="s7740fae84c433ec3">
+  <source>je Größe die <x id="0" equiv-text="${LOKALE_EXTREMA}"/> größten, nach der Zeit geordnet</source>
+  <target>the <x id="0" equiv-text="${LOKALE_EXTREMA}"/> largest per quantity, in order of time</target>
+</trans-unit>
+<trans-unit id="s36e93016cb021846">
+  <source>Gefundene lokale Extrema</source>
+  <target>Local extrema found</target>
+</trans-unit>
+<trans-unit id="s6bb84454cc3895ac">
+  <source>Schwankungen unter <x id="0" equiv-text="${myFormat(EXTREMA_SCHWELLE * 100.0, 0, 1)}"/> % des Bereichs zählen nicht.</source>
+  <target>Fluctuations below <x id="0" equiv-text="${myFormat(EXTREMA_SCHWELLE * 100.0, 0, 1)}"/> % of the range are not counted.</target>
+</trans-unit>
+<trans-unit id="sf8eb4e8d292caae0">
+  <source>Energie</source>
+  <target>Energy</target>
+</trans-unit>
+<trans-unit id="s7bcbee637d9c22a6">
+  <source>Wert am Ende der Rechnung</source>
+  <target>Value at the end of the calculation</target>
+</trans-unit>
+<trans-unit id="s82206e209c7d46f8">
+  <source>Extremwerte der Schnittgrößen</source>
+  <target>Extreme values of the internal forces</target>
+</trans-unit>
+<trans-unit id="s3ea0148a486abdce">
+  <source>(je Stab, größter und kleinster Wert der Hüllkurven)</source>
+  <target>(per member, largest and smallest value of the envelopes)</target>
+</trans-unit>
+<trans-unit id="secd9af49844295f1">
+  <source>Schnittgröße</source>
+  <target>Internal force</target>
+</trans-unit>
+<trans-unit id="s67c27a6b49e3104e">
+  <source>Die größten sind die mit dem größten Abstand zum Ausgangszustand.</source>
+  <target>The largest are those farthest from the initial state.</target>
+</trans-unit>
+<trans-unit id="sc48c0a1ce2cdbf2e">
+  <source>α und β aus dem Diagramm bestimmen</source>
+  <target>Determine α and β from the diagram</target>
+</trans-unit>
+<trans-unit id="s4ef8f33c84ff5237">
+  <source>gleiche Dämpfung bei beiden Frequenzen</source>
+  <target>same damping at both frequencies</target>
+</trans-unit>
+<trans-unit id="s129b8c99c1aa49ef">
+  <source>Aus f und ξ folgen α und β. Du kannst auch α und β ändern, dann folgt ξ.</source>
+  <target>α and β follow from f and ξ. You can also change α and β, then ξ follows.</target>
+</trans-unit>
+<trans-unit id="s3eb86f8b36681e30">
+  <source>erste und letzte Eigenfrequenz einsetzen</source>
+  <target>insert first and last natural frequency</target>
+</trans-unit>
+<trans-unit id="s767fb137cc942204">
+  <source>Nach dem ersten Rechnen stehen hier auch die Eigenfrequenzen des Systems.</source>
+  <target>After the first calculation, the natural frequencies of the system are also shown here.</target>
+</trans-unit>
+<trans-unit id="s6fd0a572b643a5ea">
+  <source>Diagramm von</source>
+  <target>Diagram from</target>
+</trans-unit>
+<trans-unit id="s8518b9decd27a636">
+  <source>Rote Punkte: Eigenfrequenzen der letzten Rechnung. Rote Zahlen: Nummer der Eigenform. Quadrate: f₁ und f₂.</source>
+  <target>Red dots: natural frequencies of the last calculation. Red numbers: number of the mode shape. Squares: f₁ and f₂.</target>
+</trans-unit>
+<trans-unit id="s99df2253baa0fe81">
+  <source>α und β übernehmen</source>
+  <target>apply α and β</target>
+</trans-unit>
+<trans-unit id="s042ffbfd40b42c47">
+  <source>Frequenz f [Hz]</source>
+  <target>Frequency f [Hz]</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

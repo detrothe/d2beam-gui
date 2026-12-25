@@ -3469,9 +3469,15 @@ lineare Interpolation der Extremwerte an den Stabenden ergäbe $1192{,}04$ kNm.
 
 Die „Stabteilungen Ausgabe“ (Register Pro) gelten für den ganzen Stab; bei vielen Elementen je Stab bliebe je Element nur ein
 Intervall. Weil die Trägheitskräfte die Zustandslinien krümmen, wertet d2beam im Zeitverlauf jedes Element an mindestens vier
-Intervallen aus. Die zusätzlichen Stellen gehen in die Grafik und in die dort angeschriebenen Größtwerte ein. In den Tabellen
-der Hüllkurven stehen sie nicht: Liegt ein Größtwert dazwischen, erhöhst du die Stabteilungen, wenn du ihn auch in der Tabelle
+Intervallen aus. Die zusätzlichen Stellen gehen in die Grafik und in die dort angeschriebenen Größtwerte ein. In den ausführlichen
+Tabellen der Hüllkurven stehen sie nicht: Liegt ein Größtwert dazwischen, erhöhst du die Stabteilungen, wenn du ihn auch in der Tabelle
 brauchst.
+
+**Ausgabe.** Ausdruck und PDF enthalten nur die Extremwerte, die Schnittgrößen je Stab mit Stelle und Zeitpunkt. Für den
+Kontrollknoten und die Summen der Lagerkräfte kommen die 10 größten **lokalen Extrema** dazu, also die mit dem größten Abstand
+zum Ausgangszustand. Schwankungen unter 2 % des Bereichs zwischen Größt- und Kleinstwert zählen nicht. Den ganzen Verlauf
+speicherst du im Tab Ausdruck als CSV oder JSON. Die Tabellen über die Zeit und die Hüllkurven an jeder Stelle bekommst du mit
+„ausführliche Tabellen“ im Dialog Zeitverlauf.
 
 Liegt die Bodenverschiebung $u_g(t)$ als Spalte der Aufzeichnung vor, zeigt d2beam auch die absolute Bewegung
 $\mathbf{u} + \mathbf{r}\cdot u_g$. Die Beschleunigung wird dafür nicht zweimal integriert.
@@ -5935,7 +5941,15 @@ a_1 = \frac{2\,(\xi_2\,\omega_2 - \xi_1\,\omega_1)}{\omega_2^2 - \omega_1^2} ,
 a_0 = 2\,\xi_1\,\omega_1 - a_1\,\omega_1^2 .
 $$
 
-Zwischen $f_1$ und $f_2$ ist die Dämpfung kleiner als an den Rändern, außerhalb größer.
+Bei gleichen Dämpfungsgraden $\xi_1 = \xi_2$ ist die Dämpfung zwischen $f_1$ und $f_2$ kleiner als an den Rändern, außerhalb
+größer. Am kleinsten ist sie bei $\omega = \sqrt{a_0/a_1}$ mit $\xi_{min} = \sqrt{a_0\,a_1}$.
+
+Den Beiwerten selbst siehst du nicht an, wie stark sie dämpfen. Im Dialog Zeitverlauf kannst du deshalb bei Rayleigh
+den Abschnitt „α und β aus dem Diagramm bestimmen“ aufklappen. Er zeigt den Dämpfungsgrad über der Frequenz, dazu die
+Eigenfrequenzen der letzten Rechnung mit ihren Dämpfungsgraden. Die beiden Frequenzen wählst du so, dass die
+Eigenfrequenzen dazwischen liegen, auf die es ankommt. Beispiel: $f_1 = 0{,}5$ Hz, $f_2 = 50$ Hz und
+$\xi_1 = \xi_2 = 5$ % ergeben $a_0 = 0{,}311$ 1/s und $a_1 = 3{,}15\cdot 10^{-4}$ s. Bei 5 Hz bleiben davon nur 0,99 % übrig.
+Der Knopf „α und β übernehmen“ trägt die Beiwerte in den Dialog ein.
 
 Nichtlineare Federn zählen im Anteil $a_1\,\mathbf{K}$ nicht mit. Sonst entstünde in einem fließenden Gelenk ein
 Dämpfungsmoment $a_1\,c\,\dot{s}$ zusätzlich zum Fließmoment, das es dort nicht geben kann. Die ausgegebenen Dämpfungsgrade
@@ -6114,7 +6128,7 @@ $$
 $$
 
 $E_0$ ist die elastische Energie der Anfangsverformung. Die Integrale bildet d2beam mit der Trapezregel. Der Ausdruck zeigt
-alle Anteile als Tabelle und die größte Differenz bezogen auf die größte Energie. Newmark mit $\beta = \tfrac14$ und
+für alle Anteile den Größtwert und den Stand am Ende (mit „ausführliche Tabellen“ den ganzen Verlauf) und die größte Differenz bezogen auf die größte Energie. Newmark mit $\beta = \tfrac14$ und
 $\gamma = \tfrac12$ erfüllt die Bilanz bis auf Rundungsfehler. Bei HHT-α ist die Differenz die numerische Dämpfung.
 Ab 1 % gibt d2beam einen Hinweis, ab 5 % eine Warnung aus.
 

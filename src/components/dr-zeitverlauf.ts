@@ -36,6 +36,8 @@ import { berechnungErforderlich } from '../pages/globals';
 import { alertdialog } from '../pages/confirm_dialog';
 import { myFormat } from '../pages/utility';
 import { global_css } from '../styles/global-css';
+import './dr-rayleigh';
+import type { drRayleigh, TRayleighWerte } from './dr-rayleigh';
 
 @localized()
 @customElement('dr-zeitverlauf')
@@ -46,6 +48,7 @@ export class drZeitverlauf extends LitElement {
    @state() private rayleigh_art: Rayleighart = 'koeffizienten';
    @state() private verfahren: Verfahren = 'hht';
    @state() private dt_auto = false;
+   @state() private tabellen_voll = false;
    @state() private boden_form: Form = 'sinus';
    @state() private kraft_form: Form = 'sprung';
    @state() private kraft_anzeige: Kraftanzeige = 'automatisch';
@@ -184,7 +187,10 @@ export class drZeitverlauf extends LitElement {
                <tr ?hidden=${zeitintegration && this.verfahren === 'zentral' && this.dt_auto}><td>${msg('Zeitschritt Δt [s]')}</td><td><input type="text" id="id_dt" /></td></tr>
                <tr><td>${msg('Dauer [s]')}</td><td><input type="text" id="id_dauer" /></td></tr>
                <tr ?hidden=${!zeitintegration}><td>${msg('Ausgabeschritt [s] (0 = jeder Zeitschritt)')}</td><td><input type="text" id="id_dt_ausgabe" /></td></tr>
-               <tr><td>${msg('Tabelle: jeder k-te Zeitschritt')}</td><td><input type="number" step="1" min="1" id="id_tabelle_k" /></td></tr>
+               <tr><td colspan="2"><label><input type="checkbox" style="width:auto" id="id_tabellen_voll"
+                  @change=${() => { this.tabellen_voll = this._el<HTMLInputElement>('id_tabellen_voll').checked; }} />
+                  ${msg('ausführliche Tabellen in Ausdruck und PDF (sonst nur Extremwerte)')}</label></td></tr>
+               <tr ?hidden=${!this.tabellen_voll}><td>${msg('Tabelle: jeder k-te Zeitschritt')}</td><td><input type="number" step="1" min="1" id="id_tabelle_k" /></td></tr>
             </table>
             <p class="hinweis" ?hidden=${!zeitintegration}>${msg('Anhaltswert: Δt höchstens 1/20 der Periode, auf die es ankommt. Gespeichert werden höchstens 20 000 Zeitpunkte, daraus kommen auch die Extremwerte.')}</p>
 
@@ -210,6 +216,7 @@ export class drZeitverlauf extends LitElement {
                <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'frequenzen'}><td>f<sub>2</sub> [Hz], ξ<sub>2</sub> [%]</td><td>
                   <input type="text" id="id_ray_f2" /> <input type="text" id="id_ray_xi2" /></td></tr>
             </table>
+            <dr-rayleigh id="id_rayleigh_hilfe" ?hidden=${this.daempfung !== 'rayleigh'} @rayleigh_uebernehmen=${this._rayleigh_uebernehmen}></dr-rayleigh>
             <p class="hinweis" ?hidden=${this.daempfung !== 'liste'}>${msg('Fehlende Werte: der letzte Wert gilt für alle weiteren Eigenformen.')}</p>
             <p class="hinweis" ?hidden=${this.daempfung !== 'rayleigh'}>${msg('Je Eigenform ξ = α/(2ω) + βω/2.')}</p>
             <p class="hinweis" ?hidden=${!zeitintegration || this.daempfung !== 'rayleigh'}>${msg('Nichtlineare Federn zählen bei βK nicht mit, sonst träte im fließenden Gelenk ein Dämpfungsmoment über der Fließgrenze auf.')}</p>
@@ -438,6 +445,19 @@ export class drZeitverlauf extends LitElement {
       if (p === 'boden') this.boden_form = f; else this.kraft_form = f;
    }
 
+   /** α und β aus dem Diagramm in die Eingabefelder, die beiden Frequenzen bleiben für die andere Eingabeart erhalten */
+   private _rayleigh_uebernehmen(e: CustomEvent<TRayleighWerte>) {
+      const w = e.detail;
+      this._setzen('id_alpha', Number(w.alpha.toPrecision(8)));
+      this._setzen('id_beta', Number(w.beta.toPrecision(8)));
+      this._setzen('id_ray_f1', w.f[0]);
+      this._setzen('id_ray_f2', w.f[1]);
+      this._setzen('id_ray_xi1', w.xi[0]);
+      this._setzen('id_ray_xi2', w.xi[1]);
+      this.rayleigh_art = 'koeffizienten';
+      this._setzen('id_rayleigh_art', 'koeffizienten');
+   }
+
    private _funktion_setzen(p: string, f: TZeitfunktion) {
       this._setzen('id_' + p + '_form', f.form);
       this._setzen('id_' + p + '_amplitude', f.amplitude);
@@ -471,6 +491,7 @@ export class drZeitverlauf extends LitElement {
       this.rayleigh_art = z.rayleigh_art;
       this.verfahren = z.verfahren;
       this.dt_auto = z.dt_auto;
+      this.tabellen_voll = z.tabellen_voll;
       this.boden_form = z.boden_f.form;
       this.kraft_form = z.kraft_f.form;
       this.kraft_anzeige = z.kraft_anzeige;
@@ -481,6 +502,7 @@ export class drZeitverlauf extends LitElement {
       this._el<HTMLInputElement>('id_dt_auto').checked = z.dt_auto;
       this._setzen('id_dauer', z.dauer);
       this._setzen('id_tabelle_k', z.tabelle_k);
+      this._el<HTMLInputElement>('id_tabellen_voll').checked = z.tabellen_voll;
       this._setzen('id_daempfung', z.daempfung);
       this._setzen('id_xi', z.xi);
       this._setzen('id_xi_liste', z.xi_liste);
@@ -491,6 +513,7 @@ export class drZeitverlauf extends LitElement {
       this._setzen('id_ray_f2', z.rayleigh_f[1]);
       this._setzen('id_ray_xi1', z.rayleigh_xi[0]);
       this._setzen('id_ray_xi2', z.rayleigh_xi[1]);
+      this._el<drRayleigh>('id_rayleigh_hilfe').starten({ alpha: z.rayleigh_alpha, beta: z.rayleigh_beta, f: z.rayleigh_f, xi: z.rayleigh_xi }, z.rayleigh_art === 'koeffizienten');
       this._setzen('id_verfahren', z.verfahren);
       this._setzen('id_hht_alpha', z.hht_alpha);
       this._setzen('id_newmark_beta', z.newmark_beta);
@@ -617,6 +640,7 @@ export class drZeitverlauf extends LitElement {
       z.dt_auto = this._el<HTMLInputElement>('id_dt_auto').checked;
       z.dauer = wert('id_dauer');
       z.tabelle_k = Math.round(wert('id_tabelle_k'));
+      z.tabellen_voll = this._el<HTMLInputElement>('id_tabellen_voll').checked;
       z.daempfung = this._sel('id_daempfung') as Daempfungsart;
       z.xi = wert('id_xi');
       z.xi_liste = this._el<HTMLInputElement>('id_xi_liste').value.trim();
@@ -655,6 +679,7 @@ export class drZeitverlauf extends LitElement {
       if (!(z.dt > 0)) return fehler(msg('Der Zeitschritt muss größer als null sein.'));
       if (!(z.dauer > 0) || (!dt_automatisch(z) && !(z.dauer >= z.dt))) return fehler(msg('Die Dauer muss mindestens einen Zeitschritt lang sein.'));
       if (!dt_automatisch(z) && z.dauer / z.dt > 1000000) return fehler(msg('Höchstens 1 000 000 Zeitschritte.'));
+      if (!z.tabellen_voll && !(z.tabelle_k >= 1)) z.tabelle_k = zeitverlauf.tabelle_k;      // das Feld ist dann ausgeblendet
       if (!(z.tabelle_k >= 1)) return fehler(msg('k muss mindestens 1 sein.'));
       if (z.daempfung === 'einheitlich' && !(z.xi >= 0 && z.xi < 100)) return fehler(msg('ξ muss zwischen 0 und 100 % liegen.'));
       if (z.daempfung === 'liste') {

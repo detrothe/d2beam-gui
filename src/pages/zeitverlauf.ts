@@ -78,7 +78,8 @@ export class TZeitverlauf {
     kraft_anzeige: Kraftanzeige = 'automatisch';   // Kraft im eigenen Diagramm der Zeitverlaufskurve
     kraft_knoten = '';                       // nur bei 'knoten': Knoten-ID und 0 = Px, 1 = Pz, 2 = M
     kraft_richtung = 1;
-    tabelle_k = 10;                          // Tabelle: jeder k-te Zeitschritt
+    tabelle_k = 10;                          // Tabelle: jeder k-te Zeitschritt (nur mit tabellen_voll)
+    tabellen_voll = false;                   // Ausdruck: alle Tabellen statt nur Extremwerte
     ausgang_art: Ausgangsart = 'keiner';     // statischer Ausgangszustand (Th. I. O.), überlagert
     ausgang_nr = 1;                          // Nummer des Lastfalls bzw. der Kombination
     rayleigh_art: Rayleighart = 'koeffizienten';   // alpha, beta direkt oder aus zwei Frequenzen
@@ -476,6 +477,7 @@ export interface TZVErgebnis {
     stab: TExtrem[][];                   // [Element][Na, Va, Ma, Ne, Ve, Me]
     anfang: { stat: number, modal: number, knoten: number, richtung: number } | null;   // Anfangsverformung
     tabelle_k: number;
+    tabellen_voll: boolean;              // Ausdruck mit allen Tabellen statt nur Extremwerten
     statik: TZVStatik | null;            // statischer Ausgangszustand (in allen Werten oben schon enthalten)
     huelle: TZVHuelle[];                 // je Element (Balken): max/min über t an den Teilungspunkten und Zwischenstellen
     // Darstellung „Koordinaten mal Formen“: Zustand(t_i) = statik + Σ_n q_n(t_i) · Form n. Formen: Ansatzvektoren

@@ -4,6 +4,7 @@ import { umhuellende_fuer_datei, umhuellende_laden } from './umhuellende';
 import { federkennlinien_anzeige_aktualisieren, federkennlinien_aus_datei, federkennlinien_fuer_datei } from './federkennlinien';
 import { bau_modus, bau_modus_aus_datei, set_bau_modus, bau_versatz, bauablauf_aus_datei, bauablauf_fuer_datei, bauphasen_aus_alter_datei, kombination_nl_anzeige_aktualisieren, kombination_nl_aus_datei, kombination_nl_fuer_datei, set_bau_versatz } from './kombination_nl';
 import { zeitverlauf_anzeige_aktualisieren, zeitverlauf_aus_datei, zeitverlauf_fuer_datei } from './zeitverlauf';
+import { set_dyn_omega } from './rechnen_ergebnisse';
 import { antwortspektrum_anzeige_aktualisieren, antwortspektrum_aus_datei, antwortspektrum_fuer_datei } from './antwortspektrum';
 import '@shoelace-style/shoelace/dist/components/select/select.js';
 
@@ -524,6 +525,7 @@ export function read_daten(eingabedaten: string): boolean {
 
         // vom Benutzer gezogene Spaltenbreiten (ältere Dateien ohne Eintrag: Standardbreiten)
         if (shadow) spaltenbreiten_setzen(shadow, jobj.spaltenbreiten);
+        set_dyn_omega([]);                 // Eigenwerte der letzten Rechnung gehören zum alten System
         tabs_sichtbarkeit();
         kombination_nl_anzeige_aktualisieren();
         zeitverlauf_anzeige_aktualisieren();

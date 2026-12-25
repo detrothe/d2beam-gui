@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 25. Dezember 2026, V3.16.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 25. Dezember 2026, V3.17.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,9 +8,13 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (25.12.2026):** V3.16.0 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
+- **Stand beim Sichern (25.12.2026):** V3.17.0 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
   läuft keine angefangene Arbeit; offen sind nur das Hochladen und die Vorschläge unten.
-- **Zuletzt fertig (25.12.2026):** V3.16.0: Zeitintegration Stufe 5: P-Δ mit mitgeführter Normalkraft N(t) (`zv_pdelta.ts`,
+- **Zuletzt fertig (25.12.2026):** V3.17.0: Ausdruck und PDF zum Zeitverlauf nur noch mit Extremwerten und den 10 größten
+  lokalen Extrema, ausführliche Tabellen per Häkchen im Dialog (`tabellen_voll`), Export als CSV und JSON (`zv_export.ts`), t91.
+  Hilfe zur Rayleigh-Dämpfung im Dialog Zeitverlauf nach dem Tabellenblatt „Rayleigh-Dämpfung“: Diagramm ξ über f mit den
+  Eigenfrequenzen der letzten Rechnung, α und β übernehmen (`dr-rayleigh.ts`, `rayleigh_diagramm.ts`), t92, Handbuch 22.5.
+  V3.16.0: Zeitintegration Stufe 5: P-Δ mit mitgeführter Normalkraft N(t) (`zv_pdelta.ts`,
   Auswahl „Normalkraft während der Schwingung“ im Tab Dynamik) und starre Lager mit Ausfall, die bei HHT-α und Newmark abheben
   und wieder aufsetzen (mit Masse am Lagerknoten als plastischer Stoß, `aufsetzen` in `zv_direkt.ts`), t70, Handbuch 22.12.
   V3.15.6: Hinweis bei unsinnig großen Verschiebungen, z. B. fast kinematisches System
@@ -42,9 +46,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
-- **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
+- **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.16.0, 25.12.2026): 2883/2883 Prüfungen bestanden, 514 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.17.0, 25.12.2026): 2971/2971 Prüfungen bestanden, 519 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -53,13 +57,13 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.16.0 (federgelenke) auf
+- **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.17.0 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
   Zeitverlauf mit letztem Commit gegen Arbeitsstand vergleichen (`vergleich/vergleich.sh`).
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.16.0 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.17.0 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
@@ -265,7 +269,7 @@ Entwurf: `schichtenstab_entwurf.md`.
   animiert, Theorie-Handbuch Abschnitt 6.5. Aufruf: weniger als drei Festhaltungen, singuläres Gleichungssystem nach Th. I. und II. O., sonst nach der Rechnung (bis 1000
   Freiheitsgrade), falls der Löser wegen Rundungsfehlern nichts gemerkt hat. Nicht bei „Materialeigenschaften nichtlinear“ und
   Bauzuständen; Bewegung linearisiert.
-- **Portkonflikt beim Testen:** `doku/tutorial_stoss/screenshots.sh` nimmt Port 9336, die Regression mit J=6 die Ports 9333–9338. Nicht
+- **Portkonflikt beim Testen:** `doku/tutorial_stoss/screenshots.sh` nimmt Port 9336, die Regression mit J=5 die Ports 9333–9337. Nicht
   gleichzeitig laufen lassen.
 - **Animation des Stoßkörpers und Diagrammachsen: fertig (V3.14.12, t83).** Körper und Tragwerk im selben Maßstab; der größte Abstand bis
   zum letzten Kontakt begrenzt ihn auf 0,3 slmax. Vorher fiel die Kugel im Maßstab 1, der Träger schwang rund hundertfach überhöht. Pfeile

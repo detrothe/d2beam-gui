@@ -87,6 +87,8 @@ THEMEN = [
         ("t86", "Eigenwerte: Aufwärmen der Löser nach dem Laden"),
         ("t87", "Kinematische Systeme: Starrkörperbewegungen"),
         ("t90", "Hinweis bei unsinnig großen Verschiebungen (fast kinematisch)"),
+        ("t91", "Zeitverlauf: kurze Ausgabe mit Extremwerten, Export als CSV und JSON"),
+        ("t92", "Dialog Zeitverlauf: Hilfe zur Rayleigh-Dämpfung mit Diagramm"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),
         ("t89", "Multimodales Antwortspektrum: Trägheitskräfte der Stabmasse"),

@@ -2377,7 +2377,7 @@ async function pdf_zeitverlauf(yy: number, links: number, fs: number): Promise<n
     } else if (b.art === 'tabelle') {
       yy = neueZeile(yy, fs, 0.5);
       yy = pdf_tabelle(b.titel, b.kopf, b.zeilen, yy, links, fs);
-    } else if (!b.nur_tab) {
+    } else if (b.art === 'diagramm' && !b.nur_tab) {
       const B = 720;
       let H = 330;
       if (zeitverlauf_hoehe(420, b.unten) > 330) H = 420;       // drei Diagramme übereinander
