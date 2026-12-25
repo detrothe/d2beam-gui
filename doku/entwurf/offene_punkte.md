@@ -8,6 +8,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
+- **Stand beim Sichern (25.12.2026):** V3.15.5 ist auf `federgelenke` gepusht (`6d0e7fe`), `dist/` dazu gebaut, Memory gesichert. Es
+  läuft keine angefangene Arbeit; offen sind nur das Hochladen und die Vorschläge unten.
 - **Zuletzt fertig (25.12.2026):** V3.15.5: Zeitverlauf und Zeitintegration werten jedes Element an mindestens 4 Intervallen aus
   (`zv_zwischenstellen` in `zeitverlauf.ts`, Merker `zusatz`), nur für Grafik und dort angeschriebene Größtwerte; die Tabellen bleiben
   gleich. Handbuch 16.4. Beim Fachwerkstab statischer Anteil und Elementlasten dort linear zwischen den Teilungspunkten.
@@ -41,14 +43,15 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 150 Seiten, Stand 25.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 151 Seiten, Stand 25.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
 - **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.15.5 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
-- **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos.
+- **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
+  Zeitverlauf mit letztem Commit gegen Arbeitsstand vergleichen (`vergleich/vergleich.sh`).
 - **Vorschläge für den nächsten Schritt:**
   1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.15.5 fehlen dort).
   2. Hinweis bei fast kinematischen Systemen (Verschiebungen unsinnig groß), mit Test, siehe Abschnitt 5 (von Claude
