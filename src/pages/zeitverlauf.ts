@@ -416,7 +416,9 @@ export interface TZVStatik {
 }
 
 export interface TZVHuelle {
-    x: number[];                         // Stellen im Element (wie die statische Zustandslinie)
+    x: number[];                         // Stellen im Element (wie die statische Zustandslinie, dazu Zwischenstellen)
+    zusatz: boolean[];                   // [Stelle] true = Zwischenstelle, nur für Grafik und Größtwerte, nicht in den Tabellen
+    stat: number[][];                    // [Stelle][N, V, M] des statischen Ausgangszustands
     werte: TExtrem[][];                  // [Stelle][N, V, M]
 }
 
@@ -424,6 +426,7 @@ export interface TZVFest {
     // Kraftanregung mit Elementlasten, Werte für f = 1: Abweichung der Schnittgrößen von der Geraden zwischen den
     // Stabenden und Verformungen (lokal, m) im Element bei festgehaltenen Knoten
     x: number[];                         // Stellen wie in der Hüllkurve (TZVHuelle)
+    zusatz: boolean[];                   // ebenso
     dSG: number[][];                     // [Stelle][N, V, M]
     u: number[];
     w: number[];
@@ -464,7 +467,7 @@ export interface TZVErgebnis {
     anfang: { stat: number, modal: number, knoten: number, richtung: number } | null;   // Anfangsverformung
     tabelle_k: number;
     statik: TZVStatik | null;            // statischer Ausgangszustand (in allen Werten oben schon enthalten)
-    huelle: TZVHuelle[];                 // je Element (Balken): max/min über t an den Teilungspunkten
+    huelle: TZVHuelle[];                 // je Element (Balken): max/min über t an den Teilungspunkten und Zwischenstellen
     // Darstellung „Koordinaten mal Formen“: Zustand(t_i) = statik + Σ_n q_n(t_i) · Form n. Formen: Ansatzvektoren
     // (Eigenformen bzw. Ritz-Vektoren), bei FNA dazu je nichtlinearer Feder die Pseudokraft (ohne Verschiebung), bei Kraftanregung f(t) mit den Volleinspanngrößen
     q: Float64Array[];                   // Koordinaten q_n(t)
@@ -580,6 +583,36 @@ export function extrem_dazu(e: TExtrem, w: number, t: number) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------
+const MIN_INTERVALLE = 4                 // je Element, die Trägheitskräfte krümmen die Zustandslinien
+
+export interface TZVStelle {
+    x: number;
+    index: number;                       // Nummer der Stelle in der Eingabe; Zwischenstelle: Stelle davor
+    anteil: number;                      // 0 = vorhandene Stelle, sonst Lage zwischen index und index + 1
+}
+
+export function zv_zwischenstellen(xs: number[]): TZVStelle[] {
+    // Stellen eines Elements so ergänzen, dass es mindestens MIN_INTERVALLE Intervalle hat. Die vorhandenen Stellen
+    // bleiben (doppelte an Einzellasten zählen nicht als Intervall), jedes Intervall wird gleich oft geteilt
+    let intervalle = 0
+    for (let k = 1; k < xs.length; k++) {
+        if (xs[k] - xs[k - 1] > 1e-9) intervalle++
+    }
+    let teile = 1
+    if (intervalle > 0) teile = Math.max(1, Math.ceil(MIN_INTERVALLE / intervalle))
+    const stellen: TZVStelle[] = []
+    for (let k = 0; k < xs.length; k++) {
+        stellen.push({ x: xs[k], index: k, anteil: 0.0 })
+        if (k === xs.length - 1) break
+        const dx = xs[k + 1] - xs[k]
+        if (dx <= 1e-9) continue
+        for (let j = 1; j < teile; j++) stellen.push({ x: xs[k] + dx * j / teile, index: k, anteil: j / teile })
+    }
+    return stellen
+}
+
+//------------------------------------------------------------------------------------------------
 export function zv_ausgang_intern(art: Ausgangsart = zeitverlauf.ausgang_art, nr = zeitverlauf.ausgang_nr): number {
     //-----------------------------------------------------------------------------------------------------------
     // Ausgangszustand des Zeitverlaufs als Nummer (1-basiert) in der Rechenliste: Bauphase k = k, Kombination j = nbau + j

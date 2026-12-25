@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 25. Dezember 2026, V3.15.4 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 25. Dezember 2026, V3.15.5 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Zuletzt fertig (25.12.2026):** Tutorial „Stoß“, Beispiel 3: Längswelle im Stahlstab und Biegewelle im Balken
+- **Zuletzt fertig (25.12.2026):** V3.15.5: Zeitverlauf und Zeitintegration werten jedes Element an mindestens 4 Intervallen aus
+  (`zv_zwischenstellen` in `zeitverlauf.ts`, Merker `zusatz`), nur für Grafik und dort angeschriebene Größtwerte; die Tabellen bleiben
+  gleich. Handbuch 16.4. Beim Fachwerkstab statischer Anteil und Elementlasten dort linear zwischen den Teilungspunkten.
+  Tutorial „Stoß“, Beispiel 3: Längswelle im Stahlstab und Biegewelle im Balken
   (`stoss_welle_laengs`, `stoss_welle_biegung`, letztere mit Drehträgheit, sonst laufen kurze Biegewellen schneller als die
   Längswelle), Zeitstreifen mit `streifen.py`, alle Bilder mit der neuen Oberfläche.
   V3.15.4: Zeitverlauf mit Zeitlupe bis 1/10000 und Knöpfen für einzelne Zeitschritte (halten =
@@ -33,7 +36,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.15.4, 25.12.2026): 2732/2732 Prüfungen bestanden, 492 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.15.5, 25.12.2026): 2732/2732 Prüfungen bestanden, 492 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
@@ -42,12 +45,12 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.15.4 (federgelenke) auf
+- **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.15.5 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.15.4 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.15.5 fehlen dort).
   2. Hinweis bei fast kinematischen Systemen (Verschiebungen unsinnig groß), mit Test, siehe Abschnitt 5 (von Claude
      vorgeschlagen, noch nicht beauftragt).
   3. Zeitintegration Stufe 5 (P-Δ mit N(t), starre Lager mit Ausfall, t70), siehe Abschnitt 3.

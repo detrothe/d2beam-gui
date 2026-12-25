@@ -3094,10 +3094,10 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             z.huelle.forEach((h, ie) => {
                 if (!el[ie]?.isActive || h.x.length === 0) return
                 if (c > 0 && el[ie].neqe === 4) return
-                const stat = st ? sg_zeilen(el[ie], st.lf_index, true, false) : null
                 h.x.forEach((x, p) => {
+                    if (h.zusatz[p]) return                  // Zwischenstellen nur für Grafik und Größtwerte
                     const r = [el_name(ie), myFormat(x, 2, 3)]
-                    if (stat) r.push(fmt_F([stat[p].N, stat[p].V, stat[p].M][c]))
+                    if (st) r.push(fmt_F(h.stat[p][c]))
                     r.push(...ext(h.werte[p][c], fmt_F, s_F))
                     zeilen.push(r)
                 })

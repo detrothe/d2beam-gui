@@ -134,7 +134,7 @@ let zv_diag: TZVDiagramme | null = null   // Geometrie der Diagramme im Kurvenka
 let zv_feder = 0                          // gewählte nichtlineare Feder im Kurvenkasten (Stufe 5d)
 let zv_hyst: TZVHysterese | null = null   // Hysteresekurve im Kurvenkasten (statt zv_diag)
 let zv_bild_angefordert = false
-const zv_cache: { erg: TZVErgebnis | null, edispL: number[][][], statik: ({ sg: TZeile[], x_: number[], u: number[], w: number[] } | undefined)[] } =
+const zv_cache: { erg: TZVErgebnis | null, edispL: number[][][], statik: ({ x_: number[], u: number[], w: number[] } | undefined)[] } =
     { erg: null, edispL: [], statik: [] }          // edispL [Element][n][6], statik [Element]
 let zv_huellkurven = false                // Hüllkurven der Schnittgrößen als max/min-Linien (Bedienfeld)
 let bau_zuwachs = false                   // Bauzustände: nur der Zuwachs der Phase gegenüber dem Ausgangszustand (Bedienfeld)
@@ -5551,10 +5551,9 @@ export function zv_zustand_werte(): { t: number, knoten: number[][], stab: numbe
 }
 
 //--------------------------------------------------------------------------------------------------------
-function zv_statik_element(ielem: number): { sg: TZeile[], x_: number[], u: number[], w: number[] } | null {
+function zv_statik_element(ielem: number): { x_: number[], u: number[], w: number[] } | null {
     //----------------------------------------------------------------------------------------------------
-    // statischer Ausgangszustand eines Elements (einmal je Rechnung): Schnittgrößen an den Stellen der
-    // Zustandslinie, lokale Verschiebungen an den Teilungspunkten
+    // statischer Ausgangszustand eines Elements (einmal je Rechnung): lokale Verschiebungen an den Teilungspunkten
     const z = zv_erg
     if (!z || !z.statik) return null
     if (zv_cache.erg !== z) { zv_cache.erg = z; zv_cache.edispL = []; zv_cache.statik = [] }
@@ -5564,7 +5563,7 @@ function zv_statik_element(ielem: number): { sg: TZeile[], x_: number[], u: numb
         const n = el.nTeilungen
         const u = new Array(n), w = new Array(n), phi = new Array(n)
         el.get_elementSchnittgroesse_u_w_phi(u, w, phi, z.statik.lf_index, false)
-        st = { sg: sg_zeilen(el, z.statik.lf_index, true, false), x_: el.x_.slice(0, n), u: u, w: w }
+        st = { x_: el.x_.slice(0, n), u: u, w: w }
         zv_cache.statik[ielem] = st
     }
     return st
@@ -5746,7 +5745,7 @@ function draw_zv_zustand(two: Two) {
             const el = element[ielem]
             const sl = el.sl, eta = el.eta, nenner = sl ** 3 + 12 * eta * sl
             const balken = System === 0 && biegestab(stab[ielem].elTyp)
-            const nt = el.nTeilungen || nelTeilungen
+            const nt = Math.max(el.nTeilungen || nelTeilungen, 4)
             const [xs1, zs1] = elastischer_anfang(ielem)
             draw_starre_enden(two, ielem, (ik) => zv_knotenverschiebung(ik, i), sf, 5 / devicePixelRatio)
             let xx1 = 0.0, zz1 = 0.0, xx2 = 0.0, zz2 = 0.0, maxU = 0.0, x_max = 0.0, z_max = 0.0, xmem = 0.0, zmem = 0.0
@@ -5841,14 +5840,13 @@ function draw_zv_zustand(two: Two) {
             if (!stab[ielem].isActive || !element[ielem].isActive || ielem >= z.stab.length || sf === 0.0) continue
             const sl = element[ielem].sl
             const a = zv_summe(z.stab_modal, ielem, c, i), b = zv_summe(z.stab_modal, ielem, c + 3, i)   // dynamisch
-            const st = zv_statik_element(ielem)
             const h = z.huelle[ielem]
-            const xs = st ? st.sg.map((zl) => zl.x) : (h && h.x.length > 0 ? h.x : [0.0, sl])
+            const xs = h && h.x.length > 0 ? h.x : [0.0, sl]
             const fest = z.fest[ielem]                                 // gleiche Stellen wie xs
             const traegheit = z.traegheit[ielem]                       // ebenso
             const ws = xs.map((x, k) => {
                 const xi_ = sl > 0.0 ? Math.min(Math.max(x / sl, 0.0), 1.0) : 0.0
-                const stat = st ? [st.sg[k].N, st.sg[k].V, st.sg[k].M][c] : 0.0
+                const stat = h && h.x.length > 0 ? h.stat[k][c] : 0.0
                 let last = 0.0                                             // Elementlasten der Kraftanregung
                 if (fest && z.f) last = fest.dSG[k][c] * z.f[i]
                 let masse = 0.0                                            // Trägheitskräfte der Stabmasse

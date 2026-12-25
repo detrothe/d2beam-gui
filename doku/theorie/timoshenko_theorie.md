@@ -3452,6 +3452,12 @@ Für jeden Zeitschritt werden die Werte gebildet und ihre Größt- und Kleinstwe
 Endwerte sind nicht gleichzeitig extrem. Im App-Test t28f ist z. B. an einer Stelle max $M = 1194{,}29$ kNm, die
 lineare Interpolation der Extremwerte an den Stabenden ergäbe $1192{,}04$ kNm.
 
+Die „Stabteilungen Ausgabe“ (Register Pro) gelten für den ganzen Stab; bei vielen Elementen je Stab bliebe je Element nur ein
+Intervall. Weil die Trägheitskräfte die Zustandslinien krümmen, wertet d2beam im Zeitverlauf jedes Element an mindestens vier
+Intervallen aus. Die zusätzlichen Stellen gehen in die Grafik und in die dort angeschriebenen Größtwerte ein. In den Tabellen
+der Hüllkurven stehen sie nicht: Liegt ein Größtwert dazwischen, erhöhst du die Stabteilungen, wenn du ihn auch in der Tabelle
+brauchst.
+
 Liegt die Bodenverschiebung $u_g(t)$ als Spalte der Aufzeichnung vor, zeigt d2beam auch die absolute Bewegung
 $\mathbf{u} + \mathbf{r}\cdot u_g$. Die Beschleunigung wird dafür nicht zweimal integriert.
 

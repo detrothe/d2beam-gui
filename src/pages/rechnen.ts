@@ -28,7 +28,9 @@ import {
     dyn_modal,
     ausschwingen_aktiv,
     zv_ausgang_intern,
+    zv_zwischenstellen,
     type TExtrem,
+    type TZVStelle,
     type TZVStatik,
     type TZVHuelle,
     type TZVFeder,
@@ -3360,6 +3362,21 @@ function zv_festhaltung(iLastfall: number, statik: TZVStatik | null): TFesthaltu
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function zv_statik_stelle(e: any, lf_index: number, zeilen: { N: number, V: number, M: number }[], s: TZVStelle): number[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // N, V, M des statischen Ausgangszustands an einer Stelle der Hüllkurve; Zwischenstellen beim Biegestab genau, sonst
+    // (Fachwerkstab) linear zwischen den Nachbarn
+    const a = zeilen[s.index]
+    if (s.anteil === 0.0) return [a.N, a.V, a.M]
+    if (typeof e.sg_punkt === 'function' && e.hat_sg_punkt(lf_index)) {
+        const p = e.sg_punkt(lf_index, s.x)
+        return [p.N, p.V, p.M]
+    }
+    const b = zeilen[s.index + 1]
+    return [a.N + s.anteil * (b.N - a.N), a.V + s.anteil * (b.V - a.V), a.M + s.anteil * (b.M - a.M)]
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function zv_festhaltung_verlauf(ielem: number, iLastfall: number, FL: number[], statik: TZVStatik | null): TZVFest {
     //-----------------------------------------------------------------------------------------------------------
     // Verlauf im Element aus den Elementlasten bei festgehaltenen Knoten (direkt nach berechneInterneKraefte mit u = 0),
@@ -3367,11 +3384,13 @@ function zv_festhaltung_verlauf(ielem: number, iLastfall: number, FL: number[], 
     const e = el[ielem]
     const sl = e.sl
     const stellen: { x: number, iteil: number, x_vor: number }[] = []     // iteil, x_vor: links/rechts einer Einzellast
-    let zeilen: { x: number, neu: boolean }[] = []
+    let zeilen: { x: number, neu: boolean }[] = []                        // neu: zwischen den Teilungspunkten
     if (statik) zeilen = sg_zeilen(e, statik.lf_index, true, false)
     else zeilen = e.x_.slice(0, e.nTeilungen).map((x: number) => ({ x: x, neu: false }))
+    const alle = zv_zwischenstellen(zeilen.map((zl) => zl.x))
     let iteil = 0
-    for (const zeile of zeilen) {
+    for (const stelle of alle) {
+        const zeile = stelle.anteil > 0.0 ? { x: stelle.x, neu: true } : zeilen[stelle.index]
         if (zeile.neu) {
             stellen.push({ x: zeile.x, iteil: 1, x_vor: NaN })
         } else {
@@ -3382,7 +3401,7 @@ function zv_festhaltung_verlauf(ielem: number, iLastfall: number, FL: number[], 
         }
     }
 
-    const erg: TZVFest = { x: [], dSG: [], u: [], w: [] }
+    const erg: TZVFest = { x: [], zusatz: alle.map((s) => s.anteil > 0.0), dSG: [], u: [], w: [] }
     let ende = FL.slice(3, 6)                     // N, V, M am Stabende
     if (e instanceof CTimoshenko_beam) {
         const ctx = e.sg_kontext(ielem, iLastfall - 1)
@@ -3399,9 +3418,11 @@ function zv_festhaltung_verlauf(ielem: number, iLastfall: number, FL: number[], 
         ende = [p.N, p.V, p.M]
     } else {
         const N = (e as CTruss).normalkraft_verlauf(ielem, iLastfall - 1)
-        stellen.forEach((s, k) => {
+        alle.forEach((s) => {
+            let N_x = N[s.index]
+            if (s.anteil > 0.0) N_x += s.anteil * (N[s.index + 1] - N[s.index])
             erg.x.push(s.x)
-            erg.dSG.push([N[k], FL[1], 0.0])
+            erg.dSG.push([N_x, FL[1], 0.0])
             erg.u.push(0.0)
             erg.w.push(0.0)
         })
@@ -4354,7 +4375,8 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         }
     }
 
-    // Hüllkurven der Schnittgrößen entlang der Balken: an den Stellen der statischen Zustandslinie (mit
+    // Hüllkurven der Schnittgrößen entlang der Balken: an den Stellen der statischen Zustandslinie, bei weniger als vier
+    // Intervallen dazu Zwischenstellen (zv_zwischenstellen, nicht in den Tabellen) (mit
     // Ausgangszustand inkl. der Extremstellen aus Elementlasten) max/min über t von statisch + dynamisch, bei
     // Elementlasten der Kraftanregung dazu ihr Verlauf im Element mal f(t) (festhaltung); der übrige
     // dynamische Anteil verläuft ohne die Trägheitskräfte der Stabmasse (traegheit) zwischen den Stabenden linear, die Hülle nicht, weil
@@ -4366,20 +4388,25 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         const fa = [new Float64Array(nt), new Float64Array(nt), new Float64Array(nt)]       // N, V, M am Anfang
         const fe = [new Float64Array(nt), new Float64Array(nt), new Float64Array(nt)]       // am Ende
         for (let e = 0; e < nst; e++) {
-            if (!el[e].isActive) { huelle.push({ x: [], werte: [] }); continue }
+            if (!el[e].isActive) { huelle.push({ x: [], zusatz: [], stat: [], werte: [] }); continue }
             const sl = el[e].sl
-            let xs: number[], stat: number[][]
+            let xs: number[], stat: number[][], zusatz: boolean[]
             const fest_e = festhaltung ? festhaltung.fest[e] : null
             if (statik) {
                 const zeilen = sg_zeilen(el[e], statik.lf_index, true, false)
-                xs = zeilen.map((zl) => zl.x)
-                stat = zeilen.map((zl) => [zl.N, zl.V, zl.M])
+                const stellen = zv_zwischenstellen(zeilen.map((zl) => zl.x))
+                xs = stellen.map((s) => s.x)
+                zusatz = stellen.map((s) => s.anteil > 0.0)
+                stat = stellen.map((s) => zv_statik_stelle(el[e], statik.lf_index, zeilen, s))
             } else if (fest_e) {
                 xs = fest_e.x
+                zusatz = fest_e.zusatz
                 stat = xs.map(() => [0.0, 0.0, 0.0])
             } else {
                 const n = Math.max(1, el[e].nTeilungen - 1)
-                xs = Array.from({ length: n + 1 }, (_, k) => sl * k / n)
+                const stellen = zv_zwischenstellen(Array.from({ length: n + 1 }, (_, k) => sl * k / n))
+                xs = stellen.map((s) => s.x)
+                zusatz = stellen.map((s) => s.anteil > 0.0)
                 stat = xs.map(() => [0.0, 0.0, 0.0])
             }
             for (let c = 0; c < 3; c++) {
@@ -4424,7 +4451,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
                 }
                 werte.push(w)
             }
-            huelle.push({ x: xs, werte: werte })
+            huelle.push({ x: xs, zusatz: zusatz, stat: stat, werte: werte })
         }
     }
 
