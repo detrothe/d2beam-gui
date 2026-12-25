@@ -1379,6 +1379,21 @@ Zwei Fälle sind davon zu unterscheiden:
 Bei „Materialeigenschaften nichtlinear“ und bei Bauzuständen gibt es die Animation nicht. Fällt dort das
 System durch ausfallende Stäbe oder Fließgelenke aus, hängt der Mechanismus vom Zustand ab (Kapitel 14 und 15).
 
+**Fast kinematische Systeme.** Ist ein System nur beinahe kinematisch, ist $\mathbf{K}_g$ regulär, und die Rechnung liefert
+eine eindeutige Lösung, aber mit unsinnig großen Verschiebungen und Kräften. Nach einer Rechnung nach Theorie I. oder
+II. Ordnung vergleicht d2beam deshalb die größte Knotenverschiebung aller Lastfälle und Kombinationen mit der
+Systemgröße $L_S$ (Diagonale des Rechtecks um alle Knoten). Bei
+
+$$
+\max \sqrt{u^2 + w^2} > \frac{L_S}{10}
+$$
+
+erscheint ein Hinweis mit Knoten und Lastfall, die Ergebnisse bleiben stehen. Die Grenze ist eine Festlegung, keine
+Norm: So große Verschiebungen passen nicht mehr zur Annahme kleiner Verformungen. Ursache können auch viel zu große
+Lasten oder viel zu weiche Querschnitte sein, oft durch falsche Einheiten. Umgekehrt beweist ein ausbleibender Hinweis
+nichts, denn die Verschiebungen hängen von der Last ab. Bei „Materialeigenschaften nichtlinear“, bei Bauzuständen und
+bei Eigenwerten und Zeitverlauf gibt es den Hinweis nicht.
+
 # Elementlasten
 
 ## Grundgedanke

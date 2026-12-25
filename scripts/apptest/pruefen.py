@@ -4372,6 +4372,31 @@ PRUEFUNGEN.append(('t89c_mm_ein_element_vertikal', 'M in Feldmitte [kNm]', 2.929
 PRUEFUNGEN.append(('t89a4_mm_kragstuetze_geteilt', 'M am Fuß, 8 Elemente liefern 7,246 [kNm]', 7.246, 0.002, lambda z: _stab89(z)[0][2]))
 
 
+# T90: Hinweis bei unsinnig großen Verschiebungen, z. B. fast kinematisch (V3.15.6), Grenze: 1/10 der Systemgröße
+_GROSS90 = 'Ꚛ Sehr große Verschiebungen'
+
+
+def _weg90(z):
+    # Verschiebung in m aus dem Protokoll
+    r = next(r for r in z if r.startswith(_GROSS90))
+    return zahl(re.search(r'um ([-\d.,]+) m', r).group(1))
+
+
+for _m, _hinweis in (('t90a_fast_kinematisch', 1), ('t90a2_fast_kinematisch_kombination', 1),
+                     ('t90b_nicht_fast_kinematisch', 0), ('t90c_kragarm_ueber_grenze', 1), ('t90c2_kragarm_unter_grenze', 0),
+                     ('t90c3_kragarm_th2', 1)):
+    PRUEFUNGEN.append((_m, 'Hinweis im Protokoll', float(_hinweis), 0.0, _t81_zeile(_GROSS90)))
+    PRUEFUNGEN.append((_m, 'Hinweis als Dialog', float(_hinweis), 0.0, _t81_zeile('##DIALOG Sehr große Verschiebungen')))
+    PRUEFUNGEN.append((_m, 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
+    PRUEFUNGEN.append((_m, 'kein Dialog „kinematisch“', 0.0, 0.0, _t81_zeile('##KIN')))
+PRUEFUNGEN.append(('t90a2_fast_kinematisch_kombination', 'Kombination 2 genannt', 1.0, 0.0,
+                   lambda z: float(any(r.startswith(_GROSS90) and '(Kombination 2)' in r for r in z))))
+PRUEFUNGEN.append(('t90a2_fast_kinematisch_kombination', 'gleicher Weg wie t90a', 0.0, 0.011,
+                   lambda z: _weg90(z) - _weg90(lies('t90a_fast_kinematisch', ORDNER[0]))))
+PRUEFUNGEN.append(('t90c_kragarm_ueber_grenze', 'Verschiebung [m]', 0.41, 0.001, _weg90))
+PRUEFUNGEN.append(('t90c3_kragarm_th2', 'Verschiebung [m]', 0.41, 0.001, _weg90))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

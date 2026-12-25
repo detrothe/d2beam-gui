@@ -3030,4 +3030,20 @@ m.stab(a, b, aR=0.2, nTeil=4); m.stab(b, c, aL=0.3, aR=0.3, nTeil=4, gelenk=(0, 
 st = m.stab(a, c); st["stabTyp"] = 1; m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 0)); m.save("t89d_mm_rahmen_starre_enden.d2beam")
 m, a, b, st = dyn_schicht("t89e", 6, 10.0); st["nTeil"] = 4; mm89(m, 6, True); m.save("t89e_mm_schichtenstab.d2beam")
 
+# T90: Hinweis bei unsinnig großen Verschiebungen (V3.15.6). a: Riegel auf drei Pendelstützen, die mittlere um e = 1 cm versetzt (fast
+#      kinematisch), a2: Last 0,001-fach, erst die Kombination ist zu groß, b: e = 1 m (kein Hinweis),
+#      c, c2: Kragarm knapp über und unter der Grenze u = L/10, c3: c nach Th. II. O.
+def pendel90(name, e, F, **kw):
+    m = M(name, nlf=1, **kw)
+    f = [m.knoten(0, 0), m.knoten(4 + e, 0), m.knoten(8, 0)]; k = [m.knoten(2, -3), m.knoten(4, -3), m.knoten(6, -3)]
+    m.stab(k[0], k[1]); m.stab(k[1], k[2])
+    for i in range(3): m.stab(f[i], k[i])["stabTyp"] = 1; m.lager(f[i], (1, 1, 0))
+    m.knotenlast(k[0], 1, F, 0.0); return m
+pendel90("t90a", 0.01, 10.0).save("t90a_fast_kinematisch.d2beam")
+pendel90("t90a2", 0.01, 0.01, kombis=[["K1", "1"], ["K2", "1000"]]).save("t90a2_fast_kinematisch_kombination.d2beam")
+pendel90("t90b", 1.0, 10.0).save("t90b_nicht_fast_kinematisch.d2beam")
+F90 = 0.4 * 3.0 * 48000.0 / 4.0 ** 3        # u = F L³/(3 EI) = L/10 = 0,4 m
+for _n, _f, _th2 in (("t90c_kragarm_ueber_grenze", 1.02, False), ("t90c2_kragarm_unter_grenze", 0.98, False), ("t90c3_kragarm_th2", 1.02, True)):
+    m = M(_n, nlf=1, th2=_th2, kombis=[["K1", "1"]] if _th2 else None); a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, _f * F90); m.save(_n + ".d2beam")
+
 print("Modelle geschrieben")

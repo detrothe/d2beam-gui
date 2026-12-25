@@ -85,6 +85,7 @@ THEMEN = [
         ("t85", "Eigenwerte: Sturm-Kontrolle für ARPACK und Vektoriteration"),
         ("t86", "Eigenwerte: Aufwärmen der Löser nach dem Laden"),
         ("t87", "Kinematische Systeme: Starrkörperbewegungen"),
+        ("t90", "Hinweis bei unsinnig großen Verschiebungen (fast kinematisch)"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),
         ("t89", "Multimodales Antwortspektrum: Trägheitskräfte der Stabmasse"),

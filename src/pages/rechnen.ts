@@ -91,6 +91,7 @@ import {
     set_xmax,
     zmax,
     set_zmax,
+    slmax,
     set_slmax
 } from './rechnen_zustand'
 import {
@@ -299,6 +300,7 @@ let bauphasen_erzwungen = false     // Bauzustände ohne „Materialeigenschafte
 let zv_bau_lager_frei = false
 let zv_kette_nl = false              // Ausgangszustand aus nonlinear() (Kette „Ende von …“, Bauphasen, Kriechen)
 let zv_lager_weg = new Set<number>()
+const VERSCHIEBUNG_GRENZE = 0.1        // größte Knotenverschiebung / Systemgröße, darüber Hinweis „fast kinematisch“
 let kinematik_gezeigt = false         // Dialog mit den Starrkörperbewegungen in dieser Rechnung schon geöffnet
 let nl_ausgang_text = ''           // Ergebnis von nonlinear(…, nur_komb): '' = in Ordnung, sonst Grund         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
 
@@ -634,6 +636,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
                             try { return await rechnen(1) } finally { erdbeben_wiederholung = false }
                         }
                         if (ret === 0) await kinematik_nachpruefen()
+                        if (ret === 0) await verschiebungen_pruefen()
                         return (ret === 0 && berechnung_erfolgreich) ? 'ok' : 'fehler_gemeldet'
                     },
                     (e): RechenStatus => { console.error('Fehler in calculate', e); return 'fehler'; });
@@ -2393,6 +2396,64 @@ async function kinematik_nachpruefen() {
     if (matprop_flag > 0 || zv_kette_nl || zv_bau_lager_frei) return
     if (stadyn !== 1 && THIIO_flag === 1 && berechnung_erfolgreich) return
     await kinematik_zeigen(msg('Die Ergebnisse sind wahrscheinlich nicht brauchbar!'))
+}
+
+//---------------------------------------------------------------------------------------------------------------
+async function verschiebungen_pruefen() {
+    //-----------------------------------------------------------------------------------------------------------
+    // Hinweis bei unsinnig großen Verschiebungen nach Th. I. und II. O., z. B. bei einem fast kinematischen System: Der
+    // Gleichungslöser findet dort eine eindeutige, aber unbrauchbare Lösung. Die Ergebnisse bleiben stehen. Nicht bei
+    // nichtlinearer Rechnung (Traglast, Wegsteuerung: große Wege gewollt) und nicht bei Eigenwerten und Zeitverlauf.
+    if (kinematik_gezeigt || !berechnung_erfolgreich) return
+    if (stadyn === 1 || matprop_flag > 0 || slmax <= 0.0) return
+
+    let groesste = 0.0          // in mm
+    let knoten = 0
+    let ort = ''
+    let anzahl = nlastfaelle
+    let name = msg('Lastfall')
+    if (THIIO_flag === 1) {
+        anzahl = nkombinationen
+        name = msg('Kombination')
+    }
+    for (let k = 1; k <= anzahl; k++) {
+        for (let i = 1; i <= nnodes; i++) {
+            const weg = Math.hypot(disp_lf._(i, 1, k), disp_lf._(i, 2, k))
+            if (weg > groesste) {
+                groesste = weg
+                knoten = i
+                ort = name + ' ' + k
+            }
+        }
+    }
+    if (THIIO_flag === 0) {
+        for (let k = 1; k <= nkombinationen; k++) {
+            for (let i = 1; i <= nnodes; i++) {
+                const weg = Math.hypot(disp_print_kombi._(i, 1, k), disp_print_kombi._(i, 2, k))
+                if (weg > groesste) {
+                    groesste = weg
+                    knoten = i
+                    ort = msg('Kombination') + ' ' + k
+                }
+            }
+        }
+    }
+
+    const weg_m = groesste / 1000.0
+    if (weg_m <= VERSCHIEBUNG_GRENZE * slmax) return
+
+    const text_weg = msg(str`Sehr große Verschiebungen: Knoten ${knoten} verschiebt sich um ${myFormat(weg_m, 2, 2)} m (${ort}), das ganze System ist nur ${myFormat(slmax, 2, 2)} m groß.`)
+    const text_folge = msg('Die Rechnung gilt nur für kleine Verformungen, die Ergebnisse sind nicht brauchbar!')
+    const text_ursache = msg('Mögliche Ursachen: Das System ist fast kinematisch, die Lasten sind viel zu groß oder die Querschnitte viel zu weich. Prüf Lager, Gelenke und Einheiten.')
+    write('\nꚚ ' + text_weg)
+    write(text_folge)
+    write(text_ursache)
+
+    const dialogAlert = new AlertDialog({
+        trueButton_Text: "ok",
+        question_Text: text_weg + "<br>" + text_folge + "<br>" + text_ursache,
+    });
+    await dialogAlert.confirm();
 }
 
 //---------------------------------------------------------------------------------------------------------------

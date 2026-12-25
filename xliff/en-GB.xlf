@@ -7875,6 +7875,18 @@ The file is saved in the default download folder</target>
   <source>einen Zeitschritt weiter (gedrückt halten: weiterlaufen)</source>
   <target>one time step forward (hold to continue)</target>
 </trans-unit>
+<trans-unit id="s7d8abb7052fbf471">
+  <source>Sehr große Verschiebungen: Knoten <x id="0" equiv-text="${knoten}"/> verschiebt sich um <x id="1" equiv-text="${myFormat(weg_m, 2, 2)}"/> m (<x id="2" equiv-text="${ort}"/>), das ganze System ist nur <x id="3" equiv-text="${myFormat(slmax, 2, 2)}"/> m groß.</source>
+  <target>Very large displacements: node <x id="0" equiv-text="${knoten}"/> moves by <x id="1" equiv-text="${myFormat(weg_m, 2, 2)}"/> m (<x id="2" equiv-text="${ort}"/>), but the whole system is only <x id="3" equiv-text="${myFormat(slmax, 2, 2)}"/> m in size.</target>
+</trans-unit>
+<trans-unit id="s8b3db8f8b539f77e">
+  <source>Die Rechnung gilt nur für kleine Verformungen, die Ergebnisse sind nicht brauchbar!</source>
+  <target>The analysis is only valid for small deformations, the results are unusable!</target>
+</trans-unit>
+<trans-unit id="sf90305c8c8e42f8b">
+  <source>Mögliche Ursachen: Das System ist fast kinematisch, die Lasten sind viel zu groß oder die Querschnitte viel zu weich. Prüf Lager, Gelenke und Einheiten.</source>
+  <target>Possible causes: the system is almost unstable (nearly a mechanism), the loads are far too large or the cross-sections far too flexible. Check supports, hinges and units.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

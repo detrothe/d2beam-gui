@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 25. Dezember 2026, V3.15.5 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 25. Dezember 2026, V3.15.6 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,9 +8,12 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (25.12.2026):** V3.15.5 ist auf `federgelenke` gepusht (`6d0e7fe`), `dist/` dazu gebaut, Memory gesichert. Es
+- **Stand beim Sichern (25.12.2026):** V3.15.6 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
   läuft keine angefangene Arbeit; offen sind nur das Hochladen und die Vorschläge unten.
-- **Zuletzt fertig (25.12.2026):** V3.15.5: Zeitverlauf und Zeitintegration werten jedes Element an mindestens 4 Intervallen aus
+- **Zuletzt fertig (25.12.2026):** V3.15.6: Hinweis bei unsinnig großen Verschiebungen, z. B. fast kinematisches System
+  (`verschiebungen_pruefen` in `rechnen.ts`, Grenze 1/10 der Systemgröße, Th. I. und II. O.), t90, Handbuch 6.5, Tutorial
+  „Kinematische Systeme“ Beispiel 4, Texte in en/fr/es/it.
+  V3.15.5: Zeitverlauf und Zeitintegration werten jedes Element an mindestens 4 Intervallen aus
   (`zv_zwischenstellen` in `zeitverlauf.ts`, Merker `zusatz`), nur für Grafik und dort angeschriebene Größtwerte; die Tabellen bleiben
   gleich. Handbuch 16.4. Beim Fachwerkstab statischer Anteil und Elementlasten dort linear zwischen den Teilungspunkten.
   Tutorial „Stoß“, Beispiel 3: Längswelle im Stahlstab und Biegewelle im Balken
@@ -38,32 +41,30 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.15.5, 25.12.2026): 2732/2732 Prüfungen bestanden, 492 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.15.6, 25.12.2026): 2760/2760 Prüfungen bestanden, 498 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 151 Seiten, Stand 25.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 152 Seiten, Stand 25.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.15.5 (federgelenke) auf
+- **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.15.6 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
   Zeitverlauf mit letztem Commit gegen Arbeitsstand vergleichen (`vergleich/vergleich.sh`).
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.15.5 fehlen dort).
-  2. Hinweis bei fast kinematischen Systemen (Verschiebungen unsinnig groß), mit Test, siehe Abschnitt 5 (von Claude
-     vorgeschlagen, noch nicht beauftragt).
-  3. Zeitintegration Stufe 5 (P-Δ mit N(t), starre Lager mit Ausfall, t70), siehe Abschnitt 3.
-  4. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.15.6 fehlen dort).
+  2. Zeitintegration Stufe 5 (P-Δ mit N(t), starre Lager mit Ausfall, t70), siehe Abschnitt 3.
+  3. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
      Abschnitt 6.
-  5. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
+  4. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
-  6. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
-  7. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
-  8. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
+  5. Vertikalkomponente beim Ersatzkraftverfahren bzw. Teilmodell nach EN 1998-1, 4.3.3.5.2(2).
+  6. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
+  7. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
      Abschnitt 8.
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
@@ -343,9 +344,9 @@ Offen und erledigt (chronologisch):
 
 ## 5. Bekannte Schwachstellen (notiert, nicht behoben)
 
-- Fast kinematische Systeme rechnet d2beam ohne Warnung (Tutorial Kinematische Systeme, Beispiel 4 mit e = 1 cm: 10 kN Last, Stützenkraft
-  −3000 kN, 119 m Verschiebung, „Berechnung erfolgreich beendet“). Der Pivot-Vergleich in gauss.ts/cholesky.ts bleibt unverändert, ein
-  Hinweis müsste nach der Rechnung kommen.
+- Fast kinematische Systeme: Hinweis seit V3.15.6 (t90), wenn ein Knoten sich um mehr als 1/10 der Systemgröße verschiebt
+  (`verschiebungen_pruefen` in rechnen.ts, Th. I. und II. O.). Er hängt von der Last ab (kleine Last: kein Hinweis) und fehlt bei
+  „Materialeigenschaften nichtlinear“, Bauzuständen, Eigenwerten und Zeitverlauf.
 - Handbuch 5.7: der Satz, eine Drehfeder sei „in d2beam derzeit nicht vorgesehen“, ist veraltet.
 
 ## 6. Dokumentation und Übersetzung

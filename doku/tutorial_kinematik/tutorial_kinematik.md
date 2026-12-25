@@ -410,9 +410,11 @@ Aus einer Last von 10 kN werden Kräfte von 3000 kN. Bei jedem Zehntel von $e$ w
 Verschiebung hundertmal so groß. Eine Verschiebung von 119 m ist natürlich Unsinn: Die lineare Rechnung setzt kleine Verformungen
 voraus, und kein Stab hält solche Kräfte aus.
 
-**Hier gibt es keine Warnung.** Bei $e = 1$ cm meldet d2beam „Berechnung erfolgreich beendet“, denn das System ist streng genommen
-unverschieblich, und die Gleichungen haben eine eindeutige Lösung. Dass sie unbrauchbar ist, musst **du** erkennen, und zwar an den
-Verschiebungen und den Kräften.
+**Der Dialog mit der Bewegungsfigur erscheint hier nicht**, denn das System ist streng genommen unverschieblich, und die Gleichungen
+haben eine eindeutige Lösung. Bei $e = 10$ cm und $e = 1$ cm warnt d2beam aber nach der Rechnung vor „sehr großen Verschiebungen“. Der
+Hinweis kommt, sobald sich ein Knoten um mehr als ein Zehntel der Systemgröße verschiebt. Er nennt die ganze Verschiebung
+aus $u$ und $w$, bei $e = 1$ cm also 143 m statt 119 m. Verlass dich nicht allein darauf: Bei einer
+kleineren Last bleibt er aus, obwohl das System genauso schlecht ist. Schau dir deshalb immer die Verschiebungen und die Kräfte an.
 
 ## Was du daraus lernst
 

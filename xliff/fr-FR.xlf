@@ -7875,6 +7875,18 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>einen Zeitschritt weiter (gedrückt halten: weiterlaufen)</source>
   <target>un pas de temps en avant (maintenir appuyé pour continuer)</target>
 </trans-unit>
+<trans-unit id="s7d8abb7052fbf471">
+  <source>Sehr große Verschiebungen: Knoten <x id="0" equiv-text="${knoten}"/> verschiebt sich um <x id="1" equiv-text="${myFormat(weg_m, 2, 2)}"/> m (<x id="2" equiv-text="${ort}"/>), das ganze System ist nur <x id="3" equiv-text="${myFormat(slmax, 2, 2)}"/> m groß.</source>
+  <target>Déplacements très grands : le nœud <x id="0" equiv-text="${knoten}"/> se déplace de <x id="1" equiv-text="${myFormat(weg_m, 2, 2)}"/> m (<x id="2" equiv-text="${ort}"/>), alors que le système entier ne mesure que <x id="3" equiv-text="${myFormat(slmax, 2, 2)}"/> m.</target>
+</trans-unit>
+<trans-unit id="s8b3db8f8b539f77e">
+  <source>Die Rechnung gilt nur für kleine Verformungen, die Ergebnisse sind nicht brauchbar!</source>
+  <target>Le calcul n’est valable que pour de petites déformations, les résultats sont inutilisables !</target>
+</trans-unit>
+<trans-unit id="sf90305c8c8e42f8b">
+  <source>Mögliche Ursachen: Das System ist fast kinematisch, die Lasten sind viel zu groß oder die Querschnitte viel zu weich. Prüf Lager, Gelenke und Einheiten.</source>
+  <target>Causes possibles : le système est presque un mécanisme, les charges sont beaucoup trop grandes ou les sections beaucoup trop souples. Vérifie les appuis, les articulations et les unités.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

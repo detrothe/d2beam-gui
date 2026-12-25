@@ -1176,12 +1176,23 @@ von
 wird die Kraft zehnmal und die Verschiebung hundertmal so groß. Eine
 Verschiebung von 119 m ist natürlich Unsinn: Die lineare Rechnung setzt
 kleine Verformungen voraus, und kein Stab hält solche Kräfte aus.</p>
-<p><strong>Hier gibt es keine Warnung.</strong> Bei
+<p><strong>Der Dialog mit der Bewegungsfigur erscheint hier
+nicht</strong>, denn das System ist streng genommen unverschieblich, und
+die Gleichungen haben eine eindeutige Lösung. Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">e = 10</annotation></semantics></math>
+cm und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e = 1</annotation></semantics></math>
-cm meldet d2beam „Berechnung erfolgreich beendet“, denn das System ist
-streng genommen unverschieblich, und die Gleichungen haben eine
-eindeutige Lösung. Dass sie unbrauchbar ist, musst <strong>du</strong>
-erkennen, und zwar an den Verschiebungen und den Kräften.</p>
+cm warnt d2beam aber nach der Rechnung vor „sehr großen Verschiebungen“.
+Der Hinweis kommt, sobald sich ein Knoten um mehr als ein Zehntel der
+Systemgröße verschiebt. Er nennt die ganze Verschiebung aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>,
+bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e = 1</annotation></semantics></math>
+cm also 143 m statt 119 m. Verlass dich nicht allein darauf: Bei einer
+kleineren Last bleibt er aus, obwohl das System genauso schlecht ist.
+Schau dir deshalb immer die Verschiebungen und die Kräfte an.</p>
 <h2 data-number="5.7" id="was-du-daraus-lernst-3"><span
 class="header-section-number">5.7</span> Was du daraus lernst</h2>
 <ul>
