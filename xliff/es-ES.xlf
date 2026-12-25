@@ -3973,10 +3973,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>keiner</source>
   <target>ninguno</target>
 </trans-unit>
-<trans-unit id="s696c690d7afe0ceb">
-  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht (kein P-Δ).</source>
-  <target>El caso de carga o la combinación se calcula estáticamente según la teoría de primer orden y se suma a todos los resultados de la historia temporal (p. ej. peso propio más sismo). Es exacto porque ambos son lineales; las masas siguen siendo tu propia entrada (masas nodales, peso específico). Una carga vertical no cambia la vibración horizontal (sin P-Δ).</target>
-</trans-unit>
 <trans-unit id="s37a35b7391a20f8e">
   <source>Die Nummer des Ausgangszustands ist eine Zahl ab 1.</source>
   <target>El número del estado inicial es un número a partir de 1.</target>
@@ -4136,10 +4132,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s3fd7274fb7513a2d">
   <source>(<x id="0" equiv-text="${ev.length - n}"/> weitere)</source>
   <target>(<x id="0" equiv-text="${ev.length - n}"/> más)</target>
-</trans-unit>
-<trans-unit id="s6003529aa8ddb688">
-  <source>Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; für Abheben eine Knotenfeder mit Kennlinie und Ausfall verwenden</source>
-  <target>Nota historia temporal: los apoyos rígidos con fallo se calculan en la historia temporal como apoyos rígidos sin fallo; para el levantamiento use un muelle nodal con curva característica y fallo</target>
 </trans-unit>
 <trans-unit id="sb355227a5b0ba6bb">
   <source>Zeitverlauf: nicht gerechnet</source>
@@ -7887,6 +7879,50 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sf90305c8c8e42f8b">
   <source>Mögliche Ursachen: Das System ist fast kinematisch, die Lasten sind viel zu groß oder die Querschnitte viel zu weich. Prüf Lager, Gelenke und Einheiten.</source>
   <target>Causas posibles: el sistema es casi cinemático, las cargas son demasiado grandes o las secciones demasiado flexibles. Comprueba los apoyos, las articulaciones y las unidades.</target>
+</trans-unit>
+<trans-unit id="sf68a5780eb8b3a1e">
+  <source>Mitgeführt: Kippen, senkrechte Beschleunigung und Lasten ändern die Normalkraft, die geometrische Steifigkeit folgt in jedem Zeitschritt. Konstant: Es bleibt bei der Normalkraft des gewählten Zustands wie beim modalen Verfahren.</source>
+  <target>Actualizado: el vuelco, la aceleración vertical y las cargas cambian el esfuerzo axil, y la rigidez geométrica lo sigue en cada paso de tiempo. Constante: se mantiene el esfuerzo axil del estado elegido, como en el método modal.</target>
+</trans-unit>
+<trans-unit id="s60a66ac04cbad10e">
+  <source>Normalkraft während der Schwingung:</source>
+  <target>Esfuerzo axil durante la vibración:</target>
+</trans-unit>
+<trans-unit id="s5ce77e4f48d22e96">
+  <source>mitgeführt, N(t)</source>
+  <target>actualizado, N(t)</target>
+</trans-unit>
+<trans-unit id="s35bf020725d0aca8">
+  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).</source>
+  <target>El caso de carga o la combinación se calcula estáticamente según la teoría de primer orden y se suma a todos los resultados de la historia temporal (p. ej. peso propio más sismo). Es exacto porque ambos son lineales; las masas siguen siendo tu propia entrada (masas nodales, peso específico). Una carga vertical no cambia la vibración horizontal, salvo con «Esfuerzo axil (K − K_G)» más arriba en la pestaña Dinámica (P-Δ).</target>
+</trans-unit>
+<trans-unit id="sd444e76cee7b5da9">
+  <source>Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; abheben können sie nur bei der Zeitintegration mit HHT-α oder Newmark, sonst eine Knotenfeder mit Kennlinie und Ausfall verwenden</source>
+  <target>Nota historia temporal: los apoyos rígidos con fallo se calculan en la historia temporal como apoyos rígidos sin fallo; solo pueden levantarse en la integración temporal con HHT-α o Newmark; si no, use un muelle nodal con curva característica y fallo</target>
+</trans-unit>
+<trans-unit id="s806bfa86ff9a0eac">
+  <source>Normalkraft für K − K_G: eine vorgegebene Knotenverformung an einem starren Lager mit Ausfall geht nur mit einer Kombination als Ausgangszustand des Zeitverlaufs</source>
+  <target>Esfuerzo axil para K − K_G: un desplazamiento nodal impuesto en un apoyo rígido con fallo solo es posible con una combinación como estado inicial de la historia temporal</target>
+</trans-unit>
+<trans-unit id="s52975d4e069ffc0b">
+  <source>P-Δ mit veränderlicher Normalkraft N(t) (nur Druck), in jedem Zeitschritt iteriert.</source>
+  <target>P-Δ con esfuerzo axil variable N(t) (solo compresión), iterado en cada paso de tiempo.</target>
+</trans-unit>
+<trans-unit id="s6b5ccf9b3e16e1b7">
+  <source>P-Δ mit konstanter Normalkraft des gewählten Zustands (nur Druck).</source>
+  <target>P-Δ con esfuerzo axil constante del estado elegido (solo compresión).</target>
+</trans-unit>
+<trans-unit id="s4a588c902e94ae6f">
+  <source>Hinweis: ohne Ausgangszustand trägt ein Lager mit Ausfall keine ständige Last und hebt schon beim kleinsten Zug ab. Wähle dafür eine Kombination mit den ständigen Lasten als Ausgangszustand.</source>
+  <target>Nota: sin estado inicial, un apoyo con fallo no soporta ninguna carga permanente y se levanta con la más mínima tracción. Elige como estado inicial una combinación con las cargas permanentes.</target>
+</trans-unit>
+<trans-unit id="scc98381ffbc6ab96">
+  <source>Setzt ein Lager wieder auf, dessen Knoten Masse hat, rechnet d2beam einen plastischen Stoß ohne Rückprall. Die verlorene Energie zählt zu Ehyst, die sehr kurze Kraftspitze des Stoßes ist in den Lagerkräften nicht enthalten.</source>
+  <target>Si un apoyo cuyo nudo tiene masa vuelve a asentarse, d2beam calcula un choque plástico sin rebote. La energía perdida cuenta en Ehyst; el pico de fuerza muy breve del choque no está incluido en las reacciones.</target>
+</trans-unit>
+<trans-unit id="s2f40738497ec1be3">
+  <source>Warnung: Knoten <x id="0" equiv-text="${nr}"/> verschiebt sich um <x id="1" equiv-text="${myFormat(groesste, 2, 2)}"/> m, das ganze System ist nur <x id="2" equiv-text="${myFormat(slmax, 2, 2)}"/> m groß. Die Rechnung gilt nur für kleine Verformungen, vermutlich kippt das Tragwerk um.</source>
+  <target>Advertencia: el nudo <x id="0" equiv-text="${nr}"/> se desplaza <x id="1" equiv-text="${myFormat(groesste, 2, 2)}"/> m, mientras que todo el sistema mide solo <x id="2" equiv-text="${myFormat(slmax, 2, 2)}"/> m. El cálculo solo es válido para deformaciones pequeñas; probablemente la estructura vuelca.</target>
 </trans-unit>
 </body>
 </file>

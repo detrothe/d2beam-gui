@@ -98,6 +98,8 @@ export class CSpring extends CElement {
             if (!this.starr[j]) continue
             if (j === 0) this.kx = c; else if (j === 1) this.kz = c; else this.kphi = c
             this.gesetz[j] = new FederAusfall(new FederLinear(c), this.ausfall[j])
+            // Dynamik: linear wie die übrigen Federn, das Gesetz mit Ausfall steht in zv_nl_federn (rechnen.ts)
+            if (matprop_flag === 0 && this.ausfall[j] !== 0) this.gesetz[j] = new FederLinear(c)
             this.kennlinie[j] = ''
         }
         this.berechneLokaleElementsteifigkeitmatrix()

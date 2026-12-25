@@ -277,6 +277,7 @@ export function read_daten(eingabedaten: string): boolean {
             (shadow.getElementById('id_drehmasse_option') as HTMLSelectElement).value = String(jobj.drehmasse ?? 'false');
             (shadow.getElementById('id_dyn_N_art') as HTMLSelectElement).value = String(jobj.dyn_N_art ?? 'keiner');
             (shadow.getElementById('id_dyn_N_nr') as HTMLInputElement).value = String(jobj.dyn_N_nr ?? 1);
+            (shadow.getElementById('id_dyn_N_verlauf') as HTMLSelectElement).value = String(jobj.dyn_N_verlauf ?? 'veraenderlich');
 
             let slel = shadow?.getElementById('id_ausgabe_SG_option') as HTMLSelectElement;
             if (jobj.ausgabe_SG === undefined) slel.value = 'true';
@@ -925,6 +926,7 @@ export function str_inputToJSON() {
         drehmasse,
         dyn_N_art,
         dyn_N_nr,
+        dyn_N_verlauf,
         einheit_kraft,
         einheit_bemassung;
 
@@ -998,6 +1000,9 @@ export function str_inputToJSON() {
 
         el = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
         dyn_N_nr = Number(el.value);
+
+        el = shadow.getElementById('id_dyn_N_verlauf') as HTMLSelectElement;
+        dyn_N_verlauf = el.value;
 
         let system = System; //Number((el.shadowRoot?.getElementById("id_system") as HTMLSelectElement).value);
 
@@ -1100,6 +1105,7 @@ export function str_inputToJSON() {
                                     // 13: stadyn '3' (dynamisch, Zeitintegration), zeitverlauf mit verfahren, hht_alpha,
                                     //     newmark_beta, newmark_gamma, dt_auto, dt_ausgabe, rayleigh_art, rayleigh_f, rayleigh_xi (fehlen
                                     //     = Vorgaben aus TZeitverlauf), stoss (TStosskoerper, fehlt = kein Stoßkörper),
+                                    //     dyn_N_verlauf 'veraenderlich' (fehlt) | 'konstant' (N(t) für K_G in der Zeitintegration),
                                     //     kraft_anzeige, kraft_knoten, kraft_richtung (dargestellte Kraft, fehlt = automatisch)
 
             system: system,
@@ -1153,6 +1159,7 @@ export function str_inputToJSON() {
             drehmasse: drehmasse,
             dyn_N_art: dyn_N_art,
             dyn_N_nr: dyn_N_nr,
+            dyn_N_verlauf: dyn_N_verlauf,
 
             loadcases: lastfaelle,
             combination: kombination,

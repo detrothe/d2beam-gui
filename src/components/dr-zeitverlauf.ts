@@ -268,7 +268,7 @@ export class drZeitverlauf extends LitElement {
                   </select></td></tr>
                <tr><td>${msg('Nummer')}</td><td><input type="number" step="1" min="1" id="id_ausgang_nr" /></td></tr>
             </table>
-            <p class="hinweis">${msg('Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht (kein P-Δ).')}</p>
+            <p class="hinweis">${msg('Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).')}</p>
 
             <h3>${msg('Ausgabe')}</h3>
             <table>

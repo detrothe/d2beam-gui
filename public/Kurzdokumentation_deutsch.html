@@ -725,8 +725,18 @@
 					<a href="Tutorial_Stoss_deutsch.html" target="_blank">Tutorial Stoß</a>.
 				</li>
 				<li>
-					<b>Grenzen:</b> K − K<sub>G</sub> geht nur mit <i>dynamisch (modal)</i>, der Schichtenstab nur mit linearen
-					Materialeigenschaften.
+					<b>P-Δ mit N(t):</b> Mit „Normalkraft (K − K<sub>G</sub>)“ im Tab Dynamik folgt die geometrische Steifigkeit in
+					jedem Zeitschritt der aktuellen Normalkraft, zum Beispiel beim Kippen oder bei senkrechter Bodenbeschleunigung.
+					Mit „konstant“ bleibt sie wie beim modalen Verfahren gleich.
+				</li>
+				<li>
+					<b>Abhebende Lager:</b> Starre Lager mit Ausfall können bei HHT-α und Newmark abheben und wieder aufsetzen, wenn
+					„Materialeigenschaften nichtlinear“ gewählt ist. Nimm als Ausgangszustand eine Kombination mit den ständigen Lasten,
+					sonst hebt das Lager schon beim kleinsten Zug ab. Das Aufsetzen ist ein Stoß ohne Rückprall, die verlorene
+					Energie steht unter E<sub>hyst</sub>.
+				</li>
+				<li>
+					<b>Grenzen:</b> Den Schichtenstab rechnet die Zeitintegration nur mit linearen Materialeigenschaften.
 				</li>
 			</ul>
 
@@ -752,7 +762,8 @@
 				<li>
 					<b>Zeitverlauf:</b> Derselbe Steifigkeitsanteil wirkt im linearen Zeitverlauf und bei FNA
 					(P-Δ). Ist im Zeitverlauf ein Ausgangszustand gewählt, gilt immer dessen Normalkraft, damit
-					Eigenformen und Zeitverlauf zusammenpassen. Die Normalkraft bleibt während der Schwingung gleich.
+					Eigenformen und Zeitverlauf zusammenpassen. Die Normalkraft bleibt dabei während der Schwingung gleich, nur die Zeitintegration kann
+					sie mitführen.
 					Ohne Ausgangszustand wirkt der gewählte Zustand nur über K<sub>G</sub>, er wird nicht zu den
 					Ergebnissen addiert.
 				</li>

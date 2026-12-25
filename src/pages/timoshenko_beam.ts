@@ -1423,6 +1423,30 @@ export class CTimoshenko_beam extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
+    // Zeitintegration mit N(t), siehe element.ts. Das Moment N·a·φ der starren Enden gehört nicht zum elastischen Stabende
+    pdelta_matrizen(): { G: number[][], S: number[][] } | null {
+        const N_alt = this.normalkraft
+        this.normalkraft = -1.0
+        this.berechneElementsteifigkeitsmatrix_Ksig()
+        this.normalkraft = N_alt
+        const G = this.estiff_sig.map((zeile) => zeile.slice())
+        const S: number[][] = []
+        for (let i = 0; i < 6; i++) {
+            const zeile: number[] = []
+            for (let k = 0; k < this.neqeG; k++) {
+                let s = 0.0
+                for (let j = 0; j < this.neqe; j++) s += this.TfG2L[i][j] * G[j][k]
+                if (i === 2 && k === 2) s -= this.aL
+                if (i === 5 && k === 5) s -= this.aR
+                if (i < 3) s = -s                          // linke Seite Vorzeichen nach KGV
+                zeile.push(s)
+            }
+            S.push(zeile)
+        }
+        return { G: G, S: S }
+    }
+
+    //---------------------------------------------------------------------------------------------
     traegheit_verlauf(a: number[]): (xs: number[]) => number[][] {
         const sl = this.sl
         const dichte = this.traegheit_dichte(a)

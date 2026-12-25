@@ -3226,11 +3226,11 @@ PRUEFUNGEN.append(('t66f2_zi_beta_sechstel_instabil', 'Lösung wächst an: |w| i
                    lambda z: float(max(zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm'), -zv_text(z, r'min w Knoten 2 = ([-0-9.,]+) mm')) > 1.0e4)))
 def _t66g(muster):
     return lambda z: float(any(re.search(muster, r) for r in z))
-for _mu, _text in ((r'^##UMSCHALTEN 3: Zeitverlauf=true K-K_G=false Normierung=false Schalter=false', 'Zeitintegration: nur gültige Eingaben sichtbar'),
+for _mu, _text in ((r'^##UMSCHALTEN 3: Zeitverlauf=true K-K_G=true Normierung=false Schalter=false', 'Zeitintegration: nur gültige Eingaben sichtbar'),
                    (r'^##UMSCHALTEN 1: Zeitverlauf=true K-K_G=true Normierung=true Schalter=true', 'modal: Eingaben wieder sichtbar'),
                    (r'^##UMSCHALTEN zeitverlauf gleich: true', 'Umschalten auf modal: Eingabe gleich'),
                    (r'^##UMSCHALTEN zurück gleich: true', 'zurückgeschaltet: Eingabe gleich'),
-                   (r'^##UMSCHALTEN geladen gleich: true, Zeitverlauf=true K-K_G=false Normierung=false', 'gespeichert und geladen: Eingabe gleich'),
+                   (r'^##UMSCHALTEN geladen gleich: true, Zeitverlauf=true K-K_G=true Normierung=false', 'gespeichert und geladen: Eingabe gleich'),
                    (r'^##UMSCHALTEN Dialog gleich: true', 'Dialog mit ok: Eingabe gleich')):
     PRUEFUNGEN.append((_A66, 't66g: ' + _text, 1.0, 0.0, _t66g(_mu)))
 PRUEFUNGEN.append((_A66, 'PDF: Verfahren in der Eingabe', 1.0, 0.0, lambda z: pdf_hat(z, r'Verfahren: Newmark, β = 0,25, γ = 0,5')))
@@ -4395,6 +4395,73 @@ PRUEFUNGEN.append(('t90a2_fast_kinematisch_kombination', 'gleicher Weg wie t90a'
                    lambda z: _weg90(z) - _weg90(lies('t90a_fast_kinematisch', ORDNER[0]))))
 PRUEFUNGEN.append(('t90c_kragarm_ueber_grenze', 'Verschiebung [m]', 0.41, 0.001, _weg90))
 PRUEFUNGEN.append(('t90c3_kragarm_th2', 'Verschiebung [m]', 0.41, 0.001, _weg90))
+
+# T70: Zeitintegration Stufe 5 (V3.16.0): P-Δ mit N(t) und starre Lager mit Ausfall, Sollwerte aus nachrechnung/t70_nachrechnung.py
+_A70, _B70, _C70, _D70 = 't70a_zi_pdelta_konstant', 't70b_zi_pdelta_n_veraenderlich', 't70c_zi_pdelta_fliessgelenk', 't70d_zi_rahmen_hebt_ab'
+_B70_2, _B70_3, _B70_4 = 't70b2_zi_pdelta_ausgangszustand', 't70b3_zi_pdelta_n_konstant', 't70b4_zd_pdelta_n_veraenderlich'
+_D70_2, _D70_3, _D70_3B = 't70d2_zi_rahmen_hebt_ab_pdelta', 't70d3_zi_rahmen_stabmasse', 't70d3b_zi_rahmen_stabmasse_hht'
+_W70B = ((0.25, -8.7112), (0.5, 4.5517), (0.75, 1.3203), (1.0, -7.1493), (1.25, 11.1682), (1.5, -11.9825), (1.75, 9.0080), (2.0, -2.9399))
+_W70D3 = ((0.05, -1.5845), (0.15, -28.4561), (0.25, -48.4852), (0.3, -36.6753), (0.4, 12.5854), (0.5, 45.7303), (0.6, 24.6084))
+for _m, _werte, _tol in (
+        (_A70, ((0.5, 7.0535), (1.0, -0.0497)), 0.004), ('t70a2_zd_pdelta_konstant', ((0.5, 7.0535), (1.0, -0.0497)), 0.004),
+        (_B70, _W70B, 0.003), (_B70_4, _W70B, 0.01),
+        (_B70_2, ((0.25, -6.4153), (0.5, 6.7536), (0.75, 3.5954), (1.0, -4.9733), (1.25, 13.3891), (1.5, -9.7122), (1.75, 11.2269), (2.0, -0.6521)), 0.003),
+        (_B70_3, ((0.25, -8.4378), (0.5, 4.2393), (0.75, 1.2837), (1.0, -6.4056), (1.25, 9.5262), (1.5, -9.6704), (1.75, 6.7933), (2.0, -1.7936)), 0.003),
+        (_C70, ((0.25, -42.3473), (0.5, -75.6019), (1.0, -75.9499), (2.0, -76.2583)), 0.02),
+        (_D70, ((0.2, -42.4263), (0.25, -44.0162), (0.3, -32.0271), (0.4, 7.1162), (0.5, 28.5628), (0.6, 5.8316)), 0.004),
+        (_D70_2, ((0.2, -42.7326), (0.25, -44.7222), (0.3, -33.2601), (0.4, 4.8732), (0.5, 27.5102), (0.6, 7.2165)), 0.004),
+        (_D70_3, _W70D3, 0.003), (_D70_3B, _W70D3, 0.15)):
+    for _t, _u in _werte:
+        PRUEFUNGEN.append((_m, f'u Knoten 2 bei t = {_t} s [mm]', _u, _tol, lambda z, t=_t: zv_wert(z, t, 'u Knoten 2')))
+for _m, _mx, _mn, _tol in ((_B70, 12.6041, -12.9721, 0.003), (_B70_2, 14.8274, -10.7207, 0.003), (_C70, None, -77.6732, 0.02),
+                           (_D70, 28.5773, -45.2587, 0.003), (_D70_2, 27.5319, -45.7873, 0.003), (_D70_3, 46.2030, -49.1301, 0.003)):
+    if _mx is not None:
+        PRUEFUNGEN.append((_m, 'Text: max u [mm]', _mx, _tol, lambda z: zv_text(z, r'max u Knoten 2 = ([-0-9.,]+) mm')))
+    PRUEFUNGEN.append((_m, 'Text: min u [mm]', _mn, _tol, lambda z: zv_text(z, r'min u Knoten 2 = ([-0-9.,]+) mm')))
+# Querkraft und Einspannmoment am Fuß enthalten P-Δ: Q = H + N·u/L, M = k·u·L (Lagerkräfte zum Zeitpunkt t wie in der Grafik)
+PRUEFUNGEN.append((_B70, 'Lagerkraft Ax bei 0,25 s [kN]', 19.6002, 0.005, lambda z: abs(zv_zustand(z, 0.25, 'ZVL', 1, 0))))
+PRUEFUNGEN.append((_B70, 'Fußmoment bei 0,25 s [kNm]', 78.4007, 0.02, lambda z: abs(zv_zustand(z, 0.25, 'ZVL', 1, 2))))
+PRUEFUNGEN.append((_B70, 'Lagerkraft Ax bei 1,0 s [kN]', 15.0896, 0.005, lambda z: abs(zv_zustand(z, 1.0, 'ZVL', 1, 0))))
+PRUEFUNGEN.append((_B70, 'Fußmoment bei 1,0 s [kNm]', 64.3439, 0.02, lambda z: abs(zv_zustand(z, 1.0, 'ZVL', 1, 2))))
+# Fließgelenk mit P-Δ: gleiche Rechnung mit FNA und konstantem N
+for _t in (0.25, 0.5, 1.0, 2.0):
+    PRUEFUNGEN.append((_C70, f'u gegen FNA bei t = {_t} s [mm]', 0.0, 0.01,
+                       lambda z, t=_t: zv_wert(z, t, 'u Knoten 2') - zv_wert(lies('t70c_ref_fna_pdelta', ORDNER[0]), t, 'u Knoten 2')))
+def _t70_feder(stelle, groesse, spalte):
+    """Zeile der Tabelle der nichtlinearen Federn; Knotenfedern ohne Kennlinie, Name z. B. 'Knoten 4 z\''"""
+    def wert(z):
+        kopf, rows = tabelle_mit_kopf(z, 'Nichtlineare Federn im Zeitverlauf')
+        j = [k.replace('\xa0', ' ') for k in kopf].index(spalte)
+        return zahl(next(r for r in rows if r[0] == stelle and r[2] == groesse)[j])
+    return wert
+for _m, _st, _gr, _sp, _soll, _tol in (
+        (_D70, "Knoten 1 z'", 's [mm]', 'min', -1.1378, 0.002), (_D70, "Knoten 4 z'", 's [mm]', 'min', -14.7837, 0.003),
+        (_D70, "Knoten 1 z'", 'F [kN]', 'max', 228.564, 0.02), (_D70, "Knoten 4 z'", 'F [kN]', 'max', 1965.999, 0.3),
+        (_D70_2, "Knoten 1 z'", 's [mm]', 'min', -1.013, 0.002), (_D70_2, "Knoten 4 z'", 's [mm]', 'min', -15.8678, 0.003),
+        (_D70_2, "Knoten 1 z'", 'F [kN]', 'max', 235.786, 0.1), (_D70_2, "Knoten 4 z'", 'F [kN]', 'max', 2030.647, 0.3),
+        (_D70_3, "Knoten 4 z'", 's [mm]', 'min', -4.2318, 0.003)):
+    PRUEFUNGEN.append((_m, f'{_st}: {_gr} {_sp}', _soll, _tol, _t70_feder(_st, _gr, _sp)))
+# keine Zugkraft im Lager (F im Sinn der Kennlinie: Druck positiv)
+for _m in (_D70, _D70_2, _D70_3, _D70_3B):
+    for _st in ("Knoten 1 z'", "Knoten 4 z'"):
+        PRUEFUNGEN.append((_m, f'{_st}: kein Zug, min F [kN]', 0.0, 1e-6, _t70_feder(_st, 'F [kN]', 'min')))
+PRUEFUNGEN.append((_D70_3, 'Stoßverlust beim Aufsetzen = Ehyst [kNm]', 0.30157, 0.002, _t67_energie('Ehyst [kNm]')))
+for _m, _tol in ((_A70, 0.006), (_B70, 0.006), (_B70_2, 0.006), (_B70_4, 0.02), (_C70, 0.006), (_D70, 0.02), (_D70_2, 0.02), (_D70_3, 0.02), (_D70_3B, 1.0)):
+    PRUEFUNGEN.append((_m, 'Energiebilanz, größte Differenz [%]', 0.0, _tol, lambda z: zv_text(z, r'größte Differenz ([-0-9.,]+) %')))
+def _t70_text(anfang):
+    return lambda z: float(any(r.startswith(anfang) for r in z))
+for _m, _text, _anfang, _soll in (
+        (_B70, 'Text: N(t)', '## P-Δ mit veränderlicher Normalkraft N(t)', 1.0), (_B70_3, 'Text: N konstant', '## P-Δ mit konstanter Normalkraft', 1.0),
+        ('t70d4_zi_rahmen_ohne_ausgangszustand', 'Hinweis ohne Ausgangszustand', '## Hinweis: ohne Ausgangszustand trägt ein Lager mit Ausfall', 1.0),
+        (_D70, 'mit Ausgangszustand kein Hinweis', '## Hinweis: ohne Ausgangszustand', 0.0),
+        (_D70, 'kein Hinweis „ohne Ausfall gerechnet“', 'Hinweis Zeitverlauf: starre Lager mit Ausfall', 0.0),
+        ('t70d5_zd_rahmen_lager_starr', 'zentrale Differenzen: Hinweis', 'Hinweis Zeitverlauf: starre Lager mit Ausfall', 1.0),
+        ('t70d6_fna_rahmen_lager_starr', 'modal: Hinweis', 'Hinweis Zeitverlauf: starre Lager mit Ausfall', 1.0),
+        ('t70e_zi_stuetze_kippt_um', 'Warnung Umkippen', '## Warnung: Knoten 2 verschiebt sich um', 1.0),
+        (_C70, 'keine Warnung Umkippen', '## Warnung: Knoten 2 verschiebt sich um', 0.0)):
+    PRUEFUNGEN.append((_m, _text, _soll, 0.0, _t70_text(_anfang)))
+PRUEFUNGEN.append((_A70, 'PDF: P-Δ mit N(t)', 1.0, 0.0, lambda z: pdf_hat(z, r'P-Δ mit veränderlicher Normalkraft')))
+PRUEFUNGEN.append((_D70, 'PDF: Lager mit Ausfall in der Federtabelle', 1.0, 0.0, lambda z: pdf_hat(z, r"Knoten 4 z'")))
 
 
 def main():

@@ -737,6 +737,29 @@ export class CTruss extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
+    // Zeitintegration mit N(t), siehe element.ts
+    pdelta_matrizen(): { G: number[][], S: number[][] } | null {
+        const N_alt = this.normalkraft
+        this.normalkraft = -1.0
+        this.berechneElementsteifigkeitsmatrix_Ksig()
+        this.normalkraft = N_alt
+        const G = this.estiff_sig.map((zeile) => zeile.slice())
+        const lokal: number[][] = []
+        for (let i = 0; i < 4; i++) {
+            const zeile: number[] = []
+            for (let k = 0; k < 4; k++) {
+                let s = 0.0
+                for (let j = 0; j < 4; j++) s += this.transU[i][j] * G[j][k]
+                if (i < 2) s = -s                          // linke Seite Vorzeichen nach KGV
+                zeile.push(s)
+            }
+            lokal.push(zeile)
+        }
+        const null_zeile = [0.0, 0.0, 0.0, 0.0]
+        return { G: G, S: [lokal[0], lokal[1], null_zeile, lokal[2], lokal[3], null_zeile] }
+    }
+
+    //---------------------------------------------------------------------------------------------
     // Momente gibt es im Fachwerkstab nicht, auch nicht aus der eigenen Masse
     traegheit_verlauf(a: number[]): (xs: number[]) => number[][] {
         const d: number[] = []

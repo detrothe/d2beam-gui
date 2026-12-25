@@ -140,8 +140,8 @@ export function tabs_sichtbarkeit() {
   shadow.getElementById('id_control_panel')?.toggleAttribute('ohne_bau', bau_modus === 0);
 
   // Berechnungsart: Tab Dynamik bei dynamisch und statisch + Erdbeben,
-  // Zeitverlauf nur bei dynamisch, Antwortspektrum nur bei statisch + Erdbeben; die Zeitintegration ('3') kennt die
-  // Normalkraft K − K_G noch nicht
+  // Zeitverlauf nur bei dynamisch, Antwortspektrum nur bei statisch + Erdbeben; N(t) für K − K_G nur bei
+  // der Zeitintegration ('3')
   const art = (shadow.getElementById('id_stadyn') as HTMLSelectElement | null)?.value ?? '0';
   const tab_mass = shadow.getElementById('id_tab_mass') as SlSelect | null;
   if (tab_mass) tab_mass.disabled = art === '0';
@@ -151,8 +151,8 @@ export function tabs_sichtbarkeit() {
   if (b_zv) b_zv.hidden = art !== '1' && art !== '3';
   const b_stoss = shadow.getElementById('id_block_stoss');
   if (b_stoss) b_stoss.hidden = art !== '3';
-  const b_N = shadow.getElementById('id_block_dyn_N');
-  if (b_N) b_N.hidden = art === '3';
+  const b_N = shadow.getElementById('id_block_dyn_N_verlauf');
+  if (b_N) b_N.hidden = art !== '3';
   zeitverlauf_anzeige_aktualisieren();
   const b_as = shadow.getElementById('id_block_antwortspektrum');
   if (b_as) b_as.hidden = art !== '2';
@@ -411,6 +411,8 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
 
       els = shadow.getElementById('id_dyn_N_art') as HTMLSelectElement;
       els.value = 'keiner';
+      els = shadow.getElementById('id_dyn_N_verlauf') as HTMLSelectElement;
+      els.value = 'veraenderlich';
       eli = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
       eli.value = '1';
 

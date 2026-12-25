@@ -3972,10 +3972,6 @@ The file is saved in the default download folder</target>
   <source>keiner</source>
   <target>none</target>
 </trans-unit>
-<trans-unit id="s696c690d7afe0ceb">
-  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht (kein P-Δ).</source>
-  <target>The load case or combination is calculated statically by first-order theory and added to all results of the time history (e.g. self-weight plus earthquake). This is exact because both are linear; the masses remain your own input (nodal masses, unit weight). A vertical load does not change the horizontal vibration (no P-Δ).</target>
-</trans-unit>
 <trans-unit id="s37a35b7391a20f8e">
   <source>Die Nummer des Ausgangszustands ist eine Zahl ab 1.</source>
   <target>The number of the initial state is a number from 1.</target>
@@ -4135,10 +4131,6 @@ The file is saved in the default download folder</target>
 <trans-unit id="s3fd7274fb7513a2d">
   <source>(<x id="0" equiv-text="${ev.length - n}"/> weitere)</source>
   <target>(<x id="0" equiv-text="${ev.length - n}"/> more)</target>
-</trans-unit>
-<trans-unit id="s6003529aa8ddb688">
-  <source>Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; für Abheben eine Knotenfeder mit Kennlinie und Ausfall verwenden</source>
-  <target>Note time history: rigid supports with failure are treated as rigid supports without failure in the time history; for uplift use a nodal spring with characteristic curve and failure</target>
 </trans-unit>
 <trans-unit id="sb355227a5b0ba6bb">
   <source>Zeitverlauf: nicht gerechnet</source>
@@ -7886,6 +7878,50 @@ The file is saved in the default download folder</target>
 <trans-unit id="sf90305c8c8e42f8b">
   <source>Mögliche Ursachen: Das System ist fast kinematisch, die Lasten sind viel zu groß oder die Querschnitte viel zu weich. Prüf Lager, Gelenke und Einheiten.</source>
   <target>Possible causes: the system is almost unstable (nearly a mechanism), the loads are far too large or the cross-sections far too flexible. Check supports, hinges and units.</target>
+</trans-unit>
+<trans-unit id="sf68a5780eb8b3a1e">
+  <source>Mitgeführt: Kippen, senkrechte Beschleunigung und Lasten ändern die Normalkraft, die geometrische Steifigkeit folgt in jedem Zeitschritt. Konstant: Es bleibt bei der Normalkraft des gewählten Zustands wie beim modalen Verfahren.</source>
+  <target>Updated: overturning, vertical acceleration and loads change the normal force, and the geometric stiffness follows in every time step. Constant: the normal force of the selected state is kept, as in the modal method.</target>
+</trans-unit>
+<trans-unit id="s60a66ac04cbad10e">
+  <source>Normalkraft während der Schwingung:</source>
+  <target>Normal force during the vibration:</target>
+</trans-unit>
+<trans-unit id="s5ce77e4f48d22e96">
+  <source>mitgeführt, N(t)</source>
+  <target>updated, N(t)</target>
+</trans-unit>
+<trans-unit id="s35bf020725d0aca8">
+  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).</source>
+  <target>The load case or combination is calculated statically by first-order theory and added to all results of the time history (e.g. self-weight plus earthquake). This is exact because both are linear; the masses remain your own input (nodal masses, unit weight). A vertical load does not change the horizontal vibration, except with “Normal force (K − K_G)” further up in the Dynamics tab (P-Δ).</target>
+</trans-unit>
+<trans-unit id="sd444e76cee7b5da9">
+  <source>Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; abheben können sie nur bei der Zeitintegration mit HHT-α oder Newmark, sonst eine Knotenfeder mit Kennlinie und Ausfall verwenden</source>
+  <target>Note time history: rigid supports with failure are treated as rigid supports without failure in the time history; they can only lift off in the time integration with HHT-α or Newmark, otherwise use a nodal spring with characteristic curve and failure</target>
+</trans-unit>
+<trans-unit id="s806bfa86ff9a0eac">
+  <source>Normalkraft für K − K_G: eine vorgegebene Knotenverformung an einem starren Lager mit Ausfall geht nur mit einer Kombination als Ausgangszustand des Zeitverlaufs</source>
+  <target>Normal force for K − K_G: a prescribed nodal displacement at a rigid support with failure is only possible with a combination as the initial state of the time history</target>
+</trans-unit>
+<trans-unit id="s52975d4e069ffc0b">
+  <source>P-Δ mit veränderlicher Normalkraft N(t) (nur Druck), in jedem Zeitschritt iteriert.</source>
+  <target>P-Δ with variable normal force N(t) (compression only), iterated in every time step.</target>
+</trans-unit>
+<trans-unit id="s6b5ccf9b3e16e1b7">
+  <source>P-Δ mit konstanter Normalkraft des gewählten Zustands (nur Druck).</source>
+  <target>P-Δ with constant normal force of the selected state (compression only).</target>
+</trans-unit>
+<trans-unit id="s4a588c902e94ae6f">
+  <source>Hinweis: ohne Ausgangszustand trägt ein Lager mit Ausfall keine ständige Last und hebt schon beim kleinsten Zug ab. Wähle dafür eine Kombination mit den ständigen Lasten als Ausgangszustand.</source>
+  <target>Note: without an initial state, a support with failure carries no permanent load and lifts off at the slightest tension. Choose a combination with the permanent loads as the initial state.</target>
+</trans-unit>
+<trans-unit id="scc98381ffbc6ab96">
+  <source>Setzt ein Lager wieder auf, dessen Knoten Masse hat, rechnet d2beam einen plastischen Stoß ohne Rückprall. Die verlorene Energie zählt zu Ehyst, die sehr kurze Kraftspitze des Stoßes ist in den Lagerkräften nicht enthalten.</source>
+  <target>If a support whose node has mass touches down again, d2beam calculates a plastic impact without rebound. The lost energy counts towards Ehyst; the very short force peak of the impact is not included in the support forces.</target>
+</trans-unit>
+<trans-unit id="s2f40738497ec1be3">
+  <source>Warnung: Knoten <x id="0" equiv-text="${nr}"/> verschiebt sich um <x id="1" equiv-text="${myFormat(groesste, 2, 2)}"/> m, das ganze System ist nur <x id="2" equiv-text="${myFormat(slmax, 2, 2)}"/> m groß. Die Rechnung gilt nur für kleine Verformungen, vermutlich kippt das Tragwerk um.</source>
+  <target>Warning: node <x id="0" equiv-text="${nr}"/> moves by <x id="1" equiv-text="${myFormat(groesste, 2, 2)}"/> m, while the whole system is only <x id="2" equiv-text="${myFormat(slmax, 2, 2)}"/> m in size. The calculation is only valid for small deformations; the structure is probably overturning.</target>
 </trans-unit>
 </body>
 </file>

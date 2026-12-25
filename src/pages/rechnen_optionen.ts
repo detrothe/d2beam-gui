@@ -41,6 +41,9 @@ export let dyn_N_art: 'keiner' | 'lastfall' | 'kombination' | 'bauablauf' = 'kei
 export function set_dyn_N_art(wert: 'keiner' | 'lastfall' | 'kombination' | 'bauablauf') { dyn_N_art = wert; }
 export let dyn_N_nr = 1;
 export function set_dyn_N_nr(wert: number) { dyn_N_nr = wert; }
+// Zeitintegration: Normalkraft für K_G mit der Schwingung mitführen, N(t); sonst bleibt die des gewählten Zustands
+export let dyn_N_veraenderlich = true;
+export function set_dyn_N_veraenderlich(wert: boolean) { dyn_N_veraenderlich = wert; }
 export let ausgabe_gleichgewichtSG = true      // Ausgabe der Gleichgewichtsschnittgrößen
 export function set_ausgabe_gleichgewichtSG(wert: boolean) { ausgabe_gleichgewichtSG = wert; }
 export let nur_eingabe_ueberpruefen = false;

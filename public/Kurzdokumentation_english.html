@@ -624,8 +624,18 @@
 			<a href="Tutorial_Stoss_deutsch.pdf" target="_blank">PDF</a>).
 		</li>
 		<li>
-			<b>Limits:</b> K − K<sub>G</sub> is only available with <i>dynamic (modal)</i>, and layered members only with linear
-			material properties.
+			<b>P-Δ with N(t):</b> with “Normal force (K − K<sub>G</sub>)” in the Dynamics tab, the geometric stiffness follows the
+			current normal force in every time step, for example during overturning or vertical ground acceleration. With
+			“constant” it stays the same, as in the modal method.
+		</li>
+		<li>
+			<b>Uplift:</b> rigid supports with failure can lift off and touch down again with HHT-α and Newmark if nonlinear
+			material properties are selected. As the initial state, choose a combination with the permanent loads, otherwise the
+			support lifts off at the slightest tension. Touching down is an impact without rebound; the lost energy is listed
+			under E<sub>hyst</sub>.
+		</li>
+		<li>
+			<b>Limits:</b> time integration handles layered members only with linear material properties.
 		</li>
 	</ul>
 
@@ -652,7 +662,8 @@
 		<li>
 			<b>Time history:</b> The same stiffness contribution acts in the linear time history and in FNA (P-Δ). If an
 			initial state is chosen for the time history, its normal force always applies, so that the mode shapes and
-			the time history match. The normal force stays constant during the vibration. Without an initial state, the
+			the time history match. The normal force stays constant during the vibration;
+			only time integration can update it. Without an initial state, the
 			chosen state only acts through K<sub>G</sub>; it is not added to the results.
 		</li>
 		<li>

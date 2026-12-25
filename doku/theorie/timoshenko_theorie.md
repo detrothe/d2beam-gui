@@ -2710,7 +2710,7 @@ $$
 
 $\mathbf{K}$ ist die Steifigkeitsmatrix nach Theorie I. Ordnung, $\mathbf{k}_\sigma$ die geometrische
 Steifigkeitsmatrix des Stabes aus Abschnitt 11.2 (mit der Option „P-Δ“ nur die Schiefstellung der Stabsehne) und
-$N_e$ die Normalkraft des Stabes im gewählten Zustand, das Mittel aus Anfang und Ende (Druck negativ, deshalb das
+$N_e$ die Normalkraft des Stabes im gewählten Zustand (bei der Zeitintegration auf Wunsch mitgeführt, Abschnitt 22.12), das Mittel aus Anfang und Ende (Druck negativ, deshalb das
 Minuszeichen). Wie bei Theorie II. Ordnung zählt **nur Druck**: Für $N_e > 0$ setzt d2beam $N_e = 0$, Zug versteift
 also nicht. Ist ein Zeitverlauf mit Ausgangszustand gewählt (Kapitel 16), nimmt d2beam die Normalkraft dieses
 Ausgangszustands, damit Eigenformen und Zeitverlauf zum selben System gehören; die Auswahl muss dafür nur von
@@ -3550,9 +3550,10 @@ Federgelenk am Fuß ($c = 10^5$ kNm/rad, elastisch-plastisch $M_y = \pm 40$ kNm)
 Bodenbeschleunigung Halbsinus 3 m/s² mit $t_d = 0{,}2$ s, $\xi = 5$ %. Die größte Kopfverschiebung ist
 $-54{,}5$ mm statt $-47{,}8$ mm ohne Normalkraft. Bei $P = 500$ kN kommt die Stütze nicht mehr zurück und kippt um.
 
-**Grenzen.** Theorie II. Ordnung gibt es im Zeitverlauf nur so linearisiert. Starre Lager mit Ausfall bleiben im Zeitverlauf
+**Grenzen.** Theorie II. Ordnung gibt es im modalen Zeitverlauf nur so linearisiert. Starre Lager mit Ausfall bleiben hier
 starr, weil die sehr steifen Zusatzvektoren das System schlecht konditionieren würden; nimm dort eine Knotenfeder
-mit realistischer Steifigkeit.
+mit realistischer Steifigkeit. Die Zeitintegration kann beides: Normalkraft mitführen und Lager abheben lassen
+(Abschnitt 22.12).
 
 # Bauzustände
 
@@ -5830,11 +5831,13 @@ Eingabe mit beiden rechnen und die Ergebnisse vergleichen.
 Beide rechnen auch nichtlineare Federn, das modale Verfahren als FNA (Abschnitt 16.5), die Zeitintegration nach
 Abschnitt 22.7. Einen Stoßkörper, zum Beispiel eine fallende Kugel, gibt es nur bei der Zeitintegration (Abschnitt 22.8).
 
-**Grenzen:** $\mathbf{K} - \mathbf{K}_G$ (Abschnitt 13.8) gibt es nur beim modalen Verfahren. Den Schichtenstab rechnet die
-Zeitintegration nur mit linearen Materialeigenschaften, weil Materialgesetze für wechselnde Belastung fehlen.
+Auch P-Δ rechnen beide (Abschnitt 13.8). Nur die Zeitintegration kann die Normalkraft während der Schwingung mitführen und
+starre Lager abheben lassen (Abschnitt 22.12).
+
+**Grenzen:** Den Schichtenstab rechnet die Zeitintegration nur mit linearen Materialeigenschaften, weil Materialgesetze für wechselnde Belastung fehlen.
 
 Zur Auswahl stehen Newmark, HHT-α und die zentralen Differenzen. Die ersten beiden sind für fast alle Aufgaben richtig, das dritte
-Verfahren braucht sehr kleine Zeitschritte und steht deshalb am Ende des Kapitels (Abschnitt 22.11).
+Verfahren braucht sehr kleine Zeitschritte und steht deshalb weiter hinten (Abschnitt 22.11).
 
 ## Verfahren von Newmark
 
@@ -6117,7 +6120,8 @@ Ab 1 % gibt d2beam einen Hinweis, ab 5 % eine Warnung aus.
 
 Mit nichtlinearen Federn kommt links die dissipierte Energie $E_{hyst}$ aller Federn hinzu (Abschnitt 16.5). $E_{el}$ enthält
 dann die elastische Energie der Federn $\sum (F_j - F_{0j})^2/(2\,c_j)$. Bleibt die Last eines Ausgangszustands stehen, leistet
-auch sie an den bleibenden Federverformungen Arbeit; dieser Anteil $\sum F_{0j}\,\Delta s_{pl,j}$ zählt zu $W$.
+auch sie an den bleibenden Federverformungen Arbeit; dieser Anteil $\sum F_{0j}\,\Delta s_{pl,j}$ zählt zu $W$, ebenso die Arbeit
+von $\mathbf{p}$ aus der veränderlichen Normalkraft (Abschnitt 22.12).
 
 Mit einem Stoßkörper (Abschnitt 22.8) enthält $E_0$ auch seine kinetische Energie am Anfang und $W$ die Arbeit der Gravitation.
 Die Arbeit der Kontaktkraft berechnet d2beam aus der Kennlinie und nicht mit der Trapezregel. Die Bilanz geht deshalb nicht von
@@ -6235,6 +6239,70 @@ eine unabhängige Kontrolle: Ein anderes Verfahren muss dasselbe Ergebnis liefer
 | t69h | Fließgelenk mit Halbsinus (wie t67a) | $E_{hyst}$ [kNm] | 0,5594 | 0,5594 |
 
 d2beam zeigt $\Delta t_{cr}$ abgerundet an, damit der angezeigte Wert noch zulässig ist. Exakt wäre bei t69a $w = -7{,}597$ mm. Die zentralen Differenzen **verkürzen** die Periode, hier um 0,09 %; Newmark mit $\beta = \tfrac14$ verlängert sie.
+
+## P-Δ mit $N(t)$ und abhebende Lager
+
+**Normalkraft während der Schwingung.** Mit der Auswahl „Normalkraft (K − K_G)“ im Tab Dynamik rechnet auch die Zeitintegration
+mit $\mathbf{K} - \mathbf{K}_G$ (Abschnitt 13.8). Beim modalen Verfahren bleibt die Normalkraft dabei konstant, weil die
+Eigenformen sonst nicht mehr gelten. Die Zeitintegration kann sie **mitführen**. Das ist wichtig, wenn sich $N$ stark ändert: beim
+Kippen eines Rahmens, bei senkrechter Bodenbeschleunigung oder bei Lasten, die mit der Zeit wachsen.
+
+In $\mathbf{K}$ steckt weiter die Normalkraft $N_{ref}$ des Ausgangszustands, ohne Ausgangszustand die des gewählten Zustands. Ändert
+sich die Normalkraft eines Stabes, kommt eine Zusatzkraft auf die Seite der inneren Kräfte:
+
+$$
+\mathbf{p}(t) = \sum_e \big( N_e(t) - N_{ref,e} \big)\,\mathbf{G}_e\,(\mathbf{u}_s + \mathbf{u}) , \qquad
+\mathbf{G}_e = \mathbf{T}_U^T\,\mathbf{k}_\sigma\,\mathbf{T}_U .
+$$
+
+$\mathbf{u}_s$ sind die Verschiebungen des Ausgangszustands. Es zählt wie immer **nur Druck**, für $N_e(t) > 0$ setzt d2beam
+$N_e = 0$. $\mathbf{p}$ hängt selbst von $\mathbf{u}$ ab, deshalb iteriert d2beam in jedem Zeitschritt. $\mathbf{K}^*$ bleibt
+dabei gleich und muss nur einmal zerlegt werden. Konvergiert ein Schritt nicht, wird er geteilt. Schnittgrößen und Lagerkräfte
+enthalten den Anteil aus $\mathbf{p}$, und in der Energiebilanz zählt seine Arbeit zu $W$. Mit der Einstellung „konstant“ entfällt
+$\mathbf{p}$. Dann kannst du direkt mit dem modalen Verfahren vergleichen.
+
+**Lager, die abheben.** Starre Lager mit Ausfall (Abschnitt 15.2) können bei HHT-α und Newmark abheben und wieder aufsetzen, wenn
+„Materialeigenschaften nichtlinear“ gewählt ist. Wie in der Statik ersetzt d2beam das Lager durch eine sehr steife Feder, die nur
+Druck überträgt. Zwei Dinge musst du beachten:
+
+- **Ausgangszustand:** Wähle eine Kombination mit den ständigen Lasten. Ohne sie trägt das Lager am Anfang nichts und hebt schon beim
+  kleinsten Zug ab. d2beam weist darauf hin.
+- **Zeitschritt:** Abheben und Aufsetzen fallen auf das Ende eines Zeitschritts. Nach mehreren Kontakten reagiert der Verlauf
+  empfindlich auf kleine Unterschiede. Prüfe das Ergebnis mit halbem $\Delta t$.
+
+**Aufsetzen als Stoß.** Hat der Lagerknoten eine Masse, trifft er mit einer Geschwindigkeit auf das starre Lager. Die steife Feder
+würde ihn zurückschleudern, und weil kein sinnvoller Zeitschritt diesen Kontakt auflöst, gewänne das System dabei Energie. d2beam
+rechnet das Aufsetzen deshalb als **plastischen Stoß**: Die Geschwindigkeit des Lagerknotens springt auf null, die übrigen
+Freiheitsgrade folgen über die Massenmatrix,
+
+$$
+\dot{\mathbf{u}}^{+} = \dot{\mathbf{u}}^{-}
+- \mathbf{M}^{-1}\mathbf{B}\,\big(\mathbf{B}^T\mathbf{M}^{-1}\mathbf{B}\big)^{-1}\mathbf{B}^T\,\dot{\mathbf{u}}^{-} .
+$$
+
+$\mathbf{B}$ wählt die Freiheitsgrade der geschlossenen Lager aus. Die verlorene Bewegungsenergie steht in der Tabelle der Federn
+unter $E_{hyst}$. Die sehr kurze Kraftspitze des Stoßes ist in den Lagerkräften nicht enthalten. Willst du sie kennen, nimm statt des
+starren Lagers eine Knotenfeder mit einer realistischen Steifigkeit und einen Zeitschritt, der den Kontakt auflöst.
+
+**Grenzen:** Die Rechnung gilt für kleine Verformungen. Verschiebt sich ein Knoten um mehr als 1/10 der Systemgröße, warnt d2beam, meist
+kippt das Tragwerk dann um. Bei den zentralen Differenzen gibt es P-Δ mit $N(t)$, starre Lager bleiben dort aber starr.
+
+**Beispiele** (Sollwerte aus `scripts/apptest/nachrechnung/t70_nachrechnung.py`). Die Kragstütze ist die aus 22.10 mit senkrechter Last
+$P$ am Kopf, sie schwingt aus 10 mm aus. Der Zweigelenkrahmen ist 4 m hoch und 4 m breit, trägt 10 t und 100 kN je Kopfknoten und
+bekommt einen Halbsinus mit 5 m/s² und $t_d = 0{,}2$ s:
+
+| App-Test | Fall | Größe | Soll | d2beam |
+|:-----|:----------------------------------------|:-------------|--------:|--------:|
+| t70a | $P = 1000$ kN konstant | $u(0{,}5\,\text{s})$ [mm] | 7,053 | 7,054 |
+| t70b | $P = 200$ kN, Boden senkrecht 40 m/s² mit $2\,\omega$, $N(t)$ | min $u$ [mm] | −12,972 | −12,972 |
+| t70b3 | dasselbe mit konstantem $N$ | $u(2\,\text{s})$ [mm] | −1,794 | −1,794 |
+| t70c | Fließgelenk am Fuß, $P = 200$ kN, Halbsinus 3 m/s² | min $u$ [mm] | −77,673 | −77,667 |
+| t70d | Rahmen hebt ab, ohne P-Δ | max. Abheben [mm] | 14,784 | 14,784 |
+| t70d2 | Rahmen hebt ab, P-Δ mit $N(t)$ | max. Abheben [mm] | 15,868 | 15,868 |
+| t70d3 | Rahmen mit Stabmasse und Fundamenten | $E_{hyst}$ [kNm] | 0,302 | 0,302 |
+
+Bei t70b schwankt die Normalkraft mit der doppelten Eigenfrequenz. Dadurch schaukelt sich die Schwingung auf, von 10 auf fast
+13 mm. Mit konstantem $N$ bleibt die Amplitude bei 10 mm.
 
 # Anhang A: Nachrechnung mit SymPy {-}
 

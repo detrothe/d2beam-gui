@@ -3046,4 +3046,68 @@ F90 = 0.4 * 3.0 * 48000.0 / 4.0 ** 3        # u = F L³/(3 EI) = L/10 = 0,4 m
 for _n, _f, _th2 in (("t90c_kragarm_ueber_grenze", 1.02, False), ("t90c2_kragarm_unter_grenze", 0.98, False), ("t90c3_kragarm_th2", 1.02, True)):
     m = M(_n, nlf=1, th2=_th2, kombis=[["K1", "1"]] if _th2 else None); a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, _f * F90); m.save(_n + ".d2beam")
 
+# T70: Zeitintegration, Stufe 5 (V3.16.0): P-Δ mit N(t) und starre Lager mit Ausfall, Sollwerte aus nachrechnung/t70_nachrechnung.py
+def stuetze70(name, P, H=0.0, **kw):
+    """Kragstütze L = 4 m mit Kopfmasse 10 t, Lf 1: Druck P (und H) am Kopf"""
+    m = M(name, nlf=1, kombis=[["K1", "1"]]); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"; m.d["P_delta"] = "true"
+    a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b, **kw); m.lager(a, (1, 1, 1))
+    knotenmasse(m, b, 10.0, 1.0e-6); m.knotenlast(b, 1, H, P)
+    m.d["dyn_N_art"] = "lastfall"; m.d["dyn_N_nr"] = 1; return m
+_KOPF70 = dict(kontrollknoten="2", kontroll_richtung=0, xi=0.0)
+_U70 = dict(anfang_lf=0, anfang_knoten="2", anfang_richtung=0, anfang_wert=10.0)
+# a: konstantes P = 1000 kN, wie t61a; a2: zentrale Differenzen
+m = stuetze70("t70a", 1000.0); zi(m, **_KOPF70, **_U70, dt=0.001, dauer=1.0, tabelle_k=100)
+m.d["apptest"] = {"pdf": True, "zv_zeiten": [0.5]}; m.save("t70a_zi_pdelta_konstant.d2beam")
+m = stuetze70("t70a2", 1000.0); m.d["minMass"] = "1"; zi(m, **_KOPF70, **_U70, dauer=1.0, tabelle_k=100, **_AUTO); m.save("t70a2_zd_pdelta_konstant.d2beam")
+# b: P schwankt durch senkrechte Bodenbeschleunigung mit der doppelten Eigenfrequenz, zeitweise Zug; b2: Ausgangszustand mit
+#    H = 5 kN, b3: N bleibt konstant (Auswahl), b4: zentrale Differenzen
+_BODEN70 = dict(boden="generator", boden_richtung=1, boden_f={"form": "sinus", "amplitude": 40.0,
+    "td": math.pi / math.sqrt((2250.0 - 50.0) / 10.0), "perioden": 100, "tabelle": ""})
+for _n, _H, _kw in (("t70b_zi_pdelta_n_veraenderlich", 0.0, {}), ("t70b2_zi_pdelta_ausgangszustand", 5.0, dict(ausgang_art="lastfall", ausgang_nr=1)),
+                    ("t70b3_zi_pdelta_n_konstant", 0.0, {}), ("t70b4_zd_pdelta_n_veraenderlich", 0.0, None)):
+    m = stuetze70(_n, 200.0, _H)
+    if _n.startswith("t70b3"): m.d["dyn_N_verlauf"] = "konstant"
+    if _kw is None: m.d["minMass"] = "1"; _kw = {**_AUTO, "dt_ausgabe": 0.0005}
+    else: _kw = dict(dt=0.00025, dt_ausgabe=0.0005, **_kw)
+    zi(m, **_KOPF70, **_U70, **_BODEN70, dauer=2.0, tabelle_k=500, **_kw); m.d["apptest"] = {"zv_zeiten": [0.25, 1.0]}; m.save(_n + ".d2beam")
+# c: Fließgelenk am Fuß mit P-Δ (P = 200 kN), die Stütze driftet; c_ref: FNA mit konstantem N
+for _n in ("t70c_zi_pdelta_fliessgelenk", "t70c_ref_fna_pdelta"):
+    m = stuetze70(_n, 200.0, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss", None, None, None)); m.d["matprop_flag"] = "1"
+    m.federkennlinie("Fuss", "M", 1.0e5, 40.0, -40.0)
+    _kw = dict(**_KOPF70, dt=0.001, dauer=2.0, tabelle_k=250, boden="generator", boden_richtung=0,
+               boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""})
+    if _n.startswith("t70c_zi"): zi(m, **_kw)
+    else: m.d["stadyn"] = "1"; m.d["zeitverlauf"] = zv(**_kw)
+    m.save(_n + ".d2beam")
+# d: Zweigelenkrahmen, beide Füße können abheben (starre Lager mit Ausfall), ständige Last 100 kN je Kopfknoten; d2: dazu P-Δ mit N(t);
+#    d3: Stabmasse und Fundamente 1 t, das Aufsetzen ist ein plastischer Stoß, d3b: HHT-α mit Δt = 0,001 s; d4: ohne Ausgangszustand (Hinweis); d5: zentrale Differenzen und
+#    d6: modal (Lager bleiben starr, Hinweis)
+def rahmen70(name, masse=False):
+    m = M(name, nlf=1, kombis=[["K1", "1"]]); m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"; m.d["matprop_flag"] = "1"; m.d["P_delta"] = "true"
+    if masse: m.d["qswerte"] = [QS[:8] + [25] + QS[9:]]
+    a = m.knoten(0, 0); b = m.knoten(0, -4); c = m.knoten(4, -4); d = m.knoten(4, 0)
+    m.stab(a, b); m.stab(b, c); m.stab(d, c)
+    for k in (a, d):
+        m.lager(k, (1, 1, 0), ausfall=(0, -1, 0))
+    for k in (b, c): knotenmasse(m, k, 10.0, 0.0); m.knotenlast(k, 1, 0.0, 100.0)
+    if masse:
+        for k in (a, d): knotenmasse(m, k, 1.0, 0.0); m.knotenlast(k, 1, 0.0, 10.0)
+    return m
+_STOSS70 = dict(**_KOPF70, boden="generator", boden_richtung=0,
+    boden_f={"form": "halbsinus", "amplitude": 5.0, "td": 0.2, "perioden": 1, "tabelle": ""}, dauer=0.6)
+_AUSG70 = dict(ausgang_art="kombination", ausgang_nr=1)
+m = rahmen70("t70d"); zi(m, **_STOSS70, **_AUSG70, dt=0.00005, tabelle_k=1000); m.d["apptest"] = {"pdf": True, "zv_zeiten": [0.3]}; m.save("t70d_zi_rahmen_hebt_ab.d2beam")
+m = rahmen70("t70d2"); m.d["dyn_N_art"] = "kombination"; m.d["dyn_N_nr"] = 1
+zi(m, **_STOSS70, **_AUSG70, dt=0.00005, tabelle_k=1000); m.d["apptest"] = {"zv_zeiten": [0.3]}; m.save("t70d2_zi_rahmen_hebt_ab_pdelta.d2beam")
+m = rahmen70("t70d3", True); zi(m, **_STOSS70, **_AUSG70, dt=0.00005, tabelle_k=1000); m.d["apptest"] = {"zv_zeiten": [0.3, 0.55]}; m.save("t70d3_zi_rahmen_stabmasse.d2beam")
+m = rahmen70("t70d3b", True); zi(m, **_STOSS70, **_AUSG70, dt=0.001, tabelle_k=50, verfahren="hht"); m.save("t70d3b_zi_rahmen_stabmasse_hht.d2beam")
+m = rahmen70("t70d4"); zi(m, **_STOSS70, dt=0.001, tabelle_k=100); m.save("t70d4_zi_rahmen_ohne_ausgangszustand.d2beam")
+m = rahmen70("t70d5", masse=True); m.d["minMass"] = "1"; zi(m, **_STOSS70, **_AUSG70, tabelle_k=1000, **_AUTO); m.save("t70d5_zd_rahmen_lager_starr.d2beam")
+m = rahmen70("t70d6"); m.d["stadyn"] = "1"; m.d["zeitverlauf"] = zv(**_STOSS70, **_AUSG70, dt=0.001, tabelle_k=100); m.save("t70d6_fna_rahmen_lager_starr.d2beam")
+# e: Kragstütze über der Knicklast des fließenden Gelenks (P = 500 kN): kippt um, Warnung
+m = stuetze70("t70e", 500.0, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Fuss", None, None, None)); m.d["matprop_flag"] = "1"
+m.federkennlinie("Fuss", "M", 1.0e5, 40.0, -40.0)
+zi(m, **_KOPF70, dt=0.001, dauer=2.0, tabelle_k=250, boden="generator", boden_richtung=0,
+   boden_f={"form": "halbsinus", "amplitude": 3.0, "td": 0.2, "perioden": 1, "tabelle": ""}); m.save("t70e_zi_stuetze_kippt_um.d2beam")
+
 print("Modelle geschrieben")

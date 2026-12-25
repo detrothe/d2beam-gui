@@ -9,7 +9,8 @@
 // Keine Importe aus cad oder rechnen: wird von Dialogen früh geladen.
 
 import { nbau_r } from './kombination_nl';   // importiert selbst nichts aus dem Projekt
-import { zeitintegration } from './rechnen_optionen';   // ebenso
+import { zeitintegration, matprop_zv } from './rechnen_optionen';   // ebenso
+import type { TZVPDelta } from './zv_pdelta';
 import { TStosskoerper, stoss_aus_datei, type TStossLoesung } from './stoss';
 
 export type Normierung = 'masse' | 'max';
@@ -134,6 +135,14 @@ export function zeitverlauf_rechnen(): boolean {
     // Wird bei dynamischer Berechnung ein Zeitverlauf gerechnet? Bei der Zeitintegration immer, modal nur mit dem
     // Schalter „Zeitverlauf berechnen“
     return zeitintegration || zeitverlauf.aktiv;
+}
+
+//------------------------------------------------------------------------------------------------
+export function starre_lager_mit_ausfall(): boolean {
+    //--------------------------------------------------------------------------------------------
+    // Können starre Lager mit Ausfall im Zeitverlauf abheben? Sie werden dafür sehr steife Federn mit Ausfall, das geht nur
+    // implizit: für zentrale Differenzen wäre der kritische Zeitschritt viel zu klein
+    return zeitintegration && matprop_zv > 0 && zeitverlauf.verfahren !== 'zentral';
 }
 
 //------------------------------------------------------------------------------------------------
@@ -413,6 +422,7 @@ export interface TZVStatik {
     stab: number[][];                    // [Element][Na, Va, Ma, Ne, Ve, Me]
     lager: number[][];                   // [Knoten][Ax', Az', My]
     nichtlinear: boolean;                // Stufe 5d: nichtlinear gerechnet (Federn starten aus diesem Zustand)
+    u_el?: number[][];                   // [Element][Freiheitsgrad] Verschiebungen, auch Gelenke und innere (P-Δ mit N(t))
 }
 
 export interface TZVHuelle {
@@ -480,6 +490,7 @@ export interface TZVErgebnis {
     fna: TZVFNA | null;                  // Angaben zum nichtlinearen Verfahren
     direkt: TZVDirekt | null;            // Angaben zur Zeitintegration am vollen System
     stoss: TZVStoss | null;              // Stoßkörper (nur Zeitintegration)
+    pdelta: TZVPDelta | null;            // P-Δ mit N(t) (nur Zeitintegration): Anteil an Stabendgrößen und Lagerkräften
 }
 
 //------------------------------------------------------------------------------------------------

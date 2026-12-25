@@ -117,7 +117,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.15.6, 25-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.16.0, 25-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -1379,6 +1379,13 @@ export class drHaupt extends LitElement {
            </select>
            ${msg('Nr.')}
            <input type="number" id="id_dyn_N_nr" min="1" step="1" value="1" class="input_tab" @change=${() => berechnungErforderlich()} />
+           <span id="id_block_dyn_N_verlauf" hidden title=${msg('Mitgeführt: Kippen, senkrechte Beschleunigung und Lasten ändern die Normalkraft, die geometrische Steifigkeit folgt in jedem Zeitschritt. Konstant: Es bleibt bei der Normalkraft des gewählten Zustands wie beim modalen Verfahren.')}>
+              <br />${msg('Normalkraft während der Schwingung:')}
+              <select id="id_dyn_N_verlauf" style="margin-top: 0.5rem" @change=${() => berechnungErforderlich()}>
+                 <option value='veraenderlich' selected >${msg('mitgeführt, N(t)')}</option>
+                 <option value='konstant' >${msg('konstant')}</option>
+              </select>
+           </span>
         </p>
         <div id="id_block_zeitverlauf">
           <hr />

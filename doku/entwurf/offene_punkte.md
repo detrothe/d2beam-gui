@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 25. Dezember 2026, V3.15.6 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 25. Dezember 2026, V3.16.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,9 +8,12 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (25.12.2026):** V3.15.6 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
+- **Stand beim Sichern (25.12.2026):** V3.16.0 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
   läuft keine angefangene Arbeit; offen sind nur das Hochladen und die Vorschläge unten.
-- **Zuletzt fertig (25.12.2026):** V3.15.6: Hinweis bei unsinnig großen Verschiebungen, z. B. fast kinematisches System
+- **Zuletzt fertig (25.12.2026):** V3.16.0: Zeitintegration Stufe 5: P-Δ mit mitgeführter Normalkraft N(t) (`zv_pdelta.ts`,
+  Auswahl „Normalkraft während der Schwingung“ im Tab Dynamik) und starre Lager mit Ausfall, die bei HHT-α und Newmark abheben
+  und wieder aufsetzen (mit Masse am Lagerknoten als plastischer Stoß, `aufsetzen` in `zv_direkt.ts`), t70, Handbuch 22.12.
+  V3.15.6: Hinweis bei unsinnig großen Verschiebungen, z. B. fast kinematisches System
   (`verschiebungen_pruefen` in `rechnen.ts`, Grenze 1/10 der Systemgröße, Th. I. und II. O.), t90, Handbuch 6.5, Tutorial
   „Kinematische Systeme“ Beispiel 4, Texte in en/fr/es/it.
   V3.15.5: Zeitverlauf und Zeitintegration werten jedes Element an mindestens 4 Intervallen aus
@@ -41,23 +44,24 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=6 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.15.6, 25.12.2026): 2760/2760 Prüfungen bestanden, 498 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.16.0, 25.12.2026): 2883/2883 Prüfungen bestanden, 514 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
   „Cannot read properties of null“ ab; einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 152 Seiten, Stand 25.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 154 Seiten, Stand 25.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.15.6 (federgelenke) auf
+- **Hochladen ausstehend (Stand 25.12.2026, nicht bestätigt):** ganzes `dist/` von V3.16.0 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
   Zeitverlauf mit letztem Commit gegen Arbeitsstand vergleichen (`vergleich/vergleich.sh`).
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.15.6 fehlen dort).
-  2. Zeitintegration Stufe 5 (P-Δ mit N(t), starre Lager mit Ausfall, t70), siehe Abschnitt 3.
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.16.0 fehlen dort).
+  2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
+     `zeitintegration_entwurf.md`.
   3. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
      Abschnitt 6.
   4. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
@@ -219,7 +223,7 @@ Entwurf: `schichtenstab_entwurf.md`.
   Bodenbeschleunigung wird abgewiesen. **Tutorial „Stoß“ fertig** (`doku/tutorial_stoss`, Kugel auf Balken, Pkw an Stütze).
   **Stufe 4 fertig (V3.13.0):** zentrale Differenzen mit konzentrierten Massen, Δt_cr, „Δt automatisch“, Handbuch 22.11, t69.
   **V3.14.0:** aufgebrachte Last als eigenes Diagramm der Zeitverlaufskurve, Auswahl „dargestellte Kraft“ im Dialog, t28k–o.
-  Als Nächstes: Stufe 5 (P-Δ mit N(t), starre Lager mit Ausfall, t70).
+  Stufe 5 (P-Δ mit N(t), starre Lager mit Ausfall, t70): fertig (V3.16.0). Offen: Stufe 6 (Schichtenstab zyklisch).
 - **Zeitverlauf, Kraftanregung mit Elementlasten: fertig (V3.14.1, t71).** Volleinspanngrößen und Verlauf im Feld mal f(t),
   Lasten direkt im Lager, modal und in der FNA dazu die statische Korrektur für den Lastanteil außerhalb der Eigenformen
   (Handbuch 16, Ergebnisse). Noch nicht enthalten: die Normalkraft aus Elementlasten bei der M-N-Interaktion nichtlinearer Federn.

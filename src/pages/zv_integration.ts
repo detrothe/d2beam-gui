@@ -18,6 +18,7 @@ import type { Federgesetz } from './federkennlinien';
 import type { TStosskoerper, TStossLoesung } from './stoss';
 import { nj_koeffizienten, type TEnergie, type TExtrem } from './zeitverlauf';
 import { gauss } from './gauss';
+import type { TPDeltaStab } from './zv_pdelta';
 
 //------------------------------------------------------------------------------------------------
 export interface TNLFeder {
@@ -29,6 +30,7 @@ export interface TNLFeder {
     c: number;                 // Steifigkeit der Feder im linearen System K_L
     gesetz: Federgesetz;
     sigma: number;             // Federgelenke: Kennlinie im Sinn der Schnittgröße, F = σ F_K(σ s); Knotenfedern 1
+    starr?: number;            // starres Lager mit Ausfall (sehr steife Feder): Richtung wie in FederAusfall
     s0?: number;               // Verformung im statischen Ausgangszustand (Elementsinn); sonst aus u_stat
     // M-N-Interaktion (Stufe 5d): Normalkraft an der Feder N = N0 + a·u + Σ d[k] r[k] (u relativ zum
     // Ausgangszustand, r Pseudokräfte aller Federn); vor kraft()/tangente() mit setze_normalkraft gesetzt
@@ -54,6 +56,7 @@ export interface TDynSystem {
     federn: TNLFeder[];                                     // nichtlineare Federn (leer = linear)
     C?: number[][];                                         // Dämpfungsmatrix, nur Zeitintegration am vollen System
     stoss?: TDynStoss;                                      // Stoßkörper, nur Zeitintegration am vollen System
+    pdelta?: TPDeltaStab[];                                 // P-Δ mit N(t), nur Zeitintegration am vollen System
 }
 
 //------------------------------------------------------------------------------------------------
@@ -90,6 +93,7 @@ export interface TDynLoesung {
     energie?: TEnergie;        // nur Zeitintegration am vollen System
     federwerte?: TFederwerte[];   // nur Zeitintegration am vollen System: je Feder aus allen Rechenschritten
     stoss?: TStossLoesung;
+    dN?: Float64Array[];       // P-Δ mit N(t): Änderung der Normalkraft (nur Druck) je Stab in sys.pdelta über t
 }
 
 //------------------------------------------------------------------------------------------------
@@ -267,6 +271,23 @@ export class TFederSatz {
             fe.gesetz.kraft(fe.sigma * s[j]);                  // Iterationsstand = bestätigter Stand (Ausfall)
             if (z !== this.zustand[j]) { this.zustand[j] = z; if (this.ereignisse.length < 500) this.ereignisse.push({ t: t, feder: j, zustand: z }); }
         });
+    }
+
+    //--------------------------------------------------------------------------------------------
+    feder_setzen(j: number, s: number, t: number) {
+        //----------------------------------------------------------------------------------------
+        // Verformung einer einzelnen Feder nachträglich ändern (Aufsetzen eines Lagers), die übrigen bleiben
+        const fe = this.federn[j];
+        this.s = this.s.slice();
+        this.r = this.r.slice();
+        this.s[j] = s;
+        this.r[j] = this.pseudo(j, s);
+        fe.gesetz.bestaetigen(fe.sigma * s);
+        const z = fe.gesetz.zustand?.() ?? '';
+        if (z !== this.zustand[j]) {
+            this.zustand[j] = z;
+            if (this.ereignisse.length < 500) this.ereignisse.push({ t: t, feder: j, zustand: z });
+        }
     }
 
     //--------------------------------------------------------------------------------------------

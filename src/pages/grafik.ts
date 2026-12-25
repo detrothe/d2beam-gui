@@ -5,6 +5,7 @@ import { sg_zeilen, type TZeile } from "./extremwerte";
 import { stufen_anzahl, stufen_voll, stufe_gezeigt, stufe_zeigen, stufe_lambda, stufen_endzustand_ausser } from "./nl_stufen";
 import { kurve_laststeigerung, kontroll_text, kurve_svg, kurve_zeigen, laststeigerung_ergebnistext, zeitverlauf_diagramme, zeitverlauf_ergebnistext, zeitverlauf_hoehe, zeitverlauf_hysterese, zv_kontroll_text, type TZVDiagramme, type TZVHysterese, type TZVUnten } from "./ausgabe";
 import { zv_erg, zv_zeit, type TZVErgebnis } from "./zeitverlauf";
+import { pdelta_lager, pdelta_stab } from "./zv_pdelta";
 import { laststeigerung, bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status } from "./rechnen_ergebnisse";
 import { type TLaststeigerung } from "./rechnen_typen";
 import { el_gruppe, el_name } from './elementnamen';
@@ -4827,7 +4828,7 @@ export function drawsystem(svg_id = 'artboard') {
 
     if (zv_sichtbar && show_lagerkraefte && !(show_labels && onlyLabels)) {
         const z = zv_erg!, i = zv_zeit.i
-        mit_versatz(zv_versatz, () => draw_lagerkraefte(two, (k, j) => zv_summe(z.lager_modal, k, j, i) + (z.statik ? z.statik.lager[k][j] : 0.0)))
+        mit_versatz(zv_versatz, () => draw_lagerkraefte(two, (k, j) => zv_summe(z.lager_modal, k, j, i) + pdelta_lager(z.pdelta, k, j, i) + (z.statik ? z.statik.lager[k][j] : 0.0)))
     }
 
     if (stadyn !== 1 && !as_aktiv) {
@@ -5541,8 +5542,8 @@ export function zv_zustand_werte(): { t: number, knoten: number[][], stab: numbe
     if (!z) return null
     const i = Math.min(zv_zeit.i, z.t.length - 1)
     const knoten = node.slice(0, nnodes).map((_, ik) => zv_knotenverschiebung(ik, i))
-    const stab_w = z.stab.map((_, e) => [0, 1, 2, 3, 4, 5].map((c) => zv_summe(z.stab_modal, e, c, i) + (z.statik ? z.statik.stab[e][c] : 0.0)))
-    const lager = z.lager.map((_, k) => [0, 1, 2].map((j) => zv_summe(z.lager_modal, k, j, i) + (z.statik ? z.statik.lager[k][j] : 0.0)))
+    const stab_w = z.stab.map((_, e) => [0, 1, 2, 3, 4, 5].map((c) => zv_summe(z.stab_modal, e, c, i) + pdelta_stab(z.pdelta, e, c, i) + (z.statik ? z.statik.stab[e][c] : 0.0)))
+    const lager = z.lager.map((_, k) => [0, 1, 2].map((j) => zv_summe(z.lager_modal, k, j, i) + pdelta_lager(z.pdelta, k, j, i) + (z.statik ? z.statik.lager[k][j] : 0.0)))
     const federn = z.federn.map((fe) => {
         const zst = fe.zustand_liste[fe.zustand[i]] ?? ''
         return { name: fe.name, s: fe.s[i], F: fe.F[i], zustand: zst, klasse: feder_klasse(zst) as string }
@@ -5839,7 +5840,8 @@ function draw_zv_zustand(two: Two) {
         for (let ielem = 0; ielem < nelem; ielem++) {
             if (!stab[ielem].isActive || !element[ielem].isActive || ielem >= z.stab.length || sf === 0.0) continue
             const sl = element[ielem].sl
-            const a = zv_summe(z.stab_modal, ielem, c, i), b = zv_summe(z.stab_modal, ielem, c + 3, i)   // dynamisch
+            const a = zv_summe(z.stab_modal, ielem, c, i) + pdelta_stab(z.pdelta, ielem, c, i)           // dynamisch
+            const b = zv_summe(z.stab_modal, ielem, c + 3, i) + pdelta_stab(z.pdelta, ielem, c + 3, i)
             const h = z.huelle[ielem]
             const xs = h && h.x.length > 0 ? h.x : [0.0, sl]
             const fest = z.fest[ielem]                                 // gleiche Stellen wie xs

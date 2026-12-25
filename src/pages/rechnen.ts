@@ -29,6 +29,7 @@ import {
     ausschwingen_aktiv,
     zv_ausgang_intern,
     zv_zwischenstellen,
+    starre_lager_mit_ausfall,
     type TExtrem,
     type TZVStelle,
     type TZVStatik,
@@ -44,6 +45,7 @@ import {
 } from "./zeitverlauf";
 import { stoss_aus_datei, type TStossLoesung, type TStosskoerper } from "./stoss";
 import { cad_boxen_system } from "./cad_boxen";
+import { pdelta_lager, pdelta_stab, type TPDeltaStab, type TZVPDelta } from "./zv_pdelta";
 import { ModalNJ, type TDynLoesung, type TDynStoss, type TDynSystem, type TNLFeder, type Zeitintegrator } from "./zv_integration";
 import { DirekteIntegration, kritischer_zeitschritt, daempfungsgrade, daempfungsmatrix_modal, daempfungsmatrix_rayleigh, steifigkeit_ohne_federn, massen_loeser, type TDirektParameter } from "./zv_direkt";
 import { msg, str } from '@lit/localize';
@@ -104,6 +106,8 @@ import {
     dyn_N_nr,
     set_dyn_N_art,
     set_dyn_N_nr,
+    dyn_N_veraenderlich,
+    set_dyn_N_veraenderlich,
     einheit_kraft,
     faktor_einheit_kraft,
     set_berechnungsart,
@@ -557,9 +561,10 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         // Normalkraft für K − K_G in der Dynamik (vor zv_kette_nl, das davon abhängt)
         el = shadow.getElementById('id_dyn_N_art') as HTMLSelectElement;
         set_dyn_N_art((el?.value ?? 'keiner') as Ausgangsart);
-        if ((shadow.getElementById("id_stadyn") as HTMLSelectElement).value === '3') set_dyn_N_art('keiner');   // Zeitintegration: noch ohne K − K_G
         el = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
         set_dyn_N_nr(Math.round(Number(el?.value ?? 1)));
+        el = shadow.getElementById('id_dyn_N_verlauf') as HTMLSelectElement;
+        set_dyn_N_veraenderlich(el?.value !== 'konstant');
 
         const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
         set_berechnungsart(sel.value);   // statisch + Erdbeben: Statik wie eingestellt
@@ -975,13 +980,14 @@ function calc_neq_and_springs() {
         // eine sehr steife Feder mit Ausfall (Steifigkeit in CSpring.setze_starr_steifigkeit). Eine vorgegebene
         // Knotenverformung in dieser Richtung verschiebt dann den Fußpunkt der Feder, nicht den Knoten.
         node[i].starr_aus = [false, false, false]
-        if (matprop_flag > 0 || zv_bau_lager_frei) {
+        const ausfall_moeglich = matprop_flag > 0 || starre_lager_mit_ausfall()     // auch bei der Zeitintegration
+        if (ausfall_moeglich || zv_bau_lager_frei) {
             for (j = 0; j < 3; j++) {
                 // ebenso ein Lager, das in einer Bauphase gesetzt oder entfernt wird (Stufe 6a), dann ohne Ausfall;
                 // auch in der Dynamik, wenn der Zeitverlauf am Ende einer Kette mit Bauphasen beginnt (Stufe 6b)
                 const bau_lager = (bau_lager_ein[i] ?? -1) >= 0 || (bau_lager_aus[i] ?? -1) >= 0
                 if (j === 2 && nur_fw[i]) continue
-                if (node[i].L[j] === 1 && ((matprop_flag > 0 && (node[i].ausfall?.[j] ?? 0) !== 0) || bau_lager)) {
+                if (node[i].L[j] === 1 && ((ausfall_moeglich && (node[i].ausfall?.[j] ?? 0) !== 0) || bau_lager)) {
                     node[i].starr_aus[j] = true
                     node[i].L[j] = 0
                 }
@@ -1334,7 +1340,7 @@ async function calculate() {
         }
 
         // starre Lager mit Ausfall (nichtlinear): Federsteifigkeit 10^6-mal die größte Diagonale der Elementsteifigkeiten
-        if (nelem_Federn > 0 && (matprop_flag > 0 || zv_bau_lager_frei)) {
+        if (nelem_Federn > 0 && (matprop_flag > 0 || starre_lager_mit_ausfall() || zv_bau_lager_frei)) {
             let kmax = 0.0
             for (let ie = 0; ie < nelem_Balken + nelem_koppelfedern; ie++) {
                 const estm = el[ie].estm
@@ -1898,7 +1904,10 @@ async function calculate() {
                     }
                 }
             }
-            if ((statik || statik_N) && zv_bau_zustand) zv_endsystem(zv_bau_zustand)
+            if ((statik || statik_N) && zv_bau_zustand) {
+                const neu = zv_endsystem(zv_bau_zustand)
+                for (const fe of nl.federn) fe.ieq = fe.ieq.map((ieq) => ieq >= 0 ? neu[ieq] : -1)
+            }
             const N_el = statik_N ? dyn_normalkraefte(statik_N) : null
             if (statik_N) {
                 set_dyn_N_name(statik_N.name)
@@ -1913,7 +1922,7 @@ async function calculate() {
                 const ohne_masse_moeglich = zeitintegration && !daempfung_werte(zeitverlauf, dyn_omega).some((xi) => xi !== 0.0)
                 if (dyn_keine_masse && !ohne_eigenformen && !ohne_masse_moeglich) write(msg('Zeitverlauf: nicht gerechnet, das System hat keine Masse'))
                 else if (keineKonvergenzErreicht_eigv && !ohne_eigenformen) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
-                else dyn_zeitverlauf(stiff, mass_matrix, Mphi, statik, nl);
+                else dyn_zeitverlauf(stiff, mass_matrix, Mphi, statik, statik_N, nl);
             }
             dyn_ausgabe(newDiv)
         }
@@ -2908,6 +2917,15 @@ async function dyn_N_zustand(R: number[], u: number[], newDiv: HTMLDivElement): 
         write(msg(str`Normalkraft für K − K_G: den Zustand ${zv_ausgang_name(art, nr)} gibt es nicht`))
         return null
     }
+    if (!zv_kette_nl) {
+        for (let k = 0; k < nNodeDisps; k++) {
+            const sa = node[nodeDisp0[k].node].starr_aus
+            if (sa.some((starr: boolean, j: number) => starr && nodeDisp0[k].dispL[j])) {
+                write(msg('Normalkraft für K − K_G: eine vorgegebene Knotenverformung an einem starren Lager mit Ausfall geht nur mit einer Kombination als Ausgangszustand des Zeitverlaufs'))
+                return null
+            }
+        }
+    }
     if (zv_kette_nl) return await zv_ausgangszustand_nl({ federn: [], herkunft: [] }, R, u, newDiv, art, nr)
     const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
     if (await statik_th1(st, R, u, newDiv, false) !== 0) return null
@@ -2960,7 +2978,11 @@ function zv_ausgangszustand(nichtlinear = false, art: Ausgangsart = zeitverlauf.
             const ex = (el[e] as any).extrema
             if (Array.isArray(ex)) { ex[nlastfaelle + k - 1] = ex[k - 1]; if (nlastfaelle > 0) ex[k - 1] = undefined }
         }
-        return { name: komb_titel(k - 1), lf_index: nlastfaelle + k - 1, knoten: knoten, stab: stab, lager: lager, nichtlinear: true }
+        const u_el = el.slice(0, nelem_Balken).map((e: any) => Array.from({ length: e.neqeG }, (_, j) => {
+            if (e.lm[j] >= 0) return e.u[j]
+            return knoten_verformung(e, j, knoten)
+        }))
+        return { name: komb_titel(k - 1), lf_index: nlastfaelle + k - 1, knoten: knoten, stab: stab, lager: lager, nichtlinear: true, u_el: u_el }
     }
     const intern = art === 'bauablauf' ? nr : art === 'kombination' ? nbau_r + nr : 0
     const faktoren = new Array(nlastfaelle).fill(0.0)
@@ -2980,8 +3002,22 @@ function zv_ausgangszustand(nichtlinear = false, art: Ausgangsart = zeitverlauf.
     return {
         name: zv_ausgang_name(art, nr),
         lf_index: art === 'lastfall' ? nr - 1 : nlastfaelle + intern - 1,
-        knoten: knoten, stab: stab, lager: lager, nichtlinear: false
+        knoten: knoten, stab: stab, lager: lager, nichtlinear: false,
+        u_el: el.slice(0, nelem_Balken).map((e: any) => Array.from({ length: e.neqeG }, (_, j) => {
+            if (e.lm[j] >= 0 && j >= e.neqe) return summe((lf) => u_lf[e.lm[j]][lf])        // Gelenk, innerer Freiheitsgrad
+            return knoten_verformung(e, j, knoten)
+        }))
     }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function knoten_verformung(e: any, j: number, knoten: number[][]): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // Knotenverschiebung am Freiheitsgrad j eines Stabes (Fachwerkstab: je Knoten nur u und w)
+    if (j >= e.neqe) return 0.0
+    const je_knoten = e.neqe / 2
+    if (j < je_knoten) return knoten[e.nod[0]][j]
+    return knoten[e.nod[1]][j - je_knoten]
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -3007,7 +3043,7 @@ async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv
     // (nonlinear(), auch Ketten „Ende von Kombination k“). Dafür bekommen die Elemente vorübergehend die
     // nichtlinearen Federgesetze des Zeitverlaufs; danach wieder die linearen (K_L und Eigenformen mit c). Die
     // Gesetze behalten den bestätigten Zustand, der Zeitverlauf rechnet von dort weiter (Pseudokraft r_0).
-    // Starre Lager mit Ausfall bleiben starr (calc_neq_and_springs mit matprop_flag = 0).
+    // Starre Lager mit Ausfall können nur bei der Zeitintegration abheben, modal bleiben sie starr (calc_neq_and_springs).
     // art, nr: anderer Zustand als der des Zeitverlaufs (Normalkraft für K − K_G, dann ohne Federn in nl)
     if (art !== 'kombination' && art !== 'bauablauf') {
         write(msg('Zeitverlauf nichtlinear: der Ausgangszustand muss eine Kombination sein (ein Lastfall geht nur linear)'))
@@ -3081,7 +3117,12 @@ function zv_endsystem(zst: TBauZustand): number[] {
         for (let j = 0; j < el[ie].neqeG; j++) { const l = el[ie].lm[j]; if (l >= 0) weg[l] = false }
     }
     for (const [n, gesetzt] of zst.lager) {
-        if (gesetzt) for (let j = 0; j < 3; j++) if (node[n].starr_aus[j] && node[n].L[j] >= 0) weg[node[n].L[j]] = true
+        if (!gesetzt) continue
+        for (let j = 0; j < 3; j++) {
+            if (!node[n].starr_aus[j] || node[n].L[j] < 0) continue
+            if (node[n].ausfall[j] !== 0 && starre_lager_mit_ausfall()) continue        // bleibt eine Feder, kann abheben
+            weg[node[n].L[j]] = true
+        }
     }
     const neu = new Array(neq).fill(-1)
     let n_neu = 0
@@ -3576,7 +3617,8 @@ function zv_nl_federn(): TZVNL {
     // Federgelenke der Stäbe und Knotenfedern. Das System (K, Eigenformen) ist in der Dynamik linear mit der
     // Anfangssteigung c aufgestellt, die Elemente haben deshalb lineare Federgesetze. Für den Zeitverlauf
     // bekommt jede Feder hier ein eigenes nichtlineares Gesetz aus ihrer Kennlinie (mit Ausfall bei Knotenfedern).
-    // Starre Lager mit Ausfall bleiben starr (Hinweis in cad_rechnen).
+    // Starre Lager mit Ausfall sind bei der Zeitintegration sehr steife Federn mit Ausfall (calc_neq_and_springs), modal bleiben
+    // sie starr (Hinweis in cad_rechnen).
     const federn: TNLFeder[] = []
     const herkunft: { art: 'gelenk' | 'knoten', element: number, index: number, kennlinie: string }[] = []
     if (matprop_zv === 0) return { federn, herkunft }
@@ -3600,19 +3642,117 @@ function zv_nl_federn(): TZVNL {
             const k = [e.kx, e.kz, e.kphi]
             for (let j = 0; j < 3; j++) {
                 if (e.lm[j] < 0 || !(k[j] > 0.0)) continue
+                if (e.starr[j] && !starre_lager_mit_ausfall()) continue        // starres Lager mit Bauphase
                 const kl = e.kennlinie[j] ? get_federkennlinie(e.kennlinie[j]) : null
                 let gesetz: Federgesetz = kl ? erzeuge_federgesetz(kl, true) : new FederLinear(k[j])
                 if (e.ausfall[j] !== 0) gesetz = new FederAusfall(gesetz, e.ausfall[j])
                 if (gesetz.ist_linear()) continue
                 federn.push({
                     name: msg(str`Knoten ${e.nod + 1}`) + ' ' + ["x'", "z'", 'φ'][j], art: j === 2 ? 'M' : 'N',
-                    ieq: [e.lm[j]], b: [1.0], c: k[j], gesetz: gesetz, sigma: 1.0
+                    ieq: [e.lm[j]], b: [1.0], c: k[j], gesetz: gesetz, sigma: 1.0, starr: e.starr[j] ? e.ausfall[j] : undefined
                 })
                 herkunft.push({ art: 'knoten', element: ielem, index: j, kennlinie: e.kennlinie[j] })
             }
         }
     }
     return { federn, herkunft }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function pseudokraft_stabendgroessen(e: CTimoshenko_beam, b: number[]): number[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Stabendgrößen zur Pseudokraft 1 eines Federgelenks (innere Kraft b im Element)
+    const FL: number[] = []
+    for (let i = 0; i < 6; i++) {
+        let w = 0.0
+        for (let j = 0; j < e.neqe; j++) w += e.TfG2L[i][j] * b[j]
+        if (i < 3) w = -w
+        FL.push(w)
+    }
+    return FL
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_pdelta_staebe(statik: TZVStatik | null, statik_N: TZVStatik, nl: TZVNL): TPDeltaStab[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Zeitintegration mit N(t) (Stufe 5): je Stab die geometrische Steifigkeit und die Normalkraft als lineare Funktion der
+    // Verschiebungen, der Last der Kraftanregung und der Pseudokräfte. Normalkraft wie in K − K_G: Mittel aus Anfang und Ende
+    // (die Trägheitskräfte der Stabmasse heben sich darin bis auf einen kleinen Rest auf).
+    // statik: überlagerter Ausgangszustand, statik_N: Zustand für die Normalkraft (ohne Ausgangszustand nur sie)
+    const staebe: TPDeltaStab[] = []
+    const N_ref = dyn_normalkraefte(statik_N)
+    let festhaltung: TFesthaltung | null = null
+    set_R_internal(new Array(neq).fill(0.0))
+    if (zeitverlauf.kraft_lf > 0) {
+        lastvektor_lastfall(zeitverlauf.kraft_lf)                   // berechnet die Elementlastvektoren
+        festhaltung = zv_festhaltung(zeitverlauf.kraft_lf, statik)
+    }
+    const einheit = new Array(neq).fill(0.0)
+    for (let ielem = 0; ielem < nelem_Balken; ielem++) {
+        const e = el[ielem]
+        if (!e.isActive) continue
+        const m = e.pdelta_matrizen()
+        if (m === null) continue
+        const ende = e.neqe / 2                                     // Stelle von Ne in den Stabendgrößen des Elements
+        const n: number[] = new Array(e.neqeG).fill(0.0)
+        for (let k = 0; k < e.neqeG; k++) {
+            const ieq = e.lm[k]
+            if (ieq < 0) continue
+            einheit[ieq] = 1.0
+            const F = e.berechneInterneKraefte(ielem, 0, 0, einheit, true) as number[]
+            n[k] = (F[0] + F[ende]) / 2.0
+            einheit[ieq] = 0.0
+        }
+        const d = nl.herkunft.map((h) => {
+            if (h.art !== 'gelenk' || h.element !== ielem) return 0.0
+            const FL = pseudokraft_stabendgroessen(e as CTimoshenko_beam, (e as CTimoshenko_beam).gelenkfedern[h.index].b)
+            return (FL[0] + FL[3]) / 2.0
+        })
+        const F0 = statik_N.stab[ielem]
+        let N_f = 0.0
+        if (festhaltung) N_f = (festhaltung.FL[ielem][0] + festhaltung.FL[ielem][3]) / 2.0
+        let u_s: number[] = new Array(e.neqeG).fill(0.0)
+        if (statik?.u_el) u_s = statik.u_el[ielem]
+        staebe.push({
+            element: ielem, ieq: e.lm.slice(0, e.neqeG), G: m.G, S: m.S, n: n, d: d,
+            N0: (F0[0] + F0[3]) / 2.0, N_ref: N_ref[ielem], N_f: N_f, u_s: u_s
+        })
+    }
+    return staebe
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function zv_pdelta_auswertung(staebe: TPDeltaStab[], loes: TDynLoesung): TZVPDelta {
+    //-----------------------------------------------------------------------------------------------------------
+    // Zuordnung zu Elementen und Lagern. Bei Knotenfedern und abhebenden Lagern ist die Lagerkraft die Federkraft
+    const nr: number[] = new Array(nelem_Balken).fill(-1)
+    const lager: [number, number][][][] = Array.from({ length: nnodes }, () => [[], [], []])
+    staebe.forEach((st, i) => {
+        nr[st.element] = i
+        const e = el[st.element]
+        const je_knoten = e.neqe / 2
+        for (let k = 0; k < e.neqe; k++) {
+            const knoten = e.nod[Math.floor(k / je_knoten)]
+            const richtung = k % je_knoten
+            if (!zv_gelagert(knoten, richtung) || lager_aus_feder(knoten, richtung)) continue
+            lager[knoten][richtung].push([i, k])
+        }
+    })
+    return { staebe: staebe, dN: loes.dN!, u: loes.q, nr: nr, lager: lager }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function lager_aus_feder(knoten: number, richtung: number): boolean {
+    //-----------------------------------------------------------------------------------------------------------
+    // Lagerkraft = Federkraft: Knotenfeder oder starres Lager, das bei der Zeitintegration abheben kann
+    return node[knoten].L_org[richtung] > 1 || lager_hebt_ab(knoten, richtung)
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function lager_hebt_ab(knoten: number, richtung: number): boolean {
+    //-----------------------------------------------------------------------------------------------------------
+    // starres Lager mit Ausfall, bei der Zeitintegration eine sehr steife Feder
+    return starre_lager_mit_ausfall() && node[knoten].starr_aus[richtung] && (node[knoten].ausfall?.[richtung] ?? 0) !== 0
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -3623,8 +3763,6 @@ function zv_normalkraft_kopplung(nl: TZVNL) {
     // N = N0 + a·u + Σ d_k r_k. a aus Einheitsverschiebungen der Freiheitsgrade des Stabs (K·u ohne Elementlasten),
     // d wie die Stabendkräfte der Pseudokraft-Koordinaten in dyn_zeitverlauf. N0 aus dem Ausgangszustand.
     if (!R_internal || R_internal.length !== neq) set_R_internal(new Array(neq).fill(0.0))
-    const pseudo_fl = (e: CTimoshenko_beam, b: number[]) =>
-        [0, 1, 2, 3, 4, 5].map((i) => { let w = 0.0; for (let j = 0; j < e.neqe; j++) w += e.TfG2L[i][j] * b[j]; return i < 3 ? -w : w })
     nl.federn.forEach((fe, j) => {
         const h = nl.herkunft[j]
         if (h.art !== 'gelenk' || !fe.gesetz.setze_normalkraft) { fe.normalkraft = undefined; return }
@@ -3643,7 +3781,7 @@ function zv_normalkraft_kopplung(nl: TZVNL) {
         }
         const d = nl.federn.map((_, kk) => {
             const hk = nl.herkunft[kk]
-            return hk.art === 'gelenk' && hk.element === h.element ? pseudo_fl(e, e.gelenkfedern[hk.index].b)[c] : 0.0
+            return hk.art === 'gelenk' && hk.element === h.element ? pseudokraft_stabendgroessen(e, e.gelenkfedern[hk.index].b)[c] : 0.0
         })
         fe.normalkraft = { N0: fe.normalkraft?.N0 ?? 0.0, a: a, d: d }
     })
@@ -3676,7 +3814,10 @@ function form_stabendgroessen(phi: number[]): number[][] {
     }
     for (const [iFeder, F] of federkraft) {
         const nodi = el[iFeder].nod
-        for (let j = 0; j < 3; j++) if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = F[j]
+        for (let j = 0; j < 3; j++) {
+            if (node[nodi].L_org[j] > 1) lagerkraft[nodi][j] = F[j]
+            if (lager_hebt_ab(nodi, j)) lagerkraft[nodi][j] = 0.0        // eigene Koordinate in dyn_zeitverlauf
+        }
     }
     return FL
 }
@@ -4020,7 +4161,8 @@ async function erdbeben_nachlauf(newDiv: HTMLDivElement, meldung: string) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], statik: TZVStatik | null, nl: TZVNL) {
+function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], statik: TZVStatik | null,
+    statik_N: TZVStatik | null, nl: TZVNL) {
     //-----------------------------------------------------------------------------------------------------------
     // Stufe 5c: linearer Zeitverlauf durch modale Superposition. Je Eigenform
     //   q'' + 2 xi omega q' + omega² q = (phi^T P f(t) - L_x a_gx(t) - L_z a_gz(t)) / m_n
@@ -4044,10 +4186,13 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         }
     }
 
+    let pdelta_staebe: TPDeltaStab[] | undefined = undefined
+    if (zeitintegration && dyn_N_veraenderlich && statik_N) pdelta_staebe = zv_pdelta_staebe(statik, statik_N, nl)
+
     // Zentrale Differenzen: konzentrierte Massen und kritischer Zeitschritt, daraus auf Wunsch Δt
     let explizit: TZVExplizit | null = null
     if (zeitintegration && z.verfahren === 'zentral') {
-        explizit = zv_explizit(z, stiff, Mphi, phi.slice(0, nm), omega, xi, nl)
+        explizit = zv_explizit(z, stiff, Mphi, phi.slice(0, nm), omega, xi, nl, pdelta_staebe)
         if (explizit === null) return
     }
 
@@ -4156,6 +4301,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         neq: neq, M: mass, K: stiff, eigen: { phi: phi.slice(0, nm), omega: omega, m: modal.m.slice(0, nm) },
         daempfung: (om: number[]) => daempfung_werte(z, om),
         F: P, f: f, Mrx: agx ? dyn_Mr.x : null, agx: agx, Mrz: agz ? dyn_Mr.z : null, agz: agz,
+        pdelta: pdelta_staebe,
         u0: u0_vek, u_stat: null, federn: nl.federn      // Ausgangszustand nichtlinear: s0 je Feder
     }
     zv_normalkraft_kopplung(nl)
@@ -4227,6 +4373,19 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         q.push(loes.stoss.F)
         formen.push(new Array(neq).fill(0.0))
     }
+    // Lager, die abheben können: Lagerkraft = Änderung der Federkraft gegenüber dem Ausgangszustand (eigene Koordinate)
+    const n_abheben = q.length
+    const abheben: [number, number][] = []        // [Knoten, Richtung]
+    nl.herkunft.forEach((h, j) => {
+        if (h.art !== 'knoten') return
+        const nodi = (el[h.element] as CSpring).nod
+        if (!lager_hebt_ab(nodi, h.index)) return
+        let F_0 = 0.0
+        if (stat_feder[j]) F_0 = stat_feder[j]!.F
+        abheben.push([nodi, h.index])
+        q.push(loes.F[j].map((F) => F - F_0))
+        formen.push(new Array(neq).fill(0.0))
+    })
     // Kraftanregung: Volleinspanngrößen der Elementlasten und Lasten direkt in den Lagern mal f(t), modal dazu der
     // statische Rest der Last, den die gerechneten Eigenformen nicht enthalten
     let festhaltung: TFesthaltung | null = null
@@ -4319,6 +4478,9 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             const h = n - nb < nl.herkunft.length ? nl.herkunft[n - nb] : null
             if (n >= n_traegheit) {
                 // nur Trägheitskräfte, siehe unten
+            } else if (n >= n_abheben && n < n_abheben + abheben.length) {
+                const [nodi, richtung] = abheben[n - n_abheben]
+                lagerkraft[nodi][richtung] = 1.0
             } else if (h === null) {
                 const nod = zv_index.stoss
                 for (let j = 0; j < 2; j++) {
@@ -4337,6 +4499,9 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         }
         const b_n = beschleunigung[n]
         if (b_n !== null) traegheit_addieren(FL, b_n)
+        if (n < n_abheben || n >= n_abheben + abheben.length) {
+            for (const [nodi, richtung] of abheben) lagerkraft[nodi][richtung] = 0.0
+        }
         const { RL, vx, vz } = lager_aus_lagerkraft()
         FLm.push(FL); RLm.push(RL); Vxm.push(vx); Vzm.push(vz)
         if (n === n_fest && festhaltung) {
@@ -4363,6 +4528,9 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         }
     }
 
+    let pdelta: TZVPDelta | null = null           // P-Δ mit N(t): nicht linear in den Koordinaten, wird dazu addiert
+    if (sys.pdelta) pdelta = zv_pdelta_auswertung(sys.pdelta, loes)
+
     // Je Größe nur die Koordinaten mit Beitrag: am vollen System hängt ein Stab nur an seinen eigenen Freiheitsgraden
     const beitrag = (werte: (n: number) => number): number[] => {
         const liste: number[] = []
@@ -4387,6 +4555,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     const qi = new Float64Array(nk)
     for (let i = 0; i < nt; i++) {
         const ti = t[i]
+        let vx = vx_stat, vz = vz_stat
         for (let n = 0; n < nk; n++) qi[n] = q[n][i]
         u.fill(0.0)
         for (let e = 0; e < neq; e++) {
@@ -4400,6 +4569,15 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
                 if (lg) {
                     let s = st_l(k, j)
                     for (const n of nz_lager[k][j]) s += RLm[n][k][j] * qi[n]
+                    const s_pdelta = pdelta_lager(pdelta, k, j, i)
+                    s += s_pdelta
+                    if (j === 0) {
+                        vx += node[k].co * s_pdelta
+                        vz -= node[k].si * s_pdelta
+                    } else if (j === 1) {
+                        vx += node[k].si * s_pdelta
+                        vz += node[k].co * s_pdelta
+                    }
                     extrem_dazu(lg, s, ti)
                 }
             }
@@ -4407,15 +4585,16 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         for (let e = 0; e < nst; e++) {
             if (!el[e].isActive) continue
             for (let c = 0; c < 6; c++) {
-                let s = st_s(e, c)
+                let s = st_s(e, c) + pdelta_stab(pdelta, e, c, i)
                 for (const n of nz_stab[e][c]) s += FLm[n][e][c] * qi[n]
                 extrem_dazu(stab[e][c], s, ti)
             }
         }
-        let vx = vx_stat, vz = vz_stat
         for (let n = 0; n < nk; n++) { vx += Vxm[n] * qi[n]; vz += Vzm[n] * qi[n] }
         Vx[i] = vx; Vz[i] = vz
     }
+
+    if (direkt && (statik_N || abheben.length > 0)) pdelta_hinweise(direkt, knoten, statik !== null, abheben.length > 0)
 
     // Kontrollknoten: angegeben oder die größte Verschiebung
     let kk = zv_index.kontroll, kr = z.kontroll_richtung
@@ -4476,6 +4655,14 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
                     const a = FLm[n][e][c], b = FLm[n][e][c + 3], qn = q[n]
                     if (a !== 0.0) for (let i = 0; i < nt; i++) fa[c][i] += a * qn[i]
                     if (b !== 0.0) for (let i = 0; i < nt; i++) fe[c][i] += b * qn[i]
+                }
+            }
+            if (pdelta) {
+                for (let c = 0; c < 3; c++) {
+                    for (let i = 0; i < nt; i++) {
+                        fa[c][i] += pdelta_stab(pdelta, e, c, i)
+                        fe[c][i] += pdelta_stab(pdelta, e, c + 3, i)
+                    }
                 }
             }
             const tr_e: TZVTraegheit = { nr: [], dSG: [] }
@@ -4565,6 +4752,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             xi_gekappt: loes.hinweise.includes('xi_gekappt')
         } : null,
         direkt: direkt,
+        pdelta: pdelta,
         stoss: loes.stoss ? {
             u_n: stoss_knotenweg(sys.stoss!, loes),
             eingabe: stoss_aus_datei(JSON.parse(JSON.stringify(z.stoss))), knoten: zv_index.stoss, n: stoss_richtung(z.stoss),
@@ -4628,6 +4816,41 @@ function stoss_hinweise(st: TStosskoerper, w: TStossLoesung, starr: boolean, dt_
     }
     if (st.vorlage === 'pkw' || st.vorlage === 'lkw') {
         hinweise.push(msg('Die Werte der Vorlagen Pkw und Lkw sind Lehrbeispiele, keine Bemessungswerte nach DIN EN 1991-1-7.'))
+    }
+    for (const text of hinweise) {
+        write(msg('Zeitverlauf') + ': ' + text)
+        direkt.hinweise.push(text)
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function pdelta_hinweise(direkt: TZVDirekt, knoten: TExtrem[][], mit_ausgangszustand: boolean, mit_abheben: boolean) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Zeitintegration mit P-Δ bzw. mit Lagern, die abheben können: Hinweise für Ausdruck und Protokoll
+    const hinweise: string[] = []
+    if (dyn_N_art !== 'keiner') {
+        if (dyn_N_veraenderlich) hinweise.push(msg('P-Δ mit veränderlicher Normalkraft N(t) (nur Druck), in jedem Zeitschritt iteriert.'))
+        else hinweise.push(msg('P-Δ mit konstanter Normalkraft des gewählten Zustands (nur Druck).'))
+    }
+    if (mit_abheben && !mit_ausgangszustand) {
+        hinweise.push(msg('Hinweis: ohne Ausgangszustand trägt ein Lager mit Ausfall keine ständige Last und hebt schon beim kleinsten Zug ab. Wähle dafür eine Kombination mit den ständigen Lasten als Ausgangszustand.'))
+    }
+    if (mit_abheben) {
+        hinweise.push(msg('Setzt ein Lager wieder auf, dessen Knoten Masse hat, rechnet d2beam einen plastischen Stoß ohne Rückprall. Die verlorene Energie zählt zu Ehyst, die sehr kurze Kraftspitze des Stoßes ist in den Lagerkräften nicht enthalten.'))
+    }
+    let groesste = 0.0
+    let nr = 0
+    for (let k = 0; k < knoten.length; k++) {
+        for (let j = 0; j < 2; j++) {
+            const weg = Math.max(Math.abs(knoten[k][j].max), Math.abs(knoten[k][j].min))
+            if (weg > groesste) {
+                groesste = weg
+                nr = k + 1
+            }
+        }
+    }
+    if (groesste > VERSCHIEBUNG_GRENZE * slmax && slmax > 0.0) {
+        hinweise.push(msg(str`Warnung: Knoten ${nr} verschiebt sich um ${myFormat(groesste, 2, 2)} m, das ganze System ist nur ${myFormat(slmax, 2, 2)} m groß. Die Rechnung gilt nur für kleine Verformungen, vermutlich kippt das Tragwerk um.`))
     }
     for (const text of hinweise) {
         write(msg('Zeitverlauf') + ': ' + text)
@@ -4712,7 +4935,7 @@ function zeit_abgerundet(zeit: number): string {
 
 //---------------------------------------------------------------------------------------------------------------
 function zv_explizit(z: TZeitverlauf, stiff: number[][], Mphi: number[][], phi: number[][], omega: number[], xi: number[],
-    nl: TZVNL): TZVExplizit | null {
+    nl: TZVNL, pdelta: TPDeltaStab[] = []): TZVExplizit | null {
     //-----------------------------------------------------------------------------------------------------------
     // Vorbereitung der zentralen Differenzen: konzentrierte Massen, kritischer Zeitschritt und Wahl von Δt. null = Meldung
     // geschrieben, nicht rechnen
@@ -4722,7 +4945,7 @@ function zv_explizit(z: TZeitverlauf, stiff: number[][], Mphi: number[][], phi: 
     const sys: TDynSystem = {
         neq: neq, M: M, K: stiff, eigen: { phi: phi, omega: omega, m: dyn_modal!.m.slice(0, omega.length) },
         daempfung: (om: number[]) => daempfung_werte(z, om),
-        F: null, f: null, Mrx: null, agx: null, Mrz: null, agz: null, u0: null, u_stat: null, federn: nl.federn, C: C
+        F: null, f: null, Mrx: null, agx: null, Mrz: null, agz: null, u0: null, u_stat: null, federn: nl.federn, C: C, pdelta: pdelta
     }
     if (z.stoss.aktiv) sys.stoss = zv_stoss_system(z.stoss)
     const kritisch = kritischer_zeitschritt(sys)

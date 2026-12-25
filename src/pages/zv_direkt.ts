@@ -18,6 +18,13 @@
 // eine weitere Feder mit c = 0 zwischen Körper und Knoten. Solange Kontakt besteht oder im nächsten Schritt möglich ist, wird
 // der Zeitschritt in gleiche Teile geteilt.
 //
+// P-Δ mit veränderlicher Normalkraft (Stufe 5, zv_pdelta.ts): K enthält K_G mit der Normalkraft des Ausgangszustands, die
+// Änderung wirkt als Kraft p(u) und wird in jedem Schritt mit festem K* iteriert.
+//
+// Starre Lager mit Ausfall (Stufe 5) sind sehr steife Federn. Setzt ein Knoten mit Masse wieder auf, ist das ein vollkommen
+// plastischer Stoß gegen ein starres Hindernis: siehe aufsetzen(). Ohne diese Behandlung bringt der Kraftstoß des einen
+// Zeitschritts im nächsten Schritt Energie ins System.
+//
 // Die Lösung kommt wie beim modalen Verfahren als „Koordinaten mal Formen“ zurück. Die Koordinaten sind hier die
 // Verschiebungen der Freiheitsgrade selbst, die Formen Einheitsvektoren.
 //
@@ -25,6 +32,8 @@
 
 import { TFederSatz, type TDynSystem, type TDynLoesung, type TFederwerte, type TNLFeder, type Zeitintegrator } from './zv_integration';
 import { extrem_neu, extrem_dazu, type TEnergie } from './zeitverlauf';
+import { gauss } from './gauss';
+import { pdelta_kraefte } from './zv_pdelta';
 import { FederStoss, stoss_steilste, type TKontakt, type TStossLoesung } from './stoss';
 
 //------------------------------------------------------------------------------------------------
@@ -354,6 +363,14 @@ export function kritischer_zeitschritt(tragwerk: TDynSystem): TKritisch {
             }
         }
     }
+    // P-Δ mit N(t): am steifsten ohne Druck, dann fällt der Anteil N_ref G in K weg
+    for (const st of sys.pdelta ?? []) {
+        for (let i = 0; i < st.ieq.length; i++) {
+            for (let j = 0; j < st.ieq.length; j++) {
+                if (st.ieq[i] >= 0 && st.ieq[j] >= 0) K_max[st.ieq[i]][st.ieq[j]] -= st.N_ref * st.G[i][j];
+            }
+        }
+    }
     const form = new Float64Array(n);
     const omega = omega_max(zeilen_aus_matrix(K_max), M_zerlegt, n, form);
     if (!(omega > 0.0)) return { dt_cr: Infinity, dt_cr_ungedaempft: Infinity, gleichung: 0, ohne_masse: [] };
@@ -564,8 +581,8 @@ export class DirekteIntegration implements Zeitintegrator {
         }
 
         // Federn zu den Verschiebungen x ohne Pseudokräfte: Verformungen und Kräfte im Gleichgewicht, danach ist
-        // x = x - faktor X r. false = Newton ohne Lösung, x ist dann unverändert
-        const federn_loesen = (x: Float64Array, nach: TFederNachgiebigkeit, faktor: number, tz: number): boolean => {
+        // x = x - faktor X r. null = Newton ohne Lösung, x ist dann unverändert
+        const federn_gleichgewicht = (x: Float64Array, nach: TFederNachgiebigkeit, faktor: number): { s: number[], r: number[] } | null => {
             const sh: number[] = [];
             const Nh: number[] = [];
             for (let j = 0; j < ns; j++) {
@@ -574,14 +591,69 @@ export class DirekteIntegration implements Zeitintegrator {
                 else Nh.push(0.0);
             }
             const l = satz.loesen(sh, nach.H, Nh, nach.E);
-            if (!l) return false;
+            if (!l) return null;
             for (let j = 0; j < ns; j++) {
                 const rj = faktor * l.r[j];
                 if (rj === 0.0) continue;
                 for (let e = 0; e < neq; e++) x[e] -= rj * nach.X[j][e];
             }
-            satz.uebernehmen(l.s, l.r, tz);
-            return true;
+            return l;
+        };
+
+        // P-Δ mit N(t): Kräfte p und Normalkraftänderungen zum letzten berechneten Zustand
+        const pdelta = sys.pdelta ?? [];
+        const nichtlinear = ns > 0 || pdelta.length > 0;
+        const p_delta = new Float64Array(neq);
+        const dN = new Float64Array(pdelta.length);
+        const x_basis = new Float64Array(neq);
+        const x_vorher = new Float64Array(neq);
+        const lastfaktor = (tz: number): number => {
+            if (!sys.f) return 0.0;
+            const i = Math.min(Math.max(Math.floor((tz - t[0]) / dt + 1.0e-9), 0), nt - 2);
+            return sys.f[i] + (sys.f[i + 1] - sys.f[i]) * (tz - t[i]) / dt;
+        };
+
+        // Gleichgewicht mit Federn und P-Δ zu den Verschiebungen x ohne beide. loesen: x = A⁻¹ x wie in nach. p hängt von den
+        // gesuchten Verschiebungen ab, darum Iteration; false = keine Lösung, der Zustand der Federn bleibt unverändert
+        const nichtlinear_loesen = (x: Float64Array, nach: TFederNachgiebigkeit, faktor: number, tz: number,
+            loesen: (x: Float64Array) => void): boolean => {
+            if (pdelta.length === 0) {
+                const l = federn_gleichgewicht(x, nach, faktor);
+                if (!l) return false;
+                satz.uebernehmen(l.s, l.r, tz);
+                return true;
+            }
+            const f = lastfaktor(tz);
+            x_basis.set(x);
+            x_vorher.set(u);
+            let r = satz.r;
+            for (let it = 0; it < 60; it++) {
+                pdelta_kraefte(pdelta, x_vorher, r, f, p_delta, dN);
+                for (let e = 0; e < neq; e++) x[e] = -faktor * p_delta[e];
+                loesen(x);
+                for (let e = 0; e < neq; e++) x[e] += x_basis[e];
+                let s = satz.s;
+                if (ns > 0) {
+                    const l = federn_gleichgewicht(x, nach, faktor);
+                    if (!l) return false;
+                    s = l.s;
+                    r = l.r;
+                }
+                let groesste = 0.0;
+                let unterschied = 0.0;
+                for (let e = 0; e < neq; e++) {
+                    groesste = Math.max(groesste, Math.abs(x[e]));
+                    unterschied = Math.max(unterschied, Math.abs(x[e] - x_vorher[e]));
+                }
+                if (!Number.isFinite(groesste)) return false;
+                if (unterschied <= 1.0e-11 * groesste) {
+                    pdelta_kraefte(pdelta, x, r, f, p_delta, dN);
+                    if (ns > 0) satz.uebernehmen(s, r, tz);
+                    return true;
+                }
+                x_vorher.set(x);
+            }
+            return false;
         };
 
         // ---- Anfangswerte -----------------------------------------------------------------------
@@ -593,7 +665,7 @@ export class DirekteIntegration implements Zeitintegrator {
         }
         if (stoss) v[iy] = stoss.eingabe.v0;
         const F_alt = new Float64Array(neq);
-        const Ku = new Float64Array(neq);           // K u + B r: innere Kräfte
+        const Ku = new Float64Array(neq);           // K u + B r + p: innere Kräfte
         const Cv = new Float64Array(neq);
         lastvektor(0, F_alt);
 
@@ -620,13 +692,16 @@ export class DirekteIntegration implements Zeitintegrator {
             ff_loesen(uf);
             for (const e of frei) u[e] = uf[e];
         }
-        if (ns > 0) {
+        if (nichtlinear) {
             const nach0 = feder_nachgiebigkeit(federn, satz.mitN, neq, 1.0, ff_loesen);
-            if (!federn_loesen(u, nach0, 1.0, t[0])) return 'keine Konvergenz bei t = 0';
+            if (!nichtlinear_loesen(u, nach0, 1.0, t[0], ff_loesen)) return 'keine Konvergenz bei t = 0';
         }
         const innere_kraefte = () => {
             mal_vektor(K, u, Ku);
             for (let j = 0; j < ns; j++) feder_dazu(federn[j], satz.r[j], Ku);
+            if (pdelta.length > 0) {
+                for (let e = 0; e < neq; e++) Ku[e] += p_delta[e];
+            }
         };
 
         // Anfangsbeschleunigung M a = F - K u - B r (Tragwerk v = 0), ohne Masse a = 0
@@ -686,6 +761,7 @@ export class DirekteIntegration implements Zeitintegrator {
         const a_gl: Float64Array[] = [];
         for (let e = 0; e < tragwerk.neq; e++) a_gl.push(new Float64Array(n_aus));
         const rest_kraft = new Float64Array(neq);
+        const dN_aus = pdelta.map(() => new Float64Array(n_aus));
         satz.speicher_anlegen(n_aus);
         const energie: TEnergie = {
             kin: new Float64Array(n_aus), el: new Float64Array(n_aus), daempfung: new Float64Array(n_aus),
@@ -711,7 +787,7 @@ export class DirekteIntegration implements Zeitintegrator {
             let E_el = 0.0;
             let E_hyst = 0.0;
             let W_ges = W;
-            if (ns === 0) {
+            if (ns === 0 && pdelta.length === 0) {
                 E_el = 0.5 * skalarprodukt(u, Ku);
             } else {
                 // Tragwerk ohne die Federn, dazu die Federn mit ihrer elastischen Energie
@@ -744,6 +820,7 @@ export class DirekteIntegration implements Zeitintegrator {
                 for (let e = 0; e < neq; e++) rest_kraft[e] = F_alt[e] - Ku[e];
                 M_zerlegt.loesen(rest_kraft);
                 for (let e = 0; e < tragwerk.neq; e++) a_gl[e][k] = rest_kraft[e];
+                for (let j = 0; j < pdelta.length; j++) dN_aus[j][k] = dN[j];
                 satz.speichern(k);
                 if (y_v) y_v[k] = v[iy];
                 energie.kin[k] = E_kin;
@@ -763,7 +840,99 @@ export class DirekteIntegration implements Zeitintegrator {
         const C_hilf = new Float64Array(neq);
         const x = new Float64Array(neq);
         const Cv_alt = new Float64Array(neq);
+        const p_alt = new Float64Array(neq);
         let geteilt = 0;
+
+        // Arbeit der Abtriebskräfte p aus der Änderung der Normalkraft, zählt wie eine äußere Kraft (hilf = Δu)
+        const arbeit_pdelta = (): number => {
+            let summe = 0.0;
+            if (pdelta.length > 0) {
+                for (let e = 0; e < neq; e++) summe -= 0.5 * (p_alt[e] + p_delta[e]) * hilf[e];
+            }
+            return summe;
+        };
+
+        // Starre Lager mit Ausfall: Aufsetzen als plastischer Stoß. Die Geschwindigkeit der Lagerknoten springt auf null, die der
+        // übrigen Freiheitsgrade über die Massenmatrix mit: v = v - M⁻¹ B (Bᵀ M⁻¹ B)⁻¹ Bᵀ v. Danach kommen Beschleunigung und
+        // Lagerkraft aus dem Gleichgewicht mit festgehaltenen Lagerknoten. Freiheitsgrade ohne Masse haben keinen Stoß.
+        const kontakte: { feder: number, ieq: number, richtung: number, M_inv: Float64Array }[] = [];
+        for (let j = 0; j < nf; j++) {
+            const richtung = federn[j].starr;
+            const ieq = federn[j].ieq[0];
+            if (!richtung || ieq < 0 || M_zerlegt.uebersprungen[ieq]) continue;
+            const M_inv = new Float64Array(neq);
+            M_inv[ieq] = 1.0;
+            M_zerlegt.loesen(M_inv);
+            kontakte.push({ feder: j, ieq: ieq, richtung: richtung, M_inv: M_inv });
+        }
+        const geschlossen = (j: number) => !federn[j].gesetz.ist_ausgefallen();
+        let war_zu = kontakte.map((k) => geschlossen(k.feder));
+        // löst (Bᵀ M⁻¹ B) x = Bᵀ w für die Lager der Liste
+        const lager_loesen = (liste: typeof kontakte, w: Float64Array): number[] => {
+            const A = liste.map((zeile) => liste.map((spalte) => spalte.M_inv[zeile.ieq]));
+            const x = liste.map((k) => w[k.ieq]);
+            if (liste.length > 0) gauss(liste.length, A, x);
+            return x;
+        };
+        const aufsetzen = (tz: number) => {
+            if (kontakte.length === 0) return;
+            const ist_zu = kontakte.map((k) => geschlossen(k.feder));
+            const neu_zu = ist_zu.some((zu, i) => zu && !war_zu[i]);
+            war_zu = ist_zu;
+            if (!neu_zu) return;
+            let liste = kontakte.filter((_, i) => ist_zu[i]);
+
+            // Arbeit des Kraftstoßes in diesem Zeitschritt
+            for (const k of liste) {
+                const j = k.feder;
+                const F = federn[j].gesetz.kraft(satz.s[j]);
+                W_f[j] += 0.5 * (F + F_f[j]) * (satz.s[j] - s_f[j]);
+                Ku[k.ieq] -= F;                                // bleibt: innere Kräfte ohne diese Lager
+            }
+            // Geschwindigkeiten nach dem Stoß, die verlorene Bewegungsenergie zählt zum Lager
+            mal_vektor(M, v, Mv);
+            const E_vor = 0.5 * skalarprodukt(v, Mv);
+            const stoss_lager = lager_loesen(liste, v);
+            liste.forEach((k, i) => {
+                for (let e = 0; e < neq; e++) v[e] -= stoss_lager[i] * k.M_inv[e];
+            });
+            mal_vektor(M, v, Mv);
+            W_f[liste[0].feder] += E_vor - 0.5 * skalarprodukt(v, Mv);
+            if (mit_C) mal_vektor(C, v, Cv);
+
+            // Beschleunigung und Lagerkräfte F: M a = P - C v - K u - B F mit a = 0 an den Lagern. Käme Zug heraus, bleibt das Lager offen
+            const g = new Float64Array(neq);
+            for (let e = 0; e < neq; e++) g[e] = F_alt[e] - Cv[e] - Ku[e];
+            M_zerlegt.loesen(g);
+            let kraft: number[] = [];
+            for (;;) {
+                kraft = lager_loesen(liste, g);
+                const bleibt = liste.filter((k, i) => kraft[i] * k.richtung <= 0.0);
+                if (bleibt.length === liste.length) break;
+                liste = bleibt;
+            }
+            a.set(g);
+            liste.forEach((k, i) => {
+                for (let e = 0; e < neq; e++) a[e] -= kraft[i] * k.M_inv[e];
+            });
+
+            // Federn der Lager auf die neuen Kräfte einstellen
+            kontakte.forEach((k, i) => {
+                if (!ist_zu[i]) return;
+                const nr = liste.indexOf(k);
+                const j = k.feder;
+                let s = k.richtung * 1.0e-15;                  // offen
+                if (nr >= 0) s = kraft[nr] / federn[j].c;
+                u[k.ieq] = s - satz.s0[j];
+                satz.feder_setzen(j, s, tz);
+            });
+            for (const k of kontakte) {
+                s_f[k.feder] = satz.s[k.feder];
+                F_f[k.feder] = federn[k.feder].gesetz.kraft(satz.s[k.feder]);
+            }
+            war_zu = kontakte.map((k) => geschlossen(k.feder));
+            innere_kraefte();
+        };
 
         // ein Schritt von tA nach tA + h mit der Last F_neu am Ende (dazwischen linear)
         const schritt = (F_neu: Float64Array, tA: number, h: number, stufe: number): string => {
@@ -786,7 +955,9 @@ export class DirekteIntegration implements Zeitintegrator {
             w.zerlegung.loesen(x);
             if (!Number.isFinite(skalarprodukt(x, x))) return 'instabil';
 
-            if (ns > 0 && !federn_loesen(x, w.federn, 1.0 + alpha, tA + h)) {
+            p_alt.set(p_delta);
+            if (nichtlinear && !nichtlinear_loesen(x, w.federn, 1.0 + alpha, tA + h, (y) => w.zerlegung.loesen(y))) {
+                p_delta.set(p_alt);
                 if (stufe >= 6) return 'keine Konvergenz bei t = ' + (tA + h).toFixed(4) + ' s';
                 if (stufe === 0) geteilt++;
                 const F_mitte = new Float64Array(neq);
@@ -807,7 +978,7 @@ export class DirekteIntegration implements Zeitintegrator {
                 hilf[e] = du;
                 dW += 0.5 * (F_alt[e] + F_neu[e]) * du;
             }
-            W += dW;
+            W += dW + arbeit_pdelta();
             innere_kraefte();
             if (mit_C) {
                 Cv_alt.set(Cv);
@@ -815,13 +986,15 @@ export class DirekteIntegration implements Zeitintegrator {
                 for (let e = 0; e < neq; e++) E_d += 0.5 * (Cv_alt[e] + Cv[e]) * hilf[e];
             }
             F_alt.set(F_neu);
+            aufsetzen(tA + h);
             if (stufe > 0) federn_auswerten(tA + h);
             return '';
         };
 
         // dasselbe mit zentralen Differenzen
         const v_halb = v.slice();                   // Geschwindigkeit in der Mitte des letzten Schritts
-        const federn_direkt = feder_nachgiebigkeit(federn, satz.mitN, neq, 1.0, (y) => { y.fill(0.0); });
+        const null_loesen = (y: Float64Array) => { y.fill(0.0); };
+        const federn_direkt = feder_nachgiebigkeit(federn, satz.mitN, neq, 1.0, null_loesen);
         const schritt_explizit = (F_neu: Float64Array, tA: number, h: number): string => {
             if (h !== h_alt) {
                 mal_vektor(M, a, Ma);
@@ -834,14 +1007,15 @@ export class DirekteIntegration implements Zeitintegrator {
             }
             h_alt = h;
             if (!Number.isFinite(skalarprodukt(x, x))) return 'instabil';
-            if (ns > 0 && !federn_loesen(x, federn_direkt, 1.0, tA + h)) return 'keine Konvergenz bei t = ' + (tA + h).toFixed(4) + ' s';
+            p_alt.set(p_delta);
+            if (nichtlinear && !nichtlinear_loesen(x, federn_direkt, 1.0, tA + h, null_loesen)) return 'keine Konvergenz bei t = ' + (tA + h).toFixed(4) + ' s';
 
             let dW = 0.0;
             for (let e = 0; e < neq; e++) {
                 dW += 0.5 * (F_alt[e] + F_neu[e]) * hilf[e];
                 u[e] = x[e];
             }
-            W += dW;
+            W += dW + arbeit_pdelta();
             innere_kraefte();
             if (mit_C) {
                 Cv_alt.set(Cv);
@@ -909,7 +1083,8 @@ export class DirekteIntegration implements Zeitintegrator {
             formen: formen, q: q.slice(0, tragwerk.neq), a: a_gl, r: fed.r.slice(0, nf), s: fed.s.slice(0, nf), F: fed.F.slice(0, nf),
             N: fed.N.slice(0, nf), Fy: fed.Fy.slice(0, nf), ereignisse: fed.ereignisse,
             zustand: { liste: fed.zustand.liste, index: fed.zustand.index.slice(0, nf) }, stoss: stoss_loesung, omega: sys.eigen.omega.slice(), xi: [], n_eigen: sys.eigen.phi.length,
-            n_statisch: frei.length, teilschritte: geteilt, hinweise: hinweise, energie: energie, federwerte: federwerte
+            n_statisch: frei.length, teilschritte: geteilt, hinweise: hinweise, energie: energie, federwerte: federwerte,
+            dN: dN_aus
         };
     }
 }

@@ -454,7 +454,16 @@ und Abweichungen:
 | t69e | Freiheitsgrad ohne Masse | Meldung mit Knoten und Richtung |
 | t69f | konzentrierte gegen konsistente Massen, 8 Elemente | erste Eigenfrequenz unter 1 % Unterschied |
 
-## Stufe 5: P-Δ mit N(t) und starre Lager mit Ausfall
+## Stufe 5: P-Δ mit N(t) und starre Lager mit Ausfall (erledigt, V3.16.0)
+
+Umgesetzt in `zv_pdelta.ts` und `zv_direkt.ts`, Tests t70a–e, Handbuch 22.12. Abweichungen vom Entwurf:
+
+- K enthält K_G mit der Normalkraft des Ausgangszustands, nur die Änderung von N wirkt als Kraft p, je Zeitschritt mit festem K* iteriert.
+- Die steife Lagerfeder war implizit **nicht** unkritisch: Hat der Lagerknoten Masse, gewann das System beim Aufsetzen Energie
+  (Differenz 44 %). Deshalb rechnet `aufsetzen` in `zv_direkt.ts` einen plastischen Stoß, der Verlust zählt zu Ehyst des Lagers.
+  Knotenfedern mit Ausfall rechnen ohne diesen Stoß; sehr steife brauchen ein kleines Δt, sonst warnt die Energiebilanz.
+- Zentrale Differenzen: P-Δ mit N(t) geht, starre Lager bleiben starr (Hinweis).
+- Auswahl `dyn_N_verlauf` ('veraenderlich' | 'konstant') im Tab Dynamik, nur bei der Zeitintegration sichtbar.
 
 $\mathbf f(\mathbf u)$ bekommt den Anteil $-\mathbf K_G(N(t))\,\mathbf u$ mit der Normalkraft des aktuellen Schritts, nur Druck wie bisher. Starre Lager mit
 Ausfall gehen als steife Feder mit Ausfall ein, implizit ist das unkritisch.

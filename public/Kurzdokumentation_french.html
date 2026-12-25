@@ -695,8 +695,19 @@
 					<a href="Tutorial_Stoss_deutsch.pdf" target="_blank">PDF</a>).
 				</li>
 				<li>
-					<b>Limites :</b> K − K<sub>G</sub> n'est possible qu'avec <i>dynamique (modal)</i>, et les barres multicouches
-					uniquement avec des propriétés de matériau linéaires.
+					<b>P-Δ avec N(t) :</b> avec « Effort normal (K − K<sub>G</sub>) » dans l'onglet Dynamique, la rigidité géométrique
+					suit à chaque pas de temps l'effort normal actuel, par exemple lors d'un renversement ou d'une accélération
+					verticale du sol. Avec « constant », elle reste la même, comme dans la méthode modale.
+				</li>
+				<li>
+					<b>Appuis qui se soulèvent :</b> avec HHT-α et Newmark, les appuis rigides avec défaillance peuvent se soulever
+					et se reposer si les propriétés de matériau non linéaires sont choisies. Prends comme état initial une combinaison
+					avec les charges permanentes, sinon l'appui se soulève à la moindre traction. La reprise de contact est un choc
+					sans rebond ; l'énergie perdue figure sous E<sub>hyst</sub>.
+				</li>
+				<li>
+					<b>Limites :</b> l'intégration temporelle ne calcule les barres multicouches qu'avec des propriétés de matériau
+					linéaires.
 				</li>
 			</ul>
 
@@ -725,7 +736,7 @@
 					<b>Analyse temporelle :</b> la même part de rigidité agit dans l'analyse temporelle linéaire et en
 					FNA (P-Δ). Si un état initial est choisi pour l'analyse temporelle, c'est toujours son effort normal
 					qui s'applique, afin que les modes propres et l'analyse temporelle concordent. L'effort normal reste
-					constant pendant la vibration. Sans état initial, l'état choisi n'agit que par K<sub>G</sub> ; il
+					constant pendant la vibration ; seule l'intégration temporelle peut l'actualiser. Sans état initial, l'état choisi n'agit que par K<sub>G</sub> ; il
 					n'est pas ajouté aux résultats.
 				</li>
 				<li>

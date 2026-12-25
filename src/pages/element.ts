@@ -105,6 +105,10 @@ export class CElement {
     // @ts-ignore
     traegheit_stabendgroessen(a: number[]): number[] { return [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] }
 
+    // Zeitintegration mit N(t): geometrische Steifigkeit G für N = 1 an den Element-Freiheitsgraden und die Stabendgrößen
+    // [Na, Va, Ma, Ne, Ve, Me] daraus (S); null = Element ohne P-Δ
+    pdelta_matrizen(): { G: number[][], S: number[][] } | null { return null }
+
     // dazu N, V, M an den Stellen xs als Abweichung von der Geraden zwischen den Stabenden
     // @ts-ignore
     // Rückgabe: Funktion der Stellen xs; sie gilt auch noch, wenn das Element danach auf ein anderes System umgestellt wird (Bauablauf)

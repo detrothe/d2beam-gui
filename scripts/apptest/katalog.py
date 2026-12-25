@@ -70,6 +70,7 @@ THEMEN = [
         ("t67", "Zeitintegration mit nichtlinearen Federn"),
         ("t68", "Zeitintegration mit Stoßkörper"),
         ("t69", "Zeitintegration mit zentralen Differenzen"),
+        ("t70", "Zeitintegration: P-Δ mit N(t), abhebende Lager"),
         ("t71", "Kraftanregung mit Elementlasten"),
         ("t72", "Verformungsfiguren bei starren Stabenden"),
         ("t73", "Starre Stabenden im Zeitverlauf"),

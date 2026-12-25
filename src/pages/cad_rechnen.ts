@@ -1,6 +1,6 @@
 import { art_der_freigabe, get_federkennlinie, knotenfeder_passt } from './federkennlinien';
 import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_zu, bau_lager_aus, bau_lager_ein, gelenkliste, hat_bauphasen, hat_zeiteffekte, ist_standard, komb_r, komb_titel, kontrollknoten_index, stabliste } from './kombination_nl';
-import { zeitverlauf, zeitverlauf_rechnen, zv_index, ausschwingen_aktiv } from './zeitverlauf';
+import { zeitverlauf, zeitverlauf_rechnen, zv_index, ausschwingen_aktiv, starre_lager_mit_ausfall } from './zeitverlauf';
 import { stoss_fehler } from './stoss';
 import { antwortspektrum } from './antwortspektrum';
 import { el_name, set_elementnamen } from './elementnamen';
@@ -489,10 +489,10 @@ export function cad_rechnen(nur_pruefen = false) {
                             const aus = obj.node.ausfall?.[j] ?? 0
                             if (aus !== 0) {
                                 node[ind].ausfall[j] = aus
-                                if (matprop_zv > 0 && !kennlinien_hinweis.has('#ausfall_starr')) {
+                                if (matprop_zv > 0 && !starre_lager_mit_ausfall() && !kennlinien_hinweis.has('#ausfall_starr')) {
                                     kennlinien_hinweis.add('#ausfall_starr')
-                                    write(msg('Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; für Abheben eine Knotenfeder mit Kennlinie und Ausfall verwenden'))
-                                } else if (matprop_flag === 0 && !kennlinien_hinweis.has('#ausfall_starr')) {
+                                    write(msg('Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; abheben können sie nur bei der Zeitintegration mit HHT-α oder Newmark, sonst eine Knotenfeder mit Kennlinie und Ausfall verwenden'))
+                                } else if (matprop_flag === 0 && matprop_zv === 0 && !kennlinien_hinweis.has('#ausfall_starr')) {
                                     kennlinien_hinweis.add('#ausfall_starr')
                                     write(msg('Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.'))
                                 }
