@@ -764,7 +764,7 @@ Anhang B)**. Dort setzt du:
 - das Häkchen bei **Kriechen** (Schwinden lassen wir hier weg),
 - Festigkeitsklasse **C20/25**, Zementklasse **N**,
 - relative Luftfeuchte **80 %** (Innenbauteil mit feuchter Umgebung, wie in der Masterarbeit),
-- wirksame Dicke h~0~ = 2A/u = **200 mm** (für den Plattenbalken aus der Masterarbeit übernommen),
+- wirksame Dicke h~0~ = 2A/u = **200 mm** (gibst du den Plattenbalken als TQ ein, rechnet d2beam h~0~ bei der Eingabe 0 selbst aus),
 - **Betonalter beim Einbau 10 Tage**. Das ist das Alter, mit dem die Fertigteile belastet werden.
 
 ![Die Betonparameter im Querschnittsdialog](bilder/app/b4_querschnitt.png){width=60%}

@@ -4277,10 +4277,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>E-Modul abhängig vom Betonalter E(t) (EC 2, 3.1.2)</source>
   <target>Módulo de elasticidad según la edad del hormigón E(t) (EC 2, 3.1.2)</target>
 </trans-unit>
-<trans-unit id="s641c58210c0f8f91">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: aus Breite und Höhe des Rechtecks. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</source>
-  <target>Solo actúa en combinaciones con duración (diálogo de las combinaciones no lineales). El módulo de elasticidad de arriba se toma como E_cm; el coeficiente de fluencia según EC 2 se refiere a 1,05 E_cm y por eso se divide por 1,05. h0 = 0: a partir del ancho y el canto del rectángulo. La edad del hormigón en el montaje vale para las barras existentes desde el principio al inicio de la cadena, y si no a partir de su fase constructiva. Crea secciones separadas para prefabricados y hormigón in situ. E(t): el módulo de elasticidad de arriba vale a los 28 días, el hormigón más joven se deforma más bajo cargas nuevas (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</target>
-</trans-unit>
 <trans-unit id="sbf0c7dd234427318">
   <source>Phase</source>
   <target>Fase</target>
@@ -8151,6 +8147,22 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="se3e1b353e3f14950">
   <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
   <target>Pretensado mediante tendón en barras de Timoshenko: las fases constructivas vendrán en una etapa posterior</target>
+</trans-unit>
+<trans-unit id="sf94ec70e3900413c">
+  <source>bitte eingeben</source>
+  <target>introdúcelo</target>
+</trans-unit>
+<trans-unit id="s33b01b503bee05ee">
+  <source>aus A und Umfang</source>
+  <target>de A y perímetro</target>
+</trans-unit>
+<trans-unit id="sef878de52bfcadc4">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: d2beam berechnet 2A/u beim Rechteck, TQ und Polygon selbst, der ganze äußere Umfang trocknet dabei aus. Bei Querschnittswerten, beim Hohlkasten und wenn ein Teil der Oberfläche nicht austrocknet, gib h0 selbst ein. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</source>
+  <target>Solo actúa en combinaciones con duración (diálogo de las combinaciones no lineales). El módulo de elasticidad de arriba se toma como E_cm; el coeficiente de fluencia según EC 2 se refiere a 1,05 E_cm y por eso se divide por 1,05. h0 = 0: para el rectángulo, la sección en T y el polígono, d2beam calcula 2A/u por sí mismo y supone que se seca todo el perímetro exterior. Con valores de sección, en secciones en cajón y si una parte de la superficie no se seca, introduce h0 tú mismo. La edad del hormigón en el montaje vale para las barras existentes desde el principio al inicio de la cadena, y si no a partir de su fase constructiva. Crea secciones separadas para prefabricados y hormigón in situ. E(t): el módulo de elasticidad de arriba vale a los 28 días, el hormigón más joven se deforma más bajo cargas nuevas (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</target>
+</trans-unit>
+<trans-unit id="s8c7d5ca2436c6342">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt <x id="1" equiv-text="${ql_name.name}"/> lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la fluencia y la retracción necesitan el espesor ficticio h0. En la sección <x id="1" equiv-text="${ql_name.name}"/> no se puede calcular, introdúcelo en el diálogo de la sección.</target>
 </trans-unit>
 </body>
 </file>

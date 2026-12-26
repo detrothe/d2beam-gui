@@ -945,6 +945,33 @@ k1 = bau(knl()); k1.update({"dauer": 20, "dphi": 0.1})
 k2 = bau(knl(ausgang=1), gelenk_zu="2a"); k2.update({"dauer": 18230, "dphi": 0.1})
 m.d["kombination_nl"] = [k1, k2, knl()]
 m.save("t31d_kriechen_zweifeldtraeger_systemwechsel.d2beam")
+# t31d2/t31d3: wie t31d, h0 = 0: d2beam bestimmt 2A/u aus TQ (Art 4) bzw. Polygon (Art 5), u = 2 · 230 + 2 · 60 = 580 cm, h0 = 200 mm
+for _n, _art, _teile, _zeilen in (
+        ("t31d2_kriechen_h0_tq", 4, [230, 20, 30, 30, 40], None),
+        ("t31d3_kriechen_h0_polygon", 5, [0, 0, 0, 0, 0], [{"b": 230, "z": 0}, {"b": 230, "z": 20}, {"b": 30, "z": 20}, {"b": 30, "z": 60}])):
+    d = json.load(open("t31d_kriechen_zweifeldtraeger_systemwechsel.d2beam"))
+    q = d["qswerte"][0]; q[6] = 0; q[7] = _art; q[13:18] = _teile; q[19] = beton(fck=20, RH=80, h0=0)
+    if _zeilen: q.append(_zeilen)
+    json.dump(d, open(_n + ".d2beam", "w"), indent=1)
+# t31i: Stütze mit Trapezquerschnitt b = 40/20, h = 60 cm, Kriechen und Schwinden: links h0 = 2A/u von Hand, rechts h0 = 0;
+#       (N = 100 MN, damit die Ausgabe mit 0,01 mm auch 1 % Fehler in h0 zeigt); a) TQ mit schrägem Steg (Flansch 40/10, Steg 40 -> 20, h = 50), b) Polygon 40 -> 20; t31i2: Querschnittswerte ohne Breite: Meldung
+for _n, _hf, _hw, _art in (("t31i_kriechen_h0_tq_schraeg", 10, 50, 4), ("t31i1_kriechen_h0_polygon_schraeg", 0, 60, 5)):
+    _A = 40 * _hf + 30 * _hw; _u = 40 + 20 + 2 * _hf + 2 * math.hypot(_hw, 10)
+    m = M(_n.split("_")[0], nlf=1, kombis=[["K1", "1"]]); m.d["qswerte"] = []; m.d["qsclassname"] = []
+    for _name, _h0 in (("hand", 2 * _A / _u * 10), ("auto", 0)):
+        q = [_name, "mat-1", 31476, 500000, _A, 60, 0, _art, 0, 0, 0.2, 27, 1e-05, 0, 0, 0, 0, 0, 1, beton(schwinden=True, fck=25, h0=_h0)]
+        if _art == 4: q[13:18] = [40, _hf, 40, 20, _hw]
+        else: q.append([{"b": 40, "z": 0}, {"b": 20, "z": 60}])
+        m.d["qswerte"].append(q); m.d["qsclassname"].append("QuerschnittRechteck")
+    m.d["nquerschnittsets"] = 2
+    A = m.knoten(0, 0); B = m.knoten(0, -3); C = m.knoten(2, 0); D = m.knoten(2, -3)
+    m.stab(A, B)["name_querschnitt"] = "hand"; m.stab(C, D)["name_querschnitt"] = "auto"
+    m.lager(A, (1, 1, 1)); m.lager(C, (1, 1, 1)); m.knotenlast(B, 1, 0.0, 100000.0); m.knotenlast(D, 1, 0.0, 100000.0)
+    k1 = knl(); k1.update({"dauer": 18250, "dphi": 0.1}); m.d["kombination_nl"] = [k1]
+    m.save(_n + ".d2beam")
+    if _art == 4:
+        for q in m.d["qswerte"]: q[7] = 2; q[13:18] = [0, 0, 0, 0, 0]
+        m.save("t31i2_kriechen_h0_meldung.d2beam")
 # t31e: Zweifeld-Rahmen (Masterarbeit 5.2): 3 Geschosse à 4,5 m, Felder 2 × 7 m, Riegel Plattenbalken 1220/220 + 220/380
 #       (A = 3520 cm², I = 782550 cm⁴, h0 = 193 mm), Innenstütze C25/30 28/28, Außenstützen HEB 200 (A = 78,1 cm²,
 #       I = 5696 cm⁴, E = 210000), Stützen gelenkig angeschlossen, Riegel durchlaufend, seitlich gehalten; C25/30

@@ -4710,6 +4710,32 @@ for _art, _text in (('a', 'Rechteck'), ('b', 'Plattenbalken')):
         PRUEFUNGEN.append((f't95{_art}_{_n}_polygon', f'Polygon wie {_text}, {_n}: abweichende Werte', 0.0, 0.0,
                            lambda z, a=_art, n=_n: _t94_abweichungen(z, f't95{a}_{n}_normal')))
 
+# t31d2/d3, t31i: h0 = 2A/u selbst bestimmt (V3.21.0): TQ und Polygon wie die Eingabe von Hand
+for _m, _text in (('t31d2_kriechen_h0_tq', 'TQ'), ('t31d3_kriechen_h0_polygon', 'Polygon')):
+    PRUEFUNGEN.append((_m, f'h0 aus {_text} wie h0 = 200 mm (t31d): abweichende Werte', 0.0, 0.0,
+                       lambda z: _t94_abweichungen(z, 't31d_kriechen_zweifeldtraeger_systemwechsel')))
+
+
+def _h0_stuetze(A, u, fck=25.0, RH=50.0, E=31476.0, N=100000.0, L=3.0, t0=10.0, ts=3.0, t=18260.0):
+    """Verkürzung in mm nach EC 2, Anhang B, für f_cm <= 35 N/mm² und Zement N, A in cm², u in cm"""
+    h0 = 2 * A / u * 10; fcm = fck + 8
+    bH = min(1.5 * (1 + (0.012 * RH) ** 18) * h0 + 250, 1500)
+    phi = (1 + (1 - RH / 100) / (0.1 * h0 ** (1 / 3))) * 16.8 / math.sqrt(fcm) / (0.1 + t0 ** 0.2) * ((t - t0) / (bH + t - t0)) ** 0.3
+    kh = [0.85 + (h0 - 200) / 100 * -0.10, 1.0 + (h0 - 100) / 100 * -0.15][h0 <= 200]
+    ecd0 = 0.85 * (220 + 110 * 4) * math.exp(-0.12 * fcm / 10) * 1e-6 * 1.55 * (1 - (RH / 100) ** 3)
+
+    def ecs(x):
+        return kh * ecd0 * (x - ts) / (x - ts + 0.04 * math.sqrt(h0 ** 3)) + (1 - math.exp(-0.2 * math.sqrt(x))) * 2.5 * (fck - 10) * 1e-6
+    return (N / (E * 1000 * A / 1e4) * (1 + phi / 1.05) + ecs(t) - ecs(t0)) * L * 1000
+
+
+for _m, _A, _u in (('t31i_kriechen_h0_tq_schraeg', 1900, 80 + 2 * math.hypot(50, 10)), ('t31i1_kriechen_h0_polygon_schraeg', 1800, 60 + 2 * math.hypot(60, 10))):
+    for _k, _text in (('2', 'h0 eingegeben'), ('4', 'h0 = 0')):
+        PRUEFUNGEN.append((_m, f'Verkürzung der Stütze nach EC 2, {_text} [mm]', _h0_stuetze(_A, _u), 0.02,
+                           lambda z, k=_k: tabellenwert(z, 1, 'Knotenverformungen', k, 2)))
+PRUEFUNGEN.append(('t31i2_kriechen_h0_meldung', 'Meldung „… wirksame Dicke h0 …“', 1.0, 0.0,
+                   lambda z: float(zaehle(z, 'lässt sie sich nicht berechnen') > 0)))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

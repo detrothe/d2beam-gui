@@ -3860,9 +3860,16 @@ Für Stäbe gilt dasselbe mit den Schnittgrößen: Dehnung $N/(EA)$, Krümmung $
 ## Kriechzahl und Schwindmaß nach EC 2
 
 Die Betonparameter stehen am Querschnitt: Festigkeitsklasse ($f_{ck}$, $f_{cm} = f_{ck} + 8$ N/mm²), Zementklasse
-(S, N, R), relative Luftfeuchte $RH$ in %, wirksame Dicke $h_0 = 2\cdot A_c/u$ in mm (beim Rechteck aus Breite und Höhe),
+(S, N, R), relative Luftfeuchte $RH$ in %, wirksame Dicke $h_0 = 2\cdot A_c/u$ in mm,
 Betonalter beim Einbau und Ende der Nachbehandlung $t_s$. Alle Zeiten sind Betonalter in Tagen. Der Einfluss der
 Temperatur (EC 2, B.10) ist nicht berücksichtigt.
+
+**Wirksame Dicke.** $A_c$ ist die Fläche des Betonquerschnitts, $u$ der Teil des Umfangs, an dem der Beton austrocknet. Mit
+der Eingabe $h_0 = 0$ bestimmt d2beam $h_0$ beim Rechteck, beim TQ und beim Polygon selbst und setzt dabei den ganzen äußeren
+Umfang an. Beispiel Plattenbalken, Platte $230/20$ cm, Steg $30/40$ cm: $A_c = 5800$ cm²,
+$u = 230 + 30 + 2\cdot 20 + (230 - 30) + 2\cdot 40 = 580$ cm, also $h_0 = 2\cdot 5800/580 = 20$ cm $= 200$ mm. Gib $h_0$ selbst
+ein, wenn ein Teil der Oberfläche nicht austrocknet (z. B. unter einer Abdichtung), beim Hohlkasten, dessen Innenflächen im
+Polygon nicht vollständig vorkommen, und bei Querschnitten, die du nur über ihre Querschnittswerte eingibst.
 
 **Kriechzahl** (EC 2, Anhang B):
 

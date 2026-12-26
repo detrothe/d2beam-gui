@@ -243,7 +243,7 @@ import {
 } from "./spann_ohne_verbund"
 import { spannglied_laenge, spannglied_lage, spannglied_ohne_verbund, spannglieder } from "./spannglied"
 import { set_wahre_tangente } from "./schicht_rechnen"
-import { beton_aktiv, h0_rechteck } from "./kriechen_ec2"
+import { beton_aktiv, h0_querschnitt } from "./kriechen_ec2"
 import { CTruss } from "./truss"
 import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
@@ -1321,10 +1321,10 @@ async function calculate() {
                 ;(el[ielem] as CTimoshenko_beam).set_ideell(w, idl.mit_spannglied)
             }
             if ((el[ielem] instanceof CTimoshenko_beam || el[ielem] instanceof CTruss) && bau_modus === 2 && beton_aktiv(querschnittset[index].beton)) {
-                // Kriechen und Schwinden (Stufe 6b); h0 = 0: 2 A / u aus Breite und Höhe
+                // Kriechen und Schwinden (Stufe 6b); h0 = 0: 2 A / u aus dem Querschnitt
                 const b = querschnittset[index].beton!
                 el[ielem].kr_beton = b
-                el[ielem].kr_h0 = b.h0 > 0.0 ? b.h0 : h0_rechteck(querschnittset[index].width, querschnittset[index].height)
+                el[ielem].kr_h0 = b.h0 > 0.0 ? b.h0 : h0_querschnitt(querschnittset[index])
             }
             el[ielem].initialisiereElementdaten(ielem)
         }

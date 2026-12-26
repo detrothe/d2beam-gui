@@ -12,7 +12,7 @@ import { check_if_name_exists } from '../pages/querschnitte';
 import { myFormat, myFormat_en } from '../pages/utility';
 import { alertdialog, AlertDialog } from '../pages/confirm_dialog';
 import { CQuer_polygon } from '../pages/quer1';
-import { TBeton, Zementklasse, festigkeitsklassen, h0_rechteck } from '../pages/kriechen_ec2';
+import { TBeton, Zementklasse, festigkeitsklassen, h0_querschnitt } from '../pages/kriechen_ec2';
 import { bau_modus } from '../pages/kombination_nl';
 import { TPolygonZeile, brutto_werte } from '../pages/schichtquerschnitt';
 import './dr-dialog-polygon';
@@ -440,8 +440,27 @@ export class drRechteckQuerSchnitt extends LitElement {
       el<HTMLInputElement>('id_kr_et').checked = w.e_t;
       (el<HTMLDetailsElement>('id_kr_details')).open = !!b && (b.kriechen || b.schwinden);
       (el<HTMLDetailsElement>('id_kr_details')).hidden = bau_modus !== 2;   // nur bei Bauzuständen mit Kriechen und Schwinden (Tab Haupt)
-      const h0 = h0_rechteck(Number(el<HTMLInputElement>('width').value), Number(el<HTMLInputElement>('height').value));
-      el<HTMLElement>('id_kr_h0_auto').textContent = h0 > 0 ? '(' + msg('aus b, h') + ': ' + h0.toFixed(1) + ' mm)' : '';
+      this._h0_anzeigen(Number(el<HTMLInputElement>('id_defquerschnitt').value));
+   }
+   // wirksame Dicke, mit der d2beam bei h0 = 0 rechnet, neben das Eingabefeld schreiben; art = Querschnittsart 1 bis 5
+   private _h0_anzeigen(art: number) {
+      const r = this.shadowRoot;
+      const anzeige = r?.getElementById('id_kr_h0_auto');
+      if (!r || !anzeige) return;
+      const zahl = (id: string) => Number((r.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.'));
+      const h0 = h0_querschnitt({
+         definedQuerschnitt: art, width: zahl('width'), height: zahl('height'),
+         flanschbreite: zahl('id_TQ_flanschbreite'), flanschhoehe: zahl('id_TQ_flanschhoehe'),
+         stegbreite_oben: zahl('id_TQ_stegbreite_oben'), stegbreite_unten: zahl('id_TQ_stegbreite_unten'),
+         steghoehe: zahl('id_TQ_steghoehe'), polygon: this.polygon
+      });
+      if (!(h0 > 0)) {
+         anzeige.textContent = '(' + msg('bitte eingeben') + ')';
+      } else if (art === 4 || art === 5) {
+         anzeige.textContent = '(' + msg('aus A und Umfang') + ': ' + h0.toFixed(1) + ' mm)';
+      } else {
+         anzeige.textContent = '(' + msg('aus b, h') + ': ' + h0.toFixed(1) + ' mm)';
+      }
    }
    get_beton(): TBeton | null {
       const r = this.shadowRoot!;
@@ -646,7 +665,7 @@ export class drRechteckQuerSchnitt extends LitElement {
                   </tr>
                </table>
                <p style="font-size: 0.8rem; max-width: 36rem;">
-                  ${msg('Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: aus Breite und Höhe des Rechtecks. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).')}
+                  ${msg('Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: d2beam berechnet 2A/u beim Rechteck, TQ und Polygon selbst, der ganze äußere Umfang trocknet dabei aus. Bei Querschnittswerten, beim Hohlkasten und wenn ein Teil der Oberfläche nicht austrocknet, gib h0 selbst ein. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).')}
                </p>
             </details>
 
@@ -1086,6 +1105,7 @@ export class drRechteckQuerSchnitt extends LitElement {
          this.EA = 'EA = ' + myFormat(E * A, 0, 1) + ' kN'
          if (E * Iy < 1) this.EI = 'EI = ' + myFormat(E * Iy, 0, 3, 1) + ' kNm²';
          else this.EI = 'EI = ' + myFormat(E * Iy, 0, 1) + ' kNm²';
+         this._h0_anzeigen(Number((shadow.getElementById('id_defquerschnitt') as HTMLInputElement).value));
       }
    }
 
@@ -1116,6 +1136,7 @@ export class drRechteckQuerSchnitt extends LitElement {
       // Grafik im Hauptdialog nur für Rechteck
       (root.getElementById('id_rechteck_grafik_bereich') as HTMLDivElement).hidden = !rechteck;
       if (rechteck) this._redraw_rechteck();
+      this._h0_anzeigen(mode);
    }
 
    /** Zustand der Eingabefelder passend zur gewählten Radio-Gruppe setzen (öffnet keinen Dialog) */
@@ -1143,7 +1164,10 @@ export class drRechteckQuerSchnitt extends LitElement {
    //----------------------------------------------------------------------------------------------
    private polygon: TPolygonZeile[] = [];     // Zeilen des Querschnitts, leer = noch nicht eingegeben
 
-   set_polygon(zeilen: TPolygonZeile[]) { this.polygon = zeilen.map((zeile) => ({ ...zeile })); }
+   set_polygon(zeilen: TPolygonZeile[]) {
+      this.polygon = zeilen.map((zeile) => ({ ...zeile }));
+      this._h0_anzeigen(Number((this.shadowRoot?.getElementById('id_defquerschnitt') as HTMLInputElement | null)?.value ?? 1));
+   }
    get_polygon(): TPolygonZeile[] { return this.polygon.map((zeile) => ({ ...zeile })); }
 
    async _polygon() {

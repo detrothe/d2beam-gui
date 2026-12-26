@@ -8,7 +8,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (26.12.2026):** V3.20.2 (Kurzdoku deutsch ergänzt, Handbuch 3.3.1 Schubfaktor und 5.7) ist auf `federgelenke` gepusht. Fertig sind die Bernoulli-Stäbe mit
+- **Stand beim Sichern (26.12.2026):** V3.21.0 (h0 beim Kriechen auch aus TQ und Polygon) ist auf `federgelenke` gepusht. Fertig sind die Bernoulli-Stäbe mit
   normalem Querschnitt (`bernoullistab_entwurf.md`, Stufen 1a bis 1c und 2, V3.18.3–V3.19.1) und die Querschnittsart Polygon.
 - **Zuletzt fertig (26.12.2026):** V3.18.0: Vertikalkomponente beim Ersatzkraftverfahren (Variante A, Nutzer 26.12.2026):
   F_i = S_dv · m_i, alle Massen mit derselben Beschleunigung, S_dv bei T_v (Eigenform oder von Hand) oder als Größtwert, eigener
@@ -53,7 +53,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.20.0, 26.12.2026): 3055/3055 Prüfungen bestanden, 595 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V3.21.0, 26.12.2026): 3062/3062 Prüfungen bestanden, 600 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
@@ -76,10 +76,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Bernoulli-Stäbe 1–4 (bisher Schichtenstab 1–4) auch mit normalem Querschnitt:** fertig (V3.18.3–V3.19.1,
   Tests t94), siehe `bernoullistab_entwurf.md` und Handbuch 20.20.
 - **Querschnittsart Polygon: fertig (V3.20.0, Tests t95).** Zeilen (b, z̄) im normalen Querschnittsdialog, daraus A, I_y, z_so, h
-  und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Offen (gilt auch für TQ und freie Werte): Beim Kriechen
-  wird h0 = 2A/u nur beim Rechteck selbst bestimmt, sonst muss es eingegeben werden.
+  und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
+  bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.20.2 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.21.0 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher

@@ -16,7 +16,7 @@ export class TBeton {
     fck = 30.0;                    // N/mm²
     zement: Zementklasse = 'N';
     RH = 50.0;                     // relative Luftfeuchte in %
-    h0 = 0.0;                      // wirksame Dicke 2 A / u in mm, 0 = aus Breite und Höhe des Querschnitts
+    h0 = 0.0;                      // wirksame Dicke 2 A / u in mm, 0 = aus dem Querschnitt (h0_querschnitt)
     alter_einbau = 28.0;           // Betonalter beim Einbau (Belastungsbeginn) in Tagen
     ts = 3.0;                      // Betonalter am Ende der Nachbehandlung (Beginn des Trocknungsschwindens)
     schwinden_vor_einbau = false;  // Schwinden, das vor dem Einbau aufgetreten ist, beim Einbau ansetzen
@@ -54,11 +54,56 @@ export function beton_aus_datei(d: any): TBeton | null {
 }
 
 //------------------------------------------------------------------------------------------------
-export function h0_rechteck(b_cm: number, h_cm: number): number {
+function h0_rechteck(b_cm: number, h_cm: number): number {
     //--------------------------------------------------------------------------------------------
     // wirksame Dicke 2 A / u in mm für den Rechteckquerschnitt (allseits trocknend)
     if (b_cm <= 0.0 || h_cm <= 0.0) return 0.0;
     return 2.0 * b_cm * h_cm / (2.0 * (b_cm + h_cm)) * 10.0;
+}
+
+//------------------------------------------------------------------------------------------------
+export function h0_zeilen(zeilen: { b: number; z: number }[]): number {
+    //--------------------------------------------------------------------------------------------
+    // wirksame Dicke 2 A / u in mm für einen symmetrischen Querschnitt aus Zeilen (Breite b, Höhe z ab Oberkante, in cm),
+    // dazwischen Breite linear. Der ganze äußere Umfang trocknet aus: Ober- und Unterkante, je Abschnitt zwei
+    // Seitenflächen; bei einem Sprung der Breite (gleiches z) ist die Seitenfläche die halbe Differenz der Breiten.
+    if (zeilen.length < 2) return 0.0;
+    let A = 0.0;
+    let u = zeilen[0].b + zeilen[zeilen.length - 1].b;
+    for (let i = 1; i < zeilen.length; i++) {
+        const dz = zeilen[i].z - zeilen[i - 1].z;
+        const db_halb = (zeilen[i].b - zeilen[i - 1].b) / 2.0;
+        A += dz * (zeilen[i].b + zeilen[i - 1].b) / 2.0;
+        u += 2.0 * Math.hypot(dz, db_halb);
+    }
+    if (!(A > 0.0) || !(u > 0.0)) return 0.0;
+    return 2.0 * A / u * 10.0;
+}
+
+//------------------------------------------------------------------------------------------------
+export interface TH0Querschnitt {
+    //--------------------------------------------------------------------------------------------
+    definedQuerschnitt: number;         // 1 Rechteck, 2 Querschnittswerte, 3 Profil, 4 TQ, 5 Polygon
+    width: number; height: number;      // alle Maße in cm
+    flanschbreite: number; flanschhoehe: number; stegbreite_oben: number; stegbreite_unten: number; steghoehe: number;
+    polygon: { b: number; z: number }[];
+}
+
+//------------------------------------------------------------------------------------------------
+export function h0_querschnitt(q: TH0Querschnitt): number {
+    //--------------------------------------------------------------------------------------------
+    // wirksame Dicke 2 A / u in mm aus der Geometrie des Querschnitts, 0 = nicht bekannt
+    if (q.definedQuerschnitt === 4) {
+        const masse = [q.flanschbreite, q.flanschhoehe, q.stegbreite_oben, q.stegbreite_unten, q.steghoehe];
+        for (const mass of masse) {
+            if (!(mass > 0.0)) return 0.0;
+        }
+        const h = q.flanschhoehe + q.steghoehe;
+        return h0_zeilen([{ b: q.flanschbreite, z: 0.0 }, { b: q.flanschbreite, z: q.flanschhoehe },
+        { b: q.stegbreite_oben, z: q.flanschhoehe }, { b: q.stegbreite_unten, z: h }]);
+    }
+    if (q.definedQuerschnitt === 5) return h0_zeilen(q.polygon);
+    return h0_rechteck(q.width, q.height);
 }
 
 //------------------------------------------------------------------------------------------------
