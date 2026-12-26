@@ -6520,17 +6520,9 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Spannungen in N/mm²</source>
   <target>Tensiones en N/mm²</target>
 </trans-unit>
-<trans-unit id="s2546b3e56c5a58ea">
-  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck und TQ: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
-  <target>Con el ratón: distribución de la tensión tangencial τ en el canto de la sección en la posición del cursor (verde, escala propia). Rectángulo y sección en T: τ = V S/(I b); barra por capas: τ b = −dF/dx del equilibrio de una rebanada de la barra, constante en la zona fisurada.</target>
-</trans-unit>
 <trans-unit id="s26a258ae7dd277cf">
   <source>Schubspannungen τ</source>
   <target>Tensiones tangenciales τ</target>
-</trans-unit>
-<trans-unit id="s6471a5ce7db1cc2a">
-  <source>τ-Verlauf nur für Rechteck, TQ und Schichtenstab</source>
-  <target>Distribución de τ solo para rectángulo, sección en T y barra por capas</target>
 </trans-unit>
 <trans-unit id="s655865982ea9fbcb">
   <source>Verlauf der nichtlinearen Rechnung</source>
@@ -6808,10 +6800,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Spannglied anlegen (Strang)</source>
         <target>Crear tendón (línea de barras)</target>
 </trans-unit>
-<trans-unit id="s4a5019c30e7d56d6">
-  <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Biegestab zentrisch)</source>
-        <target>Con un tendón en la barra, σ_v es la tensión σ_p0 en el tendón (sin tendón, centrado en vigas)</target>
-</trans-unit>
 <trans-unit id="s242244c7d728763b">
   <source>ideelle Querschnittswerte</source>
         <target>sección homogeneizada</target>
@@ -6827,18 +6815,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sfaa06e4e821e159f">
   <source>Hinweis: das Spannglied <x id="0" equiv-text="${g.name}"/> läuft durch Stab <x id="1" equiv-text="${obj.ID}"/>, einen Fachwerkstab; dort wirkt es nicht</source>
         <target>Aviso: el tendón <x id="0" equiv-text="${g.name}"/> pasa por la barra <x id="1" equiv-text="${obj.ID}"/>, una barra de celosía; allí no actúa</target>
-</trans-unit>
-<trans-unit id="saef9c645ddea8a1c">
-  <source>Biegestab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
-        <target>Viga con armadura o tendón: la fluencia vendrá en una etapa posterior</target>
-</trans-unit>
-<trans-unit id="s51ef2f4a59fb0b05">
-  <source>Vorspannung über ein Spannglied beim Biegestab nur nach Theorie I. Ordnung; für Th. II. O. den Schichtenstab nehmen</source>
-        <target>Pretensado mediante tendón en vigas solo con teoría de primer orden; para segundo orden usa la barra por capas</target>
-</trans-unit>
-<trans-unit id="se6a5a3a36148351c">
-  <source>Vorspannung über ein Spannglied beim Biegestab: Bauphasen kommen in einer späteren Ausbaustufe</source>
-        <target>Pretensado mediante tendón en vigas: las fases constructivas vendrán en una etapa posterior</target>
 </trans-unit>
 <trans-unit id="sc5d712799f9cc3e4">
   <source>Spannglieder: σ_p und P = σ_p · A_p</source>
@@ -6875,10 +6851,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s7fba537307b4390d">
   <source>Querschnittshöhe</source>
   <target>Canto de la sección</target>
-</trans-unit>
-<trans-unit id="s87ed88308f9b5c00">
-  <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
-  <target>Dibujar las barras a flexión y las barras multicapa a escala con el canto de su sección, con los tendones en su posición real</target>
 </trans-unit>
 <trans-unit id="s35749b4ff47ec249">
   <source>nur Bettung (k₀, k₁)</source>
@@ -7060,10 +7032,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.</source>
   <target>Nota: con un tendón sin adherencia también el peso propio da un ΔP, aunque normalmente ya actúa al tesar (pequeña aproximación del cálculo lineal). El rozamiento se desprecia.</target>
 </trans-unit>
-<trans-unit id="sf2354673b6b36f45">
-  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Schichtenstäben, nicht in Biegestäben</source>
-  <target>Tendón sin adherencia: con propiedades no lineales del material solo en barras por capas, no en vigas</target>
-</trans-unit>
 <trans-unit id="s0971938d44a0977e">
   <source>Hinweis: Spannglied <x id="0" equiv-text="${name}"/> ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.</source>
   <target>Nota: el tendón <x id="0" equiv-text="${name}"/> sin adherencia pasa por barras por capas sin armadura pasiva. Allí las fisuras no se reparten y, tras la fisuración, el resultado depende de la división en elementos. Añade armadura pasiva.</target>
@@ -7087,10 +7055,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s3e66b2ada04ed8d0">
   <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
   <target>Nota: todas las cargas de esta combinación ya actúan al tesar y no dan ningún incremento Δσ_p en el tendón sin adherencia. Las cargas que se añaden después del anclaje van en una combinación propia con esta como estado inicial.</target>
-</trans-unit>
-<trans-unit id="sff31229d84bd344b">
-  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
-  <target>Tendón sin adherencia: con teoría de segundo orden solo en barras por capas, no en vigas</target>
 </trans-unit>
 <trans-unit id="s599d505127109baf">
   <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
@@ -8064,10 +8028,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Der Querschnitt <x id="0" equiv-text="${this.q_gewuenscht}"/> passt nicht zu dieser Art des Stabes, gewählt ist jetzt <x id="1" equiv-text="${name}"/>.</source>
   <target>La sección <x id="0" equiv-text="${this.q_gewuenscht}"/> no es adecuada para este tipo de barra, ahora está seleccionada <x id="1" equiv-text="${name}"/>.</target>
 </trans-unit>
-<trans-unit id="s618ae00b0ccffb34">
-  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben.</source>
-  <target>Las secciones por capas solo funcionan con barras de Bernoulli.</target>
-</trans-unit>
 <trans-unit id="sb76fd69ce471ddb1">
   <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
   <target>Capas de armadura para barras de Bernoulli con sección por capas y barras de Timoshenko (allí sección homogeneizada), se colocan después sobre las barras como cargas repartidas</target>
@@ -8119,6 +8079,78 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s74fa274ad2d21c99">
   <source>Bernoulli 4 (w Grad 6)</source>
   <target>Bernoulli 4 (w grado 6)</target>
+</trans-unit>
+<trans-unit id="s28202906ba4f2d20">
+  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ und Polygon: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
+  <target>Con el ratón: distribución de la tensión tangencial τ en el canto de la sección en la posición del cursor (verde, escala propia). Rectángulo, sección en T y polígono: τ = V S/(I b); barra por capas: τ b = −dF/dx del equilibrio de una rebanada de la barra, constante en la zona fisurada.</target>
+</trans-unit>
+<trans-unit id="sc5f115894c4c0311">
+  <source>Zeilen übernehmen aus:</source>
+  <target>Tomar las filas de:</target>
+</trans-unit>
+<trans-unit id="s44155f002949fe2d">
+  <source>übernehmen</source>
+  <target>Aplicar</target>
+</trans-unit>
+<trans-unit id="s81ff16122a7f44ea">
+  <source>nicht berechenbar, weil die Breite im Inneren null ist</source>
+  <target>no se puede calcular porque el ancho es cero en el interior de la sección</target>
+</trans-unit>
+<trans-unit id="sb73c4f31efa206b8">
+  <source>Schubfaktor aus dem Polygon:</source>
+  <target>Coeficiente de forma según el polígono:</target>
+</trans-unit>
+<trans-unit id="s43f071bf684626ae">
+  <source>Im Querschnitt gilt mit ok der Schubfaktor</source>
+  <target>Con ok, la sección usa el coeficiente de forma</target>
+</trans-unit>
+<trans-unit id="s4a8708a06c9e4acf">
+  <source>0 heißt schubstarr.</source>
+  <target>0 significa rígida a cortante.</target>
+</trans-unit>
+<trans-unit id="s2b519ba90705af92">
+  <source>Symmetrischer Querschnitt, Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. d2beam bestimmt daraus nur die Querschnittswerte, das Material bleibt linear-elastisch.</source>
+  <target>Sección simétrica, filas de arriba abajo, z̄ desde el borde superior. Entre dos filas el ancho varía linealmente, un salto son dos filas con el mismo z̄. d2beam solo determina a partir de ello los valores de la sección, el material sigue siendo elástico lineal.</target>
+</trans-unit>
+<trans-unit id="s386a8eb95486a3b9">
+  <source>Das Polygon ist noch nicht eingegeben. Klicke noch einmal auf „Polygon“.</source>
+  <target>El polígono aún no se ha introducido. Haz clic otra vez en «Polígono».</target>
+</trans-unit>
+<trans-unit id="s7c6333c4ede269b5">
+  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben. Du brauchst sie für gerissenen Beton, nichtlineares Material und Vouten.</source>
+  <target>Las secciones por capas solo funcionan con barras de Bernoulli. Las necesitas para hormigón fisurado, material no lineal y cartelas.</target>
+</trans-unit>
+<trans-unit id="sfeb94e1428c7d994">
+  <source>τ-Verlauf nur für Rechteck, TQ, Polygon und Schichtenstab</source>
+  <target>Distribución de τ solo para rectángulo, sección en T, polígono y barra por capas</target>
+</trans-unit>
+<trans-unit id="sac960da0d71e37a2">
+  <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Timoshenko-Stab zentrisch)</source>
+  <target>Con un tendón en la barra, σ_v es la tensión σ_p0 en el tendón (sin tendón, centrado en barras de Timoshenko)</target>
+</trans-unit>
+<trans-unit id="s1fd14ab46d2402bc">
+  <source>Timoshenko- und Bernoulli-Stäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
+  <target>Dibujar las barras de Timoshenko y de Bernoulli a escala con el canto de su sección, con los tendones en su posición real</target>
+</trans-unit>
+<trans-unit id="s24d176174a42e5f4">
+  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
+  <target>Tendón sin adherencia: con propiedades no lineales del material solo en barras de Bernoulli con sección por capas, no en barras de Timoshenko</target>
+</trans-unit>
+<trans-unit id="scc5f8dfab04c6756">
+  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
+  <target>Tendón sin adherencia: con teoría de segundo orden solo en barras de Bernoulli con sección por capas, no en barras de Timoshenko</target>
+</trans-unit>
+<trans-unit id="s35ed702c45760228">
+  <source>Timoshenko-Stab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
+  <target>Barra de Timoshenko con armadura o tendón: la fluencia vendrá en una etapa posterior</target>
+</trans-unit>
+<trans-unit id="s7d1b1145ef964e8a">
+  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab nur nach Theorie I. Ordnung; für Th. II. O. den Bernoulli-Stab mit Schichtenquerschnitt nehmen</source>
+  <target>Pretensado mediante tendón en barras de Timoshenko solo con teoría de primer orden; para segundo orden usa la barra de Bernoulli con sección por capas</target>
+</trans-unit>
+<trans-unit id="se3e1b353e3f14950">
+  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
+  <target>Pretensado mediante tendón en barras de Timoshenko: las fases constructivas vendrán en una etapa posterior</target>
 </trans-unit>
 </body>
 </file>

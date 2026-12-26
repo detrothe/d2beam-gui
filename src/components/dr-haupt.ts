@@ -117,7 +117,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.19.1, 26-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.20.0, 26-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -586,7 +586,7 @@ export class drHaupt extends LitElement {
           <sl-button id="open-dialog_rechteck" @click="${click_neuer_querschnitt_rechteck}">${msg('neuer Querschnitt')}</sl-button>
           <sl-button id="open-dialog_schicht" @click="${click_neuer_schichtquerschnitt}">${msg('neuer Schichtenquerschnitt')}</sl-button>
         </p>
-        <p class="hinweis_schicht">${msg('Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben.')}</p>
+        <p class="hinweis_schicht">${msg('Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben. Du brauchst sie für gerissenen Beton, nichtlineares Material und Vouten.')}</p>
         <p title=${msg('Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.')}>
           &nbsp;&nbsp;${msg('Norm für Beton und Betonstahl')}:
           <select id="id_norm_schicht" @change=${(e: Event) => set_norm_id((e.target as HTMLSelectElement).value)}>

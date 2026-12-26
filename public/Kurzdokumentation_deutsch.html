@@ -282,6 +282,20 @@
 				am Ende von Kapitel 20.
 			</p>
 
+			<h3 id="polygon">Querschnittsart Polygon</h3>
+			<p>
+				Im Dialog für normale Querschnitte gibt es neben Rechteck, Querschnittswerte, Profil und TQ auch das <b>Polygon</b>: Du gibst
+				einen symmetrischen Querschnitt zeilenweise mit der Breite b und dem Abstand z̄ von der Oberkante ein, zum Beispiel für ein
+				Trapez, einen I-Querschnitt oder einen Hohlkasten (beide Stegbreiten zusammengezählt). d2beam berechnet daraus Höhe, A,
+				I<sub>y</sub> und z<sub>so</sub>. Danach verhält er sich wie jeder andere normale Querschnitt und funktioniert mit allen Stabarten.
+				Die Zeilen kannst du auch aus einem vorhandenen Schichtenquerschnitt übernehmen (einmalige Kopie).
+			</p>
+			<p>
+				Auf Knopfdruck übernimmt d2beam den <b>Schubfaktor</b> aus dem Polygon: 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, beim Rechteck ergibt
+				das 5/6. Ohne den Knopf bleibt der bisherige Wert stehen, voreingestellt ist 0 (schubstarr). Die Schubspannung τ = V S/(I b), auch in der Grafik, ist
+				der Mittelwert über die Breite b. In breiten Flanschen oder an schrägen Rändern weicht der wirkliche Verlauf davon ab.
+			</p>
+
 			<h2 id="gui">
 				<a href="#">Grafische Eingabe</a>
 			</h2>

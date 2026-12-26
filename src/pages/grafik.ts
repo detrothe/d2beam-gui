@@ -1343,6 +1343,13 @@ function qs_geometrie(qname: string): TQsGeometrie | null {
         const hf = q.flanschhoehe / 100
         lagen = [{ z0: 0, z1: hf, b0: q.flanschbreite / 100, b1: q.flanschbreite / 100 },
         { z0: hf, z1: hf + q.steghoehe / 100, b0: q.stegbreite_oben / 100, b1: q.stegbreite_unten / 100 }]
+    } else if (q.definedQuerschnitt === 5) {
+        lagen = []
+        for (let i = 1; i < q.polygon.length; i++) {
+            const oben = q.polygon[i - 1], unten = q.polygon[i]
+            if (unten.z > oben.z) lagen.push({ z0: oben.z / 100, z1: unten.z / 100, b0: oben.b / 100, b1: unten.b / 100 })
+        }
+        if (lagen.length === 0) return null
     } else return null
     // Schwerpunkt und I je Lage (Trapez) numerisch, 200 Streifen je Lage
     let A = 0, Sz = 0, Jz = 0
@@ -1749,7 +1756,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
                     schub = schub_timoshenko(geo, V).map((p) => ({ ...p, z: top + p.z }))
                 }
             }
-        } else if (show_schub) schub_hinweis = msg('τ-Verlauf nur für Rechteck, TQ und Schichtenstab')
+        } else if (show_schub) schub_hinweis = msg('τ-Verlauf nur für Rechteck, TQ, Polygon und Schichtenstab')
     }
 
     const mit_sigma = show_spannungen && spannung_sf > 0.0

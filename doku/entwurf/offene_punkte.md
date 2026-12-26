@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 26. Dezember 2026, V3.18.4 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 26. Dezember 2026, V3.20.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,8 +8,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (26.12.2026):** V3.18.4 ist auf `federgelenke` gepusht. In Arbeit sind die Bernoulli-Stäbe mit
-  normalem Querschnitt (`bernoullistab_entwurf.md`): Stufen 1a und 1b fertig, 1c (Eingabe) und 2 (Dokumente) folgen.
+- **Stand beim Sichern (26.12.2026):** V3.20.0 ist auf `federgelenke` gepusht. Fertig sind die Bernoulli-Stäbe mit
+  normalem Querschnitt (`bernoullistab_entwurf.md`, Stufen 1a bis 1c und 2, V3.18.3–V3.19.1) und die Querschnittsart Polygon.
 - **Zuletzt fertig (26.12.2026):** V3.18.0: Vertikalkomponente beim Ersatzkraftverfahren (Variante A, Nutzer 26.12.2026):
   F_i = S_dv · m_i, alle Massen mit derselben Beschleunigung, S_dv bei T_v (Eigenform oder von Hand) oder als Größtwert, eigener
   Lastfall „E Ersatzkraft z“ (`ersatzkraft_vertikal_rechnen` in `ersatzkraft.ts`), Kombination von Hand, t93, Handbuch Kap. 21.
@@ -53,17 +53,18 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.18.4, 26.12.2026): 3051/3051 Prüfungen bestanden, 587 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V3.20.0, 26.12.2026): 3055/3055 Prüfungen bestanden, 595 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
-  mit „Cannot read properties of null“ ab, einzeln wiederholen.
+  mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
+  und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 155 Seiten, Stand 26.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 157 Seiten, Stand 26.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 26.12.2026, nicht bestätigt):** ganzes `dist/` von V3.18.2 (federgelenke) auf
+- **Hochladen ausstehend (Stand 26.12.2026, nicht bestätigt):** ganzes `dist/` von V3.20.0 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -72,10 +73,13 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Rollbalken im Dialog Zeitverlauf am Handy: fertig (V3.18.1).** Die Auswahlfelder mit langen Texten machten den Dialog breiter
   als das Fenster; bis 600 px sind sie jetzt höchstens 40 % so breit wie das Fenster. Prüfung mit
   `vorlagen/testwerkzeuge/dialog/zeitverlauf_breite.mjs` (nur lokal).
-- **Bernoulli-Stäbe 1–4 (bisher Schichtenstab 1–4) auch mit normalem Querschnitt:** Rechenkern fertig (V3.18.3, V3.18.4,
-  Tests t94), in den Dialogen noch nicht wählbar, siehe `bernoullistab_entwurf.md`.
+- **Bernoulli-Stäbe 1–4 (bisher Schichtenstab 1–4) auch mit normalem Querschnitt:** fertig (V3.18.3–V3.19.1,
+  Tests t94), siehe `bernoullistab_entwurf.md` und Handbuch 20.20.
+- **Querschnittsart Polygon: fertig (V3.20.0, Tests t95).** Zeilen (b, z̄) im normalen Querschnittsdialog, daraus A, I_y, z_so, h
+  und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Offen (gilt auch für TQ und freie Werte): Beim Kriechen
+  wird h0 = 2A/u nur beim Rechteck selbst bestimmt, sonst muss es eingegeben werden.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.18.2 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.20.0 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe

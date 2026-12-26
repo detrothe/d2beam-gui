@@ -219,6 +219,14 @@
 				Elles sont utiles pour comparer : pour la barre d’Euler bi-articulée, α<sub>cr</sub> est trop grand de 21,6 % avec un élément Bernoulli 1, mais seulement de 0,06 % avec Bernoulli 2 (exemple dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#bernoulli-stab-mit-normalem-querschnitt" target="_blank">manuel théorique, chapitre 20</a>, en allemand).
 			</p>
 
+			<h3 id="polygon">Type de section polygone</h3>
+			<p>
+				En plus du rectangle, des caractéristiques de section, du profilé et de la section en T, la boîte de dialogue des sections normales propose le <b>polygone</b> : tu saisis une section symétrique ligne par ligne avec la largeur b et la distance z̄ depuis le bord supérieur, par exemple pour un trapèze, une section en I ou un caisson (additionne les deux largeurs d’âme). d2beam en calcule la hauteur, A, I<sub>y</sub> et z<sub>so</sub>. Ensuite, elle se comporte comme toute autre section normale et fonctionne avec tous les types de barres. Tu peux aussi reprendre les lignes d’une section multicouche existante (copie unique).
+			</p>
+			<p>
+				Avec un bouton, d2beam reprend le <b>coefficient de cisaillement</b> du polygone : 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, ce qui donne 5/6 pour un rectangle. Sans ce bouton, la valeur actuelle reste, la valeur par défaut est 0 (rigide au cisaillement). La contrainte de cisaillement τ = V S/(I b), aussi dans le graphique, est la valeur moyenne sur la largeur b. Dans les semelles larges ou aux bords inclinés, la répartition réelle s’en écarte.
+			</p>
+
 			<h2 id="gui">
 				<a href="#">Saisie graphique</a>
 			</h2>

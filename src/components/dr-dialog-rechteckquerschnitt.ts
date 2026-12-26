@@ -14,6 +14,9 @@ import { alertdialog, AlertDialog } from '../pages/confirm_dialog';
 import { CQuer_polygon } from '../pages/quer1';
 import { TBeton, Zementklasse, festigkeitsklassen, h0_rechteck } from '../pages/kriechen_ec2';
 import { bau_modus } from '../pages/kombination_nl';
+import { TPolygonZeile, brutto_werte } from '../pages/schichtquerschnitt';
+import './dr-dialog-polygon';
+import type { drDialogPolygon } from './dr-dialog-polygon';
 import { draw_querschnitt, export_svg, grafik_rechteck, grafik_TQ } from '../pages/querschnitt_grafik';
 
 // Profilename, E-Modul, A, Iy, Iz, Wichte, h, b, kappa_Vz, kappa_Vy
@@ -303,6 +306,11 @@ export class drRechteckQuerSchnitt extends LitElement {
         color: inherit;
       }
 
+      /* schmaler Bildschirm: Knöpfe der Querschnittsart in zwei Reihen */
+      #id_defquerschnitt::part(button-group__base) {
+        flex-wrap: wrap;
+      }
+
          td.selected {
             /*background-color: rgb(206, 196, 46);*/
             color: rgb(13, 13, 13);
@@ -324,7 +332,7 @@ export class drRechteckQuerSchnitt extends LitElement {
 
          /*Styling der geöffneten Popup-Box*/
          dialog[open] {
-            max-width: 30rem;
+            max-width: min(33rem, 95vw);
             background: #fffbf0;
             border: thin solid #e7c157;
             border-radius: 0.375rem;
@@ -496,6 +504,7 @@ export class drRechteckQuerSchnitt extends LitElement {
                            <sl-radio-button value="2" id="id_werte" @click="${this._werte}">${msg('Querschnittswerte')}</sl-radio-button>
                            <sl-radio-button value="3" id="id_profile" @click="${this._profil}">${msg('Profil')}</sl-radio-button>
                            <sl-radio-button value="4" id="id_TQ" @click="${this._TQ}">${msg('TQ')}</sl-radio-button>
+                           <sl-radio-button value="5" id="id_polygon" @click="${this._polygon}">${msg('Polygon')}</sl-radio-button>
                         </sl-radio-group>
                      </td>
                   </tr>
@@ -742,6 +751,8 @@ export class drRechteckQuerSchnitt extends LitElement {
                <sl-button id="id_btn_TQ_abbruch" value="cancel" @click="${this._dialog_TQ_abbruch}">${msg('Abbrechen')}</sl-button>
             </form>
          </dialog>
+
+         <dr-dialog-polygon id="id_dialog_polygon"></dr-dialog-polygon>
       `;
    }
 
@@ -760,6 +771,11 @@ export class drRechteckQuerSchnitt extends LitElement {
             if (Iy < 1) (shadow?.getElementById('traeg_y') as HTMLInputElement).value = String(Iy);
             else (shadow?.getElementById('traeg_y') as HTMLInputElement).value = myFormat_en(Iy, 1, 2);
             (shadow?.getElementById('zso') as HTMLInputElement).value = myFormat_en(h / 2, 1, 2);
+         }
+
+         if (defined_querschnitt === 5 && this.polygon.length < 2) {
+            alertdialog('ok', msg('Das Polygon ist noch nicht eingegeben. Klicke noch einmal auf „Polygon“.'));
+            return;
          }
 
          let qname = (shadow.getElementById('qname') as HTMLInputElement).value.trim();
@@ -1090,9 +1106,12 @@ export class drRechteckQuerSchnitt extends LitElement {
       inp('width').disabled = !rechteck;
       (root.getElementById('id_row_width') as HTMLSpanElement).style.visibility = rechteck ? 'visible' : 'hidden';
 
-      inp('traeg_y').disabled = rechteck;
-      inp('area').disabled = rechteck;
-      inp('zso').disabled = rechteck;
+      // Polygon: alle Werte kommen aus den Zeilen
+      const polygon = mode === 5;
+      inp('height').disabled = polygon;
+      inp('traeg_y').disabled = rechteck || polygon;
+      inp('area').disabled = rechteck || polygon;
+      inp('zso').disabled = rechteck || polygon;
 
       // Grafik im Hauptdialog nur für Rechteck
       (root.getElementById('id_rechteck_grafik_bereich') as HTMLDivElement).hidden = !rechteck;
@@ -1117,5 +1136,46 @@ export class drRechteckQuerSchnitt extends LitElement {
       this._applyMode(4);
       (this.shadowRoot?.getElementById('dialog_TQ') as HTMLDialogElement).showModal();
       this._redraw_TQ();
+   }
+
+   //----------------------------------------------------------------------------------------------
+   //                       Polygon
+   //----------------------------------------------------------------------------------------------
+   private polygon: TPolygonZeile[] = [];     // Zeilen des Querschnitts, leer = noch nicht eingegeben
+
+   set_polygon(zeilen: TPolygonZeile[]) { this.polygon = zeilen.map((zeile) => ({ ...zeile })); }
+   get_polygon(): TPolygonZeile[] { return this.polygon.map((zeile) => ({ ...zeile })); }
+
+   async _polygon() {
+      const shadow = this.shadowRoot;
+      if (!shadow) return;
+      this._applyMode(5);
+      const feld = (id: string) => shadow.getElementById(id) as HTMLInputElement;
+      const zahl = (id: string) => Number(feld(id).value.replace(/,/g, '.'));
+
+      let zeilen = this.polygon;
+      if (zeilen.length < 2) {
+         // neues Polygon: mit dem Rechteck aus den Feldern Breite und Höhe beginnen
+         let b = zahl('width');
+         let h = zahl('height');
+         if (!(b > 0)) b = 30;
+         if (!(h > 0)) h = 40;
+         zeilen = [{ b, z: 0 }, { b, z: h }];
+      }
+      const dialog = shadow.getElementById('id_dialog_polygon') as drDialogPolygon;
+      const ergebnis = await dialog.oeffnen(zeilen, zahl('schubfaktor'));
+      if (ergebnis !== null) {
+         this.polygon = ergebnis.zeilen;
+         if (ergebnis.schubfaktor !== null) feld('schubfaktor').value = String(ergebnis.schubfaktor);
+      }
+      if (this.polygon.length < 2) return;     // Abbruch ohne Polygon, _dialog_ok weist darauf hin
+
+      const w = brutto_werte(this.polygon);
+      feld('height').value = myFormat_en(w.h, 1, 3);
+      feld('area').value = myFormat_en(w.A, 1, 4);
+      feld('traeg_y').value = myFormat_en(w.I, 1, 2);
+      feld('zso').value = myFormat_en(w.zs, 1, 3);
+      feld('width').value = '';
+      this._update_EA_EI();
    }
 }

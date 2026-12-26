@@ -175,12 +175,12 @@ export function cad_rechnen(nur_pruefen = false) {
             const elStadyn = shadow.getElementById("id_stadyn") as HTMLSelectElement | null
             if (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen)) fehler(msg('Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
             else if (matprop_flag === 1) {
-                if (ohne_verbund.biegestab) fehler(msg('Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Schichtenstäben, nicht in Biegestäben'))
+                if (ohne_verbund.biegestab) fehler(msg('Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben'))
                 for (const name of ohne_verbund.ohne_betonstahl) {
                     write(msg(str`Hinweis: Spannglied ${name} ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.`))
                 }
             }
-            if (THIIO_flag === 1 && ohne_verbund.biegestab) fehler(msg('Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben'))
+            if (THIIO_flag === 1 && ohne_verbund.biegestab) fehler(msg('Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben'))
             if (elStadyn && elStadyn.value !== '0') fehler(msg('Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik'))
         }
         if (hat_schicht) {
@@ -190,11 +190,11 @@ export function cad_rechnen(nur_pruefen = false) {
             if (zeitintegration && matprop_zv > 0) fehler(msg('Schichtenstab: bei der Zeitintegration nur mit linearen Materialeigenschaften, es fehlen Materialgesetze für wechselnde Belastung'))
         }
         if (hat_bernoulli && hat_bauphasen(nkombinationen)) fehler(msg('Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.'))
-        if (ideell_bew && hat_zeiteffekte(nkombinationen)) fehler(msg('Biegestab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe'))
+        if (ideell_bew && hat_zeiteffekte(nkombinationen)) fehler(msg('Timoshenko-Stab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe'))
         if (ideell_vorsp) {
             // Vorspannung über ein Spannglied beim Biegestab: Einspannkräfte und Verformungen im Stab nach Th. I. O.
-            if (THIIO_flag === 1) fehler(msg('Vorspannung über ein Spannglied beim Biegestab nur nach Theorie I. Ordnung; für Th. II. O. den Schichtenstab nehmen'))
-            if (hat_bauphasen(nkombinationen)) fehler(msg('Vorspannung über ein Spannglied beim Biegestab: Bauphasen kommen in einer späteren Ausbaustufe'))
+            if (THIIO_flag === 1) fehler(msg('Vorspannung über ein Spannglied beim Timoshenko-Stab nur nach Theorie I. Ordnung; für Th. II. O. den Bernoulli-Stab mit Schichtenquerschnitt nehmen'))
+            if (hat_bauphasen(nkombinationen)) fehler(msg('Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe'))
         }
         if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
     }

@@ -216,7 +216,15 @@
 		Sirven para comparar: en la barra de Euler biarticulada, α<sub>cr</sub> es un 21,6 % demasiado grande con un elemento Bernoulli 1, pero solo un 0,06 % con Bernoulli 2 (ejemplo en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#bernoulli-stab-mit-normalem-querschnitt" target="_blank">manual teórico, capítulo 20</a>, en alemán).
 	</p>
 
-	<h2 id="gui">
+	<h3 id="polygon">Tipo de sección polígono</h3>
+			<p>
+				Además de rectángulo, valores de la sección, perfil y sección en T, el diálogo de las secciones normales ofrece el <b>polígono</b>: introduces una sección simétrica fila por fila con el ancho b y la distancia z̄ desde el borde superior, por ejemplo para un trapecio, una sección en I o un cajón (suma los anchos de las dos almas). d2beam calcula a partir de ello el canto, A, I<sub>y</sub> y z<sub>so</sub>. Después se comporta como cualquier otra sección normal y funciona con todos los tipos de barra. También puedes tomar las filas de una sección por capas existente (copia única).
+			</p>
+			<p>
+				Con un botón, d2beam toma el <b>coeficiente de forma</b> del polígono: 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, que en el rectángulo da 5/6. Sin el botón se mantiene el valor actual, por defecto es 0 (rígida a cortante). La tensión tangencial τ = V S/(I b), también en el gráfico, es el valor medio en el ancho b. En alas anchas o en bordes inclinados la distribución real se desvía de ella.
+			</p>
+
+			<h2 id="gui">
 		<a href="#">Entrada gráfica</a>
 	</h2>
 	<p>

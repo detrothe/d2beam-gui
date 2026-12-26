@@ -6519,17 +6519,9 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Spannungen in N/mm²</source>
   <target>Contraintes en N/mm²</target>
 </trans-unit>
-<trans-unit id="s2546b3e56c5a58ea">
-  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck und TQ: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
-  <target>Avec la souris : répartition de la contrainte de cisaillement τ sur la hauteur de la section à la position du curseur (vert, échelle propre). Rectangle et section en T : τ = V S/(I b) ; barre multicouche : τ b = −dF/dx par l’équilibre d’un tronçon de barre, constante dans la zone fissurée.</target>
-</trans-unit>
 <trans-unit id="s26a258ae7dd277cf">
   <source>Schubspannungen τ</source>
   <target>Contraintes de cisaillement τ</target>
-</trans-unit>
-<trans-unit id="s6471a5ce7db1cc2a">
-  <source>τ-Verlauf nur für Rechteck, TQ und Schichtenstab</source>
-  <target>Répartition de τ uniquement pour rectangle, section en T et barre multicouche</target>
 </trans-unit>
 <trans-unit id="s655865982ea9fbcb">
   <source>Verlauf der nichtlinearen Rechnung</source>
@@ -6807,10 +6799,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Spannglied anlegen (Strang)</source>
         <target>Créer un câble (file de barres)</target>
 </trans-unit>
-<trans-unit id="s4a5019c30e7d56d6">
-  <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Biegestab zentrisch)</source>
-        <target>Avec un câble dans la barre, σ_v est la contrainte σ_p0 dans le câble (sans câble, centrée pour les barres fléchies)</target>
-</trans-unit>
 <trans-unit id="s242244c7d728763b">
   <source>ideelle Querschnittswerte</source>
         <target>section homogénéisée</target>
@@ -6826,18 +6814,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sfaa06e4e821e159f">
   <source>Hinweis: das Spannglied <x id="0" equiv-text="${g.name}"/> läuft durch Stab <x id="1" equiv-text="${obj.ID}"/>, einen Fachwerkstab; dort wirkt es nicht</source>
         <target>Remarque : le câble <x id="0" equiv-text="${g.name}"/> passe par la barre <x id="1" equiv-text="${obj.ID}"/>, une barre de treillis ; il n’y agit pas</target>
-</trans-unit>
-<trans-unit id="saef9c645ddea8a1c">
-  <source>Biegestab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
-        <target>Barre fléchie avec armature ou câble : le fluage viendra dans une étape ultérieure</target>
-</trans-unit>
-<trans-unit id="s51ef2f4a59fb0b05">
-  <source>Vorspannung über ein Spannglied beim Biegestab nur nach Theorie I. Ordnung; für Th. II. O. den Schichtenstab nehmen</source>
-        <target>Précontrainte par câble dans les barres fléchies seulement au premier ordre ; pour le second ordre utilise la barre multicouche</target>
-</trans-unit>
-<trans-unit id="se6a5a3a36148351c">
-  <source>Vorspannung über ein Spannglied beim Biegestab: Bauphasen kommen in einer späteren Ausbaustufe</source>
-        <target>Précontrainte par câble dans les barres fléchies : les phases de construction viendront dans une étape ultérieure</target>
 </trans-unit>
 <trans-unit id="sc5d712799f9cc3e4">
   <source>Spannglieder: σ_p und P = σ_p · A_p</source>
@@ -6874,10 +6850,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s7fba537307b4390d">
   <source>Querschnittshöhe</source>
   <target>Hauteur de section</target>
-</trans-unit>
-<trans-unit id="s87ed88308f9b5c00">
-  <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
-  <target>Dessiner les barres fléchies et les barres multicouches à l’échelle avec leur hauteur de section, les câbles à leur position réelle</target>
 </trans-unit>
 <trans-unit id="s35749b4ff47ec249">
   <source>nur Bettung (k₀, k₁)</source>
@@ -7059,10 +7031,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.</source>
   <target>Remarque : avec un câble sans adhérence, le poids propre donne aussi un ΔP, bien qu'il agisse en général déjà lors de la mise en tension (petite approximation du calcul linéaire). Le frottement est négligé.</target>
 </trans-unit>
-<trans-unit id="sf2354673b6b36f45">
-  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Schichtenstäben, nicht in Biegestäben</source>
-  <target>Câble sans adhérence : avec des propriétés de matériau non linéaires seulement dans des barres multicouches, pas dans des barres fléchies</target>
-</trans-unit>
 <trans-unit id="s0971938d44a0977e">
   <source>Hinweis: Spannglied <x id="0" equiv-text="${name}"/> ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.</source>
   <target>Remarque : le câble <x id="0" equiv-text="${name}"/> sans adhérence traverse des barres multicouches sans armature passive. Les fissures ne s'y répartissent pas et, après fissuration, le résultat dépend de la division en éléments. Ajoute des armatures passives.</target>
@@ -7086,10 +7054,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s3e66b2ada04ed8d0">
   <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
   <target>Remarque : toutes les charges de cette combinaison agissent déjà lors de la mise en tension et ne donnent aucun accroissement Δσ_p dans le câble sans adhérence. Les charges ajoutées après l'ancrage vont dans une combinaison séparée avec celle-ci comme état initial.</target>
-</trans-unit>
-<trans-unit id="sff31229d84bd344b">
-  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
-  <target>Câble sans adhérence : au second ordre seulement dans des barres multicouches, pas dans des barres fléchies</target>
 </trans-unit>
 <trans-unit id="s599d505127109baf">
   <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
@@ -8063,10 +8027,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Der Querschnitt <x id="0" equiv-text="${this.q_gewuenscht}"/> passt nicht zu dieser Art des Stabes, gewählt ist jetzt <x id="1" equiv-text="${name}"/>.</source>
   <target>La section <x id="0" equiv-text="${this.q_gewuenscht}"/> ne convient pas à ce type de barre, <x id="1" equiv-text="${name}"/> est maintenant sélectionnée.</target>
 </trans-unit>
-<trans-unit id="s618ae00b0ccffb34">
-  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben.</source>
-  <target>Les sections multicouches ne fonctionnent qu’avec les barres de Bernoulli.</target>
-</trans-unit>
 <trans-unit id="sb76fd69ce471ddb1">
   <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
   <target>Lits d’armature pour barres de Bernoulli à section multicouche et barres de Timoshenko (là section homogénéisée), posés ensuite sur les barres comme des charges réparties</target>
@@ -8118,6 +8078,78 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s74fa274ad2d21c99">
   <source>Bernoulli 4 (w Grad 6)</source>
   <target>Bernoulli 4 (w degré 6)</target>
+</trans-unit>
+<trans-unit id="s28202906ba4f2d20">
+  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ und Polygon: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
+  <target>Avec la souris : répartition de la contrainte de cisaillement τ sur la hauteur de la section à la position du curseur (vert, échelle propre). Rectangle, section en T et polygone : τ = V S/(I b) ; barre multicouche : τ b = −dF/dx par l’équilibre d’un tronçon de barre, constante dans la zone fissurée.</target>
+</trans-unit>
+<trans-unit id="sc5f115894c4c0311">
+  <source>Zeilen übernehmen aus:</source>
+  <target>Reprendre les lignes de :</target>
+</trans-unit>
+<trans-unit id="s44155f002949fe2d">
+  <source>übernehmen</source>
+  <target>Reprendre</target>
+</trans-unit>
+<trans-unit id="s81ff16122a7f44ea">
+  <source>nicht berechenbar, weil die Breite im Inneren null ist</source>
+  <target>non calculable, car la largeur est nulle à l’intérieur de la section</target>
+</trans-unit>
+<trans-unit id="sb73c4f31efa206b8">
+  <source>Schubfaktor aus dem Polygon:</source>
+  <target>Coefficient de cisaillement d’après le polygone :</target>
+</trans-unit>
+<trans-unit id="s43f071bf684626ae">
+  <source>Im Querschnitt gilt mit ok der Schubfaktor</source>
+  <target>Avec ok, la section utilise le coefficient de cisaillement</target>
+</trans-unit>
+<trans-unit id="s4a8708a06c9e4acf">
+  <source>0 heißt schubstarr.</source>
+  <target>0 signifie rigide au cisaillement.</target>
+</trans-unit>
+<trans-unit id="s2b519ba90705af92">
+  <source>Symmetrischer Querschnitt, Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. d2beam bestimmt daraus nur die Querschnittswerte, das Material bleibt linear-elastisch.</source>
+  <target>Section symétrique, lignes de haut en bas, z̄ depuis le bord supérieur. Entre deux lignes la largeur varie linéairement, un saut correspond à deux lignes avec le même z̄. d2beam en déduit uniquement les caractéristiques de la section, le matériau reste élastique linéaire.</target>
+</trans-unit>
+<trans-unit id="s386a8eb95486a3b9">
+  <source>Das Polygon ist noch nicht eingegeben. Klicke noch einmal auf „Polygon“.</source>
+  <target>Le polygone n’est pas encore saisi. Clique encore une fois sur « Polygone ».</target>
+</trans-unit>
+<trans-unit id="s7c6333c4ede269b5">
+  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben. Du brauchst sie für gerissenen Beton, nichtlineares Material und Vouten.</source>
+  <target>Les sections multicouches ne fonctionnent qu’avec les barres de Bernoulli. Tu en as besoin pour le béton fissuré, les matériaux non linéaires et les goussets.</target>
+</trans-unit>
+<trans-unit id="sfeb94e1428c7d994">
+  <source>τ-Verlauf nur für Rechteck, TQ, Polygon und Schichtenstab</source>
+  <target>Répartition de τ uniquement pour rectangle, section en T, polygone et barre multicouche</target>
+</trans-unit>
+<trans-unit id="sac960da0d71e37a2">
+  <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Timoshenko-Stab zentrisch)</source>
+  <target>Avec un câble dans la barre, σ_v est la contrainte σ_p0 dans le câble (sans câble, centrée pour les barres de Timoshenko)</target>
+</trans-unit>
+<trans-unit id="s1fd14ab46d2402bc">
+  <source>Timoshenko- und Bernoulli-Stäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
+  <target>Dessiner les barres de Timoshenko et de Bernoulli à l’échelle avec leur hauteur de section, les câbles à leur position réelle</target>
+</trans-unit>
+<trans-unit id="s24d176174a42e5f4">
+  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
+  <target>Câble sans adhérence : avec des propriétés de matériau non linéaires seulement dans des barres de Bernoulli à section multicouche, pas dans des barres de Timoshenko</target>
+</trans-unit>
+<trans-unit id="scc5f8dfab04c6756">
+  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
+  <target>Câble sans adhérence : au second ordre seulement dans des barres de Bernoulli à section multicouche, pas dans des barres de Timoshenko</target>
+</trans-unit>
+<trans-unit id="s35ed702c45760228">
+  <source>Timoshenko-Stab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
+  <target>Barre de Timoshenko avec armature ou câble : le fluage viendra dans une étape ultérieure</target>
+</trans-unit>
+<trans-unit id="s7d1b1145ef964e8a">
+  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab nur nach Theorie I. Ordnung; für Th. II. O. den Bernoulli-Stab mit Schichtenquerschnitt nehmen</source>
+  <target>Précontrainte par câble dans les barres de Timoshenko seulement au premier ordre ; pour le second ordre utilise la barre de Bernoulli à section multicouche</target>
+</trans-unit>
+<trans-unit id="se3e1b353e3f14950">
+  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
+  <target>Précontrainte par câble dans les barres de Timoshenko : les phases de construction viendront dans une étape ultérieure</target>
 </trans-unit>
 </body>
 </file>

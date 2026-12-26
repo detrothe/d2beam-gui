@@ -3275,4 +3275,29 @@ m = schicht_modell("t94j", 5, wichte=0); m.d["version"] = 13; m.d["schichtquersc
 a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st); st["name_querschnitt"] = "t"; m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 50.0)
 m.save("t94j_gleicher_name.d2beam")
 
+# t95: Querschnittsart Polygon (V3.20.0): Zwillinge mit gleichen Querschnittswerten, Rahmen aus t94 mit allen Lastarten
+#   a) Rechteck 30/60 (Art 1) gegen Polygon (Art 5), b) Plattenbalken 100/15, Steg 30/45 (Art 4) gegen Polygon,
+#      je Timoshenko mit Schubfaktor und Bernoulli 2
+def qs95(art, polygon):
+    if art == "a":
+        A, I, zso, h, kappa, teile = 1800, 540000, 30, 60, 0.8333, [0, 0, 0, 0, 0]
+        zeilen = [{"b": 30, "z": 0}, {"b": 30, "z": 60}]
+        defq, breite = 1, 30
+    else:
+        A = 100 * 15 + 30 * 45
+        zso = (1500 * 7.5 + 1350 * 37.5) / A
+        I = 100 * 15 ** 3 / 12 + 1500 * (zso - 7.5) ** 2 + 30 * 45 ** 3 / 12 + 1350 * (37.5 - zso) ** 2
+        h, kappa, teile = 60, 0.4, [100, 15, 30, 30, 45]
+        zeilen = [{"b": 100, "z": 0}, {"b": 100, "z": 15}, {"b": 30, "z": 15}, {"b": 30, "z": 60}]
+        defq, breite = 4, 0
+    if polygon:
+        return ["t", "mat-1", 33000, I, A, h, 0, 5, 25, kappa, 0.2, zso, 1e-05, 0, 0, 0, 0, 0, 1, None, zeilen]
+    return ["t", "mat-1", 33000, I, A, h, breite, defq, 25, kappa, 0.2, zso, 1e-05] + teile + [1]
+
+for _art in ("a", "b"):
+    for _n, _typ in (("timoshenko", 0), ("bernoulli", 5)):
+        for _q in ("normal", "polygon"):
+            m = rahmen94(f"t95{_art}", typ94(_typ)); m.d["qswerte"] = [qs95(_art, _q == "polygon")]
+            m.save(f"t95{_art}_{_n}_{_q}.d2beam")
+
 print("Modelle geschrieben")

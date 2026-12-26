@@ -94,6 +94,33 @@ export function brutto_werte(zeilen: TPolygonZeile[]): { A: number; S: number; z
 }
 
 //------------------------------------------------------------------------------------------------
+export function schubfaktor_polygon(zeilen: TPolygonZeile[]): number {
+    //------------------------------------------------------------------------------------------------
+    // κ_s = A_s / A aus der Formänderungsarbeit der Schubspannungen τ = V S / (I b), gleichmäßig über die Breite:
+    //   1 / κ_s = A / I² · ∫ S² / b dz (Rechteck: 5/6); 0 = nicht berechenbar (Breite null im Inneren)
+    const w = brutto_werte(zeilen);
+    if (!(w.A > 0 && w.I > 0)) return 0;
+    const n = 200;
+    let S = 0, summe = 0;
+    for (let i = 1; i < zeilen.length; i++) {
+        const z1 = zeilen[i - 1].z, b1 = zeilen[i - 1].b, b2 = zeilen[i].b;
+        const dz = (zeilen[i].z - z1) / n;
+        if (!(dz > 0)) continue;
+        for (let k = 0; k < n; k++) {
+            // S in der Mitte des Streifens, dann bis zu seinem Ende (Breite linear)
+            const ba = b1 + (b2 - b1) * k / n, be = b1 + (b2 - b1) * (k + 1) / n, bm = (ba + be) / 2;
+            const za = z1 + k * dz - w.zs;                      // Abstand des Streifenanfangs vom Schwerpunkt
+            const h = dz / 2;
+            const S_mitte = S + h * (ba * (za / 2 + h / 6) + bm * (za / 2 + h / 3));
+            if (bm > 0) summe += S_mitte * S_mitte / bm * dz;
+            else if (Math.abs(S_mitte) > 1e-9 * w.I / w.h) return 0;
+            S += dz * (ba * (za / 2 + dz / 6) + be * (za / 2 + dz / 3));
+        }
+    }
+    return summe > 0 ? w.I * w.I / (w.A * summe) : 0;
+}
+
+//------------------------------------------------------------------------------------------------
 export function ideelle_werte(zeilen: TPolygonZeile[], Ec: number, lagen: TLage[]) {
     //------------------------------------------------------------------------------------------------
     // ideelle Werte bezogen auf Beton, Nettoquerschnitt: je Lage (E_s − E_c) A_s

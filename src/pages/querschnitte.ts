@@ -12,7 +12,7 @@ import { myFormat } from "./utility"
 import { AlertDialog, ConfirmDialog } from "./confirm_dialog"
 import { berechnungErforderlich } from "./globals"
 import type { drHaupt } from "../components/dr-haupt"
-import { default_schichtquerschnitt, schichtquerschnitte, set_default_schichtquerschnitt } from "./schichtquerschnitt"
+import { type TPolygonZeile, default_schichtquerschnitt, schichtquerschnitte, set_default_schichtquerschnitt } from "./schichtquerschnitt"
 import { STABTYP_SCHICHT_1, default_stabtyp, ist_bernoullistab } from "./stabtypen"
 import { hat_schichtquerschnitt } from "./schicht_rechnen"
 import { cad_boxen_default_stabtyp, cad_boxen_querschnitte } from "./cad_boxen"
@@ -79,6 +79,7 @@ class TQuerschnittRechteck extends TQuerschnitt {
     stegbreite_oben = 0
     stegbreite_unten = 0
     steghoehe = 0
+    polygon: TPolygonZeile[] = []        // Querschnittsart 5 „Polygon“: Zeilen (b, z̄) in cm, z̄ ab Oberkante
 }
 
 
@@ -274,6 +275,7 @@ export function click_neuer_querschnitt_rechteck() {
 
     set_dialog_querschnitt_new(true);
     el.set_beton(null);
+    el.set_polygon([]);
     dlg.showModal();
 
 }
@@ -373,6 +375,7 @@ function show_cross_section_dialog(ev: Event) {
     setVal("id_TQ_stegbreite_oben", q.stegbreite_oben);
     setVal("id_TQ_stegbreite_unten", q.stegbreite_unten);
     setVal("id_TQ_steghoehe", q.steghoehe);
+    el.set_polygon(q.polygon);
 
     el.init_name_changed(false, qname);
     el.set_beton(q.beton);
@@ -525,6 +528,7 @@ export function dialog_querschnitt_closed(e: any) {
     const stegbreite_unten = num("id_TQ_stegbreite_unten");
     const steghoehe = num("id_TQ_steghoehe");
     const beton = (shadow.getElementById("id_dialog_rechteck") as drRechteckQuerSchnitt).get_beton();
+    const polygon = (shadow.getElementById("id_dialog_rechteck") as drRechteckQuerSchnitt).get_polygon();
 
     // {
     //     //console.log("dialog_querschnitt_closed",elem.value,alphaT)
@@ -535,9 +539,11 @@ export function dialog_querschnitt_closed(e: any) {
         set_querschnittRechteck(qname, id, emodul, Iy, area, height, width, defquerschnitt, wichte, schubfaktor, querdehnzahl, zso, alphaT,
             flanschbreite, flanschhoehe, stegbreite_oben, stegbreite_unten, steghoehe, faktor_dehn);
         querschnittset[nQuerschnittSets - 1].beton = beton
+        querschnittset[nQuerschnittSets - 1].polygon = polygon
         add_new_cross_section(qname, id);
     } else {
         querschnittset[dialog_querschnitt_index].beton = beton
+        querschnittset[dialog_querschnitt_index].polygon = polygon
         update_querschnittRechteck(dialog_querschnitt_index, qname, id, emodul, Iy, area, height, width, defquerschnitt, wichte, schubfaktor, querdehnzahl, zso, alphaT,
             flanschbreite, flanschhoehe, stegbreite_oben, stegbreite_unten, steghoehe, faktor_dehn);
 
@@ -698,7 +704,8 @@ export function get_querschnittRechteck(index: number) {
 
     return [name, id, emodul, Iy, area, height, width, definedQuerschnitt, wichte, schubfaktor, querdehnzahl, zso, alphaT,
         flanschbreite, flanschhoehe, stegbreite_oben, stegbreite_unten, steghoehe, faktor_dehn,
-        beton_aktiv(querschnittset[index].beton) ? { ...querschnittset[index].beton } : null]
+        beton_aktiv(querschnittset[index].beton) ? { ...querschnittset[index].beton } : null,
+        querschnittset[index].polygon.map((zeile) => ({ ...zeile }))]
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -755,6 +762,7 @@ export function add_rechteck_querschnitt(werte: any[]) {
         faktor_dehn
     );
     querschnittset[nQuerschnittSets - 1].beton = werte.length >= 20 ? beton_aus_datei(werte[19]) : null
+    if (Array.isArray(werte[20])) querschnittset[nQuerschnittSets - 1].polygon = werte[20]
 
     add_new_cross_section(qname, id);
 

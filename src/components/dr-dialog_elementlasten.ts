@@ -254,7 +254,7 @@ export class drDialogElementlasten extends LitElement {
           [N/mm²]
         </p>
         <p id="id_p_spannglied" style="display:none;">
-          ${msg('Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Biegestab zentrisch)')}
+          ${msg('Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Timoshenko-Stab zentrisch)')}
           <select id="id_spannglied" @pointerdown=${() => this.spannglieder_fuellen()} @focus=${() => this.spannglieder_fuellen()}></select>
         </p>
       </div>

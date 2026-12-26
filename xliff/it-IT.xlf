@@ -6519,17 +6519,9 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannungen in N/mm²</source>
   <target>Tensioni in N/mm²</target>
 </trans-unit>
-<trans-unit id="s2546b3e56c5a58ea">
-  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck und TQ: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
-  <target>Con il mouse: andamento della tensione tangenziale τ sull’altezza della sezione nella posizione del cursore (verde, scala propria). Rettangolo e sezione a T: τ = V S/(I b); asta a strati: τ b = −dF/dx dall’equilibrio di un concio d’asta, costante nella zona fessurata.</target>
-</trans-unit>
 <trans-unit id="s26a258ae7dd277cf">
   <source>Schubspannungen τ</source>
   <target>Tensioni tangenziali τ</target>
-</trans-unit>
-<trans-unit id="s6471a5ce7db1cc2a">
-  <source>τ-Verlauf nur für Rechteck, TQ und Schichtenstab</source>
-  <target>Andamento di τ solo per rettangolo, sezione a T e asta a strati</target>
 </trans-unit>
 <trans-unit id="s655865982ea9fbcb">
   <source>Verlauf der nichtlinearen Rechnung</source>
@@ -6807,10 +6799,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannglied anlegen (Strang)</source>
         <target>Crea cavo (allineamento di aste)</target>
 </trans-unit>
-<trans-unit id="s4a5019c30e7d56d6">
-  <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Biegestab zentrisch)</source>
-        <target>Con un cavo nell’asta, σ_v è la tensione σ_p0 nel cavo (senza cavo, centrata per le aste inflesse)</target>
-</trans-unit>
 <trans-unit id="s242244c7d728763b">
   <source>ideelle Querschnittswerte</source>
         <target>sezione omogeneizzata</target>
@@ -6826,18 +6814,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sfaa06e4e821e159f">
   <source>Hinweis: das Spannglied <x id="0" equiv-text="${g.name}"/> läuft durch Stab <x id="1" equiv-text="${obj.ID}"/>, einen Fachwerkstab; dort wirkt es nicht</source>
         <target>Nota: il cavo <x id="0" equiv-text="${g.name}"/> passa per l’asta <x id="1" equiv-text="${obj.ID}"/>, un’asta reticolare; lì non agisce</target>
-</trans-unit>
-<trans-unit id="saef9c645ddea8a1c">
-  <source>Biegestab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
-        <target>Asta inflessa con armatura o cavo: la viscosità verrà in una fase successiva</target>
-</trans-unit>
-<trans-unit id="s51ef2f4a59fb0b05">
-  <source>Vorspannung über ein Spannglied beim Biegestab nur nach Theorie I. Ordnung; für Th. II. O. den Schichtenstab nehmen</source>
-        <target>Precompressione tramite cavo nelle aste inflesse solo con la teoria del primo ordine; per il secondo ordine usa l’asta a strati</target>
-</trans-unit>
-<trans-unit id="se6a5a3a36148351c">
-  <source>Vorspannung über ein Spannglied beim Biegestab: Bauphasen kommen in einer späteren Ausbaustufe</source>
-        <target>Precompressione tramite cavo nelle aste inflesse: le fasi costruttive verranno in una fase successiva</target>
 </trans-unit>
 <trans-unit id="sc5d712799f9cc3e4">
   <source>Spannglieder: σ_p und P = σ_p · A_p</source>
@@ -6874,10 +6850,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s7fba537307b4390d">
   <source>Querschnittshöhe</source>
   <target>Altezza della sezione</target>
-</trans-unit>
-<trans-unit id="s87ed88308f9b5c00">
-  <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
-  <target>Disegnare le aste inflesse e le aste a strati in scala con l’altezza della sezione, con i cavi nella loro posizione reale</target>
 </trans-unit>
 <trans-unit id="s35749b4ff47ec249">
   <source>nur Bettung (k₀, k₁)</source>
@@ -7059,10 +7031,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.</source>
   <target>Nota: con un cavo senza aderenza anche il peso proprio dà un ΔP, sebbene di solito agisca già durante la tesatura (piccola approssimazione del calcolo lineare). L'attrito è trascurato.</target>
 </trans-unit>
-<trans-unit id="sf2354673b6b36f45">
-  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Schichtenstäben, nicht in Biegestäben</source>
-  <target>Cavo senza aderenza: con proprietà non lineari del materiale solo in aste a strati, non in aste inflesse</target>
-</trans-unit>
 <trans-unit id="s0971938d44a0977e">
   <source>Hinweis: Spannglied <x id="0" equiv-text="${name}"/> ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.</source>
   <target>Nota: il cavo <x id="0" equiv-text="${name}"/> senza aderenza attraversa aste a strati senza armatura ordinaria. Lì le fessure non si distribuiscono e, dopo la fessurazione, il risultato dipende dalla suddivisione in elementi. Aggiungi armatura ordinaria.</target>
@@ -7086,10 +7054,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s3e66b2ada04ed8d0">
   <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
   <target>Nota: tutti i carichi di questa combinazione agiscono già durante la tesatura e non danno alcun incremento Δσ_p nel cavo senza aderenza. I carichi aggiunti solo dopo l'ancoraggio vanno in una combinazione separata con questa come stato iniziale.</target>
-</trans-unit>
-<trans-unit id="sff31229d84bd344b">
-  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
-  <target>Cavo senza aderenza: con la teoria del secondo ordine solo in aste a strati, non in aste inflesse</target>
 </trans-unit>
 <trans-unit id="s599d505127109baf">
   <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
@@ -8063,10 +8027,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Der Querschnitt <x id="0" equiv-text="${this.q_gewuenscht}"/> passt nicht zu dieser Art des Stabes, gewählt ist jetzt <x id="1" equiv-text="${name}"/>.</source>
   <target>La sezione <x id="0" equiv-text="${this.q_gewuenscht}"/> non è adatta a questo tipo di asta, ora è selezionata <x id="1" equiv-text="${name}"/>.</target>
 </trans-unit>
-<trans-unit id="s618ae00b0ccffb34">
-  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben.</source>
-  <target>Le sezioni a strati funzionano solo con aste di Bernoulli.</target>
-</trans-unit>
 <trans-unit id="sb76fd69ce471ddb1">
   <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
   <target>Strati di armatura per aste di Bernoulli con sezione a strati e aste di Timoshenko (lì sezione omogeneizzata), posati poi sulle aste come carichi distribuiti</target>
@@ -8118,6 +8078,78 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s74fa274ad2d21c99">
   <source>Bernoulli 4 (w Grad 6)</source>
   <target>Bernoulli 4 (w grado 6)</target>
+</trans-unit>
+<trans-unit id="s28202906ba4f2d20">
+  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ und Polygon: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
+  <target>Con il mouse: andamento della tensione tangenziale τ sull’altezza della sezione nella posizione del cursore (verde, scala propria). Rettangolo, sezione a T e poligono: τ = V S/(I b); asta a strati: τ b = −dF/dx dall’equilibrio di un concio d’asta, costante nella zona fessurata.</target>
+</trans-unit>
+<trans-unit id="sc5f115894c4c0311">
+  <source>Zeilen übernehmen aus:</source>
+  <target>Riprendi le righe da:</target>
+</trans-unit>
+<trans-unit id="s44155f002949fe2d">
+  <source>übernehmen</source>
+  <target>Applica</target>
+</trans-unit>
+<trans-unit id="s81ff16122a7f44ea">
+  <source>nicht berechenbar, weil die Breite im Inneren null ist</source>
+  <target>non calcolabile, perché la larghezza è nulla all’interno della sezione</target>
+</trans-unit>
+<trans-unit id="sb73c4f31efa206b8">
+  <source>Schubfaktor aus dem Polygon:</source>
+  <target>Fattore di taglio dal poligono:</target>
+</trans-unit>
+<trans-unit id="s43f071bf684626ae">
+  <source>Im Querschnitt gilt mit ok der Schubfaktor</source>
+  <target>Con ok la sezione usa il fattore di taglio</target>
+</trans-unit>
+<trans-unit id="s4a8708a06c9e4acf">
+  <source>0 heißt schubstarr.</source>
+  <target>0 significa rigida a taglio.</target>
+</trans-unit>
+<trans-unit id="s2b519ba90705af92">
+  <source>Symmetrischer Querschnitt, Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. d2beam bestimmt daraus nur die Querschnittswerte, das Material bleibt linear-elastisch.</source>
+  <target>Sezione simmetrica, righe dall’alto verso il basso, z̄ dal bordo superiore. Tra due righe la larghezza varia linearmente, un salto sono due righe con lo stesso z̄. d2beam ne ricava solo le caratteristiche della sezione, il materiale resta elastico lineare.</target>
+</trans-unit>
+<trans-unit id="s386a8eb95486a3b9">
+  <source>Das Polygon ist noch nicht eingegeben. Klicke noch einmal auf „Polygon“.</source>
+  <target>Il poligono non è ancora stato inserito. Fai di nuovo clic su «Poligono».</target>
+</trans-unit>
+<trans-unit id="s7c6333c4ede269b5">
+  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben. Du brauchst sie für gerissenen Beton, nichtlineares Material und Vouten.</source>
+  <target>Le sezioni a strati funzionano solo con aste di Bernoulli. Ti servono per calcestruzzo fessurato, materiale non lineare e travi a sezione variabile.</target>
+</trans-unit>
+<trans-unit id="sfeb94e1428c7d994">
+  <source>τ-Verlauf nur für Rechteck, TQ, Polygon und Schichtenstab</source>
+  <target>Andamento di τ solo per rettangolo, sezione a T, poligono e asta a strati</target>
+</trans-unit>
+<trans-unit id="sac960da0d71e37a2">
+  <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Timoshenko-Stab zentrisch)</source>
+  <target>Con un cavo nell’asta, σ_v è la tensione σ_p0 nel cavo (senza cavo, centrata per le aste di Timoshenko)</target>
+</trans-unit>
+<trans-unit id="s1fd14ab46d2402bc">
+  <source>Timoshenko- und Bernoulli-Stäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
+  <target>Disegnare le aste di Timoshenko e di Bernoulli in scala con l’altezza della sezione, con i cavi nella loro posizione reale</target>
+</trans-unit>
+<trans-unit id="s24d176174a42e5f4">
+  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
+  <target>Cavo senza aderenza: con proprietà non lineari del materiale solo in aste di Bernoulli con sezione a strati, non in aste di Timoshenko</target>
+</trans-unit>
+<trans-unit id="scc5f8dfab04c6756">
+  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
+  <target>Cavo senza aderenza: con la teoria del secondo ordine solo in aste di Bernoulli con sezione a strati, non in aste di Timoshenko</target>
+</trans-unit>
+<trans-unit id="s35ed702c45760228">
+  <source>Timoshenko-Stab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
+  <target>Asta di Timoshenko con armatura o cavo: la viscosità verrà in una fase successiva</target>
+</trans-unit>
+<trans-unit id="s7d1b1145ef964e8a">
+  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab nur nach Theorie I. Ordnung; für Th. II. O. den Bernoulli-Stab mit Schichtenquerschnitt nehmen</source>
+  <target>Precompressione tramite cavo nelle aste di Timoshenko solo con la teoria del primo ordine; per il secondo ordine usa l’asta di Bernoulli con sezione a strati</target>
+</trans-unit>
+<trans-unit id="se3e1b353e3f14950">
+  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
+  <target>Precompressione tramite cavo nelle aste di Timoshenko: le fasi costruttive verranno in una fase successiva</target>
 </trans-unit>
 </body>
 </file>

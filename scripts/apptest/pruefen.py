@@ -2783,7 +2783,7 @@ PRUEFUNGEN.append(('t60h_ideell_bedienung', 'Biegestab ideell, Spannglied über 
                    lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1')))
 # f) Meldung bei Th. II. O.
 PRUEFUNGEN.append(('t60f_ideell_th2_meldung', 'Spannglied-Vorspannung beim Biegestab nach Th. II. O. abgewiesen', 1.0, 0.0,
-                   lambda z: 1.0 if any('beim Biegestab nur nach Theorie I. Ordnung' in l for l in z) else 0.0))
+                   lambda z: 1.0 if any('beim Timoshenko-Stab nur nach Theorie I. Ordnung' in l for l in z) else 0.0))
 
 # i) Reihenfolge der Elementlasten (Vorspannung vor Streckenlasten): keine Fehlermeldung, Lasten wirken
 PRUEFUNGEN.append(('t60i_elementlasten_reihenfolge', 'Vorspannung vor Streckenlasten: keine Meldung „Lastart“', 0.0, 0.0,
@@ -2935,7 +2935,7 @@ PRUEFUNGEN.append(('t62e_ohne_verbund_bedienung', 'ohne Verbund über die Bedien
 for _lf in (2, 3):
     PRUEFUNGEN.append(('t62f_ohne_verbund_fachwerkstab', f'Vergleich Fachwerkstab an starren Hebeln, LF {_lf}: N = ΔP von t62a [kN]', _a62[_lf], 0.006,
                        lambda z, l=_lf: abs(wert(z, 'Stabendkräfte', '4', 1, f'## Lastfall {l}'))))
-for _m, _t in (('t62g_ohne_verbund_th2', 'nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben'), ('t62h_ohne_verbund_nl', 'nur in Schichtenstäben, nicht in Biegestäben'),
+for _m, _t in (('t62g_ohne_verbund_th2', 'nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben'), ('t62h_ohne_verbund_nl', 'nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben'),
                ('t62i_ohne_verbund_ungleich', 'muss auf allen Stäben des Spannglieds gleich sein'), ('t62j_ohne_verbund_luecke', 'lückenlos in Biege- oder Schichtenstäben'),
                ('t62k_ohne_verbund_dynamik', 'vorerst nur statisch')):
     PRUEFUNGEN.append((_m, f'Meldung „… {_t}“', 1.0, 0.0, lambda z, t=_t: 1.0 if any(t in r for r in z) else 0.0))
@@ -4702,6 +4702,13 @@ for _m, _text in (('t94i1_meldung_bewehrung', 'nur ohne Bewehrung'), ('t94i2_mel
     PRUEFUNGEN.append((_m, f'Meldung „{_text} …“', 1.0, 0.0, lambda z, t=_text: float(zaehle(z, t) > 0)))
 PRUEFUNGEN.append(('t94j_gleicher_name', 'gleicher Name: der Schichtquerschnitt gilt, w = P L³/(3 EI) [mm]', 50 * 27 / 3 / 178200 * 1000, 0.006,
                    lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1')))
+
+
+# t95: Querschnittsart Polygon wie Rechteck bzw. Plattenbalken (V3.20.0)
+for _art, _text in (('a', 'Rechteck'), ('b', 'Plattenbalken')):
+    for _n in ('timoshenko', 'bernoulli'):
+        PRUEFUNGEN.append((f't95{_art}_{_n}_polygon', f'Polygon wie {_text}, {_n}: abweichende Werte', 0.0, 0.0,
+                           lambda z, a=_art, n=_n: _t94_abweichungen(z, f't95{a}_{n}_normal')))
 
 
 def main():

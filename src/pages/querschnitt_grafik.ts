@@ -4,6 +4,7 @@
 import Two from 'two.js';
 import { saveAs } from 'file-saver';
 import { myFormat } from './utility';
+import { TPolygonZeile, TVorlage, brutto_werte } from './schichtquerschnitt';
 
 /** Bemaßung zwischen zwei Querschnittspunkten p1, p2 (Weltkoordinaten [y, z]) */
 interface TMass {
@@ -307,4 +308,31 @@ export function grafik_rechteck(b: number, h: number): TQuerschnittGrafik {
       { richtung: 'v', p1: [-b / 2, 0], p2: [-b / 2, h / 2], bezug: -b / 2, abstand_px: -22, hilfslinien: [true, false] },
    ];
    return { y, z, ys: 0, zs: h / 2, masse };
+}
+
+//------------------------------------------------------------------------------------------------
+// Skizze eines symmetrischen Polygons wie im Querschnittsdialog (querschnitt_grafik.ts): Schichtgrenzen dünn,
+// Schwerachse strichpunktiert, Bezugsachse rot; Maße aus dem Generator oder Breite oben/unten, Höhe und z_so
+export function grafik_zeilen(Z: TPolygonZeile[], achse: number | undefined, v: TVorlage | null): TQuerschnittGrafik {
+   const zs = brutto_werte(Z).zs;
+   const n = Z.length - 1, h = Z[n].z - Z[0].z;
+   let g: TQuerschnittGrafik;
+   if (v?.art === 't') g = grafik_TQ(v.bf, v.hf, v.b_o, v.b_u, v.h - v.hf, [], [], zs);
+   else if (v) g = grafik_trapez(v.b_o, v.b_u, v.h, zs);
+   else {
+      const bmax = Math.max(...Z.map((z) => z.b));
+      g = {
+         y: [], z: [], ys: 0, zs, masse: [
+            { richtung: 'h', p1: [-Z[0].b / 2, Z[0].z], p2: [Z[0].b / 2, Z[0].z], bezug: Z[0].z, abstand_px: -18 },
+            { richtung: 'h', p1: [-Z[n].b / 2, Z[n].z], p2: [Z[n].b / 2, Z[n].z], bezug: Z[n].z, abstand_px: 18 },
+            { richtung: 'v', p1: [Z[0].b / 2, Z[0].z], p2: [Z[n].b / 2, Z[n].z], bezug: bmax / 2, abstand_px: 18, text: String(Math.round(h * 100) / 100) },
+            { richtung: 'v', p1: [-Z[0].b / 2, Z[0].z], p2: [-bmax / 2, zs], bezug: -bmax / 2, abstand_px: -22, hilfslinien: [true, false] },
+         ],
+      };
+   }
+   g.y = [...Z.map((z) => z.b / 2), ...[...Z].reverse().map((z) => -z.b / 2)];
+   g.z = [...Z.map((z) => z.z), ...[...Z].reverse().map((z) => z.z)];
+   g.linien = Z.slice(1, n).map((z) => [-z.b / 2, z.b / 2, z.z] as [number, number, number]);
+   g.achse = achse;
+   return g;
 }

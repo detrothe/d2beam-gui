@@ -6519,17 +6519,9 @@ The file is saved in the default download folder</target>
   <source>Spannungen in N/mm²</source>
   <target>Stresses in N/mm²</target>
 </trans-unit>
-<trans-unit id="s2546b3e56c5a58ea">
-  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck und TQ: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
-  <target>With the mouse: distribution of the shear stress τ over the depth of the cross-section at the cursor position (green, own scale). Rectangle and T-section: τ = V S/(I b); layered beam: τ b = −dF/dx from equilibrium of a member slice, constant in the cracked zone.</target>
-</trans-unit>
 <trans-unit id="s26a258ae7dd277cf">
   <source>Schubspannungen τ</source>
   <target>Shear stresses τ</target>
-</trans-unit>
-<trans-unit id="s6471a5ce7db1cc2a">
-  <source>τ-Verlauf nur für Rechteck, TQ und Schichtenstab</source>
-  <target>τ distribution only for rectangle, T-section and layered beam</target>
 </trans-unit>
 <trans-unit id="s655865982ea9fbcb">
   <source>Verlauf der nichtlinearen Rechnung</source>
@@ -6807,10 +6799,6 @@ The file is saved in the default download folder</target>
   <source>Spannglied anlegen (Strang)</source>
         <target>Create tendon (line of members)</target>
 </trans-unit>
-<trans-unit id="s4a5019c30e7d56d6">
-  <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Biegestab zentrisch)</source>
-        <target>With a tendon in the member, σ_v is the stress σ_p0 in the tendon (without a tendon, concentric for beams)</target>
-</trans-unit>
 <trans-unit id="s242244c7d728763b">
   <source>ideelle Querschnittswerte</source>
         <target>transformed section properties</target>
@@ -6826,18 +6814,6 @@ The file is saved in the default download folder</target>
 <trans-unit id="sfaa06e4e821e159f">
   <source>Hinweis: das Spannglied <x id="0" equiv-text="${g.name}"/> läuft durch Stab <x id="1" equiv-text="${obj.ID}"/>, einen Fachwerkstab; dort wirkt es nicht</source>
         <target>Note: tendon <x id="0" equiv-text="${g.name}"/> runs through member <x id="1" equiv-text="${obj.ID}"/>, a truss member; it has no effect there</target>
-</trans-unit>
-<trans-unit id="saef9c645ddea8a1c">
-  <source>Biegestab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
-        <target>Beam member with reinforcement or tendon: creep will follow in a later stage</target>
-</trans-unit>
-<trans-unit id="s51ef2f4a59fb0b05">
-  <source>Vorspannung über ein Spannglied beim Biegestab nur nach Theorie I. Ordnung; für Th. II. O. den Schichtenstab nehmen</source>
-        <target>Prestressing by a tendon in beams only with first-order theory; use the layered member for second-order theory</target>
-</trans-unit>
-<trans-unit id="se6a5a3a36148351c">
-  <source>Vorspannung über ein Spannglied beim Biegestab: Bauphasen kommen in einer späteren Ausbaustufe</source>
-        <target>Prestressing by a tendon in beams: construction stages will follow in a later stage</target>
 </trans-unit>
 <trans-unit id="sc5d712799f9cc3e4">
   <source>Spannglieder: σ_p und P = σ_p · A_p</source>
@@ -6874,10 +6850,6 @@ The file is saved in the default download folder</target>
 <trans-unit id="s7fba537307b4390d">
   <source>Querschnittshöhe</source>
   <target>Section depth</target>
-</trans-unit>
-<trans-unit id="s87ed88308f9b5c00">
-  <source>Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
-  <target>Draw beams and layered beams with their section depth to scale, with the tendons in their true position</target>
 </trans-unit>
 <trans-unit id="s35749b4ff47ec249">
   <source>nur Bettung (k₀, k₁)</source>
@@ -7059,10 +7031,6 @@ The file is saved in the default download folder</target>
   <source>Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.</source>
   <target>Note: with an unbonded tendon the self-weight also gives a ΔP, although it usually already acts during stressing (small approximation of the linear analysis). Friction is neglected.</target>
 </trans-unit>
-<trans-unit id="sf2354673b6b36f45">
-  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Schichtenstäben, nicht in Biegestäben</source>
-  <target>Unbonded tendon: with nonlinear material properties only in layered members, not in beam members</target>
-</trans-unit>
 <trans-unit id="s0971938d44a0977e">
   <source>Hinweis: Spannglied <x id="0" equiv-text="${name}"/> ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.</source>
   <target>Note: the unbonded tendon <x id="0" equiv-text="${name}"/> runs through layered members without reinforcing steel. There the cracks do not spread, and after cracking the result depends on the element division. Add reinforcing steel.</target>
@@ -7086,10 +7054,6 @@ The file is saved in the default download folder</target>
 <trans-unit id="s3e66b2ada04ed8d0">
   <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
   <target>Note: all loads of this combination already act during stressing and give no increase Δσ_p in the unbonded tendon. Loads that are added only after anchoring belong in a separate combination with this one as initial state.</target>
-</trans-unit>
-<trans-unit id="sff31229d84bd344b">
-  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Schichtenstäben, nicht in Biegestäben</source>
-  <target>Unbonded tendon: with second-order theory only in layered members, not in beam members</target>
 </trans-unit>
 <trans-unit id="s599d505127109baf">
   <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
@@ -8063,10 +8027,6 @@ The file is saved in the default download folder</target>
   <source>Der Querschnitt <x id="0" equiv-text="${this.q_gewuenscht}"/> passt nicht zu dieser Art des Stabes, gewählt ist jetzt <x id="1" equiv-text="${name}"/>.</source>
   <target>The cross-section <x id="0" equiv-text="${this.q_gewuenscht}"/> does not suit this type of member, <x id="1" equiv-text="${name}"/> is now selected.</target>
 </trans-unit>
-<trans-unit id="s618ae00b0ccffb34">
-  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben.</source>
-  <target>Layered cross-sections only work with Bernoulli beams.</target>
-</trans-unit>
 <trans-unit id="sb76fd69ce471ddb1">
   <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
   <target>Reinforcement layers for Bernoulli beams with a layered cross-section and Timoshenko beams (transformed section properties there), later placed on members like distributed loads</target>
@@ -8118,6 +8078,78 @@ The file is saved in the default download folder</target>
 <trans-unit id="s74fa274ad2d21c99">
   <source>Bernoulli 4 (w Grad 6)</source>
   <target>Bernoulli 4 (w degree 6)</target>
+</trans-unit>
+<trans-unit id="s28202906ba4f2d20">
+  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ und Polygon: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
+  <target>With the mouse: distribution of the shear stress τ over the depth of the cross-section at the cursor position (green, own scale). Rectangle, T-section and polygon: τ = V S/(I b); layered beam: τ b = −dF/dx from equilibrium of a member slice, constant in the cracked zone.</target>
+</trans-unit>
+<trans-unit id="sc5f115894c4c0311">
+  <source>Zeilen übernehmen aus:</source>
+  <target>Take over rows from:</target>
+</trans-unit>
+<trans-unit id="s44155f002949fe2d">
+  <source>übernehmen</source>
+  <target>Apply</target>
+</trans-unit>
+<trans-unit id="s81ff16122a7f44ea">
+  <source>nicht berechenbar, weil die Breite im Inneren null ist</source>
+  <target>cannot be calculated because the width is zero inside the section</target>
+</trans-unit>
+<trans-unit id="sb73c4f31efa206b8">
+  <source>Schubfaktor aus dem Polygon:</source>
+  <target>Shear coefficient from the polygon:</target>
+</trans-unit>
+<trans-unit id="s43f071bf684626ae">
+  <source>Im Querschnitt gilt mit ok der Schubfaktor</source>
+  <target>With ok, the cross-section uses the shear coefficient</target>
+</trans-unit>
+<trans-unit id="s4a8708a06c9e4acf">
+  <source>0 heißt schubstarr.</source>
+  <target>0 means rigid in shear.</target>
+</trans-unit>
+<trans-unit id="s2b519ba90705af92">
+  <source>Symmetrischer Querschnitt, Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. d2beam bestimmt daraus nur die Querschnittswerte, das Material bleibt linear-elastisch.</source>
+  <target>Symmetric cross-section, rows from top to bottom, z̄ from the top edge. Between two rows the width varies linearly, a step is two rows with the same z̄. d2beam only determines the cross-section values from it, the material remains linear elastic.</target>
+</trans-unit>
+<trans-unit id="s386a8eb95486a3b9">
+  <source>Das Polygon ist noch nicht eingegeben. Klicke noch einmal auf „Polygon“.</source>
+  <target>The polygon has not been entered yet. Click “Polygon” again.</target>
+</trans-unit>
+<trans-unit id="s7c6333c4ede269b5">
+  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben. Du brauchst sie für gerissenen Beton, nichtlineares Material und Vouten.</source>
+  <target>Layered cross-sections only work with Bernoulli beams. You need them for cracked concrete, nonlinear material and haunches.</target>
+</trans-unit>
+<trans-unit id="sfeb94e1428c7d994">
+  <source>τ-Verlauf nur für Rechteck, TQ, Polygon und Schichtenstab</source>
+  <target>τ distribution only for rectangle, T-section, polygon and layered beam</target>
+</trans-unit>
+<trans-unit id="sac960da0d71e37a2">
+  <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Timoshenko-Stab zentrisch)</source>
+  <target>With a tendon in the member, σ_v is the stress σ_p0 in the tendon (without a tendon, concentric for Timoshenko beams)</target>
+</trans-unit>
+<trans-unit id="s1fd14ab46d2402bc">
+  <source>Timoshenko- und Bernoulli-Stäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage</source>
+  <target>Draw Timoshenko and Bernoulli beams with their section depth to scale, with the tendons in their true position</target>
+</trans-unit>
+<trans-unit id="s24d176174a42e5f4">
+  <source>Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
+  <target>Unbonded tendon: with nonlinear material properties only in Bernoulli beams with a layered cross-section, not in Timoshenko beams</target>
+</trans-unit>
+<trans-unit id="scc5f8dfab04c6756">
+  <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
+  <target>Unbonded tendon: with second-order theory only in Bernoulli beams with a layered cross-section, not in Timoshenko beams</target>
+</trans-unit>
+<trans-unit id="s35ed702c45760228">
+  <source>Timoshenko-Stab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
+  <target>Timoshenko beam with reinforcement or tendon: creep will follow in a later stage</target>
+</trans-unit>
+<trans-unit id="s7d1b1145ef964e8a">
+  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab nur nach Theorie I. Ordnung; für Th. II. O. den Bernoulli-Stab mit Schichtenquerschnitt nehmen</source>
+  <target>Prestressing by a tendon in Timoshenko beams only with first-order theory; use the Bernoulli beam with a layered cross-section for second-order theory</target>
+</trans-unit>
+<trans-unit id="se3e1b353e3f14950">
+  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
+  <target>Prestressing by a tendon in Timoshenko beams: construction stages will follow in a later stage</target>
 </trans-unit>
 </body>
 </file>

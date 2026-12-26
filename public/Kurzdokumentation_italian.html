@@ -211,6 +211,14 @@
 				Sono utili per i confronti: per l’asta di Eulero incernierata alle estremità, α<sub>cr</sub> è troppo grande del 21,6 % con un elemento Bernoulli 1, ma solo dello 0,06 % con Bernoulli 2 (esempio nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#bernoulli-stab-mit-normalem-querschnitt" target="_blank">manuale teorico, capitolo 20</a>, in tedesco).
 			</p>
 
+			<h3 id="polygon">Tipo di sezione poligono</h3>
+			<p>
+				Oltre a rettangolo, valori della sezione, profilo e sezione a T, la finestra delle sezioni normali offre il <b>poligono</b>: inserisci una sezione simmetrica riga per riga con la larghezza b e la distanza z̄ dal bordo superiore, per esempio per un trapezio, una sezione a I o un cassone (somma le larghezze delle due anime). d2beam ne calcola l’altezza, A, I<sub>y</sub> e z<sub>so</sub>. Poi si comporta come ogni altra sezione normale e funziona con tutti i tipi di asta. Puoi anche riprendere le righe da una sezione a strati esistente (copia unica).
+			</p>
+			<p>
+				Con un pulsante d2beam riprende il <b>fattore di taglio</b> dal poligono: 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, che per il rettangolo dà 5/6. Senza il pulsante resta il valore attuale, quello predefinito è 0 (rigida a taglio). La tensione tangenziale τ = V S/(I b), anche nel grafico, è il valore medio sulla larghezza b. Nelle ali larghe o ai bordi inclinati l’andamento reale se ne discosta.
+			</p>
+
 			<h2 id="gui">
 				<a href="#">Inserimento grafico</a>
 			</h2>

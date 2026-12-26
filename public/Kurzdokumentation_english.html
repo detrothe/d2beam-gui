@@ -221,7 +221,15 @@
 		They are useful for comparisons: for the pin-ended Euler column, α<sub>cr</sub> is 21.6 % too large with one element Bernoulli 1, but only 0.06 % with Bernoulli 2 (example in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#bernoulli-stab-mit-normalem-querschnitt" target="_blank">theory manual, chapter 20</a>, in German).
 	</p>
 
-	<h2 id="gui">
+	<h3 id="polygon">Cross-section type polygon</h3>
+			<p>
+				Besides rectangle, cross-section values, profile and TQ, the dialog for normal cross-sections also offers the <b>polygon</b>: you enter a symmetric cross-section row by row with the width b and the distance z̄ from the top edge, for example for a trapezoid, an I-section or a box girder (add up both web widths). d2beam calculates the depth, A, I<sub>y</sub> and z<sub>so</sub> from it. After that it behaves like any other normal cross-section and works with all member types. You can also take over the rows from an existing layered cross-section (one-time copy).
+			</p>
+			<p>
+				At the push of a button, d2beam takes the <b>shear coefficient</b> from the polygon: 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, which gives 5/6 for a rectangle. Without the button the current value remains, the default is 0 (rigid in shear). The shear stress τ = V S/(I b), also in the graphics, is the mean value over the width b. In wide flanges or at inclined edges the real distribution differs from it.
+			</p>
+
+			<h2 id="gui">
 		<a href="#">Graphical input</a>
 	</h2>
 	<p>

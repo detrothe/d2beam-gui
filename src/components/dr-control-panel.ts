@@ -294,7 +294,7 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_spannungen" @sl-change="${this._checkbox_spannungen}"></sl-checkbox>
             </div>
 
-            <div class="item1 zeile zeile_S" title="${msg('Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck und TQ: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.')}">${msg('Schubspannungen τ')}</div>
+            <div class="item1 zeile zeile_S" title="${msg('Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ und Polygon: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.')}">${msg('Schubspannungen τ')}</div>
             <div class="zeile zeile_S">
                <sl-checkbox id="id_schubspannungen" @sl-change="${this._checkbox_schub}"></sl-checkbox>
             </div>

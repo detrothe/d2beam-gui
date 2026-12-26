@@ -12,7 +12,7 @@ import {
 import { aktive_norm, type TBetonKlasse } from '../pages/normen';
 import { EIGENE_WERTE } from '../pages/schichtquerschnitt';
 import { LAMBDA_SR, EPS_E_AST } from '../pages/schicht_material';
-import { TQuerschnittGrafik, draw_querschnitt, grafik_TQ, grafik_trapez } from '../pages/querschnitt_grafik';
+import { draw_querschnitt, grafik_zeilen } from '../pages/querschnitt_grafik';
 
 function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
    const n = aktive_norm(), k = n.beton.find((k) => k.name === n.beton_default)!;
@@ -39,33 +39,6 @@ function ansicht_svg(A: TPolygonZeile[], E: TPolygonZeile[], B: number, H: numbe
       <text x=${xa} y=${H - 2} font-size="0.7rem" fill="#1a5276">a</text>
       <text x=${xe} y=${H - 2} font-size="0.7rem" text-anchor="end" fill="#1a5276">e</text>`}
    </svg>`;
-}
-
-//------------------------------------------------------------------------------------------------
-// Skizze eines symmetrischen Polygons wie im Querschnittsdialog (querschnitt_grafik.ts): Schichtgrenzen dünn,
-// Schwerachse strichpunktiert, Bezugsachse rot; Maße aus dem Generator oder Breite oben/unten, Höhe und z_so
-function grafik_zeilen(Z: TPolygonZeile[], achse: number | undefined, v: TVorlage | null): TQuerschnittGrafik {
-   const zs = brutto_werte(Z).zs;
-   const n = Z.length - 1, h = Z[n].z - Z[0].z;
-   let g: TQuerschnittGrafik;
-   if (v?.art === 't') g = grafik_TQ(v.bf, v.hf, v.b_o, v.b_u, v.h - v.hf, [], [], zs);
-   else if (v) g = grafik_trapez(v.b_o, v.b_u, v.h, zs);
-   else {
-      const bmax = Math.max(...Z.map((z) => z.b));
-      g = {
-         y: [], z: [], ys: 0, zs, masse: [
-            { richtung: 'h', p1: [-Z[0].b / 2, Z[0].z], p2: [Z[0].b / 2, Z[0].z], bezug: Z[0].z, abstand_px: -18 },
-            { richtung: 'h', p1: [-Z[n].b / 2, Z[n].z], p2: [Z[n].b / 2, Z[n].z], bezug: Z[n].z, abstand_px: 18 },
-            { richtung: 'v', p1: [Z[0].b / 2, Z[0].z], p2: [Z[n].b / 2, Z[n].z], bezug: bmax / 2, abstand_px: 18, text: String(Math.round(h * 100) / 100) },
-            { richtung: 'v', p1: [-Z[0].b / 2, Z[0].z], p2: [-bmax / 2, zs], bezug: -bmax / 2, abstand_px: -22, hilfslinien: [true, false] },
-         ],
-      };
-   }
-   g.y = [...Z.map((z) => z.b / 2), ...[...Z].reverse().map((z) => -z.b / 2)];
-   g.z = [...Z.map((z) => z.z), ...[...Z].reverse().map((z) => z.z)];
-   g.linien = Z.slice(1, n).map((z) => [-z.b / 2, z.b / 2, z.z] as [number, number, number]);
-   g.achse = achse;
-   return g;
 }
 
 @localized()

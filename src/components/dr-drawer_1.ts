@@ -79,7 +79,7 @@ const EINBLENDEN: Toggle[] = [
    { id: 'stab_id', label: () => msg('Stab-IDs'), set: set_show_stab_id },
    {
       id: 'qs_hoehe', label: () => msg('Querschnittshöhe'), set: set_show_qs_hoehe,
-      title: () => msg('Biegestäbe und Schichtenstäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage'),
+      title: () => msg('Timoshenko- und Bernoulli-Stäbe mit ihrer Querschnittshöhe maßstäblich zeichnen, Spannglieder darin in ihrer wahren Lage'),
    },
 ];
 
