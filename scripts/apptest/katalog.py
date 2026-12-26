@@ -24,6 +24,14 @@ THEMEN = [
         ("t2", "Lastart 4 (x-Projektion) mit starrem Ende"),
         ("t4, t5", "Vorgegebene Knotenverdrehung mit starrem Ende bzw. Momentengelenk"),
         ("t33", "Knoten, an denen nur Fachwerkstäbe hängen"),
+        ("t95", "Querschnittsart Polygon"),
+    ]),
+    ("Lastfälle, Extremwerte und Umhüllende", [
+        ("t50", "Lastfall-Kategorien nach EC 0"),
+        ("t13", "Extremwerte Th. I. O."),
+        ("t14", "Extremwerte Th. II. O."),
+        ("t15", "Extremwerte bei Bettung"),
+        ("t34", "Umhüllende über Kombinationen"),
     ]),
     ("Theorie II. Ordnung und Knicken", [
         ("t3", "Th. II. O. mit Kombinationsfaktor"),
@@ -32,17 +40,27 @@ THEMEN = [
         ("t12", "Rahmen Th. II. O. mit Schiefstellung aus der 1. Eigenform"),
         ("t12b, t12c", "Rahmen t12 mit den Eigenwertlösern GSL und Simultane Vektoriteration"),
         ("t16", "Geneigter Rahmen Th. II. O. mit Stabvorverformung"),
+        ("t58", "Stabvorverformung über mehrere Stäbe (Strang)"),
+        ("t77", "Th. II. O. in Laststufen"),
     ]),
-    ("Extremwerte und Umhüllende", [
-        ("t13", "Extremwerte Th. I. O."),
-        ("t14", "Extremwerte Th. II. O."),
-        ("t15", "Extremwerte bei Bettung"),
-        ("t34", "Umhüllende über Kombinationen"),
+    ("Starre Stabenden", [
+        ("t72", "Verformungsfiguren bei starren Stabenden"),
+        ("t73", "Starre Stabenden im Zeitverlauf"),
+        ("t74", "Starre Stabenden an gedrehten Lagern"),
+        ("t76", "Starre Stabenden bei Bauzuständen"),
+        ("t78", "Abtriebskraft an starren Stabenden, Th. II. O."),
+        ("t79", "Stabvorverformung an starren Stabenden, Th. II. O."),
+        ("t80", "Starre Stabenden in Knickfigur, Schiefstellung und Eigenform"),
+    ]),
+    ("Kinematische Systeme", [
+        ("t87", "Kinematische Systeme: Starrkörperbewegungen"),
+        ("t90", "Hinweis bei unsinnig großen Verschiebungen (fast kinematisch)"),
     ]),
     ("Elastische Bettung", [
         ("t47", "Schubbettung (Zwei-Parameter-Modell): Endfeder, Bodenstäbe, Knicken"),
         ("t48", "Bettung und Schubbettung beim Schichtenstab"),
         ("t49", "Kriechen mit Bettung: der Boden kriecht nicht"),
+        ("t75", "Bodenpressung bei Kombinationen"),
     ]),
     ("Federgelenke (linear)", [
         ("t17", "Federgelenke linear: Drehfeder, Querkraft- und Normalkraftfeder"),
@@ -62,42 +80,43 @@ THEMEN = [
         ("t24", "Wegsteuerung über den Höchstwert"),
         ("t27", "Hysterese und zyklischer Pushover"),
     ]),
-    ("Dynamik: Eigenfrequenzen und Zeitverlauf", [
+    ("Dynamik: Eigenfrequenzen", [
         ("t10", "Eigenfrequenzen ohne und mit Drehträgheit"),
+        ("t51", "Massen aus Lasten"),
+        ("t61", "Dynamik mit Normalkraft (K − K\\_G)"),
+        ("t81", "Dynamik: Meldung bei System ohne Masse"),
+        ("t82", "Dynamik: mehr Eigenformen verlangt als möglich"),
+        ("t85", "Eigenwerte: Sturm-Kontrolle für ARPACK und Vektoriteration"),
+        ("t86", "Eigenwerte: Aufwärmen der Löser nach dem Laden"),
+    ]),
+    ("Dynamik: Zeitverlauf", [
         ("t28", "Zeitverlauf linear modal"),
         ("t29", "Zeitverlauf nichtlinear (FNA)"),
+        ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
         ("t66", "Zeitintegration am vollen System (Newmark, HHT-α)"),
         ("t67", "Zeitintegration mit nichtlinearen Federn"),
         ("t68", "Zeitintegration mit Stoßkörper"),
         ("t69", "Zeitintegration mit zentralen Differenzen"),
         ("t70", "Zeitintegration: P-Δ mit N(t), abhebende Lager"),
         ("t71", "Kraftanregung mit Elementlasten"),
-        ("t72", "Verformungsfiguren bei starren Stabenden"),
-        ("t73", "Starre Stabenden im Zeitverlauf"),
-        ("t74", "Starre Stabenden an gedrehten Lagern"),
-        ("t75", "Bodenpressung bei Kombinationen"),
-        ("t76", "Starre Stabenden bei Bauzuständen"),
-        ("t77", "Th. II. O. in Laststufen"),
-        ("t78", "Abtriebskraft an starren Stabenden, Th. II. O."),
-        ("t79", "Stabvorverformung an starren Stabenden, Th. II. O."),
-        ("t80", "Starre Stabenden in Knickfigur, Schiefstellung und Eigenform"),
-        ("t81", "Dynamik: Meldung bei System ohne Masse"),
-        ("t82", "Dynamik: mehr Eigenformen verlangt als möglich"),
-        ("t85", "Eigenwerte: Sturm-Kontrolle für ARPACK und Vektoriteration"),
-        ("t86", "Eigenwerte: Aufwärmen der Löser nach dem Laden"),
-        ("t87", "Kinematische Systeme: Starrkörperbewegungen"),
-        ("t90", "Hinweis bei unsinnig großen Verschiebungen (fast kinematisch)"),
+        ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
+        ("t84", "Überschrift der Zeitverlaufseingabe im PDF"),
+        ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),
         ("t91", "Zeitverlauf: kurze Ausgabe mit Extremwerten, Export als CSV und JSON"),
         ("t92", "Dialog Zeitverlauf: Hilfe zur Rayleigh-Dämpfung mit Diagramm"),
-        ("t93", "Ersatzkraftverfahren: Vertikalkomponente als eigener Lastfall"),
-        ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
-        ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),
+    ]),
+    ("Dynamik: Antwortspektrum", [
+        ("t54", "Antwortspektrum: Spektren, Ersatzkraftverfahren, multimodal"),
+        ("t55", "Erdbeben mit Bauablauf und Umhüllender"),
+        ("t56", "Verschiebungen d\\_s, Stockwerksverschiebung und θ"),
+        ("t57", "Vertikalkomponente multimodal, Kombination der Richtungen"),
         ("t89", "Multimodales Antwortspektrum: Trägheitskräfte der Stabmasse"),
-        ("t32", "Zeitverlauf am Ende einer Kette mit Bauphasen bzw. Kriechen"),
+        ("t93", "Ersatzkraftverfahren: Vertikalkomponente als eigener Lastfall"),
     ]),
     ("Bauzustände, Kriechen und Schwinden", [
         ("t30", "Bauzustände"),
         ("t31", "Kriechen und Schwinden nach EC 2"),
+        ("t52", "Faktor auf den Bauablauf nach Kategorie"),
     ]),
     ("Schichtenstab linear: Schnittgrößen, Spannungen, Zustand II", [
         ("t35", "Schichtenstab linear, Th. I. O."),
@@ -116,6 +135,17 @@ THEMEN = [
         ("t43", "Nichtlinear nach Th. II. O. (Art B)"),
         ("t44", "Kombination „voll, 1 Schritt“"),
         ("t45", "$\\alpha_\\mathrm{cr}$ im erreichten Zustand"),
+    ]),
+    ("Bernoulli-Stäbe mit normalem Querschnitt", [
+        ("t94", "Bernoulli-Stäbe 1–4 mit normalem Querschnitt"),
+    ]),
+    ("Vorspannung", [
+        ("t59", "Vorspannung mit Verbund beim Schichtenstab"),
+        ("t60", "Timoshenko-Stab mit Bewehrung und Spannglied (ideelle Werte)"),
+        ("t62", "Spannglied ohne Verbund, linear"),
+        ("t63", "Spannglied ohne Verbund, nichtlinear"),
+        ("t64", "Spannglied ohne Verbund, Th. II. O."),
+        ("t65", "Grenzen für die Spannstahlspannung"),
     ]),
 ]
 
@@ -174,6 +204,9 @@ def main():
     fehlt = set(readme) - set(alle_schluessel)
     if fehlt:
         sys.exit('README-Zeilen ohne Thema in katalog.py: ' + ', '.join(sorted(fehlt)))
+    ohne_readme = set(alle_schluessel) - set(readme)
+    if ohne_readme:
+        sys.exit('Tests aus katalog.py ohne Zeile in README.md: ' + ', '.join(sorted(ohne_readme)))
 
     # Prüfungen rechnen (wie pruefen.main)
     je_modell, ok_ges, n_ges = {}, 0, 0
@@ -194,6 +227,8 @@ def main():
     je_zeile = {}
     for mo in modelle:
         je_zeile.setdefault(zeile_zu_modell(mo, alle_schluessel), []).append(mo)
+    if None in je_zeile:
+        sys.exit('Modelle ohne Zeile in README.md und katalog.py: ' + ', '.join(je_zeile[None]))
 
     erg = os.path.join(HIER, 'ergebnisse', ordner)
     stand = datetime.date.fromtimestamp(max(os.path.getmtime(p) for p in glob.glob(os.path.join(erg, '*.txt')))).strftime('%d.%m.%Y')
@@ -210,7 +245,7 @@ def main():
           '**Modelldateien:** Die `.d2beam`-Dateien stehen im Verzeichnis', '',
           f'`{os.path.join(HIER, "modelle")}/`', '',
           '(im Repository `scripts/apptest/modelle/`). Sie werden von `modelle.py` erzeugt und nicht versioniert; '
-          'zwei in der App erstellte Modelle (t12, t16) liegen dauerhaft in `scripts/apptest/feste_modelle/` und werden '
+          'drei in der App erstellte Modelle (t12, t16, t40g) liegen dauerhaft in `scripts/apptest/feste_modelle/` und werden '
           'von `modelle.py` nach `modelle/` kopiert. Jede Datei lässt sich in der App öffnen (Datei laden oder per '
           'Drag & Drop). Die Ergebnisse des Laufs stehen in `scripts/apptest/ergebnisse/' + ordner + '/`.', '',
           'Aufruf:', '',
@@ -250,7 +285,7 @@ def main():
 \setlength{\parindent}{0pt}
 \sloppy
 \RedeclareSectionCommand[tocnumwidth=1.9em]{section}
-\RedeclareSectionCommand[tocindent=1.9em,tocnumwidth=2.8em]{subsection}
+\RedeclareSectionCommand[tocindent=1.9em,tocnumwidth=3.4em]{subsection}
 \setlength{\parskip}{0.5em}
 \renewcommand{\arraystretch}{1.15}
 ''')
