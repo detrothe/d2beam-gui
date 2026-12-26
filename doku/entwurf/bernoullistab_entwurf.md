@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Bernoulli-Stäbe mit normalem Querschnitt"
-subtitle: "Stand 26. Dezember 2026 (V3.18.2) – Planung, noch nichts umgesetzt"
+subtitle: "Stand 26. Dezember 2026 (V3.18.3) – Stufe 1a umgesetzt"
 lang: de
 ---
 
@@ -18,8 +18,10 @@ Querschnitten** rechnen. Damit lassen sich Elemente bei Theorie II. Ordnung und 
 - Mit normalem Querschnitt gibt es beim Bernoulli-Stab keine Bewehrung.
 - Mit normalem Querschnitt gilt: Material immer linear, Querschnitt über die Stablänge konstant, keine Integration über
   die Höhe, Bezugsachse ist die Schwerachse.
-
-**Noch zu bestätigen:** siehe letzter Abschnitt.
+- Die Typen 4–7 heißen „Bernoulli 1 (w kubisch)“ bis „Bernoulli 4 (w Grad 6)“.
+- Der Knopf „neuer Schichtquerschnitt“ ist **immer** sichtbar. In der Zeile darunter steht, dass Schichtquerschnitte nur mit
+  Bernoulli-Stäben funktionieren.
+- Voreinstellung für neue Stäbe bleibt „Timoshenko, 2 Knoten“.
 
 # Elemente und Querschnitte
 
@@ -92,7 +94,9 @@ CTimoshenko_beam
 | Lastvektoren aus Strecken-, Einzel- und Temperaturlast | Temperatur je Faser |
 | Verformungsverlauf und Schnittgrößen (`sg_wert`), Vorverformung | Spannungen, Hauptspannungen, Umriss der Voute |
 
-Den Querschnitt liefern wenige überschreibbare Methoden. `CSchichtStab` überschreibt sie mit den heutigen Aufrufen:
+Den Querschnitt liefern vier Methoden (`steifigkeit_bei`, `masse_bei`, `lastvektor_aus_zwang`, `stuetzstellen`). Seit Stufe 1a
+sind sie in `CBernoulliStab` abstrakt und in `CSchichtStab` mit den bisherigen Aufrufen belegt; die Spalte `CBernoulliStab`
+kommt mit Stufe 1b:
 
 | Methode | `CBernoulliStab` | `CSchichtStab` |
 |---|---|---|
@@ -134,8 +138,9 @@ klären; der Kommentar in `cad_rechnen.ts` dazu ist älter als die heutigen Funk
 - **Integration, Bezugsachse, Querschnitt umkehren:** nur bei Schichtquerschnitt sichtbar.
 - **Bewehrung:** beim Timoshenko-Stab und bei Schichtquerschnitt sichtbar, wie bisher.
 - **Sichtbarkeit des Schichtenstabs:** Schichtquerschnitte und Bewehrung erscheinen heute, sobald ein Stab den Typ 4–7 hat.
-  Künftig darf ein Bernoulli-Stab mit normalem Querschnitt das nicht auslösen, sonst wird es für Einsteiger wieder
-  unübersichtlich. Wer einen Schichtquerschnitt anlegen will, braucht dann einen anderen Einstieg, siehe unten.
+  Künftig ist der Knopf „neuer Schichtquerschnitt“ immer da, mit dem Hinweis auf die Bernoulli-Stäbe darunter. Bewehrung und
+  Spannglieder erscheinen erst, wenn es einen Schichtquerschnitt gibt. Beim Timoshenko-Stab darf dabei nichts verloren gehen, was
+  heute sichtbar ist (Bewehrung über ideelle Werte); das ist in Stufe 1c zuerst nachzusehen.
 - **Hinweis zum Schub** im Dialog Stab-Eigenschaften bei Bernoulli: „schubstarr, der Schubfaktor des Querschnitts wirkt
   nicht“.
 
@@ -179,7 +184,7 @@ Mehrfachauswahl, Undo/Redo und Speichern/Laden werden zusätzlich headless in Ch
 
 | Stufe | Inhalt |
 |---|---|
-| 1a | `CBernoulliStab` aus `CSchichtStab` herausziehen, keine neue Funktion; Regression muss unverändert bleiben |
+| 1a | **fertig (V3.18.3):** `CBernoulliStab` aus `CSchichtStab` herausgezogen, abstrakt, keine neue Funktion |
 | 1b | Normaler Querschnitt am Bernoulli-Stab: Rechnen, Prüfungen, Tests t94 |
 | 1c | Eingabe: Namen, Querschnittsliste, Sichtbarkeit, Übersetzungen der neuen Texte |
 | 2 | Handbuch, Kurzdoku, Umbenennung in den Dokumenten, Vergleichsbeispiel für Studierende |
@@ -188,11 +193,3 @@ Mehrfachauswahl, Undo/Redo und Speichern/Laden werden zusätzlich headless in Ch
 „Biegestab d2beam“ steht außer in der Oberfläche auch im Handbuch, in der Kurzdoku und im Tutorial Vorspannung. Bis Stufe 2
 fertig ist, passen Programm und Dokumente dort nicht zusammen; Stufe 1c und die Umbenennung in den Dokumenten sollten darum
 zusammen hochgeladen werden.
-
-# Offene Fragen
-
-1. **Namen der Typen 4–7:** Vorschlag „Bernoulli 1 (w kubisch)“ bis „Bernoulli 4 (w Grad 6)“.
-2. **Einstieg zum Schichtquerschnitt:** Vorschlag: Der Knopf „neuer Schichtquerschnitt“ ist immer sichtbar, wenn ein
-   Bernoulli-Stab voreingestellt oder vorhanden ist. Bewehrung und Spannglieder erscheinen erst, wenn es einen
-   Schichtquerschnitt gibt.
-3. **Voreinstellung für neue Stäbe:** bleibt „Timoshenko, 2 Knoten“.
