@@ -10,6 +10,8 @@
 #   J=1 scripts/apptest/lauf.sh neu        # nacheinander (Standard: halbe Zahl der Prozessoren)
 #   python3 scripts/apptest/pruefen.py neu
 #
+# Nach einem Lauf mit allen Modellen (ohne Muster) entsteht am Ende der Katalog katalog/App_Test_Katalog.pdf.
+#
 # Je Instanz ein eigenes, frisches Profil (eigener localStorage) in einem temporären Ordner außerhalb des Repos
 # (sonst überwacht VS Code zehntausende Cache-Dateien, ENOSPC), am Ende gelöscht. Nur ein Tab im Vordergrund, damit Timer nicht
 # gedrosselt werden. Der Runner wartet feste Zeiten; bei voller Last kann eine lange Rechnung die Wartezeit
@@ -18,7 +20,8 @@ set -e
 HIER=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HIER/../.." && pwd)
 NAME=${1:-neu}
-MUSTER=${2:-'t*.d2beam'}
+ALLE='t*.d2beam'
+MUSTER=${2:-$ALLE}
 VPORT=${VPORT:-5199}   # Port des vite-Servers (anderer Port, wenn 5199 schon belegt ist)
 J=${J:-$(( ($(nproc) + 1) / 2 ))}
 OUT=$HIER/ergebnisse/$NAME; mkdir -p "$OUT"
@@ -63,3 +66,14 @@ for ((i = 0; i < J; i++)); do
   RUNNER+=($!)
 done
 for p in "${RUNNER[@]}"; do wait "$p" || true; done
+
+# Katalog nur nach einem Lauf mit allen Modellen, sonst stünden darin fehlende oder alte Ergebnisse.
+# Vorher vite und Chrome beenden, sie werden nicht mehr gebraucht. Ein Fehler hier ändert nichts an den Ergebnissen.
+if [ "$MUSTER" = "$ALLE" ]; then
+  aufraeumen
+  trap - EXIT
+  echo "Katalog bauen ..."
+  if ! python3 "$HIER/katalog.py" "$NAME"; then
+    echo "Katalog nicht gebaut (siehe Meldung oben), die Ergebnisse in $OUT sind davon nicht betroffen."
+  fi
+fi

@@ -11,6 +11,8 @@ python3 scripts/apptest/pruefen.py neu      # Soll/Ist-Vergleich
 python3 scripts/apptest/katalog.py neu      # Katalog als PDF -> scripts/apptest/katalog/App_Test_Katalog.pdf
 ```
 
+`lauf.sh` baut den Katalog nach einem Lauf mit allen Modellen selbst; bei einzelnen Modellen (Muster) nicht.
+
 Neuer Test: Zeile in der Tabelle unten **und** Eintrag in `THEMEN` in `katalog.py`. Fehlt eins davon, bricht `katalog.py`
 mit einer Meldung ab.
 
