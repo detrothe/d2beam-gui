@@ -2,10 +2,13 @@ import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 
+import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
+
 import { button_neue_eingabe, show_video } from '../pages/haupt_2';
 import { standard_querschnitt_anlegen } from '../pages/querschnitte';
 import { list } from '../pages/cad_zustand';
 import { showDialog_info } from '../pages/cad_buttons';
+import { haken_css } from '../styles/dialog-css';
 
 // Willkommensdialog beim Start der App.
 // Erscheint bei jedem Start, bis "nicht mehr anzeigen" angehakt wird (Einstellung auch im Tab ꔷꔷꔷ).
@@ -137,7 +140,7 @@ export class drDialogWillkommen extends LitElement {
    @state() private letztesVorhanden = false;
    @state() private projektTitel = '';
 
-   static styles = css`
+   static styles = [haken_css, css`
       dialog {
          box-sizing: border-box;
          width: min(760px, calc(100vw - 32px));
@@ -332,16 +335,12 @@ export class drDialogWillkommen extends LitElement {
          align-items: center;
          gap: 8px;
          min-height: 36px;
-         cursor: pointer;
       }
-      .d2-start-nicht-mehr input {
-         width: 18px;
-         height: 18px;
-         margin: 0;
-         accent-color: var(--d2-accent);
+      .d2-start-nicht-mehr::part(base),
+      .d2-start-nicht-mehr::part(label) {
+         font: inherit;
       }
-      .d2-start button:focus-visible,
-      .d2-start input:focus-visible {
+      .d2-start button:focus-visible {
          outline: 3px solid #f2a33a;
          outline-offset: 2px;
       }
@@ -372,7 +371,7 @@ export class drDialogWillkommen extends LitElement {
             font-size: 0.875rem;
          }
       }
-   `;
+   `];
 
    //----------------------------------------------------------------------------------------------
    oeffnen(letztesVorhanden: boolean, projektTitel: string) {
@@ -555,10 +554,7 @@ export class drDialogWillkommen extends LitElement {
                         ${msg('Kurzinformationen zur grafischen Eingabe')}
                      </button>
                   </div>
-                  <label class="d2-start-nicht-mehr">
-                     <input type="checkbox" id="id_nicht_mehr_anzeigen" />
-                     ${msg('Diesen Dialog nicht mehr anzeigen')}
-                  </label>
+                  <sl-checkbox class="d2-start-nicht-mehr" id="id_nicht_mehr_anzeigen">${msg('Diesen Dialog nicht mehr anzeigen')}</sl-checkbox>
                </div>
             </section>
          </dialog>`;
