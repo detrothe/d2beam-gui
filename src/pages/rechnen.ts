@@ -284,7 +284,6 @@ let keineKonvergenzErreicht_eigv = false;
 let alpha_cr_2_low = false;
 let alpha_cr_erreicht_unter_1 = false     // Art B, Schichtenstab nichtlinear: α_cr < 1 im erreichten Zustand (fallender Ast)
 
-let eigenform_container_node = [] as TFArray3D[]
 let feder = [] as TSpring[]
 export let kombiTabelle_txt = [] as string[]
 export let lastfall_bezeichnung = [] as string[]
@@ -1448,13 +1447,8 @@ async function calculate() {
                 set_stabendkraefte(new TFArray3D(1, 6, 1, nelemTotal, 1, nkombinationen));
                 set_lagerkraefte(new TFArray3D(0, nnodes - 1, 0, 2, 0, nkombinationen - 1));
                 if (nNodeDisps > 0) { set_nodeDisp0Force(new TFArray3D_0(nNodeDisps, 3, nkombinationen)); nodeDisp0Force.zero(); }
-                eigenform_container_node.length = 0
                 eigenform_container_u.length = 0
                 for (let i = 0; i < nkombinationen; i++) {
-                    let a = new TFArray3D(1, nnodesTotal, 1, 3, 1, neigv)
-                    a.zero();
-                    eigenform_container_node.push(a)
-
                     let b = new TFArray2D(0, neq - 1, 1, neigv)
                     b.zero();
                     eigenform_container_u.push(b)
@@ -5227,7 +5221,6 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
                     }
 
                     for (j = 0; j < 3; j++) {
-                        eigenform_container_node[iKomb - 1].set(i + 1, j + 1, ieigv, disp[j])
                         if (Math.abs(disp[j]) > maxValue_eigv[iKomb - 1][ieigv - 1]) maxValue_eigv[iKomb - 1][ieigv - 1] = Math.abs(disp[j])
                     }
                 }
@@ -6356,12 +6349,8 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     set_stabendkraefte(new TFArray3D(1, 6, 1, nelemTotal, 1, nkombinationen));
     set_lagerkraefte(new TFArray3D(0, nnodes - 1, 0, 2, 0, nkombinationen - 1));
     if (nNodeDisps > 0) { set_nodeDisp0Force(new TFArray3D_0(nNodeDisps, 3, nkombinationen)); nodeDisp0Force.zero(); }
-    eigenform_container_node.length = 0
     eigenform_container_u.length = 0
     for (let i = 0; i < nkombinationen; i++) {
-        let a = new TFArray3D(1, nnodesTotal, 1, 3, 1, neigv)
-        eigenform_container_node.push(a)
-
         let b = new TFArray2D(0, neq - 1, 1, neigv)
         eigenform_container_u.push(b)
     }

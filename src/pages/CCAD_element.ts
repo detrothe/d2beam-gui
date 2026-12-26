@@ -456,10 +456,6 @@ export class TCAD_Einzellast extends TCAD_ElLast {
     stabbezug = true
     M = 0.0
 
-    /** @deprecated bisherige Einzellast senkrecht zum Stab, nur noch Pz; Px, alpha und stabbezug verwenden */
-    get P() { return this.Pz }
-    set P(wert: number) { this.Pz = wert }
-
     xM: number[] = Array(4).fill(0.0)   // Weltkoordinaten des gezeichneten Momentenpfeils
     zM: number[] = Array(4).fill(0.0)
 

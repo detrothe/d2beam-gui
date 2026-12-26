@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 26. Dezember 2026, V3.18.1 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 26. Dezember 2026, V3.18.2 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (26.12.2026):** V3.18.1 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
+- **Stand beim Sichern (26.12.2026):** V3.18.2 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
   läuft keine angefangene Arbeit; offen sind nur das Hochladen und die Vorschläge unten.
 - **Zuletzt fertig (26.12.2026):** V3.18.0: Vertikalkomponente beim Ersatzkraftverfahren (Variante A, Nutzer 26.12.2026):
   F_i = S_dv · m_i, alle Massen mit derselben Beschleunigung, S_dv bei T_v (Eigenform oder von Hand) oder als Größtwert, eigener
@@ -53,7 +53,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.18.0, 26.12.2026): 2992/2992 Prüfungen bestanden, 523 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
+  (V3.18.2, 26.12.2026): 2992/2992 Prüfungen bestanden, 523 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  t12c, t85a, t85a2, t85b, t85d und t86 (Vektoriteration), dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
   mit „Cannot read properties of null“ ab, einzeln wiederholen.
@@ -62,7 +63,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 26.12.2026, nicht bestätigt):** ganzes `dist/` von V3.18.1 (federgelenke) auf
+- **Hochladen ausstehend (Stand 26.12.2026, nicht bestätigt):** ganzes `dist/` von V3.18.2 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -71,8 +72,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Rollbalken im Dialog Zeitverlauf am Handy: fertig (V3.18.1).** Die Auswahlfelder mit langen Texten machten den Dialog breiter
   als das Fenster; bis 600 px sind sie jetzt höchstens 40 % so breit wie das Fenster. Prüfung mit
   `vorlagen/testwerkzeuge/dialog/zeitverlauf_breite.mjs` (nur lokal).
+- **Entwurf fertig, noch nicht umgesetzt (26.12.2026):** Bernoulli-Stäbe 1–4 (bisher Schichtenstab 1–4) auch mit normalem
+  Querschnitt, Standardstab heißt dann „Timoshenko, 2 Knoten“: `bernoullistab_entwurf.md`, am Ende drei offene Fragen.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.18.1 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.18.2 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
@@ -80,8 +83,6 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   4. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
   5. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
-  6. Restliche ungenutzte Methoden in linkedlist.ts/TFArray.ts und den Getter `P` in CCAD_element.ts prüfen, siehe
-     Abschnitt 8.
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
 
@@ -420,8 +421,10 @@ Regeln für Stil, Prüfungen und Modulaufbau stehen in `CLAUDE.md` im Projektord
   --noUnusedParameters` meldet jetzt nichts mehr. Ungenutzte Parameter gab es nicht: `noUnusedParameters` ist an;
   die Parameter mit `_` und die mit `@ts-ignore` in den Basisklassen bleiben, sie halten die Signatur für
   überschreibende Methoden und Rückrufe.
-- Offen (bewusst nicht gelöscht): ungenutzte Methoden der allgemeinen Hilfsklassen linkedlist.ts und TFArray.ts,
-  der veraltete Getter/Setter `P` in CCAD_element.ts; dr-tabelle.ts wird nur im eigenen Projekt `dr-tabelle`
+- V3.18.2: linkedlist.ts und TFArray.ts geprüft, beide rechnen richtig; sie bleiben mit allen Methoden (Nutzer 26.12.2026,
+  TFArray dient der Übernahme von altem Fortran-Code). TFArray belegt neue Felder mit 0 vor. Getter/Setter `P` in
+  CCAD_element.ts und das nie gelesene Feld `eigenform_container_node` in rechnen.ts entfernt.
+- Hinweis: dr-tabelle.ts wird nur im eigenen Projekt `dr-tabelle`
   geändert. Seit V3.9.16 ist `noUnusedLocals` in tsconfig.json an, `tsc` meldet neue ungenutzte Importe und Variablen.
 - Hinweis: V3.9.11 und V3.9.12 zeigten im Footer noch v3.9.10, ab V3.9.13 stimmt er wieder.
 - Werkzeuge (nur lokal): dependency-cruiser mit typescript@5 im Scratchpad, Skripte und Graphen in

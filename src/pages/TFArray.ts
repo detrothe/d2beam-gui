@@ -21,7 +21,7 @@ export class TFArray2D {
         this.maxCol = max_Col;
         this.konstante = -this.minCol * this.nrow - this.minRow;
         this.length = this.nrow * this.ncol;
-        this.marray = Array(this.length);
+        this.marray = Array(this.length).fill(0.0);
     }
 
     _(i: number, j: number) {                          // get value
@@ -88,7 +88,7 @@ export class TFArray3D {
         this.konstante = -this.minCol * this.nrow - this.minRow - this.nrow * this.ncol * this.minTab;
         this.rowcol = this.nrow * this.ncol
         this.length = this.nrow * this.ncol * this.ntab;
-        this.marray = Array(this.length);
+        this.marray = Array(this.length).fill(0.0);
     }
 
     _(i: number, j: number, k: number) {                          // get value
@@ -154,7 +154,7 @@ export class TFArray3D_0 {
         this.maxTab = nTab - 1;
         this.rowcol = this.nrow * this.ncol
         this.length = this.nrow * this.ncol * this.ntab;
-        this.marray = Array(this.length);
+        this.marray = Array(this.length).fill(0.0);
     }
 
     _(i: number, j: number, k: number) {                          // get value
