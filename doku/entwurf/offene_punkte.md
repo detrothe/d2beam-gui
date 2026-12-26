@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 26. Dezember 2026, V3.18.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 26. Dezember 2026, V3.18.1 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (26.12.2026):** V3.18.0 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
+- **Stand beim Sichern (26.12.2026):** V3.18.1 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
   läuft keine angefangene Arbeit; offen sind nur das Hochladen und die Vorschläge unten.
 - **Zuletzt fertig (26.12.2026):** V3.18.0: Vertikalkomponente beim Ersatzkraftverfahren (Variante A, Nutzer 26.12.2026):
   F_i = S_dv · m_i, alle Massen mit derselben Beschleunigung, S_dv bei T_v (Eigenform oder von Hand) oder als Größtwert, eigener
@@ -62,16 +62,17 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 26.12.2026, nicht bestätigt):** ganzes `dist/` von V3.18.0 (federgelenke) auf
+- **Hochladen ausstehend (Stand 26.12.2026, nicht bestätigt):** ganzes `dist/` von V3.18.1 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
   Zeitverlauf mit letztem Commit gegen Arbeitsstand vergleichen (`vergleich/vergleich.sh`), Dialoge bedienen und abbilden
   (`dialog/`: Rayleigh-Hilfe, Antwortspektrum).
-- **Kleinigkeit, noch nicht untersucht:** Der Dialog Zeitverlauf hat am Handy (390 px) einen waagerechten Rollbalken, etwas im
-  Dialog ist breiter als das Fenster.
+- **Rollbalken im Dialog Zeitverlauf am Handy: fertig (V3.18.1).** Die Auswahlfelder mit langen Texten machten den Dialog breiter
+  als das Fenster; bis 600 px sind sie jetzt höchstens 40 % so breit wie das Fenster. Prüfung mit
+  `vorlagen/testwerkzeuge/dialog/zeitverlauf_breite.mjs` (nur lokal).
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.18.0 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.18.1 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
@@ -224,7 +225,7 @@ Entwurf: `schichtenstab_entwurf.md`.
   „statisch + Erdbeben“ (θ). Tests t61a–f, Handbuch 13.8 und Kap. 16. Entscheidungen des Nutzers 21.12.2026.
   V3.9.5: Kurzdoku-Abschnitt „Normalkraft in der Dynamik: K − K_G und P-Δ“ (deutsch), V3.9.6 auch
   englisch und französisch.
-  Offen: N(t) im Zeitverlauf mitführen (nur auf Wunsch), Übersetzung von 13.8.
+  N(t) im Zeitverlauf mitführen: fertig (V3.16.0, Zeitintegration Stufe 5). Offen: Übersetzung von 13.8.
 - **Zeitintegration und Stoß** (`zeitintegration_entwurf.md`, Stufen 1–6, Tests t66–t70). **Stufe 1 fertig (V3.10.0):** Berechnungsart
   „dynamisch (Zeitintegration)“, Newmark und HHT-α linear am vollen System (`zv_direkt.ts`), Dateiversion 13, Rayleigh über zwei
   Frequenzen, Ausgabeschritt, Energiebilanz, Handbuch Kap. 22, Kurzdoku de/en/fr, t66. **Stufe 2 fertig (V3.11.0):**
@@ -366,7 +367,7 @@ Offen und erledigt (chronologisch):
 
 ## 6. Dokumentation und Übersetzung
 
-- Theorie-Handbuch (139 Seiten, Kap. 1–22) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Theorie-Handbuch (155 Seiten, Kap. 1–22) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
 - V3.9.23: Kurzdoku englisch und französisch, Abschnitt Vorspannung auf dem deutschen Stand (ohne Verbund P3a–c, Grenzen
   für σ_p, vier Beispiele im Tutorial).

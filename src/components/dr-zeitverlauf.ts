@@ -108,6 +108,24 @@ export class drZeitverlauf extends LitElement {
          dialog::backdrop {
             background: hsl(201 50% 40% /0.5);
          }
+
+         td select {
+            max-width: 18rem;
+         }
+
+         /* Smartphone: lange Auswahltexte dürfen den Dialog nicht breiter machen als das Fenster */
+         @media (max-width: 600px) {
+            td select,
+            td textarea {
+               box-sizing: border-box;
+               max-width: 40vw;
+            }
+
+            input[type='file'] {
+               box-sizing: border-box;
+               max-width: 100%;
+            }
+         }
       `];
    }
 
