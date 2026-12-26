@@ -50,12 +50,13 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
-- **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 16 min) bzw.
+- **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
+  als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
   (V3.18.0, 26.12.2026): 2992/2992 Prüfungen bestanden, 523 Ergebnisdateien. Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
-  ENOSPC beim Datei-Watcher von VS Code). Das erste Modell einer frisch gestarteten Chrome-Instanz bricht gelegentlich mit
-  „Cannot read properties of null“ ab; einzeln wiederholen.
+  ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
+  mit „Cannot read properties of null“ ab, einzeln wiederholen.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
 - **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 155 Seiten, Stand 26.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
@@ -65,7 +66,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
-  Zeitverlauf mit letztem Commit gegen Arbeitsstand vergleichen (`vergleich/vergleich.sh`).
+  Zeitverlauf mit letztem Commit gegen Arbeitsstand vergleichen (`vergleich/vergleich.sh`), Dialoge bedienen und abbilden
+  (`dialog/`: Rayleigh-Hilfe, Antwortspektrum).
+- **Kleinigkeit, noch nicht untersucht:** Der Dialog Zeitverlauf hat am Handy (390 px) einen waagerechten Rollbalken, etwas im
+  Dialog ist breiter als das Fenster.
 - **Vorschläge für den nächsten Schritt:**
   1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.18.0 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
