@@ -634,10 +634,6 @@
   <source>Art des Stabes</source>
   <target>Tipo de elemento</target>
 </trans-unit>
-<trans-unit id="sd64c04f6cc0ee34c">
-  <source>Biegestab d2beam</source>
-  <target>viga d2beam</target>
-</trans-unit>
 <trans-unit id="s293d1a977716f4a1">
   <source>FW-Stab Zug + Druck</source>
   <target>Tracción + compresión</target>
@@ -4773,10 +4769,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Brutto</source>
   <target>Bruto</target>
 </trans-unit>
-<trans-unit id="s4ffc495d5d504de1">
-  <source>Schichtenquerschnitt für Schichtenstäbe</source>
-  <target>Sección por capas para barras por capas</target>
-</trans-unit>
 <trans-unit id="s2a244785270a6298">
   <source>Querschnitt erzeugen</source>
   <target>Generar sección</target>
@@ -4833,22 +4825,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Schichten</source>
   <target>capas</target>
 </trans-unit>
-<trans-unit id="sd469cbfcdd05243a">
-  <source>Schichtenstab 1 (ε, κ linear)</source>
-  <target>Barra por capas 1 (ε, κ lineal)</target>
-</trans-unit>
-<trans-unit id="s1839a0cf5ff1d661">
-  <source>Schichtenstab 2 (ε, κ quadratisch)</source>
-  <target>Barra por capas 2 (ε, κ cuadrática)</target>
-</trans-unit>
-<trans-unit id="s5d0f8fb712128adc">
-  <source>Schichtenstab 3 (ε, κ kubisch)</source>
-  <target>Barra por capas 3 (ε, κ cúbica)</target>
-</trans-unit>
-<trans-unit id="s0ae54294aa9a164e">
-  <source>Schichtenstab 4 (ε, κ x⁴)</source>
-  <target>Barra por capas 4 (ε, κ x⁴)</target>
-</trans-unit>
 <trans-unit id="scc77288ab9fb7769">
   <source>Bewehrungssatz</source>
   <target>Conjunto de armadura</target>
@@ -4868,14 +4844,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s4b875fe4aab82fc4">
   <source>neuer Bewehrungssatz</source>
   <target>nuevo conjunto de armadura</target>
-</trans-unit>
-<trans-unit id="s5d12e698edfe21d8">
-  <source>Schichtenquerschnitt für neue Schichtenstäbe</source>
-  <target>Sección por capas para nuevas barras por capas</target>
-</trans-unit>
-<trans-unit id="sb16f48c96f790a1a">
-  <source>Es ist noch kein Schichtenquerschnitt definiert (Tab Querschnitte)</source>
-  <target>Todavía no hay ninguna sección por capas (pestaña Secciones)</target>
 </trans-unit>
 <trans-unit id="s52c9e7dfaaa68f00">
   <source>löschen</source>
@@ -6840,25 +6808,9 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Spannglied anlegen (Strang)</source>
         <target>Crear tendón (línea de barras)</target>
 </trans-unit>
-<trans-unit id="s1ddac201e2dee3aa">
-  <source>Die Stäbe (Schichtenstäbe oder Biegestäbe d2beam) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Biegestab rechnet d2beam mit ideellen Querschnittswerten.</source>
-        <target>Las barras (barras por capas o vigas d2beam) deben estar sin huecos sobre una recta y tener la misma dirección. En el siguiente diálogo introduces el trazado del tendón en toda la longitud; en el cálculo cada barra recibe su tramo. El pretensado en sí es luego una carga de elemento (pretensado) sobre las barras. En las vigas d2beam calcula con las propiedades de la sección homogeneizada.</target>
-</trans-unit>
 <trans-unit id="s4a5019c30e7d56d6">
   <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Biegestab zentrisch)</source>
         <target>Con un tendón en la barra, σ_v es la tensión σ_p0 en el tendón (sin tendón, centrado en vigas)</target>
-</trans-unit>
-<trans-unit id="sc438dbbeb27bc8d2">
-  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Biegestab d2beam gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
-        <target>x en m desde el inicio de la parte elástica de la barra, medido desde el inicio o el final de la barra; x_e vacío = hasta el otro extremo. Conjunto „—“ = fila sin armadura. anclado: extremo con gancho o placa de anclaje, solo actúa con material no lineal. En las vigas d2beam las capas entran en la sección homogeneizada con n = E_s / E.</target>
-</trans-unit>
-<trans-unit id="s1024c5027dd12dcf">
-  <source>Bewehrungslagen für Schichtenstäbe und Biegestäbe d2beam (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
-        <target>Capas de armadura para barras por capas y vigas d2beam (allí sección homogeneizada), se colocan después sobre las barras como cargas repartidas</target>
-</trans-unit>
-<trans-unit id="s7f4c718afc136b0b">
-  <source>Neues Spannglied: Schichtenstäbe oder Biegestäbe d2beam auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
-        <target>Nuevo tendón: seleccionar barras por capas o vigas d2beam sobre una recta, „Editar barras seleccionadas“, „Crear tendón“.</target>
 </trans-unit>
 <trans-unit id="s242244c7d728763b">
   <source>ideelle Querschnittswerte</source>
@@ -6887,10 +6839,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="se6a5a3a36148351c">
   <source>Vorspannung über ein Spannglied beim Biegestab: Bauphasen kommen in einer späteren Ausbaustufe</source>
         <target>Pretensado mediante tendón en vigas: las fases constructivas vendrán en una etapa posterior</target>
-</trans-unit>
-<trans-unit id="saaee93a87ed1aaf7">
-  <source>Ein Spannglied ist nur in Schichtenstäben und Biegestäben d2beam möglich, nicht in Fachwerkstäben.</source>
-        <target>Un tendón solo es posible en barras por capas y vigas d2beam, no en barras de celosía.</target>
 </trans-unit>
 <trans-unit id="sc5d712799f9cc3e4">
   <source>Spannglieder: σ_p und P = σ_p · A_p</source>
@@ -8091,6 +8039,86 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="scfa2077b11b0219e">
   <source>Hinweis: Stäbe ohne Zwischenknoten: <x id="0" equiv-text="${e.ungeteilt.join(', ')}"/>. Ihre Masse sitzt ganz an den Enden, die Biegung im Feld fehlt. Teile sie in mindestens 4 Elemente.</source>
   <target>Nota: barras sin nudos intermedios: <x id="0" equiv-text="${e.ungeteilt.join(', ')}"/>. Su masa está por completo en los extremos, falta la flexión en el vano. Divídelas en al menos 4 elementos.</target>
+</trans-unit>
+<trans-unit id="s8a11eb3a6d3f3f5e">
+  <source>Die Stäbe (Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Timoshenko-Stab rechnet d2beam mit ideellen Querschnittswerten.</source>
+  <target>Las barras (barras de Timoshenko o barras de Bernoulli con sección por capas) deben estar sin huecos sobre una recta y tener la misma dirección. En el siguiente diálogo introduces el trazado del tendón en toda la longitud; en el cálculo cada barra recibe su tramo. El pretensado en sí es luego una carga de elemento (pretensado) sobre las barras. En las barras de Timoshenko d2beam calcula con las propiedades de la sección homogeneizada.</target>
+</trans-unit>
+<trans-unit id="s7f54a642d663c12d">
+  <source>Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.</source>
+  <target>Rígida a cortante, el factor de cortante de la sección no actúa. Esta barra también tiene dos nudos, los grados de libertad adicionales están en su interior.</target>
+</trans-unit>
+<trans-unit id="s419b3252438a51ea">
+  <source>Mit diesem Querschnitt ist beim Bernoulli-Stab keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
+  <target>Con esta sección no es posible armadura en la barra de Bernoulli. La armadura existente se elimina con ok.</target>
+</trans-unit>
+<trans-unit id="sd405c1a2e7780ae5">
+  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
+  <target>x en m desde el inicio de la parte elástica de la barra, medido desde el inicio o el final de la barra; x_e vacío = hasta el otro extremo. Conjunto „—“ = fila sin armadura. anclado: extremo con gancho o placa de anclaje, solo actúa con material no lineal. En las barras de Timoshenko las capas entran en la sección homogeneizada con n = E_s / E.</target>
+</trans-unit>
+<trans-unit id="s0198aa3a7ab04730">
+  <source>Für diese Art des Stabes gibt es noch keinen Querschnitt.</source>
+  <target>Todavía no hay ninguna sección para este tipo de barra.</target>
+</trans-unit>
+<trans-unit id="sef16c46a5a54801b">
+  <source>Der Querschnitt <x id="0" equiv-text="${this.q_gewuenscht}"/> passt nicht zu dieser Art des Stabes, gewählt ist jetzt <x id="1" equiv-text="${name}"/>.</source>
+  <target>La sección <x id="0" equiv-text="${this.q_gewuenscht}"/> no es adecuada para este tipo de barra, ahora está seleccionada <x id="1" equiv-text="${name}"/>.</target>
+</trans-unit>
+<trans-unit id="s618ae00b0ccffb34">
+  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben.</source>
+  <target>Las secciones por capas solo funcionan con barras de Bernoulli.</target>
+</trans-unit>
+<trans-unit id="sb76fd69ce471ddb1">
+  <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
+  <target>Capas de armadura para barras de Bernoulli con sección por capas y barras de Timoshenko (allí sección homogeneizada), se colocan después sobre las barras como cargas repartidas</target>
+</trans-unit>
+<trans-unit id="sb7a642ad290ab661">
+  <source>Neues Spannglied: Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
+  <target>Nuevo tendón: seleccionar barras de Timoshenko o barras de Bernoulli con sección por capas sobre una recta, „Editar barras seleccionadas“, „Crear tendón“.</target>
+</trans-unit>
+<trans-unit id="s0a7047e48f3ce307">
+  <source>Querschnitt für neue Bernoulli-Stäbe</source>
+  <target>Sección para nuevas barras de Bernoulli</target>
+</trans-unit>
+<trans-unit id="s4972c0bd0321579f">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: barra de Bernoulli con sección normal solo sin armadura. Usa una sección por capas o la barra de Timoshenko.</target>
+</trans-unit>
+<trans-unit id="s53c9860616b3fee3">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: barra de Bernoulli con sección normal solo sin tendón. Usa una sección por capas o la barra de Timoshenko.</target>
+</trans-unit>
+<trans-unit id="s414f48281087f8c5">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la fluencia y la retracción no son posibles con la barra de Bernoulli. Usa la barra de Timoshenko.</target>
+</trans-unit>
+<trans-unit id="s95c6083ecfc91eb3">
+  <source>Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.</source>
+  <target>Barra de Bernoulli: las fases constructivas llegarán en una etapa posterior. Usa la barra de Timoshenko.</target>
+</trans-unit>
+<trans-unit id="s34775a7376d97b32">
+  <source>Ein Spannglied ist nur in Timoshenko-Stäben und in Bernoulli-Stäben mit Schichtenquerschnitt möglich.</source>
+  <target>Un tendón solo es posible en barras de Timoshenko y en barras de Bernoulli con sección por capas.</target>
+</trans-unit>
+<trans-unit id="s0a004f63def4ed8b">
+  <source>Timoshenko, 2 Knoten</source>
+  <target>Timoshenko, 2 nudos</target>
+</trans-unit>
+<trans-unit id="sd3acf8ec6a854c77">
+  <source>Bernoulli 1 (w kubisch)</source>
+  <target>Bernoulli 1 (w cúbica)</target>
+</trans-unit>
+<trans-unit id="sdcf0f204437033f1">
+  <source>Bernoulli 2 (w Grad 4)</source>
+  <target>Bernoulli 2 (w grado 4)</target>
+</trans-unit>
+<trans-unit id="sa5880f9d399966fd">
+  <source>Bernoulli 3 (w Grad 5)</source>
+  <target>Bernoulli 3 (w grado 5)</target>
+</trans-unit>
+<trans-unit id="s74fa274ad2d21c99">
+  <source>Bernoulli 4 (w Grad 6)</source>
+  <target>Bernoulli 4 (w grado 6)</target>
 </trans-unit>
 </body>
 </file>

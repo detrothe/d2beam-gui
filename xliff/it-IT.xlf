@@ -357,10 +357,6 @@
   <source>Art des Stabes</source>
   <target>Tipo di asta</target>
 </trans-unit>
-<trans-unit id="sd64c04f6cc0ee34c">
-  <source>Biegestab d2beam</source>
-  <target>Asta inflessa d2beam</target>
-</trans-unit>
 <trans-unit id="s293d1a977716f4a1">
   <source>FW-Stab Zug + Druck</source>
   <target>Asta reticolare trazione + compressione</target>
@@ -4772,10 +4768,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Brutto</source>
   <target>Lorda</target>
 </trans-unit>
-<trans-unit id="s4ffc495d5d504de1">
-  <source>Schichtenquerschnitt für Schichtenstäbe</source>
-  <target>Sezione a strati per aste a strati</target>
-</trans-unit>
 <trans-unit id="s2a244785270a6298">
   <source>Querschnitt erzeugen</source>
   <target>Genera sezione</target>
@@ -4832,22 +4824,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Schichten</source>
   <target>strati</target>
 </trans-unit>
-<trans-unit id="sd469cbfcdd05243a">
-  <source>Schichtenstab 1 (ε, κ linear)</source>
-  <target>Asta a strati 1 (ε, κ lineare)</target>
-</trans-unit>
-<trans-unit id="s1839a0cf5ff1d661">
-  <source>Schichtenstab 2 (ε, κ quadratisch)</source>
-  <target>Asta a strati 2 (ε, κ quadratica)</target>
-</trans-unit>
-<trans-unit id="s5d0f8fb712128adc">
-  <source>Schichtenstab 3 (ε, κ kubisch)</source>
-  <target>Asta a strati 3 (ε, κ cubica)</target>
-</trans-unit>
-<trans-unit id="s0ae54294aa9a164e">
-  <source>Schichtenstab 4 (ε, κ x⁴)</source>
-  <target>Asta a strati 4 (ε, κ x⁴)</target>
-</trans-unit>
 <trans-unit id="scc77288ab9fb7769">
   <source>Bewehrungssatz</source>
   <target>Set di armatura</target>
@@ -4867,14 +4843,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s4b875fe4aab82fc4">
   <source>neuer Bewehrungssatz</source>
   <target>nuovo set di armatura</target>
-</trans-unit>
-<trans-unit id="s5d12e698edfe21d8">
-  <source>Schichtenquerschnitt für neue Schichtenstäbe</source>
-  <target>Sezione a strati per nuove aste a strati</target>
-</trans-unit>
-<trans-unit id="sb16f48c96f790a1a">
-  <source>Es ist noch kein Schichtenquerschnitt definiert (Tab Querschnitte)</source>
-  <target>Non è ancora definita nessuna sezione a strati (scheda Sezioni)</target>
 </trans-unit>
 <trans-unit id="s52c9e7dfaaa68f00">
   <source>löschen</source>
@@ -6839,25 +6807,9 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannglied anlegen (Strang)</source>
         <target>Crea cavo (allineamento di aste)</target>
 </trans-unit>
-<trans-unit id="s1ddac201e2dee3aa">
-  <source>Die Stäbe (Schichtenstäbe oder Biegestäbe d2beam) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Biegestab rechnet d2beam mit ideellen Querschnittswerten.</source>
-        <target>Le aste (aste a strati o aste inflesse d2beam) devono stare senza interruzioni su una retta ed essere orientate nello stesso verso. Nel dialogo seguente inserisci il tracciato del cavo su tutta la lunghezza; nel calcolo ogni asta riceve il suo tratto. La precompressione stessa è poi un carico di elemento (precompressione) sulle aste. Per le aste inflesse d2beam calcola con le caratteristiche della sezione omogeneizzata.</target>
-</trans-unit>
 <trans-unit id="s4a5019c30e7d56d6">
   <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Biegestab zentrisch)</source>
         <target>Con un cavo nell’asta, σ_v è la tensione σ_p0 nel cavo (senza cavo, centrata per le aste inflesse)</target>
-</trans-unit>
-<trans-unit id="sc438dbbeb27bc8d2">
-  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Biegestab d2beam gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
-        <target>x in m dall’inizio della parte elastica dell’asta, misurato dall’inizio o dalla fine dell’asta; x_e vuoto = fino all’altra estremità. Set „—“ = riga senza armatura. ancorato: estremità con uncino o piastra di ancoraggio, agisce solo con materiale non lineare. Per le aste inflesse d2beam gli strati entrano nella sezione omogeneizzata con n = E_s / E.</target>
-</trans-unit>
-<trans-unit id="s1024c5027dd12dcf">
-  <source>Bewehrungslagen für Schichtenstäbe und Biegestäbe d2beam (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
-        <target>Strati di armatura per aste a strati e aste inflesse d2beam (lì sezione omogeneizzata), posati poi sulle aste come carichi distribuiti</target>
-</trans-unit>
-<trans-unit id="s7f4c718afc136b0b">
-  <source>Neues Spannglied: Schichtenstäbe oder Biegestäbe d2beam auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
-        <target>Nuovo cavo: selezionare aste a strati o aste inflesse d2beam su una retta, „Modifica aste selezionate“, „Crea cavo“.</target>
 </trans-unit>
 <trans-unit id="s242244c7d728763b">
   <source>ideelle Querschnittswerte</source>
@@ -6886,10 +6838,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="se6a5a3a36148351c">
   <source>Vorspannung über ein Spannglied beim Biegestab: Bauphasen kommen in einer späteren Ausbaustufe</source>
         <target>Precompressione tramite cavo nelle aste inflesse: le fasi costruttive verranno in una fase successiva</target>
-</trans-unit>
-<trans-unit id="saaee93a87ed1aaf7">
-  <source>Ein Spannglied ist nur in Schichtenstäben und Biegestäben d2beam möglich, nicht in Fachwerkstäben.</source>
-        <target>Un cavo è possibile solo nelle aste a strati e nelle aste inflesse d2beam, non nelle aste reticolari.</target>
 </trans-unit>
 <trans-unit id="sc5d712799f9cc3e4">
   <source>Spannglieder: σ_p und P = σ_p · A_p</source>
@@ -8090,6 +8038,86 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="scfa2077b11b0219e">
   <source>Hinweis: Stäbe ohne Zwischenknoten: <x id="0" equiv-text="${e.ungeteilt.join(', ')}"/>. Ihre Masse sitzt ganz an den Enden, die Biegung im Feld fehlt. Teile sie in mindestens 4 Elemente.</source>
   <target>Nota: aste senza nodi intermedi: <x id="0" equiv-text="${e.ungeteilt.join(', ')}"/>. La loro massa si trova tutta alle estremità, manca la flessione in campata. Dividile in almeno 4 elementi.</target>
+</trans-unit>
+<trans-unit id="s8a11eb3a6d3f3f5e">
+  <source>Die Stäbe (Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Timoshenko-Stab rechnet d2beam mit ideellen Querschnittswerten.</source>
+  <target>Le aste (aste di Timoshenko o aste di Bernoulli con sezione a strati) devono stare senza interruzioni su una retta ed essere orientate nello stesso verso. Nel dialogo seguente inserisci il tracciato del cavo su tutta la lunghezza; nel calcolo ogni asta riceve il suo tratto. La precompressione stessa è poi un carico di elemento (precompressione) sulle aste. Per le aste di Timoshenko d2beam calcola con le caratteristiche della sezione omogeneizzata.</target>
+</trans-unit>
+<trans-unit id="s7f54a642d663c12d">
+  <source>Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.</source>
+  <target>Rigida a taglio, il fattore di taglio della sezione non ha effetto. Anche quest’asta ha due nodi, i gradi di libertà aggiuntivi sono all’interno.</target>
+</trans-unit>
+<trans-unit id="s419b3252438a51ea">
+  <source>Mit diesem Querschnitt ist beim Bernoulli-Stab keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
+  <target>Con questa sezione l’asta di Bernoulli non può avere armatura. L’armatura presente viene rimossa con ok.</target>
+</trans-unit>
+<trans-unit id="sd405c1a2e7780ae5">
+  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
+  <target>x in m dall’inizio della parte elastica dell’asta, misurato dall’inizio o dalla fine dell’asta; x_e vuoto = fino all’altra estremità. Set „—“ = riga senza armatura. ancorato: estremità con uncino o piastra di ancoraggio, agisce solo con materiale non lineare. Per le aste di Timoshenko gli strati entrano nella sezione omogeneizzata con n = E_s / E.</target>
+</trans-unit>
+<trans-unit id="s0198aa3a7ab04730">
+  <source>Für diese Art des Stabes gibt es noch keinen Querschnitt.</source>
+  <target>Non esiste ancora una sezione per questo tipo di asta.</target>
+</trans-unit>
+<trans-unit id="sef16c46a5a54801b">
+  <source>Der Querschnitt <x id="0" equiv-text="${this.q_gewuenscht}"/> passt nicht zu dieser Art des Stabes, gewählt ist jetzt <x id="1" equiv-text="${name}"/>.</source>
+  <target>La sezione <x id="0" equiv-text="${this.q_gewuenscht}"/> non è adatta a questo tipo di asta, ora è selezionata <x id="1" equiv-text="${name}"/>.</target>
+</trans-unit>
+<trans-unit id="s618ae00b0ccffb34">
+  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben.</source>
+  <target>Le sezioni a strati funzionano solo con aste di Bernoulli.</target>
+</trans-unit>
+<trans-unit id="sb76fd69ce471ddb1">
+  <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
+  <target>Strati di armatura per aste di Bernoulli con sezione a strati e aste di Timoshenko (lì sezione omogeneizzata), posati poi sulle aste come carichi distribuiti</target>
+</trans-unit>
+<trans-unit id="sb7a642ad290ab661">
+  <source>Neues Spannglied: Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
+  <target>Nuovo cavo: selezionare aste di Timoshenko o aste di Bernoulli con sezione a strati su una retta, „Modifica aste selezionate“, „Crea cavo“.</target>
+</trans-unit>
+<trans-unit id="s0a7047e48f3ce307">
+  <source>Querschnitt für neue Bernoulli-Stäbe</source>
+  <target>Sezione per le nuove aste di Bernoulli</target>
+</trans-unit>
+<trans-unit id="s4972c0bd0321579f">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: asta di Bernoulli con sezione normale solo senza armatura. Usa una sezione a strati o l’asta di Timoshenko.</target>
+</trans-unit>
+<trans-unit id="s53c9860616b3fee3">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: asta di Bernoulli con sezione normale solo senza cavo. Usa una sezione a strati o l’asta di Timoshenko.</target>
+</trans-unit>
+<trans-unit id="s414f48281087f8c5">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: viscosità e ritiro non sono possibili con l’asta di Bernoulli. Usa l’asta di Timoshenko.</target>
+</trans-unit>
+<trans-unit id="s95c6083ecfc91eb3">
+  <source>Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.</source>
+  <target>Asta di Bernoulli: le fasi costruttive arriveranno in una versione successiva. Usa l’asta di Timoshenko.</target>
+</trans-unit>
+<trans-unit id="s34775a7376d97b32">
+  <source>Ein Spannglied ist nur in Timoshenko-Stäben und in Bernoulli-Stäben mit Schichtenquerschnitt möglich.</source>
+  <target>Un cavo è possibile solo nelle aste di Timoshenko e nelle aste di Bernoulli con sezione a strati.</target>
+</trans-unit>
+<trans-unit id="s0a004f63def4ed8b">
+  <source>Timoshenko, 2 Knoten</source>
+  <target>Timoshenko, 2 nodi</target>
+</trans-unit>
+<trans-unit id="sd3acf8ec6a854c77">
+  <source>Bernoulli 1 (w kubisch)</source>
+  <target>Bernoulli 1 (w cubica)</target>
+</trans-unit>
+<trans-unit id="sdcf0f204437033f1">
+  <source>Bernoulli 2 (w Grad 4)</source>
+  <target>Bernoulli 2 (w grado 4)</target>
+</trans-unit>
+<trans-unit id="sa5880f9d399966fd">
+  <source>Bernoulli 3 (w Grad 5)</source>
+  <target>Bernoulli 3 (w grado 5)</target>
+</trans-unit>
+<trans-unit id="s74fa274ad2d21c99">
+  <source>Bernoulli 4 (w Grad 6)</source>
+  <target>Bernoulli 4 (w grado 6)</target>
 </trans-unit>
 </body>
 </file>

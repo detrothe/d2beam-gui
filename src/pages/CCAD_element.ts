@@ -74,7 +74,7 @@ export class TCAD_Stab extends TCAD_Element {
     //―――――――――――――――――――――――――――――――――――――――――
     elNo = -1                            // laufende Nummer, wird in cad_rechnen vergeben (Ergebnisse)
     ID = ++stab_ID_counter;              // feste Nummer der Eingabe (Bauphasen, Anzeige im Tab System)
-    stabTyp = 0;                         // siehe stabtypen.ts: 0 Biegestab, 1–3 Fachwerkstab, 4–7 Schichtenstab
+    stabTyp = 0;                         // siehe stabtypen.ts: 0 Timoshenko-Stab, 1–3 Fachwerkstab, 4–7 Bernoulli-Stab
     int_art = 1;                         // Schichtenstab: Integration entlang des Stabes, 0 = Gauss, 1 = Lobatto
     n_int = 3;                           // Schichtenstab: Anzahl Stützstellen
     qs_umgekehrt = false;                // Schichtenstab mit veränderlichem Querschnitt: Ende des Querschnitts am Stabanfang

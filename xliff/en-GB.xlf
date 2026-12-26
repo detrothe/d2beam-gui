@@ -633,10 +633,6 @@
   <source>Art des Stabes</source>
   <target>Member type</target>
 </trans-unit>
-<trans-unit id="sd64c04f6cc0ee34c">
-  <source>Biegestab d2beam</source>
-  <target>Beam d2beam</target>
-</trans-unit>
 <trans-unit id="s293d1a977716f4a1">
   <source>FW-Stab Zug + Druck</source>
   <target>Truss member (tension + compression)</target>
@@ -4772,10 +4768,6 @@ The file is saved in the default download folder</target>
   <source>Brutto</source>
   <target>Gross</target>
 </trans-unit>
-<trans-unit id="s4ffc495d5d504de1">
-  <source>Schichtenquerschnitt für Schichtenstäbe</source>
-  <target>Layered cross-section for layered beams</target>
-</trans-unit>
 <trans-unit id="s2a244785270a6298">
   <source>Querschnitt erzeugen</source>
   <target>Generate cross-section</target>
@@ -4832,22 +4824,6 @@ The file is saved in the default download folder</target>
   <source>Schichten</source>
   <target>layers</target>
 </trans-unit>
-<trans-unit id="sd469cbfcdd05243a">
-  <source>Schichtenstab 1 (ε, κ linear)</source>
-  <target>Layered beam 1 (ε, κ linear)</target>
-</trans-unit>
-<trans-unit id="s1839a0cf5ff1d661">
-  <source>Schichtenstab 2 (ε, κ quadratisch)</source>
-  <target>Layered beam 2 (ε, κ quadratic)</target>
-</trans-unit>
-<trans-unit id="s5d0f8fb712128adc">
-  <source>Schichtenstab 3 (ε, κ kubisch)</source>
-  <target>Layered beam 3 (ε, κ cubic)</target>
-</trans-unit>
-<trans-unit id="s0ae54294aa9a164e">
-  <source>Schichtenstab 4 (ε, κ x⁴)</source>
-  <target>Layered beam 4 (ε, κ x⁴)</target>
-</trans-unit>
 <trans-unit id="scc77288ab9fb7769">
   <source>Bewehrungssatz</source>
   <target>Reinforcement set</target>
@@ -4867,14 +4843,6 @@ The file is saved in the default download folder</target>
 <trans-unit id="s4b875fe4aab82fc4">
   <source>neuer Bewehrungssatz</source>
   <target>new reinforcement set</target>
-</trans-unit>
-<trans-unit id="s5d12e698edfe21d8">
-  <source>Schichtenquerschnitt für neue Schichtenstäbe</source>
-  <target>Layered cross-section for new layered beams</target>
-</trans-unit>
-<trans-unit id="sb16f48c96f790a1a">
-  <source>Es ist noch kein Schichtenquerschnitt definiert (Tab Querschnitte)</source>
-  <target>No layered cross-section defined yet (Cross-sections tab)</target>
 </trans-unit>
 <trans-unit id="s52c9e7dfaaa68f00">
   <source>löschen</source>
@@ -6839,25 +6807,9 @@ The file is saved in the default download folder</target>
   <source>Spannglied anlegen (Strang)</source>
         <target>Create tendon (line of members)</target>
 </trans-unit>
-<trans-unit id="s1ddac201e2dee3aa">
-  <source>Die Stäbe (Schichtenstäbe oder Biegestäbe d2beam) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Biegestab rechnet d2beam mit ideellen Querschnittswerten.</source>
-        <target>The members (layered members or d2beam beams) must lie on one straight line without gaps and run in the same direction. In the following dialog you enter the profile of the tendon over the whole length; for the analysis each member gets its piece. The prestressing itself is then an element load (prestressing) on the members. For beams, d2beam uses the transformed (ideal) section properties.</target>
-</trans-unit>
 <trans-unit id="s4a5019c30e7d56d6">
   <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Biegestab zentrisch)</source>
         <target>With a tendon in the member, σ_v is the stress σ_p0 in the tendon (without a tendon, concentric for beams)</target>
-</trans-unit>
-<trans-unit id="sc438dbbeb27bc8d2">
-  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Biegestab d2beam gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
-        <target>x in m from the start of the elastic part of the member, measured from the member start or end; empty x_e = up to the other end. Set “—” = row without reinforcement. anchored: end with hook or anchor plate, only effective with nonlinear material. For d2beam beams the layers enter the transformed section properties with n = E_s / E.</target>
-</trans-unit>
-<trans-unit id="s1024c5027dd12dcf">
-  <source>Bewehrungslagen für Schichtenstäbe und Biegestäbe d2beam (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
-        <target>Reinforcement layers for layered members and d2beam beams (transformed section properties there), later placed on members like distributed loads</target>
-</trans-unit>
-<trans-unit id="s7f4c718afc136b0b">
-  <source>Neues Spannglied: Schichtenstäbe oder Biegestäbe d2beam auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
-        <target>New tendon: select layered members or d2beam beams on a straight line, “Edit selected members”, “Create tendon”.</target>
 </trans-unit>
 <trans-unit id="s242244c7d728763b">
   <source>ideelle Querschnittswerte</source>
@@ -6886,10 +6838,6 @@ The file is saved in the default download folder</target>
 <trans-unit id="se6a5a3a36148351c">
   <source>Vorspannung über ein Spannglied beim Biegestab: Bauphasen kommen in einer späteren Ausbaustufe</source>
         <target>Prestressing by a tendon in beams: construction stages will follow in a later stage</target>
-</trans-unit>
-<trans-unit id="saaee93a87ed1aaf7">
-  <source>Ein Spannglied ist nur in Schichtenstäben und Biegestäben d2beam möglich, nicht in Fachwerkstäben.</source>
-        <target>A tendon is only possible in layered members and d2beam beams, not in truss members.</target>
 </trans-unit>
 <trans-unit id="sc5d712799f9cc3e4">
   <source>Spannglieder: σ_p und P = σ_p · A_p</source>
@@ -8090,6 +8038,86 @@ The file is saved in the default download folder</target>
 <trans-unit id="scfa2077b11b0219e">
   <source>Hinweis: Stäbe ohne Zwischenknoten: <x id="0" equiv-text="${e.ungeteilt.join(', ')}"/>. Ihre Masse sitzt ganz an den Enden, die Biegung im Feld fehlt. Teile sie in mindestens 4 Elemente.</source>
   <target>Note: members without intermediate nodes: <x id="0" equiv-text="${e.ungeteilt.join(', ')}"/>. Their mass sits entirely at the ends, the bending in the span is missing. Divide them into at least 4 elements.</target>
+</trans-unit>
+<trans-unit id="s8a11eb3a6d3f3f5e">
+  <source>Die Stäbe (Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Timoshenko-Stab rechnet d2beam mit ideellen Querschnittswerten.</source>
+  <target>The members (Timoshenko beams or Bernoulli beams with a layered cross-section) must lie on one straight line without gaps and run in the same direction. In the following dialog you enter the profile of the tendon over the whole length; for the analysis each member gets its piece. The prestressing itself is then an element load (prestressing) on the members. For Timoshenko beams, d2beam uses the transformed (ideal) section properties.</target>
+</trans-unit>
+<trans-unit id="s7f54a642d663c12d">
+  <source>Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.</source>
+  <target>Rigid in shear, the shear factor of the cross-section has no effect. This member also has two nodes; the additional degrees of freedom are inside the element.</target>
+</trans-unit>
+<trans-unit id="s419b3252438a51ea">
+  <source>Mit diesem Querschnitt ist beim Bernoulli-Stab keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
+  <target>With this cross-section, no reinforcement is possible for the Bernoulli beam. The existing reinforcement is removed with ok.</target>
+</trans-unit>
+<trans-unit id="sd405c1a2e7780ae5">
+  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
+  <target>x in m from the start of the elastic part of the member, measured from the member start or end; empty x_e = up to the other end. Set “—” = row without reinforcement. anchored: end with hook or anchor plate, only effective with nonlinear material. For Timoshenko beams the layers enter the transformed section properties with n = E_s / E.</target>
+</trans-unit>
+<trans-unit id="s0198aa3a7ab04730">
+  <source>Für diese Art des Stabes gibt es noch keinen Querschnitt.</source>
+  <target>There is no cross-section for this type of member yet.</target>
+</trans-unit>
+<trans-unit id="sef16c46a5a54801b">
+  <source>Der Querschnitt <x id="0" equiv-text="${this.q_gewuenscht}"/> passt nicht zu dieser Art des Stabes, gewählt ist jetzt <x id="1" equiv-text="${name}"/>.</source>
+  <target>The cross-section <x id="0" equiv-text="${this.q_gewuenscht}"/> does not suit this type of member, <x id="1" equiv-text="${name}"/> is now selected.</target>
+</trans-unit>
+<trans-unit id="s618ae00b0ccffb34">
+  <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben.</source>
+  <target>Layered cross-sections only work with Bernoulli beams.</target>
+</trans-unit>
+<trans-unit id="sb76fd69ce471ddb1">
+  <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
+  <target>Reinforcement layers for Bernoulli beams with a layered cross-section and Timoshenko beams (transformed section properties there), later placed on members like distributed loads</target>
+</trans-unit>
+<trans-unit id="sb7a642ad290ab661">
+  <source>Neues Spannglied: Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
+  <target>New tendon: select Timoshenko beams or Bernoulli beams with a layered cross-section on a straight line, “Edit selected members”, “Create tendon”.</target>
+</trans-unit>
+<trans-unit id="s0a7047e48f3ce307">
+  <source>Querschnitt für neue Bernoulli-Stäbe</source>
+  <target>Cross-section for new Bernoulli beams</target>
+</trans-unit>
+<trans-unit id="s4972c0bd0321579f">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: Bernoulli beam with a normal cross-section only without reinforcement. Use a layered cross-section or the Timoshenko beam.</target>
+</trans-unit>
+<trans-unit id="s53c9860616b3fee3">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: Bernoulli beam with a normal cross-section only without tendon. Use a layered cross-section or the Timoshenko beam.</target>
+</trans-unit>
+<trans-unit id="s414f48281087f8c5">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: creep and shrinkage are not possible with the Bernoulli beam. Use the Timoshenko beam.</target>
+</trans-unit>
+<trans-unit id="s95c6083ecfc91eb3">
+  <source>Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.</source>
+  <target>Bernoulli beam: construction stages will follow in a later stage. Use the Timoshenko beam.</target>
+</trans-unit>
+<trans-unit id="s34775a7376d97b32">
+  <source>Ein Spannglied ist nur in Timoshenko-Stäben und in Bernoulli-Stäben mit Schichtenquerschnitt möglich.</source>
+  <target>A tendon is only possible in Timoshenko beams and in Bernoulli beams with a layered cross-section.</target>
+</trans-unit>
+<trans-unit id="s0a004f63def4ed8b">
+  <source>Timoshenko, 2 Knoten</source>
+  <target>Timoshenko, 2 nodes</target>
+</trans-unit>
+<trans-unit id="sd3acf8ec6a854c77">
+  <source>Bernoulli 1 (w kubisch)</source>
+  <target>Bernoulli 1 (w cubic)</target>
+</trans-unit>
+<trans-unit id="sdcf0f204437033f1">
+  <source>Bernoulli 2 (w Grad 4)</source>
+  <target>Bernoulli 2 (w degree 4)</target>
+</trans-unit>
+<trans-unit id="sa5880f9d399966fd">
+  <source>Bernoulli 3 (w Grad 5)</source>
+  <target>Bernoulli 3 (w degree 5)</target>
+</trans-unit>
+<trans-unit id="s74fa274ad2d21c99">
+  <source>Bernoulli 4 (w Grad 6)</source>
+  <target>Bernoulli 4 (w degree 6)</target>
 </trans-unit>
 </body>
 </file>

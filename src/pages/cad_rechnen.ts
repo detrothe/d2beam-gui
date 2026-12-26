@@ -126,8 +126,8 @@ export function cad_rechnen(nur_pruefen = false) {
             const sg = spannglieder_im_stab(obj)
             if (ist_bernoulli) {
                 hat_bernoulli = true
-                if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtquerschnitt oder den Timoshenko-Stab.`))
-                if (sg.length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtquerschnitt oder den Timoshenko-Stab.`))
+                if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.`))
+                if (sg.length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.`))
                 if (hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name?.beton)) fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.`))
             } else if (ist_schicht) {
                 hat_schicht = true

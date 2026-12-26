@@ -10,9 +10,9 @@
 // rechts neben der Leiste (untereinander), wenn sie dort Platz haben, sonst unter der Leiste.
 
 import { msg } from '@lit/localize';
-import { schicht_sichtbarkeit } from './schicht_eingabe';
-import { set_default_schichtquerschnitt } from './schichtquerschnitt';
-import { ist_schichtenstab, default_stabtyp, set_default_stabtyp, stabtyp_optionen } from './stabtypen';
+import { default_schichtquerschnitt, schichtquerschnitte, set_default_schichtquerschnitt } from './schichtquerschnitt';
+import { querschnitt_auswahl_fuellen } from './querschnitt_auswahl';
+import { STABTYP_SCHICHT_1, ist_bernoullistab, default_stabtyp, set_default_stabtyp, stabtyp_optionen } from './stabtypen';
 
 type TPos = { x: number; y: number } | null;    // null = Standardstelle
 type TName = 'querschnitt' | 'stabtyp';
@@ -24,16 +24,60 @@ const boxen: Record<TName, { div: HTMLDivElement | null; pos: TPos }> = {
 
 let stabtyp_select: HTMLSelectElement | null = null;
 let querschnitt_normal: HTMLSelectElement | null = null;
-let querschnitt_schicht: HTMLSelectElement | null = null;
+let querschnitt_bernoulli: HTMLSelectElement | null = null;     // für neue Bernoulli-Stäbe, mit Schichtenquerschnitten
 
 //------------------------------------------------------------------------------------------------
 function querschnitt_auswahl_umschalten() {
-    // Schichtenstab voreingestellt: nur die Schichtenquerschnitte anbieten
-    const schicht = ist_schichtenstab(default_stabtyp);
-    if (querschnitt_normal) querschnitt_normal.style.display = schicht ? 'none' : '';
-    if (querschnitt_schicht) querschnitt_schicht.style.display = schicht ? '' : 'none';
+    // Bernoulli-Stab voreingestellt: Auswahl mit normalen und Schichtenquerschnitten zeigen
+    const bernoulli = ist_bernoullistab(default_stabtyp);
+    if (querschnitt_normal) querschnitt_normal.style.display = bernoulli ? 'none' : '';
+    if (querschnitt_bernoulli) querschnitt_bernoulli.style.display = bernoulli ? '' : 'none';
+    cad_boxen_querschnitte();
+}
+
+//------------------------------------------------------------------------------------------------
+export function cad_boxen_querschnitte() {
+    //------------------------------------------------------------------------------------------------
+    // Auswahl für neue Bernoulli-Stäbe neu füllen: nach dem Anlegen, Umbenennen und Löschen von Querschnitten. Gibt es die
+    // Voreinstellung nicht (mehr): der erste Schichtenquerschnitt, sonst der aktive normale Querschnitt
+    if (!querschnitt_normal || !querschnitt_bernoulli) return;
+    const normale = [...querschnitt_normal.options].map((o) => o.text);
+    let name = default_schichtquerschnitt;
+    if (!normale.includes(name) && !schichtquerschnitte.some((q) => q.name === name)) {
+        if (schichtquerschnitte.length > 0) name = schichtquerschnitte[0].name;
+        else name = querschnitt_normal.value;
+    }
+    querschnitt_auswahl_fuellen(querschnitt_bernoulli, STABTYP_SCHICHT_1, normale, name);
     cad_boxen_platzieren();
 }
+
+//------------------------------------------------------------------------------------------------
+export function querschnitt_fuer_neuen_bernoullistab(): string {
+    return querschnitt_bernoulli?.value ?? '';
+}
+
+//------------------------------------------------------------------------------------------------
+function stabtyp_gewaehlt(typ: number) {
+    //------------------------------------------------------------------------------------------------
+    // Voreinstellung in der Box geändert: der gewählte Querschnitt bleibt, wenn er zum neuen Stabtyp passt
+    const war_bernoulli = ist_bernoullistab(default_stabtyp);
+    const wird_bernoulli = ist_bernoullistab(typ);
+    if (querschnitt_normal && querschnitt_bernoulli) {
+        if (!war_bernoulli && wird_bernoulli && querschnitt_normal.value !== '') {
+            set_default_schichtquerschnitt(querschnitt_normal.value);
+        }
+        if (war_bernoulli && !wird_bernoulli) {
+            const name = querschnitt_bernoulli.value;
+            if ([...querschnitt_normal.options].some((o) => o.text === name)) {
+                querschnitt_normal.value = name;
+                querschnitt_normal.dispatchEvent(new Event('change'));     // setzt default_querschnitt
+            }
+        }
+    }
+    set_default_stabtyp(typ);
+    querschnitt_auswahl_umschalten();
+}
+
 let system_aktuell = 0;
 
 function shadow() { return document.getElementById('id_haupt')?.shadowRoot ?? null; }
@@ -50,16 +94,16 @@ export function cad_boxen_erzeugen(querschnitt_select: HTMLSelectElement) {
     stabtyp_select.className = 'btn';
     stabtyp_select.id = 'id_stabtyp_default';
     stabtyp_optionen(stabtyp_select, system_aktuell, default_stabtyp);
-    stabtyp_select.addEventListener('change', () => { set_default_stabtyp(Number(stabtyp_select!.value)); schicht_sichtbarkeit(); querschnitt_auswahl_umschalten(); });
+    stabtyp_select.addEventListener('change', () => stabtyp_gewaehlt(Number(stabtyp_select!.value)));
 
-    // zweite Auswahl in derselben Box: Querschnitt für neue Schichtenstäbe (nur Schichtenquerschnitte)
+    // zweite Auswahl in derselben Box: Querschnitt für neue Bernoulli-Stäbe (normale und Schichtenquerschnitte)
     querschnitt_normal = querschnitt_select;
-    querschnitt_schicht = document.createElement('select');
-    querschnitt_schicht.className = 'btn';
-    querschnitt_schicht.id = 'id_schichtquerschnitt_default';
-    querschnitt_schicht.addEventListener('change', () => set_default_schichtquerschnitt(querschnitt_schicht!.value));
+    querschnitt_bernoulli = document.createElement('select');
+    querschnitt_bernoulli.className = 'btn';
+    querschnitt_bernoulli.id = 'id_bernoulliquerschnitt_default';
+    querschnitt_bernoulli.addEventListener('change', () => set_default_schichtquerschnitt(querschnitt_bernoulli!.value));
     const span = document.createElement('span');
-    span.append(querschnitt_select, querschnitt_schicht);
+    span.append(querschnitt_select, querschnitt_bernoulli);
     box_erzeugen(cad, 'querschnitt', span);
     box_erzeugen(cad, 'stabtyp', stabtyp_select);
     cad_boxen_sprache();
@@ -228,7 +272,6 @@ export function cad_boxen_default_stabtyp(typ: number) {
     //------------------------------------------------------------------------------------------------
     set_default_stabtyp(typ);
     if (stabtyp_select) stabtyp_select.value = String(default_stabtyp);
-    schicht_sichtbarkeit();
     querschnitt_auswahl_umschalten();
 }
 
@@ -244,7 +287,8 @@ export function cad_boxen_sprache() {
         stabtyp_optionen(stabtyp_select, system_aktuell, default_stabtyp);
         stabtyp_select.title = msg('Stabtyp für neue Stäbe');
     }
-    if (querschnitt_schicht) querschnitt_schicht.title = msg('Schichtenquerschnitt für neue Schichtenstäbe');
+    if (querschnitt_bernoulli) querschnitt_bernoulli.title = msg('Querschnitt für neue Bernoulli-Stäbe');
+    cad_boxen_querschnitte();                          // Überschriften der Gruppen
 }
 
 //------------------------------------------------------------------------------------------------

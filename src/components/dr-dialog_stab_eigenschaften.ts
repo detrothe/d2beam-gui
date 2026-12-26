@@ -4,8 +4,10 @@ import { property, customElement } from 'lit/decorators.js';
 import {msg, localized, str} from '@lit/localize';
 import { art_der_freigabe, federkennlinien_namen } from '../pages/federkennlinien';
 import {
-  N_INT_MAX, STABTYP_BIEGESTAB, default_integration, ist_fachwerkstab, ist_schichtenstab, min_int_moeglich, min_int_punkte, stabtyp_optionen,
+  N_INT_MAX, STABTYP_BIEGESTAB, default_integration, ist_bernoullistab, ist_fachwerkstab, min_int_moeglich, min_int_punkte, stabtyp_optionen,
 } from '../pages/stabtypen';
+import { hat_schichtquerschnitt } from '../pages/schicht_rechnen';
+import { querschnitt_auswahl_fuellen } from '../pages/querschnitt_auswahl';
 import { TBewehrungZuordnung, bewehrungssaetze, schichtquerschnitte, zuordnung_pruefen } from '../pages/schichtquerschnitt';
 
 
@@ -199,8 +201,9 @@ export class drDialogStabEigenschaften extends LitElement {
 
          <p>
             <select name="querschnitt" id="id_querschnitt"
-               @change=${(e: Event) => { this.q_gewuenscht = (e.target as HTMLSelectElement).value; this._qs_geaendert(); this._int_art_geaendert(); }}></select>
+               @change=${(e: Event) => { this.q_gewuenscht = (e.target as HTMLSelectElement).value; this._qs_hinweis(true); this._qs_geaendert(); this._int_art_geaendert(); }}></select>
          </p>
+         <p id="id_qs_hinweis" class="hinweis breit" style="display:none"></p>
 
           <p>
             <b>${msg('Art des Stabes')}</b>
@@ -208,6 +211,8 @@ export class drDialogStabEigenschaften extends LitElement {
          <p>
             <select id="id_stabtyp" @change=${this._stabtyp_geaendert}></select>
          </p>
+         <p id="id_bernoulli_hinweis" class="hinweis breit" style="display:none">${msg('Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.')}</p>
+         <p id="id_bw_entfaellt" class="hinweis breit" style="display:none">${msg('Mit diesem Querschnitt ist beim Bernoulli-Stab keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.')}</p>
 
          <div id="id_div_int" style="display:none">
             <p title=${msg('Numerische Integration der Steifigkeit entlang des Stabes. Lobatto hat Stützstellen an den Stabenden, Gauss nicht. Die Voreinstellung ist die kleinste Anzahl, mit der bei linearem Material exakt integriert wird.')}>
@@ -240,7 +245,7 @@ export class drDialogStabEigenschaften extends LitElement {
                colwidth='["2","7","4","4","8","3","3"]' allow_delete_row allow_insert_row
                @input=${this._bw_geaendert} @zelle-geaendert=${this._bw_geaendert} @rows-changed=${this._bw_geaendert}></dr-tabelle>
             <p id="id_bw_fehler" style="color:#c0392b"></p>
-            <p class="hinweis breit">${msg('x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Biegestab d2beam gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.')}</p>
+            <p class="hinweis breit">${msg('x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.')}</p>
          </div>
 
          <div id="id_div">
@@ -479,7 +484,7 @@ export class drDialogStabEigenschaften extends LitElement {
   //---------------------------------------------------------------------------------------------------------------
   setQuerschnittNames(name: string[]) {
     //-------------------------------------------------------------------------------------------------------------
-    // Namen der übrigen Querschnitte; Schichtenquerschnitte kommen aus ihrer Liste (je nach Stabtyp angeboten)
+    // Namen der übrigen Querschnitte; Schichtenquerschnitte kommen aus ihrer Liste (nur beim Bernoulli-Stab angeboten)
     this.qname = [...name];
     this.nOptions = name.length;
     this._querschnitte_fuer_typ();
@@ -488,14 +493,26 @@ export class drDialogStabEigenschaften extends LitElement {
   //---------------------------------------------------------------------------------------------------------------
   _querschnitte_fuer_typ() {
     //-------------------------------------------------------------------------------------------------------------
-    // Schichtenstab: nur Schichtenquerschnitte, sonst nur die übrigen; gewünschten Namen wählen, wenn vorhanden
+    // Bernoulli-Stab: normale und Schichtenquerschnitte, sonst nur die normalen; gewünschten Namen wählen, wenn vorhanden
     const el = this.shadowRoot?.getElementById('id_querschnitt') as HTMLSelectElement | null;
     if (!el) return;
-    const namen = ist_schichtenstab(this.get_stabtyp()) ? schichtquerschnitte.map((q) => q.name) : this.qname;
-    el.replaceChildren(...namen.map((n) => new Option(n, n)));
-    const i = namen.indexOf(this.q_gewuenscht);
-    el.selectedIndex = i >= 0 ? i : (namen.length ? 0 : -1);
+    const gefunden = querschnitt_auswahl_fuellen(el, this.get_stabtyp(), this.qname, this.q_gewuenscht);
+    this._qs_hinweis(gefunden);
     this._qs_geaendert();
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  private _qs_hinweis(gefunden: boolean) {
+    //-------------------------------------------------------------------------------------------------------------
+    // Hinweis, wenn der bisherige Querschnitt nicht zur Art des Stabes passt und ein anderer gewählt wurde
+    const p = this.shadowRoot?.getElementById('id_qs_hinweis') as HTMLElement | null;
+    if (!p) return;
+    const name = this.getSelectedOptionByName();
+    let text = '';
+    if (name === '') text = msg('Für diese Art des Stabes gibt es noch keinen Querschnitt.');
+    else if (!gefunden && this.q_gewuenscht !== '') text = msg(str`Der Querschnitt ${this.q_gewuenscht} passt nicht zu dieser Art des Stabes, gewählt ist jetzt ${name}.`);
+    p.textContent = text;
+    p.style.display = text === '' ? 'none' : 'block';
   }
 
 
@@ -509,14 +526,9 @@ export class drDialogStabEigenschaften extends LitElement {
   //---------------------------------------------------------------------------------------------------------------
   getSelectedOptionByName(): string {
     //-------------------------------------------------------------------------------------------------------------
-    const shadow = this.shadowRoot;
-    let el = shadow?.getElementById('id_querschnitt') as HTMLSelectElement;
-
-    let index = el.selectedIndex;
-    let name = el.children.item(index)?.textContent;
-
-    if (typeof name === 'string') return name;
-    else return '';
+    // über value, nicht über den Index der Kinder: beim Bernoulli-Stab stehen die Optionen in Gruppen
+    const el = this.shadowRoot?.getElementById('id_querschnitt') as HTMLSelectElement | null;
+    return el?.value ?? '';
   }
 
   //---------------------------------------------------------------------------------------------------------------
@@ -620,7 +632,7 @@ export class drDialogStabEigenschaften extends LitElement {
   //---------------------------------------------------------------------------------------------------------------
   show_div() {
     //-------------------------------------------------------------------------------------------------------------
-    // Gelenke, starre Enden usw. für Biege- und Schichtenstäbe, Integration nur für Schichtenstäbe
+    // Gelenke, starre Enden usw. für alle außer Fachwerkstäben, Integration nur mit Schichtenquerschnitt
 
     const shadow = this.shadowRoot;
     const el = shadow?.getElementById('id_div') as HTMLDivElement | null;
@@ -628,8 +640,15 @@ export class drDialogStabEigenschaften extends LitElement {
     if (!el || !el_int) return;
     const typ = this.get_stabtyp();
     el.style.display = (this.system === 0 && !ist_fachwerkstab(typ)) ? 'block' : 'none';
-    el_int.style.display = ist_schichtenstab(typ) ? 'block' : 'none';
-    // Bewehrung: Schichtenstab und Biegestab d2beam (dort ideelle Querschnittswerte)
+    const bernoulli = this.system === 0 && ist_bernoullistab(typ);
+    el_int.style.display = this._mit_schichtquerschnitt() ? 'block' : 'none';
+    const el_bernoulli = shadow?.getElementById('id_bernoulli_hinweis') as HTMLElement | null;
+    if (el_bernoulli) el_bernoulli.style.display = bernoulli ? 'block' : 'none';
+    // Bernoulli-Stab mit normalem Querschnitt: vorhandene Bewehrung entfällt (bei mehreren Stäben vielleicht an einem anderen)
+    const bw_da = this.bw_vorhanden || (this.mehrere && bewehrungssaetze.length > 0);
+    const el_entfaellt = shadow?.getElementById('id_bw_entfaellt') as HTMLElement | null;
+    if (el_entfaellt) el_entfaellt.style.display = this._bewehrung_entfaellt() && bw_da ? 'block' : 'none';
+    // Bewehrung: Schichtenquerschnitt und Timoshenko-Stab (dort ideelle Querschnittswerte)
     const el_bw = shadow?.getElementById('id_div_bw') as HTMLDivElement | null;
     if (el_bw) el_bw.style.display = this._mit_bewehrung() ? 'block' : 'none';
     this._int_hinweis();
@@ -661,7 +680,7 @@ export class drDialogStabEigenschaften extends LitElement {
     const p = this.shadowRoot?.getElementById('id_int_hinweis') as HTMLElement | null;
     if (!p) return;
     const typ = this.get_stabtyp();
-    if (!ist_schichtenstab(typ)) { p.textContent = ''; return; }
+    if (!this._mit_schichtquerschnitt()) { p.textContent = ''; return; }
     const { art, n } = this.get_integration();
     const n_min = min_int_punkte(typ, art, this._veraenderlich());
     p.textContent = n < n_min
@@ -687,16 +706,24 @@ export class drDialogStabEigenschaften extends LitElement {
   }
 
   //---------------------------------------------------------------------------------------------------------------
+  // Bernoulli-Stab, gewählt ist ein Schichtenquerschnitt
+  private _mit_schichtquerschnitt(): boolean {
+    return this.system === 0 && hat_schichtquerschnitt(this.get_stabtyp(), this.getSelectedOptionByName());
+  }
+
   private _mit_bewehrung(): boolean {
-    const typ = this.get_stabtyp();
-    return this.system === 0 && (ist_schichtenstab(typ) || typ === STABTYP_BIEGESTAB);
+    return this.system === 0 && (this._mit_schichtquerschnitt() || this.get_stabtyp() === STABTYP_BIEGESTAB);
+  }
+
+  private _bewehrung_entfaellt(): boolean {
+    return this.system === 0 && ist_bernoullistab(this.get_stabtyp()) && !this._mit_schichtquerschnitt();
   }
 
   private get bw_tabelle(): any { return this.shadowRoot?.getElementById('id_bw_zuordnung'); }
 
   private _veraenderlich(): boolean {
     // gewählter Querschnitt ist ein über die Stablänge veränderlicher Schichtenquerschnitt
-    if (!ist_schichtenstab(this.get_stabtyp())) return false;
+    if (!this._mit_schichtquerschnitt()) return false;
     const name = this.getSelectedOptionByName();
     return !!schichtquerschnitte.find((q) => q.name === name)?.veraenderlich;
   }
@@ -704,7 +731,7 @@ export class drDialogStabEigenschaften extends LitElement {
   _qs_geaendert() {
     const p = this.shadowRoot?.getElementById('id_p_umgekehrt') as HTMLElement | null;
     if (p) p.style.display = this._veraenderlich() ? 'block' : 'none';
-    this._int_hinweis();
+    this.show_div();                       // Integration und Bewehrung hängen auch vom Querschnitt ab
   }
 
   _bw_geaendert() {
@@ -730,11 +757,13 @@ export class drDialogStabEigenschaften extends LitElement {
     });
     t.clear_undo?.();
     this.bw_geaendert = false;
+    this.bw_vorhanden = bewehrung.length > 0;
     this.mehrere = mehrere;
     this._qs_geaendert();
     this._bw_fehler();
   }
   mehrere = false;
+  bw_vorhanden = false;  // der Stab (bei mehreren: der erste) hatte beim Öffnen Bewehrung
 
   private _bw_lesen(): TBewehrungZuordnung[] {
     const t = this.bw_tabelle, liste: TBewehrungZuordnung[] = [];
@@ -761,8 +790,10 @@ export class drDialogStabEigenschaften extends LitElement {
   //---------------------------------------------------------------------------------------------------------------
   get_schicht_daten(): { umgekehrt: boolean; bewehrung: TBewehrungZuordnung[] | null } {
     //-------------------------------------------------------------------------------------------------------------
-    // bewehrung null: nicht ändern (mehrere Stäbe, Tabelle unverändert) oder kein Schichtenstab
+    // bewehrung null: nicht ändern (mehrere Stäbe, Tabelle unverändert) oder Fachwerkstab; Bernoulli-Stab mit normalem
+    // Querschnitt: ohne Bewehrung, sie wäre hier nicht mehr zu sehen und würde beim Rechnen abgewiesen
     const umgekehrt = this._veraenderlich() && (this.shadowRoot?.getElementById('id_qs_umgekehrt') as SlCheckbox).checked;
+    if (this._bewehrung_entfaellt()) return { umgekehrt: false, bewehrung: [] };
     if (!this._mit_bewehrung()) return { umgekehrt: false, bewehrung: null };
     return { umgekehrt, bewehrung: this.mehrere && !this.bw_geaendert ? null : this._bw_lesen() };
   }

@@ -1,4 +1,4 @@
-// Biegestab d2beam mit Bewehrung und Spannglied: ideelle Querschnittswerte und Vorspannung (sofortiger Verbund)
+// Timoshenko-Stab mit Bewehrung und Spannglied: ideelle Querschnittswerte und Vorspannung (sofortiger Verbund)
 //
 // Der linear-elastische Querschnitt (A, I, Schwerpunkt z_so ab Oberkante, Höhe h, E) bekommt die Bewehrungslagen des
 // Teilelements mit n = E_s / E und das Spannglied mit n_p = E_p / E (Lagen als Punktflächen, Beton dort mitgezählt:

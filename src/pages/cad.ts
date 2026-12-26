@@ -42,12 +42,13 @@ import {
 import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Element, TCAD_Knotenmasse, TCAD_Knotenverformung, stab_ID_counter_setzen } from './CCAD_element';
 import { default_querschnitt, set_default_querschnitt } from './querschnitte';
 import { schicht_sichtbarkeit } from './schicht_eingabe';
-import { default_schichtquerschnitt } from './schichtquerschnitt';
-import { default_stabtyp, ist_schichtenstab } from './stabtypen';
+import { querschnitt_fuer_neuen_bernoullistab } from './cad_boxen';
+import { default_stabtyp, ist_bernoullistab } from './stabtypen';
 
-// Querschnitt für einen neu eingegebenen Stab: Schichtenstab → Voreinstellung aus den Schichtenquerschnitten
+// Querschnitt für einen neu eingegebenen Stab: Bernoulli-Stab → eigene Voreinstellung, auch mit Schichtenquerschnitten
 function querschnitt_fuer_neuen_stab(): string {
-   return (System !== 1 && ist_schichtenstab(default_stabtyp)) ? default_schichtquerschnitt : default_querschnitt;
+   if (System !== 1 && ist_bernoullistab(default_stabtyp)) return querschnitt_fuer_neuen_bernoullistab();
+   return default_querschnitt;
 }
 import { drDialogKnoten } from '../components/dr-dialog_knoten';
 import { drDialogMessen } from '../components/dr-dialog_messen';
@@ -260,9 +261,7 @@ function Stab_button(_ev: Event) {
    //----------------------------------------------------------------------------------------------------
 
    if (querschnitt_fuer_neuen_stab().length === 0) {
-      alertdialog('ok', ist_schichtenstab(default_stabtyp)
-         ? msg('Es ist noch kein Schichtenquerschnitt definiert (Tab Querschnitte)')
-         : msg('Es ist noch kein Querschnitt definiert'));
+      alertdialog('ok', msg('Es ist noch kein Querschnitt definiert'));
       return;
    }
    const elHaupt = document.getElementById('id_haupt');
@@ -431,7 +430,7 @@ export function init_two_cad(svg_id = 'artboard_cad') {
 
 export function init_cad(flag: number) {
 
-   schicht_sichtbarkeit();   // Eingabe zum Schichtenstab nur, wenn er im Spiel ist (nach Laden, Stab-Dialog, Undo)
+   schicht_sichtbarkeit();   // Liste der Schichtenquerschnitte und Schalter „Bewehrung“ nur, wenn es Daten dafür gibt
 
 
    let show_selection = true;

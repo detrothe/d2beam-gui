@@ -211,14 +211,15 @@ function stand_laden(daten: string) {
 }
 
 //------------------------------------------------------------------------------------------------
-export function verlauf_querschnitt_umbenannt(alt: string, neu: string) {
+export function verlauf_querschnitt_umbenannt(alt: string, neu: string, betrifft: (stabtyp: number) => boolean) {
     //--------------------------------------------------------------------------------------------
-    // Umbenennen eines Querschnitts gilt für alle gemerkten Stände, sonst brächte Undo den alten Namen zurück
+    // Umbenennen eines Querschnitts gilt für alle gemerkten Stände, sonst brächte Undo den alten Namen zurück.
+    // betrifft: nur Stäbe dieses Typs (in alten Dateien können normaler und Schichtenquerschnitt gleich heißen)
     for (let i = 0; i < staende.length; i++) {
         const z = JSON.parse(staende[i]);
         let geaendert = false;
         for (const e of z.elements) {
-            if (e.className === 'TCAD_Stab' && String(e.name_querschnitt).trim() === alt) {
+            if (e.className === 'TCAD_Stab' && String(e.name_querschnitt).trim() === alt && betrifft(e.stabTyp ?? 0)) {
                 e.name_querschnitt = neu;
                 geaendert = true;
             }

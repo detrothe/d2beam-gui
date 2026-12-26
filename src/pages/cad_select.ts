@@ -1,5 +1,6 @@
 import { msg, str } from '@lit/localize';
-import { STABTYP_BIEGESTAB, ist_schichtenstab } from "./stabtypen";
+import { STABTYP_BIEGESTAB, STABTYP_SCHICHT_1, ist_bernoullistab } from "./stabtypen";
+import { hat_schichtquerschnitt } from "./schicht_rechnen";
 import { drDialogEdit_selected_elementlasten } from "../components/dr-dialog_edit_selected_elementlasten"
 import { drDialogEdit_selected_staebe } from "../components/dr-dialog_edit_selected_staebe"
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten"
@@ -1023,8 +1024,14 @@ function showDialog_edit_selected_staebe(nStaebe: number): HTMLDialogElement | n
     const stab = erster_selektierter_stab();
     if (!el || !dlg || !stab) return null;
 
+    // Schichtenquerschnitte nur anbieten, wenn alle selektierten Stäbe Bernoulli-Stäbe sind
+    let nur_bernoulli = true;
+    fuer_selektierte_staebe((s) => { if (!ist_bernoullistab(s.get_stabtyp())) nur_bernoulli = false; });
+    let typ = STABTYP_BIEGESTAB;
+    if (nur_bernoulli) typ = STABTYP_SCHICHT_1;
+
     const names = querschnittset.map((q) => q.name);
-    el.init(nStaebe, System === 0, stab.nTeil, names, stab.get_name_querschnitt(), federkennlinien.map((k) => k.name),
+    el.init(nStaebe, System === 0, stab.nTeil, typ, names, stab.get_name_querschnitt(), federkennlinien.map((k) => k.name),
         stab.get_bettung(), stab.get_schubbettung() ?? 0.0).then(() => {
         dlg.addEventListener("close", dialog_edit_selected_staebe_closed, { once: true });
         el.show();
@@ -1059,7 +1066,12 @@ function dialog_edit_selected_staebe_closed(this: HTMLDialogElement) {
     else if (option === 1) {
         const name = el.get_querschnitt();
         if (name === '') return;
-        fuer_selektierte_staebe((stab) => { stab.set_name_querschnitt(name); });
+        fuer_selektierte_staebe((stab) => {
+            stab.set_name_querschnitt(name);
+            // Bernoulli-Stab mit normalem Querschnitt: ohne Bewehrung, sie wäre im Dialog nicht mehr zu sehen
+            const typ = stab.get_stabtyp();
+            if (ist_bernoullistab(typ) && !hat_schichtquerschnitt(typ, name)) stab.set_schicht_daten(false, []);
+        });
         berechnungErforderlich(true);
         init_cad(2);
     }
@@ -1303,8 +1315,8 @@ function spannglied_aus_selektion() {
         alertdialog('ok', strang_fehlertext(st.fehler));
         return;
     }
-    if (staebe.some((s) => !ist_schichtenstab(s.get_stabtyp()) && s.get_stabtyp() !== STABTYP_BIEGESTAB)) {
-        alertdialog('ok', msg('Ein Spannglied ist nur in Schichtenstäben und Biegestäben d2beam möglich, nicht in Fachwerkstäben.'));
+    if (staebe.some((s) => s.get_stabtyp() !== STABTYP_BIEGESTAB && !hat_schichtquerschnitt(s.get_stabtyp(), s.name_querschnitt))) {
+        alertdialog('ok', msg('Ein Spannglied ist nur in Timoshenko-Stäben und in Bernoulli-Stäben mit Schichtenquerschnitt möglich.'));
         return;
     }
     const gegen = st.glieder.filter((g) => g.richtung === -1).map((g) => staebe[g.index].ID);

@@ -1,12 +1,12 @@
 // Stabtypen (TCAD_Stab.stabTyp, in der Elementtabelle Spalte „Typ“) und Voreinstellung für neue Stäbe
 //
-//   0     Biegestab d2beam (Timoshenko)
+//   0     Timoshenko-Stab, 2 Knoten (schubweich, Voreinstellung)
 //   1–3   Fachwerkstab: Zug + Druck, nur Zug, nur Druck
 //   4–7   Bernoulli-Stab 1–4: Dehnung ε0 = u' und Krümmung κ = −w'' haben denselben Polynomgrad p = 1, 2, 3, 4
 //         (u vom Grad p+1, w vom Grad p+2), stabTyp = 3 + p. Der Querschnitt entscheidet (bernoullistab_entwurf.md):
 //         - Schichtquerschnitt: Schichtenstab (schichtenstab_entwurf.md), Integration entlang des Stabes je Stab: Gauss
 //           oder Lobatto mit n Stützstellen
-//         - normaler Querschnitt: linear elastisch mit EA und EI (Eingabe in den Dialogen folgt mit Stufe 1c)
+//         - normaler Querschnitt: linear elastisch mit EA und EI
 
 import { msg } from '@lit/localize';
 
@@ -22,8 +22,6 @@ export const N_INT_MAX = 10;
 export function ist_fachwerkstab(typ: number) { return typ >= 1 && typ <= 3; }
 // Ansatz: Bernoulli-Stab, unabhängig vom Querschnitt; ob er einen Schichtquerschnitt hat: hat_schichtquerschnitt
 export function ist_bernoullistab(typ: number) { return typ >= STABTYP_SCHICHT_1 && typ <= STABTYP_SCHICHT_4; }
-// dieselbe Abfrage in der Eingabe, die bis Stufe 1c beim Bernoulli-Stab nur Schichtquerschnitte anbietet
-export function ist_schichtenstab(typ: number) { return typ >= STABTYP_SCHICHT_1 && typ <= STABTYP_SCHICHT_4; }
 
 // Grad p der Dehnungs- und Krümmungsverläufe eines Bernoulli-Stabes (1 linear … 4 x⁴)
 export function schicht_grad(typ: number) { return typ - STABTYP_SCHICHT_1 + 1; }
@@ -38,12 +36,12 @@ function stabtyp_liste(system: number): { wert: number; text: string }[] {
     ];
     if (system === 1) return fw;
     return [
-        { wert: STABTYP_BIEGESTAB, text: msg('Biegestab d2beam') },
+        { wert: STABTYP_BIEGESTAB, text: msg('Timoshenko, 2 Knoten') },
         ...fw,
-        { wert: 4, text: msg('Schichtenstab 1 (ε, κ linear)') },
-        { wert: 5, text: msg('Schichtenstab 2 (ε, κ quadratisch)') },
-        { wert: 6, text: msg('Schichtenstab 3 (ε, κ kubisch)') },
-        { wert: 7, text: msg('Schichtenstab 4 (ε, κ x⁴)') },
+        { wert: 4, text: msg('Bernoulli 1 (w kubisch)') },
+        { wert: 5, text: msg('Bernoulli 2 (w Grad 4)') },
+        { wert: 6, text: msg('Bernoulli 3 (w Grad 5)') },
+        { wert: 7, text: msg('Bernoulli 4 (w Grad 6)') },
     ];
 }
 
@@ -71,7 +69,7 @@ export function min_int_moeglich(art: number) { return art === INT_GAUSS ? 1 : 2
 //------------------------------------------------------------------------------------------------
 export function default_integration(typ: number): { art: number; n: number } {
     // Voreinstellung wie in s3d: Lobatto (Punkte an den Stabenden) mit der Mindestzahl
-    if (!ist_schichtenstab(typ)) return { art: INT_LOBATTO, n: 6 };
+    if (!ist_bernoullistab(typ)) return { art: INT_LOBATTO, n: 6 };
     return { art: INT_LOBATTO, n: min_int_punkte(typ, INT_LOBATTO) };
 }
 
@@ -80,5 +78,5 @@ export function default_integration(typ: number): { art: number; n: number } {
 export let default_stabtyp = STABTYP_BIEGESTAB;
 
 export function set_default_stabtyp(typ: number) {
-    default_stabtyp = (typ === STABTYP_BIEGESTAB || ist_fachwerkstab(typ) || ist_schichtenstab(typ)) ? typ : STABTYP_BIEGESTAB;
+    default_stabtyp = (typ === STABTYP_BIEGESTAB || ist_fachwerkstab(typ) || ist_bernoullistab(typ)) ? typ : STABTYP_BIEGESTAB;
 }

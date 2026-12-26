@@ -206,7 +206,8 @@ export function schicht_name_frei(name: string, ausser: string | null, andere_na
     return !schichtquerschnitte.some((q) => q.name === name && q.name !== ausser);
 }
 
-// Voreinstellung Querschnitt für neue Schichtenstäbe (Auswahl in der Querschnitts-Box im Tab System)
+// Voreinstellung Querschnitt für neue Bernoulli-Stäbe (Auswahl in der Querschnitts-Box im Tab System), seit V3.19.0 auch ein
+// normaler Querschnitt
 export let default_schichtquerschnitt = '';
 export function set_default_schichtquerschnitt(name: string) { default_schichtquerschnitt = name; }
 

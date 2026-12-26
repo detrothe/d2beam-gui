@@ -117,7 +117,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.18.4, 26-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.19.0, 26-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -257,6 +257,11 @@ export class drHaupt extends LitElement {
 
 
   static styles = [global_css, css`
+  .hinweis_schicht {
+    font-size: 0.9rem;
+    margin: 0.3rem 0 1rem 0.6rem;
+  }
+
   h3.abschnitt {
     margin: 1.5rem 0 0.5rem 0.75rem;
     font-size: 1.15rem;
@@ -579,10 +584,9 @@ export class drHaupt extends LitElement {
         <p>
           &nbsp;&nbsp;
           <sl-button id="open-dialog_rechteck" @click="${click_neuer_querschnitt_rechteck}">${msg('neuer Querschnitt')}</sl-button>
-          <sl-button id="open-dialog_schicht" class="nur_schicht" style="display:none" @click="${click_neuer_schichtquerschnitt}"
-            title=${msg('Schichtenquerschnitt für Schichtenstäbe')}>${msg('neuer Schichtenquerschnitt')}</sl-button>
-          <br /><br />
+          <sl-button id="open-dialog_schicht" @click="${click_neuer_schichtquerschnitt}">${msg('neuer Schichtenquerschnitt')}</sl-button>
         </p>
+        <p class="hinweis_schicht">${msg('Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben.')}</p>
         <p title=${msg('Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.')}>
           &nbsp;&nbsp;${msg('Norm für Beton und Betonstahl')}:
           <select id="id_norm_schicht" @change=${(e: Event) => set_norm_id((e.target as HTMLSelectElement).value)}>
@@ -605,11 +609,11 @@ export class drHaupt extends LitElement {
           <h3 class="abschnitt">${msg('Bewehrungssätze')}</h3>
           <p>
             &nbsp;&nbsp;
-            <sl-button @click="${click_neuer_bewehrungssatz}" title=${msg('Bewehrungslagen für Schichtenstäbe und Biegestäbe d2beam (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt')}>${msg('neuer Bewehrungssatz')}</sl-button>
+            <sl-button @click="${click_neuer_bewehrungssatz}" title=${msg('Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt')}>${msg('neuer Bewehrungssatz')}</sl-button>
           </p>
           <sl-tree id="id_liste_bewehrung"></sl-tree>
           <h3 class="abschnitt">${msg('Spannglieder')}</h3>
-          <p class="hinweis_sg">&nbsp;&nbsp;${msg('Neues Spannglied: Schichtenstäbe oder Biegestäbe d2beam auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.')}</p>
+          <p class="hinweis_sg">&nbsp;&nbsp;${msg('Neues Spannglied: Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.')}</p>
           <sl-tree id="id_liste_spannglied"></sl-tree>
         </div>
 
@@ -708,7 +712,7 @@ export class drHaupt extends LitElement {
           Typ = Elementtyp<br />
           0 = Timoshenko Element mit konstantem Querschnitt, nichts oder 0 eingeben<br />
           1 = Fachwerkstab Zug + Druck, 2 = nur Zug, 3 = nur Druck<br />
-          4–7 = Schichtenstab 1–4, Dehnung und Krümmung linear, quadratisch, kubisch, x⁴ (in Arbeit, noch nicht berechenbar)
+          4–7 = Bernoulli-Stab 1–4, w kubisch, Grad 4, 5 und 6
         </p>
         <p>
           N = Normalkraftgelenk, V = Querkraftgelenk, M = Momentengelenk,<br />

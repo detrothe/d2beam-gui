@@ -3,12 +3,13 @@ import { customElement, state } from 'lit/decorators.js';
 import { msg, str, localized } from '@lit/localize';
 
 import { SlRadioGroup } from '@shoelace-style/shoelace';
+import { querschnitt_auswahl_fuellen } from '../pages/querschnitt_auswahl';
 
 // Vordialog beim Editieren selektierter Stäbe (Seitenmenü): was soll für alle selektierten Stäbe geändert werden?
 //   0 = nur FE-Elementteilung, 1 = nur Querschnitt, 2 = alles (danach Dialog Stab-Eigenschaften),
 //   3 = nur Gelenke und Federn (danach Dialog Stab-Eigenschaften), 4 = Federkennlinie A durch B ersetzen,
 //   5 = Stabvorverformung über alle Stäbe als Strang (danach Dialog Elementlast, Stabvorverformung),
-//   6 = Spannglied über alle Stäbe (Schichtenstab, danach Dialog Spannglied), 7 = nur Bettung k_0 und Schubbettung k_1
+//   6 = Spannglied über alle Stäbe (Timoshenko-Stab oder Schichtenquerschnitt, danach Dialog Spannglied), 7 = nur Bettung k_0 und Schubbettung k_1
 
 @localized()
 @customElement('dr-dialog_edit_selected_staebe')
@@ -132,7 +133,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
          </p>
 
          <p class="hinweis" ?hidden=${this.option !== '6'}>
-            ${msg('Die Stäbe (Schichtenstäbe oder Biegestäbe d2beam) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Biegestab rechnet d2beam mit ideellen Querschnittswerten.')}
+            ${msg('Die Stäbe (Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Timoshenko-Stab rechnet d2beam mit ideellen Querschnittswerten.')}
          </p>
 
          <div ?hidden=${this.option !== '4'}>
@@ -165,7 +166,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
    }
 
    /** vor showModal aufrufen */
-   async init(nStaebe: number, mitTeilung: boolean, nTeil: number, querschnitte: string[], querschnitt: string, kennlinien: string[] = [],
+   async init(nStaebe: number, mitTeilung: boolean, nTeil: number, stabtyp: number, querschnitte: string[], querschnitt: string, kennlinien: string[] = [],
       k0 = 0.0, k1 = 0.0) {
       this.nStaebe = nStaebe;
       this.mitTeilung = mitTeilung;
@@ -184,8 +185,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
       (this.shadowRoot?.getElementById('id_k1') as HTMLInputElement).value = String(k1 ?? 0.0);
 
       const sel = this.shadowRoot?.getElementById('id_querschnitt') as HTMLSelectElement;
-      sel.replaceChildren(...querschnitte.map((name) => new Option(name, name)));
-      sel.value = querschnitt;
+      querschnitt_auswahl_fuellen(sel, stabtyp, querschnitte, querschnitt);
    }
 
    get_option(): number {

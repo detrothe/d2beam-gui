@@ -1,5 +1,5 @@
 // Tab Querschnitte: Schichtenquerschnitte und Bewehrungssätze (anlegen, ändern per Klick, löschen),
-// Querschnitts-Voreinstellung für neue Schichtenstäbe (zweite Auswahl in der Querschnitts-Box im Tab System)
+// Querschnitts-Voreinstellung für neue Bernoulli-Stäbe (zweite Auswahl in der Querschnitts-Box im Tab System, cad_boxen.ts)
 
 import { msg, str } from '@lit/localize';
 import type { drDialogSchichtQuerschnitt } from '../components/dr-dialog-schichtquerschnitt';
@@ -11,7 +11,9 @@ import type { drDialogSpannglied } from '../components/dr-dialog-spannglied';
 import { spannglieder, stab_auf_gerade, type TSpannglied } from './spannglied';
 import { CADNodes } from './cad_node';
 import type { TCAD_Vorspannung } from './CCAD_element';
-import { ist_schichtenstab } from './stabtypen';
+import { ist_bernoullistab } from './stabtypen';
+import { cad_boxen_querschnitte } from './cad_boxen';
+import { verlauf_querschnitt_umbenannt } from './verlauf';
 import { bewehrungssaetze, default_schichtquerschnitt, schicht_name_frei, schichtquerschnitte, set_default_schichtquerschnitt } from './schichtquerschnitt';
 export { default_schichtquerschnitt, set_default_schichtquerschnitt };
 import { set_n_schicht_daten } from './schicht_eingabe';
@@ -69,13 +71,7 @@ export function schicht_querschnitte_anzeigen() {
         liste_sg.replaceChildren(...spannglieder.map((g) => eintrag(g.name, () => spannglied_bearbeiten(g.name), () => spannglied_loeschen(g.name))));
     }
 
-    // Voreinstellung für neue Schichtenstäbe
-    if (!schichtquerschnitte.some((q) => q.name === default_schichtquerschnitt)) set_default_schichtquerschnitt(schichtquerschnitte[0]?.name ?? '');
-    const sel = s?.getElementById('id_schichtquerschnitt_default') as HTMLSelectElement | null;
-    if (sel) {
-        sel.replaceChildren(...schichtquerschnitte.map((q) => new Option(q.name, q.name)));
-        sel.value = default_schichtquerschnitt;
-    }
+    cad_boxen_querschnitte();       // Voreinstellung für neue Bernoulli-Stäbe
     const norm = s?.getElementById('id_norm_schicht') as HTMLSelectElement | null;
     if (norm) norm.value = get_norm_id();
     set_n_schicht_daten(schichtquerschnitte.length + bewehrungssaetze.length);
@@ -85,10 +81,11 @@ export function schicht_querschnitte_anzeigen() {
 //------------------------------------------------------------------------------------------------
 function staebe_mit_querschnitt(name: string): TCAD_Stab[] {
     //------------------------------------------------------------------------------------------------
+    // nur Bernoulli-Stäbe können einen Schichtenquerschnitt haben (in alten Dateien kann ein normaler Querschnitt genauso heißen)
     const staebe: TCAD_Stab[] = [];
     for (let i = 0; i < list.size; i++) {
         const obj = list.getNext(i) as TCAD_Stab;
-        if (obj.elTyp === CAD_STAB && obj.name_querschnitt === name) staebe.push(obj);
+        if (obj.elTyp === CAD_STAB && ist_bernoullistab(obj.get_stabtyp()) && obj.name_querschnitt === name) staebe.push(obj);
     }
     return staebe;
 }
@@ -136,6 +133,7 @@ async function schicht_querschnitt_bearbeiten(name: string) {
     if (!q) return;
     if (q.name !== name) {
         for (const st of staebe_mit_querschnitt(name)) st.name_querschnitt = q.name;
+        verlauf_querschnitt_umbenannt(name, q.name, ist_bernoullistab);   // auch in den gemerkten Ständen für Undo/Redo
         if (default_schichtquerschnitt === name) set_default_schichtquerschnitt(q.name);
     }
     schichtquerschnitte[i] = q;
@@ -227,10 +225,10 @@ function spannglied_info(g: TSpannglied): { grenzen: number[]; h: number } {
         const st = stab_auf_gerade(g, a.x, a.z, e.x, e.z);
         if (!st) continue;
         grenzen.push(st.sa, st.se);
-        const q = ist_schichtenstab(obj.get_stabtyp()) ? schichtquerschnitte.find((q) => q.name === obj.name_querschnitt) : undefined;
+        const q = ist_bernoullistab(obj.get_stabtyp()) ? schichtquerschnitte.find((q) => q.name === obj.name_querschnitt) : undefined;
         if (q && h === 0 && q.zeilen.length > 1) h = q.zeilen[q.zeilen.length - 1].z - q.zeilen[0].z;
-        // Biegestab d2beam: Höhe des linear-elastischen Querschnitts [cm]
-        const ql = obj.get_stabtyp() === 0 || ist_schichtenstab(obj.get_stabtyp()) ? querschnittset.find((q) => q.name === obj.name_querschnitt) : undefined;
+        // normaler Querschnitt: Höhe des linear-elastischen Querschnitts [cm]
+        const ql = obj.get_stabtyp() === 0 || ist_bernoullistab(obj.get_stabtyp()) ? querschnittset.find((q) => q.name === obj.name_querschnitt) : undefined;
         if (ql && h === 0 && ql.height > 0) h = ql.height;
     }
     return { grenzen: [...new Set(grenzen.map((s) => Math.round(s * 1e6) / 1e6))], h };

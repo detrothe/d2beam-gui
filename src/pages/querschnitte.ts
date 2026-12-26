@@ -12,9 +12,10 @@ import { myFormat } from "./utility"
 import { AlertDialog, ConfirmDialog } from "./confirm_dialog"
 import { berechnungErforderlich } from "./globals"
 import type { drHaupt } from "../components/dr-haupt"
-import { schichtquerschnitte } from "./schichtquerschnitt"
-import { STABTYP_SCHICHT_1, default_stabtyp, ist_schichtenstab } from "./stabtypen"
-import { cad_boxen_default_stabtyp } from "./cad_boxen"
+import { default_schichtquerschnitt, schichtquerschnitte, set_default_schichtquerschnitt } from "./schichtquerschnitt"
+import { STABTYP_SCHICHT_1, default_stabtyp, ist_bernoullistab } from "./stabtypen"
+import { hat_schichtquerschnitt } from "./schicht_rechnen"
+import { cad_boxen_default_stabtyp, cad_boxen_querschnitte } from "./cad_boxen"
 import { System } from "./globals"
 
 export let nQuerschnittSets = 0
@@ -25,11 +26,14 @@ export function set_default_querschnitt(wert: string) { default_querschnitt = we
 
 export let querschnittset = [] as TQuerschnittRechteck[]
 
-// Namen aller Querschnitte, für die Prüfung in verlauf.ts nach Undo/Redo
+// Namen aller Querschnitte, auch der Schichtenquerschnitte, für die Prüfung in verlauf.ts nach Undo/Redo
 function querschnitt_namen(): string[] {
     const namen: string[] = [];
     for (let i = 0; i < querschnittset.length; i++) {
         namen.push(querschnittset[i].name);
+    }
+    for (let i = 0; i < schichtquerschnitte.length; i++) {
+        namen.push(schichtquerschnitte[i].name);
     }
     return namen;
 }
@@ -100,6 +104,7 @@ export function removeAll_def_querschnitt() {
         let select = shadow.getElementById('id_querschnitt_default') as HTMLSelectElement;
         let length = select.options.length;
         for (let i = length - 1; i >= 0; i--) select.remove(i);
+        cad_boxen_querschnitte();
     }
 }
 
@@ -120,6 +125,7 @@ function remove_def_querschnitt(str: string) {
         }
         // war es die Voreinstellung für neue Stäbe: der nächste Querschnitt der Liste (oder keiner)
         if (default_querschnitt === str) default_querschnitt = select.value;
+        cad_boxen_querschnitte();
     }
 }
 
@@ -148,6 +154,10 @@ export function check_if_name_exists(name: string) {
     //-----------------------------------------------------------------------------------------------------------
     for (let i = 0; i < nQuerschnittSets; i++) {
         if (name === querschnittset[i].name) return true;
+    }
+    // auch gegen die Schichtenquerschnitte: beim Bernoulli-Stab stehen beide in einer Auswahl
+    for (let i = 0; i < schichtquerschnitte.length; i++) {
+        if (name === schichtquerschnitte[i].name) return true;
     }
     return false;
 }
@@ -190,7 +200,7 @@ function find_querschnittSet_in_CAD_STAB(qname: string): boolean {
     for (let i = 0; i < list.size; i++) {
         let obj = list.getNext(i) as TCAD_Stab;
         if (obj.elTyp === CAD_STAB) {
-            if (obj.name_querschnitt === qname) return true;
+            if (obj.name_querschnitt === qname && !hat_schichtquerschnitt(obj.get_stabtyp(), qname)) return true;
         }
     }
     return false;
@@ -314,6 +324,7 @@ export function add_new_cross_section(qName: string, id: string) {
         select.add(opt1);
 
         if (select.options.length === 1) default_querschnitt = qName
+        cad_boxen_querschnitte();
     }
 }
 
@@ -408,13 +419,13 @@ function show_cross_section_dialog(ev: Event) {
 //---------------------------------------------------------------------------------------------------------------
 function schichtenstab_voreinstellen() {
     //-----------------------------------------------------------------------------------------------------------
-    // Letzter normaler Querschnitt gelöscht, es gibt aber Schichtenquerschnitte: neue Stäbe als Schichtenstab
-    // (Typ eines vorhandenen Schichtenstabes, sonst Schichtenstab 3), damit die Voreinstellung nicht leer ist
-    if (nQuerschnittSets > 0 || schichtquerschnitte.length === 0 || System !== 0 || ist_schichtenstab(default_stabtyp)) return;
+    // Letzter normaler Querschnitt gelöscht, es gibt aber Schichtenquerschnitte: neue Stäbe als Bernoulli-Stab
+    // (Typ eines vorhandenen Bernoulli-Stabes, sonst Bernoulli 3), damit die Voreinstellung nicht leer ist
+    if (nQuerschnittSets > 0 || schichtquerschnitte.length === 0 || System !== 0 || ist_bernoullistab(default_stabtyp)) return;
     let typ = STABTYP_SCHICHT_1 + 2;
     for (let i = 0; i < list.size; i++) {
         const obj = list.getNext(i) as TCAD_Stab;
-        if (obj.elTyp === CAD_STAB && ist_schichtenstab(obj.stabTyp)) { typ = obj.stabTyp; break; }
+        if (obj.elTyp === CAD_STAB && ist_bernoullistab(obj.stabTyp)) { typ = obj.stabTyp; break; }
     }
     cad_boxen_default_stabtyp(typ);
 }
@@ -543,18 +554,20 @@ export function dialog_querschnitt_closed(e: any) {
                 if (option.textContent === old_name) option.textContent = qname;
             }
             if (default_querschnitt === old_name) default_querschnitt = qname;
+            if (default_schichtquerschnitt === old_name && !schichtquerschnitte.some((q) => q.name === old_name)) set_default_schichtquerschnitt(qname);
+            cad_boxen_querschnitte();
 
             for (let i = 0; i < list.size; i++) {
                 const obj = list.getNext(i) as TCAD_Stab;
                 if (obj.elTyp === CAD_STAB) {
-                    if (obj.name_querschnitt.trim() === old_name) {
+                    if (obj.name_querschnitt.trim() === old_name && !hat_schichtquerschnitt(obj.get_stabtyp(), old_name)) {
                         obj.name_querschnitt = qname;
                         redraw_stab(obj);
                     }
                 }
             }
             two_cad_update();
-            verlauf_querschnitt_umbenannt(old_name, qname);   // auch in den gemerkten Ständen für Undo/Redo
+            verlauf_querschnitt_umbenannt(old_name, qname, (typ) => !hat_schichtquerschnitt(typ, old_name));   // auch in den gemerkten Ständen für Undo/Redo
         }
 
         //     // innerHTML
