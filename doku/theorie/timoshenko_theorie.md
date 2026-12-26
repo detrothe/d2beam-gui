@@ -260,7 +260,7 @@ gebraucht wird.
 
 | Zeichen | Bedeutung | Abschn. |
 |:----------------|:--------------------------------------------|:------:|
-| $p$ | Nummer des Schichtenstabes 1 bis 4, Grad von $\varepsilon_{ref}$ und $\kappa$ | 20.1, 20.4 |
+| $p$ | Nummer des Bernoulli-Stabes 1 bis 4, Grad von $\varepsilon_{ref}$ und $\kappa$ | 20.1, 20.4 |
 | $b_i$, $\bar z_i$ | Breite und Höhe (ab Oberkante) einer Polygonzeile | 20.2 |
 | $A_{s,j}$, $\bar z_j$, $\varnothing$ | Fläche, Höhe und Stabdurchmesser einer Bewehrungslage | 20.2, 20.10 |
 | $z$ | Abstand von der Bezugsachse, nach unten positiv | 20.2 |
@@ -1603,8 +1603,8 @@ E-Modul beschreibt das nur vereinfacht. Das Bild des vorgespannten Stahlstabes t
 d2beam mit der zentrischen Vorspannung rechnet. Für ein Fertigteil mit Spannstahl gibt es das **Spannglied**: Der
 Spannstahl ist ein eigener Bewehrungssatz mit $A_p$ und $E_p$, sein Verlauf $\bar z(s)$ liegt im Querschnitt, und
 $\sigma_V$ ist dann die Spannung $\sigma_{p0}$ im Spannstahl allein (Vordehnung $\varepsilon_{p0} = \sigma_{p0}/E_p$).
-Das geht beim Schichtenstab und beim Biegestab d2beam mit ideellen Querschnittswerten, siehe Kapitel Schichtenstab,
-Abschnitte „Vorspannung mit sofortigem Verbund und Spannschloss“ und „Biegestab mit Bewehrung und Spannglied“. Ein
+Das geht beim Schichtenstab und beim Timoshenko-Stab mit ideellen Querschnittswerten, siehe Kapitel Schichtenstab,
+Abschnitte „Vorspannung mit sofortigem Verbund und Spannschloss“ und „Timoshenko-Stab mit Bewehrung und Spannglied“. Ein
 durchgerechnetes Beispiel mit Handrechnung steht im Tutorial Vorspannung.
 
 ## Vorgegebene Knotenverformungen
@@ -2104,7 +2104,7 @@ Programm: `berechneLokaleElementsteifigkeitmatrix`, Abschnitt `k_1 !== 0`.
 Beim **Schichtenstab** gilt dasselbe mit seinen eigenen Ansätzen: Die Matrizen
 $k_0\cdot\int_0^L N_{w,a}\cdot N_{w,b}\,dx$ und $k_1\cdot\int_0^L N_{w,a}'\cdot N_{w,b}'\,dx$ laufen über alle Ansatzfunktionen für
 $w$, auch über die inneren Freiheitsgrade. Weil $w$ dort ein Polynom höheren Grades ist, genügen wenige Elemente:
-Der Fundamentbalken aus Abschnitt 10.9 trifft mit vier Elementen Schichtenstab 3 die exakte Lösung auf alle
+Der Fundamentbalken aus Abschnitt 10.9 trifft mit vier Elementen Bernoulli 3 die exakte Lösung auf alle
 angegebenen Stellen, auch die Pressung (App-Test t48). Bei nichtlinearem Material sind Bettung und Schubbettung
 weiter linear, sie stehen in den inneren Kräften und in der Tangente.
 
@@ -3325,7 +3325,7 @@ Eigenformen summiert ergibt $m_{eff,x,j}$ die **erreichbare Masse**
 $(\mathbf{M}\,\mathbf{r}_x)^T\,\mathbf{M}_{ff}^{-1}\,(\mathbf{M}\,\mathbf{r}_x)$ (mit $\mathbf{M}\,\mathbf{r}_x$ wie oben). Sie ist
 etwas kleiner als die Gesamtmasse, weil ein Teil der Stabmasse an den Lagern unmittelbar mit dem Boden geht, und
 nähert sich ihr mit feinerer Teilung. Beim Einfeldträger mit der Masse $mL$ ist die effektive Masse der ersten
-Biegeeigenform genau $8/\pi^2\cdot m\cdot L = 0{,}811\cdot m\cdot L$; d2beam trifft das schon mit einem Element Schichtenstab 4 oder acht
+Biegeeigenform genau $8/\pi^2\cdot m\cdot L = 0{,}811\cdot m\cdot L$; d2beam trifft das schon mit einem Element Bernoulli 4 oder acht
 Timoshenko-Elementen. Bleibt die Summe der gewählten Eigenformen unter 90 % der Gesamtmasse, gibt es einen Hinweis,
 dass Eigenformen fehlen; ist schon die erreichbare Masse kleiner als 90 %, helfen mehr Eigenformen nicht, dann
 heißt der Hinweis, die Stäbe feiner zu teilen.
@@ -4077,14 +4077,17 @@ er nicht mehr linear-elastisch. Der **Schichtenstab** rechnet deshalb nicht mit 
 Er zerlegt den Querschnitt in dünne Schichten, bestimmt in jeder Schicht die Dehnung und daraus mit dem
 Werkstoffgesetz die Spannung und summiert die Spannungen zu Normalkraft und Moment.
 
-Du wählst ihn in den Stabeigenschaften als Stabtyp **Schichtenstab 1** bis **Schichtenstab 4**. Die Zahl $p$ sagt,
-welchen Polynomgrad Dehnung und Krümmung im Element haben (Abschnitt 20.4). Kurz zusammengefasst:
+Du bekommst ihn, wenn du in den Stabeigenschaften als Art des Stabes **Bernoulli 1** bis **Bernoulli 4** und dazu einen
+**Schichtenquerschnitt** wählst. Die Zahl $p$ sagt, welchen Polynomgrad Dehnung und Krümmung im Element haben
+(Abschnitt 20.4). In diesem Kapitel heißt „Schichtenstab“ also immer: Bernoulli-Stab mit Schichtenquerschnitt. Wählst du
+einen normalen Querschnitt, rechnet der Bernoulli-Stab linear mit festen Werten $EA$ und $EI_y$; das steht im letzten
+Abschnitt dieses Kapitels, „Bernoulli-Stab mit normalem Querschnitt“. Kurz zusammengefasst:
 
 - Der Schichtenstab ist ein **Bernoulli-Balken**: Die Querschnitte bleiben eben und stehen senkrecht auf der
   verformten Stabachse, eine Schubverformung gibt es nicht.
 - Der Querschnitt ist ein **Schichtenquerschnitt** aus Polygonzeilen, die Bewehrung liegt in **Bewehrungssätzen**,
   die du wie eine Teilstreckenlast auf den Stab legst.
-- Bei linearem Material sind die Ergebnisse für Trapezlasten mit Schichtenstab 3 exakt.
+- Bei linearem Material sind die Ergebnisse für Trapezlasten mit Bernoulli 3 exakt.
 - Mit der Option **Materialeigenschaften nichtlinear** rechnet der Stab mit gerissenem Beton, der Druckparabel nach
   EC 2 und fließendem Betonstahl, auch nach Theorie II. Ordnung, mit Laststeigerung und Wegsteuerung.
 - Theorie II. Ordnung, Knickeigenwerte, Dynamik, Zeitverlauf, Temperatur, Einzellasten, Gelenke, Federgelenke,
@@ -4268,12 +4271,12 @@ $$
 
 | Stabtyp | $u$ | $w$ | $\varepsilon_{ref}$, $\kappa$ | Freiheits­grade (innen) | exakt bei linearem Material und konstantem Querschnitt für |
 |:-----------------------|:----:|:----:|:--------------:|:-----------:|:----------------------------------------|
-| Schichtenstab 1 | $\xi^2$ | $\xi^3$ | linear | 7 (1) | Knotenlasten, konstante Längslast $n$ |
-| Schichtenstab 2 | $\xi^3$ | $\xi^4$ | quadratisch | 9 (3) | konstante Querlast $q$, trapezförmige Längslast $n$ |
-| Schichtenstab 3 | $\xi^4$ | $\xi^5$ | kubisch | 11 (5) | trapezförmige Querlast $q$ und Längslast $n$ |
-| Schichtenstab 4 | $\xi^5$ | $\xi^6$ | quartisch | 13 (7) | quadratische Querlast $q$, kubische Längslast $n$ |
+| Bernoulli 1 | $\xi^2$ | $\xi^3$ | linear | 7 (1) | Knotenlasten, konstante Längslast $n$ |
+| Bernoulli 2 | $\xi^3$ | $\xi^4$ | quadratisch | 9 (3) | konstante Querlast $q$, trapezförmige Längslast $n$ |
+| Bernoulli 3 | $\xi^4$ | $\xi^5$ | kubisch | 11 (5) | trapezförmige Querlast $q$ und Längslast $n$ |
+| Bernoulli 4 | $\xi^5$ | $\xi^6$ | quartisch | 13 (7) | quadratische Querlast $q$, kubische Längslast $n$ |
 
-Die Ansätze sind **hierarchisch**: Schichtenstab $p+1$ enthält alle Funktionen von Schichtenstab $p$ und dazu eine
+Die Ansätze sind **hierarchisch**: Bernoulli $p+1$ enthält alle Funktionen von Bernoulli $p$ und dazu eine
 Blase für $u$ und eine für $w$. Ein höherer Stabtyp kann also nie schlechter rechnen als ein niedrigerer.
 
 ### Warum Blasen die Elementlösung exakt machen
@@ -4295,7 +4298,7 @@ Beim Schichtenstab übernehmen das die Blasen. Bild 20.4 zeigt es am Träger unt
   w = \frac{q\cdot L^4}{24\cdot EI_y}\cdot\xi^2\cdot(1-\xi)^2 ,
   $$
 
-  also genau die erste Blase für $w$ ($j = 0$). Schichtenstab 2 trifft sie exakt. Schichtenstab 1 hat keine Blase
+  also genau die erste Blase für $w$ ($j = 0$). Bernoulli 2 trifft sie exakt. Bernoulli 1 hat keine Blase
   für $w$ und liefert im Element $w = 0$.
 - **Gelenkig gelagert** (b): Die Enden verdrehen sich um $\varphi = \mp q\cdot L^3/(24\cdot EI_y)$. Der Hermite-Anteil ist
   $\frac{q\cdot L^4}{24\cdot EI_y}\cdot\xi\cdot(1-\xi)$ mit $4/384\cdot q\cdot L^4/EI_y$ in Feldmitte. Dazu kommt **dieselbe** Blase wie in a mit
@@ -4304,20 +4307,20 @@ Beim Schichtenstab übernehmen das die Blasen. Bild 20.4 zeigt es am Träger unt
 ![Bild 20.4: Biegelinie eines Elements unter Gleichstreckenlast als Summe aus Hermite-Anteil (Endverformungen) und Blase (Verformung bei festgehaltenen Enden)](bilder/blase_beispiel){width=100%}
 
 Für $u$ gilt dasselbe: Ein Stab mit konstanter Längslast $n$, der an beiden Enden längs gehalten ist, hat die
-Verschiebung $u = \frac{n\cdot L^2}{2\cdot EA}\cdot\xi\cdot(1-\xi)$, die erste Blase für $u$. Schon Schichtenstab 1 rechnet sie
+Verschiebung $u = \frac{n\cdot L^2}{2\cdot EA}\cdot\xi\cdot(1-\xi)$, die erste Blase für $u$. Schon Bernoulli 1 rechnet sie
 exakt.
 
-**Was bei zu niedrigem Grad passiert.** Mit einem Element und Gleichstreckenlast liefert Schichtenstab 1 am
+**Was bei zu niedrigem Grad passiert.** Mit einem Element und Gleichstreckenlast liefert Bernoulli 1 am
 gelenkig gelagerten Träger nur den Hermite-Anteil: $w = 1/96\cdot q\cdot L^4/EI_y$ statt $5/384$ in Feldmitte (80 %), und das
 Moment aus der zweiten Ableitung des Ansatzes wäre konstant $q\cdot L^2/12$ statt $q\cdot L^2/8$ in Feldmitte. Die
 Knotenverdrehungen sind trotzdem exakt, und die Zustandslinien von $N$, $V$ und $M$, die d2beam aus dem
 Gleichgewicht mit den Stabendkräften bestimmt (Abschnitt 20.7), stimmen ebenfalls. Unter der Dreieckslast
-$q\cdot\xi$ ist die Durchbiegung bei $L/4$ mit Schichtenstab 1, 2 und 3 das 0,85-, 1,016- und 1,000-Fache des exakten
+$q\cdot\xi$ ist die Durchbiegung bei $L/4$ mit Bernoulli 1, 2 und 3 das 0,85-, 1,016- und 1,000-Fache des exakten
 Werts $109/24576\cdot q\cdot L^4/EI_y$ (Skript `schichtenstab_ansatz.py`).
 
 **Blasen und Endfreiheitsgrade sind entkoppelt.** Bei konstantem Querschnitt und Bezugsachse in der ideellen
 Schwerachse ($ES_y = 0$) sind alle Einträge der Steifigkeitsmatrix zwischen Blasen und Endfreiheitsgraden null. Für
-Schichtenstab 1 ist
+Bernoulli 1 ist
 
 $$
 \mathbf{k} =
@@ -4345,7 +4348,7 @@ d2beam kondensiert die inneren Freiheitsgrade nicht heraus. Jede Blase bekommt e
 Gesamtsystem, hinter den Freiheitsgraden der Gelenke des Elements. Eine Transformation brauchen sie nicht: An
 ihnen hängt kein Knoten, kein Lager, kein Gelenk und kein starres Ende. Die sechs Endfreiheitsgrade laufen dagegen
 wie beim Timoshenko-Stab über die Transformation aus Kapitel 5. Das Gleichungssystem wird damit etwas größer
-(Schichtenstab 3: fünf Gleichungen mehr je Element), dafür bleibt die Tangente in der nichtlinearen Rechnung
+(Bernoulli 3: fünf Gleichungen mehr je Element), dafür bleibt die Tangente in der nichtlinearen Rechnung
 konsistent, und die Verformungen im Feld lassen sich direkt aus den Ansätzen auswerten.
 
 ## Numerische Integration entlang des Stabes
@@ -4358,17 +4361,17 @@ Verfahren und die Zahl der Punkte $n$:
 - **Lobatto** integriert Polynome bis zum Grad $2\cdot n - 3$ exakt. Zwei Punkte liegen an den Stabenden. Das ist bei
   nichtlinearem Material nützlich, weil am Stabende oft das größte Moment und damit der stärkste Riss liegt.
 
-![Bild 20.5: Integrationspunkte für Schichtenstab 3; die Größe der Punkte zeigt das Gewicht](bilder/int_punkte){width=85%}
+![Bild 20.5: Integrationspunkte für Bernoulli 3; die Größe der Punkte zeigt das Gewicht](bilder/int_punkte){width=85%}
 
 Bei konstantem Querschnitt und linearem Material hat der Integrand von $\mathbf{k}$ den Grad $2\cdot p$. Daraus folgt die
 Mindestzahl der Punkte:
 
 | Stabtyp | Grad des Integranden | Gauss mindestens | Lobatto mindestens |
 |:-----------------|:------:|:------:|:------:|
-| Schichtenstab 1 | 2 | 2 | 3 |
-| Schichtenstab 2 | 4 | 3 | 4 |
-| Schichtenstab 3 | 6 | 4 | 5 |
-| Schichtenstab 4 | 8 | 5 | 6 |
+| Bernoulli 1 | 2 | 2 | 3 |
+| Bernoulli 2 | 4 | 3 | 4 |
+| Bernoulli 3 | 6 | 4 | 5 |
+| Bernoulli 4 | 8 | 5 | 6 |
 
 Bei einer Voute ist $EI_y \sim b\cdot h^3$ bis zu vier Grade höher, d2beam empfiehlt dann zwei Punkte mehr. Voreingestellt
 ist Lobatto mit der Mindestzahl. Nimmst du weniger Punkte, erscheint ein Hinweis. Bei nichtlinearem Material
@@ -4735,16 +4738,16 @@ im Spannstahl bleiben $\sigma_p = \sigma_{p0} + E_p\,(\varepsilon_{ref} + e\cdot
 es eine zusätzliche mechanische Dehnung $\delta_s/L$ aller Fasern (Beton, Betonstahl und Spannstahl), gleichmäßig
 über den elastischen Teil verteilt. Im beidseitig festgehaltenen Stab ist $N = EA\cdot\delta_s/L$ (Test t59d).
 
-**Zum Üben.** Das Tutorial Vorspannung rechnet drei Beispiele mit dem Biegestab d2beam von Hand nach: ein gerades
+**Zum Üben.** Das Tutorial Vorspannung rechnet drei Beispiele mit dem Timoshenko-Stab von Hand nach: ein gerades
 Spannglied mit Übertragungslänge, ein parabelförmiges Spannglied mit Lastausgleich ($u = 8\,P_0\,f/L^2$) und einen
 Zweifeldträger mit dem Zwangmoment $1{,}5\cdot P_0\cdot e_p$ über der Mittelstütze.
 
 **Was es noch nicht gibt.** Nachträglicher Verbund (Spannen gegen den erhärteten Beton, Reibung), Verluste aus Kriechen, Schwinden und Relaxation (pauschal über den Faktor in der Kombination) und der
 Zuggurt um das Spannglied.
 
-## Biegestab mit Bewehrung und Spannglied (ideelle Querschnittswerte)
+## Timoshenko-Stab mit Bewehrung und Spannglied (ideelle Querschnittswerte)
 
-Bewehrungssätze und Spannglieder gibt es auch für den **Biegestab d2beam** mit einem linear-elastischen Querschnitt
+Bewehrungssätze und Spannglieder gibt es auch für den **Timoshenko-Stab** mit einem linear-elastischen Querschnitt
 (Rechteck, Plattenbalken oder allgemein mit $A$, $I$, Schwerpunktabstand $z_{so}$ von der Oberkante, Höhe $h$ und
 E-Modul $E$). Die Bewehrung legst du im Dialog Stab-Eigenschaften wie beim Schichtenstab auf den Stab, das Spannglied
 über **Selektierte Stäbe editieren → Spannglied anlegen**. Der Stab rechnet dann linear mit **ideellen
@@ -4772,7 +4775,7 @@ I_i = I + A\,(z_{so} - \bar z_i)^2 + \sum (n - 1)\,A_s\,(\bar z_s - \bar z_i)^2 
 $$
 
 $e(x) = \bar z_p(x) - \bar z_i$ ist der Abstand des Spannglieds von der Systemlinie (nach unten positiv) und
-$\overline{e^2}$ sein quadratisches Mittel über das Teilelement. Der Biegestab hat je Teilelement konstante Werte. Die
+$\overline{e^2}$ sein quadratisches Mittel über das Teilelement. Der Timoshenko-Stab hat je Teilelement konstante Werte. Die
 Kopplung von Normalkraft und Biegung, die ein Spannglied außerhalb der Achse eigentlich bringt ($ES_y$), fehlt hier;
 der Schichtenstab hat sie. Eigengewicht und Masse kommen weiter aus der Bruttofläche $A$.
 
@@ -4804,11 +4807,11 @@ mit $I_0 = \int_0^L M_V\,dx$, $I_1 = \int_0^L x\,M_V\,dx$ und $\eta = EI_i/GA_s$
 Lastvektor; die Verformungen im Stab sind die Formfunktionen plus die Verformung des eingespannten Stabes. Weil die
 Vorspannung keine äußere Last ist, sind die Schnittgrößen linear über den Stab (keine Umlenkkräfte im
 Gesamtquerschnitt): im statisch bestimmten Träger $N = M = 0$, im unbestimmten System die Zwangschnittgrößen
-$M_{p,ind}$. Das gilt nach Th. I. O.; nach Th. II. O. weist d2beam die Vorspannung über ein Spannglied beim Biegestab
-ab (dafür ist der Schichtenstab da). Ohne Spannglied im Stab bleibt die Vorspannung beim Biegestab zentrisch,
+$M_{p,ind}$. Das gilt nach Th. I. O.; nach Th. II. O. weist d2beam die Vorspannung über ein Spannglied beim Timoshenko-Stab
+ab (dafür ist der Schichtenstab da). Ohne Spannglied im Stab bleibt die Vorspannung beim Timoshenko-Stab zentrisch,
 $N_V = \sigma_V\cdot A$, wie bisher.
 
-**Spannungen.** Die Tabelle „Schichtspannungen“ zeigt für den Biegestab mit Bewehrung die Spannungen an Anfang, Mitte
+**Spannungen.** Die Tabelle „Schichtspannungen“ zeigt für den Timoshenko-Stab mit Bewehrung die Spannungen an Anfang, Mitte
 und Ende jedes Teilelements:
 
 $$
@@ -4836,7 +4839,7 @@ $+4{,}80$ (oben) und $-14{,}88$ MN/m² (unten), im Betonstahl $-80{,}2$ und im S
 ## Tabelle Spannglieder
 
 Für jeden Lastfall und jede Kombination zeigt die Ausgabe (und das PDF) nach den Schichtspannungen je Spannglied eine
-Tabelle entlang des Spannglieds, beim Schichtenstab wie beim Biegestab d2beam. Die Zeilen liegen an Anfang, Mitte und
+Tabelle entlang des Spannglieds, beim Schichtenstab wie beim Timoshenko-Stab. Die Zeilen liegen an Anfang, Mitte und
 Ende jedes Teilelements, nach der Lauflänge $s$ geordnet; am Stoß zweier Elemente steht nur eine Zeile, wenn beide
 Seiten dieselben Werte haben (ein Sprung bleibt sichtbar). Die Spalten:
 
@@ -4851,7 +4854,7 @@ Seiten dieselben Werte haben (ein Sprung bleibt sichtbar). Die Spalten:
 - $P = \sigma_p\cdot A_p$: Kraft im Spannglied [kN]; mit $\sigma_p$ in N/mm² und $A_p$ in cm² ist
   $P = \sigma_p\cdot A_p / 10$.
 
-Beim Biegestab d2beam (ideelle Querschnittswerte) ist
+Beim Timoshenko-Stab (ideelle Querschnittswerte) ist
 
 $$
 \sigma_p = n_p\cdot\sigma_c(e_p) + \sigma_{p0}\cdot a, \qquad
@@ -4865,7 +4868,7 @@ Stelle des Spannglieds und $\varepsilon_{p0} = \sigma_{p0}/E_p$ (bei „Material
 Spannstahlgesetz).
 
 **Beispiel.** Das gerade Spannglied aus dem Beispiel oben ($A_p = 10$ cm², $\sigma_{p0} = 1000$ N/mm², Einfeldträger
-$L = 10$ m, Biegestab d2beam), jetzt mit der Übertragungslänge $l_{pt} = 2$ m an beiden Enden: bei $s = 1$ m ist
+$L = 10$ m, Timoshenko-Stab), jetzt mit der Übertragungslänge $l_{pt} = 2$ m an beiden Enden: bei $s = 1$ m ist
 $a = 0{,}5$, also $\sigma_{p0}\cdot a = 500$ N/mm². Statisch bestimmt ist $N = M = 0$, damit
 $\sigma_c(e_p) = -0{,}5\cdot(1/0{,}1900 + 0{,}1932^2/0{,}005891)$ MN/m² $= -5{,}80$ N/mm² und
 $\Delta\sigma_p = n_p\cdot\sigma_c = 5{,}909\cdot(-5{,}80) = -34{,}27$ N/mm²: $\sigma_p = 465{,}73$ N/mm²,
@@ -4913,7 +4916,7 @@ Querschnitt ungerissen; reißt der Beton, ist $\sigma_p$ größer als in der Tab
 Liegt schon das eingegebene $\sigma_{p0}$ über seiner Grenze, steht vor der Rechnung ein Hinweis im Protokoll. Gerechnet
 wird trotzdem. Ohne Festigkeiten (Sorte „frei“) und für Spannstahl nach ASTM gibt es keinen Vergleich.
 
-**Beispiel.** Biegestab mit dem geraden Spannglied von oben, St 1660/1860 mit $f_{p0,1k} = 1600$ und $f_{pk} = 1860$
+**Beispiel.** Timoshenko-Stab mit dem geraden Spannglied von oben, St 1660/1860 mit $f_{p0,1k} = 1600$ und $f_{pk} = 1860$
 N/mm², aber $\sigma_{p0} = 1500$ N/mm². Beim Spannen ist die Grenze $\min(1488;\ 1440) = 1440$ N/mm², die Ausnutzung
 $1500/1440 = 1{,}042$: überschritten. Nach dem Lösen ist $\sigma_p = 1{,}5\cdot 931{,}47 = 1397{,}20$ N/mm² gegen
 $\min(1395;\ 1360) = 1360$ N/mm², Ausnutzung $1{,}027$: überschritten. Mit einer Einzellast von 50 kN bei $x = 3$ m
@@ -4925,7 +4928,7 @@ Mit $\sigma_{p0} = 1440$ N/mm² sind alle drei Grenzen eingehalten (Tests t65a u
 Ein Spannglied mit sofortigem Verbund ist **immer im Querschnitt vorhanden**, in jedem Lastfall und in jeder Kombination, auch wenn seine
 Vorspannung einem anderen Lastfall zugeordnet ist oder es gar nicht vorgespannt wird. Die Elementlast Vorspannung
 bringt nur die Vordehnung $\varepsilon_{p0} = \sigma_{p0}/E_p$ des Spannstahls; die Fläche $A_p$ gehört unabhängig
-davon zum Querschnitt. Beim Biegestab d2beam steckt jedes Spannglied mit $(n_p - 1)\,A_p$ in den ideellen Werten
+davon zum Querschnitt. Beim Timoshenko-Stab steckt jedes Spannglied mit $(n_p - 1)\,A_p$ in den ideellen Werten
 
 $$
 A_i = A + \sum (n - 1)\,A_s + \sum (n_p - 1)\,A_p ,
@@ -4972,7 +4975,7 @@ Soll ein Spannglied erst später zum Querschnitt gehören (eingebaut in einer sp
 ## Spannglied ohne Verbund
 
 Ein Spannglied ohne Verbund (Monolitze) liegt im Hüllrohr und ist nur an seinen beiden Enden verankert. Dazwischen kann
-es gleiten. Du wählst es im Dialog Spannglied mit **Verbund: ohne Verbund**, beim Schichtenstab wie beim Biegestab
+es gleiten. Du wählst es im Dialog Spannglied mit **Verbund: ohne Verbund**, beim Schichtenstab wie beim Timoshenko-Stab
 d2beam. Der Spannstahl folgt dann nicht mehr der Dehnung des Betons an derselben Stelle. Seine Kraft hängt nur daran, um
 wie viel sich das **ganze** Spannglied zwischen den Ankern verlängert, und ohne Reibung ist sie überall gleich:
 
@@ -5035,7 +5038,7 @@ Fachwerkstäbe mit Vorspannung ein.
 
 Stellst du die Materialeigenschaften auf „nichtlinear“, darf der Beton reißen. Lastfälle lassen sich dann nicht mehr
 überlagern, und $\Delta P$ ist in jeder Kombination ein anderes. d2beam rechnet es deshalb in der Newton-Iteration mit.
-Das geht nur in **Schichtenstäben**; läuft das Spannglied ohne Verbund durch einen Biegestab, kommt eine Fehlermeldung.
+Das geht nur in **Schichtenstäben**; läuft das Spannglied ohne Verbund durch einen Timoshenko-Stab, kommt eine Fehlermeldung.
 
 **Spannung des Spannglieds.** Die Verlängerung $\Delta_p$ des Spannglieds zwischen den Ankern ist nach Theorie I. Ordnung
 auch im gerissenen Zustand linear in den Verschiebungen $\mathbf{U}$ des Systems:
@@ -5173,6 +5176,99 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 - Bauphasen sowie Kriechen und Schwinden,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.
+
+## Bernoulli-Stab mit normalem Querschnitt
+
+Die Bernoulli-Stäbe 1 bis 4 rechnen auch mit den normalen, linear-elastischen Querschnitten, die der Timoshenko-Stab
+benutzt. Schichten gibt es dann nicht: Der Stab hat feste Werte $EA$ und $EI_y$, die Bezugsachse ist die Schwerachse, und das
+Material bleibt linear. Damit kannst du die Ansätze aus Abschnitt 20.4 direkt mit dem Timoshenko-Stab vergleichen.
+
+**Welche Stäbe es gibt.** In den Stabeigenschaften wählst du die Art des Stabes und den Querschnitt:
+
+| Art des Stabes | Ansatz für $w$ | Schub | normaler Querschnitt | Schichten­querschnitt |
+|:----------------------|:-----------|:-----------|:-------------:|:-------------:|
+| Timoshenko, 2 Knoten | Grad 3 | schubweich | ja | nein |
+| Bernoulli 1 | Grad 3 | schubstarr | ja | ja |
+| Bernoulli 2 | Grad 4 | schubstarr | ja | ja |
+| Bernoulli 3 | Grad 5 | schubstarr | ja | ja |
+| Bernoulli 4 | Grad 6 | schubstarr | ja | ja |
+
+Auch die Bernoulli-Stäbe haben nur zwei Knoten. Ihre zusätzlichen Freiheitsgrade, $2\cdot p-1$ Stück, sind die Blasen im
+Inneren des Elements. Voreingestellt für neue Stäbe ist „Timoshenko, 2 Knoten“.
+
+**Steifigkeitsmatrix.** Die Ansätze sind dieselben wie beim Schichtenstab, nur sind $EA$ und $EI_y$ konstant und
+$ES_y = 0$:
+
+$$
+\mathbf{k} = \int_0^L \big( EA\cdot\mathbf{b}_u\,\mathbf{b}_u^T + EI_y\cdot\mathbf{b}_\kappa\,\mathbf{b}_\kappa^T \big)\,dx .
+$$
+
+$\mathbf{b}_u$ enthält die ersten Ableitungen der Ansatzfunktionen für $u$, $\mathbf{b}_\kappa$ die zweiten Ableitungen der
+Ansatzfunktionen für $w$. d2beam integriert mit $p+1$ Gauss-Punkten, das ist hier exakt. Eine Eingabe zur Integration gibt es
+deshalb nicht.
+
+**Schub und Ansatz sind zwei verschiedene Dinge.** Der Timoshenko-Stab ist schubweich, wenn der Schubfaktor $\kappa_s$
+größer als null ist. Die Bernoulli-Stäbe sind immer schubstarr, der Schubfaktor des Querschnitts wirkt bei ihnen nicht.
+Willst du nur die Ansätze vergleichen, gib $\kappa_s = 0$ ein: Dann haben „Timoshenko, 2 Knoten“ und „Bernoulli 1“ dieselben
+Biegeansätze und liefern dieselben Ergebnisse.
+
+**Beispiel zum Nachrechnen.** Stütze $L = 6$ m, an beiden Enden gelenkig gelagert, Rechteck $30/60$ cm,
+$E = 33000$ N/mm², also $EI_y = 178200$ kNm². Drucklast $P = 100$ kN. Für die Eigenfrequenzen ist es ein Träger mit denselben
+Abmessungen, der an beiden Enden auch in Längsrichtung gehalten ist, mit $m = 0{,}45$ t/m aus der Wichte $25$ kN/m³ und ohne
+Drehträgheit. Die exakten Werte für den schubstarren Stab sind
+
+$$
+\alpha_{cr} = \frac{\pi^2\cdot EI_y}{L^2\cdot P} = 488{,}55 , \qquad
+f_n = \frac{n^2\cdot\pi}{2\cdot L^2}\cdot\sqrt{\frac{EI_y}{m}} , \qquad f_1 = 27{,}46\ \text{Hz} , \quad f_2 = 109{,}83\ \text{Hz} .
+$$
+
+d2beam liefert:
+
+| Stab | Schubfaktor | $\alpha_{cr}$ | $f_1$ [Hz] | $f_2$ [Hz] |
+|:-------------------------------|:------:|:------:|:------:|:------:|
+| Timoshenko, 1 Element | 0 | 594,00 | 30,48 | 139,66 |
+| Bernoulli 1, 1 Element | – | 594,00 | 30,48 | 139,66 |
+| Bernoulli 2, 1 Element | – | 488,82 | 27,47 | 139,66 |
+| Bernoulli 3, 1 Element | – | 488,82 | 27,47 | 110,30 |
+| Bernoulli 4, 1 Element | – | 488,55 | 27,46 | 110,30 |
+| Timoshenko, 2 Elemente | 0 | 492,22 | 27,57 | 121,90 |
+| Timoshenko, 4 Elemente | 0 | 488,80 | 27,46 | 110,26 |
+| **exakt, schubstarr** | | **488,55** | **27,46** | **109,83** |
+| Timoshenko, 16 Elemente | 0,8333 | 477,28 | 27,14 | 105,03 |
+
+Das siehst du daran:
+
+- Ein Element mit kubischem Ansatz ist für das Knicken zu steif: $\alpha_{cr}$ ist 21,6 % zu groß und liegt damit auf der
+  **unsicheren** Seite. Die Knickfigur ist eine Sinushalbwelle, die ein Polynom 3. Grades nur grob trifft.
+- Schon die eine Blase von Bernoulli 2 drückt den Fehler auf 0,06 %. Dafür brauchst du beim kubischen Ansatz vier
+  Elemente (0,05 %).
+- Bernoulli 3 bringt für $\alpha_{cr}$ und $f_1$ nichts Neues, wohl aber für $f_2$: Seine zusätzliche Blase ist antimetrisch,
+  die erste Eigenform ist symmetrisch, die zweite antimetrisch.
+- Bernoulli 3 hat hier vier freie Freiheitsgrade der Biegung, genauso viele wie zwei Elemente mit kubischem Ansatz. Ein
+  höherer Ansatz ist also genauer als eine feinere Teilung mit gleich vielen Gleichungen.
+- Die letzte Zeile zeigt den Einfluss des Schubs. Sie ist **kein** Fehler des Elements: Der schubweiche Stab knickt
+  früher und schwingt langsamer, hier um 2,3 % bei $\alpha_{cr}$ und 4,4 % bei $f_2$. Kein Bernoulli-Stab kann das abbilden,
+  auch nicht mit höherem Ansatz.
+
+So rechnest du es nach: Querschnitt mit Schubfaktor 0 anlegen, einen Stab eingeben, Theorie II. Ordnung mit einer
+Kombination rechnen und $\alpha_{cr}$ ablesen. Dann nur die Art des Stabes oder die Anzahl der Elemente ändern und neu rechnen.
+Bei der Druckkraft allein genügt für $\alpha_{cr}$ die Wichte 0.
+
+**Theorie I. Ordnung.** Bei konstantem Querschnitt siehst du zwischen den Stäben ohne Schub fast keinen Unterschied: Die
+Knotenverformungen sind schon mit dem kubischen Ansatz exakt, und $N$, $V$ und $M$ bestimmt d2beam aus dem Gleichgewicht
+(Abschnitt 20.7).
+
+**Wann welcher Stab?**
+
+- „Timoshenko, 2 Knoten“ ist der richtige Stab für die meisten Aufgaben. Bei Theorie II. Ordnung, Knicken und
+  Dynamik teilst du ihn in mehrere Elemente (Kapitel 8).
+- Die Bernoulli-Stäbe mit normalem Querschnitt sind zum Vergleichen und Lernen da, oder wenn du ohne Elementteilung
+  genau rechnen willst und die Schubverformung klein ist.
+- Mit Schichtenquerschnitt nimmst du sie für gerissenen Stahlbeton und nichtlineares Material.
+
+**Was mit normalem Querschnitt nicht geht.** Bewehrung, Spannglieder, Kriechen und Schwinden sowie Bauphasen. d2beam meldet das
+vor der Rechnung. Theorie II. Ordnung, Knickeigenwerte, Dynamik, Zeitverlauf, Zeitintegration, Temperatur, Gelenke,
+Federgelenke, starre Enden, Bettung und Schubbettung gibt es wie beim Timoshenko-Stab.
 
 # Dynamik: Antwortspektrum
 

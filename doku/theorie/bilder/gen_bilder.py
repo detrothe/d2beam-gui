@@ -1786,20 +1786,20 @@ def bild_blase_beispiel():
             s.text(P(0.5, 0)[0], P(0.5, herm(0.5) + blase(0.5))[1] + 22, 'exakt: 5/384', 13, SCHWARZ)
             s.text(P(0.86, 0)[0] + 4, P(0.86, herm(0.86))[1] + 22, 'Hermite: 4/384', 13, BLAU, anchor='start', halo=True)
             s.text(P(0.5, 0)[0], P(0.5, blase(0.5))[1] + 16, 'Blase: 1/384', 13, ROT, halo=True)
-            s.text(xa + Lp / 2, 338, 'Schichtenstab 1: nur Hermite-Anteil (w zu klein)', 13, BLAU)
+            s.text(xa + Lp / 2, 338, 'Bernoulli 1: nur Hermite-Anteil (w zu klein)', 13, BLAU)
         else:
             polyline(s, [P(t / 100, 0) for t in range(101)], BLAU, 2.6, '7,4')
             polyline(s, [P(t / 100, blase(t / 100)) for t in range(101)], SCHWARZ, 2.8)
             s.text(P(0.5, 0)[0], P(0.5, blase(0.5))[1] + 22, 'Blase = exakt: 1/384', 13, SCHWARZ)
             s.text(P(0.06, 0)[0], y0 - 8, 'Hermite-Anteil = 0', 13, BLAU, anchor='start')
-            s.text(xa + Lp / 2, 338, 'Schichtenstab 1: w = 0 im Element', 13, BLAU)
+            s.text(xa + Lp / 2, 338, 'Bernoulli 1: w = 0 im Element', 13, BLAU)
         s.text(xe + 8, y0 + 5, 'w', 16, SCHWARZ, anchor='start', italic=True)
     s.text(450, 372, fmt('Zahlen: Durchbiegung in Feldmitte in q·L⁴/EI_y', 13), 13, GRAU)
     s.save('blase_beispiel')
 
 
 def bild_int_punkte():
-    """Integrationspunkte nach Gauss und Lobatto für Schichtenstab 3 (4 bzw. 5 Punkte)."""
+    """Integrationspunkte nach Gauss und Lobatto für Bernoulli 3 (4 bzw. 5 Punkte)."""
     import numpy as np
     s = Svg(820, 200)
     xa, Lp = 200, 560

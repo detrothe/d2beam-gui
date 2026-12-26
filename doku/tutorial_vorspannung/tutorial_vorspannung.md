@@ -26,7 +26,7 @@ du kannst sie mit dem Taschenrechner nachvollziehen. Nur die gerissene Variante 
 Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und Lasten eingeben, Lastfälle und
 Kombinationen) und in der Technischen Mechanik (Spannungen aus Normalkraft und Biegung, Kraftgrößenverfahren).
 Die Theorie dahinter steht im Theorie-Handbuch, Kapitel 20 (Schichtenstab, Abschnitte „Vorspannung mit sofortigem
-Verbund und Spannschloss“, „Biegestab mit Bewehrung und Spannglied“, „Tabelle Spannglieder“ und „Spannglied ohne
+Verbund und Spannschloss“, „Timoshenko-Stab mit Bewehrung und Spannglied“, „Tabelle Spannglieder“ und „Spannglied ohne
 Verbund“).
 
 ## Die Idee in d2beam
@@ -42,7 +42,7 @@ Verbund“).
 - In den Beispielen 1 bis 3 rechnet d2beam mit **sofortigem Verbund** (Spannbett): Der Spannstahl wird gespannt, der Beton betoniert, und
   nach dem Erhärten wird der Spannstahl gelöst. Ab dann haftet er am Beton und macht jede Dehnung des Betons mit.
   Spannglieder **ohne Verbund** zeigt Beispiel 4.
-- Beim **Biegestab d2beam** rechnet d2beam mit **ideellen Querschnittswerten** $A_i$ und $I_i$: Der Spannstahl zählt
+- Beim **Timoshenko-Stab** rechnet d2beam mit **ideellen Querschnittswerten** $A_i$ und $I_i$: Der Spannstahl zählt
   mit $n_p = E_p/E$ zum Querschnitt (dazu im ersten Beispiel mehr). Für die Theorie II. Ordnung oder den gerissenen
   Zustand brauchst du den Schichtenstab (Variante in Beispiel 4).
 
@@ -77,7 +77,7 @@ den Schritten 1 bis 5 eingegeben wird.
 
 ## Schritt 1: System, Querschnitt und Lasten
 
-Gib den Träger als einen Stab von 10 m ein (Stabtyp **Biegestab d2beam**, Querschnitt „Träger 30/60“) und setze
+Gib den Träger als einen Stab von 10 m ein (Art des Stabes **Timoshenko, 2 Knoten**, Querschnitt „Träger 30/60“) und setze
 die beiden Lager. Lege zwei Lastfälle an:
 
 | Lastfall | Bezeichnung | Last |
@@ -132,7 +132,7 @@ Gib dem Stab im Lastfall 1 die Elementlast **Vorspannung**, $\sigma_v = 1000$ N/
 ![Dialog Elementlasten: Vorspannung σ_v = 1000 N/mm² im Spannglied SG1](bilder/app/b1_dialog_vorspannung.png){width=45%}
 
 Mit Spannglied im Stab ist $\sigma_v$ die Spannung $\sigma_{p0}$ im Spannglied. Ohne Spannglied wirkt $\sigma_v$
-beim Biegestab zentrisch (über den ganzen Querschnitt), das ist eine andere, einfachere Art der Vorspannung.
+beim Timoshenko-Stab zentrisch (über den ganzen Querschnitt), das ist eine andere, einfachere Art der Vorspannung.
 
 ## Schritt 5: Rechnen und Spannungen ablesen
 
@@ -587,7 +587,7 @@ Jetzt kommt so viel Last, dass der Beton reißt. Die Beispieldatei dazu:
 
 Das Spannglied ist dasselbe. Neu sind:
 
-- der Stabtyp **Schichtenstab 3** mit dem Schichtenquerschnitt $30/60$ cm, geteilt in 20 Elemente. Mit dem Biegestab
+- die Art des Stabes **Bernoulli 3** mit dem Schichtenquerschnitt $30/60$ cm, geteilt in 20 Elemente. Mit dem Timoshenko-Stab
   geht es hier nicht,
 - **Betonstahl** $A_s = 10$ cm² bei $\bar z = 55$ cm. Er verteilt die Risse, denn das gleitende Spannglied kann das nicht,
 - im Register Haupt **Materialeigenschaften: nichtlinear**. Der Beton trägt Druck mit $E = 33\,000$ MN/m², aber keinen Zug,
@@ -645,12 +645,12 @@ stark gedehnt, ohne Verbund verteilt sich diese Dehnung wieder auf die ganze Lä
 # Wie geht es weiter?
 
 - **Schichtenstab:** Für den gerissenen Zustand, nichtlineares Material und die Theorie II. Ordnung nimmst du den
-  Stabtyp **Schichtenstab** mit einem Schichtenquerschnitt. Spannglied und Vorspannung gibst du genauso ein; der
+  Schichtenstab, also einen **Bernoulli-Stab** mit einem Schichtenquerschnitt. Spannglied und Vorspannung gibst du genauso ein; der
   Spannstahl ist dann eine Lage im Querschnitt, und d2beam rechnet über die Dehnung jeder Schicht.
 - **Theorie II. Ordnung ohne Verbund:** Das Spannglied im Hüllrohr folgt der Biegelinie. Seine Druckkraft auf den Beton
   lässt den Stab deshalb nicht knicken, es zählt nur die äußere Normalkraft.
 - **Betonstahl dazu:** Ein Bewehrungssatz mit der Art Betonstahl, den du dem Stab im Dialog Stab-Eigenschaften
-  zuordnest, zählt beim Biegestab ebenfalls zu den ideellen Querschnittswerten (dann mit eigener Schwerachse).
+  zuordnest, zählt beim Timoshenko-Stab ebenfalls zu den ideellen Querschnittswerten (dann mit eigener Schwerachse).
 - **Spannschloss:** Die Elementlast „Spannschloss“ verkürzt einen Stab um ein vorgegebenes Maß, etwa ein Zugband,
   das nachgespannt wird.
 - **Zeitabhängige Verluste:** Kriechen, Schwinden und Relaxation sind in d2beam beim Spannglied noch nicht

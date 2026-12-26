@@ -83,6 +83,8 @@
 		<p>
 			<a href="#uebersicht">Vue d'ensemble</a>
 			<br>
+			<a href="#stabarten">Types de barres et sections</a>
+			<br>
 			<a href="#gui">Saisie graphique</a>
 			<br>
 			<a href="#vorzeichen">Repère et conventions de signe</a>
@@ -128,10 +130,10 @@
 				Les calculs statiques peuvent être effectués selon la théorie du 1er et du 2nd ordre.
 				Pour les calculs dynamiques, il est actuellement possible de déterminer les valeurs
 				propres et les modes propres.
-				L'élément de barre nommé d2beam (type 0) peut prendre en compte les déformations
+				La barre de Timoshenko (type 0) peut prendre en compte les déformations
 				d'effort tranchant selon la théorie de Timoshenko.
 				La barre de treillis est un élément classique à 2 nœuds.
-				L'élément d2beam est basé sur un élément de poutre droit à 4 nœuds avec déformations
+				Cet élément est basé sur un élément de poutre droit à 4 nœuds avec déformations
 				d'effort tranchant [1], dont les nœuds intérieurs sont condensés, de sorte que
 				l'utilisateur travaille avec un élément à 2 nœuds. Pour les calculs selon la théorie du
 				1er ordre, les matrices élémentaires correspondent à la solution que l'on obtient
@@ -204,6 +206,19 @@
 				<br>
 				<br>
 			</p>
+			<h2 id="stabarten">
+				<a href="#">Types de barres et sections</a>
+			</h2>
+			<p>
+				Tu choisis le type de barre dans le dialogue des propriétés de la barre, pour les nouvelles barres dans l’onglet Système. <b>Timoshenko, 2 nœuds</b> est le type par défaut : déformable à l’effort tranchant si le facteur de cisaillement de la section est supérieur à 0.
+			</p>
+			<p>
+				<b>Bernoulli 1 à 4</b> sont toujours rigides au cisaillement. La flèche w est de degré 3 (cubique), 4, 5 ou 6 dans l’élément. Ces barres ont elles aussi deux nœuds, les degrés de liberté supplémentaires se trouvent à l’intérieur. Avec une section normale, elles sont élastiques linéaires, sans armature ni câbles. Avec une <b>section multicouche</b>, elles s’appellent <b>barre multicouche</b> dans cette documentation ; l’armature, les câbles et le matériau non linéaire sont alors possibles.
+			</p>
+			<p>
+				Elles sont utiles pour comparer : pour la barre d’Euler bi-articulée, α<sub>cr</sub> est trop grand de 21,6 % avec un élément Bernoulli 1, mais seulement de 0,06 % avec Bernoulli 2 (exemple dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#bernoulli-stab-mit-normalem-querschnitt" target="_blank">manuel théorique, chapitre 20</a>, en allemand).
+			</p>
+
 			<h2 id="gui">
 				<a href="#">Saisie graphique</a>
 			</h2>
@@ -448,7 +463,7 @@
 				d2beam calcule la précontrainte avec <b>adhérence immédiate</b> (banc de précontrainte) et <b>sans
 				adhérence</b> (voir plus bas). Avec l'adhérence immédiate, l'acier de précontrainte adhère au béton après
 				la détension et suit chaque déformation du béton. Les câbles sont
-				disponibles dans la <i>barre multicouche</i> et dans la <i>barre fléchie d2beam</i> ; la section doit pour
+				disponibles dans la <i>barre multicouche</i> et dans la <i>barre de Timoshenko</i> ; la section doit pour
 				cela avoir la hauteur h et le module d'élasticité. La saisie se fait en trois étapes :
 			</p>
 			<ul>
@@ -472,7 +487,7 @@
 					<b>Précontrainte :</b> charge sur élément « Précontrainte » sur les barres, dans un cas de charge
 					propre, avec la contrainte σ<sub>p0</sub> au banc et le choix du câble. Tu combines ce cas de charge
 					comme tout autre (p. ex. avec le coefficient 0,9 pour les pertes). Sans câble dans la barre, la
-					précontrainte agit de façon centrée sur toute la section de la barre fléchie.
+					précontrainte agit de façon centrée sur toute la section de la barre de Timoshenko.
 				</li>
 			</ul>
 			<p>
@@ -510,7 +525,7 @@
 				contrainte après l'ancrage et doit être la même sur toutes les barres du câble. Les autres charges
 				allongent tout le câble, sa force augmente donc partout du même ΔP (les valeurs figurent dans le protocole
 				et dans le tableau « Câbles »). Le câble ne compte pas dans la section, le frottement est négligé. Cela
-				fonctionne pour la barre multicouche et la barre fléchie d2beam, pour l'instant seulement en statique. Au
+				fonctionne pour la barre multicouche et la barre de Timoshenko, pour l'instant seulement en statique. Au
 				second ordre, cela ne fonctionne que dans la barre multicouche.
 			</p>
 			<p>
@@ -528,7 +543,7 @@
 				rôle. Avec un matériau non linéaire, l'ordre décrit plus haut s'applique ici aussi.
 			</p>
 			<p>
-				Pour la <b>barre fléchie d2beam</b>, d2beam calcule linéairement avec les caractéristiques de la section
+				Pour la <b>barre de Timoshenko</b>, d2beam calcule linéairement avec les caractéristiques de la section
 				homogénéisée (acier de précontrainte et acier de béton armé avec n = E<sub>s</sub>/E), uniquement au
 				premier ordre. Pour le second ordre, l'état fissuré et un matériau non linéaire, tu prends la
 				<b>barre multicouche</b>. La charge sur élément « Ridoir » raccourcit une barre sans contrainte de

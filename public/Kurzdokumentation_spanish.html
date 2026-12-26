@@ -84,6 +84,8 @@
 	<p>
 		<a href="#uebersicht">Introducción</a>
 		<br>
+		<a href="#stabarten">Tipos de barra y secciones</a>
+		<br>
 		<a href="#gui">Entrada gráfica</a>
 		<br>
 		<a href="#vorzeichen">Sistema de coordenadas y signos</a>
@@ -122,10 +124,10 @@
 		estáticos se pueden realizar según la teoría de primer y segundo orden. Para
 		los cálculos dinámicos, actualmente se pueden determinar los valores propios
 		y los modos propios.
-		El elemento de viga denominado d2beam (tipo 0) puede tener en cuenta las
+		La barra de Timoshenko (tipo 0) puede tener en cuenta las
 		deformaciones por cizallamiento según la teoría de Timoshenko. El miembro de
 		la armadura es un elemento clásico de 2 nodos.
-		El punto de partida para el elemento d2beam es un elemento de viga recta
+		El punto de partida para este elemento es un elemento de viga recta
 		flexible al corte de 4 nudos [1], cuyos nudos internos se condensan para que
 		el usuario trabaje con un elemento de 2 nudos. Para los cálculos según la
 		teoría de primer orden, las matrices de elementos corresponden a la solución
@@ -201,6 +203,19 @@
 		<br>
 		<br>
 	</p>
+	<h2 id="stabarten">
+		<a href="#">Tipos de barra y secciones</a>
+	</h2>
+	<p>
+		Eliges el tipo de barra en el diálogo de propiedades de la barra y, para las barras nuevas, en la pestaña Sistema. <b>Timoshenko, 2 nudos</b> es el tipo predeterminado: flexible a cortante si el factor de cortante de la sección es mayor que 0.
+	</p>
+	<p>
+		<b>Bernoulli 1 a 4</b> son siempre rígidas a cortante. La flecha w tiene grado 3 (cúbica), 4, 5 o 6 dentro del elemento. Estas barras también tienen dos nudos, los grados de libertad adicionales están en su interior. Con una sección normal son elásticas lineales, sin armadura ni tendones. Con una <b>sección por capas</b> son posibles la armadura, los tendones y el material no lineal.
+	</p>
+	<p>
+		Sirven para comparar: en la barra de Euler biarticulada, α<sub>cr</sub> es un 21,6 % demasiado grande con un elemento Bernoulli 1, pero solo un 0,06 % con Bernoulli 2 (ejemplo en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#bernoulli-stab-mit-normalem-querschnitt" target="_blank">manual teórico, capítulo 20</a>, en alemán).
+	</p>
+
 	<h2 id="gui">
 		<a href="#">Entrada gráfica</a>
 	</h2>

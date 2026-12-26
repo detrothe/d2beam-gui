@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Bernoulli-Stäbe mit normalem Querschnitt"
-subtitle: "Stand 26. Dezember 2026 (V3.18.4) – Stufen 1a und 1b umgesetzt"
+subtitle: "Stand 26. Dezember 2026 (V3.19.1) – Stufen 1a bis 1c und 2 umgesetzt"
 lang: de
 ---
 

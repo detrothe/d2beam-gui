@@ -84,6 +84,8 @@
 	<p>
 		<a href="#uebersicht">Introduction</a>
 		<br>
+		<a href="#stabarten">Member types and cross-sections</a>
+		<br>
 		<a href="#gui">Graphical input</a>
 		<br>
 		<a href="#vorzeichen">Coordinate system and sign definitions</a>
@@ -127,10 +129,10 @@
 		according to first- and second-order theory. For dynamic calculations,
 		eigenvalues and eigenmodes can currently be determined.
 		<br>
-		The beam element named d2beam (type 0) can take shear deformations into
+		The Timoshenko beam (type 0) can take shear deformations into
 		account according to Timoshenko's theory. The truss member is a classic
 		2-node element.
-		The starting point for the d2beam element is a 4-node straight
+		The starting point for this element is a 4-node straight
 		shear-flexible beam element [1], whose internal nodes are condensed so that
 		the user works with a 2-node element.
 	</p>
@@ -206,6 +208,19 @@
 		<br>
 		<br>
 	</p>
+	<h2 id="stabarten">
+		<a href="#">Member types and cross-sections</a>
+	</h2>
+	<p>
+		You choose the type of member in the Member properties dialog, for new members in the System tab. <b>Timoshenko, 2 nodes</b> is the default: flexible in shear if the shear factor of the cross-section is greater than 0.
+	</p>
+	<p>
+		<b>Bernoulli 1 to 4</b> are always rigid in shear. The deflection w has degree 3 (cubic), 4, 5 or 6 within the element. These members also have two nodes; the additional degrees of freedom are inside the element. With a normal cross-section they are linear elastic, without reinforcement and tendons. With a <b>layered cross-section</b> they are called <b>layered beam</b> in this documentation; reinforcement, tendons and nonlinear material are then possible.
+	</p>
+	<p>
+		They are useful for comparisons: for the pin-ended Euler column, α<sub>cr</sub> is 21.6 % too large with one element Bernoulli 1, but only 0.06 % with Bernoulli 2 (example in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#bernoulli-stab-mit-normalem-querschnitt" target="_blank">theory manual, chapter 20</a>, in German).
+	</p>
+
 	<h2 id="gui">
 		<a href="#">Graphical input</a>
 	</h2>
@@ -399,7 +414,7 @@
 		d2beam calculates prestressing with <b>immediate bond</b> (pretensioning bed) and <b>unbonded</b> prestressing
 		(see below). With immediate bond, the prestressing steel is bonded to the concrete after release and follows
 		every strain of the concrete. Tendons are available in the
-		<i>layered beam</i> and in the <i>Beam d2beam</i>; the cross-section needs the depth h and the modulus of
+		<i>layered beam</i> and in the <i>Timoshenko beam</i>; the cross-section needs the depth h and the modulus of
 		elasticity. The input takes three steps:
 	</p>
 	<ul>
@@ -421,7 +436,7 @@
 			<b>Prestress:</b> element load “Prestress” on the members in a load case of its own, with the stress
 			σ<sub>p0</sub> in the pretensioning bed and the choice of the tendon. You combine this load case like any
 			other (e.g. with a factor of 0.9 for losses). Without a tendon in the member, the prestress acts centrically
-			on the whole cross-section of a Beam d2beam.
+			on the whole cross-section of a Timoshenko beam.
 		</li>
 	</ul>
 	<p>
@@ -455,7 +470,7 @@
 		ends and slides in the duct in between. σ<sub>p0</sub> is the stress after anchoring and must be the same on all
 		members of the tendon. Further loads elongate the whole tendon, so its force increases by the same ΔP everywhere
 		(the values are given in the log and in the table “Tendons”). The tendon does not count towards the
-		cross-section, friction is neglected. This works for the layered beam and the Beam d2beam, for now only in
+		cross-section, friction is neglected. This works for the layered beam and the Timoshenko beam, for now only in
 		static analysis. With second-order theory it works only in the layered beam.
 	</p>
 	<p>
@@ -472,7 +487,7 @@
 		With nonlinear material, the order described above applies here too.
 	</p>
 	<p>
-		For the <b>Beam d2beam</b>, d2beam calculates linearly with transformed cross-section values (prestressing steel
+		For the <b>Timoshenko beam</b>, d2beam calculates linearly with transformed cross-section values (prestressing steel
 		and reinforcing steel with n = E<sub>s</sub>/E), first-order theory only. For second-order theory, the cracked
 		state and nonlinear material, use the <b>layered beam</b>. The element load “Turnbuckle” shortens a member
 		stress-free by δ<sub>s</sub>. Not yet possible: post-tensioning with subsequent bond and friction, and

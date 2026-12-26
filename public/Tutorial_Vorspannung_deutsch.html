@@ -419,7 +419,7 @@ Lasten eingeben, Lastfälle und Kombinationen) und in der Technischen
 Mechanik (Spannungen aus Normalkraft und Biegung, Kraftgrößenverfahren).
 Die Theorie dahinter steht im Theorie-Handbuch, Kapitel 20
 (Schichtenstab, Abschnitte „Vorspannung mit sofortigem Verbund und
-Spannschloss“, „Biegestab mit Bewehrung und Spannglied“, „Tabelle
+Spannschloss“, „Timoshenko-Stab mit Bewehrung und Spannglied“, „Tabelle
 Spannglieder“ und „Spannglied ohne Verbund“).</p>
 <h2 data-number="1.1" id="die-idee-in-d2beam"><span
 class="header-section-number">1.1</span> Die Idee in d2beam</h2>
@@ -451,7 +451,7 @@ Verbund</strong> (Spannbett): Der Spannstahl wird gespannt, der Beton
 betoniert, und nach dem Erhärten wird der Spannstahl gelöst. Ab dann
 haftet er am Beton und macht jede Dehnung des Betons mit. Spannglieder
 <strong>ohne Verbund</strong> zeigt Beispiel 4.</li>
-<li>Beim <strong>Biegestab d2beam</strong> rechnet d2beam mit
+<li>Beim <strong>Timoshenko-Stab</strong> rechnet d2beam mit
 <strong>ideellen Querschnittswerten</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>
 und
@@ -525,9 +525,9 @@ enthält alles, was in den Schritten 1 bis 5 eingegeben wird.</p>
 <h2 data-number="2.2" id="schritt-1-system-querschnitt-und-lasten"><span
 class="header-section-number">2.2</span> Schritt 1: System, Querschnitt
 und Lasten</h2>
-<p>Gib den Träger als einen Stab von 10 m ein (Stabtyp <strong>Biegestab
-d2beam</strong>, Querschnitt „Träger 30/60“) und setze die beiden Lager.
-Lege zwei Lastfälle an:</p>
+<p>Gib den Träger als einen Stab von 10 m ein (Art des Stabes
+<strong>Timoshenko, 2 Knoten</strong>, Querschnitt „Träger 30/60“) und
+setze die beiden Lager. Lege zwei Lastfälle an:</p>
 <table>
 <thead>
 <tr>
@@ -663,8 +663,8 @@ die Spannung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
 im Spannglied. Ohne Spannglied wirkt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>v</mi></msub><annotation encoding="application/x-tex">\sigma_v</annotation></semantics></math>
-beim Biegestab zentrisch (über den ganzen Querschnitt), das ist eine
-andere, einfachere Art der Vorspannung.</p>
+beim Timoshenko-Stab zentrisch (über den ganzen Querschnitt), das ist
+eine andere, einfachere Art der Vorspannung.</p>
 <h2 data-number="2.6"
 id="schritt-5-rechnen-und-spannungen-ablesen"><span
 class="header-section-number">2.6</span> Schritt 5: Rechnen und
@@ -1513,10 +1513,11 @@ dazu:</p>
 href="tutorial_vorspannung/beispiele/vorspannung_beispiel_4_gerissen.d2beam">vorspannung_beispiel_4_gerissen.d2beam</a></p>
 <p>Das Spannglied ist dasselbe. Neu sind:</p>
 <ul>
-<li>der Stabtyp <strong>Schichtenstab 3</strong> mit dem
+<li>die Art des Stabes <strong>Bernoulli 3</strong> mit dem
 Schichtenquerschnitt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
-cm, geteilt in 20 Elemente. Mit dem Biegestab geht es hier nicht,</li>
+cm, geteilt in 20 Elemente. Mit dem Timoshenko-Stab geht es hier
+nicht,</li>
 <li><strong>Betonstahl</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_s = 10</annotation></semantics></math>
 cm² bei
@@ -1666,18 +1667,18 @@ Fehler.</li>
 class="header-section-number">6</span> Wie geht es weiter?</h1>
 <ul>
 <li><strong>Schichtenstab:</strong> Für den gerissenen Zustand,
-nichtlineares Material und die Theorie II. Ordnung nimmst du den Stabtyp
-<strong>Schichtenstab</strong> mit einem Schichtenquerschnitt.
-Spannglied und Vorspannung gibst du genauso ein; der Spannstahl ist dann
-eine Lage im Querschnitt, und d2beam rechnet über die Dehnung jeder
-Schicht.</li>
+nichtlineares Material und die Theorie II. Ordnung nimmst du den
+Schichtenstab, also einen <strong>Bernoulli-Stab</strong> mit einem
+Schichtenquerschnitt. Spannglied und Vorspannung gibst du genauso ein;
+der Spannstahl ist dann eine Lage im Querschnitt, und d2beam rechnet
+über die Dehnung jeder Schicht.</li>
 <li><strong>Theorie II. Ordnung ohne Verbund:</strong> Das Spannglied im
 Hüllrohr folgt der Biegelinie. Seine Druckkraft auf den Beton lässt den
 Stab deshalb nicht knicken, es zählt nur die äußere Normalkraft.</li>
 <li><strong>Betonstahl dazu:</strong> Ein Bewehrungssatz mit der Art
 Betonstahl, den du dem Stab im Dialog Stab-Eigenschaften zuordnest,
-zählt beim Biegestab ebenfalls zu den ideellen Querschnittswerten (dann
-mit eigener Schwerachse).</li>
+zählt beim Timoshenko-Stab ebenfalls zu den ideellen Querschnittswerten
+(dann mit eigener Schwerachse).</li>
 <li><strong>Spannschloss:</strong> Die Elementlast „Spannschloss“
 verkürzt einen Stab um ein vorgegebenes Maß, etwa ein Zugband, das
 nachgespannt wird.</li>

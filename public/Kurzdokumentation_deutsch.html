@@ -83,6 +83,8 @@
 		<p>
 			<a href="#uebersicht">Übersicht</a>
 			<br>
+			<a href="#stabarten">Stabarten und Querschnitte</a>
+			<br>
 			<a href="#gui">Grafische Eingabe</a>
 			<br>
 			<a href="#vorzeichen">Koordinatensystem und Vorzeichen</a>
@@ -157,10 +159,10 @@
 				werden Eigenwerte und Eigenformen bestimmt und auf Wunsch ein Zeitverlauf
 				(Bodenbeschleunigung, Kraftanregung, Ausschwingen) gerechnet, auch mit nichtlinearen Federn.
 				Für Erdbeben nach EC 8 gibt es das Antwortspektrumverfahren (Ersatzkraftverfahren und multimodal).
-				Das Stabelement mit Namen d2beam (Typ 0) kann Schubverformungen nach der
+				Der Timoshenko-Stab (Typ 0) kann Schubverformungen nach der
 				Theorie von Timoshenko berücksichtigen.
 				Der Fachwerkstab ist ein klassisches 2-knotiges Element.
-				Ausgangspunkt für das Element d2beam ist ein 4-knotiges gerades schubweiches
+				Ausgangspunkt für dieses Element ist ein 4-knotiges gerades schubweiches
 				Balkenelement [1], dessen innere Knoten kondensiert werden, so dass der
 				Anwender mit einem 2-knotigem Element
 				arbeitet. Für Berechnungen nach Theorie I.Ordnung entsprechen die
@@ -252,6 +254,34 @@
 				<br>
 				<br>
 			</p>
+			<h2 id="stabarten">
+				<a href="#">Stabarten und Querschnitte</a>
+			</h2>
+			<p>
+				Die Art des Stabes wählst du im Dialog Stab-Eigenschaften, für neue Stäbe im Tab System. Voreingestellt ist
+				„Timoshenko, 2 Knoten“; damit rechnest du die meisten Aufgaben.
+			</p>
+			<ul>
+				<li><b>Timoshenko, 2 Knoten:</b> schubweich, wenn der Schubfaktor des Querschnitts größer als 0 ist. Er
+					arbeitet mit den normalen Querschnitten.</li>
+				<li><b>Bernoulli 1 bis 4:</b> immer schubstarr, der Schubfaktor wirkt nicht. Die Biegelinie w hat im Element den Grad
+					3 (kubisch), 4, 5 oder 6. Auch diese Stäbe haben zwei Knoten, die zusätzlichen Freiheitsgrade liegen im
+					Inneren. Sie arbeiten mit den normalen Querschnitten und mit Schichtenquerschnitten.</li>
+				<li><b>Fachwerkstab</b> Zug + Druck, nur Zug oder nur Druck: mit den normalen Querschnitten.</li>
+			</ul>
+			<p>
+				Mit einem normalen Querschnitt rechnet der Bernoulli-Stab linear-elastisch und ohne Bewehrung, Spannglieder, Kriechen
+				und Bauphasen. Mit einem <b>Schichtenquerschnitt</b> heißt er in dieser Dokumentation <b>Schichtenstab</b>: Dann sind
+				Bewehrung, Spannglieder und nichtlineares Material (gerissener Beton) möglich.
+			</p>
+			<p>
+				Die Bernoulli-Stäbe eignen sich gut zum Vergleichen: Beim Euler-Stab mit gelenkigen Enden ist α<sub>cr</sub> mit einem
+				Element Bernoulli 1 um 21,6 % zu groß, mit Bernoulli 2 nur um 0,06 %. Denselben Fehler wie Bernoulli 1 macht der
+				Timoshenko-Stab mit Schubfaktor 0, wenn du ihn nicht teilst. Das Beispiel steht im
+				<a href="Theorie_Timoshenko_deutsch.html#bernoulli-stab-mit-normalem-querschnitt" target="_blank">Theorie-Handbuch</a>
+				am Ende von Kapitel 20.
+			</p>
+
 			<h2 id="gui">
 				<a href="#">Grafische Eingabe</a>
 			</h2>
@@ -843,7 +873,7 @@
 				d2beam rechnet Vorspannung mit <b>sofortigem Verbund</b> (Spannbett) und <b>ohne Verbund</b> (siehe
 				unten). Beim sofortigen Verbund haftet der Spannstahl nach dem
 				Lösen am Beton und macht jede Dehnung des Betons mit. Spannglieder gibt es im <i>Schichtenstab</i>
-				und im <i>Biegestab d2beam</i>; der Querschnitt braucht dafür die Höhe h und den E-Modul. Die
+				und im <i>Timoshenko-Stab</i>; der Querschnitt braucht dafür die Höhe h und den E-Modul. Die
 				Eingabe geht in drei Schritten:
 			</p>
 			<ul>
@@ -865,7 +895,7 @@
 					<b>Vorspannung:</b> Elementlast „Vorspannung“ auf den Stäben in einem eigenen Lastfall, mit der
 					Spannung σ<sub>p0</sub> im Spannbett und der Auswahl des Spannglieds. Den Lastfall kombinierst du
 					wie jeden anderen (z. B. mit dem Faktor 0,9 für Verluste). Ohne Spannglied im Stab wirkt die
-					Vorspannung beim Biegestab zentrisch über den ganzen Querschnitt.
+					Vorspannung beim Timoshenko-Stab zentrisch über den ganzen Querschnitt.
 				</li>
 			</ul>
 			<p>
@@ -902,7 +932,7 @@
 				σ<sub>p0</sub> ist die Spannung nach dem Verankern und muss auf allen Stäben des Spannglieds gleich
 				sein. Weitere Lasten verlängern das ganze Spannglied, seine Kraft wächst deshalb überall um dasselbe ΔP
 				(die Werte stehen im Protokoll und in der Tabelle „Spannglieder“). Das Spannglied zählt nicht zum
-				Querschnitt, die Reibung ist vernachlässigt. Das geht beim Schichtenstab und beim Biegestab d2beam,
+				Querschnitt, die Reibung ist vernachlässigt. Das geht beim Schichtenstab und beim Timoshenko-Stab,
 				vorerst nur statisch. Nach Theorie II. Ordnung geht es nur im Schichtenstab.
 			</p>
 			<p>
@@ -920,7 +950,7 @@
 				keine Rolle. Bei nichtlinearem Material gilt auch hier die Reihenfolge von oben.
 			</p>
 			<p>
-				Beim <b>Biegestab d2beam</b> rechnet d2beam linear mit ideellen Querschnittswerten (Spannstahl und
+				Beim <b>Timoshenko-Stab</b> rechnet d2beam linear mit ideellen Querschnittswerten (Spannstahl und
 				Betonstahl mit n = E<sub>s</sub>/E), nur nach Theorie I. Ordnung. Für Theorie II. Ordnung, den
 				gerissenen Zustand und nichtlineares Material nimmst du den <b>Schichtenstab</b>. Die Elementlast
 				„Spannschloss“ verkürzt einen Stab spannungsfrei um δ<sub>s</sub>. Noch nicht möglich sind

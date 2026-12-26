@@ -83,6 +83,8 @@
 		<p>
 			<a href="#uebersicht">Panoramica</a>
 			<br>
+			<a href="#stabarten">Tipi di asta e sezioni</a>
+			<br>
 			<a href="#gui">Inserimento grafico</a>
 			<br>
 			<a href="#vorzeichen">Sistema di riferimento e convenzioni di segno</a>
@@ -119,10 +121,10 @@
 				Sono disponibili opzioni di calcolo per analisi statiche e dinamiche, [1], [2], [3].
 				I calcoli statici possono essere eseguiti secondo la teoria del I e del II ordine.
 				Nei calcoli dinamici è attualmente possibile determinare autovalori e modi propri.
-				L'elemento asta denominato d2beam (tipo 0) può considerare le deformazioni da
+				L'asta di Timoshenko (tipo 0) può considerare le deformazioni da
 				taglio secondo la teoria di Timoshenko.
 				L'asta reticolare è un classico elemento a 2 nodi.
-				Il punto di partenza dell'elemento d2beam è un elemento trave rettilineo a 4 nodi
+				Il punto di partenza di questo elemento è un elemento trave rettilineo a 4 nodi
 				deformabile a taglio [1], i cui nodi interni vengono condensati, in modo che
 				l'utente lavori con un elemento a 2 nodi. Per i calcoli secondo la teoria del
 				I ordine, le matrici dell'elemento corrispondono alla soluzione che si ottiene
@@ -196,6 +198,19 @@
 				<br>
 				<br>
 			</p>
+			<h2 id="stabarten">
+				<a href="#">Tipi di asta e sezioni</a>
+			</h2>
+			<p>
+				Scegli il tipo di asta nel dialogo delle proprietà dell’asta e, per le nuove aste, nella scheda Sistema. <b>Timoshenko, 2 nodi</b> è il tipo predefinito: deformabile a taglio se il fattore di taglio della sezione è maggiore di 0.
+			</p>
+			<p>
+				<b>Bernoulli da 1 a 4</b> sono sempre rigide a taglio. La linea elastica w ha grado 3 (cubica), 4, 5 o 6 nell’elemento. Anche queste aste hanno due nodi, i gradi di libertà aggiuntivi sono all’interno. Con una sezione normale sono elastiche lineari, senza armatura né cavi. Con una <b>sezione a strati</b> sono possibili armatura, cavi e materiale non lineare.
+			</p>
+			<p>
+				Sono utili per i confronti: per l’asta di Eulero incernierata alle estremità, α<sub>cr</sub> è troppo grande del 21,6 % con un elemento Bernoulli 1, ma solo dello 0,06 % con Bernoulli 2 (esempio nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#bernoulli-stab-mit-normalem-querschnitt" target="_blank">manuale teorico, capitolo 20</a>, in tedesco).
+			</p>
+
 			<h2 id="gui">
 				<a href="#">Inserimento grafico</a>
 			</h2>
