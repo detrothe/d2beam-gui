@@ -179,7 +179,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       this.offset_fehler = !isFinite(v);
       if (!this.offset_fehler) this.setze({ offset: v });
    }
-   private zahl(ev: Event): number { return Number((ev.target as HTMLInputElement).value.replace(/,/g, '.')); }
+   private zahl(ev: Event): number { return Number((ev.target as HTMLInputElement).value.replace(/,/g, '.').trim()); }
    private setze_vorlage(feld: Partial<TVorlage>) { this.vorlage = { ...this.vorlage, ...feld }; }
 
    //----------------------------------------------------------------------------------------------

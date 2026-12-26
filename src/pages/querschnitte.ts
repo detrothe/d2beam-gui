@@ -494,7 +494,7 @@ export function dialog_querschnitt_closed(e: any) {
 
     const root = (shadow.getElementById("id_dialog_rechteck") as drRechteckQuerSchnitt).shadowRoot!;
     const num = (elemId: string) =>
-        Number((root.getElementById(elemId) as HTMLInputElement).value.replace(/,/g, "."));
+        Number((root.getElementById(elemId) as HTMLInputElement).value.replace(/,/g, ".").trim());
     const txt = (elemId: string) =>
         (root.getElementById(elemId) as HTMLInputElement).value.trim();
 
@@ -603,7 +603,7 @@ export function standard_querschnitt_anlegen(qname: string) {
 
     const root = (shadow.getElementById("id_dialog_rechteck") as drRechteckQuerSchnitt).shadowRoot!;
     const num = (elemId: string) =>
-        Number((root.getElementById(elemId) as HTMLInputElement).value.replace(/,/g, "."));
+        Number((root.getElementById(elemId) as HTMLInputElement).value.replace(/,/g, ".").trim());
 
     incr_querschnitts_zaehler();
     const id = "mat-" + querschnitts_zaehler;

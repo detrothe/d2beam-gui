@@ -81,6 +81,59 @@ for (const f of files) {
       haupt.shadowRoot.querySelector('sl-tab[panel="tab-haupt"]').click();
       await sleep(300);
     }
+    // Künstliches Beben über den Dialog Zeitverlauf erzeugen (Modell-Feld apptest.beben: norm, p = Parameter, felder =
+    // weitere Eingaben, richtung), Zeilen ##BEBEN am Ende der Ergebnisse
+    const beben = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).beben ?? null)};
+    let beben_txt = '';
+    if (beben) {
+      const nz = String.fromCharCode(10);
+      const d = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/dateien.ts')));
+      const stand = () => { const j = JSON.parse(d.str_inputToJSON()); return JSON.stringify([j.zeitverlauf, j.antwortspektrum]); };
+      haupt.shadowRoot.querySelector('sl-tab[panel="tab-mass"]').click();
+      await sleep(500);
+      const zv = haupt.shadowRoot.getElementById('id_zeitverlauf');
+      const feld = (x) => zv.shadowRoot.getElementById(x);
+      const b = feld('id_beben');
+      const bf = (x) => b.shadowRoot.getElementById(x);
+      const setze = async (e, w) => { e.value = w; e.dispatchEvent(new Event('change', { bubbles: true })); await sleep(50); };
+      await zv._oeffnen(); await sleep(300);
+      beben_txt += '##BEBEN versteckt: ' + b.hidden + nz;
+      await setze(feld('id_boden'), 'spektrum');
+      beben_txt += '##BEBEN sichtbar: ' + !b.hidden + ', vor dem Erzeugen: ' + b.fehler() + nz;
+      await setze(bf('id_b_norm'), beben.norm);
+      for (const [k, w] of Object.entries(beben.p)) await setze(bf('id_p_' + k), w);
+      for (const [k, w] of Object.entries(beben.felder)) {
+        const e = bf('id_b_' + k);
+        if (w.includes(',')) e.type = 'text';            // per Skript nimmt ein Zahlenfeld kein Komma an
+        await setze(e, w);
+      }
+      await setze(bf('id_b_richtung'), beben.richtung);
+      bf('id_b_erzeugen').click(); await sleep(1000);
+      beben_txt += '##BEBEN Bilder: ' + b.shadowRoot.querySelectorAll('svg').length + ', Dauer=' + feld('id_dauer').value + ' dt=' + feld('id_dt').value + nz;
+      for (const r of ['x', 'z']) { if (bf('id_b_befund_' + r)) beben_txt += '##BEBEN Befund ' + bf('id_b_befund_' + r).textContent.trim() + nz; }
+      const startzahl = bf('id_b_startzahl').value;
+      await setze(bf('id_b_startzahl'), '99');
+      beben_txt += '##BEBEN geändert: ' + b.fehler() + nz;
+      await setze(bf('id_b_startzahl'), startzahl);
+      beben_txt += '##BEBEN zurück: ' + (b.fehler() === '') + nz;
+      zv._ok(); await sleep(500);
+      const vorher = stand();
+      const j = JSON.parse(vorher);
+      beben_txt += '##BEBEN gespeichert: ' + j[0].boden + ' erzeugt=' + j[0].beben.erzeugt + ' Antwortspektrum=' + j[1].id + ' ' + JSON.stringify(j[1].p) + nz;
+      for (const r of ['ax', 'az', 'ux', 'uz']) {
+        const w = j[0].akzelerogramm[r];
+        if (w.length > 0) beben_txt += '##BEBEN ' + r + ' n=' + w.length + ' w500=' + w[500] + ' w1000=' + w[1000] + ' max=' + Math.max(...w.map(Math.abs)) + ' ende=' + w[w.length - 1] + nz;
+      }
+      beben_txt += '##BEBEN Faktoren ' + j[0].beben.faktor_x + ' ' + j[0].beben.faktor_z + nz;
+      await zv._oeffnen(); await sleep(300);
+      zv._ok(); await sleep(300);
+      beben_txt += '##BEBEN Dialog gleich: ' + (stand() === vorher) + nz;
+      d.read_daten(d.str_inputToJSON()); await sleep(1500);
+      beben_txt += '##BEBEN geladen gleich: ' + (stand() === vorher) + nz;
+      walk(document);
+      haupt.shadowRoot.querySelector('sl-tab[panel="tab-haupt"]').click();
+      await sleep(300);
+    }
     // Strang über die Bedienung (Modell-Feld apptest.strang: {staebe: [Index in der Elementliste], lf, w0a, w0m, w0e,
     // eingabeart}): Stäbe selektieren, „Selektierte Stäbe editieren“ → Option 5, Dialog Elementlast ausfüllen, ok
     const strang = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).strang ?? null)};
@@ -675,7 +728,7 @@ for (const f of files) {
       if (blob) pdf = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
     }
     for (const text of dialoge) txt += '##DIALOG ' + text + nl;
-    txt += kinematik;
+    txt += kinematik + beben_txt;
     return out + nl + '=====RESULTS=====' + nl + txt + (pdf ? '=====PDFDATA=====' + pdf : '');
   })()`);
   const name = f.split('/').pop().replace('.d2beam', '.txt');

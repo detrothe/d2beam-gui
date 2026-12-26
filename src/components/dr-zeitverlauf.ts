@@ -1,5 +1,5 @@
 // Zeitverlauf linear modal (Stufe 5c): Normierung der Eigenformen, Schalter und Dialog für Zeitschritt, Dämpfung,
-// Bodenbeschleunigung (Generator oder Datei), Kraftanregung, Anfangsverformung und Kontrollknoten.
+// Bodenbeschleunigung (Generator, Datei oder künstliches Beben), Kraftanregung, Anfangsverformung und Kontrollknoten.
 // Steht im Tab Massen (Daten in pages/zeitverlauf.ts).
 
 import { LitElement, css, html } from 'lit';
@@ -8,6 +8,7 @@ import { msg, str, localized } from '@lit/localize';
 
 import {
    TAkzelerogramm,
+   TSpektrumBeben,
    TZeitfunktion,
    TZeitverlauf,
    type Ausgangsart,
@@ -33,7 +34,8 @@ import {
 import { bau_modus } from '../pages/kombination_nl';
 import { zeitintegration } from '../pages/rechnen_optionen';
 import { berechnungErforderlich } from '../pages/globals';
-import { alertdialog } from '../pages/confirm_dialog';
+import { alertdialog, ConfirmDialog } from '../pages/confirm_dialog';
+import { spektrum_zu } from '../pages/spektren/liste';
 import { myFormat } from '../pages/utility';
 import { global_css } from '../styles/global-css';
 import { filter_zahlenliste, filter_zahlenzeilen } from './eingabe_filter';
@@ -41,6 +43,8 @@ import { felder_css, haken_css } from '../styles/dialog-css';
 import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
 import './dr-rayleigh';
 import type { drRayleigh, TRayleighWerte } from './dr-rayleigh';
+import './dr-spektrum-beben';
+import type { drSpektrumBeben } from './dr-spektrum-beben';
 
 @localized()
 @customElement('dr-zeitverlauf')
@@ -125,6 +129,7 @@ export class drZeitverlauf extends LitElement {
       const teile: string[] = [];
       if (z.boden === 'generator') teile.push(msg('Bodenbeschleunigung') + ' ' + this._form_name(z.boden_f.form) + ' ' + (z.boden_richtung === 0 ? 'x' : 'z'));
       else if (z.boden === 'datei') teile.push(msg('Bodenbeschleunigung') + ' ' + (z.akzelerogramm.name || msg('Datei')));
+      else if (z.boden === 'spektrum') teile.push(msg('Bodenbeschleunigung') + ' ' + this._beben_text(z));
       if (z.kraft_lf > 0) teile.push(msg('Kraft') + ' Lf ' + z.kraft_lf + ' × ' + this._form_name(z.kraft_f.form));
       if (z.anfang_lf > 0) teile.push(msg('Ausschwingen aus Lf') + ' ' + z.anfang_lf);
       else if (z.anfang_knoten !== '' && z.anfang_wert !== 0) teile.push(msg('Ausschwingen aus') + ' ' + ['u', 'w', 'φ'][z.anfang_richtung] + ' '
@@ -134,6 +139,13 @@ export class drZeitverlauf extends LitElement {
       if (teile.length === 0 && zeitintegration && z.stoss.aktiv) text = msg('Stoßkörper');
       if (z.ausgang_art !== 'keiner') text += '; ' + msg('Ausgangszustand') + ' ' + (z.ausgang_art === 'lastfall' ? 'Lf ' : z.ausgang_art === 'bauablauf' ? 'B' : 'Ko ') + z.ausgang_nr;
       return text;
+   }
+
+   private _beben_text(z: TZeitverlauf): string {
+      let norm = z.beben.spektrum;
+      const s = spektrum_zu(norm);
+      if (s) norm = s.name();
+      return msg('künstliches Beben') + ' (' + norm + ', ' + msg('Startzahl') + ' ' + z.beben.startzahl + ')';
    }
 
    private _form_name(f: Form): string {
@@ -234,6 +246,7 @@ export class drZeitverlauf extends LitElement {
                      <option value="keine">${msg('keine')}</option>
                      <option value="generator">${msg('Generator')}</option>
                      <option value="datei">${msg('Aufzeichnung (Datei)')}</option>
+                     <option value="spektrum">${msg('künstliches Beben aus Antwortspektrum')}</option>
                   </select></td></tr>
                <tr ?hidden=${this.boden !== 'generator'}><td>${msg('Richtung')}</td><td>
                   <select id="id_boden_richtung"><option value="0">x</option><option value="1">z</option></select></td></tr>
@@ -250,6 +263,8 @@ export class drZeitverlauf extends LitElement {
                </table>
                <p class="hinweis">${msg('Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g) oder acc-Format (Kopf: Δt; Anzahl der Spalten Beschleunigung und Verschiebung; Anzahl der Messpunkte, Werte in m und s). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.')}</p>
             </div>
+
+            <dr-spektrum-beben id="id_beben" ?hidden=${this.boden !== 'spektrum'} @beben_erzeugt=${this._beben_erzeugt}></dr-spektrum-beben>
 
             <h3>${msg('Kraftanregung')}</h3>
             <table class="felder">
@@ -336,7 +351,7 @@ export class drZeitverlauf extends LitElement {
    private _akz_text(): string {
       const a = zeitverlauf.akzelerogramm;
       if (this.datei) return msg('neu eingelesen') + ': ' + this.datei_name + ', ' + this.datei.zeilen + ' ' + msg('Werte');
-      if (a.t.length === 0) return msg('keine Aufzeichnung eingelesen');
+      if (a.t.length === 0 || zeitverlauf.beben.erzeugt) return msg('keine Aufzeichnung eingelesen');
       const max = (w: number[]) => w.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
       const teile = [a.name + (a.quelle ? ' (' + a.quelle + ')' : ''), a.t.length + ' ' + msg('Werte'), 't = ' + myFormat(a.t[0], 0, 4) + ' … ' + myFormat(a.t[a.t.length - 1], 0, 4) + ' s'];
       if (a.ax.length > 0) teile.push('max |a_x| = ' + myFormat(max(a.ax), 2, 3) + ' m/s²');
@@ -463,6 +478,12 @@ export class drZeitverlauf extends LitElement {
       this._setzen('id_rayleigh_art', 'koeffizienten');
    }
 
+   /** Dauer und Zeitschritt an das erzeugte Beben anpassen (lässt sich vor dem ok noch ändern) */
+   private _beben_erzeugt(e: CustomEvent<{ dauer: number, dt: number }>) {
+      if (!(zahl(this._el<HTMLInputElement>('id_dauer').value) >= e.detail.dauer)) this._setzen('id_dauer', e.detail.dauer);
+      if (!(zahl(this._el<HTMLInputElement>('id_dt').value) <= e.detail.dt)) this._setzen('id_dt', e.detail.dt);
+   }
+
    private _funktion_setzen(p: string, f: TZeitfunktion) {
       this._setzen('id_' + p + '_form', f.form);
       this._setzen('id_' + p + '_amplitude', f.amplitude);
@@ -528,6 +549,7 @@ export class drZeitverlauf extends LitElement {
       this._setzen('id_boden_richtung', z.boden_richtung);
       this._funktion_setzen('boden', z.boden_f);
       this._setzen('id_faktor', z.faktor);
+      this._el<drSpektrumBeben>('id_beben').starten(z);
       this._setzen('id_kraft_lf', z.kraft_lf);
       this._funktion_setzen('kraft', z.kraft_f);
       this._setzen('id_anfang_lf', z.anfang_lf);
@@ -636,7 +658,7 @@ export class drZeitverlauf extends LitElement {
       return a;
    }
 
-   private _ok() {
+   private async _ok() {
       const wert = (id: string) => zahl(this._el<HTMLInputElement>(id).value);
       const z = new TZeitverlauf();
       z.normierung = zeitverlauf.normierung;
@@ -677,6 +699,7 @@ export class drZeitverlauf extends LitElement {
       z.kraft_knoten = this._el<HTMLInputElement>('id_kraft_knoten').value.trim();
       z.kraft_richtung = Number(this._sel('id_kraft_richtung'));
       z.akzelerogramm = zeitverlauf.akzelerogramm;
+      z.beben = zeitverlauf.beben;
       z.stoss = zeitverlauf.stoss;
 
       const fehler = (t: string) => { alertdialog('ok', t); };
@@ -715,9 +738,15 @@ export class drZeitverlauf extends LitElement {
             const a = this._akzelerogramm_aus_datei();
             if (typeof a === 'string') return fehler(a);
             z.akzelerogramm = a;
+            z.beben = Object.assign(new TSpektrumBeben(), z.beben, { erzeugt: false });
          }
-         if (z.akzelerogramm.t.length === 0) return fehler(msg('Bitte eine Datei mit der Aufzeichnung wählen.'));
+         if (z.akzelerogramm.t.length === 0 || z.beben.erzeugt) return fehler(msg('Bitte eine Datei mit der Aufzeichnung wählen.'));
          if (!Number.isFinite(z.faktor)) return fehler(msg('Bitte den Skalierungsfaktor als Zahl eingeben.'));
+      }
+      if (z.boden === 'spektrum') {
+         const t = this._el<drSpektrumBeben>('id_beben').fehler();
+         if (t) return fehler(t);
+         z.faktor = 1.0;
       }
       if (!(z.kraft_lf >= 0) || !(z.anfang_lf >= 0)) return fehler(msg('Der Lastfall ist eine Zahl ab 0.'));
       if (z.kraft_lf > 0) {
@@ -731,6 +760,19 @@ export class drZeitverlauf extends LitElement {
       if (z.kraft_anzeige === 'knoten' && z.kraft_knoten === '') return fehler(msg('Bitte den Knoten angeben, dessen Last dargestellt werden soll.'));
       for (const id of [z.anfang_knoten, z.kontrollknoten, z.kraft_knoten]) {
          if (id !== '' && !(Number(id) > 0)) return fehler(msg('Die Knoten-ID ist eine Zahl größer null oder bleibt leer.'));
+      }
+      if (z.boden === 'spektrum') {
+         // das Beben ersetzt eine eingelesene Aufzeichnung: vorher fragen
+         if (zeitverlauf.akzelerogramm.t.length > 0 && !zeitverlauf.beben.erzeugt) {
+            const dialog = new ConfirmDialog({
+               question_Text: msg(str`Das künstliche Beben ersetzt die eingelesene Aufzeichnung „${zeitverlauf.akzelerogramm.name}“. Fortfahren?`),
+               trueButton_Text: msg('ja'),
+               falseButton_Text: msg('nein'),
+            });
+            const weiter = await dialog.confirm();
+            if (!weiter) return;
+         }
+         this._el<drSpektrumBeben>('id_beben').uebernehmen(z);
       }
       zeitverlauf_aus_datei(JSON.parse(JSON.stringify(z)));
       berechnungErforderlich(true);

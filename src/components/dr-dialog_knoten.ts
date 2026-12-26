@@ -190,12 +190,12 @@ export class drDialogKnoten extends LitElement {
 
   getValueX() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_x") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_x") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   getValueZ() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_z") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_z") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
 

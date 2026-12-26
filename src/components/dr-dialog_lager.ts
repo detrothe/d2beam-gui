@@ -264,11 +264,11 @@ export class drDialogLager extends LitElement {
     if (el.checked) Lphi = true;
 
     let eli = this.shadowRoot?.getElementById("id_kx") as HTMLInputElement;
-    if (eli.value !== '') kx = +eli.value.replace(/,/g, '.');
+    if (eli.value !== '') kx = +eli.value.replace(/,/g, '.').trim();
     eli = this.shadowRoot?.getElementById("id_kz") as HTMLInputElement;
-    if (eli.value !== '') kz = +eli.value.replace(/,/g, '.');
+    if (eli.value !== '') kz = +eli.value.replace(/,/g, '.').trim();
     eli = this.shadowRoot?.getElementById("id_kphi") as HTMLInputElement;
-    if (eli.value !== '') kphi = +eli.value.replace(/,/g, '.');
+    if (eli.value !== '') kphi = +eli.value.replace(/,/g, '.').trim();
 
     const kennlinie = [0, 1, 2].some((j) => (this.shadowRoot?.getElementById("id_kenn_" + j) as HTMLSelectElement).value !== '');
 

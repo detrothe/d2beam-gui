@@ -5,7 +5,7 @@ import { msg } from '@lit/localize';
 export function testNumber(wert: string, zeile: number, spalte: number, id: any) {
     //--------------------------------------------------------------------------------------------
 
-    wert = wert.replace(/,/g, '.');
+    wert = wert.replace(/,/g, '.').trim();
     // console.log("np,ne", wert, np, ne)
     // //@ts-ignore
 

@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Bodenbeschleunigung aus dem Antwortspektrum erzeugen"
-subtitle: "Stand 26. Dezember 2026 (V3.21.1) – noch nichts umgesetzt"
+subtitle: "Stand 26. Dezember 2026 (V3.22.0) – Stufe 1 umgesetzt"
 lang: de
 ---
 
@@ -16,7 +16,14 @@ keine Aufzeichnung zu suchen und zu skalieren, und die Anregung passt zum Stando
 - Verfahren nach dem Vorbild von SIMQKE (Gasparini und Vanmarcke, 1976): Sinusschwingungen mit zufälligen Phasen,
   deren Amplituden schrittweise an das Zielspektrum angepasst werden.
 
-Alles Weitere in diesem Entwurf ist ein Vorschlag. Was noch zu entscheiden ist, steht im letzten Abschnitt.
+- Die Standortwerte gelten gemeinsam mit dem Block Antwortspektrum. Ist dort eine Tabelle gewählt, bleibt sie
+  unverändert, und das Beben hat eigene Werte.
+- Das Anheben auf die Normregeln ist voreingestellt und abschaltbar, der Faktor wird angezeigt.
+- Die vertikale Richtung gehört schon zu Stufe 1.
+- Stufe 2 folgt erst, wenn es Erfahrungen mit Stufe 1 gibt.
+
+Stufe 1 ist in V3.22.0 umgesetzt (Tests t96a–e, Handbuch 16.6). Die Abschnitte „Ausgangslage“ und „Vorabprobe“
+beschreiben den Stand davor.
 
 # Ausgangslage
 
@@ -140,10 +147,10 @@ Darunter erscheinen dann:
 
 1. **Spektrum:** Norm und Standortwerte, dieselben Felder wie im Block Antwortspektrum. Der Verhaltensbeiwert q bleibt
    ausgeblendet. Das Tabellenspektrum steht nicht zur Wahl, weil d2beam nicht weiß, ob es elastisch ist.
-2. **Beben:** Starkbebenphase, Gesamtdauer, Startzahl mit Knopf „neue Startzahl“, Richtung x bzw. x und z.
+2. **Beben:** Starkbebenphase, Gesamtdauer, Startzahl mit Knopf „nächste Startzahl“, Richtung x bzw. x und z.
    Hüllkurvenanstieg und Periodenbereich stehen unter „weitere Einstellungen“.
 3. **T₁** für die Prüfung von 0,2 T₁ bis 2 T₁: aus der letzten Eigenwertberechnung, wenn vorhanden, sonst von Hand.
-   Ohne T₁ wird der ganze Periodenbereich geprüft.
+   Ohne T₁ wird der ganze Periodenbereich geprüft, in z immer.
 4. **Knopf „Beben erzeugen“** mit zwei Bildern: a(t) sowie Zielspektrum, 90-%-Linie und erreichtes Spektrum. Darunter
    stehen die Prüfungen b und c in Worten („eingehalten“ bzw. bei welcher Periode nicht).
 
@@ -163,8 +170,8 @@ Ist die Berechnungsdauer kürzer als das Beben, bietet der Dialog an, sie anzupa
   Richtung sind das mit Bodenverschiebung grob 50 kB.
 - Wechselt man von „Datei“ zu „künstliches Beben“, würde die eingelesene Aufzeichnung überschrieben. Vorher fragt der
   Dialog nach.
-- Undo/Redo speichert Zwischenstände der ganzen Eingabe. Vor der Umsetzung ist zu prüfen, wie sich 50 kB je Stand auf
-  den localStorage auswirken.
+- Undo/Redo speichert Zwischenstände der ganzen Eingabe. Diese liegen nur im
+  Arbeitsspeicher, höchstens 200 Stände. Im localStorage steht nur der aktuelle Stand.
 - Ältere d2beam-Versionen kennen `'spektrum'` nicht. Daher neue Dateiversion.
 
 # Programmaufbau
@@ -172,8 +179,10 @@ Ist die Berechnungsdauer kürzer als das Beben, bietet der Dialog an, sie anzupa
 | Datei | Inhalt |
 |---|---|
 | `src/pages/beben_generator.ts` (neu) | Zufallsgenerator, Hüllkurve, Iteration, Grundlinie, Spektrum eines Verlaufs, Prüfungen; ohne Oberfläche und ohne globalen Zustand |
-| `src/components/dr-spektrum-eingabe.ts` (neu) | Felder zu Norm und Parametern, aus `dr-antwortspektrum.ts` herausgelöst und von beiden Dialogen benutzt |
-| `dr-zeitverlauf.ts` | neuer Eintrag, Felder, Bilder |
+| `src/pages/beben_spektrum.ts` (neu) | verbindet Eingabe, Normspektren und Generator: Fehlerprüfung, Erzeugen, Befund, Texte |
+| `src/components/spektrum_eingabe.ts` (neu) | Felder zu Norm und Parametern, aus `dr-antwortspektrum.ts` herausgelöst und von beiden Dialogen benutzt |
+| `src/components/dr-spektrum-beben.ts` (neu) | Eingaben, Bilder und Prüfungen des künstlichen Bebens |
+| `dr-zeitverlauf.ts` | neuer Eintrag, Rückfrage beim Überschreiben einer Aufzeichnung, Dauer anpassen |
 | `zeitverlauf.ts` | `TSpektrumBeben`, Lesen und Schreiben |
 | `rechnen.ts`, `cad_rechnen.ts` | `'spektrum'` wie `'datei'` behandeln |
 | `ausgabe.ts` | Norm, Parameter, Startzahl, Dauer und Prüfungen drucken |
@@ -219,11 +228,3 @@ Tabellen und PDF ein und ist deutlich mehr Arbeit als Stufe 1.
 
 Die Anpassung im Frequenzbereich könnte später den Generator mitbenutzen: Die Phasen kämen dann aus der Aufzeichnung
 statt aus dem Zufallsgenerator.
-
-# Offene Fragen
-
-1. **Spektrumwerte gemeinsam oder getrennt?** Vorschlag: gemeinsam mit dem Block Antwortspektrum. Dann gibt man den
-   Standort nur einmal ein und kann beide Verfahren direkt vergleichen.
-2. **Anheben auf die Normregeln als Vorgabe?** Vorschlag: ja, abschaltbar, der Faktor wird angezeigt.
-3. **Vertikale Richtung schon in Stufe 1?** Vorschlag: ja, der Aufwand ist klein.
-4. **Stufe 2 gleich mitplanen?** Vorschlag: erst Stufe 1 umsetzen und damit Erfahrung sammeln.

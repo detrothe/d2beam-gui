@@ -1870,7 +1870,7 @@ export function read_lager_dialog(node: TNode): number {
 
     if (elem.checked) node.L_org[0] = 1;
     else node.L_org[0] = 0;
-    if (elFeder.value !== '') node.kx = +elFeder.value.replace(/,/g, '.');
+    if (elFeder.value !== '') node.kx = +elFeder.value.replace(/,/g, '.').trim();
     else node.kx = 0;
 
     elem = el?.shadowRoot?.getElementById("id_Lz") as SlCheckbox;
@@ -1878,7 +1878,7 @@ export function read_lager_dialog(node: TNode): number {
 
     if (elem.checked) node.L_org[1] = 1;
     else node.L_org[1] = 0;
-    if (elFeder.value !== '') node.kz = +elFeder.value.replace(/,/g, '.');
+    if (elFeder.value !== '') node.kz = +elFeder.value.replace(/,/g, '.').trim();
     else node.kz = 0;
 
 
@@ -1888,11 +1888,11 @@ export function read_lager_dialog(node: TNode): number {
     if (elem.checked) node.L_org[2] = 1;
     else node.L_org[2] = 0;
 
-    if (elFeder.value !== '') node.kphi = +elFeder.value.replace(/,/g, '.');
+    if (elFeder.value !== '') node.kphi = +elFeder.value.replace(/,/g, '.').trim();
     else node.kphi = 0;
 
     let elemi = el?.shadowRoot?.getElementById("id_alpha") as HTMLInputElement;
-    node.phi = +elemi.value
+    node.phi = +elemi.value.replace(/,/g, '.').trim()
 
     // Knotenfedern nichtlinear: Kennlinie (deren c ersetzt k, auch für die Zeichnung) und Ausfall
     const nl = (el as unknown as drDialogLager).get_federn();

@@ -226,7 +226,7 @@ export class drDialogEc0 extends LitElement {
    }
 
    private _ok() {
-      const zahl = (id: string) => Number(this._el<HTMLInputElement>(id).value.replace(/,/g, '.'));
+      const zahl = (id: string) => Number(this._el<HTMLInputElement>(id).value.replace(/,/g, '.').trim());
       const s = this.situation;
       const n = this.lf.length;
       const gamma_G = this.guenstig ? 1.0 : zahl('id_gG'), gamma_Q = zahl('id_gQ'), gamma_P = zahl('id_gP');

@@ -8176,6 +8176,214 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Die Zeile erscheint nur bei der Berechnung nach Theorie II. Ordnung (Tab Haupt). Bei „keine (Th. I. O.)“ bleibt der Einfluss der Normalkraft unberücksichtigt. Hat ein Zeitverlauf einen eigenen Ausgangszustand, gilt dessen Normalkraft.</source>
   <target>La línea solo aparece en el cálculo según la teoría de segundo orden (pestaña Principal). Con «ninguno (1er orden)» no se considera la influencia del esfuerzo axil. Si un análisis en el tiempo tiene su propio estado inicial, se aplica el esfuerzo axil de ese estado.</target>
 </trans-unit>
+<trans-unit id="s11c8dcd5fa47c089">
+  <source>Bitte das künstliche Beben erst erzeugen.</source>
+  <target>Genera primero el sismo artificial.</target>
+</trans-unit>
+<trans-unit id="s0e7e0f62ca401488">
+  <source>Die Eingaben zum künstlichen Beben wurden geändert. Bitte das Beben neu erzeugen.</source>
+  <target>Se han modificado los datos del sismo artificial. Vuelve a generar el sismo.</target>
+</trans-unit>
+<trans-unit id="s29a755d96be2f20c">
+  <source>d2beam überlagert Sinusschwingungen mit zufälligen Phasen und passt ihre Amplituden an das elastische Antwortspektrum der Norm mit 5 % Dämpfung an. Der Verhaltensbeiwert q geht nicht ein: Bei einer linearen Rechnung sind die Schnittgrößen elastisch (q = 1), bei einer nichtlinearen verzehren die Federn die Energie selbst.</source>
+  <target>d2beam superpone oscilaciones sinusoidales con fases aleatorias y ajusta sus amplitudes al espectro de respuesta elástico de la norma con un amortiguamiento del 5 %. El coeficiente de comportamiento q no interviene: en un cálculo lineal los esfuerzos son elásticos (q = 1), en uno no lineal los propios muelles disipan la energía.</target>
+</trans-unit>
+<trans-unit id="s95841a0853408cef">
+  <source>Diese Werte gelten gemeinsam mit dem Dialog Antwortspektrum.</source>
+  <target>Estos valores son comunes con el diálogo Espectro de respuesta.</target>
+</trans-unit>
+<trans-unit id="s9966fffdf0997cba">
+  <source>Im Dialog Antwortspektrum ist eine Tabelle gewählt. Sie bleibt dort unverändert, die Werte hier gelten nur für das Beben.</source>
+  <target>En el diálogo Espectro de respuesta está seleccionada una tabla. Allí no cambia; los valores de aquí solo valen para el sismo.</target>
+</trans-unit>
+<trans-unit id="sfa4917050a18954e">
+  <source>Startzahl</source>
+  <target>Semilla</target>
+</trans-unit>
+<trans-unit id="sed0d3823e87a21eb">
+  <source>Starkbebenphase</source>
+  <target>Fase de movimiento fuerte</target>
+</trans-unit>
+<trans-unit id="s4cb35998f18d1f49">
+  <source>Dauer des Bebens</source>
+  <target>Duración del sismo</target>
+</trans-unit>
+<trans-unit id="s4a6121cf09a62b1c">
+  <source>x und z</source>
+  <target>x y z</target>
+</trans-unit>
+<trans-unit id="s014f2613ff2240e4">
+  <source>leer = unbekannt</source>
+  <target>vacío = desconocido</target>
+</trans-unit>
+<trans-unit id="s5a860ee1e5bb9686">
+  <source>T₁ = <x id="0" equiv-text="${myFormat(T1, 0, 4)}"/> s aus der letzten Rechnung</source>
+  <target>T₁ = <x id="0" equiv-text="${myFormat(T1, 0, 4)}"/> s del último cálculo</target>
+</trans-unit>
+<trans-unit id="sabb2fae239763906">
+  <source>auf die Regeln der Norm anheben</source>
+  <target>aumentar hasta cumplir las reglas de la norma</target>
+</trans-unit>
+<trans-unit id="s68a92e140b404147">
+  <source>weitere Einstellungen</source>
+  <target>más ajustes</target>
+</trans-unit>
+<trans-unit id="s0751942db56783b7">
+  <source>Anstieg bis zur Starkbebenphase</source>
+  <target>Subida hasta la fase de movimiento fuerte</target>
+</trans-unit>
+<trans-unit id="sb83d8bce16456ac0">
+  <source>kleinste Periode</source>
+  <target>periodo mínimo</target>
+</trans-unit>
+<trans-unit id="s5cb0188c5cdbe40c">
+  <source>größte Periode</source>
+  <target>periodo máximo</target>
+</trans-unit>
+<trans-unit id="s2a7dda9cb3a96bcf">
+  <source>Gleiche Startzahl ergibt das gleiche Beben. EN 1998-1, 3.2.3.1.2 verlangt eine Starkbebenphase von mindestens 10 s, wenn keine genaueren Angaben vorliegen, eine größte Beschleunigung von mindestens a_g·S und zwischen 0,2 T₁ und 2 T₁ mindestens 90 % des Zielspektrums. Ohne T₁ prüft d2beam den ganzen Periodenbereich, in z immer.</source>
+  <target>La misma semilla da el mismo sismo. Si no hay datos más precisos, EN 1998-1, 3.2.3.1.2 exige una fase de movimiento fuerte de al menos 10 s, una aceleración máxima de al menos a_g·S y, entre 0,2 T₁ y 2 T₁, al menos el 90 % del espectro objetivo. Sin T₁, d2beam comprueba todo el rango de periodos; en z siempre.</target>
+</trans-unit>
+<trans-unit id="see4aca58e71f06b2">
+  <source>Beben erzeugen</source>
+  <target>Generar sismo</target>
+</trans-unit>
+<trans-unit id="s308eb7be6d5ff02b">
+  <source>nächste Startzahl</source>
+  <target>semilla siguiente</target>
+</trans-unit>
+<trans-unit id="s7c1828d9eb79a847">
+  <source>Für einen Nachweis brauchst du mindestens 3 Beben mit verschiedenen Startzahlen; maßgebend ist dann das ungünstigste Ergebnis, ab 7 nichtlinearen Berechnungen der Mittelwert (EN 1998-1, 4.3.3.4.3(3)). Künstliche Beben enthalten mehr starke Schwingungen als echte, bei nichtlinearen Federn kann das Ergebnis deshalb zu ungünstig sein.</source>
+  <target>Para una verificación necesitas al menos 3 sismos con semillas distintas; rige entonces el resultado más desfavorable y, a partir de 7 cálculos no lineales, el valor medio (EN 1998-1, 4.3.3.4.3(3)). Los sismos artificiales contienen más oscilaciones fuertes que los reales, por lo que con muelles no lineales el resultado puede ser demasiado desfavorable.</target>
+</trans-unit>
+<trans-unit id="sbd7b170bd474d920">
+  <source>Es ist noch kein Beben erzeugt.</source>
+  <target>Todavía no se ha generado ningún sismo.</target>
+</trans-unit>
+<trans-unit id="s4b3823bde81ec801">
+  <source>elastisches Antwortspektrum</source>
+  <target>espectro de respuesta elástico</target>
+</trans-unit>
+<trans-unit id="se4750314cb724702">
+  <source>Zielspektrum</source>
+  <target>Espectro objetivo</target>
+</trans-unit>
+<trans-unit id="s284062bec93b1339">
+  <source>Spektrum des Bebens</source>
+  <target>Espectro del sismo</target>
+</trans-unit>
+<trans-unit id="sa20fcd8d44b4fd93">
+  <source>grau: geprüfter Bereich</source>
+  <target>gris: rango comprobado</target>
+</trans-unit>
+<trans-unit id="se9a142bdb881bbfc">
+  <source>künstliches Beben aus Antwortspektrum</source>
+  <target>sismo artificial a partir del espectro de respuesta</target>
+</trans-unit>
+<trans-unit id="sc17f5a2c89cde398">
+  <source>Das künstliche Beben ersetzt die eingelesene Aufzeichnung „<x id="0" equiv-text="${zeitverlauf.akzelerogramm.name}"/>“. Fortfahren?</source>
+  <target>El sismo artificial sustituye el registro leído «<x id="0" equiv-text="${zeitverlauf.akzelerogramm.name}"/>». ¿Continuar?</target>
+</trans-unit>
+<trans-unit id="s29c166ed98d482c1">
+  <source>künstliches Beben aus dem elastischen Antwortspektrum (5 % Dämpfung)</source>
+  <target>sismo artificial a partir del espectro de respuesta elástico (amortiguamiento del 5 %)</target>
+</trans-unit>
+<trans-unit id="s7dc7c9063db1fbc0">
+  <source>Anstieg</source>
+  <target>Subida</target>
+</trans-unit>
+<trans-unit id="s585a9884693c6fad">
+  <source>Ein einzelnes Beben reicht für einen Nachweis nicht: mindestens 3 Zeitverläufe (EN 1998-1, 3.2.3.1.2(4)). Das Beben enthält keinen Verhaltensbeiwert q.</source>
+  <target>Un solo sismo no basta para una verificación: al menos 3 historias temporales (EN 1998-1, 3.2.3.1.2(4)). El sismo no incluye ningún coeficiente de comportamiento q.</target>
+</trans-unit>
+<trans-unit id="s09b5c551ba5fd640">
+  <source>Bitte eine Norm für das Antwortspektrum wählen.</source>
+  <target>Selecciona una norma para el espectro de respuesta.</target>
+</trans-unit>
+<trans-unit id="sa386cbea36721d97">
+  <source>Das Antwortspektrum ist null, daraus lässt sich kein Beben erzeugen.</source>
+  <target>El espectro de respuesta es cero, no se puede generar ningún sismo a partir de él.</target>
+</trans-unit>
+<trans-unit id="s676662fa950ec3b7">
+  <source>Die Startzahl ist eine ganze Zahl von 1 bis 999 999.</source>
+  <target>La semilla es un número entero de 1 a 999 999.</target>
+</trans-unit>
+<trans-unit id="s8744d4d6d459a8ac">
+  <source>Der Anstieg muss mindestens 0,1 s dauern.</source>
+  <target>La subida debe durar al menos 0,1 s.</target>
+</trans-unit>
+<trans-unit id="sa9fb0856b8b9add3">
+  <source>Die Starkbebenphase muss länger als null sein.</source>
+  <target>La fase de movimiento fuerte debe ser mayor que cero.</target>
+</trans-unit>
+<trans-unit id="s240a18cb2d009ffc">
+  <source>Die Dauer des Bebens muss mindestens 1 s länger sein als Anstieg und Starkbebenphase zusammen.</source>
+  <target>La duración del sismo debe superar en al menos 1 s la suma de la subida y la fase de movimiento fuerte.</target>
+</trans-unit>
+<trans-unit id="sece9908f45ba54f4">
+  <source>Das Beben darf höchstens <x id="0" equiv-text="${DAUER_MAX}"/> s dauern.</source>
+  <target>El sismo puede durar como máximo <x id="0" equiv-text="${DAUER_MAX}"/> s.</target>
+</trans-unit>
+<trans-unit id="se8e44c49d8487931">
+  <source>Der Periodenbereich muss zwischen 0,02 s und 10 s liegen, die obere Grenze muss mindestens das Fünffache der unteren sein.</source>
+  <target>El rango de periodos debe estar entre 0,02 s y 10 s, y el límite superior debe ser al menos cinco veces el inferior.</target>
+</trans-unit>
+<trans-unit id="sed43e83a9c1728b0">
+  <source>T₁ darf nicht negativ sein.</source>
+  <target>T₁ no puede ser negativo.</target>
+</trans-unit>
+<trans-unit id="s439e298cb7d4e5d5">
+  <source>Der Periodenbereich muss 0,2 T₁ bis 2 T₁ enthalten, hier <x id="0" equiv-text="${von}"/> s bis <x id="1" equiv-text="${bis}"/> s.</source>
+  <target>El rango de periodos debe contener de 0,2 T₁ a 2 T₁, aquí de <x id="0" equiv-text="${von}"/> s a <x id="1" equiv-text="${bis}"/> s.</target>
+</trans-unit>
+<trans-unit id="s40799bb13744ce45">
+  <source>künstliches Beben</source>
+  <target>sismo artificial</target>
+</trans-unit>
+<trans-unit id="sf282246e911d2ca1">
+  <source>nicht eingehalten</source>
+  <target>no se cumple</target>
+</trans-unit>
+<trans-unit id="sfe9d14a1676a9c4f">
+  <source>Spektrum des Bebens / Zielspektrum</source>
+  <target>espectro del sismo / espectro objetivo</target>
+</trans-unit>
+<trans-unit id="s0fe09b821328de46">
+  <source>zwischen</source>
+  <target>entre</target>
+</trans-unit>
+<trans-unit id="s4cadb3193e1996fa">
+  <source>und</source>
+  <target>y</target>
+</trans-unit>
+<trans-unit id="sa5a81682d46d85d5">
+  <source>mindestens</source>
+  <target>mínimo</target>
+</trans-unit>
+<trans-unit id="s82a4c00b8ae877d9">
+  <source>höchstens</source>
+  <target>máximo</target>
+</trans-unit>
+<trans-unit id="s823fe52eb0e4a803">
+  <source>90 % eingehalten</source>
+  <target>90 % cumplido</target>
+</trans-unit>
+<trans-unit id="sb9556f75ebfd179d">
+  <source>90 % nicht eingehalten</source>
+  <target>90 % no cumplido</target>
+</trans-unit>
+<trans-unit id="s55f9e5d8d222cd65">
+  <source>angehoben mit Faktor</source>
+  <target>aumentado con el factor</target>
+</trans-unit>
+<trans-unit id="s80a634e679e0caa3">
+  <source>Zeitverlauf: das künstliche Beben ist noch nicht erzeugt</source>
+  <target>Historia temporal: el sismo artificial aún no se ha generado</target>
+</trans-unit>
+<trans-unit id="sa8b7b255e6b749a3">
+  <source>Hinweis Zeitverlauf: die Standortwerte im Dialog Antwortspektrum wurden geändert, das künstliche Beben gehört noch zu den alten Werten. Erzeuge es im Dialog Zeitverlauf neu</source>
+  <target>Nota sobre la historia temporal: se han modificado los valores del emplazamiento en el diálogo Espectro de respuesta, el sismo artificial aún corresponde a los valores antiguos. Vuelve a generarlo en el diálogo Historia temporal</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

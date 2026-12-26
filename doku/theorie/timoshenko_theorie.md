@@ -231,6 +231,8 @@ gebraucht wird.
 | $\mathbf{K}_L$, $r_j$ | lineare Steifigkeit (Federn mit $c$), Pseudokraft der Feder $j$ | 16.5 |
 | $\mathbf{y}_n$, $G_{nj}$, $\mathbf{H}$ | Ansatzvektoren, Projektion $\mathbf{y}_n^T\mathbf{b}_j$, Kopplungsmatrix | 16.5 |
 | $E_{hyst}$ | in Hysterese dissipierte Arbeit | 16.5 |
+| $I(t)$, $A_k$, $\varphi_k$ | künstliches Beben: Hüllkurve, Amplitude und Phase der Schwingung $k$ | 16.6 |
+| $S_e$, $S_{vorh}$ | elastisches Zielspektrum, Spektrum des erzeugten Bebens | 16.6 |
 | $\beta$, $\gamma$, $\alpha$ | Beiwerte der Zeitintegration nach Newmark bzw. HHT-α | 22.2, 22.3 |
 | $\mathbf{K}^*$ | wirksame Steifigkeit der Zeitintegration | 22.2 |
 | $\Delta t_{cr}$, $\omega_{max}$ | Stabilitätsgrenze des Zeitschritts, größte Eigenkreisfrequenz | 22.4, 22.11 |
@@ -3356,8 +3358,9 @@ $$
   Anfangssteifigkeit $c$).
 - $\mathbf{P}\cdot f(t)$: **Kraftanregung**, ein Lastfall $\mathbf{P}$ mal einer Zeitfunktion $f(t)$ (Sprung,
   Rechteck, Halbsinus, Sinus oder Tabelle).
-- $a_{gx}(t)$, $a_{gz}(t)$: **Bodenbeschleunigung** (Aufzeichnung aus einer Datei, auch im PEER-Format, oder
-  Generator). $\mathbf{u}$ ist dann die Bewegung **relativ zum Boden**.
+- $a_{gx}(t)$, $a_{gz}(t)$: **Bodenbeschleunigung** (Aufzeichnung aus einer Datei, auch im PEER-Format, einfache
+  Funktion wie Sinus oder Halbsinus, oder künstliches Beben aus dem Antwortspektrum, Abschnitt 16.6).
+  $\mathbf{u}$ ist dann die Bewegung **relativ zum Boden**.
 - $\mathbf{r}_x$, $\mathbf{r}_z$: **Einflussvektoren**. Sie enthalten die Verschiebung aller Freiheitsgrade, wenn
   sich das ganze Tragwerk mitsamt den Lagern starr um 1 in $x$- bzw. $z$-Richtung bewegt (bei gedrehten
   Knotensystemen projiziert). Verdrehungen erhalten 0, Gelenkfreiheitsgrade die Verschiebung des Stabendes in
@@ -3649,6 +3652,111 @@ $-54{,}5$ mm statt $-47{,}8$ mm ohne Normalkraft. Bei $P = 500$ kN kommt die St�
 starr, weil die sehr steifen Zusatzvektoren das System schlecht konditionieren würden; nimm dort eine Knotenfeder
 mit realistischer Steifigkeit. Die Zeitintegration kann beides: Normalkraft mitführen und Lager abheben lassen
 (Abschnitt 22.12).
+
+## Künstliches Beben aus dem Antwortspektrum
+
+Für einen Zeitverlauf brauchst du eine Bodenbeschleunigung, die zum Standort passt. Die Normen geben aber keine
+Verläufe an, sondern Antwortspektren (Kapitel 21). Mit der Auswahl „künstliches Beben aus Antwortspektrum“ im Dialog
+Zeitverlauf erzeugt d2beam einen Verlauf, dessen Spektrum dem Spektrum der Norm nahe kommt. Das Verfahren folgt dem
+Vorbild des Programms SIMQKE [30].
+
+**Zielspektrum.** Ziel ist das elastische Antwortspektrum $S_e(T)$ mit 5 % Dämpfung (DIN EN 1998-1, 3.2.3.1.2). Es gibt
+zu jeder Periode $T$ die größte Beschleunigung eines Einmassenschwingers an. Der Verhaltensbeiwert $q$ kommt darin nicht
+vor. Rechnest du linear, sind die Schnittgrößen des Zeitverlaufs deshalb elastisch, also wie mit $q = 1$. Vergleiche sie
+nicht mit den Ergebnissen eines Bemessungsspektrums, das schon durch $q$ geteilt ist. Rechnest du nichtlinear, verzehren
+die Federn die Energie selbst.
+
+**Ansatz.** Das Beben ist eine Summe von $n = 100$ Sinusschwingungen mal einer Hüllkurve $I(t)$:
+
+$$
+a(t) = I(t)\cdot\sum_{k=1}^{n} A_k\cdot\sin(\omega_k\,t + \varphi_k) , \qquad \omega_k = \frac{2\pi}{T_k} .
+$$
+
+- Die **Perioden** $T_k$ sind auf der logarithmischen Achse gleichmäßig verteilt, voreingestellt von 0,03 s bis 4 s.
+- Die **Phasen** $\varphi_k$ sind zufällig zwischen 0 und $2\pi$. Die **Startzahl** legt die Folge der Zufallszahlen
+  fest: Gleiche Startzahl und gleiche Eingaben ergeben dasselbe Beben, eine andere Startzahl ein anderes.
+- Die **Hüllkurve** steigt mit $(t/t_1)^2$ bis zur Zeit $t_1$ an, bleibt während der Starkbebenphase $T_s$ bei 1 und
+  klingt bis zum Ende $t_d$ auf 5 % ab:
+
+$$
+I(t) = \left\{
+\begin{array}{ll}
+(t/t_1)^2 & t < t_1 \\
+1 & t_1 \le t \le t_1 + T_s \\
+\exp\left(-3\cdot\dfrac{t - t_1 - T_s}{t_d - t_1 - T_s}\right) & t > t_1 + T_s
+\end{array}
+\right.
+$$
+
+Voreingestellt sind $t_1 = 2$ s, $T_s = 10$ s und $t_d = 20$ s. Ohne genauere Angaben zum Standort verlangt
+DIN EN 1998-1 eine Starkbebenphase von mindestens 10 s. Der Zeitschritt des Bebens ist $\Delta t_B = 0{,}01$ s.
+
+**Startwerte der Amplituden.** Sie folgen näherungsweise aus der spektralen Leistungsdichte $G$, das ist die Verteilung der
+Schwingungsenergie auf die Kreisfrequenzen. Mit $\xi = 0{,}05$ und dem Spitzenfaktor $r = 3$ (größter Wert durch
+Effektivwert) ist
+
+$$
+G(\omega_k) \approx \frac{2\,\xi}{\pi\,\omega_k}\cdot\frac{S_e(T_k)^2}{r^2} , \qquad
+A_k = \sqrt{2\cdot G(\omega_k)\cdot\Delta\omega_k} , \qquad
+\Delta\omega_k = \omega_k\cdot\frac{\ln(T_{max}/T_{min})}{n - 1} .
+$$
+
+Der genaue Wert von $r$ ist unwichtig, die Iteration gleicht ihn aus.
+
+**Iteration.** Zu jedem $T_k$ rechnet d2beam den Einmassenschwinger mit 5 % Dämpfung nach Nigam-Jennings
+(Abschnitt 16.3) durch und bestimmt daraus das Spektrum des Bebens. Danach passt es die Amplituden an:
+
+$$
+S_{vorh}(T_k) = \omega_k^2\cdot\max|u_k(t)| , \qquad
+A_k \leftarrow A_k\cdot\frac{S_e(T_k)}{S_{vorh}(T_k)} .
+$$
+
+$u_k$ ist die Verschiebung des Schwingers relativ zum Boden. Bei kurzen Perioden wird der Zeitschritt so geteilt, dass
+mindestens 20 Schritte auf eine Periode kommen. Nach dem Startwert folgen 10 Durchläufe. Die Iteration konvergiert
+nicht streng, denn jede Schwingung wirkt auch auf die Nachbarperioden. Deshalb nimmt d2beam den Durchlauf mit der
+kleinsten mittleren Abweichung und nicht den letzten.
+
+**Grundlinie.** Ohne Korrektur hätte der Boden am Ende noch eine Geschwindigkeit, und seine Verschiebung liefe weg.
+Darum wird in jedem Durchlauf ein kleiner Anteil abgezogen:
+
+$$
+a(t) \leftarrow a(t) - I(t)\cdot\left(c_0 + c_1\cdot\frac{t}{t_d}\right) .
+$$
+
+$c_0$ und $c_1$ folgen aus den zwei Bedingungen, dass Geschwindigkeit und Verschiebung des Bodens bei $t = t_d$ null sind.
+
+**Regeln der Norm.** DIN EN 1998-1, 3.2.3.1.2(4) verlangt für künstliche Beben:
+
+a) mindestens drei Zeitverläufe,
+b) im Mittel der Verläufe einen Spektralwert bei $T = 0$ von mindestens $a_g\cdot S$. Der Spektralwert bei $T = 0$ ist die
+   größte Bodenbeschleunigung,
+c) zwischen $0{,}2\,T_1$ und $2\,T_1$ ein mittleres Spektrum, das nirgends unter 90 % des Zielspektrums liegt. $T_1$ ist die
+   Grundperiode des Tragwerks in der Richtung des Bebens.
+
+d2beam prüft b) und c) für das **einzelne** Beben. Das ist strenger als die Norm, die den Mittelwert betrachtet. Gibst du
+$T_1$ nicht an, wird der ganze Periodenbereich geprüft, in $z$-Richtung immer. Ist „anheben“ eingeschaltet, multipliziert
+d2beam das ganze Beben mit einem Faktor $\ge 1$, sodass beide Regeln erfüllt sind. Dialog und Ausdruck zeigen den Faktor.
+
+Regel a) erfüllst du selbst: Rechne mit mindestens drei Startzahlen. Nach 4.3.3.4.3 gilt dann der ungünstigste Wert. Ab
+sieben nichtlinearen Berechnungen darfst du den Mittelwert nehmen.
+
+**Zwei Richtungen.** Mit $x$ und $z$ bekommt jede Richtung ihr eigenes Zielspektrum und eigene Phasen. Für $z$ gilt das
+vertikale Spektrum der Norm.
+
+**Beispiel** (App-Test t96a, nachgerechnet mit `t96_nachrechnung.py`). Einmassenschwinger mit $\omega_1 = 15$ 1/s,
+also $T_1 = 0{,}419$ s, und $\xi = 5$ %, Spektrum nach DIN 4149, Zone 3, Untergrund C-S. Das erzeugte Beben hat bei $T_1$ den Spektralwert
+$S_{vorh} = 1{,}4718$ m/s². Die größte Verschiebung der Masse muss dann
+
+$$
+\max|u| = \frac{S_{vorh}}{\omega_1^2} = S_{vorh}\cdot\left(\frac{T_1}{2\pi}\right)^2 = 6{,}54\ \text{mm}
+$$
+
+sein. d2beam liefert 6,541 mm, mit dem modalen Zeitverlauf ebenso wie mit der Zeitintegration.
+
+**Grenzen.** Ein künstliches Beben enthält alle Perioden gleichzeitig in voller Stärke. Es hat mehr starke Zyklen und
+mehr Energie als ein echtes Beben. Bei Federn mit Hysterese oder Ausfall kann das Ergebnis deshalb zu ungünstig sein.
+Verschiedene Startzahlen liefern verschiedene Ergebnisse, bei nichtlinearen Systemen können sie weit auseinanderliegen.
+Wähle den Zeitschritt der Berechnung höchstens so groß wie $\Delta t_B = 0{,}01$ s, sonst gehen Spitzen verloren.
 
 # Bauzustände
 
@@ -6678,4 +6786,7 @@ Method. Earthquake Engineering and Structural Dynamics 4 (1976), S. 245–249.
 
 \[29\] Cowper, G. R.: The Shear Coefficient in Timoshenko’s Beam Theory. Journal of Applied Mechanics 33 (1966), Nr. 2,
 S. 335–340.
+
+\[30\] Gasparini, D. A.; Vanmarcke, E. H.: Simulated Earthquake Motions Compatible with Prescribed Response Spectra.
+MIT, Department of Civil Engineering, Report R76-4, Cambridge (Mass.) 1976.
 :::

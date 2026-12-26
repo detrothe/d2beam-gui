@@ -194,7 +194,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
 
    /** Anzahl FE-Elemente, ganze Zahl >= 1; null bei ungültiger Eingabe */
    get_nteil(): number | null {
-      const wert = Number((this.shadowRoot?.getElementById('id_nteil') as HTMLInputElement).value.replace(/,/g, '.'));
+      const wert = Number((this.shadowRoot?.getElementById('id_nteil') as HTMLInputElement).value.replace(/,/g, '.').trim());
       if (!Number.isInteger(wert) || wert < 1) return null;
       return wert;
    }

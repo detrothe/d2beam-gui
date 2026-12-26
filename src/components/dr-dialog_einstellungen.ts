@@ -292,25 +292,25 @@ export class drDialogEinstellungen extends LitElement {
 
    getRaster_dx() {
       const shadow = this.shadowRoot;
-      let wert = Math.abs(+(shadow?.getElementById('id_dx') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Math.abs(+(shadow?.getElementById('id_dx') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 
    getRaster_dz() {
       const shadow = this.shadowRoot;
-      let wert = Math.abs(+(shadow?.getElementById('id_dz') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Math.abs(+(shadow?.getElementById('id_dz') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 
    get_dx_offset() {
       const shadow = this.shadowRoot;
-      let wert = +(shadow?.getElementById('id_dx_offset_factor') as HTMLInputElement).value.replace(/,/g, '.');
+      let wert = +(shadow?.getElementById('id_dx_offset_factor') as HTMLInputElement).value.replace(/,/g, '.').trim();
       return wert;
    }
 
    get_dz_offset() {
       const shadow = this.shadowRoot;
-      let wert = +(shadow?.getElementById('id_dz_offset_factor') as HTMLInputElement).value.replace(/,/g, '.');
+      let wert = +(shadow?.getElementById('id_dz_offset_factor') as HTMLInputElement).value.replace(/,/g, '.').trim();
       return wert;
    }
 
@@ -334,31 +334,31 @@ export class drDialogEinstellungen extends LitElement {
 
    get_raster_xmin() {
       const shadow = this.shadowRoot;
-      let wert = Number((shadow?.getElementById('id_xmin') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Number((shadow?.getElementById('id_xmin') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 
    get_raster_xmax() {
       const shadow = this.shadowRoot;
-      let wert = Number((shadow?.getElementById('id_xmax') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Number((shadow?.getElementById('id_xmax') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 
    get_raster_zmin() {
       const shadow = this.shadowRoot;
-      let wert = Number((shadow?.getElementById('id_zmin') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Number((shadow?.getElementById('id_zmin') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 
    get_raster_zmax() {
       const shadow = this.shadowRoot;
-      let wert = Number((shadow?.getElementById('id_zmax') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Number((shadow?.getElementById('id_zmax') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 
    get_faktor_lagersymbol() {
       const shadow = this.shadowRoot;
-      let wert = Math.abs(+(shadow?.getElementById('id_fact_lager') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Math.abs(+(shadow?.getElementById('id_fact_lager') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 
@@ -399,7 +399,7 @@ export class drDialogEinstellungen extends LitElement {
    }
 
    get_fangweite_cursor(): number {
-      let wert = Math.abs(+(this.shadowRoot?.getElementById('id_fangweite_cursor') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Math.abs(+(this.shadowRoot?.getElementById('id_fangweite_cursor') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 
@@ -445,13 +445,13 @@ export class drDialogEinstellungen extends LitElement {
 
    get_rasterOffset_x() {
       const shadow = this.shadowRoot;
-      let wert = +(shadow?.getElementById('id_rasteroffset_x') as HTMLInputElement).value.replace(/,/g, '.');
+      let wert = +(shadow?.getElementById('id_rasteroffset_x') as HTMLInputElement).value.replace(/,/g, '.').trim();
       return wert;
    }
 
    get_rasterOffset_z() {
       const shadow = this.shadowRoot;
-      let wert = +(shadow?.getElementById('id_rasteroffset_z') as HTMLInputElement).value.replace(/,/g, '.');
+      let wert = +(shadow?.getElementById('id_rasteroffset_z') as HTMLInputElement).value.replace(/,/g, '.').trim();
       return wert;
    }
 
@@ -470,40 +470,40 @@ export class drDialogEinstellungen extends LitElement {
          bwert = (shadow?.getElementById('id_penLikeTouch') as SlCheckbox).checked;
          window.localStorage.setItem('cad_penLikeTouch', String(bwert));
 
-         let wert = Math.abs(+(shadow?.getElementById('id_fangweite_cursor') as HTMLInputElement).value.replace(/,/g, '.'));
+         let wert = Math.abs(+(shadow?.getElementById('id_fangweite_cursor') as HTMLInputElement).value.replace(/,/g, '.').trim());
          window.localStorage.setItem('cad_id_fangweite_cursor', String(wert));
 
-         wert = Math.abs(+(shadow?.getElementById('id_fact_lager') as HTMLInputElement).value.replace(/,/g, '.'));
+         wert = Math.abs(+(shadow?.getElementById('id_fact_lager') as HTMLInputElement).value.replace(/,/g, '.').trim());
          window.localStorage.setItem('cad_id_fact_lager', String(wert));
 
-         let swert = (shadow?.getElementById('id_dx_offset_factor') as HTMLInputElement).value.replace(/,/g, '.');
+         let swert = (shadow?.getElementById('id_dx_offset_factor') as HTMLInputElement).value.replace(/,/g, '.').trim();
          window.localStorage.setItem('cad_id_dx_offset_factor', swert);
 
-         swert = (shadow?.getElementById('id_dz_offset_factor') as HTMLInputElement).value.replace(/,/g, '.');
+         swert = (shadow?.getElementById('id_dz_offset_factor') as HTMLInputElement).value.replace(/,/g, '.').trim();
          window.localStorage.setItem('cad_id_dz_offset_factor', swert);
 
-         wert = Math.abs(+(shadow?.getElementById('id_dx') as HTMLInputElement).value.replace(/,/g, '.'));
+         wert = Math.abs(+(shadow?.getElementById('id_dx') as HTMLInputElement).value.replace(/,/g, '.').trim());
          window.localStorage.setItem('cad_id_dx', String(wert));
 
-         wert = Math.abs(+(shadow?.getElementById('id_dz') as HTMLInputElement).value.replace(/,/g, '.'));
+         wert = Math.abs(+(shadow?.getElementById('id_dz') as HTMLInputElement).value.replace(/,/g, '.').trim());
          window.localStorage.setItem('cad_id_dz', String(wert));
 
-         swert = (shadow?.getElementById('id_xmin') as HTMLInputElement).value.replace(/,/g, '.');
+         swert = (shadow?.getElementById('id_xmin') as HTMLInputElement).value.replace(/,/g, '.').trim();
          window.localStorage.setItem('cad_id_xmin', swert);
 
-         swert = (shadow?.getElementById('id_xmax') as HTMLInputElement).value.replace(/,/g, '.');
+         swert = (shadow?.getElementById('id_xmax') as HTMLInputElement).value.replace(/,/g, '.').trim();
          window.localStorage.setItem('cad_id_xmax', swert);
 
-         swert = (shadow?.getElementById('id_zmin') as HTMLInputElement).value.replace(/,/g, '.');
+         swert = (shadow?.getElementById('id_zmin') as HTMLInputElement).value.replace(/,/g, '.').trim();
          window.localStorage.setItem('cad_id_zmin', swert);
 
-         swert = (shadow?.getElementById('id_zmax') as HTMLInputElement).value.replace(/,/g, '.');
+         swert = (shadow?.getElementById('id_zmax') as HTMLInputElement).value.replace(/,/g, '.').trim();
          window.localStorage.setItem('cad_id_zmax', swert);
 
-         wert = Math.abs(+(shadow?.getElementById('id_rasteroffset_x') as HTMLInputElement).value.replace(/,/g, '.'));
+         wert = Math.abs(+(shadow?.getElementById('id_rasteroffset_x') as HTMLInputElement).value.replace(/,/g, '.').trim());
          window.localStorage.setItem('cad_id_rasteroffset_x', String(wert));
 
-         wert = Math.abs(+(shadow?.getElementById('id_rasteroffset_z') as HTMLInputElement).value.replace(/,/g, '.'));
+         wert = Math.abs(+(shadow?.getElementById('id_rasteroffset_z') as HTMLInputElement).value.replace(/,/g, '.').trim());
          window.localStorage.setItem('cad_id_rasteroffset_z', String(wert));
       }
    }

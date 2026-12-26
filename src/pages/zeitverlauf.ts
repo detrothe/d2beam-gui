@@ -18,7 +18,7 @@ export type Daempfungsart = 'einheitlich' | 'liste' | 'rayleigh';
 export type Form = 'sprung' | 'rechteck' | 'halbsinus' | 'sinus' | 'tabelle';
 export type Verfahren = 'newmark' | 'hht' | 'zentral';                       // Zeitintegration am vollen System
 export type Rayleighart = 'koeffizienten' | 'frequenzen';
-export type Bodenart = 'keine' | 'generator' | 'datei';
+export type Bodenart = 'keine' | 'generator' | 'datei' | 'spektrum';
 
 // Kraft im eigenen Diagramm der Zeitverlaufskurve
 export type Kraftanzeige = 'automatisch' | 'summe_x' | 'summe_z' | 'knoten' | 'faktor' | 'stoss' | 'keine';
@@ -49,6 +49,27 @@ export class TAkzelerogramm {
 }
 
 //------------------------------------------------------------------------------------------------
+export class TSpektrumBeben {
+    //--------------------------------------------------------------------------------------------
+    // Eingaben für das künstliche Beben aus dem Antwortspektrum (beben_spektrum.ts). Das Beben selbst steht in
+    // TZeitverlauf.akzelerogramm und wird gespeichert, nicht beim Laden neu erzeugt
+    erzeugt = false;                         // akzelerogramm stammt aus diesen Eingaben, nicht aus einer Datei
+    spektrum = '';                           // id des Spektrums und Parameter, mit denen das Beben erzeugt wurde
+    werte: Record<string, string> = {};
+    startzahl = 1;                           // gleiche Startzahl = gleiches Beben
+    t_anstieg = 2.0;                         // Hüllkurve in s
+    t_stark = 10.0;                          // EN 1998-1, 3.2.3.1.2(3): mindestens 10 s
+    dauer = 20.0;
+    T_min = 0.03;                            // Periodenbereich in s
+    T_max = 4.0;
+    richtung: 'x' | 'xz' = 'x';
+    T1 = 0.0;                                // Prüfung zwischen 0,2 T1 und 2 T1, 0 = ganzer Periodenbereich
+    anheben = true;                          // mit Faktor >= 1 auf die Regeln der Norm anheben
+    faktor_x = 1.0;                          // Faktoren aus dem Anheben (im Beben schon enthalten)
+    faktor_z = 1.0;
+}
+
+//------------------------------------------------------------------------------------------------
 export type Ausgangsart = 'keiner' | 'lastfall' | 'kombination' | 'bauablauf';
 
 export class TZeitverlauf {
@@ -65,7 +86,8 @@ export class TZeitverlauf {
     boden: Bodenart = 'keine';
     boden_richtung = 0;                      // Generator: 0 = x, 1 = z
     boden_f = (() => { const f = new TZeitfunktion(); f.form = 'sinus'; return f; })();   // Amplitude in m/s²
-    akzelerogramm = new TAkzelerogramm();
+    akzelerogramm = new TAkzelerogramm();    // aus Datei oder Antwortspektrum
+    beben = new TSpektrumBeben();
     faktor = 1.0;                            // Skalierung der Aufzeichnung (Beschleunigung und Verschiebung)
     kraft_lf = 0;                            // Kraftanregung: Lastfall (0 = keine) mal f(t)
     kraft_f = new TZeitfunktion();
@@ -120,6 +142,7 @@ export function zeitverlauf_aus_datei(d: any) {
         if (!d.boden_f) z.boden_f.form = 'sinus';
         z.kraft_f = Object.assign(new TZeitfunktion(), z.kraft_f ?? {});
         z.akzelerogramm = Object.assign(new TAkzelerogramm(), z.akzelerogramm ?? {});
+        z.beben = Object.assign(new TSpektrumBeben(), z.beben ?? {});
         if (!Array.isArray(z.rayleigh_f)) z.rayleigh_f = [1.0, 10.0];
         if (!Array.isArray(z.rayleigh_xi)) z.rayleigh_xi = [5.0, 5.0];
         z.stoss = stoss_aus_datei(d.stoss);

@@ -4738,6 +4738,43 @@ PRUEFUNGEN.append(('t31i2_kriechen_h0_meldung', 'Meldung „… wirksame Dicke h
                    lambda z: float(zaehle(z, 'lässt sie sich nicht berechnen') > 0)))
 
 
+# t96: künstliches Beben aus dem Antwortspektrum, Sollwerte aus nachrechnung/t96_nachrechnung.py (eigener Generator,
+#      Schwinger in komplexer Form). Der Einmassenschwinger mit 5 % muss S_vorh/ω² ergeben.
+def _beben(z, reihe, feld):
+    r = next(r for r in z if r.startswith('##BEBEN ' + reihe + ' '))
+    return float(re.search(feld + r'=([-0-9.e]+)', r).group(1))
+def _beben_text(text): return lambda z: float(any(r.startswith('##BEBEN ' + text) for r in z))
+for _m, _reihe, _w500, _w1000, _max in (
+        ('t96a_beben_dialog', 'ax', 0.22206, -0.043705, 0.66505), ('t96a_beben_dialog', 'ux', None, None, 0.033748),
+        ('t96c_beben_dialog_x_z', 'ax', -0.44783, 0.0026628, 0.75565), ('t96c_beben_dialog_x_z', 'az', -0.15831, -0.029966, 0.57311),
+        ('t96c_beben_dialog_x_z', 'ux', None, None, 0.018768), ('t96c_beben_dialog_x_z', 'uz', None, None, 0.0079465)):
+    for _feld, _soll in (('w500', _w500), ('w1000', _w1000), ('max', _max)):
+        if _soll is not None:
+            PRUEFUNGEN.append((_m, f'{_reihe}: {_feld} [m/s² bzw. m]', _soll, 2e-5 * _max, lambda z, r=_reihe, f=_feld: _beben(z, r, f)))
+    if _reihe[0] == 'u':
+        PRUEFUNGEN.append((_m, f'{_reihe}: Bodenverschiebung am Ende null [m]', 0.0, 0.0, lambda z, r=_reihe: _beben(z, r, 'ende')))
+for _m, _text, _was in (
+        ('t96a_beben_dialog', 'versteckt: true', 'Eingabe zum Beben erst nach der Auswahl sichtbar'),
+        ('t96a_beben_dialog', 'sichtbar: true, vor dem Erzeugen: Bitte das', 'ohne Beben kein ok'),
+        ('t96a_beben_dialog', 'Bilder: 2, Dauer=20 dt=0.01', 'zwei Bilder, Dauer angepasst'),
+        ('t96a_beben_dialog', 'Befund Richtung x: max |a| = 0,665 m/s² ≥ ag·S = 0,600 m/s² (eingehalten); Spektrum des Bebens / Zielspektrum '
+         'zwischen 0,084 s und 0,838 s: mindestens 0,918 bei T = 0,73 s, höchstens 1,111 (90 % eingehalten)', 'Befund wie Nachrechnung'),
+        ('t96a_beben_dialog', 'geändert: Die Eingaben', 'geänderte Startzahl wird bemerkt'), ('t96a_beben_dialog', 'zurück: true', 'alte Startzahl passt wieder'),
+        ('t96a_beben_dialog', 'gespeichert: spektrum erzeugt=true Antwortspektrum=DIN4149 {"zone":"3","untergrund":"C-S"', 'Standortwerte im Antwortspektrum'),
+        ('t96a_beben_dialog', 'Dialog gleich: true', 'Dialog mit ok ändert nichts'), ('t96a_beben_dialog', 'geladen gleich: true', 'Speichern und Laden'),
+        ('t96c_beben_dialog_x_z', 'Bilder: 4', 'vier Bilder für x und z'), ('t96c_beben_dialog_x_z', 'Faktoren 1 1.0033', 'Faktoren aus dem Anheben'),
+        ('t96c_beben_dialog_x_z', 'geladen gleich: true', 'Speichern und Laden')):
+    PRUEFUNGEN.append((_m, _was, 1.0, 0.0, _beben_text(_text)))
+for _m, _tol in (('t96a_beben_dialog', 0.0006), ('t96b_beben_datei_zeitintegration', 0.01), ('t96d_beben_andere_standortwerte', 0.01)):
+    PRUEFUNGEN.append((_m, 'größte Kopfverschiebung = S_vorh/ω² [mm]', 6.5413, _tol,
+                       lambda z: max(abs(zv_knoten(z, 2, 'u [mm]', 'max')), abs(zv_knoten(z, 2, 'u [mm]', 'min')))))
+for _m, _text, _soll in (('t96d_beben_andere_standortwerte', 'die Standortwerte im Dialog Antwortspektrum wurden geändert', 1.0),
+                         ('t96b_beben_datei_zeitintegration', 'die Standortwerte im Dialog Antwortspektrum wurden geändert', 0.0),
+                         ('t96e_beben_fehlt', 'das künstliche Beben ist noch nicht erzeugt', 1.0),
+                         ('t96a_beben_dialog', 'Ein einzelnes Beben reicht für einen Nachweis nicht', 1.0)):
+    PRUEFUNGEN.append((_m, f'Meldung „{_text}“ (1 = ja)', _soll, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

@@ -1,5 +1,6 @@
 import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
 import { antwortspektrum, antwortspektrum_anzeige_aktualisieren } from './antwortspektrum';
+import { beben_passt_zum_antwortspektrum } from './beben_spektrum';
 import { multimodal_vorbereiten, richtungen_kombinieren, ueberlagern, type TMMErgebnis, type TMMHuelle } from './multimodal';
 import { ausgabe_multimodal, ausgabe_verschiebung } from './ausgabe';
 import { ersatzkraft_rechnen, ersatzkraft_vertikal_rechnen } from './ersatzkraft';
@@ -523,7 +524,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         maxU_dir = Number(el.value);
 
         el = shadow.getElementById('id_maxu_schief') as HTMLInputElement;
-        maxU_schief = Number(el.value) / 1000.0;  // in m bzw. rad
+        maxU_schief = Number(el.value.replace(/,/g, '.').trim()) / 1000.0;  // in m bzw. rad
 
         el = shadow.getElementById('id_neigv') as drButtonPM;
         set_neigv(Number(el.nel));
@@ -541,10 +542,10 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         n_iterationen = Number(el.nel);
 
         el = shadow.getElementById('id_eps_disp_tol') as HTMLInputElement;
-        epsDisp_tol = Number(el.value)
+        epsDisp_tol = Number(el.value.replace(/,/g, '.').trim())
 
         el = shadow.getElementById('id_eps_force_tol') as HTMLInputElement;
-        epsForce_tol = Number(el.value)
+        epsForce_tol = Number(el.value.replace(/,/g, '.').trim())
 
         el = shadow.getElementById('id_eig_solver_option') as any;
         eig_solver = Number(el.value);
@@ -564,7 +565,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         if (THIIO_flag === 0) set_dyn_N_art('keiner');   // Auswahl ist nur bei Th. II. Ordnung sichtbar
         else set_dyn_N_art((el?.value ?? 'keiner') as Ausgangsart);
         el = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
-        set_dyn_N_nr(Math.round(Number(el?.value ?? 1)));
+        set_dyn_N_nr(Math.round(Number((el?.value ?? '1').replace(/,/g, '.').trim())));
         el = shadow.getElementById('id_dyn_N_verlauf') as HTMLSelectElement;
         set_dyn_N_veraenderlich(el?.value !== 'konstant');
 
@@ -601,10 +602,10 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         set_dyn_neigv_verlangt(Number(el.nel));
 
         el = shadow.getElementById('id_iter_neigv') as any;
-        niter_neigv = Number(el.value);
+        niter_neigv = Number(el.value.replace(/,/g, '.').trim());
 
         el = shadow.getElementById('id_minMass') as HTMLInputElement;
-        min_mass = Number(el.value) / 1000.;  // von kg zu Tonnen
+        min_mass = Number(el.value.replace(/,/g, '.').trim()) / 1000.;  // von kg zu Tonnen
 
         el = shadow.getElementById('id_drehmasse_option') as HTMLSelectElement;
         set_drehmasse((el?.value === 'true'));
@@ -4248,8 +4249,11 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     if (z.boden === 'generator') {
         const w = zeitfunktion_werte(z.boden_f, t)
         if (z.boden_richtung === 0) agx = w; else agz = w
-    } else if (z.boden === 'datei') {
+    } else if (z.boden === 'datei' || z.boden === 'spektrum') {
         const a = z.akzelerogramm
+        if (z.boden === 'spektrum' && !beben_passt_zum_antwortspektrum(z.beben)) {
+            write(msg('Hinweis Zeitverlauf: die Standortwerte im Dialog Antwortspektrum wurden geändert, das künstliche Beben gehört noch zu den alten Werten. Erzeuge es im Dialog Zeitverlauf neu'))
+        }
         if (a.ax.length > 0) agx = interpolieren(a.t, a.ax, t, z.faktor)
         if (a.az.length > 0) agz = interpolieren(a.t, a.az, t, z.faktor)
         if (a.ux.length > 0) ugx = interpolieren(a.t, a.ux, t, z.faktor, true)

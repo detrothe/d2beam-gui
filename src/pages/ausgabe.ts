@@ -20,6 +20,7 @@ import { sg_zeilen, marken_text, TZeile } from "./extremwerte"
 import { ausgabe_schichtspannungen } from "./ausgabe_schicht"
 import { auftreffgeschwindigkeit, harter_stoss, stosszahl, type TStosskoerper } from "./stoss"
 import { dyn_modal, G_ERDE, zv_erg, zeitverlauf, zeitverlauf_rechnen, dt_automatisch, rayleigh_koeffizienten, type TExtrem, type TZeitfunktion, type TZVErgebnis, type TZVKraft } from "./zeitverlauf"
+import { beben_befund, beben_befund_text, beben_spektrum_text } from "./beben_spektrum"
 import { multimodal_bericht } from "./multimodal"
 import { verschiebung_bericht, type TVsErgebnis } from "./stockwerk"
 import { achsteilung, diagramm_karte, type TAchsteilung } from "./zv_karte"
@@ -2077,6 +2078,8 @@ export function zeitverlauf_eingabe_text(): string[] {
         const dt = a.t.length > 1 ? ', Δt = ' + myFormat(a.t[1] - a.t[0], 0, 6) + ' s' : ''
         zeilen.push(msg('Bodenbeschleunigung') + ': ' + msg('Aufzeichnung') + ' „' + (a.name || msg('Datei')) + '“' + (a.quelle ? ' (' + a.quelle + ')' : '') + ', ' + msg(str`${a.t.length} Werte`) + dt
             + ', ' + msg('Faktor') + ' ' + myFormat(z.faktor, 0, 4) + (teile.length > 0 ? '; ' + teile.join(', ') + ' (' + msg('mit Faktor') + ')' : ''))
+    } else if (z.boden === 'spektrum') {
+        for (const text of beben_eingabe_text()) zeilen.push(text)
     }
     if (z.kraft_lf > 0) zeilen.push(msg('Kraftanregung') + ': ' + msg('Lastfall') + ' ' + z.kraft_lf + ' × f(t), f: ' + zeitfunktion_text(z.kraft_f, ''))
     if (z.anfang_lf > 0) zeilen.push(msg('Ausschwingen aus der statischen Verformung von Lastfall') + ' ' + z.anfang_lf
@@ -2092,6 +2095,22 @@ export function zeitverlauf_eingabe_text(): string[] {
         + (zv_erg?.statik?.nichtlinear && zv_kette_text() ? '; ' + zv_kette_text() : ''))
     zeilen.push(msg('Kontrollknoten') + ': ' + (z.kontrollknoten !== '' ? msg(str`Knoten ${z.kontrollknoten}`) + ', ' + ['u', 'w', 'φ'][z.kontroll_richtung]
         : msg('Knoten mit der größten Verschiebung')))
+    return zeilen
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function beben_eingabe_text(): string[] {
+    //-------------------------------------------------------------------------------------------------------
+    // künstliches Beben aus dem Antwortspektrum als Zeilen (HTML)
+    const b = zeitverlauf.beben
+    const mit_sub = (text: string) => text.replace(/_([A-Za-z0-9]+(?:,[A-Za-z0-9]+)?)/g, '<sub>$1</sub>')
+    const zeilen: string[] = []
+    zeilen.push(msg('Bodenbeschleunigung') + ': ' + msg('künstliches Beben aus dem elastischen Antwortspektrum (5 % Dämpfung)'))
+    zeilen.push(mit_sub(beben_spektrum_text(b)))
+    zeilen.push(msg('Startzahl') + ' ' + b.startzahl + ', ' + msg('Anstieg') + ' ' + myFormat(b.t_anstieg, 0, 2) + ' s, ' + msg('Starkbebenphase') + ' '
+        + myFormat(b.t_stark, 0, 2) + ' s, ' + msg('Dauer') + ' ' + myFormat(b.dauer, 0, 2) + ' s, ' + msg('Perioden') + ' ' + myFormat(b.T_min, 0, 3) + '–' + myFormat(b.T_max, 0, 3) + ' s')
+    for (const e of beben_befund(b, zeitverlauf.akzelerogramm)) zeilen.push(mit_sub(beben_befund_text(e)))
+    zeilen.push(msg('Ein einzelnes Beben reicht für einen Nachweis nicht: mindestens 3 Zeitverläufe (EN 1998-1, 3.2.3.1.2(4)). Das Beben enthält keinen Verhaltensbeiwert q.'))
     return zeilen
 }
 

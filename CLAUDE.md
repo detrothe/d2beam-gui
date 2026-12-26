@@ -8,7 +8,7 @@ Programmname immer klein: „d2beam“, nie „D2Beam“.
 - `npm run build` muss durchlaufen.
 - Bei Änderungen am Rechenkern oder beim Verschieben von Code: volle Regression mit
   `J=5 scripts/apptest/lauf.sh <name>` und `python3 scripts/apptest/pruefen.py <name>`.
-  Erwartet: 3063 Zeilen ` ok`, 600 Ergebnisdateien, keine FEHLER. t12c schwankt in der letzten Stelle, das ist
+  Erwartet: 3097 Zeilen ` ok`, 605 Ergebnisdateien, keine FEHLER. t12c schwankt in der letzten Stelle, das ist
   kein Fehler. `pruefen.py` zählt fehlende Ergebnisdateien als bestanden, darum die ` ok`-Zeilen zählen.
 - Bedienwege, die die Regression nicht abdeckt (Undo/Redo, Dialoge, Mehrfachauswahl), zusätzlich headless in
   Chrome prüfen.
@@ -21,6 +21,20 @@ Programmname immer klein: „d2beam“, nie „D2Beam“.
 - Minimal eingreifen: beim Verschieben oder Beheben nichts nebenbei umformatieren, umbenennen oder „aufräumen“.
 - Texte in der App und in Dokumentationen auf Deutsch und mit „du“ an die Studierenden.
 - Schriftgrößen nur in rem; Knöpfe und `select` einheitlich 1rem; `--fsize` nur an der Wurzel setzen.
+
+## Eingabefelder und Häkchen
+- Eine einzelne Zahl: `<input type="number" step="any">`, ganze Zahlen (Nummern, Anzahlen, IDs) mit `step="1"` und
+  passendem `min`. Dann erscheint auf iPad und Smartphone die Tastatur mit Ziffern.
+- Beim Lesen jedes Zahlenfelds Komma gegen Punkt tauschen und Leerzeichen entfernen, auch bei `type="number"`:
+  `Number((shadow.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.').trim())`. Gleichwertig ist `zahl(text)`
+  aus `zeitverlauf.ts` (leer = NaN). Ein leeres Feld ergibt mit `Number` die Null, darum leere Felder vorher prüfen, wo
+  null nicht gemeint ist.
+- `type="text"` nur für Namen, Listen („3; 5-7“), Tabellenzeilen und Datum. Dann die Zeichen mit einem Filter aus
+  `components/eingabe_filter.ts` auf das Nötige begrenzen (`@input=${filter_zahlenliste}`), Namen mit `maxlength`.
+- Häkchen immer als `<sl-checkbox>` mit `@sl-change` und `haken_css` aus `styles/dialog-css.ts`, nie als
+  `<input type="checkbox">` (zu klein). Den Zustand über `.checked` lesen und setzen.
+- Dialoge: Beschriftung links, Felder untereinander und gleich breit (`felder_css`, Tabelle mit `class="felder"`, zwei
+  Felder je Zeile `class="paar"`). Bei 390 px Breite darf nichts seitlich rollen.
 
 ## Nicht ändern
 - Den exakten Pivot-Vergleich (Singularitätsprüfung) in `gauss.ts` und `cholesky.ts`.

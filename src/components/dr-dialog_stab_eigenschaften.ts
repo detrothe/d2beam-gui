@@ -380,14 +380,14 @@ export class drDialogStabEigenschaften extends LitElement {
 
     const shadow = this.shadowRoot;
     console.log('id_a', (shadow?.getElementById('id_a') as HTMLInputElement).value);
-    let wert = Number((shadow?.getElementById('id_a') as HTMLInputElement).value.replace(/,/g, '.'));
+    let wert = Number((shadow?.getElementById('id_a') as HTMLInputElement).value.replace(/,/g, '.').trim());
     return wert;
   }
 
   getStarrE() {
     const shadow = this.shadowRoot;
     console.log('id_e', (shadow?.getElementById('id_e') as HTMLInputElement).value);
-    let wert = Number((shadow?.getElementById('id_e') as HTMLInputElement).value.replace(/,/g, '.'));
+    let wert = Number((shadow?.getElementById('id_e') as HTMLInputElement).value.replace(/,/g, '.').trim());
     return wert;
   }
 
@@ -406,7 +406,7 @@ export class drDialogStabEigenschaften extends LitElement {
   //---------------------------------------------------------------------------------------------------------------
   getNTeil() {
     // Anzahl FE-Elemente je Stab, ganze Zahl >= 1
-    const wert = Number((this.shadowRoot?.getElementById('id_nteil') as HTMLInputElement).value.replace(/,/g, '.'));
+    const wert = Number((this.shadowRoot?.getElementById('id_nteil') as HTMLInputElement).value.replace(/,/g, '.').trim());
     if (!isFinite(wert) || wert < 1) return 1;
     return Math.round(wert);
   }
@@ -419,7 +419,7 @@ export class drDialogStabEigenschaften extends LitElement {
     //-------------------------------------------------------------------------------------------------------------
 
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById('id_kb') as HTMLInputElement).value.replace(/,/g, '.'));
+    let wert = Number((shadow?.getElementById('id_kb') as HTMLInputElement).value.replace(/,/g, '.').trim());
     return wert;
   }
 
@@ -432,7 +432,7 @@ export class drDialogStabEigenschaften extends LitElement {
   //---------------------------------------------------------------------------------------------------------------
   // k_0 [kN/m²] und k_1 [kN] aus den Bodenkennwerten (Theorie-Handbuch 10.6), null bei unzulässigen Werten
   private _boden_werte(): { k0: number; k1: number } | null {
-    const zahl = (id: string) => Number((this.shadowRoot?.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.'));
+    const zahl = (id: string) => Number((this.shadowRoot?.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.').trim());
     const art = (this.shadowRoot?.getElementById('id_boden_art') as HTMLSelectElement).value;
     const modul = zahl('id_boden_modul'), nu = zahl('id_boden_nu'), gamma = zahl('id_boden_gamma'), b = zahl('id_boden_b'), H = zahl('id_boden_H');
     if (![modul, nu, gamma, b, H].every(Number.isFinite) || !(modul > 0) || !(nu >= 0 && nu < 0.5) || !(gamma >= 0) || !(b > 0) || !(H > 0)) return null;
@@ -472,7 +472,7 @@ export class drDialogStabEigenschaften extends LitElement {
   //---------------------------------------------------------------------------------------------------------------
   getSchubbettung() {
     // Schubbettung k_1 in kN, leer = 0
-    const wert = Number((this.shadowRoot?.getElementById('id_k1') as HTMLInputElement).value.replace(/,/g, '.'));
+    const wert = Number((this.shadowRoot?.getElementById('id_k1') as HTMLInputElement).value.replace(/,/g, '.').trim());
     return isFinite(wert) ? wert : 0.0;
   }
 
@@ -811,7 +811,7 @@ export class drDialogStabEigenschaften extends LitElement {
     //-------------------------------------------------------------------------------------------------------------
     // Anzahl ganzzahlig zwischen dem Möglichen (Gauss 1, Lobatto 2) und N_INT_MAX
     const art = Number((this.shadowRoot?.getElementById('id_int_art') as HTMLSelectElement)?.value ?? 1);
-    let n = Math.round(Number((this.shadowRoot?.getElementById('id_n_int') as HTMLInputElement)?.value.replace(/,/g, '.')));
+    let n = Math.round(Number((this.shadowRoot?.getElementById('id_n_int') as HTMLInputElement)?.value.replace(/,/g, '.').trim()));
     if (!isFinite(n)) n = min_int_punkte(this.get_stabtyp(), art);
     n = Math.min(N_INT_MAX, Math.max(min_int_moeglich(art), n));
     return { art, n };

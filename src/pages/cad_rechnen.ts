@@ -1016,7 +1016,7 @@ export function cad_rechnen(nur_pruefen = false) {
 
     {
         let el = shadow.getElementById('id_maxu_node_ID') as HTMLInputElement;
-        let maxU_node_ID = Number(el.value);
+        let maxU_node_ID = Number(el.value.replace(/,/g, '.').trim());
         console.log("id_maxu_node_ID|", el.value, '|', maxU_node_ID)
 
         if (maxU_node_ID > 0) {
@@ -1349,6 +1349,10 @@ export function cad_rechnen(nur_pruefen = false) {
             }
             if (z.boden === 'datei' && z.akzelerogramm.t.length === 0) {
                 write(msg('Zeitverlauf: es ist keine Aufzeichnung der Bodenbeschleunigung eingelesen'))
+                fatal_error = true; anzahl_fehler_cad++;
+            }
+            if (z.boden === 'spektrum' && (!z.beben.erzeugt || z.akzelerogramm.t.length === 0)) {
+                write(msg('Zeitverlauf: das künstliche Beben ist noch nicht erzeugt'))
                 fatal_error = true; anzahl_fehler_cad++;
             }
             if (z.anfang_lf === 0 && (z.anfang_knoten !== '') !== (z.anfang_wert !== 0.0)) {

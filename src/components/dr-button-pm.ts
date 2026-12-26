@@ -205,7 +205,7 @@ export class drButtonPM extends LitElement {
 
    private _onInputChange() {
       // Falls geclampt wurde, bleibt das Feld synchron zum internen Wert.
-      this._setNel(this._clamp(Number(this._input.value)));
+      this._setNel(this._clamp(Number(this._input.value.replace(/,/g, '.').trim())));
       this._notifyChange();
    }
 

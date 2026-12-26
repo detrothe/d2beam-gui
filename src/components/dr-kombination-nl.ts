@@ -397,7 +397,7 @@ export class drKombinationNL extends LitElement {
    }
 
    private _ok() {
-      const zahl = (id: string) => Number(this._el<HTMLInputElement>(id).value.replace(/,/g, '.'));
+      const zahl = (id: string) => Number(this._el<HTMLInputElement>(id).value.replace(/,/g, '.').trim());
       const neu = new TKombinationNL();
       const ausgang = this._el<HTMLSelectElement>('id_ausgang').value;
       neu.ausgang_bau = ausgang.startsWith('b') ? Number(ausgang.slice(1)) : 0;

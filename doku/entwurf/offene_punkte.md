@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 26. Dezember 2026, V3.21.1 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 26. Dezember 2026, V3.22.0 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,9 +8,13 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (26.12.2026):** V3.21.1 (Dialoge: Zahlenfelder, Häkchen, Dynamik-Dialoge ausgerichtet; Normalkraft K − K_G nur bei Th. II. O.) ist auf `federgelenke` gepusht. Fertig sind die Bernoulli-Stäbe mit
+- **Stand beim Sichern (26.12.2026):** V3.22.0 (künstliches Beben aus dem Antwortspektrum, Stufe 1; Komma gegen Punkt und Leerzeichen
+  in allen Eingabefeldern) ist auf `federgelenke` gepusht. Fertig sind die Bernoulli-Stäbe mit
   normalem Querschnitt (`bernoullistab_entwurf.md`, Stufen 1a bis 1c und 2, V3.18.3–V3.19.1) und die Querschnittsart Polygon.
-- **Zuletzt fertig (26.12.2026):** V3.18.0: Vertikalkomponente beim Ersatzkraftverfahren (Variante A, Nutzer 26.12.2026):
+- **Zuletzt fertig (26.12.2026):** V3.22.0: künstliches Beben im Dialog Zeitverlauf (`beben_generator.ts`,
+  `beben_spektrum.ts`, `dr-spektrum-beben.ts`, `spektrum_eingabe.ts`), Dateiversion 14, t96a–e, Handbuch 16.6, Texte in en/fr/es/it;
+  Regeln für Eingabefelder und Häkchen in `CLAUDE.md`.
+  V3.18.0: Vertikalkomponente beim Ersatzkraftverfahren (Variante A, Nutzer 26.12.2026):
   F_i = S_dv · m_i, alle Massen mit derselben Beschleunigung, S_dv bei T_v (Eigenform oder von Hand) oder als Größtwert, eigener
   Lastfall „E Ersatzkraft z“ (`ersatzkraft_vertikal_rechnen` in `ersatzkraft.ts`), Kombination von Hand, t93, Handbuch Kap. 21.
   Rayleigh-Hilfe: ξ₁ und ξ₂ immer getrennt eingebbar.
@@ -53,7 +57,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.21.1, 26.12.2026): 3063/3063 Prüfungen bestanden, 600 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V3.22.0, 26.12.2026): 3097/3097 Prüfungen bestanden, 605 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
@@ -79,11 +83,11 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.21.1 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.22.0 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
-  3. Künstliches Beben aus dem Antwortspektrum im Dialog Zeitverlauf (Verfahren nach SIMQKE): Entwurf
-     `spektrum_beben_entwurf.md` vom 26.12.2026, nichts umgesetzt, vier Fragen an den Nutzer offen.
+  3. Künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben mit gemeinsamem Faktor und Auswertung, `spektrum_beben_entwurf.md`):
+     erst nach Erfahrungen mit Stufe 1 (Nutzer 26.12.2026).
   4. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
   5. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).

@@ -770,9 +770,17 @@
 			<ul>
 				<li>
 					<b>Anregung:</b> Bodenbeschleunigung in x und/oder z aus einer Aufzeichnung (Textdatei mit
-					Zahlenspalten oder PEER-Format) oder aus einem Generator (Sinus, Rechteck-, Halbsinusimpuls),
+					Zahlenspalten oder PEER-Format), aus einem Generator (Sinus, Rechteck-, Halbsinusimpuls) oder als
+					künstliches Beben aus dem Antwortspektrum,
 					Kraftanregung (Lastfall mal Zeitfunktion f(t)) und Ausschwingen aus einer Anfangsverformung. Alle
 					Anregungen dürfen gleichzeitig wirken.
+				</li>
+				<li>
+					<b>Künstliches Beben:</b> Wähle bei der Bodenbeschleunigung „künstliches Beben aus Antwortspektrum“, gib Norm
+					und Standortwerte ein und drücke „Beben erzeugen“. d2beam zeigt den Verlauf und vergleicht sein Spektrum mit
+					dem elastischen Spektrum der Norm (5 % Dämpfung, ohne Verhaltensbeiwert q). Eine andere Startzahl ergibt ein
+					anderes Beben. Für einen Nachweis nach EN 1998-1 brauchst du mindestens drei Beben, rechne also mit
+					mehreren Startzahlen. Das Verfahren steht im Theorie-Handbuch, Abschnitt 16.6.
 				</li>
 				<li>
 					<b>Zeitschritt, Dauer, Dämpfung</b> (einheitlich, je Eigenform oder Rayleigh) und die Normierung der

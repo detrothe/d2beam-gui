@@ -192,7 +192,7 @@ export class drDialogKnotenlast extends LitElement {
 
    get_lastfall() {
       let el = this.shadowRoot?.getElementById('id_lf') as HTMLInputElement;
-      return Number(el.value);
+      return Number(el.value.replace(/,/g, '.').trim());
    }
 
    set_lastfall(wert: number) {
@@ -202,18 +202,18 @@ export class drDialogKnotenlast extends LitElement {
 
    get_Px() {
       const shadow = this.shadowRoot;
-      let wert = Number((shadow?.getElementById('id_px') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Number((shadow?.getElementById('id_px') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 
    get_Pz() {
       const shadow = this.shadowRoot;
-      let wert = Number((shadow?.getElementById('id_pz') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Number((shadow?.getElementById('id_pz') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
    get_My() {
       const shadow = this.shadowRoot;
-      let wert = Number((shadow?.getElementById('id_my') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Number((shadow?.getElementById('id_my') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 
@@ -239,7 +239,7 @@ export class drDialogKnotenlast extends LitElement {
 
    get_alpha() {
       const shadow = this.shadowRoot;
-      let wert = Number((shadow?.getElementById('id_alpha') as HTMLInputElement).value.replace(/,/g, '.'));
+      let wert = Number((shadow?.getElementById('id_alpha') as HTMLInputElement).value.replace(/,/g, '.').trim());
       return wert;
    }
 

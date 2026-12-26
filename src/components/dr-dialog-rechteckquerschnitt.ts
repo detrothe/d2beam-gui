@@ -447,7 +447,7 @@ export class drRechteckQuerSchnitt extends LitElement {
       const r = this.shadowRoot;
       const anzeige = r?.getElementById('id_kr_h0_auto');
       if (!r || !anzeige) return;
-      const zahl = (id: string) => Number((r.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.'));
+      const zahl = (id: string) => Number((r.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.').trim());
       const h0 = h0_querschnitt({
          definedQuerschnitt: art, width: zahl('width'), height: zahl('height'),
          flanschbreite: zahl('id_TQ_flanschbreite'), flanschhoehe: zahl('id_TQ_flanschhoehe'),
@@ -465,7 +465,7 @@ export class drRechteckQuerSchnitt extends LitElement {
    get_beton(): TBeton | null {
       const r = this.shadowRoot!;
       const el = <T extends HTMLElement>(id: string) => r.getElementById(id) as T;
-      const zahl = (id: string, std: number) => { const v = Number(el<HTMLInputElement>(id).value.replace(/,/g, '.')); return Number.isFinite(v) ? v : std; };
+      const zahl = (id: string, std: number) => { const v = Number(el<HTMLInputElement>(id).value.replace(/,/g, '.').trim()); return Number.isFinite(v) ? v : std; };
       const b = new TBeton();
       b.kriechen = el<HTMLInputElement>('id_kr_kriechen').checked;
       b.schwinden = el<HTMLInputElement>('id_kr_schwinden').checked;
@@ -782,8 +782,8 @@ export class drRechteckQuerSchnitt extends LitElement {
          let defined_querschnitt = Number((shadow?.getElementById('id_defquerschnitt') as HTMLInputElement).value);
          if (defined_querschnitt === 1) {
             // Rechteck
-            let h = Number((shadow?.getElementById('height') as HTMLInputElement).value.replace(/,/g, '.'));
-            let b = Number((shadow?.getElementById('width') as HTMLInputElement).value.replace(/,/g, '.'));
+            let h = Number((shadow?.getElementById('height') as HTMLInputElement).value.replace(/,/g, '.').trim());
+            let b = Number((shadow?.getElementById('width') as HTMLInputElement).value.replace(/,/g, '.').trim());
 
             (shadow?.getElementById('area') as HTMLInputElement).value = myFormat_en(b * h, 1, 4);
             let Iy = (b * h * h * h) / 12;
@@ -1055,8 +1055,8 @@ export class drRechteckQuerSchnitt extends LitElement {
          let defined_querschnitt = Number((shadow?.getElementById('id_defquerschnitt') as HTMLInputElement).value);
          if (defined_querschnitt === 1) {
             // Rechteck
-            let h = Number((shadow?.getElementById('height') as HTMLInputElement).value.replace(/,/g, '.'));
-            let b = Number((shadow?.getElementById('width') as HTMLInputElement).value.replace(/,/g, '.'));
+            let h = Number((shadow?.getElementById('height') as HTMLInputElement).value.replace(/,/g, '.').trim());
+            let b = Number((shadow?.getElementById('width') as HTMLInputElement).value.replace(/,/g, '.').trim());
             (shadow?.getElementById('area') as HTMLInputElement).value = myFormat_en(b * h, 1, 4);
             let Iy = (b * h * h * h) / 12;
             if (Iy < 1) (shadow?.getElementById('traeg_y') as HTMLInputElement).value = String(Iy);
@@ -1099,9 +1099,9 @@ export class drRechteckQuerSchnitt extends LitElement {
    _update_EA_EI() {
       const shadow = this.shadowRoot;
       if (shadow) {
-         let E = Number((shadow?.getElementById('emodul') as HTMLInputElement).value.replace(/,/g, '.')) * 1000.0;
-         let A = Number((shadow?.getElementById('area') as HTMLInputElement).value.replace(/,/g, '.')) / 10000.0;
-         let Iy = Number((shadow?.getElementById('traeg_y') as HTMLInputElement).value.replace(/,/g, '.')) / 100000000.0;
+         let E = Number((shadow?.getElementById('emodul') as HTMLInputElement).value.replace(/,/g, '.').trim()) * 1000.0;
+         let A = Number((shadow?.getElementById('area') as HTMLInputElement).value.replace(/,/g, '.').trim()) / 10000.0;
+         let Iy = Number((shadow?.getElementById('traeg_y') as HTMLInputElement).value.replace(/,/g, '.').trim()) / 100000000.0;
          this.EA = 'EA = ' + myFormat(E * A, 0, 1) + ' kN'
          if (E * Iy < 1) this.EI = 'EI = ' + myFormat(E * Iy, 0, 3, 1) + ' kNm²';
          else this.EI = 'EI = ' + myFormat(E * Iy, 0, 1) + ' kNm²';
@@ -1175,7 +1175,7 @@ export class drRechteckQuerSchnitt extends LitElement {
       if (!shadow) return;
       this._applyMode(5);
       const feld = (id: string) => shadow.getElementById(id) as HTMLInputElement;
-      const zahl = (id: string) => Number(feld(id).value.replace(/,/g, '.'));
+      const zahl = (id: string) => Number(feld(id).value.replace(/,/g, '.').trim());
 
       let zeilen = this.polygon;
       if (zeilen.length < 2) {

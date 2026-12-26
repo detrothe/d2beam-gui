@@ -138,7 +138,7 @@ export class drDialogBewehrungssatz extends LitElement {
       const eigen = this.b.sorte === EIGENE_WERTE;
       const fremd = this.b.sorte !== '' && !eigen && !sorten.some((s) => s.name === this.b.sorte);
       const nl = this.b.stahl_nl;
-      const zahl = (e: Event) => Number((e.target as HTMLInputElement).value.replace(/,/g, '.'));
+      const zahl = (e: Event) => Number((e.target as HTMLInputElement).value.replace(/,/g, '.').trim());
       // eigene Werte (Versuche nachrechnen): ein geänderter Wert macht aus der Sorte „eigene Werte“
       const eigen_setzen = (feld: Partial<TStahlSorte>, Es = this.b.Es) => {
          const basis = this.b.stahl_nl ?? sorten.find((s) => s.name === (spann ? norm.spannstahl_default : norm.stahl_default))!;
@@ -165,7 +165,7 @@ export class drDialogBewehrungssatz extends LitElement {
             E<sub>s</sub>: <input type="number" step="any" .value=${String(this.b.Es)}
                @change=${(e: Event) => { const v = zahl(e); if (!(v > 0)) { this.requestUpdate(); return; } if (nl) eigen_setzen({}, v); else this.b = { ...this.b, Es: v }; }} /> MN/m²
             &nbsp; α<sub>T</sub>: <input type="number" step="any" .value=${String(+((this.b.alpha_T ?? ALPHA_T_STAHL) * 1e6).toPrecision(6))}
-               @change=${(e: Event) => (this.b = { ...this.b, alpha_T: Number((e.target as HTMLInputElement).value.replace(/,/g, '.')) * 1e-6 })} /> 10⁻⁶/K
+               @change=${(e: Event) => (this.b = { ...this.b, alpha_T: Number((e.target as HTMLInputElement).value.replace(/,/g, '.').trim()) * 1e-6 })} /> 10⁻⁶/K
          </p>
          ${this.b.sorte === '' ? html`<p class="hinweis">${msg('frei: Stahl bleibt linear elastisch. Für Versuche „eigene Werte“ wählen.')}</p>` : ''}
          ${nl ? html`<details ?open=${eigen}><summary class="hinweis">${msg('Werte für die nichtlineare Rechnung')}</summary>

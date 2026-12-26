@@ -176,13 +176,13 @@ export class drDialogKnotenmasse extends LitElement {
 
   get_mass() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_M") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_M") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
 
   get_theta_y() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_thetay") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_thetay") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
 

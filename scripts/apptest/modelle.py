@@ -3328,3 +3328,35 @@ for _art in ("a", "b"):
             m.save(f"t95{_art}_{_n}_{_q}.d2beam")
 
 print("Modelle geschrieben")
+
+# t96: künstliches Beben aus dem Antwortspektrum (V3.22.0), Sollwerte aus nachrechnung/t96_nachrechnung.py.
+#      Kragstütze L = 4 m (EI = 48000), Kopfmasse 10 t: k = 2250 kN/m, omega = 15 rad/s, T1 = 0,4189 s, xi = 5 %
+#      a) Beben im Dialog erzeugt (runner.mjs: apptest.beben), DIN 4149, Zone 3, C-S; modaler Zeitverlauf
+#      b) dasselbe Beben fertig in der Datei (aus der Nachrechnung), Zeitintegration mit Newmark
+#      c) x und z, DIN EN 1998-1/NA:2023, S_aP,R = 1,5 m/s², B-R, Startzahl 7, ohne T1; modal
+#      d) wie b, aber im Block Antwortspektrum stehen andere Standortwerte: Hinweis
+#      e) Anregung gewählt, aber kein Beben erzeugt: Fehlermeldung
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "nachrechnung"))
+import t96_nachrechnung as n96
+def stuetze96(name):
+    m = M(name, nlf=1); m.d["version"] = 14; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
+    return m
+_KOPF96 = dict(kontrollknoten="2", kontroll_richtung=0, tabelle_k=100)
+_DIN96 = {"zone": "3", "untergrund": "C-S", "gamma_I": "1.0"}
+m = stuetze96("t96a"); m.d["zeitverlauf"] = zv(**_KOPF96)
+m.d["apptest"] = {"beben": {"norm": "DIN4149", "p": _DIN96, "felder": {"startzahl": "1", "T1": "0,4189"}, "richtung": "x"}, "pdf": True}
+m.save("t96a_beben_dialog.d2beam")
+m = stuetze96("t96c"); m.d["zeitverlauf"] = zv(**_KOPF96)
+m.d["apptest"] = {"beben": {"norm": "NA2023", "p": {"SaPR": "1.5", "untergrund": "B-R", "gamma_I": "1.0"}, "felder": {"startzahl": "7", "T1": ""},
+                            "richtung": "xz"}, "pdf": True}
+m.save("t96c_beben_dialog_x_z.d2beam")
+_b96 = n96.beben(1, n96.ziel_ab, 0.2 * n96.T1_AB, 2 * n96.T1_AB)
+_akz96 = {"name": "künstliches Beben", "t": _b96["t"], "ax": _b96["a"], "az": [], "ux": _b96["u"], "uz": [], "quelle": ""}
+_beb96 = {"erzeugt": True, "spektrum": "DIN4149", "werte": dict(_DIN96, q="1.0"), "startzahl": 1, "t_anstieg": 2, "t_stark": 10, "dauer": 20,
+          "T_min": 0.03, "T_max": 4, "richtung": "x", "T1": 0.4189, "anheben": True, "faktor_x": 1, "faktor_z": 1}
+for _n, _p in (("t96b_beben_datei_zeitintegration", dict(_DIN96, q="1.5")), ("t96d_beben_andere_standortwerte", dict(_DIN96, zone="2", q="1.5"))):
+    m = stuetze96(_n[:4]); zi(m, **_KOPF96, boden="spektrum", akzelerogramm=_akz96, beben=_beb96, dt=0.002, dauer=20.0, dt_ausgabe=0.01); m.d["version"] = 14
+    m.d["antwortspektrum"] = as_spektrum("DIN4149", _p, aktiv=False); m.save(_n + ".d2beam")
+m = stuetze96("t96e"); m.d["zeitverlauf"] = zv(**_KOPF96, boden="spektrum"); m.save("t96e_beben_fehlt.d2beam")

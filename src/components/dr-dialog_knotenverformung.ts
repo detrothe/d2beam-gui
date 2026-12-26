@@ -185,7 +185,7 @@ export class drDialogKnotenverformung extends LitElement {
 
   get_lastfall() {
     let el = this.shadowRoot?.getElementById("id_lf") as HTMLInputElement;
-    return Number(el.value);
+    return Number(el.value.replace(/,/g, '.').trim());
   }
 
   set_lastfall(wert: number) {
@@ -195,18 +195,18 @@ export class drDialogKnotenverformung extends LitElement {
 
   get_ux0(): string {
     const shadow = this.shadowRoot;
-    let wert = (shadow?.getElementById("id_ux0") as HTMLInputElement).value;
+    let wert = (shadow?.getElementById("id_ux0") as HTMLInputElement).value.replace(/,/g, '.').trim();
     return wert;
   }
 
   get_uz0(): string {
     const shadow = this.shadowRoot;
-    let wert = (shadow?.getElementById("id_uz0") as HTMLInputElement).value;
+    let wert = (shadow?.getElementById("id_uz0") as HTMLInputElement).value.replace(/,/g, '.').trim();
     return wert;
   }
   get_phi0(): string {
     const shadow = this.shadowRoot;
-    let wert = (shadow?.getElementById("id_phi0") as HTMLInputElement).value;
+    let wert = (shadow?.getElementById("id_phi0") as HTMLInputElement).value.replace(/,/g, '.').trim();
     return wert;
   }
 

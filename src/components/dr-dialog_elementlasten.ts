@@ -338,7 +338,7 @@ export class drDialogElementlasten extends LitElement {
 
   get_lastfall() {
     let el = this.shadowRoot?.getElementById("id_lf") as HTMLInputElement;
-    return Number(el.value);
+    return Number(el.value.replace(/,/g, '.').trim());
   }
   get_art() {
     let el = this.shadowRoot?.getElementById("id_art") as SlSelect;
@@ -357,17 +357,17 @@ export class drDialogElementlasten extends LitElement {
 
   get_pa() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_pa") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_pa") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   get_pe() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_pe") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_pe") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
 
   get_xa() {
-    return Number((this.shadowRoot?.getElementById("id_xa") as HTMLInputElement).value.replace(/,/g, "."));
+    return Number((this.shadowRoot?.getElementById("id_xa") as HTMLInputElement).value.replace(/,/g, ".").trim());
   }
   get_xb() {
     const wert = (this.shadowRoot?.getElementById("id_xb") as HTMLInputElement).value.trim();
@@ -383,13 +383,13 @@ export class drDialogElementlasten extends LitElement {
 
   // Einzellast: P = Pz, dazu Px, alpha [°] und Bezug (true = Stabachse, false = global)
   get_Px() {
-    return Number((this.shadowRoot?.getElementById("id_Px") as HTMLInputElement).value.replace(/,/g, "."));
+    return Number((this.shadowRoot?.getElementById("id_Px") as HTMLInputElement).value.replace(/,/g, ".").trim());
   }
   set_Px(wert: number) {
     (this.shadowRoot?.getElementById("id_Px") as HTMLInputElement).value = String(wert);
   }
   get_alpha() {
-    return Number((this.shadowRoot?.getElementById("id_alpha") as HTMLInputElement).value.replace(/,/g, "."));
+    return Number((this.shadowRoot?.getElementById("id_alpha") as HTMLInputElement).value.replace(/,/g, ".").trim());
   }
   set_alpha(wert: number) {
     (this.shadowRoot?.getElementById("id_alpha") as HTMLInputElement).value = String(wert);
@@ -420,27 +420,27 @@ export class drDialogElementlasten extends LitElement {
 
   get_Tu() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_Tu") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_Tu") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   get_To() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_To") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_To") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   get_x() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_x") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_x") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   get_P() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_P") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_P") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   get_M() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_M") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_M") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   // Auswahl der Spannglieder (Schichtenstab) aus der aktuellen Liste, '' = alle im Stab; Wert bleibt erhalten
@@ -462,27 +462,27 @@ export class drDialogElementlasten extends LitElement {
   }
   get_sigmaV() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_sigmaV") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_sigmaV") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   get_ds() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_ds") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_ds") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   get_w0a() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_w0a") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_w0a") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   get_w0m() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_w0m") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_w0m") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
   get_w0e() {
     const shadow = this.shadowRoot;
-    let wert = Number((shadow?.getElementById("id_w0e") as HTMLInputElement).value.replace(/,/g, "."));
+    let wert = Number((shadow?.getElementById("id_w0e") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
 

@@ -187,21 +187,21 @@ export class drDialogKopieren extends LitElement {
   /** Anzahl der Kopien, ganze Zahl >= 1; 0 bei ungültiger Eingabe */
   get_ncopies() {
     let el = this.shadowRoot?.getElementById('id_ncopies') as HTMLInputElement;
-    const wert = Number(el.value.replace(/,/g, '.'));
+    const wert = Number(el.value.replace(/,/g, '.').trim());
     return Number.isInteger(wert) && wert >= 1 ? wert : 0;
   }
 
 
   get_dx() {
     let el = this.shadowRoot?.getElementById('id_dx') as HTMLInputElement;
-    const wert = Number(el.value.replace(/,/g, '.'));
+    const wert = Number(el.value.replace(/,/g, '.').trim());
     return isFinite(wert) ? wert : 0;
   }
 
 
   get_dz() {
     let el = this.shadowRoot?.getElementById('id_dz') as HTMLInputElement;
-    const wert = Number(el.value.replace(/,/g, '.'));
+    const wert = Number(el.value.replace(/,/g, '.').trim());
     return isFinite(wert) ? wert : 0;
   }
 

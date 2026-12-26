@@ -104,7 +104,7 @@ export class drDialogSpannglied extends LitElement {
 
    private zahl_feld(key: 'lpt_a' | 'lpt_e') {
       return html`<input type="number" step="any" min="0" .value=${String(this.g![key])}
-         @change=${(e: Event) => { const v = Number((e.target as HTMLInputElement).value.replace(/,/g, '.')); this.g = { ...this.g!, [key]: v >= 0 ? v : 0 }; }} />`;
+         @change=${(e: Event) => { const v = Number((e.target as HTMLInputElement).value.replace(/,/g, '.').trim()); this.g = { ...this.g!, [key]: v >= 0 ? v : 0 }; }} />`;
    }
 
    // sofortiger Verbund: Übertragungslängen; ohne Verbund: Erklärung

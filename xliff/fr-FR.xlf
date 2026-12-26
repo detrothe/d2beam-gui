@@ -8175,6 +8175,214 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Die Zeile erscheint nur bei der Berechnung nach Theorie II. Ordnung (Tab Haupt). Bei „keine (Th. I. O.)“ bleibt der Einfluss der Normalkraft unberücksichtigt. Hat ein Zeitverlauf einen eigenen Ausgangszustand, gilt dessen Normalkraft.</source>
   <target>La ligne n'apparaît que pour le calcul selon la théorie du 2nd ordre (onglet Principal). Avec « aucun (1er ordre) », l'influence de l'effort normal n'est pas prise en compte. Si une analyse temporelle a son propre état initial, c'est l'effort normal de cet état qui s'applique.</target>
 </trans-unit>
+<trans-unit id="s11c8dcd5fa47c089">
+  <source>Bitte das künstliche Beben erst erzeugen.</source>
+  <target>Veuillez d’abord générer le séisme artificiel.</target>
+</trans-unit>
+<trans-unit id="s0e7e0f62ca401488">
+  <source>Die Eingaben zum künstlichen Beben wurden geändert. Bitte das Beben neu erzeugen.</source>
+  <target>Les données du séisme artificiel ont été modifiées. Veuillez générer à nouveau le séisme.</target>
+</trans-unit>
+<trans-unit id="s29a755d96be2f20c">
+  <source>d2beam überlagert Sinusschwingungen mit zufälligen Phasen und passt ihre Amplituden an das elastische Antwortspektrum der Norm mit 5 % Dämpfung an. Der Verhaltensbeiwert q geht nicht ein: Bei einer linearen Rechnung sind die Schnittgrößen elastisch (q = 1), bei einer nichtlinearen verzehren die Federn die Energie selbst.</source>
+  <target>d2beam superpose des oscillations sinusoïdales de phases aléatoires et ajuste leurs amplitudes au spectre de réponse élastique de la norme avec 5 % d’amortissement. Le coefficient de comportement q n’intervient pas : dans un calcul linéaire, les efforts internes sont élastiques (q = 1), dans un calcul non linéaire, les ressorts dissipent eux-mêmes l’énergie.</target>
+</trans-unit>
+<trans-unit id="s95841a0853408cef">
+  <source>Diese Werte gelten gemeinsam mit dem Dialog Antwortspektrum.</source>
+  <target>Ces valeurs sont communes avec la boîte de dialogue Spectre de réponse.</target>
+</trans-unit>
+<trans-unit id="s9966fffdf0997cba">
+  <source>Im Dialog Antwortspektrum ist eine Tabelle gewählt. Sie bleibt dort unverändert, die Werte hier gelten nur für das Beben.</source>
+  <target>Un tableau est sélectionné dans la boîte de dialogue Spectre de réponse. Il y reste inchangé ; les valeurs indiquées ici ne concernent que le séisme.</target>
+</trans-unit>
+<trans-unit id="sfa4917050a18954e">
+  <source>Startzahl</source>
+  <target>Graine aléatoire</target>
+</trans-unit>
+<trans-unit id="sed0d3823e87a21eb">
+  <source>Starkbebenphase</source>
+  <target>Phase de mouvement fort</target>
+</trans-unit>
+<trans-unit id="s4cb35998f18d1f49">
+  <source>Dauer des Bebens</source>
+  <target>Durée du séisme</target>
+</trans-unit>
+<trans-unit id="s4a6121cf09a62b1c">
+  <source>x und z</source>
+  <target>x et z</target>
+</trans-unit>
+<trans-unit id="s014f2613ff2240e4">
+  <source>leer = unbekannt</source>
+  <target>vide = inconnu</target>
+</trans-unit>
+<trans-unit id="s5a860ee1e5bb9686">
+  <source>T₁ = <x id="0" equiv-text="${myFormat(T1, 0, 4)}"/> s aus der letzten Rechnung</source>
+  <target>T₁ = <x id="0" equiv-text="${myFormat(T1, 0, 4)}"/> s du dernier calcul</target>
+</trans-unit>
+<trans-unit id="sabb2fae239763906">
+  <source>auf die Regeln der Norm anheben</source>
+  <target>augmenter pour respecter les règles de la norme</target>
+</trans-unit>
+<trans-unit id="s68a92e140b404147">
+  <source>weitere Einstellungen</source>
+  <target>autres réglages</target>
+</trans-unit>
+<trans-unit id="s0751942db56783b7">
+  <source>Anstieg bis zur Starkbebenphase</source>
+  <target>Montée jusqu’à la phase de mouvement fort</target>
+</trans-unit>
+<trans-unit id="sb83d8bce16456ac0">
+  <source>kleinste Periode</source>
+  <target>plus petite période</target>
+</trans-unit>
+<trans-unit id="s5cb0188c5cdbe40c">
+  <source>größte Periode</source>
+  <target>plus grande période</target>
+</trans-unit>
+<trans-unit id="s2a7dda9cb3a96bcf">
+  <source>Gleiche Startzahl ergibt das gleiche Beben. EN 1998-1, 3.2.3.1.2 verlangt eine Starkbebenphase von mindestens 10 s, wenn keine genaueren Angaben vorliegen, eine größte Beschleunigung von mindestens a_g·S und zwischen 0,2 T₁ und 2 T₁ mindestens 90 % des Zielspektrums. Ohne T₁ prüft d2beam den ganzen Periodenbereich, in z immer.</source>
+  <target>La même graine donne le même séisme. En l’absence de données plus précises, l’EN 1998-1, 3.2.3.1.2 exige une phase de mouvement fort d’au moins 10 s, une accélération maximale d’au moins a_g·S et, entre 0,2 T₁ et 2 T₁, au moins 90 % du spectre cible. Sans T₁, d2beam vérifie toute la plage de périodes ; en z toujours.</target>
+</trans-unit>
+<trans-unit id="see4aca58e71f06b2">
+  <source>Beben erzeugen</source>
+  <target>Générer le séisme</target>
+</trans-unit>
+<trans-unit id="s308eb7be6d5ff02b">
+  <source>nächste Startzahl</source>
+  <target>graine suivante</target>
+</trans-unit>
+<trans-unit id="s7c1828d9eb79a847">
+  <source>Für einen Nachweis brauchst du mindestens 3 Beben mit verschiedenen Startzahlen; maßgebend ist dann das ungünstigste Ergebnis, ab 7 nichtlinearen Berechnungen der Mittelwert (EN 1998-1, 4.3.3.4.3(3)). Künstliche Beben enthalten mehr starke Schwingungen als echte, bei nichtlinearen Federn kann das Ergebnis deshalb zu ungünstig sein.</source>
+  <target>Pour une vérification, il faut au moins 3 séismes avec des graines différentes ; le résultat le plus défavorable est alors déterminant et, à partir de 7 calculs non linéaires, la valeur moyenne (EN 1998-1, 4.3.3.4.3(3)). Les séismes artificiels contiennent plus d’oscillations fortes que les séismes réels ; avec des ressorts non linéaires, le résultat peut donc être trop défavorable.</target>
+</trans-unit>
+<trans-unit id="sbd7b170bd474d920">
+  <source>Es ist noch kein Beben erzeugt.</source>
+  <target>Aucun séisme n’a encore été généré.</target>
+</trans-unit>
+<trans-unit id="s4b3823bde81ec801">
+  <source>elastisches Antwortspektrum</source>
+  <target>spectre de réponse élastique</target>
+</trans-unit>
+<trans-unit id="se4750314cb724702">
+  <source>Zielspektrum</source>
+  <target>Spectre cible</target>
+</trans-unit>
+<trans-unit id="s284062bec93b1339">
+  <source>Spektrum des Bebens</source>
+  <target>Spectre du séisme</target>
+</trans-unit>
+<trans-unit id="sa20fcd8d44b4fd93">
+  <source>grau: geprüfter Bereich</source>
+  <target>gris : plage vérifiée</target>
+</trans-unit>
+<trans-unit id="se9a142bdb881bbfc">
+  <source>künstliches Beben aus Antwortspektrum</source>
+  <target>séisme artificiel à partir du spectre de réponse</target>
+</trans-unit>
+<trans-unit id="sc17f5a2c89cde398">
+  <source>Das künstliche Beben ersetzt die eingelesene Aufzeichnung „<x id="0" equiv-text="${zeitverlauf.akzelerogramm.name}"/>“. Fortfahren?</source>
+  <target>Le séisme artificiel remplace l’enregistrement importé « <x id="0" equiv-text="${zeitverlauf.akzelerogramm.name}"/> ». Continuer ?</target>
+</trans-unit>
+<trans-unit id="s29c166ed98d482c1">
+  <source>künstliches Beben aus dem elastischen Antwortspektrum (5 % Dämpfung)</source>
+  <target>séisme artificiel à partir du spectre de réponse élastique (amortissement de 5 %)</target>
+</trans-unit>
+<trans-unit id="s7dc7c9063db1fbc0">
+  <source>Anstieg</source>
+  <target>Montée</target>
+</trans-unit>
+<trans-unit id="s585a9884693c6fad">
+  <source>Ein einzelnes Beben reicht für einen Nachweis nicht: mindestens 3 Zeitverläufe (EN 1998-1, 3.2.3.1.2(4)). Das Beben enthält keinen Verhaltensbeiwert q.</source>
+  <target>Un seul séisme ne suffit pas pour une vérification : au moins 3 accélérogrammes (EN 1998-1, 3.2.3.1.2(4)). Le séisme ne contient pas de coefficient de comportement q.</target>
+</trans-unit>
+<trans-unit id="s09b5c551ba5fd640">
+  <source>Bitte eine Norm für das Antwortspektrum wählen.</source>
+  <target>Veuillez choisir une norme pour le spectre de réponse.</target>
+</trans-unit>
+<trans-unit id="sa386cbea36721d97">
+  <source>Das Antwortspektrum ist null, daraus lässt sich kein Beben erzeugen.</source>
+  <target>Le spectre de réponse est nul, aucun séisme ne peut en être généré.</target>
+</trans-unit>
+<trans-unit id="s676662fa950ec3b7">
+  <source>Die Startzahl ist eine ganze Zahl von 1 bis 999 999.</source>
+  <target>La graine est un nombre entier de 1 à 999 999.</target>
+</trans-unit>
+<trans-unit id="s8744d4d6d459a8ac">
+  <source>Der Anstieg muss mindestens 0,1 s dauern.</source>
+  <target>La montée doit durer au moins 0,1 s.</target>
+</trans-unit>
+<trans-unit id="sa9fb0856b8b9add3">
+  <source>Die Starkbebenphase muss länger als null sein.</source>
+  <target>La phase de mouvement fort doit être supérieure à zéro.</target>
+</trans-unit>
+<trans-unit id="s240a18cb2d009ffc">
+  <source>Die Dauer des Bebens muss mindestens 1 s länger sein als Anstieg und Starkbebenphase zusammen.</source>
+  <target>La durée du séisme doit dépasser d’au moins 1 s la somme de la montée et de la phase de mouvement fort.</target>
+</trans-unit>
+<trans-unit id="sece9908f45ba54f4">
+  <source>Das Beben darf höchstens <x id="0" equiv-text="${DAUER_MAX}"/> s dauern.</source>
+  <target>Le séisme peut durer au maximum <x id="0" equiv-text="${DAUER_MAX}"/> s.</target>
+</trans-unit>
+<trans-unit id="se8e44c49d8487931">
+  <source>Der Periodenbereich muss zwischen 0,02 s und 10 s liegen, die obere Grenze muss mindestens das Fünffache der unteren sein.</source>
+  <target>La plage de périodes doit être comprise entre 0,02 s et 10 s, et la limite supérieure doit valoir au moins cinq fois la limite inférieure.</target>
+</trans-unit>
+<trans-unit id="sed43e83a9c1728b0">
+  <source>T₁ darf nicht negativ sein.</source>
+  <target>T₁ ne doit pas être négatif.</target>
+</trans-unit>
+<trans-unit id="s439e298cb7d4e5d5">
+  <source>Der Periodenbereich muss 0,2 T₁ bis 2 T₁ enthalten, hier <x id="0" equiv-text="${von}"/> s bis <x id="1" equiv-text="${bis}"/> s.</source>
+  <target>La plage de périodes doit contenir 0,2 T₁ à 2 T₁, ici <x id="0" equiv-text="${von}"/> s à <x id="1" equiv-text="${bis}"/> s.</target>
+</trans-unit>
+<trans-unit id="s40799bb13744ce45">
+  <source>künstliches Beben</source>
+  <target>séisme artificiel</target>
+</trans-unit>
+<trans-unit id="sf282246e911d2ca1">
+  <source>nicht eingehalten</source>
+  <target>non respecté</target>
+</trans-unit>
+<trans-unit id="sfe9d14a1676a9c4f">
+  <source>Spektrum des Bebens / Zielspektrum</source>
+  <target>spectre du séisme / spectre cible</target>
+</trans-unit>
+<trans-unit id="s0fe09b821328de46">
+  <source>zwischen</source>
+  <target>entre</target>
+</trans-unit>
+<trans-unit id="s4cadb3193e1996fa">
+  <source>und</source>
+  <target>et</target>
+</trans-unit>
+<trans-unit id="sa5a81682d46d85d5">
+  <source>mindestens</source>
+  <target>au moins</target>
+</trans-unit>
+<trans-unit id="s82a4c00b8ae877d9">
+  <source>höchstens</source>
+  <target>au plus</target>
+</trans-unit>
+<trans-unit id="s823fe52eb0e4a803">
+  <source>90 % eingehalten</source>
+  <target>90 % respecté</target>
+</trans-unit>
+<trans-unit id="sb9556f75ebfd179d">
+  <source>90 % nicht eingehalten</source>
+  <target>90 % non respecté</target>
+</trans-unit>
+<trans-unit id="s55f9e5d8d222cd65">
+  <source>angehoben mit Faktor</source>
+  <target>augmenté du facteur</target>
+</trans-unit>
+<trans-unit id="s80a634e679e0caa3">
+  <source>Zeitverlauf: das künstliche Beben ist noch nicht erzeugt</source>
+  <target>Analyse temporelle : le séisme artificiel n’a pas encore été généré</target>
+</trans-unit>
+<trans-unit id="sa8b7b255e6b749a3">
+  <source>Hinweis Zeitverlauf: die Standortwerte im Dialog Antwortspektrum wurden geändert, das künstliche Beben gehört noch zu den alten Werten. Erzeuge es im Dialog Zeitverlauf neu</source>
+  <target>Remarque sur l’analyse temporelle : les valeurs du site dans la boîte de dialogue Spectre de réponse ont été modifiées, le séisme artificiel correspond encore aux anciennes valeurs. Générez-le à nouveau dans la boîte de dialogue Analyse temporelle</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -18,18 +18,8 @@ import { nu_norm } from '../pages/stockwerk';
 import { global_css } from '../styles/global-css';
 import { filter_datum, filter_zahlenliste } from './eingabe_filter';
 import { haken_css } from '../styles/dialog-css';
+import { mit_index, ohne_index, parameter_feld, zeilen_css } from './spektrum_eingabe';
 import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
-
-/** „a_g“ → a<sub>g</sub>, „γ_I“ → γ<sub>I</sub> (nur für Text aus dem Programm) */
-function mit_index(t: string) {
-   const teile = t.split(/(_[A-Za-z0-9]+(?:,[A-Za-z0-9]+)?)/);
-   return html`${teile.map((x) => x.startsWith('_') ? html`<sub>${x.slice(1)}</sub>` : x)}`;
-}
-
-/** für <option>, dort gehen keine Tiefstellungen: „a_g“ → „ag“ */
-function ohne_index(t: string) {
-   return t.replace(/_/g, '');
-}
 
 /** ν nach Norm für den Entwurf im Dialog (nu_norm liest das gespeicherte Antwortspektrum) */
 function nu_norm_fuer(e: TAntwortspektrum) {
@@ -46,7 +36,7 @@ export class drAntwortspektrum extends LitElement {
    @state() private grafik_offen = true;
 
    static get styles() {
-      return [global_css, haken_css, css`
+      return [global_css, haken_css, zeilen_css, css`
          input, select, textarea { font-size: 1rem; }
          input { padding: 0.35rem; }
          select { border-radius: 4px; border-width: 1px; padding: 0.3rem; max-width: 100%; }
@@ -57,13 +47,6 @@ export class drAntwortspektrum extends LitElement {
          h3 { margin: 1.2rem 0 0.4rem 0; padding: 0.3rem 0.5rem; font-size: 1rem; border-radius: 4px;
               background: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.1)); }
          h3 .grau { font-weight: normal; }
-         /* Beschriftung links, Felder und Hinweise rechts untereinander; .feld: Eingabefeld und Platz für die Einheit */
-         .zeile { display: grid; grid-template-columns: 11rem minmax(0, 1fr); align-items: center; gap: 0.2rem 0.6rem; margin: 0.4rem 0; }
-         .zeile > * { grid-column: 2; }
-         .zeile > label { grid-column: 1; overflow-wrap: anywhere; }
-         .feld { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem; align-items: center; gap: 0.4rem; }
-         .feld > input, .feld > select { width: 100%; min-width: 0; box-sizing: border-box; }
-         .zeile > input, .zeile > select { width: calc(100% - 2.9rem); min-width: 0; box-sizing: border-box; }   /* so breit wie in .feld */
          .haken { margin: 0.5rem 0; }
          .haken > .grau { display: block; margin-left: 1.7rem; }
          .inhalt { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0.5rem 1.5rem; }
@@ -194,17 +177,7 @@ export class drAntwortspektrum extends LitElement {
             ${par.hilfe ? html`<div class="grau">${par.hilfe()}</div>` : ''}
          </div>`;
       }
-      return html`<div class="zeile">
-         <label for=${'id_p_' + id}>${mit_index(par.text())}</label>
-         <div class="feld">${par.art === 'auswahl'
-            ? html`<select id=${'id_p_' + id} @change=${(ev: Event) => setzen((ev.target as HTMLSelectElement).value)}>
-                  ${par.auswahl!.map((a) => html`<option value=${a.wert} ?selected=${a.wert === p[id]}>${ohne_index(a.text())}</option>`)}
-               </select>`
-            : html`<input type="number" step="any" id=${'id_p_' + id} .value=${String(p[id])}
-                  @change=${(ev: Event) => setzen((ev.target as HTMLInputElement).value)} />`}
-         <span>${par.einheit ?? ''}</span></div>
-         ${par.hilfe ? html`<span class="grau">${mit_index(par.hilfe())}</span>` : ''}
-      </div>`;
+      return parameter_feld(par, p[id], setzen);
    }
 
    /** eingefügte Tabelle; Daten der GFZ-Seite: Einheit m/s², Quelle und Datum eintragen (Quelle nur, wenn leer oder schon GFZ) */
@@ -349,7 +322,7 @@ export class drAntwortspektrum extends LitElement {
                <option value="hand" ?selected=${e.ersatz_T1_art === 'hand'}>${msg('von Hand')}</option>
             </select>
             ${e.ersatz_T1_art === 'hand' ? html`<div class="feld"><input type="number" step="any" id="id_ersatz_T1" .value=${e.ersatz_T1}
-               @change=${(ev: Event) => this._setze({ ersatz_T1: (ev.target as HTMLInputElement).value })} /><span>s</span></div>` : ''}
+               @change=${(ev: Event) => this._setze({ ersatz_T1: (ev.target as HTMLInputElement).value.replace(/,/g, '.').trim() })} /><span>s</span></div>` : ''}
             ${e.ersatz_verfahren === 'na_d3' ? html`<span class="grau">${msg('bei Gl. NA.D.3 nur für die Verteilung nach der Eigenform')}</span>` : ''}
          </div>
          ${e.ersatz_verfahren !== 'en' ? html`
@@ -372,12 +345,12 @@ export class drAntwortspektrum extends LitElement {
                <option value="hand" ?selected=${e.ersatz_Tv_art === 'hand'}>${ohne_index(msg('T_v von Hand'))}</option>
             </select>
             ${e.ersatz_Tv_art === 'hand' ? html`<div class="feld"><input type="number" step="any" id="id_ersatz_Tv" .value=${e.ersatz_Tv}
-               @change=${(ev: Event) => this._setze({ ersatz_Tv: (ev.target as HTMLInputElement).value })} /><span>s</span></div>` : ''}
+               @change=${(ev: Event) => this._setze({ ersatz_Tv: (ev.target as HTMLInputElement).value.replace(/,/g, '.').trim() })} /><span>s</span></div>` : ''}
          </div>
          <div class="zeile">
             <label for="id_ersatz_qv">q<sub>v</sub></label>
             <input type="number" step="any" id="id_ersatz_qv" .value=${e.modal_qv}
-               @change=${(ev: Event) => this._setze({ modal_qv: (ev.target as HTMLInputElement).value || '1.0' })} />
+               @change=${(ev: Event) => this._setze({ modal_qv: (ev.target as HTMLInputElement).value.replace(/,/g, '.').trim() || '1.0' })} />
             <span class="grau">${msg('Verhaltensbeiwert vertikal, im Normalfall höchstens 1,5 (EN 1998-1, 3.2.2.5(6))')}</span>
          </div>
          <div class="grau">${mit_index(msg('F_i = S_dv · m_i: alle Massen mit derselben Beschleunigung. Teile die Träger in mindestens 4 Elemente, sonst fehlt die Biegung im Feld. Haben mehrere Träger verschiedene Perioden, liegt der Größtwert auf der sicheren Seite. Kombiniere selbst: E_x mit 1,0 und E_z mit 0,3 sowie E_x mit 0,3 und E_z mit 1,0, jeweils mit allen Vorzeichen.'))}</div>
@@ -418,7 +391,7 @@ export class drAntwortspektrum extends LitElement {
          <div class="zeile">
             <label for="id_modal_xi">ξ</label>
             <div class="feld"><input type="number" step="any" id="id_modal_xi" .value=${e.modal_xi}
-               @change=${(ev: Event) => this._setze({ modal_xi: (ev.target as HTMLInputElement).value })} /><span>%</span></div>
+               @change=${(ev: Event) => this._setze({ modal_xi: (ev.target as HTMLInputElement).value.replace(/,/g, '.').trim() })} /><span>%</span></div>
          </div>` : ''}
          <div class="zeile">
             <label for="id_modal_grund_art">${msg('Grundzustand')}</label>
@@ -433,7 +406,7 @@ export class drAntwortspektrum extends LitElement {
          <div class="zeile">
             <label for="id_modal_grund_nr">${msg('Nummer')}</label>
             <input type="number" min="1" step="1" id="id_modal_grund_nr" .value=${String(e.modal_grund_nr)}
-               @change=${(ev: Event) => this._setze({ modal_grund_nr: Math.max(1, Math.round(Number((ev.target as HTMLInputElement).value) || 1)) })} />
+               @change=${(ev: Event) => this._setze({ modal_grund_nr: Math.max(1, Math.round(Number((ev.target as HTMLInputElement).value.replace(/,/g, '.').trim()) || 1)) })} />
          </div>` : ''}
          <div class="haken">
             <sl-checkbox id="id_modal_vertikal" .checked=${e.modal_vertikal}
@@ -444,7 +417,7 @@ export class drAntwortspektrum extends LitElement {
          <div class="zeile">
             <label for="id_modal_qv">q<sub>v</sub></label>
             <input type="number" step="any" id="id_modal_qv" .value=${e.modal_qv}
-               @change=${(ev: Event) => this._setze({ modal_qv: (ev.target as HTMLInputElement).value || '1.0' })} />
+               @change=${(ev: Event) => this._setze({ modal_qv: (ev.target as HTMLInputElement).value.replace(/,/g, '.').trim() || '1.0' })} />
             <span class="grau">${msg('Verhaltensbeiwert vertikal, im Normalfall höchstens 1,5 (EN 1998-1, 3.2.2.5(6))')}</span>
          </div>
          <div class="zeile">
@@ -473,7 +446,7 @@ export class drAntwortspektrum extends LitElement {
             <label for="id_vs_qd">q<sub>d</sub></label>
             <input type="number" step="any" id="id_vs_qd" .value=${e.vs_qd}
                placeholder=${q ? '= q = ' + String(q).replace('.', ',') : '1'}
-               @change=${(ev: Event) => this._setze({ vs_qd: (ev.target as HTMLInputElement).value })} />
+               @change=${(ev: Event) => this._setze({ vs_qd: (ev.target as HTMLInputElement).value.replace(/,/g, '.').trim() })} />
             <span class="grau">${mit_index(msg('d_s = q_d · d_e; leer = Verhaltensbeiwert q des Spektrums'))}</span>
          </div>
          <div class="haken">
@@ -492,7 +465,7 @@ export class drAntwortspektrum extends LitElement {
             <label for="id_vs_nu">ν</label>
             <input type="number" step="any" id="id_vs_nu" .value=${e.vs_nu}
                placeholder=${String(nu.nu).replace('.', ',')}
-               @change=${(ev: Event) => this._setze({ vs_nu: (ev.target as HTMLInputElement).value })} />
+               @change=${(ev: Event) => this._setze({ vs_nu: (ev.target as HTMLInputElement).value.replace(/,/g, '.').trim() })} />
             <span class="grau">${msg('Abminderung für die Schadensbegrenzung; leer = nach Norm')} (${nu.text})</span>
          </div>
          ${nu.hinweis ? html`<div class="hinweis">${mit_index(nu.hinweis)}</div>` : ''}

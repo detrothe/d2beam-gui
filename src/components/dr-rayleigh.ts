@@ -191,7 +191,7 @@ export class drRayleigh extends LitElement {
 
    // live(): das Feld nicht überschreiben, solange die Eingabe noch keine Zahl ist („0,“)
    private _eingabe(id: string, wert: string, neu: (text: string) => void) {
-      return html`<input type="number" step="any" id=${id} .value=${live(wert)} @input=${(e: Event) => { neu((e.target as HTMLInputElement).value); }} />`;
+      return html`<input type="number" step="any" id=${id} .value=${live(wert)} @input=${(e: Event) => { neu((e.target as HTMLInputElement).value.replace(/,/g, '.').trim()); }} />`;
    }
 
    render() {

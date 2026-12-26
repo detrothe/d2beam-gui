@@ -8175,6 +8175,214 @@ The file is saved in the default download folder</target>
   <source>Die Zeile erscheint nur bei der Berechnung nach Theorie II. Ordnung (Tab Haupt). Bei „keine (Th. I. O.)“ bleibt der Einfluss der Normalkraft unberücksichtigt. Hat ein Zeitverlauf einen eigenen Ausgangszustand, gilt dessen Normalkraft.</source>
   <target>The line only appears for calculations by second-order theory (Main tab). With “none (1st order)” the influence of the normal force is ignored. If a time history has its own initial state, the normal force of that state applies.</target>
 </trans-unit>
+<trans-unit id="s11c8dcd5fa47c089">
+  <source>Bitte das künstliche Beben erst erzeugen.</source>
+  <target>Please generate the artificial earthquake first.</target>
+</trans-unit>
+<trans-unit id="s0e7e0f62ca401488">
+  <source>Die Eingaben zum künstlichen Beben wurden geändert. Bitte das Beben neu erzeugen.</source>
+  <target>The input for the artificial earthquake has been changed. Please generate the earthquake again.</target>
+</trans-unit>
+<trans-unit id="s29a755d96be2f20c">
+  <source>d2beam überlagert Sinusschwingungen mit zufälligen Phasen und passt ihre Amplituden an das elastische Antwortspektrum der Norm mit 5 % Dämpfung an. Der Verhaltensbeiwert q geht nicht ein: Bei einer linearen Rechnung sind die Schnittgrößen elastisch (q = 1), bei einer nichtlinearen verzehren die Federn die Energie selbst.</source>
+  <target>d2beam superimposes sine waves with random phases and adjusts their amplitudes to the elastic response spectrum of the code with 5 % damping. The behaviour factor q is not included: in a linear analysis the internal forces are elastic (q = 1), in a nonlinear analysis the springs dissipate the energy themselves.</target>
+</trans-unit>
+<trans-unit id="s95841a0853408cef">
+  <source>Diese Werte gelten gemeinsam mit dem Dialog Antwortspektrum.</source>
+  <target>These values are shared with the Response spectrum dialog.</target>
+</trans-unit>
+<trans-unit id="s9966fffdf0997cba">
+  <source>Im Dialog Antwortspektrum ist eine Tabelle gewählt. Sie bleibt dort unverändert, die Werte hier gelten nur für das Beben.</source>
+  <target>A table is selected in the Response spectrum dialog. It remains unchanged there; the values here apply only to the earthquake.</target>
+</trans-unit>
+<trans-unit id="sfa4917050a18954e">
+  <source>Startzahl</source>
+  <target>Seed</target>
+</trans-unit>
+<trans-unit id="sed0d3823e87a21eb">
+  <source>Starkbebenphase</source>
+  <target>Strong motion phase</target>
+</trans-unit>
+<trans-unit id="s4cb35998f18d1f49">
+  <source>Dauer des Bebens</source>
+  <target>Duration of the earthquake</target>
+</trans-unit>
+<trans-unit id="s4a6121cf09a62b1c">
+  <source>x und z</source>
+  <target>x and z</target>
+</trans-unit>
+<trans-unit id="s014f2613ff2240e4">
+  <source>leer = unbekannt</source>
+  <target>empty = unknown</target>
+</trans-unit>
+<trans-unit id="s5a860ee1e5bb9686">
+  <source>T₁ = <x id="0" equiv-text="${myFormat(T1, 0, 4)}"/> s aus der letzten Rechnung</source>
+  <target>T₁ = <x id="0" equiv-text="${myFormat(T1, 0, 4)}"/> s from the last analysis</target>
+</trans-unit>
+<trans-unit id="sabb2fae239763906">
+  <source>auf die Regeln der Norm anheben</source>
+  <target>scale up to the rules of the code</target>
+</trans-unit>
+<trans-unit id="s68a92e140b404147">
+  <source>weitere Einstellungen</source>
+  <target>further settings</target>
+</trans-unit>
+<trans-unit id="s0751942db56783b7">
+  <source>Anstieg bis zur Starkbebenphase</source>
+  <target>Rise until the strong motion phase</target>
+</trans-unit>
+<trans-unit id="sb83d8bce16456ac0">
+  <source>kleinste Periode</source>
+  <target>smallest period</target>
+</trans-unit>
+<trans-unit id="s5cb0188c5cdbe40c">
+  <source>größte Periode</source>
+  <target>largest period</target>
+</trans-unit>
+<trans-unit id="s2a7dda9cb3a96bcf">
+  <source>Gleiche Startzahl ergibt das gleiche Beben. EN 1998-1, 3.2.3.1.2 verlangt eine Starkbebenphase von mindestens 10 s, wenn keine genaueren Angaben vorliegen, eine größte Beschleunigung von mindestens a_g·S und zwischen 0,2 T₁ und 2 T₁ mindestens 90 % des Zielspektrums. Ohne T₁ prüft d2beam den ganzen Periodenbereich, in z immer.</source>
+  <target>The same seed gives the same earthquake. Unless more precise data are available, EN 1998-1, 3.2.3.1.2 requires a strong motion phase of at least 10 s, a peak acceleration of at least a_g·S and, between 0.2 T₁ and 2 T₁, at least 90 % of the target spectrum. Without T₁, d2beam checks the whole period range; in z it always does.</target>
+</trans-unit>
+<trans-unit id="see4aca58e71f06b2">
+  <source>Beben erzeugen</source>
+  <target>Generate earthquake</target>
+</trans-unit>
+<trans-unit id="s308eb7be6d5ff02b">
+  <source>nächste Startzahl</source>
+  <target>next seed</target>
+</trans-unit>
+<trans-unit id="s7c1828d9eb79a847">
+  <source>Für einen Nachweis brauchst du mindestens 3 Beben mit verschiedenen Startzahlen; maßgebend ist dann das ungünstigste Ergebnis, ab 7 nichtlinearen Berechnungen der Mittelwert (EN 1998-1, 4.3.3.4.3(3)). Künstliche Beben enthalten mehr starke Schwingungen als echte, bei nichtlinearen Federn kann das Ergebnis deshalb zu ungünstig sein.</source>
+  <target>For a verification you need at least 3 earthquakes with different seeds; the most unfavourable result then governs, from 7 nonlinear analyses on the mean value (EN 1998-1, 4.3.3.4.3(3)). Artificial earthquakes contain more strong oscillations than real ones, so with nonlinear springs the result can be too unfavourable.</target>
+</trans-unit>
+<trans-unit id="sbd7b170bd474d920">
+  <source>Es ist noch kein Beben erzeugt.</source>
+  <target>No earthquake has been generated yet.</target>
+</trans-unit>
+<trans-unit id="s4b3823bde81ec801">
+  <source>elastisches Antwortspektrum</source>
+  <target>elastic response spectrum</target>
+</trans-unit>
+<trans-unit id="se4750314cb724702">
+  <source>Zielspektrum</source>
+  <target>Target spectrum</target>
+</trans-unit>
+<trans-unit id="s284062bec93b1339">
+  <source>Spektrum des Bebens</source>
+  <target>Spectrum of the earthquake</target>
+</trans-unit>
+<trans-unit id="sa20fcd8d44b4fd93">
+  <source>grau: geprüfter Bereich</source>
+  <target>grey: checked range</target>
+</trans-unit>
+<trans-unit id="se9a142bdb881bbfc">
+  <source>künstliches Beben aus Antwortspektrum</source>
+  <target>artificial earthquake from response spectrum</target>
+</trans-unit>
+<trans-unit id="sc17f5a2c89cde398">
+  <source>Das künstliche Beben ersetzt die eingelesene Aufzeichnung „<x id="0" equiv-text="${zeitverlauf.akzelerogramm.name}"/>“. Fortfahren?</source>
+  <target>The artificial earthquake replaces the imported record “<x id="0" equiv-text="${zeitverlauf.akzelerogramm.name}"/>”. Continue?</target>
+</trans-unit>
+<trans-unit id="s29c166ed98d482c1">
+  <source>künstliches Beben aus dem elastischen Antwortspektrum (5 % Dämpfung)</source>
+  <target>artificial earthquake from the elastic response spectrum (5 % damping)</target>
+</trans-unit>
+<trans-unit id="s7dc7c9063db1fbc0">
+  <source>Anstieg</source>
+  <target>Rise</target>
+</trans-unit>
+<trans-unit id="s585a9884693c6fad">
+  <source>Ein einzelnes Beben reicht für einen Nachweis nicht: mindestens 3 Zeitverläufe (EN 1998-1, 3.2.3.1.2(4)). Das Beben enthält keinen Verhaltensbeiwert q.</source>
+  <target>A single earthquake is not sufficient for a verification: at least 3 time histories (EN 1998-1, 3.2.3.1.2(4)). The earthquake does not include a behaviour factor q.</target>
+</trans-unit>
+<trans-unit id="s09b5c551ba5fd640">
+  <source>Bitte eine Norm für das Antwortspektrum wählen.</source>
+  <target>Please select a code for the response spectrum.</target>
+</trans-unit>
+<trans-unit id="sa386cbea36721d97">
+  <source>Das Antwortspektrum ist null, daraus lässt sich kein Beben erzeugen.</source>
+  <target>The response spectrum is zero, no earthquake can be generated from it.</target>
+</trans-unit>
+<trans-unit id="s676662fa950ec3b7">
+  <source>Die Startzahl ist eine ganze Zahl von 1 bis 999 999.</source>
+  <target>The seed is an integer from 1 to 999 999.</target>
+</trans-unit>
+<trans-unit id="s8744d4d6d459a8ac">
+  <source>Der Anstieg muss mindestens 0,1 s dauern.</source>
+  <target>The rise must last at least 0.1 s.</target>
+</trans-unit>
+<trans-unit id="sa9fb0856b8b9add3">
+  <source>Die Starkbebenphase muss länger als null sein.</source>
+  <target>The strong motion phase must be longer than zero.</target>
+</trans-unit>
+<trans-unit id="s240a18cb2d009ffc">
+  <source>Die Dauer des Bebens muss mindestens 1 s länger sein als Anstieg und Starkbebenphase zusammen.</source>
+  <target>The duration of the earthquake must be at least 1 s longer than the rise and the strong motion phase together.</target>
+</trans-unit>
+<trans-unit id="sece9908f45ba54f4">
+  <source>Das Beben darf höchstens <x id="0" equiv-text="${DAUER_MAX}"/> s dauern.</source>
+  <target>The earthquake may last at most <x id="0" equiv-text="${DAUER_MAX}"/> s.</target>
+</trans-unit>
+<trans-unit id="se8e44c49d8487931">
+  <source>Der Periodenbereich muss zwischen 0,02 s und 10 s liegen, die obere Grenze muss mindestens das Fünffache der unteren sein.</source>
+  <target>The period range must lie between 0.02 s and 10 s, and the upper limit must be at least five times the lower one.</target>
+</trans-unit>
+<trans-unit id="sed43e83a9c1728b0">
+  <source>T₁ darf nicht negativ sein.</source>
+  <target>T₁ must not be negative.</target>
+</trans-unit>
+<trans-unit id="s439e298cb7d4e5d5">
+  <source>Der Periodenbereich muss 0,2 T₁ bis 2 T₁ enthalten, hier <x id="0" equiv-text="${von}"/> s bis <x id="1" equiv-text="${bis}"/> s.</source>
+  <target>The period range must contain 0.2 T₁ to 2 T₁, here <x id="0" equiv-text="${von}"/> s to <x id="1" equiv-text="${bis}"/> s.</target>
+</trans-unit>
+<trans-unit id="s40799bb13744ce45">
+  <source>künstliches Beben</source>
+  <target>artificial earthquake</target>
+</trans-unit>
+<trans-unit id="sf282246e911d2ca1">
+  <source>nicht eingehalten</source>
+  <target>not satisfied</target>
+</trans-unit>
+<trans-unit id="sfe9d14a1676a9c4f">
+  <source>Spektrum des Bebens / Zielspektrum</source>
+  <target>spectrum of the earthquake / target spectrum</target>
+</trans-unit>
+<trans-unit id="s0fe09b821328de46">
+  <source>zwischen</source>
+  <target>between</target>
+</trans-unit>
+<trans-unit id="s4cadb3193e1996fa">
+  <source>und</source>
+  <target>and</target>
+</trans-unit>
+<trans-unit id="sa5a81682d46d85d5">
+  <source>mindestens</source>
+  <target>at least</target>
+</trans-unit>
+<trans-unit id="s82a4c00b8ae877d9">
+  <source>höchstens</source>
+  <target>at most</target>
+</trans-unit>
+<trans-unit id="s823fe52eb0e4a803">
+  <source>90 % eingehalten</source>
+  <target>90 % satisfied</target>
+</trans-unit>
+<trans-unit id="sb9556f75ebfd179d">
+  <source>90 % nicht eingehalten</source>
+  <target>90 % not satisfied</target>
+</trans-unit>
+<trans-unit id="s55f9e5d8d222cd65">
+  <source>angehoben mit Faktor</source>
+  <target>scaled up by factor</target>
+</trans-unit>
+<trans-unit id="s80a634e679e0caa3">
+  <source>Zeitverlauf: das künstliche Beben ist noch nicht erzeugt</source>
+  <target>Time history: the artificial earthquake has not been generated yet</target>
+</trans-unit>
+<trans-unit id="sa8b7b255e6b749a3">
+  <source>Hinweis Zeitverlauf: die Standortwerte im Dialog Antwortspektrum wurden geändert, das künstliche Beben gehört noch zu den alten Werten. Erzeuge es im Dialog Zeitverlauf neu</source>
+  <target>Note on the time history: the site values in the Response spectrum dialog have been changed, the artificial earthquake still belongs to the old values. Generate it again in the Time history dialog</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

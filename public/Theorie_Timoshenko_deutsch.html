@@ -358,6 +358,8 @@ Nigam-Jennings</a></li>
 <li><a href="#ergebnisse" id="toc-ergebnisse"><span class="toc-section-number">16.4</span> Ergebnisse</a></li>
 <li><a href="#nichtlinear-fast-nonlinear-analysis" id="toc-nichtlinear-fast-nonlinear-analysis"><span class="toc-section-number">16.5</span> Nichtlinear: Fast Nonlinear
 Analysis</a></li>
+<li><a href="#künstliches-beben-aus-dem-antwortspektrum" id="toc-künstliches-beben-aus-dem-antwortspektrum"><span class="toc-section-number">16.6</span> Künstliches Beben aus dem
+Antwortspektrum</a></li>
 </ul></li>
 <li><a href="#bauzustände" id="toc-bauzustände"><span class="toc-section-number">17</span> Bauzustände</a>
 <ul>
@@ -1702,6 +1704,22 @@ Kopplungsmatrix</td>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">E_{hyst}</annotation></semantics></math></td>
 <td style="text-align: left;">in Hysterese dissipierte Arbeit</td>
 <td style="text-align: center;">16.5</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">I(t)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>k</mi></msub><annotation encoding="application/x-tex">A_k</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\varphi_k</annotation></semantics></math></td>
+<td style="text-align: left;">künstliches Beben: Hüllkurve, Amplitude
+und Phase der Schwingung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></td>
+<td style="text-align: center;">16.6</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>e</mi></msub><annotation encoding="application/x-tex">S_e</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>v</mi><mi>o</mi><mi>r</mi><mi>h</mi></mrow></msub><annotation encoding="application/x-tex">S_{vorh}</annotation></semantics></math></td>
+<td style="text-align: left;">elastisches Zielspektrum, Spektrum des
+erzeugten Bebens</td>
+<td style="text-align: center;">16.6</td>
 </tr>
 <tr>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>,
@@ -7578,7 +7596,8 @@ mal einer Zeitfunktion
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>g</mi><mi>x</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a_{gx}(t)</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>g</mi><mi>z</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a_{gz}(t)</annotation></semantics></math>:
 <strong>Bodenbeschleunigung</strong> (Aufzeichnung aus einer Datei, auch
-im PEER-Format, oder Generator).
+im PEER-Format, einfache Funktion wie Sinus oder Halbsinus, oder
+künstliches Beben aus dem Antwortspektrum, Abschnitt 16.6).
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐮</mi><annotation encoding="application/x-tex">\mathbf{u}</annotation></semantics></math>
 ist dann die Bewegung <strong>relativ zum Boden</strong>.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐫</mi><mi>x</mi></msub><annotation encoding="application/x-tex">\mathbf{r}_x</annotation></semantics></math>,
@@ -8054,6 +8073,190 @@ starr, weil die sehr steifen Zusatzvektoren das System schlecht
 konditionieren würden; nimm dort eine Knotenfeder mit realistischer
 Steifigkeit. Die Zeitintegration kann beides: Normalkraft mitführen und
 Lager abheben lassen (Abschnitt 22.12).</p>
+<h2 data-number="16.6" id="künstliches-beben-aus-dem-antwortspektrum"><span class="header-section-number">16.6</span> Künstliches Beben aus dem
+Antwortspektrum</h2>
+<p>Für einen Zeitverlauf brauchst du eine Bodenbeschleunigung, die zum
+Standort passt. Die Normen geben aber keine Verläufe an, sondern
+Antwortspektren (Kapitel 21). Mit der Auswahl „künstliches Beben aus
+Antwortspektrum“ im Dialog Zeitverlauf erzeugt d2beam einen Verlauf,
+dessen Spektrum dem Spektrum der Norm nahe kommt. Das Verfahren folgt
+dem Vorbild des Programms SIMQKE [30].</p>
+<p><strong>Zielspektrum.</strong> Ziel ist das elastische
+Antwortspektrum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_e(T)</annotation></semantics></math>
+mit 5 % Dämpfung (DIN EN 1998-1, 3.2.3.1.2). Es gibt zu jeder Periode
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+die größte Beschleunigung eines Einmassenschwingers an. Der
+Verhaltensbeiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+kommt darin nicht vor. Rechnest du linear, sind die Schnittgrößen des
+Zeitverlaufs deshalb elastisch, also wie mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q = 1</annotation></semantics></math>.
+Vergleiche sie nicht mit den Ergebnissen eines Bemessungsspektrums, das
+schon durch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+geteilt ist. Rechnest du nichtlinear, verzehren die Federn die Energie
+selbst.</p>
+<p><strong>Ansatz.</strong> Das Beben ist eine Summe von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n = 100</annotation></semantics></math>
+Sinusschwingungen mal einer Hüllkurve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">I(t)</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>A</mi><mi>k</mi></msub><mo>⋅</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>ω</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><mi>t</mi><mo>+</mo><msub><mi>φ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ω</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><msub><mi>T</mi><mi>k</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a(t) = I(t)\cdot\sum_{k=1}^{n} A_k\cdot\sin(\omega_k\,t + \varphi_k) , \qquad \omega_k = \frac{2\pi}{T_k} .
+</annotation></semantics></math></p>
+<ul>
+<li>Die <strong>Perioden</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>k</mi></msub><annotation encoding="application/x-tex">T_k</annotation></semantics></math>
+sind auf der logarithmischen Achse gleichmäßig verteilt, voreingestellt
+von 0,03 s bis 4 s.</li>
+<li>Die <strong>Phasen</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\varphi_k</annotation></semantics></math>
+sind zufällig zwischen 0 und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>π</mi></mrow><annotation encoding="application/x-tex">2\pi</annotation></semantics></math>.
+Die <strong>Startzahl</strong> legt die Folge der Zufallszahlen fest:
+Gleiche Startzahl und gleiche Eingaben ergeben dasselbe Beben, eine
+andere Startzahl ein anderes.</li>
+<li>Die <strong>Hüllkurve</strong> steigt mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mi>/</mi><msub><mi>t</mi><mn>1</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(t/t_1)^2</annotation></semantics></math>
+bis zur Zeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>1</mn></msub><annotation encoding="application/x-tex">t_1</annotation></semantics></math>
+an, bleibt während der Starkbebenphase
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>s</mi></msub><annotation encoding="application/x-tex">T_s</annotation></semantics></math>
+bei 1 und klingt bis zum Ende
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>d</mi></msub><annotation encoding="application/x-tex">t_d</annotation></semantics></math>
+auf 5 % ab:</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mi>/</mi><msub><mi>t</mi><mn>1</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mtd><mtd columnalign="left" style="text-align: left"><mi>t</mi><mo>&lt;</mo><msub><mi>t</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>t</mi><mn>1</mn></msub><mo>≤</mo><mi>t</mi><mo>≤</mo><msub><mi>t</mi><mn>1</mn></msub><mo>+</mo><msub><mi>T</mi><mi>s</mi></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>exp</mi><mo>⁡</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>⋅</mo><mstyle displaystyle="true"><mfrac><mrow><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>1</mn></msub><mo>−</mo><msub><mi>T</mi><mi>s</mi></msub></mrow><mrow><msub><mi>t</mi><mi>d</mi></msub><mo>−</mo><msub><mi>t</mi><mn>1</mn></msub><mo>−</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mstyle><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mi>t</mi><mo>&gt;</mo><msub><mi>t</mi><mn>1</mn></msub><mo>+</mo><msub><mi>T</mi><mi>s</mi></msub></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+I(t) = \left\{
+\begin{array}{ll}
+(t/t_1)^2 &amp; t &lt; t_1 \\
+1 &amp; t_1 \le t \le t_1 + T_s \\
+\exp\left(-3\cdot\dfrac{t - t_1 - T_s}{t_d - t_1 - T_s}\right) &amp; t &gt; t_1 + T_s
+\end{array}
+\right.
+</annotation></semantics></math></p>
+<p>Voreingestellt sind
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t_1 = 2</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">T_s = 10</annotation></semantics></math>
+s und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>d</mi></msub><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">t_d = 20</annotation></semantics></math>
+s. Ohne genauere Angaben zum Standort verlangt DIN EN 1998-1 eine
+Starkbebenphase von mindestens 10 s. Der Zeitschritt des Bebens ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mi>B</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>01</mn></mrow><annotation encoding="application/x-tex">\Delta t_B = 0{,}01</annotation></semantics></math>
+s.</p>
+<p><strong>Startwerte der Amplituden.</strong> Sie folgen näherungsweise
+aus der spektralen Leistungsdichte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>,
+das ist die Verteilung der Schwingungsenergie auf die Kreisfrequenzen.
+Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">\xi = 0{,}05</annotation></semantics></math>
+und dem Spitzenfaktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">r = 3</annotation></semantics></math>
+(größter Wert durch Effektivwert) ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>ω</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mfrac><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi>ξ</mi></mrow><mrow><mi>π</mi><mspace width="0.167em"></mspace><msub><mi>ω</mi><mi>k</mi></msub></mrow></mfrac><mo>⋅</mo><mfrac><mrow><msub><mi>S</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>k</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>A</mi><mi>k</mi></msub><mo>=</mo><msqrt><mrow><mn>2</mn><mo>⋅</mo><mi>G</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>ω</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi mathvariant="normal">Δ</mi><msub><mi>ω</mi><mi>k</mi></msub></mrow></msqrt><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>ω</mi><mi>k</mi></msub><mo>=</mo><msub><mi>ω</mi><mi>k</mi></msub><mo>⋅</mo><mfrac><mrow><mi>ln</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mi>/</mi><msub><mi>T</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G(\omega_k) \approx \frac{2\,\xi}{\pi\,\omega_k}\cdot\frac{S_e(T_k)^2}{r^2} , \qquad
+A_k = \sqrt{2\cdot G(\omega_k)\cdot\Delta\omega_k} , \qquad
+\Delta\omega_k = \omega_k\cdot\frac{\ln(T_{max}/T_{min})}{n - 1} .
+</annotation></semantics></math></p>
+<p>Der genaue Wert von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+ist unwichtig, die Iteration gleicht ihn aus.</p>
+<p><strong>Iteration.</strong> Zu jedem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>k</mi></msub><annotation encoding="application/x-tex">T_k</annotation></semantics></math>
+rechnet d2beam den Einmassenschwinger mit 5 % Dämpfung nach
+Nigam-Jennings (Abschnitt 16.3) durch und bestimmt daraus das Spektrum
+des Bebens. Danach passt es die Amplituden an:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>v</mi><mi>o</mi><mi>r</mi><mi>h</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mi>ω</mi><mi>k</mi><mn>2</mn></msubsup><mo>⋅</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>u</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>A</mi><mi>k</mi></msub><mo>←</mo><msub><mi>A</mi><mi>k</mi></msub><mo>⋅</mo><mfrac><mrow><msub><mi>S</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>S</mi><mrow><mi>v</mi><mi>o</mi><mi>r</mi><mi>h</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_{vorh}(T_k) = \omega_k^2\cdot\max|u_k(t)| , \qquad
+A_k \leftarrow A_k\cdot\frac{S_e(T_k)}{S_{vorh}(T_k)} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>k</mi></msub><annotation encoding="application/x-tex">u_k</annotation></semantics></math>
+ist die Verschiebung des Schwingers relativ zum Boden. Bei kurzen
+Perioden wird der Zeitschritt so geteilt, dass mindestens 20 Schritte
+auf eine Periode kommen. Nach dem Startwert folgen 10 Durchläufe. Die
+Iteration konvergiert nicht streng, denn jede Schwingung wirkt auch auf
+die Nachbarperioden. Deshalb nimmt d2beam den Durchlauf mit der
+kleinsten mittleren Abweichung und nicht den letzten.</p>
+<p><strong>Grundlinie.</strong> Ohne Korrektur hätte der Boden am Ende
+noch eine Geschwindigkeit, und seine Verschiebung liefe weg. Darum wird
+in jedem Durchlauf ein kleiner Anteil abgezogen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>←</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mn>0</mn></msub><mo>+</mo><msub><mi>c</mi><mn>1</mn></msub><mo>⋅</mo><mfrac><mi>t</mi><msub><mi>t</mi><mi>d</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a(t) \leftarrow a(t) - I(t)\cdot\left(c_0 + c_1\cdot\frac{t}{t_d}\right) .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>0</mn></msub><annotation encoding="application/x-tex">c_0</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>1</mn></msub><annotation encoding="application/x-tex">c_1</annotation></semantics></math>
+folgen aus den zwei Bedingungen, dass Geschwindigkeit und Verschiebung
+des Bodens bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><msub><mi>t</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">t = t_d</annotation></semantics></math>
+null sind.</p>
+<p><strong>Regeln der Norm.</strong> DIN EN 1998-1, 3.2.3.1.2(4)
+verlangt für künstliche Beben:</p>
+<ol type="a">
+<li>mindestens drei Zeitverläufe,</li>
+<li>im Mittel der Verläufe einen Spektralwert bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T = 0</annotation></semantics></math>
+von mindestens
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>⋅</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">a_g\cdot S</annotation></semantics></math>.
+Der Spektralwert bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T = 0</annotation></semantics></math>
+ist die größte Bodenbeschleunigung,</li>
+<li>zwischen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>T</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">0{,}2\,T_1</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>T</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">2\,T_1</annotation></semantics></math>
+ein mittleres Spektrum, das nirgends unter 90 % des Zielspektrums liegt.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+ist die Grundperiode des Tragwerks in der Richtung des Bebens.</li>
+</ol>
+<p>d2beam prüft b) und c) für das <strong>einzelne</strong> Beben. Das
+ist strenger als die Norm, die den Mittelwert betrachtet. Gibst du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+nicht an, wird der ganze Periodenbereich geprüft, in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-Richtung
+immer. Ist „anheben“ eingeschaltet, multipliziert d2beam das ganze Beben
+mit einem Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\ge 1</annotation></semantics></math>,
+sodass beide Regeln erfüllt sind. Dialog und Ausdruck zeigen den
+Faktor.</p>
+<p>Regel a) erfüllst du selbst: Rechne mit mindestens drei Startzahlen.
+Nach 4.3.3.4.3 gilt dann der ungünstigste Wert. Ab sieben nichtlinearen
+Berechnungen darfst du den Mittelwert nehmen.</p>
+<p><strong>Zwei Richtungen.</strong> Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+bekommt jede Richtung ihr eigenes Zielspektrum und eigene Phasen. Für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+gilt das vertikale Spektrum der Norm.</p>
+<p><strong>Beispiel</strong> (App-Test t96a, nachgerechnet mit
+<code>t96_nachrechnung.py</code>). Einmassenschwinger mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ω</mi><mn>1</mn></msub><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">\omega_1 = 15</annotation></semantics></math>
+1/s, also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>419</mn></mrow><annotation encoding="application/x-tex">T_1 = 0{,}419</annotation></semantics></math>
+s, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\xi = 5</annotation></semantics></math>
+%, Spektrum nach DIN 4149, Zone 3, Untergrund C-S. Das erzeugte Beben
+hat bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>1</mn></msub><annotation encoding="application/x-tex">T_1</annotation></semantics></math>
+den Spektralwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>v</mi><mi>o</mi><mi>r</mi><mi>h</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>4718</mn></mrow><annotation encoding="application/x-tex">S_{vorh} = 1{,}4718</annotation></semantics></math>
+m/s². Die größte Verschiebung der Masse muss dann</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false" form="prefix">|</mo><mi>u</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mfrac><msub><mi>S</mi><mrow><mi>v</mi><mi>o</mi><mi>r</mi><mi>h</mi></mrow></msub><msubsup><mi>ω</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><mo>=</mo><msub><mi>S</mi><mrow><mi>v</mi><mi>o</mi><mi>r</mi><mi>h</mi></mrow></msub><mo>⋅</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>T</mi><mn>1</mn></msub><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>6</mn><mo>,</mo><mn>54</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext></mrow><annotation encoding="application/x-tex">
+\max|u| = \frac{S_{vorh}}{\omega_1^2} = S_{vorh}\cdot\left(\frac{T_1}{2\pi}\right)^2 = 6{,}54\ \text{mm}
+</annotation></semantics></math></p>
+<p>sein. d2beam liefert 6,541 mm, mit dem modalen Zeitverlauf ebenso wie
+mit der Zeitintegration.</p>
+<p><strong>Grenzen.</strong> Ein künstliches Beben enthält alle Perioden
+gleichzeitig in voller Stärke. Es hat mehr starke Zyklen und mehr
+Energie als ein echtes Beben. Bei Federn mit Hysterese oder Ausfall kann
+das Ergebnis deshalb zu ungünstig sein. Verschiedene Startzahlen liefern
+verschiedene Ergebnisse, bei nichtlinearen Systemen können sie weit
+auseinanderliegen. Wähle den Zeitschritt der Berechnung höchstens so
+groß wie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>t</mi><mi>B</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>01</mn></mrow><annotation encoding="application/x-tex">\Delta t_B = 0{,}01</annotation></semantics></math>
+s, sonst gehen Spitzen verloren.</p>
 <h1 data-number="17" id="bauzustände"><span class="header-section-number">17</span> Bauzustände</h1>
 <h2 data-number="17.1" id="grundgedanke-2"><span class="header-section-number">17.1</span> Grundgedanke</h2>
 <p>Ein Tragwerk entsteht nicht auf einmal. Stäbe werden nacheinander
@@ -14454,6 +14657,9 @@ and Related Processes in the Finite Element Method. Earthquake
 Engineering and Structural Dynamics 4 (1976), S. 245–249.</p>
 <p>[29] Cowper, G. R.: The Shear Coefficient in Timoshenko’s Beam
 Theory. Journal of Applied Mechanics 33 (1966), Nr. 2, S. 335–340.</p>
+<p>[30] Gasparini, D. A.; Vanmarcke, E. H.: Simulated Earthquake Motions
+Compatible with Prescribed Response Spectra. MIT, Department of Civil
+Engineering, Report R76-4, Cambridge (Mass.) 1976.</p>
 </div>
 </body>
 </html>

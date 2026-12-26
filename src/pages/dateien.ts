@@ -88,7 +88,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 13;
+const DATEI_VERSION = 14;
 
 let lastFileHandle = 'documents';
 
@@ -965,13 +965,13 @@ export function str_inputToJSON() {
         dyn_neigv = el.nel;
 
         el = shadow.getElementById('id_maxu_node_ID') as HTMLSelectElement;
-        maxU_node_ID = el.value;
+        maxU_node_ID = el.value.replace(/,/g, '.').trim();
 
         el = shadow.getElementById('id_maxu_dir') as HTMLSelectElement;
         maxU_dir = el.value;
 
         el = shadow.getElementById('id_maxu_schief') as HTMLElement;
-        maxU_schief = el.value;
+        maxU_schief = el.value.replace(/,/g, '.').trim();
 
         el = shadow.getElementById('id_neigv') as drButtonPM;
         neigv = el.nel;
@@ -986,16 +986,16 @@ export function str_inputToJSON() {
         eig_solver = el.value;
 
         el = shadow.getElementById('id_eps_disp_tol') as HTMLInputElement;
-        epsDisp_tol = el.value;
+        epsDisp_tol = el.value.replace(/,/g, '.').trim();
 
         el = shadow.getElementById('id_eps_force_tol') as HTMLInputElement;
-        epsForce_tol = el.value;
+        epsForce_tol = el.value.replace(/,/g, '.').trim();
 
         el = shadow.getElementById('id_iter_neigv') as HTMLInputElement;
-        niter_neigv = el.value;
+        niter_neigv = el.value.replace(/,/g, '.').trim();
 
         el = shadow.getElementById('id_minMass') as HTMLInputElement;
-        min_mass = el.value;
+        min_mass = el.value.replace(/,/g, '.').trim();
 
         el = shadow.getElementById('id_drehmasse_option') as HTMLSelectElement;
         drehmasse = el.value;
@@ -1004,7 +1004,7 @@ export function str_inputToJSON() {
         dyn_N_art = el.value;
 
         el = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
-        dyn_N_nr = Number(el.value);
+        dyn_N_nr = Number(el.value.replace(/,/g, '.').trim());
 
         el = shadow.getElementById('id_dyn_N_verlauf') as HTMLSelectElement;
         dyn_N_verlauf = el.value;
@@ -1112,6 +1112,8 @@ export function str_inputToJSON() {
                                     //     = Vorgaben aus TZeitverlauf), stoss (TStosskoerper, fehlt = kein Stoßkörper),
                                     //     dyn_N_verlauf 'veraenderlich' (fehlt) | 'konstant' (N(t) für K_G in der Zeitintegration),
                                     //     kraft_anzeige, kraft_knoten, kraft_richtung (dargestellte Kraft, fehlt = automatisch)
+                                    // 14: zeitverlauf.boden 'spektrum' mit beben (TSpektrumBeben: Eingaben zum künstlichen Beben, das
+                                    //     Beben selbst steht in akzelerogramm; fehlt = keins erzeugt)
 
             system: system,
             dateiname: currentFilename,

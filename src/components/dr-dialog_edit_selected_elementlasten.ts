@@ -183,7 +183,7 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
 
    get_lastfall(): number {
       let el = this.shadowRoot?.getElementById('id_lf') as HTMLInputElement;
-      return Number(el.value);
+      return Number(el.value.replace(/,/g, '.').trim());
    }
 
    set_lastfall(wert: number) {

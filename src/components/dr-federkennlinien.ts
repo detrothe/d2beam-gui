@@ -286,8 +286,8 @@ export class drFederkennlinien extends LitElement {
          <table class="punkte">
             <tr><th>${kopf_a}</th><th>${kopf_b}</th><th></th></tr>
             ${liste.map((p, i) => html`<tr>
-               <td><input type="number" step="any" .value=${live(p.a)} @input=${(e: Event) => aendern(i, 'a', (e.target as HTMLInputElement).value)} /></td>
-               <td><input type="number" step="any" .value=${live(p.b)} @input=${(e: Event) => aendern(i, 'b', (e.target as HTMLInputElement).value)} /></td>
+               <td><input type="number" step="any" .value=${live(p.a)} @input=${(e: Event) => aendern(i, 'a', (e.target as HTMLInputElement).value.replace(/,/g, '.').trim())} /></td>
+               <td><input type="number" step="any" .value=${live(p.b)} @input=${(e: Event) => aendern(i, 'b', (e.target as HTMLInputElement).value.replace(/,/g, '.').trim())} /></td>
                <td><sl-button variant="text" title=${msg('Punkt löschen')} @click=${() => setzen(liste.filter((_q, j) => j !== i))}>✕</sl-button></td>
             </tr>`)}
          </table>
@@ -441,7 +441,7 @@ export class drFederkennlinien extends LitElement {
 
    private _ok() {
       const name = this._feld('id_name').value.trim();
-      const c = Number(this._feld('id_c').value.replace(/,/g, '.'));
+      const c = Number(this._feld('id_c').value.replace(/,/g, '.').trim());
       if (name === '') {
          alertdialog('ok', msg('Bitte einen Namen eingeben.'));
          return;
@@ -486,7 +486,7 @@ export class drFederkennlinien extends LitElement {
             return;
          }
          if (this.hysterese === 'takeda') {
-            this.takeda_alpha = Number((this.shadowRoot?.getElementById('id_takeda_alpha') as HTMLInputElement).value.replace(/,/g, '.'));
+            this.takeda_alpha = Number((this.shadowRoot?.getElementById('id_takeda_alpha') as HTMLInputElement).value.replace(/,/g, '.').trim());
             if (!(this.takeda_alpha >= 0) || !Number.isFinite(this.takeda_alpha)) {
                alertdialog('ok', msg('Der Exponent α muss eine Zahl ≥ 0 sein.'));
                return;
@@ -508,7 +508,7 @@ export class drFederkennlinien extends LitElement {
             return;
          }
       }
-      const zahl = (id: string) => Number(this._feld(id).value.replace(/,/g, '.'));
+      const zahl = (id: string) => Number(this._feld(id).value.replace(/,/g, '.').trim());
       const fy_plus = zahl('id_fy_plus');
       const fy_minus_wert = this.symmetrisch ? -fy_plus : zahl('id_fy_minus');
       if (this.typ === 'elastoplastisch') {

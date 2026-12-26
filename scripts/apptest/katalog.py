@@ -99,6 +99,7 @@ THEMEN = [
         ("t69", "Zeitintegration mit zentralen Differenzen"),
         ("t70", "Zeitintegration: P-Δ mit N(t), abhebende Lager"),
         ("t71", "Kraftanregung mit Elementlasten"),
+        ("t96", "Künstliches Beben aus dem Antwortspektrum"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t84", "Überschrift der Zeitverlaufseingabe im PDF"),
         ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),
