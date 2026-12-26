@@ -1145,8 +1145,8 @@ erfolgen. Sonst ist die Gelenkbedingung nicht mehr genau erfüllt, und das Gleic
 inneren Kräften im Abbruchkriterium (Abschnitt 11.3) passt nicht mehr zusammen. Mit zusätzlichen
 Freiheitsgraden ist die Gelenkbedingung $F_G = 0$ eine gewöhnliche Zeile des Gesamtgleichungssystems und wird in
 jedem Schritt mit erfüllt. Ein Gelenk, das erst während der Berechnung entsteht, oder eine Drehfeder statt
-eines Gelenks ließe sich ebenso einfach einbauen: Die Feder verbindet dann nur den Gelenkfreiheitsgrad
-$\Delta_G$ mit der Knotendrehung $\Phi_K$ (in d2beam derzeit nicht vorgesehen).
+eines Gelenks lässt sich ebenso einfach einbauen: Die Feder verbindet dann nur den Gelenkfreiheitsgrad
+$\Delta_G$ mit der Knotendrehung $\Phi_K$. So rechnet d2beam die Federgelenke (Kapitel 15).
 
 **Was kostet das?** Das Gesamtgleichungssystem wird um einen Freiheitsgrad je Gelenk größer, und die
 Bandbreite wächst (Abschnitt 6.1). Für die Systemgrößen, für die d2beam gedacht ist, spielt beides keine

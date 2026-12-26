@@ -8,7 +8,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (26.12.2026):** V3.20.1 (Handbuch 3.3.1: Herleitung des Schubfaktors) ist auf `federgelenke` gepusht. Fertig sind die Bernoulli-Stäbe mit
+- **Stand beim Sichern (26.12.2026):** V3.20.2 (Kurzdoku deutsch ergänzt, Handbuch 3.3.1 Schubfaktor und 5.7) ist auf `federgelenke` gepusht. Fertig sind die Bernoulli-Stäbe mit
   normalem Querschnitt (`bernoullistab_entwurf.md`, Stufen 1a bis 1c und 2, V3.18.3–V3.19.1) und die Querschnittsart Polygon.
 - **Zuletzt fertig (26.12.2026):** V3.18.0: Vertikalkomponente beim Ersatzkraftverfahren (Variante A, Nutzer 26.12.2026):
   F_i = S_dv · m_i, alle Massen mit derselben Beschleunigung, S_dv bei T_v (Eigenform oder von Hand) oder als Größtwert, eigener
@@ -79,14 +79,12 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Offen (gilt auch für TQ und freie Werte): Beim Kriechen
   wird h0 = 2A/u nur beim Rechteck selbst bestimmt, sonst muss es eingegeben werden.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.20.1 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.20.2 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
-  3. Deutsche Kurzdoku ergänzen (Schichtenstab, Extremwerte, Laststufen abspielen, Eigenform-Animation), siehe
-     Abschnitt 6.
-  4. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
+  3. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
-  5. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
+  4. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
 
@@ -368,7 +366,6 @@ Offen und erledigt (chronologisch):
 - Fast kinematische Systeme: Hinweis seit V3.15.6 (t90), wenn ein Knoten sich um mehr als 1/10 der Systemgröße verschiebt
   (`verschiebungen_pruefen` in rechnen.ts, Th. I. und II. O.). Er hängt von der Last ab (kleine Last: kein Hinweis) und fehlt bei
   „Materialeigenschaften nichtlinear“, Bauzuständen, Eigenwerten und Zeitverlauf.
-- Handbuch 5.7: der Satz, eine Drehfeder sei „in d2beam derzeit nicht vorgesehen“, ist veraltet.
 
 ## 6. Dokumentation und Übersetzung
 
@@ -378,9 +375,8 @@ Offen und erledigt (chronologisch):
   für σ_p, vier Beispiele im Tutorial).
 - Kurzdoku englisch, französisch, italienisch, spanisch: Kinematik-Dialog und Link auf das Tutorial „Kinematische Systeme“ fehlen.
 - Kurzdoku italienisch und spanisch: Abschnitt Vorspannung fehlt ganz.
-- Kurzdoku deutsch ergänzen (geprüft 23.12.2026): Eigenform-Animation mit Tempo-Regler und Hüllkurve, eigener Abschnitt
-  Schichtenstab (bisher nur bei der Vorspannung erwähnt), Extremwerte je Stab, Laststufen abspielen. Schubbettung und
-  Vorspannung stehen schon drin.
+- Kurzdoku deutsch: Schichtenstab, Extremwerte, Laststufen abspielen und Eigenformen animieren fertig (V3.20.2). In den anderen
+  Sprachen fehlen diese Abschnitte.
 
 ## 7. Langfristige Ausbauziele
 

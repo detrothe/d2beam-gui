@@ -85,15 +85,19 @@
 			<br>
 			<a href="#stabarten">Stabarten und Querschnitte</a>
 			<br>
+			<a href="#schichtenstab">Schichtenstab: Bewehrung und gerissener Beton</a>
+			<br>
 			<a href="#gui">Grafische Eingabe</a>
 			<br>
 			<a href="#vorzeichen">Koordinatensystem und Vorzeichen</a>
 			<br>
-			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
+			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Extremwerte, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
 			<br>
 			<a href="#hinweiseApp">Hinweise zur Bedienung der App</a>
 			<br>
 			<a href="#darstellung_2D">Darstellungen 2D</a>
+			<br>
+			<a href="#eigenformen">Eigenformen animieren</a>
 			<br>
 			<a href="#svg">Grafik speichern</a>
 			<br>
@@ -198,11 +202,11 @@
 			</p>
 			<ul>
 				<li>
-					<p>Der Querschnitt ist elementweise konstant</p>
+					<p>Der Querschnitt ist elementweise konstant, nur ein Schichtenquerschnitt kann über die Stablänge veränderlich sein (Voute).</p>
 				</li>
 				<li>
 					<p>
-						Linear elastisches Material für Stäbe. Nichtlinear sind nur Fachwerkstäbe „nur Zug“ bzw.
+						Linear elastisches Material für Stäbe. Nichtlinear sind nur der <a href="#schichtenstab">Schichtenstab</a>, Fachwerkstäbe „nur Zug“ bzw.
 							„nur Druck“, Knotenfedern und Federgelenke mit ihren Kennlinien sowie Lager, die ausfallen
 							können (Option „Materialeigenschaften nichtlinear“ im Tab Haupt).
 					</p>
@@ -294,6 +298,60 @@
 				Auf Knopfdruck übernimmt d2beam den <b>Schubfaktor</b> aus dem Polygon: 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, beim Rechteck ergibt
 				das 5/6. Ohne den Knopf bleibt der bisherige Wert stehen, voreingestellt ist 0 (schubstarr). Die Schubspannung τ = V S/(I b), auch in der Grafik, ist
 				der Mittelwert über die Breite b. In breiten Flanschen oder an schrägen Rändern weicht der wirkliche Verlauf davon ab.
+			</p>
+
+			<h2 id="schichtenstab">
+				<a href="#">Schichtenstab: Bewehrung und gerissener Beton</a>
+			</h2>
+			<p>
+				Der Schichtenstab ist ein Bernoulli-Stab mit einem <b>Schichtenquerschnitt</b>. Du brauchst ihn für Bewehrung mit
+				gerissenem Beton, für nichtlineares Material und für Vouten. So gehst du vor:
+			</p>
+			<ol>
+				<li>
+					<b>Querschnitt:</b> Im Tab Querschnitte „neuer Schichtenquerschnitt“. Du gibst den Querschnitt zeilenweise von oben nach
+					unten ein (Breite b, Abstand z̄ von der Oberkante) oder lässt ihn mit „Querschnitt erzeugen“ als Rechteck, Trapez oder
+					Plattenbalken anlegen. Dazu wählst du die Festigkeitsklasse des Betons. Mit „über die Stablänge veränderlich“
+					bekommt der Stab am Anfang und am Ende verschiedene Querschnitte (Voute).
+				</li>
+				<li>
+					<b>Bewehrung:</b> Im Tab Querschnitte „neuer Bewehrungssatz“, je Zeile eine Lage mit n und Ø oder mit A<sub>s</sub> und dem
+					Abstand von oben oder von unten. Gib den Durchmesser Ø an, wenn du nichtlinear rechnest: Nur dann berücksichtigt d2beam,
+					dass der Beton zwischen den Rissen mitträgt (Zuggurtmodell).
+				</li>
+				<li>
+					<b>Stab:</b> Im Dialog Stab-Eigenschaften einen Bernoulli-Stab und den Schichtenquerschnitt wählen. Unter „Bewehrung“
+					legst du die Bewehrungssätze auf den Stab, ähnlich wie Teilstreckenlasten. Mehrere Zeilen überlagern sich, zum
+					Beispiel eine Grundbewehrung über die ganze Länge und eine Zulage über der Stütze.
+				</li>
+			</ol>
+			<p>
+				Die Systemlinie liegt in der ideellen Schwerachse von Beton und durchgehender Bewehrung, wenn du den Offset im Querschnitt
+				leer lässt. Mit einem festen Offset liegt sie im angegebenen Abstand von der Oberkante.
+			</p>
+			<p>
+				<b>Lineare Rechnung:</b> Beton und Stahl sind elastisch, der Beton trägt auch Zug. Im Tab Ergebnisse zeigt das Bedienfeld für
+				den Schichtenstab zusätzlich:
+			</p>
+			<ul>
+				<li><b>Spannungen σ</b> und <b>Schubspannungen τ:</b> Mit der Maus auf dem Stab siehst du den Verlauf über die
+					Querschnittshöhe.</li>
+				<li><b>Hauptspannungen, Risse:</b> Zug blau, Druck rot, Risse schwarz, wo die Hauptzugspannung f<sub>ctm</sub> erreicht.</li>
+				<li><b>Zustand II (gerissen):</b> Spannungen und Risse für den gerissenen Querschnitt. Die Schnittgrößen stammen dabei
+					weiter aus der linearen Rechnung.</li>
+			</ul>
+			<p>
+				<b>Nichtlineare Rechnung:</b> Stelle im Tab Haupt die Materialeigenschaften auf „nichtlinear“. Dann rechnet der Beton mit der
+				Parabel nach EC 2 und reißt bei f<sub>ctm</sub>, der Betonstahl fließt, und die Schnittgrößen lagern sich um. Verwendet
+				werden mittlere Werte des Betons und charakteristische Werte des Stahls, ohne Teilsicherheitsbeiwerte. Gerechnet werden nur
+				Kombinationen, am besten in Laststufen, siehe <a href="#laststeigerung">Ausgangszustand und Laststeigerung</a>. Rechnet d2beam
+				länger, zeigt ein Dialog den Fortschritt. Dort kannst du abbrechen, der letzte erreichte Zustand wird dann ausgegeben.
+			</p>
+			<p>
+				<b>Grenzen:</b> Der Schichtenstab ist schubstarr. Bauphasen, Kriechen und Schwinden gehen mit ihm noch nicht, und die
+				Zeitintegration rechnet ihn nur mit linearem Material. Spannglieder beschreibt der Abschnitt
+				<a href="#vorspannung">Vorspannung</a>, die Theorie das
+				<a href="Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">Theorie-Handbuch</a> in Kapitel 20.
 			</p>
 
 			<h2 id="gui">
@@ -549,7 +607,7 @@
 				class="bild" width="175">
 			<p style="text-align: center;">Lagerfedern gedreht</p>
 			<h1 id="erweitert">
-				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
+				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Extremwerte, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
 			</h1>
 			<p>
 				Die Rechenverfahren hinter diesen Funktionen erklärt das
@@ -634,6 +692,18 @@
 				verschiebbaren Kasten; mit der Maus zeigen die Punkte ihre Werte, mit dem Finger verschiebst du einen
 				Cursor entlang der Kurve.
 			</p>
+			<h3 id="laststufen">Laststufen abspielen</h3>
+			<p>
+				Unter dem Kopf des Kastens stehen ein Abspielknopf ▶, ein Regler und die Dauer (5 bis 40 s). Damit läuft die Belastung in der
+				Grafik noch einmal ab: Verformungen, Zustandslinien, Lagerkräfte, Federzustände und beim Schichtenstab auch Spannungen und
+				Risse gehören dann zur gezeigten Laststufe. Eine Stufe wählst du mit dem Regler oder direkt auf der Kurve, ein Kreis
+				markiert sie. Unter dem Regler stehen Laststufe, λ und Kontrollverschiebung.
+			</p>
+			<p>
+				Stufe 0 ist der Ausgangszustand (λ = 0), die letzte Stufe der Endzustand. Achtung: Das PDF zeigt die Stufe,
+				die gerade gewählt ist. Stelle den Regler für die Endergebnisse also ganz nach rechts. Der Tab Ausdruck zeigt immer den Endzustand. Bei sehr großen Rechnungen
+				speichert d2beam die Stufen nicht, dann steht im Kasten ein Hinweis.
+			</p>
 
 			<h2 id="bauzustaende">
 				<a href="#">Bauzustände, Kriechen und Schwinden</a>
@@ -649,6 +719,26 @@
 			</p>
 			<p>
 				Im Tab Ergebnisse zeigt „Zuwachs der Bauphase“ nur den Anteil einer Phase statt des Gesamtzustands.
+			</p>
+
+			<h2 id="extremwerte">
+				<a href="#">Extremwerte der Schnittgrößen</a>
+			</h2>
+			<p>
+				d2beam sucht für jeden Lastfall und jede Kombination die Stellen im Stab, an denen N, V und M am größten und am kleinsten sind,
+				zum Beispiel das größte Feldmoment. Die Stelle x wird genau bestimmt und nicht nur aus den Ausgabestellen abgelesen.
+			</p>
+			<ul>
+				<li><b>Tabellen</b> (Tab Ausdruck und PDF): Die Stellen sind als zusätzliche Zeilen nach x einsortiert. In der letzten Spalte steht,
+					was dort liegt, zum Beispiel „max M“ oder „min V“.</li>
+				<li><b>Stabende:</b> Für jeden Stab sind außerdem das größte und das kleinste Moment markiert, auch wenn sie am Stabende liegen,
+					zum Beispiel das Stützmoment. Beide brauchst du für die Bemessung. Ein Moment von null bekommt keine Markierung.</li>
+				<li><b>Grafik:</b> Mit „Beschriftung“ stehen die Werte an den Extremstellen der Zustandslinien.</li>
+			</ul>
+			<p>
+				Es sind örtliche Extremwerte: In einem Stab können mehrere vorkommen, und „max“ bedeutet größer als in der Umgebung, nicht
+				unbedingt den größten Betrag. Den Größt- und Kleinstwert aus mehreren Kombinationen zeigt die
+				<a href="#umhuellende">Umhüllende</a>.
 			</p>
 
 			<h2 id="umhuellende">
@@ -1196,9 +1286,9 @@
 					</li>
 					<li>
 						<b>Eigenformen:</b>
-						Darstellung der Eigenformen. In der Auswahlbox
-						rechts oben können Sie aus den
-						berechneten Eigenform auswählen.
+						Darstellung der dynamischen Eigenformen. Welche der berechneten
+						Eigenformen gezeichnet wird, wählst du in der Auswahlbox. Zum Animieren
+						siehe <a href="#eigenformen">Eigenformen animieren</a>.
 					</li>
 					<li>
 						<b>Schiefstellung:</b>
@@ -1284,6 +1374,22 @@
 						<b>Reset:</b> Einstellungen werden zurückgesetzt.
 					</li>
 				</ul>
+			</p>
+			<h3 id="eigenformen">Eigenformen animieren</h3>
+			<p>
+				Nach einer dynamischen Berechnung findest du im Bedienfeld unter „Dynamik“ die Schalter:
+			</p>
+			<ul>
+				<li><b>animate Eigenformen:</b> Die gewählte Eigenform schwingt. Dazu erscheint ein Kasten mit dem Regler für die
+					Geschwindigkeit: Ganz links steht die Form still, ganz rechts schwingt sie in Echtzeit mit ihrer Eigenfrequenz. Dazwischen
+					steht neben dem Regler, mit wie viel Hz sie gezeigt wird, voreingestellt ist höchstens 1 Hz. Die Einstellung bleibt beim Wechsel der
+					Eigenform erhalten. Den Kasten verschiebst du am Griff ⠿, ein Doppelklick darauf setzt ihn zurück.</li>
+				<li><b>Hüllkurve:</b> zeichnet beide Extremlagen der animierten Eigenform als gestrichelte Linien. So erkennst du die Knoten
+					der Schwingung, also die Stellen, die in Ruhe bleiben.</li>
+				<li><b>Massen anzeigen:</b> zeichnet die Knotenmassen.</li>
+			</ul>
+			<p>
+				Die Größe der Ausschläge hat keine Bedeutung, nur die Form. Du änderst sie mit „Skalierung“.
 			</p>
 			<p>
 				<h2 id="svg">
