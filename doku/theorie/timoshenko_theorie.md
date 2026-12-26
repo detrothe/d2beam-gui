@@ -46,7 +46,8 @@ gebraucht wird.
 | $E$, $G$ | Elastizitätsmodul, Schubmodul $G = E/(2\cdot(1+\nu))$ | 3.3 |
 | $\nu$ | Querdehnzahl | 3.3 |
 | $A$, $I_y$ | Querschnittsfläche, Flächenträgheitsmoment | 3.3 |
-| $A_s$, $\kappa_s$ | Schubfläche $A_s = \kappa_s\cdot A$, Schubfaktor | 3.3 |
+| $A_s$, $\kappa_s$ | Schubfläche $A_s = \kappa_s\cdot A$, Schubfaktor (Näherung) | 3.3.1 |
+| $S(z)$, $b(z)$ | statisches Moment der Fläche oberhalb von $z$ um die Schwerachse, Breite in der Höhe $z$ | 3.3.1 |
 | $EA$, $EI_y$, $GA_s$ | Dehn-, Biege- und Schubsteifigkeit | 3.3 |
 | $\eta$ | Schubverformungsparameter $EI_y/(GA_s)$ in m² | 3.3 |
 | $\psi$ | Schubparameter $1/(1 + 12\cdot\eta/L^2)$, schubstarr $\psi = 1$ | 4.1 |
@@ -294,7 +295,7 @@ etwas anderes bedeuten. Der Zusammenhang macht es eindeutig:
 - $m$: Knotenmasse; fett $\mathbf{m}$ für die Elementmassenmatrix.
 - $\lambda$: Abkürzung $12\cdot\eta/L^2$ (4.4); Laststeigerungsfaktor (15.6).
 - $\varphi$: Drehwinkel (Freiheitsgrad); $\varphi(t,\tau)$ Kriechzahl (18.1).
-- $\tau$: Betonalter bei Belastung (18.1); sonst nicht belegt.
+- $\tau$: Betonalter bei Belastung (18.1); Schubspannung (3.3.1, 20.7).
 - $\xi$: bezogene Koordinate $x/L$; mit Index $\xi_j$ Dämpfungsgrad (16.2).
 - $\mathbf{r}$: $\mathbf{r}_i$ ersetzte Zeile beim Federgelenk (15.3), $\mathbf{r}_x$, $\mathbf{r}_z$
   Einflussvektoren (16.1); normal gedruckt $r_j$ Pseudokraft (16.5).
@@ -509,7 +510,7 @@ Dabei ist
   (wird bei den Elementlasten behandelt),
 - $G = \dfrac{E}{2\cdot(1+\nu)}$ der Schubmodul mit der Querdehnzahl $\nu$,
 - $A_s = \kappa_s \cdot A$ die Schubfläche mit dem **Schubfaktor** $\kappa_s$ aus der Querschnittseingabe
-  (z. B. $5/6$ für das Rechteck).
+  (z. B. $5/6$ für das Rechteck, Herleitung und Grenzen in Abschnitt 3.3.1).
 
 Für die Schubverformung führen wir die Abkürzung
 
@@ -521,6 +522,94 @@ ein. Beim schubstarren Stab (Schubfaktor $0$ in d2beam) ist $\eta = 0$.
 
 In d2beam kann die Dehnsteifigkeit mit einem Faktor (`faktor_dehn`) multipliziert werden, z. B. um einen Stab
 näherungsweise dehnstarr zu machen. Er steckt im Folgenden in $EA$.
+
+### Schubfaktor aus der Formänderungsarbeit
+
+Der Timoshenko-Balken kennt nur eine mittlere Gleitung $\gamma_m$ je Querschnitt. In Wirklichkeit ist die
+Schubspannung über die Höhe veränderlich, am oberen und unteren Rand ist sie null. Der Schubfaktor $\kappa_s$ gleicht
+das aus: Er wird so gewählt, dass die mittlere Gleitung dieselbe Formänderungsarbeit leistet wie die veränderlichen
+Schubspannungen. **Er ist eine Näherung**, denn schon der angenommene Verlauf der Schubspannungen ist eine.
+
+**Schubspannung.** Aus dem Gleichgewicht eines Stabstücks $dx$ folgt beim konstanten, ungerissenen Querschnitt
+
+$$
+\tau(z) = \frac{V\cdot S(z)}{I_y\cdot b(z)} .
+$$
+
+Dabei ist $b(z)$ die Breite in der Höhe $z$ und $S(z)$ das statische Moment der Fläche oberhalb von $z$, bezogen auf die
+Schwerachse. Das Vorzeichen von $S$ spielt im Folgenden keine Rolle, weil $S$ nur im Quadrat vorkommt. Die Formel setzt
+voraus, dass $\tau$ über die Breite $b$ gleichmäßig verteilt ist.
+
+**Gleiche Arbeit.** Je Längeneinheit des Stabes leisten die Schubspannungen die Arbeit auf der linken Seite. Rechts steht
+die Arbeit der Querkraft an der mittleren Gleitung $\gamma_m = V/(G\cdot\kappa_s\cdot A)$:
+
+$$
+\frac{1}{2}\cdot\int_A \frac{\tau^2}{G}\,dA = \frac{1}{2}\cdot\frac{V^2}{G\cdot\kappa_s\cdot A} .
+$$
+
+Mit $dA = b(z)\,dz$ und der Schubspannung von oben wird die linke Seite zu
+
+$$
+\frac{1}{2}\cdot\int_A \frac{\tau^2}{G}\,dA
+= \frac{1}{2}\cdot\frac{V^2}{G\cdot I_y^2}\cdot\int \frac{S(z)^2}{b(z)}\,dz .
+$$
+
+$V$ und $G$ kürzen sich heraus. Der Schubfaktor hängt also nur von der Form des Querschnitts ab:
+
+$$
+\boxed{\ \frac{1}{\kappa_s} = \frac{A}{I_y^2}\cdot\int \frac{S(z)^2}{b(z)}\,dz\ }
+$$
+
+**Rechteck von Hand.** Mit $z$ ab der Schwerachse ist der Betrag des statischen Moments
+
+$$
+S(z) = \frac{b}{2}\cdot\left( \frac{h^2}{4} - z^2 \right), \qquad
+\int_{-h/2}^{h/2} \frac{S(z)^2}{b}\,dz = \frac{b\cdot h^5}{120} .
+$$
+
+Mit $A = b\cdot h$ und $I_y = b\cdot h^3/12$ folgt
+
+$$
+\frac{1}{\kappa_s} = b\cdot h\cdot\frac{144}{b^2\cdot h^6}\cdot\frac{b\cdot h^5}{120} = \frac{6}{5},
+\qquad \kappa_s = \frac{5}{6} .
+$$
+
+**Plattenbalken.** Platte $100/15$ cm, Steg $30/45$ cm: $A = 2850$ cm², Schwerpunkt $21{,}71$ cm unter der Oberkante,
+$I_y = 895411$ cm⁴. Das Integral ist in der Platte $0{,}293\cdot 10^8$ cm⁶ und im Steg $4{,}352\cdot 10^8$ cm⁶, zusammen
+$4{,}645\cdot 10^8$ cm⁶. Damit ist
+
+$$
+\kappa_s = \frac{895411^2}{2850\cdot 4{,}645\cdot 10^8} = 0{,}606, \qquad A_s = \kappa_s\cdot A = 1726\ \mathrm{cm^2} .
+$$
+
+Fast der ganze Beitrag kommt aus dem Steg. Die Schubfläche ist deshalb ungefähr Stegbreite mal Gesamthöhe
+($30\cdot 60 = 1800$ cm²), die breite Platte hilft beim Schub kaum mit.
+
+**In d2beam.** Bei der Querschnittsart **Polygon** berechnet d2beam $\kappa_s$ nach dieser Formel. Zwischen zwei
+Polygonzeilen teilt es die Höhe in 200 Streifen, addiert $S(z)$ von oben nach unten auf und bildet das Integral mit den
+Werten in Streifenmitte. Bewehrung geht nicht ein. Der Wert gilt erst, wenn du ihn im Dialog mit **übernehmen** und
+**ok** bestätigst. Sonst bleibt der eingetragene Schubfaktor stehen, voreingestellt ist $0$, also schubstarr.
+
+**Warum es eine Näherung ist.**
+
+- In breiten Platten und Flanschen ist $\tau$ nicht gleichmäßig über die Breite verteilt. Außerdem wirken dort waagerechte
+  Schubspannungen, die in der Formel fehlen. Bei Plattenbalken, I-Querschnitten und Hohlkästen ist $\kappa_s$ deshalb
+  ungenauer als beim Rechteck.
+- An schrägen Rändern verläuft die Schubspannung parallel zum Rand. Ihr waagerechter Anteil fehlt ebenfalls.
+- Der Einfluss der Querdehnung ist nicht enthalten. Cowper [29] erhält für das Rechteck
+  $\kappa_s = 10\cdot(1+\nu)/(12 + 11\cdot\nu)$, mit $\nu = 0{,}2$ also $0{,}845$ statt $0{,}833$.
+- Risse im Stahlbeton verringern die Schubsteifigkeit viel stärker, als es der Schubfaktor beschreibt.
+
+**Wie genau muss er sein?** Beim Einfeldträger mit Gleichlast ist das Verhältnis der Durchbiegungen in Feldmitte aus Schub
+und aus Biegung
+
+$$
+\frac{w_v}{w_b} = \frac{q\cdot L^2/(8\cdot GA_s)}{5\cdot q\cdot L^4/(384\cdot EI_y)} = \frac{48}{5}\cdot\frac{\eta}{L^2} .
+$$
+
+Für ein Rechteck mit $\nu = 0{,}2$ und $L/h = 10$ sind das $2{,}3$ %. Ist $\kappa_s$ um 10 % falsch, ändert sich
+die gesamte Durchbiegung nur um etwa $0{,}2$ %. Bei schlanken Stäben genügt die Näherung also. Bei gedrungenen Trägern, kurzen
+Stützen und Wandscheiben ist der Schubanteil groß, dort wirkt sich ihre Ungenauigkeit stärker aus.
 
 ## Lösung der Differentialgleichungen für den unbelasteten Stab
 
@@ -6579,4 +6668,7 @@ Außergewöhnliche Einwirkungen, mit Nationalem Anhang DIN EN 1991-1-7/NA.
 
 \[28\] Hinton, E.; Rock, T.; Zienkiewicz, O. C.: A Note on Mass Lumping and Related Processes in the Finite Element
 Method. Earthquake Engineering and Structural Dynamics 4 (1976), S. 245–249.
+
+\[29\] Cowper, G. R.: The Shear Coefficient in Timoshenko’s Beam Theory. Journal of Applied Mechanics 33 (1966), Nr. 2,
+S. 335–340.
 :::

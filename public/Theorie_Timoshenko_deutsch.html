@@ -639,8 +639,17 @@ Flächenträgheitsmoment</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\kappa_s</annotation></semantics></math></td>
 <td style="text-align: left;">Schubfläche
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><msub><mi>κ</mi><mi>s</mi></msub><mo>⋅</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">A_s = \kappa_s\cdot A</annotation></semantics></math>,
-Schubfaktor</td>
-<td style="text-align: center;">3.3</td>
+Schubfaktor (Näherung)</td>
+<td style="text-align: center;">3.3.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(z)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b(z)</annotation></semantics></math></td>
+<td style="text-align: left;">statisches Moment der Fläche oberhalb von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+um die Schwerachse, Breite in der Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></td>
+<td style="text-align: center;">3.3.1</td>
 </tr>
 <tr>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">EA</annotation></semantics></math>,
@@ -2084,7 +2093,7 @@ Drehwinkel (Freiheitsgrad);
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\varphi(t,\tau)</annotation></semantics></math>
 Kriechzahl (18.1).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>:
-Betonalter bei Belastung (18.1); sonst nicht belegt.</li>
+Betonalter bei Belastung (18.1); Schubspannung (3.3.1, 20.7).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>:
 bezogene Koordinate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">x/L</annotation></semantics></math>;
@@ -2447,7 +2456,7 @@ die Schubfläche mit dem <strong>Schubfaktor</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\kappa_s</annotation></semantics></math>
 aus der Querschnittseingabe (z. B.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">5/6</annotation></semantics></math>
-für das Rechteck).</li>
+für das Rechteck, Herleitung und Grenzen in Abschnitt 3.3.1).</li>
 </ul>
 <p>Für die Schubverformung führen wir die Abkürzung</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mfrac><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow></mfrac><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mrow><mtext mathvariant="normal">Einheit </mtext><mspace width="0.333em"></mspace></mrow><msup><mi mathvariant="normal">m</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
@@ -2461,6 +2470,158 @@ in d2beam) ist
 (<code>faktor_dehn</code>) multipliziert werden, z. B. um einen Stab
 näherungsweise dehnstarr zu machen. Er steckt im Folgenden in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">EA</annotation></semantics></math>.</p>
+<h3 data-number="3.3.1" id="schubfaktor-aus-der-formänderungsarbeit"><span class="header-section-number">3.3.1</span> Schubfaktor aus der
+Formänderungsarbeit</h3>
+<p>Der Timoshenko-Balken kennt nur eine mittlere Gleitung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\gamma_m</annotation></semantics></math>
+je Querschnitt. In Wirklichkeit ist die Schubspannung über die Höhe
+veränderlich, am oberen und unteren Rand ist sie null. Der Schubfaktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\kappa_s</annotation></semantics></math>
+gleicht das aus: Er wird so gewählt, dass die mittlere Gleitung dieselbe
+Formänderungsarbeit leistet wie die veränderlichen Schubspannungen.
+<strong>Er ist eine Näherung</strong>, denn schon der angenommene
+Verlauf der Schubspannungen ist eine.</p>
+<p><strong>Schubspannung.</strong> Aus dem Gleichgewicht eines
+Stabstücks
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">dx</annotation></semantics></math>
+folgt beim konstanten, ungerissenen Querschnitt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>V</mi><mo>⋅</mo><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>I</mi><mi>y</mi></msub><mo>⋅</mo><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\tau(z) = \frac{V\cdot S(z)}{I_y\cdot b(z)} .
+</annotation></semantics></math></p>
+<p>Dabei ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b(z)</annotation></semantics></math>
+die Breite in der Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(z)</annotation></semantics></math>
+das statische Moment der Fläche oberhalb von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+bezogen auf die Schwerachse. Das Vorzeichen von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+spielt im Folgenden keine Rolle, weil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+nur im Quadrat vorkommt. Die Formel setzt voraus, dass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+über die Breite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+gleichmäßig verteilt ist.</p>
+<p><strong>Gleiche Arbeit.</strong> Je Längeneinheit des Stabes leisten
+die Schubspannungen die Arbeit auf der linken Seite. Rechts steht die
+Arbeit der Querkraft an der mittleren Gleitung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>m</mi></msub><mo>=</mo><mi>V</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo>⋅</mo><msub><mi>κ</mi><mi>s</mi></msub><mo>⋅</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\gamma_m = V/(G\cdot\kappa_s\cdot A)</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>⋅</mo><msub><mo>∫</mo><mi>A</mi></msub><mfrac><msup><mi>τ</mi><mn>2</mn></msup><mi>G</mi></mfrac><mspace width="0.167em"></mspace><mi>d</mi><mi>A</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>⋅</mo><mfrac><msup><mi>V</mi><mn>2</mn></msup><mrow><mi>G</mi><mo>⋅</mo><msub><mi>κ</mi><mi>s</mi></msub><mo>⋅</mo><mi>A</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{1}{2}\cdot\int_A \frac{\tau^2}{G}\,dA = \frac{1}{2}\cdot\frac{V^2}{G\cdot\kappa_s\cdot A} .
+</annotation></semantics></math></p>
+<p>Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>A</mi><mo>=</mo><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">dA = b(z)\,dz</annotation></semantics></math>
+und der Schubspannung von oben wird die linke Seite zu</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>⋅</mo><msub><mo>∫</mo><mi>A</mi></msub><mfrac><msup><mi>τ</mi><mn>2</mn></msup><mi>G</mi></mfrac><mspace width="0.167em"></mspace><mi>d</mi><mi>A</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>⋅</mo><mfrac><msup><mi>V</mi><mn>2</mn></msup><mrow><mi>G</mi><mo>⋅</mo><msubsup><mi>I</mi><mi>y</mi><mn>2</mn></msubsup></mrow></mfrac><mo>⋅</mo><mo>∫</mo><mfrac><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mspace width="0.167em"></mspace><mi>d</mi><mi>z</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{1}{2}\cdot\int_A \frac{\tau^2}{G}\,dA
+= \frac{1}{2}\cdot\frac{V^2}{G\cdot I_y^2}\cdot\int \frac{S(z)^2}{b(z)}\,dz .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+kürzen sich heraus. Der Schubfaktor hängt also nur von der Form des
+Querschnitts ab:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mspace width="0.222em"></mspace><mfrac><mn>1</mn><msub><mi>κ</mi><mi>s</mi></msub></mfrac><mo>=</mo><mfrac><mi>A</mi><msubsup><mi>I</mi><mi>y</mi><mn>2</mn></msubsup></mfrac><mo>⋅</mo><mo>∫</mo><mfrac><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mspace width="0.167em"></mspace><mi>d</mi><mi>z</mi><mspace width="0.222em"></mspace></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\ \frac{1}{\kappa_s} = \frac{A}{I_y^2}\cdot\int \frac{S(z)^2}{b(z)}\,dz\ }
+</annotation></semantics></math></p>
+<p><strong>Rechteck von Hand.</strong> Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+ab der Schwerachse ist der Betrag des statischen Moments</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mi>b</mi><mn>2</mn></mfrac><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mn>4</mn></mfrac><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>h</mi><mi>/</mi><mn>2</mn></mrow><mrow><mi>h</mi><mi>/</mi><mn>2</mn></mrow></msubsup><mfrac><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mi>b</mi></mfrac><mspace width="0.167em"></mspace><mi>d</mi><mi>z</mi><mo>=</mo><mfrac><mrow><mi>b</mi><mo>⋅</mo><msup><mi>h</mi><mn>5</mn></msup></mrow><mn>120</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S(z) = \frac{b}{2}\cdot\left( \frac{h^2}{4} - z^2 \right), \qquad
+\int_{-h/2}^{h/2} \frac{S(z)^2}{b}\,dz = \frac{b\cdot h^5}{120} .
+</annotation></semantics></math></p>
+<p>Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>b</mi><mo>⋅</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">A = b\cdot h</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mi>b</mi><mo>⋅</mo><msup><mi>h</mi><mn>3</mn></msup><mi>/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">I_y = b\cdot h^3/12</annotation></semantics></math>
+folgt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><msub><mi>κ</mi><mi>s</mi></msub></mfrac><mo>=</mo><mi>b</mi><mo>⋅</mo><mi>h</mi><mo>⋅</mo><mfrac><mn>144</mn><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>⋅</mo><msup><mi>h</mi><mn>6</mn></msup></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mi>b</mi><mo>⋅</mo><msup><mi>h</mi><mn>5</mn></msup></mrow><mn>120</mn></mfrac><mo>=</mo><mfrac><mn>6</mn><mn>5</mn></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>κ</mi><mi>s</mi></msub><mo>=</mo><mfrac><mn>5</mn><mn>6</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{1}{\kappa_s} = b\cdot h\cdot\frac{144}{b^2\cdot h^6}\cdot\frac{b\cdot h^5}{120} = \frac{6}{5},
+\qquad \kappa_s = \frac{5}{6} .
+</annotation></semantics></math></p>
+<p><strong>Plattenbalken.</strong> Platte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>/</mi><mn>15</mn></mrow><annotation encoding="application/x-tex">100/15</annotation></semantics></math>
+cm, Steg
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>45</mn></mrow><annotation encoding="application/x-tex">30/45</annotation></semantics></math>
+cm:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>2850</mn></mrow><annotation encoding="application/x-tex">A = 2850</annotation></semantics></math>
+cm², Schwerpunkt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>21</mn><mo>,</mo><mn>71</mn></mrow><annotation encoding="application/x-tex">21{,}71</annotation></semantics></math>
+cm unter der Oberkante,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>895411</mn></mrow><annotation encoding="application/x-tex">I_y = 895411</annotation></semantics></math>
+cm⁴. Das Integral ist in der Platte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>293</mn><mo>⋅</mo><msup><mn>10</mn><mn>8</mn></msup></mrow><annotation encoding="application/x-tex">0{,}293\cdot 10^8</annotation></semantics></math>
+cm⁶ und im Steg
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>352</mn><mo>⋅</mo><msup><mn>10</mn><mn>8</mn></msup></mrow><annotation encoding="application/x-tex">4{,}352\cdot 10^8</annotation></semantics></math>
+cm⁶, zusammen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>645</mn><mo>⋅</mo><msup><mn>10</mn><mn>8</mn></msup></mrow><annotation encoding="application/x-tex">4{,}645\cdot 10^8</annotation></semantics></math>
+cm⁶. Damit ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>s</mi></msub><mo>=</mo><mfrac><msup><mn>895411</mn><mn>2</mn></msup><mrow><mn>2850</mn><mo>⋅</mo><mn>4</mn><mo>,</mo><mn>645</mn><mo>⋅</mo><msup><mn>10</mn><mn>8</mn></msup></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>606</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><msub><mi>κ</mi><mi>s</mi></msub><mo>⋅</mo><mi>A</mi><mo>=</mo><mn>1726</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">c</mi><msup><mi mathvariant="normal">m</mi><mn mathvariant="normal">2</mn></msup></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\kappa_s = \frac{895411^2}{2850\cdot 4{,}645\cdot 10^8} = 0{,}606, \qquad A_s = \kappa_s\cdot A = 1726\ \mathrm{cm^2} .
+</annotation></semantics></math></p>
+<p>Fast der ganze Beitrag kommt aus dem Steg. Die Schubfläche ist
+deshalb ungefähr Stegbreite mal Gesamthöhe
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>⋅</mo><mn>60</mn><mo>=</mo><mn>1800</mn></mrow><annotation encoding="application/x-tex">30\cdot 60 = 1800</annotation></semantics></math>
+cm²), die breite Platte hilft beim Schub kaum mit.</p>
+<p><strong>In d2beam.</strong> Bei der Querschnittsart
+<strong>Polygon</strong> berechnet d2beam
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\kappa_s</annotation></semantics></math>
+nach dieser Formel. Zwischen zwei Polygonzeilen teilt es die Höhe in 200
+Streifen, addiert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(z)</annotation></semantics></math>
+von oben nach unten auf und bildet das Integral mit den Werten in
+Streifenmitte. Bewehrung geht nicht ein. Der Wert gilt erst, wenn du ihn
+im Dialog mit <strong>übernehmen</strong> und <strong>ok</strong>
+bestätigst. Sonst bleibt der eingetragene Schubfaktor stehen,
+voreingestellt ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>,
+also schubstarr.</p>
+<p><strong>Warum es eine Näherung ist.</strong></p>
+<ul>
+<li>In breiten Platten und Flanschen ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+nicht gleichmäßig über die Breite verteilt. Außerdem wirken dort
+waagerechte Schubspannungen, die in der Formel fehlen. Bei
+Plattenbalken, I-Querschnitten und Hohlkästen ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\kappa_s</annotation></semantics></math>
+deshalb ungenauer als beim Rechteck.</li>
+<li>An schrägen Rändern verläuft die Schubspannung parallel zum Rand.
+Ihr waagerechter Anteil fehlt ebenfalls.</li>
+<li>Der Einfluss der Querdehnung ist nicht enthalten. Cowper [29] erhält
+für das Rechteck
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ν</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>12</mn><mo>+</mo><mn>11</mn><mo>⋅</mo><mi>ν</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\kappa_s = 10\cdot(1+\nu)/(12 + 11\cdot\nu)</annotation></semantics></math>,
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\nu = 0{,}2</annotation></semantics></math>
+also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>845</mn></mrow><annotation encoding="application/x-tex">0{,}845</annotation></semantics></math>
+statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>833</mn></mrow><annotation encoding="application/x-tex">0{,}833</annotation></semantics></math>.</li>
+<li>Risse im Stahlbeton verringern die Schubsteifigkeit viel stärker,
+als es der Schubfaktor beschreibt.</li>
+</ul>
+<p><strong>Wie genau muss er sein?</strong> Beim Einfeldträger mit
+Gleichlast ist das Verhältnis der Durchbiegungen in Feldmitte aus Schub
+und aus Biegung</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msub><mi>w</mi><mi>v</mi></msub><msub><mi>w</mi><mi>b</mi></msub></mfrac><mo>=</mo><mfrac><mrow><mi>q</mi><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>⋅</mo><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>5</mn><mo>⋅</mo><mi>q</mi><mo>⋅</mo><msup><mi>L</mi><mn>4</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>384</mn><mo>⋅</mo><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><mn>48</mn><mn>5</mn></mfrac><mo>⋅</mo><mfrac><mi>η</mi><msup><mi>L</mi><mn>2</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{w_v}{w_b} = \frac{q\cdot L^2/(8\cdot GA_s)}{5\cdot q\cdot L^4/(384\cdot EI_y)} = \frac{48}{5}\cdot\frac{\eta}{L^2} .
+</annotation></semantics></math></p>
+<p>Für ein Rechteck mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\nu = 0{,}2</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>/</mi><mi>h</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L/h = 10</annotation></semantics></math>
+sind das
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2{,}3</annotation></semantics></math>
+%. Ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\kappa_s</annotation></semantics></math>
+um 10 % falsch, ändert sich die gesamte Durchbiegung nur um etwa
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0{,}2</annotation></semantics></math>
+%. Bei schlanken Stäben genügt die Näherung also. Bei gedrungenen
+Trägern, kurzen Stützen und Wandscheiben ist der Schubanteil groß, dort
+wirkt sich ihre Ungenauigkeit stärker aus.</p>
 <h2 data-number="3.4" id="lösung-der-differentialgleichungen-für-den-unbelasteten-stab"><span class="header-section-number">3.4</span> Lösung der
 Differentialgleichungen für den unbelasteten Stab</h2>
 <p>Für die Steifigkeitsmatrix genügt der unbelastete Stab
@@ -14264,6 +14425,8 @@ Nationalem Anhang DIN EN 1991-1-7/NA.</p>
 <p>[28] Hinton, E.; Rock, T.; Zienkiewicz, O. C.: A Note on Mass Lumping
 and Related Processes in the Finite Element Method. Earthquake
 Engineering and Structural Dynamics 4 (1976), S. 245–249.</p>
+<p>[29] Cowper, G. R.: The Shear Coefficient in Timoshenko’s Beam
+Theory. Journal of Applied Mechanics 33 (1966), Nr. 2, S. 335–340.</p>
 </div>
 </body>
 </html>
